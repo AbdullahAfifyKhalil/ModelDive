@@ -893,7 +893,7 @@ pub fn write(src: &Path, out_dir: &Path, o: &HqOptions, progress: &dyn Fn(f64, &
         decl_groups.push(vec![Decl::new(&p.name, &p.shape, p.dtype)]);
     }
     std::fs::create_dir_all(out_dir)?;
-    let mut writer = ShardedStWriter::create(out_dir, Some(&out_dir.join("model.safetensors")), decl_groups, vec![("format".into(), "pt".into())], MAX_SHARD_BYTES)?;
+    let mut writer = ShardedStWriter::create(&out_dir.join("model.safetensors"), decl_groups, vec![("format".into(), "pt".into())], MAX_SHARD_BYTES)?;
 
     // Pass 2: Stream each pass's quantised & layer-local unquantised tensors directly to disk.
     let n_passes = passes.len().max(1) as f64;
@@ -1079,7 +1079,7 @@ pub fn write(src: &Path, out_dir: &Path, o: &HqOptions, progress: &dyn Fn(f64, &
         p.dtype.encode(&x, &mut b);
         writer.tensor(&b)?;
     }
-    let (written, files) = writer.finish()?;
+    let written = writer.finish()?;
     let src_dir = source.folder();
     crate::weights::tools::copy_sidecars(&src_dir, out_dir);
     let mut config = match std::fs::read_to_string(src_dir.join("config.json")).ok().and_then(|t| Json::parse(&t).ok()) {
@@ -1116,8 +1116,10 @@ pub fn write(src: &Path, out_dir: &Path, o: &HqOptions, progress: &dyn Fn(f64, &
         "format" => format_name(o),
         "method" => o.method.name(),
         "output" => out_dir.to_string_lossy().to_string(),
-        "files" => Json::Array(files.into_iter().map(Json::Str).collect()),
-        "bytes" => written as i64,
+        "files" => Json::Array(written.files.into_iter().map(Json::Str).collect()),
+        "removed" => Json::Array(written.removed.into_iter().map(Json::Str).collect()),
+        "skipped" => crate::weights::tools::left_out(source.tensors()),
+        "bytes" => written.bytes as i64,
         "in_bytes" => source.tensors().iter().map(|t| t.nbytes).sum::<u64>() as i64,
         "quantised" => qnames.len() as i64,
         "bits_per_weight" => qstored as f64 * 8.0 / qbytes.max(1) as f64,

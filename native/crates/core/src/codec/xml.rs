@@ -40,7 +40,7 @@ fn unescape(s: &str) -> String {
     while let Some(i) = rest.find('&') {
         out.push_str(&rest[..i]);
         let after = &rest[i..];
-        let Some(end) = after.find(';').filter(|&e| e <= 12) else {
+        let Some(end) = after.bytes().take(13).position(|b| b == b';') else {
             out.push('&');
             rest = &after[1..];
             continue;
@@ -172,4 +172,19 @@ pub fn parse(text: &str) -> Result<Element> {
     }
     let doc = stack.pop().unwrap_or_default();
     doc.children.into_iter().next().ok_or_else(|| crate::Error::new("XML: no root element"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn stray_ampersands_do_not_search_the_whole_text() {
+        assert_eq!(unescape("a &lt; b & some more text &#x41;&amp;"), "a < b & some more text A&");
+        assert_eq!(unescape("&é;&"), "&é;&");
+        // Two million ampersands and no semicolon: a full search from each is 2e12 steps.
+        let t = std::time::Instant::now();
+        assert_eq!(unescape(&"&".repeat(2_000_000)).len(), 2_000_000);
+        assert!(t.elapsed().as_secs() < 20);
+    }
 }

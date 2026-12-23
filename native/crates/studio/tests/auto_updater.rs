@@ -31,6 +31,9 @@ fn sample_release(version: &str) -> ReleaseInfo {
         checksums_url: Some(format!(
             "https://github.com/AbdullahAfifyKhalil/ModelDive/releases/download/v{version}/SHA256SUMS.txt"
         )),
+        signature_url: Some(format!(
+            "https://github.com/AbdullahAfifyKhalil/ModelDive/releases/download/v{version}/SHA256SUMS.txt.sig"
+        )),
         notes: "## What's new\n- Personalised 3-step onboarding & default Simple layout.\n- Cross-OS App Tour hardened across all Linux distros.\n- Live GitHub Release monitoring with 1-click SHA-256 verified updates.\n".into(),
     }
 }
@@ -212,6 +215,14 @@ fn github_release_parser_and_json_validation() {
     assert_eq!(rel.summary_line(), "Faster startup and cleaner Simple layout.");
     assert!(updater::parse_release_response(raw, "9.8.7").unwrap().is_none(), "same version must return None");
     assert!(updater::parse_release_response(raw, "10.0.0").unwrap().is_none(), "older release must return None");
+
+    assert!(rel.signature_url.is_none() && !rel.can_auto_install(), "a release without a signature must not install itself");
+    let signed = raw.replace(
+        "\n        ]",
+        ",\n            {\"name\": \"SHA256SUMS.txt.sig\", \"browser_download_url\": \"https://github.com/AbdullahAfifyKhalil/ModelDive/releases/download/v9.8.7/SHA256SUMS.txt.sig\"}\n        ]",
+    );
+    let rel = updater::parse_release_response(&signed, "0.3.1").unwrap().unwrap();
+    assert!(rel.signature_url.is_some());
 
     // JSON round-trip rejects tampered untrusted asset URLs.
     let mut j = rel.to_json();

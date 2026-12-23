@@ -1,0 +1,4 @@
+##gff-version 3
+chr1	cram_demo	gene	40	220	.	+	.	ID=g1;Name=CRAM1
+chr1	cram_demo	exon	40	140	.	+	.	ID=e1;Parent=g1
+chr1	cram_demo	gene	260	520	.	-	.	ID=g2;Name=RANS4X8

@@ -967,11 +967,15 @@ pub fn needs_yes(c: &crate::catalog::Capability) -> bool {
         "view.convert.imatrix",
         "view.script_console.run",
         "view.plugins.run",
+        // These start other calls: with the arguments they were set up with, not shown again.
+        "view.serve.try",
+        "view.watch_mode.start",
+        "view.canvas.run",
         "pipeline.run",
         "pipeline.run_script",
     ]
     .contains(&c.name.as_str());
-    c.writes || c.open_world || writes_by_name || surgery || c.name.starts_with("settings.") || c.name.starts_with("tokens.")
+    c.writes || c.open_world || writes_by_name || surgery || c.name.starts_with("settings.") || c.name.starts_with("tokens.") || crate::catalog::scopes::ADMIN_ACTIONS.contains(&c.name.as_str())
 }
 
 /// Argument-aware confirmation check: covers dynamic network/file-writing forms such as remote
@@ -981,6 +985,7 @@ pub fn needs_yes_for(c: &crate::catalog::Capability, args: &Json) -> bool {
         return true;
     }
     match c.name.as_str() {
+        n if crate::catalog::scopes::exports_room(n, args) => true,
         "model.open" => args.get("path").and_then(Json::as_str).is_some_and(crate::catalog::scopes::is_remote_uri),
         "snapshot.view" => args.get("save_to").and_then(Json::as_str).is_some_and(|s| !s.is_empty()),
         _ => false,

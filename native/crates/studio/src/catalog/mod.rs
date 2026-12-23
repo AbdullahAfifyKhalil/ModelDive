@@ -146,7 +146,9 @@ pub fn build(views: &[ViewInfo]) -> Vec<Capability> {
             let writes_by_name = !a.read_only
                 && (["save", "export", "write", "quantize", "cast", "merge", "record", "ft_export"].iter().any(|w| a.name == *w || a.name.starts_with(&format!("{w}_")) || a.name.ends_with(&format!("_{w}")))
                     || matches!(full_name.as_str(), "view.franken_model.build" | "view.edit.apply" | "view.convert.lora" | "view.convert.imatrix" | "view.design.clean" | "view.design.tokenizer"));
-            let writes = a.params.iter().any(|p| p.name == "overwrite" || (p.ty == spec::Ty::Path && matches!(p.name, "output" | "out" | "save_to"))) || writes_by_name;
+            // One of its operations writes; the call's arguments decide (`scopes::exports_room`).
+            let writes_by_op = full_name == "view.headset.rooms";
+            let writes = !writes_by_op && a.params.iter().any(|p| p.name == "overwrite" || (p.ty == spec::Ty::Path && matches!(p.name, "output" | "out" | "save_to"))) || writes_by_name;
             out.push(Capability {
                 name: full_name,
                 version: VERSION,

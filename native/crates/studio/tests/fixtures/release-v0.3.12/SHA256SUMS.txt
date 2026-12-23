@@ -1,0 +1,6 @@
+8809c312a6c02fea35d90176439a5550ff464fe7097b7e23499e377ebebe7cfd  ModelDive-0.3.12-linux-x86_64.tar.gz
+e6ec7502aa24553c212bdc63b0807f274dc69fcacd8dc472291ecae54dcb8f2a  ModelDive-0.3.12-macos-universal.dmg
+a6c4f96fc6d60a2b679c6ba95f54528a2ed62163e6f03678ea9e246dd54ba638  ModelDive-0.3.12-windows-x64.msi
+89ba1a198da6fd664d1b2c73183ae4603eec7076b1f0708df8fe7ccb2f0f80fa  ModelDive-0.3.12-windows-x64.zip
+5f3851c41b3c96a1e0ec3edae8a0ead6e0a4832fbc9c93722a75c28d8dd4b9c6  ModelDive-0.3.12-x86_64.AppImage
+830eeef51c113f9f94205b69704dc30bdf23ddeaf10b322ef95a10ed97c3ca48  modeldive_0.3.12_amd64.deb

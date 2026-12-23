@@ -3152,6 +3152,8 @@ KL divergence {} (p99 {}), top-1 agreement {}	Divergensi KL {} (p99 {}), kecocok
 Importance matrix for {} matrices from {} chunks	Matriks kepentingan untuk {} matriks dari {} potongan
 {} metadata keys	{} kunci metadata
 Done: wrote {} in {}	Selesai: menulis {} dalam {}
+tensors left out (unreadable type): {}	tensor yang dilewatkan (tipe tidak terbaca): {}
+float64 tensors written as float32: {}	tensor float64 yang ditulis sebagai float32: {}
 Before running: output about {}, memory about {}, about {}	Sebelum dijalankan: keluaran sekitar {}, memori sekitar {}, sekitar {}
 block {}	blok {}
 {} of the weights have their own type	{} bobot punya tipe sendiri
@@ -3925,7 +3927,7 @@ trains here	dilatih di sini
 {} techniques in the registry	{} teknik dalam registri
 1. Turn on headset mode.	1. Nyalakan mode headset.
 2-D page	Halaman 2-D
-2. In the headset, open the browser and scan the QR code (or type the link and the 4-digit code).	2. Di headset, buka browser dan pindai kode QR (atau ketik tautan dan kode 4 digit).
+2. In the headset, open the browser and scan the QR code (or type the link and the 6-digit code).	2. Di headset, buka browser dan pindai kode QR (atau ketik tautan dan kode 6 digit).
 3. Press Enter VR or Enter passthrough AR. Point and pull the trigger (or pinch) to choose a layer, head or token; grab empty space to move the model; use two hands to scale it; the left stick walks, the right stick turns.	3. Tekan Masuk VR atau Masuk AR passthrough. Arahkan dan tarik pelatuk (atau cubit) untuk memilih layer, head, atau token; genggam ruang kosong untuk memindahkan model; gunakan dua tangan untuk mengubah ukurannya; stik kiri berjalan, stik kanan berputar.
 A firewall may block the port: allow ModelDive for incoming connections.	Firewall mungkin memblokir port: izinkan ModelDive untuk koneksi masuk.
 Both must be on the same Wi-Fi; guest networks often keep devices apart — use the main network or the USB cable.	Keduanya harus di Wi-Fi yang sama; jaringan tamu sering memisahkan perangkat — gunakan jaringan utama atau kabel USB.
@@ -3969,7 +3971,7 @@ This computer	Komputer ini
 This page is not a secure context: headsets need HTTPS (or the USB cable link) for VR.	Halaman ini bukan konteks aman: headset memerlukan HTTPS (atau tautan kabel USB) untuk VR.
 Thunderbolt Bridge	Thunderbolt Bridge
 Turn headset mode on or off	Nyalakan atau matikan mode headset
-Type the 4-digit code shown in ModelDive (Headset view), or scan its QR code.	Ketik kode 4 digit yang ditampilkan di ModelDive (tampilan Headset), atau pindai kode QR-nya.
+Type the 6-digit code shown in ModelDive (Headset view), or scan its QR code.	Ketik kode 6 digit yang ditampilkan di ModelDive (tampilan Headset), atau pindai kode QR-nya.
 USB cable	Kabel USB
 USB: adb (Android platform tools) not found — install it once to use the cable	USB: adb (Android platform tools) tidak ditemukan — pasang sekali untuk memakai kabel
 USB: no headset plugged in (or developer mode is off)	USB: tidak ada headset yang tercolok (atau mode pengembang mati)
@@ -11025,7 +11027,7 @@ Safe file inspection — flags unsafe pickle opcodes before load	Inspeksi file a
 Saved file	File tersimpan
 Saves ~{}% RAM	Menghemat ~{}% RAM
 Scale α={} · <1% params	Skala α={} · <1% param
-Scan QR or enter 4-digit code	Pindai QR atau masukkan kode 4 digit
+Scan QR or enter 6-digit code	Pindai QR atau masukkan kode 6 digit
 Scan all layers × heads at once to classify Induction, Previous-Token, Copy, and Sink heads automatically.	Pindai semua layer × head sekaligus untuk mengklasifikasikan head Induksi, Token-Sebelumnya, Salin, dan Sink secara otomatis.
 Scan every weight tensor as a volumetric 3-D MRI slice stack to spot anomalies, dead channels, and quantization bands.	Pindai setiap tensor bobot sebagai tumpukan irisan MRI 3-D volumetrik untuk melihat anomali, kanal mati, dan pita kuantisasi.
 Scan weights for NaNs, Infs, dead neurons & drift	Pindai bobot untuk NaN, Inf, neuron mati & pergeseran
@@ -11279,3 +11281,25 @@ vLLM / PyTorch	vLLM / PyTorch
 ✦ Auto-Recommend	✦ Rekomendasi Otomatis
 ✦ Load Offline Demo (Protein & DNA)	✦ Muat Demo Offline (Protein & DNA)
 ✦ Recommend Best Design	✦ Rekomendasikan Desain Terbaik
+Quick	Cepat
+Run live prompt	Jalankan prompt langsung
+Stop live run	Hentikan proses langsung
+Place here	Letakkan di sini
+Stop spin	Hentikan putaran
+Auto-spin	Putar otomatis
+Recenter	Pusatkan ulang
+Exit VR / AR	Keluar dari VR / AR
+Starting the live run…	Memulai proses langsung…
+Stopping the live run…	Menghentikan proses langsung…
+The live model is writing: look up	Model langsung sedang menulis: lihat ke atas
+Scale	Skala
+Recentered in front of you	Dipusatkan ulang di depan Anda
+Leaving VR / AR	Keluar dari VR / AR…
+Thinking: {} tokens, {} layers	Berpikir: {} token, {} lapisan
+No surface there: point at a floor or a table	Tidak ada permukaan di sana: arahkan ke lantai atau meja
+Enter all digits of the code shown in ModelDive (Headset view).	Masukkan semua digit kode yang ditampilkan di ModelDive (tampilan Headset).
+Right stick: push, pull and spin · Left stick: fly · Grip: move, two hands to scale · Trigger or A: select · B or Y: menu	Stik kanan: dorong, tarik, dan putar · Stik kiri: terbang · Grip: pindahkan, dua tangan untuk skala · Pelatuk atau A: pilih · B atau Y: menu
+Left stick: fly · Right stick: spin and height · X: walk in · A: reset · B or Y: menu · L3: lock · R3: spin	Stik kiri: terbang · Stik kanan: putar dan ketinggian · X: masuk · A: atur ulang · B atau Y: menu · L3: kunci · R3: putar
+Hide console	Sembunyikan konsol
+Numeric keypad	Papan angka
+View	Tampilan

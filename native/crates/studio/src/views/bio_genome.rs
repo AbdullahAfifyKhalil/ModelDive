@@ -901,10 +901,7 @@ mod tests {
 
     #[test]
     fn cram_opens_with_or_before_fasta() {
-        let dir = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../.work/closing_bio/fixtures");
-        if !dir.join("reads_browser.cram").exists() {
-            return;
-        }
+        let dir = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../core/tests/bio_data/cram30");
         let cram = std::fs::read(dir.join("reads_browser.cram")).unwrap();
         let fa = std::fs::read(dir.join("ref_browser.fa")).unwrap();
 
@@ -927,10 +924,7 @@ mod tests {
 
     #[test]
     fn indexed_cram31_crai_and_csi_genome_browser() {
-        let dir = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../.work/final_bio/fixtures");
-        if !dir.join("multi_slice_v31.cram").exists() {
-            return;
-        }
+        let dir = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../core/tests/bio_data/cram31_csi");
         let cram_path = dir.join("multi_slice_v31.cram").to_string_lossy().into_owned();
         let fa_bytes = std::fs::read(dir.join("ref_multi.fa")).unwrap();
 

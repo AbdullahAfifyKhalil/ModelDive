@@ -272,9 +272,9 @@ mod live {
     use super::{inner, specs, CALL};
 
     #[test]
-    #[ignore]
+    #[ignore = "a paid hosted run: needs MODELDIVE_LIVE_KEY_FILE=path"]
     fn real_multi_step_task() {
-        let Ok(path) = std::env::var("MODELDIVE_LIVE_KEY_FILE") else { return };
+        let path = std::env::var("MODELDIVE_LIVE_KEY_FILE").expect("MODELDIVE_LIVE_KEY_FILE=path");
         let key = std::fs::read_to_string(path).expect("key").trim().to_string();
         let full = std::env::var("MODELDIVE_LIVE_MODE").is_ok_and(|m| m == "full");
         let _dir = crate::settings::test_dir();
@@ -344,7 +344,7 @@ mod measure {
     /// `MD_DUMP=dir cargo test … deferred::measure -- --ignored --nocapture`: sizes by group and
     /// the full list / core lists as Anthropic tool JSON (for `count_tokens`).
     #[test]
-    #[ignore]
+    #[ignore = "a report, not a check: needs MD_DUMP=folder"]
     fn print_sizes() {
         let _dir = crate::settings::test_dir();
         let h = crate::catalog::headless::spawn(None, false).expect("owner");
@@ -369,7 +369,7 @@ mod measure {
             let core = super::specs(&caps, g.trim_start_matches("view:"));
             eprintln!("GROUP {g} n={n} bytes={b} core_count={} core_bytes={}", core.as_array().map_or(0, |a| a.len()), core.to_compact().len());
         }
-        let Ok(dir) = std::env::var("MD_DUMP") else { return };
+        let dir = std::env::var("MD_DUMP").expect("MD_DUMP=folder");
         let anthropic = |list: &Json| Json::Array(list.as_array().unwrap_or(&[]).iter().map(|t| modeldive_core::obj! { "name" => t.get("name").cloned().unwrap_or_default(), "description" => t.get("description").cloned().unwrap_or_default(), "input_schema" => t.get("parameters").cloned().unwrap_or_default() }).collect()).to_compact();
         let _ = std::fs::write(format!("{dir}/all.json"), anthropic(&tool_specs(&caps)));
         for v in ["", "Convert", "Architecture map", "Overview"] {

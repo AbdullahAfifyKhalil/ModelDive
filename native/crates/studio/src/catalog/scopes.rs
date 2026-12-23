@@ -6,7 +6,8 @@
 //! - modify: the Workspace, settings, views/history, opening and closing models
 //! - files: anything that writes a file at a caller's path (export, save, convert)
 //! - network: anything that reaches the internet (the Hub, hosted inference)
-//! - admin: client-token management
+//! - admin: client-token management, and what opens the app to others (`ADMIN_SETTINGS_KEYS`,
+//!   `ADMIN_ACTIONS`)
 //!
 //! A capability needs its base scope plus `files` when it writes and `network` when it is open
 //! world. The OpenAI-compatible routes need `run`.
@@ -93,6 +94,12 @@ pub fn base(c: &Capability) -> Scope {
 /// changing them through the API requires `Scope::Admin`.
 pub const ADMIN_SETTINGS_KEYS: &[&str] = &["api_enabled", "api_port", "api_open_model_routes", "assistant_tools", "record_folder"];
 
+/// View actions that do what `ADMIN_SETTINGS_KEYS` or `tokens.revoke` guard (or show the app's own token, which
+/// holds every scope): they need `Scope::Admin` too. A test in this file finds actions that write
+/// one of those settings and are missing here.
+pub const ADMIN_ACTIONS: &[&str] =
+    &["view.serve.keyless", "view.serve.switch", "view.serve.show_token", "view.settings.keyless", "view.settings.server", "view.settings.reset", "view.headset.switch", "view.headset.revoke"];
+
 /// Does a URI / path string reach out to a remote host (Hub, Kaggle, HTTP(S))?
 pub fn is_remote_uri(s: &str) -> bool {
     let lower = s.trim().to_ascii_lowercase();
@@ -112,7 +119,16 @@ pub fn required(c: &Capability) -> Vec<Scope> {
     if c.open_world && !v.contains(&Scope::Network) {
         v.push(Scope::Network);
     }
+    if ADMIN_ACTIONS.contains(&c.name.as_str()) {
+        v.push(Scope::Admin);
+    }
     v
+}
+
+/// Does this call write a file its arguments name, although the capability as a whole is not
+/// flagged `writes`?
+pub fn exports_room(name: &str, args: &Json) -> bool {
+    name == "view.headset.rooms" && args.get("op").and_then(Json::as_str) == Some("export")
 }
 
 /// Every scope a capability needs for these specific arguments (adds dynamic scopes when a
@@ -148,6 +164,7 @@ pub fn required_for(c: &Capability, args: &Json) -> Vec<Scope> {
                 add(Scope::Admin);
             }
         }
+        _ if exports_room(&c.name, args) => add(Scope::Files),
         "settings.set" if args.get("key").and_then(Json::as_str).is_some_and(|k| ADMIN_SETTINGS_KEYS.contains(&k)) => {
             add(Scope::Admin);
         }
@@ -194,5 +211,99 @@ mod tests {
         assert_eq!(parse_list("all").unwrap_or_default().len(), 6);
         assert!(parse_list("read,root").is_err());
         assert_eq!(list_string(&[Scope::Read, Scope::Files]), "read,files");
+    }
+
+    /// Reads the sources: every place that writes a setting `ADMIN_SETTINGS_KEYS` guards (or the
+    /// headset server's own settings) is either an action in `ADMIN_ACTIONS` or a function below
+    /// that no API call reaches. A new one fails here until it is put in one of the two.
+    #[test]
+    fn every_action_that_writes_a_guarded_setting_needs_admin() {
+        const NOT_ACTIONS: &[(&str, &str)] = &[
+            ("catalog/app_caps.rs", "set_setting"), // checks the scope itself
+            ("app.rs", "frame"), // puts back what it took out
+            ("settings.rs", "load"),
+            ("settings.rs", "from_json"),
+            ("xr/mod.rs", "xr_tick"),
+            ("views/serve.rs", "draw"),
+            ("views/serve.rs", "openai"),
+            ("views/headset.rs", "draw"),
+            ("views/app.rs", "draw"),
+            ("views/app.rs", "path_chosen"),
+        ];
+        fn writes_guarded(line: &str) -> bool {
+            let line = line.split("//").next().unwrap_or("");
+            let set = |field: &str| {
+                line.match_indices(field).any(|(i, _)| {
+                    let rest = line[i + field.len()..].trim_start();
+                    let word_ends = !line[i + field.len()..].starts_with(|c: char| c.is_alphanumeric() || c == '_');
+                    word_ends && (rest.starts_with('=') && !rest.starts_with("==") && !rest.starts_with("=>") || line[..i].contains("&mut "))
+                })
+            };
+            ADMIN_SETTINGS_KEYS.iter().any(|k| set(&format!(".{k}")))
+                || line.contains("ctx.settings = ")
+                || line.contains("*s = settings::Settings::default()")
+                || line.contains("&mut ctx.xr.settings")
+                || line.contains("ctx.xr.settings = ")
+                || set("ctx.xr.settings.on")
+        }
+        fn walk(dir: &std::path::Path, out: &mut Vec<std::path::PathBuf>) {
+            for e in std::fs::read_dir(dir).unwrap().flatten() {
+                let p = e.path();
+                if p.is_dir() {
+                    walk(&p, out);
+                } else if p.extension().is_some_and(|x| x == "rs") {
+                    out.push(p);
+                }
+            }
+        }
+        let src = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+        let mut files = Vec::new();
+        walk(&src, &mut files);
+        let (mut bad, mut actions) = (Vec::new(), std::collections::BTreeSet::new());
+        for f in files {
+            let rel = f.strip_prefix(&src).unwrap().to_string_lossy().replace('\\', "/");
+            let text = std::fs::read_to_string(&f).unwrap();
+            let lines: Vec<&str> = text.lines().collect();
+            let (mut func, mut view, mut arm) = (String::new(), String::new(), String::new());
+            for (n, l) in lines.iter().enumerate() {
+                if l.trim() == "mod tests {" {
+                    break;
+                }
+                if let Some(rest) = l.split("fn ").nth(1).filter(|_| l.trim_start().starts_with("fn ") || l.trim_start().starts_with("pub")) {
+                    func = rest.chars().take_while(|c| c.is_alphanumeric() || *c == '_').collect();
+                    arm.clear();
+                    if func == "name" {
+                        view = lines.get(n + 1).and_then(|x| x.split('"').nth(1)).map(crate::catalog::slug).unwrap_or_default();
+                    }
+                }
+                if func == "act" && l.trim_start().starts_with('"') && l.contains("=>") {
+                    arm = l.split("=>").next().unwrap_or("").to_string();
+                }
+                if !writes_guarded(l) {
+                    continue;
+                }
+                if func == "act" {
+                    for a in arm.split('"').skip(1).step_by(2) {
+                        let name = format!("view.{view}.{a}");
+                        if !ADMIN_ACTIONS.contains(&name.as_str()) {
+                            bad.push(format!("{rel}:{}: {name} writes a guarded setting; add it to ADMIN_ACTIONS", n + 1));
+                        }
+                        actions.insert(name);
+                    }
+                } else if !NOT_ACTIONS.contains(&(rel.as_str(), func.as_str())) {
+                    bad.push(format!("{rel}:{}: `{func}` writes a guarded setting: {}", n + 1, l.trim()));
+                }
+            }
+        }
+        assert!(bad.is_empty(), "{}", bad.join("\n"));
+        // The scan sees the ones there are.
+        for a in ["view.serve.keyless", "view.serve.switch", "view.settings.keyless", "view.settings.server", "view.settings.reset", "view.headset.switch"] {
+            assert!(actions.contains(a), "{a} not found in the sources: {actions:?}");
+        }
+        let caps = crate::catalog::standard();
+        for a in ADMIN_ACTIONS {
+            let c = caps.iter().find(|c| c.name == *a).unwrap_or_else(|| panic!("no capability {a}"));
+            assert!(required(c).contains(&Scope::Admin), "{a}");
+        }
     }
 }

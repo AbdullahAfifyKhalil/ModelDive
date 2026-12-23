@@ -28,6 +28,8 @@ const MAX_MEMBERS: usize = 100_000;
 const MAX_ARCHIVE_DEPTH: usize = 4;
 /// Members up to this size are written whole into the stub folder.
 const SMALL: u64 = 1 << 20;
+/// All members written into one stub folder, together.
+const MAX_WRITTEN: u64 = 2 << 30;
 /// Placeholders hold the member's first bytes, so content sniffers see the real header.
 const HEAD: usize = 64 << 10;
 
@@ -234,6 +236,11 @@ fn gunzip(raw: &[u8]) -> Result<Vec<u8>> {
 
 fn zip_members(blob: &Arc<Blob>) -> Result<Vec<(String, Member)>> {
     let zip = Zip::open(blob)?;
+    // Members have their own bytes in the archive. When they add up to more than it holds, some
+    // share them: a small zip that unpacks to a huge folder without any compression.
+    if zip.entries.iter().fold(0u64, |a, e| a.saturating_add(e.compressed)) > blob.len() {
+        bail!("{} has overlapping members; not unpacking it", blob.name());
+    }
     let mut out = Vec::new();
     let mut expanded = 0usize;
     for e in zip.entries.iter().take(MAX_MEMBERS) {
@@ -241,6 +248,7 @@ fn zip_members(blob: &Arc<Blob>) -> Result<Vec<(String, Member)>> {
             continue;
         }
         let m = match e.method {
+            0 if e.size != e.compressed => bail!("{} in {} is stored with two different sizes", e.name, blob.name()),
             0 => Member::Window { blob: blob.clone(), offset: e.data_offset(blob)?, len: e.size },
             8 => {
                 let sz = usize::try_from(e.size).map_err(|_| Error::new("Compressed archive entry too large"))?;
@@ -405,6 +413,7 @@ fn stub(path: &Path, kind: &str) -> Result<(ArchiveLease, Vec<(PathBuf, u64)>)> 
     let root = create_private_stub_root()?;
     let mut lease = ArchiveLease { root: root.clone(), keys: Vec::new() };
     let mut files = Vec::new();
+    let mut written = 0u64;
     for (name, m) in list {
         let Some(rel) = safe_name(&name) else { continue };
         let dest = root.join(&rel);
@@ -422,6 +431,10 @@ fn stub(path: &Path, kind: &str) -> Result<(ArchiveLease, Vec<(PathBuf, u64)>)> 
             m.read_at(0, &mut head)?;
             head
         };
+        written += bytes.len() as u64;
+        if written > MAX_WRITTEN {
+            bail!("{} holds more than {} GB of small files; unpack it and open the folder", crate::source::display_name(path), MAX_WRITTEN >> 30);
+        }
         if dest.is_dir() || dest.symlink_metadata().is_ok_and(|md| md.file_type().is_symlink()) {
             continue;
         }
@@ -599,5 +612,31 @@ impl Source for Archived {
     }
     fn folder(&self) -> PathBuf {
         self.inner.folder()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn members_that_share_their_bytes_are_refused() {
+        // One stored member, listed `n` times under different names.
+        let zip = |n: u32| {
+            let data = vec![7u8; 4096];
+            let crc = super::super::zip::crc32(&data).to_le_bytes();
+            let size = 4096u32.to_le_bytes();
+            let mut out = [b"PK\x03\x04\x14\0\0\0\0\0\0\0\0\0", &crc[..], &size, &size, &[4, 0, 0, 0], b"0000", &data].concat();
+            let at = out.len() as u32;
+            for i in 0..n {
+                out.extend([b"PK\x01\x02\x14\0\x14\0\0\0\0\0\0\0\0\0", &crc[..], &size, &size, &[4, 0], &[0; 16], format!("{i:04}").as_bytes()].concat());
+            }
+            let dir = (out.len() as u32 - at).to_le_bytes();
+            let count = (n as u16).to_le_bytes();
+            out.extend([b"PK\x05\x06\0\0\0\0", &count[..], &count, &dir, &at.to_le_bytes(), &[0, 0]].concat());
+            Arc::new(Blob::from_memory("t.zip", out))
+        };
+        assert_eq!(zip_members(&zip(1)).unwrap().len(), 1);
+        assert!(zip_members(&zip(500)).unwrap_err().to_string().contains("overlapping"));
     }
 }

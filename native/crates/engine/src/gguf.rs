@@ -120,9 +120,12 @@ impl GgufModel {
 
         let mut tensors = Vec::new();
         let mut entries = HashMap::new();
+        // Stacked experts get one name each; the count comes from a shape, not from the data.
+        const MAX_EXPERTS: u64 = 1 << 20;
+        let mut stacked = 0u64;
         let mut add = |name: String, info: &TensorInfo, shape: Vec<u64>, slice: Option<(u64, u64)>, minus_one: bool| {
-            let numel: u64 = shape.iter().product();
-            let nbytes = info.nbytes * numel / info.numel().max(1);
+            let share = slice.map_or(1, |_| info.shape.first().copied().unwrap_or(1).max(1));
+            let nbytes = info.nbytes / share;
             let mut t = TensorInfo::new(name.clone(), shape, info.dtype.clone(), nbytes);
             t.readable = info.readable;
             t.note = info.note.clone();
@@ -161,8 +164,13 @@ impl GgufModel {
                     continue;
                 }
                 let (e, r, c) = (info.shape[0], info.shape[1], info.shape[2]);
+                stacked = stacked.saturating_add(e);
+                let per = r.checked_mul(c).filter(|p| p.checked_mul(e).is_some());
+                let (Some(per), true) = (per, stacked <= MAX_EXPERTS) else {
+                    modeldive_core::bail!("{n} has an impossible shape {:?}", info.shape);
+                };
                 for x in 0..e {
-                    add(format!("{lead}mlp.experts.{x}.{proj}.weight"), info, vec![r, c], Some((x, r * c)), false);
+                    add(format!("{lead}mlp.experts.{x}.{proj}.weight"), info, vec![r, c], Some((x, per)), false);
                 }
                 continue;
             }
@@ -171,7 +179,7 @@ impl GgufModel {
             }
         }
 
-        let vocab = inner.info("token_embd.weight").map(|i| i.shape[0]).unwrap_or(0);
+        let vocab = inner.info("token_embd.weight").ok().and_then(|i| i.shape.first().copied()).unwrap_or(0);
         let heads = int("attention.head_count").unwrap_or(1);
         let hidden = int("embedding_length").unwrap_or(0);
         let head_dim = int("attention.key_length").unwrap_or(hidden / heads.max(1));
@@ -214,7 +222,7 @@ impl GgufModel {
             let rope_dim = int("rope.dimension_count").unwrap_or(64);
             let key_len = int("attention.key_length_mla").or_else(|| int("attention.key_length")).unwrap_or(128 + rope_dim);
             c.insert("qk_rope_head_dim", rope_dim);
-            c.insert("qk_nope_head_dim", (key_len - rope_dim).max(0));
+            c.insert("qk_nope_head_dim", key_len.saturating_sub(rope_dim).max(0));
             if let Some(v_len) = int("attention.value_length_mla").or_else(|| int("attention.value_length")) {
                 c.insert("v_head_dim", v_len);
             }
@@ -283,7 +291,8 @@ impl GgufModel {
                 _ => None,
             };
             if let Some(every) = every {
-                let types: Vec<Json> = (0..layers).map(|i| Json::from(if (i + 1) % every == 0 { "full_attention" } else { "sliding_attention" })).collect();
+                // No more layers than tensors: block_count is only a number in the header.
+                let types: Vec<Json> = (0..layers.min(inner.tensors().len() as i64)).map(|i| Json::from(if (i + 1) % every == 0 { "full_attention" } else { "sliding_attention" })).collect();
                 c.insert("layer_types", Json::Array(types));
                 c.insert("rope_local_base_freq", 10000.0);
                 if arch == "gemma3" {
@@ -329,10 +338,12 @@ impl GgufModel {
 
     fn sub(m: Mapped, info: &TensorInfo, slice: Option<(u64, u64)>) -> Option<Mapped> {
         let Some((x, per)) = slice else { return Some(m) };
-        let len = info.nbytes / info.numel().max(1);
-        let bytes = m.len as u64 * per / info.numel().max(1);
-        let _ = len;
-        Some(Mapped { offset: m.offset + (x * bytes) as usize, len: bytes as usize, mapping: m.mapping })
+        let bytes = usize::try_from(m.len as u128 * per as u128 / info.numel().max(1) as u128).ok()?;
+        let offset = usize::try_from(x).ok()?.checked_mul(bytes)?;
+        if offset.checked_add(bytes)? > m.len {
+            return None;
+        }
+        Some(Mapped { offset: m.offset + offset, len: bytes, mapping: m.mapping })
     }
 }
 

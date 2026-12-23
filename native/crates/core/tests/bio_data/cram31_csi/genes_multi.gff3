@@ -1,0 +1,5 @@
+##gff-version 3
+chr1	ref	gene	10100	10450	.	+	.	ID=g_cram31;Name=CRAM31_LOCUS
+chr1	ref	exon	10120	10240	.	+	.	ID=e1;Name=exon1;Parent=g_cram31
+chr1	ref	exon	10300	10420	.	+	.	ID=e2;Name=exon2;Parent=g_cram31
+chr2	ref	gene	1000	3000	.	-	.	ID=g_chr2;Name=GENE_CHR2

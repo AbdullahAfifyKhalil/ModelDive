@@ -236,7 +236,7 @@ fn row_major(v: &[f64], dims: &[u64]) -> Vec<f32> {
         let mut stride = 1;
         for (k, &i) in idx.iter().enumerate() {
             off += i * stride;
-            stride *= d[k];
+            stride = usize::saturating_mul(stride, d[k]);
         }
         *item = v.get(off).copied().unwrap_or(0.0) as f32;
         for k in (0..d.len()).rev() {
@@ -260,6 +260,7 @@ fn open_v73(path: &Path, bytes: &[u8]) -> Result<MemorySource> {
         "header" => header,
         "version" => "Level 7.3 MAT-file (HDF5)",
     };
+    let mut budget = crate::codec::hdf5::ReadBudget::new(bytes.len());
     for (name, obj) in file.datasets(100_000)? {
         if name.starts_with("#refs#/") || name.starts_with("#subsystem#/") {
             continue;
@@ -271,7 +272,7 @@ fn open_v73(path: &Path, bytes: &[u8]) -> Result<MemorySource> {
         let size = obj.dtype.as_ref().map_or(0, |d| d.size) as u64;
         let numel: u64 = shape.iter().try_fold(1u64, |acc, &d| acc.checked_mul(d)).unwrap_or(u64::MAX);
         let nbytes = numel.saturating_mul(size);
-        match file.dataset_values(&obj) {
+        match budget.values(&file, &obj) {
             Ok(v) => {
                 let values = if shape.len() >= 2 && v.len() as u64 == numel {
                     let f64s: Vec<f64> = v.iter().map(|&x| f64::from(x)).collect();

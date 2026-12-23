@@ -1,6 +1,6 @@
 //! Headset mode end to end, with no browser: a headless app with the tiny model and headset
 //! mode on (this computer only), and our own WebSocket client playing the headset. Pairs with
-//! the 4-digit code, receives the whole scene, then checks sync both ways (the app's selection
+//! the 6-digit code, receives the whole scene, then checks sync both ways (the app's selection
 //! reaches the headset as state and a scene delta; the headset's selection reaches the app's
 //! Workspace through the catalog), resume after a reconnect, origin and token checks, and that
 //! removing the device in the app disconnects it.
@@ -122,6 +122,18 @@ fn scene_until(c: &mut Client, scene: &mut Scene, state: &mut Json, secs: u64, w
 
 #[test]
 fn headset_sync_both_ways() {
+    headset_sync(false);
+}
+
+/// The same round trip with real models on this computer too: a 1.5B transformer (every layer and
+/// head), then a diffusion, vision, audio, graph and convolutional model.
+#[test]
+#[ignore = "needs local models under research/ and native/.work/"]
+fn headset_sync_with_local_models() {
+    headset_sync(true);
+}
+
+fn headset_sync(local_models: bool) {
     let dir = std::env::temp_dir().join(format!("modeldive-xr-test-{}", std::process::id()));
     let _ = std::fs::create_dir_all(&dir);
     std::env::set_var("MODELDIVE_SETTINGS_DIR", &dir);
@@ -338,10 +350,11 @@ fn headset_sync_both_ways() {
     assert_eq!(st, 200);
     assert!(usd.contains("def Cylinder"), "edges in the USDZ");
 
-    // A transformer already on this computer (skipped when missing): every layer, every head,
+    // A transformer already on this computer (only in the local-models test): every layer, every head,
     // real attention values, heatmaps, KV cache.
     let qwen = concat!(env!("CARGO_MANIFEST_DIR"), "/../../../research/separation/models/Qwen2.5-1.5B-Instruct");
-    if std::path::Path::new(qwen).exists() {
+    if local_models {
+        assert!(std::path::Path::new(qwen).exists(), "{qwen} is not here");
         // The tiny model's re-run may still be writing: stop it before switching models.
         call(&h.handle, "view.live.stop", Json::object());
         std::thread::sleep(Duration::from_secs(1));
@@ -607,11 +620,9 @@ fn headset_sync_both_ways() {
         c.wait("state", 20, |m| m.at(&["state", "labels"]).and_then(Json::as_str) == Some("hover"));
         call(&h.handle, "view.headset.labels", obj! { "mode" => "all" });
         c.wait("state", 20, |m| m.at(&["state", "labels"]).and_then(Json::as_str) == Some("all"));
-    } else {
-        eprintln!("skipped text transformer: {qwen} not here");
     }
 
-    // Other families, with models already on this computer (skipped when missing).
+    // Other families, with models already on this computer (only in the local-models test).
     let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../../.work");
     // Round six: ViT/DeiT in See (a picture through every layer), wav2vec 2.0 in Live (a
     // recording through the encoder) and a graph network in Live (message passing replayed), each
@@ -668,10 +679,10 @@ fn headset_sync_both_ways() {
         (cnn.to_string(), "Live network", "cnn", "view.live_network.run", obj! { "input" => picture }, |s| s.style == "nave" && s.nodes.iter().filter(|n| n.kind == "terrain" && n.values.iter().any(|v| *v != 0.0)).count() >= 10 && s.nodes.iter().any(|n| n.id.starts_with('C') && n.kind == "panel") && s.timeline.is_some()),
     ];
     for (path, view, family, action, args, check) in runs {
-        if !std::path::Path::new(&path).exists() {
-            eprintln!("skipped {family} ({view}): {path} not here");
-            continue;
+        if !local_models {
+            break;
         }
+        assert!(std::path::Path::new(&path).exists(), "{family} ({view}): {path} is not here");
         call(&h.handle, "model.open", obj! { "path" => path.as_str() });
         if view == "See" {
             // App-side: the picture is shared through the Workspace and the view starts at once.
@@ -714,7 +725,7 @@ fn headset_sync_both_ways() {
     // independently from the headset (the device was given "run" above, app-side).
     let tiny = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/tiny_lm");
     let qwen_path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../../research/separation/models/Qwen2.5-1.5B-Instruct");
-    let big = if std::path::Path::new(qwen_path).exists() { qwen_path } else { tiny };
+    let big = if local_models { qwen_path } else { tiny };
     let status = |h: &Handle| call(h, "view.models.status", Json::object()).at(&["data", "sessions"]).and_then(Json::as_array).map(|a| a.to_vec()).unwrap_or_default();
     let r = call(&h.handle, "view.models.add", obj! { "path" => big });
     eprintln!("add big: {}", r.get("message").map(|j| j.to_compact()).unwrap_or_default());

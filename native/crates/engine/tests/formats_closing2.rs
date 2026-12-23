@@ -26,73 +26,29 @@ fn max_abs_err(got: &[f32], want: &[f32]) -> f32 {
     got.iter().zip(want).map(|(a, b)| (a - b).abs()).fold(0.0f32, f32::max)
 }
 
-fn decode_b64(s: &str) -> Vec<u8> {
-    const LUT: [i8; 128] = {
-        let mut t = [-1i8; 128];
-        let mut i = 0u8;
-        while i < 26 {
-            t[(b'A' + i) as usize] = i as i8;
-            t[(b'a' + i) as usize] = (i + 26) as i8;
-            i += 1;
-        }
-        let mut d = 0u8;
-        while d < 10 {
-            t[(b'0' + d) as usize] = (d + 52) as i8;
-            d += 1;
-        }
-        t[b'+' as usize] = 62;
-        t[b'/' as usize] = 63;
-        t
-    };
-    let mut out = Vec::new();
-    let mut buf = 0u32;
-    let mut bits = 0u32;
-    for b in s.bytes() {
-        if b == b'=' || b.is_ascii_whitespace() {
-            continue;
-        }
-        let v = LUT[b as usize] as u32;
-        buf = (buf << 6) | v;
-        bits += 6;
-        if bits >= 8 {
-            bits -= 8;
-            out.push((buf >> bits) as u8);
-        }
-    }
-    out
+fn hex(bytes: &[u8]) -> String {
+    modeldive_core::remote::local_copy::sha256(bytes).iter().map(|b| format!("{b:02x}")).collect()
 }
 
 #[test]
 fn parity_item1_zstd_hdf5_parquet() {
-    let work = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.work/closing_fmt");
-    if !work.join("zstd_payloads.json").exists() {
-        return;
-    }
-
-    // 1a. All 64 Zstd vectors (8 payloads x 4 compression levels x checksum off/on) + concat no-size
-    let payloads_json = Json::parse(&std::fs::read_to_string(work.join("zstd_payloads.json")).unwrap()).unwrap();
-    let payloads = payloads_json.as_object().unwrap();
+    let work = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/parity/closing");
+    // 1a. Zstd frames: 8 payloads x levels 1/3/9/19 x checksum off/on (the two large payloads once
+    // each), and concatenated frames without a content size.
+    let expected = Json::parse(&std::fs::read_to_string(work.join("zstd_expected.json")).unwrap()).unwrap();
     let mut checked = 0usize;
-    for (name, b64) in payloads {
-        let expected = decode_b64(b64.as_str().unwrap());
-        for level in [1, 3, 9, 19] {
-            for cksum in [0, 1] {
-                let fname = format!("zstd_{name}_l{level}_c{cksum}.zst");
-                let comp = std::fs::read(work.join(&fname)).unwrap();
-                let got = modeldive_core::codec::zstd::decompress(&comp, expected.len().max(1024) + 1024)
-                    .unwrap_or_else(|e| panic!("{fname}: {e}"));
-                assert_eq!(got, expected, "zstd mismatch on {fname}");
-                checked += 1;
-            }
+    for (name, want) in expected.as_object().unwrap() {
+        let len = want.get("len").and_then(Json::as_i64).unwrap() as usize;
+        for f in want.get("frames").and_then(Json::as_array).unwrap() {
+            let fname = f.as_str().unwrap();
+            let comp = std::fs::read(work.join(fname)).unwrap();
+            let got = modeldive_core::codec::zstd::decompress(&comp, len.max(1024) + 1024).unwrap_or_else(|e| panic!("{fname}: {e}"));
+            assert_eq!(got.len(), len, "{fname}: length");
+            assert_eq!(Some(hex(&got).as_str()), want.get("sha256").and_then(Json::as_str), "{fname} ({name}): contents");
+            checked += 1;
         }
     }
-    // Concatenated streaming frames without content size
-    let comp_concat = std::fs::read(work.join("zstd_concat_nosize.zst")).unwrap();
-    let mut expected_concat = decode_b64(payloads.iter().find(|(k, _)| k == "short_text").unwrap().1.as_str().unwrap());
-    expected_concat.extend_from_slice(&decode_b64(payloads.iter().find(|(k, _)| k == "rle").unwrap().1.as_str().unwrap()));
-    let got_concat = modeldive_core::codec::zstd::decompress(&comp_concat, expected_concat.len() + 1024).unwrap();
-    assert_eq!(got_concat, expected_concat, "zstd_concat_nosize mismatch");
-    checked += 1;
+    assert_eq!(checked, 51);
     eprintln!("[parity] zstd RFC 8878: {checked} frames across levels 1/3/9/19 & checksum/concat BIT-EXACT (0.0)");
 
     // 1b. HDF5 filter 32015 (zstd_only + shuffle_zstd)
@@ -123,10 +79,7 @@ fn parity_item1_zstd_hdf5_parquet() {
 
 #[test]
 fn parity_item3_coreml_peephole_lstm_and_gru() {
-    let work = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.work/closing_fmt");
-    if !work.join("ref_coreml_rnn.json").exists() {
-        return;
-    }
+    let work = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/parity/closing");
     let ref_j = Json::parse(&std::fs::read_to_string(work.join("ref_coreml_rnn.json")).unwrap()).unwrap();
     let s = ref_j.get("S").unwrap().as_i64().unwrap() as usize;
     let i = ref_j.get("I").unwrap().as_i64().unwrap() as usize;
@@ -164,10 +117,7 @@ fn parity_item3_coreml_peephole_lstm_and_gru() {
 
 #[test]
 fn parity_item7_caffe_rnn_and_lstm() {
-    let work = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.work/closing_fmt");
-    if !work.join("ref_caffe_rnn.json").exists() {
-        return;
-    }
+    let work = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/parity/closing");
     let r = Json::parse(&std::fs::read_to_string(work.join("ref_caffe_rnn.json")).unwrap()).unwrap();
     let t = r.get("T").unwrap().as_i64().unwrap() as usize;
     let n = r.get("N").unwrap().as_i64().unwrap() as usize;
@@ -233,10 +183,7 @@ fn parity_item7_caffe_rnn_and_lstm() {
 
 #[test]
 fn parity_item6_ncnn_int8() {
-    let work = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.work/closing_fmt");
-    if !work.join("ref_ncnn_int8.json").exists() {
-        return;
-    }
+    let work = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/parity/closing");
     let ref_j = Json::parse(&std::fs::read_to_string(work.join("ref_ncnn_int8.json")).unwrap()).unwrap();
     for (name, spec) in ref_j.as_object().unwrap() {
         let net = Network::open(&work.join(format!("{name}.param"))).unwrap_or_else(|e| panic!("open {name}: {e}"));
@@ -252,10 +199,7 @@ fn parity_item6_ncnn_int8() {
 
 #[test]
 fn parity_item5_mnn_raster_and_quant() {
-    let work = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.work/closing_fmt");
-    if !work.join("ref_mnn.json").exists() {
-        return;
-    }
+    let work = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/parity/closing");
     let ref_j = Json::parse(&std::fs::read_to_string(work.join("ref_mnn.json")).unwrap()).unwrap();
     let shape: Vec<usize> = ref_j.get("shape").unwrap().as_array().unwrap().iter().map(|v| v.as_i64().unwrap() as usize).collect();
     let x = f32_vec(ref_j.get("x").unwrap());
@@ -271,9 +215,9 @@ fn parity_item5_mnn_raster_and_quant() {
 
 #[test]
 fn parity_item4_ort_and_executorch() {
-    let work = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.work/closing_fmt");
+    let work = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/parity/closing");
     // 4a. Real .ort models against onnxruntime 1.31.0
-    if work.join("ref_ort.json").exists() {
+    {
         let ref_j = Json::parse(&std::fs::read_to_string(work.join("ref_ort.json")).unwrap()).unwrap();
         for (tag, spec) in ref_j.as_object().unwrap() {
             let rel = spec.get("path").unwrap().as_str().unwrap();
@@ -289,7 +233,7 @@ fn parity_item4_ort_and_executorch() {
         }
     }
     // 4b. ExecuTorch .pte programs against PyTorch 2.15.0
-    if work.join("ref_pte.json").exists() {
+    {
         let ref_j = Json::parse(&std::fs::read_to_string(work.join("ref_pte.json")).unwrap()).unwrap();
         for (fname, spec) in ref_j.as_object().unwrap() {
             let net = Network::open(&work.join(fname)).unwrap_or_else(|e| panic!("open pte {fname}: {e}"));
@@ -306,10 +250,7 @@ fn parity_item4_ort_and_executorch() {
 
 #[test]
 fn parity_item2_tf_strings_and_tables() {
-    let work = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.work/closing_fmt");
-    if !work.join("ref_tf_strings.json").exists() {
-        return;
-    }
+    let work = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/parity/closing");
     let ref_j = Json::parse(&std::fs::read_to_string(work.join("ref_tf_strings.json")).unwrap()).unwrap();
     let str_vec = |j: &Json| -> Vec<String> { j.as_array().unwrap().iter().map(|v| v.as_str().unwrap().to_string()).collect() };
 
@@ -368,10 +309,7 @@ fn parity_item2_tf_strings_and_tables() {
 
 #[test]
 fn parity_item8_catboost_ctr() {
-    let work = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.work/closing_fmt");
-    if !work.join("ref_catboost_ctr.json").exists() {
-        return;
-    }
+    let work = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/parity/closing");
     fn f32_flat(j: &Json, out: &mut Vec<f32>) {
         if let Some(arr) = j.as_array() {
             for item in arr {
@@ -443,7 +381,7 @@ fn parity_item8_catboost_ctr() {
     }
 
     // 8b. Multi-CTR-type + long-string CityHash64 (0..144B) + Buckets + Borders + Counter + multi-element combos
-    if work.join("ref_catboost_combo.json").exists() {
+    {
         let ref2 = Json::parse(&std::fs::read_to_string(work.join("ref_catboost_combo.json")).unwrap()).unwrap();
         let (xf2, xc2, xa2) = split_inputs(ref2.get("X_test").unwrap(), &[1, 3, 4]);
         let want_combo = flat_f32(ref2.get("cb_cat_combo_proba").unwrap());
@@ -455,7 +393,7 @@ fn parity_item8_catboost_ctr() {
     }
 
     // 8c. Complex 3-element CTR combinations: cat + float + float AND cat + float + one_hot_exact_value
-    if work.join("ref_catboost_complex.json").exists() {
+    {
         let ref3 = Json::parse(&std::fs::read_to_string(work.join("ref_catboost_complex.json")).unwrap()).unwrap();
         let (xf3, xc3, xa3) = split_inputs(ref3.get("X_test").unwrap(), &[2, 3, 4]);
         let want = flat_f32(ref3.get("pred").unwrap());

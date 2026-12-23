@@ -16,6 +16,8 @@ pub struct Entry {
 
 pub struct Zip {
     pub entries: Vec<Entry>,
+    /// Set when the directory is not where readers that trust different fields would all find it.
+    pub odd: Option<String>,
 }
 
 const END: u32 = 0x0605_4b50;
@@ -29,6 +31,13 @@ pub fn is_zip(blob: &Blob) -> bool {
 }
 
 impl Zip {
+    /// A zip held in memory, with the blob its entries read from.
+    pub fn open_bytes(name: &str, bytes: Vec<u8>) -> Result<(Blob, Zip)> {
+        let blob = Blob::from_memory(name, bytes);
+        let zip = Zip::open(&blob)?;
+        Ok((blob, zip))
+    }
+
     pub fn open(blob: &Blob) -> Result<Zip> {
         let name = blob.name();
         // The end record sits in the last 64 KB + 22 bytes (it may be followed by a comment).
@@ -46,11 +55,14 @@ impl Zip {
         let mut count = c.u16()? as u64;
         let mut dir_size = c.u32()? as u64;
         let mut dir_offset = c.u32()? as u64;
+        // Where the directory must end: right before this record (or the ZIP64 one).
+        let mut dir_end = tail_start + at as u64;
         // Archives over 4 GB keep the real values in a ZIP64 record just before.
         if at >= 20 && u32::from_le_bytes(tail[at - 20..at - 16].try_into().unwrap()) == END64_LOCATOR {
             let mut l = Cursor::new(&tail[at - 16..at]);
             l.take(4)?;
             let record = l.u64()?;
+            dir_end = record;
             let raw = blob.read(record, 56)?;
             let mut r = Cursor::new(&raw);
             if r.u32()? != END64 {
@@ -111,7 +123,8 @@ impl Zip {
             }
             entries.push(Entry { name: entry_name, method, compressed, size, crc, header_offset });
         }
-        Ok(Zip { entries })
+        let odd = (dir_offset + dir_size != dir_end).then(|| "the zip directory is not directly before its end record".to_string());
+        Ok(Zip { entries, odd })
     }
 
     pub fn find(&self, name: &str) -> Option<&Entry> {
@@ -145,6 +158,19 @@ impl Entry {
             .and_then(|o| o.checked_add(name_len))
             .and_then(|o| o.checked_add(extra_len))
             .ok_or_else(|| crate::Error::new(format!("Corrupt zip entry {} in {}", self.name, blob.name())))
+    }
+
+    /// The entry's bytes as they are in the archive (still compressed), when the whole archive is in memory.
+    pub fn raw<'a>(&self, zip: &'a [u8]) -> Result<&'a [u8]> {
+        let short = || crate::Error::new(format!("{} runs past the end of the archive", self.name));
+        let at = usize::try_from(self.header_offset).map_err(|_| short())?;
+        let header = zip.get(at..).and_then(|z| z.get(..30)).ok_or_else(short)?;
+        if u32::from_le_bytes([header[0], header[1], header[2], header[3]]) != LOCAL {
+            bail!("Corrupt zip entry {}", self.name);
+        }
+        let skip = 30 + u16::from_le_bytes([header[26], header[27]]) as usize + u16::from_le_bytes([header[28], header[29]]) as usize;
+        let len = usize::try_from(self.compressed).map_err(|_| short())?;
+        zip.get(at + skip..).and_then(|z| z.get(..len)).ok_or_else(short)
     }
 
     /// The whole entry, decompressed.

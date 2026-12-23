@@ -164,8 +164,33 @@ fn text_ids(a: &Json, tok: &crate::Tokenizer) -> Result<(Vec<u32>, String)> {
 /// A short built-in calibration / evaluation text (written for ModelDive), used when none is given.
 pub const CALIBRATION: &str = include_str!("calibration.txt");
 
+/// Every operation that writes goes through here first: its output must not be one of the files
+/// it reads (see [`super::output::guard`]).
+fn check_output(op: &str, a: &Json, recipe: Option<&str>) -> Result<()> {
+    use super::output::{guard, Writes};
+    let Some(out) = s(a, "output").map(Path::new) else { return Ok(()) };
+    let gguf = |p: &Path| p.extension().is_some_and(|e| e.eq_ignore_ascii_case("gguf"));
+    let writes = match op {
+        "quantize" | "imatrix" => Writes::File { split: false },
+        "cast" if gguf(out) => Writes::File { split: false },
+        "meta_edit" if s(a, "input").is_some_and(|i| gguf(Path::new(i))) => Writes::File { split: true },
+        "cast" | "meta_edit" | "merge" | "lora_merge" => Writes::Safetensors,
+        "mlx" | "hfquant" => Writes::NewConfig,
+        "lora_extract" | "lora_resize" => Writes::Adapter,
+        _ => return Ok(()),
+    };
+    let models = match a.get("models") {
+        Some(Json::Array(v)) => v.iter().filter_map(|m| m.as_str().or_else(|| m.get("path").and_then(Json::as_str))).collect(),
+        _ => Vec::new(),
+    };
+    // The model whose config and tokenizer are copied comes first.
+    let inputs: Vec<&Path> = models.into_iter().chain(["input", "model", "base", "adapter", "tuned", "imatrix", "text_file"].iter().filter_map(|k| s(a, k))).chain(recipe).map(Path::new).collect();
+    guard(out, writes, &inputs)
+}
+
 pub fn run(op: &str, args: &Json, progress: &dyn Fn(f64, &str)) -> Result<Json> {
     let a = with_recipe(args)?;
+    check_output(op, &a, s(args, "recipe"))?;
     match op {
         "plan" => {
             let input = super::input::Input::open(&path(&a, "input")?)?;

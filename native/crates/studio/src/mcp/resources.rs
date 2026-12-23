@@ -5,8 +5,10 @@ use std::time::Duration;
 
 use modeldive_core::{obj, Json};
 
+use crate::catalog::clients::Caller;
+use crate::catalog::confirm::Gate;
 use crate::catalog::owner::Handle;
-use crate::catalog::{slug, CallError};
+use crate::catalog::{slug, CallError, Value};
 
 const FIXED: [(&str, &str, &str, &str, bool); 7] = [
     ("modeldive://model/overview", "model-overview", "The open model: name, path, kind and summary (architecture, sizes, format, quantisation).", "model.current", true),
@@ -38,11 +40,30 @@ pub fn templates() -> Json {
     ])
 }
 
+/// Who reads: a resource holds what this caller would get from the calls behind it.
+pub struct Reader<'a> {
+    pub handle: &'a Handle,
+    pub gate: &'a Gate,
+    pub caller: Option<Caller>,
+}
+
+impl Reader<'_> {
+    fn call(&self, name: &str, args: Json, seconds: u64) -> Result<Value, CallError> {
+        let origin = match &self.caller {
+            Some(c) => format!("mcp:resource [{}]", c.label()),
+            // The stdio server's own user.
+            None => "local:resource".to_string(),
+        };
+        self.handle.call_wait_checked(name, args, &origin, self.caller.clone(), self.gate, Duration::from_secs(seconds), &mut |_, _| true)
+    }
+}
+
 /// A view by its slug (or name).
-fn view_named(h: &Handle, s: &str) -> Option<String> {
+fn view_named(r: &Reader, s: &str) -> Result<String, CallError> {
     let s = percent_decode(s);
-    let v = h.call_wait("views.list", obj! { "all" => true }, "mcp:resource", Duration::from_secs(10), &mut |_, _| true).ok()?;
-    v.json.get("views")?.as_array()?.iter().filter_map(|x| x.get("name")?.as_str()).find(|n| slug(n) == slug(&s) || n.eq_ignore_ascii_case(&s)).map(String::from)
+    let v = r.call("views.list", obj! { "all" => true }, 10)?;
+    let views = v.json.get("views").and_then(Json::as_array).unwrap_or(&[]);
+    views.iter().filter_map(|x| x.get("name")?.as_str()).find(|n| slug(n) == slug(&s) || n.eq_ignore_ascii_case(&s)).map(String::from).ok_or_else(|| CallError::new("not_found", format!("no view {s}")))
 }
 
 pub fn percent_decode(s: &str) -> String {
@@ -64,8 +85,8 @@ pub fn percent_decode(s: &str) -> String {
 }
 
 /// Read a resource: its contents list.
-pub fn read(h: &Handle, uri: &str) -> Result<Json, CallError> {
-    let call = |name: &str, args: Json| h.call_wait(name, args, "mcp:resource", Duration::from_secs(120), &mut |_, _| true);
+pub fn read(r: &Reader, uri: &str) -> Result<Json, CallError> {
+    let call = |name: &str, args: Json| r.call(name, args, 120);
     let text = |j: Json| Ok(Json::Array(vec![obj! { "uri" => uri, "mimeType" => "application/json", "text" => j.to_pretty() }]));
     if let Some((_, _, _, cap, _)) = FIXED.iter().find(|f| f.0 == uri) {
         let args = if *cap == "tensors.list" { obj! { "limit" => 5000 } } else { Json::object() };
@@ -73,13 +94,13 @@ pub fn read(h: &Handle, uri: &str) -> Result<Json, CallError> {
     }
     let rest = uri.strip_prefix("modeldive://").ok_or_else(|| CallError::new("not_found", format!("unknown resource {uri}")))?;
     if let Some(v) = rest.strip_prefix("view/").and_then(|r| r.strip_suffix("/context")) {
-        let view = view_named(h, v).ok_or_else(|| CallError::new("not_found", format!("no view {v}")))?;
+        let view = view_named(r, v)?;
         let ctx = call("views.context", obj! { "view" => view })?;
         let t = ctx.json.get("context").and_then(Json::as_str).unwrap_or("").to_string();
         return Ok(Json::Array(vec![obj! { "uri" => uri, "mimeType" => "text/plain", "text" => if t.is_empty() { "(nothing to describe yet)".to_string() } else { t } }]));
     }
     if let Some(v) = rest.strip_prefix("snapshot/").and_then(|r| r.strip_suffix(".png")) {
-        let view = view_named(h, v).ok_or_else(|| CallError::new("not_found", format!("no view {v}")))?;
+        let view = view_named(r, v)?;
         let shot = call("snapshot.view", obj! { "view" => view })?;
         let png = shot.png.ok_or_else(|| CallError::failed("no picture"))?;
         return Ok(Json::Array(vec![obj! { "uri" => uri, "mimeType" => "image/png", "blob" => crate::catalog::util::base64(&png) }]));

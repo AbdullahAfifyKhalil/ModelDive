@@ -1,6 +1,7 @@
 //! Zero-dependency in-app auto-updater: queries GitHub Releases for newer ModelDive desktop
-//! builds, selects the right installer for the running OS & CPU architecture, strictly verifies
-//! its SHA-256 digest against `SHA256SUMS.txt` (fail-closed) from trusted GitHub hosts, and
+//! builds, selects the right installer for the running OS & CPU architecture, checks that
+//! `SHA256SUMS.txt` carries the release key's Ed25519 signature and that the installer matches its
+//! SHA-256 entry there (both fail-closed), and
 //! performs a 1-click in-app install & restart with rollback when running from an installed
 //! desktop bundle (or opens the verified installer directly otherwise).
 
@@ -13,6 +14,11 @@ use modeldive_core::Json;
 
 use crate::jobs::Progress;
 use crate::trust::hash;
+
+mod ed25519;
+
+/// The public half of the key that signs every release's `SHA256SUMS.txt` (see `release.yml`).
+const RELEASE_KEY_PEM: &str = include_str!("../../../../RELEASE_ED25519.pub");
 
 /// Outcome of `install_and_restart`.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -35,16 +41,19 @@ pub struct ReleaseInfo {
     pub asset_url: Option<String>,
     pub asset_size: Option<u64>,
     pub checksums_url: Option<String>,
+    /// `SHA256SUMS.txt.sig`: the raw Ed25519 signature of `SHA256SUMS.txt`.
+    pub signature_url: Option<String>,
     pub notes: String,
 }
 
 impl ReleaseInfo {
-    /// True when this release includes both a trusted installer for the running OS/arch and
-    /// `SHA256SUMS.txt`, so 1-click verified download & install can run in-app.
+    /// True when this release includes a trusted installer for the running OS/arch,
+    /// `SHA256SUMS.txt` and its signature, so 1-click verified download & install can run in-app.
     pub fn can_auto_install(&self) -> bool {
         self.asset_name.is_some()
             && self.asset_url.as_deref().is_some_and(is_trusted_release_url)
             && self.checksums_url.as_deref().is_some_and(is_trusted_release_url)
+            && self.signature_url.as_deref().is_some_and(is_trusted_release_url)
     }
 
     /// Clean one-line plain-text highlight extracted from GitHub release notes (for the banner).
@@ -98,6 +107,9 @@ impl ReleaseInfo {
         if let Some(c) = &self.checksums_url {
             j.insert("checksums_url", c.clone());
         }
+        if let Some(c) = &self.signature_url {
+            j.insert("signature_url", c.clone());
+        }
         j.insert("notes", self.notes.clone());
         j
     }
@@ -121,13 +133,11 @@ impl ReleaseInfo {
             .filter(|u| is_trusted_release_url(u))
             .map(str::to_string);
         let asset_size = j.get("asset_size").and_then(Json::as_f64).filter(|v| *v > 0.0).map(|v| v as u64);
-        let checksums_url = j
-            .get("checksums_url")
-            .and_then(Json::as_str)
-            .filter(|u| is_trusted_release_url(u))
-            .map(str::to_string);
+        let trusted = |key: &str| j.get(key).and_then(Json::as_str).filter(|u| is_trusted_release_url(u)).map(str::to_string);
+        let checksums_url = trusted("checksums_url");
+        let signature_url = trusted("signature_url");
         let notes = j.get("notes").and_then(Json::as_str).unwrap_or("").chars().take(2400).collect();
-        Some(ReleaseInfo { version, tag, html_url, asset_name, asset_url, asset_size, checksums_url, notes })
+        Some(ReleaseInfo { version, tag, html_url, asset_name, asset_url, asset_size, checksums_url, signature_url, notes })
     }
 }
 
@@ -345,10 +355,10 @@ pub fn select_asset_for_platform(assets: &[Json]) -> Option<(String, String, Opt
     select_asset_for_os_arch(assets, std::env::consts::OS, std::env::consts::ARCH)
 }
 
-fn find_checksums_url(assets: &[Json]) -> Option<String> {
+fn find_asset_url(assets: &[Json], wanted: &str) -> Option<String> {
     assets.iter().find_map(|a| {
         let name = a.get("name")?.as_str()?;
-        if name.eq_ignore_ascii_case("SHA256SUMS.txt") {
+        if name.eq_ignore_ascii_case(wanted) {
             a.get("browser_download_url")?.as_str().map(String::from)
         } else {
             None
@@ -356,13 +366,11 @@ fn find_checksums_url(assets: &[Json]) -> Option<String> {
     })
 }
 
-/// Short cooldown (seconds) between consecutive launch checks so rapid restarts don't spam
-/// GitHub, while normal app opens always check via lightweight `If-None-Match` ETag requests.
-pub const LAUNCH_COOLDOWN_SECS: u64 = 60;
+/// Time (seconds) between automatic checks against GitHub Releases, counted across restarts.
+pub const AUTO_CHECK_SECS: u64 = 24 * 3600;
 
-/// Interval (seconds) for periodic background monitoring while ModelDive stays open (30 minutes).
-/// Uses HTTP `If-None-Match` (`304 Not Modified`), which does not count against GitHub API limits.
-pub const MONITOR_INTERVAL_SECS: u64 = 30 * 60;
+/// How soon (seconds) an automatic check that got no answer may be tried again.
+pub const AUTO_RETRY_SECS: u64 = 3600;
 
 fn cache_path() -> PathBuf {
     crate::settings::dir().join("release_cache.json")
@@ -378,8 +386,19 @@ fn unix_now() -> u64 {
 #[derive(Debug, Clone, Default)]
 struct ReleaseCache {
     etag: Option<String>,
+    /// The last check GitHub answered, and the last automatic one started.
     checked_at: u64,
+    attempted_at: u64,
     release: Option<ReleaseInfo>,
+}
+
+impl ReleaseCache {
+    /// True when an automatic check is due. A time in the future means the clock was set back, so
+    /// it does not hold a check off.
+    fn due(&self, now: u64) -> bool {
+        let passed = |since: u64, wait: u64| since > now || now - since >= wait;
+        passed(self.checked_at, AUTO_CHECK_SECS) && passed(self.attempted_at, AUTO_RETRY_SECS)
+    }
 }
 
 fn load_cache() -> ReleaseCache {
@@ -394,9 +413,11 @@ fn load_cache() -> ReleaseCache {
         .and_then(Json::as_str)
         .filter(|e| !e.is_empty() && e.len() <= 256 && !e.contains(['\r', '\n', '\0']))
         .map(str::to_string);
-    let checked_at = j.get("checked_at").and_then(Json::as_f64).filter(|v| *v >= 0.0).map(|v| v as u64).unwrap_or(0);
+    let time = |key: &str| j.get(key).and_then(Json::as_f64).filter(|v| *v >= 0.0).map(|v| v as u64).unwrap_or(0);
     let release = j.get("release").and_then(ReleaseInfo::from_json);
-    ReleaseCache { etag, checked_at, release }
+    // Versions before 0.3.13 did not record the signature, and a 304 answer would keep it that way.
+    let etag = etag.filter(|_| release.as_ref().is_none_or(|r| r.signature_url.is_some()));
+    ReleaseCache { etag, checked_at: time("checked_at"), attempted_at: time("attempted_at"), release }
 }
 
 fn save_cache(cache: &ReleaseCache) {
@@ -405,6 +426,7 @@ fn save_cache(cache: &ReleaseCache) {
         j.insert("etag", etag.clone());
     }
     j.insert("checked_at", cache.checked_at as i64);
+    j.insert("attempted_at", cache.attempted_at as i64);
     if let Some(rel) = &cache.release {
         j.insert("release", rel.to_json());
     }
@@ -426,13 +448,12 @@ pub fn load_cached_update() -> Option<ReleaseInfo> {
     None
 }
 
-/// True when an automatic check against GitHub Releases should run on app launch.
+/// True when the daily automatic check is due (at launch, or while the app stays open).
 pub fn should_auto_check() -> bool {
     if modeldive_core::remote::offline() || std::env::var_os("MODELDIVE_OFFLINE").is_some() {
         return false;
     }
-    let cache = load_cache();
-    unix_now().saturating_sub(cache.checked_at) >= LAUNCH_COOLDOWN_SECS
+    load_cache().due(unix_now())
 }
 
 /// Parse GitHub `/releases/latest` JSON into a `ReleaseInfo` if strictly newer than `current_ver`.
@@ -457,9 +478,10 @@ pub fn parse_release_response(text: &str, current_ver: &str) -> Result<Option<Re
         Some((n, u, sz)) => (Some(n), Some(u), sz),
         None => (None, None, None),
     };
-    let checksums_url = find_checksums_url(assets);
+    let checksums_url = find_asset_url(assets, "SHA256SUMS.txt");
+    let signature_url = find_asset_url(assets, "SHA256SUMS.txt.sig");
     let notes = j.get("body").and_then(Json::as_str).unwrap_or("").chars().take(2400).collect();
-    Ok(Some(ReleaseInfo { version, tag, html_url, asset_name, asset_url, asset_size, checksums_url, notes }))
+    Ok(Some(ReleaseInfo { version, tag, html_url, asset_name, asset_url, asset_size, checksums_url, signature_url, notes }))
 }
 
 fn check_latest_inner(use_etag: bool) -> Result<Option<ReleaseInfo>, String> {
@@ -503,9 +525,12 @@ fn check_latest_inner(use_etag: bool) -> Result<Option<ReleaseInfo>, String> {
     Ok(found)
 }
 
-/// Conditional background check against GitHub Releases (uses `If-None-Match` ETag for free
-/// `304 Not Modified` responses so launch & 30-minute background monitoring stay polite).
+/// The automatic daily check against GitHub Releases (uses `If-None-Match`, so an unchanged
+/// release costs an empty `304 Not Modified`).
 pub fn check_latest_conditional() -> Result<Option<ReleaseInfo>, String> {
+    let mut cache = load_cache();
+    cache.attempted_at = unix_now();
+    save_cache(&cache);
     check_latest_inner(true)
 }
 
@@ -546,8 +571,46 @@ fn expected_sha256(sums_text: &str, asset_name: &str) -> Option<String> {
     None
 }
 
-/// Download the platform installer for `info` into a private `0700` directory, strictly verify
-/// SHA-256 against `SHA256SUMS.txt` (fail-closed), and return the verified local file path.
+/// True when `asset` is an installer of exactly `version`, by the names the packaging scripts give
+/// (`ModelDive-0.3.12-macos-universal.dmg`, `modeldive_0.3.12_amd64.deb`).
+fn asset_is_version(asset: &str, version: &str) -> bool {
+    let rest = ["ModelDive-", "modeldive_"]
+        .iter()
+        .find_map(|p| asset.strip_prefix(p)?.strip_prefix(version))
+        .and_then(|r| r.strip_prefix(['-', '_']));
+    // The platform must come next, so 0.4.0 does not match a file of 0.4.0-rc1.
+    const PLATFORMS: [&str; 8] = ["macos", "windows", "linux", "x86_64", "x64", "amd64", "aarch64", "arm64"];
+    !version.is_empty() && rest.is_some_and(|r| PLATFORMS.iter().any(|p| r.starts_with(p)))
+}
+
+/// The SHA-256 that a genuine release of `version` lists for `asset`. Nothing in `sums` is looked
+/// at before its signature checks out. The signature says only that some release was signed, so the
+/// file name, which carries the version, ties it to this one: the signed list of an older release
+/// has no entry for a newer version's installer.
+fn signed_sha256(sums: &[u8], signature: &[u8], asset: &str, version: &str) -> Result<String, String> {
+    let key = ed25519::public_key_from_pem(RELEASE_KEY_PEM).ok_or("The built-in release key is unreadable; refusing unverified update.")?;
+    if !ed25519::verify(&key, sums, signature) {
+        return Err("SHA256SUMS.txt is not signed by the ModelDive release key; refusing this update.".into());
+    }
+    if !asset_is_version(asset, version) {
+        return Err(format!("{asset} is not an installer for version {version}; refusing this update."));
+    }
+    expected_sha256(&String::from_utf8_lossy(sums), asset)
+        .ok_or_else(|| format!("No SHA-256 entry for {asset} in SHA256SUMS.txt; refusing unverified update."))
+}
+
+fn fetch_small(url: &str, what: &str) -> Result<Vec<u8>, String> {
+    let mut req = http::Get::new(url);
+    req.max_time = 20;
+    let resp = http::get(&req).map_err(|e| format!("Could not fetch {what}: {e}"))?;
+    if resp.status != 200 {
+        return Err(format!("Could not fetch {what} (HTTP {})", resp.status));
+    }
+    Ok(resp.body)
+}
+
+/// Download the platform installer for `info` into a private `0700` directory, verify it against
+/// the signed `SHA256SUMS.txt` (fail-closed), and return the verified local file path.
 pub fn download_and_verify(info: &ReleaseInfo, progress: &Progress) -> Result<PathBuf, String> {
     if progress.cancelled() {
         return Err("Cancelled".into());
@@ -565,6 +628,16 @@ pub fn download_and_verify(info: &ReleaseInfo, progress: &Progress) -> Result<Pa
     if !is_trusted_release_url(sums_url) {
         return Err("Refused untrusted SHA256SUMS.txt URL".into());
     }
+    let sig_url = info
+        .signature_url
+        .as_deref()
+        .ok_or_else(|| "Release is missing SHA256SUMS.txt.sig; refusing unsigned update.".to_string())?;
+    if !is_trusted_release_url(sig_url) {
+        return Err("Refused untrusted SHA256SUMS.txt.sig URL".into());
+    }
+    if !is_newer(&info.version, env!("CARGO_PKG_VERSION")) {
+        return Err(format!("Version {} is not newer than this one; refusing this update.", info.version));
+    }
 
     // Sanitize asset filename to basename only (prevents any path traversal).
     let clean_name = Path::new(name)
@@ -578,20 +651,14 @@ pub fn download_and_verify(info: &ReleaseInfo, progress: &Progress) -> Result<Pa
     let part = dir.join(format!("{clean_name}.{}.incomplete", std::process::id()));
     let _ = std::fs::remove_file(&part);
 
-    // Fetch SHA256SUMS.txt first (fail-closed before spending bandwidth on the binary).
-    progress.set(0.02, "Fetching SHA-256 checksums…");
-    let mut sreq = http::Get::new(sums_url);
-    sreq.max_time = 20;
-    let sresp = http::get(&sreq).map_err(|e| format!("Could not fetch SHA256SUMS.txt: {e}"))?;
-    if sresp.status != 200 {
-        return Err(format!("Could not fetch SHA256SUMS.txt (HTTP {})", sresp.status));
-    }
+    // The signed checksums come first (fail-closed before spending bandwidth on the binary).
+    progress.set(0.02, "Checking the release signature…");
+    let sums = fetch_small(sums_url, "SHA256SUMS.txt")?;
+    let signature = fetch_small(sig_url, "SHA256SUMS.txt.sig")?;
     if progress.cancelled() {
         return Err("Cancelled".into());
     }
-    let sums_text = String::from_utf8_lossy(&sresp.body);
-    let want_sha = expected_sha256(&sums_text, clean_name)
-        .ok_or_else(|| format!("No SHA-256 entry for {clean_name} in SHA256SUMS.txt; refusing unverified update."))?;
+    let want_sha = signed_sha256(&sums, &signature, clean_name, &info.version)?;
 
     let expected_size = info.asset_size.unwrap_or(0);
     progress.set(0.05, format!("Downloading {clean_name}…"));
@@ -709,6 +776,14 @@ fn read_bundle_executable(app_bundle: &Path) -> String {
         }
     }
     "modeldive".to_string()
+}
+
+/// The `codesign` requirement for a build made with an Apple Developer Team ID. CI passes the
+/// variable even when the secret behind it is not set, so a blank one means "no team".
+#[cfg(any(target_os = "macos", test))]
+fn team_requirement(team_id: Option<&str>) -> Option<String> {
+    let team_id = team_id.map(str::trim).filter(|t| !t.is_empty())?;
+    Some(format!("=anchor apple generic and certificate leaf[subject.OU]=\"{team_id}\""))
 }
 
 #[cfg(target_os = "macos")]
@@ -860,8 +935,8 @@ pub fn install_and_restart(downloaded: &Path) -> Result<InstallOutcome, String> 
             // the designated requirement so ad-hoc or third-party signatures are rejected.
             let mut cs = Command::new("/usr/bin/codesign");
             cs.args(["--verify", "--deep", "--strict"]);
-            if let Some(team_id) = option_env!("MODELDIVE_APPLE_TEAM_ID").filter(|t| !t.is_empty()) {
-                cs.arg("-R").arg(format!("=anchor apple generic and certificate leaf[subject.OU]=\"{team_id}\""));
+            if let Some(requirement) = team_requirement(option_env!("MODELDIVE_APPLE_TEAM_ID")) {
+                cs.arg("-R").arg(requirement);
             }
             let verify = cs
                 .arg(&staged)
@@ -1132,7 +1207,7 @@ mod tests {
         assert_eq!(select_asset_for_os_arch(&assets, "windows", "aarch64").unwrap().0, "ModelDive-0.3.0-windows-arm64.msi");
         assert_eq!(select_asset_for_os_arch(&assets, "linux", "x86_64").unwrap().0, "ModelDive-0.3.0-linux-x64.AppImage");
         assert_eq!(select_asset_for_os_arch(&assets, "linux", "aarch64").unwrap().0, "ModelDive-0.3.0-linux-arm64.AppImage");
-        assert_eq!(find_checksums_url(&assets).as_deref(), Some("https://github.com/AbdullahAfifyKhalil/ModelDive/releases/download/v0.3.0/SHA256SUMS.txt"));
+        assert_eq!(find_asset_url(&assets, "SHA256SUMS.txt").as_deref(), Some("https://github.com/AbdullahAfifyKhalil/ModelDive/releases/download/v0.3.0/SHA256SUMS.txt"));
     }
 
     #[test]
@@ -1159,10 +1234,81 @@ mod tests {
             asset_url: Some("https://github.com/AbdullahAfifyKhalil/ModelDive/releases/download/v9.9.9/ModelDive-9.9.9-macos-universal.dmg".into()),
             asset_size: None,
             checksums_url: None,
+            signature_url: None,
             notes: String::new(),
         };
         let err = download_and_verify(&missing_sums, &Progress::default()).unwrap_err();
         assert!(err.contains("SHA256SUMS.txt"), "{err}");
+
+        let url = |f: &str| Some(format!("https://github.com/AbdullahAfifyKhalil/ModelDive/releases/download/v9.9.9/{f}"));
+        let unsigned = ReleaseInfo { checksums_url: url("SHA256SUMS.txt"), ..missing_sums };
+        assert!(!unsigned.can_auto_install());
+        let err = download_and_verify(&unsigned, &Progress::default()).unwrap_err();
+        assert!(err.contains("SHA256SUMS.txt.sig"), "{err}");
+
+        let old = ReleaseInfo { version: "0.0.1".into(), signature_url: url("SHA256SUMS.txt.sig"), ..unsigned };
+        let err = download_and_verify(&old, &Progress::default()).unwrap_err();
+        assert!(err.contains("not newer"), "{err}");
+    }
+
+    const SUMS: &[u8] = include_bytes!("../tests/fixtures/release-v0.3.12/SHA256SUMS.txt");
+    const SIG: &[u8] = include_bytes!("../tests/fixtures/release-v0.3.12/SHA256SUMS.txt.sig");
+
+    #[test]
+    fn trusts_only_checksums_signed_by_the_release_key() {
+        // The published v0.3.12 files.
+        for asset in ["ModelDive-0.3.12-macos-universal.dmg", "ModelDive-0.3.12-windows-x64.msi", "ModelDive-0.3.12-x86_64.AppImage", "modeldive_0.3.12_amd64.deb"] {
+            assert_eq!(signed_sha256(SUMS, SIG, asset, "0.3.12").unwrap(), expected_sha256(&String::from_utf8_lossy(SUMS), asset).unwrap());
+        }
+        let dmg = "ModelDive-0.3.12-macos-universal.dmg";
+        let refused = |sums: &[u8], sig: &[u8]| signed_sha256(sums, sig, dmg, "0.3.12").unwrap_err().contains("not signed");
+        let swapped = String::from_utf8_lossy(SUMS).replace("e6ec7502", "00000000");
+        assert!(refused(swapped.as_bytes(), SIG));
+        assert!(refused(SUMS, &SIG[..63]));
+        assert!(refused(SUMS, &[]));
+        assert!(refused(SUMS, b"<html>not found</html>"));
+        assert!(refused(b"", SIG));
+        let mut flipped = SIG.to_vec();
+        flipped[40] ^= 1;
+        assert!(refused(SUMS, &flipped));
+    }
+
+    #[test]
+    fn an_old_signed_release_cannot_pose_as_a_newer_one() {
+        // Its genuine installer offered under a newer tag, with or without renaming the file.
+        let err = signed_sha256(SUMS, SIG, "ModelDive-0.3.12-macos-universal.dmg", "9.9.9").unwrap_err();
+        assert!(err.contains("not an installer for version 9.9.9"), "{err}");
+        let err = signed_sha256(SUMS, SIG, "ModelDive-9.9.9-macos-universal.dmg", "9.9.9").unwrap_err();
+        assert!(err.contains("No SHA-256 entry"), "{err}");
+
+        assert!(asset_is_version("ModelDive-0.4.0-rc1-linux-x86_64.tar.gz", "0.4.0-rc1"));
+        assert!(!asset_is_version("ModelDive-0.4.0-rc1-linux-x86_64.tar.gz", "0.4.0"));
+        assert!(!asset_is_version("ModelDive-0.3.12-windows-x64.msi", "0.3.1"));
+        assert!(!asset_is_version("ModelDive-0.3.12-windows-x64.msi", ""));
+        assert!(!asset_is_version("setup.msi", "0.3.12"));
+    }
+
+    #[test]
+    fn a_blank_apple_team_is_no_requirement() {
+        assert_eq!(team_requirement(None), None);
+        assert_eq!(team_requirement(Some("")), None);
+        assert_eq!(team_requirement(Some(" \n")), None);
+        assert_eq!(team_requirement(Some("ABCDE12345")).unwrap(), "=anchor apple generic and certificate leaf[subject.OU]=\"ABCDE12345\"");
+    }
+
+    #[test]
+    fn automatic_checks_are_a_day_apart() {
+        let now = 1_800_000_000;
+        let cache = |checked_at, attempted_at| ReleaseCache { checked_at, attempted_at, ..Default::default() };
+        assert!(cache(0, 0).due(now), "never checked");
+        assert!(!cache(now, now).due(now));
+        assert!(!cache(now - AUTO_CHECK_SECS + 1, 0).due(now));
+        assert!(cache(now - AUTO_CHECK_SECS, now - AUTO_CHECK_SECS).due(now));
+        // No answer last time: again after an hour, not on every launch.
+        assert!(!cache(0, now - 60).due(now));
+        assert!(cache(0, now - AUTO_RETRY_SECS).due(now));
+        // The clock was set back.
+        assert!(cache(now + 9999, now + 9999).due(now));
     }
 
     #[test]
@@ -1205,6 +1351,7 @@ mod tests {
             asset_url: Some("https://github.com/AbdullahAfifyKhalil/ModelDive/releases/download/v9.9.9/ModelDive-9.9.9-macos-universal.dmg".into()),
             asset_size: Some(42_000_000),
             checksums_url: Some("https://github.com/AbdullahAfifyKhalil/ModelDive/releases/download/v9.9.9/SHA256SUMS.txt".into()),
+            signature_url: Some("https://github.com/AbdullahAfifyKhalil/ModelDive/releases/download/v9.9.9/SHA256SUMS.txt.sig".into()),
             notes: "# Release 9.9.9\n\n- **New onboarding** and `Simple` mode.\n".into(),
         };
         assert!(rel.can_auto_install());

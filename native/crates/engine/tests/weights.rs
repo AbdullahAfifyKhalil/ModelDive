@@ -8,7 +8,7 @@ use modeldive_core::{obj, Json};
 use modeldive_engine::weights::gguf_file::GgufFile;
 use modeldive_engine::weights::quants::{dequantize, quantize, QType};
 use modeldive_engine::weights::st_write::{Decl, Dtype, StWriter};
-use modeldive_engine::weights::{imatrix, input::Input, lora, merge, ops, quantize as q, tools};
+use modeldive_engine::weights::{franken, imatrix, input::Input, lora, merge, ops, quantize as q, st_write, tools};
 
 fn fixtures() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/weights")
@@ -311,4 +311,199 @@ fn lora_extract_merge_and_resize() {
     let (_, _, sv2, err2) = lora::low_rank(&d, out, cin, 2);
     let want = (sv2[2..].iter().map(|s| s * s).sum::<f64>() / sv2.iter().map(|s| s * s).sum::<f64>()).sqrt();
     assert!((err2 - want).abs() < 1e-6);
+}
+
+fn names(dir: &Path) -> Vec<String> {
+    let mut v: Vec<String> = std::fs::read_dir(dir).unwrap().flatten().map(|e| e.file_name().to_string_lossy().into_owned()).collect();
+    v.sort();
+    v
+}
+
+fn snapshot(dir: &Path) -> Vec<(String, Vec<u8>)> {
+    names(dir).into_iter().filter(|n| dir.join(n).is_file()).map(|n| (n.clone(), std::fs::read(dir.join(n)).unwrap())).collect()
+}
+
+fn text(p: &Path) -> String {
+    p.to_string_lossy().into_owned()
+}
+
+#[test]
+fn no_operation_writes_onto_its_own_input() {
+    let root = tmp("onto-itself");
+    let (a, b) = (root.join("a"), root.join("b"));
+    std::fs::create_dir_all(&a).unwrap();
+    std::fs::create_dir_all(&b).unwrap();
+    tiny_model(&a, 11);
+    tiny_model(&b, 12);
+    let gguf = root.join("m.gguf");
+    ops::run("quantize", &obj! { "input" => text(&a), "output" => text(&gguf), "preset" => "F16" }, &|_, _| {}).unwrap();
+    let sharded = root.join("sharded");
+    ops::run("cast", &obj! { "input" => text(&a), "output" => text(&sharded), "shard_size" => 400 << 10 }, &|_, _| {}).unwrap();
+    assert!(names(&sharded).len() > 4);
+    let before: Vec<_> = [&root, &a, &b, &sharded].iter().map(|d| snapshot(d)).collect();
+    let models = |x: &Path, y: &Path| Json::Array(vec![Json::Str(text(x)), Json::Str(text(y))]);
+    let shard = names(&sharded).into_iter().find(|n| n.contains("-of-")).unwrap();
+    for (op, args) in [
+        ("quantize", obj! { "input" => text(&gguf), "output" => text(&gguf), "preset" => "Q2_K" }),
+        ("quantize", obj! { "input" => text(&gguf), "output" => text(&root.join("new/../m.gguf")), "preset" => "Q8_0" }),
+        ("cast", obj! { "input" => text(&gguf), "output" => text(&gguf), "dtype" => "BF16" }),
+        ("meta_edit", obj! { "input" => text(&gguf), "output" => text(&gguf) }),
+        ("cast", obj! { "input" => text(&a), "output" => text(&a), "dtype" => "F16" }),
+        ("cast", obj! { "input" => text(&sharded), "output" => text(&sharded), "dtype" => "F16" }),
+        ("cast", obj! { "input" => text(&sharded.join(&shard)), "output" => text(&sharded.join("model.safetensors")), "dtype" => "F16" }),
+        ("mlx", obj! { "input" => text(&a), "output" => text(&a) }),
+        ("hfquant", obj! { "input" => text(&a), "output" => text(&a), "method" => "rtn" }),
+        ("merge", obj! { "models" => models(&a, &b), "output" => text(&b) }),
+        ("merge", obj! { "models" => models(&a, &b), "output" => text(&b.join("merged.safetensors")) }),
+        ("imatrix", obj! { "model" => text(&gguf), "output" => text(&gguf) }),
+    ] {
+        let e = ops::run(op, &args, &|_, _| {}).unwrap_err().to_string();
+        assert!(e.contains("would overwrite"), "{op} {}: {e}", args.to_compact());
+    }
+    let slices = [franken::Slice { model: a.clone(), start: 0, end: 1 }];
+    assert!(franken::run(&slices, &a, &|_, _| {}, &mut |_| {}).unwrap_err().to_string().contains("would overwrite"));
+    let after: Vec<_> = [&root, &a, &b, &sharded].iter().map(|d| snapshot(d)).collect();
+    assert!(before == after, "a refused operation must not touch any file");
+    // Beside the input under another name is fine, and an earlier output may be replaced.
+    for _ in 0..2 {
+        ops::run("quantize", &obj! { "input" => text(&a), "output" => text(&a.join("q.gguf")), "preset" => "Q8_0" }, &|_, _| {}).unwrap();
+        ops::run("cast", &obj! { "input" => text(&gguf), "output" => text(&root.join("out")), "dtype" => "F16" }, &|_, _| {}).unwrap();
+    }
+    std::fs::remove_dir_all(&root).ok();
+}
+
+#[test]
+fn a_new_export_replaces_the_shards_of_the_last_one() {
+    let root = tmp("re-export");
+    let (src, out) = (root.join("src"), root.join("out"));
+    std::fs::create_dir_all(&src).unwrap();
+    tiny_model(&src, 21);
+    let cast = |dtype: &str, shard: i64| ops::run("cast", &obj! { "input" => text(&src), "output" => text(&out), "dtype" => dtype, "shard_size" => shard }, &|_, _| {});
+    let weights = || names(&out).into_iter().filter(|n| n.contains("safetensors")).collect::<Vec<_>>();
+    cast("F32", 400 << 10).unwrap();
+    let many = weights().len();
+    assert!(many > 3 && out.join("model.safetensors.index.json").exists());
+    std::fs::write(out.join("model-notes.safetensors.txt"), "mine").unwrap();
+    // Fewer shards, then a single file: only the last export is left, and the user's own file.
+    let r = cast("F32", 1 << 20).unwrap();
+    assert!(weights().len() < many && !r.get("removed").and_then(Json::as_array).unwrap().is_empty());
+    let index = Json::parse(&std::fs::read_to_string(out.join("model.safetensors.index.json")).unwrap()).unwrap();
+    let Some(Json::Object(map)) = index.get("weight_map") else { panic!("no weight map") };
+    assert!(map.iter().all(|(_, f)| out.join(f.as_str().unwrap()).exists()));
+    cast("BF16", 0).unwrap();
+    assert_eq!(weights(), ["model-notes.safetensors.txt", "model.safetensors"]);
+    let now = modeldive_core::open(&out).unwrap();
+    assert!(now.tensors().iter().all(|t| t.dtype == "bfloat16"), "the old weights must not be read any more");
+    // Shards beside a single file of the same name would be shadowed by it.
+    let e = cast("F32", 400 << 10).unwrap_err().to_string();
+    assert!(e.contains("already exists"), "{e}");
+    assert_eq!(weights(), ["model-notes.safetensors.txt", "model.safetensors"]);
+    std::fs::remove_dir_all(&root).ok();
+}
+
+#[test]
+fn another_sharded_model_in_the_folder_is_never_touched() {
+    let root = tmp("foreign-shards");
+    let (src, out) = (root.join("src"), root.join("download"));
+    std::fs::create_dir_all(&src).unwrap();
+    std::fs::create_dir_all(&out).unwrap();
+    tiny_model(&src, 22);
+    std::fs::write(out.join("model-00001-of-00002.safetensors"), "a").unwrap();
+    std::fs::write(out.join("model-00002-of-00002.safetensors"), "b").unwrap();
+    // As the Hub's files have it, and one that is not even JSON.
+    for index in [r#"{"metadata":{"total_size":2},"weight_map":{"x":"model-00001-of-00002.safetensors","y":"model-00002-of-00002.safetensors"}}"#, "{"] {
+        std::fs::write(out.join("model.safetensors.index.json"), index).unwrap();
+        let before = snapshot(&out);
+        for shard in [0i64, 400 << 10] {
+            let e = ops::run("cast", &obj! { "input" => text(&src), "output" => text(&out), "dtype" => "F32", "shard_size" => shard }, &|_, _| {}).unwrap_err().to_string();
+            assert!(e.contains("belongs to another sharded model"), "{e}");
+            assert!(snapshot(&out) == before);
+        }
+    }
+    std::fs::remove_dir_all(&root).ok();
+}
+
+#[test]
+fn a_cancelled_sharded_export_leaves_the_folder_as_it_was() {
+    use st_write::ShardedStWriter;
+    let root = tmp("cancelled-shards");
+    let file = root.join("model.safetensors");
+    let decl = |n: &str| vec![Decl::new(n, &[4], Dtype::F32)];
+    let write = |fill: u8, stop_after: usize| {
+        let mut w = ShardedStWriter::create(&file, vec![decl("a"), decl("b"), decl("c")], Vec::new(), 16).unwrap();
+        for _ in 0..stop_after {
+            w.tensor(&[fill; 16]).unwrap();
+        }
+        w
+    };
+    assert_eq!(write(1, 3).finish().unwrap().files.len(), 3);
+    let before = snapshot(&root);
+    assert_eq!(before.len(), 4);
+    // Dropped with two shards complete, and stopped in `finish` for want of the third.
+    drop(write(2, 2));
+    assert!(snapshot(&root) == before);
+    assert!(write(2, 2).finish().is_err());
+    assert!(snapshot(&root) == before, "neither the originals nor an index may change, and no parts stay");
+    // Publishing fails at the second shard (a folder is in the way): the first stays published.
+    let second = root.join("model-00002-of-00003.safetensors");
+    std::fs::remove_file(&second).unwrap();
+    std::fs::create_dir_all(second.join("in the way")).unwrap();
+    assert!(write(3, 3).finish().is_err());
+    assert!(std::fs::read(root.join("model-00001-of-00003.safetensors")).unwrap().ends_with(&[3; 16]));
+    assert!(std::fs::read(root.join("model-00003-of-00003.safetensors")).unwrap().ends_with(&[1; 16]));
+    assert!(!names(&root).iter().any(|n| n.ends_with(".part")));
+    std::fs::remove_dir_all(&root).ok();
+}
+
+#[test]
+fn dotted_names_are_folders_with_their_own_config() {
+    let root = tmp("dotted");
+    let (a, b) = (root.join("Qwen2.5-1.5B"), root.join("Other-0.5B"));
+    std::fs::create_dir_all(&a).unwrap();
+    std::fs::create_dir_all(&b).unwrap();
+    tiny_model(&a, 31);
+    tiny_model(&b, 32);
+    let out = root.join("converted");
+    let list = Json::Array(vec![Json::Str(text(&a)), Json::Str(text(&a))]);
+    ops::run("cast", &obj! { "input" => text(&a), "output" => text(&out.join("Qwen2.5-1.5B-f16")), "dtype" => "F16" }, &|_, _| {}).unwrap();
+    ops::run("merge", &obj! { "models" => list, "output" => text(&out.join("Qwen2.5-1.5B-linear")) }, &|_, _| {}).unwrap();
+    franken::run(&[franken::Slice { model: b.clone(), start: 0, end: 1 }], &out.join("Other-0.5B-short"), &|_, _| {}, &mut |_| {}).unwrap();
+    assert_eq!(names(&out), ["Other-0.5B-short", "Qwen2.5-1.5B-f16", "Qwen2.5-1.5B-linear"], "nothing beside the folders");
+    for (folder, layers) in [("Qwen2.5-1.5B-f16", 2), ("Qwen2.5-1.5B-linear", 2), ("Other-0.5B-short", 1)] {
+        assert!(out.join(folder).join("model.safetensors").is_file() && out.join(folder).join("tokenizer.json").is_file());
+        let s = modeldive_core::open(&out.join(folder)).unwrap();
+        assert_eq!(s.config().get("num_hidden_layers").and_then(Json::as_i64), Some(layers), "{folder}");
+    }
+    // A name ending in .safetensors is still one file.
+    ops::run("cast", &obj! { "input" => text(&a), "output" => text(&out.join("one/v1.5.safetensors")), "dtype" => "F16" }, &|_, _| {}).unwrap();
+    assert!(out.join("one/v1.5.safetensors").is_file());
+    std::fs::remove_dir_all(&root).ok();
+}
+
+#[test]
+fn a_cast_says_what_it_narrowed_and_skipped() {
+    let root = tmp("narrowed");
+    let src = root.join("in.safetensors");
+    // Written by hand: a float64, a type ModelDive cannot read, and a float32.
+    let header = r#"{"d":{"dtype":"F64","shape":[2],"data_offsets":[0,16]},"odd":{"dtype":"X99","shape":[4],"data_offsets":[16,20]},"f":{"dtype":"F32","shape":[1],"data_offsets":[20,24]}}"#;
+    let mut file = (header.len() as u64).to_le_bytes().to_vec();
+    file.extend(header.as_bytes());
+    file.extend([1.5f64, -2.0].iter().flat_map(|v| v.to_le_bytes()));
+    file.extend([0u8; 4]);
+    file.extend(3f32.to_le_bytes());
+    std::fs::write(&src, file).unwrap();
+    let list = |r: &Json, k: &str| r.get(k).and_then(Json::as_array).unwrap().to_vec();
+    let r = ops::run("cast", &obj! { "input" => text(&src), "output" => text(&root.join("keep")) }, &|_, _| {}).unwrap();
+    assert_eq!(list(&r, "float64_as_float32"), [Json::from("d")]);
+    let skipped = list(&r, "skipped");
+    assert_eq!(skipped.len(), 1);
+    assert_eq!(skipped[0].get("name").and_then(Json::as_str), Some("odd"));
+    let named = ops::run("cast", &obj! { "input" => text(&src), "output" => text(&root.join("s")), "strip" => "odd" }, &|_, _| {}).unwrap();
+    assert!(list(&named, "skipped").is_empty(), "left out on request");
+    let back = modeldive_core::open(&root.join("keep")).unwrap();
+    assert_eq!(back.read_range("d", 0, 2).unwrap(), [1.5, -2.0]);
+    // Asked for by name, float32 is no surprise.
+    let r = ops::run("cast", &obj! { "input" => text(&src), "output" => text(&root.join("f32")), "dtype" => "F32" }, &|_, _| {}).unwrap();
+    assert!(list(&r, "float64_as_float32").is_empty());
+    std::fs::remove_dir_all(&root).ok();
 }

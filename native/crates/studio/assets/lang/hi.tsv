@@ -3152,6 +3152,8 @@ KL divergence {} (p99 {}), top-1 agreement {}	KL विचलन {} (p99 {}), �
 Importance matrix for {} matrices from {} chunks	{} मैट्रिक्स के लिए {} खंडों से महत्व मैट्रिक्स
 {} metadata keys	{} मेटाडेटा कुंजियाँ
 Done: wrote {} in {}	पूरा: {} लिखा, समय {}
+tensors left out (unreadable type): {}	छोड़े गए टेंसर (अपठनीय प्रकार): {}
+float64 tensors written as float32: {}	float32 के रूप में लिखे गए float64 टेंसर: {}
 Before running: output about {}, memory about {}, about {}	चलाने से पहले: आउटपुट लगभग {}, मेमोरी लगभग {}, समय लगभग {}
 block {}	ब्लॉक {}
 {} of the weights have their own type	{} भारों का अपना प्रकार है
@@ -3925,7 +3927,7 @@ trains here	यहाँ ट्रेन होता है
 {} techniques in the registry	रजिस्ट्री में {} तकनीकें
 1. Turn on headset mode.	1. हेडसेट मोड चालू करें।
 2-D page	2-D पेज
-2. In the headset, open the browser and scan the QR code (or type the link and the 4-digit code).	2. हेडसेट में ब्राउज़र खोलें और QR कोड स्कैन करें (या लिंक और 4-अंकों का कोड टाइप करें)।
+2. In the headset, open the browser and scan the QR code (or type the link and the 6-digit code).	2. हेडसेट में ब्राउज़र खोलें और QR कोड स्कैन करें (या लिंक और 6-अंकों का कोड टाइप करें)।
 3. Press Enter VR or Enter passthrough AR. Point and pull the trigger (or pinch) to choose a layer, head or token; grab empty space to move the model; use two hands to scale it; the left stick walks, the right stick turns.	3. Enter VR या Enter passthrough AR दबाएँ। कोई लेयर, हेड या टोकन चुनने के लिए इशारा करके ट्रिगर दबाएँ (या पिंच करें); मॉडल हिलाने के लिए खाली जगह पकड़ें; आकार बदलने के लिए दोनों हाथ इस्तेमाल करें; बायाँ स्टिक चलाता है, दायाँ स्टिक घुमाता है।
 A firewall may block the port: allow ModelDive for incoming connections.	फ़ायरवॉल पोर्ट को रोक सकता है: ModelDive को आने वाले कनेक्शन की अनुमति दें।
 Both must be on the same Wi-Fi; guest networks often keep devices apart — use the main network or the USB cable.	दोनों एक ही Wi-Fi पर होने चाहिए; गेस्ट नेटवर्क अक्सर डिवाइस अलग रखते हैं — मुख्य नेटवर्क या USB केबल इस्तेमाल करें।
@@ -3969,7 +3971,7 @@ This computer	यह कंप्यूटर
 This page is not a secure context: headsets need HTTPS (or the USB cable link) for VR.	यह पेज सुरक्षित संदर्भ नहीं है: VR के लिए हेडसेट को HTTPS (या USB केबल लिंक) चाहिए।
 Thunderbolt Bridge	Thunderbolt Bridge
 Turn headset mode on or off	हेडसेट मोड चालू या बंद करें
-Type the 4-digit code shown in ModelDive (Headset view), or scan its QR code.	ModelDive (हेडसेट व्यू) में दिखाया गया 4-अंकों का कोड टाइप करें, या उसका QR कोड स्कैन करें।
+Type the 6-digit code shown in ModelDive (Headset view), or scan its QR code.	ModelDive (हेडसेट व्यू) में दिखाया गया 6-अंकों का कोड टाइप करें, या उसका QR कोड स्कैन करें।
 USB cable	USB केबल
 USB: adb (Android platform tools) not found — install it once to use the cable	USB: adb (Android platform tools) नहीं मिला — केबल इस्तेमाल करने के लिए इसे एक बार इंस्टॉल करें
 USB: no headset plugged in (or developer mode is off)	USB: कोई हेडसेट नहीं लगा (या डेवलपर मोड बंद है)
@@ -11025,7 +11027,7 @@ Safe file inspection — flags unsafe pickle opcodes before load	सुरक्
 Saved file	सहेजी गई फ़ाइल
 Saves ~{}% RAM	~{}% RAM बचाता है
 Scale α={} · <1% params	स्केल α={} · <1% पैरामीटर
-Scan QR or enter 4-digit code	QR स्कैन करें या 4-अंकीय कोड दर्ज करें
+Scan QR or enter 6-digit code	QR स्कैन करें या 6-अंकीय कोड दर्ज करें
 Scan all layers × heads at once to classify Induction, Previous-Token, Copy, and Sink heads automatically.	Induction, Previous-Token, Copy और Sink हेड्स को स्वतः वर्गीकृत करने के लिए एक साथ सभी लेयर्स × हेड्स स्कैन करें।
 Scan every weight tensor as a volumetric 3-D MRI slice stack to spot anomalies, dead channels, and quantization bands.	विसंगतियों, डेड चैनलों और क्वांटाइज़ेशन बैंड को पहचानने के लिए प्रत्येक वेट टेंसर को वॉल्यूमेट्रिक 3-D MRI स्लाइस स्टैक के रूप में स्कैन करें।
 Scan weights for NaNs, Infs, dead neurons & drift	NaNs, Infs, डेड न्यूरॉन्स और ड्रिफ़्ट के लिए वेट्स स्कैन करें
@@ -11279,3 +11281,25 @@ vLLM / PyTorch	vLLM / PyTorch
 ✦ Auto-Recommend	✦ स्वतः-सुझाव
 ✦ Load Offline Demo (Protein & DNA)	✦ ऑफ़लाइन डेमो लोड करें (प्रोटीन और DNA)
 ✦ Recommend Best Design	✦ सर्वश्रेष्ठ डिज़ाइन सुझाएं
+Quick	त्वरित
+Run live prompt	लाइव प्रॉम्प्ट चलाएँ
+Stop live run	लाइव रन रोकें
+Place here	यहाँ रखें
+Stop spin	घूमना रोकें
+Auto-spin	अपने-आप घुमाएँ
+Recenter	फिर से बीच में लाएँ
+Exit VR / AR	VR / AR से बाहर निकलें
+Starting the live run…	लाइव रन शुरू हो रहा है…
+Stopping the live run…	लाइव रन रोका जा रहा है…
+The live model is writing: look up	लाइव मॉडल लिख रहा है: ऊपर देखें
+Scale	स्केल
+Recentered in front of you	आपके सामने फिर से बीच में लाया गया
+Leaving VR / AR	VR / AR से बाहर निकल रहे हैं
+Thinking: {} tokens, {} layers	सोच रहा है: {} टोकन, {} परतें
+No surface there: point at a floor or a table	वहाँ कोई सतह नहीं है: फ़र्श या मेज़ की ओर इशारा करें
+Enter all digits of the code shown in ModelDive (Headset view).	ModelDive (हेडसेट व्यू) में दिखाए गए कोड के सभी अंक दर्ज करें।
+Right stick: push, pull and spin · Left stick: fly · Grip: move, two hands to scale · Trigger or A: select · B or Y: menu	दायाँ स्टिक: धकेलें, खींचें और घुमाएँ · बायाँ स्टिक: उड़ें · ग्रिप: हिलाएँ, दोनों हाथों से स्केल करें · ट्रिगर या A: चुनें · B या Y: मेन्यू
+Left stick: fly · Right stick: spin and height · X: walk in · A: reset · B or Y: menu · L3: lock · R3: spin	बायाँ स्टिक: उड़ें · दायाँ स्टिक: घुमाव और ऊँचाई · X: अंदर जाएँ · A: रीसेट · B या Y: मेन्यू · L3: लॉक · R3: घुमाएँ
+Hide console	कंसोल छिपाएँ
+Numeric keypad	संख्या कीपैड
+View	दृश्य

@@ -3152,6 +3152,8 @@ KL divergence {} (p99 {}), top-1 agreement {}	واگرایی KL {} (صدک ۹۹ 
 Importance matrix for {} matrices from {} chunks	ماتریس اهمیت برای {} ماتریس از {} قطعه
 {} metadata keys	{} کلید فراداده
 Done: wrote {} in {}	انجام شد: {} در {} نوشته شد
+tensors left out (unreadable type): {}	تانسورهای کنارگذاشته‌شده (نوع ناخوانا): {}
+float64 tensors written as float32: {}	تانسورهای float64 نوشته‌شده به‌صورت float32: {}
 Before running: output about {}, memory about {}, about {}	پیش از اجرا: خروجی حدود {}، حافظه حدود {}، زمان حدود {}
 block {}	بلوک {}
 {} of the weights have their own type	{} از وزن‌ها نوع خودشان را دارند
@@ -3925,7 +3927,7 @@ trains here	اینجا آموزش می‌بیند
 {} techniques in the registry	{} تکنیک در رجیستری
 1. Turn on headset mode.	1. حالت هدست را روشن کنید.
 2-D page	صفحهٔ دوبعدی
-2. In the headset, open the browser and scan the QR code (or type the link and the 4-digit code).	2. در هدست، مرورگر را باز کنید و کد QR را اسکن کنید (یا پیوند و کد ۴ رقمی را تایپ کنید).
+2. In the headset, open the browser and scan the QR code (or type the link and the 6-digit code).	2. در هدست، مرورگر را باز کنید و کد QR را اسکن کنید (یا پیوند و کد ۶ رقمی را تایپ کنید).
 3. Press Enter VR or Enter passthrough AR. Point and pull the trigger (or pinch) to choose a layer, head or token; grab empty space to move the model; use two hands to scale it; the left stick walks, the right stick turns.	3. «ورود به VR» یا «ورود به AR عبوری» را بزنید. نشانه بگیرید و ماشه را بکشید (یا نیشگون بگیرید) تا یک لایه، هد یا توکن انتخاب شود؛ فضای خالی را بگیرید تا مدل جابه‌جا شود؛ با دو دست اندازه را تغییر دهید؛ دستهٔ چپ راه می‌برد، دستهٔ راست می‌چرخاند.
 A firewall may block the port: allow ModelDive for incoming connections.	ممکن است دیوار آتش درگاه را مسدود کند: به ModelDive اجازهٔ اتصال ورودی بدهید.
 Both must be on the same Wi-Fi; guest networks often keep devices apart — use the main network or the USB cable.	هر دو باید روی یک Wi-Fi باشند؛ شبکه‌های مهمان اغلب دستگاه‌ها را جدا نگه می‌دارند — از شبکهٔ اصلی یا کابل USB استفاده کنید.
@@ -3969,7 +3971,7 @@ This computer	این رایانه
 This page is not a secure context: headsets need HTTPS (or the USB cable link) for VR.	این صفحه زمینهٔ امن نیست: هدست‌ها برای VR به HTTPS (یا پیوند کابل USB) نیاز دارند.
 Thunderbolt Bridge	پل Thunderbolt
 Turn headset mode on or off	روشن یا خاموش کردن حالت هدست
-Type the 4-digit code shown in ModelDive (Headset view), or scan its QR code.	کد ۴ رقمی نشان‌داده‌شده در ModelDive (نمای هدست) را تایپ کنید، یا کد QR آن را اسکن کنید.
+Type the 6-digit code shown in ModelDive (Headset view), or scan its QR code.	کد ۶ رقمی نشان‌داده‌شده در ModelDive (نمای هدست) را تایپ کنید، یا کد QR آن را اسکن کنید.
 USB cable	کابل USB
 USB: adb (Android platform tools) not found — install it once to use the cable	USB: ‏adb (ابزارهای پلتفرم Android) پیدا نشد — یک بار نصبش کنید تا از کابل استفاده کنید
 USB: no headset plugged in (or developer mode is off)	USB: هیچ هدستی وصل نیست (یا حالت توسعه‌دهنده خاموش است)
@@ -11025,7 +11027,7 @@ Safe file inspection — flags unsafe pickle opcodes before load	بازرسی ا
 Saved file	فایل ذخیره‌شده
 Saves ~{}% RAM	صرفه‌جویی ~{}% در RAM
 Scale α={} · <1% params	مقیاس α={} · <1% پارامترها
-Scan QR or enter 4-digit code	کد QR را اسکن کنید یا کد 4رقمی را وارد کنید
+Scan QR or enter 6-digit code	کد QR را اسکن کنید یا کد 6رقمی را وارد کنید
 Scan all layers × heads at once to classify Induction, Previous-Token, Copy, and Sink heads automatically.	اسکن هم‌زمان همه لایه‌ها × سرها برای دسته‌بندی خودکار سرهای Induction، Previous-Token، Copy و Sink.
 Scan every weight tensor as a volumetric 3-D MRI slice stack to spot anomalies, dead channels, and quantization bands.	اسکن هر تانسور وزن به‌صورت پشته برش حجمی MRI سه‌بعدی برای یافتن ناهنجاری‌ها، کانال‌های مرده و نوارهای کوانتیزاسیون.
 Scan weights for NaNs, Infs, dead neurons & drift	اسکن وزن‌ها برای NaN، Inf، نورون‌های مرده و انحراف
@@ -11279,3 +11281,25 @@ vLLM / PyTorch	vLLM / PyTorch
 ✦ Auto-Recommend	✦ پیشنهاد خودکار
 ✦ Load Offline Demo (Protein & DNA)	✦ بارگذاری دموی آفلاین (پروتئین و DNA)
 ✦ Recommend Best Design	✦ پیشنهاد بهترین طراحی
+Quick	سریع
+Run live prompt	اجرای پرامپت زنده
+Stop live run	توقف اجرای زنده
+Place here	اینجا قرار بده
+Stop spin	توقف چرخش
+Auto-spin	چرخش خودکار
+Recenter	بازگرداندن به مرکز
+Exit VR / AR	خروج از VR / AR
+Starting the live run…	در حال شروع اجرای زنده…
+Stopping the live run…	در حال توقف اجرای زنده…
+The live model is writing: look up	مدل زنده در حال نوشتن است: بالا را نگاه کنید
+Scale	مقیاس
+Recentered in front of you	دوباره روبه‌روی شما قرار گرفت
+Leaving VR / AR	در حال خروج از VR / AR
+Thinking: {} tokens, {} layers	در حال فکر کردن: {} توکن، {} لایه
+No surface there: point at a floor or a table	آنجا سطحی نیست: به کف یا میز اشاره کنید
+Enter all digits of the code shown in ModelDive (Headset view).	همهٔ رقم‌های کدی را که در ModelDive (نمای هدست) نشان داده می‌شود وارد کنید.
+Right stick: push, pull and spin · Left stick: fly · Grip: move, two hands to scale · Trigger or A: select · B or Y: menu	اهرم راست: دور کردن، نزدیک کردن و چرخش · اهرم چپ: پرواز · گریپ: جابه‌جایی، با دو دست تغییر مقیاس · ماشه یا A: انتخاب · B یا Y: منو
+Left stick: fly · Right stick: spin and height · X: walk in · A: reset · B or Y: menu · L3: lock · R3: spin	اهرم چپ: پرواز · اهرم راست: چرخش و ارتفاع · X: ورود به داخل · A: بازنشانی · B یا Y: منو · L3: قفل · R3: چرخش
+Hide console	پنهان کردن کنسول
+Numeric keypad	صفحه‌کلید عددی
+View	نما

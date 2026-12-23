@@ -21,5 +21,6 @@
   format readers, runners, operators, languages, and Build blocks.
 - **Local Verification**: `scripts/check_all.sh` (`--quick`, `--no-cross`); CI workflows in
   `.github/workflows/native.yml` and `.github/workflows/release.yml`.
-- **Table Sync**: `python3 -I scripts/gen_readme_tables.py` regenerates the format and model-kind
-  tables in `native/README.md`.
+- **Table Sync**: `python3 -I scripts/gen_readme_tables.py` regenerates the format, model-kind and
+  upstream tables in `native/README.md` and `README.md`; `scripts/check_all.sh --write-docs` does that
+  and rewrites the generated reference `native/docs/api.md` from the built binary.

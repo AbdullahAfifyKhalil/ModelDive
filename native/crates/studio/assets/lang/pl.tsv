@@ -3152,6 +3152,8 @@ KL divergence {} (p99 {}), top-1 agreement {}	Dywergencja KL {} (p99 {}), zgodno
 Importance matrix for {} matrices from {} chunks	Macierz ważności dla {} macierzy z {} fragmentów
 {} metadata keys	{} kluczy metadanych
 Done: wrote {} in {}	Gotowe: zapisano {} w {}
+tensors left out (unreadable type): {}	pominięte tensory (nieczytelny typ): {}
+float64 tensors written as float32: {}	tensory float64 zapisane jako float32: {}
 Before running: output about {}, memory about {}, about {}	Przed uruchomieniem: wyjście około {}, pamięć około {}, około {}
 block {}	blok {}
 {} of the weights have their own type	{} wag ma własny typ
@@ -3925,7 +3927,7 @@ trains here	trenuje się tutaj
 {} techniques in the registry	Technik w rejestrze: {}
 1. Turn on headset mode.	1. Włącz tryb gogli.
 2-D page	Strona 2-D
-2. In the headset, open the browser and scan the QR code (or type the link and the 4-digit code).	2. W goglach otwórz przeglądarkę i zeskanuj kod QR (lub wpisz link i 4-cyfrowy kod).
+2. In the headset, open the browser and scan the QR code (or type the link and the 6-digit code).	2. W goglach otwórz przeglądarkę i zeskanuj kod QR (lub wpisz link i 6-cyfrowy kod).
 3. Press Enter VR or Enter passthrough AR. Point and pull the trigger (or pinch) to choose a layer, head or token; grab empty space to move the model; use two hands to scale it; the left stick walks, the right stick turns.	3. Naciśnij Wejdź do VR lub Wejdź do AR passthrough. Wskaż i pociągnij spust (lub uszczypnij), aby wybrać warstwę, głowicę lub token; chwyć pustą przestrzeń, aby przesunąć model; użyj obu rąk, aby go skalować; lewa gałka chodzi, prawa obraca.
 A firewall may block the port: allow ModelDive for incoming connections.	Zapora może blokować port: zezwól ModelDive na połączenia przychodzące.
 Both must be on the same Wi-Fi; guest networks often keep devices apart — use the main network or the USB cable.	Oba muszą być w tej samej sieci Wi-Fi; sieci dla gości często izolują urządzenia — użyj głównej sieci lub kabla USB.
@@ -3969,7 +3971,7 @@ This computer	Ten komputer
 This page is not a secure context: headsets need HTTPS (or the USB cable link) for VR.	Ta strona nie jest bezpiecznym kontekstem: gogle potrzebują HTTPS (lub połączenia kablem USB) do VR.
 Thunderbolt Bridge	Mostek Thunderbolt
 Turn headset mode on or off	Włącz lub wyłącz tryb gogli
-Type the 4-digit code shown in ModelDive (Headset view), or scan its QR code.	Wpisz 4-cyfrowy kod pokazany w ModelDive (widok Gogle) lub zeskanuj jego kod QR.
+Type the 6-digit code shown in ModelDive (Headset view), or scan its QR code.	Wpisz 6-cyfrowy kod pokazany w ModelDive (widok Gogle) lub zeskanuj jego kod QR.
 USB cable	Kabel USB
 USB: adb (Android platform tools) not found — install it once to use the cable	USB: nie znaleziono adb (Android platform tools) — zainstaluj je raz, aby używać kabla
 USB: no headset plugged in (or developer mode is off)	USB: brak podłączonych gogli (lub tryb dewelopera jest wyłączony)
@@ -11025,7 +11027,7 @@ Safe file inspection — flags unsafe pickle opcodes before load	Bezpieczna insp
 Saved file	Zapisany plik
 Saves ~{}% RAM	Oszczędza ~{}% RAM
 Scale α={} · <1% params	Skala α={} · <1% param.
-Scan QR or enter 4-digit code	Zeskanuj QR lub wpisz 4-cyfrowy kod
+Scan QR or enter 6-digit code	Zeskanuj QR lub wpisz 6-cyfrowy kod
 Scan all layers × heads at once to classify Induction, Previous-Token, Copy, and Sink heads automatically.	Skanuj wszystkie warstwy × głowice naraz, aby automatycznie sklasyfikować głowice Induction, Previous-Token, Copy i Sink.
 Scan every weight tensor as a volumetric 3-D MRI slice stack to spot anomalies, dead channels, and quantization bands.	Skanuj każdy tensor wag jako wolumetryczny stos plastrów MRI 3D, aby wykryć anomalie, martwe kanały i pasma kwantyzacji.
 Scan weights for NaNs, Infs, dead neurons & drift	Skanuj wagi pod kątem NaN, Inf, martwych neuronów i dryfu
@@ -11279,3 +11281,25 @@ vLLM / PyTorch	vLLM / PyTorch
 ✦ Auto-Recommend	✦ Auto-rekomendacja
 ✦ Load Offline Demo (Protein & DNA)	✦ Wczytaj demo offline (Białko i DNA)
 ✦ Recommend Best Design	✦ Zalecany najlepszy projekt
+Quick	Szybkie
+Run live prompt	Uruchom prompt na żywo
+Stop live run	Zatrzymaj przebieg na żywo
+Place here	Umieść tutaj
+Stop spin	Zatrzymaj obrót
+Auto-spin	Automatyczny obrót
+Recenter	Wyśrodkuj ponownie
+Exit VR / AR	Wyjdź z VR / AR
+Starting the live run…	Uruchamianie przebiegu na żywo…
+Stopping the live run…	Zatrzymywanie przebiegu na żywo…
+The live model is writing: look up	Model na żywo pisze: spójrz w górę
+Scale	Skala
+Recentered in front of you	Wyśrodkowano ponownie przed tobą
+Leaving VR / AR	Wychodzenie z VR / AR
+Thinking: {} tokens, {} layers	Myśli: tokeny {}, warstwy {}
+No surface there: point at a floor or a table	Nie ma tam powierzchni: wskaż podłogę lub stół
+Enter all digits of the code shown in ModelDive (Headset view).	Wpisz wszystkie cyfry kodu pokazanego w ModelDive (widok Gogle).
+Right stick: push, pull and spin · Left stick: fly · Grip: move, two hands to scale · Trigger or A: select · B or Y: menu	Prawy drążek: odpychanie, przyciąganie i obrót · Lewy drążek: lot · Chwyt: przesuwanie, dwiema rękami skalowanie · Spust lub A: wybór · B lub Y: menu
+Left stick: fly · Right stick: spin and height · X: walk in · A: reset · B or Y: menu · L3: lock · R3: spin	Lewy drążek: lot · Prawy drążek: obrót i wysokość · X: wejdź do środka · A: reset · B lub Y: menu · L3: blokada · R3: obrót
+Hide console	Ukryj konsolę
+Numeric keypad	Klawiatura numeryczna
+View	Widok

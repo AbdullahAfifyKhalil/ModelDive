@@ -3152,6 +3152,8 @@ KL divergence {} (p99 {}), top-1 agreement {}	KL 散度 {}（p99 {}），首选�
 Importance matrix for {} matrices from {} chunks	基于 {2} 个片段为 {1} 个矩阵计算的重要性矩阵
 {} metadata keys	{} 个元数据键
 Done: wrote {} in {}	完成：已写入 {}，用时 {}
+tensors left out (unreadable type): {}	未写入的张量（类型无法读取）：{}
+float64 tensors written as float32: {}	以 float32 写入的 float64 张量：{}
 Before running: output about {}, memory about {}, about {}	运行前：输出约 {}，内存约 {}，用时约 {}
 block {}	第 {} 块
 {} of the weights have their own type	{} 的权重有自己的类型
@@ -3925,7 +3927,7 @@ trains here	可在此训练
 {} techniques in the registry	注册表中有 {} 项技术
 1. Turn on headset mode.	1. 开启头显模式。
 2-D page	2-D 页面
-2. In the headset, open the browser and scan the QR code (or type the link and the 4-digit code).	2. 在头显中打开浏览器并扫描二维码（或输入链接和 4 位代码）。
+2. In the headset, open the browser and scan the QR code (or type the link and the 6-digit code).	2. 在头显中打开浏览器并扫描二维码（或输入链接和 6 位代码）。
 3. Press Enter VR or Enter passthrough AR. Point and pull the trigger (or pinch) to choose a layer, head or token; grab empty space to move the model; use two hands to scale it; the left stick walks, the right stick turns.	3. 按“进入 VR”或“进入透视 AR”。指向并扣动扳机（或捏合）以选择层、头或令牌；抓住空白处移动模型；用双手缩放；左摇杆行走，右摇杆转向。
 A firewall may block the port: allow ModelDive for incoming connections.	防火墙可能阻止了该端口：请允许 ModelDive 的传入连接。
 Both must be on the same Wi-Fi; guest networks often keep devices apart — use the main network or the USB cable.	两者必须在同一 Wi-Fi 上；访客网络通常会隔离设备 — 请使用主网络或 USB 线。
@@ -3969,7 +3971,7 @@ This computer	这台电脑
 This page is not a secure context: headsets need HTTPS (or the USB cable link) for VR.	此页面不是安全上下文：头显需要 HTTPS（或 USB 线连接）才能使用 VR。
 Thunderbolt Bridge	Thunderbolt 网桥
 Turn headset mode on or off	开启或关闭头显模式
-Type the 4-digit code shown in ModelDive (Headset view), or scan its QR code.	输入 ModelDive（头显视图）中显示的 4 位代码，或扫描其二维码。
+Type the 6-digit code shown in ModelDive (Headset view), or scan its QR code.	输入 ModelDive（头显视图）中显示的 6 位代码，或扫描其二维码。
 USB cable	USB 线
 USB: adb (Android platform tools) not found — install it once to use the cable	USB：未找到 adb（Android platform tools）— 安装一次即可使用线缆
 USB: no headset plugged in (or developer mode is off)	USB：未插入头显（或开发者模式已关闭）
@@ -11025,7 +11027,7 @@ Safe file inspection — flags unsafe pickle opcodes before load	安全文件检
 Saved file	已保存文件
 Saves ~{}% RAM	节省约 {}% 内存
 Scale α={} · <1% params	缩放 α={} · <1% 参数
-Scan QR or enter 4-digit code	扫码或输入 4 位代码
+Scan QR or enter 6-digit code	扫码或输入 6 位代码
 Scan all layers × heads at once to classify Induction, Previous-Token, Copy, and Sink heads automatically.	一次性扫描所有层 × 注意力头，自动分类归纳头、前 Token 头、复制头与汇头。
 Scan every weight tensor as a volumetric 3-D MRI slice stack to spot anomalies, dead channels, and quantization bands.	将每个权重张量扫描为 3D 体积 MRI 切片栈，以发现异常、死通道与量化条带。
 Scan weights for NaNs, Infs, dead neurons & drift	扫描权重中的 NaN、Inf、死神经元与漂移
@@ -11279,3 +11281,25 @@ vLLM / PyTorch	vLLM / PyTorch
 ✦ Auto-Recommend	✦ 自动推荐
 ✦ Load Offline Demo (Protein & DNA)	✦ 加载离线演示（蛋白质与 DNA）
 ✦ Recommend Best Design	✦ 推荐最佳设计
+Quick	快捷
+Run live prompt	运行实时提示词
+Stop live run	停止实时运行
+Place here	放在这里
+Stop spin	停止旋转
+Auto-spin	自动旋转
+Recenter	重新居中
+Exit VR / AR	退出 VR / AR
+Starting the live run…	正在开始实时运行…
+Stopping the live run…	正在停止实时运行…
+The live model is writing: look up	实时模型正在生成：请向上看
+Scale	缩放
+Recentered in front of you	已在你面前重新居中
+Leaving VR / AR	正在退出 VR / AR
+Thinking: {} tokens, {} layers	思考中：{} 个词元，{} 层
+No surface there: point at a floor or a table	那里没有平面：请指向地面或桌面
+Enter all digits of the code shown in ModelDive (Headset view).	请输入 ModelDive（头显视图）中显示的代码的全部数字。
+Right stick: push, pull and spin · Left stick: fly · Grip: move, two hands to scale · Trigger or A: select · B or Y: menu	右摇杆：推远、拉近和旋转 · 左摇杆：飞行 · 握持键：移动，双手缩放 · 扳机或 A：选择 · B 或 Y：菜单
+Left stick: fly · Right stick: spin and height · X: walk in · A: reset · B or Y: menu · L3: lock · R3: spin	左摇杆：飞行 · 右摇杆：旋转和高度 · X：走进去 · A：重置 · B 或 Y：菜单 · L3：锁定 · R3：旋转
+Hide console	隐藏控制台
+Numeric keypad	数字键盘
+View	视图

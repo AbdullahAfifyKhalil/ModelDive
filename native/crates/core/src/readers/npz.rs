@@ -17,6 +17,12 @@ pub struct NpyHeader {
     pub len: usize,
 }
 
+/// The number of elements of a shape whose bytes, at `width` each, can be counted at all.
+pub(crate) fn npy_numel(shape: &[u64], width: u64) -> Result<u64> {
+    let numel = shape.iter().try_fold(1u64, |a, &d| a.checked_mul(d));
+    numel.filter(|n| n.checked_mul(width.max(1)).is_some()).ok_or_else(|| Error::new(format!("A .npy header has an impossible shape {shape:?}")))
+}
+
 pub fn parse_npy_header(bytes: &[u8]) -> Result<NpyHeader> {
     if bytes.len() < 10 || &bytes[..6] != b"\x93NUMPY" {
         bail!("Not a .npy array");
@@ -106,9 +112,9 @@ impl NpzSource {
                 all[..all.len().min(4096)].to_vec()
             };
             let header = parse_npy_header(&head).map_err(|e| Error::new(format!("{name} in {}: {e}", blob.name())))?;
-            let numel: u64 = header.shape.iter().product();
             match header.storage {
                 Some(storage) => {
+                    let numel = npy_numel(&header.shape, storage.size() as u64)?;
                     tensors.push(TensorInfo::new(name, header.shape.clone(), storage.name(), numel * storage.size() as u64));
                     let data_offset = if entry.method == 0 { Some(entry.data_offset(&blob)? + header.len as u64) } else { None };
                     arrays.push(Some(Array { entry: entry.clone(), storage, data_offset, header_len: header.len, fortran: header.fortran }));
@@ -117,9 +123,10 @@ impl NpzSource {
                     // Text and object arrays: named as NumPy names them, but not read as numbers.
                     let code = header.descr.trim_start_matches(['<', '>', '|', '=']);
                     let width: u64 = code.get(1..).and_then(|w| w.parse().ok()).unwrap_or(0);
+                    let numel = npy_numel(&header.shape, 1)?;
                     let (shown, nbytes) = match code.chars().next() {
-                        Some('U') => (format!("str{}", width * 32), numel * width * 4),
-                        Some('S') => (format!("bytes{}", width * 8), numel * width),
+                        Some('U') => (format!("str{}", width.saturating_mul(32)), numel.saturating_mul(width).saturating_mul(4)),
+                        Some('S') => (format!("bytes{}", width.saturating_mul(8)), numel.saturating_mul(width)),
                         Some('O') => ("object".to_string(), 0),
                         _ => (header.descr.clone(), 0),
                     };
@@ -142,6 +149,10 @@ impl NpzSource {
 pub fn from_fortran(values: &[f32], shape: &[u64]) -> Vec<f32> {
     let dims: Vec<usize> = shape.iter().map(|&d| d as usize).collect();
     let n = values.len();
+    // An empty array, or values that are not the whole array, have nothing to reorder.
+    if n == 0 || dims.iter().try_fold(1usize, |a, &d| a.checked_mul(d)) != Some(n) {
+        return values.to_vec();
+    }
     let mut out = vec![0f32; n];
     let mut index = vec![0usize; dims.len()];
     for (flat_c, slot) in out.iter_mut().enumerate() {
@@ -213,6 +224,41 @@ impl Source for NpzSource {
         if array.fortran {
             values = from_fortran(&values, &info.shape);
         }
-        Ok(values[start as usize..(start + count) as usize].to_vec())
+        values.get(start as usize..(start + count) as usize).map(<[f32]>::to_vec).ok_or_else(|| Error::new(format!("{name} is truncated")))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn npy(shape: &str, fortran: &str, data: &[u8]) -> Vec<u8> {
+        let h = format!("{{'descr': '<f4', 'fortran_order': {fortran}, 'shape': {shape}, }}\n");
+        [b"\x93NUMPY\x01\x00", &(h.len() as u16).to_le_bytes()[..], h.as_bytes(), data].concat()
+    }
+
+    fn open_npy(name: &str, bytes: &[u8]) -> Result<super::super::memory::MemorySource> {
+        let p = std::env::temp_dir().join(format!("modeldive-npy-{}-{name}.npy", std::process::id()));
+        std::fs::write(&p, bytes).unwrap();
+        let r = super::super::npy::open(&p);
+        std::fs::remove_file(&p).ok();
+        r
+    }
+
+    #[test]
+    fn shapes_that_wrap_are_errors() {
+        for (i, shape) in ["(4294967296, 4294967296)", "(4611686018427387904,)", "(4294967296, 4294967296, 0)", "(18446744073709551615, 2)"].iter().enumerate() {
+            for fortran in ["True", "False"] {
+                assert!(open_npy(&format!("wrap{i}{fortran}"), &npy(shape, fortran, &[0; 16])).is_err(), "{shape}");
+            }
+        }
+    }
+
+    #[test]
+    fn empty_and_column_major_arrays_are_read() {
+        assert!(open_npy("zero", &npy("(0, 3)", "True", &[])).unwrap().values[0].is_empty());
+        let data: Vec<u8> = [1f32, 4.0, 2.0, 5.0, 3.0, 6.0].iter().flat_map(|v| v.to_le_bytes()).collect();
+        assert_eq!(open_npy("cols", &npy("(2, 3)", "True", &data)).unwrap().values[0], [1.0, 2.0, 3.0, 4.0, 5.0, 6.0]);
+        assert_eq!(from_fortran(&[1.0, 2.0], &[0, 3]), [1.0, 2.0]);
     }
 }

@@ -605,33 +605,7 @@ impl Cache {
 
 #[inline]
 pub(crate) fn f32_to_f16(x: f32) -> u16 {
-    let bits = x.to_bits();
-    let sign = ((bits >> 16) & 0x8000) as u16;
-    let exp = ((bits >> 23) & 0xFF) as i32;
-    let frac = bits & 0x007F_FFFF;
-    if exp == 0xFF {
-        return sign | 0x7C00 | if frac != 0 { 0x0200 } else { 0 };
-    }
-    let e = exp - 127 + 15;
-    if e >= 31 {
-        return sign | 0x7C00;
-    }
-    if e <= 0 {
-        if e < -10 {
-            return sign;
-        }
-        let m = (frac | 0x0080_0000) >> (14 - e);
-        return sign | ((m + 1) >> 1) as u16;
-    }
-    let rounded = frac + 0x0000_1000;
-    if rounded & 0x0080_0000 != 0 {
-        let ne = e + 1;
-        if ne >= 31 {
-            return sign | 0x7C00;
-        }
-        return sign | ((ne as u16) << 10);
-    }
-    sign | ((e as u16) << 10) | ((rounded >> 13) as u16)
+    crate::weights::f16::f16_bits(x)
 }
 
 #[inline]
@@ -709,6 +683,9 @@ fn flag(c: &Json, key: &str) -> Option<bool> {
 
 const EMBEDDINGS: [&str; 9] =
     ["embed_tokens.weight", "wte.weight", "word_embeddings.weight", "embed_in.weight", "tok_embeddings.weight", "token_embd.weight", "embeddings.weight", "embedding.weight", "emb.weight"];
+/// Far above any model (the largest have a few hundred heads of at most a few thousand values).
+const MAX_HEADS: usize = 1 << 16;
+const MAX_HEAD_DIM: usize = 1 << 20;
 const LAYER_WORDS: [&str; 5] = ["layers", "h", "blocks", "layer", "block"];
 
 struct Names<'a> {
@@ -762,14 +739,22 @@ pub(crate) fn linear(source: &dyn Source, base: &str) -> Result<Linear> {
     let name = if source.info(&weight).is_ok() { weight } else { base.to_string() };
     let bias = format!("{base}.bias");
     let has_bias = source.info(&bias).is_ok();
-    Linear::load(source, &name, has_bias.then_some(bias.as_str()))
+    bias_fits(source, Linear::load(source, &name, has_bias.then_some(bias.as_str()))?, &bias)
 }
 
 fn transposed(source: &dyn Source, base: &str) -> Result<Linear> {
     let lin = Linear::load_part(source, &format!("{base}.weight"), None, true)?;
     let bias = format!("{base}.bias");
     let b = if source.info(&bias).is_ok() { Some(vector(source, &bias)?) } else { None };
-    Ok(lin.with_bias(b))
+    bias_fits(source, lin.with_bias(b), &bias)
+}
+
+/// A bias has one value for every row of its matrix.
+fn bias_fits(source: &dyn Source, l: Linear, bias: &str) -> Result<Linear> {
+    match source.info(bias) {
+        Ok(info) if l.bias.is_some() && info.numel() != l.rows as u64 => bail!("{bias} has {} values for {} outputs.", info.numel(), l.rows),
+        _ => Ok(l),
+    }
 }
 
 impl Model {
@@ -859,7 +844,7 @@ impl Model {
                 for base in [prefix.clone(), String::new()] {
                     let lead = format!("{base}{word}.");
                     if let Some(rest) = name.strip_prefix(&lead) {
-                        if let Some(n) = rest.split('.').next().and_then(|d| d.parse::<usize>().ok()) {
+                        if let Some(n) = rest.split('.').next().and_then(|d| d.parse::<usize>().ok()).filter(|&n| n < usize::MAX) {
                             let e = found.entry(lead).or_insert(0);
                             *e = (*e).max(n + 1);
                         }
@@ -868,6 +853,9 @@ impl Model {
             }
         }
         let (layer_lead, count) = found.iter().max_by_key(|(_, n)| **n).map(|(l, n)| (l.clone(), *n)).ok_or_else(|| Error::new("No numbered layers were found in this model."))?;
+        if count > present.len() {
+            bail!("The model numbers a layer {} but has only {} tensors; its layers cannot be complete.", count - 1, present.len());
+        }
         // Layer types other than attention and convolution are not run yet.
         if let Some(types) = c.get("layer_types").and_then(Json::as_array) {
             if let Some(other) = types.iter().filter_map(Json::as_str).find(|t| !t.ends_with("attention") && *t != "attention" && *t != "conv" && *t != "linear_attention") {
@@ -886,12 +874,23 @@ impl Model {
         if hidden == 0 {
             bail!("Model config has hidden_size = 0");
         }
+        // The config is only numbers; the embedding table is there. Everything below allocates by `hidden`.
+        let embed_width = source.info(&embed_name)?.matrix_shape().1;
+        if embed_width != hidden as u64 {
+            bail!("The config says hidden_size = {hidden}, but {embed_name} has rows of {embed_width} values.");
+        }
+        if heads > MAX_HEADS {
+            bail!("Model config has {heads} attention heads (at most {MAX_HEADS} are supported)");
+        }
         if heads == 0 || kv_heads == 0 || heads < kv_heads || !heads.is_multiple_of(kv_heads) {
             bail!("Invalid attention head configuration: num_attention_heads={heads}, num_key_value_heads={kv_heads}");
         }
         let head_dim = int(&c, &["head_dim"]).unwrap_or(hidden / heads);
         if head_dim == 0 {
             bail!("Model config has head_dim = 0 (hidden_size={hidden}, heads={heads})");
+        }
+        if head_dim > MAX_HEAD_DIM {
+            bail!("Model config has head_dim = {head_dim} (at most {MAX_HEAD_DIM} is supported)");
         }
         // A multimodal checkpoint's text_config may leave transformers' defaults out (llava-hf
         // configs saved by transformers 4.4x): these families are RMSNorm with eps 1e-6 by default.
@@ -943,7 +942,8 @@ impl Model {
         let partial = float(&c, &["partial_rotary_factor", "rotary_pct"])
             .or_else(|| int(&c, &["rotary_dim"]).map(|d| d as f64 / head_dim as f64))
             .or_else(|| c.at(&["rope_parameters", "partial_rotary_factor"]).and_then(Json::as_f64))
-            .unwrap_or(if matches!(model_type.as_str(), "glm" | "chatglm") { 0.5 } else { 1.0 });
+            .unwrap_or(if matches!(model_type.as_str(), "glm" | "chatglm") { 0.5 } else { 1.0 })
+            .min(1.0);
         let parameters = c.get("rope_parameters").filter(|p| !p.is_null()).cloned();
         let global_parameters = parameters.as_ref().map(|p| p.get("full_attention").cloned().unwrap_or_else(|| p.clone()));
         let local_parameters = parameters.as_ref().and_then(|p| p.get("sliding_attention").cloned());
@@ -1009,7 +1009,7 @@ impl Model {
         } else {
             1.0 / (head_dim as f32).sqrt()
         };
-        let clip = float(&c, &["clip_qkv"]).or_else(|| c.at(&["attn_config", "clip_qkv"]).and_then(Json::as_f64)).map(|v| v as f32);
+        let clip = float(&c, &["clip_qkv"]).or_else(|| c.at(&["attn_config", "clip_qkv"]).and_then(Json::as_f64)).map(|v| v as f32).filter(|v| *v >= 0.0);
         let alibi = alibi_on.then(|| {
             if model_type == "mpt" {
                 mpt_alibi_slopes(heads, c.at(&["attn_config", "alibi_bias_max"]).and_then(Json::as_f64).unwrap_or(8.0))
@@ -1060,7 +1060,7 @@ impl Model {
                     let value_heads = int(&c, &["linear_num_value_heads"]).unwrap_or(32);
                     let key_dim = int(&c, &["linear_key_head_dim"]).unwrap_or(128);
                     let value_dim = int(&c, &["linear_value_head_dim"]).unwrap_or(128);
-                    if kernel == 0 || key_heads == 0 || value_heads == 0 || key_dim == 0 || value_dim == 0 || value_heads < key_heads || !value_heads.is_multiple_of(key_heads) {
+                    if key_heads.max(value_heads) > MAX_HEADS || key_dim.max(value_dim) > MAX_HEAD_DIM || kernel == 0 || key_heads == 0 || value_heads == 0 || key_dim == 0 || value_dim == 0 || value_heads < key_heads || !value_heads.is_multiple_of(key_heads) {
                         bail!("Invalid DeltaNet dimensions in {lb}: kernel={kernel}, key_heads={key_heads}, value_heads={value_heads}, key_dim={key_dim}, value_dim={value_dim}");
                     }
                     let qkvz = opt("in_proj_qkvz")?;
@@ -1299,7 +1299,7 @@ impl Model {
             FeedForward::Moe(m) => Some((m.experts.len(), m.top_k)),
             _ => None,
         });
-        Ok(Model {
+        let model = Model {
             per_layer,
             model_type,
             hidden,
@@ -1319,8 +1319,146 @@ impl Model {
             bytes,
             experts: experts.map_or(0, |e| e.0),
             experts_per_token: experts.map_or(0, |e| e.1),
-        })
+        };
+        check_shapes(&model)?;
+        Ok(model)
     }
+}
+
+/// That every matrix fits the ones around it. The sizes come from the config and the weights from
+/// the file, and nothing makes them agree; running the model relies on it.
+fn check_shapes(m: &Model) -> Result<()> {
+    let d = m.hidden;
+    let fits = |what: &str, l: &Linear, rows: usize, cols: usize| -> Result<()> {
+        if (l.rows, l.cols) != (rows, cols) {
+            bail!("{what} is {} × {}, but the model's sizes need {rows} × {cols}; the config and the weights do not belong together.", l.rows, l.cols);
+        }
+        Ok(())
+    };
+    let long = |what: &str, have: usize, need: usize| -> Result<()> {
+        if have < need {
+            bail!("{what} has {have} values, but the model's sizes need {need}; the config and the weights do not belong together.");
+        }
+        Ok(())
+    };
+    let expert = |what: &str, e: &Expert| -> Result<()> {
+        fits(&format!("{what} up projection"), &e.up, e.up.rows, d)?;
+        if let Some(g) = &e.gate {
+            fits(&format!("{what} gate projection"), g, e.up.rows, d)?;
+        }
+        fits(&format!("{what} down projection"), &e.down, d, e.up.rows)
+    };
+    fits("The embedding table", &m.embed, m.embed.rows, d)?;
+    if let Some((p, _)) = &m.positions {
+        fits("The position table", p, p.rows, d)?;
+    }
+    if let Some(h) = &m.head {
+        fits("The output head", h, h.rows, d)?;
+    }
+    let per_layer_width = m.per_layer.as_ref().map(|p| p.width);
+    if let Some(p) = &m.per_layer {
+        let all = p.width.checked_mul(m.blocks.len()).ok_or_else(|| Error::new("Impossible hidden_size_per_layer_input"))?;
+        fits("The per-layer projection", &p.projection, all, d)?;
+        fits("The per-layer embedding table", &p.embed, p.embed.rows, all)?;
+    }
+    for (i, b) in m.blocks.iter().enumerate() {
+        let name = |part: &str| format!("Layer {i}: the {part}");
+        if let Some(c) = &b.conv {
+            fits(&name("convolution input projection"), &c.in_proj, 3 * d, d)?;
+            fits(&name("convolution output projection"), &c.out_proj, d, d)?;
+            long(&name("convolution kernel"), c.weight.len(), d.saturating_mul(c.kernel))?;
+            if let Some(bias) = &c.bias {
+                long(&name("convolution bias"), bias.len(), d)?;
+            }
+        } else if let Some(n) = &b.delta {
+            let (kd, vd) = (n.key_heads * n.key_dim, n.value_heads * n.value_dim);
+            let mixed = 2 * kd + vd;
+            for (part, l, rows) in [("q/k/v/z projection", &n.qkvz, mixed + vd), ("b/a projection", &n.ba, 2 * n.value_heads), ("q/k/v projection", &n.qkv, mixed), ("z projection", &n.z, vd), ("b projection", &n.b, n.value_heads), ("a projection", &n.a, n.value_heads)] {
+                if let Some(l) = l {
+                    fits(&name(part), l, rows, d)?;
+                }
+            }
+            fits(&name("linear attention output"), &n.out_proj, d, vd)?;
+            long(&name("linear attention convolution"), n.conv.len(), mixed.saturating_mul(n.kernel))?;
+            long(&name("linear attention dt_bias"), n.dt_bias.len(), n.value_heads)?;
+            long(&name("linear attention A_log"), n.a_log.len(), n.value_heads)?;
+            long(&name("linear attention norm"), n.norm.len(), n.value_dim)?;
+        } else if let Some(x) = &b.mamba {
+            // How its parts fit each other was checked when they were read.
+            fits(&name("Mamba input projection"), &x.in_proj, x.in_proj.rows, d)?;
+            fits(&name("Mamba output projection"), &x.out_proj, d, x.out_proj.cols)?;
+        } else if let Some(mixer) = &b.recur {
+            if let crate::recur::Mixer::Mamba2(x) = mixer {
+                fits(&name("Mamba input projection"), &x.in_proj, x.in_proj.rows, d)?;
+                fits(&name("Mamba output projection"), &x.out_proj, d, x.out_proj.cols)?;
+            }
+        } else {
+            let a = &b.attention;
+            let (q, k, v) = (a.heads.saturating_mul(a.head_dim), a.kv_heads.saturating_mul(a.head_dim), a.kv_heads.saturating_mul(a.v_dim));
+            if a.kv_heads == 0 || !a.heads.is_multiple_of(a.kv_heads) {
+                bail!("Layer {i} has {} attention heads and {} key/value heads.", a.heads, a.kv_heads);
+            }
+            if let Some(l) = &a.latent {
+                match (&l.q, &l.q_a) {
+                    (Some(p), _) => fits(&name("query projection"), p, q, d)?,
+                    (_, Some((down, _, up))) => {
+                        fits(&name("query compression"), down, down.rows, d)?;
+                        fits(&name("query projection"), up, q, down.rows)?;
+                    }
+                    _ => bail!("Layer {i} has no query projection."),
+                }
+                fits(&name("key/value compression"), &l.kv_a, l.rank + l.rope_dims, d)?;
+                fits(&name("key/value projection"), &l.kv_b, a.heads.saturating_mul(l.nope + a.v_dim), l.rank)?;
+            } else {
+                fits(&name("query projection"), &a.q, q, d)?;
+                if let Some(g) = &a.output_gate {
+                    fits(&name("output gate"), g, q, d)?;
+                }
+                match a.share_from.map(|j| m.blocks.get(j).map(|b| &b.attention)) {
+                    Some(Some(from)) if (from.head_dim, from.v_dim, from.kv_heads) == (a.head_dim, a.v_dim, a.kv_heads) => {}
+                    Some(_) => bail!("Layer {i} reuses the keys and values of a layer with other sizes."),
+                    None => {
+                        fits(&name("key projection"), &a.k, k, d)?;
+                        if !a.v_is_k {
+                            fits(&name("value projection"), &a.v, v, d)?;
+                        }
+                    }
+                }
+            }
+            fits(&name("attention output projection"), &a.o, d, a.heads.saturating_mul(a.v_dim))?;
+        }
+        match &b.feed_forward {
+            FeedForward::Dense(e) => expert(&name("feed-forward"), e)?,
+            FeedForward::Moe(moe) => {
+                fits(&name("expert router"), &moe.router, moe.experts.len(), d)?;
+                for (e, x) in moe.experts.iter().enumerate() {
+                    expert(&name(&format!("expert {e}")), x)?;
+                }
+                if let Some(x) = &moe.shared {
+                    expert(&name("shared expert"), x)?;
+                }
+                if let Some(g) = &moe.shared_gate {
+                    fits(&name("shared expert gate"), g, 1, d)?;
+                }
+                if let Some(bias) = &moe.selection_bias {
+                    long(&name("expert selection bias"), bias.len(), moe.experts.len())?;
+                }
+            }
+            FeedForward::Nothing | FeedForward::ChannelMix(_) => {}
+        }
+        if let Some(g) = &b.gemma_experts {
+            fits(&name("expert router"), &g.router, g.experts.len(), d)?;
+            long(&name("expert scale"), g.expert_scale.len(), g.experts.len())?;
+            for (e, x) in g.experts.iter().enumerate() {
+                expert(&name(&format!("expert {e}")), x)?;
+            }
+        }
+        if let (Some(p), Some(w)) = (&b.per_layer, per_layer_width) {
+            fits(&name("per-layer gate"), &p.gate, w, d)?;
+            fits(&name("per-layer projection"), &p.projection, d, w)?;
+        }
+    }
+    Ok(())
 }
 
 fn attention_bytes(a: &Attention) -> usize {
@@ -1355,6 +1493,9 @@ fn load_latent(source: &dyn Source, names: &Names, base: &str, s: &Settings) -> 
     let nope = int(c, &["qk_nope_head_dim"]).unwrap_or(128);
     let rope_dims = int(c, &["qk_rope_head_dim"]).unwrap_or(64);
     let v_dim = int(c, &["v_head_dim"]).unwrap_or(128);
+    if [rank, nope, rope_dims, v_dim].iter().any(|&d| d > MAX_HEAD_DIM) || nope + rope_dims == 0 || v_dim == 0 {
+        bail!("{base}: impossible latent attention sizes (rank {rank}, {nope} + {rope_dims} per query head, {v_dim} per value head)");
+    }
     let rms = |name: String| -> Result<Norm> { Ok(Norm { kind: NormKind::Rms, weight: Some(vector(source, &format!("{name}.weight"))?), bias: None, offset: false, eps: s.eps }) };
     let q_a = match names.find(base, &["q_a_proj"]) {
         Some(qa) => Some((linear(source, &qa)?, rms(format!("{base}q_a_layernorm"))?, linear(source, &format!("{base}q_b_proj"))?)),
@@ -1396,7 +1537,7 @@ fn load_attention(source: &dyn Source, names: &Names, base: &str, s: &Settings) 
         (linear(source, &qn)?, linear(source, &k)?, linear(source, &vn)?)
     } else if let Some(fused) = names.find(base, &["qkv_proj", "c_attn", "query_key_value", "Wqkv", "wqkv", "qkv"]) {
         let all = if fused.ends_with("c_attn") { transposed(source, &fused)? } else { linear(source, &fused)? };
-        split_qkv(&all, s, h, kv, hd)
+        split_qkv(&all, s, h, kv, hd)?
     } else {
         bail!("Layer {base} has no attention projections the engine recognises; it may be a kind of layer the engine does not run yet.");
     };
@@ -1410,9 +1551,15 @@ fn load_attention(source: &dyn Source, names: &Names, base: &str, s: &Settings) 
     Ok(Attention { q, k, v, o, heads: h, kv_heads: kv, head_dim: hd, q_norm, k_norm, qk_norm_per_head, rope: None, alibi: None, window: None, softcap: None, scale: 1.0, sinks, clip: None, v_dim: hd, latent: None, v_norm: None, v_is_k: false, share_from: None, output_gate: None })
 }
 
-fn split_qkv(all: &Linear, s: &Settings, h: usize, kv: usize, hd: usize) -> (Linear, Linear, Linear) {
+fn split_qkv(all: &Linear, s: &Settings, h: usize, kv: usize, hd: usize) -> Result<(Linear, Linear, Linear)> {
+    // Every layout below holds the queries, then (or interleaved) the keys and values: h + 2 kv heads.
+    let three = matches!(s.model_type.as_str(), "gpt_neox" | "bloom" | "persimmon");
+    let need = if three { 3 * h * hd } else { (h + 2 * kv.min(h)) * hd };
+    if kv == 0 || kv > h || all.rows < need {
+        bail!("The fused query/key/value matrix has {} rows; {h} heads and {kv} key/value heads of {hd} need {need}.", all.rows);
+    }
     let per_head = |part: usize| -> Vec<(usize, usize)> { (0..h).map(|i| (i * 3 * hd + part * hd, hd)).collect() };
-    match s.model_type.as_str() {
+    Ok(match s.model_type.as_str() {
         "gpt_neox" | "bloom" | "persimmon" => (all.select_rows(&per_head(0)), all.select_rows(&per_head(1)), all.select_rows(&per_head(2))),
         "falcon" if flag(&s.config, "new_decoder_architecture") == Some(true) => {
             let per_group = h / kv + 2;
@@ -1426,7 +1573,7 @@ fn split_qkv(all: &Linear, s: &Settings, h: usize, kv: usize, hd: usize) -> (Lin
             let (qs, ks) = (h * hd, kv * hd);
             (all.select_rows(&[(0, qs)]), all.select_rows(&[(qs, ks)]), all.select_rows(&[(qs + ks, ks)]))
         }
-    }
+    })
 }
 
 fn load_dense(source: &dyn Source, names: &Names, base: &str, s: &Settings) -> Result<Option<Expert>> {
@@ -1469,13 +1616,13 @@ fn load_feed_forward(source: &dyn Source, names: &Names, base: &str, s: &Setting
     if names.has(&stacked) {
         let gpt_oss = s.model_type == "gpt_oss";
         let shape = source.info(&stacked)?.shape.clone();
-        if shape.len() < 3 {
+        if shape.len() != 3 {
             bail!("{stacked}: expected 3-D stacked experts tensor, got shape {shape:?}");
         }
         let turned = shape[1] as usize == s.hidden && shape[2] as usize != s.hidden;
         let down_name = format!("{ff}experts.down_proj");
         let down_shape = source.info(&down_name)?.shape.clone();
-        if down_shape.len() < 3 {
+        if down_shape.len() != 3 {
             bail!("{down_name}: expected 3-D stacked experts tensor, got shape {down_shape:?}");
         }
         // Never mis-transpose square `[E, H, H]` down_proj tensors: mirror `turned` when square.
@@ -2676,5 +2823,18 @@ mod kv_f16_tests {
         assert_eq!(k16.len() * 2, k32.len() * 2); // half the bytes of f32
         let max_err = o32.iter().zip(&o16).map(|(a, b)| (a - b).abs()).fold(0.0f32, f32::max);
         assert!(max_err <= 2e-3, "FP16 KV attention max err {max_err}");
+    }
+
+    #[test]
+    fn small_values_keep_their_size_in_half_precision() {
+        // Below 2^-14 a half has no exponent bits left: 5e-5 is 839 steps of 2^-24.
+        assert_eq!(f32_to_f16(5e-5), 839);
+        assert_eq!(f32_to_f16(-5e-5), 0x8000 | 839);
+        assert_eq!(f32_to_f16(2f32.powi(-24)), 1);
+        assert_eq!(f32_to_f16(2f32.powi(-14)), 0x0400);
+        // Every finite half comes back as itself.
+        for h in (0..=u16::MAX).filter(|h| h & 0x7c00 != 0x7c00) {
+            assert_eq!(f32_to_f16(crate::weights::f16::f16_value(h)), h, "{h:#06x}");
+        }
     }
 }

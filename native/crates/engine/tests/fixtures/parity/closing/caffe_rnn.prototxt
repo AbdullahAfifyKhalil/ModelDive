@@ -1,0 +1,18 @@
+name: "caffe_rnn_test"
+input: "x" input_shape { dim: 5 dim: 2 dim: 3 }
+input: "cont" input_shape { dim: 5 dim: 2 }
+input: "x_static" input_shape { dim: 2 dim: 2 }
+input: "h0" input_shape { dim: 1 dim: 2 dim: 4 }
+layer {
+  name: "rnn1"
+  type: "RNN"
+  bottom: "x" bottom: "cont" bottom: "x_static" bottom: "h0"
+  top: "o" top: "h_T"
+  recurrent_param { num_output: 4 expose_hidden: true }
+  blobs { shape { dim: 4 dim: 3 } data: -0.108004324 data: -0.893768132 data: -0.630439937 data: 0.228032306 data: -0.214298278 data: 0.258588433 data: -0.083191447 data: 0.55667603 data: -0.624296188 data: -0.080821842 data: -0.504888058 data: -0.188699707 }
+  blobs { shape { dim: 4 } data: 0.157962367 data: 0.228787586 data: -0.0384996347 data: 0.116429679 }
+  blobs { shape { dim: 4 dim: 2 } data: -0.79665333 data: -0.382124811 data: 0.387358993 data: 0.400924861 data: -0.641544878 data: 0.167411089 data: -0.88777709 data: 0.596165895 }
+  blobs { shape { dim: 4 dim: 4 } data: -0.414005727 data: -0.251836479 data: 0.273884952 data: 0.188535035 data: -0.416932404 data: -0.144810796 data: 0.570966542 data: 0.0574667454 data: -0.65486306 data: 0.829677582 data: 0.132223532 data: -0.331729114 data: -0.950770319 data: -0.55792594 data: -0.431849062 data: -0.140877098 }
+  blobs { shape { dim: 4 dim: 4 } data: -0.667230487 data: -0.0893221721 data: -0.122566201 data: 1.2472899 data: 0.561765313 data: -0.0238265116 data: -0.386911809 data: -1.2519213 data: -1.08860445 data: 0.0581800975 data: 0.650482774 data: 0.548156559 data: -0.504430771 data: -0.190019518 data: 0.113668919 data: -0.657608867 }
+  blobs { shape { dim: 4 } data: 0.199544489 data: 0.108803242 data: 0.281970978 data: 0.292852283 }
+}

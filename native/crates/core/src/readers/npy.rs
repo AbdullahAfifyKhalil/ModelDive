@@ -3,7 +3,7 @@
 use std::path::Path;
 
 use super::memory::{decode_exact, read_file, MemorySource};
-use super::npz::{from_fortran, parse_npy_header};
+use super::npz::{from_fortran, npy_numel, parse_npy_header};
 use crate::{bail, Result};
 
 pub fn is_npy(head: &[u8]) -> bool {
@@ -13,7 +13,7 @@ pub fn is_npy(head: &[u8]) -> bool {
 pub fn open(path: &Path) -> Result<MemorySource> {
     let bytes = read_file(path)?;
     let header = parse_npy_header(&bytes)?;
-    let numel: u64 = header.shape.iter().product();
+    let numel = npy_numel(&header.shape, header.storage.map_or(1, |s| s.size() as u64))?;
     let Some(data) = bytes.get(header.len..) else { bail!("Truncated .npy file") };
     let mut source = MemorySource::new(path, "npy");
     let name = path.file_stem().map_or_else(|| "array".into(), |s| s.to_string_lossy().into_owned());

@@ -15,6 +15,7 @@ pub mod imatrix;
 pub mod input;
 pub mod lora;
 pub mod mlx_out;
+pub mod output;
 pub mod merge;
 pub mod franken;
 pub mod quantize;

@@ -11,6 +11,7 @@ use std::path::Path;
 
 use modeldive_core::{bail, obj, Json, Result, Source};
 
+use super::output;
 use super::st_write::{Decl, Dtype, ShardedStWriter, MAX_SHARD_BYTES};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -401,15 +402,12 @@ pub fn run(o: &Options, out: &Path, progress: &dyn Fn(f64, &str)) -> Result<Json
             }
         }
     }
-    let (out_dir, single_file) = if out.extension().is_none() {
-        (out.to_path_buf(), Some(out.join("model.safetensors")))
-    } else {
-        (out.parent().unwrap_or(Path::new(".")).to_path_buf(), Some(out.to_path_buf()))
-    };
+    let target = output::safetensors_target(out)?;
+    let out_dir = target.dir.clone();
     let decls: Vec<Decl> = first.tensors().iter().map(|t| Decl::new(&t.name, &t.shape, o.dtype.unwrap_or_else(|| Dtype::like(&t.dtype)))).collect();
     let groups: Vec<Vec<Decl>> = decls.iter().cloned().map(|d| vec![d]).collect();
     let meta = vec![("format".to_string(), "pt".to_string()), ("merge_method".into(), format!("{:?}", o.method).to_lowercase())];
-    let mut w = ShardedStWriter::create(&out_dir, single_file.as_deref(), groups, meta, MAX_SHARD_BYTES)?;
+    let mut w = ShardedStWriter::create(&target.file, groups, meta, MAX_SHARD_BYTES)?;
     let total: u64 = first.tensors().iter().map(|t| t.numel()).sum();
     let mut done = 0u64;
     for (t, d) in first.tensors().iter().zip(&decls) {
@@ -420,14 +418,16 @@ pub fn run(o: &Options, out: &Path, progress: &dyn Fn(f64, &str)) -> Result<Json
         done += numel;
         progress(done as f64 / total.max(1) as f64, &t.name);
     }
-    let (bytes, files) = w.finish()?;
+    let written = w.finish()?;
     super::tools::copy_sidecars(&first.folder(), &out_dir);
-    let primary = files.first().cloned().unwrap_or_else(|| out_dir.join("model.safetensors").to_string_lossy().to_string());
+    let primary = written.files.first().cloned().unwrap_or_default();
     Ok(obj! {
         "file" => primary,
-        "files" => Json::Array(files.into_iter().map(Json::Str).collect()),
+        "files" => Json::Array(written.files.into_iter().map(Json::Str).collect()),
         "tensors" => decls.len() as i64,
-        "bytes" => bytes as i64,
+        "removed" => Json::Array(written.removed.into_iter().map(Json::Str).collect()),
+        "float64_as_float32" => Json::Array(first.tensors().iter().filter(|t| o.dtype.is_none() && t.dtype == "float64").map(|t| Json::Str(t.name.clone())).collect()),
+        "bytes" => written.bytes as i64,
         "seconds" => started.elapsed().as_secs_f64(),
     })
 }

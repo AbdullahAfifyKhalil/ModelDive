@@ -1,3 +1,6 @@
+# TEMPLATE: the REPLACE_WITH_... values and the version are filled in for each release. Do not install
+# from this file; use the stamped copy attached to the release:
+# https://github.com/AbdullahAfifyKhalil/ModelDive/releases/latest
 # Homebrew Cask for ModelDive (Universal macOS: Apple Silicon & Intel).
 # Auto-stamped with release version and SHA-256 during GitHub Release publishing.
 #

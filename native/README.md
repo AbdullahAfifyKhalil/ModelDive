@@ -78,7 +78,8 @@ Windows, and Linux, works fully offline, and sends nothing anywhere unless you e
   merges, dtype casts.
 - **Everywhere**: built-in assistant (local or hosted) powered by the same capability catalog;
   NVIDIA (`NVML` / `nvidia-smi` / CUDA) and cross-platform GPU hardware detection with VRAM
-  telemetry; quiet startup GitHub Releases monitor with SHA-256-verified 1-click updater modal;
+  telemetry; quiet once-a-day GitHub Releases monitor with a signature- and SHA-256-verified 1-click updater
+  modal;
   25 interface languages including native right-to-left (Arabic, Hebrew, Persian, Urdu); light and
   dark themes.
 - **Automation**: one unified capability catalog (550+ capabilities) exposed as a local HTTP API
@@ -133,10 +134,26 @@ Generated from `FORMATS` in `crates/core/src/readers/mod.rs` by `scripts/gen_rea
 ## Model kinds that run
 
 Generated from `ModelKind` in `crates/engine/src/kind.rs`. Anything else still opens and can be
-inspected. The family registry (`engine::family`) and upstream tables cover **2,029 / 2,029 (100%)**
-tracked upstream entries across 12 categories (813 `transformers` model types, 180 GGUF
-architectures, 101 GGUF pre-tokenizers, 124 `mlx-lm` models, 295 `diffusers` pipelines, 211 ONNX
-operators up to opset 29 / ML 5, and 209 TFLite operators).
+inspected. The next table counts the upstream entries we follow: *recognised* means the type is
+known and can be opened and inspected; run / partly / inspect only is what `engine::family` says
+about its family (`modeldive upstream status` lists the same registries).
+
+<!-- upstream:start -->
+| Upstream list | Recognised | Runs | Partly (some formats or variants) | Inspect only |
+| :--- | ---: | ---: | ---: | ---: |
+| `transformers` model types | 813 / 813 | 136 | 573 | 104 |
+| GGUF architectures | 180 / 180 | 126 | 31 | 23 |
+| `mlx-lm` models | 124 / 124 | 94 | 17 | 13 |
+| `diffusers` pipelines | 295 / 295 | 2 | 108 | 185 |
+| ONNX operators | 211 / 211 |  |  |  |
+| TFLite operators | 209 / 209 |  |  |  |
+| GGUF pre-tokenizers | 101 / 101 |  |  |  |
+| GGUF tensor types | 36 / 36 |  |  |  |
+| TFLite tensor types | 23 / 23 |  |  |  |
+| safetensors dtypes | 22 / 22 |  |  |  |
+
+<sub>Counted from the code. Upstream lists as of 2026-11-24. The run columns are per model family: a type in a family that runs can still use a layer ModelDive does not have.</sub>
+<!-- upstream:end -->
 
 <!-- kinds:start -->
 | Kind | What runs it |

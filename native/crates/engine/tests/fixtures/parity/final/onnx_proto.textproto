@@ -1,0 +1,145 @@
+ir_version: 9
+graph {
+  node {
+    input: "X"
+    input: "conv_w"
+    input: "conv_b"
+    output: "c1"
+    op_type: "Conv"
+    attribute {
+      name: "kernel_shape"
+      ints: 3
+      ints: 3
+      type: INTS
+    }
+    attribute {
+      name: "pads"
+      ints: 0
+      ints: 0
+      ints: 0
+      ints: 0
+      type: INTS
+    }
+    attribute {
+      name: "strides"
+      ints: 1
+      ints: 1
+      type: INTS
+    }
+  }
+  node {
+    input: "c1"
+    output: "r1"
+    op_type: "Relu"
+  }
+  node {
+    input: "r1"
+    input: "flat_shape"
+    output: "f1"
+    op_type: "Reshape"
+  }
+  node {
+    input: "f1"
+    input: "fc_w"
+    output: "m1"
+    op_type: "MatMul"
+  }
+  node {
+    input: "m1"
+    input: "fc_b"
+    output: "a1"
+    op_type: "Add"
+  }
+  node {
+    input: "a1"
+    output: "Y"
+    op_type: "Softmax"
+    attribute {
+      name: "axis"
+      i: 1
+      type: INT
+    }
+  }
+  name: "tiny_cnn_text"
+  initializer {
+    dims: 3
+    dims: 2
+    dims: 3
+    dims: 3
+    data_type: 1
+    name: "conv_w"
+    raw_data: "\327\373\177\277v\202\350>%Iw>\0334\343=\321\375\251>\231v\037\277;\004|?\364%#\276\20038>\021\005\277>\027d\256\277\321rV?CT\346<\340\200Y\277\314\0039\2769\264\256?\326\224\364\275ED6\277\356\333\250\275\207OE>L\320\236\276\310Y\232\276|-\027?\221m\325>sw@\273\336f\r\275\311\335\225=\264\344]\276\343\354\245\273\306\312\213=\201\006=?:O\025\277/\246\360>\t\036V?\245]\333\276\031s\276=\327\354\000>\311\030\246\275\025\340t\276d\356\377\276=\222\215\277\211\373\222>\nq\321\277\226|\202>Q6\352>77\004\277\t\026\220>\256\016\267>\017Y\267>C\227c\276H\\3>\262X\317=\215\276\316\276k\314\206\276"
+  }
+  initializer {
+    dims: 3
+    data_type: 1
+    float_data: 0.1
+    float_data: -0.2
+    float_data: 0.3
+    name: "conv_b"
+  }
+  initializer {
+    dims: 12
+    dims: 3
+    data_type: 1
+    name: "fc_w"
+    raw_data: "\233\371\204>\345D]\276\035\2258>s-\033=A\345\277\275a\300;=D\276\013>\322\031\355<E\035\226=d\302\215>\203E\206\275#Y\260=\030\252\232\275\372A*>K+7\275\240\006\224>\217\343\344>Z\364\r\2774\007\020?\032F\364>\025\361\235\276\030\034v?\377b\305=\202\252Y>B\037/?\375\352~\276\270\301\341\276B\367\003\276\3155\223=\203<#>2T\221>a\204.?\310\017\236\2762\227\367\276\304 \003>\3242\021\274"
+  }
+  initializer {
+    dims: 3
+    data_type: 1
+    float_data: 0.05
+    float_data: -0.1
+    float_data: 0.15
+    name: "fc_b"
+  }
+  initializer {
+    dims: 2
+    data_type: 7
+    int64_data: 1
+    int64_data: 12
+    name: "flat_shape"
+  }
+  input {
+    name: "X"
+    type {
+      tensor_type {
+        elem_type: 1
+        shape {
+          dim {
+            dim_value: 1
+          }
+          dim {
+            dim_value: 2
+          }
+          dim {
+            dim_value: 4
+          }
+          dim {
+            dim_value: 4
+          }
+        }
+      }
+    }
+  }
+  output {
+    name: "Y"
+    type {
+      tensor_type {
+        elem_type: 1
+        shape {
+          dim {
+            dim_value: 1
+          }
+          dim {
+            dim_value: 3
+          }
+        }
+      }
+    }
+  }
+}
+opset_import {
+  domain: ""
+  version: 17
+}

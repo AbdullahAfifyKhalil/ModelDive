@@ -229,10 +229,66 @@ pub fn export(base: &Path, adapter: &Path, out: &Path, gguf: Option<&str>, progr
     }
     j.insert("merged", out.to_string_lossy().to_string());
     if let Some(preset) = gguf {
-        let file = out.with_extension("gguf");
+        let file = modeldive_engine::weights::output::gguf_beside(out);
         let a = obj! { "input" => out.to_string_lossy().to_string(), "output" => file.to_string_lossy().to_string(), "preset" => preset };
         let q = modeldive_engine::weights::ops::run("quantize", &a, &|k, m| progress(0.5 + 0.5 * k, m))?;
         j.insert("gguf", q);
     }
     Ok(j)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use modeldive_engine::weights::st_write::{Decl, Dtype, StWriter};
+
+    fn write(file: &Path, tensors: &[(&str, &[u64])]) {
+        let decls = tensors.iter().map(|(n, s)| Decl::new(n, s, Dtype::F32)).collect();
+        let mut w = StWriter::create(file, decls, &[]).unwrap();
+        for (_, s) in tensors {
+            w.tensor(&0.5f32.to_le_bytes().repeat(s.iter().product::<u64>() as usize)).unwrap();
+        }
+        w.finish().unwrap();
+    }
+
+    #[test]
+    fn exports_with_versions_in_their_names_get_their_own_gguf() {
+        let root = std::env::temp_dir().join(format!("modeldive-export-{}", std::process::id()));
+        std::fs::remove_dir_all(&root).ok();
+        let (base, adapter) = (root.join("base"), root.join("adapter"));
+        std::fs::create_dir_all(&base).unwrap();
+        std::fs::create_dir_all(&adapter).unwrap();
+        let q = "model.layers.0.self_attn.q_proj";
+        let (query, a, b) = (format!("{q}.weight"), format!("base_model.model.{q}.lora_A.weight"), format!("base_model.model.{q}.lora_B.weight"));
+        write(&base.join("model.safetensors"), &[
+            ("model.embed_tokens.weight", &[8, 32]),
+            ("model.layers.0.input_layernorm.weight", &[32]),
+            (&query, &[32, 32]),
+            ("model.layers.0.self_attn.k_proj.weight", &[32, 32]),
+            ("model.layers.0.self_attn.v_proj.weight", &[32, 32]),
+            ("model.layers.0.self_attn.o_proj.weight", &[32, 32]),
+            ("model.layers.0.post_attention_layernorm.weight", &[32]),
+            ("model.layers.0.mlp.gate_proj.weight", &[64, 32]),
+            ("model.layers.0.mlp.up_proj.weight", &[64, 32]),
+            ("model.layers.0.mlp.down_proj.weight", &[32, 64]),
+            ("model.norm.weight", &[32]),
+        ]);
+        let config = r#"{"architectures":["LlamaForCausalLM"],"model_type":"llama","hidden_size":32,"intermediate_size":64,"num_hidden_layers":1,"num_attention_heads":2,"num_key_value_heads":2,"vocab_size":8,"max_position_embeddings":64,"rms_norm_eps":1e-6,"rope_theta":10000.0,"tie_word_embeddings":true}"#;
+        std::fs::write(base.join("config.json"), config).unwrap();
+        let tokenizer = r#"{"added_tokens":[],"pre_tokenizer":{"type":"ByteLevel","add_prefix_space":false,"use_regex":true},"decoder":{"type":"ByteLevel"},"model":{"type":"BPE","vocab":{"a":0,"b":1,"c":2,"d":3,"e":4,"f":5,"g":6,"h":7},"merges":[]}}"#;
+        std::fs::write(base.join("tokenizer.json"), tokenizer).unwrap();
+        write(&adapter.join("adapter_model.safetensors"), &[(&a, &[2, 32]), (&b, &[32, 2])]);
+        std::fs::write(adapter.join("adapter_config.json"), r#"{"r":2,"lora_alpha":2,"peft_type":"LORA"}"#).unwrap();
+        for name in ["Qwen2.5-0.5B", "Qwen2.5-1.5B"] {
+            let out = root.join(name);
+            export(&base, &adapter, &out, Some("F16"), &|_, _| {}).unwrap();
+            assert!(out.join("model.safetensors").is_file() && root.join(format!("{name}.gguf")).is_file());
+        }
+        assert!(!root.join("Qwen2.gguf").exists() && !root.join("Qwen2.5-0.gguf").exists());
+        // The base is not a place to export to.
+        let before = std::fs::read(base.join("model.safetensors")).unwrap();
+        assert!(export(&base, &adapter, &base, None, &|_, _| {}).is_err());
+        assert!(std::fs::read(base.join("model.safetensors")).unwrap() == before);
+        std::fs::remove_dir_all(&root).ok();
+    }
 }

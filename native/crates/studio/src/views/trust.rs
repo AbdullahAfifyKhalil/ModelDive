@@ -83,8 +83,8 @@ impl Trust {
         self.hashes.as_ref().map(|h| h.items.clone()).unwrap_or_default()
     }
 
-    /// Write the report; fingerprints computed first when asked and missing.
-    fn write_report(&mut self, ctx: &Ctx, file: &str, fingerprints: bool) -> Result<String, String> {
+    /// The report; fingerprints computed first when asked and missing.
+    fn report_html(&mut self, ctx: &Ctx, fingerprints: bool) -> Result<String, String> {
         let Some(m) = ctx.model.as_ref() else { return Err("no model open".into()) };
         let res = match self.result() {
             Some(r) => r.clone(),
@@ -102,10 +102,7 @@ impl Trust {
         if s(&summary, "name").is_empty() {
             summary.insert("name", m.path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default());
         }
-        let html = trust::report::html(&summary, res.get("card").unwrap_or(&Json::Null), res.get("safety").unwrap_or(&Json::Null), &hashes, &trust::today());
-        std::fs::write(file, html).map_err(|e| e.to_string())?;
-        self.saved = Some(file.to_string());
-        Ok(file.to_string())
+        Ok(trust::report::html(&summary, res.get("card").unwrap_or(&Json::Null), res.get("safety").unwrap_or(&Json::Null), &hashes, &trust::today()))
     }
 }
 
@@ -162,7 +159,7 @@ impl View for Trust {
             A::new("scan", mark("Scan again"), "Run the safety scan again over the model's files (pickles walked opcode by opcode, never executed; Keras Lambda layers; custom code; chat templates; safetensors headers) and re-read the provenance card.").long().returns("data", data.clone()),
             A::new("tab", mark("Choose a tab"), "Show the safety findings, the provenance and licence card, or the file fingerprints.").choice("tab", "Which tab.", &TAB_IDS).req().returns("data", data.clone()),
             A::new("fingerprints", mark("Compute fingerprints"), "Compute the SHA-256 of every model file (streamed; the list fills in as each file finishes). Compare with the Hub's LFS hashes or a publisher's checksums.").long().returns("data", data.clone()),
-            A::new("report", mark("Export report"), "Write a shareable, self-contained HTML report (summary, safety scan, provenance and licence, fingerprints) in the app's language; print it to PDF from a browser.").path("file", "Where to write it (.html).").req().bool("fingerprints", "Compute SHA-256 fingerprints first if they are missing (reads every file).").returns("data", data.clone()),
+            A::new("report", mark("Export report"), "Write a shareable, self-contained HTML report (summary, safety scan, provenance and licence, fingerprints) in the app's language; print it to PDF from a browser.").path("file", "Where to write it (.html).").req().bool("fingerprints", "Compute SHA-256 fingerprints first if they are missing (reads every file).").bool("overwrite", "Replace the file when it exists.").returns("data", data.clone()),
             A::new("read", mark("Read the trust card"), "The safety scan, the provenance and licence card and the fingerprints, as data.").read_only().returns("data", data),
         ]
     }
@@ -185,8 +182,13 @@ impl View for Trust {
             "report" => {
                 let file = args.get("file").and_then(Json::as_str)?.to_string();
                 let fp = args.get("fingerprints").and_then(Json::as_bool).unwrap_or(false);
-                Some(match self.write_report(ctx, &file, fp) {
-                    Ok(f) => format!("saved {f}"),
+                let overwrite = args.get("overwrite").and_then(Json::as_bool).unwrap_or(false);
+                let written = self.report_html(ctx, fp).and_then(|html| crate::catalog::util::write_file_checked(std::path::Path::new(&file), html.as_bytes(), overwrite).map_err(|e| e.message));
+                Some(match written {
+                    Ok(()) => {
+                        self.saved = Some(file.clone());
+                        format!("saved {file}")
+                    }
                     Err(e) => format!("could not write the report: {e}"),
                 })
             }
@@ -206,8 +208,10 @@ impl View for Trust {
         }
     }
     fn save_to(&mut self, ctx: &mut Ctx, path: &str) {
-        if let Err(e) = self.write_report(ctx, path, false) {
-            ctx.notice = Some((e, 0.0));
+        // The save panel already asked about replacing a file.
+        match self.report_html(ctx, false).and_then(|html| std::fs::write(path, html).map_err(|e| e.to_string())) {
+            Ok(()) => self.saved = Some(path.to_string()),
+            Err(e) => ctx.notice = Some((e, 0.0)),
         }
     }
 

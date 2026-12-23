@@ -10,6 +10,7 @@ use modeldive_ui::canvas::{Color, Rect};
 use modeldive_ui::{id, ButtonKind, Cursor, Font, Ui};
 
 use super::{ActionSpec, View};
+use crate::catalog::owner::Handle;
 use crate::catalog::Capability;
 use crate::components::{pill_width, small_pill};
 use crate::Ctx;
@@ -32,13 +33,15 @@ pub struct Serve {
     copied: Option<(String, f64)>,
     /// A call asked for through `act` (snapshots, flows), run on the next frame.
     try_next: bool,
+    /// Whose call that is (`Handle::on_behalf_of`).
+    try_as: Option<Handle>,
     tokens: crate::components::client_tokens::Form,
     advanced: bool,
 }
 
 impl Default for Serve {
     fn default() -> Self {
-        Serve { port: String::new(), port_shown: 0, tab: 0, filter: String::new(), chosen: "model.current".into(), args: "{}".into(), result: Default::default(), running: Default::default(), show_token: false, token: None, copied: None, try_next: false, tokens: Default::default(), advanced: false }
+        Serve { port: String::new(), port_shown: 0, tab: 0, filter: String::new(), chosen: "model.current".into(), args: "{}".into(), result: Default::default(), running: Default::default(), show_token: false, token: None, copied: None, try_next: false, try_as: None, tokens: Default::default(), advanced: false }
     }
 }
 
@@ -175,7 +178,7 @@ impl Serve {
     }
 
     fn run_try(&mut self, ctx: &Ctx) {
-        let Some(h) = ctx.api.clone() else { return };
+        let Some(h) = self.try_as.take().or_else(|| ctx.api.clone()) else { return };
         let args = match Json::parse(if self.args.trim().is_empty() { "{}" } else { &self.args }) {
             Ok(a) => a,
             Err(e) => {
@@ -273,6 +276,7 @@ impl View for Serve {
                 }
                 self.tab = 0;
                 self.try_next = true;
+                self.try_as = ctx.api.clone();
                 Some(format!("trying {}", self.chosen))
             }
             "keyless" => {
@@ -369,7 +373,8 @@ impl View for Serve {
             (0usize, Color::hex(0x3B82F6), tr("HTTP API"), format!("{base}/v1/call/<capability>"), tr("REST · Bearer token")),
             (1usize, Color::hex(0x8B5CF6), tr("MCP"), format!("{base}/mcp"), tr("Streamable HTTP · stdio: modeldive mcp")),
         ];
-        let shown = if self.show_token { token.clone() } else { format!("{}…{}", token.chars().take(6).collect::<String>(), "•".repeat(12)) };
+        let show_token = self.show_token && !ctx.hide.tokens;
+        let shown = if show_token { token.clone() } else { format!("{}…{}", token.chars().take(6).collect::<String>(), "•".repeat(12)) };
         let app_tok = tr("App token");
         let lw_base = ui.text_width(&app_tok, 12.0, Font::Bold).max(86.0);
         let lw = rows.iter().map(|r| ui.text_width(&r.2, 12.0, Font::Bold)).fold(lw_base, f32::max) + 34.0;
@@ -453,11 +458,11 @@ impl View for Serve {
         match self.tab {
             0 => self.capabilities(ui, ctx, body),
             1 => calls(ui, ctx, body),
-            2 => self.clients(ui, body, port_now, &token),
+            2 => self.clients(ui, body, port_now, &token, show_token),
             3 => {
                 crate::components::client_tokens::manage(ui, ctx, body, &mut self.tokens, "serve");
             }
-            _ => openai(ui, ctx, body, &base, &token, self.show_token),
+            _ => openai(ui, ctx, body, &base, &token, show_token),
         }
     }
 }
@@ -535,7 +540,7 @@ impl Serve {
                 ui.spinner(box_r.x + 20.0, box_r.y + 20.0, 8.0);
                 ui.state.animating = true;
             }
-            let out = self.result.lock().ok().and_then(|res| res.clone());
+            let out = self.result.lock().ok().and_then(|res| res.clone()).filter(|_| !ctx.hide.tokens);
             let text = out.unwrap_or_else(|| if running { String::new() } else { tr("Press Quick test to call model.current and verify the local API responds.") });
             let inner = box_r.inset(10.0);
             let rtl = ui.state.rtl;
@@ -636,7 +641,7 @@ impl Serve {
             self.run_try(ctx);
         }
         y += 38.0;
-        let out = self.result.lock().ok().and_then(|r| r.clone());
+        let out = self.result.lock().ok().and_then(|r| r.clone()).filter(|_| !ctx.hide.tokens);
         let box_r = Rect::new(detail.x, y, detail.w, (detail.bottom() - y).max(40.0));
         ui.canvas.fill_round_rect(box_r, 8.0, t.wash);
         if running {
@@ -662,11 +667,11 @@ impl Serve {
         ui.state.rtl = rtl;
     }
 
-    fn clients(&mut self, ui: &mut Ui, r: Rect, port: u16, token: &str) {
+    fn clients(&mut self, ui: &mut Ui, r: Rect, port: u16, token: &str, show_token: bool) {
         let t = ui.theme.clone();
         let cw = ui.button_width(&tr("Copied")).max(ui.button_width(&tr("Copy"))).max(66.0);
         let exe = exe();
-        let shown_token = if self.show_token { token.to_string() } else { "<token>".to_string() };
+        let shown_token = if show_token { token.to_string() } else { "<token>".to_string() };
         let list = snippets(port, &shown_token, &exe);
         let badges: [(&str, Color, usize); 10] = [
             ("CURSOR", Color::hex(0x0EA5E9), 1),

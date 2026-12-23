@@ -3152,6 +3152,8 @@ KL divergence {} (p99 {}), top-1 agreement {}	סטיית KL {} (p99 {}), התא�
 Importance matrix for {} matrices from {} chunks	מטריצת חשיבות ל־{} מטריצות מתוך {} קטעים
 {} metadata keys	{} מפתחות מטא-נתונים
 Done: wrote {} in {}	הושלם: נכתבו {} ב־{}
+tensors left out (unreadable type): {}	טנזורים שהושמטו (סוג שאינו קריא): {}
+float64 tensors written as float32: {}	טנזורי float64 שנכתבו כ-float32: {}
 Before running: output about {}, memory about {}, about {}	לפני ההרצה: פלט כ־{}, זיכרון כ־{}, זמן כ־{}
 block {}	בלוק {}
 {} of the weights have their own type	ל־{} מהמשקלים יש סוג משלהם
@@ -3925,7 +3927,7 @@ trains here	מתאמן כאן
 {} techniques in the registry	{} טכניקות במאגר
 1. Turn on headset mode.	1. הפעל את מצב המשקפיים.
 2-D page	עמוד דו-ממדי
-2. In the headset, open the browser and scan the QR code (or type the link and the 4-digit code).	2. במשקפיים, פתח את הדפדפן וסרוק את קוד ה-QR (או הקלד את הקישור ואת הקוד בן 4 הספרות).
+2. In the headset, open the browser and scan the QR code (or type the link and the 6-digit code).	2. במשקפיים, פתח את הדפדפן וסרוק את קוד ה-QR (או הקלד את הקישור ואת הקוד בן 6 הספרות).
 3. Press Enter VR or Enter passthrough AR. Point and pull the trigger (or pinch) to choose a layer, head or token; grab empty space to move the model; use two hands to scale it; the left stick walks, the right stick turns.	3. לחץ על «כניסה ל-VR» או «כניסה ל-AR שקוף». כוון ולחץ על ההדק (או צבוט) כדי לבחור שכבה, ראש או אסימון; תפוס חלל ריק כדי להזיז את המודל; השתמש בשתי ידיים כדי לשנות את גודלו; המקל השמאלי הולך, הימני מסובב.
 A firewall may block the port: allow ModelDive for incoming connections.	חומת אש עלולה לחסום את הפורט: אפשר ל-ModelDive חיבורים נכנסים.
 Both must be on the same Wi-Fi; guest networks often keep devices apart — use the main network or the USB cable.	שניהם חייבים להיות באותה רשת Wi-Fi; רשתות אורחים מפרידות לעיתים קרובות בין מכשירים — השתמש ברשת הראשית או בכבל USB.
@@ -3969,7 +3971,7 @@ This computer	המחשב הזה
 This page is not a secure context: headsets need HTTPS (or the USB cable link) for VR.	עמוד זה אינו הקשר מאובטח: משקפיים צריכים HTTPS (או את חיבור כבל ה-USB) עבור VR.
 Thunderbolt Bridge	גשר Thunderbolt
 Turn headset mode on or off	הפעל או כבה את מצב המשקפיים
-Type the 4-digit code shown in ModelDive (Headset view), or scan its QR code.	הקלד את הקוד בן 4 הספרות שמוצג ב-ModelDive (תצוגת משקפיים), או סרוק את קוד ה-QR שלו.
+Type the 6-digit code shown in ModelDive (Headset view), or scan its QR code.	הקלד את הקוד בן 6 הספרות שמוצג ב-ModelDive (תצוגת משקפיים), או סרוק את קוד ה-QR שלו.
 USB cable	כבל USB
 USB: adb (Android platform tools) not found — install it once to use the cable	USB: ‏adb (Android platform tools) לא נמצא — התקן אותו פעם אחת כדי להשתמש בכבל
 USB: no headset plugged in (or developer mode is off)	USB: אין משקפיים מחוברים (או שמצב מפתח כבוי)
@@ -11025,7 +11027,7 @@ Safe file inspection — flags unsafe pickle opcodes before load	בדיקת קב
 Saved file	קובץ שמור
 Saves ~{}% RAM	חוסך ~{}% RAM
 Scale α={} · <1% params	קנה מידה α={} · <1% פרמטרים
-Scan QR or enter 4-digit code	סרוק QR או הזן קוד בן 4 ספרות
+Scan QR or enter 6-digit code	סרוק QR או הזן קוד בן 6 ספרות
 Scan all layers × heads at once to classify Induction, Previous-Token, Copy, and Sink heads automatically.	סרוק את כל השכבות × ראשים בבת אחת לסיווג אוטומטי של ראשי Induction, Previous-Token, Copy ו-Sink.
 Scan every weight tensor as a volumetric 3-D MRI slice stack to spot anomalies, dead channels, and quantization bands.	סרוק כל טנזור משקל כערימת פרוסות MRI תלת-ממדית נפחית לאיתור חריגות, ערוצים מתים ופסי קוונטיזציה.
 Scan weights for NaNs, Infs, dead neurons & drift	סרוק משקלים לאיתור NaN, Inf, נוירונים מתים וסחיפה
@@ -11279,3 +11281,25 @@ vLLM / PyTorch	vLLM / PyTorch
 ✦ Auto-Recommend	✦ המלצה אוטומטית
 ✦ Load Offline Demo (Protein & DNA)	✦ טען הדגמה לא מקוונת (חלבון ו-DNA)
 ✦ Recommend Best Design	✦ המלץ על תכנון מיטבי
+Quick	מהיר
+Run live prompt	הרצת הנחיה חיה
+Stop live run	עצירת ההרצה החיה
+Place here	הצב כאן
+Stop spin	עצירת הסיבוב
+Auto-spin	סיבוב אוטומטי
+Recenter	מרכוז מחדש
+Exit VR / AR	יציאה מ-VR / AR
+Starting the live run…	מתחיל הרצה חיה…
+Stopping the live run…	עוצר את ההרצה החיה…
+The live model is writing: look up	המודל החי כותב: הביטו למעלה
+Scale	קנה מידה
+Recentered in front of you	מורכז מחדש מולך
+Leaving VR / AR	יוצא מ-VR / AR
+Thinking: {} tokens, {} layers	חושב: {} טוקנים, {} שכבות
+No surface there: point at a floor or a table	אין שם משטח: כוונו אל רצפה או שולחן
+Enter all digits of the code shown in ModelDive (Headset view).	הזינו את כל ספרות הקוד המוצג ב-ModelDive (תצוגת משקפיים).
+Right stick: push, pull and spin · Left stick: fly · Grip: move, two hands to scale · Trigger or A: select · B or Y: menu	סטיק ימני: דחיפה, משיכה וסיבוב · סטיק שמאלי: תעופה · אחיזה: הזזה, בשתי ידיים לשינוי גודל · הדק או A: בחירה · B או Y: תפריט
+Left stick: fly · Right stick: spin and height · X: walk in · A: reset · B or Y: menu · L3: lock · R3: spin	סטיק שמאלי: תעופה · סטיק ימני: סיבוב וגובה · X: כניסה פנימה · A: איפוס · B או Y: תפריט · L3: נעילה · R3: סיבוב
+Hide console	הסתרת המסוף
+Numeric keypad	לוח מקשים מספרי
+View	תצוגה

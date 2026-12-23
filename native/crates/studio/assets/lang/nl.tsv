@@ -3152,6 +3152,8 @@ KL divergence {} (p99 {}), top-1 agreement {}	KL-divergentie {} (p99 {}), top-1-
 Importance matrix for {} matrices from {} chunks	Belangrijkheidsmatrix voor {} matrices uit {} stukken
 {} metadata keys	{} metadatasleutels
 Done: wrote {} in {}	Klaar: {} geschreven in {}
+tensors left out (unreadable type): {}	weggelaten tensors (onleesbaar type): {}
+float64 tensors written as float32: {}	float64-tensors geschreven als float32: {}
 Before running: output about {}, memory about {}, about {}	Voor het starten: uitvoer ongeveer {}, geheugen ongeveer {}, ongeveer {}
 block {}	blok {}
 {} of the weights have their own type	{} van de gewichten hebben een eigen type
@@ -3925,7 +3927,7 @@ trains here	traint hier
 {} techniques in the registry	{} technieken in het register
 1. Turn on headset mode.	1. Zet de headsetmodus aan.
 2-D page	2-D-pagina
-2. In the headset, open the browser and scan the QR code (or type the link and the 4-digit code).	2. Open in de headset de browser en scan de QR-code (of typ de link en de 4-cijferige code).
+2. In the headset, open the browser and scan the QR code (or type the link and the 6-digit code).	2. Open in de headset de browser en scan de QR-code (of typ de link en de 6-cijferige code).
 3. Press Enter VR or Enter passthrough AR. Point and pull the trigger (or pinch) to choose a layer, head or token; grab empty space to move the model; use two hands to scale it; the left stick walks, the right stick turns.	3. Druk op VR starten of Passthrough-AR starten. Richt en haal de trekker over (of knijp) om een laag, head of token te kiezen; pak lege ruimte vast om het model te verplaatsen; gebruik twee handen om te schalen; de linkerstick loopt, de rechterstick draait.
 A firewall may block the port: allow ModelDive for incoming connections.	Een firewall kan de poort blokkeren: sta inkomende verbindingen toe voor ModelDive.
 Both must be on the same Wi-Fi; guest networks often keep devices apart — use the main network or the USB cable.	Beide moeten op hetzelfde wifi-netwerk zitten; gastnetwerken houden apparaten vaak gescheiden — gebruik het hoofdnetwerk of de USB-kabel.
@@ -3969,7 +3971,7 @@ This computer	Deze computer
 This page is not a secure context: headsets need HTTPS (or the USB cable link) for VR.	Deze pagina is geen beveiligde context: headsets hebben HTTPS (of de USB-kabelverbinding) nodig voor VR.
 Thunderbolt Bridge	Thunderbolt-brug
 Turn headset mode on or off	Headsetmodus aan- of uitzetten
-Type the 4-digit code shown in ModelDive (Headset view), or scan its QR code.	Typ de 4-cijferige code uit ModelDive (Headset-weergave), of scan de QR-code ervan.
+Type the 6-digit code shown in ModelDive (Headset view), or scan its QR code.	Typ de 6-cijferige code uit ModelDive (Headset-weergave), of scan de QR-code ervan.
 USB cable	USB-kabel
 USB: adb (Android platform tools) not found — install it once to use the cable	USB: adb (Android platform tools) niet gevonden — installeer het eenmalig om de kabel te gebruiken
 USB: no headset plugged in (or developer mode is off)	USB: geen headset aangesloten (of ontwikkelaarsmodus staat uit)
@@ -11025,7 +11027,7 @@ Safe file inspection — flags unsafe pickle opcodes before load	Veilige bestand
 Saved file	Opgeslagen bestand
 Saves ~{}% RAM	Bespaart ~{}% RAM
 Scale α={} · <1% params	Schaal α={} · <1% params
-Scan QR or enter 4-digit code	Scan QR of voer 4-cijferige code in
+Scan QR or enter 6-digit code	Scan QR of voer 6-cijferige code in
 Scan all layers × heads at once to classify Induction, Previous-Token, Copy, and Sink heads automatically.	Scan alle lagen × heads tegelijk om Induction-, Previous-Token-, Copy- en Sink-heads automatisch te classificeren.
 Scan every weight tensor as a volumetric 3-D MRI slice stack to spot anomalies, dead channels, and quantization bands.	Scan elke gewichtstensor als een volumetrische 3D MRI-plakstapel om afwijkingen, dode kanalen en kwantisatiebanden te zien.
 Scan weights for NaNs, Infs, dead neurons & drift	Scan gewichten op NaN's, Inf's, dode neuronen & drift
@@ -11279,3 +11281,25 @@ vLLM / PyTorch	vLLM / PyTorch
 ✦ Auto-Recommend	✦ Auto-aanbevelen
 ✦ Load Offline Demo (Protein & DNA)	✦ Offline demo laden (eiwit & DNA)
 ✦ Recommend Best Design	✦ Beste ontwerp aanbevelen
+Quick	Snel
+Run live prompt	Live prompt uitvoeren
+Stop live run	Live run stoppen
+Place here	Hier plaatsen
+Stop spin	Draaien stoppen
+Auto-spin	Automatisch draaien
+Recenter	Opnieuw centreren
+Exit VR / AR	VR / AR verlaten
+Starting the live run…	Live run wordt gestart…
+Stopping the live run…	Live run wordt gestopt…
+The live model is writing: look up	Het live model schrijft: kijk omhoog
+Scale	Schaal
+Recentered in front of you	Opnieuw voor je gecentreerd
+Leaving VR / AR	VR / AR wordt verlaten
+Thinking: {} tokens, {} layers	Denkt na: {} tokens, {} lagen
+No surface there: point at a floor or a table	Daar is geen oppervlak: wijs naar een vloer of tafel
+Enter all digits of the code shown in ModelDive (Headset view).	Voer alle cijfers in van de code die ModelDive toont (weergave Headset).
+Right stick: push, pull and spin · Left stick: fly · Grip: move, two hands to scale · Trigger or A: select · B or Y: menu	Rechterstick: duwen, trekken en draaien · Linkerstick: vliegen · Greep: verplaatsen, met twee handen schalen · Trekker of A: kiezen · B of Y: menu
+Left stick: fly · Right stick: spin and height · X: walk in · A: reset · B or Y: menu · L3: lock · R3: spin	Linkerstick: vliegen · Rechterstick: draaien en hoogte · X: naar binnen · A: herstellen · B of Y: menu · L3: vergrendelen · R3: draaien
+Hide console	Console verbergen
+Numeric keypad	Numeriek toetsenblok
+View	Weergave

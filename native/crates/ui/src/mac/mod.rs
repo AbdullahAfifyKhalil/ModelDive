@@ -556,7 +556,7 @@ struct Platform {
     ticker_is_link: bool,
     ticker_paused: bool,
     /// One-shot `NSTimer` scheduled for `UiState::next_wake` so idle caret/toast waits use 0% CPU.
-    wake_timer: Id,
+    wake_timer: Option<WakeTimer>,
     surfaces: SurfacePool,
     started: std::time::Instant,
     title: String,
@@ -567,13 +567,37 @@ struct Platform {
     dirty: bool,
 }
 
+/// The pending one-shot `NSTimer`. Dropping it is the only way to let go of it, and that takes it
+/// off the run loop too: a timer that is only released stays scheduled, and each stray one would
+/// go on to schedule another.
+struct WakeTimer(Id);
+
+impl WakeTimer {
+    /// Schedule `wakeTimer:` on `target` once, `secs` from now, on the main run loop.
+    fn schedule(target: Id, secs: f64) -> Option<WakeTimer> {
+        let timer = msg!(Id; class("NSTimer"), "timerWithTimeInterval:target:selector:userInfo:repeats:",
+            secs => f64, target => Id, sel("wakeTimer:") => Sel, std::ptr::null_mut::<c_void>() => Id, false => bool);
+        if timer.is_null() {
+            return None;
+        }
+        let run_loop = msg!(Id; class("NSRunLoop"), "mainRunLoop");
+        let common = unsafe { kCFRunLoopCommonModes };
+        msg!((); run_loop, "addTimer:forMode:", timer => Id, common => Id);
+        msg!(Id; timer, "retain");
+        Some(WakeTimer(timer))
+    }
+}
+
+impl Drop for WakeTimer {
+    fn drop(&mut self) {
+        msg!((); self.0, "invalidate");
+        msg!((); self.0, "release");
+    }
+}
+
 impl Drop for Platform {
     fn drop(&mut self) {
-        if !self.wake_timer.is_null() {
-            msg!((); self.wake_timer, "invalidate");
-            msg!((); self.wake_timer, "release");
-            self.wake_timer = std::ptr::null_mut();
-        }
+        self.wake_timer = None;
         if !self.ticker.is_null() {
             msg!((); self.ticker, "invalidate");
             msg!((); self.ticker, "release");
@@ -649,25 +673,10 @@ fn in_titlebar_drag_zone(x: f32, y: f32) -> bool {
 
 fn schedule_wake(view: Id, secs: f64) {
     let secs = secs.clamp(0.05, 10.0);
-    let old = with(|p| {
-        let prev = p.wake_timer;
-        p.wake_timer = std::ptr::null_mut();
-        prev
-    })
-    .unwrap_or(std::ptr::null_mut());
-    if !old.is_null() {
-        msg!((); old, "invalidate");
-        msg!((); old, "release");
-    }
-    let timer = msg!(Id; class("NSTimer"), "timerWithTimeInterval:target:selector:userInfo:repeats:",
-        secs => f64, view => Id, sel("wakeTimer:") => Sel, std::ptr::null_mut::<c_void>() => Id, false => bool);
-    if !timer.is_null() {
-        let run_loop = msg!(Id; class("NSRunLoop"), "mainRunLoop");
-        let common = unsafe { kCFRunLoopCommonModes };
-        msg!((); run_loop, "addTimer:forMode:", timer => Id, common => Id);
-        msg!(Id; timer, "retain");
-        with(|p| p.wake_timer = timer);
-    }
+    // The old timer goes first, outside the borrow.
+    drop(with(|p| p.wake_timer.take()));
+    let timer = WakeTimer::schedule(view, secs);
+    with(|p| p.wake_timer = timer);
 }
 
 static MAIN_VIEW: std::sync::atomic::AtomicPtr<c_void> = std::sync::atomic::AtomicPtr::new(std::ptr::null_mut());
@@ -694,16 +703,11 @@ pub fn wake() {
 extern "C" fn wake_timer_fired(this: Id, _: Sel, _timer: Id) {
     let _pool = Pool::new();
     WAKE_PENDING.store(false, std::sync::atomic::Ordering::Release);
-    let old = with(|p| {
+    // Reached from `wake()` as well as from the timer, which may then still be pending.
+    drop(with(|p| {
         p.dirty = true;
-        let prev = p.wake_timer;
-        p.wake_timer = std::ptr::null_mut();
-        prev
-    })
-    .unwrap_or(std::ptr::null_mut());
-    if !old.is_null() {
-        msg!((); old, "release");
-    }
+        p.wake_timer.take()
+    }));
     wake_ticker();
     if !this.is_null() && !IN_RENDER.with(|r| r.get()) && !IN_MODAL.with(|m| m.get()) {
         // Render directly so occluded/backgrounded windows still pump api_tick() and xr_tick().
@@ -3041,7 +3045,7 @@ pub fn run(app: Box<dyn App>, title: &str, width: f64, height: f64) {
                 ticker,
                 ticker_is_link,
                 ticker_paused: false,
-                wake_timer: std::ptr::null_mut(),
+                wake_timer: None,
                 surfaces: SurfacePool::new(),
                 started: std::time::Instant::now(),
                 title: title.to_string(),
@@ -3111,3 +3115,21 @@ pub fn post_events(info: &str, _pid: i32, script: &str, gestures: Option<&str>) 
     log
 }
 
+#[cfg(test)]
+mod wake_timer_tests {
+    use super::*;
+
+    #[test]
+    fn letting_go_of_a_wake_timer_takes_it_off_the_run_loop() {
+        let _pool = Pool::new();
+        let target = msg!(Id; msg!(Id; class("NSObject"), "alloc"), "init");
+        // Far enough away that it never fires during the test.
+        let timer = WakeTimer::schedule(target, 3600.0).expect("NSTimer");
+        let raw = msg!(Id; timer.0, "retain");
+        assert!(msg!(bool; raw, "isValid"));
+        drop(timer);
+        assert!(!msg!(bool; raw, "isValid"), "a released timer must not stay scheduled");
+        msg!((); raw, "release");
+        msg!((); target, "release");
+    }
+}

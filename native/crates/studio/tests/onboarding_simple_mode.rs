@@ -294,8 +294,9 @@ fn learning_path_guides_and_goals_reference_real_canonical_views() {
 }
 
 #[test]
+#[ignore = "writes screenshots: needs MODELDIVE_POLISH_SHOTS_DIR=folder"]
 fn export_polish_shots_when_requested() {
-    let Ok(dir) = std::env::var("MODELDIVE_POLISH_SHOTS_DIR") else { return };
+    let dir = std::env::var("MODELDIVE_POLISH_SHOTS_DIR").expect("MODELDIVE_POLISH_SHOTS_DIR=folder");
     init_env();
     let _ = std::fs::create_dir_all(&dir);
     let save = |name: &str, st: &mut Studio, dark: bool| {
@@ -364,8 +365,9 @@ fn export_polish_shots_when_requested() {
 }
 
 #[test]
+#[ignore = "writes screenshots: needs MODELDIVE_TOUR_SHOTS_DIR=folder"]
 fn export_spotlight_tour_shots_when_requested() {
-    let Ok(dir) = std::env::var("MODELDIVE_TOUR_SHOTS_DIR") else { return };
+    let dir = std::env::var("MODELDIVE_TOUR_SHOTS_DIR").expect("MODELDIVE_TOUR_SHOTS_DIR=folder");
     init_env();
     let _ = std::fs::create_dir_all(&dir);
     let save = |name: &str, st: &mut Studio, dark: bool, w: f32, h: f32| {

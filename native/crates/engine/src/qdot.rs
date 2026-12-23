@@ -10,6 +10,27 @@ use std::sync::OnceLock;
 
 const IQ4NL: [i8; 16] = [-127, -104, -83, -65, -49, -35, -22, -10, 1, 13, 25, 38, 53, 69, 89, 113];
 
+/// The 32 values of 16 packed bytes: every low nibble, then every high one, through the table.
+#[inline(always)]
+fn iq4_values(q: &[u8]) -> [i8; 32] {
+    let mut w = [0i8; 32];
+    #[cfg(target_arch = "aarch64")]
+    // SAFETY: NEON is part of aarch64; 16 bytes are read and 32 written.
+    unsafe {
+        use std::arch::aarch64::*;
+        assert!(q.len() >= 16);
+        let (bytes, table) = (vld1q_u8(q.as_ptr()), vld1q_s8(IQ4NL.as_ptr()));
+        vst1q_s8(w.as_mut_ptr(), vqtbl1q_s8(table, vandq_u8(bytes, vdupq_n_u8(0xF))));
+        vst1q_s8(w.as_mut_ptr().add(16), vqtbl1q_s8(table, vshrq_n_u8::<4>(bytes)));
+    }
+    #[cfg(not(target_arch = "aarch64"))]
+    for j in 0..16 {
+        w[j] = IQ4NL[(q[j] & 0xF) as usize];
+        w[j + 16] = IQ4NL[(q[j] >> 4) as usize];
+    }
+    w
+}
+
 #[inline(always)]
 fn half(b: &[u8], at: usize) -> f32 {
     f16_to_f32(u16::from_le_bytes([b[at], b[at + 1]]))
@@ -355,12 +376,7 @@ macro_rules! impl_qdot_suite {
         unsafe fn iq4_nl(row: &[u8], x: &QuantX) -> f32 {
             let mut total = 0f32;
             for (g, b) in row.chunks_exact(18).enumerate() {
-                let qs = &b[2..18];
-                let mut w = [0i8; 32];
-                for j in 0..16 {
-                    w[j] = IQ4NL[(qs[j] & 0xF) as usize];
-                    w[j + 16] = IQ4NL[(qs[j] >> 4) as usize];
-                }
+                let w = iq4_values(&b[2..18]);
                 total += half(b, 0) * x.d[g] * $dot32(w.as_ptr(), x.q.as_ptr().add(g * 32)) as f32;
             }
             total
@@ -379,12 +395,7 @@ macro_rules! impl_qdot_suite {
                 for ib in 0..8 {
                     let ls = ((scales_l[ib / 2] >> (4 * (ib % 2))) & 0xF) as i32 | ((((scales_h >> (2 * ib)) & 3) as i32) << 4);
                     let dl = (ls - 32) as f32;
-                    let q = &qs[ib * 16..ib * 16 + 16];
-                    let mut w = [0i8; 32];
-                    for j in 0..16 {
-                        w[j] = IQ4NL[(q[j] & 0xF) as usize];
-                        w[j + 16] = IQ4NL[(q[j] >> 4) as usize];
-                    }
+                    let w = iq4_values(&qs[ib * 16..ib * 16 + 16]);
                     let g = bi * 8 + ib;
                     acc += dl * x.d[g] * $dot32(w.as_ptr(), x.q.as_ptr().add(g * 32)) as f32;
                 }
@@ -396,7 +407,7 @@ macro_rules! impl_qdot_suite {
 }
 
 mod scalar {
-    use super::{half, scale_min_k4, QuantX, IQ4NL};
+    use super::{half, scale_min_k4, QuantX, iq4_values};
 
     #[inline(always)]
     pub unsafe fn dot32(a: *const i8, b: *const i8) -> i32 {
@@ -421,7 +432,7 @@ mod scalar {
 
 #[cfg(target_arch = "aarch64")]
 mod neon {
-    use super::{half, scale_min_k4, QuantX, IQ4NL};
+    use super::{half, scale_min_k4, QuantX, iq4_values};
     use std::arch::aarch64::*;
 
     /// Every Apple-silicon and recent Arm processor has the dot-product instructions.
@@ -443,7 +454,7 @@ mod neon {
 
 #[cfg(target_arch = "x86_64")]
 mod avx2 {
-    use super::{half, scale_min_k4, QuantX, IQ4NL};
+    use super::{half, scale_min_k4, QuantX, iq4_values};
     use std::arch::x86_64::*;
 
     #[inline]

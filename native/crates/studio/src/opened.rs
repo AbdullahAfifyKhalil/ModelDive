@@ -505,7 +505,8 @@ pub struct UpdateState {
     pub banner_dismissed: bool,
     pub background_check: bool,
     pub monitor_enabled: bool,
-    pub last_auto_check: Option<std::time::Instant>,
+    /// When `poll` last looked whether the daily check is due.
+    pub last_due_look: Option<std::time::Instant>,
 }
 
 impl UpdateState {
@@ -517,6 +518,15 @@ impl UpdateState {
     pub fn visible_update(&self, settings: &settings::Settings) -> Option<&updater::ReleaseInfo> {
         self.info.as_ref().filter(|rel| settings.skipped_update_version != rel.version)
     }
+}
+
+/// Secrets left out of a picture made for a client that may not have them.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct Hide {
+    /// The headset pairing code and its QR link.
+    pub pairing: bool,
+    /// The app's own token, and results of calls the user tried.
+    pub tokens: bool,
 }
 
 pub struct Ctx {
@@ -564,6 +574,8 @@ pub struct Ctx {
     pub to_canvas: Option<pipeline::Pipeline>,
     /// Headset mode (the Headset view drives it; `Studio::xr_tick` runs it).
     pub xr: xr::XrCtx,
+    /// What the picture being drawn for an API client must leave out (nothing in the window).
+    pub hide: Hide,
     /// Extra models running beside the open one (the Models view; headset live towers).
     pub sessions: sessions::Sessions,
     /// Shared software update state (polled by `Studio::poll`, rendered by Topbar & About).
@@ -604,7 +616,7 @@ impl Ctx {
 
     /// A Ctx with nothing open (tests, and the start of the app).
     pub fn new(settings: settings::Settings, recent: Vec<String>) -> Ctx {
-        let mut ctx = Ctx { model: None, opening: None, recent, other: None, notice: None, notice_kind: None, settings, ask: None, ask_draft: None, ws: workspace::Workspace::default(), go: None, views_here: Vec::new(), api: None, server: None, server_error: None, clients: None, token_rotated: None, need_clients: false, confirm: None, new_token: None, pipeline_cache: Default::default(), to_canvas: None, xr: Default::default(), sessions: Default::default(), update: UpdateState::default() };
+        let mut ctx = Ctx { model: None, opening: None, recent, other: None, notice: None, notice_kind: None, settings, ask: None, ask_draft: None, ws: workspace::Workspace::default(), go: None, views_here: Vec::new(), api: None, server: None, server_error: None, clients: None, token_rotated: None, need_clients: false, confirm: None, new_token: None, pipeline_cache: Default::default(), to_canvas: None, xr: Default::default(), sessions: Default::default(), update: UpdateState::default(), hide: Hide::default() };
         // MODELDIVE_NOTICE=kind:text shows a notice from the first frame (snapshots of the kinds).
         if let Some((k, m)) = std::env::var("MODELDIVE_NOTICE").ok().as_deref().and_then(|v| v.split_once(':')) {
             let kind = match k {

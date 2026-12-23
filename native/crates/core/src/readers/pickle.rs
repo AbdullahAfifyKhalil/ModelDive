@@ -5,7 +5,7 @@
 //! asked for. The few calls PyTorch uses to describe tensors are recognised afterwards, as data.
 
 use std::cell::RefCell;
-use std::rc::Rc;
+use std::rc::{Rc, Weak};
 
 use crate::{bail, Error, Result};
 
@@ -175,6 +175,9 @@ fn joblib_bytes(wrapper: &Value) -> Option<usize> {
 const MAX_STACK: usize = 1 << 20;
 const MAX_MEMO: usize = 1 << 24;
 const MAX_COPIED_BYTES: usize = 256 << 20;
+/// Tuples and calls nested deeper than this are refused (Python's own pickler stops near 1000 too):
+/// copying, comparing and showing them is recursive.
+const MAX_NESTED: usize = 1000;
 
 pub fn load(bytes: &[u8]) -> Result<Value> {
     load_at(bytes, 0, 0).map(|(v, _)| v)
@@ -187,6 +190,19 @@ pub(crate) fn load_at(bytes: &[u8], start: usize, depth: usize) -> Result<(Value
     let mut copied = 0usize;
     let mut stack: Vec<Value> = Vec::new();
     let mut memo: std::collections::HashMap<u64, Value> = std::collections::HashMap::new();
+    let mut dicts = DictIndex::default();
+    // A memo entry is a copy. Honest pickles store each value once, so what they store grows with
+    // the file; the allowance is generous for that and still stops one value stored a million times.
+    let mut stored = 0usize;
+    let max_stored = MAX_COPIED_BYTES.saturating_add(bytes.len().saturating_mul(16));
+    let mut store = |stack: &[Value]| -> Result<Value> {
+        let Some(top) = stack.last() else { return Ok(Value::None) };
+        stored = stored.saturating_add(weight(top, max_stored)?);
+        if stored > max_stored {
+            bail!("The pickle repeats its own contents too many times");
+        }
+        Ok(top.clone())
+    };
     let take = |pos: &mut usize, n: usize| -> Result<&[u8]> {
         let end = pos.checked_add(n).filter(|&e| e <= bytes.len()).ok_or_else(|| Error::new("The checkpoint's pickle ends early"))?;
         let s = &bytes[*pos..end];
@@ -212,7 +228,11 @@ pub(crate) fn load_at(bytes: &[u8], start: usize, depth: usize) -> Result<(Value
             0x95 => {
                 take(&mut pos, 8)?;
             } // FRAME
-            b'.' => return Ok((pop(&mut stack)?, pos)), // STOP
+            b'.' => {
+                let value = pop(&mut stack)?;
+                check_nesting(&value)?;
+                return Ok((value, pos));
+            } // STOP
             b'(' => stack.push(Value::Mark),
             b'0' => {
                 pop(&mut stack)?;
@@ -222,7 +242,7 @@ pub(crate) fn load_at(bytes: &[u8], start: usize, depth: usize) -> Result<(Value
             }
             b'2' => {
                 let top = stack.last().ok_or_else(|| Error::new("Malformed pickle"))?;
-                copied = copied.saturating_add(weight(top, MAX_COPIED_BYTES));
+                copied = copied.saturating_add(weight(top, MAX_COPIED_BYTES)?);
                 if copied > MAX_COPIED_BYTES {
                     bail!("The pickle repeats its own contents too many times");
                 }
@@ -323,13 +343,13 @@ pub(crate) fn load_at(bytes: &[u8], start: usize, depth: usize) -> Result<(Value
             b's' => {
                 let value = pop(&mut stack)?;
                 let key = pop(&mut stack)?;
-                set_item(stack.last(), key, value);
+                dicts.set(stack.last(), key, value);
             }
             b'u' => {
                 let items = pop_mark(&mut stack)?;
                 let mut it = items.into_iter();
                 while let (Some(k), Some(v)) = (it.next(), it.next()) {
-                    set_item(stack.last(), k, v);
+                    dicts.set(stack.last(), k, v);
                 }
             }
             0x91 => {
@@ -338,22 +358,22 @@ pub(crate) fn load_at(bytes: &[u8], start: usize, depth: usize) -> Result<(Value
             } // FROZENSET
             b'q' => {
                 let at = take(&mut pos, 1)?[0] as u64;
-                memo.insert(at, stack.last().cloned().unwrap_or(Value::None));
+                memo.insert(at, store(&stack)?);
             }
             b'r' => {
                 let at = u32::from_le_bytes(take(&mut pos, 4)?.try_into().unwrap()) as u64;
-                memo.insert(at, stack.last().cloned().unwrap_or(Value::None));
+                memo.insert(at, store(&stack)?);
             }
             0x94 => {
                 let at = memo.len() as u64;
-                memo.insert(at, stack.last().cloned().unwrap_or(Value::None));
+                memo.insert(at, store(&stack)?);
             }
             b'h' | b'j' => {
                 let at = if op == b'h' { take(&mut pos, 1)?[0] as u64 } else { u32::from_le_bytes(take(&mut pos, 4)?.try_into().unwrap()) as u64 };
                 let v = memo.get(&at).ok_or_else(|| Error::new("Malformed pickle: missing memo entry"))?;
                 // Tuples, strings, and byte buffers are copied by value: bound total copied memory
                 // so a "billion laughs" pickle cannot trigger OOM.
-                copied = copied.saturating_add(weight(v, MAX_COPIED_BYTES));
+                copied = copied.saturating_add(weight(v, MAX_COPIED_BYTES)?);
                 if copied > MAX_COPIED_BYTES {
                     bail!("The pickle repeats its own contents too many times");
                 }
@@ -378,13 +398,13 @@ pub(crate) fn load_at(bytes: &[u8], start: usize, depth: usize) -> Result<(Value
             b'R' | 0x81 => {
                 let args = pop(&mut stack)?;
                 let callable = pop(&mut stack)?;
-                stack.push(call(callable, args.items().unwrap_or_default()));
+                stack.push(call(callable, into_items(args)?));
             }
             0x92 => {
                 let _kwargs = pop(&mut stack)?;
                 let args = pop(&mut stack)?;
                 let callable = pop(&mut stack)?;
-                stack.push(call(callable, args.items().unwrap_or_default()));
+                stack.push(call(callable, into_items(args)?));
             }
             b'o' => {
                 let mut items = pop_mark(&mut stack)?;
@@ -404,9 +424,9 @@ pub(crate) fn load_at(bytes: &[u8], start: usize, depth: usize) -> Result<(Value
                 };
                 if let (Some(target @ Value::Dict(_)), Value::Dict(entries)) = (stack.last(), &state) {
                     // Check cloned byte weight before copying pairs out of a potentially self-referential dict.
-                    let pair_weight: usize = entries.borrow().iter().fold(0usize, |acc, (k, v)| {
-                        acc.saturating_add(weight(k, MAX_COPIED_BYTES)).saturating_add(weight(v, MAX_COPIED_BYTES))
-                    });
+                    let pair_weight: usize = entries.borrow().iter().try_fold(0usize, |acc, (k, v)| {
+                        Ok::<_, Error>(acc.saturating_add(weight(k, MAX_COPIED_BYTES)?).saturating_add(weight(v, MAX_COPIED_BYTES)?))
+                    })?;
                     copied = copied.saturating_add(pair_weight);
                     if copied > MAX_COPIED_BYTES {
                         bail!("The pickle repeats its own contents too many times");
@@ -414,26 +434,28 @@ pub(crate) fn load_at(bytes: &[u8], start: usize, depth: usize) -> Result<(Value
                     // Clone pairs first so a self-referential dict cannot trigger RefCell BorrowMutError.
                     let pairs: Vec<(Value, Value)> = entries.borrow().clone();
                     for (k, v) in pairs {
-                        set_item(Some(target), k, v);
+                        dicts.set(Some(target), k, v);
                     }
                 } else if let Some(target @ Value::Dict(_)) = stack.last() {
-                    set_item(Some(target), Value::Str(STATE_KEY.into()), state);
+                    dicts.set(Some(target), Value::Str(STATE_KEY.into()), state);
                 }
                 // joblib writes a NumPy array's bytes straight after its wrapper object.
                 if let Some(target @ Value::Dict(d)) = stack.last() {
-                    let wrapper = d.borrow().iter().any(|(k, v)| k.as_str() == Some(CLASS_KEY) && v.as_str() == Some("joblib.numpy_pickle.NumpyArrayWrapper"));
+                    // `call` puts the class first.
+                    let wrapper = d.borrow().first().is_some_and(|(k, v)| k.as_str() == Some(CLASS_KEY) && v.as_str() == Some("joblib.numpy_pickle.NumpyArrayWrapper"));
                     if wrapper {
+                        copied = copied.saturating_add(d.borrow().len() * 32);
                         if let Some(n) = joblib_bytes(target) {
                             if lookup(target, "numpy_array_alignment_bytes").is_some_and(|v| !matches!(v, Value::None)) {
                                 let pad = take(&mut pos, 1)?[0] as usize;
                                 take(&mut pos, pad)?;
                             }
                             let raw = take(&mut pos, n)?.to_vec();
-                            set_item(Some(target), Value::Str(DATA_KEY.into()), Value::Bytes(raw));
+                            dicts.set(Some(target), Value::Str(DATA_KEY.into()), Value::Bytes(raw));
                         } else if depth < 8 && lookup(target, "dtype").as_ref().and_then(dtype_descr).is_some_and(|d| d.contains('O')) {
                             let (inner, end) = load_at(bytes, pos, depth + 1)?;
                             pos = end;
-                            set_item(Some(target), Value::Str(DATA_KEY.into()), inner);
+                            dicts.set(Some(target), Value::Str(DATA_KEY.into()), inner);
                         }
                     }
                 }
@@ -453,53 +475,149 @@ pub(crate) fn load_at(bytes: &[u8], start: usize, depth: usize) -> Result<(Value
     }
 }
 
-/// Estimated bytes a clone of `v` allocates (shared lists and dicts count only their Rc), up to `cap`.
-fn weight(v: &Value, cap: usize) -> usize {
+/// Estimated bytes a clone of `v` allocates (shared lists and dicts count only their Rc), up to
+/// `cap`. An error when it is nested too deeply to be cloned at all.
+fn weight(v: &Value, cap: usize) -> Result<usize> {
     let mut n = 32usize;
-    let mut todo: Vec<&Value> = vec![v];
-    while let Some(x) = todo.pop() {
+    let mut todo: Vec<(&Value, usize)> = vec![(v, 0)];
+    while let Some((x, depth)) = todo.pop() {
+        if depth > MAX_NESTED {
+            bail!("The checkpoint's pickle is nested more than {MAX_NESTED} levels deep");
+        }
         if n >= cap {
-            return cap;
+            return Ok(cap);
         }
         match x {
-            Value::Bytes(b) => {
-                n = n.saturating_add(b.len());
+            Value::Bytes(b) => n = n.saturating_add(b.len()),
+            Value::Str(s) => n = n.saturating_add(s.len()),
+            Value::Global(m, name) => n = n.saturating_add(m.len()).saturating_add(name.len()),
+            _ => {
+                let before = todo.len();
+                push_children(x, depth, &mut todo);
+                n = n.saturating_add((todo.len() - before).saturating_mul(32));
             }
-            Value::Str(s) => {
-                n = n.saturating_add(s.len());
+        }
+    }
+    Ok(n.min(cap))
+}
+
+fn push_children<'a>(v: &'a Value, depth: usize, todo: &mut Vec<(&'a Value, usize)>) {
+    match v {
+        Value::Tuple(items) => todo.extend(items.iter().map(|x| (x, depth + 1))),
+        Value::Call(f, args) => {
+            todo.push((f, depth + 1));
+            todo.extend(args.iter().map(|x| (x, depth + 1)));
+        }
+        Value::Persistent(p) => todo.push((p, depth + 1)),
+        _ => {}
+    }
+}
+
+/// Everything reachable from a finished pickle can be cloned and walked: no tuple or call in it is
+/// nested past the limit. Each shared list and dict is visited once.
+fn check_nesting(value: &Value) -> Result<()> {
+    let mut seen = std::collections::HashSet::new();
+    let mut shared: Vec<Value> = Vec::new();
+    fn walk<'a>(roots: impl Iterator<Item = &'a Value>, seen: &mut std::collections::HashSet<usize>, shared: &mut Vec<Value>) -> Result<()> {
+        let mut todo: Vec<(&Value, usize)> = roots.map(|v| (v, 0)).collect();
+        while let Some((v, depth)) = todo.pop() {
+            if depth > MAX_NESTED {
+                bail!("The checkpoint's pickle is nested more than {MAX_NESTED} levels deep");
             }
-            Value::Global(m, name) => {
-                n = n.saturating_add(m.len()).saturating_add(name.len());
+            let at = match v {
+                Value::List(rc) => Rc::as_ptr(rc) as usize,
+                Value::Dict(rc) => Rc::as_ptr(rc) as usize,
+                _ => {
+                    push_children(v, depth, &mut todo);
+                    continue;
+                }
+            };
+            if seen.insert(at) {
+                shared.push(v.clone());
             }
-            Value::Tuple(items) => {
-                n = n.saturating_add(items.len().saturating_mul(32));
-                todo.extend(items.iter());
-            }
-            Value::Call(f, args) => {
-                n = n.saturating_add((1 + args.len()).saturating_mul(32));
-                todo.push(f);
-                todo.extend(args.iter());
-            }
-            Value::Persistent(p) => {
-                n = n.saturating_add(32);
-                todo.push(p);
-            }
+        }
+        Ok(())
+    }
+    walk(std::iter::once(value), &mut seen, &mut shared)?;
+    while let Some(v) = shared.pop() {
+        match &v {
+            Value::List(items) => walk(items.borrow().iter(), &mut seen, &mut shared)?,
+            Value::Dict(pairs) => walk(pairs.borrow().iter().flat_map(|(k, v)| [k, v]), &mut seen, &mut shared)?,
             _ => {}
         }
     }
-    n.min(cap)
+    Ok(())
 }
 
-fn set_item(target: Option<&Value>, key: Value, value: Value) {
-    if let Some(Value::Dict(entries)) = target {
-        let Ok(mut entries) = entries.try_borrow_mut() else { return };
-        let same = |k: &Value| match (k, &key) {
-            (Value::Str(a), Value::Str(b)) => a == b,
-            (Value::Int(a), Value::Int(b)) => a == b,
-            _ => false,
+/// The arguments of a call, moved out of their tuple.
+fn into_items(mut args: Value) -> Result<Vec<Value>> {
+    Ok(match &mut args {
+        Value::Tuple(items) => std::mem::take(items),
+        Value::List(_) => {
+            weight(&args, MAX_COPIED_BYTES)?;
+            args.items().unwrap_or_default()
+        }
+        _ => Vec::new(),
+    })
+}
+
+#[derive(PartialEq, Eq, Hash)]
+enum Key {
+    Str(String),
+    Int(i64),
+}
+
+fn index_key(v: &Value) -> Option<Key> {
+    match v {
+        Value::Str(s) => Some(Key::Str(s.clone())),
+        Value::Int(i) => Some(Key::Int(*i)),
+        _ => None,
+    }
+}
+
+type Pairs = RefCell<Vec<(Value, Value)>>;
+
+/// Where each key of the larger dicts is, so that filling one stays linear. The weak reference
+/// keeps a dict's address from being used again while it is a key here.
+#[derive(Default)]
+struct DictIndex(std::collections::HashMap<usize, (Weak<Pairs>, std::collections::HashMap<Key, usize>)>);
+
+impl DictIndex {
+    /// Set an entry of a dict stand-in; a key that is already there keeps its place.
+    fn set(&mut self, target: Option<&Value>, key: Value, value: Value) {
+        let Some(Value::Dict(dict)) = target else { return };
+        let Ok(mut entries) = dict.try_borrow_mut() else { return };
+        // Keys of other kinds are never compared, as before.
+        let Some(k) = index_key(&key) else {
+            entries.push((key, value));
+            return;
         };
-        match entries.iter_mut().find(|(k, _)| same(k)) {
-            Some(slot) => slot.1 = value,
+        let at = if entries.len() < 32 {
+            entries.iter().position(|(old, _)| match (old, &key) {
+                (Value::Str(a), Value::Str(b)) => a == b,
+                (Value::Int(a), Value::Int(b)) => a == b,
+                _ => false,
+            })
+        } else {
+            let (_, index) = self.0.entry(Rc::as_ptr(dict) as usize).or_insert_with(|| {
+                let mut index = std::collections::HashMap::new();
+                for (i, (k, _)) in entries.iter().enumerate() {
+                    if let Some(k) = index_key(k) {
+                        index.entry(k).or_insert(i);
+                    }
+                }
+                (Rc::downgrade(dict), index)
+            });
+            let next = entries.len();
+            Some(*index.entry(k).or_insert(next)).filter(|&i| i < next)
+        };
+        match at {
+            Some(i) => {
+                // Dropped after the borrow ends: the old value may hold this very dict.
+                let old = std::mem::replace(&mut entries[i].1, value);
+                drop(entries);
+                drop(old);
+            }
             None => entries.push((key, value)),
         }
     }
@@ -530,4 +648,59 @@ fn call(callable: Value, args: Vec<Value>) -> Value {
         }
     }
     Value::Call(Box::new(callable), args)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn nested(levels: usize, op: &[u8]) -> Vec<u8> {
+        let mut b = b"\x80\x04)".to_vec();
+        (0..levels).for_each(|_| b.extend(op));
+        b.push(b'.');
+        b
+    }
+
+    #[test]
+    fn deep_tuples_are_refused_not_followed() {
+        for op in [&b"\x85"[..], b"\x85\x94", b"Q", b"\x85\x942\x86"] {
+            let e = load(&nested(300_000, op)).unwrap_err().to_string();
+            assert!(e.contains("nested") || e.contains("repeats"), "{e}");
+        }
+        // Copied before the end: DUP, then a list around it.
+        let mut b = nested(300_000, b"\x85");
+        b.pop();
+        b.extend(b"2\x86.");
+        assert!(load(&b).is_err());
+        // Nested deeper than any real checkpoint, and still read.
+        assert!(load(&nested(900, b"\x85")).is_ok());
+    }
+
+    #[test]
+    fn storing_one_value_many_times_is_bounded() {
+        // 1 MB of text put into the memo 5,000 times would be 5 GB.
+        let mut b = b"\x80\x04X\x00\x00\x10\x00".to_vec();
+        b.extend(std::iter::repeat_n(b'a', 1 << 20));
+        b.extend(std::iter::repeat_n(0x94, 5000));
+        b.push(b'.');
+        assert!(load(&b).unwrap_err().to_string().contains("repeats"));
+    }
+
+    #[test]
+    fn a_large_dict_is_filled_in_linear_time_and_keeps_its_order() {
+        let mut b = b"\x80\x04}".to_vec();
+        let n = 200_000u32;
+        for i in (0..n).chain([5, 7]) {
+            b.extend([b"X\x08\x00\x00\x00", format!("{i:08}").as_bytes(), b"J", &(i + 1).to_le_bytes(), b"s"].concat());
+        }
+        b.push(b'.');
+        let t = std::time::Instant::now();
+        let v = load(&b).unwrap();
+        let Value::Dict(d) = &v else { panic!() };
+        let d = d.borrow();
+        assert_eq!(d.len(), n as usize);
+        assert_eq!((d[5].0.as_str(), d[5].1.as_int()), (Some("00000005"), Some(6)));
+        // Comparing with every earlier key takes 20 billion comparisons.
+        assert!(t.elapsed().as_secs() < 20);
+    }
 }

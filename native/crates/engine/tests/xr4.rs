@@ -11,15 +11,12 @@ use modeldive_engine::inspect::{self, Flow, Sampling, Session};
 use modeldive_engine::model::{Controls, Model, Record};
 use modeldive_engine::tokenizer::Tokenizer;
 
-fn qwen() -> Option<(Model, Tokenizer)> {
+fn qwen() -> (Model, Tokenizer) {
     let p = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../research/separation/models/Qwen2.5-1.5B-Instruct");
-    if !p.exists() {
-        eprintln!("skipped: {} not here", p.display());
-        return None;
-    }
+    assert!(p.exists(), "{} is not here", p.display());
     let s = modeldive_engine::gguf::open(&p).unwrap();
     let m = Model::load(s.as_ref(), &|_, _| {}).unwrap();
-    Some((m, Tokenizer::open(&p).unwrap()))
+    (m, Tokenizer::open(&p).unwrap())
 }
 
 fn answer(m: &Model, tk: &Tokenizer, ids: &[u32], c: &Controls, n: usize) -> String {
@@ -32,7 +29,7 @@ fn answer(m: &Model, tk: &Tokenizer, ids: &[u32], c: &Controls, n: usize) -> Str
 #[test]
 #[ignore = "loads the local Qwen2.5-1.5B (3 GB)"]
 fn capture_attribution_gradients_and_patching() {
-    let Some((m, tk)) = qwen() else { return };
+    let (m, tk) = qwen();
     let ids = tk.encode("The capital of France is");
     let italy = tk.encode("The capital of Italy is");
     eprintln!("ids {ids:?} italy {italy:?}");

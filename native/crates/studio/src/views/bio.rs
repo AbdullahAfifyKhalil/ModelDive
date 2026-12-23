@@ -2941,8 +2941,8 @@ mod tests {
         assert_eq!(sc.style, "world");
         assert!(sc.nodes.iter().any(|n| n.id == "ca0" && n.label == "M1"));
         // h5ad → Datasets 3-D hand-off writes a CSV with PC scores, label, cluster and targets Datasets 3-D.
-        let fix = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../.work/bio2/fix/pbmc_csr.h5ad");
-        if fix.exists() {
+        let fix = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../core/tests/bio_data/tables/pbmc_csr.h5ad");
+        {
             let _dir = crate::settings::test_dir();
             b.open(&fix.to_string_lossy());
             let target = b.hand_off().unwrap();

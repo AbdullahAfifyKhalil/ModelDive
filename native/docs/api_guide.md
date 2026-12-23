@@ -47,7 +47,9 @@ needs a client token.
   actions, runners, jobs, and the OpenAI routes), `modify` (`model.*`, `workspace.*`,
   `settings.*`, `views.*`, `history.*`, `results.*` that change state), `files` (also needed by
   anything that writes a file), `network` (also needed by anything that reaches the internet:
-  the Hub, hosted inference), `admin` (`tokens.*` and `GET /v1/log`). A missing scope is 403
+  the Hub, hosted inference), `admin` (`tokens.*`, `GET /v1/log`, and what opens the app to others: the server and keyless
+  settings, `view.settings.reset`, `view.serve.show_token`, turning headset mode on or off and
+  removing a headset). A missing scope is 403
   `forbidden` over HTTP and a tool error (`isError`, code `forbidden`) over MCP.
 - **Confirmation in the window.** When the window is open, a call from a client token that
   changes state, writes a file or reaches the network — and is not covered by a standing

@@ -30,13 +30,14 @@ fn load_h5(path: &Path, bytes: &[u8], format: &str) -> Result<(MemorySource, hdf
     let file = File::open(bytes)?;
     let root = file.object(file.root())?;
     let mut source = MemorySource::new(path, format);
+    let mut budget = hdf5::ReadBudget::new(bytes.len());
     for (name, obj) in file.datasets(MAX_DATASETS)? {
         let shape = obj.shape.clone().unwrap_or_default();
         let dtype = obj.dtype.as_ref().map_or("?".into(), hdf5::Dtype::name);
         let size = obj.dtype.as_ref().map_or(0, |d| d.size) as u64;
         let numel: u64 = shape.iter().try_fold(1u64, |acc, &d| acc.checked_mul(d)).unwrap_or(u64::MAX);
         let nbytes = numel.saturating_mul(size);
-        match file.dataset_values(&obj) {
+        match budget.values(&file, &obj) {
             Ok(v) => source.push(name, shape, &dtype, nbytes, v),
             Err(e) => source.push_unreadable(name, shape, &dtype, nbytes, &e.0),
         }

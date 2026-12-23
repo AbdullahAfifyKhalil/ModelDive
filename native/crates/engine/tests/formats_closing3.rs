@@ -13,7 +13,7 @@ use modeldive_engine::graph::{Flow, Network, Tensor};
 use std::path::Path;
 
 fn fixtures_dir() -> std::path::PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.work/final_fmt/fixtures")
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/parity/final")
 }
 
 fn run_net(net: &Network, feeds: Vec<(String, Tensor)>) -> Vec<std::sync::Arc<Tensor>> {
@@ -30,9 +30,15 @@ fn max_abs_err(got: &[f32], want: &[f32]) -> f32 {
     got.iter().zip(want).map(|(a, b)| (a - b).abs()).fold(0.0f32, f32::max)
 }
 
-fn read_raw_f32(path: &Path) -> Vec<f32> {
-    let bytes = std::fs::read(path).unwrap();
-    bytes.chunks_exact(4).map(|b| f32::from_le_bytes(b.try_into().unwrap())).collect()
+/// Exact comparison with a reference stored as the length and SHA-256 of its little-endian `f32`s.
+fn assert_exact(got: &[f32], want: &Json, what: &str) {
+    assert_eq!(Some(got.len() as i64), want.get("len").and_then(Json::as_i64), "{what}: length");
+    let bytes: Vec<u8> = got.iter().flat_map(|v| v.to_le_bytes()).collect();
+    assert_eq!(Some(hex(&bytes).as_str()), want.get("sha256").and_then(Json::as_str), "{what}: values differ from the reference");
+}
+
+fn hex(bytes: &[u8]) -> String {
+    modeldive_core::remote::local_copy::sha256(bytes).iter().map(|b| format!("{b:02x}")).collect()
 }
 
 fn read_source_tensor(src: &dyn Source, name: &str) -> Vec<f32> {
@@ -88,21 +94,13 @@ fn decode_b64(s: &str) -> Vec<u8> {
 #[test]
 fn parity_edge1_orbax_ocdbt() {
     let dir = fixtures_dir();
-    if !dir.join("orbax_real.json").exists() {
-        return;
-    }
-
     // 1A: Real Orbax 0.12.9 + TensorStore 0.1.86 OCDBT checkpoint
     let src = modeldive_core::open(&dir.join("orbax_real")).expect("open orbax_real");
     let gold = Json::parse(&std::fs::read_to_string(dir.join("orbax_real.json")).unwrap()).unwrap();
-    let mut worst_real = 0.0f32;
     for (k, v) in gold.as_object().unwrap() {
         let tname = k.replace('.', "/");
         let got = read_source_tensor(src.as_ref(), &tname);
-        let want = f32_vec(v);
-        let err = max_abs_err(&got, &want);
-        assert_eq!(err, 0.0, "orbax_real tensor '{tname}' mismatch: {err}");
-        worst_real = worst_real.max(err);
+        assert_exact(&got, v, &format!("orbax_real tensor '{tname}'"));
     }
 
     // 1B: Multi-level TensorStore 0.1.86 OCDBT (height >= 2, Zarr v2 + Zarr v3, multi-chunk)
@@ -124,7 +122,7 @@ fn parity_edge1_orbax_ocdbt() {
         let err = max_abs_err(&got, &want);
         assert_eq!(err, 0.0, "orbax_spec_bf16 tensor '{k}' mismatch: {err}");
     }
-    eprintln!("PARITY edge1_orbax_ocdbt: real={worst_real:.3e} multi=0.0 spec_bf16=0.0");
+    eprintln!("PARITY edge1_orbax_ocdbt: real=0.0 multi=0.0 spec_bf16=0.0");
 }
 
 // ============================================================================
@@ -135,9 +133,6 @@ fn parity_edge1_orbax_ocdbt() {
 fn parity_edge2_pre04_tar_pytorch() {
     let dir = fixtures_dir();
     let tar_path = dir.join("pre04_legacy.tar");
-    if !tar_path.exists() {
-        return;
-    }
     let src = modeldive_core::open(&tar_path).expect("open pre04_legacy.tar");
     assert_eq!(src.format(), "pytorch", "pre-0.4 tar must identify as pytorch, not generic archive");
     let gold = Json::parse(&std::fs::read_to_string(dir.join("pre04_legacy.json")).unwrap()).unwrap();
@@ -159,29 +154,13 @@ fn parity_edge2_pre04_tar_pytorch() {
 #[test]
 fn parity_edge3_hdf5_easb_blosc_szip() {
     let dir = fixtures_dir();
-    if !dir.join("easb_unpaged.h5").exists() {
-        return;
-    }
-
-    // 3A: Real h5py 3.16.0 Extensible Array Super Blocks (unpaged + paged, plain + deflate + 2D)
-    let src_u = modeldive_core::open(&dir.join("easb_unpaged.h5")).expect("open easb_unpaged.h5");
-    for (ds, f32_file) in [
-        ("plain_1d", "easb_plain_1d.f32"),
-        ("deflate_1d", "easb_deflate_1d.f32"),
-        ("mat_2d", "easb_mat_2d.f32"),
-    ] {
-        let got = read_source_tensor(src_u.as_ref(), ds);
-        let want = read_raw_f32(&dir.join(f32_file));
-        assert_eq!(max_abs_err(&got, &want), 0.0, "EASB unpaged '{ds}' mismatch");
-    }
-    let src_p = modeldive_core::open(&dir.join("easb_paged.h5")).expect("open easb_paged.h5");
-    for (ds, f32_file) in [
-        ("paged_plain", "easb_paged_plain.f32"),
-        ("paged_deflate", "easb_paged_deflate.f32"),
-    ] {
-        let got = read_source_tensor(src_p.as_ref(), ds);
-        let want = read_raw_f32(&dir.join(f32_file));
-        assert_eq!(max_abs_err(&got, &want), 0.0, "EASB paged '{ds}' mismatch");
+    // 3A: h5py extensible array super blocks: unpaged (plain, deflate, 2-D) and paged data blocks
+    // with ranges that were never written (they read as HDF5's default fill, 0).
+    let src_e = modeldive_core::open(&dir.join("easb.h5")).expect("open easb.h5");
+    let gold_e = Json::parse(&std::fs::read_to_string(dir.join("easb.json")).unwrap()).unwrap();
+    assert_eq!(gold_e.as_object().unwrap().len(), 5);
+    for (ds, want) in gold_e.as_object().unwrap() {
+        assert_exact(&read_source_tensor(src_e.as_ref(), ds), want, &format!("EASB '{ds}'"));
     }
 
     // 3B: Real PyTables 3.10.1 / libblosc 1.21.3 HDF5 filter 32001 (31 datasets!)
@@ -190,8 +169,7 @@ fn parity_edge3_hdf5_easb_blosc_szip() {
     let mut blosc_checked = 0usize;
     for (k, v) in gold_b.as_object().unwrap() {
         let got = read_source_tensor(src_b.as_ref(), k);
-        let want = f32_vec(v);
-        assert_eq!(max_abs_err(&got, &want), 0.0, "HDF5 Blosc dataset '{k}' mismatch");
+        assert_exact(&got, v, &format!("HDF5 Blosc dataset '{k}'"));
         blosc_checked += 1;
     }
     assert!(blosc_checked >= 31);
@@ -231,9 +209,6 @@ fn parity_edge3_hdf5_easb_blosc_szip() {
 fn parity_edge4_big_endian_gguf() {
     let dir = fixtures_dir();
     let le_path = dir.join("gguf_le.gguf");
-    if !le_path.exists() {
-        return;
-    }
     let src_le = modeldive_core::open(&le_path).expect("open gguf_le.gguf");
     let src_fugg = modeldive_core::open(&dir.join("gguf_be_fugg.gguf")).expect("open gguf_be_fugg.gguf");
     let src_llama = modeldive_core::open(&dir.join("gguf_be_llama.gguf")).expect("open gguf_be_llama.gguf");
@@ -269,9 +244,6 @@ fn parity_edge4_big_endian_gguf() {
 #[test]
 fn parity_edge5_onnx_text() {
     let dir = fixtures_dir();
-    if !dir.join("onnx_text.json").exists() {
-        return;
-    }
     let gold = Json::parse(&std::fs::read_to_string(dir.join("onnx_text.json")).unwrap()).unwrap();
     let x = f32_vec(gold.get("x").unwrap());
     let y_ort = f32_vec(gold.get("y").unwrap());
@@ -303,9 +275,6 @@ fn parity_edge5_onnx_text() {
 #[test]
 fn parity_edge6_catboost_text_embedding() {
     let dir = fixtures_dir();
-    if !dir.join("catboost_gold.json").exists() {
-        return;
-    }
     let gold = Json::parse(&std::fs::read_to_string(dir.join("catboost_gold.json")).unwrap()).unwrap();
 
     // 6a: Text models (BoW, NaiveBayes, BM25, Combined)
@@ -406,10 +375,6 @@ fn parity_edge6_catboost_text_embedding() {
 #[test]
 fn parity_edge7_executorch_delegates() {
     let dir = fixtures_dir();
-    if !dir.join("et_xnnpack_cnn.pte").exists() {
-        return;
-    }
-
     // 7A: XnnpackBackend CNN (Transpose + Conv2d(fused ReLU) + DepthwiseConv2d + MaxPool + GlobalAvgPool + Reshape + FC + HardSwish + Add + Softmax)
     let xnn_src = modeldive_core::open(&dir.join("et_xnnpack_cnn.pte")).expect("open et_xnnpack_cnn.pte");
     let xnn_meta = xnn_src.metadata();

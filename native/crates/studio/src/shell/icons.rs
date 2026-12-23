@@ -721,7 +721,7 @@ mod tests {
 
     #[test]
     fn every_view_renders_its_sidebar_icon_cleanly() {
-        std::env::set_var("MODELDIVE_FIRST_RUN", "0");
+        let _env = crate::shell::tour::first_run_env(Some("0"));
         let studio = crate::Studio::new(None);
         let mut canvas = Canvas::new(64, 64, 2.0);
         let mut text = Text::new();

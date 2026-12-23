@@ -9,7 +9,8 @@ use std::path::{Path, PathBuf};
 
 use modeldive_core::{bail, obj, Error, Json, Result, Source};
 
-use super::st_write::{Decl, Dtype, StWriter};
+use super::output;
+use super::st_write::{Decl, Dtype, ShardedStWriter};
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Slice {
@@ -112,45 +113,43 @@ pub fn plan(slices: &[Slice], sources: &[Box<dyn Source>]) -> Result<Vec<Pick>> 
 /// Build the model at `out` (a folder, or a .safetensors path). `each` sees every written tensor.
 pub fn run(slices: &[Slice], out: &Path, progress: &dyn Fn(f64, &str), each: &mut dyn FnMut(&Pick)) -> Result<Json> {
     let started = std::time::Instant::now();
+    output::guard(out, output::Writes::NewConfig, &slices.iter().map(|s| s.model.as_path()).collect::<Vec<_>>())?;
+    let target = output::safetensors_target(out)?;
     let sources: Vec<Box<dyn Source>> = slices.iter().map(|s| crate::gguf::open(&s.model)).collect::<Result<_>>()?;
     let picks = plan(slices, &sources)?;
     let layers = slices.iter().map(|s| s.end - s.start).sum::<usize>();
-    let file = if out.extension().is_none() { out.join("model.safetensors") } else { out.to_path_buf() };
-    if let Some(d) = file.parent() {
-        std::fs::create_dir_all(d)?;
-    }
     let decls: Vec<Decl> = picks.iter().map(|p| Decl::new(&p.name, &p.shape, Dtype::like(&p.dtype))).collect();
     let recipe: Vec<String> = slices.iter().map(|s| format!("{}:{}-{}", modeldive_core::source::display_name(&s.model), s.start, s.end)).collect();
     let meta = vec![("format".to_string(), "pt".to_string()), ("merge_method".into(), "passthrough".into()), ("slices".into(), recipe.join(","))];
-    let part = file.with_extension("safetensors.part");
-    let mut w = StWriter::create(&part, decls.clone(), &meta)?;
+    let mut w = ShardedStWriter::create(&target.file, decls.iter().map(|d| vec![d.clone()]).collect(), meta, 0)?;
     let total: u64 = picks.iter().map(|p| p.shape.iter().product::<u64>()).sum();
     let mut done = 0u64;
-    let r = (|| -> Result<()> {
-        for (p, d) in picks.iter().zip(&decls) {
-            modeldive_core::stop::check()?;
-            let numel: u64 = p.shape.iter().product();
-            let x = sources[p.source].read_range(&p.from, 0, numel)?;
-            let mut bytes = Vec::with_capacity(d.bytes as usize);
-            Dtype::from_name(&d.dtype).unwrap_or(Dtype::F32).encode(&x, &mut bytes);
-            w.tensor(&bytes)?;
-            done += numel;
-            progress(done as f64 / total.max(1) as f64, &p.name);
-            each(p);
-        }
-        Ok(())
-    })();
-    if let Err(e) = r {
-        drop(w);
-        std::fs::remove_file(&part).ok();
-        return Err(e);
+    for (p, d) in picks.iter().zip(&decls) {
+        modeldive_core::stop::check()?;
+        let numel: u64 = p.shape.iter().product();
+        let x = sources[p.source].read_range(&p.from, 0, numel)?;
+        let mut bytes = Vec::with_capacity(d.bytes as usize);
+        Dtype::from_name(&d.dtype).unwrap_or(Dtype::F32).encode(&x, &mut bytes);
+        w.tensor(&bytes)?;
+        done += numel;
+        progress(done as f64 / total.max(1) as f64, &p.name);
+        each(p);
     }
-    let bytes = w.finish()?;
-    if let Err(e) = std::fs::rename(&part, &file) {
-        std::fs::remove_file(&part).ok();
-        return Err(e.into());
-    }
-    let dir = file.parent().unwrap_or(Path::new(".")).to_path_buf();
+    let written = w.finish()?;
+    // The slices' own blocks and the first model's other tensors that could not be read.
+    let skipped: Vec<Json> = slices
+        .iter()
+        .zip(&sources)
+        .enumerate()
+        .flat_map(|(k, (s, src))| {
+            let used = move |name: &str| layer_at(name).map_or(k == 0, |(_, l)| (s.start..s.end).contains(&l));
+            match super::tools::left_out(src.tensors().iter().filter(|t| used(&t.name))) {
+                Json::Array(a) => a,
+                _ => Vec::new(),
+            }
+        })
+        .collect();
+    let dir = target.dir;
     super::tools::copy_sidecars(&sources[0].folder(), &dir);
     // The layer count in config.json.
     let cfg = dir.join("config.json");
@@ -168,7 +167,7 @@ pub fn run(slices: &[Slice], out: &Path, progress: &dyn Fn(f64, &str), each: &mu
         }
         std::fs::write(&cfg, Json::Object(fields).to_pretty()).ok();
     }
-    Ok(obj! { "file" => file.to_string_lossy().to_string(), "layers" => layers as i64, "tensors" => decls.len() as i64, "bytes" => bytes as i64, "slices" => recipe, "seconds" => started.elapsed().as_secs_f64() })
+    Ok(obj! { "file" => target.file.to_string_lossy().to_string(), "layers" => layers as i64, "tensors" => decls.len() as i64, "removed" => Json::Array(written.removed.into_iter().map(Json::Str).collect()), "skipped" => Json::Array(skipped), "float64_as_float32" => Json::Array(picks.iter().filter(|p| p.dtype == "float64").map(|p| Json::Str(p.name.clone())).collect()), "bytes" => written.bytes as i64, "slices" => recipe, "seconds" => started.elapsed().as_secs_f64() })
 }
 
 #[cfg(test)]

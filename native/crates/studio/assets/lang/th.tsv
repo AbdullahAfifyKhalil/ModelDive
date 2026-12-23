@@ -3152,6 +3152,8 @@ KL divergence {} (p99 {}), top-1 agreement {}	KL divergence {} (p99 {}) อั�
 Importance matrix for {} matrices from {} chunks	เมทริกซ์ความสำคัญของ {} เมทริกซ์จาก {} ช่วง
 {} metadata keys	คีย์ข้อมูลเมตา {} รายการ
 Done: wrote {} in {}	เสร็จ: เขียน {} ใน {}
+tensors left out (unreadable type): {}	เทนเซอร์ที่ไม่ได้รวมไว้ (ชนิดที่อ่านไม่ได้): {}
+float64 tensors written as float32: {}	เทนเซอร์ float64 ที่เขียนเป็น float32: {}
 Before running: output about {}, memory about {}, about {}	ก่อนรัน: เอาต์พุตราว {} หน่วยความจำราว {} เวลาราว {}
 block {}	บล็อก {}
 {} of the weights have their own type	{} ของน้ำหนักมีชนิดของตัวเอง
@@ -3925,7 +3927,7 @@ trains here	ฝึกที่นี่ได้
 {} techniques in the registry	{} เทคนิคในทะเบียน
 1. Turn on headset mode.	1. เปิดโหมดเฮดเซ็ต
 2-D page	หน้า 2-D
-2. In the headset, open the browser and scan the QR code (or type the link and the 4-digit code).	2. ในเฮดเซ็ต เปิดเบราว์เซอร์แล้วสแกนรหัส QR (หรือพิมพ์ลิงก์และรหัส 4 หลัก)
+2. In the headset, open the browser and scan the QR code (or type the link and the 6-digit code).	2. ในเฮดเซ็ต เปิดเบราว์เซอร์แล้วสแกนรหัส QR (หรือพิมพ์ลิงก์และรหัส 6 หลัก)
 3. Press Enter VR or Enter passthrough AR. Point and pull the trigger (or pinch) to choose a layer, head or token; grab empty space to move the model; use two hands to scale it; the left stick walks, the right stick turns.	3. กด เข้าสู่ VR หรือ เข้าสู่ AR แบบ passthrough ชี้แล้วเหนี่ยวไก (หรือจีบนิ้ว) เพื่อเลือกเลเยอร์ เฮด หรือโทเค็น จับพื้นที่ว่างเพื่อย้ายโมเดล ใช้สองมือเพื่อปรับขนาด ก้านซ้ายใช้เดิน ก้านขวาใช้หมุน
 A firewall may block the port: allow ModelDive for incoming connections.	ไฟร์วอลล์อาจบล็อกพอร์ต: อนุญาตให้ ModelDive รับการเชื่อมต่อขาเข้า
 Both must be on the same Wi-Fi; guest networks often keep devices apart — use the main network or the USB cable.	ทั้งสองต้องอยู่บน Wi-Fi เดียวกัน เครือข่ายผู้เยี่ยมชมมักแยกอุปกรณ์ออกจากกัน — ใช้เครือข่ายหลักหรือสาย USB
@@ -3969,7 +3971,7 @@ This computer	คอมพิวเตอร์นี้
 This page is not a secure context: headsets need HTTPS (or the USB cable link) for VR.	หน้านี้ไม่ใช่บริบทที่ปลอดภัย: เฮดเซ็ตต้องใช้ HTTPS (หรือการเชื่อมต่อผ่านสาย USB) สำหรับ VR
 Thunderbolt Bridge	Thunderbolt Bridge
 Turn headset mode on or off	เปิดหรือปิดโหมดเฮดเซ็ต
-Type the 4-digit code shown in ModelDive (Headset view), or scan its QR code.	พิมพ์รหัส 4 หลักที่แสดงใน ModelDive (มุมมองเฮดเซ็ต) หรือสแกนรหัส QR
+Type the 6-digit code shown in ModelDive (Headset view), or scan its QR code.	พิมพ์รหัส 6 หลักที่แสดงใน ModelDive (มุมมองเฮดเซ็ต) หรือสแกนรหัส QR
 USB cable	สาย USB
 USB: adb (Android platform tools) not found — install it once to use the cable	USB: ไม่พบ adb (Android platform tools) — ติดตั้งหนึ่งครั้งเพื่อใช้สาย
 USB: no headset plugged in (or developer mode is off)	USB: ไม่มีเฮดเซ็ตเสียบอยู่ (หรือโหมดนักพัฒนาปิดอยู่)
@@ -11025,7 +11027,7 @@ Safe file inspection — flags unsafe pickle opcodes before load	ตรวจไ
 Saved file	บันทึกไฟล์แล้ว
 Saves ~{}% RAM	ประหยัด RAM ~{}%
 Scale α={} · <1% params	สเกล α={} · พารามิเตอร์ <1%
-Scan QR or enter 4-digit code	สแกน QR หรือป้อนรหัส 4 หลัก
+Scan QR or enter 6-digit code	สแกน QR หรือป้อนรหัส 6 หลัก
 Scan all layers × heads at once to classify Induction, Previous-Token, Copy, and Sink heads automatically.	สแกนทุกเลเยอร์ × หัวพร้อมกันเพื่อจำแนกหัว Induction, Previous-Token, Copy และ Sink อัตโนมัติ
 Scan every weight tensor as a volumetric 3-D MRI slice stack to spot anomalies, dead channels, and quantization bands.	สแกนเทนเซอร์น้ำหนักทุกตัวเป็นชั้นภาพ MRI ปริมาตร 3 มิติเพื่อหาค่าผิดปกติ แชนเนลตาย และแถบควอนไทเซชัน
 Scan weights for NaNs, Infs, dead neurons & drift	สแกนน้ำหนักเพื่อหา NaN, Inf, นิวรอนตาย และความคลาดเคลื่อน
@@ -11279,3 +11281,25 @@ vLLM / PyTorch	vLLM / PyTorch
 ✦ Auto-Recommend	✦ แนะนำอัตโนมัติ
 ✦ Load Offline Demo (Protein & DNA)	✦ โหลดเดโมออฟไลน์ (โปรตีนและ DNA)
 ✦ Recommend Best Design	✦ แนะนำดีไซน์ที่ดีที่สุด
+Quick	ด่วน
+Run live prompt	รันพรอมป์สด
+Stop live run	หยุดการรันสด
+Place here	วางตรงนี้
+Stop spin	หยุดหมุน
+Auto-spin	หมุนอัตโนมัติ
+Recenter	จัดกึ่งกลางใหม่
+Exit VR / AR	ออกจาก VR / AR
+Starting the live run…	กำลังเริ่มการรันสด…
+Stopping the live run…	กำลังหยุดการรันสด…
+The live model is writing: look up	โมเดลสดกำลังเขียน: มองขึ้นด้านบน
+Scale	มาตราส่วน
+Recentered in front of you	จัดกึ่งกลางตรงหน้าคุณแล้ว
+Leaving VR / AR	กำลังออกจาก VR / AR
+Thinking: {} tokens, {} layers	กำลังคิด: {} โทเค็น {} เลเยอร์
+No surface there: point at a floor or a table	ตรงนั้นไม่มีพื้นผิว: ชี้ไปที่พื้นหรือโต๊ะ
+Enter all digits of the code shown in ModelDive (Headset view).	ป้อนตัวเลขทุกหลักของรหัสที่แสดงใน ModelDive (มุมมองเฮดเซ็ต)
+Right stick: push, pull and spin · Left stick: fly · Grip: move, two hands to scale · Trigger or A: select · B or Y: menu	ก้านขวา: ดัน ดึง และหมุน · ก้านซ้าย: บิน · กริป: ย้าย ใช้สองมือเพื่อปรับขนาด · ไกหรือ A: เลือก · B หรือ Y: เมนู
+Left stick: fly · Right stick: spin and height · X: walk in · A: reset · B or Y: menu · L3: lock · R3: spin	ก้านซ้าย: บิน · ก้านขวา: หมุนและความสูง · X: เดินเข้าไป · A: รีเซ็ต · B หรือ Y: เมนู · L3: ล็อก · R3: หมุน
+Hide console	ซ่อนคอนโซล
+Numeric keypad	แป้นตัวเลข
+View	มุมมอง

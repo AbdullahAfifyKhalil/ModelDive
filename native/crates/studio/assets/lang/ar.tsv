@@ -40,7 +40,7 @@ $/M	$/M
 2-D	ثنائي الأبعاد
 2-D page	صفحة ثنائية الأبعاد
 2-layer MLP	شبكة MLP من طبقتين
-2. In the headset, open the browser and scan the QR code (or type the link and the 4-digit code).	2. في النظارة، افتح المتصفح وامسح رمز QR (أو اكتب الرابط والرمز المكوّن من 4 أرقام).
+2. In the headset, open the browser and scan the QR code (or type the link and the 6-digit code).	2. في النظارة، افتح المتصفح وامسح رمز QR (أو اكتب الرابط والرمز المكوّن من 6 أرقام).
 20–50 steps replace the 1000 of training.	تحلّ 20–50 خطوة محلّ خطوات التدريب الألف.
 256 values from every tensor, read at the same places in any format, make a fingerprint. Two models are compared tensor by tensor: a quantised or converted copy correlates near 1, a fine-tune stays high, independent weights of the same shape are near 0.	256 قيمة من كل موتر، تُقرأ من المواضع نفسها في أي صيغة، تصنع بصمة. يُقارن النموذجان موترًا موترًا: النسخة المكمّمة أو المحوّلة ترتبط بقيمة قريبة من 1، والضبط الدقيق يبقى مرتفعًا، والأوزان المستقلة بالشكل نفسه قريبة من 0.
 3 · LAYERS · every frame through the encoder	3 · الطبقات · كل إطار عبر المرمّز
@@ -1127,6 +1127,8 @@ Done in {} s	تم في {} ثانية
 Done: the decoder wrote its last token	انتهى: كتب المفكِّك آخر رمز
 Done: the whole answer, with where it looked on the picture	انتهى: الإجابة كاملة، مع المواضع التي نظرت إليها في الصورة
 Done: wrote {} in {}	تم: كُتب {} في {}
+tensors left out (unreadable type): {}	موترات لم تُنقل (نوع لا يمكن قراءته): {}
+float64 tensors written as float32: {}	موترات float64 كُتبت بصيغة float32: {}
 Done: {} steps in {}	تم: {} خطوة في {}
 Donor layer	طبقة المانح
 Donor model folder	مجلد النموذج المانح
@@ -4935,7 +4937,7 @@ Type a gene name or a locus such as chr1:100-200	اكتب اسم جين أو م�
 Type anything: each coloured piece is one token, the unit the model reads and writes.	اكتب أي شيء: كل قطعة ملوّنة رمز واحد، وهو الوحدة التي يقرؤها النموذج ويكتبها.
 Type below: the text is split into bytes (floor), joined by the tokenizer's learned merges (the trees, lower rank = learned earlier) into tokens (ids on top) whose embedding rows float above. Yellow = special tokens, green = tokens carrying a space, purple = multi-byte characters. Behind: a sample of the vocabulary by merge depth.	اكتب أدناه: يُقسَّم النص إلى بايتات (الأرضية)، تجمعها عمليات الدمج المتعلَّمة للمُرمِّز (الأشجار، رتبة أدنى = تُعلِّمت أبكر) في رموز (المعرّفات في الأعلى) تطفو فوقها صفوف تضمينها. الأصفر = رموز خاصة، الأخضر = رموز تحمل مسافة، البنفسجي = حروف متعددة البايتات. في الخلف: عينة من المفردات حسب عمق الدمج.
 Type some text first.	اكتب نصًا أولًا.
-Type the 4-digit code shown in ModelDive (Headset view), or scan its QR code.	اكتب الرمز المكوّن من 4 أرقام الظاهر في ModelDive (عرض النظارة)، أو امسح رمز QR الخاص به.
+Type the 6-digit code shown in ModelDive (Headset view), or scan its QR code.	اكتب الرمز المكوّن من 6 أرقام الظاهر في ModelDive (عرض النظارة)، أو امسح رمز QR الخاص به.
 Type the token A.	اكتب الرمز A.
 Type the token B.	اكتب الرمز B.
 Type values or pick a CSV row and see the path through every tree, each feature's part and the decision boundary	اكتب قيمًا أو اختر صفًا من CSV وشاهد المسار عبر كل شجرة ودور كل ميزة وحد القرار
@@ -11030,7 +11032,7 @@ Safe file inspection — flags unsafe pickle opcodes before load	فحص آمن �
 Saved file	ملف محفوظ
 Saves ~{}% RAM	يوفر ~{}% من RAM
 Scale α={} · <1% params	المقياس α={} · أقل من 1% من المعاملات
-Scan QR or enter 4-digit code	امسح QR أو أدخل الرمز من 4 أرقام
+Scan QR or enter 6-digit code	امسح QR أو أدخل الرمز من 6 أرقام
 Scan all layers × heads at once to classify Induction, Previous-Token, Copy, and Sink heads automatically.	امسح جميع الطبقات × الرؤوس دفعة واحدة لتصنيف رؤوس الاستقراء والرمز السابق والنسخ والمصرف تلقائيًا.
 Scan every weight tensor as a volumetric 3-D MRI slice stack to spot anomalies, dead channels, and quantization bands.	امسح كل موتر أوزان ككومة شرائح تصوير ثلاثي الأبعاد لاكتشاف الشذوذات والقنوات الخاملة ونطاقات التكميم.
 Scan weights for NaNs, Infs, dead neurons & drift	افحص الأوزان بحثًا عن NaN وInf والعصبونات الخاملة والانجراف
@@ -11279,3 +11281,25 @@ vLLM / PyTorch	vLLM / PyTorch
 ✦ Auto-Recommend	✦ توصية تلقائية
 ✦ Load Offline Demo (Protein & DNA)	✦ تحميل العرض التجريبي دون اتصال (البروتين وDNA)
 ✦ Recommend Best Design	✦ اقتراح أفضل تصميم
+Quick	سريع
+Run live prompt	تشغيل موجّه حي
+Stop live run	إيقاف التشغيل الحي
+Place here	ضع هنا
+Stop spin	إيقاف الدوران
+Auto-spin	دوران تلقائي
+Recenter	إعادة التوسيط
+Exit VR / AR	الخروج من VR / AR
+Starting the live run…	جارٍ بدء التشغيل الحي…
+Stopping the live run…	جارٍ إيقاف التشغيل الحي…
+The live model is writing: look up	النموذج الحي يكتب الآن: انظر إلى الأعلى
+Scale	المقياس
+Recentered in front of you	أُعيد التوسيط أمامك
+Leaving VR / AR	جارٍ الخروج من VR / AR
+Thinking: {} tokens, {} layers	يفكّر: {} رمزًا، {} طبقة
+No surface there: point at a floor or a table	لا يوجد سطح هناك: وجّه نحو أرضية أو طاولة
+Enter all digits of the code shown in ModelDive (Headset view).	أدخل كل أرقام الرمز المعروض في ModelDive (عرض النظارة).
+Right stick: push, pull and spin · Left stick: fly · Grip: move, two hands to scale · Trigger or A: select · B or Y: menu	العصا اليمنى: دفع وسحب وتدوير · العصا اليسرى: طيران · المقبض: تحريك، وباليدين للتحجيم · الزناد أو A: اختيار · B أو Y: القائمة
+Left stick: fly · Right stick: spin and height · X: walk in · A: reset · B or Y: menu · L3: lock · R3: spin	العصا اليسرى: طيران · العصا اليمنى: دوران وارتفاع · X: الدخول · A: إعادة ضبط · B أو Y: القائمة · L3: قفل · R3: تدوير
+Hide console	إخفاء وحدة التحكم
+Numeric keypad	لوحة أرقام
+View	العرض

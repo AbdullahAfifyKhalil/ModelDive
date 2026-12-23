@@ -3152,6 +3152,8 @@ KL divergence {} (p99 {}), top-1 agreement {}	Divergence KL {} (p99 {}), accord 
 Importance matrix for {} matrices from {} chunks	Matrice d'importance pour {} matrices à partir de {} segments
 {} metadata keys	{} clés de métadonnées
 Done: wrote {} in {}	Terminé : {} écrits en {}
+tensors left out (unreadable type): {}	tenseurs omis (type illisible) : {}
+float64 tensors written as float32: {}	tenseurs float64 écrits en float32 : {}
 Before running: output about {}, memory about {}, about {}	Avant de lancer : sortie d'environ {}, mémoire d'environ {}, durée d'environ {}
 block {}	bloc {}
 {} of the weights have their own type	{} des poids ont leur propre type
@@ -3925,7 +3927,7 @@ trains here	s'entraîne ici
 {} techniques in the registry	{} techniques dans le registre
 1. Turn on headset mode.	1. Activez le mode casque.
 2-D page	Page 2-D
-2. In the headset, open the browser and scan the QR code (or type the link and the 4-digit code).	2. Dans le casque, ouvrez le navigateur et scannez le code QR (ou saisissez le lien et le code à 4 chiffres).
+2. In the headset, open the browser and scan the QR code (or type the link and the 6-digit code).	2. Dans le casque, ouvrez le navigateur et scannez le code QR (ou saisissez le lien et le code à 6 chiffres).
 3. Press Enter VR or Enter passthrough AR. Point and pull the trigger (or pinch) to choose a layer, head or token; grab empty space to move the model; use two hands to scale it; the left stick walks, the right stick turns.	3. Appuyez sur Entrer en VR ou Entrer en AR passthrough. Visez et pressez la gâchette (ou pincez) pour choisir une couche, une tête ou un jeton ; saisissez le vide pour déplacer le modèle ; utilisez les deux mains pour le redimensionner ; le stick gauche fait marcher, le droit fait tourner.
 A firewall may block the port: allow ModelDive for incoming connections.	Un pare-feu peut bloquer le port : autorisez les connexions entrantes pour ModelDive.
 Both must be on the same Wi-Fi; guest networks often keep devices apart — use the main network or the USB cable.	Les deux doivent être sur le même Wi-Fi ; les réseaux invités isolent souvent les appareils — utilisez le réseau principal ou le câble USB.
@@ -3969,7 +3971,7 @@ This computer	Cet ordinateur
 This page is not a secure context: headsets need HTTPS (or the USB cable link) for VR.	Cette page n’est pas un contexte sécurisé : les casques ont besoin de HTTPS (ou du lien par câble USB) pour la VR.
 Thunderbolt Bridge	Pont Thunderbolt
 Turn headset mode on or off	Activer ou désactiver le mode casque
-Type the 4-digit code shown in ModelDive (Headset view), or scan its QR code.	Saisissez le code à 4 chiffres affiché dans ModelDive (vue Casque), ou scannez son code QR.
+Type the 6-digit code shown in ModelDive (Headset view), or scan its QR code.	Saisissez le code à 6 chiffres affiché dans ModelDive (vue Casque), ou scannez son code QR.
 USB cable	Câble USB
 USB: adb (Android platform tools) not found — install it once to use the cable	USB : adb (Android platform tools) introuvable — installez-le une fois pour utiliser le câble
 USB: no headset plugged in (or developer mode is off)	USB : aucun casque branché (ou le mode développeur est désactivé)
@@ -11025,7 +11027,7 @@ Safe file inspection — flags unsafe pickle opcodes before load	Inspection sûr
 Saved file	Fichier enregistré
 Saves ~{}% RAM	Économise ~{} % de RAM
 Scale α={} · <1% params	Échelle α={} · <1 % des params
-Scan QR or enter 4-digit code	Scannez le QR code ou saisissez le code à 4 chiffres
+Scan QR or enter 6-digit code	Scannez le QR code ou saisissez le code à 6 chiffres
 Scan all layers × heads at once to classify Induction, Previous-Token, Copy, and Sink heads automatically.	Scannez toutes les couches × têtes d'un coup pour classer auto les têtes Induction, Token précédent, Copie et Sink.
 Scan every weight tensor as a volumetric 3-D MRI slice stack to spot anomalies, dead channels, and quantization bands.	Scannez chaque tenseur de poids en pile de coupes IRM 3D pour repérer anomalies, canaux morts et bandes de quantification.
 Scan weights for NaNs, Infs, dead neurons & drift	Scanner les poids pour NaN, Inf, neurones morts et dérive
@@ -11279,3 +11281,25 @@ vLLM / PyTorch	vLLM / PyTorch
 ✦ Auto-Recommend	✦ Recommandation auto
 ✦ Load Offline Demo (Protein & DNA)	✦ Charger démo hors ligne (Protéine et ADN)
 ✦ Recommend Best Design	✦ Recommander le meilleur design
+Quick	Rapide
+Run live prompt	Lancer un prompt en direct
+Stop live run	Arrêter l’exécution en direct
+Place here	Placer ici
+Stop spin	Arrêter la rotation
+Auto-spin	Rotation automatique
+Recenter	Recentrer
+Exit VR / AR	Quitter VR / AR
+Starting the live run…	Démarrage de l’exécution en direct…
+Stopping the live run…	Arrêt de l’exécution en direct…
+The live model is writing: look up	Le modèle en direct écrit : levez les yeux
+Scale	Échelle
+Recentered in front of you	Recentré devant vous
+Leaving VR / AR	Sortie de VR / AR
+Thinking: {} tokens, {} layers	Réflexion : {} tokens, {} couches
+No surface there: point at a floor or a table	Pas de surface à cet endroit : visez un sol ou une table
+Enter all digits of the code shown in ModelDive (Headset view).	Saisissez tous les chiffres du code affiché dans ModelDive (vue Casque).
+Right stick: push, pull and spin · Left stick: fly · Grip: move, two hands to scale · Trigger or A: select · B or Y: menu	Stick droit : pousser, tirer et tourner · Stick gauche : voler · Poignée : déplacer, deux mains pour redimensionner · Gâchette ou A : choisir · B ou Y : menu
+Left stick: fly · Right stick: spin and height · X: walk in · A: reset · B or Y: menu · L3: lock · R3: spin	Stick gauche : voler · Stick droit : rotation et hauteur · X : entrer · A : réinitialiser · B ou Y : menu · L3 : verrouiller · R3 : tourner
+Hide console	Masquer la console
+Numeric keypad	Pavé numérique
+View	Vue

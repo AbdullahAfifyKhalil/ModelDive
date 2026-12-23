@@ -406,6 +406,10 @@ impl Mcp {
         }
     }
 
+    fn reader(&self, caller: Option<crate::catalog::clients::Caller>) -> resources::Reader<'_> {
+        resources::Reader { handle: &self.handle, gate: &self.gate, caller }
+    }
+
     /// Watch for changes a session should hear about: the open model (which tools apply) and
     /// subscribed resources — woken by `catalog::events` (a call, a task, a Workspace change),
     /// with a check every 5 s for changes made elsewhere.
@@ -416,7 +420,7 @@ impl Mcp {
         // first change is reported.
         let mut seen: HashMap<String, u64> = HashMap::new();
         for uri in s.subscriptions.lock().map(|x| x.iter().cloned().collect::<Vec<_>>()).unwrap_or_default() {
-            if let Ok(c) = resources::read(&self.handle, &uri) {
+            if let Ok(c) = resources::read(&self.reader(s.caller()), &uri) {
                 seen.insert(uri, hash(&c.to_compact()));
             }
         }
@@ -430,12 +434,16 @@ impl Mcp {
                 }
                 // Check token revocation / expiry / live scopes so revoked clients stop streaming immediately.
                 let mut can_read = true;
+                let mut reader = s.caller();
                 if let (Some(caller), Some(clients)) = (s.caller(), me.gate.clients.as_deref()) {
                     if !caller.trusted {
                         let now = crate::catalog::clients::now();
                         match clients.get(&caller.id) {
                             Some(c) if !c.revoked && !c.expired(now) => {
                                 can_read = c.scopes.contains(&Scope::Read);
+                                if let Some(r) = reader.as_mut() {
+                                    r.scopes = c.scopes.clone();
+                                }
                             }
                             _ => {
                                 s.close();
@@ -465,7 +473,7 @@ impl Mcp {
                 }
                 let subs: Vec<String> = s.subscriptions.lock().map(|x| x.iter().cloned().collect()).unwrap_or_default();
                 for uri in subs {
-                    if let Ok(contents) = resources::read(&me.handle, &uri) {
+                    if let Ok(contents) = resources::read(&me.reader(reader.clone()), &uri) {
                         let h = hash(&contents.to_compact());
                         if seen.insert(uri.clone(), h).is_some_and(|old| old != h) {
                             s.notify("notifications/resources/updated", obj! { "uri" => uri.clone() });
@@ -511,7 +519,7 @@ impl Mcp {
             "resources/list" => Ok(obj! { "resources" => resources::list(&self.handle) }),
             "resources/templates/list" => Ok(obj! { "resourceTemplates" => resources::templates() }),
             "resources/read" => match params.get("uri").and_then(Json::as_str) {
-                Some(uri) => resources::read(&self.handle, uri).map(|c| obj! { "contents" => c }).map_err(|e| (if e.code == "not_found" { RESOURCE_NOT_FOUND } else { INTERNAL_ERROR }, e.message)),
+                Some(uri) => resources::read(&self.reader(session.caller()), uri).map(|c| obj! { "contents" => c }).map_err(|e| (if e.code == "not_found" { RESOURCE_NOT_FOUND } else { INTERNAL_ERROR }, e.message)),
                 None => Err((INVALID_PARAMS, "uri is missing".to_string())),
             },
             "resources/subscribe" | "resources/unsubscribe" => match params.get("uri").and_then(Json::as_str) {
@@ -584,7 +592,7 @@ impl Mcp {
             "resources/list" => Ok(cache(obj! { "resources" => resources::list(&self.handle) }, 5_000)),
             "resources/templates/list" => Ok(cache(obj! { "resourceTemplates" => resources::templates() }, 60_000)),
             "resources/read" => match params.get("uri").and_then(Json::as_str) {
-                Some(uri) => resources::read(&self.handle, uri).map(|c| cache(obj! { "contents" => c }, 0)).map_err(|e| (if e.code == "not_found" { INVALID_PARAMS } else { INTERNAL_ERROR }, e.message)),
+                Some(uri) => resources::read(&self.reader(session.caller()), uri).map(|c| cache(obj! { "contents" => c }, 0)).map_err(|e| (if e.code == "not_found" { INVALID_PARAMS } else { INTERNAL_ERROR }, e.message)),
                 None => Err((INVALID_PARAMS, "uri is missing".to_string())),
             },
             "prompts/list" => Ok(cache(obj! { "prompts" => prompts::list() }, 60_000)),

@@ -71,6 +71,8 @@
     del(k) { try { localStorage.removeItem(k); } catch (_) {} },
   };
   const T = (s) => S.strings[s] || s;
+  // The same with values in its {} slots, in order.
+  const TF = (s, ...v) => T(s).replace(/\{\}/g, () => String(v.shift()));
   // Spatial 3-D/VR observatory defaults to deep cosmic dark space so glowing neural streams,
   // attention arcs, and bioluminescent layers stay high-contrast (users can still switch to Light in Menu).
   function lightTheme() {
@@ -1543,7 +1545,7 @@
     if (!a) {
       // Auto-switch to Live Galaxy and run the prompt so Run works from Overview / 3-D World too!
       openRoom('Live');
-      S.menuStatus = { text: 'Starting Live Galaxy…', at: performance.now() };
+      S.menuStatus = { text: T('Starting the live run…'), at: performance.now() };
       S.menuDirty = true;
       setTimeout(() => call('view.live.run', text ? { prompt: text } : {}), 180);
       return;
@@ -1809,7 +1811,7 @@
     const fire = () => {
       if (S.state.view === 'Live' || tries >= 12) {
         call('view.live.run', { prompt });
-        S.menuStatus = { text: '● Live model is generating… look up!', at: performance.now() };
+        S.menuStatus = { text: '● ' + T('The live model is writing: look up'), at: performance.now() };
         S.menuDirty = true;
       } else {
         tries++;
@@ -1820,25 +1822,27 @@
   }
   function menuItems() {
     const tab = S.vtab || 'quick';
-    const items = [['tab:quick', 'Quick'], ['tab:rooms', T('World map')], ['tab:tools', T('Tools')], ['tab:actions', T('Actions')], ['tab:models', T('Models')], ['tab:keys', T('Keyboard')], ['tab:saved', T('Saved')]];
+    const items = [['tab:quick', T('Quick')], ['tab:rooms', T('World map')], ['tab:tools', T('Tools')], ['tab:actions', T('Actions')], ['tab:models', T('Models')], ['tab:keys', T('Keyboard')], ['tab:saved', T('Saved')]];
     const body = [];
     if (tab === 'quick') {
       const liveBusy = !!(S.state && S.state.busy);
-      body.push([() => { if (liveBusy) { call('view.live.stop', {}); return 'Stopping Live run…'; } runLiveInVR(); return 'Starting Live Galaxy run…'; }, liveBusy ? '⏹ Stop Live Run' : '▶ Run Live Prompt', true]);
-      body.push([() => { openRoom('Live'); return 'Opening Live Galaxy'; }, '★ Live Galaxy', true]);
-      body.push([() => { openRoom('3-D world'); return 'Opening 3-D World'; }, '◎ 3-D World', true]);
-      body.push([() => { openRoom('Overview'); return 'Opening Overview'; }, '◈ Overview', true]);
-      body.push([() => { if (inside.on) { popOut(); return 'Returned to Overview'; } else { goInside(inside.layer || 0); return 'Stepped inside Layer ' + (inside.layer || 0); } }, inside.on ? '⟵ Pop Out' : '⟶ Walk Inside', true]);
-      body.push([() => { place.scale = Math.min(40, place.scale * 1.35); S.dirty = true; savePlacement(); return 'Scale: ' + place.scale.toFixed(2) + '×'; }, '＋ Scale Bigger', true]);
-      body.push([() => { place.scale = Math.max(0.05, place.scale / 1.35); S.dirty = true; savePlacement(); return 'Scale: ' + place.scale.toFixed(2) + '×'; }, '－ Scale Smaller', true]);
-      body.push([() => { startPlacing(); setTimeout(() => { S.menuOpen = false; S.menuDirty = true; }, 350); return 'Point at any spot & pull Trigger'; }, '🎯 Place Here', true]);
-      body.push([() => { S.spin = !S.spin; return S.spin ? 'Auto-Spin ON' : 'Auto-Spin OFF'; }, S.spin ? '⏸ Stop Spin' : '↻ Auto-Spin', true]);
-      body.push([() => { toggleLockModel(); return ar.lockModel ? 'Model LOCKED' : 'Model UNLOCKED'; }, ar.lockModel ? '🔓 Unlock Model' : '🔒 Lock Model', true]);
-      body.push([() => { recenterXR(); return 'Recentered in front of you'; }, '⌖ Recenter', true]);
-      body.push([() => { vcon.on = !vcon.on; store.set('modeldive.vcon', vcon.on ? '1' : '0'); if (vcon.on) vcon.pose = null; S.dirty = true; return vcon.on ? 'Live Console ON' : 'Live Console OFF'; }, vcon.on ? '◉ Console: ON' : '○ Console: OFF', true]);
-      body.push([() => { const next = S.labelMode === 'off' ? 'auto' : 'off'; labelsSet(next); return next === 'off' ? 'Labels hidden' : 'Labels auto'; }, S.labelMode === 'off' ? '✦ Labels: OFF' : '✦ Labels: ON', true]);
-      body.push([() => { const next = S.lightTheme ? 'dark' : 'light'; store.set('modeldive.theme', next); applyTheme(); return next === 'dark' ? 'Cosmic Dark Space' : 'Studio Light'; }, S.lightTheme ? '◐ Space Dark' : '☀ Studio Light', true]);
-      body.push([() => { if (S.session) S.session.end(); return 'Exiting VR'; }, '✕ Exit VR / AR', !!S.session]);
+      const onOff = (name, on) => T(name) + ': ' + T(on ? 'on' : 'off');
+      const scaled = (k) => { place.scale = Math.min(40, Math.max(0.05, place.scale * k)); S.dirty = true; savePlacement(); return T('Scale') + ': ' + place.scale.toFixed(2) + '×'; };
+      body.push([() => { if (liveBusy) { call('view.live.stop', {}); return T('Stopping the live run…'); } runLiveInVR(); return T('Starting the live run…'); }, liveBusy ? '⏹ ' + T('Stop live run') : '▶ ' + T('Run live prompt'), true]);
+      body.push([() => { openRoom('Live'); return TF('Opening {}', T('Live Galaxy')); }, '★ ' + T('Live Galaxy'), true]);
+      body.push([() => { openRoom('3-D world'); return TF('Opening {}', T('3-D world')); }, '◎ ' + T('3-D world'), true]);
+      body.push([() => { openRoom('Overview'); return TF('Opening {}', T('Overview')); }, '◈ ' + T('Overview'), true]);
+      body.push([() => { if (inside.on) { popOut(); return T('Overview'); } goInside(inside.layer || 0); return T('Inside layer') + ' ' + (inside.layer || 0); }, inside.on ? '⟵ ' + T('Step out') : '⟶ ' + T('Walk in'), true]);
+      body.push([() => scaled(1.35), '＋ ' + T('Bigger'), true]);
+      body.push([() => scaled(1 / 1.35), '－ ' + T('Smaller'), true]);
+      body.push([() => { startPlacing(); setTimeout(() => { S.menuOpen = false; S.menuDirty = true; }, 350); return T('Point at a floor or table and press select'); }, '🎯 ' + T('Place here'), true]);
+      body.push([() => { S.spin = !S.spin; return onOff('Auto-spin', S.spin); }, S.spin ? '⏸ ' + T('Stop spin') : '↻ ' + T('Auto-spin'), true]);
+      body.push([() => { toggleLockModel(); return ar.lockModel ? T('Model locked in the room') : T('Model unlocked'); }, ar.lockModel ? '🔓 ' + T('Unlock model') : '🔒 ' + T('Lock model'), true]);
+      body.push([() => { recenterXR(); return T('Recentered in front of you'); }, '⌖ ' + T('Recenter'), true]);
+      body.push([() => { vcon.on = !vcon.on; store.set('modeldive.vcon', vcon.on ? '1' : '0'); if (vcon.on) vcon.pose = null; S.dirty = true; return onOff('Console', vcon.on); }, (vcon.on ? '◉ ' : '○ ') + onOff('Console', vcon.on), true]);
+      body.push([() => { labelsSet(S.labelMode === 'off' ? 'all' : 'off'); return onOff('Labels', S.labelMode !== 'off'); }, '✦ ' + onOff('Labels', S.labelMode !== 'off'), true]);
+      body.push([() => { store.set('modeldive.theme', S.lightTheme ? 'dark' : 'light'); applyTheme(); return T('Theme') + ': ' + T(S.lightTheme ? 'light' : 'dark'); }, S.lightTheme ? '◐ ' + T('Theme') + ': ' + T('dark') : '☀ ' + T('Theme') + ': ' + T('light'), true]);
+      body.push([() => { if (S.session) S.session.end(); return T('Leaving VR / AR'); }, '✕ ' + T('Exit VR / AR'), !!S.session]);
     }
     if (tab === 'rooms') vrRooms(body);
     if (tab === 'tools') for (const [l, f, on] of commands().slice(0, 15)) body.push([f, T(l.replace(/: .*/, '')) + (l.includes(': ') ? ': ' + T(l.split(': ')[1]) : ''), on]);
@@ -1854,7 +1858,7 @@
     }
     if (tab === 'saved') {
       for (const r of S.rooms.slice(0, 4)) body.push([() => loadRoom(r.name), '▣ ' + r.name, true]);
-      body.push([() => saveRoom(S.room || ('Room ' + new Date().toLocaleDateString())), T('Save room'), true]);
+      body.push([() => saveRoom(S.room || (T('Room') + ' ' + new Date().toLocaleDateString())), T('Save room'), true]);
       for (const b of saved('modeldive.bookmarks').slice(0, 5)) body.push([() => openBookmark(b), '★ ' + b.name, true]);
       for (const l of saved('modeldive.layouts').slice(0, 5)) body.push([() => openLayout(l), '▦ ' + l.name, true]);
     }
@@ -1906,7 +1910,7 @@
         else if (on !== false && !primary) { c.strokeStyle = 'rgba(255,255,255,0.12)'; c.lineWidth = 1.5; rr(...r, 18); c.stroke(); }
         c.fillStyle = on === false ? '#6e7681' : (primary || flashed) ? '#06101c' : (S.lightTheme ? '#0f172a' : '#f0f6fc');
         c.font = (primary || hovered || flashed ? '700 ' : '600 ') + '26px system-ui, sans-serif';
-        c.fillText(String(l).slice(0, 20), r[0] + 18, r[1] + 49, r[2] - 32);
+        c.fillText(String(l).slice(0, 28), r[0] + 18, r[1] + 49, r[2] - 32);
         menuButtons.push({ r, f: on === false ? null : f, label: String(l) });
       });
       if (tab === 'actions' && S.results.length) { c.fillStyle = '#8b949e'; c.font = '22px system-ui, sans-serif'; c.fillText(S.results[0].name.replace(/^view\./, '') + ': ' + S.results[0].text.slice(0, 60), 24, H - 56); }
@@ -1919,7 +1923,7 @@
       c.fillStyle = isBusy ? 'rgba(56,189,248,0.16)' : 'rgba(52,211,153,0.18)';
       rr(bx, by, bw, bh, 12); c.fill();
       const msg = isBusy
-        ? (S.state && S.state.busy ? '● Thinking live… ' + hall.ang.size + ' tokens (' + hall.layers + ' layers)' : (statusLive ? '⟳ ' + S.menuStatus.text : '⟳ Loading…'))
+        ? (S.state && S.state.busy ? '● ' + TF('Thinking: {} tokens, {} layers', hall.ang.size, hall.layers) : (statusLive ? '⟳ ' + S.menuStatus.text : '⟳ ' + T('Loading…')))
         : '✓ ' + S.menuStatus.text;
       c.fillStyle = isBusy ? '#7dd3fc' : '#6ee7b7';
       c.font = '700 20px system-ui, sans-serif';
@@ -1939,7 +1943,7 @@
     // Always-visible Quest controller cheat-sheet along the bottom of the VR menu
     c.fillStyle = S.lightTheme ? '#526074' : '#7dd3fc';
     c.font = '500 19px system-ui, sans-serif';
-    c.fillText('R-Stick: Push/Pull & Spin · L-Stick: Fly · Grip: Move / 2-Hand Scale · Trigger/A: Click · B/Y: Menu', 24, H - 20, W - 48);
+    c.fillText(T('Right stick: push, pull and spin · Left stick: fly · Grip: move, two hands to scale · Trigger or A: select · B or Y: menu'), 24, H - 20, W - 48);
     // Crisp glowing laser pointer dot right on the menu surface so aiming feels effortless
     if (S.menuCursor) {
       const [cx, cy] = S.menuCursor;
@@ -2002,7 +2006,7 @@
     });
     PRESETS.slice(0, 4).forEach((p, i) => {
       const r = [20 + (i % 2) * 496, y + kh + 10 + Math.floor(i / 2) * 52, 488, 44];
-      drawKey(r, '▶ ' + p.slice(0, 34), false, () => { S.typed = p; runPrompt(p); return 'Running preset…'; });
+      drawKey(r, '▶ ' + p.slice(0, 34), false, () => { S.typed = p; runPrompt(p); return T('Starting the live run…'); });
     });
   }
   function menuQuad() { return menuPose || { c: [0, 1.05, -1.12], u: [0.46, 0, 0], v: [0, 0.30, -0.17] }; }
@@ -2051,13 +2055,14 @@
     try {
       if (m.id) {
         S.vtab = m.id.slice(4);
-        S.menuStatus = { text: 'Tab: ' + S.vtab, at: now };
+        const tab = menuItems().items.find((x) => x[0] === m.id);
+        S.menuStatus = { text: tab ? tab[1] : S.vtab, at: now };
       } else if (m.f) {
         const msg = m.f();
-        S.menuStatus = { text: typeof msg === 'string' ? msg : (m.label || 'Done'), at: now };
+        S.menuStatus = { text: typeof msg === 'string' ? msg : (m.label || T('Done')), at: now };
       }
     } catch (err) {
-      S.menuStatus = { text: 'Error: ' + (err && err.message ? err.message : err), at: now };
+      S.menuStatus = { text: T('Error') + ': ' + (err && err.message ? err.message : err), at: now };
     }
     S.menuDirty = true;
     setTimeout(() => { S.menuDirty = true; }, 480);
@@ -2090,10 +2095,10 @@
     const e = $('pair-error');
     e.hidden = true;
     if (body && body.code !== undefined) {
-      const clean = String(body.code).replace(/\D/g, '').slice(0, 4);
+      const clean = String(body.code).replace(/\D/g, '').slice(0, 6);
       $('code').value = clean;
-      if (clean.length !== 4) {
-        e.textContent = 'Enter all 4 digits shown in ModelDive (Headset view).';
+      if (clean.length !== 6) {
+        e.textContent = T('Enter all digits of the code shown in ModelDive (Headset view).');
         e.hidden = false;
         showPairing(true);
         return;
@@ -2180,7 +2185,7 @@
         S.state = m.state || {};
         stateChanged();
         if (S.state.view && S.state.view !== prevView) {
-          S.menuStatus = { text: 'Opened ' + roomLabel(S.state.view), at: performance.now() };
+          S.menuStatus = { text: TF('Opened {}', roomLabel(S.state.view)), at: performance.now() };
           S.menuDirty = true;
           if (S.session) loadPlacement();
         } else if (!!S.state.busy !== prevBusy) {
@@ -2212,7 +2217,7 @@
         if (!m.ok && m.error) {
           const em = (m.error.error && m.error.error.message) || m.error.message || m.error.code || 'blocked';
           toast(T('The app said no') + ': ' + em);
-          S.menuStatus = { text: 'Error: ' + em, at: performance.now() };
+          S.menuStatus = { text: T('Error') + ': ' + em, at: performance.now() };
           S.menuDirty = true;
         } else if (m.ok && m.result && S.session) {
           const sm = summary(m.result);
@@ -2465,7 +2470,7 @@
   // lock it in the room (anchor, persistent where the browser allows, else saved placement),
   // lock yourself (no locomotion), passthrough dimming, light estimation, floor shadow.
 
-  const ar = { placing: false, hitSource: null, reticle: null, anchor: null, lockModel: false, lockMe: false, dim: 0, floorY: 0, probe: null, features: [] };
+  const ar = { placing: false, surfaces: null, pointer: null, reticle: null, anchor: null, lockModel: false, lockMe: false, dim: 0, floorY: 0, probe: null, features: [] };
   function placeKey() { return (S.state.model || 'none') + '::' + (S.state.view || S.source || 'default'); }
   function savePlacement() {
     const entry = { pos: [...place.pos], yaw: place.yaw, scale: place.scale, lock: ar.lockModel };
@@ -2720,9 +2725,9 @@
   }
   const RADIAL = [
     ['Walk in', () => (inside.on ? popOut() : goInside(inside.layer || 0))],
-    ['Auto-spin', () => { S.spin = !S.spin; toast(S.spin ? 'Spinning' : 'Spin paused'); }],
-    ['Scale +', () => { place.scale = Math.min(40, place.scale * 1.35); S.dirty = true; savePlacement(); }],
-    ['Scale −', () => { place.scale = Math.max(0.05, place.scale / 1.35); S.dirty = true; savePlacement(); }],
+    ['Auto-spin', () => { S.spin = !S.spin; toast(T('Auto-spin') + ': ' + T(S.spin ? 'on' : 'off')); }],
+    ['Bigger', () => { place.scale = Math.min(40, place.scale * 1.35); S.dirty = true; savePlacement(); }],
+    ['Smaller', () => { place.scale = Math.max(0.05, place.scale / 1.35); S.dirty = true; savePlacement(); }],
     ['Lock model', () => toggleLockModel()],
     ['Size: desk', () => preset('desk')],
     ['Reset', () => recenterXR()],
@@ -2740,7 +2745,7 @@
     const r = Math.hypot(x, y), k = r < 0.035 ? -1 : (Math.round(Math.atan2(y, x) / (Math.PI / 4)) + 8) % 8;
     if (k !== radial.pick) { radial.pick = k; radial.key = ''; if (k >= 0) haptic(radial.src, 0.1); }
   }
-  function radialClose(run) { const k = radial.pick; radial.on = false; if (run && k >= 0) { RADIAL[k][1](); toast(T(RADIAL[k][0])); } }
+  function radialClose(run) { const k = radial.pick; radial.on = false; if (run && k >= 0) { toast(T(RADIAL[k][0])); RADIAL[k][1](); } }
   const rcanvas = document.createElement('canvas'); rcanvas.width = rcanvas.height = 512; const rctx = rcanvas.getContext('2d');
   function radialTexture() {
     const key = (S.lightTheme ? 'L' : 'D') + radial.pick;
@@ -2784,24 +2789,63 @@
     box.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
   }
 
+  // <surface-finder>  (scripts/test_xr.mjs runs this block on a mock WebXR session)
+  // Where each pointer meets a real surface: one hit-test source per tracked controller or hand,
+  // along its own target ray, so the reticle follows the hand and not the head. The viewer's ray
+  // is used only while no pointer is tracked (gaze, phone AR) or none of them can hit-test.
+  function surfaceFinder(session) {
+    const own = new Map();   // input source → entry
+    let viewer = null, closed = false, found = new Map();
+    const cancel = (h) => { try { h.cancel(); } catch (_) { /* already gone with the session */ } };
+    const drop = (e) => { if (!e) return; e.gone = true; if (e.hits) cancel(e.hits); e.hits = null; };
+    // A source that arrives after its pointer (or the session) left is cancelled at once.
+    const ask = (space) => {
+      const e = { hits: null, failed: false, gone: false };
+      Promise.resolve().then(space).then((sp) => session.requestHitTestSource({ space: sp })).then((h) => { if (e.gone) cancel(h); else e.hits = h; }).catch(() => { e.failed = true; });
+      return e;
+    };
+    return {
+      // Follow the pointers there are now.
+      update(sources) {
+        if (closed) return;
+        const now = new Set();
+        for (const src of sources) if (src.targetRayMode === 'tracked-pointer' && src.targetRaySpace) now.add(src);
+        for (const [src, e] of own) if (!now.has(src)) { drop(e); own.delete(src); }
+        for (const src of now) if (!own.has(src)) own.set(src, ask(() => src.targetRaySpace));
+        const head = [...own.values()].every((e) => e.failed);
+        if (head && !viewer) viewer = ask(() => session.requestReferenceSpace('viewer'));
+        if (!head && viewer) { drop(viewer); viewer = null; }
+      },
+      // This frame's surfaces; what was hit in an earlier frame is forgotten.
+      read(frame, refSpace) {
+        found = new Map();
+        for (const [src, e] of [...own, [null, viewer]]) {
+          const hit = e && e.hits && frame.getHitTestResults(e.hits)[0], pose = hit && hit.getPose(refSpace);
+          if (pose) { const p = pose.transform.position; found.set(src, { pos: [p.x, p.y, p.z], hit }); }
+        }
+      },
+      // The preferred pointer's surface; another pointer's only when none is preferred.
+      at(src) { return found.get(src) || (src && own.has(src) ? null : found.values().next().value) || null; },
+      close() { closed = true; for (const e of own.values()) drop(e); own.clear(); drop(viewer); viewer = null; found = new Map(); },
+      get size() { return own.size + (viewer ? 1 : 0); },
+    };
+  }
+  // </surface-finder>
+  function endSurfaces() { if (ar.surfaces) ar.surfaces.close(); ar.surfaces = null; }
   function startPlacing() {
     if (ar.lockModel) { ar.lockModel = false; }
     ar.placing = true;
-    S.menuStatus = { text: 'Point at any spot & pull Trigger', at: performance.now() };
+    S.menuStatus = { text: T('Point at a floor or table and press select'), at: performance.now() };
     S.menuDirty = true;
     toast(T('Point at a floor or table and press select'));
   }
   async function arFrame(frame) {
     const session = frame.session;
-    if (ar.placing && S.mode === 'immersive-ar' && !ar.hitSource && session.requestHitTestSource && !ar.hitPending) {
-      ar.hitPending = true;
-      try { const vs = await session.requestReferenceSpace('viewer'); ar.hitSource = await session.requestHitTestSource({ space: vs }); } catch (_) { /* ray-floor fallback handles placement cleanly */ }
-      ar.hitPending = false;
-    }
-    if (S.mode === 'immersive-ar' && ar.hitSource) {
-      const hits = frame.getHitTestResults(ar.hitSource);
-      if (hits.length) { const p = hits[0].getPose(S.refSpace); if (p) { ar.reticle = [p.transform.position.x, p.transform.position.y, p.transform.position.z]; ar.lastHit = hits[0]; } }
-    }
+    if (ar.placing && session.requestHitTestSource) {
+      ar.surfaces = ar.surfaces || surfaceFinder(session);
+      ar.surfaces.update(session.inputSources);
+      ar.surfaces.read(frame, S.refSpace);
+    } else if (ar.surfaces) endSurfaces();
     if (ar.anchor && frame.trackedAnchors && frame.trackedAnchors.has(ar.anchor)) {
       const p = frame.getPose(ar.anchor.anchorSpace, S.refSpace);
       if (p) { place.pos = [p.transform.position.x, p.transform.position.y + 0.02, p.transform.position.z]; }
@@ -2811,32 +2855,44 @@
       if (est) { const d = est.primaryLightDirection, i = est.primaryLightIntensity; S.light = { dir: [d.x, d.y, d.z], col: [Math.min(2, i.x), Math.min(2, i.y), Math.min(2, i.z)] }; }
     }
   }
-  function updatePlacementReticle(frame) {
-    if (!ar.placing) { ar.reticle = null; return; }
-    if (S.mode === 'immersive-ar' && ar.hitSource && ar.reticle) return;
-    // Ray-to-floor intersection works identically in BOTH VR and AR (fallback when hit-test misses).
+  // Where the pointer in use (the last one that pressed select) meets a surface this frame, else
+  // where its ray meets the floor plane (VR, and AR where nothing was hit). Nothing: no reticle.
+  function placementSpot(src, frame) {
+    const s = ar.surfaces && ar.surfaces.at(src);
+    if (s) return s;
     const floorY = S.mode === 'immersive-ar' ? ar.floorY : 0;
-    for (const src of frame.session.inputSources) {
-      const ray = rayOf(src, frame);
+    const all = [...frame.session.inputSources], list = src && all.includes(src) ? [src] : all;
+    for (const one of list) {
+      const ray = rayOf(one, frame);
       if (!ray || ray.d[1] >= -0.04) continue;
       const t = (floorY - ray.o[1]) / ray.d[1];
-      if (t > 0.5 && t < 12.0) {
-        ar.reticle = [ray.o[0] + ray.d[0] * t, floorY, ray.o[2] + ray.d[2] * t];
-        return;
-      }
+      if (t > 0.5 && t < 12.0) return { pos: [ray.o[0] + ray.d[0] * t, floorY, ray.o[2] + ray.d[2] * t], hit: null };
     }
+    return null;
   }
-  function placeAtReticle() {
-    if (!ar.reticle) return false;
+  function updatePlacementReticle(frame) {
+    ar.reticle = null;
+    if (!ar.placing) return;
+    if (ar.pointer && ![...frame.session.inputSources].includes(ar.pointer)) ar.pointer = null;
+    const s = placementSpot(ar.pointer, frame);
+    ar.lastHit = s && s.hit;
+    if (s) ar.reticle = s.pos;
+  }
+  // Select while placing: with the pointer that pressed. No surface under it keeps placing on
+  // and says so, instead of using an old spot.
+  function placeAtReticle(src, frame) {
+    ar.pointer = src;
+    const s = placementSpot(src, frame);
+    if (!s) { haptic(src, 0.15); S.menuDirty = true; toast(T('No surface there: point at a floor or a table')); return; }
     const lift = S.mode === 'immersive-ar' ? 0.04 : (hall.on ? 0.45 : 0.55);
-    place.pos = [ar.reticle[0], ar.reticle[1] + lift, ar.reticle[2]];
-    ar.floorY = ar.reticle[1];
+    place.pos = [s.pos[0], s.pos[1] + lift, s.pos[2]];
+    ar.floorY = s.pos[1]; ar.lastHit = s.hit;
     ar.placing = false; ar.reticle = null;
-    if (ar.hitSource) { ar.hitSource.cancel(); ar.hitSource = null; }
+    endSurfaces();
     savePlacement();
-    S.menuStatus = { text: 'Placed here for ' + (S.state.view || S.source || 'scene'), at: performance.now() };
+    S.menuStatus = { text: T('Placed') + ': ' + (S.state.view ? roomLabel(S.state.view) : S.title || ''), at: performance.now() };
     S.menuDirty = true;
-    toast(T('Placed')); return true;
+    toast(T('Placed'));
   }
   // Reticle ring and floor shadow (world-space lines and a dark disc of lines).
   function arExtras() {
@@ -2983,12 +3039,13 @@
     S.point = p;
     if (!$('steer')) {
       const w = document.createElement('div'); w.id = 'steer'; w.className = 'row';
-      w.innerHTML = '<label class="muted" id="steer-l"></label><input id="steer-v" type="range" min="-20" max="20" step="1" value="0" aria-label="steer"><button id="steer-go" class="small"></button>';
+      w.innerHTML = '<label class="muted" id="steer-l"></label><input id="steer-v" type="range" min="-20" max="20" step="1" value="0"><button id="steer-go" class="small"></button>';
       $('info').appendChild(w);
       $('steer-go').onclick = () => { const q = S.point, m = S.nodes.get(q[3]); if (m && m.t) intervene({ layer: m.t.layer, part: 'channel', unit: q[4], scale: +$('steer-v').value }); };
     }
     $('steer').hidden = !(n && n.k === 'field' && n.t && n.t.layer != null && /^R/.test(n.id));
     $('steer-l').textContent = T('Steer this channel');
+    $('steer-v').setAttribute('aria-label', T('Steer this channel'));
     $('steer-go').textContent = T('Run again');
     $('info').hidden = false;
     if (n && n.members) { const u = n.members[p[4]]; $('info-title').textContent = 'L' + n.t.layer + ' · ' + T('neuron') + ' ' + u; $('info-text').textContent = (p[5] >= 1 ? T('among the strongest of this token') + '\n' : '') + n.d + '\n' + T('double click: focus on this neuron'); S.pointNeuron = [n.t.layer, u]; $('info-chart').hidden = true; return; }
@@ -3118,7 +3175,7 @@
       const handle = store.get('modeldive.anchor');
       if (handle && session.restorePersistentAnchor) session.restorePersistentAnchor(handle).then((a) => { ar.anchor = a; ar.lockModel = true; }).catch(() => {});
       if (mode === 'immersive-ar') { ar.placing = !hadSaved && !ar.lockModel; }
-      session.addEventListener('end', () => { savePlacement(); if (ar.hitSource) { ar.hitSource.cancel(); ar.hitSource = null; } ar.placing = false; ar.reticle = null; S.menuOpen = false; S.menuHover = -1; S.menuCursor = null; S.session = null; S.mode = '2d'; grabs.clear(); selecting.clear(); S.dirty = true; gl.bindFramebuffer(gl.FRAMEBUFFER, null); requestAnimationFrame(frame2d); });
+      session.addEventListener('end', () => { savePlacement(); endSurfaces(); ar.placing = false; ar.reticle = null; ar.pointer = null; ar.lastHit = null; S.menuOpen = false; S.menuHover = -1; S.menuCursor = null; S.session = null; S.mode = '2d'; grabs.clear(); selecting.clear(); S.dirty = true; gl.bindFramebuffer(gl.FRAMEBUFFER, null); requestAnimationFrame(frame2d); });
       session.addEventListener('selectstart', (e) => onSelectStart(e));
       session.addEventListener('selectend', (e) => onSelectEnd(e));
       session.addEventListener('squeezestart', (e) => { const ray = rayOf(e.inputSource, e.frame); const hit = ray && pick(ray.o, ray.d); if (hit && hit.node) { const g = grabPart(hit.node, e.inputSource); g.d0 = wbGrabStart(e.inputSource, e.frame); partGrabs.set(e.inputSource, g); } else startGrab(e.inputSource, e.frame); });
@@ -3150,7 +3207,7 @@
       return;
     }
     if (ar.align.mode === 'touch') { const p = touchPoint(e.inputSource, e.frame); if (p) alignPoint(p); return; }
-    if (ar.placing && placeAtReticle()) return;
+    if (ar.placing) { placeAtReticle(e.inputSource, e.frame); return; }
     const wh = ray && wbPick(ray.o, ray.d);
     if (wh) { if (wbPress(wh)) haptic(e.inputSource, 0.4); return; }
     const hit = ray && pick(ray.o, ray.d);
@@ -3479,7 +3536,7 @@
         if (comfort.k > 0.02) drawComfort(comfort.k);
       }
     } catch (err) {
-      if (xrErrCount++ < 3) { console.error('XR frame error:', err); toast('XR: ' + (err && err.message ? err.message : err)); }
+      if (xrErrCount++ < 3) { console.error('XR frame error:', err); toast(T('Error') + ': ' + (err && err.message ? err.message : err)); }
     }
   }
   // Depth occlusion in AR (round six, where the browser gives depth sensing): before the scene,
@@ -4959,7 +5016,7 @@
     // Always-visible Quest controller legend on the floating console
     c.fillStyle = light ? '#0284c7' : '#7dd3fc';
     c.font = '500 18px system-ui, sans-serif';
-    c.fillText('L-Stick Fly · R-Stick Spin/Height · X Walk In · A Reset · B/Y Menu · L3 Lock · R3 Spin', X(24), H - 18, W - 48);
+    c.fillText(T('Left stick: fly · Right stick: spin and height · X: walk in · A: reset · B or Y: menu · L3: lock · R3: spin'), X(24), H - 18, W - 48);
     if (!vcon.tex) vcon.tex = gl.createTexture();
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, vcon.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, vcon.cv);
@@ -5709,6 +5766,7 @@
     } catch (_) {}
     for (const el of document.querySelectorAll('[data-t]')) el.textContent = T(el.dataset.t);
     for (const e2 of document.querySelectorAll('[data-ph]')) e2.placeholder = T(e2.dataset.ph);
+    for (const e3 of document.querySelectorAll('[aria-label]')) e3.setAttribute('aria-label', T(e3.getAttribute('aria-label')));
     applyTheme();
     if (window.matchMedia) matchMedia('(prefers-color-scheme: light)').addEventListener('change', applyTheme);
     if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('/sw.js').catch(() => {});
@@ -5718,9 +5776,9 @@
     $('pair').onclick = () => pair({ code: $('code').value.trim() });
     $('code').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('pair').click(); });
     $('code').addEventListener('input', () => {
-      const clean = $('code').value.replace(/\D/g, '').slice(0, 4);
+      const clean = $('code').value.replace(/\D/g, '').slice(0, 6);
       if ($('code').value !== clean) $('code').value = clean;
-      if (clean.length === 4) pair({ code: clean });
+      if (clean.length === 6) pair({ code: clean });
     });
     for (const b of document.querySelectorAll('#pair-pad button')) {
       b.onclick = () => {
@@ -5728,10 +5786,10 @@
         const cur = $('code').value.replace(/\D/g, '');
         if (d === 'clear') $('code').value = '';
         else if (d === 'back') $('code').value = cur.slice(0, -1);
-        else if (cur.length < 4) {
+        else if (cur.length < 6) {
           const next = cur + d;
           $('code').value = next;
-          if (next.length === 4) pair({ code: next });
+          if (next.length === 6) pair({ code: next });
         }
       };
     }
@@ -5751,7 +5809,7 @@
       const bar = $(barId);
       if (bar && !bar.querySelector('.dk-close')) {
         const b = el('button', 'dk-close', '✕');
-        b.type = 'button'; b.title = 'Hide console'; b.style.marginInlineStart = '4px';
+        b.type = 'button'; b.title = T('Hide console'); b.setAttribute('aria-label', T('Hide console')); b.style.marginInlineStart = '4px';
         b.onclick = () => setConsoleOpen(false);
         bar.appendChild(b);
       }

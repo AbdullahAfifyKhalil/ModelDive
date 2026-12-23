@@ -17,6 +17,7 @@ use modeldive_core::{obj, Json};
 
 use super::clients::Caller;
 use super::confirm::Gate;
+use super::scopes::Scope;
 use super::pending::{Pending, Poll, TaskCtx};
 use super::tasks::Tasks;
 use super::{CallError, Capability, Value};
@@ -55,6 +56,17 @@ pub fn current_context() -> Option<CallContext> {
 /// The origin label for the capability currently running on the owner thread.
 pub fn current_origin() -> String {
     CURRENT_CALL.with(|c| c.borrow().as_ref().map(|(o, _)| o.clone()).unwrap_or_default())
+}
+
+/// Whether the caller of the capability now running may be shown something that is worth `scopes`:
+/// the app itself and trusted local callers may, a client only when it holds them already.
+pub fn may_see(scopes: &[Scope]) -> bool {
+    let origin = current_origin();
+    match current_context().and_then(|c| c.caller) {
+        Some(c) => c.trusted || super::scopes::missing(scopes, &c.scopes).is_empty(),
+        // A server that forgot to say who is asking gets nothing.
+        None => !["http", "mcp", "headset", "xr"].iter().any(|p| origin.starts_with(p)),
+    }
 }
 
 /// What a call turned into.
@@ -109,9 +121,19 @@ pub struct Handle {
     pub log: Arc<Mutex<VecDeque<CallLog>>>,
     pub meta: Arc<RwLock<Meta>>,
     recent: Arc<Mutex<VecDeque<Instant>>>,
+    /// Set while a client's view action runs (`on_behalf_of`): (origin, who asked).
+    bound: Option<(String, CallContext)>,
 }
 
 impl Handle {
+    /// This handle, limited to what the client behind `ctx` may do: its plain `call`s are checked
+    /// as if that client had made them. A view action that starts other calls (Serve's Try it, a
+    /// canvas run, a script, Watch mode) gets such a handle, so that it cannot be used to reach
+    /// what the client itself could not.
+    fn on_behalf_of(&self, origin: &str, ctx: &CallContext) -> Handle {
+        Handle { bound: ctx.caller.is_some().then(|| (origin.to_string(), ctx.clone())), ..self.clone() }
+    }
+
     /// A call refused before it ran (missing scope, denied or unanswered in the window) goes
     /// into the audit log too, with the reason.
     pub fn log_refused(&self, origin: &str, name: &str, args: &Json, e: &CallError) {
@@ -160,6 +182,9 @@ impl Handle {
 
     /// Send a call to the owner; a quick one comes back done, a long one as a task id.
     pub fn call(&self, name: &str, args: Json, origin: &str) -> Result<Started, CallError> {
+        if let Some((outer, ctx)) = &self.bound {
+            return self.call_checked(name, args, &format!("{outer} -> {origin}"), ctx.caller.clone(), &ctx.gate.clone().unwrap_or_default());
+        }
         self.call_with_ctx(name, args, origin, None)
     }
 
@@ -230,12 +255,20 @@ impl Handle {
     }
 }
 
+/// A long call, with the context it was made in (its later ticks run in it too).
+struct InFlight {
+    id: u64,
+    work: Box<dyn Pending>,
+    origin: String,
+    ctx: Option<CallContext>,
+}
+
 /// The owner's side: the queue, the long calls in flight.
 pub struct Owner {
     rx: Receiver<Msg>,
     inbox: VecDeque<Msg>,
     pub handle: Handle,
-    pending: Vec<(u64, Box<dyn Pending>)>,
+    pending: Vec<InFlight>,
     seen_model: Option<String>,
     built: bool,
 }
@@ -249,7 +282,7 @@ impl Default for Owner {
 impl Owner {
     pub fn new() -> Owner {
         let (tx, rx) = channel();
-        let handle = Handle { tx, queued: Arc::new(AtomicUsize::new(0)), tasks: Arc::new(Tasks::default()), log: Arc::new(Mutex::new(VecDeque::new())), meta: Arc::new(RwLock::new(Meta::default())), recent: Arc::new(Mutex::new(VecDeque::new())) };
+        let handle = Handle { tx, queued: Arc::new(AtomicUsize::new(0)), tasks: Arc::new(Tasks::default()), log: Arc::new(Mutex::new(VecDeque::new())), meta: Arc::new(RwLock::new(Meta::default())), recent: Arc::new(Mutex::new(VecDeque::new())), bound: None };
         Owner { rx, inbox: VecDeque::new(), handle, pending: Vec::new(), seen_model: None, built: false }
     }
 
@@ -300,6 +333,7 @@ impl Owner {
         let meta = self.handle.meta();
         let args_text: String = args.to_compact().chars().take(160).collect();
         let owner_client_id = ctx.as_ref().and_then(|c| c.caller.as_ref().map(|w| w.id.clone()));
+        let kept = ctx.clone();
         let r = with_call_context(&origin, ctx, || -> Result<Started, CallError> {
             let cap = meta.find(&name).cloned().ok_or_else(|| CallError::new("not_found", format!("no capability named {name}; GET /v1/capabilities lists them")))?;
             super::spec::validate(&cap.params, &args).map_err(CallError::bad)?;
@@ -326,7 +360,7 @@ impl Owner {
                 Outcome::Done(v) => Started::Done(v),
                 Outcome::Pending(p) => {
                     let id = self.handle.tasks.start_owned(&cap.name, &origin, owner_client_id);
-                    self.pending.push((id, p));
+                    self.pending.push(InFlight { id, work: p, origin: origin.clone(), ctx: kept });
                     Started::Task(id)
                 }
             })
@@ -343,19 +377,22 @@ impl Owner {
     fn poll(&mut self, s: &mut Studio) {
         let mut i = 0;
         while i < self.pending.len() {
-            let id = self.pending[i].0;
+            let id = self.pending[i].id;
             let cancel = self.handle.tasks.get(id).is_none_or(|t| t.cancel);
             let cx = TaskCtx { tasks: &self.handle.tasks, id };
-            let result = if cancel {
-                self.pending[i].1.cancel(s);
-                Poll::Done(Err(CallError::new("cancelled", "cancelled")))
-            } else {
-                self.pending[i].1.poll(s, &cx)
-            };
+            let call = &mut self.pending[i];
+            let result = with_call_context(&call.origin, call.ctx.clone(), || {
+                if cancel {
+                    call.work.cancel(s);
+                    Poll::Done(Err(CallError::new("cancelled", "cancelled")))
+                } else {
+                    call.work.poll(s, &cx)
+                }
+            });
             match result {
                 Poll::Wait => i += 1,
                 Poll::Then(p) => {
-                    self.pending[i].1 = p;
+                    self.pending[i].work = p;
                     i += 1;
                 }
                 Poll::Done(r) => {
@@ -391,7 +428,10 @@ pub(crate) fn check_paths(cap: &Capability, args: &Json) -> Result<(), CallError
     let pure_writer = cap.writes && matches!(action, "save" | "export" | "write" | "record");
     for p in cap.params.iter().filter(|p| p.ty == super::spec::Ty::Path) {
         let Some(v) = args.get(p.name).and_then(Json::as_str) else { continue };
-        let target = p.name == "save_to" || (cap.writes && matches!(p.name, "file" | "out"));
+        let target = p.name == "save_to"
+            || (cap.writes && matches!(p.name, "file" | "out"))
+            || (pure_writer && has_overwrite && p.name == "path")
+            || (p.name == "file" && super::scopes::exports_room(&cap.name, args));
         if target && has_overwrite {
             super::util::writable(v, overwrite)?;
         } else if target || matches!(p.name, "output" | "out") || (pure_writer && matches!(p.name, "path" | "folder")) {
@@ -439,27 +479,25 @@ fn view_action(s: &mut Studio, view: &'static str, action: &'static str, args: &
             what: "the model",
         })));
     }
-    let said = s.act(view, action, &args).ok_or_else(|| CallError::new("not_applicable", format!("the {view} view did not take \"{action}\" with these arguments (does it apply to this model?)")))?;
+    // What the action starts through the catalog is done for this caller, with its scopes.
+    let own = s.ctx.api.clone();
+    if let (Some(h), Some(c)) = (&own, current_context()) {
+        s.ctx.api = Some(h.on_behalf_of(&current_origin(), &c));
+    }
+    let said = s.act(view, action, &args);
+    s.ctx.api = own;
+    let said = said.ok_or_else(|| CallError::new("not_applicable", format!("the {view} view did not take \"{action}\" with these arguments (does it apply to this model?)")))?;
     if long {
         return Ok(Outcome::Pending(Box::new(super::pending::ViewWait::new(view, action, said, Duration::from_secs(1800)))));
     }
     let mut j = obj! { "view" => view, "action" => action, "message" => said, "context" => s.view_context(view), "done" => true };
     let mut data = s.view_data(view);
-    if view == "headset" {
-        // Prevent a read-only API token from harvesting the live XR pairing code and escalating
-        // to HEADSET_SCOPES (Read+Modify+Run) via POST /pair. Only trusted local callers or
-        // Modify+Run-scoped callers may see `pair_code`.
-        let allow_code = current_context().is_none_or(|c| {
-            c.caller.as_ref().is_none_or(|w| {
-                w.trusted
-                    || (w.scopes.contains(&super::scopes::Scope::Modify) && w.scopes.contains(&super::scopes::Scope::Run))
-            })
-        });
-        if !allow_code {
-            if let Json::Object(entries) = &mut data {
-                if let Some((_, running)) = entries.iter_mut().find(|(k, _)| k == "running") {
-                    running.insert("pair_code", "[redacted: requires Modify+Run scope or UI]");
-                }
+    if view == "Headset" && may_see(&[Scope::Modify, Scope::Run]) {
+        // `Headset::data` leaves the code out: it lets whoever has it pair, which gives a token
+        // with these scopes.
+        if let (Json::Object(entries), Some(info)) = (&mut data, &s.ctx.xr.info) {
+            if let Some((_, running)) = entries.iter_mut().find(|(k, _)| k == "running") {
+                running.insert("pair_code", info.code.as_str());
             }
         }
     }

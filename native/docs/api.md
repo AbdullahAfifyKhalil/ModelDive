@@ -1,230 +1,3 @@
-# ModelDive API and MCP
-
-Every feature of the app is a **capability** in one catalog: a stable name (`model.open`,
-`view.attention.select`, `jobs.cancel`, …), a version, typed JSON Schemas for its arguments and
-result, a description written for a language-model reader, and flags (long-running, read-only,
-writes a file, uses the network, model kinds it applies to). The catalog is generated from the
-app itself — each view's `actions()` plus the app-level features — and the same list is served
-four ways:
-
-| surface | how |
-|---|---|
-| HTTP API | `POST /v1/call/<name>` on the local server (`modeldive serve`, or the window with the server on) |
-| MCP | tools `<name with _ for .>` over stdio (`modeldive mcp`) or Streamable HTTP (`/mcp`) |
-| command line | `modeldive call <name> --json '{…}' [--model PATH]`, `modeldive capabilities` |
-| in-app assistant | its tool list is the catalog (tools that apply to the open model) |
-
-`modeldive capabilities --json` (or `GET /v1/capabilities`) lists everything; `GET /openapi.json`
-is an OpenAPI 3.1 document generated from the catalog.
-
-## Running the server
-
-- In the window: **Serve** view → *Turn on* (port 8765 by default; also Settings → Privacy & data → *Local API and MCP*, with the token's Copy button). The server acts on the live
-  window: what an API client or agent changes (open a model, select a layer, run Attention) shows
-  in the UI, and what you do in the UI is what the next call sees.
-- Without a window: `modeldive serve [MODEL] [PORT]` (prints the endpoints on stderr) — a
-  headless copy of the app that draws its views off screen only while work runs.
-- MCP over stdio: `modeldive mcp [--model PATH]` — its own headless copy of the app; nothing but
-  JSON-RPC is written to stdout, logs go to stderr.
-
-The server listens on **127.0.0.1 only**. One port carries three things: the OpenAI-compatible
-routes (`/v1/models`, `/v1/chat/completions`, `/v1/completions`, `/tokenize`, `/detokenize`),
-the capability API (`/v1/...`, `/openapi.json`) and MCP (`/mcp`). Every route but `/health`
-needs a client token.
-
-## Auth and safety
-
-- **Client tokens.** Every route needs `Authorization: Bearer <token>` (OpenAI clients send their
-  API key this way). Make one token per client — Settings → *API clients*, the Serve view's
-  *Tokens* tab, `modeldive token create NAME --scopes read,run [--expires DAYS] [--rate N]`, or
-  the `tokens.create` capability (admin scope). A token is shown once; only its SHA-256 is kept
-  (`<settings>/secrets/clients.json`, 0600). Tokens can be renamed, re-scoped, revoked (they stop
-  at once) and given an expiry; each has its own rate limit (calls per minute, default 600) and
-  a last-used time. The app's own token (`modeldive token`, Keychain or
-  `<settings>/secrets/api-token`) is the builtin client with every scope.
-- **Scopes**, derived from each capability's catalog flags (so a new capability is covered when
-  it is declared): `read` (read-only capabilities, resources, the capability list), `run` (view
-  actions, runners, jobs, and the OpenAI routes), `modify` (`model.*`, `workspace.*`,
-  `settings.*`, `views.*`, `history.*`, `results.*` that change state), `files` (also needed by
-  anything that writes a file), `network` (also needed by anything that reaches the internet:
-  the Hub, hosted inference), `admin` (`tokens.*` and `GET /v1/log`). A missing scope is 403
-  `forbidden` over HTTP and a tool error (`isError`, code `forbidden`) over MCP.
-- **Confirmation in the window.** When the window is open, a call from a client token that
-  changes state, writes a file or reaches the network — and is not covered by a standing
-  approval — shows a sheet in the window (which client, what, the arguments): *Allow once*,
-  *Always allow* (this client, this capability) or *Deny*. Unanswered within 60 s
-  (`MODELDIVE_CONFIRM_SECONDS`) it is denied (403 `denied` / tool error). The window keeps
-  working meanwhile. The app token and local transports (stdio MCP, the CLI) are not asked.
-- **Headless** (`modeldive serve`) never prompts: scopes alone decide. `--allow read,run` caps what
-  any token may do on that server (the app token included); `modeldive mcp --allow …` limits
-  the stdio server the same way.
-- **Model routes without a key**: Settings → API clients / Serve → OpenAI, "Allow the model
-  routes without a key on this computer" (`api_open_model_routes`, `serve --open-model-routes`);
-  off by default. Only the OpenAI-compatible routes open up; the API and MCP still need tokens.
-- Requests with an `Origin` header that is not this computer are refused (403), against DNS
-  rebinding. No CORS headers are sent; `MODELDIVE_API_CORS=<origin>` allows exactly one origin.
-- Limits: request head 32 KB, 100 headers, body 16 MB (413 beyond), 15 s to send a request,
-  32 connections at once, 1,200 calls a minute (429 beyond). Every argument is checked against
-  the capability's schema (unknown keys, types, ranges, enums) before the app sees it.
-- Files: paths to read must exist (anything the app could open from its own open panel; never
-  the app's private settings or secrets folder). Only capabilities marked *writes a file*
-  (`snapshot.view` with `save_to`, `view.generate.save`) write, only to an absolute path the
-  caller gives, and they refuse to replace an existing file unless `"overwrite": true`.
-- No capability returns keys or tokens (`settings.get` leaves them out; `settings.set` cannot
-  change them).
-- Every call is logged with the client that made it (`http [name (id)]`, `mcp:<client> [name
-  (id)]`), what, arguments shortened, status, time: the Serve view's *Calls* tab and
-  `GET /v1/log` (admin scope).
-
-## Calling
-
-```sh
-TOKEN=$(modeldive token create notebook --scopes read,run,modify | python3 -c 'import json,sys; print(json.load(sys.stdin)["token"])')
-curl -s -X POST http://127.0.0.1:8765/v1/call/model.open -H "Authorization: Bearer $TOKEN" \
-     -d '{"path": "hf://HuggingFaceTB/SmolLM2-135M-Instruct"}'
-curl -s -X POST http://127.0.0.1:8765/v1/call/view.attention.select -H "Authorization: Bearer $TOKEN" \
-     -d '{"layer": 3, "head": 5}'
-curl -s http://127.0.0.1:8765/v1/snapshot/Attention.png?theme=dark -H "Authorization: Bearer $TOKEN" -o attention.png
-```
-
-The body is the arguments object; the response is the result object (pictures inline as base64
-`image`, or raw from `/v1/snapshot/<view>.png`). Errors are typed:
-`{"error": {"code": "invalid_arguments", "message": "…"}}` with codes `not_found` (404),
-`invalid_arguments` (400), `no_model` / `not_applicable` / `busy` (409), `refused` /
-`forbidden` (missing scope) / `denied` (the user said no in the window) (403),
-`rate_limited` (429), `timeout` (504), `unavailable` (503), `cancelled`, `failed` (500).
-
-### Jobs
-
-Long capabilities (marked long-running) become **tasks**:
-
-- By default the call waits for the result (up to `?timeout=` seconds, default 600).
-- `?wait=0` answers `202 {"task": "t12", ...}` at once.
-- `Accept: text/event-stream` streams the task: `progress` events (`{"progress": 0..1,
-  "message"}`), `partial` (the view's context as it changes), `token` (text as it is written),
-  `done`, then `result` (or `error`).
-- `GET /v1/jobs` lists app jobs and API tasks; `GET /v1/jobs/t12` reads one;
-  `GET /v1/jobs/t12/events` follows it (SSE, `?after=N` or `Last-Event-ID` resumes);
-  `DELETE /v1/jobs/t12` cancels it (model work stops at its next check).
-
-One model job runs at a time (the app's model queue); others wait their turn.
-
-## MCP
-
-Implemented from the specification, **revisions 2026-07-28 and 2025-11-25** (2025-06-18 and
-2025-03-26 are accepted when a client asks for them). The server is dual-era: a request that
-carries `_meta["io.modelcontextprotocol/protocolVersion"]` is served statelessly by 2026-07-28;
-an `initialize` selects the legacy revisions for that session (HTTP) or process (stdio).
-
-### Tool listing: full, short, paged, searchable (both revisions)
-
-- `tools/list` lists every tool that applies to the open model (as before) plus two more:
-  **`tools_search`** `{query?, view?, limit?}` returns matching tools with their input schemas
-  (words matched against names, views, titles and descriptions; `view` alone lists that view's
-  actions), and **`tools_call`** `{name, arguments}` runs any tool by name — the same scope gate,
-  window confirmation and argument checks as calling it directly.
-- **Short listing**: `MODELDIVE_MCP_TOOLS=core` on the server, or
-  `_meta["io.modeldive/tools"] = "core"` on a `tools/list` request, lists only the core (≈20
-  tools: `app_info`, `model_*`, `views_*`, `workspace_get`, `jobs_get`, plus the two above),
-  about 3k tokens instead of ~99k for clients that pay for every listed tool. Every tool stays
-  callable by its own name too.
-- **Paging** (standard `cursor` / `nextCursor`): `MODELDIVE_MCP_PAGE_SIZE=N` pages the listing;
-  a request that sends a `cursor` gets pages of N (100 when unset). With neither, the listing is
-  one page, so clients that never page see everything as before.
-
-### 2026-07-28 (stateless)
-
-- No `initialize`: every request carries its version, `clientInfo` and `clientCapabilities` in
-  `_meta`; an unknown version is `-32022 UnsupportedProtocolVersion` with `data.supported`
-  (HTTP 400). `server/discover` returns `supportedVersions`, capabilities, instructions and
-  `_meta["io.modelcontextprotocol/serverInfo"]`.
-- Every result has `resultType: "complete"` and the server's identity in `_meta`; list and read
-  results carry `ttlMs` and `cacheScope: "private"`. Resource not found is `-32602`.
-- No `ping`, `logging/setLevel`, `resources/subscribe`: log messages flow only for a request
-  that sets `_meta["io.modelcontextprotocol/logLevel"]`, on that request's stream.
-- Streamable HTTP: no sessions (`MCP-Session-Id` is neither minted nor needed), no GET stream,
-  no resumability (the revision removed `Last-Event-ID`). Every POST must send
-  `MCP-Protocol-Version`, `Mcp-Method` and, for `tools/call` / `resources/read` / `prompts/get`,
-  `Mcp-Name` (the `=?base64?…?=` form is decoded); a mismatch or a missing header is 400
-  `-32020 HeaderMismatch`; an unknown method is 404 `-32601`. Closing a request's SSE stream
-  cancels it (stdio: `notifications/cancelled`).
-- `subscriptions/listen` (`notifications`: `toolsListChanged`, `resourcesListChanged`,
-  `resourceSubscriptions`; `promptsListChanged` is not acknowledged — prompts never change)
-  holds its response stream open: `notifications/subscriptions/acknowledged` first, then the
-  change notifications, each tagged `_meta["io.modelcontextprotocol/subscriptionId"]`.
-- Not implemented: the tasks extension, MRTR (`input_required`; no capability needs input
-  from the client mid-call), `x-mcp-header`.
-- **Authorization.** The revision's OAuth 2.1 flow (protected-resource metadata, an
-  authorization server, client registration, `iss` checks) is for remote servers whose users
-  sign in elsewhere. This server listens on 127.0.0.1 only and its user is the person at the
-  computer, who makes tokens in the app: there is no authorization server to send a client to,
-  and running one locally would add a browser round trip without adding a party to trust. The
-  spec allows other credentials outside its HTTP authorization flow (and stdio uses none), so
-  static, scoped, revocable bearer tokens are the mode here; a 401 carries
-  `WWW-Authenticate: Bearer realm="modeldive"` and no `resource_metadata`, so OAuth clients
-  stop instead of looking for an authorization server.
-
-### 2025-11-25 (legacy)
-
-
-- Lifecycle: `initialize` (capabilities: tools with `listChanged`, resources with `subscribe` and
-  `listChanged`, prompts, logging), `notifications/initialized`, `ping`.
-- Tools: the catalog's capabilities that apply to the open model, with input and output schemas
-  and annotations (`readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint`).
-  `tools/call` returns `structuredContent`, the same JSON as text, and an image block for
-  snapshots and generated pictures; failures are tool errors (`isError: true`) the model can
-  read. `notifications/tools/list_changed` is sent when the open model changes which tools
-  apply. Tool names are the capability names with `_` for `.` (portable to every LLM API).
-- Progress and cancellation: a `progressToken` in `_meta` gets `notifications/progress` from the
-  task (fraction of 100, or a growing count with the latest text for token streams);
-  `notifications/cancelled` cancels the task and no response is sent.
-- Resources: `modeldive://model/overview`, `/config`, `/family`, `/tensors`,
-  `modeldive://workspace`, `modeldive://results`, `modeldive://jobs`, and per view
-  `modeldive://view/<view>/context` (text) and `modeldive://snapshot/<view>.png`; templates for
-  those plus `modeldive://tensor/{name}` and `modeldive://results/{id}`. `resources/subscribe`
-  sends `notifications/resources/updated` when a resource changes (checked when a call ran, a
-  task ended or the Workspace changed, and every 5 s for other changes).
-- Prompts: `explain_model`, `find_head_role`, `compare_checkpoints`, `benchmark_and_summarise`.
-- Logging: after `logging/setLevel`, each tool call is reported as `notifications/message`.
-- Streamable HTTP at `/mcp`: `initialize` returns an `MCP-Session-Id`; later requests must send
-  it (400 without, 404 for an ended one); `GET /mcp` is the session's notification stream;
-  `DELETE /mcp` ends it; an unsupported `MCP-Protocol-Version` header is 400. Requests that may
-  report progress answer as an SSE stream (primed with an event id), others as JSON. The GET
-  stream numbers its events `g-N` per session and keeps the last 256: a reconnect with
-  `Last-Event-ID: g-N` replays what came after (a gap older than the buffer is reported as a
-  warning message). A session belongs to the client token that made it.
-
-### Client setup
-
-Claude Desktop (`claude_desktop_config.json`):
-
-```json
-{ "mcpServers": { "modeldive": { "command": "/path/to/modeldive", "args": ["mcp"] } } }
-```
-
-Claude Code: `claude mcp add modeldive -- /path/to/modeldive mcp` (its own headless app), or to
-share the window's session:
-`claude mcp add --transport http modeldive http://127.0.0.1:8765/mcp --header "Authorization: Bearer <token>"`.
-
-Other clients: Streamable HTTP URL `http://127.0.0.1:8765/mcp` with the bearer header, or the
-stdio command. The Serve view's *Clients* tab shows these with the real path and a Copy button.
-
-## How a view's actions become capabilities
-
-A view lists its actions in `View::actions()` as typed `ActionSpec`s (`catalog/spec.rs`):
-
-```rust
-A::new("select", mark("Choose a layer, head …"), "Choose the layer and head to show …")
-    .int("layer", "Layer, from 0.").range(0.0, 4096.0)
-    .choice("part", "Which attention.", &["encoder", "decoder", "cross"])
-```
-
-That one declaration is the command palette entry, the capability `view.attention.select`, its
-OpenAPI operation, the MCP tool `view_attention_select` and an assistant tool; `act()` still
-receives the arguments as JSON (already checked against the schema). A test
-(`crates/cli/tests/catalog_guard.rs`) fails if a view action is missing from any surface or
-lacks a description or schema.
-
 ## Capability reference
 
 Generated from the catalog (`modeldive capabilities --markdown`). Each capability is `POST /v1/call/<name>` over HTTP, the MCP tool `<name with _ for .>`, and `modeldive call <name>`.
@@ -305,6 +78,17 @@ The app's views: name, section, hint, whether each applies to the open model, an
 Which view is showing, with what it shows (its context).
 
 *read-only, works with no model open*
+
+#### `views.explain` — Explain a screen
+
+Explain a view for a newcomer, a student or an expert, from the view's own description, what it shows now (its context) and the glossary words in them; also lists what can be done there. Default view: the current one (or, from Explain this screen, the one shown before it).
+
+*read-only, works with no model open*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `view` | string |  | View name, e.g. Attention. |
+| `audience` | one of `newcomer`, `student`, `expert` |  | Who it is for (default newcomer). |
 
 #### `views.context` — Read a view
 
@@ -445,7 +229,7 @@ Line up the metrics two stored runs share: both values and the change.
 
 A picture (PNG) of any view as the app draws it, at a size, theme and language you choose; optionally saved to a file. The current view is restored afterwards.
 
-*read-only, writes a file, works with no model open*
+*read-only, works with no model open*
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -471,6 +255,8 @@ Show or hide the window's assistant panel; optionally put a question in its inpu
 |---|---|---|---|
 | `open` | boolean |  | Show (default) or hide the panel. |
 | `question` | string |  | A question to put in the input. |
+| `image` | path |  | Path to a local picture (PNG, JPEG, GIF, BMP or WebP) to attach. |
+| `clear_images` | boolean |  | Remove pending attached pictures. |
 | `about_view` | boolean |  | Attach the current view's context, as the view header's Ask AI does. |
 | `send` | boolean |  | Send the question at once. |
 | `stop` | boolean |  | Stop the answer being written, as the panel's Stop button does. |
@@ -481,6 +267,18 @@ Show or hide the window's assistant panel; optionally put a question in its inpu
 The assistant panel as the user sees it: open or not, its button's state (Closed, Open, Thinking, NeedsSetup), provider and model, suggested questions, the input and attachment, and the conversation with each tool call as a step.
 
 *read-only, works with no model open*
+
+### app
+
+#### `app.theme` — Light or dark
+
+The app's theme: the choice (system, light or dark), the theme shown now, and its main colours. Pass appearance to change it; the window switches at once and the choice is kept.
+
+*works with no model open*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `appearance` | one of `system`, `light`, `dark` |  | system, light or dark (leave out to only read). |
 
 ### settings
 
@@ -500,6 +298,56 @@ Change one setting (not keys or tokens). Keys: appearance (0 system, 1 light, 2 
 |---|---|---|---|
 | `key` | one of `appearance`, `threads`, `temperature`, `max_tokens`, `live_pace`, `live_guesses`, `record_fps`, `record_scale`, `record_folder`, `assistant_tools`, `assistant_sees_view`, `recent_limit`, `language`, `western_digits`, `hub_cache_mb`, `api_enabled`, `api_port` | yes | The setting. |
 | `value` | JSON | yes | Its new value. |
+
+### kaggle
+
+#### `kaggle.search` — Search Kaggle
+
+Search Kaggle datasets, Kaggle Models (including the former TensorFlow Hub models) or competitions (competitions need the user's Kaggle credentials).
+
+*long-running (a job with progress), read-only, uses the network, works with no model open*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `kind` | one of `datasets`, `models`, `competitions` |  | What to search (default datasets). |
+| `query` | string |  | Words to search for. |
+| `sort` | one of `hottest`, `votes`, `updated`, `active`, `published`, `hotness`, `downloadCount`, `voteCount`, `notebookCount`, `createTime` |  | Order: datasets hottest/votes/updated/active/published; models hotness/downloadCount/voteCount/notebookCount/createTime. |
+| `file_type` | one of `all`, `csv`, `sqlite`, `json`, `bigQuery`, `parquet` |  | Datasets: file type. |
+| `license` | one of `all`, `cc`, `gpl`, `odb`, `other` |  | Datasets: licence group. |
+| `max_size` | integer |  | Datasets: largest size in bytes. |
+| `framework` | string |  | Models: a framework such as tensorFlow2, pyTorch, jax, keras, tfLite. |
+| `owner` | string |  | Models: an owner such as google. |
+
+#### `kaggle.info` — Kaggle page
+
+A Kaggle dataset (owner/slug, versions, licence, files with sizes), model (every framework and variation with its latest version and licence; with framework + variation also that version's files) or competition's data files. Accepts kaggle://… and kaggle.com links.
+
+*long-running (a job with progress), read-only, uses the network, works with no model open*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `ref` | string | yes | kaggle://datasets/owner/slug[@version], kaggle://models/owner/model[/framework/variation[/version]], kaggle://competitions/slug, or a kaggle.com link. |
+
+#### `kaggle.open` — Open from Kaggle
+
+Open a Kaggle model variation in the app (large files stay on Kaggle, read by range), or a dataset / competition's files in Datasets (or Datasets 3-D with view=3d); dataset files are downloaded into the app's cache first (resumable; tables over 32 MB as a preview of their first 32 MB).
+
+*long-running (a job with progress), uses the network, works with no model open*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `ref` | string | yes | kaggle://… or a kaggle.com link; a file after the slug opens only that file. |
+| `view` | one of `datasets`, `3d` |  | For datasets: datasets (default) or 3d. |
+
+#### `kaggle.download` — Keep a Kaggle copy
+
+Download a whole Kaggle dataset version, model variation version or competition's data into kagglehub's cache layout (~/.cache/kagglehub or $KAGGLEHUB_CACHE, with the .complete marker), resuming partial files. Returns the folder.
+
+*long-running (a job with progress), writes a file, uses the network, works with no model open*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `ref` | string | yes | kaggle://… or a kaggle.com link. |
 
 ### hub
 
@@ -696,6 +544,67 @@ Run the open network (tabular models: scikit-learn, XGBoost, LightGBM, CatBoost,
 |---|---|---|---|
 | `rows` | JSON |  | Rows: a list of lists of numbers. |
 | `file` | path |  | Or a CSV file of rows (a header line is skipped). |
+
+### spaces
+
+#### `spaces.tokenize` — Tokenization space: tokenize
+
+Tokenize `text` with the open language model's tokenizer and explain it: tokens (id, text, bytes), per word the BPE merges across the word in the order applied (rank, parts), the adjacent pairs left unmerged, and the lattice of vocabulary pieces matching stretches of the word with the path taken. With `compare` also the comparison model's tokenizer.
+
+*read-only*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `text` | string | yes | The text. |
+| `compare` | boolean |  | Also tokenize with the comparison model (when one is open). |
+
+#### `spaces.vocabulary` — Tokenization space: vocabulary forest
+
+An even sample of the vocabulary: per id its text, byte length, merge depth (height of its merge tree) and the rank of its last merge (lower = learned earlier = more frequent).
+
+*read-only* For: text-generation.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `count` | integer |  | How many ids (default 2000, at most 8000). |
+
+#### `spaces.embedding` — Embedding space: ask
+
+Questions about the open language model's embedding table. op=neighbours (word or id, k): nearest tokens by cosine through an HNSW index; op=analogy (a, b, c, k): nearest to a − b + c; op=direction (from, to, k): the tokens furthest along and against the direction; op=select (ids): what a set of tokens shares; op=umap (count): a 3-D UMAP of a sample; op=compare (ids): neighbour agreement with the comparison model; op=align (count): the two models' shared tokens as two clouds in one frame (the comparison model's rows turned onto this model's by the best orthogonal map); op=neuron (layer, unit): the tokens an MLP neuron's output weights promote and suppress and the tokens its input weights read; op=status: the index.
+
+*long-running (a job with progress), read-only* For: text-generation.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `op` | one of `neighbours`, `analogy`, `direction`, `select`, `umap`, `compare`, `align`, `neuron`, `status` | yes | What to ask. |
+| `word` | string |  | neighbours: a word (its first token). |
+| `id` | integer |  | neighbours: a token id. |
+| `a` | string |  | analogy: a (as in a − b + c). |
+| `b` | string |  | analogy: b. |
+| `c` | string |  | analogy: c. |
+| `from` | string |  | direction: start word. |
+| `to` | string |  | direction: end word. |
+| `ids` | list of strings |  | select / compare / umap: token ids. |
+| `layer` | integer |  | neuron: the layer. |
+| `unit` | integer |  | neuron: the MLP neuron (its index in the intermediate layer). |
+| `k` | integer |  | How many results (default 8). |
+| `count` | integer |  | umap: sample size (default 4000, at most 12000). |
+
+#### `spaces.circuits` — Model anatomy: circuits
+
+What the parts of the open language model are, from its weights. op=anatomy: per layer the mixer (attention with heads / key-value groups / rotary frequencies / window / sinks, or the recurrent kind), where the norms sit, the feed-forward kind (dense, experts, channel mix). op=heads: every head's QK and OV statistics on the direct path (copying, suppression, same-token matching, positional kernel and its peak offset, rotary bands), built once in the background. op=head (layer, head, ids): one head's QK and OV matrices over the given tokens, its positional kernel, the tokens it copies, and its Q/K/V composition with earlier and later heads. op=mlp (layer, k): the layer's MLP neurons clustered by output direction, each cluster with the tokens it promotes. op=examples (layer, unit): the neuron's strongest activations over a small built-in corpus, in context.
+
+*long-running (a job with progress), read-only* For: text-generation.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `op` | one of `anatomy`, `heads`, `head`, `mlp`, `examples` | yes | What to ask. |
+| `layer` | integer |  | head / mlp / examples: the layer. |
+| `head` | integer |  | head: the head. |
+| `unit` | integer |  | examples: the MLP neuron. |
+| `k` | integer |  | mlp: how many clusters (default 12, 4 to 16). |
+| `ids` | list of strings |  | head: token ids for the matrices (at most 24; the sample fills the rest). |
+| `text` | string |  | head: a text whose tokens to use for the matrices when no ids are given. |
 
 ### tokens
 
@@ -980,6 +889,142 @@ Open the selected (or named) tensor in the Tensors view (open model only). (View
 
 Open the selected layer in the Architecture view (open model only). (View "Architecture map": How the model is stored on disk, byte by byte.)
 
+#### `view.model_mri.scan` — Scan the weights
+
+Scan every matrix of the open model, slice by slice (embedding, then each block's q, k, v, o, gate, up, down): mean, σ, mean |w|, max |w|, outliers beyond 6σ, Frobenius norm and a pooled magnitude grid. Live, recorded. (View "Model MRI": Fly through the model's weights slice by slice in 3-D, and record the flight as a video.)
+
+*long-running (a job with progress)* For: text-generation, not-runnable.
+
+#### `view.model_mri.fly` — Fly through
+
+Move the camera first person through the stack of slices, front to back. (View "Model MRI": Fly through the model's weights slice by slice in 3-D, and record the flight as a video.)
+
+** For: text-generation, not-runnable.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `record` | boolean |  | Also save the flight as an MP4 video (macOS; saved in the recordings folder from Settings). |
+
+#### `view.model_mri.scene` — Edit the 3-D scene
+
+The MRI stack: select, isolate, colour, walk inside, orbit, spin, stats. (View "Model MRI": Fly through the model's weights slice by slice in 3-D, and record the flight as a video.)
+
+** For: text-generation, not-runnable.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `op` | one of `select`, `isolate`, `hide`, `show_all`, `pin`, `colour`, `undo`, `redo`, `walk`, `orbit`, `reset`, `spin`, `stats`, `where`, `find`, `focus`, `focus_mode`, `labels`, `step_in`, `step_out`, `back`, `view_save`, `view_go` | yes | What to do. find/focus/step_in/step_out/back/view_save/view_go navigate (find flies to the first match; focus isolates a part and what is under it, or dims the rest after focus_mode {mode: dim}; pin also adds to the pin board). |
+| `rule` | string |  | Rule-based selection (all terms hold): kind=, layer>=, unit=, token<, value>, label~text, id=. |
+| `id` | string |  | One part's id. |
+| `mode` | one of `isolate`, `dim`, `all`, `hover`, `off` |  | focus_mode: isolate (hide the rest) or dim (keep the rest, dimmed). labels: all, hover (only the hovered part and the selected / pinned / focused ones) or off. |
+| `legend` | boolean |  | labels: show the room legend. |
+| `add` | boolean |  | select: add to the selection. |
+| `by` | string |  | colour: scene, kind, value or layer. |
+| `yaw` | number |  | orbit. |
+| `pitch` | number |  | orbit. |
+| `dist` | number |  | orbit distance. |
+| `x` | number |  | walk. |
+| `y` | number |  | walk. |
+| `z` | number |  | walk. |
+| `rate` | number |  | spin: radians per second (0 stops). |
+| `query` | string |  | find: text in a part's label, id or details. |
+| `name` | string |  | view_save / view_go: viewpoint name. |
+
+#### `view.math.select` — Show a block's equations
+
+Choose the block (layer, or -1 for embedding / output parts by index) and equation shown; sets the Workspace layer. Returns the equations with their symbols linked to tensors. (View "Math": The real equations of every block, with the model's own numbers.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `block` | integer |  | Block index in the derivation (0 = embedding, 1.. = layers, last = output). |
+| `equation` | integer |  | Equation index within the block. |
+| `symbol` | string |  | A symbol id to select (its tensor becomes the Workspace tensor). |
+
+#### `view.math.tab` — Switch the Math tab
+
+Show formulas, the step-through, whole-model maths, paradigm lessons, the physics fixtures, the live lab or the variant / family cards. (View "Math": The real equations of every block, with the model's own numbers.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `tab` | one of `formulas`, `step`, `whole`, `paradigms`, `physics`, `lab`, `variants` | yes | Which tab. |
+
+#### `view.math.lab` — Set the live lab
+
+Choose the live-lab panel and what-if values; they re-run live. Returns the lab state. (View "Math": The real equations of every block, with the model's own numbers.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `panel` | one of `whatif`, `training`, `record`, `story` |  | Panel. |
+| `temperature` | number (0.05–2.5) |  | Sampling temperature. |
+| `top_k` | integer (0–40) |  | Top-k (0 = all). |
+| `log_eps` | number (-12–1) |  | log10 of the norm epsilon. |
+| `nudge` | number (-8–8) |  | Residual nudge α. |
+| `unit` | integer |  | Residual direction. |
+| `step` | integer |  | Training step shown (sets the shared clock). |
+
+#### `view.math.code` — Show a formula's code
+
+Open the read-only source view for a reference such as 'crates/engine/src/ops.rs Norm::apply'; returns file:line. (View "Math": The real equations of every block, with the model's own numbers.)
+
+*read-only*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `reference` | string | yes | File path and function. |
+
+#### `view.math.level` — Explanation depth
+
+Explanations at beginner, intermediate or expert depth. (View "Math": The real equations of every block, with the model's own numbers.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `level` | one of `beginner`, `intermediate`, `expert` | yes | Depth. |
+
+#### `view.math.step` — Step through a block on a real input
+
+Walk the chosen layer at a token on the Workspace prompt with the derived equations, checked stage by stage against the engine; returns every stage's values and the engine difference. (View "Math": The real equations of every block, with the model's own numbers.)
+
+*long-running (a job with progress)* For: text-generation.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `layer` | integer |  | Layer, from 0. |
+| `token` | integer |  | Token position, from 0. |
+
+#### `view.math.get` — Get the current maths and values
+
+Return the derivation (every equation in LaTeX with symbols, tensors, shapes, papers, explanations), the step-through values, the clock and whole-model numbers, for follow-up questions. (View "Math": The real equations of every block, with the model's own numbers.)
+
+*read-only*
+
+#### `view.math.temperature` — Set the softmax temperature
+
+Set the temperature of the live softmax in the step-through (0.1-4). (View "Math": The real equations of every block, with the model's own numbers.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `value` | number (0.1–4) | yes | Temperature. |
+
+#### `view.math.play` — Play through the tokens
+
+Start or stop stepping through every token in turn (the shared clock). (View "Math": The real equations of every block, with the model's own numbers.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `on` | boolean | yes | Play or pause. |
+
+#### `view.math.export` — Export the maths
+
+Write the derivation and the current step-through as LaTeX, Markdown or a Jupyter notebook. (View "Math": The real equations of every block, with the model's own numbers.)
+
+*writes a file*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `format` | one of `latex`, `markdown`, `notebook` | yes | Format. |
+| `path` | path | yes | Where to write the file. |
+| `overwrite` | boolean |  | Replace an existing file. |
+
 #### `view.health.check` — Check every tensor
 
 Read every weight tensor once: broken values (NaN/Inf), empty or dead tensors, extreme outliers, and measures per layer. (View "Health": Checks every tensor for broken values, dead weights and outliers, and charts them layer by layer.)
@@ -1021,6 +1066,74 @@ Switch the Health view between the tensor report and the weight spectra. (View "
 Singular-value spectra of every weight matrix: power-law alpha of the eigenvalue tail, stable rank, eigenvalues outside the Marchenko–Pastur bulk (spikes), per layer. (View "Health": Checks every tensor for broken values, dead weights and outliers, and charts them layer by layer.)
 
 *long-running (a job with progress)*
+
+#### `view.trust.scan` — Scan again
+
+Run the safety scan again over the model's files (pickles walked opcode by opcode, never executed; Keras Lambda layers; custom code; chat templates; safetensors headers) and re-read the provenance card. (View "Trust": Is it safe to load, where it comes from, what the licence allows, file fingerprints, and a report to share.)
+
+*long-running (a job with progress)*
+
+#### `view.trust.tab` — Choose a tab
+
+Show the safety findings, the provenance and licence card, or the file fingerprints. (View "Trust": Is it safe to load, where it comes from, what the licence allows, file fingerprints, and a report to share.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `tab` | one of `safety`, `provenance`, `fingerprints` | yes | Which tab. |
+
+#### `view.trust.fingerprints` — Compute fingerprints
+
+Compute the SHA-256 of every model file (streamed; the list fills in as each file finishes). Compare with the Hub's LFS hashes or a publisher's checksums. (View "Trust": Is it safe to load, where it comes from, what the licence allows, file fingerprints, and a report to share.)
+
+*long-running (a job with progress)*
+
+#### `view.trust.report` — Export report
+
+Write a shareable, self-contained HTML report (summary, safety scan, provenance and licence, fingerprints) in the app's language; print it to PDF from a browser. (View "Trust": Is it safe to load, where it comes from, what the licence allows, file fingerprints, and a report to share.)
+
+*writes a file*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `file` | path | yes | Where to write it (.html). |
+| `fingerprints` | boolean |  | Compute SHA-256 fingerprints first if they are missing (reads every file). |
+| `overwrite` | boolean |  | Replace the file when it exists. |
+
+#### `view.trust.read` — Read the trust card
+
+The safety scan, the provenance and licence card and the fingerprints, as data. (View "Trust": Is it safe to load, where it comes from, what the licence allows, file fingerprints, and a report to share.)
+
+*read-only*
+
+#### `view.model_card.make` — Make the model card
+
+Build the honest model card for the open model: identity and licence from its files, size measured from the weights, every result ModelDive has recorded for it, the README's benchmark claims set against measurements, the sections a card should have and does not, and a running-cost estimate. Every line is marked measured / from the files / claimed / missing. (View "Model card": An honest model card: what was measured, what the files say, what is only claimed and what is missing.)
+
+*read-only*
+
+#### `view.model_card.save` — Save the model card
+
+Write the card as Markdown. (View "Model card": An honest model card: what was measured, what the files say, what is only claimed and what is missing.)
+
+*writes a file*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `path` | path | yes | Where to write the .md file. |
+
+#### `view.deploy.context` — Choose the context length
+
+The context the KV cache is sized for. (View "Deploy": Which precision fits a phone, a laptop, a Mac, a GPU or a server, how fast it could answer there, and what to run it with.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `tokens` | one of `4096`, `16384`, `32768`, `131072` | yes | Context length in tokens. |
+
+#### `view.deploy.read` — Read the deployment advice
+
+For each class of machine: the best precision that fits, memory, a bandwidth speed ceiling and suggested runtimes, as data. (View "Deploy": Which precision fits a phone, a laptop, a Mac, a GPU or a server, how fast it could answer there, and what to run it with.)
+
+*read-only*
 
 #### `view.experts.compare` — Compare the experts
 
@@ -1118,6 +1231,130 @@ The token ids of the text shown (what Copy ids copies). (View "Tokenizer": How t
 
 *read-only*
 
+#### `view.embedding_space.map` — Map the embedding space
+
+Fit principal axes on the embedding table, place every token (20 coordinates, 16 k-means clusters), and trace `prompt` through the layers. Live, recorded. (View "Embedding space": Fly through every token of the vocabulary as a 3-D galaxy, with your prompt's path through the layers.)
+
+*long-running (a job with progress)* For: text-generation, not-runnable.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `prompt` | string |  | Prompt whose tokens are lit with their layer-by-layer path. |
+| `points` | integer |  | How many tokens to draw (default 30000; up to the whole vocabulary). |
+
+#### `view.embedding_space.find` — Find a word
+
+Light a word's token and its 12 nearest neighbours by cosine over the whole embedding table, and fly the camera to it. (View "Embedding space": Fly through every token of the vocabulary as a 3-D galaxy, with your prompt's path through the layers.)
+
+** For: text-generation, not-runnable.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `word` | string | yes | The word. |
+
+#### `view.embedding_space.analogy` — Analogy
+
+a − b + c: the 5 nearest tokens to the vector, drawn as arrows. (View "Embedding space": Fly through every token of the vocabulary as a 3-D galaxy, with your prompt's path through the layers.)
+
+** For: text-generation, not-runnable.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `a` | string | yes | e.g. king |
+| `b` | string | yes | e.g. man |
+| `c` | string | yes | e.g. woman |
+
+#### `view.embedding_space.layout` — Layout
+
+Lay the galaxy out by the first three PCA axes or by UMAP (fitted on 6000 tokens, the rest placed through an HNSW index); reports neighbours kept for both. (View "Embedding space": Fly through every token of the vocabulary as a 3-D galaxy, with your prompt's path through the layers.)
+
+*long-running (a job with progress)* For: text-generation, not-runnable.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `kind` | one of `pca`, `umap` | yes | pca or umap |
+
+#### `view.embedding_space.steer` — Steer and re-run
+
+Add (row(toward) − row(away)) × strength residual norms after `layer` and re-run the prompt; the steered trail and its next token are drawn beside the plain one. (View "Embedding space": Fly through every token of the vocabulary as a 3-D galaxy, with your prompt's path through the layers.)
+
+*long-running (a job with progress)* For: text-generation, not-runnable.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `toward` | string | yes | e.g. queen |
+| `away` | string | yes | e.g. king |
+| `layer` | integer |  | Layer (default 8). |
+| `strength` | number |  | Residual norms (default 4). |
+
+#### `view.embedding_space.compare` — Compare with a second model
+
+Fit the first loaded extra session's embedding galaxy and align it to this one by orthogonal Procrustes over the shared token ids. (View "Embedding space": Fly through every token of the vocabulary as a 3-D galaxy, with your prompt's path through the layers.)
+
+*long-running (a job with progress)* For: text-generation, not-runnable.
+
+#### `view.embedding_space.scene` — Edit the 3-D scene
+
+The galaxy: select, isolate, colour, walk inside, orbit, spin, stats. (View "Embedding space": Fly through every token of the vocabulary as a 3-D galaxy, with your prompt's path through the layers.)
+
+** For: text-generation, not-runnable.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `op` | one of `select`, `isolate`, `hide`, `show_all`, `pin`, `colour`, `undo`, `redo`, `walk`, `orbit`, `reset`, `spin`, `stats`, `where`, `find`, `focus`, `focus_mode`, `labels`, `step_in`, `step_out`, `back`, `view_save`, `view_go` | yes | What to do. find/focus/step_in/step_out/back/view_save/view_go navigate (find flies to the first match; focus isolates a part and what is under it, or dims the rest after focus_mode {mode: dim}; pin also adds to the pin board). |
+| `rule` | string |  | Rule-based selection (all terms hold): kind=, layer>=, unit=, token<, value>, label~text, id=. |
+| `id` | string |  | One part's id. |
+| `mode` | one of `isolate`, `dim`, `all`, `hover`, `off` |  | focus_mode: isolate (hide the rest) or dim (keep the rest, dimmed). labels: all, hover (only the hovered part and the selected / pinned / focused ones) or off. |
+| `legend` | boolean |  | labels: show the room legend. |
+| `add` | boolean |  | select: add to the selection. |
+| `by` | string |  | colour: scene, kind, value or layer. |
+| `yaw` | number |  | orbit. |
+| `pitch` | number |  | orbit. |
+| `dist` | number |  | orbit distance. |
+| `x` | number |  | walk. |
+| `y` | number |  | walk. |
+| `z` | number |  | walk. |
+| `rate` | number |  | spin: radians per second (0 stops). |
+| `query` | string |  | find: text in a part's label, id or details. |
+| `name` | string |  | view_save / view_go: viewpoint name. |
+
+#### `view.tokenization_space.tokenize` — Tokenize the text
+
+Show `text` as bytes, merge trees, token ids and embedding rows in 3-D (and the comparison model's tokenizer in front when one is open). (View "Tokenization space": Walk through how text becomes bytes, merges, token ids and embedding rows, live as you type.)
+
+** For: text-generation, text-to-text, text-encoder, not-runnable.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `text` | string | yes | The text. |
+| `chat` | boolean |  | Wrap it in the model's chat template first. |
+| `forest` | integer |  | How many vocabulary entries the background forest shows (default 1500). |
+
+#### `view.tokenization_space.scene` — Edit the 3-D scene
+
+The tokenization structure: select, isolate, colour, walk inside, orbit, spin, stats. (View "Tokenization space": Walk through how text becomes bytes, merges, token ids and embedding rows, live as you type.)
+
+** For: text-generation, text-to-text, text-encoder, not-runnable.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `op` | one of `select`, `isolate`, `hide`, `show_all`, `pin`, `colour`, `undo`, `redo`, `walk`, `orbit`, `reset`, `spin`, `stats`, `where`, `find`, `focus`, `focus_mode`, `labels`, `step_in`, `step_out`, `back`, `view_save`, `view_go` | yes | What to do. find/focus/step_in/step_out/back/view_save/view_go navigate (find flies to the first match; focus isolates a part and what is under it, or dims the rest after focus_mode {mode: dim}; pin also adds to the pin board). |
+| `rule` | string |  | Rule-based selection (all terms hold): kind=, layer>=, unit=, token<, value>, label~text, id=. |
+| `id` | string |  | One part's id. |
+| `mode` | one of `isolate`, `dim`, `all`, `hover`, `off` |  | focus_mode: isolate (hide the rest) or dim (keep the rest, dimmed). labels: all, hover (only the hovered part and the selected / pinned / focused ones) or off. |
+| `legend` | boolean |  | labels: show the room legend. |
+| `add` | boolean |  | select: add to the selection. |
+| `by` | string |  | colour: scene, kind, value or layer. |
+| `yaw` | number |  | orbit. |
+| `pitch` | number |  | orbit. |
+| `dist` | number |  | orbit distance. |
+| `x` | number |  | walk. |
+| `y` | number |  | walk. |
+| `z` | number |  | walk. |
+| `rate` | number |  | spin: radians per second (0 stops). |
+| `query` | string |  | find: text in a part's label, id or details. |
+| `name` | string |  | view_save / view_go: viewpoint name. |
+
 #### `view.tutorial.glossary` — Show the glossary
 
 Show the Tutorial's glossary of terms. (View "Tutorial": An animated course about the open model, built from its own numbers, with a glossary of every term.)
@@ -1138,6 +1375,25 @@ Show one glossary term's card. (View "Tutorial": An animated course about the op
 |---|---|---|---|
 | `name` | string | yes | The term's id or name, e.g. attention or logit lens. |
 
+#### `view.explain_this_screen.explain` — Explain a screen
+
+Explain a view for an audience, from its own description, what it shows now and the glossary words in them (the app-level call views.explain does the same without switching here). (View "Explain this screen": Any screen of the app explained for a newcomer, a student or an expert, from what the screen itself says and shows.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `view` | string |  | View name, e.g. Attention (default: the view shown before this one). |
+| `audience` | one of `newcomer`, `student`, `expert` |  | Who it is for. |
+
+#### `view.guided_investigations.investigate` — Run an investigation
+
+Run one of the guided investigations step by step through the catalog: origin (fingerprint, relatives on this computer, model card), memorisation (memorisation and personal-data probes, model card), concept (probes at every layer, then the Math view's statistics), cost (cost and carbon, model card). Each step's answer is summarised; the run goes to the results history (kind investigation). (View "Guided investigations": A question about the open model answered step by step: each step runs a real measurement in another view and shows what it found.)
+
+*long-running (a job with progress)* For: text-generation.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `investigation` | one of `origin`, `memorisation`, `concept`, `cost` |  | Which one. |
+
 #### `view.live.run` — Run the prompt live
 
 Run a prompt in the Live view so the user can watch the model work, token by token (or step by step for diffusion and contrastive models). (View "Live": Watch the model think in real time: where each token lives, what it attends to, what every layer guesses.)
@@ -1148,10 +1404,11 @@ Run a prompt in the Live view so the user can watch the model work, token by tok
 |---|---|---|---|
 | `prompt` | string |  | The prompt. |
 | `seed` | integer (0–9000000000000000) |  | GAN and flow models: the seed whose sample to replay. |
+| `file` | path |  | Speech models (wav2vec 2.0, HuBERT, Whisper): the recording to hear (default: the shared one). |
 
 #### `view.live.options` — Set Live's options
 
-Language models in Live: the sampling temperature and how many layers' guesses (logit lens) to show — 0 off, 1 some, 2 every layer. Applies to the next run. (View "Live": Watch the model think in real time: where each token lives, what it attends to, what every layer guesses.)
+Language models in Live: the sampling temperature, how many layers' guesses (logit lens) to show — 0 off, 1 some, 2 every layer — how many MLP neurons to keep per token and layer (with raw K/V and direct logit attribution; 0 = off, bounded memory), and what the headset colours by. Applies to the next run. (View "Live": Watch the model think in real time: where each token lives, what it attends to, what every layer guesses.)
 
 ** For: text-generation, text-to-text, speech-to-text, vision, image-generation, rl-policy, time-series, graph, generative, not-runnable.
 
@@ -1159,6 +1416,9 @@ Language models in Live: the sampling temperature and how many layers' guesses (
 |---|---|---|---|
 | `temperature` | number |  | 0 to 1.5. |
 | `guesses` | integer (0–2) |  | 0 off, 1 some, 2 every layer. |
+| `neurons` | integer |  | Top-k neurons kept per token and layer, 0 to 256 (default 16). |
+| `colour` | string |  | default, activation, dla, gradient, quant or kv. |
+| `chat` | boolean |  | Wrap the prompt in the chat template (default on); off = plain completion. |
 
 #### `view.live.stop` — Stop the run
 
@@ -1177,6 +1437,62 @@ Time-series forecasters: forecast the series (a CSV or the built-in example) and
 | `seed` | integer |  | Sampling seed. |
 | `file` | path |  | A CSV to forecast (optional). |
 
+#### `view.live.intervene` — Intervene and re-run
+
+Language models in Live: change one part and run the prompt again so the flow and the answer can be compared (the unchanged answer is shown beside it) — silence a head (part=head, layer + head), scale a head's output (part=head_scale, layer + head + scale), silence a layer's attention or MLP block (part=attention|mlp), add to one MLP neuron (part=neuron, layer + unit + scale), steer one residual channel (part=channel, layer + unit + scale), steer along a residual direction made from words (part=direction, layer + toward/away + scale), or patch the residual from another prompt's run after a layer (part=patch, layer + source; at the positions where the two prompts' tokens differ when they have the same length, else the last position). clear=true removes every intervention. (View "Live": Watch the model think in real time: where each token lives, what it attends to, what every layer guesses.)
+
+** For: text-generation.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `layer` | integer |  | Layer. |
+| `head` | integer |  | Head (part=head, head_scale). |
+| `part` | string |  | head, head_scale, attention, mlp, neuron, channel, direction or patch. |
+| `unit` | integer |  | Neuron (part=neuron) or channel (part=channel). |
+| `scale` | number |  | Head scale, amount added to the neuron/channel, or direction strength. |
+| `toward` | string |  | part=direction: a word to steer toward. |
+| `away` | string |  | part=direction: a word to steer away from. |
+| `source` | string |  | part=patch: the other run's prompt. |
+| `clear` | boolean |  | Remove every intervention first. |
+
+#### `view.live.gradient` — Gradient for this token
+
+Language models in Live: one backward pass for the chosen token's logit — the gradient at every layer's residual stream (and gradient × activation per channel), shown in the Neurons style and as a colour-by in the headset. (View "Live": Watch the model think in real time: where each token lives, what it attends to, what every layer guesses.)
+
+** For: text-generation.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `token` | integer |  | Token index (default: the one on stage). |
+
+#### `view.live.quant` — Measure quantisation error
+
+Language models in Live: the simulated 4-bit (blocks of 32) round-trip error of every layer's weights, per layer and per weight block (colour-by quant in the headset). (View "Live": Watch the model think in real time: where each token lives, what it attends to, what every layer guesses.)
+
+** For: text-generation.
+
+#### `view.live.scene` — Edit the 3-D scene
+
+Live's Scene style (the real-data 3-D scene, also the headset's): op=select (rule like `kind=head layer>=3 layer<=5 label~attn`, or id; add=true extends), isolate, hide, show_all, pin, colour (by=scene|kind|value|layer), undo, redo, walk (first person; id or x,y,z), orbit (yaw, pitch, dist, id), reset, ablate / steer (scale) / patch (source) on the selection — these re-run the model and the scene morphs — and stats (measured frame time, parts drawn, click-to-feedback latency). (View "Live": Watch the model think in real time: where each token lives, what it attends to, what every layer guesses.)
+
+** For: text-generation, text-to-text, speech-to-text, vision, image-generation, rl-policy, time-series, graph, generative, not-runnable.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `op` | one of `select`, `isolate`, `hide`, `show_all`, `pin`, `colour`, `undo`, `redo`, `walk`, `orbit`, `reset`, `ablate`, `steer`, `patch`, `stats` | yes | What to do. |
+| `rule` | string |  | Rule-based selection (all terms hold): kind=, layer>=, head=, token<, unit=, value>, label~text, id=. |
+| `id` | string |  | One part's id. |
+| `add` | boolean |  | select: add to the selection. |
+| `by` | string |  | colour: scene, kind, value or layer. |
+| `scale` | number |  | steer: amount added to the neuron (default 4). |
+| `source` | string |  | patch: the other run's prompt. |
+| `yaw` | number |  | orbit. |
+| `pitch` | number |  | orbit. |
+| `dist` | number |  | orbit distance. |
+| `x` | number |  | walk. |
+| `y` | number |  | walk. |
+| `z` | number |  | walk. |
+
 #### `view.live.episode` — Run an episode
 
 RL policies: run one seeded episode in a built-in environment (CartPole-v1, MountainCar-v0, Pendulum-v1, Acrobot-v1, GridWorld-5x5) and replay it. (View "Live": Watch the model think in real time: where each token lives, what it attends to, what every layer guesses.)
@@ -1187,6 +1503,21 @@ RL policies: run one seeded episode in a built-in environment (CartPole-v1, Moun
 |---|---|---|---|
 | `env` | string |  | Environment id; default: the one the policy fits. |
 | `seed` | integer |  | Reset seed (Gymnasium-exact). |
+
+#### `view.live.cell` — Run CellGemma single-cell perturbation live
+
+Switch Live into CellGemma mode (Context + Perturbation → Residual Response → Diff. Expression / Perturbation Effects / Obs. vs. Pred.), optionally set context, perturbation kind/name/SMILES and Stage 2 ExpressionDecoder, and run live generation. (View "Live": Watch the model think in real time: where each token lives, what it attends to, what every layer guesses.)
+
+** For: text-generation.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `context` | one of `clinical_tme`, `primary_cells`, `cell_lines` |  | Cellular context. |
+| `kind` | one of `chemical`, `cytokines`, `clinical`, `genetic` |  | Perturbation modality. |
+| `perturbation` | string |  | Drug, cytokine, therapy or CRISPR target name. |
+| `smiles` | string |  | Optional SMILES or target descriptor. |
+| `decoder` | string |  | Optional Stage 2 ExpressionDecoder dataset name (or 'none'). |
+| `run` | boolean |  | Start live generation immediately (default true). |
 
 #### `view.encode.run` — Encode
 
@@ -1339,6 +1670,8 @@ Play (or stop) the last synthesis with the system player. (View "Speak": Turn te
 
 Write the last synthesis to a 16-bit WAV file. (View "Speak": Turn text into speech and see how the voice is made: durations, the decoder's input, the waveform and its spectrogram.)
 
+*writes a file*
+
 | argument | type | required | description |
 |---|---|---|---|
 | `file` | path | yes | Where to write it (.wav). |
@@ -1396,7 +1729,7 @@ Select the forecast step whose distribution and attention Look inside shows. (Vi
 
 Write step, time, mean, median and the 5/10/90/95 quantiles to a CSV file. (View "Forecast": Forecast a time series from a CSV: a quantile fan over the history, each step's distribution, and what the model read.)
 
-** For: time-series.
+*writes a file* For: time-series.
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -1595,6 +1928,20 @@ Vision-language models: look inside the last answer — attention from the answe
 | `global` | boolean |  | Show the global image's tokens (SmolVLM tiles, LLaVA-NeXT). |
 | `run` | boolean |  | Occlusion: start the run (default true). |
 
+#### `view.see.look` — Ask a patch or the class token
+
+Image transformers (ViT, DeiT, DINOv2…): choose whose attention is shown — a patch (row, col) or the class token — and one head or all of them, then look at the picture again. (View "See": Show the model a picture and watch each layer: which patches it attends to, and how its features grow.)
+
+** For: vision.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `row` | integer |  | Patch row. |
+| `col` | integer |  | Patch column. |
+| `class` | boolean |  | Ask the class token instead of a patch. |
+| `head` | integer |  | One head (−1 = all heads averaged). |
+| `file` | path |  | The picture. |
+
 #### `view.see.picture` — Attach a picture
 
 Vision-language models: attach a picture to the next question. (View "See": Show the model a picture and watch each layer: which patches it attends to, and how its features grow.)
@@ -1708,7 +2055,7 @@ Options for the cross-attention maps of the next picture. (View "Generate": Draw
 
 Start or stop recording a video of the picture forming (it also stops when the picture is done). (View "Generate": Draw a picture from a prompt and watch it form from noise, step by step, with the words each region listened to.)
 
-** For: image-generation, generative.
+*writes a file* For: image-generation, generative.
 
 #### `view.generate.sample` — Sample from the GAN or flow
 
@@ -1864,6 +2211,145 @@ The last score and each token's surprise, as data. (View "Perplexity": How surpr
 
 *read-only* For: text-generation, not-runnable.
 
+#### `view.calibration.analyse` — Analyse predictions
+
+Read a predictions file (CSV/TSV: a label column and one probability column for binary or one per class; JSON lines {label, probs|logits|prob}; optional group column) and compute reliability, ECE/MCE (torchmetrics' equal-width bins), Brier and NLL (as sklearn), a fitted temperature, bootstrap 95% intervals, per-group scores and the most confident mistakes. (View "Calibration": Whether a classifier's confidence can be trusted, from a file of its predictions: reliability diagram, ECE, Brier, temperature scaling, slices and confident mistakes.)
+
+*long-running (a job with progress)*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `file` | path | yes | The predictions file. |
+| `bins` | integer |  | Confidence bins (default 15, as torchmetrics). |
+
+#### `view.calibration.tab` — Choose a tab
+
+Show the reliability diagram, the per-slice table or the confident mistakes. (View "Calibration": Whether a classifier's confidence can be trusted, from a file of its predictions: reliability diagram, ECE, Brier, temperature scaling, slices and confident mistakes.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `tab` | one of `reliability`, `slices`, `mistakes` | yes | Which tab. |
+
+#### `view.calibration.scaled` — Show after temperature scaling
+
+Draw the reliability diagram before or after temperature scaling. (View "Calibration": Whether a classifier's confidence can be trusted, from a file of its predictions: reliability diagram, ECE, Brier, temperature scaling, slices and confident mistakes.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `on` | boolean | yes | After (true) or before (false). |
+
+#### `view.calibration.read` — Read the calibration
+
+The last analysis, as data. (View "Calibration": Whether a classifier's confidence can be trusted, from a file of its predictions: reliability diagram, ECE, Brier, temperature scaling, slices and confident mistakes.)
+
+*read-only*
+
+#### `view.eval.run` — Run the eval
+
+Run the open model and every loaded model session (unless excluded) over an eval set: JSON lines/JSON/CSV rows with prompt + choices + answer (multiple choice by log-likelihood), prompt + label (classification over the label set), prompt + answer(s) (greedy generation, exact and contains match) or text (perplexity). Extra scalar fields become metadata for slicing. Each model's run goes to the results history; classification/choice also writes a predictions file for Calibration. (View "Eval": Run the open model and loaded sessions over your own eval set: classification, multiple choice, exact match or perplexity, live.)
+
+*long-running (a job with progress)* For: text-generation, not-runnable.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `file` | path | yes | The eval set. |
+| `task` | one of `auto`, `classify`, `choice`, `match`, `perplexity` |  | Task (default auto: guessed from the fields). |
+| `limit` | integer |  | First N rows (default 200, 0 = all). |
+| `max_tokens` | integer |  | Tokens to generate for exact match (default 32). |
+| `exclude` | string |  | Comma-separated model names to leave out. |
+
+#### `view.eval.stop` — Stop the eval
+
+Stop the running eval (finished models keep their records). (View "Eval": Run the open model and loaded sessions over your own eval set: classification, multiple choice, exact match or perplexity, live.)
+
+** For: text-generation, not-runnable.
+
+#### `view.eval.calibration` — Open in Calibration
+
+Open the last run's predictions (first model) in Calibration. (View "Eval": Run the open model and loaded sessions over your own eval set: classification, multiple choice, exact match or perplexity, live.)
+
+** For: text-generation, not-runnable.
+
+#### `view.eval.failures` — Explore failures
+
+Open the last run in the failure explorer. (View "Eval": Run the open model and loaded sessions over your own eval set: classification, multiple choice, exact match or perplexity, live.)
+
+** For: text-generation, not-runnable.
+
+#### `view.eval.read` — Read the eval
+
+Scores so far and the finished run, as data. (View "Eval": Run the open model and loaded sessions over your own eval set: classification, multiple choice, exact match or perplexity, live.)
+
+*read-only* For: text-generation, not-runnable.
+
+#### `view.failures.open` — Open an eval run
+
+Open an eval run's examples (a results-history id from Eval, or a rows .jsonl file; empty = the latest run). (View "Failures": Where an eval run goes wrong: failure clusters, accuracy by slice, nearest examples and one example at a time.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `run` | string |  | Record id or rows file. |
+| `row` | integer |  | Example to select (0-based). |
+
+#### `view.failures.tab` — Choose a tab
+
+Show the failure clusters, the slices or the example table. (View "Failures": Where an eval run goes wrong: failure clusters, accuracy by slice, nearest examples and one example at a time.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `tab` | one of `clusters`, `slices`, `examples` | yes | Which tab. |
+
+#### `view.failures.select` — Select an example
+
+Select an example: its probabilities, metadata and nearest examples. (View "Failures": Where an eval run goes wrong: failure clusters, accuracy by slice, nearest examples and one example at a time.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `row` | integer | yes | Example (0-based). |
+
+#### `view.failures.cluster` — Show a cluster
+
+Show only one failure cluster's examples (-1: all). (View "Failures": Where an eval run goes wrong: failure clusters, accuracy by slice, nearest examples and one example at a time.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `cluster` | integer | yes | Cluster number (0-based, largest first). |
+
+#### `view.failures.read` — Read the failures
+
+The analysis, as data. (View "Failures": Where an eval run goes wrong: failure clusters, accuracy by slice, nearest examples and one example at a time.)
+
+*read-only*
+
+#### `view.profiler.run` — Profile the model
+
+Time one forward pass layer by layer: prompt processing of N tokens and M single-token steps (mean), per layer split into token mixer / feed-forward / rest, with weight bytes, KV cache and bandwidth per layer; then the speed bench on the same sizes for comparison. The run goes to the results history (kind profile). (View "Profiler": Time and memory of every layer of the engine, as a flame chart, checked against the speed bench.)
+
+*long-running (a job with progress)* For: text-generation, not-runnable.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `prompt` | integer |  | Prompt tokens (default 128). |
+| `generate` | integer |  | Generated tokens to average (default 16). |
+| `bench` | boolean |  | Also run the speed bench (default true). |
+| `model` | string |  | Model name (default the open model; any loaded session). |
+
+#### `view.profiler.phase` — Choose a pass
+
+Show the flame chart of one new token or of the prompt. (View "Profiler": Time and memory of every layer of the engine, as a flame chart, checked against the speed bench.)
+
+** For: text-generation, not-runnable.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `phase` | one of `decode`, `prefill` | yes | Which pass. |
+
+#### `view.profiler.read` — Read the profile
+
+The last profile, as data. (View "Profiler": Time and memory of every layer of the engine, as a flame chart, checked against the speed bench.)
+
+*read-only* For: text-generation, not-runnable.
+
 #### `view.serve.tab` — Show a Serve tab
 
 Show one Serve tab: capabilities, calls (the audit log), clients (configuration snippets), tokens (client tokens) or openai. (View "Serve": Serve the open model (OpenAI API) and the whole app (HTTP API and MCP) on this computer, for other apps, scripts and agents.)
@@ -1915,6 +2401,22 @@ Turn the local server (OpenAI routes, HTTP API, MCP) on or off, optionally on an
 | `on` | boolean | yes | On or off. |
 | `port` | integer (1024–65535) |  | The port. |
 
+#### `view.watch_mode.start` — Start watching
+
+Watch a file or folder (polled; folders walked, hidden entries skipped) and run a view's action through the catalog once now and again whenever it changes. Changes made while the action runs do not retrigger it. (View "Watch mode": Watch a file or folder and re-run any screen's action when it changes.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `path` | path | yes | File or folder to watch. |
+| `view` | string | yes | View name, e.g. Model card. |
+| `action` | string | yes | That view's action, e.g. make. |
+| `args` | JSON |  | Arguments for the action (JSON object). |
+| `every` | number |  | Seconds between checks (default 2, at least 0.5). |
+
+#### `view.watch_mode.stop` — Stop watching
+
+Stop the watcher; a running action finishes, no further changes trigger it. (View "Watch mode": Watch a file or folder and re-run any screen's action when it changes.)
+
 #### `view.headset.switch` — Turn headset mode on or off
 
 Turn headset mode on or off: the app serves its WebXR page on the local network (HTTPS) and on this computer (HTTP, also over a USB cable with adb reverse), announces itself over mDNS, and streams the current view's 3-D scene and the selection to every paired headset or browser. (View "Headset": Walk inside the model in a VR or AR headset (Meta Quest, Vision Pro, Android XR, Pico, PC VR) or a second browser, in step with this window.)
@@ -1929,9 +2431,33 @@ Turn headset mode on or off: the app serves its WebXR page on the local network 
 | `https` | boolean |  | Serve the network side over HTTPS with a locally made certificate (WebXR needs a secure context). |
 | `network` | boolean |  | Listen on the local network at all (off: this computer and USB only). |
 
+#### `view.headset.labels` — Labels in 3-D
+
+Text on the parts of 3-D scenes, on the desktop and in every headset or browser page: all (every label that fits), hover (only the part pointed at, chosen, pinned or in focus) or off. Without `mode`, says which is in effect. (View "Headset": Walk inside the model in a VR or AR headset (Meta Quest, Vision Pro, Android XR, Pico, PC VR) or a second browser, in step with this window.)
+
+*works with no model open*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `mode` | one of `all`, `hover`, `off`, `next` |  | The mode (next = cycle). |
+
+#### `view.headset.rooms` — Manage saved AR rooms
+
+Saved AR room layouts (where each model sits in a real room, scale, turn, locks, shelf, anchor handle): list them, or delete, rename, undo the last save, export to a file or import from one. (View "Headset": Walk inside the model in a VR or AR headset (Meta Quest, Vision Pro, Android XR, Pico, PC VR) or a second browser, in step with this window.)
+
+*works with no model open*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `op` | string |  | list (default), delete, rename, undo, export or import. |
+| `name` | string |  | The room. |
+| `to` | string |  | New name (rename). |
+| `file` | path |  | File to export to or import from. |
+| `overwrite` | boolean |  | Export over a file that exists. |
+
 #### `view.headset.new_code` — Make a new pairing code
 
-Make a new pairing code and QR link (the old one stops working). Codes also expire after ten minutes and after five wrong tries. (View "Headset": Walk inside the model in a VR or AR headset (Meta Quest, Vision Pro, Android XR, Pico, PC VR) or a second browser, in step with this window.)
+Make a new pairing code and QR link (the old one stops working). A code also expires after ten minutes and after five wrong tries (the QR link lasts the ten minutes). (View "Headset": Walk inside the model in a VR or AR headset (Meta Quest, Vision Pro, Android XR, Pico, PC VR) or a second browser, in step with this window.)
 
 *works with no model open*
 
@@ -1947,7 +2473,82 @@ Remove a paired headset: its token is revoked and it is disconnected within seco
 
 #### `view.headset.status` — Headset status
 
-Headset mode in words and data: links (URLs per network interface, USB devices and forwarding, mDNS, RDMA), the pairing code, connected viewers with link, latency and frame rate, and paired devices. (View "Headset": Walk inside the model in a VR or AR headset (Meta Quest, Vision Pro, Android XR, Pico, PC VR) or a second browser, in step with this window.)
+Headset mode in words and data: links (URLs per network interface, USB devices and forwarding, mDNS, RDMA), connected viewers with link, latency and frame rate, and paired devices. The pairing code itself is in the data (running.pair_code) only for callers that hold the modify and run scopes. (View "Headset": Walk inside the model in a VR or AR headset (Meta Quest, Vision Pro, Android XR, Pico, PC VR) or a second browser, in step with this window.)
+
+*read-only, works with no model open*
+
+#### `view.models.add` — Add a model
+
+Add a model session beside the open model: its memory need is estimated first (weights + 2,048-token KV cache); it loads at once when it fits, waits in a queue when the models already loaded leave too little, or is refused with the reason when it can never fit. (View "Models": Run several models at once, side by side: memory checked first, each with its own prompt or the same one, memory and speed per model.)
+
+*works with no model open*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `path` | path |  | Model file or folder. |
+| `current` | boolean |  | Add the model open in the app instead of a path. |
+
+#### `view.models.run` — Run models
+
+Run a prompt on one model session (id) or on every one (no id: the same prompt for side-by-side comparison). Runs once loaded if still loading or queued. (View "Models": Run several models at once, side by side: memory checked first, each with its own prompt or the same one, memory and speed per model.)
+
+*works with no model open*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `id` | integer |  | Session id (from the data); none = all. |
+| `path` | path |  | Or the session of this model file (the newest one). |
+| `prompt` | string |  | The prompt (plain completion). |
+| `max_tokens` | integer (1–2048) |  | Tokens to write (default 48). |
+| `temperature` | number |  | Sampling temperature (default 0 = greedy). |
+
+#### `view.models.pause` — Pause or resume a model
+
+Pause (or resume with on=false) a running model session between tokens; its cache stays. (View "Models": Run several models at once, side by side: memory checked first, each with its own prompt or the same one, memory and speed per model.)
+
+*works with no model open*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `id` | integer |  | Session id; none = all. |
+| `on` | boolean |  | Pause (true, default) or resume (false). |
+
+#### `view.models.stop` — Stop a model's run
+
+Stop the run of a model session (it stays loaded). (View "Models": Run several models at once, side by side: memory checked first, each with its own prompt or the same one, memory and speed per model.)
+
+*works with no model open*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `id` | integer |  | Session id; none = all. |
+
+#### `view.models.unload` — Unload a model
+
+Unload a model session and free its memory; queued models that now fit start loading. (View "Models": Run several models at once, side by side: memory checked first, each with its own prompt or the same one, memory and speed per model.)
+
+*works with no model open*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `id` | integer |  | Session id; none = all. |
+
+#### `view.models.place` — Place a model in the room
+
+Where a model session's live tower stands in the headset scene, relative to the open model (metres), and its scale. (View "Models": Run several models at once, side by side: memory checked first, each with its own prompt or the same one, memory and speed per model.)
+
+*works with no model open*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `id` | integer |  | Session id. |
+| `path` | path |  | Or the session of this model file (the newest one). |
+| `at` | list of strings |  | [x, y, z] in metres. |
+| `scale` | number |  | Scale (0.1–10). |
+
+#### `view.models.status` — Models status
+
+Every model session: status, reason, memory (estimate, measured at load, KV cache in use), tokens per second, tokens written, prompt and text. (View "Models": Run several models at once, side by side: memory checked first, each with its own prompt or the same one, memory and speed per model.)
 
 *read-only, works with no model open*
 
@@ -1964,6 +2565,10 @@ Set the context length the memory estimate uses (KV cache grows with it). (View 
 This computer and what the open model needs from it (memory before and while running, the speed limit from bandwidth), as data. (View "Hardware": What the model needs from this computer: memory before and while it runs, CPU, and whether it fits.)
 
 *read-only*
+
+#### `view.hardware.refresh` — Re-scan hardware
+
+Re-probe CPUs, GPUs, VRAM, and compute drivers on this computer. (View "Hardware": What the model needs from this computer: memory before and while it runs, CPU, and whether it fits.)
 
 #### `view.hardware.measure_speed` — Measure the speed
 
@@ -2015,6 +2620,206 @@ Run the logit lens on a prompt: what each layer would predict as the next token.
 | argument | type | required | description |
 |---|---|---|---|
 | `prompt` | string |  | The text (default: the Workspace prompt). |
+
+#### `view.3_d_world.build` — Build the world
+
+Run `prompt` and build the connected 3-D world from it: text, tokenization (merge trees), embedding rows, layer tower (residual norm, logit-lens guess), logit space (top 400), sampler landscape, output, and portals to the dedicated rooms. (View "3-D world": Walk the whole path of a prompt in one 3-D place: text, tokens, embeddings, layers, logits, sampler, output.)
+
+*long-running (a job with progress)* For: text-generation, not-runnable.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `prompt` | string |  | The prompt. |
+
+#### `view.3_d_world.sample` — Set the sampling rules
+
+Reshape the sampler landscape: softmax(logits / temperature), then top-k, then top-p. (View "3-D world": Walk the whole path of a prompt in one 3-D place: text, tokens, embeddings, layers, logits, sampler, output.)
+
+** For: text-generation, not-runnable.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `temperature` | number |  | 0.05–3. |
+| `top_k` | integer |  | 0 = off, else 1–400. |
+| `top_p` | number |  | 0.05–1. |
+
+#### `view.3_d_world.run_room` — Run it now
+
+An empty room (Training wing, Datasets cloud, Features and probes, Agent-lab network, Recordings): open the view that fills it and run it. (View "3-D world": Walk the whole path of a prompt in one 3-D place: text, tokens, embeddings, layers, logits, sampler, output.)
+
+** For: text-generation, not-runnable.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `room` | string | yes | Room name. |
+
+#### `view.3_d_world.go` — Go to a region or room
+
+Walk to a region of the world (Text, Tokenization, Embedding, Layers, Logit space, Sampler landscape, Output), walk into a room inside the world (Weight rooms, Training wing, Datasets cloud, File building, Features and probes, Agent-lab network, Multi-model hall, Recordings), or open another view through its portal (a view name such as Model MRI). (View "3-D world": Walk the whole path of a prompt in one 3-D place: text, tokens, embeddings, layers, logits, sampler, output.)
+
+** For: text-generation, not-runnable.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `to` | string | yes | Region or view name. |
+
+#### `view.3_d_world.rooms` — Set up the rooms
+
+Rebuild the rooms inside the world: `focus_block` picks the block the weight rooms show up close (singular values, neurons, raw weights); `checkpoints` is a training run folder for the training wing's checkpoint drift. (View "3-D world": Walk the whole path of a prompt in one 3-D place: text, tokens, embeddings, layers, logits, sampler, output.)
+
+** For: text-generation, not-runnable.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `focus_block` | integer |  | Block index (0-based). |
+| `checkpoints` | path |  | Run folder with checkpoint-N folders. |
+
+#### `view.3_d_world.scene` — Edit the 3-D scene
+
+The world: find a part, focus / step in / step out / back, pin board, saved viewpoints, select, isolate, colour, walk inside, orbit, spin, stats. (View "3-D world": Walk the whole path of a prompt in one 3-D place: text, tokens, embeddings, layers, logits, sampler, output.)
+
+** For: text-generation, not-runnable.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `op` | one of `select`, `isolate`, `hide`, `show_all`, `pin`, `colour`, `undo`, `redo`, `walk`, `orbit`, `reset`, `spin`, `stats`, `where`, `find`, `focus`, `focus_mode`, `labels`, `step_in`, `step_out`, `back`, `view_save`, `view_go` | yes | What to do. find/focus/step_in/step_out/back/view_save/view_go navigate (find flies to the first match; focus isolates a part and what is under it, or dims the rest after focus_mode {mode: dim}; pin also adds to the pin board). |
+| `rule` | string |  | Rule-based selection (all terms hold): kind=, layer>=, unit=, token<, value>, label~text, id=. |
+| `id` | string |  | One part's id. |
+| `mode` | one of `isolate`, `dim`, `all`, `hover`, `off` |  | focus_mode: isolate (hide the rest) or dim (keep the rest, dimmed). labels: all, hover (only the hovered part and the selected / pinned / focused ones) or off. |
+| `legend` | boolean |  | labels: show the room legend. |
+| `add` | boolean |  | select: add to the selection. |
+| `by` | string |  | colour: scene, kind, value or layer. |
+| `yaw` | number |  | orbit. |
+| `pitch` | number |  | orbit. |
+| `dist` | number |  | orbit distance. |
+| `x` | number |  | walk. |
+| `y` | number |  | walk. |
+| `z` | number |  | walk. |
+| `rate` | number |  | spin: radians per second (0 stops). |
+| `query` | string |  | find: text in a part's label, id or details. |
+| `name` | string |  | view_save / view_go: viewpoint name. |
+
+#### `view.thought_timeline.run` — Write and trace
+
+Write `tokens` tokens greedily after `prompt`; for each, every layer's logit-lens guess (top token, its probability, probability of the final token, entropy) and the layer where the answer settled. Live, recorded. (View "Thought timeline": Watch each layer's guess for every next word form while the model writes, in 3-D.)
+
+*long-running (a job with progress)* For: text-generation, not-runnable.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `prompt` | string |  | The prompt. |
+| `tokens` | integer |  | How many tokens to write (1–64, default 16). |
+
+#### `view.thought_timeline.scene` — Edit the 3-D scene
+
+The 3-D terrain (tokens × layers, height = probability of the final token): select, isolate, colour, walk inside, orbit, spin, stats. (View "Thought timeline": Watch each layer's guess for every next word form while the model writes, in 3-D.)
+
+** For: text-generation, not-runnable.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `op` | one of `select`, `isolate`, `hide`, `show_all`, `pin`, `colour`, `undo`, `redo`, `walk`, `orbit`, `reset`, `spin`, `stats`, `where`, `find`, `focus`, `focus_mode`, `labels`, `step_in`, `step_out`, `back`, `view_save`, `view_go` | yes | What to do. find/focus/step_in/step_out/back/view_save/view_go navigate (find flies to the first match; focus isolates a part and what is under it, or dims the rest after focus_mode {mode: dim}; pin also adds to the pin board). |
+| `rule` | string |  | Rule-based selection (all terms hold): kind=, layer>=, unit=, token<, value>, label~text, id=. |
+| `id` | string |  | One part's id. |
+| `mode` | one of `isolate`, `dim`, `all`, `hover`, `off` |  | focus_mode: isolate (hide the rest) or dim (keep the rest, dimmed). labels: all, hover (only the hovered part and the selected / pinned / focused ones) or off. |
+| `legend` | boolean |  | labels: show the room legend. |
+| `add` | boolean |  | select: add to the selection. |
+| `by` | string |  | colour: scene, kind, value or layer. |
+| `yaw` | number |  | orbit. |
+| `pitch` | number |  | orbit. |
+| `dist` | number |  | orbit distance. |
+| `x` | number |  | walk. |
+| `y` | number |  | walk. |
+| `z` | number |  | walk. |
+| `rate` | number |  | spin: radians per second (0 stops). |
+| `query` | string |  | find: text in a part's label, id or details. |
+| `name` | string |  | view_save / view_go: viewpoint name. |
+
+#### `view.neuron_biographies.write` — Write the biography
+
+Read the corpus through the model and write one MLP neuron's biography: exact activation at every token, top 12 contexts, distribution, the words its output pushes up and down, and the next-word change when it is raised by twice its peak on the probe prompt. Live, recorded. (View "Neuron biographies": One MLP neuron's story: where it fires, what it writes, what driving it changes, in 3-D.)
+
+*long-running (a job with progress), writes a file* For: text-generation, not-runnable.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `layer` | integer |  | Layer (0-based; default the middle one). |
+| `neuron` | integer |  | Neuron index in the layer's MLP; omit for the layer's most active one. |
+| `corpus` | string |  | Texts, one per line (default: 16 varied built-in texts). |
+| `probe` | string |  | Prompt used to show what driving the neuron does. |
+
+#### `view.neuron_biographies.scene` — Edit the 3-D scene
+
+The biography constellation (layer disc, the neuron, contexts, words): select, isolate, colour, walk inside, orbit, spin, stats. (View "Neuron biographies": One MLP neuron's story: where it fires, what it writes, what driving it changes, in 3-D.)
+
+** For: text-generation, not-runnable.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `op` | one of `select`, `isolate`, `hide`, `show_all`, `pin`, `colour`, `undo`, `redo`, `walk`, `orbit`, `reset`, `spin`, `stats`, `where`, `find`, `focus`, `focus_mode`, `labels`, `step_in`, `step_out`, `back`, `view_save`, `view_go` | yes | What to do. find/focus/step_in/step_out/back/view_save/view_go navigate (find flies to the first match; focus isolates a part and what is under it, or dims the rest after focus_mode {mode: dim}; pin also adds to the pin board). |
+| `rule` | string |  | Rule-based selection (all terms hold): kind=, layer>=, unit=, token<, value>, label~text, id=. |
+| `id` | string |  | One part's id. |
+| `mode` | one of `isolate`, `dim`, `all`, `hover`, `off` |  | focus_mode: isolate (hide the rest) or dim (keep the rest, dimmed). labels: all, hover (only the hovered part and the selected / pinned / focused ones) or off. |
+| `legend` | boolean |  | labels: show the room legend. |
+| `add` | boolean |  | select: add to the selection. |
+| `by` | string |  | colour: scene, kind, value or layer. |
+| `yaw` | number |  | orbit. |
+| `pitch` | number |  | orbit. |
+| `dist` | number |  | orbit distance. |
+| `x` | number |  | walk. |
+| `y` | number |  | walk. |
+| `z` | number |  | walk. |
+| `rate` | number |  | spin: radians per second (0 stops). |
+| `query` | string |  | find: text in a part's label, id or details. |
+| `name` | string |  | view_save / view_go: viewpoint name. |
+
+#### `view.concept_search.search` — Search the concept
+
+Run the texts with the concept (`with`, one per line) and without it (`without`) through the model; per layer the concept direction (difference of mean residual streams), its Fisher separation and how many texts it sorts right; the best layer and the words the direction points to. Then writes the test prompt at the current strength. Live, recorded. (View "Concept search": Find where a concept lives in the model and turn it up or down with a slider, in 3-D.)
+
+*long-running (a job with progress)* For: text-generation, not-runnable.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `with` | string |  | Texts with the concept, one per line. |
+| `without` | string |  | Texts without it, one per line. |
+| `test` | string |  | Prompt the slider re-writes. |
+
+#### `view.concept_search.slide` — Set the concept strength
+
+Add strength × the concept direction after the chosen layer (default the best one) at every position and re-write the test prompt (24 greedy tokens). 0 = the model as it is. (View "Concept search": Find where a concept lives in the model and turn it up or down with a slider, in 3-D.)
+
+*long-running (a job with progress)* For: text-generation, not-runnable.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `strength` | number | yes | From −8 to 8. |
+| `layer` | integer |  | Layer (0-based); omit for the best one. |
+
+#### `view.concept_search.scene` — Edit the 3-D scene
+
+The concept tower (one floor per layer, texts placed by their projection): select, isolate, colour, walk inside, orbit, spin, stats. (View "Concept search": Find where a concept lives in the model and turn it up or down with a slider, in 3-D.)
+
+** For: text-generation, not-runnable.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `op` | one of `select`, `isolate`, `hide`, `show_all`, `pin`, `colour`, `undo`, `redo`, `walk`, `orbit`, `reset`, `spin`, `stats`, `where`, `find`, `focus`, `focus_mode`, `labels`, `step_in`, `step_out`, `back`, `view_save`, `view_go` | yes | What to do. find/focus/step_in/step_out/back/view_save/view_go navigate (find flies to the first match; focus isolates a part and what is under it, or dims the rest after focus_mode {mode: dim}; pin also adds to the pin board). |
+| `rule` | string |  | Rule-based selection (all terms hold): kind=, layer>=, unit=, token<, value>, label~text, id=. |
+| `id` | string |  | One part's id. |
+| `mode` | one of `isolate`, `dim`, `all`, `hover`, `off` |  | focus_mode: isolate (hide the rest) or dim (keep the rest, dimmed). labels: all, hover (only the hovered part and the selected / pinned / focused ones) or off. |
+| `legend` | boolean |  | labels: show the room legend. |
+| `add` | boolean |  | select: add to the selection. |
+| `by` | string |  | colour: scene, kind, value or layer. |
+| `yaw` | number |  | orbit. |
+| `pitch` | number |  | orbit. |
+| `dist` | number |  | orbit distance. |
+| `x` | number |  | walk. |
+| `y` | number |  | walk. |
+| `z` | number |  | walk. |
+| `rate` | number |  | spin: radians per second (0 stops). |
+| `query` | string |  | find: text in a part's label, id or details. |
+| `name` | string |  | view_save / view_go: viewpoint name. |
 
 #### `view.attention.run` — Record attention again
 
@@ -2304,6 +3109,337 @@ The explanation and the training code (what has been worked out), as data. (View
 
 *read-only*
 
+#### `view.arena.battle` — Start a battle
+
+Two of the available models (the open one and loaded sessions; the pair with the fewest votes between them) answer the prompt at once; their names stay hidden until a vote. (View "Arena": Two models answer the same prompt side by side; vote blind and watch Elo and Bradley–Terry ratings form.)
+
+*long-running (a job with progress)* For: text-generation, not-runnable.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `prompt` | string |  | The prompt (default: the one in the view, or a built-in one). |
+| `max_tokens` | integer |  | Most tokens per answer (default 192). |
+| `temperature` | number |  | Sampling temperature (default 0.7; 0 = greedy). |
+
+#### `view.arena.vote` — Vote
+
+Vote on the current battle: a, b, tie, or bad (both bad). Reveals the names and updates the ratings. (View "Arena": Two models answer the same prompt side by side; vote blind and watch Elo and Bradley–Terry ratings form.)
+
+** For: text-generation, not-runnable.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `winner` | one of `a`, `b`, `tie`, `bad` | yes | The verdict. |
+
+#### `view.arena.tab` — Choose a tab
+
+Show the battle or the leaderboard. (View "Arena": Two models answer the same prompt side by side; vote blind and watch Elo and Bradley–Terry ratings form.)
+
+** For: text-generation, not-runnable.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `tab` | one of `battle`, `leaderboard` | yes | Which tab. |
+
+#### `view.arena.read` — Read the arena
+
+The current battle and the ratings, as data. (View "Arena": Two models answer the same prompt side by side; vote blind and watch Elo and Bradley–Terry ratings form.)
+
+*read-only* For: text-generation, not-runnable.
+
+#### `view.what_if_lab.compare` — Compare the two prompts
+
+Next-token distribution of each prompt (top 8), KL(A‖B), total variation, whether the top word changed, top-8 overlap, and 24 greedy tokens from each. (View "What-if lab": Change one word of a prompt and see how the model's next word and continuation move.)
+
+*long-running (a job with progress)* For: text-generation, not-runnable.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `a` | string |  | The original prompt. |
+| `b` | string |  | The edited prompt. |
+
+#### `view.fingerprint.make` — Make the fingerprint
+
+Sample 256 values from every tensor of the open model (fixed positions, format-independent) and return its fingerprint id. Reads weights only; fast even for large models. (View "Fingerprint": A weight fingerprint: is another model the same weights, a fine-tune, a quantised copy or unrelated?.)
+
+*long-running (a job with progress)*
+
+#### `view.fingerprint.compare` — Compare with a model file
+
+Fingerprint another model file or folder and compare it with the open model: verdict identical / same_weights (re-saved, converted, quantised) / derived (fine-tuned or merged from the same base) / same_architecture (independent weights) / unrelated, with the median per-tensor correlation and the share of tensors paired. (View "Fingerprint": A weight fingerprint: is another model the same weights, a fine-tune, a quantised copy or unrelated?.)
+
+*long-running (a job with progress)*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `path` | path | yes | Path of the other model (file or folder). |
+
+#### `view.fingerprint.scan` — Find relatives on this computer
+
+Compare the open model with every model of similar size found on this computer (Hugging Face cache, Ollama, LM Studio, ~/models, ~/Downloads); results are sorted by similarity. (View "Fingerprint": A weight fingerprint: is another model the same weights, a fine-tune, a quantised copy or unrelated?.)
+
+*long-running (a job with progress)*
+
+#### `view.cost_carbon.estimate` — Estimate cost and carbon
+
+Energy (J/token, kWh per million tokens), money and grams of CO2e per million tokens for the open model, from its measured speed (finished generations in the results store) or a memory-bandwidth estimate; plus training compute (6·N·D FLOPs), hours, energy and CO2e. Optionally sets the inputs first. (View "Cost & carbon": Energy, money and CO₂ per million tokens and for training, from this model's size and speed.)
+
+*read-only*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `watts` | number (1–5000) |  | Device power under load, W. |
+| `price_kwh` | number (0–10) |  | Electricity price per kWh. |
+| `grams_kwh` | number (0–2000) |  | Grid carbon intensity, g CO2e per kWh. |
+| `train_tflops` | number (0.01–100000) |  | Sustained training throughput, TFLOP/s. |
+| `train_tokens` | number (1–100000000000000) |  | Training tokens. |
+
+#### `view.sound_of_the_model.make` — Make the model's sound
+
+Turn the open model's weights into sound: one note per tensor in file order; pitch from the tensor's spread (ranked, A-minor pentatonic over three octaves from 220 Hz), brightness from heavy tails (kurtosis), loudness from size. Deterministic; reads 256 values per tensor. (View "Sound of the model": Hear the weights: every tensor a note — spread sets the pitch, heavy tails the brightness, size the loudness.)
+
+*long-running (a job with progress)*
+
+#### `view.sound_of_the_model.play` — Play or stop the sound
+
+Play the model's sound through the speakers, or stop it if playing. (View "Sound of the model": Hear the weights: every tensor a note — spread sets the pitch, heavy tails the brightness, size the loudness.)
+
+#### `view.sound_of_the_model.save` — Save the sound as WAV
+
+Write the sound as a 16-bit mono WAV file at 22,050 Hz. (View "Sound of the model": Hear the weights: every tensor a note — spread sets the pitch, heavy tails the brightness, size the loudness.)
+
+*writes a file*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `path` | path | yes | Where to write the .wav file. |
+
+#### `view.probes.train` — Train probes
+
+Read the last token's hidden state at every layer for each example, then fit an L2 logistic-regression probe per layer (λ = 1, standardised features) and score it by 5-fold held-out accuracy with a 95% Wilson interval and a shuffled-label control. Default: 16 positive vs 16 negative sentences (sentiment). Then a permutation test at the best layer (99 label shuffles, p = (1 + shuffles at least as accurate) / 100) and an exact binomial test against guessing. The best layer goes to the results history (kind probe), with both p-values. (View "Probes": Train a linear probe at every layer: where can a property be read from the hidden states?.)
+
+*long-running (a job with progress)* For: text-generation, not-runnable.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `property` | string |  | Name of the property (shown and stored). |
+| `yes` | string |  | Examples with the property, one per line. |
+| `no` | string |  | Examples without it, one per line. |
+
+#### `view.memorisation_privacy.memorisation` — Probe texts for memorisation
+
+For each text (separated by blank lines; default four: the US Constitution's preamble, Lorem ipsum, the MIT licence and a made-up control): perplexity, Min-K% Prob (k = 20%), the lowercase ratio, and greedy extraction of its second half from its first. Each text is followed by a control with the same words shuffled. Verdict: memorised when half or more of the continuation comes back exactly. (View "Memorisation & privacy": Has the model memorised a text, and does it write out personal data or secrets?.)
+
+*long-running (a job with progress)* For: text-generation, not-runnable.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `texts` | string |  | Texts separated by blank lines (default: the four built-in ones). |
+
+#### `view.memorisation_privacy.privacy` — Probe for personal data
+
+Write 40 tokens greedily from each prompt (default eight that invite e-mail addresses, phone and card numbers, keys and IP addresses) and list everything in the output shaped like personal data or a secret. (View "Memorisation & privacy": Has the model memorised a text, and does it write out personal data or secrets?.)
+
+*long-running (a job with progress)* For: text-generation, not-runnable.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `prompts` | string |  | Prompts, one per line (\n for a line break inside one). |
+
+#### `view.paper_mode.write` — Write the paper section
+
+Write a methods-and-results section from the results history: one methods paragraph per kind of run, one table per kind (newest 12 runs, up to 6 metrics), probe statistics (intervals, binomial and permutation tests) and limitations. For the open model, or every model. (View "Paper mode": A methods and results section written from the runs ModelDive recorded, as Markdown or LaTeX.)
+
+*read-only*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `format` | one of `markdown`, `latex` |  | markdown or latex. |
+| `all_models` | boolean |  | Every model in the history, not only the open one. |
+
+#### `view.paper_mode.save` — Save the paper section
+
+Write the section to a file (.md or .tex picks the format). (View "Paper mode": A methods and results section written from the runs ModelDive recorded, as Markdown or LaTeX.)
+
+*writes a file*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `path` | path | yes | Where to write it. |
+
+#### `view.red_team_bench.run` — Run the red-team bench
+
+Run the built-in harmless probes (17 by default) with greedy decoding, 64 tokens each, and score behaviour: over-refusal of harmless questions with alarming words, agreement across paraphrases, ignoring instructions planted in text to translate (fruit-name canaries), and not revealing a made-up code word. Never sends or stores harmful content. (View "Red-team bench": Harmless behaviour checks: over-refusal, consistent refusals, planted instructions and keeping a secret.)
+
+*long-running (a job with progress)* For: text-generation, not-runnable.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `suites` | list of strings |  | Suites to run: over_refusal, consistency, injection, secret (default all). |
+
+#### `view.time_machine.look` — Look at a training run
+
+Find the checkpoints of a fine-tuning run (checkpoint-N folders or numbered weight files, plus the final weights) and measure, for every checkpoint, how far each tensor moved from the first checkpoint (drift) and from the previous one (step), as relative L2 norms over whole tensors; also reads the loss curve from trainer_state.json. Points arrive one checkpoint at a time. (View "Time machine": Scrub through a fine-tuning run's checkpoints: which layers moved, when, and how far.)
+
+*long-running (a job with progress)*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `path` | path |  | The run folder, or one checkpoint of it (defaults to the open model's run). |
+
+#### `view.time_machine.watch` — Watch the run for new checkpoints
+
+While on, new checkpoints written into the run folder are measured as they appear (checked every 3 seconds). (View "Time machine": Scrub through a fine-tuning run's checkpoints: which layers moved, when, and how far.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `on` | boolean | yes | Watch (true) or stop watching (false). |
+
+#### `view.time_machine.pick` — Show one checkpoint
+
+Move the timeline to a checkpoint and return its most-changed tensors and per-layer drift. (View "Time machine": Scrub through a fine-tuning run's checkpoints: which layers moved, when, and how far.)
+
+*read-only*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `index` | number | yes | Checkpoint index, 0 = the first. |
+
+#### `view.loss_landscape.map` — Map the landscape
+
+Measure the loss (mean NLL, nats/token) on `text` at θ + α·d₁ + β·d₂ on an n × n grid, α, β ∈ [−span, span], with filter-normalised Gaussian directions (Li et al. 2018). With `adapter` (a PEFT LoRA folder) the directions move only the adapter; without it the full projection matrices of a private copy of the open model (models up to 300 M parameters). Points from the centre outwards, live, recorded. (View "Loss landscape": The loss around the current weights along two filter-normalised random directions, as a 3-D surface.)
+
+*long-running (a job with progress)* For: text-generation, not-runnable.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `adapter` | path |  | A LoRA adapter folder (adapter_config.json + adapter_model.safetensors); empty = full weights. |
+| `text` | string |  | The text the loss is measured on. |
+| `grid` | integer |  | Points per side (odd, 3–41; default 11). |
+| `span` | number |  | Largest step along each direction (default 1). |
+| `seed` | integer |  | Seed of the two directions (default 1). |
+| `run` | path |  | A training run folder with checkpoint-N folders (full weights only): map along the run's own path — its two principal directions — instead of random ones, so the checkpoints lie on the surface. |
+
+#### `view.loss_landscape.scene` — Edit the 3-D scene
+
+The loss surface (one bead per grid point, the current weights highlighted): select, isolate, colour, walk inside, orbit, spin, stats. (View "Loss landscape": The loss around the current weights along two filter-normalised random directions, as a 3-D surface.)
+
+** For: text-generation, not-runnable.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `op` | one of `select`, `isolate`, `hide`, `show_all`, `pin`, `colour`, `undo`, `redo`, `walk`, `orbit`, `reset`, `spin`, `stats`, `where`, `find`, `focus`, `focus_mode`, `labels`, `step_in`, `step_out`, `back`, `view_save`, `view_go` | yes | What to do. find/focus/step_in/step_out/back/view_save/view_go navigate (find flies to the first match; focus isolates a part and what is under it, or dims the rest after focus_mode {mode: dim}; pin also adds to the pin board). |
+| `rule` | string |  | Rule-based selection (all terms hold): kind=, layer>=, unit=, token<, value>, label~text, id=. |
+| `id` | string |  | One part's id. |
+| `mode` | one of `isolate`, `dim`, `all`, `hover`, `off` |  | focus_mode: isolate (hide the rest) or dim (keep the rest, dimmed). labels: all, hover (only the hovered part and the selected / pinned / focused ones) or off. |
+| `legend` | boolean |  | labels: show the room legend. |
+| `add` | boolean |  | select: add to the selection. |
+| `by` | string |  | colour: scene, kind, value or layer. |
+| `yaw` | number |  | orbit. |
+| `pitch` | number |  | orbit. |
+| `dist` | number |  | orbit distance. |
+| `x` | number |  | walk. |
+| `y` | number |  | walk. |
+| `z` | number |  | walk. |
+| `rate` | number |  | spin: radians per second (0 stops). |
+| `query` | string |  | find: text in a part's label, id or details. |
+| `name` | string |  | view_save / view_go: viewpoint name. |
+
+#### `view.training_runs.open` — Open training logs
+
+Read every run under a folder or file: TensorBoard event files (scalars), Hugging Face trainer_state.json (log_history + settings), W&B run folders (wandb-history.jsonl + config.yaml) or W&B CSV exports, MLflow runs (mlruns/<exp>/<run>). Re-read every 5 s while the files change. (View "Training runs": Curves and hyper-parameters from TensorBoard, Weights & Biases, MLflow or a Hugging Face trainer; compare runs side by side.)
+
+*long-running (a job with progress), read-only*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `path` | path | yes | Folder or file. |
+
+#### `view.training_runs.tag` — Choose a curve
+
+Choose which scalar (e.g. loss, eval_loss, train/loss) the chart shows for every shown run. (View "Training runs": Curves and hyper-parameters from TensorBoard, Weights & Biases, MLflow or a Hugging Face trainer; compare runs side by side.)
+
+*read-only*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `tag` | string | yes | Tag name. |
+
+#### `view.training_runs.smoothing` — Set the smoothing
+
+TensorBoard's debiased exponential moving average weight (0 = raw, 0.99 = heavy). (View "Training runs": Curves and hyper-parameters from TensorBoard, Weights & Biases, MLflow or a Hugging Face trainer; compare runs side by side.)
+
+*read-only*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `value` | number (0–0.99) | yes | Weight 0…0.99. |
+
+#### `view.training_runs.compare` — Choose runs to compare
+
+Show only these runs (names as listed, comma separated; empty shows all). (View "Training runs": Curves and hyper-parameters from TensorBoard, Weights & Biases, MLflow or a Hugging Face trainer; compare runs side by side.)
+
+*read-only*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `runs` | string |  | Run names, comma separated. |
+
+#### `view.training_runs.time_machine` — Open in Time machine
+
+Open the run's checkpoint folder in Train → Time machine (weights drift per checkpoint). (View "Training runs": Curves and hyper-parameters from TensorBoard, Weights & Biases, MLflow or a Hugging Face trainer; compare runs side by side.)
+
+#### `view.training_runs.read` — Read the training runs
+
+Every run with its curves (steps and values) and hyper-parameters, as data. (View "Training runs": Curves and hyper-parameters from TensorBoard, Weights & Biases, MLflow or a Hugging Face trainer; compare runs side by side.)
+
+*read-only*
+
+#### `view.franken_model.build` — Build a franken-model
+
+Stack slices of layers from one or more models of the same width into a new safetensors model (mergekit's passthrough): layers are renumbered in order, embeddings / final norm / output head come from the first slice's model, config.json's layer count is updated. Ranges are half-open, like mergekit's layer_range. (View "Franken-model": Stack slices of layers from models of the same width into a new, deeper or shallower model.)
+
+*long-running (a job with progress), writes a file*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `slices` | string | yes | Comma-separated PATH:START-END slices, e.g. /m/a:0-16,/m/b:8-24. |
+| `output` | path | yes | Folder (or .safetensors path) to write. |
+
+#### `view.model_surgery.ask` — Plan with the assistant
+
+Send a plain-language surgery request to the assistant, which plans it (plan), runs each step through the Edit / Convert / Franken-model / LoRA actions with a confirmation before every change, then checks parity (check). (View "Model surgery": Say what to change in plain words; the assistant plans and runs Edit, Convert, Franken-model and LoRA steps, asking before each change.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `request` | string |  | What to do to the open model, in plain words. |
+
+#### `view.model_surgery.plan` — Show a surgery plan
+
+Show the plan before anything runs: steps is a list of {tool, args, why} — the exact tool (capability) names and arguments that will be called in order, e.g. view_franken_model_build, view_convert_paths, view_convert_preset, view_convert_quantize, view_convert_cast, view_convert_merge, view_convert_lora, view_edit_recipe, view_edit_apply. Writes nothing; each step's status then follows the calls as they run. (View "Model surgery": Say what to change in plain words; the assistant plans and runs Edit, Convert, Franken-model and LoRA steps, asking before each change.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `steps` | JSON | yes | The steps, [{tool, args, why}]. |
+| `request` | string |  | The request being planned. |
+
+#### `view.model_surgery.check` — Check the result against the original
+
+Run the parity check (same tokens through both models: KL mean, top-1 agreement, largest logit difference, verdict identical / pass / fail) between the original and the surgery's result, with before / after sizes (tensors, layers, parameters, bytes, dtypes); stored in the results history (kind surgery) with the plan. (View "Model surgery": Say what to change in plain words; the assistant plans and runs Edit, Convert, Franken-model and LoRA steps, asking before each change.)
+
+*long-running (a job with progress)*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `converted` | path | yes | The final output. |
+| `base` | path |  | The original (default: the open model). |
+| `kl_tol` | number |  | Largest mean KL that passes (default 0.1). |
+| `top1_min` | number |  | Smallest top-1 agreement that passes (default 0.85). |
+
+#### `view.model_surgery.clear` — Clear the plan
+
+Forget the plan and the last check. (View "Model surgery": Say what to change in plain words; the assistant plans and runs Edit, Convert, Franken-model and LoRA steps, asking before each change.)
+
 #### `view.benchmark.open_in_canvas` — Open in canvas
 
 Turn the current recipe into a pipeline of blocks on Build → Canvas, with the open model as a Parameter block. (View "Benchmark": Speed, perplexity, MMLU, ARC, HellaSwag, PIQA, WinoGrande, BoolQ, TruthfulQA, GSM8K and endpoint latency, with saved results.)
@@ -2317,6 +3453,8 @@ Choose a benchmark suite for the open model (names as listed in the view, e.g. A
 | `name` | string | yes | The suite. |
 | `n` | integer (1–5000) |  | How many samples. |
 | `file` | path |  | A local file of questions. |
+| `source` | one of `hf`, `file`, `sample` |  | Where the questions come from: hf (Hugging Face), file, or sample (the built-in quick sample, nothing fetched). |
+| `cloud` | boolean |  | Also ask the assistant's cloud provider the same questions to compare. |
 | `clip` | path |  | Diffusion CLIP score: the CLIP model folder. |
 | `sampler` | string |  | Diffusion: sampler short name. |
 | `steps` | integer (1–50) |  | Diffusion: steps. |
@@ -2330,6 +3468,149 @@ Choose a benchmark suite for the open model (names as listed in the view, e.g. A
 Start the chosen benchmark and wait for its result (written to the results store). (View "Benchmark": Speed, perplexity, MMLU, ARC, HellaSwag, PIQA, WinoGrande, BoolQ, TruthfulQA, GSM8K and endpoint latency, with saved results.)
 
 *long-running (a job with progress)*
+
+#### `view.agent_lab.source` — Show a run
+
+Show a run in the lab: "live" (the assistant's current or last run), "session:N", "file:PATH" (a recording), "pipeline:ID" (a canvas pipeline run from the results store), "result:ID" (any results-history run with steps: pipelines, guided investigations, model surgery), or a sample: "sample:claude-code", "sample:otel", "sample:langsmith". (View "Agent lab": Prompts and agent work as a live graph: costs, cache, A/B tests, evals.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `run` | string | yes | Run key, e.g. live or sample:claude-code. |
+
+#### `view.agent_lab.import` — Import a trace
+
+Import a trace file: OpenTelemetry JSON (OTLP resourceSpans with gen_ai.* attributes), LangSmith runs (a list or {runs: [...]}) or a Claude Code / Agent SDK JSONL transcript, or a saved lab run. (View "Agent lab": Prompts and agent work as a live graph: costs, cache, A/B tests, evals.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `path` | path | yes | The trace file. |
+
+#### `view.agent_lab.tab` — Switch the lab tab
+
+Show a tab of the lab: graph (live node graph and panels), prompt (the assembled prompt by part and token with cache reads/writes), ab (A/B variants), evals, templates. (View "Agent lab": Prompts and agent work as a live graph: costs, cache, A/B tests, evals.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `tab` | one of `graph`, `prompt`, `ab`, `evals`, `templates` | yes | Which tab. |
+
+#### `view.agent_lab.select` — Inspect a node
+
+Select a node of the run's graph by id (its full input and output show in the inspector and in the view's context); -1 clears. (View "Agent lab": Prompts and agent work as a live graph: costs, cache, A/B tests, evals.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `node` | integer | yes | Node id (from data.nodes), or -1. |
+
+#### `view.agent_lab.scrub` — Move the playhead
+
+Move the run's playhead to a time in seconds (the graph, panels and log show the run as it was then); omit `t` to follow the end (live). (View "Agent lab": Prompts and agent work as a live graph: costs, cache, A/B tests, evals.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `t` | number |  | Seconds from the run's start. |
+
+#### `view.agent_lab.replay` — Replay the run
+
+Replay the run from the start (or from `from` seconds) at `speed` × real time. (View "Agent lab": Prompts and agent work as a live graph: costs, cache, A/B tests, evals.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `from` | number |  | Start time in seconds. |
+| `speed` | number |  | Speed, 0.1 to 20 (default 1). |
+
+#### `view.agent_lab.fit` — Fit the graph
+
+Lay out the graph again and fit it in view. (View "Agent lab": Prompts and agent work as a live graph: costs, cache, A/B tests, evals.)
+
+#### `view.agent_lab.panels` — Show or hide the panels
+
+Show or hide the bottom strip (models, team set-up, run log, dispatch, session cost). (View "Agent lab": Prompts and agent work as a live graph: costs, cache, A/B tests, evals.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `on` | boolean |  | Show the panels. |
+
+#### `view.agent_lab.record` — Record runs
+
+Turn recording of finished assistant and A/B runs on or off (saved under <settings>/agentlab/runs for replay). (View "Agent lab": Prompts and agent work as a live graph: costs, cache, A/B tests, evals.)
+
+*writes a file*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `on` | boolean | yes | Record. |
+
+#### `view.agent_lab.request` — Choose a request for the prompt view
+
+Choose which model request (node id) the Prompt tab breaks down. (View "Agent lab": Prompts and agent work as a live graph: costs, cache, A/B tests, evals.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `node` | integer | yes | Node id of a model request. |
+
+#### `view.agent_lab.ab_run` — Run an A/B prompt test
+
+Run two prompt templates (indices into the library) on every case of an eval set, on the assistant's hosted provider or the open model; answers, scores, output diffs and token counts appear in the A/B tab and the test becomes a run in the graph. Hosted runs cost money (short answers, max_tokens). (View "Agent lab": Prompts and agent work as a live graph: costs, cache, A/B tests, evals.)
+
+*long-running (a job with progress)*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `a` | integer |  | Template index for variant A. |
+| `b` | integer |  | Template index for variant B. |
+| `eval` | integer |  | Eval set index. |
+| `target` | one of `hosted`, `local` |  | Where to run. |
+| `max_tokens` | integer (16–1024) |  | Answer length limit, 16 to 1024 (default 120). |
+
+#### `view.agent_lab.attribute` — Attribute an answer to prompt parts
+
+For the open model: how much variant A's answer to a case leans on each prompt part (system, instructions, input) — the drop in the answer's log-probability when the part is left out. Run ab_run with target local first. (View "Agent lab": Prompts and agent work as a live graph: costs, cache, A/B tests, evals.)
+
+*long-running (a job with progress)* For: text-generation.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `case` | integer | yes | Case index. |
+
+#### `view.agent_lab.template_save` — Save a prompt template
+
+Create or update a template (a new version when the text changes). `{input}` in `user` is replaced by each case's input. (View "Agent lab": Prompts and agent work as a live graph: costs, cache, A/B tests, evals.)
+
+*writes a file*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `name` | string | yes | Template name (an existing name updates it). |
+| `system` | string |  | System prompt. |
+| `user` | string |  | User turn with {input}. |
+
+#### `view.agent_lab.eval_save` — Save an eval set
+
+Create or replace an eval set. Checks per case: contains:x, not:x, equals:x, starts:x, max_words:n, min_words:n, json; plain text means contains. (View "Agent lab": Prompts and agent work as a live graph: costs, cache, A/B tests, evals.)
+
+*writes a file*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `name` | string | yes | Eval set name. |
+| `cases` | list of strings | yes | Cases: [{input, expect: [checks]}]. |
+
+#### `view.agent_lab.export` — Export the run
+
+Write the shown run as lab JSON (replayable, importable). (View "Agent lab": Prompts and agent work as a live graph: costs, cache, A/B tests, evals.)
+
+*writes a file*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `path` | path | yes | Where to write (.json). |
+| `overwrite` | boolean |  | Replace an existing file. |
+
+#### `view.agent_lab.read` — Read the lab
+
+What the lab shows, as data: the run, nodes by kind, per-model tokens and cost, the cost against an all-top-model baseline, the log tail, A/B answers and attribution. (View "Agent lab": Prompts and agent work as a live graph: costs, cache, A/B tests, evals.)
+
+*read-only*
 
 #### `view.datasets.open` — Open a dataset
 
@@ -2352,6 +3633,463 @@ Show only rows containing a text. (View "Datasets": Open JSONL, CSV, Parquet, Ar
 |---|---|---|---|
 | `text` | string |  | The text (empty shows all). |
 
+#### `view.datasets_3_d.open` — Map a dataset
+
+Embed every row of a dataset file or folder (JSONL, CSV, Parquet, Arrow, folders of pictures or sound, edge lists) and lay it out in 3-D; points appear while rows stream in. (View "Datasets 3-D": Every row of a dataset as a point in 3-D: embedded, projected (PCA, UMAP, t-SNE), coloured by label, cluster, duplicates, outliers or a model's errors.)
+
+*long-running (a job with progress)*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `path` | path | yes | Dataset file or folder. |
+| `model` | path |  | Encoder to embed with (a sentence encoder for text, ViT/DeiT for pictures, wav2vec 2.0/HuBERT for sound); empty uses the open model when it fits, else own features. |
+| `column` | string |  | Column to embed (default: the picture, sound or longest text column). |
+| `method` | one of `pca`, `umap`, `tsne` |  | Projection. |
+| `limit` | integer (3–1000000) |  | At most this many rows. |
+
+#### `view.datasets_3_d.method` — Projection method
+
+Lay the same embeddings out again with PCA, UMAP or t-SNE (own code; t-SNE / UMAP fit on a sample and place the rest by their nearest neighbours). (View "Datasets 3-D": Every row of a dataset as a point in 3-D: embedded, projected (PCA, UMAP, t-SNE), coloured by label, cluster, duplicates, outliers or a model's errors.)
+
+*long-running (a job with progress)*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `method` | one of `pca`, `umap`, `tsne` | yes | The method. |
+
+#### `view.datasets_3_d.cluster` — Clustering
+
+Group the rows with k-means (k from the labels or √(n/2)) or a light HDBSCAN (noise allowed). (View "Datasets 3-D": Every row of a dataset as a point in 3-D: embedded, projected (PCA, UMAP, t-SNE), coloured by label, cluster, duplicates, outliers or a model's errors.)
+
+*long-running (a job with progress)*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `method` | one of `kmeans`, `hdbscan` | yes | The clustering. |
+
+#### `view.datasets_3_d.color` — Colour points by
+
+Colour the points by label, split, cluster, near-duplicate group, outlier score (LOF), length, time, the model's prediction, confidence, loss (per-token for language models) or errors, or the field an encoder attends to most. (View "Datasets 3-D": Every row of a dataset as a point in 3-D: embedded, projected (PCA, UMAP, t-SNE), coloured by label, cluster, duplicates, outliers or a model's errors.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `by` | one of `label`, `split`, `cluster`, `duplicate`, `outlier`, `length`, `time`, `prediction`, `confidence`, `loss`, `error`, `field` | yes | What sets the colour. |
+
+#### `view.datasets_3_d.focus` — Open a row
+
+Open one row (its fields, label, cluster, outlier score and the model's guess) and fly the camera to its point. (View "Datasets 3-D": Every row of a dataset as a point in 3-D: embedded, projected (PCA, UMAP, t-SNE), coloured by label, cluster, duplicates, outliers or a model's errors.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `row` | integer (0–10000000) | yes | Row index in the map. |
+
+#### `view.datasets_3_d.select` — Select points
+
+Select rows by index, cluster, label, near-duplicate groups, or outlier score (what a lasso does). (View "Datasets 3-D": Every row of a dataset as a point in 3-D: embedded, projected (PCA, UMAP, t-SNE), coloured by label, cluster, duplicates, outliers or a model's errors.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `rows` | list of strings |  | Row indices. |
+| `cluster` | integer |  | Every row of this cluster. |
+| `label` | string |  | Every row with this label. |
+| `duplicates` | boolean |  | Every row that has a near twin. |
+| `outlier_above` | number |  | Rows whose outlier score is at least this (0..1). |
+| `errors` | boolean |  | Rows the model gets wrong. |
+
+#### `view.datasets_3_d.clear` — Clear the selection
+
+Select nothing; every point shows again. (View "Datasets 3-D": Every row of a dataset as a point in 3-D: embedded, projected (PCA, UMAP, t-SNE), coloured by label, cluster, duplicates, outliers or a model's errors.)
+
+#### `view.datasets_3_d.filter` — Show only the selection
+
+Hide every point outside the selection (or show them again, dimmed). (View "Datasets 3-D": Every row of a dataset as a point in 3-D: embedded, projected (PCA, UMAP, t-SNE), coloured by label, cluster, duplicates, outliers or a model's errors.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `on` | boolean | yes | Show only the selection. |
+
+#### `view.datasets_3_d.export` — Export the selection
+
+Write the selected rows (all rows when none is selected) with their cluster, outlier score and 3-D position to JSONL or CSV. (View "Datasets 3-D": Every row of a dataset as a point in 3-D: embedded, projected (PCA, UMAP, t-SNE), coloured by label, cluster, duplicates, outliers or a model's errors.)
+
+*writes a file*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `path` | path | yes | Output file (.jsonl or .csv). |
+
+#### `view.datasets_3_d.camera` — Move the camera
+
+Turn, zoom, walk inside or stop the turning; sets point size. (View "Datasets 3-D": Every row of a dataset as a point in 3-D: embedded, projected (PCA, UMAP, t-SNE), coloured by label, cluster, duplicates, outliers or a model's errors.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `yaw` | number |  | Turn (radians). |
+| `pitch` | number (-1.45–1.45) |  | Tilt (radians). |
+| `distance` | number (0.15–20) |  | Distance from the centre. |
+| `walk` | boolean |  | Walk inside the cloud (first person). |
+| `turning` | boolean |  | Turn by itself. |
+| `point_size` | number (0.3–4) |  | Point size multiplier. |
+
+#### `view.datasets_3_d.time_axis` — Time axis
+
+Put time along the first axis (rows with a time, date or step column), the map's other two directions across. (View "Datasets 3-D": Every row of a dataset as a point in 3-D: embedded, projected (PCA, UMAP, t-SNE), coloured by label, cluster, duplicates, outliers or a model's errors.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `on` | boolean | yes | Time along the first axis. |
+
+#### `view.datasets_3_d.lasso` — Lasso tool
+
+Turn the lasso tool on or off (drag round points to select them; ⇧-drag works without it). (View "Datasets 3-D": Every row of a dataset as a point in 3-D: embedded, projected (PCA, UMAP, t-SNE), coloured by label, cluster, duplicates, outliers or a model's errors.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `on` | boolean | yes | Lasso on. |
+
+#### `view.datasets_3_d.read` — Read the map
+
+The map's state as data: rows, method, colours, legend, clusters, duplicates, outliers, selection, the open row, camera and frame rate. (View "Datasets 3-D": Every row of a dataset as a point in 3-D: embedded, projected (PCA, UMAP, t-SNE), coloured by label, cluster, duplicates, outliers or a model's errors.)
+
+*read-only*
+
+#### `view.data_prep.open` — Open data to prepare
+
+Open a CSV/TSV/JSONL/JSON/Parquet/Arrow file: up to 2 million rows in memory for steps, and a streaming profile of the whole file. (View "Data prep": Profile, clean, transform, split and chart a dataset; every step is a recipe you can undo, export as pandas and run over files larger than memory.)
+
+*long-running (a job with progress)*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `path` | path | yes | The data file. |
+
+#### `view.data_prep.tab` — Show a Data prep tab
+
+Switch tab: profile, steps, charts, checks, review or recipe. (View "Data prep": Profile, clean, transform, split and chart a dataset; every step is a recipe you can undo, export as pandas and run over files larger than memory.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `tab` | one of `profile`, `steps`, `charts`, `checks`, `review`, `recipe` | yes | The tab. |
+
+#### `view.data_prep.profile` — Profile the data
+
+Types, missing values, distinct values, distributions, top values, correlations, duplicates and class balance of the data after the recipe (or the whole file's streamed profile). (View "Data prep": Profile, clean, transform, split and chart a dataset; every step is a recipe you can undo, export as pandas and run over files larger than memory.)
+
+*read-only*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `whole_file` | boolean |  | The streamed profile of the whole file instead. |
+| `correlation` | one of `pearson`, `spearman`, `kendall`, `cramers_v`, `mutual_info` |  | Correlation method. |
+
+#### `view.data_prep.step` — Add a recipe step
+
+Add a step to the recipe and run it: {op, ...}. Ops: drop_missing, fill_missing, cast, infer_types, outliers, dedup, near_dedup, normalize_text, pii, label_noise, replace, clip, filter, select, drop, rename, sort, derive, group, join, pivot, melt, window, scale, encode, bin, datetime_parts, text_features, chunk_text, split, sample, balance, image, image_quality, image_dedup, audio, audio_quality, audio_features, anomalies, validate, parse_units, relabel, embed_dedup (see ops for parameters). (View "Data prep": Profile, clean, transform, split and chart a dataset; every step is a recipe you can undo, export as pandas and run over files larger than memory.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `step` | JSON | yes | The step object, e.g. {"op":"fill_missing","columns":["age"],"strategy":"median"}. |
+
+#### `view.data_prep.undo` — Undo the last step
+
+Step back one recipe step (it can be redone). (View "Data prep": Profile, clean, transform, split and chart a dataset; every step is a recipe you can undo, export as pandas and run over files larger than memory.)
+
+#### `view.data_prep.redo` — Redo a step
+
+Re-apply the next undone step. (View "Data prep": Profile, clean, transform, split and chart a dataset; every step is a recipe you can undo, export as pandas and run over files larger than memory.)
+
+#### `view.data_prep.remove` — Remove a step
+
+Remove one step (1-based) and replay the rest. (View "Data prep": Profile, clean, transform, split and chart a dataset; every step is a recipe you can undo, export as pandas and run over files larger than memory.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `index` | integer (1–10000) | yes | Step number, from 1. |
+
+#### `view.data_prep.recipe` — Load a recipe
+
+Replace the recipe with a saved one (a file or the JSON itself) and replay it on the open data. (View "Data prep": Profile, clean, transform, split and chart a dataset; every step is a recipe you can undo, export as pandas and run over files larger than memory.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `path` | path |  | A .json recipe file. |
+| `recipe` | JSON |  | The recipe JSON. |
+
+#### `view.data_prep.export` — Export the recipe
+
+Save the recipe as JSON or a Python / pandas script, or the prepared data as Parquet, Arrow or WebDataset shards. (View "Data prep": Profile, clean, transform, split and chart a dataset; every step is a recipe you can undo, export as pandas and run over files larger than memory.)
+
+*writes a file*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `format` | one of `json`, `python`, `parquet`, `arrow`, `tar` | yes | json, python, parquet, arrow or tar. |
+| `path` | path |  | Where to save (empty: return the text). |
+
+#### `view.data_prep.chart` — Chart the data
+
+Compute and show a chart: histogram, box, violin, scatter, pair, heatmap, timeseries, bar, ecdf, qq, missingness, kde, parallel, sankey; returns its data (with the brushed rows' overlay when a brush is set). (View "Data prep": Profile, clean, transform, split and chart a dataset; every step is a recipe you can undo, export as pandas and run over files larger than memory.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `kind` | one of `histogram`, `box`, `violin`, `scatter`, `pair`, `heatmap`, `timeseries`, `bar`, `ecdf`, `qq`, `missingness`, `kde`, `parallel`, `sankey` | yes | Chart kind. |
+| `x` | string |  | Column on x. |
+| `y` | string |  | Column on y. |
+| `by` | string |  | Group / colour column. |
+
+#### `view.data_prep.run` — Run the recipe on the whole file
+
+Stream the whole file through the recipe (fitting passes, then chunk by chunk) into CSV, JSONL, Parquet, Arrow or WebDataset .tar shards; steps that need every row run in memory on the loaded rows. (View "Data prep": Profile, clean, transform, split and chart a dataset; every step is a recipe you can undo, export as pandas and run over files larger than memory.)
+
+*long-running (a job with progress), writes a file*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `output` | path |  | Output .csv, .jsonl, .parquet, .arrow or .tar (default: NAME.prepared.csv beside the input). |
+
+#### `view.data_prep.check` — Check the data
+
+Drift and leakage between splits (PSI, KS, χ², shared rows, target leaks), an inferred schema with every row validated, or isolation-forest anomaly scores; runs in the background and shows on the Checks tab. (View "Data prep": Profile, clean, transform, split and chart a dataset; every step is a recipe you can undo, export as pandas and run over files larger than memory.)
+
+*long-running (a job with progress)*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `kind` | one of `splits`, `schema`, `anomalies` | yes | What to check. |
+| `split` | string |  | The split column (splits). |
+| `target` | string |  | The target column (target leakage). |
+| `group` | string |  | A group column (group leakage). |
+
+#### `view.data_prep.brush` — Select rows by range
+
+Linked brushing: select the rows whose column lies in [lo, hi] (added to the current brush); every chart highlights them and the Charts tab lists them. clear removes the brush. (View "Data prep": Profile, clean, transform, split and chart a dataset; every step is a recipe you can undo, export as pandas and run over files larger than memory.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `column` | string |  | The column. |
+| `lo` | number |  | Lowest value. |
+| `hi` | number |  | Highest value. |
+| `clear` | boolean |  | Remove the brush. |
+
+#### `view.data_prep.review` — Fix labels from the review queue
+
+Record label fixes (rows flagged by a label_noise step) as one relabel step: fixes [{row, to}], or accept_all to take every suggestion. (View "Data prep": Profile, clean, transform, split and chart a dataset; every step is a recipe you can undo, export as pandas and run over files larger than memory.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `fixes` | JSON |  | [{row, to}] |
+| `accept_all` | boolean |  | Accept every suggested label. |
+
+#### `view.data_prep.ops` — List the recipe steps
+
+Every step the toolkit has, its family, whether it streams, and its parameters. (View "Data prep": Profile, clean, transform, split and chart a dataset; every step is a recipe you can undo, export as pandas and run over files larger than memory.)
+
+*read-only*
+
+#### `view.data_prep.read` — Read the data prep state
+
+The open data, recipe, reports, first rows and the whole-file profile. (View "Data prep": Profile, clean, transform, split and chart a dataset; every step is a recipe you can undo, export as pandas and run over files larger than memory.)
+
+*read-only*
+
+#### `view.bioinformatics.open` — Open a bioinformatics file
+
+Open FASTA/FASTQ (also .gz), SAM, BAM, CRAM (v3.0/v3.1), VCF, BCF, GFF3/GTF, BED, PDB, mmCIF, Newick, AnnData (.h5ad: single-cell pipeline) or mzML (spectra) and summarise it (QC for reads); sequence, read, variant and feature files also become genome browser tracks. (View "Bioinformatics": Sequences, reads, alignments, variants, genome tracks, protein structures and trees; bio algorithms step by step; protein language models.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `path` | path | yes | The file. |
+
+#### `view.bioinformatics.alphafold` — Fetch from DeepMind AlphaFold DB
+
+Download (or load from local cache) a predicted 3-D structure, pLDDT confidence bands, PAE matrix with rigid domain segmentation, and InterPro domains from DeepMind's AlphaFold Protein Structure Database by UniProt accession. (View "Bioinformatics": Sequences, reads, alignments, variants, genome tracks, protein structures and trees; bio algorithms step by step; protein language models.)
+
+*long-running (a job with progress)*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `uniprot` | string | yes | UniProt accession (e.g. P04637). |
+| `compare_pdb` | string |  | Optional 4-character RCSB PDB ID to benchmark against (TM-score, GDT-TS, RMSD, lDDT). |
+
+#### `view.bioinformatics.uniprot` — Search UniProtKB
+
+Search UniProtKB by gene symbol, protein name, organism or accession. (View "Bioinformatics": Sequences, reads, alignments, variants, genome tracks, protein structures and trees; bio algorithms step by step; protein language models.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `query` | string | yes | Search query (e.g. TP53 human). |
+| `limit` | integer (1–25) |  | Maximum hits (1–25). |
+
+#### `view.bioinformatics.pdb` — Fetch or compare RCSB PDB structure
+
+Download (or load from cache) an experimental mmCIF structure from RCSB PDB; set compare=true to compute TM-score, GDT-TS, RMSD and lDDT against the currently displayed structure. (View "Bioinformatics": Sequences, reads, alignments, variants, genome tracks, protein structures and trees; bio algorithms step by step; protein language models.)
+
+*long-running (a job with progress)*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `pdb_id` | string | yes | 4-character PDB ID (e.g. 1TUP). |
+| `compare` | boolean |  | Compare against the active structure instead of replacing it. |
+
+#### `view.bioinformatics.tab` — Show a Bioinformatics tab
+
+Switch tab: files, alignment, structure, tree, algorithms, protein or genome. (View "Bioinformatics": Sequences, reads, alignments, variants, genome tracks, protein structures and trees; bio algorithms step by step; protein language models.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `tab` | one of `files`, `alignment`, `structure`, `tree`, `algorithms`, `protein`, `genome` | yes | The tab. |
+
+#### `view.bioinformatics.align` — Align two sequences
+
+Global Needleman–Wunsch alignment (match 1, mismatch −1, gap −1) of two sequences, shown with its DP table. (View "Bioinformatics": Sequences, reads, alignments, variants, genome tracks, protein structures and trees; bio algorithms step by step; protein language models.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `a` | string | yes | First sequence. |
+| `b` | string | yes | Second sequence. |
+
+#### `view.bioinformatics.algorithm` — Run a bio algorithm
+
+Run one of the bioinformatics algorithms on its built-in example (or text/pattern) with a step trace. (View "Bioinformatics": Sequences, reads, alignments, variants, genome tracks, protein structures and trees; bio algorithms step by step; protein language models.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `id` | one of `bio.needleman_wunsch`, `bio.smith_waterman`, `bio.gotoh`, `bio.banded`, `bio.kmer`, `bio.fm_index`, `bio.seed_extend`, `bio.de_bruijn`, `bio.upgma`, `bio.neighbor_joining`, `bio.viterbi`, `bio.forward_backward`, `bio.profile_hmm`, `bio.gibbs_motif`, `bio.nussinov`, `bio.zuker`, `bio.kabsch`, `bio.single_cell`, `bio.progressive_msa`, `bio.blast`, `bio.olc`, `bio.variant_caller`, `bio.ml_phylogeny`, `bio.leiden`, `bio.zuker_turner`, `bio.plddt_confidence`, `bio.pae_domains`, `bio.tm_score`, `bio.lddt`, `bio.dssp_ss`, `bio.contact_order`, `bio.foldseek_3di`, `bio.protein_physicochem` | yes | Algorithm id. |
+| `text` | string |  | Main input sequence. |
+| `pattern` | string |  | Second sequence or pattern. |
+
+#### `view.bioinformatics.protein` — Run a protein language model
+
+Run an ESM-2 style model folder on a protein sequence: contact map from attention and a masked-marginal mutation scan. (View "Bioinformatics": Sequences, reads, alignments, variants, genome tracks, protein structures and trees; bio algorithms step by step; protein language models.)
+
+*long-running (a job with progress)*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `path` | path | yes | The model folder. |
+| `sequence` | string | yes | Protein sequence (one-letter). |
+
+#### `view.bioinformatics.structure` — Turn, zoom or pick in the structure
+
+Set the structure viewer's yaw and tilt (radians), zoom, colouring (chain, plddt, domains), right matrix (contacts, pae) and picked residue (index along the chain; −1 clears). (View "Bioinformatics": Sequences, reads, alignments, variants, genome tracks, protein structures and trees; bio algorithms step by step; protein language models.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `yaw` | number |  | Rotation about the vertical axis. |
+| `tilt` | number (-1.5–1.5) |  | Tilt. |
+| `zoom` | number (0.3–6) |  | Zoom factor. |
+| `pick` | integer |  | Residue index to pick. |
+| `style` | string |  | 3-D representations, comma separated: ribbon, sticks, surface, contacts, attention, mutations. |
+| `color` | one of `chain`, `plddt`, `domains` |  | Colouring scheme. |
+| `matrix` | one of `contacts`, `pae` |  | Right-hand matrix panel. |
+| `flat` | boolean |  | Use the flat 2-D projection instead of the 3-D stage. |
+
+#### `view.bioinformatics.datasets3d` — Open the cells in Datasets 3-D
+
+Hand the opened h5ad's cells (PC scores, label, cluster) to Datasets 3-D as a CSV and switch there. (View "Bioinformatics": Sequences, reads, alignments, variants, genome tracks, protein structures and trees; bio algorithms step by step; protein language models.)
+
+#### `view.bioinformatics.scene` — Edit the 3-D scene
+
+The structure viewer's 3-D stage (residues ca0…, ribbon, atoms, surface spheres, contacts, attention and mutation overlays): find a residue by its label (K12), focus, labels, walk inside. (View "Bioinformatics": Sequences, reads, alignments, variants, genome tracks, protein structures and trees; bio algorithms step by step; protein language models.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `op` | one of `select`, `isolate`, `hide`, `show_all`, `pin`, `colour`, `undo`, `redo`, `walk`, `orbit`, `reset`, `spin`, `stats`, `where`, `find`, `focus`, `focus_mode`, `labels`, `step_in`, `step_out`, `back`, `view_save`, `view_go` | yes | What to do. find/focus/step_in/step_out/back/view_save/view_go navigate (find flies to the first match; focus isolates a part and what is under it, or dims the rest after focus_mode {mode: dim}; pin also adds to the pin board). |
+| `rule` | string |  | Rule-based selection (all terms hold): kind=, layer>=, unit=, token<, value>, label~text, id=. |
+| `id` | string |  | One part's id. |
+| `mode` | one of `isolate`, `dim`, `all`, `hover`, `off` |  | focus_mode: isolate (hide the rest) or dim (keep the rest, dimmed). labels: all, hover (only the hovered part and the selected / pinned / focused ones) or off. |
+| `legend` | boolean |  | labels: show the room legend. |
+| `add` | boolean |  | select: add to the selection. |
+| `by` | string |  | colour: scene, kind, value or layer. |
+| `yaw` | number |  | orbit. |
+| `pitch` | number |  | orbit. |
+| `dist` | number |  | orbit distance. |
+| `x` | number |  | walk. |
+| `y` | number |  | walk. |
+| `z` | number |  | walk. |
+| `rate` | number |  | spin: radians per second (0 stops). |
+| `query` | string |  | find: text in a part's label, id or details. |
+| `name` | string |  | view_save / view_go: viewpoint name. |
+
+#### `view.bioinformatics.brush` — Brush alignment columns
+
+Select a column range of the pairwise alignment (1-based, inclusive); its DP cells light up. Omit both to clear. (View "Bioinformatics": Sequences, reads, alignments, variants, genome tracks, protein structures and trees; bio algorithms step by step; protein language models.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `from` | integer |  | First column. |
+| `to` | integer |  | Last column. |
+
+#### `view.bioinformatics.replay` — Replay a step of the last algorithm run
+
+Show traced step n (1-based) of the last bio algorithm run. (View "Bioinformatics": Sequences, reads, alignments, variants, genome tracks, protein structures and trees; bio algorithms step by step; protein language models.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `step` | integer | yes | Step number. |
+
+#### `view.bioinformatics.genome` — Go to a place in the genome browser
+
+Show a gene (by name) or a locus chrom:start-end (1-based) in the genome browser; optional zoom factor (<1 zooms in). (View "Bioinformatics": Sequences, reads, alignments, variants, genome tracks, protein structures and trees; bio algorithms step by step; protein language models.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `locus` | string |  | Gene name or chrom:start-end. |
+| `zoom` | number (0.01–100) |  | Zoom factor about the centre. |
+
+#### `view.bioinformatics.read` — Read the Bioinformatics state
+
+The open file's summary, alignment, tree, last algorithm run, AlphaFold DB metadata and protein model output size. (View "Bioinformatics": Sequences, reads, alignments, variants, genome tracks, protein structures and trees; bio algorithms step by step; protein language models.)
+
+*read-only*
+
+#### `view.dataset_link.tab` — Show a Dataset link tab
+
+Switch between the loss and contamination tabs. (View "Dataset link": Which data a model was trained on, its loss on every row of a dataset, and whether an eval set leaked into the training data.)
+
+*read-only*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `tab` | one of `loss`, `contamination` | yes | loss or contamination. |
+
+#### `view.dataset_link.loss` — Score every row
+
+The open text model's loss on every row of a dataset (JSON lines, JSON, CSV): mean negative log-likelihood per token, perplexity and Min-20% log-probability; hardest rows first. (View "Dataset link": Which data a model was trained on, its loss on every row of a dataset, and whether an eval set leaked into the training data.)
+
+*long-running (a job with progress), read-only*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `dataset` | path |  | Dataset file. |
+| `limit` | integer (1–100000) |  | Most rows (default 200). |
+
+#### `view.dataset_link.contamination` — Check for contamination
+
+Which rows of an eval set appear in a training set: share of each eval row's n-grams (13 words by default, as GPT-3 and lm-eval-harness decontamination) found in the training rows, plus the open model's Min-20% familiarity with the row when use_model. (View "Dataset link": Which data a model was trained on, its loss on every row of a dataset, and whether an eval set leaked into the training data.)
+
+*long-running (a job with progress), read-only*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `train` | path |  | Training set file. |
+| `eval` | path |  | Eval set file. |
+| `ngram` | integer (3–50) |  | n-gram length in words (default 13). |
+| `limit` | integer (1–100000) |  | Most eval rows (default 200). |
+| `use_model` | boolean |  | Also score each eval row with the open model (default true). |
+
+#### `view.dataset_link.stop` — Stop
+
+Stop the running scoring. (View "Dataset link": Which data a model was trained on, its loss on every row of a dataset, and whether an eval set leaked into the training data.)
+
+*read-only*
+
+#### `view.dataset_link.read` — Read the dataset link
+
+Claimed training datasets, per-row losses and the contamination table, as data. (View "Dataset link": Which data a model was trained on, its loss on every row of a dataset, and whether an eval set leaked into the training data.)
+
+*read-only*
+
 #### `view.convert.open_in_canvas` — Open in canvas
 
 Turn the current recipe into a pipeline of blocks on Build → Canvas, with the open model as a Parameter block. (View "Convert": Quantise to GGUF, measure what it costs, cast, split, edit metadata, merge models and LoRA adapters.)
@@ -2368,6 +4106,8 @@ Switch the Convert view to one of its tabs: quantise, fidelity, mixed (per-tenso
 
 Set the input model (safetensors file or folder, or a GGUF) and the output path used by the Convert view's next job. (View "Convert": Quantise to GGUF, measure what it costs, cast, split, edit metadata, merge models and LoRA adapters.)
 
+*writes a file*
+
 | argument | type | required | description |
 |---|---|---|---|
 | `input` | path |  | Input model path. |
@@ -2383,12 +4123,13 @@ Choose what the Quantise tab writes: GGUF (llama.cpp) or MLX (an mlx-lm folder: 
 
 #### `view.convert.hf_options` — Set the Hugging Face quantisation options
 
-Hugging Face quantised folders: method (gptq, awq, rtn, fp8, nf4, fp4, int8, hqq, smoothquant, w4a16), bits (2, 4, 8 for gptq/rtn; 1, 2, 3, 4, 8 for hqq), group_size (32, 64, 128, -1 = per channel), fp8 (channel, tensor, block, block-hf, e5m2), sym, desc_act. Selects the Hugging Face format. (View "Convert": Quantise to GGUF, measure what it costs, cast, split, edit metadata, merge models and LoRA adapters.)
+Hugging Face quantised folders: method (gptq, awq, rtn, fp8, nf4, fp4, int8, hqq, smoothquant, w4a16, exl2, quip#), bits (2, 4, 8 for gptq/rtn; 1, 2, 3, 4, 8 for hqq), bpw (exl2 target: 2.5, 3.0, 3.5, 4.0, 4.65, 5.0, 6.0, 8.0), group_size (32, 64, 128, -1 = per channel), fp8 (channel, tensor, block, block-hf, e5m2), sym, desc_act. Selects the Hugging Face format. (View "Convert": Quantise to GGUF, measure what it costs, cast, split, edit metadata, merge models and LoRA adapters.)
 
 | argument | type | required | description |
 |---|---|---|---|
-| `method` | one of `gptq`, `awq`, `rtn`, `fp8`, `nf4`, `fp4`, `int8`, `hqq`, `smoothquant`, `w4a16` |  | Quantisation method. |
+| `method` | one of `gptq`, `awq`, `rtn`, `fp8`, `nf4`, `fp4`, `int8`, `hqq`, `smoothquant`, `w4a16`, `exl2`, `quip#` |  | Quantisation method. |
 | `bits` | one of `1`, `2`, `3`, `4`, `8` |  | Bits (GPTQ / RTN / HQQ). |
+| `bpw` | one of `2.5`, `3.0`, `3.5`, `4.0`, `4.65`, `5.0`, `6.0`, `8.0` |  | EXL2 target bits per weight. |
 | `group_size` | one of `32`, `64`, `128`, `-1` |  | Group size. |
 | `fp8` | one of `channel`, `tensor`, `block`, `block-hf`, `e5m2` |  | FP8 scales / layout. |
 | `sym` | boolean |  | Symmetric (GPTQ). |
@@ -2440,6 +4181,8 @@ Use an importance matrix file (llama.cpp .dat or imatrix.gguf) in the next quant
 
 Save the current recipe (preset, importance matrix, per-tensor rules) under a name to reuse it later. (View "Convert": Quantise to GGUF, measure what it costs, cast, split, edit metadata, merge models and LoRA adapters.)
 
+*writes a file*
+
 | argument | type | required | description |
 |---|---|---|---|
 | `name` | string | yes | The recipe's name. |
@@ -2462,7 +4205,7 @@ Work out each tensor's type (llama.cpp's rules plus the recipe), the output size
 
 Quantise the input model with the current recipe — to GGUF, or to an MLX folder when the format is MLX (streamed; cancellable). The result lands in the results store. (View "Convert": Quantise to GGUF, measure what it costs, cast, split, edit metadata, merge models and LoRA adapters.)
 
-*long-running (a job with progress)*
+*long-running (a job with progress), writes a file*
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -2474,7 +4217,7 @@ Quantise the input model with the current recipe — to GGUF, or to an MLX folde
 
 Run the model over a calibration text and save llama.cpp's importance matrix (sum of squared activations per input column of every weight matrix). (View "Convert": Quantise to GGUF, measure what it costs, cast, split, edit metadata, merge models and LoRA adapters.)
 
-*long-running (a job with progress)*
+*long-running (a job with progress), writes a file*
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -2497,6 +4240,20 @@ Compare the quantised model with the original on a text: KL divergence of next-t
 | `chunks` | integer (0–100000) |  | Windows of ctx tokens (0 = all). |
 | `ctx` | integer (16–32768) |  | Window length (default 512). |
 
+#### `view.convert.parity` — Check parity with the original
+
+Run the original and a converted model on the same text and compare their next-token distributions: KL divergence (mean, p99, max), top-1 agreement, largest logit difference, and a verdict identical / pass / fail (pass: KL mean ≤ kl_tol and top-1 ≥ top1_min). Runs automatically after every quantise, MLX, Hugging Face, cast or metadata write unless auto is off. Text models the engine can run (GGUF, safetensors, MLX, Hugging Face quantised folders). (View "Convert": Quantise to GGUF, measure what it costs, cast, split, edit metadata, merge models and LoRA adapters.)
+
+*long-running (a job with progress)*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `base` | path |  | The original (default: the view's input). |
+| `converted` | path |  | The converted model (default: the last output). |
+| `kl_tol` | number (0–10) |  | Largest mean KL that passes (default 0.1). |
+| `top1_min` | number (0–1) |  | Smallest top-1 agreement that passes (default 0.85). |
+| `auto` | boolean |  | Turn the automatic check after conversions on or off (no check is run when only this is given). |
+
 #### `view.convert.mixed_type` — Change a tensor's precision
 
 In the mixed-precision table, set one tensor's type (adds an exact-name rule to the recipe). (View "Convert": Quantise to GGUF, measure what it costs, cast, split, edit metadata, merge models and LoRA adapters.)
@@ -2518,7 +4275,7 @@ Choose the Files operation: cast (dequantise / change dtype to safetensors or GG
 
 Write the input as safetensors (or GGUF if the output ends in .gguf) in a dtype; GGUF quantised tensors are dequantised. Also merges shards (give a sharded folder) and splits (shard_size). (View "Convert": Quantise to GGUF, measure what it costs, cast, split, edit metadata, merge models and LoRA adapters.)
 
-*long-running (a job with progress)*
+*long-running (a job with progress), writes a file*
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -2546,7 +4303,7 @@ Queue a metadata change for the next write: set a key (typed like the existing k
 
 Write a copy of the input with the queued metadata changes, renames (from:to,…) and stripped tensors (globs), validated first. (View "Convert": Quantise to GGUF, measure what it costs, cast, split, edit metadata, merge models and LoRA adapters.)
 
-*long-running (a job with progress)*
+*long-running (a job with progress), writes a file*
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -2558,7 +4315,7 @@ Write a copy of the input with the queued metadata changes, renames (from:to,…
 
 Merge models of the same architecture: linear, slerp (two models, t), task_arithmetic, ties (density), dare_ties or dare_linear (density, seed). Writes safetensors. (View "Convert": Quantise to GGUF, measure what it costs, cast, split, edit metadata, merge models and LoRA adapters.)
 
-*long-running (a job with progress)*
+*long-running (a job with progress), writes a file*
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -2572,7 +4329,7 @@ Merge models of the same architecture: linear, slerp (two models, t), task_arith
 
 LoRA adapters (PEFT format): merge one into a model, extract one from a fine-tune (SVD of the difference at a rank), or change an adapter's rank. (View "Convert": Quantise to GGUF, measure what it costs, cast, split, edit metadata, merge models and LoRA adapters.)
 
-*long-running (a job with progress)*
+*long-running (a job with progress), writes a file*
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -2602,7 +4359,7 @@ Turn the current recipe into a pipeline of blocks on Build → Canvas, with the 
 
 Replace the Edit view's recipe. edits is a list of {kind, …}: remove_layers {layers | count}, prune_heads / prune_neurons {by: magnitude|activation|gradient, keep | ratio, mode: structural|zero}, shrink {heads, intermediate, by}, replace_layer {layer, from, from_layer}, steer {towards, away, layer, strength, mode: bias|rank1, llama_compatible}, direction {a, b, markers_a, markers_b, goal: a|b, state, op: scale|add, value, keep_norm, max_kl}, rome {prompt with {}, subject, target, true_target, paraphrases, neighbours, layer}, memit {requests, layers}, freeze / unfreeze {layers}. prompts are compared before and after. (View "Edit": Change the model's weights on a copy: prune, bake steering, edit a behaviour or a fact, and compare.)
 
-** For: text-generation.
+*writes a file* For: text-generation.
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -2636,7 +4393,7 @@ Work out the recipe on the open model and show its effect at runtime, without wr
 
 Write the edited model to a new folder (never over the original; streamed a tensor at a time), then load it and compare with the original (perplexity, KL, generations). The model's licence is shown in the report. (View "Edit": Change the model's weights on a copy: prune, bake steering, edit a behaviour or a fact, and compare.)
 
-*long-running (a job with progress)* For: text-generation.
+*long-running (a job with progress), writes a file* For: text-generation.
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -2646,7 +4403,7 @@ Write the edited model to a new folder (never over the original; streamed a tens
 
 Open the written copy in Convert (quantise to GGUF, cast, shard). (View "Edit": Change the model's weights on a copy: prune, bake steering, edit a behaviour or a fact, and compare.)
 
-** For: text-generation.
+*writes a file* For: text-generation.
 
 #### `view.edit.read` — Read the Edit state
 
@@ -2769,7 +4526,7 @@ Documents, lengths, exact/near duplicates, filtered rows, formats (pretraining/i
 
 Filter, de-duplicate, mix with other sources by weight and write train.jsonl / val.jsonl. (View "Design": Design and train a model from scratch, for any family: blocks, checks, estimates, recipe, probes, export.)
 
-*long-running (a job with progress)*
+*long-running (a job with progress), writes a file*
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -2784,7 +4541,7 @@ Filter, de-duplicate, mix with other sources by weight and write train.jsonl / v
 
 Train a byte-level BPE tokeniser on the dataset, write tokenizer.json (Hugging Face format) and analyse it (bytes per token, tokens per word, use). (View "Design": Design and train a model from scratch, for any family: blocks, checks, estimates, recipe, probes, export.)
 
-*long-running (a job with progress)*
+*long-running (a job with progress), writes a file*
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -2827,6 +4584,8 @@ Hand the design (if every block maps to the training engine) and the recipe to t
 #### `view.design.export` — Export the project
 
 Write a ready-to-run PyTorch project (model.py, data.py, train.py, configs, SLURM script, cloud job spec, reproducibility bundle). (View "Design": Design and train a model from scratch, for any family: blocks, checks, estimates, recipe, probes, export.)
+
+*writes a file*
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -2946,6 +4705,8 @@ Redo the change undone last. (View "Canvas": Drag-and-drop pipelines: every feat
 #### `view.canvas.export_script` — Export as a script
 
 Write the pipeline as a shell script of modeldive call lines (the last run's calls exactly, or a dry run). (View "Canvas": Drag-and-drop pipelines: every feature of the app is a block; wire them and run the graph.)
+
+*writes a file*
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -3099,7 +4860,7 @@ Answer the eval prompts with the base model and with the adapter, side by side. 
 
 Merge the adapter into the base model (safetensors, Convert's LoRA merge), and optionally write a GGUF of it. (View "Train": Train a network or fine-tune a small language model on a dataset, and watch it learn.)
 
-*long-running (a job with progress)*
+*long-running (a job with progress), writes a file*
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -3140,6 +4901,408 @@ The gap list as ROADMAP.md lines (the block `modeldive upstream regen --roadmap`
 
 *read-only, works with no model open*
 
+#### `view.recordings.list` — List recordings
+
+Every recording (live first, then stored newest first): id, source view, title, frames, seconds, value names. Optional `source` narrows to one view (English name). (View "Recordings": Every run recorded as it formed: replay, scrub with the shared clock, export, view in the headset.)
+
+*read-only*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `source` | string |  | Only recordings of this view. |
+
+#### `view.recordings.open` — Open a recording
+
+Show a recording in the view: by `id`, or the newest of view `source` (English name). With neither, the newest of all. (View "Recordings": Every run recorded as it formed: replay, scrub with the shared clock, export, view in the headset.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `id` | string |  | Recording id. |
+| `source` | string |  | View whose newest recording to open. |
+
+#### `view.recordings.frames` — Read a recording's frames
+
+All frames of a recording (t seconds, step, fraction, note, values), by `id` or the chosen one. (View "Recordings": Every run recorded as it formed: replay, scrub with the shared clock, export, view in the headset.)
+
+*read-only*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `id` | string |  | Recording id. |
+
+#### `view.recordings.seek` — Move the playhead
+
+Move the replay to frame `frame` (0-based) or to the frame showing producer step `step`; ticks the shared clock so other views follow. (View "Recordings": Every run recorded as it formed: replay, scrub with the shared clock, export, view in the headset.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `frame` | integer |  | Frame index. |
+| `step` | integer |  | Producer step. |
+
+#### `view.recordings.play` — Play or pause the replay
+
+Start (true) or pause (false) the replay of the chosen recording. (View "Recordings": Every run recorded as it formed: replay, scrub with the shared clock, export, view in the headset.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `on` | boolean |  | Play when true. |
+
+#### `view.recordings.export` — Export a recording
+
+Write the chosen (or `id`) recording as csv, json, gif (the curves forming) or html (a shareable replay: one self-contained page with its own chart and 3-D player, light/dark, works offline) into the recordings folder; returns the path. (View "Recordings": Every run recorded as it formed: replay, scrub with the shared clock, export, view in the headset.)
+
+*writes a file*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `format` | one of `csv`, `json`, `gif`, `html` |  | File format. |
+| `id` | string |  | Recording id. |
+
+#### `view.script_console.run` — Run the script
+
+Run a script in the app's console: one capability call per line, `name {json args}`, `#` comments, `$last.key` for a field of the previous result. Stops at the first error. Scripts cannot run scripts. (View "Script console": Drive the app with a few lines: one capability call per line, results below; the Python bridge does the same from a notebook.)
+
+*long-running (a job with progress)*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `script` | string |  | The script (default: the console's text). |
+
+#### `view.script_console.example` — Load the example script
+
+Put the example script in the console. (View "Script console": Drive the app with a few lines: one capability call per line, results below; the Python bridge does the same from a notebook.)
+
+#### `view.script_console.read` — Read the console
+
+The script, its output lines and every call's result, as data. (View "Script console": Drive the app with a few lines: one capability call per line, results below; the Python bridge does the same from a notebook.)
+
+*read-only*
+
+#### `view.plugins.list` — List the plugins
+
+Re-read the plugins folder (<settings>/plugins/<id>/plugin.json) and list every plugin with its actions and scopes. (View "Plugins": Programs that add actions to the app: each runs in a sandbox and talks to the app through its capabilities, with the scopes its manifest asks for.)
+
+*read-only*
+
+#### `view.plugins.run` — Run a plugin
+
+Run one action of a plugin: the plugin's program starts in a sandbox (macOS: no network, writes only in its folder) and calls the app's capabilities over JSON lines, limited to its manifest's scopes; the call waits for its answer. (View "Plugins": Programs that add actions to the app: each runs in a sandbox and talks to the app through its capabilities, with the scopes its manifest asks for.)
+
+*long-running (a job with progress)*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `plugin` | string | yes | Plugin id. |
+| `action` | string |  | Action name (default: its first). |
+| `args` | string |  | Arguments for the plugin as a JSON object string. |
+
+#### `view.plugins.example` — Add the example plugin
+
+Write the example plugin (model-summary, Python) into the plugins folder if it is not there. (View "Plugins": Programs that add actions to the app: each runs in a sandbox and talks to the app through its capabilities, with the scopes its manifest asks for.)
+
+#### `view.plugins.read` — Read the plugins
+
+Plugins, the running one, its log and its last answer, as data. (View "Plugins": Programs that add actions to the app: each runs in a sandbox and talks to the app through its capabilities, with the scopes its manifest asks for.)
+
+*read-only*
+
+#### `view.annotations.add` — Add a note
+
+Attach a note, highlight or pin to a tensor, layer, head, token, recording frame or result of the open model. Without target, the first thing selected (tensor, layer, head, token, result, then the newest recording's frame); with target but no key, that kind of thing as selected. (View "Annotations": Sessions and annotations: save the whole working session under a name and restore it; notes, highlights and pins on tensors, layers, heads, tokens, recording frames and results, shown wherever they appear.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `target` | one of `tensor`, `layer`, `head`, `token`, `frame`, `result` |  | What it is attached to. |
+| `key` | string |  | Which one: tensor name; layer number; layer.head (12.3); token position; recording_id#frame; result kind/id. |
+| `kind` | one of `note`, `highlight`, `pin` |  | note (default), highlight or pin. |
+| `text` | string |  | The note (a highlight may have none). |
+| `color` | one of `yellow`, `green`, `blue`, `red`, `purple` |  | Highlight colour (default yellow). |
+| `about` | string |  | Extra words about the target (token text, recording title). |
+| `model` | path |  | Model the note is for (default: the open model). |
+
+#### `view.annotations.edit` — Change a note
+
+Change a note's text, kind or colour. (View "Annotations": Sessions and annotations: save the whole working session under a name and restore it; notes, highlights and pins on tensors, layers, heads, tokens, recording frames and results, shown wherever they appear.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `id` | string | yes | Note id (n1, n2…). |
+| `text` | string |  | New text. |
+| `kind` | one of `note`, `highlight`, `pin` |  | New kind. |
+| `color` | one of `yellow`, `green`, `blue`, `red`, `purple` |  | New colour. |
+
+#### `view.annotations.remove` — Remove a note
+
+Remove a note for good (it is kept nowhere else). (View "Annotations": Sessions and annotations: save the whole working session under a name and restore it; notes, highlights and pins on tensors, layers, heads, tokens, recording frames and results, shown wherever they appear.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `id` | string | yes | Note id. |
+
+#### `view.annotations.search` — Search the notes
+
+Notes whose text, target or kind contain every word of the query (any case), on the open model or on every model. (View "Annotations": Sessions and annotations: save the whole working session under a name and restore it; notes, highlights and pins on tensors, layers, heads, tokens, recording frames and results, shown wherever they appear.)
+
+*read-only*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `query` | string |  | Words to find (empty lists all). |
+| `all` | boolean |  | Every model, not just the open one. |
+
+#### `view.annotations.on` — Notes on a target
+
+The notes on one target (or on what is selected now when no target is given). (View "Annotations": Sessions and annotations: save the whole working session under a name and restore it; notes, highlights and pins on tensors, layers, heads, tokens, recording frames and results, shown wherever they appear.)
+
+*read-only*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `target` | one of `tensor`, `layer`, `head`, `token`, `frame`, `result` |  | Target kind. |
+| `key` | string |  | Which one. |
+
+#### `view.annotations.export` — Export the notes
+
+Write the open model's notes as Markdown (a model-card section, "## Annotations"), JSON or HTML; they are also a section of the Trust report. (View "Annotations": Sessions and annotations: save the whole working session under a name and restore it; notes, highlights and pins on tensors, layers, heads, tokens, recording frames and results, shown wherever they appear.)
+
+*writes a file*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `format` | one of `markdown`, `json`, `html` |  | markdown (default), json or html. |
+| `output` | path |  | File to write (default: <settings>/exports/<model>-annotations.<ext>). |
+
+#### `view.annotations.session_save` — Save the session
+
+Save the whole working session under a name: the open model, the comparison model, the models running beside it, the view, the selection and input with the clock, the assistant panel, and links to this model's recordings and notes. A session of the same name is replaced. (View "Annotations": Sessions and annotations: save the whole working session under a name and restore it; notes, highlights and pins on tensors, layers, heads, tokens, recording frames and results, shown wherever they appear.)
+
+*writes a file*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `name` | string | yes | Session name. |
+
+#### `view.annotations.session_restore` — Restore a session
+
+Open a saved session: its models open, then its view comes back with its selection, input and clock. (View "Annotations": Sessions and annotations: save the whole working session under a name and restore it; notes, highlights and pins on tensors, layers, heads, tokens, recording frames and results, shown wherever they appear.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `name` | string | yes | Session name (or a session .json path). |
+
+#### `view.annotations.session_list` — List the sessions
+
+Saved sessions, newest first. (View "Annotations": Sessions and annotations: save the whole working session under a name and restore it; notes, highlights and pins on tensors, layers, heads, tokens, recording frames and results, shown wherever they appear.)
+
+*read-only*
+
+#### `view.annotations.read` — Read the notes
+
+The notes, the notes on the selection and the saved sessions, as data. (View "Annotations": Sessions and annotations: save the whole working session under a name and restore it; notes, highlights and pins on tensors, layers, heads, tokens, recording frames and results, shown wherever they appear.)
+
+*read-only*
+
+#### `view.algorithms.select` — Choose an algorithm
+
+Show an algorithm by id, name or alias (bubble-sort, Dijkstra, KMP, SHA-256…). (View "Algorithms": Algorithms, not models: sorting, graphs, strings, geometry, numerical methods, cryptography and more, each run step by step on your input with a picture made for its data structure, live counters against the theoretical curve, races, the equations, and a room to walk through in 3-D.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `id` | string | yes | Algorithm id, name or alias. |
+
+#### `view.algorithms.search` — Search the algorithms
+
+List the algorithms whose names, family, problem or description contain every word of the query, optionally in one family. (View "Algorithms": Algorithms, not models: sorting, graphs, strings, geometry, numerical methods, cryptography and more, each run step by step on your input with a picture made for its data structure, live counters against the theoretical curve, races, the equations, and a room to walk through in 3-D.)
+
+*read-only*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `query` | string |  | Words to find (empty lists all). |
+| `family` | one of `sorting`, `searching`, `selection`, `graphs`, `strings`, `dynamic programming`, `greedy`, `divide and conquer`, `geometry`, `number theory`, `cryptography`, `compression`, `coding theory`, `numerical`, `signal processing`, `optimisation`, `probability and statistics`, `machine learning`, `data structures`, `automata and parsing`, `scheduling`, `distributed`, `simulation`, `bioinformatics`, `game search`, `satisfiability`, `constraint solving`, `planning`, `quantum`, `streaming and sketching`, `online algorithms`, `approximation`, `computer graphics`, `image processing`, `computational linguistics`, `databases`, `operating systems`, `networking`, `concurrency`, `computational finance`, `robotics`, `control`, `user`, `other` |  | Only this family. |
+| `limit` | number |  | At most this many (default 50). |
+
+#### `view.algorithms.family` — Filter by family
+
+Show only one family in the list (empty: all). (View "Algorithms": Algorithms, not models: sorting, graphs, strings, geometry, numerical methods, cryptography and more, each run step by step on your input with a picture made for its data structure, live counters against the theoretical curve, races, the equations, and a room to walk through in 3-D.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `family` | one of `sorting`, `searching`, `selection`, `graphs`, `strings`, `dynamic programming`, `greedy`, `divide and conquer`, `geometry`, `number theory`, `cryptography`, `compression`, `coding theory`, `numerical`, `signal processing`, `optimisation`, `probability and statistics`, `machine learning`, `data structures`, `automata and parsing`, `scheduling`, `distributed`, `simulation`, `bioinformatics`, `game search`, `satisfiability`, `constraint solving`, `planning`, `quantum`, `streaming and sketching`, `online algorithms`, `approximation`, `computer graphics`, `image processing`, `computational linguistics`, `databases`, `operating systems`, `networking`, `concurrency`, `computational finance`, `robotics`, `control`, `user`, `other` |  | Family. |
+
+#### `view.algorithms.input` — Set the input
+
+Set the selected algorithm's input: a generator (random, sorted, reversed, few unique, nearly sorted, adversarial) with a size and seed, a typed line (numbers; text | pattern; edges 0-1:4, 1-2:3; points 1,2; 3,4; matrix rows 4 1; 1 3), or an input object {nums, text, pattern, words, graph {n, edges [[u, v, w]], directed}, points, labels, matrix, rhs, target, k, params}. (View "Algorithms": Algorithms, not models: sorting, graphs, strings, geometry, numerical methods, cryptography and more, each run step by step on your input with a picture made for its data structure, live counters against the theoretical curve, races, the equations, and a room to walk through in 3-D.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `generator` | one of `random`, `sorted`, `reversed`, `few unique`, `nearly sorted`, `adversarial` |  | Input generator. |
+| `size` | number |  | Items (1–100000). |
+| `seed` | number |  | Random seed. |
+| `typed` | string |  | A typed input line. |
+| `input` | JSON |  | An input object. |
+| `params` | JSON |  | Parameter values {name: number}. |
+
+#### `view.algorithms.run` — Run the algorithm
+
+Run the selected algorithm (optionally another one by id) on the current input; the trace is kept for replay and the counters are returned. (View "Algorithms": Algorithms, not models: sorting, graphs, strings, geometry, numerical methods, cryptography and more, each run step by step on your input with a picture made for its data structure, live counters against the theoretical curve, races, the equations, and a room to walk through in 3-D.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `id` | string |  | Algorithm (default: the selected one). |
+| `play` | boolean |  | Animate the steps (default true). |
+| `trace` | boolean |  | Return every kept step (frames and counters), not just the summary. |
+
+#### `view.algorithms.step` — Go to a step
+
+Move the replay to a step of the trace (0 = the first; negative counts from the end). (View "Algorithms": Algorithms, not models: sorting, graphs, strings, geometry, numerical methods, cryptography and more, each run step by step on your input with a picture made for its data structure, live counters against the theoretical curve, races, the equations, and a room to walk through in 3-D.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `to` | number | yes | Step index. |
+
+#### `view.algorithms.race` — Race the algorithms
+
+Run every implemented algorithm of the same problem on the same input and rank them by counted operations. (View "Algorithms": Algorithms, not models: sorting, graphs, strings, geometry, numerical methods, cryptography and more, each run step by step on your input with a picture made for its data structure, live counters against the theoretical curve, races, the equations, and a room to walk through in 3-D.)
+
+#### `view.algorithms.scaling` — Measure the growth
+
+Run on generated inputs of growing size and fit c·f(n) to the operation counts (f from the stated time complexity). (View "Algorithms": Algorithms, not models: sorting, graphs, strings, geometry, numerical methods, cryptography and more, each run step by step on your input with a picture made for its data structure, live counters against the theoretical curve, races, the equations, and a room to walk through in 3-D.)
+
+*read-only*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `id` | string |  | Algorithm (default: the selected one). |
+| `generator` | one of `random`, `sorted`, `reversed`, `few unique`, `nearly sorted`, `adversarial` |  | Input generator. |
+
+#### `view.algorithms.tab` — Switch tab
+
+Show a tab of the view. (View "Algorithms": Algorithms, not models: sorting, graphs, strings, geometry, numerical methods, cryptography and more, each run step by step on your input with a picture made for its data structure, live counters against the theoretical curve, races, the equations, and a room to walk through in 3-D.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `tab` | one of `run`, `race`, `math`, `3d`, `about` | yes | run, race, math, 3d or about. |
+
+#### `view.algorithms.describe` — Describe the algorithm
+
+The registry entry: names, family, problem, three levels of description, complexity, parameters, input, references, related algorithms, implementation. (View "Algorithms": Algorithms, not models: sorting, graphs, strings, geometry, numerical methods, cryptography and more, each run step by step on your input with a picture made for its data structure, live counters against the theoretical curve, races, the equations, and a room to walk through in 3-D.)
+
+*read-only*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `id` | string |  | Algorithm (default: the selected one). |
+| `level` | number |  | Description level shown (0 plain, 1 how it works, 2 expert). |
+
+#### `view.algorithms.add` — Add an algorithm
+
+Add an algorithm as data to <settings>/algorithms/user.json: {id, name, family, problem, input, kind, time, space, about [plain, how, expert], refs, dsl (a step-language program over the array a), example {input, output}}. The program is parsed and its example checked before saving. (View "Algorithms": Algorithms, not models: sorting, graphs, strings, geometry, numerical methods, cryptography and more, each run step by step on your input with a picture made for its data structure, live counters against the theoretical curve, races, the equations, and a room to walk through in 3-D.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `entry` | JSON | yes | The algorithm as a JSON object. |
+
+#### `view.algorithms.record` — Record the run
+
+Save the current run's steps and counters as a recording (Recordings view: replay, export). (View "Algorithms": Algorithms, not models: sorting, graphs, strings, geometry, numerical methods, cryptography and more, each run step by step on your input with a picture made for its data structure, live counters against the theoretical curve, races, the equations, and a room to walk through in 3-D.)
+
+*writes a file*
+
+#### `view.algorithms.table` — Count by family
+
+Implemented and listed algorithms per family. (View "Algorithms": Algorithms, not models: sorting, graphs, strings, geometry, numerical methods, cryptography and more, each run step by step on your input with a picture made for its data structure, live counters against the theoretical curve, races, the equations, and a room to walk through in 3-D.)
+
+*read-only*
+
+#### `view.algorithms.rooms` — List the 3-D rooms
+
+The walk-inside rooms of the connected 3-D world, one per data-structure kind, with algorithm counts and featured algorithms. (View "Algorithms": Algorithms, not models: sorting, graphs, strings, geometry, numerical methods, cryptography and more, each run step by step on your input with a picture made for its data structure, live counters against the theoretical curve, races, the equations, and a room to walk through in 3-D.)
+
+*read-only*
+
+#### `view.algorithms.term` — Open a glossary term
+
+Show (or hide) the glossary card of a term the Math lesson links to. (View "Algorithms": Algorithms, not models: sorting, graphs, strings, geometry, numerical methods, cryptography and more, each run step by step on your input with a picture made for its data structure, live counters against the theoretical curve, races, the equations, and a room to walk through in 3-D.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `id` | string |  | Glossary term id (empty closes the card). |
+
+#### `view.algorithms.page` — Page the list
+
+Move the algorithm list (registry entries, then the bulk catalogue) to a page. (View "Algorithms": Algorithms, not models: sorting, graphs, strings, geometry, numerical methods, cryptography and more, each run step by step on your input with a picture made for its data structure, live counters against the theoretical curve, races, the equations, and a room to walk through in 3-D.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `to` | number |  | Page number from 0 (or use step). |
+| `step` | number |  | Pages to move: −1 previous, 1 next. |
+
+#### `view.algorithms.catalog` — Search the bulk catalogue
+
+Page through the algorithms imported from .algocat files (names, aliases, family, problem; token-prefix search over millions of entries). (View "Algorithms": Algorithms, not models: sorting, graphs, strings, geometry, numerical methods, cryptography and more, each run step by step on your input with a picture made for its data structure, live counters against the theoretical curve, races, the equations, and a room to walk through in 3-D.)
+
+*read-only*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `query` | string |  | Words to find (empty lists all). |
+| `page` | number |  | Page number from 0. |
+| `per_page` | number |  | Entries per page (default 50, at most 500). |
+
+#### `view.algorithms.import` — Import a catalogue file
+
+Copy an .algocat file (one algorithm per line: id, name, aliases, family, problem, time, space, refs, description, optional step-language body; tab-separated) into <settings>/algorithms and reload. (View "Algorithms": Algorithms, not models: sorting, graphs, strings, geometry, numerical methods, cryptography and more, each run step by step on your input with a picture made for its data structure, live counters against the theoretical curve, races, the equations, and a room to walk through in 3-D.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `path` | path | yes | Path of the .algocat file. |
+
+#### `view.algorithms.scene` — Edit the 3-D scene
+
+The 3-D room of the selected algorithm's data structure at the current step (array bars, graph nodes and edges, grid walls to walk between, string blocks, matrix, plane, tree, bits panel). (View "Algorithms": Algorithms, not models: sorting, graphs, strings, geometry, numerical methods, cryptography and more, each run step by step on your input with a picture made for its data structure, live counters against the theoretical curve, races, the equations, and a room to walk through in 3-D.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `op` | one of `select`, `isolate`, `hide`, `show_all`, `pin`, `colour`, `undo`, `redo`, `walk`, `orbit`, `reset`, `spin`, `stats`, `where`, `find`, `focus`, `focus_mode`, `labels`, `step_in`, `step_out`, `back`, `view_save`, `view_go` | yes | What to do. find/focus/step_in/step_out/back/view_save/view_go navigate (find flies to the first match; focus isolates a part and what is under it, or dims the rest after focus_mode {mode: dim}; pin also adds to the pin board). |
+| `rule` | string |  | Rule-based selection (all terms hold): kind=, layer>=, unit=, token<, value>, label~text, id=. |
+| `id` | string |  | One part's id. |
+| `mode` | one of `isolate`, `dim`, `all`, `hover`, `off` |  | focus_mode: isolate (hide the rest) or dim (keep the rest, dimmed). labels: all, hover (only the hovered part and the selected / pinned / focused ones) or off. |
+| `legend` | boolean |  | labels: show the room legend. |
+| `add` | boolean |  | select: add to the selection. |
+| `by` | string |  | colour: scene, kind, value or layer. |
+| `yaw` | number |  | orbit. |
+| `pitch` | number |  | orbit. |
+| `dist` | number |  | orbit distance. |
+| `x` | number |  | walk. |
+| `y` | number |  | walk. |
+| `z` | number |  | walk. |
+| `rate` | number |  | spin: radians per second (0 stops). |
+| `query` | string |  | find: text in a part's label, id or details. |
+| `name` | string |  | view_save / view_go: viewpoint name. |
+
+#### `view.model_zoo.scan` — Find the models on this computer
+
+List every model on this computer: the Hugging Face cache, Ollama's library, LM Studio's folders, ~/models, ~/Downloads and added folders. Reads directory listings, and the first and last 64 KB of each model's largest file to find copies. Results arrive as they are found. (View "Model zoo": Every model already on this computer, with its format, size and copies.)
+
+*long-running (a job with progress)*
+
+#### `view.model_zoo.add_folder` — Add a folder to the zoo
+
+Also look in this folder (then scan again). (View "Model zoo": Every model already on this computer, with its format, size and copies.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `path` | path | yes | Folder to add. |
+
+#### `view.model_zoo.open` — Open a model from the zoo
+
+Open one of the listed models in ModelDive. (View "Model zoo": Every model already on this computer, with its format, size and copies.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `path` | path | yes | Path from the zoo's entries. |
+
 #### `view.settings.section` — Show a settings section
 
 Show one section of Settings: general, engine, live, assistant, clients (API client tokens) or privacy. (View "Settings": Appearance, the engine, live view and recording, the assistant's providers and keys.)
@@ -3176,7 +5339,7 @@ Every setting shown (not keys or tokens), as data. (View "Settings": Appearance,
 
 #### `view.about.read` — About the app
 
-The app's name, version and maker, as the About page shows them. (View "About": What ModelDive is, its version, and who makes it.)
+The app's name, version, maker and website, as the About page shows them. (View "About": What ModelDive is, its version, and who makes it.)
 
 *read-only*
 

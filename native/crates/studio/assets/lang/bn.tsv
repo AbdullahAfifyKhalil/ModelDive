@@ -3152,6 +3152,8 @@ KL divergence {} (p99 {}), top-1 agreement {}	KL বিচ্যুতি {} (p9
 Importance matrix for {} matrices from {} chunks	{} ম্যাট্রিক্সের জন্য {} অংশ থেকে গুরুত্ব ম্যাট্রিক্স
 {} metadata keys	{}টি মেটাডেটা কী
 Done: wrote {} in {}	শেষ: {} লেখা হয়েছে, সময় {}
+tensors left out (unreadable type): {}	বাদ দেওয়া টেনসর (অপাঠ্য ধরন): {}
+float64 tensors written as float32: {}	float32 হিসেবে লেখা float64 টেনসর: {}
 Before running: output about {}, memory about {}, about {}	চালানোর আগে: আউটপুট প্রায় {}, মেমরি প্রায় {}, সময় প্রায় {}
 block {}	ব্লক {}
 {} of the weights have their own type	{} ওজনের নিজস্ব ধরন আছে
@@ -3925,7 +3927,7 @@ trains here	এখানে ট্রেন হয়
 {} techniques in the registry	রেজিস্ট্রিতে {}টি কৌশল
 1. Turn on headset mode.	1. হেডসেট মোড চালু করুন।
 2-D page	2-D পৃষ্ঠা
-2. In the headset, open the browser and scan the QR code (or type the link and the 4-digit code).	2. হেডসেটে ব্রাউজার খুলে QR কোডটি স্ক্যান করুন (অথবা লিঙ্ক ও 4-অঙ্কের কোড টাইপ করুন)।
+2. In the headset, open the browser and scan the QR code (or type the link and the 6-digit code).	2. হেডসেটে ব্রাউজার খুলে QR কোডটি স্ক্যান করুন (অথবা লিঙ্ক ও 6-অঙ্কের কোড টাইপ করুন)।
 3. Press Enter VR or Enter passthrough AR. Point and pull the trigger (or pinch) to choose a layer, head or token; grab empty space to move the model; use two hands to scale it; the left stick walks, the right stick turns.	3. Enter VR বা Enter passthrough AR চাপুন। একটি লেয়ার, হেড বা টোকেন বেছে নিতে নির্দেশ করে ট্রিগার টানুন (বা পিঞ্চ করুন); মডেল সরাতে খালি জায়গা ধরুন; আকার বদলাতে দুই হাত ব্যবহার করুন; বাম স্টিক হাঁটায়, ডান স্টিক ঘোরায়।
 A firewall may block the port: allow ModelDive for incoming connections.	ফায়ারওয়াল পোর্টটি আটকাতে পারে: আগত সংযোগের জন্য ModelDive-কে অনুমতি দিন।
 Both must be on the same Wi-Fi; guest networks often keep devices apart — use the main network or the USB cable.	দুটিকেই একই Wi-Fi-তে থাকতে হবে; গেস্ট নেটওয়ার্ক প্রায়ই ডিভাইসগুলো আলাদা রাখে — মূল নেটওয়ার্ক বা USB কেবল ব্যবহার করুন।
@@ -3969,7 +3971,7 @@ This computer	এই কম্পিউটার
 This page is not a secure context: headsets need HTTPS (or the USB cable link) for VR.	এই পৃষ্ঠাটি নিরাপদ প্রসঙ্গ নয়: VR-এর জন্য হেডসেটের HTTPS (বা USB কেবল লিঙ্ক) প্রয়োজন।
 Thunderbolt Bridge	Thunderbolt Bridge
 Turn headset mode on or off	হেডসেট মোড চালু বা বন্ধ করুন
-Type the 4-digit code shown in ModelDive (Headset view), or scan its QR code.	ModelDive-এ (হেডসেট ভিউ) দেখানো 4-অঙ্কের কোড টাইপ করুন, অথবা এর QR কোড স্ক্যান করুন।
+Type the 6-digit code shown in ModelDive (Headset view), or scan its QR code.	ModelDive-এ (হেডসেট ভিউ) দেখানো 6-অঙ্কের কোড টাইপ করুন, অথবা এর QR কোড স্ক্যান করুন।
 USB cable	USB কেবল
 USB: adb (Android platform tools) not found — install it once to use the cable	USB: adb (Android platform tools) পাওয়া যায়নি — কেবল ব্যবহার করতে একবার ইনস্টল করুন
 USB: no headset plugged in (or developer mode is off)	USB: কোনো হেডসেট লাগানো নেই (বা ডেভেলপার মোড বন্ধ)
@@ -11025,7 +11027,7 @@ Safe file inspection — flags unsafe pickle opcodes before load	নিরাপ
 Saved file	সংরক্ষিত ফাইল
 Saves ~{}% RAM	~{}% RAM সাশ্রয় করে
 Scale α={} · <1% params	স্কেল α={} · <১% প্যারামিটার
-Scan QR or enter 4-digit code	QR স্ক্যান করুন বা ৪-অঙ্কের কোড লিখুন
+Scan QR or enter 6-digit code	QR স্ক্যান করুন বা ৬-অঙ্কের কোড লিখুন
 Scan all layers × heads at once to classify Induction, Previous-Token, Copy, and Sink heads automatically.	ইন্ডাকশন, পূর্ববর্তী-টোকেন, কপি ও সিঙ্ক হেড স্বয়ংক্রিয়ভাবে শ্রেণিবদ্ধ করতে সব লেয়ার × হেড একসাথে স্ক্যান করুন।
 Scan every weight tensor as a volumetric 3-D MRI slice stack to spot anomalies, dead channels, and quantization bands.	অসঙ্গতি, ডেড চ্যানেল ও কোয়ান্টাইজেশন ব্যান্ড শনাক্ত করতে প্রতিটি ওয়েট টেনসরকে ভলিউমেট্রিক ৩-ডি MRI স্লাইস স্ট্যাক হিসেবে স্ক্যান করুন।
 Scan weights for NaNs, Infs, dead neurons & drift	NaN, Inf, ডেড নিউরন ও ড্রিফটের জন্য ওয়েট স্ক্যান করুন
@@ -11279,3 +11281,25 @@ vLLM / PyTorch	vLLM / PyTorch
 ✦ Auto-Recommend	✦ স্বয়ং-সুপারিশ
 ✦ Load Offline Demo (Protein & DNA)	✦ অফলাইন ডেমো লোড করুন (প্রোটিন ও DNA)
 ✦ Recommend Best Design	✦ সেরা ডিজাইন সুপারিশ করুন
+Quick	দ্রুত
+Run live prompt	লাইভ প্রম্পট চালান
+Stop live run	লাইভ রান থামান
+Place here	এখানে রাখুন
+Stop spin	ঘূর্ণন থামান
+Auto-spin	স্বয়ংক্রিয় ঘূর্ণন
+Recenter	পুনরায় কেন্দ্রে আনুন
+Exit VR / AR	VR / AR থেকে বেরোন
+Starting the live run…	লাইভ রান শুরু হচ্ছে…
+Stopping the live run…	লাইভ রান থামানো হচ্ছে…
+The live model is writing: look up	লাইভ মডেল লিখছে: উপরে তাকান
+Scale	স্কেল
+Recentered in front of you	আপনার সামনে পুনরায় কেন্দ্রে আনা হয়েছে
+Leaving VR / AR	VR / AR থেকে বেরোনো হচ্ছে
+Thinking: {} tokens, {} layers	ভাবছে: {} টোকেন, {} স্তর
+No surface there: point at a floor or a table	সেখানে কোনো পৃষ্ঠ নেই: মেঝে বা টেবিলের দিকে নির্দেশ করুন
+Enter all digits of the code shown in ModelDive (Headset view).	ModelDive-এ (হেডসেট ভিউ) দেখানো কোডের সব অঙ্ক লিখুন।
+Right stick: push, pull and spin · Left stick: fly · Grip: move, two hands to scale · Trigger or A: select · B or Y: menu	ডান স্টিক: ঠেলা, টানা ও ঘোরানো · বাম স্টিক: ওড়া · গ্রিপ: সরানো, দুই হাতে স্কেল · ট্রিগার বা A: নির্বাচন · B বা Y: মেনু
+Left stick: fly · Right stick: spin and height · X: walk in · A: reset · B or Y: menu · L3: lock · R3: spin	বাম স্টিক: ওড়া · ডান স্টিক: ঘোরানো ও উচ্চতা · X: ভেতরে যান · A: রিসেট · B বা Y: মেনু · L3: লক · R3: ঘোরানো
+Hide console	কনসোল লুকান
+Numeric keypad	সংখ্যার কিপ্যাড
+View	ভিউ

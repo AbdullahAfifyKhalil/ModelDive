@@ -47,6 +47,19 @@ impl Json {
         }
     }
 
+    /// `insert` for building an object with many keys: `index` remembers where each one is. Use one
+    /// index for one object, for every key set on it from the start.
+    pub fn insert_indexed(&mut self, index: &mut std::collections::HashMap<String, usize>, key: String, value: Json) {
+        let Json::Object(entries) = self else { return };
+        match index.get(&key) {
+            Some(&i) => entries[i].1 = value,
+            None => {
+                index.insert(key.clone(), entries.len());
+                entries.push((key, value));
+            }
+        }
+    }
+
     pub fn remove(&mut self, key: &str) -> Option<Json> {
         if let Json::Object(entries) = self {
             if let Some(i) = entries.iter().position(|(k, _)| k == key) {
@@ -504,5 +517,21 @@ mod tests {
         assert!(Json::parse("{\"a\": }").is_err());
         assert!(Json::parse("[1, 2").is_err());
         assert!(Json::parse("{} x").is_err());
+    }
+
+    #[test]
+    fn indexed_inserts_keep_order_and_the_last_value_and_are_linear() {
+        let (mut j, mut index) = (Json::object(), Default::default());
+        // Looked up one by one from the start, these would take 2 * 10^10 comparisons.
+        let n = 200_000;
+        for round in 0..2 {
+            for i in 0..n {
+                j.insert_indexed(&mut index, format!("key{i}"), Json::Int(i + round));
+            }
+        }
+        let Json::Object(entries) = &j else { panic!() };
+        assert_eq!(entries.len(), n as usize);
+        assert_eq!((entries[0].0.as_str(), &entries[0].1), ("key0", &Json::Int(1)));
+        assert_eq!((entries[7].0.as_str(), &entries[7].1), ("key7", &Json::Int(8)));
     }
 }

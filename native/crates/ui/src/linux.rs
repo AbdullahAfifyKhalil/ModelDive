@@ -60,6 +60,19 @@ impl XEvent {
     }
 }
 
+/// `typedef struct { int type; Display *display; XID resourceid; unsigned long serial;
+/// unsigned char error_code; unsigned char request_code; unsigned char minor_code; } XErrorEvent;`
+#[repr(C)]
+struct XErrorEvent {
+    type_: c_int,
+    display: *mut Display,
+    resourceid: c_ulong,
+    serial: c_ulong,
+    error_code: u8,
+    request_code: u8,
+    minor_code: u8,
+}
+
 /// `typedef struct { int type; unsigned long serial; Bool send_event; Display *display; Window window;
 /// Window root; Window subwindow; Time time; int x, y; int x_root, y_root; unsigned int state;
 /// unsigned int keycode; Bool same_screen; } XKeyEvent;`
@@ -275,6 +288,8 @@ struct PollFd {
 extern "C" {
     /// `Display *XOpenDisplay(const char *display_name);`
     fn XOpenDisplay(name: *const c_char) -> *mut Display;
+    /// `XErrorHandler XSetErrorHandler(int (*handler)(Display *, XErrorEvent *));`
+    fn XSetErrorHandler(handler: Option<extern "C" fn(*mut Display, *mut XErrorEvent) -> c_int>) -> Option<extern "C" fn(*mut Display, *mut XErrorEvent) -> c_int>;
     /// `int XCloseDisplay(Display *);`
     fn XCloseDisplay(d: *mut Display) -> c_int;
     /// `int XDefaultScreen(Display *);`
@@ -452,6 +467,25 @@ const POLLOUT: i16 = 4;
 const O_CLOEXEC: c_int = 0x80000;
 const O_NONBLOCK: c_int = 0x800;
 const PropertyNewValue: c_int = 0;
+
+/// Protocol errors reported so far, so a repeating one cannot flood the log.
+static X_ERRORS: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+const X_ERRORS_LOGGED: usize = 16;
+
+/// Xlib's own handler ends the process on any protocol error. Another program closing its window
+/// while we answer its paste or drop is one (`BadWindow`), and is no reason to lose running work.
+extern "C" fn on_x_error(_display: *mut Display, event: *mut XErrorEvent) -> c_int {
+    let seen = X_ERRORS.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    if seen < X_ERRORS_LOGGED && !event.is_null() {
+        let e = unsafe { &*event };
+        // `eprintln!` panics when stderr is closed, which must not happen inside a C callback.
+        let _ = std::io::Write::write_all(
+            &mut std::io::stderr(),
+            format!("X11 error {} on request {}.{} (resource {:#x}), ignored\n", e.error_code, e.request_code, e.minor_code, e.resourceid).as_bytes(),
+        );
+    }
+    0
+}
 
 static GLOBAL_WAKE_WFD: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(-1);
 
@@ -1908,6 +1942,11 @@ pub fn run(app: Box<dyn App>, title: &str, width: f64, height: f64) {
         let version: c_ulong = 5;
         XChangeProperty(display, window, atoms.xdnd_aware, XA_ATOM, 32, PropModeReplace, &version as *const c_ulong as *const u8, 1);
     }
+    // Failing to create the window itself stays fatal, so let that surface before taking over.
+    unsafe {
+        XSync(display, 0);
+        XSetErrorHandler(Some(on_x_error));
+    }
     // An input context for composed and non-Latin text; without an input method, plain keys.
     let (im, ic) = unsafe {
         let im = XOpenIM(display, std::ptr::null_mut(), std::ptr::null_mut(), std::ptr::null_mut());
@@ -2081,5 +2120,21 @@ pub fn run(app: Box<dyn App>, title: &str, width: f64, height: f64) {
         XDestroyWindow(display, window);
         XSync(display, 0);
         XCloseDisplay(display);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn x_errors_are_survived_and_do_not_flood_the_log() {
+        // BadWindow (3) on ChangeProperty (18): the requestor closed before we answered its paste.
+        let mut e = XErrorEvent { type_: 0, display: std::ptr::null_mut(), resourceid: 0x1a0_0001, serial: 7, error_code: 3, request_code: 18, minor_code: 0 };
+        for _ in 0..X_ERRORS_LOGGED * 4 {
+            assert_eq!(on_x_error(std::ptr::null_mut(), &mut e), 0);
+        }
+        assert_eq!(on_x_error(std::ptr::null_mut(), std::ptr::null_mut()), 0);
+        assert!(X_ERRORS.load(std::sync::atomic::Ordering::Relaxed) > X_ERRORS_LOGGED);
     }
 }

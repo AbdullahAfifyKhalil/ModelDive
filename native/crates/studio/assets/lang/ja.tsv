@@ -3152,6 +3152,8 @@ KL divergence {} (p99 {}), top-1 agreement {}	KL ダイバージェンス {}（p
 Importance matrix for {} matrices from {} chunks	{2} チャンクから {1} 個の行列の重要度行列
 {} metadata keys	メタデータキー {} 個
 Done: wrote {} in {}	完了: {} を書き込み、所要 {}
+tensors left out (unreadable type): {}	除外されたテンソル（読み取れない型）: {}
+float64 tensors written as float32: {}	float32 として書き込まれた float64 テンソル: {}
 Before running: output about {}, memory about {}, about {}	実行前の見積もり: 出力 約 {}、メモリ 約 {}、時間 約 {}
 block {}	ブロック {}
 {} of the weights have their own type	重みの {} が独自の型を持ちます
@@ -3925,7 +3927,7 @@ trains here	ここで学習可能
 {} techniques in the registry	レジストリに {} 件の手法
 1. Turn on headset mode.	1. ヘッドセットモードをオンにします。
 2-D page	2-D ページ
-2. In the headset, open the browser and scan the QR code (or type the link and the 4-digit code).	2. ヘッドセットでブラウザを開き、QR コードをスキャンします（またはリンクと 4 桁のコードを入力します）。
+2. In the headset, open the browser and scan the QR code (or type the link and the 6-digit code).	2. ヘッドセットでブラウザを開き、QR コードをスキャンします（またはリンクと 6 桁のコードを入力します）。
 3. Press Enter VR or Enter passthrough AR. Point and pull the trigger (or pinch) to choose a layer, head or token; grab empty space to move the model; use two hands to scale it; the left stick walks, the right stick turns.	3. 「VR に入る」または「パススルー AR に入る」を押します。指してトリガーを引く（またはピンチする）と層・ヘッド・トークンを選べます。何もない空間をつかむとモデルを移動、両手で拡大縮小、左スティックで歩き、右スティックで向きを変えます。
 A firewall may block the port: allow ModelDive for incoming connections.	ファイアウォールがポートをブロックしている可能性があります：ModelDive の受信接続を許可してください。
 Both must be on the same Wi-Fi; guest networks often keep devices apart — use the main network or the USB cable.	両方が同じ Wi-Fi にある必要があります。ゲストネットワークは機器を分離することが多いため、メインのネットワークか USB ケーブルを使ってください。
@@ -3969,7 +3971,7 @@ This computer	このコンピュータ
 This page is not a secure context: headsets need HTTPS (or the USB cable link) for VR.	このページは安全なコンテキストではありません：ヘッドセットで VR を使うには HTTPS（または USB ケーブル接続）が必要です。
 Thunderbolt Bridge	Thunderbolt ブリッジ
 Turn headset mode on or off	ヘッドセットモードのオン/オフ
-Type the 4-digit code shown in ModelDive (Headset view), or scan its QR code.	ModelDive（ヘッドセット表示）に表示された 4 桁のコードを入力するか、その QR コードをスキャンしてください。
+Type the 6-digit code shown in ModelDive (Headset view), or scan its QR code.	ModelDive（ヘッドセット表示）に表示された 6 桁のコードを入力するか、その QR コードをスキャンしてください。
 USB cable	USB ケーブル
 USB: adb (Android platform tools) not found — install it once to use the cable	USB：adb（Android platform tools）が見つかりません — ケーブルを使うには一度インストールしてください
 USB: no headset plugged in (or developer mode is off)	USB：ヘッドセットが接続されていません（または開発者モードがオフです）
@@ -11025,7 +11027,7 @@ Safe file inspection — flags unsafe pickle opcodes before load	安全なファ
 Saved file	保存済みファイル
 Saves ~{}% RAM	約 {}% RAM 節約
 Scale α={} · <1% params	スケール α={} · パラメータ <1%
-Scan QR or enter 4-digit code	QR をスキャンまたは 4 桁コードを入力
+Scan QR or enter 6-digit code	QR をスキャンまたは 6 桁コードを入力
 Scan all layers × heads at once to classify Induction, Previous-Token, Copy, and Sink heads automatically.	全レイヤー × ヘッドを一括スキャンし、Induction・Previous-Token・Copy・Sink ヘッドを自動分類します。
 Scan every weight tensor as a volumetric 3-D MRI slice stack to spot anomalies, dead channels, and quantization bands.	すべての重みテンソルを立体 3D MRI スライススタックとしてスキャンし、異常・不活性チャネル・量子化バンドを検出します。
 Scan weights for NaNs, Infs, dead neurons & drift	NaN、Inf、不活性ニューロン、ドリフトを重みスキャンで検出
@@ -11279,3 +11281,25 @@ vLLM / PyTorch	vLLM / PyTorch
 ✦ Auto-Recommend	✦ 自動推奨
 ✦ Load Offline Demo (Protein & DNA)	✦ オフラインデモを読み込む (タンパク質 & DNA)
 ✦ Recommend Best Design	✦ 最適設計を推奨
+Quick	クイック
+Run live prompt	ライブプロンプトを実行
+Stop live run	ライブ実行を停止
+Place here	ここに配置
+Stop spin	回転を停止
+Auto-spin	自動回転
+Recenter	中央に戻す
+Exit VR / AR	VR / AR を終了
+Starting the live run…	ライブ実行を開始しています…
+Stopping the live run…	ライブ実行を停止しています…
+The live model is writing: look up	ライブモデルが生成中です：上を見てください
+Scale	スケール
+Recentered in front of you	正面に戻しました
+Leaving VR / AR	VR / AR を終了しています
+Thinking: {} tokens, {} layers	思考中：{} トークン、{} 層
+No surface there: point at a floor or a table	そこには面がありません：床かテーブルを指してください
+Enter all digits of the code shown in ModelDive (Headset view).	ModelDive（ヘッドセット表示）に表示されたコードの数字をすべて入力してください。
+Right stick: push, pull and spin · Left stick: fly · Grip: move, two hands to scale · Trigger or A: select · B or Y: menu	右スティック：押す・引く・回転 · 左スティック：飛行 · グリップ：移動、両手で拡大縮小 · トリガーまたは A：選択 · B または Y：メニュー
+Left stick: fly · Right stick: spin and height · X: walk in · A: reset · B or Y: menu · L3: lock · R3: spin	左スティック：飛行 · 右スティック：回転と高さ · X：中に入る · A：リセット · B または Y：メニュー · L3：ロック · R3：回転
+Hide console	コンソールを隠す
+Numeric keypad	テンキー
+View	ビュー

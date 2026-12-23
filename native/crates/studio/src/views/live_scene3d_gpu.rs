@@ -578,6 +578,12 @@ fragment float4 comp_f(FV in [[stage_in]], texture2d<float, access::read> scene 
     const ONE_ONE: Option<(usize, usize, usize, usize)> = Some((1, 1, 1, 1));
     const REVEAL: Option<(usize, usize, usize, usize)> = Some((0, 3, 0, 3)); // Zero, 1-SrcColour
 
+    /// Whether this Mac has a Metal device at all (tests tell "no GPU" from "did not build").
+    #[cfg(test)]
+    pub fn has_device() -> bool {
+        unsafe { !MTLCreateSystemDefaultDevice().is_null() && std::env::var_os("MODELDIVE_SCENE_CPU").is_none() }
+    }
+
     pub struct SceneGpu {
         device: Id,
         queue: Id,
@@ -1193,6 +1199,11 @@ mod imp {
     //! Linux / Windows: no GPU path yet (see ARCHITECTURE "Desktop 3-D Live" → other platforms);
     //! `new` returns None and the CPU canvas draws.
     use super::{GDyn, GInst, GPt, GSeg, PtParams, Uniforms};
+    #[cfg(test)]
+    pub fn has_device() -> bool {
+        false
+    }
+
     pub struct SceneGpu {
         pub gpu_ms: f32,
         pub gpu_end: f64,
@@ -1244,11 +1255,20 @@ mod tests {
         assert_eq!(pack_rgba(1.0, 0.0, 0.0, 1.0), 0xff0000ff);
     }
 
-    /// Renders a tiny scene when Metal is present (skips elsewhere): the centre pixel is the
+    /// The Metal renderer, or None only on a machine without any Metal device: when there is one,
+    /// a shader or pipeline that does not build fails the test instead of skipping it.
+    fn gpu() -> Option<SceneGpu> {
+        let g = SceneGpu::new();
+        assert!(g.is_some() || !super::imp::has_device(), "a Metal device is present but the scene renderer did not start");
+        g
+    }
+
+    /// Renders a tiny scene when Metal is present (ignored on other systems): the centre pixel is the
     /// sphere's colour, not the page.
     #[test]
+    #[cfg_attr(not(target_os = "macos"), ignore = "Metal is macOS only")]
     fn metal_draws_a_sphere() {
-        let Some(mut g) = SceneGpu::new() else { return };
+        let Some(mut g) = gpu() else { return };
         let inst = [GInst { p: [0.0, 0.0, 2.0], size: 0.5, q: [0.0, 0.0, 2.0], kind: 0, color: pack_rgba(1.0, 0.0, 0.0, 1.0), alpha: 1.0, row: -1, ..Default::default() }];
         assert!(g.set_static(&inst, &[0], &[], &[], &vec![0.0; ATLAS_W], 1));
         let u = Uniforms {
@@ -1288,8 +1308,9 @@ mod tests {
     /// A dimmed sphere in front of a red one is see-through (order-independent transparency):
     /// the centre keeps red, mixed with the dimmed blue.
     #[test]
+    #[cfg_attr(not(target_os = "macos"), ignore = "Metal is macOS only")]
     fn metal_dimmed_parts_are_transparent() {
-        let Some(mut g) = SceneGpu::new() else { return };
+        let Some(mut g) = gpu() else { return };
         let s = |z: f32, c: u32| GInst { p: [0.0, 0.0, z], size: 0.5, q: [0.0, 0.0, z], kind: 0, color: c, alpha: 1.0, row: -1, ..Default::default() };
         let inst = [s(3.0, pack_rgba(1.0, 0.0, 0.0, 1.0)), s(2.0, pack_rgba(0.0, 0.0, 1.0, 1.0))];
         assert!(g.set_static(&inst, &[0, 1], &[], &[], &vec![0.0; ATLAS_W], 1));
@@ -1307,8 +1328,9 @@ mod tests {
 
     /// Dense points draw, and the bloom chain spreads light from a selected sphere past its edge.
     #[test]
+    #[cfg_attr(not(target_os = "macos"), ignore = "Metal is macOS only")]
     fn metal_points_and_bloom() {
-        let Some(mut g) = SceneGpu::new() else { return };
+        let Some(mut g) = gpu() else { return };
         let inst = [GInst { p: [0.0, 0.0, 4.0], size: 0.3, q: [0.0, 0.0, 4.0], kind: 0, color: pack_rgba(0.2, 0.2, 0.2, 1.0), alpha: 1.0, row: -1, ..Default::default() }];
         assert!(g.set_static(&inst, &[0], &[], &[], &vec![0.0; ATLAS_W], 1));
         let mut u = uniforms();

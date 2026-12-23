@@ -8,7 +8,8 @@ use modeldive_core::{bail, obj, Error, Json, Result, Source};
 
 use super::gguf_file::{GgufFile, Value, Writer};
 use super::quantize::glob;
-use super::st_write::{Decl, Dtype, StWriter};
+use super::output;
+use super::st_write::{Decl, Dtype, ShardedStWriter};
 
 /// What to change while copying.
 #[derive(Clone, Debug, Default)]
@@ -62,7 +63,7 @@ pub(crate) fn shard_path(out: &Path, i: usize, n: usize, ext: &str) -> PathBuf {
     if n == 1 {
         return out.to_path_buf();
     }
-    let stem = out.file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_else(|| "model".into());
+    let stem = output::stem(out);
     let dir = out.parent().unwrap_or(Path::new("."));
     if ext == "gguf" {
         dir.join(format!("{stem}-{:05}-of-{:05}.gguf", i + 1, n))
@@ -89,16 +90,25 @@ pub(crate) fn shard_groups(sizes: &[u64], max: u64) -> Vec<Vec<usize>> {
     groups
 }
 
-const SIDECARS: &[&str] = &["config.json", "generation_config.json", "tokenizer.json", "tokenizer_config.json", "special_tokens_map.json", "vocab.json", "merges.txt", "tokenizer.model", "chat_template.jinja", "preprocessor_config.json"];
+pub(crate) const SIDECARS: &[&str] = &["config.json", "generation_config.json", "tokenizer.json", "tokenizer_config.json", "special_tokens_map.json", "vocab.json", "merges.txt", "tokenizer.model", "chat_template.jinja", "preprocessor_config.json"];
 
 /// Copy the files that travel with safetensors weights.
 pub fn copy_sidecars(from: &Path, to_dir: &Path) {
+    // Copying a file onto itself can empty it.
+    if output::same_dir(from, to_dir) {
+        return;
+    }
     for f in SIDECARS {
         let p = from.join(f);
-        if p.is_file() && from != to_dir {
+        if p.is_file() {
             std::fs::copy(&p, to_dir.join(f)).ok();
         }
     }
+}
+
+/// The tensors an export has to leave out because their type cannot be read, for its result.
+pub(crate) fn left_out<'a>(tensors: impl IntoIterator<Item = &'a modeldive_core::TensorInfo>) -> Json {
+    Json::Array(tensors.into_iter().filter(|t| !t.readable).map(|t| obj! { "name" => t.name.as_str(), "dtype" => t.dtype.as_str() }).collect())
 }
 
 /// Any readable model (safetensors, shards, GGUF — dequantised, under Hugging Face names) to
@@ -107,12 +117,21 @@ pub fn copy_sidecars(from: &Path, to_dir: &Path) {
 pub fn to_safetensors(src: &Path, out: &Path, dtype: Option<Dtype>, edits: &Edits, progress: &dyn Fn(f64, &str)) -> Result<Json> {
     let started = std::time::Instant::now();
     let source = crate::gguf::open(src)?;
-    let out = if out.extension().is_none() { out.join("model.safetensors") } else { out.to_path_buf() };
+    let target = output::safetensors_target(out)?;
     let mut decls = Vec::new();
     let mut picks = Vec::new();
+    // What the copy does not hold as it was: said in the result rather than left to be found out.
+    let skipped = left_out(source.tensors().iter().filter(|t| !edits.stripped(&t.name)));
+    let mut narrowed = Vec::new();
     for t in source.tensors() {
-        if edits.stripped(&t.name) || !t.readable {
+        if edits.stripped(&t.name) {
             continue;
+        }
+        if !t.readable {
+            continue;
+        }
+        if dtype.is_none() && t.dtype == "float64" {
+            narrowed.push(Json::Str(t.name.clone()));
         }
         let name = edits.new_name(&t.name);
         let float = matches!(t.dtype.as_str(), "float32" | "float16" | "bfloat16" | "float64") || t.dtype.starts_with('Q') || t.dtype.starts_with("IQ") || t.dtype.starts_with("MLX") || t.dtype == "F32";
@@ -154,8 +173,6 @@ pub fn to_safetensors(src: &Path, out: &Path, dtype: Option<Dtype>, edits: &Edit
     if !metadata.iter().any(|(k, _)| k == "format") {
         metadata.push(("format".into(), "pt".into()));
     }
-    let groups = shard_groups(&decls.iter().map(|d| d.bytes).collect::<Vec<_>>(), edits.shard_bytes);
-    let n = groups.len();
     let total: u64 = decls.iter().map(|d| d.bytes).sum();
     // GGUF files of Llama-like architectures keep q/k rows in llama.cpp's interleaved order (the
     // engine rotates them that way); safetensors wants Hugging Face's order back.
@@ -175,97 +192,62 @@ pub fn to_safetensors(src: &Path, out: &Path, dtype: Option<Dtype>, edits: &Edit
             None
         }
     };
-    let tmp_dir = out.parent().unwrap_or(Path::new(".")).to_path_buf();
-    std::fs::create_dir_all(&tmp_dir)?;
+    let groups = decls.iter().map(|d| vec![d.clone()]).collect();
+    let mut w = ShardedStWriter::create(&target.file, groups, metadata, edits.shard_bytes)?;
     let mut done = 0u64;
-    let mut written = 0u64;
-    let mut files = Vec::new();
-    let mut weight_map = Vec::new();
-    for (gi, group) in groups.iter().enumerate() {
-        let path = shard_path(&out, gi, n, "safetensors");
-        let part = path.with_extension("safetensors.part");
-        let mut w = StWriter::create(&part, group.iter().map(|&i| decls[i].clone()).collect(), &metadata)?;
-        let r = (|| -> Result<()> {
-            for &i in group {
-                let (src_name, d) = &picks[i];
-                let info = source.info(src_name)?;
-                let numel = info.numel();
-                match d {
-                    Some(d) if unpermute(src_name).is_some_and(|h| h > 0) => {
-                        let h = unpermute(src_name).unwrap();
-                        let (rows, cols) = info.matrix_shape();
-                        let (rows, cols) = (rows as usize, cols as usize);
-                        let x = source.read_range(src_name, 0, numel)?;
-                        let hd = rows / h;
-                        let y = if rows.is_multiple_of(h) && hd >= 2 && hd.is_multiple_of(2) && x.len() >= rows * cols {
-                            let mut y = vec![0f32; x.len()];
-                            for r in 0..rows {
-                                // Hugging Face row (head, j, i) sits at llama.cpp row head·hd + 2i + j.
-                                let (head, w) = (r / hd, r % hd);
-                                let (j, i) = (w / (hd / 2), w % (hd / 2));
-                                let src = head * hd + 2 * i + j;
-                                y[r * cols..(r + 1) * cols].copy_from_slice(&x[src * cols..(src + 1) * cols]);
-                            }
-                            y
-                        } else {
-                            x
-                        };
-                        let mut b = Vec::with_capacity(y.len() * d.size());
-                        d.encode(&y, &mut b);
-                        w.part(&b)?;
-                        done += numel * d.size() as u64;
+    for (src_name, d) in &picks {
+        let info = source.info(src_name)?;
+        let numel = info.numel();
+        match d {
+            Some(d) if unpermute(src_name).is_some_and(|h| h > 0) => {
+                let h = unpermute(src_name).unwrap();
+                let (rows, cols) = info.matrix_shape();
+                let (rows, cols) = (rows as usize, cols as usize);
+                let x = source.read_range(src_name, 0, numel)?;
+                let hd = rows / h;
+                let y = if rows.is_multiple_of(h) && hd >= 2 && hd.is_multiple_of(2) && x.len() >= rows * cols {
+                    let mut y = vec![0f32; x.len()];
+                    for r in 0..rows {
+                        // Hugging Face row (head, j, i) sits at llama.cpp row head·hd + 2i + j.
+                        let (head, w) = (r / hd, r % hd);
+                        let (j, i) = (w / (hd / 2), w % (hd / 2));
+                        let src = head * hd + 2 * i + j;
+                        y[r * cols..(r + 1) * cols].copy_from_slice(&x[src * cols..(src + 1) * cols]);
                     }
-                    Some(d) => {
-                        let step = 4u64 << 20;
-                        let mut at = 0;
-                        while at < numel {
-                            modeldive_core::stop::check()?;
-                            let c = step.min(numel - at);
-                            let x = source.read_range(src_name, at, c)?;
-                            let mut b = Vec::with_capacity(x.len() * d.size());
-                            d.encode(&x, &mut b);
-                            w.part(&b)?;
-                            at += c;
-                            done += c * d.size() as u64;
-                            progress(done as f64 / total.max(1) as f64, src_name);
-                        }
-                    }
-                    None => w.part(&source.read_bytes(src_name, 0, numel)?)?,
+                    y
+                } else {
+                    x
+                };
+                let mut b = Vec::with_capacity(y.len() * d.size());
+                d.encode(&y, &mut b);
+                w.part(&b)?;
+                done += numel * d.size() as u64;
+            }
+            Some(d) => {
+                let step = 4u64 << 20;
+                let mut at = 0;
+                while at < numel {
+                    modeldive_core::stop::check()?;
+                    let c = step.min(numel - at);
+                    let x = source.read_range(src_name, at, c)?;
+                    let mut b = Vec::with_capacity(x.len() * d.size());
+                    d.encode(&x, &mut b);
+                    w.part(&b)?;
+                    at += c;
+                    done += c * d.size() as u64;
+                    progress(done as f64 / total.max(1) as f64, src_name);
                 }
-                w.end()?;
-                let fname = path.file_name().map(|s| s.to_string_lossy().into_owned()).unwrap_or_else(|| "model.safetensors".into());
-                weight_map.push((decls[i].name.clone(), fname));
             }
-            Ok(())
-        })();
-        match r {
-            Ok(()) => {
-                written += w.finish()?;
-                if let Err(e) = std::fs::rename(&part, &path) {
-                    std::fs::remove_file(&part).ok();
-                    return Err(e.into());
-                }
-                files.push(path.to_string_lossy().to_string());
-            }
-            Err(e) => {
-                drop(w);
-                std::fs::remove_file(&part).ok();
-                return Err(e);
-            }
+            None => w.part(&source.read_bytes(src_name, 0, numel)?)?,
         }
+        w.end()?;
     }
-    if n > 1 {
-        let index = obj! {
-            "metadata" => obj! { "total_size" => total as i64 },
-            "weight_map" => Json::Object(weight_map.into_iter().map(|(k, v)| (k, Json::Str(v))).collect()),
-        };
-        let stem = out.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_else(|| "model".into());
-        crate::interp::write_atomic(&out.with_file_name(format!("{stem}.safetensors.index.json")), index.to_pretty().as_bytes())?;
-    }
-    let out_dir = out.parent().unwrap_or(Path::new("."));
+    let written = w.finish()?;
+    let out_dir = target.dir.as_path();
     let src_dir = source.folder();
     copy_sidecars(&src_dir, out_dir);
-    if !out_dir.join("config.json").exists() {
+    // A folder that is all this export's gets this model's config, not one left from another.
+    if !out_dir.join("config.json").exists() || (target.folder && !src_dir.join("config.json").is_file()) {
         let mut c = source.config();
         if !c.is_empty() {
             c.remove("modeldive_interleaved_rope");
@@ -273,9 +255,12 @@ pub fn to_safetensors(src: &Path, out: &Path, dtype: Option<Dtype>, edits: &Edit
         }
     }
     Ok(obj! {
-        "files" => Json::Array(files.into_iter().map(Json::Str).collect()),
+        "files" => Json::Array(written.files.into_iter().map(Json::Str).collect()),
+        "removed" => Json::Array(written.removed.into_iter().map(Json::Str).collect()),
         "tensors" => decls.len() as i64,
-        "bytes" => written as i64,
+        "skipped" => skipped,
+        "float64_as_float32" => Json::Array(narrowed),
+        "bytes" => written.bytes as i64,
         "in_bytes" => source.tensors().iter().map(|t| t.nbytes).sum::<u64>() as i64,
         "seconds" => started.elapsed().as_secs_f64(),
     })
@@ -348,7 +333,9 @@ pub fn gguf_rewrite(src: &Path, out: &Path, edits: &Edits, progress: &dyn Fn(f64
     let total: u64 = sizes.iter().sum();
     let mut handles: Vec<std::fs::File> = parts.iter().map(std::fs::File::open).collect::<std::io::Result<_>>()?;
     let mut done = 0u64;
-    let mut out_files = Vec::new();
+    // Parts are put in place together at the end; on failure only they are removed.
+    let mut ready: Vec<(PathBuf, PathBuf)> = Vec::new();
+    let discard = |ready: &[(PathBuf, PathBuf)]| ready.iter().for_each(|(part, _)| drop(std::fs::remove_file(part)));
     let mut written = 0u64;
     for (gi, group) in groups.iter().enumerate() {
         let mut kvs = if gi == 0 { head.kvs.clone() } else { Vec::new() };
@@ -363,7 +350,7 @@ pub fn gguf_rewrite(src: &Path, out: &Path, edits: &Edits, progress: &dyn Fn(f64
             (name.clone(), t.dims.clone(), t.type_id)
         }).collect();
         let path = shard_path(out, gi, n, "gguf");
-        let part = path.with_extension("gguf.part");
+        let part = output::append(&path, ".part");
         let mut w = Writer::create(&part, &kvs, &decl)?;
         let r = (|| -> Result<()> {
             for &i in group {
@@ -376,22 +363,25 @@ pub fn gguf_rewrite(src: &Path, out: &Path, edits: &Edits, progress: &dyn Fn(f64
             }
             Ok(())
         })();
-        match r {
-            Ok(()) => {
-                written += w.finish()?;
-                if let Err(e) = std::fs::rename(&part, &path) {
-                    std::fs::remove_file(&part).ok();
-                    return Err(e.into());
-                }
-                out_files.push(path.to_string_lossy().to_string());
+        match r.and_then(|_| w.finish()) {
+            Ok(bytes) => {
+                written += bytes;
+                ready.push((part, path));
             }
             Err(e) => {
-                drop(w);
                 std::fs::remove_file(&part).ok();
+                discard(&ready);
                 return Err(e);
             }
         }
     }
+    for (i, (part, path)) in ready.iter().enumerate() {
+        if let Err(e) = modeldive_core::map::atomic_replace(part, path) {
+            discard(&ready[i..]);
+            return Err(e.into());
+        }
+    }
+    let out_files: Vec<String> = ready.iter().map(|(_, p)| p.to_string_lossy().into_owned()).collect();
     Ok(obj! {
         "files" => Json::Array(out_files.into_iter().map(Json::Str).collect()),
         "tensors" => all.len() as i64,

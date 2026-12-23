@@ -462,21 +462,13 @@ pub fn embed(m: &Esm, seq: &str) -> Vec<f32> {
 mod tests {
     use super::*;
 
-    fn fixture() -> Option<std::path::PathBuf> {
-        let p = std::env::var("MODELDIVE_BIO_ESM").ok().map(std::path::PathBuf::from).unwrap_or_else(|| Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.work/bio/fix/esm"));
-        p.join("reference.json").exists().then_some(p)
-    }
-
     fn arr2(j: &Json) -> Vec<Vec<f32>> {
         j.as_array().unwrap().iter().map(|r| r.as_array().unwrap().iter().map(|x| x.as_f64().unwrap() as f32).collect()).collect()
     }
 
     #[test]
     fn esm_matches_torch() {
-        let Some(dir) = fixture() else {
-            eprintln!("ESM fixture not present; skipped");
-            return;
-        };
+        let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/parity/esm_tiny");
         let m = Esm::open(&dir).unwrap();
         let r = Json::parse(&std::fs::read_to_string(dir.join("reference.json")).unwrap()).unwrap();
         let seq = r.get("seq").and_then(Json::as_str).unwrap();

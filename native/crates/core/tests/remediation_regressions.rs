@@ -751,8 +751,8 @@ fn bio_cram_ref_md5_and_multi_block_tok3_and_arith_ext_zlib() {
 
     // 3. CRAM Huffman bit_len == 32 must be rejected cleanly (no shift panic)
     // Verified via fuzzing + direct check on corrupt CRAM.
-    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.work/closing_bio/fixtures");
-    if dir.join("reads_full.cram").exists() {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/bio_data/cram30");
+    {
         let cram_bytes = std::fs::read(dir.join("reads_full.cram")).unwrap();
         let ref_fa = bio::read_fasta(&std::fs::read(dir.join("ref.fa")).unwrap()).unwrap();
         let mut refs: Vec<(String, String)> = ref_fa.into_iter().map(|r| (r.id, r.seq)).collect();

@@ -9,6 +9,7 @@ use std::path::{Path, PathBuf};
 use modeldive_analysis::linalg::{accumulate_gram, eigh, Matrix};
 use modeldive_core::{bail, obj, Error, Json, Result};
 
+use super::output;
 use super::st_write::{Decl, Dtype, ShardedStWriter, StWriter, MAX_SHARD_BYTES};
 
 pub const DEFAULT_TARGETS: &[&str] = &["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"];
@@ -109,14 +110,12 @@ fn unpermute_heads(config: &Json, name: &str) -> Option<usize> {
 /// Merge an adapter into its base model; writes sharded safetensors (`<= 4.5 GB` per shard, base dtype kept).
 pub fn merge(base: &Path, adapter: &Path, out: &Path, progress: &dyn Fn(f64, &str)) -> Result<Json> {
     let started = std::time::Instant::now();
+    output::guard(out, output::Writes::Safetensors, &[base, adapter])?;
     let ad = load(adapter)?;
     let src = crate::gguf::open(base)?;
     let config = src.config();
-    let (out_dir, single_file) = if out.extension().is_none() {
-        (out.to_path_buf(), Some(out.join("model.safetensors")))
-    } else {
-        (out.parent().unwrap_or(Path::new(".")).to_path_buf(), Some(out.to_path_buf()))
-    };
+    let target = output::safetensors_target(out)?;
+    let out_dir = target.dir.clone();
     let decls: Vec<Decl> = src.tensors().iter().map(|t| Decl::new(&t.name, &t.shape, Dtype::like(&t.dtype))).collect();
     let mut used = 0;
     for k in ad.pairs.keys() {
@@ -125,7 +124,7 @@ pub fn merge(base: &Path, adapter: &Path, out: &Path, progress: &dyn Fn(f64, &st
         }
     }
     let groups: Vec<Vec<Decl>> = decls.iter().cloned().map(|d| vec![d]).collect();
-    let mut w = ShardedStWriter::create(&out_dir, single_file.as_deref(), groups, vec![("format".into(), "pt".into())], MAX_SHARD_BYTES)?;
+    let mut w = ShardedStWriter::create(&target.file, groups, vec![("format".into(), "pt".into())], MAX_SHARD_BYTES)?;
     let total = decls.len();
     for (i, (t, d)) in src.tensors().iter().zip(&decls).enumerate() {
         modeldive_core::stop::check()?;
@@ -151,19 +150,20 @@ pub fn merge(base: &Path, adapter: &Path, out: &Path, progress: &dyn Fn(f64, &st
         w.tensor(&bytes)?;
         progress((i + 1) as f64 / total.max(1) as f64, &t.name);
     }
-    let (bytes, files) = w.finish()?;
+    let written = w.finish()?;
     super::tools::copy_sidecars(&src.folder(), &out_dir);
-    if !out_dir.join("config.json").exists() {
+    if !out_dir.join("config.json").exists() || (target.folder && !src.folder().join("config.json").is_file()) {
         let mut c = config;
         c.remove("modeldive_interleaved_rope");
         modeldive_core::map::atomic_write(&out_dir.join("config.json"), c.to_pretty().as_bytes())?;
     }
-    let primary = files.first().cloned().unwrap_or_else(|| out_dir.join("model.safetensors").to_string_lossy().to_string());
+    let primary = written.files.first().cloned().unwrap_or_default();
     Ok(obj! {
         "file" => primary,
-        "files" => Json::Array(files.into_iter().map(Json::Str).collect()),
+        "files" => Json::Array(written.files.into_iter().map(Json::Str).collect()),
         "merged_matrices" => used as i64,
-        "bytes" => bytes as i64,
+        "removed" => Json::Array(written.removed.into_iter().map(Json::Str).collect()),
+        "bytes" => written.bytes as i64,
         "rank" => ad.r as i64,
         "scale" => ad.scale(ad.r),
         "seconds" => started.elapsed().as_secs_f64(),

@@ -118,12 +118,33 @@ fn tokens(s: &str) -> Result<Vec<Tok>> {
     Ok(out)
 }
 
+/// Brackets and prefix operators inside each other, and blocks inside each other. The code is
+/// written by PyTorch, which keeps intermediate values in variables.
+const MAX_NESTED: usize = 100;
+/// Height of one expression, counting chains such as `a.b.c(d).e`.
+const MAX_HEIGHT: usize = 300;
+/// Statements and expressions being run inside each other.
+const MAX_RUNNING: usize = 400;
+/// Statements, expressions and list items in one run of forward().
+const MAX_STEPS: usize = 20_000_000;
+
 struct Parser {
     t: Vec<Tok>,
     i: usize,
+    nested: usize,
+    /// Height of the expression read last.
+    height: usize,
 }
 
 impl Parser {
+    /// The expression read last joins one of height `other` under a new node.
+    fn join(&mut self, other: usize) -> Result<()> {
+        self.height = self.height.max(other) + 1;
+        if self.height > MAX_HEIGHT {
+            bail!("the scripted code has an expression that is too long");
+        }
+        Ok(())
+    }
     fn peek(&self) -> Option<&Tok> {
         self.t.get(self.i)
     }
@@ -143,12 +164,25 @@ impl Parser {
         }
     }
     fn expr(&mut self) -> Result<Expr> {
+        self.nested += 1;
+        if self.nested > MAX_NESTED {
+            bail!("the scripted code nests its expressions too deeply");
+        }
+        let e = self.chain();
+        self.nested -= 1;
+        e
+    }
+    fn chain(&mut self) -> Result<Expr> {
         if self.peek() == Some(&Tok::Id("not".into())) {
             self.i += 1;
-            return Ok(Expr::Not(Box::new(self.expr()?)));
+            let e = self.expr()?;
+            self.join(0)?;
+            return Ok(Expr::Not(Box::new(e)));
         }
         if self.eat('-') {
-            return Ok(Expr::Neg(Box::new(self.expr()?)));
+            let e = self.expr()?;
+            self.join(0)?;
+            return Ok(Expr::Neg(Box::new(e)));
         }
         let mut e = self.primary()?;
         loop {
@@ -156,15 +190,20 @@ impl Parser {
                 match self.peek().cloned() {
                     Some(Tok::Id(n)) => {
                         self.i += 1;
+                        self.join(0)?;
                         e = Expr::Attr(Box::new(e), n);
                     }
                     other => bail!("expected a name after '.', got {other:?}"),
                 }
             } else if self.eat('(') {
+                let h = self.height;
                 let (args, kw) = self.args(')')?;
+                self.join(h)?;
                 e = Expr::Call(Box::new(e), args, kw);
             } else if self.eat('[') {
+                let h = self.height;
                 let ix = self.expr()?;
+                self.join(h)?;
                 self.expect(']')?;
                 e = Expr::Index(Box::new(e), Box::new(ix));
             } else {
@@ -174,21 +213,27 @@ impl Parser {
     }
     fn args(&mut self, close: char) -> Result<(Vec<Expr>, Vec<(String, Expr)>)> {
         let (mut args, mut kw) = (Vec::new(), Vec::new());
+        // The tallest argument counts for the whole list.
+        let mut tallest = 0;
         loop {
             if self.eat(close) {
+                self.height = tallest;
                 return Ok((args, kw));
             }
             if let (Some(Tok::Id(n)), Some(Tok::P('='))) = (self.t.get(self.i).cloned(), self.t.get(self.i + 1).cloned()) {
                 if self.t.get(self.i + 2) != Some(&Tok::P('=')) {
                     self.i += 2;
                     kw.push((n, self.expr()?));
+                    tallest = tallest.max(self.height);
                     self.eat(',');
                     continue;
                 }
             }
             args.push(self.expr()?);
+            tallest = tallest.max(self.height);
             if !self.eat(',') {
                 self.expect(close)?;
+                self.height = tallest;
                 return Ok((args, kw));
             }
         }
@@ -196,6 +241,7 @@ impl Parser {
     fn primary(&mut self) -> Result<Expr> {
         let Some(t) = self.peek().cloned() else { bail!("unexpected end of line") };
         self.i += 1;
+        self.height = 1;
         Ok(match t {
             Tok::Id(n) => Expr::Name(n),
             Tok::Int(v) => Expr::Int(v),
@@ -206,17 +252,22 @@ impl Parser {
                 if items.len() == 1 && !matches!(self.t.get(self.i - 2), Some(Tok::P(','))) {
                     items.into_iter().next().unwrap()
                 } else {
+                    self.join(0)?;
                     Expr::Tuple(items)
                 }
             }
-            Tok::P('[') => Expr::List(self.args(']')?.0),
+            Tok::P('[') => {
+                let items = self.args(']')?.0;
+                self.join(0)?;
+                Expr::List(items)
+            }
             other => bail!("unexpected {other:?}"),
         })
     }
 }
 
 fn parse_expr(s: &str) -> Result<Expr> {
-    let mut p = Parser { t: tokens(s)?, i: 0 };
+    let mut p = Parser { t: tokens(s)?, i: 0, nested: 0, height: 0 };
     let e = p.expr()?;
     if p.i != p.t.len() {
         bail!("could not read `{s}`");
@@ -313,7 +364,10 @@ fn logical_lines(text: &str) -> Vec<(usize, String)> {
     out
 }
 
-fn block(lines: &[(usize, String)], at: &mut usize, indent: usize) -> Result<Vec<Stmt>> {
+fn block(lines: &[(usize, String)], at: &mut usize, indent: usize, nested: usize) -> Result<Vec<Stmt>> {
+    if nested > MAX_NESTED {
+        bail!("the scripted code nests its blocks too deeply");
+    }
     let mut out = Vec::new();
     while *at < lines.len() && lines[*at].0 >= indent {
         let (ind, line) = &lines[*at];
@@ -321,12 +375,12 @@ fn block(lines: &[(usize, String)], at: &mut usize, indent: usize) -> Result<Vec
             bail!("unexpected indentation at `{line}`");
         }
         *at += 1;
-        let inner = |at: &mut usize| -> Result<Vec<Stmt>> {
+        let inner = |at: &mut usize, further: usize| -> Result<Vec<Stmt>> {
             let next = lines.get(*at).map_or(indent + 1, |l| l.0);
             if next <= indent {
                 return Ok(Vec::new());
             }
-            block(lines, at, next)
+            block(lines, at, next, nested + further)
         };
         if line == "pass" {
             out.push(Stmt::Pass);
@@ -335,29 +389,32 @@ fn block(lines: &[(usize, String)], at: &mut usize, indent: usize) -> Result<Vec
         } else if let Some(r) = line.strip_prefix("return ") {
             out.push(Stmt::Return(Some(parse_expr(r)?)));
         } else if let Some(c) = line.strip_prefix("if ").and_then(|c| c.strip_suffix(':')) {
-            let cond = parse_expr(c)?;
-            let then = inner(at)?;
+            // The chain's branches in order; "elif" is an if inside the else of the one before.
+            let mut branches = vec![(parse_expr(c)?, inner(at, 1)?)];
             let mut other = Vec::new();
-            if *at < lines.len() && lines[*at].0 == indent {
-                if lines[*at].1 == "else:" {
+            while *at < lines.len() && lines[*at].0 == indent {
+                let next = &lines[*at].1;
+                if let Some(c) = next.strip_prefix("elif ").and_then(|c| c.strip_suffix(':')) {
+                    if nested + branches.len() >= MAX_NESTED {
+                        bail!("the scripted code has too many elif branches");
+                    }
                     *at += 1;
-                    other = inner(at)?;
-                } else if lines[*at].1.starts_with("elif ") {
-                    // elif → else: if …
-                    let mut rest = lines.to_vec();
-                    rest[*at].1 = rest[*at].1.replacen("elif ", "if ", 1);
-                    let mut a2 = *at;
-                    let mut one = block(&rest[..], &mut a2, indent)?;
-                    other.push(one.remove(0));
-                    // block() consumed every following line at this indent; take only the if.
-                    let _ = one;
-                    *at = skip_if(lines, *at, indent);
+                    branches.push((parse_expr(c)?, inner(at, branches.len() + 1)?));
+                    continue;
                 }
+                if next == "else:" {
+                    *at += 1;
+                    other = inner(at, branches.len())?;
+                }
+                break;
             }
-            out.push(Stmt::If(cond, then, other));
+            while let Some((cond, then)) = branches.pop() {
+                other = vec![Stmt::If(cond, then, other)];
+            }
+            out.append(&mut other);
         } else if let Some(f) = line.strip_prefix("for ").and_then(|c| c.strip_suffix(':')) {
             let (var, it) = f.split_once(" in ").ok_or_else(|| Error::new(format!("cannot read `{line}`")))?;
-            let body = inner(at)?;
+            let body = inner(at, 1)?;
             out.push(Stmt::For(var.trim().to_string(), parse_expr(it)?, body));
         } else if let Some(eq) = assign_at(line) {
             let lhs = &line[..eq];
@@ -370,25 +427,11 @@ fn block(lines: &[(usize, String)], at: &mut usize, indent: usize) -> Result<Vec
     Ok(out)
 }
 
-/// The line after an if/elif/else chain that starts at `at`.
-fn skip_if(lines: &[(usize, String)], mut at: usize, indent: usize) -> usize {
-    loop {
-        at += 1;
-        while at < lines.len() && lines[at].0 > indent {
-            at += 1;
-        }
-        if at < lines.len() && lines[at].0 == indent && (lines[at].1 == "else:" || lines[at].1.starts_with("elif ")) {
-            continue;
-        }
-        return at;
-    }
-}
-
 fn parse_def(header: &str) -> Result<(String, Vec<(String, Option<Expr>)>)> {
     let h = header.strip_prefix("def ").unwrap_or(header);
     let open = h.find('(').ok_or_else(|| Error::new(format!("cannot read `{header}`")))?;
     let name = h[..open].trim().to_string();
-    let close = h.rfind(')').ok_or_else(|| Error::new(format!("cannot read `{header}`")))?;
+    let close = h.rfind(')').filter(|&c| c > open).ok_or_else(|| Error::new(format!("cannot read `{header}`")))?;
     let mut params = Vec::new();
     for p in split_top(&h[open + 1..close], ',') {
         let (decl, default) = match assign_at(&p) {
@@ -431,7 +474,7 @@ fn read_code(files: &Json) -> Result<Code> {
                         let (fname, params) = parse_def(l.trim_end_matches(':'))?;
                         at += 1;
                         let ind2 = lines.get(at).map_or(body_indent + 2, |x| x.0);
-                        let body = block(&lines, &mut at, ind2)?;
+                        let body = block(&lines, &mut at, ind2, 0)?;
                         class.methods.insert(fname, Func { params, body });
                         continue;
                     }
@@ -451,7 +494,7 @@ fn read_code(files: &Json) -> Result<Code> {
                 let (fname, params) = parse_def(line.trim_end_matches(':'))?;
                 at += 1;
                 let ind2 = lines.get(at).map_or(2, |x| x.0);
-                let body = block(&lines, &mut at, ind2)?;
+                let body = block(&lines, &mut at, ind2, 0)?;
                 code.funcs.insert(format!("{module}.{fname}"), Func { params, body });
             } else {
                 at += 1;
@@ -498,6 +541,17 @@ struct Run<'a, 'b> {
     port: Option<(usize, usize)>,
     depth: usize,
     ops: usize,
+    running: usize,
+    steps: usize,
+}
+
+/// How many values a value holds, and how deep they nest.
+fn measure(v: &Val) -> (usize, usize) {
+    match v {
+        Val::List(l) => l.iter().map(measure).fold((1, 1), |a, b| (a.0.saturating_add(b.0), a.1.max(b.1 + 1))),
+        Val::Str(s) => (1 + s.len() / 64, 0),
+        _ => (1, 0),
+    }
 }
 
 fn as_ints(v: &Val) -> Option<Vec<i64>> {
@@ -530,6 +584,12 @@ fn truth(v: &Val) -> bool {
 }
 
 impl Run<'_, '_> {
+    /// Count `n` units of work. Lists are copied by value, so a copy counts all of its items.
+    fn work(&mut self, n: usize) -> Result<()> {
+        self.steps = self.steps.checked_sub(n).ok_or_else(|| Error::new("the scripted forward() takes too many steps to follow"))?;
+        Ok(())
+    }
+
     fn fresh(&mut self, op: &str) -> String {
         self.count += 1;
         format!("{op}_{}", self.count)
@@ -608,7 +668,18 @@ impl Run<'_, '_> {
     }
 
     fn exec(&mut self, body: &[Stmt], env: &mut HashMap<String, Val>) -> Result<Flow> {
+        self.running += 1;
+        if self.running > MAX_RUNNING {
+            bail!("the scripted code nests too deeply");
+        }
+        let r = self.exec_all(body, env);
+        self.running -= 1;
+        r
+    }
+
+    fn exec_all(&mut self, body: &[Stmt], env: &mut HashMap<String, Val>) -> Result<Flow> {
         for s in body {
+            self.work(1)?;
             match s {
                 Stmt::Pass => {}
                 Stmt::Expr(e) => {
@@ -661,6 +732,24 @@ impl Run<'_, '_> {
     }
 
     fn eval(&mut self, e: &Expr, env: &mut HashMap<String, Val>) -> Result<Val> {
+        self.running += 1;
+        if self.running > MAX_RUNNING {
+            bail!("the scripted code nests too deeply");
+        }
+        self.work(1)?;
+        let v = self.eval_inner(e, env)?;
+        self.running -= 1;
+        if let Val::List(_) = v {
+            let (items, depth) = measure(&v);
+            if depth > MAX_NESTED {
+                bail!("the scripted code builds lists nested too deeply");
+            }
+            self.work(items)?;
+        }
+        Ok(v)
+    }
+
+    fn eval_inner(&mut self, e: &Expr, env: &mut HashMap<String, Val>) -> Result<Val> {
         Ok(match e {
             Expr::Int(i) => Val::Int(*i),
             Expr::Float(f) => Val::Float(*f),
@@ -680,11 +769,12 @@ impl Run<'_, '_> {
                 v => Val::Bool(!truth(&v)),
             },
             Expr::Neg(x) => match self.eval(x, env)? {
-                Val::Int(i) => Val::Int(-i),
+                Val::Int(i) => Val::Int(i.saturating_neg()),
                 Val::Float(f) => Val::Float(-f),
                 _ => bail!("cannot negate that"),
             },
             Expr::Attr(o, name) => match self.eval(o, env)? {
+                Val::Path(p) if p.len() > 10_000 => bail!("a name in the scripted code is too long"),
                 Val::Path(p) => Val::Path(format!("{p}.{name}")),
                 Val::Module(path, class) => self.attr(&path, &class, name)?,
                 other => bail!("no attribute {name} on {other:?}"),
@@ -693,7 +783,7 @@ impl Run<'_, '_> {
                 let (o, ix) = (self.eval(o, env)?, self.eval(ix, env)?);
                 match (o, ix) {
                     (Val::List(l), Val::Int(i)) => {
-                        let i = if i < 0 { l.len() as i64 + i } else { i };
+                        let i = if i < 0 { (l.len() as i64).saturating_add(i) } else { i };
                         l.get(i as usize).cloned().unwrap_or(Val::Unknown)
                     }
                     _ => Val::Unknown,
@@ -771,10 +861,10 @@ impl Run<'_, '_> {
                     [l, h, s] => (*l, *h, *s),
                     _ => return Ok(Val::Unknown),
                 };
-                if st == 0 || (hi - lo) / st > 100_000 {
+                if st == 0 || (hi as i128 - lo as i128) / st as i128 > 100_000 {
                     bail!("an unbounded loop");
                 }
-                Val::List((0..).map(|k| lo + k * st).take_while(|&x| if st > 0 { x < hi } else { x > hi }).map(Val::Int).collect())
+                Val::List((0i128..).map(|k| lo as i128 + k * st as i128).take_while(|&x| if st > 0 { x < hi as i128 } else { x > hi as i128 }).map(|x| Val::Int(x as i64)).collect())
             }
             "len" => match arg(0, "") {
                 Val::List(l) => Val::Int(l.len() as i64),
@@ -1114,7 +1204,7 @@ pub(super) fn build(source: &dyn Source) -> Result<Network> {
     let tensors = source.tensors().iter().map(|t| t.name.clone()).collect();
     let input = "input".to_string();
     let (last, port, ops) = {
-        let mut run = Run { code: &code, tree: &tree, b: &mut b, tensors, count: 0, input: input.clone(), port: None, depth: 0, ops: 0 };
+        let mut run = Run { code: &code, tree: &tree, b: &mut b, tensors, count: 0, input: input.clone(), port: None, depth: 0, ops: 0, running: 0, steps: MAX_STEPS };
         let out = run.call_func(&forward, vec![Val::T(input.clone(), None)], Vec::new(), Some(Val::Module(String::new(), root.clone())))?;
         let last = match out {
             Val::T(n, _) => n,
@@ -1170,4 +1260,94 @@ pub(super) fn build(source: &dyn Source) -> Result<Network> {
     net.origin = format!("TorchScript archive: its recorded forward() ({ops} operations); {}", super::describe(&info.guesses));
     net.torch = Some(info);
     Ok(net)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use modeldive_core::TensorInfo;
+
+    struct Script(Json);
+
+    impl Source for Script {
+        fn format(&self) -> String {
+            "pytorch".into()
+        }
+        fn path(&self) -> &std::path::Path {
+            std::path::Path::new("m.pt")
+        }
+        fn tensors(&self) -> &[TensorInfo] {
+            &[]
+        }
+        fn metadata(&self) -> Json {
+            self.0.clone()
+        }
+        fn read_range(&self, name: &str, _: u64, _: u64) -> Result<Vec<f32>> {
+            bail!("no tensor {name}")
+        }
+    }
+
+    /// Build the network of a module whose forward() is `body` (indented by four).
+    fn forward(body: &str) -> Result<Network> {
+        let code = format!("class M(Module):\n  def forward(self: __torch__.M,\n    x: Tensor) -> Tensor:\n{body}");
+        build(&Script(obj! { "torchscript_code" => obj! { "__torch__.py" => code }, "torchscript_modules" => obj! { "__class__" => "__torch__.M" } }))
+    }
+
+    fn fails(body: &str) -> String {
+        forward(body).err().unwrap_or_else(|| panic!("{} was accepted", &body[..body.len().min(60)])).to_string()
+    }
+
+    #[test]
+    fn deep_code_is_refused_not_followed() {
+        let n = 200_000;
+        for (open, close) in [("(", ")"), ("[", "]"), ("-", ""), ("not ", ""), ("f(", ")")] {
+            assert!(fails(&format!("    return {}x{}\n", open.repeat(n), close.repeat(n))).contains("too deeply"), "{open}");
+        }
+        for link in [".a", "(x)", "[0]"] {
+            assert!(fails(&format!("    return x{}\n", link.repeat(n))).contains("too long"), "{link}");
+        }
+        let nested: String = (0..3000).map(|i| format!("{}if True:\n", " ".repeat(4 + i))).collect();
+        assert!(fails(&nested).contains("too deeply"));
+        assert!(fails(&format!("    if False:\n      pass\n{}", "    elif False:\n      pass\n".repeat(n))).contains("elif"));
+        assert!(parse_def("def )(").is_err());
+        // Within the limits.
+        assert!(parse_expr(&format!("{}1{}", "(".repeat(90), ")".repeat(90))).is_ok());
+    }
+
+    #[test]
+    fn loops_that_never_end_or_only_grow_are_refused() {
+        assert!(fails("    for i in range(-9223372036854775807, 9223372036854775807):\n      pass\n    return x\n").contains("unbounded"));
+        assert!(fails("    for i in range(100000):\n      for j in range(100000):\n        pass\n    return x\n").contains("too many steps"));
+        assert!(fails("    y = [x]\n    for i in range(60):\n      y = [y, y]\n    return x\n").contains("too"));
+        assert!(fails("    y = [x]\n    for i in range(5000):\n      y = [y]\n    return x\n").contains("nested too deeply"));
+        // The method calls itself without an end.
+        assert!(!fails("    return (self).forward(x, )\n").is_empty());
+    }
+
+    #[test]
+    fn if_elif_else_chains_take_one_branch() {
+        let chain = |a: &str, b: &str, c: &str| {
+            let body = format!("    if {a}:\n      y = torch.relu(x)\n    elif {b}:\n      y = torch.tanh(x)\n    elif {c}:\n      y = torch.sigmoid(x)\n    else:\n      y = torch.neg(x)\n    z = torch.relu(y)\n    return z\n");
+            let code = format!("def forward(self, x):\n{body}");
+            let lines = logical_lines(&code);
+            let body = block(&lines, &mut 1, 4, 0).unwrap();
+            assert_eq!(body.len(), 3);
+            let mut at = &body[0];
+            while let Stmt::If(cond, then, other) = at {
+                match cond {
+                    Expr::Name(n) if n == "True" => {
+                        at = &then[0];
+                    }
+                    _ => at = &other[0],
+                }
+            }
+            let Stmt::Assign(_, Expr::Call(f, _, _)) = at else { panic!() };
+            let Expr::Attr(_, name) = &**f else { panic!() };
+            name.clone()
+        };
+        assert_eq!(chain("True", "False", "False"), "relu");
+        assert_eq!(chain("False", "True", "True"), "tanh");
+        assert_eq!(chain("False", "False", "True"), "sigmoid");
+        assert_eq!(chain("False", "False", "False"), "neg");
+    }
 }

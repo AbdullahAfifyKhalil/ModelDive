@@ -332,7 +332,6 @@ impl Studio {
                 }
                 if self.ctx.update.check.is_none() && updater::should_auto_check() {
                     self.ctx.update.background_check = true;
-                    self.ctx.update.last_auto_check = Some(std::time::Instant::now());
                     self.ctx.update.check = Some(jobs::Job::spawn(|_| updater::check_latest_conditional()));
                 }
             }
@@ -1307,7 +1306,6 @@ impl Studio {
             self.ctx.update.request_check = false;
             self.ctx.update.background_check = false;
             self.ctx.update.status = None;
-            self.ctx.update.last_auto_check = Some(std::time::Instant::now());
             self.ctx.update.check = Some(Job::spawn(|_| updater::check_latest()).named(&tr("Checking for updates")));
         } else if self.ctx.update.monitor_enabled
             && self.ctx.settings.auto_update_check
@@ -1318,14 +1316,13 @@ impl Studio {
             && !modeldive_core::remote::offline()
             && std::env::var_os("MODELDIVE_OFFLINE").is_none()
         {
-            let due = self
-                .ctx
-                .update
-                .last_auto_check
-                .is_none_or(|t| t.elapsed() >= std::time::Duration::from_secs(updater::MONITOR_INTERVAL_SECS));
-            if due {
+            // The time of the last check is on disk; looking there every few minutes is enough.
+            let look = self.ctx.update.last_due_look.is_none_or(|t| t.elapsed() >= std::time::Duration::from_secs(600));
+            if look {
+                self.ctx.update.last_due_look = Some(std::time::Instant::now());
+            }
+            if look && updater::should_auto_check() {
                 self.ctx.update.background_check = true;
-                self.ctx.update.last_auto_check = Some(std::time::Instant::now());
                 self.ctx.update.check = Some(Job::spawn(|_| updater::check_latest_conditional()));
             }
         }

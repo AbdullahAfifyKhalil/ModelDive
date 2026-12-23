@@ -1,7 +1,7 @@
-# Production readiness notes (2026-11-25)
+# Production readiness notes
 
-An audit of the native app against ROADMAP G0 / G000. "Done" items have code and tests; the rest
-are listed openly.
+Written as an audit on 2026-11-25 and corrected on 2026-12-23. "Done" items have code and tests; the
+rest are listed openly. Sections with a date in the title are measurements of that day's build.
 
 ## Crash reports and logging
 - **Done.** `studio::crash::install()` (called first in `modeldive`'s `main`) installs a panic
@@ -64,13 +64,18 @@ are listed openly.
   .mlpackage, Orbax) and the remote/hub readers are not fuzzed; coverage is not measured.
 
 ## Network, offline use, permissions
-- Works offline: tests need no network; network use only on explicit actions (Hub, Kaggle,
-  hosted assistant providers, upstream check). No telemetry.
+- Works offline: tests need no network. The app uses the network by itself for one thing: the
+  update check, a request to the GitHub Releases API once a day, which can be switched off in
+  Settings. Everything else follows an explicit action (Hub, Kaggle, biology databases, hosted
+  assistant providers, upstream check). No telemetry.
+- **Updates:** nothing is installed unless `SHA256SUMS.txt` carries a valid Ed25519 signature of the
+  release key (`RELEASE_ED25519.pub`, compiled in) and the installer matches its SHA-256 there.
 - Local API / MCP: `127.0.0.1` only, bearer tokens with scopes read / run / modify / files /
   network / admin, Origin check, rate/size/time limits, in-window confirmation (see
   ARCHITECTURE "Who may call").
 - **Headset server** (`studio/src/xr/server.rs`) listens on `0.0.0.0` (HTTPS/WSS, LAN) plus
-  `127.0.0.1`; pairing tokens get **read + modify** only, so prompt runs and interventions from a
+  `127.0.0.1`. A device pairs with the QR link or a 6-digit code (ten minutes, one use, replaced
+  after five wrong tries); pairing tokens get **read + modify** only, so prompt runs and interventions from a
   headset are refused. User decision (2026-11-26): keep the current auto-approved headset room
   actions (`headset_approved`) and the `labels` WebSocket write under Modify scope.
 
@@ -120,7 +125,8 @@ are listed openly.
   activate, reads slider values and check states, reads text field contents (Text interface),
   reads chart summaries (description); `dbus-monitor` on the a11y bus shows StateChanged / Focus
   signals; startup is not delayed without a bus (helper thread); extents match on a HiDPI screen.
-- **Not done / approximate.** Never run with Narrator, NVDA, Orca, or VoiceOver by hand. UIA: no
+- **Not done / approximate.** Not checked by hand with Narrator, NVDA or VoiceOver (Orca: see
+  above). UIA: no
   Text pattern (Value only), `IValueProvider::SetValue` refused (IsReadOnly = true), RangeValue
   `SetValue` moves one step toward the target, structure changes raised as ChildrenInvalidated on
   the root, drop-downs use Invoke (no ExpandCollapse). AT-SPI: no EditableText, Selection, Table or
@@ -159,10 +165,11 @@ only (`shown_frame` is not wired on Windows/Linux). An idle window draws one fra
 (nothing animating), so `MODELDIVE_STARTUP_PROBE=N>1` waits for the timeout; use 1.
 No startup fixes were made this pass (no cheap win found in the time; 0.35 s CPU to first frame).
 
-## Shipping (2026-11-25, packaging pass)
-- `modeldive --version` → `modeldive 0.1.0 (build STAMP, os-arch)`; `MODELDIVE_BUILD` at compile
+## Shipping
+- `modeldive --version` → `modeldive VERSION (build STAMP, os-arch)`; `MODELDIVE_BUILD` at compile
   time sets the stamp ("dev" otherwise). The packaging scripts stamp the UTC date-time.
-- macOS: `native/packaging/macos/build_app.sh [OUT]` → unsigned `ModelDive.app` (Info.plist from
+- macOS: `native/packaging/macos/build_app.sh [OUT]` → `ModelDive.app`, unsigned unless a signing
+  identity is given, (Info.plist from
   `Info.plist.in`: bundle id `com.afify.modeldive`, icon drawn by `modeldive icon` → iconutil,
   document types for 21 model/data families at **Alternate** rank so it never takes over .bin,
   .pkl or .xml, microphone/camera usage strings) and `ModelDive-VERSION.dmg` (hdiutil UDZO with an
@@ -170,19 +177,25 @@ No startup fixes were made this pass (no cheap win found in the time; 0.35 s CPU
   the drag-and-drop route. Run locally: see the measurements below.
 - Windows: `packaging/windows/build_zip.ps1 [-Msi]` (zip; MSI from `modeldive.wxs`, WiX v4).
   Linux: `packaging/linux/build_linux.sh deb|appimage|both` (+ .desktop, shared-mime-info XML,
-  hicolor icons). **Written, not run** (no Windows/Linux machine; no WiX or appimagetool here).
+  hicolor icons). `release.yml` builds and
+  checks all of them on GitHub's runners for every release.
 - Zero external crates linked; MIT-licensed clean-room workspace (`hadamard_tables.rs` algebraic
   constructions, `quip.rs`, `merge.rs`, and formant-synthesised `assets/sample_speech.wav`),
   macOS bundle ID `com.afify.modeldive`, and procedural application icon.
-- **Not done.** Signing and notarisation (no certificates), Windows .exe icon resource,
-  auto-update, privacy statement page, universal (x86_64 + arm64) macOS binary.
+- **Done.** The release `.dmg` and app are universal (arm64 + x86_64), signed with a Developer ID,
+  notarized and stapled. In-app updates on all three systems. `SHA256SUMS.txt` is signed (Ed25519).
+- **Not done.** Authenticode signing of the Windows `.exe` and `.msi` (SmartScreen can warn), privacy
+  statement page, Linux on arm64.
+- **Linux runtime needs:** glibc 2.35, X11 / xkbcommon, FreeType, HarfBuzz, fontconfig, OpenSSL's
+  libraries, and the `curl` and `openssl` programs (the `.deb` declares them).
 
 ## Closing Pass Measurements & Platform Support (2026-11-27)
 - **Linux platform:** native zero-crate Wayland client (`ui/src/wayland.rs` + `wayland_linux.rs`)
   with automatic X11 fallback (`MODELDIVE_X11=1`) and optional runtime `libharfbuzz.so.0` +
   FreeType + fontconfig multi-script shaping (`ui/src/text_linux.rs`, `shape.rs`). Cross-checked
   clean (`x86_64-unknown-linux-gnu` and `x86_64-pc-windows-msvc`, 0 warnings) with cross-platform
-  wire/shaping unit tests; runtime execution on real Linux/Windows hardware still pending.
+  wire/shaping unit tests. Since then run by hand on Ubuntu 24.04 (Wayland and X11) and Windows 11
+  (README, Real-Hardware Matrix); CI runs headless X11, Wayland and Windows smoke tests.
 - **24-view warm frame timings (`MODELDIVE_BENCH=15`, Apple Silicon macOS, 1440×900 @2×, Qwen2.5-1.5B-Instruct):**
   all 24 views stay well under the 16.67 ms (60 Hz) budget — 2-D views `1.09–4.25 ms` wall median,
   3-D Metal offscreen readback views `4.48–8.94 ms` wall median.

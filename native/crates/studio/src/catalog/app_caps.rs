@@ -622,6 +622,8 @@ fn snapshot(st: &mut Studio, args: &Json) -> Result<Value, CallError> {
     }
     st.select(view);
     st.in_snapshot = true;
+    // The picture shows what the window shows, but not secrets worth more than the caller has.
+    st.ctx.hide = crate::opened::Hide { pairing: !super::owner::may_see(&[super::scopes::Scope::Modify, super::scopes::Scope::Run]), tokens: !super::owner::may_see(&super::scopes::ALL) };
     st.snapshot_dark = Some(dark);
     let started = Instant::now();
     modeldive_ui::render_offscreen(st, w, h, scale, dark, &[]);
@@ -633,6 +635,7 @@ fn snapshot(st: &mut Studio, args: &Json) -> Result<Value, CallError> {
     let still = modeldive_ui::App::busy(st);
     st.in_snapshot = false;
     st.snapshot_dark = None;
+    st.ctx.hide = Default::default();
     st.section = section;
     crate::lang::set(lang_before);
     let png = modeldive_ui::png::encode(&canvas.px, canvas.w, canvas.h);

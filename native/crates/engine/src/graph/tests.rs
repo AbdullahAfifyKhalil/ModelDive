@@ -196,15 +196,21 @@ fn topk_and_cumsum() {
 
 #[test]
 fn bidirectional_prefix_steps_end_on_the_real_output() {
-    // The bi-LSTM classifier from research/test-models/real (skipped when it was not generated).
-    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../research/test-models/real");
-    let model = dir.join("seq_classifier.onnx");
-    if !model.exists() {
-        eprintln!("skipped: {} not generated", model.display());
-        return;
+    // A bi-LSTM classifier (3 inputs, 2 units a direction) reading the final states of both
+    // directions, with made-up weights.
+    let (t_len, i, h) = (5usize, 3usize, 2usize);
+    let ramp = |n: usize, k: f32| (0..n).map(|v| ((v as f32 * 1.7 + k).sin()) * 0.8).collect::<Vec<f32>>();
+    let nodes = vec![
+        Node::new("rnn", "LSTM", &["x", "w", "r", "b"], &["y", "yh"], obj! { "hidden_size" => h as i64, "direction" => "bidirectional" }),
+        Node::new("flat", "Flatten", &["yh"], &["f"], obj! { "axis" => 0i64 }),
+        Node::new("head", "Gemm", &["f", "hw"], &["out"], Json::object()),
+    ];
+    let mut net = Network { nodes, weights: HashMap::new(), inputs: vec![Port { name: "x".into(), dims: vec![None, Some(1), Some(i)], integer: false }], outputs: vec![Port { name: "out".into(), dims: vec![Some(1), Some(2)], integer: false }], family: Family::Recurrent, params: 0, census: Vec::new(), origin: String::new(), labels: Vec::new(), feature_names: Vec::new(), vocab: Vec::new(), embedding: None, opset: 17, dtypes: HashMap::new(), torch: None };
+    for (name, shape, k) in [("w", vec![2, 4 * h, i], 0.1), ("r", vec![2, 4 * h, h], 0.7), ("b", vec![2, 8 * h], 1.3), ("hw", vec![2 * h, 2], 2.1)] {
+        let n = shape.iter().product();
+        net.weights.insert(name.into(), Arc::new(t(&shape, &ramp(n, k))));
     }
-    let net = Network::open(&model).unwrap();
-    let feeds = net.feed_file(&dir.join("seq_classifier.txt")).unwrap();
+    let feeds = vec![("x".to_string(), t(&[t_len, 1, i], &ramp(t_len * i, 0.4)))];
     let out = net.run(feeds.clone(), &mut |_| Flow::Continue).unwrap();
     let real = &out[&net.outputs[0].name];
     let p = net.per_step(feeds).unwrap().unwrap();

@@ -1,8 +1,7 @@
 //! DNA and single-cell encoders through the existing encoder runner (ROADMAP 6v round two):
 //! a DNABERT-style model (BERT masked LM over overlapping k-mers) and a Geneformer-style model
 //! (BERT masked LM over rank-ordered gene tokens), tiny random fixtures made locally with
-//! transformers (`native/.work/bio2/scripts/mk_enc.py`), logits compared with torch. The test
-//! skips when the fixtures are absent (they live outside the source tree).
+//! transformers (`tests/fixtures/parity/bio_encoders`), logits compared with torch.
 
 use std::path::PathBuf;
 
@@ -21,13 +20,9 @@ fn rel(a: &[f32], b: &[f32]) -> f32 {
 
 #[test]
 fn dna_and_gene_encoders_match_torch() {
-    let root = std::env::var("MODELDIVE_BIO_FIX").map(PathBuf::from).unwrap_or_else(|_| PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../.work/bio2/fix"));
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/parity/bio_encoders");
     for name in ["dnabert_tiny", "geneformer_tiny"] {
         let folder = root.join(name);
-        if !folder.join("expected.json").exists() {
-            eprintln!("skipping {name}: no fixture at {}", folder.display());
-            continue;
-        }
         let enc = Encoder::open(&folder).unwrap_or_else(|e| panic!("{name}: {e}"));
         let exp = Json::parse(&std::fs::read_to_string(folder.join("expected.json")).unwrap()).unwrap();
         let mut worst = 0f32;

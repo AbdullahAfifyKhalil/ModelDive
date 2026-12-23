@@ -248,14 +248,11 @@ impl AnnData {
 mod tests {
     use super::*;
 
-    /// h5py-written files (`native/.work/bio2/scripts/mk_h5ad.py`); skipped when absent.
+    /// h5py-written files.
     #[test]
     fn h5ad_dense_and_sparse() {
-        let dir = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../.work/bio2/fix");
-        let Ok(exp) = std::fs::read_to_string(dir.join("pbmc.expected.json")) else {
-            eprintln!("skipping: no h5ad fixtures");
-            return;
-        };
+        let dir = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/bio_data/tables");
+        let exp = std::fs::read_to_string(dir.join("pbmc.expected.json")).unwrap();
         let exp = Json::parse(&exp).unwrap();
         for f in ["pbmc_dense.h5ad", "pbmc_csr.h5ad", "pbmc_csr_latest.h5ad"] {
             let a = read_h5ad(&std::fs::read(dir.join(f)).unwrap()).unwrap_or_else(|e| panic!("{f}: {e}"));

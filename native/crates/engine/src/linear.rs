@@ -280,16 +280,11 @@ fn dot_f16(x: &[f32], w: &[u16]) -> f32 {
 #[cfg(target_arch = "aarch64")]
 #[inline]
 unsafe fn f16x4_to_f32x4_neon(w4: std::arch::aarch64::uint16x4_t) -> std::arch::aarch64::float32x4_t {
-    use std::arch::aarch64::*;
-    let h = vmovl_u16(w4);
-    let sign = vshlq_n_u32::<16>(vandq_u32(h, vdupq_n_u32(0x8000)));
-    let abs_h = vandq_u32(h, vdupq_n_u32(0x7FFF));
-    let scale = vdupq_n_f32(f32::from_bits(0x7780_0000)); // 2^112
-    let mag = vmulq_f32(vreinterpretq_f32_u32(vshlq_n_u32::<13>(abs_h)), scale);
-    let finite = vorrq_u32(vreinterpretq_u32_f32(mag), sign);
-    let is_special = vceqq_u32(vandq_u32(h, vdupq_n_u32(0x7C00)), vdupq_n_u32(0x7C00));
-    let special = vorrq_u32(vorrq_u32(sign, vdupq_n_u32(0x7F80_0000)), vshlq_n_u32::<13>(vandq_u32(h, vdupq_n_u32(0x03FF))));
-    vreinterpretq_f32_u32(vbslq_u32(is_special, special, finite))
+    let out: std::arch::aarch64::float32x4_t;
+    // Every aarch64 CPU converts half to single in one instruction; its intrinsic
+    // (`vcvt_f32_f16`) is not in every toolchain we build with.
+    std::arch::asm!("fcvtl {o:v}.4s, {i:v}.4h", o = out(vreg) out, i = in(vreg) w4, options(pure, nomem, nostack, preserves_flags));
+    out
 }
 
 #[cfg(target_arch = "aarch64")]
@@ -971,12 +966,29 @@ impl Linear {
     pub fn set_f32(&mut self, data: Vec<f32>) {
         assert_eq!(data.len(), self.rows * self.cols);
         self.store = Store::F32(data);
+        // The uploaded copy holds the old values: forget it, the next product uploads again.
+        self.gpu = std::sync::OnceLock::new();
     }
 
     pub fn from_f32(rows: usize, cols: usize, data: Vec<f32>) -> Linear {
         let expected = rows.checked_mul(cols).expect("Linear dimensions overflow");
         assert_eq!(data.len(), expected, "Linear::from_f32 data length {} does not match {} × {}", data.len(), rows, cols);
         Linear { rows, cols, store: Store::F32(data), bias: None, tag: None, gpu: std::sync::OnceLock::new() }
+    }
+
+    /// A matrix from its stored bytes (little-endian floats, or the blocks of ggml type `type_id`).
+    #[doc(hidden)]
+    pub fn from_stored(rows: usize, cols: usize, bytes: Vec<u8>, kind: crate::gpu::WeightKind, type_id: Option<u32>) -> Linear {
+        use crate::gpu::WeightKind as K;
+        assert_eq!(kind.row_bytes(cols).map(|b| b * rows), Some(bytes.len()));
+        let half = |bf| Store::Half(bytes.chunks_exact(2).map(|c| u16::from_le_bytes([c[0], c[1]])).collect(), bf);
+        let store = match kind {
+            K::F32 => Store::F32(bytes.chunks_exact(4).map(|c| f32::from_le_bytes([c[0], c[1], c[2], c[3]])).collect()),
+            K::F16 => half(false),
+            K::BF16 => half(true),
+            _ => Store::Quant(Blocks::Owned(bytes), type_id.expect("quantised kinds have a type")),
+        };
+        Linear { rows, cols, store, bias: None, tag: None, gpu: std::sync::OnceLock::new() }
     }
 
     /// Bytes held in memory (mapped weights count nothing until read).
@@ -1119,43 +1131,64 @@ impl Linear {
             }
             return y;
         }
-        // Persistent Metal GPU path for large layers (supports F32, F16, BF16, Q8_0, Q4_0 for
-        // BOTH single-token decode m=1 and multi-token prefill, with zero per-call weight uploads).
-        if rows.saturating_mul(cols) >= 131_072 && !crate::pool::in_parallel() {
-            let resident = self.gpu.get_or_init(|| match self.view() {
-                View::F32(w) => {
-                    let bytes = unsafe { std::slice::from_raw_parts(w.as_ptr() as *const u8, w.len() * 4) };
-                    crate::gpu::upload_weights(bytes, crate::gpu::WeightKind::F32)
-                }
-                View::Half(w, bf) => {
-                    let bytes = unsafe { std::slice::from_raw_parts(w.as_ptr() as *const u8, w.len() * 2) };
-                    let kind = if bf { crate::gpu::WeightKind::BF16 } else { crate::gpu::WeightKind::F16 };
-                    crate::gpu::upload_weights(bytes, kind)
-                }
-                View::Quant(data, 8, _) if cols.is_multiple_of(32) => crate::gpu::upload_weights(data, crate::gpu::WeightKind::Q8_0),
-                View::Quant(data, 2, _) if cols.is_multiple_of(32) => crate::gpu::upload_weights(data, crate::gpu::WeightKind::Q4_0),
-                View::Quant(data, 10, _) if cols.is_multiple_of(256) => crate::gpu::upload_weights(data, crate::gpu::WeightKind::Q2K),
-                View::Quant(data, 11, _) if cols.is_multiple_of(256) => crate::gpu::upload_weights(data, crate::gpu::WeightKind::Q3K),
-                View::Quant(data, 12, _) if cols.is_multiple_of(256) => crate::gpu::upload_weights(data, crate::gpu::WeightKind::Q4K),
-                View::Quant(data, 13, _) if cols.is_multiple_of(256) => crate::gpu::upload_weights(data, crate::gpu::WeightKind::Q5K),
-                View::Quant(data, 14, _) if cols.is_multiple_of(256) => crate::gpu::upload_weights(data, crate::gpu::WeightKind::Q6K),
-                View::Quant(data, 23, _) if cols.is_multiple_of(256) => crate::gpu::upload_weights(data, crate::gpu::WeightKind::Iq4Xs),
-                _ => None,
-            });
-            if let Some(rw) = resident.as_ref() {
-                let mut y = vec![0f32; y_req];
-                if crate::gpu::matmul_resident(tokens, rows, cols, x, rw, &mut y) {
-                    if let Some(b) = &self.bias {
-                        for t in 0..tokens {
-                            for (v, bb) in y[t * rows..(t + 1) * rows].iter_mut().zip(b) {
-                                *v += bb;
-                            }
-                        }
-                    }
-                    return y;
+        if let Some(y) = self.forward_gpu(x, tokens) {
+            return y;
+        }
+        self.forward_cpu(x, tokens)
+    }
+
+    fn add_bias(&self, y: &mut [f32]) {
+        if let Some(b) = &self.bias {
+            for row in y.chunks_exact_mut(self.rows) {
+                for (v, bb) in row.iter_mut().zip(b) {
+                    *v += bb;
                 }
             }
         }
+    }
+
+    /// The GPU kernel for the way this matrix is stored, if there is one.
+    fn weight_kind(&self) -> Option<crate::gpu::WeightKind> {
+        use crate::gpu::WeightKind as K;
+        let kind = match &self.store {
+            Store::F32(_) => K::F32,
+            Store::Half(_, true) | Store::Mapped(_, true) => K::BF16,
+            Store::Half(_, false) | Store::Mapped(_, false) => K::F16,
+            Store::Quant(_, t) => K::from_ggml(*t)?,
+        };
+        kind.row_bytes(self.cols).map(|_| kind)
+    }
+
+    /// The product on the copy of the weights kept on the GPU (uploaded on first use), where that
+    /// is supported and wanted (`gpu::worth_offloading`). None: use the CPU.
+    fn forward_gpu(&self, x: &[f32], tokens: usize) -> Option<Vec<f32>> {
+        let kind = self.weight_kind()?;
+        if !crate::gpu::worth_offloading(kind, self.rows, self.cols) || crate::pool::in_parallel() {
+            return None;
+        }
+        let resident = self.gpu.get_or_init(|| {
+            let bytes: &[u8] = match self.view() {
+                // SAFETY: plain numbers seen as their bytes, for the life of the borrow.
+                View::F32(w) => unsafe { std::slice::from_raw_parts(w.as_ptr() as *const u8, w.len() * 4) },
+                View::Half(w, _) => unsafe { std::slice::from_raw_parts(w.as_ptr() as *const u8, w.len() * 2) },
+                View::Quant(data, _, _) => data,
+            };
+            crate::gpu::upload_weights(bytes, kind)
+        });
+        let mut y = vec![0f32; tokens * self.rows];
+        if !crate::gpu::matmul_resident(tokens, self.rows, self.cols, x, resident.as_ref()?, &mut y) {
+            return None;
+        }
+        self.add_bias(&mut y);
+        Some(y)
+    }
+
+    /// The product without the resident GPU copy (large f32 batches may still go through
+    /// MPS / cuBLAS). Sizes are the caller's to check; public for `examples/gpu_placement.rs`.
+    #[doc(hidden)]
+    pub fn forward_cpu(&self, x: &[f32], tokens: usize) -> Vec<f32> {
+        let (rows, cols) = (self.rows, self.cols);
+        let y_req = tokens * rows;
         let direct = match self.view() {
             View::Quant(_, t, _) if quant_dot(t) => 32,
             _ => FUSED_TOKENS,

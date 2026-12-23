@@ -542,30 +542,26 @@ mod tests {
         assert!(s.len() > 16000 && s.len() < 16000 * 5);
     }
 
-    fn local(path: &str) -> Option<std::path::PathBuf> {
-        let p = std::path::PathBuf::from(path.replace('~', &std::env::var("HOME").unwrap_or_default()));
-        p.exists().then_some(p)
-    }
-
-    /// Runs on a local Marian model when `MODELDIVE_TEST_MARIAN` is set and present.
+    /// On the engine's tiny random Marian model.
     #[test]
     fn measures_a_translation() {
-        let Some(path) = std::env::var("MODELDIVE_TEST_MARIAN").ok().and_then(|p| local(&p)) else { return };
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../engine/tests/fixtures/runners3/marian");
         let s = modeldive_engine::seq2seq::open(&path).expect("open");
         let m = measure_translation(&s, &Progress::default()).expect("measure");
         let seq = m.seq.as_ref().expect("seq");
         eprintln!("translation: {:?} {:?}", seq.answer, seq.output.iter().map(|o| (&o.text, o.p, o.special)).collect::<Vec<_>>());
         assert!(m.has_attention());
-        assert!(seq.output.len() > 2 && seq.output.last().is_some_and(|t| t.special));
+        // Random weights may never choose the end token; the answer is then cut at the limit.
+        assert!(seq.output.len() > 2 && (seq.output.len() >= 96 || seq.output.last().is_some_and(|t| t.special)));
         assert_eq!(seq.cross.len(), seq.output.len() * m.tokens.len());
         assert!(!m.top.is_empty() && m.points.len() > 4 && m.stream.len() > 1);
     }
 
-    /// Runs on the local speech model when it is present (a few seconds of audio).
+    /// The bundled clip through a real Whisper model.
     #[test]
+    #[ignore = "needs MODELDIVE_TEST_WHISPER=folder of a faster-whisper model"]
     fn measures_speech() {
-        let Some(root) = local("~/.cache/huggingface/hub/models--Systran--faster-whisper-medium/snapshots") else { return };
-        let Some(dir) = std::fs::read_dir(&root).ok().and_then(|mut d| d.next()).and_then(|e| e.ok()).map(|e| e.path()) else { return };
+        let dir = std::path::PathBuf::from(std::env::var("MODELDIVE_TEST_WHISPER").expect("MODELDIVE_TEST_WHISPER=folder"));
         let w = modeldive_engine::whisper::open(&dir).expect("open");
         let m = measure_speech(&w, CLIP, &Progress::default()).expect("measure");
         let seq = m.seq.as_ref().expect("seq");
@@ -633,9 +629,12 @@ mod tests {
         let v = modeldive_engine::vision::open(&dir).expect("open tiny vit");
         check_vision(&v);
         let _ = std::fs::remove_dir_all(&dir);
-        // The real encoder, when its card is mounted.
-        if let Some(path) = local("/Volumes/SD/video llms/Lance/Qwen2.5-VL-ViT") {
-            check_vision(&modeldive_engine::vision::open(&path).expect("open"));
-        }
+    }
+
+    #[test]
+    #[ignore = "needs MODELDIVE_TEST_VIT=folder of the Qwen2.5-VL vision encoder"]
+    fn measures_a_real_vision_encoder() {
+        let dir = std::env::var("MODELDIVE_TEST_VIT").expect("MODELDIVE_TEST_VIT=folder");
+        check_vision(&modeldive_engine::vision::open(std::path::Path::new(&dir)).expect("open"));
     }
 }

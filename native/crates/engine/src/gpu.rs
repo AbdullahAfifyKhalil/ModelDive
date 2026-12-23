@@ -2,19 +2,26 @@
 //!
 //! Zero external Rust dependencies:
 //! - **macOS**: Apple Metal + `MetalPerformanceShaders` (`MPSMatrixMultiplication`) over shared
-//!   unified-memory `MTLBuffer`s for large batched GEMMs (`m >= 8`, `m·n·k >= 8_000_000`),
-//!   automatically falling back to Accelerate AMX/BLAS for smaller shapes or virtualised hosts.
+//!   unified-memory `MTLBuffer`s for f32 products of long batches (see `mps_pays_off`), Accelerate
+//!   AMX/BLAS for the rest and on virtualised hosts. Compute kernels that keep weights of any
+//!   [`WeightKind`] on the GPU exist too, but the CPU is faster: see [`worth_offloading`].
 //! - **Linux & Windows**: runtime dynamic probing (`dlopen` / `LoadLibraryA`) with zero link-time
 //!   dependency on GPU or BLAS runtimes:
 //!   1. NVIDIA CUDA cuBLAS (`libcublas` + `libcudart`) when `m·n·k >= 2_000_000`.
 //!   2. System OpenBLAS / Intel MKL / CBLAS (`cblas_sgemm`).
 //!
 //! Set `MODELDIVE_NO_GPU=1` to disable GPU offload for deterministic CPU testing.
+//!
+//! Where a product runs changes its rounding, so the same seed can pick another token once two
+//! candidates are nearly level. The CPU kernels for quantised weights also round activations to 8
+//! bits for up to 32 tokens and the GPU ones never do, a larger difference. The rules below
+//! therefore look only at the machine, the weight type and the shape, never at load or timing: the
+//! same run on the same machine and settings gives the same text.
 
 use std::sync::OnceLock;
 
-/// Returns `true` when an environment variable value requests disabling GPU offload.
-fn env_disables_gpu(val: Option<&std::ffi::OsStr>) -> bool {
+/// Whether an environment switch is on: set, not empty and not `0`.
+fn env_flag(val: Option<&std::ffi::OsStr>) -> bool {
     match val {
         None => false,
         Some(v) => !v.is_empty() && v != "0",
@@ -25,7 +32,7 @@ fn env_disables_gpu(val: Option<&std::ffi::OsStr>) -> bool {
 /// Cached once via [`OnceLock`] so dispatch and [`backend_name`] always stay in sync.
 pub(crate) fn gpu_disabled() -> bool {
     static DISABLED: OnceLock<bool> = OnceLock::new();
-    *DISABLED.get_or_init(|| env_disables_gpu(std::env::var_os("MODELDIVE_NO_GPU").as_deref()))
+    *DISABLED.get_or_init(|| env_flag(std::env::var_os("MODELDIVE_NO_GPU").as_deref()))
 }
 
 /// Maximum per-buffer scratch allocation kept cached across calls (64 MiB).
@@ -33,7 +40,8 @@ pub(crate) fn gpu_disabled() -> bool {
 /// they never permanently pin hundreds of megabytes of unified memory or VRAM.
 const SCRATCH_KEEP_CAP: usize = 64 << 20;
 
-/// Human-readable description of the best active compute backend on this machine.
+/// Human-readable description of the compute backends in use on this machine, the one that does
+/// most of the work first.
 ///
 /// Probed once and cached via [`OnceLock`] so repeated queries have zero overhead.
 pub fn backend_name() -> &'static str {
@@ -134,7 +142,7 @@ fn detect_backend_name() -> &'static str {
     #[cfg(target_arch = "aarch64")]
     {
         if has_metal {
-            "Metal MPS + Accelerate AMX + NEON"
+            "Accelerate AMX + NEON + Metal MPS (long batches)"
         } else {
             "Accelerate AMX + NEON"
         }
@@ -143,8 +151,8 @@ fn detect_backend_name() -> &'static str {
     {
         let avx2_fma = std::arch::is_x86_feature_detected!("avx2") && std::arch::is_x86_feature_detected!("fma");
         match (has_metal, avx2_fma) {
-            (true, true) => "Metal MPS + Accelerate BLAS + AVX2/FMA",
-            (true, false) => "Metal MPS + Accelerate BLAS",
+            (true, true) => "Accelerate BLAS + AVX2/FMA + Metal MPS (long batches)",
+            (true, false) => "Accelerate BLAS + Metal MPS (long batches)",
             (false, true) => "Accelerate BLAS + AVX2/FMA",
             (false, false) => "Accelerate BLAS",
         }
@@ -152,7 +160,7 @@ fn detect_backend_name() -> &'static str {
     #[cfg(not(any(target_arch = "aarch64", target_arch = "x86_64")))]
     {
         if has_metal {
-            "Metal MPS + Accelerate BLAS"
+            "Accelerate BLAS + Metal MPS (long batches)"
         } else {
             "Accelerate BLAS"
         }
@@ -235,8 +243,12 @@ pub fn sgemm_nt(m: usize, n: usize, k: usize, a: &[f32], b: &[f32], c: &mut [f32
 
     #[cfg(target_os = "macos")]
     {
-        let flops = (m as u64).saturating_mul(n as u64).saturating_mul(k as u64);
-        if !gpu_disabled() && m >= 8 && flops >= 8_000_000 {
+        let wanted = match PLACEMENT.load(std::sync::atomic::Ordering::Relaxed) {
+            1 => false,
+            2 => true,
+            _ => mps_pays_off(m, n, k),
+        };
+        if wanted && !gpu_disabled() {
             return metal::sgemm_nt(m, n, k, a, b, c);
         }
         false
@@ -250,6 +262,16 @@ pub fn sgemm_nt(m: usize, n: usize, k: usize, a: &[f32], b: &[f32], c: &mut [f32
         }
         blas::sgemm_nt(m, n, k, a, b, c)
     }
+}
+
+/// Whether an f32 product is faster on MPS although its weights are copied to the GPU for the call:
+/// a long batch on a large matrix, with every buffer small enough to be kept between calls (new
+/// ones cost more than the product). Measured on an M4 Pro against Accelerate: 0.9 to 1.9 times the
+/// speed inside this rule, 0.1 to 0.7 at up to 128 tokens (`examples/gpu_placement.rs uploads`).
+#[cfg(target_os = "macos")]
+fn mps_pays_off(m: usize, n: usize, k: usize) -> bool {
+    let kept = |a: usize, b: usize| a.saturating_mul(b).saturating_mul(4) <= SCRATCH_KEEP_CAP;
+    m >= 512 && n.saturating_mul(k) >= 2_000_000 && kept(m, k) && kept(n, k) && kept(m, n)
 }
 
 /// Weight storage layout for persistent GPU matmul/matvec dispatch (no per-call weight upload).
@@ -266,6 +288,86 @@ pub enum WeightKind {
     Q5K,
     Q6K,
     Iq4Xs,
+}
+
+impl WeightKind {
+    /// The kind of a ggml tensor type, when a kernel exists for it.
+    pub fn from_ggml(type_id: u32) -> Option<WeightKind> {
+        Some(match type_id {
+            0 => WeightKind::F32,
+            1 => WeightKind::F16,
+            2 => WeightKind::Q4_0,
+            8 => WeightKind::Q8_0,
+            10 => WeightKind::Q2K,
+            11 => WeightKind::Q3K,
+            12 => WeightKind::Q4K,
+            13 => WeightKind::Q5K,
+            14 => WeightKind::Q6K,
+            23 => WeightKind::Iq4Xs,
+            30 => WeightKind::BF16,
+            _ => return None,
+        })
+    }
+
+    /// Bytes of one row of `k` weights, or None when `k` does not fill whole blocks.
+    pub fn row_bytes(self, k: usize) -> Option<usize> {
+        let (per, bytes) = match self {
+            WeightKind::F32 => (1, 4),
+            WeightKind::F16 | WeightKind::BF16 => (1, 2),
+            WeightKind::Q8_0 => (32, 34),
+            WeightKind::Q4_0 => (32, 18),
+            WeightKind::Q2K => (256, 84),
+            WeightKind::Q3K => (256, 110),
+            WeightKind::Q4K => (256, 144),
+            WeightKind::Q5K => (256, 176),
+            WeightKind::Q6K => (256, 210),
+            WeightKind::Iq4Xs => (256, 136),
+        };
+        k.is_multiple_of(per).then(|| (k / per).checked_mul(bytes)).flatten()
+    }
+}
+
+/// Where products on uploaded weights run.
+#[doc(hidden)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Placement {
+    /// By the measured rule in [`worth_offloading`].
+    Auto,
+    /// Never on uploaded weights.
+    Cpu,
+    /// Wherever a kernel exists.
+    Gpu,
+}
+
+static PLACEMENT: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
+
+/// Override the placement for the whole process (tests and `examples/gpu_placement.rs`).
+#[doc(hidden)]
+pub fn set_placement(p: Placement) {
+    PLACEMENT.store(p as u8, std::sync::atomic::Ordering::SeqCst);
+}
+
+/// Whether this product should run on weights uploaded to the GPU.
+///
+/// - CUDA: large f32 matrices.
+/// - Metal: nowhere, unless `MODELDIVE_METAL_WEIGHTS=1` asks for it. The kernels are correct, but
+///   each product is its own command buffer that the CPU waits for, and whole models run slower
+///   that way than on NEON / AMX. Measured on an M4 Pro (busy machine, runs interleaved,
+///   Qwen2.5-1.5B, tokens per second CPU / Metal): Q4_K_M prefill 182 / 86, decode 24 / 19; Q6_K
+///   156 / 103, 16 / 12; IQ4_XS 138 / 88, 17 / 11; F16 decode 10.7 / 4.5. It would also hold a
+///   second copy of the weights. `examples/gpu_placement.rs` repeats the comparison.
+pub fn worth_offloading(kind: WeightKind, rows: usize, cols: usize) -> bool {
+    match PLACEMENT.load(std::sync::atomic::Ordering::Relaxed) {
+        1 => false,
+        2 => true,
+        _ if cfg!(target_os = "macos") => rows.saturating_mul(cols) >= 131_072 && metal_weights_wanted(),
+        _ => kind == WeightKind::F32 && rows.saturating_mul(cols) >= 131_072,
+    }
+}
+
+fn metal_weights_wanted() -> bool {
+    static WANTED: OnceLock<bool> = OnceLock::new();
+    *WANTED.get_or_init(|| env_flag(std::env::var_os("MODELDIVE_METAL_WEIGHTS").as_deref()))
 }
 
 /// Opaque handle to a weight matrix kept resident on the GPU and freed on `Drop`.
@@ -691,6 +793,12 @@ mod metal {
 #include <metal_stdlib>
 using namespace metal;
 
+// Little-endian IEEE half at any byte offset. `ushort | ushort` promotes to `int`, which
+// `as_type<half>` rejects, so the result is narrowed first.
+inline half half_le(device const uchar* p) {
+    return as_type<half>(ushort(ushort(p[0]) | (ushort(p[1]) << 8u)));
+}
+
 kernel void mv_f32(
     device const float* a [[buffer(0)]],
     device const float* w [[buffer(1)]],
@@ -775,7 +883,7 @@ kernel void mv_q8_0(
     float sum = 0.0f;
     for (uint b = 0u; b < nb; ++b) {
         uint off = (row_w * nb + b) * 34u;
-        half d = as_type<half>(ushort(w[off]) | (ushort(w[off + 1u]) << 8u));
+        half d = half_le(w + off);
         char q = as_type<char>(w[off + 2u + tid]);
         sum += ax[(b << 5u) + tid] * (float(d) * float(q));
     }
@@ -800,7 +908,7 @@ kernel void mv_q4_0(
     float sum = 0.0f;
     for (uint b = 0u; b < nb; ++b) {
         uint off = (row_w * nb + b) * 18u;
-        half d = as_type<half>(ushort(w[off]) | (ushort(w[off + 1u]) << 8u));
+        half d = half_le(w + off);
         uchar bv = w[off + 2u + (tid & 15u)];
         int q = (tid < 16u) ? (int(bv & 0x0Fu) - 8) : (int(bv >> 4u) - 8);
         sum += ax[(b << 5u) + tid] * (float(d) * float(q));
@@ -836,8 +944,8 @@ kernel void mv_q4_k(
     float sum = 0.0f;
     for (uint bi = 0u; bi < nb; ++bi) {
         device const uchar* blk = w + (row_w * nb + bi) * 144u;
-        float d = float(as_type<half>(ushort(blk[0]) | (ushort(blk[1]) << 8u)));
-        float dmin = float(as_type<half>(ushort(blk[2]) | (ushort(blk[3]) << 8u)));
+        float d = float(half_le(blk + 0));
+        float dmin = float(half_le(blk + 2));
         device const uchar* scales = blk + 4u;
         device const uchar* qs = blk + 16u;
         for (uint step = 0u; step < 4u; ++step) {
@@ -873,8 +981,8 @@ kernel void mv_q5_k(
     float sum = 0.0f;
     for (uint bi = 0u; bi < nb; ++bi) {
         device const uchar* blk = w + (row_w * nb + bi) * 176u;
-        float d = float(as_type<half>(ushort(blk[0]) | (ushort(blk[1]) << 8u)));
-        float dmin = float(as_type<half>(ushort(blk[2]) | (ushort(blk[3]) << 8u)));
+        float d = float(half_le(blk + 0));
+        float dmin = float(half_le(blk + 2));
         device const uchar* scales = blk + 4u;
         device const uchar* qh = blk + 16u;
         device const uchar* qs = blk + 48u;
@@ -917,7 +1025,7 @@ kernel void mv_q6_k(
     float sum = 0.0f;
     for (uint bi = 0u; bi < nb; ++bi) {
         device const uchar* blk = w + (row_w * nb + bi) * 210u;
-        float d = float(as_type<half>(ushort(blk[208]) | (ushort(blk[209]) << 8u)));
+        float d = float(half_le(blk + 208));
         for (uint h = 0u; h < 2u; ++h) {
             device const uchar* ql = blk + h * 64u;
             device const uchar* qh = blk + 128u + h * 32u;
@@ -964,8 +1072,8 @@ kernel void mv_q2_k(
         device const uchar* blk = w + (row_w * nb + bi) * 84u;
         device const uchar* scales = blk;
         device const uchar* qs = blk + 16u;
-        float d = float(as_type<half>(ushort(blk[80]) | (ushort(blk[81]) << 8u)));
-        float dmin = float(as_type<half>(ushort(blk[82]) | (ushort(blk[83]) << 8u)));
+        float d = float(half_le(blk + 80));
+        float dmin = float(half_le(blk + 82));
         for (uint g = 0u; g < 2u; ++g) {
             uchar qv = qs[g * 32u + tid];
             for (uint s = 0u; s < 4u; ++s) {
@@ -1002,7 +1110,7 @@ kernel void mv_q3_k(
         device const uchar* hmask = blk;
         device const uchar* qs = blk + 32u;
         device const uchar* raw = blk + 96u;
-        float d_all = float(as_type<half>(ushort(blk[108]) | (ushort(blk[109]) << 8u)));
+        float d_all = float(half_le(blk + 108));
         uint a0 = uint(raw[0]) | (uint(raw[1]) << 8u) | (uint(raw[2]) << 16u) | (uint(raw[3]) << 24u);
         uint a1 = uint(raw[4]) | (uint(raw[5]) << 8u) | (uint(raw[6]) << 16u) | (uint(raw[7]) << 24u);
         uint a2 = uint(raw[8]) | (uint(raw[9]) << 8u) | (uint(raw[10]) << 16u) | (uint(raw[11]) << 24u);
@@ -1052,7 +1160,7 @@ kernel void mv_iq4_xs(
     float sum = 0.0f;
     for (uint bi = 0u; bi < nb; ++bi) {
         device const uchar* blk = w + (row_w * nb + bi) * 136u;
-        float d = float(as_type<half>(ushort(blk[0]) | (ushort(blk[1]) << 8u)));
+        float d = float(half_le(blk + 0));
         ushort scales_h = ushort(blk[2]) | (ushort(blk[3]) << 8u);
         device const uchar* scales_l = blk + 4u;
         device const uchar* qs = blk + 8u;
@@ -1070,18 +1178,15 @@ kernel void mv_iq4_xs(
 }
 "#;
 
+    /// Threads per group, and the SIMD group width the kernels need.
+    const SIMD_WIDTH: usize = 32;
+
+    /// One kernel per [`WeightKind`], in its order.
+    const KERNEL_NAMES: [&std::ffi::CStr; 11] =
+        [c"mv_f32", c"mv_f16", c"mv_bf16", c"mv_q8_0", c"mv_q4_0", c"mv_q2_k", c"mv_q3_k", c"mv_q4_k", c"mv_q5_k", c"mv_q6_k", c"mv_iq4_xs"];
+
     struct ComputePipelines {
-        f32: Id,
-        f16: Id,
-        bf16: Id,
-        q8_0: Id,
-        q4_0: Id,
-        q2_k: Id,
-        q3_k: Id,
-        q4_k: Id,
-        q5_k: Id,
-        q6_k: Id,
-        iq4_xs: Id,
+        kernels: [Id; KERNEL_NAMES.len()],
         sel_compute_enc: Sel,
         sel_set_pso: Sel,
         sel_set_buf: Sel,
@@ -1092,67 +1197,116 @@ kernel void mv_iq4_xs(
     unsafe impl Send for ComputePipelines {}
     unsafe impl Sync for ComputePipelines {}
 
+    /// `NSError.localizedDescription`, or a stand-in when there is none.
+    unsafe fn error_text(err: Id) -> String {
+        if err.is_null() {
+            return "no error given".into();
+        }
+        let f_id: unsafe extern "C" fn(Id, Sel) -> Id = std::mem::transmute(objc_msgSend as *const c_void);
+        let text = f_id(err, sel_registerName(c"localizedDescription".as_ptr()));
+        if text.is_null() {
+            return "no error given".into();
+        }
+        let f_utf8: unsafe extern "C" fn(Id, Sel) -> *const c_char = std::mem::transmute(objc_msgSend as *const c_void);
+        let chars = f_utf8(text, sel_registerName(c"UTF8String".as_ptr()));
+        if chars.is_null() {
+            return "no error given".into();
+        }
+        std::ffi::CStr::from_ptr(chars).to_string_lossy().into_owned()
+    }
+
+    /// The compiled kernels, or why there are none. A failure is reported once on stderr and
+    /// leaves the CPU path in charge.
+    fn compiled() -> &'static Result<ComputePipelines, String> {
+        static PIPES: OnceLock<Result<ComputePipelines, String>> = OnceLock::new();
+        PIPES.get_or_init(|| {
+            let Some(ctx) = context() else { return Err(NO_DEVICE.into()) };
+            let built = build_pipelines(ctx);
+            if let Err(e) = &built {
+                eprintln!("ModelDive: the Metal weight kernels are off, the CPU does that work: {e}");
+            }
+            built
+        })
+    }
+
     fn pipelines() -> Option<&'static ComputePipelines> {
-        static PIPES: OnceLock<Option<ComputePipelines>> = OnceLock::new();
-        PIPES
-            .get_or_init(|| unsafe {
-                let ctx = context()?;
-                let _pool = AutoreleasePool::new();
-                let ns_str_cls = objc_getClass(c"NSString".as_ptr());
-                if ns_str_cls.is_null() {
-                    return None;
+        compiled().as_ref().ok()
+    }
+
+    /// Why the kernels cannot run: no device, a GPU they do not fit, or a compile error.
+    #[cfg(test)]
+    pub fn kernel_error() -> Option<&'static str> {
+        compiled().as_ref().err().map(String::as_str)
+    }
+
+    pub const NO_DEVICE: &str = "no Metal device";
+
+    fn build_pipelines(ctx: &MetalContext) -> Result<ComputePipelines, String> {
+        unsafe {
+            let _pool = AutoreleasePool::new();
+            let ns_str_cls = objc_getClass(c"NSString".as_ptr());
+            if ns_str_cls.is_null() {
+                return Err("NSString is missing".into());
+            }
+            let sel_str_utf8 = sel_registerName(c"stringWithUTF8String:".as_ptr());
+            let f_str: unsafe extern "C" fn(Id, Sel, *const c_char) -> Id = std::mem::transmute(objc_msgSend as *const c_void);
+            let src_c = std::ffi::CString::new(MSL_KERNELS).map_err(|e| e.to_string())?;
+            let ns_src = f_str(ns_str_cls, sel_str_utf8, src_c.as_ptr());
+            if ns_src.is_null() {
+                return Err("the kernel source is not a string".into());
+            }
+            let sel_new_lib = sel_registerName(c"newLibraryWithSource:options:error:".as_ptr());
+            let mut err: Id = std::ptr::null_mut();
+            let f_lib: unsafe extern "C" fn(Id, Sel, Id, Id, *mut Id) -> Id = std::mem::transmute(objc_msgSend as *const c_void);
+            let lib = OwnedObj::new(f_lib(ctx.device, sel_new_lib, ns_src, std::ptr::null_mut(), &mut err), ctx.sel_release)
+                .ok_or_else(|| format!("compile error: {}", error_text(err)))?;
+
+            let sel_new_fn = sel_registerName(c"newFunctionWithName:".as_ptr());
+            let sel_new_pso = sel_registerName(c"newComputePipelineStateWithFunction:error:".as_ptr());
+            let f_fn: unsafe extern "C" fn(Id, Sel, Id) -> Id = std::mem::transmute(objc_msgSend as *const c_void);
+            let f_pso: unsafe extern "C" fn(Id, Sel, Id, *mut Id) -> Id = std::mem::transmute(objc_msgSend as *const c_void);
+
+            let sel_width = sel_registerName(c"threadExecutionWidth".as_ptr());
+            let f_width: unsafe extern "C" fn(Id, Sel) -> usize = std::mem::transmute(objc_msgSend as *const c_void);
+            let mut built: Vec<OwnedObj> = Vec::new();
+            for name in KERNEL_NAMES {
+                let ns_name = f_str(ns_str_cls, sel_str_utf8, name.as_ptr());
+                let func = OwnedObj::new(f_fn(lib.ptr, sel_new_fn, ns_name), ctx.sel_release).ok_or_else(|| format!("no function {name:?}"))?;
+                let mut perr: Id = std::ptr::null_mut();
+                let pso = OwnedObj::new(f_pso(ctx.device, sel_new_pso, func.ptr, &mut perr), ctx.sel_release)
+                    .ok_or_else(|| format!("{name:?}: {}", error_text(perr)))?;
+                // Each kernel adds up one 32-thread group with a single `simd_sum`: on a GPU
+                // whose SIMD groups are narrower that would drop most of the row.
+                let width = f_width(pso.ptr, sel_width);
+                if width != SIMD_WIDTH {
+                    return Err(format!("this GPU runs {name:?} in SIMD groups of {width}, the kernels need {SIMD_WIDTH}"));
                 }
-                let sel_str_utf8 = sel_registerName(c"stringWithUTF8String:".as_ptr());
-                let f_str: unsafe extern "C" fn(Id, Sel, *const c_char) -> Id = std::mem::transmute(objc_msgSend as *const c_void);
-                let src_c = std::ffi::CString::new(MSL_KERNELS).ok()?;
-                let ns_src = f_str(ns_str_cls, sel_str_utf8, src_c.as_ptr());
-                if ns_src.is_null() {
-                    return None;
-                }
-                let sel_new_lib = sel_registerName(c"newLibraryWithSource:options:error:".as_ptr());
-                let mut err: Id = std::ptr::null_mut();
-                let f_lib: unsafe extern "C" fn(Id, Sel, Id, Id, *mut Id) -> Id = std::mem::transmute(objc_msgSend as *const c_void);
-                let lib = OwnedObj::new(f_lib(ctx.device, sel_new_lib, ns_src, std::ptr::null_mut(), &mut err), ctx.sel_release)?;
+                built.push(pso);
+            }
+            let mut ids = [std::ptr::null_mut(); KERNEL_NAMES.len()];
+            for (slot, o) in ids.iter_mut().zip(built) {
+                // Kept for the life of the process.
+                *slot = o.ptr;
+                std::mem::forget(o);
+            }
 
-                let sel_new_fn = sel_registerName(c"newFunctionWithName:".as_ptr());
-                let sel_new_pso = sel_registerName(c"newComputePipelineStateWithFunction:error:".as_ptr());
-                let f_fn: unsafe extern "C" fn(Id, Sel, Id) -> Id = std::mem::transmute(objc_msgSend as *const c_void);
-                let f_pso: unsafe extern "C" fn(Id, Sel, Id, *mut Id) -> Id = std::mem::transmute(objc_msgSend as *const c_void);
-
-                let build = |name: &std::ffi::CStr| -> Option<Id> {
-                    let ns_name = f_str(ns_str_cls, sel_str_utf8, name.as_ptr());
-                    let func = OwnedObj::new(f_fn(lib.ptr, sel_new_fn, ns_name), ctx.sel_release)?;
-                    let mut perr: Id = std::ptr::null_mut();
-                    let pso = f_pso(ctx.device, sel_new_pso, func.ptr, &mut perr);
-                    if pso.is_null() { None } else { Some(pso) }
-                };
-
-                Some(ComputePipelines {
-                    f32: build(c"mv_f32")?,
-                    f16: build(c"mv_f16")?,
-                    bf16: build(c"mv_bf16")?,
-                    q8_0: build(c"mv_q8_0")?,
-                    q4_0: build(c"mv_q4_0")?,
-                    q2_k: build(c"mv_q2_k")?,
-                    q3_k: build(c"mv_q3_k")?,
-                    q4_k: build(c"mv_q4_k")?,
-                    q5_k: build(c"mv_q5_k")?,
-                    q6_k: build(c"mv_q6_k")?,
-                    iq4_xs: build(c"mv_iq4_xs")?,
-                    sel_compute_enc: sel_registerName(c"computeCommandEncoder".as_ptr()),
-                    sel_set_pso: sel_registerName(c"setComputePipelineState:".as_ptr()),
-                    sel_set_buf: sel_registerName(c"setBuffer:offset:atIndex:".as_ptr()),
-                    sel_set_bytes: sel_registerName(c"setBytes:length:atIndex:".as_ptr()),
-                    sel_dispatch: sel_registerName(c"dispatchThreadgroups:threadsPerThreadgroup:".as_ptr()),
-                    sel_end_enc: sel_registerName(c"endEncoding".as_ptr()),
-                })
+            Ok(ComputePipelines {
+                kernels: ids,
+                sel_compute_enc: sel_registerName(c"computeCommandEncoder".as_ptr()),
+                sel_set_pso: sel_registerName(c"setComputePipelineState:".as_ptr()),
+                sel_set_buf: sel_registerName(c"setBuffer:offset:atIndex:".as_ptr()),
+                sel_set_bytes: sel_registerName(c"setBytes:length:atIndex:".as_ptr()),
+                sel_dispatch: sel_registerName(c"dispatchThreadgroups:threadsPerThreadgroup:".as_ptr()),
+                sel_end_enc: sel_registerName(c"endEncoding".as_ptr()),
             })
-            .as_ref()
+        }
     }
 
     pub struct ResidentBuf {
         buf: Id,
+        /// Bytes allocated (counted against the budget) and bytes of weights in them.
         bytes: usize,
+        len: usize,
         kind: WeightKind,
         sel_release: Sel,
     }
@@ -1199,37 +1353,24 @@ kernel void mv_iq4_xs(
                 return None;
             }
             std::ptr::copy_nonoverlapping(bytes.as_ptr(), ptr, len);
-            Some(ResidentBuf { buf, bytes: alloc_bytes, kind, sel_release: ctx.sel_release })
+            Some(ResidentBuf { buf, bytes: alloc_bytes, len, kind, sel_release: ctx.sel_release })
         }
     }
 
     pub fn matmul_resident(m: usize, n: usize, k: usize, a: &[f32], w: &ResidentBuf, c: &mut [f32]) -> bool {
         let Some(ctx) = context() else { return false };
         let Some(pipes) = pipelines() else { return false };
-        if matches!(w.kind, WeightKind::Q8_0 | WeightKind::Q4_0) && !k.is_multiple_of(32) {
+        // The matrix must be the one uploaded, and every index must fit the kernels' 32-bit maths.
+        if w.kind.row_bytes(k).and_then(|b| b.checked_mul(n)) != Some(w.len) {
             return false;
         }
-        if matches!(w.kind, WeightKind::Q2K | WeightKind::Q3K | WeightKind::Q4K | WeightKind::Q5K | WeightKind::Q6K | WeightKind::Iq4Xs)
-            && !k.is_multiple_of(256)
-        {
+        if [m, n, k].iter().any(|&v| v > u32::MAX as usize) || a.len() > u32::MAX as usize || c.len() > u32::MAX as usize || w.len > u32::MAX as usize {
             return false;
         }
         let (Some(a_bytes), Some(c_bytes)) = (a.len().checked_mul(4), c.len().checked_mul(4)) else {
             return false;
         };
-        let pso = match w.kind {
-            WeightKind::F32 => pipes.f32,
-            WeightKind::F16 => pipes.f16,
-            WeightKind::BF16 => pipes.bf16,
-            WeightKind::Q8_0 => pipes.q8_0,
-            WeightKind::Q4_0 => pipes.q4_0,
-            WeightKind::Q2K => pipes.q2_k,
-            WeightKind::Q3K => pipes.q3_k,
-            WeightKind::Q4K => pipes.q4_k,
-            WeightKind::Q5K => pipes.q5_k,
-            WeightKind::Q6K => pipes.q6_k,
-            WeightKind::Iq4Xs => pipes.iq4_xs,
-        };
+        let pso = pipes.kernels[w.kind as usize];
         let mut scratch = ctx.scratch.lock().unwrap_or_else(|e| e.into_inner());
         unsafe {
             let _pool = AutoreleasePool::new();
@@ -1264,7 +1405,7 @@ kernel void mv_iq4_xs(
                 f_set_buf(enc, pipes.sel_set_buf, w.buf, 0, 1);
                 f_set_buf(enc, pipes.sel_set_buf, buf_c, 0, 2);
                 f_set_bytes(enc, pipes.sel_set_bytes, dims.as_ptr() as *const c_void, 16, 3);
-                f_dispatch(enc, pipes.sel_dispatch, MtlSize { width: n, height: m, depth: 1 }, MtlSize { width: 32, height: 1, depth: 1 });
+                f_dispatch(enc, pipes.sel_dispatch, MtlSize { width: n, height: m, depth: 1 }, MtlSize { width: SIMD_WIDTH, height: 1, depth: 1 });
                 f_void(enc, pipes.sel_end_enc);
                 f_void(cmd, ctx.sel_commit);
                 f_void(cmd, ctx.sel_wait);
@@ -2213,11 +2354,11 @@ mod tests {
 
     #[test]
     fn env_disable_parsing() {
-        assert!(!env_disables_gpu(None));
-        assert!(!env_disables_gpu(Some(std::ffi::OsStr::new(""))));
-        assert!(!env_disables_gpu(Some(std::ffi::OsStr::new("0"))));
-        assert!(env_disables_gpu(Some(std::ffi::OsStr::new("1"))));
-        assert!(env_disables_gpu(Some(std::ffi::OsStr::new("true"))));
+        assert!(!env_flag(None));
+        assert!(!env_flag(Some(std::ffi::OsStr::new(""))));
+        assert!(!env_flag(Some(std::ffi::OsStr::new("0"))));
+        assert!(env_flag(Some(std::ffi::OsStr::new("1"))));
+        assert!(env_flag(Some(std::ffi::OsStr::new("true"))));
     }
 
     #[test]
@@ -2231,20 +2372,38 @@ mod tests {
         assert!(!sgemm_nt(4, 4, 4, &a, &b, &mut c));
     }
 
+    /// The accelerated product whatever its size: MPS on a Mac with a GPU, which must succeed.
+    fn accelerated(m: usize, n: usize, k: usize, a: &[f32], b: &[f32], c: &mut [f32]) -> bool {
+        #[cfg(target_os = "macos")]
+        if metal::is_available() {
+            assert!(metal::sgemm_nt(m, n, k, a, b, c), "Metal MPS failed on {m}x{n}x{k}");
+            return true;
+        }
+        sgemm_nt(m, n, k, a, b, c)
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn short_batches_stay_on_the_cpu() {
+        for (m, n, k) in [(8, 4096, 4096), (128, 12288, 4096), (512, 65536, 1536), (2048, 12288, 4096), (4096, 512, 512)] {
+            assert!(!mps_pays_off(m, n, k), "{m} tokens on {n}x{k}");
+        }
+        assert!(mps_pays_off(512, 4096, 4096) && mps_pays_off(1024, 8960, 1536));
+        assert!(!mps_pays_off(usize::MAX, usize::MAX, usize::MAX));
+        // Uploaded weights: nowhere unless asked for.
+        if !metal_weights_wanted() {
+            assert!(KINDS.iter().all(|&(kind, _)| !worth_offloading(kind, 65536, 4096)));
+        }
+    }
+
     #[test]
     fn sgemm_nt_large_matches_scalar_reference() {
-        // 32 * 512 * 512 = 8_388_608 >= 8_000_000 (triggers Metal MPS on Apple Silicon and CUDA on Linux/Windows).
+        // 32 * 512 * 512 = 8_388_608 >= 2_000_000 triggers CUDA on Linux/Windows; Metal is called directly.
         let (m, n, k) = (32, 512, 512);
         let a = fill_pseudo_random(m * k, 0x1234_5678);
         let b = fill_pseudo_random(n * k, 0x9ABC_DEF0);
         let mut c = vec![0.0f32; m * n];
-        let handled = sgemm_nt(m, n, k, &a, &b, &mut c);
-        #[cfg(target_os = "macos")]
-        if gpu_disabled() {
-            assert!(!handled, "MODELDIVE_NO_GPU=1 must disable Metal MPS offload");
-        } else if metal::is_available() {
-            assert!(handled, "expected Metal MPS to handle 32x512x512 GEMM");
-        }
+        let handled = accelerated(m, n, k, &a, &b, &mut c);
         if handled {
             let want = scalar_sgemm_nt(m, n, k, &a, &b);
             let mut max_err = 0.0f32;
@@ -2263,12 +2422,12 @@ mod tests {
 
     #[test]
     fn sgemm_nt_odd_dimensions_matches_scalar_reference() {
-        // Non-power-of-two dimensions: 17 * 513 * 1003 = 8_747_163 >= 8_000_000.
+        // Non-power-of-two dimensions.
         let (m, n, k) = (17, 513, 1003);
         let a = fill_pseudo_random(m * k, 0xDEAD_BEEF);
         let b = fill_pseudo_random(n * k, 0xCAFE_BABE);
         let mut c = vec![0.0f32; m * n];
-        let handled = sgemm_nt(m, n, k, &a, &b, &mut c);
+        let handled = accelerated(m, n, k, &a, &b, &mut c);
         if handled {
             let want = scalar_sgemm_nt(m, n, k, &a, &b);
             let mut max_err = 0.0f32;
@@ -2283,221 +2442,162 @@ mod tests {
         }
     }
 
+    #[cfg(target_os = "macos")]
+    const KINDS: [(WeightKind, u32); 11] = [
+        (WeightKind::F32, 0),
+        (WeightKind::F16, 1),
+        (WeightKind::BF16, 30),
+        (WeightKind::Q8_0, 8),
+        (WeightKind::Q4_0, 2),
+        (WeightKind::Q2K, 10),
+        (WeightKind::Q3K, 11),
+        (WeightKind::Q4K, 12),
+        (WeightKind::Q5K, 13),
+        (WeightKind::Q6K, 14),
+        (WeightKind::Iq4Xs, 23),
+    ];
+
+    #[cfg(target_os = "macos")]
+    /// Random stored rows of a kind and their values. Quantised blocks take any bit pattern, with
+    /// the half-precision scales kept finite: subnormal, tiny and up to 2^`top`.
+    fn random_weights(kind: WeightKind, type_id: u32, rows: usize, cols: usize, seed: u64, top: i32) -> (Vec<u8>, Vec<f32>) {
+        let mut seed = seed;
+        let mut next = move || {
+            seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+            (seed >> 33) as u32
+        };
+        let mut half = move || ((next() & 0x83FF) | ((next() % (15 + top) as u32) << 10)) as u16;
+        let row = kind.row_bytes(cols).unwrap();
+        let mut bytes: Vec<u8> = fill_pseudo_random(rows * row, seed ^ 0xABCD).iter().map(|v| (v * 1000.0) as i32 as u8).collect();
+        let mut values = Vec::new();
+        match kind {
+            WeightKind::F32 => {
+                values = fill_pseudo_random(rows * cols, seed).iter().map(|v| v * 2f32.powi(top)).collect();
+                bytes = values.iter().flat_map(|v| v.to_le_bytes()).collect();
+            }
+            WeightKind::F16 => {
+                let h: Vec<u16> = (0..rows * cols).map(|_| half()).collect();
+                values = h.iter().map(|&h| crate::weights::f16::f16_value(h)).collect();
+                bytes = h.iter().flat_map(|h| h.to_le_bytes()).collect();
+            }
+            WeightKind::BF16 => {
+                let h: Vec<u16> = fill_pseudo_random(rows * cols, seed).iter().map(|v| ((v * 2f32.powi(top)).to_bits() >> 16) as u16).collect();
+                values = h.iter().map(|&h| f32::from_bits((h as u32) << 16)).collect();
+                bytes = h.iter().flat_map(|h| h.to_le_bytes()).collect();
+            }
+            _ => {
+                let (block, scales): (usize, &[usize]) = match kind {
+                    WeightKind::Q8_0 => (34, &[0]),
+                    WeightKind::Q4_0 => (18, &[0]),
+                    WeightKind::Q2K => (84, &[80, 82]),
+                    WeightKind::Q3K => (110, &[108]),
+                    WeightKind::Q4K => (144, &[0, 2]),
+                    WeightKind::Q5K => (176, &[0, 2]),
+                    WeightKind::Q6K => (210, &[208]),
+                    _ => (136, &[0]),
+                };
+                for b in bytes.chunks_exact_mut(block) {
+                    for &at in scales {
+                        b[at..at + 2].copy_from_slice(&half().to_le_bytes());
+                    }
+                }
+                modeldive_core::readers::quant::decode(type_id, &bytes, &mut values);
+            }
+        }
+        assert_eq!(values.len(), rows * cols);
+        (bytes, values)
+    }
+
+    /// `C = A · Wᵀ` within rounding of the exact sum, relative to the size of its terms.
+    #[cfg(target_os = "macos")]
+    fn assert_close(what: &str, k: usize, a: &[f32], w: &[f32], got: &[f32]) {
+        let n = w.len() / k;
+        for (i, row) in got.chunks_exact(n).enumerate() {
+            for (j, &g) in row.iter().enumerate() {
+                let terms = a[i * k..(i + 1) * k].iter().zip(&w[j * k..(j + 1) * k]).map(|(&x, &y)| x as f64 * y as f64);
+                let (want, size) = terms.fold((0f64, 0f64), |(s, t), v| (s + v, t + v.abs()));
+                assert!((g as f64 - want).abs() <= 4e-6 * size + 1e-30, "{what} [{i},{j}]: {g} instead of {want} (terms add up to {size})");
+            }
+        }
+    }
+
+    /// Whether the resident kernels can be tested here, saying so when they cannot. A Mac with a
+    /// GPU the kernels are made for must compile them: anything else is a failure, not a skip.
+    #[cfg(target_os = "macos")]
+    fn kernels_testable(test: &str) -> bool {
+        if gpu_disabled() {
+            println!("SKIPPED {test}: MODELDIVE_NO_GPU is set");
+            return false;
+        }
+        match metal::kernel_error() {
+            None => true,
+            Some(e) if e == metal::NO_DEVICE || e.contains("SIMD groups of") => {
+                println!("SKIPPED {test}: {e}");
+                false
+            }
+            Some(e) => panic!("the Metal kernels must build on this Mac: {e}"),
+        }
+    }
+
+    #[cfg(target_os = "macos")]
     #[test]
     fn resident_metal_kernels_match_reference() {
-        let (m, n, k) = (2, 64, 128);
-        let a = fill_pseudo_random(m * k, 0x1111_2222);
-        let b = fill_pseudo_random(n * k, 0x3333_4444);
-        let want = scalar_sgemm_nt(m, n, k, &a, &b);
-
-        // F32 resident
-        let b_bytes = unsafe { std::slice::from_raw_parts(b.as_ptr() as *const u8, b.len() * 4) };
-        if let Some(rw) = upload_weights(b_bytes, WeightKind::F32) {
-            let mut c = vec![0.0f32; m * n];
-            assert!(matmul_resident(m, n, k, &a, &rw, &mut c));
-            let err = c.iter().zip(&want).map(|(x, y)| (x - y).abs()).fold(0.0f32, f32::max);
-            assert!(err <= 1e-3, "resident F32 max err {err}");
+        if !kernels_testable("resident_metal_kernels_match_reference") {
+            return;
         }
-
-        // BF16 resident
-        let bf16_u16: Vec<u16> = b.iter().map(|v| (v.to_bits() >> 16) as u16).collect();
-        let bf16_f32: Vec<f32> = bf16_u16.iter().map(|&u| f32::from_bits((u as u32) << 16)).collect();
-        let want_bf16 = scalar_sgemm_nt(m, n, k, &a, &bf16_f32);
-        let bf16_bytes = unsafe { std::slice::from_raw_parts(bf16_u16.as_ptr() as *const u8, bf16_u16.len() * 2) };
-        if let Some(rw) = upload_weights(bf16_bytes, WeightKind::BF16) {
-            let mut c = vec![0.0f32; m * n];
-            assert!(matmul_resident(m, n, k, &a, &rw, &mut c));
-            let err = c.iter().zip(&want_bf16).map(|(x, y)| (x - y).abs()).fold(0.0f32, f32::max);
-            assert!(err <= 1e-3, "resident BF16 max err {err}");
-        }
-
-        // Q8_0 resident (scale = 0.5 in f16 = 0x3800, q[i] = (i % 7) - 3)
-        let nb = k / 32;
-        let mut q8_bytes = Vec::with_capacity(n * nb * 34);
-        let mut q8_f32 = Vec::with_capacity(n * k);
-        for r in 0..n {
-            for blk in 0..nb {
-                q8_bytes.extend_from_slice(&0x3800u16.to_le_bytes()); // f16 0.5
-                for j in 0..32 {
-                    let q = (((r + blk + j) % 7) as i8) - 3;
-                    q8_bytes.push(q as u8);
-                    q8_f32.push(0.5 * q as f32);
+        for (kind, type_id) in KINDS {
+            let per = if kind.row_bytes(1).is_some() { 1 } else if kind.row_bytes(32).is_some() { 32 } else { 256 };
+            // Odd and even rows, one to many tokens, and (for floats) widths that are not
+            // multiples of the 32 lanes.
+            let widths: &[usize] = if per == 1 { &[1, 31, 32, 33, 257, 1003] } else { &[1, 2, 3, 7] };
+            for (s, &w) in widths.iter().enumerate() {
+                let k = w * per;
+                for (m, n) in [(1, 1), (1, 513), (2, 64), (3, 129), (4, 7), (33, 65)] {
+                    for (top, size) in [(0, 1.0f32), (9, 1e4), (0, 1e-6)] {
+                        let seed = (s * 1000 + m * 100 + n) as u64 + type_id as u64 * 7919;
+                        let (bytes, values) = random_weights(kind, type_id, n, k, seed, top);
+                        let a: Vec<f32> = fill_pseudo_random(m * k, seed ^ 0x5555).iter().map(|v| v * size).collect();
+                        let rw = upload_weights(&bytes, kind).expect("uploaded");
+                        // A slot the kernel leaves out keeps the NaN.
+                        let mut c = vec![f32::NAN; m * n];
+                        assert!(matmul_resident(m, n, k, &a, &rw, &mut c), "{kind:?} {m}x{n}x{k}");
+                        assert_close(&format!("{kind:?} {m}x{n}x{k}"), k, &a, &values, &c);
+                        // Another shape than the one uploaded is refused, never read past the end.
+                        assert!(!matmul_resident(m, n + 1, k, &a, &rw, &mut vec![0.0; m * (n + 1)]));
+                    }
                 }
             }
         }
-        let want_q8 = scalar_sgemm_nt(m, n, k, &a, &q8_f32);
-        if let Some(rw) = upload_weights(&q8_bytes, WeightKind::Q8_0) {
-            let mut c = vec![0.0f32; m * n];
-            assert!(matmul_resident(m, n, k, &a, &rw, &mut c));
-            let err = c.iter().zip(&want_q8).map(|(x, y)| (x - y).abs()).fold(0.0f32, f32::max);
-            assert!(err <= 1e-3, "resident Q8_0 max err {err}");
-        }
+    }
 
-        // Q4_0 resident (scale = 0.5 in f16 = 0x3800)
-        let mut q4_bytes = Vec::with_capacity(n * nb * 18);
-        let mut q4_f32 = Vec::with_capacity(n * k);
-        for r in 0..n {
-            for blk in 0..nb {
-                q4_bytes.extend_from_slice(&0x3800u16.to_le_bytes()); // f16 0.5
-                let mut lo = [0f32; 16];
-                let mut hi = [0f32; 16];
-                for j in 0..16 {
-                    let a4 = ((r + blk + j) % 15) as u8;
-                    let b4 = ((r + blk + j + 5) % 15) as u8;
-                    q4_bytes.push(a4 | (b4 << 4));
-                    lo[j] = 0.5 * (a4 as i32 - 8) as f32;
-                    hi[j] = 0.5 * (b4 as i32 - 8) as f32;
-                }
-                q4_f32.extend_from_slice(&lo);
-                q4_f32.extend_from_slice(&hi);
-            }
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn resident_kernels_serve_many_threads() {
+        if !kernels_testable("resident_kernels_serve_many_threads") {
+            return;
         }
-        let want_q4 = scalar_sgemm_nt(m, n, k, &a, &q4_f32);
-        if let Some(rw) = upload_weights(&q4_bytes, WeightKind::Q4_0) {
-            let mut c = vec![0.0f32; m * n];
-            assert!(matmul_resident(m, n, k, &a, &rw, &mut c));
-            let err = c.iter().zip(&want_q4).map(|(x, y)| (x - y).abs()).fold(0.0f32, f32::max);
-            assert!(err <= 1e-3, "resident Q4_0 max err {err}");
-        }
-
-        // Q4_K (type 12, 144 bytes / 256 elems) & Q6_K (type 14, 210 bytes / 256 elems)
-        let (mk, nk, kk) = (2, 16, 256);
-        let ak = fill_pseudo_random(mk * kk, 0x5555_6666);
-        let mut q4k_bytes = vec![0u8; nk * 144];
-        for r in 0..nk {
-            let blk = &mut q4k_bytes[r * 144..(r + 1) * 144];
-            blk[0..2].copy_from_slice(&0x3400u16.to_le_bytes()); // d = 0.25
-            blk[2..4].copy_from_slice(&0x3000u16.to_le_bytes()); // dmin = 0.125
-            for i in 0..12 {
-                blk[4 + i] = ((r * 7 + i * 13 + 5) & 0x3F) as u8;
+        let (n, k) = (300, 512);
+        std::thread::scope(|scope| {
+            for (t, &(kind, type_id)) in KINDS.iter().enumerate() {
+                scope.spawn(move || {
+                    let (bytes, values) = random_weights(kind, type_id, n, k, 77 + t as u64, 0);
+                    let rw = upload_weights(&bytes, kind).expect("uploaded");
+                    std::thread::scope(|inner| {
+                        for caller in 0..3usize {
+                            let (rw, values) = (&rw, &values);
+                            inner.spawn(move || {
+                                for round in 0..6 {
+                                    let m = 1 + (caller * 5 + round) % 9;
+                                    let a = fill_pseudo_random(m * k, (t * 100 + caller * 10 + round) as u64);
+                                    let mut c = vec![f32::NAN; m * n];
+                                    assert!(matmul_resident(m, n, k, &a, rw, &mut c));
+                                    assert_close(&format!("{kind:?} caller {caller} round {round}"), k, &a, values, &c);
+                                }
+                            });
+                        }
+                    });
+                });
             }
-            for i in 0..128 {
-                blk[16 + i] = ((r * 3 + i * 11) & 0xFF) as u8;
-            }
-        }
-        let mut q4k_f32 = Vec::new();
-        modeldive_core::readers::quant::decode(12, &q4k_bytes, &mut q4k_f32);
-        let want_q4k = scalar_sgemm_nt(mk, nk, kk, &ak, &q4k_f32);
-        if let Some(rw) = upload_weights(&q4k_bytes, WeightKind::Q4K) {
-            let mut c = vec![0.0f32; mk * nk];
-            assert!(matmul_resident(mk, nk, kk, &ak, &rw, &mut c));
-            let err = c.iter().zip(&want_q4k).map(|(x, y)| (x - y).abs()).fold(0.0f32, f32::max);
-            assert!(err <= 1e-2, "resident Q4_K max err {err}");
-        }
-
-        let mut q5k_bytes = vec![0u8; nk * 176];
-        for r in 0..nk {
-            let blk = &mut q5k_bytes[r * 176..(r + 1) * 176];
-            blk[0..2].copy_from_slice(&0x3400u16.to_le_bytes()); // d = 0.25
-            blk[2..4].copy_from_slice(&0x3000u16.to_le_bytes()); // dmin = 0.125
-            for i in 0..12 {
-                blk[4 + i] = ((r * 7 + i * 13 + 5) & 0x3F) as u8;
-            }
-            for i in 0..32 {
-                blk[16 + i] = ((r * 19 + i * 7) & 0xFF) as u8;
-            }
-            for i in 0..128 {
-                blk[48 + i] = ((r * 3 + i * 11) & 0xFF) as u8;
-            }
-        }
-        let mut q5k_f32 = Vec::new();
-        modeldive_core::readers::quant::decode(13, &q5k_bytes, &mut q5k_f32);
-        let want_q5k = scalar_sgemm_nt(mk, nk, kk, &ak, &q5k_f32);
-        if let Some(rw) = upload_weights(&q5k_bytes, WeightKind::Q5K) {
-            let mut c = vec![0.0f32; mk * nk];
-            assert!(matmul_resident(mk, nk, kk, &ak, &rw, &mut c));
-            let err = c.iter().zip(&want_q5k).map(|(x, y)| (x - y).abs()).fold(0.0f32, f32::max);
-            assert!(err <= 1e-2, "resident Q5_K max err {err}");
-        }
-
-        let mut q6k_bytes = vec![0u8; nk * 210];
-        for r in 0..nk {
-            let blk = &mut q6k_bytes[r * 210..(r + 1) * 210];
-            for i in 0..192 {
-                blk[i] = ((r * 5 + i * 17) & 0xFF) as u8;
-            }
-            for i in 0..16 {
-                blk[192 + i] = (((r + i) % 9) as i8 - 4) as u8;
-            }
-            blk[208..210].copy_from_slice(&0x3400u16.to_le_bytes()); // d = 0.25
-        }
-        let mut q6k_f32 = Vec::new();
-        modeldive_core::readers::quant::decode(14, &q6k_bytes, &mut q6k_f32);
-        let want_q6k = scalar_sgemm_nt(mk, nk, kk, &ak, &q6k_f32);
-        if let Some(rw) = upload_weights(&q6k_bytes, WeightKind::Q6K) {
-            let mut c = vec![0.0f32; mk * nk];
-            assert!(matmul_resident(mk, nk, kk, &ak, &rw, &mut c));
-            let err = c.iter().zip(&want_q6k).map(|(x, y)| (x - y).abs()).fold(0.0f32, f32::max);
-            assert!(err <= 1e-2, "resident Q6_K max err {err}");
-        }
-
-        let mut q2k_bytes = vec![0u8; nk * 84];
-        for r in 0..nk {
-            let blk = &mut q2k_bytes[r * 84..(r + 1) * 84];
-            for i in 0..16 {
-                blk[i] = (((r * 5 + i * 3 + 1) & 0x0F) | (((r * 7 + i * 5 + 2) & 0x0F) << 4)) as u8;
-            }
-            for i in 0..64 {
-                blk[16 + i] = ((r * 11 + i * 19) & 0xFF) as u8;
-            }
-            blk[80..82].copy_from_slice(&0x3400u16.to_le_bytes()); // d = 0.25
-            blk[82..84].copy_from_slice(&0x3000u16.to_le_bytes()); // dmin = 0.125
-        }
-        let mut q2k_f32 = Vec::new();
-        modeldive_core::readers::quant::decode(10, &q2k_bytes, &mut q2k_f32);
-        let want_q2k = scalar_sgemm_nt(mk, nk, kk, &ak, &q2k_f32);
-        if let Some(rw) = upload_weights(&q2k_bytes, WeightKind::Q2K) {
-            let mut c = vec![0.0f32; mk * nk];
-            assert!(matmul_resident(mk, nk, kk, &ak, &rw, &mut c));
-            let err = c.iter().zip(&want_q2k).map(|(x, y)| (x - y).abs()).fold(0.0f32, f32::max);
-            assert!(err <= 1e-2, "resident Q2_K max err {err}");
-        }
-
-        let mut q3k_bytes = vec![0u8; nk * 110];
-        for r in 0..nk {
-            let blk = &mut q3k_bytes[r * 110..(r + 1) * 110];
-            for i in 0..32 {
-                blk[i] = ((r * 13 + i * 7) & 0xFF) as u8; // hmask
-            }
-            for i in 0..64 {
-                blk[32 + i] = ((r * 5 + i * 17) & 0xFF) as u8; // qs
-            }
-            for i in 0..12 {
-                blk[96 + i] = ((r * 9 + i * 11) & 0xFF) as u8; // packed 6-bit scales
-            }
-            blk[108..110].copy_from_slice(&0x3400u16.to_le_bytes()); // d_all = 0.25
-        }
-        let mut q3k_f32 = Vec::new();
-        modeldive_core::readers::quant::decode(11, &q3k_bytes, &mut q3k_f32);
-        let want_q3k = scalar_sgemm_nt(mk, nk, kk, &ak, &q3k_f32);
-        if let Some(rw) = upload_weights(&q3k_bytes, WeightKind::Q3K) {
-            let mut c = vec![0.0f32; mk * nk];
-            assert!(matmul_resident(mk, nk, kk, &ak, &rw, &mut c));
-            let err = c.iter().zip(&want_q3k).map(|(x, y)| (x - y).abs()).fold(0.0f32, f32::max);
-            assert!(err <= 1e-2, "resident Q3_K max err {err}");
-        }
-
-        let mut iq4xs_bytes = vec![0u8; nk * 136];
-        for r in 0..nk {
-            let blk = &mut iq4xs_bytes[r * 136..(r + 1) * 136];
-            blk[0..2].copy_from_slice(&0x2C00u16.to_le_bytes()); // d = 0.0625
-            let sh = (r as u16).wrapping_mul(0x5A3) ^ 0x1234;
-            blk[2..4].copy_from_slice(&sh.to_le_bytes());
-            for i in 0..4 {
-                blk[4 + i] = ((r * 7 + i * 13) & 0xFF) as u8;
-            }
-            for i in 0..128 {
-                blk[8 + i] = ((r * 3 + i * 19) & 0xFF) as u8;
-            }
-        }
-        let mut iq4xs_f32 = Vec::new();
-        modeldive_core::readers::quant::decode(23, &iq4xs_bytes, &mut iq4xs_f32);
-        let want_iq4xs = scalar_sgemm_nt(mk, nk, kk, &ak, &iq4xs_f32);
-        if let Some(rw) = upload_weights(&iq4xs_bytes, WeightKind::Iq4Xs) {
-            let mut c = vec![0.0f32; mk * nk];
-            assert!(matmul_resident(mk, nk, kk, &ak, &rw, &mut c));
-            let err = c.iter().zip(&want_iq4xs).map(|(x, y)| (x - y).abs()).fold(0.0f32, f32::max);
-            assert!(err <= 1e-2, "resident IQ4_XS max err {err}");
-        }
+        });
     }
 }

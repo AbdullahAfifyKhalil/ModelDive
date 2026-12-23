@@ -1,0 +1,14 @@
+# Generated from the code: MODELDIVE_WRITE_RUNS=1 cargo test -p modeldive-engine --test upstream_manifest
+# category upstream recognised runs partly inspect_only
+gguf_types 36 36 - - -
+gguf_value_types 13 13 - - -
+gguf_archs 180 180 126 31 23
+gguf_pre_tokenizers 101 101 - - -
+safetensors_dtypes 22 22 - - -
+transformers_model_types 813 813 136 573 104
+mlx_lm_models 124 124 94 17 13
+diffusers_pipelines 295 295 2 108 185
+onnx_ops 211 211 - - -
+onnx_opset 2 2 - - -
+tflite_ops 209 209 - - -
+tflite_types 23 23 - - -

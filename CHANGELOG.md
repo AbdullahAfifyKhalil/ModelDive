@@ -7,6 +7,32 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Security
+
+- **Safety scan can no longer be talked into "clean"**: dotted names, protocol-0 pickles, a second pickle after the first, object arrays in `.npy` and weights inside archives are all checked, and a file that cannot be read to the end is never rated clean.
+- **Updates must be signed**: the app verifies the release key's Ed25519 signature on `SHA256SUMS.txt` before trusting any checksum, refuses an older release posing as a newer one, and a release without a signature can no longer be published.
+- **API permissions**: a read-only client can no longer see the headset pairing code or other clients' tasks; opening the server without a key, switching the servers, showing the app token and resetting settings need the admin scope; view actions that start other calls run with the caller's own scopes; exporting a room or a trust report needs the files scope and never replaces a file without `overwrite`.
+- **Headset pairing**: codes have six digits and are replaced after five wrong tries, and strangers on the network cannot use up every connection.
+- Small malformed files (pickle, NumPy, GGUF, Arrow, Parquet, HDF5, XML, JSON, archives, chat templates, `config.json`) now give an error instead of crashing, hanging or filling memory or disk.
+
+### Fixed
+
+- **macOS idle CPU**: API and headset calls no longer leave stray timers behind that kept the Home screen busy.
+- **Exports never write onto their own input**, do not touch another model's shards in the same folder, and leave the folder as it was when cancelled. Exporting again to the same place no longer leaves the old index or shards in use.
+- **Dots in model names** (`Qwen2.5-1.5B-merged`) are kept, and such an output is a folder with its own config.
+- **Metal weight kernels compile and match the CPU.** They had never compiled, so the CPU did that work. Whole models measured slower on them than on the CPU, so they stay off unless `MODELDIVE_METAL_WEIGHTS=1` is set. MPS now serves only long batches, where it pays off.
+- Half-precision and IQ4 weights run faster on Apple Silicon CPUs, replaced weights are uploaded to the GPU again, and very small values keep their size in the half-precision KV cache.
+- HDF5 data that was never written reads as the dataset's fill value instead of 0.
+- Casts, merges and other exports list tensors they skipped or narrowed from float64.
+- On X11, another program closing its window during a paste or drop no longer ends ModelDive.
+- The headset page's menus, status lines and help are translated, and AR placement follows your controller or hand instead of your head.
+
+### Changed
+
+- The automatic update check runs once a day.
+- The README separates recognised, runnable and inspect-only models, with numbers generated from the code. Install, verification and security-reporting docs are corrected, and the API reference is complete again.
+- Tests no longer pass silently when their files are missing. CI pins its actions and the Rust version.
+
 ## [0.3.12] - 2026-12-21
 
 ### Meta Quest 3S VR & Passthrough AR Overhaul, Instant Cross-OS Wakeup & 1-Click MCP Agent Setup (OpenCode, Cursor, Claude Code, Antigravity, Codex)

@@ -197,6 +197,12 @@ fn path_within(candidate: &Path, root: &Path) -> bool {
     }
 }
 
+/// `.git/hooks/…` or `.git/config` of any repository (a cloned model's other files are fine).
+fn in_git_hooks(p: &Path) -> bool {
+    let parts: Vec<String> = p.components().map(|c| c.as_os_str().to_string_lossy().to_ascii_lowercase()).collect();
+    parts.windows(2).any(|w| w[0] == ".git" && matches!(w[1].as_str(), "hooks" | "config"))
+}
+
 /// Keys, tokens, credentials, and sensitive user startup/shell/key locations are never read or
 /// written through the API.
 pub(crate) fn refuse_private(p: &Path) -> Result<(), CallError> {
@@ -218,7 +224,17 @@ pub(crate) fn refuse_private(p: &Path) -> Result<(), CallError> {
             home.join(".aws"),
             home.join(".kube"),
             home.join(".docker"),
+            home.join(".azure"),
+            home.join(".password-store"),
+            home.join(".huggingface"),
+            home.join(".kaggle"),
+            home.join(".claude"),
+            home.join(".codex"),
             home.join(".config").join("gh"),
+            home.join(".config").join("git"),
+            home.join(".config").join("gcloud"),
+            home.join(".config").join("fish"),
+            home.join(".local").join("share").join("keyrings"),
             home.join(".config").join("autostart"),
             home.join(".config").join("systemd").join("user"),
             home.join("Library").join("LaunchAgents"),
@@ -247,7 +263,27 @@ pub(crate) fn refuse_private(p: &Path) -> Result<(), CallError> {
             home.join(".git-credentials"),
             home.join(".npmrc"),
             home.join(".pypirc"),
-            home.join(".config").join("fish").join("config.fish"),
+            home.join(".bash_aliases"),
+            home.join(".bash_logout"),
+            home.join(".zlogin"),
+            home.join(".zlogout"),
+            home.join(".inputrc"),
+            home.join(".vimrc"),
+            home.join(".xprofile"),
+            home.join(".xinitrc"),
+            home.join(".xsession"),
+            home.join(".xsessionrc"),
+            home.join(".claude.json"),
+            home.join(".pgpass"),
+            home.join(".cargo").join("credentials"),
+            home.join(".cargo").join("credentials.toml"),
+            // It can name programs that cargo runs.
+            home.join(".cargo").join("config"),
+            home.join(".cargo").join("config.toml"),
+            home.join(".cargo").join("env"),
+            // Only the tokens: models live beside them, in `hub`.
+            home.join(".cache").join("huggingface").join("token"),
+            home.join(".cache").join("huggingface").join("stored_tokens"),
         ];
         for f in &blocked_files {
             let f_canon = canonicalize_best(f);
@@ -255,6 +291,16 @@ pub(crate) fn refuse_private(p: &Path) -> Result<(), CallError> {
                 return Err(CallError::new("refused", "that path is a protected shell or credential file"));
             }
         }
+    }
+    if let Some(hf) = std::env::var_os("HF_HOME").filter(|v| !v.is_empty()) {
+        for name in ["token", "stored_tokens"] {
+            if path_within(&full, &canonicalize_best(&Path::new(&hf).join(name))) {
+                return Err(CallError::new("refused", "that path is a protected shell or credential file"));
+            }
+        }
+    }
+    if in_git_hooks(p) || in_git_hooks(&full) {
+        return Err(CallError::new("refused", "that path is a git repository's hooks or settings, which git runs programs from"));
     }
     // System-wide launch agents / daemons on macOS.
     #[cfg(target_os = "macos")]
@@ -310,6 +356,20 @@ mod tests {
             assert!(super::refuse_private(&home.join(".ssh").join("id_ed25519")).is_err());
             assert!(super::refuse_private(&home.join(".aws").join("credentials")).is_err());
             assert!(super::refuse_private(&home.join(".zshrc")).is_err());
+            for p in [
+                ".cargo/credentials", ".cargo/credentials.toml", ".cargo/config.toml", ".huggingface/token", ".cache/huggingface/token", ".cache/huggingface/stored_tokens",
+                ".kaggle/kaggle.json", ".claude/settings.json", ".claude/x/new.md", ".claude.json", ".bash_aliases", ".zlogin", ".config/fish/functions/ls.fish", ".config/gcloud/credentials.db", ".config/git/credentials",
+                "code/app/.git/hooks/pre-commit", "code/app/.git/config",
+            ] {
+                assert!(super::refuse_private(&home.join(p)).is_err(), "{p}");
+            }
+            // Where models are kept stays open.
+            for p in [
+                ".cache/huggingface", ".cache/huggingface/hub", ".cache/huggingface/hub/models--a--b/snapshots/1/model.safetensors", ".cache/huggingface/hub/models--a--b/snapshots/1/tokenizer.json",
+                ".cache/huggingface/tokens-model/config.json", ".cargo/registry/x.gguf", "models/clone/config.json", "models/clone/.git/lfs/objects/ab/cd/abcd", "models/hooks/a.gguf", ".ollama/models/blobs/sha256-1",
+            ] {
+                assert!(super::refuse_private(&home.join(p)).is_ok(), "{p}");
+            }
         }
     }
 

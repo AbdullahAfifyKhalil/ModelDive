@@ -6,6 +6,7 @@
 //! there are more), and Parquet row groups and Arrow batches are read on demand.
 
 pub mod arrow;
+mod budget;
 pub mod catalog;
 pub mod compress;
 pub mod csv;
@@ -844,11 +845,10 @@ mod tests {
         assert_eq!(to_csv(&rows), "a,b\n\"x,y\",1\n");
     }
 
-    /// Files written by pyarrow (see the task notes); runs only when MODELDIVE_DATASET_FIXTURES points at them.
+    /// Files written by pyarrow 16 (`tests/dataset_data`): every codec, page version and encoding we read.
     #[test]
     fn pyarrow_fixtures() {
-        let Ok(dir) = std::env::var("MODELDIVE_DATASET_FIXTURES") else { return };
-        let dir = PathBuf::from(dir);
+        let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/dataset_data");
         let check = |name: &str| {
             let ds = open(&dir.join(name), 1000).unwrap_or_else(|e| panic!("{name}: {e}"));
             assert_eq!(ds.rows.len(), 300, "{name}");
@@ -871,14 +871,12 @@ mod tests {
             assert_eq!(msgs[1].get("content").and_then(Json::as_str), Some("a7"), "{name}");
             assert!(stats::is_messages(r.get("messages").unwrap()));
         };
-        for f in ["snappy_dict.parquet", "gzip_plain.parquet", "none_v2.parquet", "delta.parquet", "lz4.parquet", "lz4.feather", "plain.feather", "stream.arrow", "dict.arrow"] {
+        for f in ["snappy_dict.parquet", "gzip_plain.parquet", "none_v2.parquet", "delta.parquet", "lz4.parquet", "zstd.parquet", "lz4.feather", "plain.feather", "stream.arrow", "dict.arrow"] {
             check(f);
         }
-        let e = open(&dir.join("zstd.parquet"), 1000).unwrap_err().to_string();
-        assert!(e.contains("ZSTD"), "{e}");
         let img = open(&dir.join("images.parquet"), 10).unwrap();
         let s = stats::schema(&img.rows);
         assert_eq!(s[0].kind, stats::ColumnType::Image);
-        assert_eq!(bytes_of(img.rows[0].get("image").unwrap()).unwrap().len(), 28);
+        assert_eq!(bytes_of(img.rows[0].get("image").unwrap()).unwrap()[..4], *b"\x89PNG");
     }
 }

@@ -227,6 +227,41 @@ pub fn ours_of(category: &str, upstream: &[String]) -> Vec<String> {
 }
 
 // ---------------------------------------------------------------------------------------------
+// Recognised is not the same as runnable.
+
+/// `assets/upstream_runs.txt`: what `runs_text()` says, for `scripts/gen_readme_tables.py`, which
+/// writes the README tables without building anything (a test keeps the file equal to the code).
+pub const RUNS_PATH: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/assets/upstream_runs.txt");
+
+/// Does a model of this upstream type run, only open, or run in some variants? It is the family's
+/// answer (`family::Run`): a type of a family that runs may still use a layer we do not have.
+/// None: the item is not a kind of model (a dtype, an operator), or we do not know it.
+pub fn runs(category: &str, item: &str) -> Option<crate::family::Run> {
+    use crate::family::tables;
+    let id = match category {
+        "gguf_archs" if supports(category, item) => tables::gguf_family(item),
+        "transformers_model_types" | "mlx_lm_models" => tables::model_type_family(item)?,
+        "diffusers_pipelines" => tables::diffusers_pipeline_family(item)?,
+        _ => return None,
+    };
+    Some(crate::family::by_id(id).run)
+}
+
+/// One line per category of the pinned manifest: id, upstream entries, recognised, and for the
+/// kinds of model how many run, run partly and are inspect only ("-" for the others).
+pub fn runs_text() -> String {
+    use crate::family::Run;
+    let mut out = String::from("# Generated from the code: MODELDIVE_WRITE_RUNS=1 cargo test -p modeldive-engine --test upstream_manifest\n# category upstream recognised runs partly inspect_only\n");
+    for p in pinned().iter().filter(|p| p.id != "releases") {
+        let found: Vec<Run> = p.upstream.iter().filter_map(|i| runs(&p.id, i)).collect();
+        let n = |f: fn(&Run) -> bool| if found.is_empty() { "-".to_string() } else { found.iter().filter(|r| f(r)).count().to_string() };
+        let (yes, partly, inspect) = (n(|r| matches!(r, Run::Yes(_))), n(|r| matches!(r, Run::Partly(_))), n(|r| matches!(r, Run::InspectOnly)));
+        out.push_str(&format!("{} {} {} {yes} {partly} {inspect}\n", p.id, p.upstream.len(), ours_of(&p.id, &p.upstream).len()));
+    }
+    out
+}
+
+// ---------------------------------------------------------------------------------------------
 // Parsing the upstream sources (pure functions on the fetched text).
 
 fn block<'a>(text: &'a str, start: &str, end_at_blank: bool) -> Option<&'a str> {

@@ -1135,14 +1135,11 @@ mod tests {
     }
 
     /// Independent Python stdlib (real zlib deflate level 6) fixtures written straight from
-    /// SAMv1 / tabix / VCFv4.3 §6 (`native/.work/bio3/scripts/mk_interop.py`); skipped when absent.
+    /// SAMv1 / tabix / VCFv4.3 §6 (`tests/bio_data/interop`).
     #[test]
     fn interop_python_bam_bai_tbi_bcf() {
-        let dir = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../.work/bio3/interop");
-        let Ok(exp_txt) = std::fs::read_to_string(dir.join("expect.json")) else {
-            eprintln!("skipping: no bio3 interop fixtures");
-            return;
-        };
+        let dir = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/bio_data/interop");
+        let exp_txt = std::fs::read_to_string(dir.join("expect.json")).unwrap();
         let exp = crate::Json::parse(&exp_txt).unwrap();
         // 1. BAM + BAI (deflate level 6)
         let bam_path = dir.join("py.bam").to_string_lossy().into_owned();
@@ -1224,7 +1221,7 @@ mod tests {
 
     /// Scale benchmark on `native/.work/bio3/big.bam` (~915 MB, 2 Gb chr1); run with `--ignored --nocapture`.
     #[test]
-    #[ignore]
+    #[ignore = "needs a 915 MB local BAM (native/.work/bio3/big.bam)"]
     fn big_bam_scale_benchmark() {
         let dir = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../.work/bio3");
         let path = dir.join("big.bam").to_string_lossy().into_owned();
@@ -1292,10 +1289,7 @@ mod tests {
 
     #[test]
     fn interop_python_csi_bam_vcf_bed_past_512mb() {
-        let dir = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../.work/final_bio/fixtures");
-        if !dir.join("expect_csi.json").exists() {
-            return;
-        }
+        let dir = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/bio_data/cram31_csi");
         let exp = crate::Json::parse(&std::fs::read_to_string(dir.join("expect_csi.json")).unwrap()).unwrap();
 
         // 1. BAM + .csi at 1.5 Gb .. 1.95 Gb

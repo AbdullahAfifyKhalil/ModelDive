@@ -3152,6 +3152,8 @@ KL divergence {} (p99 {}), top-1 agreement {}	Phân kỳ KL {} (p99 {}), khớp 
 Importance matrix for {} matrices from {} chunks	Ma trận tầm quan trọng cho {} ma trận từ {} đoạn
 {} metadata keys	{} khoá siêu dữ liệu
 Done: wrote {} in {}	Xong: đã ghi {} trong {}
+tensors left out (unreadable type): {}	tensor bị bỏ qua (kiểu không đọc được): {}
+float64 tensors written as float32: {}	tensor float64 được ghi dưới dạng float32: {}
 Before running: output about {}, memory about {}, about {}	Trước khi chạy: đầu ra khoảng {}, bộ nhớ khoảng {}, khoảng {}
 block {}	khối {}
 {} of the weights have their own type	{} trọng số có kiểu riêng
@@ -3925,7 +3927,7 @@ trains here	huấn luyện được tại đây
 {} techniques in the registry	{} kỹ thuật trong sổ đăng ký
 1. Turn on headset mode.	1. Bật chế độ kính.
 2-D page	Trang 2-D
-2. In the headset, open the browser and scan the QR code (or type the link and the 4-digit code).	2. Trong kính, mở trình duyệt và quét mã QR (hoặc nhập liên kết và mã 4 chữ số).
+2. In the headset, open the browser and scan the QR code (or type the link and the 6-digit code).	2. Trong kính, mở trình duyệt và quét mã QR (hoặc nhập liên kết và mã 6 chữ số).
 3. Press Enter VR or Enter passthrough AR. Point and pull the trigger (or pinch) to choose a layer, head or token; grab empty space to move the model; use two hands to scale it; the left stick walks, the right stick turns.	3. Nhấn Vào VR hoặc Vào AR passthrough. Chỉ và bóp cò (hoặc chụm ngón) để chọn một lớp, head hoặc token; nắm khoảng trống để di chuyển mô hình; dùng hai tay để thay đổi kích thước; cần trái để đi, cần phải để xoay.
 A firewall may block the port: allow ModelDive for incoming connections.	Tường lửa có thể chặn cổng: cho phép ModelDive nhận kết nối đến.
 Both must be on the same Wi-Fi; guest networks often keep devices apart — use the main network or the USB cable.	Cả hai phải cùng một mạng Wi-Fi; mạng khách thường tách các thiết bị — hãy dùng mạng chính hoặc cáp USB.
@@ -3969,7 +3971,7 @@ This computer	Máy tính này
 This page is not a secure context: headsets need HTTPS (or the USB cable link) for VR.	Trang này không phải ngữ cảnh an toàn: kính cần HTTPS (hoặc liên kết cáp USB) để dùng VR.
 Thunderbolt Bridge	Cầu nối Thunderbolt
 Turn headset mode on or off	Bật hoặc tắt chế độ kính
-Type the 4-digit code shown in ModelDive (Headset view), or scan its QR code.	Nhập mã 4 chữ số hiển thị trong ModelDive (chế độ xem Kính), hoặc quét mã QR của nó.
+Type the 6-digit code shown in ModelDive (Headset view), or scan its QR code.	Nhập mã 6 chữ số hiển thị trong ModelDive (chế độ xem Kính), hoặc quét mã QR của nó.
 USB cable	Cáp USB
 USB: adb (Android platform tools) not found — install it once to use the cable	USB: không tìm thấy adb (Android platform tools) — cài đặt một lần để dùng cáp
 USB: no headset plugged in (or developer mode is off)	USB: không có kính nào được cắm (hoặc chế độ nhà phát triển đang tắt)
@@ -11025,7 +11027,7 @@ Safe file inspection — flags unsafe pickle opcodes before load	Kiểm tra tệ
 Saved file	Tệp đã lưu
 Saves ~{}% RAM	Tiết kiệm ~{}% RAM
 Scale α={} · <1% params	Tỷ lệ α={} · <1% tham số
-Scan QR or enter 4-digit code	Quét QR hoặc nhập mã 4 chữ số
+Scan QR or enter 6-digit code	Quét QR hoặc nhập mã 6 chữ số
 Scan all layers × heads at once to classify Induction, Previous-Token, Copy, and Sink heads automatically.	Quét toàn bộ lớp × head cùng lúc để tự động phân loại head Quy nạp, Token trước, Sao chép và Sink.
 Scan every weight tensor as a volumetric 3-D MRI slice stack to spot anomalies, dead channels, and quantization bands.	Quét từng tensor trọng số thành chồng lát cắt MRI 3D thể tích để phát hiện bất thường, kênh chết và dải lượng tử hóa.
 Scan weights for NaNs, Infs, dead neurons & drift	Quét trọng số tìm NaN, Inf, nơ-ron chết & độ trôi
@@ -11279,3 +11281,25 @@ vLLM / PyTorch	vLLM / PyTorch
 ✦ Auto-Recommend	✦ Tự động đề xuất
 ✦ Load Offline Demo (Protein & DNA)	✦ Tải Demo Ngoại tuyến (Protein & DNA)
 ✦ Recommend Best Design	✦ Đề xuất Thiết kế Tốt nhất
+Quick	Nhanh
+Run live prompt	Chạy prompt trực tiếp
+Stop live run	Dừng lượt chạy trực tiếp
+Place here	Đặt ở đây
+Stop spin	Dừng xoay
+Auto-spin	Tự động xoay
+Recenter	Đưa về giữa
+Exit VR / AR	Thoát VR / AR
+Starting the live run…	Đang bắt đầu lượt chạy trực tiếp…
+Stopping the live run…	Đang dừng lượt chạy trực tiếp…
+The live model is writing: look up	Mô hình trực tiếp đang viết: hãy nhìn lên
+Scale	Tỷ lệ
+Recentered in front of you	Đã đưa về giữa trước mặt bạn
+Leaving VR / AR	Đang thoát VR / AR
+Thinking: {} tokens, {} layers	Đang suy nghĩ: {} token, {} lớp
+No surface there: point at a floor or a table	Ở đó không có bề mặt: hãy chỉ vào sàn nhà hoặc mặt bàn
+Enter all digits of the code shown in ModelDive (Headset view).	Nhập tất cả các chữ số của mã hiển thị trong ModelDive (chế độ xem Kính).
+Right stick: push, pull and spin · Left stick: fly · Grip: move, two hands to scale · Trigger or A: select · B or Y: menu	Cần phải: đẩy, kéo và xoay · Cần trái: bay · Nút nắm: di chuyển, hai tay để đổi tỷ lệ · Cò hoặc A: chọn · B hoặc Y: menu
+Left stick: fly · Right stick: spin and height · X: walk in · A: reset · B or Y: menu · L3: lock · R3: spin	Cần trái: bay · Cần phải: xoay và độ cao · X: đi vào trong · A: đặt lại · B hoặc Y: menu · L3: khóa · R3: xoay
+Hide console	Ẩn bảng điều khiển
+Numeric keypad	Bàn phím số
+View	Chế độ xem

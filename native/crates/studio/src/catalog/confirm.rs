@@ -54,7 +54,7 @@ const MAX_PENDING_TOTAL: usize = 16;
 const MAX_PENDING_PER_CLIENT: usize = 2;
 
 /// High-risk argument keys always surfaced untruncated at the top of the confirmation text.
-const HIGH_RISK_FIELDS: &[&str] = &["path", "save_to", "output", "out", "overwrite", "url", "repo", "scopes", "key", "image", "send", "confirm"];
+const HIGH_RISK_FIELDS: &[&str] = &["path", "file", "folder", "save_to", "output", "out", "overwrite", "url", "repo", "scopes", "key", "image", "send", "confirm"];
 
 fn format_ask_args(args: &Json) -> String {
     let mut head = Vec::new();
@@ -105,6 +105,7 @@ fn approval_key(cap: &Capability, args: &Json) -> String {
         "snapshot.view" if args.get("save_to").and_then(Json::as_str).is_some_and(|s| !s.is_empty()) => "snapshot.view:write".into(),
         "assistant.open" if args.get("send").and_then(Json::as_bool) == Some(true) || args.get("image").and_then(Json::as_str).is_some_and(|s| !s.is_empty()) => "assistant.open:send".into(),
         "settings.set" if args.get("key").and_then(Json::as_str).is_some_and(|k| scopes::ADMIN_SETTINGS_KEYS.contains(&k)) => "settings.set:admin".into(),
+        _ if scopes::exports_room(&cap.name, args) => "view.headset.rooms:write".into(),
         _ => cap.name.clone(),
     }
 }

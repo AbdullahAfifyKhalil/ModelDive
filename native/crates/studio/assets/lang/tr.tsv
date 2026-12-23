@@ -3152,6 +3152,8 @@ KL divergence {} (p99 {}), top-1 agreement {}	KL ıraksaması {} (p99 {}), ilk t
 Importance matrix for {} matrices from {} chunks	{} matris için {} parçadan önem matrisi
 {} metadata keys	{} üst veri anahtarı
 Done: wrote {} in {}	Bitti: {} yazıldı, süre {}
+tensors left out (unreadable type): {}	dışarıda bırakılan tensörler (okunamayan tür): {}
+float64 tensors written as float32: {}	float32 olarak yazılan float64 tensörler: {}
 Before running: output about {}, memory about {}, about {}	Çalıştırmadan önce: çıktı yaklaşık {}, bellek yaklaşık {}, süre yaklaşık {}
 block {}	blok {}
 {} of the weights have their own type	Ağırlıkların {} kadarının kendi türü var
@@ -3925,7 +3927,7 @@ trains here	burada eğitilir
 {} techniques in the registry	Kayıt defterinde {} teknik
 1. Turn on headset mode.	1. Gözlük modunu açın.
 2-D page	2-D sayfa
-2. In the headset, open the browser and scan the QR code (or type the link and the 4-digit code).	2. Gözlükte tarayıcıyı açın ve QR kodunu tarayın (veya bağlantıyı ve 4 haneli kodu yazın).
+2. In the headset, open the browser and scan the QR code (or type the link and the 6-digit code).	2. Gözlükte tarayıcıyı açın ve QR kodunu tarayın (veya bağlantıyı ve 6 haneli kodu yazın).
 3. Press Enter VR or Enter passthrough AR. Point and pull the trigger (or pinch) to choose a layer, head or token; grab empty space to move the model; use two hands to scale it; the left stick walks, the right stick turns.	3. VR'a gir veya Passthrough AR'a gir'e basın. Bir katman, kafa veya belirteç seçmek için işaret edip tetiği çekin (veya kıstırın); modeli taşımak için boş alanı tutun; ölçeklemek için iki elinizi kullanın; sol çubuk yürütür, sağ çubuk döndürür.
 A firewall may block the port: allow ModelDive for incoming connections.	Bir güvenlik duvarı bağlantı noktasını engelliyor olabilir: ModelDive için gelen bağlantılara izin verin.
 Both must be on the same Wi-Fi; guest networks often keep devices apart — use the main network or the USB cable.	İkisi de aynı Wi-Fi'da olmalı; misafir ağları cihazları çoğu zaman ayırır — ana ağı veya USB kablosunu kullanın.
@@ -3969,7 +3971,7 @@ This computer	Bu bilgisayar
 This page is not a secure context: headsets need HTTPS (or the USB cable link) for VR.	Bu sayfa güvenli bir bağlam değil: gözlüklerin VR için HTTPS'ye (veya USB kablo bağlantısına) ihtiyacı var.
 Thunderbolt Bridge	Thunderbolt Köprüsü
 Turn headset mode on or off	Gözlük modunu aç veya kapat
-Type the 4-digit code shown in ModelDive (Headset view), or scan its QR code.	ModelDive'da (Gözlük görünümü) gösterilen 4 haneli kodu yazın veya QR kodunu tarayın.
+Type the 6-digit code shown in ModelDive (Headset view), or scan its QR code.	ModelDive'da (Gözlük görünümü) gösterilen 6 haneli kodu yazın veya QR kodunu tarayın.
 USB cable	USB kablosu
 USB: adb (Android platform tools) not found — install it once to use the cable	USB: adb (Android platform tools) bulunamadı — kabloyu kullanmak için bir kez kurun
 USB: no headset plugged in (or developer mode is off)	USB: takılı gözlük yok (veya geliştirici modu kapalı)
@@ -11025,7 +11027,7 @@ Safe file inspection — flags unsafe pickle opcodes before load	Güvenli dosya 
 Saved file	Kayıtlı dosya
 Saves ~{}% RAM	~%{} RAM tasarrufu
 Scale α={} · <1% params	Ölçek α={} · <%1 parametre
-Scan QR or enter 4-digit code	QR kodunu tarayın veya 4 haneli kodu girin
+Scan QR or enter 6-digit code	QR kodunu tarayın veya 6 haneli kodu girin
 Scan all layers × heads at once to classify Induction, Previous-Token, Copy, and Sink heads automatically.	İndüksiyon, Önceki-Token, Kopyalama ve Sink başlıklarını otomatik sınıflandırmak için tüm katmanları × başlıkları tek seferde tarayın.
 Scan every weight tensor as a volumetric 3-D MRI slice stack to spot anomalies, dead channels, and quantization bands.	Anormallikleri, ölü kanalları ve kuantizasyon bantlarını tespit etmek için her ağırlık tensörünü hacimsel bir 3B MR dilim yığını olarak tarayın.
 Scan weights for NaNs, Infs, dead neurons & drift	Ağırlıkları NaN, Inf, ölü nöronlar ve sapma için tarayın
@@ -11279,3 +11281,25 @@ vLLM / PyTorch	vLLM / PyTorch
 ✦ Auto-Recommend	✦ Otomatik Öner
 ✦ Load Offline Demo (Protein & DNA)	✦ Çevrimdışı Demoyu Yükle (Protein ve DNA)
 ✦ Recommend Best Design	✦ En İyi Tasarımı Öner
+Quick	Hızlı
+Run live prompt	Canlı istemi çalıştır
+Stop live run	Canlı çalışmayı durdur
+Place here	Buraya yerleştir
+Stop spin	Dönmeyi durdur
+Auto-spin	Otomatik dönüş
+Recenter	Yeniden ortala
+Exit VR / AR	VR / AR’den çık
+Starting the live run…	Canlı çalışma başlatılıyor…
+Stopping the live run…	Canlı çalışma durduruluyor…
+The live model is writing: look up	Canlı model yazıyor: yukarı bakın
+Scale	Ölçek
+Recentered in front of you	Önünüzde yeniden ortalandı
+Leaving VR / AR	VR / AR’den çıkılıyor
+Thinking: {} tokens, {} layers	Düşünüyor: {} token, {} katman
+No surface there: point at a floor or a table	Orada yüzey yok: bir zemine veya masaya doğrultun
+Enter all digits of the code shown in ModelDive (Headset view).	ModelDive’da (Gözlük görünümü) gösterilen kodun tüm rakamlarını girin.
+Right stick: push, pull and spin · Left stick: fly · Grip: move, two hands to scale · Trigger or A: select · B or Y: menu	Sağ çubuk: it, çek ve döndür · Sol çubuk: uç · Kavrama: taşı, iki elle ölçekle · Tetik veya A: seç · B veya Y: menü
+Left stick: fly · Right stick: spin and height · X: walk in · A: reset · B or Y: menu · L3: lock · R3: spin	Sol çubuk: uç · Sağ çubuk: dönüş ve yükseklik · X: içeri gir · A: sıfırla · B veya Y: menü · L3: kilitle · R3: döndür
+Hide console	Konsolu gizle
+Numeric keypad	Sayısal tuş takımı
+View	Görünüm

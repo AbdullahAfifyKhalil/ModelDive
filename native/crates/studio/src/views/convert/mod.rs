@@ -243,7 +243,9 @@ fn recipes_dir() -> PathBuf {
 
 fn stem(p: &str) -> String {
     let path = Path::new(p);
-    let name = if path.is_dir() || path.extension().is_none() { path.file_name() } else { path.file_stem() };
+    // `Qwen2.5-1.5B` ends in a version, not in an extension.
+    let ext = path.extension().and_then(|e| e.to_str()).is_some_and(|e| e.starts_with(|c: char| c.is_ascii_alphabetic()) && e.chars().all(|c| c.is_ascii_alphanumeric() || c == '_'));
+    let name = if path.is_dir() || !ext { path.file_name() } else { path.file_stem() };
     name.map(|s| s.to_string_lossy().to_string()).unwrap_or_else(|| "model".into())
 }
 
@@ -1176,7 +1178,7 @@ impl View for Convert {
 }
 
 fn summary_line(op: &str, j: &Json) -> String {
-    match op {
+    let mut line = match op {
         "hfquant" => trf("Wrote a {} folder of {} ({} bits per weight, mean weight error {}) in {}", &[&s(j, "format").to_string(), &bytes(f(j, "bytes")), &format!("{:.2}", f(j, "bits_per_weight")), &format!("{:.4}", f(j, "mean_rel_err")), &seconds(f(j, "seconds"))]),
         "mlx" => trf("Wrote an MLX folder of {} ({} bits per weight) in {}", &[&bytes(f(j, "bytes")), &format!("{:.2}", f(j, "bits_per_weight")), &seconds(f(j, "seconds"))]),
         "quantize" => trf("Wrote {} ({} bits per weight) in {}", &[&bytes(f(j, "out_bytes")), &format!("{:.2}", f(j, "bits_per_weight")), &seconds(f(j, "seconds"))]),
@@ -1191,9 +1193,40 @@ fn summary_line(op: &str, j: &Json) -> String {
                 tr("Done")
             }
         }
+    };
+    // What the output does not hold, or holds with less precision.
+    let count = |k: &str| j.get(k).and_then(Json::as_array).map_or(0, |a| a.len());
+    if count("skipped") > 0 {
+        line += &format!(" · {}", trf("tensors left out (unreadable type): {}", &[&count("skipped")]));
     }
+    if count("float64_as_float32") > 0 {
+        line += &format!(" · {}", trf("float64 tensors written as float32: {}", &[&count("float64_as_float32")]));
+    }
+    line
 }
 
 
 mod workers;
 use workers::*;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn versions_in_a_folder_name_are_kept() {
+        assert_eq!(stem("/none/Qwen2.5-1.5B"), "Qwen2.5-1.5B");
+        assert_eq!(stem("/none/llama-3.2"), "llama-3.2");
+        assert_eq!(stem("/none/Qwen2.5-1.5B-Q4_K_M.gguf"), "Qwen2.5-1.5B-Q4_K_M");
+        assert_eq!(stem("/none/model.safetensors"), "model");
+    }
+
+    #[test]
+    fn a_cast_tells_what_it_left_out() {
+        let r = |skipped: Vec<Json>, narrowed: Vec<Json>| modeldive_core::obj! { "bytes" => 1024, "seconds" => 1.0, "skipped" => Json::Array(skipped), "float64_as_float32" => Json::Array(narrowed) };
+        let plain = summary_line("cast", &r(vec![], vec![]));
+        assert!(!plain.contains("float64") && !plain.contains("left out"), "{plain}");
+        let told = summary_line("cast", &r(vec![Json::from("a")], vec![Json::from("b"), Json::from("c")]));
+        assert!(told.starts_with(&plain) && told.contains("left out (unreadable type): 1") && told.contains("written as float32: 2"), "{told}");
+    }
+}

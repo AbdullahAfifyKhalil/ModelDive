@@ -30,7 +30,12 @@ use crate::lang::mark;
 use crate::server::http;
 
 pub const MAX_CONNECTIONS: usize = 24;
-/// Pairing attempts with a wrong code before a new code is made.
+/// Of those, at most this many may be held by devices that have not shown a valid token, so that
+/// a stranger on the network cannot keep a paired headset out by opening connections.
+pub const MAX_GUESTS: usize = 16;
+/// And at most this many by one such address (a browser opens about six at a time).
+pub const MAX_GUESTS_PER_IP: usize = 8;
+/// Wrong codes typed before a new code is made.
 pub const MAX_FAILS: u32 = 5;
 /// Capabilities a paired headset may call without asking each time (it changes what is shown).
 pub const APPROVED: [&str; 4] = ["workspace.set", "views.open", "history.back", "history.forward"];
@@ -93,7 +98,7 @@ fn client_file(name: &str, built_in: &'static str) -> std::borrow::Cow<'static, 
 /// The page's words, in the app's language (`/strings.json`).
 pub const PAGE_STRINGS: &[&str] = &[
     mark("Connecting…"), mark("Reconnecting…"), mark("Connected"), mark("Not paired"), mark("Enter VR"), mark("Enter passthrough AR"), mark("View in your room"),
-    mark("Pair this headset"), mark("Type the 4-digit code shown in ModelDive (Headset view), or scan its QR code."), mark("Pair"), mark("Paired"), mark("Pairing failed"),
+    mark("Pair this headset"), mark("Type the 6-digit code shown in ModelDive (Headset view), or scan its QR code."), mark("Pair"), mark("Paired"), mark("Pairing failed"),
     mark("The app said no"), mark("Could not start"), mark("This browser has no WebGL 2"), mark("This page is not a secure context: headsets need HTTPS (or the USB cable link) for VR."),
     mark("layer"), mark("head"), mark("token"), mark("unit"),
     mark("Wi-Fi"), mark("Ethernet"), mark("Thunderbolt Bridge"), mark("Direct cable"), mark("USB cable"), mark("This computer"), mark("Network"),
@@ -244,6 +249,40 @@ pub const PAGE_STRINGS: &[&str] = &[
     mark("none"),
     mark("channel mix"),
     mark("dense+experts"),
+    // The VR quick menu, status lines and AR placement.
+    mark("Quick"),
+    mark("Run live prompt"),
+    mark("Stop live run"),
+    mark("Place here"),
+    mark("Stop spin"),
+    mark("Auto-spin"),
+    mark("Recenter"),
+    mark("Exit VR / AR"),
+    mark("Starting the live run…"),
+    mark("Stopping the live run…"),
+    mark("The live model is writing: look up"),
+    mark("Scale"),
+    mark("Recentered in front of you"),
+    mark("Leaving VR / AR"),
+    mark("Thinking: {} tokens, {} layers"),
+    mark("No surface there: point at a floor or a table"),
+    mark("Enter all digits of the code shown in ModelDive (Headset view)."),
+    mark("Right stick: push, pull and spin · Left stick: fly · Grip: move, two hands to scale · Trigger or A: select · B or Y: menu"),
+    mark("Left stick: fly · Right stick: spin and height · X: walk in · A: reset · B or Y: menu · L3: lock · R3: spin"),
+    mark("Hide console"),
+    mark("Numeric keypad"),
+    mark("View"),
+    mark("Live Galaxy"),
+    mark("3-D world"),
+    mark("Opening {}"),
+    mark("Opened {}"),
+    mark("Loading…"),
+    mark("Done"),
+    mark("Error"),
+    mark("Reset"),
+    mark("Code"),
+    mark("from"),
+    mark("strength"),
 ];
 
 fn page_strings() -> Json {
@@ -254,7 +293,7 @@ fn page_strings() -> Json {
     obj! { "lang" => crate::lang::code(), "dir" => if crate::lang::rtl() { "rtl" } else { "ltr" }, "strings" => s }
 }
 
-/// The one-time pairing secret (in the QR code's link) and the 4-digit code to type instead.
+/// The one-time pairing secret (in the QR code's link) and the 6-digit code to type instead.
 pub struct Pairing {
     inner: Mutex<PairInner>,
 }
@@ -267,14 +306,19 @@ struct PairInner {
     fails: u32,
 }
 
+/// How many digits the typed code has.
+pub const CODE_DIGITS: usize = 6;
 /// Codes last ten minutes.
 pub const PAIR_TTL: Duration = Duration::from_secs(600);
 
 impl Pairing {
+    fn fresh_code() -> String {
+        // 56 random bits: the remainder is even over the codes to about one part in 10^10.
+        let n = u64::from_str_radix(&crate::catalog::util::random_hex(7), 16).unwrap_or(0);
+        format!("{:0w$}", n % 10u64.pow(CODE_DIGITS as u32), w = CODE_DIGITS)
+    }
     fn fresh() -> PairInner {
-        let r = crate::catalog::util::random_hex(4);
-        let n = u32::from_str_radix(&r, 16).unwrap_or(0) % 10000;
-        PairInner { code: format!("{n:04}"), secret: crate::catalog::util::random_hex(12), made: Instant::now(), fails: 0 }
+        PairInner { code: Pairing::fresh_code(), secret: crate::catalog::util::random_hex(12), made: Instant::now(), fails: 0 }
     }
     pub fn new() -> Pairing {
         Pairing { inner: Mutex::new(Pairing::fresh()) }
@@ -292,21 +336,25 @@ impl Pairing {
         }
         (i.code.clone(), i.secret.clone(), PAIR_TTL.saturating_sub(i.made.elapsed()).as_secs())
     }
-    /// Does this secret or code pair now? A match is used up (a new code is made).
-    /// Failed attempts do NOT rotate the active code (preventing a LAN peer from DoS-resetting
-    /// the legitimate user's displayed pairing code); brute force is blocked by per-IP
-    /// exponential backoff from attempt #1 plus global rate limiting in `pair()`.
+    /// Does this secret or code pair now? A match is used up (both are made anew).
+    /// `MAX_FAILS` wrong codes make a new code, so guesses never add up against one code. The QR
+    /// link's secret stays: 96 bits cannot be guessed, and a peer that types wrong codes on
+    /// purpose must not be able to break pairing by QR. `pair()` limits the rate on top.
     pub fn check(&self, secret: Option<&str>, code: Option<&str>) -> bool {
         let Ok(mut i) = self.inner.lock() else { return false };
         if i.made.elapsed() > PAIR_TTL {
             *i = Pairing::fresh();
             return false;
         }
-        let ok = secret.is_some_and(|s| !s.is_empty() && constant_eq(s, &i.secret)) || code.is_some_and(|c| c.len() == 4 && constant_eq(c, &i.code));
+        let ok = secret.is_some_and(|s| !s.is_empty() && constant_eq(s, &i.secret)) || code.is_some_and(|c| c.len() == CODE_DIGITS && constant_eq(c, &i.code));
         if ok {
             *i = Pairing::fresh();
-        } else {
-            i.fails = i.fails.saturating_add(1);
+        } else if code.is_some() {
+            i.fails += 1;
+            if i.fails >= MAX_FAILS {
+                i.code = Pairing::fresh_code();
+                i.fails = 0;
+            }
         }
         ok
     }
@@ -344,7 +392,7 @@ struct Shared {
     /// A USB forward is active (connections to 127.0.0.1 may be the headset).
     pub usb: Arc<AtomicBool>,
     tickets: Mutex<Vec<(String, Instant)>>,
-    open: AtomicUsize,
+    doors: Doors,
     active_calls: Arc<AtomicUsize>,
     /// Per-IP pairing failure backoff: IP → (consecutive failures, last_fail, blocked_until).
     pair_backoff: Mutex<std::collections::HashMap<IpAddr, (u32, Instant, Instant)>>,
@@ -364,6 +412,98 @@ struct SlotGuard<'a>(&'a AtomicUsize);
 impl Drop for SlotGuard<'_> {
     fn drop(&mut self) {
         self.0.fetch_sub(1, Ordering::SeqCst);
+    }
+}
+
+/// Who holds the connection slots.
+#[derive(Default)]
+struct Doors(Mutex<DoorsInner>);
+
+#[derive(Default)]
+struct DoorsInner {
+    open: usize,
+    guests: usize,
+    guests_by_ip: std::collections::HashMap<IpAddr, usize>,
+    /// Addresses a paired device connected from while this server ran: its page and scripts may
+    /// use the reserved slots too when it reconnects.
+    known: VecDeque<IpAddr>,
+}
+
+/// Addresses remembered in `DoorsInner::known`.
+const MAX_KNOWN: usize = 64;
+
+/// One held connection slot; let go on drop.
+struct Door<'a> {
+    doors: &'a Doors,
+    ip: Option<IpAddr>,
+    guest: AtomicBool,
+}
+
+impl Doors {
+    fn lock(&self) -> std::sync::MutexGuard<'_, DoorsInner> {
+        self.0.lock().unwrap_or_else(|e| e.into_inner())
+    }
+    /// Take a slot for a new connection; false when this address may not have one now.
+    fn enter(&self, ip: Option<IpAddr>) -> bool {
+        let mut d = self.lock();
+        if d.open >= MAX_CONNECTIONS {
+            return false;
+        }
+        let mine = ip.and_then(|ip| d.guests_by_ip.get(&ip).copied()).unwrap_or(0);
+        // This computer's own browser and the USB cable share the loopback address.
+        let one_device = ip.is_some_and(|ip| !ip.is_loopback());
+        let known = ip.is_some_and(|ip| d.known.contains(&ip));
+        if !known && (d.guests >= MAX_GUESTS || (one_device && mine >= MAX_GUESTS_PER_IP)) {
+            return false;
+        }
+        d.open += 1;
+        d.guests += 1;
+        if let Some(ip) = ip {
+            *d.guests_by_ip.entry(ip).or_insert(0) += 1;
+        }
+        true
+    }
+    fn end_guest(d: &mut DoorsInner, ip: Option<IpAddr>) {
+        d.guests = d.guests.saturating_sub(1);
+        if let Some(ip) = ip {
+            if let Some(n) = d.guests_by_ip.get_mut(&ip) {
+                *n -= 1;
+                if *n == 0 {
+                    d.guests_by_ip.remove(&ip);
+                }
+            }
+        }
+    }
+    /// The slot taken by `enter`, as something that lets go of it.
+    fn door(&self, ip: Option<IpAddr>) -> Door<'_> {
+        Door { doors: self, ip, guest: AtomicBool::new(true) }
+    }
+}
+
+impl Door<'_> {
+    /// The device showed a valid token: it no longer takes a guest's place.
+    fn authenticated(&self) {
+        if self.guest.swap(false, Ordering::SeqCst) {
+            let mut d = self.doors.lock();
+            Doors::end_guest(&mut d, self.ip);
+            if let Some(ip) = self.ip.filter(|ip| !ip.is_loopback()) {
+                d.known.retain(|k| *k != ip);
+                d.known.push_back(ip);
+                if d.known.len() > MAX_KNOWN {
+                    d.known.pop_front();
+                }
+            }
+        }
+    }
+}
+
+impl Drop for Door<'_> {
+    fn drop(&mut self) {
+        let mut d = self.doors.lock();
+        d.open = d.open.saturating_sub(1);
+        if self.guest.load(Ordering::SeqCst) {
+            Doors::end_guest(&mut d, self.ip);
+        }
     }
 }
 
@@ -436,7 +576,7 @@ impl XrServer {
             ca_pem: o.ca_pem,
             usb: usb.clone(),
             tickets: Mutex::new(Vec::new()),
-            open: AtomicUsize::new(0),
+            doors: Doors::default(),
             active_calls: Arc::new(AtomicUsize::new(0)),
             pair_backoff: Mutex::new(std::collections::HashMap::new()),
             pair_global_fails: Mutex::new(VecDeque::new()),
@@ -470,18 +610,18 @@ fn listen(l: TcpListener, s: Arc<Shared>, tls: bool) -> Result<(), String> {
         .spawn(move || {
             while !s.stop.load(Ordering::Relaxed) {
                 match l.accept() {
-                    Ok((stream, _)) => {
-                        if s.open.fetch_add(1, Ordering::SeqCst) >= MAX_CONNECTIONS {
-                            s.open.fetch_sub(1, Ordering::SeqCst);
+                    Ok((stream, from)) => {
+                        let ip = Some(from.ip());
+                        if !s.doors.enter(ip) {
                             continue;
                         }
                         let s2 = s.clone();
                         let spawned = std::thread::Builder::new().name("modeldive-xr-conn".into()).spawn(move || {
-                            let _slot = SlotGuard(&s2.open);
-                            connection(stream, &s2, tls);
+                            let door = s2.doors.door(ip);
+                            connection(stream, &s2, tls, &door);
                         });
                         if spawned.is_err() {
-                            s.open.fetch_sub(1, Ordering::SeqCst);
+                            drop(s.doors.door(ip));
                         }
                     }
                     Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => std::thread::sleep(Duration::from_millis(20)),
@@ -582,7 +722,7 @@ impl<R: Read + ?Sized> Read for DeadlineRead<'_, R> {
     }
 }
 
-fn connection(stream: TcpStream, s: &Shared, tls: bool) {
+fn connection(stream: TcpStream, s: &Shared, tls: bool, door: &Door) {
     let _ = stream.set_nonblocking(false);
     let _ = stream.set_read_timeout(Some(Duration::from_secs(5)));
     let _ = stream.set_write_timeout(Some(Duration::from_secs(15)));
@@ -738,7 +878,7 @@ fn connection(stream: TcpStream, s: &Shared, tls: bool) {
                 let is_local = local.is_some_and(|a| a.ip().is_loopback());
                 let link = super::links::link_of(local.map(|a| a.ip()).unwrap_or(std::net::IpAddr::V4(std::net::Ipv4Addr::LOCALHOST)), is_local && s.usb.load(Ordering::Relaxed));
                 let _ = raw.set_read_timeout(Some(Duration::from_millis(20)));
-                socket(conn, s, link, &remote, &req);
+                socket(conn, s, link, &remote, &req, door);
                 return;
             }
             _ => {
@@ -755,6 +895,7 @@ fn check_pair_rate_limit(
     backoff: &Mutex<std::collections::HashMap<IpAddr, (u32, Instant, Instant)>>,
     global: &Mutex<VecDeque<Instant>>,
     peer_ip: Option<IpAddr>,
+    by_code: bool,
     now: Instant,
 ) -> bool {
     if let Some(ip) = peer_ip {
@@ -766,6 +907,11 @@ fn check_pair_rate_limit(
                 }
             }
         }
+    }
+    // The cap over all addresses is for guessing codes; the QR link's secret cannot be guessed, so
+    // strangers who use the cap up do not stop pairing by QR.
+    if !by_code {
+        return true;
     }
     if let Ok(mut g) = global.lock() {
         while g.front().is_some_and(|t| now.saturating_duration_since(*t) >= PAIR_GLOBAL_WINDOW) {
@@ -782,9 +928,10 @@ fn record_pair_failure(
     backoff: &Mutex<std::collections::HashMap<IpAddr, (u32, Instant, Instant)>>,
     global: &Mutex<VecDeque<Instant>>,
     peer_ip: Option<IpAddr>,
+    by_code: bool,
     now: Instant,
 ) {
-    if let Ok(mut g) = global.lock() {
+    if let (true, Ok(mut g)) = (by_code, global.lock()) {
         while g.front().is_some_and(|t| now.saturating_duration_since(*t) >= PAIR_GLOBAL_WINDOW) {
             g.pop_front();
         }
@@ -812,19 +959,19 @@ fn record_pair_failure(
 }
 
 fn pair(w: &mut impl Write, req: &http::Request, s: &Shared, peer_ip: Option<IpAddr>, sec: &[(&str, String)]) {
-    let now = Instant::now();
-    if !check_pair_rate_limit(&s.pair_backoff, &s.pair_global_fails, peer_ip, now) {
-        http::error(w, 429, "rate_limited", "too many wrong pairing attempts; wait a moment and try again");
-        return;
-    }
     let Ok(body) = Json::parse(std::str::from_utf8(&req.body).unwrap_or("")) else {
         http::error(w, 400, "bad_request", "send JSON: {\"secret\" or \"code\", \"name\"}");
         return;
     };
     let secret = body.get("secret").and_then(Json::as_str);
-    let code = body.get("code").and_then(Json::as_str);
+    // One or the other: a request with a secret is not also a guess at the code.
+    let code = body.get("code").and_then(Json::as_str).filter(|_| secret.is_none());
+    if !check_pair_rate_limit(&s.pair_backoff, &s.pair_global_fails, peer_ip, secret.is_none(), Instant::now()) {
+        http::error(w, 429, "rate_limited", "too many wrong pairing attempts; wait a moment and try again");
+        return;
+    }
     if !s.pairing.check(secret, code) {
-        record_pair_failure(&s.pair_backoff, &s.pair_global_fails, peer_ip, Instant::now());
+        record_pair_failure(&s.pair_backoff, &s.pair_global_fails, peer_ip, secret.is_none(), Instant::now());
         http::error(w, 403, "pairing_refused", "that code is wrong or has expired: look at the Headset view for the current one");
         return;
     }
@@ -858,7 +1005,7 @@ fn send(conn: &mut Box<dyn Conn>, text: &str) -> bool {
     ws::write(conn, &Frame::Text(text.to_string())).is_ok()
 }
 
-fn socket(mut conn: Box<dyn Conn>, s: &Shared, link: &'static str, remote: &str, req: &http::Request) {
+fn socket(mut conn: Box<dyn Conn>, s: &Shared, link: &'static str, remote: &str, req: &http::Request, door: &Door) {
     let mut reader = ws::Reader::default();
     // hello first, within ten seconds.
     let started = Instant::now();
@@ -884,6 +1031,7 @@ fn socket(mut conn: Box<dyn Conn>, s: &Shared, link: &'static str, remote: &str,
             return;
         }
     };
+    door.authenticated();
     let agent: String = hello.get("agent").and_then(Json::as_str).or(req.header("user-agent")).unwrap_or("").chars().take(200).collect();
     let peer = Peer {
         id: 0,
@@ -1209,19 +1357,66 @@ mod tests {
     fn pairing_codes() {
         let p = Pairing::new();
         let (code, secret, left) = p.current();
-        assert_eq!(code.len(), 4);
+        assert!(code.len() == 6 && code.bytes().all(|b| b.is_ascii_digit()), "{code}");
         assert!(left > 500);
         assert!(!p.check(Some("nope"), None));
         assert!(p.check(Some(&secret), None));
-        // Used up: the same secret no longer pairs.
+        // Used up: neither pairs again.
         assert!(!p.check(Some(&secret), None));
-        let (code2, _, _) = p.current();
-        for _ in 0..MAX_FAILS {
-            assert!(!p.check(None, Some("zzzz")));
+        assert_ne!(p.current().1, secret);
+    }
+
+    #[test]
+    fn wrong_codes_make_a_new_code_but_keep_the_qr_link() {
+        let p = Pairing::new();
+        let (code, secret, _) = p.current();
+        let wrong = if code == "000000" { "000001" } else { "000000" };
+        for _ in 1..MAX_FAILS {
+            assert!(!p.check(None, Some(wrong)));
+            assert_eq!(p.current().0, code, "a few slips keep the shown code");
         }
-        // Failed attempts must NOT rotate the user's displayed code (no LAN DoS reset).
-        assert_eq!(p.current().0, code2);
-        let _ = code;
+        // Wrong links are not guesses at the code.
+        for _ in 0..20 {
+            assert!(!p.check(Some("nope"), None));
+        }
+        assert_eq!(p.current().0, code);
+        assert!(!p.check(None, Some(wrong)));
+        let (code2, secret2, _) = p.current();
+        assert_ne!(code2, code);
+        assert!(!p.check(None, Some(&code)), "the old code is gone");
+        assert_eq!(secret2, secret);
+        assert!(p.check(Some(&secret), None), "the QR link still pairs");
+    }
+
+    #[test]
+    fn strangers_cannot_take_every_connection() {
+        let ip = |n: u8| Some(IpAddr::from([192, 168, 1, n]));
+        let doors = Doors::default();
+        // The headset paired and connected earlier.
+        assert!(doors.enter(ip(7)));
+        doors.door(ip(7)).authenticated();
+        let take = |who: Option<IpAddr>, n: usize| (0..n).filter(|_| doors.enter(who)).count();
+        assert_eq!(take(ip(50), 100), MAX_GUESTS_PER_IP);
+        assert_eq!(take(ip(51), 100), MAX_GUESTS - MAX_GUESTS_PER_IP);
+        assert_eq!(take(ip(52), 100), 0);
+        // It comes back while they hold on.
+        assert!(doors.enter(ip(7)));
+        let headset = doors.door(ip(7));
+        headset.authenticated();
+        assert_eq!(doors.lock().guests, MAX_GUESTS);
+        drop(headset);
+        // A slot let go of can be taken again, and nothing is left over in the end.
+        drop(doors.door(ip(50)));
+        assert_eq!(take(ip(52), 100), 1);
+        drop(doors.door(ip(52)));
+        for _ in 1..MAX_GUESTS_PER_IP {
+            drop(doors.door(ip(50)));
+        }
+        for _ in 0..MAX_GUESTS - MAX_GUESTS_PER_IP {
+            drop(doors.door(ip(51)));
+        }
+        let d = doors.lock();
+        assert!(d.open == 0 && d.guests == 0 && d.guests_by_ip.is_empty());
     }
 
     #[test]
@@ -1230,24 +1425,29 @@ mod tests {
         let global = Mutex::new(VecDeque::new());
         let ip: IpAddr = "192.168.1.50".parse().unwrap();
         let t0 = Instant::now();
-        assert!(check_pair_rate_limit(&backoff, &global, Some(ip), t0));
+        assert!(check_pair_rate_limit(&backoff, &global, Some(ip), true, t0));
         // Attempt #1 fails → blocked for 1 s immediately.
-        record_pair_failure(&backoff, &global, Some(ip), t0);
-        assert!(!check_pair_rate_limit(&backoff, &global, Some(ip), t0 + Duration::from_millis(500)));
-        assert!(check_pair_rate_limit(&backoff, &global, Some(ip), t0 + Duration::from_secs(2)));
+        record_pair_failure(&backoff, &global, Some(ip), true, t0);
+        assert!(!check_pair_rate_limit(&backoff, &global, Some(ip), true, t0 + Duration::from_millis(500)));
+        assert!(check_pair_rate_limit(&backoff, &global, Some(ip), true, t0 + Duration::from_secs(2)));
         // Attempt #2 fails → attempt count persisted (NOT wiped by retain) → blocked for 2 s.
         let t2 = t0 + Duration::from_secs(2);
-        record_pair_failure(&backoff, &global, Some(ip), t2);
-        assert!(!check_pair_rate_limit(&backoff, &global, Some(ip), t2 + Duration::from_millis(1500)));
-        assert!(check_pair_rate_limit(&backoff, &global, Some(ip), t2 + Duration::from_secs(3)));
+        record_pair_failure(&backoff, &global, Some(ip), true, t2);
+        assert!(!check_pair_rate_limit(&backoff, &global, Some(ip), true, t2 + Duration::from_millis(1500)));
+        assert!(check_pair_rate_limit(&backoff, &global, Some(ip), true, t2 + Duration::from_secs(3)));
         // Global cap blocks distributed LAN brute force across distinct IPs.
         let t3 = t2 + Duration::from_secs(3);
         for i in 0..PAIR_GLOBAL_LIMIT {
             let other: IpAddr = format!("192.168.2.{}", i + 1).parse().unwrap();
-            record_pair_failure(&backoff, &global, Some(other), t3);
+            record_pair_failure(&backoff, &global, Some(other), true, t3);
         }
         let fresh_ip: IpAddr = "192.168.2.200".parse().unwrap();
-        assert!(!check_pair_rate_limit(&backoff, &global, Some(fresh_ip), t3));
+        assert!(!check_pair_rate_limit(&backoff, &global, Some(fresh_ip), true, t3));
+        // The QR link is not a guess: it is not held up by the cap, only by its own address's wait.
+        assert!(check_pair_rate_limit(&backoff, &global, Some(fresh_ip), false, t3));
+        record_pair_failure(&backoff, &global, Some(fresh_ip), false, t3);
+        assert!(!check_pair_rate_limit(&backoff, &global, Some(fresh_ip), false, t3));
+        assert_eq!(global.lock().unwrap().len(), PAIR_GLOBAL_LIMIT + 2);
     }
 
     #[test]

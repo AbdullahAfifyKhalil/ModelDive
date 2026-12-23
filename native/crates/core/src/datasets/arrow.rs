@@ -8,6 +8,7 @@ use std::fs::File;
 use std::io::{Read, Seek, SeekFrom};
 use std::path::Path;
 
+use super::budget::Budget;
 use super::compress;
 use crate::{bail, Json, Result};
 
@@ -99,10 +100,11 @@ impl<'a> Fb<'a> {
             self.table_at(q.checked_add(self.u32(q) as usize)?)
         }).collect()
     }
-    /// A vector of fixed-size structs: (start, count).
+    /// A vector of 16-byte structs: (start, count), no more than fit in the metadata.
     fn structs(&self, t: Table, i: usize) -> (usize, usize) {
         let Some(p) = self.offset(t, i) else { return (0, 0) };
-        (p + 4, self.u32(p) as usize)
+        let start = p.saturating_add(4);
+        (start, (self.u32(p) as usize).min(self.data.len().saturating_sub(start) / 16))
     }
 }
 
@@ -166,7 +168,9 @@ impl Field {
     }
 }
 
-fn read_field(fb: &Fb, t: Table, depth: usize) -> Field {
+/// `left` bounds the whole schema: FlatBuffers tables may share children, so a small file can
+/// describe a tree that doubles at every level.
+fn read_field(fb: &Fb, t: Table, depth: usize, left: &mut usize) -> Result<Field> {
     let name = fb.string(t, 0);
     let nullable = fb.byte(t, 1, 1) != 0;
     let type_type = fb.byte(t, 2, 0);
@@ -201,8 +205,11 @@ fn read_field(fb: &Fb, t: Table, depth: usize) -> Field {
         let idx = fb.sub_table(d, 1).map(|x| Kind::Int { bits: fb.int(x, 0, 32) as u32, signed: fb.byte(x, 1, 1) != 0 }).unwrap_or(Kind::Int { bits: 32, signed: true });
         (id, idx)
     });
-    let children = if depth >= 32 { Vec::new() } else { fb.tables(t, 5).into_iter().map(|c| read_field(fb, c, depth + 1)).collect() };
-    Field { name, nullable, kind, children, dictionary }
+    let tables = if depth >= 32 { Vec::new() } else { fb.tables(t, 5) };
+    let cost = name.len() + tables.len() * std::mem::size_of::<Field>();
+    *left = left.checked_sub(cost).ok_or_else(|| crate::Error::new("The Arrow schema describes too many fields"))?;
+    let children = tables.into_iter().map(|c| read_field(fb, c, depth + 1, left)).collect::<Result<_>>()?;
+    Ok(Field { name, nullable, kind, children, dictionary })
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -248,8 +255,29 @@ fn offsets(buf: &[u8], large: bool, n: usize) -> Vec<usize> {
         .collect()
 }
 
+/// About how many bytes a copy of `v` takes.
+fn size_of(v: &Json) -> usize {
+    32 + match v {
+        Json::Str(s) => s.len(),
+        Json::Array(items) => items.iter().map(size_of).sum(),
+        Json::Object(entries) => entries.iter().map(|(k, v)| 24 + k.len() + size_of(v)).sum(),
+        _ => 0,
+    }
+}
+
+/// The items `from..to` of a list's child column, moved out of it. The format has every offset at
+/// or after the one before (`done` is the furthest so far), so no item is wanted twice.
+fn list_items(inner: &mut [Json], from: usize, to: usize, done: &mut usize) -> Result<Vec<Json>> {
+    let to = to.min(inner.len());
+    if from >= *done {
+        *done = to.max(from);
+        return Ok(inner.get_mut(from..to).unwrap_or(&mut []).iter_mut().map(std::mem::take).collect());
+    }
+    bail!("Arrow list offsets overlap or go backwards")
+}
+
 /// Decode one column (and its children) of a batch into `n` values.
-fn column(field: &Field, b: &mut Batch, dicts: &[(i64, Vec<Json>)], depth: usize) -> Result<Vec<Json>> {
+fn column(field: &Field, b: &mut Batch, dicts: &[(i64, Vec<Json>)], depth: usize, budget: &mut Budget) -> Result<Vec<Json>> {
     if depth > 32 {
         bail!("Arrow schema is nested too deeply");
     }
@@ -257,20 +285,25 @@ fn column(field: &Field, b: &mut Batch, dicts: &[(i64, Vec<Json>)], depth: usize
     if n > 10_000_000 {
         bail!("Arrow column length {n} is unreasonably large");
     }
+    budget.take(n, Budget::CELL)?;
     if let Some((id, idx)) = &field.dictionary {
         let valid = validity(b.buffer(), n);
         let data = b.buffer();
         let Kind::Int { bits, .. } = idx else { bail!("Bad dictionary index type") };
         let values = dicts.iter().find(|(k, _)| k == id).map(|(_, v)| v.as_slice()).unwrap_or(&[]);
-        return Ok((0..n)
+        return (0..n)
             .map(|i| {
                 if !valid[i] {
-                    return Json::Null;
+                    return Ok(Json::Null);
                 }
                 let k = int_at(data, *bits as usize, true, i) as usize;
-                values.get(k).cloned().unwrap_or(Json::Null)
+                let Some(v) = values.get(k) else { return Ok(Json::Null) };
+                if matches!(v, Json::Str(_) | Json::Array(_) | Json::Object(_)) {
+                    budget.take(1, size_of(v))?;
+                }
+                Ok(v.clone())
             })
-            .collect());
+            .collect();
     }
     match &field.kind {
         Kind::Null => Ok(vec![Json::Null; n]),
@@ -348,19 +381,20 @@ fn column(field: &Field, b: &mut Batch, dicts: &[(i64, Vec<Json>)], depth: usize
             let valid = validity(b.buffer(), n);
             let offs = offsets(b.buffer(), *large, n);
             let data = b.buffer();
-            Ok((0..n)
+            (0..n)
                 .map(|i| {
                     if !valid[i] {
-                        return Json::Null;
+                        return Ok(Json::Null);
                     }
                     let raw = data.get(offs[i]..offs[i + 1]).unwrap_or(&[]);
-                    if text {
+                    budget.take(1, raw.len())?;
+                    Ok(if text {
                         Json::Str(String::from_utf8_lossy(raw).into_owned())
                     } else {
                         super::binary(raw)
-                    }
+                    })
                 })
-                .collect())
+                .collect()
         }
         Kind::FixedBinary(w) => {
             let valid = validity(b.buffer(), n);
@@ -372,41 +406,46 @@ fn column(field: &Field, b: &mut Batch, dicts: &[(i64, Vec<Json>)], depth: usize
             let valid = validity(b.buffer(), n);
             let offs = offsets(b.buffer(), large, n);
             let Some(child) = field.children.first() else { bail!("A list column has no child") };
-            let inner = column(child, b, dicts, depth + 1)?;
-            Ok((0..n)
+            let mut inner = column(child, b, dicts, depth + 1, budget)?;
+            let mut done = 0;
+            (0..n)
                 .map(|i| {
                     if !valid[i] {
-                        return Json::Null;
+                        return Ok(Json::Null);
                     }
-                    let items: Vec<Json> = inner.get(offs[i]..offs[i + 1].min(inner.len())).unwrap_or(&[]).to_vec();
+                    let items = list_items(&mut inner, offs[i], offs[i + 1], &mut done)?;
                     if matches!(field.kind, Kind::Map) {
                         // Entries are {key, value} structs; string keys become an object.
                         if items.iter().all(|e| e.get("key").and_then(Json::as_str).is_some()) {
-                            return Json::Object(items.iter().map(|e| (e.get("key").and_then(Json::as_str).unwrap_or("").to_string(), e.get("value").cloned().unwrap_or(Json::Null))).collect());
+                            return Ok(Json::Object(items.into_iter().map(|mut e| (e.get("key").and_then(Json::as_str).unwrap_or("").to_string(), e.remove("value").unwrap_or(Json::Null))).collect()));
                         }
                     }
-                    Json::Array(items)
+                    Ok(Json::Array(items))
                 })
-                .collect())
+                .collect()
         }
         Kind::FixedList(w) => {
             let valid = validity(b.buffer(), n);
             let Some(child) = field.children.first() else { bail!("A list column has no child") };
-            let inner = column(child, b, dicts, depth + 1)?;
-            Ok((0..n).map(|i| if valid[i] { Json::Array(inner.get(i * w..(i + 1) * w).unwrap_or(&[]).to_vec()) } else { Json::Null }).collect())
+            let mut inner = column(child, b, dicts, depth + 1, budget)?;
+            Ok((0..n).map(|i| if valid[i] { Json::Array(inner.get_mut(i * w..(i + 1) * w).unwrap_or(&mut []).iter_mut().map(std::mem::take).collect()) } else { Json::Null }).collect())
         }
         Kind::Struct => {
             let valid = validity(b.buffer(), n);
             let mut cols = Vec::new();
             for c in &field.children {
-                cols.push((c.name.clone(), column(c, b, dicts, depth + 1)?));
+                budget.take(n, c.name.len())?;
+                cols.push((c.name.clone(), column(c, b, dicts, depth + 1, budget)?));
             }
-            Ok((0..n)
-                .map(|i| if valid[i] { Json::Object(cols.iter().map(|(k, v)| (k.clone(), v.get(i).cloned().unwrap_or(Json::Null))).collect()) } else { Json::Null })
-                .collect())
+            Ok((0..n).map(|i| if valid[i] { row_of(&mut cols, i) } else { Json::Null }).collect())
         }
         Kind::Other(what) => bail!("Arrow columns of type {what} are not supported"),
     }
+}
+
+/// Row `i` of some columns, moved out of them.
+fn row_of(cols: &mut [(String, Vec<Json>)], i: usize) -> Json {
+    Json::Object(cols.iter_mut().map(|(k, v)| (k.clone(), v.get_mut(i).map(std::mem::take).unwrap_or(Json::Null))).collect())
 }
 
 fn int_at(data: &[u8], bits: usize, signed: bool, i: usize) -> i64 {
@@ -458,6 +497,9 @@ pub struct ArrowFile {
 }
 
 fn read_at(file: &mut File, offset: u64, len: usize) -> Result<Vec<u8>> {
+    if offset.checked_add(len as u64).is_none_or(|end| file.metadata().is_ok_and(|m| end > m.len())) {
+        bail!("The Arrow file ends early");
+    }
     let mut buf = vec![0u8; len];
     file.seek(SeekFrom::Start(offset))?;
     file.read_exact(&mut buf).map_err(|_| crate::Error::new("The Arrow file ends early"))?;
@@ -513,7 +555,9 @@ impl ArrowFile {
             match kind {
                 1 => {
                     if let Some(schema) = fb.sub_table(root, 2) {
-                        fields = fb.tables(schema, 1).into_iter().map(|t| read_field(&fb, t, 0)).collect();
+                        // 256 MB of field descriptions, plus a share for schemas that really are that large.
+                        let mut left = (256usize << 20).saturating_add(meta.len().saturating_mul(16));
+                        fields = fb.tables(schema, 1).into_iter().map(|t| read_field(&fb, t, 0, &mut left)).collect::<Result<_>>()?;
                         metadata = fb.tables(schema, 2).into_iter().map(|kv| (fb.string(kv, 0), fb.string(kv, 1))).collect();
                     }
                 }
@@ -530,6 +574,7 @@ impl ArrowFile {
             bail!("No Arrow schema found");
         }
         // Dictionaries: each holds the values for one field id.
+        let mut budget = Budget::new(size);
         for (meta, body_pos, body_len) in dict_messages {
             let fb = Fb { data: &meta };
             let Some(root) = fb.root() else { continue };
@@ -540,7 +585,7 @@ impl ArrowFile {
             let plain = Field { dictionary: None, ..field.clone() };
             let (body, buffers) = read_body(&mut file, body_pos, body_len, &fb, rb)?;
             let mut batch = make_batch(&fb, rb, &body, buffers);
-            let values = column(&plain, &mut batch, &dictionaries, 0)?;
+            let values = column(&plain, &mut batch, &dictionaries, 0, &mut budget)?;
             if fb.byte(d, 2, 0) != 0 {
                 if let Some(slot) = dictionaries.iter_mut().find(|(k, _)| *k == id) {
                     slot.1.extend(values);
@@ -556,7 +601,7 @@ impl ArrowFile {
     }
 
     pub fn num_rows(&self) -> usize {
-        self.batch_rows.iter().sum()
+        self.batch_rows.iter().fold(0, |a, &n| a.saturating_add(n))
     }
 
     fn batch_length(&mut self, i: usize) -> Result<usize> {
@@ -578,11 +623,14 @@ impl ArrowFile {
         let (body, buffers) = read_body(&mut self.file, next - body_len as u64, body_len, &fb, rb)?;
         let mut batch = make_batch(&fb, rb, &body, buffers);
         let n = batch.length;
+        let mut budget = Budget::new(body_len as u64);
         let mut cols = Vec::new();
         for f in &self.fields {
-            cols.push((f.name.clone(), column(f, &mut batch, &self.dictionaries, 0)?));
+            // Rows repeat every name, also of columns shorter than the batch says it is.
+            budget.take(n, 64 + f.name.len())?;
+            cols.push((f.name.clone(), column(f, &mut batch, &self.dictionaries, 0, &mut budget)?));
         }
-        Ok((0..n).map(|r| Json::Object(cols.iter().map(|(k, v)| (k.clone(), v.get(r).cloned().unwrap_or(Json::Null))).collect())).collect())
+        Ok((0..n).map(|r| row_of(&mut cols, r)).collect())
     }
 }
 
@@ -611,14 +659,18 @@ fn read_body(file: &mut File, pos: u64, len: usize, fb: &Fb, rb: Table) -> Resul
     // Each buffer: int64 uncompressed length (-1 = stored as is) then an LZ4 frame.
     let mut out = Vec::new();
     let mut buffers = Vec::with_capacity(n.min(1 << 16));
+    let limit = (2usize << 30).saturating_add(raw.len().saturating_mul(16));
     for (off, blen) in stored {
-        let Some(buf) = raw.get(off..off + blen) else { bail!("A buffer runs past the body") };
+        let Some(buf) = raw.get(off..off.saturating_add(blen)) else { bail!("A buffer runs past the body") };
         let data = if buf.len() < 8 {
             buf.to_vec()
         } else {
             let un = i64::from_le_bytes(buf[..8].try_into().unwrap());
-            if un < 0 { buf[8..].to_vec() } else { compress::lz4_frame(&buf[8..])? }
+            if un < 0 { buf[8..].to_vec() } else { compress::lz4_frame_max(&buf[8..], limit.saturating_sub(out.len()))? }
         };
+        if data.len() > limit.saturating_sub(out.len()) {
+            bail!("This Arrow batch decompresses to more than ModelDive holds in memory at once");
+        }
         buffers.push((out.len(), data.len()));
         out.extend_from_slice(&data);
         while out.len() % 8 != 0 {
@@ -633,4 +685,65 @@ fn make_batch<'a>(fb: &Fb, rb: Table, body: &'a [u8], buffers: Vec<(usize, usize
     let (ns, nn) = fb.structs(rb, 1);
     let nodes = (0..nn).map(|k| (fb.i64(ns + k * 16), fb.i64(ns + k * 16 + 8))).collect();
     Batch { length, nodes, buffers, body, node_i: 0, buf_i: 0 }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn field(name: &str, kind: Kind, children: Vec<Field>) -> Field {
+        Field { name: name.into(), nullable: true, kind, children, dictionary: None }
+    }
+
+    fn i32s(v: &[i32]) -> Vec<u8> {
+        v.iter().flat_map(|x| x.to_le_bytes()).collect()
+    }
+
+    /// A list<int32> column with these offsets over ten child values.
+    fn list(offs: &[i32]) -> Result<Vec<Json>> {
+        let (o, c) = (i32s(offs), i32s(&[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]));
+        let body = [o.clone(), c.clone()].concat();
+        let mut b = Batch { length: offs.len() - 1, nodes: vec![(offs.len() as i64 - 1, 0), (10, 0)], buffers: vec![(0, 0), (0, o.len()), (0, 0), (o.len(), c.len())], body: &body, node_i: 0, buf_i: 0 };
+        let f = field("l", Kind::List { large: false }, vec![field("item", Kind::Int { bits: 32, signed: true }, vec![])]);
+        column(&f, &mut b, &[], 0, &mut Budget::new(0))
+    }
+
+    #[test]
+    fn list_offsets_are_followed_once() {
+        let v = list(&[0, 2, 2, 5]).unwrap();
+        assert_eq!(v.iter().map(Json::to_compact).collect::<Vec<_>>(), ["[0,1]", "[]", "[2,3,4]"]);
+        // Every row asking for the whole child again.
+        assert!(list(&[0, 10, 0, 10, 0, 10]).is_err());
+    }
+
+    #[test]
+    fn columns_without_data_are_bounded() {
+        // 100 null columns of 10 million rows each: 40 GB of cells from no bytes at all.
+        let f = field("s", Kind::Struct, (0..100).map(|i| field(&format!("c{i}"), Kind::Null, vec![])).collect());
+        let mut b = Batch { length: 10_000_000, nodes: vec![(10_000_000, 0); 101], buffers: vec![], body: &[], node_i: 0, buf_i: 0 };
+        assert!(column(&f, &mut b, &[], 0, &mut Budget::new(0)).unwrap_err().to_string().contains("expands"));
+        let mut b = Batch { length: 1000, nodes: vec![(1000, 0); 101], buffers: vec![], body: &[], node_i: 0, buf_i: 0 };
+        assert_eq!(column(&f, &mut b, &[], 0, &mut Budget::new(0)).unwrap().len(), 1000);
+    }
+
+    #[test]
+    fn a_schema_that_shares_children_is_refused() {
+        // Each table is a struct field whose two children are both the next table: 2^30 fields.
+        // vtable: size 16, table 12, fields: name -, nullable -, type_type at 4, type -, dict -, children at 8.
+        let mut data = vec![0u8; 0];
+        data.extend([16u16, 12, 0, 0, 4, 0, 0, 8].iter().flat_map(|v| v.to_le_bytes()));
+        let table = |k: usize| 16 + k * 24;
+        for k in 0..31 {
+            let at = table(k);
+            data.extend((at as i32).to_le_bytes()); // vtable at 0
+            data.extend([13, 0, 0, 0]);
+            data.extend(4u32.to_le_bytes()); // vector right after the table
+            data.extend(if k == 30 { 0u32 } else { 2 }.to_le_bytes());
+            data.extend((table(k + 1) - (at + 16)).to_le_bytes()[..4].iter());
+            data.extend((table(k + 1) - (at + 20)).to_le_bytes()[..4].iter());
+        }
+        let fb = Fb { data: &data };
+        assert!(read_field(&fb, fb.table_at(table(0)).unwrap(), 0, &mut (16 << 20)).is_err());
+        assert_eq!(read_field(&fb, fb.table_at(table(20)).unwrap(), 0, &mut (16 << 20)).unwrap().children.len(), 2);
+    }
 }

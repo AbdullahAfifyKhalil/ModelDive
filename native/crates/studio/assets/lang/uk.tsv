@@ -3152,6 +3152,8 @@ KL divergence {} (p99 {}), top-1 agreement {}	KL-дивергенція {} (p99 
 Importance matrix for {} matrices from {} chunks	Матриця важливості для {} матриць з {} фрагментів
 {} metadata keys	{} ключів метаданих
 Done: wrote {} in {}	Готово: записано {} за {}
+tensors left out (unreadable type): {}	пропущені тензори (нечитабельний тип): {}
+float64 tensors written as float32: {}	тензори float64, записані як float32: {}
 Before running: output about {}, memory about {}, about {}	До запуску: вихід близько {}, пам’ять близько {}, близько {}
 block {}	блок {}
 {} of the weights have their own type	{} ваг мають власний тип
@@ -3925,7 +3927,7 @@ trains here	навчається тут
 {} techniques in the registry	Технік у реєстрі: {}
 1. Turn on headset mode.	1. Увімкніть режим гарнітури.
 2-D page	2-D-сторінка
-2. In the headset, open the browser and scan the QR code (or type the link and the 4-digit code).	2. У гарнітурі відкрийте браузер і відскануйте QR-код (або введіть посилання та 4-значний код).
+2. In the headset, open the browser and scan the QR code (or type the link and the 6-digit code).	2. У гарнітурі відкрийте браузер і відскануйте QR-код (або введіть посилання та 6-значний код).
 3. Press Enter VR or Enter passthrough AR. Point and pull the trigger (or pinch) to choose a layer, head or token; grab empty space to move the model; use two hands to scale it; the left stick walks, the right stick turns.	3. Натисніть «Увійти у VR» або «Увійти в AR з passthrough». Наведіть і натисніть курок (або зведіть пальці), щоб вибрати шар, голову чи токен; хапайте порожній простір, щоб рухати модель; двома руками змінюйте масштаб; лівий стік — ходьба, правий — поворот.
 A firewall may block the port: allow ModelDive for incoming connections.	Брандмауер може блокувати порт: дозвольте ModelDive вхідні з'єднання.
 Both must be on the same Wi-Fi; guest networks often keep devices apart — use the main network or the USB cable.	Обидва пристрої мають бути в одній мережі Wi-Fi; гостьові мережі часто ізолюють пристрої — використовуйте основну мережу або USB-кабель.
@@ -3969,7 +3971,7 @@ This computer	Цей комп'ютер
 This page is not a secure context: headsets need HTTPS (or the USB cable link) for VR.	Ця сторінка не є безпечним контекстом: гарнітурам для VR потрібен HTTPS (або підключення USB-кабелем).
 Thunderbolt Bridge	Міст Thunderbolt
 Turn headset mode on or off	Увімкнути або вимкнути режим гарнітури
-Type the 4-digit code shown in ModelDive (Headset view), or scan its QR code.	Введіть 4-значний код, показаний у ModelDive (вигляд «Гарнітура»), або відскануйте його QR-код.
+Type the 6-digit code shown in ModelDive (Headset view), or scan its QR code.	Введіть 6-значний код, показаний у ModelDive (вигляд «Гарнітура»), або відскануйте його QR-код.
 USB cable	USB-кабель
 USB: adb (Android platform tools) not found — install it once to use the cable	USB: adb (Android platform tools) не знайдено — встановіть його один раз, щоб користуватися кабелем
 USB: no headset plugged in (or developer mode is off)	USB: гарнітуру не підключено (або вимкнено режим розробника)
@@ -11025,7 +11027,7 @@ Safe file inspection — flags unsafe pickle opcodes before load	Безпечн�
 Saved file	Збережений файл
 Saves ~{}% RAM	Економить ~{}% RAM
 Scale α={} · <1% params	Масштаб α={} · <1% параметрів
-Scan QR or enter 4-digit code	Відскануйте QR або введіть 4-значний код
+Scan QR or enter 6-digit code	Відскануйте QR або введіть 6-значний код
 Scan all layers × heads at once to classify Induction, Previous-Token, Copy, and Sink heads automatically.	Скануйте всі шари × голови одночасно для автоматичної класифікації голів індукції, попереднього токена, копіювання та стоку.
 Scan every weight tensor as a volumetric 3-D MRI slice stack to spot anomalies, dead channels, and quantization bands.	Скануйте кожен тензор ваг як об'ємний 3D МРТ-стек зрізів, щоб виявляти аномалії, мертві канали та смуги квантизації.
 Scan weights for NaNs, Infs, dead neurons & drift	Сканування ваг на NaN, Inf, мертві нейрони та дрейф
@@ -11279,3 +11281,25 @@ vLLM / PyTorch	vLLM / PyTorch
 ✦ Auto-Recommend	✦ Авторекомендація
 ✦ Load Offline Demo (Protein & DNA)	✦ Завантажити офлайн-демо (Білок і DNA)
 ✦ Recommend Best Design	✦ Рекомендувати конфігурацію
+Quick	Швидко
+Run live prompt	Запустити промпт наживо
+Stop live run	Зупинити живий запуск
+Place here	Розмістити тут
+Stop spin	Зупинити обертання
+Auto-spin	Автообертання
+Recenter	Повернути в центр
+Exit VR / AR	Вийти з VR / AR
+Starting the live run…	Живий запуск починається…
+Stopping the live run…	Живий запуск зупиняється…
+The live model is writing: look up	Модель пише наживо: погляньте вгору
+Scale	Масштаб
+Recentered in front of you	Знову по центру перед вами
+Leaving VR / AR	Вихід з VR / AR
+Thinking: {} tokens, {} layers	Думає: токенів {}, шарів {}
+No surface there: point at a floor or a table	Там немає поверхні: наведіть на підлогу або стіл
+Enter all digits of the code shown in ModelDive (Headset view).	Введіть усі цифри коду, показаного в ModelDive (вигляд «Гарнітура»).
+Right stick: push, pull and spin · Left stick: fly · Grip: move, two hands to scale · Trigger or A: select · B or Y: menu	Правий стік: відсунути, присунути й обертати · Лівий стік: політ · Захват: переміщення, двома руками масштаб · Курок або A: вибір · B або Y: меню
+Left stick: fly · Right stick: spin and height · X: walk in · A: reset · B or Y: menu · L3: lock · R3: spin	Лівий стік: політ · Правий стік: обертання й висота · X: увійти всередину · A: скинути · B або Y: меню · L3: блокування · R3: обертання
+Hide console	Сховати консоль
+Numeric keypad	Цифрова клавіатура
+View	Вигляд

@@ -2,17 +2,27 @@
 //! Python tools. ModelDive itself never runs any of it (its pickle reader never resolves a
 //! global); this is about the people and programs the files go to next.
 //!
-//! - Pickles (PyTorch `.bin/.pt/.pth/.ckpt` — raw or inside the zip — `.pkl`, joblib, NumPy
-//!   object arrays) are walked opcode by opcode, never executed. Every import (`GLOBAL`,
-//!   `INST`, `STACK_GLOBAL`) is listed and rated: dangerous (os, subprocess, builtins.eval …),
-//!   library (classes of a known library: they run that library's code), or unknown (review).
+//! - Pickles (PyTorch `.bin/.pt/.pth/.ckpt`, `.pkl`, joblib, NumPy object arrays) are found by
+//!   content, whatever the file is called and also inside zips, tars and compressed files, and
+//!   walked opcode by opcode, never executed. Every import (`GLOBAL`, `INST`, `STACK_GLOBAL`) is
+//!   listed and rated: dangerous (os, subprocess, builtins.eval, attribute paths …), plain data
+//!   or a known library class (by exact name only), or anything else (review).
 //!   The rating follows picklescan's lists and PyTorch's `weights_only` allow-list.
+//! - What could be a pickle but cannot be read to its end is never called clean.
 //! - Keras Lambda layers (Python bytecode in the model), custom code (`*.py`, `auto_map`),
 //!   chat templates that reach for Python internals, scripts and binaries in the folder.
 //! - Safetensors headers are checked to stay inside the file.
 
+use modeldive_core::blob::Blob;
+use modeldive_core::readers::zip::{Entry, Zip};
 use modeldive_core::{obj, Json};
 use std::path::{Path, PathBuf};
+
+#[path = "known_globals.rs"]
+mod known_globals;
+#[path = "pickle_walk.rs"]
+mod pickle_walk;
+pub use pickle_walk::{scan_pickle, Import, PickleScan};
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
 pub enum Severity {
@@ -31,245 +41,132 @@ impl Severity {
     }
 }
 
-/// How an import found in a pickle is rated.
+const DANGER_MODULES: &[&str] = &[
+    "os", "posix", "nt", "_os", "_posixsubprocess", "ntpath", "posixpath", "subprocess", "sys", "_sys", "socket", "_socket", "shutil", "runpy", "pty", "webbrowser", "antigravity", "httplib", "http", "requests", "aiohttp", "urllib", "urllib2", "urllib3", "httpx", "ssl", "ctypes", "_ctypes", "cffi", "importlib", "imp", "pkgutil", "code", "codeop", "commands", "pickle", "_pickle", "cPickle", "pickletools", "shelve",
+    "dill", "cloudpickle", "marshal", "multiprocessing", "concurrent", "asyncio", "signal", "bdb", "pdb", "doctest", "timeit", "cProfile", "profile", "trace", "pydoc", "ftplib", "smtplib", "telnetlib", "poplib", "imaplib", "xmlrpc", "socketserver", "tempfile", "glob", "pathlib", "io", "_io", "linecache", "fileinput", "types", "inspect", "gc", "atexit", "threading", "_thread", "venv", "ensurepip", "pip", "setuptools", "distutils",
+    "zipimport", "sqlite3", "platform", "nturl2path", "idlelib", "lib2to3", "test",
+];
+
+/// How an import found in a pickle is rated. Only exact, known names rate `Info`: a library as a
+/// whole is never trusted, because every large one also exposes ways to run code.
 pub fn classify(module: &str, name: &str) -> Severity {
     let top = module.split('.').next().unwrap_or("");
-    const DANGER_MODULES: &[&str] = &[
-        "os", "posix", "nt", "subprocess", "sys", "socket", "shutil", "runpy", "pty", "webbrowser", "httplib", "http", "requests", "aiohttp", "urllib", "urllib2", "ctypes", "importlib", "code", "codeop", "commands", "pickle", "_pickle", "cPickle", "dill",
-        "marshal", "multiprocessing", "asyncio", "signal", "bdb", "pdb", "timeit", "cProfile", "profile", "trace", "pydoc", "ftplib", "smtplib", "telnetlib", "tempfile", "glob", "pathlib", "io", "_io", "types", "inspect", "threading", "_thread", "venv", "pip", "setuptools", "distutils", "zipimport",
-    ];
-    const DANGER_BUILTINS: &[&str] = &["eval", "exec", "execfile", "compile", "open", "getattr", "setattr", "delattr", "__import__", "globals", "locals", "vars", "input", "breakpoint", "apply", "file", "memoryview", "help", "exit", "quit"];
+    const DANGER_BUILTINS: &[&str] = &["eval", "exec", "execfile", "compile", "open", "getattr", "setattr", "delattr", "__import__", "globals", "locals", "vars", "input", "raw_input", "breakpoint", "apply", "file", "memoryview", "help", "exit", "quit", "reload"];
     if DANGER_MODULES.contains(&top) {
         return Severity::Danger;
     }
+    if name.contains('.') {
+        // A dotted name is an attribute path from the module: `random` + `_os.system` is
+        // os.system. Only a class nested in a class looks harmless, and even that is unknown.
+        let nested = name.split('.').all(|p| p.starts_with(|c: char| c.is_ascii_uppercase()) && p.chars().all(|c| c.is_ascii_alphanumeric()));
+        return if nested { Severity::Review } else { Severity::Danger };
+    }
     if matches!(module, "builtins" | "__builtin__" | "__builtins__") {
-        return if DANGER_BUILTINS.contains(&name) { Severity::Danger } else { Severity::Info };
+        const PLAIN: &[&str] = &["set", "frozenset", "dict", "list", "tuple", "int", "long", "float", "complex", "bool", "str", "unicode", "bytes", "bytearray", "slice", "range", "xrange", "object", "Ellipsis", "NotImplemented"];
+        return if DANGER_BUILTINS.contains(&name) {
+            Severity::Danger
+        } else if PLAIN.contains(&name) {
+            Severity::Info
+        } else {
+            Severity::Review
+        };
+    }
+    // A module reached through another one (`torch` + `os`), and the usual gadgets by name.
+    if DANGER_MODULES.contains(&name) && !matches!(name, "code" | "test" | "types" | "profile" | "trace" | "signal" | "platform") || matches!(name, "system" | "popen" | "Popen" | "eval" | "exec" | "__import__" | "check_output" | "getoutput" | "runstring") {
+        return Severity::Danger;
     }
     let full = format!("{module}.{name}");
     const DANGER_NAMES: &[&str] = &[
-        "torch.load", "torch.hub.load", "torch.hub.load_state_dict_from_url", "torch.storage._load_from_bytes", "torch.jit.load", "torch._C._jit_load", "torch.serialization.load", "numpy.load", "numpy.testing._private.utils.runstring", "numpy.lib.npyio.load",
-        "operator.attrgetter", "operator.methodcaller", "operator.itemgetter", "functools.reduce", "functools.partial", "_operator.attrgetter", "_operator.methodcaller", "joblib.load", "keras.models.load_model", "tensorflow.io.read_file", "tensorflow.io.write_file",
+        "torch.load", "torch.hub.load", "torch.hub.load_state_dict_from_url", "torch.storage._load_from_bytes", "torch.jit.load", "torch._C._jit_load", "torch.serialization.load", "numpy.load", "numpy.testing._private.utils.runstring", "numpy.lib.npyio.load", "numpy.lib._npyio_impl.load", "numpy.f2py.crackfortran.getlincoef",
+        "operator.attrgetter", "operator.methodcaller", "operator.itemgetter", "functools.reduce", "functools.partial", "_operator.attrgetter", "_operator.methodcaller", "joblib.load", "joblib.numpy_pickle.load", "pandas.read_pickle", "pandas.io.pickle.read_pickle", "keras.models.load_model", "tensorflow.io.read_file", "tensorflow.io.write_file",
     ];
     if DANGER_NAMES.contains(&full.as_str()) {
         return Severity::Danger;
     }
-    // What PyTorch's weights_only unpickler and NumPy's reconstruction use: plain data.
-    let safe = full.starts_with("torch._utils._rebuild_")
-        || full.starts_with("torch._tensor._rebuild_")
-        || (module == "torch" && (name.ends_with("Storage") || name == "Size" || name == "device" || name == "dtype" || is_torch_dtype(name)))
-        || matches!(module, "torch.storage" | "torch.serialization") && matches!(name, "UntypedStorage" | "TypedStorage" | "_get_layout")
-        || matches!(full.as_str(), "torch.nn.parameter.Parameter" | "torch.nn.parameter.Buffer" | "collections.OrderedDict" | "collections.defaultdict" | "collections.Counter" | "collections.deque" | "_codecs.encode" | "argparse.Namespace" | "datetime.datetime" | "datetime.date" | "datetime.timedelta" | "copy_reg._reconstructor" | "copyreg._reconstructor" | "fractions.Fraction" | "decimal.Decimal" | "uuid.UUID" | "enum.Enum")
-        || matches!(module, "numpy.core.multiarray" | "numpy._core.multiarray") && matches!(name, "_reconstruct" | "scalar")
-        || matches!(full.as_str(), "numpy.ndarray" | "numpy.dtype" | "numpy.core.numeric._frombuffer" | "numpy._core.numeric._frombuffer")
-        || module == "numpy" && is_numpy_type(name)
-        || module.starts_with("numpy.dtypes")
-        || module == "torch._utils" && name == "_rebuild_parameter";
-    if safe {
-        return Severity::Info;
-    }
-    const LIBRARIES: &[&str] = &["torch", "numpy", "sklearn", "scipy", "pandas", "xgboost", "lightgbm", "catboost", "joblib", "transformers", "tokenizers", "sentencepiece", "timm", "torchvision", "torchaudio", "diffusers", "peft", "accelerate", "lightning", "pytorch_lightning", "fairseq", "omegaconf", "typing", "_collections_abc", "collections", "statsmodels", "tensorflow", "keras", "jax", "flax", "optax", "ultralytics", "gensim", "spacy", "fastai", "einops", "re", "_sre", "math", "random", "_random"];
-    if LIBRARIES.contains(&top) {
+    if known_plain(module, name) || known_globals::KNOWN_CLASSES.iter().any(|(m, names)| *m == module && names.split(' ').any(|n| n == name)) {
         return Severity::Info;
     }
     Severity::Review
 }
 
+/// What PyTorch's weights_only unpickler, NumPy's and pandas' reconstruction and the usual
+/// training checkpoints name: plain data, by exact name.
+fn known_plain(module: &str, name: &str) -> bool {
+    match module {
+        "torch" => is_torch_storage(name) || is_torch_dtype(name) || matches!(name, "Size" | "device" | "dtype" | "Tensor" | "Generator" | "strided" | "sparse_coo" | "per_tensor_affine" | "per_channel_affine" | "contiguous_format" | "channels_last"),
+        "torch.cuda" => is_torch_storage(name),
+        "torch._utils" => matches!(
+            name,
+            "_rebuild_tensor" | "_rebuild_tensor_v2" | "_rebuild_tensor_v3" | "_rebuild_parameter" | "_rebuild_parameter_with_state" | "_rebuild_sparse_tensor" | "_rebuild_sparse_csr_tensor" | "_rebuild_nested_tensor" | "_rebuild_qtensor" | "_rebuild_meta_tensor_no_storage" | "_rebuild_device_tensor_from_numpy" | "_rebuild_device_tensor_from_cpu_tensor" | "_rebuild_wrapper_subclass" | "_rebuild_xla_tensor" | "_rebuild_mlc_tensor"
+        ),
+        "torch._tensor" => matches!(name, "_rebuild_from_type" | "_rebuild_from_type_v2"),
+        "torch.jit._pickle" => matches!(name, "build_intlist" | "build_tensorlist" | "build_doublelist" | "build_boollist" | "build_tensor_from_id" | "restore_type_tag"),
+        "torch.storage" => matches!(name, "UntypedStorage" | "TypedStorage" | "_get_layout"),
+        "torch.serialization" => name == "_get_layout",
+        "torch.nn.parameter" => matches!(name, "Parameter" | "Buffer"),
+        "collections" => matches!(name, "OrderedDict" | "defaultdict" | "Counter" | "deque"),
+        "_codecs" => name == "encode",
+        "argparse" => name == "Namespace",
+        "datetime" => matches!(name, "datetime" | "date" | "time" | "timedelta" | "timezone"),
+        "copy_reg" | "copyreg" => matches!(name, "_reconstructor" | "__newobj__"),
+        "fractions" => name == "Fraction",
+        "decimal" => name == "Decimal",
+        "uuid" => name == "UUID",
+        "enum" => name == "Enum",
+        "re" => matches!(name, "_compile" | "RegexFlag"),
+        "typing" => matches!(name, "Any" | "Dict" | "List" | "Optional" | "Tuple" | "Union"),
+        "numpy.core.multiarray" | "numpy._core.multiarray" => matches!(name, "_reconstruct" | "scalar"),
+        "numpy.core.numeric" | "numpy._core.numeric" => name == "_frombuffer",
+        "numpy" => is_numpy_type(name),
+        "numpy.dtypes" => name.ends_with("DType"),
+        "numpy.random._pickle" => matches!(name, "__randomstate_ctor" | "__bit_generator_ctor" | "__generator_ctor"),
+        "numpy.random._mt19937" => name == "MT19937",
+        "numpy.random._pcg64" => name == "PCG64",
+        "numpy.ma.core" => matches!(name, "_mareconstruct" | "MaskedArray"),
+        "scipy.sparse._csr" | "scipy.sparse.csr" => matches!(name, "csr_matrix" | "csr_array"),
+        "scipy.sparse._csc" | "scipy.sparse.csc" => matches!(name, "csc_matrix" | "csc_array"),
+        "scipy.sparse._coo" | "scipy.sparse.coo" => matches!(name, "coo_matrix" | "coo_array"),
+        "pandas.core.frame" => name == "DataFrame",
+        "pandas.core.series" => name == "Series",
+        "pandas.core.internals.managers" => matches!(name, "BlockManager" | "SingleBlockManager"),
+        "pandas._libs.internals" => name == "_unpickle_block",
+        "pandas.core.indexes.base" => matches!(name, "Index" | "_new_Index"),
+        "pandas.core.indexes.range" => name == "RangeIndex",
+        "omegaconf.dictconfig" => name == "DictConfig",
+        "omegaconf.listconfig" => name == "ListConfig",
+        "omegaconf.base" => matches!(name, "ContainerMetadata" | "Metadata"),
+        "omegaconf.nodes" => matches!(name, "AnyNode" | "StringNode" | "IntegerNode" | "FloatNode" | "BooleanNode"),
+        "transformers.training_args" => matches!(name, "TrainingArguments" | "OptimizerNames"),
+        "transformers.trainer_utils" => matches!(name, "IntervalStrategy" | "HubStrategy" | "SchedulerType" | "SaveStrategy" | "FSDPOption"),
+        "accelerate.utils.dataclasses" => matches!(name, "DistributedType" | "DeepSpeedPlugin"),
+        "accelerate.state" => name == "PartialState",
+        "pytorch_lightning.callbacks.model_checkpoint" | "lightning.pytorch.callbacks.model_checkpoint" => name == "ModelCheckpoint",
+        "pytorch_lightning.utilities.parsing" | "lightning.pytorch.utilities.parsing" | "lightning_fabric.utilities.data" | "lightning.fabric.utilities.data" => name == "AttributeDict",
+        "xgboost.core" => name == "Booster",
+        "xgboost.sklearn" => matches!(name, "XGBClassifier" | "XGBRegressor" | "XGBRanker" | "XGBRFClassifier" | "XGBRFRegressor"),
+        "lightgbm.basic" => name == "Booster",
+        "lightgbm.sklearn" => matches!(name, "LGBMClassifier" | "LGBMRegressor" | "LGBMRanker"),
+        "catboost.core" => matches!(name, "CatBoost" | "CatBoostClassifier" | "CatBoostRegressor" | "CatBoostRanker"),
+        _ => false,
+    }
+}
+
+fn is_torch_storage(name: &str) -> bool {
+    matches!(
+        name,
+        "FloatStorage" | "DoubleStorage" | "HalfStorage" | "BFloat16Storage" | "LongStorage" | "IntStorage" | "ShortStorage" | "CharStorage" | "ByteStorage" | "BoolStorage" | "ComplexFloatStorage" | "ComplexDoubleStorage" | "QInt8Storage" | "QUInt8Storage" | "QInt32Storage" | "QUInt4x2Storage" | "QUInt2x4Storage" | "UntypedStorage" | "TypedStorage"
+    )
+}
+
 fn is_torch_dtype(name: &str) -> bool {
-    matches!(name, "float32" | "float" | "float64" | "double" | "float16" | "half" | "bfloat16" | "int8" | "uint8" | "int16" | "short" | "int32" | "int" | "int64" | "long" | "bool" | "complex64" | "complex128" | "float8_e4m3fn" | "float8_e5m2" | "qint8" | "quint8" | "qint32" | "uint16" | "uint32" | "uint64")
+    matches!(
+        name,
+        "float32" | "float" | "float64" | "double" | "float16" | "half" | "bfloat16" | "int8" | "uint8" | "int16" | "short" | "int32" | "int" | "int64" | "long" | "bool" | "complex32" | "complex64" | "complex128" | "float8_e4m3fn" | "float8_e4m3fnuz" | "float8_e5m2" | "float8_e5m2fnuz" | "qint8" | "quint8" | "qint32" | "quint4x2" | "quint2x4" | "uint16" | "uint32" | "uint64"
+    )
 }
 
 fn is_numpy_type(name: &str) -> bool {
-    matches!(name, "dtype" | "ndarray" | "float16" | "float32" | "float64" | "int8" | "int16" | "int32" | "int64" | "uint8" | "uint16" | "uint32" | "uint64" | "bool_" | "complex64" | "complex128" | "str_" | "bytes_" | "object_")
-}
-
-/// One import seen in a pickle.
-#[derive(Clone, Debug, PartialEq)]
-pub struct Import {
-    pub module: String,
-    pub name: String,
-    pub count: usize,
-}
-
-/// What walking a pickle stream found.
-#[derive(Default, Debug)]
-pub struct PickleScan {
-    pub imports: Vec<Import>,
-    /// Calls made while loading (REDUCE, BUILD, INST, OBJ, NEWOBJ …).
-    pub calls: usize,
-    pub pickles: usize,
-    pub protocol: u8,
-    /// Set when the stream could not be walked to its end.
-    pub error: Option<String>,
-}
-
-impl PickleScan {
-    fn add(&mut self, module: &str, name: &str) {
-        match self.imports.iter_mut().find(|i| i.module == module && i.name == name) {
-            Some(i) => i.count += 1,
-            None => self.imports.push(Import { module: module.into(), name: name.into(), count: 1 }),
-        }
-    }
-}
-
-/// Walk the pickle(s) in `bytes` from `start`: every opcode, none executed. After a STOP it goes
-/// on while another pickle follows (legacy `torch.save` writes several in a row, then raw data).
-pub fn scan_pickle(bytes: &[u8], start: usize) -> PickleScan {
-    let mut out = PickleScan::default();
-    let mut pos = start;
-    // Strings recently pushed (for STACK_GLOBAL) and the memo (strings only).
-    let mut strings: Vec<Option<String>> = Vec::new();
-    let mut memo: std::collections::HashMap<u64, Option<String>> = std::collections::HashMap::new();
-    let line = |pos: &mut usize| -> Option<String> {
-        let rest = bytes.get(*pos..)?;
-        let n = rest.iter().position(|&b| b == b'\n')?;
-        let s = String::from_utf8_lossy(&rest[..n]).trim_end_matches('\r').to_string();
-        *pos += n + 1;
-        Some(s)
-    };
-    let take = |pos: &mut usize, n: u64| -> Option<&[u8]> {
-        let end = pos.checked_add(usize::try_from(n).ok()?)?;
-        let s = bytes.get(*pos..end)?;
-        *pos = end;
-        Some(s)
-    };
-    let le = |s: &[u8]| -> u64 { s.iter().rev().fold(0u64, |a, &b| (a << 8) | b as u64) };
-    loop {
-        let Some(&op) = bytes.get(pos) else {
-            if out.pickles == 0 {
-                out.error = Some("the pickle ends early".into());
-            }
-            return out;
-        };
-        pos += 1;
-        let mut pushed: Option<Option<String>> = None;
-        let ok: Option<()> = (|| {
-            match op {
-                b'.' => {
-                    out.pickles += 1;
-                }
-                // No argument.
-                b'(' | b'0' | b'1' | b'2' | b'N' | b'a' | b'e' | b'd' | b'}' | b']' | b')' | b'l' | b's' | b'u' | b't' | 0x85 | 0x86 | 0x87 | 0x88 | 0x89 | 0x8f | 0x90 | 0x91 | 0x97 | 0x98 | b'Q' => {}
-                b'R' | b'b' | b'o' | 0x81 | 0x92 => out.calls += 1,
-                0x94 => {
-                    let k = memo.len() as u64;
-                    memo.insert(k, strings.last().cloned().flatten());
-                }
-                0x93 => {
-                    let n = strings.len();
-                    let name = strings.get(n.wrapping_sub(1)).cloned().flatten();
-                    let module = strings.get(n.wrapping_sub(2)).cloned().flatten();
-                    match (module, name) {
-                        (Some(m), Some(nm)) => out.add(&m, &nm),
-                        _ => out.add("?", "? (STACK_GLOBAL with names built at load time)"),
-                    }
-                }
-                b'c' => {
-                    let m = line(&mut pos)?;
-                    let n = line(&mut pos)?;
-                    out.add(&m, &n);
-                }
-                b'i' => {
-                    let m = line(&mut pos)?;
-                    let n = line(&mut pos)?;
-                    out.add(&m, &n);
-                    out.calls += 1;
-                }
-                b'I' | b'L' | b'F' | b'P' => {
-                    line(&mut pos)?;
-                }
-                b'S' => {
-                    let s = line(&mut pos)?;
-                    pushed = Some(Some(s.trim_matches(|c| c == '\'' || c == '"').to_string()));
-                }
-                b'V' => pushed = Some(Some(line(&mut pos)?)),
-                b'g' => {
-                    let k: u64 = line(&mut pos)?.trim().parse().ok()?;
-                    pushed = Some(memo.get(&k).cloned().flatten());
-                }
-                b'p' => {
-                    let k: u64 = line(&mut pos)?.trim().parse().ok()?;
-                    memo.insert(k, strings.last().cloned().flatten());
-                }
-                b'J' => {
-                    take(&mut pos, 4)?;
-                }
-                b'K' | 0x82 => {
-                    take(&mut pos, 1)?;
-                }
-                b'M' | 0x83 => {
-                    take(&mut pos, 2)?;
-                }
-                0x84 => {
-                    take(&mut pos, 4)?;
-                }
-                b'G' | 0x95 => {
-                    take(&mut pos, 8)?;
-                }
-                0x80 => {
-                    out.protocol = out.protocol.max(*take(&mut pos, 1)?.first()?);
-                }
-                b'h' => {
-                    let k = le(take(&mut pos, 1)?);
-                    pushed = Some(memo.get(&k).cloned().flatten());
-                }
-                b'j' => {
-                    let k = le(take(&mut pos, 4)?);
-                    pushed = Some(memo.get(&k).cloned().flatten());
-                }
-                b'q' => {
-                    let k = le(take(&mut pos, 1)?);
-                    memo.insert(k, strings.last().cloned().flatten());
-                }
-                b'r' => {
-                    let k = le(take(&mut pos, 4)?);
-                    memo.insert(k, strings.last().cloned().flatten());
-                }
-                b'T' | b'X' | b'B' | 0x8b => {
-                    let n = le(take(&mut pos, 4)?);
-                    let s = take(&mut pos, n)?;
-                    if matches!(op, b'T' | b'X') {
-                        pushed = Some(Some(String::from_utf8_lossy(s).into_owned()));
-                    }
-                }
-                b'U' | b'C' | 0x8c | 0x8a => {
-                    let n = le(take(&mut pos, 1)?);
-                    let s = take(&mut pos, n)?;
-                    if matches!(op, b'U' | 0x8c) {
-                        pushed = Some(Some(String::from_utf8_lossy(s).into_owned()));
-                    }
-                }
-                0x8d | 0x8e | 0x96 => {
-                    let n = le(take(&mut pos, 8)?);
-                    let s = take(&mut pos, n)?;
-                    if op == 0x8d {
-                        pushed = Some(Some(String::from_utf8_lossy(s).into_owned()));
-                    }
-                }
-                _ => return None,
-            }
-            Some(())
-        })();
-        if ok.is_none() {
-            out.error = Some(format!("unknown or cut opcode 0x{op:02x} at byte {}", pos - 1));
-            return out;
-        }
-        // Anything that is not a string push ends a run of strings for STACK_GLOBAL, except the
-        // memo writes that sit between them.
-        match pushed {
-            Some(s) => strings.push(s),
-            None if matches!(op, 0x94 | b'p' | b'q' | b'r' | 0x95 | 0x80) => {}
-            None => strings.push(None),
-        }
-        if strings.len() > 64 {
-            strings.drain(..32);
-        }
-        if op == b'.' {
-            // Another pickle follows only if it starts with PROTO.
-            if bytes.get(pos) != Some(&0x80) {
-                return out;
-            }
-        }
-    }
+    matches!(name, "dtype" | "ndarray" | "float16" | "float32" | "float64" | "int8" | "int16" | "int32" | "int64" | "uint8" | "uint16" | "uint32" | "uint64" | "bool" | "bool_" | "complex64" | "complex128" | "str_" | "bytes_" | "object_" | "void" | "datetime64" | "timedelta64")
 }
 
 /// One finding.
@@ -330,100 +227,415 @@ pub fn files_of(path: &Path) -> (PathBuf, Vec<PathBuf>) {
     (root, out)
 }
 
-const PICKLE_EXT: &[&str] = &["pkl", "pickle", "joblib", "bin", "pt", "pth", "ckpt", "dat", "sav", "model", "p", "pk", "tar"];
+/// Everything a scan reads in a folder: deeper than `files_of` (which is what gets fingerprinted
+/// and shown), with hidden files, and whether anything was left out.
+fn files_to_scan(dir: &Path) -> (Vec<PathBuf>, bool) {
+    const MAX_FILES: usize = 20_000;
+    const MAX_DEPTH: usize = 16;
+    let (mut out, mut missed) = (Vec::new(), false);
+    let mut seen = std::collections::HashSet::new();
+    let mut todo = vec![(dir.to_path_buf(), 0usize)];
+    while let Some((d, depth)) = todo.pop() {
+        // Linked folders are followed once, so a loop of links ends.
+        if d.canonicalize().is_ok_and(|c| !seen.insert(c)) {
+            continue;
+        }
+        let Ok(rd) = std::fs::read_dir(&d) else {
+            missed = true;
+            continue;
+        };
+        for p in rd.flatten().map(|e| e.path()) {
+            let name = p.file_name().and_then(|n| n.to_str()).unwrap_or("");
+            if p.is_dir() {
+                // Version control and download bookkeeping, not part of the model.
+                if matches!(name, ".git" | ".cache" | ".huggingface") {
+                    continue;
+                }
+                if depth >= MAX_DEPTH {
+                    missed = true;
+                } else {
+                    todo.push((p, depth + 1));
+                }
+            } else if out.len() >= MAX_FILES {
+                return (out, true);
+            } else if name != ".DS_Store" {
+                out.push(p);
+            }
+        }
+    }
+    out.sort();
+    (out, missed)
+}
+
+/// Names that say "this is a pickle".
+const PICKLE_EXT: &[&str] = &["pkl", "pickle", "joblib"];
+/// Names pickles usually have, though other formats use them too.
+const CHECKPOINT_EXT: &[&str] = &["pt", "pth", "ckpt", "pk", "p", "pt2", "ptl"];
+/// Names under which pickles are found among many other things.
+const MAYBE_PICKLE_EXT: &[&str] = &["bin", "dat", "data", "sav", "model", "tar", "npy", "npz", "npe", "th", "t7", "weights", "params", "pdparams", "pdopt", "pdiparams", "states", ""];
 const SCRIPT_EXT: &[&str] = &["sh", "bash", "zsh", "bat", "cmd", "ps1", "exe", "dll", "so", "dylib", "jar", "js", "rb", "pl", "vbs", "msi", "app", "command"];
+
+/// Archives inside archives are opened this deep.
+const MAX_NESTING: usize = 4;
+/// Bytes decompressed for one scan.
+const MAX_INFLATED: usize = 2 << 30;
+/// Compressed files that do not look like pickles by name are only checked up to this size.
+const MAX_CASUAL: usize = 64 << 20;
+
+fn extension(lower: &str) -> &str {
+    lower.rsplit(['/', '\\']).next().unwrap_or("").rsplit_once('.').map_or("", |(_, e)| e)
+}
+
+/// What a scan collects.
+#[derive(Default)]
+struct Scan {
+    findings: Vec<Finding>,
+    imports: Vec<Json>,
+    pickles: usize,
+    notes: Vec<String>,
+    inflated: usize,
+}
+
+impl Scan {
+    fn push(&mut self, severity: Severity, file: &str, kind: &'static str, what: impl Into<String>) {
+        self.findings.push(Finding { severity, file: file.to_string(), kind, what: what.into() });
+    }
+
+    fn unread(&mut self, file: &str, why: &str) {
+        self.push(Severity::Review, file, "pickle", format!("{why}; its contents were not checked"));
+    }
+
+    fn add_pickle(&mut self, file: &str, mut scan: PickleScan) {
+        self.pickles += 1;
+        if scan.error.is_some() {
+            // Past the point where the walk is certain, names no Python import could have are noise.
+            scan.imports.retain(|i| i.module == "?" || (plain_name(&i.module) && plain_name(&i.name)));
+        }
+        let rated: Vec<(Severity, &Import)> = scan.imports.iter().map(|i| (classify(&i.module, &i.name), i)).collect();
+        for (sev, i) in &rated {
+            self.imports.push(obj! { "file" => file.to_string(), "module" => i.module.clone(), "name" => i.name.clone(), "count" => i.count as i64, "severity" => sev.word() });
+        }
+        for (_, i) in rated.iter().filter(|(s, _)| *s == Severity::Danger).take(50) {
+            self.push(Severity::Danger, file, "pickle", format!("imports {}.{} — loading this file with pickle/torch.load runs it", i.module, i.name));
+        }
+        let unknown: Vec<String> = rated.iter().filter(|(s, _)| *s == Severity::Review).map(|(_, i)| format!("{}.{}", i.module, i.name)).collect();
+        if !unknown.is_empty() {
+            self.push(Severity::Review, file, "pickle", format!("imports code that is not on the known-safe lists: {}", unknown.iter().take(6).cloned().collect::<Vec<_>>().join(", ")));
+        }
+        if let Some(e) = &scan.error {
+            self.push(Severity::Review, file, "pickle", format!("could not be read to the end ({e}); what follows was not checked"));
+        }
+        if scan.error.is_none() && rated.iter().all(|(s, _)| *s == Severity::Info) {
+            self.push(Severity::Info, file, "pickle", format!("pickle with {} imports, all plain data or known library classes ({} calls while loading); torch.load(weights_only=True) would accept the torch ones", scan.imports.len(), scan.calls));
+        }
+    }
+
+    /// Look for pickles in some bytes by their content: directly, or inside a zip, a tar, a
+    /// NumPy array or a compressed file. `blob` is the same bytes when they are a file on disk.
+    fn inspect(&mut self, file: &str, bytes: &[u8], blob: Option<&Blob>, depth: usize, stop: &dyn Fn() -> bool) {
+        if bytes.is_empty() || stop() {
+            return;
+        }
+        let lower = file.to_lowercase();
+        let ext = extension(&lower);
+        // The name says pickle, perhaps before a compression suffix ("model.pkl.gz").
+        let stem = lower.rsplit_once('.').map_or("", |(s, _)| extension(s));
+        let named = PICKLE_EXT.contains(&ext) || CHECKPOINT_EXT.contains(&ext);
+        let stem_named = PICKLE_EXT.contains(&stem) || CHECKPOINT_EXT.contains(&stem);
+
+        if bytes.starts_with(b"\x93NUMPY") {
+            self.npy(file, bytes);
+            return;
+        }
+        let zip_head = bytes.starts_with(b"PK\x03\x04") || bytes.starts_with(b"PK\x05\x06");
+        let opened = match blob {
+            Some(b) if zip_head || has_zip_end(bytes) => Some(Zip::open(b)),
+            None if zip_head || has_zip_end(bytes) => {
+                self.inflated = self.inflated.saturating_add(bytes.len());
+                Some(if self.inflated > MAX_INFLATED { Err(modeldive_core::Error::new("too much nested data")) } else { Zip::open_bytes(file, bytes.to_vec()).map(|(_, z)| z) })
+            }
+            _ => None,
+        };
+        match opened {
+            Some(Ok(zip)) if zip_head || !zip.entries.is_empty() => {
+                if let Some(odd) = &zip.odd {
+                    self.push(Severity::Review, file, "pickle", format!("{odd}; other programs may see different contents than those checked here"));
+                }
+                self.zip(file, bytes, &zip, depth, stop);
+                if zip_head {
+                    return;
+                }
+            }
+            Some(Err(e)) if zip_head => {
+                self.unread(file, &format!("the zip archive could not be read ({e})"));
+                return;
+            }
+            _ => {}
+        }
+        if let Some(members) = tar_members(bytes) {
+            for (name, range) in members {
+                self.member(&format!("{file} › {name}"), &bytes[range], depth, stop);
+            }
+            return;
+        }
+        if let Some(kind) = compression(bytes) {
+            let wanted = named || stem_named;
+            let limit = if wanted { MAX_INFLATED.saturating_sub(self.inflated) } else { MAX_CASUAL };
+            match decompress(kind, bytes, limit) {
+                Ok(inner) if depth < MAX_NESTING => {
+                    self.inflated = self.inflated.saturating_add(inner.len());
+                    self.inspect(&format!("{file} › {kind}"), &inner, None, depth + 1, stop);
+                    // The inner name lost its extension: a file called .pkl or .joblib must hold a pickle.
+                    if wanted && !self.findings.iter().any(|f| f.file.starts_with(&format!("{file} › "))) && !self.imports.iter().any(|i| i.get("file").and_then(Json::as_str).is_some_and(|f| f.starts_with(file))) {
+                        self.unread(file, &format!("{kind}-compressed data that is not a pickle ModelDive can read"));
+                    }
+                    return;
+                }
+                Ok(_) if wanted => return self.unread(file, "too many layers of compression"),
+                Err(e) if wanted => return self.unread(file, &format!("the {kind} data could not be decompressed ({e})")),
+                _ => {}
+            }
+            // Something else that only starts like compressed data: read it as it is.
+        } else if named && bytes.starts_with(b"ZF") {
+            return self.unread(file, "compressed joblib pickle of an old kind; joblib.load runs whatever it imports");
+        }
+
+        let scan = scan_pickle(bytes, 0);
+        let protocol = bytes[0] == 0x80 && bytes.get(1).is_some_and(|&p| p <= 5) && scan.ops > 1;
+        let finished = scan.pickles > 0 && (protocol || !scan.imports.is_empty());
+        // A text file can begin like an import ("cos", "sin" on two lines); one that runs is called.
+        let named = PICKLE_EXT.contains(&ext) || CHECKPOINT_EXT.contains(&ext) || !ext.is_empty() && MAYBE_PICKLE_EXT.contains(&ext);
+        let report = scan.danger() && (scan.calls > 0 || protocol || named)
+            || PICKLE_EXT.contains(&ext)
+            || CHECKPOINT_EXT.contains(&ext) && scan.ops > 0
+            || (MAYBE_PICKLE_EXT.contains(&ext) || depth > 0) && (protocol && scan.ops > 3 || finished || scan.plausible_import() && scan.calls > 0)
+            || finished && scan.error.is_none()
+            || scan.pickles > 0 && scan.plausible_import() && scan.calls > 0;
+        if report {
+            self.add_pickle(file, scan);
+        }
+    }
+
+    /// A member of an archive: pickles by content, and the few other things that can run.
+    fn member(&mut self, file: &str, bytes: &[u8], depth: usize, stop: &dyn Fn() -> bool) {
+        let lower = file.to_lowercase();
+        if lower.ends_with(".py") {
+            self.push(Severity::Review, file, "code", "Python source inside the archive");
+            return;
+        }
+        if lower.ends_with("config.json") {
+            keras_lambda(&String::from_utf8_lossy(bytes), file, &mut self.findings);
+        } else if bytes.starts_with(b"\x89HDF") {
+            keras_lambda(&String::from_utf8_lossy(&bytes[..bytes.len().min(8 << 20)]), file, &mut self.findings);
+        }
+        if depth >= MAX_NESTING && (bytes.starts_with(b"PK") || compression(bytes).is_some() || has_zip_end(bytes) || tar_members(bytes).is_some()) {
+            self.unread(file, "archives nested too deeply");
+            return;
+        }
+        self.inspect(file, bytes, None, depth + 1, stop);
+    }
+
+    fn zip(&mut self, file: &str, bytes: &[u8], zip: &Zip, depth: usize, stop: &dyn Fn() -> bool) {
+        // Inside a PyTorch checkpoint, `data/0`, `data/1` … are raw tensor bytes.
+        let torch = zip.entries.iter().any(|e| e.name == "data.pkl" || e.name.ends_with("/data.pkl"));
+        // Members have their own bytes; when they need more than the archive holds, some overlap.
+        let mut left = bytes.len() as u64;
+        for e in &zip.entries {
+            if stop() {
+                return;
+            }
+            let Some(rest) = left.checked_sub(e.compressed) else {
+                self.unread(file, "the zip archive has overlapping members, not all of which were read");
+                return;
+            };
+            left = rest;
+            if e.size == 0 && e.compressed == 0 {
+                continue;
+            }
+            let name = format!("{file} › {}", e.name);
+            let data = match self.entry_bytes(e, bytes) {
+                Ok(d) => d,
+                Err(why) => {
+                    self.unread(&name, &format!("the archive member could not be read ({why})"));
+                    continue;
+                }
+            };
+            if torch && is_tensor_name(&e.name) {
+                // Never unpickled by PyTorch; only a whole, well-formed pickle is worth a word.
+                let scan = pickle_walk::walk_pickle(&data, 0);
+                if scan.pickles > 0 && scan.error.is_none() && !scan.imports.is_empty() || scan.pickles > 0 && scan.danger() {
+                    self.add_pickle(&name, scan);
+                }
+                continue;
+            }
+            self.member(&name, &data, depth, stop);
+        }
+    }
+
+    /// A zip member's bytes: borrowed when stored, inflated within the scan's budget otherwise.
+    fn entry_bytes<'a>(&mut self, e: &Entry, zip: &'a [u8]) -> Result<std::borrow::Cow<'a, [u8]>, String> {
+        let raw = e.raw(zip).map_err(|e| e.to_string())?;
+        match e.method {
+            0 if e.compressed == e.size => Ok(raw.into()),
+            0 => Err("its two stored sizes differ".into()),
+            8 => {
+                let size = usize::try_from(e.size).unwrap_or(usize::MAX);
+                if self.inflated.saturating_add(size) > MAX_INFLATED {
+                    return Err(format!("the archive expands past {} GB", MAX_INFLATED >> 30));
+                }
+                self.inflated += size;
+                let out = modeldive_core::readers::inflate::inflate_max(raw, size, size).map_err(|e| e.to_string())?;
+                if out.len() != size {
+                    return Err("it is not the size the archive says".into());
+                }
+                Ok(out.into())
+            }
+            m => Err(format!("zip compression method {m} is not supported")),
+        }
+    }
+
+    /// A NumPy array: object arrays are pickles after the header.
+    fn npy(&mut self, file: &str, bytes: &[u8]) {
+        let header = match (bytes.get(6), bytes.get(8..12)) {
+            (Some(1), Some(n)) => Some((10, u16::from_le_bytes([n[0], n[1]]) as usize)),
+            (Some(2 | 3), Some(n)) => Some((12, u32::from_le_bytes([n[0], n[1], n[2], n[3]]) as usize)),
+            _ => None,
+        };
+        let Some((start, text)) = header.and_then(|(at, n)| Some((at + n, bytes.get(at..at.checked_add(n)?)?))) else {
+            return self.unread(file, "NumPy array with a damaged header");
+        };
+        if npy_holds_objects(&String::from_utf8_lossy(text)) {
+            self.push(Severity::Review, file, "pickle", "NumPy object array: its values are a pickle (numpy.load needs allow_pickle=True)");
+            self.add_pickle(file, scan_pickle(bytes, start));
+        }
+    }
+}
+
+fn plain_name(s: &str) -> bool {
+    !s.is_empty() && s.chars().all(|c| c.is_alphanumeric() || c == '_' || c == '.')
+}
+
+/// `…/data/12`: a tensor's bytes in a PyTorch checkpoint.
+fn is_tensor_name(name: &str) -> bool {
+    name.rsplit_once('/').is_some_and(|(dir, n)| (dir == "data" || dir.ends_with("/data")) && !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))
+}
+
+/// A zip's end record in the last 64 KB: zips are found from their end, whatever is in front.
+fn has_zip_end(bytes: &[u8]) -> bool {
+    bytes[bytes.len().saturating_sub(65_557)..].windows(4).any(|w| w == b"PK\x05\x06")
+}
+
+/// True unless every type in the header's `descr` is certainly not `object`. The header is a
+/// Python literal, so a type written with escapes counts as an object.
+fn npy_holds_objects(header: &str) -> bool {
+    if header.contains('\\') || !header.contains("descr") {
+        return true;
+    }
+    header.split(['\'', '"']).skip(1).step_by(2).any(|quoted| {
+        let t = quoted.trim().trim_start_matches(['<', '>', '|', '=']);
+        t.starts_with("object") || t.strip_prefix('O').is_some_and(|n| n.bytes().all(|b| b.is_ascii_digit()))
+    })
+}
+
+/// The compressed formats joblib, pandas and plain `.gz` files use.
+fn compression(b: &[u8]) -> Option<&'static str> {
+    use modeldive_core::codec::{bzip2, xz};
+    Some(match b {
+        _ if b.starts_with(&[0x1f, 0x8b, 8]) => "gzip",
+        _ if bzip2::sniff(b) => "bzip2",
+        _ if xz::sniff_xz(b) => "xz",
+        _ if b.starts_with(&[0x28, 0xb5, 0x2f, 0xfd]) => "zstd",
+        _ if b.starts_with(&[0x04, 0x22, 0x4d, 0x18]) => "lz4",
+        [0x78, f, ..] if (0x7800 + *f as u32).is_multiple_of(31) && f & 0x20 == 0 => "zlib",
+        _ if xz::sniff_lzma(b) => "lzma",
+        _ => return None,
+    })
+}
+
+fn decompress(kind: &str, b: &[u8], limit: usize) -> modeldive_core::Result<Vec<u8>> {
+    use modeldive_core::codec::{bzip2, xz, zstd};
+    use modeldive_core::datasets::compress;
+    match kind {
+        "gzip" => compress::gzip_max(b, 0, limit),
+        "bzip2" => bzip2::decompress(b, limit),
+        "xz" => xz::decompress_xz(b, limit),
+        "lzma" => xz::decompress_lzma(b, limit),
+        "zstd" => zstd::decompress(b, limit),
+        "lz4" => compress::lz4_frame_max(b, limit),
+        _ => modeldive_core::readers::inflate::inflate_max(&b[2..], 0, limit),
+    }
+}
+
+/// The regular files of a tar archive (name, byte range); None when it is not one.
+fn tar_members(b: &[u8]) -> Option<Vec<(String, std::ops::Range<usize>)>> {
+    let octal = |f: &[u8]| usize::from_str_radix(std::str::from_utf8(f).ok()?.trim_matches(['\0', ' ']), 8).ok();
+    if b.get(257..262)? != b"ustar" {
+        return None;
+    }
+    let mut out = Vec::new();
+    let mut at = 0usize;
+    while let Some(h) = b.get(at..at.saturating_add(512)) {
+        if h.iter().all(|&x| x == 0) || out.len() >= 100_000 {
+            break;
+        }
+        let start = at + 512;
+        // A header that cannot be read: the rest is looked at as one piece.
+        let end = octal(&h[124..136]).and_then(|n| start.checked_add(n)).filter(|&e| e <= b.len()).unwrap_or(b.len());
+        if matches!(h[156], b'0' | 0 | b'7') {
+            let name = String::from_utf8_lossy(h[..100].split(|&c| c == 0).next().unwrap_or(&[])).into_owned();
+            out.push((name, start..end));
+        }
+        at = end.div_ceil(512).checked_mul(512)?;
+    }
+    Some(out)
+}
 
 /// Scan a model's files. `extra` is the opened model's own metadata (GGUF chat templates live
 /// there). `stop` is polled between files.
 pub fn scan(path: &Path, extra: Option<&Json>, stop: &dyn Fn() -> bool) -> Json {
-    let (root, files) = files_of(path);
-    let mut findings: Vec<Finding> = Vec::new();
-    let mut imports: Vec<Json> = Vec::new();
+    let (root, mut files) = files_of(path);
+    let mut s = Scan::default();
+    if path.is_dir() {
+        let (all, missed) = files_to_scan(path);
+        files = all;
+        if missed {
+            s.push(Severity::Review, "", "folder", "the folder has too many files, too many levels or parts that cannot be opened: not every file was checked");
+        }
+    }
     let mut scanned = 0usize;
-    let mut pickles = 0usize;
-    let mut notes: Vec<String> = Vec::new();
     for p in &files {
         if stop() {
-            notes.push("stopped before every file was read".into());
+            s.push(Severity::Review, "", "folder", "stopped before every file was read");
             break;
         }
         let name = p.file_name().and_then(|n| n.to_str()).unwrap_or("").to_string();
         let lower = name.to_lowercase();
-        let ext = lower.rsplit('.').next().filter(|e| *e != lower).unwrap_or("").to_string();
+        let ext = extension(&lower).to_string();
         let file = rel(&root, p);
         let size = std::fs::metadata(p).map(|m| m.len()).unwrap_or(0);
         scanned += 1;
-        let mut add_pickle = |findings: &mut Vec<Finding>, imports: &mut Vec<Json>, where_: &str, scan: PickleScan| {
-            pickles += 1;
-            let mut worst = Severity::Info;
-            for i in &scan.imports {
-                let sev = if i.module == "?" { Severity::Review } else { classify(&i.module, &i.name) };
-                worst = worst.max(sev);
-                imports.push(obj! { "file" => where_.to_string(), "module" => i.module.clone(), "name" => i.name.clone(), "count" => i.count as i64, "severity" => sev.word() });
-                if sev == Severity::Danger {
-                    findings.push(Finding { severity: sev, file: where_.to_string(), kind: "pickle", what: format!("imports {}.{} — loading this file with pickle/torch.load runs it", i.module, i.name) });
-                }
-            }
-            let unknown: Vec<String> = scan.imports.iter().filter(|i| i.module == "?" || classify(&i.module, &i.name) == Severity::Review).map(|i| format!("{}.{}", i.module, i.name)).collect();
-            if !unknown.is_empty() {
-                findings.push(Finding { severity: Severity::Review, file: where_.to_string(), kind: "pickle", what: format!("imports code that is not on the known-safe lists: {}", unknown.iter().take(6).cloned().collect::<Vec<_>>().join(", ")) });
-            }
-            if let Some(e) = &scan.error {
-                findings.push(Finding { severity: Severity::Review, file: where_.to_string(), kind: "pickle", what: format!("could not be read to the end ({e}); what follows was not checked") });
-            }
-            if worst == Severity::Info && scan.error.is_none() {
-                findings.push(Finding { severity: Severity::Info, file: where_.to_string(), kind: "pickle", what: format!("pickle with {} imports, all plain data or known library classes ({} calls while loading); torch.load(weights_only=True) would accept the torch ones", scan.imports.len(), scan.calls) });
+        // Mapped, not read: a pickle in front of 50 GB of tensors costs only the pickle.
+        let map = match modeldive_core::map::Mapping::open(p) {
+            Ok(m) => m,
+            Err(_) if std::fs::metadata(p).is_ok_and(|m| m.is_file() && m.len() == 0) => continue,
+            Err(e) => {
+                s.unread(&file, &format!("the file could not be opened ({e})"));
+                continue;
             }
         };
-        let head = read_head(p, 16);
-        if head.starts_with(b"PK\x03\x04") {
-            // Zips: PyTorch checkpoints (…/data.pkl), .keras (config.json), .npz.
-            if let Ok(blob) = modeldive_core::blob::Blob::open(p) {
-                if let Ok(zip) = modeldive_core::readers::zip::Zip::open(&blob) {
-                    for e in &zip.entries {
-                        let en = e.name.to_lowercase();
-                        if en.ends_with(".pkl") || en.ends_with("/data") && ext == "pt" {
-                            match e.read_all(&blob) {
-                                Ok(bytes) => add_pickle(&mut findings, &mut imports, &format!("{file} › {}", e.name), scan_pickle(&bytes, 0)),
-                                Err(err) => findings.push(Finding { severity: Severity::Review, file: file.clone(), kind: "pickle", what: format!("{} could not be read: {err}", e.name) }),
-                            }
-                        } else if en.ends_with(".npy") {
-                            if let Ok(bytes) = e.read_all(&blob) {
-                                npy(&bytes, &format!("{file} › {}", e.name), &mut findings, &mut |f, i, w, s| add_pickle(f, i, w, s), &mut imports);
-                            }
-                        } else if ext == "keras" && en == "config.json" {
-                            if let Ok(bytes) = e.read_all(&blob) {
-                                keras_lambda(&String::from_utf8_lossy(&bytes), &file, &mut findings);
-                            }
-                        } else if en.ends_with(".py") {
-                            findings.push(Finding { severity: Severity::Review, file: format!("{file} › {}", e.name), kind: "code", what: "Python source inside the archive".into() });
-                        }
-                    }
-                }
-            }
-        } else if head.first() == Some(&0x80) && (PICKLE_EXT.contains(&ext.as_str()) || ext.is_empty()) || matches!(ext.as_str(), "pkl" | "pickle") && !head.is_empty() {
-            let bytes = read_head(p, 256 << 20);
-            let mut s = scan_pickle(&bytes, 0);
-            if bytes.len() as u64 == 256 << 20 && s.error.is_some() && size > bytes.len() as u64 {
-                s.error = None;
-                notes.push(format!("{file}: only the first 256 MB were read"));
-            }
-            add_pickle(&mut findings, &mut imports, &file, s);
-        } else if ext == "joblib" && (head.starts_with(b"ZF") || head.first() == Some(&0x78) || head.starts_with(&[0x1f, 0x8b]) || head.starts_with(&[0xfd, b'7', b'z']) || head.starts_with(b"BZh")) {
-            findings.push(Finding { severity: Severity::Review, file: file.clone(), kind: "pickle", what: "compressed joblib pickle: it was not decompressed, so its imports were not checked; joblib.load runs whatever it imports".into() });
-        } else if head.starts_with(b"\x93NUMPY") {
-            let bytes = read_head(p, 64 << 20);
-            npy(&bytes, &file, &mut findings, &mut |f, i, w, s| add_pickle(f, i, w, s), &mut imports);
-        } else if ext == "safetensors" {
-            safetensors_header(p, size, &file, &mut findings);
-        } else if matches!(ext.as_str(), "h5" | "hdf5" | "keras") && head.starts_with(b"\x89HDF") {
+        s.inspect(&file, map.bytes(), Blob::open(p).ok().as_ref(), 0, stop);
+        let head = &map.bytes()[..map.bytes().len().min(16)];
+        let findings = &mut s.findings;
+        if ext == "safetensors" {
+            safetensors_header(p, size, &file, findings);
+        } else if head.starts_with(b"\x89HDF") {
             // The Keras model config is a JSON string attribute; look for it near both ends.
             let mut text = String::from_utf8_lossy(&read_head(p, 8 << 20)).into_owned();
             if size > 16 << 20 {
                 text.push_str(&String::from_utf8_lossy(&read_at(p, size - (8 << 20), 8 << 20)));
-                notes.push(format!("{file}: the first and last 8 MB were searched for Keras layer configs"));
+                s.notes.push(format!("{file}: the first and last 8 MB were searched for Keras layer configs"));
             }
-            keras_lambda(&text, &file, &mut findings);
+            keras_lambda(&text, &file, findings);
         } else if ext == "py" {
             findings.push(Finding { severity: Severity::Review, file: file.clone(), kind: "code", what: "Python code shipped with the model: transformers runs it when loading with trust_remote_code=True".into() });
         } else if SCRIPT_EXT.contains(&ext.as_str()) || head.starts_with(b"\x7fELF") || head.starts_with(&[0xcf, 0xfa, 0xed, 0xfe]) || head.starts_with(&[0xca, 0xfe, 0xba, 0xbe]) || head.starts_with(b"MZ") {
@@ -435,12 +647,13 @@ pub fn scan(path: &Path, extra: Option<&Json>, stop: &dyn Fn() -> bool) -> Json 
                     let targets: Vec<String> = map.as_object().map(|o| o.iter().map(|(k, v)| format!("{k} → {}", v.as_str().map(String::from).unwrap_or_else(|| v.to_compact()))).collect()).unwrap_or_default();
                     findings.push(Finding { severity: Severity::Review, file: file.clone(), kind: "code", what: format!("auto_map points at custom code ({}): loading with trust_remote_code=True runs it", targets.join("; ")) });
                 }
-                templates(&j, &file, &mut findings);
+                templates(&j, &file, findings);
             } else if lower.ends_with(".jinja") {
-                template_check(&text, &file, &mut findings);
+                template_check(&text, &file, findings);
             }
         }
     }
+    let Scan { mut findings, imports, pickles, notes, .. } = s;
     if let Some(meta) = extra {
         templates(meta, "metadata", &mut findings);
     }
@@ -479,22 +692,18 @@ fn read_at(p: &Path, at: u64, n: usize) -> Vec<u8> {
     out
 }
 
-type AddPickle<'a> = dyn FnMut(&mut Vec<Finding>, &mut Vec<Json>, &str, PickleScan) + 'a;
-
-fn npy(bytes: &[u8], file: &str, findings: &mut Vec<Finding>, add: &mut AddPickle, imports: &mut Vec<Json>) {
-    if bytes.len() < 10 {
-        return;
-    }
-    let major = bytes[6];
-    let (hlen, start) = if major == 1 { (u16::from_le_bytes([bytes[8], bytes[9]]) as usize, 10) } else if bytes.len() >= 12 { (u32::from_le_bytes([bytes[8], bytes[9], bytes[10], bytes[11]]) as usize, 12) } else { return };
-    let header = String::from_utf8_lossy(bytes.get(start..start + hlen).unwrap_or(&[]));
-    if header.contains("'|O'") || header.contains("\"|O\"") {
-        findings.push(Finding { severity: Severity::Review, file: file.into(), kind: "pickle", what: "NumPy object array: its values are a pickle (numpy.load needs allow_pickle=True)".into() });
-        add(findings, imports, file, scan_pickle(bytes, start + hlen));
-    }
-}
-
 fn keras_lambda(text: &str, file: &str, findings: &mut Vec<Finding>) {
+    // JSON may spell any character as \uXXXX: undo that for plain ASCII first.
+    let mut text = std::borrow::Cow::Borrowed(text);
+    if text.contains("\\u00") {
+        for c in 0x20u8..0x7f {
+            for code in [format!("\\u{c:04x}"), format!("\\u{c:04X}")] {
+                if text.contains(&code) {
+                    text = text.replace(&code, &(c as char).to_string()).into();
+                }
+            }
+        }
+    }
     let compact: String = text.chars().filter(|c| !c.is_whitespace()).collect();
     for layer in ["Lambda", "TFOpLambda"] {
         if compact.contains(&format!("\"class_name\":\"{layer}\"")) {
@@ -528,7 +737,7 @@ fn templates(j: &Json, file: &str, findings: &mut Vec<Finding>) {
 }
 
 fn template_check(t: &str, file: &str, findings: &mut Vec<Finding>) {
-    const BAD: &[&str] = &["__class__", "__globals__", "__subclasses__", "__builtins__", "__import__", "__mro__", "__base__", "__init__", "popen", "os.system", "subprocess", "eval(", "exec(", "self._TemplateReference", "cycler.", "joiner.", "namespace.__", "lipsum"];
+    const BAD: &[&str] = &["__class__", "__globals__", "__subclasses__", "__builtins__", "__import__", "__mro__", "__base__", "__init__", "popen", "os.system", "subprocess", "eval(", "exec(", "self._TemplateReference", "cycler.", "joiner.", "namespace.__", "lipsum", "\\x5f", "\\u005f", "__getattribute__", "__dict__"];
     let hits: Vec<&str> = BAD.iter().copied().filter(|b| t.contains(b)).collect();
     if hits.is_empty() {
         findings.push(Finding { severity: Severity::Info, file: file.into(), kind: "template", what: format!("chat template ({} characters) with no reach into Python internals", t.chars().count()) });
@@ -598,5 +807,215 @@ mod tests {
         let s = scan_pickle(p4, 0);
         assert!(s.error.is_none(), "{:?}", s.error);
         assert_eq!((s.imports[0].module.as_str(), s.imports[0].name.as_str()), ("builtins", "eval"));
+    }
+
+    /// The verdict on `bytes` saved as `name` (in a temporary folder of its own).
+    fn verdict(name: &str, bytes: &[u8]) -> String {
+        static N: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+        let dir = std::env::temp_dir().join(format!("md-safety-{}-{}", std::process::id(), N.fetch_add(1, std::sync::atomic::Ordering::Relaxed)));
+        std::fs::create_dir_all(&dir).unwrap();
+        let p = dir.join(name);
+        std::fs::write(&p, bytes).unwrap();
+        let j = scan(&p, None, &|| false);
+        std::fs::remove_dir_all(&dir).unwrap();
+        j.get("verdict").and_then(Json::as_str).unwrap().to_string()
+    }
+
+    fn short(s: &str) -> Vec<u8> {
+        [&[0x8c, s.len() as u8], s.as_bytes()].concat()
+    }
+
+    /// `module.name("id")` with STACK_GLOBAL.
+    fn call(module: &str, name: &str) -> Vec<u8> {
+        [b"\x80\x04".to_vec(), short(module), short(name), b"\x93".to_vec(), short("id"), b"\x85R.".to_vec()].concat()
+    }
+
+    fn state_dict() -> Vec<u8> {
+        b"\x80\x02ccollections\nOrderedDict\nq\x00)Rq\x01X\x01\x00\x00\x00wctorch._utils\n_rebuild_tensor_v2\nq\x02)Rs.".to_vec()
+    }
+
+    /// A stored zip with a correct directory.
+    fn zip(members: &[(&str, &[u8])]) -> Vec<u8> {
+        let (mut out, mut dir) = (Vec::new(), Vec::new());
+        for (name, data) in members {
+            let at = out.len() as u32;
+            let len = (data.len() as u32).to_le_bytes();
+            let sizes = [modeldive_core::readers::zip::crc32(data).to_le_bytes(), len, len].concat();
+            let n = (name.len() as u16).to_le_bytes();
+            out.extend([b"PK\x03\x04\x14\0\0\0\0\0\0\0\0\0", &sizes[..], &n, &[0, 0], name.as_bytes(), data].concat());
+            dir.extend([b"PK\x01\x02\x14\0\x14\0\0\0\0\0\0\0\0\0", &sizes[..], &n, &[0; 12], &at.to_le_bytes(), name.as_bytes()].concat());
+        }
+        let (at, n) = (out.len() as u32, (members.len() as u16).to_le_bytes());
+        out.extend(&dir);
+        out.extend([b"PK\x05\x06\0\0\0\0", &n[..], &n, &(dir.len() as u32).to_le_bytes(), &at.to_le_bytes(), &[0, 0]].concat());
+        out
+    }
+
+    /// zlib with one stored block (the checksum is not what is tested).
+    fn zlib(data: &[u8]) -> Vec<u8> {
+        let n = data.len() as u16;
+        let mut a = (1u32, 0u32);
+        data.iter().for_each(|&b| {
+            a.0 = (a.0 + b as u32) % 65521;
+            a.1 = (a.1 + a.0) % 65521;
+        });
+        [&[0x78, 0x9c, 1], &n.to_le_bytes()[..], &(!n).to_le_bytes(), data, &(a.1 << 16 | a.0).to_be_bytes()].concat()
+    }
+
+    fn npy(descr: &str, data: &[u8]) -> Vec<u8> {
+        let h = format!("{{'descr': {descr}, 'fortran_order': False, 'shape': (1,), }}\n");
+        [b"\x93NUMPY\x01\x00", &(h.len() as u16).to_le_bytes()[..], h.as_bytes(), data].concat()
+    }
+
+    #[test]
+    fn unknown_and_dotted_names_are_never_plain() {
+        for (m, n) in [("random", "_os.system"), ("torch", "os.system"), ("collections", "abc.sys.modules"), ("torch", "os"), ("numpy", "f2py.os"), ("torch.serialization", "os.system"), ("builtins", "eval")] {
+            assert_eq!(classify(m, n), Severity::Danger, "{m}.{n}");
+        }
+        for (m, n) in [("random", "Random"), ("torch._utils", "_import_dotted_name"), ("torch", "compile_me"), ("builtins", "map"), ("collections", "Outer.Inner"), ("sklearn.utils", "anything"), ("?", "?")] {
+            assert_eq!(classify(m, n), Severity::Review, "{m}.{n}");
+        }
+        for (m, n) in [("torch._utils", "_rebuild_parameter"), ("collections", "OrderedDict"), ("numpy.core.multiarray", "_reconstruct"), ("numpy._core.multiarray", "scalar"), ("numpy", "dtype"), ("_codecs", "encode"), ("torch.nn.modules.linear", "Linear"), ("sklearn.ensemble._forest", "RandomForestClassifier"), ("argparse", "Namespace"), ("torch", "bfloat16")] {
+            assert_eq!(classify(m, n), Severity::Info, "{m}.{n}");
+        }
+    }
+
+    #[test]
+    fn ordinary_checkpoints_stay_clean() {
+        let sd = state_dict();
+        assert_eq!(verdict("model.pt", &sd), "clean");
+        assert_eq!(verdict("model.pt", &zip(&[("m/data.pkl", &sd), ("m/byteorder", b"little"), ("m/data/0", &[0x80, 2, 0x43, 9, 9]), ("m/version", b"3\n")])), "clean");
+        // Before PyTorch 1.6: five pickles, then tensor data that is no pickle.
+        let magic = b"\x80\x02\x8a\x0al\xfc\x9cF\xf9 j\xa8P\x19.\x80\x02M\xe9\x03.\x80\x02}q\x00.";
+        let old = [&magic[..], &sd, b"\x80\x02]q\x00.", &[1, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xfe, 0x3f, 0x80]].concat();
+        assert_eq!(verdict("old.pt", &old), "clean");
+        assert_eq!(verdict("a.npy", &npy("'<f4'", &[0; 4])), "clean");
+        assert_eq!(verdict("a.npy", &npy("[('Ox', '<f4')]", &[0; 4])), "clean");
+        assert_eq!(verdict("z.joblib", &zlib(&sd)), "clean");
+        // Text and unrelated binaries under a loose name.
+        assert_eq!(verdict("vocab.bin", b"(hello world\nsome text\n"), "clean");
+        assert_eq!(verdict("tokens.bin", &[7u8; 4096]), "clean");
+    }
+
+    #[test]
+    fn hidden_code_is_found() {
+        let evil = call("random", "_os.system");
+        let second = [&b"\x80\x02\x8a\x0al\xfc\x9cF\xf9 j\xa8P\x19."[..], b"cposix\nsystem\n(S'id'\ntR."].concat();
+        let inner = zip(&[("deep.dat", &evil)]);
+        let memo = [b"\x80\x04".to_vec(), short("posix"), b"\x940".to_vec(), short("system"), b"\x940h\x00h\x01\x93)R.".to_vec()].concat();
+        let cases: Vec<(&str, Vec<u8>)> = vec![
+            ("dotted.pt", evil.clone()),
+            ("proto0.bin", b"cposix\nsystem\np0\n(S'id'\np1\ntp2\nRp3\n.".to_vec()),
+            ("inst.ckpt", b"(S'id'\niposix\nsystem\n.".to_vec()),
+            ("obj.pkl", b"(cposix\nsystem\nS'id'\no.".to_vec()),
+            ("second.pt", second),
+            ("padded.pkl", [&b"N.\0\0\0"[..], &evil].concat()),
+            ("escaped.pkl", b"\x80\x04S'po\\x73ix'\nV\\u0073ystem\n\x93)R.".to_vec()),
+            ("memo.pkl", memo),
+            ("obj.npy", npy("'O'", &evil)),
+            ("field.npy", npy("[('a', '|O8')]", &evil)),
+            ("npz.npz", zip(&[("a.npy", &npy("'O'", &evil))])),
+            ("inside.pt", zip(&[("archive/data.pkl", &state_dict()), ("extra.bin", &evil)])),
+            ("nested.zip", zip(&[("a.zip", &inner)])),
+            ("weights.safetensors", evil.clone()),
+            ("noext", evil.clone()),
+            ("zlib.joblib", zlib(&evil)),
+            // An opcode that does not exist, then the payload.
+            ("broken.pt", b"\x80\x02\xffcposix\nsystem\n(S'id'\ntR.".to_vec()),
+        ];
+        for (name, bytes) in &cases {
+            assert_eq!(verdict(name, bytes), "danger", "{name}");
+        }
+    }
+
+    #[test]
+    fn what_cannot_be_read_is_not_clean() {
+        let sd = state_dict();
+        let mut lost = zip(&[("m/data.pkl", &sd)]);
+        let n = lost.len();
+        lost[n - 22..].fill(0);
+        let nested = (0..6).fold(zip(&[("x.pkl", &sd[..])]), |z, _| zip(&[("n.zip", &z)]));
+        let cases: Vec<(&str, Vec<u8>)> = vec![
+            ("cut.pkl", sd[..sd.len() - 3].to_vec()),
+            ("cut.pt", sd[..sd.len() - 3].to_vec()),
+            ("tail.pkl", [&sd[..], b"\xff\xff"].concat()),
+            ("ext.pkl", b"\x80\x02\x82\x05)R.".to_vec()),
+            ("built.pkl", b"\x80\x04]]\x93.".to_vec()),
+            ("unknown.pkl", call("mypackage", "Thing")),
+            ("lost.pt", lost),
+            ("nested.zip", nested),
+            ("gz.pkl", b"\x1f\x8b\x08\0\0\0\0\0\0\0garbage".to_vec()),
+            ("notapickle.pkl", b"hello".to_vec()),
+            ("header.npy", b"\x93NUMPY\x01\x00\xff\xff{".to_vec()),
+        ];
+        for (name, bytes) in &cases {
+            assert_eq!(verdict(name, bytes), "review", "{name}");
+        }
+    }
+
+    #[test]
+    fn escaped_lambda_layers_and_deep_folders() {
+        let mut f = Vec::new();
+        keras_lambda("{\"class_name\": \"\\u004cambda\"}", "config.json", &mut f);
+        assert!(!f.is_empty());
+        let dir = std::env::temp_dir().join(format!("md-safety-deep-{}", std::process::id()));
+        let deep = dir.join("a/b/c/d/.e");
+        std::fs::create_dir_all(&deep).unwrap();
+        std::fs::write(deep.join("x.pkl"), call("os", "system")).unwrap();
+        let j = scan(&dir, None, &|| false);
+        std::fs::remove_dir_all(&dir).unwrap();
+        assert_eq!(j.get("verdict").and_then(Json::as_str), Some("danger"));
+    }
+
+    #[test]
+    fn lists_of_words_are_not_pickles() {
+        for text in [
+            ".gitattributes\nLICENSE\nchat_template.json\nconfig.json\ngeneration_config.json\nmerges.txt\n",
+            "macos\nlinux\nwindows\n",
+            "cos\nsin\ntan\n",
+            "supported: (macos\nlinux)\nios\nandroid\nRust code\nos\nsys\n",
+        ] {
+            for name in ["files.txt", "README.md", "LICENSE"] {
+                assert_eq!(verdict(name, text.as_bytes()), "clean", "{name}: {text}");
+            }
+        }
+        // A pickle inside something else, under a name that says nothing.
+        let inside = [&b"MZ self-extracting"[..], &call("posix", "system")].concat();
+        assert_eq!(verdict("setup.dat", &inside), "danger");
+        // The same spelling where it does run, after something unreadable: with arguments, with a
+        // value saved earlier, and with the older opcodes.
+        for code in ["cposix\nsystem\n(Vid\ntR.", "cposix\nsystem\ng7\nR.", "(Vid\niposix\nsystem\n.", "(cposix\nsystem\nVid\no."] {
+            let bytes = [&b"\x80\x04N.\xff\xfe raw "[..], code.as_bytes()].concat();
+            assert_eq!(verdict("a.pkl", &bytes), "danger", "{code}");
+            assert_eq!(verdict("notes.txt", code.as_bytes()), if code.contains("g7") { "clean" } else { "danger" }, "{code}");
+        }
+    }
+
+    #[test]
+    fn archives_nested_without_end_are_not_followed() {
+        let tar = |inner: &[u8]| {
+            let mut h = vec![0u8; 512];
+            h[..4].copy_from_slice(b"a.pt");
+            h[100..107].copy_from_slice(b"0000644");
+            h[124..135].copy_from_slice(format!("{:011o}", inner.len()).as_bytes());
+            h[148..156].fill(b' ');
+            h[156] = b'0';
+            h[257..263].copy_from_slice(b"ustar\0");
+            let sum: u32 = h.iter().map(|&b| b as u32).sum();
+            h[148..155].copy_from_slice(format!("{sum:06o}\0").as_bytes());
+            h.extend(inner);
+            h.resize(h.len().next_multiple_of(512) + 1024, 0);
+            h
+        };
+        let evil = call("posix", "system");
+        assert_eq!(verdict("a.tar", &tar(&tar(&evil))), "danger");
+        // Each layer adds 1.5 KB; followed all the way, this is 3000 calls inside each other.
+        let mut deep = evil.clone();
+        for _ in 0..3000 {
+            deep = tar(&deep);
+        }
+        let started = std::time::Instant::now();
+        assert_ne!(verdict("a.tar", &deep), "clean");
+        assert!(started.elapsed().as_secs() < 60);
     }
 }

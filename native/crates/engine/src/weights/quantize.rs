@@ -451,7 +451,7 @@ pub fn run(input: &Input, out: &Path, opts: &Options, progress: &dyn Fn(f64, &st
     }
     let kvs = output_kvs(input, opts)?;
     let decl: Vec<(String, Vec<u64>, u32)> = planned.iter().map(|p| (p.name.clone(), p.dims.clone(), p.to.id())).collect();
-    let tmp = out.with_extension("gguf.part");
+    let tmp = super::output::append(out, ".part");
     let mut w = Writer::create(&tmp, &kvs, &decl)?;
     let total: u64 = planned.iter().map(|p| p.dims.iter().product::<u64>()).sum();
     let mut done = 0u64;

@@ -53,10 +53,7 @@
 
     #[test]
     fn interop_python_cram3_all_codecs_and_features() {
-        let dir = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../.work/closing_bio/fixtures");
-        if !dir.join("expect.json").exists() {
-            return;
-        }
+        let dir = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/bio_data/cram30");
         let expect = crate::Json::parse(&std::fs::read_to_string(dir.join("expect.json")).unwrap()).unwrap();
         let ref_fa = crate::bio::read_fasta(&std::fs::read(dir.join("ref.fa")).unwrap()).unwrap();
         let refs: Vec<(String, String)> = ref_fa.into_iter().map(|r| (r.id, r.seq)).collect();
@@ -129,7 +126,7 @@
         assert_eq!(br.sam.recs.len(), 48);
 
         // 5. rANS 4x8 order-0 & order-1 edge cases (empty, 1..7 B, all 256 byte values, 0x00/0xff runs, RLE wrap).
-        if dir.join("rans_edges.json").exists() {
+        {
             let rows = crate::Json::parse(&std::fs::read_to_string(dir.join("rans_edges.json")).unwrap()).unwrap();
             for (i, row) in rows.as_array().unwrap().iter().enumerate() {
                 let bytes_of = |k: &str| -> Vec<u8> { row.get(k).unwrap().as_array().unwrap().iter().map(|v| v.as_i64().unwrap() as u8).collect() };
@@ -144,10 +141,7 @@
 
     #[test]
     fn cram31_all_codecs_and_edge_vectors() {
-        let dir = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../.work/final_bio/fixtures");
-        if !dir.join("expect_cram31.json").exists() {
-            return;
-        }
+        let dir = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/bio_data/cram31_csi");
         let bytes_of = |obj: &crate::Json, k: &str| -> Vec<u8> {
             obj.get(k).unwrap().as_array().unwrap().iter().map(|v| v.as_i64().unwrap() as u8).collect()
         };
@@ -238,10 +232,7 @@
 
     #[test]
     fn crai_indexed_cram_slice_level_streaming() {
-        let dir = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../.work/final_bio/fixtures");
-        if !dir.join("multi_slice_v31.cram").exists() {
-            return;
-        }
+        let dir = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/bio_data/cram31_csi");
         let expect = crate::Json::parse(&std::fs::read_to_string(dir.join("expect_cram31.json")).unwrap()).unwrap();
         let ref_fa = crate::bio::read_fasta(&std::fs::read(dir.join("ref_multi.fa")).unwrap()).unwrap();
         let refs: Vec<(String, String)> = ref_fa.into_iter().map(|r| (r.id, r.seq)).collect();

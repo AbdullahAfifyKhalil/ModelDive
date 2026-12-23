@@ -24,7 +24,9 @@
 [![CI](https://github.com/AbdullahAfifyKhalil/ModelDive/actions/workflows/native.yml/badge.svg)](https://github.com/AbdullahAfifyKhalil/ModelDive/actions/workflows/native.yml)
 
 [![Model Formats](https://img.shields.io/badge/Formats-36%20Native%20(GGUF%20%C2%B7%20Safetensors%20%C2%B7%20ONNX%20%C2%B7%20PyTorch%20%C2%B7%20MLX)-2563eb.svg)](#every-format--model-family)
-[![Upstream Coverage](https://img.shields.io/badge/Architectures-2%2C029%2F2%2C029%20Upstream-0891b2.svg)](#every-format--model-family)
+<!-- upstream-badge:start -->
+[![Upstream entries recognised](https://img.shields.io/badge/Upstream%20Entries%20Recognised-2%2C014%20of%202%2C014-0891b2.svg)](#every-format--model-family)
+<!-- upstream-badge:end -->
 [![LLM Families](https://img.shields.io/badge/LLMs-100%2B%20Families%20(Llama%20%C2%B7%20Qwen%20%C2%B7%20Gemma%20%C2%B7%20DeepSeek%20%C2%B7%20Mistral%20%C2%B7%20Phi%20%C2%B7%20MoE%20%C2%B7%20Mamba%20%C2%B7%20RWKV%20%2B%20more)-4f46e5.svg)](#every-format--model-family)
 
 [![Modalities](https://img.shields.io/badge/13%20Model%20Kinds-LLMs%20%C2%B7%20VLMs%20%C2%B7%20Diffusion%20%C2%B7%20Audio%20%C2%B7%20Vision%20%C2%B7%20GNN%20%C2%B7%20RL-7c3aed.svg)](#every-format--model-family)
@@ -44,7 +46,7 @@
 
 ---
 
-ModelDive is the **zero-Python, offline-first native Rust studio for mechanistic interpretability, local GGUF/safetensors inspection, and live execution** — plus an integrated Bioinformatics, 3-D/WebXR, and 1,041-Algorithm workspace in one self-contained binary. Every format reader, numerical kernel, neural runtime (with persistent Metal GPU weight residency & fused F32/F16/BF16/Q8\_0/Q4\_0 shaders on macOS), 2-D/3-D renderer, LaTeX math typesetter, OpenAI `/v1` server (including `/v1/embeddings` and `tools`), and MCP server lives in `native/` with **zero third-party Rust crates** and **zero telemetry**. *(Aside from the toggleable GitHub Releases update check, network access happens only on explicit user actions; OS networking/TLS uses macOS Secure Transport / `curl` / `openssl`, Linux `libssl` / `curl` / `openssl`, and Windows `curl.exe`.)*
+ModelDive is the **zero-Python, offline-first native Rust studio for mechanistic interpretability, local GGUF/safetensors inspection, and live execution** — plus an integrated Bioinformatics, 3-D/WebXR, and 1,041-Algorithm workspace in one self-contained binary. Every format reader, numerical kernel, neural runtime (Accelerate AMX + NEON on Apple Silicon, with Metal MPS for long F32 batches), 2-D/3-D renderer, LaTeX math typesetter, OpenAI `/v1` server (including `/v1/embeddings` and `tools`), and MCP server lives in `native/` with **zero third-party Rust crates** and **zero telemetry**. *(Aside from the toggleable GitHub Releases update check, network access happens only on explicit user actions; OS networking/TLS uses macOS Secure Transport / `curl` / `openssl`, Linux `libssl` / `curl` / `openssl`, and Windows `curl.exe`.)*
 
 ## Screenshots
 
@@ -84,7 +86,7 @@ ModelDive isn't a static weight viewer — **every major workflow runs live, str
 | :--- | :--- |
 | **Live LLM Galaxy & 6-Panel Telemetry** | Watch tokens emerge across a live 3-D probability galaxy alongside real-time entropy $H(p)$, top-$k$ probability bars, layer-by-layer Logit Lens, attention arcs, residual-stream norms, and KV-cache growth. |
 | **Live Multimodal & Per-Family Runners** | Dedicated live visualisers for **Diffusion & Rectified-Flow** (SD 1.x / 2.x / XL / SD3 / Flux step-by-step latents, TAESD previews & cross-attention), **VLMs** (image tiles → connector → answer look-back arcs), **Speech & MusicGen** (CTC strips, delay staircases & live decoded audio), **Mamba / RWKV** ($O(1)$ state conveyor), **CNNs / Trees / SVMs**, **GNNs** (message passing), **RL Policies** (live Gymnasium episodes), **Time-Series** (quantile fans), **GANs/Flows**, and **Recommenders**. |
-| **Live 3-D World & WebXR VR/AR** | Step inside a running model in first person (native Metal 3-D or local Quest WebXR VR/AR). Drag **Temperature / Top-k / Top-p** to reshape the sampler landscape at 60–120 fps, grab **3-D steering vectors** to intervene live, or walk through multi-model halls and saved AR rooms. |
+| **Live 3-D World & WebXR VR/AR** | Step inside a running model in first person (native Metal 3-D or local Quest WebXR VR/AR). Drag **Temperature / Top-k / Top-p** to reshape the sampler landscape in real time (60–120 fps measured on Apple Silicon), grab **3-D steering vectors** to intervene live, or walk through multi-model halls and saved AR rooms. |
 | **Live Typeset LaTeX Math & Physics Lab** | Watch real tensor values flow through typeset equations on every token and training step, scrub AdamW gradient descent with morphing heatmaps, tweak individual weights or LoRA deltas live, and inspect live PDE residuals. |
 | **Live 3-D Datasets, Training & Agent Lab** | Stream rows into GPU-instanced **3-D UMAP/t-SNE point clouds**, track live **3-D loss landscapes** during LoRA / QLoRA / DPO fine-tuning, and watch animated **Agent Lab** node wires light up with live token usage, cache hits, and cost curves. |
 | **Live CellGemma (Single-Cell Perturbation)** | Dedicated live visualiser for **Google DeepMind CellGemma (`google/cellgemma-e4b`)**: choose Cellular Context (`Clinical TME` / `Primary Cells` / `Cell Lines`) and Perturbation (`Chemical` / `Cytokines` / `Clinical` / `Genetic`), watch animated fibers pulse through the **CellGemma** orb as Stage 1 `+GENE` / `−GENE` residual tokens stream, and inspect quantitative **Diff. Expression**, **Perturbation Effects**, **Obs. vs. Pred.** ($r / R^2$, driven by a Stage 2 `ExpressionDecoder` or observed `.h5ad` baseline), and 3-D WebXR gene constellations. |
@@ -92,17 +94,17 @@ ModelDive isn't a static weight viewer — **every major workflow runs live, str
 
 ---
 
-## Verified Real-Hardware Matrix
+## Real-Hardware Matrix
 
-Every release is verified across all three desktop OSes in CI and validated on physical hardware & real GPU runtimes:
+CI tests every change on Linux and compiles it for macOS and Windows; pull requests and releases run the full test suite on all three. On top of that, ModelDive has been run by hand on the real machines below. Those hands-on checks are done during development, not repeated for every release:
 
 | Environment | Hardware Tested | Status |
 | :--- | :--- | :--- |
-| **macOS** | Physical Apple Silicon Mac + Metal (`F32/F16/BF16/Q8_0/Q4_0/Q2_K/Q3_K/Q4_K/Q5_K/Q6_K/IQ4_XS`) + Apple Notarized `.dmg` + VoiceOver/IME | Verified |
-| **Windows 11** | Physical Intel Core i5-1334U + Iris Xe + Win32/DirectWrite (60 FPS, 39 MB RSS) + Live UIA (14 nodes) | Verified |
-| **Linux Desktop** | Physical Ubuntu 24.04.1 LTS + Native Wayland (78 ms first frame) + X11 + Live AT-SPI2 | Verified |
-| **NVIDIA CUDA** | Real NVIDIA Tesla T4 (15 GB VRAM, CUDA 13) + `CUDA cuBLAS + AVX2/FMA` + persistent VRAM `ResidentBuf` + LAPACK `dsyevd_` | Verified |
-| **Meta Quest 3S (VR/AR)** | Physical Meta Quest 3S (Meta Quest Browser WebXR over local HTTPS + 4-digit VR keypad pairing & live 3-D sync) | Verified |
+| **macOS** | Physical Apple Silicon Mac: Accelerate AMX + NEON by default, Metal MPS for long F32 batches (512+ tokens); `MODELDIVE_METAL_WEIGHTS=1` turns on the resident Metal kernels (`F32/F16/BF16/Q8_0/Q4_0/Q2_K/Q3_K/Q4_K/Q5_K/Q6_K/IQ4_XS`) + notarized universal `.dmg` | Tested by hand |
+| **Windows 11** | Physical Intel Core i5-1334U + Iris Xe + Win32/DirectWrite (60 FPS, 39 MB RSS) + live UI Automation tree | Tested by hand |
+| **Linux Desktop** | Physical Ubuntu 24.04.1 LTS + Native Wayland (78 ms first frame) + X11 + live AT-SPI2 | Tested by hand |
+| **NVIDIA CUDA** | Real NVIDIA Tesla T4 (15 GB VRAM, CUDA 13) + `CUDA cuBLAS + AVX2/FMA` + persistent VRAM `ResidentBuf` + LAPACK `dsyevd_` | Tested by hand |
+| **Meta Quest 3S (VR/AR)** | Physical Meta Quest 3S (Meta Quest Browser WebXR over local HTTPS + keypad pairing with a 6-digit code & live 3-D sync) | Tested by hand; other WebXR headsets use the same standard page but have not been tried |
 
 ---
 
@@ -118,7 +120,7 @@ Every release is verified across all three desktop OSes in CI and validated on p
 
 ### Zero-Dependency Native Engine & Hardware Detection
 
-Every format parser, math kernel, neural runner, 2-D/3-D renderer, LaTeX typesetter, HTTP/OpenAI server, and MCP server lives inside `native/` with **zero third-party Rust crates** ([`native/Cargo.lock`](native/Cargo.lock) contains only ModelDive's own 6 workspace crates).
+Every format parser, math kernel, neural runner, 2-D/3-D renderer, LaTeX typesetter, HTTP/OpenAI server, and MCP server lives inside `native/` with **zero third-party Rust crates** ([`native/Cargo.lock`](native/Cargo.lock) contains only ModelDive's own 6 workspace crates). "Zero-dependency" is about the code we build from: like any desktop app, ModelDive uses what the operating system provides. On Linux that means glibc 2.35 or newer, the X11 / Wayland, FreeType, HarfBuzz and fontconfig libraries, and the `curl` and `openssl` programs for downloads and for the headset server's certificate; the `.deb` installs what is missing.
 
 | Platform | Native OS Frameworks (Direct FFI) | Key Runtime Guarantees |
 | :--- | :--- | :--- |
@@ -127,7 +129,7 @@ Every format parser, math kernel, neural runner, 2-D/3-D renderer, LaTeX typeset
 | **Linux** *(x86\_64)* | Native Wayland & X11, HarfBuzz / FreeType / fontconfig, XDG Desktop Portal, Secret Service D-Bus, PulseAudio / ALSA | NVIDIA NVML / `nvidia-smi` / CUDA / Vulkan / DRM-sysfs GPU detection, Ubuntu 22.04 glibc baseline, `.deb` / AppImage |
 
 > [!TIP]
-> **Instant, Safe & Self-Updating:** Multi-GB checkpoints are memory-mapped with flat RAM usage, zero telemetry, and a restricted PyTorch pickle scanner that never executes embedded Python bytecode. A quiet background **GitHub Releases monitor** notifies you in the top bar whenever a new version ships, with a SHA-256-verified 1-click updater modal.
+> **Instant, Safe & Self-Updating:** Multi-GB checkpoints are memory-mapped with flat RAM usage, zero telemetry, and a restricted PyTorch pickle scanner that never executes embedded Python bytecode. A quiet once-a-day **GitHub Releases check** (switch it off in Settings) notifies you in the top bar whenever a new version ships, with a signature- and SHA-256-verified 1-click updater modal.
 
 ---
 
@@ -163,13 +165,31 @@ Step physically inside a running neural network on desktop (Metal 3-D) or stream
 
 ### Every Format & Model Family
 
-ModelDive natively reads **36 model formats** without Python, executes **13 model kinds**, and maintains **100% upstream registry coverage (2,029 / 2,029 across 12 categories)**.
+ModelDive natively reads **36 model formats** without Python, executes **13 model kinds**, and recognises every entry of the upstream registries it tracks.
 
 | Category | Coverage Highlights |
 | :--- | :--- |
-| **100+ LLM & Sequence Families** | Llama 1–4, Qwen 2/2.5/3, Gemma 1–3, DeepSeek v2/v3/R1, Mistral/Mixtral MoE, Phi, Falcon, Command-R, Granite, SmolLM, OLMo, Yi, InternLM, StarCoder, GPT-2/J/NeoX, Mamba / Mamba-2, RWKV, Jamba, and Hybrid SSMs |
+| **100+ LLM & Sequence Families** | Llama 1–4, Qwen 2/2.5/3, Gemma 1–3, DeepSeek v2/v3/R1, Mistral/Mixtral MoE, Phi, Falcon, Command-R, Granite, SmolLM, OLMo, Yi, InternLM, StarCoder, GPT-2/J/NeoX, Mamba / Mamba-2 and RWKV. Hybrid SSMs (Jamba, Zamba, Falcon-H1) open and can be inspected; they do not run yet |
 | **13 Runnable Model Kinds** | Decoder LLMs, Encoder-Decoder Translation, Whisper & wav2vec 2.0 Speech, BERT / Embedders / Rerankers, ViT / DeiT / CLIP / VLMs, VITS / MMS-TTS Speech Synthesis, Stable Diffusion / SD3 / Flux Latent Diffusion, RL Policies, Time-Series Forecasters, PyTorch Geometric GNNs, GANs & Normalising Flows, and Recommenders |
-| **2,029 / 2,029 Upstream Coverage** | 813 `transformers` architectures · 180 GGUF archs · 101 GGUF pre-tokenizers · 124 `mlx-lm` · 295 `diffusers` pipelines · 211 ONNX ops (opset 29 / ML 5) · 209 TFLite ops |
+
+**Recognised is not the same as runnable, so here are both.** ModelDive follows the lists that the upstream projects publish. *Recognised* means it knows the entry: the file opens, the type is named, tensors and config can be inspected. For kinds of model, the last three columns say whether that type's family has a native runner today:
+
+<!-- upstream:start -->
+| Upstream list | Recognised | Runs | Partly (some formats or variants) | Inspect only |
+| :--- | ---: | ---: | ---: | ---: |
+| `transformers` model types | 813 / 813 | 136 | 573 | 104 |
+| GGUF architectures | 180 / 180 | 126 | 31 | 23 |
+| `mlx-lm` models | 124 / 124 | 94 | 17 | 13 |
+| `diffusers` pipelines | 295 / 295 | 2 | 108 | 185 |
+| ONNX operators | 211 / 211 |  |  |  |
+| TFLite operators | 209 / 209 |  |  |  |
+| GGUF pre-tokenizers | 101 / 101 |  |  |  |
+| GGUF tensor types | 36 / 36 |  |  |  |
+| TFLite tensor types | 23 / 23 |  |  |  |
+| safetensors dtypes | 22 / 22 |  |  |  |
+
+<sub>Counted from the code. Upstream lists as of 2026-11-24. The run columns are per model family: a type in a family that runs can still use a layer ModelDive does not have.</sub>
+<!-- upstream:end -->
 
 <details>
 <summary><strong>View all 36 native model formats &amp; mechanistic interpretability suite</strong></summary>
@@ -278,11 +298,14 @@ One unified catalog of **550+ typed capabilities** powers four interfaces simult
 
 **Call the local OpenAI-compatible server:**
 ```bash
-# 1. Start the server on 127.0.0.1:8765
+# 1. Start the server on 127.0.0.1:8765 (every route needs a bearer token)
 modeldive serve path/to/Qwen2.5-1.5B-Instruct 8765
 
-# 2. Stream a chat completion using any OpenAI-compatible client or curl
+# 2. Ask for a chat completion with curl or any OpenAI-compatible client.
+#    `modeldive token` prints the app's own token; `modeldive token create NAME --scopes read,run`
+#    makes a narrower one. (`serve --open-model-routes` lets local programs chat without a token.)
 curl http://127.0.0.1:8765/v1/chat/completions \
+  -H "Authorization: Bearer $(modeldive token)" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "Qwen2.5-1.5B-Instruct",
@@ -318,7 +341,7 @@ curl http://127.0.0.1:8765/v1/chat/completions \
 
 ### 1. Download Ready-to-Run Desktop App *(Recommended — Zero Setup)*
 
-Download a prebuilt native desktop installer straight from [**GitHub Releases**](https://github.com/AbdullahAfifyKhalil/ModelDive/releases/latest) — **no Rust, no Python, and no dependencies to install**. On your very first launch, ModelDive plays its animated intro, opens the personalised **4-step Setup Wizard** (Simple or Advanced layout), and offers the interactive in-app **Spotlight Tour** so you can explore right away.
+Download a prebuilt native desktop installer straight from [**GitHub Releases**](https://github.com/AbdullahAfifyKhalil/ModelDive/releases/latest) — **no Rust, no Python, and nothing else to set up** (on Linux, see the system libraries below). On your very first launch, ModelDive plays its animated intro, opens the personalised **4-step Setup Wizard** (Simple or Advanced layout), and offers the interactive in-app **Spotlight Tour** so you can explore right away.
 
 <div align="center">
 
@@ -335,18 +358,20 @@ Download a prebuilt native desktop installer straight from [**GitHub Releases**]
 | **Linux** *(Debian / Ubuntu)* | `modeldive_*_amd64.deb` | `sudo apt install ./modeldive_*_amd64.deb` |
 | **Linux** *(Standalone CLI / Tarball)* | `ModelDive-*-linux-x86_64.tar.gz` | Extract and run `./modeldive`. |
 
-- **Package managers:** Ready-to-use **Homebrew Cask** ([`native/packaging/homebrew/modeldive.rb`](native/packaging/homebrew/modeldive.rb)) and **Winget manifests** ([`native/packaging/winget/`](native/packaging/winget/)) are stamped with live SHA-256 checksums on every release.
-- **In-app updates:** Open **About → Check for updates** anytime (or let the quiet daily update check notify you in the top bar) to download and SHA-256-verify the latest installer automatically.
+- **Package managers:** Ready-to-use **Homebrew Cask** ([`native/packaging/homebrew/modeldive.rb`](native/packaging/homebrew/modeldive.rb)) and **Winget manifests** ([`native/packaging/winget/`](native/packaging/winget/)) are templates in this repository; use the stamped copies attached to [each release](https://github.com/AbdullahAfifyKhalil/ModelDive/releases/latest), which carry the real version and SHA-256 checksums.
+- **In-app updates:** Open **About → Check for updates** anytime (or let the quiet once-a-day update check notify you in the top bar) to download the latest installer; ModelDive checks the release's Ed25519 signature and the file's SHA-256 before installing.
 
 <details>
-<summary><strong>First-launch tip on macOS Gatekeeper & Windows SmartScreen (open-source unsigned builds)</strong></summary>
+<summary><strong>First launch on macOS, Windows &amp; Linux, and how to verify a download</strong></summary>
 
-- **macOS:** Community builds are ad-hoc signed without a paid Apple Developer notarization certificate. On macOS 15 Sequoia and newer, try opening the app once and then click **System Settings → Privacy & Security → Open Anyway**, or clear the download quarantine flag once in Terminal:
+- **macOS:** The release `.dmg` and app are signed with an Apple Developer ID and notarized by Apple, so they open normally. If macOS says the app is damaged or from an unidentified developer, do not work around it: delete the file and download it again from [GitHub Releases](https://github.com/AbdullahAfifyKhalil/ModelDive/releases/latest). *(An app you build yourself is not notarized; it opens on the Mac that built it.)*
+- **Windows:** The installer and `.exe` do not have an Authenticode signature yet, so Microsoft Defender SmartScreen may show an unrecognised-publisher banner. Check the SHA-256 first, then click **More info → Run anyway**.
+- **Linux:** Needs glibc 2.35 or newer (Ubuntu 22.04, Debian 12, Fedora 36 and later), plus `curl` and `openssl`. The `.deb` pulls in what it needs; the AppImage and tarball use what is installed.
+- **Verify a download:** Every release includes `SHA256SUMS.txt`, and `SHA256SUMS.txt.sig`, its Ed25519 signature. The public key is [`RELEASE_ED25519.pub`](RELEASE_ED25519.pub). The first command needs OpenSSL 3 (on macOS: `brew install openssl`, the built-in LibreSSL cannot check Ed25519):
   ```bash
-  xattr -dr com.apple.quarantine /Applications/ModelDive.app
+  openssl pkeyutl -verify -pubin -inkey RELEASE_ED25519.pub -rawin -in SHA256SUMS.txt -sigfile SHA256SUMS.txt.sig
+  sha256sum --ignore-missing -c SHA256SUMS.txt   # macOS: shasum -a 256 --ignore-missing -c SHA256SUMS.txt
   ```
-- **Windows:** If Microsoft Defender SmartScreen displays an unrecognized-publisher banner, click **More info → Run anyway**.
-- **Checksums:** Every release includes `SHA256SUMS.txt` so you can verify integrity before running.
 
 </details>
 
@@ -389,6 +414,7 @@ cargo build --release
 #### Quantise, Verify Parity & Merge
 ```bash
 # Quantise a Safetensors or GGUF model to Q4_K_M with an optional importance matrix
+# (exports refuse to write onto the file they read, so the original is safe)
 ./target/release/modeldive imatrix path/to/model.gguf model.imatrix text_file=calibration.txt
 ./target/release/modeldive quantize path/to/model model-q4km.gguf Q4_K_M imatrix=model.imatrix
 

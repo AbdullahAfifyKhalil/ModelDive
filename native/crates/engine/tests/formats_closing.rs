@@ -31,18 +31,24 @@ fn close(a: f32, b: f32, tol: f32, ctx: &str) {
     assert!((a - b).abs() <= tol, "{ctx}: got {a}, expected {b} (diff {}, tol {tol})", (a - b).abs());
 }
 
+/// Exact comparison with a reference stored as the length and SHA-256 of its little-endian `f32`s.
+fn assert_exact(got: &[f32], want: &Json, what: &str) {
+    assert_eq!(Some(got.len() as i64), want.get("len").and_then(Json::as_i64), "{what}: length");
+    let bytes: Vec<u8> = got.iter().flat_map(|v| v.to_le_bytes()).collect();
+    assert_eq!(Some(hex(&bytes).as_str()), want.get("sha256").and_then(Json::as_str), "{what}: values differ from the reference");
+}
+
+fn hex(bytes: &[u8]) -> String {
+    modeldive_core::remote::local_copy::sha256(bytes).iter().map(|b| format!("{b:02x}")).collect()
+}
+
 // ---------------------------------------------------------------------------
-// 1. Live parity check against locally-generated Python / Apple reference files
-//    in native/.work/closing_fmt/ (when present).
+// 1. Parity with files written by the reference libraries (tests/fixtures/parity/closing).
 // ---------------------------------------------------------------------------
 
 #[test]
-fn parity_against_local_reference_libraries() {
-    let work = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.work/closing_fmt");
-    if !work.join("ref_safetensors.json").exists() {
-        return;
-    }
-
+fn parity_against_reference_libraries() {
+    let work = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/parity/closing");
     // 1a. Safetensors OCP dtypes against ml_dtypes 0.6.0 & safetensors 0.8.0
     {
         let ref_st = Json::parse(&std::fs::read_to_string(work.join("ref_safetensors.json")).unwrap()).unwrap();
@@ -229,12 +235,10 @@ fn parity_against_local_reference_libraries() {
         let ref_h5 = Json::parse(&std::fs::read_to_string(work.join("ref_hdf5.json")).unwrap()).unwrap();
         let src = modeldive_core::open(&work.join("h5_btree2_deep.h5")).unwrap();
         for (name, ds) in ref_h5.get("datasets").unwrap().as_object().unwrap() {
-            let want: Vec<f32> = ds.get("data").unwrap().as_array().unwrap().iter().map(|v| v.as_f64().unwrap() as f32).collect();
-            let got = src.read_range(name, 0, want.len() as u64).unwrap_or_else(|e| panic!("hdf5 {name}: {e}"));
-            assert_eq!(got.len(), want.len(), "hdf5 {name} len");
-            let max_err = got.iter().zip(&want).map(|(a, b)| (a - b).abs()).fold(0.0f32, f32::max);
-            assert_eq!(max_err, 0.0, "hdf5 {name} max_err={max_err}");
-            eprintln!("[parity] hdf5 {name} ({} vals): BIT-EXACT (0.0)", want.len());
+            let n = ds.get("len").and_then(Json::as_i64).unwrap() as u64;
+            let got = src.read_range(name, 0, n).unwrap_or_else(|e| panic!("hdf5 {name}: {e}"));
+            assert_exact(&got, ds, &format!("hdf5 {name}"));
+            eprintln!("[parity] hdf5 {name} ({n} vals): BIT-EXACT (0.0)");
         }
     }
 

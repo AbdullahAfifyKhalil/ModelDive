@@ -1,6 +1,6 @@
 //! The Math view's derived equations reproduce the engine's numbers: every stage of a block
 //! computed from the equations (our own loops) against the engine's trace, for a dense LLM, a
-//! Mamba SSM, a mixture of experts (when the local fixture exists) and Qwen2.5-1.5B layer 0
+//! Mamba SSM, a mixture of experts (made in the test) and Qwen2.5-1.5B layer 0
 //! (ignored by default); ViT patch embedding against the engine and torch; the wav2vec 2.0 front
 //! end against torch; diffusion schedules; the optimiser step against `train::optim`; physics
 //! fixtures (PINN, FNO, HNN) against exact solutions.
@@ -125,15 +125,55 @@ fn mamba_equations_match_engine() {
     }
 }
 
+/// A two-layer Qwen2-MoE with made-up weights (four experts, two per token, a shared expert),
+/// written as a Hugging Face folder.
+fn tiny_moe() -> PathBuf {
+    let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(format!("math_moe_{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let (vocab, d, heads, kv, moe, shared) = (40usize, 16usize, 4usize, 2usize, 8usize, 24usize);
+    std::fs::write(dir.join("config.json"), format!(r#"{{"architectures":["Qwen2MoeForCausalLM"],"model_type":"qwen2_moe","hidden_act":"silu","hidden_size":{d},"intermediate_size":32,"moe_intermediate_size":{moe},"shared_expert_intermediate_size":{shared},"num_attention_heads":{heads},"num_key_value_heads":{kv},"num_hidden_layers":2,"num_experts":4,"num_experts_per_tok":2,"norm_topk_prob":false,"decoder_sparse_step":1,"mlp_only_layers":[],"max_position_embeddings":128,"rms_norm_eps":1e-06,"rope_theta":10000.0,"tie_word_embeddings":false,"vocab_size":{vocab}}}"#)).unwrap();
+    let kvd = d / heads * kv;
+    let mut tensors: Vec<(String, Vec<usize>)> = vec![("model.embed_tokens.weight".into(), vec![vocab, d]), ("model.norm.weight".into(), vec![d]), ("lm_head.weight".into(), vec![vocab, d])];
+    for l in 0..2 {
+        let mut add = |name: &str, shape: &[usize]| tensors.push((format!("model.layers.{l}.{name}"), shape.to_vec()));
+        for (p, out) in [("q_proj", d), ("k_proj", kvd), ("v_proj", kvd)] {
+            add(&format!("self_attn.{p}.weight"), &[out, d]);
+            add(&format!("self_attn.{p}.bias"), &[out]);
+        }
+        add("self_attn.o_proj.weight", &[d, d]);
+        add("input_layernorm.weight", &[d]);
+        add("post_attention_layernorm.weight", &[d]);
+        add("mlp.gate.weight", &[4, d]);
+        add("mlp.shared_expert_gate.weight", &[1, d]);
+        for (prefix, ff) in (0..4).map(|e| (format!("mlp.experts.{e}"), moe)).chain([("mlp.shared_expert".to_string(), shared)]) {
+            add(&format!("{prefix}.gate_proj.weight"), &[ff, d]);
+            add(&format!("{prefix}.up_proj.weight"), &[ff, d]);
+            add(&format!("{prefix}.down_proj.weight"), &[d, ff]);
+        }
+    }
+    let (mut header, mut body, mut seed) = (String::from("{"), Vec::<u8>::new(), 7u32);
+    for (k, (name, shape)) in tensors.iter().enumerate() {
+        let start = body.len();
+        for _ in 0..shape.iter().product::<usize>() {
+            seed = seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+            let r = (seed >> 8) as f32 / (1u32 << 24) as f32 - 0.5;
+            let v = if name.contains("norm") { 1.0 + 0.2 * r } else { 0.6 * r };
+            body.extend_from_slice(&v.to_le_bytes());
+        }
+        header += &format!("{}\"{name}\":{{\"dtype\":\"F32\",\"shape\":{shape:?},\"data_offsets\":[{start},{}]}}", if k > 0 { "," } else { "" }, body.len());
+    }
+    header.push('}');
+    let mut file = (header.len() as u64).to_le_bytes().to_vec();
+    file.extend_from_slice(header.as_bytes());
+    file.extend_from_slice(&body);
+    std::fs::write(dir.join("model.safetensors"), file).unwrap();
+    dir
+}
+
 #[test]
 fn moe_equations_match_engine() {
-    // A local fixture from the convert work (not in the repo); skipped when missing.
-    let p = fixtures().join("../../../../.work/convert4/arch/fixtures/qwen2moe");
-    if !p.exists() {
-        eprintln!("no MoE fixture at {}", p.display());
-        return;
-    }
-    let (s, m) = load(&p);
+    let dir = tiny_moe();
+    let (s, m) = load(&dir);
     let d = math::derive_model(&m, &dtypes(s.as_ref()));
     assert_eq!(d.family, math::Family::Moe);
     let ids = [1u32, 20, 31, 4, 9];
@@ -154,9 +194,7 @@ fn moe_equations_match_engine() {
 #[ignore = "loads the local Qwen2.5-1.5B (3 GB): cargo test --release -p modeldive-engine --test math -- --ignored"]
 fn qwen25_layer0_matches_engine() {
     let p = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../research/separation/models/Qwen2.5-1.5B-Instruct");
-    if !p.exists() {
-        return;
-    }
+    assert!(p.exists(), "{} is not here", p.display());
     let (s, m) = load(&p);
     let d = math::derive_model(&m, &dtypes(s.as_ref()));
     assert_eq!(d.fact("rope_base"), Some("1000000"));

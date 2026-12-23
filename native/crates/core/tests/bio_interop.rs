@@ -1,24 +1,19 @@
 //! Bioinformatics round three: our BAM / BAI / tabix / BCF readers against files written by an
-//! independent code path (`native/.work/bio3/scripts/mk_interop.py`: Python stdlib zlib at level
-//! 6 + struct, written from SAMv1 / tabix / VCFv4.3 §6, no ModelDive code). Skipped when the
-//! fixtures are absent.
+//! independent code path (`tests/bio_data/interop`: Python stdlib zlib at level
+//! 6 + struct, written from SAMv1 / tabix / VCFv4.3 §6, no ModelDive code).
 
 use modeldive_core::bio::{read_bam, ref_span};
 use modeldive_core::bio_bin::{bam_fetch, build_bai, read_bai, read_bcf};
 use modeldive_core::bio_index::{IndexedBam, Tabix, TbiConf};
 use modeldive_core::Json;
 
-fn dir() -> Option<std::path::PathBuf> {
-    let d = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../.work/bio3/interop");
-    d.join("expect.json").exists().then_some(d)
+fn dir() -> std::path::PathBuf {
+    std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/bio_data/interop")
 }
 
 #[test]
 fn python_written_bam_bai_vcf_tbi_bcf() {
-    let Some(d) = dir() else {
-        eprintln!("skipped: run mk_interop.py first");
-        return;
-    };
+    let d = dir();
     let ex = Json::parse(&std::fs::read_to_string(d.join("expect.json")).unwrap()).unwrap();
     let s = |j: &Json, k: &str| j.get(k).and_then(Json::as_str).unwrap().to_string();
     let n = |j: &Json, k: &str| j.get(k).and_then(Json::as_f64).unwrap();
@@ -120,9 +115,9 @@ fn python_written_bam_bai_vcf_tbi_bcf() {
 /// Scale: `MODELDIVE_BIO_BIG=path.bam cargo test --release -p modeldive-core --test bio_interop
 /// big_bam -- --ignored --nocapture` (fixture from `.work/bio3/scripts/mk_big.py`).
 #[test]
-#[ignore]
+#[ignore = "needs MODELDIVE_BIO_BIG=path.bam, a large indexed BAM"]
 fn big_bam_streaming_index_and_fetch() {
-    let Ok(p) = std::env::var("MODELDIVE_BIO_BIG") else { return };
+    let p = std::env::var("MODELDIVE_BIO_BIG").expect("MODELDIVE_BIO_BIG=path.bam");
     let size = std::fs::metadata(&p).unwrap().len();
     let t = std::time::Instant::now();
     let mut ib = IndexedBam::open(&p).unwrap();

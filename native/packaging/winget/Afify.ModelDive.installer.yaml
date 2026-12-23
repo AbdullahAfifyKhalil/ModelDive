@@ -1,3 +1,6 @@
+# TEMPLATE: the REPLACE_WITH_... values and the version are filled in for each release. Do not install
+# from this file; use the stamped copy attached to the release:
+# https://github.com/AbdullahAfifyKhalil/ModelDive/releases/latest
 # ModelDive Windows Package Manager (winget) installer manifest.
 # Auto-stamped with release version, ProductCode, and MSI SHA-256 during GitHub Release publishing.
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.6.0.schema.json

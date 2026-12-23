@@ -3152,6 +3152,8 @@ KL divergence {} (p99 {}), top-1 agreement {}	KL-divergens {} (p99 {}), topp-1-�
 Importance matrix for {} matrices from {} chunks	Viktighetsmatris för {} matriser från {} avsnitt
 {} metadata keys	{} metadatanycklar
 Done: wrote {} in {}	Klart: skrev {} på {}
+tensors left out (unreadable type): {}	utelämnade tensorer (oläsbar typ): {}
+float64 tensors written as float32: {}	float64-tensorer skrivna som float32: {}
 Before running: output about {}, memory about {}, about {}	Före körning: utdata cirka {}, minne cirka {}, cirka {}
 block {}	block {}
 {} of the weights have their own type	{} av vikterna har en egen typ
@@ -3925,7 +3927,7 @@ trains here	tränas här
 {} techniques in the registry	{} tekniker i registret
 1. Turn on headset mode.	1. Slå på headsetläget.
 2-D page	2-D-sida
-2. In the headset, open the browser and scan the QR code (or type the link and the 4-digit code).	2. Öppna webbläsaren i headsetet och skanna QR-koden (eller skriv länken och den 4-siffriga koden).
+2. In the headset, open the browser and scan the QR code (or type the link and the 6-digit code).	2. Öppna webbläsaren i headsetet och skanna QR-koden (eller skriv länken och den 6-siffriga koden).
 3. Press Enter VR or Enter passthrough AR. Point and pull the trigger (or pinch) to choose a layer, head or token; grab empty space to move the model; use two hands to scale it; the left stick walks, the right stick turns.	3. Tryck på Starta VR eller Starta passthrough-AR. Peka och tryck på avtryckaren (eller nyp) för att välja ett lager, ett head eller en token; greppa tomt utrymme för att flytta modellen; använd två händer för att skala den; vänster spak går, höger spak vrider.
 A firewall may block the port: allow ModelDive for incoming connections.	En brandvägg kan blockera porten: tillåt inkommande anslutningar för ModelDive.
 Both must be on the same Wi-Fi; guest networks often keep devices apart — use the main network or the USB cable.	Båda måste vara på samma Wi-Fi; gästnätverk håller ofta enheter isär — använd huvudnätverket eller USB-kabeln.
@@ -3969,7 +3971,7 @@ This computer	Den här datorn
 This page is not a secure context: headsets need HTTPS (or the USB cable link) for VR.	Den här sidan är inte en säker kontext: headset behöver HTTPS (eller USB-kabellänken) för VR.
 Thunderbolt Bridge	Thunderbolt-brygga
 Turn headset mode on or off	Slå på eller av headsetläget
-Type the 4-digit code shown in ModelDive (Headset view), or scan its QR code.	Skriv den 4-siffriga koden som visas i ModelDive (Headset-vyn), eller skanna dess QR-kod.
+Type the 6-digit code shown in ModelDive (Headset view), or scan its QR code.	Skriv den 6-siffriga koden som visas i ModelDive (Headset-vyn), eller skanna dess QR-kod.
 USB cable	USB-kabel
 USB: adb (Android platform tools) not found — install it once to use the cable	USB: adb (Android platform tools) hittades inte — installera det en gång för att använda kabeln
 USB: no headset plugged in (or developer mode is off)	USB: inget headset anslutet (eller så är utvecklarläget av)
@@ -11025,7 +11027,7 @@ Safe file inspection — flags unsafe pickle opcodes before load	Säker filgrans
 Saved file	Sparad fil
 Saves ~{}% RAM	Sparar ~{}% RAM
 Scale α={} · <1% params	Skala α={} · <1% parametrar
-Scan QR or enter 4-digit code	Skanna QR eller ange 4-siffrig kod
+Scan QR or enter 6-digit code	Skanna QR eller ange 6-siffrig kod
 Scan all layers × heads at once to classify Induction, Previous-Token, Copy, and Sink heads automatically.	Skanna alla lager × huvuden samtidigt för att automatiskt klassificera induktions-, föregående-token-, kopierings- och sink-huvuden.
 Scan every weight tensor as a volumetric 3-D MRI slice stack to spot anomalies, dead channels, and quantization bands.	Skanna varje vikttensor som en volumetrisk 3D-MR-skivstack för att upptäcka anomalier, döda kanaler och kvantiseringsband.
 Scan weights for NaNs, Infs, dead neurons & drift	Skanna vikter efter NaN, Inf, döda neuroner & avdrift
@@ -11279,3 +11281,25 @@ vLLM / PyTorch	vLLM / PyTorch
 ✦ Auto-Recommend	✦ Autorekommendera
 ✦ Load Offline Demo (Protein & DNA)	✦ Läs in offline-demo (Protein & DNA)
 ✦ Recommend Best Design	✦ Rekommendera bästa design
+Quick	Snabb
+Run live prompt	Kör liveprompt
+Stop live run	Stoppa livekörning
+Place here	Placera här
+Stop spin	Stoppa rotation
+Auto-spin	Rotera automatiskt
+Recenter	Centrera om
+Exit VR / AR	Lämna VR / AR
+Starting the live run…	Startar livekörningen…
+Stopping the live run…	Stoppar livekörningen…
+The live model is writing: look up	Livemodellen skriver: titta upp
+Scale	Skala
+Recentered in front of you	Centrerad framför dig igen
+Leaving VR / AR	Lämnar VR / AR
+Thinking: {} tokens, {} layers	Tänker: {} tokens, {} lager
+No surface there: point at a floor or a table	Där finns ingen yta: peka på ett golv eller bord
+Enter all digits of the code shown in ModelDive (Headset view).	Ange alla siffror i koden som visas i ModelDive (vyn Headset).
+Right stick: push, pull and spin · Left stick: fly · Grip: move, two hands to scale · Trigger or A: select · B or Y: menu	Höger spak: skjut, dra och rotera · Vänster spak: flyg · Grepp: flytta, två händer för att skala · Avtryckare eller A: välj · B eller Y: meny
+Left stick: fly · Right stick: spin and height · X: walk in · A: reset · B or Y: menu · L3: lock · R3: spin	Vänster spak: flyg · Höger spak: rotation och höjd · X: gå in · A: återställ · B eller Y: meny · L3: lås · R3: rotera
+Hide console	Dölj konsolen
+Numeric keypad	Numerisk knappsats
+View	Vy

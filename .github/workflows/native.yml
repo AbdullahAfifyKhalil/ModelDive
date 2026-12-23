@@ -18,6 +18,8 @@ concurrency:
 
 env:
   CARGO_TERM_COLOR: always
+  # Pinned, so that a new compiler never changes a build by itself; raise it on purpose.
+  RUST_VERSION: "1.99.1"
   MODELDIVE_SETTINGS_DIR: ${{ github.workspace }}/native/.work/ci-settings
 
 jobs:
@@ -25,9 +27,11 @@ jobs:
     name: check README tables
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Verify native/README.md tables match code
         run: python3 -I scripts/gen_readme_tables.py --check
+      - name: Headset page script (syntax and AR placement tests)
+        run: node --check native/crates/studio/src/xr/client/xr.js && node scripts/test_xr.mjs
 
   build-test:
     name: build + test (${{ matrix.os }})
@@ -44,13 +48,13 @@ jobs:
         working-directory: native
         shell: bash
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Rust toolchain
-        run: rustup toolchain install stable --profile minimal --component clippy,rustfmt && rustup default stable
+        run: rustup toolchain install "${RUST_VERSION}" --profile minimal --component clippy,rustfmt && rustup default "${RUST_VERSION}"
       - name: Linux system libraries (X11, Wayland & headless test servers)
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libx11-dev libxkbcommon-dev weston xvfb
-      - uses: actions/cache@v4
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: |
             ~/.cargo/bin/
@@ -119,10 +123,10 @@ jobs:
       run:
         working-directory: native
     steps:
-      - uses: actions/checkout@v4
-      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - run: rustup toolchain install "${RUST_VERSION}" --profile minimal && rustup default "${RUST_VERSION}"
       - run: rustup target add x86_64-pc-windows-msvc aarch64-apple-darwin
-      - uses: actions/cache@v4
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: native/target
           key: cross-check-linux-${{ hashFiles('native/Cargo.lock', 'native/Cargo.toml') }}

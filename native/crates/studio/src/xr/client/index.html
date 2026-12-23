@@ -159,7 +159,7 @@
   #pairing h1 { font-size: 22px; margin: 0 0 6px; letter-spacing: -0.02em; }
   #pairing p { color: var(--muted); margin: 4px 0 16px; font-size: 14px; }
   #pairing .pair-row { display: flex; gap: 10px; align-items: stretch; justify-content: center; margin-bottom: 14px; }
-  #code { font: 700 32px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.38em; width: 100%; max-width: 240px; min-height: 58px; padding: 10px 14px 10px 22px; border-radius: 14px; border: 2px solid var(--accent); background: rgba(255, 255, 255, 0.07); color: var(--ink); text-align: center; outline: none; }
+  #code { font: 700 32px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.3em; width: 100%; max-width: 260px; min-height: 58px; padding: 10px 14px 10px 22px; border-radius: 14px; border: 2px solid var(--accent); background: rgba(255, 255, 255, 0.07); color: var(--ink); text-align: center; outline: none; }
   #code::placeholder { color: var(--muted); opacity: 0.45; }
   :root[data-theme="light"] #code { background: #f6f8fa; border-color: var(--accent); }
   #pair-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 auto 14px; max-width: 280px; }
@@ -298,7 +298,7 @@
   </div>
   <span class="grow"></span>
   <div class="pill-group">
-    <button id="tools-toggle" aria-expanded="false">Tools ▾</button>
+    <button id="tools-toggle" aria-expanded="false"><span data-t="Tools">Tools</span> ▾</button>
     <button id="menu-toggle" data-t="Menu">Menu</button>
     <button id="enter-vr" class="primary" hidden data-t="Enter VR">Enter VR</button>
     <button id="enter-ar" hidden data-t="Enter passthrough AR">AR</button>
@@ -309,24 +309,24 @@
   <span id="link" class="chip" hidden></span>
   <span id="perf" class="chip" hidden></span>
   <button id="cmd-btn" data-t="Find a part">Find a part</button>
-  <button id="labels-btn" class="small" aria-label="Labels">Labels</button>
+  <button id="labels-btn" class="small" aria-label="Labels" data-t="Labels">Labels</button>
   <button id="world-btn" data-t="World map">World map</button>
   <select id="world" aria-label="Room" hidden></select>
   <select id="views" aria-label="View" hidden></select>
   <button id="legend-btn" aria-label="?">?</button>
 </div>
-<button id="console-fab" hidden>Console ▲</button>
+<button id="console-fab" hidden><span data-t="Console">Console</span> ▲</button>
 <div id="pairing" class="panel" hidden>
   <h1 data-t="Pair this headset">Pair this headset</h1>
-  <p data-t="Type the 4-digit code shown in ModelDive (Headset view), or scan its QR code.">Type the 4-digit code shown in ModelDive (Headset view), or scan its QR code.</p>
+  <p data-t="Type the 6-digit code shown in ModelDive (Headset view), or scan its QR code.">Type the 6-digit code shown in ModelDive (Headset view), or scan its QR code.</p>
   <div class="pair-row">
-    <input id="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="4" pattern="[0-9]*" placeholder="••••" aria-label="Code">
+    <input id="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" placeholder="••••••" aria-label="Code">
   </div>
   <div id="pair-pad" aria-label="Numeric keypad">
     <button type="button" data-d="1">1</button><button type="button" data-d="2">2</button><button type="button" data-d="3">3</button>
     <button type="button" data-d="4">4</button><button type="button" data-d="5">5</button><button type="button" data-d="6">6</button>
     <button type="button" data-d="7">7</button><button type="button" data-d="8">8</button><button type="button" data-d="9">9</button>
-    <button type="button" class="fn" data-d="clear">Clear</button><button type="button" data-d="0">0</button><button type="button" class="fn" data-d="back">⌫</button>
+    <button type="button" class="fn" data-d="clear" data-t="Clear">Clear</button><button type="button" data-d="0">0</button><button type="button" class="fn" data-d="back">⌫</button>
   </div>
   <button id="pair" class="primary" data-t="Pair">Pair</button>
   <p id="pair-error" class="muted" hidden></p>

@@ -278,14 +278,11 @@ mod tests {
         assert_eq!(base64("TWE=").unwrap(), b"Ma");
     }
 
-    /// Python-written fixture (`native/.work/bio2/scripts/mk_mzml.py`, stdlib zlib + base64).
+    /// Python-written fixture (stdlib zlib + base64).
     #[test]
     fn mzml_fixture() {
-        let dir = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../.work/bio2/fix");
-        let Ok(x) = std::fs::read(dir.join("tiny.mzML")) else {
-            eprintln!("skipping: no mzML fixture");
-            return;
-        };
+        let dir = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/bio_data/tables");
+        let x = std::fs::read(dir.join("tiny.mzML")).unwrap();
         let exp = Json::parse(&std::fs::read_to_string(dir.join("tiny.mzML.expected.json")).unwrap()).unwrap();
         let s = read_mzml(&x).unwrap();
         let want = exp.get("spectra").and_then(Json::as_array).unwrap();

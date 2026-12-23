@@ -202,8 +202,24 @@ impl Header<'_> {
     }
 }
 
+/// An object under construction, with an index of its keys: a header may hold a million of them.
+struct Keyed {
+    json: Json,
+    index: std::collections::HashMap<String, usize>,
+}
+
+impl Keyed {
+    fn new() -> Keyed {
+        Keyed { json: Json::object(), index: Default::default() }
+    }
+
+    fn insert(&mut self, key: impl Into<String>, value: impl Into<Json>) {
+        self.json.insert_indexed(&mut self.index, key.into(), value.into());
+    }
+}
+
 /// One key/value pair of the header into `metadata` (tokenizer keys also into `tokenizer`).
-fn read_kv(h: &mut Header, key: &str, kind: u32, metadata: &mut Json, tokenizer: &mut Json, vocabulary: &mut Option<Vec<String>>) -> Result<()> {
+fn read_kv(h: &mut Header, key: &str, kind: u32, metadata: &mut Keyed, tokenizer: &mut Keyed, vocabulary: &mut Option<Vec<String>>) -> Result<()> {
     let key = key.to_string();
     if key == TOKENS_KEY && kind == 9 {
         let tokens: Vec<String> = match h.value(kind, true)? {
@@ -287,7 +303,8 @@ impl GgufSource {
         if kv_count > h.remaining_file() / 12 + 1 || tensor_count > h.remaining_file() / 20 + 1 {
             bail!("{name} has an impossible GGUF header table count");
         }
-        let mut metadata = crate::obj! { "gguf.version" => version };
+        let mut metadata = Keyed::new();
+        metadata.insert("gguf.version", version);
         if big_endian {
             metadata.insert("gguf.endianness", "big");
         }
@@ -295,7 +312,7 @@ impl GgufSource {
             metadata.insert("modeldive.newer_version", format!("GGUF version {version} is newer than this ModelDive (versions 2 and 3 are known); it is read with the version-3 layout, so check what follows. See App → Upstream."));
         }
         let mut vocabulary = None;
-        let mut tokenizer = Json::object();
+        let mut tokenizer = Keyed::new();
         // A value type newer than this build cannot be skipped (its size is unknown), so reading
         // stops there: the keys before it are shown and the tensors cannot be located.
         let mut stopped: Option<(String, u32)> = None;
@@ -332,7 +349,7 @@ impl GgufSource {
             raw.push((tensor, shape, type_id, offset));
         }
         let header_end = h.base.saturating_add(h.pos as u64);
-        let alignment = metadata.get("general.alignment").and_then(Json::as_i64).filter(|&a| a > 0 && a <= (1 << 20)).unwrap_or(32) as u64;
+        let alignment = metadata.json.get("general.alignment").and_then(Json::as_i64).filter(|&a| a > 0 && a <= (1 << 20)).unwrap_or(32) as u64;
         let data_start = header_end.div_ceil(alignment).checked_mul(alignment).ok_or_else(|| Error::new(format!("{name}: header alignment overflow")))?;
 
         // For a type we have no table entry for, the size is the gap to the next tensor.
@@ -394,7 +411,7 @@ impl GgufSource {
             tensors.push(info);
             entries.push((type_id, offset));
         }
-        Ok(GgufSource { path: path.to_path_buf(), blob, data_start, big_endian, tensors, entries, metadata, vocabulary, tokenizer, mapping: std::sync::OnceLock::new() })
+        Ok(GgufSource { path: path.to_path_buf(), blob, data_start, big_endian, tensors, entries, metadata: metadata.json, vocabulary, tokenizer: tokenizer.json, mapping: std::sync::OnceLock::new() })
     }
 }
 

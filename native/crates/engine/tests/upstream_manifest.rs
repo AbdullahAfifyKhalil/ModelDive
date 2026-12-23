@@ -43,3 +43,23 @@ fn offline_status_reports_zero_gaps() {
     assert!(j.get("gaps").and_then(|g| g.as_array()).is_some_and(|g| g.is_empty()));
     assert_eq!(upstream::manifest_text(&r), upstream::MANIFEST.replace("\r\n", "\n"), "assets/upstream.txt differs from canonical manifest_text");
 }
+
+/// The README's run / partly / inspect-only numbers come from this file, and this file from the
+/// family registry.
+#[test]
+fn runnable_counts_match_the_family_registry() {
+    let now = upstream::runs_text();
+    if std::env::var_os("MODELDIVE_WRITE_RUNS").is_some() {
+        std::fs::write(upstream::RUNS_PATH, &now).unwrap();
+    }
+    let file = std::fs::read_to_string(upstream::RUNS_PATH).unwrap().replace("\r\n", "\n");
+    assert_eq!(file, now, "run MODELDIVE_WRITE_RUNS=1 cargo test -p modeldive-engine --test upstream_manifest, then scripts/gen_readme_tables.py");
+    // Each recognised kind of model is counted once.
+    for line in now.lines().filter(|l| !l.starts_with('#')) {
+        let f: Vec<&str> = line.split(' ').collect();
+        if f[3] != "-" {
+            let n: usize = f[3..].iter().map(|x| x.parse::<usize>().unwrap()).sum();
+            assert_eq!(n, f[2].parse::<usize>().unwrap(), "{line}");
+        }
+    }
+}

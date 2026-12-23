@@ -2,7 +2,7 @@
 //! WebXR browser — Meta Quest Browser, Android XR Chrome, Pico, Vision Pro Safari, PC VR in
 //! desktop Chromium/Firefox — and in a plain browser as a 2-D view. No native headset app: the
 //! app serves its own page (`client/`, hand-written JS + WebGL 2), pairs devices by QR code or a
-//! 4-digit code, and keeps everyone in step over a WebSocket.
+//! 6-digit code, and keeps everyone in step over a WebSocket.
 //!
 //! - `scene` — the shared scene (nodes, edges, timeline) and its deltas: the open protocol.
 //! - `hub` — the ordered stream of scene and state changes, peers, resync.
@@ -128,6 +128,13 @@ pub struct Info {
 }
 
 impl Info {
+    /// The same, with nothing a device could pair with.
+    pub fn without_pairing(&self) -> Info {
+        Info { code: self.code.chars().map(|_| '•').collect(), pair_url: self.pair_url.split("#pair=").next().unwrap_or_default().to_string(), ..self.clone() }
+    }
+
+    /// As data. The pairing code is not in it: whoever may have it gets it from the catalog
+    /// (`catalog::owner`).
     pub fn to_json(&self) -> Json {
         obj! {
             "https" => self.https,
@@ -136,7 +143,6 @@ impl Info {
             "urls" => Json::Array(self.urls.iter().map(|(k, i, u)| obj! { "link" => *k, "interface" => i.as_str(), "url" => u.as_str() }).collect()),
             "local_url" => self.local_url.as_str(),
             "mdns_url" => self.mdns_url.clone(),
-            "pair_code" => self.code.as_str(),
             "pair_code_seconds" => self.code_seconds,
             "certificate_sha256" => self.fingerprint.as_str(),
             "usb" => Json::Array(self.usb.iter().map(|d| obj! { "serial" => d.serial.as_str(), "model" => d.model.as_str(), "state" => d.state.as_str(), "forwarded" => d.forwarded, "error" => d.error.clone() }).collect()),
@@ -406,7 +412,7 @@ pub fn protocol_doc() -> Json {
         },
         "node" => "{id, k: star|token|layer|head|unit|block|panel|label, p: [x,y,z] metres (y up), s: radius, b?: [hx,hy,hz] box half extents, c: #rrggbb, a?: alpha, l?: label, t?: {layer, head, token, unit} (what picking it selects)}",
         "edge" => "{id, a: node id, b: node id, w: 0..1, c: #rrggbb, h?: arc height (metres)}",
-        "pairing" => "POST /pair {secret (from the QR link's #pair=) | code (4 digits), name} → {token, id, device}. The token is a client token (read + modify) the app can revoke; the page keeps it in sessionStorage and reconnects by itself.",
+        "pairing" => "POST /pair {secret (from the QR link's #pair=) | code (6 digits), name} → {token, id, device}. The token is a client token (read + modify) the app can revoke; the page keeps it in sessionStorage and reconnects by itself.",
         "conflicts" => "The app is the single writer: viewers send intentions (select/open/call); the app applies them in arrival order and broadcasts the resulting state; the last applied wins and every viewer converges on it.",
     }
 }

@@ -123,10 +123,11 @@ pub fn rename(from: &str, to: &str) -> Result<(), String> {
     Ok(())
 }
 
-/// Export to a file anywhere / import from one (a room file is plain JSON).
-pub fn export(name: &str, to: &std::path::Path) -> Result<(), String> {
+/// Export to a file anywhere / import from one (a room file is plain JSON). A file that exists is
+/// replaced only with `overwrite`.
+pub fn export(name: &str, to: &std::path::Path, overwrite: bool) -> Result<(), String> {
     let j = load(name).ok_or("no such room")?;
-    std::fs::write(to, j.to_pretty()).map_err(|e| e.to_string())
+    crate::catalog::util::write_file_checked(to, j.to_pretty().as_bytes(), overwrite).map_err(|e| e.message)
 }
 
 pub fn import(from: &std::path::Path, name: Option<&str>) -> Result<String, String> {
@@ -205,7 +206,11 @@ mod tests {
         rename("Living room", "Office").unwrap();
         assert!(load("Living room").is_none() && load("Office").is_some());
         let f = d.join("export.json");
-        export("Office", &f).unwrap();
+        export("Office", &f, false).unwrap();
+        std::fs::write(&f, "precious").unwrap();
+        assert!(export("Office", &f, false).unwrap_err().contains("overwrite"));
+        assert_eq!(std::fs::read_to_string(&f).unwrap(), "precious");
+        export("Office", &f, true).unwrap();
         assert_eq!(import(&f, Some("Copy")).unwrap(), "Copy");
         delete("Office").unwrap();
         assert_eq!(list().len(), 1);

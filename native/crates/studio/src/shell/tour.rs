@@ -852,6 +852,39 @@ fn clamp_rect(r: Rect, bounds: Rect) -> Rect {
     Rect::new(x0, y0, x1 - x0, y1 - y0)
 }
 
+/// Unit tests that need `MODELDIVE_FIRST_RUN` set (or unset) hold this while they run: the
+/// environment is one for the whole test process, and tests run in parallel. The old value comes
+/// back on drop.
+#[cfg(test)]
+pub(crate) struct FirstRunEnv {
+    before: Option<String>,
+    _alone: std::sync::MutexGuard<'static, ()>,
+}
+
+#[cfg(test)]
+pub(crate) fn first_run_env(value: Option<&str>) -> FirstRunEnv {
+    static ALONE: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    let _alone = ALONE.lock().unwrap_or_else(|e| e.into_inner());
+    let before = std::env::var("MODELDIVE_FIRST_RUN").ok();
+    set_first_run(value);
+    FirstRunEnv { before, _alone }
+}
+
+#[cfg(test)]
+fn set_first_run(value: Option<&str>) {
+    match value {
+        Some(v) => std::env::set_var("MODELDIVE_FIRST_RUN", v),
+        None => std::env::remove_var("MODELDIVE_FIRST_RUN"),
+    }
+}
+
+#[cfg(test)]
+impl Drop for FirstRunEnv {
+    fn drop(&mut self) {
+        set_first_run(self.before.as_deref());
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -881,7 +914,7 @@ mod tests {
 
     #[test]
     fn tour_renders_all_stops_in_light_dark_compact_and_rtl() {
-        std::env::set_var("MODELDIVE_FIRST_RUN", "0");
+        let _env = first_run_env(Some("0"));
         let mut studio = Studio::new(None);
         studio.in_snapshot = true;
         for (dark, w, h) in [(false, 1280usize, 820usize), (true, 1280, 820), (true, 680, 500)] {
@@ -920,7 +953,7 @@ mod tests {
 
     #[test]
     fn spotlight_cutout_allows_real_live_interaction_with_topbar_mode_switch() {
-        std::env::set_var("MODELDIVE_FIRST_RUN", "0");
+        let _env = first_run_env(Some("0"));
         let mut studio = Studio::new(None);
         studio.in_snapshot = true;
         studio.set_advanced_layout(false);
@@ -954,12 +987,8 @@ mod tests {
         assert!(!studio.intro.active, "Studio::new must never auto-play intro");
         assert!(!studio.tour.open, "Studio::new must never auto-open tour");
 
-        let prev = std::env::var("MODELDIVE_FIRST_RUN").ok();
-        std::env::remove_var("MODELDIVE_FIRST_RUN");
+        let _env = first_run_env(None);
         studio.prepare_desktop_launch();
-        if let Some(v) = prev {
-            std::env::set_var("MODELDIVE_FIRST_RUN", v);
-        }
         assert!(studio.intro.active, "Desktop launch plays intro");
         assert!(!studio.tour.open, "Tour waits until intro finishes");
 
@@ -999,7 +1028,7 @@ mod tests {
 
     #[test]
     fn clicking_topbar_tour_button_opens_and_stays_open_across_os() {
-        std::env::set_var("MODELDIVE_FIRST_RUN", "0");
+        let _env = first_run_env(Some("0"));
         let mut studio = Studio::new(None);
         studio.in_snapshot = true;
         let mut state = UiState::default();
@@ -1028,7 +1057,7 @@ mod tests {
 
     #[test]
     fn tour_handles_linux_tiling_wm_tiny_panes_fractional_dpi_and_reduced_motion() {
-        std::env::set_var("MODELDIVE_FIRST_RUN", "0");
+        let _env = first_run_env(Some("0"));
         let mut studio = Studio::new(None);
         studio.in_snapshot = false;
         let mut state = UiState { reduced_motion: true, ..Default::default() };
@@ -1059,12 +1088,8 @@ mod tests {
         studio.ctx.settings.tour_seen = false;
         assert!(!studio.onboarding.open, "Studio::new must never auto-open onboarding");
 
-        let prev = std::env::var("MODELDIVE_FIRST_RUN").ok();
-        std::env::remove_var("MODELDIVE_FIRST_RUN");
+        let _env = first_run_env(None);
         studio.prepare_desktop_launch();
-        if let Some(v) = prev {
-            std::env::set_var("MODELDIVE_FIRST_RUN", v);
-        }
         assert!(studio.intro.active);
         assert!(!studio.onboarding.open);
 

@@ -8,6 +8,26 @@ use std::rc::Rc;
 
 use modeldive_core::{Error, Json, Result};
 
+// Templates come with the model file, so what they may use is bounded. Parsing and running are
+// recursive, and a template can loop or double a text as often as it likes. The limits are far
+// above any real template (a long one is a few levels deep and takes some thousand steps).
+
+/// Brackets, blocks and prefix operators inside each other.
+const MAX_NESTED: usize = 64;
+/// Height of one expression, counting chains such as `a ~ b ~ c` and `x | f | g`.
+const MAX_HEIGHT: usize = 300;
+/// Expressions, blocks and macro calls being evaluated inside each other.
+const MAX_RUNNING: usize = 400;
+/// Lists and dicts inside each other.
+const MAX_VALUE_DEPTH: usize = 300;
+const MAX_STEPS: usize = 200_000_000;
+/// All text and lists made while rendering, together.
+const MAX_MADE: usize = 1 << 30;
+
+fn too_big(what: &str) -> Error {
+    Error::new(format!("The chat template {what}"))
+}
+
 // ---------------------------------------------------------------------------------------------
 // Values
 
@@ -108,7 +128,7 @@ impl Value {
             (Value::Dict(d), k) => d.iter().find(|(kk, _)| equal(kk, k)).map(|(_, v)| v.clone()).unwrap_or(Value::Undefined),
             (Value::Namespace(n), Value::Str(k)) => n.borrow().iter().find(|(kk, _)| kk.as_str() == &**k).map(|(_, v)| v.clone()).unwrap_or(Value::Undefined),
             (Value::List(l), Value::Int(i)) => {
-                let i = if *i < 0 { l.len() as i64 + i } else { *i };
+                let i = if *i < 0 { l.len() as i64 + *i } else { *i };
                 l.get(i as usize).cloned().unwrap_or(Value::Undefined)
             }
             (Value::Str(s), Value::Int(i)) => {
@@ -389,9 +409,34 @@ fn tokens(s: &str) -> Result<Vec<Tok>> {
 struct P {
     t: Vec<Tok>,
     i: usize,
+    /// Brackets and prefix operators open here.
+    nested: usize,
+    /// Height of the expression read last.
+    height: usize,
 }
 
 impl P {
+    fn new(t: Vec<Tok>) -> P {
+        P { t, i: 0, nested: 0, height: 0 }
+    }
+    /// Read a part that is recursive, one level further in.
+    fn deeper(&mut self, f: impl FnOnce(&mut P) -> Result<Expr>) -> Result<Expr> {
+        self.nested += 1;
+        if self.nested > MAX_NESTED {
+            return Err(too_big("nests its expressions too deeply"));
+        }
+        let e = f(self);
+        self.nested -= 1;
+        e
+    }
+    /// The expression read last joins one of height `other` under a new node.
+    fn join(&mut self, other: usize) -> Result<()> {
+        self.height = self.height.max(other) + 1;
+        if self.height > MAX_HEIGHT {
+            return Err(too_big("has an expression that is too long"));
+        }
+        Ok(())
+    }
     fn peek(&self) -> Option<&Tok> {
         self.t.get(self.i)
     }
@@ -435,11 +480,18 @@ impl P {
     }
 
     fn expr(&mut self) -> Result<Expr> {
+        self.deeper(P::cond)
+    }
+    fn cond(&mut self) -> Result<Expr> {
         let e = self.or()?;
         if self.is_name("if") {
             self.i += 1;
+            let h = self.height;
             let cond = self.or()?;
+            self.join(h)?;
+            let h = self.height;
             let other = if self.eat_name("else") { Some(Box::new(self.expr()?)) } else { None };
+            self.join(h)?;
             return Ok(Expr::Cond(Box::new(cond), Box::new(e), other));
         }
         Ok(e)
@@ -447,20 +499,28 @@ impl P {
     fn or(&mut self) -> Result<Expr> {
         let mut e = self.and()?;
         while self.eat_name("or") {
-            e = Expr::Binary("or", Box::new(e), Box::new(self.and()?));
+            let h = self.height;
+            let right = self.and()?;
+            self.join(h)?;
+            e = Expr::Binary("or", Box::new(e), Box::new(right));
         }
         Ok(e)
     }
     fn and(&mut self) -> Result<Expr> {
         let mut e = self.not()?;
         while self.eat_name("and") {
-            e = Expr::Binary("and", Box::new(e), Box::new(self.not()?));
+            let h = self.height;
+            let right = self.not()?;
+            self.join(h)?;
+            e = Expr::Binary("and", Box::new(e), Box::new(right));
         }
         Ok(e)
     }
     fn not(&mut self) -> Result<Expr> {
         if self.eat_name("not") {
-            return Ok(Expr::Unary("not", Box::new(self.not()?)));
+            let e = self.deeper(P::not)?;
+            self.join(0)?;
+            return Ok(Expr::Unary("not", Box::new(e)));
         }
         self.compare()
     }
@@ -488,27 +548,36 @@ impl P {
                 let negated = self.eat_name("not");
                 let test = self.name()?;
                 let mut args = Vec::new();
+                let mut h = self.height;
                 if self.eat_op("(") {
                     while !self.eat_op(")") {
                         args.push(self.expr()?);
+                        h = h.max(self.height);
                         self.eat_op(",");
                     }
                 } else if matches!(test.as_str(), "divisibleby" | "equalto" | "sameas") {
                     args.push(self.concat()?);
                 }
+                self.join(h)?;
                 e = Expr::Test(Box::new(e), test, args, negated);
                 continue;
             } else {
                 break;
             };
-            e = Expr::Binary(op, Box::new(e), Box::new(self.concat()?));
+            let h = self.height;
+            let right = self.concat()?;
+            self.join(h)?;
+            e = Expr::Binary(op, Box::new(e), Box::new(right));
         }
         Ok(e)
     }
     fn concat(&mut self) -> Result<Expr> {
         let mut e = self.sum()?;
         while self.eat_op("~") {
-            e = Expr::Binary("~", Box::new(e), Box::new(self.sum()?));
+            let h = self.height;
+            let right = self.sum()?;
+            self.join(h)?;
+            e = Expr::Binary("~", Box::new(e), Box::new(right));
         }
         Ok(e)
     }
@@ -516,9 +585,15 @@ impl P {
         let mut e = self.product()?;
         loop {
             if self.eat_op("+") {
-                e = Expr::Binary("+", Box::new(e), Box::new(self.product()?));
+                let h = self.height;
+                let right = self.product()?;
+                self.join(h)?;
+                e = Expr::Binary("+", Box::new(e), Box::new(right));
             } else if self.eat_op("-") {
-                e = Expr::Binary("-", Box::new(e), Box::new(self.product()?));
+                let h = self.height;
+                let right = self.product()?;
+                self.join(h)?;
+                e = Expr::Binary("-", Box::new(e), Box::new(right));
             } else {
                 return Ok(e);
             }
@@ -538,21 +613,27 @@ impl P {
             } else {
                 return Ok(e);
             };
-            e = Expr::Binary(op, Box::new(e), Box::new(self.unary()?));
+            let h = self.height;
+            let right = self.unary()?;
+            self.join(h)?;
+            e = Expr::Binary(op, Box::new(e), Box::new(right));
         }
     }
     fn unary(&mut self) -> Result<Expr> {
         if self.eat_op("-") {
-            return Ok(Expr::Unary("-", Box::new(self.unary()?)));
+            let e = self.deeper(P::unary)?;
+            self.join(0)?;
+            return Ok(Expr::Unary("-", Box::new(e)));
         }
         if self.eat_op("+") {
-            return self.unary();
+            return self.deeper(P::unary);
         }
         self.postfix()
     }
     fn args(&mut self) -> Result<(Vec<Expr>, Vec<(String, Expr)>)> {
         let mut pos = Vec::new();
         let mut kw = Vec::new();
+        let mut tallest = 0;
         while !self.eat_op(")") {
             if let (Some(Tok::Name(n)), Some(Tok::Op("="))) = (self.t.get(self.i).cloned(), self.t.get(self.i + 1).cloned()) {
                 self.i += 2;
@@ -560,11 +641,13 @@ impl P {
             } else {
                 pos.push(self.expr()?);
             }
+            tallest = tallest.max(self.height);
             if !self.eat_op(",") {
                 self.expect_op(")")?;
                 break;
             }
         }
+        self.height = tallest;
         Ok((pos, kw))
     }
     fn postfix(&mut self) -> Result<Expr> {
@@ -577,18 +660,22 @@ impl P {
                     other => return Err(Error::new(format!("Expected an attribute, found {other:?}"))),
                 };
                 self.i += 1;
+                self.join(0)?;
                 e = Expr::Attr(Box::new(e), n);
             } else if self.eat_op("[") {
                 let mut parts: Vec<Option<Expr>> = vec![None];
                 let mut slice = false;
+                let mut h = self.height;
                 while !self.eat_op("]") {
                     if self.eat_op(":") {
                         slice = true;
                         parts.push(None);
                     } else {
                         *parts.last_mut().unwrap() = Some(self.expr()?);
+                        h = h.max(self.height);
                     }
                 }
+                self.join(h)?;
                 e = if slice {
                     let mut it = parts.into_iter();
                     let a = it.next().flatten().map(Box::new);
@@ -599,11 +686,15 @@ impl P {
                     Expr::Index(Box::new(e), Box::new(parts.into_iter().next().flatten().ok_or_else(|| Error::new("Empty index"))?))
                 };
             } else if self.eat_op("(") {
+                let h = self.height;
                 let (pos, kw) = self.args()?;
+                self.join(h)?;
                 e = Expr::Call(Box::new(e), pos, kw);
             } else if self.eat_op("|") {
                 let name = self.name()?;
+                let h = self.height;
                 let (pos, kw) = if self.eat_op("(") { self.args()? } else { (Vec::new(), Vec::new()) };
+                self.join(h)?;
                 e = Expr::Filter(Box::new(e), name, pos, kw);
             } else {
                 return Ok(e);
@@ -613,6 +704,7 @@ impl P {
     fn primary(&mut self) -> Result<Expr> {
         let t = self.t.get(self.i).cloned().ok_or_else(|| Error::new("A chat-template expression ends too early"))?;
         self.i += 1;
+        self.height = 1;
         Ok(match t {
             Tok::Str(mut s) => {
                 // Adjacent strings join.
@@ -634,10 +726,13 @@ impl P {
                 let e = self.expr()?;
                 if self.eat_op(",") {
                     let mut items = vec![e];
+                    let mut h = self.height;
                     while !self.eat_op(")") {
                         items.push(self.expr()?);
+                        h = h.max(self.height);
                         self.eat_op(",");
                     }
+                    self.join(h)?;
                     return Ok(Expr::List(items));
                 }
                 self.expect_op(")")?;
@@ -645,20 +740,27 @@ impl P {
             }
             Tok::Op("[") => {
                 let mut items = Vec::new();
+                let mut h = 0;
                 while !self.eat_op("]") {
                     items.push(self.expr()?);
+                    h = h.max(self.height);
                     self.eat_op(",");
                 }
+                self.join(h)?;
                 Expr::List(items)
             }
             Tok::Op("{") => {
                 let mut items = Vec::new();
+                let mut h = 0;
                 while !self.eat_op("}") {
                     let k = self.expr()?;
+                    h = h.max(self.height);
                     self.expect_op(":")?;
                     items.push((k, self.expr()?));
+                    h = h.max(self.height);
                     self.eat_op(",");
                 }
+                self.join(h)?;
                 Expr::Dict(items)
             }
             other => return Err(Error::new(format!("Unexpected {other:?} in a chat template"))),
@@ -667,7 +769,7 @@ impl P {
 }
 
 fn parse_expr(s: &str) -> Result<Expr> {
-    let mut p = P { t: tokens(s)?, i: 0 };
+    let mut p = P::new(tokens(s)?);
     let e = p.expr()?;
     if p.i < p.t.len() {
         return Err(Error::new(format!("Unexpected {:?} in '{s}'", p.t[p.i])));
@@ -680,11 +782,23 @@ fn parse_expr(s: &str) -> Result<Expr> {
 struct Parser {
     pieces: Vec<Piece>,
     i: usize,
+    /// Blocks open here.
+    nested: usize,
 }
 
 impl Parser {
     /// Parse nodes until one of the `ends` tags; returns the nodes and the tag that ended them.
     fn block(&mut self, ends: &[&str]) -> Result<(Vec<Node>, String)> {
+        self.nested += 1;
+        if self.nested > MAX_NESTED {
+            return Err(too_big("nests its blocks too deeply"));
+        }
+        let r = self.nodes_until(ends);
+        self.nested -= 1;
+        r
+    }
+
+    fn nodes_until(&mut self, ends: &[&str]) -> Result<(Vec<Node>, String)> {
         let mut nodes = Vec::new();
         while self.i < self.pieces.len() {
             let piece = std::mem::replace(&mut self.pieces[self.i], Piece::Text(String::new()));
@@ -722,7 +836,7 @@ impl Parser {
                             let (names, rest) = rest.split_once(" in ").ok_or_else(|| Error::new("A for loop needs 'in'"))?;
                             let names: Vec<String> = names.split(',').map(|n| n.trim().trim_matches(|c| c == '(' || c == ')').to_string()).collect();
                             // A trailing "if" filters the items; "recursive" is not supported.
-                            let mut p = P { t: tokens(rest)?, i: 0 };
+                            let mut p = P::new(tokens(rest)?);
                             let iter = p.or()?;
                             let filter = if p.eat_name("if") { Some(p.expr()?) } else { None };
                             let (body, end) = self.block(&["else", "endfor"])?;
@@ -744,7 +858,7 @@ impl Parser {
                         "macro" => {
                             let open = rest.find('(').ok_or_else(|| Error::new("A macro needs parameters"))?;
                             let name = rest[..open].trim().to_string();
-                            let mut p = P { t: tokens(&rest[open + 1..])?, i: 0 };
+                            let mut p = P::new(tokens(&rest[open + 1..])?);
                             let mut params = Vec::new();
                             while !p.eat_op(")") {
                                 let n = p.name()?;
@@ -822,9 +936,78 @@ enum Flow {
 
 struct Env {
     scopes: Vec<HashMap<String, Value>>,
+    running: usize,
+    steps: usize,
+    made: usize,
 }
 
 impl Env {
+    /// Count `n` units of work.
+    fn work(&mut self, n: usize) -> Result<()> {
+        self.steps = self.steps.checked_sub(n).ok_or_else(|| too_big("takes too long to run"))?;
+        Ok(())
+    }
+
+    /// Count `n` bytes of new text or lists.
+    fn make(&mut self, n: usize) -> Result<()> {
+        self.made = self.made.checked_sub(n).ok_or_else(|| too_big("makes more text than fits in a prompt"))?;
+        Ok(())
+    }
+
+    fn enter(&mut self) -> Result<()> {
+        self.running += 1;
+        if self.running > MAX_RUNNING {
+            return Err(too_big("calls itself or nests too deeply"));
+        }
+        self.work(1)
+    }
+
+    /// Walk a value before something recursive is done with it: an error when it is too deep, or
+    /// (when parts are shared) too large written out. Returns (values, bytes of text) in it.
+    fn measure(&mut self, v: &Value) -> Result<(usize, usize)> {
+        let text = |v: &Value| if let Value::Str(s) = v { s.len() } else { 0 };
+        if !matches!(v, Value::List(_) | Value::Dict(_) | Value::Namespace(_)) {
+            return Ok((1, text(v)));
+        }
+        enum Item<'a> {
+            Ref(&'a Value),
+            Own(Value),
+        }
+        let (mut count, mut bytes) = (0usize, 0usize);
+        let mut todo = vec![(Item::Ref(v), 0usize)];
+        while let Some((item, depth)) = todo.pop() {
+            count += 1;
+            self.work(1)?;
+            if depth > MAX_VALUE_DEPTH || todo.len() > 10_000_000 {
+                return Err(too_big("builds a value that is too deep"));
+            }
+            match item {
+                Item::Ref(v) => match v {
+                    Value::List(l) => todo.extend(l.iter().map(|x| (Item::Ref(x), depth + 1))),
+                    Value::Dict(d) => todo.extend(d.iter().flat_map(|(k, x)| [(Item::Ref(k), depth + 1), (Item::Ref(x), depth + 1)])),
+                    Value::Namespace(n) => todo.extend(n.borrow().iter().map(|(_, x)| (Item::Own(x.clone()), depth + 1))),
+                    other => bytes = bytes.saturating_add(text(other)),
+                },
+                Item::Own(v) => {
+                    // Out of a namespace: its parts are taken one by one.
+                    match &v {
+                        Value::List(l) => todo.extend(l.iter().map(|x| (Item::Own(x.clone()), depth + 1))),
+                        Value::Dict(d) => todo.extend(d.iter().flat_map(|(k, x)| [(Item::Own(k.clone()), depth + 1), (Item::Own(x.clone()), depth + 1)])),
+                        Value::Namespace(n) => todo.extend(n.borrow().iter().map(|(_, x)| (Item::Own(x.clone()), depth + 1))),
+                        other => bytes = bytes.saturating_add(text(other)),
+                    }
+                }
+            }
+        }
+        Ok((count, bytes))
+    }
+
+    /// The text of a value, counted before it is made (escapes at most double it).
+    fn render(&mut self, v: &Value) -> Result<String> {
+        let (count, bytes) = self.measure(v)?;
+        self.make(bytes.saturating_mul(2).saturating_add(count.saturating_mul(24)))?;
+        Ok(v.render())
+    }
     fn lookup(&self, n: &str) -> Value {
         for s in self.scopes.iter().rev() {
             if let Some(v) = s.get(n) {
@@ -840,13 +1023,13 @@ impl Env {
 
 impl Template {
     pub fn parse(src: &str) -> Result<Template> {
-        let mut p = Parser { pieces: split(src)?, i: 0 };
+        let mut p = Parser { pieces: split(src)?, i: 0, nested: 0 };
         let (nodes, _) = p.block(&[])?;
         Ok(Template { nodes })
     }
 
     pub fn render(&self, vars: &[(&str, Value)]) -> Result<String> {
-        let mut env = Env { scopes: vec![vars.iter().map(|(k, v)| (k.to_string(), v.clone())).collect()] };
+        let mut env = Env { scopes: vec![vars.iter().map(|(k, v)| (k.to_string(), v.clone())).collect()], running: 0, steps: MAX_STEPS, made: MAX_MADE };
         let mut out = String::new();
         exec(&self.nodes, &mut env, &mut out)?;
         Ok(out)
@@ -854,10 +1037,24 @@ impl Template {
 }
 
 fn exec(nodes: &[Node], env: &mut Env, out: &mut String) -> Result<Flow> {
+    env.enter()?;
+    let r = exec_nodes(nodes, env, out);
+    env.running -= 1;
+    r
+}
+
+fn exec_nodes(nodes: &[Node], env: &mut Env, out: &mut String) -> Result<Flow> {
     for n in nodes {
+        env.work(1)?;
         match n {
-            Node::Text(t) => out.push_str(t),
-            Node::Output(e) => out.push_str(&eval(e, env)?.render()),
+            Node::Text(t) => {
+                env.make(t.len())?;
+                out.push_str(t);
+            }
+            Node::Output(e) => {
+                let v = eval(e, env)?;
+                out.push_str(&env.render(&v)?);
+            }
             Node::If(branches, otherwise) => {
                 let mut done = false;
                 for (c, body) in branches {
@@ -879,6 +1076,7 @@ fn exec(nodes: &[Node], env: &mut Env, out: &mut String) -> Result<Flow> {
             }
             Node::For { names, iter, filter, body, otherwise } => {
                 let source = eval(iter, env)?;
+                env.work(size(&source))?;
                 let mut items = source.items();
                 if let (Value::Dict(d), true) = (&source, names.len() == 2) {
                     items = d.iter().map(|(k, v)| Value::List(Rc::new(vec![k.clone(), v.clone()]))).collect();
@@ -922,6 +1120,9 @@ fn exec(nodes: &[Node], env: &mut Env, out: &mut String) -> Result<Flow> {
             }
             Node::Set(target, e) => {
                 let v = eval(e, env)?;
+                if let Target::Attr(..) = target {
+                    env.measure(&v)?;
+                }
                 match target {
                     Target::Name(name) => {
                         // "a, b = x" unpacks.
@@ -967,7 +1168,35 @@ fn bind(env: &mut Env, names: &[String], v: &Value) {
     }
 }
 
+/// Items a value has when it is walked once.
+fn size(v: &Value) -> usize {
+    match v {
+        Value::Str(s) => s.len(),
+        Value::List(l) => l.len(),
+        Value::Dict(d) => d.len(),
+        _ => 1,
+    }
+}
+
 fn eval(e: &Expr, env: &mut Env) -> Result<Value> {
+    // Names and constants need no level of their own.
+    if let Expr::Literal(v) = e {
+        return Ok(v.clone());
+    }
+    env.enter()?;
+    let v = eval_inner(e, env);
+    env.running -= 1;
+    v
+}
+
+/// A new list or dict, checked so that values never nest too deeply to be dropped or shown.
+fn container(v: Value, env: &mut Env) -> Result<Value> {
+    env.make(size(&v).saturating_mul(32))?;
+    env.measure(&v)?;
+    Ok(v)
+}
+
+fn eval_inner(e: &Expr, env: &mut Env) -> Result<Value> {
     Ok(match e {
         Expr::Literal(v) => v.clone(),
         Expr::Name(n) => match env.lookup(n) {
@@ -981,8 +1210,14 @@ fn eval(e: &Expr, env: &mut Env) -> Result<Value> {
             },
             v => v,
         },
-        Expr::List(items) => Value::List(Rc::new(items.iter().map(|x| eval(x, env)).collect::<Result<_>>()?)),
-        Expr::Dict(items) => Value::Dict(Rc::new(items.iter().map(|(k, v)| Ok((eval(k, env)?, eval(v, env)?))).collect::<Result<_>>()?)),
+        Expr::List(items) => {
+            let l = Value::List(Rc::new(items.iter().map(|x| eval(x, env)).collect::<Result<_>>()?));
+            container(l, env)?
+        }
+        Expr::Dict(items) => {
+            let d = Value::Dict(Rc::new(items.iter().map(|(k, v)| Ok((eval(k, env)?, eval(v, env)?))).collect::<Result<_>>()?));
+            container(d, env)?
+        }
         Expr::Attr(obj, name) => {
             let o = eval(obj, env)?;
             o.get(&Value::str(name))
@@ -990,33 +1225,42 @@ fn eval(e: &Expr, env: &mut Env) -> Result<Value> {
         Expr::Index(obj, idx) => {
             let o = eval(obj, env)?;
             let i = eval(idx, env)?;
+            env.work(size(&o))?;
             o.get(&i)
         }
         Expr::Slice(obj, a, b, c) => {
             let o = eval(obj, env)?;
             let num = |x: &Option<Box<Expr>>, env: &mut Env| -> Result<Option<i64>> { Ok(match x { Some(x) => eval(x, env)?.number().map(|v| v as i64), None => None }) };
             let (a, b, c) = (num(a, env)?, num(b, env)?, num(c, env)?.unwrap_or(1));
-            let items = o.items();
-            let n = items.len() as i64;
+            if c == 0 {
+                return Err(too_big("takes a slice with step 0"));
+            }
+            // Text is cut as characters; its items as values would each be a string of their own.
+            let chars: Vec<char> = if let Value::Str(s) = &o { s.chars().collect() } else { Vec::new() };
+            let items = if let Value::Str(_) = &o { Vec::new() } else { o.items() };
+            let n = items.len().max(chars.len()) as i64;
+            env.work(n as usize)?;
             let fix = |v: i64| if v < 0 { (n + v).max(0) } else { v.min(n) };
-            let picked: Vec<Value> = if c > 0 {
+            let picked: Vec<usize> = if c > 0 {
                 let (s, e) = (a.map(fix).unwrap_or(0), b.map(fix).unwrap_or(n));
-                (s..e).step_by(c as usize).map(|i| items[i as usize].clone()).collect()
+                (s..e).step_by(c as usize).map(|i| i as usize).collect()
             } else {
                 let s = a.map(|v| if v < 0 { n + v } else { v.min(n - 1) }).unwrap_or(n - 1);
                 let e = b.map(|v| if v < 0 { n + v } else { v }).unwrap_or(-1);
                 let mut out = Vec::new();
                 let mut i = s;
                 while i > e && i >= 0 {
-                    out.push(items[i as usize].clone());
-                    i += c;
+                    out.push(i as usize);
+                    i = i.saturating_add(c);
                 }
                 out
             };
             if let Value::Str(_) = o {
-                Value::str(&picked.iter().map(|v| v.render()).collect::<String>())
+                env.make(picked.len())?;
+                Value::str(&picked.iter().map(|&i| chars[i]).collect::<String>())
             } else {
-                Value::List(Rc::new(picked))
+                env.make(picked.len() * 32)?;
+                Value::List(Rc::new(picked.iter().map(|&i| items[i].clone()).collect()))
             }
         }
         Expr::Unary(op, x) => {
@@ -1024,7 +1268,7 @@ fn eval(e: &Expr, env: &mut Env) -> Result<Value> {
             match *op {
                 "not" => Value::Bool(!v.truthy()),
                 _ => match v {
-                    Value::Int(i) => Value::Int(-i),
+                    Value::Int(i) => i.checked_neg().map(Value::Int).unwrap_or(Value::Float(-(i as f64))),
                     other => Value::Float(-other.number().unwrap_or(0.0)),
                 },
             }
@@ -1039,7 +1283,7 @@ fn eval(e: &Expr, env: &mut Env) -> Result<Value> {
                 return if x.truthy() { Ok(x) } else { eval(b, env) };
             }
             let (x, y) = (eval(a, env)?, eval(b, env)?);
-            binary(op, &x, &y)?
+            binary(op, &x, &y, env)?
         }
         Expr::Cond(c, a, b) => {
             if eval(c, env)?.truthy() {
@@ -1083,15 +1327,20 @@ fn eval(e: &Expr, env: &mut Env) -> Result<Value> {
             let kw: Vec<(String, Value)> = kw.iter().map(|(k, a)| Ok((k.clone(), eval(a, env)?))).collect::<Result<_>>()?;
             if let Expr::Attr(obj, method) = f.as_ref() {
                 let o = eval(obj, env)?;
+                before_call(&o, method, &pos, &kw, env)?;
                 if let Some(v) = call_method(&o, method, &pos, &kw)? {
+                    env.make(size(&v).saturating_mul(if let Value::Str(_) = v { 1 } else { 32 }))?;
                     return Ok(v);
                 }
             }
             if let Expr::Name(n) = f.as_ref() {
                 match n.as_str() {
-                    "raise_exception" => return Err(Error::new(format!("The chat template refused: {}", pos.first().map(|v| v.render()).unwrap_or_default()))),
-                    "namespace" => return Ok(Value::Namespace(Rc::new(RefCell::new(kw)))),
-                    "dict" => return Ok(Value::Dict(Rc::new(kw.into_iter().map(|(k, v)| (Value::str(&k), v)).collect()))),
+                    "raise_exception" => {
+                        let why = pos.first().map(|v| env.render(v)).transpose()?.unwrap_or_default();
+                        return Err(Error::new(format!("The chat template refused: {why}")));
+                    }
+                    "namespace" => return container(Value::Namespace(Rc::new(RefCell::new(kw))), env),
+                    "dict" => return container(Value::Dict(Rc::new(kw.into_iter().map(|(k, v)| (Value::str(&k), v)).collect())), env),
                     "range" => {
                         let nums: Vec<i64> = pos.iter().map(|v| v.number().unwrap_or(0.0) as i64).collect();
                         let (a, b, s) = match nums.as_slice() {
@@ -1100,16 +1349,18 @@ fn eval(e: &Expr, env: &mut Env) -> Result<Value> {
                             [a, b, s, ..] => (*a, *b, *s),
                             _ => (0, 0, 1),
                         };
-                        let mut out = Vec::new();
-                        let mut i = a;
-                        while (s > 0 && i < b) || (s < 0 && i > b) {
-                            out.push(Value::Int(i));
-                            i += s;
-                        }
+                        let span = if s > 0 { b as i128 - a as i128 } else { a as i128 - b as i128 };
+                        let count = if s == 0 || span <= 0 { 0 } else { (span as u128).div_ceil(s.unsigned_abs() as u128) as usize };
+                        env.make(count.saturating_mul(32))?;
+                        let out = (0..count as i64).map(|k| Value::Int((a as i128 + k as i128 * s as i128) as i64)).collect();
                         return Ok(Value::List(Rc::new(out)));
                     }
-                    "strftime_now" => return Ok(Value::str(&strftime(pos.first().map(|v| v.render()).unwrap_or_default().as_str()))),
-                    "len" => return Ok(Value::Int(pos.first().map(|v| v.items().len()).unwrap_or(0) as i64)),
+                    "strftime_now" => {
+                        let f = pos.first().map(|v| env.render(v)).transpose()?.unwrap_or_default();
+                        env.make(f.len().saturating_mul(5))?;
+                        return Ok(Value::str(&strftime(&f)));
+                    }
+                    "len" => return Ok(Value::Int(pos.first().map(length).unwrap_or(0) as i64)),
                     _ => {}
                 }
             }
@@ -1143,12 +1394,107 @@ fn eval(e: &Expr, env: &mut Env) -> Result<Value> {
             let v = eval(x, env)?;
             let pos: Vec<Value> = pos.iter().map(|a| eval(a, env)).collect::<Result<_>>()?;
             let kw: Vec<(String, Value)> = kw.iter().map(|(k, a)| Ok((k.clone(), eval(a, env)?))).collect::<Result<_>>()?;
-            filter(&v, name, &pos, &kw)?
+            before_call(&v, name, &pos, &kw, env)?;
+            let out = filter(&v, name, &pos, &kw)?;
+            env.make(size(&out).saturating_mul(if let Value::Str(_) = out { 1 } else { 32 }))?;
+            out
         }
     })
 }
 
-fn binary(op: &str, x: &Value, y: &Value) -> Result<Value> {
+fn length(v: &Value) -> usize {
+    if let Value::Str(s) = v { s.chars().count() } else { v.items().len() }
+}
+
+/// Count what a filter or method is about to do, for the ones that can make much from little.
+fn before_call(v: &Value, name: &str, pos: &[Value], kw: &[(String, Value)], env: &mut Env) -> Result<()> {
+    // These only pick or count items: their cost is the number of items.
+    if matches!(name, "length" | "count" | "first" | "last" | "list" | "reverse" | "items" | "keys" | "values" | "get" | "default" | "d" | "safe" | "e" | "escape" | "select" | "reject" | "startswith" | "endswith") && !(name == "count" && !pos.is_empty()) {
+        return env.work(size(v));
+    }
+    let (count, bytes) = env.measure(v)?;
+    let mut args = 0usize;
+    for a in pos.iter().chain(kw.iter().map(|(_, a)| a)) {
+        let (n, b) = env.measure(a)?;
+        args = args.saturating_add(b).saturating_add(n.saturating_mul(24));
+    }
+    if name == "map" && pos.len() > 16 {
+        return Err(too_big("maps a filter with too many arguments"));
+    }
+    let width = |a: Option<&Value>| a.and_then(|w| w.number()).map_or(0, |w| w as usize);
+    env.work(bytes.saturating_add(args) / 16)?;
+    let extra = match name {
+        // At most one replacement for every character and one more.
+        "replace" | "map" | "format" => match (v, pos.first(), pos.get(1)) {
+            (Value::Str(s), Some(Value::Str(from)), Some(to)) if name == "replace" => {
+                let found = if from.is_empty() { s.len() + 1 } else { s.matches(&**from).count() };
+                found.saturating_mul(env.measure(to)?.1.saturating_add(8))
+            }
+            _ if name == "format" => args,
+            _ => count.saturating_add(bytes).saturating_mul(args.saturating_add(1)),
+        },
+        // "x".join(list) and list | join("x").
+        "join" => match (v, pos.first()) {
+            (Value::Str(sep), Some(l)) => size(l).saturating_mul(sep.len()).saturating_add(args),
+            (_, Some(sep)) => size(v).saturating_mul(env.measure(sep)?.1.saturating_add(8)),
+            _ => 0,
+        },
+        "indent" => {
+            let pad = width(pos.first()).max(4);
+            let lines = if let Value::Str(s) = v { s.matches('\n').count() + 1 } else { bytes.saturating_add(count) };
+            pad.saturating_add(lines.saturating_mul(pad))
+        }
+        "tojson" => {
+            let pad = width(kwarg(kw, "indent").or(pos.first()));
+            // Every value on a line of its own, indented by its depth.
+            let deepest = MAX_VALUE_DEPTH.min(count);
+            pad.saturating_mul(deepest).saturating_mul(count).saturating_add(bytes.saturating_mul(5))
+        }
+        "unique" => {
+            env.work(size(v).saturating_mul(count))?;
+            0
+        }
+        "selectattr" | "rejectattr" => {
+            let list = pos.get(2).map_or(1, size);
+            env.work(size(v).saturating_mul(list))?;
+            0
+        }
+        // Splitting makes a value for every part.
+        "split" | "rsplit" => {
+            let sep = pos.first().and_then(|p| p.as_str());
+            let parts = match (v, sep) {
+                (Value::Str(s), Some("")) => s.len() + 2,
+                (Value::Str(s), Some(sep)) => s.matches(sep).count() + 1,
+                (Value::Str(s), None) => s.split_whitespace().count(),
+                _ => 0,
+            };
+            parts.saturating_mul(32)
+        }
+        _ => 0,
+    };
+    // Values other than text are written out first.
+    let shown = if let Value::Str(_) = v { bytes } else { bytes.saturating_mul(2).saturating_add(count.saturating_mul(24)) };
+    env.make(extra.saturating_add(shown))
+}
+
+fn binary(op: &str, x: &Value, y: &Value, env: &mut Env) -> Result<Value> {
+    // What the operator reads, and what it makes.
+    let ((nx, bx), (ny, by)) = match op {
+        "==" | "!=" | "in" | "not in" | "~" => (env.measure(x)?, env.measure(y)?),
+        _ => ((1, size(x)), (1, size(y))),
+    };
+    if matches!(op, "in" | "not in") {
+        env.work(ny.saturating_mul(nx))?;
+    }
+    match (op, x, y) {
+        ("~", ..) => env.make(bx.saturating_add(by).saturating_mul(2).saturating_add((nx + ny) * 24))?,
+        ("+", Value::Str(_), _) => env.make(bx.saturating_add(by))?,
+        ("+", Value::List(_), _) => env.make(bx.saturating_add(by).saturating_mul(32))?,
+        ("*", Value::Str(s), Value::Int(n)) => env.make(s.len().saturating_mul((*n).max(0) as usize))?,
+        _ => {}
+    }
+    // Whole numbers that outgrow 64 bits go on as floats.
+    let whole = |v: Option<i64>, f: f64| v.map(Value::Int).unwrap_or(Value::Float(f));
     Ok(match op {
         "==" => Value::Bool(equal(x, y)),
         "!=" => Value::Bool(!equal(x, y)),
@@ -1178,22 +1524,22 @@ fn binary(op: &str, x: &Value, y: &Value) -> Result<Value> {
         "+" => match (x, y) {
             (Value::Str(a), Value::Str(b)) => Value::str(&format!("{a}{b}")),
             (Value::List(a), Value::List(b)) => Value::List(Rc::new(a.iter().chain(b.iter()).cloned().collect())),
-            (Value::Int(a), Value::Int(b)) => Value::Int(a + b),
+            (Value::Int(a), Value::Int(b)) => whole(a.checked_add(*b), *a as f64 + *b as f64),
             _ => Value::Float(x.number().unwrap_or(0.0) + y.number().unwrap_or(0.0)),
         },
         "-" => match (x, y) {
-            (Value::Int(a), Value::Int(b)) => Value::Int(a - b),
+            (Value::Int(a), Value::Int(b)) => whole(a.checked_sub(*b), *a as f64 - *b as f64),
             _ => Value::Float(x.number().unwrap_or(0.0) - y.number().unwrap_or(0.0)),
         },
         "*" => match (x, y) {
-            (Value::Int(a), Value::Int(b)) => Value::Int(a * b),
+            (Value::Int(a), Value::Int(b)) => whole(a.checked_mul(*b), *a as f64 * *b as f64),
             (Value::Str(s), Value::Int(n)) => Value::str(&s.repeat((*n).max(0) as usize)),
             _ => Value::Float(x.number().unwrap_or(0.0) * y.number().unwrap_or(0.0)),
         },
         "/" => Value::Float(x.number().unwrap_or(0.0) / y.number().unwrap_or(1.0)),
         "//" => Value::Int((x.number().unwrap_or(0.0) / y.number().unwrap_or(1.0)).floor() as i64),
         "%" => match (x, y) {
-            (Value::Int(a), Value::Int(b)) if *b != 0 => Value::Int(a.rem_euclid(*b)),
+            (Value::Int(a), Value::Int(b)) if *b != 0 => Value::Int(a.checked_rem_euclid(*b).unwrap_or(0)),
             _ => Value::Float(x.number().unwrap_or(0.0) % y.number().unwrap_or(1.0)),
         },
         other => return Err(Error::new(format!("Unknown operator {other}"))),
@@ -1240,7 +1586,7 @@ fn call_method(o: &Value, method: &str, pos: &[Value], kw: &[(String, Value)]) -
         (Value::Str(s), "split") => {
             let max = pos.get(1).and_then(|v| v.number()).map(|v| v as i64).unwrap_or(-1);
             let parts: Vec<Value> = match arg(0) {
-                Some(sep) if max >= 0 => s.splitn(max as usize + 1, &*sep).map(Value::str).collect(),
+                Some(sep) if max >= 0 => s.splitn((max as usize).saturating_add(1), &*sep).map(Value::str).collect(),
                 Some(sep) => s.split(&*sep).map(Value::str).collect(),
                 None => s.split_whitespace().map(Value::str).collect(),
             };
@@ -1249,7 +1595,7 @@ fn call_method(o: &Value, method: &str, pos: &[Value], kw: &[(String, Value)]) -
         (Value::Str(s), "rsplit") => {
             let max = pos.get(1).and_then(|v| v.number()).map(|v| v as i64).unwrap_or(-1);
             let sep = arg(0).unwrap_or_else(|| " ".into());
-            let mut parts: Vec<Value> = if max >= 0 { s.rsplitn(max as usize + 1, &*sep).map(Value::str).collect() } else { s.rsplit(&*sep).map(Value::str).collect() };
+            let mut parts: Vec<Value> = if max >= 0 { s.rsplitn((max as usize).saturating_add(1), &*sep).map(Value::str).collect() } else { s.rsplit(&*sep).map(Value::str).collect() };
             parts.reverse();
             Value::List(Rc::new(parts))
         }
@@ -1317,7 +1663,7 @@ fn filter(v: &Value, name: &str, pos: &[Value], kw: &[(String, Value)]) -> Resul
         "capitalize" => Value::str(&capitalize(&v.render())),
         "string" => Value::str(&v.render()),
         "safe" | "e" | "escape" => v.clone(),
-        "length" | "count" => Value::Int(v.items().len() as i64),
+        "length" | "count" => Value::Int(length(v) as i64),
         "first" => v.items().first().cloned().unwrap_or(Value::Undefined),
         "last" => v.items().last().cloned().unwrap_or(Value::Undefined),
         "list" => Value::List(Rc::new(v.items())),
@@ -1362,7 +1708,7 @@ fn filter(v: &Value, name: &str, pos: &[Value], kw: &[(String, Value)]) -> Resul
             other => other.number().unwrap_or(0.0),
         }),
         "abs" => match v {
-            Value::Int(i) => Value::Int(i.abs()),
+            Value::Int(i) => Value::Int(i.saturating_abs()),
             other => Value::Float(other.number().unwrap_or(0.0).abs()),
         },
         "round" => {
@@ -1524,5 +1870,67 @@ mod tests {
         assert_eq!(run("a\n  {% if true %}\nb\n  {% endif %}\nc"), "a\nb\nc");
         assert_eq!(run("{{ 'x' if false else 'y' }}"), "y");
         assert_eq!(run("{% for a, b in {'p': 1}.items() %}{{ a }}={{ b }}{% endfor %}"), "p=1");
+    }
+
+    fn fails(src: &str) -> String {
+        Template::parse(src).and_then(|t| t.render(&[])).unwrap_err().to_string()
+    }
+
+    #[test]
+    fn deep_templates_are_errors_not_crashes() {
+        let n = 200_000;
+        for src in [
+            format!("{{{{ {}1{} }}}}", "(".repeat(n), ")".repeat(n)),
+            format!("{{{{ {}1{} }}}}", "[".repeat(n), "]".repeat(n)),
+            format!("{{{{ {}1 }}}}", "-".repeat(n)),
+            format!("{{{{ {}1 }}}}", "+".repeat(n)),
+            format!("{{{{ {}1 }}}}", "not ".repeat(n)),
+            format!("{{{{ 1{} }}}}", " + 1".repeat(n)),
+            format!("{{{{ x{} }}}}", ".a".repeat(n)),
+            format!("{{{{ x{} }}}}", "[0]".repeat(n)),
+            format!("{{{{ x{} }}}}", "|e".repeat(n)),
+            format!("{{{{ x{} }}}}", " is defined".repeat(n)),
+            format!("{{{{ 1{} }}}}", " if 1 else 1".repeat(n)),
+            format!("{}{}", "{% if 1 %}".repeat(n), "{% endif %}".repeat(n)),
+        ] {
+            assert!(Template::parse(&src).is_err(), "{}", &src[..30]);
+        }
+        // At the limits, and still run.
+        assert_eq!(run(&format!("{{{{ {}1{} }}}}", "(".repeat(60), ")".repeat(60))), "1");
+        assert_eq!(run(&format!("{{{{ 1{} }}}}", " + 1".repeat(290))), "291");
+        assert_eq!(run(&format!("{}x{}", "{% if 1 %}".repeat(60), "{% endif %}".repeat(60))), "x");
+    }
+
+    #[test]
+    fn endless_and_exploding_templates_stop() {
+        assert!(fails("{% macro m() %}{{ m() }}{% endmacro %}{{ m() }}").contains("itself"));
+        assert!(fails("{% for i in range(9000000000000000000) %}x{% endfor %}").contains("text"));
+        assert!(fails("{{ 'x' * 9000000000000000000 }}").contains("text"));
+        assert!(fails("{{ 'a\nb' | indent(9000000000000000000) }}").contains("text"));
+        assert!(fails("{{ {'a': 1} | tojson(indent=9000000000000000000) }}").contains("text"));
+        assert!(fails("{% set ns = namespace(s='xxxxxxxxxxxxxxxx') %}{% for i in range(60) %}{% set ns.s = ns.s + ns.s %}{% endfor %}").contains("text"));
+        assert!(fails("{% set ns = namespace(l=[]) %}{% for i in range(100000) %}{% set ns.l = [ns.l] %}{% endfor %}").contains("deep"));
+        // A value that shares its halves: 2^60 items when written out.
+        assert!(!fails("{% set ns = namespace(l=[1]) %}{% for i in range(60) %}{% set ns.l = [ns.l, ns.l] %}{% endfor %}{{ ns.l }}").is_empty());
+        assert!(fails("{% set ns = namespace(a=1) %}{% set ns.a = ns %}{{ ns | tojson }}").contains("deep"));
+        assert!(fails("{{ 'abc'[::0] }}").contains("step 0"));
+    }
+
+    #[test]
+    fn numbers_at_the_edge_do_not_overflow() {
+        assert_eq!(run("{{ 9223372036854775807 + 1 }}"), "9223372036854776000");
+        assert_eq!(run("{{ (-9223372036854775807 - 1) | abs }}"), "9223372036854775807");
+        assert_eq!(run("{{ -(-9223372036854775807 - 1) }}"), "9223372036854776000");
+        assert_eq!(run("{{ (-9223372036854775807 - 1) % -1 }}"), "0");
+        assert_eq!(run("{{ range(-9223372036854775807, 9223372036854775807, 9223372036854775807) | length }}"), "3");
+        assert_eq!(run("{{ range(5, 0, -2) | list }}"), "[5, 3, 1]");
+        assert_eq!(run("{{ 'héllo'[1:3] }}{{ 'abc'[::-1] }}{{ [1,2,3][1:] }}{{ 'héllo' | length }}"), "élcba[2, 3]5");
+    }
+
+    #[test]
+    fn a_long_conversation_fits_the_limits() {
+        let t = "{% for m in messages %}{% if messages | length > 1 and m.role in ['user', 'assistant'] %}<{{ m.role }}>{{ m.content | trim | replace('a', 'b') }}{% endif %}{% endfor %}";
+        let messages: Vec<Message> = (0..1000).map(|i| Message { role: if i % 2 == 0 { "user" } else { "assistant" }.into(), content: "a ".repeat(10_000) }).collect();
+        assert_eq!(chat(t, &messages, true, "", "", &[]).unwrap().len(), 500 * (6 + 11) + 1000 * 19_999);
     }
 }

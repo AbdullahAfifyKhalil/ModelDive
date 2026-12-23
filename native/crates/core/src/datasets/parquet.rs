@@ -9,6 +9,7 @@ use std::fs::File;
 use std::io::{Read, Seek, SeekFrom};
 use std::path::Path;
 
+use super::budget::Budget;
 use super::compress;
 use super::thrift::{self, Value};
 use crate::{bail, Json, Result};
@@ -99,6 +100,9 @@ pub struct ParquetFile {
 }
 
 fn read_at(file: &mut File, offset: u64, len: usize) -> Result<Vec<u8>> {
+    if offset.checked_add(len as u64).is_none_or(|end| file.metadata().is_ok_and(|m| end > m.len())) {
+        bail!("The Parquet file ends early");
+    }
     let mut buf = vec![0u8; len];
     file.seek(SeekFrom::Start(offset))?;
     file.read_exact(&mut buf).map_err(|_| crate::Error::new("The Parquet file ends early"))?;
@@ -208,30 +212,45 @@ impl ParquetFile {
         if rg.num_rows < 0 || rg.num_rows > 50_000_000 {
             bail!("Parquet row group has invalid row count {}", rg.num_rows);
         }
+        let n = rg.num_rows as usize;
+        let stored = rg.columns.iter().fold(0u64, |a, c| a.saturating_add(c.total_compressed.max(0) as u64)).min(self.size);
+        // Rows and values are counted before they are built: a page of a few bytes can declare
+        // millions of nulls, so the row count alone says little about the size.
+        let (mut row_budget, mut budget) = (Budget::new(stored), Budget::new(stored));
+        if self.schema.children.is_empty() {
+            // A table without columns still has rows.
+            row_budget.take(n, Budget::CELL)?;
+            return Ok(vec![Json::object(); n]);
+        }
         let mut leaves = Vec::new();
         self.schema.leaves(&mut leaves);
+        row_budget.take(n, Budget::CELL.saturating_mul(leaves.len()))?;
         let mut columns: Vec<Vec<Json>> = Vec::new();
+        // The columns of a row, and which of them each leaf belongs to.
+        let mut names: Vec<String> = Vec::new();
+        let mut slots = Vec::with_capacity(leaves.len());
+        let mut slot_of = std::collections::HashMap::new();
         for (leaf_i, leaf) in leaves.iter().enumerate() {
             let path = leaf_path(&self.schema, leaf_i);
             let col = rg.columns.iter().find(|c| c.path.iter().map(String::as_str).eq(path.iter().map(|n| n.name.as_str()))).or_else(|| rg.columns.get(leaf_i));
-            let Some(col) = col else { bail!("Column {} is missing from the row group", leaf.name) };
-            let items = read_chunk(&mut self.file, col, leaf, self.size)?;
-            columns.push(assemble_rows(&path, &items, rg.num_rows as usize));
+            let (Some(col), Some(top)) = (col, path.first()) else { bail!("Column {} is missing from the row group", leaf.name) };
+            let items = read_chunk(&mut self.file, col, leaf, self.size, &mut budget)?;
+            columns.push(assemble_rows(&path, &items, n));
+            slots.push(*slot_of.entry(top.name.clone()).or_insert_with(|| {
+                names.push(top.name.clone());
+                names.len() - 1
+            }));
         }
-        let n = rg.num_rows as usize;
+        row_budget.take(n, names.iter().map(String::len).sum())?;
         let mut rows = Vec::with_capacity(n.min(1 << 20));
         for i in 0..n {
-            let mut row = Json::object();
-            for (leaf_i, col) in columns.iter_mut().enumerate() {
-                let path = leaf_path(&self.schema, leaf_i);
+            let mut row: Vec<(String, Json)> = names.iter().map(|k| (k.clone(), Json::Null)).collect();
+            for (col, &slot) in columns.iter_mut().zip(&slots) {
                 let v = std::mem::take(&mut col[i]);
-                let top = path.first().map(|n| n.name.clone()).unwrap_or_default();
-                match row.remove(&top) {
-                    Some(prev) => row.insert(top, merge(prev, v)),
-                    None => row.insert(top, v),
-                }
+                let prev = std::mem::take(&mut row[slot].1);
+                row[slot].1 = merge(prev, v);
             }
-            rows.push(row);
+            rows.push(Json::Object(row));
         }
         Ok(rows)
     }
@@ -406,7 +425,7 @@ impl<'a> Bits<'a> {
         Ok(((v >> 1) as i64) ^ -((v & 1) as i64))
     }
     fn take(&mut self, n: usize) -> Result<&'a [u8]> {
-        let Some(b) = self.data.get(self.pos..self.pos + n) else { bail!("Page data ends early") };
+        let Some(b) = self.data.get(self.pos..self.pos.saturating_add(n)) else { bail!("Page data ends early") };
         self.pos += n;
         Ok(b)
     }
@@ -465,6 +484,9 @@ fn rle_hybrid(data: &[u8], width: u32, count: usize) -> Result<Vec<u64>> {
         out.resize(count, 0);
         return Ok(out);
     }
+    if width > 32 {
+        bail!("Bad bit width {width} in a Parquet page");
+    }
     let mut b = Bits { data, pos: 0 };
     while out.len() < count {
         if b.pos >= data.len() {
@@ -480,9 +502,9 @@ fn rle_hybrid(data: &[u8], width: u32, count: usize) -> Result<Vec<u64>> {
             out.extend(std::iter::repeat_n(v, n));
         } else {
             let groups = (header >> 1) as usize;
-            let n = (groups * 8).min(count - out.len());
+            let n = groups.saturating_mul(8).min(count - out.len());
             let used = unpack(b.rest(), width, n, &mut out)?;
-            b.pos += (groups * width as usize).max(used);
+            b.pos = b.pos.saturating_add(groups.saturating_mul(width as usize).max(used));
         }
     }
     out.resize(count, 0);
@@ -550,12 +572,13 @@ fn delta_length_byte_array(b: &mut Bits, count: usize) -> Result<Vec<Vec<u8>>> {
     Ok(out)
 }
 
-fn delta_byte_array(b: &mut Bits, count: usize) -> Result<Vec<Vec<u8>>> {
+fn delta_byte_array(b: &mut Bits, count: usize, budget: &mut Budget) -> Result<Vec<Vec<u8>>> {
     let prefixes = delta_binary_packed(b, count)?;
     let suffixes = delta_length_byte_array(b, count)?;
     let mut out: Vec<Vec<u8>> = Vec::with_capacity(count.min(1 << 16));
     for (i, s) in suffixes.into_iter().enumerate() {
         let p = prefixes.get(i).copied().unwrap_or(0).max(0) as usize;
+        budget.take(1, p.min(out.last().map_or(0, Vec::len)) + s.len())?;
         let mut v: Vec<u8> = out.last().map(|prev| prev[..p.min(prev.len())].to_vec()).unwrap_or_default();
         v.extend(s);
         out.push(v);
@@ -653,7 +676,7 @@ fn plain(node: &Node, b: &mut Bits, count: usize) -> Result<Vec<Json>> {
 }
 
 /// Decode `count` values with the given encoding.
-fn decode_values(node: &Node, encoding: i64, data: &[u8], count: usize, dict: Option<&[Json]>) -> Result<Vec<Json>> {
+fn decode_values(node: &Node, encoding: i64, data: &[u8], count: usize, dict: Option<&[Json]>, budget: &mut Budget) -> Result<Vec<Json>> {
     let mut b = Bits { data, pos: 0 };
     match encoding {
         0 => plain(node, &mut b, count),
@@ -661,7 +684,15 @@ fn decode_values(node: &Node, encoding: i64, data: &[u8], count: usize, dict: Op
             let Some(dict) = dict else { bail!("A dictionary-encoded page has no dictionary") };
             let width = *b.take(1)?.first().unwrap() as u32;
             let idx = rle_hybrid(b.rest(), width, count)?;
-            idx.iter().map(|&i| dict.get(i as usize).cloned().ok_or_else(|| crate::Error::new("Dictionary index out of range"))).collect()
+            idx.iter()
+                .map(|&i| {
+                    let v = dict.get(i as usize).ok_or_else(|| crate::Error::new("Dictionary index out of range"))?;
+                    if let Json::Str(s) = v {
+                        budget.take(1, s.len())?;
+                    }
+                    Ok(v.clone())
+                })
+                .collect()
         }
         3 => {
             // RLE for booleans: 4-byte length first.
@@ -670,7 +701,7 @@ fn decode_values(node: &Node, encoding: i64, data: &[u8], count: usize, dict: Op
         }
         5 => Ok(delta_binary_packed(&mut b, count)?.into_iter().map(|v| int_value(node, v)).collect()),
         6 => Ok(delta_length_byte_array(&mut b, count)?.iter().map(|v| bytes_value(node, v)).collect()),
-        7 => Ok(delta_byte_array(&mut b, count)?.iter().map(|v| bytes_value(node, v)).collect()),
+        7 => Ok(delta_byte_array(&mut b, count, budget)?.iter().map(|v| bytes_value(node, v)).collect()),
         9 => {
             // BYTE_STREAM_SPLIT: k streams of one byte each.
             let k = match node.physical {
@@ -728,7 +759,7 @@ fn decompress(codec: i64, data: &[u8], expected: usize) -> Result<Vec<u8>> {
 }
 
 /// Read every page of a column chunk and decode its levels and values.
-fn read_chunk(file: &mut File, col: &Column, leaf: &Node, file_size: u64) -> Result<Vec<Item>> {
+fn read_chunk(file: &mut File, col: &Column, leaf: &Node, file_size: u64, budget: &mut Budget) -> Result<Vec<Item>> {
     let start = match col.dictionary_page_offset {
         Some(d) if d > 0 && d < col.data_page_offset => d,
         _ => col.data_page_offset,
@@ -753,11 +784,12 @@ fn read_chunk(file: &mut File, col: &Column, leaf: &Node, file_size: u64) -> Res
                 let h = header.field(7).ok_or_else(|| crate::Error::new("Dictionary page without a header"))?;
                 let n = page_values(h.int(1).unwrap_or(0))?;
                 let data = decompress(col.codec, page, uncompressed)?;
-                dict = Some(decode_values(leaf, 0, &data, n, None)?);
+                dict = Some(decode_values(leaf, 0, &data, n, None, budget)?);
             }
             0 => {
                 let h = header.field(5).ok_or_else(|| crate::Error::new("Data page without a header"))?;
                 let n = page_values(h.int(1).unwrap_or(0))?;
+                budget.take(n, Budget::CELL)?;
                 let encoding = h.int(2).unwrap_or(0);
                 let data = decompress(col.codec, page, uncompressed)?;
                 let mut b = Bits { data: &data, pos: 0 };
@@ -774,13 +806,14 @@ fn read_chunk(file: &mut File, col: &Column, leaf: &Node, file_size: u64) -> Res
                     vec![0; n]
                 };
                 let present = defs.iter().filter(|&&d| d as u16 == leaf.def).count();
-                let values = decode_values(leaf, encoding, b.rest(), present, dict.as_deref())?;
+                let values = decode_values(leaf, encoding, b.rest(), present, dict.as_deref(), budget)?;
                 push_items(&mut items, leaf, &reps, &defs, values);
                 seen += n as i64;
             }
             3 => {
                 let h = header.field(8).ok_or_else(|| crate::Error::new("Data page v2 without a header"))?;
                 let n = page_values(h.int(1).unwrap_or(0))?;
+                budget.take(n, Budget::CELL)?;
                 let nulls = h.int(2).unwrap_or(0).max(0) as usize;
                 let encoding = h.int(4).unwrap_or(0);
                 let def_len = h.int(5).unwrap_or(0).max(0) as usize;
@@ -792,7 +825,7 @@ fn read_chunk(file: &mut File, col: &Column, leaf: &Node, file_size: u64) -> Res
                 let body = &page[rep_len + def_len..];
                 let data = if is_compressed && col.codec != 0 { decompress(col.codec, body, uncompressed.saturating_sub(rep_len + def_len))? } else { body.to_vec() };
                 let present = if leaf.def > 0 { defs.iter().filter(|&&d| d as u16 == leaf.def).count() } else { n - nulls.min(n) };
-                let values = decode_values(leaf, encoding, &data, present, dict.as_deref())?;
+                let values = decode_values(leaf, encoding, &data, present, dict.as_deref(), budget)?;
                 push_items(&mut items, leaf, &reps, &defs, values);
                 seen += n as i64;
             }
@@ -922,5 +955,68 @@ mod tests {
         let rows = f.read_row_group(0).unwrap();
         assert_eq!(rows.len(), 3);
         assert_eq!(rows[2].get("n").and_then(Json::as_i64), Some(3));
+    }
+
+    fn node(name: &str, repetition: i64, def: u16, children: Vec<Node>) -> Node {
+        Node { name: name.into(), physical: children.is_empty().then_some(1), type_length: 0, repetition, converted: None, logical: None, scale: 0, children, def, rep: 0 }
+    }
+
+    /// The hand-made file with another schema and one data page (header and body) for each column.
+    fn with_columns(schema: Node, num_rows: i64, pages: &[Vec<u8>], name: &str) -> ParquetFile {
+        let p = std::env::temp_dir().join(format!("modeldive-parquet-{}-{name}", std::process::id()));
+        let mut f = Vec::new();
+        let mut columns = Vec::new();
+        for (page, c) in pages.iter().zip(&schema.children) {
+            columns.push(Column { path: vec![c.name.clone()], codec: 0, num_values: num_rows, data_page_offset: f.len() as i64, dictionary_page_offset: None, total_compressed: page.len() as i64 });
+            f.extend(page);
+        }
+        std::fs::write(&p, &f).unwrap();
+        let file = File::open(&p).unwrap();
+        std::fs::remove_file(&p).ok();
+        ParquetFile { file, size: f.len() as u64, path: p, schema, num_rows, row_groups: vec![RowGroup { columns, num_rows, total_bytes: 0 }], created_by: String::new(), key_values: Vec::new() }
+    }
+
+    /// A page of `n` nulls: one RLE run of definition level 0.
+    fn null_page(n: i64) -> Vec<u8> {
+        let mut run = Vec::new();
+        let mut v = (n as u64) << 1;
+        while v > 0x7f {
+            run.push(v as u8 | 0x80);
+            v >>= 7;
+        }
+        run.extend([v as u8, 0]);
+        let body = [&(run.len() as u32).to_le_bytes()[..], &run].concat();
+        let size = zig(body.len() as i64);
+        [&[0x15, 0x00, 0x15][..], &size, &[0x15], &size, &[0x2c, 0x15], &zig(n), &[0x15, 0x00, 0x15, 0x06, 0x15, 0x06, 0x00, 0x00], &body].concat()
+    }
+
+    #[test]
+    fn millions_of_nulls_are_bounded_and_ordinary_ones_read() {
+        let schema = |n: usize| node("root", 0, 0, (0..n).map(|i| node(&format!("c{i}"), 1, 1, vec![])).collect());
+        let mut small = with_columns(schema(3), 1000, &vec![null_page(1000); 3], "small");
+        let rows = small.read_row_group(0).unwrap();
+        assert_eq!((rows.len(), rows[999].to_compact().as_str()), (1000, r#"{"c0":null,"c1":null,"c2":null}"#));
+        // 40 columns of 10 million nulls: a few hundred bytes for 50 GB of rows.
+        let mut big = with_columns(schema(40), 10_000_000, &vec![null_page(10_000_000); 40], "big");
+        assert!(big.read_row_group(0).unwrap_err().to_string().contains("expands"));
+        // One row, but pages that go on declaring values.
+        let mut long = with_columns(schema(1), 1, &[null_page(16_000_000).repeat(20)], "long");
+        long.row_groups[0].columns[0].num_values = i64::MAX;
+        assert!(long.read_row_group(0).unwrap_err().to_string().contains("expands"));
+    }
+
+    #[test]
+    fn a_table_without_columns_has_empty_rows() {
+        let mut f = with_columns(node("root", 0, 0, vec![]), 2, &[], "none");
+        assert_eq!(f.read_row_group(0).unwrap(), vec![Json::object(); 2]);
+    }
+
+    #[test]
+    fn huge_run_headers_do_not_overflow() {
+        // A bit-packed header of 2^62 groups, then one group's bytes.
+        let data = [0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x7f, 0xD1, 0x08, 0];
+        assert_eq!(rle_hybrid(&data, 3, 4).unwrap(), vec![1, 2, 3, 4]);
+        assert!(rle_hybrid(&data, 200, 4).is_err());
+        assert!(Bits { data: &data, pos: 3 }.take(usize::MAX).is_err());
     }
 }

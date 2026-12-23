@@ -1,6 +1,6 @@
 //! Headset: open the 3-D Live views in any WebXR headset (Meta Quest, Vision Pro, Android XR,
 //! Pico, PC VR) or a second browser. One switch; pair by scanning the QR code or typing the
-//! 4-digit code; the links the headset can use (Wi-Fi/Ethernet, USB cable, Thunderbolt Bridge),
+//! 6-digit code; the links the headset can use (Wi-Fi/Ethernet, USB cable, Thunderbolt Bridge),
 //! who is watching (link, latency, frame rate) and the paired devices, removable at any time.
 
 use std::sync::Arc;
@@ -74,9 +74,8 @@ impl View for Headset {
     fn context(&self, ctx: &Ctx) -> String {
         match &ctx.xr.info {
             Some(i) => format!(
-                "Headset view: headset mode is on ({}). Pairing code {} ({} s left). {} viewer(s) connected: {}. {} paired device(s). Links: {}. USB: {}.",
+                "Headset view: headset mode is on ({}). The pairing code is shown in the window ({} s left). {} viewer(s) connected: {}. {} paired device(s). Links: {}. USB: {}.",
                 if i.https { "HTTPS on the network" } else { "HTTP only" },
-                i.code,
                 i.code_seconds,
                 i.peers.len(),
                 i.peers.iter().map(|p| format!("{} over {} ({} ms, {} fps, {})", p.device, p.link, p.rtt_ms.map(|r| r.round() as i64).unwrap_or(-1), p.fps.map(|f| f.round() as i64).unwrap_or(-1), p.mode)).collect::<Vec<_>>().join("; "),
@@ -109,10 +108,10 @@ impl View for Headset {
                 .bool("https", "Serve the network side over HTTPS with a locally made certificate (WebXR needs a secure context).")
                 .bool("network", "Listen on the local network at all (off: this computer and USB only)."),
             A::new("labels", mark("Labels in 3-D"), "Text on the parts of 3-D scenes, on the desktop and in every headset or browser page: all (every label that fits), hover (only the part pointed at, chosen, pinned or in focus) or off. Without `mode`, says which is in effect.").choice("mode", "The mode (next = cycle).", &["all", "hover", "off", "next"]),
-            A::new("rooms", mark("Manage saved AR rooms"), "Saved AR room layouts (where each model sits in a real room, scale, turn, locks, shelf, anchor handle): list them, or delete, rename, undo the last save, export to a file or import from one.").str("op", "list (default), delete, rename, undo, export or import.").str("name", "The room.").str("to", "New name (rename).").path("file", "File to export to or import from."),
-            A::new("new_code", mark("Make a new pairing code"), "Make a new pairing code and QR link (the old one stops working). Codes also expire after ten minutes and after five wrong tries."),
+            A::new("rooms", mark("Manage saved AR rooms"), "Saved AR room layouts (where each model sits in a real room, scale, turn, locks, shelf, anchor handle): list them, or delete, rename, undo the last save, export to a file or import from one.").str("op", "list (default), delete, rename, undo, export or import.").str("name", "The room.").str("to", "New name (rename).").path("file", "File to export to or import from.").bool("overwrite", "Export over a file that exists."),
+            A::new("new_code", mark("Make a new pairing code"), "Make a new pairing code and QR link (the old one stops working). A code also expires after ten minutes and after five wrong tries (the QR link lasts the ten minutes)."),
             A::new("revoke", mark("Remove a paired headset"), "Remove a paired headset: its token is revoked and it is disconnected within seconds.").str("device", "The device id (from the view's data: running.paired_devices[].id).").req(),
-            A::new("status", mark("Headset status"), "Headset mode in words and data: links (URLs per network interface, USB devices and forwarding, mDNS, RDMA), the pairing code, connected viewers with link, latency and frame rate, and paired devices.").read_only(),
+            A::new("status", mark("Headset status"), "Headset mode in words and data: links (URLs per network interface, USB devices and forwarding, mDNS, RDMA), connected viewers with link, latency and frame rate, and paired devices. The pairing code itself is in the data (running.pair_code) only for callers that hold the modify and run scopes.").read_only(),
         ]
     }
     fn act(&mut self, ctx: &mut Ctx, action: &str, args: &Json) -> Option<String> {
@@ -125,7 +124,7 @@ impl View for Headset {
                     "delete" => rooms::delete(name).map(|_| format!("deleted {name}")),
                     "rename" => rooms::rename(name, args.get("to").and_then(Json::as_str).unwrap_or("")).map(|_| "renamed".to_string()),
                     "undo" => rooms::undo(name).map(|_| format!("{name}: last save undone")),
-                    "export" => file.ok_or_else(|| "file?".to_string()).and_then(|f| rooms::export(name, &f).map(|_| format!("exported to {}", f.display()))),
+                    "export" => file.ok_or_else(|| "file?".to_string()).and_then(|f| rooms::export(name, &f, args.get("overwrite").and_then(Json::as_bool).unwrap_or(false)).map(|_| format!("exported to {}", f.display()))),
                     "import" => file.ok_or_else(|| "file?".to_string()).and_then(|f| rooms::import(&f, (!name.is_empty()).then_some(name)).map(|n| format!("imported as {n}"))),
                     _ => Ok(rooms::list().iter().map(|r| r.to_compact()).collect::<Vec<_>>().join("\n")),
                 };
@@ -177,7 +176,7 @@ impl View for Headset {
         let t = ui.theme.clone();
         let r = super::header(ui, r, &tr("Headset"), &tr("See the model in 3-D in a VR or AR headset and walk inside it while you work here: the headset's browser opens a page this app serves (WebXR, no app to install), and every selection, view change and live run stays in step both ways. Works with Meta Quest, Apple Vision Pro, Android XR, Pico, PC VR headsets and any second browser."));
         let on = ctx.xr.settings.on;
-        let info = ctx.xr.info.clone();
+        let info = ctx.xr.info.clone().map(|i| if ctx.hide.pairing { Arc::new(i.without_pairing()) } else { i });
         let accent = t.palette[2];
         let mut toggle_xr = false;
 
@@ -308,7 +307,7 @@ impl View for Headset {
                 y += 22.0;
                 let steps = [
                     ("1", tr("Turn on headset mode"), tr("Click Turn on above to start a local encrypted WebXR room on Wi-Fi and USB."), t.series),
-                    ("2", tr("Scan QR or enter 4-digit code"), tr("Open your headset's browser, scan the QR code, or type the short local URL."), t.palette[2]),
+                    ("2", tr("Scan QR or enter 6-digit code"), tr("Open your headset's browser, scan the QR code, or type the short local URL."), t.palette[2]),
                     ("3", tr("Walk, pinch & inspect in 3-D"), tr("Press Enter VR or AR. Trigger/pinch chooses layers & tokens; left stick walks, right turns."), t.good),
                 ];
                 let cols = if col_w >= 640.0 { 3 } else { 1 };
@@ -358,7 +357,7 @@ impl View for Headset {
                 let gi = guide_r.inset(14.0);
                 ui.label(Rect::new(gi.x, gi.y, gi.w, 18.0), "STANDARD HEADSET GUIDE (QUEST 3 / 3S · VISION PRO · PICO · ANDROID XR)", 10.5, Font::Bold, t.muted);
                 let guide_lines = [
-                    "• Wi-Fi: Open the HTTPS link in the headset browser → Advanced → Proceed (once) → enter 4-digit code → Enter VR or AR Passthrough.",
+                    "• Wi-Fi: Open the HTTPS link in the headset browser → Advanced → Proceed (once) → enter 6-digit code → Enter VR or AR Passthrough.",
                     "• USB-C: Plug in with Developer Mode on → open http://localhost:47801 (zero latency, no certificate prompt).",
                     "• Controls: Left stick walks/flies · Right stick turns · Trigger or hand pinch selects layers, heads & tokens (two-way desktop sync).",
                     "• Best 3-D views: Live Galaxy, 3-D World, Model MRI, Embedding Space, and Attention — switch on desktop to update the headset live.",
@@ -421,7 +420,7 @@ impl View for Headset {
             }
             ly = qr_box.bottom() + 14.0;
 
-            // Styled 4-digit pairing code tiles.
+            // Styled 6-digit pairing code tiles.
             ui.label_center(Rect::new(lc.x, ly, lc.w, 16.0), &tr("or type this code"), 11.5, Font::Medium, t.muted);
             ly += 20.0;
             let digits: Vec<char> = info.code.chars().filter(|c| !c.is_whitespace()).collect();
@@ -567,7 +566,7 @@ impl View for Headset {
             let mut dy = dc.y + 28.0;
             let rem_w = ui.button_width(&tr("Remove")).max(68.0);
             if devices.is_empty() {
-                ui.label(Rect::new(dc.x, dy, dc.w, 20.0), "No paired headsets yet — enter the 4-digit code to pair.", 11.5, Font::Regular, t.muted);
+                ui.label(Rect::new(dc.x, dy, dc.w, 20.0), "No paired headsets yet — enter the 6-digit code to pair.", 11.5, Font::Regular, t.muted);
             } else {
                 for d in &devices {
                     ui.label(ui.at(dc, 0.0, (dc.w - rem_w - 8.0).max(40.0), dy, 22.0), d.name.trim_start_matches("Headset · "), 12.0, Font::Medium, t.ink);
@@ -590,7 +589,7 @@ impl View for Headset {
             ui.label(Rect::new(gc.x, gc.y, gc.w, 20.0), "Quick Guide & Controls (Quest 3 / 3S · Vision Pro · Pico · Android XR)", 13.0, Font::Bold, t.ink);
             let mini_steps = [
                 ("1", "Open Link", "Type the HTTPS link in your headset browser → Advanced → Proceed once.", t.series),
-                ("2", "Pair & Enter", "Enter the 4-digit code, then press Enter VR or Enter AR (Passthrough).", t.palette[2]),
+                ("2", "Pair & Enter", "Enter the 6-digit code, then press Enter VR or Enter AR (Passthrough).", t.palette[2]),
                 ("3", "Walk & Pinch", "Left stick walks · Right stick turns · Trigger / pinch selects layers & tokens.", t.good),
             ];
             let mcols = if gc.w >= 520.0 { 3 } else { 1 };

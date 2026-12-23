@@ -122,6 +122,8 @@ pub struct Object {
     pub shape: Option<Vec<u64>>,
     pub dtype: Option<Dtype>,
     pub layout: Option<Layout>,
+    /// What elements that were never written read as: one element's bytes. Empty for zeros.
+    pub fill: Vec<u8>,
     pub filters: Vec<(u16, Vec<u32>)>,
     pub dense_links: bool,
     /// Dense link storage: (fractal heap, name index v2 B-tree).
@@ -338,6 +340,18 @@ impl<'a> File<'a> {
             0x01 => obj.shape = Some(self.dataspace(&mut c)?),
             0x03 => obj.dtype = Some(self.datatype(&mut c)?),
             0x08 => obj.layout = Some(self.layout(&mut c)?),
+            0x05 => {
+                let version = c.u8()?;
+                let defined = if version >= 3 {
+                    c.u8()? & 0x20 != 0
+                } else {
+                    c.skip(2)?;
+                    c.u8()? != 0
+                };
+                obj.fill = if defined { fill_value(&mut c)? } else { Vec::new() };
+            }
+            // The older message; files that have both mean the newer one.
+            0x04 if obj.fill.is_empty() => obj.fill = fill_value(&mut c)?,
             0x0B => obj.filters = filters(&mut c)?,
             0x0C => {
                 let (name, value) = self.attribute(&mut c)?;
@@ -404,6 +418,14 @@ impl<'a> File<'a> {
     }
 
     fn datatype(&self, c: &mut Cur) -> Result<Dtype> {
+        self.datatype_at(c, 0)
+    }
+
+    /// An enumeration holds its base type; real files nest one level.
+    fn datatype_at(&self, c: &mut Cur, depth: usize) -> Result<Dtype> {
+        if depth > 32 {
+            return Err(err("datatype nested too deeply"));
+        }
         let cv = c.u8()?;
         let class = cv & 0x0f;
         let bits = [c.u8()?, c.u8()?, c.u8()?];
@@ -424,7 +446,7 @@ impl<'a> File<'a> {
                 t.is_bf16 = size == 2 && exp_size == 8 && mant_size == 7;
             }
             8 => {
-                t.base = Some(Box::new(self.datatype(c)?));
+                t.base = Some(Box::new(self.datatype_at(c, depth + 1)?));
             }
             9 => {
                 t.vlen_string = bits[0] & 0x0f == 1;
@@ -646,6 +668,17 @@ impl<'a> File<'a> {
         Ok(())
     }
 
+    /// `total` bytes of a dataset nothing was written to yet.
+    fn unwritten(obj: &Object, esize: usize, total: usize) -> Result<Vec<u8>> {
+        if obj.fill.iter().all(|&b| b == 0) {
+            return Ok(vec![0; total]);
+        }
+        if obj.fill.len() != esize {
+            return Err(err(&format!("a fill value of {} bytes for elements of {esize}", obj.fill.len())));
+        }
+        Ok(obj.fill.repeat(total / esize))
+    }
+
     /// The raw (unfiltered, row-major) bytes of a dataset.
     pub fn dataset_bytes(&self, obj: &Object) -> Result<Vec<u8>> {
         let dtype = obj.dtype.as_ref().ok_or_else(|| err("dataset without a datatype"))?;
@@ -656,7 +689,7 @@ impl<'a> File<'a> {
             Layout::Compact(d) => d.get(..total).map(<[u8]>::to_vec).ok_or_else(|| err("compact data truncated")),
             Layout::Contiguous { address, .. } => {
                 if *address == UNDEF {
-                    return Ok(vec![0; total]);
+                    return Self::unwritten(obj, dtype.size, total);
                 }
                 let p = self.pos(*address)?;
                 self.b.get(p..p.checked_add(total).ok_or_else(|| err("bad size"))?).map(<[u8]>::to_vec).ok_or_else(|| err("dataset data past the end of the file"))
@@ -666,7 +699,7 @@ impl<'a> File<'a> {
                 if dims.len() != rank + 1 || dims.contains(&0) {
                     return Err(err("bad chunk dimensions"));
                 }
-                let mut out = vec![0u8; total];
+                let mut out = Self::unwritten(obj, dtype.size, total)?;
                 if *btree == UNDEF {
                     return Ok(out);
                 }
@@ -675,6 +708,10 @@ impl<'a> File<'a> {
                 let esize = dtype.size;
                 let chunk_elems = product(&dims[..rank])? as usize;
                 let chunk_bytes = chunk_elems.checked_mul(esize).ok_or_else(|| err("chunk too large"))?;
+                // Each chunk covers its own part of the dataset, so there are no more than fit.
+                if leaves.len() as u64 > product(&shape.iter().zip(dims).map(|(&d, &c)| d.div_ceil(c)).collect::<Vec<_>>())? {
+                    return Err(err("more chunks than the dataset has room for"));
+                }
                 for (key, addr) in leaves {
                     let mut k = Cur::new(&key, 0);
                     let stored = k.u32()? as usize;
@@ -695,7 +732,11 @@ impl<'a> File<'a> {
                 if dims.len() != rank + 1 || dims.contains(&0) {
                     return Err(err("bad chunk dimensions"));
                 }
-                let mut out = vec![0u8; total];
+                let mut out = Self::unwritten(obj, dtype.size, total)?;
+                // No chunk was ever written: there is no index either.
+                if matches!(index, Index::Single(UNDEF, ..) | Index::Implicit(UNDEF) | Index::FixedArray(UNDEF) | Index::ExtensibleArray(UNDEF) | Index::BTree2(UNDEF)) {
+                    return Ok(out);
+                }
                 let esize = dtype.size;
                 let cdims = &dims[..rank];
                 let chunk_bytes = (product(cdims)? as usize).checked_mul(esize).ok_or_else(|| err("chunk too large"))?;
@@ -746,6 +787,9 @@ impl<'a> File<'a> {
                             chunks.push((addr, size, mask, offs));
                         }
                     }
+                }
+                if chunks.len() > nchunks {
+                    return Err(err("more chunks than the dataset has room for"));
                 }
                 for (addr, stored, mask, offsets) in chunks {
                     if addr == UNDEF {
@@ -1249,6 +1293,12 @@ impl<'a> File<'a> {
     }
 }
 
+/// A fill value as both messages store it: its size, then one element.
+fn fill_value(c: &mut Cur) -> Result<Vec<u8>> {
+    let n = c.u32()? as usize;
+    Ok(c.take(n)?.to_vec())
+}
+
 fn check_sizes(so: usize, sl: usize) -> Result<()> {
     if matches!(so, 2 | 4 | 8) && matches!(sl, 2 | 4 | 8) {
         Ok(())
@@ -1510,4 +1560,116 @@ pub fn decode_i64(t: &Dtype, raw: &[u8]) -> Result<Vec<i64>> {
             }
         })
         .collect())
+}
+
+/// How much decoding every dataset of one file may take in memory. A dataset can be gigabytes with
+/// nothing stored (its chunks were never written), so sizes are counted before they are read:
+/// 2 GB, plus 16 bytes for each byte of the file.
+pub struct ReadBudget(u64);
+
+impl ReadBudget {
+    pub fn new(file_len: usize) -> ReadBudget {
+        ReadBudget((2u64 << 30).saturating_add((file_len as u64).saturating_mul(16)))
+    }
+
+    /// The values of a dataset, if they fit in what is left.
+    pub fn values(&mut self, file: &File, obj: &Object) -> Result<Vec<f32>> {
+        let shape = obj.shape.as_deref().unwrap_or(&[]);
+        let need = product(shape)?.saturating_mul(4);
+        let left = self.0.checked_sub(need).ok_or_else(|| Error::new("Not read: the datasets of this file expand to far more than it stores (more than ModelDive holds in memory)"))?;
+        let v = file.dataset_values(obj)?;
+        self.0 = left;
+        Ok(v)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn nested_datatypes_are_capped() {
+        let f = File { b: &[], so: 8, sl: 8, base: 0, root: 0 };
+        // Class 8 (enumeration), size 4, over and over; then an int32.
+        let nest = |n: usize| [[0x18u8, 0, 0, 0, 4, 0, 0, 0].repeat(n), vec![0x10, 8, 0, 0, 4, 0, 0, 0, 0, 0, 32, 0]].concat();
+        assert!(f.datatype(&mut Cur::new(&nest(1), 0)).is_ok());
+        assert!(f.datatype(&mut Cur::new(&nest(8000), 0)).is_err());
+    }
+
+    #[test]
+    fn datasets_without_stored_chunks_share_one_budget() {
+        let f = File { b: &[], so: 8, sl: 8, base: 0, root: 0 };
+        let sparse = |n: u64| Object { shape: Some(vec![n]), dtype: Some(Dtype { class: 0, size: 1, ..Default::default() }), layout: Some(Layout::Chunked { btree: UNDEF, dims: vec![1024, 1] }), ..Default::default() };
+        let mut left = ReadBudget::new(1000);
+        assert!(left.values(&f, &sparse(1 << 30)).is_err());
+        // One that fits is still read as zeros, and what it took is counted.
+        assert_eq!(left.values(&f, &sparse(1000)).unwrap(), vec![0.0; 1000]);
+        assert_eq!(left.0, (2 << 30) + 16_000 - 4000);
+    }
+
+    const F32: [u8; 20] = [0x11, 0x20, 31, 0, 4, 0, 0, 0, 0, 0, 32, 0, 23, 8, 0, 23, 127, 0, 0, 0];
+    const I16: [u8; 12] = [0x10, 8, 0, 0, 2, 0, 0, 0, 0, 0, 16, 0];
+
+    /// A fill value message of version 3 holding `value`.
+    fn fill3(value: &[u8]) -> Vec<u8> {
+        [&[3, 0x29][..], &(value.len() as u32).to_le_bytes(), value].concat()
+    }
+
+    fn dataset(f: &File, dtype: &[u8], shape: &[u64], layout: Layout, messages: &[(u16, Vec<u8>)]) -> Object {
+        let mut obj = Object { shape: Some(shape.to_vec()), layout: Some(layout), ..Default::default() };
+        f.message(&mut obj, 3, dtype).unwrap();
+        for (kind, data) in messages {
+            let _ = f.message(&mut obj, *kind, data);
+        }
+        obj
+    }
+
+    #[test]
+    fn unwritten_data_reads_as_the_fill_value() {
+        let nothing = File { b: &[0; 64], so: 8, sl: 8, base: 0, root: 0 };
+        let contiguous = || Layout::Contiguous { address: UNDEF, size: 0 };
+        let f32s = |messages: &[(u16, Vec<u8>)]| nothing.dataset_values(&dataset(&nothing, &F32, &[3], contiguous(), messages));
+        let value = 2.5f32.to_le_bytes();
+        let old = |v: &[u8]| [&(v.len() as u32).to_le_bytes()[..], v].concat();
+        // Every version of the message, and none.
+        assert_eq!(f32s(&[(5, fill3(&value))]).unwrap(), [2.5; 3]);
+        assert_eq!(f32s(&[(5, [&[2, 2, 2, 1, 4, 0, 0, 0][..], &value].concat())]).unwrap(), [2.5; 3]);
+        assert_eq!(f32s(&[(4, old(&value))]).unwrap(), [2.5; 3]);
+        assert_eq!(f32s(&[]).unwrap(), [0.0; 3]);
+        assert_eq!(f32s(&[(5, vec![3, 0x09])]).unwrap(), [0.0; 3]);
+        assert_eq!(f32s(&[(5, vec![2, 2, 2, 0])]).unwrap(), [0.0; 3]);
+        // With both, the newer one counts in either order.
+        assert_eq!(f32s(&[(4, old(&[1; 4])), (5, fill3(&value))]).unwrap(), [2.5; 3]);
+        assert_eq!(f32s(&[(5, fill3(&value)), (4, old(&[1; 4]))]).unwrap(), [2.5; 3]);
+        // An integer type, in every layout without a chunk.
+        let minus = (-7i16).to_le_bytes();
+        for layout in [contiguous(), Layout::Chunked { btree: UNDEF, dims: vec![4, 2] }, Layout::Chunked4 { dims: vec![4, 2], index: Index::FixedArray(UNDEF), filtered: false }] {
+            let obj = dataset(&nothing, &I16, &[6], layout, &[(5, fill3(&minus))]);
+            assert_eq!(nothing.dataset_i64(&obj).unwrap(), [-7; 6]);
+        }
+        // A value of another size than the elements, or cut short: an error or zeros, no panic.
+        assert!(f32s(&[(5, fill3(&[1, 2]))]).is_err());
+        assert!(f32s(&[(5, fill3(&[1; 400]))]).is_err());
+        assert_eq!(f32s(&[(5, vec![3, 0x20, 255, 255, 255, 255, 1])]).unwrap(), [0.0; 3]);
+    }
+
+    #[test]
+    fn chunks_that_were_not_written_read_as_the_fill_value() {
+        // Six int16 in chunks of four; only the second chunk (elements 4 and 5) is stored.
+        let mut b = b"TREE\x01\0\x01\0".to_vec();
+        b.extend([0xff; 16]);
+        let key = |stored: u32, at: u64| [&stored.to_le_bytes()[..], &[0; 4], &at.to_le_bytes(), &[0; 8]].concat();
+        b.extend(key(8, 4));
+        let child = b.len();
+        b.extend([0; 8]);
+        b.extend(key(0, 8));
+        let data = b.len() as u64;
+        b[child..child + 8].copy_from_slice(&data.to_le_bytes());
+        for v in [40i16, 50, 60, 70] {
+            b.extend(v.to_le_bytes());
+        }
+        let f = File { b: &b, so: 8, sl: 8, base: 0, root: 0 };
+        let obj = dataset(&f, &I16, &[6], Layout::Chunked { btree: 0, dims: vec![4, 2] }, &[(5, fill3(&(-7i16).to_le_bytes()))]);
+        assert_eq!(f.dataset_i64(&obj).unwrap(), [-7, -7, -7, -7, 40, 50]);
+    }
 }

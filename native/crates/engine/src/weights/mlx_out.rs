@@ -13,8 +13,8 @@ use modeldive_core::{bail, obj, Json, Result, Source};
 use super::f16::{f16_bits, f16_value};
 use super::quantize::glob;
 use super::quants::bf16_bits;
-use super::st_write::{Decl, Dtype, StWriter};
-use super::tools::{check_names, copy_sidecars, shard_groups, shard_path};
+use super::st_write::{Decl, Dtype, ShardedStWriter};
+use super::tools::{check_names, copy_sidecars};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Mode {
@@ -639,126 +639,84 @@ pub fn write(src: &Path, out_dir: &Path, o: &MlxOptions, progress: &dyn Fn(f64, 
     let all: Vec<Decl> = picks.iter().flat_map(decls).collect();
     check_names(&all.iter().map(|d| d.name.clone()).collect::<Vec<_>>(), false)?;
     let sizes: Vec<u64> = picks.iter().map(|p| decls(p).iter().map(|d| d.bytes).sum()).collect();
-    let groups = shard_groups(&sizes, o.shard_bytes);
-    let n = groups.len();
     let total: u64 = sizes.iter().sum();
     let metadata = vec![("format".to_string(), "mlx".to_string())];
-    let out = out_dir.join("model.safetensors");
     let mut done = 0u64;
-    let mut written = 0u64;
-    let mut weight_map = Vec::new();
-    let mut files = Vec::new();
     let (mut qn, mut qbytes) = (0u64, 0u64);
     let mut overrides: Vec<(String, Json)> = Vec::new();
-    for group in &groups {
-        let path = shard_path(&out, files.len(), n, "safetensors");
-        let part = path.with_extension("safetensors.part");
-        let gdecls: Vec<Decl> = group.iter().flat_map(|&i| decls(&picks[i])).collect();
-        let mut w = StWriter::create(&part, gdecls.clone(), &metadata)?;
-        let r = (|| -> Result<()> {
-            for &i in group {
-                let p = &picks[i];
-                modeldive_core::stop::check()?;
-                progress(done as f64 / total.max(1) as f64, &p.name);
-                let numel: u64 = p.shape.iter().product();
-                match p.q {
-                    None => {
-                        let step = 4u64 << 20;
-                        let mut at = 0;
-                        while at < numel {
-                            let c = step.min(numel - at);
-                            let x = p.read(source.as_ref(), at, c)?;
-                            let mut b = Vec::with_capacity(x.len() * p.d.size());
-                            encode(p.d, &x, &mut b);
-                            w.part(&b)?;
-                            at += c;
-                        }
-                        w.end()?;
-                    }
-                    Some(q) => {
-                        let cols = p.shape.last().copied().unwrap_or(0);
-                        if cols == 0 {
-                            bail!("Tensor {} has zero columns and cannot be quantised", p.name);
-                        }
-                        let nrows = numel / cols;
-                        let rows_per = ((8u64 << 20) / cols).max(1);
-                        let mut sc = Vec::new();
-                        let mut bi = Vec::new();
-                        let mut r0 = 0;
-                        while r0 < nrows {
-                            modeldive_core::stop::check()?;
-                            let nr = rows_per.min(nrows - r0);
-                            let mut x = p.read(source.as_ref(), r0 * cols, nr * cols)?;
-                            for v in x.iter_mut() {
-                                *v = round_to(p.d, *v);
-                            }
-                            let qq = quantize(&x, q, p.d);
-                            let mut b = Vec::with_capacity(qq.words.len() * 4);
-                            qq.words.iter().for_each(|v| b.extend(v.to_le_bytes()));
-                            w.part(&b)?;
-                            sc.extend(qq.scales);
-                            bi.extend(qq.biases);
-                            r0 += nr;
-                            progress((done as f64 + (r0 * cols) as f64 / numel as f64 * sizes[i] as f64) / total.max(1) as f64, &p.name);
-                        }
-                        w.end()?;
-                        let mut b = Vec::new();
-                        if q.mode == Mode::Affine {
-                            encode(p.d, &sc, &mut b);
-                            w.tensor(&b)?;
-                            b.clear();
-                            encode(p.d, &bi, &mut b);
-                            w.tensor(&b)?;
-                        } else {
-                            b.extend(sc.iter().map(|&v| v as u8));
-                            w.tensor(&b)?;
-                        }
-                        qn += numel;
-                        qbytes += sizes[i];
-                        let path = p.name.trim_end_matches(".weight").to_string();
-                        if let Some(j) = &p.qjson {
-                            overrides.push((path, j.clone()));
-                        } else if o.recipe.is_some() && p.why == "recipe" {
-                            // mlx-lm stores the predicate's dict as returned (no mode).
-                            overrides.push((path, obj! { "group_size" => q.group as i64, "bits" => q.bits as i64 }));
-                        } else if q != o.params || o.recipe.is_some() {
-                            overrides.push((path, q.json()));
-                        }
-                    }
+    let mut w = ShardedStWriter::create(&out_dir.join("model.safetensors"), picks.iter().map(decls).collect(), metadata, o.shard_bytes)?;
+    for (p, &size) in picks.iter().zip(&sizes) {
+        modeldive_core::stop::check()?;
+        progress(done as f64 / total.max(1) as f64, &p.name);
+        let numel: u64 = p.shape.iter().product();
+        match p.q {
+            None => {
+                let step = 4u64 << 20;
+                let mut at = 0;
+                while at < numel {
+                    let c = step.min(numel - at);
+                    let x = p.read(source.as_ref(), at, c)?;
+                    let mut b = Vec::with_capacity(x.len() * p.d.size());
+                    encode(p.d, &x, &mut b);
+                    w.part(&b)?;
+                    at += c;
                 }
-                done += sizes[i];
+                w.end()?;
             }
-            Ok(())
-        })();
-        match r {
-            Ok(()) => {
-                written += w.finish()?;
-                if let Err(e) = std::fs::rename(&part, &path) {
-                    std::fs::remove_file(&part).ok();
-                    return Err(e.into());
+            Some(q) => {
+                let cols = p.shape.last().copied().unwrap_or(0);
+                if cols == 0 {
+                    bail!("Tensor {} has zero columns and cannot be quantised", p.name);
                 }
-                let fname = path.file_name().map(|s| s.to_string_lossy().into_owned()).unwrap_or_else(|| "model.safetensors".into());
-                for &i in group {
-                    for d in decls(&picks[i]) {
-                        weight_map.push((d.name, fname.clone()));
+                let nrows = numel / cols;
+                let rows_per = ((8u64 << 20) / cols).max(1);
+                let mut sc = Vec::new();
+                let mut bi = Vec::new();
+                let mut r0 = 0;
+                while r0 < nrows {
+                    modeldive_core::stop::check()?;
+                    let nr = rows_per.min(nrows - r0);
+                    let mut x = p.read(source.as_ref(), r0 * cols, nr * cols)?;
+                    for v in x.iter_mut() {
+                        *v = round_to(p.d, *v);
                     }
+                    let qq = quantize(&x, q, p.d);
+                    let mut b = Vec::with_capacity(qq.words.len() * 4);
+                    qq.words.iter().for_each(|v| b.extend(v.to_le_bytes()));
+                    w.part(&b)?;
+                    sc.extend(qq.scales);
+                    bi.extend(qq.biases);
+                    r0 += nr;
+                    progress((done as f64 + (r0 * cols) as f64 / numel as f64 * size as f64) / total.max(1) as f64, &p.name);
                 }
-                files.push(path.to_string_lossy().to_string());
-            }
-            Err(e) => {
-                drop(w);
-                std::fs::remove_file(&part).ok();
-                return Err(e);
+                w.end()?;
+                let mut b = Vec::new();
+                if q.mode == Mode::Affine {
+                    encode(p.d, &sc, &mut b);
+                    w.tensor(&b)?;
+                    b.clear();
+                    encode(p.d, &bi, &mut b);
+                    w.tensor(&b)?;
+                } else {
+                    b.extend(sc.iter().map(|&v| v as u8));
+                    w.tensor(&b)?;
+                }
+                qn += numel;
+                qbytes += size;
+                let path = p.name.trim_end_matches(".weight").to_string();
+                if let Some(j) = &p.qjson {
+                    overrides.push((path, j.clone()));
+                } else if o.recipe.is_some() && p.why == "recipe" {
+                    // mlx-lm stores the predicate's dict as returned (no mode).
+                    overrides.push((path, obj! { "group_size" => q.group as i64, "bits" => q.bits as i64 }));
+                } else if q != o.params || o.recipe.is_some() {
+                    overrides.push((path, q.json()));
+                }
             }
         }
+        done += size;
     }
-    if n > 1 {
-        let index = obj! {
-            "metadata" => obj! { "total_size" => total as i64 },
-            "weight_map" => Json::Object(weight_map.into_iter().map(|(k, v)| (k, Json::Str(v))).collect()),
-        };
-        std::fs::write(out_dir.join("model.safetensors.index.json"), index.to_pretty())?;
-    }
+    let written = w.finish()?;
     // Picks that mlx-lm's predicate would quantise but we kept in float must say so per module.
     for p in &picks {
         if p.q.is_none() && quantisable(&p.name, &p.shape) && o.overrides.iter().any(|(pat, pp)| pp.is_none() && glob(pat, p.name.trim_end_matches(".weight"))) {
@@ -807,9 +765,11 @@ pub fn write(src: &Path, out_dir: &Path, o: &MlxOptions, progress: &dyn Fn(f64, 
     Ok(obj! {
         "format" => "mlx",
         "output" => out_dir.to_string_lossy().to_string(),
-        "files" => Json::Array(files.into_iter().map(Json::Str).collect()),
+        "files" => Json::Array(written.files.into_iter().map(Json::Str).collect()),
+        "removed" => Json::Array(written.removed.into_iter().map(Json::Str).collect()),
+        "skipped" => super::tools::left_out(source.tensors()),
         "tensors" => all.len() as i64,
-        "bytes" => written as i64,
+        "bytes" => written.bytes as i64,
         "in_bytes" => source.tensors().iter().map(|t| t.nbytes).sum::<u64>() as i64,
         "bits_per_weight" => if qn > 0 { qbytes as f64 * 8.0 / qn as f64 } else { 0.0 },
         "tokenizer" => out_dir.join("tokenizer.json").exists() || out_dir.join("tokenizer.model").exists(),

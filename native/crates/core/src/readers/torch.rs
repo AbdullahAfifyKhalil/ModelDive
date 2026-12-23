@@ -452,11 +452,11 @@ impl TorchSource {
             Kind::Zip(zip, prefix) => (zip, prefix, None),
             Kind::RawLegacy(keys, at) => {
                 metadata.insert("serialization", "legacy (pre-1.6 raw pickle)");
-                (Zip { entries: Vec::new() }, String::new(), Some(legacy_offsets(&blob, &keys, at, &found)?))
+                (Zip { entries: Vec::new(), odd: None }, String::new(), Some(legacy_offsets(&blob, &keys, at, &found)?))
             }
             Kind::TarLegacy(offsets, _) => {
                 metadata.insert("serialization", "legacy tar (pre-0.4 PyTorch)");
-                (Zip { entries: Vec::new() }, String::new(), Some(offsets))
+                (Zip { entries: Vec::new(), odd: None }, String::new(), Some(offsets))
             }
         };
         // A TorchScript archive (torch.jit.save): the recorded forward code, file by file.

@@ -182,111 +182,85 @@ impl Drop for StWriter {
 /// Default Hugging Face shard ceiling (~4.5 GB, matching `transformers` / `safetensors`).
 pub const MAX_SHARD_BYTES: u64 = 4_500_000_000;
 
+/// What a finished export put on disk.
+#[derive(Debug, Default)]
+pub struct Written {
+    pub bytes: u64,
+    pub files: Vec<String>,
+    /// Shards and index of an earlier export of the same name, deleted because they no longer
+    /// belong to the model.
+    pub removed: Vec<String>,
+}
+
 /// Streaming sharded safetensors writer: partitions tensor groups into `<= max_shard_bytes`
-/// files (`model.safetensors` when 1 shard, or `model-00001-of-0000N.safetensors` +
-/// `model.safetensors.index.json` when > 1 shard). Each shard is written atomically through a
-/// `.part` file and replaced via `modeldive_core::map::atomic_replace`.
+/// files (`name.safetensors` when 1 shard, or `name-00001-of-0000N.safetensors` +
+/// `name.safetensors.index.json` when > 1 shard). Every shard is streamed to a `.part` file and
+/// they are renamed into place together in `finish`, so a cancelled or failed export leaves
+/// whatever was at the destination as it was.
 pub struct ShardedStWriter {
-    dir: PathBuf,
-    single_path: Option<PathBuf>,
+    /// The single-file name; shards and index are named after it.
+    file: PathBuf,
     metadata: Vec<(String, String)>,
     shards: Vec<Vec<Decl>>,
-    shard_idx: usize,
     in_shard: usize,
-    active: Option<(PathBuf, PathBuf, StWriter)>,
-    files: Vec<String>,
-    weight_map: Vec<(String, String)>,
+    active: Option<(PathBuf, StWriter)>,
+    /// Finished `.part` files, one per shard so far.
+    parts: Vec<PathBuf>,
     total_tensor_bytes: u64,
     written_bytes: u64,
-    finished: bool,
 }
 
 impl ShardedStWriter {
-    /// Plans shards from `groups` (each group of `Decl`s stays together in one shard) and
-    /// prepares streaming writes into `out_dir` (or `single_file` when only 1 shard is needed).
-    pub fn create(out_dir: &Path, single_file: Option<&Path>, groups: Vec<Vec<Decl>>, metadata: Vec<(String, String)>, max_shard_bytes: u64) -> Result<ShardedStWriter> {
-        let cap = max_shard_bytes.max(1);
+    /// Plans shards from `groups` (each group of `Decl`s stays together in one shard; a group
+    /// larger than `max_shard_bytes` gets its own) for streaming to `file` or shards beside it.
+    /// `max_shard_bytes` 0 means one file.
+    pub fn create(file: &Path, groups: Vec<Vec<Decl>>, metadata: Vec<(String, String)>, max_shard_bytes: u64) -> Result<ShardedStWriter> {
         let mut names = std::collections::HashSet::new();
-        let mut total_tensor_bytes = 0u64;
-        for g in &groups {
-            for d in g {
-                if d.name.is_empty() || !names.insert(d.name.clone()) {
-                    bail!("Tensor names must be unique and not empty ({:?})", d.name);
-                }
-                total_tensor_bytes = total_tensor_bytes.saturating_add(d.bytes);
+        for d in groups.iter().flatten() {
+            if d.name.is_empty() || !names.insert(d.name.clone()) {
+                bail!("Tensor names must be unique and not empty ({:?})", d.name);
             }
         }
-        let mut shards: Vec<Vec<Decl>> = Vec::new();
-        let mut cur: Vec<Decl> = Vec::new();
-        let mut cur_bytes = 0u64;
-        for g in groups {
-            if g.is_empty() {
-                continue;
-            }
-            let gb: u64 = g.iter().map(|d| d.bytes).sum();
-            if !cur.is_empty() && cur_bytes.saturating_add(gb) > cap {
-                shards.push(std::mem::take(&mut cur));
-                cur_bytes = 0;
-            }
-            cur.extend(g);
-            cur_bytes = cur_bytes.saturating_add(gb);
+        let groups: Vec<Vec<Decl>> = groups.into_iter().filter(|g| !g.is_empty()).collect();
+        let sizes: Vec<u64> = groups.iter().map(|g| g.iter().map(|d| d.bytes).sum()).collect();
+        let mut from = groups.into_iter();
+        let shards: Vec<Vec<Decl>> = super::tools::shard_groups(&sizes, max_shard_bytes).iter().map(|s| from.by_ref().take(s.len()).flatten().collect()).collect();
+        super::output::refuse_foreign_shards(file)?;
+        if shards.len() > 1 && file.exists() {
+            bail!(
+                "{} already exists, and programs would read it instead of the {} shards this export writes beside it. Choose an empty folder, or delete that file first.",
+                file.display(),
+                shards.len()
+            );
         }
-        if !cur.is_empty() || shards.is_empty() {
-            shards.push(cur);
+        if let Some(dir) = file.parent() {
+            std::fs::create_dir_all(dir)?;
         }
-        std::fs::create_dir_all(out_dir)?;
-        Ok(ShardedStWriter {
-            dir: out_dir.to_path_buf(),
-            single_path: single_file.map(Path::to_path_buf),
-            metadata,
-            shards,
-            shard_idx: 0,
-            in_shard: 0,
-            active: None,
-            files: Vec::new(),
-            weight_map: Vec::new(),
-            total_tensor_bytes,
-            written_bytes: 0,
-            finished: false,
-        })
+        Ok(ShardedStWriter { file: file.to_path_buf(), metadata, shards, in_shard: 0, active: None, parts: Vec::new(), total_tensor_bytes: sizes.iter().sum(), written_bytes: 0 })
     }
 
     fn shard_path(&self, idx: usize) -> PathBuf {
-        if self.shards.len() == 1 {
-            self.single_path.clone().unwrap_or_else(|| self.dir.join("model.safetensors"))
-        } else {
-            self.dir.join(format!("model-{:05}-of-{:05}.safetensors", idx + 1, self.shards.len()))
-        }
+        super::tools::shard_path(&self.file, idx, self.shards.len(), "safetensors")
     }
 
     fn ensure_open(&mut self) -> Result<&mut StWriter> {
         if self.active.is_none() {
-            if self.shard_idx >= self.shards.len() {
+            let idx = self.parts.len();
+            if idx >= self.shards.len() {
                 bail!("more tensors written than declared across all shards");
             }
-            let final_path = self.shard_path(self.shard_idx);
-            let part_path = final_path.with_extension(format!("safetensors.{}.part", std::process::id()));
-            let w = StWriter::create(&part_path, self.shards[self.shard_idx].clone(), &self.metadata)?;
-            self.active = Some((final_path, part_path, w));
+            let part = super::output::append(&self.shard_path(idx), &format!(".{}.part", std::process::id()));
+            let w = StWriter::create(&part, self.shards[idx].clone(), &self.metadata)?;
+            self.active = Some((part, w));
             self.in_shard = 0;
         }
-        Ok(&mut self.active.as_mut().unwrap().2)
+        Ok(&mut self.active.as_mut().unwrap().1)
     }
 
     fn close_shard(&mut self) -> Result<()> {
-        let Some((final_path, part_path, w)) = self.active.take() else { return Ok(()) };
-        let written = w.finish()?;
-        if let Err(e) = modeldive_core::map::atomic_replace(&part_path, &final_path) {
-            std::fs::remove_file(&part_path).ok();
-            return Err(e.into());
-        }
-        let fname = final_path.file_name().map(|s| s.to_string_lossy().into_owned()).unwrap_or_else(|| "model.safetensors".into());
-        for d in &self.shards[self.shard_idx] {
-            self.weight_map.push((d.name.clone(), fname.clone()));
-        }
-        self.files.push(final_path.to_string_lossy().to_string());
-        self.written_bytes += written;
-        self.shard_idx += 1;
+        let Some((part, w)) = self.active.take() else { return Ok(()) };
+        self.written_bytes += w.finish()?;
+        self.parts.push(part);
         self.in_shard = 0;
         Ok(())
     }
@@ -298,7 +272,7 @@ impl ShardedStWriter {
     pub fn end(&mut self) -> Result<()> {
         self.ensure_open()?.end()?;
         self.in_shard += 1;
-        if self.in_shard == self.shards[self.shard_idx].len() {
+        if self.in_shard == self.shards[self.parts.len()].len() {
             self.close_shard()?;
         }
         Ok(())
@@ -309,38 +283,47 @@ impl ShardedStWriter {
         self.end()
     }
 
-    /// Finishes all shards, writes `model.safetensors.index.json` when multi-shard, and returns
-    /// `(written_bytes, written_file_paths)`.
-    pub fn finish(mut self) -> Result<(u64, Vec<String>)> {
-        if self.shards.len() == 1 && self.shards[0].is_empty() && self.shard_idx == 0 {
+    /// Puts every shard in place, writes the index when there are several, and clears what an
+    /// earlier export of the same name left behind.
+    pub fn finish(mut self) -> Result<Written> {
+        if self.shards.len() == 1 && self.shards[0].is_empty() && self.parts.is_empty() {
             self.ensure_open()?;
             self.close_shard()?;
         }
-        if self.active.is_some() || self.shard_idx != self.shards.len() {
-            bail!("not all declared safetensors shards were written ({} of {})", self.shard_idx, self.shards.len());
+        let n = self.shards.len();
+        if self.active.is_some() || self.parts.len() != n {
+            bail!("not all declared safetensors shards were written ({} of {n})", self.parts.len());
         }
-        if self.shards.len() > 1 {
+        let earlier = super::output::Earlier::read(&self.file);
+        let paths: Vec<PathBuf> = (0..n).map(|i| self.shard_path(i)).collect();
+        for path in &paths {
+            // On failure the parts not yet renamed are dropped; what is in place stays.
+            modeldive_core::map::atomic_replace(&self.parts[0], path)?;
+            self.parts.remove(0);
+        }
+        if n > 1 {
+            let map = self.shards.iter().zip(&paths).flat_map(|(shard, path)| {
+                let name = path.file_name().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
+                shard.iter().map(move |d| (d.name.clone(), Json::Str(name.clone())))
+            });
             let index = modeldive_core::obj! {
-                "metadata" => modeldive_core::obj! { "total_size" => self.total_tensor_bytes as i64 },
-                "weight_map" => Json::Object(self.weight_map.iter().map(|(k, v)| (k.clone(), Json::Str(v.clone()))).collect()),
+                "metadata" => modeldive_core::obj! { "total_size" => self.total_tensor_bytes as i64, super::output::INDEX_MARK.0 => super::output::INDEX_MARK.1 },
+                "weight_map" => Json::Object(map.collect()),
             };
-            modeldive_core::map::atomic_write(&self.dir.join("model.safetensors.index.json"), index.to_pretty().as_bytes())?;
+            modeldive_core::map::atomic_write(&super::output::index_path(&self.file), index.to_pretty().as_bytes())?;
         }
-        self.finished = true;
-        Ok((self.written_bytes, std::mem::take(&mut self.files)))
+        let removed = earlier.map(|e| e.clear(&paths, n > 1)).unwrap_or_default();
+        Ok(Written { bytes: self.written_bytes, files: paths.iter().map(|p| p.to_string_lossy().into_owned()).collect(), removed })
     }
 }
 
 impl Drop for ShardedStWriter {
+    /// Only this writer's own unfinished `.part` files: never a file at a final name, which may be
+    /// a shard already published or one that was there before.
     fn drop(&mut self) {
-        if let Some((_, part_path, w)) = self.active.take() {
-            drop(w);
-            std::fs::remove_file(part_path).ok();
-        }
-        if !self.finished {
-            for f in &self.files {
-                std::fs::remove_file(f).ok();
-            }
+        self.active.take();
+        for p in &self.parts {
+            std::fs::remove_file(p).ok();
         }
     }
 }

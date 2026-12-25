@@ -1332,7 +1332,10 @@ impl Studio {
             self.ctx.update.download = Some(
                 Job::spawn(move |p| {
                     let path = updater::download_and_verify(&rel, p)?;
-                    p.set(0.95, tr("Installing update…"));
+                    p.set(
+                        0.95,
+                        if path.extension().is_some_and(|e| e == "deb") { tr("Installing update… your system may ask for your password.") } else { tr("Installing update…") },
+                    );
                     updater::install_and_restart(&path)
                 })
                 .named(&tr("Installing ModelDive update")),

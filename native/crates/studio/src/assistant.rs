@@ -107,13 +107,15 @@ impl Usage {
     /// None for unknown models (the panel then shows tokens only).
     pub fn cost(&self, model: &str) -> Option<f64> {
         let m = model.to_ascii_lowercase();
-        let (i, o, read) = if m.starts_with("claude-sonnet-5-5") {
+        let (i, o, read) = if m.starts_with("claude-fable-5-2") {
+            (8.0, 40.0, 0.20)
+        } else if m.starts_with("claude-sonnet-5-5") || m.starts_with("claude-sonnet-5-6") {
             (2.0, 10.0, 0.10)
         } else if m.starts_with("claude-sonnet-5") {
             (2.0, 10.0, 0.20)
         } else if m.starts_with("claude-sonnet-4") {
             (3.0, 15.0, 0.30)
-        } else if m.starts_with("claude-opus-5-5") {
+        } else if m.starts_with("claude-opus-5-5") || m.starts_with("claude-opus-5-6") {
             (4.0, 20.0, 0.20)
         } else if m.starts_with("claude-opus-5") || m.starts_with("claude-opus-4-8") || m.starts_with("claude-opus-4-7") || m.starts_with("claude-opus-4-6") {
             (5.0, 25.0, 0.50)
@@ -121,6 +123,14 @@ impl Usage {
             (0.10, 0.50, 0.01)
         } else if m.starts_with("claude-haiku-4-5") {
             (1.0, 5.0, 0.10)
+        } else if m.starts_with("gpt-6.3-astra") || m.starts_with("gpt-6.2-astra") {
+            (8.0, 40.0, 0.40)
+        } else if m.starts_with("gpt-6.2-sol") {
+            (2.0, 10.0, 0.10)
+        } else if m.starts_with("gpt-6.1-terra") {
+            (1.0, 5.0, 0.05)
+        } else if m.starts_with("gpt-6-luna") {
+            (0.10, 0.50, 0.01)
         } else if m.starts_with("gpt-4o-mini") {
             (0.15, 0.60, 0.075)
         } else if m.starts_with("gpt-4o") {
@@ -595,7 +605,7 @@ impl Assistant {
         let history = self.history.clone();
         let engine = snap.engine.clone();
         if provider.kind != ApiKind::Local {
-            self.usage_model = if provider.model.is_empty() && provider.kind == ApiKind::Anthropic { "claude-sonnet-5-5".into() } else { provider.model.clone() };
+            self.usage_model = if provider.model.is_empty() && provider.kind == ApiKind::Anthropic { "claude-sonnet-5-6".into() } else { provider.model.clone() };
         }
         self.partial.clear();
         if let Ok(mut g) = self.in_flight.lock() {
@@ -1643,7 +1653,7 @@ fn anthropic_round(p: &Provider, key: &str, system: &str, tools: &Json, history:
 #[allow(clippy::too_many_arguments)]
 fn anthropic_round_ver(p: &Provider, key: &str, system: &str, tools: &Json, history: &[Turn], send: &dyn Fn(Event) -> bool, progress: &crate::jobs::Progress, in_flight: &Arc<std::sync::Mutex<(Usage, bool)>>, api_version: &str) -> Result<(String, Vec<Call>), String> {
     let messages = anthropic_messages(history);
-    let model = if p.model.is_empty() { "claude-sonnet-5-5".to_string() } else { p.model.clone() };
+    let model = if p.model.is_empty() { "claude-sonnet-5-6".to_string() } else { p.model.clone() };
     // Prompt caching: the tool list (tens of thousands of tokens) and the system prompt are the
     // same on every round of a turn and on later questions, so they carry cache breakpoints
     // (render order tools → system → messages); the top-level `cache_control` caches the

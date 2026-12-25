@@ -558,10 +558,10 @@ pub fn hf_router() -> String {
 
 pub fn presets() -> Vec<Provider> {
     vec![
-        Provider::new("Anthropic", ApiKind::Anthropic, "https://api.anthropic.com/v1", "claude-sonnet-5-5", true),
-        Provider::new("OpenAI", ApiKind::OpenAi, "https://api.openai.com/v1", "gpt-4.1", true),
-        Provider::new("OpenRouter", ApiKind::OpenAi, "https://openrouter.ai/api/v1", "openai/gpt-4.1", true),
-        Provider::new("Google Gemini", ApiKind::OpenAi, "https://generativelanguage.googleapis.com/v1beta/openai", "gemini-2.5-flash", true),
+        Provider::new("Anthropic", ApiKind::Anthropic, "https://api.anthropic.com/v1", "claude-sonnet-5-6", true),
+        Provider::new("OpenAI", ApiKind::OpenAi, "https://api.openai.com/v1", "gpt-6.1-terra", true),
+        Provider::new("OpenRouter", ApiKind::OpenAi, "https://openrouter.ai/api/v1", "openai/gpt-6.1-terra", true),
+        Provider::new("Google Gemini", ApiKind::OpenAi, "https://generativelanguage.googleapis.com/v1beta/openai", "gemini-3.8-flash", true),
         Provider::new("Groq", ApiKind::OpenAi, "https://api.groq.com/openai/v1", "llama-3.3-70b-versatile", true),
         Provider::new("Mistral", ApiKind::OpenAi, "https://api.mistral.ai/v1", "mistral-large-latest", true),
         Provider::new("DeepSeek", ApiKind::OpenAi, "https://api.deepseek.com/v1", "deepseek-chat", true),
@@ -572,6 +572,34 @@ pub fn presets() -> Vec<Provider> {
         Provider::new(mark("The open model"), ApiKind::Local, "", "", false),
         Provider::new(HF_PROVIDER, ApiKind::OpenAi, &hf_router(), "Qwen/Qwen2.5-72B-Instruct", true),
     ]
+}
+
+/// What replaced a model an earlier version chose by itself and its provider has since switched
+/// off (or announced it will). Other models are the user's choice and stay.
+fn retired_default(provider: &str, model: &str) -> Option<&'static str> {
+    match (provider, model) {
+        ("OpenAI", "gpt-4.1") => Some("gpt-6.1-terra"),
+        ("OpenRouter", "openai/gpt-4.1") => Some("openai/gpt-6.1-terra"),
+        ("Google Gemini", "gemini-2.5-flash") => Some("gemini-3.8-flash"),
+        _ => None,
+    }
+}
+
+#[cfg(test)]
+mod retired_tests {
+    use super::*;
+
+    #[test]
+    fn switched_off_defaults_move_on() {
+        for p in presets() {
+            assert_eq!(retired_default(&p.name, &p.model), None, "{} starts on a retired model", p.name);
+        }
+        let old = Json::parse(r#"{"providers":[{"name":"OpenAI","kind":"openai","model":"gpt-4.1"},{"name":"Google Gemini","kind":"openai","model":"my-own"}]}"#).unwrap();
+        let s = Settings::from_json(old);
+        let model = |n: &str| s.providers.iter().find(|p| p.name == n).unwrap().model.clone();
+        assert_eq!(model("OpenAI"), "gpt-6.1-terra");
+        assert_eq!(model("Google Gemini"), "my-own");
+    }
 }
 
 /// True when `name` is one of the built-in provider presets (not a user-added custom endpoint).
@@ -1264,7 +1292,10 @@ impl Settings {
                 let kind = ApiKind::parse(p.get("kind").and_then(Json::as_str).unwrap_or("openai"));
                 let raw_url = p.get("base_url").and_then(Json::as_str).unwrap_or("").to_string();
                 let base_url = canonical_preset_url(&name).unwrap_or(raw_url);
-                let model = p.get("model").and_then(Json::as_str).unwrap_or("").to_string();
+                let mut model = p.get("model").and_then(Json::as_str).unwrap_or("").to_string();
+                if let Some(now) = retired_default(&name, &model) {
+                    model = now.to_string();
+                }
                 let needs_key = p.get("needs_key").and_then(Json::as_bool).unwrap_or(true);
                 let key_id = if is_preset_provider(&name) {
                     String::new()

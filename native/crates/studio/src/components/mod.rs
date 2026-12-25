@@ -4,6 +4,7 @@
 
 pub mod act;
 pub mod ask;
+pub mod emblem;
 pub mod header;
 pub mod help;
 pub mod learn;

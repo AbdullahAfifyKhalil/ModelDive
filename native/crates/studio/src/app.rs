@@ -161,6 +161,7 @@ impl modeldive_ui::App for Studio {
         ui.canvas.clear(t.page);
         let all = Rect::new(0.0, 0.0, w, h);
         ui.state.rtl = lang::rtl();
+        ui.state.panel_icon = Some(components::emblem::panel_icon);
         // Fast path while the launch intro backdrop is 100% opaque: skip drawing the occluded
         // workspace behind it so the intro runs effortlessly at full 120 Hz until fade-out starts.
         if !self.in_snapshot && self.intro.is_opaque(ui.input.time) {

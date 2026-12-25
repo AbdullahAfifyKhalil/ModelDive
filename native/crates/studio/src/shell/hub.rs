@@ -142,7 +142,7 @@ impl HubBrowser {
         if self.page.is_some() {
             actions.insert(0, back);
         }
-        let (body, clicked) = header_actions(ui, r, &tr("Open from Hugging Face"), &tr("Search the Hub or paste a repository id (owner/name) or a huggingface.co link. The weights stay on Hugging Face: only headers and the parts a view needs are fetched, and kept in a cache."), &actions);
+        let (body, clicked) = crate::components::header::in_dialog(|| header_actions(ui, r, &tr("Open from Hugging Face"), &tr("Search the Hub or paste a repository id (owner/name) or a huggingface.co link. The weights stay on Hugging Face: only headers and the parts a view needs are fetched, and kept in a cache."), &actions));
         match (clicked, self.page.is_some()) {
             (Some(0), true) => self.page = None,
             (Some(_), _) => {

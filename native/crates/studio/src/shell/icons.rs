@@ -223,6 +223,23 @@ pub fn draw(ui: &mut Ui, icon: Icon, r: Rect, c: Color) {
     });
 }
 
+/// An icon larger than the sidebar's 14 points: the same drawing, scaled up.
+pub fn draw_big(ui: &mut Ui, icon: Icon, r: Rect, c: Color) {
+    let s = ui.canvas.scale;
+    if r.w <= 0.0 || !r.w.is_finite() || !s.is_finite() || s <= 0.0 {
+        return;
+    }
+    let px = (r.w * s).round().clamp(1.0, 256.0) as usize;
+    let (left, top) = ((r.x * s).round() as i64 - ICON_PAD, (r.y * s).round() as i64 - ICON_PAD);
+    ICON_CACHE.with(|cell| {
+        let mut map = cell.borrow_mut();
+        let key = ensure_mask(&mut map, icon, px, px, px as f32 / 14.0);
+        if let Some(mask) = map.get(&key) {
+            ui.canvas.draw_mask_px(mask, left, top, c);
+        }
+    });
+}
+
 fn draw_vector(cv: &mut Canvas, icon: Icon, r: Rect, c: Color) {
     let x = r.x;
     let y = r.y;

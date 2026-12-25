@@ -12,6 +12,7 @@ thread_local! {
     static ASKED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
     static ASK_RECT: std::cell::Cell<Option<Rect>> = const { std::cell::Cell::new(None) };
     static DRAWN: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+    static DIALOG: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
     static CURRENT_VIEW: std::cell::Cell<Option<&'static str>> = const { std::cell::Cell::new(None) };
 }
 
@@ -27,6 +28,14 @@ pub fn begin_view() {
 pub fn begin_view_named(name: &'static str) {
     DRAWN.with(|c| c.set(false));
     CURRENT_VIEW.with(|c| c.set(Some(name)));
+}
+
+/// A header drawn by a dialog over the page: `f` runs without the page's icon and picture.
+pub fn in_dialog<T>(f: impl FnOnce() -> T) -> T {
+    DIALOG.with(|c| c.set(true));
+    let out = f();
+    DIALOG.with(|c| c.set(false));
+    out
 }
 
 /// Did the view drawn since `begin_view` show the "Ask AI" button?
@@ -103,16 +112,32 @@ pub fn header_bound(ui: &mut Ui, r: Rect, title: &str, subtitle: &str, actions: 
         }
         used += w + 6.0;
     }
+    // The page's icon leads the title, and a small moving picture of what the page does sits at
+    // the trailing side where there is room for it. Dialogs drawn over a page have neither.
+    let page = CURRENT_VIEW.with(|c| c.get()).filter(|_| !DIALOG.with(|c| c.get()));
+    let lead = if page.is_some() && r.w >= 420.0 { super::emblem::TILE + 12.0 } else { 0.0 };
+    let moving = page.is_some() && r.w >= 760.0 && r.h >= 480.0;
     let title_w = ui.text_width(title, 20.5, Font::Bold);
-    let max_title_w = (r.w - used - 26.0).max(80.0);
-    ui.label(ui.at(r, 0.0, max_title_w, r.y, 26.0), title, 20.5, Font::Bold, t.ink);
-    let info_x = title_w.min(max_title_w) + 8.0;
+    let max_title_w = (r.w - used - 26.0 - lead).max(80.0);
+    ui.label(ui.at(r, lead, max_title_w, r.y, 26.0), title, 20.5, Font::Bold, t.ink);
+    let info_x = lead + title_w.min(max_title_w) + 8.0;
     if info_x + 18.0 < r.w - used {
         let ir = ui.at(r, info_x, 16.0, r.y + 5.0, 16.0);
         let canonical = CURRENT_VIEW.with(|c| c.get()).unwrap_or(title);
         crate::components::help::info(ui, ir, title, || crate::components::help::view_guide(canonical, subtitle));
     }
-    let h = if subtitle.is_empty() { 0.0 } else { super::terms::paragraph(ui, ui.at(r, 0.0, r.w.min(860.0), r.y + 30.0, 40.0), subtitle, 13.0, Font::Regular, t.ink2) };
+    let side = if moving { super::emblem::STRIP_W + 24.0 } else { 0.0 };
+    let mut h = if subtitle.is_empty() { 0.0 } else { super::terms::paragraph(ui, ui.at(r, lead, (r.w - lead - side).min(860.0), r.y + 30.0, 40.0), subtitle, 13.0, Font::Regular, t.ink2) };
+    if let Some(name) = page {
+        if lead > 0.0 {
+            super::emblem::tile(ui, ui.at(r, 0.0, super::emblem::TILE, r.y + 1.0, super::emblem::TILE), name);
+            h = h.max(12.0);
+        }
+        if moving {
+            super::emblem::strip(ui, ui.at(r, r.w - super::emblem::STRIP_W, super::emblem::STRIP_W, r.y + 30.0, super::emblem::STRIP_H), name);
+            h = h.max(super::emblem::STRIP_H - 4.0);
+        }
+    }
     let div_y = r.y + 34.0 + h + 8.0;
     ui.canvas.fill_rect(Rect::new(r.x, div_y, r.w, 1.0), t.border.with_alpha(0.5));
     (r.pad(0.0, 34.0 + h + 20.0, 0.0, 0.0), clicked)

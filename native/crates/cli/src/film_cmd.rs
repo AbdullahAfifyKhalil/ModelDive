@@ -22,7 +22,13 @@ pub fn run(args: &[String]) -> Result<Json> {
     }
     // The lines to record, in order.
     if has("--script") {
-        return Ok(Json::Array(script::LINES.iter().enumerate().map(|(i, l)| obj! { "file" => format!("{:02}.wav", i + 1), "text" => modeldive_studio::lang::tr(l.text) }).collect()));
+        return Ok(Json::Array(script::LINES.iter().enumerate().flat_map(|(i, l)| {
+            let text = modeldive_studio::lang::tr(l.text);
+            match script::six(&text).filter(|_| l.is_list()) {
+                Some(parts) => parts.into_iter().enumerate().map(|(k, p)| (format!("{:02}-{}.wav", i + 1, k + 1), p)).collect(),
+                None => vec![(format!("{:02}.wav", i + 1), text)],
+            }
+        }).map(|(file, text)| obj! { "file" => file, "text" => text }).collect()));
     }
     // Recordings as WAV files, turned into the small files that are built into the app.
     if let Some(from) = value("--voice-in") {
@@ -70,12 +76,21 @@ fn convert(from: &Path, to: &Path) -> Result<Json> {
     let mut rows = Vec::new();
     let mut total = 0;
     for (i, line) in script::LINES.iter().enumerate() {
-        let source = from.join(format!("{:02}.wav", i + 1));
-        let clip = adpcm::read(&std::fs::read(&source).map_err(|e| Error::new(format!("{}: {e}", source.display())))?)?;
-        let clip = narration::trim(adpcm::resample(&clip, 24_000));
-        if clip.seconds() < 0.2 {
-            return Err(Error::new(format!("{} is silent", source.display())));
-        }
+        let load = |name: String| -> Result<adpcm::Clip> {
+            let source = from.join(name);
+            let clip = adpcm::read(&std::fs::read(&source).map_err(|e| Error::new(format!("{}: {e}", source.display())))?)?;
+            let clip = narration::trim(adpcm::resample(&clip, 24_000));
+            if clip.seconds() < 0.15 {
+                return Err(Error::new(format!("{} is silent", source.display())));
+            }
+            Ok(clip)
+        };
+        // A list comes as one file for each of its six parts: 10-1.wav to 10-6.wav.
+        let clip = if line.is_list() {
+            narration::steps((1..=6).map(|k| load(format!("{:02}-{k}.wav", i + 1))).collect::<Result<Vec<_>>>()?)
+        } else {
+            load(format!("{:02}.wav", i + 1))?
+        };
         let bytes = adpcm::encode(&clip);
         total += bytes.len();
         std::fs::write(to.join(format!("{:02}.adpcm", i + 1)), &bytes)?;

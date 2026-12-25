@@ -16,14 +16,14 @@ use std::time::{Duration, Instant};
 use modeldive_ui::audio::{Pcm, Player};
 
 use super::adpcm::{self, Clip};
-use super::script::{reading_time, Plan, LINES};
+use super::script::{said_silently, six, Plan, LINES, LIST_STEP};
 use super::synth;
 use crate::lang::tr;
 
 include!(concat!(env!("OUT_DIR"), "/film_voice.rs"));
 
 /// Raised when the sound itself changes, so that old files in the cache are not used.
-const VERSION: u32 = 1;
+const VERSION: u32 = 2;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Voice {
@@ -115,7 +115,7 @@ pub fn make(lang: &str, texts: &[String], stop: &AtomicBool, system: bool) -> Tr
     let kind = if clips.is_some() { kind } else { Voice::None };
     let spoken: Vec<f32> = match &clips {
         Some(c) => c.iter().map(Clip::seconds).collect(),
-        None => texts.iter().map(|t| reading_time(t)).collect(),
+        None => LINES.iter().zip(texts).map(|(l, t)| said_silently(l, t)).collect(),
     };
     let plan = Plan::new(&spoken);
     if stop.load(Ordering::Relaxed) {
@@ -211,7 +211,15 @@ fn speak(voice: &str, lang: &str, texts: &[String], stop: &AtomicBool) -> Option
                     return;
                 }
                 let (out, text_file) = (dir.join(format!("{i}.wav")), dir.join(format!("{i}.txt")));
-                let clip = std::fs::write(&text_file, &texts[i]).ok().and_then(|_| run(command(voice, lang, &texts[i], &text_file, &out), stop)).and_then(|_| adpcm::read(&std::fs::read(&out).ok()?).ok()).map(trim).filter(|c| c.seconds() > 0.2);
+                let say = |text: &str| {
+                    std::fs::write(&text_file, text).ok()?;
+                    run(command(voice, lang, text, &text_file, &out), stop)?;
+                    Some(trim(adpcm::read(&std::fs::read(&out).ok()?).ok()?)).filter(|c| c.seconds() > 0.15)
+                };
+                let clip = match six(&texts[i]).filter(|_| LINES[i].is_list()) {
+                    Some(parts) => parts.iter().map(|p| say(p)).collect::<Option<Vec<_>>>().map(steps),
+                    None => say(&texts[i]),
+                };
                 match clip {
                     Some(c) => clips.lock().unwrap_or_else(|e| e.into_inner())[i] = Some(c),
                     None => failed.store(true, Ordering::Relaxed),
@@ -221,6 +229,18 @@ fn speak(voice: &str, lang: &str, texts: &[String], stop: &AtomicBool) -> Option
     });
     let _ = std::fs::remove_dir_all(&dir);
     clips.into_inner().unwrap_or_else(|e| e.into_inner()).into_iter().collect()
+}
+
+/// The things of a list one after another at even steps, so that each gets its own picture.
+pub fn steps(parts: Vec<Clip>) -> Clip {
+    let Some(rate) = parts.first().map(|c| c.rate) else { return Clip { rate: 24_000, samples: Vec::new() } };
+    let step = parts.iter().map(Clip::seconds).fold(LIST_STEP, |a, s| a.max(s + 0.2));
+    let step = (step * rate as f32) as usize;
+    let mut samples = vec![0.0; step * parts.len()];
+    for (i, c) in parts.iter().enumerate() {
+        samples[i * step..][..c.samples.len()].copy_from_slice(&c.samples);
+    }
+    Clip { rate, samples }
 }
 
 /// Run to the end, or end it when the film was closed or it takes far too long.
@@ -267,6 +287,15 @@ mod tests {
         assert!((c.seconds() - 1.04).abs() < 0.01, "{}", c.seconds());
         assert!((c.samples.iter().fold(0.0f32, |a, v| a.max(v.abs())) - 0.8).abs() < 1e-3);
         assert!(trim(Clip { rate: 8000, samples: vec![0.0; 99] }).samples.is_empty());
+    }
+
+    #[test]
+    fn the_things_of_a_list_start_at_even_steps() {
+        let c = steps((1..=6).map(|i| Clip { rate: 1000, samples: vec![i as f32; 200 * i] }).collect());
+        assert_eq!(c.samples.len(), 9000);
+        for i in 0..6 {
+            assert_eq!(c.samples[i * 1500], i as f32 + 1.0);
+        }
     }
 
     #[test]

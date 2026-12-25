@@ -397,7 +397,8 @@ impl Words {
         } else {
             0.0
         };
-        let rtl = ui.state.rtl;
+        // By its own letters: a line that is not translated yet still reads the right way.
+        let rtl = ui.state.rtl && s.chars().any(|c| matches!(c as u32, 0x0590..=0x08FF | 0xFB1D..=0xFEFC));
         let mut x = if rtl { r.x + (r.w + total) * 0.5 } else { r.x + (r.w - total) * 0.5 };
         for (i, w) in words.iter().enumerate() {
             let ww = ui.text_width(w, size, font);
@@ -429,6 +430,18 @@ impl Words {
         while lines.len() > 2 && size > 13.0 {
             size -= 1.0;
             lines = ui.text.wrap(s, w, size, Font::Medium, ui.canvas.scale);
+        }
+        // Two lines of about the same length, never one word alone.
+        if lines.len() == 2 {
+            let mut narrow = w;
+            while narrow > w * 0.5 {
+                narrow -= size;
+                let tried = ui.text.wrap(s, narrow, size, Font::Medium, ui.canvas.scale);
+                if tried.len() > 2 {
+                    break;
+                }
+                lines = tried;
+            }
         }
         let lh = size * 1.42;
         let wide = lines.iter().map(|l| ui.text_width(l, size, Font::Medium)).fold(0.0, f32::max);

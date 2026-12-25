@@ -4,7 +4,7 @@
 //! the same plan gives the same sound.
 
 use super::adpcm::Clip;
-use super::script::{cues, Plan, Shot, LINES};
+use super::script::{Plan, Shot, LINES};
 
 pub const RATE: u32 = 44_100;
 const SR: f32 = RATE as f32;
@@ -290,20 +290,21 @@ pub fn soundtrack(plan: &Plan, voice: &[Clip]) -> Vec<i16> {
     }
 
     // Small sounds for small events, on the picture's own cues.
-    let beat = |shot: Shot| LINES.iter().position(|l| l.shot == shot).map(|i| (plan.beats[i], LINES[i].text)).unwrap_or((logo, ""));
-    let (tokens, _) = beat(Shot::Tokens);
+    let beat = |shot: Shot| LINES.iter().position(|l| l.shot == shot).map_or(logo, |i| plan.beats[i]);
+    let tokens = beat(Shot::Tokens);
     for k in 0..5 {
         pluck(&mut dry, &mut send, [74.0, 78.0, 81.0, 83.0, 86.0][k], tokens.start + (tokens.end - tokens.start) * (0.52 + 0.045 * k as f32), 0.2 + 0.15 * k as f32, 0.06);
     }
-    let (next, _) = beat(Shot::NextWord);
+    let next = beat(Shot::NextWord);
     let chosen = next.start + (next.end - next.start) * chosen_at();
     bell(&mut dry, &mut send, 86.0, chosen, 0.5, 0.075);
     bell(&mut dry, &mut send, 90.0, chosen + 0.09, 0.6, 0.05);
-    let (headset, _) = beat(Shot::Headset);
+    let headset = beat(Shot::Headset);
     whoosh(&mut dry, &mut send, &mut rng, headset.start + (headset.end - headset.start) * 0.52, 1.3, 0.9, 0.1);
     for shot in [Shot::Kinds, Shot::Change] {
-        let (b, text) = beat(shot);
-        for (k, at) in cues(&crate::lang::tr(text), 6).into_iter().enumerate().skip(1) {
+        let b = beat(shot);
+        for k in 1..6 {
+            let at = k as f32 / 6.0;
             whoosh(&mut dry, &mut send, &mut rng, b.say + b.said * at, 0.35, 0.3, 0.035);
             pluck(&mut dry, &mut send, [74.0, 78.0, 81.0, 85.0, 86.0, 90.0][k % 6], b.say + b.said * at, 0.5, 0.05);
         }

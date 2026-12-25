@@ -180,7 +180,7 @@ pub fn sheet(out: &Path, o: &Options, every: f32, across: usize, bare: bool) -> 
     // The timing of the recorded voice when there is one, so the sheet shows the real film.
     let plan = match narration::recorded(crate::lang::code()) {
         Some(c) => Plan::new(&c.iter().map(adpcm::Clip::seconds).collect::<Vec<_>>()),
-        None => Plan::new(&texts.iter().map(|t| super::script::reading_time(t)).collect::<Vec<_>>()),
+        None => Plan::new(&LINES.iter().zip(&texts).map(|(l, t)| super::script::said_silently(l, t)).collect::<Vec<_>>()),
     };
     let to = o.to.min(plan.total);
     let times: Vec<f32> = std::iter::successors(Some(o.from), |t| Some(t + every)).take_while(|t| *t < to).collect();

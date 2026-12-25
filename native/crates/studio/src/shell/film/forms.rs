@@ -211,7 +211,7 @@ pub fn dot(f: Form, i: usize, s: f32, amb: f32, flip: f32, pal: &Pal) -> Dot {
         }
         Form::World => {
             let run = 1.0 - ((layer as f32 - looped(amb, 2.8) * 8.5 + 0.7).abs() * 1.3).min(1.0);
-            one([grid(col) * 1.35, grid(row) * 0.92, (layer as f32 - 3.0) * 1.05], 0.9 + 0.5 * w.abs() + 0.5 * run, tint(pal, w), 0.5 + 0.25 * w.abs() + 0.45 * run)
+            one([grid(col) * 1.35, grid(row) * 0.92, (layer as f32 - 3.0) * 1.05], 1.25 + 0.5 * w.abs() + 0.5 * run, tint(pal, w), 0.5 + 0.25 * w.abs() + 0.45 * run)
         }
         Form::Page => {
             // Nine lines of writing.
@@ -223,7 +223,7 @@ pub fn dot(f: Form, i: usize, s: f32, amb: f32, flip: f32, pal: &Pal) -> Dot {
         }
         Form::Picture => {
             let (u, v) = ((i % 63) as f32 / 62.0, (i / 63) as f32 / 35.0);
-            one([(u - 0.5) * 2.2, (v - 0.5) * 1.25, 0.05 * wave(amb, 5.0, u + v)], 1.55, landscape(u, v), 0.95)
+            one([(u - 0.5) * 2.2, (v - 0.5) * 1.25, 0.05 * wave(amb, 5.0, u + v)], 2.3, landscape(u, v), 0.95)
         }
         Form::Sound => {
             let (x, k) = ((i % 63) as f32 / 62.0 * 2.0 - 1.0, (i / 63) as f32 / 35.0 * 2.0 - 1.0);

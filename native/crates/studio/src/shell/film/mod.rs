@@ -13,6 +13,8 @@ pub mod scenes;
 pub mod script;
 pub mod stage;
 pub mod synth;
+#[cfg(test)]
+mod tests;
 
 use std::process::{Child, Stdio};
 
@@ -534,7 +536,7 @@ impl Film {
         // At the end, the way in.
         if last {
             let since = self.t - show.plan.chapter_end(CHAPTERS.len() - 1) + (show.plan.beats[script::LINES.len() - 1].end - show.plan.beats[script::LINES.len() - 1].start);
-            let k = if self.frozen || ui.state.reduced_motion { 1.0 } else { phase(since, synth::LOGO_LOCK + 0.7, 0.6, Ease::OutCubic) };
+            let k = phase(since, synth::LOGO_LOCK + 0.7, 0.6, Ease::OutCubic);
             let (_, place) = Show::logo_places(lay);
             let label = tr_s(mark("Dive in"));
             let size = 15.0;

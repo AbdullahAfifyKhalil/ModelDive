@@ -3,5 +3,6 @@ line of `src/shell/film/script.rs`, in order. All 19 or none: with none, the fil
 the operating system, or music and captions.
 
 `modeldive film --script --lang en` prints the lines. `modeldive film --voice-in FOLDER --voice-out
-FOLDER` turns `01.wav` to `19.wav` into these files. Use only voices whose licence allows it. The
+FOLDER` turns `01.wav` to `19.wav` into these files (the two
+lists are recorded in six parts, `10-1.wav` to `10-6.wav`). Use only voices whose licence allows it. The
 output of the macOS `say` command may not be shipped.

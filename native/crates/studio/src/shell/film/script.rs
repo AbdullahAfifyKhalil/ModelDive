@@ -62,7 +62,7 @@ pub const LINES: [Line; 19] = [
     line(Shot::Numbers, 1, 0.3, 0.6, 4.4, mark("Every layer is made of numbers, learned from examples.")),
     line(Shot::Tokens, 2, 0.5, 0.3, 4.6, mark("Type a sentence. It is cut into small pieces, called tokens.")),
     line(Shot::Attention, 2, 0.3, 0.4, 4.6, mark("Each token looks back at the ones before it. This is attention.")),
-    line(Shot::NextWord, 2, 0.3, 0.7, 5.0, mark("Then every possible next word gets a score, and one is chosen.")),
+    line(Shot::NextWord, 2, 0.3, 0.7, 5.8, mark("Then every possible next word gets a score, and one is chosen.")),
     line(Shot::World, 3, 0.5, 0.3, 4.4, mark("Walk through the same model in 3-D.")),
     line(Shot::Headset, 3, 0.3, 0.7, 4.6, mark("Or put on a headset, and stand inside it.")),
     line(Shot::Kinds, 4, 0.5, 0.6, 9.0, mark("Not only text. Pictures, sound, graphs, biology, and more than a thousand algorithms.")),
@@ -131,7 +131,7 @@ impl Plan {
 
     /// For when there is no voice: the time it takes to read each line, in the shown language.
     pub fn silent() -> Plan {
-        Plan::new(&LINES.iter().map(|l| reading_time(&crate::lang::tr(l.text))).collect::<Vec<_>>())
+        Plan::new(&LINES.iter().map(|l| said_silently(l, &crate::lang::tr(l.text))).collect::<Vec<_>>())
     }
 
     /// The beat playing at `t`.
@@ -156,6 +156,21 @@ impl Plan {
     }
 }
 
+impl Line {
+    /// A list of six things, each with its own picture: said one by one, at even steps.
+    pub fn is_list(&self) -> bool {
+        matches!(self.shot, Shot::Kinds | Shot::Change)
+    }
+}
+/// The shortest time for one thing of a list, so that its picture can be seen.
+pub const LIST_STEP: f32 = 1.5;
+
+/// How long a line gets when nobody says it.
+pub fn said_silently(l: &Line, text: &str) -> f32 {
+    let t = reading_time(text);
+    if l.is_list() { t.max(LIST_STEP * 6.0) } else { t }
+}
+
 /// About how long a line takes to read or say: scripts without spaces carry more per letter.
 pub fn reading_time(text: &str) -> f32 {
     let units: f32 = text
@@ -170,31 +185,22 @@ pub fn reading_time(text: &str) -> f32 {
     (0.5 + units / 14.5).clamp(1.0, 14.0)
 }
 
-/// Split a spoken line at its commas and full stops: where each part starts, from 0 to 1 of the
-/// line. The pictures of a list follow the words, in any language that keeps the punctuation.
-pub fn parts(text: &str) -> Vec<f32> {
-    let total = text.chars().count().max(1) as f32;
-    let mut out = vec![0.0];
+/// The six parts of a list, cut at commas and full stops. None when the line has another number.
+pub fn six(text: &str) -> Option<Vec<String>> {
+    let mut out = vec![String::new()];
     let mut open = false;
-    for (i, c) in text.chars().enumerate() {
-        if matches!(c, ',' | '.' | '،' | '۔' | '、' | '，' | '。' | ';' | '؛' | ':' | '?' | '？' | '!' | '।') {
+    for c in text.chars() {
+        if matches!(c, ',' | '.' | '\u{60c}' | '\u{6d4}' | '\u{3001}' | '\u{ff0c}' | '\u{3002}' | ';' | '\u{61b}' | ':' | '?' | '\u{ff1f}' | '!' | '\u{964}') {
             open = true;
         } else if open && !c.is_whitespace() {
             open = false;
-            out.push(i as f32 / total);
+            out.push(String::new());
+        }
+        if let Some(last) = out.last_mut() {
+            last.push(c);
         }
     }
-    out
-}
-
-/// `parts` when there are exactly `n` of them, else `n` even steps.
-pub fn cues(text: &str, n: usize) -> Vec<f32> {
-    let p = parts(text);
-    if p.len() == n {
-        p
-    } else {
-        (0..n).map(|i| i as f32 / n as f32).collect()
-    }
+    (out.len() == 6).then(|| out.into_iter().map(|p| p.trim().to_string()).collect())
 }
 
 #[cfg(test)]
@@ -228,8 +234,9 @@ mod tests {
 
     #[test]
     fn lists_are_cut_at_their_commas() {
-        assert_eq!(parts(LINES[9].text).len(), 6);
-        assert_eq!(parts(LINES[11].text).len(), 6);
-        assert_eq!(cues("one two", 3).len(), 3);
+        for l in LINES.iter().filter(|l| l.is_list()) {
+            assert_eq!(six(l.text).unwrap().join(" "), l.text);
+        }
+        assert!(six("one, two").is_none());
     }
 }

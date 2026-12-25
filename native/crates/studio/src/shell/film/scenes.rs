@@ -6,7 +6,7 @@ use modeldive_ui::motion::{bezier, ease, hash01, lerp, looped, phase, pulse, wav
 use modeldive_ui::{Font, Ui};
 
 use super::forms::{self, dot, Form};
-use super::script::{cues, headline, Plan, Shot, LINES};
+use super::script::{headline, Plan, Shot, LINES};
 use super::stage::*;
 use super::synth::{chosen_at, LOGO_LOCK};
 use crate::lang::{mark, tr, tr_s};
@@ -106,7 +106,7 @@ impl Show {
     pub fn new(plan: Plan) -> Show {
         let part = |shot: Shot| {
             let b = plan.beats[at(shot)];
-            cues(&tr(LINES[at(shot)].text), 6).into_iter().map(|k| if k <= 0.0 { b.start } else { b.say + b.said * k }).collect::<Vec<f32>>()
+            (0..6).map(|i| if i == 0 { b.start } else { b.say + b.said * i as f32 / 6.0 }).collect::<Vec<f32>>()
         };
         let (kinds, change) = (part(Shot::Kinds), part(Shot::Change));
         let mut forms: Vec<(f32, Form)> = Vec::new();
@@ -161,7 +161,7 @@ impl Show {
             Shot::World => Cam::new(sway(0.16, 7.5), 0.03 + sway(0.03, 5.0), 0.5).to([sway(0.22, 6.0), 0.0, lerp(-6.4, 0.9, ease(Ease::InOutQuad, k))]),
             Shot::Headset => {
                 let near = smooth(k, 0.46, 0.2);
-                let far = Cam::new(0.55, 0.1, 11.5);
+                let far = Cam::new(0.62 + 0.12 * s, 0.16, 10.0);
                 far.mix(Cam::new(sway(0.1, 6.0), 0.02, 0.5).to([0.0, 0.0, -4.3 + 0.32 * s]), near)
             }
             Shot::Kinds => Cam::new(sway(0.3, 7.0), 0.08, 3.1),
@@ -292,9 +292,11 @@ impl Show {
         let (start, form) = self.forms[j];
         let next = self.forms.get(j + 1).map_or(f32::MAX, |f| f.0);
         // Quick parts turn faster, so each has time to be seen.
+        // A formation that only goes on (the open layers) does not fly apart in between.
+        let same = j > 0 && self.forms[j - 1].1 == Form::Layers && form == Form::Open;
         let turn = (1.5f32).min((next - start) * 0.62);
         let k = (ahead - start) / turn;
-        let from = (j > 0 && k < 1.0).then(|| self.forms[j - 1]);
+        let from = (j > 0 && k < 1.0 && !same).then(|| self.forms[j - 1]);
         let base = (set.view.unit / 300.0).clamp(0.55, 1.7);
         // The dots give way to the logo as it locks into place.
         let (l0, _) = self.beat(Shot::Logo);
@@ -302,6 +304,11 @@ impl Show {
         // At the very start they gather out of the dark.
         let gather = phase(t, -0.4, 1.8, Ease::OutCubic);
         let stage = set.ui.canvas.size();
+        // Seen on the dark glass of the headset, from outside.
+        let (h0, h1) = self.beat(Shot::Headset);
+        let glass = shown(t, h0 + 0.1, h0 + (h1 - h0) * 0.56, 0.4);
+        let bright = Pal::new(true);
+        let (pal, dark) = if glass > 0.5 { (bright, true) } else { (pal, pal.dark) };
         for i in 0..forms::N {
             let mut d = dot(form, i, t - start, amb, flip, &pal);
             if let Some((s0, f0)) = from {
@@ -326,15 +333,15 @@ impl Show {
             }
             let Some(s) = set.view.at(d.p) else { continue };
             // Far dots sink into the air; ones about to hit the camera melt away.
-            let fog = (1.45 - s.z * 0.15).clamp(0.12, 1.0) * ((s.z - 0.12) * 2.2).min(1.0);
+            let fog = lerp((1.45 - s.z * 0.12).clamp(0.16, 1.0), 1.0, glass) * ((s.z - 0.12) * 2.2).min(1.0);
             let a = d.a * fog * give;
-            let r = (d.size * base * 1.55 * s.k.powf(0.8)).min(11.0);
+            let r = (d.size * base * 1.9 * s.k.powf(0.8) * (1.0 + 0.8 * glass)).min(12.0);
             if a < 0.02 || s.x < -r || s.y < -r || s.x > stage.0 + r || s.y > stage.1 + r {
                 continue;
             }
             // Close dots are out of focus: larger and softer.
             let hard = if s.k > 2.6 { 1.2 } else { 2.4 };
-            spark(set.ui.canvas, pal.dark, s.x, s.y, r.max(0.7), hard, d.color.with_alpha(a.min(1.0) * if s.k > 2.6 { 0.5 } else { 1.0 }));
+            spark(set.ui.canvas, dark, s.x, s.y, r.max(0.7), hard, d.color.with_alpha(a.min(1.0) * if s.k > 2.6 { 0.5 } else { 1.0 }));
         }
     }
 
@@ -541,9 +548,27 @@ impl Show {
         let _ = w1;
         let pal = set.pal;
         let g = |n: f32| n * 2.0 - 1.0;
-        let cell = |l: usize, i: u32| [g((hash01(i, 60 + l as u32) * 17.0).round() / 17.0) * 1.35, g((hash01(i, 80 + l as u32) * 17.0).round() / 17.0) * 0.92, (l as f32 - 3.0) * 1.05];
+        // Each link starts at one dot of the grid and goes on to one not far from it.
+        let grid = |base: u32, i: u32, l: usize| ((hash01(i, base) * 17.0 + (hash01(i, base + 1 + l as u32) - 0.5) * 7.0).round().clamp(0.0, 17.0)) / 17.0;
+        let cell = |l: usize, i: u32| [g(grid(60, i, l)) * 1.35, g(grid(80, i, l)) * 0.92, (l as f32 - 3.0) * 1.05];
+        // The edge of every layer, like the frame of a door to walk through.
+        let (h_on, h_off) = (smooth(set.t, h0, 0.5), smooth(set.t, h0 + (h1 - h0) * 0.6, 0.6));
+        let frames = a * (1.0 - h_on * (1.0 - h_off));
+        for l in (0..forms::LAYERS).rev() {
+            let z = (l as f32 - 3.0) * 1.05;
+            let q = [[-1.42, -0.99, z], [1.42, -0.99, z], [1.42, 0.99, z], [-1.42, 0.99, z]].map(|p| set.view.at(p));
+            let [Some(p0), Some(p1), Some(p2), Some(p3)] = q else { continue };
+            let near = (1.35 - p0.z * 0.12).clamp(0.12, 1.0) * ((p0.z - 0.3) * 1.5).clamp(0.0, 1.0);
+            let c = pal.violet.mix(pal.teal, l as f32 / 6.0);
+            let q = [p0, p1, p2, p3].map(|p| (p.x, p.y));
+            plate(set.ui.canvas, q, c.with_alpha(0.05 * frames * near));
+            for k in 0..4 {
+                let (p, r) = (q[k], q[(k + 1) % 4]);
+                set.ui.canvas.line(p.0, p.1, r.0, r.1, 1.6, c.with_alpha(0.7 * frames * near));
+            }
+        }
         for l in 0..forms::LAYERS - 1 {
-            for i in 0..9u32 {
+            for i in 0..16u32 {
                 let (Some(p), Some(q)) = (set.view.at(cell(l, i)), set.view.at(cell(l + 1, i))) else { continue };
                 if p.k > 8.0 || q.k > 8.0 {
                     continue;

@@ -17,6 +17,7 @@ use super::{error, working};
 use crate::glossary::{c, BG, BLUE, GOLD, INK, MUTED, TEAL};
 use crate::jobs::Job;
 use crate::lang::{tr, trf};
+use super::eqflow::{families3, Opts};
 use crate::Ctx;
 
 #[derive(Default)]
@@ -65,7 +66,7 @@ impl LiveGen {
         }
     }
 
-    pub fn draw(&mut self, ui: &mut Ui, _ctx: &mut Ctx, r: Rect, g: Arc<Gen>) {
+    pub fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect, g: Arc<Gen>) {
         ui.canvas.fill_round_rect(r, 10.0, c(BG));
         if self.job.is_none() {
             let (gg, seed) = (g.clone(), self.seed);
@@ -87,6 +88,18 @@ impl LiveGen {
         let bw = ui.button_width(&tr("Replay")) + 16.0;
         if ui.button(Rect::new(bar.right() - bw, bar.y + 4.0, bw, 28.0), &tr("Replay"), ButtonKind::Normal) {
             self.started = Some(Instant::now());
+        }
+        if ctx.settings.equations {
+            let o = Opts { view: "Live", knobs: Vec::new(), status: trf("seed {}", &[&run.seed]), live: false, action: "equations" };
+            let key = format!("{:p}", Arc::as_ptr(&run));
+            ctx.eq.show(ui, body, "generator", key, &o, || {
+                let (g, seed, psi) = (g.clone(), run.seed, run.psi);
+                Box::new(move || {
+                    let z = g.z_from_seed(seed);
+                    Ok(families3::generator(&g, &z, psi))
+                })
+            });
+            return;
         }
         let frozen = std::env::var("MODELDIVE_T").ok().and_then(|v| v.parse::<f32>().ok());
         let started = *self.started.get_or_insert_with(Instant::now);

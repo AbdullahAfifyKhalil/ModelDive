@@ -698,3 +698,81 @@ impl Scheduler {
         StepOut { prev, denoised }
     }
 }
+
+/// A sampler step as the blend it is, the same for every value: the clean estimate from the noisy
+/// value and the network's output, and the next value from the noisy value and the clean estimate.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Rule {
+    /// clean = clean[0]·x + clean[1]·output.
+    pub clean: [f32; 2],
+    /// next = next[0]·x + next[1]·clean + noise·fresh. None for samplers that look further back.
+    pub next: Option<[f32; 2]>,
+    /// How much fresh noise the step adds.
+    pub noise: f32,
+}
+
+impl Scheduler {
+    /// The blend the next call of `step` will use; None where the sampler clips or is not a blend.
+    pub fn rule(&self) -> Option<Rule> {
+        let i = self.index;
+        let t = *self.timesteps.get(i)?;
+        let split = |sa: f32, sb: f32| match self.config.prediction {
+            Prediction::Epsilon => [1.0 / sa.max(1e-12), -sb / sa.max(1e-12)],
+            Prediction::V => [sa, -sb],
+            Prediction::Sample => [0.0, 1.0],
+        };
+        if self.clips() {
+            return None;
+        }
+        Some(match self.config.kind {
+            Kind::Pndm => return None,
+            Kind::Ddim => {
+                let a = self.ac_at(t as i64).clamp((2f32).powi(-24), 1.0);
+                let ap = self.ac_at(t as i64 - self.step_ratio as i64);
+                let (sa, sb) = (a.sqrt(), (1.0 - a).max(0.0).sqrt());
+                let r = (1.0 - ap).sqrt() / sb.max(1e-12);
+                Rule { clean: split(sa, sb), next: Some([r, ap.sqrt() - r * sa]), noise: 0.0 }
+            }
+            Kind::Euler | Kind::EulerAncestral => {
+                let (s, n) = (self.sigmas[i], self.sigmas[i + 1]);
+                let d2 = s * s + 1.0;
+                let clean = match self.config.prediction {
+                    Prediction::Epsilon => [1.0, -s],
+                    Prediction::V => [1.0 / d2, -s / d2.sqrt()],
+                    Prediction::Sample => [0.0, 1.0],
+                };
+                if s.abs() <= 1e-12 {
+                    return Some(Rule { clean, next: None, noise: 0.0 });
+                }
+                let up = if self.config.kind == Kind::Euler { 0.0 } else { (n * n * (s * s - n * n).max(0.0) / (s * s)).sqrt() };
+                let down = (n * n - up * up).max(0.0).sqrt();
+                let r = (down - s) / s;
+                Rule { clean, next: Some([1.0 + r, -r]), noise: up }
+            }
+            Kind::DpmPP2M => {
+                let at = |s: f32| (1.0 / (s * s + 1.0).sqrt(), s / (s * s + 1.0).sqrt());
+                let (a0, g0) = at(self.sigmas[i]);
+                let (at_, gt) = at(self.sigmas[i + 1]);
+                let last = i + 1 == self.timesteps.len();
+                let next = if last && self.sigmas[i + 1] <= 0.0 {
+                    Some([0.0, 1.0])
+                } else if self.lower_order == 0 || last {
+                    let lam = |a: f32, g: f32| a.max(1e-12).ln() - g.max(1e-12).ln();
+                    let em = (lam(a0, g0) - lam(at_, gt)).exp() - 1.0;
+                    Some([if g0 > 1e-12 { gt / g0 } else { 0.0 }, -at_ * em])
+                } else {
+                    None
+                };
+                Rule { clean: split(a0, g0), next, noise: 0.0 }
+            }
+            Kind::Lcm => {
+                let a = self.ac_at(t as i64).clamp((2f32).powi(-24), 1.0);
+                let st = t as i64 as f64 * self.config.timestep_scaling;
+                let (skip, out) = ((0.25 / (st * st + 0.25)) as f32, (st / (st * st + 0.25).sqrt()) as f32);
+                let k = split(a.sqrt(), (1.0 - a).max(0.0).sqrt());
+                let more = self.timesteps.get(i + 1).map(|&v| self.ac_at(v as i64));
+                Rule { clean: [out * k[0] + skip, out * k[1]], next: Some([0.0, more.map_or(1.0, f32::sqrt)]), noise: more.map_or(0.0, |a| (1.0 - a).sqrt()) }
+            }
+        })
+    }
+}

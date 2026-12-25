@@ -218,7 +218,7 @@ pub fn towers(image: &[f32], texts: &[(String, Vec<f32>)], scale: f32, bias: f32
     if siglip {
         let p: Vec<f32> = s.iter().map(|v| 1.0 / (1.0 + (-v).exp())).collect();
         out.push(curve("p", &g, ("\\sigma", (|x| 1.0 / (1.0 + (-x).exp()), |x| 1.0 / (1.0 + (-x[0]).exp()))), z, p).focus(pick));
-    } else {
+    } else if texts.len() > 1 {
         let p = softmax(&s);
         out.push(lm::softmax_stage("p", &g, tr("Turn scores into percentages"), tr("Softmax makes every score positive and makes them add up to 100%. The largest score gets the largest share."), z, Vals::new("p", tr("how well each text fits the picture"), p).names(names), None, "softmax").focus(pick));
     }

@@ -27,6 +27,9 @@ pub struct Frame {
     pub native: Vec<StageMaps>,
     pub stages: Vec<StageTime>,
     pub guided: Option<Guided>,
+    /// Channel 0 of the sample before the step, and how the sampler blends it (Equations).
+    pub before: Vec<f32>,
+    pub rule: Option<modeldive_engine::sd_sched::Rule>,
 }
 
 impl Frame {
@@ -34,7 +37,7 @@ impl Frame {
     pub fn bytes(&self) -> usize {
         let maps: usize = self.maps.iter().chain(&self.native).map(|m| m.maps.len()).sum();
         let pics = self.preview.as_ref().map_or(0, |p| p.2.len());
-        4 * (maps + pics + self.noise.2.len() + self.denoised.2.len() + self.latent.2.len()) + self.guided.as_ref().map_or(0, |g| 4 * (g.cond.len() + g.uncond.len()))
+        4 * (maps + pics + self.noise.2.len() + self.denoised.2.len() + self.latent.2.len() + self.before.len()) + self.guided.as_ref().map_or(0, |g| 4 * (g.cond.len() + g.uncond.len()))
     }
 }
 
@@ -70,6 +73,8 @@ fn frame(st: &StepInfo) -> Frame {
         native: st.native.clone(),
         stages: st.stages.clone(),
         guided: st.guided.clone(),
+        before: channel(&st.before, 0).2,
+        rule: st.rule,
     }
 }
 

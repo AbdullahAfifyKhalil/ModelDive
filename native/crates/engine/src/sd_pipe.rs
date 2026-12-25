@@ -205,6 +205,9 @@ pub struct StepInfo {
     pub latent: Map,
     pub noise: Map,
     pub denoised: Map,
+    /// The sample before the step, and how the step blends its values.
+    pub before: Map,
+    pub rule: Option<crate::sd_sched::Rule>,
     /// Preview pixels (RGB8) and their size.
     pub preview: Option<(usize, usize, Vec<u8>)>,
     pub maps: Vec<StageMaps>,
@@ -581,7 +584,9 @@ impl Pipeline {
                 }
                 None => cond_out.to_planar(),
             };
+            let rule = sched.rule().filter(|_| inpaint.is_none());
             let out = sched.step(&noise, &x, &mut gen)?;
+            let before = Map::from_planar(lc, lh, lw, &x);
             x = out.prev;
             // A standard UNet inpaints by putting the (re-noised) picture back outside the mask.
             if let (false, Some(Inpaint { mask, init: Some(init), noise: n0, .. })) = (nine, &inpaint) {
@@ -613,6 +618,8 @@ impl Pipeline {
                 latent: Map::from_planar(lc, lh, lw, &x),
                 noise: Map::from_planar(lc, lh, lw, &noise),
                 denoised,
+                before,
+                rule,
                 preview,
                 maps,
                 grid,

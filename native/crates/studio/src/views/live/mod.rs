@@ -815,6 +815,18 @@ impl LiveView {
     }
 }
 
+/// Whether Live shows a model by its own family's picture, with the Equations beside it.
+fn family(ctx: &Ctx) -> bool {
+    use crate::ModelKind as K;
+    let Some(m) = ctx.model.as_ref() else { return false };
+    match m.kind {
+        K::ImageGeneration | K::Forecaster | K::Generative | K::Recommender | K::Gnn | K::Policy | K::SpeechToText => true,
+        K::VisionEncoder => m.vlm_model || m.contrastive,
+        K::TextToSpeech => m.audio_runner_kind().is_some(),
+        _ => super::probe::is_seq2seq(ctx),
+    }
+}
+
 impl View for LiveView {
     fn name(&self) -> &'static str {
         mark("Live")
@@ -907,6 +919,12 @@ impl View for LiveView {
     }
 
     fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
+        let mut r = r;
+        if family(ctx) {
+            let (bar, rest) = r.take_top(38.0);
+            ctx.eq.switch(ui, bar.pad(0.0, 0.0, 0.0, 8.0), &mut ctx.settings);
+            r = rest;
+        }
         if ctx.model.as_ref().is_some_and(|m| m.kind == crate::ModelKind::ImageGeneration) {
             // Diffusion style, on the pipeline Generate uses (with whatever adapters it has).
             let Some(m) = ctx.model.as_mut() else { return };

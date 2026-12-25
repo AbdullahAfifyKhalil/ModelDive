@@ -287,3 +287,167 @@ fn glow_step(out: &mut Vec<Stage>, k: usize, n: usize, x: &Chw, d: modeldive_eng
             .calc(move |i, _| Some(ex::mul(vec![ex::add(vec![at("u", *u2.get(half + i)?, 0, i), at("t", t2[i], 1, i)]), at("s", s2[i], 2, i)]))),
     );
 }
+
+/// What one diffusion step held, channel 0 of the latent.
+#[derive(Clone)]
+pub struct Diffused {
+    pub index: usize,
+    pub total: usize,
+    pub sigma: f32,
+    pub guidance: f32,
+    /// Rows and columns of the latent.
+    pub size: (usize, usize),
+    pub before: Vec<f32>,
+    /// The network's output after guidance, the clean estimate, the sample after the step.
+    pub output: Vec<f32>,
+    pub clean: Vec<f32>,
+    pub after: Vec<f32>,
+    /// With the prompt, and without it.
+    pub pair: Option<(Vec<f32>, Vec<f32>)>,
+    pub rule: Option<modeldive_engine::sd_sched::Rule>,
+    pub flow: bool,
+}
+
+/// One step from noise towards the picture.
+pub fn diffusion(d: &Diffused) -> Vec<Stage> {
+    let g = trf("Step {} of {}", &[&(d.index + 1), &d.total]);
+    let (h, w) = d.size;
+    let map = |tex: &str, label: String, v: &[f32]| Vals::new(tex, label, v.to_vec()).whole(vec![h, w]);
+    let look = |v: &[f32], i: usize| Motion::Heat { rows: h, cols: w, data: Arc::new(v.to_vec()), boxed: Some((i / w.max(1), i % w.max(1), 1, 1)) };
+    let f = largest(&d.output);
+    let mut out = Vec::new();
+    let what = if d.flow { tr("the direction the network says to move") } else { tr("the noise the network sees") };
+    if let Some((c, u)) = &d.pair {
+        let (c2, u2, s) = (c.clone(), u.clone(), d.guidance);
+        out.push(
+            Stage::new("guide", &g, tr("Listen to the prompt"), tr("The network answers twice: once with your prompt and once without. The difference is what the prompt asks for, and it is made larger."), "e_i = u_i + g\\, (c_i - u_i)", "vectors")
+                .motion(look(&d.output, f))
+                .input(map("c", tr("the answer with the prompt"), c))
+                .input(map("u", tr("the answer without it"), u))
+                .output(map("e", what.clone(), &d.output))
+                .focus(f)
+                .calc(move |i, _| Some(ex::add(vec![at("u", *u2.get(i)?, 1, i), ex::mul(vec![var("g", s), ex::sub(at("c", c2[i], 0, i), at("u", u2[i], 1, i))])]))),
+        );
+    }
+    let e = || {
+        let v = map("e", what.clone(), &d.output);
+        if d.pair.is_some() { v.from("guide", 0) } else { v }
+    };
+    let clean = map("p", tr("the picture it expects behind the noise"), &d.clean);
+    let mut s = Stage::new("clean", &g, tr("Guess the clean picture"), tr("If this much of the sample is noise, taking it away leaves the picture. Early guesses are blurry and get sharper."), "p_i = a\\, x_i + b\\, e_i", "vectors").motion(look(&d.clean, f)).input(map("x", tr("the noisy sample"), &d.before)).input(e()).output(clean.clone()).focus(f);
+    if let Some(r) = d.rule {
+        let (x, e) = (d.before.clone(), d.output.clone());
+        s = s.calc(move |i, _| Some(ex::add(vec![ex::mul(vec![var("a", r.clean[0]), at("x", *x.get(i)?, 0, i)]), ex::mul(vec![var("b", r.clean[1]), at("e", e[i], 1, i)])])));
+    } else {
+        s = s.note(Some(tr("This sampler also uses earlier steps, so the numbers here are not one simple sum.")));
+    }
+    out.push(s);
+    let mut s = Stage::new("move", &g, tr("Take one small step"), tr("The sample is moved part of the way to the clean guess. Then the network looks again."), "x'_i = c\\, x_i + d\\, p_i", "sampling").motion(look(&d.after, f)).input(map("x", tr("the noisy sample"), &d.before)).input(clean.from("clean", 0)).output(map("x'", tr("the sample for the next step"), &d.after)).focus(f);
+    match d.rule {
+        Some(r) if r.next.is_some() && r.noise == 0.0 => {
+            let (n, x, p) = (r.next.unwrap(), d.before.clone(), d.clean.clone());
+            s = s.calc(move |i, _| Some(ex::add(vec![ex::mul(vec![var("c", n[0]), at("x", *x.get(i)?, 0, i)]), ex::mul(vec![var("d", n[1]), at("p", p[i], 1, i)])])));
+        }
+        Some(r) if r.noise > 0.0 => s = s.note(Some(trf("This sampler also adds a little fresh noise, of strength {}. The result has it in; the noise itself was not kept.", &[&ex::num(r.noise as f64)]))),
+        _ => s = s.note(Some(tr("This sampler also uses earlier steps, so the numbers here are not one simple sum."))),
+    }
+    out.push(s);
+    settle(out)
+}
+
+/// One step of a forecast: `hist` is the series, `step` the future step on screen.
+pub fn forecast(f: &Forecast, hist: &[f32], step: usize) -> Vec<Stage> {
+    let mut out = Vec::new();
+    let step = step.min(f.horizon.saturating_sub(1));
+    let ctx: Vec<f32> = hist.get(f.context_start..).unwrap_or(&[]).to_vec();
+    let g1 = tr("Reading the past");
+    let g2 = trf("Future step {} of {}", &[&(step + 1), &f.horizon]);
+    let chronos = !f.context_tokens.is_empty();
+    let past = || Vals::new("x", tr("the past values the model reads"), ctx.clone());
+    if chronos && !ctx.is_empty() && ctx.iter().all(|v| v.is_finite()) {
+        let (c, n) = (ctx.clone(), ctx.len());
+        out.push(
+            Stage::new("scale", &g1, tr("How large are the values usually?"), tr("The average size of the past values. Dividing by it lets one model read sales, degrees or watts."), "s = \\frac{1}{N} \\sum_t |x_t|", "mean-variance")
+                .motion(Motion::Terms)
+                .input(past())
+                .output(Vals::one("s", tr("the usual size"), f.scale))
+                .calc(move |_, k| Some(ex::div(ex::sum_top(c.iter().map(|v| v.abs() as f64).enumerate().collect(), k, |j| ex::abs(at(format!("x_{{{j}}}"), c[j], 0, j))), ex::n(n as f64)))),
+        );
+        let scaled: Vec<f32> = ctx.iter().map(|v| v / f.scale).collect();
+        let (c, s) = (ctx.clone(), f.scale);
+        out.push(
+            Stage::new("small", &g1, tr("Divide by the usual size"), tr("Now a value near 1 means an ordinary day. Each one is then rounded to one of a few thousand steps, the model's words."), "z_t = \\frac{x_t}{s}", "normalisation")
+                .motion(Motion::Merge(Arc::new(ctx.clone()), Arc::new(scaled.clone())))
+                .input(past())
+                .input(Vals::one("s", tr("the usual size"), f.scale).from("scale", 0))
+                .output(Vals::new("z", tr("the past on one scale"), scaled))
+                .focus(ctx.len() - 1)
+                .calc(move |i, _| Some(ex::div(at("x", *c.get(i)?, 0, i), at("s", s, 1, 0)))),
+        );
+    }
+    if let Some(w) = f.step_attention.get(step).filter(|w| !w.is_empty()) {
+        out.push(
+            Stage::new("look", &g2, tr("Where in the past it looks"), tr("The model gives every piece of the past a share of its attention. Repeating patterns often show up as peaks."), "\\alpha = \\operatorname{softmax}(q \\cdot k)", "attention")
+                .motion(Motion::Bars { before: Arc::new(w.clone()), after: Arc::new(w.clone()), names: Vec::new(), hot: Some(largest(w)) })
+                .output(Vals::new("\\alpha", tr("the share of each piece of the past"), w.clone()))
+                .note(Some(f.attention_note.clone())),
+        );
+    }
+    if let Some(t) = f.token_probs.get(step).filter(|t| !t.is_empty()) {
+        let p: Vec<f32> = t.iter().map(|x| x.1).collect();
+        let v: Vec<f32> = t.iter().map(|x| x.2).collect();
+        let names: Vec<String> = v.iter().map(|v| ex::num(*v as f64)).collect();
+        out.push(
+            Stage::new("words", &g2, tr("Odds of the next value"), tr("Like a language model picks a word, this one picks a value. These are its eight likeliest, for one possible future."), "p_i = \\operatorname{softmax}(z)_i", "softmax")
+                .motion(Motion::Bars { before: Arc::new(p.clone()), after: Arc::new(p.clone()), names: names.clone(), hot: Some(0) })
+                .output(Vals::new("p", tr("the chance of each value"), p).names(names)),
+        );
+    }
+    if let Some(d) = f.dists.get(step) {
+        let (kind, p, loc, scale) = (d.kind, d.p, d.loc, d.scale);
+        let title = trf("The middle of a {} curve", &[&kind.title()]);
+        let plain = tr("The model does not say one number. It says a curve of what may happen: this is its middle, brought back to the units of your data.");
+        if kind == DistKind::NegativeBinomial {
+            out.push(Stage::new("centre", &g2, title, plain, "m = r\\, e^{l}", "distributions").input(Vals::one("r", tr("the count of the curve"), p[0])).input(Vals::one("l", tr("its log odds"), p[1])).motion(Motion::Terms).output(Vals::one("m", tr("the middle of the curve"), d.mean())).calc(move |_, _| Some(ex::mul(vec![at("r", p[0], 0, 0), ex::exp(at("l", p[1], 1, 0))]))));
+        } else {
+            let mu = if kind == DistKind::Normal { p[0] } else { p[1] };
+            out.push(Stage::new("centre", &g2, title, plain, "m = \\mu\\, s + l", "distributions").input(Vals::one("\\mu", tr("the middle the network says"), mu)).input(Vals::one("s", tr("the usual size"), scale)).input(Vals::one("l", tr("the usual level"), loc)).motion(Motion::Terms).output(Vals::one("m", tr("the middle of the curve"), mu * scale + loc)).calc(move |_, _| Some(ex::add(vec![ex::mul(vec![at("\\mu", mu, 0, 0), at("s", scale, 1, 0)]), at("l", loc, 2, 0)]))));
+        }
+    }
+    if !f.direct_quantiles.is_empty() {
+        let v: Vec<f32> = f.direct_quantiles.iter().map(|q| q.1.get(step).copied().unwrap_or(0.0)).collect();
+        let names: Vec<String> = f.direct_quantiles.iter().map(|q| format!("{:.0}%", q.0 * 100.0)).collect();
+        let (s, l) = (f.scale, f.loc);
+        let raw: Vec<f32> = v.iter().map(|v| (v - l) / s).collect();
+        let r2 = raw.clone();
+        let mid = f.direct_quantiles.iter().position(|q| (q.0 - 0.5).abs() < 1e-6).unwrap_or(0);
+        out.push(
+            Stage::new("levels", &g2, tr("Back to the units of your data"), tr("The model says several levels at once: the 10% level is a value it expects to be exceeded nine times in ten."), "y_q = r_q\\, s + l", "distributions")
+                .motion(Motion::Merge(Arc::new(raw.clone()), Arc::new(v.clone())))
+                .input(Vals::new("r", tr("the levels on the model's scale"), raw).names(names.clone()))
+                .input(Vals::one("s", tr("the usual size"), s))
+                .input(Vals::one("l", tr("the usual level"), l))
+                .output(Vals::new("y", tr("the levels in your units"), v).names(names))
+                .focus(mid)
+                .calc(move |i, _| Some(ex::add(vec![ex::mul(vec![at("r", *r2.get(i)?, 0, i), at("s", s, 1, 0)]), at("l", l, 2, 0)]))),
+        );
+    } else if f.samples.len() > 1 {
+        let mut v = f.step_values(step);
+        v.sort_by(f32::total_cmp);
+        if !v.is_empty() {
+            let pos = 0.5 * (v.len() - 1) as f32;
+            let (lo, hi) = (pos.floor() as usize, (pos.floor() as usize + 1).min(v.len() - 1));
+            let fr = pos - lo as f32;
+            let m = v[lo] + (v[hi] - v[lo]) * fr;
+            let v2 = v.clone();
+            out.push(
+                Stage::new("middle", &g2, trf("The middle of {} possible futures", &[&v.len()]), tr("The model drew many futures. They are put in order and the middle one is the forecast: half are above it, half below."), "\\hat{y} = \\operatorname{median}(y_1, \\ldots, y_S)", "distributions")
+                    .motion(Motion::Bars { before: Arc::new(f.step_values(step)), after: Arc::new(v.clone()), names: Vec::new(), hot: Some(lo) })
+                    .input(Vals::new("y", tr("this step in every future, in order"), v))
+                    .output(Vals::one("\\hat{y}", tr("the forecast"), m))
+                    .calc(move |_, _| Some(ex::add(vec![at(format!("y_{{{lo}}}"), v2[lo], 0, lo), ex::mul(vec![ex::sub(at(format!("y_{{{hi}}}"), v2[hi], 0, hi), at(format!("y_{{{lo}}}"), v2[lo], 0, lo)), ex::n(fr as f64)])]))),
+            );
+        }
+    }
+    settle(out)
+}

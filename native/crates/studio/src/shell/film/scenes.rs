@@ -317,7 +317,9 @@ impl Show {
         // Seen on the dark glass of the headset, from outside.
         let (h0, h1) = self.beat(Shot::Headset);
         let through = if pal.dark { 0.56 } else { 0.47 };
-        let glass = shown(t, h0 + 0.1, h0 + (h1 - h0) * through, 0.4);
+        // The dots turn bright only once there is dark glass behind them.
+        let lit = if pal.dark { 0.1 } else { (h1 - h0) * 0.13 };
+        let glass = shown(t, h0 + lit, h0 + (h1 - h0) * through, 0.4);
         // Only what is behind the glass is seen, as a rounded shape with soft edges.
         let window = self.visor(set).map(|(r, u, body)| (r.x + r.w * 0.5, r.y + r.h * 0.5, r.w * 0.5 - u * 0.1, r.h * 0.5 - u * 0.1, body));
         let bright = Pal::new(true);

@@ -986,7 +986,10 @@ impl Studio {
             let film_full = ui.text_width(&film_lbl, 11.5, Font::Medium) + 34.0;
             let film_w = if h_in.w >= 560.0 { film_full } else { 28.0 };
             let max_title_w = (h_in.w - 26.0 - film_w - 8.0 - if show_pers { pers_w + 10.0 } else { 0.0 }).max(110.0);
-            let title_size = if col_w < 420.0 { 19.5 } else { 22.5 };
+            let mut title_size = if col_w < 420.0 { 19.5 } else { 22.5 };
+            while title_size > 14.5 && ui.text_width(hero_title, title_size, Font::Bold) > max_title_w {
+                title_size -= 0.5;
+            }
             let title_w = ui.text_width(hero_title, title_size, Font::Bold).min(max_title_w);
             ui.label(ui.at(h_in, 0.0, title_w + 4.0, h_in.y, 30.0), hero_title, title_size, Font::Bold, t.ink);
             crate::components::help::info(

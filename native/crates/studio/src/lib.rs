@@ -332,6 +332,8 @@ impl Studio {
         }
         if !suppressed {
             self.ctx.update.monitor_enabled = true;
+            #[cfg(all(unix, not(target_os = "macos")))]
+            std::thread::spawn(updater::linux::give_way_to_newer_package);
             if self.ctx.settings.auto_update_check {
                 if self.ctx.update.info.is_none() {
                     if let Some(cached) = updater::load_cached_update() {
@@ -1339,7 +1341,10 @@ impl Studio {
             self.ctx.update.download = Some(
                 Job::spawn(move |p| {
                     let path = updater::download_and_verify(&rel, p)?;
-                    p.set(0.95, tr("Installing update…"));
+                    p.set(
+                        0.95,
+                        if path.extension().is_some_and(|e| e == "deb") { tr("Installing update… your system may ask for your password.") } else { tr("Installing update…") },
+                    );
                     updater::install_and_restart(&path)
                 })
                 .named(&tr("Installing ModelDive update")),

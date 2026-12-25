@@ -91,6 +91,13 @@ pub fn run(node: &Node, cell: Cell, ins: &[Option<&Tensor>]) -> Result<(Vec<Tens
     if w.shape[1] != gates * hidden || w.shape[2] != feat {
         bail!("{} ({}): weights {:?} do not fit {feat} features and {hidden} units", node.name, node.op, w.shape);
     }
+    let g4 = gates * hidden;
+    if let Some(b) = bias.filter(|b| b.data.len() < dirs * 2 * g4) {
+        bail!("{} ({}): the bias has {} values, {} are needed", node.name, node.op, b.data.len(), dirs * 2 * g4);
+    }
+    if r.data.len() < dirs * g4 * hidden {
+        bail!("{} ({}): recurrent weights {:?} do not fit {hidden} units", node.name, node.op, r.shape);
+    }
     let clip = node.attrs.get("clip").and_then(|v| v.as_f64()).map(|v| v as f32);
     let cell_clip = node.attrs.get("cell_clip").and_then(|v| v.as_f64()).map(|v| v as f32).filter(|&v| v > 0.0);
     let input_forget = node.int("input_forget", 0) == 1;
@@ -118,7 +125,6 @@ pub fn run(node: &Node, cell: Cell, ins: &[Option<&Tensor>]) -> Result<(Vec<Tens
         c: if cell == Cell::Lstm { vec![vec![0f32; steps * hidden]; dirs] } else { Vec::new() },
         gates: vec![vec![vec![0f32; steps * hidden]; dirs]; cell.gates().len()],
     };
-    let g4 = gates * hidden;
     for d in 0..dirs {
         let mut acts = Vec::new();
         for k in 0..per {

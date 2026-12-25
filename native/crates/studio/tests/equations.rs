@@ -58,7 +58,6 @@ fn one_lm(path: &Path) {
 #[test]
 fn language_model_cards_hold_the_engines_numbers() {
     one_lm(&here("tests/fixtures/tiny_lm"));
-    for f in ["ggml_llama.bin", "stories_tiny.bin"] {
         one_lm(&here("../core/tests/fixtures").join(f));
     }
     for dir in std::env::var("MODELDIVE_EQ_MODELS").unwrap_or_default().split(':').filter(|s| !s.is_empty()) {

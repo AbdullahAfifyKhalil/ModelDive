@@ -297,7 +297,7 @@ impl Rec {
     }
 
     /// The values of every field for (user, item).
-    fn field_values(&self, data: Option<&RecData>, user: usize, item: usize) -> Result<Vec<Vec<usize>>> {
+    pub fn field_values(&self, data: Option<&RecData>, user: usize, item: usize) -> Result<Vec<Vec<usize>>> {
         let mut out = Vec::with_capacity(self.fields.len());
         for f in &self.fields {
             let v = match f.name.as_str() {
@@ -316,14 +316,14 @@ impl Rec {
         Ok(out)
     }
 
-    fn field_embs(&self, tables: &[Table], vals: &[Vec<usize>]) -> Vec<Vec<f32>> {
+    pub fn field_embs(&self, tables: &[Table], vals: &[Vec<usize>]) -> Vec<Vec<f32>> {
         self.fields.iter().zip(tables).zip(vals).map(|((f, t), v)| match f.bag {
             Some(mean) => t.bag(v, mean),
             None => t.row(v[0]).to_vec(),
         }).collect()
     }
 
-    fn sum_first_order(&self, tables: &[Table], vals: &[Vec<usize>]) -> Vec<f32> {
+    pub fn sum_first_order(&self, tables: &[Table], vals: &[Vec<usize>]) -> Vec<f32> {
         // A Some(true) bag field keeps mode "mean" in the deep part but the wide / linear tables are sums.
         self.fields.iter().zip(tables).zip(vals).map(|((f, t), v)| match f.bag {
             Some(_) => t.bag(v, false)[0],
@@ -332,7 +332,7 @@ impl Rec {
     }
 
     /// The item genre bag of the two-tower item tower.
-    fn item_tower_vec(&self, item: usize, data: Option<&RecData>) -> Result<Vec<f32>> {
+    pub fn item_tower_vec(&self, item: usize, data: Option<&RecData>) -> Result<Vec<f32>> {
         let Body::TwoTower { item: it_t, genre, it, .. } = &self.body else { bail!("not a two-tower model") };
         let mut x = it_t.row(item).to_vec();
         if let Some(g) = genre {
@@ -344,7 +344,7 @@ impl Rec {
         Ok(v)
     }
 
-    fn user_tower_vec(&self, user: usize, trace: Option<&mut Vec<Vec<f32>>>) -> Vec<f32> {
+    pub fn user_tower_vec(&self, user: usize, trace: Option<&mut Vec<Vec<f32>>>) -> Vec<f32> {
         let Body::TwoTower { user: ut_t, ut, .. } = &self.body else { return Vec::new() };
         let mut v = ut.forward(ut_t.row(user), trace);
         l2n(&mut v);

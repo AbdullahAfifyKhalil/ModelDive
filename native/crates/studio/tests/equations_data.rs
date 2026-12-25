@@ -11,7 +11,7 @@ fn sound(what: &str, s: &[Stage], least: usize) {
 
 fn result(s: &[Stage], id: &str, i: usize) -> f64 {
     let c = s.iter().find(|s| s.id == id).unwrap_or_else(|| panic!("no card {id}"));
-    (c.calc.as_ref().expect("a calculation"))(i, 6).expect("an expression").eval()
+    (c.calc.as_ref().expect("a calculation"))(i, 6).expect("an expression").ex.eval()
 }
 
 #[test]

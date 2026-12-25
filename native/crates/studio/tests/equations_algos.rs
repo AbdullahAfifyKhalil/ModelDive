@@ -8,7 +8,7 @@ use modeldive_studio::views::eqflow::{self, algos::{self, Depth, Now}};
 
 #[test]
 fn every_algorithm_has_cards_that_add_up() {
-    std::panic::set_hook(Box::new(|i| if !format!("{i}").contains("algo") { eprintln!("{i}") }));
+    std::panic::set_hook(Box::new(|i| if !format!("{i}").contains("crates/analysis") { eprintln!("{i}") }));
     let reg = algo::Registry::load(None);
     let mut by: BTreeMap<String, [usize; 3]> = BTreeMap::new();
     let (mut total, mut own, mut cost, mut wrong) = ([0usize; 3], Vec::new(), Vec::new(), Vec::new());

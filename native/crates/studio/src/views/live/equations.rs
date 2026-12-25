@@ -11,13 +11,14 @@ use modeldive_ui::{Font, Ui};
 use super::{c, LiveView, Mode, MUTED};
 use crate::jobs::Job;
 use crate::lang::{tr, trf};
-use crate::views::eqflow::{self, lm, EqFlow, Stage};
+use crate::views::eqflow::{self, lm, Stage};
 use crate::{Ctx, Engine};
 
 type Reader = Arc<Mutex<Option<(usize, Follow)>>>;
 
 pub(super) struct Equations {
-    pub flow: EqFlow,
+    /// The cards on screen are of this run (they live in `Ctx::eq`).
+    pub ready: bool,
     /// The layer and head shown (None: a layer a third of the way in, head 0).
     pub layer: Option<usize>,
     pub head: usize,
@@ -33,13 +34,13 @@ pub(super) struct Equations {
 impl Default for Equations {
     fn default() -> Self {
         let n = |k: &str| std::env::var(k).ok().and_then(|v| v.parse().ok());
-        Equations { flow: EqFlow::default(), layer: n("MODELDIVE_EQ_LAYER"), head: n("MODELDIVE_EQ_HEAD").unwrap_or(0), controls: Default::default(), sampling: Sampling::default(), reader: Default::default(), job: None, failed: None, built: -10.0 }
+        Equations { ready: false, layer: n("MODELDIVE_EQ_LAYER"), head: n("MODELDIVE_EQ_HEAD").unwrap_or(0), controls: Default::default(), sampling: Sampling::default(), reader: Default::default(), job: None, failed: None, built: -10.0 }
     }
 }
 
 impl LiveView {
     pub(super) fn equations_busy(&self) -> bool {
-        self.mode == Mode::Equations && (self.eq.job.is_some() || (!self.tokens.is_empty() && self.eq.flow.stages.is_empty() && self.eq.failed.is_none()))
+        self.mode == Mode::Equations && (self.eq.job.is_some() || (!self.tokens.is_empty() && !self.eq.ready && self.eq.failed.is_none()))
     }
 
     /// The token being read, the one that followed it, and how many were drawn before.
@@ -52,6 +53,10 @@ impl LiveView {
     }
 
     pub(super) fn draw_equations(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect, engine: &Arc<Engine>) {
+        if ctx.eq.take("lm") || !self.eq.ready && !ctx.eq.flow.stages.is_empty() {
+            self.eq.ready = false;
+            ctx.eq.flow.set(String::new(), Default::default(), true);
+        }
         let layers = engine.model.blocks.len();
         // A layer picked in another view is the layer here.
         if let Some(l) = ctx.ws.layer.filter(|l| *l < layers && Some(*l) != self.eq.layer && self.eq_layer_seen != ctx.ws.layer) {
@@ -70,8 +75,9 @@ impl LiveView {
         if let Some((key, job)) = self.eq.job.as_mut() {
             match job.done() {
                 Some(Ok(stages)) => {
-                    let restart = self.eq.flow.stages.is_empty();
-                    self.eq.flow.set(key.clone(), stages.clone(), restart);
+                    let restart = !self.eq.ready;
+                    ctx.eq.flow.set(key.clone(), stages.clone(), restart);
+                    self.eq.ready = true;
                     self.eq.built = self.t;
                     self.eq.job = None;
                 }
@@ -83,8 +89,8 @@ impl LiveView {
             }
         }
         // While tokens stream in, the numbers refresh about twice a second and the cards walk on.
-        let due = self.stream.is_none() || self.t - self.eq.built > 0.5 || self.eq.flow.stages.is_empty();
-        if self.eq.flow.key() != want && self.eq.job.is_none() && due && self.eq.failed.as_ref().is_none_or(|f| f.0 != want) {
+        let due = self.stream.is_none() || self.t - self.eq.built > 0.5 || !self.eq.ready;
+        if ctx.eq.flow.key() != want && self.eq.job.is_none() && due && self.eq.failed.as_ref().is_none_or(|f| f.0 != want) {
             let ids: Vec<u32> = self.tokens[..=pos].iter().map(|t| t.id).collect();
             let texts: Vec<String> = self.tokens[..=pos].iter().map(|t| t.text.clone()).collect();
             let (e, reader, controls, sampling) = (engine.clone(), self.eq.reader.clone(), self.eq.controls.clone(), self.eq.sampling.clone());
@@ -107,7 +113,7 @@ impl LiveView {
             }).named(&tr("Working out the equations"))));
             ui.state.animating = true;
         }
-        if self.eq.flow.stages.is_empty() {
+        if !self.eq.ready {
             let text = self.eq.failed.as_ref().map(|f| f.1.clone()).unwrap_or_else(|| tr("Working out the equations"));
             ui.label_center(r, &text, 13.0, Font::Regular, c(MUTED));
             return;
@@ -122,8 +128,7 @@ impl LiveView {
             None => trf("reading “{}”", &[&quote(pos)]),
         };
         let opts = eqflow::Opts { view: "Live", knobs, status, live: self.stream.is_some(), action: "equations" };
-        let flow = &mut self.eq.flow;
-        for e in eqflow::at_night(ui, |ui| flow.draw(ui, r, &opts)) {
+        for e in ctx.eq.flow.draw(ui, r, &opts) {
             match e {
                 eqflow::Event::Knob(0, v) => {
                     self.eq.layer = Some(v);
@@ -139,7 +144,6 @@ impl LiveView {
     pub(super) fn act_equations(&mut self, ctx: &mut Ctx, args: &modeldive_core::Json) -> String {
         use modeldive_core::Json;
         let on = args.get("on").and_then(Json::as_bool).unwrap_or(true);
-        ctx.settings.equations = on;
         self.eq_synced = true;
         self.eq_on = on;
         if on {
@@ -153,6 +157,6 @@ impl LiveView {
         if let Some(h) = args.get("head").and_then(Json::as_i64) {
             self.eq.head = h.max(0) as usize;
         }
-        self.eq.flow.act(args).to_compact()
+        ctx.eq.act(&mut ctx.settings, args)
     }
 }

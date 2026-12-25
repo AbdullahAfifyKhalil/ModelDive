@@ -24,6 +24,8 @@ use modeldive_ui::{id, ButtonKind, Cursor, Font, Ui};
 mod lane;
 #[path = "live_net_ml.rs"]
 mod ml;
+#[path = "live_net_eq.rs"]
+mod eq;
 
 use super::{error, working, View};
 use crate::jobs::Stream;
@@ -125,8 +127,8 @@ struct Rec {
     heat: Vec<Vec<u32>>,
     thumb_heat: Vec<u32>,
     /// The output itself, when it is small enough to keep (CAM, MLP layers, the code).
-    full: Option<Tensor>,
-    trace: Option<RnnTrace>,
+    full: Option<Arc<Tensor>>,
+    trace: Option<Arc<RnnTrace>>,
 }
 
 fn record(step: &graph::Step, teal: bool) -> Rec {
@@ -210,8 +212,8 @@ fn record(step: &graph::Step, teal: bool) -> Rec {
         slices,
         heat: heat_maps,
         thumb_heat,
-        full: keep.then(|| t.clone()),
-        trace: step.trace.cloned(),
+        full: keep.then(|| Arc::new(t.clone())),
+        trace: step.trace.cloned().map(Arc::new),
     }
 }
 
@@ -225,6 +227,8 @@ enum Shown {
 
 enum NEvent {
     Input(Shown),
+    /// The input tensors by name, for the Equations style.
+    Feeds(Vec<(String, Arc<Tensor>)>),
     Node(Box<Rec>),
     Done { outputs: Vec<(String, Tensor)>, seconds: f64 },
     /// A prediction per time step (recurrent networks).
@@ -342,6 +346,9 @@ pub struct LiveNet {
     by_node: Vec<Option<usize>>,
     shown: Shown,
     outputs: Vec<(String, Tensor)>,
+    feeds: Vec<(String, Arc<Tensor>)>,
+    /// Counts runs, so the Equations style knows when its numbers are old.
+    run_no: usize,
     seconds: f64,
     failed: Option<String>,
     cursor: f32,
@@ -413,6 +420,8 @@ impl Default for LiveNet {
             by_node: Vec::new(),
             shown: Shown::None,
             outputs: Vec::new(),
+            feeds: Vec::new(),
+            run_no: 0,
             seconds: 0.0,
             failed: None,
             cursor: 0.0,
@@ -478,6 +487,7 @@ impl LiveNet {
             self.failed = Some(tr("This pickled model's forward() code is not in the file, and its layers sit in custom classes, so how they are wired (skip connections, branches) is unknown. Running them one after another in registration order may compute something else."));
             return;
         }
+        self.run_no += 1;
         self.recs.clear();
         self.by_node = vec![None; net.nodes.len()];
         self.outputs.clear();
@@ -538,6 +548,7 @@ impl LiveNet {
                     Wants::Sequence { features } => Shown::Sequence { values: first.data.clone(), features },
                     Wants::Vector { .. } => Shown::Vector(first.data.clone()),
                 };
+                send(NEvent::Feeds(feeds.iter().filter(|f| f.1.data.len() <= 300_000).map(|(n, t)| (n.clone(), Arc::new(t.clone()))).collect()));
                 send(NEvent::Input(shown));
                 let started = std::time::Instant::now();
                 let total = net.nodes.len().max(1);
@@ -583,6 +594,7 @@ impl LiveNet {
         let open = s.open;
         for ev in std::mem::take(&mut s.items) {
             match ev {
+                NEvent::Feeds(f) => self.feeds = f,
                 NEvent::Input(shown) => self.shown = shown,
                 NEvent::Node(r) => {
                     if let Some(slot) = self.by_node.get_mut(r.index) {
@@ -945,9 +957,13 @@ impl View for LiveNet {
         use super::ActionSpec as A;
         vec![
             A::new("run", mark("Run the network"), "General networks (CNN, RNN, MLP, tabular models): run the network on an input file (picture, audio, CSV) or the built-in example and show it layer by layer.").str("input", "Input file path or text (default: the built-in example).").str("text", "Same as input.").str("path", "Same as input.").long(),
+            super::eqflow::pane::action(),
         ]
     }
     fn act(&mut self, ctx: &mut Ctx, action: &str, args: &modeldive_core::Json) -> Option<String> {
+        if action == "equations" {
+            return Some(ctx.eq.act(&mut ctx.settings, args));
+        }
         if action != "run" {
             return None;
         }
@@ -1185,6 +1201,10 @@ impl View for LiveNet {
             }
             return;
         }
+        let (bar, body) = body.take_top(32.0);
+        if ctx.eq.switch(ui, bar.pad(0.0, 0.0, 0.0, 4.0), &mut ctx.settings) {
+            self.equations(ui, ctx, &net, body);
+        } else {
         match style {
             _ if LiveNet::sequence_cnn(&net) => self.tcn(ui, &net, body),
             Family::Convolutional => self.eye(ui, &net, body),
@@ -1197,6 +1217,7 @@ impl View for LiveNet {
                 self.step_lane(ui, &net, strip);
             }
             _ => self.flow(ui, &net, body),
+        }
         }
         // A request made while a run is still going waits for it to finish.
         if self.wants_run && self.stream.is_none() {

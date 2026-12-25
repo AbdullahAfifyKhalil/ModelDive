@@ -530,6 +530,8 @@ pub struct Hide {
 }
 
 pub struct Ctx {
+    /// The Equations style: its switch, cards and camera, shared by every view that has it.
+    pub eq: crate::views::eqflow::pane::Pane,
     pub model: Option<Opened>,
     pub opening: Option<Job<Opened>>,
     pub recent: Vec<String>,
@@ -616,7 +618,7 @@ impl Ctx {
 
     /// A Ctx with nothing open (tests, and the start of the app).
     pub fn new(settings: settings::Settings, recent: Vec<String>) -> Ctx {
-        let mut ctx = Ctx { model: None, opening: None, recent, other: None, notice: None, notice_kind: None, settings, ask: None, ask_draft: None, ws: workspace::Workspace::default(), go: None, views_here: Vec::new(), api: None, server: None, server_error: None, clients: None, token_rotated: None, need_clients: false, confirm: None, new_token: None, pipeline_cache: Default::default(), to_canvas: None, xr: Default::default(), sessions: Default::default(), update: UpdateState::default(), hide: Hide::default() };
+        let mut ctx = Ctx { model: None, opening: None, recent, other: None, notice: None, notice_kind: None, settings, ask: None, ask_draft: None, ws: workspace::Workspace::default(), go: None, views_here: Vec::new(), api: None, server: None, server_error: None, clients: None, token_rotated: None, need_clients: false, confirm: None, new_token: None, pipeline_cache: Default::default(), to_canvas: None, xr: Default::default(), sessions: Default::default(), update: UpdateState::default(), hide: Hide::default(), eq: Default::default() };
         // MODELDIVE_NOTICE=kind:text shows a notice from the first frame (snapshots of the kinds).
         if let Some((k, m)) = std::env::var("MODELDIVE_NOTICE").ok().as_deref().and_then(|v| v.split_once(':')) {
             let kind = match k {

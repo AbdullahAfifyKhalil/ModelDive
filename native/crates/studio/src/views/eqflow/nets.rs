@@ -9,7 +9,7 @@ use std::sync::Arc;
 use modeldive_engine::graph::{Cell, Network, Node, RnnTrace, Tensor};
 
 use super::build::{dot, largest, softmax_ex, top, with_bias, Row};
-use super::ex::{self, at, var, Ex};
+use super::ex::{self, at, var};
 use super::{Motion, Stage, Vals};
 use crate::lang::{tr, trf};
 
@@ -827,6 +827,11 @@ fn recurrent(c: &Card, tr_: &Arc<RnnTrace>, step: Option<usize>) -> Option<Vec<S
     Some(out)
 }
 
+/// Nodes that get a card, given which have a recorded value.
+pub fn count(net: &Network, held: impl Fn(usize) -> bool) -> usize {
+    (0..net.nodes.len()).filter(|&i| !PLUMBING.contains(&net.nodes[i].op.as_str()) && held(i)).count()
+}
+
 /// The cards of the part asked for, and how many parts there are.
 pub fn stages(run: &Run) -> (Vec<Stage>, usize) {
     let net = &run.net;
@@ -873,10 +878,4 @@ pub fn stages(run: &Run) -> (Vec<Stage>, usize) {
 /// How many cards show their working, of how many.
 pub fn worked(s: &[Stage]) -> (usize, usize) {
     (s.iter().filter(|s| s.calc.is_some()).count(), s.len())
-}
-
-/// A sum as an expression (for the cards of classical models).
-pub fn weighted(names: &[String], w: &[f32], x: &[f32], b: f32, k: usize) -> Ex {
-    let _ = names;
-    with_bias(dot("w", "x", w, x, k), Some(b))
 }

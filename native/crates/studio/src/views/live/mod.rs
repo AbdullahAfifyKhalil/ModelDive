@@ -578,7 +578,7 @@ impl LiveView {
         let sampling = Sampling { temperature: self.temperature, ..Sampling::default() };
         self.run_no += 1;
         self.eq.sampling = sampling.clone();
-        self.eq.flow.set(String::new(), Default::default(), true);
+        self.eq.ready = false;
         let max_tokens = self.max_tokens.clamp(16, 4096);
         let mut controls = self.controls.clone();
         controls.capture_neurons = self.neurons_k;
@@ -1317,7 +1317,7 @@ impl View for LiveView {
         }
         let mut s = format!("Live view, {:?} mode. Prompt: \"{}\". ", self.mode, self.prompt);
         if self.mode == Mode::Equations {
-            s.push_str(&self.eq.flow.context());
+            s.push_str(&ctx.eq.context(&ctx.settings));
         }
         if self.mode == Mode::Cell {
             s.push_str(&self.cell.context_text());

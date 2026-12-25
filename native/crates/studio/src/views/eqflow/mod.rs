@@ -28,6 +28,7 @@ pub mod ex;
 pub mod lm;
 pub mod nets;
 mod pics;
+pub mod pane;
 
 use build::Row;
 use ex::{num, Ex};
@@ -206,7 +207,7 @@ impl Default for EqFlow {
 }
 
 fn fade(c: Color, a: f32) -> Color {
-    c.with_alpha(c.a as f32 / 255.0 * a.clamp(0.0, 1.0))
+    c.with_alpha(a.clamp(0.0, 1.0))
 }
 
 /// The colour of a card's k-th input.
@@ -814,7 +815,7 @@ impl EqFlow {
             ui.state.rtl = false;
             h
         };
-        y += words(ui, Rect::new(area.x, y, cw, 80.0), &s.plain, 13.0, t.ink2) + 8.0;
+        y += words(ui, Rect::new(area.x, y, cw, 80.0), &s.plain, 13.0, t.ink2) + 14.0;
         // The formula.
         let n_in = s.inputs.len();
         let color = |id: &str| -> Color {
@@ -915,7 +916,7 @@ impl EqFlow {
                 ui.tooltip(*rect, format!("{} [{}] = {}", v.label, at.1, c.rows[at.0].get(at.1).copied().unwrap_or(f32::NAN)));
             }
             if ui.clicked(*rect) {
-                open = Some(self.source(self.step, elem, at.0, at.1));
+                open = Some(self.source(self.step, focus, at.0, at.1));
             }
         }
         // Numbers in flight, over everything.
@@ -1112,19 +1113,6 @@ impl EqFlow {
             }
         }
     }
-}
-
-/// A dark stage inside a light window (Live's night palette): draw with the dark theme.
-pub fn at_night<T>(ui: &mut Ui, f: impl FnOnce(&mut Ui) -> T) -> T {
-    static NIGHT: std::sync::OnceLock<[Theme; 2]> = std::sync::OnceLock::new();
-    let night = NIGHT.get_or_init(|| [Theme::dark(), Theme::high_contrast(true)]);
-    let day = ui.theme;
-    if !day.dark {
-        ui.theme = &night[day.high_contrast as usize];
-    }
-    let out = f(ui);
-    ui.theme = day;
-    out
 }
 
 /// Tests and builders: every stage's shown result (and a few others) from its own terms.

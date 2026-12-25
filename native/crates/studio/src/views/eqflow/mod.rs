@@ -26,11 +26,13 @@ use crate::lang::{mark, tr, trf};
 pub mod build;
 pub mod ex;
 pub mod lm;
+pub mod nets;
 mod pics;
 
 use build::Row;
 use ex::{num, Ex};
 
+type Link = Arc<dyn Fn(usize, usize) -> usize + Send + Sync>;
 type Pick = Arc<dyn Fn(usize) -> Vec<f32> + Send + Sync>;
 type Work = Arc<dyn Fn(usize, usize) -> Option<Calc> + Send + Sync>;
 
@@ -52,6 +54,8 @@ pub struct Vals {
     /// The shape of the whole, when `data` is a part of it.
     pub whole: Option<Vec<usize>>,
     pub pick: Option<Pick>,
+    /// For picked values: (result, element here) → the element of the stage that made it.
+    pub link: Option<Link>,
 }
 
 /// The working behind one result.
@@ -158,7 +162,7 @@ const CARD: f32 = 5.0;
 #[derive(Clone, Copy, PartialEq, Debug)]
 enum Hop {
     Made { stage: usize, elem: usize },
-    Read { stage: usize, input: usize, elem: usize },
+    Read { stage: usize, out: usize, input: usize, elem: usize },
 }
 
 /// A card's numbers, worked out once per (stage list, step, result, width).
@@ -911,7 +915,7 @@ impl EqFlow {
                 ui.tooltip(*rect, format!("{} [{}] = {}", v.label, at.1, c.rows[at.0].get(at.1).copied().unwrap_or(f32::NAN)));
             }
             if ui.clicked(*rect) {
-                open = Some(self.source(self.step, at.0, at.1));
+                open = Some(self.source(self.step, elem, at.0, at.1));
             }
         }
         // Numbers in flight, over everything.
@@ -962,12 +966,13 @@ impl EqFlow {
     }
 
     /// Where an input's element was made: the stage before, or read from the model or the data.
-    fn source(&self, stage: usize, input: usize, elem: usize) -> Hop {
+    fn source(&self, stage: usize, out: usize, input: usize, elem: usize) -> Hop {
         let v = &self.stages[stage].inputs[input];
-        let made = v.from.as_ref().and_then(|id| self.stages.iter().position(|s| s.id == *id)).filter(|&i| v.off + elem < self.stages[i].output.data.len());
+        let to = v.link.as_ref().map_or(v.off + elem, |l| l(out, elem));
+        let made = v.from.as_ref().and_then(|id| self.stages.iter().position(|s| s.id == *id)).filter(|&i| to < self.stages[i].output.data.len());
         match made {
-            Some(i) => Hop::Made { stage: i, elem: v.off + elem },
-            None => Hop::Read { stage, input, elem },
+            Some(i) => Hop::Made { stage: i, elem: to },
+            None => Hop::Read { stage, out, input, elem },
         }
     }
 
@@ -1012,7 +1017,7 @@ impl EqFlow {
         let mut y = b.y + 30.0;
         let mut go = None;
         match hop {
-            Hop::Read { stage, input, elem } => {
+            Hop::Read { stage, input, elem, .. } => {
                 let s = &self.stages[stage];
                 let v = &s.inputs[input];
                 ui.label(Rect::new(b.x, y, b.w, 30.0), &num(self.value(hop)), 24.0, Font::Medium, hue(&t, input));
@@ -1056,7 +1061,7 @@ impl EqFlow {
                                 continue;
                             }
                             // The factor worth following: one made by an earlier card, else any.
-                            let next = p.at.iter().map(|a| self.source(stage, a.0, a.1)).max_by_key(|h| matches!(h, Hop::Made { .. }));
+                            let next = p.at.iter().map(|a| self.source(stage, elem, a.0, a.1)).max_by_key(|h| matches!(h, Hop::Made { .. }));
                             let hover = next.is_some() && ui.hover(row);
                             ui.canvas.fill_round_rect(row, 7.0, if hover { t.selection } else { t.wash });
                             let val = num(p.value);
@@ -1101,9 +1106,9 @@ impl EqFlow {
     fn value(&self, h: Hop) -> f64 {
         match h {
             Hop::Made { stage, elem } => self.stages[stage].output.data.get(elem).copied().unwrap_or(f32::NAN) as f64,
-            Hop::Read { stage, input, elem } => {
+            Hop::Read { stage, out, input, elem } => {
                 let s = &self.stages[stage];
-                s.inputs[input].row(self.focus.unwrap_or(s.focus)).get(elem).copied().unwrap_or(f32::NAN) as f64
+                s.inputs[input].row(out).get(elem).copied().unwrap_or(f32::NAN) as f64
             }
         }
     }

@@ -11,7 +11,7 @@ pub type Row = Arc<Vec<f32>>;
 impl Vals {
     pub fn new(tex: &str, label: String, data: impl Into<Row>) -> Vals {
         let data = data.into();
-        Vals { tex: tex.into(), label, shape: vec![data.len()], data, names: Vec::new(), from: None, off: 0, whole: None, pick: None }
+        Vals { tex: tex.into(), label, shape: vec![data.len()], data, names: Vec::new(), from: None, off: 0, whole: None, pick: None, link: None }
     }
     pub fn one(tex: &str, label: String, v: f32) -> Vals {
         Vals::new(tex, label, vec![v])
@@ -46,6 +46,12 @@ impl Vals {
     pub fn from(mut self, id: &str, off: usize) -> Vals {
         self.from = Some(id.into());
         self.off = off;
+        self
+    }
+    /// Picked values made by the stage `id`: element j used for result i is element `f(i, j)` there.
+    pub fn linked(mut self, id: &str, f: impl Fn(usize, usize) -> usize + Send + Sync + 'static) -> Vals {
+        self.from = Some(id.into());
+        self.link = Some(Arc::new(f));
         self
     }
     /// What is held is a part of something larger, of this shape.

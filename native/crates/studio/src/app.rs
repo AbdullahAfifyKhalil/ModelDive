@@ -883,8 +883,10 @@ impl Studio {
         // It takes over as the logo starts to dissolve, so the workspace never shows between them.
         if self.pending_film && !self.intro.is_opaque(ui.input.time) {
             self.play_film();
-            self.ctx.settings.save_async();
-            self.saved = self.ctx.settings.clone();
+            if !self.in_snapshot {
+                self.ctx.settings.save_async();
+                self.saved = self.ctx.settings.clone();
+            }
         }
         if !self.film.active {
             return false;

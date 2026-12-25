@@ -234,9 +234,14 @@ fn speak(voice: &str, lang: &str, texts: &[String], stop: &AtomicBool) -> Option
 /// The things of a list one after another at even steps, so that each gets its own picture.
 pub fn steps(parts: Vec<Clip>) -> Clip {
     let Some(rate) = parts.first().map(|c| c.rate) else { return Clip { rate: 24_000, samples: Vec::new() } };
-    let step = parts.iter().map(Clip::seconds).fold(LIST_STEP, |a, s| a.max(s + 0.2));
+    // The last one may take a little longer; `script::list_step` finds the same step again.
+    let last = parts.last().map_or(0.0, Clip::seconds);
+    let most = parts[..parts.len() - 1].iter().map(Clip::seconds).fold(0.0, f32::max) + 0.2;
+    let usual = most <= LIST_STEP && last < LIST_STEP + 0.95;
+    let step = if usual { LIST_STEP } else { most.max(last).max(LIST_STEP + 0.2) };
     let step = (step * rate as f32) as usize;
-    let mut samples = vec![0.0; step * parts.len()];
+    let long = parts.last().map_or(0, |c| c.samples.len()).max(step);
+    let mut samples = vec![0.0; step * (parts.len() - 1) + long];
     for (i, c) in parts.iter().enumerate() {
         samples[i * step..][..c.samples.len()].copy_from_slice(&c.samples);
     }
@@ -295,6 +300,11 @@ mod tests {
         assert_eq!(c.samples.len(), 9000);
         for i in 0..6 {
             assert_eq!(c.samples[i * 1500], i as f32 + 1.0);
+        }
+        for lengths in [[1000, 1000, 1000, 1000, 1000, 1900], [2100, 900, 900, 900, 900, 900], [900, 900, 900, 900, 900, 2900]] {
+            let c = steps(lengths.iter().enumerate().map(|(i, n)| Clip { rate: 1000, samples: vec![i as f32 + 1.0; *n] }).collect());
+            let step = super::super::script::list_step(c.seconds());
+            assert!((1..6).all(|i| c.samples[(i as f32 * step * 1000.0) as usize + 2] == i as f32 + 1.0), "{lengths:?} {step}");
         }
     }
 

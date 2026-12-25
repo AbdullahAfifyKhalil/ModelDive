@@ -165,16 +165,70 @@ fn noise() -> &'static [i32] {
     })
 }
 
-/// A soft round light at (x, y): `hard` 1 fades all the way from its middle, larger values give
-/// a firmer edge. On a dark backdrop it adds light; on a light one it tints.
-pub fn spark(canvas: &mut Canvas, dark: bool, x: f32, y: f32, radius: f32, hard: f32, c: Color) {
-    let s = canvas.scale;
-    let (cx, cy, r) = (x * s, y * s, (radius * s).max(0.8));
+/// A soft round light: place, radius, `hard` (1 fades all the way from its middle, larger values
+/// give a firmer edge) and colour.
+#[derive(Clone, Copy)]
+pub struct Glow {
+    pub x: f32,
+    pub y: f32,
+    pub radius: f32,
+    pub hard: f32,
+    pub color: Color,
+}
+
+/// One soft light. On a dark backdrop it adds light; on a light one it tints.
+pub fn spark(canvas: &mut Canvas, dark: bool, x: f32, y: f32, radius: f32, hard: f32, color: Color) {
+    let (w, h, scale) = (canvas.w, canvas.h, canvas.scale);
+    glow_rows(&mut |y| canvas.row_mut(y).as_mut_ptr(), (w, 0, h), scale, dark, &Glow { x, y, radius, hard, color });
+}
+
+/// Many lights at once, in order, shared between threads by bands of the window.
+pub fn sparks(canvas: &mut Canvas, dark: bool, list: &[Glow]) {
+    let (w, h, scale) = (canvas.w, canvas.h, canvas.scale);
+    if h < 2 || w * h < 900_000 {
+        for g in list {
+            spark(canvas, dark, g.x, g.y, g.radius, g.hard, g.color);
+        }
+        return;
+    }
+    let first = canvas.row_mut(0).as_mut_ptr();
+    // SAFETY: both pointers are into the same surface; the canvas keeps its rows `stride` apart.
+    let stride = unsafe { canvas.row_mut(1).as_mut_ptr().offset_from(first) } as usize;
+    // Bands are thin and taken in turn, so that every thread has a part of the busy middle.
+    const BAND: usize = 48;
+    const THREADS: usize = 4;
+    let next = std::sync::atomic::AtomicUsize::new(0);
+    let work = |rows: Rows| loop {
+        let y0 = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed) * BAND;
+        if y0 >= h {
+            return;
+        }
+        let y1 = (y0 + BAND).min(h);
+        for g in list {
+            // SAFETY: rows of `w` pixels lie `stride` apart from `first`, and `glow_rows` only asks
+            // for rows from `y0` to `y1`, a band that belongs to this thread alone.
+            glow_rows(&mut |y| unsafe { rows.0.add(y * stride) }, (w, y0, y1), scale, dark, g);
+        }
+    };
+    std::thread::scope(|s| {
+        for _ in 1..THREADS {
+            let rows = Rows(first);
+            let work = &work;
+            s.spawn(move || work(rows));
+        }
+        work(Rows(first));
+    });
+}
+
+/// Draw a light into the rows `y_from..y_to` of a surface `w` pixels wide.
+fn glow_rows(row_at: &mut dyn FnMut(usize) -> *mut u32, (w, y_from, y_to): (usize, usize, usize), s: f32, dark: bool, g: &Glow) {
+    let c = g.color;
+    let (cx, cy, r) = (g.x * s, g.y * s, (g.radius * s).max(0.8));
     if !(cx.is_finite() && cy.is_finite() && r.is_finite()) || c.a <= 0.004 {
         return;
     }
-    let (x0, x1) = (((cx - r).floor().max(0.0) as usize).min(canvas.w), ((cx + r).ceil().max(0.0) as usize).min(canvas.w));
-    let (y0, y1) = (((cy - r).floor().max(0.0) as usize).min(canvas.h), ((cy + r).ceil().max(0.0) as usize).min(canvas.h));
+    let (x0, x1) = (((cx - r).floor().max(0.0) as usize).min(w), ((cx + r).ceil().max(0.0) as usize).min(w));
+    let (y0, y1) = (((cy - r).floor().max(0.0) as usize).clamp(y_from, y_to), ((cy + r).ceil().max(0.0) as usize).clamp(y_from, y_to));
     if x0 >= x1 {
         return;
     }
@@ -192,10 +246,11 @@ pub fn spark(canvas: &mut Canvas, dark: bool, x: f32, y: f32, radius: f32, hard:
         if a >= b {
             continue;
         }
-        let row = &mut canvas.row_mut(py)[a..b];
+        // SAFETY: the caller gives the start of a row of `w` pixels, and `a..b` is inside it.
+        let row = unsafe { std::slice::from_raw_parts_mut(row_at(py).add(a), b - a) };
         for (i, p) in row.iter_mut().enumerate() {
             let dx = (a + i) as f32 + 0.5 - cx;
-            let k = ((rest - dx * dx * inv) * hard).clamp(0.0, 1.0);
+            let k = ((rest - dx * dx * inv) * g.hard).clamp(0.0, 1.0);
             let k = (k * k * top) as u32;
             let d = *p;
             let (dr, dg, db) = ((d >> 16) & 255, (d >> 8) & 255, d & 255);
@@ -222,29 +277,49 @@ pub fn plate(canvas: &mut Canvas, q: [(f32, f32); 4], c: Color) {
     let k = (c.a.clamp(0.0, 1.0) * 256.0) as u32;
     let u = 256 - k;
     let add = [c.r, c.g, c.b].map(|v| (v.clamp(0.0, 1.0) * 255.0) as u32 * k);
-    for y in y0..y1 {
-        let py = y as f32 + 0.5;
-        let (mut lo, mut hi) = (f32::MAX, f32::MIN);
-        for i in 0..4 {
-            let (a, b) = (q[i], q[(i + 1) % 4]);
-            if (a.1 <= py) != (b.1 <= py) {
-                let x = a.0 + (b.0 - a.0) * (py - a.1) / (b.1 - a.1);
-                lo = lo.min(x);
-                hi = hi.max(x);
+    if y0 >= y1 || canvas.h < 2 {
+        return;
+    }
+    let w = canvas.w;
+    let first = canvas.row_mut(0).as_mut_ptr();
+    // SAFETY: both pointers are into the same surface; the canvas keeps its rows `stride` apart.
+    let stride = unsafe { canvas.row_mut(1).as_mut_ptr().offset_from(first) } as usize;
+    let work = |rows: Rows, from: usize, to: usize| {
+        for y in from..to {
+            let py = y as f32 + 0.5;
+            let (mut lo, mut hi) = (f32::MAX, f32::MIN);
+            for i in 0..4 {
+                let (a, b) = (q[i], q[(i + 1) % 4]);
+                if (a.1 <= py) != (b.1 <= py) {
+                    let x = a.0 + (b.0 - a.0) * (py - a.1) / (b.1 - a.1);
+                    lo = lo.min(x);
+                    hi = hi.max(x);
+                }
+            }
+            let (a, b) = ((lo.max(0.0) as usize).min(w), (hi.max(0.0) as usize).min(w));
+            if a >= b {
+                continue;
+            }
+            // SAFETY: `y` is a row of the surface that belongs to this thread alone, `a..b` is inside it.
+            for p in unsafe { std::slice::from_raw_parts_mut(rows.0.add(y * stride + a), b - a) } {
+                let d = *p;
+                let r = (((d >> 16) & 255) * u + add[0]) >> 8;
+                let g = (((d >> 8) & 255) * u + add[1]) >> 8;
+                let b = ((d & 255) * u + add[2]) >> 8;
+                *p = 0xFF00_0000 | r << 16 | g << 8 | b;
             }
         }
-        let (a, b) = ((lo.max(0.0) as usize).min(canvas.w), (hi.max(0.0) as usize).min(canvas.w));
-        if a >= b {
-            continue;
+    };
+    let wide = q.iter().fold(f32::MIN, |a, p| a.max(p.0)).min(w as f32) - q.iter().fold(f32::MAX, |a, p| a.min(p.0)).max(0.0);
+    let rows = y1 - y0;
+    let threads = if wide * rows as f32 > 500_000.0 { 4 } else { 1 };
+    std::thread::scope(|s| {
+        for t in 1..threads {
+            let (part, work) = (Rows(first), &work);
+            s.spawn(move || work(part, y0 + rows * t / threads, y0 + rows * (t + 1) / threads));
         }
-        for p in &mut canvas.row_mut(y)[a..b] {
-            let d = *p;
-            let r = (((d >> 16) & 255) * u + add[0]) >> 8;
-            let g = (((d >> 8) & 255) * u + add[1]) >> 8;
-            let b = ((d & 255) * u + add[2]) >> 8;
-            *p = 0xFF00_0000 | r << 16 | g << 8 | b;
-        }
-    }
+        work(Rows(first), y0, y0 + rows / threads);
+    });
 }
 
 /// Where the camera is: it turns around `target` at a distance.

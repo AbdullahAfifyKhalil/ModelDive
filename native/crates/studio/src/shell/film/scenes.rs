@@ -106,7 +106,7 @@ impl Show {
     pub fn new(plan: Plan) -> Show {
         let part = |shot: Shot| {
             let b = plan.beats[at(shot)];
-            (0..6).map(|i| if i == 0 { b.start } else { b.say + b.said * i as f32 / 6.0 }).collect::<Vec<f32>>()
+            (0..6).map(|i| if i == 0 { b.start } else { b.say + super::script::list_step(b.said) * i as f32 }).collect::<Vec<f32>>()
         };
         let (kinds, change) = (part(Shot::Kinds), part(Shot::Change));
         let mut forms: Vec<(f32, Form)> = Vec::new();
@@ -261,21 +261,14 @@ impl Show {
             }
         }
         // The headset, seen from the front.
-        let (h0, h1) = self.beat(Shot::Headset);
-        let k = (set.t - h0) / (h1 - h0);
-        let on = smooth(k, 0.06, 0.2);
-        let zoom = phase(k, 0.44, 0.24, Ease::InQuad);
-        let body = on * (1.0 - smooth(k, 0.56, 0.1));
-        if body > 0.01 && (0.0..1.0).contains(&k) {
-            let u = set.view.unit * (1.0 + 7.0 * zoom) * lerp(0.92, 1.0, on);
-            let (cx, cy) = (set.view.center.0, set.view.center.1 + (1.0 - on) * 40.0);
+        if let Some((r, u, body)) = self.visor(set) {
+            let (cx, cy) = (r.x + r.w * 0.5, r.y + r.h * 0.5);
             let shell = pal.surface.mix(pal.ink2, if pal.dark { 0.16 } else { 0.1 });
             // Straps to both sides, then the shell with its glass.
             for side in [-1.0, 1.0] {
                 let r = Rect::new(cx + side * u * 0.98 - u * 0.2, cy - u * 0.14, u * 0.4, u * 0.28);
                 set.ui.canvas.fill_round_rect(r, u * 0.09, shell.mix(pal.bottom, 0.35).with_alpha(body));
             }
-            let r = Rect::new(cx - u * 0.98, cy - u * 0.56, u * 1.96, u * 1.12);
             set.ui.canvas.fill_round_rect(r, u * 0.42, shell.with_alpha(body));
             set.ui.canvas.stroke_round_rect(r, u * 0.42, 1.5, pal.ink.with_alpha(0.22 * body));
             let glass = r.inset(u * 0.075);
@@ -283,6 +276,20 @@ impl Show {
             set.ui.canvas.fill_round_rect(glass, u * 0.35, inner.with_alpha(body));
             set.ui.canvas.stroke_round_rect(glass, u * 0.35, 1.2, pal.teal.with_alpha(0.55 * body));
         }
+    }
+
+    /// The headset's front, its size, and how solid it is. It grows until we are through it.
+    fn visor(&self, set: &Set) -> Option<(Rect, f32, f32)> {
+        let (h0, h1) = self.beat(Shot::Headset);
+        let k = (set.t - h0) / (h1 - h0);
+        let on = smooth(k, 0.06, 0.2);
+        let body = on * (1.0 - smooth(k, 0.56, 0.1));
+        if body <= 0.01 || !(0.0..1.0).contains(&k) {
+            return None;
+        }
+        let u = set.view.unit * (1.0 + 7.0 * phase(k, 0.44, 0.24, Ease::InQuad)) * lerp(0.92, 1.0, on);
+        let (cx, cy) = (set.view.center.0, set.view.center.1 + (1.0 - on) * 40.0);
+        Some((Rect::new(cx - u * 0.98, cy - u * 0.56, u * 1.96, u * 1.12), u, body))
     }
 
     fn dots(&self, set: &mut Set) {
@@ -294,7 +301,7 @@ impl Show {
         // Quick parts turn faster, so each has time to be seen.
         // A formation that only goes on (the open layers) does not fly apart in between.
         let same = j > 0 && self.forms[j - 1].1 == Form::Layers && form == Form::Open;
-        let turn = (1.5f32).min((next - start) * 0.62);
+        let turn = (1.5f32).min((next - start) * 0.5);
         let k = (ahead - start) / turn;
         let from = (j > 0 && k < 1.0 && !same).then(|| self.forms[j - 1]);
         let base = (set.view.unit / 300.0).clamp(0.55, 1.7);
@@ -307,8 +314,11 @@ impl Show {
         // Seen on the dark glass of the headset, from outside.
         let (h0, h1) = self.beat(Shot::Headset);
         let glass = shown(t, h0 + 0.1, h0 + (h1 - h0) * 0.56, 0.4);
+        // Only what is behind the glass is seen, as a rounded shape with soft edges.
+        let window = self.visor(set).map(|(r, u, body)| (r.x + r.w * 0.5, r.y + r.h * 0.5, r.w * 0.5 - u * 0.1, r.h * 0.5 - u * 0.1, body));
         let bright = Pal::new(true);
         let (pal, dark) = if glass > 0.5 { (bright, true) } else { (pal, pal.dark) };
+        let mut list = Vec::with_capacity(forms::N);
         for i in 0..forms::N {
             let mut d = dot(form, i, t - start, amb, flip, &pal);
             if let Some((s0, f0)) = from {
@@ -334,15 +344,20 @@ impl Show {
             let Some(s) = set.view.at(d.p) else { continue };
             // Far dots sink into the air; ones about to hit the camera melt away.
             let fog = lerp((1.45 - s.z * 0.12).clamp(0.16, 1.0), 1.0, glass) * ((s.z - 0.12) * 2.2).min(1.0);
-            let a = d.a * fog * give;
+            let mut a = d.a * fog * give;
+            if let Some((cx, cy, rx, ry, body)) = window {
+                let q = ((s.x - cx) / rx).powi(4) + ((s.y - cy) / ry).powi(4);
+                a *= lerp(1.0, ((1.0 - q) * 6.0).clamp(0.0, 1.0), body);
+            }
             let r = (d.size * base * 1.9 * s.k.powf(0.8) * (1.0 + 0.8 * glass)).min(12.0);
             if a < 0.02 || s.x < -r || s.y < -r || s.x > stage.0 + r || s.y > stage.1 + r {
                 continue;
             }
             // Close dots are out of focus: larger and softer.
             let hard = if s.k > 2.6 { 1.2 } else { 2.4 };
-            spark(set.ui.canvas, dark, s.x, s.y, r.max(0.7), hard, d.color.with_alpha(a.min(1.0) * if s.k > 2.6 { 0.5 } else { 1.0 }));
+            list.push(Glow { x: s.x, y: s.y, radius: r.max(0.7), hard, color: d.color.with_alpha(a.min(1.0) * if s.k > 2.6 { 0.5 } else { 1.0 }) });
         }
+        sparks(set.ui.canvas, dark, &list);
     }
 
     /// Values standing on the top layer while the camera comes close.
@@ -561,7 +576,10 @@ impl Show {
             let near = (1.35 - p0.z * 0.12).clamp(0.12, 1.0) * ((p0.z - 0.3) * 1.5).clamp(0.0, 1.0);
             let c = pal.violet.mix(pal.teal, l as f32 / 6.0);
             let q = [p0, p1, p2, p3].map(|p| (p.x, p.y));
-            plate(set.ui.canvas, q, c.with_alpha(0.05 * frames * near));
+            // One that fills the window is not worth its cost.
+            if p0.z > 1.6 {
+                plate(set.ui.canvas, q, c.with_alpha(0.05 * frames * near));
+            }
             for k in 0..4 {
                 let (p, r) = (q[k], q[(k + 1) % 4]);
                 set.ui.canvas.line(p.0, p.1, r.0, r.1, 1.6, c.with_alpha(0.7 * frames * near));
@@ -665,9 +683,11 @@ impl Show {
             let name_y = lerp(r.y + h * 0.5, r.y - size * 0.75, set_in);
             let name_size = lerp(size, size * 0.72, set_in).round();
             set.text(centers[i], name_y, slot_w, name, name_size, Font::Medium, color.mix(pal.ink, 0.2).with_alpha(show));
+            // The number comes once its name has made room.
+            let set_in = phase(k, *at + 0.03, 0.06, Ease::OutCubic);
             if set_in > 0.01 {
-                // Inputs fall in from their stream; the answer rises out of the sum below.
-                let from = if i == 5 { size * 1.6 } else { -size * 2.2 };
+                // Numbers rise from below, so they never cross the name on its way up.
+                let from = size * 1.6;
                 set.text(centers[i], r.y + h * 0.5 + (1.0 - set_in) * from, slot_w - 10.0, value, size, Font::Bold, pal.ink.with_alpha(show * set_in));
             }
             x += slot_w;

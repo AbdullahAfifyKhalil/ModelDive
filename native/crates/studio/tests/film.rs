@@ -30,7 +30,7 @@ fn every_second_is_drawn_and_no_words_touch() {
                 let mut film = Film::default();
                 film.freeze_at(0.0);
                 let end = Plan::silent().total;
-                let mut t = if dark { 0.0 } else { 0.5 };
+                let mut t = if dark { 0.0 } else { 0.125 };
                 while t < end {
                     film.hold(t);
                     draw(&mut film, &mut canvas, &mut text, &mut state, &theme);
@@ -49,7 +49,7 @@ fn every_second_is_drawn_and_no_words_touch() {
                             }
                         }
                     }
-                    t += 1.0;
+                    t += 0.25;
                 }
             }
         }

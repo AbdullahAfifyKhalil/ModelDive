@@ -84,6 +84,8 @@ pub struct Film {
     jumped: f32,
     still: (usize, f64),
     under: Option<Grabbed>,
+    /// The size of the logo that was made ready for the end.
+    warmed: f32,
     /// Where the words of the last frame are.
     pub words: Words,
 }
@@ -113,6 +115,7 @@ impl Default for Film {
             jumped: 1.0,
             still: (usize::MAX, 0.0),
             under: None,
+            warmed: 0.0,
             words: Words::default(),
         }
     }
@@ -352,6 +355,11 @@ impl Film {
         let calm = ui.state.reduced_motion;
         let lay = Layout::new(all);
         self.words.placed.clear();
+        let logo = Show::logo_places(&lay).0.w;
+        if self.chapter() + 2 >= CHAPTERS.len() && self.warmed != logo {
+            self.warmed = logo;
+            super::intro::warm_logo(logo, ui.canvas.scale);
+        }
         let mut show = self.show.take().unwrap_or_else(|| Show::new(Plan::silent()));
         if calm {
             self.draw_calm(ui, &lay, &show, now);

@@ -175,3 +175,38 @@ fn film_sound_and_picture_stay_together_muted() {
     std::thread::sleep(std::time::Duration::from_millis(1200));
     assert_eq!(modeldive_ui::audio::open_devices(), 0, "the sound is closed");
 }
+
+#[test]
+fn it_plays_once_between_the_logo_and_the_setup() {
+    let mut studio = crate::Studio::new(None);
+    studio.in_snapshot = true;
+    studio.ctx.settings.onboarding_done = false;
+    studio.ctx.settings.film_seen = false;
+    let _env = crate::shell::tour::first_run_env(None);
+    studio.prepare_desktop_launch();
+    let mut state = UiState::default();
+    let mut go = |studio: &mut crate::Studio, at: &[(f64, Option<Key>)]| {
+        let inputs: Vec<Input> = at.iter().map(|(t, k)| Input { time: *t, keys: k.iter().copied().collect(), ..Default::default() }).collect();
+        modeldive_ui::render_offscreen_with(studio, 1000.0, 700.0, 1.0, true, &inputs, &mut state);
+    };
+    go(&mut studio, &[(0.0, None), (1.0, None)]);
+    assert!(studio.intro.active && !studio.film.active);
+    go(&mut studio, &[(2.1, None), (3.0, None), (3.1, None)]);
+    assert!(!studio.intro.active && studio.film.active && !studio.onboarding.open, "the film follows the logo");
+    assert!(studio.ctx.settings.film_seen, "seen from its first moment");
+    go(&mut studio, &[(3.2, Some(Key::Escape))]);
+    assert!(!studio.film.is_opaque());
+    // A key pressed while it leaves does nothing to the setup behind it.
+    go(&mut studio, &[(3.3, Some(Key::Escape)), (3.4, None), (4.0, None)]);
+    assert!(!studio.film.active && studio.onboarding.open, "the setup follows the film");
+    // The next launch goes without it, and the setting is kept.
+    let kept = crate::settings::Settings::from_json(studio.ctx.settings.to_json());
+    assert!(kept.film_seen);
+    let mut again = crate::Studio::new(None);
+    again.in_snapshot = true;
+    again.ctx.settings.onboarding_done = false;
+    again.ctx.settings.film_seen = true;
+    again.prepare_desktop_launch();
+    go(&mut again, &[(0.0, None), (2.1, None), (3.0, None)]);
+    assert!(!again.film.active && again.onboarding.open);
+}

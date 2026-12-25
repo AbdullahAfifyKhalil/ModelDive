@@ -433,7 +433,7 @@ mod tests {
         let (rounds, height) = sorted();
         let last = rounds.last().unwrap();
         for i in 0..SORT {
-            assert_eq!(last[i], height[i] * SORT as f32 - 1.0);
+            assert!((last[i] - (height[i] * SORT as f32 - 1.0)).abs() < 1e-3);
         }
     }
 

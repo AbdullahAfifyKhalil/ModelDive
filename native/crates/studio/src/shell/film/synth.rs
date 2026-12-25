@@ -304,9 +304,9 @@ pub fn soundtrack(plan: &Plan, voice: &[Clip]) -> Vec<i16> {
     for shot in [Shot::Kinds, Shot::Change] {
         let b = beat(shot);
         for k in 1..6 {
-            let at = k as f32 / 6.0;
-            whoosh(&mut dry, &mut send, &mut rng, b.say + b.said * at, 0.35, 0.3, 0.035);
-            pluck(&mut dry, &mut send, [74.0, 78.0, 81.0, 85.0, 86.0, 90.0][k % 6], b.say + b.said * at, 0.5, 0.05);
+            let at = b.say + super::script::list_step(b.said) * k as f32;
+            whoosh(&mut dry, &mut send, &mut rng, at, 0.35, 0.3, 0.035);
+            pluck(&mut dry, &mut send, [74.0, 78.0, 81.0, 85.0, 86.0, 90.0][k % 6], at, 0.5, 0.05);
         }
     }
 

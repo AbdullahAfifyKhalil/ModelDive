@@ -165,6 +165,12 @@ impl Line {
 /// The shortest time for one thing of a list, so that its picture can be seen.
 pub const LIST_STEP: f32 = 1.5;
 
+/// The seconds between the things of a list that takes `said` seconds: the usual step while only
+/// its last thing runs a little longer, else a sixth.
+pub fn list_step(said: f32) -> f32 {
+    if said < LIST_STEP * 6.0 + 1.0 { LIST_STEP } else { said / 6.0 }
+}
+
 /// How long a line gets when nobody says it.
 pub fn said_silently(l: &Line, text: &str) -> f32 {
     let t = reading_time(text);

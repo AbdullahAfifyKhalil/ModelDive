@@ -186,7 +186,7 @@ impl KaggleBrowser {
         if self.page.is_some() {
             actions.insert(0, tr("Back to search"));
         }
-        let (body, clicked) = crate::components::header::in_dialog(|| header_actions(ui, r, &tr("Open from Kaggle"), &tr("Search Kaggle datasets, models (including the former TensorFlow Hub models) and competitions, or paste a kaggle.com link. Model files stay on Kaggle and are read by range; dataset files are downloaded to a cache, which resumes."), &actions));
+        let (body, clicked) = crate::components::header::as_page("Kaggle", || header_actions(ui, r, &tr("Open from Kaggle"), &tr("Search Kaggle datasets, models (including the former TensorFlow Hub models) and competitions, or paste a kaggle.com link. Model files stay on Kaggle and are read by range; dataset files are downloaded to a cache, which resumes."), &actions));
         match (clicked, self.page.is_some()) {
             (Some(0), true) => self.page = None,
             (Some(_), _) => {

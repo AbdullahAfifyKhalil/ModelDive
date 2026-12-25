@@ -1175,8 +1175,14 @@ impl View for LiveNet {
         let inner = stage(ui, r, &items, &status, self.stream.is_some());
         // Every tooltip of this view stays on the stage and clear of what it describes.
         ui.state.tooltip_bounds = Some(r);
-        let (pace, body) = inner.take_bottom(38.0);
-        self.pace(ui, &net, pace.pad(0.0, 4.0, 0.0, 0.0));
+        // The equations have a clock of their own; one is enough.
+        let body = if ctx.eq.on(&mut ctx.settings) && self.stream.is_none() && (ml::is_classical(&net) || !self.recs.is_empty()) {
+            inner
+        } else {
+            let (pace, body) = inner.take_bottom(38.0);
+            self.pace(ui, &net, pace.pad(0.0, 4.0, 0.0, 0.0));
+            body
+        };
         if ml::is_classical(&net) {
             // Classical models are evaluated here, row by row; the streamed run is not needed.
             self.classical(ui, ctx, &net, body);

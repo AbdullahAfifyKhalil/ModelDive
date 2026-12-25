@@ -311,7 +311,7 @@ pub const COURSE: &[Lesson] = &[
         &[mark("A smoke alarm can cry for burnt toast, or sleep through a fire."), mark("Precision asks: of all alarms, how many were real?"), mark("Recall asks: of all fires, how many were found? Raising one often lowers the other.")],
         u::precision, mark("Find a level that suits a smoke alarm."), [0.5, 0.0, 0.0, 0.0],
         mark("For a smoke alarm, what matters more?"),
-        [(mark("Precision"), mark("A false alarm is annoying. A missed fire is worse.")), (mark("Recall"), mark("Yes, never miss a fire.")), (mark("Colour"), mark("White is nice, but no."))], 1, "Calibration", true),
+        [(mark("Fewer false alarms"), mark("A false alarm is annoying. A missed fire is worse.")), (mark("Fewer missed fires"), mark("Yes, never miss a fire.")), (mark("Colour"), mark("White is nice, but no."))], 1, "Calibration", true),
     l("benchmarks", 10, mark("Exams for AI"),
         &[mark("Models sit exams too. A benchmark is a fixed set of questions with known answers."), mark("With four choices, pure guessing already gives 25%."), mark("A few questions say little. Many questions make the score steadier.")],
         u::benchmark, mark("Change the number of questions."), [50.0, 0.0, 0.0, 0.0],

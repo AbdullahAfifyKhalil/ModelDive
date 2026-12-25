@@ -180,6 +180,8 @@ impl Ready {
         let query = query.trim();
         let found = if query.is_empty() { Vec::new() } else { ready::search(query) };
         ui.scroll(id("ready-models"), r, |ui, a| {
+            // Clear of the scroll bar.
+            let a = if ui.state.rtl { a.pad(14.0, 0.0, 0.0, 0.0) } else { a.pad(0.0, 0.0, 14.0, 0.0) };
             let mut y = a.y;
             if !query.is_empty() {
                 if !found.is_empty() {

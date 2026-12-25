@@ -69,6 +69,8 @@ pub struct Events {
 pub struct Table {
     sort: Option<(usize, bool)>,
     shares: Vec<f32>,
+    /// Columns whose values are numbers (seen when the rows were last drawn): their titles stand over them.
+    right: Vec<bool>,
     pub selected: Option<usize>,
     resizing: Option<(usize, f32, f32, f32)>,
 }
@@ -129,9 +131,11 @@ impl Table {
                 Some((k, d)) if k == i => if d { " ↓" } else { " ↑" },
                 _ => "",
             };
+            let right = self.right.get(i) == Some(&true);
+            let title = |ui: &mut Ui, r: Rect, s: &str| if right { ui.label_right(if i + 1 == cols.len() { r.pad(0.0, 0.0, 6.0, 0.0) } else { r }, s, 11.0, Font::Bold, t.muted) } else { ui.label(r, s, 11.0, Font::Bold, t.muted) };
             if !c.title.is_empty() {
                 if arrow.is_empty() && !c.translate {
-                    ui.label(cell_r, &c.title, 11.0, Font::Bold, t.muted);
+                    title(ui, cell_r, &c.title);
                 } else {
                     title_buf.clear();
                     if c.translate {
@@ -140,7 +144,7 @@ impl Table {
                         title_buf.push_str(&c.title);
                     }
                     title_buf.push_str(arrow);
-                    ui.label(cell_r, &title_buf, 11.0, Font::Bold, t.muted);
+                    title(ui, cell_r, &title_buf);
                 }
             }
             let edge_x = if ui.state.rtl { x } else { x + w };
@@ -216,6 +220,7 @@ impl Table {
         let selected = self.selected;
         let mut menu_row = None;
         let mut row_vals: Vec<Value> = Vec::with_capacity(cols.len());
+        let mut right = std::mem::take(&mut self.right);
         let mut a11y_buf = String::with_capacity(96);
         ui.scroll(wid, body, |ui, area| {
             let sy = (body.y - area.y).max(0.0);
@@ -270,12 +275,13 @@ impl Table {
                 } else if ui.hover(rr) && ui.hover(body) {
                     ui.canvas.fill_round_rect(rr.pad(2.0, 1.0, 2.0, 1.0), 5.0, t.wash);
                 }
+                right = row_vals.iter().map(|v| matches!(v, Value::Num(..))).collect();
                 for (c, (col, val)) in cols.iter().zip(row_vals.iter()).enumerate() {
                     let (x, w) = spans[c];
                     let cr = Rect::new(x + 6.0, rr.y, (w - 12.0).max(0.0), row_h);
                     match val {
                         Value::Text(s) => ui.label(cr, s, 12.0, if col.mono { Font::Mono } else { Font::Regular }, t.ink),
-                        Value::Num(_, s) => ui.label_right(cr, s, 12.0, if col.mono { Font::Mono } else { Font::Regular }, t.ink),
+                        Value::Num(_, s) => ui.label_right(if c + 1 == cols.len() { cr.pad(0.0, 0.0, 6.0, 0.0) } else { cr }, s, 12.0, if col.mono { Font::Mono } else { Font::Regular }, t.ink),
                         Value::Check(b) => {
                             let b = *b;
                             let cid = id2(name, row) ^ id2("checkbox", c).rotate_left(13) ^ wid;
@@ -315,6 +321,7 @@ impl Table {
             }
             total_rows as f32 * row_h
         });
+        self.right = right;
         if ev.clicked.is_some() {
             self.selected = ev.clicked;
         }

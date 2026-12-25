@@ -778,7 +778,7 @@ fn anim_overview(ui: &mut Ui, r: Rect, t: f32, acc: Color) {
         let glow = (1.0 - dist.min(1.0)).powi(2);
         ui.canvas.fill_round_rect(br, 6.0, cols[i].with_alpha(0.14 + 0.24 * glow));
         ui.canvas.stroke_round_rect(br, 6.0, 1.0 + glow * 0.8, cols[i].with_alpha(0.45 + 0.50 * glow));
-        ui.label(Rect::new(br.x + 10.0, br.y, br.w - 40.0, br.h), labels[i], 10.5, Font::Bold, Color::WHITE.with_alpha(0.9));
+        ui.text.draw_in(ui.canvas, labels[i], Rect::new(br.x + 10.0, br.y, br.w - 40.0, br.h), 10.5, Font::Bold, Color::WHITE.with_alpha(0.9), 0.0);
         let fill_w = (br.w * 0.32) * (0.65 + 0.35 * (t * 2.0 + i as f32).sin().abs());
         ui.canvas.fill_round_rect(Rect::new(br.right() - fill_w - 8.0, br.y + bh * 0.35, fill_w, bh * 0.30), 3.0, cols[i].with_alpha(0.75));
     }

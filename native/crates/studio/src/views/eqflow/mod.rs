@@ -257,7 +257,7 @@ impl EqFlow {
             self.focus = None;
         }
         self.step = self.step.min(self.stages.len().saturating_sub(1));
-        if !self.env {
+        if !self.env && !self.stages.is_empty() {
             self.env = true;
             self.from_env();
         }

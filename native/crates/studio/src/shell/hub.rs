@@ -141,7 +141,7 @@ impl HubBrowser {
         if self.page.is_some() {
             actions.insert(0, back);
         }
-        let (body, clicked) = crate::components::header::in_dialog(|| header_actions(ui, r, &tr("Models from Hugging Face"), &tr("Pick one that is ready to use, or search all of Hugging Face. You can also paste owner/name or a link."), &actions));
+        let (body, clicked) = crate::components::header::as_page("Hugging Face", || header_actions(ui, r, &tr("Models from Hugging Face"), &tr("Pick one that is ready to use, or search all of Hugging Face. You can also paste owner/name or a link."), &actions));
         match (clicked, self.page.is_some()) {
             (Some(0), true) => self.page = None,
             (Some(_), _) => {
@@ -199,7 +199,8 @@ impl HubBrowser {
             self.task = i;
             again = true;
         }
-        if let Some(i) = filter_options(ui, body, &mut y, &LIBS, self.library) {
+        // The library is a word for people who build with models.
+        if let Some(i) = (!ctx.settings.is_simple() || self.library > 0).then(|| filter_options(ui, body, &mut y, &LIBS, self.library)).flatten() {
             self.library = i;
             again = true;
         }
@@ -209,7 +210,7 @@ impl HubBrowser {
         }
         let mut list = Rect::new(body.x, y, body.w, (body.bottom() - y - 44.0).max(40.0));
         // Ready models that match come first: they are known to run here.
-        if !words.is_empty() && list.h > 420.0 && !crate::ready::search(&words).is_empty() {
+        if !words.is_empty() && list.h > 350.0 && !crate::ready::search(&words).is_empty() {
             let top = Rect::new(list.x, list.y, list.w, 206.0);
             if let Some(p) = self.ready.draw(ui, ctx, top, &words) {
                 return self.pressed(ctx, p);

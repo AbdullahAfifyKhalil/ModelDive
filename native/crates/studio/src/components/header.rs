@@ -38,6 +38,15 @@ pub fn in_dialog<T>(f: impl FnOnce() -> T) -> T {
     out
 }
 
+/// A header of a page that is not a view (Hugging Face, Kaggle): `f` runs under `name`'s icon
+/// and picture.
+pub fn as_page<T>(name: &'static str, f: impl FnOnce() -> T) -> T {
+    let was = CURRENT_VIEW.with(|c| c.replace(Some(name)));
+    let out = f();
+    CURRENT_VIEW.with(|c| c.set(was));
+    out
+}
+
 /// Did the view drawn since `begin_view` show the "Ask AI" button?
 pub fn ask_drawn() -> bool {
     DRAWN.with(|c| c.get())

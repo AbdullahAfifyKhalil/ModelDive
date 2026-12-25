@@ -1125,16 +1125,16 @@ pub fn live(s: &mut Stage) {
         }
         return;
     }
-    let words = [mark("The"), mark("cat"), mark("sleeps"), mark("on"), mark("the")];
+    let words = [mark("The"), mark("cat"), mark("sleeps"), mark("and"), mark("the")];
     let n = if s.hands { 5 } else { 1 + ((s.t / 1.1) as usize).min(4) };
     for (i, w) in words.iter().take(n).enumerate() {
         s.chip(75.0 + i as f32 * 98.0, 40.0, 88.0, &tr(w), HUES[i], 1.0);
     }
     s.net(60.0, 80.0, 230.0, 180.0, &[4, 6, 6, 4], s.turn(1.1) * 1.1);
     let p = calc::softmax(&[2.4 + 0.3 * n as f32, 1.6, 0.9, 0.1], 1.0);
-    for (i, (w, v)) in [mark("sofa"), mark("mat"), mark("roof"), mark("moon")].iter().zip(&p).enumerate() {
+    for (i, (w, v)) in [mark("dog"), mark("moon"), mark("cat"), "."].iter().zip(&p).enumerate() {
         let y = 92.0 + i as f32 * 42.0;
-        s.txt(370.0, y + 14.0, 90.0, &tr(w), 15.0, c(INK));
+        s.txt(370.0, y + 14.0, 90.0, &if i == 3 { ".".to_string() } else { tr(w) }, 15.0, c(INK));
         s.fill(425.0, y, (150.0 * v).max(2.0), 28.0, 5.0, dim(HUES[i], 0.85));
         s.mono(605.0, y + 14.0, 60.0, &pct(*v), 14.0, c(MUTED));
     }

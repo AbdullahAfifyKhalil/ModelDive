@@ -90,6 +90,8 @@ pub enum Icon {
 pub fn for_view(name: &str) -> Icon {
     match name {
         "Home" => Icon::Home,
+        "Hugging Face" => Icon::Cloud,
+        "Kaggle" => Icon::Database,
         "Settings" => Icon::Settings,
         "About" => Icon::About,
         "Overview" => Icon::Grid,

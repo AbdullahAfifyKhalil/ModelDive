@@ -10,6 +10,7 @@ pub mod kaggle;
 pub mod onboarding;
 pub mod palette;
 pub mod port;
+pub mod ready_page;
 pub mod sidebar;
 mod statusbar;
 pub(crate) mod topbar;

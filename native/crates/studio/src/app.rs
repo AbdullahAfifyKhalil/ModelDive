@@ -349,12 +349,14 @@ impl modeldive_ui::App for Studio {
             }
         } else if self.hub.open {
             components::header::begin_view();
-            if let Some(shell::hub::Action::Open(info, chosen)) = self.hub.draw_with_escape(ui, &mut self.ctx, content, esc_target == EscTarget::Browser) {
-                self.ctx.opening = Some(open_remote(*info, chosen));
+            match self.hub.draw_with_escape(ui, &mut self.ctx, content, esc_target == EscTarget::Browser) {
+                Some(shell::hub::Action::Open(info, chosen)) => self.ctx.opening = Some(open_remote(*info, chosen)),
+                Some(shell::hub::Action::Use { repo, hosted }) => self.use_model(&repo, hosted),
+                None => {}
             }
             if components::header::take_ask() {
-                let label = lang::tr("Open from Hugging Face");
-                self.ctx.ask_draft = Some((lang::trf("Explain what {} is showing right now.", &[&label]), Some((label, "Browsing Hugging Face Hub repositories to stream directly in ModelDive.".into()))));
+                let label = lang::tr("Models from Hugging Face");
+                self.ctx.ask_draft = Some((lang::trf("Explain what {} is showing right now.", &[&label]), Some((label, "Choosing a Hugging Face model to use, download or run on Hugging Face from ModelDive.".into()))));
             }
         } else if self.ctx.model.is_none() && self.ctx.opening.is_some() {
             ui.spinner(content.x + content.w / 2.0, content.y + content.h / 2.5, 14.0);

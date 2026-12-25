@@ -745,10 +745,10 @@ const SIMPLE_STARTERS: [(&str, StarterKind, &str); 6] = [
     (mark("HF Qwen2.5-0.5B"), StarterKind::Hub("Qwen/Qwen2.5-0.5B-Instruct"), "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct"),
     (mark("DeepMind AlphaFold p53"), StarterKind::AlphaFold("P04637"), "https://alphafold.ebi.ac.uk/entry/P04637"),
     (mark("Open from Kaggle…"), StarterKind::Kaggle, "https://www.kaggle.com"),
-    (mark("Model Zoo"), StarterKind::Go("Model zoo"), ""),
+    (mark("Ready models"), StarterKind::Hub(""), "https://huggingface.co/models"),
 ];
 
-const WELCOME_STARTERS: [(&str, StarterKind, &str); 12] = [
+const WELCOME_STARTERS: [(&str, StarterKind, &str); 13] = [
     (mark("HF Qwen2.5-0.5B"), StarterKind::Hub("Qwen/Qwen2.5-0.5B-Instruct"), "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct"),
     (mark("DeepMind AlphaFold p53"), StarterKind::AlphaFold("P04637"), "https://alphafold.ebi.ac.uk/entry/P04637"),
     (mark("DeepMind SigLIP"), StarterKind::Hub("google/siglip-base-patch16-224"), "https://huggingface.co/google/siglip-base-patch16-224"),
@@ -759,40 +759,29 @@ const WELCOME_STARTERS: [(&str, StarterKind, &str); 12] = [
     (mark("RCSB PDB 1UBQ"), StarterKind::Pdb("1UBQ"), "https://www.rcsb.org/structure/1UBQ"),
     (mark("HF Dataset · GSM8K"), StarterKind::Dataset("openai/gsm8k"), "https://huggingface.co/datasets/openai/gsm8k"),
     (mark("Open from Kaggle…"), StarterKind::Kaggle, "https://www.kaggle.com"),
+    (mark("Ready models"), StarterKind::Hub(""), "https://huggingface.co/models"),
     (mark("Model Zoo"), StarterKind::Go("Model zoo"), ""),
     (mark("1,041 Algorithms"), StarterKind::Go("Algorithms"), ""),
 ];
 
-fn ready_links_for(view_name: &'static str) -> &'static [(&'static str, &'static str, &'static str)] {
-    const AUDIO: &[(&str, &str, &str)] = &[
-        (mark("HF Whisper Tiny"), "openai/whisper-tiny", "https://huggingface.co/openai/whisper-tiny"),
-        (mark("HF Qwen2.5-0.5B"), "Qwen/Qwen2.5-0.5B-Instruct", "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct"),
-        (mark("HF SmolLM2-360M"), "HuggingFaceTB/SmolLM2-360M-Instruct", "https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct"),
-    ];
-    const VISION: &[(&str, &str, &str)] = &[
-        (mark("DeepMind SigLIP"), "google/siglip-base-patch16-224", "https://huggingface.co/google/siglip-base-patch16-224"),
-        (mark("Google ViT Base"), "google/vit-base-patch16-224", "https://huggingface.co/google/vit-base-patch16-224"),
-        (mark("HF MiniLM Embeddings"), "sentence-transformers/all-MiniLM-L6-v2", "https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2"),
-        (mark("HF Qwen2.5-0.5B"), "Qwen/Qwen2.5-0.5B-Instruct", "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct"),
-    ];
-    const SEQ2SEQ: &[(&str, &str, &str)] = &[
-        (mark("DeepMind Flan-T5"), "google/flan-t5-small", "https://huggingface.co/google/flan-t5-small"),
-        (mark("HF Qwen2.5-0.5B"), "Qwen/Qwen2.5-0.5B-Instruct", "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct"),
-        (mark("HF SmolLM2-360M"), "HuggingFaceTB/SmolLM2-360M-Instruct", "https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct"),
-    ];
-    const GENERAL: &[(&str, &str, &str)] = &[
-        (mark("HF Qwen2.5-0.5B"), "Qwen/Qwen2.5-0.5B-Instruct", "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct"),
-        (mark("HF SmolLM2-360M"), "HuggingFaceTB/SmolLM2-360M-Instruct", "https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct"),
-        (mark("DeepMind Flan-T5"), "google/flan-t5-small", "https://huggingface.co/google/flan-t5-small"),
-        (mark("DeepMind SigLIP"), "google/siglip-base-patch16-224", "https://huggingface.co/google/siglip-base-patch16-224"),
-        (mark("HF MiniLM Embeddings"), "sentence-transformers/all-MiniLM-L6-v2", "https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2"),
-    ];
-    match view_name {
-        "Listen" | "Speak" | "Sound of the model" => AUDIO,
-        "See" | "Generate" | "Encode" | "Embeddings" | "Embedding space" => VISION,
-        "Text to text" => SEQ2SEQ,
-        _ => GENERAL,
+/// Ready models (`crate::ready`) that work on a page: its label, repository and address.
+fn ready_links_for(view_name: &'static str) -> Vec<(&'static str, &'static str, String)> {
+    let shelves: &[&str] = match view_name {
+        "Listen" => &["Turn speech into text", "Recognise a sound"],
+        "Speak" => &["Read text aloud", "Make music"],
+        "See" => &["Recognise a picture", "Match pictures and words"],
+        "Generate" => &["Make a picture"],
+        "Encode" => &["Understand a text", "Search by meaning"],
+        "Text to text" => &["Translate", "Shorten a text"],
+        "Forecast" => &["Predict the future"],
+        "Live network" => &["Predict from a table", "Recognise a picture"],
+        _ => &["Chat"],
+    };
+    let mut out = Vec::new();
+    for s in shelves {
+        out.extend(crate::ready::entries().filter(|(p, _)| p == s).take(5 / shelves.len()).map(|(_, e)| (e.name, e.repo, format!("https://huggingface.co/{}", e.repo))));
     }
+    out
 }
 
 impl Studio {
@@ -1707,15 +1696,14 @@ impl Studio {
             y += hero_h + 22.0;
 
             // Strict single-line horizontally scrollable Hugging Face & DeepMind starter strip.
-            ui.label(ui.at(Rect::new(x0, y, col_w, 18.0), 0.0, col_w, y, 18.0), &tr("Ready Hugging Face & DeepMind links").to_uppercase(), 11.0, Font::Bold, t.muted);
+            ui.label(ui.at(Rect::new(x0, y, col_w, 18.0), 0.0, col_w, y, 18.0), &tr("Ready models for this page").to_uppercase(), 11.0, Font::Bold, t.muted);
             y += 24.0;
-            let rwidths: Vec<f32> = ready.iter().map(|&(l, _, _)| ui.text_width(tr_s(l), 12.0, Font::Medium) + 40.0).collect();
+            let rwidths: Vec<f32> = ready.iter().map(|(l, _, _)| ui.text_width(l, 12.0, Font::Medium) + 40.0).collect();
             let rtotal: f32 = rwidths.iter().sum::<f32>() + (ready.len().saturating_sub(1)) as f32 * 8.0;
             crate::components::hstrip(ui, id("model-needed-links"), Rect::new(x0, y, col_w, 32.0), rtotal, t.page, |ui, sr, sx| {
                 let mut ox = 0.0f32;
                 let hf_acc = Color::hex(0xe09600);
-                for (&(raw_label, repo, tip), &w) in ready.iter().zip(&rwidths) {
-                    let label = tr_s(raw_label);
+                for (&(label, repo, ref tip), &w) in ready.iter().zip(&rwidths) {
                     let pr = ui.at(sr, ox - sx, w, sr.y + 1.0, 30.0);
                     let hov = ui.hover(pr);
                     ui.canvas.fill_round_rect(pr, 8.0, if hov { hf_acc.with_alpha(if t.dark { 0.20 } else { 0.10 }) } else { t.surface });
@@ -1725,7 +1713,7 @@ impl Studio {
                     ui.label(ui.at(pr, 28.0, (pr.w - 35.0).max(16.0), pr.y, pr.h), label, 12.0, Font::Medium, if hov { t.ink } else { t.ink2 });
                     if hov {
                         ui.set_cursor(Cursor::Hand);
-                        ui.tooltip(pr, tip);
+                        ui.tooltip(pr, tip.as_str());
                     }
                     if ui.clicked(pr) | ui.a11y_control(modeldive_ui::a11y::Role::Button, pr, label, false) {
                         act = Some(Act::HubRepo(repo));
@@ -1794,7 +1782,7 @@ impl Studio {
             }
             Some(Act::OpenFile) => modeldive_ui::request_open(true),
             Some(Act::Hub) => self.open_hub(""),
-            Some(Act::HubRepo(repo)) => self.open_hub(repo),
+            Some(Act::HubRepo(repo)) => self.use_model_here(repo),
             Some(Act::Kaggle) => self.open_kaggle_browser(""),
             Some(Act::Zoo) => self.go(Target { view: "Model zoo".into(), ..Default::default() }),
             Some(Act::OpenRecent(raw)) => self.ctx.opening = Some(open(PathBuf::from(raw))),

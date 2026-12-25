@@ -36,6 +36,8 @@ pub struct RemoteModel {
     pub license: Option<String>,
     /// "Keep a local copy" running or done.
     pub keep: Option<Job<PathBuf>>,
+    /// One text at a time sent to the hosted service (models that do not chat).
+    pub task: crate::components::hosted_task::HostedTask,
 }
 
 impl RemoteModel {
@@ -56,6 +58,7 @@ impl RemoteModel {
             tags: m.get("tags").and_then(Json::as_array).unwrap_or(&[]).iter().filter_map(Json::as_str).map(str::to_string).collect(),
             license: s("license"),
             keep: None,
+            task: Default::default(),
             stub,
         })
     }

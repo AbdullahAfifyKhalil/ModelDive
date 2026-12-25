@@ -18,6 +18,14 @@ pub fn run_choice(ui: &mut Ui, ctx: &mut Ctx, r: Rect) -> bool {
         return false;
     }
     super::states::page_ask_beside(ui, r, 640.0);
+    // Hugging Face answers for this model directly: the box, the button and the answer.
+    if rm.mode == RunMode::Hosted {
+        let repo = rm.repo.clone();
+        if let Some(kind) = crate::ready::find(&repo).and_then(|e| e.hosted) {
+            hosted_page(ui, ctx, r, &repo, kind);
+            return true;
+        }
+    }
     let t = ui.theme.clone();
     let need = crate::views::hardware::job_need(m).max(rm.total);
     let free = modeldive_ui::sys::memory_available().unwrap_or(0);
@@ -88,6 +96,22 @@ pub fn run_choice(ui: &mut Ui, ctx: &mut Ctx, r: Rect) -> bool {
         choose(ctx, mode);
     }
     true
+}
+
+fn hosted_page(ui: &mut Ui, ctx: &mut Ctx, r: Rect, repo: &str, kind: crate::ready::Hosted) {
+    let t = ui.theme.clone();
+    let a = ui.at(r, 0.0, r.w.min(640.0), r.y, r.h);
+    ui.label(Rect::new(a.x, a.y, a.w, 24.0), &tr("Runs on Hugging Face servers"), 15.0, Font::Bold, t.ink);
+    let mut y = a.y + 30.0;
+    y += ui.paragraph(Rect::new(a.x, y, a.w, 60.0), &trf("What you write is sent to Hugging Face, where {} runs. It needs a token, and may cost money on your Hugging Face account.", &[&repo]), 13.0, Font::Regular, t.ink2) + 14.0;
+    if let Some(rm) = ctx.model.as_mut().and_then(|m| m.remote.as_mut()) {
+        y += rm.task.draw(ui, Rect::new(a.x, y, a.w, 0.0), repo, kind) + 14.0;
+    }
+    let here = tr("Run it on this computer instead");
+    let w = ui.button_width(&here).min(a.w);
+    if ui.button(ui.at(a, 0.0, w, y, 30.0), &here, ButtonKind::Normal) {
+        choose(ctx, RunMode::Stream);
+    }
 }
 
 fn rm_total(ctx: &Ctx) -> u64 {

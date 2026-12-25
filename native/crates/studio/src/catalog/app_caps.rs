@@ -87,6 +87,9 @@ fn specs(views: &[ViewInfo]) -> Vec<App> {
         App { spec: ActionSpec::new("kaggle.info", "Kaggle page", "A Kaggle dataset (owner/slug, versions, licence, files with sizes), model (every framework and variation with its latest version and licence; with framework + variation also that version's files) or competition's data files. Accepts kaggle://… and kaggle.com links.").str("ref", "kaggle://datasets/owner/slug[@version], kaggle://models/owner/model[/framework/variation[/version]], kaggle://competitions/slug, or a kaggle.com link.").req().long().read_only(), needs_model: false, open_world: true, writes: false },
         App { spec: ActionSpec::new("kaggle.open", "Open from Kaggle", "Open a Kaggle model variation in the app (large files stay on Kaggle, read by range), or a dataset / competition's files in Datasets (or Datasets 3-D with view=3d); dataset files are downloaded into the app's cache first (resumable; tables over 32 MB as a preview of their first 32 MB).").str("ref", "kaggle://… or a kaggle.com link; a file after the slug opens only that file.").req().choice("view", "For datasets: datasets (default) or 3d.", &["datasets", "3d"]).long(), needs_model: false, open_world: true, writes: false },
         App { spec: ActionSpec::new("kaggle.download", "Keep a Kaggle copy", "Download a whole Kaggle dataset version, model variation version or competition's data into kagglehub's cache layout (~/.cache/kagglehub or $KAGGLEHUB_CACHE, with the .complete marker), resuming partial files. Returns the folder.").str("ref", "kaggle://… or a kaggle.com link.").req().long(), needs_model: false, open_world: true, writes: true },
+        App { spec: ActionSpec::new("models.ready", "Ready models", "The ready catalogue: Hugging Face models checked to run in ModelDive, by what they are for (chat, translate, recognise a picture, read text aloud, predict from a table, proteins…). Use it first when the user does not know which model to pick; hub.search looks at all of Hugging Face. Gives repo, name, purpose, what it does, bytes, licence, whether this computer has the memory, whether it is downloaded, and whether Hugging Face can run it.").str("query", "Only those matching these words (name or purpose).").read_only(), needs_model: false, open_world: false, writes: false },
+        App { spec: ActionSpec::new("models.use", "Use a model now", "Open a Hugging Face model and start it with an example on the page that suits it: here (read over the network, nothing saved as a download), or on Hugging Face's own service with hosted=true (needs a token, may cost money, and what is written goes to Hugging Face).").str("repo", "owner/name, for example from models.ready.").req().bool("hosted", "Hugging Face runs it (default false).").long(), needs_model: false, open_world: true, writes: false },
+        App { spec: ActionSpec::new("models.download", "Download a model", "Download a whole Hugging Face model into the shared cache (~/.cache/huggingface/hub) so it opens without the internet. Tell the user the size first. It runs in the background (jobs.list shows it, jobs.cancel stops it, and starting it again goes on from where it stopped).").str("repo", "owner/name.").req(), needs_model: false, open_world: true, writes: true },
         App { spec: ActionSpec::new("hub.search", "Search the Hub", "Search Hugging Face models by words, optionally by task (pipeline tag) and library.").str("query", "Words to search for.").req().str("task", "Pipeline tag, e.g. text-generation.").str("library", "Library, e.g. transformers, gguf.").choice("sort", "Order.", &["downloads", "likes", "trendingScore", "lastModified"]).int("limit", "How many (default 20).").range(1.0, 100.0).long().read_only(), needs_model: false, open_world: true, writes: false },
         App { spec: ActionSpec::new("hub.info", "Hub repository", "A Hugging Face model repository: files with sizes, tags, library, licence, gated or not, downloads, likes.").str("repo", "owner/name.").req().str("revision", "Branch, tag or commit (default main).").long().read_only(), needs_model: false, open_world: true, writes: false },
         model(ActionSpec::new("tensors.list", "List tensors", "The open model's weight tensors: name, shape, storage type, element count.").str("filter", "Only names containing this.").int("offset", "Skip this many.").range(0.0, 1.0e7).int("limit", "How many (default 100).").range(1.0, 5000.0).read_only()),
@@ -510,6 +513,30 @@ pub fn call(st: &mut Studio, name: &str, args: &Json) -> Option<Result<Outcome, 
             let three_d = s(args, "view").as_deref() == Some("3d");
             let job = crate::jobs::Job::spawn(move |p| kaggle::open_spec(&spec, &|k, f| p.set(k, f.to_string())).map_err(|e| crate::remote::explain(&e))).named("API: Kaggle");
             Ok(Outcome::Pending(Box::new(KaggleDataWait { job, three_d })))
+        })(),
+        "models.ready" => {
+            let ram = modeldive_ui::sys::memory_installed().unwrap_or(0);
+            let kept = crate::shell::ready_page::kept_in(&modeldive_core::remote::local_copy::hub_cache());
+            let rows = crate::ready::search(&s(args, "query").unwrap_or_default());
+            Ok(Outcome::Done(Value::json(obj! { "models" => Json::Array(rows.into_iter().map(|(purpose, e)| obj! {
+                "repo" => e.repo, "name" => e.name, "purpose" => purpose, "what" => e.what, "bytes" => e.bytes, "licence" => e.licence, "gated" => e.gated,
+                "fits" => ram == 0 || e.bytes as f64 <= ram as f64 * 0.85, "downloaded" => kept.iter().any(|k| k.repo.eq_ignore_ascii_case(e.repo)), "hosted" => e.hosted.is_some(),
+            }).collect()) })))
+        }
+        "models.use" | "models.download" => (|| {
+            let repo = s(args, "repo").unwrap_or_default();
+            let spec = modeldive_core::remote::hub::parse(&repo).filter(|p| p.path.is_none()).ok_or_else(|| CallError::bad("repo must be owner/name"))?;
+            if name == "models.download" {
+                st.hub.ready.start_download(&spec.repo, None);
+                return Ok(Outcome::Done(Value::json(obj! { "downloading" => spec.repo })));
+            }
+            let hosted = args.get("hosted").and_then(Json::as_bool).unwrap_or(false);
+            if hosted && modeldive_core::remote::token().is_none() {
+                return Err(CallError::failed("running on Hugging Face needs a token: the user adds one on the page Models from Hugging Face"));
+            }
+            st.ctx.notice = None;
+            st.use_model(&spec.repo, hosted);
+            Ok(Outcome::Pending(Box::new(OpenWait { path: format!("hf://{}", spec.repo) })))
         })(),
         "hub.search" => {
             let a = args.clone();

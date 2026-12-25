@@ -5,6 +5,7 @@
 pub mod act;
 pub mod ask;
 pub mod emblem;
+pub mod hosted_task;
 pub mod header;
 pub mod help;
 pub mod learn;

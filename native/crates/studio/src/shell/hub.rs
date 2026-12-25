@@ -18,19 +18,11 @@ const TASKS: [&str; 7] = ["All tasks", "Text generation", "Embeddings", "Speech"
 const TASK_KEYS: [&str; 7] = ["", "text-generation", "feature-extraction", "automatic-speech-recognition", "image-classification", "text-to-image", "translation"];
 const LIBS: [&str; 7] = ["Any library", "transformers", "GGUF", "ONNX", "diffusers", "sentence-transformers", "timm"];
 const LIB_KEYS: [&str; 7] = ["", "transformers", "gguf", "onnx", "diffusers", "sentence-transformers", "timm"];
-const READY_LINKS: [(&str, &str, &str); 7] = [
-    (mark("Qwen2.5-0.5B"), "Qwen/Qwen2.5-0.5B-Instruct", "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct"),
-    (mark("DeepMind SigLIP"), "google/siglip-base-patch16-224", "https://huggingface.co/google/siglip-base-patch16-224"),
-    (mark("DeepMind Flan-T5"), "google/flan-t5-small", "https://huggingface.co/google/flan-t5-small"),
-    (mark("Google ViT Base"), "google/vit-base-patch16-224", "https://huggingface.co/google/vit-base-patch16-224"),
-    (mark("SmolLM2-360M"), "HuggingFaceTB/SmolLM2-360M-Instruct", "https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct"),
-    (mark("Whisper Tiny"), "openai/whisper-tiny", "https://huggingface.co/openai/whisper-tiny"),
-    (mark("MiniLM"), "sentence-transformers/all-MiniLM-L6-v2", "https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2"),
-];
-
 /// What the browser asks the shell to do.
 pub enum Action {
     Open(Box<RepoInfo>, Vec<String>),
+    /// Open and start a model at once: here, or on Hugging Face's own service.
+    Use { repo: String, hosted: bool },
 }
 
 struct Page {
@@ -58,6 +50,10 @@ pub struct HubBrowser {
     token: String,
     token_note: Option<String>,
     token_src: Option<Option<&'static str>>,
+    pub ready: super::ready_page::Ready,
+    /// The words the last search was for, and when they were last changed.
+    asked: String,
+    typed_at: f64,
 }
 
 fn load_page(repo: String, revision: String) -> Job<(RepoInfo, Vec<(String, String)>, String, Vec<String>)> {
@@ -104,6 +100,8 @@ impl HubBrowser {
     pub fn show(&mut self, what: &str) {
         self.open = true;
         self.token_src = None;
+        self.ready.refresh();
+        self.searched = false;
         if let Some(spec) = hub::parse(what) {
             self.go_repo(&spec.repo, &spec.revision);
         } else if !what.is_empty() {
@@ -112,6 +110,7 @@ impl HubBrowser {
             self.start_search();
         } else {
             self.page = None;
+            self.query.clear();
         }
     }
 
@@ -122,6 +121,7 @@ impl HubBrowser {
     fn start_search(&mut self) {
         let (q, task, lib, sort) = (self.query.trim().to_string(), TASK_KEYS[self.task], LIB_KEYS[self.library], SORT_KEYS[self.sort]);
         self.searched = true;
+        self.asked = q.clone();
         self.search = Some(Job::spawn(move |_| hub::search(&q, Some(task), Some(lib), sort, 50).map_err(|e| crate::remote::explain(&e))).named(&tr("Searching Hugging Face")));
     }
 
@@ -142,7 +142,7 @@ impl HubBrowser {
         if self.page.is_some() {
             actions.insert(0, back);
         }
-        let (body, clicked) = crate::components::header::in_dialog(|| header_actions(ui, r, &tr("Open from Hugging Face"), &tr("Search the Hub or paste a repository id (owner/name) or a huggingface.co link. The weights stay on Hugging Face: only headers and the parts a view needs are fetched, and kept in a cache."), &actions));
+        let (body, clicked) = crate::components::header::in_dialog(|| header_actions(ui, r, &tr("Models from Hugging Face"), &tr("Pick one that is ready to use, or search all of Hugging Face. You can also paste owner/name or a link."), &actions));
         match (clicked, self.page.is_some()) {
             (Some(0), true) => self.page = None,
             (Some(_), _) => {
@@ -167,38 +167,29 @@ impl HubBrowser {
                 _ => self.start_search(),
             }
         }
-        y += 40.0;
-        // Ready Google DeepMind & Hugging Face links (1 click, small rounded pills).
-        let rl_label = tr_s("Ready links");
-        let rl_w = ui.text_width(rl_label, 11.5, Font::Medium) + 8.0;
-        ui.label(ui.at(body, 0.0, rl_w, y, 24.0), rl_label, 11.5, Font::Medium, t.muted);
-        let mut bx = rl_w + 4.0;
-        let mut by = y;
-        let mut open_repo: Option<&'static str> = None;
-        for &(raw_lbl, repo, tip) in &READY_LINKS {
-            let lbl = tr_s(raw_lbl);
-            let pw = (ui.text_width(lbl, 11.5, Font::Medium) + 16.0).min(body.w);
-            if bx > 0.0 && bx + pw > body.w {
-                bx = 0.0;
-                by += 28.0;
+        y += 44.0;
+        // Searching starts by itself when the typing pauses; an empty box shows the shelves again.
+        let words = self.query.trim().to_string();
+        if words != self.asked {
+            if words.is_empty() {
+                (self.searched, self.search, self.asked) = (false, None, String::new());
+            } else if ui.input.text.is_empty() && ui.input.keys.is_empty() {
+                if ui.input.time - self.typed_at > 0.5 && hub::parse(&words).is_none_or(|_| !words.contains('/')) {
+                    self.start_search();
+                } else {
+                    ui.wake_in(0.1);
+                }
+            } else {
+                self.typed_at = ui.input.time;
+                ui.wake_in(0.1);
             }
-            let pr = ui.at(body, bx, pw, by, 24.0);
-            let hov = ui.hover(pr);
-            ui.canvas.fill_round_rect(pr, 6.0, if hov { t.series.with_alpha(0.16) } else { t.wash });
-            if hov {
-                ui.set_cursor(modeldive_ui::Cursor::Hand);
-                ui.tooltip(pr, tip);
-            }
-            ui.label_center(pr, lbl, 11.5, Font::Medium, if hov { t.series_strong } else { t.ink2 });
-            if ui.clicked(pr) | ui.a11y_control(modeldive_ui::a11y::Role::Button, pr, lbl, false) {
-                open_repo = Some(repo);
-            }
-            bx += pw + 6.0;
         }
-        y = by + 32.0;
-        if let Some(repo) = open_repo {
-            self.go_repo(repo, "main");
-            return None;
+        if !self.searched {
+            let foot = Rect::new(body.x, body.bottom() - 34.0, body.w, 32.0);
+            let shelves = Rect::new(body.x, y, body.w, (foot.y - y - 10.0).max(40.0));
+            let press = self.ready.draw(ui, ctx, shelves, &words);
+            self.token_row(ui, ctx, foot);
+            return press.and_then(|p| self.pressed(ctx, p));
         }
         let mut again = false;
         if let Some(i) = filter_options(ui, body, &mut y, &SORTS, self.sort) {
@@ -217,7 +208,15 @@ impl HubBrowser {
         if again && self.searched {
             self.start_search();
         }
-        let list = Rect::new(body.x, y, body.w, (body.bottom() - y - 44.0).max(40.0));
+        let mut list = Rect::new(body.x, y, body.w, (body.bottom() - y - 44.0).max(40.0));
+        // Ready models that match come first: they are known to run here.
+        if !words.is_empty() && list.h > 420.0 && !crate::ready::search(&words).is_empty() {
+            let top = Rect::new(list.x, list.y, list.w, 206.0);
+            if let Some(p) = self.ready.draw(ui, ctx, top, &words) {
+                return self.pressed(ctx, p);
+            }
+            list = Rect::new(list.x, list.y + 214.0, list.w, list.h - 214.0);
+        }
         self.token_row(ui, ctx, Rect::new(body.x, body.bottom() - 34.0, body.w, 32.0));
         if let Some(job) = self.search.as_mut() {
             match job.done() {
@@ -239,9 +238,6 @@ impl HubBrowser {
                     return None;
                 }
             }
-        }
-        if !self.searched {
-            return self.draw_saved(ui, ctx, list);
         }
         if self.hits.is_empty() {
             crate::components::empty(ui, list, &tr("No models found"), &tr("Try other words, or fewer filters."));
@@ -268,37 +264,28 @@ impl HubBrowser {
         None
     }
 
-    /// Recent and starred repositories, before anything is searched.
-    fn draw_saved(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) -> Option<Action> {
-        let t = ui.theme.clone();
-        let mut y = r.y;
-        for (title, list) in [(tr("Starred"), ctx.settings.hub_favourites.clone()), (tr("Recent"), ctx.settings.hub_recent.clone())] {
-            if list.is_empty() {
-                continue;
-            }
-            ui.label(ui.at(r, 0.0, r.w, y, 18.0), &title.to_uppercase(), 10.5, Font::Bold, t.muted);
-            y += 24.0;
-            for repo in list.iter().take(8) {
-                let row = ui.at(r, 0.0, r.w.min(560.0), y, 28.0);
-                if ui.hover(row) {
-                    ui.canvas.fill_round_rect(row, 6.0, t.wash);
-                    ui.set_cursor(modeldive_ui::Cursor::Hand);
-                }
-                ui.label(row.pad(8.0, 0.0, 8.0, 0.0), repo, 13.0, Font::Medium, t.ink);
-                if ui.clicked(row) {
-                    self.go_repo(repo, "main");
-                }
-                y += 30.0;
-                if y > r.bottom() - 30.0 {
+    /// Do what a card's button asks.
+    fn pressed(&mut self, ctx: &mut Ctx, p: super::ready_page::Press) -> Option<Action> {
+        use super::ready_page::Press;
+        match p {
+            Press::Use(repo) => Some(Action::Use { repo, hosted: false }),
+            Press::Hosted(repo) => {
+                if modeldive_core::remote::token().is_none() {
+                    self.token_note = Some(tr("First add a token (free, from huggingface.co/settings/tokens)"));
+                    ctx.notify(modeldive_ui::NoticeKind::Warning, tr("To run on Hugging Face, add a token below first."));
                     return None;
                 }
+                Some(Action::Use { repo, hosted: true })
             }
-            y += 12.0;
+            Press::Download(repo) => {
+                self.ready.start_download(&repo, None);
+                None
+            }
+            Press::Details(repo) => {
+                self.go_repo(&repo, "main");
+                None
+            }
         }
-        if y == r.y {
-            crate::components::empty(ui, r, &tr("Nothing opened from Hugging Face yet"), &tr("Search above, or paste a repository id such as Qwen/Qwen2.5-0.5B-Instruct."));
-        }
-        None
     }
 
     /// The token: where it comes from now, and a field to store one in the Keychain.
@@ -491,9 +478,20 @@ impl HubBrowser {
         let lw = (ui.button_width(&label) + 10.0).min(r.w);
         let by = r.bottom() - 34.0;
         let mut action = None;
+        let mut download = None;
         if ui.button_enabled(ui.at(r, 0.0, lw, by, 32.0), &label, ButtonKind::Primary, !page.chosen.is_empty()) {
             action = Some(Action::Open(Box::new(info.clone()), page.chosen.clone()));
             self.open = false;
+        }
+        let down = tr("Download");
+        let dw = ui.button_width(&down);
+        let busy = self.ready.downloads.iter().any(|(repo, _)| *repo == info.id);
+        let mut lw = lw;
+        if lw + dw + 10.0 <= r.w {
+            if ui.button_enabled(ui.at(r, lw + 10.0, dw, by, 32.0), &down, ButtonKind::Normal, !busy && !page.chosen.is_empty()) {
+                download = Some((info.id.clone(), page.chosen.clone()));
+            }
+            lw += dw + 10.0;
         }
         let note_w = r.w - lw - 12.0;
         if note_w >= 80.0 {
@@ -510,9 +508,18 @@ impl HubBrowser {
             }
             let rem_w = (r.w - x).max(0.0);
             if rem_w >= 80.0 {
-                let note = trf("{} files chosen · weights {} (read on demand)", &[&page.chosen.len(), &util::bytes(weights as f64)]);
+                let note = match self.ready.downloads.iter().find(|(repo, _)| *repo == info.id) {
+                    Some((_, job)) => {
+                        ui.wake_in(0.25);
+                        trf("Downloading… {}", &[&job.progress.get().1])
+                    }
+                    None => trf("{} files chosen · weights {} (read on demand)", &[&page.chosen.len(), &util::bytes(weights as f64)]),
+                };
                 ui.label(ui.at(r, x, rem_w, by, 32.0), &note, 12.0, Font::Regular, t.muted);
             }
+        }
+        if let Some((repo, files)) = download {
+            self.ready.start_download(&repo, Some(files));
         }
         action
     }

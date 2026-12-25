@@ -35,6 +35,7 @@ pub mod jobs;
 pub mod mcp;
 pub mod net;
 pub mod notes;
+pub mod ready;
 pub mod remote;
 pub mod examples;
 pub mod report;
@@ -129,6 +130,8 @@ pub struct Studio {
     /// The introduction film, and whether it comes after the logo of this launch.
     pub film: shell::film::Film,
     pending_film: bool,
+    /// A model being opened by "Use now".
+    using: Option<Using>,
     /// Incremental workspace warm-up cursor stepped once per frame while `intro.is_opaque()` so
     /// the dissolve into Welcome hits warm CoreText & icon caches with zero frame drop.
     intro_warm_step: u8,
@@ -162,6 +165,13 @@ pub struct Studio {
     pub(crate) assistant_waits: bool,
     /// Headset mode while it runs.
     pub xr: Option<xr::Xr>,
+}
+
+/// "Use now": the repository, whether Hugging Face runs it, and whether to stay on this page.
+struct Using {
+    repo: String,
+    hosted: bool,
+    stay: bool,
 }
 
 impl Studio {
@@ -211,7 +221,7 @@ impl Studio {
         }
         let mut sidebar_state = shell::sidebar::SidebarState::default();
         sidebar_state.focus = initial_focus;
-        let studio = Studio { ctx, section: 0, views: views::all(), api: Some(catalog::owner::Owner::new()), headless: false, in_snapshot: false, snapshot_dark: None, forced_dark: None, server: None, server_error: None, api_token: None, view_origin: Default::default(), sidebar_scroll: modeldive_ui::id("sidebar"), assistant: assistant::Assistant::default(), saved, settings_dirty_at: None, saved_ws: workspace::Workspace::default(), ws_dirty_at: None, history, undo: undo_mgr, history_dirty_at: None, text_field_focused: false, suppress_undo_capture: false, sidebar_state, palette: Default::default(), jobs_open: false, topbar_overflow: false, results: Default::default(), hub: Default::default(), kaggle: Default::default(), tour: Default::default(), onboarding: Default::default(), pending_first_run_onboarding: false, pending_first_run_tour: false, intro: Default::default(), intro_warm_step: 0, port: Default::default(), welcome_zoo_stream: None, welcome_zoo: Vec::new(), welcome_zoo_started: false, showing_welcome, split_view: None, split_ratio: 0.50, split_dragging: false, split_dd_cache: None, workflow: Default::default(), report_job: None, close_warned_at: None, rec_inline: Default::default(), assistant_called: asked_open.is_some_and(|v| v != "0"), assistant_waits: false, film: Default::default(), pending_film: false, xr: None };
+        let studio = Studio { ctx, section: 0, views: views::all(), api: Some(catalog::owner::Owner::new()), headless: false, in_snapshot: false, snapshot_dark: None, forced_dark: None, server: None, server_error: None, api_token: None, view_origin: Default::default(), sidebar_scroll: modeldive_ui::id("sidebar"), assistant: assistant::Assistant::default(), saved, settings_dirty_at: None, saved_ws: workspace::Workspace::default(), ws_dirty_at: None, history, undo: undo_mgr, history_dirty_at: None, text_field_focused: false, suppress_undo_capture: false, sidebar_state, palette: Default::default(), jobs_open: false, topbar_overflow: false, results: Default::default(), hub: Default::default(), kaggle: Default::default(), tour: Default::default(), onboarding: Default::default(), pending_first_run_onboarding: false, pending_first_run_tour: false, intro: Default::default(), intro_warm_step: 0, port: Default::default(), welcome_zoo_stream: None, welcome_zoo: Vec::new(), welcome_zoo_started: false, showing_welcome, split_view: None, split_ratio: 0.50, split_dragging: false, split_dd_cache: None, workflow: Default::default(), report_job: None, close_warned_at: None, rec_inline: Default::default(), assistant_called: asked_open.is_some_and(|v| v != "0"), assistant_waits: false, film: Default::default(), pending_film: false, using: None, xr: None };
         // MODELDIVE_HUB=words|owner/name: open the Hugging Face browser (snapshots and flows).
         let mut studio = studio;
         studio.ctx.api = studio.api_handle();
@@ -536,6 +546,52 @@ impl Studio {
     pub(crate) fn open_hub(&mut self, query: &str) {
         self.kaggle.open = false;
         self.hub.show(query);
+    }
+
+    /// "Use now" and "Run on Hugging Face": open a model and start it with an example.
+    pub(crate) fn use_model(&mut self, repo: &str, hosted: bool) {
+        self.hub.open = false;
+        self.kaggle.open = false;
+        self.using = Some(Using { repo: repo.to_string(), hosted, stay: false });
+        self.ctx.opening = Some(open(PathBuf::from(format!("hf://{repo}"))));
+    }
+
+    /// Open and start a model for the page that is showing.
+    pub(crate) fn use_model_here(&mut self, repo: &str) {
+        self.use_model(repo, false);
+        if let Some(u) = self.using.as_mut() {
+            u.stay = true;
+        }
+    }
+
+    /// The model asked for by `use_model` is open: choose how it runs and go to its page.
+    fn start_using(&mut self) {
+        let Some(Using { repo, hosted, stay }) = self.using.take() else { return };
+        let Some(m) = self.ctx.model.as_ref() else { return };
+        // Something else was opened meanwhile.
+        if m.remote.as_ref().is_some_and(|r| !r.repo.eq_ignore_ascii_case(&repo)) {
+            return;
+        }
+        let (kind, need, kept_away) = (m.kind, m.remote.as_ref().map_or(0, |r| r.total), m.remote.is_some());
+        let purpose = ready::entries().find(|(_, e)| e.repo.eq_ignore_ascii_case(&repo)).map(|(p, _)| p);
+        let mut target = ready::landing(kind, purpose, &repo);
+        if hosted && kept_away {
+            components::remote::choose(&mut self.ctx, remote::RunMode::Hosted);
+            target.action = None;
+            if kind == ModelKind::Unknown {
+                target.view = "Chat".into();
+            }
+        } else if kept_away {
+            // Not enough memory: the page shows the choice, with the numbers.
+            if modeldive_ui::sys::memory_available().is_some_and(|free| need > free) {
+                target.action = None;
+            } else {
+                components::remote::choose(&mut self.ctx, remote::RunMode::Stream);
+            }
+        }
+        if !stay {
+            self.go(target);
+        }
     }
 
     /// Open the Kaggle browser (closing Hugging Face if open).
@@ -1497,10 +1553,20 @@ impl Studio {
                                 self.ctx.open_in(&view, target);
                             }
                         }
+                        self.start_using();
                     }
-                    Some(Err(e)) => self.ctx.notify(modeldive_ui::NoticeKind::Error, e),
-                    None => {}
+                    Some(Err(e)) => {
+                        self.using = None;
+                        self.ctx.notify(modeldive_ui::NoticeKind::Error, e);
+                    }
+                    None => self.using = None,
                 }
+            }
+        }
+        for (repo, failed) in self.hub.ready.finished() {
+            match failed {
+                None => self.ctx.notify(modeldive_ui::NoticeKind::Success, lang::trf("{} is on this computer now", &[&repo])),
+                Some(e) => self.ctx.notify(modeldive_ui::NoticeKind::Warning, e),
             }
         }
     }

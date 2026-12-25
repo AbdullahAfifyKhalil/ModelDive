@@ -345,7 +345,7 @@ impl View for Headset {
                 ui.canvas.fill_circle(uic.x + 8.0, uic.y + 14.0, 2.2, ucol);
                 ui.canvas.fill_round_rect(Rect::new(uic.x + 17.5, uic.y + 11.5, 4.5, 5.0), 1.0, ucol);
                 ui.label(ui.at(usb_r, 52.0, (usb_r.w - 64.0).max(60.0), usb_r.y + 10.0, 18.0), &tr("Zero-latency USB cable mode (Quest & Android XR)"), 12.5, Font::Bold, t.ink);
-                ui.label(ui.at(usb_r, 52.0, (usb_r.w - 64.0).max(60.0), usb_r.y + 30.0, 18.0), &tr("Enable developer mode once; ModelDive forwards adb automatically — open http://localhost:47801 in the headset."), 11.5, Font::Regular, t.ink2);
+                ui.label(ui.at(usb_r, 52.0, (usb_r.w - 64.0).max(60.0), usb_r.y + 30.0, 18.0), &tr("Enable developer mode once; ModelDive forwards adb automatically — open http://localhost:47801 in the headset.").replace("47801", &ctx.xr.settings.local_port.to_string()), 11.5, Font::Regular, t.ink2);
 
                 // Unified Standard Headset Guide & Controls Card.
                 let guide_y = usb_r.bottom() + 12.0;
@@ -364,7 +364,7 @@ impl View for Headset {
                 ];
                 let mut gy = gi.y + 22.0;
                 for line in &guide_lines {
-                    let h = ui.paragraph(Rect::new(gi.x, gy, gi.w, 36.0), line, 11.5, Font::Regular, t.ink2);
+                    let h = ui.paragraph(Rect::new(gi.x, gy, gi.w, 36.0), &line.replace("47801", &ctx.xr.settings.local_port.to_string()), 11.5, Font::Regular, t.ink2);
                     gy += h + 3.0;
                 }
                 (gy.max(guide_r.bottom())) - a.y + 16.0

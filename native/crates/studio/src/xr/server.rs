@@ -1010,7 +1010,9 @@ fn pair(w: &mut impl Write, req: &http::Request, s: &Shared, peer_ip: Option<IpA
     }
     if !s.pairing.check(secret, code) {
         record_pair_failure(&s.pair_backoff, &s.pair_global_fails, peer_ip, secret.is_none(), Instant::now());
-        http::error(w, 403, "pairing_refused", "that code is wrong or has expired: look at the Headset view for the current one");
+        // Each running copy of ModelDive has its own code: a right code from another copy lands here too.
+        let port = s.lan_port.filter(|_| !peer_ip.is_some_and(|ip| ip.is_loopback())).unwrap_or(s.local_port);
+        http::error(w, 403, "pairing_refused", &format!("this is not the current code of the ModelDive on port {port}. A code lasts ten minutes. If ModelDive is open twice (the app and a terminal), each has its own code: use the one shown next to port {port}"));
         return;
     }
     if let Some(ip) = peer_ip {

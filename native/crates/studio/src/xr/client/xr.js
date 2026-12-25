@@ -3674,6 +3674,7 @@
     let d = new Float32Array(30000), n = 0;
     const v = (p, q, c, g) => { if (n + 10 > d.length) { const e = new Float32Array(d.length * 2); e.set(d); d = e; } d[n++] = p[0]; d[n++] = p[1]; d[n++] = p[2]; d[n++] = q[0]; d[n++] = q[1]; d[n++] = q[2]; d[n++] = c[0]; d[n++] = c[1]; d[n++] = c[2]; d[n++] = g || 0; };
     const o = {
+      point: v,
       // Rings of points joined one after the other: [[place, normal]…, colour, glow].
       sweep(rings) { for (let i = 0; i + 1 < rings.length; i++) { const A = rings[i], B = rings[i + 1], m = A.p.length; for (let k = 0; k < m; k++) { const l = (k + 1) % m; v(A.p[k], A.n[k], A.c, A.g); v(B.p[k], B.n[k], B.c, B.g); v(B.p[l], B.n[l], B.c, B.g); v(A.p[k], A.n[k], A.c, A.g); v(B.p[l], B.n[l], B.c, B.g); v(A.p[l], A.n[l], A.c, A.g); } } },
       rod(a, b, r, c, g, sides = 7, c2) { const t = norm(sub(b, a)), u = norm(cross(t, Math.abs(t[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0])), w = cross(t, u), ring = (p, col) => { const q = { p: [], n: [], c: col, g }; for (let k = 0; k < sides; k++) { const x = k / sides * TAU, m = [0, 1, 2].map((i) => u[i] * Math.cos(x) + w[i] * Math.sin(x)); q.n.push(m); q.p.push(p.map((z, i) => z + m[i] * r)); } return q; }; if (!c2) { o.sweep([ring(a, c), ring(b, c)]); return; } const h = a.map((x, i) => (x + b[i]) / 2); o.sweep([ring(a, c), ring(h, c)]); o.sweep([ring(h, c2), ring(b, c2)]); },
@@ -4025,25 +4026,24 @@
   }
   // (Never in the way of the scene that is arriving.)
   function keepExhibit(next) { if (S.source && next !== undefined && next !== S.source) showDoor(); }
-  function askExhibits() { for (const [v] of PLACES) if (!exhibits.has(v) && !asked3d.has(v)) { if (isHere(v)) { showDoor(); if (exhibits.has(v)) return; continue; } asked3d.add(v); ask('views.scene', { view: viewOf(v) }, (r) => { if (!exhibits.has(v)) exhibits.set(v, (r && r.scene && exhibitOf(r.scene.nodes || [], v)) || [figure(v, [])]); }); return; } }
+  function askExhibits() { for (const [v] of PLACES) if (!exhibits.has(v) && !asked3d.has(v)) { if (isHere(v)) { showDoor(); if (exhibits.has(v)) return; continue; } asked3d.add(v); ask('views.scene', { view: viewOf(v) }, (r) => { if (!exhibits.has(v)) exhibits.set(v, (r && r.scene && exhibitOf(r.scene.nodes || [], v)) || (v === 'Live' ? mind() : [figure(v, [])])); }); return; } }
   // A small still copy: its parts as plain bodies, at most seven hundred of them.
   function surfaceVao(d) { const vao = gl.createVertexArray(), b = gl.createBuffer(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW); for (const [l, z, o] of [[0, 3, 0], [1, 3, 12], [2, 4, 24]]) { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, z, gl.FLOAT, false, 40, o); } gl.bindVertexArray(null); return { vao, n: d.length / 10, sheet: true }; }
   function figure(v, pts) {
     const B = solid(), ring = (r, y, w, c, g, tilt = 0, n = 64) => { const P = []; for (let i = 0; i <= n; i++) { const a = i / n * TAU, p = [r * Math.cos(a), 0, r * Math.sin(a)]; P.push([p[0], y + p[2] * Math.sin(tilt), p[2] * Math.cos(tilt)]); } for (let i = 0; i < n; i++) B.rod(P[i], P[i + 1], w, c, g, 6); };
     const drum = (r, y0, y1, c, g) => { const R = (y, q, up) => { const o = { p: [], n: [], c, g }; for (let i = 0; i < 40; i++) { const a = -i / 40 * TAU; o.p.push([q * Math.cos(a), y, q * Math.sin(a)]); o.n.push(up ? [0, up, 0] : [Math.cos(a), 0, Math.sin(a)]); } return o; }; B.sweep([R(y0, r), R(y1, r)]); B.sweep([R(y1, r, 1), R(y1, 0.001, 1)]); };
-    const tint = hex((PLACES.find((x) => x[0] === v) || [])[3]); drum(0.40, -0.74, -0.69, [0.07, 0.10, 0.17], -1); drum(0.33, -0.69, -0.665, [0.10, 0.15, 0.25], -1); ring(0.40, -0.69, 0.006, tint, 1.6); ring(0.33, -0.662, 0.004, tint, 1.2);
+    const tint = hex((PLACES.find((x) => x[0] === v) || [])[3]);
+    if (v[0] === '/') {
+      // The stand: from the floor up to the thing it carries, all on one axis.
+      const c = hex(v.slice(1)), dark = [0.11, 0.16, 0.28], lathe = (P) => { const R = P.map(([r, y], k) => { const a = P[Math.max(0, k - 1)], b = P[Math.min(P.length - 1, k + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, o = { p: [], n: [], c: dark, g: -1 }; for (let i = 0; i < 48; i++) { const t = -i / 48 * TAU; o.p.push([r * Math.cos(t), y, r * Math.sin(t)]); o.n.push([Math.cos(t) * (b[1] - a[1]) / l, -(b[0] - a[0]) / l, Math.sin(t) * (b[1] - a[1]) / l]); } return o; }); B.sweep(R); };
+      lathe([[0.46, 0], [0.46, 0.035], [0.44, 0.05], [0.24, 0.065], [0.13, 0.11], [0.09, 0.20], [0.09, 0.30], [0.14, 0.38], [0.28, 0.43], [0.40, 0.45], [0.40, 0.475], [0.385, 0.485], [0.001, 0.485]]);
+      const q = c.map((x) => x ** 1.9); ring(0.60, 0.012, 0.007, q, 0.7, 0, 96); ring(0.46, 0.04, 0.006, q, 0.7); ring(0.095, 0.25, 0.005, q, 0.7); ring(0.40, 0.465, 0.007, q, 0.8); ring(0.30, 0.487, 0.003, q, 0.4);
+    }
     if (v === 'Bioinformatics') {
       // The double helix: two backbones and the base pairs between them.
-      const pair = [[[0.95, 0.35, 0.40], [0.30, 0.70, 0.98]], [[0.98, 0.78, 0.28], [0.40, 0.88, 0.55]]], at = (t, s) => { const a = t * TAU * 2.1 + s * 2.4; return [0.21 * Math.cos(a), -0.56 + 1.12 * t, 0.21 * Math.sin(a)]; };
+      const pair = [[[0.95, 0.35, 0.40], [0.30, 0.70, 0.98]], [[0.98, 0.78, 0.28], [0.40, 0.88, 0.55]]], at = (t, s) => { const a = t * TAU * 2.1 + s * 2.4; return [0.21 * Math.cos(a), -0.65 + 1.21 * t, 0.21 * Math.sin(a)]; };
       for (const s of [0, 1]) for (let i = 0; i < 150; i++) B.rod(at(i / 150, s), at((i + 1) / 150, s), 0.024, s ? [0.98, 0.52, 0.68] : [0.62, 0.50, 0.98], 0.22, 9);
       for (let i = 1; i < 23; i++) { const a = at(i / 23, 0), b = at(i / 23, 1), m = a.map((x, k) => (x + b[k]) / 2), [p, q] = pair[(i * 7 + (i >> 1)) % 2], sw = (i * 5) % 3 === 0; B.rod(a, m, 0.013, sw ? q : p, 0.5, 7); B.rod(m, b, 0.013, sw ? p : q, 0.5, 7); }
-    } else if (v === 'Live') {
-      // A small network: plates of raised tiles, one behind the other, and the answer they come to.
-      const R = (i) => { const x = Math.sin(i * 57.3 + 2.1) * 43758.5453; return x - Math.floor(x); };
-      for (let k = 0; k < 4; k++) {
-        const z = 0.36 - k * 0.24, y = -0.08 + k * 0.05, w = 0.34 - k * 0.055, n = 7 - k; B.box([0, y, z - 0.012], [w * 1.08, w * 1.08, 0.008], [0.30, 0.34, 0.46], 0.02);
-        for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) { const u = (c + 0.5) / n * 2 - 1, q = (r + 0.5) / n * 2 - 1, t = Math.max(0, Math.min(1, 1.15 - Math.abs(Math.hypot(u, q) - 0.6) * 2.2 + (R(k * 50 + r * 9 + c) - 0.5) * 0.5)), h = 0.006 + 0.05 * t; B.box([u * w, q * w, z + h], [w / n * 0.88, w / n * 0.88, h], spectrum(0.08 + 0.85 * t), 0.04 + 0.12 * t); }
-      }
     } else if (v === 'Datasets 3-D') {
       // A small galaxy of the rows themselves: threads to the nearest, orbits round the groups.
       for (const p of pts) { const near = pts.filter((q) => q !== p).map((q) => [len(sub(q.p, p.p)), q]).sort((a, b) => a[0] - b[0]).slice(0, 2); for (const [, q] of near) B.rod(p.p, q.p, 0.0035, mix3(p.c, q.c, 0.5), 0.7, 5); }
@@ -4051,38 +4051,67 @@
     }
     const x = surfaceVao(B.done()); x.fit = M.ident(); return x;
   }
+  // The Models door: a mind, one half grown and one half built. The left is folded like a cortex; the
+  // right is the same shape made of units and links, with signals running along them.
+  function mind() {
+    const B = solid(), Y = 0.02, lobe = (d) => { const e = d[1] < 0 ? 0.80 + 0.10 * Math.max(0, -d[2]) : 1, t = 1 + 0.07 * d[2] * d[1]; return [d[0] * 0.285, Y + d[1] * 0.335 * e * t, d[2] * 0.43 * (1 - 0.06 * d[1])]; };
+    const fold = (q) => { const x = q[0] * 25, y = q[1] * 25, z = q[2] * 25, a = x + 1.3 * Math.sin(y * 0.55 + 1.7) + 0.8 * Math.sin(z * 0.8), b = y + 1.3 * Math.sin(z * 0.50 + 0.6) + 0.8 * Math.sin(x * 0.7 + 2), c = z + 1.3 * Math.sin(x * 0.6 + 2.9) + 0.8 * Math.sin(y * 0.75 + 1); return Math.min(1, Math.sqrt(Math.abs(Math.sin(a) * Math.cos(b) + Math.sin(b) * Math.cos(c) + Math.sin(c) * Math.cos(a))) * 1.05); };
+    const skin = (u, w) => { const a = w * Math.PI, d = [-Math.sin(u * Math.PI) * Math.sin(a), Math.cos(u * Math.PI), Math.sin(u * Math.PI) * Math.cos(a)], q = lobe(d), f = fold(q), k = 0.865 + 0.135 * f; return [[q[0] * k - 0.012, Y + (q[1] - Y) * k, q[2] * k], f, d]; };
+    const U = 150, W = 130, e = 0.002, rings = []; for (let i = 0; i <= U; i++) rings.push(Array.from({ length: W + 1 }, (_, k) => { const u = 0.002 + 0.996 * i / U, w = k / W, [p, f, d] = skin(u, w), a = skin(u + e, w)[0], b = skin(u - e, w)[0], c = skin(u, w + e)[0], g = skin(u, w - e)[0]; let n = norm(cross(sub(a, b), sub(c, g))); if (dot(n, d) < 0) n = n.map((x) => -x); const hue = spectrum(0.12 + 0.86 * (0.5 + 0.5 * d[2] * 0.8 + 0.12 * d[1])); return [p, n, mix3(hue.map((x, z) => x * [0.16, 0.10, 0.34][z]), hue, f * f)]; }));
+    const T3 = (a, b, c) => { for (const q of [a, b, c]) B.point(q[0], q[1], q[2], 0.10); };
+    for (let i = 0; i < U; i++) for (let k = 0; k < W; k++) { const a = rings[i][k], b = rings[i + 1][k], c = rings[i + 1][k + 1], d = rings[i][k + 1]; T3(a, b, c); T3(a, c, d); }
+    // The cut between the halves, closed.
+    for (let i = 0; i < U; i++) { const f = [1, 0, 0], col = [0.16, 0.05, 0.30], A = rings[i][0][0], C = rings[i + 1][0][0], D = rings[i + 1][W][0], E = rings[i][W][0]; T3([A, f, col], [C, f, col], [D, f, col]); T3([A, f, col], [D, f, col], [E, f, col]); }
+    const N = [], R = (i) => { const x = Math.sin(i * 91.7 + 4.3) * 43758.5453; return x - Math.floor(x); }, cool = (z) => mix3([0.10, 0.36, 1.0], [0.18, 0.95, 0.98], z);
+    for (let i = 0; i < 150; i++) { const y = 1 - (i + 0.5) / 75, a = i * 2.39996, r = Math.sqrt(1 - y * y), d = [r * Math.cos(a), y, r * Math.sin(a)]; if (d[0] < 0.02) continue; const q = lobe(d); N.push([q[0] + 0.02, q[1], q[2]]); }
+    for (let i = 0; i < 26; i++) { const q = lobe([0.12 + R(i) * 0.5, R(i + 40) * 1.1 - 0.55, R(i + 80) * 1.2 - 0.6]); N.push(q); }
+    const L = []; N.forEach((p, i) => { N.map((q, k) => [len(sub(p, q)), k]).filter((x) => x[1] !== i).sort((a, b) => a[0] - b[0]).slice(0, 4).forEach(([, k]) => { if (!L.some((l) => l[0] === k && l[1] === i)) L.push([i, k]); }); });
+    const hue = (p) => cool(Math.max(0, Math.min(1, 0.5 + p[2] * 1.1 + p[1] * 0.4))); for (const [a, b] of L) B.rod(N[a], N[b], 0.0032, hue(N[a]), 0.55, 6, hue(N[b]));
+    // The stem both halves stand on.
+    const stem = []; for (let i = 0; i <= 14; i++) { const t = i / 14, r = 0.052 * (1 - t) ** 1.5 + 0.009, o = { p: [], n: [], c: mix3([0.62, 0.16, 0.72], [0.16, 0.42, 0.95], t), g: 0.12 }; for (let k = 0; k < 24; k++) { const a = -k / 24 * TAU; o.p.push([r * Math.cos(a), -0.20 - 0.24 * t, r * Math.sin(a) - 0.05 * (1 - t) ** 2]); o.n.push([Math.cos(a), 0, Math.sin(a)]); } stem.push(o); } B.sweep(stem); B.rod([0, -0.665, 0], [0, -0.43, 0], 0.009, [0.16, 0.42, 0.95], 0.4, 12);
+    const x = surfaceVao(B.done()); x.fit = M.ident();
+    const row = (p, r, c, g) => [...p, r, r, r, ...c, g, ...p, r, r, r, 0], inst = (d, how) => { const m = meshVao(icosphere(1)); gl.bindBuffer(gl.ARRAY_BUFFER, m.ib); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(d), how); m.n = d.length / 17; return m; };
+    const units = inst(N.flatMap((p, i) => row(p, 0.010 + 0.008 * R(i + 7), hue(p), 1.0)), gl.STATIC_DRAW), runs = 46, buf = new Float32Array(runs * 17), sparks = inst(buf, gl.DYNAMIC_DRAW), next = N.map((_, i) => L.filter((l) => l.includes(i)).map((l) => (l[0] === i ? l[1] : l[0])));
+    // Each spark walks from unit to unit along the links.
+    const go = Array.from({ length: runs }, (_, i) => { const a = Math.floor(R(i + 200) * N.length); return { a, b: next[a][0], t: R(i + 300), v: 1.1 + R(i + 400) }; }); let was = 0;
+    sparks.step = (time) => { const dt = Math.min(0.05, Math.max(0, time - was)); if (time === was) return; was = time; go.forEach((s, i) => { s.t += dt * s.v; if (s.t >= 1) { const c = next[s.b].filter((k) => k !== s.a); s.t = 0; [s.a, s.b] = [s.b, c.length ? c[Math.floor(Math.random() * c.length)] : s.a]; } buf.set(row(N[s.a].map((v, k) => v + (N[s.b][k] - v) * s.t), 0.0095, [1.0, 0.80, 0.30], 1.6), i * 17); }); gl.bindBuffer(gl.ARRAY_BUFFER, sparks.ib); gl.bufferSubData(gl.ARRAY_BUFFER, 0, buf); };
+    return [x, units, sparks];
+  }
   function exhibitOf(nodes, v) {
-    if (v === 'Live') return [figure(v, [])];
+    if (v === 'Live') return mind();
     const all = new Map(nodes.map((n) => [n.id, n])), mol = all.has('ca0') && cartoon(all, null), algo = !mol && nodes.some((n) => n.k === 'unit' && n.b);
     if (mol) nodes = nodes.filter((n) => n.k === 'residue');
     const use = nodes.filter((n) => n.p && !/^(star|panel|portal|cloud|field|terrain|dots|label|estar|char|merge|traj)$/.test(n.k) && (n.b || n.s)), lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; if (!use.length) return null;
     for (const n of use) for (let i = 0; i < 3; i++) { const e = n.b ? n.b[i] : n.s; lo[i] = Math.min(lo[i], n.p[i] - e); hi[i] = Math.max(hi[i], n.p[i] + e); }
     const c = lo.map((v, i) => (v + hi[i]) / 2), k = Math.min(1.1 / Math.max(0.05, hi[1] - lo[1]), 1.1 / Math.max(0.05, hi[0] - lo[0], hi[2] - lo[2])), rest = use.filter((n) => !n.ring), step = Math.max(1, rest.length / 650), out = { ring: [], box: [], ball: [] };
     const base = algo ? ([...use.reduce((m, n) => m.set(n.c, (m.get(n.c) || 0) + 1), new Map())].sort((a, b) => b[1] - a[1])[0] || [''])[0] : '', tall = Math.max(1e-6, ...use.map((n) => (n.b ? n.b[1] : 0)));
-    const put = (n) => { const q = n.p.map((v, i) => (v - c[i]) * k), z = (n.b || [n.s, n.s, n.s]).map((v) => v * k), col = algo && n.b && n.c === base ? aurora(n.b[1] / tall) : hex(n.c); (n.ring ? out.ring : n.b ? out.box : out.ball).push(...q, ...z, ...col, n.ring ? 0.5 : 1.15, ...q, ...z, 0); };
+    const put = (n) => { const q = n.p.map((v, i) => (v - c[i]) * k + (algo && i === 1 ? (hi[1] - lo[1]) / 2 * k - 0.655 : 0)), z = (n.b || [n.s, n.s, n.s]).map((v) => v * k), col = algo && n.b && n.c === base ? aurora(n.b[1] / tall) : hex(n.c); (n.ring ? out.ring : n.b ? out.box : out.ball).push(...q, ...z, ...col, n.ring ? 0.5 : 1.15, ...q, ...z, 0); };
+    const row = algo ? use.filter((n) => n.b && n.k === 'unit').sort((a, b) => a.p[0] - b.p[0]) : [];
+    if (row.length > 3 && row.length <= 40 && hi[2] - lo[2] < 0.35 * (hi[0] - lo[0])) {
+      // Values in a line: in a circle here, so they fill their stand from every side.
+      const w = Math.min(0.05, Math.PI * 0.27 / row.length * 0.78); row.forEach((n, i) => { const a = i / row.length * TAU, h = 0.03 + 0.36 * n.b[1] / tall, q = [0.27 * Math.sin(a), h - 0.66, 0.27 * Math.cos(a)], z = [w, h, w]; out.box.push(...q, ...z, ...(n.c === base ? aurora(n.b[1] / tall) : hex(n.c)), 1.15, ...q, ...z, 0); });
+      return [figure(v, []), Object.assign(meshVao(pillarMesh()), { n: row.length, rows: out.box })].map((m) => { if (m.rows) { gl.bindBuffer(gl.ARRAY_BUFFER, m.ib); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(m.rows), gl.STATIC_DRAW); } return m; });
+    }
     use.filter((n) => n.ring).forEach(put); for (let i = 0; i < rest.length; i += step) put(rest[Math.floor(i)]);
     
-    if (mol) { const x = surfaceVao(mol.data); const q = k * 0.42; x.fit = [q, 0, 0, 0, 0, q, 0, 0, 0, 0, q, 0, ...c.map((z, i) => -z * q + [0.52, 0.1, 0][i]), 1]; return [x, figure(v, [])]; }
+    if (mol) return [figure(v, [])];
     const mk = (geo, d) => { if (!d.length) return null; const m = meshVao(geo); gl.bindBuffer(gl.ARRAY_BUFFER, m.ib); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(d), gl.STATIC_DRAW); m.n = d.length / 17; return m; };
     const dots = v === 'Datasets 3-D' ? rest.filter((n) => n.k === 'point').slice(0, 220).map((n) => ({ p: n.p.map((z, i) => (z - c[i]) * k * 0.9), c: hex(n.c) })) : []; if (dots.length) { out.ball = []; for (const d of dots) out.ball.push(...d.p, 0.026, 0.026, 0.026, ...d.c, 1.35, ...d.p, 0.026, 0.026, 0.026, 0); }
     return [figure(v, dots), mk(ringMesh(), out.ring), mk(algo ? pillarMesh() : cubeFlat(), out.box), mk(icosphere(1), out.ball)].filter(Boolean);
   }
-  const placesOn = () => inLobby() && !ar.placing;
+  const placesOn = () => inLobby() && !ar.placing, stands = new Map();
   // The live one stands right before you; you are in the middle of the others.
   const placeAt = (v) => placeDir(v).map((x) => x * (S.mode === 'immersive-ar' ? 2.1 : AWAY));
   function drawPlaces(proj, view, time) {
     if (!placesOn()) return;
     gl.useProgram(meshProg.p); gl.uniform1i(meshProg.u.uHi, -1); gl.uniform1i(meshProg.u.uSel, -1); gl.uniform1f(meshProg.u.uMorph, 1); gl.uniform1f(meshProg.u.uWave, -99);
-    const rings = []; for (const [v, , , c] of PLACES) { const p = placeAt(v), hot = S.placeHover === v, r = 0.62; rings.push(p[0], 0.012, p[2], r, 0.004, r, ...hex(c).map((x) => x * 0.8), hot ? 0.95 : 0.45, p[0], 0.012, p[2], r, 0.006, r, 0); }
-    gl.uniformMatrix4fv(meshProg.u.uModel, false, M.ident()); gl.bindBuffer(gl.ARRAY_BUFFER, placeRing.ib); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(rings), gl.STREAM_DRAW); gl.bindVertexArray(placeRing.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, placeRing.count, PLACES.length);
-    for (const [v] of PLACES) {
+    const sheet = (m, at) => { const u = surfProg.u, e = S.lastHeadPose; gl.useProgram(surfProg.p); gl.uniformMatrix4fv(u.uProj, false, proj); gl.uniformMatrix4fv(u.uView, false, view); gl.uniformMatrix4fv(u.uModel, false, M.mul(at, m.fit)); gl.uniform1f(u.uSwell, 0); gl.uniform1f(u.uTone, 1); gl.uniform4fv(u.uFog, [0, 0, 0, 500]); gl.uniform3fv(u.uEye, e ? e.p : [0, 1.6, 0]); gl.uniform3fv(u.uLight, S.light ? S.light.dir : [0, 0, 0]); gl.uniform3fv(u.uLightCol, S.light ? S.light.col : [0, 0, 0]); gl.bindVertexArray(m.vao); gl.drawArrays(gl.TRIANGLES, 0, m.n); gl.useProgram(meshProg.p); };
+    for (const [v, , , c] of PLACES) {
+      const p = placeAt(v), stand = stands.get(v) || stands.set(v, figure('/' + c, [])).get(v); sheet(stand, M.trs(p, 0, 1));
       const x = exhibits.get(v); if (!x) continue;
-      const p = placeAt(v); gl.uniformMatrix4fv(meshProg.u.uModel, false, M.trs([p[0], 1.15 + 0.02 * Math.sin(time * 0.9 + p[0]), p[2]], time * 0.12, S.placeHover === v ? 1.12 : 1));
-      for (const m of x) {
-        if (!m.sheet) { gl.bindVertexArray(m.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, m.count, m.n); continue; }
-        const u = surfProg.u, at = M.trs([p[0], 1.15 + 0.02 * Math.sin(time * 0.9 + p[0]), p[2]], time * 0.12, S.placeHover === v ? 1.12 : 1), e = S.lastHeadPose; gl.useProgram(surfProg.p); gl.uniformMatrix4fv(u.uProj, false, proj); gl.uniformMatrix4fv(u.uView, false, view); gl.uniformMatrix4fv(u.uModel, false, M.mul(at, m.fit)); gl.uniform1f(u.uSwell, 0); gl.uniform1f(u.uTone, 1); gl.uniform4fv(u.uFog, [0, 0, 0, 500]); gl.uniform3fv(u.uEye, e ? e.p : [0, 1.6, 0]); gl.uniform3fv(u.uLight, S.light ? S.light.dir : [0, 0, 0]); gl.uniform3fv(u.uLightCol, S.light ? S.light.col : [0, 0, 0]);
-        gl.bindVertexArray(m.vao); gl.drawArrays(gl.TRIANGLES, 0, m.n); gl.useProgram(meshProg.p);
-      }
+      // It stands on its stand: turning, never drifting off it; the mind keeps both halves in view. Pointed at, it grows from its foot.
+      const k = S.placeHover === v ? 1.1 : 1, at = M.trs([p[0], 0.485 + 0.665 * k, p[2]], v === 'Live' ? Math.atan2(-p[0], -p[2]) + 0.75 * Math.sin(time * 0.3) : time * 0.12, k); gl.uniformMatrix4fv(meshProg.u.uModel, false, at);
+      for (const m of x) { if (m.sheet) { sheet(m, at); continue; } if (m.step) m.step(time); gl.bindVertexArray(m.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, m.count, m.n); }
     }
     const says = { Live: T('Different kinds of models: see how each one thinks'), Algorithms: T('Watch each step as it happens'), 'Datasets 3-D': T('Every row is a point you can hold'), Bioinformatics: T('Proteins, atom by atom') };
     for (const [v, name, , c] of PLACES) { const p = placeAt(v); drawTag(proj, view, 'at:' + v, S.placeHover === v ? '▶  ' + T('Go in') : ' ', T(name), c, [p[0], 2.02, p[2]], 0.15, true); drawTag(proj, view, 'say:' + v, ' ', says[v], c, [p[0], 1.87, p[2]], 0.07, true); }
@@ -4217,7 +4246,26 @@
 
   function poseOf(space, frame) { const p = space && frame.getPose(space, S.refSpace); return p ? p.transform : null; }
 
+  // A controller you put down: the headset goes on giving a place for it, a guess beside your face.
+  // It is hidden, its beam too, until it is touched or seen again.
+  const downs = new Map(), down = (src) => { const d = downs.get(src); return !!(d && d.off); };
+  function watchDowns(frame) {
+    const all = [...frame.session.inputSources], hands = all.some((x) => x.hand), h = S.lastHeadPose, now = performance.now();
+    for (const src of downs.keys()) if (!all.includes(src)) downs.delete(src);
+    for (const src of all) {
+      if (src.hand || !src.gamepad || src.targetRayMode !== 'tracked-pointer') continue;
+      const d = downs.get(src) || { since: 0, off: false, at: null, moved: now }; downs.set(src, d);
+      const q = frame.getPose(src.gripSpace || src.targetRaySpace, S.refSpace), t = q && q.transform.position, g = src.gamepad;
+      const used = [...g.buttons].some((b) => b && (b.pressed || b.touched || b.value > 0.02)) || [...g.axes].some((a) => Math.abs(a) > 0.1);
+      if (t) { const at = turned(sub([t.x, t.y, t.z], rig.pos), -rig.yaw); if (!d.at || len(sub(at, d.at)) > 0.004) { d.at = at; d.moved = now; } }
+      const face = t && h && len(sub([t.x, t.y, t.z], h.p)) < 0.2;
+      if (used || !(!q || q.emulatedPosition || face || (hands && now - d.moved > 2000))) { d.since = 0; d.off = false; continue; }
+      d.since = d.since || now; d.off = now - d.since > 400;
+    }
+  }
+
   function rayOf(src, frame) {
+    if (down(src)) return null;
     const p = poseOf(src.targetRaySpace, frame);
     if (!p) return null;
     const m = p.matrix;
@@ -4382,7 +4430,7 @@
     let walk = [0, 0];
     const kinds = new Set();
     // One controller alone does everything two do.
-    const solo = [...frame.session.inputSources].filter((x) => !x.hand && x.gamepad && x.targetRayMode === 'tracked-pointer').length === 1;
+    const solo = [...frame.session.inputSources].filter((x) => !x.hand && x.gamepad && x.targetRayMode === 'tracked-pointer' && !down(x)).length === 1;
     for (const src of frame.session.inputSources) {
       kinds.add(src.hand ? 'hands' : src.targetRayMode === 'transient-pointer' ? 'gaze+pinch' : src.targetRayMode === 'gaze' ? 'gaze' : 'controllers');
       const gp = src.gamepad;
@@ -4645,7 +4693,7 @@
       J.forEach((j, i) => b.set(M.mul(j.m, sk.inv[i]), i * 16)); bodies.push({ skin: sk, bones: b, pinch, hand: 1 });
       return;
     }
-    if (src.targetRayMode !== 'tracked-pointer') return;
+    if (src.targetRayMode !== 'tracked-pointer' || down(src)) return;
     const p = poseOf(src.gripSpace || src.targetRaySpace, frame); if (!p) return;
     const g = src.gamepad, v = (i) => (g && g.buttons[i] ? g.buttons[i].value || (g.buttons[i].pressed ? 1 : 0) : 0), [x, y] = g ? stickOf(g, true) : [0, 0];
     if (S.mode !== 'immersive-ar' && (src.profiles || []).some((n) => /^(meta-quest-touch|oculus-touch)/.test(n))) { const md = loadModel('touch-plus-' + (src.handedness === 'left' ? 'left' : 'right')); if (md) { bodies.push({ skin: md, ...padBones(md, p.matrix, v, x, y), hand: 0 }); return; } if (md === null) return; }
@@ -4702,7 +4750,7 @@
         if (S.lastPlaceKey && S.lastPlaceKey !== pk) { enterPlace(); S.needPlace = !ar.lockModel && !inside.on; S.placeUntil = now + 4000; }
         S.lastPlaceKey = pk;
       }
-      if (!ar.lockMe) sticks(frame, dt);
+      watchDowns(frame); if (!ar.lockMe) sticks(frame, dt);
       if (![...rig.pos, rig.yaw, ...place.pos, place.scale].every(Number.isFinite) || Math.hypot(...rig.pos) > 400) { rig.pos = [0, 0, 0]; rig.yaw = 0; rigApply(); S.lastHeadPose = null; air.v = [0, 0, 0]; dive.on = false; inside.on = false; grabs.clear(); S.needPlace = true; return; }
       const pose0 = frame.getViewerPose(S.refSpace);
       if (pose0) headFrom(pose0);
@@ -5036,7 +5084,6 @@
     return new Float32Array(out);
   }
   const pillars = meshVao(pillarMesh());
-  const placeRing = meshVao(ringMesh());   // the circles on the floor round each place
   const gems = meshVao(gemMesh());
 
   // 360° Procedural Cosmic Observatory Dome + Grounded Holographic Floor Deck + Depth Motes (VR)
@@ -7121,7 +7168,7 @@
     const on = run(true), off = run(false); S.fx = true;
     return { fx_on: on, fx_off: off, canvas: [canvas.width, canvas.height] };
   }
-  window.__modeldive = { lobby, net,  goHome, goDeeper, nowLine, openModel, openPicks, worldOf,  dive, dock, dockItems, rich, richTiles, picks, pickItems, runHere, exhibits, PLACES, placeAt, goPlace, building, air, fly, goFly, turnPage, shelfOf, menu: () => ({ pose: menuPose, buttons: menuButtons }), openCard, place, rig, phys, inside, note, ar, vcon, hall, labelsSet, state: S, applyTheme, flyTo, orbit, wb, wbShow, wbPick, wbPress, wbRay2d, wbTreeRows, wbPulled, WB, SDF, sdfSlot, circ, circLines, circFocus, focus, focusOnPart, focusOut, partFind, commandBar, lab, legendUi2, legendRows, neuronAsk, ROLE, vcon, vconTexture, vrRooms, emb, embNeighbours, embAnalogy, embDirection, embSteer, embSelect, embCompare, embAlign, embProjection, lassoPick, tk, tkType, ask, visitTyping, shot, samplerLocal, world, worldMap, openRoom, portalTargets, room, roomWalk, roomOverview, roomStages, roomKind, roomBox, visit, cloud, cloudFind, hall, hud, pick2d, choose, fit, camera2d, fxBench, alignMove, findFinders, markerCorners, radial2d, linkLines, saveRoom, loadRoom, roomJson, ar, shelve, phys, grabPart, holdPart, releasePart, goInside, elevator, rideToken, popOut, inside, orbit, selectRule, targets, scaleSel, silenceSel, intervene, flyTo, bench, S, visible, search, commands, panelNodes, undo, redo, isolateSelected, showAll, pinRun, runPrompt };
+  window.__modeldive = { bodies, lobby, net,  goHome, goDeeper, nowLine, openModel, openPicks, worldOf,  dive, dock, dockItems, rich, richTiles, picks, pickItems, runHere, exhibits, PLACES, placeAt, goPlace, building, air, fly, goFly, turnPage, shelfOf, menu: () => ({ pose: menuPose, buttons: menuButtons }), openCard, place, rig, phys, inside, note, ar, vcon, hall, labelsSet, state: S, applyTheme, flyTo, orbit, wb, wbShow, wbPick, wbPress, wbRay2d, wbTreeRows, wbPulled, WB, SDF, sdfSlot, circ, circLines, circFocus, focus, focusOnPart, focusOut, partFind, commandBar, lab, legendUi2, legendRows, neuronAsk, ROLE, vcon, vconTexture, vrRooms, emb, embNeighbours, embAnalogy, embDirection, embSteer, embSelect, embCompare, embAlign, embProjection, lassoPick, tk, tkType, ask, visitTyping, shot, samplerLocal, world, worldMap, openRoom, portalTargets, room, roomWalk, roomOverview, roomStages, roomKind, roomBox, visit, cloud, cloudFind, hall, hud, pick2d, choose, fit, camera2d, fxBench, alignMove, findFinders, markerCorners, radial2d, linkLines, saveRoom, loadRoom, roomJson, ar, shelve, phys, grabPart, holdPart, releasePart, goInside, elevator, rideToken, popOut, inside, orbit, selectRule, targets, scaleSel, silenceSel, intervene, flyTo, bench, S, visible, search, commands, panelNodes, undo, redo, isolateSelected, showAll, pinRun, runPrompt };
   hudInit(); roomInit(); worldInit(); embInit(); detailInit(); focusInit(); circInit(); wbInit(); labelsInit();
   boot();
 })();

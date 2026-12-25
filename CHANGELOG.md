@@ -9,6 +9,9 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ### Headset
 
+- **A controller you put down gets out of the way**: the headset goes on guessing a place for it, often beside your face; it and its beam are now hidden until you touch it or it is seen again.
+- **New doors**: Models is a mind, half folded cortex and half a network with signals running through it; the algorithm's values stand in a circle; and every figure stands on its own stand, all on one axis with the circle on the floor.
+- **Pairing says which ModelDive refused the code**: with two copies open (the app and a terminal), each has its own code; the message now names the port and says so, and the Headset view shows the port really in use.
 - **Four worlds behind four doors**: entering VR or AR puts you in a hall with models, algorithms, datasets and biology. Press a door and only that world is around you; Home brings you back.
 - **Many kinds of models**: nine small trained ones come with the app (a language model, two digit readers, an autoencoder, two recurrent networks, a tiny transformer and two graph networks), listed with their kind and what they do, beside the models you opened before. New capability `model.example`.
 - **Small networks as solid machines**: what goes in stands on the left, the answer on the right, and every layer between is built from its real numbers: feature maps as raised tiles in frames, single numbers as lenses pushed out of their sockets, memory layers as strands running through time, a graph network as counters on glass floors.

@@ -170,7 +170,8 @@ impl Assistant {
         ui.scroll(wid, conv, |ui, area| {
             let mut y = area.y + 4.0;
             let w = area.w - 8.0;
-            let x = area.x;
+            // The scroll bar's side is kept free (the left one in Arabic).
+            let x = ui.at(area, 0.0, w, area.y, 1.0).x;
             if empty {
                 ui.label(Rect::new(x, y, w, 22.0), &if me.welcome || needs_setup { tr("Hello! I can work this app for you.") } else { tr("What shall we do?") }, 15.0, Font::Bold, t.ink);
                 y += 28.0;

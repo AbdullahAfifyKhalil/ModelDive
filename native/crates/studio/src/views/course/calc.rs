@@ -205,22 +205,6 @@ pub fn merges(words: &[&str], n: usize) -> (Vec<Vec<String>>, Vec<String>) {
     (w, made)
 }
 
-/// Sizes of the frequencies 0..n/2 in a signal (plain discrete Fourier transform), 0..1.
-pub fn spectrum(x: &[f32]) -> Vec<f32> {
-    let n = x.len();
-    (0..n / 2)
-        .map(|f| {
-            let (mut a, mut b) = (0.0f32, 0.0f32);
-            for (i, v) in x.iter().enumerate() {
-                let g = std::f32::consts::TAU * f as f32 * i as f32 / n as f32;
-                a += v * g.cos();
-                b += v * g.sin();
-            }
-            (a * a + b * b).sqrt() * 2.0 / n as f32
-        })
-        .collect()
-}
-
 pub fn mean_sd(v: &[f32]) -> (f32, f32) {
     let m = v.iter().sum::<f32>() / v.len() as f32;
     (m, (v.iter().map(|x| (x - m).powi(2)).sum::<f32>() / v.len() as f32).sqrt())

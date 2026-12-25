@@ -56,6 +56,7 @@ pub struct Player {
     /// Boxes of the last picture's texts (tests).
     pub boxes: Vec<(Rect, String)>,
     pub stretch: f32,
+    pub bounds: Rect,
 }
 
 /// Seconds a sentence needs to be read.
@@ -169,7 +170,7 @@ pub fn stage_button(ui: &mut Ui, r: Rect, label: &str, strong: bool) -> bool {
 
 impl Player {
     pub fn new(lesson: &'static Lesson, evidence: Option<Evidence>, sheet: bool) -> Player {
-        Player { lesson, step: 0, t: 0.0, playing: true, speed: 1, hand: lesson.hand, answer: None, evidence, sheet, speaker: Speaker::default(), spoken: None, finished_at: None, last_time: 0.0, scrub: false, boxes: Vec::new(), stretch: 1.0 }
+        Player { lesson, step: 0, t: 0.0, playing: true, speed: 1, hand: lesson.hand, answer: None, evidence, sheet, speaker: Speaker::default(), spoken: None, finished_at: None, last_time: 0.0, scrub: false, boxes: Vec::new(), stretch: 1.0, bounds: Rect::default() }
     }
 
     pub fn steps(&self) -> Vec<Step> {
@@ -334,6 +335,7 @@ impl Player {
         let (result, boxes) = {
             let mut s = Stage::new(ui, pic, strip, t, n, hands, &mut self.hand);
             s.stretch = self.stretch;
+            self.bounds = s.r(0.0, 0.0, W, H);
             (self.lesson.pic)(&mut s);
             (std::mem::take(&mut s.result), std::mem::take(&mut s.boxes))
         };

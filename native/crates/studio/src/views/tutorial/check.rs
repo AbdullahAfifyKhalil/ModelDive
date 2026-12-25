@@ -4,7 +4,7 @@
 
 use super::facts::*;
 use crate::glossary::Anim;
-use crate::lang::mark;
+use crate::lang::{mark, tr};
 
 pub(crate) struct Check {
     pub title: &'static str,
@@ -93,3 +93,87 @@ pub(crate) const CHECKS: &[Check] = &[
     q(L_VLM_SHARE, Anim::Attention, "attention", mark("While answering, the model divides its attention between picture and text."), mark("What does a tall bar mean?"), mark("It looked at the picture a lot"), mark("The picture is tall")),
     q(L_VLM_LOOKED, Anim::Lens, "attention", mark("You can see where the model looked for each word."), mark("Where should “dog” look?"), mark("At the dog"), mark("At the sky")),
 ];
+
+/// Every lesson opens with its plain sentence and ends with its question.
+pub(super) fn with_checks(mut lessons: Vec<Lesson>) -> Vec<Lesson> {
+    for l in &mut lessons {
+        if let Some(q) = of(l.title) {
+            l.scenes.insert(0, scene(Pic::Glyph(q.anim), tr(q.plain)));
+            l.scenes.push(scene(Pic::Check, tr(q.ask)));
+        }
+    }
+    lessons
+}
+
+/// Where a glossary term is taught from zero: (terms, lesson of "Start here", idea behind it).
+const TERMS: &[(&[&str], &str, &str)] = &[
+    (&["token", "tokenizer", "vocabulary", "bpe", "sentencepiece", "special_token"], "tokens", ""),
+    (&["chat_template", "fine_tuning"], "finetuning", "gradient-descent"),
+    (&["context_window", "kv_cache", "sliding_window"], "context", "attention"),
+    (&["embedding", "embedding_table", "tied_embeddings", "hidden_size", "latent"], "embeddings", "vectors"),
+    (&["cosine_similarity", "clip"], "embeddings", "distance-similarity"),
+    (&["transformer", "layer", "residual_stream", "residual_connection", "encoder", "decoder", "encoder_decoder"], "block", "matrix-multiply"),
+    (&["attention", "self_attention", "query", "key", "value", "causal_mask", "attention_pattern", "flash_attention", "cross_attention"], "attention", "attention"),
+    (&["attention_head", "multi_head_attention", "grouped_query_attention", "multi_query_attention", "induction_head", "attention_sink"], "heads", "attention"),
+    (&["layer_norm", "rmsnorm", "pre_norm", "batch_norm"], "block", "normalisation"),
+    (&["positional_encoding", "rope", "rope_theta", "absolute_position"], "next-word", "fourier-waves"),
+    (&["mlp", "swiglu", "dense_layer", "moe", "expert", "router", "matmul", "tensor"], "layers", "matrix-multiply"),
+    (&["gelu", "relu", "silu", "activation_function"], "activations", "activation"),
+    (&["neuron", "feature", "superposition"], "neuron", "dot-product"),
+    (&["logit", "softmax", "lm_head", "probability_distribution", "top_k_routing"], "next-word", "softmax"),
+    (&["greedy", "sampling", "temperature", "top_k", "top_p", "min_p", "beam_search", "repetition_penalty"], "temperature", "sampling"),
+    (&["perplexity", "cross_entropy", "kl_divergence", "entropy"], "loss", "entropy"),
+    (&["mmlu", "benchmark"], "benchmarks", "hypothesis-test"),
+    (&["parameter", "weight"], "parameters", "numbers"),
+    (&["quantisation", "q4_k", "q8_0", "bf16", "fp16", "int8"], "quantising", "rounding"),
+    (&["gguf", "safetensors"], "formats", ""),
+    (&["mel_spectrogram"], "speech", "fourier-waves"),
+    (&["patch", "vit"], "pixels", "attention"),
+    (&["convolution", "kernel", "feature_map", "stride", "channel"], "filters", "convolution"),
+    (&["pooling", "receptive_field", "unet", "skip_connection"], "cnn", "convolution"),
+    (&["recurrence", "hidden_state", "lstm", "gru", "gate", "cell_state", "bidirectional"], "next-word", "recurrence"),
+    (&["diffusion", "noise_level", "noise_schedule", "epsilon_prediction", "v_prediction", "sampler", "ddim", "euler", "dpm_solver", "lcm", "inpainting"], "diffusion", "distributions"),
+    (&["cfg"], "guided", "vectors"),
+    (&["lora"], "finetuning", "eigen-svd"),
+    (&["gradient_descent"], "descent", "gradient-descent"),
+    (&["backpropagation"], "backprop", "chain-rule"),
+];
+
+/// The lesson and the idea (may be empty) behind a glossary term.
+pub(crate) fn teaches(term: &str) -> Option<(&'static str, &'static str)> {
+    TERMS.iter().find(|t| t.0.contains(&term)).map(|t| (t.1, t.2))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn checks_and_links_are_valid() {
+        let mut titles = std::collections::HashSet::new();
+        for q in CHECKS {
+            assert!(titles.insert(q.title), "{} twice", q.title);
+            assert!(crate::views::course::find(q.learn).is_some(), "{}: no lesson {}", q.title, q.learn);
+            assert!(q.right != q.wrong);
+        }
+        let mut seen = std::collections::HashSet::new();
+        for (terms, lesson, idea) in TERMS {
+            assert!(crate::views::course::find(lesson).is_some(), "no lesson {lesson}");
+            assert!(idea.is_empty() || crate::foundations::IDS.contains(idea), "no idea {idea}");
+            for t in *terms {
+                assert!(crate::glossary::get(t).is_some(), "no term {t}");
+                assert!(seen.insert(t), "{t} twice");
+            }
+        }
+    }
+
+    /// Every lesson title of the Tutorial has its question.
+    #[test]
+    fn every_lesson_has_a_check() {
+        let src = include_str!("facts.rs");
+        for l in src.lines().filter(|l| l.starts_with("pub(super) const L_")) {
+            let title = l.split('"').nth(1).unwrap();
+            assert!(of(title).is_some(), "no question for {title}");
+        }
+    }
+}

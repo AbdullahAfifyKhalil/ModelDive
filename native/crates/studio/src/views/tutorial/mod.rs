@@ -37,6 +37,7 @@ use std::sync::Arc;
 const SPEEDS: [(&str, f32); 4] = [("0.5×", 0.5), ("1×", 1.0), ("1.5×", 1.5), ("2×", 2.0)];
 
 
+mod check;
 mod facts;
 mod scenes;
 #[cfg(test)]
@@ -81,11 +82,14 @@ pub struct Tutorial {
     measured: Option<Arc<Measured>>,
     measure_why: Option<String>,
     measured_key: Option<String>,
+    /// The answer picked in this lesson's question, and a lesson of "Start here" asked for.
+    answer: Option<usize>,
+    learn: Option<&'static str>,
 }
 
 impl Default for Tutorial {
     fn default() -> Self {
-        Tutorial { page: Page::Course, built: None, waiting: false, lesson: 0, scene: 0, t: 0.0, playing: true, speed: 1, narrate: false, voice: 0, speaker: Speaker::default(), spoken: None, finished_at: None, last_time: 0.0, env_done: false, forced_term: None, hover: None, lines: HashMap::new(), search: String::new(), selected: 0, selected_explicit: false, scrub: false, measure: None, measured: None, measure_why: None, measured_key: None }
+        Tutorial { page: Page::Course, built: None, waiting: false, lesson: 0, scene: 0, t: 0.0, playing: true, speed: 1, narrate: false, voice: 0, speaker: Speaker::default(), spoken: None, finished_at: None, last_time: 0.0, env_done: false, forced_term: None, hover: None, lines: HashMap::new(), search: String::new(), selected: 0, selected_explicit: false, scrub: false, measure: None, measured: None, measure_why: None, measured_key: None, answer: None, learn: None }
     }
 }
 
@@ -99,6 +103,9 @@ impl Tutorial {
     }
 
     fn go(&mut self, lesson: usize, scene: usize) {
+        if lesson != self.lesson || scene == 0 {
+            self.answer = None;
+        }
         self.lesson = lesson;
         self.scene = scene;
         self.t = 0.0;
@@ -209,9 +216,13 @@ impl Tutorial {
         if !self.playing || ui.state.reduced_motion {
             return;
         }
-        ui.state.animating = true;
+        let Some((text, asks)) = self.current().map(|s| (s.text.clone(), s.pic == Pic::Check)) else { return };
+        // A question waits for its answer.
+        let waits = asks && self.answer.is_none();
+        if !(waits && self.t > duration(&text) && !matches!(state, State::Speaking)) {
+            ui.state.animating = true;
+        }
         self.t += dt * SPEEDS[self.speed].1;
-        let Some(text) = self.current().map(|s| s.text.clone()) else { return };
         if self.narrate {
             if self.spoken != Some((self.lesson, self.scene)) {
                 let (how, fallback) = self.how(ctx);
@@ -223,11 +234,11 @@ impl Tutorial {
             }
             // A short breath after the voice ends, and never shorter than the picture needs.
             if let Some(at) = self.finished_at {
-                if self.t > at + 0.8 && self.t > 4.0 && !self.next() {
+                if !waits && self.t > at + 0.8 && self.t > 4.0 && !self.next() {
                     self.playing = false;
                 }
             }
-        } else if self.t >= duration(&text) && !self.next() {
+        } else if !waits && self.t >= duration(&text) && !self.next() {
             self.finished_at = Some(self.t);
             self.playing = false;
         }
@@ -539,7 +550,7 @@ impl View for Tutorial {
             .unwrap_or_else(|| format!("starter|{}", crate::lang::code()));
         if self.built.as_ref().map(|b| &b.0) != Some(&key) || self.waiting {
             let (f, waiting) = Facts::read(ctx).unwrap_or_else(|| (Facts::starter_transformer(), false));
-            let l = lessons(&f);
+            let l = check::with_checks(lessons(&f));
             let same = self.built.as_ref().is_some_and(|b| b.0 == key);
             self.waiting = waiting;
             self.lesson = self.lesson.min(l.len().saturating_sub(1));
@@ -641,6 +652,10 @@ impl View for Tutorial {
             Page::Course => {
                 self.tick(ui, ctx);
                 self.course(ui, rest);
+                if let Some(id) = self.learn.take() {
+                    self.set_playing(false);
+                    super::course::open(ctx, id);
+                }
             }
             Page::Glossary => {
                 self.speaker.beat();
@@ -762,7 +777,11 @@ impl Tutorial {
         ui.canvas.push_clip(pic);
         let measured = self.measured.clone();
         let m = measured.as_deref().filter(|m| has_data(pic_kind, m));
-        draw_pic(ui, area, pic_kind, self.t, &facts, m);
+        if pic_kind == Pic::Check {
+            self.question(ui, area.inset(-8.0));
+        } else {
+            draw_pic(ui, area, pic_kind, self.t, &facts, m);
+        }
         ui.canvas.pop_clip();
         // Say which numbers are measured and which are a sketch.
         if uses_data(pic_kind, &facts) {
@@ -798,6 +817,38 @@ impl Tutorial {
             if self.hover.is_none() {
                 let anchor = Rect::new(main.x + main.w / 2.0 - 40.0, narr.y - 6.0, 80.0, 1.0);
                 self.hover = Some((anchor, id));
+            }
+        }
+    }
+
+    /// Two answers, a kind word on the one picked, and the way to the lesson from zero.
+    fn question(&mut self, ui: &mut Ui, r: Rect) {
+        use super::course::player::{answer_cards, card_heights, learn_chip};
+        let Some(q) = self.lessons().get(self.lesson).and_then(|l| check::of(l.title)) else { return };
+        // The right answer is not always first.
+        let right = q.title.bytes().map(usize::from).sum::<usize>() % 2;
+        let plain = tr(q.plain);
+        let mut texts = vec![(tr(q.right), trf("Right. {}", &[&plain])), (tr(q.wrong), trf("Not quite. {}", &[&plain]))];
+        if right == 1 {
+            texts.swap(0, 1);
+        }
+        let w = r.w.min(560.0);
+        let x = r.x + (r.w - w) / 2.0;
+        let pad = if r.h < 200.0 { 6.0 } else { 11.0 };
+        let hs: f32 = card_heights(ui, w, &texts, self.answer, pad).iter().map(|h| h + 8.0).sum();
+        let y = r.y + ((r.h - hs - 34.0) / 2.0).max(0.0);
+        let before = self.answer;
+        let y = answer_cards(ui, x, y, w, &texts, right, pad, &mut self.answer);
+        if self.answer != before {
+            // Time to read the explanation before the next lesson.
+            self.t = 0.0;
+            ui.state.animating = true;
+        }
+        if y + 26.0 <= r.bottom() + 8.0 {
+            let label = tr("Learn it from zero");
+            let bw = (ui.text_width(&label, 12.0, Font::Medium) + 26.0).min(w);
+            if learn_chip(ui, Rect::new(x + (w - bw) / 2.0, y + 4.0, bw, 24.0), &label, c(TEAL)) {
+                self.learn = Some(q.learn);
             }
         }
     }
@@ -1120,6 +1171,28 @@ impl Tutorial {
                 ui.canvas.fill_round_rect(f, 6.0, white(0.05));
                 ui.text.draw_in(ui.canvas, term.formula, f.pad(14.0, 0.0, 14.0, 0.0), 14.0, Font::Mono, c(GOLD), 0.0);
                 y += 46.0;
+            }
+            if let Some((lesson, idea)) = check::teaches(term.id) {
+                let mut x = 0.0;
+                for (k, label) in [tr("Learn it from zero"), tr("The maths behind it")].into_iter().enumerate() {
+                    if k == 1 && idea.is_empty() {
+                        continue;
+                    }
+                    let bw = (ui.text_width(&label, 12.0, Font::Medium) + 26.0).min(w);
+                    if x > 0.0 && x + bw > w {
+                        x = 0.0;
+                        y += 34.0;
+                    }
+                    if super::course::player::learn_chip(ui, ui.at(col, x, bw, y, 26.0), &label, c([TEAL, GOLD][k])) {
+                        if k == 0 {
+                            super::course::open(ctx, lesson);
+                        } else {
+                            crate::foundations::request(idea, crate::foundations::Evidence { view: "Tutorial".into(), what: tr_dyn(term.short), ..Default::default() });
+                        }
+                    }
+                    x += bw + 8.0;
+                }
+                y += 40.0;
             }
             if !term.related.is_empty() {
                 let label = tr("See also");

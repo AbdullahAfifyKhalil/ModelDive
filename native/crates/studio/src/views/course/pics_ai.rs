@@ -260,7 +260,7 @@ pub fn pixels(s: &mut Stage) {
         s.result = format!("({}, {}, {}) = #{:02X}{:02X}{:02X}", rgb[0], rgb[1], rgb[2], rgb[0] as u8, rgb[1] as u8, rgb[2] as u8);
         return;
     }
-    let d = digit(18);
+    let d = digit(30);
     if s.n == 0 {
         // The digit, then a closer and closer look.
         let k = s.on(1.5, 2.5);

@@ -1242,7 +1242,12 @@ impl MathView {
                     ui.paragraph(Rect::new(cp.x, fbox.bottom() + 10.0, cp.w, (cp.bottom() - fbox.bottom() - 32.0).max(20.0)), lesson_text, 12.0, Font::Regular, t.ink2);
 
                     // Footer AI usage tag.
-                    ui.label(ui.at(cp, 0.0, cp.w, cp.bottom() - 16.0, 16.0), footer, 10.5, Font::Medium, accent);
+                    let learn = tr("Learn it from zero");
+                    let lw = (ui.text_width(&learn, 12.0, Font::Medium) + 22.0).min(cp.w * 0.6);
+                    if crate::views::course::player::learn_chip(ui, ui.at(cp, cp.w - lw, lw, cp.bottom() - 19.0, 22.0), &learn, accent) {
+                        crate::foundations::request(foundation(*p), crate::foundations::Evidence { view: "Math".into(), what: lesson_text.clone(), ..Default::default() });
+                    }
+                    ui.label(ui.at(cp, 0.0, cp.w - lw - 8.0, cp.bottom() - 16.0, 16.0), footer, 10.5, Font::Medium, accent);
                 }
 
                 y += row_h + 12.0;
@@ -1683,5 +1688,23 @@ mod tests {
         let r0 = eu[0].0.hypot(eu[0].1);
         let r1 = eu[120].0.hypot(eu[120].1);
         assert!(r1 > r0, "explicit Euler must drift outward");
+    }
+}
+
+/// The lesson from zero behind each paradigm.
+fn foundation(p: Paradigm) -> &'static str {
+    match p {
+        Paradigm::LinearAlgebra => "matrix-multiply",
+        Paradigm::Probability => "probability",
+        Paradigm::Calculus => "gradient-descent",
+        Paradigm::Information => "entropy",
+        Paradigm::Numerics => "rounding",
+        Paradigm::Signal => "fourier-waves",
+        Paradigm::Geometry => "distance-similarity",
+        Paradigm::Graphs => "graphs",
+        Paradigm::Dynamics => "recurrence",
+        Paradigm::Mechanics | Paradigm::Fluids => "derivative",
+        Paradigm::Thermo => "softmax",
+        Paradigm::Symmetry => "convolution",
     }
 }

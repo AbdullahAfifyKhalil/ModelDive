@@ -383,6 +383,8 @@ pub(super) fn find_id(tokens: &[String], word: &str) -> Option<usize> {
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub(super) enum Pic {
+    /// The question at the end of a lesson.
+    Check,
     File,
     Stack,
     Tokens,

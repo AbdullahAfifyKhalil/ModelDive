@@ -113,6 +113,7 @@ pub fn with_values(n: &Node, names: &[String], values: &[f32]) -> Node {
             let is_number = |x: &Node| match x {
                 Node::Sym(..) | Node::Atom(_, Kind::Num) => true,
                 Node::Scripts(b, ..) => matches!(**b, Node::Sym(..) | Node::Delim(..)),
+                Node::Delim(_, x, _) => matches!(**x, Node::Sym(..)),
                 _ => false,
             };
             // Names written as two items, like `x1`, are joined first.
@@ -362,45 +363,15 @@ impl Player {
         let qs = if small { 16.0 } else { 20.0 };
         let qh = ui.paragraph_height(w, &ask, qs, Font::Bold);
         let pad = if small { 7.0 } else { 11.0 };
-        // Every card has room for its answer; the chosen one also for its explanation.
         let texts: Vec<(String, String)> = q.answers.iter().map(|a| (tr_dyn(a.0), tr_dyn(a.1))).collect();
-        let hs: Vec<f32> = texts.iter().enumerate().map(|(i, t)| ui.paragraph_height(w - 60.0, &t.0, 15.0, Font::Medium) + if self.answer == Some(i) { ui.paragraph_height(w - 60.0, &t.1, 13.5, Font::Regular) + 2.0 } else { 0.0 } + 2.0 * pad).collect();
+        let hs = card_heights(ui, w, &texts, self.answer, pad);
         let total = qh + 14.0 + hs.iter().sum::<f32>() + 2.0 * 8.0;
         let mut y = r.y + ((r.h - total) / 2.0).max(0.0);
         for (i, l) in ui.text.wrap(&ask, w, qs, Font::Bold, ui.canvas.scale).iter().enumerate() {
             ui.label_center(Rect::new(x, y + i as f32 * qs * 1.5, w, qs * 1.5), l, qs, Font::Bold, c(INK));
         }
         y += qh + 14.0;
-        for (i, (answer, why)) in texts.iter().enumerate() {
-            let card = Rect::new(x, y, w, hs[i]);
-            let on = self.answer == Some(i);
-            let right = i == q.right;
-            let col = if on { c(if right { TEAL } else { ORANGE }) } else { c(INK) };
-            let hot = ui.hover(card);
-            ui.canvas.fill_round_rect(card, 10.0, col.with_alpha(if on { 0.16 } else if hot { 0.10 } else { 0.05 }));
-            ui.canvas.stroke_round_rect(card, 10.0, 1.2, col.with_alpha(if on { 0.8 } else { 0.18 }));
-            let badge = ui.at(card, 14.0, 24.0, y + pad, 24.0);
-            let (bx, by) = (badge.x + 12.0, badge.y + 11.0);
-            ui.canvas.stroke_circle(bx, by, 11.0, 1.5, col.with_alpha(0.7));
-            if on && right {
-                ui.canvas.polyline(&[(bx - 5.0, by), (bx - 1.0, by + 4.5), (bx + 6.0, by - 5.0)], 2.2, col);
-            } else {
-                ui.label_center(Rect::new(bx - 11.0, by - 11.0, 22.0, 22.0), ["A", "B", "C"][i], 12.0, Font::Bold, col);
-            }
-            let tx = ui.at(card, 48.0, w - 60.0, y + pad, card.h);
-            let h = ui.paragraph(tx, answer, 15.0, Font::Medium, c(INK));
-            if on {
-                ui.paragraph(Rect::new(tx.x, tx.y + h + 2.0, tx.w, card.h), why, 13.5, Font::Regular, col.mix(c(INK), 0.35));
-            }
-            if hot {
-                ui.set_cursor(Cursor::Hand);
-            }
-            modeldive_ui::audit::record("answer", answer);
-            if ui.clicked(card) | ui.a11y_control(modeldive_ui::a11y::Role::Button, card, answer, on) {
-                self.answer = Some(i);
-            }
-            y += hs[i] + 8.0;
-        }
+        answer_cards(ui, x, y, w, &texts, q.right, pad, &mut self.answer);
     }
 
     /// The formula, then the same formula with the numbers flying in.
@@ -657,4 +628,57 @@ pub fn thumb(ui: &mut Ui, lesson: &'static Lesson, r: Rect, t: Option<f32>) {
     s.thumb = true;
     (lesson.pic)(&mut s);
     ui.canvas.pop_clip();
+}
+
+/// Every card has room for its answer; the chosen one also for its explanation.
+pub fn card_heights(ui: &mut Ui, w: f32, texts: &[(String, String)], chosen: Option<usize>, pad: f32) -> Vec<f32> {
+    texts.iter().enumerate().map(|(i, t)| (ui.paragraph_height(w - 60.0, &t.0, 15.0, Font::Medium) + if chosen == Some(i) { ui.paragraph_height(w - 60.0, &t.1, 13.5, Font::Regular) + 2.0 } else { 0.0 }).max(22.0) + 2.0 * pad).collect()
+}
+
+/// The answers of a question, with the explanation under the chosen one. Returns the bottom.
+pub fn answer_cards(ui: &mut Ui, x: f32, y: f32, w: f32, texts: &[(String, String)], right: usize, pad: f32, chosen: &mut Option<usize>) -> f32 {
+    let hs = card_heights(ui, w, texts, *chosen, pad);
+    let mut y = y;
+    for (i, (answer, why)) in texts.iter().enumerate() {
+        let card = Rect::new(x, y, w, hs[i]);
+        let on = *chosen == Some(i);
+        let good = i == right;
+        let col = if on { c(if good { TEAL } else { ORANGE }) } else { c(INK) };
+        let hot = ui.hover(card);
+        ui.canvas.fill_round_rect(card, 10.0, col.with_alpha(if on { 0.16 } else if hot { 0.10 } else { 0.05 }));
+        ui.canvas.stroke_round_rect(card, 10.0, 1.2, col.with_alpha(if on { 0.8 } else { 0.18 }));
+        let badge = ui.at(card, 14.0, 24.0, y + pad, 24.0);
+        let (bx, by) = (badge.x + 12.0, badge.y + 11.0);
+        ui.canvas.stroke_circle(bx, by, 11.0, 1.5, col.with_alpha(0.7));
+        if on && good {
+            ui.canvas.polyline(&[(bx - 5.0, by), (bx - 1.0, by + 4.5), (bx + 6.0, by - 5.0)], 2.2, col);
+        } else {
+            ui.label_center(Rect::new(bx - 11.0, by - 11.0, 22.0, 22.0), ["A", "B", "C"][i.min(2)], 12.0, Font::Bold, col);
+        }
+        let tx = ui.at(card, 48.0, w - 60.0, y + pad, card.h);
+        let h = ui.paragraph(tx, answer, 15.0, Font::Medium, c(INK));
+        if on {
+            ui.paragraph(Rect::new(tx.x, tx.y + h + 2.0, tx.w, card.h), why, 13.5, Font::Regular, col.mix(c(INK), 0.35));
+        }
+        if hot {
+            ui.set_cursor(Cursor::Hand);
+        }
+        modeldive_ui::audit::record("answer", answer);
+        if ui.clicked(card) | ui.a11y_control(modeldive_ui::a11y::Role::Button, card, answer, on) {
+            *chosen = Some(i);
+        }
+        y += hs[i] + 8.0;
+    }
+    y
+}
+
+/// A small button that leads to a lesson, in the stage's colours. True when pressed.
+pub fn learn_chip(ui: &mut Ui, r: Rect, label: &str, col: modeldive_ui::Color) -> bool {
+    let hot = ui.hover(r);
+    ui.canvas.fill_round_rect(r, r.h / 2.0, col.with_alpha(if hot { 0.28 } else { 0.14 }));
+    ui.label_center(r, label, 12.0, Font::Medium, col);
+    if hot {
+        ui.set_cursor(Cursor::Hand);
+    }
+    ui.clicked(r) | ui.a11y_control(modeldive_ui::a11y::Role::Button, r, label, false)
 }

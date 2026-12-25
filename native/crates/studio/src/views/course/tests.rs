@@ -130,6 +130,10 @@ fn lessons_are_whole() {
             assert_eq!(l.chapter, MATHS);
         }
     }
+    for l in all().filter(|l| l.view == "Algorithms") {
+        let r = RUNS.iter().find(|r| r.0 == l.id).unwrap_or_else(|| panic!("{}: which algorithm", l.id));
+        assert!(crate::algos::lookup(r.1).is_some(), "no algorithm {}", r.1);
+    }
     for i in 0..CHAPTERS.len() {
         assert!(all().any(|l| l.chapter == i));
     }
@@ -224,7 +228,7 @@ fn the_sums_are_right() {
     assert_eq!(d.len(), 11);
     assert!((d[5] - 6.0 / 36.0).abs() < 1e-6);
     // The strongest layers rebuild the picture better and better.
-    let pic = pics_ai::digit(18);
+    let pic = pics_ai::digit(30);
     let kept: Vec<f32> = (1..=8).map(|k| pics_math::layers_of(&pic, k).1).collect();
     assert!(kept.windows(2).all(|w| w[1] >= w[0] - 1e-3) && kept[7] > 0.95, "{kept:?}");
     // A price on weights: worse on known points, better on new ones than none at all.

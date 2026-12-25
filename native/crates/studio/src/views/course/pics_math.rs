@@ -319,7 +319,7 @@ pub fn svd(s: &mut Stage) {
         }
         return;
     }
-    let d = digit(18);
+    let d = digit(30);
     let k = if s.hands { 1 + s.pick(0, 1, &tr("Layers used"), &n0(s.v[0] + 1.0), 7) } else { 1 + ((s.t / 1.3) as usize).min(5) };
     let (out, kept) = layers_of(&d, k);
     s.heat(40.0, 45.0, 11.5, 16, &d, INK);
@@ -497,16 +497,16 @@ pub fn probability(s: &mut Stage) {
 
 pub fn bayes(s: &mut Stage) {
     let prev = if s.hands { s.slider(0, 1, &tr("Ill people"), &format!("{}%", n0(s.v[0])), 1.0, 50.0).round() / 100.0 } else { 0.01 };
-    let n = 400usize;
+    let n = 1000usize;
     let ill = (prev * n as f32).round() as usize;
     let (hit, false_alarm) = ((ill as f32 * 0.9).round() as usize, ((n - ill) as f32 * 0.09).round() as usize);
     for i in 0..n {
-        let (x, y) = (45.0 + (i % 25) as f32 * 13.4, 30.0 + (i / 25) as f32 * 14.4);
+        let (x, y) = (42.0 + (i % 40) as f32 * 8.8, 34.0 + (i / 40) as f32 * 9.6);
         let is_ill = i < ill;
         let alarm = if is_ill { i < hit } else { i - ill < false_alarm };
-        s.dot(x, y, 4.4, if is_ill { c(PINK) } else { dim(TEAL, 0.55) });
+        s.dot(x, y, 2.9, if is_ill { c(PINK) } else { dim(TEAL, 0.55) });
         if alarm && (s.n > 0 || s.hands || s.t > 1.5) {
-            s.ring(x, y, 6.2, 1.5, dim(GOLD, s.on(1.5, 0.6)));
+            s.ring(x, y, 4.0, 1.2, dim(GOLD, s.on(1.5, 0.6)));
         }
     }
     let p = 0.9 * prev / (0.9 * prev + 0.09 * (1.0 - prev));
@@ -514,11 +514,12 @@ pub fn bayes(s: &mut Stage) {
     for (i, (w, v, col)) in [(mark("ill"), ill, PINK), (mark("healthy"), n - ill, TEAL), (mark("alarm"), hit + false_alarm, GOLD)].iter().enumerate() {
         s.dot(420.0, 45.0 + i as f32 * 34.0, 6.0, c(*col));
         s.left(436.0, 45.0 + i as f32 * 34.0, 120.0, &tr(w), 15.0, c(INK));
-        s.mono(590.0, 45.0 + i as f32 * 34.0, 50.0, &v.to_string(), 16.0, dim(*col, a));
+        s.mono(586.0, 45.0 + i as f32 * 34.0, 56.0, &v.to_string(), 16.0, dim(*col, a));
     }
     if s.n > 0 || s.hands {
         s.txt(510.0, 170.0, 220.0, &tr("chance to be ill after an alarm"), 14.0, c(MUTED));
         s.mono(510.0, 224.0, 200.0, &pct(p), 40.0, dim(GOLD, s.on(1.4, 0.6)));
+        s.mono(510.0, 262.0, 200.0, &format!("{} / {}", hit, hit + false_alarm), 15.0, dim(MUTED, s.on(1.4, 0.6)));
     }
     s.result = trf("Alarm: {} chance to be ill", &[&pct(p)]);
 }
@@ -1229,13 +1230,15 @@ pub fn align(s: &mut Stage) {
     let cw = 31.0;
     let at = |i: usize| 41.0 + i as f32 * cw;
     if s.n == 0 && !s.hands {
-        let rows: [(&str, &str, u32); 3] = [("DNA", "ATGGCATTCGAC", TEAL), ("RNA", "AUGGCAUUCGAC", ORANGE), (mark("protein"), "MAFDKLWQESGT", PINK)];
+        let rows: [(&str, &str, u32); 3] = [("DNA", "ATGGCATTCGAC", TEAL), ("RNA", "AUGGCAUUCGAC", ORANGE), (mark("protein"), "MAFD", PINK)];
         for (r, (w, text, col)) in rows.iter().enumerate() {
             let y = 45.0 + r as f32 * 80.0;
             s.txt(75.0, y + 20.0, 116.0, &if r == 2 { tr(w) } else { w.to_string() }, 17.0, c(*col));
             for (i, b) in text.chars().enumerate() {
                 let a = s.on(0.5 * r as f32 + 0.06 * i as f32, 0.3);
-                s.cell(145.0 + i as f32 * 39.0, y, 39.0, 42.0, &b.to_string(), if r == 0 { hue(b) } else { *col }, 1.8 * a);
+                // Three letters make one building block.
+                let w = if r == 2 { 117.0 } else { 39.0 };
+                s.cell(145.0 + i as f32 * w, y, w, 42.0, &b.to_string(), if r == 0 { hue(b) } else { *col }, 1.8 * a);
             }
         }
         return;

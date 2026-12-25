@@ -238,6 +238,7 @@ pub(super) fn draw_pic(ui: &mut Ui, r: Rect, pic: Pic, t: f32, f: &Facts, m: Opt
     }
     match pic {
         Pic::Probs => pic_weights(ui, r, t),
+        Pic::Check => {}
         Pic::File => pic_file(ui, r, t, f),
         Pic::Stack => pic_stack(ui, r, t, f),
         Pic::Tokens => pic_tokens(ui, r, t, f),

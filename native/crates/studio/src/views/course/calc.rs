@@ -159,10 +159,11 @@ pub fn walk(rate: f32, n: usize) -> Vec<f32> {
 /// A picture run through a 3 × 3 filter (no padding), 0..1 by size of the response.
 pub fn filter(px: &[f32], side: usize, k: &[f32; 9]) -> Vec<f32> {
     let n = side - 2;
+    let scale = (k.iter().map(|v| v.abs()).sum::<f32>() / 3.0).max(1.0);
     (0..n * n)
         .map(|i| {
             let (r, q) = (i / n, i % n);
-            (0..9).map(|j| px[(r + j / 3) * side + q + j % 3] * k[j]).sum::<f32>().abs().min(1.0)
+            ((0..9).map(|j| px[(r + j / 3) * side + q + j % 3] * k[j]).sum::<f32>().abs() / scale).min(1.0)
         })
         .collect()
 }

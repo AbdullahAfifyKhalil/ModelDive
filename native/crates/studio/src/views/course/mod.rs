@@ -77,11 +77,35 @@ pub fn follow(ctx: &mut Ctx) {
     }
 }
 
+/// What the Algorithms view shows for a lesson that ends there.
+pub const RUNS: &[(&str, &str)] = &[
+    ("learning", "gradient-descent-regression"),
+    ("line", "linear-regression"),
+    ("classify", "logistic-regression"),
+    ("neighbours", "knn"),
+    ("trees", "decision-tree"),
+    ("clusters", "k-means"),
+    ("reward", "q-learning"),
+    ("pixels", "gaussian-blur"),
+    ("filters", "sobel"),
+    ("cnn", "canny"),
+    ("sound", "fft"),
+    ("speech", "dft"),
+    ("recommend", "cosine-tfidf"),
+    ("rag", "bm25-ranking"),
+    ("forecast", "gaussian-process-reg"),
+    ("graph-ai", "pagerank"),
+    ("recurrence", "ema"),
+    ("fourier-waves", "fft"),
+    ("convolution", "convolution"),
+];
+
 /// Go to a lesson's view, with the built-in demo model when it needs one and none fits.
 fn see(ctx: &mut Ctx, l: &Lesson) {
     let fits = !l.model || (ctx.model.is_some() && (ctx.views_here.is_empty() || ctx.views_here.contains(&l.view)));
     if fits {
-        ctx.open_in(l.view, Default::default());
+        let action = RUNS.iter().find(|r| r.0 == l.id).map(|r| ("select".to_string(), modeldive_core::obj! { "id" => r.1 }));
+        ctx.open_in(l.view, crate::workspace::Target { action, ..Default::default() });
     } else {
         PENDING.with(|p| p.set(Some(l.view)));
         ctx.opening = Some(crate::open_demo());

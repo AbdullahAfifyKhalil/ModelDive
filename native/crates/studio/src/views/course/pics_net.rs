@@ -202,7 +202,7 @@ pub fn backprop(s: &mut Stage) {
         return;
     }
     for (i, (from, to)) in [(560.0, 400.0), (400.0, 317.0), (317.0, 152.0)].iter().enumerate() {
-        s.curve((*from, 172.0), (*to, 172.0), 0.28, s.on(0.6 + 0.9 * i as f32, 0.8), 2.2, dim(PINK, 0.8));
+        s.curve((*from, 172.0), (*to, 172.0), -0.28, s.on(0.6 + 0.9 * i as f32, 0.8), 2.2, dim(PINK, 0.8));
     }
     if s.n == 2 || s.hands {
         let m = g1.abs().max(g2.abs()).max(1e-3);
@@ -227,7 +227,7 @@ pub const KERNELS: [(&str, [f32; 9]); 3] = [
 
 /// The picture, the window sliding over it, and the map it writes.
 pub fn sliding(s: &mut Stage, which: usize, upto: usize, numbers: bool) {
-    let d = digit(18);
+    let d = digit(30);
     let k = &KERNELS[which].1;
     let out = calc::filter(&d, 16, k);
     s.heat(30.0, 36.0, 14.0, 16, &d, INK);
@@ -255,7 +255,7 @@ pub fn filters(s: &mut Stage) {
         let i = s.v[0].round().clamp(0.0, 2.0) as usize;
         let i = s.pick(0, 1, &tr("Filter"), &tr(KERNELS[i].0), 2);
         sliding(s, i, 196, true);
-        let m = calc::filter(&digit(18), 16, &KERNELS[i].1);
+        let m = calc::filter(&digit(30), 16, &KERNELS[i].1);
         s.result = trf("{} of {} places light up", &[&m.iter().filter(|v| **v > 0.5).count(), &196]);
         return;
     }
@@ -267,7 +267,7 @@ pub fn filters(s: &mut Stage) {
 }
 
 pub fn cnn(s: &mut Stage) {
-    let d = digit(18);
+    let d = digit(30);
     if s.hands {
         let l = s.pick(0, 1, &tr("Layers of 3 × 3"), &n0(s.v[0]), 6);
         let side = 1 + 2 * l;
@@ -295,8 +295,11 @@ pub fn cnn(s: &mut Stage) {
     let b = s.on(if s.n == 0 { 1.6 } else { 0.8 }, 0.6);
     // Both maps joined and pooled once more.
     let join: Vec<f32> = maps[1].0.iter().zip(&maps[2].0).map(|(p, q)| p.max(*q)).collect();
+    let mean: Vec<f32> = (0..9).map(|i| (0..4).map(|j| join[(i / 3 * 2 + j / 2) * 7 + i % 3 * 2 + j % 2]).sum::<f32>() / 4.0).collect();
+    let top = mean.iter().fold(1e-3f32, |a, b| a.max(*b));
+    let shapes: Vec<f32> = mean.iter().map(|v| (v / top).powi(2)).collect();
     s.arrow((348.0, 150.0), (386.0, 150.0), b, 1.8, white(0.45 * b));
-    s.heat(394.0, 115.0, 23.0, 3, &calc::pool(&join, 7), if b > 0.5 { GOLD } else { PANEL });
+    s.heat(394.0, 115.0, 23.0, 3, &shapes, if b > 0.5 { GOLD } else { PANEL });
     s.txt(428.0, 205.0, 110.0, &tr("shapes"), 14.0, dim(GOLD, b));
     if s.n == 2 {
         let k = s.on(1.4, 0.8);
@@ -621,7 +624,7 @@ pub fn next_word(s: &mut Stage) {
             s.v[0] = s.v[0].max(0.0) * 4.0 + i as f32 + 1.0;
         }
     }
-    s.result = if picks.len() >= 9 { tr("That is a whole story. Go on, or start again.") } else { trf("{} words so far", &[&line.len()]) };
+    s.result = if picks.len() >= 9 { tr("That is a whole story. Go on, or start again.") } else { trf("Words so far: {}", &[&line.len()]) };
 }
 
 pub const SCORES: [(&str, f32); 6] = [(mark("blue"), 3.2), (mark("clear"), 2.3), (mark("grey"), 1.9), (mark("dark"), 1.2), (mark("falling"), 0.1), (mark("cheese"), -1.4)];

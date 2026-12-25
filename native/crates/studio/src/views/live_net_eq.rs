@@ -44,15 +44,44 @@ impl LiveNet {
     }
 
     /// Trees, linear models and support vector machines, for the row on screen.
-    pub(super) fn classical_equations(&mut self, ui: &mut Ui, ctx: &mut Ctx, net: &Network, r: Rect) {
+    pub(super) fn classical_equations(&mut self, ui: &mut Ui, ctx: &mut Ctx, net: &Arc<Network>, r: Rect) {
         let (classes, row, bits) = self.ml.now();
+        if self.ml.many_steps() {
+            // Several parts one after another: a card for each, from a run on this row.
+            let Some((input, x)) = self.ml.feed(net) else { return };
+            let (parts, part) = (self.ml.items().div_ceil(nets::PART).max(1), ctx.eq.picks[0]);
+            let mut knobs = Vec::new();
+            if parts > 1 {
+                knobs.push(Knob { name: tr("part"), options: (0..parts).map(|p| (p + 1).to_string()).collect(), value: part.min(parts - 1) });
+            }
+            let o = Opts { view: "Live network", knobs, status: trf("row {}", &[&(row + 1)]), live: false, action: "equations" };
+            let ev = ctx.eq.show(ui, r, "classic", format!("{:p}:{part}:{bits:x}", net), &o, || {
+                let net = net.clone();
+                Box::new(move || {
+                    let mut values: HashMap<String, Arc<Tensor>> = HashMap::from([(input.clone(), Arc::new(x.clone()))]);
+                    net.run(vec![(input, x)], &mut |s| {
+                        if let Some(o) = s.node.outputs.first() {
+                            values.insert(o.clone(), Arc::new(s.output.clone()));
+                        }
+                        modeldive_engine::graph::Flow::Continue
+                    })
+                    .map_err(|e| e.0)?;
+                    Ok(nets::stages(&nets::Run { net, values, traces: HashMap::new(), step: None, part }).0)
+                })
+            });
+            for e in ev {
+                let crate::views::eqflow::Event::Knob(_, k) = e;
+                ctx.eq.picks[0] = k;
+            }
+            return;
+        }
         let class = ctx.eq.picks[1].min(classes.saturating_sub(1));
         let mut knobs = Vec::new();
         if classes > 1 {
             knobs.push(Knob { name: tr("class"), options: (0..classes).map(|k| LiveNet::label(net, k)).collect(), value: class });
         }
         let o = Opts { view: "Live network", knobs, status: trf("row {}", &[&(row + 1)]), live: false, action: "equations" };
-        let key = format!("{}:{class}:{bits:x}", net as *const Network as usize);
+        let key = format!("{}:{class}:{bits:x}", Arc::as_ptr(net) as usize);
         let ml = &self.ml;
         let ev = ctx.eq.show(ui, r, "classic", key, &o, || {
             let v = ml.view(net);
@@ -127,7 +156,7 @@ pub(super) fn classic(v: &MlView, class: usize) -> Vec<Stage> {
                     .calc(move |c, k| Some(crate::views::eqflow::build::with_bias(crate::views::eqflow::build::dot("w", "x", w.get(c * n..(c + 1) * n)?, &x, k), b.get(c).copied()))),
             );
         }
-        Kind::Svm => {
+        Kind::Svm | Kind::Steps => {
             out.push(
                 Stage::new("svm", &g, tr("Compare with the examples it kept"), tr("The model compares the row with a few training rows it remembers, its support vectors, and adds up their weighted votes."), "s = \\sum_i \\alpha_i\\, K(x_i, x) + b", "distance-similarity")
                     .input(row())
@@ -142,7 +171,7 @@ pub(super) fn classic(v: &MlView, class: usize) -> Vec<Stage> {
     let raw: Vec<f32> = match &v.kind {
         Kind::Trees { classes, .. } => (0..*classes).map(|c| v.contrib.iter().map(|t| t.get(c).copied().unwrap_or(0.0)).sum()).collect(),
         Kind::Linear { .. } => out.last().map(|s| s.output.data.as_ref().clone()).unwrap_or_default(),
-        Kind::Svm => return out,
+        Kind::Svm | Kind::Steps => return out,
     };
     if result.1.len() < 2 {
         let ans = result.1.first().copied().unwrap_or(f32::NAN);

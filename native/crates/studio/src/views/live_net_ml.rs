@@ -160,11 +160,19 @@ pub(super) struct MlView {
 }
 
 impl MlState {
+    /// Is the model several calculations in a row, with none of the simple pictures?
+    pub(super) fn many_steps(&self) -> bool {
+        matches!(self.kind, Some(Kind::Steps | Kind::Svm))
+    }
+    /// The network's input with this row's values.
+    pub(super) fn feed(&self, net: &Network) -> Option<(String, Tensor)> {
+        (self.features > 0).then(|| (net.inputs.first().map(|p| p.name.clone()).unwrap_or_default(), Tensor::new(vec![1, self.features], self.values.clone())))
+    }
     /// (classes, row, a fingerprint of the values the model reads).
     pub(super) fn now(&self) -> (usize, usize, u64) {
         use std::hash::{Hash, Hasher};
         let mut h = std::collections::hash_map::DefaultHasher::new();
-        self.fed.iter().for_each(|v| v.to_bits().hash(&mut h));
+        self.fed.iter().chain(&self.values).for_each(|v| v.to_bits().hash(&mut h));
         let classes = match &self.kind {
             Some(Kind::Trees { classes, .. } | Kind::Linear { classes, .. }) => *classes,
             _ => 1,
@@ -474,7 +482,7 @@ fn pixel_of(col: Color) -> u32 {
 
 impl LiveNet {
     /// The classical-model stage: row editor on top, then the style's panels.
-    pub(super) fn classical(&mut self, ui: &mut Ui, ctx: &mut Ctx, net: &Network, body: Rect) {
+    pub(super) fn classical(&mut self, ui: &mut Ui, ctx: &mut Ctx, net: &std::sync::Arc<Network>, body: Rect) {
         self.ml.prepare(net);
         if self.ml.gain.is_none() {
             let g: Vec<f32> = ctx.model.as_ref().map(|m| m.source.extras()).and_then(|e| e.get("feature_gain").and_then(|g| g.as_array()).map(|a| a.iter().filter_map(|v| v.as_f64()).map(|v| v as f32).collect())).unwrap_or_default();

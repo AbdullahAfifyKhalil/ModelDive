@@ -41,7 +41,7 @@ fn every_algorithm_has_cards_that_add_up() {
     println!("all: {total:?}\nown: {}\ncost only: {}", own.join(" "), cost.join(" "));
     assert!(wrong.is_empty(), "{} wrong:\n{}", wrong.len(), wrong.join("\n"));
     // Those with an equation of their own keep it.
-    for id in ["levenshtein", "lcs", "needleman-wunsch", "smith-waterman", "bio.needleman_wunsch", "bio.smith_waterman", "floyd-warshall", "knapsack-01", "matrix-chain", "pagerank", "euclid-gcd", "integer-sqrt", "newton", "bisection", "euler-method", "horner", "dft", "pascal-binomial", "catalan-dp", "fibonacci-memo", "kadane", "game-of-life", "k-means", "monte-carlo-pi", "fenwick-tree", "binary-search", "gray-code", "lamport-clocks", "huffman", "bellman-ford", "dijkstra", "bfs"] {
+    for id in ["levenshtein", "lcs", "needleman-wunsch", "smith-waterman", "bio.needleman_wunsch", "bio.smith_waterman", "floyd-warshall", "knapsack-01", "matrix-chain", "pagerank", "euclid-gcd", "integer-sqrt", "newton", "bisection", "euler-method", "horner", "dft", "pascal-binomial", "catalan-dp", "fibonacci-memo", "kadane", "game-of-life", "k-means", "monte-carlo-pi", "fenwick-tree", "binary-search", "gray-code", "lamport-clocks", "huffman", "bellman-ford", "dijkstra", "bfs", "rsa-toy", "diffie-hellman-toy", "elgamal-toy", "mod-inverse", "crt", "josephus", "luhn", "tower-of-hanoi", "option-greeks"] {
         assert!(own.iter().any(|o| o == id), "{id} lost its own equation");
     }
 }

@@ -118,3 +118,40 @@ fn network_cards_hold_the_runs_numbers() {
         assert!(w * 10 >= a * 8, "{name}: {w} of {a}, not {ops:?}");
     }
 }
+
+/// Every scikit-learn estimator of the engine's own test set, on its first row.
+#[test]
+fn classic_model_cards_hold_the_runs_numbers() {
+    let dir = here("../engine/tests/fixtures/classic");
+    let mut files: Vec<PathBuf> = std::fs::read_dir(&dir).unwrap().map(|f| f.unwrap().path()).filter(|p| p.extension().is_some_and(|e| e != "json")).collect();
+    files.sort();
+    let (mut n, mut worked, mut all, mut without) = (0, 0, 0, HashMap::<String, usize>::new());
+    for f in &files {
+        let Ok(net) = Network::open(f) else { continue };
+        let want = modeldive_core::Json::parse(&std::fs::read_to_string(f.with_extension("json")).unwrap()).unwrap();
+        let Some(row) = want.get("rows").and_then(|r| r.as_array()).and_then(|r| r.first()).and_then(|r| r.as_array()) else { continue };
+        let row: Vec<f32> = row.iter().filter_map(|v| v.as_f64()).map(|v| v as f32).collect();
+        let x = modeldive_engine::graph::Tensor::new(vec![1, row.len()], row);
+        let Some(input) = net.inputs.first().map(|i| i.name.clone()) else { continue };
+        let mut values: HashMap<String, _> = HashMap::from([(input.clone(), Arc::new(x.clone()))]);
+        let ran = net.run(vec![(input, x)], &mut |s| {
+            if let Some(o) = s.node.outputs.first() {
+                values.insert(o.clone(), Arc::new(s.output.clone()));
+            }
+            Flow::Continue
+        });
+        if ran.is_err() {
+            continue;
+        }
+        let (s, _) = nets::stages(&nets::Run { net: Arc::new(net), values, traces: HashMap::new(), step: None, part: 0 });
+        eqflow::audit(&s).unwrap_or_else(|e| panic!("{}: {e}", f.display()));
+        let (w, a) = nets::worked(&s);
+        n += 1;
+        worked += w;
+        all += a;
+        s.iter().filter(|s| s.calc.is_none()).for_each(|s| *without.entry(s.group.rsplit("· ").next().unwrap_or("").to_string()).or_default() += 1);
+    }
+    println!("{n} classic models, {worked} of {all} cards worked out; not: {without:?}");
+    assert!(n >= 60, "only {n} ran");
+    assert!(worked * 10 >= all * 8, "{worked} of {all}");
+}

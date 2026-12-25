@@ -44,7 +44,7 @@ pub fn stages(now: &Now) -> Vec<Stage> {
         "lamport-clocks" => out.extend(clock(now)),
         "huffman" => out.extend(huffman(now)),
         "bellman-ford" | "dijkstra" | "spfa" | "bfs" => out.extend(relax(now, id == "bfs")),
-        _ => {}
+        _ => out.extend(super::algos_more::stages(now)),
     }
     out
 }
@@ -209,7 +209,7 @@ fn rank(now: &Now) -> Option<Stage> {
 }
 
 /// One pair of numbers in, one number out.
-fn small(now: &Now, id: &str, title: String, plain: String, formula: &str, idea: &'static str, ins: Vec<(&str, String, f64)>, out: (&str, String, f64), e: Ex) -> Stage {
+pub(super) fn small(now: &Now, id: &str, title: String, plain: String, formula: &str, idea: &'static str, ins: Vec<(&str, String, f64)>, out: (&str, String, f64), e: Ex) -> Stage {
     let mut s = card(now, id, title, plain, formula, idea);
     for (t, l, v) in ins {
         s = s.input(Vals::one(t, l, v as f32));
@@ -488,7 +488,9 @@ fn relax(now: &Now, hops: bool) -> Option<Stage> {
     let ends = |e: &(usize, usize, f64)| if g.directed { vec![(e.0, e.1, e.2)] } else { vec![(e.0, e.1, e.2), (e.1, e.0, e.2)] };
     let fits = |v: usize| g.edges.iter().flat_map(ends).map(|(u, t, w)| (u, t, if hops { 1.0 } else { w })).find(|&(u, t, w)| t == v && node[u].is_finite() && (node[u] + w - node[v]).abs() < 1e-9 && (hi.is_empty() || hi.contains(&u)));
     let v = (0..node.len()).find(|&v| old[v] != node[v] && fits(v).is_some()).or_else(|| hi.first().copied().filter(|v| old.get(*v).is_some_and(|o| *o == node[*v])));
-    let v = v?;
+    // A round over all edges can improve the neighbour again afterwards: any edge that fits.
+    let any = |v: usize| g.edges.iter().flat_map(ends).any(|(u, t, w)| t == v && node[u].is_finite() && (node[u] + if hops { 1.0 } else { w } - node[v]).abs() < 1e-9);
+    let v = v.or_else(|| (0..node.len()).find(|&v| old[v] != node[v] && any(v))).or_else(|| if hi.is_empty() { (0..node.len()).rev().find(|&v| any(v)) } else { None })?;
     let (u, _, w) = g.edges.iter().flat_map(ends).map(|(u, t, w)| (u, t, if hops { 1.0 } else { w })).find(|&(u, t, w)| t == v && node[u].is_finite() && (node[u] + w - node[v]).abs() < 1e-9)?;
     let (d, before) = (node.clone(), old[v]);
     let names = node_names(node.len());

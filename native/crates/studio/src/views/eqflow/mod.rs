@@ -24,6 +24,7 @@ use crate::foundations::{self, Evidence};
 use crate::lang::{mark, tr, trf};
 
 pub mod algos;
+mod algos_more;
 mod algos_own;
 mod algos_shape;
 pub mod bio;
@@ -36,6 +37,7 @@ pub mod families3;
 pub mod families4;
 pub mod lm;
 pub mod nets;
+mod nets_more;
 mod pics;
 pub mod pane;
 

@@ -65,12 +65,22 @@ fn unary(op: &str) -> Option<Fun> {
         "Neg" => ("-", f1!(|x| -x)),
         "Erf" => ("\\operatorname{erf}", f1!(|x| modeldive_engine::ops::erf(x as f32) as f64)),
         "Sin" => ("\\sin", f1!(f64::sin)),
+        "Tan" => ("\\tan", f1!(f64::tan)),
+        "Atan" => ("\\arctan", f1!(f64::atan)),
+        "Floor" => ("\\operatorname{floor}", f1!(f64::floor)),
+        "Ceil" => ("\\operatorname{ceil}", f1!(f64::ceil)),
+        "Round" => ("\\operatorname{round}", f1!(f64::round_ties_even)),
+        "Sign" => ("\\operatorname{sign}", f1!(|x| if x == 0.0 { 0.0 } else { x.signum() })),
+        "Reciprocal" => ("\\operatorname{inverse}", f1!(|x| 1.0 / x)),
+        "HardSigmoid" => ("\\operatorname{HardSigmoid}", f1!(|x| (0.2 * x + 0.5).clamp(0.0, 1.0))),
+        "Selu" => ("\\operatorname{SELU}", f1!(|x| 1.0507009873554805 * if x > 0.0 { x } else { 1.6732632423543772 * x.exp_m1() })),
+        "Not" => ("\\operatorname{not}", f1!(|x| (x == 0.0) as u8 as f64)),
         "Cos" => ("\\cos", f1!(f64::cos)),
         _ => return None,
     })
 }
 
-fn strides(s: &[usize]) -> Vec<usize> {
+pub(super) fn strides(s: &[usize]) -> Vec<usize> {
     let mut v = vec![1; s.len()];
     for i in (0..s.len().saturating_sub(1)).rev() {
         v[i] = v[i + 1] * s[i + 1];
@@ -79,13 +89,13 @@ fn strides(s: &[usize]) -> Vec<usize> {
 }
 
 /// Element `i` of a result of shape `out`, seen in a broadcast input of shape `own`.
-fn cast(own: &[usize], out: &[usize], i: usize) -> usize {
+pub(super) fn cast(own: &[usize], out: &[usize], i: usize) -> usize {
     let (so, sw) = (strides(out), strides(own));
     let lead = out.len().saturating_sub(own.len());
     (0..own.len()).map(|d| if own[d] == 1 { 0 } else { (i / so[d + lead]) % out[d + lead].max(1) * sw[d] }).sum()
 }
 
-fn place(shape: &[usize], i: usize) -> String {
+pub(super) fn place(shape: &[usize], i: usize) -> String {
     let s = strides(shape);
     // The batch of one says nothing.
     let from = (shape.len() > 1 && shape[0] == 1) as usize;
@@ -179,19 +189,19 @@ impl Taps {
 }
 
 /// Settings that hold for one node while its card is made.
-struct Card<'a> {
-    run: &'a Run,
+pub(super) struct Card<'a> {
+    pub(super) run: &'a Run,
     /// Tensor → (stage id, its values as they are there).
-    made: &'a HashMap<String, String>,
-    id: String,
-    group: String,
-    n: &'a Node,
-    y: Arc<Tensor>,
-    ys: Row,
+    pub(super) made: &'a HashMap<String, String>,
+    pub(super) id: String,
+    pub(super) group: String,
+    pub(super) n: &'a Node,
+    pub(super) y: Arc<Tensor>,
+    pub(super) ys: Row,
 }
 
 impl Card<'_> {
-    fn get(&self, k: usize) -> Option<Arc<Tensor>> {
+    pub(super) fn get(&self, k: usize) -> Option<Arc<Tensor>> {
         let name = self.n.inputs.get(k).filter(|s| !s.is_empty())?;
         self.run.values.get(name).or_else(|| self.run.net.weights.get(name)).cloned()
     }
@@ -199,7 +209,7 @@ impl Card<'_> {
         self.n.inputs.get(k).and_then(|i| self.made.get(i))
     }
     /// Input `k` in full.
-    fn whole(&self, k: usize, t: &Tensor, tex: &str) -> Vals {
+    pub(super) fn whole(&self, k: usize, t: &Tensor, tex: &str) -> Vals {
         let label = if self.n.inputs.get(k).is_some_and(|i| self.run.net.weights.contains_key(i)) { tr("learned numbers of the file") } else { tr("what comes in") };
         let v = Vals::new(tex, label, t.data.clone()).whole(t.shape.clone());
         match self.from(k) {
@@ -208,7 +218,7 @@ impl Card<'_> {
         }
     }
     /// The elements of input `k` that result i reads, as `f(i)` lists them.
-    fn parts(&self, k: usize, t: &Arc<Tensor>, tex: &str, label: String, f: impl Fn(usize) -> Vec<usize> + Send + Sync + Clone + 'static) -> Vals {
+    pub(super) fn parts(&self, k: usize, t: &Arc<Tensor>, tex: &str, label: String, f: impl Fn(usize) -> Vec<usize> + Send + Sync + Clone + 'static) -> Vals {
         let (d, g) = (t.clone(), f.clone());
         let n = f(largest(&self.ys)).len();
         let v = Vals::picked(tex, label, n, move |i| f(i).iter().map(|&j| d.data.get(j).copied().unwrap_or(f32::NAN)).collect()).whole(t.shape.clone());
@@ -217,7 +227,7 @@ impl Card<'_> {
             None => v,
         }
     }
-    fn stage(&self, title: String, plain: String, formula: &str, idea: &'static str, out: String) -> Stage {
+    pub(super) fn stage(&self, title: String, plain: String, formula: &str, idea: &'static str, out: String) -> Stage {
         let shape = self.y.shape.clone();
         let mut v = Vals::new("y", out, self.ys.clone()).whole(shape.clone());
         if self.ys.len() <= 256 {
@@ -642,7 +652,7 @@ impl Card<'_> {
             "ReduceMean" | "ReduceSum" | "ReduceMax" => self.reduce(),
             _ => self.unary(),
         };
-        s.filter(agrees).unwrap_or_else(|| self.plain())
+        s.filter(agrees).or_else(|| self.more().filter(agrees)).unwrap_or_else(|| self.plain())
     }
 }
 
@@ -834,6 +844,8 @@ pub fn count(net: &Network, held: impl Fn(usize) -> bool) -> usize {
 
 /// The cards of the part asked for, and how many parts there are.
 pub fn stages(run: &Run) -> (Vec<Stage>, usize) {
+    let filled = super::nets_more::complete(run);
+    let run = filled.as_ref().unwrap_or(run);
     let net = &run.net;
     let shown: Vec<usize> = (0..net.nodes.len())
         .filter(|&i| {
@@ -862,7 +874,8 @@ pub fn stages(run: &Run) -> (Vec<Stage>, usize) {
                 Some(v) => out.extend(v),
                 None => {
                     out.push(c.make());
-                    made.insert(o.clone(), id);
+                    // A classifier's card shows its scores, the second result.
+                    made.insert(if matches!(n.op.as_str(), "TreeEnsembleClassifier" | "LinearClassifier" | "SVMClassifier") { n.outputs.get(1).unwrap_or(o).clone() } else { o.clone() }, id);
                 }
             }
         } else if SAME.contains(&n.op.as_str()) {

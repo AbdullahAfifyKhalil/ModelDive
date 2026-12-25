@@ -147,6 +147,15 @@ impl Assistant {
         if self.follow && (self.worker.is_some() || !self.partial.is_empty()) {
             ui.scroll_to_bottom(wid);
         }
+        // A new error is written under what the panel shows: bring it into sight once.
+        if self.error != self.error_seen.0 {
+            self.error_seen = (self.error.clone(), if self.error.is_some() { 3 } else { 0 });
+        }
+        if self.error_seen.1 > 0 {
+            self.error_seen.1 -= 1;
+            ui.scroll_to_bottom(wid);
+            ui.wake_in(0.02);
+        }
         // Held for the user's yes: no spinner (nothing runs until they answer).
         let working = self.worker.is_some() && self.confirming.is_none();
         let empty = self.history.is_empty() && self.partial.is_empty() && !working;

@@ -220,6 +220,8 @@ pub struct Assistant {
     /// Calls of the round running now (shown as steps until the turn is done).
     pending: Vec<Call>,
     error: Option<String>,
+    /// The error last scrolled into sight, and in how many frames (the list is measured as it is drawn).
+    error_seen: (Option<String>, u8),
     /// Transient typed notice in the panel (kind, message, shown_since).
     notice: Option<(modeldive_ui::NoticeKind, String, f64)>,
     key_draft: String,
@@ -279,6 +281,7 @@ impl Default for Assistant {
             notice: None,
             key_draft: String::new(),
             follow: true,
+            error_seen: (None, 0),
             attached: None,
             images: Vec::new(),
             image_picker: None,

@@ -19,6 +19,7 @@ mod stats;
 pub mod terms;
 pub mod client_tokens;
 pub mod tokens;
+pub mod why;
 pub mod table;
 pub mod playback;
 pub mod recorder;

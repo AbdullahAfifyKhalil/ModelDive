@@ -111,6 +111,7 @@ pub mod models;
 pub mod state;
 pub mod space;
 pub mod t2t_controls;
+pub mod course;
 pub mod tutorial;
 pub mod tutorial_data;
 pub mod tutorial_enc;
@@ -355,6 +356,7 @@ pub fn all() -> Vec<Box<dyn View>> {
         Box::new(space::Tokenizer::default()),
         Box::new(space3d_embed::EmbedSpace::new_default()),
         Box::new(space3d_tok::TokSpace::default()),
+        Box::new(course::Course::default()),
         Box::new(tutorial::Tutorial::default()),
         Box::new(creative4::Explain::default()),
         Box::new(creative4::Guided::default()),

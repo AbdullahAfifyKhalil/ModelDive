@@ -222,6 +222,7 @@ impl modeldive_ui::App for Studio {
             Onboarding,
             Tour,
             Popover,
+            Idea,
             Browser,
             AssistantDrawer,
             CrashNotice,
@@ -250,6 +251,8 @@ impl modeldive_ui::App for Studio {
             EscTarget::Onboarding
         } else if has_popover {
             EscTarget::Popover
+        } else if self.idea.is_open() {
+            EscTarget::Idea
         } else if has_browser {
             EscTarget::Browser
         } else if assistant_drawer {
@@ -272,6 +275,7 @@ impl modeldive_ui::App for Studio {
             || self.jobs_open
             || self.results.open
             || self.topbar_overflow
+            || self.idea.is_open()
         {
             Some(all)
         } else if blocked.is_none() {
@@ -719,6 +723,9 @@ impl modeldive_ui::App for Studio {
         if let Some(term) = components::terms::take_click() {
             self.ctx.open_in("Tutorial", workspace::Target::new().term(term));
         }
+        components::why::follow(&self.ctx);
+        self.idea.poll();
+        views::course::follow(&mut self.ctx);
         if let Some(target) = self.ctx.go.take() {
             self.go(target);
         }
@@ -760,6 +767,9 @@ impl modeldive_ui::App for Studio {
         }
         self.topbar_overflow_popover(ui, top, esc_target == EscTarget::Popover);
         self.status_popovers(ui, top, status, esc_target == EscTarget::Popover);
+        if !self.intro.active && !self.onboarding.open {
+            self.idea.draw(ui, &mut self.ctx, all, esc_target == EscTarget::Idea);
+        }
         if !self.intro.active {
             self.onboarding_frame(ui, all, esc_target == EscTarget::Onboarding);
             self.tour_frame(ui, all, main, esc_target == EscTarget::Tour);
@@ -805,6 +815,7 @@ impl modeldive_ui::App for Studio {
             || self.jobs_open
             || self.results.open
             || self.topbar_overflow
+            || self.idea.is_open()
         {
             ui.state.modal_active = true;
         }

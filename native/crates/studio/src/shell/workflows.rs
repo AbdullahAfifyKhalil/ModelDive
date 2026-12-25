@@ -66,9 +66,9 @@ pub const WORKFLOWS: [Workflow; 6] = [
         bio_accession: None,
         steps: &[
             WorkflowStep {
-                label: mark("Visual Glossary"),
-                view: "Tutorial",
-                guide: mark("Start with plain-English animated concept cards — click any ML term to see how it works."),
+                label: mark("Start here"),
+                view: "Start here",
+                guide: mark("Begin with the first lesson. Each one takes about two minutes and needs no maths."),
                 companion: None,
             },
             WorkflowStep {

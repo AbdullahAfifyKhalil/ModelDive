@@ -233,6 +233,6 @@ pub fn bell(x: f32, m: f32, sd: f32) -> f32 {
 /// Share of a bell curve below `z` (Abramowitz and Stegun 7.1.26, error under 1e-5).
 pub fn below(z: f32) -> f32 {
     let t = 1.0 / (1.0 + 0.3275911 * z.abs() / std::f32::consts::SQRT_2);
-    let e = 1.0 - (((((1.061405427 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * (-z * z / 2.0).exp();
+    let e = 1.0 - (((((1.061_405_4 * t - 1.453_152_1) * t) + 1.421_413_8) * t - 0.284_496_72) * t + 0.254_829_6) * t * (-z * z / 2.0).exp();
     if z >= 0.0 { 0.5 + e / 2.0 } else { 0.5 - e / 2.0 }
 }

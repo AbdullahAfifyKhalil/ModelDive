@@ -52,9 +52,17 @@ pub const SHELVES: &[(&str, &[Entry])] = &[
         e("Qwen/Qwen2.5-Coder-1.5B-Instruct", "Qwen2.5 Coder 1.5B", mark("Writes better programs, still light enough for most laptops."), 3098960926, "apache-2.0", false, None),
     ]),
     (mark("Translate"), &[
+        e("Helsinki-NLP/opus-mt-en-ar", "Opus English → Arabic", mark("Translates English into Arabic."), 311415748, "apache-2.0", false, Some(Hosted::Translate)),
+        e("Helsinki-NLP/opus-mt-ar-en", "Opus Arabic → English", mark("Translates Arabic into English."), 311493728, "apache-2.0", false, Some(Hosted::Translate)),
+        e("Helsinki-NLP/opus-mt-en-fr", "Opus English → French", mark("Translates English into French."), 303750603, "apache-2.0", false, Some(Hosted::Translate)),
+        e("Helsinki-NLP/opus-mt-en-es", "Opus English → Spanish", mark("Translates English into Spanish."), 315310424, "apache-2.0", false, Some(Hosted::Translate)),
+        e("Helsinki-NLP/opus-mt-en-de", "Opus English → German", mark("Translates English into German."), 300771757, "cc-by-4.0", false, Some(Hosted::Translate)),
+        e("Helsinki-NLP/opus-mt-en-zh", "Opus English → Chinese", mark("Translates English into Chinese."), 315321723, "apache-2.0", false, Some(Hosted::Translate)),
+        e("Helsinki-NLP/opus-mt-en-ru", "Opus English → Russian", mark("Translates English into Russian."), 311479440, "apache-2.0", false, Some(Hosted::Translate)),
         e("facebook/nllb-200-distilled-600M", "NLLB-200", mark("One model for 200 languages, in any direction."), 2482653971, "cc-by-nc-4.0", false, None),
     ]),
     (mark("Shorten a text"), &[
+        e("sshleifer/distilbart-cnn-12-6", "DistilBART", mark("Turns a news article into a few sentences."), 1223676042, "apache-2.0", false, Some(Hosted::Summarise)),
         e("facebook/bart-large-cnn", "BART large", mark("Turns a news article into a few sentences, more carefully but slower."), 1627941444, "mit", false, Some(Hosted::Summarise)),
         e("google/flan-t5-small", "Flan-T5 small", mark("Follows short instructions: summarise, translate, answer."), 311099876, "apache-2.0", false, None),
         e("google/flan-t5-base", "Flan-T5 base", mark("Follows short instructions, with better results than the small one."), 993580447, "apache-2.0", false, None),
@@ -62,6 +70,9 @@ pub const SHELVES: &[(&str, &[Entry])] = &[
     (mark("Understand a text"), &[
         e("distilbert/distilbert-base-uncased-finetuned-sst-2-english", "DistilBERT sentiment", mark("Says whether an English sentence sounds positive or negative."), 269020384, "apache-2.0", false, Some(Hosted::Classify)),
         e("cardiffnlp/twitter-roberta-base-sentiment-latest", "RoBERTa sentiment", mark("Positive, neutral or negative? Trained on short posts."), 502406167, "cc-by-4.0", false, Some(Hosted::Classify)),
+        e("CAMeL-Lab/bert-base-arabic-camelbert-msa-sentiment", "CAMeLBERT sentiment", mark("Says whether an Arabic sentence sounds positive or negative."), 436699532, "apache-2.0", false, None),
+        e("j-hartmann/emotion-english-distilroberta-base", "Emotion", mark("Names the emotion in an English sentence: joy, anger, fear…"), 331163896, "", false, Some(Hosted::Classify)),
+        e("papluca/xlm-roberta-base-language-detection", "Language detector", mark("Says which language a text is written in."), 1126424328, "mit", false, Some(Hosted::Classify)),
         e("dslim/bert-base-NER", "BERT names", mark("Finds the people, places and organisations in a text."), 434398179, "mit", false, Some(Hosted::Tag)),
         e("google-bert/bert-base-uncased", "BERT", mark("The famous one: guesses the missing word in a sentence."), 441159090, "apache-2.0", false, Some(Hosted::Fill)),
         e("FacebookAI/xlm-roberta-base", "XLM-RoBERTa", mark("Guesses the missing word, in about 100 languages."), 1129739299, "mit", false, Some(Hosted::Fill)),
@@ -69,6 +80,7 @@ pub const SHELVES: &[(&str, &[Entry])] = &[
     (mark("Search by meaning"), &[
         e("sentence-transformers/all-MiniLM-L6-v2", "MiniLM", mark("Turns sentences into numbers, so ones that mean the same end up close together."), 91617680, "apache-2.0", false, None),
         e("BAAI/bge-small-en-v1.5", "BGE small", mark("Made for search: finds the text that answers a question."), 134505940, "mit", false, None),
+        e("intfloat/multilingual-e5-small", "E5 multilingual", mark("Compares meanings across about 100 languages."), 515459559, "mit", false, None),
         e("cross-encoder/ms-marco-MiniLM-L6-v2", "MiniLM reranker", mark("Puts search results in order, best answer first."), 91819431, "apache-2.0", false, None),
     ]),
     (mark("Recognise a picture"), &[
@@ -82,8 +94,14 @@ pub const SHELVES: &[(&str, &[Entry])] = &[
         e("microsoft/swin-tiny-patch4-window7-224", "Swin tiny", mark("Looks at small windows first, then at the whole photo."), 113488520, "apache-2.0", false, None),
         e("facebook/dinov2-small", "DINOv2 small", mark("Learned to see without labels. Shows which parts of a photo belong together."), 88253976, "apache-2.0", false, None),
     ]),
+    (mark("Match pictures and words"), &[
+        e("openai/clip-vit-base-patch32", "CLIP", mark("Scores how well any words you type describe a photo."), 608871522, "", false, None),
+        e("google/siglip-base-patch16-224", "SigLIP", mark("Google’s newer take on CLIP."), 815876043, "apache-2.0", false, None),
+    ]),
     (mark("Ask about a picture"), &[
         e("HuggingFaceTB/SmolVLM-256M-Instruct", "SmolVLM 256M", mark("Answers questions about a photo. The smallest of its kind."), 517903220, "apache-2.0", false, None),
+        e("HuggingFaceTB/SmolVLM-500M-Instruct", "SmolVLM 500M", mark("Answers questions about a photo, with more detail."), 1019893748, "apache-2.0", false, None),
+        e("Qwen/Qwen2-VL-2B-Instruct", "Qwen2-VL 2B", mark("Reads photos, signs and documents. Needs plenty of memory."), 4429610078, "apache-2.0", false, None),
     ]),
     (mark("Make a picture"), &[
         e("segmind/tiny-sd", "Tiny SD", mark("Draws a picture from your words. The lightest one here."), 1062110176, "creativeml-openrail-m", false, None),
@@ -108,6 +126,7 @@ pub const SHELVES: &[(&str, &[Entry])] = &[
         e("facebook/mms-tts-fra", "MMS French", mark("Speaks French."), 145238565, "cc-by-nc-4.0", false, None),
         e("facebook/mms-tts-spa", "MMS Spanish", mark("Speaks Spanish."), 145239338, "cc-by-nc-4.0", false, None),
         e("facebook/mms-tts-deu", "MMS German", mark("Speaks German."), 145239364, "cc-by-nc-4.0", false, None),
+        e("facebook/mms-tts-hin", "MMS Hindi", mark("Speaks Hindi."), 145260506, "cc-by-nc-4.0", false, None),
         e("microsoft/speecht5_tts", "SpeechT5", mark("Speaks English in a voice you choose."), 585729129, "mit", false, None),
     ]),
     (mark("Make music"), &[
@@ -118,10 +137,16 @@ pub const SHELVES: &[(&str, &[Entry])] = &[
         e("amazon/chronos-bolt-small", "Chronos-Bolt small", mark("The same, more accurate."), 190898554, "apache-2.0", false, None),
         e("amazon/chronos-t5-tiny", "Chronos T5 tiny", mark("Draws many possible futures instead of one."), 33595845, "apache-2.0", false, None),
     ]),
+    (mark("Predict from a table"), &[
+        e("julien-c/wine-quality", "Wine quality", mark("Rates a wine from its chemistry, with a scikit-learn model."), 189515, "", false, None),
+        e("scikit-learn/tabular-playground", "Decision tree", mark("Follows yes-or-no questions down to an answer."), 65873, "", false, None),
+        e("julien-c/skops-digits", "Handwritten digits", mark("Reads a small handwritten digit, with a scikit-learn model."), 204418, "", false, None),
+    ]),
     (mark("Proteins and DNA"), &[
         e("facebook/esm2_t6_8M_UR50D", "ESM-2 8M", mark("Reads a protein as a sentence of amino acids. Very small."), 31387085, "mit", false, None),
         e("facebook/esm2_t12_35M_UR50D", "ESM-2 35M", mark("The same, and it knows more about how proteins fold."), 136011594, "mit", false, Some(Hosted::Fill)),
         e("InstaDeepAI/nucleotide-transformer-v2-50m-multi-species", "Nucleotide Transformer", mark("Reads DNA from hundreds of species."), 223679698, "cc-by-nc-sa-4.0", false, None),
+        e("zhihan1996/DNA_bert_6", "DNABERT", mark("Reads DNA six letters at a time."), 359230236, "", false, None),
     ]),
     (mark("Play a game"), &[
         e("sb3/ppo-CartPole-v1", "CartPole", mark("Learned by trial and error to balance a pole on a cart."), 129116, "", false, None),

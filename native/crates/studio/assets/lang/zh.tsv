@@ -11421,3 +11421,3064 @@ Dense layer	全连接层
 Memory layer	记忆层
 Word table	词表
 The picture, drawn again	重新画出的图片
+"Help!!!"	“救命！！！”
+"Thank Mona for the book in three warm lines"	“用三句温暖的话感谢 Mona 送的书”
+"Write something"	“写点东西”
+"{}" as a vector	变成向量的“{}”
+0 when the number is right	号码正确时为 0
+1 for a contact, 0 for none	1 表示接触，0 表示没有
+15 °C or warmer?	15 °C 或更暖？
+16 gigabytes	16 GB
+2 wrong in 100	100 次中错 2 次
+250 words a minute, 8 hours a day	每分钟 250 词，每天 8 小时
+4 bits for each number instead of 16	每个数用 4 比特，而不是 16
+4 gigabytes	4 GB
+60 heads in 100 throws. Is the coin unfair, or was it luck?	掷 100 次，60 次正面。是硬币不公平，还是运气？
+65 is just the place of A in a list.	65 只是 A 在表里的位置。
+7 billion parameters	70 亿个参数
+8 billion parameters at half a byte each. How big?	80 亿个参数，每个半字节。有多大？
+8 gigabytes	8 GB
+99% accuracy. Is the model good?	准确率 99%。这个模型好吗？
+99, 97, 116: nothing furry here yet	99、97、116：这里还看不出半点毛茸茸
+A bent curve keeps large values and flattens negative ones. Without this bend, many layers would be no better than one.	一条弯曲的曲线保留大的值，压平负的值。没有这个弯折，很多层也不会比一层强。
+A bent curve keeps large values and flattens negative ones; then it scales the detector. Without this bend, many layers would be no better than one.	一条弯曲的曲线保留大的值，压平负的值；然后用它来缩放探测器。没有这个弯折，很多层也不会比一层强。
+A big model is the same idea with billions of knobs.	大模型也是同样的道理，只是有几十亿个旋钮。
+A big success	大获成功
+A bigger brain	更大的大脑
+A bigger file	更大的文件
+A blend of both	两者的融合
+A chance for each token	每个词元的概率
+A close match often means a shared origin. Models learn from millions of such texts.	高度相似往往意味着共同的起源。模型就从几百万段这样的文字中学习。
+A colour pixel has three numbers: how much red, green and blue.	彩色像素有三个数字：红、绿、蓝各有多少。
+A comparison is a subtraction whose sign is read: above zero, the first is larger; below zero, the second.	比较就是做减法，再看符号：大于零，第一个更大；小于零，第二个更大。
+A computer measures the wave thousands of times a second. Each measurement is a number.	电脑每秒测量这条波几千几万次。每次测量得到一个数字。
+A copy of the internet	一份互联网的副本
+A course from zero: animated lessons with a voice, things to try, and the maths behind it	从零开始的课程：带语音的动画课、可以动手试的内容，以及背后的数学
+A decision tree asks simple yes or no questions.	决策树会问简单的是非题。
+A deep question with a long history.	这是个历史悠久的深刻问题。
+A deeper classic, more often right.	更深的经典模型，答对的次数更多。
+A fair coin does this or worse {} of the time	公平的硬币有 {} 的机会得到这样或更极端的结果
+A false alarm is annoying. A missed fire is worse.	误报很烦人，但漏掉火灾更糟。
+A few directions are only stretched, never turned. They are its eigenvectors.	有几个方向只被拉伸，从不转动。它们就是特征向量。
+A few questions say little. Many questions make the score steadier.	题目少，说明不了什么。题目多，分数才更稳定。
+A file full of numbers	一个装满数字的文件
+A finished page	写好的一页
+A freshly pretrained model only continues text. Ask it something and it may ask back.	刚预训练好的模型只会接着写文字。你问它问题，它可能反过来问你。
+A function is a machine: a number goes in, one number comes out.	函数是一台机器：一个数进去，一个数出来。
+A gets {}	A 得到 {}
+A good balance of quality and speed.	质量与速度兼顾。
+A good first choice: small, quick, and it knows many languages.	很好的入门之选：小巧、快速，还懂多种语言。
+A good line passes close to all the points. The gaps are its errors.	好的线会从所有点的近旁穿过。点与线的差距就是误差。
+A graph is a set of dots and the links between them.	图就是一组点，以及点与点之间的连线。
+A high note waves fast, a low note waves slowly.	高音振动得快，低音振动得慢。
+A hint that goes with the message	随消息附带的线索
+A language model does not read letters or words. It reads tokens.	语言模型读的不是字母，也不是单词，而是词元。
+A larger picture gives…	图片越大，得到的…
+A layer	一个层
+A letter's number says nothing about meaning. Later you will see how AI adds meaning.	字符的编号和含义毫无关系。后面你会看到 AI 怎样加上含义。
+A lighter Stable Diffusion that still draws well.	更轻量的 Stable Diffusion，画得依然不错。
+A list of answers	一份答案清单
+A little precision	一点点精度
+A long row of numbers is cut into short pieces, like words.	一长串数字被切成短短的小段，就像词一样。
+A loss turns a mistake into one number. Zero is perfect.	损失把错误变成一个数字。零就是完美。
+A louder voice	更大的嗓门
+A map of meaning	含义的地图
+A matrix is a table of numbers.	矩阵是一张数字表。
+A matrix moves every point: it turns and stretches the plane.	矩阵会移动每一个点：它旋转并拉伸平面。
+A memory that rolls on	不断延续的记忆
+A message cannot arrive before it was sent. The receiver takes the later of the two clocks and counts one on.	消息不可能在发出之前到达。接收方取两个时钟中较晚的那个，再加一。
+A mistake	一个错误
+A model alone can only write. With tools it can also calculate, search or open files.	模型自己只会写字。有了工具，它还能计算、搜索或打开文件。
+A model can only see a limited stretch of text: its context window.	模型只能看到有限长度的文字：它的上下文窗口。
+A model does not know your files. You can let it look things up.	模型不了解你的文件。你可以让它去查。
+A model file is a big box of learned numbers.	模型文件是一个装满学来的数字的大箱子。
+A model gives raw scores. They can be negative and add up to anything.	模型给出的是原始分数。它们可以是负数，总和也不固定。
+A model learns the world from its examples, with all their gaps.	模型从例子中认识世界，例子里的缺漏也会一并学去。
+A model on your computer	你电脑上的模型
+A model on your own computer keeps it at home.	在你自己电脑上运行的模型，会把内容留在家里。
+A model reads text in small pieces called tokens.	模型把文字分成叫作词元的小块来读。
+A model that is too simple misses the pattern.	太简单的模型会错过规律。
+A model that repeats this until the job is done is an agent.	不断重复这个过程，直到把事情做完的模型，就是智能体。
+A model writes what sounds likely. Likely is not the same as true.	模型写的是听起来可能的内容。可能并不等于真实。
+A modern design, in its smallest size.	现代的设计，最小的尺寸。
+A multiple of one row is taken away from another. The multiple is chosen so that an entry becomes zero, and the solution of the system stays the same.	从一行中减去另一行的若干倍。倍数选得刚好让某一项变成零，而方程组的解保持不变。
+A neighbour with many links of its own counts less, so popular nodes do not drown out the rest.	自己有很多连线的邻居分量较轻，这样热门节点就不会淹没其他节点。
+A network has many knobs. Which one caused the error?	网络有很多旋钮。误差是哪一个造成的？
+A network is a long list of simple steps.	网络就是一长串简单的步骤。
+A network learns to undo one small step: to say what in there is noise.	网络学习撤销其中一小步：说出里面哪些是噪声。
+A network with many layers	层数很多的网络
+A neuron	一个神经元
+A new graph	一张新的图
+A new name changes nothing inside.	换个名字，里面什么都不会变。
+A new point arrives. What kind is it?	来了一个新的点。它属于哪一类？
+A new spelling	新的写法
+A node is one step below its parent. The number is how many steps a search from the top needs to reach it.	节点比它的父节点低一步。这个数字表示从顶端开始搜索，要走多少步才能到达它。
+A normal program follows rules that a person wrote.	普通程序按照人写好的规则运行。
+A perfect model	模型很完美
+A person	一个人
+A person after every guess	每次猜完都有人来指点
+A person types them in	由人输入进去
+A person would need {} years	一个人需要 {} 年
+A photo and its caption	照片和它的说明文字
+A picture from words	用文字生成图片
+A picture is cut into small squares, read like words.	图片被切成小方块，像读词一样来读。
+A picture of the sound	声音的图片
+A plan says how much noise is left at each step.	一份计划说明每一步还剩多少噪声。
+A pretrained model can be taught a special job with a few good examples.	只要几个好例子，就能教会预训练模型一项专门的工作。
+A price is a number.	价格是一个数字。
+A probability is a number from 0, never, to 1, always.	概率是一个数字，从 0（绝不发生）到 1（必定发生）。
+A protein is a sequence of letters	蛋白质是一串字母
+A repair	一次修补
+A restart would forget even more.	重启会忘得更多。
+A robot body	机器人的身体
+A ruler has marks. A number in between must move to the nearest one.	尺子上有刻度。落在中间的数必须移到最近的刻度上。
+A second block looks for patterns in the token's own list and adds what it finds.	第二个块在词元自己的列表中寻找规律，并加上它找到的内容。
+A second set of weights decides how far each detector may speak for this token.	第二组权重决定每个探测器对这个词元能说多少话。
+A sequence that has come up before, letter for letter. Many of them often come from copying the sample too often in the lab.	之前出现过、每个字母都相同的序列。大量重复往往是因为在实验室里把样本复制了太多次。
+A short extra course	一门短期进修课
+A short film that shows what you can do here	一部短片，看看你能在这里做什么
+A sliding window	滑动的窗口
+A small grid of weights moves over the input. At each place it multiplies number by number and adds up: a high result means the pattern is there.	一个小小的权重网格在输入上移动。在每个位置，它逐个数字相乘再加起来：结果高，就说明图案在那里。
+A small network turns the random start into a style: numbers that steer hair, pose or light one by one.	一个小网络把随机起点变成风格：一组分别控制头发、姿势或光线的数字。
+A small square of picture	图片的一个小方块
+A small window slides over the picture and looks for one pattern.	一个小窗口在图片上滑动，寻找一种图案。
+A smoke alarm can cry for burnt toast, or sleep through a fire.	烟雾报警器可能因为烤焦的面包而大叫，也可能在着火时毫无反应。
+A song is millions of samples.	一首歌有几百万个采样。
+A stranger sends you a pickle file. What do you do?	陌生人发给你一个 pickle 文件。你会怎么做？
+A sure thing carries no surprise.	必然的事没有任何意外。
+A surprise	一个惊喜
+A system prompt is a note set before the chat. It guides every answer.	系统提示是对话开始前写好的说明，它引导每一个回答。
+A table of prices	一张价格表
+A teacher	一位老师
+A team of experts: only a few of them work on each word.	一支专家团队：每个词只由其中几位来处理。
+A test finds 90 of 100 ill people, and wrongly alarms 9 of 100 healthy ones.	一项检测能查出 100 个病人中的 90 个，也会对 100 个健康人中的 9 个误报。
+A token is a common piece of text: a word, a part of a word, or a sign.	词元是常见的一小段文字：一个词、词的一部分，或一个符号。
+A trained AI is saved as a file. Inside there are no sentences and no pictures, only numbers.	训练好的 AI 会保存成一个文件。里面没有句子，也没有图片，只有数字。
+A vector is a list of numbers in a fixed order.	向量是一串按固定顺序排列的数字。
+A very big file	非常大的文件
+A whole line of values becomes one: their average.	一整行的值变成一个：它们的平均值。
+A whole line of values becomes one: their sum.	一整行的值变成一个：它们的总和。
+A whole model	一整个模型
+A whole model is one enormous function.	整个模型就是一个巨大的函数。
+A whole sentence becomes one list of numbers.	一整句话变成一串数字。
+A whole song	一整首歌
+A with G and C with T are look-alikes and swap more easily. Random mistakes would give one half, since there are twice as many ways to make the other swaps. Human genomes give about two.	A 与 G、C 与 T 长得相像，更容易互换。如果是随机错误，结果会是二分之一，因为其他替换方式多出一倍。人类基因组大约是二。
+A word lasts thousands of samples.	一个词会持续几千个采样。
+AI from zero, one small step at a time	从零开始学 AI，一次一小步
+AI works the other way round: people give it examples, and it finds the rule by itself.	AI 正好反过来：人给它例子，它自己找出规则。
+About twice as fast	大约快一倍
+About what? For whom?	关于什么？写给谁？
+About {}	关于 {}
+About {} parameters (12 × layers × width²)	大约 {} 个参数（12 × 层数 × 宽度²）
+About {} wrong answers	大约 {} 个错误回答
+Accuracy is the share of right answers. It is easy to read, and easy to fool.	准确率就是答对的比例。它很好懂，也很容易骗人。
+Accuracy {} · missed {} ill people	准确率 {} · 漏掉 {} 个病人
+Accurate for its small size.	体积虽小，却很准确。
+Add and remove noise.	添加和去除噪声。
+Add attention to the list	把注意力加到列表中
+Add enough of them and you can build almost any shape, even a square.	加得足够多，几乎能拼出任何形状，连方波也行。
+Add it to the list	把它加到列表中
+Add layers and see how much of the picture one dot sees.	添加层，看看一个点能看到图片的多大范围。
+Add more waves.	添加更多的波。
+Add neurons and watch the bends follow the curve.	添加神经元，看看这些弯折怎样贴合曲线。
+Add several dice and the middle wins. A bell appears.	把几颗骰子加起来，中间的结果最常见。一条钟形曲线出现了。
+Add the habits	加上习惯
+Add the heights of all peaks. One such sum per scan gives the curve at the top of the view.	把所有峰的高度加起来。每次扫描得到一个这样的总和，它们组成视图顶部的曲线。
+Add the lengths of all placed reads and spread them over the reference. A depth of 30 means that every place was read about 30 times.	把所有已定位读段的长度加起来，平摊到参考序列上。深度 30 表示每个位置大约被读了 30 次。
+Add the neighbours to yourself	把邻居加到自己身上
+Add the paths	把两条路径相加
+Add the reward	加上奖励
+Add them	把它们相加
+Add them all up	全部加起来
+Add this too	把这个也加上
+Add two simple waves and a new shape appears.	把两条简单的波加起来，就出现一个新的形状。
+Add up all the examples and take the mean. That is what training pushes down.	把所有例子加起来取平均。训练要压低的就是它。
+Add up all the lines drawn	把画出的线全部加起来
+Add up all the values and share the total out evenly.	把所有值加起来，再把总数平均分开。
+Add up all {} trees	把全部 {} 棵树加起来
+Add up every feature over all nodes of the graph.	对图中所有节点的每个特征求和。
+Add up every row	把每一行加起来
+Add up many bends and you can draw any shape.	把许多弯折加起来，就能画出任何形状。
+Add up more dice.	再多加几颗骰子。
+Add up the neighbours' messages, each times its share. This is how news travels along the links.	把邻居的消息加起来，每条都乘以自己的份额。消息就是这样沿着连线传播的。
+Add up the squares	把平方加起来
+Add up what all neighbours have.	把所有邻居的内容加起来。
+Add value {} to every sum that covers it	把值 {} 加到每个包含它的总和上
+Adds to it	往里添加
+After 7 steps {} of the first signal is left	7 步之后，第一个信号还剩 {}
+After a few rounds nothing moves any more. The groups are found.	几轮之后，什么都不再移动。分组就找到了。
+After a few rounds, news from far away arrives.	几轮之后，远处的消息也传到了。
+After every step the model gives the chance that it has said everything. When it is high enough, it stops.	每一步之后，模型都会给出已经全部说完的概率。概率足够高时，它就停下来。
+After its sum, a neuron passes the number through a small curve.	求和之后，神经元会让数字通过一条小小的曲线。
+After looking around, each word is worked on by itself.	看过四周之后，每个词再单独处理。
+After two rounds, how far does news travel?	两轮之后，消息能传多远？
+After two rounds, how far has the news come?	两轮之后，消息传到了多远？
+Alarm level	警报阈值
+Alarm: {} chance to be ill	警报：患病的概率为 {}
+All at once	一次全部写出
+All choices in Settings	在设置中查看全部选项
+All heads' findings are laid side by side and mixed by one matrix into the list the layer adds.	所有头的发现并排放好，再由一个矩阵混合成这一层要加上的列表。
+All ions of this scan	这次扫描的全部离子
+All layers together left one final state. It is compared with the vector of every word in the vocabulary. The best candidates are shown.	所有层一起留下一个最终状态。把它与词表中每个词的向量比较。这里显示最好的候选。
+All lessons	全部课程
+All single-letter changes	所有单字母变化
+All the possible outcomes together make exactly 1.	所有可能的结果加起来正好是 1。
+All tokens stay.	所有词元都还在。
+Almost gone	几乎没有了
+Already on this computer	已在这台电脑上
+Always	总是好的
+Always better	总是更好
+Always taking the most likely word sounds stiff.	总是选最可能的词，听起来会很死板。
+An adapter makes picture pieces look like words.	适配器让图片小块看起来像词。
+An artificial neuron is a tiny sum. Each input is multiplied by its weight.	人工神经元就是一次小小的求和。每个输入都乘以它的权重。
+An assistant that helps	帮得上忙的助手
+An example with small numbers. Each value drops into its place in the formula.	一个用小数字的例子。每个值都会落到公式中自己的位置上。
+An honest forecast gives a range, and it grows the further you look.	诚实的预测会给出一个范围，看得越远，范围越大。
+An honest forecast gives a range, not one number.	诚实的预测给出一个范围，而不是一个数。
+An intervention adds to one unit of this layer; the result holds it.	有一项干预会加到这一层的一个单元上；结果中已包含它。
+An intervention changes what this head writes. The cards from here on use the changed values.	有一项干预改变了这个头写出的内容。从这里往后的卡片使用改变后的值。
+An online AI receives everything you type. It travels to a company's computers.	在线 AI 会收到你输入的一切。内容会传到某家公司的电脑上。
+And here it is at work	再看看它实际工作的样子
+And you?	你呢？
+Angle	角度
+Another text	另一段文本
+Another tool	另一个工具
+Another voice	另一个声音
+Answer token {}: "{}"	回答词元 {}：“{}”
+Answers are worked out fresh every time.	每次的答案都是现算出来的。
+Answers questions about a photo, with more detail.	回答关于照片的问题，细节更多。
+Answers questions about a photo. The smallest of its kind.	回答关于照片的问题。同类中最小的一个。
+Any two photos	任意两张照片
+Apple from this size	从这个大小起算苹果
+Apples or cherries? Set the size rule by hand and get them all right.	苹果还是樱桃？手动设定大小规则，把它们全部分对。
+Apply {} to every value	对每个值应用 {}
+Are more rounds always better?	轮数总是越多越好吗？
+Are {} and {} linked?	{} 和 {} 有连线吗？
+Arrows that point the same way give a big number. At a right angle it is zero.	方向相同的箭头得到很大的数。成直角时，结果是零。
+As a table: a mark where two dots are linked.	写成表格就是：两个点相连的地方做个记号。
+As in a full alignment, but a bad stretch may be dropped: no score falls below zero, so the best local match stands out.	和全局对齐一样，但不好的一段可以丢掉：分数不会低于零，所以最佳的局部匹配会凸显出来。
+Ask a question	提出问题
+Ask a question and see which page wins.	提一个问题，看看哪一页胜出。
+Ask about a picture	就图片提问
+Ask the best {}	请教最好的 {} 个
+Ask the neighbours	问问邻居
+Ask the network	问问网络
+Ask tree {}	询问树 {}
+Ask {} trees and add up what they say	询问 {} 棵树，再把它们的意见加起来
+Ask, and it helps	一问，它就帮忙
+Asking Hugging Face…	正在询问 Hugging Face…
+Asking well	学会提问
+Asks it for one word, to see that it answers. This counts as one short question on your plan.	只让它回答一个词，看看它能不能应答。这会算作你套餐里的一次简短提问。
+At column {}, row {} the finished grid is steepest. Subtract the neighbours on both sides, across and down, and take the length.	在第 {} 列、第 {} 行，完成的网格最陡。分别把左右两个邻居、上下两个邻居相减，再求长度。
+At each step the network looks twice: with your words and without them.	每一步，网络都看两次：一次带着你的文字，一次不带。
+At each step they keep a part of the old memory and add something new.	每一步，它们保留一部分旧记忆，再加入一些新东西。
+At every place the maps are mixed by one square matrix. It can be undone, so nothing is lost.	在每个位置，用一个方阵把各张图混合。它可以撤销，所以什么都没有丢失。
+At temperature 0 the token with the highest score is taken. Here the next token was given by the prompt, so the model's choice is not used.	温度为 0 时，取分数最高的词元。这里的下一个词元由提示词给定，所以没有用到模型的选择。
+At temperature 0 there is no chance in it: the token with the highest score is taken.	温度为 0 时没有随机性：取分数最高的词元。
+At the dog	看向狗
+At the edge only gaps are possible	在边缘只可能有空位
+At the end the network turns its numbers into an answer.	最后，网络把它的数字变成答案。
+At the end, the model gives every token a chance of being next.	最后，模型给每个词元一个成为下一个的概率。
+At the guess, the curve is replaced by its straight tangent. Where the tangent meets zero is the next guess.	在猜测值处，用笔直的切线代替曲线。切线与零相交的地方，就是下一个猜测值。
+At the last step the noise is…	到最后一步，噪声…
+At the left	在左边
+At the sky	看向天空
+Attention lets every word look back and decide which others matter to it.	注意力让每个词回头看，并决定哪些词对自己重要。
+Attention: ask and match	注意力：提问与匹配
+Average a guess with its partner	把猜测值和它的搭档取平均
+Average all the points across, then up: their centre.	先对所有点的横向位置取平均，再对纵向取平均：这就是它们的中心。
+Average distance to the centre: {}	到中心的平均距离：{}
+Average each window	对每个窗口取平均
+Average every feature over all nodes of the graph.	对图中所有节点的每个特征取平均。
+Average surprise: {} bits	平均意外程度：{} 比特
+Average the heads	对各个头取平均
+Average them	取平均
+Back to the running list	回到不断更新的列表
+Back to the units of your data	换算回你数据的单位
+Bayes' rule does this sum: start with what is common, then add the clue.	贝叶斯定理就是这样算的：先看有多常见，再加上线索。
+Be open about using it, and be ready to switch it off.	坦率说明你在使用它，并随时准备好把它关掉。
+Before training, the examples are cut into three piles.	训练之前，先把例子分成三堆。
+Before: mean {}, spread {}. After: 0 and 1.	之前：均值 {}，离散程度 {}。之后：0 和 1。
+Begin with the first lesson. Each one takes about two minutes and needs no maths.	从第一课开始吧。每课大约两分钟，不需要数学。
+Being polite	讲礼貌
+Bend the values on a curve	让数值沿曲线弯折
+Bending the line	让直线弯曲
+Best page: {}	最合适的一页：{}
+Between 180 and 250	在 180 到 250 之间
+Between layers the picture shrinks, so later filters see a larger part.	层与层之间图片会缩小，所以后面的滤波器能看到更大的范围。
+Between two points of the curve: how much it rose, divided by how far it went. Where the curve moves most, this number is largest.	在曲线上的两点之间：上升了多少，除以走了多远。曲线变化最剧烈的地方，这个数最大。
+Between two starting points lie pictures between two pictures.	两个起点之间，有着介于两张图片之间的图片。
+Between two whole numbers there is always room for decimals. Most weights sit close to zero.	两个整数之间总有小数的位置。大多数权重都离零很近。
+Bigger flats cost more. A line can say how much more.	房子越大，价格越高。一条线就能说明高多少。
+Bigger steps	步子更大
+Biology is easy	生物学很简单
+Blame: weight 1 {} · weight 2 {}	责任：权重 1 {} · 权重 2 {}
+Block {} of {}	第 {} 块，共 {} 块
+Blue	蓝
+Boil water, then 8 minutes.	把水烧开，再煮 8 分钟。
+Both at each other	两边互相都能看
+Both sides are the run's own values. The steps inside this kind of operation are not worked out here.	两边都是运行本身的值。这里不展开这类运算的内部步骤。
+Both the same	两个一样
+Bring the numbers to one scale	把数字统一到同一尺度
+Bringing in other words	引入其他词的信息
+Build a prompt from its parts.	用各个部分拼出一个提示词。
+Built for phones: very small and very quick.	为手机而生：非常小，非常快。
+But what is really inside it?	可它里面到底有什么？
+Buy a course	买一门课程
+Bytes for each	每个的字节数
+Can I get my money back?	我可以退款吗？
+Can I talk to it?	我可以和它对话吗？
+Can think step by step before it answers.	回答之前可以一步一步地思考。
+Capital of France?	法国的首都是哪里？
+Car chase	飞车追逐
+Careful or creative	谨慎还是有创意
+Carry on with the run of values	继续延长这段数值
+Cat and dog	猫和狗
+Cat and seven	猫和七
+Catalan number {}	第 {} 个卡特兰数
+Chance after a clue	有线索之后的概率
+Chance of heads	正面的概率
+Chance of rain	下雨的概率
+Chance of the right word	正确词的概率
+Change how many examples come from the small group.	改变来自小群体的例子数量。
+Change how much is kept.	改变保留的多少。
+Change how much later rewards count.	改变以后的奖励有多重要。
+Change how strongly the words pull.	改变文字的牵引力度。
+Change how strongly they go together.	改变它们联系的紧密程度。
+Change the chance the model gave to the right word.	改变模型给正确词的概率。
+Change the note and how often it is measured.	改变音高和测量的频率。
+Change the number of heads.	改变正面的次数。
+Change the number of parameters and the space each one takes.	改变参数的数量，以及每个参数占的空间。
+Change the number of questions.	改变题目的数量。
+Change the power of ten.	改变 10 的幂。
+Change the score of A.	改变 A 的分数。
+Change the size and count the parameters.	改变大小，数一数参数。
+Change the size of the desk.	改变书桌的大小。
+Change the size of the small extra part.	改变额外小部分的大小。
+Change the step size.	改变步长。
+Change the three letters and read the building block.	改变这三个字母，读出对应的基本材料。
+Change the two ratios.	改变这两个比例。
+Change the two weights. See the blame each one gets.	改变两个权重，看看各自分到多少责任。
+Change the weights. When does the neuron fire?	改变权重。神经元什么时候会激活？
+Chapter {}: {}	第 {} 章：{}
+Chat models	对话模型
+Check the licence. It says whether you may change it, share it or earn money with it.	查看许可证。它说明你能不能修改、分享它，或用它赚钱。
+Checking the spelling	检查拼写
+Choose Live's style	选择“实时”的风格
+Choose a cell of the answer.	选择答案里的一个格子。
+Choose a curve and move the input.	选一条曲线，再移动输入。
+Choose a sound file and press Run. Then the numbers of every step are shown here.	选择一个声音文件，然后点“运行”。之后每一步的数字都会显示在这里。
+Choose between two values	在两个值之间选择
+Choose how long you speak.	选择你说话的时长。
+Choose how many groups to look for.	选择要找几个分组。
+Choose the better answer a few times.	选几次更好的回答。
+Choose the number of groups and take the steps.	选择分组的数量，然后一步步进行。
+Choose the service this key is from at the top of this panel, then press Save again.	请在此面板顶部选择这个密钥所属的服务，然后再点一次“保存”。
+Choose the step size.	选择步长。
+Choose two dots and find the shortest way.	选两个点，找出最短的路。
+Choosing the action	选择动作
+Choosing the next token	选择下一个词元
+Choosing what to write	选择要写什么
+Classic machine learning	经典机器学习
+Clearly better answers, still light enough for most laptops.	回答明显更好，大多数笔记本电脑仍然带得动。
+Click a question to see the view that answers it.	点击一个问题，看看哪个视图能回答它。
+Close split view (⌘\)	关闭分屏视图 (⌘\)
+Close the app	关闭应用
+Closest word: {}	最近的词：{}
+Cluster 0 against all other cells	聚类 0 对比其他所有细胞
+Clustering finds groups by itself: put down centres, give each point to the closest.	聚类能自己找出分组：先放下几个中心，把每个点归给最近的中心。
+Coefficient {}	系数 {}
+Coffin	咖喱
+Collect rank from the pages that link here	从链接到这里的页面收集排名分
+Collect what they offer	收集它们提供的内容
+Column {}	第 {} 列
+Column {} · {} values	列 {} · {} 个值
+Command	命令
+Command-line tool	命令行工具
+Compare and ask	比较与提问
+Compare puts two models side by side: size, speed, answers.	“比较”把两个模型并排放在一起：大小、速度、回答。
+Compare taste and item	比较口味与物品
+Compare the averages as a ratio on a scale of twos: 1 means twice as much, minus 1 half as much. The added one keeps silent genes from dividing by zero.	把两个平均值相比，用以 2 为底的尺度表示：1 表示两倍，−1 表示一半。加上的那个一，避免了沉默的基因导致除以零。
+Compare the data with one step earlier: {} of {} values are different now.	与前一步的数据比较：现在 {2} 个值中有 {1} 个不同。
+Compare the finished list with the pattern of each of the {} tokens. The better the match, the higher its score.	把完成的列表与 {} 个词元各自的图案比较。越匹配，分数越高。
+Compare the history with the item	比较历史与物品
+Compare the two	比较两者
+Compare two models on what matters to you.	按你在意的方面比较两个模型。
+Compare two sets of numbers	比较两组数字
+Compare with	比较对象
+Compare with every earlier token	与之前的每个词元比较
+Compare with every moment of the sound	与声音的每一刻比较
+Compare with every word of the source	与原文的每个词比较
+Compare with the examples it kept	与它保留的例子比较
+Compare with the promised growth	与理论上的增长比较
+Compare with the wanted value	与要找的值比较
+Compare {} with {}	比较 {} 与 {}
+Compares meanings across about 100 languages.	在大约 100 种语言之间比较意思。
+Computer {} sets its clock	电脑 {} 调整自己的时钟
+Computers store every letter as a number. This list is called Unicode.	电脑把每个字符都存成一个数字。这张对照表叫 Unicode。
+Connect an AI to start	连接一个 AI 即可开始
+Connect your AI	连接你的 AI
+Continues any series of numbers: sales, weather, visits. Very quick.	接着写出任意一串数字：销量、天气、访问量。非常快。
+Copying	模仿
+Count a label and divide by all rows. A model that always answers with the commonest label is right this often, so it has to beat that.	数出一个标签的数量，再除以总行数。总是回答最常见标签的模型，正确率就是这么多，所以真正的模型必须超过它。
+Count how often each symbol appears. Rare symbols carry more news. The sum is the average news per symbol, in bits, and no code can use fewer.	数一数每个符号出现的次数。罕见的符号带来的信息更多。总和就是每个符号的平均信息量，单位是比特，任何编码都不可能用得更少。
+Count the darts inside the circle	数一数落在圆内的飞镖
+Count the living neighbours. Three of them make a cell alive; two keep a living one alive; any other number ends it.	数一数活着的邻居。有三个就让细胞活起来；有两个时，活细胞继续活着；其他数量都会让它死去。
+Count the work so far	数一数到目前为止的工作量
+Counting tokens is easier for it than letters.	对它来说，数词元比数字母容易。
+Coupling {} of {}	耦合 {} / {}
+Cross layer {}	交叉层 {}
+Cross the facts with each other	让信息彼此交叉
+Curve	曲线
+DNA is a very long text with four letters: A, C, G and T.	DNA 是一篇很长的文字，只用四个字母：A、C、G 和 T。
+DNA, RNA and proteins are long texts in small alphabets.	DNA、RNA 和蛋白质都是用小小的字母表写成的长文。
+Data with many columns cannot be drawn. So we look at its shadow.	有很多列的数据没法直接画出来，所以我们看它的影子。
+Dear Mona, your book made my week. Thank you!	亲爱的 Mona，你的书让我开心了一整个星期。谢谢你！
+Decoder layer {} · head {}	解码器第 {} 层 · 头 {}
+Delete {}?	删除 {}？
+Deleted	已删除
+Deletes a part	删除某个部分
+Delivery	配送
+Depends on how rare the thing is	要看这件事有多罕见
+Depth counts layers, not bytes.	深度数的是层，不是字节。
+Derivative: how steep?	导数：有多陡？
+Describe a tune and it plays one.	描述一段曲调，它就为你演奏。
+Dice	骰子
+Direction of the question	问题的方向
+Direction of the wall	墙面的方向
+Distance {} · cosine {}	距离 {} · 余弦 {}
+Dive in	潜入其中
+Dive in.	潜入其中吧。
+Divide by the length of the vector. After this only the direction matters, and it can be compared fairly.	除以向量的长度。这样就只剩方向重要，可以公平地比较。
+Divide by the usual size	除以平常的大小
+Divide each by the total. Now they are chances that add up to 1.	再把每个数除以总和。现在它们就是概率，加起来等于 1。
+Divide every value by the typical size of the whole list, so the next step always gets numbers of the same scale.	把每个值除以整个列表的典型大小，这样下一步得到的数字总在同一尺度上。
+Divide one by the other	用一个除以另一个
+Divide the best {} scores by the temperature. Below 1 the differences grow and the model plays safe; above 1 they shrink and it dares more.	把最好的 {} 个分数除以温度。低于 1，差别变大，模型更稳妥；高于 1，差别变小，它就更大胆。
+Divided by {}, what is left over?	除以 {}，余多少？
+Dividing by a small number, the temperature, spreads the scores apart.	除以一个小数字（温度），会把分数拉开。
+Dividing by both spreads removes the units. One means a straight rising line, minus one a falling line, zero no straight-line link.	除以两个离散程度就去掉了单位。一表示一条笔直上升的线，负一表示一条下降的线，零表示没有直线关系。
+Do all experts work on every word?	每个词都由所有专家处理吗？
+Do they point the same way?	它们指向同一个方向吗？
+Do they rise together?	它们一起上升吗？
+Does a new label need new training?	新标签需要重新训练吗？
+Does a weight need many digits? 0.7312 is nearly 0.73.	权重需要很多位小数吗？0.7312 差不多就是 0.73。
+Does it fit my computer?	我的电脑放得下它吗？
+Does it touch place {}?	它和位置 {} 接触吗？
+Does the number of a letter tell what a word means?	字符的编号能说明一个词的意思吗？
+Dot product of two arrows of length 1: {}	两支长度为 1 的箭头的点积：{}
+Dot product: do they agree?	点积：它们一致吗？
+Dots and links	点与连线
+Download	下载
+Downloading {}	正在下载 {}
+Dr A. Miller, 1987.	A. Miller 博士，1987 年。
+Drag the last point along the line.	沿着线拖动最后一个点。
+Drag the new point. Choose how many neighbours vote.	拖动新的点，再选择让几个邻居投票。
+Drag the orange arrow.	拖动橙色的箭头。
+Drag the point and see which word is closest.	拖动这个点，看看哪个词离它最近。
+Drag the tip of the arrow.	拖动箭头的尖端。
+Draw a line	画一条线
+Draw a random number. The piece it lands on is the choice.	抽一个随机数。它落在哪一段，就选哪一个。
+Draw every pair as a point and you get its graph.	把每一对数画成一个点，就得到了它的图像。
+Draw the next token	抽取下一个词元
+Draws a picture from your words. The lightest one here.	按你的文字画出图片。这里最轻量的一个。
+Draws in one to four steps, so it is quick.	一到四步就画好，所以很快。
+Draws many possible futures instead of one.	画出多种可能的未来，而不是只有一种。
+Drop the long shots	去掉希望渺茫的
+Drop what is below zero	去掉小于零的部分
+EVERY STEP TO THE ANSWER, WITH THIS ROW'S NUMBERS	通往答案的每一步，用这一行的数字
+Each answer leads down one branch, until a leaf gives the result.	每个回答通向一条分支，直到一片叶子给出结果。
+Each cell keeps the sum of a stretch whose length is a power of two. Any sum from the start is then put together from a few cells.	每个格子保存一段的总和，段的长度是 2 的幂。这样，从头开始的任何总和都能由少数几个格子拼出来。
+Each cell moves from its old value towards the new one.	每个单元从旧值朝新值移动。
+Each class's score is divided by the total, so they add up to 100%.	每个类别的分数除以总和，于是加起来等于 100%。
+Each column is one fact about it, called a feature. The column to guess is the target.	每一列是关于它的一项信息，叫作特征。要猜的那一列叫目标。
+Each dot listens to the dots it is linked to.	每个点都会听取与它相连的点。
+Each earlier token holds a key. Multiply question and key number by number and add up: a big score means a good match.	每个较早的词元都有一个键。把问题和键逐个数字相乘，再加起来：分数大就说明很匹配。
+Each head listened to the neighbours in its own way. Their results are averaged.	每个头都用自己的方式听取邻居。它们的结果再取平均。
+Each hidden trait of the person is multiplied by the same trait of the item.	把人的每个隐藏特质乘以物品的同一特质。
+Each hidden trait of the person is multiplied by the same trait of the item. Traits that agree push the score up.	把人的每个隐藏特质乘以物品的同一特质。特质一致时，分数就会升高。
+Each layer combines what came before.	每一层都会把前面的结果组合起来。
+Each layer reads the list and adds something to it. Nothing is thrown away: the list is a running sum.	每一层都读取这份列表，再往里加一些内容。什么都不会丢掉：这份列表就是不断累加的总和。
+Each layer works on what the last one found: simple things first, then richer ones.	每一层都在上一层的发现上继续加工：先是简单的东西，再到更丰富的。
+Each map is averaged into one number: how much of this pattern is in the whole input.	每张图取平均，变成一个数：整个输入中有多少这种图案。
+Each map is stretched and shifted by two numbers learned in training, so the next layer sees values of a familiar size.	每张图都用训练中学来的两个数来拉伸和平移，这样下一层看到的数值大小就在熟悉的范围内。
+Each move is a small error. Over billions of weights most of them cancel out.	每次移动都是一点小误差。放到几十亿个权重上，大部分会互相抵消。
+Each notices other things	各自留意不同的东西
+Each number is the sum of the two before it. They are looked up in the table, so nothing is worked out twice.	每个数都是前两个数之和。它们直接从表中查得，所以没有什么会重复计算。
+Each part adds its result to the word instead of replacing it.	每一部分都把结果加到词上，而不是取代它。
+Each part of the picture looks up the words of your prompt.	图片的每个部分都会查看你提示词中的词。
+Each path had its say. The score is their sum.	每条路径都表达了意见。分数就是它们的总和。
+Each piece becomes a list of numbers. Similar words get similar lists.	每个小块变成一串数字。相似的词得到相似的数字。
+Each result listens to every input: it multiplies each one by a weight of its own and adds up.	每个结果都听取所有输入：把每个输入乘以自己的权重，再加起来。
+Each score is squeezed between 0 and 1 on its own.	每个分数各自压缩到 0 和 1 之间。
+Each side raises what it received to its own secret. Both arrive at the same number, which was never sent.	双方各自以自己的秘密为指数，对收到的数求幂。两边得到同一个数，而这个数从未发送过。
+Each small square keeps only its strongest number.	每个小方块只保留最强的数。
+Each small window is replaced by its average, so the map gets smaller and smoother.	每个小窗口用它的平均值代替，于是图变得更小、更平滑。
+Each step is slope times step size. Near the bottom the steps shrink by themselves.	每一步等于坡度乘以步长。接近谷底时，步子会自己变小。
+Each token also holds values, what it has to say. The head takes a little from every token, in proportion to its share.	每个词元还带有值，也就是它想说的内容。这个头按份额从每个词元那里各取一点。
+Each token becomes a list of numbers, like a place on a map. It is called an embedding.	每个词元都变成一串数字，就像地图上的一个位置。这叫作嵌入。
+Each token looks back at the ones before it. This is attention.	每个词元都会回头看它前面的词元。这就是注意力。
+Each token waits for the ones before it.	每个词元都要等前面的词元先写好。
+Each word decides how much of the past to keep.	每个词决定保留多少过去的内容。
+Each word sends out a question and holds up a label.	每个词发出一个问题，同时举起一个标签。
+Early steps decide…	前期的步骤决定…
+English only. Shows which moment of the sound became which letter.	仅限英语。显示声音的哪一刻变成了哪个字母。
+Entropy is the average surprise, in bits. It shows how unsure a model is.	熵是平均的意外程度，单位是比特。它显示模型有多不确定。
+Entropy: how open is it?	熵：悬念有多大？
+Equal letters earn the match score, different letters the mismatch score.	字母相同得匹配分，字母不同得错配分。
+Equations	方程
+Error after {} rounds: {}	{} 轮后的误差：{}
+Error on known points {}, on new points {}	已知点上的误差 {}，新点上的误差 {}
+Error on training points {}, on new points {}	训练点上的误差 {}，新点上的误差 {}
+Even a very good model is sometimes wrong. Used many times, that adds up.	再好的模型有时也会出错。用的次数多了，错误就会累积。
+Even directions can mean something, such as from man to woman.	连方向也可以有含义，比如从男人到女人。
+Every branch has a length: the change that built up along it. Add them on the way out to learn how far this leaf has moved from the root.	每条分支都有长度：沿途累积的变化。一路加起来，就知道这片叶子离根走了多远。
+Every bright pixel	每个明亮的像素
+Every detector that fired adds its own pattern to the list.	每个被激活的探测器都把自己的图案加到列表中。
+Every fact, such as the person, the item or the genre, has a learned number. They are added up.	每项信息，例如人、物品或类型，都有一个学来的数。把它们加起来。
+Every feature has a weight. Multiply each value by its weight, add them all, and add a fixed number.	每个特征都有一个权重。把每个值乘以它的权重，全部相加，再加上一个固定的数。
+Every input value stamps the filter's pattern onto a larger map; where stamps overlap, they add up.	每个输入值都把滤波器的图案盖印到一张更大的图上；重叠的地方会相加。
+Every knob gets its share of the blame, and turns by that much.	每个旋钮都分到自己那份责任，并按这个量转动。
+Every layer adds a little to what is already there.	每一层都在已有的内容上添加一点点。
+Every layer is made of numbers, learned from examples.	每一层都由数字组成，这些数字是从例子中学来的。
+Every map is moved and stretched by two learned numbers.	每张图都用两个学来的数来移动和拉伸。
+Every node turns its values into a message with the same shared weights. This is the followed node's own message.	每个节点都用同一组共享权重，把自己的值变成一条消息。这是所跟踪节点自己的消息。
+Every number is the sum of the two above it. It counts the ways to choose some things out of many: either the last thing is chosen, or it is not.	每个数都是上方两个数之和。它数的是从许多东西中选出若干个的方法数：最后一个要么选中，要么没选。
+Every page splits its rank evenly over its links. A page collects those shares, and everyone gets a small gift for visitors who jump at random.	每个页面把自己的排名分平均分给它的链接。页面收集这些份额，另外每个页面还得到一份小礼物，来自随机跳转的访客。
+Every pair of facts is compared by a dot product of their vectors. The pairs are added up.	每一对信息都通过它们向量的点积来比较，再把所有配对加起来。
+Every place also holds a value, what it has to say. The values are added up, each by its share.	每个位置还有一个值，也就是它想说的内容。把这些值按各自的份额加起来。
+Every round moves it one step.	每一轮它都会前进一步。
+Every row can also be a point in a chart. That is how a model sees it.	每一行也可以是图上的一个点。模型就是这样看它的。
+Every sorting algorithm works this number down to zero. Swapping two neighbours can lower it by one at most; cleverer moves lower it by many.	每种排序算法都在把这个数降到零。交换两个相邻的值，最多只能减一；更聪明的移动一次能减很多。
+Every three letters name a building block of a protein.	每三个字母代表蛋白质的一块基本材料。
+Every token has a number. The list of all tokens is the vocabulary.	每个词元都有一个编号。所有词元的清单叫作词表。
+Every token has its own row in a big table. That row is what the model knows about the token before it reads anything else.	每个词元在一张大表里都有自己的一行。这一行就是模型在读其他内容之前对这个词元的全部了解。
+Every tree asks its questions about the row and ends in a leaf. The leaf holds a number: this tree's say. The numbers are added, and for chances a curve turns the sum into a share.	每棵树都对这一行提出自己的问题，最后到达一片叶子。叶子上有一个数：这就是这棵树的意见。把这些数加起来；如果要得到概率，再用一条曲线把总和变成份额。
+Every tree has a small say. Their numbers are added into one score.	每棵树都有一点发言权。它们的数加起来就是一个分数。
+Every value is divided by the size of the whole row, so only the proportions count.	每个值除以整行的大小，这样只有比例起作用。
+Every value is multiplied by itself, then all are added. Large values count far more than small ones.	每个值与自己相乘，然后全部相加。大的值比小的值影响大得多。
+Every value of the row has a weight. Multiply, add them all, and add a fixed number. For chances, a curve then turns the sum into a share.	这一行的每个值都有一个权重。相乘，全部相加，再加上一个固定的数。如果要得到概率，再用一条曲线把总和变成份额。
+Every view has a button to explain it, and one to show the ideas behind it.	每个视图都有一个按钮为你解释，还有一个按钮讲解背后的道理。
+Every word or symbol has its own row in a learned table. The row stands for it from here on.	每个词或符号在一张学来的表里都有自己的一行。从这里开始，这一行就代表它。
+Everyone may see this number. Working back from it to the secret takes far too long for large primes.	这个数谁都可以看到。如果质数很大，要从它倒推出秘密，需要的时间实在太长。
+Everything	全部
+Everything a graph algorithm does at a node, it does along its edges. Here they are with their weights, and their sum.	图算法在节点上做的一切，都是沿着它的边进行的。这里是这些边和它们的权重，以及总和。
+Everything becomes numbers	一切都变成数字
+Everything is waves	一切都是波
+Everything outside this stretch is already ruled out.	这一段之外的内容都已经排除了。
+Everywhere	到处都是
+Exactly 214 next year	明年正好是 214
+Exactly.	正是如此。
+Exactly. Look at each group.	正是。要看每一个群体。
+Exams for AI	AI 的考试
+Explain what is on the screen, in plain words	用大白话解释屏幕上的内容
+Explore with ModelDive	用 ModelDive 探索
+Eyes and language	眼睛与语言
+Faster learning	学得更快
+Fewer examples	减少例子
+Fewer false alarms	减少误报
+Fewer missed fires	减少漏报的火灾
+Fewer mistakes than tiny, still quick.	错误比 tiny 更少，依然很快。
+Fewer mistakes with every step	每走一步，错误就更少
+Fewer steps are enough	步数更少就够了
+Fewer tokens	词元越少
+Fibonacci number {}	第 {} 个斐波那契数
+Find a level that suits a smoke alarm.	找一个适合烟雾报警器的阈值。
+Find a view	查找视图
+Find the groups	找出分组
+Find the right view and open it for you	找到合适的视图并替你打开
+Finding a model	寻找模型
+Finding groups	寻找分组
+Finding similar sentences	寻找相似的句子
+Finds the people, places and organisations in a text.	找出文本中的人名、地名和组织名。
+Fine details	精细的细节
+First a model reads: books, sites, code. It hides the next word and guesses it.	模型首先要阅读：书籍、网站、代码。它把下一个词遮住，然后猜出来。
+First add a token (free, from huggingface.co/settings/tokens)	请先添加令牌（免费，来自 huggingface.co/settings/tokens）
+First it shrinks the picture to see the whole, then grows it back.	它先把图片缩小，看清整体，再放大回来。
+First ratio	第一个比例
+First search your documents for the parts that fit the question.	先在你的文档里搜索与问题相关的部分。
+Fit it into the allowed range	调整到允许的范围
+Fixing grammar	修正语法
+Flat bright areas stay dark.	平坦的明亮区域会保持黑暗。
+Flexibility	灵活性
+Flip only one bit at a time	每次只翻转一个比特
+Flow step {} of {}, undone	撤销第 {} 步流变换，共 {} 步
+Follow the slope for a short while	沿着斜率走一小段
+Follows short instructions, with better results than the small one.	听从简短的指令，效果比小的那个更好。
+Follows short instructions: summarise, translate, answer.	听从简短的指令：总结、翻译、回答。
+Follows the words hard, but looks less natural	紧跟文字，但看起来不太自然
+Follows yes-or-no questions down to an answer.	顺着一个个“是或否”的问题，一步步找到答案。
+Follows your words more	更贴近你的文字
+For a smoke alarm, what matters more?	对烟雾报警器来说，哪个更重要？
+For a steady style or special task	需要稳定的风格或专门的任务时
+For each feature keep the largest value any neighbour has.	对每个特征，保留所有邻居中的最大值。
+For each feature keep the largest value any node has.	对每个特征，保留所有节点中的最大值。
+For each memory cell: 0 wipes the old value, 1 keeps all of it.	对每个记忆单元：0 会抹去旧值，1 会全部保留。
+For each memory cell: 1 keeps the old value, 0 replaces it.	对每个记忆单元：1 保留旧值，0 替换旧值。
+For each memory cell: how far its content is shown to the next layer.	对每个记忆单元：它的内容有多少展示给下一层。
+For each memory cell: how far the new value may come in.	对每个记忆单元：新值可以进来多少。
+For each memory cell: how far the old value counts when the new one is made.	对每个记忆单元：形成新值时，旧值占多大分量。
+For every message a fresh random number is hidden the same way.	每条消息都会用同样的方法隐藏一个新的随机数。
+For every question	每个问题都需要
+For every row, multiply the two distances from the averages. Both above or both below gives a plus; one above and one below gives a minus.	对每一行，把两个值到各自平均值的差相乘。都在上方或都在下方得正数；一上一下得负数。
+For every size of the bag: the best without this item, or the best of the smaller bag plus the value of the item.	对背包的每一种容量：不拿这件物品时的最佳值，或者较小背包的最佳值加上这件物品的价值。
+For every value, count the smaller ones still standing to its right. Each such pair is in the wrong order.	对每个值，数一数它右边还有多少个更小的值。每一对这样的值顺序都是错的。
+For you: the large model	适合你的：大模型
+For you: the small model	适合你的：小模型
+Form	形式
+Found at	所在位置
+Found here. Answers come from {}.	已在本机找到。回答来自 {}。
+Found it	找到了
+Four bits make a model about four times smaller than sixteen, with a small loss in quality.	用 4 比特的模型大约只有 16 比特的四分之一大，质量只损失一点点。
+Four neighbouring points are packed into one token with a place.	四个相邻的点打包成一个带位置的词元。
+Fourier goes backwards: from a shape to its waves. That is how AI hears pitch.	傅里叶变换反过来做：从形状找回组成它的波。AI 就是这样听出音高的。
+Free	免费
+Free and open source	免费且开源
+Free and private. Answers with {}.	免费且私密。由 {} 回答。
+Friends of friends	朋友的朋友
+Friends, roads and molecules are graphs. A path goes from link to link.	朋友关系、道路和分子都是图。路径沿着一条条连线往前走。
+From Anthropic, OpenAI, Google Gemini, OpenRouter, Groq, Hugging Face and others.	来自 Anthropic、OpenAI、Google Gemini、OpenRouter、Groq、Hugging Face 等。
+From Hugging Face, checked to run here	来自 Hugging Face，已确认可在这里运行
+From a circle of one fewer	从少一个人的圈推出来
+From chance to style	从偶然到风格
+From each value its column's average is taken, and the rest is measured in the column's own spread. Now metres and grams can be compared.	从每个值减去它所在列的平均值，剩下的再用该列自己的离散程度来衡量。这样米和克也能比较了。
+From edges to things	从边缘到物体
+From logarithm to loudness	从对数到响度
+From node {}: is the way through node {} shorter?	从节点 {} 出发：经过节点 {} 会更短吗？
+From noise to picture	从噪声到图片
+From one side the shadow tells a lot, from another almost nothing.	从某一侧看，影子透露很多信息；从另一侧看，几乎什么也没有。
+From point {} to point {}	从点 {} 到点 {}
+From quality to the chance of an error	从质量到出错的概率
+From the input to the output	从输入到输出
+From the output back to the input	从输出回到输入
+From the right, every second digit is doubled, and 9 is taken off if that is above 9. The sum of all must end in 0. The last digit is chosen for that.	从右边起，每隔一位就把数字加倍，如果大于 9 就减去 9。全部加起来必须以 0 结尾。最后一位就是为此而选的。
+From the root to {}	从根到 {}
+From the start, {} steps away: {}	从起点看，{} 步之外：{}
+From {} to {}	从 {} 到 {}
+Functions and graphs	函数与图像
+Future step {} of {}	未来第 {} 步，共 {} 步
+GELU is a soft ReLU, common in chat models.	GELU 是柔和版的 ReLU，在对话模型中很常见。
+Gamma tells how much the option's sensitivity moves when the price moves by one.	Gamma 说明价格变动一个单位时，期权的敏感度会变化多少。
+Gave the right word 10%	给正确词 10%
+Gave the right word 90%	给正确词 90%
+Give it more rounds and watch the line find the points.	让它多练几轮，看看这条线怎样找到那些点。
+Give the agent a sum and step through its work.	给智能体一道算术题，一步步看它怎么做。
+Give the ruler more bits.	给尺子更多比特。
+Go on	继续
+Good choice	好选择
+Good for ideas, risky for facts.	适合找灵感，用在事实上有风险。
+Google it.	自己上网搜。
+Google’s newer take on CLIP.	Google 在 CLIP 思路上推出的较新模型。
+Graphs	图
+Greatest	最大
+Green	绿色
+Groups	分组
+Groups do not matter	群体不重要
+Grow the common part	加长公共部分
+Grows with it	跟着一起变大
+Guess	猜测
+Guess the clean picture	猜出干净的图片
+Guess the noise, take some of it away, repeat.	猜出噪声，去掉一部分，再重复。
+Guess, check, correct	猜测、检查、改正
+Guesses the emotion in a voice.	从声音里猜出情绪。
+Guesses the missing word, in about 100 languages.	猜出缺的词，支持约 100 种语言。
+Guessing the next token	猜下一个词元
+Guidance	引导强度
+Ha!	哈！
+Half of the maps stay as they are. A small network looks at them and says how much to stretch and move the other half.	一半的图保持不变。一个小网络看着它们，决定把另一半拉伸和移动多少。
+Half the vocabulary	一半的词表
+Halfway between two points, you find…	在两点的正中间，你会看到…
+Heads in 100	100 次中的正面
+Hearing and speaking	听与说
+Height	高度
+Height after 25 steps: {}	25 步后的高度：{}
+Hello Sami!	你好，Sami！
+Here the sum is {}	这里的总和是 {}
+Hidden layers	隐藏层
+Hide captions	隐藏字幕
+High gives rare words a chance: more surprise, more mistakes.	调高，少见的词也有机会：惊喜更多，错误也更多。
+Hit! Many pairs of knobs work.	命中！有很多组旋钮位置都可以。
+Hopefully not.	但愿不是。
+How AI reads and writes	AI 怎么读和写
+How AI sees	AI 怎么看
+How alike they are	它们有多相似
+How can I compare two models here, and what should I look at?	在这里怎样比较两个模型？我应该看些什么？
+How closely	紧密程度
+How compact the protein is	蛋白质有多紧凑
+How deep every node sits	每个节点有多深
+How deep the reads lie	读段叠了多深
+How do I boil an egg?	怎么煮鸡蛋？
+How do I fry an egg?	怎么煎鸡蛋？
+How do I peel an egg?	怎么剥鸡蛋？
+How does a chat model write an answer?	对话模型怎样写出回答？
+How does it cut text?	它怎样切分文本？
+How does the noise know it should become a cat? Your words steer it.	噪声怎么知道自己该变成一只猫？是你的文字在引导它。
+How each step is taken	每一步怎么走
+How far across and how far up, squared, added, and the root of it: the length of the straight way.	横向多远、纵向多远，分别平方，相加，再开方：就是直线距离。
+How far apart are two points? Measure the straight line.	两个点离得多远？量一量它们之间的直线。
+How far from sorted	离排好序还有多远
+How far from the average	离平均值有多远
+How far from the average, squared	离平均值有多远，再平方
+How far from the middle	离中间有多远
+How far is the price from the strike?	价格离行权价有多远？
+How far is the row from {} stored examples?	这一行离 {} 个保存的例子有多远？
+How fast the curve climbs here	曲线在这里爬升得多快
+How fast the hedge must change	对冲需要变化得多快
+How good is this moment?	此刻有多好？
+How is it built?	它是怎样构建的？
+How it finds the next word	它如何找到下一个词
+How large are the values usually?	这些数值通常有多大？
+How likely a picture is	一张图片有多大可能
+How long would a person need to read that much?	一个人读这么多内容需要多久？
+How many days does delivery take?	配送需要几天？
+How many mistakes is that?	那一共是多少个错误？
+How many numbers does a colour picture of 100 × 100 pixels hold?	一张 100 × 100 像素的彩色图片里有多少个数字？
+How many sequences are repeats	有多少序列是重复的
+How many smaller values come later	后面还有多少个更小的值
+How mixed the labels are	标签混合得有多均匀
+How much each neighbour counts	每个邻居有多重要
+How much is G or C	G 或 C 占多少
+How much is left to search	还剩多少要搜索
+How much is really said here	这里真正传达了多少信息
+How much more {}?	{} 多了多少？
+How much of frequency {} is in the signal	信号中有多少频率 {} 的成分
+How much of its attention is on the picture	它的注意力有多少在图片上
+How much that one direction explains	这一个方向能解释多少
+How much to forget	要忘掉多少
+How much to keep	要保留多少
+How much to look back	要回看多少
+How much to show	要展示多少
+How much to write	要写入多少
+How pretty it is	它有多漂亮
+How unusual is one value?	一个值有多不寻常？
+How warm will it be?	会有多暖和？
+How well the film fits your taste	电影与你口味的契合程度
+Huge numbers are written with powers of ten: 10⁹ is a 1 with nine zeros.	巨大的数字用 10 的幂来写：10⁹ 就是 1 后面跟九个零。
+Hugging Face answered in a form ModelDive does not know.	Hugging Face 返回的格式 ModelDive 不认识。
+Hugging Face runs it and shows the answer here. What you write is sent there; it needs a token.	由 Hugging Face 运行，答案显示在这里。你写的内容会发送到那里；需要令牌。
+Hugging Face runs these on its own computers and you chat with them from here. What you write is sent there. It needs a Hugging Face token and may cost money.	这些模型由 Hugging Face 在它自己的电脑上运行，你在这里和它们对话。你写的内容会发送到那里。需要 Hugging Face 令牌，并可能产生费用。
+I am Sami	我是 Sami
+I am sad today.	我今天很难过。
+I am sorry. What happened?	真替你难过。发生什么事了？
+I drink words	我喝文字
+I know nothing about AI yet	我对 AI 还一无所知
+I know nothing about AI yet. Teach me from zero, one small step at a time, and show me each thing in the app.	我对 AI 还一无所知。请从零开始教我，一次一小步，并在应用里把每样东西指给我看。
+I like tea	我喜欢茶
+I want to	我想要
+Ice cream and sunburn rise together. The sun causes both, not one the other.	冰淇淋和晒伤会一起增多。两者都是太阳引起的，并不是一个导致另一个。
+If it was sure of a wrong answer, the loss is huge.	如果它对错误答案很有把握，损失就非常大。
+If one group is rare in the data, the rule fits the others better.	如果某个群体在数据中很少见，学到的规则就更适合其他群体。
+If one person in a hundred is ill, always saying healthy is 99% right, and useless.	如果一百人里有一个病人，那么总说“健康”就有 99% 的正确率，却毫无用处。
+If only.	要是这样就好了。
+If the first makes the second go 2 times as fast, and that the third 3 times, the whole chain makes 6.	如果第一个让第二个快 2 倍，第二个又让第三个快 3 倍，整条链就是 6 倍。
+If the guess is too large, the number divided by it is too small. Their average is closer. Only whole numbers are kept.	如果猜测值太大，用这个数除以它得到的就太小。两者的平均更接近。只保留整数。
+If the model gave the right answer a high chance, the loss is small.	如果模型给正确答案的概率很高，损失就小。
+If this much of the sample is noise, taking it away leaves the picture. Early guesses are blurry and get sharper.	如果样本里有这么多噪声，去掉它就剩下图片。早期的猜测很模糊，之后越来越清晰。
+If your result is rare in that world, luck is a poor explanation. It is still not proof.	如果你的结果在那个世界里很罕见，运气就很难解释它。但这仍然不是证明。
+Ignores the words	忽略文字
+Ill people	病人
+In DNA, G and C hold together with three bonds, A and T with two. The share is typical of an organism, so an odd value can mean contamination.	在 DNA 中，G 和 C 之间有三个键，A 和 T 之间有两个。这个比例是每种生物的特征，所以异常的数值可能意味着污染。
+In Live, type a sentence and see the model work: tokens, layers, chances.	在“实时”中输入一个句子，看看模型怎样工作：词元、层、概率。
+In a free online chat	在免费的在线对话里
+In a graph network each dot listens to its neighbours and updates itself.	在图网络里，每个点都会听取邻居的信息，然后更新自己。
+In a grey picture each pixel is one number, from 0 for black to 255 for white.	在灰度图片里，每个像素是一个数字，从黑色的 0 到白色的 255。
+In a public prompt	在公开的提示词里
+In a table of flats, what is one row?	在一张房屋表格里，一行代表什么？
+In a very long chat the model forgets your name. Why?	在很长的对话里，模型忘了你的名字。为什么？
+In case one breaks	以防坏掉一个
+In the end the network can say: this is a three.	最后，网络就能说出：这是一个 3。
+In this model attention and feed-forward read the same list; first attention's part is added.	在这个模型里，注意力和前馈读取同一份列表；先加上注意力的部分。
+In training, each row can count more or less. With these weights every label counts the same in total.	训练时，每一行的分量可以更重或更轻。用了这些权重，每种标签的总分量就相同。
+In which direction does the blame travel?	责任沿着哪个方向传递？
+In {} months: {} to {}	{} 个月后：{} 到 {}
+Information from the words that matter	来自重要的词的信息
+Installing update… your system may ask for your password.	正在安装更新…系统可能会要求你输入密码。
+Is everything kept?	什么都会保留吗？
+Is it any good?	它好不好用？
+Is it shorter to go to a neighbour first and take the edge from there? Then the known distance is replaced.	先到一个邻居，再从那里走这条边，会更短吗？如果是，就更新已知的距离。
+Is the picture finished in one go?	图片是一次画完的吗？
+Is the sentence over?	句子说完了吗？
+Is this photo a cat or a dog?	这张照片里是猫还是狗？
+Is {} there too often?	{} 出现得太多了吗？
+It answers more slowly	它回答得更慢
+It asks for a tool, reads the result, and thinks again.	它请求使用一个工具，读取结果，然后继续思考。
+It can use the app for you, with your own AI tool or key.	它可以用你自己的 AI 工具或密钥，替你操作应用。
+It cannot answer for anything.	它没办法为任何事负责。
+It cannot count at all	它根本不会数数
+It changes every word that is picked.	它会影响选出的每一个词。
+It could run hidden code.	它可能会运行隐藏的代码。
+It covers all scripts: Latin, Arabic, Chinese, even emoji.	它涵盖所有文字：拉丁文、阿拉伯文、中文，连表情符号也有。
+It does not matter	无所谓
+It draws a new one.	它画的是全新的一张。
+It finds them in examples	它从例子中找出来
+It follows the same wires, backwards.	它沿着同样的线路，倒着走。
+It grows	变大
+It has no moods.	它没有情绪。
+It is about listening, not speaking.	它是关于倾听，不是说话。
+It is being rude	它没有礼貌
+It is born knowing them	它天生就知道
+It is fixed long before.	早在那之前就定好了。
+It is for Mona, who gave me a book.	写给 Mona，Mona 送了我一本书。
+It is good at patterns. It does not feel, want or understand the way you do.	它擅长发现规律。但它不会像你那样去感受、渴望或理解。
+It is made of	它的组成
+It is much faster	快得多
+It is the same in every language.	所有语言都一样。
+It is {}.	等于 {}。
+It keeps a summary of fixed size instead of every word.	它保留的是固定大小的摘要，而不是每一个词。
+It learned from text, but it stores numbers, not pages.	它从文本中学习，但存下的是数字，不是网页。
+It learns from saved text.	它从保存好的文本中学习。
+It leaves your computer.	它会离开你的电脑。
+It looked at the picture a lot	它看了图片很多
+It looks nicer	看起来更好看
+It looks perfect on the training points and fails on new ones.	它在训练点上看着完美，遇到新的点就出错。
+It looks the answer up	它去查答案
+It looks, acts, and learns from rewards.	它观察、行动，并从奖励中学习。
+It may be excellent.	它也可能非常出色。
+It needs a restart	它需要重启
+It reads step by step and keeps a short memory.	它一步一步地读，并保留一份短暂的记忆。
+It said: {}	它的提示：{}
+It saves nothing, and it is still worth it.	它并不省空间，但依然值得。
+It sees tokens, not letters	它看到的是词元，不是字母
+It shrinks	变小
+It starts knowing nothing. Examples teach it.	它一开始什么都不知道，是例子教会了它。
+It uses tools in a loop to reach a goal	它循环使用工具来达成目标
+It was mostly looking elsewhere.	它的注意力大多放在了别处。
+It will be fine	会好起来的
+It will be kept for {}. Choose another service at the top if that is wrong.	它将作为 {} 的密钥保存。如果不对，请在顶部选择其他服务。
+It works the same everywhere.	它在每个位置的工作方式都一样。
+It works without one.	没有老师也行。
+It works. It answered: {}	可以用了。它的回答是：{}
+It would be quick, and useless for curves.	快是快，可对曲线毫无用处。
+It would love to, but with what?	它很乐意帮忙，可是帮什么呢？
+It wrote far too much.	它写得太多了。
+Item tower	物品塔
+Item tower · layer {}	物品塔 · 第 {} 层
+Item {}: weight {}, value {}. Take it or leave it?	物品 {}：重量 {}，价值 {}。拿还是不拿？
+Its age	它的发布时间
+Its length follows from Pythagoras. With hundreds of numbers the rule stays the same.	它的长度由勾股定理得出。换成几百个数字，规则也一样。
+Its licence	它的许可证
+Its logo	它的标志
+Its memory	它的记忆
+Its share of all the spread. Near 100%, one number could stand for both columns.	它在全部离散程度中的占比。接近 100% 时，一个数就能代表两列。
+Its time is written O({}). Here is that amount for this input, and how many operations each unit of it cost.	它的时间写作 O({})。这里是对应这个输入的量，以及每一单位用了多少次操作。
+Join the most common pairs, one by one.	把最常见的组合一对一对地合并。
+Join the two rarest	合并最罕见的两个
+Joins the first and last point	连接第一个点和最后一个点
+Keep it simple	保持简单
+Keep it within limits	保持在界限之内
+Keep one of the two	保留两者之一
+Keep the best one	留下最好的
+Keep the direction, drop the length	保留方向，去掉长度
+Keep the strongest	保留最强的
+Keep the way known so far, or go to the middle node first and on from there. The smaller number stays.	保留目前已知的路，或者先到中间节点再从那里继续。留下较小的数。
+Keep too little and the past fades fast. Keep more and it lasts.	保留得太少，过去很快就淡去。保留得多，记忆就更持久。
+Keep using {}	继续使用 {}
+Keep what fired	保留被激活的
+Keeps the gaps small overall	让差距总体上都很小
+Kept each step	每步保留
+Kind, but not a forecast.	很贴心，但不是预测。
+Kinds of files	文件的种类
+Knob b	旋钮 b
+Knob w	旋钮 w
+Knobs that learn	会学习的旋钮
+Knows only children’s stories, and tells them well.	只知道儿童故事，而且讲得很好。
+Labelled examples	带标签的例子
+Labels on pictures	图片上的标签
+Large values go close to 1, very negative ones close to 0, so the result can be read as a share.	大的值接近 1，很小的负值接近 0，所以结果可以当作份额来读。
+Large values stay, negative ones are flattened. Without a bend like this, many layers would be no better than one.	大的值保留，负的值被压平。没有这样的弯折，很多层也不会比一层强。
+Larger, more complex shapes	更大、更复杂的形状
+Largest difference from the engine's own record: {}	与引擎自己记录的最大差值：{}
+Last July	去年七月
+Last, a simple bend decides how much passes on. That is all a neuron does.	最后，一个简单的弯折决定让多少通过。神经元做的就是这些。
+Later	以后再说
+Lay the bytes of the last step over these ones. Exclusive or gives a one wherever two bits differ; count the ones.	把上一步的字节盖在这些字节上。凡是两个比特不同，异或就给出一个 1；数一数有多少个 1。
+Lay the chances end to end on a line from 0 to 1 and let a random number point at one. Likely tokens are long pieces, so they are hit more often.	把各个概率首尾相接，排在一条从 0 到 1 的线上，再用一个随机数指向其中一处。可能性大的词元段更长，所以更容易被抽中。
+Lay the chances side by side on a ruler from 0 to 1.	把各个概率并排放在一把从 0 到 1 的尺子上。
+Lay the number over itself, moved by one bit, and mark where they differ. Neighbouring codes then differ in one single bit.	把这个数错开一个比特，和它自己对比，标出不同的地方。这样相邻的编码只相差一个比特。
+Lay the pattern on the text	把模式放到文本上对比
+Layer {} · head {}	第 {} 层 · 头 {}
+Layer {} · {}	第 {} 层 · {}
+Layer {}: {}	第 {} 层：{}
+Layers 0 to {} have added their part	第 0 到 {} 层已经加上了各自的部分
+Layers multiply and add; a small bend between them makes them powerful.	层负责乘和加；层与层之间的小弯折让它们变得强大。
+Layers of 3 × 3	3 × 3 的层数
+Layers used	使用的层数
+Layers {} to {} do the same	第 {} 到 {} 层做同样的事
+Learn AI from zero: short lessons you can watch, hear and touch. No maths needed, nothing to install.	从零开始学 AI：看得见、听得到、摸得着的短课。不需要数学，也不用安装任何东西。
+Learn from {}, tune on {}, test on {}	用 {} 个学习，用 {} 个调整，用 {} 个测试
+Learn it from zero	从零学起
+Learned by trial and error to balance a pole on a cart.	通过反复试错，学会了让小车上的杆子保持平衡。
+Learned numbers	学来的数字
+Learned to hold a pendulum upright.	学会了让摆保持直立。
+Learned to land a spacecraft softly.	学会了让飞船平稳着陆。
+Learned to see without labels. Shows which parts of a photo belong together.	不靠标签学会了看。能显示照片的哪些部分属于一体。
+Learned to swing a weak car up a hill.	学会了让动力不足的小车荡上山坡。
+Learning by heart	死记硬背
+Learning by trying	在尝试中学习
+Learning from examples	从例子中学习
+Learning hard subjects	学习深奥的科目
+Learning is a loop. First the model guesses.	学习是一个循环。首先，模型猜一猜。
+Learning to help	学会帮忙
+Leave some room for the conversation as well.	还要给对话留一些空间。
+Length is not the problem.	问题不在长度。
+Less colour	颜色越少
+Let it help, and let a person decide where money, health or rights are at stake.	让它来帮忙，但凡涉及金钱、健康或权利，就由人来决定。
+Let it stay silent when its chance is low.	当它的概率很低时，让它保持沉默。
+Let the memory fade, then write to it	让记忆淡去，再写入新内容
+Let the news travel.	让消息传开。
+Letter	字符
+Letter {}	字母 {}
+Letter {} of the reads	读段的第 {} 个字母
+Letters are kept as numbers: a is 97, b is 98 and so on.	字母以数字的形式保存：a 是 97，b 是 98，依此类推。
+Letters are what comes out.	字母是最后输出的东西。
+Licence: {}	许可证：{}
+Like a language model picks a word, this one picks a value. These are its eight likeliest, for one possible future.	就像语言模型选词，这个模型选的是数值。这是在一种可能的未来里，它认为最可能的八个值。
+Like this: Dear Ali, your gift…	像这样：亲爱的 Ali，你的礼物…
+Likely things win often, unlikely ones now and then. That is why answers differ.	可能性大的常常胜出，可能性小的偶尔胜出。所以每次的回答会不同。
+Listen to the neighbours	听听邻居怎么说
+Listen to the neighbours, some more than others	听邻居的话，有些多听，有些少听
+Listen to the prompt	听从提示词
+Living equations	会动的方程
+LoRA is a light way: the big weights stay, small extra ones learn.	LoRA 是一种轻便的方法：大的权重不动，由额外的小权重来学习。
+Load it in Python right away	马上在 Python 里加载
+Load the coin.	让硬币变得不均匀。
+Lock the message	锁上消息
+Look again	重新查找
+Look at the points closest to it and let them vote.	看看离它最近的几个点，让它们投票。
+Look back at what was watched	回看看过的内容
+Look closely at a picture and you find small squares: pixels.	凑近看一张图片，你会发现许多小方格：像素。
+Look for patterns	寻找规律
+Look further ahead.	看得更远一些。
+Look in the middle	看看中间
+Look the token up	查找这个词元
+Look the words up	查找这些词
+Looking for AI tools on this computer…	正在这台电脑上查找 AI 工具…
+Looking through a small window	透过小窗口看
+Looks at small windows first, then at the whole photo.	先看一个个小窗口，再看整张照片。
+Loss after 24 steps: {}	24 步后的损失：{}
+Love in Paris	巴黎之恋
+Luck	运气
+Luck or real?	运气还是真相？
+Luckily not.	幸好不是。
+Made for search: finds the text that answers a question.	专为搜索打造：找出能回答问题的文本。
+Make a picture	生成图片
+Make cells comparable	让细胞之间可以比较
+Make it smaller	让它更小
+Make it your own	变成你自己的
+Make music	制作音乐
+Make the curve more flexible. Watch both errors.	让曲线更灵活，同时观察两个误差。
+Make the illness more common.	让这种病更常见一些。
+Make the row's length one	让这一行的长度为一
+Make the step smaller and smaller, and the line just touches the curve.	步子越来越小，这条线就刚好碰到曲线。
+Makes it faster	让它更快
+Making pictures and sound	生成图片和声音
+Many layers is what deep means in deep learning.	深度学习的“深”，指的就是有很多层。
+Many nodes become one graph	许多节点变成一张图
+Many small causes added together often make a bell. Weights often look like one.	许多微小的因素加在一起，常常形成钟形。权重看起来也常常如此。
+Many small networks wait, and only a few work on each word.	很多小网络在等候，每个词只由其中几个来处理。
+Many trees voting together are a forest. They are hard to beat on tables.	许多棵树一起投票，就是森林。处理表格数据时，它们很难被超越。
+Many ways of looking	多种看法
+Mapping network	映射网络
+Marking what changed	正在标出变化
+Match pictures and words	图片与文字配对
+Matrices: many sums at once	矩阵：一次做很多求和
+Maybe. Check it	也许吧。查一查
+Mean {} · standard deviation {}	均值 {} · 标准差 {}
+Measured against the tallest peak	以最高峰为基准
+Measured from the 60 points: r = {}	由 60 个点算得：r = {}
+Measurements	测量次数
+Measuring a mistake	衡量一个错误
+Measuring the mistake	衡量错误
+Messages from many neighbours are melted into one.	来自许多邻居的消息融合成一条。
+Messages that fit	放得下的消息数
+Middle and spread	中心与离散程度
+Mine	我的
+Mix input and memory	混合输入与记忆
+Mix red, green and blue.	把红、绿、蓝混合起来。
+Mix the maps	混合这些图
+Mix with the memory of earlier tokens	与较早词元的记忆混合
+Model A got 7 of 10, model B 6 of 10. Is A better?	模型 A 答对 10 题中的 7 题，模型 B 答对 6 题。A 更好吗？
+Model files come in different boxes with the same thing inside: numbers with names.	模型文件有不同的包装，里面的东西却一样：带名字的数字。
+ModelDive asks this tool to write the answers, with your own sign-in and plan. Your question and what is on screen go to {}. ModelDive's Allow and Deny still apply to anything that changes files or settings.	ModelDive 让这个工具来写回答，使用你自己的登录和套餐。你的问题和屏幕上的内容会发送给 {}。凡是会改动文件或设置的操作，仍然要经过 ModelDive 的“允许”和“拒绝”。
+ModelDive is free and open source.	ModelDive 免费且开源。
+ModelDive is set to work offline.	ModelDive 已设为离线工作。
+ModelDive opens a model like a book. Drop a file on the window, or use the small demo.	ModelDive 打开模型就像翻开一本书。把文件拖到窗口上，或使用小型演示模型。
+Models from Hugging Face	来自 Hugging Face 的模型
+Models run on your own computer, and your work stays there unless you choose to send it.	模型在你自己的电脑上运行，你的工作也留在那里，除非你选择发送出去。
+Models sit exams too. A benchmark is a fixed set of questions with known answers.	模型也要参加考试。基准测试就是一组固定的题目，答案都是已知的。
+Models that learned to read this text can predict how a protein folds.	学会读这种文字的模型，能预测蛋白质怎样折叠。
+Monday	星期一
+Months ahead	往后几个月
+More bits, more marks, smaller moves.	比特越多，刻度越多，移动就越小。
+More channels keep…	通道越多，保留的…
+More detail	细节越多
+More tokens	词元越多
+Most agents have none.	大多数智能体都没有身体。
+Most likely total: {}, chance {}	最可能的总和：{}，概率 {}
+Most weight: “{}”, {}	权重最大：“{}”，{}
+Mostly noise	主要是噪声
+Mostly numbers	主要是数字
+Move	移动
+Move along the curve.	沿着曲线移动。
+Move each centre to the middle of its points, and repeat.	再把每个中心移到它那些点的正中间，如此重复。
+Move the alarm level and watch the four boxes.	移动警报阈值，观察四个格子。
+Move the centre to the middle of its group	把中心移到它那组的中间
+Move the guess.	移动猜测值。
+Move the line until the error is as small as you can get it.	移动这条线，把误差降到你能做到的最小。
+Move the random number.	移动随机数。
+Move the smaller tower twice	把较小的塔移动两次
+Move the temperature.	调一调温度。
+Moving together	一起变动
+Multiply the matching numbers of two vectors and add it all up.	把两个向量中对应的数字相乘，再全部加起来。
+Multiply the signal by a cosine and by a sine of that speed and add up. If the signal swings along, the sums are large; if not, they cancel.	把信号分别乘以该频率的余弦和正弦，再加起来。如果信号跟着一起摆动，总和就很大；否则会互相抵消。
+Multiply the two and divide by the modulus: 1 is left over. So multiplying by one undoes multiplying by the other.	把两个数相乘，再除以模数：余 1。所以乘以其中一个，就能抵消乘以另一个。
+Multiply the two nodes' values pairwise and add up. Nodes that point the same way get a high score.	把两个节点的值逐对相乘，再加起来。指向同一方向的节点会得到高分。
+Multiply two secret primes	把两个秘密质数相乘
+Multiply what you have by x, then add the next coefficient. No powers are ever worked out.	把手上的数乘以 x，再加上下一个系数。始终不需要计算幂。
+Multiply, add, write down the sum. Slide one place and do it again.	相乘，相加，写下总和。滑动一格，再做一次。
+Names the emotion in an English sentence: joy, anger, fear…	说出一句英语里的情绪：喜悦、愤怒、恐惧…
+Names what it hears: a dog, rain, a guitar…	说出它听到了什么：狗叫、下雨、吉他…
+Names, dates and sources are where it happens most. Check them.	名字、日期和出处最容易出这种问题。请核实。
+Near and alike	相近与相似
+Near the top	靠近顶部
+Near the word dog	“狗”这个词附近
+Need a hand? Ask the assistant.	需要帮忙？问问助手。
+Negative values become 0, the rest pass unchanged. Without a bend like this, many layers would be no better than one.	负值变成 0，其余原样通过。没有这样的弯折，很多层也不会比一层强。
+Neither	都不是
+Neural networks	神经网络
+Neurons and attention are made of this one sum.	神经元和注意力都是由这一种求和构成的。
+Neurons in a layer	每层神经元数
+Neurons side by side make a layer. Layers in a row make a network.	神经元并排组成层，层前后相连组成网络。
+Never send passwords, health details or other people's secrets to a service you do not trust.	不要把密码、健康信息或别人的秘密发给你不信任的服务。
+New languages	新的语言
+New to all of this? Start from zero.	这些都是第一次接触？从零开始吧。
+New: a short film that shows what you can do here.	新内容：一部短片，看看你能在这里做什么。
+Next lesson	下一课
+Nice thought, but it is about the shape.	想法不错，但它说的是网络的形状。
+No	不是
+No AI tool was found on this computer. If you use Claude Code, Codex, Gemini CLI, Cursor, OpenCode, Antigravity, Muse Code, Qwen Code or GitHub Copilot CLI, install it and look again.	在这台电脑上没有找到 AI 工具。如果你使用 Claude Code、Codex、Gemini CLI、Cursor、OpenCode、Antigravity、Muse Code、Qwen Code 或 GitHub Copilot CLI，请安装后重新查找。
+No attention at all: it keeps a running memory instead.	完全没有注意力：改用一份不断更新的记忆。
+No draw happened here: the next token was given by the prompt. These are the chances the model gave.	这里没有抽取：下一个词元由提示词给定。这些是模型给出的概率。
+No lesson has these words. Try a simpler one, like token or loss.	没有课程包含这些词。试试更简单的词，比如“词元”或“损失”。
+No model is.	没有哪个模型永远正确。
+No, B is better	不，B 更好
+No, always false	不是，总是假的
+No, it chooses	不，它会选择
+No, it is only a label	不能，它只是个标签
+No, only the chosen few	不，只有选中的几个
+No, stage by stage	不，一个阶段接一个阶段
+No, the average hides it	不行，平均值把问题掩盖了
+Nobody	没有人
+Nobody assigns these jobs. They appear during training.	没有人给它们分配任务。这些分工是在训练中自己出现的。
+Nobody can know that.	没有人能知道得这么准。
+Nobody gave these points names. Can we find groups?	没有人给这些点起名字。我们能找出分组吗？
+Nobody shows it the moves.	没有人给它示范动作。
+Noise	噪声
+Noise and picture are joined by a straight road.	噪声和图片由一条笔直的路相连。
+Not enough free disk space: this needs {} and {} is free.	磁盘空间不足：需要 {}，可用 {}。
+Not for the people in that group.	对那个群体里的人来说可不是。
+Not found on this computer. Install it, then look again.	在这台电脑上没有找到。请安装后重新查找。
+Not if it misses every rare case.	如果它漏掉了每一个罕见病例，就不好。
+Not now	暂时不用
+Not only text	不只是文字
+Not only text. Pictures, sound, graphs, biology, and more than a thousand algorithms.	不只是文字。还有图片、声音、图、生物学，以及一千多种算法。
+Not quite.	不完全是。
+Not quite. {}	不完全对。{}
+Nothing	没什么影响
+Nothing changes.	什么都不会改变。
+Nothing found in this text.	在这段文本中没有找到任何内容。
+Nothing has been drawn yet for this position.	这个位置还没有抽取任何内容。
+Nothing here can be worked out as an equation yet.	这里还没有可以写成方程来计算的内容。
+Nothing is lost and nothing is new: each of the two places takes what the other held.	没有丢失什么，也没有新增什么：两个位置各自拿走对方原来的值。
+Nothing is out of order: sorted	没有顺序错误：已排好序
+Nothing is trained.	什么都没有训练。
+Nothing is worked out here. Some values are taken over, the rest is left behind.	这里没有任何计算。一些值被取走，其余的留下。
+Nothing leaves your computer	什么都没有离开你的电脑
+Nothing new	没有新东西
+Nothing to work out yet: run something first.	还没有可以计算的内容：请先运行点什么。
+Nothing was heard in this recording.	这段录音里什么都没有听到。
+Now a value near 1 means an ordinary day. Each one is then rounded to one of a few thousand steps, the model's words.	现在，接近 1 的值就表示平常的一天。然后把每个值舍入到几千个刻度之一，它们就是模型的“词”。
+Now both sit around 0 with spread 1. Models do this between their layers too.	现在两者都以 0 为中心，离散程度为 1。模型在层与层之间也会这样做。
+Now it bends only where it pays off, and the curve calms down.	现在它只在值得的地方弯曲，曲线也平静下来。
+Now see it for real in {}.	现在到{}中看看真实的例子。
+Nowhere	哪里都没去
+Number	数字
+Numbers are brought back to a common size between steps.	在步骤之间，数字会被调回统一的大小。
+Numbers live on a line. Right is bigger; left of zero is negative.	数字住在一条线上。越往右越大；零的左边是负数。
+Numbers, big and small	数字，有大有小
+ONNX moves between programs. Old pickle files can hide code, so open only trusted ones.	ONNX 可以在不同程序之间通用。旧的 pickle 文件可能藏有代码，所以只打开可信的。
+Odds of the next value	下一个值的概率
+Of a whole line of values only the largest stays.	一整行的值里，只留下最大的。
+Of each small window only the largest value stays. The map gets smaller, and a pattern may move a little without being lost.	每个小窗口里只留下最大的值。图变小了，图案稍微移动一点也不会丢失。
+Off by {}	误差 {}
+Off by {}: loss {}	误差 {}：损失 {}
+Often a good prompt is enough.	很多时候，一个好的提示词就够了。
+Often it is right. You cannot tell from the tone.	它往往是对的。光凭语气看不出来。
+On a separate map	另一张地图上
+One block has two parts: attention gathers, then a small network thinks it over.	一个块有两部分：注意力负责收集，然后一个小网络来消化思考。
+One column counts rooms, another counts money. Their sizes do not compare.	一列数的是房间，另一列数的是钱。它们的大小没法直接比较。
+One column of the spectrogram: how loud each pitch is at this moment. A small network adds a correction to it.	频谱图的一列：此刻每个音高有多响。一个小网络会加上修正。
+One die: every number is equally likely.	一颗骰子：每个点数的可能性都一样。
+One dot sees {} × {} pixels	一个点能看到 {} × {} 像素
+One fact, like size	一项信息，比如面积
+One flat	一套房子
+One half moves the other	一半移动另一半
+One half reads the input, the other half writes the output.	一半读取输入，另一半写出输出。
+One head may follow the word before, another links names, another finds repeats.	一个头可能盯着前一个词，另一个把名字联系起来，还有一个寻找重复。
+One is picked, added to the text, and everything runs again.	选出一个，加到文本后面，然后全部再运行一遍。
+One layer	一层
+One layer of a model is mostly one big matrix times the numbers coming in.	模型的一层，主要就是一个大矩阵乘以输入的数字。
+One leaf: no question to ask	只有一片叶子：没有问题要问
+One lucky guess could turn it.	一次侥幸猜对就能扭转结果。
+One matrix mixes the channels into the list the layer adds.	一个矩阵把各个通道混合成这一层要加上的列表。
+One measurement of the wave	对波的一次测量
+One model for 200 languages, in any direction.	一个模型，200 种语言，任意互译。
+One network reads pictures, another reads text, both onto one map.	一个网络读图片，另一个读文字，都放到同一张地图上。
+One neuron	一个神经元
+One neuron: inputs times weights, added up	一个神经元：输入乘以权重，再加起来
+One new vector per dot	每个点一个新向量
+One number per fact	每项信息一个数
+One number per map	每张图一个数
+One operation of the network: the numbers on the left go in, the ones on the right come out.	网络的一个运算：左边的数字进去，右边的数字出来。
+One pass instead of two is…	用一次代替两次…
+One question	一个问题
+One sequence has not begun yet, so every letter so far stands against a gap.	其中一个序列还没开始，所以到目前为止的每个字母都对着空位。
+One simple step	一个简单的步骤
+One small pattern	一种小图案
+One that is too flexible learns every wobble by heart. This is overfitting.	太灵活的模型会把每个小波动都背下来。这叫过拟合。
+One token after another	一个词元接一个词元
+One vote is not enough here.	在这里，一票不够。
+One way of looking is not enough. Models use many at once, called heads.	只有一种看法是不够的。模型同时使用很多种，叫作注意力头。
+One wheel turns the next, which turns the next.	一个轮子带动下一个，下一个再带动下一个。
+One word	一个词
+One word at a time	一次一个词
+One word is hidden and the model guesses it.	遮住一个词，由模型来猜。
+Only 1 in 100 is ill. So most alarms come from healthy people.	100 人里只有 1 个病人。所以大多数警报来自健康的人。
+Only a name. Nothing is weighed.	只是名字而已，没有东西真的要称重。
+Only if you care about it.	除非你在意它。
+Only in English	只有英语可以
+Only in a very small graph.	只有在非常小的图里才会这样。
+Only the chosen experts run. Their answers are added, each by its weight.	只有选中的专家会运行。它们的回答按各自的权重加起来。
+Only the number of heads is chosen.	人只决定头的数量。
+Only the points	只需要那些点
+Only the sound.	只看声音。
+Only the {} best sound tokens may be drawn. Softmax makes their scores into chances, at a temperature of 1.	只能从最好的 {} 个声音词元中抽取。Softmax 在温度为 1 时把它们的分数变成概率。
+Only those before	只有前面的词
+Only words at words	只有文字看文字
+Only {}% of the weights are trained	只训练 {}% 的权重
+Open a model, and it unfolds, layer after layer.	打开一个模型，它便一层一层地展开。
+Open a synced side-by-side companion view (⌘\)	打开同步并排辅助视图 (⌘\)
+Open book	开卷考试
+Open it again	再把它打开
+Open or close the gates	打开或关闭门
+Open source	开源
+Open your first model	打开你的第一个模型
+Opening Compare	正在打开“比较”
+Opening hours	营业时间
+Opens the copy on this computer and starts an example.	打开这台电脑上的副本，并启动一个示例。
+Operation {} of {} · {}	第 {} 个运算，共 {} 个 · {}
+Or compare directions: the angle between two arrows. Its cosine is 1 when they point the same way.	或者比较方向：两支箭头之间的夹角。方向相同时，它的余弦是 1。
+Or paste an API key	或者粘贴 API 密钥
+Or put on a headset, and stand inside it.	或者戴上头显，站到它里面。
+Orange	橙色
+Other kinds of AI	其他类型的 AI
+Other ways to build a language model	构建语言模型的其他方法
+Overfitting	过拟合
+Overview shows what it is, how big it is and whether it fits your computer.	“概览”会告诉你它是什么、有多大，以及你的电脑能不能放下它。
+PCA finds the side with the widest shadow. Two such shadows make a map.	PCA 会找到影子最宽的那一侧。两个这样的影子就组成一张地图。
+Page 214.	第 214 页。
+Paint a larger map	画出更大的图
+Painting	绘制
+Pair both letters, or set one letter against a gap. Each way adds its price to a cell that is already filled in.	把两个字母配对，或让其中一个字母对着空位。每条路都在已填好的格子上加上自己的代价。
+Pairs joined	已合并的对数
+Pairs of numbers turn like clock hands, further for later tokens. That is how the head can tell near from far.	成对的数字像时钟指针一样转动，越靠后的词元转得越多。这个头就是这样分辨远近的。
+Parameters (billions)	参数（十亿）
+Paris.	巴黎。
+Parts used	用到的部分
+Passing the blame back	把责任往回传
+People can prefer a wrong answer too.	人们也可能更喜欢错误的回答。
+People talk to AI every day.	人们每天都在和 AI 对话。
+People, streets, molecules: many things are dots joined by lines. This is a graph.	人、街道、分子：很多东西都是用线连起来的点。这叫作图。
+Perfect only on what it has already seen.	只对它见过的东西完美。
+Perhaps, but that is not why.	也许吧，但那不是原因。
+Person tower	用户塔
+Person tower · layer {}	用户塔 · 第 {} 层
+Pick a first model	挑选第一个模型
+Pick a format.	选一种格式。
+Pick a row and watch its point.	选一行，看看它对应的点。
+Pick a side	选一边
+Pick a word and see where it looks.	选一个词，看看它看向哪里。
+Pick one that is ready to use, or search all of Hugging Face. You can also paste owner/name or a link.	挑一个现成可用的，或搜索整个 Hugging Face。也可以粘贴 所有者/名称 或链接。
+Pick out the places that are needed	挑出需要的位置
+Picture the loss as a landscape. High is bad, low is good.	把损失想象成一片地形。高处不好，低处好。
+Pictures	图片
+Pictures as numbers	图片变成数字
+Pieces are easier to compare	小段更容易比较
+Pieces with numbers	带编号的小块
+Place	位置
+Place a few centres. Each point joins the closest one, then each centre moves to its middle.	放几个中心。每个点加入最近的中心，然后每个中心移到自己那组的中间。
+Place {}: {}	位置 {}：{}
+Places where light changes	明暗变化的地方
+Places {} and {} trade values	位置 {} 和 {} 交换数值
+Play a game	玩游戏
+Please stay a little.	请再待一会儿吧。
+Points near the border are the hard ones.	靠近边界的点最难分。
+Policy network · layer {}	策略网络 · 第 {} 层
+Policy network · output	策略网络 · 输出
+Polish the sound picture	润色声音图片
+Positive values pass; negative ones are kept, but made much smaller.	正值直接通过；负值也保留，但会变小很多。
+Positive values pass; negative ones level off smoothly.	正值直接通过；负值平滑地趋于平稳。
+Positive, neutral or negative? Trained on short posts.	正面、中性还是负面？用短帖子训练而成。
+Power of ten	10 的幂
+Precision asks: of all alarms, how many were real?	精确率问的是：所有警报中，有多少是真的？
+Precision {} · recall {}	精确率 {} · 召回率 {}
+Predict from a table	根据表格预测
+Predict the future	预测未来
+Prepare the message	准备消息
+Press Explain this	点“解释这个”
+Press Run. Then the numbers of every step are shown here.	点“运行”。之后每一步的数字都会显示在这里。
+Pretend it is fair, and look at what luck alone would give.	先假设它是公平的，看看光凭运气会得到什么。
+Pretty, but not binding.	好看，但没有约束力。
+Price of big weights	大权重的代价
+Principal component analysis looks for a direction that the table of correlations only makes longer, without turning it. Here the two columns are standardised first.	主成分分析寻找这样一个方向：相关系数表只会把它拉长，不会让它转动。这里先把两列标准化。
+Projection: a shadow of data	投影：数据的影子
+Proteins and DNA	蛋白质与 DNA
+Proteins can talk	蛋白质会说话
+Put every value on the same scale	让每个值处于同一尺度
+Put the heads together	把各个头合在一起
+Put the two together	把两者合在一起
+Puts search results in order, best answer first.	给搜索结果排序，最好的答案排在最前。
+Quality matters more than speed	质量比速度更重要
+Quantisation keeps fewer steps on the ruler, so each number takes less space.	量化让尺子上的刻度变少，于是每个数字占的空间也更小。
+Question	问题
+Questions	题目
+Quiet village	宁静的村庄
+Quite a lot, in fact.	其实影响很大。
+Raise e to each score. Now all are positive, and gaps grow.	以 e 为底，把每个分数当作指数。这样全都变成正数，差距也拉大了。
+Raise the message to the public key and keep only the remainder. Anyone can do this.	以公钥为指数求消息的幂，只保留余数。谁都可以这样做。
+Raise the price of big weights.	提高大权重的代价。
+Raise the public base to the secret key and keep only the remainder.	以私钥为指数求公开底数的幂，只保留余数。
+Raise to a power	求幂
+Raising the locked message to the secret key brings the message back.	以私钥为指数求锁上消息的幂，就能还原消息。
+Random number	随机数
+Rarely used in the same way.	两者的用法很少相同。
+Rates a wine from its chemistry, with a scikit-learn model.	用 scikit-learn 模型，根据化学成分给葡萄酒打分。
+Read text aloud	朗读文本
+Read the memory	读取记忆
+Read the model card: what it is for, how it was tested, where it fails.	读一读模型卡片：它用来做什么、怎样测试的、在哪里会失败。
+Reading a library	读完一座图书馆
+Reading both models	正在读取两个模型
+Reading life's letters	读懂生命的字母
+Reading the history	读取历史
+Reading the past	读取过去
+Reading the prompt	读取提示词
+Reads DNA from hundreds of species.	能读数百个物种的 DNA。
+Reads DNA six letters at a time.	每次读取六个字母的 DNA。
+Reads a photo as a row of tiles, the way a chat model reads words.	把照片当作一排小方块来读，就像对话模型读文字那样。
+Reads a protein as a sentence of amino acids. Very small.	把蛋白质当作由氨基酸组成的句子来读。非常小。
+Reads a small handwritten digit, with a scikit-learn model.	用 scikit-learn 模型，认出一个手写的小数字。
+Reads one word at a time, like the older recurrent networks.	一次读一个词，就像更早的循环网络。
+Reads photos, signs and documents. Needs plenty of memory.	能读懂照片、招牌和文档。需要较大的内存。
+Reads placed on {}	定位到 {} 上的读段
+Reads the model from Hugging Face while it runs and starts an example. Nothing is saved as a download.	一边运行一边从 Hugging Face 读取模型，并启动一个示例。不会保存下载文件。
+Ready answers	现成的答案
+Ready models	现成模型
+Ready models for this page	适合此页面的现成模型
+Ready to use	可以使用
+Real data is never that tidy.	真实的数据从来没有那么整齐。
+Real numbers from the model Qwen2.5 1.5B	来自模型 Qwen2.5 1.5B 的真实数字
+Rebuild the picture from a few layers.	用几层把图片重新拼出来。
+Recall	召回率
+Recall asks: of all fires, how many were found? Raising one often lowers the other.	召回率问的是：所有火灾中，发现了多少？提高一个，往往会降低另一个。
+Recognise a picture	识别图片
+Recognise a sound	识别声音
+Red	红
+Rename it	给它改名
+Repeats a part	重复某个部分
+Residue	残基
+Returns	退货
+Reward after {} choices: {} and {}	{} 次选择后的奖励：{} 和 {}
+Rewards	奖励
+Right for the large group {}, for the small one {}	大群体答对 {}，小群体答对 {}
+Right how often?	答对的次数有多少？
+Right, then it settles.	没错，这样它就会稳定下来。
+Right. Ask a few hundred more.	没错。再问几百道题吧。
+Right. Billions of learned numbers, neatly sorted.	没错。几十亿个学来的数字，排得整整齐齐。
+Right. Meaning comes later, from learning.	没错。含义是后来通过学习得到的。
+Right. Small gaps, good guesses.	没错。差距小，猜得准。
+Right. The groups come out of the data.	没错。分组是从数据里显现出来的。
+Right. {}	没错。{}
+Right: 100 × 100 × 3.	没错：100 × 100 × 3。
+Robot romance	机器人情缘
+Rounding	舍入
+Rounding the numbers makes the file smaller.	对数字做舍入，文件就变小了。
+Rounds	轮数
+Row {} of the triangle	三角形的第 {} 行
+Row {}, column {}: {}	第 {} 行，第 {} 列：{}
+Rows of one table meet columns of the other. Matching numbers are multiplied and added: a big result means the two are alike.	一张表的行与另一张表的列相遇。对应的数字相乘再相加：结果大就说明两者相似。
+Rules or examples	规则还是例子
+Run it at home or online, and see what leaves.	在家里或在线运行，看看有什么会离开你的电脑。
+Run it on this computer instead	改为在这台电脑上运行
+Run it yourself	自己来运行
+Run on Hugging Face	在 Hugging Face 上运行
+Run something first: its calculation appears here	请先运行点什么：它的计算过程会出现在这里
+Run the model	运行模型
+Run the model and show where it decides	运行模型，并展示它在哪里做出决定
+Run the open model on a short sentence and explain what happens inside it.	用一个短句运行已打开的模型，并解释它内部发生了什么。
+Run {}	运行 {}
+Run {} on Hugging Face	在 Hugging Face 上运行 {}
+Running here, but it has no model yet.	正在本机运行，但还没有模型。
+SVD splits any table into simple layers, strongest first. A few layers often say nearly everything.	SVD 把任何表格拆成简单的层，最强的在最前。往往几层就几乎说明了一切。
+Sales, weather, heartbeats: numbers over time are a time series.	销量、天气、心跳：随时间变化的数字就是时间序列。
+Same numbers in, what comes out?	输入同样的数字，会得到什么？
+Sampling: a fair draw	采样：公平的抽签
+Saves {} on this computer, so it opens without the internet.	把 {} 保存到这台电脑上，没有网络也能打开。
+Say what is remembered	说出记住的内容
+Say who it should be, what you want, and in what form. An example helps a lot.	告诉它该扮演谁、你想要什么、用什么形式。给个例子会很有帮助。
+Says whether an Arabic sentence sounds positive or negative.	判断一句阿拉伯语听起来是正面还是负面。
+Says whether an English sentence sounds positive or negative.	判断一个英文句子听起来是正面还是负面。
+Says which language a text is written in.	判断一段文字是用哪种语言写的。
+Scale one by the other	用一个缩放另一个
+Scan it first, or ask for safetensors	先扫描，或者索要 safetensors
+Scan {}	扫描 {}
+Score every possible next token	给每个可能的下一个词元打分
+Score every word it knows	给它认识的每个词打分
+Score of A	A 的分数
+Score ± {} points: A is better	分数 ± {} 分：A 更好
+Score ± {} points: too close to call	分数 ± {} 分：太接近，无法判断
+Scores how well any words you type describe a photo.	给你输入的任意文字打分，看它与照片有多贴切。
+Scores how well any words you type describe a sound.	给你输入的任意文字打分，看它与声音有多贴切。
+Screens are small	屏幕很小
+Search and recommendations sort things by this number.	搜索和推荐就是按这个数字来排序的。
+Search by meaning	按含义搜索
+Search the lessons	搜索课程
+Searching the web	搜索网络
+Second ratio	第二个比例
+See it for real	看看真实的例子
+See the maths move. Real numbers go into the equation, and the answer comes out.	看数学动起来。真实的数字放进方程，答案就出来了。
+Seen from above, the error is a landscape. Rings mark equal height.	从上往下看，误差是一片地形。每个圈表示相同的高度。
+Set how daring it is	设定它有多大胆
+Set the layers and the width. See the size of the model.	设定层数和宽度，看看模型的大小。
+Set the weather and follow the path.	设定天气，沿着路径走。
+Set your taste.	设定你的口味。
+Seven	七
+Several heads look at the same words, each for something different.	好几个头看着同样的词，各自寻找不同的东西。
+Several services have keys like this. Choose the one it is from, or it will not be kept.	有好几个服务的密钥长得像这样。请选择它所属的服务，否则不会保存。
+Shape the curve.	调整曲线的形状。
+Shapes of chance	概率的形状
+Share of the small group	小群体的占比
+Sharpen the difference	让差别更鲜明
+Shift	平移
+Shift and stretch the numbers. See what stays.	平移和拉伸这些数字，看看什么不变。
+Shops and film sites guess what you like.	商店和电影网站会猜你喜欢什么。
+Short animated lessons for complete beginners, with voice	为完全零基础的人准备的动画短课，配有语音
+Short lessons with moving pictures explain one small idea at a time.	配有动画的短课，一次只讲一个小道理。
+Shorten a text	缩短文本
+Shorter numbers	更短的数字
+Show all lessons	显示全部课程
+Show captions	显示字幕
+Show less	收起
+Show the running equations	显示运行中的方程
+Shrink what is below zero	缩小小于零的部分
+Sideways	横着传
+Sigmoid squeezes everything between 0 and 1. ReLU cuts off what is negative.	Sigmoid 把一切压缩到 0 和 1 之间。ReLU 切掉负的部分。
+Similar letters, very different meaning.	字长得像，意思差得远。
+Similarities are close to each other. A learned factor stretches the differences.	相似度之间很接近。一个学来的系数会把差别放大。
+Single pixels	单个像素
+Sixes: {} of {} = {} (1/6 is {})	六点：{2} 次中有 {1} 次 = {3}（1/6 是 {4}）
+Size is not the point.	关键不在大小。
+Size is parameters times bytes for each. Seven billion at two bytes is 14 gigabytes.	大小等于参数量乘以每个参数的字节数。七十亿个参数，每个两字节，就是 14 GB。
+Skip	跳过
+Slide a small filter	滑动一个小滤波器
+Slide down the tangent	沿着切线滑下去
+Slide the lower text into place.	把下面的文字滑到合适的位置。
+Slide the window.	滑动窗口。
+Slope	斜率
+Slope here: {}	此处的斜率：{}
+Slow it down, stop, and click anything that looks odd.	放慢速度、停下来，点击任何看起来奇怪的地方。
+Slow the model down.	让模型慢下来。
+Slowly it learns which moves lead to reward, even many steps later.	慢慢地，它学会了哪些动作能带来奖励，哪怕要等很多步之后。
+Small and quick, with better answers than its little sister.	又小又快，回答比它的小妹妹更好。
+Smaller steps	步子更小
+So count four boxes: ill or healthy, found or missed.	所以要数四个格子：生病还是健康，发现了还是漏掉了。
+So each neuron bends its result. ReLU is the simplest bend: below zero becomes zero.	所以每个神经元都会把结果弯一下。ReLU 是最简单的弯折：小于零的都变成零。
+So it studies good conversations. Then people compare two answers and choose the better.	所以它要学习好的对话。然后由人比较两个回答，选出更好的。
+So test every group on its own, not only the average.	所以要对每个群体单独测试，不能只看平均值。
+So we add a price for big weights.	所以我们给大的权重加上代价。
+Softmax makes every score positive and makes them add up to 100%. The largest score gets the largest share.	Softmax 让每个分数都变成正数，并且加起来等于 100%。分数最大的，份额也最大。
+Softmax makes the scores into chances that add up to 100%.	Softmax 把分数变成概率，加起来等于 100%。
+Softmax makes the scores into shares that add up to 100%. A large share means: this is what matters for the next word.	Softmax 把分数变成份额，加起来等于 100%。份额大就意味着：这对下一个词很重要。
+Softmax turns the router's scores into percentages.	Softmax 把路由器的分数变成百分比。
+Softmax turns the scores into percentages that add up to 100%. The best match gets the largest share of attention.	Softmax 把分数变成百分比，加起来等于 100%。最匹配的得到最大份额的注意力。
+Softmax: scores to chances	Softmax：从分数到概率
+Solve the circle with one person fewer, then turn its answer on by the count. Starting from one person, this climbs up to the full circle.	先解出少一个人的圈，再把答案往前转动报数的步数。从一个人开始，一步步推到完整的圈。
+Some AI learns like a puppy. It tries something and gets a reward, or not.	有些 AI 像小狗一样学习。它尝试做点什么，得到奖励，或者得不到。
+Some cells were read more deeply than others. Dividing by the cell's total and multiplying by ten thousand puts all cells on the same footing.	有些细胞的测序比其他细胞更深。除以该细胞的总数再乘以一万，就让所有细胞站在同一起点上。
+Some coordinates stay as they are. A small network looks at them and says how much to stretch and move the others. This can be undone exactly.	有些坐标保持不变。一个小网络看着它们，决定把其他坐标拉伸和移动多少。这个过程可以精确撤销。
+Some models compare twice per step, others learned to need one pass.	有些模型每步比较两次，另一些则学会了只用一次。
+Some models read one step at a time and carry a memory.	有些模型一次读一步，并随身带着一份记忆。
+Some people rate high, some items are liked by all. These fixed numbers are added at the end.	有些人打分偏高，有些物品人人喜欢。这些固定的数在最后加上。
+Some questions ask which kind: spam or not, cat or dog. This is classification.	有些问题问的是种类：是不是垃圾邮件，是猫还是狗。这叫分类。
+Some steps decide what runs next while the model works.	有些步骤会在模型工作时决定接下来运行什么。
+Someone always must.	总得有人负责。
+Sometimes nobody gives the right answers. There are only points.	有时没有人给出正确答案，只有一些点。
+Sorry, I do not know.	抱歉，我不知道。
+Sound	声音
+Sound as numbers	声音变成数字
+Sound becomes a picture: time across, pitch upwards.	声音变成一张图片：横向是时间，向上是音高。
+Sound can be written as rows of whole numbers.	声音可以写成一行行整数。
+Sound is air moving back and forth. Drawn over time it is a wave.	声音是来回振动的空气。沿着时间画出来，就是一条波。
+Space battle	太空大战
+Space for each	每个占的空间
+Speaking goes the other way: words, then the sound picture, then the wave.	说话则反过来：先有文字，再有声音图片，最后是声波。
+Speaks Arabic. It needs the vowel marks to sound right.	会说阿拉伯语。需要标上元音符号，发音才准确。
+Speaks English in a voice you choose.	用你选择的声音说英语。
+Speaks English.	会说英语。
+Speaks French.	会说法语。
+Speaks German.	会说德语。
+Speaks Hindi.	会说印地语。
+Speaks Spanish.	会说西班牙语。
+Split 1,000 examples.	把 1,000 个例子分一分。
+Split the problem at every place: the ways for the left part times the ways for the right part, all added up.	在每个位置把问题分开：左边部分的方法数乘以右边部分的方法数，全部加起来。
+Spread the scores apart	把分数拉开
+Square the gap: twice as far off costs four times as much.	把差距平方：偏得两倍远，代价就是四倍。
+Squash on a curve	沿曲线压缩
+Squeeze between 0 and 1	压缩到 0 和 1 之间
+Squeeze the data through a narrow gap and only what matters fits.	让数据挤过一个窄口，只有重要的内容才过得去。
+Stack dozens of these blocks and you have a transformer, the engine of today's AI.	把几十个这样的块叠起来，就是 Transformer，当今 AI 的引擎。
+Staff party	员工聚会
+Stand inside it	站到它里面
+Start From Zero	从零开始
+Start again here	从这里重新开始
+Start at the end and walk back. Each step asks: how much did you add to the mistake?	从终点开始往回走。每一步都问：这个错误里，你占了多少？
+Start from pure noise, take the noise away step by step, and a new picture appears.	从纯噪声出发，一步步去掉噪声，一张新图片就出现了。
+Start from random numbers	从随机数开始
+Start from the base value	从基础值开始
+Start from zero	从零开始
+Start from zero: plain words, small steps, no course needed first	从零开始：大白话，小步走，不需要任何基础
+Start here	从这里开始
+Stay silent below	低于此值就沉默
+Stays the same size	大小保持不变
+Step inside	走进里面
+Step size	步长
+Step {} of the episode	本回合的第 {} 步
+Step {} · codebook 1	第 {} 步 · 码本 1
+Steps too small take forever. Steps too big jump over the valley.	步子太小，永远走不到。步子太大，会跨过山谷。
+Stretch	拉伸
+Stretch and move one part	拉伸并移动其中一部分
+Strong answers for its size. Needs a computer with plenty of memory.	就它的大小而言，回答很出色。需要内存充足的电脑。
+Subtract the positions along each axis, square, add, take the root. One ångström is a ten-billionth of a metre.	沿每个轴把位置相减，平方，相加，再开方。一埃是一米的一百亿分之一。
+Sums alone can only make straight lines, however many you stack.	光靠加法和乘法，不管叠多少层，也只能得到直线。
+Sure, but wrong	很自信，却错了
+Surely	当然
+Swap that list and you get…	换掉那串数字，就会得到…
+Switch between three heads.	在三个头之间切换。
+System: you are a kind teacher. Keep it short.	系统：你是一位和善的老师。回答要简短。
+Table cell, row {} column {}	表格单元，第 {} 行第 {} 列
+Take a picture and add noise until nothing is left.	拿一张图片，不断加噪声，直到什么都看不出来。
+Take a small set of weights and lay it over the numbers.	拿一小组权重，盖在数字上面。
+Take a small step across, see how much it goes up, and divide.	横着走一小步，看它上升多少，再相除。
+Take away the average and divide by the spread. Zero is ordinary; beyond two either way is rare in a bell-shaped column. Models learn better from values like these.	减去平均值，再除以标准差。零表示很普通；在钟形分布的列中，向任一方向超过二就很罕见。模型用这样的数值学得更好。
+Take away the mean, then divide by the spread.	先减去均值，再除以标准差。
+Take each distance from the average, square it so that both sides count, and average the squares.	取每个值到平均值的距离，平方后两边都算数，再对这些平方取平均。
+Take off the average and divide by the spread of this group, then stretch and shift by two learned numbers.	减去平均值，再除以这一组的离散程度，然后用两个学来的数拉伸和平移。
+Take off the average and divide by the usual spread, both remembered from training, then stretch and shift by two learned numbers.	减去平均值，再除以平常的离散程度（两者都是训练时记住的），然后用两个学来的数拉伸和平移。
+Take off the usual value and divide by the usual spread, both measured during training.	减去平常值，再除以平常的离散程度，两者都是在训练中测得的。
+Take one small step	迈出一小步
+Take row {} away from row {}	从第 {2} 行中减去第 {1} 行
+Take the average of the neighbours: each one counts the same.	对邻居取平均：每个邻居同样重要。
+Take the average off, then divide by the typical size, so the next step always gets numbers of the same scale.	减去平均值，再除以典型大小，这样下一步得到的数字总在同一尺度上。
+Take the best one	取最好的一个
+Take the best, drop repeats and blanks	取最好的，去掉重复和空白
+Take the best: {}	选最好的：{}
+Take the difference	求差
+Take the difference in every column and add up its squares, or its sizes. A small distance means that the two rows are alike.	求出每一列的差，再把差的平方或绝对值加起来。距离小，就说明两行相似。
+Take what was found	取走找到的内容
+Tame the large values	压住过大的数值
+Taste meets item	口味遇见物品
+Tea	茶
+Teach me from zero	从零开始教我
+Teach you AI from zero, one small step at a time	从零开始教你 AI，一次一小步
+Temperature changes the chances. Low makes the favourite stronger.	温度会改变概率。调低，最可能的词就更占优势。
+Testing {}	正在测试 {}
+Text as numbers	文字变成数字
+Text in pieces	切成小块的文字
+Text read (trillion tokens)	读过的文本（万亿词元）
+Thank you for the book, Mona.	谢谢你送的书，Mona。
+Thanks!	谢谢！
+That adds noise instead.	那反而会增加噪声。
+That asks for a number, not a kind.	它问的是数字，不是种类。
+That comes later.	那是后来的事。
+That is a column.	那是一列。
+That is a language model.	那是语言模型。
+That is a normal program. AI skips this step.	那是普通程序。AI 跳过了这一步。
+That is a whole story. Go on, or start again.	这就是一个完整的故事。继续吧，或者重新开始。
+That is about the app.	那里讲的是应用本身。
+That is classification.	那是分类。
+That is for your own notes.	那是给你自己做笔记用的。
+That is in your menu bar.	那个在你的菜单栏里。
+That is only one side.	那只是一条边。
+That is quantisation.	那是量化。
+That is the guess, going forward.	那是猜测的过程，向前走。
+That is the pixels. Each one holds three numbers.	那是像素的个数。每个像素有三个数字。
+That is where it begins.	那是开始的地方。
+That makes the jumps worse.	那会跳得更厉害。
+That one finds groups.	那是用来找分组的。
+That stays too.	它也还在。
+That would be one byte each.	那是每个一字节。
+That would be two bytes each.	那是每个两字节。
+That would ignore the points between.	那会忽略中间的点。
+The	那
+The 3-D world lets you fly through its layers. With a headset you can stand inside.	3-D 世界让你在它的层之间飞行。戴上头显，你还能站在里面。
+The A/B test needs a provider with an API, because command-line tools do not report comparable numbers. Choose one in Settings › Assistant, or use the open model.	A/B 测试需要带 API 的服务商，因为命令行工具不会给出可比较的数字。请在“设置 › 助手”中选择一个，或使用已打开的模型。
+The AI	AI
+The API key could not be stored. Add it in Settings → Assistant.	无法保存 API 密钥。请在“设置 → 助手”中添加。
+The action with the largest number is done in the world.	在环境中执行数值最大的那个动作。
+The agent sees where it is, acts, and gets points.	智能体看清自己的处境，采取行动，然后得分。
+The alphabet	按字母顺序
+The answer	答案
+The answer is 1 for yes and 0 for no.	是则为 1，否则为 0。
+The answer is not the value but its place in the list, counted from 0.	答案不是那个值，而是它在列表中的位置，从 0 数起。
+The answer sounds very confident. Is it true?	这个回答听起来很自信。它是真的吗？
+The app works without it. You can connect any time from the assistant's panel.	没有它，应用也能用。你随时可以从助手面板连接。
+The assistant explains every screen and works the app for you. It needs an AI to answer: use one you already have.	助手会解释每个界面，还能替你操作应用。它需要一个 AI 来回答：用你已有的就行。
+The average	平均值
+The average is 95%, one group gets 60%. Fine?	平均是 95%，有一个群体只有 60%。可以吗？
+The average mass over charge, where tall peaks count more.	平均质荷比，越高的峰影响越大。
+The average of all heads of the last layer. The scores behind it are not kept.	最后一层所有头的平均值。背后的分数没有保留。
+The average over all layers and heads, from the run.	所有层和头的平均值，来自本次运行。
+The average size of the past values. Dividing by it lets one model read sales, degrees or watts.	过去数值的平均大小。除以它，同一个模型就能读懂销量、温度或瓦数。
+The average surprise of a label, in bits. Zero means only one label; {} would mean that all {} are equally common.	标签的平均意外程度，单位是比特。零表示只有一种标签；{} 表示全部 {} 种标签同样常见。
+The average way down	往下走的平均步数
+The battery	电池电量
+The best habit there is.	这是最好的习惯。
+The best letter of every moment is written down. The same letter twice in a row counts once, and blanks vanish.	写下每一刻最好的字母。连续出现的相同字母只算一次，空白则会消失。
+The best of three ways to line up	三种对齐方式中最好的
+The best of three ways, or a fresh start	三种方式中最好的，或重新开始
+The best stretch ending here either continues the one before, or starts afresh with this value alone, whichever is larger.	在这里结束的最佳一段，要么接着前一段，要么只用这个值重新开始，取较大的那个。
+The best way to line up both beginnings: put the two letters together, or leave a gap in one of them. The highest score wins.	对齐两个开头的最佳方式：把两个字母放在一起，或在其中一个里留出空位。分数最高的胜出。
+The cell at column {}, row {} comes to life	第 {} 列第 {} 行的细胞活了过来
+The cell at column {}, row {} dies	第 {} 列第 {} 行的细胞死去
+The cell holds the best score of any alignment of the two beginnings. Filling every cell this way tries all alignments without listing them.	这个格子保存两个开头所有对齐方式中的最高分。这样填满每个格子，不用逐一列出就试遍了所有对齐方式。
+The chain rule	链式法则
+The chance makes the difference.	概率不同，损失就不同。
+The chance of each next token	每个可能的下一个词元的概率
+The change at {} position {}	{} 第 {} 位的变化
+The cheapest of three edits	三种编辑中代价最小的
+The classic: says what is in a photo, and you can watch every layer.	经典之作：说出照片里有什么，而且每一层你都能看到。
+The colours	颜色
+The column holds logarithms, because ears hear in ratios. Ten to the power of each number is the loudness of that pitch.	这一列保存的是对数，因为耳朵按比例来听声音。以 10 为底、以每个数为指数，就得到该音高的响度。
+The computer	电脑
+The computer stays the same.	电脑还是那台电脑。
+The corner of the table and this sum must agree, and here they do.	表格的角落必须与这个总和一致，而这里确实一致。
+The curve crosses zero somewhere between the two ends. Look at the middle, and keep the half in which the sign changes.	曲线在两端之间的某处穿过零。看看中点，保留符号发生变化的那一半。
+The curve is highest in the middle, so options near the strike react most.	曲线在中间最高，所以接近行权价的期权反应最大。
+The data is gone once training ends.	训练一结束，数据就不在了。
+The decoder	解码器
+The decoder asks a question, the query. Every place in the source offers a key. Where the two agree, the score is high.	解码器提出一个问题，即查询。原文的每个位置都提供一个键。两者一致的地方，分数就高。
+The deep path · layer {}	深的路径 · 第 {} 层
+The deepest of its {} nodes is {} steps down. A tree kept in balance keeps both numbers small.	它的 {} 个节点中，最深的在往下 {} 步处。保持平衡的树能让这两个数都很小。
+The derivative says how steep a curve is at one point.	导数说明曲线在某一点有多陡。
+The difference points towards the cat. Follow it a bit further than needed.	两者的差别指向猫的方向。沿着它走，再比需要的多走一点。
+The direction with the most spread	离散程度最大的方向
+The distance is counted in typical swings up to the end date. Above zero, the option is more likely than not to pay.	这个距离以到期日前的典型波动幅度来计算。大于零时，期权更有可能获得回报。
+The dot product of question and label is the score. Softmax makes shares of the scores.	问题与标签的点积就是分数。Softmax 再把分数变成份额。
+The encoder	编码器
+The equation says how fast the value changes at this moment. Pretend that speed stays the same for one small step.	方程说明此刻数值变化得多快。假设在一小步之内，速度保持不变。
+The equations appear when the run is done.	运行完成后，方程就会出现。
+The famous one: guesses the missing word in a sentence.	最出名的那个：猜出句子里缺的词。
+The feed-forward block has {} small detectors. Each one adds up the token's numbers with its own weights.	前馈块有 {} 个小探测器。每个探测器都用自己的权重，把词元的数字加起来。
+The fewest edits that turn one beginning into the other. The last edit removed a letter, added one, or changed one; the cheapest wins. Equal letters cost nothing.	把一个开头变成另一个所需的最少编辑次数。最后一次编辑可能是删除、添加或更改一个字母，取代价最小的。字母相同则没有代价。
+The file	文件
+The file is about {} GB	文件大约 {} GB
+The file turns the scores into its final numbers with a rule of its own.	文件用它自己的规则把分数变成最终的数字。
+The finished alignment	完成的对齐
+The finished table, one sum per row. Choose a row to see its entries.	完成的表格，每行一个总和。选择一行，查看其中的各项。
+The first cell	第一个细胞
+The first group has {} points. Its centre moves to their average, across and up.	第一组有 {} 个点。它的中心移到这些点的平均位置，横向和纵向都是。
+The first layer finds edges. The next one joins them into corners and curves.	第一层找出边缘。下一层把它们拼成拐角和曲线。
+The first list is divided by the second, place by place.	第一份列表逐个位置除以第二份。
+The first side hides its secret	第一方隐藏自己的秘密
+The first side makes the key	第一方生成密钥
+The first value is multiplied by itself as often as the second one says.	第一个值自乘，次数由第二个值决定。
+The first values are multiplied by what was just worked out. This makes combinations, such as this person and this genre.	把最初的值乘以刚刚算出的结果。这样就产生了组合，例如“这个人”和“这种类型”。
+The furthest leaf	最远的叶子
+The gradient points straight uphill. So step the other way.	梯度笔直地指向上坡，所以要往反方向走。
+The guess	猜测结果
+The guess is one value the model gives back.	猜测结果是模型给出的那一个值。
+The head turns the token into a question: what should I look for in the text so far? Each number of the question is a weighted sum of the token's numbers.	这个头把词元变成一个问题：在到目前为止的文本里，我该找什么？问题中的每个数都是词元各个数的加权和。
+The height of the bell curve there	钟形曲线在那里的高度
+The history became one vector. Multiply it pairwise by the item's vector and add up.	历史变成了一个向量。把它与物品的向量逐对相乘，再加起来。
+The ideas behind what you see	你所看到的内容背后的道理
+The input is wrong	这个输入是错的
+The knobs turn a little to shrink the error, and the loop starts again.	旋钮稍微转动，让误差变小，然后循环重新开始。
+The language of life	生命的语言
+The last details	最后的细节
+The last layer gives one score to every letter it knows, and to a blank that means nothing new. Softmax makes them into chances.	最后一层给它认识的每个字母打一个分数，也给表示“没有新内容”的空白打一个分数。Softmax 再把它们变成概率。
+The last wheel turns {} times as fast	最后一个轮子快 {} 倍
+The layer does not replace the list, it adds to it. What was there before is still there.	这一层不会替换列表，而是往里添加。原来的内容还在。
+The length of every line on the picture, added together.	图中每条线的长度，全部相加。
+The length of the film	电影的长度
+The letters	字母
+The licence	许可证
+The likeliest words are shown; all the others together are one last term under the line.	这里显示最可能的词；其他所有词合为横线下方的最后一项。
+The list at the side leads to every tool. Simple mode shows only the main ones.	侧边的列表通向每一个工具。简洁模式只显示主要的工具。
+The list could not be read: {}	无法读取列表：{}
+The list leaves layer {} with both additions in it.	列表离开第 {} 层时，已经包含了这两次添加。
+The logarithm turns "times as much" into "more by", so one very active gene no longer drowns the rest. Adding one keeps zero at zero.	对数把“是多少倍”变成“多出多少”，于是一个非常活跃的基因不会再淹没其他基因。加一是为了让零仍然是零。
+The logistic curve turns the score into the chance of the second class.	逻辑曲线把分数变成第二个类别的概率。
+The looks are shared out in percent, and the word takes in that mix.	目光按百分比分配，这个词就按这个比例吸收信息。
+The loss jumps up and down wildly. What helps?	损失剧烈地上下跳动。怎么办？
+The lyrics	歌词
+The main directions	主要的方向
+The maths behind it	背后的数学
+The mean is the balance point of the numbers.	均值是这些数字的平衡点。
+The meaning of words	词的含义
+The measure r goes from −1, opposite, through 0, unrelated, to 1, in step.	r 这个指标从 −1（方向相反），经过 0（没有关系），到 1（步调一致）。
+The memory, squashed on a curve and let through by the output gate.	记忆先沿曲线压缩，再由输出门放行。
+The middle is the average position of all residues. {} lies furthest out.	中间就是所有残基的平均位置。{} 离得最远。
+The middle lies above zero	中点高于零
+The middle lies below zero	中点低于零
+The middle of a {} curve	{} 曲线的中心
+The middle of the picture	图片的正中间
+The middle of the points	这些点的中间
+The middle of {} possible futures	{} 种可能未来的中间值
+The model adds its starting value, the answer it would give knowing nothing.	模型加上它的起始值，也就是一无所知时会给出的答案。
+The model compares itself with and without your words.	模型比较带着你的文字和不带文字时的自己。
+The model compares the row with a few training rows it remembers, its support vectors, and adds up their weighted votes.	模型把这一行与它记住的几个训练行（即支持向量）比较，再把它们的加权投票加起来。
+The model does not say one number. It says a curve of what may happen: this is its middle, brought back to the units of your data.	模型不会只说一个数。它给出一条曲线，说明可能发生什么：这是曲线的中心，已换算回你数据的单位。
+The model draws a border. One side is one kind, the other side is the other.	模型画出一条边界。一边是一类，另一边是另一类。
+The model drew many futures. They are put in order and the middle one is the forecast: half are above it, half below.	模型画出了许多种未来。把它们按顺序排好，中间的那个就是预测：一半在它上面，一半在它下面。
+The model feels which way is down and takes a step. This is gradient descent.	模型感觉出哪边是下坡，然后迈出一步。这就是梯度下降。
+The model gives every piece of the past a share of its attention. Repeating patterns often show up as peaks.	模型给过去的每一段分配一份注意力。重复的规律常常表现为峰值。
+The model gives every token a chance, then one is drawn.	模型给每个词元一个概率，然后抽出一个。
+The model has the right text in front of it	模型面前就有正确的文本
+The model is retrained	模型被重新训练了
+The model is unsure	模型不确定
+The model learns from the training pile. The validation pile helps you choose settings.	模型从训练集中学习。验证集帮你选择设置。
+The model learns the rhythm of the past and continues it.	模型学会过去的节奏，再把它延续下去。
+The model looks along the text while it speaks. The share moves from the first letter to the last.	模型一边说话，一边沿着文本往下看。份额从第一个字母移动到最后一个。
+The model looks back for moments like this one.	模型回头寻找与此刻相似的时刻。
+The model looks back over the history and gives every earlier item a share of its attention. These are the shares of its last layer.	模型回看历史，给之前的每个物品分配一份注意力。这些是最后一层的份额。
+The model must be told which word comes first.	必须告诉模型哪个词在前面。
+The model reads this picture and writes the words.	模型读这张图片，再写出文字。
+The model says several levels at once: the 10% level is a value it expects to be exceeded nine times in ten.	模型一次给出好几个水平：10% 水平表示，它预计十次中有九次会超过这个值。
+The model sees the last {} of {} messages	模型能看到最近的 {} 条消息，共 {} 条
+The model turns random numbers into a picture.	模型把随机数变成一张图片。
+The model weighs its attention into one number, and this curve squeezes the number between 0 and 1. The number is worked back from the chance shown in the map.	模型把它的注意力加权成一个数，这条曲线再把这个数压缩到 0 和 1 之间。这个数是从图中显示的概率反推出来的。
+The model's answer	模型的答案
+The model's desk	模型的书桌
+The moment at {} seconds	第 {} 秒这一刻
+The network answers twice: once with your prompt and once without. The difference is what the prompt asks for, and it is made larger.	网络回答两次：一次带着你的提示词，一次不带。两者的差别就是提示词的要求，再把它放大。
+The network itself worked out how much attention each neighbour deserves. The shares add up to 100%.	网络自己算出每个邻居值得多少注意力。这些份额加起来等于 100%。
+The network turns what the agent sees into one score per action.	网络把智能体看到的内容变成每个动作一个分数。
+The network's number is squashed between −1 and 1 and stretched to the range the machine accepts.	网络给出的数先压缩到 −1 和 1 之间，再拉伸到机器接受的范围。
+The network's number is the middle of what it would try. It is cut to the range the machine accepts.	网络给出的数是它想尝试范围的中心。它会被截断到机器接受的范围内。
+The neuron is heavy	这个神经元很重
+The new memory is made from the input and the old memory, squashed between −1 and 1.	新的记忆由输入和旧记忆形成，并压缩到 −1 和 1 之间。
+The new value each cell would like to store, between −1 and 1.	每个单元想存下的新值，在 −1 和 1 之间。
+The next word	下一个词
+The node's own values plus the sum over its neighbours. A sum, unlike an average, keeps how many there were.	节点自己的值，加上所有邻居的总和。和平均不同，总和保留了邻居数量的信息。
+The noise	噪声
+The noise to remove	要去除的噪声
+The number found so far leaves the wanted remainder for every condition used up to this step.	目前找到的数，对到这一步为止用到的每个条件，都给出了要求的余数。
+The number has a mistake	号码有误
+The number of steps does that.	那取决于步数。
+The number passes	号码通过校验
+The number that undoes a multiplication	能抵消乘法的数
+The odds of the next sound	下一个声音的概率
+The odds, and what was written: "{}"	概率，以及写出的内容：“{}”
+The old value, partly forgotten, plus the new one, partly let in.	忘掉一部分的旧值，加上放进一部分的新值。
+The one that made it famous. Needs plenty of memory and some patience.	让它成名的那个版本。需要充足的内存和一点耐心。
+The one that started it. Continues any text you begin.	一切从它开始。能接着写你起头的任何文本。
+The opposite.	恰恰相反。
+The order	顺序
+The other layers	其他的层
+The output of a channel is a weighted sum of its memory cells, let through by a gate that depends on the token.	通道的输出是它各个记忆单元的加权和，再由一个取决于词元的门来放行。
+The pairs	配对
+The parameters	参数
+The pattern fits here	模式在这里匹配
+The pattern starts at place {}. A letter that agrees counts one, any other counts nothing. All {} must agree for a find.	模式从位置 {} 开始。字母相同记一分，不同不计分。全部 {} 个都相同才算找到。
+The person who uses it	使用它的人
+The picture	图片
+The picture and the text end in the same space. Multiply pairwise and add up: the more they agree, the larger the number.	图片和文本的终点在同一个空间里。逐对相乘再加起来：两者越一致，数字越大。
+The picture at {} × {}	{} × {} 的图片
+The picture entered as a row of tokens beside your words. These are the shares of attention on each piece of the picture; the rest is on the words.	图片以一行词元的形式，和你的文字排在一起进入模型。这些是图片每一块得到的注意力份额；其余的在文字上。
+The picture is built up in stages.	图片是分阶段画成的。
+The picture is cut into squares, and each becomes a token.	图片被切成方块，每个方块变成一个词元。
+The picture is tall	图片很高
+The picture starts as a few random numbers, the latent. Each one stamps a pattern onto a small map; the stamps add up.	图片从几个随机数开始，这就是潜变量。每个数都把一个图案盖印到一张小图上，再全部相加。
+The picture starts as random numbers. They are divided by their usual size, so every start is equally strong.	图片从随机数开始。把它们除以平常的大小，这样每次的起点都一样强。
+The place is hidden and the model says how likely each amino acid is. The map holds the difference of the logarithms, and the exponential turns it back into "times as likely". Below one, the model finds the change worse.	把这个位置遮住，让模型说出每种氨基酸的可能性。图中保存的是对数之差，指数再把它变回“可能性是多少倍”。小于一，表示模型认为这种变化更差。
+The price	价格
+The product is public. Finding the two primes again is the hard part, and the whole safety of the method.	乘积是公开的。难的是重新找出这两个质数，这种方法的安全全靠这一点。
+The programmer	程序员
+The public key	公钥
+The question	问题
+The question goes where you write {prompt}. Without it, the command reads the question from its standard input. It is run directly, not through a shell. Choose options that keep the tool from changing files.	问题会放在你写 {prompt} 的地方。如果没有写，命令会从标准输入读取问题。命令会直接运行，不经过 shell。请选择能防止该工具改动文件的选项。
+The questions are learned from data.	那些问题就是从数据中学来的。
+The questions stay; the way of answering changes.	问题不变，变的是回答的方式。
+The random number of this draw is not known, so only the chances are shown.	这次抽取的随机数未知，所以只显示概率。
+The range is cut into {} equal bars. A value's bar is how many bar widths it lies above the left end. The largest value goes into the last bar.	整个范围被切成 {} 根等宽的柱。一个值属于哪一根柱，就看它比左端高出多少个柱宽。最大的值放进最后一根柱。
+The results are added, with one extra number, the bias.	把结果加起来，再加上一个额外的数，叫偏置。
+The right answers are prepared before; the loop runs alone.	正确答案事先就准备好了，循环自己运行。
+The roads out of node {}	从节点 {} 出发的路
+The root of the average squared distance: the radius of gyration. A tightly folded protein has a small one for its length.	距离平方的平均值再开方：回转半径。折叠紧密的蛋白质，相对于它的长度，这个值很小。
+The root undoes the squares, so the spread is in the same unit as the values.	开方抵消了平方，所以离散程度与数值的单位相同。
+The rough layout	大致的布局
+The rough sound	粗略的声音
+The rough sound is written first, the details a step later.	先写出粗略的声音，晚一步再写细节。
+The run counts everything it does to the data. This is the honest price of the algorithm, whatever computer it runs on.	运行时会统计它对数据做的每一件事。不管在哪台电脑上运行，这都是算法真实的代价。
+The run does not hold the working behind this value.	运行没有保存这个值背后的计算过程。
+The run keeps what this kind of block reads and writes, not its inner steps. Math, Step through, shows them.	运行只保留这类块读取和写入的内容，不保留内部步骤。“数学”→“逐步”会展示这些步骤。
+The run keeps what this kind of layer reads and writes, not each number of its memory update. Math, Step through, shows the update.	运行只保留这类层读取和写入的内容，不保留记忆更新中的每个数。“数学”→“逐步”会展示更新过程。
+The same answer	同样的回答
+The same as the engine's own record.	与引擎自己的记录一致。
+The same block, many times	同样的块，重复很多次
+The same fans	相同的影迷
+The same few weights search everywhere. That is how edges in a picture are found.	同样的几个权重搜遍每个地方。图片里的边缘就是这样找到的。
+The same idea in a very small size.	同样的思路，非常小的尺寸。
+The same length	相同的片长
+The same on a scale from minus one to one	同样的结果，用从负一到一的尺度表示
+The same picture	同样的图片
+The same scale	同样的尺度
+The same small curve is applied to every number. Without a bend like this, many layers would be no better than one.	每个数字都用同一条小曲线处理。如果没有这样的弯折，很多层也不会比一层强。
+The same small function is applied to every number on its own.	对每个数字单独应用同一个小函数。
+The same steps repeat in every later layer, each with its own weights. Pick another layer above to see its numbers.	后面的每一层都重复同样的步骤，各自使用自己的权重。在上方选择另一层，看看它的数字。
+The same, and it knows more about how proteins fold.	同上，而且更懂蛋白质如何折叠。
+The same, more accurate.	同样的功能，更准确。
+The sample is moved part of the way to the clean guess. Then the network looks again.	把样本朝干净的猜测移动一部分距离。然后网络再看一次。
+The score	分数
+The score counts tenths of powers of ten: 10 is one error in ten, 20 one in a hundred, 30 one in a thousand.	这个分数以十分之一个 10 的幂为单位：10 表示十个里错一个，20 表示一百个里错一个，30 表示一千个里错一个。
+The score, added up from its columns	由各列相加得到的分数
+The scores behind this number are not kept.	这个数背后的分数没有保留。
+The second list is taken from the first, place by place.	逐个位置从第一份列表中减去第二份。
+The second side hides its secret	第二方隐藏自己的秘密
+The second side makes the same key	第二方生成同样的密钥
+The secret key is chosen so that both keys multiplied leave a remainder of 1.	私钥是这样选的：两把密钥相乘，余数为 1。
+The service is found from the key when its beginning says so.	如果密钥的开头能看出来，就会自动识别所属服务。
+The shadow keeps {} of the spread	影子保留了 {} 的离散程度
+The share of all bits that changed	所有比特中改变的比例
+The share of columns with the same letter in both.	两边字母相同的列所占的比例。
+The share of each label	每个标签的占比
+The sign of the difference says on which side to look on. Zero means found.	差的符号说明该往哪一边继续找。零就表示找到了。
+The simple path	简单的路径
+The simplest data is a table. Each row is one example.	最简单的数据是表格。每一行是一个例子。
+The simplest models	最简单的模型
+The size of its error	误差的大小
+The sky is …	天空是…
+The smallest one here that can hold a conversation. Quick on any computer.	这里能进行对话的最小模型。在任何电脑上都很快。
+The spread	离散程度
+The standard deviation says how far they usually sit from it.	标准差说明它们通常离均值有多远。
+The starting value is the measured difference between the answer and the sum.	起始值是答案与总和之间测得的差。
+The style is pulled toward the average style. Closer gives safer pictures, further gives more varied ones.	风格会被拉向平均风格。越近，图片越稳妥；越远，图片越多样。
+The style steers every filter of this size. The colours found here are added to the picture so far, made twice as large.	风格引导这个尺寸的每个滤波器。把这里得到的颜色，加到放大两倍的已有图片上。
+The sun rises in the	太阳升起在
+The tallest peak is set to 100, so scans of different strength can be compared.	把最高的峰设为 100，这样强度不同的扫描也能比较。
+The test pile stays closed until the end. It is the honest exam.	测试集一直封存到最后。它是一场公正的考试。
+The text	文本
+The text gets longer. The memory…	文本越来越长。记忆…
+The text says what to speak, another list of numbers says who speaks.	文本说明要说什么，另一串数字说明由谁来说。
+The text stays as it is.	文字保持原样。
+The three points are on one line	三个点在一条直线上
+The training data	训练数据
+The transformer	Transformer
+The tree asks one yes or no question after another about the row. The leaf it ends in holds a number: this tree's say.	树对这一行提出一个又一个是非题。最后到达的叶子上有一个数：这就是这棵树的意见。
+The two lists are added place by place. A shortcut like this lets a layer correct its input instead of replacing it.	两份列表逐个位置相加。这样的捷径让一层可以修正输入，而不是取代它。
+The two lists are multiplied place by place: one acts as a volume control for the other.	两份列表逐个位置相乘：一个就像另一个的音量旋钮。
+The two smallest counts are put under one new node, which counts for both. Rare symbols end up deep and get long codes.	把计数最小的两个放到一个新节点下，由它代表两者的计数。罕见的符号最后会在深处，得到较长的编码。
+The two towers end in the same space. Multiply pairwise and add up: 1 means the same direction, 0 means nothing in common.	两座塔的终点在同一个空间里。逐对相乘再加起来：1 表示方向相同，0 表示毫无共同之处。
+The two values are compared and one of them is kept.	比较两个值，保留其中一个。
+The user	用户
+The value network guesses how much reward is still to come from here. It guides training; it does not choose the action.	价值网络会猜测从这里开始还能得到多少奖励。它引导训练，但不选择动作。
+The values are sorted, so one look in the middle rules out half of what is left.	这些值已经排好序，所以只要看一眼中间，就能排除剩下的一半。
+The values are the run's own. This model uses a variant whose working is not shown here.	这些值来自运行本身。这个模型用的是一种变体，这里不展示它的计算过程。
+The values before this step and after it.	这一步之前和之后的值。
+The values together	把这些值放在一起
+The volume	音量
+The way to node {} goes through node {}	到节点 {} 的路经过节点 {}
+The way turns left	路向左转
+The way turns right	路向右转
+The whole chain	整条链
+The whole letter is sent	整封信都被发送出去了
+The whole network acts like one straight line	整个网络就像一条直线
+The whole picture	整张图片
+The whole text	整段文本
+The whole truth	全部的真相
+The window is a filter: nine weights that react to one pattern, such as an edge.	这个窗口是一个滤波器：九个权重，对一种图案有反应，例如边缘。
+The window slides through time too, so it sees movement.	窗口也会在时间上滑动，所以能看到动作。
+The word is too short	这个单词太短
+The word then takes in a mix of the others, each by its share.	然后，这个词把其他词按各自的份额混合起来，吸收进去。
+The words	用词
+The work happens on a small, squeezed version of the picture.	工作是在压缩过的小版图片上进行的。
+The world answers	环境的回应
+The world gives a reward for the step. The sum over the episode, the return, is what training tries to make large.	环境为这一步给出奖励。整个回合的总和叫回报，训练就是要让它变大。
+Then both errors would be big.	那样的话，两个误差都会很大。
+Then change things. Compare two models, edit one, fine-tune it, make it smaller, and measure the result.	然后动手改一改。比较两个模型，编辑、微调、压缩其中一个，再测量结果。
+Then every possible next word gets a score, and one is chosen.	然后，每个可能的下一个词都会得到一个分数，再从中选出一个。
+Then everyone can read it.	那样谁都能看到。
+Then put them in the prompt. The model answers from the page: this is RAG.	再把它们放进提示词。模型照着这一页来回答：这就是 RAG。
+Then the guess is compared with the right answer. The gap is the error.	然后把猜测和正确答案比较。两者的差距就是误差。
+There are 65,536 words of eight letters. If all were equally common, each would come up this many times near the ends. Far more is a sign of an adapter.	八个字母的词共有 65,536 种。如果每种都一样常见，它们在末端附近会各出现这么多次。远多于此，就可能是接头序列。
+There are several ways to walk from noise to picture.	从噪声走到图片有好几种走法。
+There is always a majority with three votes and two kinds.	三票、两个种类，总会分出多数。
+There is no sound in them.	里面没有声音。
+There is no training at all. The examples themselves are the model.	这里完全没有训练。例子本身就是模型。
+There is nothing to look up. It predicts.	没有地方可查。它是在预测。
+There is some chance in it, but the error leads.	有一点偶然的成分，但主导的是误差。
+These are the run's own values. This step records only its outcome, so there is nothing between two snapshots to work out.	这些是本次运行自己的值。这一步只记录了结果，所以两次快照之间没有可以推算的内容。
+These layers also rescale or change the stream, so it is not a plain sum here.	这些层还会缩放或改变残差流，所以这里不是简单的求和。
+These numbers are called parameters. Small models have millions, big ones have billions.	这些数字叫作参数。小模型有几百万个，大模型有几十亿个。
+They are always right	它们永远正确
+They build on the rough part	它们建立在粗略部分之上
+They do not touch	它们不接触
+They do to the people in them.	对其中的人来说很重要。
+They need no data	它们不需要数据
+They touch	它们接触
+Things liked by the same people sit close together.	被同一群人喜欢的东西会靠在一起。
+Think of a desk. New pages push the oldest ones off the edge.	想象一张书桌。新的纸放上来，最旧的就从桌边掉下去。
+Think of a parameter as a knob. Numbers go in, the knobs shape them, a number comes out.	把参数想象成一个旋钮。数字进去，经过旋钮的调节，再出来一个数字。
+This column has no values to work with.	这一列没有可用的数值。
+This episode has no steps.	这个回合没有任何步骤。
+This folder is shared: other programs that use Hugging Face models lose this one too.	这个文件夹是共用的：其他使用 Hugging Face 模型的程序也会失去这个模型。
+This input matters a lot	这个输入很重要
+This is a key for {}.	这是 {} 的密钥。
+This is fine-tuning. It starts from what the model already knows.	这叫微调。它从模型已经掌握的东西出发。
+This is pretraining. It takes many powerful computers and weeks or months.	这叫预训练。需要很多强大的电脑，花上几周或几个月。
+This key will be kept for {} when you finish.	完成后，这个密钥将作为 {} 的密钥保存。
+This kind can say exactly how likely a picture is.	这一类模型能准确说出一张图片有多大可能。
+This layer also reads the sequence backwards; the forward half is shown.	这一层也会倒着读序列；这里显示的是正向的一半。
+This layer has {} expert networks. A small router scores how well each one suits the token.	这一层有 {} 个专家网络。一个小路由器给每个专家打分，看它有多适合这个词元。
+This layer keeps a memory that is updated with every token, instead of looking back.	这一层不回头看，而是保留一份随每个词元更新的记忆。
+This layer keeps a small memory instead of looking back. Each cell keeps a part of its old value and adds a part of the new input.	这一层不回头看，而是保留一份小小的记忆。每个单元保留一部分旧值，再加入一部分新输入。
+This layer uses a variant (peepholes, limits or other curves) whose working is not shown here. The values are the run's own.	这一层使用一种变体（窥视孔、限幅或其他曲线），这里不展示它的计算过程。这些值来自运行本身。
+This model changes the row once more before the first layer (a norm, or an outside input), so the result is shown as the run holds it.	这个模型在第一层之前还会再改动这一行（一次归一化，或外部输入），所以这里显示的结果就是运行中保存的样子。
+This model first scales every finding by a gate between 0 and 1; the findings shown are after it.	这个模型会先用 0 到 1 之间的门来缩放每个发现；这里显示的是经过门之后的发现。
+This model gives no labels, so there is no last step to work out.	这个模型不给出标签，所以没有最后一步可以计算。
+This model has one extra learned score that takes a share and carries nothing, so the shares shown add up to less than 100%.	这个模型有一个额外学来的分数，它占据一份份额，却不携带任何内容，所以显示的份额加起来不到 100%。
+This model is not in the cache folder.	此模型不在缓存文件夹中。
+This model makes the question through a small bottleneck (two matrices with a norm between), so one sum does not show it.	这个模型通过一个小瓶颈来形成问题（两个矩阵，中间有一次归一化），所以一次求和无法展示它。
+This number is read, not worked out here. It is element {} of {}{}.	这个数是读取来的，不是在这里算出来的。它是 {2}{3} 的元素 {1}。
+This row	这一行
+This sampler also adds a little fresh noise, of strength {}. The result has it in; the noise itself was not kept.	这个采样器还会加入少量新噪声，强度为 {}。结果里已经包含它；噪声本身没有保留。
+This sampler also uses earlier steps, so the numbers here are not one simple sum.	这个采样器还会用到更早的步骤，所以这里的数字不是一次简单的求和。
+This version of {} does not know an option ModelDive needs. Update it and try again.	这个版本的 {} 不认识 ModelDive 需要的一个选项。请更新后重试。
+Those choices become a reward, and the model learns what people like.	这些选择变成奖励，模型就学会了人们喜欢什么。
+Those come from pretraining.	那是预训练带来的。
+Those on both sides	两边的词
+Thousands of models are free to download, for example on Hugging Face and Kaggle.	成千上万的模型可以免费下载，例如在 Hugging Face 和 Kaggle 上。
+Three neighbours vote: two orange, one green. The answer?	三个邻居投票：两个橙色，一个绿色。答案是？
+Three piles of data	三堆数据
+Three warm lines, no emoji.	三句温暖的话，不用表情符号。
+Three ways to get here	到达这里的三条路
+Throw points at a square. The share that lands inside the quarter circle is a quarter of pi.	往正方形里投点。落在四分之一圆内的比例，就是圆周率的四分之一。
+Throw the die more often and count the sixes.	多掷几次骰子，数一数六点。
+Throws	投掷次数
+Times used	使用次数
+To compare two of them, lay one over the other and count the letters that match.	要比较其中两段，就把一段放在另一段上面，数一数有多少字母相同。
+To count them	为了数清它们
+To guess July, what may help most?	要猜七月，什么最有帮助？
+To guess a new price, read the height of the line.	要猜一个新价格，就看线在那里的高度。
+To hear, the sound is turned into a picture: time across, pitch up.	要听懂，先把声音变成一张图片：横向是时间，向上是音高。
+To keep training steady	为了让训练保持稳定
+To make the file smaller	想让文件变小时
+To move the largest disk, everything above it must first go aside, and afterwards come back on top. So every disk more than doubles the work.	要移动最大的圆盘，必须先把上面的全部挪开，之后再放回来。所以每多一个圆盘，工作量就翻倍还多。
+To multiply, take a row of the first and a column of the second, and make their dot product.	相乘时，取第一个的一行和第二个的一列，求它们的点积。
+To put pieces back right	为了把小块放回正确的地方
+To run on Hugging Face, add a token below first.	要在 Hugging Face 上运行，请先在下方添加令牌。
+To run, the numbers must fit in memory: RAM, or the graphics card's VRAM.	要运行模型，这些数字必须放得进内存：电脑内存，或显卡的显存。
+To save space	为了节省空间
+To see how it does on new examples	为了看它在新例子上的表现
+To see, a network slides a small window over the picture.	为了看懂图片，网络让一个小窗口在图片上滑动。
+To shrink the file	为了缩小文件
+To sign in, open a terminal once and run “{}”.	要登录，请打开一次终端并运行“{}”。
+To throw some away	为了扔掉一些
+To train faster	为了训练得更快
+Tokens each second	每秒词元数
+Tokens far less likely than the best (min-p {}) and the tail after {}% (top-p) are dropped. {} stay, and share 100% again.	去掉比最佳词元可能性低得多的（min-p {}），以及 {}% 之后的尾部（top-p）。留下 {} 个，重新分配 100%。
+Tomorrow's number	明天的数字
+Tone is not evidence.	语气不是证据。
+Too big for this computer	对这台电脑来说太大
+Too big: it jumps from side to side	太大：在两侧来回跳
+Too big: it never settles	太大：永远稳定不下来
+Too few questions to say	题目太少，说不准
+Too few: the wave is lost	太少了：波的形状丢失了
+Too little flexibility	灵活性太低
+Too many rounds make all dots look the same.	轮数太多，所有的点就会变得一样。
+Tools and agents	工具与智能体
+Top: {} = {} × {} + {} × {}	第一名：{} = {} × {} + {} × {}
+Touches every point	碰到每一个点
+Training error is tiny, validation error is big. What happened?	训练误差很小，验证误差很大。发生了什么？
+Training means turning the knobs a little, again and again, until the output is right.	训练就是一遍又一遍地微调旋钮，直到输出正确。
+Training needs one number that says how wrong the model is. It is called the loss.	训练需要一个数字来说明模型错得多厉害。它叫作损失。
+Training speed is not the reason.	原因不是训练速度。
+Training uses this to follow an error back through every layer.	训练就用它把误差一层层往回追。
+Translates Arabic into English.	把阿拉伯语翻译成英语。
+Translates English into Arabic.	把英语翻译成阿拉伯语。
+Translates English into Chinese.	把英语翻译成中文。
+Translates English into French.	把英语翻译成法语。
+Translates English into German.	把英语翻译成德语。
+Translates English into Russian.	把英语翻译成俄语。
+Translates English into Spanish.	把英语翻译成西班牙语。
+Trillions of guesses later it knows grammar, facts and styles.	猜过几万亿次之后，它就懂得了语法、事实和文风。
+True pairs are pulled together, wrong pairs pushed apart.	正确的配对被拉近，错误的配对被推远。
+Try every place for the last multiplication: the price of the left part, of the right part, and of joining them. The cheapest split wins.	试试最后一次乘法的每个位置：左边部分的代价、右边部分的代价，加上合并的代价。代价最小的分法胜出。
+Try it often, and the share you count settles near the probability.	多试几次，你数到的比例就会稳定在概率附近。
+Try three filters.	试试三个滤波器。
+Turn	转动
+Turn and move the border.	转动并移动这条边界。
+Turn both knobs until the output hits 10.	转动两个旋钮，直到输出等于 10。
+Turn it by its position	按位置旋转
+Turn scores into odds	把分数变成概率
+Turn scores into percentages	把分数变成百分比
+Turn scores into shares	把分数变成份额
+Turn scores into weights	把分数变成权重
+Turn sound off	关闭声音
+Turn sound on	打开声音
+Turn speech into text	把语音变成文字
+Turn the question.	转动问题。
+Turn the scores into shares	把分数变成份额
+Turn the second arrow.	转动第二支箭头。
+Turn the wall and keep the shadow wide.	转动墙面，让影子保持宽阔。
+Turns a news article into a few sentences, more carefully but slower.	把一篇新闻变成几句话，更细致，但也更慢。
+Turns a news article into a few sentences.	把一篇新闻缩成几句话。
+Turns sentences into numbers, so ones that mean the same end up close together.	把句子变成数字，意思相同的句子会靠得很近。
+Twenty questions	二十个问题
+Two arrows from the first point span an area. Its sign tells the direction of the turn, with no angle worked out.	从第一个点出发的两支箭头围出一块面积。它的符号就说明转弯的方向，不用计算任何角度。
+Two cables	两根电缆
+Two facts combined	两项信息的组合
+Two facts together can say more than each alone.	两项信息合在一起，能比各自单独时说明更多。
+Two keys that undo each other	两把互相抵消的钥匙
+Two kinds of mistakes	两种错误
+Two links	两条连线
+Two lists can have the same middle and a very different spread.	两组数字可以中心相同，离散程度却相差很大。
+Two numbers make an arrow: so far across, so far up.	两个数字组成一支箭头：横着走多少，往上走多少。
+Two residues at least four places apart count as a contact when they are less than 8 ångström from each other. The dots of the contact map are these ones.	两个残基在链上至少相隔四位，且彼此距离小于 8 埃，就算接触。接触图上的点就是这些接触。
+Two steps away	两步之外
+Type a sentence. It is cut into small pieces, called tokens.	输入一个句子。它会被切成小块，叫作词元。
+Understand a text	理解文本
+Unfair by accident	无心的不公平
+Update the memory	更新记忆
+Use	使用
+Use fewer bits and watch the values snap.	减少比特数，看看数值怎样跳到刻度上。
+Use it well	用好它
+Use now	立即使用
+Use {}	使用 {}
+Useful, but not the rule.	有参考价值，但不是关键。
+Value kept each step	每步保留的价值
+Value network · layer {}	价值网络 · 第 {} 层
+Values are squeezed between −1 and 1; small ones hardly change.	数值被压缩到 −1 和 1 之间；小的值几乎不变。
+Values below the lower limit or above the upper limit are set to that limit.	低于下限或高于上限的值，会被设为该界限。
+Vectors: lists that point	向量：会指方向的列表
+Voice off	关闭语音
+Voice on	打开语音
+Walk through it	走过它
+Walk through the letters and read their numbers.	逐个看看这些字符，读一读它们的编号。
+Walk through the same model in 3-D.	在 3D 中走过同一个模型。
+Walking downhill	往山下走
+Watch	观看
+Watch it think	看它思考
+Watch the film	观看短片
+Watch the introduction film	观看介绍短片
+Waves	波
+Waves shown	显示的波数
+We cannot say that either.	这个我们也说不准。
+Weigh and add up	加权再相加
+Weigh each value and add up	给每个值加权再相加
+Weight 1	权重 1
+Weight 2	权重 2
+Weights do not judge inputs, they scale them.	权重不评判输入，只是缩放它们。
+Weights that make up for rare labels	弥补罕见标签的权重
+What AI is	AI 是什么
+What a model file is	模型文件是什么
+What changes during training?	训练时改变的是什么？
+What comes out last?	最后出来的是什么？
+What comes out of the mixing?	混合之后得到什么？
+What decides the order?	顺序由什么决定？
+What do later layers see?	后面的层看到什么？
+What do the bars in Live show?	“实时”里的条形表示什么？
+What do the bridges carry across?	两边之间的桥传递什么？
+What do the bright spots show?	亮点表示什么？
+What do the final chances add up to?	最后的概率加起来是多少？
+What do you give up when you quantise?	量化时你放弃了什么？
+What do you want to do with it?	你想用它做什么？
+What does "it" mean? You must look at the other words.	“它”指的是什么？你得看看其他的词。
+What does a Loop step do?	Loop 步骤做什么？
+What does a big weight mean?	权重大意味着什么？
+What does a layer do to the stream?	一层会对残差流做什么？
+What does a sampler choose?	采样器选择的是什么？
+What does a speech model look at?	语音模型看的是什么？
+What does a tall bar mean?	条形很高意味着什么？
+What does a transformer repeat?	Transformer 重复的是什么？
+What does a very high guidance do?	引导强度非常高会怎样？
+What does a wide band mean?	范围带很宽意味着什么？
+What does an edge filter light up?	边缘滤波器会让什么亮起来？
+What does attention give a word?	注意力给了词什么？
+What does clustering need?	聚类需要什么？
+What does deep learning mean?	深度学习是什么意思？
+What does human feedback teach?	人的反馈教会了什么？
+What does it measure?	它衡量的是什么？
+What does it read?	它读取的是什么？
+What does one filter look for?	一个滤波器在找什么？
+What does stronger guidance do?	更强的引导会怎样？
+What does the best line do?	最好的线是什么样的？
+What does the connector join?	连接器连接的是什么？
+What does the first row hold?	第一行保存的是什么？
+What does the model read?	模型读的是什么？
+What does the network guess?	网络猜的是什么？
+What does the network predict?	网络预测的是什么？
+What does this block see?	这个块看到什么？
+What fell off is gone, unless you say it again.	掉下去的就没有了，除非你再说一遍。
+What fills this file?	这个文件里装满了什么？
+What fits your taste	符合你口味的
+What gets the highest score?	什么得分最高？
+What happens to the picture's size?	图片的大小会怎样？
+What if {} became {}?	如果 {} 变成 {} 呢？
+What is 2 + 2?	2 + 2 等于几？
+What is a cross?	什么是交叉？
+What is attention for?	注意力是用来做什么的？
+What is being calculated now, with the real numbers	正在计算什么，用真实的数字展示
+What is different between these two models?	这两个模型有什么不同？
+What is in this file?	这个文件里有什么？
+What is inside a model file?	模型文件里面有什么？
+What is inside an AI?	AI 里面有什么？
+What is inside?	里面有什么？
+What is it good for?	它适合做什么？
+What is it thinking?	它在想什么？
+What is lost in the squeeze?	挤压时丢掉了什么？
+What is my name?	我叫什么名字？
+What is newest	最新的
+What is one operator?	一个算子是什么？
+What is one patch?	一个图块是什么？
+What is one sound sample?	一个声音采样是什么？
+What is the price of rounding?	舍入的代价是什么？
+What is the price?	价格是多少？
+What is this way of learning called?	这种学习方式叫什么？
+What is {} × {}?	{} × {} 等于多少？
+What it costs	它的代价
+What makes a model an agent?	是什么让模型成为智能体？
+What puts two films close?	是什么让两部电影靠近？
+What shall we do?	我们做点什么？
+What suits 3-D filters?	什么适合用 3D 滤波器？
+What task does pretraining practise?	预训练练习的是什么任务？
+What teaches it?	是什么在教它？
+What tells the model how to change?	是什么告诉模型该怎样改变？
+What the algorithm holds now	算法现在存着什么
+What the neighbours say plus what the node already knows.	邻居的消息，加上节点已经知道的东西。
+What the run holds now, and its average.	本次运行现在存着的值，以及它们的平均值。
+What this step changed	这一步改变了什么
+What to write	要写入什么
+What travels from step to step?	一步一步传下去的是什么？
+What would happen without the bend?	没有弯折会怎样？
+What you may like	你可能会喜欢
+What you write is sent to Hugging Face, where {} runs. It needs a token, and may cost money on your Hugging Face account.	你写的内容会发送到 Hugging Face，{} 在那里运行。这需要令牌，并可能从你的 Hugging Face 账户扣费。
+What you write to a model is the prompt. Clear in, clear out.	你写给模型的内容叫提示词。说得清楚，答得也清楚。
+Whatever divides both numbers also divides what is left over. So the pair can be replaced by the smaller number and the rest, until nothing is left.	凡是能整除这两个数的，也能整除余数。所以可以用较小的数和余数来代替这一对，直到余数为零。
+When do you open on Monday?	你们星期一几点开门？
+When every outcome is equally likely, surprise is greatest.	所有结果都同样可能时，意外程度最大。
+When is fine-tuning a good idea?	什么时候适合微调？
+When it does not know, it can still sound sure. This is called hallucination.	就算不知道，它听起来也可以很有把握。这叫作幻觉。
+When one number rises with another, they are correlated.	一个数上升时另一个也跟着上升，它们就是相关的。
+When the two letters are equal, the common part grows by one. When not, the better of the two shorter cases is kept.	两个字母相同时，公共部分加长一个。不同时，保留两种较短情况中较好的那个。
+When the two lists fit, the film goes to the top.	两份清单越合拍，电影就排得越靠前。
+When you ask, your question and what is on screen go to the service you chose. The open model, Ollama and LM Studio answer on this computer.	当你提问时，你的问题和屏幕上的内容会发送给你选择的服务。已打开的模型、Ollama 和 LM Studio 则在这台电脑上回答。
+Where a word mattered	某个词起作用的地方
+Where does a photo of a dog land?	一张狗的照片会落在哪里？
+Where does an AI get its rules?	AI 的规则从哪里来？
+Where in the past it looks	它在看过去的哪里
+Where is a high note in it?	高音在图中的哪里？
+Where is a private letter safest?	一封私人信件放在哪里最安全？
+Where is the largest?	最大的在哪里？
+Where is the smallest?	最小的在哪里？
+Where it runs	在哪里运行
+Where should “dog” look?	写“狗”时应该看向哪里？
+Where the condition is 1 the first value is taken, where it is 0 the second.	条件为 1 时取第一个值，为 0 时取第二个。
+Where the lamp is	灯所在的地方
+Where the pattern is found, the result lights up.	在找到图案的地方，结果就会亮起来。
+Where the result changes fastest	结果变化最快的地方
+Where the weight of the scan lies	这次扫描的重心在哪里
+Where to split the first {} matrices	前 {} 个矩阵在哪里分开
+Where your words go: when you ask, your question and what is on screen are sent to the service you chose. Nothing is sent before you ask or press Test. Ollama, LM Studio and a model you open in ModelDive answer on this computer.	你的文字会去哪里：当你提问时，你的问题和屏幕上的内容会发送给你选择的服务。在你提问或点“测试”之前，什么都不会发送。Ollama、LM Studio 和你在 ModelDive 中打开的模型都在这台电脑上回答。
+Which answers people prefer	人们更喜欢哪些回答
+Which bar of the histogram holds row {}?	第 {} 行落在直方图的哪一根柱里？
+Which bits turned over	哪些比特翻转了
+Which computers can hold it?	哪些电脑放得下它？
+Which experts suit this token?	哪些专家适合这个词元？
+Which facts go well together	哪些信息搭配得好
+Which forecast is more honest?	哪个预测更诚实？
+Which half writes?	负责写的是哪一半？
+Which kind of swap is commoner?	哪种替换更常见？
+Which letter is being said	正在说哪个字母
+Which letter is this moment?	这一刻是哪个字母？
+Which model has the smaller loss?	哪个模型的损失更小？
+Which page?	在哪一页？
+Which pair is pulled together?	哪一对会被拉近？
+Which photo to copy	要抄哪张照片
+Which prompt will work best?	哪个提示词效果最好？
+Which question is classification?	哪个问题属于分类？
+Which service?	哪个服务？
+Which small model should I open first, and how do I open it here?	我应该先打开哪个小模型？在这里怎么打开它？
+Which two sit close together?	哪两个靠得近？
+Which views should I try next, and what does each one show?	接下来我该试试哪些视图？每个视图展示什么？
+Which word is probably closest to coffee?	哪个词可能离“咖啡”最近？
+Which words does it use?	它会用到哪些词？
+While answering, the model divides its attention between picture and text.	回答时，模型把注意力分配给图片和文字。
+White is nice, but no.	白色挺好看，但不对。
+Who	给谁
+Who can look at whom?	谁能看谁？
+Who decides what each head looks for?	谁决定每个头要找什么？
+Who is responsible for a decision made with AI?	用 AI 做出的决定，由谁负责？
+Who sees your words?	谁能看到你写的话？
+Who wrote this book?	这本书是谁写的？
+Whole essays are written this way, one small guess after another.	整篇文章就是这样写成的，一个小猜测接着一个小猜测。
+Whole pages	整页整页的文字
+Why a straight road?	为什么要笔直的路？
+Why boil an egg?	为什么要煮鸡蛋？
+Why can a model stumble when it counts the letters of a word?	为什么模型数一个单词里的字母时会出错？
+Why can language models work on proteins?	为什么语言模型能用在蛋白质上？
+Why cut it?	为什么要切开？
+Why do people like decision trees?	人们为什么喜欢决策树？
+Why does RAG give better answers?	为什么 RAG 的回答更好？
+Why does this happen? A short lesson on the ideas behind this view	为什么会这样？用一节短课讲讲这个视图背后的道理
+Why does this work?	为什么这样行得通？
+Why have many heads?	为什么要有很多个头？
+Why keep a test pile?	为什么要留一份测试集？
+Why keep the place?	为什么要保留位置？
+Why networks bend	网络为什么要弯折
+Why rescale?	为什么要重新缩放？
+Why wait with the details?	细节为什么要等一等？
+Why work small?	为什么要在小版上做？
+Why?	为什么？
+Width	宽度
+Will it fit?	放得下吗？
+Wipes it clean	把它擦干净
+With a model on your computer	交给你电脑上的模型
+With attention, each word looks at the others and takes what it needs.	有了注意力，每个词都会看看其他词，取走自己需要的。
+With four choices, pure guessing already gives 25%.	如果有四个选项，纯靠猜就能得 25%。
+Without a limit, a flexible model bends to touch every point.	如果没有限制，灵活的模型会弯来弯去，去碰每一个点。
+Without the bends, many layers act like…	没有弯折，很多层的作用就像…
+Words and picture pieces look at each other in one place.	文字和图片小块在同一个地方互相看。
+Words become tokens	文字变成词元
+Words look at each other	词与词互相看
+Words so far: {}	目前的词数：{}
+Words used in similar ways end up close together.	用法相近的词会靠在一起。
+Work out each detector's gate	算出每个探测器的门
+Working out the equations	正在计算方程
+Write a prompt and press Go: every step of the calculation appears here with its real numbers.	写一段提示词，然后点“开始”：计算的每一步都会带着真实的数字出现在这里。
+Write a sentence: click a word.	写一个句子：点击一个词。
+Write a text	写一段文本
+Write a thank-you note.	写一封感谢信。
+Write code	写代码
+Write down what was found	写下找到的内容
+Write the command that starts your tool first (Settings → Assistant).	请先写好启动工具的命令（设置 → 助手）。
+Write the labels as sentences and see which fits the picture best.	把标签写成句子，看看哪一句最符合图片。
+Writes and explains short programs. Quick on any computer.	编写并解释短程序。在任何电脑上都很快。
+Writes better programs, still light enough for most laptops.	写出的程序更好，大多数笔记本电脑仍然带得动。
+Writes down what is said, in about 100 languages. Quick.	把说的话写下来，支持约 100 种语言。很快。
+Writes out its reasoning, then the answer. Good for sums and puzzles.	先写出推理过程，再给出答案。适合算术题和谜题。
+Wrong answers	错误回答
+Yes, 95% is great	可以，95% 很棒
+Yes, a simple score for each pair.	对，每一对都有一个简单的分数。
+Yes, again and again.	对，一次又一次。
+Yes, always	是，一直如此
+Yes, an exam with the book open.	对，就像开卷考试。
+Yes, and at 4 bits often very little.	对，在 4 比特时往往只损失一点点。
+Yes, built from the small ones.	对，由小的形状拼成。
+Yes, called a spectrogram.	对，叫作频谱图。
+Yes, confidence is proof	是，自信就是证明
+Yes, each with its own weights.	对，每个块都有自己的权重。
+Yes, helpful and polite ones.	对，有帮助又有礼貌的回答。
+Yes, hence the name backpropagation.	对，所以才叫反向传播。
+Yes, in the right mix.	对，而且比例恰当。
+Yes, it admits what it cannot know.	对，它承认有些事无法知道。
+Yes, it is copied	是，直接复制来的
+Yes, it pulls the sum strongly.	对，它对总和影响很大。
+Yes, never miss a fire.	对，绝不漏掉一场火灾。
+Yes, nothing is sent.	对，什么都不会发送。
+Yes, one number at one moment.	对，某一瞬间的一个数字。
+Yes, one of a few kinds.	对，是几个种类中的一个。
+Yes, one step each round.	对，每轮一步。
+Yes, simple but very rich.	对，简单，却能学到很多。
+Yes, so a middle value is best.	对，所以中间的值最好。
+Yes, steady and predictable.	对，稳定又可预测。
+Yes, taller means more likely.	对，越高就越可能。
+Yes, that is its strength.	对，这正是它的长处。
+Yes, that is what an edge is.	对，那就是边缘。
+Yes, the jobs emerge by themselves.	对，分工是自己形成的。
+Yes, the majority wins.	对，少数服从多数。
+Yes.	对。
+Yes. Big error, big correction.	对。误差大，改动就大。
+Yes. Every step is a plain question.	对。每一步都是一个简单明白的问题。
+Yes. Examples in, rule out.	对。例子进去，规则出来。
+Yes. Free to download is not always free to sell.	对。可以免费下载，不等于可以免费用来销售。
+Yes. Good moves are reinforced.	对。好的动作会得到强化。
+Yes. Help is welcome, the decision is yours.	对。可以请它帮忙，但决定由你来做。
+Yes. It knows what is on the screen.	对。它知道屏幕上有什么。
+Yes. It memorised instead of learning.	对。它是背下来的，不是学会的。
+Yes. Just tell it again.	对。再告诉它一次就好。
+Yes. Look at the four boxes.	对。看看那四个格子。
+Yes. Only the knobs move.	对。动的只有旋钮。
+Yes. Only unseen questions make a fair exam.	对。只有没见过的题目，考试才公平。
+Yes. Overview tells you as well.	对。“概览”也会告诉你。
+Yes. Sure and right costs almost nothing.	对。有把握又答对，几乎没有损失。
+Yes. The Trust view can check it.	对。“信任”视图可以检查它。
+Yes. The bend makes depth worth it.	对。有了弯折，深度才有意义。
+Yes. The letters are hidden inside.	对。字母藏在词元里面。
+Yes. They appear in the same kind of sentences.	对。它们常出现在同类的句子里。
+Yes: 8 × 0.5.	对：8 × 0.5。
+Yes: a text with twenty letters.	对：一篇用二十个字母写成的文字。
+Yes: one example with all its facts.	对：一个例子，带着它的全部信息。
+Yes: task, person, length and tone.	对：任务、对象、长度和语气都有了。
+Yesterday's news	昨天的新闻
+You already have one here.	你这里已经有一门了。
+You are stuck in a view. What is quickest?	你在某个视图里卡住了。最快的办法是什么？
+You become a list of tastes. Each film becomes a list of the same kind.	你变成一份口味清单。每部电影也变成一份同类的清单。
+You came from {}. This idea is at work there.	你是从{}过来的。这个道理正在那里发挥作用。
+You can read why they decided	能看懂它为什么这样决定
+You can see where the model looked for each word.	你可以看到模型写每个词时看向哪里。
+You can spend more steps early or late.	你可以把更多步数花在前期或后期。
+You like action	你喜欢动作片
+You like romance	你喜欢爱情片
+You now know the words. Keep exploring, one question at a time.	这些词你都认识了。继续探索吧，一次一个问题。
+You stay in charge	由你做主
+You want exact facts. Which temperature?	你想要准确的事实。该用哪种温度？
+You want to know if a model fits your computer. Where?	你想知道你的电脑能不能放下某个模型。去哪里看？
+You want to use a free model in a shop. What do you check?	你想在商店里使用一个免费模型。要检查什么？
+Your computer reads the numbers and does the sums. That is running a model.	你的电脑读取这些数字，再做计算。这就是运行模型。
+Your error {} · the best possible {}	你的误差 {} · 可能的最小值 {}
+Your history, in order	你的历史，按顺序
+Your last clicks say what you may want next.	你最近的点击说明你接下来可能想要什么。
+Your lips	你的嘴唇
+Your messages	你的消息
+Your name is Sami.	你叫 Sami。
+Your name left the context window	你的名字离开了上下文窗口
+Your own key	你自己的密钥
+Your prompt	你的提示词
+Your taste times the item's traits gives a score.	你的口味乘以物品的特质，就得到分数。
+[{}, {}], length {}	[{}, {}]，长度 {}
+[…] stands for the other {} terms; together they are {}.	[…] 代表其他 {} 项；它们合起来是 {}。
+a big one	大模型
+a coin	一枚硬币
+a column of the other table	另一张表的一列
+a few hundred good examples	几百个好例子
+a full cinema hall	坐满的电影厅
+a model with 8 billion parameters	一个有 80 亿个参数的模型
+a part of a word	词的一部分
+a phone model	手机模型
+a real fire	真的着火了
+a row of the down matrix	降维矩阵的一行
+a row of the output matrix	输出矩阵的一行
+a row of the query matrix	查询矩阵的一行
+a row of what comes in	输入的一行
+a sign	一个符号
+a small one	小模型
+a tight fit	勉强放得下
+above	上
+above zero: left; below zero: right	大于零：向左；小于零：向右
+above: passes	大于零：通过
+across	横向
+action	动作
+add noise	添加噪声
+advice	建议
+aim: {}	目标：{}
+alarm	警报
+alarm!	警报！
+all counts of this cell	这个细胞的全部计数
+all heads' findings side by side	所有头的发现，并排排列
+all maps at this place	这个位置上的所有图
+all operations	全部操作
+all points	全部点数
+all {} heads' findings side by side	全部 {} 个头的发现，并排排列
+always	必定
+and	和
+and {} more questions	还有 {} 个问题
+angle of each pair at position {}	位置 {} 处每一对的角度
+answer token {} of {}	回答词元 {} / {}
+apple	苹果
+at home	在家里
+attention: gather	注意力：收集
+average and variance from training	训练得到的平均值和方差
+average and variance of the group	这一组的平均值和方差
+average depth	平均深度
+average in the other cells	其他细胞中的平均值
+average inside the cluster, per ten thousand	聚类内的平均值，每一万中
+average of the squares of all values	所有值平方的平均
+average squared distance from the mean, over all values	所有值与均值之差的平方的平均
+because	因为
+below	下
+below zero: nothing	小于零：什么都没有
+best value for each bag size, with the choice	每种背包容量的最佳值，做出选择后
+best value for each bag size, without it	每种背包容量的最佳值，不拿它
+bias	偏置
+big weights	大的权重
+bits per label	每个标签的比特数
+bits per symbol	每个符号的比特数
+bits turned over in each byte	每个字节中翻转的比特数
+blur	模糊
+both paths side by side	两条路径并排
+both together	两者合在一起
+burnt toast	烤焦的面包
+can be wrong	可能会错
+can run hidden code when opened in Python	用 Python 打开时可能运行隐藏的代码
+cat	猫
+chance	概率
+chance among the kept ones	在保留的词元中的概率
+chance of each action	每个动作的概率
+chance of each token	每个词元的概率
+chance of heads	正面的概率
+chance of the right word	正确词的概率
+chance of the second class	第二个类别的概率
+chance to be ill after an alarm	警报后真的患病的概率
+change it and keep that closed	修改它但不公开
+changes of each kind	每种变化的数量
+check	检查
+check the results	检查结果
+cheese	奶酪
+cherry	樱桃
+clear	晴朗的
+code	代码
+coffee	咖啡
+columns of each kind	每种类型的列数
+correct	改正
+count of the new node	新节点的计数
+count of {}	{} 的计数
+counts per ten thousand	每一万中的计数
+decision	决定
+deep	深
+diagonal	对角
+different	不同
+distances after this step	这一步之后的距离
+dog	狗
+dozens of blocks	几十个块
+drop a model here	把模型拖到这里
+e is what this layer changes besides: its own scaling, an extra input, or an intervention you switched on. It is measured, not worked out here.	e 是这一层带来的其他改变：它自己的缩放、额外的输入，或你开启的干预。它是测量出来的，不是在这里算出来的。
+each tree's number	每棵树的数
+each tree's say	每棵树的意见
+east	东方
+equal	相同
+every entry, row after row	每一项，逐行排列
+every point's value on this axis	每个点在该轴上的值
+every residue's squared distance from the middle	每个残基到中间距离的平方
+example numbers	示例数字
+expected return of each action	每个动作的预期回报
+facts	事实
+fails when	何时会失败
+falling	掉下来的
+false alarm	误报
+features: what we know	特征：我们知道的
+finds patterns	善于发现规律
+fingers	手指的数量
+fires	激活
+fits here	这里放得下
+fork	分叉
+found	已找到
+from the layer before	来自前一层
+from the neighbours	来自邻居
+from the node itself	来自节点自己
+frozen	冻结
+future	未来
+future step	未来步
+gaming card	游戏显卡
+gamma	gamma
+gap	空位
+gap in A	A 中留空位
+gap in B	B 中留空位
+go for a walk	去散步
+go to a museum	去博物馆
+good morning	早上好
+grammar	语法
+grey	灰色的
+guessing	瞎猜
+guided	引导后
+has no feelings	没有感情
+heads up	正面
+health	健康
+healthy	健康
+healthy, quiet	健康，无警报
+helpful style	乐于助人的风格
+hide, guess, check	遮住、猜测、检查
+high note	高音
+high: many mistakes	高：错误多
+horse	马
+how each cell is read	每个单元怎样被读取
+how far it is from the root	它离根有多远
+how far to move	移动多远
+how many links each page has	每个页面有多少个链接
+how much comes in	进来多少
+how much is shown	展示多少
+how much of it	减去多少倍
+how much stays	留下多少
+how much the price swings in a year	价格一年里波动多大
+how much to stretch	拉伸多少
+how often each label appears	每个标签出现的次数
+how the input is written to each cell	输入怎样写入每个单元
+how well each text fits the picture	每段文本与图片的匹配程度
+how well they match	它们有多合拍
+ice cream	冰淇淋
+identity	一致性
+if size > 5 cm: apple	如果大小 > 5 厘米：苹果
+ill	生病
+ill, found	生病，已发现
+ill, missed	生病，被漏掉
+in	输入
+it	它
+it keeps what it knew	原来会的都还在
+item	物品
+its bar, counted from 0	它所在的柱，从 0 数起
+its inverse	它的逆元
+its log odds	它的对数几率
+its slope there	它在那里的斜率
+its squared distance from the middle	它到中间距离的平方
+juice	果汁
+kind	类型
+kind and short	亲切而简短
+king	国王
+know how to stop it	知道怎样停下它
+known distances from node {}	从节点 {} 出发的已知距离
+labels of the other words	其他词的标签
+laptop	笔记本电脑
+large group	大群体
+large model	大模型
+learned numbers of the file	文件中学来的数字
+left	左
+legal letters	法律信函
+length of the reference	参考序列的长度
+letter	字母
+letters of all placed reads	所有已定位读段的字母数
+letters on half a page	半页纸上的字母
+letters that agree	相同的字母
+letters that are G or C	是 G 或 C 的字母
+level edges	水平边缘
+licence	许可证
+likely	听起来可能
+likely, but not true	听起来可能，但不真实
+links of each neighbour	每个邻居的连线数
+links of this node	这个节点的连线数
+log odds against the letter that is there	相对于现有字母的对数几率
+look-alikes	相像的
+loss {}	损失 {}
+loud	吵闹的
+low note	低音
+low: few mistakes	低：错误少
+lowest	最低点
+made for	用途
+man	男人
+mass over charge of every peak	每个峰的质荷比
+mat	垫子
+mean {}	均值 {}
+mean {}, spread {}	均值 {}，离散程度 {}
+medical notes	医疗记录
+memory	记忆
+model A	模型 A
+model B	模型 B
+moon	月亮
+moves between programs	可在不同程序间通用
+moves for {} disks	{} 个圆盘的移动次数
+my secret letter	我的秘密信件
+needs permission	需要授权
+never gets tired	从不疲倦
+new points	新的点
+noise × {}	噪声 × {}
+number i of every value	每个值的第 i 个数
+numbers only, safe to open	只有数字，可以放心打开
+one	一
+one block = 5 GB	一块 = 5 GB
+one detector's weights	一个探测器的权重
+one example	一个例子
+one expert's row of the router	路由器中一个专家的那一行
+one file, ready for your computer	单个文件，可直接在你的电脑上使用
+one gate's weights	一个门的权重
+one less than each prime, multiplied	两个质数各减一，再相乘
+one match per pair of facts	每对信息一个匹配值
+one number of every token's value	每个词元的值中的一个数
+one number per fact	每项信息一个数
+one point	一个点
+one row of the correlation table	相关系数表的一行
+one row per head	每个头一行
+one row per node	每个节点一行
+one row per word	每个词一行
+one score per place	每个位置一个分数
+one score per sound token	每个声音词元一个分数
+one shift per map	每张图一个平移值
+one step closer to plain noise	离纯噪声更近一步
+one step earlier	前一步
+one stretch per map	每张图一个拉伸值
+one sum per output	每个输出一个总和
+one token's pattern	一个词元的图案
+one value per line	每行一个值
+one value per memory cell	每个记忆单元一个值
+online	在线
+operations counted	已统计的操作数
+operations per unit of growth	每单位增长的操作数
+or: the small demo	或者：小型演示模型
+orange	橙色
+others	其他
+otherwise: cherry	否则：樱桃
+our step	我们的一步
+out	输出
+out of	总数
+pair the two letters	把两个字母配对
+pairs in the wrong order	顺序错误的对数
+part	部分
+passwords	密码
+past	过去
+people in a city	一座城市的人口
+people in the circle	圈中的人数
+people on Earth, about	地球人口（约）
+person and item side by side	人和物品并排
+picture × {}	图片 × {}
+pitch	音高
+pixels in a photo	一张照片的像素
+places left	剩余的位置数
+places where a word can start	词可以开始的位置数
+point {}	点 {}
+points inside	圆内的点数
+precision	精确率
+price	价格
+protein	蛋白质
+quality	质量
+queen	王后
+question + this page	问题 + 这一页
+question of “it”	“它”的问题
+question {}	问题 {}
+rain under 50%?	下雨概率低于 50%？
+read the result	读取结果
+read “{}”, then “{}”	先读“{}”，再读“{}”
+reading “{}”	正在读“{}”
+recall	召回率
+relative height, percent	相对高度，百分比
+repeat	重复
+return now	现在的回报
+return so far	目前的回报
+reward of this step	这一步的奖励
+richer	更丰富
+right	右
+right answers	答对的比例
+rise per unit	每单位的上升
+rises	升起
+romance	爱情
+roof	屋顶
+rooms	房间数
+row {} after	之后的第 {} 行
+row {} before	之前的第 {} 行
+row {} of the position table	位置表的第 {} 行
+row {} of the token table	词元表的第 {} 行
+row {}, taken away	被减去的第 {} 行
+runs	奔跑
+runs on this computer	可在这台电脑上运行
+safetensors is simple and safe. GGUF is made for running on your own computer.	safetensors 简单又安全。GGUF 专为在你自己的电脑上运行而设计。
+same kind of word	同类的词
+say that you use it	说明你使用了它
+score of each action	每个动作的分数
+score of each class	每个类别的分数
+score of each expert	每个专家的分数
+score of each token	每个词元的分数
+score of the alarm	报警器的分数
+score of the test	检测分数
+score {}	分数 {}
+scores after temperature	温度调整后的分数
+secrets	秘密
+sell a product with it	用它做产品来卖
+sequences seen before	之前见过的序列
+seven	七
+shapes	形状
+share of attention	注意力份额
+share of the blame	责任的份额
+shares that add up to 100%	加起来等于 100% 的份额
+shines	发光
+silence	没有动静
+silent	沉默
+simple	简单
+size m²	面积 m²
+sleeps	睡觉
+slept	睡着了
+slope {}	斜率 {}
+slowly	慢慢地
+small group	小群体
+small model	小模型
+small network: think	小网络：思考
+small ones that learn	负责学习的小权重
+sofa	沙发
+someone else's computer	别人的电脑
+sound picture	声音图片
+soup	汤
+spread kept	保留的离散程度
+spread {}	离散程度 {}
+stars in our galaxy, about	银河系的恒星（约）
+stay at home	待在家里
+step size: how strongly this token counts	步长：这个词元有多重要
+steps on average	平均步数
+stop	停
+styles	文风
+sum	总和
+sum of sums: still one straight line	求和再求和：还是一条直线
+sum over the neighbours	邻居的总和
+sunburn	晒伤
+tables of numbers	数字表
+tails	反面
+take noise away	去除噪声
+target: what we guess	目标：我们要猜的
+tea	茶
+tested on	测试于
+the	那
+the answer with the prompt	带提示词的回答
+the answer without it	不带提示词的回答
+the array	数组
+the array now	现在的数组
+the attention on each past item	对过去每个物品的注意力
+the average	平均值
+the average style	平均风格
+the best scores	最好的分数
+the best sum ending here	在这里结束的最大总和
+the best sum ending one place earlier	在前一个位置结束的最大总和
+the better guess	更好的猜测值
+the branches on the way	沿途的分支
+the bytes now	现在的字节
+the cell itself, one step earlier	细胞自身，前一步
+the cell now	现在的细胞
+the cells' memory now	单元现在的记忆
+the centre	中心
+the chance of a contact	接触的概率
+the chance of each candidate	每个候选的概率
+the chance of each label	每个标签的概率
+the chance of each letter	每个字母的概率
+the chance of each one	每一个的概率
+the chance of each value	每个值的概率
+the chance that it is wrong	它出错的概率
+the chance that this is the end	到此结束的概率
+the cheapest price	最小的代价
+the chosen values	选中的值
+the coefficients	各个系数
+the corner	拐角
+the correction	修正
+the correlation	相关系数
+the cosine at this speed	该频率的余弦
+the count	报数
+the count of the curve	曲线的计数参数
+the covariance	协方差
+the crossed values	交叉后的值
+the decoder's final state	解码器的最终状态
+the deep part	深的部分
+the depth of every node	每个节点的深度
+the difference	差
+the direction the network says to move	网络给出的移动方向
+the direction, of length one	这个方向，长度为一
+the distance	距离
+the distance in swings	以波动幅度计的距离
+the distance in ångström	以埃为单位的距离
+the distance known one step earlier	前一步已知的距离
+the distance to each example	到每个例子的距离
+the distance to node {}	到节点 {} 的距离
+the distances now	现在的距离
+the edge from {} to {}	从 {} 到 {} 的边
+the eight neighbours, one step earlier	八个邻居，前一步
+the entries of this row	这一行的各项
+the estimate	估计值
+the examples	例子
+the filter of this result	这个结果的滤波器
+the finished column	完成的一列
+the finished list	完成的列表
+the first 30 seconds	前 30 秒
+the first half of what is sent	发送内容的前一半
+the first point	第一个点
+the first prime	第一个质数
+the first secret	第一个秘密
+the first sketch, one number per pitch	初稿，每个音高一个数
+the first values	最初的值
+the forecast	预测
+the four neighbours	四个邻居
+the gate's input	门的输入
+the graph's new values	图的新值
+the growth rate	增长率
+the guess	猜测值
+the guess before	之前的猜测值
+the half that is moved	被移动的那一半
+the height	高度
+the height of every peak	每个峰的高度
+the height of the curve there	曲线在那里的高度
+the helper table	辅助表
+the highest scores (logits)	最高的分数（logits）
+the history as one vector	变成一个向量的历史
+the input at step {}	第 {} 步的输入
+the input of each channel, after a short window over the last tokens	每个通道的输入，先经过一个覆盖最近几个词元的短窗口
+the interest rate	利率
+the key of one earlier token, borrowed from an earlier layer	一个较早词元的键，借自较早的层
+the key of one earlier token, kept from when it was read	一个较早词元的键，读到它时就保留了下来
+the key of this place	这个位置的键
+the larger number	较大的数
+the largest: {}	最大的：{}
+the last digit	最后一位
+the learned weights	学来的权重
+the left end	左端
+the left end and the width of a bar	左端和柱宽
+the length of each line	每条线的长度
+the length of the step	步长
+the levels in your units	你的单位下的各个水平
+the levels on the model's scale	模型尺度上的各个水平
+the line of values	这一行的值
+the line reaches past r at “{}”: this is the next token	这条线在“{}”处越过 r：它就是下一个词元
+the list after attention	注意力之后的列表
+the list after this layer	这一层之后的列表
+the list, on one scale	统一尺度后的列表
+the locked message	锁上的消息
+the log fold change	对数倍数变化
+the loudness of each pitch	每个音高的响度
+the maps this step made	这一步得到的图
+the memory after the step before	前一步之后的记忆
+the memory after this token	这个词元之后的记忆
+the memory before this token	这个词元之前的记忆
+the memory cells of one channel	一个通道的记忆单元
+the message again	还原的消息
+the message as a number	写成数字的消息
+the messages: one row per neighbour	消息：每个邻居一行
+the middle	中点
+the middle of the curve	曲线的中心
+the middle the network says	网络给出的中心
+the mix “it” takes in	“它”吸收的混合信息
+the mixed maps	混合后的图
+the model's answer	模型的答案
+the model's answer, one share per class	模型的答案，每个类别一个份额
+the modulus	模数
+the neighbours together	所有邻居合在一起
+the network's number	网络给出的数
+the new centre	新的中心
+the new ranks	新的排名分
+the new value	新的值
+the next guess	下一个猜测值
+the next number	下一个数
+the next point	下一个点
+the node itself	节点自己
+the node's new values	节点的新值
+the noise the network sees	网络看到的噪声
+the noisy sample	带噪声的样本
+the number	这个数
+the number found so far	目前找到的数
+the number whose root is wanted	要求平方根的数
+the numbers in order	按顺序排列的数
+the numbers known so far	目前已知的数
+the other node	另一个节点
+the other {} terms	其他 {} 项
+the pairs together	所有配对合在一起
+the part of the input under the filter	滤波器下方的输入部分
+the past on one scale	统一尺度后的过去
+the past values the model reads	模型读取的过去数值
+the pattern	模式
+the picture as a vector	变成向量的图片
+the picture it expects behind the noise	它预计噪声背后会有的图片
+the picture so far	目前的图片
+the picture's colours	图片的颜色
+the picture's pixels, from −1 (dark) to 1 (light)	图片的像素，从 −1（暗）到 1（亮）
+the place to look at	要看的位置
+the point after this step	这一步之后的点
+the point so far	目前的点
+the points of the group on this axis	这一组的点在该轴上的位置
+the price now	当前价格
+the price of each way	每条路的代价
+the price of the left part, for each split	每种分法左边部分的代价
+the price of the right part, for each split	每种分法右边部分的代价
+the public base	公开的底数
+the public key	公钥
+the public number	公开的数
+the public prime	公开的质数
+the quality score	质量分数
+the question of head {}	头 {} 的问题
+the question, marked with position {}	标上位置 {} 的问题
+the radius of gyration, in ångström	回转半径，以埃为单位
+the random number	随机数
+the random number drawn	抽到的随机数
+the random start	随机起点
+the ranks one step earlier	前一步的排名分
+the ratio	比值
+the receiver's clock	接收方的时钟
+the receiver's clock now	接收方现在的时钟
+the remainder	余数
+the remainder that was asked for	要求的余数
+the reset gate	重置门
+the right end	右端
+the row	这一行
+the row above	上一行
+the row at length one	长度为一的行
+the row's values, as the model reads them	这一行的值，模型读到的样子
+the rule	规则
+the same direction, length 1	方向相同，长度为 1
+the same direction, {} times as long	同一方向，长度是原来的 {} 倍
+the same maps, on one scale	同样的图，统一尺度后
+the same number of each expert's answer	每个专家回答中的同一个数
+the same values, standardised	同样的值，标准化后
+the same, at one size	同样的数，统一大小后
+the same, on one scale	同样的数，统一尺度后
+the sample for the next step	用于下一步的样本
+the scaled values	缩放后的值
+the score	分数
+the score of each candidate	每个候选的分数
+the score of the alignment	对齐的分数
+the score of the link	连线的分数
+the score of the two letters	两个字母的分数
+the score of “{}”	“{}”的分数
+the score written into the table	写进表格的分数
+the scores	各个分数
+the scores for a match, a mismatch and a gap	匹配、错配和空位的分数
+the second prime	第二个质数
+the second secret	第二个秘密
+the secret key	私钥
+the service you chose in that tool	你在该工具中选择的服务
+the service your command uses	你的命令所用的服务
+the share	占比
+the share changed	改变的比例
+the share explained	能解释的占比
+the share of each label	每个标签的占比
+the share of each letter	每个字母的份额
+the share of each neighbour	每个邻居的份额
+the share of each piece of the past	过去每一段的份额
+the share of each piece of the picture	图片每一块的份额
+the share of each place	每个位置的份额
+the share of each symbol	每个符号的占比
+the share of the whole picture	整张图片的份额
+the shared key	共享密钥
+the signal	信号
+the similarity	相似度
+the similarity with "{}"	与“{}”的相似度
+the similarity with every text	与每段文本的相似度
+the simple part	简单部分
+the sine at this speed	该频率的正弦
+the size of the input, and the growth for it	输入的大小，以及对应的增长量
+the sizes of the matrices	矩阵的大小
+the smaller maps	变小后的图
+the smaller number	较小的数
+the standard deviation	标准差
+the steepness there	那里的陡峭程度
+the stored example	保存的例子
+the strength of this frequency	这个频率的强度
+the stretch in the best direction	最佳方向上的拉伸
+the strike price	行权价
+the style	风格
+the style that is used	实际使用的风格
+the sum	总和
+the sum of all but the last digit	除最后一位外的总和
+the sum of each row	每一行的总和
+the sum of its edge weights	它的边权之和
+the sum of the trees	所有树的总和
+the sums the tree keeps	树中保存的总和
+the survivor's place among {}	{} 人中幸存者的位置
+the survivor's place, counted from 0	幸存者的位置，从 0 数起
+the table's row for this word	表中这个词的那一行
+the text under the pattern	模式下方的文本
+the three cells already filled in	已经填好的三个格子
+the three offers	三个候选
+the time written on the message	消息上写的时间
+the token's running list of numbers	词元不断更新的数字列表
+the tool's own choice	由工具自行选择
+the total ion current	总离子流
+the total length	总长度
+the two averages	两个平均值
+the two spreads	两个离散程度
+the two together	两者合在一起
+the usual level	平常的水平
+the usual rating	平常的评分
+the usual size	平常的大小
+the usual spread, squared	平常离散程度的平方
+the usual value	平常值
+the value estimate, {} in the run	价值估计，运行中为 {}
+the value held in hand	手里拿着的值
+the value now	现在的值
+the value of every cell	每个格子的值
+the value of every node	每个节点的值
+the value one step later	一步之后的值
+the value so far	目前的值
+the value used here	这里使用的值
+the value with this coefficient	加上这个系数后的值
+the values	各个值
+the values added so far	目前加入的值
+the values after the curve	经过曲线后的值
+the values in the table	表中的值
+the values in the window	窗口中的值
+the values it holds now	它现在存着的值
+the values of the column	这一列的值
+the values taken over	取走的值
+the values, on one scale	统一尺度后的值
+the variance	方差
+the vector of this word	这个词的向量
+the vectors of all facts, side by side	所有信息的向量，并排排列
+the wanted value	要找的值
+the weighed attention	加权后的注意力
+the weight of each edge	每条边的权重
+the weight of each label	每个标签的权重
+the weighted average	加权平均
+the weights of this class	这个类别的权重
+the weights of this output	这个输出的权重
+the weights on the input	作用于输入的权重
+the weights on the memory	作用于记忆的权重
+the winning place	胜出的位置
+the word	这个词
+the word before	前一个词
+their average	它们的平均值
+their codes	它们的编码
+they are equal	它们相同
+they differ	它们不同
+think	思考
+this cell's counts, its strongest genes	这个细胞的计数，取最强的基因
+this condition's divisor	这个条件的除数
+this far or further by luck: {}	仅凭运气偏离这么远或更远：{}
+this item's popularity	这个物品的受欢迎程度
+this node	这个节点
+this person's habit	这个人的习惯
+this row	这一行
+this row, filled	填好的这一行
+this row, for the letter "{}"	这一行，对应字母“{}”
+this step in every future, in order	每种未来中的这一步，按顺序排列
+time	时间
+times as likely as the letter that is there	可能性是现有字母的多少倍
+times it was counted	统计到的次数
+times more than by chance	是随机情况的多少倍
+tokens a chat model read	对话模型读过的词元
+tonight	今晚
+too big for this computer	对这台电脑来说太大
+too flexible	太灵活
+too simple	太简单
+total of {} dice	{} 颗骰子的总和
+total {}	总和 {}
+training	训练
+trait by trait	逐个特质
+tree {}	树 {}
+true	真实
+truth	真实值
+unhelpful style	不帮忙的风格
+uphill	上坡
+upright edges	竖直边缘
+use a tool	使用工具
+use it at home	在家使用
+validation	验证
+wants nothing	什么都不想要
+was tired	累了
+wave	声波
+weight of each chosen expert	每个选中专家的权重
+weight of each chosen expert, rescaled among them	每个选中专家的权重，在它们之间重新缩放
+weight of each expert	每个专家的权重
+weights	权重
+weights of a chat model	对话模型的权重
+weights of a phone model	手机模型的权重
+weights of a small model	小模型的权重
+what attention adds	注意力加上的内容
+what attention adds, times {}	注意力加上的内容，乘以 {}
+what comes in	新来的内容
+what comes out	输出的内容
+what each channel gives	每个通道给出的内容
+what each column is multiplied by	每一列乘以的数
+what each detector says	每个探测器给出的内容
+what each layer's attention (a) and feed-forward (y) added	每一层的注意力（a）和前馈（y）所加的内容
+what head {} found	头 {} 找到的内容
+what is known about node {}	关于节点 {} 的已知信息
+what is left over	余数
+what is sent	发送的内容
+what is taken away in each column	每一列减去的数
+what the agent does	智能体的动作
+what the agent sees now	智能体现在看到的
+what the clusters and the map are made from	聚类和地图的数据来源
+what the experts add	专家加上的内容
+what the feed-forward adds	前馈加上的内容
+what the feed-forward adds, times {}	前馈加上的内容，乘以 {}
+what the layer passes on	这一层往下传的内容
+what the layer's memory adds	这一层的记忆加上的内容
+what the model learned about this person	模型对这个人的了解
+what the model learned about {}	模型对 {} 的了解
+what the network says	网络的回答
+what this head brings back	这个头带回的内容
+what this head is looking for	这个头在寻找什么
+what this tree says	这棵树的意见
+what was added	增加的部分
+what was received	收到的内容
+where it ends	这一段的终点
+where the polynomial is evaluated	多项式的求值点
+where the stretch starts	这一段的起点
+where the stretch starts and ends	这一段的起点和终点
+who is it?	说的是谁？
+whole times it fits	整除的次数
+with your words	带着你的文字
+without + {} × (with − without)	不带文字 + {} ×（带文字 − 不带文字）
+without words	不带文字
+woman	女人
+words	文字
+words in a small book	一本小书的词数
+works fast	干活很快
+workstation	工作站
+written down: "{}"	写下的内容：“{}”
+written token {} of {}	写出的词元 {} / {}
+wrong pairs that start here	从这里开始的错误对
+y = {} · x² + {}; at x = 1 it is {}	y = {} · x² + {}；当 x = 1 时，结果是 {}
+years left	剩余年数
+you	你
+your computer	你的电脑
+your tone	你的语气
+{} GB, about {} GB with room to talk	{} GB，加上对话空间约 {} GB
+{} and the residue closest to it	{} 和离它最近的残基
+{} answers given, {} wrong	给出 {} 个回答，错了 {} 个
+{} became {}: how sure is that?	{} 变成了 {}：有多大把握？
+{} bends, average gap {}	{} 个弯折，平均差距 {}
+{} beside {}	{} 与 {}
+{} bits: {} marks	{} 比特：{} 个刻度
+{} could not answer.	{} 无法回答。
+{} did not answer in time, so it was stopped.	{} 没有及时回答，已将其停止。
+{} ended without an answer.	{} 结束了，但没有给出回答。
+{} equals {}	{} 等于 {}
+{} goes into {} {} times	{2} 里有 {3} 个 {1}
+{} groups, average distance {}	{} 个分组，平均距离 {}
+{} heads, {} tails	{} 次正面，{} 次反面
+{} is larger than {}	{} 大于 {}
+{} is not signed in. Open a terminal once and sign in there, then try again.	{} 尚未登录。请打开一次终端并在那里登录，然后重试。
+{} is not signed in. Open a terminal once, run “{}” and sign in, then try again.	{} 尚未登录。请打开一次终端，运行“{}”并登录，然后重试。
+{} is on this computer now	{} 已在这台电脑上
+{} is smaller than {}	{} 小于 {}
+{} lands on “{}”	{} 落在“{}”上
+{} links apart	相隔 {} 条连线
+{} maps of what the filters found	{} 张图，记录滤波器找到的内容
+{} maps of {} × {}	{} 张 {} × {} 的图
+{} marks, average move {}	{} 个刻度，平均移动 {}
+{} m², {} rooms: {} thousand	{} m²，{} 个房间：{} 千
+{} numbers for {} waves	{} 个数字，对应 {} 个波
+{} numbers instead of {}	用 {} 个数字代替 {} 个
+{} of 16 layers keep {}	16 层中的 {} 层保留了 {}
+{} of the picture, {} of the noise	图片占 {}，噪声占 {}
+{} of {} bits are different from the step before. A good cipher or hash changes about half.	{2} 个比特中有 {1} 个与上一步不同。好的加密或哈希算法会改变大约一半。
+{} of {} dots have heard the news	{2} 个点中有 {1} 个听到了消息
+{} of {} lessons done	已完成 {} / {} 课
+{} of {} letters match: {}	{2} 个字母中有 {1} 个相同：{3}
+{} of {} of these licences allow it	这 {2} 种许可证中有 {1} 种允许
+{} of {} places light up	{2} 个位置中有 {1} 个亮起
+{} of {} right	答对 {} / {}
+{} of {} shown	显示 {} / {}
+{} of {} vote yes	{2} 棵中有 {1} 棵投赞成票
+{} older tokens are outside this layer's window: their score is −∞, they get no share.	有 {} 个更早的词元在这一层的窗口之外：它们的分数是 −∞，得不到任何份额。
+{} operations	{} 个运算
+{} pairs are still in the wrong order	还有 {} 对顺序是错的
+{} parameters: weights and biases	{} 个参数：权重和偏置
+{} parts, {} words	{} 个部分，{} 个词
+{} pieces now, {} letters before	现在 {} 块，之前 {} 个字母
+{} questions	{} 道题
+{} rows, {} columns	{} 行，{} 列
+{} samples become {} columns	{} 个采样变成 {} 列
+{} say {}, {} say {}	{} 票{}，{} 票{}
+{} seconds to watch each token	每个词元可以看 {} 秒
+{} sequences, {} letters	{} 条序列，{} 个字母
+{} steps on the ruler, average error {}	尺子上有 {} 个刻度，平均误差 {}
+{} throws	{} 次投掷
+{} was not found on this computer. Install it, then press “Look again”, or pick another way to connect.	在这台电脑上没有找到 {}。请先安装，再点“重新查找”，或换一种连接方式。
+{} waves, average gap to the square {}	{} 条波，与方波的平均差距 {}
+{} words fit	{} 个词吻合
+{} zeros	{} 个零
+{} · click to see where it comes from	{} · 点击查看它的来源
+{} · head {}	{} · 头 {}
+{} · step {} of {}	{} · 第 {} 步，共 {} 步
+{}, length in characters	{}，字符长度
+{}, length of the list	{}，列表长度
+× 2 bytes each	× 每个 2 字节
+“Dog bites man” or “man bites dog”: what differs?	“狗咬人”和“人咬狗”：有什么不同？
+“The cat …”	“那猫…”
+“a cat on a chair”	“椅子上的一只猫”
+“everyone is healthy”: 99 of 100 right	“人人都健康”：100 个里对 99 个
+“{}” is not a model name.	“{}”不是模型名称。
+“{}” is the likeliest	“{}”最有可能
+“{}” looks most at “{}”: {}	“{}”最关注“{}”：{}
+“{}” was drawn	抽中了“{}”
+“{}”: {} · bits of surprise: {}	“{}”：{} · 意外程度（比特）：{}
+⌘O open a model · ⌘K search everything · ⇧⌘A Simple/Advanced · ⌘\ toggle split view · ⌘1–9 jump to a view · ⌘J show or hide the assistant	⌘O 打开模型 · ⌘K 搜索全部内容 · ⇧⌘A 简洁/高级 · ⌘\ 切换分屏视图 · ⌘1–9 跳转到视图 · ⌘J 显示或隐藏助手
+✓ Works	✓ 可用

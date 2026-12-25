@@ -178,7 +178,7 @@ pub(super) fn exact(est: &Value, key: &str, n: usize) -> Result<Vec<f64>> {
 /// A 2-D fitted array with `cols` columns: (rows, values).
 pub(super) fn table(est: &Value, key: &str, cols: usize) -> Result<(usize, Vec<f64>)> {
     let v = nums(est, key);
-    if v.is_empty() || cols == 0 || v.len() % cols != 0 {
+    if v.is_empty() || cols == 0 || !v.len().is_multiple_of(cols) {
         bail!("{}: {key} is missing, sparse, or does not have {cols} columns", short(est));
     }
     Ok((v.len() / cols, v))

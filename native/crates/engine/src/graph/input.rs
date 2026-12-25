@@ -127,6 +127,35 @@ impl Network {
         text.chars().map(|c| (c as usize) % rows).collect()
     }
 
+    /// Token inputs of a fixed length the graph does not declare (its Reshapes hold the length
+    /// it was exported with): the text padded with the network's padding token, or cut when no
+    /// longer length works, until the network accepts it. Large networks are left as they are:
+    /// trying them costs a whole pass.
+    pub fn fit_tokens(&self, feeds: Vec<(String, Tensor)>) -> Vec<(String, Tensor)> {
+        let small = self.weights.values().map(|t| t.data.len()).sum::<usize>() < 20_000_000;
+        if !matches!(self.wants(), Wants::Tokens) || feeds.len() != 1 || !small || self.run(feeds.clone(), &mut |_| super::Flow::Continue).is_ok() {
+            return feeds;
+        }
+        let (name, t) = &feeds[0];
+        let n = t.data.len();
+        let mut sizes = vec![8usize, 10, 16, 20, 25, 32, 50, 64, 100, 128, 256];
+        // The nearest longer length first, then the longest that is shorter.
+        sizes.sort_by_key(|&l| if l >= n { l } else { 100_000 - l });
+        for len in sizes {
+            let mut d = t.data.clone();
+            d.resize(len, self.pad_value());
+            let mut shape = t.shape.clone();
+            if let Some(l) = shape.last_mut() {
+                *l = len;
+            }
+            let f = vec![(name.clone(), Tensor::new(shape, d))];
+            if self.run(f.clone(), &mut |_| super::Flow::Continue).is_ok() {
+                return f;
+            }
+        }
+        feeds
+    }
+
     /// The token shown for an id.
     pub fn token(&self, id: usize) -> String {
         match self.vocab.get(id) {

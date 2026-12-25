@@ -11421,3 +11421,3064 @@ Dense layer	全結合層
 Memory layer	記憶の層
 Word table	単語表
 The picture, drawn again	描き直した画像
+"Help!!!"	「助けて！！！」
+"Thank Mona for the book in three warm lines"	「本をくれたモナに、心のこもったお礼を 3 行で書いて」
+"Write something"	「何か書いて」
+"{}" as a vector	ベクトルになった「{}」
+0 when the number is right	番号が正しければ 0
+1 for a contact, 0 for none	接触なら 1、そうでなければ 0
+15 °C or warmer?	15 °C 以上？
+16 gigabytes	16 ギガバイト
+2 wrong in 100	100 回中 2 回の間違い
+250 words a minute, 8 hours a day	1 分に 250 語、1 日 8 時間
+4 bits for each number instead of 16	数値 1 つあたり、16 ビットではなく 4 ビット
+4 gigabytes	4 ギガバイト
+60 heads in 100 throws. Is the coin unfair, or was it luck?	100 回投げて表が 60 回。コインがおかしいのでしょうか、それとも偶然でしょうか？
+65 is just the place of A in a list.	65 は、一覧の中での A の位置にすぎません。
+7 billion parameters	パラメータ 70 億個
+8 billion parameters at half a byte each. How big?	パラメータが 80 億個、1 つ 0.5 バイト。大きさは？
+8 gigabytes	8 ギガバイト
+99% accuracy. Is the model good?	正解率 99%。このモデルは優秀？
+99, 97, 116: nothing furry here yet	99、97、116：まだ、もふもふの猫はどこにもいません
+A bent curve keeps large values and flattens negative ones. Without this bend, many layers would be no better than one.	曲がった曲線が、大きな値を残し、負の値を平らにします。この曲げがなければ、層をいくつ重ねても 1 層と変わりません。
+A bent curve keeps large values and flattens negative ones; then it scales the detector. Without this bend, many layers would be no better than one.	曲がった曲線が、大きな値を残し、負の値を平らにして、検出器に掛かります。この曲げがなければ、層をいくつ重ねても 1 層と変わりません。
+A big model is the same idea with billions of knobs.	大きなモデルも同じ仕組みで、つまみが何十億個もあるだけです。
+A big success	大成功
+A bigger brain	もっと大きな脳
+A bigger file	もっと大きなファイル
+A blend of both	両方が混ざった画像
+A chance for each token	トークンごとの確率
+A close match often means a shared origin. Models learn from millions of such texts.	よく合えば、起源が同じことが多いです。モデルは、こうした文章を何百万も読んで学びます。
+A colour pixel has three numbers: how much red, green and blue.	カラーのピクセルには数が 3 つあります。赤、緑、青がどれだけあるかです。
+A comparison is a subtraction whose sign is read: above zero, the first is larger; below zero, the second.	比較とは、引き算をして符号を見ることです。ゼロより上なら 1 つ目が、下なら 2 つ目が大きいとわかります。
+A computer measures the wave thousands of times a second. Each measurement is a number.	コンピュータは、この波を 1 秒に何千回も測ります。測った値が 1 つの数です。
+A copy of the internet	インターネットのコピー
+A course from zero: animated lessons with a voice, things to try, and the maths behind it	ゼロからの講座：声つきのアニメーションレッスン、試せる仕掛け、裏側にある数学
+A decision tree asks simple yes or no questions.	決定木は、「はい」か「いいえ」で答える簡単な質問をします。
+A deep question with a long history.	長い歴史を持つ、深い問いです。
+A deeper classic, more often right.	さらに層の深い定番。正解することが増えます。
+A fair coin does this or worse {} of the time	公平なコインでも {} の割合でこれ以上に偏ります
+A false alarm is annoying. A missed fire is worse.	誤報は迷惑ですが、火事の見逃しはもっと困ります。
+A few directions are only stretched, never turned. They are its eigenvectors.	伸び縮みするだけで、決して回らない方向がいくつかあります。それが固有ベクトルです。
+A few questions say little. Many questions make the score steadier.	問題が少ないと、あまり参考になりません。多いほど点数は安定します。
+A file full of numbers	数がぎっしり詰まったファイル
+A finished page	完成したページ
+A freshly pretrained model only continues text. Ask it something and it may ask back.	事前学習を終えたばかりのモデルは、文の続きを書くだけです。質問しても、質問で返すかもしれません。
+A function is a machine: a number goes in, one number comes out.	関数は機械のようなものです。数を 1 つ入れると、数が 1 つ出てきます。
+A gets {}	A の確率は {}
+A good balance of quality and speed.	質と速さのバランスが取れています。
+A good first choice: small, quick, and it knows many languages.	最初の一つにおすすめ。小さくて速く、たくさんの言語を知っています。
+A good line passes close to all the points. The gaps are its errors.	良い線は、すべての点の近くを通ります。点との差が誤差です。
+A graph is a set of dots and the links between them.	グラフは、点と、それを結ぶ線の集まりです。
+A high note waves fast, a low note waves slowly.	高い音は波が速く、低い音は波がゆっくりです。
+A hint that goes with the message	メッセージに添える手がかり
+A language model does not read letters or words. It reads tokens.	言語モデルが読むのは、文字でも単語でもありません。トークンです。
+A larger picture gives…	画像が大きいほど…
+A layer	層
+A letter's number says nothing about meaning. Later you will see how AI adds meaning.	文字の番号は、意味を何も表しません。AI がどう意味を加えるかは、あとで見ます。
+A lighter Stable Diffusion that still draws well.	軽くなった Stable Diffusion。それでも上手に描きます。
+A list of answers	答えの一覧
+A little precision	ほんの少しの細かさ
+A long row of numbers is cut into short pieces, like words.	長い数の列を、単語のように短く切ります。
+A loss turns a mistake into one number. Zero is perfect.	損失は、間違いを 1 つの数に変えます。ゼロなら完璧です。
+A louder voice	もっと大きな声
+A map of meaning	意味の地図
+A matrix is a table of numbers.	行列は、数の表です。
+A matrix moves every point: it turns and stretches the plane.	行列は、すべての点を動かします。平面を回したり、伸ばしたりします。
+A memory that rolls on	転がり続ける記憶
+A message cannot arrive before it was sent. The receiver takes the later of the two clocks and counts one on.	メッセージは、送られる前には届きません。受け手は 2 つの時計の進んでいるほうの時刻を取り、1 つ進めます。
+A mistake	間違い
+A model alone can only write. With tools it can also calculate, search or open files.	モデルだけでは、書くことしかできません。ツールがあれば、計算、検索、ファイルを開くこともできます。
+A model can only see a limited stretch of text: its context window.	モデルが見られるテキストの長さには限りがあります。それがコンテキストウィンドウです。
+A model does not know your files. You can let it look things up.	モデルは、あなたのファイルを知りません。でも、調べられるようにはできます。
+A model file is a big box of learned numbers.	モデルファイルは、学習した数がたくさん入った大きな箱です。
+A model gives raw scores. They can be negative and add up to anything.	モデルが出すのは、そのままの点数です。負の数もあり、合計もばらばらです。
+A model learns the world from its examples, with all their gaps.	モデルは例から世界を学びます。例に抜けがあれば、それも一緒に学びます。
+A model on your computer	手元のコンピュータのモデル
+A model on your own computer keeps it at home.	自分のコンピュータのモデルなら、言葉は外に出ません。
+A model reads text in small pieces called tokens.	モデルはテキストを、トークンという小さなかけらで読みます。
+A model that is too simple misses the pattern.	単純すぎるモデルは、パターンを見落とします。
+A model that repeats this until the job is done is an agent.	仕事が終わるまでこれをくり返すモデルが、エージェントです。
+A model writes what sounds likely. Likely is not the same as true.	モデルは、ありそうなことを書きます。ありそうなことが、本当だとは限りません。
+A modern design, in its smallest size.	新しい設計の、いちばん小さいサイズ。
+A multiple of one row is taken away from another. The multiple is chosen so that an entry becomes zero, and the solution of the system stays the same.	ある行の何倍かを、別の行から引きます。倍率は、要素の 1 つがゼロになるように選びます。連立方程式の解は変わりません。
+A neighbour with many links of its own counts less, so popular nodes do not drown out the rest.	つながりの多い隣ほど軽く数えます。人気のあるノードがほかをかき消さないようにするためです。
+A network has many knobs. Which one caused the error?	ネットワークにはたくさんのつまみがあります。誤差のもとはどれでしょう？
+A network is a long list of simple steps.	ネットワークは、簡単な手順を並べた長いリストです。
+A network learns to undo one small step: to say what in there is noise.	ネットワークは、その小さな一歩を戻すこと、つまり、どこがノイズかを当てることを学びます。
+A network with many layers	層がたくさんあるネットワーク
+A neuron	ニューロン
+A new graph	新しいグラフ
+A new name changes nothing inside.	名前を変えても、中身は変わりません。
+A new point arrives. What kind is it?	新しい点がやって来ました。どの種類でしょう？
+A new spelling	新しいつづり
+A node is one step below its parent. The number is how many steps a search from the top needs to reach it.	ノードは親より 1 段下にあります。この数は、いちばん上から探してたどり着くまでの歩数です。
+A normal program follows rules that a person wrote.	ふつうのプログラムは、人が書いたルールに従います。
+A perfect model	完璧なモデル
+A person	人
+A person after every guess	予想のたびに人が教える
+A person types them in	人が入力する
+A person would need {} years	人が読むと {} 年かかります
+A photo and its caption	写真とその説明文
+A picture from words	言葉から絵へ
+A picture is cut into small squares, read like words.	画像を小さな四角に切り、言葉のように読みます。
+A picture of the sound	音を絵にしたもの
+A plan says how much noise is left at each step.	各ステップでノイズをどれだけ残すかは、計画で決まっています。
+A pretrained model can be taught a special job with a few good examples.	事前学習を終えたモデルには、少しの良い例で特別な仕事を教えられます。
+A price is a number.	値段は数です。
+A probability is a number from 0, never, to 1, always.	確率は、0（決して起きない）から 1（必ず起きる）までの数です。
+A protein is a sequence of letters	タンパク質は文字の並びだから
+A repair	修理
+A restart would forget even more.	再起動すると、もっと忘れてしまいます。
+A robot body	ロボットの体
+A ruler has marks. A number in between must move to the nearest one.	ものさしには目盛りがあります。間にある数は、いちばん近い目盛りに動かします。
+A second block looks for patterns in the token's own list and adds what it finds.	2 つ目のブロックは、トークン自身のリストの中でパターンを探し、見つけたものを加えます。
+A second set of weights decides how far each detector may speak for this token.	もう 1 組の重みが、このトークンについて、それぞれの検出器にどこまで話させるかを決めます。
+A sequence that has come up before, letter for letter. Many of them often come from copying the sample too often in the lab.	前に一字一句同じものが出てきた配列です。多い場合は、実験室で試料を複製しすぎたことがよくあります。
+A short extra course	短い追加レッスン
+A short film that shows what you can do here	ここでできることを紹介する短い動画
+A sliding window	滑る窓
+A small grid of weights moves over the input. At each place it multiplies number by number and adds up: a high result means the pattern is there.	重みの小さな格子が入力の上を動きます。どの場所でも数どうしを掛けて足します。結果が大きければ、そこにパターンがあります。
+A small network turns the random start into a style: numbers that steer hair, pose or light one by one.	小さなネットワークが、でたらめな出発点をスタイルに変えます。髪、ポーズ、光などを 1 つずつ操る数です。
+A small square of picture	画像の小さな四角
+A small window slides over the picture and looks for one pattern.	小さな窓が画像の上を滑り、1 つのパターンを探します。
+A smoke alarm can cry for burnt toast, or sleep through a fire.	煙探知機は、焦げたトーストで鳴ることも、火事なのに鳴らないこともあります。
+A song is millions of samples.	1 曲は何百万ものサンプルです。
+A stranger sends you a pickle file. What do you do?	知らない人から pickle ファイルが届きました。どうする？
+A sure thing carries no surprise.	必ず起きることに、驚きはありません。
+A surprise	予想外のもの
+A system prompt is a note set before the chat. It guides every answer.	システムプロンプトは、チャットの前に置くメモです。すべての答えを導きます。
+A table of prices	値段の表
+A teacher	先生
+A team of experts: only a few of them work on each word.	専門家のチーム。単語ごとに、そのうちの数人だけが働きます。
+A test finds 90 of 100 ill people, and wrongly alarms 9 of 100 healthy ones.	ある検査は、病気の人 100 人のうち 90 人を見つけ、健康な人 100 人のうち 9 人を間違って陽性にします。
+A token is a common piece of text: a word, a part of a word, or a sign.	トークンは、よく出てくるテキストのかけらです。単語のことも、その一部や記号のこともあります。
+A trained AI is saved as a file. Inside there are no sentences and no pictures, only numbers.	訓練を終えた AI は、ファイルとして保存されます。中には文も絵もなく、あるのは数だけです。
+A vector is a list of numbers in a fixed order.	ベクトルは、決まった順に並んだ数のリストです。
+A very big file	とても大きなファイル
+A whole line of values becomes one: their average.	1 列に並んだ値が、1 つの平均になります。
+A whole line of values becomes one: their sum.	1 列に並んだ値が、1 つの合計になります。
+A whole model	モデル全体
+A whole model is one enormous function.	モデル全体も、1 つの巨大な関数です。
+A whole sentence becomes one list of numbers.	文がまるごと、1 つの数のリストになります。
+A whole song	1 曲まるごと
+A with G and C with T are look-alikes and swap more easily. Random mistakes would give one half, since there are twice as many ways to make the other swaps. Human genomes give about two.	A と G、C と T は形が似ていて、入れ替わりやすい組です。でたらめな間違いなら比は 0.5 になります。ほかの入れ替わり方が 2 倍あるからです。ヒトのゲノムではおよそ 2 です。
+A word lasts thousands of samples.	1 つの単語は何千ものサンプルにわたります。
+AI from zero, one small step at a time	AI をゼロから、少しずつ
+AI works the other way round: people give it examples, and it finds the rule by itself.	AI は逆です。人が例を渡すと、AI が自分でルールを見つけます。
+About twice as fast	およそ 2 倍速い
+About what? For whom?	何について？誰のために？
+About {}	{} について
+About {} parameters (12 × layers × width²)	パラメータは約 {} 個（12 × 層の数 × 幅²）
+About {} wrong answers	間違いは約 {} 回
+Accuracy is the share of right answers. It is easy to read, and easy to fool.	正解率は、正しく答えた割合です。わかりやすいのですが、だまされやすい数字です。
+Accuracy {} · missed {} ill people	正解率 {} · 見逃した病気の人 {} 人
+Accurate for its small size.	小さいのに正確です。
+Add and remove noise.	ノイズを加えたり、取り除いたりしてみましょう。
+Add attention to the list	アテンションをリストに加える
+Add enough of them and you can build almost any shape, even a square.	たくさん足せば、ほとんどどんな形でも作れます。四角い波でもです。
+Add it to the list	リストに加える
+Add layers and see how much of the picture one dot sees.	層を増やして、1 つの点が画像のどれだけを見ているか確かめましょう。
+Add more waves.	波を増やしてみましょう。
+Add neurons and watch the bends follow the curve.	ニューロンを増やして、曲がりが曲線に沿っていく様子を見ましょう。
+Add several dice and the middle wins. A bell appears.	何個か足すと、真ん中が強くなります。釣り鐘の形が現れます。
+Add the habits	いつもの傾向を足す
+Add the heights of all peaks. One such sum per scan gives the curve at the top of the view.	すべてのピークの高さを足します。スキャンごとのこの合計が、ビューの上にある曲線になります。
+Add the lengths of all placed reads and spread them over the reference. A depth of 30 means that every place was read about 30 times.	貼り付いたすべてのリードの長さを足し、参照配列全体にならします。深度 30 なら、どの位置もおよそ 30 回読まれたことになります。
+Add the neighbours to yourself	自分に隣を足す
+Add the paths	2 つの道を足す
+Add the reward	報酬を足す
+Add them	足し合わせる
+Add them all up	全部足す
+Add this too	これも加える
+Add two simple waves and a new shape appears.	単純な波を 2 つ足すと、新しい形が現れます。
+Add up all the examples and take the mean. That is what training pushes down.	すべての例を足して、平均を取ります。訓練が下げようとするのは、この数です。
+Add up all the lines drawn	引いた線を全部足す
+Add up all the values and share the total out evenly.	すべての値を足し、合計を同じ数ずつ分けます。
+Add up all {} trees	{} 本の木をすべて足す
+Add up every feature over all nodes of the graph.	特徴ごとに、グラフのすべてのノードで合計します。
+Add up every row	すべての行を合計する
+Add up many bends and you can draw any shape.	曲げをたくさん足し合わせれば、どんな形でも描けます。
+Add up more dice.	足すサイコロを増やしてみましょう。
+Add up the neighbours' messages, each times its share. This is how news travels along the links.	隣のメッセージに、それぞれの割合を掛けて足します。こうして、つながりに沿って知らせが伝わります。
+Add up the squares	2 乗を足す
+Add up what all neighbours have.	すべての隣が持っているものを足します。
+Add value {} to every sum that covers it	値 {} を、それを含むすべての和に足す
+Adds to it	加える
+After 7 steps {} of the first signal is left	7 ステップ後、最初の信号の {} が残っています
+After a few rounds nothing moves any more. The groups are found.	何回かくり返すと、もう何も動かなくなります。グループが見つかりました。
+After a few rounds, news from far away arrives.	何回かくり返すと、遠くの知らせも届きます。
+After every step the model gives the chance that it has said everything. When it is high enough, it stops.	ステップごとに、モデルはすべて言い終えた確率を出します。十分に高くなると、話すのをやめます。
+After its sum, a neuron passes the number through a small curve.	ニューロンは足し算のあと、その数を小さな曲線に通します。
+After looking around, each word is worked on by itself.	周りを見た後は、言葉ごとに単独で処理します。
+After two rounds, how far does news travel?	2 回くり返すと、知らせはどこまで届く？
+After two rounds, how far has the news come?	2 回くり返すと、知らせはどこまで届く？
+Alarm level	警報の基準
+Alarm: {} chance to be ill	警報：病気の確率は {}
+All at once	全部いっぺんに
+All choices in Settings	すべての選択肢は設定にあります
+All heads' findings are laid side by side and mixed by one matrix into the list the layer adds.	すべてのヘッドが見つけたものを横に並べ、1 つの行列で混ぜて、層が加えるリストにします。
+All ions of this scan	このスキャンの全イオン
+All layers together left one final state. It is compared with the vector of every word in the vocabulary. The best candidates are shown.	すべての層を通って、最後の状態が 1 つ残りました。それを、語彙のすべての単語のベクトルと比べます。上位の候補を表示しています。
+All lessons	すべてのレッスン
+All single-letter changes	1 文字の変化すべて
+All the possible outcomes together make exactly 1.	起こりうる結果をすべて合わせると、ちょうど 1 になります。
+All tokens stay.	トークンはすべて残ります。
+Almost gone	ほとんどない
+Already on this computer	すでにこのコンピュータにあります
+Always	いつも優秀
+Always better	いつも質が良い
+Always taking the most likely word sounds stiff.	いつもいちばんありそうな言葉ばかりだと、堅苦しくなります。
+An adapter makes picture pieces look like words.	アダプターが、画像のかけらを言葉のような形に変えます。
+An artificial neuron is a tiny sum. Each input is multiplied by its weight.	人工ニューロンは、小さな足し算です。それぞれの入力に重みを掛けます。
+An assistant that helps	手伝ってくれるアシスタント
+An example with small numbers. Each value drops into its place in the formula.	小さな数を使った例です。それぞれの値が、式の自分の場所に入ります。
+An honest forecast gives a range, and it grows the further you look.	正直な予測は幅で示します。先を見るほど、その幅は広がります。
+An honest forecast gives a range, not one number.	正直な予測は、1 つの数ではなく幅で示します。
+An intervention adds to one unit of this layer; the result holds it.	介入が、この層のユニット 1 つに値を加えます。結果にはそれが含まれています。
+An intervention changes what this head writes. The cards from here on use the changed values.	介入が、このヘッドの書くものを変えます。ここから先のカードは、変わった後の値を使います。
+An online AI receives everything you type. It travels to a company's computers.	オンラインの AI には、入力したすべてが届きます。言葉は会社のコンピュータまで旅をします。
+And here it is at work	実際に働いている様子
+And you?	あなたは？
+Angle	角度
+Another text	別のテキストになる
+Another tool	別のツール
+Another voice	別の声になる
+Answer token {}: "{}"	答えのトークン {}：「{}」
+Answers are worked out fresh every time.	答えは毎回、新しく計算されます。
+Answers questions about a photo, with more detail.	写真についての質問に、よりくわしく答えます。
+Answers questions about a photo. The smallest of its kind.	写真についての質問に答えます。この種類ではいちばん小さいモデルです。
+Any two photos	写真ならどの 2 枚でも
+Apple from this size	りんごとみなす大きさ
+Apples or cherries? Set the size rule by hand and get them all right.	りんご？それともさくらんぼ？大きさのルールを手で決めて、全部正解させてみましょう。
+Apply {} to every value	すべての値に {} を当てはめる
+Are more rounds always better?	くり返しは多いほど良い？
+Are {} and {} linked?	{} と {} はつながっている？
+Arrows that point the same way give a big number. At a right angle it is zero.	同じ向きの矢印なら大きな数になり、直角ならゼロになります。
+As a table: a mark where two dots are linked.	表にすると、つながっている 2 つの点の所に印が付きます。
+As in a full alignment, but a bad stretch may be dropped: no score falls below zero, so the best local match stands out.	全体のアラインメントと同じですが、悪い区間は捨てられます。点数はゼロより下がらないので、いちばんよく合う部分が浮かび上がります。
+Ask a question	質問をする
+Ask a question and see which page wins.	質問して、どのページが選ばれるか見てみましょう。
+Ask about a picture	画像について質問
+Ask the best {}	上位 {} 人に聞く
+Ask the neighbours	ご近所に聞く
+Ask the network	ネットワークに聞く
+Ask tree {}	木 {} に聞く
+Ask {} trees and add up what they say	{} 本の木に聞いて、答えを足し合わせる
+Ask, and it helps	聞けば助けてくれる
+Asking Hugging Face…	Hugging Face に問い合わせ中…
+Asking well	上手な頼み方
+Asks it for one word, to see that it answers. This counts as one short question on your plan.	ひとことだけ答えてもらい、応答するか確かめます。ご利用プランでは短い質問 1 回分に数えられます。
+At column {}, row {} the finished grid is steepest. Subtract the neighbours on both sides, across and down, and take the length.	完成した格子は、列 {}、行 {} でいちばん急です。左右と上下で隣どうしの差を取り、その長さを求めます。
+At each step the network looks twice: with your words and without them.	どのステップでも、ネットワークは 2 回見ます。言葉ありと、言葉なしです。
+At each step they keep a part of the old memory and add something new.	各ステップで、古い記憶の一部を残し、新しいものを加えます。
+At every place the maps are mixed by one square matrix. It can be undone, so nothing is lost.	どの場所でも、1 つの正方行列でマップを混ぜます。元に戻せるので、何も失われません。
+At temperature 0 the token with the highest score is taken. Here the next token was given by the prompt, so the model's choice is not used.	温度 0 では、点数が最も高いトークンを選びます。ここでは次のトークンがプロンプトで決まっていたので、モデルの選択は使われません。
+At temperature 0 there is no chance in it: the token with the highest score is taken.	温度 0 では偶然は入りません。点数が最も高いトークンを選びます。
+At the dog	犬
+At the edge only gaps are possible	端ではギャップしか選べない
+At the end the network turns its numbers into an answer.	最後に、ネットワークは数を答えに変えます。
+At the end, the model gives every token a chance of being next.	最後にモデルは、すべてのトークンに「次に来る確率」を付けます。
+At the guess, the curve is replaced by its straight tangent. Where the tangent meets zero is the next guess.	推測値の所で、曲線をまっすぐな接線に置き換えます。接線がゼロと交わる所が、次の推測値です。
+At the last step the noise is…	最後のステップでは、ノイズは…
+At the left	左のほう
+At the sky	空
+Attention lets every word look back and decide which others matter to it.	アテンションのおかげで、どの言葉も後ろを振り返り、自分に大事な言葉を決められます。
+Attention: ask and match	アテンション：質問と照合
+Average a guess with its partner	推測値と相棒の平均を取る
+Average all the points across, then up: their centre.	すべての点の横の位置を平均し、次に縦の位置を平均します。それが中心です。
+Average distance to the centre: {}	中心までの平均距離：{}
+Average each window	窓ごとに平均する
+Average every feature over all nodes of the graph.	特徴ごとに、グラフのすべてのノードで平均します。
+Average surprise: {} bits	驚きの平均：{} ビット
+Average the heads	ヘッドを平均する
+Average them	平均する
+Back to the running list	持ち運ぶリストに戻る
+Back to the units of your data	データの単位に戻す
+Bayes' rule does this sum: start with what is common, then add the clue.	ベイズの定理はこの計算をします。もともとの割合から始めて、手がかりを加えます。
+Be open about using it, and be ready to switch it off.	使っていることを隠さず、いつでも止められるようにしておきましょう。
+Before training, the examples are cut into three piles.	訓練の前に、例を 3 つの山に分けます。
+Before: mean {}, spread {}. After: 0 and 1.	前：平均 {}、広がり {}。後：0 と 1。
+Begin with the first lesson. Each one takes about two minutes and needs no maths.	最初のレッスンから始めましょう。1 回およそ 2 分で、数学はいりません。
+Being polite	礼儀正しくすること
+Bend the values on a curve	値を曲線で曲げる
+Bending the line	線を曲げる
+Best page: {}	いちばん合うページ：{}
+Between 180 and 250	180 から 250 の間
+Between layers the picture shrinks, so later filters see a larger part.	層を進むごとに画像は縮むので、後のフィルターほど広い範囲を見ます。
+Between two points of the curve: how much it rose, divided by how far it went. Where the curve moves most, this number is largest.	曲線の 2 点の間で、上がった量を進んだ量で割ります。曲線がいちばん大きく動く所で、この数も最大になります。
+Between two starting points lie pictures between two pictures.	2 つの出発点の間には、2 枚の画像の中間の画像があります。
+Between two whole numbers there is always room for decimals. Most weights sit close to zero.	整数と整数の間には、いつでも小数が入ります。重みのほとんどはゼロの近くにあります。
+Bigger flats cost more. A line can say how much more.	広い部屋ほど値段が上がります。どれくらい上がるかは、線で表せます。
+Bigger steps	歩幅を大きくする
+Biology is easy	生物学は簡単だから
+Blame: weight 1 {} · weight 2 {}	責任：重み 1 は {} · 重み 2 は {}
+Block {} of {}	ブロック {} / {}
+Blue	青
+Boil water, then 8 minutes.	お湯を沸かして、8 分ゆでます。
+Both at each other	どちらも相手を見られる
+Both sides are the run's own values. The steps inside this kind of operation are not worked out here.	両側とも実行時の本物の値です。この種類の演算の途中の計算は、ここでは示しません。
+Both the same	どちらも同じ
+Bring the numbers to one scale	数のものさしをそろえる
+Bringing in other words	ほかの言葉の情報を取り込む
+Build a prompt from its parts.	部品を組み合わせて、プロンプトを作りましょう。
+Built for phones: very small and very quick.	スマートフォン向け。とても小さく、とても速いモデルです。
+But what is really inside it?	でも、その中には本当は何があるのでしょう？
+Buy a course	講座を買う
+Bytes for each	1 つあたりのバイト数
+Can I get my money back?	返金してもらえますか？
+Can I talk to it?	話しかけられる？
+Can think step by step before it answers.	答える前に、順を追って考えることができます。
+Capital of France?	フランスの首都は？
+Car chase	カーチェイス
+Careful or creative	慎重に、それとも自由に
+Carry on with the run of values	値の並びを続ける
+Cat and dog	猫と犬
+Cat and seven	猫と七
+Catalan number {}	カタラン数 {}
+Chance after a clue	手がかりのあとの確率
+Chance of heads	表が出る確率
+Chance of rain	雨の確率
+Chance of the right word	正しい単語の確率
+Change how many examples come from the small group.	小さいグループの例の数を変えてみましょう。
+Change how much is kept.	残す量を変えてみましょう。
+Change how much later rewards count.	あとの報酬をどれだけ重く見るか、変えてみましょう。
+Change how strongly the words pull.	言葉が引っぱる強さを変えてみましょう。
+Change how strongly they go together.	2 つが一緒に動く強さを変えてみましょう。
+Change the chance the model gave to the right word.	モデルが正しい単語に付けた確率を変えてみましょう。
+Change the note and how often it is measured.	音の高さと、測る回数を変えてみましょう。
+Change the number of heads.	表の回数を変えてみましょう。
+Change the number of parameters and the space each one takes.	パラメータの数と、1 つあたりの大きさを変えてみましょう。
+Change the number of questions.	問題の数を変えてみましょう。
+Change the power of ten.	10 の何乗かを変えてみましょう。
+Change the score of A.	A の点数を変えてみましょう。
+Change the size and count the parameters.	大きさを変えて、パラメータを数えてみましょう。
+Change the size of the desk.	机の大きさを変えてみましょう。
+Change the size of the small extra part.	小さな追加部分の大きさを変えてみましょう。
+Change the step size.	歩幅を変えてみましょう。
+Change the three letters and read the building block.	3 つの文字を変えて、どの部品になるか読んでみましょう。
+Change the two ratios.	2 つの比率を変えてみましょう。
+Change the two weights. See the blame each one gets.	2 つの重みを変えて、それぞれが受け取る責任を見ましょう。
+Change the weights. When does the neuron fire?	重みを変えてみましょう。ニューロンはいつ反応するでしょう？
+Chapter {}: {}	第 {} 章：{}
+Chat models	チャットモデル
+Check the licence. It says whether you may change it, share it or earn money with it.	ライセンスを確かめましょう。変更、共有、商売に使ってよいかが書いてあります。
+Checking the spelling	つづりを確かめる
+Choose Live's style	ライブのスタイルを選ぶ
+Choose a cell of the answer.	答えのマスを選んでみましょう。
+Choose a curve and move the input.	曲線を選んで、入力を動かしてみましょう。
+Choose a sound file and press Run. Then the numbers of every step are shown here.	音声ファイルを選んで「実行」を押してください。各ステップの数がここに表示されます。
+Choose between two values	2 つの値から選ぶ
+Choose how long you speak.	話す長さを選びましょう。
+Choose how many groups to look for.	探すグループの数を選びましょう。
+Choose the better answer a few times.	良いと思う答えを、何回か選んでみましょう。
+Choose the number of groups and take the steps.	グループの数を選んで、1 歩ずつ進めましょう。
+Choose the service this key is from at the top of this panel, then press Save again.	このパネルの上で、キーの発行元のサービスを選んでから、もう一度「保存」を押してください。
+Choose the step size.	歩幅を選んでみましょう。
+Choose two dots and find the shortest way.	点を 2 つ選んで、いちばん短い道を見つけましょう。
+Choosing the action	行動を選ぶ
+Choosing the next token	次のトークンを選ぶ
+Choosing what to write	書くものを選ぶ
+Classic machine learning	古典的な機械学習
+Clearly better answers, still light enough for most laptops.	答えははっきり良くなり、それでもほとんどのノートパソコンで動く軽さです。
+Click a question to see the view that answers it.	質問をクリックすると、答えがわかるビューが出てきます。
+Close split view (⌘\)	分割表示を閉じる (⌘\)
+Close the app	アプリを閉じる
+Closest word: {}	いちばん近い言葉：{}
+Cluster 0 against all other cells	クラスター 0 とほかのすべての細胞
+Clustering finds groups by itself: put down centres, give each point to the closest.	クラスタリングは、自分でグループを見つけます。中心を置いて、点をいちばん近い中心に割り当てます。
+Coefficient {}	係数 {}
+Coffin	コピー
+Collect rank from the pages that link here	リンク元のページからランクを集める
+Collect what they offer	差し出されたものを集める
+Column {}	列 {}
+Column {} · {} values	列 {} · 値 {} 個
+Command	コマンド
+Command-line tool	コマンドラインツール
+Compare and ask	比べて、聞いてみる
+Compare puts two models side by side: size, speed, answers.	「比較」では、2 つのモデルを並べて、大きさ、速さ、答えを見比べられます。
+Compare taste and item	好みとアイテムを比べる
+Compare the averages as a ratio on a scale of twos: 1 means twice as much, minus 1 half as much. The added one keeps silent genes from dividing by zero.	平均の比を、2 を基準にした目盛りで表します。1 なら 2 倍、−1 なら半分です。1 を足してあるので、働いていない遺伝子でもゼロで割ることはありません。
+Compare the data with one step earlier: {} of {} values are different now.	データを 1 ステップ前と比べます。{2} 個の値のうち {1} 個が変わりました。
+Compare the finished list with the pattern of each of the {} tokens. The better the match, the higher its score.	完成したリストを、{} 個のトークンそれぞれのパターンと比べます。よく合うほど、点数が高くなります。
+Compare the history with the item	履歴とアイテムを比べる
+Compare the two	2 つを比べる
+Compare two models on what matters to you.	自分に大事な点で、2 つのモデルを比べてみましょう。
+Compare two sets of numbers	2 組の数を比べる
+Compare with	比べる相手
+Compare with every earlier token	前にあるすべてのトークンと比べる
+Compare with every moment of the sound	音のすべての瞬間と比べる
+Compare with every word of the source	原文のすべての単語と比べる
+Compare with the examples it kept	残しておいた例と比べる
+Compare with the promised growth	約束された増え方と比べる
+Compare with the wanted value	探している値と比べる
+Compare {} with {}	{} と {} を比べる
+Compares meanings across about 100 languages.	約100の言語をまたいで意味を比べます。
+Computer {} sets its clock	コンピュータ {} が時計を合わせる
+Computers store every letter as a number. This list is called Unicode.	コンピュータは、どの文字も数として保存します。その一覧が Unicode です。
+Connect an AI to start	まず AI を接続しましょう
+Connect your AI	AI を接続する
+Continues any series of numbers: sales, weather, visits. Very quick.	売上、天気、来客数など、どんな数の並びでも続きを予測します。とても速いです。
+Copying	まね
+Count a label and divide by all rows. A model that always answers with the commonest label is right this often, so it has to beat that.	ラベルを数えて、全体の行数で割ります。いつも最も多いラベルを答えるだけのモデルでも、これだけ当たります。だから、それを上回る必要があります。
+Count how often each symbol appears. Rare symbols carry more news. The sum is the average news per symbol, in bits, and no code can use fewer.	それぞれの記号が何回出るかを数えます。珍しい記号ほど多くを伝えます。合計は 1 記号あたりの平均情報量（ビット）で、どんな符号もこれより短くはできません。
+Count the darts inside the circle	円の中のダーツを数える
+Count the living neighbours. Three of them make a cell alive; two keep a living one alive; any other number ends it.	生きている隣のセルを数えます。3 つなら生まれ、2 つなら生きているセルはそのまま生き続け、それ以外なら終わります。
+Count the work so far	ここまでの仕事を数える
+Counting tokens is easier for it than letters.	文字よりも、トークンを数えるほうが得意です。
+Coupling {} of {}	カップリング {} / {}
+Cross layer {}	クロス層 {}
+Cross the facts with each other	事実どうしを掛け合わせる
+Curve	曲線
+DNA is a very long text with four letters: A, C, G and T.	DNA は、A、C、G、T の 4 文字で書かれた、とても長い文章です。
+DNA, RNA and proteins are long texts in small alphabets.	DNA、RNA、タンパク質は、わずかな種類の文字で書かれた長い文章です。
+Data with many columns cannot be drawn. So we look at its shadow.	列の多いデータは、そのままでは描けません。だから影を見ます。
+Dear Mona, your book made my week. Thank you!	モナさん、おかげで最高の一週間になりました。本をありがとう！
+Decoder layer {} · head {}	デコーダ層 {} · ヘッド {}
+Delete {}?	{} を削除しますか？
+Deleted	削除しました
+Deletes a part	一部を消す
+Delivery	配送
+Depends on how rare the thing is	それがどれだけ珍しいかによる
+Depth counts layers, not bytes.	深さはバイト数ではなく、層の数です。
+Derivative: how steep?	微分：どれだけ急？
+Describe a tune and it plays one.	曲のイメージを言葉で伝えると、演奏してくれます。
+Dice	サイコロ
+Direction of the question	質問の向き
+Direction of the wall	壁の向き
+Distance {} · cosine {}	距離 {} · コサイン {}
+Dive in	飛び込もう
+Dive in.	さあ、飛び込みましょう。
+Divide by the length of the vector. After this only the direction matters, and it can be compared fairly.	ベクトルの長さで割ります。すると向きだけが残り、公平に比べられます。
+Divide by the usual size	ふだんの大きさで割る
+Divide each by the total. Now they are chances that add up to 1.	それぞれを合計で割ります。これで、足すと 1 になる確率ができました。
+Divide every value by the typical size of the whole list, so the next step always gets numbers of the same scale.	すべての値を、リスト全体のふだんの大きさで割ります。次のステップは、いつも同じものさしの数を受け取れます。
+Divide one by the other	一方をもう一方で割る
+Divide the best {} scores by the temperature. Below 1 the differences grow and the model plays safe; above 1 they shrink and it dares more.	上位 {} 個の点数を温度で割ります。1 より小さければ差が広がって無難になり、1 より大きければ差が縮んで大胆になります。
+Divided by {}, what is left over?	{} で割った余りは？
+Dividing by a small number, the temperature, spreads the scores apart.	温度という小さな数で割ると、点数の差が広がります。
+Dividing by both spreads removes the units. One means a straight rising line, minus one a falling line, zero no straight-line link.	両方の広がりで割ると、単位が消えます。1 ならまっすぐ右上がりの線、−1 なら右下がりの線、0 なら直線的なつながりはありません。
+Do all experts work on every word?	すべての専門家が、すべての言葉で働く？
+Do they point the same way?	同じ向きを指している？
+Do they rise together?	一緒に増える？
+Does a new label need new training?	新しいラベルには、新しい訓練が必要？
+Does a weight need many digits? 0.7312 is nearly 0.73.	重みにたくさんの桁は必要でしょうか？0.7312 は、ほぼ 0.73 です。
+Does it fit my computer?	私のコンピュータに収まる？
+Does it touch place {}?	位置 {} と接触している？
+Does the number of a letter tell what a word means?	文字の番号から、言葉の意味がわかる？
+Dot product of two arrows of length 1: {}	長さ 1 の矢印どうしの内積：{}
+Dot product: do they agree?	内積：意見は合う？
+Dots and links	点とつながり
+Download	ダウンロード
+Downloading {}	{} をダウンロード中
+Dr A. Miller, 1987.	A. ミラー博士、1987 年。
+Drag the last point along the line.	最後の点を線に沿ってドラッグしてみましょう。
+Drag the new point. Choose how many neighbours vote.	新しい点をドラッグして、投票する近所の数を選びましょう。
+Drag the orange arrow.	オレンジの矢印をドラッグしてみましょう。
+Drag the point and see which word is closest.	点をドラッグして、どの言葉がいちばん近いか見てみましょう。
+Drag the tip of the arrow.	矢印の先をドラッグしてみましょう。
+Draw a line	線を引く
+Draw a random number. The piece it lands on is the choice.	乱数を 1 つ引きます。それが落ちた区画が、選ばれたものです。
+Draw every pair as a point and you get its graph.	その組をすべて点で描くと、グラフになります。
+Draw the next token	次のトークンを引く
+Draws a picture from your words. The lightest one here.	言葉から絵を描きます。ここではいちばん軽いモデルです。
+Draws in one to four steps, so it is quick.	1〜4 ステップで描くので、すぐできます。
+Draws many possible futures instead of one.	一つではなく、ありえる未来をいくつも描きます。
+Drop the long shots	見込みの薄いものを外す
+Drop what is below zero	ゼロより小さいものを落とす
+EVERY STEP TO THE ANSWER, WITH THIS ROW'S NUMBERS	この行の数で見る、答えまでの全ステップ
+Each answer leads down one branch, until a leaf gives the result.	答えるたびに枝を 1 本下り、葉に着くと結果が出ます。
+Each cell keeps the sum of a stretch whose length is a power of two. Any sum from the start is then put together from a few cells.	どのマスも、長さが 2 の累乗の区間の和を持っています。先頭からの和は、いくつかのマスを合わせるだけで求まります。
+Each cell moves from its old value towards the new one.	どのセルも、古い値から新しい値のほうへ動きます。
+Each class's score is divided by the total, so they add up to 100%.	各クラスの点数を合計で割るので、全部足すと 100% になります。
+Each column is one fact about it, called a feature. The column to guess is the target.	それぞれの列は例についての事実で、特徴と呼びます。当てたい列はターゲットです。
+Each dot listens to the dots it is linked to.	どの点も、つながっている点の声を聞きます。
+Each earlier token holds a key. Multiply question and key number by number and add up: a big score means a good match.	前にあるトークンは、それぞれキーを持っています。質問とキーを数ごとに掛けて足します。点数が大きいほど、よく合っています。
+Each head listened to the neighbours in its own way. Their results are averaged.	どのヘッドも、自分なりのやり方で隣の声を聞きました。その結果を平均します。
+Each hidden trait of the person is multiplied by the same trait of the item.	人の隠れた特性に、アイテムの同じ特性を掛けます。
+Each hidden trait of the person is multiplied by the same trait of the item. Traits that agree push the score up.	人の隠れた特性に、アイテムの同じ特性を掛けます。特性が合うほど、点数が上がります。
+Each layer combines what came before.	どの層も、前の層の結果を組み合わせます。
+Each layer reads the list and adds something to it. Nothing is thrown away: the list is a running sum.	どの層もリストを読み、何かを加えます。捨てるものはありません。リストは足し続けた合計です。
+Each layer works on what the last one found: simple things first, then richer ones.	どの層も、前の層が見つけたものを使います。最初は単純なもの、次第に豊かなものになります。
+Each map is averaged into one number: how much of this pattern is in the whole input.	どのマップも、平均して 1 つの数にします。入力全体に、このパターンがどれだけあるかを表します。
+Each map is stretched and shifted by two numbers learned in training, so the next layer sees values of a familiar size.	どのマップも、訓練で学んだ 2 つの数で伸ばされ、ずらされます。次の層は、いつもの大きさの値を受け取れます。
+Each move is a small error. Over billions of weights most of them cancel out.	動くたびに小さな誤差が出ます。でも何十億もの重みを合わせると、ほとんどは打ち消し合います。
+Each notices other things	それぞれ違うことに気づくから
+Each number is the sum of the two before it. They are looked up in the table, so nothing is worked out twice.	どの数も、前の 2 つの数の和です。表から読み取るので、同じ計算は二度としません。
+Each part adds its result to the word instead of replacing it.	どちらの部分も、言葉を置き換えるのではなく、結果を足していきます。
+Each part of the picture looks up the words of your prompt.	画像のどの部分も、プロンプトの言葉を見に行きます。
+Each path had its say. The score is their sum.	どちらの道も意見を出しました。点数はその合計です。
+Each piece becomes a list of numbers. Similar words get similar lists.	どのかけらも数のリストになります。似た言葉は、似たリストになります。
+Each result listens to every input: it multiplies each one by a weight of its own and adds up.	どの結果もすべての入力を聞きます。それぞれに自分の重みを掛けて、足し合わせます。
+Each score is squeezed between 0 and 1 on its own.	どの点数も、それぞれ単独で 0 と 1 の間に収めます。
+Each side raises what it received to its own secret. Both arrive at the same number, which was never sent.	どちらの側も、受け取った数を自分の秘密の回数だけ累乗します。両方が同じ数にたどり着きますが、その数は一度も送られていません。
+Each small square keeps only its strongest number.	小さな四角ごとに、いちばん強い数だけを残します。
+Each small window is replaced by its average, so the map gets smaller and smoother.	小さな窓をそれぞれの平均に置き換えます。マップは小さく、なめらかになります。
+Each step is slope times step size. Near the bottom the steps shrink by themselves.	一歩の大きさは「傾き × 歩幅」です。底に近づくと、一歩はひとりでに小さくなります。
+Each token also holds values, what it has to say. The head takes a little from every token, in proportion to its share.	どのトークンも値（バリュー）、つまり伝えたいことも持っています。ヘッドは、それぞれの割合に応じて、すべてのトークンから少しずつ受け取ります。
+Each token becomes a list of numbers, like a place on a map. It is called an embedding.	どのトークンも、地図の上の位置のような数の並びになります。これを埋め込みと呼びます。
+Each token looks back at the ones before it. This is attention.	それぞれのトークンが、前にあるトークンを振り返ります。これがアテンションです。
+Each token waits for the ones before it.	どのトークンも、前のトークンが決まるのを待ちます。
+Each word decides how much of the past to keep.	どの言葉も、過去をどれだけ残すかを決めます。
+Each word sends out a question and holds up a label.	どの言葉も質問を送り出し、同時に札を掲げます。
+Early steps decide…	前半のステップで決まるのは…
+English only. Shows which moment of the sound became which letter.	英語のみ。音のどの瞬間がどの文字になったかを示します。
+Entropy is the average surprise, in bits. It shows how unsure a model is.	エントロピーは驚きの平均で、単位はビットです。モデルがどれだけ迷っているかを表します。
+Entropy: how open is it?	エントロピー：どれだけ決まっていない？
+Equal letters earn the match score, different letters the mismatch score.	同じ文字なら一致の点数、違う文字なら不一致の点数になります。
+Equations	数式
+Error after {} rounds: {}	{} 回後の誤差：{}
+Error on known points {}, on new points {}	誤差：知っている点 {}、新しい点 {}
+Error on training points {}, on new points {}	誤差：訓練用の点 {}、新しい点 {}
+Even a very good model is sometimes wrong. Used many times, that adds up.	とても良いモデルでも、ときには間違えます。何度も使えば、間違いは積み重なります。
+Even directions can mean something, such as from man to woman.	向きが意味を持つこともあります。たとえば「男」から「女」への向きです。
+Every branch has a length: the change that built up along it. Add them on the way out to learn how far this leaf has moved from the root.	どの枝にも長さがあり、そこで積み重なった変化を表します。外へ向かって足していくと、この葉が根からどれだけ離れたかがわかります。
+Every bright pixel	明るいピクセルすべて
+Every detector that fired adds its own pattern to the list.	反応した検出器は、それぞれ自分のパターンをリストに加えます。
+Every fact, such as the person, the item or the genre, has a learned number. They are added up.	人、アイテム、ジャンルなどの事実には、それぞれ学習した数があります。それを全部足します。
+Every feature has a weight. Multiply each value by its weight, add them all, and add a fixed number.	どの特徴にも重みがあります。値に重みを掛けて、全部足して、決まった数を加えます。
+Every input value stamps the filter's pattern onto a larger map; where stamps overlap, they add up.	どの入力の値も、フィルターの模様を大きなマップにスタンプのように押します。重なった所は足されます。
+Every knob gets its share of the blame, and turns by that much.	どのつまみも自分の責任の分を受け取り、その分だけ回ります。
+Every layer adds a little to what is already there.	どの層も、すでにあるものに少しずつ加えます。
+Every layer is made of numbers, learned from examples.	どの層も、例から学んだ数でできています。
+Every map is moved and stretched by two learned numbers.	どのマップも、学習した 2 つの数で動かされ、伸ばされます。
+Every node turns its values into a message with the same shared weights. This is the followed node's own message.	どのノードも、同じ共有の重みで自分の値をメッセージに変えます。これは、追いかけているノード自身のメッセージです。
+Every number is the sum of the two above it. It counts the ways to choose some things out of many: either the last thing is chosen, or it is not.	どの数も、すぐ上の 2 つの数の和です。たくさんの中からいくつかを選ぶ方法の数を表します。最後の 1 つを選ぶか、選ばないかのどちらかです。
+Every page splits its rank evenly over its links. A page collects those shares, and everyone gets a small gift for visitors who jump at random.	どのページも、自分のランクをリンクに均等に分けます。ページはその分け前を集め、さらに、気まぐれに飛んでくる訪問者の分として全員が少しずつもらいます。
+Every pair of facts is compared by a dot product of their vectors. The pairs are added up.	事実のすべての組を、ベクトルの内積で比べます。その結果を足し合わせます。
+Every place also holds a value, what it has to say. The values are added up, each by its share.	どの場所も値（バリュー）、つまり伝えたいことを持っています。それぞれの割合を掛けて、値を足し合わせます。
+Every round moves it one step.	1 回ごとに 1 歩進みます。
+Every row can also be a point in a chart. That is how a model sees it.	どの行も、グラフの上の点にできます。モデルにはそう見えています。
+Every sorting algorithm works this number down to zero. Swapping two neighbours can lower it by one at most; cleverer moves lower it by many.	どの並べ替えアルゴリズムも、この数をゼロまで減らします。隣どうしの入れ替えで減るのは最大 1、もっと賢い動きなら一度にたくさん減ります。
+Every three letters name a building block of a protein.	3 文字ごとに、タンパク質の部品を 1 つ表します。
+Every token has a number. The list of all tokens is the vocabulary.	どのトークンにも番号があります。すべてのトークンの一覧が語彙です。
+Every token has its own row in a big table. That row is what the model knows about the token before it reads anything else.	どのトークンにも、大きな表の中に自分の行があります。その行が、ほかを読む前にモデルがトークンについて知っていることです。
+Every tree asks its questions about the row and ends in a leaf. The leaf holds a number: this tree's say. The numbers are added, and for chances a curve turns the sum into a share.	どの木も行について質問し、最後に葉に着きます。葉にある数が、その木の意見です。それを足し、確率が必要なら曲線で割合に変えます。
+Every tree has a small say. Their numbers are added into one score.	どの木も小さな意見を持っています。その数を足して、1 つの点数にします。
+Every value is divided by the size of the whole row, so only the proportions count.	どの値も行全体の大きさで割ります。残るのは比率だけです。
+Every value is multiplied by itself, then all are added. Large values count far more than small ones.	どの値にも自分自身を掛けて、全部足します。大きな値は、小さな値よりはるかに重く効きます。
+Every value of the row has a weight. Multiply, add them all, and add a fixed number. For chances, a curve then turns the sum into a share.	行のどの値にも重みがあります。掛けて、全部足して、決まった数を加えます。確率が必要なら、曲線で合計を割合に変えます。
+Every view has a button to explain it, and one to show the ideas behind it.	どのビューにも、説明のボタンと、もとになる考え方を見せるボタンがあります。
+Every word or symbol has its own row in a learned table. The row stands for it from here on.	どの単語や記号にも、学習した表の中に自分の行があります。ここから先は、その行が単語の代わりをします。
+Everyone may see this number. Working back from it to the secret takes far too long for large primes.	この数は誰が見てもかまいません。大きな素数なら、ここから秘密を割り出すには時間がかかりすぎます。
+Everything	全部
+Everything a graph algorithm does at a node, it does along its edges. Here they are with their weights, and their sum.	グラフのアルゴリズムは、ノードでの仕事をすべてエッジに沿って行います。これがそのエッジの重みと合計です。
+Everything becomes numbers	すべては数になる
+Everything is waves	すべては波
+Everything outside this stretch is already ruled out.	この範囲の外は、もう候補から外れています。
+Everywhere	どこへでも
+Exactly 214 next year	来年はちょうど 214
+Exactly.	そのとおりです。
+Exactly. Look at each group.	そのとおりです。グループごとに見ましょう。
+Exams for AI	AI の試験
+Explain what is on the screen, in plain words	画面にあるものを、やさしい言葉で説明する
+Explore with ModelDive	ModelDive で探検する
+Eyes and language	目と言葉
+Faster learning	学習が速くなる
+Fewer examples	例を減らす
+Fewer false alarms	誤報を減らす
+Fewer missed fires	火事の見逃しを減らす
+Fewer mistakes than tiny, still quick.	tiny より間違いが少なく、それでも速いです。
+Fewer mistakes with every step	一歩ごとに間違いが減っていく
+Fewer steps are enough	少ないステップで済むから
+Fewer tokens	トークンが減る
+Fibonacci number {}	フィボナッチ数 {}
+Find a level that suits a smoke alarm.	煙探知機にちょうどよい基準を見つけましょう。
+Find a view	ビューを探す
+Find the groups	グループを見つける
+Find the right view and open it for you	ぴったりのビューを見つけて開く
+Finding a model	モデルを探す
+Finding groups	グループを探す
+Finding similar sentences	似た文を見つける
+Finds the people, places and organisations in a text.	文章の中の人名、地名、組織名を見つけます。
+Fine details	細かい部分
+First a model reads: books, sites, code. It hides the next word and guesses it.	まず、モデルは本、サイト、コードを読みます。次の言葉を隠して、それを当てます。
+First add a token (free, from huggingface.co/settings/tokens)	先にトークンを追加してください（無料、huggingface.co/settings/tokens で取得）
+First it shrinks the picture to see the whole, then grows it back.	まず画像を縮めて全体を見て、それから元の大きさに戻します。
+First ratio	1 つ目の比率
+First search your documents for the parts that fit the question.	まず、手元の文書から、質問に合う部分を探します。
+Fit it into the allowed range	使える範囲に収める
+Fixing grammar	文法を直す
+Flat bright areas stay dark.	明るくても、平らな所は暗いままです。
+Flexibility	柔軟さ
+Flip only one bit at a time	一度に 1 ビットだけ変える
+Flow step {} of {}, undone	フローのステップ {} / {} を逆にたどる
+Follow the slope for a short while	少しの間、傾きに沿って進む
+Follows short instructions, with better results than the small one.	短い指示に従います。小さいほうより結果が良くなります。
+Follows short instructions: summarise, translate, answer.	要約、翻訳、質問など、短い指示に従います。
+Follows the words hard, but looks less natural	言葉に強く従うが、不自然になる
+Follows yes-or-no questions down to an answer.	「はい」か「いいえ」の質問をたどって答えを出します。
+Follows your words more	言葉にもっと従う
+For a smoke alarm, what matters more?	煙探知機でより大事なのは？
+For a steady style or special task	決まった文体や特別な仕事のため
+For each feature keep the largest value any neighbour has.	特徴ごとに、隣が持つ値のうち最大のものを残します。
+For each feature keep the largest value any node has.	特徴ごとに、すべてのノードの値のうち最大のものを残します。
+For each memory cell: 0 wipes the old value, 1 keeps all of it.	記憶のセルごとに、0 なら古い値を消し、1 なら全部残します。
+For each memory cell: 1 keeps the old value, 0 replaces it.	記憶のセルごとに、1 なら古い値を残し、0 なら置き換えます。
+For each memory cell: how far its content is shown to the next layer.	記憶のセルごとに、中身を次の層にどこまで見せるかを決めます。
+For each memory cell: how far the new value may come in.	記憶のセルごとに、新しい値をどこまで入れるかを決めます。
+For each memory cell: how far the old value counts when the new one is made.	記憶のセルごとに、新しい値を作るとき、古い値をどこまで使うかを決めます。
+For every message a fresh random number is hidden the same way.	メッセージごとに、新しい乱数を同じ方法で隠します。
+For every question	どんな質問にも
+For every row, multiply the two distances from the averages. Both above or both below gives a plus; one above and one below gives a minus.	行ごとに、平均からの差 2 つを掛けます。両方が上か両方が下ならプラス、片方ずつならマイナスになります。
+For every size of the bag: the best without this item, or the best of the smaller bag plus the value of the item.	かばんの大きさごとに比べます。この品物なしの最良か、小さいかばんの最良にこの品物の価値を足したものかです。
+For every value, count the smaller ones still standing to its right. Each such pair is in the wrong order.	それぞれの値について、右側に残っているもっと小さい値を数えます。その組はどれも順番が逆です。
+For you: the large model	あなたには：大きなモデル
+For you: the small model	あなたには：小さなモデル
+Form	形
+Found at	場所
+Found here. Answers come from {}.	見つかりました。答えは {} から届きます。
+Found it	見つけました
+Four bits make a model about four times smaller than sixteen, with a small loss in quality.	4 ビットなら、16 ビットのおよそ 4 分の 1 の大きさになり、質は少しだけ下がります。
+Four neighbouring points are packed into one token with a place.	隣り合う 4 つの点を、位置の付いた 1 つのトークンにまとめます。
+Fourier goes backwards: from a shape to its waves. That is how AI hears pitch.	フーリエ変換は逆向きです。形から、もとの波を見つけます。AI はこうして音の高さを聞き取ります。
+Free	無料
+Free and open source	無料のオープンソース
+Free and private. Answers with {}.	無料で、外に送られません。{} が答えます。
+Friends of friends	友だちの友だち
+Friends, roads and molecules are graphs. A path goes from link to link.	友だち関係も、道路も、分子もグラフです。つながりをたどっていくと道になります。
+From Anthropic, OpenAI, Google Gemini, OpenRouter, Groq, Hugging Face and others.	Anthropic、OpenAI、Google Gemini、OpenRouter、Groq、Hugging Face などのキー。
+From Hugging Face, checked to run here	Hugging Face から、ここで動くと確認済み
+From a circle of one fewer	1 人少ない輪から
+From chance to style	偶然からスタイルへ
+From each value its column's average is taken, and the rest is measured in the column's own spread. Now metres and grams can be compared.	どの値からもその列の平均を引き、残りを列の広がりで測ります。これで、メートルとグラムを比べられます。
+From edges to things	輪郭から物の形へ
+From logarithm to loudness	対数から音の大きさへ
+From node {}: is the way through node {} shorter?	ノード {} から：ノード {} を通るほうが近い？
+From noise to picture	ノイズから絵へ
+From one side the shadow tells a lot, from another almost nothing.	ある向きからの影は多くを語り、別の向きからの影はほとんど何も語りません。
+From point {} to point {}	点 {} から点 {} へ
+From quality to the chance of an error	品質から誤りの確率へ
+From the input to the output	入力から出力へ
+From the output back to the input	出力から入力へさかのぼる
+From the right, every second digit is doubled, and 9 is taken off if that is above 9. The sum of all must end in 0. The last digit is chosen for that.	右から 1 つおきに数字を 2 倍し、9 を超えたら 9 を引きます。全部の合計は 0 で終わるはずです。最後の数字は、そうなるように選ばれています。
+From the root to {}	根から {} まで
+From the start, {} steps away: {}	スタートから {} 歩先：{}
+From {} to {}	{} から {} まで
+Functions and graphs	関数とグラフ
+Future step {} of {}	未来のステップ {} / {}
+GELU is a soft ReLU, common in chat models.	GELU はなめらかな ReLU で、チャットモデルでよく使われます。
+Gamma tells how much the option's sensitivity moves when the price moves by one.	ガンマは、価格が 1 動いたときに、オプションの感応度がどれだけ動くかを表します。
+Gave the right word 10%	正しい単語に 10% を付けた
+Gave the right word 90%	正しい単語に 90% を付けた
+Give it more rounds and watch the line find the points.	回数を増やして、線が点に近づく様子を見ましょう。
+Give the agent a sum and step through its work.	エージェントに計算を頼んで、働きぶりを一歩ずつ見ましょう。
+Give the ruler more bits.	ものさしのビットを増やしてみましょう。
+Go on	続ける
+Good choice	いいですね
+Good for ideas, risky for facts.	アイデア出しには向きますが、事実には危険です。
+Google it.	自分で検索して。
+Google’s newer take on CLIP.	CLIPの考え方をもとにした、Googleの新しいモデル。
+Graphs	グラフ
+Greatest	いちばん多い
+Green	緑
+Groups	グループ
+Groups do not matter	グループは関係ない
+Grow the common part	共通部分を伸ばす
+Grows with it	一緒に大きくなる
+Guess	予想
+Guess the clean picture	きれいな画像を予想する
+Guess the noise, take some of it away, repeat.	ノイズを予想して、一部を取り除く。そのくり返しです。
+Guess, check, correct	予想、答え合わせ、修正
+Guesses the emotion in a voice.	声から感情を推測します。
+Guesses the missing word, in about 100 languages.	約 100 の言語で、抜けた単語を当てます。
+Guessing the next token	次のトークンを当てること
+Guidance	ガイダンス
+Ha!	あはは！
+Half of the maps stay as they are. A small network looks at them and says how much to stretch and move the other half.	マップの半分はそのままです。小さなネットワークがそれを見て、残りの半分をどれだけ伸ばして動かすかを決めます。
+Half the vocabulary	語彙の半分
+Halfway between two points, you find…	2 点のちょうど真ん中にあるのは？
+Heads in 100	100 回中の表の数
+Hearing and speaking	聞くこと、話すこと
+Height	高さ
+Height after 25 steps: {}	25 歩後の高さ：{}
+Hello Sami!	こんにちは、サミ！
+Here the sum is {}	ここの合計は {}
+Hidden layers	隠れ層の数
+Hide captions	字幕を隠す
+High gives rare words a chance: more surprise, more mistakes.	高くすると、珍しい言葉にもチャンスが生まれます。驚きも間違いも増えます。
+Hit! Many pairs of knobs work.	当たり！うまくいくつまみの組はたくさんあります。
+Hopefully not.	そうならないといいですね。
+How AI reads and writes	AI はどう読み書きするか
+How AI sees	AI はどう見るか
+How alike they are	どれだけ似ているか
+How can I compare two models here, and what should I look at?	ここで 2 つのモデルを比べるにはどうすればいいですか？どこを見ればいいですか？
+How closely	結び付きの強さ
+How compact the protein is	タンパク質のまとまり具合
+How deep every node sits	それぞれのノードの深さ
+How deep the reads lie	リードの重なりの深さ
+How do I boil an egg?	卵はどうやってゆでるの？
+How do I fry an egg?	卵はどうやって焼くの？
+How do I peel an egg?	卵の殻はどうやってむくの？
+How does a chat model write an answer?	チャットモデルは、どうやって答えを書く？
+How does it cut text?	テキストをどう切り分ける？
+How does the noise know it should become a cat? Your words steer it.	ノイズは、猫になることをどうやって知るのでしょう？あなたの言葉が導きます。
+How each step is taken	一歩ごとの進み方
+How far across and how far up, squared, added, and the root of it: the length of the straight way.	横の差と縦の差をそれぞれ 2 乗して足し、平方根を取ります。これがまっすぐな道の長さです。
+How far apart are two points? Measure the straight line.	2 つの点はどれだけ離れているでしょう？まっすぐな線で測ります。
+How far from sorted	並べ終わるまでの遠さ
+How far from the average	平均からの遠さ
+How far from the average, squared	平均からの差の 2 乗
+How far from the middle	真ん中からの遠さ
+How far is the price from the strike?	価格は権利行使価格からどれだけ離れている？
+How far is the row from {} stored examples?	保存された {} 個の例との距離は？
+How fast the curve climbs here	ここで曲線が上る速さ
+How fast the hedge must change	ヘッジをどれだけ速く変えるべきか
+How good is this moment?	この瞬間はどれくらい良い？
+How is it built?	どんなつくり？
+How it finds the next word	次の単語の見つけ方
+How large are the values usually?	値はふだんどれくらいの大きさ？
+How likely a picture is	画像のありそうな度合い
+How long would a person need to read that much?	人が同じ量を読むと、どれくらいかかるでしょう？
+How many days does delivery take?	配送には何日かかりますか？
+How many mistakes is that?	間違いは何回になるでしょう？
+How many numbers does a colour picture of 100 × 100 pixels hold?	100 × 100 ピクセルのカラー画像には、数がいくつある？
+How many sequences are repeats	くり返しの配列はいくつ？
+How many smaller values come later	後ろにある小さい値の数
+How mixed the labels are	ラベルの混ざり具合
+How much each neighbour counts	隣ごとの重み
+How much is G or C	G と C の割合
+How much is left to search	探す範囲の残り
+How much is really said here	ここには本当はどれだけの情報があるか
+How much more {}?	{} はどれだけ多い？
+How much of frequency {} is in the signal	信号の中に周波数 {} はどれだけある？
+How much of its attention is on the picture	アテンションのうち、画像に向いている量
+How much that one direction explains	その 1 つの方向で説明できる割合
+How much to forget	どれだけ忘れるか
+How much to keep	どれだけ残すか
+How much to look back	どれだけ振り返るか
+How much to show	どれだけ見せるか
+How much to write	どれだけ書き込むか
+How pretty it is	画像の美しさ
+How unusual is one value?	1 つの値はどれだけ珍しい？
+How warm will it be?	気温は何度になる？
+How well the film fits your taste	映画があなたの好みにどれだけ合うか
+Huge numbers are written with powers of ten: 10⁹ is a 1 with nine zeros.	とても大きな数は 10 の累乗で書きます。10⁹ は、1 のあとにゼロが 9 個です。
+Hugging Face answered in a form ModelDive does not know.	Hugging Face から、ModelDive の知らない形式の答えが返ってきました。
+Hugging Face runs it and shows the answer here. What you write is sent there; it needs a token.	Hugging Face で動かし、答えをここに表示します。書いた内容は Hugging Face に送られ、トークンが必要です。
+Hugging Face runs these on its own computers and you chat with them from here. What you write is sent there. It needs a Hugging Face token and may cost money.	Hugging Face のコンピュータで動くモデルと、ここからチャットします。書いた内容は Hugging Face に送られます。Hugging Face のトークンが必要で、料金がかかることがあります。
+I am Sami	私はサミです
+I am sad today.	今日は悲しいです。
+I am sorry. What happened?	つらいですね。何があったのですか？
+I drink words	言葉を飲みます
+I know nothing about AI yet	AI のことはまだ何も知りません
+I know nothing about AI yet. Teach me from zero, one small step at a time, and show me each thing in the app.	AI のことはまだ何も知りません。ゼロから少しずつ、アプリで一つひとつ見せながら教えてください。
+I like tea	お茶が好きです
+I want to	やりたいこと
+Ice cream and sunburn rise together. The sun causes both, not one the other.	アイスの売上と日焼けは一緒に増えます。どちらも太陽が原因で、片方がもう片方を起こすわけではありません。
+If it was sure of a wrong answer, the loss is huge.	間違った答えに自信満々なら、損失はとても大きくなります。
+If one group is rare in the data, the rule fits the others better.	あるグループのデータが少ないと、ルールはほかのグループに合いやすくなります。
+If one person in a hundred is ill, always saying healthy is 99% right, and useless.	100 人に 1 人が病気なら、いつも「健康」と言えば 99% 正解です。でも役に立ちません。
+If only.	そうだったらいいのですが。
+If the first makes the second go 2 times as fast, and that the third 3 times, the whole chain makes 6.	1 つ目が 2 つ目を 2 倍の速さで回し、2 つ目が 3 つ目を 3 倍で回すと、全体では 6 倍です。
+If the guess is too large, the number divided by it is too small. Their average is closer. Only whole numbers are kept.	推測値が大きすぎると、もとの数をそれで割った値は小さすぎます。その平均のほうが近くなります。整数だけを残します。
+If the model gave the right answer a high chance, the loss is small.	モデルが正解に高い確率を付けていれば、損失は小さくなります。
+If this much of the sample is noise, taking it away leaves the picture. Early guesses are blurry and get sharper.	サンプルのうちこれだけがノイズなら、取り除けば画像が残ります。最初の予想はぼやけていて、だんだんはっきりします。
+If your result is rare in that world, luck is a poor explanation. It is still not proof.	その世界でめったに出ない結果なら、偶然では説明しにくくなります。それでも証明ではありません。
+Ignores the words	言葉を無視する
+Ill people	病気の人
+In DNA, G and C hold together with three bonds, A and T with two. The share is typical of an organism, so an odd value can mean contamination.	DNA では、G と C は 3 本、A と T は 2 本の結合でつながります。この割合は生き物ごとに決まっているので、おかしな値なら混入が疑われます。
+In Live, type a sentence and see the model work: tokens, layers, chances.	「ライブ」で文を入力すると、モデルの働きが見えます。トークン、層、確率です。
+In a free online chat	無料のオンラインチャット
+In a graph network each dot listens to its neighbours and updates itself.	グラフネットワークでは、それぞれの点が隣の声を聞いて、自分を更新します。
+In a grey picture each pixel is one number, from 0 for black to 255 for white.	白黒の画像では、1 ピクセルが 1 つの数です。0 が黒、255 が白です。
+In a public prompt	公開されたプロンプト
+In a table of flats, what is one row?	マンションの部屋の表で、1 行は何を表す？
+In a very long chat the model forgets your name. Why?	とても長いチャットで、モデルがあなたの名前を忘れました。なぜ？
+In case one breaks	1 つ壊れたときのため
+In the end the network can say: this is a three.	最後には、「これは 3 だ」と言えるようになります。
+In this model attention and feed-forward read the same list; first attention's part is added.	このモデルでは、アテンションとフィードフォワードが同じリストを読みます。まず、アテンションの分を加えます。
+In training, each row can count more or less. With these weights every label counts the same in total.	訓練では、行ごとに重みを変えられます。この重みを使うと、どのラベルも合計で同じ重さになります。
+In which direction does the blame travel?	責任はどちら向きに伝わる？
+In {} months: {} to {}	{} か月後：{} から {}
+Information from the words that matter	大事な言葉からの情報
+Installing update… your system may ask for your password.	アップデートをインストール中… システムがパスワードを求めることがあります。
+Is everything kept?	全部残しておく？
+Is it any good?	本当に使える？
+Is it shorter to go to a neighbour first and take the edge from there? Then the known distance is replaced.	先に隣のノードへ行き、そこからエッジを進むほうが近いでしょうか？近ければ、既知の距離を置き換えます。
+Is the picture finished in one go?	画像は一度に完成する？
+Is the sentence over?	文は終わった？
+Is this photo a cat or a dog?	この写真は猫？犬？
+Is {} there too often?	{} が多すぎる？
+It answers more slowly	答えるのが遅くなるから
+It asks for a tool, reads the result, and thinks again.	ツールを頼み、結果を読み、また考えます。
+It can use the app for you, with your own AI tool or key.	手持ちの AI ツールやキーを使って、代わりにアプリを操作してくれます。
+It cannot answer for anything.	AI は何の責任も取れません。
+It cannot count at all	数えることがまったくできないから
+It changes every word that is picked.	選ばれる言葉のすべてに影響します。
+It could run hidden code.	隠れたコードが動くかもしれません。
+It covers all scripts: Latin, Arabic, Chinese, even emoji.	ラテン文字、アラビア文字、漢字、絵文字まで、あらゆる文字が入っています。
+It does not matter	どちらでもいい
+It draws a new one.	新しい絵を描いています。
+It finds them in examples	例の中から見つける
+It follows the same wires, backwards.	同じ線を、逆向きにたどります。
+It grows	大きくなる
+It has no moods.	モデルに気分はありません。
+It is about listening, not speaking.	話すことではなく、聞くことです。
+It is being rude	失礼なモデルだから
+It is born knowing them	生まれつき知っている
+It is fixed long before.	ずっと前に決まっています。
+It is for Mona, who gave me a book.	本をくれたモナへの手紙です。
+It is good at patterns. It does not feel, want or understand the way you do.	得意なのはパターンです。人のように感じたり、望んだり、理解したりはしません。
+It is made of	この値のもと
+It is much faster	ずっと速いから
+It is the same in every language.	どの言語でも同じです。
+It is {}.	{} です。
+It keeps a summary of fixed size instead of every word.	すべての言葉の代わりに、決まった大きさの要約を持ち続けます。
+It learned from text, but it stores numbers, not pages.	文章から学びましたが、しまってあるのはページではなく数です。
+It learns from saved text.	学ぶのは、保存されたテキストからです。
+It leaves your computer.	自分のコンピュータの外に出てしまいます。
+It looked at the picture a lot	画像をよく見ていた
+It looks nicer	見た目が良いから
+It looks perfect on the training points and fails on new ones.	訓練用の点では完璧に見えて、新しい点では外れます。
+It looks the answer up	答えを調べてくる
+It looks, acts, and learns from rewards.	見て、行動して、報酬から学びます。
+It may be excellent.	とても優秀かもしれません。
+It needs a restart	再起動が必要だから
+It reads step by step and keeps a short memory.	1 歩ずつ読み、短い記憶を持ち続けます。
+It said: {}	返ってきたメッセージ：{}
+It saves nothing, and it is still worth it.	節約にはなりません。それでも分ける価値があります。
+It sees tokens, not letters	見えているのは文字ではなくトークンだから
+It shrinks	小さくなる
+It starts knowing nothing. Examples teach it.	最初は何も知りません。例が教えてくれます。
+It uses tools in a loop to reach a goal	目標に向けて、ツールをくり返し使うこと
+It was mostly looking elsewhere.	ほとんど別のほうを見ていました。
+It will be fine	きっと大丈夫
+It will be kept for {}. Choose another service at the top if that is wrong.	{} 用として保存されます。違う場合は、上で別のサービスを選んでください。
+It works the same everywhere.	どこでも同じように働きます。
+It works without one.	先生がいなくても働きます。
+It works. It answered: {}	動作しています。返ってきた答え：{}
+It would be quick, and useless for curves.	速くても、曲線にはまったく役に立ちません。
+It would love to, but with what?	助けたいのですが、何を？
+It wrote far too much.	書き出した量が多すぎました。
+Item tower	アイテムのタワー
+Item tower · layer {}	アイテムのタワー · 層 {}
+Item {}: weight {}, value {}. Take it or leave it?	品物 {}：重さ {}、価値 {}。入れる？入れない？
+Its age	公開された時期
+Its length follows from Pythagoras. With hundreds of numbers the rule stays the same.	長さはピタゴラスの定理で求まります。数が何百あっても、ルールは同じです。
+Its licence	ライセンス
+Its logo	ロゴ
+Its memory	記憶
+Its share of all the spread. Near 100%, one number could stand for both columns.	すべての広がりの中での割合です。100% に近ければ、1 つの数で両方の列を表せます。
+Its time is written O({}). Here is that amount for this input, and how many operations each unit of it cost.	計算時間は O({}) と書きます。この入力での値と、その 1 単位あたりに何回の操作がかかったかを示します。
+Join the most common pairs, one by one.	いちばんよく並ぶ組を、1 つずつつなげましょう。
+Join the two rarest	最も珍しい 2 つをつなぐ
+Joins the first and last point	最初と最後の点を結ぶ
+Keep it simple	シンプルに保つ
+Keep it within limits	範囲の中に収める
+Keep one of the two	2 つのうち 1 つを残す
+Keep the best one	最も良いものを残す
+Keep the direction, drop the length	向きを残し、長さを捨てる
+Keep the strongest	最も強いものを残す
+Keep the way known so far, or go to the middle node first and on from there. The smaller number stays.	今知っている道のままか、先に中間のノードへ行ってそこから進むか。小さいほうの数が残ります。
+Keep too little and the past fades fast. Keep more and it lasts.	残す量が少なすぎると、過去はすぐに薄れます。多く残すと長く続きます。
+Keep using {}	{} を使い続ける
+Keep what fired	反応したものを残す
+Keeps the gaps small overall	全体の差を小さく保つ
+Kept each step	各ステップで残す量
+Kind, but not a forecast.	やさしい言葉ですが、予測ではありません。
+Kinds of files	ファイルの種類
+Knob b	つまみ b
+Knob w	つまみ w
+Knobs that learn	学習するつまみ
+Knows only children’s stories, and tells them well.	子ども向けのお話だけを知っていて、上手に語ります。
+Labelled examples	ラベル付きの例
+Labels on pictures	画像のラベル
+Large values go close to 1, very negative ones close to 0, so the result can be read as a share.	大きな値は 1 に、とても小さな負の値は 0 に近づくので、結果を割合として読めます。
+Large values stay, negative ones are flattened. Without a bend like this, many layers would be no better than one.	大きな値は残り、負の値は平らになります。こうした曲げがなければ、層をいくつ重ねても 1 層と変わりません。
+Larger, more complex shapes	もっと大きくて複雑な形
+Largest difference from the engine's own record: {}	エンジン自身の記録との最大の差：{}
+Last July	去年の 7 月
+Last, a simple bend decides how much passes on. That is all a neuron does.	最後に、簡単な「曲げ」が、どれだけ先へ通すかを決めます。ニューロンの仕事はこれだけです。
+Later	あとで
+Lay the bytes of the last step over these ones. Exclusive or gives a one wherever two bits differ; count the ones.	前のステップのバイトを今のバイトに重ねます。排他的論理和は、2 つのビットが違う所を 1 にします。その 1 を数えます。
+Lay the chances end to end on a line from 0 to 1 and let a random number point at one. Likely tokens are long pieces, so they are hit more often.	0 から 1 の線の上に確率を順に並べ、乱数で 1 か所を指します。ありそうなトークンは区画が長いので、当たりやすくなります。
+Lay the chances side by side on a ruler from 0 to 1.	確率を、0 から 1 のものさしの上に並べます。
+Lay the number over itself, moved by one bit, and mark where they differ. Neighbouring codes then differ in one single bit.	数を 1 ビットずらして自分自身に重ね、違う所に印を付けます。すると、隣どうしの符号の違いは 1 ビットだけになります。
+Lay the pattern on the text	パターンをテキストに重ねる
+Layer {} · head {}	層 {} · ヘッド {}
+Layer {} · {}	層 {} · {}
+Layer {}: {}	層 {}：{}
+Layers 0 to {} have added their part	層 0 から {} までが自分の分を加えました
+Layers multiply and add; a small bend between them makes them powerful.	層は掛けて足します。間にある小さな曲げが、層に力を与えます。
+Layers of 3 × 3	3 × 3 の層の数
+Layers used	使う層の数
+Layers {} to {} do the same	層 {} から {} までも同じ
+Learn AI from zero: short lessons you can watch, hear and touch. No maths needed, nothing to install.	AI をゼロから学ぼう。見て、聞いて、触れる短いレッスンです。数学もインストールもいりません。
+Learn from {}, tune on {}, test on {}	{} 個で学び、{} 個で調整し、{} 個で試験
+Learn it from zero	ゼロから学ぶ
+Learned by trial and error to balance a pole on a cart.	試行錯誤で、台車の上の棒を倒さないことを覚えました。
+Learned numbers	学習した数
+Learned to hold a pendulum upright.	振り子を立てたまま保つことを覚えました。
+Learned to land a spacecraft softly.	宇宙船をそっと着陸させることを覚えました。
+Learned to see without labels. Shows which parts of a photo belong together.	ラベルなしで見ることを覚えました。写真のどの部分がひとまとまりかを示します。
+Learned to swing a weak car up a hill.	力の弱い車を揺らしながら丘を登ることを覚えました。
+Learning by heart	丸暗記
+Learning by trying	やってみて学ぶ
+Learning from examples	例から学ぶ
+Learning hard subjects	難しい科目を学ぶこと
+Learning is a loop. First the model guesses.	学習はくり返しです。まず、モデルが予想します。
+Learning to help	人の役に立つことを学ぶ
+Leave some room for the conversation as well.	会話のための空きも残しておきましょう。
+Length is not the problem.	長さは問題ではありません。
+Less colour	より少ない色
+Let it help, and let a person decide where money, health or rights are at stake.	手伝ってもらいつつ、お金、健康、権利に関わることは人が決めましょう。
+Let it stay silent when its chance is low.	確率が低いときは、黙っているようにしてみましょう。
+Let the memory fade, then write to it	記憶を薄れさせ、そこに書き込む
+Let the news travel.	知らせを広めてみましょう。
+Letter	文字
+Letter {}	文字 {}
+Letter {} of the reads	リードの {} 文字目
+Letters are kept as numbers: a is 97, b is 98 and so on.	文字は数として扱われます。a は 97、b は 98 という具合です。
+Letters are what comes out.	文字は、出てくるほうです。
+Licence: {}	ライセンス：{}
+Like a language model picks a word, this one picks a value. These are its eight likeliest, for one possible future.	言語モデルが単語を選ぶように、このモデルは値を選びます。これは、ありえる未来の 1 つについて、最もありそうな 8 つの値です。
+Like this: Dear Ali, your gift…	こんなふうに：アリさん、贈り物を…
+Likely things win often, unlikely ones now and then. That is why answers differ.	ありそうなものはよく当たり、珍しいものもときどき当たります。だから答えが毎回変わります。
+Listen to the neighbours	隣の声を聞く
+Listen to the neighbours, some more than others	隣の声を聞く。ただし重みは隣ごとに違う
+Listen to the prompt	プロンプトを聞く
+Living equations	動く数式
+LoRA is a light way: the big weights stay, small extra ones learn.	LoRA は軽い方法です。大きな重みはそのままで、小さな追加の重みだけが学びます。
+Load it in Python right away	すぐに Python で読み込む
+Load the coin.	コインに細工をしてみましょう。
+Lock the message	メッセージに鍵をかける
+Look again	もう一度探す
+Look at the points closest to it and let them vote.	いちばん近い点を見て、多数決を取ります。
+Look back at what was watched	これまでに見たものを振り返る
+Look closely at a picture and you find small squares: pixels.	画像をよく見ると、小さな四角が並んでいます。ピクセルです。
+Look for patterns	パターンを探す
+Look further ahead.	もっと先を見てみましょう。
+Look in the middle	真ん中を見る
+Look the token up	トークンを引く
+Look the words up	単語を引く
+Looking for AI tools on this computer…	このコンピュータにある AI ツールを探しています…
+Looking through a small window	小さな窓からのぞく
+Looks at small windows first, then at the whole photo.	まず小さな窓ごとに見て、それから写真全体を見ます。
+Loss after 24 steps: {}	24 歩後の損失：{}
+Love in Paris	パリの恋
+Luck	運
+Luck or real?	まぐれ？それとも本物？
+Luckily not.	さいわい、違います。
+Made for search: finds the text that answers a question.	検索のためのモデル。質問の答えになる文章を見つけます。
+Make a picture	画像を作る
+Make cells comparable	細胞どうしを比べられるようにする
+Make it smaller	小さくする
+Make it your own	自分好みに
+Make music	音楽を作る
+Make the curve more flexible. Watch both errors.	曲線をもっと柔らかくして、2 つの誤差を見てみましょう。
+Make the illness more common.	病気の人の割合を増やしてみましょう。
+Make the row's length one	行の長さを 1 にする
+Make the step smaller and smaller, and the line just touches the curve.	歩幅をどんどん小さくすると、線は曲線に触れるだけになります。
+Makes it faster	速くなる
+Making pictures and sound	絵と音を作る
+Many layers is what deep means in deep learning.	ディープラーニングの「ディープ（深い）」は、層が多いという意味です。
+Many nodes become one graph	たくさんのノードを 1 つのグラフにまとめる
+Many small causes added together often make a bell. Weights often look like one.	小さな原因がたくさん足されると、よく釣り鐘形になります。重みもよくこの形をしています。
+Many small networks wait, and only a few work on each word.	小さなネットワークがたくさん待っていて、言葉ごとに数個だけが働きます。
+Many trees voting together are a forest. They are hard to beat on tables.	たくさんの木が投票するのが「森」です。表のデータでは、なかなか負けません。
+Many ways of looking	いろいろな見方
+Mapping network	マッピングネットワーク
+Marking what changed	変わったところに印を付けています
+Match pictures and words	画像と言葉を結びつける
+Matrices: many sums at once	行列：たくさんの計算を一度に
+Maybe. Check it	たぶん。確かめよう
+Mean {} · standard deviation {}	平均 {} · 標準偏差 {}
+Measured against the tallest peak	最も高いピークを基準に
+Measured from the 60 points: r = {}	60 個の点から計算：r = {}
+Measurements	測定回数
+Measuring a mistake	間違いの大きさを測る
+Measuring the mistake	間違いを測る
+Messages from many neighbours are melted into one.	たくさんの隣からのメッセージを、1 つに溶け合わせます。
+Messages that fit	入るメッセージ数
+Middle and spread	真ん中と広がり
+Mine	自分のもの
+Mix input and memory	入力と記憶を混ぜる
+Mix red, green and blue.	赤、緑、青を混ぜてみましょう。
+Mix the maps	マップを混ぜる
+Mix with the memory of earlier tokens	前のトークンの記憶と混ぜる
+Model A got 7 of 10, model B 6 of 10. Is A better?	モデル A は 10 問中 7 問、モデル B は 6 問正解。A のほうが優秀？
+Model files come in different boxes with the same thing inside: numbers with names.	モデルファイルは、箱の形がいろいろでも中身は同じです。名前の付いた数が入っています。
+ModelDive asks this tool to write the answers, with your own sign-in and plan. Your question and what is on screen go to {}. ModelDive's Allow and Deny still apply to anything that changes files or settings.	ModelDive は、あなたのサインインとプランを使って、このツールに答えを書いてもらいます。質問と画面に表示中の情報は {} に送られます。ファイルや設定を変える操作には、これまでどおり ModelDive の「許可」と「拒否」が使われます。
+ModelDive is free and open source.	ModelDive は無料のオープンソースです。
+ModelDive is set to work offline.	ModelDive はオフラインで動く設定になっています。
+ModelDive opens a model like a book. Drop a file on the window, or use the small demo.	ModelDive は、本のようにモデルを開きます。ファイルをウィンドウにドロップするか、小さなデモを使いましょう。
+Models from Hugging Face	Hugging Face のモデル
+Models run on your own computer, and your work stays there unless you choose to send it.	モデルは手元のコンピュータで動きます。自分で送ると決めないかぎり、作業内容は外に出ません。
+Models sit exams too. A benchmark is a fixed set of questions with known answers.	モデルも試験を受けます。ベンチマークは、答えのわかっている決まった問題集です。
+Models that learned to read this text can predict how a protein folds.	この文章の読み方を学んだモデルは、タンパク質がどう折りたたまれるかを予測できます。
+Monday	月曜日
+Months ahead	何か月先
+More bits, more marks, smaller moves.	ビットが多いほど目盛りが増え、動く幅は小さくなります。
+More channels keep…	チャネルを増やすと残るのは…
+More detail	より細かい部分
+More tokens	トークンが増える
+Most agents have none.	ほとんどのエージェントに体はありません。
+Most likely total: {}, chance {}	いちばん出やすい合計：{}、確率 {}
+Most weight: “{}”, {}	いちばん重い言葉：「{}」、{}
+Mostly noise	ほとんどはノイズ
+Mostly numbers	ほとんどが数
+Move	動かす
+Move along the curve.	曲線に沿って動いてみましょう。
+Move each centre to the middle of its points, and repeat.	それぞれの中心を、集まった点の真ん中に動かし、これをくり返します。
+Move the alarm level and watch the four boxes.	警報の基準を動かして、4 つの箱を見てみましょう。
+Move the centre to the middle of its group	中心をグループの真ん中に動かす
+Move the guess.	予想を動かしてみましょう。
+Move the line until the error is as small as you can get it.	誤差ができるだけ小さくなるように、線を動かしましょう。
+Move the random number.	乱数を動かしてみましょう。
+Move the smaller tower twice	小さい塔を 2 回動かす
+Move the temperature.	温度を動かしてみましょう。
+Moving together	一緒に動く
+Multiply the matching numbers of two vectors and add it all up.	2 つのベクトルの同じ位置の数を掛けて、全部足します。
+Multiply the signal by a cosine and by a sine of that speed and add up. If the signal swings along, the sums are large; if not, they cancel.	信号に、その速さのコサインとサインを掛けて足し合わせます。信号が一緒に揺れていれば合計は大きくなり、そうでなければ打ち消し合います。
+Multiply the two and divide by the modulus: 1 is left over. So multiplying by one undoes multiplying by the other.	2 つを掛けて法で割ると、余りが 1 になります。だから、片方を掛けると、もう片方を掛けたことが打ち消されます。
+Multiply the two nodes' values pairwise and add up. Nodes that point the same way get a high score.	2 つのノードの値を組ごとに掛けて足します。同じ向きのノードほど、点数が高くなります。
+Multiply two secret primes	2 つの秘密の素数を掛ける
+Multiply what you have by x, then add the next coefficient. No powers are ever worked out.	今の値に x を掛けて、次の係数を足します。累乗を計算することは一度もありません。
+Multiply, add, write down the sum. Slide one place and do it again.	掛けて、足して、合計を書きます。1 つ滑らせて、またくり返します。
+Names the emotion in an English sentence: joy, anger, fear…	英語の文から感情を読み取ります。喜び、怒り、恐れなど…
+Names what it hears: a dog, rain, a guitar…	聞こえたものの名前を答えます。犬、雨、ギターなど…
+Names, dates and sources are where it happens most. Check them.	いちばん起きやすいのは、名前、日付、出典です。必ず確かめましょう。
+Near and alike	近さと似ている度合い
+Near the top	上のほう
+Near the word dog	「犬」という言葉の近く
+Need a hand? Ask the assistant.	助けが必要ですか？アシスタントに聞いてください。
+Negative values become 0, the rest pass unchanged. Without a bend like this, many layers would be no better than one.	負の値は 0 になり、残りはそのまま通ります。こうした曲げがなければ、層をいくつ重ねても 1 層と変わりません。
+Neither	どちらでもない
+Neural networks	ニューラルネットワーク
+Neurons and attention are made of this one sum.	ニューロンもアテンションも、この 1 つの計算でできています。
+Neurons in a layer	1 層のニューロン数
+Neurons side by side make a layer. Layers in a row make a network.	ニューロンを横に並べると層になり、層を順につなぐとネットワークになります。
+Never send passwords, health details or other people's secrets to a service you do not trust.	パスワード、健康の情報、人の秘密は、信頼できないサービスに決して送らないでください。
+New languages	新しい言語
+New to all of this? Start from zero.	どれも初めてですか？ゼロから始めましょう。
+New: a short film that shows what you can do here.	新着：ここでできることを紹介する短い動画です。
+Next lesson	次のレッスン
+Nice thought, but it is about the shape.	いい考えですが、これは形の話です。
+No	いいえ
+No AI tool was found on this computer. If you use Claude Code, Codex, Gemini CLI, Cursor, OpenCode, Antigravity, Muse Code, Qwen Code or GitHub Copilot CLI, install it and look again.	このコンピュータに AI ツールが見つかりませんでした。Claude Code、Codex、Gemini CLI、Cursor、OpenCode、Antigravity、Muse Code、Qwen Code、GitHub Copilot CLI のどれかを使っているなら、インストールしてからもう一度探してください。
+No attention at all: it keeps a running memory instead.	アテンションはまったくなし。代わりに、記憶を更新し続けます。
+No draw happened here: the next token was given by the prompt. These are the chances the model gave.	ここではくじを引いていません。次のトークンはプロンプトで決まっていました。これはモデルが付けた確率です。
+No lesson has these words. Try a simpler one, like token or loss.	この言葉を含むレッスンはありません。「トークン」や「損失」のような、もっと簡単な言葉を試してください。
+No model is.	いつも正しいモデルはありません。
+No, B is better	いいえ、B のほうが優秀
+No, always false	いいえ、いつもうそ
+No, it chooses	いいえ、選んで残す
+No, it is only a label	いいえ、ただの番号札です
+No, only the chosen few	いいえ、選ばれた数人だけ
+No, stage by stage	いいえ、少しずつ
+No, the average hides it	いいえ、平均が隠している
+Nobody	誰でもない
+Nobody assigns these jobs. They appear during training.	役割は誰も割り当てていません。訓練の中で自然に現れます。
+Nobody can know that.	それは誰にもわかりません。
+Nobody gave these points names. Can we find groups?	この点には、誰も名前を付けていません。グループは見つかるでしょうか？
+Nobody shows it the moves.	動きのお手本は、誰も見せていません。
+Noise	ノイズ
+Noise and picture are joined by a straight road.	ノイズと画像を、まっすぐな道で結びます。
+Not enough free disk space: this needs {} and {} is free.	ディスクの空きが足りません。必要なのは {}、空きは {} です。
+Not for the people in that group.	そのグループの人にとっては違います。
+Not found on this computer. Install it, then look again.	このコンピュータに見つかりません。インストールしてから、もう一度探してください。
+Not if it misses every rare case.	まれなケースを全部見逃すなら、違います。
+Not now	今はしない
+Not only text	テキストだけじゃない
+Not only text. Pictures, sound, graphs, biology, and more than a thousand algorithms.	テキストだけではありません。画像、音、グラフ、生物学、そして千を超えるアルゴリズムも。
+Not quite.	ちょっと違います。
+Not quite. {}	惜しい。{}
+Nothing	何も変わらない
+Nothing changes.	何も変わりません。
+Nothing found in this text.	このテキストでは何も見つかりませんでした。
+Nothing has been drawn yet for this position.	この位置では、まだ何も引いていません。
+Nothing here can be worked out as an equation yet.	ここには、まだ数式として計算できるものがありません。
+Nothing is lost and nothing is new: each of the two places takes what the other held.	何も失われず、何も増えません。2 つの位置が、互いに相手の値を受け取ります。
+Nothing is out of order: sorted	順番の乱れなし：並べ替え完了
+Nothing is trained.	訓練は何もしていません。
+Nothing is worked out here. Some values are taken over, the rest is left behind.	ここでは何も計算しません。いくつかの値を引き継ぎ、残りは置いていきます。
+Nothing leaves your computer	何もコンピュータの外に出ません
+Nothing new	新しいものはない
+Nothing to work out yet: run something first.	まだ計算するものがありません。先に何か実行してください。
+Nothing was heard in this recording.	この録音では何も聞こえませんでした。
+Now a value near 1 means an ordinary day. Each one is then rounded to one of a few thousand steps, the model's words.	これで 1 に近い値は「いつもの日」になります。その後、数千段階のどれかに丸めます。これがモデルの単語です。
+Now both sit around 0 with spread 1. Models do this between their layers too.	これで、どちらも 0 を中心に広がりが 1 になります。モデルも層の間で同じことをします。
+Now it bends only where it pays off, and the curve calms down.	すると、得になる所でだけ曲がり、曲線が落ち着きます。
+Now see it for real in {}.	今度は {} で本物を見てみましょう。
+Nowhere	どこにも届かない
+Number	数
+Numbers are brought back to a common size between steps.	ステップの間で、数をいつもの大きさに戻します。
+Numbers live on a line. Right is bigger; left of zero is negative.	数は 1 本の線の上に並びます。右ほど大きく、ゼロの左は負の数です。
+Numbers, big and small	大きな数、小さな数
+ONNX moves between programs. Old pickle files can hide code, so open only trusted ones.	ONNX はプログラムの間で受け渡せます。古い pickle ファイルはコードを隠せるので、信頼できるものだけを開きましょう。
+Odds of the next value	次の値の確率
+Of a whole line of values only the largest stays.	1 列に並んだ値のうち、最大のものだけが残ります。
+Of each small window only the largest value stays. The map gets smaller, and a pattern may move a little without being lost.	小さな窓ごとに、最大の値だけを残します。マップは小さくなり、パターンが少しずれても失われません。
+Off by {}	誤差 {}
+Off by {}: loss {}	誤差 {}：損失 {}
+Often a good prompt is enough.	良いプロンプトだけで足りることが多いです。
+Often it is right. You cannot tell from the tone.	正しいことも多いです。口調では見分けられません。
+On a separate map	別の地図の上
+One block has two parts: attention gathers, then a small network thinks it over.	1 つのブロックには 2 つの部分があります。アテンションが集め、小さなネットワークが考えます。
+One column counts rooms, another counts money. Their sizes do not compare.	ある列は部屋の数、別の列はお金。そのままでは大きさを比べられません。
+One column of the spectrogram: how loud each pitch is at this moment. A small network adds a correction to it.	スペクトログラムの 1 列で、この瞬間の音の高さごとの大きさを表します。小さなネットワークがそこに修正を加えます。
+One die: every number is equally likely.	サイコロ 1 個なら、どの目も同じくらい出ます。
+One dot sees {} × {} pixels	1 つの点が {} × {} ピクセルを見ています
+One fact, like size	広さなど、1 つの事実
+One flat	1 つの部屋
+One half moves the other	半分がもう半分を動かす
+One half reads the input, the other half writes the output.	半分が入力を読み、もう半分が出力を書きます。
+One head may follow the word before, another links names, another finds repeats.	すぐ前の言葉を追うヘッド、名前どうしを結ぶヘッド、くり返しを見つけるヘッドなどがあります。
+One is picked, added to the text, and everything runs again.	1 つを選んで文章に足し、また全体を動かします。
+One layer	1 つの層
+One layer of a model is mostly one big matrix times the numbers coming in.	モデルの 1 つの層は、ほとんどが、大きな行列と入ってくる数の掛け算です。
+One leaf: no question to ask	葉が 1 つだけ：質問はありません
+One lucky guess could turn it.	まぐれが 1 つあれば、ひっくり返ります。
+One matrix mixes the channels into the list the layer adds.	1 つの行列がチャネルを混ぜて、層が加えるリストにします。
+One measurement of the wave	波を 1 回測った値
+One model for 200 languages, in any direction.	200 の言語を、どの向きにも訳せる一つのモデル。
+One network reads pictures, another reads text, both onto one map.	1 つのネットワークが画像を、もう 1 つがテキストを読み、同じ地図の上に置きます。
+One neuron	1 つのニューロン
+One neuron: inputs times weights, added up	1 つのニューロン：入力に重みを掛けて、足し合わせる
+One new vector per dot	点ごとに新しいベクトル 1 つ
+One number per fact	事実ごとに 1 つの数
+One number per map	マップごとに 1 つの数
+One operation of the network: the numbers on the left go in, the ones on the right come out.	ネットワークの演算 1 つです。左の数が入り、右の数が出てきます。
+One pass instead of two is…	2 回が 1 回になると…
+One question	質問を 1 つ
+One sequence has not begun yet, so every letter so far stands against a gap.	片方の配列がまだ始まっていないので、ここまでの文字はすべてギャップと並びます。
+One simple step	簡単な手順 1 つ
+One small pattern	小さなパターン 1 つ
+One that is too flexible learns every wobble by heart. This is overfitting.	柔軟すぎるモデルは、細かな揺れまで丸暗記します。これが過学習です。
+One token after another	トークンを 1 つずつ
+One vote is not enough here.	ここでは 1 票では足りません。
+One way of looking is not enough. Models use many at once, called heads.	見方が 1 つでは足りません。モデルは一度にたくさんの見方をします。それがヘッドです。
+One wheel turns the next, which turns the next.	1 つの歯車が次を回し、それがまた次を回します。
+One word	1 つの単語
+One word at a time	一度に 1 語ずつ
+One word is hidden and the model guesses it.	言葉を 1 つ隠して、モデルが当てます。
+Only 1 in 100 is ill. So most alarms come from healthy people.	病気の人は 100 人に 1 人だけです。だから、陽性のほとんどは健康な人です。
+Only a name. Nothing is weighed.	名前だけです。重さは量りません。
+Only if you care about it.	それを気にする人の場合だけです。
+Only in English	英語だけはわかる
+Only in a very small graph.	とても小さなグラフの場合だけです。
+Only the chosen experts run. Their answers are added, each by its weight.	働くのは選ばれた専門家だけです。その答えに、それぞれの重みを掛けて足します。
+Only the number of heads is chosen.	人が選ぶのはヘッドの数だけです。
+Only the points	点だけ
+Only the sound.	使うのは音だけです。
+Only the {} best sound tokens may be drawn. Softmax makes their scores into chances, at a temperature of 1.	選ばれるのは、上位 {} 個の音のトークンだけです。Softmax が、温度 1 で点数を確率に変えます。
+Only those before	前の言葉だけ
+Only words at words	言葉が言葉を見るだけ
+Only {}% of the weights are trained	訓練するのは重みのわずか {}%
+Open a model, and it unfolds, layer after layer.	モデルを開くと、層が一枚ずつ広がっていきます。
+Open a synced side-by-side companion view (⌘\)	同期する分割表示を横に開く (⌘\)
+Open book	持ち込み可の試験
+Open it again	もう一度開ける
+Open or close the gates	ゲートを開け閉めする
+Open source	オープンソース
+Open your first model	最初のモデルを開く
+Opening Compare	「比較」を開いています
+Opening hours	営業時間
+Opens the copy on this computer and starts an example.	このコンピュータにあるコピーを開いて、例を始めます。
+Operation {} of {} · {}	演算 {} / {} · {}
+Or compare directions: the angle between two arrows. Its cosine is 1 when they point the same way.	または、向きを比べます。2 本の矢印の角度です。同じ向きなら、コサインは 1 です。
+Or paste an API key	または API キーを貼り付ける
+Or put on a headset, and stand inside it.	ヘッドセットを着ければ、モデルの中に立つこともできます。
+Orange	オレンジ
+Other kinds of AI	ほかの種類の AI
+Other ways to build a language model	言語モデルのほかの作り方
+Overfitting	過学習
+Overview shows what it is, how big it is and whether it fits your computer.	「概要」では、どんなモデルか、大きさはどれくらいか、コンピュータに収まるかがわかります。
+PCA finds the side with the widest shadow. Two such shadows make a map.	PCA は、影がいちばん広がる向きを見つけます。その影が 2 つあれば地図になります。
+Page 214.	214 ページです。
+Paint a larger map	もっと大きなマップを描く
+Painting	描く
+Pair both letters, or set one letter against a gap. Each way adds its price to a cell that is already filled in.	2 つの文字を組にするか、片方の文字をギャップと並べます。どの道も、すでに埋まったマスに自分の点数を足します。
+Pairs joined	つないだ組の数
+Pairs of numbers turn like clock hands, further for later tokens. That is how the head can tell near from far.	数の組が時計の針のように回ります。後ろのトークンほど大きく回るので、ヘッドは近いか遠いかを見分けられます。
+Parameters (billions)	パラメータ（10 億個）
+Paris.	パリです。
+Parts used	使った部品
+Passing the blame back	責任をさかのぼる
+People can prefer a wrong answer too.	人が間違った答えを好むこともあります。
+People talk to AI every day.	みんな毎日、AI と話しています。
+People, streets, molecules: many things are dots joined by lines. This is a graph.	人、道、分子。多くのものは、線で結ばれた点として表せます。これがグラフです。
+Perfect only on what it has already seen.	完璧なのは、すでに見たものについてだけです。
+Perhaps, but that is not why.	そうかもしれませんが、理由は別です。
+Person tower	人のタワー
+Person tower · layer {}	人のタワー · 層 {}
+Pick a first model	最初のモデルを選ぶ
+Pick a format.	形式を選んでみましょう。
+Pick a row and watch its point.	行を選んで、その点を見てみましょう。
+Pick a side	どちら側？
+Pick a word and see where it looks.	言葉を選んで、どこを見ているか確かめましょう。
+Pick one that is ready to use, or search all of Hugging Face. You can also paste owner/name or a link.	すぐ使えるものを選ぶか、Hugging Face 全体を検索できます。owner/name やリンクを貼り付けることもできます。
+Pick out the places that are needed	必要な場所を取り出す
+Picture the loss as a landscape. High is bad, low is good.	損失を地形だと思ってください。高い所は悪く、低い所は良い所です。
+Pictures	画像
+Pictures as numbers	画像は数でできている
+Pieces are easier to compare	短いほうが比べやすいから
+Pieces with numbers	番号の付いたかけら
+Place	位置
+Place a few centres. Each point joins the closest one, then each centre moves to its middle.	中心をいくつか置きます。点はいちばん近い中心に集まり、中心はその真ん中に動きます。
+Place {}: {}	位置 {}：{}
+Places where light changes	明るさが変わる所
+Places {} and {} trade values	位置 {} と {} の値を入れ替える
+Play a game	ゲームをする
+Please stay a little.	もう少しいてください。
+Points near the border are the hard ones.	境界の近くにある点が、難しい点です。
+Policy network · layer {}	方策ネットワーク · 層 {}
+Policy network · output	方策ネットワーク · 出力
+Polish the sound picture	音の絵を磨く
+Positive values pass; negative ones are kept, but made much smaller.	正の値はそのまま通ります。負の値も残りますが、ずっと小さくなります。
+Positive values pass; negative ones level off smoothly.	正の値はそのまま通り、負の値はなめらかに頭打ちになります。
+Positive, neutral or negative? Trained on short posts.	前向き、中立、後ろ向き？短い投稿で学習しました。
+Power of ten	10 の何乗か
+Precision asks: of all alarms, how many were real?	適合率（精度）は、鳴った警報のうち本物がどれだけあったかを表します。
+Precision {} · recall {}	適合率 {} · 再現率 {}
+Predict from a table	表から予測する
+Predict the future	未来を予測する
+Prepare the message	メッセージを用意する
+Press Explain this	「これを説明」を押す
+Press Run. Then the numbers of every step are shown here.	「実行」を押してください。各ステップの数がここに表示されます。
+Pretend it is fair, and look at what luck alone would give.	公平なコインだと仮定して、偶然だけなら何が起きるかを見ます。
+Pretty, but not binding.	きれいでも、約束にはなりません。
+Price of big weights	大きな重みの代金
+Principal component analysis looks for a direction that the table of correlations only makes longer, without turning it. Here the two columns are standardised first.	主成分分析は、相関の表を掛けても、向きが変わらず長さだけが変わる方向を探します。ここでは先に 2 つの列を標準化しています。
+Projection: a shadow of data	射影：データの影
+Proteins and DNA	タンパク質と DNA
+Proteins can talk	タンパク質は話せるから
+Put every value on the same scale	すべての値のものさしをそろえる
+Put the heads together	ヘッドをまとめる
+Put the two together	2 つを合わせる
+Puts search results in order, best answer first.	検索結果を、良い答えから順に並べます。
+Quality matters more than speed	速さより質が大事
+Quantisation keeps fewer steps on the ruler, so each number takes less space.	量子化は、ものさしの目盛りを減らします。すると、1 つの数が場所を取らなくなります。
+Question	質問
+Questions	問題数
+Quiet village	静かな村
+Quite a lot, in fact.	実は、大きく変わります。
+Raise e to each score. Now all are positive, and gaps grow.	e を点数の数だけ累乗します。すると全部が正の数になり、差が広がります。
+Raise the message to the public key and keep only the remainder. Anyone can do this.	メッセージを公開鍵の回数だけ累乗し、余りだけを残します。これは誰にでもできます。
+Raise the price of big weights.	大きな重みの代金を上げてみましょう。
+Raise the public base to the secret key and keep only the remainder.	公開された底を秘密鍵の回数だけ累乗し、余りだけを残します。
+Raise to a power	累乗する
+Raising the locked message to the secret key brings the message back.	鍵のかかったメッセージを秘密鍵の回数だけ累乗すると、元のメッセージに戻ります。
+Random number	乱数
+Rarely used in the same way.	同じ使い方をすることは、めったにありません。
+Rates a wine from its chemistry, with a scikit-learn model.	成分からワインを採点します。scikit-learnのモデルです。
+Read text aloud	文章を読み上げる
+Read the memory	記憶を読む
+Read the model card: what it is for, how it was tested, where it fails.	モデルカードを読みましょう。何のためのモデルか、どう試験したか、何が苦手かがわかります。
+Reading a library	図書館を読みつくす
+Reading both models	両方のモデルを読み取り中
+Reading life's letters	生命の文字を読む
+Reading the history	履歴を読む
+Reading the past	過去を読む
+Reading the prompt	プロンプトを読む
+Reads DNA from hundreds of species.	数百種の生き物の DNA を読みます。
+Reads DNA six letters at a time.	DNAを6文字ずつ読みます。
+Reads a photo as a row of tiles, the way a chat model reads words.	チャットモデルが言葉を読むように、写真をタイルの列として読みます。
+Reads a protein as a sentence of amino acids. Very small.	タンパク質を、アミノ酸でできた文として読みます。とても小さなモデルです。
+Reads a small handwritten digit, with a scikit-learn model.	手書きの小さな数字を1つ読み取ります。scikit-learnのモデルです。
+Reads one word at a time, like the older recurrent networks.	昔の再帰型ネットワークのように、1 語ずつ読みます。
+Reads photos, signs and documents. Needs plenty of memory.	写真、看板、書類を読み取ります。メモリがたくさん必要です。
+Reads placed on {}	{} に貼り付いたリード
+Reads the model from Hugging Face while it runs and starts an example. Nothing is saved as a download.	Hugging Face からモデルを読みながら動かし、例を始めます。ダウンロードとしては保存されません。
+Ready answers	できあがった答え
+Ready models	すぐ使えるモデル
+Ready models for this page	このページですぐ使えるモデル
+Ready to use	すぐ使えます
+Real data is never that tidy.	本物のデータは、そんなにきれいに並びません。
+Real numbers from the model Qwen2.5 1.5B	Qwen2.5 1.5B モデルの本物の数値
+Rebuild the picture from a few layers.	数枚の層から、絵を組み立て直してみましょう。
+Recall	再現率
+Recall asks: of all fires, how many were found? Raising one often lowers the other.	再現率は、火事のうちどれだけ見つけたかを表します。片方を上げると、もう片方はよく下がります。
+Recognise a picture	画像を見分ける
+Recognise a sound	音を聞き分ける
+Red	赤
+Rename it	名前を変える
+Repeats a part	一部をくり返す
+Residue	残基
+Returns	返品
+Reward after {} choices: {} and {}	{} 回選んだ後の報酬：{} と {}
+Rewards	報酬
+Right for the large group {}, for the small one {}	正解の割合：大きいグループ {}、小さいグループ {}
+Right how often?	どれくらい正解する？
+Right, then it settles.	正解です。そうすれば落ち着きます。
+Right. Ask a few hundred more.	正解です。あと数百問は聞いてみましょう。
+Right. Billions of learned numbers, neatly sorted.	正解です。学習した何十億もの数が、きちんと並んでいます。
+Right. Meaning comes later, from learning.	正解です。意味はあとから、学習で生まれます。
+Right. Small gaps, good guesses.	正解です。差が小さければ、良い予想になります。
+Right. The groups come out of the data.	正解です。グループはデータから浮かび上がります。
+Right. {}	正解です。{}
+Right: 100 × 100 × 3.	正解です。100 × 100 × 3 です。
+Robot romance	ロボットの恋
+Rounding	丸める
+Rounding the numbers makes the file smaller.	数を丸めると、ファイルは小さくなります。
+Rounds	回数
+Row {} of the triangle	三角形の {} 行目
+Row {}, column {}: {}	行 {}、列 {}：{}
+Rows of one table meet columns of the other. Matching numbers are multiplied and added: a big result means the two are alike.	一方の表の行と、もう一方の表の列が出会います。対応する数を掛けて足すと、よく似ているほど大きな結果になります。
+Rules or examples	ルールか、例か
+Run it at home or online, and see what leaves.	手元とオンラインで動かして、何が外に出るか見ましょう。
+Run it on this computer instead	代わりにこのコンピュータで実行
+Run it yourself	自分で動かす
+Run on Hugging Face	Hugging Face で実行
+Run something first: its calculation appears here	先に何か実行してください。計算がここに現れます
+Run the model	モデルを動かす
+Run the model and show where it decides	モデルを動かして、どこで決めているかを見せる
+Run the open model on a short sentence and explain what happens inside it.	開いているモデルに短い文を入れて動かし、中で何が起きているか説明してください。
+Run {}	{} を実行
+Run {} on Hugging Face	{} を Hugging Face で実行
+Running here, but it has no model yet.	動いていますが、まだモデルがありません。
+SVD splits any table into simple layers, strongest first. A few layers often say nearly everything.	SVD は、どんな表も単純な層に分け、強いものから並べます。数枚の層だけで、ほとんどを表せることもよくあります。
+Sales, weather, heartbeats: numbers over time are a time series.	売上、天気、心拍。時間とともに変わる数の並びが時系列です。
+Same numbers in, what comes out?	同じ数を入れると、何が出てくる？
+Sampling: a fair draw	サンプリング：公平なくじ引き
+Saves {} on this computer, so it opens without the internet.	{} をこのコンピュータに保存し、インターネットなしでも開けるようにします。
+Say what is remembered	覚えていることを伝える
+Say who it should be, what you want, and in what form. An example helps a lot.	どんな役になってほしいか、何が欲しいか、どんな形かを伝えます。例があるとぐっと良くなります。
+Says whether an Arabic sentence sounds positive or negative.	アラビア語の文が前向きか後ろ向きかを答えます。
+Says whether an English sentence sounds positive or negative.	英語の文が前向きか後ろ向きかを判定します。
+Says which language a text is written in.	文章が何語で書かれているかを答えます。
+Scale one by the other	一方でもう一方の大きさを変える
+Scan it first, or ask for safetensors	先にスキャンするか、safetensors をもらう
+Scan {}	スキャン {}
+Score every possible next token	次に来そうなトークンすべてに点数を付ける
+Score every word it knows	知っている単語すべてに点数を付ける
+Score of A	A の点数
+Score ± {} points: A is better	点数 ± {} ポイント：A のほうが優秀
+Score ± {} points: too close to call	点数 ± {} ポイント：差が小さく決められません
+Scores how well any words you type describe a photo.	入力した言葉が写真にどれだけ合うかを採点します。
+Scores how well any words you type describe a sound.	入力した言葉が音にどれだけ合うかを採点します。
+Screens are small	画面が小さいから
+Search and recommendations sort things by this number.	検索もおすすめも、この数で並べ替えています。
+Search by meaning	意味で検索
+Search the lessons	レッスンを検索
+Searching the web	ウェブで検索すること
+Second ratio	2 つ目の比率
+See it for real	本物を見る
+See the maths move. Real numbers go into the equation, and the answer comes out.	数式が動くところを見てください。本物の数が式に入り、答えが出てきます。
+Seen from above, the error is a landscape. Rings mark equal height.	上から見ると、誤差は地形のようです。輪は同じ高さを示します。
+Set how daring it is	どれだけ大胆にするか決める
+Set the layers and the width. See the size of the model.	層の数と幅を決めて、モデルの大きさを見ましょう。
+Set the weather and follow the path.	天気を決めて、道をたどってみましょう。
+Set your taste.	好みを設定してみましょう。
+Seven	七
+Several heads look at the same words, each for something different.	いくつものヘッドが同じ言葉を見て、それぞれ違うものを探します。
+Several services have keys like this. Choose the one it is from, or it will not be kept.	この形のキーを使うサービスはいくつかあります。発行元を選ばないと保存されません。
+Shape the curve.	曲線の形を変えてみましょう。
+Shapes of chance	偶然の形
+Share of the small group	小さいグループの割合
+Sharpen the difference	差をはっきりさせる
+Shift	ずらす
+Shift and stretch the numbers. See what stays.	数をずらしたり伸ばしたりして、何が変わらないか見ましょう。
+Shops and film sites guess what you like.	お店や映画サイトは、あなたの好みを予想します。
+Short animated lessons for complete beginners, with voice	まったくの初心者のための、声つきの短いアニメーションレッスン
+Short lessons with moving pictures explain one small idea at a time.	動く絵のついた短いレッスンで、小さな考え方を一つずつ説明します。
+Shorten a text	文章を短くする
+Shorter numbers	数を短くする
+Show all lessons	すべてのレッスンを表示
+Show captions	字幕を表示
+Show less	表示を減らす
+Show the running equations	動いている数式を表示
+Shrink what is below zero	ゼロより小さいものを縮める
+Sideways	横向き
+Sigmoid squeezes everything between 0 and 1. ReLU cuts off what is negative.	シグモイドは、すべてを 0 と 1 の間に押し込めます。ReLU は負の部分を切り落とします。
+Similar letters, very different meaning.	字は似ていますが、意味はまったく違います。
+Similarities are close to each other. A learned factor stretches the differences.	類似度はどれも近い値です。学習した倍率で差を引き伸ばします。
+Single pixels	1 つずつのピクセル
+Sixes: {} of {} = {} (1/6 is {})	6 の目：{2} 回中 {1} 回 = {3}（1/6 は {4}）
+Size is not the point.	大きさは関係ありません。
+Size is parameters times bytes for each. Seven billion at two bytes is 14 gigabytes.	大きさは、パラメータの数 × 1 つあたりのバイト数です。70 億個で 2 バイトずつなら 14 ギガバイトです。
+Skip	スキップ
+Slide a small filter	小さなフィルターを滑らせる
+Slide down the tangent	接線を滑り降りる
+Slide the lower text into place.	下の文字列を滑らせて、ぴったり合わせましょう。
+Slide the window.	窓を滑らせてみましょう。
+Slope	傾き
+Slope here: {}	ここの傾き：{}
+Slow it down, stop, and click anything that looks odd.	ゆっくりにしたり止めたりして、気になる所をクリックしてみましょう。
+Slow the model down.	モデルをゆっくり動かしてみましょう。
+Slowly it learns which moves lead to reward, even many steps later.	少しずつ、どの動きが報酬につながるかを学びます。何手も先の報酬でもです。
+Small and quick, with better answers than its little sister.	小さくて速く、ひと回り小さい仲間より良い答えを返します。
+Smaller steps	歩幅を小さくする
+So count four boxes: ill or healthy, found or missed.	そこで、4 つの箱で数えます。病気か健康か、見つけたか見逃したか。
+So each neuron bends its result. ReLU is the simplest bend: below zero becomes zero.	そこで、ニューロンは結果を曲げます。いちばん単純なのが ReLU で、0 より小さい値を 0 にします。
+So it studies good conversations. Then people compare two answers and choose the better.	そこで、良い会話を学びます。次に、人が 2 つの答えを比べて良いほうを選びます。
+So test every group on its own, not only the average.	だから平均だけでなく、グループごとに試験しましょう。
+So we add a price for big weights.	そこで、大きな重みに代金を付けます。
+Softmax makes every score positive and makes them add up to 100%. The largest score gets the largest share.	Softmax は、すべての点数を正の数にし、合計を 100% にします。いちばん高い点数が、いちばん大きな割合をもらいます。
+Softmax makes the scores into chances that add up to 100%.	Softmax は、点数を合計 100% の確率に変えます。
+Softmax makes the scores into shares that add up to 100%. A large share means: this is what matters for the next word.	Softmax は、点数を合計 100% の割合に変えます。割合が大きければ、次の単語にとって大事な所だということです。
+Softmax turns the router's scores into percentages.	Softmax は、ルーターの点数をパーセントに変えます。
+Softmax turns the scores into percentages that add up to 100%. The best match gets the largest share of attention.	Softmax は、点数を合計 100% のパーセントに変えます。最もよく合うものが、アテンションの最大の割合をもらいます。
+Softmax: scores to chances	Softmax：点数を確率に
+Solve the circle with one person fewer, then turn its answer on by the count. Starting from one person, this climbs up to the full circle.	1 人少ない輪を先に解き、その答えを数える数だけ進めます。1 人の輪から始めて、全員の輪まで登っていきます。
+Some AI learns like a puppy. It tries something and gets a reward, or not.	子犬のように学ぶ AI もあります。何かを試し、ごほうびをもらえたり、もらえなかったりします。
+Some cells were read more deeply than others. Dividing by the cell's total and multiplying by ten thousand puts all cells on the same footing.	細胞によって、読み取った量が違います。細胞の合計で割って 1 万を掛けると、どの細胞も同じ条件になります。
+Some coordinates stay as they are. A small network looks at them and says how much to stretch and move the others. This can be undone exactly.	座標の一部はそのままです。小さなネットワークがそれを見て、残りをどれだけ伸ばして動かすかを決めます。これは正確に元に戻せます。
+Some models compare twice per step, others learned to need one pass.	ステップごとに 2 回動かして比べるモデルもあれば、1 回で済むように学んだモデルもあります。
+Some models read one step at a time and carry a memory.	一度に 1 ステップずつ読み、記憶を持ち運ぶモデルもあります。
+Some people rate high, some items are liked by all. These fixed numbers are added at the end.	高い点を付けがちな人もいれば、誰からも好かれるアイテムもあります。こうした決まった数を最後に足します。
+Some questions ask which kind: spam or not, cat or dog. This is classification.	どの種類かを聞く問題もあります。迷惑メールかどうか、猫か犬か。これが分類です。
+Some steps decide what runs next while the model works.	モデルが動いている間に、次に何を動かすかを決めるステップもあります。
+Someone always must.	必ず誰かが責任を持ちます。
+Sometimes nobody gives the right answers. There are only points.	正解を誰も教えてくれないこともあります。あるのは点だけです。
+Sorry, I do not know.	すみません、わかりません。
+Sound	音
+Sound as numbers	音は数でできている
+Sound becomes a picture: time across, pitch upwards.	音は絵になります。横が時間、縦が音の高さです。
+Sound can be written as rows of whole numbers.	音は、整数の列を何段か並べて書き表せます。
+Sound is air moving back and forth. Drawn over time it is a wave.	音は、空気が行ったり来たりする動きです。時間に沿って描くと波になります。
+Space battle	宇宙の戦い
+Space for each	1 つあたりの大きさ
+Speaking goes the other way: words, then the sound picture, then the wave.	話すときは逆です。言葉から音の絵、そして波へと進みます。
+Speaks Arabic. It needs the vowel marks to sound right.	アラビア語を話します。正しく読むには母音記号が必要です。
+Speaks English in a voice you choose.	選んだ声で英語を話します。
+Speaks English.	英語を話します。
+Speaks French.	フランス語を話します。
+Speaks German.	ドイツ語を話します。
+Speaks Hindi.	ヒンディー語を話します。
+Speaks Spanish.	スペイン語を話します。
+Split 1,000 examples.	1,000 個の例を分けてみましょう。
+Split the problem at every place: the ways for the left part times the ways for the right part, all added up.	問題をすべての場所で分けます。左側の方法の数と右側の方法の数を掛けて、全部足します。
+Spread the scores apart	点数の差を広げる
+Square the gap: twice as far off costs four times as much.	差を 2 乗します。2 倍外れると、損は 4 倍になります。
+Squash on a curve	曲線で押し込める
+Squeeze between 0 and 1	0 と 1 の間に収める
+Squeeze the data through a narrow gap and only what matters fits.	データを狭いすき間に通すと、大事なものだけが残ります。
+Stack dozens of these blocks and you have a transformer, the engine of today's AI.	このブロックを何十個も重ねたものが、今の AI のエンジン、Transformer です。
+Staff party	社員パーティー
+Stand inside it	中に立つ
+Start From Zero	ゼロから始める
+Start again here	ここから新しく始める
+Start at the end and walk back. Each step asks: how much did you add to the mistake?	終わりから逆にたどります。各段階で「間違いをどれだけ増やした？」と聞いていきます。
+Start from pure noise, take the noise away step by step, and a new picture appears.	ノイズだけの状態から少しずつノイズを取り除くと、新しい絵が現れます。
+Start from random numbers	乱数から始める
+Start from the base value	基準の値から始める
+Start from zero	ゼロから始める
+Start from zero: plain words, small steps, no course needed first	ゼロから始める：やさしい言葉で少しずつ。予備知識はいりません
+Start here	ここから始める
+Stay silent below	これ未満なら黙る
+Stays the same size	同じ大きさのまま
+Step inside	中に入ってみよう
+Step size	歩幅
+Step {} of the episode	エピソードのステップ {}
+Step {} · codebook 1	ステップ {} · コードブック 1
+Steps too small take forever. Steps too big jump over the valley.	歩幅が小さすぎると、いつまでも着きません。大きすぎると、谷を飛び越えます。
+Stretch	伸ばす
+Stretch and move one part	一部を伸ばして動かす
+Strong answers for its size. Needs a computer with plenty of memory.	大きさのわりに優れた答え。メモリに余裕のあるコンピュータが必要です。
+Subtract the positions along each axis, square, add, take the root. One ångström is a ten-billionth of a metre.	軸ごとに位置の差を取り、2 乗して足し、平方根を取ります。1 オングストロームは 100 億分の 1 メートルです。
+Sums alone can only make straight lines, however many you stack.	足し算だけでは、いくつ重ねても直線しか作れません。
+Sure, but wrong	自信満々の間違い
+Surely	もちろん
+Swap that list and you get…	そのリストを取り替えると？
+Switch between three heads.	3 つのヘッドを切り替えてみましょう。
+System: you are a kind teacher. Keep it short.	システム：あなたは優しい先生です。短く答えてください。
+Table cell, row {} column {}	表のマス、行 {} 列 {}
+Take a picture and add noise until nothing is left.	絵を用意して、何も見えなくなるまでノイズを加えます。
+Take a small set of weights and lay it over the numbers.	少しの重みを用意して、数の並びに重ねます。
+Take a small step across, see how much it goes up, and divide.	横に小さく一歩進み、どれだけ上がったかを見て、割り算します。
+Take away the average and divide by the spread. Zero is ordinary; beyond two either way is rare in a bell-shaped column. Models learn better from values like these.	平均を引いて、広がりで割ります。ゼロならふつうです。釣り鐘形の列では、どちらかに 2 を超えると珍しい値です。モデルはこうした値からのほうがよく学べます。
+Take away the mean, then divide by the spread.	平均を引いて、広がりで割ります。
+Take each distance from the average, square it so that both sides count, and average the squares.	平均からの差をそれぞれ 2 乗して、どちら側のずれも数に入れます。そして 2 乗の平均を取ります。
+Take off the average and divide by the spread of this group, then stretch and shift by two learned numbers.	このグループの平均を引き、広がりで割ります。それから、学習した 2 つの数で伸ばしてずらします。
+Take off the average and divide by the usual spread, both remembered from training, then stretch and shift by two learned numbers.	訓練のときから覚えている平均を引き、ふだんの広がりで割ります。それから、学習した 2 つの数で伸ばしてずらします。
+Take off the usual value and divide by the usual spread, both measured during training.	ふだんの値を引き、ふだんの広がりで割ります。どちらも訓練中に測ったものです。
+Take one small step	小さく一歩進む
+Take row {} away from row {}	行 {2} から行 {1} を引く
+Take the average of the neighbours: each one counts the same.	隣の平均を取ります。どの隣も同じ重みです。
+Take the average off, then divide by the typical size, so the next step always gets numbers of the same scale.	平均を引き、ふだんの大きさで割ります。次のステップは、いつも同じものさしの数を受け取れます。
+Take the best one	最も良いものを選ぶ
+Take the best, drop repeats and blanks	最も良いものを選び、くり返しと空白を消す
+Take the best: {}	最も良いものを選ぶ：{}
+Take the difference	差を取る
+Take the difference in every column and add up its squares, or its sizes. A small distance means that the two rows are alike.	列ごとに差を取り、その 2 乗、または大きさを足します。距離が小さければ、2 つの行は似ています。
+Take what was found	見つけたものを受け取る
+Tame the large values	大きな値を落ち着かせる
+Taste meets item	好みとアイテムの出会い
+Tea	お茶
+Teach me from zero	ゼロから教えて
+Teach you AI from zero, one small step at a time	AI をゼロから、少しずつ教える
+Temperature changes the chances. Low makes the favourite stronger.	温度は確率を変えます。低くすると、本命がさらに強くなります。
+Testing {}	{} をテスト中
+Text as numbers	文章は数でできている
+Text in pieces	テキストを切り分ける
+Text read (trillion tokens)	読んだテキスト（兆トークン）
+Thank you for the book, Mona.	モナさん、本をありがとう。
+Thanks!	ありがとう！
+That adds noise instead.	かえってノイズが増えます。
+That asks for a number, not a kind.	それは種類ではなく、数を聞いています。
+That comes later.	それはあとで学びます。
+That is a column.	それは列です。
+That is a language model.	それは言語モデルです。
+That is a normal program. AI skips this step.	それはふつうのプログラムです。AI にこの手順はありません。
+That is a whole story. Go on, or start again.	お話が 1 つできました。続けるか、最初からやり直しましょう。
+That is about the app.	それはアプリについての情報です。
+That is classification.	それは分類です。
+That is for your own notes.	それは自分のメモを書く所です。
+That is in your menu bar.	それはメニューバーにあります。
+That is only one side.	それは 1 辺だけです。
+That is quantisation.	それは量子化です。
+That is the guess, going forward.	それは予想するときの、前向きの流れです。
+That is the pixels. Each one holds three numbers.	それはピクセルの数です。1 つのピクセルに数が 3 つあります。
+That is where it begins.	それは出発点です。
+That makes the jumps worse.	もっと激しく跳ねてしまいます。
+That one finds groups.	それはグループを見つける方法です。
+That stays too.	それも変わりません。
+That would be one byte each.	それは 1 つ 1 バイトの場合です。
+That would be two bytes each.	それは 1 つ 2 バイトの場合です。
+That would ignore the points between.	それでは、間の点を無視してしまいます。
+The	その
+The 3-D world lets you fly through its layers. With a headset you can stand inside.	3D の世界では、層の間を飛び回れます。ヘッドセットがあれば、中に立つこともできます。
+The A/B test needs a provider with an API, because command-line tools do not report comparable numbers. Choose one in Settings › Assistant, or use the open model.	コマンドラインツールは比較できる数値を返さないため、A/B テストには API のあるプロバイダーが必要です。設定 › アシスタント で選ぶか、開いているモデルを使ってください。
+The AI	AI
+The API key could not be stored. Add it in Settings → Assistant.	API キーを保存できませんでした。設定 → アシスタント で追加してください。
+The action with the largest number is done in the world.	いちばん大きな数の行動が、実際に世界で行われます。
+The agent sees where it is, acts, and gets points.	エージェントは、自分の状況を見て、行動し、点数をもらいます。
+The alphabet	五十音順
+The answer	答え
+The answer is 1 for yes and 0 for no.	答えは、「はい」なら 1、「いいえ」なら 0 です。
+The answer is not the value but its place in the list, counted from 0.	答えは値そのものではなく、リストの中での位置です。0 から数えます。
+The answer sounds very confident. Is it true?	とても自信ありげな答えです。本当でしょうか？
+The app works without it. You can connect any time from the assistant's panel.	アプリはこれがなくても使えます。アシスタントのパネルから、いつでも接続できます。
+The assistant explains every screen and works the app for you. It needs an AI to answer: use one you already have.	アシスタントはどの画面も説明し、代わりにアプリを操作します。答えるには AI が必要です。すでに使っているものを選んでください。
+The average	平均
+The average is 95%, one group gets 60%. Fine?	平均は 95%、でもあるグループは 60%。これでいい？
+The average mass over charge, where tall peaks count more.	質量電荷比の平均です。高いピークほど重く数えます。
+The average of all heads of the last layer. The scores behind it are not kept.	最後の層のすべてのヘッドの平均です。もとになった点数は記録されていません。
+The average over all layers and heads, from the run.	実行時の、すべての層とヘッドの平均です。
+The average size of the past values. Dividing by it lets one model read sales, degrees or watts.	過去の値の平均の大きさです。これで割ると、1 つのモデルで売上も気温もワットも読めます。
+The average surprise of a label, in bits. Zero means only one label; {} would mean that all {} are equally common.	ラベル 1 つあたりの驚きの平均で、単位はビットです。ゼロならラベルは 1 種類だけ、{} なら {} 種類すべてが同じ数だけあります。
+The average way down	下りる道の平均
+The battery	バッテリー
+The best habit there is.	何よりも良い習慣です。
+The best letter of every moment is written down. The same letter twice in a row counts once, and blanks vanish.	瞬間ごとに、最も良い文字を書き留めます。同じ文字が続けば 1 つと数え、空白は消えます。
+The best of three ways to line up	そろえ方 3 通りのうち最も良いもの
+The best of three ways, or a fresh start	3 通りのうち最も良いもの、または新しく始める
+The best stretch ending here either continues the one before, or starts afresh with this value alone, whichever is larger.	ここで終わる最良の区間は、前の区間を続けるか、この値だけで新しく始めるかの、大きいほうです。
+The best way to line up both beginnings: put the two letters together, or leave a gap in one of them. The highest score wins.	両方の先頭部分をいちばんうまくそろえる方法です。2 つの文字を並べるか、片方にすき間を入れます。点数の高いものを選びます。
+The cell at column {}, row {} comes to life	列 {}、行 {} のセルが生まれる
+The cell at column {}, row {} dies	列 {}、行 {} のセルが死ぬ
+The cell holds the best score of any alignment of the two beginnings. Filling every cell this way tries all alignments without listing them.	このマスには、2 つの先頭部分のそろえ方のうち最高の点数が入ります。こうしてすべてのマスを埋めれば、並べ上げなくても、あらゆるそろえ方を試したことになります。
+The chain rule	連鎖律
+The chance makes the difference.	確率の違いで差が出ます。
+The chance of each next token	次のトークンごとの確率
+The change at {} position {}	{} の位置 {} の変化
+The cheapest of three edits	3 つの編集のうち最も安いもの
+The classic: says what is in a photo, and you can watch every layer.	定番のモデル。写真に何が写っているかを答え、すべての層を観察できます。
+The colours	色
+The column holds logarithms, because ears hear in ratios. Ten to the power of each number is the loudness of that pitch.	この列に入っているのは対数です。耳は比で聞いているからです。10 をそれぞれの数だけ累乗すると、その高さの音の大きさになります。
+The computer	コンピュータ
+The computer stays the same.	コンピュータは同じままです。
+The corner of the table and this sum must agree, and here they do.	表の隅の値とこの合計は一致するはずです。ここでも一致しています。
+The curve crosses zero somewhere between the two ends. Look at the middle, and keep the half in which the sign changes.	曲線は、両端の間のどこかでゼロを横切ります。真ん中を見て、符号が変わる側の半分を残します。
+The curve is highest in the middle, so options near the strike react most.	曲線は真ん中がいちばん高いので、権利行使価格に近いオプションほど強く反応します。
+The data is gone once training ends.	訓練が終わると、データは残りません。
+The decoder	デコーダ
+The decoder asks a question, the query. Every place in the source offers a key. Where the two agree, the score is high.	デコーダは質問（クエリ）を出し、入力のどの場所もキーを差し出します。2 つが合う所ほど、点数が高くなります。
+The deep path · layer {}	深い道 · 層 {}
+The deepest of its {} nodes is {} steps down. A tree kept in balance keeps both numbers small.	{} 個のノードのうち、いちばん深いものは {} 段下にあります。つり合いの取れた木なら、どちらの数も小さく保てます。
+The derivative says how steep a curve is at one point.	微分は、曲線のある点での傾きの急さを表します。
+The difference points towards the cat. Follow it a bit further than needed.	2 つの差が、猫のほうを指します。その方向へ、必要より少し先まで進みます。
+The direction with the most spread	最も広がっている方向
+The distance is counted in typical swings up to the end date. Above zero, the option is more likely than not to pay.	距離は、満期日までの普通の揺れ幅を単位に数えます。ゼロより上なら、利益が出る可能性のほうが高いということです。
+The dot product of question and label is the score. Softmax makes shares of the scores.	質問と札の内積が点数です。Softmax が点数を割合に変えます。
+The encoder	エンコーダ
+The equation says how fast the value changes at this moment. Pretend that speed stays the same for one small step.	この瞬間に値がどれだけ速く変わるかは、方程式が教えてくれます。小さな一歩の間、その速さが変わらないとみなします。
+The equations appear when the run is done.	実行が終わると、数式が現れます。
+The famous one: guesses the missing word in a sentence.	あの有名なモデル。文の抜けた単語を当てます。
+The feed-forward block has {} small detectors. Each one adds up the token's numbers with its own weights.	フィードフォワードブロックには、小さな検出器が {} 個あります。それぞれが、自分の重みでトークンの数を足し合わせます。
+The fewest edits that turn one beginning into the other. The last edit removed a letter, added one, or changed one; the cheapest wins. Equal letters cost nothing.	一方の先頭部分をもう一方に変える、最も少ない編集の回数です。最後の編集は、文字の削除、追加、変更のどれかで、いちばん安いものを選びます。同じ文字なら手間はかかりません。
+The file	ファイル
+The file is about {} GB	ファイルは約 {} GB です
+The file turns the scores into its final numbers with a rule of its own.	このファイルは、独自のルールで点数を最後の数に変えます。
+The finished alignment	完成したアラインメント
+The finished table, one sum per row. Choose a row to see its entries.	完成した表と、行ごとの合計です。行を選ぶと、その要素が見られます。
+The first cell	最初の細胞
+The first group has {} points. Its centre moves to their average, across and up.	最初のグループには点が {} 個あります。中心は、横と縦の平均の位置に動きます。
+The first layer finds edges. The next one joins them into corners and curves.	最初の層は輪郭を見つけます。次の層は、それを角や曲線につなぎます。
+The first list is divided by the second, place by place.	1 つ目のリストを 2 つ目で、同じ位置どうしで割ります。
+The first side hides its secret	1 人目が自分の秘密を隠す
+The first side makes the key	1 人目が鍵を作る
+The first value is multiplied by itself as often as the second one says.	1 つ目の値を、2 つ目の値の回数だけ掛け合わせます。
+The first values are multiplied by what was just worked out. This makes combinations, such as this person and this genre.	最初の値に、今計算したばかりの値を掛けます。「この人とこのジャンル」のような組み合わせが生まれます。
+The furthest leaf	最も遠い葉
+The gradient points straight uphill. So step the other way.	勾配は、まっすぐ上り坂を指します。だから逆に進みます。
+The guess	予測
+The guess is one value the model gives back.	予測は、モデルが返す 1 つの値です。
+The head turns the token into a question: what should I look for in the text so far? Each number of the question is a weighted sum of the token's numbers.	ヘッドはトークンを質問に変えます。「ここまでのテキストで何を探せばいい？」質問のそれぞれの数は、トークンの数の重み付き和です。
+The height of the bell curve there	その位置での釣り鐘曲線の高さ
+The history became one vector. Multiply it pairwise by the item's vector and add up.	履歴は 1 つのベクトルになりました。アイテムのベクトルと組ごとに掛けて、足し合わせます。
+The ideas behind what you see	見えているものの裏にある考え方
+The input is wrong	入力が間違っている
+The knobs turn a little to shrink the error, and the loop starts again.	誤差が減るように、つまみを少し回します。そしてまた最初からです。
+The language of life	生命の言葉
+The last details	最後の仕上げ
+The last layer gives one score to every letter it knows, and to a blank that means nothing new. Softmax makes them into chances.	最後の層は、知っているすべての文字と、「新しいものはない」を表す空白に、それぞれ点数を付けます。Softmax がそれを確率に変えます。
+The last wheel turns {} times as fast	最後の歯車は {} 倍の速さで回ります
+The layer does not replace the list, it adds to it. What was there before is still there.	層はリストを置き換えず、足すだけです。前にあったものはそのまま残っています。
+The length of every line on the picture, added together.	図にあるすべての線の長さを足し合わせます。
+The length of the film	映画の長さ
+The letters	文字
+The licence	ライセンス
+The likeliest words are shown; all the others together are one last term under the line.	最もありそうな単語を表示しています。ほかの単語はすべて、分母の最後の 1 項にまとめてあります。
+The list at the side leads to every tool. Simple mode shows only the main ones.	横の一覧から、すべてのツールに行けます。シンプルモードでは主なものだけが並びます。
+The list could not be read: {}	一覧を読み取れませんでした：{}
+The list leaves layer {} with both additions in it.	リストは、両方の分が加わって層 {} を出ていきます。
+The logarithm turns "times as much" into "more by", so one very active gene no longer drowns the rest. Adding one keeps zero at zero.	対数を取ると「何倍」が「いくつ多い」に変わり、とても活発な 1 つの遺伝子がほかをかき消すことがなくなります。1 を足すので、ゼロはゼロのままです。
+The logistic curve turns the score into the chance of the second class.	ロジスティック曲線が、点数を 2 つ目のクラスの確率に変えます。
+The looks are shared out in percent, and the word takes in that mix.	注目はパーセントで分けられ、言葉はその割合で混ぜたものを取り込みます。
+The loss jumps up and down wildly. What helps?	損失が激しく上下しています。どうすればいい？
+The lyrics	歌詞
+The main directions	主な方向
+The maths behind it	裏側にある数学
+The mean is the balance point of the numbers.	平均は、数のつり合いが取れる点です。
+The meaning of words	言葉の意味
+The measure r goes from −1, opposite, through 0, unrelated, to 1, in step.	相関係数 r は、−1（正反対）から 0（無関係）、そして 1（足並みがそろう）までの数です。
+The memory, squashed on a curve and let through by the output gate.	記憶を曲線で押し込め、出力ゲートに通したものです。
+The middle is the average position of all residues. {} lies furthest out.	真ん中は、すべての残基の平均の位置です。いちばん外にあるのは {} です。
+The middle lies above zero	真ん中はゼロより上
+The middle lies below zero	真ん中はゼロより下
+The middle of a {} curve	{} 曲線の真ん中
+The middle of the picture	画像の真ん中
+The middle of the points	点の真ん中
+The middle of {} possible futures	ありえる未来 {} 本の真ん中
+The model adds its starting value, the answer it would give knowing nothing.	モデルは出発点の値を足します。何も知らないときに答える値です。
+The model compares itself with and without your words.	モデルは、言葉ありとなしの結果を比べます。
+The model compares the row with a few training rows it remembers, its support vectors, and adds up their weighted votes.	モデルは、覚えている訓練データの数行（サポートベクター）とこの行を比べ、重み付きの票を足し合わせます。
+The model does not say one number. It says a curve of what may happen: this is its middle, brought back to the units of your data.	モデルが答えるのは 1 つの数ではなく、起こりうることの曲線です。これはその真ん中を、データの単位に戻したものです。
+The model draws a border. One side is one kind, the other side is the other.	モデルは境界線を引きます。片側が一方の種類、反対側がもう一方です。
+The model drew many futures. They are put in order and the middle one is the forecast: half are above it, half below.	モデルはたくさんの未来を描きました。順に並べた真ん中が予測です。半分はその上、半分はその下にあります。
+The model feels which way is down and takes a step. This is gradient descent.	モデルは、どちらが下りかを感じ取って一歩進みます。これが勾配降下法です。
+The model gives every piece of the past a share of its attention. Repeating patterns often show up as peaks.	モデルは、過去のかけらそれぞれにアテンションを割り当てます。くり返すパターンは、山になって現れることがよくあります。
+The model gives every token a chance, then one is drawn.	モデルがすべてのトークンに確率を付け、そこから 1 つを引きます。
+The model has the right text in front of it	モデルの目の前に正しい文章があるから
+The model is retrained	モデルを訓練し直すから
+The model is unsure	モデルが迷っている
+The model learns from the training pile. The validation pile helps you choose settings.	モデルは訓練用の山から学びます。検証用の山は、設定を選ぶのに使います。
+The model learns the rhythm of the past and continues it.	モデルは過去のリズムを学び、その続きを描きます。
+The model looks along the text while it speaks. The share moves from the first letter to the last.	モデルは話しながら、テキストを順に見ていきます。割合は、最初の文字から最後の文字へ移っていきます。
+The model looks back for moments like this one.	モデルは過去を振り返り、今と似た瞬間を探します。
+The model looks back over the history and gives every earlier item a share of its attention. These are the shares of its last layer.	モデルは履歴を振り返り、過去のアイテムそれぞれにアテンションを割り当てます。これは最後の層での割合です。
+The model must be told which word comes first.	どの言葉が先に来るかを、モデルに教える必要があります。
+The model reads this picture and writes the words.	モデルはこの絵を読んで、言葉を書きます。
+The model says several levels at once: the 10% level is a value it expects to be exceeded nine times in ten.	モデルは一度にいくつかの水準を答えます。10% の水準は、10 回中 9 回はそれを上回ると見込む値です。
+The model sees the last {} of {} messages	モデルに見えるのは、{2} 件のうち最後の {1} 件です
+The model turns random numbers into a picture.	モデルは乱数を画像に変えます。
+The model weighs its attention into one number, and this curve squeezes the number between 0 and 1. The number is worked back from the chance shown in the map.	モデルはアテンションに重みを付けて 1 つの数にまとめ、この曲線がそれを 0 と 1 の間に収めます。この数は、マップに示した確率から逆算したものです。
+The model's answer	モデルの答え
+The model's desk	モデルの机
+The moment at {} seconds	{} 秒の瞬間
+The network answers twice: once with your prompt and once without. The difference is what the prompt asks for, and it is made larger.	ネットワークは 2 回答えます。プロンプトありと、なしです。その差がプロンプトの望みなので、それを大きくします。
+The network itself worked out how much attention each neighbour deserves. The shares add up to 100%.	それぞれの隣にどれだけ注目するかは、ネットワーク自身が決めました。割合の合計は 100% です。
+The network turns what the agent sees into one score per action.	ネットワークは、エージェントに見えているものを、行動ごとに 1 つの点数に変えます。
+The network's number is squashed between −1 and 1 and stretched to the range the machine accepts.	ネットワークの数を −1 と 1 の間に押し込め、機械が受け付ける範囲まで伸ばします。
+The network's number is the middle of what it would try. It is cut to the range the machine accepts.	ネットワークの数は、試そうとする範囲の真ん中です。機械が受け付ける範囲で切りそろえます。
+The neuron is heavy	ニューロンが重い
+The new memory is made from the input and the old memory, squashed between −1 and 1.	新しい記憶は、入力と古い記憶から作り、−1 と 1 の間に押し込めます。
+The new value each cell would like to store, between −1 and 1.	各セルが覚えたい新しい値です。−1 と 1 の間になります。
+The next word	次の単語
+The node's own values plus the sum over its neighbours. A sum, unlike an average, keeps how many there were.	ノード自身の値に、隣の合計を足します。平均と違って、合計なら隣がいくつあったかも残ります。
+The noise	ノイズ
+The noise to remove	取り除くべきノイズ
+The number found so far leaves the wanted remainder for every condition used up to this step.	ここまでに見つけた数は、これまで使ったすべての条件で、求める余りになります。
+The number has a mistake	この番号には間違いがあります
+The number of steps does that.	速さを決めるのはステップの数です。
+The number passes	この番号は合格です
+The number that undoes a multiplication	掛け算を元に戻す数
+The odds of the next sound	次の音の確率
+The odds, and what was written: "{}"	確率と、実際に書いたもの：「{}」
+The old value, partly forgotten, plus the new one, partly let in.	一部を忘れた古い値に、一部だけ入れた新しい値を足します。
+The one that made it famous. Needs plenty of memory and some patience.	Stable Diffusion を有名にしたモデル。たっぷりのメモリと少しの根気が必要です。
+The one that started it. Continues any text you begin.	すべての始まりになったモデル。書き出しを渡すと続きを書きます。
+The opposite.	その逆です。
+The order	順番
+The other layers	ほかの層
+The output of a channel is a weighted sum of its memory cells, let through by a gate that depends on the token.	チャネルの出力は、記憶のセルの重み付き和です。トークンしだいで開くゲートを通って出てきます。
+The pairs	組み合わせ
+The parameters	パラメータ
+The pattern fits here	パターンがここで一致
+The pattern starts at place {}. A letter that agrees counts one, any other counts nothing. All {} must agree for a find.	パターンは位置 {} から始まります。合っている文字は 1、そうでない文字は 0 と数えます。{} 文字すべてが合えば発見です。
+The person who uses it	AI を使った人
+The picture	画像
+The picture and the text end in the same space. Multiply pairwise and add up: the more they agree, the larger the number.	画像とテキストは同じ空間にたどり着きます。組ごとに掛けて足すと、よく合うほど大きな数になります。
+The picture at {} × {}	{} × {} の画像
+The picture entered as a row of tokens beside your words. These are the shares of attention on each piece of the picture; the rest is on the words.	画像は、あなたの言葉の隣にトークンの列として入りました。これは画像のかけらごとのアテンションの割合で、残りは言葉に向いています。
+The picture is built up in stages.	画像は段階を踏んで作られます。
+The picture is cut into squares, and each becomes a token.	画像を四角に切り、それぞれが 1 つのトークンになります。
+The picture is tall	画像が縦に長い
+The picture starts as a few random numbers, the latent. Each one stamps a pattern onto a small map; the stamps add up.	画像は、潜在ベクトルという少しの乱数から始まります。その 1 つ 1 つが小さなマップに模様を押し、それが足し合わされます。
+The picture starts as random numbers. They are divided by their usual size, so every start is equally strong.	画像は乱数から始まります。ふだんの大きさで割るので、どの出発点も同じ強さになります。
+The place is hidden and the model says how likely each amino acid is. The map holds the difference of the logarithms, and the exponential turns it back into "times as likely". Below one, the model finds the change worse.	この位置を隠すと、モデルがアミノ酸ごとの確率を答えます。マップにあるのは対数の差で、指数を取ると「何倍ありそうか」に戻ります。1 より小さければ、モデルはその変化を悪いと見ています。
+The price	値段
+The product is public. Finding the two primes again is the hard part, and the whole safety of the method.	積は公開されます。そこから 2 つの素数を見つけ直すのが難しく、この方式の安全はすべてそこにかかっています。
+The programmer	プログラマー
+The public key	公開鍵
+The question	質問
+The question goes where you write {prompt}. Without it, the command reads the question from its standard input. It is run directly, not through a shell. Choose options that keep the tool from changing files.	質問は {prompt} と書いた場所に入ります。書かない場合、コマンドは標準入力から質問を読みます。シェルを通さず直接実行されます。ツールがファイルを変更しないオプションを選んでください。
+The questions are learned from data.	質問はデータから学びます。
+The questions stay; the way of answering changes.	質問はそのままで、答え方が変わります。
+The random number of this draw is not known, so only the chances are shown.	今回引いた乱数はわからないので、確率だけを表示しています。
+The range is cut into {} equal bars. A value's bar is how many bar widths it lies above the left end. The largest value goes into the last bar.	範囲を同じ幅の {} 本の棒に分けます。値の棒は、左端から棒の幅いくつ分のところにあるかで決まります。最大の値は最後の棒に入ります。
+The results are added, with one extra number, the bias.	その結果を足し合わせ、バイアスという数をもう 1 つ加えます。
+The right answers are prepared before; the loop runs alone.	正解は先に用意してあり、くり返しは自動で進みます。
+The roads out of node {}	ノード {} から出る道
+The root of the average squared distance: the radius of gyration. A tightly folded protein has a small one for its length.	距離の 2 乗の平均の平方根、つまり回転半径です。固く折りたたまれたタンパク質では、長さのわりに小さくなります。
+The root undoes the squares, so the spread is in the same unit as the values.	平方根が 2 乗を打ち消すので、広がりは値と同じ単位になります。
+The rough layout	大まかな構図
+The rough sound	大まかな音
+The rough sound is written first, the details a step later.	大まかな音を先に書き、細かい部分は 1 ステップ後に書きます。
+The run counts everything it does to the data. This is the honest price of the algorithm, whatever computer it runs on.	この実行は、データに対する操作をすべて数えています。どのコンピュータで動かしても変わらない、アルゴリズムの正直なコストです。
+The run does not hold the working behind this value.	この値のもとになった計算は、記録に残っていません。
+The run keeps what this kind of block reads and writes, not its inner steps. Math, Step through, shows them.	記録されるのは、この種類のブロックが読み書きするものだけで、中の手順は残りません。手順は「数学」のステップ実行で見られます。
+The run keeps what this kind of layer reads and writes, not each number of its memory update. Math, Step through, shows the update.	記録されるのは、この種類の層が読み書きするものだけで、記憶を更新する途中の数は残りません。更新の様子は、「数学」のステップ実行で見られます。
+The same answer	同じ答え
+The same as the engine's own record.	エンジン自身の記録と同じです。
+The same block, many times	同じブロックを何度も
+The same fans	同じファン
+The same few weights search everywhere. That is how edges in a picture are found.	同じ少しの重みが、すべての場所を探します。画像の輪郭もこうして見つかります。
+The same idea in a very small size.	同じ考え方の、とても小さいサイズ。
+The same length	同じ長さ
+The same on a scale from minus one to one	同じものを −1 から 1 の目盛りで
+The same picture	同じ画像
+The same scale	同じものさしで
+The same small curve is applied to every number. Without a bend like this, many layers would be no better than one.	すべての数に同じ小さな曲線を当てはめます。こうした曲げがなければ、層をいくつ重ねても 1 層と変わりません。
+The same small function is applied to every number on its own.	同じ小さな関数を、数の 1 つ 1 つに当てはめます。
+The same steps repeat in every later layer, each with its own weights. Pick another layer above to see its numbers.	後ろの層でも、それぞれの重みで同じ手順がくり返されます。上で別の層を選ぶと、その数が見られます。
+The same, and it knows more about how proteins fold.	同じモデルの、タンパク質の折りたたみをより詳しく知っている版です。
+The same, more accurate.	同じモデルの、より正確な版です。
+The sample is moved part of the way to the clean guess. Then the network looks again.	サンプルを、きれいな予想のほうへ途中まで動かします。それからネットワークがもう一度見ます。
+The score	点数
+The score counts tenths of powers of ten: 10 is one error in ten, 20 one in a hundred, 30 one in a thousand.	この点数は 10 の累乗を 10 分の 1 刻みで表します。10 なら 10 回に 1 回、20 なら 100 回に 1 回、30 なら 1000 回に 1 回の誤りです。
+The score, added up from its columns	列から合計した点数
+The scores behind this number are not kept.	この数のもとになった点数は記録されていません。
+The second list is taken from the first, place by place.	1 つ目のリストから 2 つ目を、同じ位置どうしで引きます。
+The second side hides its secret	2 人目が自分の秘密を隠す
+The second side makes the same key	2 人目が同じ鍵を作る
+The secret key is chosen so that both keys multiplied leave a remainder of 1.	秘密鍵は、2 つの鍵を掛けた余りが 1 になるように選びます。
+The service is found from the key when its beginning says so.	キーの先頭に手がかりがあれば、サービスを自動で見分けます。
+The shadow keeps {} of the spread	影に残った広がりは {}
+The share of all bits that changed	変わったビットの割合
+The share of columns with the same letter in both.	両方が同じ文字になっている列の割合です。
+The share of each label	各ラベルの割合
+The sign of the difference says on which side to look on. Zero means found.	差の符号で、次にどちら側を探すかがわかります。ゼロなら発見です。
+The simple path	単純な道
+The simplest data is a table. Each row is one example.	いちばん単純なデータは表です。1 行が 1 つの例です。
+The simplest models	いちばん単純なモデル
+The size of its error	誤差の大きさ
+The sky is …	空は…
+The smallest one here that can hold a conversation. Quick on any computer.	ここにある中で、会話ができるいちばん小さなモデル。どのコンピュータでもすばやく動きます。
+The spread	広がり
+The standard deviation says how far they usually sit from it.	標準偏差は、数がふつう平均からどれくらい離れているかを表します。
+The starting value is the measured difference between the answer and the sum.	出発点の値は、答えと合計の差を測ったものです。
+The style is pulled toward the average style. Closer gives safer pictures, further gives more varied ones.	スタイルを平均のスタイルに引き寄せます。近いほど無難な絵に、遠いほど変化のある絵になります。
+The style steers every filter of this size. The colours found here are added to the picture so far, made twice as large.	スタイルは、この大きさのフィルターすべてを操ります。ここで見つけた色を、2 倍に広げたこれまでの画像に足します。
+The sun rises in the	太陽が昇るのは…
+The tallest peak is set to 100, so scans of different strength can be compared.	最も高いピークを 100 とするので、強さの違うスキャンどうしを比べられます。
+The test pile stays closed until the end. It is the honest exam.	テスト用の山は、最後まで開けません。これが公正な試験です。
+The text	テキスト
+The text gets longer. The memory…	テキストが長くなると、記憶は…
+The text says what to speak, another list of numbers says who speaks.	何を話すかはテキストが、誰が話すかは別の数のリストが決めます。
+The text stays as it is.	テキストはそのままです。
+The three points are on one line	3 つの点は一直線に並んでいる
+The training data	訓練データ
+The transformer	Transformer
+The tree asks one yes or no question after another about the row. The leaf it ends in holds a number: this tree's say.	木は、行について「はい」か「いいえ」の質問を次々にします。最後に着いた葉にある数が、この木の意見です。
+The two lists are added place by place. A shortcut like this lets a layer correct its input instead of replacing it.	2 つのリストを、同じ位置どうしで足します。こうした近道があるので、層は入力を置き換えずに直せます。
+The two lists are multiplied place by place: one acts as a volume control for the other.	2 つのリストを、同じ位置どうしで掛けます。一方が、もう一方の音量つまみの役をします。
+The two smallest counts are put under one new node, which counts for both. Rare symbols end up deep and get long codes.	数がいちばん少ない 2 つを新しいノードの下に置き、そのノードが両方の分を受け持ちます。珍しい記号は深い所に入り、符号が長くなります。
+The two towers end in the same space. Multiply pairwise and add up: 1 means the same direction, 0 means nothing in common.	2 つのタワーは同じ空間にたどり着きます。組ごとに掛けて足すと、1 なら同じ向き、0 なら共通点なしです。
+The two values are compared and one of them is kept.	2 つの値を比べて、どちらか 1 つを残します。
+The user	使う人
+The value network guesses how much reward is still to come from here. It guides training; it does not choose the action.	価値ネットワークは、ここから先にもらえる報酬の量を予想します。訓練を導くためのもので、行動を選ぶことはありません。
+The values are sorted, so one look in the middle rules out half of what is left.	値は並べ替え済みなので、真ん中を一度見るだけで、残りの半分が候補から外れます。
+The values are the run's own. This model uses a variant whose working is not shown here.	値は実行時の本物です。このモデルは変種を使っていて、その計算の中身はここには表示されません。
+The values before this step and after it.	このステップの前と後の値です。
+The values together	値をまとめて見る
+The volume	音量
+The way to node {} goes through node {}	ノード {} への道はノード {} を通る
+The way turns left	道は左に曲がる
+The way turns right	道は右に曲がる
+The whole chain	鎖全体
+The whole letter is sent	手紙がまるごと送られます
+The whole network acts like one straight line	ネットワーク全体が 1 本の直線と同じになる
+The whole picture	画像全体
+The whole text	テキスト全体
+The whole truth	真実のすべて
+The window is a filter: nine weights that react to one pattern, such as an edge.	この窓がフィルターです。輪郭など、1 つのパターンに反応する 9 個の重みです。
+The window slides through time too, so it sees movement.	窓は時間の方向にも滑るので、動きが見えます。
+The word is too short	単語が短すぎるから
+The word then takes in a mix of the others, each by its share.	そして、その割合に応じて、ほかの言葉を混ぜて取り込みます。
+The words	使っている言葉
+The work happens on a small, squeezed version of the picture.	作業は、小さく圧縮した画像の上で行います。
+The world answers	世界の返事
+The world gives a reward for the step. The sum over the episode, the return, is what training tries to make large.	世界は 1 ステップごとに報酬を返します。エピソード全体の合計が収益で、訓練はこれを大きくしようとします。
+Then both errors would be big.	それなら、どちらの誤差も大きくなるはずです。
+Then change things. Compare two models, edit one, fine-tune it, make it smaller, and measure the result.	次は、変えてみましょう。2 つのモデルを比べ、編集し、微調整し、小さくして、結果を測ります。
+Then every possible next word gets a score, and one is chosen.	次に来そうなすべての単語に点数が付き、その中から 1 つが選ばれます。
+Then everyone can read it.	それでは誰でも読めてしまいます。
+Then put them in the prompt. The model answers from the page: this is RAG.	それをプロンプトに入れると、モデルはその内容をもとに答えます。これが RAG です。
+Then the guess is compared with the right answer. The gap is the error.	次に、予想を正解と比べます。その差が誤差です。
+There are 65,536 words of eight letters. If all were equally common, each would come up this many times near the ends. Far more is a sign of an adapter.	8 文字の単語は 65,536 通りあります。どれも同じくらい出るなら、端の近くでそれぞれこの回数だけ現れます。それよりはるかに多ければ、アダプターが残っているしるしです。
+There are several ways to walk from noise to picture.	ノイズから画像への歩き方は、いくつもあります。
+There is always a majority with three votes and two kinds.	3 票で種類が 2 つなら、必ず多数派ができます。
+There is no sound in them.	音は関係ありません。
+There is no training at all. The examples themselves are the model.	訓練はまったくありません。例そのものがモデルです。
+There is nothing to look up. It predicts.	調べる先はありません。予測しています。
+There is some chance in it, but the error leads.	多少の偶然はありますが、導くのは誤差です。
+These are the run's own values. This step records only its outcome, so there is nothing between two snapshots to work out.	これは実行中の本物の値です。このステップは結果だけを記録するので、前後 2 つの記録の間に計算できるものはありません。
+These layers also rescale or change the stream, so it is not a plain sum here.	これらの層はストリームの拡大縮小や変更もするので、ここでは単純な合計になりません。
+These numbers are called parameters. Small models have millions, big ones have billions.	この数をパラメータと呼びます。小さなモデルで数百万個、大きなモデルでは数十億個あります。
+They are always right	いつも正しいから
+They build on the rough part	大まかな音をもとに作るから
+They do not touch	接触していない
+They do to the people in them.	その中にいる人には大事なことです。
+They need no data	データがいらないから
+They touch	接触している
+Things liked by the same people sit close together.	同じ人たちに好かれるものは、近くに集まります。
+Think of a desk. New pages push the oldest ones off the edge.	机を思い浮かべてください。新しい紙を置くと、いちばん古い紙が端から落ちます。
+Think of a parameter as a knob. Numbers go in, the knobs shape them, a number comes out.	パラメータは、つまみだと思ってください。数が入り、つまみが形を変え、1 つの数が出てきます。
+This column has no values to work with.	この列には計算に使える値がありません。
+This episode has no steps.	このエピソードにはステップがありません。
+This folder is shared: other programs that use Hugging Face models lose this one too.	このフォルダは共有です。Hugging Face のモデルを使うほかのプログラムからも、このモデルが消えます。
+This input matters a lot	その入力がとても大事
+This is a key for {}.	これは {} のキーです。
+This is fine-tuning. It starts from what the model already knows.	これがファインチューニングです。モデルがすでに知っていることから始めます。
+This is pretraining. It takes many powerful computers and weeks or months.	これが事前学習です。強力なコンピュータをたくさん使い、数週間から数か月かかります。
+This key will be kept for {} when you finish.	完了すると、このキーは {} 用として保存されます。
+This kind can say exactly how likely a picture is.	この種類のモデルは、ある画像がどれだけありそうかを正確に言えます。
+This layer also reads the sequence backwards; the forward half is shown.	この層は系列を後ろからも読みます。表示しているのは前向きの半分です。
+This layer has {} expert networks. A small router scores how well each one suits the token.	この層には専門家ネットワークが {} 個あります。小さなルーターが、トークンに合う度合いを採点します。
+This layer keeps a memory that is updated with every token, instead of looking back.	この層は振り返る代わりに、トークンごとに更新される記憶を持ちます。
+This layer keeps a small memory instead of looking back. Each cell keeps a part of its old value and adds a part of the new input.	この層は振り返る代わりに、小さな記憶を持ちます。どのセルも、古い値の一部を残し、新しい入力の一部を加えます。
+This layer uses a variant (peepholes, limits or other curves) whose working is not shown here. The values are the run's own.	この層は変種（ピープホール、上限、別の曲線など）を使っていて、その計算の中身はここには表示されません。値は実行時の本物です。
+This model changes the row once more before the first layer (a norm, or an outside input), so the result is shown as the run holds it.	このモデルは、最初の層の前に行をもう一度変えます（正規化または外からの入力）。そのため、結果は実行時の値のまま示しています。
+This model first scales every finding by a gate between 0 and 1; the findings shown are after it.	このモデルは、まず見つけたものに 0 から 1 のゲートを掛けます。表示しているのはその後の値です。
+This model gives no labels, so there is no last step to work out.	このモデルはラベルを出さないので、計算する最後のステップはありません。
+This model has one extra learned score that takes a share and carries nothing, so the shares shown add up to less than 100%.	このモデルには、割合を取るだけで何も運ばない、学習した点数が 1 つ余分にあります。そのため、表示した割合の合計は 100% より小さくなります。
+This model is not in the cache folder.	このモデルはキャッシュフォルダにありません。
+This model makes the question through a small bottleneck (two matrices with a norm between), so one sum does not show it.	このモデルは狭い通り道（間に正規化をはさんだ 2 つの行列）で質問を作るので、1 つの合計では表せません。
+This number is read, not worked out here. It is element {} of {}{}.	この数は読み取ったもので、ここで計算したものではありません。{2}{3} の要素 {1} です。
+This row	この行
+This sampler also adds a little fresh noise, of strength {}. The result has it in; the noise itself was not kept.	このサンプラーは、強さ {} の新しいノイズも少し加えます。結果には入っていますが、ノイズそのものは記録されていません。
+This sampler also uses earlier steps, so the numbers here are not one simple sum.	このサンプラーは前のステップも使うので、ここの数は単純な 1 つの合計にはなりません。
+This version of {} does not know an option ModelDive needs. Update it and try again.	このバージョンの {} は、ModelDive に必要なオプションに対応していません。更新してからもう一度お試しください。
+Those choices become a reward, and the model learns what people like.	その選択が報酬になり、モデルは人が好む答え方を学びます。
+Those come from pretraining.	それは事前学習で身につきます。
+Those on both sides	前後両方の言葉
+Thousands of models are free to download, for example on Hugging Face and Kaggle.	Hugging Face や Kaggle などで、何千ものモデルを無料でダウンロードできます。
+Three neighbours vote: two orange, one green. The answer?	近所の 3 つが投票して、オレンジが 2、緑が 1。答えは？
+Three piles of data	データの 3 つの山
+Three warm lines, no emoji.	心のこもった 3 行で、絵文字はなし。
+Three ways to get here	ここに来る 3 つの道
+Throw points at a square. The share that lands inside the quarter circle is a quarter of pi.	正方形に点を投げます。四分円の中に落ちる割合は、円周率の 4 分の 1 です。
+Throw the die more often and count the sixes.	サイコロをもっと振って、6 の目を数えましょう。
+Throws	振る回数
+Times used	使った回数
+To compare two of them, lay one over the other and count the letters that match.	2 つを比べるには、重ねてみて、合っている文字を数えます。
+To count them	数を数えるため
+To guess July, what may help most?	7 月を予想するのに、いちばん役立ちそうなのは？
+To guess a new price, read the height of the line.	新しい値段を予想するには、線の高さを読みます。
+To hear, the sound is turned into a picture: time across, pitch up.	聞くときは、音を絵に変えます。横が時間、縦が音の高さです。
+To keep training steady	訓練を安定させるため
+To make the file smaller	ファイルを小さくするため
+To move the largest disk, everything above it must first go aside, and afterwards come back on top. So every disk more than doubles the work.	いちばん大きな円盤を動かすには、上の円盤をすべてよけておき、あとで上に戻します。だから円盤が 1 枚増えるたびに、手間は 2 倍より多くなります。
+To multiply, take a row of the first and a column of the second, and make their dot product.	掛け算では、1 つ目の行と 2 つ目の列を取って、その内積を計算します。
+To put pieces back right	かけらを正しい場所に戻すため
+To run on Hugging Face, add a token below first.	Hugging Face で実行するには、先に下でトークンを追加してください。
+To run, the numbers must fit in memory: RAM, or the graphics card's VRAM.	動かすには、数がメモリに収まる必要があります。RAM か、グラフィックカードの VRAM です。
+To save space	容量を節約するため
+To see how it does on new examples	新しい例での実力を見るため
+To see, a network slides a small window over the picture.	ネットワークは、画像の上で小さな窓を滑らせて見ます。
+To shrink the file	ファイルを小さくするため
+To sign in, open a terminal once and run “{}”.	サインインするには、ターミナルを一度開いて「{}」を実行してください。
+To throw some away	一部を捨てるため
+To train faster	速く訓練するため
+Tokens each second	1 秒あたりのトークン数
+Tokens far less likely than the best (min-p {}) and the tail after {}% (top-p) are dropped. {} stay, and share 100% again.	最も良いものよりはるかに確率の低いトークン（min-p {}）と、{}% より後ろの残り（top-p）を外します。{} 個が残り、合計が 100% になるように分け直します。
+Tomorrow's number	明日の数
+Tone is not evidence.	口調は証拠になりません。
+Too big for this computer	このコンピュータには大きすぎます
+Too big: it jumps from side to side	大きすぎます：左右に飛び跳ねています
+Too big: it never settles	大きすぎます：いつまでも落ち着きません
+Too few questions to say	問題が少なすぎてわからない
+Too few: the wave is lost	少なすぎて、波が失われました
+Too little flexibility	柔軟さが足りない
+Too many rounds make all dots look the same.	くり返しすぎると、どの点も同じに見えてしまいます。
+Tools and agents	ツールとエージェント
+Top: {} = {} × {} + {} × {}	1 位：{} = {} × {} + {} × {}
+Touches every point	すべての点を通る
+Training error is tiny, validation error is big. What happened?	訓練の誤差はとても小さく、検証の誤差は大きい。何が起きた？
+Training means turning the knobs a little, again and again, until the output is right.	訓練とは、出力が正しくなるまで、つまみを少しずつ何度も回すことです。
+Training needs one number that says how wrong the model is. It is called the loss.	訓練には、モデルがどれだけ間違っているかを示す 1 つの数が必要です。これを損失と呼びます。
+Training speed is not the reason.	訓練の速さは理由ではありません。
+Training uses this to follow an error back through every layer.	訓練ではこれを使って、誤差をすべての層へさかのぼって伝えます。
+Translates Arabic into English.	アラビア語を英語に翻訳します。
+Translates English into Arabic.	英語をアラビア語に翻訳します。
+Translates English into Chinese.	英語を中国語に翻訳します。
+Translates English into French.	英語をフランス語に翻訳します。
+Translates English into German.	英語をドイツ語に翻訳します。
+Translates English into Russian.	英語をロシア語に翻訳します。
+Translates English into Spanish.	英語をスペイン語に翻訳します。
+Trillions of guesses later it knows grammar, facts and styles.	何兆回も当てるうちに、文法も、事実も、文体も身につきます。
+True pairs are pulled together, wrong pairs pushed apart.	正しい組は引き寄せ、間違った組は引き離します。
+Try every place for the last multiplication: the price of the left part, of the right part, and of joining them. The cheapest split wins.	最後の掛け算の場所をすべて試します。左側のコスト、右側のコスト、つなげるコストを足し、いちばん安い分け方を選びます。
+Try it often, and the share you count settles near the probability.	何度も試すと、数えた割合は確率の近くに落ち着きます。
+Try three filters.	3 つのフィルターを試してみましょう。
+Turn	回す
+Turn and move the border.	境界線を回したり動かしたりしてみましょう。
+Turn both knobs until the output hits 10.	出力が 10 になるまで、2 つのつまみを回してみましょう。
+Turn it by its position	位置に応じて回す
+Turn scores into odds	点数を確率に変える
+Turn scores into percentages	点数をパーセントに変える
+Turn scores into shares	点数を割合に変える
+Turn scores into weights	点数を重みに変える
+Turn sound off	音をオフ
+Turn sound on	音をオン
+Turn speech into text	音声を文字にする
+Turn the question.	質問の向きを回してみましょう。
+Turn the scores into shares	点数を割合に変える
+Turn the second arrow.	2 本目の矢印を回してみましょう。
+Turn the wall and keep the shadow wide.	壁を回して、影を広く保ちましょう。
+Turns a news article into a few sentences, more carefully but slower.	ニュース記事を数文にまとめます。よりていねいですが、時間がかかります。
+Turns a news article into a few sentences.	ニュース記事を数文にまとめます。
+Turns sentences into numbers, so ones that mean the same end up close together.	文を数に変え、意味の同じ文どうしが近くに並ぶようにします。
+Twenty questions	20 の質問
+Two arrows from the first point span an area. Its sign tells the direction of the turn, with no angle worked out.	最初の点から出る 2 本の矢印が面積を作ります。角度を計算しなくても、その符号で曲がる向きがわかります。
+Two cables	2 本のケーブル
+Two facts combined	2 つの事実の組み合わせ
+Two facts together can say more than each alone.	2 つの事実を合わせると、1 つずつよりも多くがわかります。
+Two keys that undo each other	互いに打ち消し合う 2 つの鍵
+Two kinds of mistakes	2 種類の間違い
+Two links	つながり 2 本分
+Two lists can have the same middle and a very different spread.	真ん中が同じでも、広がりがまったく違うことがあります。
+Two numbers make an arrow: so far across, so far up.	数が 2 つなら矢印になります。横にこれだけ、上にこれだけ、という具合です。
+Two residues at least four places apart count as a contact when they are less than 8 ångström from each other. The dots of the contact map are these ones.	4 つ以上離れた 2 つの残基の間が 8 オングストローム未満なら、接触と数えます。接触マップの点がそれです。
+Two steps away	2 歩先まで
+Type a sentence. It is cut into small pieces, called tokens.	文を入力します。すると、トークンという小さなかけらに切り分けられます。
+Understand a text	文章を理解する
+Unfair by accident	知らないうちに不公平
+Update the memory	記憶を更新する
+Use	使う
+Use fewer bits and watch the values snap.	ビット数を減らして、値が目盛りに吸い付く様子を見ましょう。
+Use it well	上手に使う
+Use now	今すぐ使う
+Use {}	{} を使う
+Useful, but not the rule.	参考にはなりますが、決まりではありません。
+Value kept each step	1 歩ごとに残る価値
+Value network · layer {}	価値ネットワーク · 層 {}
+Values are squeezed between −1 and 1; small ones hardly change.	値を −1 と 1 の間に収めます。小さな値はほとんど変わりません。
+Values below the lower limit or above the upper limit are set to that limit.	下限より小さい値は下限に、上限より大きい値は上限にします。
+Vectors: lists that point	ベクトル：向きを持つ数の並び
+Voice off	音声オフ
+Voice on	音声オン
+Walk through it	中を歩く
+Walk through the letters and read their numbers.	文字を順にたどって、番号を読んでみましょう。
+Walk through the same model in 3-D.	同じモデルの中を、3D で歩いてみましょう。
+Walking downhill	坂を下る
+Watch	見る
+Watch it think	考える様子を見る
+Watch the film	動画を見る
+Watch the introduction film	紹介動画を見る
+Waves	波
+Waves shown	表示する波
+We cannot say that either.	それも言い切れません。
+Weigh and add up	重みを付けて足し合わせる
+Weigh each value and add up	それぞれの値に重みを付けて足す
+Weight 1	重み 1
+Weight 2	重み 2
+Weights do not judge inputs, they scale them.	重みは入力の良し悪しを決めません。大きさを変えるだけです。
+Weights that make up for rare labels	珍しいラベルを補う重み
+What AI is	AI とは何か
+What a model file is	モデルファイルとは
+What changes during training?	訓練中に変わるのは何？
+What comes out last?	最後に出てくるのは？
+What comes out of the mixing?	混ぜると何が出てくる？
+What decides the order?	並び順を決めるのは？
+What do later layers see?	後ろの層には何が見える？
+What do the bars in Live show?	「ライブ」の棒は何を表している？
+What do the bridges carry across?	橋が向こう側へ運ぶのは？
+What do the bright spots show?	明るい所は何を示す？
+What do the final chances add up to?	最後の確率を足すといくつ？
+What do you give up when you quantise?	量子化すると、何を手放す？
+What do you want to do with it?	モデルを何に使いたいですか？
+What does "it" mean? You must look at the other words.	「それ」とは何のこと？ほかの言葉を見なければわかりません。
+What does a Loop step do?	Loop ステップは何をする？
+What does a big weight mean?	重みが大きいとは、どういう意味？
+What does a layer do to the stream?	層はストリームに何をする？
+What does a sampler choose?	サンプラーが選ぶのは？
+What does a speech model look at?	音声モデルは何を見ている？
+What does a tall bar mean?	棒が高いのは、どういう意味？
+What does a transformer repeat?	Transformer は何をくり返す？
+What does a very high guidance do?	ガイダンスをとても高くすると、どうなる？
+What does a wide band mean?	幅が広いのは、どういう意味？
+What does an edge filter light up?	輪郭のフィルターが光らせるのは？
+What does attention give a word?	アテンションは言葉に何を与える？
+What does clustering need?	クラスタリングに必要なものは？
+What does deep learning mean?	ディープラーニングとは、どういう意味？
+What does human feedback teach?	人のフィードバックは何を教える？
+What does it measure?	何を測っている？
+What does it read?	何を読んでいる？
+What does one filter look for?	1 つのフィルターが探すのは？
+What does stronger guidance do?	ガイダンスを強くするとどうなる？
+What does the best line do?	いちばん良い線とは？
+What does the connector join?	コネクタがつなぐのは？
+What does the first row hold?	1 段目に入っているのは？
+What does the model read?	モデルが読むのは？
+What does the network guess?	ネットワークが予想するのは？
+What does the network predict?	このネットワークは何を予測する？
+What does this block see?	このブロックに見えているのは？
+What fell off is gone, unless you say it again.	落ちたものは、もう一度言わないかぎり戻りません。
+What fills this file?	このファイルの中身は？
+What fits your taste	好みに合うもの
+What gets the highest score?	いちばん高い点数になるのは？
+What happens to the picture's size?	画像の大きさはどうなる？
+What if {} became {}?	{} が {} に変わったら？
+What is 2 + 2?	2 + 2 は？
+What is a cross?	クロスとは？
+What is attention for?	アテンションは何のため？
+What is being calculated now, with the real numbers	今計算していることを、本物の数で
+What is different between these two models?	この 2 つのモデルはどこが違うの？
+What is in this file?	このファイルの中身は？
+What is inside a model file?	モデルファイルの中には何がある？
+What is inside an AI?	AI の中には何がある？
+What is inside?	中には何がある？
+What is it good for?	何の役に立つ？
+What is it thinking?	何を考えている？
+What is lost in the squeeze?	絞り込むと何が失われる？
+What is my name?	私の名前は？
+What is newest	いちばん新しいもの
+What is one operator?	演算子とは？
+What is one patch?	パッチとは？
+What is one sound sample?	音のサンプル 1 つとは？
+What is the price of rounding?	丸めると、何を手放す？
+What is the price?	値段はいくら？
+What is this way of learning called?	この学び方を何と呼ぶ？
+What is {} × {}?	{} × {} は？
+What it costs	かかる手間
+What makes a model an agent?	何がモデルをエージェントにする？
+What puts two films close?	2 つの映画を近づけるのは？
+What shall we do?	何をしましょうか？
+What suits 3-D filters?	3 次元のフィルターに向いているのは？
+What task does pretraining practise?	事前学習で練習するのは、どんな課題？
+What teaches it?	何が教えてくれる？
+What tells the model how to change?	どう変わればいいかをモデルに教えるのは？
+What the algorithm holds now	アルゴリズムが今持っているもの
+What the neighbours say plus what the node already knows.	隣から聞いたことに、ノードがすでに知っていることを足します。
+What the run holds now, and its average.	今持っている値と、その平均です。
+What this step changed	このステップで変わったもの
+What to write	何を書き込むか
+What travels from step to step?	ステップからステップへ渡るのは？
+What would happen without the bend?	曲げがなかったら、どうなる？
+What you may like	あなたへのおすすめ
+What you write is sent to Hugging Face, where {} runs. It needs a token, and may cost money on your Hugging Face account.	書いた内容は、{} が動いている Hugging Face に送られます。トークンが必要で、Hugging Face のアカウントに料金がかかることがあります。
+What you write to a model is the prompt. Clear in, clear out.	モデルに書く文章がプロンプトです。はっきり頼めば、はっきり返ってきます。
+Whatever divides both numbers also divides what is left over. So the pair can be replaced by the smaller number and the rest, until nothing is left.	両方の数を割り切る数は、余りも割り切ります。だから、2 つの数を小さいほうの数と余りに置き換え、余りがなくなるまで続けられます。
+When do you open on Monday?	月曜日は何時に開きますか？
+When every outcome is equally likely, surprise is greatest.	どの結果も同じくらいありそうなとき、驚きは最大になります。
+When is fine-tuning a good idea?	ファインチューニングが向いているのは、どんなとき？
+When it does not know, it can still sound sure. This is called hallucination.	知らないことでも、自信ありげに答えることがあります。これをハルシネーションと呼びます。
+When one number rises with another, they are correlated.	片方の数が増えると、もう片方も増える。そんなとき、2 つには相関があります。
+When the two letters are equal, the common part grows by one. When not, the better of the two shorter cases is kept.	2 つの文字が同じなら、共通部分が 1 つ伸びます。違うなら、短い 2 つの場合の良いほうを残します。
+When the two lists fit, the film goes to the top.	2 つの並びがよく合うと、その映画が上に来ます。
+When you ask, your question and what is on screen go to the service you chose. The open model, Ollama and LM Studio answer on this computer.	質問すると、その内容と画面に表示中の情報が、選んだサービスに送られます。開いているモデル、Ollama、LM Studio は、このコンピュータの中で答えます。
+Where a word mattered	言葉が効いた場所
+Where does a photo of a dog land?	犬の写真はどこに置かれる？
+Where does an AI get its rules?	AI はどこからルールを手に入れる？
+Where in the past it looks	過去のどこを見ているか
+Where is a high note in it?	高い音はどこに見える？
+Where is a private letter safest?	個人的な手紙がいちばん安全なのは？
+Where is the largest?	最大はどこ？
+Where is the smallest?	最小はどこ？
+Where it runs	動かす場所
+Where should “dog” look?	「犬」ではどこを見るはず？
+Where the condition is 1 the first value is taken, where it is 0 the second.	条件が 1 の所は 1 つ目の値、0 の所は 2 つ目の値を取ります。
+Where the lamp is	ランプの場所
+Where the pattern is found, the result lights up.	パターンが見つかった所で、結果が明るくなります。
+Where the result changes fastest	結果がいちばん急に変わる所
+Where the weight of the scan lies	スキャンの重心
+Where to split the first {} matrices	最初の {} 個の行列をどこで分けるか
+Where your words go: when you ask, your question and what is on screen are sent to the service you chose. Nothing is sent before you ask or press Test. Ollama, LM Studio and a model you open in ModelDive answer on this computer.	書いた言葉の行き先：質問すると、その内容と画面に表示中の情報が、選んだサービスに送られます。質問するか「テスト」を押すまでは、何も送られません。Ollama、LM Studio、ModelDive で開いたモデルは、このコンピュータの中で答えます。
+Which answers people prefer	人がどんな答えを好むか
+Which bar of the histogram holds row {}?	行 {} が入るヒストグラムの棒は？
+Which bits turned over	どのビットが反転したか
+Which computers can hold it?	どのコンピュータに収まるでしょう？
+Which experts suit this token?	このトークンに合う専門家は？
+Which facts go well together	相性の良い事実はどれ？
+Which forecast is more honest?	より正直な予測はどちら？
+Which half writes?	書くのはどちらの半分？
+Which kind of swap is commoner?	どちらの置き換えが多い？
+Which letter is being said	どの文字を話しているか
+Which letter is this moment?	この瞬間はどの文字？
+Which model has the smaller loss?	損失が小さいのはどちらのモデル？
+Which page?	何ページ？
+Which pair is pulled together?	引き寄せられるのはどの組？
+Which photo to copy	どの写真をまねるか
+Which prompt will work best?	いちばんうまくいくプロンプトは？
+Which question is classification?	分類の問題はどれ？
+Which service?	どのサービス？
+Which small model should I open first, and how do I open it here?	最初に開くなら、どの小さなモデルがいいですか？ここではどうやって開きますか？
+Which two sit close together?	近くに並ぶのはどの 2 つ？
+Which views should I try next, and what does each one show?	次はどのビューを試すといいですか？それぞれ何が見られますか？
+Which word is probably closest to coffee?	「コーヒー」にいちばん近そうな言葉は？
+Which words does it use?	どの言葉を手がかりにする？
+While answering, the model divides its attention between picture and text.	答える間、モデルはアテンションを画像とテキストに振り分けます。
+White is nice, but no.	白もすてきですが、違います。
+Who	相手
+Who can look at whom?	誰が誰を見られる？
+Who decides what each head looks for?	それぞれのヘッドが何を探すか、決めるのは誰？
+Who is responsible for a decision made with AI?	AI を使った決定に責任を持つのは誰？
+Who sees your words?	あなたの言葉を見るのは誰？
+Who wrote this book?	この本を書いたのは誰？
+Whole essays are written this way, one small guess after another.	長い作文も、こうして小さな予想を次々に重ねて書かれます。
+Whole pages	ページ全体
+Why a straight road?	なぜまっすぐな道にする？
+Why boil an egg?	なぜ卵をゆでるのですか？
+Why can a model stumble when it counts the letters of a word?	モデルが単語の文字数を数え間違えることがあるのは、なぜ？
+Why can language models work on proteins?	言語モデルがタンパク質にも使えるのは、なぜ？
+Why cut it?	なぜ切るの？
+Why do people like decision trees?	決定木が好まれるのはなぜ？
+Why does RAG give better answers?	RAG の答えが良くなるのは、なぜ？
+Why does this happen? A short lesson on the ideas behind this view	なぜこうなるの？このビューのもとになる考え方を学ぶ短いレッスン
+Why does this work?	なぜうまくいくの？
+Why have many heads?	ヘッドがたくさんあるのはなぜ？
+Why keep a test pile?	なぜテスト用の山を取っておく？
+Why keep the place?	なぜ位置を残す？
+Why networks bend	ネットワークが曲げる理由
+Why rescale?	なぜ大きさをそろえる？
+Why wait with the details?	細かい部分を後にするのはなぜ？
+Why work small?	なぜ小さくして作業する？
+Why?	なぜ？
+Width	幅
+Will it fit?	メモリに収まる？
+Wipes it clean	きれいに消す
+With a model on your computer	自分のコンピュータのモデル
+With attention, each word looks at the others and takes what it needs.	アテンションのおかげで、どの言葉もほかの言葉を見て、必要なものを受け取ります。
+With four choices, pure guessing already gives 25%.	四択なら、でたらめに答えても 25% は当たります。
+Without a limit, a flexible model bends to touch every point.	制限がないと、柔軟なモデルはすべての点に触れようと曲がります。
+Without the bends, many layers act like…	曲げがないと、たくさんの層は何と同じ？
+Words and picture pieces look at each other in one place.	言葉と画像のかけらが、同じ場所で互いを見ます。
+Words become tokens	言葉がトークンになる
+Words look at each other	言葉どうしが見つめ合う
+Words so far: {}	ここまでの単語数：{}
+Words used in similar ways end up close together.	似た使い方をする言葉は、近くに集まります。
+Work out each detector's gate	検出器ごとのゲートを計算する
+Working out the equations	数式を計算中
+Write a prompt and press Go: every step of the calculation appears here with its real numbers.	プロンプトを書いて「実行」を押してください。計算の全ステップが、本物の数でここに現れます。
+Write a sentence: click a word.	単語をクリックして、文を書いてみましょう。
+Write a text	文章を書く
+Write a thank-you note.	お礼の手紙を書いて。
+Write code	コードを書く
+Write down what was found	見つけたものを書き込む
+Write the command that starts your tool first (Settings → Assistant).	先に、ツールを起動するコマンドを書いてください（設定 → アシスタント）。
+Write the labels as sentences and see which fits the picture best.	ラベルを文で書いて、画像にいちばん合うものを探します。
+Writes and explains short programs. Quick on any computer.	短いプログラムを書いて説明します。どのコンピュータでもすばやく動きます。
+Writes better programs, still light enough for most laptops.	より良いプログラムを書き、それでもほとんどのノートパソコンで動く軽さです。
+Writes down what is said, in about 100 languages. Quick.	約 100 の言語で、話した内容を書き起こします。速いです。
+Writes out its reasoning, then the answer. Good for sums and puzzles.	考えた道すじを書き出してから答えます。計算やパズルが得意です。
+Wrong answers	間違いの割合
+Yes, 95% is great	はい、95% はすばらしい
+Yes, a simple score for each pair.	そうです。組み合わせごとに簡単な点数を付けます。
+Yes, again and again.	そうです。何度もくり返します。
+Yes, always	はい、いつも
+Yes, an exam with the book open.	そうです。本を開いて受ける試験です。
+Yes, and at 4 bits often very little.	そうです。4 ビットでも、失うのはわずかなことが多いです。
+Yes, built from the small ones.	そうです。小さな形を組み合わせたものです。
+Yes, called a spectrogram.	そうです。スペクトログラムと呼びます。
+Yes, confidence is proof	はい、自信が証拠
+Yes, each with its own weights.	そうです。重みはそれぞれ違います。
+Yes, helpful and polite ones.	そうです。役に立つ、ていねいな答えです。
+Yes, hence the name backpropagation.	そうです。だから「誤差逆伝播」と呼ばれます。
+Yes, in the right mix.	そうです。ちょうどよい割合で混ざります。
+Yes, it admits what it cannot know.	そうです。わからないことを認めています。
+Yes, it is copied	はい、コピーする
+Yes, it pulls the sum strongly.	そうです。合計を強く引っぱります。
+Yes, never miss a fire.	そうです。火事は決して見逃せません。
+Yes, nothing is sent.	そうです。何も送られません。
+Yes, one number at one moment.	そうです。ある瞬間の 1 つの数です。
+Yes, one of a few kinds.	そうです。いくつかの種類から 1 つを選びます。
+Yes, one step each round.	そうです。1 回で 1 歩です。
+Yes, simple but very rich.	そうです。単純ですが、とても奥が深い課題です。
+Yes, so a middle value is best.	そうです。だから、ほどほどがいちばんです。
+Yes, steady and predictable.	そうです。安定して、予測しやすくなります。
+Yes, taller means more likely.	そうです。高いほど、ありそうだということです。
+Yes, that is its strength.	そうです。そこが強みです。
+Yes, that is what an edge is.	そうです。それが輪郭です。
+Yes, the jobs emerge by themselves.	そうです。役割はひとりでに生まれます。
+Yes, the majority wins.	そうです。多数決で決まります。
+Yes.	そうです。
+Yes. Big error, big correction.	そうです。誤差が大きければ、直しも大きくなります。
+Yes. Every step is a plain question.	そうです。どの段階もわかりやすい質問です。
+Yes. Examples in, rule out.	そうです。例を入れると、ルールが出てきます。
+Yes. Free to download is not always free to sell.	そうです。無料でダウンロードできても、売ってよいとは限りません。
+Yes. Good moves are reinforced.	そうです。良い動きが強化されます。
+Yes. Help is welcome, the decision is yours.	そうです。手助けは歓迎、決めるのはあなたです。
+Yes. It knows what is on the screen.	そうです。画面に何があるかを知っています。
+Yes. It memorised instead of learning.	そうです。学んだのではなく、暗記してしまいました。
+Yes. Just tell it again.	そうです。もう一度教えてあげれば大丈夫です。
+Yes. Look at the four boxes.	そうです。4 つの箱を見ましょう。
+Yes. Only the knobs move.	そうです。動くのはつまみだけです。
+Yes. Only unseen questions make a fair exam.	そうです。見たことのない問題だけが、公正な試験になります。
+Yes. Overview tells you as well.	そうです。「概要」でもわかります。
+Yes. Sure and right costs almost nothing.	そうです。自信があって正しければ、損失はほとんどありません。
+Yes. The Trust view can check it.	そうです。「トラスト」ビューで調べられます。
+Yes. The bend makes depth worth it.	そうです。曲げがあるから、深くする意味があります。
+Yes. The letters are hidden inside.	そうです。文字は中に隠れています。
+Yes. They appear in the same kind of sentences.	そうです。同じような文に出てきます。
+Yes: 8 × 0.5.	そうです。8 × 0.5 です。
+Yes: a text with twenty letters.	そうです。20 種類の文字で書かれた文章です。
+Yes: one example with all its facts.	そうです。すべての事実がそろった 1 つの例です。
+Yes: task, person, length and tone.	そうです。用件、相手、長さ、雰囲気がそろっています。
+Yesterday's news	昨日のニュース
+You already have one here.	もうここにあります。
+You are stuck in a view. What is quickest?	ビューの中で行き詰まりました。いちばん早いのは？
+You become a list of tastes. Each film becomes a list of the same kind.	あなたは好みを表す数の並びになり、どの映画も同じ形の並びになります。
+You came from {}. This idea is at work there.	{} から来ました。この考え方がそこで働いています。
+You can read why they decided	決めた理由を読めるから
+You can see where the model looked for each word.	言葉ごとに、モデルが画像のどこを見たかがわかります。
+You can spend more steps early or late.	ステップを前半に多く使うことも、後半に多く使うこともできます。
+You like action	アクションが好き
+You like romance	恋愛ものが好き
+You now know the words. Keep exploring, one question at a time.	もう言葉はわかりますね。質問を一つずつ、探検を続けましょう。
+You stay in charge	決めるのはあなた
+You want exact facts. Which temperature?	正確な事実が知りたいとき、温度はどうする？
+You want to know if a model fits your computer. Where?	モデルがコンピュータに収まるか知りたい。どこを見る？
+You want to use a free model in a shop. What do you check?	無料のモデルをお店で使いたいとき、何を確かめる？
+Your computer reads the numbers and does the sums. That is running a model.	コンピュータがその数を読んで計算します。それが「モデルを動かす」ということです。
+Your error {} · the best possible {}	あなたの誤差 {} · 最小の誤差 {}
+Your history, in order	あなたの履歴を、順番に
+Your last clicks say what you may want next.	最近のクリックから、次に欲しいものがわかるかもしれません。
+Your lips	くちびる
+Your messages	あなたのメッセージ
+Your name is Sami.	あなたの名前はサミです。
+Your name left the context window	名前がコンテキストウィンドウから出たから
+Your own key	自分のキー
+Your prompt	プロンプト
+Your taste times the item's traits gives a score.	あなたの好みとアイテムの特性を掛けると、点数になります。
+[{}, {}], length {}	[{}, {}]、長さ {}
+[…] stands for the other {} terms; together they are {}.	[…] は残りの {} 項を表し、その合計は {} です。
+a big one	大きなモデル
+a coin	コイン
+a column of the other table	もう一方の表の 1 列
+a few hundred good examples	数百個の良い例
+a full cinema hall	満員の映画館の人数
+a model with 8 billion parameters	パラメータ 80 億個のモデル
+a part of a word	単語の一部
+a phone model	スマホ用のモデル
+a real fire	本物の火事
+a row of the down matrix	ダウン行列の 1 行
+a row of the output matrix	出力行列の 1 行
+a row of the query matrix	クエリ行列の 1 行
+a row of what comes in	入ってくるものの 1 行
+a sign	記号
+a small one	小さなモデル
+a tight fit	ぎりぎり動く大きさ
+above	上
+above zero: left; below zero: right	ゼロより上：左、ゼロより下：右
+above: passes	ゼロより上：通す
+across	横
+action	アクション
+add noise	ノイズを加える
+advice	助言
+aim: {}	目標：{}
+alarm	警報
+alarm!	警報！
+all counts of this cell	この細胞の全カウント
+all heads' findings side by side	すべてのヘッドが見つけたものを横に並べた値
+all maps at this place	この場所のすべてのマップ
+all operations	すべての操作
+all points	すべての点
+all {} heads' findings side by side	{} 個のヘッドが見つけたものを横に並べた値
+always	必ず
+and	と
+and {} more questions	ほかに質問が {} 個
+angle of each pair at position {}	位置 {} での各組の角度
+answer token {} of {}	答えのトークン {} / {}
+apple	りんご
+at home	手元
+attention: gather	アテンション：集める
+average and variance from training	訓練で得た平均と分散
+average and variance of the group	グループの平均と分散
+average depth	平均の深度
+average in the other cells	ほかの細胞の平均
+average inside the cluster, per ten thousand	クラスター内の平均（1 万あたり）
+average of the squares of all values	すべての値の 2 乗の平均
+average squared distance from the mean, over all values	平均からの差の 2 乗の平均（すべての値）
+because	なぜなら
+below	下
+below zero: nothing	ゼロ未満：通さない
+best value for each bag size, with the choice	かばんの大きさごとの最良の価値（選んだ後）
+best value for each bag size, without it	かばんの大きさごとの最良の価値（この品物なし）
+bias	バイアス
+big weights	大きな重み
+bits per label	ラベル 1 つあたりのビット数
+bits per symbol	1 記号あたりのビット数
+bits turned over in each byte	各バイトで反転したビット
+blur	ぼかし
+both paths side by side	両方の道を横に並べた値
+both together	両方を合わせた値
+burnt toast	焦げたトースト
+can be wrong	間違えることもある
+can run hidden code when opened in Python	Python で開くと隠れたコードが動くことも
+cat	猫
+chance	確率
+chance among the kept ones	残ったものの中での確率
+chance of each action	行動ごとの確率
+chance of each token	トークンごとの確率
+chance of heads	表が出る確率
+chance of the right word	正しい単語の確率
+chance of the second class	2 つ目のクラスの確率
+chance to be ill after an alarm	警報のあとで、本当に病気である確率
+change it and keep that closed	変更して、公開しない
+changes of each kind	種類ごとの変化
+check	答え合わせ
+check the results	結果を確かめる
+cheese	チーズ
+cherry	さくらんぼ
+clear	晴れ
+code	コード
+coffee	コーヒー
+columns of each kind	種類ごとの列の数
+correct	修正
+count of the new node	新しいノードの数
+count of {}	{} の数
+counts per ten thousand	1 万あたりのカウント
+decision	決定
+deep	深い
+diagonal	斜め
+different	違う
+distances after this step	このステップの後の距離
+dog	犬
+dozens of blocks	何十個ものブロック
+drop a model here	ここにモデルをドロップ
+e is what this layer changes besides: its own scaling, an extra input, or an intervention you switched on. It is measured, not worked out here.	e は、この層がほかに変えた分です。独自の拡大縮小、追加の入力、または自分でオンにした介入が含まれます。ここで計算したのではなく、測った値です。
+each tree's number	それぞれの木の数
+each tree's say	それぞれの木の意見
+east	東
+equal	同じ
+every entry, row after row	すべての要素を 1 行ずつ
+every point's value on this axis	この軸でのそれぞれの点の値
+every residue's squared distance from the middle	それぞれの残基の、真ん中からの距離の 2 乗
+example numbers	例の数値
+expected return of each action	行動ごとの期待収益
+facts	事実
+fails when	苦手なこと
+falling	落下中
+false alarm	誤報
+features: what we know	特徴：わかっていること
+finds patterns	パターンを見つける
+fingers	指の数
+fires	反応あり
+fits here	ここに収まる
+fork	分岐
+found	見つかりました
+from the layer before	前の層から
+from the neighbours	隣から
+from the node itself	ノード自身から
+frozen	固定
+future	未来
+future step	未来のステップ
+gaming card	ゲーム用グラフィックカード
+gamma	ガンマ
+gap	ギャップ
+gap in A	A にギャップ
+gap in B	B にギャップ
+go for a walk	散歩に行く
+go to a museum	美術館に行く
+good morning	おはよう
+grammar	文法
+grey	灰色
+guessing	でたらめ
+guided	ガイド後
+has no feelings	感情はない
+heads up	表
+health	健康
+healthy	健康
+healthy, quiet	健康、警報なし
+helpful style	役に立つ答え方
+hide, guess, check	隠して、予想して、答え合わせ
+high note	高い音
+high: many mistakes	高い：間違いが多い
+horse	馬
+how each cell is read	各セルを読む強さ
+how far it is from the root	根からの距離
+how far to move	動かす量
+how many links each page has	各ページのリンク数
+how much comes in	入ってくる量
+how much is shown	見せる量
+how much of it	引く倍率
+how much stays	残る量
+how much the price swings in a year	1 年間の価格の揺れ幅
+how much to stretch	伸ばす量
+how often each label appears	各ラベルの出る回数
+how the input is written to each cell	入力を各セルに書き込む強さ
+how well each text fits the picture	それぞれのテキストが画像に合う度合い
+how well they match	相性の良さ
+ice cream	アイス
+identity	一致率
+if size > 5 cm: apple	大きさ > 5 cm なら：りんご
+ill	病気
+ill, found	病気、発見
+ill, missed	病気、見逃し
+in	入力
+it	それ
+it keeps what it knew	前に覚えたことは残る
+item	アイテム
+its bar, counted from 0	その棒（0 から数える）
+its inverse	その逆元
+its log odds	その対数オッズ
+its slope there	そこでの傾き
+its squared distance from the middle	真ん中からの距離の 2 乗
+juice	ジュース
+kind	種類
+kind and short	優しく短く
+king	王
+know how to stop it	止め方を知っておく
+known distances from node {}	ノード {} からの既知の距離
+labels of the other words	ほかの言葉の札
+laptop	ノートパソコン
+large group	大きいグループ
+large model	大きなモデル
+learned numbers of the file	ファイルにある学習済みの数
+left	左
+legal letters	法律の手紙
+length of the reference	参照配列の長さ
+letter	文字
+letters of all placed reads	貼り付いたリードの全文字数
+letters on half a page	半ページの文字数
+letters that agree	合っている文字
+letters that are G or C	G または C の文字
+level edges	横の輪郭
+licence	ライセンス
+likely	ありそう
+likely, but not true	ありそうだが、本当ではない
+links of each neighbour	それぞれの隣のつながりの数
+links of this node	このノードのつながりの数
+log odds against the letter that is there	今ある文字に対する対数オッズ
+look-alikes	似たものどうし
+loss {}	損失 {}
+loud	うるさい
+low note	低い音
+low: few mistakes	低い：間違いが少ない
+lowest	いちばん低い所
+made for	用途
+man	男
+mass over charge of every peak	それぞれのピークの質量電荷比
+mat	マット
+mean {}	平均 {}
+mean {}, spread {}	平均 {}、広がり {}
+medical notes	医療の記録
+memory	記憶
+model A	モデル A
+model B	モデル B
+moon	月
+moves between programs	プログラムの間で受け渡せる
+moves for {} disks	円盤 {} 枚の手数
+my secret letter	秘密の手紙
+needs permission	許可が必要
+never gets tired	決して疲れない
+new points	新しい点
+noise × {}	ノイズ × {}
+number i of every value	それぞれの値の i 番目の数
+numbers only, safe to open	数だけ、開いても安全
+one	1
+one block = 5 GB	1 ブロック = 5 GB
+one detector's weights	1 つの検出器の重み
+one example	1 つの例
+one expert's row of the router	ルーターの中の専門家 1 人分の行
+one file, ready for your computer	1 つのファイルで、すぐ手元で使える
+one gate's weights	1 つのゲートの重み
+one less than each prime, multiplied	それぞれの素数から 1 を引いて掛けた数
+one match per pair of facts	事実の組ごとの相性
+one number of every token's value	トークンごとの値から 1 つの数
+one number per fact	事実ごとに 1 つの数
+one point	1 つの点
+one row of the correlation table	相関の表の 1 行
+one row per head	ヘッドごとに 1 行
+one row per node	ノードごとに 1 行
+one row per word	単語ごとに 1 行
+one score per place	場所ごとに 1 つの点数
+one score per sound token	音のトークンごとに 1 つの点数
+one shift per map	マップごとのずれ
+one step closer to plain noise	ただのノイズに一歩近づく
+one step earlier	1 ステップ前
+one stretch per map	マップごとの倍率
+one sum per output	出力ごとに 1 つの合計
+one token's pattern	1 つのトークンのパターン
+one value per line	列ごとに 1 つの値
+one value per memory cell	記憶のセルごとに 1 つの値
+online	オンライン
+operations counted	数えた操作
+operations per unit of growth	増え方 1 単位あたりの操作
+or: the small demo	または：小さなデモ
+orange	オレンジ
+others	それ以外
+otherwise: cherry	それ以外：さくらんぼ
+our step	自分の一歩
+out	出力
+out of	全体の数
+pair the two letters	2 つの文字を組にする
+pairs in the wrong order	逆順の組
+part	部分
+passwords	パスワード
+past	過去
+people in a city	ある都市の人口
+people in the circle	輪の人数
+people on Earth, about	地球の人口（およそ）
+person and item side by side	人とアイテムを横に並べた値
+picture × {}	絵 × {}
+pitch	音の高さ
+pixels in a photo	写真 1 枚のピクセル数
+places left	残りの位置
+places where a word can start	単語が始まれる位置の数
+point {}	点 {}
+points inside	円の中の点
+precision	適合率
+price	値段
+protein	タンパク質
+quality	質
+queen	女王
+question + this page	質問 + このページ
+question of “it”	「それ」の質問
+question {}	質問 {}
+rain under 50%?	雨は 50% 未満？
+read the result	結果を読む
+read “{}”, then “{}”	「{}」を読み、次に「{}」を読んだ
+reading “{}”	「{}」を読んでいます
+recall	再現率
+relative height, percent	相対的な高さ（%）
+repeat	くり返す
+return now	今の収益
+return so far	ここまでの収益
+reward of this step	このステップの報酬
+richer	豊か
+right	右
+right answers	正解の割合
+rise per unit	1 単位あたりの上昇
+rises	が昇る
+romance	恋愛
+roof	屋根
+rooms	部屋数
+row {} after	後の行 {}
+row {} before	前の行 {}
+row {} of the position table	位置表の行 {}
+row {} of the token table	トークン表の行 {}
+row {}, taken away	引く行 {}
+runs	が走る
+runs on this computer	このコンピュータで動きます
+safetensors is simple and safe. GGUF is made for running on your own computer.	safetensors は単純で安全です。GGUF は自分のコンピュータで動かすための形式です。
+same kind of word	同じ種類の言葉
+say that you use it	使っていると伝える
+score of each action	行動ごとの点数
+score of each class	クラスごとの点数
+score of each expert	専門家ごとの点数
+score of each token	トークンごとの点数
+score of the alarm	警報の点数
+score of the test	検査の点数
+score {}	点数 {}
+scores after temperature	温度を反映した点数
+secrets	秘密
+sell a product with it	入れた商品を売る
+sequences seen before	前に出てきた配列
+seven	七
+shapes	形
+share of attention	アテンションの割合
+share of the blame	責任の割合
+shares that add up to 100%	合計 100% になる割合
+shines	が輝く
+silence	静か
+silent	反応なし
+simple	単純
+size m²	広さ m²
+sleeps	が眠る
+slept	が眠った
+slope {}	傾き {}
+slowly	ゆっくり
+small group	小さいグループ
+small model	小さなモデル
+small network: think	小さなネットワーク：考える
+small ones that learn	学習する小さな重み
+sofa	ソファ
+someone else's computer	他人のコンピュータ
+sound picture	音の絵
+soup	スープ
+spread kept	残った広がり
+spread {}	広がり {}
+stars in our galaxy, about	銀河系の星の数（およそ）
+stay at home	家で過ごす
+step size: how strongly this token counts	ステップ幅：このトークンをどれだけ重く見るか
+steps on average	平均の段数
+stop	終止
+styles	文体
+sum	合計
+sum of sums: still one straight line	足し算の足し算：やはり 1 本の直線
+sum over the neighbours	隣の合計
+sunburn	日焼け
+tables of numbers	数の表
+tails	裏
+take noise away	ノイズを取り除く
+target: what we guess	ターゲット：当てたいこと
+tea	お茶
+tested on	試験の内容
+the	その
+the answer with the prompt	プロンプトありの答え
+the answer without it	プロンプトなしの答え
+the array	配列
+the array now	今の配列
+the attention on each past item	過去のアイテムごとのアテンション
+the average	平均
+the average style	平均のスタイル
+the best scores	上位の点数
+the best sum ending here	ここで終わる最大の和
+the best sum ending one place earlier	1 つ前で終わる最大の和
+the better guess	より良い推測値
+the branches on the way	途中の枝
+the bytes now	今のバイト
+the cell itself, one step earlier	そのセル自身（1 ステップ前）
+the cell now	今のセル
+the cells' memory now	セルの今の記憶
+the centre	中心
+the chance of a contact	接触している確率
+the chance of each candidate	候補ごとの確率
+the chance of each label	ラベルごとの確率
+the chance of each letter	文字ごとの確率
+the chance of each one	それぞれの確率
+the chance of each value	値ごとの確率
+the chance that it is wrong	間違っている確率
+the chance that this is the end	ここで終わりの確率
+the cheapest price	最も安いコスト
+the chosen values	選んだ値
+the coefficients	係数
+the corner	曲がり角
+the correction	修正
+the correlation	相関
+the cosine at this speed	この速さのコサイン
+the count	数える数
+the count of the curve	分布の回数パラメータ
+the covariance	共分散
+the crossed values	掛け合わせた値
+the decoder's final state	デコーダの最後の状態
+the deep part	深い部分
+the depth of every node	それぞれのノードの深さ
+the difference	差
+the direction the network says to move	ネットワークが示す動く向き
+the direction, of length one	長さ 1 の方向
+the distance	距離
+the distance in swings	揺れ幅で数えた距離
+the distance in ångström	距離（オングストローム）
+the distance known one step earlier	1 ステップ前の既知の距離
+the distance to each example	それぞれの例までの距離
+the distance to node {}	ノード {} までの距離
+the distances now	今の距離
+the edge from {} to {}	{} から {} へのエッジ
+the eight neighbours, one step earlier	8 つの隣（1 ステップ前）
+the entries of this row	この行の要素
+the estimate	推定値
+the examples	例
+the filter of this result	この結果のフィルター
+the finished column	完成した列
+the finished list	完成したリスト
+the first 30 seconds	最初の 30 秒
+the first half of what is sent	送るものの前半
+the first point	最初の点
+the first prime	1 つ目の素数
+the first secret	1 人目の秘密
+the first sketch, one number per pitch	最初の下書き（音の高さごとに 1 つの数）
+the first values	最初の値
+the forecast	予測
+the four neighbours	4 つの隣
+the gate's input	ゲートの入力
+the graph's new values	グラフの新しい値
+the growth rate	増える速さ
+the guess	推測値
+the guess before	前の推測値
+the half that is moved	動かされる半分
+the height	高さ
+the height of every peak	それぞれのピークの高さ
+the height of the curve there	そこでの曲線の高さ
+the helper table	補助の表
+the highest scores (logits)	上位の点数（ロジット）
+the history as one vector	1 つのベクトルになった履歴
+the input at step {}	ステップ {} の入力
+the input of each channel, after a short window over the last tokens	直近のトークンを短い窓で見た後の、チャネルごとの入力
+the interest rate	金利
+the key of one earlier token, borrowed from an earlier layer	前にあるトークン 1 つのキー（前の層から借りたもの）
+the key of one earlier token, kept from when it was read	前にあるトークン 1 つのキー（読んだときに保存したもの）
+the key of this place	この場所のキー
+the larger number	大きいほうの数
+the largest: {}	最大：{}
+the last digit	最後の数字
+the learned weights	学習した重み
+the left end	左端
+the left end and the width of a bar	左端と、棒 1 本の幅
+the length of each line	それぞれの線の長さ
+the length of the step	一歩の長さ
+the levels in your units	データの単位での水準
+the levels on the model's scale	モデルのものさしでの水準
+the line of values	1 列に並んだ値
+the line reaches past r at “{}”: this is the next token	線は「{}」の所で r を超えます。これが次のトークンです
+the list after attention	アテンションの後のリスト
+the list after this layer	この層の後のリスト
+the list, on one scale	ものさしをそろえたリスト
+the locked message	鍵のかかったメッセージ
+the log fold change	対数倍率変化
+the loudness of each pitch	音の高さごとの大きさ
+the maps this step made	このステップで作ったマップ
+the memory after the step before	前のステップの後の記憶
+the memory after this token	このトークンの後の記憶
+the memory before this token	このトークンの前の記憶
+the memory cells of one channel	1 つのチャネルの記憶のセル
+the message again	元に戻ったメッセージ
+the message as a number	数にしたメッセージ
+the messages: one row per neighbour	メッセージ：隣ごとに 1 行
+the middle	真ん中
+the middle of the curve	曲線の真ん中
+the middle the network says	ネットワークが答えた真ん中
+the mix “it” takes in	「それ」が取り込む割合
+the mixed maps	混ぜたマップ
+the model's answer	モデルの答え
+the model's answer, one share per class	モデルの答え（クラスごとの割合）
+the modulus	法
+the neighbours together	隣をまとめた値
+the network's number	ネットワークの数
+the new centre	新しい中心
+the new ranks	新しいランク
+the new value	新しい値
+the next guess	次の推測値
+the next number	次の数
+the next point	次の点
+the node itself	ノード自身
+the node's new values	ノードの新しい値
+the noise the network sees	ネットワークに見えるノイズ
+the noisy sample	ノイズの入ったサンプル
+the number	もとの数
+the number found so far	ここまでに見つけた数
+the number whose root is wanted	平方根を求めたい数
+the numbers in order	順に並んだ数
+the numbers known so far	ここまでにわかった数
+the other node	もう一方のノード
+the other {} terms	残りの {} 項
+the pairs together	組み合わせの合計
+the part of the input under the filter	フィルターの下にある入力
+the past on one scale	ものさしをそろえた過去
+the past values the model reads	モデルが読む過去の値
+the pattern	パターン
+the picture as a vector	ベクトルになった画像
+the picture it expects behind the noise	ノイズの向こうに予想した画像
+the picture so far	ここまでの画像
+the picture's colours	画像の色
+the picture's pixels, from −1 (dark) to 1 (light)	画像のピクセル（−1 が暗い、1 が明るい）
+the place to look at	見る位置
+the point after this step	このステップの後の点
+the point so far	ここまでの点
+the points of the group on this axis	この軸でのグループの点
+the price now	今の価格
+the price of each way	それぞれの道の点数
+the price of the left part, for each split	分け方ごとの左側のコスト
+the price of the right part, for each split	分け方ごとの右側のコスト
+the public base	公開された底
+the public key	公開鍵
+the public number	公開される数
+the public prime	公開された素数
+the quality score	品質スコア
+the question of head {}	ヘッド {} の質問
+the question, marked with position {}	位置 {} の印が付いた質問
+the radius of gyration, in ångström	回転半径（オングストローム）
+the random number	乱数
+the random number drawn	引いた乱数
+the random start	でたらめな出発点
+the ranks one step earlier	1 ステップ前のランク
+the ratio	比
+the receiver's clock	受け手の時計
+the receiver's clock now	受け手の今の時計
+the remainder	余り
+the remainder that was asked for	求められている余り
+the reset gate	リセットゲート
+the right end	右端
+the row	この行
+the row above	上の行
+the row at length one	長さ 1 にした行
+the row's values, as the model reads them	モデルが読む形にした行の値
+the rule	ルール
+the same direction, length 1	同じ向きで、長さ 1
+the same direction, {} times as long	同じ方向で、長さは {} 倍
+the same maps, on one scale	ものさしをそろえた同じマップ
+the same number of each expert's answer	各専門家の答えの、同じ位置の数
+the same values, standardised	標準化した同じ値
+the same, at one size	同じ値（大きさをそろえた後）
+the same, on one scale	ものさしをそろえた値
+the sample for the next step	次のステップのサンプル
+the scaled values	ものさしをそろえた値
+the score	点数
+the score of each candidate	候補ごとの点数
+the score of the alignment	アラインメントの点数
+the score of the link	つながりの点数
+the score of the two letters	2 つの文字の点数
+the score of “{}”	「{}」の点数
+the score written into the table	表に書き込んだ点数
+the scores	点数
+the scores for a match, a mismatch and a gap	一致、不一致、ギャップの点数
+the second prime	2 つ目の素数
+the second secret	2 人目の秘密
+the secret key	秘密鍵
+the service you chose in that tool	そのツールで選んだサービス
+the service your command uses	コマンドが使うサービス
+the share	割合
+the share changed	変わった割合
+the share explained	説明できる割合
+the share of each label	各ラベルの割合
+the share of each letter	文字ごとの割合
+the share of each neighbour	隣ごとの割合
+the share of each piece of the past	過去のかけらごとの割合
+the share of each piece of the picture	画像のかけらごとの割合
+the share of each place	場所ごとの割合
+the share of each symbol	それぞれの記号の割合
+the share of the whole picture	画像全体の割合
+the shared key	共有の鍵
+the signal	信号
+the similarity	類似度
+the similarity with "{}"	「{}」との類似度
+the similarity with every text	すべてのテキストとの類似度
+the simple part	単純な部分
+the sine at this speed	この速さのサイン
+the size of the input, and the growth for it	入力の大きさと、それに対する増え方
+the sizes of the matrices	行列の大きさ
+the smaller maps	小さくなったマップ
+the smaller number	小さいほうの数
+the standard deviation	標準偏差
+the steepness there	そこでの傾きの急さ
+the stored example	保存された例
+the strength of this frequency	この周波数の強さ
+the stretch in the best direction	最も良い方向での伸び
+the strike price	権利行使価格
+the style	スタイル
+the style that is used	実際に使うスタイル
+the sum	合計
+the sum of all but the last digit	最後以外の数字の合計
+the sum of each row	各行の合計
+the sum of its edge weights	エッジの重みの合計
+the sum of the trees	木の合計
+the sums the tree keeps	木が持っている和
+the survivor's place among {}	{} 人の中で生き残る人の位置
+the survivor's place, counted from 0	生き残る人の位置（0 から数える）
+the table's row for this word	この単語の表の行
+the text under the pattern	パターンの下のテキスト
+the three cells already filled in	すでに埋まった 3 つのマス
+the three offers	3 つの候補
+the time written on the message	メッセージに書かれた時刻
+the token's running list of numbers	トークンが持ち運ぶ数のリスト
+the tool's own choice	ツールにおまかせ
+the total ion current	全イオン電流
+the total length	全体の長さ
+the two averages	2 つの平均
+the two spreads	2 つの広がり
+the two together	2 つを合わせた値
+the usual level	ふだんの水準
+the usual rating	ふだんの評価
+the usual size	ふだんの大きさ
+the usual spread, squared	ふだんの広がり（2 乗）
+the usual value	ふだんの値
+the value estimate, {} in the run	価値の見積もり（実行時は {}）
+the value held in hand	手に持っている値
+the value now	今の値
+the value of every cell	すべてのマスの値
+the value of every node	すべてのノードの値
+the value one step later	一歩後の値
+the value so far	ここまでの値
+the value used here	ここで使う値
+the value with this coefficient	この係数を加えた値
+the values	値
+the values added so far	ここまでに足した値
+the values after the curve	曲線を通した後の値
+the values in the table	表の値
+the values in the window	窓の中の値
+the values it holds now	今持っている値
+the values of the column	列の値
+the values taken over	引き継いだ値
+the values, on one scale	ものさしをそろえた値
+the variance	分散
+the vector of this word	この単語のベクトル
+the vectors of all facts, side by side	すべての事実のベクトルを横に並べた値
+the wanted value	探している値
+the weighed attention	重み付けしたアテンション
+the weight of each edge	各エッジの重み
+the weight of each label	各ラベルの重み
+the weighted average	重み付き平均
+the weights of this class	このクラスの重み
+the weights of this output	この出力の重み
+the weights on the input	入力に掛ける重み
+the weights on the memory	記憶に掛ける重み
+the winning place	選ばれた位置
+the word	言葉
+the word before	すぐ前の言葉
+their average	値の平均
+their codes	その符号
+they are equal	同じ
+they differ	違う
+think	考える
+this cell's counts, its strongest genes	この細胞のカウント（最も強い遺伝子）
+this condition's divisor	この条件の割る数
+this far or further by luck: {}	偶然だけでこれ以上外れる確率：{}
+this item's popularity	このアイテムの人気
+this node	このノード
+this person's habit	この人の傾向
+this row	この行
+this row, filled	埋まったこの行
+this row, for the letter "{}"	この行、文字「{}」
+this step in every future, in order	すべての未来でのこのステップ（順に並べたもの）
+time	時間
+times as likely as the letter that is there	今ある文字の何倍ありそうか
+times it was counted	数えた回数
+times more than by chance	偶然の何倍か
+tokens a chat model read	チャットモデルが読んだトークン
+tonight	今夜
+too big for this computer	このコンピュータには大きすぎます
+too flexible	柔軟すぎる
+too simple	単純すぎる
+total of {} dice	サイコロ {} 個の合計
+total {}	合計 {}
+training	訓練
+trait by trait	特性ごとに
+tree {}	木 {}
+true	本当
+truth	正解
+unhelpful style	役に立たない答え方
+uphill	上り
+upright edges	縦の輪郭
+use a tool	ツールを使う
+use it at home	家で使う
+validation	検証
+wants nothing	何も望まない
+was tired	が疲れていた
+wave	波
+weight of each chosen expert	選ばれた専門家ごとの重み
+weight of each chosen expert, rescaled among them	選ばれた専門家ごとの重み（その中で割合を取り直したもの）
+weight of each expert	専門家ごとの重み
+weights	重み
+weights of a chat model	チャットモデルの重み
+weights of a phone model	スマホ用モデルの重み
+weights of a small model	小さなモデルの重み
+what attention adds	アテンションが加えるもの
+what attention adds, times {}	アテンションが加えるもの × {}
+what comes in	入ってくるもの
+what comes out	出てくるもの
+what each channel gives	各チャネルの出力
+what each column is multiplied by	各列に掛けるもの
+what each detector says	各検出器の答え
+what each layer's attention (a) and feed-forward (y) added	各層のアテンション（a）とフィードフォワード（y）が加えたもの
+what head {} found	ヘッド {} が見つけたもの
+what is known about node {}	ノード {} についてわかっていること
+what is left over	余り
+what is sent	送るもの
+what is taken away in each column	各列から引くもの
+what the agent does	エージェントの行動
+what the agent sees now	エージェントに今見えているもの
+what the clusters and the map are made from	クラスターと地図のもとになる値
+what the experts add	専門家が加えるもの
+what the feed-forward adds	フィードフォワードが加えるもの
+what the feed-forward adds, times {}	フィードフォワードが加えるもの × {}
+what the layer passes on	層が次に渡すもの
+what the layer's memory adds	層の記憶が加えるもの
+what the model learned about this person	この人についてモデルが学んだこと
+what the model learned about {}	{} についてモデルが学んだこと
+what the network says	ネットワークの答え
+what this head brings back	このヘッドが持ち帰るもの
+what this head is looking for	このヘッドが探しているもの
+what this tree says	この木の意見
+what was added	加えられたもの
+what was received	受け取ったもの
+where it ends	範囲の終わり
+where the polynomial is evaluated	多項式を計算する点
+where the stretch starts	範囲の始まり
+where the stretch starts and ends	範囲の始まりと終わり
+who is it?	誰のこと？
+whole times it fits	まるごと入る回数
+with your words	あなたの言葉あり
+without + {} × (with − without)	なし + {} × (あり − なし)
+without words	言葉なし
+woman	女
+words	言葉
+words in a small book	小さな本の単語数
+works fast	仕事が速い
+workstation	ワークステーション
+written down: "{}"	書き留めたもの：「{}」
+written token {} of {}	書いたトークン {} / {}
+wrong pairs that start here	ここから始まる逆順の組
+y = {} · x² + {}; at x = 1 it is {}	y = {} · x² + {}、x = 1 のとき {}
+years left	残りの年数
+you	あなた
+your computer	自分のコンピュータ
+your tone	自分らしい文体
+{} GB, about {} GB with room to talk	{} GB、会話の空きも含めて約 {} GB
+{} and the residue closest to it	{} とそれに最も近い残基
+{} answers given, {} wrong	答えた数 {}、間違い {}
+{} became {}: how sure is that?	{} が {} に変化：どれだけ確か？
+{} bends, average gap {}	曲げ {} 個、差の平均 {}
+{} beside {}	{} と {} を並べる
+{} bits: {} marks	{} ビット：目盛り {} 個
+{} could not answer.	{} は答えられませんでした。
+{} did not answer in time, so it was stopped.	{} から時間内に応答がなかったため、停止しました。
+{} ended without an answer.	{} は答えを返さずに終了しました。
+{} equals {}	{} と {} は等しい
+{} goes into {} {} times	{2} の中に {1} は {3} 回入る
+{} groups, average distance {}	グループ {} 個、平均距離 {}
+{} heads, {} tails	表 {} 回、裏 {} 回
+{} is larger than {}	{} は {} より大きい
+{} is not signed in. Open a terminal once and sign in there, then try again.	{} にサインインしていません。ターミナルを一度開いてサインインしてから、もう一度お試しください。
+{} is not signed in. Open a terminal once, run “{}” and sign in, then try again.	{} にサインインしていません。ターミナルを一度開いて「{}」を実行し、サインインしてからもう一度お試しください。
+{} is on this computer now	{} がこのコンピュータに入りました
+{} is smaller than {}	{} は {} より小さい
+{} lands on “{}”	{} が落ちたのは「{}」
+{} links apart	つながり {} 本分の距離
+{} maps of what the filters found	フィルターが見つけたもののマップ {} 枚
+{} maps of {} × {}	{2} × {3} のマップ {1} 枚
+{} marks, average move {}	目盛り {} 個、動く幅の平均 {}
+{} m², {} rooms: {} thousand	{} m²、{} 部屋：{} 千
+{} numbers for {} waves	波 {2} 個に数 {1} 個
+{} numbers instead of {}	数は {2} 個ではなく {1} 個
+{} of 16 layers keep {}	16 層のうち {} 層で {} を保持
+{} of the picture, {} of the noise	絵が {}、ノイズが {}
+{} of {} bits are different from the step before. A good cipher or hash changes about half.	{2} ビットのうち {1} ビットが、前のステップと違います。良い暗号やハッシュでは、およそ半分が変わります。
+{} of {} dots have heard the news	{2} 個中 {1} 個の点に知らせが届きました
+{} of {} lessons done	{2} レッスン中 {1} 完了
+{} of {} letters match: {}	{2} 文字中 {1} 文字が一致：{3}
+{} of {} of these licences allow it	これらのライセンス {2} 件中 {1} 件で許可
+{} of {} places light up	{2} か所中 {1} か所が明るくなりました
+{} of {} right	{2} 個中 {1} 個正解
+{} of {} shown	{} / {} を表示
+{} of {} vote yes	{2} 本中 {1} 本が「はい」
+{} older tokens are outside this layer's window: their score is −∞, they get no share.	古いトークン {} 個は、この層の窓の外です。点数は −∞ で、割合はもらえません。
+{} operations	演算 {} 個
+{} pairs are still in the wrong order	まだ {} 組が逆順です
+{} parameters: weights and biases	パラメータ {} 個：重みとバイアス
+{} parts, {} words	部品 {} 個、{} 語
+{} pieces now, {} letters before	今は {} 個のかけら、前は {} 文字
+{} questions	{} 問
+{} rows, {} columns	{} 行、{} 列
+{} samples become {} columns	サンプル {} 個が {} 列になります
+{} say {}, {} say {}	{1} 票が「{2}」、{3} 票が「{4}」
+{} seconds to watch each token	トークン 1 つを {} 秒ずつ見られます
+{} sequences, {} letters	配列 {} 本、{} 文字
+{} steps on the ruler, average error {}	ものさしの目盛り {} 個、平均誤差 {}
+{} throws	{} 回振る
+{} was not found on this computer. Install it, then press “Look again”, or pick another way to connect.	このコンピュータに {} が見つかりませんでした。インストールしてから「もう一度探す」を押すか、別の接続方法を選んでください。
+{} waves, average gap to the square {}	波 {} 個、四角い波との差の平均 {}
+{} words fit	{} 語が一致
+{} zeros	ゼロが {} 個
+{} · click to see where it comes from	{} · クリックすると、どこから来たかわかります
+{} · head {}	{} · ヘッド {}
+{} · step {} of {}	{} · ステップ {} / {}
+{}, length in characters	{}、文字数での長さ
+{}, length of the list	{}、リストの長さ
+× 2 bytes each	× 1 つ 2 バイト
+“Dog bites man” or “man bites dog”: what differs?	「犬が人をかむ」と「人が犬をかむ」。違うのは？
+“The cat …”	「その猫…」
+“a cat on a chair”	「いすの上の猫」
+“everyone is healthy”: 99 of 100 right	「みんな健康」：100 人中 99 人正解
+“{}” is not a model name.	「{}」はモデル名ではありません。
+“{}” is the likeliest	最もありそうなのは「{}」
+“{}” looks most at “{}”: {}	「{}」がいちばん見ているのは「{}」：{}
+“{}” was drawn	「{}」が引かれました
+“{}”: {} · bits of surprise: {}	「{}」：{} · 驚きのビット数：{}
+⌘O open a model · ⌘K search everything · ⇧⌘A Simple/Advanced · ⌘\ toggle split view · ⌘1–9 jump to a view · ⌘J show or hide the assistant	⌘O モデルを開く · ⌘K すべてを検索 · ⇧⌘A シンプル/詳細 · ⌘\ 分割表示の切り替え · ⌘1–9 ビューへ移動 · ⌘J アシスタントの表示/非表示
+✓ Works	✓ 動作します

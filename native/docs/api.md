@@ -304,7 +304,60 @@ The assistant panel as the user sees it: open or not, its button's state (Closed
 
 *read-only, works with no model open*
 
+### learn
+
+#### `learn.why` — The idea behind a view
+
+The idea a view rests on, as a short animated lesson (softmax, attention, gradient descent…). Without idea: the list. With one: opens it. From zero: the view Start here.
+
+*works with no model open*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `view` | string |  | View name (default: the current one). |
+| `idea` | string |  | Id of the idea to open, from the list. |
+
+#### `learn.equations` — The running equations as a picture
+
+What the current view is calculating, as formulas with the run's real numbers: the card on stage as a PNG (base64), its number and how many there are. step chooses another card. For the headset; in the window use the view's own equations action.
+
+*works with no model open*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `step` | string |  | Card number from 1, id, next or back. |
+| `on` | boolean |  | Switch the view to its Equations first. |
+| `at` | number (0–1) |  | The moment of the card's animation, 0 to 1 (default: where the window is). |
+
+### models
+
+#### `models.start` — Start a ready model
+
+Open one of the models of the ready catalogue (models.ready) with its example, read over the network from Hugging Face. Any other model: models.use.
+
+*long-running (a job with progress), works with no model open*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `repo` | string | yes | owner/name, as models.ready lists it. |
+
 ### app
+
+#### `app.film` — Play the introduction film
+
+Play the 99-second narrated film that shows what ModelDive is, over the whole window (Escape ends it).
+
+*works with no model open*
+
+#### `app.tour` — Take the tour
+
+Start the guided tour of the window, or with setup=true the first-run setup (goal, language, look, and connecting an AI tool or key for the assistant).
+
+*works with no model open*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `setup` | boolean |  | Open the setup instead of the tour. |
 
 #### `app.theme` — Light or dark
 
@@ -384,6 +437,39 @@ Download a whole Kaggle dataset version, model variation version or competition'
 | argument | type | required | description |
 |---|---|---|---|
 | `ref` | string | yes | kaggle://… or a kaggle.com link. |
+
+### models
+
+#### `models.ready` — Ready models
+
+The ready catalogue: Hugging Face models checked to run in ModelDive, by what they are for (chat, translate, recognise a picture, read text aloud, predict from a table, proteins…). Use it first when the user does not know which model to pick; hub.search looks at all of Hugging Face. Gives repo, name, purpose, what it does, bytes, licence, whether this computer has the memory, whether it is downloaded, and whether Hugging Face can run it.
+
+*read-only, works with no model open*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `query` | string |  | Only those matching these words (name or purpose). |
+
+#### `models.use` — Use a model now
+
+Open a Hugging Face model and start it with an example on the page that suits it: here (read over the network, nothing saved as a download), or on Hugging Face's own service with hosted=true (needs a token, may cost money, and what is written goes to Hugging Face).
+
+*long-running (a job with progress), uses the network, works with no model open*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `repo` | string | yes | owner/name, for example from models.ready. |
+| `hosted` | boolean |  | Hugging Face runs it (default false). |
+
+#### `models.download` — Download a model
+
+Download a whole Hugging Face model into the shared cache (~/.cache/huggingface/hub) so it opens without the internet. Tell the user the size first. It runs in the background (jobs.list shows it, jobs.cancel stops it, and starting it again goes on from where it stopped).
+
+*writes a file, uses the network, works with no model open*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `repo` | string | yes | owner/name. |
 
 ### hub
 
@@ -1391,6 +1477,18 @@ The tokenization structure: select, isolate, colour, walk inside, orbit, spin, s
 | `query` | string |  | find: text in a part's label, id or details. |
 | `name` | string |  | view_save / view_go: viewpoint name. |
 
+#### `view.start_here.open_lesson` — Open a lesson
+
+Open a lesson of the beginner's course by id, title (or part of it) or number, and play it. (View "Start here": A course from zero: animated lessons with a voice, things to try, and the maths behind it.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `name` | string | yes | Lesson id, title, part of the title, or its number from 1. |
+
+#### `view.start_here.all_lessons` — Show all lessons
+
+Show the course's chapters and lessons. (View "Start here": A course from zero: animated lessons with a voice, things to try, and the maths behind it.)
+
 #### `view.tutorial.glossary` — Show the glossary
 
 Show the Tutorial's glossary of terms. (View "Tutorial": An animated course about the open model, built from its own numbers, with a glossary of every term.)
@@ -1539,6 +1637,33 @@ RL policies: run one seeded episode in a built-in environment (CartPole-v1, Moun
 |---|---|---|---|
 | `env` | string |  | Environment id; default: the one the policy fits. |
 | `seed` | integer |  | Reset seed (Gymnasium-exact). |
+
+#### `view.live.style` — Choose Live's style
+
+Which picture Live shows: galaxy, 3d, text, layers, neurons, scene or equations for language models (conveyor for recurrent ones, cell for CellGemma); for every other kind of model, equations or its own picture (any other name). (View "Live": Watch the model think in real time: where each token lives, what it attends to, what every layer guesses.)
+
+** For: text-generation, text-to-text, speech-to-text, vision, image-generation, rl-policy, time-series, graph, generative, not-runnable.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `style` | one of `galaxy`, `3d`, `text`, `layers`, `neurons`, `scene`, `equations`, `conveyor`, `cell` | yes | The style. |
+
+#### `view.live.equations` — Show the running equations
+
+Live's Equations style: what is being calculated now as formulas with the run's real numbers, one card per operation. Choose the card (step: its number, id, next or back), the layer and head, the camera (zoom: pipeline, step or number), trace one result back to its terms (trace: its index), play or pause. Returns every card with its formula, values and the check against the engine. (View "Live": Watch the model think in real time: where each token lives, what it attends to, what every layer guesses.)
+
+** For: text-generation, text-to-text, speech-to-text, vision, image-generation, rl-policy, time-series, graph, generative, not-runnable.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `on` | boolean |  | Show the style (default) or leave it. |
+| `step` | string |  | Card number from 1, card id, next or back. |
+| `layer` | integer |  | Language models: the layer. |
+| `head` | integer |  | Language models: the attention head. |
+| `zoom` | one of `pipeline`, `step`, `number` |  | The camera. |
+| `trace` | integer |  | Index of the result to trace back. |
+| `playing` | boolean |  | Play or pause. |
+| `speed` | number |  | 0.5, 1, 2 or 4. |
 
 #### `view.live.cell` — Run CellGemma single-cell perturbation live
 
@@ -2147,6 +2272,24 @@ General networks (CNN, RNN, MLP, tabular models): run the network on an input fi
 | `input` | string |  | Input file path or text (default: the built-in example). |
 | `text` | string |  | Same as input. |
 | `path` | string |  | Same as input. |
+
+#### `view.live_network.equations` — Show the running equations
+
+The Equations style: what is being worked out now as formulas with the real numbers on screen, one card per operation. Choose the card (step: its number, id, next or back), the camera (zoom: pipeline, step or number), trace one result back to its terms (trace: its index), play or pause. on=false returns to the picture. Returns every card with its formula and values. (View "Live network": Run any network on your input and watch every layer fire, drawn in the style of its family.)
+
+** For: network.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `on` | boolean |  | Show the equations (default) or the picture. |
+| `step` | string |  | Card number from 1, card id, next or back. |
+| `zoom` | one of `pipeline`, `step`, `number` |  | The camera. |
+| `trace` | integer |  | Index of the result to trace back. |
+| `playing` | boolean |  | Play or pause. |
+| `speed` | number |  | 0.5, 1, 2 or 4. |
+| `part` | integer |  | Long networks: which part of the layers, from 0. |
+| `unit` | integer |  | Which row, tree, unit or pair is worked out, where the view offers it. |
+| `column` | integer |  | Datasets: which column. |
 
 #### `view.chat.send` — Send the message
 
@@ -3648,6 +3791,24 @@ What the lab shows, as data: the run, nodes by kind, per-model tokens and cost, 
 
 *read-only*
 
+#### `view.datasets.equations` — Show the running equations
+
+The Equations style: what is being worked out now as formulas with the real numbers on screen, one card per operation. Choose the card (step: its number, id, next or back), the camera (zoom: pipeline, step or number), trace one result back to its terms (trace: its index), play or pause. on=false returns to the picture. Returns every card with its formula and values. (View "Datasets": Open JSONL, CSV, Parquet, Arrow or a Hugging Face dataset: its columns, rows, statistics, duplicates and overlap with benchmarks.)
+
+*uses the network*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `on` | boolean |  | Show the equations (default) or the picture. |
+| `step` | string |  | Card number from 1, card id, next or back. |
+| `zoom` | one of `pipeline`, `step`, `number` |  | The camera. |
+| `trace` | integer |  | Index of the result to trace back. |
+| `playing` | boolean |  | Play or pause. |
+| `speed` | number |  | 0.5, 1, 2 or 4. |
+| `part` | integer |  | Long networks: which part of the layers, from 0. |
+| `unit` | integer |  | Which row, tree, unit or pair is worked out, where the view offers it. |
+| `column` | integer |  | Datasets: which column. |
+
 #### `view.datasets.open` — Open a dataset
 
 Open a dataset file or folder (CSV, JSON lines, Parquet, Arrow…) or a Hugging Face dataset id, and profile it. (View "Datasets": Open JSONL, CSV, Parquet, Arrow or a Hugging Face dataset: its columns, rows, statistics, duplicates and overlap with benchmarks.)
@@ -3945,6 +4106,22 @@ Every step the toolkit has, its family, whether it streams, and its parameters. 
 The open data, recipe, reports, first rows and the whole-file profile. (View "Data prep": Profile, clean, transform, split and chart a dataset; every step is a recipe you can undo, export as pandas and run over files larger than memory.)
 
 *read-only*
+
+#### `view.bioinformatics.equations` — Show the running equations
+
+The Equations style: what is being worked out now as formulas with the real numbers on screen, one card per operation. Choose the card (step: its number, id, next or back), the camera (zoom: pipeline, step or number), trace one result back to its terms (trace: its index), play or pause. on=false returns to the picture. Returns every card with its formula and values. (View "Bioinformatics": Sequences, reads, alignments, variants, genome tracks, protein structures and trees; bio algorithms step by step; protein language models.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `on` | boolean |  | Show the equations (default) or the picture. |
+| `step` | string |  | Card number from 1, card id, next or back. |
+| `zoom` | one of `pipeline`, `step`, `number` |  | The camera. |
+| `trace` | integer |  | Index of the result to trace back. |
+| `playing` | boolean |  | Play or pause. |
+| `speed` | number |  | 0.5, 1, 2 or 4. |
+| `part` | integer |  | Long networks: which part of the layers, from 0. |
+| `unit` | integer |  | Which row, tree, unit or pair is worked out, where the view offers it. |
+| `column` | integer |  | Datasets: which column. |
 
 #### `view.bioinformatics.open` — Open a bioinformatics file
 
@@ -5331,6 +5508,22 @@ Copy an .algocat file (one algorithm per line: id, name, aliases, family, proble
 | argument | type | required | description |
 |---|---|---|---|
 | `path` | path | yes | Path of the .algocat file. |
+
+#### `view.algorithms.equations` — Show the running equations
+
+The Equations style: what is being worked out now as formulas with the real numbers on screen, one card per operation. Choose the card (step: its number, id, next or back), the camera (zoom: pipeline, step or number), trace one result back to its terms (trace: its index), play or pause. on=false returns to the picture. Returns every card with its formula and values. (View "Algorithms": Algorithms, not models: sorting, graphs, strings, geometry, numerical methods, cryptography and more, each run step by step on your input with a picture made for its data structure, live counters against the theoretical curve, races, the equations, and a room to walk through in 3-D.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `on` | boolean |  | Show the equations (default) or the picture. |
+| `step` | string |  | Card number from 1, card id, next or back. |
+| `zoom` | one of `pipeline`, `step`, `number` |  | The camera. |
+| `trace` | integer |  | Index of the result to trace back. |
+| `playing` | boolean |  | Play or pause. |
+| `speed` | number |  | 0.5, 1, 2 or 4. |
+| `part` | integer |  | Long networks: which part of the layers, from 0. |
+| `unit` | integer |  | Which row, tree, unit or pair is worked out, where the view offers it. |
+| `column` | integer |  | Datasets: which column. |
 
 #### `view.algorithms.scene` — Edit the 3-D scene
 

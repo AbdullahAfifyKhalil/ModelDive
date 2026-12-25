@@ -1111,7 +1111,12 @@ pub fn sample(x: &Entry) -> Input {
             Shape::Params => 24,
         },
     };
-    generate(x, "random", n, 7)
+    let mut i = generate(x, "random", n, 7);
+    if x.id == "luhn" {
+        // Letters have no check digit: a number that passes.
+        i.text = "79927398713".into();
+    }
+    i
 }
 
 // ---------- complexity curves ----------

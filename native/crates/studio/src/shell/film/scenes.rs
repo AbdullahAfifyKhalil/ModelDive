@@ -937,6 +937,7 @@ impl Show {
         let names = ["Claude Code".to_string(), "Codex".into(), "Cursor".into(), "OpenCode".into(), tr("Your own key"), tr("A model on your computer")];
         let cs = if narrow { 12.0 } else { 13.5 };
         let widths: Vec<f32> = names.iter().map(|n| set.ui.text_width(n, cs, Font::Medium) + 26.0).collect();
+        #[allow(clippy::single_range_in_vec_init)] // One row of all six.
         let per: &[std::ops::Range<usize>] = if widths.iter().sum::<f32>() + 40.0 > stage.w { &[0..4, 4..6] } else { &[0..6] };
         let mut y = stage.bottom() - chips_h + 4.0;
         for range in per {

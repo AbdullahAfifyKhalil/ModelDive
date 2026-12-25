@@ -493,7 +493,7 @@ fn neighbours(g: &mut G, est: &Value, x: &str, f: usize, prefix: &str) -> Result
     let classifier = name.ends_with("Classifier");
     let y = nums(est, "_y");
     let width = if classifier { k } else { y.len() / m.max(1) };
-    if y.is_empty() || y.len() % m != 0 || width == 0 || classifier && y.len() != m {
+    if y.is_empty() || !y.len().is_multiple_of(m) || width == 0 || classifier && y.len() != m {
         bail!("{name}: more than one label per row is not supported");
     }
     // One row of targets per example: a one-hot class, or the values to average.
@@ -712,7 +712,7 @@ fn average_path(n: f64) -> f64 {
     } else if n <= 2.0 {
         1.0
     } else {
-        2.0 * ((n - 1.0).ln() + 0.577_215_664_901_532_9) - 2.0 * (n - 1.0) / n
+        2.0 * ((n - 1.0).ln() + std::f64::consts::EULER_GAMMA) - 2.0 * (n - 1.0) / n
     }
 }
 
@@ -1333,7 +1333,7 @@ pub(super) fn lower_more(g: &mut G, est: &Value, x: &str, features: usize, prefi
             let (m, rows) = table(est, "X_fit_", f)?;
             let dual = nums(est, "dual_coef_");
             let kind = text(est, "kernel").ok_or_else(|| Error::new("KernelRidge with a Python kernel is not supported (code is never run)"))?;
-            if dual.is_empty() || dual.len() % m != 0 {
+            if dual.is_empty() || !dual.len().is_multiple_of(m) {
                 bail!("KernelRidge: dual_coef_ does not match its {m} examples");
             }
             let t = dual.len() / m;
@@ -1343,7 +1343,7 @@ pub(super) fn lower_more(g: &mut G, est: &Value, x: &str, features: usize, prefi
         "GaussianProcessRegressor" => {
             let (m, rows) = table(est, "X_train_", f)?;
             let alpha = nums(est, "alpha_");
-            if alpha.is_empty() || alpha.len() % m != 0 {
+            if alpha.is_empty() || !alpha.len().is_multiple_of(m) {
                 bail!("GaussianProcessRegressor: alpha_ does not match its {m} examples");
             }
             let t = alpha.len() / m;

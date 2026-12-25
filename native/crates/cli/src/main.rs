@@ -719,7 +719,7 @@ fn run(args: &[String]) -> Result<Json> {
                 return Err(modeldive_core::Error::new("this pickled model's forward() is not in the file and its layers sit in custom classes: the wiring is unknown (pass chain=1 to run them in registration order anyway)"));
             }
             let input = arg(args, 2)?.to_string();
-            let feeds = if std::path::Path::new(&input).exists() { net.feed_file(std::path::Path::new(&input))? } else { net.feed_text(&input)? };
+            let feeds = if std::path::Path::new(&input).exists() { net.feed_file(std::path::Path::new(&input))? } else { net.fit_tokens(net.feed_text(&input)?) };
             let runs: usize = args.get(3).and_then(|v| v.parse().ok()).unwrap_or(1);
             let mut best = f64::MAX;
             let mut outputs = Vec::new();
@@ -762,7 +762,7 @@ fn run(args: &[String]) -> Result<Json> {
             // A prediction per time step of a recurrent network: modeldive steps MODEL INPUT
             let net = modeldive_engine::graph::Network::open(&path(1)?)?;
             let input = arg(args, 2)?.to_string();
-            let feeds = if std::path::Path::new(&input).exists() { net.feed_file(std::path::Path::new(&input))? } else { net.feed_text(&input)? };
+            let feeds = if std::path::Path::new(&input).exists() { net.feed_file(std::path::Path::new(&input))? } else { net.fit_tokens(net.feed_text(&input)?) };
             let s = net.per_step(feeds)?.ok_or_else(|| modeldive_core::Error::new("no recurrent layer"))?;
             Ok(obj! { "how" => format!("{:?}", s.how), "rows" => Json::Array(s.rows.into_iter().map(Json::from).collect()) })
         }

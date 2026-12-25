@@ -93,7 +93,9 @@ fn equation_cards_match_the_engines_pass() {
         let s = lm::stages(&e, &f, &d, &lm::Now { texts: &texts, next: None, drawn: 0, sampling: &Default::default() });
         let card = |id: &str| s.iter().find(|s| s.id == id).unwrap_or_else(|| panic!("no card {id}"));
         let want = &whole.states[layer + 1][last..last + h];
-        let worst = card("add2").output.data.iter().zip(want).map(|(a, b)| (a - b).abs()).fold(0f32, f32::max);
+        // A layer without a feed-forward block (this one is a Mamba) ends with the first addition.
+        let end = if s.iter().any(|s| s.id == "add2") { "add2" } else { "add1" };
+        let worst = card(end).output.data.iter().zip(want).map(|(a, b)| (a - b).abs()).fold(0f32, f32::max);
         assert!(worst < 1e-4, "layer {layer}: the card is {worst:e} from the engine");
         // The best score, worked out from the printed row and list, is the engine's largest logit.
         let (sum, shown) = card("logits").check(0, 4).unwrap();

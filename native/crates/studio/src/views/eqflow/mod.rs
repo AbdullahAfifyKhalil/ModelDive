@@ -259,12 +259,12 @@ impl EqFlow {
         self.step = self.step.min(self.stages.len().saturating_sub(1));
         if !self.env && !self.stages.is_empty() {
             self.env = true;
-            self.from_env();
+            self.read_env();
         }
     }
 
     /// Snapshots choose the card, its moment and the camera by environment.
-    fn from_env(&mut self) {
+    fn read_env(&mut self) {
         let get = |k: &str| std::env::var(k).ok();
         if let Some(s) = get("MODELDIVE_EQ_STEP") {
             self.go(&s);
@@ -651,7 +651,13 @@ impl EqFlow {
 
     /// The card on stage, large, as it is at this moment: for a second renderer (the headset).
     /// The window's own flow and camera stay as they were.
-    pub fn draw_still(&mut self, ui: &mut Ui, r: Rect, view: &str) {
+    pub fn draw_still(&mut self, ui: &mut Ui, r: Rect, view: &str, at: Option<f32>) {
+        if let Some(p) = at {
+            // The one who asks keeps the time: the window's own play would turn the card.
+            self.p = p.clamp(0.0, 1.0);
+            self.playing = false;
+            self.pulse = 0.0;
+        }
         let (near, slide, zoom) = (self.near, self.slide, self.zoom);
         (self.near, self.slide, self.zoom) = (1.0, self.step as f32, Zoom::Step);
         self.cards(ui, r, &Opts { view, knobs: Vec::new(), status: String::new(), live: false, action: "" });
@@ -878,7 +884,7 @@ impl EqFlow {
             let s = 0.08 + 0.24 * i as f32 / uses.len().max(1) as f32;
             ((p - s) / 0.12).clamp(0.0, 1.0)
         };
-        if c.calc.is_some() {
+        if let Some(calc) = &c.calc {
             let st = Style {
                 sym: Box::new(|id: &str| {
                     let c = color(id);
@@ -894,7 +900,7 @@ impl EqFlow {
             y += b.a + b.d + 8.0;
             let mut left = 0;
             let mut worth = 0.0;
-            c.calc.as_ref().unwrap().ex.walk(&mut |e| {
+            calc.ex.walk(&mut |e| {
                 if let Ex::Rest(k, v) = e {
                     (left, worth) = (*k, *v);
                 }
@@ -1145,9 +1151,6 @@ pub fn audit(stages: &[Stage]) -> Result<usize, String> {
         if !foundations::IDS.contains(&s.idea) {
             return Err(format!("{}: no lesson called {}", s.id, s.idea));
         }
-        if let Some(v) = s.output.data.iter().chain(s.inputs.iter().flat_map(|v| v.data.iter())).find(|v| v.is_nan() && s.calc.is_some()) {
-            return Err(format!("{}: {v} on a card", s.id));
-        }
         if s.calc.is_none() && s.note.is_none() && s.output.data.is_empty() {
             return Err(format!("{}: neither numbers nor a note", s.id));
         }
@@ -1161,7 +1164,8 @@ pub fn audit(stages: &[Stage]) -> Result<usize, String> {
                     continue;
                 };
                 let tol = 2e-3 * b.abs().max(1.0).max(s.inputs.iter().flat_map(|v| v.data.iter()).fold(0f64, |m, x| if x.is_finite() { m.max(x.abs() as f64) } else { m }) * 0.05);
-                if (a - b).abs() > tol && !(a == b) {
+                // Not a number is an answer too (a value outside the table, a missing entry), when both say so.
+                if a.is_nan() != b.is_nan() || (a - b).abs() > tol && a != b {
                     return Err(format!("{} [{i}]: its terms give {a}, the run holds {b}", s.id));
                 }
                 checked += 1;

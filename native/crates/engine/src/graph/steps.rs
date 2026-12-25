@@ -146,7 +146,7 @@ impl Network {
     }
 
     /// The value that fills a padded prefix: the vocabulary's padding (or space) token, else 0.
-    fn pad_value(&self) -> f32 {
+    pub(super) fn pad_value(&self) -> f32 {
         ["<pad>", "[PAD]", "<space>", " "].iter().find_map(|p| self.vocab.iter().position(|v| v == p)).unwrap_or(0) as f32
     }
 

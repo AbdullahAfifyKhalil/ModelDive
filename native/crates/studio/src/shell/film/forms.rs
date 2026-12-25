@@ -242,9 +242,9 @@ pub fn dot(f: Form, i: usize, s: f32, amb: f32, flip: f32, pal: &Pal) -> Dot {
             let r = 0.42;
             if i % 3 < 2 {
                 let x = (i / 3) as f32 / 755.0 * 3.0 - 1.5;
-                let a = turn(x) + if i % 3 == 0 { 0.0 } else { PI };
+                let a = turn(x) + if i.is_multiple_of(3) { 0.0 } else { PI };
                 let j = 0.03;
-                one([x, a.cos() * r + (h(1) - 0.5) * j, a.sin() * r + (h(2) - 0.5) * j], 1.15, if i % 3 == 0 { pal.teal } else { pal.blue }, 0.9)
+                one([x, a.cos() * r + (h(1) - 0.5) * j, a.sin() * r + (h(2) - 0.5) * j], 1.15, if i.is_multiple_of(3) { pal.teal } else { pal.blue }, 0.9)
             } else {
                 // The rungs: each is two halves that meet in the middle.
                 let (rung, k) = ((i / 3) % 27, (i / 3 / 27) as f32 / 27.0 * 2.0 - 1.0);
@@ -270,7 +270,7 @@ pub fn dot(f: Form, i: usize, s: f32, amb: f32, flip: f32, pal: &Pal) -> Dot {
             let k = looped(amb * 0.16 + h(1), 1.0);
             let spread = |a: f32| (h(2) + h(3) - 1.0) * a;
             if i % 5 < 3 {
-                let lane = if i % 2 == 0 { -1.0 } else { 1.0 };
+                let lane = if i.is_multiple_of(2) { -1.0 } else { 1.0 };
                 let x = lerp(-2.7, -0.4, k);
                 let y = lane * lerp(0.95, 0.1, k * k * (3.0 - 2.0 * k)) + spread(0.26 * (1.0 - 0.6 * k));
                 one([x, y, spread(0.5)], 0.95, if lane < 0.0 { pal.teal } else { pal.blue }, 0.75 * (k * 8.0).min(1.0) * (1.0 - k).powf(1.3))
@@ -337,7 +337,7 @@ pub fn dot(f: Form, i: usize, s: f32, amb: f32, flip: f32, pal: &Pal) -> Dot {
                 // The keyboard, lying in front of the screen.
                 let k = i - 756;
                 let (u, v) = ((k % 42) as f32 / 41.0 * 2.0 - 1.0, (k / 42) as f32 / 17.0);
-                one([u * (0.95 + 0.2 * v), 0.44 + 0.16 * v, 0.0], 0.8, pal.dust, 0.35 + 0.35 * (((k % 42) % 3 != 0 && (k / 42) % 3 != 0) as u8 as f32))
+                one([u * (0.95 + 0.2 * v), 0.44 + 0.16 * v, 0.0], 0.8, pal.dust, 0.35 + 0.35 * ((!(k % 42).is_multiple_of(3) && !(k / 42).is_multiple_of(3)) as u8 as f32))
             } else {
                 // A small model turning on the screen.
                 let k = i - 1512;

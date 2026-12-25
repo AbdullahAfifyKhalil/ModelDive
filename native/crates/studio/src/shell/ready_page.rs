@@ -66,7 +66,7 @@ pub fn kept_in(cache: &std::path::Path) -> Vec<Kept> {
             out.push(Kept { repo: format!("{owner}/{model}"), bytes });
         }
     }
-    out.sort_by(|a, b| a.repo.to_lowercase().cmp(&b.repo.to_lowercase()));
+    out.sort_by_key(|a| a.repo.to_lowercase());
     out
 }
 
@@ -290,7 +290,7 @@ impl Ready {
         let m = ui.at(inner, 0.0, inner.w, inner.bottom() - 50.0, 16.0);
         ui.label(m, &meta, 11.5, Font::Medium, color);
         if !e.licence.is_empty() {
-            ui.tooltip(m, &trf("Licence: {}", &[&e.licence]));
+            ui.tooltip(m, trf("Licence: {}", &[&e.licence]));
         }
         let by = inner.bottom() - 28.0;
         // A download under way takes the place of the buttons.
@@ -358,7 +358,7 @@ impl Ready {
                 *press = Some(Press::Use(k.repo.clone()));
             }
             let d = ui.at(row, row.w - dw, dw, y, 28.0);
-            ui.tooltip(d, &tr("This folder is shared: other programs that use Hugging Face models lose this one too."));
+            ui.tooltip(d, tr("This folder is shared: other programs that use Hugging Face models lose this one too."));
             if ui.button(d, &del, if sure { ButtonKind::Primary } else { ButtonKind::Normal }) {
                 if sure {
                     self.deleting = None;

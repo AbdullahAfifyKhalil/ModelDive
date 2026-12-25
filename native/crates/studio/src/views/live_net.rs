@@ -521,7 +521,7 @@ impl LiveNet {
                     net.feed_text(&text)
                 };
                 let feeds = match feeds {
-                    Ok(f) => f,
+                    Ok(f) => net.fit_tokens(f),
                     Err(e) => {
                         send(NEvent::Failed(e.to_string()));
                         return;

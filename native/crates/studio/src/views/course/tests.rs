@@ -222,7 +222,7 @@ fn the_sums_are_right() {
     assert!((p.iter().sum::<f32>() - 1.0).abs() < 1e-6);
     assert!((calc::entropy(&[0.5, 0.5]) - 1.0).abs() < 1e-6);
     assert!((calc::below(1.96) - 0.975).abs() < 1e-3);
-    assert!((calc::cosine(&[1.0, 0.0], &[1.0, 1.0]) - 0.7071).abs() < 1e-3);
+    assert!((calc::cosine(&[1.0, 0.0], &[1.0, 1.0]) - std::f32::consts::FRAC_1_SQRT_2).abs() < 1e-3);
     // Two dice: seven is the most likely total, 6 in 36.
     let d = pics_math::dice_totals(2);
     assert_eq!(d.len(), 11);

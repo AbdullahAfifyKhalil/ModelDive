@@ -609,7 +609,7 @@ pub fn softmax(s: &mut Stage) {
 
 pub fn entropy(s: &mut Stage) {
     let p = if s.hands { s.slider(0, 1, &tr("Chance of heads"), &pct(s.v[0]), 0.01, 0.99) } else { [lerp(0.6, 0.98, s.on(0.6, 1.6)), lerp(0.98, 0.5, s.on(0.6, 1.6)), 0.5 + 0.48 * (s.t * 0.8).sin()][s.n.min(2)] };
-    for (i, (w, v, col)) in [(mark("heads"), p, GOLD), (mark("tails"), 1.0 - p, BLUE)].iter().enumerate() {
+    for (i, (w, v, col)) in [(mark("heads up"), p, GOLD), (mark("tails"), 1.0 - p, BLUE)].iter().enumerate() {
         let x = 90.0 + i as f32 * 110.0;
         let r = 14.0 + 36.0 * v.sqrt();
         s.dot(x, 120.0, r, dim(*col, 0.35));

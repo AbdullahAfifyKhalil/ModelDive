@@ -115,8 +115,9 @@ mod tests {
         for k in 0..40 {
             let at = Some((0.5, k as f32 / 40.0));
             let w = Want { lesson: l.id.into(), step, at, ..Default::default() };
-            picture(&Want { down: true, ..w.clone() });
-            picked.extend(picture(&w).unwrap().2);
+            // Another test may have left the button down: up first.
+            picture(&w);
+            picked.extend(picture(&Want { down: true, ..w }).unwrap().2);
         }
         assert_eq!(picked.len(), 3, "{picked:?}");
     }

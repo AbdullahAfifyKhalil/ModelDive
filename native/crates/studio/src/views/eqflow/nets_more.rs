@@ -41,7 +41,7 @@ fn finish(how: &str, two: bool, z: Ex, i: usize, all: &[f64]) -> Ex {
         ("LOGISTIC", true) if i == 0 => ex::sub(n(1.0), logistic(z)),
         ("LOGISTIC", _) => logistic(z),
         ("NONE" | "", true) if i == 0 => ex::sub(n(1.0), z),
-        ("SOFTMAX", false) => ex::div(ex::exp(z), ex::add(all.iter().enumerate().map(|(k, v)| ex::exp(var(&format!("s_{{{k}}}"), *v))).collect())),
+        ("SOFTMAX", false) => ex::div(ex::exp(z), ex::add(all.iter().enumerate().map(|(k, v)| ex::exp(var(format!("s_{{{k}}}"), *v))).collect())),
         _ => z,
     }
 }

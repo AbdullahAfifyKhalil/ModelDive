@@ -1647,6 +1647,24 @@ impl MathView {
     }
 }
 
+/// The lesson from zero behind each paradigm.
+fn foundation(p: Paradigm) -> &'static str {
+    match p {
+        Paradigm::LinearAlgebra => "matrix-multiply",
+        Paradigm::Probability => "probability",
+        Paradigm::Calculus => "gradient-descent",
+        Paradigm::Information => "entropy",
+        Paradigm::Numerics => "rounding",
+        Paradigm::Signal => "fourier-waves",
+        Paradigm::Geometry => "distance-similarity",
+        Paradigm::Graphs => "graphs",
+        Paradigm::Dynamics => "recurrence",
+        Paradigm::Mechanics | Paradigm::Fluids => "derivative",
+        Paradigm::Thermo => "softmax",
+        Paradigm::Symmetry => "convolution",
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::{hnn_euler_trajectory, reference_derivation, sandbox_stage_vectors};
@@ -1688,23 +1706,5 @@ mod tests {
         let r0 = eu[0].0.hypot(eu[0].1);
         let r1 = eu[120].0.hypot(eu[120].1);
         assert!(r1 > r0, "explicit Euler must drift outward");
-    }
-}
-
-/// The lesson from zero behind each paradigm.
-fn foundation(p: Paradigm) -> &'static str {
-    match p {
-        Paradigm::LinearAlgebra => "matrix-multiply",
-        Paradigm::Probability => "probability",
-        Paradigm::Calculus => "gradient-descent",
-        Paradigm::Information => "entropy",
-        Paradigm::Numerics => "rounding",
-        Paradigm::Signal => "fourier-waves",
-        Paradigm::Geometry => "distance-similarity",
-        Paradigm::Graphs => "graphs",
-        Paradigm::Dynamics => "recurrence",
-        Paradigm::Mechanics | Paradigm::Fluids => "derivative",
-        Paradigm::Thermo => "softmax",
-        Paradigm::Symmetry => "convolution",
     }
 }

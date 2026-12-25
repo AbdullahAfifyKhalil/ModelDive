@@ -207,7 +207,7 @@ pub fn agent(s: &mut Stage) {
         s.card(x - 70.0, y - 26.0, 140.0, 52.0, *col, if on { 1.4 } else { 0.5 });
         s.txt(*x, *y, 128.0, &tr(w), 15.0, c(INK));
     }
-    let lines = [trf("What is {} × {}?", &[&n0(a), &n0(b)]), format!("calculator({} × {})", n0(a), n0(b)), format!("{}", n0(a * b)), trf("It is {}.", &[&n0(a * b)])];
+    let lines = [trf("What is {} × {}?", &[&n0(a), &n0(b)]), format!("calculator({} × {})", n0(a), n0(b)), n0(a * b).to_string(), trf("It is {}.", &[&n0(a * b)])];
     for (i, l) in lines.iter().enumerate() {
         if i <= step {
             s.txt(520.0, 60.0 + i as f32 * 52.0, 210.0, l, 16.0, c(boxes[i].3));

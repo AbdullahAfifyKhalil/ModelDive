@@ -7,6 +7,8 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.4.14] - 2026-12-26
+
 ### New to AI
 
 - **Start here**: a course from zero, for someone who has never heard of a token. Short animated lessons with a voice, something to move with your own hand in each, one question at the end, and a button that shows the same thing in the app for real.

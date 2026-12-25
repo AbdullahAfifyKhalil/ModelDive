@@ -228,7 +228,7 @@ mod tests {
         let samples = (0..rate * 2)
             .map(|i| {
                 let t = i as f32 / rate as f32;
-                (t * 180.0 * 6.283).sin() * 0.4 * (t * 9.0).sin().abs() + (t * 1200.0 * 6.283).sin() * 0.08
+                (t * 180.0 * std::f32::consts::TAU).sin() * 0.4 * (t * 9.0).sin().abs() + (t * 1200.0 * std::f32::consts::TAU).sin() * 0.08
             })
             .collect();
         Clip { rate, samples }

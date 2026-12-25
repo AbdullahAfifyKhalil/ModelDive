@@ -255,7 +255,7 @@ fn glow_rows(row_at: &mut dyn FnMut(usize) -> *mut u32, (w, y_from, y_to): (usiz
             let d = *p;
             let (dr, dg, db) = ((d >> 16) & 255, (d >> 8) & 255, d & 255);
             let (r, g, b) = if dark {
-                ((dr + (col[0] * k >> 8)).min(255), (dg + (col[1] * k >> 8)).min(255), (db + (col[2] * k >> 8)).min(255))
+                ((dr + ((col[0] * k) >> 8)).min(255), (dg + ((col[1] * k) >> 8)).min(255), (db + ((col[2] * k) >> 8)).min(255))
             } else {
                 let u = 256 - k;
                 ((dr * u + col[0] * k) >> 8, (dg * u + col[1] * k) >> 8, (db * u + col[2] * k) >> 8)

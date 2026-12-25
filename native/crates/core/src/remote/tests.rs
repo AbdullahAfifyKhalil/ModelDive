@@ -108,7 +108,6 @@ fn loopback_hub_end_to_end() {
     assert_eq!(info.license.as_deref(), Some("mit"));
     let chosen = hub::choose_files(&info, None);
     assert_eq!(chosen, vec!["config.json", "model.safetensors"]);
-    let path = hub::materialize(&info, &chosen, &|_, _| {}).expect("materialize");
     // The type of a placeholder comes from the server's bytes, not from the empty file on disk.
     let alone = hub::materialize(&info, &["old.bin".into()], &|_, _| {}).expect("materialize");
     assert_eq!(crate::readers::file_format(&alone.join("old.bin")), Some("pytorch"));

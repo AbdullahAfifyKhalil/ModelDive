@@ -68,7 +68,7 @@ fn one_net(path: &Path) -> Option<(usize, usize, Vec<String>)> {
     let feeds = match net.wants() {
         Wants::Sequence { features } => vec![(net.inputs[0].name.clone(), net.sequence_tensor(&modeldive_engine::graph::input::signal(24, features, 1, 7)))],
         Wants::Vector { width } => net.feed_text(&(0..width).map(|i| format!("{}", ((i * 37 % 11) as f32 - 5.0) / 5.0)).collect::<Vec<_>>().join(",")).ok()?,
-        Wants::Tokens => net.feed_text("hello world").ok()?,
+        Wants::Tokens => net.fit_tokens(net.feed_text("hello world").ok()?),
         Wants::Picture { channels, height, width } => vec![(net.inputs[0].name.clone(), modeldive_engine::graph::Tensor::new(net.inputs[0].concrete(1), (0..channels * height * width).map(|i| (i * 31 % 17) as f32 / 17.0).collect()))],
         _ => return None,
     };

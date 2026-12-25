@@ -133,7 +133,7 @@ Every format parser, math kernel, neural runner, 2-D/3-D renderer, LaTeX typeset
 | :--- | :--- | :--- |
 | **macOS** *(Apple Silicon & Intel)* | AppKit, Metal, CoreText, AVFoundation, Accelerate, Keychain | Zero-copy `IOSurface` 120 Hz ProMotion, Retina 2× rendering, VoiceOver |
 | **Windows** *(x86\_64 MSVC)* | Win32, DirectWrite, WIC, Media Foundation, COM Dialogs, Credential Manager, UI Automation | Native `MapViewOfFile` mmap, `DwmFlush` vsync, NVIDIA NVML / WMI-DXGI GPU telemetry, MSI `PATH` |
-| **Linux** *(x86\_64)* | Native Wayland & X11, HarfBuzz / FreeType / fontconfig, XDG Desktop Portal, Secret Service D-Bus, PulseAudio / ALSA | NVIDIA NVML / `nvidia-smi` / CUDA / Vulkan / DRM-sysfs GPU detection, Ubuntu 22.04 glibc baseline, `.deb` / AppImage |
+| **Linux** *(x86\_64 & ARM64)* | Native Wayland & X11, HarfBuzz / FreeType / fontconfig, XDG Desktop Portal, Secret Service D-Bus, PulseAudio / ALSA | NVIDIA NVML / `nvidia-smi` / CUDA / Vulkan / DRM-sysfs GPU detection, Ubuntu 22.04 glibc baseline, `.deb` / AppImage |
 
 > [!TIP]
 > **Instant, Safe & Self-Updating:** Multi-GB checkpoints are memory-mapped with flat RAM usage, zero telemetry, and a restricted PyTorch pickle scanner that never executes embedded Python bytecode. A quiet once-a-day **GitHub Releases check** (switch it off in Settings) notifies you in the top bar whenever a new version ships, with a signature- and SHA-256-verified 1-click updater modal.
@@ -417,7 +417,7 @@ cargo build --release
 | :--- | :--- |
 | **macOS** *(Apple Silicon & Intel)* | None (uses Xcode Command Line Tools + system frameworks) |
 | **Windows** *(x86\_64 MSVC)* | None (uses standard MSVC + Win32 / DirectWrite / Media Foundation) |
-| **Linux** *(x86\_64)* | X11 & XKB dev headers at compile time: `sudo apt-get install libx11-dev libxkbcommon-dev` *(Debian/Ubuntu)* or `sudo dnf install libX11-devel libxkbcommon-devel` *(Fedora)* — Wayland, FreeType, HarfBuzz, fontconfig, D-Bus, OpenSSL, and audio libs are loaded dynamically at runtime |
+| **Linux** *(x86\_64 & ARM64)* | X11 & XKB dev headers at compile time: `sudo apt-get install libx11-dev libxkbcommon-dev` *(Debian/Ubuntu)* or `sudo dnf install libX11-devel libxkbcommon-devel` *(Fedora)* — Wayland, FreeType, HarfBuzz, fontconfig, D-Bus, OpenSSL, and audio libs are loaded dynamically at runtime |
 
 ### 3. Practical Cookbook Examples
 

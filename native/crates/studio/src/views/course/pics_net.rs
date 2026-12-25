@@ -593,7 +593,7 @@ pub fn next_word(s: &mut Stage) {
     let mut code = if s.hands { s.v[0].max(0.0) as u32 } else { 0 };
     let mut picks = Vec::new();
     while code > 0 {
-        picks.push(((code % 4) - 1) as usize);
+        picks.push((code % 4).saturating_sub(1) as usize);
         code /= 4;
     }
     picks.reverse();
@@ -627,7 +627,7 @@ pub fn next_word(s: &mut Stage) {
     s.result = if picks.len() >= 9 { tr("That is a whole story. Go on, or start again.") } else { trf("Words so far: {}", &[&line.len()]) };
 }
 
-pub const SCORES: [(&str, f32); 6] = [(mark("blue"), 3.2), (mark("clear"), 2.3), (mark("grey"), 1.9), (mark("dark"), 1.2), (mark("falling"), 0.1), (mark("cheese"), -1.4)];
+pub const SCORES: [(&str, f32); 6] = [(mark("blue"), 3.2), (mark("clear"), 2.3), (mark("grey"), 1.9), (mark("green"), 1.2), (mark("falling"), 0.1), (mark("cheese"), -1.4)];
 
 pub fn temperature(s: &mut Stage) {
     let t = if s.hands { s.slider(0, 1, &tr("Temperature"), &n2(s.v[0]), 0.1, 2.5) } else { [1.0, lerp(1.0, 0.3, s.on(1.0, 2.0)), lerp(1.0, 2.3, s.on(1.0, 2.0))][s.n.min(2)] };

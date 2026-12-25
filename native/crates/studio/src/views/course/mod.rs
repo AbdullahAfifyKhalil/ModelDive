@@ -79,6 +79,7 @@ pub fn follow(ctx: &mut Ctx) {
 
 /// What the Algorithms view shows for a lesson that ends there.
 pub const RUNS: &[(&str, &str)] = &[
+    ("what-is-ai", "decision-tree"),
     ("learning", "gradient-descent-regression"),
     ("line", "linear-regression"),
     ("classify", "logistic-regression"),

@@ -354,29 +354,6 @@ fn softmax_top(net: &Network, out: &Tensor, k: usize) -> Vec<(String, f32)> {
     inspect::top_k(&p, k).into_iter().map(|(i, q)| (net.labels.get(i as usize).cloned().unwrap_or_else(|| format!("#{i}")), q)).collect()
 }
 
-/// Token inputs of a fixed length the graph does not declare: cut or pad the sentence until the
-/// network accepts it.
-fn fit_length(net: &Network, feeds: Vec<(String, Tensor)>) -> Vec<(String, Tensor)> {
-    if net.run(feeds.clone(), &mut |_| Flow::Continue).is_ok() {
-        return feeds;
-    }
-    let (name, t) = feeds[0].clone();
-    let pad = t.data.last().copied().unwrap_or(0.0);
-    for len in [32usize, 25, 16, 64, 128, 20, 10, 50, 100, 8, 256] {
-        let mut d = t.data.clone();
-        d.resize(len, pad);
-        let mut shape = t.shape.clone();
-        if let Some(l) = shape.last_mut() {
-            *l = len;
-        }
-        let f = vec![(name.clone(), Tensor::new(shape, d))];
-        if net.run(f.clone(), &mut |_| Flow::Continue).is_ok() {
-            return f;
-        }
-    }
-    feeds
-}
-
 /// Measure a general network: a test input through its first layers, its weights.
 pub fn measure_net(net: &Network, p: &Progress) -> Result<Measured, String> {
     let started = std::time::Instant::now();
@@ -444,7 +421,7 @@ pub fn measure_net(net: &Network, p: &Progress) -> Result<Measured, String> {
             let img = modeldive_engine::image::Image { width, height, rgb };
             net.clip_tensor(&img).map(|t| vec![(net.inputs[0].name.clone(), t)]).map_err(|e| e.to_string())
         }
-        Wants::Tokens => net.feed_text("the model reads one token at a time").map_err(|e| e.to_string()).map(|f| fit_length(net, f)),
+        Wants::Tokens => net.feed_text("the model reads one token at a time").map_err(|e| e.to_string()).map(|f| net.fit_tokens(f)),
         _ => Err("no sample input".to_string()),
     };
     if let Ok(feeds) = feeds {

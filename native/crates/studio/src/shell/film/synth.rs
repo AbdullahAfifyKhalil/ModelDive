@@ -88,7 +88,7 @@ impl Bus {
     fn add(&mut self, at: f32, len: f32, pan: f32, mut f: impl FnMut(f32) -> f32) {
         let from = (at.max(0.0) * SR) as usize;
         let to = (((at + len).max(0.0) * SR) as usize).min(self.l.len());
-        let (gl, gr) = ((pan * 1.5708).cos(), (pan * 1.5708).sin());
+        let (gl, gr) = ((pan * std::f32::consts::FRAC_PI_2).cos(), (pan * std::f32::consts::FRAC_PI_2).sin());
         for i in from..to {
             let v = f(i as f32 / SR - at);
             self.l[i] += v * gl;

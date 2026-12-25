@@ -114,7 +114,11 @@ pub fn tile(ui: &mut Ui, r: Rect, name: &'static str) {
     let i = Rect::new(r.x + (r.w - side) / 2.0, r.y + (r.h - side) / 2.0 + (1.0 - k) * 4.0, side, side);
     let strong = ui.theme.series_strong;
     ui.canvas.push_clip(Rect::new(r.x, r.y, r.w * k, r.h));
-    icons::draw_big(ui, icons::for_view(name), i, strong);
+    match name {
+        "Hugging Face" => crate::shell::welcome::draw_hf_brand_icon(ui.canvas, i.inset(-3.0)),
+        "Kaggle" => crate::shell::welcome::draw_kaggle_brand_icon(ui.canvas, i.inset(-3.0), ui.theme.dark),
+        _ => icons::draw_big(ui, icons::for_view(name), i, strong),
+    }
     ui.canvas.pop_clip();
     let run = phase(t, 0.3, 1.5, Ease::InOutCubic);
     if run > 0.0 && run < 1.0 {

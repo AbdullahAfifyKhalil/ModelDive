@@ -3363,13 +3363,13 @@
     if (!last) stepToken(1); else if (!busy) { const g = k.findIndex((t) => { const n = S.nodes.get('t' + t); return n && n.c !== '#96beff'; }); send({ t: 'select', id: 'step' + now, token: k[Math.max(0, g < 0 ? 0 : g - 1)] }); }
   }
   // The first thing in a headset is the model at work: Live opens by itself and runs.
-  function liveFirst(n = 0) {
-    if (!S.session || n > 40 || store.get('modeldive.autolive') === '0') return;
+  function liveFirst(n = 0, asked = false) {
+    if (!S.session || n > 40 || !asked && store.get('modeldive.autolive') === '0') return;
     if (lobby.on) return; const v = modelView();
-    if (S.state.view !== v) { if (n % 8 === 0 && (S.state.views || []).includes(v) && S.connected) openRoom(v); setTimeout(() => liveFirst(n + 1), 400); return; }
-    const run = (S.state.actions || []).find((a) => a.name === 'view.live.run' || a.name === 'view.live_network.run'); if (!run) { setTimeout(() => liveFirst(n + 1), 400); return; }
+    if (S.state.view !== v) { if (n % 8 === 0 && (S.state.views || []).includes(v) && S.connected) openRoom(v); setTimeout(() => liveFirst(n + 1, asked), 400); return; }
+    const run = (S.state.actions || []).find((a) => a.name === 'view.live.run' || a.name === 'view.live_network.run'); if (!run) { setTimeout(() => liveFirst(n + 1, asked), 400); return; }
     // Not a language model: it runs on its own example (as soon as it has loaded).
-    if (v === 'Live network' || (S.state.kind && S.source === v && !/^(text|recurrent)?$/.test(S.family || '') && !hall.on)) { ask(run.name, {}, (r) => { if (r && /still loading|loading the/i.test(String(r.message || ''))) setTimeout(() => liveFirst(n + 1), 700); }); return; }
+    if (v === 'Live network' || (S.state.kind && S.source === v && !/^(text|recurrent)?$/.test(S.family || '') && !hall.on)) { ask(run.name, {}, (r) => { if (r && /still loading|loading the/i.test(String(r.message || ''))) setTimeout(() => liveFirst(n + 1, asked), 700); }); return; }
     S.play = true;
     const done = [...S.nodes.values()].some((x) => x.k === 'token' && x.c !== '#96beff');
     if (S.nodes.has('cellgemma_core')) { if (!S.state.busy && !S.nodes.has('gene_0')) ask('view.live.cell', {}); return; }
@@ -4164,12 +4164,12 @@
     } catch (_) {} finally { learn.busy = false; }
   }
   function eqTake(r, err) {
-    learn.eq.busy = false; if (err || !r) { learn.eq.err = err; S.menuDirty = true; return; } learn.eq.err = null; learn.eq.count = r.count; learn.eq.step = r.step; learn.eq.title = r.title || ''; S.menuDirty = true; if (!r.png) return;
+    learn.eq.busy = false; if (err || !r) { learn.eq.err = err; S.menuDirty = true; return; } learn.eq.err = null; if (r.count && (!learn.eq.count || r.step !== learn.eq.step || !learn.eq.t0)) { learn.eq.t0 = performance.now(); learn.eq.done = false; } learn.eq.count = r.count; learn.eq.step = r.step; learn.eq.title = r.title || ''; S.menuDirty = true; if (!r.png) return;
     const b = Uint8Array.from(atob(r.png), (c) => c.charCodeAt(0)); createImageBitmap(new Blob([b], { type: 'image/png' })).then((im) => { if (learn.eq.img && learn.eq.img.close) learn.eq.img.close(); learn.eq.img = im; S.menuDirty = true; }).catch(() => {});
   }
   function boardTick() {
     if (!S.menuOpen) return; const now = performance.now();
-    if (S.vtab === 'maths') { const e = learn.eq; if (!e.busy && now - (e.last || 0) > 260) { e.busy = true; e.last = now; ask('learn.equations', {}, eqTake); } return; }
+    if (S.vtab === 'maths') { const e = learn.eq, at = e.t0 ? Math.min(1, (now - e.t0) / 7000) : 0; if (!e.busy && now - (e.last || 0) > (e.done ? 900 : 90)) { e.busy = true; e.last = now; e.done = at >= 1 && !!e.count; ask('learn.equations', { at }, eqTake); } return; }
     if (S.vtab !== 'learn' || !learn.at) return; const s = learn.at.steps[learn.step], dt = Math.min(0.2, (now - learn.was) / 1000); learn.was = now; if (learn.play) learn.t += dt;
     if (s.kind === 'scene' && learn.play && learn.t > s.secs && !(window.speechSynthesis && speechSynthesis.speaking && learn.t < s.secs * 2)) { if (learn.step < learn.at.steps.length - 1) goStep(learn.step + 1); }
     lessonFrame();
@@ -4183,7 +4183,7 @@
     if (S.vtab === 'maths') {
       const e = learn.eq; press([20, 22, 180, 62], '⟵ ' + T('Back'), shutBoard); title(T('Equations'), e.title ? e.step + ' / ' + e.count + ' · ' + e.title : T('What is being calculated now, with the real numbers'));
       if (e.img) { c.save(); rr(...PIC, 18); c.clip(); c.drawImage(e.img, ...PIC); c.restore(); } else loading(e.err ? String(e.err) : T('Run something first: its calculation appears here'));
-      const go = (step) => { e.busy = true; ask('learn.equations', { step }, eqTake); }; press([20, 706, 240, 54], '⟵ ' + T('Previous'), () => go('back')); press([W / 2 - 130, 706, 260, 54], '↻ ' + T('Run'), () => { runHere(); }); press([W - 260, 706, 240, 54], T('Next') + ' ⟶', () => go('next'), true); return;
+      const go = (step) => { e.busy = true; ask('learn.equations', { step, at: 0 }, eqTake); }; press([20, 706, 240, 54], '⟵ ' + T('Previous'), () => go('back')); press([W / 2 - 130, 706, 260, 54], '↻ ' + T('Run'), () => { e.t0 = 0; e.done = false; runHere(); }); press([W - 260, 706, 240, 54], T('Next') + ' ⟶', () => go('next'), true); return;
     }
     const d = learn.data; if (!d) { press([20, 22, 180, 62], '⟵ ' + T('Back'), shutBoard); title(T('Start here')); loading(T('Loading…')); fetchLessons(); return; }
     const l = learn.at;
@@ -4198,7 +4198,7 @@
     }
     press([20, 22, 180, 62], '⟵ ' + T('Back'), () => { if (learn.chapter >= 0) learn.chapter = -1; else shutBoard(); });
     const read = (store.get('modeldive.lessons') || '').split(','), cols = ['#38d6e8', '#7db4ff', '#ffb454', '#5fd6a8', '#ff8fb1', '#c77dff'];
-    const card = (r, big, small, col, done, f) => { const hot = S.menuHover === menuButtons.length; c.fillStyle = light ? (hot ? '#dbeafe' : '#ffffff') : hot ? 'rgba(52,88,140,0.98)' : 'rgba(36,54,88,0.96)'; rr(...r, 18); c.fill(); c.strokeStyle = hot ? '#ffffff' : col; c.globalAlpha = hot ? 1 : 0.7; c.lineWidth = hot ? 5 : 2.5; rr(...r, 18); c.stroke(); c.globalAlpha = 1; c.textAlign = rtl ? 'right' : 'left'; const x = rtl ? r[0] + r[2] - 18 : r[0] + 18; c.fillStyle = ink; c.font = '700 25px system-ui, sans-serif'; const L = ['']; for (const q of String(big).split(/\s+/)) { const z = L[L.length - 1]; if (z && c.measureText(z + ' ' + q).width > r[2] - 36) L.push(q); else L[L.length - 1] = z ? z + ' ' + q : q; } if (L.length > 2) { L.length = 2; L[1] += ' …'; } L.forEach((q, k) => c.fillText(q, x, r[1] + 34 + k * 31, r[2] - 36)); c.fillStyle = done ? '#5fe3a1' : soft; c.font = '500 20px system-ui, sans-serif'; c.fillText(small, x, r[1] + r[3] - 22, r[2] - 36); c.textAlign = 'left'; menuButtons.push({ r, f: () => { f(); return ' '; }, label: String(big) }); };
+    const card = (r, big, small, col, done, f) => { const hot = S.menuHover === menuButtons.length; c.fillStyle = light ? (hot ? '#dbeafe' : '#ffffff') : hot ? 'rgba(52,88,140,0.98)' : 'rgba(36,54,88,0.96)'; rr(...r, 18); c.fill(); c.strokeStyle = hot ? '#ffffff' : col; c.globalAlpha = hot ? 1 : 0.7; c.lineWidth = hot ? 5 : 2.5; rr(...r, 18); c.stroke(); c.globalAlpha = 1; c.textAlign = rtl ? 'right' : 'left'; const x = rtl ? r[0] + r[2] - 18 : r[0] + 18; c.fillStyle = ink; c.font = '700 25px system-ui, sans-serif'; const L = ['']; for (const q of String(big).split(/\s+/)) { const z = L[L.length - 1]; if (z && c.measureText(z + ' ' + q).width > r[2] - 36) L.push(q); else L[L.length - 1] = z ? z + ' ' + q : q; } if (L.length > 2) { L.length = 2; L[1] += ' …'; } L.forEach((q, k) => c.fillText(q, x, r[1] + 34 + k * 31, r[2] - 36)); c.fillStyle = done ? '#5fe3a1' : soft; c.font = '500 20px system-ui, sans-serif'; const two = L.length > 1 && r[3] < 112; if (two) { c.textAlign = rtl ? 'left' : 'right'; c.fillText(small, rtl ? r[0] + 16 : r[0] + r[2] - 16, r[1] + r[3] - 20, 90); } else c.fillText(small, x, r[1] + r[3] - 22, r[2] - 36); c.textAlign = 'left'; menuButtons.push({ r, f: () => { f(); return ' '; }, label: String(big) }); };
     if (learn.chapter < 0) {
       title(T('Start here'), T('AI from zero, one small step at a time')); const why = (d.why[S.state.view] || []).map(lessonOf).filter(Boolean).slice(0, 3); let y = 104;
       // What this place rests on comes first, when it rests on something.
@@ -4346,7 +4346,7 @@
   // Run what is here, again, on the computer.
   function runHere() {
     const v = S.state.view; S.play = true;
-    if (v === 'Algorithms') onComputer('view.algorithms.run', { play: false }, v); else if (v === 'Bioinformatics') onComputer('view.bioinformatics.run', {}, v); else if (v === 'Datasets 3-D') onComputer([...S.nodes.values()].some((n) => n.k === 'point') ? 'view.datasets_3_d.cluster' : 'view.datasets_3_d.sample', S.nodes.has('r0') ? { method: 'kmeans' } : {}, v); else if (S.state.busy) call('view.live.stop', {}); else if (S.nodes.has('cellgemma_core')) onComputer('view.live.cell', {}, v); else if (v === 'Live network' || !hall.on && S.nodes.size) { liveFirst(); } else runLiveInVR();
+    if (v === 'Algorithms') onComputer('view.algorithms.run', { play: false }, v); else if (v === 'Bioinformatics') onComputer('view.bioinformatics.run', {}, v); else if (v === 'Datasets 3-D') onComputer([...S.nodes.values()].some((n) => n.k === 'point') ? 'view.datasets_3_d.cluster' : 'view.datasets_3_d.sample', S.nodes.has('r0') ? { method: 'kmeans' } : {}, v); else if (S.state.busy) call('view.live.stop', {}); else if (S.nodes.has('cellgemma_core')) onComputer('view.live.cell', {}, v); else if (v === 'Live network' || !hall.on && S.nodes.size) { liveFirst(0, true); } else runLiveInVR();
   }
   // What is on now, in one line: the thing, what kind it is, and what it is doing.
   function nowLine() {
@@ -7338,7 +7338,7 @@
     const on = run(true), off = run(false); S.fx = true;
     return { fx_on: on, fx_off: off, canvas: [canvas.width, canvas.height] };
   }
-  window.__modeldive = { bodies, motion, MOTIONS, shelfOn, lobby, net,  goHome, goDeeper, nowLine, openModel, openPicks, worldOf,  dive, dock, dockItems, rich, richTiles, picks, pickItems, runHere, exhibits, PLACES, placeAt, goPlace, building, air, fly, goFly, turnPage, shelfOf, menu: () => ({ pose: menuPose, buttons: menuButtons }), openCard, place, rig, phys, inside, note, ar, vcon, hall, labelsSet, state: S, applyTheme, flyTo, orbit, wb, wbShow, wbPick, wbPress, wbRay2d, wbTreeRows, wbPulled, WB, SDF, sdfSlot, circ, circLines, circFocus, focus, focusOnPart, focusOut, partFind, commandBar, lab, legendUi2, legendRows, neuronAsk, ROLE, vcon, vconTexture, vrRooms, emb, embNeighbours, embAnalogy, embDirection, embSteer, embSelect, embCompare, embAlign, embProjection, lassoPick, tk, tkType, ask, visitTyping, shot, samplerLocal, world, worldMap, openRoom, portalTargets, room, roomWalk, roomOverview, roomStages, roomKind, roomBox, visit, cloud, cloudFind, hall, hud, pick2d, choose, fit, camera2d, fxBench, alignMove, findFinders, markerCorners, radial2d, linkLines, saveRoom, loadRoom, roomJson, ar, shelve, phys, grabPart, holdPart, releasePart, goInside, elevator, rideToken, popOut, inside, orbit, selectRule, targets, scaleSel, silenceSel, intervene, flyTo, bench, S, visible, search, commands, panelNodes, undo, redo, isolateSelected, showAll, pinRun, runPrompt };
+  window.__modeldive = { learn, openLearn, openMaths, openLesson, goStep, paintBoard, paintShelf, boardTick, boardOn, bodies, motion, MOTIONS, shelfOn, lobby, net,  goHome, goDeeper, nowLine, openModel, openPicks, worldOf,  dive, dock, dockItems, rich, richTiles, picks, pickItems, runHere, exhibits, PLACES, placeAt, goPlace, building, air, fly, goFly, turnPage, shelfOf, menu: () => ({ pose: menuPose, buttons: menuButtons }), openCard, place, rig, phys, inside, note, ar, vcon, hall, labelsSet, state: S, applyTheme, flyTo, orbit, wb, wbShow, wbPick, wbPress, wbRay2d, wbTreeRows, wbPulled, WB, SDF, sdfSlot, circ, circLines, circFocus, focus, focusOnPart, focusOut, partFind, commandBar, lab, legendUi2, legendRows, neuronAsk, ROLE, vcon, vconTexture, vrRooms, emb, embNeighbours, embAnalogy, embDirection, embSteer, embSelect, embCompare, embAlign, embProjection, lassoPick, tk, tkType, ask, visitTyping, shot, samplerLocal, world, worldMap, openRoom, portalTargets, room, roomWalk, roomOverview, roomStages, roomKind, roomBox, visit, cloud, cloudFind, hall, hud, pick2d, choose, fit, camera2d, fxBench, alignMove, findFinders, markerCorners, radial2d, linkLines, saveRoom, loadRoom, roomJson, ar, shelve, phys, grabPart, holdPart, releasePart, goInside, elevator, rideToken, popOut, inside, orbit, selectRule, targets, scaleSel, silenceSel, intervene, flyTo, bench, S, visible, search, commands, panelNodes, undo, redo, isolateSelected, showAll, pinRun, runPrompt };
   hudInit(); roomInit(); worldInit(); embInit(); detailInit(); focusInit(); circInit(); wbInit(); labelsInit();
   boot();
 })();

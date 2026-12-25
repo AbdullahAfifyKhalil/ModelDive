@@ -11421,3 +11421,3064 @@ Dense layer	밀집 층
 Memory layer	기억 층
 Word table	단어 표
 The picture, drawn again	다시 그린 그림
+"Help!!!"	“도와줘!!!”
+"Thank Mona for the book in three warm lines"	“책을 준 모나에게 따뜻한 감사 인사를 세 줄로 써 줘”
+"Write something"	“뭐든 써 줘”
+"{}" as a vector	벡터가 된 “{}”
+0 when the number is right	번호가 맞으면 0
+1 for a contact, 0 for none	접촉이면 1, 아니면 0
+15 °C or warmer?	15 °C 이상?
+16 gigabytes	16기가바이트
+2 wrong in 100	100번에 2번 틀림
+250 words a minute, 8 hours a day	1분에 250단어, 하루 8시간
+4 bits for each number instead of 16	숫자마다 16비트 대신 4비트
+4 gigabytes	4기가바이트
+60 heads in 100 throws. Is the coin unfair, or was it luck?	100번 던져 앞면이 60번. 동전이 불공정한 걸까요, 아니면 운이었을까요?
+65 is just the place of A in a list.	65는 목록에서 A가 있는 자리일 뿐입니다.
+7 billion parameters	파라미터 70억 개
+8 billion parameters at half a byte each. How big?	파라미터 80억 개, 하나에 0.5바이트. 크기는 얼마일까요?
+8 gigabytes	8기가바이트
+99% accuracy. Is the model good?	정확도 99%. 좋은 모델일까요?
+99, 97, 116: nothing furry here yet	99, 97, 116: 아직 복슬복슬한 것은 없네요
+A bent curve keeps large values and flattens negative ones. Without this bend, many layers would be no better than one.	꺾인 곡선은 큰 값을 남기고 음수를 납작하게 만듭니다. 이렇게 꺾지 않으면 층이 아무리 많아도 하나와 다를 바 없습니다.
+A bent curve keeps large values and flattens negative ones; then it scales the detector. Without this bend, many layers would be no better than one.	꺾인 곡선은 큰 값을 남기고 음수를 납작하게 만듭니다. 그런 다음 탐지기의 크기를 조절합니다. 이렇게 꺾지 않으면 층이 아무리 많아도 하나와 다를 바 없습니다.
+A big model is the same idea with billions of knobs.	큰 모델도 원리는 같습니다. 손잡이가 수십억 개일 뿐입니다.
+A big success	큰 성공이다
+A bigger brain	더 큰 두뇌
+A bigger file	더 큰 파일
+A blend of both	둘이 섞인 그림
+A chance for each token	토큰마다의 확률
+A close match often means a shared origin. Models learn from millions of such texts.	아주 비슷하면 뿌리가 같은 경우가 많습니다. 모델은 이런 글 수백만 개에서 배웁니다.
+A colour pixel has three numbers: how much red, green and blue.	컬러 픽셀에는 숫자가 세 개 있습니다. 빨강, 초록, 파랑이 각각 얼마나 들어 있는지를 나타냅니다.
+A comparison is a subtraction whose sign is read: above zero, the first is larger; below zero, the second.	비교는 뺄셈을 한 다음 부호를 보는 일입니다. 0보다 크면 첫 번째가, 0보다 작으면 두 번째가 더 큽니다.
+A computer measures the wave thousands of times a second. Each measurement is a number.	컴퓨터는 이 물결을 1초에 수천 번 잽니다. 잴 때마다 숫자 하나가 나옵니다.
+A copy of the internet	인터넷의 복사본
+A course from zero: animated lessons with a voice, things to try, and the maths behind it	처음부터 시작하는 강좌: 음성이 있는 애니메이션 레슨, 직접 해 볼 거리, 그 뒤에 있는 수학
+A decision tree asks simple yes or no questions.	결정 트리는 예, 아니요로 답하는 간단한 질문을 던집니다.
+A deep question with a long history.	오랜 역사를 지닌 심오한 질문입니다.
+A deeper classic, more often right.	더 깊은 대표 모델로, 더 자주 맞힙니다.
+A fair coin does this or worse {} of the time	공정한 동전도 {} 확률로 이만큼 이상 치우칩니다
+A false alarm is annoying. A missed fire is worse.	잘못 울리면 귀찮지만, 불을 놓치면 훨씬 나쁩니다.
+A few directions are only stretched, never turned. They are its eigenvectors.	몇몇 방향은 돌지 않고 늘어나기만 합니다. 이것이 고유벡터입니다.
+A few questions say little. Many questions make the score steadier.	문제가 적으면 알 수 있는 것도 적습니다. 문제가 많을수록 점수가 안정됩니다.
+A file full of numbers	숫자로 가득한 파일
+A finished page	완성된 페이지
+A freshly pretrained model only continues text. Ask it something and it may ask back.	막 사전 학습을 마친 모델은 글을 이어 쓰기만 합니다. 질문하면 도리어 질문을 할 수도 있습니다.
+A function is a machine: a number goes in, one number comes out.	함수는 기계입니다. 숫자 하나가 들어가면 숫자 하나가 나옵니다.
+A gets {}	A의 몫 {}
+A good balance of quality and speed.	품질과 속도의 균형이 좋습니다.
+A good first choice: small, quick, and it knows many languages.	첫 모델로 좋습니다. 작고 빠르며 여러 언어를 압니다.
+A good line passes close to all the points. The gaps are its errors.	좋은 선은 모든 점 가까이를 지나갑니다. 선과 점 사이의 틈이 오차입니다.
+A graph is a set of dots and the links between them.	그래프는 점들과 그 사이의 연결로 이루어집니다.
+A high note waves fast, a low note waves slowly.	높은 음은 빠르게, 낮은 음은 느리게 출렁입니다.
+A hint that goes with the message	메시지와 함께 가는 단서
+A language model does not read letters or words. It reads tokens.	언어 모델은 글자나 단어를 읽지 않습니다. 토큰을 읽습니다.
+A larger picture gives…	그림이 커지면 어떻게 될까요?
+A layer	층 하나
+A letter's number says nothing about meaning. Later you will see how AI adds meaning.	글자의 번호는 뜻에 대해 아무것도 알려 주지 않습니다. AI가 뜻을 어떻게 더하는지는 나중에 보게 됩니다.
+A lighter Stable Diffusion that still draws well.	더 가벼우면서도 잘 그리는 Stable Diffusion입니다.
+A list of answers	정답 목록
+A little precision	약간의 정밀함
+A long row of numbers is cut into short pieces, like words.	긴 숫자 줄을 단어처럼 짧은 조각으로 자릅니다.
+A loss turns a mistake into one number. Zero is perfect.	손실은 실수를 숫자 하나로 바꿉니다. 0이면 완벽합니다.
+A louder voice	더 큰 목소리
+A map of meaning	뜻의 지도
+A matrix is a table of numbers.	행렬은 숫자로 된 표입니다.
+A matrix moves every point: it turns and stretches the plane.	행렬은 모든 점을 움직입니다. 평면을 돌리고 늘입니다.
+A memory that rolls on	계속 이어지는 기억
+A message cannot arrive before it was sent. The receiver takes the later of the two clocks and counts one on.	메시지는 보내기 전에 도착할 수 없습니다. 받는 쪽은 두 시계 중 더 늦은 시각을 고르고 1을 더합니다.
+A mistake	실수
+A model alone can only write. With tools it can also calculate, search or open files.	모델은 혼자서는 글만 쓸 수 있습니다. 도구가 있으면 계산하고 검색하고 파일도 엽니다.
+A model can only see a limited stretch of text: its context window.	모델은 정해진 길이의 글만 볼 수 있습니다. 이것이 문맥 창입니다.
+A model does not know your files. You can let it look things up.	모델은 내 파일을 모릅니다. 하지만 찾아보게 할 수 있습니다.
+A model file is a big box of learned numbers.	모델 파일은 학습된 숫자가 담긴 큰 상자입니다.
+A model gives raw scores. They can be negative and add up to anything.	모델은 있는 그대로의 점수를 냅니다. 음수일 수도 있고, 합이 얼마든 될 수 있습니다.
+A model learns the world from its examples, with all their gaps.	모델은 예시로 세상을 배웁니다. 예시에 빠진 것이 있으면 그대로 물려받습니다.
+A model on your computer	내 컴퓨터의 모델
+A model on your own computer keeps it at home.	내 컴퓨터의 모델을 쓰면 글이 집 밖으로 나가지 않습니다.
+A model reads text in small pieces called tokens.	모델은 글을 토큰이라는 작은 조각으로 읽습니다.
+A model that is too simple misses the pattern.	너무 단순한 모델은 패턴을 놓칩니다.
+A model that repeats this until the job is done is an agent.	일이 끝날 때까지 이것을 되풀이하는 모델이 에이전트입니다.
+A model writes what sounds likely. Likely is not the same as true.	모델은 그럴듯한 말을 씁니다. 그럴듯하다고 해서 사실인 것은 아닙니다.
+A modern design, in its smallest size.	최신 설계 중 가장 작은 크기입니다.
+A multiple of one row is taken away from another. The multiple is chosen so that an entry becomes zero, and the solution of the system stays the same.	한 행의 몇 배를 다른 행에서 뺍니다. 항목 하나가 0이 되도록 배수를 고르며, 연립방정식의 해는 그대로입니다.
+A neighbour with many links of its own counts less, so popular nodes do not drown out the rest.	연결이 많은 이웃은 덜 반영합니다. 그래서 인기 있는 노드가 나머지를 덮어 버리지 않습니다.
+A network has many knobs. Which one caused the error?	신경망에는 손잡이가 많습니다. 어느 것이 오차를 만들었을까요?
+A network is a long list of simple steps.	네트워크는 간단한 단계가 길게 이어진 목록입니다.
+A network learns to undo one small step: to say what in there is noise.	신경망은 작은 한 단계를 되돌리는 법을 배웁니다. 무엇이 노이즈인지 짚어 내는 것입니다.
+A network with many layers	층이 많은 신경망
+A neuron	뉴런 하나
+A new graph	새 그래프
+A new name changes nothing inside.	이름이 바뀌어도 안에 든 것은 그대로입니다.
+A new point arrives. What kind is it?	새 점이 하나 나타났습니다. 어떤 종류일까요?
+A new spelling	새로운 철자
+A node is one step below its parent. The number is how many steps a search from the top needs to reach it.	노드는 부모보다 한 단계 아래에 있습니다. 이 수는 꼭대기에서 찾아 내려갈 때 몇 단계가 걸리는지를 나타냅니다.
+A normal program follows rules that a person wrote.	보통 프로그램은 사람이 써 준 규칙을 따릅니다.
+A perfect model	완벽한 모델
+A person	사람 한 명
+A person after every guess	예측할 때마다 알려 주는 사람
+A person types them in	사람이 직접 입력한다
+A person would need {} years	사람이라면 {}년이 걸립니다
+A photo and its caption	사진과 그 설명
+A picture from words	말로 그리는 그림
+A picture is cut into small squares, read like words.	그림을 작은 네모로 잘라 단어처럼 읽습니다.
+A picture of the sound	소리의 그림
+A plan says how much noise is left at each step.	단계마다 노이즈가 얼마나 남을지 계획이 정해져 있습니다.
+A pretrained model can be taught a special job with a few good examples.	사전 학습한 모델에 좋은 예시 몇 개로 특별한 일을 가르칠 수 있습니다.
+A price is a number.	가격은 숫자입니다.
+A probability is a number from 0, never, to 1, always.	확률은 0에서 1 사이의 숫자입니다. 0은 절대 안 일어남, 1은 언제나 일어남입니다.
+A protein is a sequence of letters	단백질이 글자의 나열이라서
+A repair	수선한 자리
+A restart would forget even more.	다시 시작하면 더 많이 잊어버립니다.
+A robot body	로봇 몸
+A ruler has marks. A number in between must move to the nearest one.	자에는 눈금이 있습니다. 눈금 사이의 숫자는 가장 가까운 눈금으로 옮겨야 합니다.
+A second block looks for patterns in the token's own list and adds what it finds.	두 번째 블록이 토큰 자신의 목록에서 패턴을 찾고, 찾은 것을 더합니다.
+A second set of weights decides how far each detector may speak for this token.	두 번째 가중치 묶음이 이 토큰에서 탐지기마다 얼마나 말해도 되는지 정합니다.
+A sequence that has come up before, letter for letter. Many of them often come from copying the sample too often in the lab.	앞에 나온 것과 한 글자도 다르지 않은 서열입니다. 이런 것이 많으면 실험실에서 시료를 너무 많이 복사했기 때문일 때가 많습니다.
+A short extra course	짧은 추가 수업
+A short film that shows what you can do here	여기서 무엇을 할 수 있는지 보여 주는 짧은 영상
+A sliding window	미끄러지는 창
+A small grid of weights moves over the input. At each place it multiplies number by number and adds up: a high result means the pattern is there.	작은 가중치 격자가 입력 위를 움직입니다. 자리마다 숫자끼리 곱해서 더합니다. 결과가 크면 그 패턴이 거기 있다는 뜻입니다.
+A small network turns the random start into a style: numbers that steer hair, pose or light one by one.	작은 네트워크가 무작위 시작값을 스타일로 바꿉니다. 머리 모양, 자세, 빛을 하나씩 조절하는 숫자들입니다.
+A small square of picture	그림의 작은 네모 한 칸
+A small window slides over the picture and looks for one pattern.	작은 창이 그림 위를 움직이며 한 가지 패턴을 찾습니다.
+A smoke alarm can cry for burnt toast, or sleep through a fire.	화재경보기는 탄 토스트에 울릴 수도 있고, 진짜 불에 잠잠할 수도 있습니다.
+A song is millions of samples.	노래 한 곡은 샘플 수백만 개입니다.
+A stranger sends you a pickle file. What do you do?	모르는 사람이 pickle 파일을 보냈습니다. 어떻게 할까요?
+A sure thing carries no surprise.	확실한 일에는 놀람이 없습니다.
+A surprise	뜻밖의 그림
+A system prompt is a note set before the chat. It guides every answer.	시스템 프롬프트는 대화 전에 미리 적어 두는 쪽지입니다. 모든 답을 이끕니다.
+A table of prices	가격표
+A teacher	선생님
+A team of experts: only a few of them work on each word.	전문가들의 팀입니다. 단어마다 그중 몇 명만 일합니다.
+A test finds 90 of 100 ill people, and wrongly alarms 9 of 100 healthy ones.	어떤 검사는 아픈 사람 100명 중 90명을 찾아내고, 건강한 사람 100명 중 9명에게 잘못 경보를 울립니다.
+A token is a common piece of text: a word, a part of a word, or a sign.	토큰은 자주 나오는 글 조각입니다. 단어일 수도, 단어의 일부일 수도, 기호일 수도 있습니다.
+A trained AI is saved as a file. Inside there are no sentences and no pictures, only numbers.	학습을 마친 AI는 파일로 저장됩니다. 그 안에는 문장도 그림도 없고 숫자만 있습니다.
+A vector is a list of numbers in a fixed order.	벡터는 순서가 정해진 숫자 목록입니다.
+A very big file	아주 큰 파일
+A whole line of values becomes one: their average.	한 줄의 값이 모두 하나로 바뀝니다. 바로 평균입니다.
+A whole line of values becomes one: their sum.	한 줄의 값이 모두 하나로 바뀝니다. 바로 합입니다.
+A whole model	모델 전체
+A whole model is one enormous function.	모델 전체가 하나의 거대한 함수입니다.
+A whole sentence becomes one list of numbers.	문장 전체가 숫자 목록 하나가 됩니다.
+A whole song	노래 한 곡
+A with G and C with T are look-alikes and swap more easily. Random mistakes would give one half, since there are twice as many ways to make the other swaps. Human genomes give about two.	A와 G, C와 T는 서로 닮아서 더 쉽게 바뀝니다. 마구잡이 실수라면 2분의 1이 나옵니다. 다르게 바뀌는 방법이 두 배로 많기 때문입니다. 사람의 유전체에서는 2쯤 됩니다.
+A word lasts thousands of samples.	단어 하나도 샘플 수천 개만큼 이어집니다.
+AI from zero, one small step at a time	AI를 처음부터, 한 번에 작은 한 걸음씩
+AI works the other way round: people give it examples, and it finds the rule by itself.	AI는 거꾸로입니다. 사람이 예시를 주면 규칙을 스스로 찾아냅니다.
+About twice as fast	약 두 배 빠르다
+About what? For whom?	무엇에 대해서요? 누구를 위해서요?
+About {}	{} 정보
+About {} parameters (12 × layers × width²)	파라미터 약 {}개 (12 × 층수 × 너비²)
+About {} wrong answers	틀린 답 약 {}개
+Accuracy is the share of right answers. It is easy to read, and easy to fool.	정확도는 맞힌 답의 비율입니다. 읽기도 쉽고 속기도 쉽습니다.
+Accuracy {} · missed {} ill people	정확도 {} · 놓친 아픈 사람 {}명
+Accurate for its small size.	작은 크기에 비해 정확합니다.
+Add and remove noise.	노이즈를 더하고 빼 보세요.
+Add attention to the list	어텐션을 목록에 더하기
+Add enough of them and you can build almost any shape, even a square.	충분히 많이 더하면 거의 모든 모양을 만들 수 있습니다. 네모까지도요.
+Add it to the list	목록에 더하기
+Add layers and see how much of the picture one dot sees.	층을 늘리면서 점 하나가 그림의 얼마만큼을 보는지 살펴보세요.
+Add more waves.	파동을 더 추가해 보세요.
+Add neurons and watch the bends follow the curve.	뉴런을 늘리면서 꺾인 선이 곡선을 따라가는 모습을 보세요.
+Add several dice and the middle wins. A bell appears.	주사위 여러 개를 더하면 가운데가 이깁니다. 종 모양이 나타납니다.
+Add the habits	습관 더하기
+Add the heights of all peaks. One such sum per scan gives the curve at the top of the view.	모든 봉우리의 높이를 더합니다. 스캔마다 이 합을 하나씩 구하면 보기 위쪽의 곡선이 됩니다.
+Add the lengths of all placed reads and spread them over the reference. A depth of 30 means that every place was read about 30 times.	놓인 리드의 길이를 모두 더해 기준 서열 위에 고르게 폅니다. 깊이가 30이면 모든 자리를 약 30번 읽었다는 뜻입니다.
+Add the neighbours to yourself	이웃을 자신에게 더하기
+Add the paths	두 길 더하기
+Add the reward	보상 더하기
+Add them	서로 더하기
+Add them all up	모두 더하기
+Add this too	이것도 더하기
+Add two simple waves and a new shape appears.	단순한 파동 두 개를 더하면 새로운 모양이 나타납니다.
+Add up all the examples and take the mean. That is what training pushes down.	모든 예시를 더해 평균을 냅니다. 학습은 이 값을 낮추는 일입니다.
+Add up all the lines drawn	그린 선 모두 더하기
+Add up all the values and share the total out evenly.	모든 값을 더한 합계를 똑같이 나눕니다.
+Add up all {} trees	트리 {}개를 모두 더하기
+Add up every feature over all nodes of the graph.	그래프의 모든 노드에서 특징마다 모두 더합니다.
+Add up every row	행마다 모두 더하기
+Add up many bends and you can draw any shape.	꺾인 선을 많이 더하면 어떤 모양이든 그릴 수 있습니다.
+Add up more dice.	주사위를 더 많이 더해 보세요.
+Add up the neighbours' messages, each times its share. This is how news travels along the links.	이웃의 메시지에 각자의 몫을 곱해 더합니다. 소식은 이렇게 연결을 따라 퍼집니다.
+Add up the squares	제곱을 모두 더하기
+Add up what all neighbours have.	모든 이웃이 가진 것을 더합니다.
+Add value {} to every sum that covers it	{}번 값을 그 값이 들어가는 모든 합에 더하기
+Adds to it	더한다
+After 7 steps {} of the first signal is left	7단계 뒤 첫 신호의 {} 남음
+After a few rounds nothing moves any more. The groups are found.	몇 차례 지나면 더는 움직이지 않습니다. 무리를 찾은 것입니다.
+After a few rounds, news from far away arrives.	몇 차례 돌고 나면 먼 곳의 소식도 도착합니다.
+After every step the model gives the chance that it has said everything. When it is high enough, it stops.	단계마다 모델은 할 말을 다 했을 확률을 냅니다. 그 확률이 충분히 높으면 멈춥니다.
+After its sum, a neuron passes the number through a small curve.	합을 낸 뒤 뉴런은 그 숫자를 작은 곡선에 통과시킵니다.
+After looking around, each word is worked on by itself.	주위를 둘러본 다음에는 단어를 하나씩 따로 다듬습니다.
+After two rounds, how far does news travel?	두 차례가 지나면 소식은 얼마나 멀리 갈까요?
+After two rounds, how far has the news come?	두 차례가 지나면 소식은 어디까지 갔을까요?
+Alarm level	경보 기준
+Alarm: {} chance to be ill	경보: 아플 확률 {}
+All at once	한꺼번에 전부
+All choices in Settings	설정에서 모두 보기
+All heads' findings are laid side by side and mixed by one matrix into the list the layer adds.	모든 헤드가 찾은 것을 나란히 놓고 행렬 하나로 섞어, 층이 더할 목록을 만듭니다.
+All ions of this scan	이 스캔의 모든 이온
+All layers together left one final state. It is compared with the vector of every word in the vocabulary. The best candidates are shown.	모든 층을 거쳐 마지막 상태 하나가 남았습니다. 이것을 어휘에 있는 모든 단어의 벡터와 비교합니다. 가장 좋은 후보들이 보입니다.
+All lessons	모든 레슨
+All single-letter changes	한 글자가 바뀐 모든 변화
+All the possible outcomes together make exactly 1.	일어날 수 있는 결과를 모두 합치면 정확히 1이 됩니다.
+All tokens stay.	토큰은 모두 그대로입니다.
+Almost gone	거의 사라진다
+Already on this computer	이미 이 컴퓨터에 있음
+Always	언제나 그렇다
+Always better	언제나 더 좋다
+Always taking the most likely word sounds stiff.	언제나 가장 가능성 높은 단어만 고르면 글이 딱딱해집니다.
+An adapter makes picture pieces look like words.	어댑터는 그림 조각을 단어처럼 보이게 합니다.
+An artificial neuron is a tiny sum. Each input is multiplied by its weight.	인공 뉴런은 아주 작은 덧셈입니다. 입력마다 가중치를 곱합니다.
+An assistant that helps	도와주는 어시스턴트
+An example with small numbers. Each value drops into its place in the formula.	작은 숫자로 된 예시입니다. 값이 하나씩 수식의 제자리에 들어갑니다.
+An honest forecast gives a range, and it grows the further you look.	정직한 예측은 범위로 말하고, 멀리 볼수록 범위가 넓어집니다.
+An honest forecast gives a range, not one number.	정직한 예측은 숫자 하나가 아니라 범위로 말합니다.
+An intervention adds to one unit of this layer; the result holds it.	개입이 이 층의 유닛 하나에 값을 더합니다. 결과에 이미 들어 있습니다.
+An intervention changes what this head writes. The cards from here on use the changed values.	개입이 이 헤드가 쓰는 것을 바꿉니다. 이후의 카드는 바뀐 값을 씁니다.
+An online AI receives everything you type. It travels to a company's computers.	온라인 AI는 입력한 것을 모두 받습니다. 글은 회사의 컴퓨터로 갑니다.
+And here it is at work	여기서 직접 작동합니다
+And you?	너는?
+Angle	각도
+Another text	다른 글
+Another tool	다른 도구
+Another voice	다른 목소리
+Answer token {}: "{}"	답변 토큰 {}: “{}”
+Answers are worked out fresh every time.	답은 매번 새로 계산합니다.
+Answers questions about a photo, with more detail.	사진에 대한 질문에 더 자세히 답합니다.
+Answers questions about a photo. The smallest of its kind.	사진에 대한 질문에 답합니다. 이런 종류 중 가장 작습니다.
+Any two photos	아무 사진 두 장
+Apple from this size	사과로 볼 크기
+Apples or cherries? Set the size rule by hand and get them all right.	사과일까요, 체리일까요? 크기 규칙을 직접 정해서 모두 맞혀 보세요.
+Apply {} to every value	모든 값에 {} 적용하기
+Are more rounds always better?	많이 돌수록 언제나 좋을까요?
+Are {} and {} linked?	{}과(와) {}은(는) 이어져 있을까?
+Arrows that point the same way give a big number. At a right angle it is zero.	같은 방향을 가리키는 화살표는 큰 수가 나옵니다. 직각이면 0입니다.
+As a table: a mark where two dots are linked.	표로 나타내면 두 점이 이어진 자리에 표시가 있습니다.
+As in a full alignment, but a bad stretch may be dropped: no score falls below zero, so the best local match stands out.	전체 정렬과 같지만 나쁜 구간은 버릴 수 있습니다. 점수가 0 아래로 내려가지 않으므로 가장 잘 맞는 부분이 두드러집니다.
+Ask a question	질문하기
+Ask a question and see which page wins.	질문을 하고 어느 페이지가 뽑히는지 보세요.
+Ask about a picture	사진에 대해 묻기
+Ask the best {}	가장 알맞은 {}명에게 묻기
+Ask the neighbours	이웃에게 묻기
+Ask the network	네트워크에 묻기
+Ask tree {}	트리 {}에 묻기
+Ask {} trees and add up what they say	트리 {}개에 묻고 답을 모두 더하기
+Ask, and it helps	물어보면 도와줍니다
+Asking Hugging Face…	Hugging Face에 묻는 중…
+Asking well	잘 물어보기
+Asks it for one word, to see that it answers. This counts as one short question on your plan.	잘 답하는지 보려고 한 단어만 물어봅니다. 요금제에서 짧은 질문 하나로 계산됩니다.
+At column {}, row {} the finished grid is steepest. Subtract the neighbours on both sides, across and down, and take the length.	완성된 격자는 {}열 {}행에서 가장 가파릅니다. 양옆과 위아래 이웃의 차이를 각각 구한 다음 그 길이를 구합니다.
+At each step the network looks twice: with your words and without them.	단계마다 신경망은 두 번 봅니다. 내 말과 함께 한 번, 내 말 없이 한 번.
+At each step they keep a part of the old memory and add something new.	단계마다 예전 기억의 일부를 남기고 새로운 것을 더합니다.
+At every place the maps are mixed by one square matrix. It can be undone, so nothing is lost.	자리마다 정사각 행렬 하나로 맵들을 섞습니다. 되돌릴 수 있으므로 잃는 것이 없습니다.
+At temperature 0 the token with the highest score is taken. Here the next token was given by the prompt, so the model's choice is not used.	온도가 0이면 점수가 가장 높은 토큰을 고릅니다. 여기서는 다음 토큰이 프롬프트에 정해져 있어서 모델의 선택을 쓰지 않습니다.
+At temperature 0 there is no chance in it: the token with the highest score is taken.	온도가 0이면 운이 끼어들지 않습니다. 점수가 가장 높은 토큰을 고릅니다.
+At the dog	개가 있는 곳
+At the edge only gaps are possible	가장자리에서는 빈칸만 가능
+At the end the network turns its numbers into an answer.	마지막에 네트워크는 숫자를 답으로 바꿉니다.
+At the end, the model gives every token a chance of being next.	마지막에 모델은 모든 토큰에 다음에 올 확률을 매깁니다.
+At the guess, the curve is replaced by its straight tangent. Where the tangent meets zero is the next guess.	예측한 곳에서 곡선을 곧은 접선으로 바꿉니다. 접선이 0과 만나는 곳이 다음 예측입니다.
+At the last step the noise is…	마지막 단계에서 노이즈는 어떨까요?
+At the left	왼쪽
+At the sky	하늘
+Attention lets every word look back and decide which others matter to it.	어텐션은 모든 단어가 뒤를 돌아보고 어떤 단어가 자신에게 중요한지 정하게 해 줍니다.
+Attention: ask and match	어텐션: 묻고 짝 맞추기
+Average a guess with its partner	예측과 그 짝의 평균 내기
+Average all the points across, then up: their centre.	모든 점을 가로로 평균 내고 세로로도 평균 냅니다. 그곳이 중심입니다.
+Average distance to the centre: {}	중심까지의 평균 거리: {}
+Average each window	창마다 평균 내기
+Average every feature over all nodes of the graph.	그래프의 모든 노드에서 특징마다 평균을 냅니다.
+Average surprise: {} bits	평균 놀람: {}비트
+Average the heads	헤드의 평균 내기
+Average them	평균 내기
+Back to the running list	지니고 가는 목록으로 돌아가기
+Back to the units of your data	내 데이터의 단위로 되돌리기
+Bayes' rule does this sum: start with what is common, then add the clue.	베이즈 정리가 이 계산을 합니다. 얼마나 흔한지에서 시작해 단서를 더합니다.
+Be open about using it, and be ready to switch it off.	AI를 썼다는 것을 숨기지 말고, 언제든 끌 수 있게 준비해 두세요.
+Before training, the examples are cut into three piles.	학습하기 전에 예시를 세 묶음으로 나눕니다.
+Before: mean {}, spread {}. After: 0 and 1.	이전: 평균 {}, 퍼짐 {}. 이후: 0과 1.
+Begin with the first lesson. Each one takes about two minutes and needs no maths.	첫 레슨부터 시작하세요. 레슨 하나는 약 2분이고 수학은 필요 없습니다.
+Being polite	예의 바르게 말하기
+Bend the values on a curve	곡선으로 값 꺾기
+Bending the line	직선 구부리기
+Best page: {}	가장 맞는 페이지: {}
+Between 180 and 250	180에서 250 사이
+Between layers the picture shrinks, so later filters see a larger part.	층을 지날 때마다 그림이 작아져서, 뒤쪽 필터는 더 넓은 부분을 봅니다.
+Between two points of the curve: how much it rose, divided by how far it went. Where the curve moves most, this number is largest.	곡선 위의 두 점 사이에서 올라간 높이를 옆으로 간 거리로 나눕니다. 곡선이 가장 많이 움직이는 곳에서 이 수가 가장 큽니다.
+Between two starting points lie pictures between two pictures.	두 시작점 사이에는 두 그림의 중간 그림들이 있습니다.
+Between two whole numbers there is always room for decimals. Most weights sit close to zero.	두 정수 사이에는 언제나 소수가 들어갈 자리가 있습니다. 가중치는 대부분 0 가까이에 있습니다.
+Bigger flats cost more. A line can say how much more.	아파트는 클수록 비쌉니다. 선 하나로 얼마나 더 비싼지 말할 수 있습니다.
+Bigger steps	더 큰 걸음
+Biology is easy	생물학이 쉬워서
+Blame: weight 1 {} · weight 2 {}	책임: 가중치 1 {} · 가중치 2 {}
+Block {} of {}	블록 {} / {}
+Blue	파랑
+Boil water, then 8 minutes.	물을 끓이고 8분 삶으세요.
+Both at each other	양쪽이 서로를
+Both sides are the run's own values. The steps inside this kind of operation are not worked out here.	양쪽 모두 실제 실행에서 나온 값입니다. 이런 연산의 속 단계는 여기에서 풀어 보이지 않습니다.
+Both the same	둘 다 같다
+Bring the numbers to one scale	숫자들을 같은 눈금으로 맞추기
+Bringing in other words	다른 단어의 정보를 가져오기
+Build a prompt from its parts.	조각을 모아 프롬프트를 만들어 보세요.
+Built for phones: very small and very quick.	휴대폰용으로 만들었습니다. 아주 작고 아주 빠릅니다.
+But what is really inside it?	그런데 그 안에는 정말 무엇이 있을까요?
+Buy a course	강좌를 산다
+Bytes for each	하나당 바이트
+Can I get my money back?	환불받을 수 있나요?
+Can I talk to it?	대화할 수 있을까?
+Can think step by step before it answers.	답하기 전에 차근차근 생각할 수 있습니다.
+Capital of France?	프랑스의 수도는?
+Car chase	자동차 추격전
+Careful or creative	신중하게, 아니면 창의적으로
+Carry on with the run of values	이어지는 값에 계속 더하기
+Cat and dog	고양이와 개
+Cat and seven	고양이와 일곱
+Catalan number {}	카탈랑 수 {}
+Chance after a clue	단서를 얻은 뒤의 확률
+Chance of heads	앞면이 나올 확률
+Chance of rain	비 올 확률
+Chance of the right word	맞는 단어의 확률
+Change how many examples come from the small group.	작은 집단의 예시가 얼마나 되는지 바꿔 보세요.
+Change how much is kept.	얼마나 남길지 바꿔 보세요.
+Change how much later rewards count.	나중에 받는 보상을 얼마나 중요하게 볼지 바꿔 보세요.
+Change how strongly the words pull.	말이 끌어당기는 힘을 바꿔 보세요.
+Change how strongly they go together.	얼마나 강하게 함께 움직일지 바꿔 보세요.
+Change the chance the model gave to the right word.	모델이 맞는 단어에 준 확률을 바꿔 보세요.
+Change the note and how often it is measured.	음의 높이와 재는 횟수를 바꿔 보세요.
+Change the number of heads.	앞면이 나온 횟수를 바꿔 보세요.
+Change the number of parameters and the space each one takes.	파라미터의 개수와 하나가 차지하는 공간을 바꿔 보세요.
+Change the number of questions.	문제 수를 바꿔 보세요.
+Change the power of ten.	10의 거듭제곱을 바꿔 보세요.
+Change the score of A.	A의 점수를 바꿔 보세요.
+Change the size and count the parameters.	크기를 바꾸면서 파라미터 수를 세어 보세요.
+Change the size of the desk.	책상의 크기를 바꿔 보세요.
+Change the size of the small extra part.	작게 덧붙인 부분의 크기를 바꿔 보세요.
+Change the step size.	걸음 크기를 바꿔 보세요.
+Change the three letters and read the building block.	세 글자를 바꾸고 어떤 재료인지 읽어 보세요.
+Change the two ratios.	두 비율을 바꿔 보세요.
+Change the two weights. See the blame each one gets.	가중치 두 개를 바꿔 보세요. 각각 얼마나 책임을 지는지 보세요.
+Change the weights. When does the neuron fire?	가중치를 바꿔 보세요. 뉴런은 언제 켜질까요?
+Chapter {}: {}	{}장: {}
+Chat models	채팅 모델
+Check the licence. It says whether you may change it, share it or earn money with it.	라이선스를 확인하세요. 바꾸거나 나누거나 돈을 벌어도 되는지 알려 줍니다.
+Checking the spelling	맞춤법 검사하기
+Choose Live's style	라이브의 스타일 고르기
+Choose a cell of the answer.	답에서 칸 하나를 골라 보세요.
+Choose a curve and move the input.	곡선을 고르고 입력을 움직여 보세요.
+Choose a sound file and press Run. Then the numbers of every step are shown here.	소리 파일을 고르고 실행을 누르세요. 그러면 모든 단계의 숫자가 여기에 나타납니다.
+Choose between two values	두 값 중 고르기
+Choose how long you speak.	얼마나 오래 말할지 골라 보세요.
+Choose how many groups to look for.	몇 개의 무리를 찾을지 골라 보세요.
+Choose the better answer a few times.	더 나은 답을 몇 번 골라 보세요.
+Choose the number of groups and take the steps.	무리의 수를 고르고 한 단계씩 진행해 보세요.
+Choose the service this key is from at the top of this panel, then press Save again.	이 패널 위쪽에서 키를 발급한 서비스를 고른 다음 저장을 다시 누르세요.
+Choose the step size.	걸음의 크기를 골라 보세요.
+Choose two dots and find the shortest way.	점 두 개를 골라 가장 짧은 길을 찾아보세요.
+Choosing the action	행동 고르기
+Choosing the next token	다음 토큰 고르기
+Choosing what to write	무엇을 쓸지 고르기
+Classic machine learning	고전 머신러닝
+Clearly better answers, still light enough for most laptops.	답이 확실히 더 좋으면서도 대부분의 노트북에서 돌아갈 만큼 가볍습니다.
+Click a question to see the view that answers it.	질문을 클릭하면 답이 있는 보기가 나옵니다.
+Close split view (⌘\)	분할 보기 닫기 (⌘\)
+Close the app	앱을 닫는다
+Closest word: {}	가장 가까운 단어: {}
+Cluster 0 against all other cells	클러스터 0과 나머지 모든 세포
+Clustering finds groups by itself: put down centres, give each point to the closest.	군집화는 무리를 스스로 찾습니다. 중심을 몇 개 놓고, 각 점을 가장 가까운 중심에 맡깁니다.
+Coefficient {}	계수 {}
+Coffin	코피
+Collect rank from the pages that link here	여기로 링크한 페이지에서 순위 점수 모으기
+Collect what they offer	내놓은 것 모으기
+Column {}	{}열
+Column {} · {} values	열 {} · 값 {}개
+Command	명령
+Command-line tool	명령줄 도구
+Compare and ask	비교하고 물어보기
+Compare puts two models side by side: size, speed, answers.	비교에서는 두 모델을 나란히 놓고 크기, 속도, 답을 견주어 봅니다.
+Compare taste and item	취향과 항목 비교하기
+Compare the averages as a ratio on a scale of twos: 1 means twice as much, minus 1 half as much. The added one keeps silent genes from dividing by zero.	두 평균의 비율을 2배 단위로 나타냅니다. 1이면 두 배, −1이면 절반입니다. 1을 더해 두면 조용한 유전자 때문에 0으로 나누는 일이 없습니다.
+Compare the data with one step earlier: {} of {} values are different now.	한 단계 전 데이터와 비교해 보세요. 값 {2}개 중 {1}개가 달라졌습니다.
+Compare the finished list with the pattern of each of the {} tokens. The better the match, the higher its score.	완성된 목록을 토큰 {}개의 패턴과 하나씩 비교합니다. 잘 맞을수록 점수가 높습니다.
+Compare the history with the item	기록과 항목 비교하기
+Compare the two	둘을 비교하기
+Compare two models on what matters to you.	나에게 중요한 것을 기준으로 두 모델을 비교해 보세요.
+Compare two sets of numbers	두 숫자 묶음 비교하기
+Compare with	비교할 대상
+Compare with every earlier token	앞선 모든 토큰과 비교하기
+Compare with every moment of the sound	소리의 모든 순간과 비교하기
+Compare with every word of the source	원문의 모든 단어와 비교하기
+Compare with the examples it kept	기억해 둔 예시와 비교하기
+Compare with the promised growth	약속한 증가율과 비교하기
+Compare with the wanted value	찾는 값과 비교하기
+Compare {} with {}	{}과(와) {} 비교하기
+Compares meanings across about 100 languages.	약 100개 언어 사이에서 뜻을 비교합니다.
+Computer {} sets its clock	컴퓨터 {}이(가) 시계를 맞춥니다
+Computers store every letter as a number. This list is called Unicode.	컴퓨터는 모든 글자를 숫자로 저장합니다. 이 목록을 유니코드라고 합니다.
+Connect an AI to start	AI를 연결해 시작하기
+Connect your AI	AI 연결하기
+Continues any series of numbers: sales, weather, visits. Very quick.	판매량, 날씨, 방문자 수 등 어떤 숫자열이든 이어 갑니다. 아주 빠릅니다.
+Copying	따라 하기
+Count a label and divide by all rows. A model that always answers with the commonest label is right this often, so it has to beat that.	레이블을 세어 전체 행 수로 나눕니다. 언제나 가장 흔한 레이블로 답하는 모델도 이만큼은 맞히므로, 제대로 된 모델은 이보다 나아야 합니다.
+Count how often each symbol appears. Rare symbols carry more news. The sum is the average news per symbol, in bits, and no code can use fewer.	기호마다 몇 번 나오는지 셉니다. 드문 기호일수록 새로운 소식이 많습니다. 합은 기호 하나에 담긴 평균 정보량(비트)이고, 어떤 부호도 이보다 적게 쓸 수 없습니다.
+Count the darts inside the circle	원 안에 꽂힌 다트 세기
+Count the living neighbours. Three of them make a cell alive; two keep a living one alive; any other number ends it.	살아 있는 이웃을 셉니다. 셋이면 칸이 살아나고, 둘이면 살아 있던 칸이 계속 살며, 그 밖의 수면 죽습니다.
+Count the work so far	지금까지 한 일 세기
+Counting tokens is easier for it than letters.	모델에게는 글자보다 토큰을 세는 것이 더 쉽습니다.
+Coupling {} of {}	결합층 {} / {}
+Cross layer {}	교차 층 {}
+Cross the facts with each other	사실끼리 서로 교차하기
+Curve	곡선
+DNA is a very long text with four letters: A, C, G and T.	DNA는 A, C, G, T 네 글자로 된 아주 긴 글입니다.
+DNA, RNA and proteins are long texts in small alphabets.	DNA, RNA, 단백질은 몇 안 되는 글자로 쓴 긴 글입니다.
+Data with many columns cannot be drawn. So we look at its shadow.	열이 많은 데이터는 그릴 수 없습니다. 그래서 그림자를 봅니다.
+Dear Mona, your book made my week. Thank you!	모나에게. 네 책 덕분에 한 주가 행복했어. 고마워!
+Decoder layer {} · head {}	디코더 층 {} · 헤드 {}
+Delete {}?	{}을(를) 삭제할까요?
+Deleted	삭제함
+Deletes a part	한 부분을 지운다
+Delivery	배송
+Depends on how rare the thing is	찾는 것이 얼마나 드문지에 달렸다
+Depth counts layers, not bytes.	깊이는 바이트가 아니라 층을 셉니다.
+Derivative: how steep?	미분: 얼마나 가파를까?
+Describe a tune and it plays one.	어떤 곡인지 설명하면 연주해 줍니다.
+Dice	주사위 수
+Direction of the question	질문의 방향
+Direction of the wall	벽의 방향
+Distance {} · cosine {}	거리 {} · 코사인 {}
+Dive in	뛰어들기
+Dive in.	뛰어들어 보세요.
+Divide by the length of the vector. After this only the direction matters, and it can be compared fairly.	벡터를 그 길이로 나눕니다. 이제 방향만 남아서 공정하게 비교할 수 있습니다.
+Divide by the usual size	보통 크기로 나누기
+Divide each by the total. Now they are chances that add up to 1.	각각을 전체 합으로 나눕니다. 이제 더하면 1이 되는 확률입니다.
+Divide every value by the typical size of the whole list, so the next step always gets numbers of the same scale.	모든 값을 목록 전체의 보통 크기로 나눕니다. 그래서 다음 단계는 언제나 같은 눈금의 숫자를 받습니다.
+Divide one by the other	하나를 다른 하나로 나누기
+Divide the best {} scores by the temperature. Below 1 the differences grow and the model plays safe; above 1 they shrink and it dares more.	가장 좋은 점수 {}개를 온도로 나눕니다. 1보다 낮으면 차이가 벌어져 모델이 안전하게 가고, 1보다 높으면 차이가 줄어 더 대담해집니다.
+Divided by {}, what is left over?	{}(으)로 나누면 얼마가 남을까?
+Dividing by a small number, the temperature, spreads the scores apart.	온도라는 작은 수로 나누면 점수의 차이가 벌어집니다.
+Dividing by both spreads removes the units. One means a straight rising line, minus one a falling line, zero no straight-line link.	두 퍼짐으로 나누면 단위가 사라집니다. 1이면 곧게 올라가는 직선, −1이면 내려가는 직선, 0이면 직선 관계가 없다는 뜻입니다.
+Do all experts work on every word?	모든 전문가가 모든 단어를 처리할까요?
+Do they point the same way?	같은 방향을 가리킬까?
+Do they rise together?	함께 커질까?
+Does a new label need new training?	새 레이블을 쓰려면 다시 학습해야 할까요?
+Does a weight need many digits? 0.7312 is nearly 0.73.	가중치에 자릿수가 많이 필요할까요? 0.7312는 0.73과 거의 같습니다.
+Does it fit my computer?	내 컴퓨터에 들어갈까?
+Does it touch place {}?	{}번 자리와 닿을까?
+Does the number of a letter tell what a word means?	글자의 번호가 단어의 뜻을 알려 줄까요?
+Dot product of two arrows of length 1: {}	길이가 1인 두 화살표의 내적: {}
+Dot product: do they agree?	내적: 서로 뜻이 맞을까?
+Dots and links	점과 연결
+Download	다운로드
+Downloading {}	{} 다운로드 중
+Dr A. Miller, 1987.	A. 밀러 박사, 1987년.
+Drag the last point along the line.	마지막 점을 직선을 따라 끌어 보세요.
+Drag the new point. Choose how many neighbours vote.	새 점을 끌어 보세요. 이웃 몇 명이 투표할지도 골라 보세요.
+Drag the orange arrow.	주황색 화살표를 끌어 보세요.
+Drag the point and see which word is closest.	점을 끌면서 어떤 단어가 가장 가까운지 보세요.
+Drag the tip of the arrow.	화살표 끝을 끌어 보세요.
+Draw a line	선 긋기
+Draw a random number. The piece it lands on is the choice.	무작위 숫자를 하나 뽑습니다. 그 숫자가 떨어진 조각이 선택됩니다.
+Draw every pair as a point and you get its graph.	모든 짝을 점으로 찍으면 함수의 그래프가 됩니다.
+Draw the next token	다음 토큰 뽑기
+Draws a picture from your words. The lightest one here.	적은 글을 그림으로 그립니다. 여기서 가장 가볍습니다.
+Draws in one to four steps, so it is quick.	한 단계에서 네 단계 만에 그려서 빠릅니다.
+Draws many possible futures instead of one.	하나가 아니라 여러 가지 미래를 그려 봅니다.
+Drop the long shots	가망 없는 것 버리기
+Drop what is below zero	0보다 작은 것 버리기
+EVERY STEP TO THE ANSWER, WITH THIS ROW'S NUMBERS	답까지의 모든 단계, 이 행의 숫자로
+Each answer leads down one branch, until a leaf gives the result.	답할 때마다 가지 하나를 따라 내려가고, 마지막 잎에서 결과가 나옵니다.
+Each cell keeps the sum of a stretch whose length is a power of two. Any sum from the start is then put together from a few cells.	칸마다 길이가 2의 거듭제곱인 구간의 합을 지닙니다. 그러면 처음부터의 어떤 합이든 칸 몇 개로 만들 수 있습니다.
+Each cell moves from its old value towards the new one.	칸마다 예전 값에서 새 값 쪽으로 움직입니다.
+Each class's score is divided by the total, so they add up to 100%.	클래스마다의 점수를 합계로 나눕니다. 그러면 모두 더해 100%가 됩니다.
+Each column is one fact about it, called a feature. The column to guess is the target.	열 하나는 그 예시에 대한 사실 하나이고, 특징이라고 합니다. 맞혀야 할 열은 목표입니다.
+Each dot listens to the dots it is linked to.	점마다 이어진 점들의 말을 듣습니다.
+Each earlier token holds a key. Multiply question and key number by number and add up: a big score means a good match.	앞선 토큰마다 키를 지니고 있습니다. 질문과 키를 숫자끼리 곱해서 더합니다. 점수가 크면 잘 맞는다는 뜻입니다.
+Each head listened to the neighbours in its own way. Their results are averaged.	헤드마다 자기 방식으로 이웃의 말을 들었습니다. 그 결과를 평균 냅니다.
+Each hidden trait of the person is multiplied by the same trait of the item.	사람의 숨은 특성마다 항목의 같은 특성을 곱합니다.
+Each hidden trait of the person is multiplied by the same trait of the item. Traits that agree push the score up.	사람의 숨은 특성마다 항목의 같은 특성을 곱합니다. 서로 맞는 특성은 점수를 올립니다.
+Each layer combines what came before.	각 층은 앞에서 나온 것을 합칩니다.
+Each layer reads the list and adds something to it. Nothing is thrown away: the list is a running sum.	층마다 목록을 읽고 무언가를 더합니다. 버리는 것은 없습니다. 목록은 계속 쌓이는 합입니다.
+Each layer works on what the last one found: simple things first, then richer ones.	각 층은 앞 층이 찾은 것을 이어받습니다. 처음에는 단순한 것, 그다음에는 더 풍부한 것을 찾습니다.
+Each map is averaged into one number: how much of this pattern is in the whole input.	맵마다 평균을 내어 숫자 하나로 만듭니다. 입력 전체에 이 패턴이 얼마나 있는지를 나타냅니다.
+Each map is stretched and shifted by two numbers learned in training, so the next layer sees values of a familiar size.	맵마다 학습에서 배운 두 숫자로 늘리고 옮깁니다. 그래서 다음 층은 익숙한 크기의 값을 받습니다.
+Each move is a small error. Over billions of weights most of them cancel out.	옮길 때마다 작은 오차가 생깁니다. 가중치 수십억 개를 거치면 대부분 서로 지워집니다.
+Each notices other things	저마다 다른 것을 알아채서
+Each number is the sum of the two before it. They are looked up in the table, so nothing is worked out twice.	모든 수는 바로 앞 두 수의 합입니다. 표에서 찾아 쓰므로 같은 계산을 두 번 하지 않습니다.
+Each part adds its result to the word instead of replacing it.	각 부분은 단어를 바꿔치기하지 않고 결과를 더해 줍니다.
+Each part of the picture looks up the words of your prompt.	그림의 부분마다 프롬프트의 단어를 찾아봅니다.
+Each path had its say. The score is their sum.	길마다 자기 의견을 냈습니다. 점수는 그 합입니다.
+Each piece becomes a list of numbers. Similar words get similar lists.	조각마다 숫자 목록이 됩니다. 비슷한 단어는 비슷한 목록을 받습니다.
+Each result listens to every input: it multiplies each one by a weight of its own and adds up.	결과마다 모든 입력에 귀를 기울입니다. 입력마다 자기만의 가중치를 곱하고 모두 더합니다.
+Each score is squeezed between 0 and 1 on its own.	점수를 하나씩 따로 0과 1 사이로 눌러 넣습니다.
+Each side raises what it received to its own secret. Both arrive at the same number, which was never sent.	양쪽은 받은 수를 자기 비밀만큼 거듭제곱합니다. 그러면 둘 다 같은 수에 이르고, 그 수는 한 번도 전송되지 않았습니다.
+Each small square keeps only its strongest number.	작은 네모마다 가장 강한 숫자만 남깁니다.
+Each small window is replaced by its average, so the map gets smaller and smoother.	작은 창을 하나씩 평균으로 바꿉니다. 그러면 맵이 더 작고 부드러워집니다.
+Each step is slope times step size. Near the bottom the steps shrink by themselves.	한 걸음은 기울기에 걸음 크기를 곱한 만큼입니다. 바닥이 가까워지면 걸음이 저절로 작아집니다.
+Each token also holds values, what it has to say. The head takes a little from every token, in proportion to its share.	토큰마다 값도 지니고 있습니다. 그 토큰이 전할 내용입니다. 헤드는 모든 토큰에서 각자의 몫만큼 조금씩 가져옵니다.
+Each token becomes a list of numbers, like a place on a map. It is called an embedding.	각 토큰은 지도 위의 위치처럼 숫자 목록이 됩니다. 이것을 임베딩이라고 합니다.
+Each token looks back at the ones before it. This is attention.	각 토큰은 앞에 있는 토큰들을 돌아봅니다. 이것이 어텐션입니다.
+Each token waits for the ones before it.	각 토큰은 앞의 토큰들을 기다립니다.
+Each word decides how much of the past to keep.	단어마다 과거를 얼마나 남길지 정합니다.
+Each word sends out a question and holds up a label.	단어마다 질문을 내보내고 이름표를 들고 있습니다.
+Early steps decide…	앞쪽 단계는 무엇을 정할까요?
+English only. Shows which moment of the sound became which letter.	영어 전용입니다. 소리의 어느 순간이 어떤 글자가 되었는지 보여 줍니다.
+Entropy is the average surprise, in bits. It shows how unsure a model is.	엔트로피는 놀람의 평균이고 비트로 나타냅니다. 모델이 얼마나 망설이는지 보여 줍니다.
+Entropy: how open is it?	엔트로피: 얼마나 열려 있을까?
+Equal letters earn the match score, different letters the mismatch score.	글자가 같으면 일치 점수를, 다르면 불일치 점수를 받습니다.
+Equations	수식
+Error after {} rounds: {}	{}번 반복한 뒤 오차: {}
+Error on known points {}, on new points {}	아는 점의 오차 {}, 새로운 점의 오차 {}
+Error on training points {}, on new points {}	학습한 점의 오차 {}, 새로운 점의 오차 {}
+Even a very good model is sometimes wrong. Used many times, that adds up.	아주 좋은 모델도 가끔 틀립니다. 여러 번 쓰면 실수도 쌓입니다.
+Even directions can mean something, such as from man to woman.	방향에도 뜻이 있을 수 있습니다. 예를 들어 남자에서 여자로 가는 방향처럼요.
+Every branch has a length: the change that built up along it. Add them on the way out to learn how far this leaf has moved from the root.	가지마다 길이가 있습니다. 그 가지를 따라 쌓인 변화의 양입니다. 바깥으로 나가며 모두 더하면 이 잎이 뿌리에서 얼마나 멀어졌는지 알 수 있습니다.
+Every bright pixel	밝은 픽셀 전부
+Every detector that fired adds its own pattern to the list.	켜진 탐지기마다 자기 패턴을 목록에 더합니다.
+Every fact, such as the person, the item or the genre, has a learned number. They are added up.	사람, 항목, 장르 같은 사실마다 학습된 숫자가 하나씩 있습니다. 이 숫자들을 모두 더합니다.
+Every feature has a weight. Multiply each value by its weight, add them all, and add a fixed number.	특징마다 가중치가 있습니다. 값마다 가중치를 곱해 모두 더하고, 고정된 숫자를 하나 더 더합니다.
+Every input value stamps the filter's pattern onto a larger map; where stamps overlap, they add up.	입력값마다 필터의 무늬를 더 큰 맵에 도장처럼 찍습니다. 도장이 겹치는 곳은 더합니다.
+Every knob gets its share of the blame, and turns by that much.	손잡이마다 자기 몫의 책임을 받고, 그만큼 돌아갑니다.
+Every layer adds a little to what is already there.	층마다 이미 있는 것에 조금씩 더합니다.
+Every layer is made of numbers, learned from examples.	모든 층은 예시에서 배운 숫자로 이루어져 있습니다.
+Every map is moved and stretched by two learned numbers.	맵마다 학습된 두 숫자로 옮기고 늘립니다.
+Every node turns its values into a message with the same shared weights. This is the followed node's own message.	모든 노드는 함께 쓰는 같은 가중치로 자기 값을 메시지로 바꿉니다. 이것은 따라가고 있는 노드가 만든 메시지입니다.
+Every number is the sum of the two above it. It counts the ways to choose some things out of many: either the last thing is chosen, or it is not.	모든 수는 바로 위 두 수의 합입니다. 여럿 가운데 몇 개를 고르는 방법의 수를 셉니다. 마지막 것을 고르거나, 고르지 않거나 둘 중 하나입니다.
+Every page splits its rank evenly over its links. A page collects those shares, and everyone gets a small gift for visitors who jump at random.	모든 페이지는 자기 점수를 링크마다 똑같이 나눠 줍니다. 페이지는 그 몫을 모으고, 아무 데나 뛰어드는 방문자를 위해 모두가 작은 선물을 받습니다.
+Every pair of facts is compared by a dot product of their vectors. The pairs are added up.	두 사실로 만든 모든 짝을 벡터의 내적으로 비교합니다. 그 결과를 모두 더합니다.
+Every place also holds a value, what it has to say. The values are added up, each by its share.	자리마다 값도 하나씩 지니고 있습니다. 그 자리가 전할 내용입니다. 값들에 각자의 몫을 곱해 모두 더합니다.
+Every round moves it one step.	차례마다 한 칸씩 움직입니다.
+Every row can also be a point in a chart. That is how a model sees it.	각 행은 그래프 위의 점이 될 수도 있습니다. 모델은 데이터를 그렇게 봅니다.
+Every sorting algorithm works this number down to zero. Swapping two neighbours can lower it by one at most; cleverer moves lower it by many.	모든 정렬 알고리즘은 이 수를 0까지 줄입니다. 이웃한 둘을 맞바꾸면 많아야 하나 줄고, 더 영리한 방법은 한꺼번에 많이 줄입니다.
+Every three letters name a building block of a protein.	세 글자마다 단백질을 이루는 재료 하나를 가리킵니다.
+Every token has a number. The list of all tokens is the vocabulary.	토큰마다 번호가 있습니다. 모든 토큰의 목록이 어휘입니다.
+Every token has its own row in a big table. That row is what the model knows about the token before it reads anything else.	토큰마다 큰 표에 자기 행이 있습니다. 그 행은 다른 것을 읽기 전에 모델이 그 토큰에 대해 아는 것입니다.
+Every tree asks its questions about the row and ends in a leaf. The leaf holds a number: this tree's say. The numbers are added, and for chances a curve turns the sum into a share.	트리마다 행에 대해 질문하고 잎 하나에서 끝납니다. 잎에는 숫자가 있습니다. 이 트리의 의견입니다. 숫자를 모두 더하고, 확률이 필요하면 곡선이 합을 비율로 바꿉니다.
+Every tree has a small say. Their numbers are added into one score.	트리마다 작은 의견이 있습니다. 그 숫자들을 더해 점수 하나로 만듭니다.
+Every value is divided by the size of the whole row, so only the proportions count.	모든 값을 행 전체의 크기로 나눕니다. 그래서 비율만 중요해집니다.
+Every value is multiplied by itself, then all are added. Large values count far more than small ones.	값마다 자기 자신을 곱한 다음 모두 더합니다. 큰 값이 작은 값보다 훨씬 크게 반영됩니다.
+Every value of the row has a weight. Multiply, add them all, and add a fixed number. For chances, a curve then turns the sum into a share.	행의 값마다 가중치가 있습니다. 곱해서 모두 더하고 고정된 숫자를 하나 더 더합니다. 확률이 필요하면 곡선이 합을 비율로 바꿉니다.
+Every view has a button to explain it, and one to show the ideas behind it.	모든 보기에는 설명해 주는 버튼과 그 뒤의 원리를 보여 주는 버튼이 있습니다.
+Every word or symbol has its own row in a learned table. The row stands for it from here on.	단어나 기호마다 학습된 표에 자기 행이 있습니다. 여기서부터는 그 행이 단어를 대신합니다.
+Everyone may see this number. Working back from it to the secret takes far too long for large primes.	이 수는 누구나 볼 수 있습니다. 소수가 크면 여기서 비밀을 거꾸로 찾아내는 데 너무나 오래 걸립니다.
+Everything	전부
+Everything a graph algorithm does at a node, it does along its edges. Here they are with their weights, and their sum.	그래프 알고리즘이 노드에서 하는 일은 모두 간선을 따라 이루어집니다. 여기 그 간선들의 가중치와 합이 있습니다.
+Everything becomes numbers	모든 것은 숫자가 된다
+Everything is waves	모든 것은 파동
+Everything outside this stretch is already ruled out.	이 구간 밖은 이미 모두 제외했습니다.
+Everywhere	모든 곳
+Exactly 214 next year	내년에는 정확히 214
+Exactly.	바로 그겁니다.
+Exactly. Look at each group.	바로 그겁니다. 집단마다 살펴보세요.
+Exams for AI	AI가 보는 시험
+Explain what is on the screen, in plain words	화면에 보이는 것을 쉬운 말로 설명하기
+Explore with ModelDive	ModelDive로 탐험하기
+Eyes and language	눈과 언어
+Faster learning	더 빨리 배운다
+Fewer examples	더 적은 예시
+Fewer false alarms	거짓 경보 줄이기
+Fewer missed fires	놓치는 화재 줄이기
+Fewer mistakes than tiny, still quick.	tiny보다 덜 틀리고, 여전히 빠릅니다.
+Fewer mistakes with every step	한 단계마다 줄어드는 실수
+Fewer steps are enough	적은 단계로도 충분해서
+Fewer tokens	토큰이 적어진다
+Fibonacci number {}	피보나치 수 {}
+Find a level that suits a smoke alarm.	화재경보기에 알맞은 기준을 찾아보세요.
+Find a view	보기 찾기
+Find the groups	무리 찾기
+Find the right view and open it for you	알맞은 보기를 찾아서 열어 주기
+Finding a model	모델 찾기
+Finding groups	무리 찾아내기
+Finding similar sentences	비슷한 문장 찾기
+Finds the people, places and organisations in a text.	글에서 사람, 장소, 단체를 찾아냅니다.
+Fine details	섬세한 부분
+First a model reads: books, sites, code. It hides the next word and guesses it.	먼저 모델은 읽습니다. 책, 웹사이트, 코드를요. 다음 단어를 가리고 맞혀 봅니다.
+First add a token (free, from huggingface.co/settings/tokens)	먼저 토큰을 추가하세요(무료, huggingface.co/settings/tokens에서 발급)
+First it shrinks the picture to see the whole, then grows it back.	먼저 그림을 줄여 전체를 보고, 다시 키웁니다.
+First ratio	첫 번째 비율
+First search your documents for the parts that fit the question.	먼저 내 문서에서 질문에 맞는 부분을 찾습니다.
+Fit it into the allowed range	허용된 범위에 맞추기
+Fixing grammar	문법 고치기
+Flat bright areas stay dark.	고르게 밝은 곳은 어두운 채로 남습니다.
+Flexibility	유연성
+Flip only one bit at a time	한 번에 비트 하나만 뒤집기
+Flow step {} of {}, undone	플로 단계 {} / {}, 되돌리기
+Follow the slope for a short while	잠깐 동안 기울기 따라가기
+Follows short instructions, with better results than the small one.	짧은 지시를 따르며, 작은 모델보다 결과가 좋습니다.
+Follows short instructions: summarise, translate, answer.	짧은 지시를 따릅니다: 요약, 번역, 답하기.
+Follows the words hard, but looks less natural	말을 철저히 따르지만 덜 자연스러워 보인다
+Follows yes-or-no questions down to an answer.	예/아니요 질문을 따라 내려가 답을 찾습니다.
+Follows your words more	내 말을 더 잘 따른다
+For a smoke alarm, what matters more?	화재경보기에는 무엇이 더 중요할까요?
+For a steady style or special task	한결같은 문체나 특별한 작업이 필요할 때
+For each feature keep the largest value any neighbour has.	특징마다 이웃이 가진 값 중 가장 큰 것을 남깁니다.
+For each feature keep the largest value any node has.	특징마다 노드들이 가진 값 중 가장 큰 것을 남깁니다.
+For each memory cell: 0 wipes the old value, 1 keeps all of it.	기억 칸마다 정합니다. 0이면 예전 값을 지우고, 1이면 모두 남깁니다.
+For each memory cell: 1 keeps the old value, 0 replaces it.	기억 칸마다 정합니다. 1이면 예전 값을 남기고, 0이면 바꿉니다.
+For each memory cell: how far its content is shown to the next layer.	기억 칸마다 내용을 다음 층에 얼마나 보여 줄지 정합니다.
+For each memory cell: how far the new value may come in.	기억 칸마다 새 값이 얼마나 들어올 수 있는지 정합니다.
+For each memory cell: how far the old value counts when the new one is made.	기억 칸마다 새 값을 만들 때 예전 값을 얼마나 반영할지 정합니다.
+For every message a fresh random number is hidden the same way.	메시지마다 새로운 무작위 수를 같은 방법으로 숨깁니다.
+For every question	질문할 때마다
+For every row, multiply the two distances from the averages. Both above or both below gives a plus; one above and one below gives a minus.	행마다 두 값이 평균에서 떨어진 거리를 서로 곱합니다. 둘 다 위거나 둘 다 아래면 플러스, 하나는 위고 하나는 아래면 마이너스입니다.
+For every size of the bag: the best without this item, or the best of the smaller bag plus the value of the item.	가방 크기마다 비교합니다. 이 물건 없이 가장 좋은 값과, 더 작은 가방의 가장 좋은 값에 이 물건의 가치를 더한 값입니다.
+For every value, count the smaller ones still standing to its right. Each such pair is in the wrong order.	값마다 오른쪽에 아직 남아 있는 더 작은 값을 셉니다. 그런 쌍은 모두 순서가 틀린 것입니다.
+For you: the large model	추천: 큰 모델
+For you: the small model	추천: 작은 모델
+Form	형식
+Found at	찾은 위치
+Found here. Answers come from {}.	여기에서 찾았습니다. 답은 {}에서 옵니다.
+Found it	찾았습니다
+Four bits make a model about four times smaller than sixteen, with a small loss in quality.	4비트를 쓰면 16비트일 때보다 모델이 약 네 배 작아지고, 품질은 조금만 떨어집니다.
+Four neighbouring points are packed into one token with a place.	이웃한 점 네 개를 위치가 붙은 토큰 하나로 묶습니다.
+Fourier goes backwards: from a shape to its waves. That is how AI hears pitch.	푸리에는 거꾸로 갑니다. 모양에서 파동을 찾아냅니다. AI는 이렇게 음의 높이를 듣습니다.
+Free	무료
+Free and open source	무료 오픈 소스
+Free and private. Answers with {}.	무료이고 밖으로 나가지 않습니다. {}(으)로 답합니다.
+Friends of friends	친구의 친구
+Friends, roads and molecules are graphs. A path goes from link to link.	친구, 길, 분자가 모두 그래프입니다. 경로는 연결을 하나씩 따라갑니다.
+From Anthropic, OpenAI, Google Gemini, OpenRouter, Groq, Hugging Face and others.	Anthropic, OpenAI, Google Gemini, OpenRouter, Groq, Hugging Face 등에서 받은 키.
+From Hugging Face, checked to run here	Hugging Face에서, 여기서 실행되는지 확인함
+From a circle of one fewer	한 명 적은 원에서
+From chance to style	우연에서 스타일로
+From each value its column's average is taken, and the rest is measured in the column's own spread. Now metres and grams can be compared.	값마다 그 열의 평균을 빼고, 나머지를 그 열의 퍼짐으로 잽니다. 이제 미터와 그램도 비교할 수 있습니다.
+From edges to things	가장자리에서 사물까지
+From logarithm to loudness	로그에서 소리 크기로
+From node {}: is the way through node {} shorter?	노드 {}에서: 노드 {}을(를) 거치는 길이 더 짧을까?
+From noise to picture	노이즈에서 그림으로
+From one side the shadow tells a lot, from another almost nothing.	어떤 쪽에서 보면 그림자가 많은 것을 알려 주고, 다른 쪽에서는 거의 아무것도 보이지 않습니다.
+From point {} to point {}	점 {}에서 점 {}까지
+From quality to the chance of an error	품질에서 틀릴 확률로
+From the input to the output	입력에서 출력으로
+From the output back to the input	출력에서 다시 입력으로
+From the right, every second digit is doubled, and 9 is taken off if that is above 9. The sum of all must end in 0. The last digit is chosen for that.	오른쪽부터 한 자리씩 건너뛰며 두 배로 만들고, 9보다 크면 9를 뺍니다. 모두 더한 값이 0으로 끝나야 하며, 마지막 숫자는 그렇게 되도록 정합니다.
+From the root to {}	뿌리에서 {}까지
+From the start, {} steps away: {}	출발점에서 {}단계 떨어진 곳: {}
+From {} to {}	{}에서 {}까지
+Functions and graphs	함수와 그래프
+Future step {} of {}	미래 단계 {} / {}
+GELU is a soft ReLU, common in chat models.	GELU는 부드러운 ReLU로, 채팅 모델에서 흔히 씁니다.
+Gamma tells how much the option's sensitivity moves when the price moves by one.	감마는 가격이 1만큼 움직일 때 옵션의 민감도가 얼마나 변하는지 알려 줍니다.
+Gave the right word 10%	맞는 단어에 10%를 준 모델
+Gave the right word 90%	맞는 단어에 90%를 준 모델
+Give it more rounds and watch the line find the points.	횟수를 늘리면서 선이 점들을 찾아가는 모습을 보세요.
+Give the agent a sum and step through its work.	에이전트에게 계산을 맡기고 한 단계씩 따라가 보세요.
+Give the ruler more bits.	자에 비트를 더 주어 보세요.
+Go on	이어 하기
+Good choice	좋은 선택이에요
+Good for ideas, risky for facts.	아이디어에는 좋지만 사실에는 위험합니다.
+Google it.	검색해 보세요.
+Google’s newer take on CLIP.	CLIP을 새롭게 발전시킨 Google의 모델입니다.
+Graphs	그래프
+Greatest	가장 많다
+Green	초록
+Groups	무리 수
+Groups do not matter	집단은 중요하지 않다
+Grow the common part	공통 부분 늘리기
+Grows with it	함께 커진다
+Guess	예측
+Guess the clean picture	깨끗한 그림 예측하기
+Guess the noise, take some of it away, repeat.	노이즈를 예측하고, 조금 걷어 내고, 되풀이합니다.
+Guess, check, correct	예측하고, 확인하고, 고치기
+Guesses the emotion in a voice.	목소리에 담긴 감정을 맞힙니다.
+Guesses the missing word, in about 100 languages.	약 100개 언어로 빠진 단어를 맞힙니다.
+Guessing the next token	다음 토큰 맞히기
+Guidance	가이던스
+Ha!	하하!
+Half of the maps stay as they are. A small network looks at them and says how much to stretch and move the other half.	맵의 절반은 그대로 둡니다. 작은 네트워크가 그것을 보고 나머지 절반을 얼마나 늘리고 옮길지 정합니다.
+Half the vocabulary	어휘의 절반
+Halfway between two points, you find…	두 점의 한가운데에는 무엇이 있을까요?
+Heads in 100	100번 중 앞면
+Hearing and speaking	듣고 말하기
+Height	높이
+Height after 25 steps: {}	25걸음 뒤의 높이: {}
+Hello Sami!	안녕하세요, 사미!
+Here the sum is {}	여기의 합은 {}
+Hidden layers	은닉층 수
+Hide captions	자막 숨기기
+High gives rare words a chance: more surprise, more mistakes.	높이면 드문 단어에도 기회가 생깁니다. 더 뜻밖이지만 실수도 늘어납니다.
+Hit! Many pairs of knobs work.	맞혔어요! 답이 되는 손잡이 조합은 여러 가지입니다.
+Hopefully not.	그러지 않기를 바랍니다.
+How AI reads and writes	AI는 어떻게 읽고 쓸까
+How AI sees	AI는 어떻게 볼까
+How alike they are	얼마나 닮았을까
+How can I compare two models here, and what should I look at?	여기서 두 모델을 어떻게 비교하고, 무엇을 보면 돼?
+How closely	함께 움직이는 정도
+How compact the protein is	단백질이 얼마나 뭉쳐 있을까
+How deep every node sits	노드마다 얼마나 깊이 있을까
+How deep the reads lie	리드가 얼마나 깊이 쌓였을까
+How do I boil an egg?	달걀은 어떻게 삶아?
+How do I fry an egg?	달걀 프라이는 어떻게 해?
+How do I peel an egg?	달걀 껍데기는 어떻게 까?
+How does a chat model write an answer?	채팅 모델은 답을 어떻게 쓸까요?
+How does it cut text?	글을 어떻게 자를까?
+How does the noise know it should become a cat? Your words steer it.	노이즈는 고양이가 되어야 한다는 걸 어떻게 알까요? 내가 쓴 말이 이끌어 줍니다.
+How each step is taken	한 걸음 한 걸음을 내딛는 방법
+How far across and how far up, squared, added, and the root of it: the length of the straight way.	옆으로 간 거리와 위로 간 거리를 제곱해 더하고 제곱근을 구합니다. 곧은 길의 길이입니다.
+How far apart are two points? Measure the straight line.	두 점은 얼마나 떨어져 있을까요? 직선으로 재면 됩니다.
+How far from sorted	정렬까지 얼마나 남았을까
+How far from the average	평균에서 얼마나 멀까
+How far from the average, squared	평균에서 떨어진 거리의 제곱
+How far from the middle	가운데에서 얼마나 멀까
+How far is the price from the strike?	지금 가격은 행사가에서 얼마나 떨어져 있을까?
+How far is the row from {} stored examples?	이 행은 저장된 예시 {}개에서 얼마나 떨어져 있을까?
+How fast the curve climbs here	여기서 곡선이 얼마나 빨리 오를까
+How fast the hedge must change	헤지를 얼마나 빨리 바꿔야 할까
+How good is this moment?	지금은 얼마나 좋은 순간일까?
+How is it built?	어떤 구조일까?
+How it finds the next word	다음 단어를 찾는 방법
+How large are the values usually?	값은 보통 얼마나 클까?
+How likely a picture is	그림이 얼마나 그럴듯한지
+How long would a person need to read that much?	사람이 그만큼 읽으려면 얼마나 걸릴까요?
+How many days does delivery take?	배송은 며칠 걸려요?
+How many mistakes is that?	실수가 모두 몇 번일까요?
+How many numbers does a colour picture of 100 × 100 pixels hold?	100 × 100픽셀 컬러 그림에는 숫자가 몇 개 있을까요?
+How many sequences are repeats	반복된 서열은 몇 개일까
+How many smaller values come later	뒤에 더 작은 값이 몇 개 있을까
+How mixed the labels are	레이블이 얼마나 섞여 있을까
+How much each neighbour counts	이웃마다 얼마나 중요하게 볼까
+How much is G or C	G나 C는 얼마나 될까
+How much is left to search	찾을 곳이 얼마나 남았을까
+How much is really said here	실제로 담긴 정보는 얼마나 될까
+How much more {}?	{}이(가) 얼마나 더 많을까?
+How much of frequency {} is in the signal	신호에 주파수 {}이(가) 얼마나 들어 있을까
+How much of its attention is on the picture	주의 중 얼마가 그림에 가 있을까
+How much that one direction explains	그 한 방향이 얼마나 설명할까
+How much to forget	얼마나 잊을까
+How much to keep	얼마나 남길까
+How much to look back	얼마나 돌아볼까
+How much to show	얼마나 보여 줄까
+How much to write	얼마나 쓸까
+How pretty it is	그림이 얼마나 예쁜지
+How unusual is one value?	이 값은 얼마나 별날까?
+How warm will it be?	기온이 몇 도일까?
+How well the film fits your taste	영화가 내 취향에 얼마나 맞는지
+Huge numbers are written with powers of ten: 10⁹ is a 1 with nine zeros.	엄청나게 큰 수는 10의 거듭제곱으로 씁니다. 10⁹은 1 뒤에 0이 아홉 개 붙은 수입니다.
+Hugging Face answered in a form ModelDive does not know.	Hugging Face가 ModelDive가 모르는 형식으로 답했습니다.
+Hugging Face runs it and shows the answer here. What you write is sent there; it needs a token.	Hugging Face가 실행하고 답을 여기에 보여 줍니다. 입력한 내용은 그곳으로 전송되며 토큰이 필요합니다.
+Hugging Face runs these on its own computers and you chat with them from here. What you write is sent there. It needs a Hugging Face token and may cost money.	이 모델들은 Hugging Face의 컴퓨터에서 실행되고, 여기서 대화할 수 있습니다. 입력한 내용은 그곳으로 전송됩니다. Hugging Face 토큰이 필요하고 요금이 나올 수 있습니다.
+I am Sami	나는 사미야
+I am sad today.	오늘 너무 슬퍼.
+I am sorry. What happened?	마음이 아프네요. 무슨 일이 있었나요?
+I drink words	저는 단어를 마셔요
+I know nothing about AI yet	AI를 아직 전혀 몰라요
+I know nothing about AI yet. Teach me from zero, one small step at a time, and show me each thing in the app.	나는 AI를 전혀 몰라. 처음부터 한 걸음씩 가르쳐 주고, 하나하나 앱에서 보여 줘.
+I like tea	나는 차를 좋아해
+I want to	하고 싶은 일
+Ice cream and sunburn rise together. The sun causes both, not one the other.	아이스크림과 햇볕에 탄 피부는 함께 늘어납니다. 하나가 다른 하나를 일으킨 것이 아니라 둘 다 해 때문입니다.
+If it was sure of a wrong answer, the loss is huge.	틀린 답을 확신했다면 손실은 엄청나게 큽니다.
+If one group is rare in the data, the rule fits the others better.	데이터에 어떤 집단이 드물면 규칙은 다른 집단에 더 잘 맞게 됩니다.
+If one person in a hundred is ill, always saying healthy is 99% right, and useless.	백 명 중 한 명이 아플 때, 언제나 건강하다고만 말해도 99%는 맞습니다. 하지만 쓸모가 없습니다.
+If only.	그렇다면 얼마나 좋을까요.
+If the first makes the second go 2 times as fast, and that the third 3 times, the whole chain makes 6.	첫 바퀴가 둘째를 2배 빠르게, 둘째가 셋째를 3배 빠르게 돌리면 전체는 6배가 됩니다.
+If the guess is too large, the number divided by it is too small. Their average is closer. Only whole numbers are kept.	예측이 너무 크면 원래 수를 예측으로 나눈 값은 너무 작습니다. 둘의 평균이 더 가깝습니다. 정수만 남깁니다.
+If the model gave the right answer a high chance, the loss is small.	모델이 정답에 높은 확률을 주었다면 손실은 작습니다.
+If this much of the sample is noise, taking it away leaves the picture. Early guesses are blurry and get sharper.	샘플에 노이즈가 이만큼 있다면, 그것을 걷어 낸 나머지가 그림입니다. 처음 예측은 흐릿하고 갈수록 또렷해집니다.
+If your result is rare in that world, luck is a poor explanation. It is still not proof.	그런 세상에서 내 결과가 드물다면 운으로는 잘 설명되지 않습니다. 그래도 증명은 아닙니다.
+Ignores the words	말을 무시한다
+Ill people	아픈 사람
+In DNA, G and C hold together with three bonds, A and T with two. The share is typical of an organism, so an odd value can mean contamination.	DNA에서 G와 C는 결합 세 개로, A와 T는 두 개로 붙어 있습니다. 이 비율은 생물마다 정해진 편이라서, 이상한 값이면 오염되었을 수 있습니다.
+In Live, type a sentence and see the model work: tokens, layers, chances.	라이브에서 문장을 입력하고 모델이 일하는 모습을 보세요. 토큰, 층, 확률이 보입니다.
+In a free online chat	무료 온라인 채팅
+In a graph network each dot listens to its neighbours and updates itself.	그래프 신경망에서는 점마다 이웃의 말을 듣고 자신을 새로 고칩니다.
+In a grey picture each pixel is one number, from 0 for black to 255 for white.	흑백 그림에서는 픽셀 하나가 숫자 하나입니다. 0은 검은색, 255는 흰색입니다.
+In a public prompt	공개된 프롬프트
+In a table of flats, what is one row?	아파트를 정리한 표에서 행 하나는 무엇일까요?
+In a very long chat the model forgets your name. Why?	아주 긴 대화에서 모델이 내 이름을 잊어버렸습니다. 왜일까요?
+In case one breaks	하나가 고장 날까 봐
+In the end the network can say: this is a three.	마침내 신경망은 이렇게 말할 수 있습니다. 이건 3입니다.
+In this model attention and feed-forward read the same list; first attention's part is added.	이 모델에서는 어텐션과 피드포워드가 같은 목록을 읽습니다. 먼저 어텐션의 몫을 더합니다.
+In training, each row can count more or less. With these weights every label counts the same in total.	학습할 때 행마다 더 크게 또는 더 작게 반영할 수 있습니다. 이 가중치를 쓰면 모든 레이블이 전체에서 똑같이 반영됩니다.
+In which direction does the blame travel?	책임은 어느 방향으로 갈까요?
+In {} months: {} to {}	{}개월 뒤: {}~{}
+Information from the words that matter	중요한 단어들의 정보
+Installing update… your system may ask for your password.	업데이트 설치 중… 시스템이 암호를 물을 수 있습니다.
+Is everything kept?	모두 남길까요?
+Is it any good?	얼마나 잘할까?
+Is it shorter to go to a neighbour first and take the edge from there? Then the known distance is replaced.	이웃에 먼저 들렀다가 그곳에서 간선을 타는 편이 더 짧을까요? 그렇다면 알고 있던 거리를 바꿉니다.
+Is the picture finished in one go?	그림이 한 번에 완성될까요?
+Is the sentence over?	문장이 끝났을까?
+Is this photo a cat or a dog?	이 사진은 고양이일까, 개일까?
+Is {} there too often?	{}이(가) 너무 자주 나올까?
+It answers more slowly	더 천천히 답해서
+It asks for a tool, reads the result, and thinks again.	도구를 요청하고, 결과를 읽고, 다시 생각합니다.
+It can use the app for you, with your own AI tool or key.	쓰고 있는 AI 도구나 키로 앱을 대신 다뤄 줍니다.
+It cannot answer for anything.	AI는 어떤 일에도 책임질 수 없습니다.
+It cannot count at all	숫자를 전혀 못 세기 때문에
+It changes every word that is picked.	뽑히는 모든 단어가 달라집니다.
+It could run hidden code.	숨어 있던 코드가 실행될 수 있습니다.
+It covers all scripts: Latin, Arabic, Chinese, even emoji.	한글, 라틴 문자, 아랍 문자, 한자, 이모지까지 모든 문자가 들어 있습니다.
+It does not matter	상관없다
+It draws a new one.	새로운 그림을 그립니다.
+It finds them in examples	예시에서 찾아낸다
+It follows the same wires, backwards.	같은 선을 따라 거꾸로 갑니다.
+It grows	커진다
+It has no moods.	모델에게는 기분이 없습니다.
+It is about listening, not speaking.	말하기가 아니라 듣기에 관한 것입니다.
+It is being rude	무례해서
+It is born knowing them	태어날 때부터 안다
+It is fixed long before.	그보다 훨씬 전에 정해집니다.
+It is for Mona, who gave me a book.	나에게 책을 준 모나에게 보낼 거야.
+It is good at patterns. It does not feel, want or understand the way you do.	AI는 패턴을 잘 찾습니다. 하지만 사람처럼 느끼거나 바라거나 이해하지는 않습니다.
+It is made of	이것으로 이루어져 있습니다
+It is much faster	훨씬 빨라서
+It is the same in every language.	어느 언어에서나 똑같습니다.
+It is {}.	{}입니다.
+It keeps a summary of fixed size instead of every word.	모든 단어 대신 크기가 정해진 요약을 지닙니다.
+It learned from text, but it stores numbers, not pages.	글에서 배우기는 했지만, 페이지가 아니라 숫자를 저장합니다.
+It learns from saved text.	저장해 둔 글에서 배웁니다.
+It leaves your computer.	내 컴퓨터 밖으로 나갑니다.
+It looked at the picture a lot	그림을 많이 봤다
+It looks nicer	더 보기 좋아서
+It looks perfect on the training points and fails on new ones.	학습한 점에서는 완벽해 보이지만 새로운 점에서는 틀립니다.
+It looks the answer up	어딘가에서 답을 찾아온다
+It looks, acts, and learns from rewards.	보고, 행동하고, 보상에서 배웁니다.
+It may be excellent.	아주 뛰어날 수도 있습니다.
+It needs a restart	다시 시작해야 해서
+It reads step by step and keeps a short memory.	한 단계씩 읽으며 짧은 기억을 지닙니다.
+It said: {}	받은 메시지: {}
+It saves nothing, and it is still worth it.	아껴지는 것은 없지만, 그래도 할 만한 일입니다.
+It sees tokens, not letters	글자가 아니라 토큰을 보기 때문에
+It shrinks	작아진다
+It starts knowing nothing. Examples teach it.	처음에는 아무것도 모릅니다. 예시가 가르쳐 줍니다.
+It uses tools in a loop to reach a goal	목표에 닿을 때까지 도구를 반복해서 쓰는 것
+It was mostly looking elsewhere.	주로 다른 단어를 보고 있었습니다.
+It will be fine	다 잘될 거야
+It will be kept for {}. Choose another service at the top if that is wrong.	{}용으로 보관됩니다. 맞지 않으면 위에서 다른 서비스를 고르세요.
+It works the same everywhere.	어디에서나 똑같이 작동합니다.
+It works without one.	선생님 없이도 됩니다.
+It works. It answered: {}	작동합니다. 받은 답: {}
+It would be quick, and useless for curves.	빠르기는 하겠지만 곡선에는 쓸모가 없습니다.
+It would love to, but with what?	돕고는 싶은데, 무엇을 도울까요?
+It wrote far too much.	답이 지나치게 길었습니다.
+Item tower	항목 타워
+Item tower · layer {}	항목 타워 · 층 {}
+Item {}: weight {}, value {}. Take it or leave it?	물건 {}: 무게 {}, 가치 {}. 넣을까, 뺄까?
+Its age	나온 지 얼마나 됐는지
+Its length follows from Pythagoras. With hundreds of numbers the rule stays the same.	길이는 피타고라스 정리로 구합니다. 숫자가 수백 개여도 규칙은 같습니다.
+Its licence	라이선스 내용
+Its logo	로고
+Its memory	기억
+Its share of all the spread. Near 100%, one number could stand for both columns.	전체 퍼짐에서 차지하는 비율입니다. 100%에 가까우면 숫자 하나로 두 열을 대신할 수 있습니다.
+Its time is written O({}). Here is that amount for this input, and how many operations each unit of it cost.	걸리는 시간은 O({})로 씁니다. 이 입력에서 그 값이 얼마인지, 한 단위마다 연산이 몇 번 들었는지 보여 줍니다.
+Join the most common pairs, one by one.	가장 자주 나오는 쌍을 하나씩 합쳐 보세요.
+Join the two rarest	가장 드문 둘을 합치기
+Joins the first and last point	첫 점과 마지막 점을 잇는다
+Keep it simple	단순하게 유지하기
+Keep it within limits	한계 안에 두기
+Keep one of the two	둘 중 하나 남기기
+Keep the best one	가장 좋은 것 남기기
+Keep the direction, drop the length	방향은 남기고 길이는 버리기
+Keep the strongest	가장 강한 것 남기기
+Keep the way known so far, or go to the middle node first and on from there. The smaller number stays.	지금까지 아는 길을 그대로 두거나, 가운데 노드에 먼저 들렀다가 갑니다. 더 작은 수가 남습니다.
+Keep too little and the past fades fast. Keep more and it lasts.	너무 적게 남기면 과거가 금세 흐려지고, 많이 남기면 오래갑니다.
+Keep using {}	{} 계속 사용
+Keep what fired	켜진 것 남기기
+Keeps the gaps small overall	전체적으로 틈이 작다
+Kept each step	단계마다 남기는 양
+Kind, but not a forecast.	다정한 말이지만 예측은 아닙니다.
+Kinds of files	파일의 종류
+Knob b	손잡이 b
+Knob w	손잡이 w
+Knobs that learn	배우는 손잡이
+Knows only children’s stories, and tells them well.	아는 것은 동화뿐이지만, 동화만큼은 잘 들려줍니다.
+Labelled examples	정답이 붙은 예시
+Labels on pictures	그림에 붙은 이름표
+Large values go close to 1, very negative ones close to 0, so the result can be read as a share.	큰 값은 1에, 아주 작은 음수는 0에 가까워집니다. 그래서 결과를 비율로 읽을 수 있습니다.
+Large values stay, negative ones are flattened. Without a bend like this, many layers would be no better than one.	큰 값은 남고 음수는 납작해집니다. 이렇게 꺾지 않으면 층이 아무리 많아도 하나와 다를 바 없습니다.
+Larger, more complex shapes	더 크고 복잡한 모양
+Largest difference from the engine's own record: {}	엔진이 직접 남긴 기록과의 가장 큰 차이: {}
+Last July	지난해 7월
+Last, a simple bend decides how much passes on. That is all a neuron does.	마지막으로 간단히 한 번 꺾어서 얼마나 내보낼지 정합니다. 뉴런이 하는 일은 이게 전부입니다.
+Later	나중에
+Lay the bytes of the last step over these ones. Exclusive or gives a one wherever two bits differ; count the ones.	지난 단계의 바이트를 이번 바이트 위에 겹칩니다. 배타적 논리합(XOR)은 두 비트가 다른 곳마다 1을 냅니다. 그 1을 셉니다.
+Lay the chances end to end on a line from 0 to 1 and let a random number point at one. Likely tokens are long pieces, so they are hit more often.	0에서 1까지의 선 위에 확률을 이어서 늘어놓고, 무작위 숫자가 그중 하나를 가리키게 합니다. 유력한 토큰은 조각이 길어서 더 자주 걸립니다.
+Lay the chances side by side on a ruler from 0 to 1.	0에서 1까지의 자 위에 확률을 나란히 놓습니다.
+Lay the number over itself, moved by one bit, and mark where they differ. Neighbouring codes then differ in one single bit.	수를 한 비트 밀어 자기 자신 위에 겹치고 서로 다른 곳을 표시합니다. 그러면 이웃한 부호는 비트 하나만 다릅니다.
+Lay the pattern on the text	글 위에 패턴 놓기
+Layer {} · head {}	층 {} · 헤드 {}
+Layer {} · {}	층 {} · {}
+Layer {}: {}	층 {}: {}
+Layers 0 to {} have added their part	0층부터 {}층까지 자기 몫을 더했습니다
+Layers multiply and add; a small bend between them makes them powerful.	층은 곱하고 더합니다. 그 사이의 작은 꺾임이 층을 강력하게 만듭니다.
+Layers of 3 × 3	3 × 3 층 수
+Layers used	사용한 층
+Layers {} to {} do the same	{}층부터 {}층까지도 똑같이 합니다
+Learn AI from zero: short lessons you can watch, hear and touch. No maths needed, nothing to install.	AI를 처음부터 배우세요. 보고 듣고 만져 보는 짧은 레슨입니다. 수학도 설치도 필요 없습니다.
+Learn from {}, tune on {}, test on {}	{}개로 학습, {}개로 조정, {}개로 테스트
+Learn it from zero	처음부터 배우기
+Learned by trial and error to balance a pole on a cart.	시행착오로 수레 위의 막대를 세우는 법을 배웠습니다.
+Learned numbers	학습된 숫자
+Learned to hold a pendulum upright.	진자를 똑바로 세워 두는 법을 배웠습니다.
+Learned to land a spacecraft softly.	우주선을 부드럽게 착륙시키는 법을 배웠습니다.
+Learned to see without labels. Shows which parts of a photo belong together.	이름표 없이 보는 법을 배웠습니다. 사진에서 어느 부분이 한 덩어리인지 보여 줍니다.
+Learned to swing a weak car up a hill.	힘이 약한 차를 흔들어 언덕 위로 올리는 법을 배웠습니다.
+Learning by heart	통째로 외우기
+Learning by trying	해 보면서 배우기
+Learning from examples	예시로 배우기
+Learning hard subjects	어려운 과목을 배우는 것
+Learning is a loop. First the model guesses.	학습은 반복입니다. 먼저 모델이 예측합니다.
+Learning to help	도움이 되는 법 배우기
+Leave some room for the conversation as well.	대화를 위한 자리도 조금 남겨 두세요.
+Length is not the problem.	길이가 문제는 아닙니다.
+Less colour	더 적은 색
+Let it help, and let a person decide where money, health or rights are at stake.	도움은 받되, 돈과 건강과 권리가 걸린 일은 사람이 결정하세요.
+Let it stay silent when its chance is low.	확률이 낮을 때는 답하지 않게 해 보세요.
+Let the memory fade, then write to it	기억을 흐리게 하고 새로 쓰기
+Let the news travel.	소식을 퍼뜨려 보세요.
+Letter	글자
+Letter {}	글자 {}
+Letter {} of the reads	리드의 {}번째 글자
+Letters are kept as numbers: a is 97, b is 98 and so on.	글자는 숫자로 저장됩니다. a는 97, b는 98 하는 식입니다.
+Letters are what comes out.	글자는 결과로 나오는 것입니다.
+Licence: {}	라이선스: {}
+Like a language model picks a word, this one picks a value. These are its eight likeliest, for one possible future.	언어 모델이 단어를 고르듯 이 모델은 값을 고릅니다. 가능한 미래 하나에서 가장 유력한 값 여덟 개입니다.
+Like this: Dear Ali, your gift…	이런 식으로: 알리에게, 네 선물은…
+Likely things win often, unlikely ones now and then. That is why answers differ.	가능성이 큰 것은 자주, 작은 것은 어쩌다 뽑힙니다. 그래서 답이 매번 다릅니다.
+Listen to the neighbours	이웃의 말 듣기
+Listen to the neighbours, some more than others	이웃의 말을 듣되, 어떤 이웃은 더 귀담아듣기
+Listen to the prompt	프롬프트에 귀 기울이기
+Living equations	살아 있는 수식
+LoRA is a light way: the big weights stay, small extra ones learn.	LoRA는 가벼운 방법입니다. 큰 가중치는 그대로 두고, 작게 덧붙인 가중치만 배웁니다.
+Load it in Python right away	Python에서 바로 불러온다
+Load the coin.	동전을 한쪽으로 치우치게 해 보세요.
+Lock the message	메시지 잠그기
+Look again	다시 찾기
+Look at the points closest to it and let them vote.	가장 가까운 점들을 보고 투표하게 합니다.
+Look back at what was watched	본 것을 돌아보기
+Look closely at a picture and you find small squares: pixels.	그림을 아주 가까이에서 보면 작은 네모들이 보입니다. 바로 픽셀입니다.
+Look for patterns	패턴 찾기
+Look further ahead.	더 먼 앞날을 보세요.
+Look in the middle	가운데 보기
+Look the token up	토큰 찾아보기
+Look the words up	단어 찾아보기
+Looking for AI tools on this computer…	이 컴퓨터에서 AI 도구를 찾는 중…
+Looking through a small window	작은 창으로 보기
+Looks at small windows first, then at the whole photo.	먼저 작은 창들을 보고, 그다음 사진 전체를 봅니다.
+Loss after 24 steps: {}	24걸음 뒤의 손실: {}
+Love in Paris	파리의 사랑
+Luck	운
+Luck or real?	운일까, 진짜일까?
+Luckily not.	다행히 아닙니다.
+Made for search: finds the text that answers a question.	검색용으로 만들었습니다. 질문에 답이 되는 글을 찾습니다.
+Make a picture	그림 만들기
+Make cells comparable	세포끼리 비교할 수 있게 하기
+Make it smaller	더 작게 만들기
+Make it your own	나만의 모델로
+Make music	음악 만들기
+Make the curve more flexible. Watch both errors.	곡선을 더 유연하게 만들면서 두 오차를 함께 보세요.
+Make the illness more common.	병을 더 흔하게 만들어 보세요.
+Make the row's length one	행의 길이를 1로 만들기
+Make the step smaller and smaller, and the line just touches the curve.	걸음을 점점 더 작게 하면 직선이 곡선에 살짝 닿기만 하게 됩니다.
+Makes it faster	더 빨라진다
+Making pictures and sound	그림과 소리 만들기
+Many layers is what deep means in deep learning.	층이 많다는 것, 그것이 딥러닝의 ‘딥’, 곧 깊다는 뜻입니다.
+Many nodes become one graph	많은 노드가 그래프 하나로
+Many small causes added together often make a bell. Weights often look like one.	작은 원인이 많이 더해지면 종 모양이 될 때가 많습니다. 가중치도 흔히 그런 모양입니다.
+Many small networks wait, and only a few work on each word.	작은 네트워크가 많이 기다리고 있고, 단어마다 그중 몇 개만 일합니다.
+Many trees voting together are a forest. They are hard to beat on tables.	여러 트리가 함께 투표하면 숲이 됩니다. 표 데이터에서는 이기기 어려운 방법입니다.
+Many ways of looking	여러 가지로 보기
+Mapping network	매핑 네트워크
+Marking what changed	바뀐 곳을 표시하는 중
+Match pictures and words	사진과 말 짝짓기
+Matrices: many sums at once	행렬: 한꺼번에 많은 계산
+Maybe. Check it	그럴 수도 있으니 확인한다
+Mean {} · standard deviation {}	평균 {} · 표준 편차 {}
+Measured against the tallest peak	가장 높은 봉우리를 기준으로
+Measured from the 60 points: r = {}	점 60개로 잰 값: r = {}
+Measurements	측정 횟수
+Measuring a mistake	실수를 숫자로
+Measuring the mistake	실수 재기
+Messages from many neighbours are melted into one.	여러 이웃의 메시지를 하나로 녹입니다.
+Messages that fit	들어가는 메시지 수
+Middle and spread	가운데와 퍼짐
+Mine	내 모델
+Mix input and memory	입력과 기억 섞기
+Mix red, green and blue.	빨강, 초록, 파랑을 섞어 보세요.
+Mix the maps	맵 섞기
+Mix with the memory of earlier tokens	앞선 토큰의 기억과 섞기
+Model A got 7 of 10, model B 6 of 10. Is A better?	모델 A는 10문제 중 7개, 모델 B는 6개를 맞혔습니다. A가 더 나을까요?
+Model files come in different boxes with the same thing inside: numbers with names.	모델 파일은 상자가 여러 가지지만 안에 든 것은 같습니다. 이름이 붙은 숫자들입니다.
+ModelDive asks this tool to write the answers, with your own sign-in and plan. Your question and what is on screen go to {}. ModelDive's Allow and Deny still apply to anything that changes files or settings.	ModelDive는 내 로그인과 요금제로 이 도구에 답을 쓰게 합니다. 질문과 화면에 보이는 내용은 {}(으)로 전송됩니다. 파일이나 설정을 바꾸는 일에는 ModelDive의 허용과 거부가 그대로 적용됩니다.
+ModelDive is free and open source.	ModelDive는 무료 오픈 소스입니다.
+ModelDive is set to work offline.	ModelDive가 오프라인으로 작동하도록 설정되어 있습니다.
+ModelDive opens a model like a book. Drop a file on the window, or use the small demo.	ModelDive는 모델을 책처럼 펼칩니다. 창에 파일을 끌어다 놓거나 작은 데모를 써 보세요.
+Models from Hugging Face	Hugging Face의 모델
+Models run on your own computer, and your work stays there unless you choose to send it.	모델은 내 컴퓨터에서 실행되고, 직접 보내지 않는 한 작업한 내용은 밖으로 나가지 않습니다.
+Models sit exams too. A benchmark is a fixed set of questions with known answers.	모델도 시험을 봅니다. 벤치마크는 정답을 아는 정해진 문제 모음입니다.
+Models that learned to read this text can predict how a protein folds.	이 글을 읽는 법을 배운 모델은 단백질이 어떻게 접히는지 예측할 수 있습니다.
+Monday	월요일
+Months ahead	몇 달 앞
+More bits, more marks, smaller moves.	비트가 많을수록 눈금이 많아지고, 옮기는 거리는 짧아집니다.
+More channels keep…	채널이 많으면 무엇이 남을까요?
+More detail	더 많은 세부
+More tokens	토큰이 많아진다
+Most agents have none.	에이전트 대부분은 몸이 없습니다.
+Most likely total: {}, chance {}	가장 잘 나오는 합: {}, 확률 {}
+Most weight: “{}”, {}	가장 큰 비중: “{}”, {}
+Mostly noise	대부분 노이즈
+Mostly numbers	대부분 숫자
+Move	이동
+Move along the curve.	곡선을 따라 움직여 보세요.
+Move each centre to the middle of its points, and repeat.	각 중심을 자기 점들의 한가운데로 옮기고, 이것을 반복합니다.
+Move the alarm level and watch the four boxes.	경보 기준을 움직이면서 네 칸을 살펴보세요.
+Move the centre to the middle of its group	중심을 무리의 한가운데로 옮기기
+Move the guess.	예측을 움직여 보세요.
+Move the line until the error is as small as you can get it.	오차가 가장 작아질 때까지 선을 움직여 보세요.
+Move the random number.	무작위 숫자를 움직여 보세요.
+Move the smaller tower twice	작은 탑을 두 번 옮기기
+Move the temperature.	온도를 움직여 보세요.
+Moving together	함께 움직이기
+Multiply the matching numbers of two vectors and add it all up.	두 벡터에서 짝이 되는 숫자끼리 곱하고 모두 더합니다.
+Multiply the signal by a cosine and by a sine of that speed and add up. If the signal swings along, the sums are large; if not, they cancel.	신호에 그 속도의 코사인과 사인을 각각 곱해서 더합니다. 신호가 함께 출렁이면 합이 크고, 아니면 서로 지워집니다.
+Multiply the two and divide by the modulus: 1 is left over. So multiplying by one undoes multiplying by the other.	둘을 곱해 법으로 나누면 1이 남습니다. 그래서 한쪽을 곱한 것은 다른 쪽을 곱하면 되돌아옵니다.
+Multiply the two nodes' values pairwise and add up. Nodes that point the same way get a high score.	두 노드의 값을 짝지어 곱하고 모두 더합니다. 같은 방향을 가리키는 노드끼리는 점수가 높습니다.
+Multiply two secret primes	비밀 소수 두 개 곱하기
+Multiply what you have by x, then add the next coefficient. No powers are ever worked out.	지금 가진 값에 x를 곱하고 다음 계수를 더합니다. 거듭제곱은 한 번도 계산하지 않습니다.
+Multiply, add, write down the sum. Slide one place and do it again.	곱하고, 더하고, 합을 적습니다. 한 칸 밀고 다시 합니다.
+Names the emotion in an English sentence: joy, anger, fear…	영어 문장에 담긴 감정을 말합니다: 기쁨, 분노, 두려움…
+Names what it hears: a dog, rain, a guitar…	들리는 소리의 이름을 말합니다: 개, 비, 기타…
+Names, dates and sources are where it happens most. Check them.	이름, 날짜, 출처에서 가장 자주 일어납니다. 꼭 확인하세요.
+Near and alike	가까움과 닮음
+Near the top	위쪽
+Near the word dog	‘개’라는 단어 가까이
+Need a hand? Ask the assistant.	도움이 필요하세요? 어시스턴트에게 물어보세요.
+Negative values become 0, the rest pass unchanged. Without a bend like this, many layers would be no better than one.	음수는 0이 되고 나머지는 그대로 지나갑니다. 이렇게 꺾지 않으면 층이 아무리 많아도 하나와 다를 바 없습니다.
+Neither	둘 다 아님
+Neural networks	신경망
+Neurons and attention are made of this one sum.	뉴런도 어텐션도 바로 이 계산으로 이루어집니다.
+Neurons in a layer	한 층의 뉴런 수
+Neurons side by side make a layer. Layers in a row make a network.	뉴런이 나란히 모이면 층이 되고, 층이 줄지어 이어지면 신경망이 됩니다.
+Never send passwords, health details or other people's secrets to a service you do not trust.	믿을 수 없는 서비스에는 비밀번호, 건강 정보, 다른 사람의 비밀을 절대 보내지 마세요.
+New languages	새로운 언어
+New to all of this? Start from zero.	이 모든 것이 처음인가요? 처음부터 시작하세요.
+New: a short film that shows what you can do here.	새 기능: 여기서 무엇을 할 수 있는지 보여 주는 짧은 영상.
+Next lesson	다음 레슨
+Nice thought, but it is about the shape.	재미있는 생각이지만, 모양에 대한 말입니다.
+No	아니요
+No AI tool was found on this computer. If you use Claude Code, Codex, Gemini CLI, Cursor, OpenCode, Antigravity, Muse Code, Qwen Code or GitHub Copilot CLI, install it and look again.	이 컴퓨터에서 AI 도구를 찾지 못했습니다. Claude Code, Codex, Gemini CLI, Cursor, OpenCode, Antigravity, Muse Code, Qwen Code, GitHub Copilot CLI 중 쓰는 것이 있다면 설치하고 다시 찾아 보세요.
+No attention at all: it keeps a running memory instead.	어텐션이 전혀 없습니다. 대신 계속 이어지는 기억을 지닙니다.
+No draw happened here: the next token was given by the prompt. These are the chances the model gave.	여기서는 뽑지 않았습니다. 다음 토큰이 프롬프트에 정해져 있었습니다. 이것은 모델이 매긴 확률입니다.
+No lesson has these words. Try a simpler one, like token or loss.	이 말이 들어간 레슨이 없습니다. 토큰이나 손실처럼 더 쉬운 말로 찾아 보세요.
+No model is.	언제나 맞는 모델은 없습니다.
+No, B is better	아니요, B가 더 낫다
+No, always false	아니요, 언제나 거짓이다
+No, it chooses	아니요, 골라서 남긴다
+No, it is only a label	아니요, 이름표일 뿐이다
+No, only the chosen few	아니요, 선택된 몇 명만
+No, stage by stage	아니요, 한 단계씩
+No, the average hides it	아니요, 평균이 가리고 있다
+Nobody	아무도 아니다
+Nobody assigns these jobs. They appear during training.	누가 이 일을 맡긴 것이 아닙니다. 학습하는 동안 저절로 생겨납니다.
+Nobody can know that.	그건 아무도 알 수 없습니다.
+Nobody gave these points names. Can we find groups?	이 점들에는 아무도 이름을 붙이지 않았습니다. 무리를 찾을 수 있을까요?
+Nobody shows it the moves.	아무도 행동을 보여 주지 않습니다.
+Noise	노이즈
+Noise and picture are joined by a straight road.	노이즈와 그림이 곧은 길로 이어집니다.
+Not enough free disk space: this needs {} and {} is free.	디스크 공간이 부족합니다. {} 필요하지만 {} 남아 있습니다.
+Not for the people in that group.	그 집단 사람들에게는 그렇지 않습니다.
+Not found on this computer. Install it, then look again.	이 컴퓨터에서 찾지 못했습니다. 설치한 뒤 다시 찾아 보세요.
+Not if it misses every rare case.	드문 경우를 모두 놓친다면 아닙니다.
+Not now	나중에
+Not only text	글만이 아닙니다
+Not only text. Pictures, sound, graphs, biology, and more than a thousand algorithms.	글만이 아닙니다. 그림, 소리, 그래프, 생물학, 그리고 천 개가 넘는 알고리즘까지 있습니다.
+Not quite.	그건 아닙니다.
+Not quite. {}	조금 달라요. {}
+Nothing	아무 일도 없다
+Nothing changes.	아무것도 바뀌지 않습니다.
+Nothing found in this text.	이 글에서는 아무것도 찾지 못했습니다.
+Nothing has been drawn yet for this position.	이 위치에서는 아직 아무것도 뽑지 않았습니다.
+Nothing here can be worked out as an equation yet.	여기에는 아직 수식으로 계산할 수 있는 것이 없습니다.
+Nothing is lost and nothing is new: each of the two places takes what the other held.	사라지는 것도 새로 생기는 것도 없습니다. 두 자리가 서로의 값을 가져갈 뿐입니다.
+Nothing is out of order: sorted	순서가 틀린 것이 없습니다: 정렬됨
+Nothing is trained.	학습은 전혀 하지 않습니다.
+Nothing is worked out here. Some values are taken over, the rest is left behind.	여기서는 계산하지 않습니다. 일부 값은 가져가고 나머지는 두고 갑니다.
+Nothing leaves your computer	내 컴퓨터 밖으로 나가는 것이 없습니다
+Nothing new	새로울 것이 없다
+Nothing to work out yet: run something first.	아직 계산할 것이 없습니다. 먼저 무언가를 실행하세요.
+Nothing was heard in this recording.	이 녹음에서는 아무것도 들리지 않았습니다.
+Now a value near 1 means an ordinary day. Each one is then rounded to one of a few thousand steps, the model's words.	이제 1에 가까운 값은 평범한 날이라는 뜻입니다. 그런 다음 각 값을 수천 개의 눈금 중 하나로 반올림합니다. 이것이 모델의 단어입니다.
+Now both sit around 0 with spread 1. Models do this between their layers too.	이제 둘 다 0을 중심으로 퍼짐이 1입니다. 모델도 층 사이에서 이렇게 합니다.
+Now it bends only where it pays off, and the curve calms down.	이제 그럴 만한 곳에서만 휘고, 곡선은 차분해집니다.
+Now see it for real in {}.	이제 {}에서 실제로 보세요.
+Nowhere	아무 데도 못 감
+Number	숫자
+Numbers are brought back to a common size between steps.	단계 사이에서 숫자를 비슷한 크기로 되돌립니다.
+Numbers live on a line. Right is bigger; left of zero is negative.	숫자는 직선 위에 있습니다. 오른쪽으로 갈수록 크고, 0의 왼쪽은 음수입니다.
+Numbers, big and small	크고 작은 숫자
+ONNX moves between programs. Old pickle files can hide code, so open only trusted ones.	ONNX는 여러 프로그램 사이를 오갑니다. 오래된 pickle 파일에는 코드가 숨어 있을 수 있으니 믿을 수 있는 것만 여세요.
+Odds of the next value	다음 값의 확률
+Of a whole line of values only the largest stays.	한 줄의 값 가운데 가장 큰 것만 남습니다.
+Of each small window only the largest value stays. The map gets smaller, and a pattern may move a little without being lost.	작은 창마다 가장 큰 값만 남습니다. 맵은 작아지고, 패턴이 조금 움직여도 놓치지 않습니다.
+Off by {}	오차 {}
+Off by {}: loss {}	오차 {}: 손실 {}
+Often a good prompt is enough.	좋은 프롬프트만으로 충분할 때가 많습니다.
+Often it is right. You cannot tell from the tone.	맞을 때도 많습니다. 말투만으로는 알 수 없습니다.
+On a separate map	따로 떨어진 지도 위
+One block has two parts: attention gathers, then a small network thinks it over.	블록 하나는 두 부분입니다. 어텐션이 정보를 모으고, 작은 신경망이 그것을 곱씹습니다.
+One column counts rooms, another counts money. Their sizes do not compare.	한 열은 방 수를 세고, 다른 열은 돈을 셉니다. 크기를 그대로 비교할 수 없습니다.
+One column of the spectrogram: how loud each pitch is at this moment. A small network adds a correction to it.	스펙트로그램의 한 열입니다. 이 순간 음높이마다 얼마나 큰 소리인지 나타냅니다. 작은 네트워크가 여기에 보정값을 더합니다.
+One die: every number is equally likely.	주사위 하나에서는 모든 숫자가 똑같이 잘 나옵니다.
+One dot sees {} × {} pixels	점 하나가 {} × {}픽셀을 봄
+One fact, like size	크기 같은 사실 하나
+One flat	아파트 한 채
+One half moves the other	절반이 다른 절반을 옮기기
+One half reads the input, the other half writes the output.	절반은 입력을 읽고, 나머지 절반은 출력을 씁니다.
+One head may follow the word before, another links names, another finds repeats.	어떤 헤드는 바로 앞 단어를 따라가고, 어떤 헤드는 이름을 잇고, 어떤 헤드는 반복을 찾습니다.
+One is picked, added to the text, and everything runs again.	하나를 뽑아 글에 붙이고, 모든 과정을 다시 돌립니다.
+One layer	층 하나
+One layer of a model is mostly one big matrix times the numbers coming in.	모델의 한 층은 대부분 큰 행렬 하나와 들어오는 숫자들의 곱입니다.
+One leaf: no question to ask	잎 하나뿐: 물을 질문이 없음
+One lucky guess could turn it.	운 좋게 하나만 찍어 맞혀도 뒤집힙니다.
+One matrix mixes the channels into the list the layer adds.	행렬 하나가 채널들을 섞어, 층이 더할 목록을 만듭니다.
+One measurement of the wave	물결을 한 번 잰 값
+One model for 200 languages, in any direction.	모델 하나로 200개 언어를 어느 방향으로든 번역합니다.
+One network reads pictures, another reads text, both onto one map.	한 네트워크는 그림을, 다른 네트워크는 글을 읽어 같은 지도 위에 놓습니다.
+One neuron	뉴런 하나
+One neuron: inputs times weights, added up	뉴런 하나: 입력에 가중치를 곱해 모두 더하기
+One new vector per dot	점마다 새 벡터 하나
+One number per fact	사실마다 숫자 하나
+One number per map	맵마다 숫자 하나
+One operation of the network: the numbers on the left go in, the ones on the right come out.	네트워크의 연산 하나입니다. 왼쪽 숫자가 들어가고 오른쪽 숫자가 나옵니다.
+One pass instead of two is…	두 번 대신 한 번이면 어떨까요?
+One question	질문 하나
+One sequence has not begun yet, so every letter so far stands against a gap.	한쪽 서열이 아직 시작되지 않아서, 지금까지의 글자는 모두 빈칸과 맞춰집니다.
+One simple step	간단한 단계 하나
+One small pattern	작은 패턴 하나
+One that is too flexible learns every wobble by heart. This is overfitting.	너무 유연한 모델은 작은 흔들림까지 다 외워 버립니다. 이것이 과적합입니다.
+One token after another	토큰을 하나씩 차례로
+One vote is not enough here.	여기서는 한 표로 부족합니다.
+One way of looking is not enough. Models use many at once, called heads.	한 가지 방식으로 보는 것만으로는 부족합니다. 모델은 헤드라고 하는 여러 시선을 한꺼번에 씁니다.
+One wheel turns the next, which turns the next.	바퀴 하나가 다음 바퀴를 돌리고, 그 바퀴가 또 다음 바퀴를 돌립니다.
+One word	단어 하나
+One word at a time	한 번에 한 단어씩
+One word is hidden and the model guesses it.	단어 하나를 가리면 모델이 맞힙니다.
+Only 1 in 100 is ill. So most alarms come from healthy people.	아픈 사람은 100명 중 1명뿐입니다. 그래서 경보는 대부분 건강한 사람에게서 울립니다.
+Only a name. Nothing is weighed.	이름만 그럴 뿐, 무게를 재지는 않습니다.
+Only if you care about it.	내가 길이를 따질 때만 그렇습니다.
+Only in English	영어에서만 그렇다
+Only in a very small graph.	아주 작은 그래프에서만 그렇습니다.
+Only the chosen experts run. Their answers are added, each by its weight.	선택된 전문가만 일합니다. 그 답에 각자의 가중치를 곱해 더합니다.
+Only the number of heads is chosen.	사람은 헤드의 개수만 정합니다.
+Only the points	점들만
+Only the sound.	소리만 봅니다.
+Only the {} best sound tokens may be drawn. Softmax makes their scores into chances, at a temperature of 1.	가장 좋은 소리 토큰 {}개만 뽑힐 수 있습니다. softmax가 온도 1에서 그 점수를 확률로 바꿉니다.
+Only those before	앞에 있는 단어들만
+Only words at words	단어가 단어만
+Only {}% of the weights are trained	가중치의 {}%만 학습합니다
+Open a model, and it unfolds, layer after layer.	모델을 열면 한 층 한 층 펼쳐집니다.
+Open a synced side-by-side companion view (⌘\)	나란히 함께 움직이는 보조 보기 열기 (⌘\)
+Open book	책을 펴 놓고
+Open it again	다시 열기
+Open or close the gates	게이트 열고 닫기
+Open source	오픈 소스
+Open your first model	첫 모델 열기
+Opening Compare	비교를 여는 중
+Opening hours	영업시간
+Opens the copy on this computer and starts an example.	이 컴퓨터에 있는 사본을 열고 예시를 시작합니다.
+Operation {} of {} · {}	연산 {} / {} · {}
+Or compare directions: the angle between two arrows. Its cosine is 1 when they point the same way.	아니면 방향을 비교합니다. 두 화살표 사이의 각도입니다. 같은 방향이면 코사인이 1입니다.
+Or paste an API key	또는 API 키 붙여넣기
+Or put on a headset, and stand inside it.	아니면 헤드셋을 쓰고 그 안에 서 보세요.
+Orange	주황
+Other kinds of AI	다른 종류의 AI
+Other ways to build a language model	언어 모델을 만드는 다른 방법
+Overfitting	과적합
+Overview shows what it is, how big it is and whether it fits your computer.	개요에서는 어떤 모델인지, 얼마나 큰지, 내 컴퓨터에 들어가는지 알 수 있습니다.
+PCA finds the side with the widest shadow. Two such shadows make a map.	PCA는 그림자가 가장 넓은 쪽을 찾습니다. 그런 그림자 두 개면 지도가 됩니다.
+Page 214.	214쪽입니다.
+Paint a larger map	더 큰 맵 그리기
+Painting	칠하기
+Pair both letters, or set one letter against a gap. Each way adds its price to a cell that is already filled in.	두 글자를 짝짓거나, 한 글자를 빈칸과 맞춥니다. 길마다 이미 채운 칸에 자기 비용을 더합니다.
+Pairs joined	합친 쌍
+Pairs of numbers turn like clock hands, further for later tokens. That is how the head can tell near from far.	숫자 두 개씩 짝을 지어 시곗바늘처럼 돌립니다. 뒤에 있는 토큰일수록 더 많이 돕니다. 그래서 헤드는 가까운 것과 먼 것을 구별할 수 있습니다.
+Parameters (billions)	파라미터(십억 개)
+Paris.	파리입니다.
+Parts used	사용한 조각
+Passing the blame back	책임을 거슬러 보내기
+People can prefer a wrong answer too.	사람들은 틀린 답을 더 좋아할 수도 있습니다.
+People talk to AI every day.	사람들은 매일 AI와 이야기합니다.
+People, streets, molecules: many things are dots joined by lines. This is a graph.	사람, 길, 분자. 많은 것이 선으로 이어진 점입니다. 이것이 그래프입니다.
+Perfect only on what it has already seen.	이미 본 것에서만 완벽합니다.
+Perhaps, but that is not why.	그럴 수는 있지만 그 때문은 아닙니다.
+Person tower	사람 타워
+Person tower · layer {}	사람 타워 · 층 {}
+Pick a first model	첫 모델 고르기
+Pick a format.	형식을 하나 골라 보세요.
+Pick a row and watch its point.	행을 하나 골라 그 점을 살펴보세요.
+Pick a side	어느 쪽일까
+Pick a word and see where it looks.	단어를 골라 어디를 보는지 살펴보세요.
+Pick one that is ready to use, or search all of Hugging Face. You can also paste owner/name or a link.	바로 쓸 수 있는 모델을 고르거나 Hugging Face 전체에서 검색하세요. owner/name이나 링크를 붙여넣어도 됩니다.
+Pick out the places that are needed	필요한 자리만 골라내기
+Picture the loss as a landscape. High is bad, low is good.	손실을 산과 골짜기라고 상상해 보세요. 높으면 나쁘고 낮으면 좋습니다.
+Pictures	그림
+Pictures as numbers	숫자로 된 그림
+Pieces are easier to compare	조각이 비교하기 더 쉬워서
+Pieces with numbers	번호가 붙은 조각
+Place	순서
+Place a few centres. Each point joins the closest one, then each centre moves to its middle.	중심을 몇 개 놓습니다. 점마다 가장 가까운 중심에 붙고, 중심은 자기 점들의 한가운데로 옮겨 갑니다.
+Place {}: {}	{}번 자리: {}
+Places where light changes	밝기가 바뀌는 곳
+Places {} and {} trade values	{}번 자리와 {}번 자리가 값을 맞바꿉니다
+Play a game	게임하기
+Please stay a little.	조금만 더 있어 주세요.
+Points near the border are the hard ones.	경계에 가까운 점일수록 어렵습니다.
+Policy network · layer {}	정책 네트워크 · 층 {}
+Policy network · output	정책 네트워크 · 출력
+Polish the sound picture	소리 그림 다듬기
+Positive values pass; negative ones are kept, but made much smaller.	양수는 그대로 지나가고, 음수는 남기되 훨씬 작게 만듭니다.
+Positive values pass; negative ones level off smoothly.	양수는 그대로 지나가고, 음수는 부드럽게 평평해집니다.
+Positive, neutral or negative? Trained on short posts.	긍정, 중립, 부정 중 무엇일까요? 짧은 게시글로 학습했습니다.
+Power of ten	10의 거듭제곱
+Precision asks: of all alarms, how many were real?	정밀도는 이렇게 묻습니다. 울린 경보 가운데 진짜는 몇 번이었나?
+Precision {} · recall {}	정밀도 {} · 재현율 {}
+Predict from a table	표로 예측하기
+Predict the future	미래 예측하기
+Prepare the message	메시지 준비하기
+Press Explain this	‘이것 설명하기’를 누른다
+Press Run. Then the numbers of every step are shown here.	실행을 누르세요. 그러면 모든 단계의 숫자가 여기에 나타납니다.
+Pretend it is fair, and look at what luck alone would give.	공정하다고 치고, 운만으로는 어떤 결과가 나올지 봅니다.
+Pretty, but not binding.	예쁘지만 효력은 없습니다.
+Price of big weights	큰 가중치의 값
+Principal component analysis looks for a direction that the table of correlations only makes longer, without turning it. Here the two columns are standardised first.	주성분 분석은 상관관계 표가 돌리지 않고 길게 늘이기만 하는 방향을 찾습니다. 여기서는 두 열을 먼저 표준화합니다.
+Projection: a shadow of data	투영: 데이터의 그림자
+Proteins and DNA	단백질과 DNA
+Proteins can talk	단백질이 말을 할 수 있어서
+Put every value on the same scale	모든 값을 같은 눈금에 놓기
+Put the heads together	헤드들을 하나로 모으기
+Put the two together	둘을 합치기
+Puts search results in order, best answer first.	검색 결과를 가장 좋은 답부터 차례로 늘어놓습니다.
+Quality matters more than speed	속도보다 품질이 중요
+Quantisation keeps fewer steps on the ruler, so each number takes less space.	양자화는 자의 눈금을 줄이는 일입니다. 그러면 숫자마다 공간을 덜 차지합니다.
+Question	질문
+Questions	문제 수
+Quiet village	조용한 마을
+Quite a lot, in fact.	사실은 꽤 큰일이 납니다.
+Raise e to each score. Now all are positive, and gaps grow.	e를 각 점수만큼 거듭제곱합니다. 이제 모두 양수가 되고 차이는 더 벌어집니다.
+Raise the message to the public key and keep only the remainder. Anyone can do this.	메시지를 공개 키만큼 거듭제곱하고 나머지만 남깁니다. 누구나 할 수 있습니다.
+Raise the price of big weights.	큰 가중치의 값을 올려 보세요.
+Raise the public base to the secret key and keep only the remainder.	공개된 밑을 비밀 키만큼 거듭제곱하고 나머지만 남깁니다.
+Raise to a power	거듭제곱하기
+Raising the locked message to the secret key brings the message back.	잠긴 메시지를 비밀 키만큼 거듭제곱하면 원래 메시지가 돌아옵니다.
+Random number	무작위 숫자
+Rarely used in the same way.	비슷하게 쓰이는 일이 거의 없습니다.
+Rates a wine from its chemistry, with a scikit-learn model.	화학 성분을 보고 와인에 점수를 매기는 scikit-learn 모델입니다.
+Read text aloud	글 소리 내어 읽기
+Read the memory	기억 읽기
+Read the model card: what it is for, how it was tested, where it fails.	모델 카드를 읽어 보세요. 무엇에 쓰는지, 어떻게 시험했는지, 어디에서 틀리는지 나와 있습니다.
+Reading a library	도서관 통째로 읽기
+Reading both models	두 모델을 읽는 중
+Reading life's letters	생명의 글자 읽기
+Reading the history	기록 읽기
+Reading the past	과거 읽기
+Reading the prompt	프롬프트 읽는 중
+Reads DNA from hundreds of species.	수백 종의 DNA를 읽습니다.
+Reads DNA six letters at a time.	DNA를 여섯 글자씩 읽습니다.
+Reads a photo as a row of tiles, the way a chat model reads words.	채팅 모델이 단어를 읽듯, 사진을 조각의 줄로 읽습니다.
+Reads a protein as a sentence of amino acids. Very small.	단백질을 아미노산으로 된 문장처럼 읽습니다. 아주 작습니다.
+Reads a small handwritten digit, with a scikit-learn model.	손으로 쓴 작은 숫자 하나를 읽는 scikit-learn 모델입니다.
+Reads one word at a time, like the older recurrent networks.	예전의 순환 신경망처럼 한 번에 한 단어씩 읽습니다.
+Reads photos, signs and documents. Needs plenty of memory.	사진, 표지판, 문서를 읽습니다. 메모리가 많이 필요합니다.
+Reads placed on {}	{}에 놓인 리드
+Reads the model from Hugging Face while it runs and starts an example. Nothing is saved as a download.	실행하는 동안 Hugging Face에서 모델을 읽고 예시를 시작합니다. 다운로드로 저장되는 것은 없습니다.
+Ready answers	준비된 답
+Ready models	바로 쓰는 모델
+Ready models for this page	이 페이지에 맞는 바로 쓰는 모델
+Ready to use	사용 준비 완료
+Real data is never that tidy.	실제 데이터는 그렇게 깔끔하지 않습니다.
+Real numbers from the model Qwen2.5 1.5B	Qwen2.5 1.5B 모델의 실제 숫자
+Rebuild the picture from a few layers.	몇 개의 층으로 그림을 되살려 보세요.
+Recall	재현율
+Recall asks: of all fires, how many were found? Raising one often lowers the other.	재현율은 이렇게 묻습니다. 난 불 가운데 몇 번을 찾아냈나? 하나를 올리면 다른 하나가 내려갈 때가 많습니다.
+Recognise a picture	사진 알아보기
+Recognise a sound	소리 알아맞히기
+Red	빨강
+Rename it	이름을 바꾼다
+Repeats a part	한 부분을 되풀이한다
+Residue	잔기
+Returns	반품
+Reward after {} choices: {} and {}	{}번 고른 뒤의 보상: {}, {}
+Rewards	보상
+Right for the large group {}, for the small one {}	맞힌 비율: 큰 집단 {}, 작은 집단 {}
+Right how often?	얼마나 자주 맞힐까?
+Right, then it settles.	맞아요. 그러면 차분해집니다.
+Right. Ask a few hundred more.	맞아요. 몇백 문제를 더 내 보세요.
+Right. Billions of learned numbers, neatly sorted.	맞아요. 학습된 숫자 수십억 개가 가지런히 들어 있습니다.
+Right. Meaning comes later, from learning.	맞아요. 뜻은 나중에 학습에서 생깁니다.
+Right. Small gaps, good guesses.	맞아요. 틈이 작으면 예측도 좋습니다.
+Right. The groups come out of the data.	맞아요. 무리는 데이터에서 저절로 드러납니다.
+Right. {}	맞아요. {}
+Right: 100 × 100 × 3.	맞아요. 100 × 100 × 3입니다.
+Robot romance	로봇 로맨스
+Rounding	반올림
+Rounding the numbers makes the file smaller.	숫자를 반올림하면 파일이 작아집니다.
+Rounds	반복 횟수
+Row {} of the triangle	삼각형의 {}행
+Row {}, column {}: {}	{}행 {}열: {}
+Rows of one table meet columns of the other. Matching numbers are multiplied and added: a big result means the two are alike.	한 표의 행이 다른 표의 열과 만납니다. 짝이 되는 숫자를 곱해 더합니다. 결과가 크면 둘이 닮았다는 뜻입니다.
+Rules or examples	규칙일까, 예시일까
+Run it at home or online, and see what leaves.	집에서도 온라인에서도 실행해 보고, 무엇이 밖으로 나가는지 보세요.
+Run it on this computer instead	대신 이 컴퓨터에서 실행
+Run it yourself	직접 실행하기
+Run on Hugging Face	Hugging Face에서 실행
+Run something first: its calculation appears here	먼저 무언가를 실행하세요. 그 계산이 여기에 나타납니다
+Run the model	모델 실행하기
+Run the model and show where it decides	모델을 실행하고 어디에서 결정하는지 보여 주기
+Run the open model on a short sentence and explain what happens inside it.	열린 모델을 짧은 문장으로 실행하고 안에서 무슨 일이 일어나는지 설명해 줘.
+Run {}	{} 실행하기
+Run {} on Hugging Face	Hugging Face에서 {} 실행
+Running here, but it has no model yet.	여기에서 실행 중이지만 아직 모델이 없습니다.
+SVD splits any table into simple layers, strongest first. A few layers often say nearly everything.	SVD는 어떤 표든 단순한 층으로 나눕니다. 가장 강한 것부터 나옵니다. 몇 층만으로도 거의 다 말해 줄 때가 많습니다.
+Sales, weather, heartbeats: numbers over time are a time series.	판매량, 날씨, 심장 박동. 시간에 따라 이어지는 숫자가 시계열입니다.
+Same numbers in, what comes out?	같은 숫자를 넣으면 무엇이 나올까요?
+Sampling: a fair draw	샘플링: 공정한 뽑기
+Saves {} on this computer, so it opens without the internet.	{}을(를) 이 컴퓨터에 저장해 인터넷 없이도 열 수 있게 합니다.
+Say what is remembered	기억한 것 말하기
+Say who it should be, what you want, and in what form. An example helps a lot.	모델이 어떤 역할인지, 무엇을 원하는지, 어떤 형식인지 말하세요. 예시가 있으면 큰 도움이 됩니다.
+Says whether an Arabic sentence sounds positive or negative.	아랍어 문장이 긍정적인지 부정적인지 알려 줍니다.
+Says whether an English sentence sounds positive or negative.	영어 문장이 긍정적인지 부정적인지 알려 줍니다.
+Says which language a text is written in.	글이 어떤 언어로 쓰였는지 알려 줍니다.
+Scale one by the other	하나로 다른 하나의 크기 조절하기
+Scan it first, or ask for safetensors	먼저 검사하거나 safetensors로 달라고 한다
+Scan {}	스캔 {}
+Score every possible next token	다음에 올 수 있는 모든 토큰에 점수 매기기
+Score every word it knows	아는 모든 단어에 점수 매기기
+Score of A	A의 점수
+Score ± {} points: A is better	점수 ± {}점: A가 더 낫습니다
+Score ± {} points: too close to call	점수 ± {}점: 차이가 작아 알 수 없습니다
+Scores how well any words you type describe a photo.	입력한 말이 사진을 얼마나 잘 설명하는지 점수를 매깁니다.
+Scores how well any words you type describe a sound.	입력한 말이 소리를 얼마나 잘 설명하는지 점수를 매깁니다.
+Screens are small	화면이 작아서
+Search and recommendations sort things by this number.	검색과 추천은 이 숫자로 순서를 정합니다.
+Search by meaning	뜻으로 검색하기
+Search the lessons	레슨 검색
+Searching the web	웹 검색하기
+Second ratio	두 번째 비율
+See it for real	실제로 보기
+See the maths move. Real numbers go into the equation, and the answer comes out.	수학이 움직이는 모습을 보세요. 실제 숫자가 수식에 들어가고 답이 나옵니다.
+Seen from above, the error is a landscape. Rings mark equal height.	위에서 내려다보면 오차는 하나의 지형입니다. 고리는 높이가 같은 곳을 나타냅니다.
+Set how daring it is	얼마나 대담할지 정하기
+Set the layers and the width. See the size of the model.	층수와 너비를 정하고 모델의 크기를 보세요.
+Set the weather and follow the path.	날씨를 정하고 길을 따라가 보세요.
+Set your taste.	내 취향을 정해 보세요.
+Seven	일곱
+Several heads look at the same words, each for something different.	여러 헤드가 같은 단어들을 보면서 저마다 다른 것을 찾습니다.
+Several services have keys like this. Choose the one it is from, or it will not be kept.	이런 모양의 키를 쓰는 서비스가 여러 곳입니다. 어디에서 받은 키인지 고르지 않으면 보관되지 않습니다.
+Shape the curve.	곡선의 모양을 바꿔 보세요.
+Shapes of chance	확률의 모양
+Share of the small group	작은 집단의 비율
+Sharpen the difference	차이를 또렷하게
+Shift	옮기기
+Shift and stretch the numbers. See what stays.	숫자들을 옮기고 늘려 보세요. 무엇이 그대로인지 살펴보세요.
+Shops and film sites guess what you like.	쇼핑몰과 영화 사이트는 내가 무엇을 좋아할지 예측합니다.
+Short animated lessons for complete beginners, with voice	완전 초보자를 위한 짧은 애니메이션 레슨, 음성 포함
+Short lessons with moving pictures explain one small idea at a time.	움직이는 그림이 있는 짧은 레슨이 한 번에 하나씩, 작은 개념을 설명합니다.
+Shorten a text	글 줄이기
+Shorter numbers	더 짧은 숫자
+Show all lessons	모든 레슨 보기
+Show captions	자막 보기
+Show less	간단히 보기
+Show the running equations	실행 중인 수식 보기
+Shrink what is below zero	0보다 작은 것 줄이기
+Sideways	옆으로
+Sigmoid squeezes everything between 0 and 1. ReLU cuts off what is negative.	시그모이드는 모든 값을 0과 1 사이로 눌러 넣습니다. ReLU는 음수를 잘라 냅니다.
+Similar letters, very different meaning.	글자는 비슷하지만 뜻은 전혀 다릅니다.
+Similarities are close to each other. A learned factor stretches the differences.	유사도는 서로 비슷비슷합니다. 학습된 배수가 그 차이를 늘려 줍니다.
+Single pixels	픽셀 하나하나
+Sixes: {} of {} = {} (1/6 is {})	6이 나온 횟수: {2}번 중 {1}번 = {3} (1/6은 {4})
+Size is not the point.	크기는 중요하지 않습니다.
+Size is parameters times bytes for each. Seven billion at two bytes is 14 gigabytes.	크기는 파라미터 수에 하나당 바이트 수를 곱한 값입니다. 70억 개에 2바이트씩이면 14기가바이트입니다.
+Skip	건너뛰기
+Slide a small filter	작은 필터 밀기
+Slide down the tangent	접선을 타고 내려가기
+Slide the lower text into place.	아래쪽 글을 밀어서 자리를 맞춰 보세요.
+Slide the window.	창을 밀어 보세요.
+Slope	기울기
+Slope here: {}	여기의 기울기: {}
+Slow it down, stop, and click anything that looks odd.	느리게 하고, 멈추고, 이상해 보이는 것은 무엇이든 클릭해 보세요.
+Slow the model down.	모델을 느리게 해 보세요.
+Slowly it learns which moves lead to reward, even many steps later.	그러면서 어떤 행동이 보상으로 이어지는지 조금씩 배웁니다. 보상이 한참 뒤에 오더라도요.
+Small and quick, with better answers than its little sister.	작고 빠르며, 더 작은 형제 모델보다 답이 좋습니다.
+Smaller steps	더 작은 걸음
+So count four boxes: ill or healthy, found or missed.	그래서 네 칸으로 셉니다. 아픈지 건강한지, 찾았는지 놓쳤는지.
+So each neuron bends its result. ReLU is the simplest bend: below zero becomes zero.	그래서 뉴런은 저마다 결과를 한 번 꺾습니다. 가장 단순한 것이 ReLU입니다. 0보다 작으면 0이 됩니다.
+So it studies good conversations. Then people compare two answers and choose the better.	그래서 좋은 대화를 공부합니다. 그런 다음 사람들이 두 답을 비교해 더 나은 쪽을 고릅니다.
+So test every group on its own, not only the average.	그러니 평균만 보지 말고 집단마다 따로 시험하세요.
+So we add a price for big weights.	그래서 큰 가중치에 값을 매깁니다.
+Softmax makes every score positive and makes them add up to 100%. The largest score gets the largest share.	softmax는 모든 점수를 양수로 만들고 더하면 100%가 되게 합니다. 점수가 가장 큰 것이 가장 큰 몫을 받습니다.
+Softmax makes the scores into chances that add up to 100%.	softmax는 점수를 모두 더하면 100%가 되는 확률로 바꿉니다.
+Softmax makes the scores into shares that add up to 100%. A large share means: this is what matters for the next word.	softmax는 점수를 모두 더하면 100%가 되는 몫으로 바꿉니다. 몫이 크면 다음 단어에 중요한 곳이라는 뜻입니다.
+Softmax turns the router's scores into percentages.	softmax가 라우터의 점수를 퍼센트로 바꿉니다.
+Softmax turns the scores into percentages that add up to 100%. The best match gets the largest share of attention.	softmax는 점수를 모두 더하면 100%가 되는 퍼센트로 바꿉니다. 가장 잘 맞는 토큰이 주의를 가장 많이 받습니다.
+Softmax: scores to chances	Softmax: 점수를 확률로
+Solve the circle with one person fewer, then turn its answer on by the count. Starting from one person, this climbs up to the full circle.	한 명 적은 원을 먼저 풀고, 그 답을 세는 수만큼 돌립니다. 한 명에서 시작해 원 전체까지 올라갑니다.
+Some AI learns like a puppy. It tries something and gets a reward, or not.	어떤 AI는 강아지처럼 배웁니다. 무언가를 해 보고 보상을 받거나 받지 못합니다.
+Some cells were read more deeply than others. Dividing by the cell's total and multiplying by ten thousand puts all cells on the same footing.	어떤 세포는 다른 세포보다 더 많이 읽혔습니다. 세포의 총합으로 나누고 만을 곱하면 모든 세포가 같은 조건에 놓입니다.
+Some coordinates stay as they are. A small network looks at them and says how much to stretch and move the others. This can be undone exactly.	일부 좌표는 그대로 둡니다. 작은 네트워크가 그것을 보고 나머지를 얼마나 늘리고 옮길지 정합니다. 이 과정은 정확히 되돌릴 수 있습니다.
+Some models compare twice per step, others learned to need one pass.	어떤 모델은 단계마다 두 번 비교하고, 어떤 모델은 한 번에 해내는 법을 배웠습니다.
+Some models read one step at a time and carry a memory.	어떤 모델은 한 번에 한 단계씩 읽으며 기억을 지니고 갑니다.
+Some people rate high, some items are liked by all. These fixed numbers are added at the end.	어떤 사람은 늘 점수를 후하게 주고, 어떤 항목은 모두가 좋아합니다. 이 고정된 숫자들은 마지막에 더합니다.
+Some questions ask which kind: spam or not, cat or dog. This is classification.	어떤 질문은 종류를 묻습니다. 스팸인지 아닌지, 고양이인지 개인지. 이것이 분류입니다.
+Some steps decide what runs next while the model works.	어떤 단계는 모델이 일하는 동안 다음에 무엇을 실행할지 정합니다.
+Someone always must.	누군가는 반드시 책임져야 합니다.
+Sometimes nobody gives the right answers. There are only points.	아무도 정답을 알려 주지 않을 때도 있습니다. 점들만 있을 뿐입니다.
+Sorry, I do not know.	죄송해요, 모르겠어요.
+Sound	소리
+Sound as numbers	숫자로 된 소리
+Sound becomes a picture: time across, pitch upwards.	소리는 그림이 됩니다. 가로는 시간, 위로 갈수록 높은 음입니다.
+Sound can be written as rows of whole numbers.	소리를 정수로 된 여러 줄로 쓸 수 있습니다.
+Sound is air moving back and forth. Drawn over time it is a wave.	소리는 앞뒤로 움직이는 공기입니다. 시간을 따라 그리면 물결 모양이 됩니다.
+Space battle	우주 전투
+Space for each	하나당 공간
+Speaking goes the other way: words, then the sound picture, then the wave.	말할 때는 거꾸로입니다. 단어에서 소리 그림으로, 다시 물결로 갑니다.
+Speaks Arabic. It needs the vowel marks to sound right.	아랍어로 말합니다. 바르게 읽으려면 모음 부호가 필요합니다.
+Speaks English in a voice you choose.	고른 목소리로 영어를 말합니다.
+Speaks English.	영어로 말합니다.
+Speaks French.	프랑스어로 말합니다.
+Speaks German.	독일어로 말합니다.
+Speaks Hindi.	힌디어로 말합니다.
+Speaks Spanish.	스페인어로 말합니다.
+Split 1,000 examples.	예시 1,000개를 나눠 보세요.
+Split the problem at every place: the ways for the left part times the ways for the right part, all added up.	문제를 모든 자리에서 나눠 봅니다. 왼쪽 부분의 방법 수에 오른쪽 부분의 방법 수를 곱해 모두 더합니다.
+Spread the scores apart	점수 차이 벌리기
+Square the gap: twice as far off costs four times as much.	차이를 제곱합니다. 두 배 빗나가면 값은 네 배가 됩니다.
+Squash on a curve	곡선으로 누르기
+Squeeze between 0 and 1	0과 1 사이로 누르기
+Squeeze the data through a narrow gap and only what matters fits.	데이터를 좁은 틈으로 밀어 넣으면 중요한 것만 지나갑니다.
+Stack dozens of these blocks and you have a transformer, the engine of today's AI.	이런 블록을 수십 개 쌓으면 오늘날 AI의 엔진인 트랜스포머가 됩니다.
+Staff party	직원 회식
+Stand inside it	그 안에 서기
+Start From Zero	처음부터 배우기
+Start again here	여기서 새로 시작
+Start at the end and walk back. Each step asks: how much did you add to the mistake?	끝에서 시작해 거꾸로 걸어갑니다. 단계마다 이렇게 묻습니다. 네가 실수에 얼마나 보탰니?
+Start from pure noise, take the noise away step by step, and a new picture appears.	노이즈만 있는 상태에서 시작해 한 단계씩 걷어 내면 새로운 그림이 나타납니다.
+Start from random numbers	무작위 숫자에서 시작하기
+Start from the base value	기본값에서 시작하기
+Start from zero	처음부터 시작
+Start from zero: plain words, small steps, no course needed first	처음부터 시작: 쉬운 말로 한 걸음씩, 미리 배울 것 없이
+Start here	여기서 시작
+Stay silent below	이보다 낮으면 답하지 않기
+Stays the same size	크기가 그대로다
+Step inside	안으로 들어가기
+Step size	걸음 크기
+Step {} of the episode	에피소드의 {}단계
+Step {} · codebook 1	단계 {} · 코드북 1
+Steps too small take forever. Steps too big jump over the valley.	걸음이 너무 작으면 끝이 없고, 너무 크면 골짜기를 뛰어넘어 버립니다.
+Stretch	늘리기
+Stretch and move one part	한 부분을 늘리고 옮기기
+Strong answers for its size. Needs a computer with plenty of memory.	크기에 비해 답이 뛰어납니다. 메모리가 넉넉한 컴퓨터가 필요합니다.
+Subtract the positions along each axis, square, add, take the root. One ångström is a ten-billionth of a metre.	축마다 위치를 빼서 제곱하고, 더하고, 제곱근을 구합니다. 1옹스트롬은 100억분의 1미터입니다.
+Sums alone can only make straight lines, however many you stack.	덧셈만으로는 아무리 많이 쌓아도 직선밖에 만들지 못합니다.
+Sure, but wrong	자신 있게 틀리기
+Surely	틀림없이 그렇다
+Swap that list and you get…	그 목록을 바꾸면 무엇이 될까요?
+Switch between three heads.	세 가지 헤드를 바꿔 가며 보세요.
+System: you are a kind teacher. Keep it short.	시스템: 너는 친절한 선생님이야. 짧게 답해.
+Table cell, row {} column {}	표의 칸, {}행 {}열
+Take a picture and add noise until nothing is left.	그림에 노이즈를 더해 갑니다. 아무것도 보이지 않을 때까지요.
+Take a small set of weights and lay it over the numbers.	가중치 몇 개를 묶어 숫자들 위에 올려놓습니다.
+Take a small step across, see how much it goes up, and divide.	옆으로 작게 한 걸음 가고, 얼마나 올라가는지 본 다음 나눕니다.
+Take away the average and divide by the spread. Zero is ordinary; beyond two either way is rare in a bell-shaped column. Models learn better from values like these.	평균을 빼고 퍼짐으로 나눕니다. 0이면 평범합니다. 종 모양으로 퍼진 열에서는 위로든 아래로든 2를 넘으면 드뭅니다. 모델은 이런 값에서 더 잘 배웁니다.
+Take away the mean, then divide by the spread.	평균을 뺀 다음, 퍼진 정도로 나눕니다.
+Take each distance from the average, square it so that both sides count, and average the squares.	값마다 평균과의 거리를 구하고, 양쪽이 모두 반영되도록 제곱한 다음, 그 제곱의 평균을 냅니다.
+Take off the average and divide by the spread of this group, then stretch and shift by two learned numbers.	이 무리의 평균을 빼고 퍼짐으로 나눈 다음, 학습된 두 숫자로 늘리고 옮깁니다.
+Take off the average and divide by the usual spread, both remembered from training, then stretch and shift by two learned numbers.	학습 때 기억해 둔 평균을 빼고 보통 퍼짐으로 나눈 다음, 학습된 두 숫자로 늘리고 옮깁니다.
+Take off the usual value and divide by the usual spread, both measured during training.	보통 값을 빼고 보통 퍼짐으로 나눕니다. 둘 다 학습하는 동안 잰 것입니다.
+Take one small step	작은 한 걸음 내딛기
+Take row {} away from row {}	{2}행에서 {1}행 빼기
+Take the average of the neighbours: each one counts the same.	이웃들의 평균을 냅니다. 모두 똑같이 반영됩니다.
+Take the average off, then divide by the typical size, so the next step always gets numbers of the same scale.	평균을 뺀 다음 보통 크기로 나눕니다. 그래서 다음 단계는 언제나 같은 눈금의 숫자를 받습니다.
+Take the best one	가장 좋은 것 고르기
+Take the best, drop repeats and blanks	가장 좋은 것을 고르고 반복과 빈칸 지우기
+Take the best: {}	가장 좋은 것 고르기: {}
+Take the difference	차이 구하기
+Take the difference in every column and add up its squares, or its sizes. A small distance means that the two rows are alike.	열마다 차이를 구하고, 그 제곱이나 크기를 더합니다. 거리가 짧으면 두 행이 닮았다는 뜻입니다.
+Take what was found	찾은 것 가져오기
+Tame the large values	큰 값 길들이기
+Taste meets item	취향과 항목의 만남
+Tea	차
+Teach me from zero	처음부터 가르쳐 줘
+Teach you AI from zero, one small step at a time	AI를 처음부터 한 걸음씩 가르쳐 주기
+Temperature changes the chances. Low makes the favourite stronger.	온도는 확률을 바꿉니다. 낮추면 1순위가 더 강해집니다.
+Testing {}	{} 테스트 중
+Text as numbers	숫자로 된 글
+Text in pieces	조각으로 나눈 글
+Text read (trillion tokens)	읽은 글(조 토큰)
+Thank you for the book, Mona.	책 고마워, 모나.
+Thanks!	고마워!
+That adds noise instead.	오히려 더 들쭉날쭉해집니다.
+That asks for a number, not a kind.	그건 종류가 아니라 숫자를 묻는 질문입니다.
+That comes later.	그건 나중에 배웁니다.
+That is a column.	그건 열입니다.
+That is a language model.	그건 언어 모델입니다.
+That is a normal program. AI skips this step.	그건 보통 프로그램입니다. AI에는 이 단계가 없습니다.
+That is a whole story. Go on, or start again.	이야기 하나가 완성됐습니다. 이어 가거나 처음부터 다시 해 보세요.
+That is about the app.	그곳은 앱에 대한 정보입니다.
+That is classification.	그건 분류입니다.
+That is for your own notes.	그곳은 내 메모를 적는 곳입니다.
+That is in your menu bar.	그건 메뉴 막대에 있습니다.
+That is only one side.	그건 한 변의 길이일 뿐입니다.
+That is quantisation.	그건 양자화입니다.
+That is the guess, going forward.	그건 앞으로 나아가는 예측입니다.
+That is the pixels. Each one holds three numbers.	그건 픽셀 수입니다. 픽셀마다 숫자가 세 개씩 있습니다.
+That is where it begins.	그건 맨 처음 단계입니다.
+That makes the jumps worse.	그러면 더 심하게 튑니다.
+That one finds groups.	그건 무리를 찾는 방법입니다.
+That stays too.	그것도 그대로입니다.
+That would be one byte each.	그건 하나에 1바이트일 때입니다.
+That would be two bytes each.	그건 하나에 2바이트일 때입니다.
+That would ignore the points between.	그러면 사이에 있는 점들을 무시하게 됩니다.
+The	그
+The 3-D world lets you fly through its layers. With a headset you can stand inside.	3D 월드에서는 층 사이를 날아다닐 수 있습니다. 헤드셋이 있으면 그 안에 설 수도 있습니다.
+The A/B test needs a provider with an API, because command-line tools do not report comparable numbers. Choose one in Settings › Assistant, or use the open model.	A/B 테스트에는 API가 있는 제공자가 필요합니다. 명령줄 도구는 비교할 수 있는 숫자를 알려 주지 않기 때문입니다. 설정 › 어시스턴트에서 하나를 고르거나 열린 모델을 사용하세요.
+The AI	AI
+The API key could not be stored. Add it in Settings → Assistant.	API 키를 저장하지 못했습니다. 설정 → 어시스턴트에서 추가하세요.
+The action with the largest number is done in the world.	숫자가 가장 큰 행동을 실제로 합니다.
+The agent sees where it is, acts, and gets points.	에이전트는 자신이 어디 있는지 보고, 행동하고, 점수를 받습니다.
+The alphabet	가나다순
+The answer	답
+The answer is 1 for yes and 0 for no.	답은 맞으면 1, 아니면 0입니다.
+The answer is not the value but its place in the list, counted from 0.	답은 값이 아니라 목록에서의 자리이며, 0부터 셉니다.
+The answer sounds very confident. Is it true?	답이 아주 자신 있게 들립니다. 사실일까요?
+The app works without it. You can connect any time from the assistant's panel.	없어도 앱은 잘 작동합니다. 어시스턴트 패널에서 언제든 연결할 수 있습니다.
+The assistant explains every screen and works the app for you. It needs an AI to answer: use one you already have.	어시스턴트는 모든 화면을 설명하고 앱을 대신 다뤄 줍니다. 답하려면 AI가 필요하니 이미 가지고 있는 것을 쓰세요.
+The average	평균 구하기
+The average is 95%, one group gets 60%. Fine?	평균은 95%인데 한 집단은 60%입니다. 괜찮을까요?
+The average mass over charge, where tall peaks count more.	질량 대 전하비의 평균입니다. 높은 봉우리일수록 더 많이 반영됩니다.
+The average of all heads of the last layer. The scores behind it are not kept.	마지막 층에 있는 모든 헤드의 평균입니다. 그 바탕이 된 점수는 남겨 두지 않습니다.
+The average over all layers and heads, from the run.	실행에서 얻은 모든 층과 헤드의 평균입니다.
+The average size of the past values. Dividing by it lets one model read sales, degrees or watts.	과거 값의 평균 크기입니다. 이것으로 나누면 한 모델이 판매량도, 온도도, 전력도 읽을 수 있습니다.
+The average surprise of a label, in bits. Zero means only one label; {} would mean that all {} are equally common.	레이블의 평균 놀람을 비트로 나타냅니다. 0이면 레이블이 하나뿐이고, {}이면 {}개가 모두 똑같이 흔하다는 뜻입니다.
+The average way down	내려가는 평균 거리
+The battery	배터리
+The best habit there is.	가장 좋은 습관입니다.
+The best letter of every moment is written down. The same letter twice in a row counts once, and blanks vanish.	순간마다 가장 좋은 글자를 적습니다. 같은 글자가 연달아 나오면 한 번으로 치고, 빈칸은 사라집니다.
+The best of three ways to line up	맞추는 세 가지 방법 중 가장 좋은 것
+The best of three ways, or a fresh start	세 가지 방법 중 가장 좋은 것, 아니면 새로 시작
+The best stretch ending here either continues the one before, or starts afresh with this value alone, whichever is larger.	여기서 끝나는 가장 좋은 구간은 앞 구간을 이어 가거나, 이 값 하나로 새로 시작합니다. 더 큰 쪽을 고릅니다.
+The best way to line up both beginnings: put the two letters together, or leave a gap in one of them. The highest score wins.	두 앞부분을 가장 잘 맞추는 방법입니다. 두 글자를 짝짓거나 한쪽에 빈칸을 둡니다. 가장 높은 점수가 이깁니다.
+The cell at column {}, row {} comes to life	{}열 {}행의 칸이 살아납니다
+The cell at column {}, row {} dies	{}열 {}행의 칸이 죽습니다
+The cell holds the best score of any alignment of the two beginnings. Filling every cell this way tries all alignments without listing them.	이 칸에는 두 앞부분을 정렬한 것 중 가장 좋은 점수가 들어갑니다. 모든 칸을 이렇게 채우면 정렬을 하나하나 적지 않고도 모두 시험한 셈이 됩니다.
+The chain rule	연쇄 법칙
+The chance makes the difference.	확률이 차이를 만듭니다.
+The chance of each next token	다음에 올 각 토큰의 확률
+The change at {} position {}	{} {}번 위치의 변화
+The cheapest of three edits	세 가지 편집 중 가장 싼 것
+The classic: says what is in a photo, and you can watch every layer.	대표적인 모델입니다. 사진에 무엇이 있는지 말해 주고, 모든 레이어를 지켜볼 수 있습니다.
+The colours	색깔
+The column holds logarithms, because ears hear in ratios. Ten to the power of each number is the loudness of that pitch.	귀는 비율로 듣기 때문에 열에는 로그가 들어 있습니다. 10을 각 숫자만큼 거듭제곱하면 그 음높이의 소리 크기가 됩니다.
+The computer	컴퓨터
+The computer stays the same.	컴퓨터는 그대로입니다.
+The corner of the table and this sum must agree, and here they do.	표의 모서리 값과 이 합은 같아야 하고, 여기서도 같습니다.
+The curve crosses zero somewhere between the two ends. Look at the middle, and keep the half in which the sign changes.	곡선은 두 끝 사이 어딘가에서 0을 지납니다. 가운데를 보고, 부호가 바뀌는 절반을 남깁니다.
+The curve is highest in the middle, so options near the strike react most.	곡선은 가운데가 가장 높아서, 행사가에 가까운 옵션이 가장 크게 반응합니다.
+The data is gone once training ends.	학습이 끝나면 데이터는 남아 있지 않습니다.
+The decoder	디코더
+The decoder asks a question, the query. Every place in the source offers a key. Where the two agree, the score is high.	디코더가 질문, 곧 쿼리를 던집니다. 원본의 자리마다 키를 내놓습니다. 둘이 잘 맞는 곳에서 점수가 높습니다.
+The deep path · layer {}	깊은 길 · 층 {}
+The deepest of its {} nodes is {} steps down. A tree kept in balance keeps both numbers small.	노드 {}개 중 가장 깊은 것은 {}단계 아래에 있습니다. 균형 잡힌 트리는 두 수를 모두 작게 유지합니다.
+The derivative says how steep a curve is at one point.	미분은 곡선이 한 점에서 얼마나 가파른지 알려 줍니다.
+The difference points towards the cat. Follow it a bit further than needed.	그 차이가 고양이 쪽을 가리킵니다. 그 방향으로 필요한 것보다 조금 더 갑니다.
+The direction with the most spread	가장 많이 퍼진 방향
+The distance is counted in typical swings up to the end date. Above zero, the option is more likely than not to pay.	거리는 만기일까지의 보통 출렁임을 단위로 잽니다. 0보다 크면 옵션이 이익을 낼 가능성이 그렇지 않을 가능성보다 큽니다.
+The dot product of question and label is the score. Softmax makes shares of the scores.	질문과 이름표의 내적이 점수입니다. softmax는 점수를 몫으로 바꿉니다.
+The encoder	인코더
+The equation says how fast the value changes at this moment. Pretend that speed stays the same for one small step.	방정식은 이 순간 값이 얼마나 빠르게 변하는지 알려 줍니다. 작은 한 걸음 동안은 그 속도가 그대로라고 칩니다.
+The equations appear when the run is done.	실행이 끝나면 수식이 나타납니다.
+The famous one: guesses the missing word in a sentence.	가장 유명한 모델입니다. 문장에서 빠진 단어를 맞힙니다.
+The feed-forward block has {} small detectors. Each one adds up the token's numbers with its own weights.	피드포워드 블록에는 작은 탐지기가 {}개 있습니다. 탐지기마다 자기 가중치로 토큰의 숫자들을 더합니다.
+The fewest edits that turn one beginning into the other. The last edit removed a letter, added one, or changed one; the cheapest wins. Equal letters cost nothing.	한쪽 앞부분을 다른 쪽 앞부분으로 바꾸는 가장 적은 편집 횟수입니다. 마지막 편집은 글자를 지우거나, 더하거나, 바꾼 것이고 가장 싼 쪽이 이깁니다. 같은 글자는 비용이 없습니다.
+The file	파일
+The file is about {} GB	파일 크기는 약 {} GB입니다
+The file turns the scores into its final numbers with a rule of its own.	이 파일은 자체 규칙으로 점수를 최종 숫자로 바꿉니다.
+The finished alignment	완성된 정렬
+The finished table, one sum per row. Choose a row to see its entries.	완성된 표에서 행마다 합을 하나씩 구합니다. 행을 고르면 항목이 보입니다.
+The first cell	첫 번째 세포
+The first group has {} points. Its centre moves to their average, across and up.	첫 번째 무리에는 점이 {}개 있습니다. 중심은 가로와 세로 모두 그 점들의 평균으로 옮겨 갑니다.
+The first layer finds edges. The next one joins them into corners and curves.	첫 번째 층은 가장자리를 찾습니다. 다음 층은 그것을 이어 모서리와 곡선을 만듭니다.
+The first list is divided by the second, place by place.	첫 번째 목록을 두 번째 목록으로 자리마다 나눕니다.
+The first side hides its secret	첫 번째 쪽이 비밀을 숨김
+The first side makes the key	첫 번째 쪽이 키를 만듦
+The first value is multiplied by itself as often as the second one says.	두 번째 값이 말하는 횟수만큼 첫 번째 값을 거듭 곱합니다.
+The first values are multiplied by what was just worked out. This makes combinations, such as this person and this genre.	처음 값에 방금 계산한 것을 곱합니다. 이렇게 하면 이 사람과 이 장르 같은 조합이 만들어집니다.
+The furthest leaf	가장 먼 잎
+The gradient points straight uphill. So step the other way.	기울기는 곧장 오르막을 가리킵니다. 그러니 반대쪽으로 걸으세요.
+The guess	예측값
+The guess is one value the model gives back.	예측은 모델이 돌려주는 값 하나입니다.
+The head turns the token into a question: what should I look for in the text so far? Each number of the question is a weighted sum of the token's numbers.	헤드는 토큰을 질문으로 바꿉니다. 지금까지의 글에서 무엇을 찾아야 할까? 질문의 숫자 하나하나는 토큰 숫자들의 가중합입니다.
+The height of the bell curve there	그곳에서 종 모양 곡선의 높이
+The history became one vector. Multiply it pairwise by the item's vector and add up.	기록이 벡터 하나가 되었습니다. 항목의 벡터와 짝지어 곱하고 모두 더합니다.
+The ideas behind what you see	지금 보이는 것 뒤에 있는 원리
+The input is wrong	입력이 틀렸다
+The knobs turn a little to shrink the error, and the loop starts again.	오차가 줄어들도록 손잡이를 조금 돌리고, 다시 처음부터 반복합니다.
+The language of life	생명의 언어
+The last details	마지막 세부
+The last layer gives one score to every letter it knows, and to a blank that means nothing new. Softmax makes them into chances.	마지막 층은 아는 글자마다, 그리고 새로운 것이 없다는 뜻의 빈칸에도 점수를 하나씩 줍니다. softmax가 이 점수를 확률로 바꿉니다.
+The last wheel turns {} times as fast	마지막 바퀴는 {}배 빠르게 돕니다
+The layer does not replace the list, it adds to it. What was there before is still there.	층은 목록을 바꿔치기하지 않고 거기에 더합니다. 전에 있던 것은 그대로 남아 있습니다.
+The length of every line on the picture, added together.	그림 위에 있는 모든 선의 길이를 더한 값입니다.
+The length of the film	영화의 길이
+The letters	글자
+The licence	라이선스
+The likeliest words are shown; all the others together are one last term under the line.	가장 유력한 단어들만 보입니다. 나머지는 모두 분모의 마지막 항 하나로 묶었습니다.
+The list at the side leads to every tool. Simple mode shows only the main ones.	옆 목록에서 모든 도구로 갈 수 있습니다. 간편 모드에서는 주요 도구만 보입니다.
+The list could not be read: {}	목록을 읽지 못했습니다: {}
+The list leaves layer {} with both additions in it.	목록은 두 가지를 모두 더한 채 {}층을 떠납니다.
+The logarithm turns "times as much" into "more by", so one very active gene no longer drowns the rest. Adding one keeps zero at zero.	로그는 “몇 배”를 “얼마만큼 더”로 바꿉니다. 그래서 아주 활발한 유전자 하나가 나머지를 덮어 버리지 않습니다. 1을 더하면 0은 그대로 0으로 남습니다.
+The logistic curve turns the score into the chance of the second class.	로지스틱 곡선이 점수를 두 번째 클래스일 확률로 바꿉니다.
+The looks are shared out in percent, and the word takes in that mix.	관심은 퍼센트로 나뉘고, 단어는 그 비율대로 섞인 정보를 받아들입니다.
+The loss jumps up and down wildly. What helps?	손실이 심하게 오르내립니다. 어떻게 하면 좋을까요?
+The lyrics	노래 가사
+The main directions	주된 방향
+The maths behind it	그 뒤에 있는 수학
+The mean is the balance point of the numbers.	평균은 숫자들이 균형을 이루는 점입니다.
+The meaning of words	단어의 뜻
+The measure r goes from −1, opposite, through 0, unrelated, to 1, in step.	이 정도를 재는 r은 −1에서 1까지입니다. −1은 정반대, 0은 관계없음, 1은 똑같이 움직임입니다.
+The memory, squashed on a curve and let through by the output gate.	기억을 곡선으로 누르고 출력 게이트로 걸러서 내보냅니다.
+The middle is the average position of all residues. {} lies furthest out.	가운데는 모든 잔기 위치의 평균입니다. {}이(가) 가장 바깥쪽에 있습니다.
+The middle lies above zero	가운데가 0보다 위에 있음
+The middle lies below zero	가운데가 0보다 아래에 있음
+The middle of a {} curve	{} 곡선의 가운데
+The middle of the picture	그림의 한가운데
+The middle of the points	점들의 한가운데
+The middle of {} possible futures	가능한 미래 {}개의 가운데
+The model adds its starting value, the answer it would give knowing nothing.	모델은 시작값을 더합니다. 아무것도 모를 때 내놓을 답입니다.
+The model compares itself with and without your words.	모델은 내 말이 있을 때와 없을 때를 비교합니다.
+The model compares the row with a few training rows it remembers, its support vectors, and adds up their weighted votes.	모델은 이 행을 기억해 둔 몇몇 학습 행, 곧 서포트 벡터와 비교하고 가중치를 준 표를 더합니다.
+The model does not say one number. It says a curve of what may happen: this is its middle, brought back to the units of your data.	모델은 숫자 하나로 말하지 않습니다. 일어날 수 있는 일을 곡선으로 말합니다. 이것은 그 가운데 값을 내 데이터의 단위로 되돌린 것입니다.
+The model draws a border. One side is one kind, the other side is the other.	모델은 경계선을 긋습니다. 한쪽은 이 종류, 반대쪽은 저 종류입니다.
+The model drew many futures. They are put in order and the middle one is the forecast: half are above it, half below.	모델은 여러 미래를 그렸습니다. 차례대로 늘어놓고 한가운데 것을 예측으로 삼습니다. 절반은 그보다 위, 절반은 아래에 있습니다.
+The model feels which way is down and takes a step. This is gradient descent.	모델은 어느 쪽이 내리막인지 느끼고 한 걸음 내딛습니다. 이것이 경사 하강법입니다.
+The model gives every piece of the past a share of its attention. Repeating patterns often show up as peaks.	모델은 과거의 조각마다 주의를 나눠 줍니다. 되풀이되는 패턴은 봉우리로 나타날 때가 많습니다.
+The model gives every token a chance, then one is drawn.	모델이 토큰마다 확률을 매기면, 그중 하나를 뽑습니다.
+The model has the right text in front of it	알맞은 글이 모델 바로 앞에 있어서
+The model is retrained	모델을 다시 학습해서
+The model is unsure	모델이 확신하지 못한다
+The model learns from the training pile. The validation pile helps you choose settings.	모델은 학습 묶음으로 배웁니다. 검증 묶음은 설정을 고르는 데 도움을 줍니다.
+The model learns the rhythm of the past and continues it.	모델은 지난날의 리듬을 배워 그대로 이어 갑니다.
+The model looks along the text while it speaks. The share moves from the first letter to the last.	모델은 말하는 동안 글을 따라가며 봅니다. 몫은 첫 글자에서 마지막 글자로 옮겨 갑니다.
+The model looks back for moments like this one.	모델은 지금과 비슷한 순간을 과거에서 찾습니다.
+The model looks back over the history and gives every earlier item a share of its attention. These are the shares of its last layer.	모델은 기록을 돌아보며 지난 항목마다 주의를 나눠 줍니다. 이것은 마지막 층에서 나눈 몫입니다.
+The model must be told which word comes first.	어떤 단어가 먼저 오는지 모델에게 알려 주어야 합니다.
+The model reads this picture and writes the words.	모델은 이 그림을 읽고 단어를 씁니다.
+The model says several levels at once: the 10% level is a value it expects to be exceeded nine times in ten.	모델은 여러 수준을 한꺼번에 말합니다. 10% 수준은 열 번 중 아홉 번은 이보다 클 것으로 예상하는 값입니다.
+The model sees the last {} of {} messages	모델은 메시지 {2}개 중 마지막 {1}개를 봅니다
+The model turns random numbers into a picture.	모델은 무작위 숫자를 그림으로 바꿉니다.
+The model weighs its attention into one number, and this curve squeezes the number between 0 and 1. The number is worked back from the chance shown in the map.	모델은 어텐션에 가중치를 두어 숫자 하나로 모으고, 이 곡선이 그 숫자를 0과 1 사이로 눌러 넣습니다. 숫자는 지도에 보이는 확률에서 거꾸로 계산한 것입니다.
+The model's answer	모델이 낸 답
+The model's desk	모델의 책상
+The moment at {} seconds	{}초의 순간
+The network answers twice: once with your prompt and once without. The difference is what the prompt asks for, and it is made larger.	네트워크는 두 번 답합니다. 프롬프트가 있을 때 한 번, 없을 때 한 번입니다. 그 차이가 프롬프트가 바라는 것이고, 이를 더 크게 키웁니다.
+The network itself worked out how much attention each neighbour deserves. The shares add up to 100%.	이웃마다 얼마나 주의를 기울일지 네트워크가 스스로 계산했습니다. 몫을 모두 더하면 100%입니다.
+The network turns what the agent sees into one score per action.	네트워크는 에이전트가 보는 것을 행동마다 하나씩의 점수로 바꿉니다.
+The network's number is squashed between −1 and 1 and stretched to the range the machine accepts.	네트워크의 숫자를 −1과 1 사이로 누른 다음, 기계가 받아들이는 범위로 늘립니다.
+The network's number is the middle of what it would try. It is cut to the range the machine accepts.	네트워크의 숫자는 시도해 볼 값의 한가운데입니다. 기계가 받아들이는 범위를 벗어나면 잘라 냅니다.
+The neuron is heavy	뉴런이 무겁다
+The new memory is made from the input and the old memory, squashed between −1 and 1.	입력과 예전 기억으로 새 기억을 만들고, −1과 1 사이로 눌러 넣습니다.
+The new value each cell would like to store, between −1 and 1.	칸마다 저장하고 싶은 새 값입니다. −1과 1 사이입니다.
+The next word	다음 단어
+The node's own values plus the sum over its neighbours. A sum, unlike an average, keeps how many there were.	노드 자신의 값에 이웃들의 합을 더합니다. 합은 평균과 달리 이웃이 몇이었는지를 담고 있습니다.
+The noise	노이즈
+The noise to remove	걷어 낼 노이즈
+The number found so far leaves the wanted remainder for every condition used up to this step.	지금까지 찾은 수는 이 단계까지 쓴 모든 조건에서 원하는 나머지를 남깁니다.
+The number has a mistake	번호에 실수가 있습니다
+The number of steps does that.	속도는 단계 수가 정합니다.
+The number passes	올바른 번호입니다
+The number that undoes a multiplication	곱셈을 되돌리는 수
+The odds of the next sound	다음 소리의 확률
+The odds, and what was written: "{}"	확률과 실제로 쓴 것: “{}”
+The old value, partly forgotten, plus the new one, partly let in.	일부를 잊은 예전 값에, 일부만 들여보낸 새 값을 더합니다.
+The one that made it famous. Needs plenty of memory and some patience.	이 분야를 유명하게 만든 모델입니다. 메모리가 많이 필요하고 조금 기다려야 합니다.
+The one that started it. Continues any text you begin.	모든 것의 시작이 된 모델입니다. 시작한 글을 무엇이든 이어 씁니다.
+The opposite.	그 반대입니다.
+The order	순서
+The other layers	나머지 층
+The output of a channel is a weighted sum of its memory cells, let through by a gate that depends on the token.	채널의 출력은 기억 칸들의 가중합이고, 토큰에 따라 달라지는 게이트를 지나 나옵니다.
+The pairs	짝
+The parameters	파라미터
+The pattern fits here	여기서 패턴이 맞음
+The pattern starts at place {}. A letter that agrees counts one, any other counts nothing. All {} must agree for a find.	패턴은 {}번 자리에서 시작합니다. 맞는 글자는 1로, 다른 글자는 0으로 셉니다. {}개가 모두 맞아야 찾은 것입니다.
+The person who uses it	사용한 사람
+The picture	그림
+The picture and the text end in the same space. Multiply pairwise and add up: the more they agree, the larger the number.	그림과 글은 같은 공간에서 끝납니다. 짝지어 곱하고 더합니다. 서로 잘 맞을수록 숫자가 커집니다.
+The picture at {} × {}	{} × {} 크기의 그림
+The picture entered as a row of tokens beside your words. These are the shares of attention on each piece of the picture; the rest is on the words.	그림은 내 글 옆에 토큰의 줄로 들어갔습니다. 이것은 그림 조각마다 받은 주의의 몫이고, 나머지는 글에 가 있습니다.
+The picture is built up in stages.	그림은 여러 단계에 걸쳐 만들어집니다.
+The picture is cut into squares, and each becomes a token.	그림을 네모로 자르고, 네모마다 토큰이 됩니다.
+The picture is tall	그림의 키가 크다
+The picture starts as a few random numbers, the latent. Each one stamps a pattern onto a small map; the stamps add up.	그림은 잠재라고 하는 무작위 숫자 몇 개에서 시작합니다. 숫자마다 작은 맵에 무늬를 찍고, 찍은 것을 모두 더합니다.
+The picture starts as random numbers. They are divided by their usual size, so every start is equally strong.	그림은 무작위 숫자로 시작합니다. 보통 크기로 나누기 때문에 어떤 시작이든 세기가 같습니다.
+The place is hidden and the model says how likely each amino acid is. The map holds the difference of the logarithms, and the exponential turns it back into "times as likely". Below one, the model finds the change worse.	이 자리를 가리면 모델이 아미노산마다 얼마나 그럴듯한지 말해 줍니다. 지도에는 로그의 차이가 들어 있고, 지수 함수가 그것을 다시 “몇 배 더 그럴듯한지”로 바꿉니다. 1보다 작으면 모델은 바뀐 쪽을 더 나쁘게 봅니다.
+The price	가격
+The product is public. Finding the two primes again is the hard part, and the whole safety of the method.	곱은 공개합니다. 거기서 두 소수를 다시 찾아내기가 어렵고, 이 방법의 안전은 모두 그 어려움에 달려 있습니다.
+The programmer	프로그래머
+The public key	공개 키
+The question	질문
+The question goes where you write {prompt}. Without it, the command reads the question from its standard input. It is run directly, not through a shell. Choose options that keep the tool from changing files.	질문은 {prompt}라고 적은 자리에 들어갑니다. 없으면 명령이 표준 입력에서 질문을 읽습니다. 셸을 거치지 않고 바로 실행됩니다. 도구가 파일을 바꾸지 못하게 하는 옵션을 고르세요.
+The questions are learned from data.	질문은 데이터에서 배웁니다.
+The questions stay; the way of answering changes.	질문은 그대로이고, 답하는 방식이 바뀝니다.
+The random number of this draw is not known, so only the chances are shown.	이번에 뽑은 무작위 숫자를 알 수 없어서 확률만 보여 줍니다.
+The range is cut into {} equal bars. A value's bar is how many bar widths it lies above the left end. The largest value goes into the last bar.	범위를 똑같은 막대 {}개로 나눕니다. 값이 왼쪽 끝에서 막대 너비의 몇 배만큼 떨어져 있는지가 곧 그 값의 막대입니다. 가장 큰 값은 마지막 막대에 들어갑니다.
+The results are added, with one extra number, the bias.	그 결과를 모두 더하고, 편향이라는 숫자를 하나 더 더합니다.
+The right answers are prepared before; the loop runs alone.	정답은 미리 준비해 둡니다. 반복은 저절로 돌아갑니다.
+The roads out of node {}	노드 {}에서 나가는 길
+The root of the average squared distance: the radius of gyration. A tightly folded protein has a small one for its length.	거리 제곱의 평균에 제곱근을 씌운 값, 곧 회전 반경입니다. 단단히 접힌 단백질은 길이에 비해 이 값이 작습니다.
+The root undoes the squares, so the spread is in the same unit as the values.	제곱근이 제곱을 되돌리므로 퍼짐은 값과 같은 단위가 됩니다.
+The rough layout	대강의 구도
+The rough sound	소리의 큰 윤곽
+The rough sound is written first, the details a step later.	소리의 큰 윤곽을 먼저 쓰고, 세부는 한 단계 뒤에 씁니다.
+The run counts everything it does to the data. This is the honest price of the algorithm, whatever computer it runs on.	실행하는 동안 데이터에 하는 모든 일을 셉니다. 어떤 컴퓨터에서 돌리든 이것이 알고리즘의 정직한 가격입니다.
+The run does not hold the working behind this value.	실행에는 이 값이 나온 과정이 남아 있지 않습니다.
+The run keeps what this kind of block reads and writes, not its inner steps. Math, Step through, shows them.	실행은 이런 블록이 읽고 쓰는 것을 남기지만 속 단계까지 남기지는 않습니다. 수학의 단계별에서 볼 수 있습니다.
+The run keeps what this kind of layer reads and writes, not each number of its memory update. Math, Step through, shows the update.	실행은 이런 층이 읽고 쓰는 것을 남기지만, 기억을 고치는 숫자를 하나하나 남기지는 않습니다. 수학의 단계별에서 그 과정을 볼 수 있습니다.
+The same answer	똑같은 답
+The same as the engine's own record.	엔진이 직접 남긴 기록과 같습니다.
+The same block, many times	같은 모양의 블록을 여러 번
+The same fans	같은 팬들
+The same few weights search everywhere. That is how edges in a picture are found.	같은 가중치 몇 개가 모든 곳을 살핍니다. 그림의 가장자리도 이렇게 찾습니다.
+The same idea in a very small size.	같은 방식의 아주 작은 모델입니다.
+The same length	같은 길이
+The same on a scale from minus one to one	같은 값을 −1에서 1까지의 눈금으로
+The same picture	같은 그림
+The same scale	같은 눈금으로
+The same small curve is applied to every number. Without a bend like this, many layers would be no better than one.	모든 숫자에 똑같은 작은 곡선을 적용합니다. 이렇게 꺾지 않으면 층이 아무리 많아도 하나와 다를 바 없습니다.
+The same small function is applied to every number on its own.	숫자마다 똑같은 작은 함수를 따로따로 적용합니다.
+The same steps repeat in every later layer, each with its own weights. Pick another layer above to see its numbers.	뒤의 모든 층에서 같은 단계가 저마다의 가중치로 되풀이됩니다. 다른 층의 숫자를 보려면 위에서 층을 고르세요.
+The same, and it knows more about how proteins fold.	같은 모델이지만 단백질이 어떻게 접히는지 더 잘 압니다.
+The same, more accurate.	같은 모델이지만 더 정확합니다.
+The sample is moved part of the way to the clean guess. Then the network looks again.	샘플을 깨끗한 예측 쪽으로 조금 옮깁니다. 그런 다음 네트워크가 다시 봅니다.
+The score	점수
+The score counts tenths of powers of ten: 10 is one error in ten, 20 one in a hundred, 30 one in a thousand.	이 점수는 10의 거듭제곱을 10분의 1 단위로 셉니다. 10은 열 번에 한 번, 20은 백 번에 한 번, 30은 천 번에 한 번 틀린다는 뜻입니다.
+The score, added up from its columns	열마다의 점수를 더한 총점
+The scores behind this number are not kept.	이 숫자의 바탕이 된 점수는 남겨 두지 않습니다.
+The second list is taken from the first, place by place.	첫 번째 목록에서 두 번째 목록을 자리마다 뺍니다.
+The second side hides its secret	두 번째 쪽이 비밀을 숨김
+The second side makes the same key	두 번째 쪽도 같은 키를 만듦
+The secret key is chosen so that both keys multiplied leave a remainder of 1.	두 키를 곱해서 나눈 나머지가 1이 되도록 비밀 키를 고릅니다.
+The service is found from the key when its beginning says so.	키의 앞부분을 보고 어느 서비스인지 알아냅니다.
+The shadow keeps {} of the spread	그림자에 퍼짐의 {} 남음
+The share of all bits that changed	전체 비트 중 바뀐 비율
+The share of columns with the same letter in both.	양쪽 글자가 같은 열의 비율입니다.
+The share of each label	레이블마다의 비율
+The sign of the difference says on which side to look on. Zero means found.	차이의 부호가 어느 쪽을 더 찾아봐야 하는지 알려 줍니다. 0이면 찾은 것입니다.
+The simple path	단순한 길
+The simplest data is a table. Each row is one example.	가장 단순한 데이터는 표입니다. 행 하나가 예시 하나입니다.
+The simplest models	가장 단순한 모델
+The size of its error	오차의 크기
+The sky is …	하늘은 …
+The smallest one here that can hold a conversation. Quick on any computer.	대화할 수 있는 모델 중 여기서 가장 작습니다. 어떤 컴퓨터에서도 빠릅니다.
+The spread	퍼짐
+The standard deviation says how far they usually sit from it.	표준 편차는 숫자들이 보통 평균에서 얼마나 떨어져 있는지 알려 줍니다.
+The starting value is the measured difference between the answer and the sum.	시작값은 답과 합의 차이를 잰 것입니다.
+The style is pulled toward the average style. Closer gives safer pictures, further gives more varied ones.	스타일을 평균 스타일 쪽으로 끌어당깁니다. 가까우면 무난한 그림이, 멀면 더 다양한 그림이 나옵니다.
+The style steers every filter of this size. The colours found here are added to the picture so far, made twice as large.	스타일이 이 크기의 모든 필터를 조절합니다. 여기서 찾은 색을 두 배로 키운 지금까지의 그림에 더합니다.
+The sun rises in the	해가 뜨는 곳은
+The tallest peak is set to 100, so scans of different strength can be compared.	가장 높은 봉우리를 100으로 놓으면 세기가 다른 스캔끼리도 비교할 수 있습니다.
+The test pile stays closed until the end. It is the honest exam.	테스트 묶음은 끝까지 열어 보지 않습니다. 정직한 시험이기 때문입니다.
+The text	글
+The text gets longer. The memory…	글이 길어지면 기억은 어떻게 될까요?
+The text says what to speak, another list of numbers says who speaks.	글은 무엇을 말할지 알려 주고, 또 다른 숫자 목록은 누가 말할지 알려 줍니다.
+The text stays as it is.	글은 그대로입니다.
+The three points are on one line	세 점이 한 직선 위에 있습니다
+The training data	학습 데이터
+The transformer	트랜스포머
+The tree asks one yes or no question after another about the row. The leaf it ends in holds a number: this tree's say.	트리는 행에 대해 예, 아니요로 답하는 질문을 차례로 던집니다. 끝에 닿은 잎에는 숫자가 있습니다. 이 트리의 의견입니다.
+The two lists are added place by place. A shortcut like this lets a layer correct its input instead of replacing it.	두 목록을 자리마다 더합니다. 이런 지름길이 있으면 층이 입력을 바꿔치기하지 않고 고칠 수 있습니다.
+The two lists are multiplied place by place: one acts as a volume control for the other.	두 목록을 자리마다 곱합니다. 하나가 다른 하나의 음량 손잡이 노릇을 합니다.
+The two smallest counts are put under one new node, which counts for both. Rare symbols end up deep and get long codes.	가장 작은 두 횟수를 새 노드 아래에 놓고, 새 노드가 둘의 몫을 합쳐 셉니다. 드문 기호는 깊은 곳에 놓여 긴 부호를 받습니다.
+The two towers end in the same space. Multiply pairwise and add up: 1 means the same direction, 0 means nothing in common.	두 타워는 같은 공간에서 끝납니다. 짝지어 곱하고 더합니다. 1이면 같은 방향, 0이면 공통점이 없습니다.
+The two values are compared and one of them is kept.	두 값을 비교해서 하나를 남깁니다.
+The user	사용자
+The value network guesses how much reward is still to come from here. It guides training; it does not choose the action.	가치 네트워크는 여기서부터 보상을 얼마나 더 받을지 예측합니다. 학습을 이끌 뿐, 행동을 고르지는 않습니다.
+The values are sorted, so one look in the middle rules out half of what is left.	값이 정렬되어 있으므로, 가운데를 한 번 보면 남은 것의 절반을 제외할 수 있습니다.
+The values are the run's own. This model uses a variant whose working is not shown here.	실제 실행에서 나온 값입니다. 이 모델은 변형된 방식을 쓰며, 그 계산 과정은 여기에 나오지 않습니다.
+The values before this step and after it.	이 단계 전의 값과 뒤의 값입니다.
+The values together	값을 모두 모으면
+The volume	소리 크기
+The way to node {} goes through node {}	노드 {1}(으)로 가는 길은 노드 {2}을(를) 지납니다
+The way turns left	길이 왼쪽으로 꺾입니다
+The way turns right	길이 오른쪽으로 꺾입니다
+The whole chain	사슬 전체
+The whole letter is sent	편지 전체가 전송됩니다
+The whole network acts like one straight line	신경망 전체가 직선 하나처럼 움직인다
+The whole picture	그림 전체
+The whole text	글 전체
+The whole truth	완전한 진실
+The window is a filter: nine weights that react to one pattern, such as an edge.	이 창이 필터입니다. 가장자리 같은 한 가지 패턴에 반응하는 가중치 아홉 개입니다.
+The window slides through time too, so it sees movement.	창이 시간을 따라서도 움직이므로 움직임을 볼 수 있습니다.
+The word is too short	단어가 너무 짧기 때문에
+The word then takes in a mix of the others, each by its share.	그러면 단어는 다른 단어들을 각자의 몫만큼 섞어서 받아들입니다.
+The words	단어들
+The work happens on a small, squeezed version of the picture.	작게 압축한 그림 위에서 작업합니다.
+The world answers	세상의 대답
+The world gives a reward for the step. The sum over the episode, the return, is what training tries to make large.	세상은 단계마다 보상을 줍니다. 에피소드 전체의 합이 리턴이고, 학습은 이것을 크게 하려고 합니다.
+Then both errors would be big.	그렇다면 두 오차가 모두 클 것입니다.
+Then change things. Compare two models, edit one, fine-tune it, make it smaller, and measure the result.	이제 바꿔 보세요. 두 모델을 비교하고, 하나를 편집하고, 미세 조정하고, 더 작게 만들고, 결과를 재어 보세요.
+Then every possible next word gets a score, and one is chosen.	그러면 다음에 올 수 있는 모든 단어가 점수를 받고, 그중 하나가 뽑힙니다.
+Then everyone can read it.	그러면 누구나 읽을 수 있습니다.
+Then put them in the prompt. The model answers from the page: this is RAG.	그런 다음 프롬프트에 넣습니다. 모델은 그 페이지를 보고 답합니다. 이것이 RAG입니다.
+Then the guess is compared with the right answer. The gap is the error.	그런 다음 예측을 정답과 비교합니다. 그 차이가 오차입니다.
+There are 65,536 words of eight letters. If all were equally common, each would come up this many times near the ends. Far more is a sign of an adapter.	여덟 글자로 된 단어는 65,536가지입니다. 모두 똑같이 흔하다면 양 끝 근처에서 각각 이만큼 나와야 합니다. 훨씬 많으면 어댑터가 섞였다는 신호입니다.
+There are several ways to walk from noise to picture.	노이즈에서 그림까지 걸어가는 길은 여러 가지입니다.
+There is always a majority with three votes and two kinds.	종류가 둘이고 표가 셋이면 언제나 다수가 나옵니다.
+There is no sound in them.	막대에는 소리가 없습니다.
+There is no training at all. The examples themselves are the model.	학습은 전혀 없습니다. 예시 자체가 모델입니다.
+There is nothing to look up. It predicts.	찾아올 곳이 없습니다. 예측하는 것입니다.
+There is some chance in it, but the error leads.	운도 조금은 섞이지만, 길을 이끄는 것은 오차입니다.
+These are the run's own values. This step records only its outcome, so there is nothing between two snapshots to work out.	실제 실행에서 나온 값입니다. 이 단계는 결과만 기록하므로 두 순간 사이에 풀어 볼 계산이 없습니다.
+These layers also rescale or change the stream, so it is not a plain sum here.	이 층들은 스트림의 크기를 다시 맞추거나 바꾸기도 하므로 여기서는 단순한 합이 아닙니다.
+These numbers are called parameters. Small models have millions, big ones have billions.	이 숫자를 파라미터라고 합니다. 작은 모델에는 수백만 개, 큰 모델에는 수십억 개가 있습니다.
+They are always right	언제나 맞아서
+They build on the rough part	큰 윤곽 위에 쌓아 올려서
+They do not touch	서로 닿지 않음
+They do to the people in them.	그 안에 있는 사람들에게는 중요합니다.
+They need no data	데이터가 필요 없어서
+They touch	서로 닿음
+Things liked by the same people sit close together.	같은 사람들이 좋아하는 것은 서로 가까이 모입니다.
+Think of a desk. New pages push the oldest ones off the edge.	책상을 떠올려 보세요. 새 종이를 올리면 가장 오래된 종이가 밀려 떨어집니다.
+Think of a parameter as a knob. Numbers go in, the knobs shape them, a number comes out.	파라미터를 돌리는 손잡이라고 생각해 보세요. 숫자가 들어가면 손잡이가 모양을 잡고, 숫자가 나옵니다.
+This column has no values to work with.	이 열에는 계산할 값이 없습니다.
+This episode has no steps.	이 에피소드에는 단계가 없습니다.
+This folder is shared: other programs that use Hugging Face models lose this one too.	이 폴더는 공유됩니다. Hugging Face 모델을 쓰는 다른 프로그램에서도 이 모델이 사라집니다.
+This input matters a lot	이 입력이 아주 중요하다
+This is a key for {}.	{}의 키입니다.
+This is fine-tuning. It starts from what the model already knows.	이것이 미세 조정입니다. 모델이 이미 아는 것에서 출발합니다.
+This is pretraining. It takes many powerful computers and weeks or months.	이것이 사전 학습입니다. 강력한 컴퓨터 여러 대로 몇 주에서 몇 달이 걸립니다.
+This key will be kept for {} when you finish.	마치면 이 키는 {}용으로 보관됩니다.
+This kind can say exactly how likely a picture is.	이런 모델은 어떤 그림이 얼마나 그럴듯한지 정확히 말할 수 있습니다.
+This layer also reads the sequence backwards; the forward half is shown.	이 층은 시퀀스를 거꾸로도 읽습니다. 여기에는 앞으로 읽는 절반이 보입니다.
+This layer has {} expert networks. A small router scores how well each one suits the token.	이 층에는 전문가 네트워크가 {}개 있습니다. 작은 라우터가 토큰에 얼마나 맞는지 전문가마다 점수를 매깁니다.
+This layer keeps a memory that is updated with every token, instead of looking back.	이 층은 뒤를 돌아보는 대신 토큰마다 새로 고치는 기억을 지닙니다.
+This layer keeps a small memory instead of looking back. Each cell keeps a part of its old value and adds a part of the new input.	이 층은 뒤를 돌아보는 대신 작은 기억을 지닙니다. 칸마다 예전 값의 일부를 남기고 새 입력의 일부를 더합니다.
+This layer uses a variant (peepholes, limits or other curves) whose working is not shown here. The values are the run's own.	이 층은 변형된 방식(핍홀, 한계, 다른 곡선)을 쓰며, 그 계산 과정은 여기에 나오지 않습니다. 값은 실제 실행에서 나온 것입니다.
+This model changes the row once more before the first layer (a norm, or an outside input), so the result is shown as the run holds it.	이 모델은 첫 번째 층 전에 이 행을 한 번 더 바꿉니다(정규화나 외부 입력). 그래서 실행이 가지고 있는 결과를 그대로 보여 줍니다.
+This model first scales every finding by a gate between 0 and 1; the findings shown are after it.	이 모델은 먼저 찾은 것마다 0과 1 사이의 게이트를 곱합니다. 여기 보이는 것은 그 뒤의 값입니다.
+This model gives no labels, so there is no last step to work out.	이 모델은 레이블을 내지 않으므로 계산할 마지막 단계가 없습니다.
+This model has one extra learned score that takes a share and carries nothing, so the shares shown add up to less than 100%.	이 모델에는 몫만 가져가고 아무것도 전하지 않는 학습된 점수가 하나 더 있습니다. 그래서 여기 보이는 몫을 더하면 100%보다 작습니다.
+This model is not in the cache folder.	이 모델은 캐시 폴더에 없습니다.
+This model makes the question through a small bottleneck (two matrices with a norm between), so one sum does not show it.	이 모델은 작은 병목(행렬 두 개와 그 사이의 정규화)을 거쳐 질문을 만들기 때문에 합 하나로는 보여 줄 수 없습니다.
+This number is read, not worked out here. It is element {} of {}{}.	이 숫자는 여기서 계산한 것이 아니라 읽은 것입니다. {2}{3}의 {1}번 원소입니다.
+This row	이 행
+This sampler also adds a little fresh noise, of strength {}. The result has it in; the noise itself was not kept.	이 샘플러는 세기 {}의 새 노이즈도 조금 더합니다. 결과에는 들어 있지만 노이즈 자체는 남겨 두지 않았습니다.
+This sampler also uses earlier steps, so the numbers here are not one simple sum.	이 샘플러는 이전 단계도 함께 쓰므로 여기 나온 숫자는 단순한 합 하나가 아닙니다.
+This version of {} does not know an option ModelDive needs. Update it and try again.	이 버전의 {}에는 ModelDive에 필요한 옵션이 없습니다. 업데이트한 뒤 다시 시도하세요.
+Those choices become a reward, and the model learns what people like.	이 선택이 보상이 되고, 모델은 사람들이 무엇을 좋아하는지 배웁니다.
+Those come from pretraining.	그건 사전 학습에서 배웁니다.
+Those on both sides	양쪽에 있는 단어들
+Thousands of models are free to download, for example on Hugging Face and Kaggle.	Hugging Face나 Kaggle 같은 곳에서 수많은 모델을 무료로 내려받을 수 있습니다.
+Three neighbours vote: two orange, one green. The answer?	이웃 셋이 투표합니다. 주황 둘, 초록 하나. 답은 무엇일까요?
+Three piles of data	세 묶음으로 나눈 데이터
+Three warm lines, no emoji.	따뜻한 말투로 세 줄, 이모지 없이.
+Three ways to get here	여기까지 오는 세 가지 길
+Throw points at a square. The share that lands inside the quarter circle is a quarter of pi.	네모에 점을 마구 던집니다. 사분원 안에 떨어진 비율이 원주율의 4분의 1입니다.
+Throw the die more often and count the sixes.	주사위를 더 많이 던지고 6이 몇 번 나오는지 세어 보세요.
+Throws	던진 횟수
+Times used	사용 횟수
+To compare two of them, lay one over the other and count the letters that match.	둘을 비교하려면 하나를 다른 하나 위에 놓고 서로 맞는 글자를 셉니다.
+To count them	개수를 세려고
+To guess July, what may help most?	7월을 예측할 때 가장 도움이 되는 것은 무엇일까요?
+To guess a new price, read the height of the line.	새 아파트의 가격을 예측하려면 그 자리에서 선의 높이를 읽으면 됩니다.
+To hear, the sound is turned into a picture: time across, pitch up.	듣기 위해 소리를 그림으로 바꿉니다. 가로는 시간, 세로는 음의 높이입니다.
+To keep training steady	학습을 안정되게 하려고
+To make the file smaller	파일을 줄이고 싶을 때
+To move the largest disk, everything above it must first go aside, and afterwards come back on top. So every disk more than doubles the work.	가장 큰 원판을 옮기려면 위에 있는 것을 모두 옆으로 치웠다가 나중에 다시 위에 올려야 합니다. 그래서 원판이 하나 늘 때마다 할 일이 두 배보다 더 많아집니다.
+To multiply, take a row of the first and a column of the second, and make their dot product.	곱할 때는 첫 번째의 행 하나와 두 번째의 열 하나를 골라 내적을 구합니다.
+To put pieces back right	조각을 제자리에 돌려놓으려고
+To run on Hugging Face, add a token below first.	Hugging Face에서 실행하려면 먼저 아래에 토큰을 추가하세요.
+To run, the numbers must fit in memory: RAM, or the graphics card's VRAM.	실행하려면 숫자들이 메모리에 들어가야 합니다. RAM이나 그래픽 카드의 VRAM입니다.
+To save space	공간을 아끼려고
+To see how it does on new examples	새로운 예시를 얼마나 잘 푸는지 보려고
+To see, a network slides a small window over the picture.	신경망은 그림 위로 작은 창을 밀면서 봅니다.
+To shrink the file	파일을 줄이려고
+To sign in, open a terminal once and run “{}”.	로그인하려면 터미널을 한 번 열어 “{}”을(를) 실행하세요.
+To throw some away	일부를 버리려고
+To train faster	더 빨리 학습하려고
+Tokens each second	초당 토큰 수
+Tokens far less likely than the best (min-p {}) and the tail after {}% (top-p) are dropped. {} stay, and share 100% again.	가장 좋은 것보다 훨씬 덜 유력한 토큰(min-p {})과 {}% 뒤의 꼬리(top-p)를 버립니다. {}개가 남아 다시 100%를 나눠 가집니다.
+Tomorrow's number	내일의 숫자
+Tone is not evidence.	말투는 증거가 아닙니다.
+Too big for this computer	이 컴퓨터에는 너무 큼
+Too big: it jumps from side to side	너무 큼: 양쪽으로 왔다 갔다 튑니다
+Too big: it never settles	너무 큼: 끝내 자리를 잡지 못합니다
+Too few questions to say	문제가 너무 적어 알 수 없다
+Too few: the wave is lost	너무 적습니다. 물결을 놓쳤습니다
+Too little flexibility	유연성 부족
+Too many rounds make all dots look the same.	너무 여러 번 돌면 모든 점이 똑같아 보입니다.
+Tools and agents	도구와 에이전트
+Top: {} = {} × {} + {} × {}	1위: {} = {} × {} + {} × {}
+Touches every point	모든 점에 닿는다
+Training error is tiny, validation error is big. What happened?	학습 오차는 아주 작고 검증 오차는 큽니다. 무슨 일이 생긴 걸까요?
+Training means turning the knobs a little, again and again, until the output is right.	학습이란 결과가 맞을 때까지 손잡이를 조금씩, 몇 번이고 돌리는 일입니다.
+Training needs one number that says how wrong the model is. It is called the loss.	학습에는 모델이 얼마나 틀렸는지 알려 주는 숫자 하나가 필요합니다. 이것을 손실이라고 합니다.
+Training speed is not the reason.	학습 속도 때문은 아닙니다.
+Training uses this to follow an error back through every layer.	학습은 이것으로 오차를 모든 층을 거슬러 따라갑니다.
+Translates Arabic into English.	아랍어를 영어로 번역합니다.
+Translates English into Arabic.	영어를 아랍어로 번역합니다.
+Translates English into Chinese.	영어를 중국어로 번역합니다.
+Translates English into French.	영어를 프랑스어로 번역합니다.
+Translates English into German.	영어를 독일어로 번역합니다.
+Translates English into Russian.	영어를 러시아어로 번역합니다.
+Translates English into Spanish.	영어를 스페인어로 번역합니다.
+Trillions of guesses later it knows grammar, facts and styles.	수조 번을 맞히고 나면 문법과 사실과 문체를 알게 됩니다.
+True pairs are pulled together, wrong pairs pushed apart.	맞는 짝은 서로 끌어당기고, 틀린 짝은 밀어냅니다.
+Try every place for the last multiplication: the price of the left part, of the right part, and of joining them. The cheapest split wins.	마지막 곱셈이 올 수 있는 자리를 모두 시험합니다. 왼쪽의 비용, 오른쪽의 비용, 둘을 합치는 비용입니다. 가장 싸게 나누는 쪽이 이깁니다.
+Try it often, and the share you count settles near the probability.	여러 번 해 보면 직접 센 비율이 확률 가까이에 자리 잡습니다.
+Try three filters.	필터 세 가지를 써 보세요.
+Turn	회전
+Turn and move the border.	경계선을 돌리고 옮겨 보세요.
+Turn both knobs until the output hits 10.	출력이 10이 될 때까지 두 손잡이를 돌려 보세요.
+Turn it by its position	위치에 따라 돌리기
+Turn scores into odds	점수를 확률로 바꾸기
+Turn scores into percentages	점수를 퍼센트로 바꾸기
+Turn scores into shares	점수를 몫으로 바꾸기
+Turn scores into weights	점수를 가중치로 바꾸기
+Turn sound off	소리 끄기
+Turn sound on	소리 켜기
+Turn speech into text	말을 글로 바꾸기
+Turn the question.	질문의 방향을 돌려 보세요.
+Turn the scores into shares	점수를 몫으로 바꾸기
+Turn the second arrow.	두 번째 화살표를 돌려 보세요.
+Turn the wall and keep the shadow wide.	벽을 돌려 그림자를 넓게 유지해 보세요.
+Turns a news article into a few sentences, more carefully but slower.	뉴스 기사를 몇 문장으로 줄입니다. 더 꼼꼼하지만 더 느립니다.
+Turns a news article into a few sentences.	뉴스 기사를 몇 문장으로 줄입니다.
+Turns sentences into numbers, so ones that mean the same end up close together.	문장을 숫자로 바꿉니다. 뜻이 같은 문장은 서로 가까이 놓입니다.
+Twenty questions	스무고개
+Two arrows from the first point span an area. Its sign tells the direction of the turn, with no angle worked out.	첫 점에서 나간 두 화살표가 넓이를 만듭니다. 그 부호가 꺾이는 방향을 알려 주며, 각도는 계산할 필요가 없습니다.
+Two cables	케이블 두 개
+Two facts combined	두 사실을 합친 것
+Two facts together can say more than each alone.	두 사실을 함께 보면 따로 볼 때보다 더 많은 것을 알 수 있습니다.
+Two keys that undo each other	서로를 되돌리는 두 키
+Two kinds of mistakes	두 종류의 실수
+Two links	연결 두 개만큼
+Two lists can have the same middle and a very different spread.	두 목록의 가운데가 같아도 퍼진 정도는 크게 다를 수 있습니다.
+Two numbers make an arrow: so far across, so far up.	숫자 두 개면 화살표가 됩니다. 옆으로 이만큼, 위로 이만큼.
+Two residues at least four places apart count as a contact when they are less than 8 ångström from each other. The dots of the contact map are these ones.	네 자리 이상 떨어진 두 잔기가 서로 8옹스트롬보다 가까우면 접촉으로 봅니다. 접촉 지도의 점이 바로 이것입니다.
+Two steps away	두 칸 떨어진 곳
+Type a sentence. It is cut into small pieces, called tokens.	문장을 입력해 보세요. 문장은 토큰이라는 작은 조각으로 잘립니다.
+Understand a text	글 이해하기
+Unfair by accident	뜻하지 않은 불공평
+Update the memory	기억 새로 고치기
+Use	사용
+Use fewer bits and watch the values snap.	비트를 줄이면서 값들이 눈금에 달라붙는 모습을 보세요.
+Use it well	잘 활용하기
+Use now	지금 사용
+Use {}	{} 사용
+Useful, but not the rule.	알아 두면 좋지만, 규칙은 아닙니다.
+Value kept each step	단계마다 남는 가치
+Value network · layer {}	가치 네트워크 · 층 {}
+Values are squeezed between −1 and 1; small ones hardly change.	값을 −1과 1 사이로 눌러 넣습니다. 작은 값은 거의 변하지 않습니다.
+Values below the lower limit or above the upper limit are set to that limit.	아래쪽 한계보다 작거나 위쪽 한계보다 큰 값은 그 한계에 맞춥니다.
+Vectors: lists that point	벡터: 방향을 가리키는 목록
+Voice off	음성 꺼짐
+Voice on	음성 켜짐
+Walk through it	그 안을 걷기
+Walk through the letters and read their numbers.	글자를 하나씩 짚어 가며 번호를 읽어 보세요.
+Walk through the same model in 3-D.	같은 모델 안을 3D로 걸어 보세요.
+Walking downhill	내리막 걷기
+Watch	보기
+Watch it think	생각하는 모습 보기
+Watch the film	영상 보기
+Watch the introduction film	소개 영상 보기
+Waves	파동 수
+Waves shown	보이는 물결 수
+We cannot say that either.	그것도 알 수 없습니다.
+Weigh and add up	가중치를 곱해 더하기
+Weigh each value and add up	값마다 가중치를 곱해 더하기
+Weight 1	가중치 1
+Weight 2	가중치 2
+Weights do not judge inputs, they scale them.	가중치는 입력을 평가하지 않고 크기만 바꿉니다.
+Weights that make up for rare labels	드문 레이블을 보완하는 가중치
+What AI is	AI란 무엇일까
+What a model file is	모델 파일이란
+What changes during training?	학습하는 동안 무엇이 바뀔까요?
+What comes out last?	마지막에 나오는 것은 무엇일까요?
+What comes out of the mixing?	섞으면 무엇이 나올까요?
+What decides the order?	무엇이 순서를 정할까요?
+What do later layers see?	뒤쪽 층은 무엇을 볼까요?
+What do the bars in Live show?	라이브의 막대는 무엇을 나타낼까요?
+What do the bridges carry across?	다리는 무엇을 건네줄까요?
+What do the bright spots show?	밝은 점은 무엇을 나타낼까요?
+What do the final chances add up to?	마지막 확률을 모두 더하면 얼마일까요?
+What do you give up when you quantise?	양자화하면 무엇을 잃을까요?
+What do you want to do with it?	이 모델로 무엇을 하고 싶으세요?
+What does "it" mean? You must look at the other words.	“그것”은 무엇을 가리킬까요? 다른 단어들을 봐야 알 수 있습니다.
+What does a Loop step do?	Loop 단계는 무엇을 할까요?
+What does a big weight mean?	가중치가 크다는 것은 무슨 뜻일까요?
+What does a layer do to the stream?	층은 스트림에 무엇을 할까요?
+What does a sampler choose?	샘플러는 무엇을 고를까요?
+What does a speech model look at?	음성 모델은 무엇을 볼까요?
+What does a tall bar mean?	막대가 높으면 무슨 뜻일까요?
+What does a transformer repeat?	트랜스포머는 무엇을 되풀이할까요?
+What does a very high guidance do?	가이던스를 아주 높이면 어떻게 될까요?
+What does a wide band mean?	띠가 넓으면 무슨 뜻일까요?
+What does an edge filter light up?	가장자리 필터는 무엇을 밝힐까요?
+What does attention give a word?	어텐션은 단어에 무엇을 줄까요?
+What does clustering need?	군집화에는 무엇이 필요할까요?
+What does deep learning mean?	딥러닝은 무슨 뜻일까요?
+What does human feedback teach?	사람의 피드백은 무엇을 가르칠까요?
+What does it measure?	무엇을 잴까요?
+What does it read?	모델은 무엇을 읽을까요?
+What does one filter look for?	필터 하나는 무엇을 찾을까요?
+What does stronger guidance do?	가이던스를 더 강하게 하면 어떻게 될까요?
+What does the best line do?	가장 좋은 선은 어떤 선일까요?
+What does the connector join?	커넥터는 무엇을 이어 줄까요?
+What does the first row hold?	첫 번째 줄에는 무엇이 있을까요?
+What does the model read?	모델은 무엇을 읽을까요?
+What does the network guess?	네트워크는 무엇을 예측할까요?
+What does the network predict?	신경망은 무엇을 예측할까요?
+What does this block see?	이 블록은 무엇을 볼까요?
+What fell off is gone, unless you say it again.	떨어진 것은 사라집니다. 다시 말해 주지 않는 한 말이죠.
+What fills this file?	이 파일을 채우는 것은 무엇일까요?
+What fits your taste	내 취향에 맞는 것
+What gets the highest score?	가장 높은 점수를 받는 것은 무엇일까요?
+What happens to the picture's size?	그림의 크기는 어떻게 될까요?
+What if {} became {}?	{}이(가) {}(으)로 바뀐다면?
+What is 2 + 2?	2 + 2는 뭐야?
+What is a cross?	교차란 무엇일까요?
+What is attention for?	어텐션은 무엇을 위한 것일까요?
+What is being calculated now, with the real numbers	지금 계산하고 있는 것, 실제 숫자로
+What is different between these two models?	이 두 모델은 무엇이 다를까?
+What is in this file?	이 파일에는 무엇이 있을까?
+What is inside a model file?	모델 파일 안에는 무엇이 있을까요?
+What is inside an AI?	AI 안에는 무엇이 있을까요?
+What is inside?	안에는 무엇이 있을까요?
+What is it good for?	어디에 쓸모가 있을까요?
+What is it thinking?	무슨 생각을 하고 있을까?
+What is lost in the squeeze?	좁은 틈에서 무엇을 잃을까요?
+What is my name?	내 이름이 뭐지?
+What is newest	가장 새로운 것
+What is one operator?	연산자 하나는 무엇일까요?
+What is one patch?	패치 하나는 무엇일까요?
+What is one sound sample?	소리 샘플 하나는 무엇일까요?
+What is the price of rounding?	반올림하면 무엇을 잃을까요?
+What is the price?	가격이 얼마일까?
+What is this way of learning called?	이렇게 배우는 방식을 무엇이라고 할까요?
+What is {} × {}?	{} × {}은(는) 얼마야?
+What it costs	드는 비용
+What makes a model an agent?	무엇이 모델을 에이전트로 만들까요?
+What puts two films close?	두 영화를 가깝게 만드는 것은 무엇일까요?
+What shall we do?	무엇을 해 볼까요?
+What suits 3-D filters?	3D 필터에는 무엇이 어울릴까요?
+What task does pretraining practise?	사전 학습은 무엇을 연습할까요?
+What teaches it?	무엇이 가르쳐 줄까요?
+What tells the model how to change?	모델은 무엇을 보고 어떻게 바뀔지 알까요?
+What the algorithm holds now	알고리즘이 지금 가지고 있는 것
+What the neighbours say plus what the node already knows.	이웃이 말한 것에 노드가 이미 아는 것을 더합니다.
+What the run holds now, and its average.	실행이 지금 가지고 있는 값들과 그 평균입니다.
+What this step changed	이 단계에서 바뀐 것
+What to write	무엇을 쓸까
+What travels from step to step?	단계에서 단계로 넘어가는 것은 무엇일까요?
+What would happen without the bend?	꺾지 않으면 어떻게 될까요?
+What you may like	좋아할 만한 것
+What you write is sent to Hugging Face, where {} runs. It needs a token, and may cost money on your Hugging Face account.	입력한 내용은 {}이(가) 실행되는 Hugging Face로 전송됩니다. 토큰이 필요하고, Hugging Face 계정에 요금이 나올 수 있습니다.
+What you write to a model is the prompt. Clear in, clear out.	모델에게 쓰는 글이 프롬프트입니다. 분명하게 물으면 분명한 답이 나옵니다.
+Whatever divides both numbers also divides what is left over. So the pair can be replaced by the smaller number and the rest, until nothing is left.	두 수를 모두 나누는 수는 나머지도 나눕니다. 그래서 두 수를 작은 수와 나머지로 바꿀 수 있고, 남는 것이 없을 때까지 되풀이합니다.
+When do you open on Monday?	월요일에는 몇 시에 열어요?
+When every outcome is equally likely, surprise is greatest.	모든 결과가 똑같이 일어날 만할 때 가장 놀랍습니다.
+When is fine-tuning a good idea?	미세 조정은 언제 하면 좋을까요?
+When it does not know, it can still sound sure. This is called hallucination.	모를 때도 자신 있게 말할 수 있습니다. 이것을 환각이라고 합니다.
+When one number rises with another, they are correlated.	한 숫자가 커질 때 다른 숫자도 커지면 둘은 상관관계가 있습니다.
+When the two letters are equal, the common part grows by one. When not, the better of the two shorter cases is kept.	두 글자가 같으면 공통 부분이 하나 길어집니다. 다르면 더 짧은 두 경우 중 나은 쪽을 남깁니다.
+When the two lists fit, the film goes to the top.	두 목록이 잘 맞으면 그 영화가 맨 위로 올라갑니다.
+When you ask, your question and what is on screen go to the service you chose. The open model, Ollama and LM Studio answer on this computer.	질문하면 질문과 화면에 보이는 내용이 선택한 서비스로 전송됩니다. 열린 모델, Ollama, LM Studio는 이 컴퓨터에서 답합니다.
+Where a word mattered	단어가 중요했던 곳
+Where does a photo of a dog land?	개 사진은 어디에 놓일까요?
+Where does an AI get its rules?	AI의 규칙은 어디에서 올까요?
+Where in the past it looks	과거의 어디를 볼까
+Where is a high note in it?	높은 음은 그림의 어디에 있을까요?
+Where is a private letter safest?	사적인 편지는 어디에서 가장 안전할까요?
+Where is the largest?	가장 큰 것은 어디에 있을까?
+Where is the smallest?	가장 작은 것은 어디에 있을까?
+Where it runs	실행하는 곳
+Where should “dog” look?	“개”라는 단어는 어디를 봐야 할까요?
+Where the condition is 1 the first value is taken, where it is 0 the second.	조건이 1인 곳에서는 첫 번째 값을, 0인 곳에서는 두 번째 값을 가져옵니다.
+Where the lamp is	전등이 있는 곳
+Where the pattern is found, the result lights up.	패턴을 찾은 자리에서 결과가 밝아집니다.
+Where the result changes fastest	결과가 가장 빠르게 변하는 곳
+Where the weight of the scan lies	스캔의 무게가 실린 곳
+Where to split the first {} matrices	처음 {}개 행렬을 어디에서 나눌까
+Where your words go: when you ask, your question and what is on screen are sent to the service you chose. Nothing is sent before you ask or press Test. Ollama, LM Studio and a model you open in ModelDive answer on this computer.	내 글이 가는 곳: 질문하면 질문과 화면에 보이는 내용이 선택한 서비스로 전송됩니다. 질문하거나 테스트를 누르기 전에는 아무것도 전송되지 않습니다. Ollama, LM Studio, ModelDive에서 연 모델은 이 컴퓨터에서 답합니다.
+Which answers people prefer	사람들이 더 좋아하는 답
+Which bar of the histogram holds row {}?	{}행은 히스토그램의 어느 막대에 들어갈까?
+Which bits turned over	어떤 비트가 뒤집혔을까
+Which computers can hold it?	어떤 컴퓨터에 들어갈까요?
+Which experts suit this token?	이 토큰에는 어떤 전문가가 맞을까?
+Which facts go well together	어떤 사실끼리 잘 어울릴까
+Which forecast is more honest?	어느 예측이 더 정직할까요?
+Which half writes?	어느 쪽이 쓸까요?
+Which kind of swap is commoner?	어떤 바뀜이 더 흔할까?
+Which letter is being said	지금 어떤 글자를 말하고 있을까
+Which letter is this moment?	이 순간은 어떤 글자일까?
+Which model has the smaller loss?	어느 모델의 손실이 더 작을까요?
+Which page?	몇 쪽이야?
+Which pair is pulled together?	어떤 짝을 끌어당길까요?
+Which photo to copy	베낄 사진
+Which prompt will work best?	어떤 프롬프트가 가장 잘 통할까요?
+Which question is classification?	다음 중 분류 문제는 무엇일까요?
+Which service?	어느 서비스인가요?
+Which small model should I open first, and how do I open it here?	처음에는 어떤 작은 모델을 여는 게 좋고, 여기서 어떻게 열어?
+Which two sit close together?	어느 둘이 가까이 있을까요?
+Which views should I try next, and what does each one show?	다음에는 어떤 보기를 써 보면 좋고, 각각 무엇을 보여 줘?
+Which word is probably closest to coffee?	커피와 가장 가까운 단어는 무엇일까요?
+Which words does it use?	어떤 단어들을 볼까요?
+While answering, the model divides its attention between picture and text.	답하는 동안 모델은 그림과 글에 주의를 나눕니다.
+White is nice, but no.	흰색도 예쁘지만, 아닙니다.
+Who	받는 사람
+Who can look at whom?	누가 누구를 볼 수 있을까요?
+Who decides what each head looks for?	각 헤드가 무엇을 볼지는 누가 정할까요?
+Who is responsible for a decision made with AI?	AI의 도움으로 내린 결정은 누구의 책임일까요?
+Who sees your words?	내 글은 누가 볼까?
+Who wrote this book?	이 책은 누가 썼어?
+Whole essays are written this way, one small guess after another.	긴 글도 이렇게 작은 예측을 하나씩 이어 가며 씁니다.
+Whole pages	페이지 전체
+Why a straight road?	왜 곧은 길일까요?
+Why boil an egg?	달걀은 왜 삶아?
+Why can a model stumble when it counts the letters of a word?	모델은 왜 단어의 글자 수를 세다가 틀리기도 할까요?
+Why can language models work on proteins?	언어 모델이 왜 단백질에도 통할까요?
+Why cut it?	왜 자를까요?
+Why do people like decision trees?	사람들은 왜 결정 트리를 좋아할까요?
+Why does RAG give better answers?	RAG를 쓰면 왜 답이 더 좋아질까요?
+Why does this happen? A short lesson on the ideas behind this view	왜 이렇게 될까요? 이 보기 뒤에 있는 원리를 알려 주는 짧은 레슨
+Why does this work?	왜 이렇게 하면 될까요?
+Why have many heads?	왜 헤드가 여러 개일까요?
+Why keep a test pile?	테스트 묶음은 왜 따로 둘까요?
+Why keep the place?	왜 위치를 남길까요?
+Why networks bend	신경망은 왜 꺾일까
+Why rescale?	왜 크기를 다시 맞출까요?
+Why wait with the details?	세부는 왜 기다릴까요?
+Why work small?	왜 작게 작업할까요?
+Why?	왜 그럴까요?
+Width	너비
+Will it fit?	내 컴퓨터에 들어갈까?
+Wipes it clean	깨끗이 지운다
+With a model on your computer	내 컴퓨터에 있는 모델
+With attention, each word looks at the others and takes what it needs.	어텐션이 있으면 단어마다 다른 단어들을 보고 필요한 것을 가져옵니다.
+With four choices, pure guessing already gives 25%.	보기가 네 개면 찍기만 해도 25%는 맞습니다.
+Without a limit, a flexible model bends to touch every point.	제한이 없으면 유연한 모델은 모든 점에 닿으려고 이리저리 휩니다.
+Without the bends, many layers act like…	꺾임이 없으면 많은 층이 무엇과 같아질까요?
+Words and picture pieces look at each other in one place.	단어와 그림 조각이 한곳에서 서로를 봅니다.
+Words become tokens	단어가 토큰이 됩니다
+Words look at each other	서로를 보는 단어들
+Words so far: {}	지금까지 단어: {}
+Words used in similar ways end up close together.	비슷하게 쓰이는 단어들은 서로 가까이 모입니다.
+Work out each detector's gate	탐지기마다 게이트 계산하기
+Working out the equations	수식을 계산하는 중
+Write a prompt and press Go: every step of the calculation appears here with its real numbers.	프롬프트를 쓰고 시작을 누르세요. 계산의 모든 단계가 실제 숫자와 함께 여기에 나타납니다.
+Write a sentence: click a word.	문장을 써 보세요. 단어를 클릭하면 됩니다.
+Write a text	글을 입력하세요
+Write a thank-you note.	감사 쪽지를 써 줘.
+Write code	코드 쓰기
+Write down what was found	찾은 것 적기
+Write the command that starts your tool first (Settings → Assistant).	먼저 도구를 시작하는 명령을 적으세요(설정 → 어시스턴트).
+Write the labels as sentences and see which fits the picture best.	레이블을 문장으로 쓰고 어느 것이 그림에 가장 맞는지 보세요.
+Writes and explains short programs. Quick on any computer.	짧은 프로그램을 쓰고 설명합니다. 어떤 컴퓨터에서도 빠릅니다.
+Writes better programs, still light enough for most laptops.	더 나은 프로그램을 쓰면서도 대부분의 노트북에서 돌아갈 만큼 가볍습니다.
+Writes down what is said, in about 100 languages. Quick.	약 100개 언어로 들은 말을 받아 적습니다. 빠릅니다.
+Writes out its reasoning, then the answer. Good for sums and puzzles.	생각하는 과정을 먼저 쓰고 답합니다. 계산과 퍼즐에 좋습니다.
+Wrong answers	틀린 답
+Yes, 95% is great	네, 95%면 훌륭하다
+Yes, a simple score for each pair.	맞아요. 짝마다 간단한 점수를 하나씩 매깁니다.
+Yes, again and again.	맞아요. 몇 번이고 되풀이합니다.
+Yes, always	네, 언제나
+Yes, an exam with the book open.	맞아요. 책을 펴 놓고 보는 시험입니다.
+Yes, and at 4 bits often very little.	맞아요. 4비트에서도 아주 조금일 때가 많습니다.
+Yes, built from the small ones.	맞아요. 작은 모양들로 만들어집니다.
+Yes, called a spectrogram.	맞아요. 스펙트로그램이라고 합니다.
+Yes, confidence is proof	네, 자신감이 증거다
+Yes, each with its own weights.	맞아요. 블록마다 가중치는 다릅니다.
+Yes, helpful and polite ones.	맞아요. 도움이 되고 예의 바른 답입니다.
+Yes, hence the name backpropagation.	맞아요. 그래서 이름이 역전파입니다.
+Yes, in the right mix.	맞아요. 알맞은 비율로 섞어서 줍니다.
+Yes, it admits what it cannot know.	맞아요. 알 수 없는 것이 있음을 인정합니다.
+Yes, it is copied	네, 복사한 것이다
+Yes, it pulls the sum strongly.	맞아요. 합을 강하게 끌어당깁니다.
+Yes, never miss a fire.	맞아요. 불은 절대로 놓치면 안 됩니다.
+Yes, nothing is sent.	맞아요. 아무것도 전송되지 않습니다.
+Yes, one number at one moment.	맞아요. 한 순간의 숫자 하나입니다.
+Yes, one of a few kinds.	맞아요. 몇 가지 종류 중 하나를 고릅니다.
+Yes, one step each round.	맞아요. 한 차례에 한 칸씩 갑니다.
+Yes, simple but very rich.	맞아요. 단순하지만 배울 것이 아주 많습니다.
+Yes, so a middle value is best.	맞아요. 그래서 중간쯤이 가장 좋습니다.
+Yes, steady and predictable.	맞아요. 안정적이고 예측하기 쉽습니다.
+Yes, taller means more likely.	맞아요. 높을수록 가능성이 큽니다.
+Yes, that is its strength.	맞아요. 그럴 때 힘을 발휘합니다.
+Yes, that is what an edge is.	맞아요. 그것이 바로 가장자리입니다.
+Yes, the jobs emerge by themselves.	맞아요. 역할은 저절로 생겨납니다.
+Yes, the majority wins.	맞아요. 다수가 이깁니다.
+Yes.	맞아요.
+Yes. Big error, big correction.	맞아요. 오차가 크면 크게 고칩니다.
+Yes. Every step is a plain question.	맞아요. 모든 단계가 쉬운 질문입니다.
+Yes. Examples in, rule out.	맞아요. 예시가 들어가면 규칙이 나옵니다.
+Yes. Free to download is not always free to sell.	맞아요. 무료로 내려받는다고 언제나 팔아도 되는 것은 아닙니다.
+Yes. Good moves are reinforced.	맞아요. 좋은 행동이 강화됩니다.
+Yes. Help is welcome, the decision is yours.	맞아요. 도움은 얼마든지 받되, 결정은 내가 합니다.
+Yes. It knows what is on the screen.	맞아요. 화면에 무엇이 있는지 알고 있습니다.
+Yes. It memorised instead of learning.	맞아요. 배운 것이 아니라 외운 것입니다.
+Yes. Just tell it again.	맞아요. 다시 알려 주면 됩니다.
+Yes. Look at the four boxes.	맞아요. 네 칸을 보세요.
+Yes. Only the knobs move.	맞아요. 움직이는 것은 손잡이뿐입니다.
+Yes. Only unseen questions make a fair exam.	맞아요. 처음 보는 문제라야 공정한 시험이 됩니다.
+Yes. Overview tells you as well.	맞아요. 개요에서도 알 수 있습니다.
+Yes. Sure and right costs almost nothing.	맞아요. 확신했고 맞혔다면 손실이 거의 없습니다.
+Yes. The Trust view can check it.	맞아요. 신뢰 보기에서 검사할 수 있습니다.
+Yes. The bend makes depth worth it.	맞아요. 꺾기 덕분에 깊이가 의미 있습니다.
+Yes. The letters are hidden inside.	맞아요. 글자는 토큰 안에 숨어 있습니다.
+Yes. They appear in the same kind of sentences.	맞아요. 비슷한 문장에 함께 나옵니다.
+Yes: 8 × 0.5.	맞아요. 8 × 0.5입니다.
+Yes: a text with twenty letters.	맞아요. 스무 글자로 쓴 글입니다.
+Yes: one example with all its facts.	맞아요. 모든 사실이 담긴 예시 하나입니다.
+Yes: task, person, length and tone.	맞아요. 할 일, 받는 사람, 길이, 말투가 다 있습니다.
+Yesterday's news	어제 뉴스
+You already have one here.	강좌는 이미 여기 있습니다.
+You are stuck in a view. What is quickest?	어떤 보기에서 막혔습니다. 가장 빠른 방법은 무엇일까요?
+You become a list of tastes. Each film becomes a list of the same kind.	나는 취향의 목록이 됩니다. 영화도 저마다 같은 종류의 목록이 됩니다.
+You came from {}. This idea is at work there.	{}에서 왔습니다. 그곳에서 이 원리가 쓰입니다.
+You can read why they decided	왜 그렇게 정했는지 읽을 수 있어서
+You can see where the model looked for each word.	단어마다 모델이 어디를 봤는지 볼 수 있습니다.
+You can spend more steps early or late.	단계를 앞쪽에 더 쓸 수도, 뒤쪽에 더 쓸 수도 있습니다.
+You like action	액션 취향
+You like romance	로맨스 취향
+You now know the words. Keep exploring, one question at a time.	이제 필요한 말은 다 배웠습니다. 한 번에 질문 하나씩, 계속 탐험해 보세요.
+You stay in charge	책임은 나에게
+You want exact facts. Which temperature?	정확한 사실이 필요합니다. 온도는 어떻게 할까요?
+You want to know if a model fits your computer. Where?	모델이 내 컴퓨터에 들어가는지 알고 싶습니다. 어디를 볼까요?
+You want to use a free model in a shop. What do you check?	무료 모델을 가게에서 쓰고 싶습니다. 무엇을 확인할까요?
+Your computer reads the numbers and does the sums. That is running a model.	컴퓨터가 이 숫자를 읽고 계산합니다. 그것이 모델을 실행한다는 뜻입니다.
+Your error {} · the best possible {}	내 오차 {} · 가능한 최소 오차 {}
+Your history, in order	순서대로 된 내 기록
+Your last clicks say what you may want next.	최근 클릭을 보면 다음에 무엇을 원할지 짐작할 수 있습니다.
+Your lips	입술
+Your messages	내 메시지
+Your name is Sami.	이름은 사미예요.
+Your name left the context window	이름이 문맥 창 밖으로 나가서
+Your own key	내 API 키
+Your prompt	내 프롬프트
+Your taste times the item's traits gives a score.	내 취향에 항목의 특성을 곱하면 점수가 됩니다.
+[{}, {}], length {}	[{}, {}], 길이 {}
+[…] stands for the other {} terms; together they are {}.	[…]은 나머지 항 {}개를 뜻하며, 모두 합치면 {}입니다.
+a big one	큰 모델
+a coin	동전
+a column of the other table	다른 표의 한 열
+a few hundred good examples	좋은 예시 몇백 개
+a full cinema hall	가득 찬 영화관
+a model with 8 billion parameters	파라미터 80억 개인 모델
+a part of a word	단어의 일부
+a phone model	휴대폰용 모델
+a real fire	진짜 불
+a row of the down matrix	출력 쪽 행렬의 한 행
+a row of the output matrix	출력 행렬의 한 행
+a row of the query matrix	쿼리 행렬의 한 행
+a row of what comes in	들어온 것의 한 행
+a sign	기호
+a small one	작은 모델
+a tight fit	빠듯하게 들어감
+above	위
+above zero: left; below zero: right	0보다 크면 왼쪽, 작으면 오른쪽
+above: passes	0보다 크면: 통과
+across	가로
+action	액션
+add noise	노이즈 더하기
+advice	조언
+aim: {}	목표: {}
+alarm	경보
+alarm!	경보!
+all counts of this cell	이 세포의 전체 횟수
+all heads' findings side by side	모든 헤드가 찾은 것을 나란히
+all maps at this place	이 자리의 모든 맵
+all operations	전체 연산
+all points	전체 점
+all {} heads' findings side by side	헤드 {}개가 찾은 것을 모두 나란히
+always	언제나
+and	그리고
+and {} more questions	그 밖에 질문 {}개
+angle of each pair at position {}	위치 {}에서 짝마다의 각도
+answer token {} of {}	답변 토큰 {} / {}
+apple	사과
+at home	집에서
+attention: gather	어텐션: 모으기
+average and variance from training	학습에서 얻은 평균과 분산
+average and variance of the group	무리의 평균과 분산
+average depth	평균 깊이
+average in the other cells	다른 세포들의 평균
+average inside the cluster, per ten thousand	클러스터 안의 평균, 만 개당
+average of the squares of all values	모든 값의 제곱의 평균
+average squared distance from the mean, over all values	모든 값에서 구한, 평균과의 거리 제곱의 평균
+because	왜냐하면
+below	아래
+below zero: nothing	0보다 작으면: 아무것도 없음
+best value for each bag size, with the choice	고른 뒤, 가방 크기별 최고 가치
+best value for each bag size, without it	이 물건 없이, 가방 크기별 최고 가치
+bias	편향
+big weights	큰 가중치
+bits per label	레이블당 비트
+bits per symbol	기호당 비트
+bits turned over in each byte	바이트마다 뒤집힌 비트 수
+blur	흐리게
+both paths side by side	두 길을 나란히
+both together	둘을 합친 것
+burnt toast	탄 토스트
+can be wrong	틀릴 수 있다
+can run hidden code when opened in Python	Python에서 열면 숨은 코드가 실행될 수 있음
+cat	고양이
+chance	확률
+chance among the kept ones	남은 것들 사이의 확률
+chance of each action	행동마다의 확률
+chance of each token	토큰마다의 확률
+chance of heads	앞면이 나올 확률
+chance of the right word	맞는 단어의 확률
+chance of the second class	두 번째 클래스일 확률
+chance to be ill after an alarm	경보가 울렸을 때 아플 확률
+change it and keep that closed	바꾸고 공개하지 않기
+changes of each kind	종류별 변화 수
+check	확인
+check the results	결과 확인하기
+cheese	치즈
+cherry	체리
+clear	맑음
+code	코드
+coffee	커피
+columns of each kind	종류별 열의 수
+correct	고치기
+count of the new node	새 노드의 횟수
+count of {}	{}의 횟수
+counts per ten thousand	만 개당 횟수
+decision	결정
+deep	깊음
+diagonal	대각선
+different	다름
+distances after this step	이 단계 뒤의 거리
+dog	개
+dozens of blocks	블록 수십 개
+drop a model here	여기에 모델을 놓으세요
+e is what this layer changes besides: its own scaling, an extra input, or an intervention you switched on. It is measured, not worked out here.	e는 이 층이 그 밖에 바꾸는 것입니다. 층 자체의 스케일 조정, 추가 입력, 또는 켜 둔 개입입니다. 여기서 계산한 것이 아니라 잰 값입니다.
+each tree's number	트리마다의 숫자
+each tree's say	트리마다의 의견
+east	동쪽
+equal	같음
+every entry, row after row	모든 항목, 한 행씩 차례로
+every point's value on this axis	이 축에서 본 점마다의 값
+every residue's squared distance from the middle	잔기마다 가운데까지 거리의 제곱
+example numbers	예시 숫자
+expected return of each action	행동마다 예상되는 리턴
+facts	사실
+fails when	틀리는 경우
+falling	떨어짐
+false alarm	잘못된 경보
+features: what we know	특징: 아는 것
+finds patterns	패턴을 찾는다
+fingers	손가락
+fires	켜짐
+fits here	여기에 들어감
+fork	갈림길
+found	찾음
+from the layer before	앞 층에서 온 것
+from the neighbours	이웃에게서 온 것
+from the node itself	노드 자신에게서 온 것
+frozen	고정됨
+future	미래
+future step	미래 단계
+gaming card	게이밍 그래픽 카드
+gamma	감마
+gap	빈칸
+gap in A	A에 빈칸
+gap in B	B에 빈칸
+go for a walk	산책하기
+go to a museum	박물관 가기
+good morning	좋은 아침이에요
+grammar	문법
+grey	회색
+guessing	찍기
+guided	이끈 결과
+has no feelings	감정이 없다
+heads up	앞면
+health	건강
+healthy	건강함
+healthy, quiet	건강함, 조용함
+helpful style	도움이 되는 답
+hide, guess, check	가리고, 예측하고, 확인하기
+high note	높은 음
+high: many mistakes	높음: 실수가 많음
+horse	말
+how each cell is read	칸마다 읽는 방식
+how far it is from the root	뿌리에서 떨어진 거리
+how far to move	얼마나 옮길지
+how many links each page has	페이지마다 가진 링크 수
+how much comes in	들어오는 양
+how much is shown	보여 주는 양
+how much of it	얼마나 뺄지
+how much stays	남는 양
+how much the price swings in a year	가격이 1년 동안 출렁이는 정도
+how much to stretch	얼마나 늘릴지
+how often each label appears	레이블마다 나오는 횟수
+how the input is written to each cell	입력을 칸마다 쓰는 방식
+how well each text fits the picture	글마다 그림에 얼마나 맞는지
+how well they match	얼마나 잘 맞는지
+ice cream	아이스크림
+identity	일치도
+if size > 5 cm: apple	크기 > 5 cm이면: 사과
+ill	아픔
+ill, found	아픔, 찾음
+ill, missed	아픔, 놓침
+in	입력
+it	그것은
+it keeps what it knew	알던 것은 그대로 지닙니다
+item	항목
+its bar, counted from 0	들어갈 막대(0부터 셈)
+its inverse	역원
+its log odds	그 로그 오즈
+its slope there	그곳의 기울기
+its squared distance from the middle	가운데까지 거리의 제곱
+juice	주스
+kind	종류
+kind and short	친절하고 짧게
+king	왕
+know how to stop it	멈추는 법 알아 두기
+known distances from node {}	노드 {}에서 지금까지 아는 거리
+labels of the other words	다른 단어들의 이름표
+laptop	노트북
+large group	큰 집단
+large model	큰 모델
+learned numbers of the file	파일에 든 학습된 숫자
+left	왼쪽
+legal letters	법률 문서
+length of the reference	기준 서열의 길이
+letter	글자
+letters of all placed reads	놓인 모든 리드의 글자 수
+letters on half a page	반 페이지의 글자
+letters that agree	맞는 글자
+letters that are G or C	G나 C인 글자
+level edges	가로 가장자리
+licence	라이선스
+likely	그럴듯함
+likely, but not true	그럴듯하지만 사실은 아님
+links of each neighbour	이웃마다의 연결 수
+links of this node	이 노드의 연결 수
+log odds against the letter that is there	원래 글자에 대한 로그 오즈
+look-alikes	닮은 것끼리
+loss {}	손실 {}
+loud	시끄러움
+low note	낮은 음
+low: few mistakes	낮음: 실수가 적음
+lowest	가장 낮은 곳
+made for	쓰임새
+man	남자
+mass over charge of every peak	봉우리마다의 질량 대 전하비
+mat	매트
+mean {}	평균 {}
+mean {}, spread {}	평균 {}, 퍼짐 {}
+medical notes	의료 기록
+memory	기억
+model A	모델 A
+model B	모델 B
+moon	달
+moves between programs	여러 프로그램 사이를 오감
+moves for {} disks	원판 {}개일 때의 이동 횟수
+my secret letter	나의 비밀 편지
+needs permission	허가 필요
+never gets tired	지치지 않는다
+new points	새로운 점
+noise × {}	노이즈 × {}
+number i of every value	모든 값의 i번째 숫자
+numbers only, safe to open	숫자만 있어 열어도 안전함
+one	하나
+one block = 5 GB	블록 하나 = 5 GB
+one detector's weights	탐지기 하나의 가중치
+one example	예시 하나
+one expert's row of the router	라우터에서 전문가 하나의 행
+one file, ready for your computer	파일 하나, 내 컴퓨터에서 바로 실행
+one gate's weights	게이트 하나의 가중치
+one less than each prime, multiplied	각 소수에서 1을 뺀 수의 곱
+one match per pair of facts	짝마다 어울리는 정도
+one number of every token's value	토큰마다 가진 값의 숫자 하나
+one number per fact	사실마다 숫자 하나씩
+one point	한 점
+one row of the correlation table	상관관계 표의 한 행
+one row per head	헤드마다 한 행
+one row per node	노드마다 한 행
+one row per word	단어마다 한 행
+one score per place	자리마다 점수 하나
+one score per sound token	소리 토큰마다 점수 하나
+one shift per map	맵마다 옮기는 값 하나
+one step closer to plain noise	순수한 노이즈에 한 걸음 더 가까이
+one step earlier	한 단계 전
+one stretch per map	맵마다 늘리는 값 하나
+one sum per output	출력마다의 합
+one token's pattern	토큰 하나의 패턴
+one value per line	줄마다 값 하나
+one value per memory cell	기억 칸마다 값 하나
+online	온라인
+operations counted	센 연산
+operations per unit of growth	증가 단위당 연산 수
+or: the small demo	또는: 작은 데모
+orange	주황
+others	그 밖
+otherwise: cherry	아니면: 체리
+our step	우리의 걸음
+out	출력
+out of	전체 수
+pair the two letters	두 글자 짝짓기
+pairs in the wrong order	순서가 틀린 쌍
+part	부분
+passwords	비밀번호
+past	과거
+people in a city	한 도시의 사람
+people in the circle	원 안의 사람 수
+people on Earth, about	지구의 인구(대략)
+person and item side by side	사람과 항목을 나란히
+picture × {}	그림 × {}
+pitch	음높이
+pixels in a photo	사진 한 장의 픽셀
+places left	남은 자리
+places where a word can start	단어가 시작할 수 있는 자리
+point {}	점 {}
+points inside	안쪽 점
+precision	정밀도
+price	가격
+protein	단백질
+quality	품질
+queen	여왕
+question + this page	질문 + 이 페이지
+question of “it”	“그것은”의 질문
+question {}	질문 {}
+rain under 50%?	비 올 확률 50% 미만?
+read the result	결과 읽기
+read “{}”, then “{}”	“{}”을(를) 읽고 “{}”을(를) 읽음
+reading “{}”	“{}” 읽는 중
+recall	재현율
+relative height, percent	상대 높이(퍼센트)
+repeat	반복하기
+return now	지금의 리턴
+return so far	지금까지의 리턴
+reward of this step	이 단계의 보상
+richer	더 풍부함
+right	오른쪽
+right answers	맞은 답
+rise per unit	한 단위당 상승
+rises	뜬다
+romance	로맨스
+roof	지붕
+rooms	방 수
+row {} after	뺀 뒤 {}행
+row {} before	빼기 전 {}행
+row {} of the position table	위치 표의 {}행
+row {} of the token table	토큰 표의 {}행
+row {}, taken away	빼는 {}행
+runs	달린다
+runs on this computer	이 컴퓨터에서 실행 가능
+safetensors is simple and safe. GGUF is made for running on your own computer.	safetensors는 단순하고 안전합니다. GGUF는 내 컴퓨터에서 실행하려고 만든 형식입니다.
+same kind of word	같은 종류의 단어
+say that you use it	AI를 썼다고 말하기
+score of each action	행동마다의 점수
+score of each class	클래스마다의 점수
+score of each expert	전문가마다의 점수
+score of each token	토큰마다의 점수
+score of the alarm	경보 점수
+score of the test	검사 점수
+score {}	점수 {}
+scores after temperature	온도를 적용한 점수
+secrets	비밀
+sell a product with it	이것으로 만든 제품 팔기
+sequences seen before	앞에서 이미 나온 서열
+seven	일곱
+shapes	모양
+share of attention	주의의 몫
+share of the blame	책임의 몫
+shares that add up to 100%	더하면 100%가 되는 몫
+shines	빛난다
+silence	조용함
+silent	조용함
+simple	단순함
+size m²	크기 m²
+sleeps	잔다
+slept	잤다
+slope {}	기울기 {}
+slowly	천천히
+small group	작은 집단
+small model	작은 모델
+small network: think	작은 신경망: 생각하기
+small ones that learn	배우는 작은 가중치
+sofa	소파
+someone else's computer	다른 사람의 컴퓨터
+sound picture	소리 그림
+soup	수프
+spread kept	남은 퍼짐
+spread {}	퍼짐 {}
+stars in our galaxy, about	우리 은하의 별(대략)
+stay at home	집에 있기
+step size: how strongly this token counts	단계 크기: 이 토큰을 얼마나 강하게 반영할지
+steps on average	평균 단계 수
+stop	종결
+styles	문체
+sum	합
+sum of sums: still one straight line	합의 합: 여전히 직선 하나
+sum over the neighbours	이웃들의 합
+sunburn	햇볕에 탄 피부
+tables of numbers	숫자 표
+tails	뒷면
+take noise away	노이즈 걷어 내기
+target: what we guess	목표: 맞힐 것
+tea	차
+tested on	시험한 것
+the	그
+the answer with the prompt	프롬프트가 있을 때의 답
+the answer without it	프롬프트가 없을 때의 답
+the array	배열
+the array now	지금의 배열
+the attention on each past item	지난 항목마다의 어텐션
+the average	평균
+the average style	평균 스타일
+the best scores	가장 좋은 점수들
+the best sum ending here	여기서 끝나는 최대 합
+the best sum ending one place earlier	한 자리 앞에서 끝나는 최대 합
+the better guess	더 나은 예측
+the branches on the way	지나는 가지들
+the bytes now	지금의 바이트
+the cell itself, one step earlier	한 단계 전의 이 칸
+the cell now	지금의 칸
+the cells' memory now	지금 칸들의 기억
+the centre	중심
+the chance of a contact	접촉할 확률
+the chance of each candidate	후보마다의 확률
+the chance of each label	레이블마다의 확률
+the chance of each letter	글자마다의 확률
+the chance of each one	하나하나의 확률
+the chance of each value	값마다의 확률
+the chance that it is wrong	틀렸을 확률
+the chance that this is the end	여기가 끝일 확률
+the cheapest price	가장 싼 비용
+the chosen values	고른 값
+the coefficients	계수들
+the corner	모퉁이
+the correction	보정값
+the correlation	상관관계
+the cosine at this speed	이 속도의 코사인
+the count	세는 수
+the count of the curve	곡선의 횟수
+the covariance	공분산
+the crossed values	교차한 값
+the decoder's final state	디코더의 마지막 상태
+the deep part	깊은 부분
+the depth of every node	노드마다의 깊이
+the difference	차이
+the direction the network says to move	네트워크가 가라고 하는 방향
+the direction, of length one	방향, 길이 1
+the distance	거리
+the distance in swings	출렁임 단위의 거리
+the distance in ångström	거리(옹스트롬)
+the distance known one step earlier	한 단계 전에 알던 거리
+the distance to each example	예시마다의 거리
+the distance to node {}	노드 {}까지의 거리
+the distances now	지금의 거리
+the edge from {} to {}	{}에서 {}(으)로 가는 간선
+the eight neighbours, one step earlier	한 단계 전의 여덟 이웃
+the entries of this row	이 행의 항목
+the estimate	추정값
+the examples	예시
+the filter of this result	이 결과를 낸 필터
+the finished column	완성된 열
+the finished list	완성된 목록
+the first 30 seconds	처음 30초
+the first half of what is sent	보내는 것의 앞쪽 절반
+the first point	첫 번째 점
+the first prime	첫 번째 소수
+the first secret	첫 번째 비밀
+the first sketch, one number per pitch	첫 밑그림, 음높이마다 숫자 하나
+the first values	처음 값
+the forecast	예측
+the four neighbours	네 이웃
+the gate's input	게이트의 입력
+the graph's new values	그래프의 새 값
+the growth rate	증가율
+the guess	예측
+the guess before	이전 예측
+the half that is moved	옮겨지는 절반
+the height	높이
+the height of every peak	봉우리마다의 높이
+the height of the curve there	그곳에서 곡선의 높이
+the helper table	보조 표
+the highest scores (logits)	가장 높은 점수들(로짓)
+the history as one vector	벡터 하나가 된 기록
+the input at step {}	{}단계의 입력
+the input of each channel, after a short window over the last tokens	채널마다의 입력, 최근 토큰 몇 개를 짧은 창으로 본 뒤의 값
+the interest rate	이자율
+the key of one earlier token, borrowed from an earlier layer	앞선 토큰 하나의 키, 앞 층에서 빌려 온 것
+the key of one earlier token, kept from when it was read	앞선 토큰 하나의 키, 읽었을 때 저장해 둔 것
+the key of this place	이 자리의 키
+the larger number	큰 수
+the largest: {}	가장 큰 값: {}
+the last digit	마지막 숫자
+the learned weights	학습된 가중치
+the left end	왼쪽 끝
+the left end and the width of a bar	왼쪽 끝과 막대의 너비
+the length of each line	선마다의 길이
+the length of the step	걸음의 길이
+the levels in your units	내 단위로 본 수준
+the levels on the model's scale	모델 눈금으로 본 수준
+the line of values	한 줄의 값
+the line reaches past r at “{}”: this is the next token	선은 “{}”에서 r을 넘어섭니다. 이것이 다음 토큰입니다
+the list after attention	어텐션 뒤의 목록
+the list after this layer	이 층 뒤의 목록
+the list, on one scale	같은 눈금으로 맞춘 목록
+the locked message	잠긴 메시지
+the log fold change	로그 배수 변화
+the loudness of each pitch	음높이마다의 소리 크기
+the maps this step made	이 단계가 만든 맵
+the memory after the step before	이전 단계 뒤의 기억
+the memory after this token	이 토큰 뒤의 기억
+the memory before this token	이 토큰 전의 기억
+the memory cells of one channel	한 채널의 기억 칸들
+the message again	되찾은 메시지
+the message as a number	숫자로 바꾼 메시지
+the messages: one row per neighbour	메시지: 이웃마다 한 행
+the middle	가운데
+the middle of the curve	곡선의 가운데
+the middle the network says	네트워크가 말하는 가운데
+the mix “it” takes in	“그것은”이 받아들이는 혼합
+the mixed maps	섞은 맵
+the model's answer	모델의 답
+the model's answer, one share per class	모델의 답, 클래스마다 하나의 몫
+the modulus	법(나누는 수)
+the neighbours together	이웃을 모두 합친 것
+the network's number	네트워크의 숫자
+the new centre	새 중심
+the new ranks	새 순위 점수
+the new value	새 값
+the next guess	다음 예측
+the next number	다음 수
+the next point	다음 점
+the node itself	노드 자신
+the node's new values	노드의 새 값
+the noise the network sees	네트워크가 보는 노이즈
+the noisy sample	노이즈 섞인 샘플
+the number	수
+the number found so far	지금까지 찾은 수
+the number whose root is wanted	제곱근을 구할 수
+the numbers in order	차례대로 놓은 수
+the numbers known so far	지금까지 아는 수
+the other node	다른 노드
+the other {} terms	나머지 항 {}개
+the pairs together	모든 짝을 합친 것
+the part of the input under the filter	필터 아래에 놓인 입력 부분
+the past on one scale	같은 눈금으로 본 과거
+the past values the model reads	모델이 읽는 과거의 값
+the pattern	패턴
+the picture as a vector	벡터가 된 그림
+the picture it expects behind the noise	노이즈 뒤에 있으리라 예상하는 그림
+the picture so far	지금까지의 그림
+the picture's colours	그림의 색
+the picture's pixels, from −1 (dark) to 1 (light)	그림의 픽셀, −1(어두움)에서 1(밝음)까지
+the place to look at	살펴볼 자리
+the point after this step	이 단계 뒤의 점
+the point so far	지금까지의 점
+the points of the group on this axis	이 축에서 본 무리의 점들
+the price now	지금 가격
+the price of each way	길마다의 비용
+the price of the left part, for each split	나누는 자리마다 왼쪽 부분의 비용
+the price of the right part, for each split	나누는 자리마다 오른쪽 부분의 비용
+the public base	공개된 밑
+the public key	공개 키
+the public number	공개된 수
+the public prime	공개된 소수
+the quality score	품질 점수
+the question of head {}	헤드 {}의 질문
+the question, marked with position {}	위치 {}이(가) 표시된 질문
+the radius of gyration, in ångström	회전 반경(옹스트롬)
+the random number	무작위 수
+the random number drawn	뽑힌 무작위 숫자
+the random start	무작위 시작값
+the ranks one step earlier	한 단계 전의 순위 점수
+the ratio	비율
+the receiver's clock	받는 쪽의 시계
+the receiver's clock now	받는 쪽의 지금 시계
+the remainder	나머지
+the remainder that was asked for	원하는 나머지
+the reset gate	리셋 게이트
+the right end	오른쪽 끝
+the row	이 행
+the row above	위쪽 행
+the row at length one	길이가 1이 된 행
+the row's values, as the model reads them	모델이 읽는 그대로의 행 값
+the rule	규칙
+the same direction, length 1	같은 방향, 길이 1
+the same direction, {} times as long	같은 방향, {}배 길이
+the same maps, on one scale	같은 맵, 같은 눈금으로
+the same number of each expert's answer	전문가마다 낸 답에서 같은 자리의 숫자
+the same values, standardised	같은 값, 표준화한 것
+the same, at one size	같은 값, 같은 크기로
+the same, on one scale	같은 값, 같은 눈금으로
+the sample for the next step	다음 단계에 쓸 샘플
+the scaled values	눈금을 맞춘 값
+the score	점수
+the score of each candidate	후보마다의 점수
+the score of the alignment	정렬 점수
+the score of the link	연결 점수
+the score of the two letters	두 글자의 점수
+the score of “{}”	“{}”의 점수
+the score written into the table	표에 적은 점수
+the scores	점수들
+the scores for a match, a mismatch and a gap	일치, 불일치, 빈칸의 점수
+the second prime	두 번째 소수
+the second secret	두 번째 비밀
+the secret key	비밀 키
+the service you chose in that tool	그 도구에서 선택한 서비스
+the service your command uses	명령이 사용하는 서비스
+the share	비율
+the share changed	바뀐 비율
+the share explained	설명한 비율
+the share of each label	레이블마다 차지하는 비율
+the share of each letter	글자마다의 몫
+the share of each neighbour	이웃마다의 몫
+the share of each piece of the past	과거 조각마다의 몫
+the share of each piece of the picture	그림 조각마다의 몫
+the share of each place	자리마다의 몫
+the share of each symbol	기호마다의 비율
+the share of the whole picture	그림 전체의 몫
+the shared key	함께 쓰는 키
+the signal	신호
+the similarity	유사도
+the similarity with "{}"	“{}”과(와)의 유사도
+the similarity with every text	글마다의 유사도
+the simple part	단순한 부분
+the sine at this speed	이 속도의 사인
+the size of the input, and the growth for it	입력의 크기와 그에 따른 증가량
+the sizes of the matrices	행렬의 크기
+the smaller maps	더 작아진 맵
+the smaller number	작은 수
+the standard deviation	표준 편차
+the steepness there	그곳의 가파른 정도
+the stored example	저장된 예시
+the strength of this frequency	이 주파수의 세기
+the stretch in the best direction	가장 좋은 방향으로 늘어난 정도
+the strike price	행사가
+the style	스타일
+the style that is used	실제로 쓰는 스타일
+the sum	합
+the sum of all but the last digit	마지막 숫자를 뺀 나머지의 합
+the sum of each row	행마다의 합
+the sum of its edge weights	간선 가중치의 합
+the sum of the trees	트리들의 합
+the sums the tree keeps	트리가 지닌 합
+the survivor's place among {}	{}명 중 살아남는 자리
+the survivor's place, counted from 0	살아남는 자리(0부터 셈)
+the table's row for this word	표에서 이 단어의 행
+the text under the pattern	패턴 아래의 글
+the three cells already filled in	이미 채운 세 칸
+the three offers	세 가지 후보
+the time written on the message	메시지에 적힌 시각
+the token's running list of numbers	토큰이 지니고 가는 숫자 목록
+the tool's own choice	도구가 고른 모델
+the total ion current	총 이온 전류
+the total length	전체 길이
+the two averages	두 평균
+the two spreads	두 퍼짐
+the two together	둘을 합친 것
+the usual level	보통 수준
+the usual rating	보통 평점
+the usual size	보통 크기
+the usual spread, squared	보통 퍼짐의 제곱
+the usual value	보통 값
+the value estimate, {} in the run	가치 추정, 실행에서는 {}
+the value held in hand	손에 들고 있는 값
+the value now	지금 값
+the value of every cell	모든 칸의 값
+the value of every node	모든 노드의 값
+the value one step later	한 걸음 뒤의 값
+the value so far	지금까지의 값
+the value used here	여기서 쓰는 값
+the value with this coefficient	이 계수까지 넣은 값
+the values	값들
+the values added so far	지금까지 더한 값
+the values after the curve	곡선을 지난 값
+the values in the table	표 안의 값
+the values in the window	창 안의 값
+the values it holds now	지금 가지고 있는 값
+the values of the column	열의 값들
+the values taken over	가져간 값
+the values, on one scale	같은 눈금으로 맞춘 값
+the variance	분산
+the vector of this word	이 단어의 벡터
+the vectors of all facts, side by side	모든 사실의 벡터를 나란히
+the wanted value	찾는 값
+the weighed attention	가중한 어텐션
+the weight of each edge	간선마다의 가중치
+the weight of each label	레이블마다의 가중치
+the weighted average	가중 평균
+the weights of this class	이 클래스의 가중치
+the weights of this output	이 출력의 가중치
+the weights on the input	입력에 곱하는 가중치
+the weights on the memory	기억에 곱하는 가중치
+the winning place	뽑힌 자리
+the word	단어
+the word before	바로 앞 단어
+their average	평균
+their codes	그 수의 부호
+they are equal	서로 같음
+they differ	서로 다름
+think	생각하기
+this cell's counts, its strongest genes	이 세포의 횟수, 가장 강한 유전자들
+this condition's divisor	이 조건의 나누는 수
+this far or further by luck: {}	운만으로 이만큼 이상 벗어날 확률: {}
+this item's popularity	이 항목의 인기
+this node	이 노드
+this person's habit	이 사람의 습관
+this row	이번 행
+this row, filled	다 채운 이번 행
+this row, for the letter "{}"	글자 “{}”의 이번 행
+this step in every future, in order	모든 미래의 이 단계, 순서대로
+time	시간
+times as likely as the letter that is there	원래 글자보다 몇 배 그럴듯한지
+times it was counted	센 횟수
+times more than by chance	우연보다 몇 배 많은지
+tokens a chat model read	채팅 모델이 읽은 토큰
+tonight	오늘 밤
+too big for this computer	이 컴퓨터에는 너무 큼
+too flexible	너무 유연함
+too simple	너무 단순함
+total of {} dice	주사위 {}개의 합
+total {}	합계 {}
+training	학습
+trait by trait	특성별 결과
+tree {}	트리 {}
+true	사실
+truth	정답
+unhelpful style	도움이 안 되는 답
+uphill	오르막
+upright edges	세로 가장자리
+use a tool	도구 쓰기
+use it at home	집에서 쓰기
+validation	검증
+wants nothing	바라는 것이 없다
+was tired	피곤했다
+wave	물결
+weight of each chosen expert	선택된 전문가마다의 가중치
+weight of each chosen expert, rescaled among them	선택된 전문가마다의 가중치, 그들끼리 다시 맞춘 값
+weight of each expert	전문가마다의 가중치
+weights	가중치
+weights of a chat model	채팅 모델의 가중치
+weights of a phone model	휴대폰용 모델의 가중치
+weights of a small model	작은 모델의 가중치
+what attention adds	어텐션이 더하는 것
+what attention adds, times {}	어텐션이 더하는 것 × {}
+what comes in	들어오는 것
+what comes out	나오는 것
+what each channel gives	채널마다 내놓는 것
+what each column is multiplied by	열마다 곱하는 값
+what each detector says	탐지기마다 하는 말
+what each layer's attention (a) and feed-forward (y) added	층마다 어텐션(a)과 피드포워드(y)가 더한 것
+what head {} found	헤드 {}이(가) 찾은 것
+what is known about node {}	노드 {}에 대해 아는 것
+what is left over	나머지
+what is sent	보내는 것
+what is taken away in each column	열마다 빼는 값
+what the agent does	에이전트가 하는 행동
+what the agent sees now	에이전트가 지금 보는 것
+what the clusters and the map are made from	클러스터와 지도를 만드는 재료
+what the experts add	전문가들이 더하는 것
+what the feed-forward adds	피드포워드가 더하는 것
+what the feed-forward adds, times {}	피드포워드가 더하는 것 × {}
+what the layer passes on	층이 넘겨주는 것
+what the layer's memory adds	층의 기억이 더하는 것
+what the model learned about this person	모델이 이 사람에 대해 배운 것
+what the model learned about {}	모델이 {}에 대해 배운 것
+what the network says	네트워크의 답
+what this head brings back	이 헤드가 가져온 것
+what this head is looking for	이 헤드가 찾는 것
+what this tree says	이 트리의 의견
+what was added	더해진 것
+what was received	받은 것
+where it ends	구간의 끝
+where the polynomial is evaluated	다항식을 계산하는 지점
+where the stretch starts	구간의 시작
+where the stretch starts and ends	구간의 시작과 끝
+who is it?	누구일까?
+whole times it fits	온전히 들어가는 횟수
+with your words	내 말과 함께
+without + {} × (with − without)	없이 + {} × (함께 − 없이)
+without words	내 말 없이
+woman	여자
+words	단어
+words in a small book	얇은 책의 단어
+works fast	빠르게 일한다
+workstation	워크스테이션
+written down: "{}"	적은 것: “{}”
+written token {} of {}	쓴 토큰 {} / {}
+wrong pairs that start here	여기서 시작하는 틀린 쌍
+y = {} · x² + {}; at x = 1 it is {}	y = {} · x² + {}; x = 1일 때 {}
+years left	남은 햇수
+you	나
+your computer	내 컴퓨터
+your tone	나의 말투
+{} GB, about {} GB with room to talk	{} GB, 대화할 자리까지 약 {} GB
+{} and the residue closest to it	{}과(와) 가장 가까운 잔기
+{} answers given, {} wrong	답 {}개, 틀린 답 {}개
+{} became {}: how sure is that?	{} → {}: 얼마나 확실할까?
+{} bends, average gap {}	꺾임 {}개, 평균 차이 {}
+{} beside {}	{}과(와) {} 나란히
+{} bits: {} marks	{}비트: 눈금 {}개
+{} could not answer.	{}이(가) 답하지 못했습니다.
+{} did not answer in time, so it was stopped.	{}이(가) 제시간에 답하지 않아 중단했습니다.
+{} ended without an answer.	{}이(가) 답 없이 끝났습니다.
+{} equals {}	{}과(와) {}이(가) 같습니다
+{} goes into {} {} times	{2} 안에 {1}이(가) {3}번 들어갑니다
+{} groups, average distance {}	무리 {}개, 평균 거리 {}
+{} heads, {} tails	앞면 {}번, 뒷면 {}번
+{} is larger than {}	{}이(가) {}보다 큽니다
+{} is not signed in. Open a terminal once and sign in there, then try again.	{}에 로그인되어 있지 않습니다. 터미널을 한 번 열어 로그인한 뒤 다시 시도하세요.
+{} is not signed in. Open a terminal once, run “{}” and sign in, then try again.	{}에 로그인되어 있지 않습니다. 터미널을 한 번 열어 “{}”을(를) 실행하고 로그인한 뒤 다시 시도하세요.
+{} is on this computer now	{}이(가) 이제 이 컴퓨터에 있습니다
+{} is smaller than {}	{}이(가) {}보다 작습니다
+{} lands on “{}”	{} → “{}”에 떨어짐
+{} links apart	연결 {}개만큼 떨어짐
+{} maps of what the filters found	필터가 찾은 것을 담은 맵 {}개
+{} maps of {} × {}	{2} × {3} 크기의 맵 {1}개
+{} marks, average move {}	눈금 {}개, 평균 이동 {}
+{} m², {} rooms: {} thousand	{} m², 방 {}개: {}천
+{} numbers for {} waves	숫자 {}개로 물결 {}개를 나타냄
+{} numbers instead of {}	숫자 {}개 (원래 {}개)
+{} of 16 layers keep {}	16개 층 중 {}개로 {} 유지
+{} of the picture, {} of the noise	그림 {}, 노이즈 {}
+{} of {} bits are different from the step before. A good cipher or hash changes about half.	비트 {2}개 중 {1}개가 이전 단계와 다릅니다. 좋은 암호나 해시는 절반쯤 바꿉니다.
+{} of {} dots have heard the news	점 {2}개 중 {1}개가 소식을 들었습니다
+{} of {} lessons done	레슨 {2}개 중 {1}개 완료
+{} of {} letters match: {}	{2}글자 중 {1}글자 일치: {3}
+{} of {} of these licences allow it	이 라이선스 {2}개 중 {1}개가 허용합니다
+{} of {} places light up	{2}곳 중 {1}곳이 밝아짐
+{} of {} right	{2}개 중 {1}개 맞음
+{} of {} shown	{2}개 중 {1}개 표시
+{} of {} vote yes	{2}표 중 {1}표가 예
+{} older tokens are outside this layer's window: their score is −∞, they get no share.	더 오래된 토큰 {}개는 이 층의 창 밖에 있습니다. 점수가 −∞이므로 몫을 받지 못합니다.
+{} operations	연산 {}개
+{} pairs are still in the wrong order	순서가 틀린 쌍이 아직 {}개 있습니다
+{} parameters: weights and biases	파라미터 {}개: 가중치와 편향
+{} parts, {} words	조각 {}개, 단어 {}개
+{} pieces now, {} letters before	이제 조각 {}개, 이전에는 글자 {}개
+{} questions	문제 {}개
+{} rows, {} columns	{}행 {}열
+{} samples become {} columns	샘플 {}개가 {}열이 됩니다
+{} say {}, {} say {}	{}표는 {}, {}표는 {}
+{} seconds to watch each token	토큰마다 {}초 동안 볼 수 있습니다
+{} sequences, {} letters	서열 {}개, 글자 {}개
+{} steps on the ruler, average error {}	자의 눈금 {}개, 평균 오차 {}
+{} throws	{}번 던짐
+{} was not found on this computer. Install it, then press “Look again”, or pick another way to connect.	이 컴퓨터에서 {}을(를) 찾지 못했습니다. 설치한 뒤 “다시 찾기”를 누르거나 다른 연결 방법을 고르세요.
+{} waves, average gap to the square {}	파동 {}개, 네모와의 평균 차이 {}
+{} words fit	단어 {}개 일치
+{} zeros	0이 {}개
+{} · click to see where it comes from	{} · 클릭하면 어디서 왔는지 볼 수 있습니다
+{} · head {}	{} · 헤드 {}
+{} · step {} of {}	{} · 단계 {} / {}
+{}, length in characters	{}, 글자 수
+{}, length of the list	{}, 목록의 길이
+× 2 bytes each	× 2바이트씩
+“Dog bites man” or “man bites dog”: what differs?	“개가 사람을 문다”와 “사람이 개를 문다”는 무엇이 다를까요?
+“The cat …”	“고양이가 …”
+“a cat on a chair”	“의자 위의 고양이”
+“everyone is healthy”: 99 of 100 right	“모두 건강합니다”: 100명 중 99명 맞음
+“{}” is not a model name.	“{}”은(는) 모델 이름이 아닙니다.
+“{}” is the likeliest	“{}”이(가) 가장 유력합니다
+“{}” looks most at “{}”: {}	“{}”이(가) 가장 많이 보는 단어 “{}”: {}
+“{}” was drawn	“{}”이(가) 뽑혔습니다
+“{}”: {} · bits of surprise: {}	“{}”: {} · 놀람 비트: {}
+⌘O open a model · ⌘K search everything · ⇧⌘A Simple/Advanced · ⌘\ toggle split view · ⌘1–9 jump to a view · ⌘J show or hide the assistant	⌘O 모델 열기 · ⌘K 전체 검색 · ⇧⌘A 간편/고급 · ⌘\ 분할 보기 전환 · ⌘1–9 보기로 이동 · ⌘J 어시스턴트 표시/숨기기
+✓ Works	✓ 작동함

@@ -673,7 +673,7 @@ impl View for Edit {
             self.act(ctx, "open_in_canvas", &Json::object());
         }
         let Some(_engine) = need_engine(ui, ctx, body) else { return };
-        if let Some(k) = super::segmented(ui, Rect::new(body.x, body.y, body.w, 30.0), &KINDS, self.kind) {
+        if let Some(k) = crate::components::segmented_strip(ui, "edit-kinds", Rect::new(body.x, body.y, body.w, 30.0), &KINDS, self.kind) {
             self.kind = k;
         }
         let form = Rect::new(body.x, body.y + 40.0, body.w, 78.0);

@@ -32,6 +32,21 @@ pub fn segmented_fit(ui: &mut Ui, r: Rect, options: &[&'static str], chosen: usi
     ui.segmented(r, &words, chosen)
 }
 
+/// `segmented` for a row that may be narrower than its words: it then scrolls sideways.
+pub fn segmented_strip(ui: &mut Ui, wid: &str, r: Rect, options: &[&'static str], chosen: usize) -> Option<usize> {
+    let need = segmented_width(ui, options);
+    if need <= r.w {
+        return segmented(ui, r, options, chosen);
+    }
+    let page = ui.theme.page;
+    let mut hit = None;
+    super::hstrip(ui, id(wid), r, need, page, |ui, view, scroll| {
+        let row = ui.at(view, -scroll, need, view.y, view.h);
+        hit = segmented(ui, row, options, chosen);
+    });
+    hit
+}
+
 /// "Layer N" and a slider over `count` layers, bound to the shared layer (`fallback` when none is
 /// chosen yet). Returns the layer shown.
 pub fn layer_slider(ui: &mut Ui, r: Rect, wid: &str, ws: &mut Workspace, count: usize, fallback: usize) -> usize {

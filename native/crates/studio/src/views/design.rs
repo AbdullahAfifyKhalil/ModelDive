@@ -829,7 +829,7 @@ impl DesignView {
     fn draw_design(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
         let t = ui.theme.clone();
         let accent = design_tab_color(0, t.dark);
-        let lw = (r.w * 0.51).clamp(290.0, (r.w - 260.0).max(260.0)).min(r.w);
+        let lw = (r.w * 0.51).max(290.0).min((r.w - 260.0).max(260.0)).min(r.w);
         let left = ui.at(r, 0.0, (lw - 8.0).max(200.0), r.y, r.h);
         let right = ui.at(r, lw + 8.0, (r.w - lw - 8.0).max(180.0), r.y, r.h);
         if !self.advanced {

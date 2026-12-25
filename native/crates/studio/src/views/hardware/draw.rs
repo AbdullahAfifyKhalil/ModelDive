@@ -1835,7 +1835,7 @@ impl View for Hardware {
             let (table_card, side_card) = if stacked {
                 (Rect::new(r.x, y, r.w, left_h), Rect::new(r.x, y + left_h + 12.0, r.w, 240.0))
             } else {
-                let lw = (r.w * 0.58 - 6.0).clamp(340.0, r.w - 250.0);
+                let lw = (r.w * 0.58 - 6.0).max(340.0).min(r.w - 250.0);
                 let rw = (r.w - lw - 12.0).max(240.0);
                 (ui.at(r, 0.0, lw, y, left_h), ui.at(r, lw + 12.0, rw, y, right_h))
             };

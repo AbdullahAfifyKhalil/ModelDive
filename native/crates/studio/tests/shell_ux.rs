@@ -19,6 +19,8 @@ fn init_env() {
         let _ = std::fs::create_dir_all(&dir);
         std::env::set_var("MODELDIVE_SETTINGS_DIR", &dir);
         std::env::set_var("MODELDIVE_FIRST_RUN", "0");
+        // This test is about the shell at its full width; the panel has its own tests.
+        std::env::set_var("MODELDIVE_ASSISTANT", "0");
         std::env::set_var("MODELDIVE_TUTORIAL_SKETCH", "1");
     });
 }

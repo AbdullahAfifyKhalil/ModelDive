@@ -14,6 +14,8 @@ fn views_expose_a_walkable_accessibility_tree() {
     let _ = std::fs::create_dir_all(&dir);
     std::env::set_var("MODELDIVE_SETTINGS_DIR", &dir);
     std::env::set_var("MODELDIVE_FIRST_RUN", "0");
+    // The assistant's list of tools must not depend on (or change while reading) this computer.
+    std::env::set_var("MODELDIVE_CLI_DIRS", &dir);
     let model = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/tiny_lm");
     let mut st = modeldive_studio::Studio::new(Some(model.into()));
     let started = Instant::now();

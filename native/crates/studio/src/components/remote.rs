@@ -17,7 +17,7 @@ pub fn run_choice(ui: &mut Ui, ctx: &mut Ctx, r: Rect) -> bool {
     if rm.mode == RunMode::Stream {
         return false;
     }
-    super::states::page_ask(ui, r);
+    super::states::page_ask_beside(ui, r, 640.0);
     let t = ui.theme.clone();
     let need = crate::views::hardware::job_need(m).max(rm.total);
     let free = modeldive_ui::sys::memory_available().unwrap_or(0);

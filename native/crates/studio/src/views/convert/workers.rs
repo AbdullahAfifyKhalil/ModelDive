@@ -157,7 +157,7 @@ impl Convert {
         let t = ui.theme.clone();
         let accent = convert_tab_color(0, t.dark);
         let ok_col = if t.dark { Color::hex(0x34d399) } else { Color::hex(0x059669) };
-        let lw = (r.w * 0.45).clamp(320.0, (r.w - 300.0).max(300.0)).min(r.w);
+        let lw = (r.w * 0.45).max(320.0).min((r.w - 300.0).max(300.0)).min(r.w);
         let left = ui.at(r, 0.0, (lw - 8.0).max(240.0), r.y, r.h);
         let right = ui.at(r, lw + 8.0, (r.w - lw - 8.0).max(220.0), r.y, r.h);
 
@@ -987,7 +987,7 @@ impl Convert {
         }
 
         // Idle Fidelity Interface: 2-column setup + visual KL distribution diagram & metric guide.
-        let lw = (r.w * 0.45).clamp(310.0, (r.w - 290.0).max(290.0)).min(r.w);
+        let lw = (r.w * 0.45).max(310.0).min((r.w - 290.0).max(290.0)).min(r.w);
         let left = ui.at(r, 0.0, (lw - 8.0).max(240.0), r.y, r.h);
         let right = ui.at(r, lw + 8.0, (r.w - lw - 8.0).max(220.0), r.y, r.h);
 
@@ -1172,7 +1172,7 @@ impl Convert {
         let t = ui.theme.clone();
         let accent = convert_tab_color(3, t.dark);
         let arrow = if ui.state.rtl { "←" } else { "→" };
-        let lw = (r.w * 0.48).clamp(320.0, (r.w - 280.0).max(280.0)).min(r.w);
+        let lw = (r.w * 0.48).max(320.0).min((r.w - 280.0).max(280.0)).min(r.w);
         let left = ui.at(r, 0.0, (lw - 8.0).max(240.0), r.y, r.h);
         let right = ui.at(r, lw + 8.0, (r.w - lw - 8.0).max(220.0), r.y, r.h);
 
@@ -1357,7 +1357,7 @@ impl Convert {
         let t = ui.theme.clone();
         let accent = convert_tab_color(4, t.dark);
         let arrow = if ui.state.rtl { "←" } else { "→" };
-        let lw = (r.w * 0.48).clamp(320.0, (r.w - 280.0).max(280.0)).min(r.w);
+        let lw = (r.w * 0.48).max(320.0).min((r.w - 280.0).max(280.0)).min(r.w);
         let left = ui.at(r, 0.0, (lw - 8.0).max(240.0), r.y, r.h);
         let right = ui.at(r, lw + 8.0, (r.w - lw - 8.0).max(220.0), r.y, r.h);
 
@@ -1476,7 +1476,7 @@ impl Convert {
         let t = ui.theme.clone();
         let accent = convert_tab_color(5, t.dark);
         let arrow = if ui.state.rtl { "←" } else { "→" };
-        let lw = (r.w * 0.48).clamp(320.0, (r.w - 280.0).max(280.0)).min(r.w);
+        let lw = (r.w * 0.48).max(320.0).min((r.w - 280.0).max(280.0)).min(r.w);
         let left = ui.at(r, 0.0, (lw - 8.0).max(240.0), r.y, r.h);
         let right = ui.at(r, lw + 8.0, (r.w - lw - 8.0).max(220.0), r.y, r.h);
 

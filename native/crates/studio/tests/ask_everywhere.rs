@@ -11,6 +11,8 @@ fn every_view_has_ask_ai() {
     let dir = std::env::temp_dir().join(format!("modeldive-ask-guard-{}", std::process::id()));
     let _ = std::fs::create_dir_all(&dir);
     std::env::set_var("MODELDIVE_SETTINGS_DIR", &dir);
+    // No looking for assistant tools on this computer: the picture stays the same everywhere.
+    std::env::set_var("MODELDIVE_CLI_DIRS", "/nonexistent");
     std::env::set_var("MODELDIVE_FIRST_RUN", "0");
     std::env::set_var("MODELDIVE_TUTORIAL_SKETCH", "1");
     let model = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/tiny_lm");

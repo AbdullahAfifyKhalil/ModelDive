@@ -73,7 +73,7 @@ pub fn error_retry(ui: &mut Ui, r: Rect, e: &str) -> bool {
 
 fn error_card(ui: &mut Ui, r: Rect, e: &str, retry: bool) -> bool {
     let t = ui.theme.clone();
-    page_ask(ui, r);
+    page_ask_beside(ui, r, 640.0);
     // The same height as before the Ask button (callers lay out below it).
     let card = ui.at(r, 0.0, r.w.min(640.0), r.y, if retry { 116.0 } else { 84.0 });
     let bar_x = if ui.state.rtl { card.right() - 2.5 } else { card.x };
@@ -93,7 +93,12 @@ fn error_card(ui: &mut Ui, r: Rect, e: &str, retry: bool) -> bool {
 /// The page's "Ask AI" for the states that fill a view (loading, empty, error): at the trailing
 /// end of the first row, when the card leaves room for it.
 pub fn page_ask(ui: &mut Ui, r: Rect) {
-    if r.w > 760.0 && !super::header::ask_drawn() {
+    page_ask_beside(ui, r, 380.0);
+}
+
+/// `page_ask` beside a card `card` wide: left out where the two would touch.
+pub fn page_ask_beside(ui: &mut Ui, r: Rect, card: f32) {
+    if r.w > card + 120.0 && !super::header::ask_drawn() {
         super::header::ask_chip(ui, Rect::new(r.x, r.y, r.w, 28.0));
     }
 }

@@ -477,3 +477,42 @@ impl Studio {
         }
     }
 }
+
+#[cfg(test)]
+mod tool_tests {
+    use super::*;
+
+    /// The tool that does what a palette command does, for the assistant and MCP. Written as a
+    /// whole `match`, so a new command does not compile until someone answers for it here.
+    fn tool(c: &Command) -> Option<&'static str> {
+        Some(match c {
+            // Views and their actions are in the catalog by themselves (`actions_audit`).
+            Command::View(_) | Command::Act(..) => "views.open",
+            Command::Plugin(..) => return None,
+            Command::Back => "history.back",
+            Command::Forward => "history.forward",
+            Command::Hub => "models.ready",
+            Command::Kaggle => "kaggle.open",
+            Command::AskAi | Command::AskView => "assistant.open",
+            Command::Tour | Command::Onboarding => "app.tour",
+            Command::TryDemo => "model.example",
+            Command::Film => "app.film",
+            // The window's own: what the user undoes, looks up or replaces stays in their hands.
+            Command::Undo | Command::Redo | Command::History | Command::ToggleLayout | Command::CheckUpdates | Command::OpenUpdate | Command::Import | Command::Export | Command::ReplayIntro => return None,
+        })
+    }
+
+    #[test]
+    fn every_command_has_its_tool() {
+        let studio = Studio::new(None);
+        let caps: Vec<String> = studio.capabilities().into_iter().map(|c| c.name).collect();
+        for (c, label, _) in studio.commands() {
+            if let Some(t) = tool(&c) {
+                assert!(caps.iter().any(|n| n == t), "{label}: the assistant and MCP have no {t}");
+            }
+        }
+        for t in ["models.ready", "models.use", "models.download", "learn.why", "app.film", "app.tour"] {
+            assert!(caps.iter().any(|n| n == t), "no {t}");
+        }
+    }
+}

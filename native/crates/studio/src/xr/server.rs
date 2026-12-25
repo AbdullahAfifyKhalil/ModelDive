@@ -69,6 +69,9 @@ pub fn headset_approved(name: &str) -> bool {
     match (it.next(), it.next(), it.next(), it.next()) {
         // A model this computer has opened before, by its place in the list (never by a path).
         (Some("model"), Some("reopen" | "example"), None, None) => true,
+        // One of the app's own checked models, by its name in that list (never another address).
+        (Some("models"), Some("start"), None, None) => true,
+        (Some("learn"), Some("equations"), None, None) => true,
         (Some("view"), Some("models"), Some(a), None) => matches!(a, "add" | "run" | "pause" | "stop" | "unload" | "place" | "status"),
         // The second row is round eight: what the rooms' consoles turn while you stand in them
         // (the text being tokenized, the sampling rules, the patch a picture is asked from, a
@@ -123,6 +126,8 @@ fn page_version() -> String {
 
 /// The page's words, in the app's language (`/strings.json`).
 pub const PAGE_STRINGS: &[&str] = &[
+    // Lessons, equations and the ready models.
+    mark("Start here"), mark("AI from zero, one small step at a time"), mark("The ideas behind what you see"), mark("Why?"), mark("Equations"), mark("What is being calculated now, with the real numbers"), mark("Run something first: its calculation appears here"), mark("Next lesson"), mark("Ready models"), mark("From Hugging Face, checked to run here"), mark("Mine"),
     mark("Connecting…"), mark("Reconnecting…"), mark("Connected"), mark("Not paired"), mark("Enter VR"), mark("Enter passthrough AR"), mark("View in your room"),
     mark("Pair this headset"), mark("Type the 6-digit code shown in ModelDive (Headset view), or scan its QR code."), mark("Pair"), mark("Paired"), mark("Pairing failed"),
     mark("The app said no"), mark("Could not start"), mark("This browser has no WebGL 2"), mark("This page is not a secure context: headsets need HTTPS (or the USB cable link) for VR."),
@@ -319,6 +324,11 @@ fn page_strings() -> Json {
     let mut s = Json::object();
     for &k in PAGE_STRINGS {
         s.insert(k, crate::lang::tr(k));
+    }
+    // The ready catalogue's own words (the page asks for the list in English).
+    for (purpose, e) in crate::ready::entries() {
+        s.insert(purpose, crate::lang::tr_dyn(purpose));
+        s.insert(e.what, crate::lang::tr_dyn(e.what));
     }
     obj! { "lang" => crate::lang::code(), "dir" => if crate::lang::rtl() { "rtl" } else { "ltr" }, "strings" => s }
 }
@@ -855,6 +865,22 @@ fn connection(stream: TcpStream, s: &Shared, tls: bool, door: &Door) {
             }
             ("GET", "/strings.json") => {
                 http::json(&mut conn, 200, &page_strings(), &sec);
+            }
+            // The course: words anyone may read, and pictures drawn for a paired headset.
+            ("GET", "/lessons.json") => {
+                http::json(&mut conn, 200, &super::lessons::list(), &sec);
+            }
+            ("GET", "/lesson.png") => {
+                if s.clients.authenticate(req.bearer()).is_err() {
+                    http::error(&mut conn, 401, "unauthorized", "pair this device first");
+                } else if let Some((png, hand, answer)) = super::lessons::picture(&super::lessons::Want::read(|k| req.param(k).map(String::from))) {
+                    let mut head = sec.to_vec();
+                    head.push(("X-Hand", hand.map(|v| v.to_string()).join(",")));
+                    head.push(("X-Answer", answer.map(|a| a.to_string()).unwrap_or_default()));
+                    http::respond(&mut conn, 200, "image/png", &head, &png);
+                } else {
+                    http::error(&mut conn, 404, "not_found", "no such lesson");
+                }
             }
             ("GET", "/health") => {
                 http::json(&mut conn, 200, &obj! { "status" => "ok", "protocol" => super::scene::PROTOCOL, "name" => s.host.as_str(), "https" => tls }, &sec);

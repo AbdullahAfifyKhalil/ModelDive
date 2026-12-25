@@ -649,6 +649,18 @@ impl EqFlow {
         (grid, strip)
     }
 
+    /// The card on stage, large, as it is at this moment: for a second renderer (the headset).
+    /// The window's own flow and camera stay as they were.
+    pub fn draw_still(&mut self, ui: &mut Ui, r: Rect, view: &str) {
+        let (near, slide, zoom) = (self.near, self.slide, self.zoom);
+        (self.near, self.slide, self.zoom) = (1.0, self.step as f32, Zoom::Step);
+        self.cards(ui, r, &Opts { view, knobs: Vec::new(), status: String::new(), live: false, action: "" });
+        (self.near, self.slide, self.zoom) = (near, slide, zoom);
+    }
+    pub fn at(&self) -> usize {
+        self.step.min(self.stages.len().saturating_sub(1))
+    }
+
     fn cards(&mut self, ui: &mut Ui, r: Rect, o: &Opts) {
         let t = ui.theme.clone();
         let near = ease(Ease::InOutCubic, self.near);

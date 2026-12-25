@@ -78,6 +78,11 @@ fn specs(views: &[ViewInfo]) -> Vec<App> {
         app(ActionSpec::new("assistant.open", "Open the assistant", "Show or hide the window's assistant panel; optionally put a question in its input (editable), attach the current view's context (what its \"Ask AI\" button does), and send it.")
             .bool("open", "Show (default) or hide the panel.").str("question", "A question to put in the input.").path("image", "Path to a local picture (PNG, JPEG, GIF, BMP or WebP) to attach.").bool("clear_images", "Remove pending attached pictures.").bool("about_view", "Attach the current view's context, as the view header's Ask AI does.").bool("send", "Send the question at once.").bool("stop", "Stop the answer being written, as the panel's Stop button does.").choice("confirm", "Answer the assistant's held tool calls (those that write files, use the network or change settings), as its Allow / Always / Deny buttons do.", &["allow", "always", "deny"])),
         app(ActionSpec::new("assistant.state", "Assistant state", "The assistant panel as the user sees it: open or not, its button's state (Closed, Open, Thinking, NeedsSetup), provider and model, suggested questions, the input and attachment, and the conversation with each tool call as a step.").read_only()),
+        app(ActionSpec::new("learn.why", "The idea behind a view", "The mathematics or idea a view rests on, as a short animated lesson (softmax, attention, gradient descent, probability…). Without an idea it lists the ideas behind the view and all there are; with one it opens that lesson over the window. For someone starting from zero, open the view Start here instead.").str("view", "View name (default: the current one).").str("idea", "Id of the idea to open, from the list.")),
+        app(ActionSpec::new("learn.equations", "The running equations as a picture", "What the current view is calculating, as formulas with the run's real numbers: the card on stage as a PNG (base64), its number and how many there are. step chooses another card. For the headset; in the window use the view's own equations action.").str("step", "Card number from 1, id, next or back.").bool("on", "Switch the view to its Equations first.")),
+        app(ActionSpec::new("models.start", "Start a ready model", "Open one of the models of the ready catalogue (models.ready) with its example, read over the network from Hugging Face. Any other model: models.use.").str("repo", "owner/name, as models.ready lists it.").req().long()),
+        app(ActionSpec::new("app.film", "Play the introduction film", "Play the 99-second narrated film that shows what ModelDive is, over the whole window (Escape ends it).")),
+        app(ActionSpec::new("app.tour", "Take the tour", "Start the guided tour of the window, or with setup=true the first-run setup (goal, language, look, and connecting an AI tool or key for the assistant).").bool("setup", "Open the setup instead of the tour.")),
         app(ActionSpec::new("app.theme", "Light or dark", "The app's theme: the choice (system, light or dark), the theme shown now, and its main colours. Pass appearance to change it; the window switches at once and the choice is kept.")
             .choice("appearance", "system, light or dark (leave out to only read).", &["system", "light", "dark"])),
         app(ActionSpec::new("settings.get", "Read settings", "The app's settings (appearance, threads, sampling defaults, language, API server…). Keys and tokens are never included.").read_only()),
@@ -514,6 +519,61 @@ pub fn call(st: &mut Studio, name: &str, args: &Json) -> Option<Result<Outcome, 
             let job = crate::jobs::Job::spawn(move |p| kaggle::open_spec(&spec, &|k, f| p.set(k, f.to_string())).map_err(|e| crate::remote::explain(&e))).named("API: Kaggle");
             Ok(Outcome::Pending(Box::new(KaggleDataWait { job, three_d })))
         })(),
+        "learn.why" => (|| {
+            let view = s(args, "view").filter(|v| !v.is_empty()).unwrap_or_else(|| st.current().to_string());
+            let Some(name) = st.views.iter().map(|v| v.name()).find(|n| n.eq_ignore_ascii_case(&view)) else {
+                return Err(CallError::new("not_found", format!("no view called {view}")));
+            };
+            let behind = crate::components::why::behind(name);
+            match s(args, "idea").filter(|i| !i.is_empty()) {
+                None => Ok(Outcome::Done(Value::json(obj! { "view" => name, "ideas" => Json::Array(behind.iter().map(|i| Json::from(*i)).collect()), "all" => Json::Array(crate::foundations::IDS.iter().map(|i| Json::from(*i)).collect()) }))),
+                Some(idea) if crate::foundations::IDS.contains(&idea.as_str()) => {
+                    crate::foundations::request(&idea, crate::foundations::Evidence { view: name.into(), ..Default::default() });
+                    Ok(Outcome::Done(Value::json(obj! { "opened" => idea })))
+                }
+                Some(idea) => Err(CallError::bad(format!("no idea called {idea}; call without one for the list"))),
+            }
+        })(),
+        "learn.equations" => (|| {
+            let view = st.current();
+            if s(args, "step").is_some() || args.get("on").and_then(Json::as_bool) == Some(true) {
+                st.act(view, "equations", args);
+            }
+            let flow = &mut st.ctx.eq.flow;
+            if flow.stages.is_empty() {
+                return Ok(Outcome::Done(Value::json(obj! { "count" => 0 })));
+            }
+            let (w, h, k) = (820.0, 500.0, 1.2);
+            let mut canvas = modeldive_ui::Canvas::new((w * k) as usize, (h * k) as usize, k);
+            let (mut text, mut state, theme, input) = (modeldive_ui::Text::new(), modeldive_ui::UiState::default(), modeldive_ui::Theme::dark(), modeldive_ui::Input { mouse: (-100.0, -100.0), ..Default::default() });
+            let at = flow.at();
+            {
+                let ui = &mut modeldive_ui::Ui { canvas: &mut canvas, text: &mut text, input: &input, theme: &theme, state: &mut state, blocked: None };
+                let r = modeldive_ui::canvas::Rect::new(0.0, 0.0, w, h);
+                ui.canvas.fill_rect(r, theme.page);
+                flow.draw_still(ui, r.inset(12.0), view);
+            }
+            let png = modeldive_ui::png::encode(&canvas.px, canvas.w, canvas.h);
+            done(obj! { "count" => flow.stages.len(), "step" => at + 1, "title" => flow.stages[at].title.clone(), "plain" => flow.stages[at].plain.clone(), "png" => modeldive_analysis::scan::base64(&png) })
+        })(),
+        "models.start" => (|| {
+            let repo = s(args, "repo").unwrap_or_default();
+            let Some(e) = crate::ready::find(&repo) else {
+                return Err(CallError::new("not_found", "that model is not in the ready catalogue (models.ready)"));
+            };
+            st.ctx.notice = None;
+            st.use_model(e.repo, false);
+            Ok(Outcome::Pending(Box::new(OpenWait { path: format!("hf://{}", e.repo) })))
+        })(),
+        "app.film" => {
+            crate::shell::film::request_play();
+            done(obj! { "playing" => true })
+        }
+        "app.tour" => {
+            let setup = args.get("setup").and_then(Json::as_bool).unwrap_or(false);
+            if setup { crate::shell::onboarding::request_open() } else { crate::shell::tour::request_open() }
+            done(obj! { "opened" => if setup { "setup" } else { "tour" } })
+        }
         "models.ready" => {
             let ram = modeldive_ui::sys::memory_installed().unwrap_or(0);
             let kept = crate::shell::ready_page::kept_in(&modeldive_core::remote::local_copy::hub_cache());

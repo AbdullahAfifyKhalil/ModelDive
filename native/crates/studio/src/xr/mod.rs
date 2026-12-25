@@ -20,6 +20,7 @@ pub mod halls;
 pub mod net_scene;
 pub mod hub;
 pub mod labels;
+pub mod lessons;
 pub mod links;
 pub mod qr;
 pub mod query;

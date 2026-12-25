@@ -939,10 +939,11 @@ fn system_prompt(snap: &Snapshot, settings: &Settings) -> String {
     let is_local = settings.provider().kind == ApiKind::Local;
     let mut s = String::from(
         "You are the assistant built into ModelDive, a desktop app for looking inside AI models: their files, architecture, weights, tokenizer, and what happens inside them while they run (logit lens, attention, attribution, expert routing, activation patching, steering, a live view of generation, benchmarks).\n\
-         Help the user understand the model that is open and what the app is showing. Be concrete and use numbers from the tools rather than guessing. When something would be clearer on screen, open the right view. Keep answers short and plain; explain jargon the first time you use it.\n",
+         Help the user understand the model that is open and what the app is showing. Be concrete and use numbers from the tools rather than guessing. When something would be clearer on screen, open the right view. Keep answers short and plain; explain jargon the first time you use it.\n\
+         Someone new to all this: the view \"Start here\" is a course from zero, and learn.why opens the short lesson behind any view. To show a calculation with its real numbers, use the Equations style of Live (or the equations action of the view).\n",
     );
     let tone = match settings.experience {
-        crate::settings::Experience::Beginner => "\n## Audience\nThe user is just starting their ML & AI journey. Use warm, plain everyday language and short visual analogies; avoid unexplained jargon, define terms like token, weight, attention, and probability gently the first time they appear, and suggest 1 simple next experiment they can click in ModelDive.\n",
+        crate::settings::Experience::Beginner => "\n## Audience\nThe user is just starting their ML & AI journey. Use warm, plain everyday language and short visual analogies; avoid unexplained jargon, define terms like token, weight, attention, and probability gently the first time they appear, and suggest 1 simple next experiment they can click in ModelDive, or the lesson of Start here that explains it.\n",
         crate::settings::Experience::Learner => "\n## Audience\nThe user is actively learning ML & AI. Balance intuitive explanations with concrete layer/token numbers from the model, and point them to visual views (Tokenizer, Live, Attention, Logit lens, Tutorial, Math) to build intuition.\n",
         crate::settings::Experience::Builder => "\n## Audience\nThe user builds apps with AI models. Keep answers crisp, practical, and focused on latency, memory, quantisation, prompting, and debugging.\n",
         crate::settings::Experience::Researcher => "\n## Audience\nThe user is an ML researcher. Be concise and technically precise; cite exact tensor shapes, layer/head indices, logit shifts, and mechanistic diagnostics.\n",
@@ -969,7 +970,7 @@ fn system_prompt(snap: &Snapshot, settings: &Settings) -> String {
             s.push_str("\nThe model's engine is not loaded yet, so tools that run the model will say so; the file and weight tools work.\n");
         }
     } else {
-        s.push_str("\nNo model is open yet. Suggest opening one (Open… in the top bar, or drop a file on the window).\n");
+        s.push_str("\nNo model is open yet. If the user has no file of their own, look in models.ready for one that does what they want and offer to start it with models.use (say its size first).\n");
     }
     if settings.assistant_tools {
         if is_local {

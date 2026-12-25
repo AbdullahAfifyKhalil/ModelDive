@@ -30,7 +30,7 @@ pub const CALL: &str = "tools_call";
 
 /// Capabilities outside views that are always sent: what is open, which views exist, opening
 /// them, and following jobs.
-const CORE: [&str; 14] = ["app.info", "model.open", "model.close", "model.current", "model.config", "model.family", "model.hardware", "views.list", "views.current", "views.explain", "views.context", "views.open", "workspace.get", "jobs.get"];
+const CORE: [&str; 17] = ["models.ready", "models.use", "learn.why", "app.info", "model.open", "model.close", "model.current", "model.config", "model.family", "model.hardware", "views.list", "views.current", "views.explain", "views.context", "views.open", "workspace.get", "jobs.get"];
 
 /// Is this capability part of the stable core?
 pub fn is_core(c: &Capability) -> bool {

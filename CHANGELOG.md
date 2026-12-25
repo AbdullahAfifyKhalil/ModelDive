@@ -7,6 +7,41 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### New to AI
+
+- **Start here**: a course from zero, for someone who has never heard of a token. Short animated lessons with a voice, something to move with your own hand in each, one question at the end, and a button that shows the same thing in the app for real.
+- **Why?**: beside every view, the ideas it rests on (softmax, attention, probability, gradient descent…), each a short lesson of its own that ends on the numbers you were looking at.
+- **An introduction film** of 99 seconds, narrated and drawn by the app itself; it plays once and can be played again from Home.
+- **A first setup in plain steps**, and pages that say what they are for: every page has an animated icon and a small moving picture.
+
+### Models from Hugging Face
+
+- **Ready models**: a catalogue by purpose (chat, translate, recognise a picture, read text aloud, predict from a table, proteins…), each entry checked against the Hub. One press on Use opens a model and starts it with an example, Download keeps it on the computer, and some run on Hugging Face's own service.
+- **Search as you type**, downloads that pause and go on, and what is already on this computer with its size.
+- PyTorch's older file layout, translation models that carry it, and table models (pickle, joblib, XGBoost, PMML) open straight from the Hub.
+
+### Equations
+
+- **Live has a new style, Equations**: what is being calculated now, as formulas with the run's real numbers, one card per operation, and any result traced back to its terms. For language, vision, speech, music, diffusion, graph, forecasting, recommendation and policy models, for classic models, and also for algorithms, dataset columns and biology.
+
+### Classic models
+
+- **Every scikit-learn estimator that predicts now runs** and matches scikit-learn's own numbers; Live shows the steps to the answer.
+
+### Assistant
+
+- **Use the AI tool you already have**: Claude Code, Codex, Gemini, Qwen, Cursor, OpenCode and others can answer in the assistant without a key. ModelDive asks before anything changes, as always. The panel is open from the start and shows how to connect.
+- The assistant and MCP know the new features: new capabilities `models.ready`, `models.use`, `models.start`, `models.download`, `learn.why`, `learn.equations`, `app.film` and `app.tour`. Current models and prices.
+
+### Headset
+
+- **Lessons inside the headset**: the whole course on a board in front of you; pull the sliders and answer with your beam.
+- **Ready models** and the **running equations** have their boards there too, and Why? opens the ideas behind the room you are in.
+
+### Updates
+
+- **One press on every system**: Debian and Ubuntu packages through the package manager, any other Linux without a password, portable Windows, and macOS outside the Applications folder. Packages for ARM Linux. (Anyone who installed the Debian package of 0.3.13 or older installs this version by hand once.)
+
 ## [0.3.13] - 2026-12-25
 
 ### Headset

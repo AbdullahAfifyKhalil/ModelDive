@@ -9,7 +9,7 @@ use modeldive_ui::{id, ButtonKind, Font, Key, Ui};
 use crate::components::table::{Column, Table, Value};
 use crate::components::{error, header_actions, pairs, segmented_fit, segmented_width, working};
 use crate::jobs::Job;
-use crate::lang::{mark, tr, tr_s, trf};
+use crate::lang::{tr, trf};
 use crate::{util, Ctx};
 
 const SORTS: [&str; 3] = ["Downloads", "Likes", "Trending"];
@@ -130,7 +130,6 @@ impl HubBrowser {
     }
 
     pub fn draw_with_escape(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect, allow_escape: bool) -> Option<Action> {
-        let t = ui.theme.clone();
         if allow_escape && ui.input.key(Key::Escape) {
             ui.state.focus = None;
             if self.page.is_some() { self.page = None } else { self.open = false }

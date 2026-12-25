@@ -267,7 +267,7 @@ fn a_lesson_draws_off_screen() {
     let (mut text, mut state, theme) = (Text::new(), UiState::default(), Theme::dark());
     let mut at = |l: &'static Lesson, step: usize, t: f32| {
         let mut canvas = Canvas::new(1280, 800, 2.0);
-        player::draw_still(&mut canvas, &mut text, &mut state, &theme, l, None, &player::Still { step, t, hand: l.hand, answer: None });
+        player::draw_still(&mut canvas, &mut text, &mut state, &theme, l, None, &mut player::Still { step, t, hand: l.hand, answer: None, input: Default::default() });
         canvas.px
     };
     for l in all() {

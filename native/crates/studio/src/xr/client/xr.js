@@ -1539,7 +1539,7 @@
     if (menu.length) {
       const q = menu[0];
       const nowM = performance.now();
-      const menuAnimating = !!(S.pendingCalls > 0 || (S.state && S.state.busy) || !S.connected || (S.menuFlash && nowM - S.menuFlash.at < 480) || shelfOn());
+      const menuAnimating = !!(S.pendingCalls > 0 || (S.state && S.state.busy) || !S.connected || (S.menuFlash && nowM - S.menuFlash.at < 480) || shelfOn()); boardTick();
       if (menuAnimating && nowM - (S.lastMenuPaint || 0) > 55) S.menuDirty = true;
       gl.uniformMatrix4fv(quadProg.u.uModel, false, M.ident());
       gl.uniform1i(quadProg.u.uBill, 0);
@@ -1910,6 +1910,8 @@
           ...[['label', 'Labels'], ['cluster', 'Clusters']].map(([by, name]) => [() => { viewCall('color', { by }); return T(name); }, '◐ ' + T(name), true]));
       }
       body.push([() => { recenterXR(); return T('Recentered in front of you'); }, '⌖ ' + T('Recenter'), true]);
+      if (viewAction('equations')) body.push([() => { openMaths(); return ' '; }, '∑ ' + T('Equations'), true]);
+      body.push([() => { openLearn(); return ' '; }, '✦ ' + T('Why?'), true]);
       body.push([() => { S.vtab = 'keys'; return T('Keyboard'); }, '⌨ ' + T('Prompt'), true]);
       body.push([() => { S.vtab = 'saved'; return T('Saved'); }, '▣ ' + T('Saved'), true]);
       body.push([() => { toggleLockModel(); return ar.lockModel ? T('Model locked in the room') : T('Model unlocked'); }, ar.lockModel ? '🔓 ' + T('Unlock model') : '🔒 ' + T('Lock model'), true]);
@@ -1975,7 +1977,7 @@
     c.strokeStyle = S.lightTheme ? 'rgba(15,23,42,0.14)' : 'rgba(86,204,255,0.95)'; c.lineWidth = 6; rr(2, 2, W - 4, H - 4, 30); c.stroke();
     c.textBaseline = 'middle';
     menuButtons = [];
-    const shelf = shelfOn(), { items, body, tab } = shelf ? { items: [], body: [], tab: 'pick' } : menuItems(); if (shelf) paintShelf(c, W, H, rr);
+    const board = S.vtab === 'learn' || S.vtab === 'maths', shelf = board || shelfOn(), { items, body, tab } = shelf ? { items: [], body: [], tab: 'pick' } : menuItems(); if (shelf) { if (board) paintBoard(c, W, H, rr); else paintShelf(c, W, H, rr); }
     const tabGap = 8, tabW = Math.floor((W - 40 - (items.length - 1) * tabGap) / items.length);
     items.forEach(([id, l], i) => {
       const x = 20 + i * (tabW + tabGap), r = [x, 20, tabW, 64];
@@ -2122,7 +2124,7 @@
       const fw = [-hm[8], 0, -hm[10]], fl = len(fw) || 1;
       const fx = fw[0] / fl, fz = fw[2] / fl;
       const rx = -fz, rz = fx;
-      const near = /hands/.test(S.inputs || ''), big = shelfOn(), D = near ? 0.52 : big ? 1.05 : 0.95, W2 = near ? (big ? 0.3 : 0.25) : big ? 0.56 : 0.4;
+      const near = /hands/.test(S.inputs || ''), big = boardOn(), D = near ? 0.52 : big ? 1.05 : 0.95, W2 = near ? (big ? 0.3 : 0.25) : big ? 0.56 : 0.4;
       const tilt = big ? 0.2 : 0.42;
       const st = Math.sin(tilt), ct = Math.cos(tilt);
       const c = [hm[12] + fx * D, Math.max(0.6, hm[13] - (near ? (big ? 0.2 : 0.26) : big ? 0.16 : 0.32)), hm[14] + fz * D];
@@ -4133,17 +4135,92 @@
     for (const [v] of PLACES) { const p = placeAt(v), a = [p[0] - o[0], 0, p[2] - o[2]], q = [d[0], 0, d[2]], l = len(q); if (l < 0.05) continue; const t = dot(a, q) / l / l, y = o[1] + d[1] * t, off = Math.hypot(a[0] - q[0] * t, a[2] - q[2] * t); if (t > 0 && t < near && off < 0.62 && y > -0.1 && y < 2.2) { near = t; best = v; } }
     return best && { place: best, t: near };
   }
+  // Start here: the app's lessons, drawn by the app and shown on this board; the beam works the
+  // sliders and the answers. The board also shows the running equations.
+  const learn = { data: null, at: null, step: 0, t: 0, was: 0, play: true, hand: null, answer: -1, img: null, busy: false, page: 0, chapter: -1, voice: null, said: '', last: 0, key: '', eq: { on: false, img: null, count: 0, step: 0, title: '' } }, PIC = [20, 98, 984, 600];
+  const boardOn = () => shelfOn() || S.vtab === 'learn' || S.vtab === 'maths';
+  function openBoard(tab) { S.vtab = tab; S.menuOpen = true; S.menuFixed = false; menuPose = null; S.menuDirty = true; }
+  function shutBoard() { hush(); S.menuOpen = false; S.vtab = 'quick'; learn.at = null; return ' '; }
+  function openLearn() { learn.at = null; learn.page = 0; learn.chapter = -1; fetchLessons(); openBoard('learn'); }
+  function openMaths() { learn.eq = { on: true, img: null, count: 0, step: 0, title: '' }; openBoard('maths'); ask('learn.equations', { on: true }, eqTake); }
+  async function fetchLessons() { if (learn.data) return; try { const r = await fetch('/lessons.json'); if (r.ok) learn.data = await r.json(); } catch (_) {} if (!learn.data) toast(T('Loading…')); S.menuDirty = true; }
+  const lessonOf = (id) => learn.data && learn.data.lessons.find((l) => l.id === id);
+  function hush() { try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (_) {} }
+  function say(text) { hush(); if (!learn.play || !window.speechSynthesis || typeof SpeechSynthesisUtterance === 'undefined') return; try { const u = new SpeechSynthesisUtterance(text); u.lang = document.documentElement.lang || 'en'; u.rate = 0.98; learn.voice = u; speechSynthesis.speak(u); } catch (_) {} }
+  function openLesson(id, step = 0) { const l = lessonOf(id); if (!l) return; learn.at = l; goStep(step); }
+  function goStep(k) { const l = learn.at; learn.step = Math.max(0, Math.min(l.steps.length - 1, k)); learn.t = 0; learn.was = performance.now(); learn.hand = null; learn.answer = -1; learn.play = true; learn.key = ''; const s = l.steps[learn.step]; if (s.kind === 'scene') say(s.say); else hush(); S.menuDirty = true; }
+  function doneLesson(id) { const d = store.get('modeldive.lessons') || ''; if (!d.split(',').includes(id)) store.set('modeldive.lessons', d ? d + ',' + id : id); }
+  // Is a trigger or a pinch held on the board? Then the beam is a hand on the picture.
+  const boardHeld = () => !!learn.held;
+  async function lessonFrame() {
+    const l = learn.at, now = performance.now(); if (!l || learn.busy || now - learn.last < 66) return;
+    const s = l.steps[learn.step], cur = S.menuCursor, on = cur && cur[0] >= PIC[0] && cur[0] <= PIC[0] + PIC[2] && cur[1] >= PIC[1] && cur[1] <= PIC[1] + PIC[3], work = s.kind === 'try' || s.kind === 'quiz', down = work && on && boardHeld();
+    const q = new URLSearchParams({ id: l.id, step: learn.step, t: learn.t.toFixed(2) }); if (learn.hand) q.set('hand', learn.hand); if (learn.answer >= 0) q.set('answer', learn.answer);
+    if (work && on) { q.set('x', ((cur[0] - PIC[0]) / PIC[2]).toFixed(4)); q.set('y', ((cur[1] - PIC[1]) / PIC[3]).toFixed(4)); if (down) q.set('down', '1'); }
+    const key = q.toString(); if (key === learn.key) return; learn.key = key; learn.busy = true; learn.last = now;
+    try {
+      const r = await fetch('/lesson.png?' + key, { headers: { authorization: 'Bearer ' + authToken } });
+      if (r.ok) { const im = await createImageBitmap(await r.blob()); if (learn.at === l) { if (learn.img && learn.img.close) learn.img.close(); learn.img = im; if (work && learn.step === +q.get('step')) { learn.hand = r.headers.get('x-hand') || learn.hand; const a = r.headers.get('x-answer'); if (a && +a !== learn.answer) { learn.answer = +a; if (S.primary) haptic(S.primary, 0.4); } } S.menuDirty = true; } }
+    } catch (_) {} finally { learn.busy = false; }
+  }
+  function eqTake(r, err) {
+    learn.eq.busy = false; if (err || !r) { learn.eq.err = err; S.menuDirty = true; return; } learn.eq.err = null; learn.eq.count = r.count; learn.eq.step = r.step; learn.eq.title = r.title || ''; S.menuDirty = true; if (!r.png) return;
+    const b = Uint8Array.from(atob(r.png), (c) => c.charCodeAt(0)); createImageBitmap(new Blob([b], { type: 'image/png' })).then((im) => { if (learn.eq.img && learn.eq.img.close) learn.eq.img.close(); learn.eq.img = im; S.menuDirty = true; }).catch(() => {});
+  }
+  function boardTick() {
+    if (!S.menuOpen) return; const now = performance.now();
+    if (S.vtab === 'maths') { const e = learn.eq; if (!e.busy && now - (e.last || 0) > 260) { e.busy = true; e.last = now; ask('learn.equations', {}, eqTake); } return; }
+    if (S.vtab !== 'learn' || !learn.at) return; const s = learn.at.steps[learn.step], dt = Math.min(0.2, (now - learn.was) / 1000); learn.was = now; if (learn.play) learn.t += dt;
+    if (s.kind === 'scene' && learn.play && learn.t > s.secs && !(window.speechSynthesis && speechSynthesis.speaking && learn.t < s.secs * 2)) { if (learn.step < learn.at.steps.length - 1) goStep(learn.step + 1); }
+    lessonFrame();
+  }
+  function paintBoard(c, W, H, rr) {
+    const light = S.lightTheme, ink = light ? '#0f172a' : '#f4f8ff', soft = light ? '#475569' : '#a9bdd6', rtl = document.documentElement.dir === 'rtl';
+    const press = (r, text, f, main) => { const hot = S.menuHover === menuButtons.length; c.fillStyle = hot ? 'rgba(56,189,248,0.55)' : main ? '#1d6fb8' : light ? '#e2e8f0' : 'rgba(120,170,235,0.22)'; rr(...r, 16); c.fill(); c.fillStyle = main || !light ? '#f4f8ff' : ink; c.font = '700 25px system-ui, sans-serif'; c.textAlign = 'center'; c.fillText(text, r[0] + r[2] / 2, r[1] + r[3] / 2 + 1, r[2] - 16); c.textAlign = 'left'; menuButtons.push({ r, f: () => { f(); return ' '; }, label: text }); };
+    const title = (big, small) => { c.textAlign = 'left'; c.fillStyle = ink; c.font = '800 34px system-ui, sans-serif'; c.fillText(big, 218, small ? 38 : 53, 710); if (small) { c.fillStyle = soft; c.font = '500 21px system-ui, sans-serif'; c.fillText(small, 218, 74, 710); } };
+    const loading = (text) => { c.fillStyle = soft; c.font = '600 28px system-ui, sans-serif'; c.textAlign = 'center'; c.fillText(text, W / 2, H / 2, W - 120); c.textAlign = 'left'; };
+    press([W - 86, 22, 66, 62], '✕', shutBoard);
+    if (S.vtab === 'maths') {
+      const e = learn.eq; press([20, 22, 180, 62], '⟵ ' + T('Back'), shutBoard); title(T('Equations'), e.title ? e.step + ' / ' + e.count + ' · ' + e.title : T('What is being calculated now, with the real numbers'));
+      if (e.img) { c.save(); rr(...PIC, 18); c.clip(); c.drawImage(e.img, ...PIC); c.restore(); } else loading(e.err ? String(e.err) : T('Run something first: its calculation appears here'));
+      const go = (step) => { e.busy = true; ask('learn.equations', { step }, eqTake); }; press([20, 706, 240, 54], '⟵ ' + T('Previous'), () => go('back')); press([W / 2 - 130, 706, 260, 54], '↻ ' + T('Run'), () => { runHere(); }); press([W - 260, 706, 240, 54], T('Next') + ' ⟶', () => go('next'), true); return;
+    }
+    const d = learn.data; if (!d) { press([20, 22, 180, 62], '⟵ ' + T('Back'), shutBoard); title(T('Start here')); loading(T('Loading…')); fetchLessons(); return; }
+    const l = learn.at;
+    if (l) {
+      const s = l.steps[learn.step], last = learn.step === l.steps.length - 1, i = d.lessons.indexOf(l), next = d.lessons[i + 1];
+      press([20, 22, 180, 62], '⟵ ' + T('Back'), () => { hush(); learn.at = null; }); title(l.title, d.chapters[l.chapter] + ' · ' + s.name);
+      if (learn.img) { c.save(); rr(...PIC, 18); c.clip(); c.drawImage(learn.img, ...PIC); c.restore(); } else loading(T('Loading…'));
+      press([20, 706, 210, 54], '⟵ ' + T('Previous'), () => goStep(learn.step - 1));
+      if (s.kind === 'scene') press([240, 706, 180, 54], learn.play ? '❚❚ ' + T('Pause') : '▶ ' + T('Resume'), () => { learn.play = !learn.play; if (learn.play) say(s.say); else hush(); });
+      l.steps.forEach((_, k) => { const n = l.steps.length, x = 610 - (n - 1) * 13 + k * 26; c.fillStyle = k === learn.step ? '#38d6e8' : k < learn.step ? '#2b7f96' : light ? '#cbd5e1' : 'rgba(150,180,220,0.35)'; c.beginPath(); c.arc(x, 733, k === learn.step ? 9 : 6, 0, TAU); c.fill(); });
+      press([W - 270, 706, 250, 54], (last ? (next ? T('Next lesson') : T('Done')) : T('Next')) + ' ⟶', () => { if (!last) { goStep(learn.step + 1); return; } doneLesson(l.id); if (next) openLesson(next.id); else learn.at = null; }, true); return;
+    }
+    press([20, 22, 180, 62], '⟵ ' + T('Back'), () => { if (learn.chapter >= 0) learn.chapter = -1; else shutBoard(); });
+    const read = (store.get('modeldive.lessons') || '').split(','), cols = ['#38d6e8', '#7db4ff', '#ffb454', '#5fd6a8', '#ff8fb1', '#c77dff'];
+    const card = (r, big, small, col, done, f) => { const hot = S.menuHover === menuButtons.length; c.fillStyle = light ? (hot ? '#dbeafe' : '#ffffff') : hot ? 'rgba(52,88,140,0.98)' : 'rgba(36,54,88,0.96)'; rr(...r, 18); c.fill(); c.strokeStyle = hot ? '#ffffff' : col; c.globalAlpha = hot ? 1 : 0.7; c.lineWidth = hot ? 5 : 2.5; rr(...r, 18); c.stroke(); c.globalAlpha = 1; c.textAlign = rtl ? 'right' : 'left'; const x = rtl ? r[0] + r[2] - 18 : r[0] + 18; c.fillStyle = ink; c.font = '700 25px system-ui, sans-serif'; const L = ['']; for (const q of String(big).split(/\s+/)) { const z = L[L.length - 1]; if (z && c.measureText(z + ' ' + q).width > r[2] - 36) L.push(q); else L[L.length - 1] = z ? z + ' ' + q : q; } if (L.length > 2) { L.length = 2; L[1] += ' …'; } L.forEach((q, k) => c.fillText(q, x, r[1] + 34 + k * 31, r[2] - 36)); c.fillStyle = done ? '#5fe3a1' : soft; c.font = '500 20px system-ui, sans-serif'; c.fillText(small, x, r[1] + r[3] - 22, r[2] - 36); c.textAlign = 'left'; menuButtons.push({ r, f: () => { f(); return ' '; }, label: String(big) }); };
+    if (learn.chapter < 0) {
+      title(T('Start here'), T('AI from zero, one small step at a time')); const why = (d.why[S.state.view] || []).map(lessonOf).filter(Boolean).slice(0, 3); let y = 104;
+      // What this place rests on comes first, when it rests on something.
+      if (why.length && !inLobby()) { c.fillStyle = soft; c.font = '600 21px system-ui, sans-serif'; c.fillText(T('The ideas behind what you see'), 24, 118, 700); why.forEach((q, k) => card([20 + k * 332, 134, 320, 100], q.title, T('Why?'), '#ffd479', false, () => openLesson(q.id))); y = 250; }
+      const rows = 5, h = Math.floor((H - y - 16) / rows); d.chapters.forEach((name, k) => { const own = d.lessons.filter((q) => q.chapter === k), n = own.filter((q) => read.includes(q.id)).length; card([20 + (k % 3) * 332, y + Math.floor(k / 3) * h, 320, h - 10], (k + 1) + '. ' + name, n + ' / ' + own.length, cols[k % 6], n === own.length, () => { learn.chapter = k; learn.page = 0; }); }); return;
+    }
+    const own = d.lessons.filter((q) => q.chapter === learn.chapter), per = 12, pages = Math.ceil(own.length / per); title(d.chapters[learn.chapter]); if (pages > 1) press([W - 290, 22, 194, 62], T('Next') + ' ' + (learn.page + 1) + '/' + pages, () => { learn.page = (learn.page + 1) % pages; });
+    own.slice(learn.page * per, (learn.page + 1) * per).forEach((q, k) => card([20 + (k % 3) * 332, 106 + Math.floor(k / 3) * 162, 320, 150], q.title, read.includes(q.id) ? '✓ ' + T('Done') : String(k + 1 + learn.page * per), cols[learn.chapter % 6], read.includes(q.id), () => openLesson(q.id)));
+  }
   // What to run: chosen here, run on the computer, shown here as it runs.
   const picks = { at: '', page: 0, list: {} };
   const pretty = (s) => String(s).replace(/^bio\./, '').replace(/[_-]+/g, ' ').replace(/^./, (c) => c.toUpperCase());
   function fetchPicks() {
     const get = (k, name, args, take) => { if (picks.list[k]) return; picks.list[k] = picks.was && picks.was[k] || []; picks.was = picks.was || {}; ask(name, args, (r, err) => { let v = []; try { v = err || !r ? [] : take(r); } catch (_) {} picks.list[k] = picks.was[k] = v; S.menuDirty = true; }, true); };
     get('algos', 'view.algorithms.search', { query: '', limit: 1000 }, (r) => JSON.parse(r.message).algorithms.filter((a) => a.implementation && !/^(listed|none|not)/i.test(a.implementation)));
+    get('ready', 'models.ready', {}, (r) => (r.models || (r.data && r.data.models) || []).filter((m) => m.fits && !m.gated).map((m) => ({ ...m, ready: true, kind: T(m.purpose), about: T(m.what) + ' · ' + (m.downloaded ? T('On this computer') : sizeOf(m.bytes)) })));
     get('models', 'model.recent', {}, (r) => { const d = r.models ? r : r.data || {}; picks.open = d.open; return [...(d.examples || []).map((m) => ({ ...m, example: true })), ...(d.models || []).filter((m) => m.here)]; });
   }
+  const sizeOf = (b) => (b >= 1e9 ? (b / 1e9).toFixed(1) + ' GB' : Math.max(1, Math.round(b / 1e6)) + ' MB');
   function openModel(m) {
     S.menuOpen = false; S.vtab = 'quick'; toast(T('Loading') + ' · ' + m.name, 6000); if (inside.on) popOut(); S.lastPrompt = '';
-    ask(m.example ? 'model.example' : 'model.reopen', m.example ? { name: m.id } : { index: m.index }, (r, err) => { if (err) { toast(err, 6000); return; } picks.list.models = null; exhibits.delete('Live'); S.play = true; setTimeout(() => arrive('Live', 0), 500); });
+    ask(m.ready ? 'models.start' : m.example ? 'model.example' : 'model.reopen', m.ready ? { repo: m.repo } : m.example ? { name: m.id } : { index: m.index }, (r, err) => { if (err) { toast(err, 6000); return; } picks.list.models = null; exhibits.delete('Live'); S.play = true; setTimeout(() => arrive('Live', 0), 500); });
   }
   function onComputer(name, args, view) { S.menuOpen = false; S.vtab = 'quick'; S.play = true; toast(T('Running on the computer…'), 2500); ask(name, args, (r, err) => { if (err) { toast(err, 5000); return; } if (view && S.state.view !== view) openRoom(view); }); }
   // The shelf of models: one card for each, with a small moving picture of what that kind of model
@@ -4152,7 +4229,7 @@
   const MOTIONS = { language: '#7db4ff', digits: '#ff7a59', autoencoder: '#c77dff', dense: '#38d6e8', text: '#ff8fb1', wave: '#5fd6a8', transformer: '#ffb454', graph: '#6ee7b7', molecule: '#fda4af', diffusion: '#e879f9', audio: '#34d399', embed: '#93c5fd', tree: '#a3e635', image: '#ff7a59' };
   function motionOf(m) {
     if (m.example) return MOTIONS[m.id] ? m.id : 'dense';
-    const k = (m.kind + ' ' + m.name).toLowerCase(), has = (r) => r.test(k);
+    const k = ((m.purpose || m.kind) + ' ' + m.name).toLowerCase(), has = (r) => r.test(k);
     return has(/diffus|flux|sdxl|stable/) ? 'diffusion' : has(/speech|audio|whisper|tts|voice/) ? 'audio' : has(/embed|bert|encoder|rerank/) ? 'embed' : has(/tree|forest|boost|xgb|lightgbm|linear|tabular/) ? 'tree' : has(/graph|gnn|gcn/) ? 'graph' : has(/protein|esm|molec|cell/) ? 'molecule' : has(/recurrent|lstm|gru|rnn/) ? 'wave' : has(/vision|image|picture|cnn|conv|yolo|vit|resnet/) ? 'image' : has(/language|text|gguf|llama|qwen|gemma|mistral|gpt|phi|causal|chat/) ? 'language' : 'dense';
   }
   // Drawn in a box 300 wide and 104 high; `t` in seconds. Each tells its story in about four seconds.
@@ -4213,13 +4290,13 @@
   }
   // The shelf itself, on the menu's canvas.
   function paintShelf(c, W, H, rr) {
-    fetchPicks(); const list = picks.list.models || [], per = 9, pages = Math.max(1, Math.ceil(list.length / per)), ink = S.lightTheme ? '#0f172a' : '#f4f8ff', t = performance.now() / 1000; picks.page = Math.min(picks.page, pages - 1); c.textAlign = 'left';
+    fetchPicks(); const list = (picks.ready ? picks.list.ready : picks.list.models) || [], per = 9, pages = Math.max(1, Math.ceil(list.length / per)), ink = S.lightTheme ? '#0f172a' : '#f4f8ff', t = performance.now() / 1000; picks.page = Math.min(picks.page, pages - 1); c.textAlign = 'left';
     const press = (r, text, f) => { const hot = S.menuHover === menuButtons.length; c.fillStyle = hot ? 'rgba(56,189,248,0.5)' : S.lightTheme ? '#e2e8f0' : 'rgba(120,170,235,0.22)'; rr(...r, 16); c.fill(); c.fillStyle = ink; c.font = '700 26px system-ui, sans-serif'; c.textAlign = 'center'; c.fillText(text, r[0] + r[2] / 2, r[1] + r[3] / 2 + 1, r[2] - 16); c.textAlign = 'left'; menuButtons.push({ r, f, label: text }); };
-    c.fillStyle = ink; c.font = '800 40px system-ui, sans-serif'; c.fillText(T('AI models'), 218, 42, 500); c.fillStyle = S.lightTheme ? '#475569' : '#a9bdd6'; c.font = '500 21px system-ui, sans-serif'; c.fillText(T('Different kinds of models: see how each one thinks'), 218, 80, 500); if (!inLobby()) press([20, 22, 180, 62], '⟵ ' + T('Home'), () => { goHome(); return ' '; });
-    let right = W - 20; const add = (w, text, f) => { right -= w; press([right, 22, w, 62], text, f); right -= 10; }; add(66, '✕', () => { S.menuOpen = false; S.vtab = 'quick'; return ' '; }); if (pages > 1) add(190, T('Next') + ' ⟶ ' + (picks.page + 1) + '/' + pages, () => { picks.page = (picks.page + 1) % pages; return ' '; });
+    c.fillStyle = ink; c.font = '800 40px system-ui, sans-serif'; c.fillText(picks.ready ? T('Ready models') : T('AI models'), 218, 42, 270); c.fillStyle = S.lightTheme ? '#475569' : '#a9bdd6'; c.font = '500 21px system-ui, sans-serif'; c.fillText(picks.ready ? T('From Hugging Face, checked to run here') : T('Different kinds of models: see how each one thinks'), 218, 80, 270); if (!inLobby()) press([20, 22, 180, 62], '⟵ ' + T('Home'), () => { goHome(); return ' '; });
+    let right = W - 20; const add = (w, text, f) => { right -= w; press([right, 22, w, 62], text, f); right -= 10; }; add(66, '✕', () => { S.menuOpen = false; S.vtab = 'quick'; return ' '; }); if (pages > 1) add(170, T('Next') + ' ' + (picks.page + 1) + '/' + pages, () => { picks.page = (picks.page + 1) % pages; return ' '; }); add(250, picks.ready ? '⌂ ' + T('Mine') : '⬇ ' + T('Ready models'), () => { picks.ready = !picks.ready; picks.page = 0; return ' '; });
     if (!list.length) { c.fillStyle = ink; c.font = '600 28px system-ui, sans-serif'; c.fillText(T('Loading…'), 26, 380); }
     list.slice(picks.page * per, (picks.page + 1) * per).forEach((m, i) => {
-      const w = 320, h = 207, r = [20 + (i % 3) * 332, 106 + Math.floor(i / 3) * 218, w, h], idx = menuButtons.length, hot = S.menuHover === idx, id = motionOf(m), on = m.open || m.name === S.state.model, name = m.name.replace(/ \(.*\)$/, '').replace(/\.(gguf|safetensors|onnx|pt|bin)$/i, ''), top = m.example ? m.kind : name, sub = m.example ? m.about : m.kind || T('On this computer');
+      const w = 320, h = 207, r = [20 + (i % 3) * 332, 106 + Math.floor(i / 3) * 218, w, h], idx = menuButtons.length, hot = S.menuHover === idx, id = motionOf(m), on = m.open || m.name === S.state.model, name = m.name.replace(/ \(.*\)$/, '').replace(/\.(gguf|safetensors|onnx|pt|bin)$/i, ''), top = m.example ? m.kind : name, sub = m.example || m.ready ? m.about : m.kind || T('On this computer');
       c.fillStyle = S.lightTheme ? (hot ? '#dbeafe' : '#ffffff') : hot ? 'rgba(52,88,140,0.98)' : 'rgba(36,54,88,0.96)'; rr(...r, 20); c.fill(); c.fillStyle = S.lightTheme ? '#e8eef7' : 'rgba(8,14,28,0.72)'; rr(r[0] + 8, r[1] + 8, w - 16, 108, 14); c.fill(); motion(c, id, r[0] + 12, r[1] + 11, w - 24, 102, t + i * 0.83);
       c.strokeStyle = on ? '#5fe3a1' : hot ? '#ffffff' : MOTIONS[id]; c.globalAlpha = on || hot ? 1 : 0.6; c.lineWidth = on || hot ? 5 : 2.5; rr(...r, 20); c.stroke(); c.globalAlpha = 1; c.textAlign = 'left'; c.textBaseline = 'middle';
       c.fillStyle = ink; c.font = '700 26px system-ui, sans-serif'; c.fillText((on ? '● ' : '') + top, r[0] + 16, r[1] + 137, w - 32); c.fillStyle = S.lightTheme ? '#475569' : '#b7c9e0'; c.font = '500 18px system-ui, sans-serif'; const L = ['']; for (const q of String(sub).split(/\s+/)) { const z = L[L.length - 1]; if (z && c.measureText(z + ' ' + q).width > w - 32) L.push(q); else L[L.length - 1] = z ? z + ' ' + q : q; } if (L.length > 2) { L.length = 2; L[1] += ' …'; } L.forEach((q, k) => c.fillText(q, r[0] + 16, r[1] + 163 + k * 22, w - 32));
@@ -4283,7 +4360,7 @@
   // A small desk of buttons that stays in front of you: what is on now, and what you need most.
   const dock = { c: null, u: null, v: null, cv: null, tex: null, key: '', hover: -1, aims: new Map(), pokes: new Map(), off: 0, at: 0 };
   function dockItems() {
-    if (inLobby()) return [...PLACES.map(([v, name, , c]) => [T(name), () => goPlace(v), false, c]), ['⌖ ' + T('Recenter'), () => { blinkNow(); rigTo(0, 0, [0, 0, -1]); dock.c = null; }, false], ['☰ ' + T('Menu'), () => toggleMenu(), false]];
+    if (inLobby()) return [...PLACES.map(([v, name, , c]) => [T(name), () => goPlace(v), false, c]), ['✦ ' + T('Start here'), openLearn, false, '#ffd479'], ['⌖ ' + T('Recenter'), () => { blinkNow(); rigTo(0, 0, [0, 0, -1]); dock.c = null; }, false], ['☰ ' + T('Menu'), () => toggleMenu(), false]];
     const steps = !!stepper() || hall.on || netOn(), it = [['⌂ ' + T('Home'), goHome, false, '#ffd479']];
     it.push(['◀ ' + T('Previous'), () => turnPage(-1), false, '#9fb4ff'], ['☷ ' + T('Choose'), openPicks, false, '#9fb4ff'], [T('Next') + ' ▶', () => turnPage(1), false, '#9fb4ff']);
     it.push([S.state.busy && S.state.view === 'Live' ? '■ ' + T('Stop') : '↻ ' + T('Run'), runHere, !!S.state.busy, '#7de3a0'], [S.play || !steps ? '❚❚ ' + T('Pause') : '▶ ' + T('Resume'), () => { S.play = !S.play; S.playAt = 0; }, false, '#7de3a0']);
@@ -4377,7 +4454,7 @@
     const ray = rayOf(e.inputSource, e.frame);
     const mh = ray && pickMenu(ray.o, ray.d);
     const over = menuAim(e.inputSource, mh);
-    if (mh || over >= 0) { S.frame = e.frame; if (over >= 0) menuPress(over, e.inputSource); return; }
+    if (mh || over >= 0) { S.frame = e.frame; learn.held = e.inputSource; if (mh) S.menuCursor = [mh.px, mh.py]; if (over >= 0) menuPress(over, e.inputSource); return; }
     { const dk = ray && dockPick(ray.o, ray.d), a = dock.aims.get(e.inputSource); if (dk || (!S.menuOpen && a && performance.now() - a.at < 200)) { selecting.set(e.inputSource, { dock: dk ? dk.dock : a.i, t: 1 }); haptic(e.inputSource, 0.2); return; } }
     if (flying()) { fly.src = e.inputSource; fly.at = null; const on = ray && pick(ray.o, ray.d); fly.tap = { at: performance.now(), hit: on && on.node ? on : null, ray }; return; }
     if (ar.align.mode === 'touch') { const p = touchPoint(e.inputSource, e.frame); if (p) alignPoint(p); return; }
@@ -4399,6 +4476,7 @@
   }
 
   function onSelectEnd(e) {
+    if (learn.held === e.inputSource) { learn.held = null; learn.key = ''; }
     if (S.hold && S.hold.src === e.inputSource) S.hold = null;
     if (fly.src === e.inputSource) {
       fly.src = null; fly.at = null; const t = fly.tap; fly.tap = null;
@@ -4890,6 +4968,7 @@
         if (menuHover !== S.menuHover) {
           if (menuHover >= 0 && menuHoverSrc) haptic(menuHoverSrc, 0.12);
           S.menuHover = menuHover; S.menuCursor = menuCursor; S.menuDirty = true;
+        } else if (S.vtab === 'learn') { S.menuCursor = menuCursor;
         } else if (animBar) {
           S.menuCursor = menuCursor; S.menuPaintAt = now; S.menuDirty = true;
         }

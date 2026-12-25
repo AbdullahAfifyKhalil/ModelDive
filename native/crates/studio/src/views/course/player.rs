@@ -228,7 +228,7 @@ impl Player {
     pub fn error(&self) -> Option<String> {
         self.speaker.error.clone()
     }
-    fn seconds(&self, s: Step) -> f32 {
+    pub fn seconds(&self, s: Step) -> f32 {
         match s {
             Step::Scene(_) => duration(&self.words(s)),
             _ => 5.0,
@@ -685,16 +685,18 @@ pub fn learn_chip(ui: &mut Ui, r: Rect, label: &str, col: modeldive_ui::Color) -
 
 /// One moment of a lesson drawn off-screen, for a second renderer (the headset): step `step`
 /// (0-based, see [`Player::steps`]) at `t` seconds, without the app's controls. `hand` holds the
-/// try-it values, `answer` the picked answer.
+/// try-it values, `answer` the picked answer; both are left as the pointer changed them.
 pub struct Still {
     pub step: usize,
     pub t: f32,
     pub hand: [f32; 4],
     pub answer: Option<usize>,
+    /// The pointer over the picture, in its own points.
+    pub input: modeldive_ui::Input,
 }
 
 /// Draws `still` of `lesson` over the whole of `canvas` (its size in points is pixels / scale).
-pub fn draw_still(canvas: &mut modeldive_ui::Canvas, text: &mut modeldive_ui::Text, state: &mut modeldive_ui::UiState, theme: &modeldive_ui::Theme, lesson: &'static Lesson, evidence: Option<Evidence>, still: &Still) {
+pub fn draw_still(canvas: &mut modeldive_ui::Canvas, text: &mut modeldive_ui::Text, state: &mut modeldive_ui::UiState, theme: &modeldive_ui::Theme, lesson: &'static Lesson, evidence: Option<Evidence>, still: &mut Still) {
     let (w, h) = (canvas.w as f32 / canvas.scale, canvas.h as f32 / canvas.scale);
     let mut p = Player::new(lesson, evidence, false);
     p.go(still.step.min(p.steps().len() - 1));
@@ -702,7 +704,8 @@ pub fn draw_still(canvas: &mut modeldive_ui::Canvas, text: &mut modeldive_ui::Te
     p.playing = false;
     p.hand = still.hand;
     p.answer = still.answer;
-    let input = modeldive_ui::Input { time: still.t as f64, ..Default::default() };
+    still.input.time = still.t as f64;
+    let input = still.input.clone();
     let ui = &mut Ui { canvas, text, input: &input, theme, state, blocked: None };
     let r = Rect::new(0.0, 0.0, w, h);
     ui.canvas.fill_rect(r, c(BG));
@@ -715,4 +718,6 @@ pub fn draw_still(canvas: &mut modeldive_ui::Canvas, text: &mut modeldive_ui::Te
             p.see(ui, body);
         }
     }
+    still.hand = p.hand;
+    still.answer = p.answer;
 }

@@ -118,6 +118,13 @@ CI tests every change on Linux and compiles it for macOS and Windows; pull reque
 
 <br />
 
+### Start Here: AI From Zero
+
+- **A course for someone who has never heard of a token:** short animated, narrated lessons, each with something to move by hand and one question at the end, and a button that shows the same thing in the app for real.
+- **"Why?" beside every view:** the ideas it rests on, each a short lesson that ends on the numbers you were looking at.
+- **Ready models from Hugging Face:** pick what you want to do (chat, translate, recognise a picture, predict from a table…) and press Use. Search, downloads you can pause, and Hugging Face's own service are on the same page.
+- **Equations in Live:** what is being calculated now, as formulas with the run's real numbers.
+
 ### Zero-Dependency Native Engine & Hardware Detection
 
 Every format parser, math kernel, neural runner, 2-D/3-D renderer, LaTeX typesetter, HTTP/OpenAI server, and MCP server lives inside `native/` with **zero third-party Rust crates** ([`native/Cargo.lock`](native/Cargo.lock) contains only ModelDive's own 6 workspace crates). "Zero-dependency" is about the code we build from: like any desktop app, ModelDive uses what the operating system provides. On Linux that means glibc 2.35 or newer, the X11 / Wayland, FreeType, HarfBuzz and fontconfig libraries, and the `curl` and `openssl` programs for downloads and for the headset server's certificate; the `.deb` installs what is missing.

@@ -22,7 +22,7 @@ pub struct Engine {
 pub use modeldive_engine::kind::ModelKind;
 
 /// The engine's names for the kinds of model, listed here so they are translated.
-pub const KIND_TITLES: [&str; 6] = [mark("Text generation"), mark("Translation"), mark("Speech to text"), mark("Vision encoder"), mark("Neural network"), mark("Not runnable")];
+pub const KIND_TITLES: [&str; 7] = [mark("Classic machine learning"), mark("Text generation"), mark("Translation"), mark("Speech to text"), mark("Vision encoder"), mark("Neural network"), mark("Not runnable")];
 
 /// The open model, shared by every view.
 pub struct Opened {
@@ -706,6 +706,12 @@ pub(crate) fn open_now(path: PathBuf, p: &jobs::Progress) -> Result<Opened, Stri
         }
         if detected.kind != modeldive_engine::kind::ModelKind::Unknown && summary.at(&["kind", "label"]).and_then(Json::as_str).is_none_or(|l| l.starts_with("Unknown")) {
             summary.insert("kind", modeldive_core::obj! { "label" => detected.kind.title(), "confidence" => 1.0, "reasons" => Json::Array(vec![Json::from(detected.description.clone())]) });
+        }
+        // A regression or a forest is run as a graph, but nobody would call it a neural network.
+        let about = source.metadata().to_compact();
+        let neural = about.contains("MLP") || about.contains("MultilayerPerceptron") || about.contains("NeuralNetwork");
+        if matches!(source.format().as_str(), "sklearn" | "xgboost" | "lightgbm" | "catboost" | "pmml") && !neural && matches!(detected.kind, ModelKind::Network(_)) {
+            summary.insert("kind", modeldive_core::obj! { "label" => KIND_TITLES[0], "confidence" => 1.0, "reasons" => Json::Array(vec![Json::from(detected.description.clone())]) });
         }
         let family = if detected.kind == ModelKind::Policy {
             // An SB3 zip opens as an archive: name it after the file, not the unpacked folder.

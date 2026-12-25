@@ -11303,3 +11303,113 @@ Left stick: fly · Right stick: spin and height · X: walk in · A: reset · B o
 Hide console	कंसोल छिपाएँ
 Numeric keypad	संख्या कीपैड
 View	दृश्य
+Take out	बाहर निकालें
+Put it back	वापस रखें
+What changed	क्या बदला
+Dive	गोता लगाएँ
+Grab and pull to swim; let go to glide	पकड़कर खींचें तो तैरेंगे; छोड़ें तो बहेंगे
+Edit rows by hand	पंक्तियाँ हाथ से संपादित करें
+The map is still forming	नक्शा अभी बन रहा है
+Show a sample dataset	नमूना डेटासेट दिखाएँ
+Biology	जीवविज्ञान
+One hand: turn around it, come closer, go up and down. Two hands: move it and resize it	एक हाथ: चारों ओर घूमें, पास आएँ, ऊपर-नीचे जाएँ। दो हाथ: हिलाएँ और आकार बदलें
+Left stick: closer and around it. A and B: down and up. Grips: move and resize it. X: go inside	बायाँ स्टिक: पास और चारों ओर। A और B: नीचे और ऊपर। ग्रिप: हिलाएँ और आकार बदलें। X: अंदर जाएँ
+Run the protein model	प्रोटीन मॉडल चलाएँ
+Go to a residue or a step	किसी अवशेष या चरण पर जाएँ
+Choose	चुनें
+Running on the computer…	कंप्यूटर पर चल रहा है…
+ModelDive was updated: leave VR and enter again	ModelDive अपडेट हुआ: VR से निकलकर फिर आएँ
+Each dot is one row. Near means alike; the colour is its label	हर बिंदु एक पंक्ति है। पास यानी समान; रंग उसका लेबल है
+Fly	उड़ें
+Land	उतरें
+Point where to go and push the stick, or pinch and push your hand	जहाँ जाना है उधर इशारा कर स्टिक धकेलें, या चुटकी लेकर हाथ धकेलें
+Looks back at earlier words and brings over what it needs	पिछले शब्दों को देखकर ज़रूरी चीज़ लाता है
+Rewrites each word with what the model has learned	मॉडल की सीख से हर शब्द को फिर लिखता है
+One step of the model: every word passes through it	मॉडल का एक कदम: हर शब्द इससे गुज़रता है
+A word on its way up through the layers	परतों से ऊपर जाता एक शब्द
+Switch it off and see how the answer changes	इसे बंद करें और देखें उत्तर कैसे बदलता है
+Half as strong	आधी ताकत
+Twice as strong	दोगुनी ताकत
+Undo what you did to this part	इस हिस्से पर किया काम पलटें
+Undo every change	सारे बदलाव पलटें
+Stand inside this layer	इस परत के अंदर खड़े हों
+Leave this row out; the file is not touched	यह पंक्ति छोड़ें; फ़ाइल नहीं बदलती
+Bring back the last change	आखिरी बदलाव वापस लाएँ
+Sentences	वाक्य
+Colours	रंग
+Cities	शहर
+Messages	संदेश
+Show a well-known protein	एक जाना-माना प्रोटीन दिखाएँ
+Next word here	यहाँ अगला शब्द
+Copies from the word just before	ठीक पिछले शब्द से नकल करता है
+Resting: it looks at the first word when it has nothing to do	विश्राम में: काम न हो तो पहला शब्द देखता है
+Looks at the word itself	शब्द को ही देखता है
+Continues a pattern seen earlier	पहले दिखा पैटर्न आगे बढ़ाता है
+Finds the same word earlier in the text	पाठ में पहले वही शब्द ढूँढता है
+Fixes on one particular word	एक खास शब्द पर टिकता है
+Spreads its attention over many words	कई शब्दों पर ध्यान बाँटता है
+What the model has learned: each height is the size of its weights	मॉडल ने जो सीखा: हर ऊँचाई उसके वज़न का आकार है
+Turns each word into numbers the model can work with	हर शब्द को मॉडल के काम के अंकों में बदलता है
+The numbers flowing through here, one point each	यहाँ से गुज़रते अंक, हर एक एक बिंदु
+One amino acid of the chain	शृंखला का एक अमीनो अम्ल
+Go in	अंदर जाएँ
+Go deeper	और गहरे जाएँ
+Keep going to enter	अंदर जाने के लिए बढ़ते रहें
+This is as deep as it goes	इससे गहरा नहीं जा सकते
+Pick a world and go in	एक दुनिया चुनें और अंदर जाएँ
+Different kinds of models: see how each one thinks	अलग-अलग तरह के मॉडल: देखें हर एक कैसे सोचता है
+Watch each step as it happens	हर कदम को होते हुए देखें
+Every row is a point you can hold	हर पंक्ति एक बिंदु है जिसे पकड़ सकते हैं
+Proteins, atom by atom	प्रोटीन, परमाणु दर परमाणु
+On this computer	इस कंप्यूटर पर
+Write your own words for the model	मॉडल के लिए अपने शब्द लिखें
+Writes text one word at a time (built in, made to look inside, not to chat)	एक-एक शब्द लिखता है (अंतर्निहित, अंदर देखने के लिए, बातचीत के लिए नहीं)
+Picture classifier	चित्र वर्गीकारक
+Looks at a small picture and says which digit it is	छोटा चित्र देखकर बताता है कौन सा अंक है
+Squeezes a picture into a few numbers and draws it again	चित्र को कुछ अंकों में समेटकर फिर बनाता है
+Dense network	सघन नेटवर्क
+The simplest neural network: every point is joined to every point of the next layer	सबसे सरल न्यूरल नेटवर्क: हर बिंदु अगली परत के हर बिंदु से जुड़ा
+Reads a sentence forwards and backwards and sorts it	वाक्य को आगे और पीछे से पढ़कर छाँटता है
+Follows a signal step by step and names its shape	संकेत को कदम दर कदम देखकर उसका आकार बताता है
+Attention at its smallest: a few words, a few heads	सबसे छोटा अटेंशन: कुछ शब्द, कुछ हेड
+Graph network	ग्राफ़ नेटवर्क
+Sorts the members of a club into groups by who knows whom	कौन किसे जानता है, इससे क्लब के सदस्यों को समूहों में बाँटता है
+Reads a molecule as atoms and bonds and judges it	अणु को परमाणु और बंध के रूप में पढ़कर परखता है
+Looks for small patterns everywhere in the picture	पूरे चित्र में छोटे पैटर्न खोजता है
+Draws it larger again	फिर से बड़ा बनाता है
+Keeps the strong signals and quiets the rest	मज़बूत संकेत रखता है, बाकी शांत करता है
+Makes it smaller and keeps what matters	छोटा करता है और ज़रूरी रखता है
+Mixes all the numbers together with learned weights	सीखे हुए भारों से सभी अंक मिलाता है
+Reads step by step and remembers what came before	कदम दर कदम पढ़ता है और पिछला याद रखता है
+Turns scores into chances	अंकों को संभावनाओं में बदलता है
+Evens out the numbers	अंकों को संतुलित करता है
+A small calculation on the numbers	अंकों पर एक छोटी गणना
+What goes in	जो अंदर जाता है
+What the colours mean	रंगों का अर्थ
+Above zero: the brighter, the stronger	शून्य से ऊपर: जितना चमकीला उतना मज़बूत
+Below zero	शून्य से नीचे
+The signal on its way	रास्ते में संकेत
+The most likely answer	सबसे संभावित उत्तर
+Same colour: same group	एक रंग: एक समूह
+Wrong answer	गलत उत्तर
+From the start of the chain to its end	शृंखला के आरंभ से अंत तक
+Carbon	कार्बन
+Oxygen	ऑक्सीजन
+Nitrogen	नाइट्रोजन
+The strongest contacts	सबसे मज़बूत संपर्क
+The ground: what changing each amino acid does	ज़मीन: हर अमीनो अम्ल बदलने का असर
+Small value	छोटा मान
+Large value	बड़ा मान
+Being worked on now	अभी इस पर काम हो रहा है
+Near means alike	पास यानी मिलता-जुलता
+Your words	आपके शब्द
+The words the model writes	मॉडल के लिखे शब्द
+Brighter: working harder here	ज़्यादा चमक: यहाँ ज़्यादा काम
+Each one listens to its neighbours	हर एक अपने पड़ोसियों की सुनता है
+Pattern layer	पैटर्न परत
+Enlarging layer	बड़ा करने वाली परत
+Shrinking layer	छोटा करने वाली परत
+Dense layer	सघन परत
+Memory layer	स्मृति परत
+Word table	शब्द तालिका
+The picture, drawn again	चित्र, फिर से बनाया

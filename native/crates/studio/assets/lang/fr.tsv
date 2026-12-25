@@ -11303,3 +11303,113 @@ Left stick: fly · Right stick: spin and height · X: walk in · A: reset · B o
 Hide console	Masquer la console
 Numeric keypad	Pavé numérique
 View	Vue
+Take out	Retirer
+Put it back	Remettre en place
+What changed	Ce qui a changé
+Dive	Plonger
+Grab and pull to swim; let go to glide	Saisissez et tirez pour nager ; lâchez pour glisser
+Edit rows by hand	Modifier les lignes à la main
+The map is still forming	La carte est encore en formation
+Show a sample dataset	Afficher un jeu d'exemple
+Biology	Biologie
+One hand: turn around it, come closer, go up and down. Two hands: move it and resize it	Une main : tournez autour, approchez, montez et descendez. Deux mains : déplacez et redimensionnez
+Left stick: closer and around it. A and B: down and up. Grips: move and resize it. X: go inside	Stick gauche : approcher et tourner autour. A et B : descendre et monter. Poignées : déplacer et redimensionner. X : entrer
+Run the protein model	Exécuter le modèle de protéines
+Go to a residue or a step	Aller à un résidu ou une étape
+Choose	Choisir
+Running on the computer…	En cours sur l'ordinateur…
+ModelDive was updated: leave VR and enter again	ModelDive a été mis à jour : quittez la VR et revenez
+Each dot is one row. Near means alike; the colour is its label	Chaque point est une ligne. Proche veut dire semblable ; la couleur est son étiquette
+Fly	Voler
+Land	Atterrir
+Point where to go and push the stick, or pinch and push your hand	Visez où aller et poussez le stick, ou pincez et poussez la main
+Looks back at earlier words and brings over what it needs	Regarde les mots précédents et rapporte ce qu'il lui faut
+Rewrites each word with what the model has learned	Réécrit chaque mot avec ce que le modèle a appris
+One step of the model: every word passes through it	Une étape du modèle : chaque mot la traverse
+A word on its way up through the layers	Un mot qui monte à travers les couches
+Switch it off and see how the answer changes	Éteignez-le et voyez comment la réponse change
+Half as strong	Moitié moins fort
+Twice as strong	Deux fois plus fort
+Undo what you did to this part	Annuler ce que vous avez fait à cette partie
+Undo every change	Annuler tous les changements
+Stand inside this layer	Se tenir dans cette couche
+Leave this row out; the file is not touched	Écarter cette ligne ; le fichier n'est pas touché
+Bring back the last change	Rétablir le dernier changement
+Sentences	Phrases
+Colours	Couleurs
+Cities	Villes
+Messages	Messages
+Show a well-known protein	Afficher une protéine connue
+Next word here	Mot suivant ici
+Copies from the word just before	Copie depuis le mot juste avant
+Resting: it looks at the first word when it has nothing to do	Au repos : regarde le premier mot quand il n'a rien à faire
+Looks at the word itself	Regarde le mot lui-même
+Continues a pattern seen earlier	Continue un motif déjà vu
+Finds the same word earlier in the text	Retrouve le même mot plus tôt dans le texte
+Fixes on one particular word	Se fixe sur un mot précis
+Spreads its attention over many words	Répartit son attention sur beaucoup de mots
+What the model has learned: each height is the size of its weights	Ce que le modèle a appris : chaque hauteur est la taille de ses poids
+Turns each word into numbers the model can work with	Change chaque mot en nombres utilisables par le modèle
+The numbers flowing through here, one point each	Les nombres qui passent ici, un point chacun
+One amino acid of the chain	Un acide aminé de la chaîne
+Go in	Entrer
+Go deeper	Aller plus loin
+Keep going to enter	Continuez pour entrer
+This is as deep as it goes	On ne peut pas aller plus loin
+Pick a world and go in	Choisissez un monde et entrez
+Different kinds of models: see how each one thinks	Différents types de modèles : voyez comment chacun pense
+Watch each step as it happens	Voyez chaque étape au moment où elle se produit
+Every row is a point you can hold	Chaque ligne est un point que l'on peut saisir
+Proteins, atom by atom	Des protéines, atome par atome
+On this computer	Sur cet ordinateur
+Write your own words for the model	Écrivez vos propres mots pour le modèle
+Writes text one word at a time (built in, made to look inside, not to chat)	Écrit un texte mot à mot (intégré, pour regarder dedans, pas pour discuter)
+Picture classifier	Classifieur d'images
+Looks at a small picture and says which digit it is	Regarde une petite image et dit quel chiffre c'est
+Squeezes a picture into a few numbers and draws it again	Réduit une image à quelques nombres et la redessine
+Dense network	Réseau dense
+The simplest neural network: every point is joined to every point of the next layer	Le réseau le plus simple : chaque point est relié à tous ceux de la couche suivante
+Reads a sentence forwards and backwards and sorts it	Lit une phrase dans les deux sens et la classe
+Follows a signal step by step and names its shape	Suit un signal pas à pas et nomme sa forme
+Attention at its smallest: a few words, a few heads	L'attention en tout petit : quelques mots, quelques têtes
+Graph network	Réseau de graphes
+Sorts the members of a club into groups by who knows whom	Répartit les membres d'un club selon qui connaît qui
+Reads a molecule as atoms and bonds and judges it	Lit une molécule comme des atomes et des liaisons et la juge
+Looks for small patterns everywhere in the picture	Cherche de petits motifs partout dans l'image
+Draws it larger again	La redessine en plus grand
+Keeps the strong signals and quiets the rest	Garde les signaux forts et calme le reste
+Makes it smaller and keeps what matters	Réduit et garde l'essentiel
+Mixes all the numbers together with learned weights	Mélange tous les nombres avec des poids appris
+Reads step by step and remembers what came before	Lit pas à pas et se souvient de ce qui précède
+Turns scores into chances	Change les scores en probabilités
+Evens out the numbers	Équilibre les nombres
+A small calculation on the numbers	Un petit calcul sur les nombres
+What goes in	Ce qui entre
+What the colours mean	Ce que signifient les couleurs
+Above zero: the brighter, the stronger	Au-dessus de zéro : plus c'est vif, plus c'est fort
+Below zero	En dessous de zéro
+The signal on its way	Le signal en chemin
+The most likely answer	La réponse la plus probable
+Same colour: same group	Même couleur : même groupe
+Wrong answer	Mauvaise réponse
+From the start of the chain to its end	Du début de la chaîne à sa fin
+Carbon	Carbone
+Oxygen	Oxygène
+Nitrogen	Azote
+The strongest contacts	Les contacts les plus forts
+The ground: what changing each amino acid does	Le sol : l'effet du changement de chaque acide aminé
+Small value	Petite valeur
+Large value	Grande valeur
+Being worked on now	En cours de traitement
+Near means alike	Proche veut dire semblable
+Your words	Vos mots
+The words the model writes	Les mots que le modèle écrit
+Brighter: working harder here	Plus vif : travaille davantage ici
+Each one listens to its neighbours	Chacun écoute ses voisins
+Pattern layer	Couche de motifs
+Enlarging layer	Couche d'agrandissement
+Shrinking layer	Couche de réduction
+Dense layer	Couche dense
+Memory layer	Couche de mémoire
+Word table	Table des mots
+The picture, drawn again	L'image, redessinée

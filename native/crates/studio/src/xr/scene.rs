@@ -153,6 +153,10 @@ impl Node {
 
     /// Same as drawn (positions to the millimetre): no update needed.
     fn same(&self, o: &Node) -> bool {
+        // Nearly every node is exactly as it was: writing both out is only for the rest.
+        if self.id == o.id && self.kind == o.kind && self.p == o.p && self.size == o.size && self.box_size == o.box_size && self.color == o.color && self.alpha == o.alpha && self.label == o.label && self.pick == o.pick && self.grid == o.grid && self.info == o.info && self.values == o.values {
+            return true;
+        }
         self.to_json() == o.to_json()
     }
 }

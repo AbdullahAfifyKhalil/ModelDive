@@ -351,33 +351,61 @@ pub fn attribute(model: &Model, live: &mut Live, token: u32) {
     let Some(last) = live.residual.last().filter(|v| v.len() == model.hidden) else { return };
     let u = logit_direction(model, last, token);
     let rs = model.residual_scale;
-    live.head_dla = live
-        .head_vectors
-        .iter()
-        .enumerate()
-        .map(|(li, hv)| {
-            let Some(b) = model.blocks.get(li) else { return Vec::new() };
-            let a = &b.attention;
-            if hv.is_empty() || b.attention_free() || a.heads == 0 || a.o.cols != hv.len() {
-                return Vec::new();
-            }
-            let w = a.o.transpose_dot(&u, None);
-            let hd = hv.len() / a.heads;
-            (0..a.heads).map(|h| rs * hv[h * hd..(h + 1) * hd].iter().zip(&w[h * hd..(h + 1) * hd]).map(|(x, y)| x * y).sum::<f32>()).collect()
-        })
-        .collect();
-    live.head_vectors = Vec::new();
-    for n in &mut live.neurons {
-        let Some(crate::model::FeedForward::Dense(e)) = model.blocks.get(n.layer).map(|b| &b.feed_forward) else { continue };
+    // Each layer's projection is read on its own, so the layers are shared out over the processor's
+    // cores: on one of them this took longer than writing the word.
+    let vectors = std::mem::take(&mut live.head_vectors);
+    live.head_dla = spread(&vectors, |li, hv| {
+        let Some(b) = model.blocks.get(li) else { return Vec::new() };
+        let a = &b.attention;
+        if hv.is_empty() || b.attention_free() || a.heads == 0 || a.o.cols != hv.len() {
+            return Vec::new();
+        }
+        let w = a.o.transpose_dot(&u, None);
+        let hd = hv.len() / a.heads;
+        (0..a.heads).map(|h| rs * hv[h * hd..(h + 1) * hd].iter().zip(&w[h * hd..(h + 1) * hd]).map(|(x, y)| x * y).sum::<f32>()).collect()
+    });
+    let dla = spread(&live.neurons, |_, n| {
+        let Some(crate::model::FeedForward::Dense(e)) = model.blocks.get(n.layer).map(|b| &b.feed_forward) else { return None };
         let cols: Vec<usize> = n.index.iter().map(|&i| i as usize).filter(|&i| i < e.down.cols).collect();
         if cols.len() != n.index.len() {
-            continue;
+            return None;
         }
         let w = e.down.transpose_dot(&u, Some(&cols));
-        n.dla = n.act.iter().zip(&w).map(|(a, w)| rs * a * w).collect();
+        Some(n.act.iter().zip(&w).map(|(a, w)| rs * a * w).collect::<Vec<f32>>())
+    });
+    for (n, d) in live.neurons.iter_mut().zip(dla) {
+        if let Some(d) = d {
+            n.dla = d;
+        }
     }
     live.capture_seconds += started.elapsed().as_secs_f64();
     live.capture_bytes = capture_bytes(live);
+}
+
+/// `f` of every item, in order, worked out on up to eight cores.
+fn spread<T: Sync, R: Send>(items: &[T], f: impl Fn(usize, &T) -> R + Sync) -> Vec<R> {
+    let cores = std::thread::available_parallelism().map_or(1, |n| n.get()).min(8).min(items.len());
+    if cores < 2 {
+        return items.iter().enumerate().map(|(i, x)| f(i, x)).collect();
+    }
+    let next = std::sync::atomic::AtomicUsize::new(0);
+    let mut out: Vec<(usize, R)> = std::thread::scope(|s| {
+        let work: Vec<_> = (0..cores)
+            .map(|_| {
+                s.spawn(|| {
+                    let mut mine = Vec::new();
+                    loop {
+                        let i = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                        let Some(x) = items.get(i) else { return mine };
+                        mine.push((i, f(i, x)));
+                    }
+                })
+            })
+            .collect();
+        work.into_iter().flat_map(|w| w.join().unwrap_or_else(|e| std::panic::resume_unwind(e))).collect()
+    });
+    out.sort_by_key(|x| x.0);
+    out.into_iter().map(|x| x.1).collect()
 }
 
 fn capture_bytes(live: &Live) -> usize {
@@ -976,4 +1004,14 @@ pub fn stream_stats(p: &Probe) -> Vec<(f32, f32)> {
             (norm, cos)
         })
         .collect()
+}
+
+#[cfg(test)]
+mod spread_tests {
+    #[test]
+    fn spread_keeps_the_order() {
+        let items: Vec<usize> = (0..101).collect();
+        assert_eq!(super::spread(&items, |i, x| i * 1000 + x * 2), items.iter().map(|x| x * 1002).collect::<Vec<_>>());
+        assert!(super::spread(&Vec::<usize>::new(), |_, x| *x).is_empty());
+    }
 }

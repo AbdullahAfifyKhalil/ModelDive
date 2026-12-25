@@ -34,6 +34,9 @@ pub fn spawn(model: Option<PathBuf>, load_engine: bool) -> Result<Headless, Stri
             studio.headless = true;
             let Some(handle) = studio.api_handle() else { return };
             let _ = tx.send(handle);
+            // Drawing the unseen window (which moves some views along) takes far longer than a
+            // headset update, so with a viewer watching it is done at most every 120 ms.
+            let mut drawn = std::time::Instant::now() - Duration::from_secs(1);
             loop {
                 studio.api_tick();
                 studio.xr_tick();
@@ -72,12 +75,22 @@ pub fn spawn(model: Option<PathBuf>, load_engine: bool) -> Result<Headless, Stri
                     }
                 }
                 let working = studio.api_active() || modeldive_ui::App::busy(&studio) || studio.ctx.opening.is_some();
-                if working {
-                    modeldive_ui::render_offscreen(&mut studio, 1280.0, 800.0, 1.0, false, &[]);
-                    std::thread::sleep(Duration::from_millis(15));
+                let watched = studio.xr.as_ref().is_some_and(|x| !x.hub().peers().is_empty());
+                if working && watched && drawn.elapsed() < Duration::from_millis(120) {
+                    studio.api_wait(Duration::from_millis(8));
+                } else if working {
+                    let t0 = std::time::Instant::now();
+                    // With a viewer the pixels are thrown away: a sixteenth of them is enough.
+                    modeldive_ui::render_offscreen(&mut studio, 1280.0, 800.0, if watched { 0.25 } else { 1.0 }, false, &[]);
+                    if std::env::var_os("MODELDIVE_XR_TIMES").is_some() {
+                        eprintln!("unseen window: {:.0} ms", t0.elapsed().as_secs_f64() * 1000.0);
+                    }
+                    drawn = std::time::Instant::now();
+                    if !watched {
+                        std::thread::sleep(Duration::from_millis(15));
+                    }
                 } else {
-                    // Headset viewers want the scene ten times a second.
-                    let wait = if studio.xr.as_ref().is_some_and(|x| !x.hub().peers().is_empty()) { 50 } else { 250 };
+                    let wait = if studio.xr.as_ref().is_some_and(|x| !x.hub().peers().is_empty()) { 16 } else { 250 };
                     studio.api_wait(Duration::from_millis(wait));
                 }
             }

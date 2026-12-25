@@ -11303,3 +11303,113 @@ Left stick: fly · Right stick: spin and height · X: walk in · A: reset · B o
 Hide console	Ẩn bảng điều khiển
 Numeric keypad	Bàn phím số
 View	Chế độ xem
+Take out	Lấy ra
+Put it back	Đặt lại chỗ cũ
+What changed	Điều đã thay đổi
+Dive	Lặn
+Grab and pull to swim; let go to glide	Nắm và kéo để bơi; thả ra để lướt
+Edit rows by hand	Sửa hàng bằng tay
+The map is still forming	Bản đồ vẫn đang hình thành
+Show a sample dataset	Hiện bộ dữ liệu mẫu
+Biology	Sinh học
+One hand: turn around it, come closer, go up and down. Two hands: move it and resize it	Một tay: đi quanh, lại gần, lên và xuống. Hai tay: di chuyển và đổi kích thước
+Left stick: closer and around it. A and B: down and up. Grips: move and resize it. X: go inside	Cần trái: lại gần và đi quanh. A và B: xuống và lên. Nút nắm: di chuyển và đổi kích thước. X: vào trong
+Run the protein model	Chạy mô hình protein
+Go to a residue or a step	Đến một gốc hoặc bước
+Choose	Chọn
+Running on the computer…	Đang chạy trên máy tính…
+ModelDive was updated: leave VR and enter again	ModelDive đã cập nhật: thoát VR rồi vào lại
+Each dot is one row. Near means alike; the colour is its label	Mỗi chấm là một hàng. Gần nghĩa là giống nhau; màu là nhãn
+Fly	Bay
+Land	Hạ cánh
+Point where to go and push the stick, or pinch and push your hand	Chỉ hướng rồi đẩy cần, hoặc chụm ngón và đẩy tay
+Looks back at earlier words and brings over what it needs	Nhìn lại các từ trước và lấy thứ cần dùng
+Rewrites each word with what the model has learned	Viết lại mỗi từ bằng điều mô hình đã học
+One step of the model: every word passes through it	Một bước của mô hình: mọi từ đều đi qua
+A word on its way up through the layers	Một từ đang đi lên qua các lớp
+Switch it off and see how the answer changes	Tắt đi và xem câu trả lời thay đổi ra sao
+Half as strong	Mạnh bằng một nửa
+Twice as strong	Mạnh gấp đôi
+Undo what you did to this part	Hoàn tác việc đã làm với phần này
+Undo every change	Hoàn tác mọi thay đổi
+Stand inside this layer	Đứng bên trong lớp này
+Leave this row out; the file is not touched	Bỏ hàng này ra; tệp không đổi
+Bring back the last change	Lấy lại thay đổi cuối
+Sentences	Câu
+Colours	Màu sắc
+Cities	Thành phố
+Messages	Tin nhắn
+Show a well-known protein	Hiện một protein nổi tiếng
+Next word here	Từ tiếp theo ở đây
+Copies from the word just before	Sao chép từ ngay trước đó
+Resting: it looks at the first word when it has nothing to do	Đang nghỉ: nhìn từ đầu tiên khi không có việc
+Looks at the word itself	Nhìn chính từ đó
+Continues a pattern seen earlier	Tiếp tục một mẫu đã thấy
+Finds the same word earlier in the text	Tìm cùng từ đó ở phía trước
+Fixes on one particular word	Chú ý vào một từ cụ thể
+Spreads its attention over many words	Trải sự chú ý lên nhiều từ
+What the model has learned: each height is the size of its weights	Điều mô hình đã học: độ cao là độ lớn của trọng số
+Turns each word into numbers the model can work with	Biến mỗi từ thành số để mô hình xử lý
+The numbers flowing through here, one point each	Các số chảy qua đây, mỗi số một điểm
+One amino acid of the chain	Một axit amin của chuỗi
+Go in	Đi vào
+Go deeper	Vào sâu hơn
+Keep going to enter	Tiếp tục tiến để vào
+This is as deep as it goes	Không thể sâu hơn nữa
+Pick a world and go in	Chọn một thế giới và đi vào
+Different kinds of models: see how each one thinks	Nhiều loại mô hình: xem mỗi loại suy nghĩ ra sao
+Watch each step as it happens	Xem từng bước khi nó diễn ra
+Every row is a point you can hold	Mỗi hàng là một điểm bạn có thể cầm
+Proteins, atom by atom	Protein, từng nguyên tử
+On this computer	Trên máy tính này
+Write your own words for the model	Viết lời của bạn cho mô hình
+Writes text one word at a time (built in, made to look inside, not to chat)	Viết văn bản từng từ một (có sẵn, để xem bên trong, không để trò chuyện)
+Picture classifier	Bộ phân loại ảnh
+Looks at a small picture and says which digit it is	Nhìn một ảnh nhỏ và nói đó là chữ số nào
+Squeezes a picture into a few numbers and draws it again	Nén ảnh thành vài con số rồi vẽ lại
+Dense network	Mạng dày đặc
+The simplest neural network: every point is joined to every point of the next layer	Mạng nơ-ron đơn giản nhất: mỗi điểm nối với mọi điểm của lớp sau
+Reads a sentence forwards and backwards and sorts it	Đọc câu xuôi và ngược rồi phân loại
+Follows a signal step by step and names its shape	Theo tín hiệu từng bước và gọi tên hình dạng
+Attention at its smallest: a few words, a few heads	Attention nhỏ nhất: vài từ, vài đầu
+Graph network	Mạng đồ thị
+Sorts the members of a club into groups by who knows whom	Chia thành viên câu lạc bộ theo ai quen ai
+Reads a molecule as atoms and bonds and judges it	Đọc phân tử dưới dạng nguyên tử và liên kết rồi đánh giá
+Looks for small patterns everywhere in the picture	Tìm các hoa văn nhỏ khắp bức ảnh
+Draws it larger again	Vẽ lại lớn hơn
+Keeps the strong signals and quiets the rest	Giữ tín hiệu mạnh và làm dịu phần còn lại
+Makes it smaller and keeps what matters	Thu nhỏ và giữ điều quan trọng
+Mixes all the numbers together with learned weights	Trộn mọi con số bằng trọng số đã học
+Reads step by step and remembers what came before	Đọc từng bước và nhớ những gì đã qua
+Turns scores into chances	Biến điểm số thành xác suất
+Evens out the numbers	Làm đều các con số
+A small calculation on the numbers	Một phép tính nhỏ trên các con số
+What goes in	Thứ đi vào
+What the colours mean	Ý nghĩa các màu
+Above zero: the brighter, the stronger	Trên không: càng sáng càng mạnh
+Below zero	Dưới không
+The signal on its way	Tín hiệu đang đi
+The most likely answer	Câu trả lời khả dĩ nhất
+Same colour: same group	Cùng màu: cùng nhóm
+Wrong answer	Câu trả lời sai
+From the start of the chain to its end	Từ đầu chuỗi đến cuối chuỗi
+Carbon	Cacbon
+Oxygen	Oxy
+Nitrogen	Nitơ
+The strongest contacts	Các tiếp xúc mạnh nhất
+The ground: what changing each amino acid does	Mặt đất: tác động khi đổi từng axit amin
+Small value	Giá trị nhỏ
+Large value	Giá trị lớn
+Being worked on now	Đang được xử lý
+Near means alike	Gần nghĩa là giống
+Your words	Lời của bạn
+The words the model writes	Những từ mô hình viết
+Brighter: working harder here	Sáng hơn: làm việc nhiều hơn ở đây
+Each one listens to its neighbours	Mỗi điểm lắng nghe hàng xóm
+Pattern layer	Lớp hoa văn
+Enlarging layer	Lớp phóng to
+Shrinking layer	Lớp thu nhỏ
+Dense layer	Lớp dày đặc
+Memory layer	Lớp ghi nhớ
+Word table	Bảng từ
+The picture, drawn again	Bức ảnh, được vẽ lại

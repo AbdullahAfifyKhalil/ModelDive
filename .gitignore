@@ -91,3 +91,6 @@ research/test-models/*
 !research/test-models/*.md
 !research/test-models/*.txt
 !research/test-models/*.sh
+
+# Small trained models that ship inside the app.
+!native/crates/studio/assets/examples/*

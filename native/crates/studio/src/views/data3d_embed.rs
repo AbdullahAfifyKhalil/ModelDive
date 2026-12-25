@@ -297,7 +297,7 @@ fn read(path: &Path, limit: usize) -> Result<(String, Vec<(String, Json)>), Stri
 }
 
 /// The column that names the class, if any.
-fn label_column(rows: &[Json]) -> Option<String> {
+pub(super) fn label_column(rows: &[Json]) -> Option<String> {
     let schema = stats::schema(rows);
     let labels = stats::label_columns(&schema);
     let named = ["label", "labels", "class", "category", "target", "y"].iter().find_map(|n| schema.iter().find(|c| c.name == *n)).map(|c| c.name.clone());

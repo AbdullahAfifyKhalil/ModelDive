@@ -1,8 +1,8 @@
 // ModelDive headset page: the app shell offline-capable so it installs as a PWA. Network first
 // (the app is the source of truth); never caches pairing, the socket or the scene file.
 'use strict';
-const SHELL = ['/', '/xr.js', '/manifest.webmanifest', '/icon.svg', '/strings.json'];
-const NAME = 'modeldive-xr-v21';
+const SHELL = ['/', '/xr.js', '/manifest.webmanifest', '/icon.svg', '/strings.json', '/models/hand-left.glb', '/models/hand-right.glb', '/models/touch-plus-left.glb', '/models/touch-plus-right.glb'];
+const NAME = 'modeldive-xr-v22';
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(NAME).then((c) => c.addAll(SHELL)).catch(() => {}));
   self.skipWaiting();

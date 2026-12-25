@@ -11303,3 +11303,113 @@ Left stick: fly · Right stick: spin and height · X: walk in · A: reset · B o
 Hide console	ซ่อนคอนโซล
 Numeric keypad	แป้นตัวเลข
 View	มุมมอง
+Take out	นำออก
+Put it back	ใส่กลับคืน
+What changed	สิ่งที่เปลี่ยนไป
+Dive	ดำดิ่ง
+Grab and pull to swim; let go to glide	จับแล้วดึงเพื่อว่าย ปล่อยเพื่อลอยไป
+Edit rows by hand	แก้ไขแถวด้วยมือ
+The map is still forming	แผนที่ยังสร้างไม่เสร็จ
+Show a sample dataset	แสดงชุดข้อมูลตัวอย่าง
+Biology	ชีววิทยา
+One hand: turn around it, come closer, go up and down. Two hands: move it and resize it	มือเดียว: เดินรอบ เข้าใกล้ ขึ้นและลง สองมือ: ย้ายและปรับขนาด
+Left stick: closer and around it. A and B: down and up. Grips: move and resize it. X: go inside	สติกซ้าย: เข้าใกล้และเดินรอบ A และ B: ลงและขึ้น กริป: ย้ายและปรับขนาด X: เข้าไปข้างใน
+Run the protein model	เรียกใช้โมเดลโปรตีน
+Go to a residue or a step	ไปยังเรซิดิวหรือขั้นตอน
+Choose	เลือก
+Running on the computer…	กำลังทำงานบนคอมพิวเตอร์…
+ModelDive was updated: leave VR and enter again	ModelDive อัปเดตแล้ว: ออกจาก VR แล้วเข้าใหม่
+Each dot is one row. Near means alike; the colour is its label	แต่ละจุดคือหนึ่งแถว ใกล้กันคือคล้ายกัน สีคือป้ายกำกับ
+Fly	บิน
+Land	ลงจอด
+Point where to go and push the stick, or pinch and push your hand	ชี้ไปที่ที่จะไปแล้วดันสติก หรือบีบนิ้วแล้วดันมือ
+Looks back at earlier words and brings over what it needs	มองกลับไปที่คำก่อนหน้าและนำสิ่งที่ต้องใช้มา
+Rewrites each word with what the model has learned	เขียนแต่ละคำใหม่ด้วยสิ่งที่โมเดลเรียนรู้
+One step of the model: every word passes through it	หนึ่งขั้นของโมเดล: ทุกคำผ่านขั้นนี้
+A word on its way up through the layers	คำที่กำลังขึ้นผ่านชั้นต่าง ๆ
+Switch it off and see how the answer changes	ปิดแล้วดูว่าคำตอบเปลี่ยนอย่างไร
+Half as strong	แรงครึ่งหนึ่ง
+Twice as strong	แรงสองเท่า
+Undo what you did to this part	เลิกทำสิ่งที่ทำกับส่วนนี้
+Undo every change	เลิกทำการเปลี่ยนแปลงทั้งหมด
+Stand inside this layer	ยืนในชั้นนี้
+Leave this row out; the file is not touched	ตัดแถวนี้ออก ไฟล์ไม่เปลี่ยน
+Bring back the last change	นำการเปลี่ยนแปลงล่าสุดกลับมา
+Sentences	ประโยค
+Colours	สี
+Cities	เมือง
+Messages	ข้อความ
+Show a well-known protein	แสดงโปรตีนที่รู้จักกันดี
+Next word here	คำถัดไปตรงนี้
+Copies from the word just before	คัดลอกจากคำที่อยู่ก่อนหน้า
+Resting: it looks at the first word when it has nothing to do	พัก: มองคำแรกเมื่อไม่มีงานทำ
+Looks at the word itself	มองที่คำนั้นเอง
+Continues a pattern seen earlier	ทำตามรูปแบบที่เคยเห็น
+Finds the same word earlier in the text	หาคำเดียวกันที่อยู่ก่อนหน้า
+Fixes on one particular word	จับจ้องคำใดคำหนึ่ง
+Spreads its attention over many words	กระจายความสนใจไปหลายคำ
+What the model has learned: each height is the size of its weights	สิ่งที่โมเดลเรียนรู้: ความสูงคือขนาดน้ำหนัก
+Turns each word into numbers the model can work with	เปลี่ยนแต่ละคำเป็นตัวเลขที่โมเดลใช้
+The numbers flowing through here, one point each	ตัวเลขที่ไหลผ่านตรงนี้ จุดละหนึ่งตัว
+One amino acid of the chain	กรดอะมิโนหนึ่งตัวในสาย
+Go in	เข้าไป
+Go deeper	ลึกลงไปอีก
+Keep going to enter	เดินต่อเพื่อเข้าไป
+This is as deep as it goes	ลึกสุดแล้ว
+Pick a world and go in	เลือกโลกแล้วเข้าไป
+Different kinds of models: see how each one thinks	โมเดลหลายชนิด: ดูว่าแต่ละตัวคิดอย่างไร
+Watch each step as it happens	ดูทุกขั้นขณะที่เกิดขึ้น
+Every row is a point you can hold	ทุกแถวคือจุดที่หยิบได้
+Proteins, atom by atom	โปรตีน ทีละอะตอม
+On this computer	บนคอมพิวเตอร์นี้
+Write your own words for the model	เขียนคำของคุณเองให้โมเดล
+Writes text one word at a time (built in, made to look inside, not to chat)	เขียนข้อความทีละคำ (มีในตัว ไว้ดูข้างใน ไม่ใช่ไว้คุย)
+Picture classifier	ตัวจำแนกภาพ
+Looks at a small picture and says which digit it is	ดูภาพเล็กแล้วบอกว่าเป็นเลขอะไร
+Squeezes a picture into a few numbers and draws it again	บีบภาพเป็นตัวเลขไม่กี่ตัวแล้ววาดใหม่
+Dense network	เครือข่ายหนาแน่น
+The simplest neural network: every point is joined to every point of the next layer	โครงข่ายที่ง่ายที่สุด: ทุกจุดเชื่อมกับทุกจุดในชั้นถัดไป
+Reads a sentence forwards and backwards and sorts it	อ่านประโยคไปข้างหน้าและย้อนกลับแล้วจัดกลุ่ม
+Follows a signal step by step and names its shape	ตามสัญญาณทีละขั้นแล้วบอกรูปร่าง
+Attention at its smallest: a few words, a few heads	แอตเทนชันแบบเล็กที่สุด: ไม่กี่คำ ไม่กี่เฮด
+Graph network	เครือข่ายกราฟ
+Sorts the members of a club into groups by who knows whom	แบ่งสมาชิกชมรมตามว่าใครรู้จักใคร
+Reads a molecule as atoms and bonds and judges it	อ่านโมเลกุลเป็นอะตอมและพันธะแล้วตัดสิน
+Looks for small patterns everywhere in the picture	หาลวดลายเล็ก ๆ ทั่วทั้งภาพ
+Draws it larger again	วาดให้ใหญ่ขึ้นอีกครั้ง
+Keeps the strong signals and quiets the rest	เก็บสัญญาณที่แรงและลดส่วนที่เหลือ
+Makes it smaller and keeps what matters	ย่อให้เล็กและเก็บสิ่งสำคัญ
+Mixes all the numbers together with learned weights	ผสมตัวเลขทั้งหมดด้วยน้ำหนักที่เรียนรู้
+Reads step by step and remembers what came before	อ่านทีละขั้นและจำสิ่งที่ผ่านมา
+Turns scores into chances	เปลี่ยนคะแนนเป็นโอกาส
+Evens out the numbers	ปรับตัวเลขให้สม่ำเสมอ
+A small calculation on the numbers	การคำนวณเล็ก ๆ กับตัวเลข
+What goes in	สิ่งที่เข้าไป
+What the colours mean	ความหมายของสี
+Above zero: the brighter, the stronger	มากกว่าศูนย์: ยิ่งสว่างยิ่งแรง
+Below zero	น้อยกว่าศูนย์
+The signal on its way	สัญญาณกำลังเดินทาง
+The most likely answer	คำตอบที่น่าจะเป็นที่สุด
+Same colour: same group	สีเดียวกัน: กลุ่มเดียวกัน
+Wrong answer	คำตอบผิด
+From the start of the chain to its end	จากต้นสายถึงปลายสาย
+Carbon	คาร์บอน
+Oxygen	ออกซิเจน
+Nitrogen	ไนโตรเจน
+The strongest contacts	จุดสัมผัสที่แรงที่สุด
+The ground: what changing each amino acid does	พื้น: ผลของการเปลี่ยนกรดอะมิโนแต่ละตัว
+Small value	ค่าน้อย
+Large value	ค่ามาก
+Being worked on now	กำลังทำอยู่ตอนนี้
+Near means alike	ใกล้กันคือคล้ายกัน
+Your words	คำของคุณ
+The words the model writes	คำที่โมเดลเขียน
+Brighter: working harder here	สว่างกว่า: ทำงานหนักกว่าตรงนี้
+Each one listens to its neighbours	แต่ละตัวฟังเพื่อนบ้าน
+Pattern layer	ชั้นลวดลาย
+Enlarging layer	ชั้นขยาย
+Shrinking layer	ชั้นย่อ
+Dense layer	ชั้นหนาแน่น
+Memory layer	ชั้นความจำ
+Word table	ตารางคำ
+The picture, drawn again	ภาพที่วาดใหม่

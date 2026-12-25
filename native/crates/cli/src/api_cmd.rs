@@ -501,7 +501,7 @@ pub fn xr(args: &[String]) -> Result<crate::CliOut> {
                 for u in &urls {
                     eprintln!("{u}");
                 }
-                eprintln!("  {:<12} {} (USB: set MODELDIVE_ADB=1 for adb reverse, or this computer's browser)", "localhost", run.get("local_url").and_then(Json::as_str).unwrap_or(""));
+                eprintln!("  {:<12} {} (a headset on the USB cable, or this computer's browser)", "localhost", run.get("local_url").and_then(Json::as_str).unwrap_or(""));
                 if let Some(first) = run.get("urls").and_then(Json::as_array).and_then(|a| a.first()).and_then(|u| u.get("url")).and_then(Json::as_str) {
                     // The pairing link itself is not in the status (it carries a secret); the code is.
                     if let Some(q) = modeldive_studio::xr::qr::Qr::encode(first.as_bytes()) {

@@ -7,6 +7,47 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Headset
+
+- **Four worlds behind four doors**: entering VR or AR puts you in a hall with models, algorithms, datasets and biology. Press a door and only that world is around you; Home brings you back.
+- **Many kinds of models**: nine small trained ones come with the app (a language model, two digit readers, an autoencoder, two recurrent networks, a tiny transformer and two graph networks), listed with their kind and what they do, beside the models you opened before. New capability `model.example`.
+- **Small networks as solid machines**: what goes in stands on the left, the answer on the right, and every layer between is built from its real numbers: feature maps as raised tiles in frames, single numbers as lenses pushed out of their sockets, memory layers as strands running through time, a graph network as counters on glass floors.
+- **It runs in front of you**: the signal walks from layer to layer, each part rises to its real value as it is reached and stays there, and a line above says what the step does with its number running up. While you only watch, the example models go on to another digit, signal or sentence.
+- **Links made of light**: a fine bright core in a soft glow, stronger for a stronger link, with the signal running through them; crossing links never add up to a glare. Layers are named for what they do ("Pattern layer", "Memory layer").
+- **What the colours mean**, on a small card beside every model, algorithm, dataset and protein; and one vivid palette, matched in strength, for all of them.
+- **What is on now, always in view**: a line above the buttons names what is open, its kind, and whether it is running, playing (with the step) or paused.
+- **The live run**: what goes in is written at its foot and what comes out above it; Pause, Speed and ⏮ ⏭ step through the words.
+- A small desk of buttons stays below your view: Home, Previous, Choose, Next, Run, Pause, Speed, Go in, Step out, Dive, Recenter and the menu.
+- **Chosen in the headset, run on the computer, shown as it runs**: Choose lists the algorithms, biology analyses, dataset maps and recently opened models; Run starts them again. New capabilities `model.recent` and `model.reopen` (only models this computer has opened before).
+- **Solid forms, not dots**: proteins as cartoon ribbons with their atoms and bonds, the mutation scan as a surface beneath them, algorithms as pillars on a stand with an arc between the values being compared, datasets with a cloud over each group and threads between nearest rows, and a drawn cell round CellGemma's predictions.
+- **Dive**: point where you want to go and push the stick, or pinch and push your hand, and fly through the model, a molecule or a cloud of data in a light cockpit that shows your speed.
+- **Pick anything up**: hold a part for a moment and it is in your hand; the stick or your other hand resizes it, and it stays where you let go. One controller alone does everything two do.
+- **A part explains itself**: pressing one opens a card in front of you with what it is, what it does in a plain sentence and its figures, and every button says what it will do. This now works for every part (an atom answers as its amino acid), and also while diving.
+- **Easier on the eyes**: crossing lines no longer add up to a glare, the space around you is a dim room instead of black, and a protein shows only its strongest contacts.
+- **Algorithms move at a readable pace**: long ones finish in about twenty seconds, and Speed makes them faster or slower.
+- **Leaf through each place** with Previous and Next: recent models or prompts, every algorithm, four built-in datasets (sentences, colours, cities, messages) and well-known proteins (fetched from the AlphaFold database when you ask for them, then kept). New action `view.bioinformatics.show`.
+- **Datasets say what they are**: each dot carries its own words, a line above explains the map, and the rows are in view while their places are worked out.
+- **Passthrough AR does all of this too**: the same hands, sticks, buttons and places.
+- **Far less lag**: an action in the headset shows its result in about 25 ms on the same computer instead of 340, and a running model sends several times as many updates.
+- **Move freely, with bare hands or controllers**. One hand: drag sideways to go round the model, towards you to come closer, up and down to change height; two hands move, turn and resize it. Controllers: either stick comes closer and goes away, the left one also goes round, B and A go up and down, the grips move and resize, and the right stick jumps when you point at the floor. At the model's wall, keep going and you enter; it never happens by surprise.
+- A drag no longer tears parts off the model by accident: choose a part first, then pull it out.
+- **Go in, and deeper**: the model, a molecule or a cloud of data fills the space around you and you swim in it; Go deeper makes everything twice as large, again and again. Grab and pull to swim, let go to glide.
+- **Living terrain**: the heights and points swell while the model runs or replays, and are still at rest, when each height is the value itself.
+- **Work on a part**: choose it, take it out, halve or double it or put it back, and read the output before and after.
+- **Edit a dataset by hand**: in Datasets 3-D, drag a point onto a label to relabel its row or onto the red mark to take it out, with undo. The file is not touched; export writes the edited rows. A small sample dataset is built in. New actions `view.datasets_3_d.edit` and `view.datasets_3_d.sample`.
+- **Algorithms, sequence alignment and proteins run step by step**: the chain is walked residue by residue with its contacts lit, and the protein model that is set (or open) runs on it. New actions `view.bioinformatics.run` and `view.bioinformatics.step`; new capability `views.scene`.
+- **Spaces** also keep your edits, prompt, console and place, and open again from inside VR. A visit starts clean: a saved space opens only when you ask for it.
+- **A menu that answers**: four tabs with large buttons, one press path for beam, pinch and fingertip, and every message is shown inside the headset.
+- **Real hands and controllers**: hands are one smooth skin on your tracked joints, and Touch Plus controllers are shown as they look, with moving buttons (models from the WebXR input profiles, MIT).
+- **Apple Vision Pro**: entering VR no longer stays black. Pinch twice on empty space for the menu. Checked in the visionOS simulator, not on the device.
+- **Other headsets**: touchpads, controllers without B or Y, hands, and gaze with pinch all reach the menu and Dive. Checked with simulated input only.
+- **Smoother**: the scene is rebuilt a little each frame instead of all at once, small parts are drawn with far fewer triangles, and the lens edges get fewer pixels.
+- Holding the model while far from it could throw you endlessly far away; it no longer can, and if you are ever lost you are put back in front of the model.
+- Bioinformatics, Datasets 3-D and Algorithms can be worked from the headset without a confirmation at the computer; actions that open a file you name or write one still ask.
+- A page left open in the headset while the app is updated loads the new version by itself.
+- The page reconnects by itself after Wi-Fi drops. GGUF models are drawn with all their layers.
+- **USB is found by itself**: a recognised headset on a cable is now linked without setting `MODELDIVE_ADB=1`. Pairing is still required; `MODELDIVE_ADB=0` turns it off.
+
 ### Security
 
 - **Safety scan can no longer be talked into "clean"**: dotted names, protocol-0 pickles, a second pickle after the first, object arrays in `.npy` and weights inside archives are all checked, and a file that cannot be read to the end is never rated clean.
@@ -17,6 +58,9 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- Reading a view through the API, or moving its replay on by a step, no longer switches the app to that view.
+- Working out which attention heads drove each word in Live now uses several processor cores; on quantised models it took longer than writing the word.
+- Datasets 3-D: selecting rows by index through the API was refused.
 - **macOS idle CPU**: API and headset calls no longer leave stray timers behind that kept the Home screen busy.
 - **Exports never write onto their own input**, do not touch another model's shards in the same folder, and leave the folder as it was when cancelled. Exporting again to the same place no longer leaves the old index or shards in use.
 - **Dots in model names** (`Qwen2.5-1.5B-merged`) are kept, and such an output is a folder with its own config.

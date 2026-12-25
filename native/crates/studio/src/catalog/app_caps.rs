@@ -41,6 +41,9 @@ fn specs(views: &[ViewInfo]) -> Vec<App> {
         app(ActionSpec::new("app.sleep", "Wait (test job)", "A job that only waits, reporting progress every 50 ms: for checking a client's progress display and cancellation.").int("ms", "How long (default 2000).").range(1.0, 600000.0).long().read_only()),
         app(ActionSpec::new("model.open", "Open a model", "Open a model: a file or folder (any format the app reads: safetensors, GGUF, ONNX, PyTorch, TF, Core ML…), an archive (zip, tar…, with an optional member inside it), or a Hugging Face model as hf://owner/repo[@rev][/file] (weights stay remote). The open model is what every view and runner works on; it replaces the one open now.")
             .path("path", "File, folder, archive, or hf:// spec.").req().str("member", "Inside an archive: the member (path in the archive) to open.").long().returns("model", model_out.clone())),
+        app(ActionSpec::new("model.recent", "Recently opened models", "The models opened lately on this computer, newest first: index, name, what kind of model it is and whether the file is still there; and the examples that come with the app, one per kind.").read_only()),
+        app(ActionSpec::new("model.example", "Open an example model", "Open one of the small models that come with the app (no download), one per kind of model; model.recent lists them.").choice("name", "Which example.", EXAMPLE_IDS).req().long().returns("model", model_out.clone())),
+        app(ActionSpec::new("model.reopen", "Open a recent model again", "Open one of the models in model.recent by its index. Only models already opened on this computer can be named this way.").int("index", "Its index in model.recent, from 0.").req().range(0.0, 1000.0).long().returns("model", model_out.clone())),
         model(ActionSpec::new("model.close", "Close the model", "Close the open model (nothing is open afterwards).")),
         model(ActionSpec::new("model.current", "The open model", "The open model's overview: name, path, what runs it, and the summary (architecture, parameter count, layers, heads, vocabulary, file format, quantisation).").read_only().returns("summary", t("object", ""))),
         model(ActionSpec::new("model.config", "Model config", "The open model's configuration (config.json or the format's metadata).").read_only()),
@@ -50,6 +53,7 @@ fn specs(views: &[ViewInfo]) -> Vec<App> {
         app(ActionSpec::new("views.current", "Current view", "Which view is showing, with what it shows (its context).").read_only()),
         app(ActionSpec::new("views.explain", "Explain a screen", "Explain a view for a newcomer, a student or an expert, from the view's own description, what it shows now (its context) and the glossary words in them; also lists what can be done there. Default view: the current one (or, from Explain this screen, the one shown before it).").str("view", "View name, e.g. Attention.").choice("audience", "Who it is for (default newcomer).", &crate::views::creative4::AUDIENCE_KEYS).read_only()),
         model(ActionSpec::new("views.context", "Read a view", "What a view is showing, in words and numbers (what the assistant reads), without switching to it.").str("view", "View name, e.g. Attention, Logit lens, Tensors.").req().read_only()),
+        app(ActionSpec::new("views.scene", "A view's 3-D scene", "The 3-D scene a view would show (nodes and edges, as the headset gets them), without switching to it.").str("view", "View name, e.g. Algorithms, Datasets 3-D, Bioinformatics.").req().read_only()),
         app(ws_fields(ActionSpec::new("views.open", "Open a view", "Switch to a view and carry a selection there (the app's hand-off, 'Open in…'): the fields are written into the Workspace; run starts the view's work at once.").str("view", "View name.").req()).str("term", "A glossary term id (Tutorial).").bool("run", "Start the view's work at once.")),
         app(ActionSpec::new("history.back", "Back", "Go back to the previous view and selection (⌘[).")),
         app(ActionSpec::new("history.forward", "Forward", "Go forward again (⌘]).")),
@@ -196,6 +200,37 @@ pub fn call(st: &mut Studio, name: &str, args: &Json) -> Option<Result<Outcome, 
             st.ctx.opening = Some(crate::open(PathBuf::from(&path)));
             Ok(Outcome::Pending(Box::new(OpenWait { path })))
         })(),
+        "model.recent" => {
+            let list = st.ctx.recent.iter().enumerate().filter(|(_, p)| crate::examples::of(p).is_none()).map(|(i, p)| {
+                let path = std::path::Path::new(p);
+                let name = path.file_name().map_or_else(|| p.clone(), |n| n.to_string_lossy().into_owned());
+                let here = p.contains("://") || path.exists();
+                let kind = if here && !p.contains("://") { model_kind(p) } else { String::new() };
+                obj! { "index" => i, "name" => name, "kind" => kind, "here" => here }
+            });
+            let now = st.ctx.model.as_ref().map(|m| m.path.display().to_string()).unwrap_or_default();
+            let on = crate::examples::of(&now).map(|e| e.id);
+            let examples = crate::examples::EXAMPLES.iter().map(|e| obj! { "id" => e.id, "name" => e.name, "kind" => crate::lang::tr_dyn(e.kind), "about" => crate::lang::tr_dyn(e.about), "open" => on == Some(e.id) });
+            done(obj! { "models" => Json::Array(list.collect()), "examples" => Json::Array(examples.collect()), "open" => now })
+        }
+        "model.reopen" => {
+            let i = args.get("index").and_then(Json::as_i64).unwrap_or(-1);
+            match usize::try_from(i).ok().and_then(|i| st.ctx.recent.get(i).cloned()) {
+                Some(path) => {
+                    st.ctx.notice = None;
+                    st.ctx.opening = Some(crate::open(PathBuf::from(&path)));
+                    Ok(Outcome::Pending(Box::new(OpenWait { path })))
+                }
+                None => Err(CallError::new("not_found", "no recent model with that index; see model.recent")),
+            }
+        }
+        "model.example" => (|| {
+            let e = crate::examples::find(args.get("name").and_then(Json::as_str).unwrap_or("")).ok_or_else(|| CallError::new("not_found", "no example with that name; see model.recent"))?;
+            let path = crate::examples::ensure(e).map_err(CallError::failed)?;
+            st.ctx.notice = None;
+            st.ctx.opening = Some(crate::open(path.clone()));
+            Ok(Outcome::Pending(Box::new(OpenWait { path: path.display().to_string() })))
+        })(),
         "model.close" => {
             st.close_model();
             done(obj! { "closed" => true })
@@ -253,6 +288,18 @@ pub fn call(st: &mut Studio, name: &str, args: &Json) -> Option<Result<Outcome, 
                 Some(view) => done(obj! { "view" => view.name(), "context" => view.context(&st.ctx) }),
                 None => Err(CallError::new("not_found", format!("no view named {v}"))),
             }
+        }
+        "views.scene" => {
+            let want = s(args, "view").unwrap_or_default();
+            let Some(i) = st.views.iter().position(|v| v.name().eq_ignore_ascii_case(&want)) else {
+                return Some(Err(CallError::new("not_found", format!("no view named {want}"))));
+            };
+            if st.views[i].scene(&st.ctx).is_none() && st.views[i].name() == "Algorithms" {
+                // Nothing has run there yet: run the chosen algorithm on its own input.
+                let _ = st.views[i].act(&mut st.ctx, "run", &obj! { "play" => false });
+            }
+            let scene = st.views[i].scene(&st.ctx).map(|x| x.to_json()).unwrap_or(Json::Null);
+            done(obj! { "view" => st.views[i].name(), "scene" => scene })
         }
         "views.open" => {
             let v = s(args, "view").unwrap_or_default();
@@ -779,4 +826,30 @@ fn kaggle_model_json(m: &kaggle::ModelInfo, files: Option<&[kaggle::KFile]>) -> 
         j.insert("files", files_json(f));
     }
     j
+}
+
+/// The names `model.example` takes (the ids of `examples::EXAMPLES`; a test keeps them the same).
+const EXAMPLE_IDS: &[&str] = &["language", "digits", "autoencoder", "dense", "text", "wave", "transformer", "graph", "molecule"];
+
+/// What kind of model a file is, in the app's language. Read from its small files once, then kept.
+fn model_kind(path: &str) -> String {
+    use std::collections::HashMap;
+    use std::sync::{Mutex, OnceLock};
+    static KNOWN: OnceLock<Mutex<HashMap<String, &'static str>>> = OnceLock::new();
+    let known = KNOWN.get_or_init(Default::default);
+    let had = known.lock().unwrap_or_else(|e| e.into_inner()).get(path).copied();
+    let title = had.unwrap_or_else(|| {
+        let t = modeldive_engine::kind::detect(std::path::Path::new(path)).kind.title();
+        known.lock().unwrap_or_else(|e| e.into_inner()).insert(path.to_string(), t);
+        t
+    });
+    crate::lang::tr_dyn(title)
+}
+
+#[cfg(test)]
+mod example_tests {
+    #[test]
+    fn the_names_are_the_examples() {
+        assert_eq!(super::EXAMPLE_IDS, crate::examples::EXAMPLES.iter().map(|e| e.id).collect::<Vec<_>>());
+    }
 }

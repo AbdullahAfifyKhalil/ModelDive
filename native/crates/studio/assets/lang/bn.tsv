@@ -11303,3 +11303,113 @@ Left stick: fly · Right stick: spin and height · X: walk in · A: reset · B o
 Hide console	কনসোল লুকান
 Numeric keypad	সংখ্যার কিপ্যাড
 View	ভিউ
+Take out	সরিয়ে নিন
+Put it back	ফিরিয়ে রাখুন
+What changed	কী বদলেছে
+Dive	ডুব দিন
+Grab and pull to swim; let go to glide	ধরে টেনে সাঁতার কাটুন; ছেড়ে দিলে ভেসে চলবেন
+Edit rows by hand	হাতে সারি সম্পাদনা করুন
+The map is still forming	মানচিত্র এখনও তৈরি হচ্ছে
+Show a sample dataset	নমুনা ডেটাসেট দেখান
+Biology	জীববিজ্ঞান
+One hand: turn around it, come closer, go up and down. Two hands: move it and resize it	এক হাতে: চারপাশে ঘুরুন, কাছে আসুন, উপরে-নিচে যান। দুই হাতে: সরান ও আকার বদলান
+Left stick: closer and around it. A and B: down and up. Grips: move and resize it. X: go inside	বাম স্টিক: কাছে ও চারপাশে। A ও B: নিচে ও উপরে। গ্রিপ: সরান ও আকার বদলান। X: ভেতরে যান
+Run the protein model	প্রোটিন মডেল চালান
+Go to a residue or a step	একটি রেসিডু বা ধাপে যান
+Choose	বেছে নিন
+Running on the computer…	কম্পিউটারে চলছে…
+ModelDive was updated: leave VR and enter again	ModelDive হালনাগাদ হয়েছে: VR থেকে বেরিয়ে আবার ঢুকুন
+Each dot is one row. Near means alike; the colour is its label	প্রতিটি বিন্দু একটি সারি। কাছাকাছি মানে মিল; রং হলো লেবেল
+Fly	উড়ুন
+Land	নামুন
+Point where to go and push the stick, or pinch and push your hand	যেদিকে যাবেন তাক করে স্টিক ঠেলুন, বা চিমটি দিয়ে হাত ঠেলুন
+Looks back at earlier words and brings over what it needs	আগের শব্দ দেখে যা দরকার নিয়ে আসে
+Rewrites each word with what the model has learned	মডেল যা শিখেছে তা দিয়ে প্রতিটি শব্দ নতুন করে লেখে
+One step of the model: every word passes through it	মডেলের একটি ধাপ: প্রতিটি শব্দ এর মধ্য দিয়ে যায়
+A word on its way up through the layers	স্তরগুলোর মধ্য দিয়ে ওপরে ওঠা একটি শব্দ
+Switch it off and see how the answer changes	বন্ধ করে দেখুন উত্তর কীভাবে বদলায়
+Half as strong	অর্ধেক শক্তি
+Twice as strong	দ্বিগুণ শক্তি
+Undo what you did to this part	এই অংশে করা কাজ ফেরান
+Undo every change	সব পরিবর্তন ফেরান
+Stand inside this layer	এই স্তরের ভেতরে দাঁড়ান
+Leave this row out; the file is not touched	এই সারি বাদ দিন; ফাইল বদলায় না
+Bring back the last change	শেষ পরিবর্তন ফেরান
+Sentences	বাক্য
+Colours	রং
+Cities	শহর
+Messages	বার্তা
+Show a well-known protein	একটি পরিচিত প্রোটিন দেখান
+Next word here	এখানে পরের শব্দ
+Copies from the word just before	ঠিক আগের শব্দ থেকে কপি করে
+Resting: it looks at the first word when it has nothing to do	বিশ্রামে: কাজ না থাকলে প্রথম শব্দ দেখে
+Looks at the word itself	শব্দটিকেই দেখে
+Continues a pattern seen earlier	আগে দেখা একটি ধাঁচ চালিয়ে যায়
+Finds the same word earlier in the text	লেখায় আগে একই শব্দ খুঁজে পায়
+Fixes on one particular word	একটি নির্দিষ্ট শব্দে মন দেয়
+Spreads its attention over many words	অনেক শব্দে মনোযোগ ছড়ায়
+What the model has learned: each height is the size of its weights	মডেল যা শিখেছে: প্রতিটি উচ্চতা তার ওজনের আকার
+Turns each word into numbers the model can work with	প্রতিটি শব্দকে মডেলের ব্যবহারযোগ্য সংখ্যায় বদলায়
+The numbers flowing through here, one point each	এখান দিয়ে যাওয়া সংখ্যা, প্রতিটি একটি বিন্দু
+One amino acid of the chain	শৃঙ্খলের একটি অ্যামিনো অ্যাসিড
+Go in	ভেতরে যান
+Go deeper	আরও গভীরে
+Keep going to enter	ঢুকতে এগিয়ে যান
+This is as deep as it goes	এর চেয়ে গভীর নেই
+Pick a world and go in	একটি জগৎ বেছে ঢুকুন
+Different kinds of models: see how each one thinks	নানা ধরনের মডেল: প্রতিটি কীভাবে ভাবে দেখুন
+Watch each step as it happens	প্রতিটি ধাপ ঘটতে দেখুন
+Every row is a point you can hold	প্রতিটি সারি একটি বিন্দু যা ধরা যায়
+Proteins, atom by atom	প্রোটিন, পরমাণু ধরে ধরে
+On this computer	এই কম্পিউটারে
+Write your own words for the model	মডেলের জন্য নিজের কথা লিখুন
+Writes text one word at a time (built in, made to look inside, not to chat)	এক এক শব্দ করে লেখে (অন্তর্নির্মিত, ভেতরে দেখার জন্য, আলাপের জন্য নয়)
+Picture classifier	ছবি শ্রেণিবিভাজক
+Looks at a small picture and says which digit it is	ছোট ছবি দেখে বলে কোন অঙ্ক
+Squeezes a picture into a few numbers and draws it again	ছবিকে কয়েকটি সংখ্যায় চেপে আবার আঁকে
+Dense network	ঘন নেটওয়ার্ক
+The simplest neural network: every point is joined to every point of the next layer	সবচেয়ে সরল নিউরাল নেটওয়ার্ক: প্রতিটি বিন্দু পরের স্তরের প্রতিটির সঙ্গে যুক্ত
+Reads a sentence forwards and backwards and sorts it	বাক্য সামনে ও পেছন থেকে পড়ে ভাগ করে
+Follows a signal step by step and names its shape	সংকেত ধাপে ধাপে দেখে তার আকার বলে
+Attention at its smallest: a few words, a few heads	সবচেয়ে ছোট মনোযোগ: কয়েকটি শব্দ, কয়েকটি হেড
+Graph network	গ্রাফ নেটওয়ার্ক
+Sorts the members of a club into groups by who knows whom	কে কাকে চেনে তা দিয়ে ক্লাবের সদস্যদের দলে ভাগ করে
+Reads a molecule as atoms and bonds and judges it	অণুকে পরমাণু ও বন্ধন হিসেবে পড়ে বিচার করে
+Looks for small patterns everywhere in the picture	ছবির সর্বত্র ছোট নকশা খোঁজে
+Draws it larger again	আবার বড় করে আঁকে
+Keeps the strong signals and quiets the rest	জোরালো সংকেত রাখে, বাকিটা চুপ করায়
+Makes it smaller and keeps what matters	ছোট করে, জরুরিটা রাখে
+Mixes all the numbers together with learned weights	শেখা ওজন দিয়ে সব সংখ্যা মেশায়
+Reads step by step and remembers what came before	ধাপে ধাপে পড়ে, আগেরটা মনে রাখে
+Turns scores into chances	নম্বরকে সম্ভাবনায় বদলায়
+Evens out the numbers	সংখ্যাগুলো সমান করে
+A small calculation on the numbers	সংখ্যার ওপর ছোট একটি হিসাব
+What goes in	যা ঢোকে
+What the colours mean	রঙের অর্থ
+Above zero: the brighter, the stronger	শূন্যের উপরে: যত উজ্জ্বল তত জোরালো
+Below zero	শূন্যের নিচে
+The signal on its way	সংকেত চলছে
+The most likely answer	সবচেয়ে সম্ভাব্য উত্তর
+Same colour: same group	একই রং: একই দল
+Wrong answer	ভুল উত্তর
+From the start of the chain to its end	শৃঙ্খলের শুরু থেকে শেষ
+Carbon	কার্বন
+Oxygen	অক্সিজেন
+Nitrogen	নাইট্রোজেন
+The strongest contacts	সবচেয়ে জোরালো সংযোগ
+The ground: what changing each amino acid does	মাটি: প্রতিটি অ্যামিনো অ্যাসিড বদলালে কী হয়
+Small value	ছোট মান
+Large value	বড় মান
+Being worked on now	এখন এতে কাজ চলছে
+Near means alike	কাছে মানে মিল
+Your words	আপনার কথা
+The words the model writes	মডেলের লেখা কথা
+Brighter: working harder here	বেশি উজ্জ্বল: এখানে বেশি কাজ
+Each one listens to its neighbours	প্রত্যেকে প্রতিবেশীর কথা শোনে
+Pattern layer	নকশা স্তর
+Enlarging layer	বড় করার স্তর
+Shrinking layer	ছোট করার স্তর
+Dense layer	ঘন স্তর
+Memory layer	স্মৃতি স্তর
+Word table	শব্দ সারণি
+The picture, drawn again	ছবিটি আবার আঁকা

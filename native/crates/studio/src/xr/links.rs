@@ -240,17 +240,16 @@ pub struct UsbDevice {
     pub error: Option<String>,
 }
 
-/// Find `adb` only when the user explicitly opts in via `MODELDIVE_ADB=1` (or `true`, or an
-/// explicit executable path). Never auto-run `adb reverse` on arbitrary USB-attached devices
-/// without opt-in.
+/// Find `adb` for the USB cable link, unless `MODELDIVE_ADB=0` turns it off. An executable path
+/// names one; `1` also forwards devices that are not known headsets (see [`is_headset`]).
 pub fn find_adb() -> Option<std::path::PathBuf> {
-    let raw = std::env::var_os("MODELDIVE_ADB")?;
+    let raw = std::env::var_os("MODELDIVE_ADB").unwrap_or_default();
     let val = raw.to_string_lossy();
     let trimmed = val.trim();
-    if trimmed.is_empty() || trimmed == "0" || trimmed.eq_ignore_ascii_case("false") || trimmed.eq_ignore_ascii_case("off") {
+    if trimmed == "0" || trimmed.eq_ignore_ascii_case("false") || trimmed.eq_ignore_ascii_case("off") {
         return None;
     }
-    if trimmed != "1" && !trimmed.eq_ignore_ascii_case("true") && !trimmed.eq_ignore_ascii_case("on") {
+    if !trimmed.is_empty() && !adb_for_all(trimmed) {
         let p = std::path::PathBuf::from(raw);
         return p.is_file().then_some(p);
     }
@@ -265,7 +264,22 @@ pub fn find_adb() -> Option<std::path::PathBuf> {
         dirs.push(std::path::PathBuf::from(&h).join("Library/Android/sdk/platform-tools"));
         dirs.push(std::path::PathBuf::from(&h).join("Android/Sdk/platform-tools"));
     }
+    // Opened from the Finder or a desktop menu, the app gets a short PATH.
+    if cfg!(unix) {
+        dirs.extend(["/opt/homebrew/bin", "/usr/local/bin", "/usr/bin"].map(std::path::PathBuf::from));
+    }
     dirs.into_iter().map(|d| d.join(exe)).find(|p| p.is_file())
+}
+
+fn adb_for_all(v: &str) -> bool {
+    v == "1" || v.eq_ignore_ascii_case("true") || v.eq_ignore_ascii_case("on")
+}
+
+/// A headset by its adb model name. Only these are given the cable link on their own: a phone or
+/// another device on USB is left alone.
+pub fn is_headset(model: &str) -> bool {
+    let m = model.to_ascii_lowercase();
+    ["quest", "pico", "vive", "galaxy xr", "sm-i610"].iter().any(|k| m.contains(k))
 }
 
 /// Parse `adb devices -l`.
@@ -298,13 +312,14 @@ impl UsbWatch {
         let adb = find_adb();
         if let Some(adb) = adb.clone() {
             let (d, s) = (devices.clone(), stop.clone());
+            let any = std::env::var("MODELDIVE_ADB").is_ok_and(|v| adb_for_all(v.trim()));
             let _ = std::thread::Builder::new().name("modeldive-usb".into()).spawn(move || {
                 let mut done: Vec<String> = Vec::new();
                 while !s.load(Ordering::Relaxed) {
                     if let Ok(o) = Command::new(&adb).args(["devices", "-l"]).output() {
                         let mut list = parse_adb_devices(&String::from_utf8_lossy(&o.stdout));
                         done.retain(|x| list.iter().any(|l| &l.serial == x && l.state == "device"));
-                        for dev in list.iter_mut().filter(|l| l.state == "device") {
+                        for dev in list.iter_mut().filter(|l| l.state == "device" && (any || is_headset(&l.model))) {
                             if done.contains(&dev.serial) {
                                 dev.forwarded = true;
                                 continue;

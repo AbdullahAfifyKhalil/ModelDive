@@ -35,6 +35,7 @@ pub mod mcp;
 pub mod net;
 pub mod notes;
 pub mod remote;
+pub mod examples;
 pub mod report;
 pub mod results;
 pub mod recordings;

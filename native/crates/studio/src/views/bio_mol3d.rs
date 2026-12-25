@@ -334,9 +334,23 @@ pub fn structure_scene(s: &Structure, st: MolStyle, ov: &Overlays, source: &str)
         }
     }
     if st.contacts {
+        // The strongest few say something; all of them at once are a white ball of lines.
+        let nth = |mut v: Vec<f32>, n: usize| {
+            v.sort_by(|a, b| b.total_cmp(a));
+            v.get(n).copied().unwrap_or(f32::NEG_INFINITY)
+        };
+        let own = |i: usize, j: usize| ov.pick.is_some_and(|p| p == i || p == j);
+        let least_own = nth(ov.contacts.iter().filter(|c| own(c.0, c.1)).map(|c| c.2).collect(), 8);
+        let least = nth(ov.contacts.iter().map(|c| c.2).collect(), ca.len());
         for (k, &(i, j, w)) in ov.contacts.iter().enumerate() {
-            if i < ca.len() && j < ca.len() {
-                edges.push(Edge::new(format!("ct{k}"), format!("ca{i}"), format!("ca{j}"), 0.2 + 0.4 * w, [230, 160, 40]));
+            if i < ca.len() && j < ca.len() && w > if own(i, j) { least_own } else { least } {
+                // The picked residue's own contacts stand out; the others step back.
+                let (w, col) = match ov.pick {
+                    Some(p) if p == i || p == j => (0.7 + 0.3 * w, [255, 220, 90]),
+                    Some(_) => (0.1 + 0.15 * w, [120, 90, 50]),
+                    None => (0.2 + 0.4 * w, [230, 160, 40]),
+                };
+                edges.push(Edge::new(format!("ct{k}"), format!("ca{i}"), format!("ca{j}"), w, col));
             }
         }
     }

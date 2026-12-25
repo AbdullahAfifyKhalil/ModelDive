@@ -34,6 +34,12 @@ fn app() -> &'static App {
         let h = headless::spawn(None, true).expect("owner");
         let model = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/tiny_lm");
         h.handle.call_wait("model.open", obj! { "path" => model }, "test", Duration::from_secs(60), &mut |_, _| true).expect("open");
+        // The engine loads after the model opens; until then the model routes rightly answer 503.
+        let t0 = Instant::now();
+        while h.engine.lock().map(|e| e.is_none()).unwrap_or(false) {
+            assert!(t0.elapsed() < Duration::from_secs(60), "the engine did not load");
+            std::thread::sleep(Duration::from_millis(10));
+        }
         let clients = std::sync::Arc::new(Clients::memory(TOKEN));
         let access = Access { clients: clients.clone(), confirm: None, open_model_routes: false, ceiling: None };
         let server = Server::start_with(h.handle.clone(), access, 0, h.engine.clone()).expect("server");

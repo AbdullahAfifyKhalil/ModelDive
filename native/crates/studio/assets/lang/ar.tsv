@@ -11303,3 +11303,113 @@ Left stick: fly · Right stick: spin and height · X: walk in · A: reset · B o
 Hide console	إخفاء وحدة التحكم
 Numeric keypad	لوحة أرقام
 View	العرض
+Take out	أزِل
+Put it back	أعِده مكانه
+What changed	ما الذي تغيّر
+Dive	اغطس
+Grab and pull to swim; let go to glide	أمسك واسحب لتسبح، واترك لتنساب
+Edit rows by hand	عدّل الصفوف يدويًا
+The map is still forming	الخريطة ما زالت تتشكّل
+Show a sample dataset	اعرض مجموعة بيانات تجريبية
+Biology	الأحياء
+One hand: turn around it, come closer, go up and down. Two hands: move it and resize it	بيد واحدة: دُر حوله واقترب وارتفع وانخفض. باليدين: انقله وغيّر حجمه
+Left stick: closer and around it. A and B: down and up. Grips: move and resize it. X: go inside	العصا اليسرى: اقترب ودُر حوله. A وB: أسفل وأعلى. زرّا القبضة: انقله وغيّر حجمه. X: ادخل
+Run the protein model	شغّل نموذج البروتين
+Go to a residue or a step	انتقل إلى حمض أميني أو خطوة
+Choose	اختر
+Running on the computer…	يعمل على الحاسوب…
+ModelDive was updated: leave VR and enter again	حُدِّث ModelDive: اخرج من VR وادخل مجددًا
+Each dot is one row. Near means alike; the colour is its label	كل نقطة صف واحد. القريبة متشابهة، واللون هو تصنيفها
+Fly	طيران
+Land	هبوط
+Point where to go and push the stick, or pinch and push your hand	وجّه حيث تريد وادفع العصا، أو اقرص وادفع يدك
+Looks back at earlier words and brings over what it needs	ينظر إلى الكلمات السابقة ويجلب منها ما يحتاجه
+Rewrites each word with what the model has learned	يعيد كتابة كل كلمة بما تعلّمه النموذج
+One step of the model: every word passes through it	خطوة واحدة في النموذج: تمر بها كل كلمة
+A word on its way up through the layers	كلمة في طريقها صعودًا عبر الطبقات
+Switch it off and see how the answer changes	أوقفه وانظر كيف تتغير الإجابة
+Half as strong	بنصف القوة
+Twice as strong	بضعف القوة
+Undo what you did to this part	تراجع عما فعلته بهذا الجزء
+Undo every change	تراجع عن كل التغييرات
+Stand inside this layer	قف داخل هذه الطبقة
+Leave this row out; the file is not touched	استبعد هذا الصف؛ الملف لا يتغير
+Bring back the last change	أعد آخر تغيير
+Sentences	جمل
+Colours	ألوان
+Cities	مدن
+Messages	رسائل
+Show a well-known protein	اعرض بروتينًا معروفًا
+Next word here	الكلمة التالية هنا
+Copies from the word just before	ينسخ من الكلمة السابقة مباشرة
+Resting: it looks at the first word when it has nothing to do	في راحة: ينظر إلى أول كلمة حين لا عمل له
+Looks at the word itself	ينظر إلى الكلمة نفسها
+Continues a pattern seen earlier	يكمل نمطًا ظهر من قبل
+Finds the same word earlier in the text	يجد الكلمة نفسها في موضع سابق
+Fixes on one particular word	يركز على كلمة واحدة بعينها
+Spreads its attention over many words	يوزع انتباهه على كلمات كثيرة
+What the model has learned: each height is the size of its weights	ما تعلمه النموذج: كل ارتفاع هو حجم أوزانه
+Turns each word into numbers the model can work with	يحول كل كلمة إلى أرقام يفهمها النموذج
+The numbers flowing through here, one point each	الأرقام المارة من هنا، نقطة لكل رقم
+One amino acid of the chain	حمض أميني واحد من السلسلة
+Go in	ادخل
+Go deeper	ادخل أعمق
+Keep going to enter	واصل التقدم لتدخل
+This is as deep as it goes	هذا أعمق ما يمكن
+Pick a world and go in	اختر عالمًا وادخل
+Different kinds of models: see how each one thinks	أنواع مختلفة من النماذج: شاهد كيف يفكر كل منها
+Watch each step as it happens	شاهد كل خطوة وقت حدوثها
+Every row is a point you can hold	كل صف نقطة يمكنك إمساكها
+Proteins, atom by atom	بروتينات، ذرة بذرة
+On this computer	على هذا الحاسوب
+Write your own words for the model	اكتب كلماتك للنموذج
+Writes text one word at a time (built in, made to look inside, not to chat)	يكتب النص كلمة كلمة (مدمج، للنظر داخله لا للدردشة)
+Picture classifier	مصنف صور
+Looks at a small picture and says which digit it is	ينظر إلى صورة صغيرة ويقول أي رقم فيها
+Squeezes a picture into a few numbers and draws it again	يضغط الصورة في أرقام قليلة ثم يرسمها من جديد
+Dense network	شبكة كثيفة
+The simplest neural network: every point is joined to every point of the next layer	أبسط شبكة عصبية: كل نقطة موصولة بكل نقاط الطبقة التالية
+Reads a sentence forwards and backwards and sorts it	يقرأ الجملة من الأمام ومن الخلف ويصنفها
+Follows a signal step by step and names its shape	يتابع إشارة خطوة بخطوة ويسمي شكلها
+Attention at its smallest: a few words, a few heads	الانتباه في أصغر صوره: كلمات قليلة ورؤوس قليلة
+Graph network	شبكة رسوم بيانية
+Sorts the members of a club into groups by who knows whom	يقسم أعضاء نادٍ إلى مجموعات حسب من يعرف من
+Reads a molecule as atoms and bonds and judges it	يقرأ الجزيء كذرات وروابط ويحكم عليه
+Looks for small patterns everywhere in the picture	يبحث عن أنماط صغيرة في كل أنحاء الصورة
+Draws it larger again	يرسمها أكبر من جديد
+Keeps the strong signals and quiets the rest	يبقي الإشارات القوية ويهدئ الباقي
+Makes it smaller and keeps what matters	يصغّرها ويبقي المهم
+Mixes all the numbers together with learned weights	يمزج كل الأرقام بأوزان تعلمها
+Reads step by step and remembers what came before	يقرأ خطوة بخطوة ويتذكر ما سبق
+Turns scores into chances	يحول الدرجات إلى احتمالات
+Evens out the numbers	يوازن الأرقام
+A small calculation on the numbers	عملية حسابية صغيرة على الأرقام
+What goes in	ما يدخل
+What the colours mean	معنى الألوان
+Above zero: the brighter, the stronger	أكبر من صفر: كلما سطع كان أقوى
+Below zero	أقل من صفر
+The signal on its way	الإشارة في طريقها
+The most likely answer	الإجابة الأرجح
+Same colour: same group	اللون نفسه: المجموعة نفسها
+Wrong answer	إجابة خاطئة
+From the start of the chain to its end	من بداية السلسلة إلى نهايتها
+Carbon	كربون
+Oxygen	أكسجين
+Nitrogen	نيتروجين
+The strongest contacts	أقوى التلامسات
+The ground: what changing each amino acid does	الأرضية: أثر تغيير كل حمض أميني
+Small value	قيمة صغيرة
+Large value	قيمة كبيرة
+Being worked on now	يجري العمل عليه الآن
+Near means alike	القريب متشابه
+Your words	كلماتك
+The words the model writes	الكلمات التي يكتبها النموذج
+Brighter: working harder here	الأسطع: يعمل أكثر هنا
+Each one listens to its neighbours	كل واحد يستمع إلى جيرانه
+Pattern layer	طبقة أنماط
+Enlarging layer	طبقة تكبير
+Shrinking layer	طبقة تصغير
+Dense layer	طبقة كثيفة
+Memory layer	طبقة ذاكرة
+Word table	جدول الكلمات
+The picture, drawn again	الصورة مرسومة من جديد

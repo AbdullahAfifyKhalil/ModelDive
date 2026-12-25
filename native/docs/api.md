@@ -33,6 +33,32 @@ Open a model: a file or folder (any format the app reads: safetensors, GGUF, ONN
 | `path` | path | yes | File, folder, archive, or hf:// spec. |
 | `member` | string |  | Inside an archive: the member (path in the archive) to open. |
 
+#### `model.recent` — Recently opened models
+
+The models opened lately on this computer, newest first: index, name, what kind of model it is and whether the file is still there; and the examples that come with the app, one per kind.
+
+*read-only, works with no model open*
+
+#### `model.example` — Open an example model
+
+Open one of the small models that come with the app (no download), one per kind of model; model.recent lists them.
+
+*long-running (a job with progress), works with no model open*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `name` | one of `language`, `digits`, `autoencoder`, `dense`, `text`, `wave`, `transformer`, `graph`, `molecule` | yes | Which example. |
+
+#### `model.reopen` — Open a recent model again
+
+Open one of the models in model.recent by its index. Only models already opened on this computer can be named this way.
+
+*long-running (a job with progress), works with no model open*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `index` | integer (0–1000) | yes | Its index in model.recent, from 0. |
+
 #### `model.close` — Close the model
 
 Close the open model (nothing is open afterwards).
@@ -99,6 +125,16 @@ What a view is showing, in words and numbers (what the assistant reads), without
 | argument | type | required | description |
 |---|---|---|---|
 | `view` | string | yes | View name, e.g. Attention, Logit lens, Tensors. |
+
+#### `views.scene` — A view's 3-D scene
+
+The 3-D scene a view would show (nodes and edges, as the headset gets them), without switching to it.
+
+*read-only, works with no model open*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `view` | string | yes | View name, e.g. Algorithms, Datasets 3-D, Bioinformatics. |
 
 #### `views.open` — Open a view
 
@@ -3647,6 +3683,14 @@ Embed every row of a dataset file or folder (JSONL, CSV, Parquet, Arrow, folders
 | `method` | one of `pca`, `umap`, `tsne` |  | Projection. |
 | `limit` | integer (3–1000000) |  | At most this many rows. |
 
+#### `view.datasets_3_d.sample` — Show a sample dataset
+
+Map a small built-in dataset, to try the view without a file: sentences by topic, colours by their red, green and blue, cities on the globe, or customer messages by what they ask. (View "Datasets 3-D": Every row of a dataset as a point in 3-D: embedded, projected (PCA, UMAP, t-SNE), coloured by label, cluster, duplicates, outliers or a model's errors.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `name` | one of `sentences`, `colours`, `cities`, `messages` |  | Which one (default: sentences). |
+
 #### `view.datasets_3_d.method` — Projection method
 
 Lay the same embeddings out again with PCA, UMAP or t-SNE (own code; t-SNE / UMAP fit on a sample and place the rest by their nearest neighbours). (View "Datasets 3-D": Every row of a dataset as a point in 3-D: embedded, projected (PCA, UMAP, t-SNE), coloured by label, cluster, duplicates, outliers or a model's errors.)
@@ -3689,12 +3733,22 @@ Select rows by index, cluster, label, near-duplicate groups, or outlier score (w
 
 | argument | type | required | description |
 |---|---|---|---|
-| `rows` | list of strings |  | Row indices. |
+| `rows` | JSON |  | Row indices, a list of numbers. |
 | `cluster` | integer |  | Every row of this cluster. |
 | `label` | string |  | Every row with this label. |
 | `duplicates` | boolean |  | Every row that has a near twin. |
 | `outlier_above` | number |  | Rows whose outlier score is at least this (0..1). |
 | `errors` | boolean |  | Rows the model gets wrong. |
+
+#### `view.datasets_3_d.edit` — Edit rows by hand
+
+Give rows a new label, take rows out, or undo the last change. Only the map changes; the file on disk stays as it is, and export writes the edited rows. (View "Datasets 3-D": Every row of a dataset as a point in 3-D: embedded, projected (PCA, UMAP, t-SNE), coloured by label, cluster, duplicates, outliers or a model's errors.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `op` | one of `label`, `drop`, `undo` | yes | The change. |
+| `rows` | JSON |  | Row indices, a list of numbers (label, drop). |
+| `label` | string |  | The new label (label). |
 
 #### `view.datasets_3_d.clear` — Clear the selection
 
@@ -4019,6 +4073,26 @@ Select a column range of the pairwise alignment (1-based, inclusive); its DP cel
 |---|---|---|---|
 | `from` | integer |  | First column. |
 | `to` | integer |  | Last column. |
+
+#### `view.bioinformatics.run` — Run the protein model
+
+Run the ESM-2 style model that is set (or open in the app) on the shown structure's own sequence: its contacts, the attention each residue gets and the mutation scan appear on the structure. (View "Bioinformatics": Sequences, reads, alignments, variants, genome tracks, protein structures and trees; bio algorithms step by step; protein language models.)
+
+#### `view.bioinformatics.show` — Show a well-known protein
+
+Show the built-in example or a well-known human or jellyfish protein as AlphaFold predicts it (fetched from the AlphaFold database once, then kept on this computer). (View "Bioinformatics": Sequences, reads, alignments, variants, genome tracks, protein structures and trees; bio algorithms step by step; protein language models.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `name` | one of `example`, `insulin`, `gfp`, `hemoglobin`, `p53`, `lysozyme` | yes | The protein. |
+
+#### `view.bioinformatics.step` — Go to a residue or a step
+
+Step along what is shown: the residues of the structure (its contacts light up), or the traced steps of the algorithm on the Algorithms tab. Counts from 0. (View "Bioinformatics": Sequences, reads, alignments, variants, genome tracks, protein structures and trees; bio algorithms step by step; protein language models.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `to` | integer (0–1000000) | yes | Residue or step, from 0. |
 
 #### `view.bioinformatics.replay` — Replay a step of the last algorithm run
 

@@ -11303,3 +11303,113 @@ Left stick: fly · Right stick: spin and height · X: walk in · A: reset · B o
 Hide console	הסתרת המסוף
 Numeric keypad	לוח מקשים מספרי
 View	תצוגה
+Take out	הוצא
+Put it back	החזר למקום
+What changed	מה השתנה
+Dive	צלול
+Grab and pull to swim; let go to glide	אחוז ומשוך כדי לשחות; שחרר כדי לגלוש
+Edit rows by hand	עריכת שורות ידנית
+The map is still forming	המפה עדיין נבנית
+Show a sample dataset	הצג מערך נתונים לדוגמה
+Biology	ביולוגיה
+One hand: turn around it, come closer, go up and down. Two hands: move it and resize it	יד אחת: הסתובב סביבו, התקרב, עלה ורד. שתי ידיים: הזז ושנה גודל
+Left stick: closer and around it. A and B: down and up. Grips: move and resize it. X: go inside	סטיק שמאלי: התקרב וסביב. A ו-B: למטה ולמעלה. אחיזות: הזז ושנה גודל. X: היכנס
+Run the protein model	הפעל את מודל החלבון
+Go to a residue or a step	עבור לשייר או לשלב
+Choose	בחר
+Running on the computer…	פועל במחשב…
+ModelDive was updated: leave VR and enter again	ModelDive עודכן: צא מ-VR והיכנס שוב
+Each dot is one row. Near means alike; the colour is its label	כל נקודה היא שורה. קרוב פירושו דומה; הצבע הוא התווית
+Fly	טיסה
+Land	נחיתה
+Point where to go and push the stick, or pinch and push your hand	כוון לאן ודחוף את הסטיק, או צבוט ודחוף את היד
+Looks back at earlier words and brings over what it needs	מביט במילים קודמות ומביא מה שהוא צריך
+Rewrites each word with what the model has learned	כותב מחדש כל מילה לפי מה שהמודל למד
+One step of the model: every word passes through it	צעד אחד במודל: כל מילה עוברת דרכו
+A word on its way up through the layers	מילה בדרכה למעלה דרך השכבות
+Switch it off and see how the answer changes	כבה וראה איך התשובה משתנה
+Half as strong	חצי מהעוצמה
+Twice as strong	כפול בעוצמה
+Undo what you did to this part	בטל מה שעשית לחלק הזה
+Undo every change	בטל את כל השינויים
+Stand inside this layer	עמוד בתוך השכבה הזו
+Leave this row out; the file is not touched	השאר את השורה בחוץ; הקובץ לא משתנה
+Bring back the last change	החזר את השינוי האחרון
+Sentences	משפטים
+Colours	צבעים
+Cities	ערים
+Messages	הודעות
+Show a well-known protein	הצג חלבון מוכר
+Next word here	המילה הבאה כאן
+Copies from the word just before	מעתיק מהמילה שממש לפני
+Resting: it looks at the first word when it has nothing to do	במנוחה: מביט במילה הראשונה כשאין לו מה לעשות
+Looks at the word itself	מביט במילה עצמה
+Continues a pattern seen earlier	ממשיך דפוס שנראה קודם
+Finds the same word earlier in the text	מוצא את אותה מילה מוקדם יותר בטקסט
+Fixes on one particular word	מתמקד במילה אחת מסוימת
+Spreads its attention over many words	מפזר את הקשב על פני מילים רבות
+What the model has learned: each height is the size of its weights	מה שהמודל למד: כל גובה הוא גודל המשקלים
+Turns each word into numbers the model can work with	הופך כל מילה למספרים שהמודל עובד איתם
+The numbers flowing through here, one point each	המספרים שעוברים כאן, נקודה לכל אחד
+One amino acid of the chain	חומצת אמינו אחת בשרשרת
+Go in	היכנס
+Go deeper	עמוק יותר
+Keep going to enter	המשך להתקדם כדי להיכנס
+This is as deep as it goes	אי אפשר להעמיק יותר
+Pick a world and go in	בחר עולם והיכנס
+Different kinds of models: see how each one thinks	סוגים שונים של מודלים: ראה איך כל אחד חושב
+Watch each step as it happens	צפה בכל שלב בזמן שהוא קורה
+Every row is a point you can hold	כל שורה היא נקודה שאפשר להחזיק
+Proteins, atom by atom	חלבונים, אטום אחר אטום
+On this computer	במחשב הזה
+Write your own words for the model	כתוב למודל מילים משלך
+Writes text one word at a time (built in, made to look inside, not to chat)	כותב טקסט מילה אחר מילה (מובנה, להצצה פנימה ולא לשיחה)
+Picture classifier	מסווג תמונות
+Looks at a small picture and says which digit it is	מביט בתמונה קטנה ואומר איזו ספרה היא
+Squeezes a picture into a few numbers and draws it again	דוחס תמונה לכמה מספרים ומצייר אותה שוב
+Dense network	רשת צפופה
+The simplest neural network: every point is joined to every point of the next layer	הרשת הפשוטה ביותר: כל נקודה מחוברת לכל נקודות השכבה הבאה
+Reads a sentence forwards and backwards and sorts it	קורא משפט קדימה ואחורה וממיין אותו
+Follows a signal step by step and names its shape	עוקב אחר אות צעד אחר צעד ונוקב בצורתו
+Attention at its smallest: a few words, a few heads	קשב בקטן: כמה מילים, כמה ראשים
+Graph network	רשת גרפים
+Sorts the members of a club into groups by who knows whom	מחלק חברי מועדון לקבוצות לפי מי מכיר את מי
+Reads a molecule as atoms and bonds and judges it	קורא מולקולה כאטומים וקשרים ושופט אותה
+Looks for small patterns everywhere in the picture	מחפש דפוסים קטנים בכל התמונה
+Draws it larger again	מצייר שוב בגדול
+Keeps the strong signals and quiets the rest	שומר אותות חזקים ומשקיט את השאר
+Makes it smaller and keeps what matters	מקטין ושומר על העיקר
+Mixes all the numbers together with learned weights	מערבב את כל המספרים במשקלים שנלמדו
+Reads step by step and remembers what came before	קורא צעד אחר צעד וזוכר את מה שהיה
+Turns scores into chances	הופך ציונים לסיכויים
+Evens out the numbers	מאזן את המספרים
+A small calculation on the numbers	חישוב קטן על המספרים
+What goes in	מה שנכנס
+What the colours mean	מה אומרים הצבעים
+Above zero: the brighter, the stronger	מעל אפס: בהיר יותר, חזק יותר
+Below zero	מתחת לאפס
+The signal on its way	האות בדרכו
+The most likely answer	התשובה הסבירה ביותר
+Same colour: same group	אותו צבע: אותה קבוצה
+Wrong answer	תשובה שגויה
+From the start of the chain to its end	מתחילת השרשרת ועד סופה
+Carbon	פחמן
+Oxygen	חמצן
+Nitrogen	חנקן
+The strongest contacts	המגעים החזקים ביותר
+The ground: what changing each amino acid does	הקרקע: מה עושה שינוי של כל חומצת אמינו
+Small value	ערך קטן
+Large value	ערך גדול
+Being worked on now	בעבודה עכשיו
+Near means alike	קרוב פירושו דומה
+Your words	המילים שלך
+The words the model writes	המילים שהמודל כותב
+Brighter: working harder here	בהיר יותר: עובד כאן קשה יותר
+Each one listens to its neighbours	כל אחד מקשיב לשכניו
+Pattern layer	שכבת דפוסים
+Enlarging layer	שכבת הגדלה
+Shrinking layer	שכבת הקטנה
+Dense layer	שכבה צפופה
+Memory layer	שכבת זיכרון
+Word table	טבלת מילים
+The picture, drawn again	התמונה, מצוירת מחדש

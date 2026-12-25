@@ -329,6 +329,8 @@ pub struct LiveView {
     /// neighbours last looked up (token id → nearest rows by cosine).
     xr_engine: Option<Arc<Engine>>,
     xr_near: std::sync::Mutex<Option<(u32, Vec<(usize, f32)>)>>,
+    /// The vocabulary's cloud, made once per model: (engine, points, length) and its node.
+    xr_cloud: std::sync::Mutex<Option<((usize, usize, usize), crate::xr::scene::Node)>>,
     /// Headset scene: the guess after every layer for the token on stage, worked out after the
     /// fact from its kept residual stream (round eight; see `xr_lens`).
     xr_lens: std::sync::Mutex<XrLens>,
@@ -457,6 +459,7 @@ impl Default for LiveView {
             galaxy: None,
             xr_engine: None,
             xr_near: std::sync::Mutex::new(None),
+            xr_cloud: std::sync::Mutex::new(None),
             xr_lens: std::sync::Mutex::new(XrLens::default()),
             stream: None,
             tokens: Vec::new(),

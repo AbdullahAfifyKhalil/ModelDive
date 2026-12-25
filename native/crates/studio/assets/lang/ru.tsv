@@ -11303,3 +11303,113 @@ Left stick: fly · Right stick: spin and height · X: walk in · A: reset · B o
 Hide console	Скрыть консоль
 Numeric keypad	Цифровая клавиатура
 View	Вид
+Take out	Вынуть
+Put it back	Вернуть на место
+What changed	Что изменилось
+Dive	Нырнуть
+Grab and pull to swim; let go to glide	Хватайте и тяните, чтобы плыть; отпустите, чтобы скользить
+Edit rows by hand	Править строки вручную
+The map is still forming	Карта ещё строится
+Show a sample dataset	Показать пример набора данных
+Biology	Биология
+One hand: turn around it, come closer, go up and down. Two hands: move it and resize it	Одна рука: обойти, приблизиться, вверх и вниз. Две руки: переместить и изменить размер
+Left stick: closer and around it. A and B: down and up. Grips: move and resize it. X: go inside	Левый стик: ближе и вокруг. A и B: вниз и вверх. Захваты: переместить и изменить размер. X: войти
+Run the protein model	Запустить белковую модель
+Go to a residue or a step	Перейти к остатку или шагу
+Choose	Выбрать
+Running on the computer…	Выполняется на компьютере…
+ModelDive was updated: leave VR and enter again	ModelDive обновлён: выйдите из VR и войдите снова
+Each dot is one row. Near means alike; the colour is its label	Каждая точка — одна строка. Близко значит похоже; цвет — её метка
+Fly	Лететь
+Land	Приземлиться
+Point where to go and push the stick, or pinch and push your hand	Укажите, куда лететь, и толкните стик, или сожмите пальцы и двиньте рукой
+Looks back at earlier words and brings over what it needs	Смотрит на прежние слова и приносит нужное
+Rewrites each word with what the model has learned	Переписывает каждое слово тем, чему научилась модель
+One step of the model: every word passes through it	Один шаг модели: через него проходит каждое слово
+A word on its way up through the layers	Слово на пути вверх через слои
+Switch it off and see how the answer changes	Выключите и посмотрите, как изменится ответ
+Half as strong	Вдвое слабее
+Twice as strong	Вдвое сильнее
+Undo what you did to this part	Отменить сделанное с этой частью
+Undo every change	Отменить все изменения
+Stand inside this layer	Встать внутри этого слоя
+Leave this row out; the file is not touched	Исключить строку; файл не меняется
+Bring back the last change	Вернуть последнее изменение
+Sentences	Предложения
+Colours	Цвета
+Cities	Города
+Messages	Сообщения
+Show a well-known protein	Показать известный белок
+Next word here	Следующее слово здесь
+Copies from the word just before	Копирует с предыдущего слова
+Resting: it looks at the first word when it has nothing to do	Отдыхает: смотрит на первое слово, когда нет дела
+Looks at the word itself	Смотрит на само слово
+Continues a pattern seen earlier	Продолжает виденный ранее узор
+Finds the same word earlier in the text	Находит то же слово раньше в тексте
+Fixes on one particular word	Сосредоточена на одном слове
+Spreads its attention over many words	Распределяет внимание по многим словам
+What the model has learned: each height is the size of its weights	Чему научилась модель: высота — величина весов
+Turns each word into numbers the model can work with	Превращает каждое слово в числа для модели
+The numbers flowing through here, one point each	Числа, которые здесь проходят, по точке на каждое
+One amino acid of the chain	Одна аминокислота цепи
+Go in	Войти
+Go deeper	Глубже
+Keep going to enter	Идите дальше, чтобы войти
+This is as deep as it goes	Глубже некуда
+Pick a world and go in	Выберите мир и войдите
+Different kinds of models: see how each one thinks	Разные виды моделей: посмотрите, как думает каждая
+Watch each step as it happens	Смотрите на каждый шаг по мере выполнения
+Every row is a point you can hold	Каждая строка — точка, которую можно взять
+Proteins, atom by atom	Белки, атом за атомом
+On this computer	На этом компьютере
+Write your own words for the model	Напишите модели свои слова
+Writes text one word at a time (built in, made to look inside, not to chat)	Пишет текст по одному слову (встроена, чтобы смотреть внутрь, а не беседовать)
+Picture classifier	Классификатор картинок
+Looks at a small picture and says which digit it is	Смотрит на маленькую картинку и называет цифру
+Squeezes a picture into a few numbers and draws it again	Сжимает картинку в несколько чисел и рисует заново
+Dense network	Плотная сеть
+The simplest neural network: every point is joined to every point of the next layer	Простейшая нейросеть: каждая точка связана с каждой в следующем слое
+Reads a sentence forwards and backwards and sorts it	Читает предложение вперёд и назад и относит его к классу
+Follows a signal step by step and names its shape	Следит за сигналом шаг за шагом и называет его форму
+Attention at its smallest: a few words, a few heads	Внимание в миниатюре: несколько слов, несколько голов
+Graph network	Графовая сеть
+Sorts the members of a club into groups by who knows whom	Делит членов клуба на группы по знакомствам
+Reads a molecule as atoms and bonds and judges it	Читает молекулу как атомы и связи и оценивает её
+Looks for small patterns everywhere in the picture	Ищет мелкие узоры по всей картинке
+Draws it larger again	Снова рисует крупнее
+Keeps the strong signals and quiets the rest	Оставляет сильные сигналы и приглушает остальное
+Makes it smaller and keeps what matters	Уменьшает и сохраняет важное
+Mixes all the numbers together with learned weights	Смешивает все числа с выученными весами
+Reads step by step and remembers what came before	Читает шаг за шагом и помнит, что было раньше
+Turns scores into chances	Превращает оценки в вероятности
+Evens out the numbers	Выравнивает числа
+A small calculation on the numbers	Небольшое вычисление над числами
+What goes in	Что поступает
+What the colours mean	Что означают цвета
+Above zero: the brighter, the stronger	Больше нуля: чем ярче, тем сильнее
+Below zero	Меньше нуля
+The signal on its way	Сигнал в пути
+The most likely answer	Самый вероятный ответ
+Same colour: same group	Один цвет: одна группа
+Wrong answer	Неверный ответ
+From the start of the chain to its end	От начала цепи до конца
+Carbon	Углерод
+Oxygen	Кислород
+Nitrogen	Азот
+The strongest contacts	Самые сильные контакты
+The ground: what changing each amino acid does	Поверхность: что даёт замена каждой аминокислоты
+Small value	Малое значение
+Large value	Большое значение
+Being worked on now	Обрабатывается сейчас
+Near means alike	Близко значит похоже
+Your words	Ваши слова
+The words the model writes	Слова, которые пишет модель
+Brighter: working harder here	Ярче: здесь работает больше
+Each one listens to its neighbours	Каждый слушает соседей
+Pattern layer	Слой узоров
+Enlarging layer	Увеличивающий слой
+Shrinking layer	Уменьшающий слой
+Dense layer	Плотный слой
+Memory layer	Слой памяти
+Word table	Таблица слов
+The picture, drawn again	Картинка, нарисованная заново

@@ -77,7 +77,12 @@ impl Hub {
     pub fn publish_scene(&self, next: Scene) -> bool {
         let Ok(mut i) = self.inner.lock() else { return false };
         let Some(d) = i.scene.diff(&next) else { return false };
-        let msg = if d.to_compact().len() > next.to_json().to_compact().len() / 2 { obj! { "t" => "scene", "scene" => next.to_json() } } else { obj! { "t" => "delta", "d" => d } };
+        // Another room, or nearly everything different: the whole scene. Judged by counting, since
+        // writing both out only to compare their lengths took longer than sending either.
+        let count = |k: &str| d.get(k).and_then(Json::as_array).map_or(0, <[Json]>::len);
+        let changed: usize = ["add", "upd", "del", "eset", "edel"].iter().map(|k| count(k)).sum();
+        let whole = changed > next.nodes.len() + next.edges.len() || (i.scene.source != next.source && count("add") * 2 > next.nodes.len());
+        let msg = if whole { obj! { "t" => "scene", "scene" => next.to_json() } } else { obj! { "t" => "delta", "d" => d } };
         i.scene = next;
         self.push(&mut i, msg);
         true

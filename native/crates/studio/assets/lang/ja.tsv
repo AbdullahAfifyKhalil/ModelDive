@@ -11303,3 +11303,113 @@ Left stick: fly · Right stick: spin and height · X: walk in · A: reset · B o
 Hide console	コンソールを隠す
 Numeric keypad	テンキー
 View	ビュー
+Take out	取り外す
+Put it back	元に戻す
+What changed	変わったこと
+Dive	ダイブ
+Grab and pull to swim; let go to glide	つかんで引くと泳ぎ、放すと滑走します
+Edit rows by hand	行を手で編集
+The map is still forming	マップはまだ作成中です
+Show a sample dataset	サンプルのデータセットを表示
+Biology	生物学
+One hand: turn around it, come closer, go up and down. Two hands: move it and resize it	片手：周りを回る、近づく、上下する。両手：動かす、大きさを変える
+Left stick: closer and around it. A and B: down and up. Grips: move and resize it. X: go inside	左スティック：近づく・周りを回る。A と B：下・上。グリップ：動かす・大きさを変える。X：中に入る
+Run the protein model	タンパク質モデルを実行
+Go to a residue or a step	残基またはステップへ移動
+Choose	選ぶ
+Running on the computer…	コンピューターで実行中…
+ModelDive was updated: leave VR and enter again	ModelDive が更新されました：VR を出て入り直してください
+Each dot is one row. Near means alike; the colour is its label	点ひとつが 1 行。近いほど似ていて、色はラベルです
+Fly	飛ぶ
+Land	着陸
+Point where to go and push the stick, or pinch and push your hand	行き先を指してスティックを倒すか、つまんで手を押し出す
+Looks back at earlier words and brings over what it needs	前の単語を振り返り、必要なものを持ってくる
+Rewrites each word with what the model has learned	モデルが学んだことで各単語を書き直す
+One step of the model: every word passes through it	モデルの 1 段階：すべての単語が通る
+A word on its way up through the layers	層を上っていく単語
+Switch it off and see how the answer changes	オフにして答えの変化を見る
+Half as strong	半分の強さ
+Twice as strong	2 倍の強さ
+Undo what you did to this part	この部分への操作を元に戻す
+Undo every change	すべての変更を元に戻す
+Stand inside this layer	この層の中に立つ
+Leave this row out; the file is not touched	この行を除く（ファイルは変わりません）
+Bring back the last change	最後の変更を戻す
+Sentences	文
+Colours	色
+Cities	都市
+Messages	メッセージ
+Show a well-known protein	有名なタンパク質を表示
+Next word here	ここでの次の単語
+Copies from the word just before	直前の単語から写し取る
+Resting: it looks at the first word when it has nothing to do	休止中：することがないときは最初の単語を見る
+Looks at the word itself	その単語自身を見る
+Continues a pattern seen earlier	前に見たパターンを続ける
+Finds the same word earlier in the text	前に出た同じ単語を見つける
+Fixes on one particular word	特定の 1 語に注目する
+Spreads its attention over many words	多くの単語に注意を広げる
+What the model has learned: each height is the size of its weights	モデルが学んだこと：高さは重みの大きさ
+Turns each word into numbers the model can work with	各単語をモデルが扱える数に変える
+The numbers flowing through here, one point each	ここを流れる数、1 つが 1 点
+One amino acid of the chain	鎖のアミノ酸 1 つ
+Go in	中に入る
+Go deeper	さらに奥へ
+Keep going to enter	進み続けると中に入ります
+This is as deep as it goes	これ以上奥には行けません
+Pick a world and go in	世界を選んで入ってください
+Different kinds of models: see how each one thinks	いろいろな種類のモデル：それぞれの考え方を見る
+Watch each step as it happens	各ステップを起きるそばから見る
+Every row is a point you can hold	各行は手に取れる点です
+Proteins, atom by atom	タンパク質を原子ひとつずつ
+On this computer	このコンピューター上
+Write your own words for the model	モデルへの言葉を自分で書く
+Writes text one word at a time (built in, made to look inside, not to chat)	文章を 1 語ずつ書く（内蔵。会話用ではなく中を見るため）
+Picture classifier	画像分類器
+Looks at a small picture and says which digit it is	小さな画像を見てどの数字かを答える
+Squeezes a picture into a few numbers and draws it again	画像を少しの数に縮めて描き直す
+Dense network	全結合ネットワーク
+The simplest neural network: every point is joined to every point of the next layer	最も単純なニューラルネット：各点が次の層のすべての点とつながる
+Reads a sentence forwards and backwards and sorts it	文を前と後ろから読んで分類する
+Follows a signal step by step and names its shape	信号を一歩ずつ追って形を答える
+Attention at its smallest: a few words, a few heads	最小のアテンション：少しの単語と少しのヘッド
+Graph network	グラフネットワーク
+Sorts the members of a club into groups by who knows whom	知り合い関係からクラブの会員を組に分ける
+Reads a molecule as atoms and bonds and judges it	分子を原子と結合として読んで判定する
+Looks for small patterns everywhere in the picture	画像のあらゆる所で小さな模様を探す
+Draws it larger again	もう一度大きく描く
+Keeps the strong signals and quiets the rest	強い信号を残し、残りを静める
+Makes it smaller and keeps what matters	小さくして大事な所を残す
+Mixes all the numbers together with learned weights	学んだ重みですべての数を混ぜる
+Reads step by step and remembers what came before	一歩ずつ読み、前の内容を覚える
+Turns scores into chances	点数を確率に変える
+Evens out the numbers	数をならす
+A small calculation on the numbers	数に対する小さな計算
+What goes in	入ってくるもの
+What the colours mean	色の意味
+Above zero: the brighter, the stronger	ゼロより上：明るいほど強い
+Below zero	ゼロより下
+The signal on its way	進んでいる信号
+The most likely answer	最もありそうな答え
+Same colour: same group	同じ色：同じ組
+Wrong answer	まちがった答え
+From the start of the chain to its end	鎖の始まりから終わりまで
+Carbon	炭素
+Oxygen	酸素
+Nitrogen	窒素
+The strongest contacts	最も強い接触
+The ground: what changing each amino acid does	地面：各アミノ酸を変えたときの影響
+Small value	小さい値
+Large value	大きい値
+Being worked on now	いま処理中
+Near means alike	近いほど似ている
+Your words	あなたの言葉
+The words the model writes	モデルが書く言葉
+Brighter: working harder here	明るいほどここでよく働く
+Each one listens to its neighbours	それぞれが隣の声を聞く
+Pattern layer	模様の層
+Enlarging layer	拡大の層
+Shrinking layer	縮小の層
+Dense layer	全結合層
+Memory layer	記憶の層
+Word table	単語表
+The picture, drawn again	描き直した画像

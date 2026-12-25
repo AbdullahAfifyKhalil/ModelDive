@@ -1,0 +1,49 @@
+{"city": "Cairo", "east": 0.7408, "across": 0.4486, "north": 0.5, "label": "Africa"}
+{"city": "Lagos", "east": 0.9918, "across": 0.0589, "north": 0.1132, "label": "Africa"}
+{"city": "Nairobi", "east": 0.8005, "across": 0.5989, "north": -0.0227, "label": "Africa"}
+{"city": "Cape Town", "east": 0.7876, "across": 0.262, "north": -0.5577, "label": "Africa"}
+{"city": "Casablanca", "east": 0.8256, "across": -0.1102, "north": 0.5534, "label": "Africa"}
+{"city": "Accra", "east": 0.9952, "across": -0.0035, "north": 0.0976, "label": "Africa"}
+{"city": "Addis Ababa", "east": 0.7708, "across": 0.6175, "north": 0.1564, "label": "Africa"}
+{"city": "Dakar", "east": 0.923, "across": -0.2893, "north": 0.2538, "label": "Africa"}
+{"city": "London", "east": 0.6225, "across": -0.0011, "north": 0.7826, "label": "Europe"}
+{"city": "Paris", "east": 0.6568, "across": 0.0275, "north": 0.7536, "label": "Europe"}
+{"city": "Berlin", "east": 0.5922, "across": 0.1411, "north": 0.7934, "label": "Europe"}
+{"city": "Madrid", "east": 0.76, "across": -0.0491, "north": 0.6481, "label": "Europe"}
+{"city": "Rome", "east": 0.7267, "across": 0.1611, "north": 0.6678, "label": "Europe"}
+{"city": "Athens", "east": 0.7216, "across": 0.3167, "north": 0.6157, "label": "Europe"}
+{"city": "Stockholm", "east": 0.4853, "across": 0.1586, "north": 0.8599, "label": "Europe"}
+{"city": "Warsaw", "east": 0.5722, "across": 0.2196, "north": 0.7902, "label": "Europe"}
+{"city": "Lisbon", "east": 0.7706, "across": -0.1234, "north": 0.6252, "label": "Europe"}
+{"city": "Vienna", "east": 0.6394, "across": 0.1882, "north": 0.7455, "label": "Europe"}
+{"city": "Tokyo", "east": -0.6194, "across": 0.5252, "north": 0.5835, "label": "Asia"}
+{"city": "Beijing", "east": -0.3411, "across": 0.6872, "north": 0.6414, "label": "Asia"}
+{"city": "Delhi", "east": 0.1945, "across": 0.8562, "north": 0.4787, "label": "Asia"}
+{"city": "Mumbai", "east": 0.2779, "across": 0.9032, "north": 0.3272, "label": "Asia"}
+{"city": "Bangkok", "east": -0.177, "across": 0.9549, "north": 0.2385, "label": "Asia"}
+{"city": "Jakarta", "east": -0.2873, "across": 0.9517, "north": -0.108, "label": "Asia"}
+{"city": "Seoul", "east": -0.4768, "across": 0.6328, "north": 0.6101, "label": "Asia"}
+{"city": "Singapore", "east": -0.2385, "across": 0.9708, "north": 0.0244, "label": "Asia"}
+{"city": "Manila", "east": -0.4984, "across": 0.8295, "north": 0.2521, "label": "Asia"}
+{"city": "Dubai", "east": 0.5151, "across": 0.7439, "north": 0.4258, "label": "Asia"}
+{"city": "Riyadh", "east": 0.6231, "across": 0.6612, "north": 0.4179, "label": "Asia"}
+{"city": "Istanbul", "east": 0.6601, "across": 0.3659, "north": 0.6561, "label": "Europe"}
+{"city": "New York", "east": 0.209, "across": -0.7288, "north": 0.6521, "label": "North America"}
+{"city": "Los Angeles", "east": -0.3913, "across": -0.7298, "north": 0.5606, "label": "North America"}
+{"city": "Chicago", "east": 0.0312, "across": -0.7437, "north": 0.6678, "label": "North America"}
+{"city": "Toronto", "east": 0.133, "across": -0.7106, "north": 0.6909, "label": "North America"}
+{"city": "Mexico City", "east": -0.1492, "across": -0.9314, "north": 0.3322, "label": "North America"}
+{"city": "Vancouver", "east": -0.3561, "across": -0.5463, "north": 0.7581, "label": "North America"}
+{"city": "Miami", "east": 0.1532, "across": -0.8872, "north": 0.4352, "label": "North America"}
+{"city": "Havana", "east": 0.1217, "across": -0.9117, "north": 0.3923, "label": "North America"}
+{"city": "Sao Paulo", "east": 0.6296, "across": -0.6658, "north": -0.4003, "label": "South America"}
+{"city": "Buenos Aires", "east": 0.4313, "across": -0.7011, "north": -0.5678, "label": "South America"}
+{"city": "Lima", "east": 0.22, "across": -0.9531, "north": -0.2079, "label": "South America"}
+{"city": "Bogota", "east": 0.273, "across": -0.9585, "north": 0.0819, "label": "South America"}
+{"city": "Santiago", "east": 0.2759, "across": -0.7879, "north": -0.5505, "label": "South America"}
+{"city": "Quito", "east": 0.1994, "across": -0.9799, "north": -0.0035, "label": "South America"}
+{"city": "Sydney", "east": -0.7273, "across": 0.3999, "north": -0.5577, "label": "Oceania"}
+{"city": "Melbourne", "east": -0.6473, "across": 0.4532, "north": -0.6129, "label": "Oceania"}
+{"city": "Auckland", "east": -0.7974, "across": 0.0726, "north": -0.599, "label": "Oceania"}
+{"city": "Perth", "east": -0.3704, "across": 0.7629, "north": -0.5299, "label": "Oceania"}
+{"city": "Brisbane", "east": -0.7903, "across": 0.4027, "north": -0.4617, "label": "Oceania"}

@@ -11303,3 +11303,113 @@ Left stick: fly · Right stick: spin and height · X: walk in · A: reset · B o
 Hide console	Dölj konsolen
 Numeric keypad	Numerisk knappsats
 View	Vy
+Take out	Ta ut
+Put it back	Sätt tillbaka
+What changed	Vad som ändrades
+Dive	Dyk
+Grab and pull to swim; let go to glide	Greppa och dra för att simma; släpp för att glida
+Edit rows by hand	Redigera rader för hand
+The map is still forming	Kartan håller fortfarande på att bildas
+Show a sample dataset	Visa en exempeldatamängd
+Biology	Biologi
+One hand: turn around it, come closer, go up and down. Two hands: move it and resize it	En hand: gå runt, kom närmare, upp och ner. Två händer: flytta och ändra storlek
+Left stick: closer and around it. A and B: down and up. Grips: move and resize it. X: go inside	Vänster spak: närmare och runt. A och B: ner och upp. Grepp: flytta och ändra storlek. X: gå in
+Run the protein model	Kör proteinmodellen
+Go to a residue or a step	Gå till en rest eller ett steg
+Choose	Välj
+Running on the computer…	Körs på datorn…
+ModelDive was updated: leave VR and enter again	ModelDive har uppdaterats: lämna VR och gå in igen
+Each dot is one row. Near means alike; the colour is its label	Varje prick är en rad. Nära betyder lika; färgen är etiketten
+Fly	Flyg
+Land	Landa
+Point where to go and push the stick, or pinch and push your hand	Peka dit du vill och tryck spaken framåt, eller nyp och skjut handen
+Looks back at earlier words and brings over what it needs	Ser tillbaka på tidigare ord och hämtar det som behövs
+Rewrites each word with what the model has learned	Skriver om varje ord med det modellen lärt sig
+One step of the model: every word passes through it	Ett steg i modellen: varje ord går igenom det
+A word on its way up through the layers	Ett ord på väg upp genom lagren
+Switch it off and see how the answer changes	Stäng av och se hur svaret ändras
+Half as strong	Hälften så starkt
+Twice as strong	Dubbelt så starkt
+Undo what you did to this part	Ångra det du gjort med den här delen
+Undo every change	Ångra alla ändringar
+Stand inside this layer	Stå inne i det här lagret
+Leave this row out; the file is not touched	Utelämna raden; filen ändras inte
+Bring back the last change	Ta tillbaka senaste ändringen
+Sentences	Meningar
+Colours	Färger
+Cities	Städer
+Messages	Meddelanden
+Show a well-known protein	Visa ett känt protein
+Next word here	Nästa ord här
+Copies from the word just before	Kopierar från ordet precis före
+Resting: it looks at the first word when it has nothing to do	Vilar: ser på första ordet när det inget har att göra
+Looks at the word itself	Ser på ordet självt
+Continues a pattern seen earlier	Fortsätter ett mönster från tidigare
+Finds the same word earlier in the text	Hittar samma ord tidigare i texten
+Fixes on one particular word	Fäster sig vid ett visst ord
+Spreads its attention over many words	Sprider uppmärksamheten över många ord
+What the model has learned: each height is the size of its weights	Vad modellen lärt sig: varje höjd är viktens storlek
+Turns each word into numbers the model can work with	Gör varje ord till tal som modellen kan använda
+The numbers flowing through here, one point each	Talen som flödar här, en punkt var
+One amino acid of the chain	En aminosyra i kedjan
+Go in	Gå in
+Go deeper	Djupare
+Keep going to enter	Fortsätt framåt för att gå in
+This is as deep as it goes	Djupare går det inte
+Pick a world and go in	Välj en värld och gå in
+Different kinds of models: see how each one thinks	Olika sorters modeller: se hur var och en tänker
+Watch each step as it happens	Se varje steg när det händer
+Every row is a point you can hold	Varje rad är en punkt du kan hålla
+Proteins, atom by atom	Proteiner, atom för atom
+On this computer	På den här datorn
+Write your own words for the model	Skriv egna ord till modellen
+Writes text one word at a time (built in, made to look inside, not to chat)	Skriver text ett ord i taget (inbyggd, för att titta in i, inte chatta)
+Picture classifier	Bildklassificerare
+Looks at a small picture and says which digit it is	Tittar på en liten bild och säger vilken siffra det är
+Squeezes a picture into a few numbers and draws it again	Pressar ihop en bild till några tal och ritar den igen
+Dense network	Tätt nätverk
+The simplest neural network: every point is joined to every point of the next layer	Det enklaste neurala nätet: varje punkt är kopplad till alla i nästa lager
+Reads a sentence forwards and backwards and sorts it	Läser en mening framåt och bakåt och sorterar den
+Follows a signal step by step and names its shape	Följer en signal steg för steg och namnger dess form
+Attention at its smallest: a few words, a few heads	Uppmärksamhet i minsta form: några ord, några huvuden
+Graph network	Grafnätverk
+Sorts the members of a club into groups by who knows whom	Delar in klubbmedlemmar efter vem som känner vem
+Reads a molecule as atoms and bonds and judges it	Läser en molekyl som atomer och bindningar och bedömer den
+Looks for small patterns everywhere in the picture	Letar efter små mönster överallt i bilden
+Draws it larger again	Ritar den större igen
+Keeps the strong signals and quiets the rest	Behåller starka signaler och dämpar resten
+Makes it smaller and keeps what matters	Gör den mindre och behåller det viktiga
+Mixes all the numbers together with learned weights	Blandar alla tal med inlärda vikter
+Reads step by step and remembers what came before	Läser steg för steg och minns det som kom före
+Turns scores into chances	Gör om poäng till sannolikheter
+Evens out the numbers	Jämnar ut talen
+A small calculation on the numbers	En liten beräkning på talen
+What goes in	Det som går in
+What the colours mean	Vad färgerna betyder
+Above zero: the brighter, the stronger	Över noll: ju ljusare, desto starkare
+Below zero	Under noll
+The signal on its way	Signalen på väg
+The most likely answer	Det troligaste svaret
+Same colour: same group	Samma färg: samma grupp
+Wrong answer	Fel svar
+From the start of the chain to its end	Från kedjans början till dess slut
+Carbon	Kol
+Oxygen	Syre
+Nitrogen	Kväve
+The strongest contacts	De starkaste kontakterna
+The ground: what changing each amino acid does	Marken: vad ett byte av varje aminosyra gör
+Small value	Litet värde
+Large value	Stort värde
+Being worked on now	Bearbetas nu
+Near means alike	Nära betyder lika
+Your words	Dina ord
+The words the model writes	Orden som modellen skriver
+Brighter: working harder here	Ljusare: arbetar hårdare här
+Each one listens to its neighbours	Var och en lyssnar på sina grannar
+Pattern layer	Mönsterlager
+Enlarging layer	Förstorande lager
+Shrinking layer	Förminskande lager
+Dense layer	Tätt lager
+Memory layer	Minneslager
+Word table	Ordtabell
+The picture, drawn again	Bilden, ritad på nytt

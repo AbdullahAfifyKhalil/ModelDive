@@ -368,7 +368,11 @@ impl Algorithms {
         let run = self.run.as_ref()?;
         let s = run.steps.get(self.step_index())?;
         let i = &self.input.as_ref()?.1;
-        Some(algo_draw::scene(&x.name, x.kind, &s.frame, i, th))
+        // The headset plays the trace by its timeline and shows what each step does.
+        let mut sc = algo_draw::scene(&x.name, x.kind, &s.frame, i, th);
+        sc.timeline = Some((run.steps.len(), self.step_index() + 1));
+        sc.title = format!("{} — {}", x.name, s.note);
+        Some(sc)
     }
 
     // ---------- drawing ----------

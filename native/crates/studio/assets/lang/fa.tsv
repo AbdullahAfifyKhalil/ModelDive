@@ -11303,3 +11303,113 @@ Left stick: fly · Right stick: spin and height · X: walk in · A: reset · B o
 Hide console	پنهان کردن کنسول
 Numeric keypad	صفحه‌کلید عددی
 View	نما
+Take out	بیرون بیاور
+Put it back	برگردان سر جایش
+What changed	چه چیزی تغییر کرد
+Dive	شیرجه
+Grab and pull to swim; let go to glide	بگیرید و بکشید تا شنا کنید؛ رها کنید تا سُر بخورید
+Edit rows by hand	ویرایش دستی ردیف‌ها
+The map is still forming	نقشه هنوز در حال شکل‌گیری است
+Show a sample dataset	نمایش یک مجموعه‌داده نمونه
+Biology	زیست‌شناسی
+One hand: turn around it, come closer, go up and down. Two hands: move it and resize it	با یک دست: دورش بچرخید، نزدیک شوید، بالا و پایین بروید. با دو دست: جابه‌جا و تغییر اندازه
+Left stick: closer and around it. A and B: down and up. Grips: move and resize it. X: go inside	استیک چپ: نزدیک شدن و چرخش دور آن. A و B: پایین و بالا. دکمه‌های گرفتن: جابه‌جایی و اندازه. X: ورود
+Run the protein model	اجرای مدل پروتئین
+Go to a residue or a step	رفتن به یک باقی‌مانده یا گام
+Choose	انتخاب
+Running on the computer…	در حال اجرا روی رایانه…
+ModelDive was updated: leave VR and enter again	ModelDive به‌روز شد: از VR خارج و دوباره وارد شوید
+Each dot is one row. Near means alike; the colour is its label	هر نقطه یک ردیف است. نزدیک یعنی شبیه؛ رنگ، برچسب آن است
+Fly	پرواز
+Land	فرود
+Point where to go and push the stick, or pinch and push your hand	به مقصد اشاره کنید و استیک را فشار دهید، یا نیشگون بگیرید و دست را جلو ببرید
+Looks back at earlier words and brings over what it needs	به واژه‌های پیشین نگاه می‌کند و آنچه لازم است می‌آورد
+Rewrites each word with what the model has learned	هر واژه را با آموخته‌های مدل بازنویسی می‌کند
+One step of the model: every word passes through it	یک گام از مدل: هر واژه از آن می‌گذرد
+A word on its way up through the layers	واژه‌ای در راه بالا رفتن از لایه‌ها
+Switch it off and see how the answer changes	خاموشش کنید و ببینید پاسخ چه تغییری می‌کند
+Half as strong	با نصف قدرت
+Twice as strong	با دو برابر قدرت
+Undo what you did to this part	واگرد کار شما روی این بخش
+Undo every change	واگرد همه تغییرات
+Stand inside this layer	درون این لایه بایستید
+Leave this row out; the file is not touched	این ردیف را کنار بگذارید؛ فایل تغییر نمی‌کند
+Bring back the last change	بازگرداندن آخرین تغییر
+Sentences	جمله‌ها
+Colours	رنگ‌ها
+Cities	شهرها
+Messages	پیام‌ها
+Show a well-known protein	نمایش یک پروتئین شناخته‌شده
+Next word here	واژه بعدی اینجا
+Copies from the word just before	از واژه درست پیشین رونوشت می‌گیرد
+Resting: it looks at the first word when it has nothing to do	در استراحت: وقتی کاری ندارد به واژه نخست می‌نگرد
+Looks at the word itself	به خود واژه نگاه می‌کند
+Continues a pattern seen earlier	الگویی را که پیش‌تر دیده ادامه می‌دهد
+Finds the same word earlier in the text	همان واژه را پیش‌تر در متن می‌یابد
+Fixes on one particular word	بر یک واژه مشخص متمرکز می‌شود
+Spreads its attention over many words	توجهش را میان واژه‌های بسیار پخش می‌کند
+What the model has learned: each height is the size of its weights	آنچه مدل آموخته: هر بلندی اندازه وزن‌های آن است
+Turns each word into numbers the model can work with	هر واژه را به عددهایی برای مدل تبدیل می‌کند
+The numbers flowing through here, one point each	عددهایی که از اینجا می‌گذرند، هر کدام یک نقطه
+One amino acid of the chain	یک آمینواسید از زنجیره
+Go in	وارد شو
+Go deeper	ژرف‌تر برو
+Keep going to enter	برای ورود پیش برو
+This is as deep as it goes	از این ژرف‌تر نمی‌شود
+Pick a world and go in	یک جهان برگزین و وارد شو
+Different kinds of models: see how each one thinks	گونه‌های مختلف مدل: ببین هر کدام چگونه می‌اندیشد
+Watch each step as it happens	هر گام را هنگام رخ دادن ببین
+Every row is a point you can hold	هر سطر نقطه‌ای است که می‌توانی بگیری
+Proteins, atom by atom	پروتئین‌ها، اتم به اتم
+On this computer	روی این رایانه
+Write your own words for the model	واژه‌های خودت را برای مدل بنویس
+Writes text one word at a time (built in, made to look inside, not to chat)	متن را واژه به واژه می‌نویسد (درونی، برای دیدن درونش نه گفتگو)
+Picture classifier	دسته‌بند تصویر
+Looks at a small picture and says which digit it is	به تصویری کوچک نگاه می‌کند و رقم آن را می‌گوید
+Squeezes a picture into a few numbers and draws it again	تصویر را در چند عدد می‌فشارد و دوباره می‌کشد
+Dense network	شبکه متراکم
+The simplest neural network: every point is joined to every point of the next layer	ساده‌ترین شبکه عصبی: هر نقطه به همه نقطه‌های لایه بعد وصل است
+Reads a sentence forwards and backwards and sorts it	جمله را از پیش و پس می‌خواند و دسته‌بندی می‌کند
+Follows a signal step by step and names its shape	سیگنال را گام به گام دنبال می‌کند و شکلش را می‌گوید
+Attention at its smallest: a few words, a few heads	توجه در کوچک‌ترین شکل: چند واژه، چند سر
+Graph network	شبکه گراف
+Sorts the members of a club into groups by who knows whom	اعضای باشگاه را بر پایه آشنایی گروه‌بندی می‌کند
+Reads a molecule as atoms and bonds and judges it	مولکول را به صورت اتم و پیوند می‌خواند و می‌سنجد
+Looks for small patterns everywhere in the picture	در همه جای تصویر دنبال الگوهای کوچک می‌گردد
+Draws it larger again	دوباره بزرگ‌تر می‌کشد
+Keeps the strong signals and quiets the rest	سیگنال‌های قوی را نگه می‌دارد و بقیه را آرام می‌کند
+Makes it smaller and keeps what matters	کوچک می‌کند و مهم‌ها را نگه می‌دارد
+Mixes all the numbers together with learned weights	همه عددها را با وزن‌های آموخته می‌آمیزد
+Reads step by step and remembers what came before	گام به گام می‌خواند و پیشین را به یاد دارد
+Turns scores into chances	امتیازها را به احتمال تبدیل می‌کند
+Evens out the numbers	عددها را هموار می‌کند
+A small calculation on the numbers	محاسبه‌ای کوچک روی عددها
+What goes in	آنچه وارد می‌شود
+What the colours mean	معنای رنگ‌ها
+Above zero: the brighter, the stronger	بالای صفر: هر چه روشن‌تر، قوی‌تر
+Below zero	زیر صفر
+The signal on its way	سیگنال در راه
+The most likely answer	محتمل‌ترین پاسخ
+Same colour: same group	رنگ یکسان: گروه یکسان
+Wrong answer	پاسخ نادرست
+From the start of the chain to its end	از آغاز زنجیره تا پایان آن
+Carbon	کربن
+Oxygen	اکسیژن
+Nitrogen	نیتروژن
+The strongest contacts	قوی‌ترین تماس‌ها
+The ground: what changing each amino acid does	زمین: اثر تغییر هر آمینواسید
+Small value	مقدار کوچک
+Large value	مقدار بزرگ
+Being worked on now	اکنون روی آن کار می‌شود
+Near means alike	نزدیک یعنی همانند
+Your words	واژه‌های تو
+The words the model writes	واژه‌هایی که مدل می‌نویسد
+Brighter: working harder here	روشن‌تر: اینجا بیشتر کار می‌کند
+Each one listens to its neighbours	هر کدام به همسایه‌هایش گوش می‌دهد
+Pattern layer	لایه الگو
+Enlarging layer	لایه بزرگ‌کننده
+Shrinking layer	لایه کوچک‌کننده
+Dense layer	لایه متراکم
+Memory layer	لایه حافظه
+Word table	جدول واژه‌ها
+The picture, drawn again	تصویر، دوباره کشیده

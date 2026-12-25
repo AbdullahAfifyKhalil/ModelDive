@@ -11303,3 +11303,113 @@ Left stick: fly · Right stick: spin and height · X: walk in · A: reset · B o
 Hide console	Konsolu gizle
 Numeric keypad	Sayısal tuş takımı
 View	Görünüm
+Take out	Çıkar
+Put it back	Geri koy
+What changed	Ne değişti
+Dive	Dal
+Grab and pull to swim; let go to glide	Yüzmek için tut ve çek; süzülmek için bırak
+Edit rows by hand	Satırları elle düzenle
+The map is still forming	Harita hâlâ oluşuyor
+Show a sample dataset	Örnek veri kümesi göster
+Biology	Biyoloji
+One hand: turn around it, come closer, go up and down. Two hands: move it and resize it	Tek el: etrafında dön, yaklaş, yüksel ve alçal. İki el: taşı ve boyutlandır
+Left stick: closer and around it. A and B: down and up. Grips: move and resize it. X: go inside	Sol çubuk: yaklaş ve etrafında dön. A ve B: aşağı ve yukarı. Kavramalar: taşı ve boyutlandır. X: içeri gir
+Run the protein model	Protein modelini çalıştır
+Go to a residue or a step	Bir kalıntıya veya adıma git
+Choose	Seç
+Running on the computer…	Bilgisayarda çalışıyor…
+ModelDive was updated: leave VR and enter again	ModelDive güncellendi: VR'den çıkıp yeniden girin
+Each dot is one row. Near means alike; the colour is its label	Her nokta bir satırdır. Yakın olan benzerdir; renk etiketidir
+Fly	Uç
+Land	İn
+Point where to go and push the stick, or pinch and push your hand	Gideceğiniz yeri gösterip çubuğu itin ya da çimdikleyip elinizi itin
+Looks back at earlier words and brings over what it needs	Önceki kelimelere bakar ve gerekeni getirir
+Rewrites each word with what the model has learned	Her kelimeyi modelin öğrendikleriyle yeniden yazar
+One step of the model: every word passes through it	Modelin bir adımı: her kelime içinden geçer
+A word on its way up through the layers	Katmanlardan yukarı çıkan bir kelime
+Switch it off and see how the answer changes	Kapatın ve yanıtın nasıl değiştiğini görün
+Half as strong	Yarı güçte
+Twice as strong	İki kat güçte
+Undo what you did to this part	Bu parçaya yaptığınızı geri alın
+Undo every change	Tüm değişiklikleri geri al
+Stand inside this layer	Bu katmanın içinde durun
+Leave this row out; the file is not touched	Bu satırı dışarıda bırak; dosya değişmez
+Bring back the last change	Son değişikliği geri getir
+Sentences	Cümleler
+Colours	Renkler
+Cities	Şehirler
+Messages	Mesajlar
+Show a well-known protein	Tanınmış bir protein göster
+Next word here	Buradaki sonraki kelime
+Copies from the word just before	Hemen önceki kelimeden kopyalar
+Resting: it looks at the first word when it has nothing to do	Dinlenmede: işi yokken ilk kelimeye bakar
+Looks at the word itself	Kelimenin kendisine bakar
+Continues a pattern seen earlier	Daha önce görülen bir örüntüyü sürdürür
+Finds the same word earlier in the text	Metinde aynı kelimeyi daha önce bulur
+Fixes on one particular word	Belirli bir kelimeye odaklanır
+Spreads its attention over many words	Dikkatini birçok kelimeye yayar
+What the model has learned: each height is the size of its weights	Modelin öğrendiği: her yükseklik ağırlıkların büyüklüğüdür
+Turns each word into numbers the model can work with	Her kelimeyi modelin kullanacağı sayılara çevirir
+The numbers flowing through here, one point each	Buradan akan sayılar, her biri bir nokta
+One amino acid of the chain	Zincirin bir amino asidi
+Go in	İçeri gir
+Go deeper	Daha derine
+Keep going to enter	Girmek için ilerlemeye devam et
+This is as deep as it goes	Daha derini yok
+Pick a world and go in	Bir dünya seç ve gir
+Different kinds of models: see how each one thinks	Farklı model türleri: her birinin nasıl düşündüğünü gör
+Watch each step as it happens	Her adımı gerçekleşirken izle
+Every row is a point you can hold	Her satır tutabileceğin bir nokta
+Proteins, atom by atom	Proteinler, atom atom
+On this computer	Bu bilgisayarda
+Write your own words for the model	Modele kendi sözlerini yaz
+Writes text one word at a time (built in, made to look inside, not to chat)	Metni kelime kelime yazar (yerleşik, sohbet için değil içine bakmak için)
+Picture classifier	Resim sınıflandırıcı
+Looks at a small picture and says which digit it is	Küçük bir resme bakıp hangi rakam olduğunu söyler
+Squeezes a picture into a few numbers and draws it again	Resmi birkaç sayıya sıkıştırıp yeniden çizer
+Dense network	Yoğun ağ
+The simplest neural network: every point is joined to every point of the next layer	En basit sinir ağı: her nokta sonraki katmandaki her noktaya bağlı
+Reads a sentence forwards and backwards and sorts it	Cümleyi ileri ve geri okuyup sınıflandırır
+Follows a signal step by step and names its shape	Bir sinyali adım adım izleyip şeklini söyler
+Attention at its smallest: a few words, a few heads	En küçük dikkat: birkaç kelime, birkaç kafa
+Graph network	Çizge ağı
+Sorts the members of a club into groups by who knows whom	Kulüp üyelerini kimin kimi tanıdığına göre gruplar
+Reads a molecule as atoms and bonds and judges it	Bir molekülü atomlar ve bağlar olarak okuyup değerlendirir
+Looks for small patterns everywhere in the picture	Resmin her yerinde küçük desenler arar
+Draws it larger again	Yeniden büyük çizer
+Keeps the strong signals and quiets the rest	Güçlü sinyalleri tutar, kalanı susturur
+Makes it smaller and keeps what matters	Küçültür ve önemli olanı tutar
+Mixes all the numbers together with learned weights	Tüm sayıları öğrenilmiş ağırlıklarla karıştırır
+Reads step by step and remembers what came before	Adım adım okur ve öncekini hatırlar
+Turns scores into chances	Puanları olasılığa çevirir
+Evens out the numbers	Sayıları dengeler
+A small calculation on the numbers	Sayılar üzerinde küçük bir hesap
+What goes in	Giren şey
+What the colours mean	Renkler ne anlatır
+Above zero: the brighter, the stronger	Sıfırın üstü: ne kadar parlak, o kadar güçlü
+Below zero	Sıfırın altı
+The signal on its way	Yoldaki sinyal
+The most likely answer	En olası yanıt
+Same colour: same group	Aynı renk: aynı grup
+Wrong answer	Yanlış yanıt
+From the start of the chain to its end	Zincirin başından sonuna
+Carbon	Karbon
+Oxygen	Oksijen
+Nitrogen	Azot
+The strongest contacts	En güçlü temaslar
+The ground: what changing each amino acid does	Zemin: her amino asidi değiştirmenin etkisi
+Small value	Küçük değer
+Large value	Büyük değer
+Being worked on now	Şu an işleniyor
+Near means alike	Yakın demek benzer demek
+Your words	Senin sözlerin
+The words the model writes	Modelin yazdığı sözler
+Brighter: working harder here	Daha parlak: burada daha çok çalışıyor
+Each one listens to its neighbours	Her biri komşularını dinler
+Pattern layer	Desen katmanı
+Enlarging layer	Büyüten katman
+Shrinking layer	Küçülten katman
+Dense layer	Yoğun katman
+Memory layer	Bellek katmanı
+Word table	Kelime tablosu
+The picture, drawn again	Resim, yeniden çizilmiş

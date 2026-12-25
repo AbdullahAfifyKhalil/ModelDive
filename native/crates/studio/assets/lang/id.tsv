@@ -11303,3 +11303,113 @@ Left stick: fly · Right stick: spin and height · X: walk in · A: reset · B o
 Hide console	Sembunyikan konsol
 Numeric keypad	Papan angka
 View	Tampilan
+Take out	Keluarkan
+Put it back	Kembalikan
+What changed	Yang berubah
+Dive	Menyelam
+Grab and pull to swim; let go to glide	Genggam dan tarik untuk berenang; lepas untuk meluncur
+Edit rows by hand	Sunting baris secara manual
+The map is still forming	Peta masih dibentuk
+Show a sample dataset	Tampilkan dataset contoh
+Biology	Biologi
+One hand: turn around it, come closer, go up and down. Two hands: move it and resize it	Satu tangan: mengitari, mendekat, naik dan turun. Dua tangan: pindahkan dan ubah ukuran
+Left stick: closer and around it. A and B: down and up. Grips: move and resize it. X: go inside	Stik kiri: mendekat dan mengitari. A dan B: turun dan naik. Grip: pindahkan dan ubah ukuran. X: masuk
+Run the protein model	Jalankan model protein
+Go to a residue or a step	Ke residu atau langkah
+Choose	Pilih
+Running on the computer…	Berjalan di komputer…
+ModelDive was updated: leave VR and enter again	ModelDive diperbarui: keluar dari VR lalu masuk lagi
+Each dot is one row. Near means alike; the colour is its label	Setiap titik adalah satu baris. Dekat berarti mirip; warna adalah labelnya
+Fly	Terbang
+Land	Mendarat
+Point where to go and push the stick, or pinch and push your hand	Arahkan tujuan lalu dorong stik, atau cubit dan dorong tangan
+Looks back at earlier words and brings over what it needs	Melihat kata sebelumnya dan membawa yang diperlukan
+Rewrites each word with what the model has learned	Menulis ulang tiap kata dengan yang dipelajari model
+One step of the model: every word passes through it	Satu langkah model: setiap kata melewatinya
+A word on its way up through the layers	Sebuah kata yang naik melalui lapisan
+Switch it off and see how the answer changes	Matikan dan lihat perubahan jawabannya
+Half as strong	Setengah kuat
+Twice as strong	Dua kali kuat
+Undo what you did to this part	Batalkan yang Anda lakukan pada bagian ini
+Undo every change	Batalkan semua perubahan
+Stand inside this layer	Berdiri di dalam lapisan ini
+Leave this row out; the file is not touched	Keluarkan baris ini; berkas tidak diubah
+Bring back the last change	Kembalikan perubahan terakhir
+Sentences	Kalimat
+Colours	Warna
+Cities	Kota
+Messages	Pesan
+Show a well-known protein	Tampilkan protein terkenal
+Next word here	Kata berikutnya di sini
+Copies from the word just before	Menyalin dari kata tepat sebelumnya
+Resting: it looks at the first word when it has nothing to do	Istirahat: melihat kata pertama saat tak ada tugas
+Looks at the word itself	Melihat kata itu sendiri
+Continues a pattern seen earlier	Melanjutkan pola yang pernah terlihat
+Finds the same word earlier in the text	Menemukan kata yang sama sebelumnya
+Fixes on one particular word	Terpaku pada satu kata tertentu
+Spreads its attention over many words	Menyebarkan perhatian ke banyak kata
+What the model has learned: each height is the size of its weights	Yang dipelajari model: tiap ketinggian adalah besar bobotnya
+Turns each word into numbers the model can work with	Mengubah tiap kata menjadi angka untuk model
+The numbers flowing through here, one point each	Angka yang mengalir di sini, satu titik masing-masing
+One amino acid of the chain	Satu asam amino dalam rantai
+Go in	Masuk
+Go deeper	Lebih dalam
+Keep going to enter	Terus maju untuk masuk
+This is as deep as it goes	Ini sudah paling dalam
+Pick a world and go in	Pilih sebuah dunia dan masuk
+Different kinds of models: see how each one thinks	Berbagai jenis model: lihat cara masing-masing berpikir
+Watch each step as it happens	Lihat tiap langkah saat terjadi
+Every row is a point you can hold	Setiap baris adalah titik yang bisa dipegang
+Proteins, atom by atom	Protein, atom demi atom
+On this computer	Di komputer ini
+Write your own words for the model	Tulis kata-katamu sendiri untuk model
+Writes text one word at a time (built in, made to look inside, not to chat)	Menulis teks kata demi kata (bawaan, untuk dilihat isinya, bukan mengobrol)
+Picture classifier	Pengklasifikasi gambar
+Looks at a small picture and says which digit it is	Melihat gambar kecil dan menyebut angkanya
+Squeezes a picture into a few numbers and draws it again	Memeras gambar menjadi beberapa angka lalu menggambarnya lagi
+Dense network	Jaringan padat
+The simplest neural network: every point is joined to every point of the next layer	Jaringan saraf paling sederhana: tiap titik terhubung ke semua titik lapisan berikutnya
+Reads a sentence forwards and backwards and sorts it	Membaca kalimat maju dan mundur lalu mengelompokkannya
+Follows a signal step by step and names its shape	Mengikuti sinyal langkah demi langkah dan menyebut bentuknya
+Attention at its smallest: a few words, a few heads	Attention terkecil: beberapa kata, beberapa head
+Graph network	Jaringan graf
+Sorts the members of a club into groups by who knows whom	Membagi anggota klub menurut siapa kenal siapa
+Reads a molecule as atoms and bonds and judges it	Membaca molekul sebagai atom dan ikatan lalu menilainya
+Looks for small patterns everywhere in the picture	Mencari pola kecil di seluruh gambar
+Draws it larger again	Menggambarnya lebih besar lagi
+Keeps the strong signals and quiets the rest	Menyimpan sinyal kuat dan meredam sisanya
+Makes it smaller and keeps what matters	Mengecilkan dan menyimpan yang penting
+Mixes all the numbers together with learned weights	Mencampur semua angka dengan bobot hasil belajar
+Reads step by step and remembers what came before	Membaca langkah demi langkah dan mengingat yang sebelumnya
+Turns scores into chances	Mengubah skor menjadi peluang
+Evens out the numbers	Meratakan angka-angka
+A small calculation on the numbers	Perhitungan kecil pada angka
+What goes in	Yang masuk
+What the colours mean	Arti warna
+Above zero: the brighter, the stronger	Di atas nol: makin terang makin kuat
+Below zero	Di bawah nol
+The signal on its way	Sinyal sedang berjalan
+The most likely answer	Jawaban paling mungkin
+Same colour: same group	Warna sama: kelompok sama
+Wrong answer	Jawaban salah
+From the start of the chain to its end	Dari awal rantai sampai akhir
+Carbon	Karbon
+Oxygen	Oksigen
+Nitrogen	Nitrogen
+The strongest contacts	Kontak terkuat
+The ground: what changing each amino acid does	Dasar: akibat mengubah tiap asam amino
+Small value	Nilai kecil
+Large value	Nilai besar
+Being worked on now	Sedang dikerjakan
+Near means alike	Dekat berarti mirip
+Your words	Kata-katamu
+The words the model writes	Kata yang ditulis model
+Brighter: working harder here	Lebih terang: bekerja lebih keras di sini
+Each one listens to its neighbours	Masing-masing mendengarkan tetangganya
+Pattern layer	Lapisan pola
+Enlarging layer	Lapisan pembesar
+Shrinking layer	Lapisan pengecil
+Dense layer	Lapisan padat
+Memory layer	Lapisan ingatan
+Word table	Tabel kata
+The picture, drawn again	Gambar, digambar ulang

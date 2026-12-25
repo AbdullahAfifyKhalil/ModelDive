@@ -11303,3 +11303,113 @@ Left stick: fly · Right stick: spin and height · X: walk in · A: reset · B o
 Hide console	隐藏控制台
 Numeric keypad	数字键盘
 View	视图
+Take out	取出
+Put it back	放回原处
+What changed	有什么变化
+Dive	潜入
+Grab and pull to swim; let go to glide	抓住并拉动来游动；松手滑行
+Edit rows by hand	手动编辑行
+The map is still forming	地图仍在生成
+Show a sample dataset	显示示例数据集
+Biology	生物学
+One hand: turn around it, come closer, go up and down. Two hands: move it and resize it	单手：环绕、靠近、上下移动。双手：移动并缩放
+Left stick: closer and around it. A and B: down and up. Grips: move and resize it. X: go inside	左摇杆：靠近与环绕。A 和 B：向下和向上。握键：移动与缩放。X：进入内部
+Run the protein model	运行蛋白质模型
+Go to a residue or a step	转到某个残基或步骤
+Choose	选择
+Running on the computer…	正在电脑上运行…
+ModelDive was updated: leave VR and enter again	ModelDive 已更新：请退出 VR 后重新进入
+Each dot is one row. Near means alike; the colour is its label	每个点是一行。越近越相似；颜色是它的标签
+Fly	飞行
+Land	降落
+Point where to go and push the stick, or pinch and push your hand	指向要去的地方并推动摇杆，或捏合后向前推手
+Looks back at earlier words and brings over what it needs	回看前面的词，取来所需的内容
+Rewrites each word with what the model has learned	用模型学到的知识改写每个词
+One step of the model: every word passes through it	模型的一步：每个词都会经过
+A word on its way up through the layers	正在穿过各层向上的词
+Switch it off and see how the answer changes	关掉它，看看答案怎样变化
+Half as strong	一半强度
+Twice as strong	两倍强度
+Undo what you did to this part	撤销对这个部分的操作
+Undo every change	撤销所有更改
+Stand inside this layer	站到这一层里面
+Leave this row out; the file is not touched	排除这一行；文件不变
+Bring back the last change	恢复上一次更改
+Sentences	句子
+Colours	颜色
+Cities	城市
+Messages	消息
+Show a well-known protein	显示一种著名蛋白质
+Next word here	这里的下一个词
+Copies from the word just before	从紧挨着的前一个词复制
+Resting: it looks at the first word when it has nothing to do	休息中：没事做时看第一个词
+Looks at the word itself	看这个词本身
+Continues a pattern seen earlier	延续之前见过的模式
+Finds the same word earlier in the text	找到前文中相同的词
+Fixes on one particular word	盯住某一个词
+Spreads its attention over many words	把注意力分散到许多词
+What the model has learned: each height is the size of its weights	模型学到的东西：高度就是权重的大小
+Turns each word into numbers the model can work with	把每个词变成模型能处理的数字
+The numbers flowing through here, one point each	流经这里的数字，每个一个点
+One amino acid of the chain	链上的一个氨基酸
+Go in	进入
+Go deeper	更深入
+Keep going to enter	继续前进即可进入
+This is as deep as it goes	已经是最深处了
+Pick a world and go in	选一个世界走进去
+Different kinds of models: see how each one thinks	不同种类的模型：看看每一种如何思考
+Watch each step as it happens	看着每一步发生
+Every row is a point you can hold	每一行都是可以拿起的点
+Proteins, atom by atom	蛋白质，逐个原子
+On this computer	在这台电脑上
+Write your own words for the model	给模型写下你自己的话
+Writes text one word at a time (built in, made to look inside, not to chat)	一次写一个词（内置，用来看内部，不是用来聊天）
+Picture classifier	图片分类器
+Looks at a small picture and says which digit it is	看一张小图，说出是哪个数字
+Squeezes a picture into a few numbers and draws it again	把图片压缩成几个数字再画出来
+Dense network	全连接网络
+The simplest neural network: every point is joined to every point of the next layer	最简单的神经网络：每个点都与下一层的所有点相连
+Reads a sentence forwards and backwards and sorts it	正着读、倒着读一句话并归类
+Follows a signal step by step and names its shape	一步步跟随信号并说出它的形状
+Attention at its smallest: a few words, a few heads	最小的注意力：几个词、几个头
+Graph network	图网络
+Sorts the members of a club into groups by who knows whom	按谁认识谁把俱乐部成员分组
+Reads a molecule as atoms and bonds and judges it	把分子读成原子和键并作出判断
+Looks for small patterns everywhere in the picture	在整张图片里寻找小图案
+Draws it larger again	再把它画大
+Keeps the strong signals and quiets the rest	保留强信号，压低其余
+Makes it smaller and keeps what matters	缩小并保留重要的部分
+Mixes all the numbers together with learned weights	用学到的权重混合所有数字
+Reads step by step and remembers what came before	一步步读并记住之前的内容
+Turns scores into chances	把分数变成概率
+Evens out the numbers	让数字更均匀
+A small calculation on the numbers	对数字做一个小计算
+What goes in	输入的内容
+What the colours mean	颜色的含义
+Above zero: the brighter, the stronger	大于零：越亮越强
+Below zero	小于零
+The signal on its way	正在传递的信号
+The most likely answer	最可能的答案
+Same colour: same group	同色：同组
+Wrong answer	错误的答案
+From the start of the chain to its end	从链的开头到结尾
+Carbon	碳
+Oxygen	氧
+Nitrogen	氮
+The strongest contacts	最强的接触
+The ground: what changing each amino acid does	地面：改变每个氨基酸的影响
+Small value	小的值
+Large value	大的值
+Being worked on now	正在处理
+Near means alike	靠近表示相似
+Your words	你的话
+The words the model writes	模型写的话
+Brighter: working harder here	越亮：这里越用力
+Each one listens to its neighbours	每个都倾听邻居
+Pattern layer	图案层
+Enlarging layer	放大层
+Shrinking layer	缩小层
+Dense layer	全连接层
+Memory layer	记忆层
+Word table	词表
+The picture, drawn again	重新画出的图片

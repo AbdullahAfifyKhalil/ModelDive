@@ -448,7 +448,10 @@ fn view_action(s: &mut Studio, view: &'static str, action: &'static str, args: &
     // Asking for headset mode's status (the CLI polls it every 2 s) must not pull the window
     // away from the view a headset or the user is on.
     // The Models view acts on extra model sessions: a headset or client asking it must not move the window either.
-    let quiet = (view == "Headset" && action == "status") || view == "Models";
+    // Only reading a view does not go there either, nor does moving a replay on by a step: a late step
+    // would bring back the view just left.
+    let reads = s.views.iter().find(|v| v.name().eq_ignore_ascii_case(view)).is_some_and(|v| v.actions().iter().any(|a| a.name == action && a.read_only));
+    let quiet = reads || matches!(action, "step" | "replay") || (view == "Headset" && action == "status") || view == "Models";
     if !quiet && !s.current().eq_ignore_ascii_case(view) {
         s.go(crate::workspace::Target { view: view.to_string(), ..Default::default() });
     }

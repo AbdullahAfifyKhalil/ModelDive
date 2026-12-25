@@ -352,6 +352,10 @@ pub struct LiveNet {
     layer: usize,
     pad: Vec<f32>,
     pad_used: bool,
+    /// Runs of an example so far (each run gets another picture, sentence or signal) and the
+    /// sentence it put in the box.
+    sample: usize,
+    sample_text: String,
     signal: usize,
     plan: Option<(usize, Plan)>,
     images: HashMap<(usize, usize), Vec<u32>>,
@@ -419,6 +423,8 @@ impl Default for LiveNet {
             layer: 0,
             pad: Vec::new(),
             pad_used: false,
+            sample: 3,
+            sample_text: String::new(),
             signal: 0,
             plan: None,
             images: HashMap::new(),
@@ -623,6 +629,89 @@ impl LiveNet {
 
     /// A convolutional network over a sequence (a TCN, a 1-D CNN): only 1-D convolutions and a
     /// [N, C, T] input of numbers.
+    /// Something for an example model to look at: another digit, sentence or signal each run.
+    fn next_sample(&mut self, net: &Network) {
+        let k = self.sample;
+        self.sample += 1;
+        let side = match net.wants() {
+            Wants::Picture { channels: 1, height, width } if height == width => height,
+            Wants::Vector { width: 64 } => 8,
+            Wants::Tokens => {
+                self.sample_text = crate::examples::SENTENCES[k % crate::examples::SENTENCES.len()].into();
+                self.input = self.sample_text.clone();
+                self.pad_used = false;
+                return;
+            }
+            Wants::Sequence { .. } => {
+                self.signal = k % 3;
+                return;
+            }
+            _ => return,
+        };
+        self.input.clear();
+        self.pad = crate::examples::digit(k, side);
+        self.pad_used = true;
+    }
+
+    /// A small network as one picture, from the input to the answer; None when it is a large one.
+    fn small_scene(&self, name: &str, shown: usize, chosen: Option<usize>, classes: &[(String, f32)], stages: &[crate::xr::halls::CnnStage]) -> Option<crate::xr::scene::Scene> {
+        use crate::xr::net_scene::{network, plumbing, NetInput, NetStage, MAX_STAGES};
+        // The first Gather is the word table; later ones only pick numbers out.
+        let table = self.recs.iter().position(|r| r.op == "Gather");
+        let keep: Vec<usize> = (0..self.recs.len()).filter(|&i| !plumbing(&self.recs[i].op) && (self.recs[i].op != "Gather" || Some(i) == table) && self.recs[i].shape.iter().product::<usize>() > 2).collect();
+        if keep.is_empty() || keep.len() > 3 * MAX_STAGES || self.recs.iter().any(|r| r.chw.is_some_and(|c| c.1.max(c.2) > 64)) {
+            return None;
+        }
+        // A layer is shown as it is after its activation, not twice.
+        let bends = |i: usize| matches!(self.recs[i].op.as_str(), "Relu" | "LeakyRelu" | "Gelu" | "Elu" | "Selu" | "HardSwish" | "Tanh" | "Sigmoid" | "Clip" | "BatchNormalization");
+        let mut layers: Vec<(usize, usize)> = Vec::new();
+        for i in keep {
+            match layers.last_mut() {
+                Some(l) if bends(i) && self.recs[i].shape == self.recs[l.1].shape => l.1 = i,
+                _ => layers.push((i, i)),
+            }
+        }
+        let name_of: std::collections::HashMap<usize, usize> = layers.iter().map(|&(a, b)| (b, a)).collect();
+        let keep: Vec<usize> = layers.into_iter().map(|l| l.1).collect();
+        // Too many to stand side by side: the steps with learned weights first, then evenly.
+        let learned = |i: &usize| matches!(self.recs[name_of[i]].op.as_str(), "Conv" | "ConvTranspose" | "Gemm" | "MatMul" | "LSTM" | "GRU" | "RNN" | "Gather" | "Softmax");
+        let mut keep = if keep.len() > MAX_STAGES { keep.iter().copied().filter(learned).collect() } else { keep };
+        if keep.len() > MAX_STAGES {
+            let n = keep.len();
+            keep = (0..MAX_STAGES).map(|i| keep[i * (n - 1) / (MAX_STAGES - 1)]).collect();
+        }
+        let list: Vec<NetStage> = keep
+            .iter()
+            .map(|&i| {
+                let r = &self.recs[i];
+                let row = r.shape.iter().filter(|&&d| d > 1).count() <= 1;
+                let mut stage = stages[i].clone();
+                // A layer that remembers is its hidden numbers over time, not only its last output.
+                if let Some(t) = r.trace.as_ref().filter(|t| t.steps > 1 && t.h.first().is_some_and(|h| h.len() >= t.steps * t.hidden)) {
+                    stage.chw = None;
+                    stage.thumb = (t.steps, t.hidden, t.h[0][..t.steps * t.hidden].to_vec());
+                }
+                let row = row && r.trace.is_none();
+                NetStage { op: self.recs[name_of[&i]].op.clone(), stage, units: r.full.as_ref().filter(|_| row).map(|t| t.data.clone()).unwrap_or_default() }
+            })
+            .collect();
+        let input = match &self.shown {
+            Shown::None => NetInput::default(),
+            // A file without its word list names tokens by number; the letters typed say more.
+            Shown::Tokens(w) if w.iter().all(|t| t.starts_with('#')) && self.input.chars().count() == w.len() => NetInput { words: self.input.chars().map(String::from).collect(), ..Default::default() },
+            Shown::Tokens(w) => NetInput { words: w.clone(), ..Default::default() },
+            Shown::Picture { w, h, values, .. } => NetInput { rows: *h, cols: *w, values: values.data.iter().take(w * h).copied().collect(), ..Default::default() },
+            Shown::Sequence { values, features } => NetInput { rows: *features, cols: values.len() / (*features).max(1), values: (0..*features).flat_map(|f| values.iter().skip(f).step_by((*features).max(1)).copied()).collect(), ..Default::default() },
+            Shown::Vector(v) => {
+                let side = (v.len() as f32).sqrt() as usize;
+                let (rows, cols) = if side > 2 && side * side == v.len() { (side, side) } else { (1, v.len()) };
+                NetInput { rows, cols, values: v.clone(), ..Default::default() }
+            }
+        };
+        let reached = keep.iter().filter(|&&i| i < shown).count();
+        Some(network("Live network", name, &input, &list, reached, chosen.and_then(|c| keep.iter().position(|&i| i == c)), classes))
+    }
+
     fn sequence_cnn(net: &Network) -> bool {
         net.family == Family::Convolutional
             && net.picture_input().is_none()
@@ -761,7 +850,6 @@ impl View for LiveNet {
         let stages: Vec<CnnStage> = self
             .recs
             .iter()
-            .take(shown)
             .map(|r| CnnStage {
                 index: r.index,
                 label: format!("{} {}", r.op, r.name.chars().take(18).collect::<String>()),
@@ -779,10 +867,18 @@ impl View for LiveNet {
         // The answer, once the whole network has run.
         let net = ctx.model.as_ref().and_then(|m| m.network.as_ref()).and_then(|j| j.result.as_ref()).and_then(|r| r.as_ref().ok());
         let classes: Vec<(String, f32)> = match net {
-            Some(net) if shown == self.recs.len() => self.top(net, 8).into_iter().map(|(i, p)| (Self::label(net, i), p)).collect(),
+            Some(net) => {
+                let example = ctx.model.as_ref().and_then(|m| m.path.to_str().and_then(crate::examples::of));
+                self.top(net, 8).into_iter().map(|(i, p)| (example.and_then(|e| crate::examples::answer(e.id, i)).unwrap_or_else(|| if net.labels.is_empty() && example.is_some() { format!("{} {}", tr("Group"), i + 1) } else { Self::label(net, i) }), p)).collect()
+            }
             _ => Vec::new(),
         };
-        Some(cnn("Live network", &name, &stages, self.recs.len(), chosen, &classes))
+        if let Some(s) = self.small_scene(&name, shown, chosen, &classes, &stages) {
+            return Some(s);
+        }
+        // Walked through, a large network gives its answer when the replay gets to the end.
+        let classes = if shown == self.recs.len() { classes } else { Vec::new() };
+        Some(cnn("Live network", &name, &stages[..shown], self.recs.len(), chosen, &classes))
     }
     fn wants_path(&self) -> bool {
         self.choosing
@@ -860,8 +956,12 @@ impl View for LiveNet {
             self.pad_used = false;
         }
         let m = ctx.model.as_mut()?;
+        let example = m.path.to_str().and_then(crate::examples::of);
         match m.network() {
             Runner::Ready(net) => {
+                if example.is_some() && (self.input.trim().is_empty() || self.input == self.sample_text) {
+                    self.next_sample(&net);
+                }
                 self.start(net);
                 Some(format!("Running the network on {}", if self.input.is_empty() { "the built-in example" } else { &self.input }))
             }

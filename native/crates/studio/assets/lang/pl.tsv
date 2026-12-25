@@ -11303,3 +11303,113 @@ Left stick: fly · Right stick: spin and height · X: walk in · A: reset · B o
 Hide console	Ukryj konsolę
 Numeric keypad	Klawiatura numeryczna
 View	Widok
+Take out	Wyjmij
+Put it back	Włóż z powrotem
+What changed	Co się zmieniło
+Dive	Zanurkuj
+Grab and pull to swim; let go to glide	Chwyć i pociągnij, by płynąć; puść, by szybować
+Edit rows by hand	Edytuj wiersze ręcznie
+The map is still forming	Mapa wciąż się tworzy
+Show a sample dataset	Pokaż przykładowy zbiór danych
+Biology	Biologia
+One hand: turn around it, come closer, go up and down. Two hands: move it and resize it	Jedna ręka: obchodź, zbliżaj się, w górę i w dół. Dwie ręce: przesuń i zmień rozmiar
+Left stick: closer and around it. A and B: down and up. Grips: move and resize it. X: go inside	Lewy drążek: bliżej i dookoła. A i B: w dół i w górę. Chwyty: przesuń i zmień rozmiar. X: wejdź
+Run the protein model	Uruchom model białka
+Go to a residue or a step	Przejdź do reszty lub kroku
+Choose	Wybierz
+Running on the computer…	Działa na komputerze…
+ModelDive was updated: leave VR and enter again	ModelDive zaktualizowano: wyjdź z VR i wejdź ponownie
+Each dot is one row. Near means alike; the colour is its label	Każda kropka to jeden wiersz. Blisko znaczy podobnie; kolor to etykieta
+Fly	Lataj
+Land	Ląduj
+Point where to go and push the stick, or pinch and push your hand	Wskaż kierunek i pchnij drążek albo uszczypnij i pchnij dłoń
+Looks back at earlier words and brings over what it needs	Patrzy na wcześniejsze słowa i przynosi to, co potrzebne
+Rewrites each word with what the model has learned	Przepisuje każde słowo tym, czego nauczył się model
+One step of the model: every word passes through it	Jeden krok modelu: przechodzi przez niego każde słowo
+A word on its way up through the layers	Słowo w drodze w górę przez warstwy
+Switch it off and see how the answer changes	Wyłącz i zobacz, jak zmieni się odpowiedź
+Half as strong	O połowę słabiej
+Twice as strong	Dwa razy mocniej
+Undo what you did to this part	Cofnij to, co zrobiono z tą częścią
+Undo every change	Cofnij wszystkie zmiany
+Stand inside this layer	Stań wewnątrz tej warstwy
+Leave this row out; the file is not touched	Pomiń ten wiersz; plik się nie zmienia
+Bring back the last change	Przywróć ostatnią zmianę
+Sentences	Zdania
+Colours	Kolory
+Cities	Miasta
+Messages	Wiadomości
+Show a well-known protein	Pokaż znane białko
+Next word here	Następne słowo tutaj
+Copies from the word just before	Kopiuje ze słowa tuż przed
+Resting: it looks at the first word when it has nothing to do	W spoczynku: patrzy na pierwsze słowo, gdy nie ma zadania
+Looks at the word itself	Patrzy na samo słowo
+Continues a pattern seen earlier	Kontynuuje wcześniejszy wzorzec
+Finds the same word earlier in the text	Znajduje to samo słowo wcześniej w tekście
+Fixes on one particular word	Skupia się na jednym słowie
+Spreads its attention over many words	Rozkłada uwagę na wiele słów
+What the model has learned: each height is the size of its weights	Czego nauczył się model: wysokość to wielkość wag
+Turns each word into numbers the model can work with	Zamienia każde słowo w liczby dla modelu
+The numbers flowing through here, one point each	Liczby, które tędy płyną, każda to punkt
+One amino acid of the chain	Jeden aminokwas łańcucha
+Go in	Wejdź
+Go deeper	Głębiej
+Keep going to enter	Idź dalej, aby wejść
+This is as deep as it goes	Głębiej się nie da
+Pick a world and go in	Wybierz świat i wejdź
+Different kinds of models: see how each one thinks	Różne rodzaje modeli: zobacz, jak każdy myśli
+Watch each step as it happens	Zobacz każdy krok na bieżąco
+Every row is a point you can hold	Każdy wiersz to punkt, który można chwycić
+Proteins, atom by atom	Białka, atom po atomie
+On this computer	Na tym komputerze
+Write your own words for the model	Napisz własne słowa dla modelu
+Writes text one word at a time (built in, made to look inside, not to chat)	Pisze tekst słowo po słowie (wbudowany, do oglądania od środka, nie do rozmowy)
+Picture classifier	Klasyfikator obrazów
+Looks at a small picture and says which digit it is	Patrzy na mały obrazek i mówi, jaka to cyfra
+Squeezes a picture into a few numbers and draws it again	Ściska obraz do kilku liczb i rysuje go od nowa
+Dense network	Sieć gęsta
+The simplest neural network: every point is joined to every point of the next layer	Najprostsza sieć: każdy punkt łączy się z każdym w następnej warstwie
+Reads a sentence forwards and backwards and sorts it	Czyta zdanie w przód i w tył i je klasyfikuje
+Follows a signal step by step and names its shape	Śledzi sygnał krok po kroku i nazywa jego kształt
+Attention at its smallest: a few words, a few heads	Najmniejsza uwaga: kilka słów, kilka głów
+Graph network	Sieć grafowa
+Sorts the members of a club into groups by who knows whom	Dzieli członków klubu według tego, kto kogo zna
+Reads a molecule as atoms and bonds and judges it	Czyta cząsteczkę jako atomy i wiązania i ją ocenia
+Looks for small patterns everywhere in the picture	Szuka małych wzorów w całym obrazie
+Draws it larger again	Rysuje go znów w większym rozmiarze
+Keeps the strong signals and quiets the rest	Zostawia silne sygnały i wycisza resztę
+Makes it smaller and keeps what matters	Zmniejsza i zostawia to, co ważne
+Mixes all the numbers together with learned weights	Miesza wszystkie liczby wyuczonymi wagami
+Reads step by step and remembers what came before	Czyta krok po kroku i pamięta, co było wcześniej
+Turns scores into chances	Zamienia wyniki na szanse
+Evens out the numbers	Wyrównuje liczby
+A small calculation on the numbers	Małe obliczenie na liczbach
+What goes in	Co wchodzi
+What the colours mean	Co znaczą kolory
+Above zero: the brighter, the stronger	Powyżej zera: im jaśniej, tym mocniej
+Below zero	Poniżej zera
+The signal on its way	Sygnał w drodze
+The most likely answer	Najbardziej prawdopodobna odpowiedź
+Same colour: same group	Ten sam kolor: ta sama grupa
+Wrong answer	Zła odpowiedź
+From the start of the chain to its end	Od początku łańcucha do końca
+Carbon	Węgiel
+Oxygen	Tlen
+Nitrogen	Azot
+The strongest contacts	Najsilniejsze kontakty
+The ground: what changing each amino acid does	Podłoże: co daje zmiana każdego aminokwasu
+Small value	Mała wartość
+Large value	Duża wartość
+Being worked on now	Teraz przetwarzane
+Near means alike	Blisko znaczy podobnie
+Your words	Twoje słowa
+The words the model writes	Słowa, które pisze model
+Brighter: working harder here	Jaśniej: tu pracuje mocniej
+Each one listens to its neighbours	Każdy słucha swoich sąsiadów
+Pattern layer	Warstwa wzorów
+Enlarging layer	Warstwa powiększająca
+Shrinking layer	Warstwa zmniejszająca
+Dense layer	Warstwa gęsta
+Memory layer	Warstwa pamięci
+Word table	Tabela słów
+The picture, drawn again	Obraz narysowany od nowa

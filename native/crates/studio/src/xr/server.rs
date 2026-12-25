@@ -50,17 +50,16 @@ pub const HEADSET_SCOPES: [Scope; 3] = [Scope::Read, Scope::Modify, Scope::Run];
 /// without a per-call desktop confirmation. Privileged views (`plugins`, `script_console`,
 /// `edit`, `train`, `convert`, `pipeline_canvas`, `serve`, etc.) are deliberately excluded.
 const HEADSET_VIEWS: &[&str] = &[
-    "live", "live_network", "chat", "attention", "heads", "logit_lens", "neurons",
-    "embeddings", "space_3d", "embeddings_3d", "3_d_world", "tokenizer", "tokenization",
-    "sampling", "math", "math_lab", "see", "listen", "speak", "generate", "translate",
-    "encode", "forecast", "graph", "recommend", "rl", "bio", "architecture_map",
-    "datasets_3d", "concepts_3d", "thought_3d", "landscape_3d", "probing", "circuits",
-    "features", "compare", "overview", "tensors", "layers", "weights", "architecture",
-    "health", "attribution", "patching", "steering", "moe", "moe_routing",
-    "thought_timeline", "model_mri", "perplexity", "sonification", "what_if",
-    "linear_probes", "sae_features", "token_inspector", "embedding_space",
-    "tokenization_space", "neuron_biographies", "concept_search",
+    "overview", "tensors", "architecture", "architecture_map", "model_mri", "math", "health", "experts", "embeddings", "tokenizer", "embedding_space", "tokenization_space",
+    "live", "chat", "perplexity", "inspect_tokens", "logit_lens", "3_d_world", "thought_timeline", "neuron_biographies", "concept_search", "attention", "attribution",
+    "heads", "routing", "patching", "steering", "circuits", "features", "compare", "what_if_lab", "sound_of_the_model", "probes", "live_network", "loss_landscape", "bioinformatics", "datasets_3_d", "algorithms",
 ];
+
+/// The arguments a headset's call keeps. A network is run from the headset on its built-in
+/// example only: that action also takes a file, and a headset never names files.
+fn headset_args(name: &str, args: Json) -> Json {
+    if name == "view.live_network.run" { Json::object() } else { args }
+}
 
 /// View actions a paired headset may call without the window asking each time: running a model
 /// and intervening on it (the headset is where these are worked), and the model sessions. Every
@@ -68,6 +67,8 @@ const HEADSET_VIEWS: &[&str] = &[
 pub fn headset_approved(name: &str) -> bool {
     let mut it = name.split('.');
     match (it.next(), it.next(), it.next(), it.next()) {
+        // A model this computer has opened before, by its place in the list (never by a path).
+        (Some("model"), Some("reopen" | "example"), None, None) => true,
         (Some("view"), Some("models"), Some(a), None) => matches!(a, "add" | "run" | "pause" | "stop" | "unload" | "place" | "status"),
         // The second row is round eight: what the rooms' consoles turn while you stand in them
         // (the text being tokenized, the sampling rules, the patch a picture is asked from, a
@@ -75,6 +76,15 @@ pub fn headset_approved(name: &str) -> bool {
         (Some("view"), Some(view), Some(a), None) if HEADSET_VIEWS.contains(&view) => {
             matches!(a, "run" | "stop" | "pause" | "live" | "intervene" | "options" | "gradient" | "quant" | "focus" | "scene")
                 || matches!(a, "tokenize" | "sample" | "look" | "find" | "analogy" | "go" | "slide" | "frame")
+                // Data, molecules and algorithms worked by hand. Nothing here takes a file path;
+                // an edited dataset stays in memory until it is exported at the computer.
+                || match view {
+                    "datasets_3_d" => matches!(a, "sample" | "edit" | "select" | "clear" | "filter" | "color" | "cluster" | "method" | "time_axis"),
+                    "bioinformatics" => matches!(a, "show" | "step" | "tab" | "align" | "algorithm" | "structure" | "replay" | "brush" | "genome"),
+                    "live" => a == "cell",
+                    "algorithms" => matches!(a, "select" | "input" | "step" | "race" | "scaling" | "tab"),
+                    _ => false,
+                }
         }
         _ => false,
     }
@@ -85,6 +95,15 @@ const SCRIPT: &str = include_str!("client/xr.js");
 const WORKER: &str = include_str!("client/sw.js");
 const MANIFEST: &str = include_str!("client/manifest.webmanifest");
 const ICON: &str = include_str!("client/icon.svg");
+/// The hand and controller models the page draws (`/models/<name>.glb`), from the WebXR input
+/// profiles; their licence is at `/models/LICENSE.txt`.
+const MODELS: &[(&str, &[u8])] = &[
+    ("hand-left.glb", include_bytes!("client/models/hand-left.glb")),
+    ("hand-right.glb", include_bytes!("client/models/hand-right.glb")),
+    ("touch-plus-left.glb", include_bytes!("client/models/touch-plus-left.glb")),
+    ("touch-plus-right.glb", include_bytes!("client/models/touch-plus-right.glb")),
+    ("LICENSE.txt", include_bytes!("client/models/LICENSE.txt")),
+];
 
 /// The page's files: the built-in ones, or (for working on the page without rebuilding the app)
 /// the ones in the folder `MODELDIVE_XR_CLIENT` names, read on every request.
@@ -95,12 +114,23 @@ fn client_file(name: &str, built_in: &'static str) -> std::borrow::Cow<'static, 
     }
 }
 
+/// Which script the page should be running (FNV-1a of its text): a page left open in a headset
+/// across an update of the app sees that it is an old one and loads itself again.
+fn page_version() -> String {
+    let h = client_file("xr.js", SCRIPT).bytes().fold(0xcbf2_9ce4_8422_2325u64, |h, b| (h ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3));
+    format!("{h:016x}")
+}
+
 /// The page's words, in the app's language (`/strings.json`).
 pub const PAGE_STRINGS: &[&str] = &[
     mark("Connecting…"), mark("Reconnecting…"), mark("Connected"), mark("Not paired"), mark("Enter VR"), mark("Enter passthrough AR"), mark("View in your room"),
     mark("Pair this headset"), mark("Type the 6-digit code shown in ModelDive (Headset view), or scan its QR code."), mark("Pair"), mark("Paired"), mark("Pairing failed"),
     mark("The app said no"), mark("Could not start"), mark("This browser has no WebGL 2"), mark("This page is not a secure context: headsets need HTTPS (or the USB cable link) for VR."),
     mark("layer"), mark("head"), mark("token"), mark("unit"),
+    // Working on a part in the headset.
+    mark("Take out"), mark("Put it back"), mark("What changed"), mark("Clusters"), mark("Biology"), mark("Choose"), mark("Answer"), mark("Home"), mark("Speed"), mark("The picture, drawn again"), mark("What the colours mean"), mark("Above zero: the brighter, the stronger"), mark("Below zero"), mark("The signal on its way"), mark("The most likely answer"), mark("Same colour: same group"), mark("Wrong answer"), mark("From the start of the chain to its end"), mark("Carbon"), mark("Oxygen"), mark("Nitrogen"), mark("The strongest contacts"), mark("The ground: what changing each amino acid does"), mark("Small value"), mark("Large value"), mark("Being worked on now"), mark("Near means alike"), mark("Your words"), mark("The words the model writes"), mark("Brighter: working harder here"), mark("Each one listens to its neighbours"), mark("What goes in"), mark("Go in"), mark("Go deeper"), mark("Keep going to enter"), mark("This is as deep as it goes"), mark("Pick a world and go in"), mark("Different kinds of models: see how each one thinks"), mark("Watch each step as it happens"), mark("Every row is a point you can hold"), mark("Proteins, atom by atom"), mark("On this computer"), mark("Write your own words for the model"), mark("Next word here"), mark("Copies from the word just before"), mark("Resting: it looks at the first word when it has nothing to do"), mark("Looks at the word itself"), mark("Continues a pattern seen earlier"), mark("Finds the same word earlier in the text"), mark("Fixes on one particular word"), mark("Spreads its attention over many words"), mark("What the model has learned: each height is the size of its weights"), mark("Turns each word into numbers the model can work with"), mark("The numbers flowing through here, one point each"), mark("One amino acid of the chain"), mark("Point where to go and push the stick, or pinch and push your hand"), mark("Looks back at earlier words and brings over what it needs"), mark("Rewrites each word with what the model has learned"), mark("One step of the model: every word passes through it"), mark("A word on its way up through the layers"), mark("Switch it off and see how the answer changes"), mark("Half as strong"), mark("Twice as strong"), mark("Undo what you did to this part"), mark("Undo every change"), mark("Stand inside this layer"), mark("Leave this row out; the file is not touched"), mark("Bring back the last change"), mark("Sentences"), mark("Colours"), mark("Cities"), mark("Messages"), mark("Previous"), mark("Human Insulin"), mark("GFP Fluorophore"), mark("Hemoglobin Beta"), mark("p53 Tumor Suppressor"), mark("MLP neuron"), mark("Each dot is one row. Near means alike; the colour is its label"), mark("ModelDive was updated: leave VR and enter again"), mark("Protein model"), mark("Stop"), mark("Recent models"), mark("Back"), mark("Next"), mark("Run the protein model"), mark("Projection method"), mark("Clustering"), mark("Show a sample dataset"), mark("Running on the computer…"), mark("Algorithms"), mark("Datasets"),
+    mark("One hand: turn around it, come closer, go up and down. Two hands: move it and resize it"),
+    mark("Left stick: closer and around it. A and B: down and up. Grips: move and resize it. X: go inside"), mark("Dive"), mark("Grab and pull to swim; let go to glide"),
     mark("Wi-Fi"), mark("Ethernet"), mark("Thunderbolt Bridge"), mark("Direct cable"), mark("USB cable"), mark("This computer"), mark("Network"),
     // Round two: menus, panels, kinds and families.
     mark("Menu"), mark("Models"), mark("Legend"), mark("Adding a live model"), mark("Live models: each runs on its own; the app checks memory first"), mark("Add the open model"), mark("Run all"), mark("Stop all"), mark("The same prompt for every model"), mark("This model's prompt"), mark("Pause"), mark("Resume"), mark("Unload"), mark("No extra models yet"), mark("Queued"), mark("Loading"), mark("Ready"), mark("Running"), mark("Paused"), mark("Refused"), mark("Failed"), mark("Unloaded"), mark("dataset"), mark("points"), mark("Tools"), mark("Find"), mark("Actions"), mark("Saved"), mark("Inspect"), mark("Actions of this view (the app asks to confirm when needed)"), mark("Bookmarked"), mark("Bookmarks"), mark("Bookmark"), mark("Choose something first"), mark("Compare off"), mark("Pin run A"), mark("Run A"), mark("Run A pinned: run again to compare"), mark("Filter"), mark("Layout saved"), mark("Layout"), mark("Layouts"), mark("Save layout"), mark("Point at a layer, head or token and press select"), mark("Prompt"), mark("Results"), mark("Run"), mark("Run again"), mark("Scene"), mark("Search layers, heads, tokens…"), mark("Sent"), mark("This view has no prompt to run"), mark("edges"), mark("nodes"), mark("Undo"), mark("Redo"), mark("Isolate"), mark("Hide"), mark("Show all"), mark("Expand / collapse"), mark("Detail"), mark("all"), mark("chosen"), mark("layers"), mark("◀ token"), mark("token ▶"), mark("star"), mark("panel"), mark("label"), mark("block"), mark("patch"), mark("map"), mark("point"), mark("expert"), mark("kv"), mark("logit"), mark("step"), mark("group"), mark("value"), mark("elements"), mark("stream"), mark("field"), mark("terrain"), mark("Theme"), mark("light"), mark("dark"), mark("Room"), mark("Rooms"), mark("now"), mark("Room name"), mark("Save room"), mark("Delete"), mark("Added to the shelf"), mark("The model is locked"), mark("Model locked in the room"), mark("Model unlocked"), mark("Point at a floor or table and press select"), mark("This headset has no hit test: move the model with the grip"), mark("Placed"), mark("Place on a surface"), mark("Size"), mark("desk"), mark("room"), mark("walk-in"), mark("Unlock model"), mark("Lock model"), mark("Unlock me"), mark("Lock me"), mark("Passthrough"), mark("Add to shelf"), mark("Shelf off/on"), mark("Clear shelf"), mark("Torn off: silenced"), mark("Put back: restored"), mark("No layers in this scene"), mark("Inside layer"), mark("Run a prompt first"), mark("Go inside"), mark("Layer up"), mark("Layer down"), mark("Ride the token"), mark("Overview"), mark("Seated mode"), mark("Comfort vignette"), mark("on"), mark("off"), mark("Quality"), mark("fast"), mark("high"), mark("selected"), mark("This view cannot intervene"), mark("Select by rule, e.g. kind:head layer:10-20 value<0.2"), mark("Select by rule"), mark("Select"), mark("Steer this channel"), mark("Bigger"), mark("Smaller"), mark("Hide selection"), mark("Isolate selection"), mark("Clear selection"), mark("Silence (re-run)"), mark("Clear interventions"), mark("text"), mark("diffusion"), mark("vision"), mark("cnn"), mark("graph"), mark("recurrent"), mark("vlm"), mark("audio"),
@@ -794,6 +824,14 @@ fn connection(stream: TcpStream, s: &Shared, tls: bool, door: &Door) {
             ("GET", "/icon.svg") => {
                 http::respond(&mut conn, 200, "image/svg+xml", &sec, ICON.as_bytes());
             }
+            ("GET", p) if p.starts_with("/models/") => match MODELS.iter().find(|(n, _)| *n == &p["/models/".len()..]) {
+                Some((n, bytes)) => {
+                    http::respond(&mut conn, 200, if n.ends_with(".txt") { "text/plain; charset=utf-8" } else { "model/gltf-binary" }, &sec, bytes);
+                }
+                None => {
+                    http::error(&mut conn, 404, "not_found", "no such model");
+                }
+            },
             ("GET", "/marker.svg") => {
                 // A saved room's marker to print or show on a screen (round six): a QR code of
                 // the room's name; the page finds its three finder squares through the camera.
@@ -1050,7 +1088,7 @@ fn socket(mut conn: Box<dyn Conn>, s: &Shared, link: &'static str, remote: &str,
     };
     let me = s.hub.join(peer);
     modeldive_ui::wake();
-    let welcome = obj! { "t" => "welcome", "protocol" => super::scene::PROTOCOL, "device" => caller.name.as_str(), "peer" => me, "link" => link, "server" => s.host.as_str(), "can_change" => caller.scopes.contains(&Scope::Modify) };
+    let welcome = obj! { "t" => "welcome", "protocol" => super::scene::PROTOCOL, "device" => caller.name.as_str(), "peer" => me, "link" => link, "server" => s.host.as_str(), "can_change" => caller.scopes.contains(&Scope::Modify), "page" => page_version() };
     if !send(&mut conn, &welcome.to_compact()) {
         s.hub.leave(me);
         return;
@@ -1230,6 +1268,7 @@ fn inbound(m: &Json, s: &Shared, caller: &Caller, me: u64, origin: &str, outbox:
                             let spawned = std::thread::Builder::new().name("modeldive-xr-room".into()).spawn(move || {
                                 let _guard = SlotGuard(&active);
                                 let checked_call = |name: &str, args: Json| -> Result<Json, crate::catalog::CallError> {
+                                    let args = headset_args(name, args);
                                     if headset_approved(name) && clients.approved(&fresh_caller.id, PAIRED_MARK) && !clients.approved(&fresh_caller.id, name) {
                                         clients.approve(&fresh_caller.id, name);
                                     }
@@ -1308,6 +1347,7 @@ fn inbound(m: &Json, s: &Shared, caller: &Caller, me: u64, origin: &str, outbox:
                 "open" => ("views.open".to_string(), obj! { "view" => m.get("view").and_then(Json::as_str).unwrap_or("") }),
                 _ => (m.get("name").and_then(Json::as_str).unwrap_or("").to_string(), m.get("args").cloned().filter(|a| a.as_object().is_some()).unwrap_or_else(Json::object)),
             };
+            let args = headset_args(&name, args);
             let id = m.get("id").cloned().unwrap_or_default();
             let Some(h) = s.handle.clone() else {
                 // No app behind this server (protocol tests): acknowledge only.
@@ -1352,6 +1392,19 @@ fn inbound(m: &Json, s: &Shared, caller: &Caller, me: u64, origin: &str, outbox:
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A name that is no view would approve nothing, and the headset would wait for the window.
+    #[test]
+    fn headset_views_are_views() {
+        let names: Vec<String> = crate::views::all().iter().map(|v| crate::catalog::slug(v.name())).collect();
+        for v in HEADSET_VIEWS {
+            assert!(names.iter().any(|n| n == v), "{v} is not a view");
+        }
+        assert!(headset_approved("view.datasets_3_d.edit") && headset_approved("view.bioinformatics.algorithm"));
+        assert!(headset_args("view.live_network.run", obj! { "path" => "/etc/hosts" }).as_object().is_some_and(|o| o.is_empty()));
+        assert!(headset_approved("model.reopen") && headset_approved("model.example") && !headset_approved("model.open") && !headset_approved("model.close"));
+        assert!(!headset_approved("view.datasets_3_d.export") && !headset_approved("view.bioinformatics.open"));
+    }
 
     #[test]
     fn pairing_codes() {

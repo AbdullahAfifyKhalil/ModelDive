@@ -11303,3 +11303,113 @@ Left stick: fly · Right stick: spin and height · X: walk in · A: reset · B o
 Hide console	콘솔 숨기기
 Numeric keypad	숫자 키패드
 View	보기
+Take out	빼내기
+Put it back	다시 넣기
+What changed	달라진 점
+Dive	다이브
+Grab and pull to swim; let go to glide	잡고 당기면 헤엄치고, 놓으면 미끄러집니다
+Edit rows by hand	행을 직접 편집
+The map is still forming	맵이 아직 만들어지는 중입니다
+Show a sample dataset	샘플 데이터셋 보기
+Biology	생물학
+One hand: turn around it, come closer, go up and down. Two hands: move it and resize it	한 손: 주위를 돌고, 다가가고, 오르내립니다. 두 손: 옮기고 크기를 바꿉니다
+Left stick: closer and around it. A and B: down and up. Grips: move and resize it. X: go inside	왼쪽 스틱: 다가가기와 돌기. A와 B: 아래와 위. 그립: 옮기고 크기 바꾸기. X: 안으로
+Run the protein model	단백질 모델 실행
+Go to a residue or a step	잔기 또는 단계로 이동
+Choose	선택
+Running on the computer…	컴퓨터에서 실행 중…
+ModelDive was updated: leave VR and enter again	ModelDive가 업데이트되었습니다: VR에서 나갔다 다시 들어오세요
+Each dot is one row. Near means alike; the colour is its label	점 하나가 한 행입니다. 가까우면 비슷하고, 색은 레이블입니다
+Fly	비행
+Land	착륙
+Point where to go and push the stick, or pinch and push your hand	갈 곳을 가리키고 스틱을 밀거나, 집은 채 손을 미세요
+Looks back at earlier words and brings over what it needs	앞선 단어를 돌아보고 필요한 것을 가져옵니다
+Rewrites each word with what the model has learned	모델이 배운 것으로 각 단어를 다시 씁니다
+One step of the model: every word passes through it	모델의 한 단계: 모든 단어가 지나갑니다
+A word on its way up through the layers	층을 따라 올라가는 단어
+Switch it off and see how the answer changes	끄고 답이 어떻게 바뀌는지 보세요
+Half as strong	절반의 세기
+Twice as strong	두 배의 세기
+Undo what you did to this part	이 부분에 한 일을 되돌리기
+Undo every change	모든 변경 되돌리기
+Stand inside this layer	이 층 안에 서기
+Leave this row out; the file is not touched	이 행을 제외(파일은 그대로)
+Bring back the last change	마지막 변경 되살리기
+Sentences	문장
+Colours	색
+Cities	도시
+Messages	메시지
+Show a well-known protein	잘 알려진 단백질 보기
+Next word here	여기서의 다음 단어
+Copies from the word just before	바로 앞 단어를 복사합니다
+Resting: it looks at the first word when it has nothing to do	쉬는 중: 할 일이 없으면 첫 단어를 봅니다
+Looks at the word itself	그 단어 자체를 봅니다
+Continues a pattern seen earlier	앞서 본 패턴을 이어갑니다
+Finds the same word earlier in the text	앞에 나온 같은 단어를 찾습니다
+Fixes on one particular word	특정한 한 단어에 집중합니다
+Spreads its attention over many words	여러 단어에 주의를 나눕니다
+What the model has learned: each height is the size of its weights	모델이 배운 것: 높이는 가중치의 크기입니다
+Turns each word into numbers the model can work with	각 단어를 모델이 쓰는 숫자로 바꿉니다
+The numbers flowing through here, one point each	여기를 지나는 숫자, 하나가 한 점
+One amino acid of the chain	사슬의 아미노산 하나
+Go in	들어가기
+Go deeper	더 깊이
+Keep going to enter	계속 다가가면 들어갑니다
+This is as deep as it goes	더 깊이 갈 수 없습니다
+Pick a world and go in	세계를 골라 들어가세요
+Different kinds of models: see how each one thinks	여러 종류의 모델: 각각 어떻게 생각하는지 보기
+Watch each step as it happens	각 단계를 일어나는 대로 보기
+Every row is a point you can hold	각 행은 잡을 수 있는 점입니다
+Proteins, atom by atom	단백질을 원자 하나하나
+On this computer	이 컴퓨터에 있음
+Write your own words for the model	모델에게 줄 말을 직접 쓰기
+Writes text one word at a time (built in, made to look inside, not to chat)	글을 한 단어씩 씁니다 (내장, 대화용이 아닌 내부 관찰용)
+Picture classifier	이미지 분류기
+Looks at a small picture and says which digit it is	작은 그림을 보고 어떤 숫자인지 말합니다
+Squeezes a picture into a few numbers and draws it again	그림을 몇 개의 숫자로 줄였다가 다시 그립니다
+Dense network	밀집 네트워크
+The simplest neural network: every point is joined to every point of the next layer	가장 단순한 신경망: 모든 점이 다음 층의 모든 점과 이어집니다
+Reads a sentence forwards and backwards and sorts it	문장을 앞뒤로 읽고 분류합니다
+Follows a signal step by step and names its shape	신호를 한 단계씩 따라가 모양을 말합니다
+Attention at its smallest: a few words, a few heads	가장 작은 어텐션: 몇 단어, 몇 헤드
+Graph network	그래프 네트워크
+Sorts the members of a club into groups by who knows whom	누가 누구를 아는지로 클럽 회원을 나눕니다
+Reads a molecule as atoms and bonds and judges it	분자를 원자와 결합으로 읽고 판정합니다
+Looks for small patterns everywhere in the picture	그림 곳곳에서 작은 무늬를 찾습니다
+Draws it larger again	다시 크게 그립니다
+Keeps the strong signals and quiets the rest	강한 신호는 남기고 나머지는 가라앉힙니다
+Makes it smaller and keeps what matters	작게 줄이고 중요한 것을 남깁니다
+Mixes all the numbers together with learned weights	배운 가중치로 모든 숫자를 섞습니다
+Reads step by step and remembers what came before	한 단계씩 읽으며 앞의 내용을 기억합니다
+Turns scores into chances	점수를 확률로 바꿉니다
+Evens out the numbers	숫자를 고르게 합니다
+A small calculation on the numbers	숫자에 대한 작은 계산
+What goes in	들어가는 것
+What the colours mean	색의 의미
+Above zero: the brighter, the stronger	0보다 큼: 밝을수록 강함
+Below zero	0보다 작음
+The signal on its way	지나가는 신호
+The most likely answer	가장 가능성 높은 답
+Same colour: same group	같은 색: 같은 그룹
+Wrong answer	틀린 답
+From the start of the chain to its end	사슬의 처음부터 끝까지
+Carbon	탄소
+Oxygen	산소
+Nitrogen	질소
+The strongest contacts	가장 강한 접촉
+The ground: what changing each amino acid does	바닥: 각 아미노산을 바꿀 때의 영향
+Small value	작은 값
+Large value	큰 값
+Being worked on now	지금 처리 중
+Near means alike	가까우면 비슷함
+Your words	당신의 말
+The words the model writes	모델이 쓰는 말
+Brighter: working harder here	밝을수록 여기서 더 일함
+Each one listens to its neighbours	저마다 이웃의 말을 듣습니다
+Pattern layer	무늬 층
+Enlarging layer	확대 층
+Shrinking layer	축소 층
+Dense layer	밀집 층
+Memory layer	기억 층
+Word table	단어 표
+The picture, drawn again	다시 그린 그림

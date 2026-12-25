@@ -8,7 +8,7 @@
 //!
 //! The work runs in `data3d_embed` (and `data3d_graph`), the drawing in `data3d_draw`.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 use std::sync::atomic::Ordering;
 
@@ -41,6 +41,13 @@ pub struct Data3d {
     /// Selected rows (lasso, actions).
     selected: Vec<bool>,
     only_selected: bool,
+    /// Rows taken out by hand, and what each edit replaced (for undo). The file is never written.
+    dropped: HashSet<usize>,
+    undo: Vec<Edit>,
+    edit_error: Option<String>,
+    label_field: Option<String>,
+    /// The built-in sample's rows (text, label), shown at once while the map is worked out.
+    preview: Vec<(String, String)>,
     focus: Option<usize>,
     lasso: bool,
     time_axis: bool,
@@ -53,6 +60,29 @@ pub struct Data3d {
     notice: Option<String>,
     /// Frame times of the stage for the fps readout.
     frames: Vec<f32>,
+}
+
+/// The built-in datasets: key, rows, and the column that is text (tables are placed by their numbers).
+const SAMPLES: [(&str, &str, Option<&str>); 4] = [
+    ("sentences", include_str!("samples/sentences.jsonl"), Some("text")),
+    ("colours", include_str!("samples/colours.jsonl"), None),
+    ("cities", include_str!("samples/cities.jsonl"), None),
+    ("messages", include_str!("samples/messages.jsonl"), Some("text")),
+];
+const SAMPLE_KEYS: [&str; 4] = ["sentences", "colours", "cities", "messages"];
+
+/// A built-in dataset's rows as (words, label), to show before its map is worked out.
+fn sample_rows(text: &str) -> Vec<(String, String)> {
+    text.lines()
+        .filter_map(|l| Json::parse(l).ok())
+        .filter_map(|r| Some((super::data3d_scene::own_words(&r, r.get("label").and_then(Json::as_str))?, r.get("label")?.as_str()?.to_string())))
+        .collect()
+}
+
+/// One edit of the rows, as what to put back.
+enum Edit {
+    Label(Vec<(usize, Option<String>, Json)>),
+    Drop(Vec<usize>),
 }
 
 #[derive(Default)]
@@ -90,6 +120,11 @@ impl Default for Data3d {
             stage: Stage::default(),
             selected: Vec::new(),
             only_selected: false,
+            dropped: HashSet::new(),
+            undo: Vec::new(),
+            edit_error: None,
+            label_field: None,
+            preview: Vec::new(),
             focus: env("MODELDIVE_DATA3D_FOCUS").and_then(|s| s.parse().ok()),
             lasso: false,
             time_axis: env("MODELDIVE_DATA3D_TIME").is_some(),
@@ -137,6 +172,10 @@ impl Data3d {
         self.worker = Some(Worker::start(plan, if reuse_emb.is_some() { prev.as_ref().map(|w| &w.shared) } else { None }));
         if reuse_emb.is_none() {
             self.selected.clear();
+            self.dropped.clear();
+            self.undo.clear();
+            self.label_field = None;
+            self.preview.clear();
             self.focus = self.focus.filter(|_| self.autostart);
         }
         self.derived.key = u64::MAX;
@@ -219,6 +258,7 @@ impl Data3d {
         }
         let any = self.selected.iter().any(|v| *v);
         let state: Vec<u8> = (0..n).map(|i| match (self.selected[i], any, self.only_selected) {
+            _ if self.dropped.contains(&i) => stage::HIDDEN,
             (true, _, _) => stage::PICKED,
             (false, true, true) => stage::HIDDEN,
             (false, true, false) => stage::DIM,
@@ -267,12 +307,85 @@ impl Data3d {
         self.selected.iter().enumerate().filter(|(_, v)| **v).map(|(i, _)| i).collect()
     }
 
+    /// Change rows by hand: give them a label, take them out, or undo the last change. Only the map
+    /// changes; `export` writes the result.
+    fn edit(&mut self, op: &str, rows: &[usize], label: Option<String>) -> Result<String, String> {
+        let w = self.worker.as_ref().ok_or_else(|| tr("Open a dataset first"))?;
+        let mut s = w.shared.lock().map_err(|_| "busy")?;
+        if !s.done {
+            return Err(tr("The map is still forming"));
+        }
+        let mut rows: Vec<usize> = rows.iter().copied().filter(|i| *i < s.rows.len() && !self.dropped.contains(i)).collect();
+        rows.sort_unstable();
+        rows.dedup();
+        let said = match op {
+            "label" => {
+                let to = label.filter(|l| !l.trim().is_empty()).ok_or("label: give the new label")?;
+                if rows.is_empty() {
+                    return Err("rows: none of them is on the map".into());
+                }
+                if self.undo.is_empty() {
+                    self.label_field = super::data3d_embed::label_column(&s.rows);
+                }
+                let field = self.label_field.clone().unwrap_or_else(|| "label".into());
+                let mut old = Vec::with_capacity(rows.len());
+                for &i in &rows {
+                    old.push((i, s.labels.get(i).cloned().flatten(), s.rows[i].clone()));
+                    if s.rows[i].as_object().is_some() {
+                        // A numeric column stays numeric.
+                        let v = match (s.rows[i].get(&field).and_then(Json::as_f64), to.parse::<i64>()) {
+                            (Some(_), Ok(k)) => Json::from(k),
+                            _ => Json::from(to.as_str()),
+                        };
+                        s.rows[i].insert(&field, v);
+                    }
+                    if let Some(l) = s.labels.get_mut(i) {
+                        *l = Some(to.clone());
+                    }
+                }
+                self.undo.push(Edit::Label(old));
+                format!("{} → {to}", rows.len())
+            }
+            "drop" => {
+                if rows.is_empty() {
+                    return Err("rows: none of them is on the map".into());
+                }
+                self.dropped.extend(rows.iter().copied());
+                let n = rows.len();
+                self.undo.push(Edit::Drop(rows));
+                format!("−{n}")
+            }
+            "undo" => match self.undo.pop() {
+                Some(Edit::Label(old)) => {
+                    let n = old.len();
+                    for (i, l, r) in old {
+                        s.rows[i] = r;
+                        if let Some(x) = s.labels.get_mut(i) {
+                            *x = l;
+                        }
+                    }
+                    format!("↶ {n}")
+                }
+                Some(Edit::Drop(rows)) => {
+                    rows.iter().for_each(|i| {
+                        self.dropped.remove(i);
+                    });
+                    format!("↶ {}", rows.len())
+                }
+                None => return Err(tr("Nothing to undo")),
+            },
+            _ => return Err("op: label, drop or undo".into()),
+        };
+        s.version = s.version.wrapping_add(1);
+        Ok(said)
+    }
+
     fn export(&self, path: &str, csv: bool) -> Result<usize, String> {
         let w = self.worker.as_ref().ok_or("nothing to export")?;
         let s = w.shared.lock().map_err(|_| "busy")?;
         let sel = self.rows_selected();
         let idx: Vec<usize> = if sel.is_empty() { (0..s.rows.len()).collect() } else { sel };
-        let rows: Vec<Json> = idx.iter().filter_map(|&i| {
+        let rows: Vec<Json> = idx.iter().filter(|i| !self.dropped.contains(i)).filter_map(|&i| {
             let mut r = s.rows.get(i)?.clone();
             if r.as_object().is_some() {
                 r.insert("_row", i as i64);
@@ -359,11 +472,13 @@ impl View for Data3d {
         let data = crate::catalog::spec::t("object", "path, phase, done, modality, embedder, dims, points, total, method, step, explained, neighbours_kept, color_by, legend [{name, count}], clusters, duplicate_groups, outliers_top [{row, score}], selected, focus {row, fields, label, cluster, outlier, prediction, confidence, loss}, camera, fps, lod.");
         vec![
             A::new("open", mark("Map a dataset"), "Embed every row of a dataset file or folder (JSONL, CSV, Parquet, Arrow, folders of pictures or sound, edge lists) and lay it out in 3-D; points appear while rows stream in.").path("path", "Dataset file or folder.").req().path("model", "Encoder to embed with (a sentence encoder for text, ViT/DeiT for pictures, wav2vec 2.0/HuBERT for sound); empty uses the open model when it fits, else own features.").str("column", "Column to embed (default: the picture, sound or longest text column).").choice("method", "Projection.", &["pca", "umap", "tsne"]).int("limit", "At most this many rows.").range(3.0, 1.0e6).long().returns("data", data.clone()),
+            A::new("sample", mark("Show a sample dataset"), "Map a small built-in dataset, to try the view without a file: sentences by topic, colours by their red, green and blue, cities on the globe, or customer messages by what they ask.").choice("name", "Which one (default: sentences).", &SAMPLE_KEYS).returns("data", data.clone()),
             A::new("method", mark("Projection method"), "Lay the same embeddings out again with PCA, UMAP or t-SNE (own code; t-SNE / UMAP fit on a sample and place the rest by their nearest neighbours).").choice("method", "The method.", &["pca", "umap", "tsne"]).req().long().returns("data", data.clone()),
             A::new("cluster", mark("Clustering"), "Group the rows with k-means (k from the labels or √(n/2)) or a light HDBSCAN (noise allowed).").choice("method", "The clustering.", &["kmeans", "hdbscan"]).req().long().returns("data", data.clone()),
             A::new("color", mark("Colour points by"), "Colour the points by label, split, cluster, near-duplicate group, outlier score (LOF), length, time, the model's prediction, confidence, loss (per-token for language models) or errors, or the field an encoder attends to most.").choice("by", "What sets the colour.", &COLOR_BY).req().returns("data", data.clone()),
             A::new("focus", mark("Open a row"), "Open one row (its fields, label, cluster, outlier score and the model's guess) and fly the camera to its point.").int("row", "Row index in the map.").req().range(0.0, 1.0e7).returns("data", data.clone()),
-            A::new("select", mark("Select points"), "Select rows by index, cluster, label, near-duplicate groups, or outlier score (what a lasso does).").list("rows", "Row indices.").int("cluster", "Every row of this cluster.").str("label", "Every row with this label.").bool("duplicates", "Every row that has a near twin.").num("outlier_above", "Rows whose outlier score is at least this (0..1).").bool("errors", "Rows the model gets wrong.").returns("data", data.clone()),
+            A::new("select", mark("Select points"), "Select rows by index, cluster, label, near-duplicate groups, or outlier score (what a lasso does).").any("rows", "Row indices, a list of numbers.").int("cluster", "Every row of this cluster.").str("label", "Every row with this label.").bool("duplicates", "Every row that has a near twin.").num("outlier_above", "Rows whose outlier score is at least this (0..1).").bool("errors", "Rows the model gets wrong.").returns("data", data.clone()),
+            A::new("edit", mark("Edit rows by hand"), "Give rows a new label, take rows out, or undo the last change. Only the map changes; the file on disk stays as it is, and export writes the edited rows.").choice("op", "The change.", &["label", "drop", "undo"]).req().any("rows", "Row indices, a list of numbers (label, drop).").str("label", "The new label (label).").returns("data", data.clone()),
             A::new("clear", mark("Clear the selection"), "Select nothing; every point shows again.").returns("data", data.clone()),
             A::new("filter", mark("Show only the selection"), "Hide every point outside the selection (or show them again, dimmed).").bool("on", "Show only the selection.").req().returns("data", data.clone()),
             A::new("export", mark("Export the selection"), "Write the selected rows (all rows when none is selected) with their cluster, outlier score and 3-D position to JSONL or CSV.").path("path", "Output file (.jsonl or .csv).").req().returns("data", data.clone()),
@@ -391,6 +506,21 @@ impl View for Data3d {
                 }
                 self.start(ctx, false);
                 Some(format!("mapping {}", self.path))
+            }
+            "sample" => {
+                let want = s("name").unwrap_or_else(|| SAMPLE_KEYS[0].into());
+                let (key, rows, column) = SAMPLES.into_iter().find(|x| x.0 == want)?;
+                let file = crate::settings::dir().join("samples").join(format!("{key}.jsonl"));
+                let made = file.parent().map_or(Ok(()), std::fs::create_dir_all).and_then(|()| std::fs::write(&file, rows));
+                if let Err(e) = made {
+                    return Some(format!("error: {e}"));
+                }
+                self.path = file.display().to_string();
+                self.column = column.map(Into::into);
+                self.color = 0;
+                self.start(ctx, false);
+                self.preview = sample_rows(rows);
+                Some("sample".into())
             }
             "method" => {
                 self.method = Method::from(&s("method")?)?;
@@ -431,6 +561,12 @@ impl View for Data3d {
                         || errors && matches!((sh.pred.get(i).cloned().flatten(), sh.labels.get(i).cloned().flatten()), (Some((p, _)), Some(l)) if !p.eq_ignore_ascii_case(&l))
                 });
                 Some(format!("{n} selected"))
+            }
+            "edit" => {
+                let rows: Vec<usize> = args.get("rows").and_then(Json::as_array).map(|a| a.iter().filter_map(Json::as_i64).filter(|v| *v >= 0).map(|v| v as usize).collect()).unwrap_or_default();
+                let r = self.edit(&s("op")?, &rows, s("label"));
+                self.edit_error = r.as_ref().err().cloned();
+                Some(r.unwrap_or_else(|e| format!("error: {e}")))
             }
             "clear" => {
                 self.selected.iter_mut().for_each(|v| *v = false);
@@ -529,6 +665,9 @@ impl View for Data3d {
             "edges" => s.edges.len() as i64,
             "selected" => self.selected.iter().filter(|v| **v).count() as i64,
             "only_selected" => self.only_selected,
+            "edits" => self.undo.len() as i64,
+            "edit_error" => self.edit_error.clone(),
+            "taken_out" => self.dropped.len() as i64,
             "time_axis" => self.time_axis,
             "focus" => focus,
             "camera" => self.cam.to_json(),
@@ -542,7 +681,39 @@ impl View for Data3d {
     }
 
     fn scene(&self, _ctx: &Ctx) -> Option<crate::xr::scene::Scene> {
-        super::data3d_scene::scene(self.worker.as_ref()?, &self.derived.pos, &self.derived.colors, &self.derived.state, self.focus, &self.path, tr_dyn(COLOR_NAMES[self.color]), &self.derived.legend)
+        // While the rows are read and embedded: what is happening, not somebody else's scene.
+        let forming = |text: String, part: f32| {
+            use crate::xr::scene::{Node, Pick, Scene};
+            // Nothing opened yet: what the first sample would look like.
+            let first = if self.worker.is_none() { sample_rows(SAMPLES[0].1) } else { Vec::new() };
+            let preview = if self.preview.is_empty() { &first } else { &self.preview };
+            if !preview.is_empty() {
+                // The rows themselves on a ball, in their labels' colours: they move from here to
+                // their places on the map (the same ids).
+                let th = modeldive_ui::Theme::for_frame(true);
+                let mut cats: Vec<&str> = Vec::new();
+                let n = preview.len() as f32;
+                let nodes = preview.iter().enumerate().map(|(i, (text, label))| {
+                    let k = cats.iter().position(|c| *c == label).unwrap_or_else(|| {
+                        cats.push(label);
+                        cats.len() - 1
+                    });
+                    let y = 1.0 - 2.0 * (i as f32 + 0.5) / n;
+                    let (r, a) = ((1.0 - y * y).sqrt(), i as f32 * 2.399_963);
+                    let c = category(&th, k);
+                    Node::sphere(format!("r{i}"), "point", [0.55 * r * a.cos(), 1.2 + 0.55 * y, 0.55 * r * a.sin()], 0.014, [(c.r * 255.0) as u8, (c.g * 255.0) as u8, (c.b * 255.0) as u8]).label(text.clone()).info(text.clone()).pick(Pick { unit: Some(i), ..Default::default() })
+                });
+                return Scene { source: self.path.clone(), style: "points".into(), title: "Datasets 3-D".into(), family: "dataset".into(), nodes: nodes.collect(), ..Default::default() };
+            }
+            let bar = Node::cube("forming_bar", "block", [-0.4 + 0.4 * part, 1.2, 0.0], [(0.4 * part).max(0.005), 0.012, 0.012], [95, 214, 168]);
+            let rail = Node::cube("forming_rail", "block", [0.0, 1.2, 0.0], [0.41, 0.006, 0.006], [70, 90, 120]);
+            Scene { source: self.path.clone(), style: "forming".into(), title: "Datasets 3-D".into(), family: "dataset".into(), nodes: vec![Node::sphere("forming", "label", [0.0, 1.32, 0.0], 0.004, [95, 214, 168]).label(text), rail, bar], ..Default::default() }
+        };
+        let Some(w) = self.worker.as_ref() else { return Some(forming(tr("Datasets 3-D"), 0.0)) };
+        if self.derived.pos.is_empty() {
+            return w.shared.lock().ok().map(|s| forming(s.phase.clone(), s.fraction));
+        }
+        super::data3d_scene::scene(self.worker.as_ref()?, &self.derived.pos, &self.derived.colors, &self.derived.state, self.focus, &self.path, tr_dyn(COLOR_NAMES[self.color]), &self.derived.legend, (COLOR_BY[self.color] == "label", self.dropped.len()))
     }
 
     fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
@@ -912,4 +1083,47 @@ fn preview(row: &Json, max: usize) -> String {
     let s = if text.trim().is_empty() { modeldive_core::datasets::stats::brief(row, max) } else { text };
     let s: String = s.chars().take(max).collect();
     s.replace('\n', " ")
+}
+
+#[cfg(test)]
+mod edit_tests {
+    use super::*;
+
+    fn map() -> Data3d {
+        let dir = std::env::temp_dir().join(format!("modeldive-edit-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let file = dir.join("rows.jsonl");
+        let text: String = (0..24).map(|i| format!("{{\"text\": \"row number {i}\", \"label\": \"{}\"}}\n", if i % 2 == 0 { "even" } else { "odd" })).collect();
+        std::fs::write(&file, text).unwrap();
+        let mut d = Data3d { path: file.to_string_lossy().into(), method: Method::Pca, ..Data3d::default() };
+        let plan = Plan { path: PathBuf::from(&d.path), model: None, method: Method::Pca, clusterer: Clusterer::KMeans, limit: 100, column: None, seed: 1, reuse: None };
+        d.worker = Some(Worker::start(plan, None));
+        for _ in 0..600 {
+            if d.worker.as_ref().unwrap().shared.lock().unwrap().done {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(50));
+        }
+        d
+    }
+
+    #[test]
+    fn rows_are_relabelled_taken_out_and_put_back_and_the_file_stays() {
+        let mut d = map();
+        let before = std::fs::read_to_string(&d.path).unwrap();
+        d.edit("label", &[1, 3], Some("even".into())).unwrap();
+        d.edit("drop", &[0], None).unwrap();
+        let out = format!("{}.out.jsonl", d.path);
+        assert_eq!(d.export(&out, false).unwrap(), 23);
+        let text = std::fs::read_to_string(&out).unwrap();
+        assert!(!text.contains("row number 0\""));
+        let row1 = text.lines().find(|l| l.contains("row number 1\"")).unwrap();
+        assert_eq!(Json::parse(row1).unwrap().get("label").and_then(Json::as_str), Some("even"));
+        d.edit("undo", &[], None).unwrap();
+        d.edit("undo", &[], None).unwrap();
+        assert!(d.edit("undo", &[], None).is_err());
+        assert_eq!(d.worker.as_ref().unwrap().shared.lock().unwrap().labels[1].as_deref(), Some("odd"));
+        assert_eq!(d.export(&out, false).unwrap(), 24);
+        assert_eq!(std::fs::read_to_string(&d.path).unwrap(), before);
+    }
 }

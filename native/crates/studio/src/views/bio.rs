@@ -21,6 +21,11 @@ use crate::lang::{mark, tr, trf};
 use crate::xr::scene::{Node, Scene};
 use crate::{Ctx, ModelKind};
 
+/// Proteins shown at one press: key, UniProt accession (AlphaFold DB, then the local cache). The
+/// first is built in and needs no network.
+const SHOWCASE: [(&str, &str); 6] = [("example", ""), ("insulin", "P01308"), ("gfp", "P42212"), ("hemoglobin", "P68871"), ("p53", "P04637"), ("lysozyme", "P61626")];
+const SHOWCASE_KEYS: [&str; 6] = ["example", "insulin", "gfp", "hemoglobin", "p53", "lysozyme"];
+
 const TABS: [&str; 7] = ["Files", "Alignment", "Structure", "Tree", "Algorithms", "Protein model", "Genome browser"];
 /// The ids of `analysis::bio::entries()` (checked by a test).
 pub const ALGO_IDS: [&str; 33] = [
@@ -201,6 +206,8 @@ pub struct Bio {
     replay: Option<usize>,
     algo_pick: usize,
     algo_out: Option<algo::Run>,
+    /// What the last algorithm ran on (its scene draws the input).
+    algo_input: algo::Input,
     esm_path: String,
     esm_seq: String,
     esm: Option<(Vec<Vec<f32>>, Vec<Vec<f32>>)>,
@@ -263,6 +270,7 @@ impl Default for Bio {
             replay: None,
             algo_pick: 0,
             algo_out: None,
+            algo_input: algo::Input::default(),
             esm_path: std::env::var("MODELDIVE_BIO_ESM").unwrap_or_default(),
             esm_seq: "MKTAYIAKQRQISFVKSHFSRQ".into(),
             esm: None,
@@ -965,6 +973,7 @@ impl Bio {
         let run = algo::run(e, inp, 400);
         record_run(&run, &e.name);
         self.algo_pick = k;
+        self.algo_input = inp.clone();
         self.replay = None;
         self.algo_out = Some(run);
     }
@@ -1063,17 +1072,91 @@ pub fn record_run(run: &algo::Run, name: &str) {
 pub fn demo_structure() -> Structure {
     let seq = "MKTAYIAKQRQISFVKSHFSRQ";
     let mut s = Structure { title: "synthetic helix-turn-helix".into(), ..Default::default() };
+    let trace: Vec<[f64; 3]> = (0..seq.len())
+        .map(|i| {
+            if i < 11 {
+                let t = (100.0 * i as f64).to_radians();
+                [2.3 * t.cos(), 2.3 * t.sin(), 1.5 * i as f64]
+            } else {
+                let t = (100.0 * (i - 11) as f64).to_radians();
+                [10.0 + 2.3 * t.cos(), 2.3 * t.sin(), 15.0 - 1.5 * (i - 11) as f64]
+            }
+        })
+        .collect();
     for (i, c) in seq.chars().enumerate() {
-        let (x, y, z) = if i < 11 {
-            let t = (100.0 * i as f64).to_radians();
-            (2.3 * t.cos(), 2.3 * t.sin(), 1.5 * i as f64)
-        } else {
-            let t = (100.0 * (i - 11) as f64).to_radians();
-            (10.0 + 2.3 * t.cos(), 2.3 * t.sin(), 15.0 - 1.5 * (i - 11) as f64)
-        };
-        s.atoms.push(bio::Atom { serial: i as u32 + 1, name: "CA".into(), res_name: one_to_three(c).into(), chain: "A".into(), res_seq: i as i32 + 1, xyz: [x, y, z], b: 20.0, element: "C".into(), hetero: false });
+        for (name, element, xyz) in idealised_residue(&trace, i, c) {
+            s.atoms.push(bio::Atom { serial: s.atoms.len() as u32 + 1, name, res_name: one_to_three(c).into(), chain: "A".into(), res_seq: i as i32 + 1, xyz, b: 20.0, element: element.into(), hetero: false });
+        }
     }
     s
+}
+
+/// The heavy atoms of residue `i` of a C-alpha trace, at ideal bond lengths: the backbone between
+/// its neighbours and the side chain stretched away from the chain. Only for the built-in example,
+/// whose title says it is synthetic.
+fn idealised_residue(ca: &[[f64; 3]], i: usize, aa: char) -> Vec<(String, &'static str, [f64; 3])> {
+    let add = |a: [f64; 3], b: [f64; 3], k: f64| [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
+    let sub = |a: [f64; 3], b: [f64; 3]| add(a, b, -1.0);
+    let unit = |a: [f64; 3]| {
+        let l = (a[0] * a[0] + a[1] * a[1] + a[2] * a[2]).sqrt();
+        if l < 1e-9 { [0.0, 1.0, 0.0] } else { a.map(|v| v / l) }
+    };
+    let cross = |a: [f64; 3], b: [f64; 3]| [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+    let p = ca[i];
+    let next = if i + 1 < ca.len() { unit(sub(ca[i + 1], p)) } else { unit(sub(p, ca[i - 1])) };
+    let prev = if i > 0 { unit(sub(p, ca[i - 1])) } else { next };
+    let turn = sub(prev, next);
+    let out = if turn.iter().map(|v| v * v).sum::<f64>() < 1e-6 { unit(cross(prev, [0.31, 0.95, 0.1])) } else { unit(turn) };
+    let side = unit(cross(prev, next).map(|v| if v == 0.0 { 1e-6 } else { v }));
+    let c = add(add(p, next, 1.25), out, -0.75);
+    let mut atoms = vec![("N".to_string(), "N", add(add(p, prev, -1.2), out, -0.7)), ("CA".to_string(), "C", p), ("C".to_string(), "C", c), ("O".to_string(), "O", add(c, side, 1.23))];
+    // (atoms after CA in a zigzag, two atoms the end forks into, a ring at the end)
+    let (chain, fork, ring): (&[&str], &[&str], &[&str]) = match aa {
+        'G' => (&[], &[], &[]),
+        'A' => (&["C"], &[], &[]),
+        'S' => (&["C", "O"], &[], &[]),
+        'C' => (&["C", "S"], &[], &[]),
+        'T' => (&["C"], &["O", "C"], &[]),
+        'V' => (&["C"], &["C", "C"], &[]),
+        'L' => (&["C", "C"], &["C", "C"], &[]),
+        'I' => (&["C", "C", "C"], &[], &[]),
+        'M' => (&["C", "C", "S", "C"], &[], &[]),
+        'K' => (&["C", "C", "C", "C", "N"], &[], &[]),
+        'R' => (&["C", "C", "C", "N", "C"], &["N", "N"], &[]),
+        'D' => (&["C", "C"], &["O", "O"], &[]),
+        'N' => (&["C", "C"], &["O", "N"], &[]),
+        'E' => (&["C", "C", "C"], &["O", "O"], &[]),
+        'Q' => (&["C", "C", "C"], &["O", "N"], &[]),
+        'F' => (&["C", "C"], &[], &["C", "C", "C", "C", "C"]),
+        'Y' => (&["C", "C"], &[], &["C", "C", "C", "C", "C"]),
+        'W' => (&["C", "C"], &[], &["C", "N", "C", "C", "C"]),
+        'H' => (&["C", "C"], &[], &["N", "C", "N", "C"]),
+        _ => (&["C", "C", "C"], &[], &[]),
+    };
+    let u = unit(add(out.map(|v| v * 0.9), side, -0.44));
+    let v = unit(cross(u, prev));
+    let w = cross(u, v);
+    let mut last = p;
+    for (k, e) in chain.iter().enumerate() {
+        last = add(add(p, u, 1.25 * (k + 1) as f64), v, if k % 2 == 0 { 0.45 } else { -0.45 });
+        atoms.push((if k == 0 { "CB".into() } else { format!("{e}{k}") }, e, last));
+    }
+    for (k, e) in fork.iter().enumerate() {
+        atoms.push((format!("{e}F{k}"), e, add(add(last, u, 0.72), v, if k == 0 { 1.2 } else { -1.2 })));
+    }
+    if !ring.is_empty() {
+        let n = ring.len() + 1;
+        let r = 0.7 / (std::f64::consts::PI / n as f64).sin();
+        let centre = add(last, u, r);
+        for (k, e) in ring.iter().enumerate() {
+            let a = (k + 1) as f64 / n as f64 * std::f64::consts::TAU;
+            atoms.push((format!("{e}R{k}"), e, add(add(centre, u, -r * a.cos()), w, r * a.sin())));
+        }
+        if aa == 'Y' {
+            atoms.push(("OH".into(), "O", add(centre, u, r + 1.36)));
+        }
+    }
+    atoms
 }
 
 fn one_to_three(c: char) -> &'static str {
@@ -2373,6 +2456,9 @@ impl View for Bio {
             A::new("datasets3d", mark("Open the cells in Datasets 3-D"), "Hand the opened h5ad's cells (PC scores, label, cluster) to Datasets 3-D as a CSV and switch there.").returns("data", data.clone()),
             super::f3d::scene_spec("The structure viewer's 3-D stage (residues ca0…, ribbon, atoms, surface spheres, contacts, attention and mutation overlays): find a residue by its label (K12), focus, labels, walk inside."),
             A::new("brush", mark("Brush alignment columns"), "Select a column range of the pairwise alignment (1-based, inclusive); its DP cells light up. Omit both to clear.").int("from", "First column.").int("to", "Last column.").returns("data", data.clone()),
+            A::new("run", mark("Run the protein model"), "Run the ESM-2 style model that is set (or open in the app) on the shown structure's own sequence: its contacts, the attention each residue gets and the mutation scan appear on the structure.").returns("data", data.clone()),
+            A::new("show", mark("Show a well-known protein"), "Show the built-in example or a well-known human or jellyfish protein as AlphaFold predicts it (fetched from the AlphaFold database once, then kept on this computer).").choice("name", "The protein.", &SHOWCASE_KEYS).req().returns("data", data.clone()),
+            A::new("step", mark("Go to a residue or a step"), "Step along what is shown: the residues of the structure (its contacts light up), or the traced steps of the algorithm on the Algorithms tab. Counts from 0.").int("to", "Residue or step, from 0.").req().range(0.0, 1.0e6).returns("data", data.clone()),
             A::new("replay", mark("Replay a step of the last algorithm run"), "Show traced step n (1-based) of the last bio algorithm run.").int("step", "Step number.").req().returns("data", data.clone()),
             A::new("genome", mark("Go to a place in the genome browser"), "Show a gene (by name) or a locus chrom:start-end (1-based) in the genome browser; optional zoom factor (<1 zooms in).").str("locus", "Gene name or chrom:start-end.").num("zoom", "Zoom factor about the centre.").range(0.01, 100.0).returns("data", data.clone()),
             A::new("read", mark("Read the Bioinformatics state"), "The open file's summary, alignment, tree, last algorithm run, AlphaFold DB metadata and protein model output size.").read_only().returns("data", data),
@@ -2496,6 +2582,56 @@ impl View for Bio {
                 self.tab = 1;
                 Ok(self.data(_ctx).to_compact())
             }
+            "show" => {
+                let want = s("name")?;
+                let (key, accession) = SHOWCASE.into_iter().find(|x| x.0 == want)?;
+                // What was worked out for the last protein does not belong to this one.
+                (self.pick, self.esm, self.error) = (None, None, None);
+                self.esm_attn.clear();
+                self.tab = 2;
+                if accession.is_empty() {
+                    self.structure = None;
+                } else {
+                    self.db_query = accession.to_string();
+                    self.start_alphafold(accession);
+                }
+                match &self.error {
+                    Some(e) => Err(e.clone()),
+                    None => Ok(key.to_string()),
+                }
+            }
+            "run" => {
+                if self.esm_path.trim().is_empty() {
+                    // The open model itself, when it is a protein model.
+                    if let Some(m) = _ctx.model.as_ref().filter(|m| m.source.config().get("model_type").and_then(Json::as_str) == Some("esm")) {
+                        self.esm_path = m.source.path().display().to_string();
+                    }
+                }
+                if self.esm_path.trim().is_empty() {
+                    Err(tr("No protein model"))
+                } else if self.esm_job.is_some() {
+                    Ok(tr("Running protein model…"))
+                } else {
+                    self.esm_seq = self.structure_or_demo().sequence();
+                    self.mol.contacts = true;
+                    self.mol.attention = true;
+                    self.tab = 2;
+                    self.start_esm();
+                    Ok(tr("Running protein model…"))
+                }
+            }
+            "step" => {
+                let k = args.get("to").and_then(Json::as_i64).filter(|k| *k >= 0)? as usize;
+                if self.tab == 4 && self.algo_out.is_some() {
+                    let n = self.algo_out.as_ref().map_or(0, |r| r.steps.len());
+                    self.replay = Some(k.min(n.saturating_sub(1)));
+                } else {
+                    let n = self.structure_or_demo().ca().len();
+                    self.pick = Some(k.min(n.saturating_sub(1)));
+                    self.mol.contacts = true;
+                }
+                Ok(self.data(_ctx).to_compact())
+            }
             "replay" => {
                 let k = args.get("step").and_then(Json::as_i64)?;
                 if self.algo_out.is_none() {
@@ -2552,6 +2688,20 @@ impl View for Bio {
     /// backbone as edges, contacts (or the model's predicted contacts) as thin amber edges, and
     /// an alignment landscape (the DP table as a height field of small spheres) beside it.
     fn scene(&self, _ctx: &Ctx) -> Option<Scene> {
+        // On the Algorithms tab the run itself, step by step; elsewhere the molecule.
+        if self.tab == 4 {
+            if let (Some(run), Some(e)) = (&self.algo_out, balgo::entries().get(self.algo_pick)) {
+                let n = run.steps.len();
+                let at = self.replay.unwrap_or(n.saturating_sub(1)).min(n.saturating_sub(1));
+                if let Some(s) = run.steps.get(at) {
+                    let mut sc = super::algo_draw::scene(&e.name, e.kind, &s.frame, &self.algo_input, &modeldive_ui::Theme::for_frame(true));
+                    sc.source = "Bioinformatics".into();
+                    sc.timeline = Some((n, at + 1));
+                    sc.title = format!("{} — {}", e.name, s.note);
+                    return Some(sc);
+                }
+            }
+        }
         self.build_scene()
     }
 }
@@ -2559,6 +2709,10 @@ impl View for Bio {
 impl Bio {
     /// The structure on its own (Structure tab's stage): representations from `self.mol`.
     pub fn structure_scene(&self) -> Option<Scene> {
+        self.structure_scene_as(self.mol)
+    }
+
+    fn structure_scene_as(&self, mol: super::bio_mol3d::MolStyle) -> Option<Scene> {
         let s = self.structure_or_demo();
         let l = s.ca().len();
         let contacts: Vec<(usize, usize, f32)> = match &self.esm {
@@ -2569,15 +2723,20 @@ impl Bio {
         let plddt = s.ca_plddt();
         let domains: &[Option<usize>] = self.pae_report.as_ref().map(|r| r.residue_domain.as_slice()).unwrap_or(&[]);
         let ov = super::bio_mol3d::Overlays { contacts: &contacts, attention: &self.esm_attn, scan, pick: self.pick, color_mode: self.color_mode, plddt: &plddt, domains };
-        let mut sc = super::bio_mol3d::structure_scene(&s, self.mol, &ov, &self.path);
+        let mut sc = super::bio_mol3d::structure_scene(&s, mol, &ov, &self.path);
         sc.title = tr("Bioinformatics");
+        // The headset walks along the chain by its timeline, one residue at a time.
+        sc.timeline = (l > 1).then(|| (l, self.pick.map_or(1, |p| p + 1)));
         Some(sc)
     }
 
     /// The headset / world scene: the structure plus the alignment landscape, mutation-scan
     /// landscape and h5ad cells beside it.
     pub fn build_scene(&self) -> Option<Scene> {
-        let mut sc = self.structure_scene()?;
+        // Side chains are shown too, unless the structure is too large to draw them all.
+        let mut mol = self.mol;
+        mol.sticks |= self.structure_or_demo().atoms.len() <= 2500;
+        let mut sc = self.structure_scene_as(mol)?;
         let mut nodes = std::mem::take(&mut sc.nodes);
         let edges = std::mem::take(&mut sc.edges);
         if !self.dp.is_empty() {
@@ -2592,7 +2751,8 @@ impl Bio {
             }
         }
         // Mutation-scan landscape: one sphere per (residue, amino acid), height = effect.
-        if let Some((_, scan)) = &self.esm {
+        // (Only of this very chain: what was worked out for another one is not shown under it.)
+        if let Some((_, scan)) = self.esm.as_ref().filter(|e| e.1.len() == self.structure_or_demo().ca().len()) {
             let mx = scan.iter().flatten().fold(1e-6f32, |m, v| m.max(v.abs()));
             for (i, row) in scan.iter().enumerate() {
                 for (a, &v) in row.iter().enumerate() {

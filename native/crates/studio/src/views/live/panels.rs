@@ -497,8 +497,17 @@ impl LiveView {
             scene.nodes.push(spaces::star(format!("es{i}"), "estar", t.at, 0.006, if t.prompt { [150, 190, 255] } else { [255, 190, 90] }).label(spaces::show(&t.text)).pick(Pick { token: Some(i), ..Default::default() }).info(format!("{} #{}", tr("token id"), t.id)));
             scene.edges.push(Edge::new(format!("et{i}"), format!("es{i}"), format!("t{i}"), 0.3, [150, 170, 220]));
         }
-        let texts: String = (0..g.cloud.len() / 3).map(|i| spaces::show(engine.tokenizer.token(i as u32)).chars().take(24).collect::<String>()).collect::<Vec<_>>().join("\u{1}");
-        scene.nodes.push(spaces::cloud(&g.cloud, &texts));
+        // The vocabulary's words are the same for as long as the model is: spelled out once, not at
+        // every update (tens of thousands of them, many times a second).
+        {
+            let key = (std::sync::Arc::as_ptr(engine) as usize, g.cloud.as_ptr() as usize, g.cloud.len());
+            let mut kept = self.xr_cloud.lock().unwrap_or_else(|e| e.into_inner());
+            if kept.as_ref().is_none_or(|c| c.0 != key) {
+                let texts: String = (0..g.cloud.len() / 3).map(|i| spaces::show(engine.tokenizer.token(i as u32)).chars().take(24).collect::<String>()).collect::<Vec<_>>().join("\u{1}");
+                *kept = Some((key, spaces::cloud(&g.cloud, &texts)));
+            }
+            scene.nodes.extend(kept.as_ref().map(|c| c.1.clone()));
+        }
         let Some(h) = self.head().filter(|h| *h < shown) else { return };
         let tk = &self.tokens[h];
         // Its nearest rows (looked up once per token, not while the model is writing).
@@ -551,13 +560,7 @@ impl LiveView {
         if self.mode == Mode::Cell {
             return Some(self.cell.xr_scene(&m.name()));
         }
-        let cfg = m.source.config();
-        let num = |keys: &[&str]| keys.iter().find_map(|k| cfg.get(k).or_else(|| cfg.at(&["text_config", k])).and_then(modeldive_core::Json::as_i64)).filter(|v| *v > 0).map(|v| v as usize);
-        let layers = num(&["num_hidden_layers", "n_layer", "num_layers", "n_layers", "block_count"]).unwrap_or(12);
-        let heads = num(&["num_attention_heads", "n_head", "num_heads"]).unwrap_or(0);
-        let hidden = num(&["hidden_size", "n_embd", "d_model"]).unwrap_or(0);
-        let kv_heads = num(&["num_key_value_heads", "n_head_kv"]).unwrap_or(heads);
-        let head_dim = num(&["head_dim"]).unwrap_or(hidden.checked_div(heads).unwrap_or(0));
+        let crate::xr::TextDims { layers, heads, kv_heads, hidden, head_dim } = crate::xr::text_dims(m.source.as_ref());
         // `shown` counts written tokens on stage; the prompt is always there (the same rule as
         // `head()`, so the headset's playback matches the window's).
         let shown = (self.prompt_len + self.shown).min(self.tokens.len());

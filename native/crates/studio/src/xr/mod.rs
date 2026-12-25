@@ -17,6 +17,7 @@ pub mod circuits;
 pub mod data_rooms;
 pub mod families;
 pub mod halls;
+pub mod net_scene;
 pub mod hub;
 pub mod labels;
 pub mod links;
@@ -199,7 +200,7 @@ impl Xr {
         let server = server::XrServer::start(hub::Hub::new(), clients.clone(), gate, handle, server::Options { lan_port: allow_lan.then_some(s.lan_port), local_port: s.local_port, tls: acceptor, ca_pem })?;
         let usb = links::UsbWatch::start(server.local_port);
         if usb.adb.is_none() {
-            notes.push("USB: adb reverse is off by default (set MODELDIVE_ADB=1 to opt in to USB forwarding with Android platform tools).".into());
+            notes.push("USB: adb (Android platform tools) not found, or turned off with MODELDIVE_ADB=0; the cable link needs it.".into());
         }
         let port = server.lan_port.unwrap_or(server.local_port);
         let local = server.local_port.to_string();
@@ -219,9 +220,9 @@ impl Xr {
     pub fn due(&mut self, busy: bool) -> bool {
         let watching = !self.server.hub.peers().is_empty();
         let every = if watching && busy {
-            Duration::from_millis(33)
+            Duration::from_millis(16)
         } else if watching {
-            Duration::from_millis(60)
+            Duration::from_millis(16)
         } else {
             Duration::from_secs(1)
         };
@@ -333,6 +334,10 @@ pub fn state_json(ctx: &crate::Ctx, view: &str) -> Json {
         // The app's palettes (`app.theme`), so the page styles itself from the same colours.
         "theme" => theme_json(),
         "model" => ctx.model.as_ref().map(|m| m.name()),
+        // The name to show: an example has one of its own, a file goes by its name without the ending.
+        "model_title" => ctx.model.as_ref().map(|m| crate::examples::of(&m.path.display().to_string()).map_or_else(|| { let n = m.name(); [".onnx", ".pt", ".pth", ".gguf", ".safetensors"].iter().find_map(|e| n.strip_suffix(e)).map(str::to_string).unwrap_or(n) }, |e| e.name.to_string())),
+        // What kind of model it is, in words ("Picture classifier"), so the headset can say it.
+        "kind" => ctx.model.as_ref().map(|m| crate::examples::of(&m.path.display().to_string()).map_or_else(|| crate::lang::tr_dyn(m.kind.title()), |e| crate::lang::tr_dyn(e.kind))),
         // Saved with a room, so reopening it pre-warms the same file (round six).
         "model_path" => ctx.model.as_ref().map(|m| m.path.display().to_string()),
         "layer" => ws.layer,
@@ -365,6 +370,35 @@ pub fn actions_json(v: &dyn crate::views::View) -> Json {
     )
 }
 
+/// The sizes a text scene is drawn with (0: the file does not say).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct TextDims {
+    pub layers: usize,
+    pub heads: usize,
+    pub kv_heads: usize,
+    pub hidden: usize,
+    pub head_dim: usize,
+}
+
+/// Those sizes from the config, else the GGUF metadata, else (the layers) the tensor names.
+pub fn text_dims(source: &dyn modeldive_core::Source) -> TextDims {
+    let (cfg, meta) = (source.config(), source.metadata());
+    let d = modeldive_analysis::anatomy::dimensions(&cfg, &meta);
+    let num = |keys: &[&str]| keys.iter().find_map(|k| cfg.get(k).or_else(|| cfg.at(&["text_config", k])).and_then(Json::as_i64));
+    let size = |v: Option<i64>| v.filter(|v| *v > 0).map(|v| v as usize);
+    let gguf = |k: &str| meta.get("general.architecture").and_then(Json::as_str).and_then(|a| meta.get(&format!("{a}.{k}"))).and_then(Json::as_i64);
+    let named = || source.tensors().iter().filter_map(|t| halls::layer_of(&t.name)).max().map(|m| m + 1);
+    let heads = size(d.heads).unwrap_or(0);
+    let hidden = size(d.width).unwrap_or(0);
+    TextDims {
+        layers: size(d.layers.or_else(|| num(&["n_layers", "block_count"]))).or_else(named).unwrap_or(12),
+        heads,
+        kv_heads: size(d.kv_heads.or_else(|| num(&["n_head_kv"]))).unwrap_or(heads),
+        hidden,
+        head_dim: size(num(&["head_dim"]).or_else(|| gguf("attention.key_length"))).unwrap_or(hidden.checked_div(heads).unwrap_or(0)),
+    }
+}
+
 /// A scene for any open model: its layers (count and heads from the config).
 pub fn fallback_scene(ctx: &crate::Ctx, view: &str) -> scene::Scene {
     let Some(m) = ctx.model.as_ref() else {
@@ -375,11 +409,8 @@ pub fn fallback_scene(ctx: &crate::Ctx, view: &str) -> scene::Scene {
         let ts: Vec<halls::FileTensor> = m.source.tensors().iter().map(|t| halls::FileTensor { name: t.name.clone(), shape: t.shape.clone(), dtype: t.dtype.clone(), bytes: t.nbytes }).collect();
         return halls::file_building(view, &m.name(), &ts, ctx.ws.layer);
     }
-    let cfg = m.source.config();
-    let num = |keys: &[&str]| keys.iter().find_map(|k| cfg.get(k).or_else(|| cfg.at(&["text_config", k])).and_then(Json::as_i64)).filter(|v| *v > 0).map(|v| v as usize);
-    let layers = num(&["num_hidden_layers", "n_layer", "num_layers", "n_layers", "block_count"]).unwrap_or(12);
-    let heads = num(&["num_attention_heads", "n_head", "num_heads"]).unwrap_or(0);
-    let mut s = scene::layer_tower(view, &m.name(), layers, ctx.ws.layer, heads);
+    let d = text_dims(m.source.as_ref());
+    let mut s = scene::layer_tower(view, &m.name(), d.layers, ctx.ws.layer, d.heads);
     s.family = "layers".into();
     s
 }
@@ -401,7 +432,7 @@ pub fn protocol_doc() -> Json {
             "ticket" => "{t} — a one-time link to /scene.usdz (AR Quick Look)",
         },
         "server_to_client" => obj! {
-            "welcome" => "{t, protocol, device, peer, link, server, can_change}",
+            "welcome" => "{t, protocol, device, peer, link, server, can_change, page: a mark of the page's script, so a page left open across an update loads again}",
             "full" => "{t, seq, protocol, scene, state, peers} — on join, on resync, or when the client fell behind the 512-message buffer",
             "scene" => "{t, seq, scene} — a whole new scene (when that is smaller than the delta)",
             "delta" => "{t, seq, d: {add: [node], upd: [node], del: [id], eset: [edge], edel: [id], source?, style?, title?, timeline?}}",
@@ -539,6 +570,8 @@ impl crate::Studio {
 
 #[cfg(test)]
 mod tests {
+    use super::{text_dims, TextDims};
+    use modeldive_core::Json;
     #[test]
     fn protocol_doc_names_every_message() {
         let d = super::protocol_doc();
@@ -548,5 +581,38 @@ mod tests {
         for k in ["welcome", "full", "scene", "delta", "state", "peers", "result", "bye"] {
             assert!(d.at(&["server_to_client", k]).is_some(), "{k}");
         }
+    }
+
+    struct Named(Vec<modeldive_core::TensorInfo>, Json, Json);
+    impl modeldive_core::Source for Named {
+        fn format(&self) -> String {
+            "gguf".into()
+        }
+        fn path(&self) -> &std::path::Path {
+            std::path::Path::new("m.gguf")
+        }
+        fn tensors(&self) -> &[modeldive_core::TensorInfo] {
+            &self.0
+        }
+        fn metadata(&self) -> Json {
+            self.1.clone()
+        }
+        fn config(&self) -> Json {
+            self.2.clone()
+        }
+        fn read_range(&self, name: &str, _: u64, _: u64) -> modeldive_core::Result<Vec<f32>> {
+            Err(modeldive_core::Error::new(name.to_string()))
+        }
+    }
+
+    /// A GGUF file has no config: its sizes come from its metadata (a 28-layer model was drawn
+    /// with 12 layers).
+    #[test]
+    fn a_gguf_model_is_drawn_with_all_its_layers() {
+        let meta = Json::parse(r#"{"general.architecture":"qwen2","qwen2.block_count":28,"qwen2.embedding_length":1536,"qwen2.attention.head_count":12,"qwen2.attention.head_count_kv":2}"#).unwrap();
+        let d = text_dims(&Named(Vec::new(), meta, Json::object()));
+        assert_eq!(d, TextDims { layers: 28, heads: 12, kv_heads: 2, hidden: 1536, head_dim: 128 });
+        let cfg = Json::parse(r#"{"num_hidden_layers":4,"num_attention_heads":8,"hidden_size":64,"head_dim":16}"#).unwrap();
+        assert_eq!(text_dims(&Named(Vec::new(), Json::object(), cfg)), TextDims { layers: 4, heads: 8, kv_heads: 8, hidden: 64, head_dim: 16 });
     }
 }

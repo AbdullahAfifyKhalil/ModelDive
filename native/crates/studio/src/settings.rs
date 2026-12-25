@@ -373,6 +373,9 @@ pub enum ApiKind {
     Anthropic,
     /// The model open in ModelDive, run by its own engine.
     Local,
+    /// An AI command-line tool on this computer (`assistant::cli`); `base_url` holds the tool's
+    /// id, or the user's own command.
+    Cli,
 }
 
 impl ApiKind {
@@ -381,12 +384,14 @@ impl ApiKind {
             ApiKind::OpenAi => "openai",
             ApiKind::Anthropic => "anthropic",
             ApiKind::Local => "local",
+            ApiKind::Cli => "cli",
         }
     }
     fn parse(s: &str) -> ApiKind {
         match s {
             "anthropic" => ApiKind::Anthropic,
             "local" => ApiKind::Local,
+            "cli" => ApiKind::Cli,
             _ => ApiKind::OpenAi,
         }
     }
@@ -557,7 +562,7 @@ pub fn hf_router() -> String {
 }
 
 pub fn presets() -> Vec<Provider> {
-    vec![
+    let mut list = vec![
         Provider::new("Anthropic", ApiKind::Anthropic, "https://api.anthropic.com/v1", "claude-sonnet-5-5", true),
         Provider::new("OpenAI", ApiKind::OpenAi, "https://api.openai.com/v1", "gpt-4.1", true),
         Provider::new("OpenRouter", ApiKind::OpenAi, "https://openrouter.ai/api/v1", "openai/gpt-4.1", true),
@@ -571,7 +576,9 @@ pub fn presets() -> Vec<Provider> {
         Provider::new(mark("llama.cpp server (this computer)"), ApiKind::OpenAi, "http://localhost:8080/v1", "", false),
         Provider::new(mark("The open model"), ApiKind::Local, "", "", false),
         Provider::new(HF_PROVIDER, ApiKind::OpenAi, &hf_router(), "Qwen/Qwen2.5-72B-Instruct", true),
-    ]
+    ];
+    list.extend(crate::assistant::cli::presets());
+    list
 }
 
 /// True when `name` is one of the built-in provider presets (not a user-added custom endpoint).
@@ -591,7 +598,44 @@ pub fn is_preset_provider(name: &str) -> bool {
             | "llama.cpp server (this computer)"
             | "The open model"
             | HF_PROVIDER
-    )
+    ) || crate::assistant::cli::is_preset(name)
+}
+
+/// The service a pasted key belongs to, where its beginning says so. Plain `sk-…` keys come from
+/// several services, so they are left to the user.
+pub fn provider_for_key(key: &str) -> Option<&'static str> {
+    let k = key.trim();
+    [
+        ("sk-ant-", "Anthropic"),
+        ("sk-or-", "OpenRouter"),
+        ("sk-proj-", "OpenAI"),
+        ("sk-svcacct-", "OpenAI"),
+        ("AIza", "Google Gemini"),
+        ("gsk_", "Groq"),
+        ("hf_", HF_PROVIDER),
+    ]
+    .iter()
+    .find(|(prefix, _)| k.starts_with(prefix))
+    .map(|x| x.1)
+}
+
+/// The start screen for someone who knows nothing about AI yet: the beginner course when this
+/// build has it, else the Tutorial.
+pub fn beginner_start() -> &'static str {
+    static HAS: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    if *HAS.get_or_init(|| crate::views::all().iter().any(|v| v.name() == START_HERE)) {
+        START_HERE
+    } else {
+        "Tutorial"
+    }
+}
+
+/// The beginner course's view.
+pub const START_HERE: &str = "Start here";
+
+/// Is this a screen the app may start on?
+fn start_view_ok(v: &str) -> bool {
+    START_VIEWS.contains(&v) || (v == START_HERE && beginner_start() == START_HERE)
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -611,6 +655,9 @@ pub struct Settings {
     pub record_scale: usize,
     pub record_folder: String,
     pub assistant_open: bool,
+    /// The panel, open by default since 0.4.14, was also opened once for people who had it closed
+    /// by the old default. Closing it after that is remembered.
+    pub assistant_offered: bool,
     /// The assistant opened itself once, with its welcome, after the first model (first run).
     pub assistant_welcomed: bool,
     /// The interactive app tour has been shown once on first launch.
@@ -691,7 +738,8 @@ impl Default for Settings {
             legend_shown: true,
             record_scale: 1,
             record_folder: rec_dir.display().to_string(),
-            assistant_open: false,
+            assistant_open: true,
+            assistant_offered: true,
             assistant_welcomed: false,
             tour_seen: false,
             assistant_width: 400,
@@ -898,6 +946,7 @@ impl Settings {
             record_scale: 1,
             record_folder: String::new(),
             assistant_open: false,
+            assistant_offered: true,
             assistant_welcomed: false,
             tour_seen: false,
             assistant_width: 400,
@@ -981,6 +1030,9 @@ impl Settings {
 
     /// Effective landing view after customisation (`"Home"` stays on Welcome).
     pub fn effective_start_view(&self) -> &'static str {
+        if self.start_view == START_HERE && start_view_ok(START_HERE) {
+            return START_HERE;
+        }
         START_VIEWS
             .iter()
             .copied()
@@ -1029,7 +1081,7 @@ impl Settings {
         self.live_pace = c.live_pace.min(6);
         self.assistant_open = c.assistant_open;
         self.assistant_welcomed = true;
-        self.start_view = if START_VIEWS.contains(&c.start_view.as_str()) {
+        self.start_view = if start_view_ok(&c.start_view) {
             c.start_view
         } else {
             c.goal.start_view().to_string()
@@ -1173,6 +1225,10 @@ impl Settings {
             }
         }
         s.assistant_open = get_bool("assistant_open", s.assistant_open);
+        s.assistant_offered = true;
+        if !get_bool("assistant_offered", false) {
+            s.assistant_open = true;
+        }
         s.assistant_welcomed = get_bool("assistant_welcomed", s.assistant_welcomed);
         s.tour_seen = get_bool("tour_seen", s.tour_seen);
         s.assistant_width = get_usize("assistant_width", s.assistant_width).clamp(320, 760);
@@ -1248,7 +1304,7 @@ impl Settings {
                 .collect();
         }
         if let Some(sv) = j.get("start_view").and_then(Json::as_str) {
-            if START_VIEWS.contains(&sv) {
+            if start_view_ok(sv) {
                 s.start_view = sv.to_string();
             }
         }
@@ -1262,6 +1318,8 @@ impl Settings {
             for p in list {
                 let Some(name) = p.get("name").and_then(Json::as_str).map(str::to_string) else { continue };
                 let kind = ApiKind::parse(p.get("kind").and_then(Json::as_str).unwrap_or("openai"));
+                // An endpoint someone had named like one of the tools keeps working beside it.
+                let name = if kind != ApiKind::Cli && crate::assistant::cli::is_preset(&name) { format!("{name} (API)") } else { name };
                 let raw_url = p.get("base_url").and_then(Json::as_str).unwrap_or("").to_string();
                 let base_url = canonical_preset_url(&name).unwrap_or(raw_url);
                 let model = p.get("model").and_then(Json::as_str).unwrap_or("").to_string();
@@ -1376,7 +1434,7 @@ impl Settings {
                 .collect();
         }
         if let Some(sv) = j.get("start_view").and_then(Json::as_str) {
-            if sv.is_empty() || START_VIEWS.contains(&sv) {
+            if sv.is_empty() || start_view_ok(sv) {
                 self.start_view = sv.to_string();
             }
         }
@@ -1437,6 +1495,7 @@ impl Settings {
         j.insert("record_scale", self.record_scale as i64);
         j.insert("record_folder", self.record_folder.clone());
         j.insert("assistant_open", self.assistant_open);
+        j.insert("assistant_offered", self.assistant_offered);
         j.insert("assistant_welcomed", self.assistant_welcomed);
         j.insert("tour_seen", self.tour_seen);
         j.insert("assistant_width", self.assistant_width as i64);

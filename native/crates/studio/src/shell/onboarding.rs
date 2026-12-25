@@ -1,4 +1,4 @@
-//! Personalised 4-step customisation onboarding pipeline that tailors ModelDive's workspace
+//! Personalised 5-step customisation onboarding pipeline that tailors ModelDive's workspace
 //! modules, visual style, language, guidance depth, live token pace, and landing screen to the
 //! user's exact needs and detected hardware — with live preview behind the modal.
 //!
@@ -14,15 +14,20 @@ use modeldive_ui::canvas::{Canvas, Color, Rect};
 use modeldive_ui::motion::{ease, Ease};
 use modeldive_ui::{id, sys, ButtonKind, Cursor, Font, Key, Ui};
 
+use crate::assistant::{cli, connect};
 use crate::components;
-use crate::lang::{mark, tr, trf};
-use crate::settings::{Customization, Experience, UserGoal, WorkspaceModule, START_VIEWS};
+use crate::lang::{mark, tr, tr_dyn, trf};
+use crate::settings::{beginner_start, Customization, Experience, Settings, UserGoal, WorkspaceModule, START_HERE, START_VIEWS};
 use crate::util;
 use crate::workspace::Target;
 use crate::Studio;
 
 /// Total number of customisation onboarding steps.
-pub const STEPS: usize = 4;
+pub const STEPS: usize = 5;
+/// Connecting an AI for the assistant.
+pub const STEP_CONNECT: usize = 1;
+pub const STEP_MODULES: usize = 2;
+pub const STEP_STYLE: usize = 3;
 
 thread_local! {
     static OPEN_REQUESTED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
@@ -36,6 +41,38 @@ pub fn request_open() {
 /// Consume a pending open request from a view (called once per frame by the shell).
 pub fn take_open() -> bool {
     OPEN_REQUESTED.with(|c| c.replace(false))
+}
+
+/// What was chosen on the "Connect your AI" step. Nothing of it is stored until setup finishes.
+#[derive(Default)]
+pub struct Connect {
+    /// A tool or local server; None leaves the assistant's provider as it is.
+    pub pick: Option<connect::Pick>,
+    /// A pasted key (only in memory until setup finishes).
+    pub key: String,
+    /// The service the key is for, when its beginning does not say.
+    pub key_for: Option<String>,
+    checks: cli::Checks,
+}
+
+impl Connect {
+    /// The service a pasted key would be stored for.
+    pub fn key_service(&self) -> Option<String> {
+        if self.key.trim().is_empty() {
+            return None;
+        }
+        crate::settings::provider_for_key(&self.key).map(String::from).or_else(|| self.key_for.clone())
+    }
+
+    /// Store the choice. False when a key could not be kept.
+    fn apply(&self, s: &mut Settings) -> bool {
+        if let Some(p) = &self.pick {
+            p.apply(s);
+        } else if let Some(name) = self.key_service() {
+            return connect::save_key(s, &name, &self.key);
+        }
+        true
+    }
 }
 
 /// State for the personalised customisation onboarding modal.
@@ -52,6 +89,7 @@ pub struct Onboarding {
     pub live_pace: usize,
     pub assistant_open: bool,
     pub start_view: String,
+    pub connect: Connect,
     /// Snapshot of live-previewed settings so clicking Skip / Escape restores them cleanly.
     orig_appearance: usize,
     orig_language: String,
@@ -65,6 +103,8 @@ pub struct Onboarding {
     hints_overridden: bool,
     modules_overridden: bool,
     start_overridden: bool,
+    /// The present provider has no key yet (read once when the modal opens: keys are slow to read).
+    key_missing: bool,
     /// Suppresses outside-click self-dismiss on the exact frame opened by a button click.
     just_opened: bool,
     /// Smooth 0..1 entrance transition when switching steps.
@@ -87,8 +127,9 @@ impl Default for Onboarding {
             advanced: false,
             learning_hints: true,
             live_pace: 3,
-            assistant_open: false,
+            assistant_open: true,
             start_view: UserGoal::LearnAi.start_view().to_string(),
+            connect: Connect::default(),
             orig_appearance: 0,
             orig_language: String::new(),
             orig_advanced: false,
@@ -99,6 +140,7 @@ impl Default for Onboarding {
             hints_overridden: false,
             modules_overridden: false,
             start_overridden: false,
+            key_missing: true,
             just_opened: false,
             transition: 1.0,
             last_time: None,
@@ -138,6 +180,7 @@ impl Onboarding {
         };
         self.assistant_open = s.assistant_open;
         self.start_view = s.effective_start_view().to_string();
+        self.connect = Connect::default();
 
         self.orig_appearance = s.appearance;
         self.orig_language = s.language.clone();
@@ -150,6 +193,10 @@ impl Onboarding {
         self.hints_overridden = false;
         self.modules_overridden = !s.workspace_modules.is_empty();
         self.start_overridden = !s.start_view.is_empty();
+        if !self.start_overridden {
+            self.start_view = self.suggested_start().to_string();
+        }
+        self.key_missing = s.provider().needs_key && s.provider().key(s).is_empty();
         self.just_opened = true;
         self.transition = 0.0;
         self.last_time = None;
@@ -168,6 +215,8 @@ impl Onboarding {
     pub fn close(&mut self) {
         self.open = false;
         self.just_opened = false;
+        // A pasted key does not stay in memory.
+        self.connect = Connect::default();
     }
 
     pub fn go_step(&mut self, step: usize) {
@@ -175,8 +224,21 @@ impl Onboarding {
         self.transition = 0.0;
     }
 
+    /// The first screen for these choices: someone new to AI who came to learn starts at the
+    /// very beginning.
+    fn suggested_start(&self) -> &'static str {
+        if self.experience == Experience::Beginner && self.goal == UserGoal::LearnAi {
+            beginner_start()
+        } else {
+            self.goal.start_view()
+        }
+    }
+
     pub fn set_experience(&mut self, exp: Experience) {
         self.experience = exp;
+        if !self.start_overridden {
+            self.start_view = self.suggested_start().to_string();
+        }
         if !self.hints_overridden {
             self.learning_hints = matches!(exp, Experience::Beginner | Experience::Learner);
         }
@@ -200,7 +262,7 @@ impl Onboarding {
             self.modules = WorkspaceModule::defaults_for(goal);
         }
         if !self.start_overridden {
-            self.start_view = goal.start_view().to_string();
+            self.start_view = self.suggested_start().to_string();
         }
     }
 
@@ -210,7 +272,7 @@ impl Onboarding {
         self.modules = WorkspaceModule::defaults_for(goal);
         self.modules_overridden = false;
         if !self.start_overridden {
-            self.start_view = goal.start_view().to_string();
+            self.start_view = self.suggested_start().to_string();
         }
     }
 
@@ -277,7 +339,7 @@ impl Studio {
         self.onboarding.show_from_settings(&self.ctx.settings);
     }
 
-    /// Draw the 4-step customisation onboarding modal when open and apply live previews / completion.
+    /// Draw the 5-step customisation onboarding modal when open and apply live previews / completion.
     pub(crate) fn onboarding_frame(&mut self, ui: &mut Ui, all: Rect, handle_escape: bool) {
         if !self.onboarding.open {
             return;
@@ -324,20 +386,22 @@ impl Studio {
         // Track module changes from both keyboard navigation and step UI so live preview stays in sync.
         let prev_modules = self.onboarding.modules.clone();
 
+        // While a key is typed, the arrows move in its field.
+        let typing = self.onboarding.step == STEP_CONNECT && ui.state.focus == Some(id("ob-key"));
         // Keyboard navigation (disabled while a dropdown popup is open so the popup owns keys).
         if !popup_open {
             if handle_escape {
                 finish = Some(FinishAction::Skip);
-            } else if ui.input.key(Key::Left) && self.onboarding.step > 0 {
+            } else if !typing && ui.input.key(Key::Left) && self.onboarding.step > 0 {
                 self.onboarding.go_step(self.onboarding.step - 1);
-            } else if ui.input.key(Key::Right) && self.onboarding.step + 1 < STEPS {
+            } else if !typing && ui.input.key(Key::Right) && self.onboarding.step + 1 < STEPS {
                 self.onboarding.go_step(self.onboarding.step + 1);
             } else if ui.input.key(Key::Up) {
                 if self.onboarding.step == 0 {
                     let i = self.onboarding.experience.index();
                     let prev = if i == 0 { Experience::ALL.len() - 1 } else { i - 1 };
                     self.onboarding.set_experience(Experience::from_index(prev));
-                } else if self.onboarding.step == 1 {
+                } else if self.onboarding.step == STEP_MODULES {
                     let i = self.onboarding.goal.index();
                     let prev = if i == 0 { UserGoal::ALL.len() - 1 } else { i - 1 };
                     self.onboarding.apply_goal_preset(UserGoal::from_index(prev));
@@ -346,7 +410,7 @@ impl Studio {
                 if self.onboarding.step == 0 {
                     let next = (self.onboarding.experience.index() + 1) % Experience::ALL.len();
                     self.onboarding.set_experience(Experience::from_index(next));
-                } else if self.onboarding.step == 1 {
+                } else if self.onboarding.step == STEP_MODULES {
                     let next = (self.onboarding.goal.index() + 1) % UserGoal::ALL.len();
                     self.onboarding.apply_goal_preset(UserGoal::from_index(next));
                 }
@@ -361,7 +425,7 @@ impl Studio {
                     let idx = (ch as u8 - b'1') as usize;
                     match self.onboarding.step {
                         0 if idx < Experience::ALL.len() => self.onboarding.set_experience(Experience::from_index(idx)),
-                        1 if idx < WorkspaceModule::ALL.len() => self.onboarding.toggle_module(WorkspaceModule::ALL[idx]),
+                        STEP_MODULES if idx < WorkspaceModule::ALL.len() => self.onboarding.toggle_module(WorkspaceModule::ALL[idx]),
                         _ => {}
                     }
                 }
@@ -419,11 +483,11 @@ impl Studio {
         ui.label(tag_r, &tag, 12.5, Font::Medium, t.muted);
         ui.canvas.pop_clip();
 
-        // Clickable 4-segment progress track under header.
+        // Clickable 5-segment progress track under header.
         let (prog_bar, rest) = rest.pad(0.0, 8.0, 0.0, 0.0).take_top(10.0);
         let seg_gap = 6.0;
         let seg_w = (prog_bar.w - seg_gap * (STEPS as f32 - 1.0)) / STEPS as f32;
-        let step_names = [mark("Experience"), mark("Workspace modules"), mark("Style & pace"), mark("Ready")];
+        let step_names = [mark("Experience"), mark("Connect your AI"), mark("Workspace modules"), mark("Style & pace"), mark("Ready")];
         for (i, &sname) in step_names.iter().enumerate() {
             let hit = ui.at(prog_bar, i as f32 * (seg_w + seg_gap), seg_w, prog_bar.y, 10.0);
             let sr = Rect::new(hit.x, hit.y + 3.0, hit.w, 4.0);
@@ -456,8 +520,9 @@ impl Studio {
         // ---- 3. Step Content ----
         match self.onboarding.step {
             0 => draw_step_experience(ui, body, &mut self.onboarding, compact),
-            1 => draw_step_modules(ui, body, &mut self.onboarding, compact),
-            2 => draw_step_style(ui, body, &mut self.onboarding, compact),
+            STEP_CONNECT => draw_step_connect(ui, body, &mut self.onboarding, &self.ctx.settings),
+            STEP_MODULES => draw_step_modules(ui, body, &mut self.onboarding, compact),
+            STEP_STYLE => draw_step_style(ui, body, &mut self.onboarding, compact),
             _ => draw_step_ready(ui, body, &mut self.onboarding, compact),
         }
 
@@ -530,6 +595,9 @@ impl Studio {
         // ---- 5. Apply completion action (or restore live-preview snapshot on Skip) ----
         if let Some(act) = finish {
             let custom = self.onboarding.to_customization();
+            if !matches!(act, FinishAction::Skip) && !self.onboarding.connect.apply(&mut self.ctx.settings) {
+                self.ctx.notify(modeldive_ui::NoticeKind::Error, tr("The API key could not be stored. Add it in Settings → Assistant."));
+            }
             match act {
                 FinishAction::Skip => {
                     self.onboarding.restore_preview(&mut self.ctx.settings);
@@ -618,10 +686,94 @@ fn draw_step_experience(ui: &mut Ui, area: Rect, ob: &mut Onboarding, compact: b
         let r = Rect::new(list.x, list.y + i as f32 * (row_h + gap), list.w, row_h);
         let selected = ob.experience == exp;
         let col = colors[i % colors.len()];
-        if draw_option_card(ui, r, selected, false, col, &tr(exp.label()), &tr(exp.subtitle()), OptionGlyph::Experience(i), compact) {
+        let (label, sub) = if exp == Experience::Beginner { (mark("I know nothing about AI yet"), mark("Start from zero: plain words, small steps, no course needed first")) } else { (exp.label(), exp.subtitle()) };
+        if draw_option_card(ui, r, selected, false, col, &tr(label), &tr(sub), OptionGlyph::Experience(i), compact) {
             ob.set_experience(exp);
         }
     }
+}
+
+fn draw_step_connect(ui: &mut Ui, area: Rect, ob: &mut Onboarding, settings: &Settings) {
+    let t = ui.theme.clone();
+    let current = settings.provider();
+    let connected = match current.kind {
+        crate::settings::ApiKind::Local => false,
+        crate::settings::ApiKind::Cli => cli::ready(current) == Some(true),
+        _ => current.needs_key && !ob.key_missing,
+    };
+    ui.scroll(id("ob-connect-scroll"), area, |ui, a| {
+        let w = a.w - 8.0;
+        let a = ui.at(a, 0.0, w, a.y, a.h);
+        let mut y = a.y;
+        ui.label(Rect::new(a.x, y, w, 26.0), &tr("Connect your AI"), 20.0, Font::Bold, t.ink);
+        y += 28.0;
+        y += ui.paragraph(Rect::new(a.x, y, w, 80.0), &tr("The assistant explains every screen and works the app for you. It needs an AI to answer: use one you already have."), 12.5, Font::Regular, t.muted) + 10.0;
+        let head = |ui: &mut Ui, y: &mut f32, s: &str| {
+            ui.label(Rect::new(a.x, *y, w, 18.0), s, 13.0, Font::Bold, t.ink);
+            *y += 24.0;
+        };
+        head(ui, &mut y, &tr("On this computer"));
+        let chosen = ob.connect.pick.as_ref().map(|p| p.provider.clone());
+        let (h, pick) = connect::rows(ui, Rect::new(a.x, y, w, 0.0), settings, &mut ob.connect.checks, connect::Style::Choose, chosen.as_deref(), &mut |_, _| {});
+        if let Some(p) = pick {
+            // A second click takes the choice back.
+            ob.connect.pick = if chosen.as_deref() == Some(p.provider.as_str()) { None } else { Some(p) };
+            ob.connect.key.clear();
+        }
+        y += h + 8.0;
+
+        head(ui, &mut y, &tr("Or paste an API key"));
+        let key_services: Vec<&crate::settings::Provider> = settings.providers.iter().filter(|p| p.needs_key).collect();
+        let known = crate::settings::provider_for_key(&ob.connect.key);
+        let ask = known.is_none() && !ob.connect.key.trim().is_empty();
+        let line = Rect::new(a.x, y, w, 30.0);
+        let menu_w = if ask { (w * 0.4).min(220.0) } else { 0.0 };
+        ui.secret_field(id("ob-key"), ui.at(line, 0.0, w - menu_w - if ask { 8.0 } else { 0.0 }, y, 30.0), &mut ob.connect.key, &tr("paste the key"));
+        if !ob.connect.key.trim().is_empty() {
+            ob.connect.pick = None;
+        }
+        if ask {
+            let mut names = vec![tr("Which service?")];
+            names.extend(key_services.iter().map(|p| tr_dyn(&p.name)));
+            let at = ob.connect.key_for.as_ref().and_then(|n| key_services.iter().position(|p| p.name == *n)).map_or(0, |i| i + 1);
+            if let Some(i) = ui.dropdown(id("ob-key-for"), ui.at(line, w - menu_w, menu_w, y, 30.0), &names, at) {
+                ob.connect.key_for = i.checked_sub(1).map(|i| key_services[i].name.clone());
+            }
+        }
+        y += 36.0;
+        let hint = match ob.connect.key_service() {
+            Some(n) => trf("This key will be kept for {} when you finish.", &[&tr_dyn(&n)]),
+            None if ask => tr("Several services have keys like this. Choose the one it is from, or it will not be kept."),
+            None => tr("From Anthropic, OpenAI, Google Gemini, OpenRouter, Groq, Hugging Face and others."),
+        };
+        y += ui.paragraph(Rect::new(a.x, y, w, 60.0), &hint, 11.5, Font::Regular, if ask && ob.connect.key_for.is_none() { t.notice(modeldive_ui::NoticeKind::Warning).1 } else { t.muted }) + 10.0;
+
+        let later = if connected { trf("Keep using {}", &[&tr_dyn(&current.name)]) } else { tr("Later") };
+        let later_sub = if connected { tr("Nothing changes.") } else { tr("The app works without it. You can connect any time from the assistant's panel.") };
+        let on = ob.connect.pick.is_none() && ob.connect.key.trim().is_empty();
+        let text_w = w - 50.0;
+        let sub_h = ui.paragraph_height(text_w, &later_sub, 11.0, Font::Regular);
+        let row = Rect::new(a.x, y, w, 34.0 + sub_h);
+        if ui.hover(row) {
+            ui.set_cursor(Cursor::Hand);
+        }
+        ui.canvas.fill_round_rect(row, 10.0, if on { t.series.with_alpha(if t.dark { 0.18 } else { 0.10 }) } else if ui.hover(row) { t.wash } else { t.surface });
+        ui.canvas.stroke_round_rect(row, 10.0, if on { 1.6 } else { 1.0 }, if on { t.series } else { t.border });
+        let dot = ui.at(row, 13.0, 14.0, y + row.h / 2.0 - 7.0, 14.0);
+        ui.canvas.stroke_circle(dot.x + 7.0, dot.y + 7.0, 7.0, if on { 1.8 } else { 1.2 }, if on { t.series } else { t.muted });
+        if on {
+            ui.canvas.fill_circle(dot.x + 7.0, dot.y + 7.0, 3.6, t.series);
+        }
+        ui.label(ui.at(row, 38.0, text_w, y + 8.0, 19.0), &later, 13.0, Font::Bold, t.ink);
+        ui.paragraph(ui.at(row, 38.0, text_w, y + 27.0, sub_h + 2.0), &later_sub, 11.0, Font::Regular, t.muted);
+        if ui.clicked(row) | ui.a11y_control(Role::Button, row, &later, on) {
+            ob.connect.pick = None;
+            ob.connect.key.clear();
+        }
+        y += row.h + 12.0;
+        y += ui.paragraph(Rect::new(a.x, y, w, 100.0), &tr("Where your words go: when you ask, your question and what is on screen are sent to the service you chose. Nothing is sent before you ask or press Test. Ollama, LM Studio and a model you open in ModelDive answer on this computer."), 11.5, Font::Regular, t.muted);
+        y - a.y + 10.0
+    });
 }
 
 fn draw_step_modules(ui: &mut Ui, area: Rect, ob: &mut Onboarding, compact: bool) {
@@ -947,11 +1099,15 @@ fn draw_step_ready(ui: &mut Ui, area: Rect, ob: &mut Onboarding, compact: bool) 
         let lbl_w = (sr.w - drop_w - 34.0).max(80.0);
         ui.label(ui.at(sr, 14.0, lbl_w, sr.y + 10.0, 20.0), &tr("Start ModelDive in"), 13.5, Font::Bold, t.ink);
         ui.paragraph(ui.at(sr, 14.0, lbl_w, sr.y + 30.0, start_h - 34.0), &tr("Choose which screen opens right after setup."), 11.5, Font::Regular, t.muted);
-        let opts: Vec<String> = START_VIEWS.iter().map(|&v| start_view_label(v)).collect();
-        let cur = START_VIEWS.iter().position(|&v| v == ob.start_view).unwrap_or(0);
+        let mut views: Vec<&'static str> = START_VIEWS.to_vec();
+        if beginner_start() == START_HERE && !views.contains(&START_HERE) {
+            views.insert(1, START_HERE);
+        }
+        let opts: Vec<String> = views.iter().map(|&v| start_view_label(v)).collect();
+        let cur = views.iter().position(|&v| v == ob.start_view).unwrap_or(0);
         let drop_r = ui.at(sr, sr.w - drop_w - 12.0, drop_w, sr.y + (start_h - 28.0) * 0.5, 28.0);
         if let Some(i) = ui.dropdown(id("ob-start-view"), drop_r, &opts, cur) {
-            ob.start_view = START_VIEWS[i].to_string();
+            ob.start_view = views[i].to_string();
             ob.start_overridden = true;
         }
     };

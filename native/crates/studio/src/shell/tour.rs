@@ -1109,9 +1109,9 @@ mod tests {
 
         studio.onboarding.set_experience(Experience::Beginner);
         assert!(!studio.onboarding.advanced, "Beginner defaults to Simple layout");
-        studio.onboarding.go_step(1);
+        studio.onboarding.go_step(crate::shell::onboarding::STEP_MODULES);
         studio.onboarding.apply_goal_preset(UserGoal::LearnAi);
-        studio.onboarding.go_step(2);
+        studio.onboarding.go_step(crate::shell::onboarding::STEP_STYLE);
         let _ = modeldive_ui::render_offscreen_with(&mut studio, 1280.0, 820.0, 1.0, false, &[Input { time: 5.5, ..Default::default() }], &mut state);
         assert!(studio.onboarding.open);
         studio.onboarding.go_step(crate::shell::onboarding::STEPS - 1);

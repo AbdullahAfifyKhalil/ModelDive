@@ -4,7 +4,8 @@
 //!
 //! It talks to any OpenAI-compatible endpoint (OpenAI, OpenRouter, Gemini, Groq, Mistral,
 //! DeepSeek, Together, and local servers such as Ollama, LM Studio, llama.cpp and vLLM), to
-//! Anthropic's API, or to the open model itself. The user brings their own key; it is kept in the
+//! Anthropic's API, to an AI command-line tool the user already has (`cli`), or to the open
+//! model itself. The user brings their own key; it is kept in the
 //! Keychain and sent only to the provider they chose.
 
 use crate::lang::{tr, trf};
@@ -22,6 +23,8 @@ use crate::net::{self, Request};
 use crate::settings::{ApiKind, Provider, Settings};
 use crate::Engine;
 
+pub mod cli;
+pub mod connect;
 pub mod deferred;
 pub mod image;
 pub mod local_tools;
@@ -253,6 +256,8 @@ pub struct Assistant {
     pub usage_estimated: bool,
     /// Partial usage reported by the active request before completion (preserved on Stop).
     in_flight: Arc<std::sync::Mutex<(Usage, bool)>>,
+    /// "Test" buttons of the setup card.
+    checks: cli::Checks,
     /// Tool calls held until the user allows them (they write files, reach the network or
     /// change settings), and the tools allowed for the rest of this conversation.
     confirming: Option<Vec<Call>>,
@@ -291,6 +296,7 @@ impl Default for Assistant {
             usage_model: String::new(),
             usage_estimated: false,
             in_flight: Arc::new(std::sync::Mutex::new((Usage::default(), false))),
+            checks: Default::default(),
             confirming: None,
             allowed: Default::default(),
         }
@@ -475,7 +481,15 @@ impl Assistant {
             // The answer for the open model depends on whether it can chat: never cached across that.
             Some((i, at, need, hf)) if i == settings.provider && now - at < 60.0 && now >= at && (p.kind != ApiKind::Local || need != local_chat) => (need, hf),
             _ => {
-                let need = if p.kind == ApiKind::Local { !local_chat } else { p.needs_key && p.key(settings).is_empty() };
+                let need = if p.kind == ApiKind::Local {
+                    !local_chat
+                } else if p.kind == ApiKind::Cli {
+                    match cli::ready(&p) {
+                        Some(ready) => !ready,
+                        // Still looking: say so soon, and do not remember the guess.
+                        None => return (false, false),
+                    }
+                } else { p.needs_key && p.key(settings).is_empty() };
                 let hf = !settings.hf_token().is_empty();
                 self.setup = Some((settings.provider, now, need, hf));
                 (need, hf)
@@ -596,6 +610,10 @@ impl Assistant {
         let engine = snap.engine.clone();
         if provider.kind != ApiKind::Local {
             self.usage_model = if provider.model.is_empty() && provider.kind == ApiKind::Anthropic { "claude-sonnet-5-5".into() } else { provider.model.clone() };
+            // A tool's own subscription pays: list prices would mislead.
+            if provider.kind == ApiKind::Cli {
+                self.usage_model.clear();
+            }
         }
         self.partial.clear();
         if let Ok(mut g) = self.in_flight.lock() {
@@ -628,7 +646,11 @@ impl Assistant {
                 let pics = if images.is_empty() { String::new() } else { format!(" [{} image(s)]", images.len()) };
                 parts.push(("user", format!("{text}{pics}")));
             }
-            let model = if provider.kind == ApiKind::Local { "open model".to_string() } else { self.usage_model.clone() };
+            let model = if provider.kind == ApiKind::Local {
+                "open model".to_string()
+            } else if self.usage_model.is_empty() {
+                provider.name.clone()
+            } else { self.usage_model.clone() };
             crate::agentlab::live::question(&model, &provider.name, &parts);
         }
         let is_local = provider.kind == ApiKind::Local;
@@ -1378,6 +1400,10 @@ fn run_remote_round_with_retry(
     progress: &crate::jobs::Progress,
     in_flight: &Arc<std::sync::Mutex<(Usage, bool)>>,
 ) -> Result<(String, Vec<Call>), String> {
+    if p.kind == ApiKind::Cli {
+        // No retries: the tool does its own, and each try spends the user's subscription.
+        return cli::round(p, system, tools, history, send, &|| progress.cancelled());
+    }
     let delays_ms = [600u64, 1500u64];
     for attempt in 0..=delays_ms.len() {
         let res = match p.kind {

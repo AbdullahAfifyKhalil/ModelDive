@@ -1,11 +1,12 @@
 //! End-to-end verification for:
 //! 1. Cross-OS App Tour click-open reliability & `modal_active` (Wayland CSD guard).
-//! 2. Personalised 3-step Onboarding pipeline (Experience × Goal tuning & JSON persistence).
+//! 2. Personalised 5-step Onboarding pipeline (Experience × Goal tuning & JSON persistence).
 //! 3. App-wide Simple (default) vs Advanced layout switcher across Topbar, Sidebar, Welcome, and views.
 //! 4. Beginner ML & AI features (standalone Tutorial + visual Glossary, Learning Path progress, beginner guides).
 
 use modeldive_studio::components::learn;
 use modeldive_studio::settings::{Customization, Experience, Settings, UserGoal, WorkspaceModule, START_VIEWS};
+use modeldive_studio::shell::onboarding::{STEPS, STEP_CONNECT, STEP_MODULES, STEP_STYLE};
 use modeldive_studio::Studio;
 use modeldive_ui::canvas::Rect;
 use modeldive_ui::{Input, Key, UiState};
@@ -17,6 +18,16 @@ fn init_env() {
         let _ = std::fs::create_dir_all(&dir);
         std::env::set_var("MODELDIVE_SETTINGS_DIR", &dir);
         std::env::set_var("MODELDIVE_FIRST_RUN", "0");
+        // One fake tool and nothing else, whatever this computer has.
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let bin = dir.join("bin");
+            let _ = std::fs::create_dir_all(&bin);
+            std::fs::write(bin.join("claude"), "#!/bin/sh\ncat >/dev/null\necho '{\"type\":\"result\",\"is_error\":false,\"result\":\"ready\"}'\n").unwrap();
+            std::fs::set_permissions(bin.join("claude"), std::fs::Permissions::from_mode(0o755)).unwrap();
+            std::env::set_var("MODELDIVE_CLI_DIRS", &bin);
+        }
     });
 }
 
@@ -180,7 +191,7 @@ fn custom_modules_reshape_simple_sidebar_and_skip_rolls_back_live_preview() {
 
     // 2. Open onboarding, mutate live preview settings, then press Escape -> original settings restored cleanly!
     st.open_onboarding();
-    st.onboarding.go_step(2);
+    st.onboarding.go_step(STEP_STYLE);
     st.onboarding.appearance = 2;
     st.onboarding.advanced = true;
     st.onboarding.toggle_module(WorkspaceModule::Build);
@@ -193,6 +204,130 @@ fn custom_modules_reshape_simple_sidebar_and_skip_rolls_back_live_preview() {
     assert_eq!(st.ctx.settings.appearance, 0, "Skipping onboarding must roll back live-previewed appearance");
     assert!(!st.ctx.settings.advanced_controls, "Skipping onboarding must roll back live-previewed layout");
     assert!(!st.ctx.settings.has_module(WorkspaceModule::Build), "Skipping onboarding must roll back live-previewed modules");
+}
+
+fn node(state: &UiState, label: &str) -> Option<Rect> {
+    state.a11y_tree.iter().find(|n| n.label == label).map(|n| n.rect)
+}
+
+/// Draw until something shows (the search for tools and the test run on their own threads).
+#[cfg(unix)]
+fn wait_for(st: &mut Studio, state: &mut UiState, label: &str) -> Rect {
+    for i in 0..400 {
+        draw(st, state, Input { time: 3.0 + i as f64 * 0.05, ..Default::default() });
+        if let Some(r) = node(state, label) {
+            return r;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(25));
+    }
+    panic!("{label} never showed");
+}
+
+#[test]
+#[cfg(unix)]
+fn connect_step_tests_and_connects_a_tool_and_skip_keeps_nothing() {
+    init_env();
+    let mut st = Studio::new(None);
+    let mut state = UiState::default();
+    let before = st.ctx.settings.provider().name.clone();
+
+    // Choose the tool, really test it, then skip: nothing is stored.
+    st.open_onboarding();
+    st.onboarding.go_step(STEP_CONNECT);
+    let row = wait_for(&mut st, &mut state, "Claude Code");
+    click(&mut st, &mut state, Rect::new(row.x, row.y, 120.0, 40.0));
+    assert_eq!(st.onboarding.connect.pick.as_ref().map(|p| p.provider.as_str()), Some("Claude Code"));
+    let test = wait_for(&mut st, &mut state, "Test");
+    click(&mut st, &mut state, test);
+    wait_for(&mut st, &mut state, "✓ Works");
+    assert_eq!(st.onboarding.connect.pick.as_ref().map(|p| p.provider.as_str()), Some("Claude Code"), "testing is not choosing");
+    draw(&mut st, &mut state, Input { keys: vec![Key::Escape], time: 40.0, ..Default::default() });
+    assert!(!st.onboarding.open && st.onboarding.connect.pick.is_none());
+    assert_eq!(st.ctx.settings.provider().name, before);
+
+    // A pasted key: known by its beginning, dropped on Skip.
+    let key = format!("sk-ant-{}", "x".repeat(20));
+    st.open_onboarding();
+    st.onboarding.go_step(STEP_CONNECT);
+    st.onboarding.connect.key = key.clone();
+    assert_eq!(st.onboarding.connect.key_service().as_deref(), Some("Anthropic"));
+    draw(&mut st, &mut state, Input { time: 41.0, ..Default::default() });
+    draw(&mut st, &mut state, Input { keys: vec![Key::Escape], time: 42.0, ..Default::default() });
+    assert!(st.onboarding.connect.key.is_empty());
+    let anthropic = st.ctx.settings.providers.iter().find(|p| p.name == "Anthropic").unwrap().clone();
+    assert!(anthropic.key(&st.ctx.settings).is_empty());
+
+    // Finishing stores it.
+    st.open_onboarding();
+    st.onboarding.go_step(STEP_CONNECT);
+    st.onboarding.connect.key = key.clone();
+    draw(&mut st, &mut state, Input { time: 43.0, ..Default::default() });
+    st.onboarding.start_view = "Home".into();
+    st.onboarding.go_step(STEPS - 1);
+    draw(&mut st, &mut state, Input { keys: vec![Key::Enter], time: 44.0, ..Default::default() });
+    assert!(!st.onboarding.open);
+    assert_eq!(st.ctx.settings.provider().name, "Anthropic");
+    assert!(anthropic.key(&st.ctx.settings) == key);
+    anthropic.set_key(&st.ctx.settings, "");
+
+    // Finishing with the tool chosen connects it.
+    st.open_onboarding();
+    st.onboarding.connect.pick = Some(modeldive_studio::assistant::connect::Pick { provider: "Claude Code".into(), model: String::new() });
+    st.onboarding.start_view = "Home".into();
+    st.onboarding.go_step(STEPS - 1);
+    draw(&mut st, &mut state, Input { keys: vec![Key::Enter], time: 45.0, ..Default::default() });
+    assert_eq!(st.ctx.settings.provider().name, "Claude Code");
+}
+
+#[test]
+fn keys_are_recognised_only_where_they_say_so() {
+    use modeldive_studio::settings::provider_for_key;
+    assert_eq!(provider_for_key(" sk-ant-abc"), Some("Anthropic"));
+    assert_eq!(provider_for_key("sk-or-v1-abc"), Some("OpenRouter"));
+    assert_eq!(provider_for_key("sk-proj-abc"), Some("OpenAI"));
+    assert_eq!(provider_for_key("gsk_abc"), Some("Groq"));
+    assert_eq!(provider_for_key("sk-abc"), None, "several services use plain sk- keys");
+}
+
+#[test]
+fn assistant_is_open_by_default_and_closing_is_remembered() {
+    init_env();
+    assert!(Settings::default().assistant_open);
+    // Updating: opened once, whatever the old default had stored.
+    let mut s = Settings::from_json(modeldive_core::obj! { "assistant_open" => false, "tour_seen" => true });
+    assert!(s.assistant_open);
+    s.assistant_open = false;
+    assert!(!Settings::from_json(s.to_json()).assistant_open, "closed after that stays closed");
+
+    // Beside the views where there is room; in a small window only when asked for.
+    let mut st = Studio::new(None);
+    st.ctx.settings.assistant_open = true;
+    let mut state = UiState::default();
+    let small = |st: &mut Studio, state: &mut UiState| {
+        let _ = modeldive_ui::render_offscreen_with(st, 680.0, 500.0, 1.0, false, &[Input::default()], state);
+        state.a11y_tree.iter().any(|n| n.label == "New chat")
+    };
+    assert!(!small(&mut st, &mut state), "a small window is not covered at start");
+    st.toggle_assistant();
+    assert!(st.ctx.settings.assistant_open && small(&mut st, &mut state), "one press shows it");
+    st.toggle_assistant();
+    assert!(!st.ctx.settings.assistant_open && !small(&mut st, &mut state));
+}
+
+#[test]
+fn beginners_start_at_the_beginning() {
+    init_env();
+    let mut st = Studio::new(None);
+    let first = if st.view_names().contains(&"Start here") { "Start here" } else { "Tutorial" };
+    st.open_onboarding();
+    st.onboarding.set_experience(Experience::Builder);
+    st.onboarding.set_experience(Experience::Beginner);
+    let c = st.onboarding.to_customization();
+    if c.goal == UserGoal::LearnAi {
+        assert_eq!(c.start_view, first);
+        st.ctx.settings.apply_customization(c);
+        assert_eq!(st.ctx.settings.effective_start_view(), first);
+    }
 }
 
 #[test]
@@ -235,7 +370,7 @@ fn onboarding_wizard_renders_cleanly_across_steps_sizes_themes_and_rtl() {
         for dark in [false, true] {
             for (w, h) in [(680.0, 500.0), (1280.0, 820.0)] {
                 st.open_onboarding();
-                for step in 0..modeldive_studio::shell::onboarding::STEPS {
+                for step in 0..STEPS {
                     st.onboarding.go_step(step);
                     let mut state = UiState { rtl, ..Default::default() };
                     let _ = modeldive_ui::render_offscreen_with(
@@ -312,11 +447,13 @@ fn export_polish_shots_when_requested() {
     st.open_onboarding();
     st.onboarding.go_step(0);
     save("01_onboarding_step1_light", &mut st, false);
-    st.onboarding.go_step(1);
+    st.onboarding.go_step(STEP_CONNECT);
+    save("02_onboarding_step2_connect_light", &mut st, false);
+    st.onboarding.go_step(STEP_MODULES);
     save("02_onboarding_step2_modules_dark", &mut st, true);
-    st.onboarding.go_step(2);
+    st.onboarding.go_step(STEP_STYLE);
     save("03_onboarding_step3_style_light", &mut st, false);
-    st.onboarding.go_step(3);
+    st.onboarding.go_step(STEPS - 1);
     save("04_onboarding_step4_ready_dark", &mut st, true);
     st.onboarding.close();
 

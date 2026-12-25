@@ -294,13 +294,17 @@ impl View for Settings {
                     });
 
                     let c = row(ui, &mut y, form, &tr("Start screen"), &tr("Where ModelDive opens when you launch it without a model file."), 30.0);
-                    let start_names: Vec<String> = settings::START_VIEWS
+                    let mut starts: Vec<&'static str> = settings::START_VIEWS.to_vec();
+                    if settings::beginner_start() == settings::START_HERE && !starts.contains(&settings::START_HERE) {
+                        starts.insert(1, settings::START_HERE);
+                    }
+                    let start_names: Vec<String> = starts
                         .iter()
                         .map(|v| crate::lang::tr_dyn(crate::shell::sidebar::display_name(v)))
                         .collect();
-                    let start_cur = settings::START_VIEWS.iter().position(|v| *v == s.effective_start_view()).unwrap_or(0);
+                    let start_cur = starts.iter().position(|v| *v == s.effective_start_view()).unwrap_or(0);
                     if let Some(i) = ui.dropdown(id("set-start-view"), trailing(ui, c, 256.0, 30.0), &start_names, start_cur) {
-                        s.start_view = settings::START_VIEWS[i].to_string();
+                        s.start_view = starts[i].to_string();
                     }
 
                     let c = row(ui, &mut y, form, &tr("Beginner guides"), &tr("Show a calm plain-English explanation strip at the top of key views in Simple mode."), 24.0);
@@ -623,11 +627,19 @@ impl Settings {
                 } else if ui.hover(rr) {
                     ui.canvas.fill_round_rect(rr, 6.0, t.wash);
                 }
+                let tool = crate::assistant::cli::tool_of(p).is_some();
                 let has_key = key_flags.get(i).copied().unwrap_or(false);
-                let right_pad = if has_key { 54.0 } else { 10.0 };
-                ui.label(ui.at(rr, 10.0, (rr.w - 10.0 - right_pad).max(20.0), rr.y, rr.h), &crate::lang::tr_dyn(&p.name), 13.0, if on { Font::Medium } else { Font::Regular }, t.ink);
+                // A tool found on this computer.
+                let here = tool && crate::assistant::cli::ready(p) == Some(true);
+                let here_l = tr("found");
+                let here_w = if here { ui.text_width(&here_l, 11.0, Font::Regular) + 4.0 } else { 0.0 };
+                let right_pad = if has_key { 54.0 } else if here { here_w + 14.0 } else { 10.0 };
+                ui.label(ui.at(rr, 10.0, (rr.w - 10.0 - right_pad).max(20.0), rr.y, rr.h), &crate::lang::tr_dyn(&p.name), 13.0, if on { Font::Medium } else { Font::Regular }, if tool && !here { t.muted } else { t.ink });
                 if has_key {
                     ui.label_right(ui.at(rr, (rr.w - 50.0).max(0.0), 42.0f32.min(rr.w), rr.y, rr.h), &tr("key ✓"), 11.0, Font::Regular, t.good);
+                }
+                if here {
+                    ui.label_right(ui.at(rr, (rr.w - here_w - 8.0).max(0.0), here_w, rr.y, rr.h), &here_l, 11.0, Font::Regular, t.good);
                 }
                 if ui.clicked(rr) {
                     chosen = Some(i);
@@ -697,20 +709,74 @@ impl Settings {
                 ui.label(rr, &crate::lang::tr_dyn(&name), 13.0, Font::Regular, t.ink2);
             }
             let rr = field(ui, &mut y, &tr("Speaks"));
-            let kinds = [mark("OpenAI-compatible"), "Anthropic", mark("The open model")];
+            let kinds = [mark("OpenAI-compatible"), "Anthropic", mark("The open model"), mark("Command-line tool")];
             let k = match kind {
                 ApiKind::OpenAi => 0,
                 ApiKind::Anthropic => 1,
                 ApiKind::Local => 2,
+                ApiKind::Cli => 3,
             };
             if custom {
                 if let Some(i) = crate::components::segmented_fit(ui, ui.at(rr, 0.0, rr.w, rr.y, 30.0), &kinds, k) {
-                    kind = [ApiKind::OpenAi, ApiKind::Anthropic, ApiKind::Local][i];
+                    kind = [ApiKind::OpenAi, ApiKind::Anthropic, ApiKind::Local, ApiKind::Cli][i];
                 }
             } else {
                 ui.label(rr, &crate::lang::tr_dyn(kinds[k]), 13.0, Font::Regular, t.ink2);
             }
-            if kind != ApiKind::Local {
+            if kind == ApiKind::Cli {
+                let tool = crate::assistant::cli::tool_of(&p);
+                let say = |ui: &mut Ui, y: &mut f32, s: &str, ink| {
+                    *y += ui.paragraph(ui.at(area, 0.0, area.w.min(560.0), *y, 200.0), s, 12.5, Font::Regular, ink) + 8.0;
+                };
+                if let Some(tl) = tool {
+                    match crate::assistant::cli::found() {
+                        None => {
+                            say(ui, &mut y, &tr("Looking for AI tools on this computer…"), t.muted);
+                            ui.wake_in(0.2);
+                        }
+                        Some(f) => match f.tools.iter().find(|x| x.0 == tl.id) {
+                            Some((_, path)) => {
+                                let rr = field(ui, &mut y, &tr("Found at"));
+                                let s = ui.text.fit(&path.display().to_string(), rr.w, 12.0, Font::Mono, ui.canvas.scale);
+                                ui.label(rr, &s, 12.0, Font::Mono, t.ink2);
+                            }
+                            None => say(ui, &mut y, &tr("Not found on this computer. Install it, then look again."), t.ink),
+                        },
+                    }
+                } else {
+                    let rr = field(ui, &mut y, &tr("Command"));
+                    ui.text_field(id("prov-command"), rr, &mut base, "my-tool --print {prompt}");
+                    say(ui, &mut y, &tr("The question goes where you write {prompt}. Without it, the command reads the question from its standard input. It is run directly, not through a shell. Choose options that keep the tool from changing files."), t.muted);
+                }
+                if tool.is_some() {
+                    let rr = field(ui, &mut y, &tr("Model"));
+                    ui.text_field(id("prov-model"), rr, &mut model, &tr("the tool's own choice"));
+                }
+                say(ui, &mut y, &trf("ModelDive asks this tool to write the answers, with your own sign-in and plan. Your question and what is on screen go to {}. ModelDive's Allow and Deny still apply to anything that changes files or settings.", &[&crate::assistant::cli::destination(&p)]), t.ink2);
+                if let Some(tl) = tool {
+                    say(ui, &mut y, &trf("To sign in, open a terminal once and run “{}”.", &[&tl.sign_in]), t.ink2);
+                }
+                let rr = field(ui, &mut y, "");
+                let mut bx = 0.0;
+                for (what, label) in [(0, if testing { tr("Testing…") } else { tr("Test") }), (1, tr("Look again")), (2, tr("Remove"))] {
+                    if (what == 1 && tool.is_none()) || (what == 2 && !custom) {
+                        continue;
+                    }
+                    let bw = ui.button_width(&label).max(80.0).min(rr.w);
+                    if bx > 0.0 && bx + bw > rr.w {
+                        bx = 0.0;
+                        y += 34.0;
+                    }
+                    if ui.button_enabled(ui.at(rr, bx, bw, y - 40.0, 30.0), &label, if what == 0 { ButtonKind::Normal } else { ButtonKind::Ghost }, what != 0 || !testing) {
+                        match what {
+                            0 => do_test = true,
+                            1 => crate::assistant::cli::look_again(),
+                            _ => do_remove = true,
+                        }
+                    }
+                    bx += bw + 8.0;
+                }
+            } else if kind != ApiKind::Local {
                 let rr = field(ui, &mut y, &tr("Address"));
                 if url_locked {
                     ui.label(rr, &base, 12.5, Font::Mono, t.ink2);
@@ -831,7 +897,11 @@ impl Settings {
             let prov = Provider { kind, base_url: base.clone(), model: model.clone(), ..p.clone() };
             let key = p.key(s);
             self.test = Some(
-                Job::spawn(move |_| {
+                Job::spawn(move |progress| {
+                    if prov.kind == ApiKind::Cli {
+                        let said = crate::assistant::cli::test(&prov, &|| progress.cancelled()).map_err(|f| crate::assistant::cli::explain(&prov, &f))?;
+                        return Ok(trf("It works. It answered: {}", &[&said]));
+                    }
                     let list = crate::assistant::list_models(&prov, &key)?;
                     Ok(if prov.model.is_empty() || list.contains(&prov.model) { trf("Connected. {} models available.", &[&list.len()]) } else { trf("Connected ({} models), but “{}” is not among them.", &[&list.len(), &prov.model]) })
                 })
@@ -862,6 +932,11 @@ impl Settings {
         if let Some(np) = s.providers.get_mut(idx) {
             if custom && !settings::is_preset_provider(&name) {
                 np.name = name;
+            }
+            if kind != np.kind && (kind == ApiKind::Cli || np.kind == ApiKind::Cli) {
+                // An address is not a command, nor the other way round.
+                base.clear();
+                needs_key = false;
             }
             np.kind = kind;
             if !url_locked {

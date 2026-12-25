@@ -137,11 +137,11 @@ Every format parser, math kernel, neural runner, 2-D/3-D renderer, LaTeX typeset
 
 ModelDive is built to welcome newcomers learning ML & AI from scratch while keeping all 92 pro interpretability and engineering tools one click away:
 
-| Personalised 4-Step Onboarding Wizard (Light) | Interactive In-App Spotlight Tour (Dark) |
+| Personalised 5-Step Onboarding Wizard (Light) | Interactive In-App Spotlight Tour (Dark) |
 | :---: | :---: |
 | ![Personalised Onboarding Wizard](docs/screenshots/onboarding_light.jpg) | ![Interactive Spotlight Tour](docs/screenshots/tour_spotlight_dark.jpg) |
 
-- **4-Step Personalised Onboarding Wizard** — Tunes your experience level, primary goal, active workspace modules, theme, language, and starting screen with live preview and instant rollback on Skip *(re-open anytime via **Personalise** on Home or **Settings**)*.
+- **5-Step Personalised Onboarding Wizard** — Connects your AI (a tool you already have, an API key, or a local server) and tunes your experience level, primary goal, active workspace modules, theme, language, and starting screen with live preview and instant rollback on Skip *(re-open anytime via **Personalise** on Home or **Settings**)*.
 - **App-Wide `Simple | Advanced` Layout** — Starts in a calm, distraction-free **Simple** mode by default with plain-English **Beginner Guides** across views; flip the single top-bar **`Simple | Advanced`** switch *(or `⇧⌘A`)* anytime to reveal all 92 pro views and controls across the whole app.
 - **Animated ML & AI Learning Path + Instant Offline Demo** — Home opens with a 5-step visual curriculum (**Neural Networks → Tokens → Live Predictions → Attention → Interactive Course & 1,041+ Algorithms**) with live pure-vector motion-graphic previews, a 1-click `<1 MB` offline Demo AI, authentic vector **Hugging Face** and **Kaggle** icons, color-coded Goal cards, and clean single-line horizontally scrollable strips.
 - **6-Step Interactive In-App Spotlight Tour** — Works reliably across macOS, Windows, and Linux (Wayland & X11): dims the window around a live, clickable spotlight cutout on real UI landmarks (`Open…`, `Simple | Advanced`, `Sidebar`, `Workspace`, `Ask AI`, `Settings`) with live completion checkmarks, pointer beaks, and full RTL mirroring.
@@ -299,10 +299,18 @@ One unified catalog of **550+ typed capabilities** powers four interfaces simult
 
 | Surface | Endpoint / Entry | Best For |
 | :--- | :--- | :--- |
-| **Built-in Ask AI** | Topbar `✦ Ask AI` | Interactive Q&A grounded in the open model, view state, and screenshots (local or user-configured hosted providers) |
+| **Built-in Ask AI** | Topbar `✦ Ask AI` | Interactive Q&A grounded in the open model, view state, and screenshots. Works with an AI tool you already have, an API key, or a local model |
 | **Local HTTP & OpenAI API** | `127.0.0.1:8765` (`/v1/chat/completions`, `/v1/completions`, `/v1/models`, `/tokenize`, `/v1/call/*`, `/openapi.json`) | Drop-in OpenAI SDK compatibility + programmatic automation of every Studio view |
 | **Native MCP Server** | `modeldive mcp` (`stdio`) or `/mcp` (Streamable HTTP) | Connecting Claude Desktop, Cursor, Antigravity, or any MCP client directly to ModelDive's tools with scoped bearer tokens & per-action approval |
 | **Single-Binary CLI** | `modeldive <subcommand>` | Headless CI pipelines, JSON summaries, parity gates, quantisation, and bioinformatics queries |
+
+**What the assistant can use to answer** (first-run setup, the assistant's panel, or **Settings → Assistant**):
+
+- **An AI command-line tool you already have**, with your own sign-in and plan and no API key: Claude Code, Codex, Gemini CLI, Cursor, OpenCode, Antigravity, Muse Code, Qwen Code or GitHub Copilot CLI. ModelDive finds the ones on your computer. **Another tool** runs any command you write; put `{prompt}` where the question goes, or let the command read it from standard input.
+- **An API key** for Anthropic, OpenAI, Google Gemini, OpenRouter, Groq, Mistral, DeepSeek, Together or Hugging Face, or any OpenAI-compatible address. Keys stay in your system's keychain.
+- **This computer only**: Ollama, LM Studio, llama.cpp, or the model open in ModelDive.
+
+Your question and what is on screen go to the service you choose, and only when you ask. A command-line tool is used to write text only: it runs in an empty temporary folder, with its own tools switched off or limited where it has an option for that, and it is never told to skip its permission prompts. Anything that writes files, uses the network or changes settings in ModelDive still waits for your **Allow**.
 
 <details>
 <summary><strong>Examples: OpenAI API <code>curl</code> &amp; MCP client configuration</strong></summary>
@@ -503,7 +511,7 @@ flowchart TB
 | **`analysis`** | `native/crates/analysis` | Streaming statistics, spectral/SVD decomposition, linear algebra, PCA / t-SNE / UMAP projections, calibration & evaluation metrics |
 | **`engine`** | `native/crates/engine` | Inference runners (13 model kinds), tokenizers, native training & LoRA/QLoRA/DPO/SimPO/ORPO fine-tuning, GGUF/GPTQ/AWQ/HQQ/EXL2/QuIP# quantisation, merging, and interpretability hooks |
 | **`ui`** | `native/crates/ui` | Zero-dependency 2-D/3-D software + GPU renderer, LaTeX math typesetter, OS window/font/accessibility FFI, Light/Dark themes, native RTL layout engine |
-| **`studio`** | `native/crates/studio` | 92 live views, Simple/Advanced layout, 4-step Onboarding Wizard, interactive Spotlight Tour, animated Learning Path, GitHub Releases updater, 1,041+ algorithms, 3-D World & WebXR server, HTTP/OpenAI + MCP server, 25 language tables |
+| **`studio`** | `native/crates/studio` | 92 live views, Simple/Advanced layout, 5-step Onboarding Wizard, interactive Spotlight Tour, animated Learning Path, GitHub Releases updater, 1,041+ algorithms, 3-D World & WebXR server, HTTP/OpenAI + MCP server, 25 language tables |
 | **`cli`** | `native/crates/cli` | Single `modeldive` executable powering desktop launch, headless inspection, `serve`, `mcp`, `bio`, `quantize`, `finetune`, and `snapshot` |
 
 <details>

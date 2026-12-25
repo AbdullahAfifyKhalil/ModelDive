@@ -23,7 +23,19 @@ pub enum Look {
 
 impl Studio {
     pub fn toggle_assistant(&mut self) {
-        self.ctx.settings.assistant_open = !self.ctx.settings.assistant_open;
+        if self.assistant_waits {
+            self.show_assistant();
+        } else {
+            self.ctx.settings.assistant_open = !self.ctx.settings.assistant_open;
+            self.assistant_called = true;
+        }
+    }
+
+    /// Open the panel because the user asked for it: in a narrow window it may cover the view.
+    pub fn show_assistant(&mut self) {
+        self.ctx.settings.assistant_open = true;
+        self.assistant_called = true;
+        self.assistant_waits = false;
     }
 
     /// On the first model ever opened, the panel opens by itself once, with its welcome.
@@ -38,7 +50,7 @@ impl Studio {
             return;
         }
         self.ctx.settings.assistant_welcomed = true;
-        self.ctx.settings.assistant_open = true;
+        self.show_assistant();
         self.assistant.welcome = true;
     }
 
@@ -73,7 +85,7 @@ impl Studio {
             Look::Thinking
         } else if self.assistant.needs_setup(&self.ctx.settings, now, local_chat).0 {
             Look::NeedsSetup
-        } else if self.ctx.settings.assistant_open {
+        } else if self.ctx.settings.assistant_open && !self.assistant_waits {
             Look::Open
         } else {
             Look::Closed
@@ -94,6 +106,7 @@ impl Studio {
         let p = self.ctx.settings.provider().clone();
         let mut j = self.assistant.state_json();
         j.insert("open", self.ctx.settings.assistant_open);
+        j.insert("kind", p.kind.name());
         j.insert("look", format!("{look:?}"));
         j.insert("provider", p.name.clone());
         j.insert("model", p.model.clone());

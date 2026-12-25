@@ -444,7 +444,11 @@ pub fn call(st: &mut Studio, name: &str, args: &Json) -> Option<Result<Outcome, 
                 }
             }
             let open = args.get("open").and_then(Json::as_bool).unwrap_or(true);
-            st.ctx.settings.assistant_open = open;
+            if open {
+                st.show_assistant();
+            } else {
+                st.ctx.settings.assistant_open = false;
+            }
             if open {
                 if args.get("about_view").and_then(Json::as_bool).unwrap_or(false) {
                     st.ask_about_view();

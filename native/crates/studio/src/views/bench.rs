@@ -1470,7 +1470,7 @@ fn cloud_model_name(p: &crate::settings::Provider) -> String {
 fn cloud_remote_answer(p: &crate::settings::Provider, key: &str, prompt: &str, max_tokens: usize) -> Result<CloudReply, String> {
     use crate::settings::ApiKind;
     use modeldive_core::obj;
-    if p.kind == ApiKind::Local {
+    if matches!(p.kind, ApiKind::Local | ApiKind::Cli) {
         return Err(tr("Pick a cloud or local endpoint in the assistant's providers first."));
     }
     let model = cloud_model_name(p);

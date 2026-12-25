@@ -57,6 +57,7 @@ impl modeldive_ui::App for Studio {
         }
         self.flush_history_sync();
         recordings::finish_all();
+        assistant::cli::end_all();
         if let Some(s) = self.server.take() {
             s.stop();
         }
@@ -194,7 +195,8 @@ impl modeldive_ui::App for Studio {
         }
         let pref_w = assistant::width(&self.ctx.settings);
         let avail_w = main.w - 420.0;
-        let show_assistant = self.ctx.settings.assistant_open;
+        self.assistant_waits = self.ctx.settings.assistant_open && !self.assistant_called && main.w - pref_w.min(avail_w).max(280.0) < 600.0;
+        let show_assistant = self.ctx.settings.assistant_open && !self.assistant_waits;
         let assistant_drawer = show_assistant && avail_w < 280.0;
         let (panel, view_main) = if show_assistant && !assistant_drawer {
             ui.trail(main, pref_w.min(avail_w).max(280.0))
@@ -634,7 +636,7 @@ impl modeldive_ui::App for Studio {
         }
         if let Some((q, attach)) = self.ctx.ask_draft.take() {
             self.assistant.prefill(&q, attach);
-            self.ctx.settings.assistant_open = true;
+            self.show_assistant();
             ui.state.focus = Some(modeldive_ui::id("assistant-input"));
             ui.state.animating = true;
         }
@@ -704,7 +706,7 @@ impl modeldive_ui::App for Studio {
                 }
             }
         } else if self.ctx.ask.is_some() {
-            self.ctx.settings.assistant_open = true;
+            self.show_assistant();
             ui.state.animating = true;
         }
         // Hand-offs asked for while drawing, and glossary terms clicked in any view.

@@ -732,7 +732,7 @@ pub struct ServeConfig {
 
 pub fn serving(provider: &crate::settings::Provider, key: &str, cfg: &ServeConfig, p: &Progress) -> Result<Run, String> {
     use crate::settings::ApiKind;
-    if provider.kind == ApiKind::Local {
+    if matches!(provider.kind, ApiKind::Local | ApiKind::Cli) {
         return Err(tr("Pick an endpoint (not \"The open model\") in the assistant's providers to measure serving."));
     }
     if provider.model.is_empty() {
@@ -870,7 +870,7 @@ use crate::settings::{ApiKind, Provider};
 
 /// One answer from a chat endpoint (no streaming).
 fn remote_answer(p: &Provider, key: &str, prompt: &str, max_tokens: usize) -> Result<String, String> {
-    if p.kind == ApiKind::Local {
+    if matches!(p.kind, ApiKind::Local | ApiKind::Cli) {
         return Err(tr("Pick a cloud or local endpoint in the assistant's providers first."));
     }
     if p.model.is_empty() {

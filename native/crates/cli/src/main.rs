@@ -790,6 +790,10 @@ fn run(args: &[String]) -> Result<Json> {
             if std::env::var_os("MODELDIVE_FIRST_RUN").is_none() {
                 std::env::set_var("MODELDIVE_FIRST_RUN", "0");
             }
+            // The same for its panel, which is open by default in the window.
+            if std::env::var_os("MODELDIVE_ASSISTANT").is_none() {
+                std::env::set_var("MODELDIVE_ASSISTANT", "0");
+            }
             let mut studio = modeldive_studio::Studio::new(model);
             studio.force_theme(forced);
             studio.select(&view);

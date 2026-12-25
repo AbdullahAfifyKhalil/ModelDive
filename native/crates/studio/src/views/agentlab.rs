@@ -1161,6 +1161,9 @@ impl AgentLab {
         if p.kind == crate::settings::ApiKind::Local {
             return Err(tr("The assistant's provider is the open model: choose \"Open model\" here, or a hosted provider in Settings."));
         }
+        if p.kind == crate::settings::ApiKind::Cli {
+            return Err(tr("The A/B test needs a provider with an API, because command-line tools do not report comparable numbers. Choose one in Settings › Assistant, or use the open model."));
+        }
         let key = p.key(&ctx.settings);
         if p.needs_key && key.is_empty() {
             return Err(trf("Add your {} API key in Settings › Assistant first.", &[&p.name]));

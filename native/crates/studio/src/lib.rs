@@ -152,6 +152,11 @@ pub struct Studio {
     /// Each view's own recorder strip (Live everywhere): playhead and open/closed (None = open
     /// while the view records, closed otherwise).
     pub(crate) rec_inline: std::collections::HashMap<&'static str, (components::recorder::Replay, Option<bool>)>,
+    /// The user opened the assistant in this session. Until then it only shows where the window
+    /// has room for it beside the views (`assistant_shows`), never over them.
+    pub(crate) assistant_called: bool,
+    /// It is open in the settings but had no room in the last frame.
+    pub(crate) assistant_waits: bool,
     /// Headset mode while it runs.
     pub xr: Option<xr::Xr>,
 }
@@ -167,8 +172,10 @@ impl Studio {
         }
         lang::set(&settings.language);
         lang::set_western_digits(settings.western_digits);
-        if std::env::var_os("MODELDIVE_ASSISTANT").is_some() {
-            settings.assistant_open = true;
+        // MODELDIVE_ASSISTANT=1 opens the panel, =0 keeps it closed (pictures, tests).
+        let asked_open = std::env::var("MODELDIVE_ASSISTANT").ok();
+        if let Some(v) = &asked_open {
+            settings.assistant_open = v != "0";
         }
         let saved = settings.clone();
         let mut ctx = Ctx::new(settings, recent);
@@ -201,7 +208,7 @@ impl Studio {
         }
         let mut sidebar_state = shell::sidebar::SidebarState::default();
         sidebar_state.focus = initial_focus;
-        let studio = Studio { ctx, section: 0, views: views::all(), api: Some(catalog::owner::Owner::new()), headless: false, in_snapshot: false, snapshot_dark: None, forced_dark: None, server: None, server_error: None, api_token: None, view_origin: Default::default(), sidebar_scroll: modeldive_ui::id("sidebar"), assistant: assistant::Assistant::default(), saved, settings_dirty_at: None, saved_ws: workspace::Workspace::default(), ws_dirty_at: None, history, undo: undo_mgr, history_dirty_at: None, text_field_focused: false, suppress_undo_capture: false, sidebar_state, palette: Default::default(), jobs_open: false, topbar_overflow: false, results: Default::default(), hub: Default::default(), kaggle: Default::default(), tour: Default::default(), onboarding: Default::default(), pending_first_run_onboarding: false, pending_first_run_tour: false, intro: Default::default(), intro_warm_step: 0, port: Default::default(), welcome_zoo_stream: None, welcome_zoo: Vec::new(), welcome_zoo_started: false, showing_welcome, split_view: None, split_ratio: 0.50, split_dragging: false, split_dd_cache: None, workflow: Default::default(), report_job: None, close_warned_at: None, rec_inline: Default::default(), xr: None };
+        let studio = Studio { ctx, section: 0, views: views::all(), api: Some(catalog::owner::Owner::new()), headless: false, in_snapshot: false, snapshot_dark: None, forced_dark: None, server: None, server_error: None, api_token: None, view_origin: Default::default(), sidebar_scroll: modeldive_ui::id("sidebar"), assistant: assistant::Assistant::default(), saved, settings_dirty_at: None, saved_ws: workspace::Workspace::default(), ws_dirty_at: None, history, undo: undo_mgr, history_dirty_at: None, text_field_focused: false, suppress_undo_capture: false, sidebar_state, palette: Default::default(), jobs_open: false, topbar_overflow: false, results: Default::default(), hub: Default::default(), kaggle: Default::default(), tour: Default::default(), onboarding: Default::default(), pending_first_run_onboarding: false, pending_first_run_tour: false, intro: Default::default(), intro_warm_step: 0, port: Default::default(), welcome_zoo_stream: None, welcome_zoo: Vec::new(), welcome_zoo_started: false, showing_welcome, split_view: None, split_ratio: 0.50, split_dragging: false, split_dd_cache: None, workflow: Default::default(), report_job: None, close_warned_at: None, rec_inline: Default::default(), assistant_called: asked_open.is_some_and(|v| v != "0"), assistant_waits: false, xr: None };
         // MODELDIVE_HUB=words|owner/name: open the Hugging Face browser (snapshots and flows).
         let mut studio = studio;
         studio.ctx.api = studio.api_handle();

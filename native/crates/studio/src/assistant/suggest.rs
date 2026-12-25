@@ -2,7 +2,7 @@
 //! screen, with the selection's numbers in them (layer 12 head 3), so a click asks something
 //! the assistant can answer here.
 
-use crate::lang::{tr, tr_dyn, trf};
+use crate::lang::{mark, tr, tr_dyn, trf};
 use crate::ModelKind;
 
 /// What the suggestions are made from.
@@ -12,6 +12,33 @@ pub struct Here {
     pub view: String,
     pub layer: usize,
     pub head: usize,
+}
+
+/// What the assistant can do, for someone who has not connected one yet.
+pub const CAN_DO: [&str; 5] = [
+    mark("Explain what is on the screen, in plain words"),
+    mark("Teach you AI from zero, one small step at a time"),
+    mark("Run the model and show where it decides"),
+    mark("Compare models and results"),
+    mark("Find the right view and open it for you"),
+];
+
+/// Things to do here, as (title, the question it asks).
+pub fn offers(h: &Here) -> Vec<(String, String)> {
+    let view = tr_dyn(crate::shell::sidebar::display_name(&h.view));
+    let mut v = Vec::new();
+    if h.model.is_some() {
+        v.push((tr("Explain this screen"), trf("Explain what the {} view is showing me.", &[&view])));
+    }
+    v.push((tr("Teach me from zero"), tr("I know nothing about AI yet. Teach me from zero, one small step at a time, and show me each thing in the app.")));
+    if h.model == Some(ModelKind::TextGeneration) {
+        v.push((tr("Run the model"), tr("Run the open model on a short sentence and explain what happens inside it.")));
+    } else if h.model.is_none() {
+        v.push((tr("Pick a first model"), tr("Which small model should I open first, and how do I open it here?")));
+    }
+    v.push((tr("Compare"), tr("How can I compare two models here, and what should I look at?")));
+    v.push((tr("Find a view"), tr("Which views should I try next, and what does each one show?")));
+    v
 }
 
 /// Three or four questions, the view's own first.

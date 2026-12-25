@@ -302,7 +302,7 @@ impl Studio {
             }
             Command::Hub => self.open_hub(""),
             Command::Kaggle => self.open_kaggle_browser(""),
-            Command::AskAi => self.ctx.settings.assistant_open = true,
+            Command::AskAi => self.show_assistant(),
             Command::AskView => self.ask_about_view(),
             Command::Tour => self.open_tour(0),
             Command::Onboarding => self.open_onboarding(),

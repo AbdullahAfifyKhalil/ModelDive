@@ -21,6 +21,7 @@ pub mod live;
 pub mod physics;
 pub mod step;
 pub mod step_mix;
+pub mod token;
 pub mod whole;
 
 use modeldive_core::{Json, TensorInfo};

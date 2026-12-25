@@ -118,6 +118,9 @@ fn write(out: &Path, o: &Options, plan: Plan, times: Vec<f32>, scale: f32, sound
                 }
                 sent = end;
             }
+            if sent == sound.len() {
+                rec.end_sound();
+            }
             rec.frame(canvas, area, n as f64 / o.fps as f64);
             if rec.frames == before {
                 if begin.elapsed().as_secs() > 30 {

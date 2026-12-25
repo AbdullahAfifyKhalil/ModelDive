@@ -105,6 +105,7 @@
         format: Id,
         rate: u32,
         written: usize,
+        ended: bool,
     }
 
     impl Recorder {
@@ -136,8 +137,9 @@
             if writer.is_null() {
                 return Err("The video writer could not start.".into());
             }
-            // About 0.15 bits per pixel per frame: crisp for interface graphics.
-            let bitrate = ((width * height) as f64 * fps as f64 * 0.15).max(4e6) as i64;
+            // About 0.15 bits per pixel per frame: crisp for interface graphics. A film made
+            // without hurry is packed better and needs less.
+            let bitrate = ((width * height) as f64 * fps as f64 * if rate.is_some() { 0.08 } else { 0.15 }).max(4e6) as i64;
             let compression = dict(&[(unsafe { AVVideoAverageBitRateKey }, number(bitrate))]);
             let settings = unsafe { dict(&[(AVVideoCodecKey, AVVideoCodecTypeH264), (AVVideoWidthKey, number(width as i64)), (AVVideoHeightKey, number(height as i64)), (AVVideoCompressionPropertiesKey, compression)]) };
             let input = msg!(Id; class("AVAssetWriterInput"), "assetWriterInputWithMediaType:outputSettings:", unsafe { AVMediaTypeVideo } => Id, settings => Id);
@@ -170,7 +172,7 @@
                 }
                 msg!((); writer, "addInput:", audio => Id);
                 msg!(Id; audio, "retain");
-                sound = Some(Sound { input: audio, format, rate, written: 0 });
+                sound = Some(Sound { input: audio, format, rate, written: 0, ended: false });
             }
             if !msg!(bool; writer, "startWriting") {
                 msg!((); writer, "release");
@@ -182,6 +184,15 @@
             msg!(Id; input, "retain");
             msg!(Id; adaptor, "retain");
             Ok(Recorder { writer, input, adaptor, width, height, half, started: None, last: -1.0, fps: fps as f64, frames: 0, path: path.to_path_buf(), sound })
+        }
+
+        /// No more sound comes. The writer keeps the two side by side, so without this it would
+        /// wait for more sound before it takes the last pictures.
+        pub fn end_sound(&mut self) {
+            if let Some(s) = self.sound.as_mut().filter(|s| !s.ended) {
+                s.ended = true;
+                msg!((); s.input, "markAsFinished");
+            }
         }
 
         /// Add samples (left and right in turn) after those already sent. False when the writer
@@ -393,9 +404,7 @@
                 descriptor: &DESCRIPTOR,
             };
             msg!((); self.input, "markAsFinished");
-            if let Some(s) = &self.sound {
-                msg!((); s.input, "markAsFinished");
-            }
+            self.end_sound();
             msg!((); self.writer, "finishWritingWithCompletionHandler:", &BLOCK as *const Block as Id => Id);
         }
 

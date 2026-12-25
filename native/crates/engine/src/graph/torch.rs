@@ -580,6 +580,10 @@ pub fn build_with(source: &dyn Source, choices: &Choices) -> Result<Network> {
     let tensors = source.tensors();
     let h = hints(source);
     let Some(plan) = plan(tensors, hint_size(&h)) else {
+        // The reader knows why it could not make a graph: say that.
+        if let Some(why) = source.metadata().get("graph_note").and_then(Json::as_str) {
+            bail!("This model can be looked at but not run: {why}");
+        }
         bail!("This file has no graph, and its tensors do not look like an LSTM/GRU stack, an MLP or a simple CNN")
     };
     let mut info = TorchInfo::default();

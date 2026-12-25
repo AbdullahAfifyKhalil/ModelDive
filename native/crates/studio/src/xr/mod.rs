@@ -84,6 +84,8 @@ impl XrSettings {
 #[derive(Clone, Debug, PartialEq)]
 pub enum Cmd {
     NewCode,
+    /// Look in Downloads for the USB cable's tool (its page was opened).
+    GetTool,
     Revoke(String),
     Forget(String),
 }
@@ -118,6 +120,7 @@ pub struct Info {
     pub fingerprint: String,
     pub usb: Vec<links::UsbDevice>,
     pub adb: bool,
+    pub getting: links::GetTool,
     pub mdns: (bool, String),
     pub rdma: Option<bool>,
     pub peers: Vec<hub::Peer>,
@@ -199,7 +202,7 @@ impl Xr {
         let ca_pem = cert.as_ref().and_then(|c| std::fs::read_to_string(c.ca_pem()).ok());
         let server = server::XrServer::start(hub::Hub::new(), clients.clone(), gate, handle, server::Options { lan_port: allow_lan.then_some(s.lan_port), local_port: s.local_port, tls: acceptor, ca_pem })?;
         let usb = links::UsbWatch::start(server.local_port);
-        if usb.adb.is_none() {
+        if !usb.has_adb() {
             notes.push("USB: adb (Android platform tools) not found, or turned off with MODELDIVE_ADB=0; the cable link needs it.".into());
         }
         let port = server.lan_port.unwrap_or(server.local_port);
@@ -245,6 +248,7 @@ impl Xr {
     pub fn apply(&self, cmd: &Cmd) {
         match cmd {
             Cmd::NewCode => self.server.pairing.rotate(),
+            Cmd::GetTool => self.usb.get_tool(),
             Cmd::Revoke(id) => {
                 let _ = self.clients.revoke(id);
             }
@@ -279,7 +283,8 @@ impl Xr {
             code_seconds: secs,
             fingerprint: self.cert.as_ref().map(|c| c.fingerprint.clone()).unwrap_or_default(),
             usb: self.usb.devices.lock().map(|d| d.clone()).unwrap_or_default(),
-            adb: self.usb.adb.is_some(),
+            adb: self.usb.has_adb(),
+            getting: self.usb.getting.lock().map(|g| *g).unwrap_or_default(),
             mdns: (self.mdns.active, self.mdns.note.clone()),
             rdma: rdma_cached(),
             peers: s.hub.peers(),

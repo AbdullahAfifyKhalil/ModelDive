@@ -3133,6 +3133,12 @@ remove	видалити
 Write edited copy	Записати змінену копію
 Models	Моделі
 AI models	Моделі ШІ
+Headset and computer on the same network: scan the QR code or open the link, then type the code. No cable, nothing to install.	Гарнітура й комп'ютер в одній мережі: відскануйте QR-код або відкрийте посилання та введіть код. Без кабелю і без встановлення.
+Wi-Fi: the easiest way	Wi-Fi: найпростіший спосіб
+Easiest	Найпростіше
+Or with a USB cable: turn on the headset's developer mode once, then open http://localhost:47801 in it.	Або USB-кабелем: один раз увімкніть режим розробника гарнітури й відкрийте в ній http://localhost:47801.
+Click Turn on above to start a local encrypted WebXR room on your Wi-Fi.	Натисніть «Увімкнути» вище, щоб запустити локальну зашифровану кімнату WebXR у вашій мережі Wi-Fi.
+Turn on with Wi-Fi	Увімкнути через Wi-Fi
 Another ModelDive is already using the headset port {}. Close it (a window or a terminal), then turn headset mode on again.	Інший ModelDive уже використовує порт гарнітури {}. Закрийте його (вікно або термінал) і знову ввімкніть режим гарнітури.
 path:weight, path:weight	шлях:вага, шлях:вага
 Base	База
@@ -3976,6 +3982,9 @@ Turn headset mode on or off	Увімкнути або вимкнути режи�
 Type the 6-digit code shown in ModelDive (Headset view), or scan its QR code.	Введіть 6-значний код, показаний у ModelDive (вигляд «Гарнітура»), або відскануйте його QR-код.
 USB cable	USB-кабель
 USB: the cable needs Google's Android platform tools; without them, use the Wi-Fi link or the QR code	USB: для кабелю потрібні Android platform tools від Google; без них скористайтеся посиланням Wi-Fi або QR-кодом
+Download it from the page that opened; ModelDive finds it in Downloads and sets it up by itself.	Завантажте його зі сторінки, що відкрилася; ModelDive сам знайде його в «Завантаженнях» і налаштує.
+The downloaded tool is not Google's or does not run, so it was not used. Download it again from Google's page.	Завантажений інструмент не від Google або не запускається, тому його не використано. Завантажте його знову зі сторінки Google.
+Get the cable tool	Отримати інструмент для кабелю
 USB: no headset plugged in (or developer mode is off)	USB: гарнітуру не підключено (або вимкнено режим розробника)
 USB: {} — put on the headset and allow USB debugging	USB: {} — надіньте гарнітуру й дозвольте налагодження USB
 USB: {} — ready, open {} in the headset	USB: {} — готово, відкрийте {} у гарнітурі
@@ -10445,7 +10454,6 @@ Click Browse… to pick a local JSONL file (chat, Alpaca, or preference pairs).	
 Click Open Model… on the left or grab a model from Model Zoo.	Натисніть «Відкрити модель…» ліворуч або завантажте модель із Model Zoo.
 Click Recommend Best Design above to auto-size layers, width, heads, and learning rate for your hardware budget.	Натисніть «Рекомендувати конфігурацію» вище для автопідбору шарів, ширини, голів і швидкості навчання під ваше обладнання.
 Click Refresh below to re-probe GPUs	Натисніть «Оновити» нижче для повторного сканування GPU
-Click Turn on above to start a local encrypted WebXR room on Wi-Fi and USB.	Натисніть «Увімкнути» вище, щоб запустити локальну зашифровану кімнату WebXR через Wi-Fi і USB.
 Click any dataset to stream its first rows live from Hugging Face. Licences and sizes are indicative.	Натисніть на будь-який датасет для потокового перегляду перших рядків із Hugging Face. Ліцензії та розміри орієнтовні.
 Click any deck, head, or neuron right inside the scene	Натисніть на будь-який рівень, голову чи нейрон прямо у сцені
 Click any head to knock it out or inspect full weights	Натисніть на голову, щоб вимкнути її або переглянути повні ваги
@@ -10547,7 +10555,6 @@ Edits, layout switches, settings changes, and recipe steps are recorded here for
 Elevated	Підвищений
 Embed text, tables, or images into interactive 3-D UMAP/PCA clusters to spot duplicates, outliers, and label noise.	Проєктуйте текст, таблиці чи зображення в інтерактивні 3D-кластери UMAP/PCA для пошуку дублікатів, викидів і шуму в мітках.
 Embedding spaces · RMSNorm · Steering	Простори ембедінгів · RMSNorm · Керування
-Enable developer mode once; ModelDive forwards adb automatically — open http://localhost:47801 in the headset.	Увімкніть режим розробника один раз; ModelDive перенаправляє adb автоматично — відкрийте http://localhost:47801 у гарнітурі.
 End-to-End Training Pipeline	Наскрізний пайплайн навчання
 Entry	Запис
 Estimate RAM/VRAM fit across target devices and generate ready-to-run local server, Docker, or edge deployment recipes.	Оцінюйте сумісність із RAM/VRAM на цільових пристроях і генеруйте готові рецепти для локального сервера, Docker або edge-розгортання.
@@ -11239,7 +11246,6 @@ W·x + s·B·A·x	W·x + s·B·A·x
 X-Ray / Cryo-EM	Рентген / Кріо-ЕМ
 Zero-RAM Streaming File Pipeline	Файловий пайплайн без витрат RAM
 Zero-calibration bitsandbytes	bitsandbytes без калібрування
-Zero-latency USB cable mode (Quest & Android XR)	Кабельний режим USB без затримки (Quest і Android XR)
 e.g. 2G or 4G	напр. 2G або 4G
 model folder or empty = auto	папка моделі або порожньо = авто
 needs language model	потрібна мовна модель

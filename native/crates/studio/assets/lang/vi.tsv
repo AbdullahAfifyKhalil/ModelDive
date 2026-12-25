@@ -3133,6 +3133,12 @@ remove	bỏ
 Write edited copy	Ghi bản sao đã sửa
 Models	Mô hình
 AI models	Mô hình AI
+Headset and computer on the same network: scan the QR code or open the link, then type the code. No cable, nothing to install.	Kính và máy tính cùng một mạng: quét mã QR hoặc mở liên kết rồi nhập mã. Không cần cáp, không cần cài đặt.
+Wi-Fi: the easiest way	Wi-Fi: cách dễ nhất
+Easiest	Dễ nhất
+Or with a USB cable: turn on the headset's developer mode once, then open http://localhost:47801 in it.	Hoặc dùng cáp USB: bật chế độ nhà phát triển của kính một lần, rồi mở http://localhost:47801 trên kính.
+Click Turn on above to start a local encrypted WebXR room on your Wi-Fi.	Nhấp Bật ở trên để bắt đầu một phòng WebXR cục bộ được mã hóa trên Wi-Fi của bạn.
+Turn on with Wi-Fi	Bật qua Wi-Fi
 Another ModelDive is already using the headset port {}. Close it (a window or a terminal), then turn headset mode on again.	Một ModelDive khác đang dùng cổng kính {}. Hãy đóng nó (cửa sổ hoặc terminal) rồi bật lại chế độ kính.
 path:weight, path:weight	đường dẫn:trọng số, đường dẫn:trọng số
 Base	Gốc
@@ -3976,6 +3982,9 @@ Turn headset mode on or off	Bật hoặc tắt chế độ kính
 Type the 6-digit code shown in ModelDive (Headset view), or scan its QR code.	Nhập mã 6 chữ số hiển thị trong ModelDive (chế độ xem Kính), hoặc quét mã QR của nó.
 USB cable	Cáp USB
 USB: the cable needs Google's Android platform tools; without them, use the Wi-Fi link or the QR code	USB: cáp cần Android platform tools của Google; nếu không có, hãy dùng liên kết Wi-Fi hoặc mã QR
+Download it from the page that opened; ModelDive finds it in Downloads and sets it up by itself.	Tải về từ trang vừa mở; ModelDive sẽ tìm thấy trong Tải xuống và tự thiết lập.
+The downloaded tool is not Google's or does not run, so it was not used. Download it again from Google's page.	Công cụ đã tải không phải của Google hoặc không chạy được nên không được dùng. Hãy tải lại từ trang của Google.
+Get the cable tool	Lấy công cụ cho cáp
 USB: no headset plugged in (or developer mode is off)	USB: không có kính nào được cắm (hoặc chế độ nhà phát triển đang tắt)
 USB: {} — put on the headset and allow USB debugging	USB: {} — đeo kính và cho phép gỡ lỗi USB
 USB: {} — ready, open {} in the headset	USB: {} — sẵn sàng, mở {} trong kính
@@ -10445,7 +10454,6 @@ Click Browse… to pick a local JSONL file (chat, Alpaca, or preference pairs).	
 Click Open Model… on the left or grab a model from Model Zoo.	Nhấp Mở mô hình… bên trái hoặc lấy một mô hình từ Kho mô hình.
 Click Recommend Best Design above to auto-size layers, width, heads, and learning rate for your hardware budget.	Nhấp Đề xuất thiết kế tốt nhất ở trên để tự động định cỡ lớp, độ rộng, head và tốc độ học theo ngân sách phần cứng.
 Click Refresh below to re-probe GPUs	Nhấp Làm mới bên dưới để dò lại GPU
-Click Turn on above to start a local encrypted WebXR room on Wi-Fi and USB.	Nhấp Bật ở trên để mở phòng WebXR mã hóa cục bộ qua Wi-Fi và USB.
 Click any dataset to stream its first rows live from Hugging Face. Licences and sizes are indicative.	Nhấp vào tập dữ liệu bất kỳ để truyền trực tiếp các hàng đầu tiên từ Hugging Face. Giấy phép và kích thước mang tính tham khảo.
 Click any deck, head, or neuron right inside the scene	Nhấp vào bất kỳ tầng, head hoặc nơ-ron nào ngay trong cảnh
 Click any head to knock it out or inspect full weights	Nhấp vào head bất kỳ để tắt hoặc kiểm tra toàn bộ trọng số
@@ -10547,7 +10555,6 @@ Edits, layout switches, settings changes, and recipe steps are recorded here for
 Elevated	Tăng cao
 Embed text, tables, or images into interactive 3-D UMAP/PCA clusters to spot duplicates, outliers, and label noise.	Nhúng văn bản, bảng hoặc hình ảnh vào cụm UMAP/PCA 3D tương tác để phát hiện trùng lặp, ngoại lai và nhiễu nhãn.
 Embedding spaces · RMSNorm · Steering	Không gian embedding · RMSNorm · Điều hướng
-Enable developer mode once; ModelDive forwards adb automatically — open http://localhost:47801 in the headset.	Bật chế độ nhà phát triển một lần; ModelDive tự động chuyển tiếp adb — mở http://localhost:47801 trên kính.
 End-to-End Training Pipeline	Quy trình Huấn luyện Đầu-Cuối
 Entry	Mục nhập
 Estimate RAM/VRAM fit across target devices and generate ready-to-run local server, Docker, or edge deployment recipes.	Ước tính mức vừa RAM/VRAM trên các thiết bị đích và tạo công thức triển khai máy chủ cục bộ, Docker hoặc thiết bị biên sẵn sàng chạy.
@@ -11239,7 +11246,6 @@ W·x + s·B·A·x	W·x + s·B·A·x
 X-Ray / Cryo-EM	Tia X / Cryo-EM
 Zero-RAM Streaming File Pipeline	Quy trình Tệp Truyền trực tuyến Không tốn RAM
 Zero-calibration bitsandbytes	bitsandbytes không cần hiệu chuẩn
-Zero-latency USB cable mode (Quest & Android XR)	Chế độ cáp USB độ trễ bằng 0 (Quest & Android XR)
 e.g. 2G or 4G	vd. 2G hoặc 4G
 model folder or empty = auto	thư mục mô hình hoặc để trống = tự động
 needs language model	cần mô hình ngôn ngữ

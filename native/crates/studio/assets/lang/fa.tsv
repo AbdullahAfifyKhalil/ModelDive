@@ -3133,6 +3133,12 @@ remove	حذف
 Write edited copy	نوشتن نسخهٔ ویرایش‌شده
 Models	مدل‌ها
 AI models	مدل‌های هوش مصنوعی
+Headset and computer on the same network: scan the QR code or open the link, then type the code. No cable, nothing to install.	هدست و رایانه روی یک شبکه: کد QR را اسکن کنید یا پیوند را باز کنید، سپس کد را بنویسید. بدون کابل و بدون نصب.
+Wi-Fi: the easiest way	Wi-Fi: آسان‌ترین راه
+Easiest	آسان‌ترین
+Or with a USB cable: turn on the headset's developer mode once, then open http://localhost:47801 in it.	یا با کابل USB: یک بار حالت توسعه‌دهندهٔ هدست را روشن کنید، سپس http://localhost:47801 را در آن باز کنید.
+Click Turn on above to start a local encrypted WebXR room on your Wi-Fi.	برای شروع یک اتاق WebXR محلی و رمزگذاری‌شده روی Wi-Fi خود، بالا روی روشن کردن بزنید.
+Turn on with Wi-Fi	روشن کردن با Wi-Fi
 Another ModelDive is already using the headset port {}. Close it (a window or a terminal), then turn headset mode on again.	یک ModelDive دیگر از درگاه هدست {} استفاده می‌کند. آن را ببندید (پنجره یا ترمینال) و حالت هدست را دوباره روشن کنید.
 path:weight, path:weight	مسیر:وزن، مسیر:وزن
 Base	پایه
@@ -3976,6 +3982,9 @@ Turn headset mode on or off	روشن یا خاموش کردن حالت هدست
 Type the 6-digit code shown in ModelDive (Headset view), or scan its QR code.	کد ۶ رقمی نشان‌داده‌شده در ModelDive (نمای هدست) را تایپ کنید، یا کد QR آن را اسکن کنید.
 USB cable	کابل USB
 USB: the cable needs Google's Android platform tools; without them, use the Wi-Fi link or the QR code	USB: کابل به Android platform tools گوگل نیاز دارد؛ بدون آن از پیوند Wi-Fi یا کد QR استفاده کنید
+Download it from the page that opened; ModelDive finds it in Downloads and sets it up by itself.	آن را از صفحه‌ای که باز شد دانلود کنید؛ ModelDive آن را در پوشهٔ دانلودها پیدا و خودش آماده می‌کند.
+The downloaded tool is not Google's or does not run, so it was not used. Download it again from Google's page.	ابزار دانلودشده از Google نیست یا اجرا نمی‌شود، پس استفاده نشد. دوباره از صفحهٔ Google دانلود کنید.
+Get the cable tool	دریافت ابزار کابل
 USB: no headset plugged in (or developer mode is off)	USB: هیچ هدستی وصل نیست (یا حالت توسعه‌دهنده خاموش است)
 USB: {} — put on the headset and allow USB debugging	USB: {} — هدست را بپوشید و اشکال‌زدایی USB را مجاز کنید
 USB: {} — ready, open {} in the headset	USB: {} — آماده، {} را در هدست باز کنید
@@ -10445,7 +10454,6 @@ Click Browse… to pick a local JSONL file (chat, Alpaca, or preference pairs).	
 Click Open Model… on the left or grab a model from Model Zoo.	در سمت چپ روی «بازکردن مدل…» کلیک کنید یا مدلی از Model Zoo بردارید.
 Click Recommend Best Design above to auto-size layers, width, heads, and learning rate for your hardware budget.	بالا روی «پیشنهاد بهترین طراحی» کلیک کنید تا لایه‌ها، عرض، سرها و نرخ یادگیری متناسب با بودجه سخت‌افزاری شما خودکار تنظیم شوند.
 Click Refresh below to re-probe GPUs	پایین روی «نوسازی» کلیک کنید تا GPUها دوباره شناسایی شوند
-Click Turn on above to start a local encrypted WebXR room on Wi-Fi and USB.	بالا روی «روشن کردن» کلیک کنید تا اتاق محلی رمزنگاری‌شده WebXR روی Wi-Fi و USB راه‌اندازی شود.
 Click any dataset to stream its first rows live from Hugging Face. Licences and sizes are indicative.	روی هر مجموعه داده کلیک کنید تا ردیف‌های اول آن زنده از Hugging Face استریم شود. مجوزها و اندازه‌ها تقریبی است.
 Click any deck, head, or neuron right inside the scene	مستقیماً داخل صحنه روی هر طبقه، سر یا نورون کلیک کنید
 Click any head to knock it out or inspect full weights	روی هر سر کلیک کنید تا آن را حذف کنید یا وزن‌های کاملش را ببینید
@@ -10547,7 +10555,6 @@ Edits, layout switches, settings changes, and recipe steps are recorded here for
 Elevated	بالا
 Embed text, tables, or images into interactive 3-D UMAP/PCA clusters to spot duplicates, outliers, and label noise.	جاسازی متن، جدول یا تصویر در خوشه‌های تعاملی سه‌بعدی UMAP/PCA برای یافتن تکراری‌ها، داده‌های پرت و نویز برچسب.
 Embedding spaces · RMSNorm · Steering	فضاهای جاسازی · RMSNorm · هدایت
-Enable developer mode once; ModelDive forwards adb automatically — open http://localhost:47801 in the headset.	حالت توسعه‌دهنده را یک‌بار فعال کنید؛ ModelDive به‌طور خودکار adb را فوروارد می‌کند — در هدست نشانی http://localhost:47801 را باز کنید.
 End-to-End Training Pipeline	خط لوله آموزش سرتاسری
 Entry	ورودی
 Estimate RAM/VRAM fit across target devices and generate ready-to-run local server, Docker, or edge deployment recipes.	برآورد تناسب RAM/VRAM در دستگاه‌های هدف و تولید دستور کارهای آماده اجرا برای سرور محلی، Docker یا استقرار لبه.
@@ -11239,7 +11246,6 @@ W·x + s·B·A·x	W·x + s·B·A·x
 X-Ray / Cryo-EM	پرتو X / Cryo-EM
 Zero-RAM Streaming File Pipeline	خط لوله فایل جریانی بدون مصرف RAM
 Zero-calibration bitsandbytes	bitsandbytes بدون نیاز به کالیبراسیون
-Zero-latency USB cable mode (Quest & Android XR)	حالت کابل USB با تأخیر صفر (Quest و Android XR)
 e.g. 2G or 4G	مثلاً 2G یا 4G
 model folder or empty = auto	پوشه مدل یا خالی = خودکار
 needs language model	نیازمند مدل زبان

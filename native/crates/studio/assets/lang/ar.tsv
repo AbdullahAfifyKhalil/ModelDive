@@ -2532,6 +2532,12 @@ ModelDive quit unexpectedly last time. A crash report was saved on this computer
 ModelDive sends nothing anywhere on its own. The assistant talks only to the provider you pick, and only when you ask it something.	لا يرسل ModelDive شيئًا إلى أي مكان من تلقاء نفسه. المساعد لا يتحدث إلا إلى المزوّد الذي تختاره، وفقط حين تسأله.
 Models	النماذج
 AI models	نماذج الذكاء الاصطناعي
+Headset and computer on the same network: scan the QR code or open the link, then type the code. No cable, nothing to install.	النظارة والكمبيوتر على الشبكة نفسها: امسح رمز QR أو افتح الرابط، ثم اكتب الرمز. بلا كابل وبلا تثبيت.
+Wi-Fi: the easiest way	Wi-Fi: أسهل طريقة
+Easiest	الأسهل
+Or with a USB cable: turn on the headset's developer mode once, then open http://localhost:47801 in it.	أو بكابل USB: شغّل وضع المطوّر في النظارة مرة واحدة، ثم افتح http://localhost:47801 فيها.
+Click Turn on above to start a local encrypted WebXR room on your Wi-Fi.	انقر «تشغيل» أعلاه لبدء غرفة WebXR محلية مشفّرة على شبكة Wi-Fi لديك.
+Turn on with Wi-Fi	شغّل عبر Wi-Fi
 Another ModelDive is already using the headset port {}. Close it (a window or a terminal), then turn headset mode on again.	نسخة أخرى من ModelDive تستخدم منفذ النظارة {} بالفعل. أغلقها (نافذة أو طرفية) ثم شغّل وضع النظارة من جديد.
 Models compared	النماذج المقارنة
 Models found	النماذج الموجودة
@@ -4949,6 +4955,9 @@ UNet resnet block	كتلة resnet في UNet
 UPGMA	UPGMA
 USB cable	كابل USB
 USB: the cable needs Google's Android platform tools; without them, use the Wi-Fi link or the QR code	USB: الكابل يحتاج إلى أدوات منصة Android من Google؛ بدونها استخدم رابط Wi-Fi أو رمز QR
+Download it from the page that opened; ModelDive finds it in Downloads and sets it up by itself.	نزّلها من الصفحة التي فُتحت؛ سيجدها ModelDive في مجلد التنزيلات ويجهّزها بنفسه.
+The downloaded tool is not Google's or does not run, so it was not used. Download it again from Google's page.	الأداة التي نُزّلت ليست من Google أو لا تعمل، لذلك لم تُستخدم. نزّلها مجددًا من صفحة Google.
+Get the cable tool	احصل على أداة الكابل
 USB: no headset plugged in (or developer mode is off)	USB: لا توجد نظارة موصولة (أو وضع المطوّر متوقف)
 USB: {} — put on the headset and allow USB debugging	USB: {} — ارتدِ النظارة واسمح بتصحيح USB
 USB: {} — ready, open {} in the headset	USB: {} — جاهز، افتح {} في النظارة
@@ -10464,7 +10473,6 @@ Click Browse… to pick a local JSONL file (chat, Alpaca, or preference pairs).	
 Click Open Model… on the left or grab a model from Model Zoo.	انقر «فتح نموذج…» على اليسار أو احصل على نموذج من معرض النماذج.
 Click Recommend Best Design above to auto-size layers, width, heads, and learning rate for your hardware budget.	انقر «اقتراح أفضل تصميم» أعلاه لتقدير الطبقات والعرض والرؤوس ومعدل التعلم تلقائيًا حسب عتادك.
 Click Refresh below to re-probe GPUs	انقر «تحديث» أدناه لإعادة فحص وحدات GPU
-Click Turn on above to start a local encrypted WebXR room on Wi-Fi and USB.	انقر «تشغيل» أعلاه لبدء غرفة WebXR محلية مشفّرة عبر Wi-Fi وUSB.
 Click any dataset to stream its first rows live from Hugging Face. Licences and sizes are indicative.	انقر أي مجموعة بيانات لبث صفوفها الأولى مباشرة من Hugging Face. التراخيص والأحجام استرشادية.
 Click any deck, head, or neuron right inside the scene	انقر أي منصة أو رأس أو عصبون داخل المشهد مباشرة
 Click any head to knock it out or inspect full weights	انقر أي رأس لتعطيله أو فحص أوزانه الكاملة
@@ -10564,7 +10572,6 @@ Edit prompts, weights & sampling to test what-ifs	عدّل الموجّهات و
 Elevated	مرتفع
 Embed text, tables, or images into interactive 3-D UMAP/PCA clusters to spot duplicates, outliers, and label noise.	ضمّن النصوص أو الجداول أو الصور في عناقيد UMAP/PCA ثلاثية الأبعاد تفاعلية لاكتشاف التكرارات والقيم الشاذة وضجيج التسميات.
 Embedding spaces · RMSNorm · Steering	فضاءات التضمين · RMSNorm · التوجيه
-Enable developer mode once; ModelDive forwards adb automatically — open http://localhost:47801 in the headset.	فعّل وضع المطوّر مرة واحدة؛ يمرّر ModelDive اتصال adb تلقائيًا — افتح http://localhost:47801 في النظارة.
 End-to-End Training Pipeline	مسار التدريب المتكامل
 Entry	مدخل
 Estimate RAM/VRAM fit across target devices and generate ready-to-run local server, Docker, or edge deployment recipes.	قدّر ملاءمة RAM/VRAM عبر الأجهزة المستهدفة وأنشئ وصفات جاهزة للتشغيل على خادم محلي أو Docker أو الحافة.
@@ -11239,7 +11246,6 @@ W·x + s·B·A·x	W·x + s·B·A·x
 X-Ray / Cryo-EM	أشعة سينية / المجهر الإلكتروني البارد
 Zero-RAM Streaming File Pipeline	مسار ملفات متدفق بدون RAM
 Zero-calibration bitsandbytes	bitsandbytes دون معايرة
-Zero-latency USB cable mode (Quest & Android XR)	وضع كابل USB منخفض الكمون (Quest وAndroid XR)
 e.g. 2G or 4G	مثل 2G أو 4G
 model folder or empty = auto	مجلد النموذج أو فارغ = تلقائي
 needs language model	يحتاج نموذج لغة

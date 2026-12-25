@@ -3133,6 +3133,12 @@ remove	sil
 Write edited copy	Düzenlenmiş kopyayı yaz
 Models	Modeller
 AI models	Yapay zekâ modelleri
+Headset and computer on the same network: scan the QR code or open the link, then type the code. No cable, nothing to install.	Başlık ve bilgisayar aynı ağda: QR kodunu tarayın ya da bağlantıyı açın, sonra kodu yazın. Kablo yok, kurulum yok.
+Wi-Fi: the easiest way	Wi-Fi: en kolay yol
+Easiest	En kolay
+Or with a USB cable: turn on the headset's developer mode once, then open http://localhost:47801 in it.	Ya da USB kablosuyla: başlığın geliştirici modunu bir kez açın, sonra başlıkta http://localhost:47801 adresini açın.
+Click Turn on above to start a local encrypted WebXR room on your Wi-Fi.	Wi-Fi ağınızda yerel, şifreli bir WebXR odası başlatmak için yukarıdaki Aç'a tıklayın.
+Turn on with Wi-Fi	Wi-Fi ile aç
 Another ModelDive is already using the headset port {}. Close it (a window or a terminal), then turn headset mode on again.	Başka bir ModelDive başlık bağlantı noktası {} kullanıyor. Onu (pencere veya terminal) kapatın, sonra başlık modunu yeniden açın.
 path:weight, path:weight	yol:ağırlık, yol:ağırlık
 Base	Temel
@@ -3976,6 +3982,9 @@ Turn headset mode on or off	Gözlük modunu aç veya kapat
 Type the 6-digit code shown in ModelDive (Headset view), or scan its QR code.	ModelDive'da (Gözlük görünümü) gösterilen 6 haneli kodu yazın veya QR kodunu tarayın.
 USB cable	USB kablosu
 USB: the cable needs Google's Android platform tools; without them, use the Wi-Fi link or the QR code	USB: kablo için Google'ın Android platform tools paketi gerekir; yoksa Wi-Fi bağlantısını veya QR kodunu kullanın
+Download it from the page that opened; ModelDive finds it in Downloads and sets it up by itself.	Açılan sayfadan indirin; ModelDive onu İndirilenler'de bulur ve kendisi kurar.
+The downloaded tool is not Google's or does not run, so it was not used. Download it again from Google's page.	İndirilen araç Google'ın değil ya da çalışmıyor, bu yüzden kullanılmadı. Google'ın sayfasından yeniden indirin.
+Get the cable tool	Kablo aracını al
 USB: no headset plugged in (or developer mode is off)	USB: takılı gözlük yok (veya geliştirici modu kapalı)
 USB: {} — put on the headset and allow USB debugging	USB: {} — gözlüğü takın ve USB hata ayıklamaya izin verin
 USB: {} — ready, open {} in the headset	USB: {} — hazır, {} adresini gözlükte açın
@@ -10445,7 +10454,6 @@ Click Browse… to pick a local JSONL file (chat, Alpaca, or preference pairs).	
 Click Open Model… on the left or grab a model from Model Zoo.	Soldaki Model Aç… düğmesine tıklayın veya Model Zoo'dan bir model alın.
 Click Recommend Best Design above to auto-size layers, width, heads, and learning rate for your hardware budget.	Donanım bütçeniz için katmanları, genişliği, başlıkları ve öğrenme oranını otomatik boyutlandırmak üzere yukarıdaki En İyi Tasarımı Öner'e tıklayın.
 Click Refresh below to re-probe GPUs	GPU'ları yeniden yoklamak için aşağıdaki Yenile'ye tıklayın
-Click Turn on above to start a local encrypted WebXR room on Wi-Fi and USB.	Wi-Fi ve USB üzerinden yerel şifreli bir WebXR odası başlatmak için yukarıdaki Aç düğmesine tıklayın.
 Click any dataset to stream its first rows live from Hugging Face. Licences and sizes are indicative.	İlk satırlarını Hugging Face üzerinden canlı akışla görmek için herhangi bir veri setine tıklayın. Lisanslar ve boyutlar bilgi amaçlıdır.
 Click any deck, head, or neuron right inside the scene	Sahne içindeki herhangi bir kata, başlığa veya nörona tıklayın
 Click any head to knock it out or inspect full weights	Devre dışı bırakmak veya tam ağırlıklarını incelemek için herhangi bir başlığa tıklayın
@@ -10547,7 +10555,6 @@ Edits, layout switches, settings changes, and recipe steps are recorded here for
 Elevated	Yüksek
 Embed text, tables, or images into interactive 3-D UMAP/PCA clusters to spot duplicates, outliers, and label noise.	Yinelenenleri, aykırı değerleri ve etiket gürültüsünü yakalamak için metinleri, tabloları veya görselleri etkileşimli 3B UMAP/PCA kümelerine gömün.
 Embedding spaces · RMSNorm · Steering	Gömme uzayları · RMSNorm · Yönlendirme
-Enable developer mode once; ModelDive forwards adb automatically — open http://localhost:47801 in the headset.	Geliştirici modunu bir kez etkinleştirin; ModelDive adb'yi otomatik yönlendirir — başlıkta http://localhost:47801 adresini açın.
 End-to-End Training Pipeline	Uçtan Uca Eğitim Hattı
 Entry	Giriş
 Estimate RAM/VRAM fit across target devices and generate ready-to-run local server, Docker, or edge deployment recipes.	Hedef cihazlarda RAM/VRAM uyumunu tahmin edin ve çalıştırmaya hazır yerel sunucu, Docker veya uç dağıtım tarifleri oluşturun.
@@ -11239,7 +11246,6 @@ W·x + s·B·A·x	W·x + s·B·A·x
 X-Ray / Cryo-EM	X-Işını / Cryo-EM
 Zero-RAM Streaming File Pipeline	Sıfır RAM Akışlı Dosya Hattı
 Zero-calibration bitsandbytes	Sıfır kalibrasyonlu bitsandbytes
-Zero-latency USB cable mode (Quest & Android XR)	Sıfır gecikmeli USB kablo modu (Quest ve Android XR)
 e.g. 2G or 4G	örn. 2G veya 4G
 model folder or empty = auto	model klasörü veya boş = otomatik
 needs language model	dil modeli gerekir

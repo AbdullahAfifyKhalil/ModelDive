@@ -3133,6 +3133,12 @@ remove	删除
 Write edited copy	写入编辑后的副本
 Models	模型
 AI models	AI 模型
+Headset and computer on the same network: scan the QR code or open the link, then type the code. No cable, nothing to install.	头显和电脑在同一网络：扫描二维码或打开链接，然后输入配对码。无需线缆，无需安装。
+Wi-Fi: the easiest way	Wi-Fi：最简单的方式
+Easiest	最简单
+Or with a USB cable: turn on the headset's developer mode once, then open http://localhost:47801 in it.	或使用 USB 线缆：在头显上开启一次开发者模式，然后在头显中打开 http://localhost:47801。
+Click Turn on above to start a local encrypted WebXR room on your Wi-Fi.	点击上方的开启，在您的 Wi-Fi 上启动本地加密的 WebXR 房间。
+Turn on with Wi-Fi	通过 Wi-Fi 开启
 Another ModelDive is already using the headset port {}. Close it (a window or a terminal), then turn headset mode on again.	另一个 ModelDive 已在使用头显端口 {}。请先关闭它（窗口或终端），再重新开启头显模式。
 path:weight, path:weight	路径:权重, 路径:权重
 Base	基座
@@ -3976,6 +3982,9 @@ Turn headset mode on or off	开启或关闭头显模式
 Type the 6-digit code shown in ModelDive (Headset view), or scan its QR code.	输入 ModelDive（头显视图）中显示的 6 位代码，或扫描其二维码。
 USB cable	USB 线
 USB: the cable needs Google's Android platform tools; without them, use the Wi-Fi link or the QR code	USB：线缆需要 Google 的 Android platform tools；没有时请使用 Wi-Fi 链接或二维码
+Download it from the page that opened; ModelDive finds it in Downloads and sets it up by itself.	请从打开的页面下载；ModelDive 会在下载文件夹中找到它并自动设置。
+The downloaded tool is not Google's or does not run, so it was not used. Download it again from Google's page.	下载的工具不是 Google 的或无法运行，因此未使用。请从 Google 的页面重新下载。
+Get the cable tool	获取线缆工具
 USB: no headset plugged in (or developer mode is off)	USB：未插入头显（或开发者模式已关闭）
 USB: {} — put on the headset and allow USB debugging	USB：{} — 戴上头显并允许 USB 调试
 USB: {} — ready, open {} in the headset	USB：{} — 已就绪，在头显中打开 {}
@@ -10445,7 +10454,6 @@ Click Browse… to pick a local JSONL file (chat, Alpaca, or preference pairs).	
 Click Open Model… on the left or grab a model from Model Zoo.	点击左侧的“打开模型…”，或从 Model Zoo 获取模型。
 Click Recommend Best Design above to auto-size layers, width, heads, and learning rate for your hardware budget.	点击上方的“推荐最佳设计”，根据硬件预算自动调整层数、宽度、注意力头数和学习率。
 Click Refresh below to re-probe GPUs	点击下方的“刷新”以重新探测 GPU
-Click Turn on above to start a local encrypted WebXR room on Wi-Fi and USB.	点击上方的“开启”，通过 Wi-Fi 与 USB 启动本地加密 WebXR 房间。
 Click any dataset to stream its first rows live from Hugging Face. Licences and sizes are indicative.	点击任意数据集即可从 Hugging Face 实时流式预览前几行。许可证与大小仅供参考。
 Click any deck, head, or neuron right inside the scene	直接在场景中点击任意面板、注意力头或神经元
 Click any head to knock it out or inspect full weights	点击任意注意力头以将其敲除或查看完整权重
@@ -10547,7 +10555,6 @@ Edits, layout switches, settings changes, and recipe steps are recorded here for
 Elevated	偏高
 Embed text, tables, or images into interactive 3-D UMAP/PCA clusters to spot duplicates, outliers, and label noise.	将文本、表格或图像嵌入交互式 3D UMAP/PCA 聚类，快速发现重复项、异常值与标签噪声。
 Embedding spaces · RMSNorm · Steering	嵌入空间 · RMSNorm · 引导
-Enable developer mode once; ModelDive forwards adb automatically — open http://localhost:47801 in the headset.	只需启用一次开发者模式；ModelDive 会自动转发 adb — 在头显中打开 http://localhost:47801。
 End-to-End Training Pipeline	端到端训练流水线
 Entry	条目
 Estimate RAM/VRAM fit across target devices and generate ready-to-run local server, Docker, or edge deployment recipes.	估算目标设备上的 RAM/VRAM 适配情况，并生成开箱即用的本地服务、Docker 或边缘部署方案。
@@ -11239,7 +11246,6 @@ W·x + s·B·A·x	W·x + s·B·A·x
 X-Ray / Cryo-EM	X 射线 / 冷冻电镜
 Zero-RAM Streaming File Pipeline	零内存流式文件流水线
 Zero-calibration bitsandbytes	零校准 bitsandbytes
-Zero-latency USB cable mode (Quest & Android XR)	零延迟 USB 有线模式（Quest 与 Android XR）
 e.g. 2G or 4G	例如 2G 或 4G
 model folder or empty = auto	模型文件夹，留空 = 自动
 needs language model	需要语言模型

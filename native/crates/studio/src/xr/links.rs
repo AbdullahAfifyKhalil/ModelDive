@@ -268,7 +268,120 @@ pub fn find_adb() -> Option<std::path::PathBuf> {
     if cfg!(unix) {
         dirs.extend(["/opt/homebrew/bin", "/usr/local/bin", "/usr/bin"].map(std::path::PathBuf::from));
     }
+    // The one the user downloaded with the Headset page's button.
+    dirs.push(tools_dir());
     dirs.into_iter().map(|d| d.join(exe)).find(|p| p.is_file())
+}
+
+/// Google's page for the tool. Its licence is the user's to accept, so the app opens the page and
+/// does not download it itself.
+pub const ADB_PAGE: &str = "https://developer.android.com/tools/releases/platform-tools#downloads";
+
+fn tools_dir() -> std::path::PathBuf {
+    crate::settings::dir().join("platform-tools")
+}
+
+fn downloads_dir() -> Option<std::path::PathBuf> {
+    if cfg!(target_os = "linux") {
+        // The folder has a translated name on many desktops.
+        if let Ok(o) = Command::new("xdg-user-dir").arg("DOWNLOAD").output() {
+            let p = std::path::PathBuf::from(String::from_utf8_lossy(&o.stdout).trim());
+            if o.status.success() && p.is_dir() {
+                return Some(p);
+            }
+        }
+    }
+    let home = std::env::var_os(if cfg!(windows) { "USERPROFILE" } else { "HOME" })?;
+    Some(std::path::PathBuf::from(home).join("Downloads"))
+}
+
+/// The platform tools in `downloads`: the unpacked folder, or else the newest archive that is
+/// whole (a browser keeps an empty or differently named file until the download ends).
+fn downloaded_tools(downloads: &std::path::Path) -> Option<std::path::PathBuf> {
+    let folder = downloads.join("platform-tools");
+    if folder.join(if cfg!(windows) { "adb.exe" } else { "adb" }).is_file() {
+        return Some(folder);
+    }
+    std::fs::read_dir(downloads)
+        .ok()?
+        .flatten()
+        .filter(|e| {
+            let n = e.file_name().to_string_lossy().to_ascii_lowercase();
+            n.starts_with("platform-tools") && n.ends_with(".zip")
+        })
+        .filter_map(|e| e.metadata().ok().filter(|m| m.is_file() && m.len() > 1 << 20).map(|m| (m.modified().ok(), e.path())))
+        .max()
+        .map(|x| x.1)
+}
+
+/// Copy the tool out of what was downloaded into `to`. `Ok(false)`: not there, or not whole, yet.
+/// An error: it is there, and is not to be run.
+fn take_tools(from: &std::path::Path, to: &std::path::Path) -> Result<bool, String> {
+    let work = to.with_extension(format!("new-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&work);
+    let done = take_tools_in(from, to, &work);
+    let _ = std::fs::remove_dir_all(&work);
+    done
+}
+
+fn take_tools_in(from: &std::path::Path, to: &std::path::Path, work: &std::path::Path) -> Result<bool, String> {
+    let out = work.join("out");
+    std::fs::create_dir_all(&out).map_err(|e| e.to_string())?;
+    let folder = if from.is_dir() {
+        from.to_path_buf()
+    } else {
+        let mut c = if cfg!(target_os = "macos") {
+            let mut c = Command::new("/usr/bin/ditto");
+            c.arg("-xk").arg(from).arg(work);
+            c
+        } else if cfg!(windows) {
+            let mut c = Command::new("tar");
+            c.arg("-xf").arg(from).arg("-C").arg(work);
+            c
+        } else {
+            let mut c = Command::new("unzip");
+            c.arg("-q").arg(from).arg("-d").arg(work);
+            c
+        };
+        if !c.output().is_ok_and(|o| o.status.success()) {
+            return Ok(false);
+        }
+        work.join("platform-tools")
+    };
+    let exe = if cfg!(windows) { "adb.exe" } else { "adb" };
+    for f in [exe, "AdbWinApi.dll", "AdbWinUsbApi.dll", "NOTICE.txt"] {
+        if folder.join(f).is_file() {
+            std::fs::copy(folder.join(f), out.join(f)).map_err(|e| e.to_string())?;
+        }
+    }
+    let adb = out.join(exe);
+    if !adb.is_file() {
+        return Ok(false);
+    }
+    // Something in Downloads is not run on its name alone where its maker can be checked.
+    if cfg!(target_os = "macos") {
+        let google = "=anchor apple generic and certificate leaf[subject.OU] = \"EQHXZ8M8AV\"";
+        if !Command::new("/usr/bin/codesign").args(["--verify", "--strict", "-R", google]).arg(&adb).output().is_ok_and(|o| o.status.success()) {
+            return Err("not signed by Google".into());
+        }
+    }
+    if !Command::new(&adb).arg("version").output().is_ok_and(|o| o.status.success()) {
+        return Err("it does not run".into());
+    }
+    let _ = std::fs::remove_dir_all(to);
+    std::fs::rename(&out, to).map_err(|e| e.to_string())?;
+    Ok(true)
+}
+
+/// How far the user is with getting the tool.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub enum GetTool {
+    #[default]
+    Idle,
+    /// The page was opened; the Downloads folder is watched.
+    Waiting,
+    /// What was downloaded is not Google's tool, or does not run.
+    Refused,
 }
 
 fn adb_for_all(v: &str) -> bool {
@@ -301,7 +414,8 @@ pub fn parse_adb_devices(text: &str) -> Vec<UsbDevice> {
 /// whenever one is plugged in. Runs until dropped.
 pub struct UsbWatch {
     pub devices: Arc<Mutex<Vec<UsbDevice>>>,
-    pub adb: Option<std::path::PathBuf>,
+    pub adb: Arc<Mutex<Option<std::path::PathBuf>>>,
+    pub getting: Arc<Mutex<GetTool>>,
     stop: Arc<AtomicBool>,
 }
 
@@ -309,14 +423,34 @@ impl UsbWatch {
     pub fn start(port: u16) -> UsbWatch {
         let devices: Arc<Mutex<Vec<UsbDevice>>> = Default::default();
         let stop = Arc::new(AtomicBool::new(false));
-        let adb = find_adb();
-        if let Some(adb) = adb.clone() {
-            let (d, s) = (devices.clone(), stop.clone());
+        let found = find_adb();
+        let off = found.is_none() && std::env::var("MODELDIVE_ADB").is_ok_and(|v| !v.trim().is_empty() && !adb_for_all(v.trim()));
+        let adb = Arc::new(Mutex::new(found));
+        let getting: Arc<Mutex<GetTool>> = Default::default();
+        if !off {
+            let (d, s, a, g) = (devices.clone(), stop.clone(), adb.clone(), getting.clone());
             let any = std::env::var("MODELDIVE_ADB").is_ok_and(|v| adb_for_all(v.trim()));
             let _ = std::thread::Builder::new().name("modeldive-usb".into()).spawn(move || {
                 let mut done: Vec<String> = Vec::new();
                 while !s.load(Ordering::Relaxed) {
-                    if let Ok(o) = Command::new(&adb).args(["devices", "-l"]).output() {
+                    let mut tool = a.lock().ok().and_then(|x| x.clone());
+                    if tool.is_none() {
+                        // Only after the button was pressed is anything taken from Downloads.
+                        if g.lock().is_ok_and(|x| *x != GetTool::Idle) {
+                            if let Some(from) = downloads_dir().and_then(|x| downloaded_tools(&x)) {
+                                let now = if take_tools(&from, &tools_dir()).is_err() { GetTool::Refused } else { GetTool::Waiting };
+                                if let Ok(mut x) = g.lock() {
+                                    *x = now;
+                                }
+                            }
+                        }
+                        tool = find_adb();
+                        if let (Some(p), Ok(mut x)) = (&tool, a.lock()) {
+                            *x = Some(p.clone());
+                        }
+                    }
+                    if let Some(o) = tool.as_ref().and_then(|adb| Command::new(adb).args(["devices", "-l"]).output().ok()) {
+                        let Some(adb) = tool.as_ref() else { continue };
                         let mut list = parse_adb_devices(&String::from_utf8_lossy(&o.stdout));
                         done.retain(|x| list.iter().any(|l| &l.serial == x && l.state == "device"));
                         for dev in list.iter_mut().filter(|l| l.state == "device" && (any || is_headset(&l.model))) {
@@ -325,7 +459,7 @@ impl UsbWatch {
                                 continue;
                             }
                             let spec = format!("tcp:{port}");
-                            match Command::new(&adb).args(["-s", &dev.serial, "reverse", &spec, &spec]).output() {
+                            match Command::new(adb).args(["-s", &dev.serial, "reverse", &spec, &spec]).output() {
                                 Ok(o) if o.status.success() => {
                                     dev.forwarded = true;
                                     done.push(dev.serial.clone());
@@ -347,7 +481,18 @@ impl UsbWatch {
                 }
             });
         }
-        UsbWatch { devices, adb, stop }
+        UsbWatch { devices, adb, getting, stop }
+    }
+
+    pub fn has_adb(&self) -> bool {
+        self.adb.lock().is_ok_and(|a| a.is_some())
+    }
+
+    /// The button on the Headset page: from now on the tool is looked for in Downloads.
+    pub fn get_tool(&self) {
+        if let Ok(mut g) = self.getting.lock() {
+            *g = GetTool::Waiting;
+        }
     }
 
     pub fn any_forwarded(&self) -> bool {
@@ -607,6 +752,32 @@ mod tests {
         assert_eq!(d[0].model, "Quest 3");
         assert_eq!(d[0].state, "device");
         assert_eq!(d[1].state, "unauthorized");
+    }
+
+    #[test]
+    fn finds_what_was_downloaded() {
+        let root = std::env::temp_dir().join(format!("modeldive-tools-{}", std::process::id()));
+        let exe = if cfg!(windows) { "adb.exe" } else { "adb" };
+        std::fs::create_dir_all(&root).unwrap();
+        assert_eq!(downloaded_tools(&root), None);
+        // An archive still being written is not taken, and neither is another file.
+        std::fs::write(root.join("platform-tools-latest-darwin.zip"), b"").unwrap();
+        std::fs::write(root.join("other.zip"), vec![0u8; 2 << 20]).unwrap();
+        assert_eq!(downloaded_tools(&root), None);
+        let zip = root.join("platform-tools-latest-darwin (1).zip");
+        std::fs::write(&zip, vec![0u8; 2 << 20]).unwrap();
+        assert_eq!(downloaded_tools(&root), Some(zip.clone()));
+        // Not an archive at all: nothing is set up, and nothing is left behind.
+        let to = root.join("set/platform-tools");
+        assert_eq!(take_tools(&zip, &to), Ok(false));
+        // An unpacked folder comes first; a program that is not Google's is refused.
+        let folder = root.join("platform-tools");
+        std::fs::create_dir_all(&folder).unwrap();
+        std::fs::write(folder.join(exe), b"not a program").unwrap();
+        assert_eq!(downloaded_tools(&root), Some(folder.clone()));
+        assert!(take_tools(&folder, &to).is_err());
+        assert!(!to.exists() && std::fs::read_dir(root.join("set")).unwrap().next().is_none());
+        std::fs::remove_dir_all(&root).unwrap();
     }
 
     #[test]

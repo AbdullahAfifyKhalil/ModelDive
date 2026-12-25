@@ -3133,6 +3133,12 @@ remove	제거
 Write edited copy	편집본 쓰기
 Models	모델
 AI models	AI 모델
+Headset and computer on the same network: scan the QR code or open the link, then type the code. No cable, nothing to install.	헤드셋과 컴퓨터를 같은 네트워크에 두고 QR 코드를 스캔하거나 링크를 연 뒤 코드를 입력하세요. 케이블도 설치도 필요 없습니다.
+Wi-Fi: the easiest way	Wi-Fi: 가장 쉬운 방법
+Easiest	가장 쉬움
+Or with a USB cable: turn on the headset's developer mode once, then open http://localhost:47801 in it.	또는 USB 케이블로: 헤드셋의 개발자 모드를 한 번 켠 다음 헤드셋에서 http://localhost:47801을 여세요.
+Click Turn on above to start a local encrypted WebXR room on your Wi-Fi.	위의 켜기를 눌러 내 Wi-Fi에서 암호화된 로컬 WebXR 방을 시작하세요.
+Turn on with Wi-Fi	Wi-Fi로 켜기
 Another ModelDive is already using the headset port {}. Close it (a window or a terminal), then turn headset mode on again.	다른 ModelDive가 이미 헤드셋 포트 {}을(를) 사용 중입니다. 해당 창이나 터미널을 닫은 뒤 헤드셋 모드를 다시 켜세요.
 path:weight, path:weight	경로:가중치, 경로:가중치
 Base	기준
@@ -3976,6 +3982,9 @@ Turn headset mode on or off	헤드셋 모드 켜기/끄기
 Type the 6-digit code shown in ModelDive (Headset view), or scan its QR code.	ModelDive(헤드셋 보기)에 표시된 6자리 코드를 입력하거나 QR 코드를 스캔하세요.
 USB cable	USB 케이블
 USB: the cable needs Google's Android platform tools; without them, use the Wi-Fi link or the QR code	USB: 케이블에는 Google의 Android platform tools가 필요합니다. 없으면 Wi-Fi 링크나 QR 코드를 사용하세요
+Download it from the page that opened; ModelDive finds it in Downloads and sets it up by itself.	열린 페이지에서 내려받으세요. ModelDive가 다운로드 폴더에서 찾아 스스로 설정합니다.
+The downloaded tool is not Google's or does not run, so it was not used. Download it again from Google's page.	내려받은 도구가 Google의 것이 아니거나 실행되지 않아 사용하지 않았습니다. Google 페이지에서 다시 내려받으세요.
+Get the cable tool	케이블 도구 받기
 USB: no headset plugged in (or developer mode is off)	USB: 연결된 헤드셋 없음(또는 개발자 모드가 꺼짐)
 USB: {} — put on the headset and allow USB debugging	USB: {} — 헤드셋을 착용하고 USB 디버깅을 허용하세요
 USB: {} — ready, open {} in the headset	USB: {} — 준비됨, 헤드셋에서 {} 열기
@@ -10445,7 +10454,6 @@ Click Browse… to pick a local JSONL file (chat, Alpaca, or preference pairs).	
 Click Open Model… on the left or grab a model from Model Zoo.	왼쪽에서 모델 열기…를 클릭하거나 Model Zoo에서 모델을 가져오세요.
 Click Recommend Best Design above to auto-size layers, width, heads, and learning rate for your hardware budget.	위의 최적 설계 추천을 클릭해 하드웨어 예산에 맞게 레이어, 너비, 헤드 및 학습률을 자동 설정하세요.
 Click Refresh below to re-probe GPUs	GPU를 다시 프로빙하려면 아래의 새로고침을 클릭하세요
-Click Turn on above to start a local encrypted WebXR room on Wi-Fi and USB.	Wi-Fi 및 USB에서 로컬 암호화 WebXR 룸을 시작하려면 위의 켜기를 클릭하세요.
 Click any dataset to stream its first rows live from Hugging Face. Licences and sizes are indicative.	데이터셋을 클릭하면 Hugging Face에서 첫 번째 행을 실시간 스트리밍합니다. 라이선스와 크기는 참고용입니다.
 Click any deck, head, or neuron right inside the scene	씬 내부에서 덱, 헤드 또는 뉴런을 직접 클릭하세요
 Click any head to knock it out or inspect full weights	헤드를 클릭해 비활성화하거나 전체 가중치를 검사하세요
@@ -10547,7 +10555,6 @@ Edits, layout switches, settings changes, and recipe steps are recorded here for
 Elevated	높음
 Embed text, tables, or images into interactive 3-D UMAP/PCA clusters to spot duplicates, outliers, and label noise.	텍스트, 표 또는 이미지를 대화형 3D UMAP/PCA 클러스터에 임베딩해 중복, 이상치 및 레이블 노이즈를 파악합니다.
 Embedding spaces · RMSNorm · Steering	임베딩 공간 · RMSNorm · 스티어링
-Enable developer mode once; ModelDive forwards adb automatically — open http://localhost:47801 in the headset.	개발자 모드를 한 번만 켜면 ModelDive가 adb를 자동 전달합니다 — 헤드셋에서 http://localhost:47801을 여세요.
 End-to-End Training Pipeline	엔드투엔드 학습 파이프라인
 Entry	항목
 Estimate RAM/VRAM fit across target devices and generate ready-to-run local server, Docker, or edge deployment recipes.	대상 기기의 RAM/VRAM 적합성을 추정하고 즉시 실행 가능한 로컬 서버, Docker 또는 엣지 배포 레시피를 생성합니다.
@@ -11239,7 +11246,6 @@ W·x + s·B·A·x	W·x + s·B·A·x
 X-Ray / Cryo-EM	X-Ray / Cryo-EM
 Zero-RAM Streaming File Pipeline	제로-RAM 스트리밍 파일 파이프라인
 Zero-calibration bitsandbytes	무보정 bitsandbytes
-Zero-latency USB cable mode (Quest & Android XR)	초저지연 USB 케이블 모드 (Quest 및 Android XR)
 e.g. 2G or 4G	예: 2G 또는 4G
 model folder or empty = auto	모델 폴더 또는 비워 두기 = 자동
 needs language model	언어 모델 필요

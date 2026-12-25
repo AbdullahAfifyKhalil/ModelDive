@@ -3133,6 +3133,12 @@ remove	हटाएँ
 Write edited copy	बदली गई प्रति लिखें
 Models	मॉडल
 AI models	एआई मॉडल
+Headset and computer on the same network: scan the QR code or open the link, then type the code. No cable, nothing to install.	हेडसेट और कंप्यूटर एक ही नेटवर्क पर: QR कोड स्कैन करें या लिंक खोलें, फिर कोड लिखें। न केबल, न कुछ इंस्टॉल।
+Wi-Fi: the easiest way	Wi-Fi: सबसे आसान तरीका
+Easiest	सबसे आसान
+Or with a USB cable: turn on the headset's developer mode once, then open http://localhost:47801 in it.	या USB केबल से: हेडसेट का डेवलपर मोड एक बार चालू करें, फिर उसमें http://localhost:47801 खोलें।
+Click Turn on above to start a local encrypted WebXR room on your Wi-Fi.	अपने Wi-Fi पर स्थानीय एन्क्रिप्टेड WebXR रूम शुरू करने के लिए ऊपर चालू करें दबाएँ।
+Turn on with Wi-Fi	Wi-Fi से चालू करें
 Another ModelDive is already using the headset port {}. Close it (a window or a terminal), then turn headset mode on again.	एक और ModelDive पहले से हेडसेट पोर्ट {} का उपयोग कर रहा है। उसे (विंडो या टर्मिनल) बंद करें, फिर हेडसेट मोड दोबारा चालू करें।
 path:weight, path:weight	पथ:भार, पथ:भार
 Base	आधार
@@ -3976,6 +3982,9 @@ Turn headset mode on or off	हेडसेट मोड चालू या ब
 Type the 6-digit code shown in ModelDive (Headset view), or scan its QR code.	ModelDive (हेडसेट व्यू) में दिखाया गया 6-अंकों का कोड टाइप करें, या उसका QR कोड स्कैन करें।
 USB cable	USB केबल
 USB: the cable needs Google's Android platform tools; without them, use the Wi-Fi link or the QR code	USB: केबल को Google के Android platform tools चाहिए; उनके बिना Wi-Fi लिंक या QR कोड का उपयोग करें
+Download it from the page that opened; ModelDive finds it in Downloads and sets it up by itself.	खुले हुए पेज से इसे डाउनलोड करें; ModelDive इसे डाउनलोड फ़ोल्डर में ढूँढकर खुद सेट कर देगा।
+The downloaded tool is not Google's or does not run, so it was not used. Download it again from Google's page.	डाउनलोड किया गया टूल Google का नहीं है या चलता नहीं, इसलिए उपयोग नहीं हुआ। Google के पेज से फिर डाउनलोड करें।
+Get the cable tool	केबल टूल पाएँ
 USB: no headset plugged in (or developer mode is off)	USB: कोई हेडसेट नहीं लगा (या डेवलपर मोड बंद है)
 USB: {} — put on the headset and allow USB debugging	USB: {} — हेडसेट पहनें और USB डीबगिंग की अनुमति दें
 USB: {} — ready, open {} in the headset	USB: {} — तैयार, हेडसेट में {} खोलें
@@ -10445,7 +10454,6 @@ Click Browse… to pick a local JSONL file (chat, Alpaca, or preference pairs).	
 Click Open Model… on the left or grab a model from Model Zoo.	बाईं ओर मॉडल खोलें… पर क्लिक करें या Model Zoo से कोई मॉडल लें।
 Click Recommend Best Design above to auto-size layers, width, heads, and learning rate for your hardware budget.	अपने हार्डवेयर बजट के अनुसार लेयर्स, चौड़ाई, हेड्स और लर्निंग रेट स्वतः सेट करने के लिए ऊपर 'सर्वश्रेष्ठ डिज़ाइन सुझाएं' पर क्लिक करें।
 Click Refresh below to re-probe GPUs	GPUs पुनः जांचने के लिए नीचे रिफ़्रेश पर क्लिक करें
-Click Turn on above to start a local encrypted WebXR room on Wi-Fi and USB.	Wi-Fi और USB पर स्थानीय एन्क्रिप्टेड WebXR रूम शुरू करने के लिए ऊपर 'चालू करें' पर क्लिक करें।
 Click any dataset to stream its first rows live from Hugging Face. Licences and sizes are indicative.	Hugging Face से इसकी पहली पंक्तियां लाइव स्ट्रीम करने के लिए किसी भी डेटासेट पर क्लिक करें। लाइसेंस और आकार सांकेतिक हैं।
 Click any deck, head, or neuron right inside the scene	सीन के भीतर सीधे किसी भी डेक, हेड या न्यूरॉन पर क्लिक करें
 Click any head to knock it out or inspect full weights	किसी भी हेड को बंद करने या पूर्ण वेट्स देखने के लिए उस पर क्लिक करें
@@ -10547,7 +10555,6 @@ Edits, layout switches, settings changes, and recipe steps are recorded here for
 Elevated	उच्च
 Embed text, tables, or images into interactive 3-D UMAP/PCA clusters to spot duplicates, outliers, and label noise.	डुप्लिकेट, आउटलायर और लेबल शोर पहचानने के लिए टेक्स्ट, टेबल या छवियों को इंटरैक्टिव 3-D UMAP/PCA क्लस्टर्स में एम्बेड करें।
 Embedding spaces · RMSNorm · Steering	एम्बेडिंग स्पेस · RMSNorm · स्टीयरिंग
-Enable developer mode once; ModelDive forwards adb automatically — open http://localhost:47801 in the headset.	एक बार डेवलपर मोड सक्षम करें; ModelDive स्वतः adb फ़ॉरवर्ड करता है — हेडसेट में http://localhost:47801 खोलें।
 End-to-End Training Pipeline	एंड-टू-एंड ट्रेनिंग पाइपलाइन
 Entry	प्रविष्टि
 Estimate RAM/VRAM fit across target devices and generate ready-to-run local server, Docker, or edge deployment recipes.	लक्षित उपकरणों पर RAM/VRAM फ़िट का अनुमान लगाएं और चलाने के लिए तैयार स्थानीय सर्वर, Docker या एज परिनियोजन रेसिपी बनाएं।
@@ -11239,7 +11246,6 @@ W·x + s·B·A·x	W·x + s·B·A·x
 X-Ray / Cryo-EM	X-Ray / Cryo-EM
 Zero-RAM Streaming File Pipeline	शून्य-RAM स्ट्रीमिंग फ़ाइल पाइपलाइन
 Zero-calibration bitsandbytes	शून्य-कैलिब्रेशन bitsandbytes
-Zero-latency USB cable mode (Quest & Android XR)	शून्य-लेटेंसी USB केबल मोड (Quest और Android XR)
 e.g. 2G or 4G	जैसे 2G या 4G
 model folder or empty = auto	मॉडल फ़ोल्डर या खाली = ऑटो
 needs language model	लैंग्वेज मॉडल आवश्यक है

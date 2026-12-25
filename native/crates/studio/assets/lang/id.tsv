@@ -3133,6 +3133,12 @@ remove	buang
 Write edited copy	Tulis salinan yang disunting
 Models	Model
 AI models	Model AI
+Headset and computer on the same network: scan the QR code or open the link, then type the code. No cable, nothing to install.	Headset dan komputer di jaringan yang sama: pindai kode QR atau buka tautan, lalu ketik kodenya. Tanpa kabel, tanpa instalasi.
+Wi-Fi: the easiest way	Wi-Fi: cara termudah
+Easiest	Termudah
+Or with a USB cable: turn on the headset's developer mode once, then open http://localhost:47801 in it.	Atau dengan kabel USB: nyalakan mode pengembang headset sekali, lalu buka http://localhost:47801 di dalamnya.
+Click Turn on above to start a local encrypted WebXR room on your Wi-Fi.	Klik Nyalakan di atas untuk memulai ruang WebXR lokal terenkripsi di Wi-Fi Anda.
+Turn on with Wi-Fi	Nyalakan lewat Wi-Fi
 Another ModelDive is already using the headset port {}. Close it (a window or a terminal), then turn headset mode on again.	ModelDive lain sudah memakai port headset {}. Tutup (jendela atau terminal), lalu nyalakan lagi mode headset.
 path:weight, path:weight	jalur:bobot, jalur:bobot
 Base	Dasar
@@ -3976,6 +3982,9 @@ Turn headset mode on or off	Nyalakan atau matikan mode headset
 Type the 6-digit code shown in ModelDive (Headset view), or scan its QR code.	Ketik kode 6 digit yang ditampilkan di ModelDive (tampilan Headset), atau pindai kode QR-nya.
 USB cable	Kabel USB
 USB: the cable needs Google's Android platform tools; without them, use the Wi-Fi link or the QR code	USB: kabel memerlukan Android platform tools dari Google; tanpanya, pakai tautan Wi-Fi atau kode QR
+Download it from the page that opened; ModelDive finds it in Downloads and sets it up by itself.	Unduh dari halaman yang terbuka; ModelDive menemukannya di Unduhan dan menyiapkannya sendiri.
+The downloaded tool is not Google's or does not run, so it was not used. Download it again from Google's page.	Alat yang diunduh bukan milik Google atau tidak berjalan, jadi tidak dipakai. Unduh lagi dari halaman Google.
+Get the cable tool	Dapatkan alat kabel
 USB: no headset plugged in (or developer mode is off)	USB: tidak ada headset yang tercolok (atau mode pengembang mati)
 USB: {} — put on the headset and allow USB debugging	USB: {} — pakai headset dan izinkan debugging USB
 USB: {} — ready, open {} in the headset	USB: {} — siap, buka {} di headset
@@ -10445,7 +10454,6 @@ Click Browse… to pick a local JSONL file (chat, Alpaca, or preference pairs).	
 Click Open Model… on the left or grab a model from Model Zoo.	Klik Buka Model… di kiri atau ambil model dari Model Zoo.
 Click Recommend Best Design above to auto-size layers, width, heads, and learning rate for your hardware budget.	Klik Rekomendasikan Desain Terbaik di atas untuk mengukur otomatis layer, lebar, head, dan learning rate sesuai anggaran perangkat keras Anda.
 Click Refresh below to re-probe GPUs	Klik Muat Ulang di bawah untuk memeriksa ulang GPU
-Click Turn on above to start a local encrypted WebXR room on Wi-Fi and USB.	Klik Aktifkan di atas untuk memulai ruang WebXR terenkripsi lokal melalui Wi-Fi dan USB.
 Click any dataset to stream its first rows live from Hugging Face. Licences and sizes are indicative.	Klik dataset apa saja untuk melakukan streaming baris pertamanya langsung dari Hugging Face. Lisensi dan ukuran bersifat indikatif.
 Click any deck, head, or neuron right inside the scene	Klik dek, head, atau neuron apa saja langsung di dalam adegan
 Click any head to knock it out or inspect full weights	Klik head mana saja untuk menonaktifkannya atau memeriksa bobot lengkap
@@ -10547,7 +10555,6 @@ Edits, layout switches, settings changes, and recipe steps are recorded here for
 Elevated	Meningkat
 Embed text, tables, or images into interactive 3-D UMAP/PCA clusters to spot duplicates, outliers, and label noise.	Sematkan teks, tabel, atau gambar ke klaster UMAP/PCA 3-D interaktif untuk melihat duplikat, outlier, dan derau label.
 Embedding spaces · RMSNorm · Steering	Ruang embedding · RMSNorm · Pengarahan
-Enable developer mode once; ModelDive forwards adb automatically — open http://localhost:47801 in the headset.	Aktifkan mode pengembang sekali; ModelDive meneruskan adb secara otomatis — buka http://localhost:47801 di headset.
 End-to-End Training Pipeline	Pipeline Pelatihan End-to-End
 Entry	Entri
 Estimate RAM/VRAM fit across target devices and generate ready-to-run local server, Docker, or edge deployment recipes.	Estimasi kecocokan RAM/VRAM di perangkat target dan hasilkan resep server lokal, Docker, atau deployment edge siap pakai.
@@ -11239,7 +11246,6 @@ W·x + s·B·A·x	W·x + s·B·A·x
 X-Ray / Cryo-EM	Sinar-X / Cryo-EM
 Zero-RAM Streaming File Pipeline	Pipeline File Streaming Nol-RAM
 Zero-calibration bitsandbytes	Bitsandbytes tanpa kalibrasi
-Zero-latency USB cable mode (Quest & Android XR)	Mode kabel USB latensi-nol (Quest & Android XR)
 e.g. 2G or 4G	mis. 2G atau 4G
 model folder or empty = auto	folder model atau kosong = otomatis
 needs language model	perlu model bahasa

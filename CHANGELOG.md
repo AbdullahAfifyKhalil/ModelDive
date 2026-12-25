@@ -7,12 +7,15 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.13] - 2026-12-25
+
 ### Headset
 
 - **A shelf of AI models you can read at a glance**: one card for each, with a small moving picture of what that kind of model does (words chosen one by one, a window sliding over a digit, attention between words…), on a larger panel at eye height.
 - **Home from any menu**: the way back to the doors is the first button of every menu, not only of the desk below it.
 - **Entering VR always works**: a session left open by a start that failed half way, or by a second press, is closed first instead of refusing every later start.
-- **No terminal needed**: without Google's platform tools for the cable, the Headset page points to the Wi-Fi link and the QR code, and the Linux install steps are clicks instead of commands.
+- **Wi-Fi first**: the Headset page opens with one large button, Turn on with Wi-Fi: a press shows the QR code and the number at once (no cable, nothing to install); the cable is the second choice.
+- **No terminal needed**: for the USB cable, a button opens Google's page for its free tool; once it is downloaded, ModelDive finds it in Downloads, checks Google's signature (macOS) and sets it up by itself, with no restart. The Linux install steps are clicks instead of commands.
 - **A port in use says why**: when a second ModelDive holds the headset port, the message says to close it.
 - **A controller you put down gets out of the way**: the headset goes on guessing a place for it, often beside your face; it and its beam are now hidden until you touch it or it is seen again.
 - **New doors**: Models is a mind, half folded cortex and half a network with signals running through it; the algorithm's values stand in a circle; and every figure stands on its own stand, all on one axis with the circle on the floor.

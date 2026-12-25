@@ -3133,6 +3133,12 @@ remove	usuń
 Write edited copy	Zapisz edytowaną kopię
 Models	Modele
 AI models	Modele AI
+Headset and computer on the same network: scan the QR code or open the link, then type the code. No cable, nothing to install.	Gogle i komputer w tej samej sieci: zeskanuj kod QR lub otwórz link, a potem wpisz kod. Bez kabla i bez instalacji.
+Wi-Fi: the easiest way	Wi-Fi: najłatwiejszy sposób
+Easiest	Najłatwiej
+Or with a USB cable: turn on the headset's developer mode once, then open http://localhost:47801 in it.	Albo kablem USB: włącz raz tryb programisty w goglach, a potem otwórz w nich http://localhost:47801.
+Click Turn on above to start a local encrypted WebXR room on your Wi-Fi.	Kliknij Włącz powyżej, aby uruchomić lokalny, szyfrowany pokój WebXR w swojej sieci Wi-Fi.
+Turn on with Wi-Fi	Włącz przez Wi-Fi
 Another ModelDive is already using the headset port {}. Close it (a window or a terminal), then turn headset mode on again.	Inny ModelDive używa już portu gogli {}. Zamknij go (okno lub terminal), a potem ponownie włącz tryb gogli.
 path:weight, path:weight	ścieżka:waga, ścieżka:waga
 Base	Baza
@@ -3976,6 +3982,9 @@ Turn headset mode on or off	Włącz lub wyłącz tryb gogli
 Type the 6-digit code shown in ModelDive (Headset view), or scan its QR code.	Wpisz 6-cyfrowy kod pokazany w ModelDive (widok Gogle) lub zeskanuj jego kod QR.
 USB cable	Kabel USB
 USB: the cable needs Google's Android platform tools; without them, use the Wi-Fi link or the QR code	USB: kabel wymaga narzędzi Android platform tools od Google; bez nich użyj łącza Wi-Fi lub kodu QR
+Download it from the page that opened; ModelDive finds it in Downloads and sets it up by itself.	Pobierz je z otwartej strony; ModelDive znajdzie je w Pobranych i samo skonfiguruje.
+The downloaded tool is not Google's or does not run, so it was not used. Download it again from Google's page.	Pobrane narzędzie nie pochodzi od Google lub nie działa, więc nie zostało użyte. Pobierz je ponownie ze strony Google.
+Get the cable tool	Pobierz narzędzie do kabla
 USB: no headset plugged in (or developer mode is off)	USB: brak podłączonych gogli (lub tryb dewelopera jest wyłączony)
 USB: {} — put on the headset and allow USB debugging	USB: {} — załóż gogle i zezwól na debugowanie USB
 USB: {} — ready, open {} in the headset	USB: {} — gotowe, otwórz {} w goglach
@@ -10445,7 +10454,6 @@ Click Browse… to pick a local JSONL file (chat, Alpaca, or preference pairs).	
 Click Open Model… on the left or grab a model from Model Zoo.	Kliknij Otwórz model… po lewej lub pobierz model z Model Zoo.
 Click Recommend Best Design above to auto-size layers, width, heads, and learning rate for your hardware budget.	Kliknij Zalecany projekt powyżej, aby automatycznie dobrać warstwy, szerokość, głowice i współczynnik uczenia do budżetu sprzętowego.
 Click Refresh below to re-probe GPUs	Kliknij Odśwież poniżej, aby ponownie wykryć GPU
-Click Turn on above to start a local encrypted WebXR room on Wi-Fi and USB.	Kliknij Włącz powyżej, aby uruchomić lokalny szyfrowany pokój WebXR przez Wi-Fi i USB.
 Click any dataset to stream its first rows live from Hugging Face. Licences and sizes are indicative.	Kliknij dowolny zbiór danych, aby strumieniować jego pierwsze wiersze z Hugging Face. Licencje i rozmiary są orientacyjne.
 Click any deck, head, or neuron right inside the scene	Kliknij dowolną warstwę, głowicę lub neuron bezpośrednio na scenie
 Click any head to knock it out or inspect full weights	Kliknij dowolną głowicę, aby ją wyłączyć lub sprawdzić pełne wagi
@@ -10547,7 +10555,6 @@ Edits, layout switches, settings changes, and recipe steps are recorded here for
 Elevated	Podwyższone
 Embed text, tables, or images into interactive 3-D UMAP/PCA clusters to spot duplicates, outliers, and label noise.	Osadzaj tekst, tabele lub obrazy w interaktywnych klastrach UMAP/PCA 3D, aby wykrywać duplikaty, wartości odstające i szum etykiet.
 Embedding spaces · RMSNorm · Steering	Przestrzenie osadzeń · RMSNorm · Sterowanie
-Enable developer mode once; ModelDive forwards adb automatically — open http://localhost:47801 in the headset.	Włącz raz tryb deweloperski; ModelDive przekieruje adb automatycznie — otwórz http://localhost:47801 w goglach.
 End-to-End Training Pipeline	Kompletny potok treningowy
 Entry	Wpis
 Estimate RAM/VRAM fit across target devices and generate ready-to-run local server, Docker, or edge deployment recipes.	Oszacuj dopasowanie RAM/VRAM na urządzeniach docelowych i wygeneruj gotowe przepisy dla serwera lokalnego, Dockera lub edge.
@@ -11239,7 +11246,6 @@ W·x + s·B·A·x	W·x + s·B·A·x
 X-Ray / Cryo-EM	Rentgenografia / Cryo-EM
 Zero-RAM Streaming File Pipeline	Bezramowy strumieniowy potok plików
 Zero-calibration bitsandbytes	Bezkalibracyjne bitsandbytes
-Zero-latency USB cable mode (Quest & Android XR)	Tryb kabla USB bez opóźnień (Quest i Android XR)
 e.g. 2G or 4G	np. 2G lub 4G
 model folder or empty = auto	folder modelu lub puste = auto
 needs language model	wymaga modelu językowego

@@ -6,7 +6,7 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.6.0.schema.json
 
 PackageIdentifier: Afify.ModelDive
-PackageVersion: 0.3.12
+PackageVersion: 0.3.13
 PackageLocale: en-US
 Publisher: Afify
 PublisherUrl: https://github.com/AbdullahAfifyKhalil/ModelDive
@@ -32,6 +32,6 @@ Tags:
   - onnx
   - machine-learning
   - bioinformatics
-ReleaseNotesUrl: https://github.com/AbdullahAfifyKhalil/ModelDive/releases/tag/v0.3.12
+ReleaseNotesUrl: https://github.com/AbdullahAfifyKhalil/ModelDive/releases/tag/v0.3.13
 ManifestType: defaultLocale
 ManifestVersion: 1.6.0

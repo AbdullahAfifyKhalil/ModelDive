@@ -3133,6 +3133,12 @@ remove	削除
 Write edited copy	編集したコピーを書き込む
 Models	モデル
 AI models	AIモデル
+Headset and computer on the same network: scan the QR code or open the link, then type the code. No cable, nothing to install.	ヘッドセットとコンピューターを同じネットワークに。QR コードを読み取るかリンクを開き、コードを入力します。ケーブルもインストールも不要です。
+Wi-Fi: the easiest way	Wi-Fi：いちばん簡単な方法
+Easiest	いちばん簡単
+Or with a USB cable: turn on the headset's developer mode once, then open http://localhost:47801 in it.	USB ケーブルの場合：ヘッドセットの開発者モードを一度オンにし、ヘッドセットで http://localhost:47801 を開きます。
+Click Turn on above to start a local encrypted WebXR room on your Wi-Fi.	上の「オンにする」をクリックすると、お使いの Wi-Fi で暗号化されたローカル WebXR ルームが始まります。
+Turn on with Wi-Fi	Wi-Fi でオンにする
 Another ModelDive is already using the headset port {}. Close it (a window or a terminal), then turn headset mode on again.	別の ModelDive がヘッドセット用ポート {} を使用中です。それ（ウィンドウまたはターミナル）を閉じてから、ヘッドセットモードをもう一度オンにしてください。
 path:weight, path:weight	パス:重み, パス:重み
 Base	ベース
@@ -3976,6 +3982,9 @@ Turn headset mode on or off	ヘッドセットモードのオン/オフ
 Type the 6-digit code shown in ModelDive (Headset view), or scan its QR code.	ModelDive（ヘッドセット表示）に表示された 6 桁のコードを入力するか、その QR コードをスキャンしてください。
 USB cable	USB ケーブル
 USB: the cable needs Google's Android platform tools; without them, use the Wi-Fi link or the QR code	USB：ケーブルには Google の Android platform tools が必要です。ない場合は Wi-Fi リンクか QR コードを使ってください
+Download it from the page that opened; ModelDive finds it in Downloads and sets it up by itself.	開いたページからダウンロードしてください。ModelDive がダウンロードフォルダで見つけて自動で設定します。
+The downloaded tool is not Google's or does not run, so it was not used. Download it again from Google's page.	ダウンロードしたツールは Google のものではないか、動作しないため使用しませんでした。Google のページからもう一度ダウンロードしてください。
+Get the cable tool	ケーブル用ツールを入手
 USB: no headset plugged in (or developer mode is off)	USB：ヘッドセットが接続されていません（または開発者モードがオフです）
 USB: {} — put on the headset and allow USB debugging	USB：{} — ヘッドセットを装着して USB デバッグを許可してください
 USB: {} — ready, open {} in the headset	USB：{} — 準備完了、ヘッドセットで {} を開いてください
@@ -10445,7 +10454,6 @@ Click Browse… to pick a local JSONL file (chat, Alpaca, or preference pairs).	
 Click Open Model… on the left or grab a model from Model Zoo.	左側の「モデルを開く…」をクリックするか、Model Zoo からモデルを取得してください。
 Click Recommend Best Design above to auto-size layers, width, heads, and learning rate for your hardware budget.	上の「最適設計を推奨」をクリックすると、ハードウェア予算に合わせてレイヤー数、幅、ヘッド数、学習率を自動サイジングします。
 Click Refresh below to re-probe GPUs	下の「更新」をクリックして GPU を再検出
-Click Turn on above to start a local encrypted WebXR room on Wi-Fi and USB.	上の「オンにする」をクリックして Wi-Fi / USB 上にローカル暗号化 WebXR ルームを開始します。
 Click any dataset to stream its first rows live from Hugging Face. Licences and sizes are indicative.	データセットをクリックすると Hugging Face から先頭行をライブストリーミングします。ライセンスとサイズは目安です。
 Click any deck, head, or neuron right inside the scene	シーン内のデッキ、ヘッド、ニューロンを直接クリック
 Click any head to knock it out or inspect full weights	ヘッドをクリックしてノックアウトまたは全重みを検査
@@ -10547,7 +10555,6 @@ Edits, layout switches, settings changes, and recipe steps are recorded here for
 Elevated	高負荷
 Embed text, tables, or images into interactive 3-D UMAP/PCA clusters to spot duplicates, outliers, and label noise.	テキスト、表、画像を対話的な 3D UMAP/PCA クラスタに埋め込み、重複・外れ値・ラベルノイズを特定します。
 Embedding spaces · RMSNorm · Steering	埋め込み空間 · RMSNorm · ステアリング
-Enable developer mode once; ModelDive forwards adb automatically — open http://localhost:47801 in the headset.	一度だけ開発者モードを有効にすれば、ModelDive が自動で adb を転送します — ヘッドセットで http://localhost:47801 を開いてください。
 End-to-End Training Pipeline	エンドツーエンド学習パイプライン
 Entry	エントリ
 Estimate RAM/VRAM fit across target devices and generate ready-to-run local server, Docker, or edge deployment recipes.	対象デバイスでの RAM/VRAM 適合性を見積もり、すぐ実行可能なローカルサーバ・Docker・エッジデプロイ用レシピを生成します。
@@ -11239,7 +11246,6 @@ W·x + s·B·A·x	W·x + s·B·A·x
 X-Ray / Cryo-EM	X線 / クライオ電顕 (Cryo-EM)
 Zero-RAM Streaming File Pipeline	ゼロ RAM ストリーミングファイルパイプライン
 Zero-calibration bitsandbytes	ゼロキャリブレーション bitsandbytes
-Zero-latency USB cable mode (Quest & Android XR)	低遅延 USB ケーブルモード (Quest & Android XR)
 e.g. 2G or 4G	例: 2G または 4G
 model folder or empty = auto	モデルフォルダ（空欄 = 自動）
 needs language model	言語モデルが必要

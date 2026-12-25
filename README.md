@@ -86,7 +86,7 @@ ModelDive isn't a static weight viewer — **every major workflow runs live, str
 | :--- | :--- |
 | **Live LLM Galaxy & 6-Panel Telemetry** | Watch tokens emerge across a live 3-D probability galaxy alongside real-time entropy $H(p)$, top-$k$ probability bars, layer-by-layer Logit Lens, attention arcs, residual-stream norms, and KV-cache growth. |
 | **Live Multimodal & Per-Family Runners** | Dedicated live visualisers for **Diffusion & Rectified-Flow** (SD 1.x / 2.x / XL / SD3 / Flux step-by-step latents, TAESD previews & cross-attention), **VLMs** (image tiles → connector → answer look-back arcs), **Speech & MusicGen** (CTC strips, delay staircases & live decoded audio), **Mamba / RWKV** ($O(1)$ state conveyor), **CNNs / Trees / SVMs**, **GNNs** (message passing), **RL Policies** (live Gymnasium episodes), **Time-Series** (quantile fans), **GANs/Flows**, and **Recommenders**. |
-| **Live 3-D World & WebXR VR/AR** | Step inside a running model in first person (native Metal 3-D or local Quest WebXR VR/AR). Drag **Temperature / Top-k / Top-p** to reshape the sampler landscape in real time (60–120 fps measured on Apple Silicon), grab **3-D steering vectors** to intervene live, or walk through multi-model halls and saved AR rooms. |
+| **Live 3-D World & WebXR VR/AR** | Step inside a running model in first person (native Metal 3-D or local Quest WebXR VR/AR). Drag **Temperature / Top-k / Top-p** to reshape the sampler landscape in real time (60–120 fps measured on Apple Silicon), grab **3-D steering vectors** to intervene live, or put on a headset and walk through four worlds: AI models, algorithms, datasets and biology. |
 | **Live Typeset LaTeX Math & Physics Lab** | Watch real tensor values flow through typeset equations on every token and training step, scrub AdamW gradient descent with morphing heatmaps, tweak individual weights or LoRA deltas live, and inspect live PDE residuals. |
 | **Live 3-D Datasets, Training & Agent Lab** | Stream rows into GPU-instanced **3-D UMAP/t-SNE point clouds**, track live **3-D loss landscapes** during LoRA / QLoRA / DPO fine-tuning, and watch animated **Agent Lab** node wires light up with live token usage, cache hits, and cost curves. |
 | **Live CellGemma (Single-Cell Perturbation)** | Dedicated live visualiser for **Google DeepMind CellGemma (`google/cellgemma-e4b`)**: choose Cellular Context (`Clinical TME` / `Primary Cells` / `Cell Lines`) and Perturbation (`Chemical` / `Cytokines` / `Clinical` / `Genetic`), watch animated fibers pulse through the **CellGemma** orb as Stage 1 `+GENE` / `−GENE` residual tokens stream, and inspect quantitative **Diff. Expression**, **Perturbation Effects**, **Obs. vs. Pred.** ($r / R^2$, driven by a Stage 2 `ExpressionDecoder` or observed `.h5ad` baseline), and 3-D WebXR gene constellations. |
@@ -104,7 +104,7 @@ CI tests every change on Linux and compiles it for macOS and Windows; pull reque
 | **Windows 11** | Physical Intel Core i5-1334U + Iris Xe + Win32/DirectWrite (60 FPS, 39 MB RSS) + live UI Automation tree | Tested by hand |
 | **Linux Desktop** | Physical Ubuntu 24.04.1 LTS + Native Wayland (78 ms first frame) + X11 + live AT-SPI2 | Tested by hand |
 | **NVIDIA CUDA** | Real NVIDIA Tesla T4 (15 GB VRAM, CUDA 13) + `CUDA cuBLAS + AVX2/FMA` + persistent VRAM `ResidentBuf` + LAPACK `dsyevd_` | Tested by hand |
-| **Meta Quest 3S (VR/AR)** | Physical Meta Quest 3S (Meta Quest Browser WebXR over local HTTPS + keypad pairing with a 6-digit code & live 3-D sync) | Tested by hand; other WebXR headsets use the same standard page but have not been tried |
+| **Meta Quest 3S (VR/AR)** | Physical Meta Quest 3S (Meta Quest Browser WebXR over local HTTPS + keypad pairing with a 6-digit code & live 3-D sync) | Tested by hand during development; other WebXR headsets use the same standard page but have not been tried |
 
 ---
 
@@ -159,7 +159,18 @@ Step physically inside a running neural network on desktop (Metal 3-D) or stream
 
 - **3-D World (`WASD` + Mouse)** — Walk a live prompt through **Tokenization → Embeddings → Layer Tower → Logit Space → Sampler Landscape → Weight Rooms → Training Wing → Datasets Cloud → Algorithms → Agent-Lab Networks**. Drag **Temperature / Top-k / Top-p** to deform the sampler terrain live, or grab **3-D steering vectors** to intervene and re-run on the spot.
 - **Model MRI** — Slice through multi-gigabyte weight matrices layer-by-layer in 3-D and export smooth camera-flight recordings.
-- **Headset (WebXR) Mode** — Stream interactive 3-D model worlds, protein structures, and CellGemma gene constellations directly to Quest and WebXR-compatible headsets via ModelDive's built-in local server.
+- **Headset (WebXR) Mode** — Press **Turn on with Wi-Fi**, scan the QR code or open the link in the headset's browser, type the six digits, and enter VR or passthrough AR. Nothing to install on the headset, and no terminal. The models run on your computer and stream to the headset.
+  - **Four worlds behind four doors**: AI models, algorithms, datasets and biology, with Home in every menu.
+  - **AI models as a shelf of moving pictures**: each card shows what that kind of model does. Nine small trained models come with the app, beside the ones you open.
+  - **Networks that run in front of you**: every layer is built from its real numbers, and the signal walks through it step by step.
+  - **Hands or controllers**: come closer, turn, resize, pick parts up, go inside and **Dive** through the model; one controller alone does everything.
+  - **USB cable (optional)**: a button opens Google's page for its free tool, and ModelDive sets it up once it is downloaded.
+
+| The hall: four worlds | The shelf of AI models |
+| :---: | :---: |
+| ![VR hall with four doors](docs/screenshots/vr_hall.jpg) | ![VR shelf of AI models](docs/screenshots/vr_models.jpg) |
+
+*The headset page, rendered in the WebXR simulator.*
 
 ---
 

@@ -3133,6 +3133,12 @@ remove	הסר
 Write edited copy	כתוב עותק ערוך
 Models	מודלים
 AI models	מודלי AI
+Headset and computer on the same network: scan the QR code or open the link, then type the code. No cable, nothing to install.	הקסדה והמחשב באותה רשת: סרקו את קוד ה-QR או פתחו את הקישור, ואז הקלידו את הקוד. בלי כבל ובלי התקנה.
+Wi-Fi: the easiest way	Wi-Fi: הדרך הקלה ביותר
+Easiest	הכי קל
+Or with a USB cable: turn on the headset's developer mode once, then open http://localhost:47801 in it.	או בכבל USB: הפעילו פעם אחת את מצב המפתחים של הקסדה, ואז פתחו בה http://localhost:47801.
+Click Turn on above to start a local encrypted WebXR room on your Wi-Fi.	לחצו על הפעלה למעלה כדי לפתוח חדר WebXR מקומי ומוצפן ברשת ה-Wi-Fi שלכם.
+Turn on with Wi-Fi	הפעלה ב-Wi-Fi
 Another ModelDive is already using the headset port {}. Close it (a window or a terminal), then turn headset mode on again.	עותק אחר של ModelDive כבר משתמש ביציאת הקסדה {}. סגרו אותו (חלון או מסוף) והפעילו שוב את מצב הקסדה.
 path:weight, path:weight	נתיב:משקל, נתיב:משקל
 Base	בסיס
@@ -3976,6 +3982,9 @@ Turn headset mode on or off	הפעל או כבה את מצב המשקפיים
 Type the 6-digit code shown in ModelDive (Headset view), or scan its QR code.	הקלד את הקוד בן 6 הספרות שמוצג ב-ModelDive (תצוגת משקפיים), או סרוק את קוד ה-QR שלו.
 USB cable	כבל USB
 USB: the cable needs Google's Android platform tools; without them, use the Wi-Fi link or the QR code	USB: הכבל זקוק ל-Android platform tools של Google; בלעדיהם השתמשו בקישור ה-Wi-Fi או בקוד ה-QR
+Download it from the page that opened; ModelDive finds it in Downloads and sets it up by itself.	הורידו אותו מהדף שנפתח; ModelDive ימצא אותו בתיקיית ההורדות ויגדיר אותו בעצמו.
+The downloaded tool is not Google's or does not run, so it was not used. Download it again from Google's page.	הכלי שהורד אינו של Google או שאינו פועל, ולכן לא נעשה בו שימוש. הורידו אותו שוב מהדף של Google.
+Get the cable tool	קבלת כלי הכבל
 USB: no headset plugged in (or developer mode is off)	USB: אין משקפיים מחוברים (או שמצב מפתח כבוי)
 USB: {} — put on the headset and allow USB debugging	USB: {} — הרכב את המשקפיים ואפשר ניפוי באגים ב-USB
 USB: {} — ready, open {} in the headset	USB: {} — מוכן, פתח את {} במשקפיים
@@ -10445,7 +10454,6 @@ Click Browse… to pick a local JSONL file (chat, Alpaca, or preference pairs).	
 Click Open Model… on the left or grab a model from Model Zoo.	לחץ על «פתח מודל…» משמאל או הורד מודל מ-Model Zoo.
 Click Recommend Best Design above to auto-size layers, width, heads, and learning rate for your hardware budget.	לחץ על «המלץ על תכנון מיטבי» למעלה להתאמה אוטומטית של שכבות, רוחב, ראשים וקצב למידה לתקציב החומרה שלך.
 Click Refresh below to re-probe GPUs	לחץ על «רענן» למטה לסריקה מחדש של כרטיסי GPU
-Click Turn on above to start a local encrypted WebXR room on Wi-Fi and USB.	לחץ על «הפעל» למעלה לפתיחת חדר WebXR מקומי מוצפן דרך Wi-Fi ו-USB.
 Click any dataset to stream its first rows live from Hugging Face. Licences and sizes are indicative.	לחץ על כל מערך נתונים להזרמת שורותיו הראשונות בשידור חי מ-Hugging Face. הרישיונות והגדלים הם להערכה בלבד.
 Click any deck, head, or neuron right inside the scene	לחץ על כל שכבה, ראש או נוירון ישירות בתוך הסצנה
 Click any head to knock it out or inspect full weights	לחץ על כל ראש לנטרולו או לבחינת מלוא המשקלים
@@ -10547,7 +10555,6 @@ Edits, layout switches, settings changes, and recipe steps are recorded here for
 Elevated	מוגבר
 Embed text, tables, or images into interactive 3-D UMAP/PCA clusters to spot duplicates, outliers, and label noise.	שכן טקסט, טבלאות או תמונות באשכולות UMAP/PCA תלת-ממדיים אינטראקטיביים לאיתור כפילויות, חריגים ורעש תיוג.
 Embedding spaces · RMSNorm · Steering	מרחבי שיכון · RMSNorm · הכוונה
-Enable developer mode once; ModelDive forwards adb automatically — open http://localhost:47801 in the headset.	הפעל מצב מפתח פעם אחת; ModelDive מעביר adb אוטומטית — פתח את http://localhost:47801 במשקפיים.
 End-to-End Training Pipeline	צינור אימון מקצה לקצה
 Entry	רשומה
 Estimate RAM/VRAM fit across target devices and generate ready-to-run local server, Docker, or edge deployment recipes.	הערך התאמת RAM/VRAM במכשירי יעד וצור מתכוני פריסה מוכנים להרצה עבור שרת מקומי, Docker או מכשירי קצה.
@@ -11239,7 +11246,6 @@ W·x + s·B·A·x	W·x + s·B·A·x
 X-Ray / Cryo-EM	קרינת X / Cryo-EM
 Zero-RAM Streaming File Pipeline	צינור קבצים בהזרמה ללא צריכת RAM
 Zero-calibration bitsandbytes	bitsandbytes ללא כיול
-Zero-latency USB cable mode (Quest & Android XR)	מצב כבל USB ללא השהיה (Quest ו-Android XR)
 e.g. 2G or 4G	למשל 2G או 4G
 model folder or empty = auto	תיקיית מודל או ריק = אוטומטי
 needs language model	נדרש מודל שפה

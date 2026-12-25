@@ -3133,6 +3133,12 @@ remove	ہٹائیں
 Write edited copy	ترمیم شدہ نقل لکھیں
 Models	ماڈل
 AI models	اے آئی ماڈلز
+Headset and computer on the same network: scan the QR code or open the link, then type the code. No cable, nothing to install.	ہیڈسیٹ اور کمپیوٹر ایک ہی نیٹ ورک پر: QR کوڈ اسکین کریں یا لنک کھولیں، پھر کوڈ لکھیں۔ نہ کیبل، نہ کچھ انسٹال۔
+Wi-Fi: the easiest way	Wi-Fi: سب سے آسان طریقہ
+Easiest	سب سے آسان
+Or with a USB cable: turn on the headset's developer mode once, then open http://localhost:47801 in it.	یا USB کیبل سے: ہیڈسیٹ کا ڈویلپر موڈ ایک بار آن کریں، پھر اس میں http://localhost:47801 کھولیں۔
+Click Turn on above to start a local encrypted WebXR room on your Wi-Fi.	اپنے Wi-Fi پر مقامی خفیہ کردہ WebXR کمرہ شروع کرنے کے لیے اوپر آن کریں دبائیں۔
+Turn on with Wi-Fi	Wi-Fi سے آن کریں
 Another ModelDive is already using the headset port {}. Close it (a window or a terminal), then turn headset mode on again.	ایک اور ModelDive پہلے ہی ہیڈسیٹ پورٹ {} استعمال کر رہا ہے۔ اسے (ونڈو یا ٹرمینل) بند کریں، پھر ہیڈسیٹ موڈ دوبارہ آن کریں۔
 path:weight, path:weight	راستہ:وزن، راستہ:وزن
 Base	بنیاد
@@ -3976,6 +3982,9 @@ Turn headset mode on or off	ہیڈسیٹ موڈ آن یا بند کریں
 Type the 6-digit code shown in ModelDive (Headset view), or scan its QR code.	ModelDive (ہیڈسیٹ منظر) میں دکھایا گیا 6 ہندسوں کا کوڈ ٹائپ کریں، یا اس کا QR کوڈ اسکین کریں۔
 USB cable	USB کیبل
 USB: the cable needs Google's Android platform tools; without them, use the Wi-Fi link or the QR code	USB: کیبل کو Google کے Android platform tools درکار ہیں؛ ان کے بغیر Wi-Fi لنک یا QR کوڈ استعمال کریں
+Download it from the page that opened; ModelDive finds it in Downloads and sets it up by itself.	کھلنے والے صفحے سے اسے ڈاؤن لوڈ کریں؛ ModelDive اسے ڈاؤن لوڈز میں ڈھونڈ کر خود سیٹ کر دے گا۔
+The downloaded tool is not Google's or does not run, so it was not used. Download it again from Google's page.	ڈاؤن لوڈ کیا گیا ٹول Google کا نہیں یا چلتا نہیں، اس لیے استعمال نہیں ہوا۔ Google کے صفحے سے دوبارہ ڈاؤن لوڈ کریں۔
+Get the cable tool	کیبل ٹول حاصل کریں
 USB: no headset plugged in (or developer mode is off)	USB: کوئی ہیڈسیٹ نہیں لگا (یا ڈویلپر موڈ بند ہے)
 USB: {} — put on the headset and allow USB debugging	USB: {} — ہیڈسیٹ پہنیں اور USB ڈیبگنگ کی اجازت دیں
 USB: {} — ready, open {} in the headset	USB: {} — تیار، ہیڈسیٹ میں {} کھولیں
@@ -10445,7 +10454,6 @@ Click Browse… to pick a local JSONL file (chat, Alpaca, or preference pairs).	
 Click Open Model… on the left or grab a model from Model Zoo.	بائیں جانب «ماڈل کھولیں…» پر کلک کریں یا Model Zoo سے ماڈل لیں۔
 Click Recommend Best Design above to auto-size layers, width, heads, and learning rate for your hardware budget.	اپنے ہارڈویئر بجٹ کے مطابق لیئرز، چوڑائی، ہیڈز اور لرننگ ریٹ خودکار طے کرنے کے لیے اوپر «بہترین ڈیزائن تجویز کریں» پر کلک کریں۔
 Click Refresh below to re-probe GPUs	GPUs کی دوبارہ جانچ کے لیے نیچے «ریفریش» پر کلک کریں
-Click Turn on above to start a local encrypted WebXR room on Wi-Fi and USB.	Wi-Fi اور USB پر مقامی خفیہ کردہ WebXR روم شروع کرنے کے لیے اوپر «آن کریں» پر کلک کریں۔
 Click any dataset to stream its first rows live from Hugging Face. Licences and sizes are indicative.	Hugging Face سے پہلی قطاریں لائیو اسٹریم کرنے کے لیے کسی بھی ڈیٹاسیٹ پر کلک کریں۔ لائسنس اور سائز تخمینی ہیں۔
 Click any deck, head, or neuron right inside the scene	منظر کے اندر کسی بھی ڈیک، ہیڈ یا نیورون پر براہِ راست کلک کریں
 Click any head to knock it out or inspect full weights	کسی بھی ہیڈ کو بند کرنے یا مکمل اوزان دیکھنے کے لیے اس پر کلک کریں
@@ -10547,7 +10555,6 @@ Edits, layout switches, settings changes, and recipe steps are recorded here for
 Elevated	بلند
 Embed text, tables, or images into interactive 3-D UMAP/PCA clusters to spot duplicates, outliers, and label noise.	ڈپلیکیٹس، آؤٹ لائرز اور لیبل شور پکڑنے کے لیے متن، جدولوں یا تصاویر کو انٹرایکٹو 3-D UMAP/PCA کلسٹرز میں ایمبیڈ کریں۔
 Embedding spaces · RMSNorm · Steering	ایمبیڈنگ اسپیسز · RMSNorm · Steering
-Enable developer mode once; ModelDive forwards adb automatically — open http://localhost:47801 in the headset.	ایک بار ڈویلپر موڈ فعال کریں؛ ModelDive خودکار adb فارورڈ کرتا ہے — ہیڈسیٹ میں http://localhost:47801 کھولیں۔
 End-to-End Training Pipeline	مکمل تربیتی پائپ لائن
 Entry	اندراج
 Estimate RAM/VRAM fit across target devices and generate ready-to-run local server, Docker, or edge deployment recipes.	ہدف ڈیوائسز پر RAM/VRAM گنجائش کا تخمینہ لگائیں اور چلانے کے لیے تیار لوکل سرور، Docker یا ایج ڈپلائمنٹ تراکیب بنائیں۔
@@ -11239,7 +11246,6 @@ W·x + s·B·A·x	W·x + s·B·A·x
 X-Ray / Cryo-EM	X-Ray / Cryo-EM
 Zero-RAM Streaming File Pipeline	زیرو RAM اسٹریمنگ فائل پائپ لائن
 Zero-calibration bitsandbytes	بغیر کیلیبریشن bitsandbytes
-Zero-latency USB cable mode (Quest & Android XR)	زیرو لیٹنسی USB کیبل موڈ (Quest اور Android XR)
 e.g. 2G or 4G	مثلاً 2G یا 4G
 model folder or empty = auto	ماڈل فولڈر یا خالی = خودکار
 needs language model	لینگویج ماڈل درکار ہے

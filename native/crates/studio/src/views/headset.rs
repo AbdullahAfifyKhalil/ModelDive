@@ -30,11 +30,55 @@ impl Headset {
         self.qr.as_ref().map(|(_, q)| q.clone())
     }
 
+    /// Headset mode off: the way in is the first thing on the page. One press turns it on over
+    /// Wi-Fi, and the QR code and the number take its place.
+    fn wifi_start(&self, ui: &mut Ui, ctx: &mut Ctx, r: Rect, toggle: &mut bool) -> Rect {
+        let t = ui.theme.clone();
+        let text = tr("Headset and computer on the same network: scan the QR code or open the link, then type the code. No cable, nothing to install.");
+        let go = tr("Turn on with Wi-Fi");
+        let gw = (ui.button_width(&go) + 32.0).max(200.0);
+        let side = r.w >= gw + 400.0;
+        let tw = (r.w - 88.0 - if side { gw + 34.0 } else { 14.0 }).max(80.0);
+        let th = ui.text.wrap(&text, tw, 12.5, Font::Regular, ui.canvas.scale).len().max(1) as f32 * 18.0;
+        let head = 56.0 + th;
+        let card = Rect::new(r.x, r.y, r.w, head + if side { 0.0 } else { 58.0 });
+        ui.canvas.fill_round_rect(card, 14.0, t.series.with_alpha(if t.dark { 0.22 } else { 0.10 }));
+        ui.canvas.stroke_round_rect(card, 14.0, 2.0, t.series);
+        let ic = ui.at(card, 18.0, 52.0, card.y + (head - 52.0) * 0.5, 52.0);
+        ui.canvas.fill_round_rect(ic, 13.0, t.series);
+        draw_wifi(ui, ic, Color::WHITE);
+        ui.label(ui.at(card, 88.0, tw, card.y + 14.0, 24.0), &tr("Wi-Fi: the easiest way"), 17.0, Font::Bold, t.ink);
+        ui.paragraph(ui.at(card, 88.0, tw, card.y + 41.0, th), &text, 12.5, Font::Regular, t.ink2);
+        let b = if side { ui.at(card, card.w - gw - 18.0, gw, card.y + (card.h - 46.0) * 0.5, 46.0) } else { Rect::new(card.x + 18.0, card.bottom() - 60.0, card.w - 36.0, 46.0) };
+        if ui.button(b, &go, ButtonKind::Primary) {
+            ctx.xr.settings.lan = true;
+            *toggle = true;
+        }
+        card
+    }
+
     fn copy(&mut self, ui: &mut Ui, r: Rect, what: &str, text: &str) {
         let label = if self.copied.as_ref().is_some_and(|(w, t)| w == what && ui.input.time - t < 1.5) { tr("Copied") } else { tr("Copy") };
         if ui.button(r, &label, ButtonKind::Ghost) {
             ui.state.clipboard_out = Some(text.to_string());
             self.copied = Some((what.to_string(), ui.input.time));
+        }
+    }
+}
+
+/// The Wi-Fi sign: a dot and three arcs over it.
+fn draw_wifi(ui: &mut Ui, r: Rect, c: Color) {
+    let (cx, cy, u) = (r.x + r.w * 0.5, r.y + r.h * 0.74, r.w / 34.0);
+    ui.canvas.fill_circle(cx, cy, 2.4 * u, c);
+    for k in 1..=3 {
+        let rad = (k as f32 * 5.2 + 1.2) * u;
+        let at = |i: i32| {
+            let a = (-135.0 + 90.0 * i as f32 / 10.0).to_radians();
+            (cx + rad * a.cos(), cy + rad * a.sin())
+        };
+        for i in 0..10 {
+            let (p, q) = (at(i), at(i + 1));
+            ui.canvas.line(p.0, p.1, q.0, q.1, (2.4 * u).max(1.2), c);
         }
     }
 }
@@ -181,44 +225,44 @@ impl View for Headset {
         let mut toggle_xr = false;
 
         // Top Tonal Headset Control Strip.
-        let ctrl_r = Rect::new(r.x, r.y, r.w, 50.0);
-        ui.canvas.fill_round_rect(ctrl_r, 10.0, t.surface);
-        if t.high_contrast {
-            ui.canvas.stroke_round_rect(ctrl_r, 10.0, 1.0, if on { t.good.with_alpha(0.55) } else { t.border });
-        }
-        let ch = ctrl_r.pad(14.0, 10.0, 14.0, 10.0);
-        let sw = ui.button_width(&tr("Turn off")).max(ui.button_width(&tr("Turn on"))).max(102.0);
-        if ui.button(ui.at(ch, 0.0, sw, ch.y, 30.0), &if on { tr("Turn off") } else { tr("Turn on") }, if on { ButtonKind::Normal } else { ButtonKind::Primary }) {
-            toggle_xr = true;
-        }
-        let (st_txt, st_col, st_live) = match (&info, &ctx.xr.error) {
-            (_, Some(e)) if on => (format!("⚠ {e}"), t.critical, false),
-            (Some(i), _) => (trf("Live · {} · {} watching", &[&if i.https { tr("HTTPS") } else { tr("HTTP") }, &i.peers.len()]), t.good, true),
-            (None, _) if on => (tr("Starting WebXR server…"), t.muted, false),
-            _ => (tr("Headset mode off · No app install needed"), t.muted, false),
-        };
-        let sp_w = (ui.text_width(&st_txt, 11.5, Font::Medium) + 26.0).min((ch.w - sw - 16.0).max(80.0));
-        let sp_r = ui.at(ch, sw + 12.0, sp_w, ch.y + 3.0, 24.0);
-        ui.canvas.fill_round_rect(sp_r, 12.0, st_col.with_alpha(if t.dark { 0.18 } else { 0.10 }));
-        let dot = ui.at(sp_r, 9.0, 7.0, sp_r.y + 8.5, 7.0);
-        ui.canvas.fill_circle(dot.x + 3.5, dot.y + 3.5, 3.2, if st_live { st_col } else { st_col.with_alpha(0.55) });
-        ui.label(ui.at(sp_r, 20.0, (sp_r.w - 26.0).max(20.0), sp_r.y, sp_r.h), &st_txt, 11.5, Font::Medium, st_col);
-        if let Some(i) = &info {
-            let nw = ui.button_width(&tr("New code")).max(96.0);
-            if ch.w > sw + sp_w + nw + 36.0 {
-                if ui.button(ui.at(ch, ch.w - nw, nw, ch.y + 1.0, 28.0), &tr("New code"), ButtonKind::Ghost) {
-                    ctx.xr.cmds.push(Cmd::NewCode);
-                }
-                let mdns_lbl = if i.mdns.0 { "mDNS active" } else { "mDNS off" };
-                let mw = ui.text_width(mdns_lbl, 11.0, Font::Medium) + 18.0;
-                if ch.w > sw + sp_w + nw + mw + 48.0 {
-                    let mr = ui.at(ch, ch.w - nw - mw - 10.0, mw, ch.y + 3.0, 24.0);
-                    ui.canvas.fill_round_rect(mr, 12.0, t.inset);
-                    ui.label_center(mr, mdns_lbl, 11.0, Font::Medium, if i.mdns.0 { t.ink2 } else { t.muted });
+        let ctrl_r = if on { Rect::new(r.x, r.y, r.w, 50.0) } else { self.wifi_start(ui, ctx, r, &mut toggle_xr) };
+        if on {
+            ui.canvas.fill_round_rect(ctrl_r, 10.0, t.surface);
+            if t.high_contrast {
+                ui.canvas.stroke_round_rect(ctrl_r, 10.0, 1.0, t.good.with_alpha(0.55));
+            }
+            let ch = ctrl_r.pad(14.0, 10.0, 14.0, 10.0);
+            let sw = ui.button_width(&tr("Turn off")).max(102.0);
+            if ui.button(ui.at(ch, 0.0, sw, ch.y, 30.0), &tr("Turn off"), ButtonKind::Normal) {
+                toggle_xr = true;
+            }
+            let (st_txt, st_col, st_live) = match (&info, &ctx.xr.error) {
+                (_, Some(e)) => (format!("⚠ {e}"), t.critical, false),
+                (Some(i), _) => (trf("Live · {} · {} watching", &[&if i.https { tr("HTTPS") } else { tr("HTTP") }, &i.peers.len()]), t.good, true),
+                (None, _) => (tr("Starting WebXR server…"), t.muted, false),
+            };
+            let sp_w = (ui.text_width(&st_txt, 11.5, Font::Medium) + 26.0).min((ch.w - sw - 16.0).max(80.0));
+            let sp_r = ui.at(ch, sw + 12.0, sp_w, ch.y + 3.0, 24.0);
+            ui.canvas.fill_round_rect(sp_r, 12.0, st_col.with_alpha(if t.dark { 0.18 } else { 0.10 }));
+            let dot = ui.at(sp_r, 9.0, 7.0, sp_r.y + 8.5, 7.0);
+            ui.canvas.fill_circle(dot.x + 3.5, dot.y + 3.5, 3.2, if st_live { st_col } else { st_col.with_alpha(0.55) });
+            ui.label(ui.at(sp_r, 20.0, (sp_r.w - 26.0).max(20.0), sp_r.y, sp_r.h), &st_txt, 11.5, Font::Medium, st_col);
+            if let Some(i) = &info {
+                let nw = ui.button_width(&tr("New code")).max(96.0);
+                if ch.w > sw + sp_w + nw + 36.0 {
+                    if ui.button(ui.at(ch, ch.w - nw, nw, ch.y + 1.0, 28.0), &tr("New code"), ButtonKind::Ghost) {
+                        ctx.xr.cmds.push(Cmd::NewCode);
+                    }
+                    let mdns_lbl = if i.mdns.0 { "mDNS active" } else { "mDNS off" };
+                    let mw = ui.text_width(mdns_lbl, 11.0, Font::Medium) + 18.0;
+                    if ch.w > sw + sp_w + nw + mw + 48.0 {
+                        let mr = ui.at(ch, ch.w - nw - mw - 10.0, mw, ch.y + 3.0, 24.0);
+                        ui.canvas.fill_round_rect(mr, 12.0, t.inset);
+                        ui.label_center(mr, mdns_lbl, 11.0, Font::Medium, if i.mdns.0 { t.ink2 } else { t.muted });
+                    }
                 }
             }
         }
-
         let rest_r = Rect::new(r.x, ctrl_r.bottom() + 12.0, r.w, (r.bottom() - ctrl_r.bottom() - 12.0).max(120.0));
         let Some(info) = info else {
             let guide = motion_previews::guide_for("Headset");
@@ -301,12 +345,12 @@ impl View for Headset {
                     }
                 });
 
-                // 3-Step Visual Setup Cards.
                 let mut y = hero.bottom() + 16.0;
+                // 3-Step Visual Setup Cards.
                 ui.label(Rect::new(a.x, y, col_w, 18.0), &tr("How to connect in 3 steps").to_uppercase(), 10.5, Font::Bold, t.muted);
                 y += 22.0;
                 let steps = [
-                    ("1", tr("Turn on headset mode"), tr("Click Turn on above to start a local encrypted WebXR room on Wi-Fi and USB."), t.series),
+                    ("1", tr("Turn on headset mode"), tr("Click Turn on above to start a local encrypted WebXR room on your Wi-Fi."), t.series),
                     ("2", tr("Scan QR or enter 6-digit code"), tr("Open your headset's browser, scan the QR code, or type the short local URL."), t.palette[2]),
                     ("3", tr("Walk, pinch & inspect in 3-D"), tr("Press Enter VR or AR. Trigger/pinch chooses layers & tokens; left stick walks, right turns."), t.good),
                 ];
@@ -332,20 +376,9 @@ impl View for Headset {
                 }
                 y += if cols == 3 { ch_card } else { 3.0 * ch_card + 2.0 * gap } + 12.0;
 
-                // USB Direct Cable Card (Quest & Android XR).
-                let usb_r = Rect::new(a.x, y, col_w, 60.0);
-                ui.canvas.fill_round_rect(usb_r, 10.0, t.chrome);
-                if t.high_contrast {
-                    ui.canvas.stroke_round_rect(usb_r, 10.0, 1.0, t.border);
-                }
-                let uic = ui.at(usb_r, 14.0, 28.0, usb_r.y + 16.0, 28.0);
-                let ucol = t.palette[4];
-                ui.canvas.fill_round_rect(uic, 7.0, ucol.with_alpha(if t.dark { 0.22 } else { 0.12 }));
-                ui.canvas.line(uic.x + 8.0, uic.y + 14.0, uic.x + 20.0, uic.y + 14.0, 1.6, ucol);
-                ui.canvas.fill_circle(uic.x + 8.0, uic.y + 14.0, 2.2, ucol);
-                ui.canvas.fill_round_rect(Rect::new(uic.x + 17.5, uic.y + 11.5, 4.5, 5.0), 1.0, ucol);
-                ui.label(ui.at(usb_r, 52.0, (usb_r.w - 64.0).max(60.0), usb_r.y + 10.0, 18.0), &tr("Zero-latency USB cable mode (Quest & Android XR)"), 12.5, Font::Bold, t.ink);
-                ui.label(ui.at(usb_r, 52.0, (usb_r.w - 64.0).max(60.0), usb_r.y + 30.0, 18.0), &tr("Enable developer mode once; ModelDive forwards adb automatically — open http://localhost:47801 in the headset.").replace("47801", &ctx.xr.settings.local_port.to_string()), 11.5, Font::Regular, t.ink2);
+                // The cable, as a quiet second choice.
+                let usb_r = Rect::new(a.x, y, col_w, 30.0);
+                ui.paragraph(ui.at(usb_r, 14.0, (usb_r.w - 28.0).max(60.0), usb_r.y + 4.0, 34.0), &tr("Or with a USB cable: turn on the headset's developer mode once, then open http://localhost:47801 in it.").replace("47801", &ctx.xr.settings.local_port.to_string()), 11.5, Font::Regular, t.muted);
 
                 // Unified Standard Headset Guide & Controls Card.
                 let guide_y = usb_r.bottom() + 12.0;
@@ -381,6 +414,7 @@ impl View for Headset {
         }
         // Structured, scrollable 2-column card layout when Headset mode is ON (no empty full-height slabs).
         let mut new_code_clicked = false;
+        let mut get_tool_clicked = false;
         let mut revoke_id: Option<String> = None;
         let qr_opt = self.qr_for(&info.pair_url);
         ui.scroll(id("headset-on-scroll"), rest_r, |ui, a| {
@@ -409,7 +443,15 @@ impl View for Headset {
             }
             let lc = left_card.inset(16.0);
             let mut ly = lc.y;
+            let by_wifi = info.urls.first().is_some_and(|u| u.0 == "wifi");
             ui.label(Rect::new(lc.x, ly, lc.w, 20.0), &tr("Scan with the headset"), 13.5, Font::Bold, t.ink);
+            if by_wifi {
+                let tw = ui.text_width("Wi-Fi", 11.0, Font::Bold) + 34.0;
+                let tag = ui.at(lc, lc.w - tw, tw, ly - 1.0, 22.0);
+                ui.canvas.fill_round_rect(tag, 11.0, t.series);
+                draw_wifi(ui, ui.at(tag, 6.0, 18.0, tag.y + 2.0, 18.0), Color::WHITE);
+                ui.label(ui.at(tag, 25.0, tag.w - 28.0, tag.y, tag.h), "Wi-Fi", 11.0, Font::Bold, Color::WHITE);
+            }
             ly += 28.0;
 
             // Clean centered QR frame (always white quiet-zone so cameras scan reliably in Dark & Light themes).
@@ -470,11 +512,15 @@ impl View for Headset {
                 .urls
                 .iter()
                 .map(|(k, iface, u)| (tr(crate::xr::links::link_label(k)), iface.clone(), u.clone()))
-                .chain(std::iter::once((tr(crate::xr::links::link_label("usb")), "adb reverse".to_string(), info.local_url.clone())))
+                .chain(std::iter::once((tr(crate::xr::links::link_label("usb")), String::new(), info.local_url.clone())))
                 .chain(info.mdns_url.iter().map(|u| (tr("Name (mDNS)"), String::new(), u.clone())))
                 .collect();
             let usb_status = if !info.adb {
-                tr("USB: the cable needs Google's Android platform tools; without them, use the Wi-Fi link or the QR code")
+                match info.getting {
+                    crate::xr::links::GetTool::Idle => tr("USB: the cable needs Google's Android platform tools; without them, use the Wi-Fi link or the QR code"),
+                    crate::xr::links::GetTool::Waiting => tr("Download it from the page that opened; ModelDive finds it in Downloads and sets it up by itself."),
+                    crate::xr::links::GetTool::Refused => tr("The downloaded tool is not Google's or does not run, so it was not used. Download it again from Google's page."),
+                }
             } else if info.usb.is_empty() {
                 tr("USB: no headset plugged in (or developer mode is off)")
             } else {
@@ -488,7 +534,7 @@ impl View for Headset {
                     .collect::<Vec<_>>()
                     .join("  ·  ")
             };
-            let links_h = 16.0 + 22.0 + 8.0 + rows.len() as f32 * 40.0 + 26.0 + 14.0;
+            let links_h = 16.0 + 22.0 + 8.0 + rows.len() as f32 * 40.0 + if info.adb { 26.0 } else { 40.0 } + 14.0;
             let links_card = Rect::new(right_x, ry, right_w, links_h);
             ui.canvas.fill_round_rect(links_card, 12.0, t.surface);
             if t.high_contrast {
@@ -498,11 +544,18 @@ impl View for Headset {
             ui.label(Rect::new(lc2.x, lc2.y, lc2.w, 20.0), &tr("Links"), 13.5, Font::Bold, t.ink);
             let mut row_y = lc2.y + 28.0;
             let lbl_w = 112.0f32.min(lc2.w * 0.24);
+            let easiest = tr("Easiest");
             for (i, (label, iface, url)) in rows.iter().enumerate() {
+                // The links come best first; Wi-Fi leads when there is one, and is the one to take.
+                let lead = i == 0 && info.urls.first().is_some_and(|u| u.0 == "wifi");
+                let iface = if lead { &easiest } else { iface };
                 let rr = Rect::new(lc2.x, row_y, lc2.w, 34.0);
-                ui.canvas.fill_round_rect(rr, 8.0, t.inset);
-                ui.label(ui.at(rr, 10.0, lbl_w, rr.y, rr.h), label, 12.0, Font::Medium, t.ink2);
-                let tag_w = if !iface.is_empty() && rr.w > 420.0 { ui.text_width(iface, 10.5, Font::Regular) + 14.0 } else { 0.0 };
+                ui.canvas.fill_round_rect(rr, 8.0, if lead { t.series.with_alpha(if t.dark { 0.22 } else { 0.10 }) } else { t.inset });
+                if lead {
+                    ui.canvas.stroke_round_rect(rr, 8.0, 1.5, t.series);
+                }
+                ui.label(ui.at(rr, 10.0, lbl_w, rr.y, rr.h), label, 12.0, if lead { Font::Bold } else { Font::Medium }, if lead { t.ink } else { t.ink2 });
+                let tag_w = if !iface.is_empty() && rr.w > 420.0 { ui.text_width(iface, 10.5, if lead { Font::Bold } else { Font::Regular }) + 16.0 } else { 0.0 };
                 let u_w = (rr.w - lbl_w - cp_w - tag_w - 28.0).max(80.0);
                 let u_r = ui.at(rr, lbl_w + 10.0, u_w, rr.y, rr.h);
                 ui.canvas.push_clip(u_r);
@@ -510,13 +563,23 @@ impl View for Headset {
                 ui.canvas.pop_clip();
                 if tag_w > 0.0 {
                     let tr_tag = ui.at(rr, rr.w - cp_w - tag_w - 10.0, tag_w, rr.y + 7.0, 20.0);
-                    ui.canvas.fill_round_rect(tr_tag, 6.0, t.surface);
-                    ui.label_center(tr_tag, iface, 10.5, Font::Regular, t.muted);
+                    ui.canvas.fill_round_rect(tr_tag, 6.0, if lead { t.series } else { t.surface });
+                    ui.label_center(tr_tag, iface, 10.5, if lead { Font::Bold } else { Font::Regular }, if lead { Color::WHITE } else { t.muted });
                 }
                 self.copy(ui, ui.at(rr, rr.w - cp_w - 6.0, cp_w, rr.y + 5.0, 24.0), &format!("u{i}"), url);
                 row_y += 40.0;
             }
-            ui.label(Rect::new(lc2.x, row_y + 2.0, lc2.w, 18.0), &usb_status, 11.5, Font::Regular, t.muted);
+            if info.adb {
+                ui.label(Rect::new(lc2.x, row_y + 2.0, lc2.w, 18.0), &usb_status, 11.5, Font::Regular, t.muted);
+            } else {
+                let get = tr("Get the cable tool");
+                let gw = ui.button_width(&get);
+                ui.paragraph(ui.at(lc2, 0.0, (lc2.w - gw - 12.0).max(80.0), row_y + 1.0, 34.0), &usb_status, 11.5, Font::Regular, t.muted);
+                if ui.button(ui.at(lc2, lc2.w - gw, gw, row_y + 2.0, 28.0), &get, ButtonKind::Ghost) {
+                    crate::views::serve::open_external_url(crate::xr::links::ADB_PAGE);
+                    get_tool_clicked = true;
+                }
+            }
             ry = links_card.bottom() + gap;
 
             // Card 2: Side-by-side Watching Now & Paired Devices cards.
@@ -615,7 +678,7 @@ impl View for Headset {
             ry = guide_card.bottom() + gap;
 
             // Card 4: Compact Connection Troubleshooting card.
-            let mut tips: Vec<String> = info.notes.clone();
+            let mut tips: Vec<String> = info.notes.iter().filter(|n| !n.starts_with("USB: adb")).cloned().collect();
             tips.push(tr("Both must be on the same Wi-Fi; guest networks often keep devices apart — use the main network or the USB cable."));
             tips.push(tr("A firewall may block the port: allow ModelDive for incoming connections."));
             tips.push(tr("Vision Pro: Safari has VR but no live passthrough yet; “View in your room” shows a still copy of the scene with AR Quick Look."));
@@ -635,6 +698,9 @@ impl View for Headset {
             ry = tr_card.bottom();
             ry.max(left_card.bottom()) - a.y + 16.0
         });
+        if get_tool_clicked {
+            ctx.xr.cmds.push(Cmd::GetTool);
+        }
         if new_code_clicked {
             ctx.xr.cmds.push(Cmd::NewCode);
         }

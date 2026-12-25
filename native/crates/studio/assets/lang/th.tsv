@@ -3133,6 +3133,12 @@ remove	ลบ
 Write edited copy	เขียนสำเนาที่แก้ไข
 Models	โมเดล
 AI models	โมเดล AI
+Headset and computer on the same network: scan the QR code or open the link, then type the code. No cable, nothing to install.	เฮดเซ็ตและคอมพิวเตอร์อยู่ในเครือข่ายเดียวกัน: สแกนคิวอาร์โค้ดหรือเปิดลิงก์ แล้วพิมพ์รหัส ไม่ต้องใช้สาย ไม่ต้องติดตั้งอะไร
+Wi-Fi: the easiest way	Wi-Fi: วิธีที่ง่ายที่สุด
+Easiest	ง่ายที่สุด
+Or with a USB cable: turn on the headset's developer mode once, then open http://localhost:47801 in it.	หรือใช้สาย USB: เปิดโหมดนักพัฒนาของเฮดเซ็ตหนึ่งครั้ง แล้วเปิด http://localhost:47801 ในเฮดเซ็ต
+Click Turn on above to start a local encrypted WebXR room on your Wi-Fi.	คลิกเปิดด้านบนเพื่อเริ่มห้อง WebXR ในเครื่องที่เข้ารหัสบน Wi-Fi ของคุณ
+Turn on with Wi-Fi	เปิดผ่าน Wi-Fi
 Another ModelDive is already using the headset port {}. Close it (a window or a terminal), then turn headset mode on again.	ModelDive อีกตัวกำลังใช้พอร์ตเฮดเซ็ต {} อยู่ ปิดตัวนั้น (หน้าต่างหรือเทอร์มินัล) แล้วเปิดโหมดเฮดเซ็ตอีกครั้ง
 path:weight, path:weight	พาธ:น้ำหนัก, พาธ:น้ำหนัก
 Base	ฐาน
@@ -3976,6 +3982,9 @@ Turn headset mode on or off	เปิดหรือปิดโหมดเฮ�
 Type the 6-digit code shown in ModelDive (Headset view), or scan its QR code.	พิมพ์รหัส 6 หลักที่แสดงใน ModelDive (มุมมองเฮดเซ็ต) หรือสแกนรหัส QR
 USB cable	สาย USB
 USB: the cable needs Google's Android platform tools; without them, use the Wi-Fi link or the QR code	USB: สายเคเบิลต้องใช้ Android platform tools ของ Google หากไม่มี ให้ใช้ลิงก์ Wi-Fi หรือคิวอาร์โค้ด
+Download it from the page that opened; ModelDive finds it in Downloads and sets it up by itself.	ดาวน์โหลดจากหน้าที่เปิดขึ้น ModelDive จะหาเจอในโฟลเดอร์ดาวน์โหลดและตั้งค่าให้เอง
+The downloaded tool is not Google's or does not run, so it was not used. Download it again from Google's page.	เครื่องมือที่ดาวน์โหลดไม่ใช่ของ Google หรือใช้งานไม่ได้ จึงไม่ถูกใช้ ดาวน์โหลดใหม่จากหน้าของ Google
+Get the cable tool	รับเครื่องมือสำหรับสาย
 USB: no headset plugged in (or developer mode is off)	USB: ไม่มีเฮดเซ็ตเสียบอยู่ (หรือโหมดนักพัฒนาปิดอยู่)
 USB: {} — put on the headset and allow USB debugging	USB: {} — สวมเฮดเซ็ตแล้วอนุญาตการดีบัก USB
 USB: {} — ready, open {} in the headset	USB: {} — พร้อม เปิด {} ในเฮดเซ็ต
@@ -10445,7 +10454,6 @@ Click Browse… to pick a local JSONL file (chat, Alpaca, or preference pairs).	
 Click Open Model… on the left or grab a model from Model Zoo.	คลิก เปิดโมเดล… ทางด้านซ้าย หรือดาวน์โหลดโมเดลจาก Model Zoo
 Click Recommend Best Design above to auto-size layers, width, heads, and learning rate for your hardware budget.	คลิก แนะนำดีไซน์ที่ดีที่สุด ด้านบนเพื่อกำหนดจำนวนเลเยอร์ ความกว้าง หัว และ learning rate อัตโนมัติตามงบฮาร์ดแวร์ของคุณ
 Click Refresh below to re-probe GPUs	คลิก รีเฟรช ด้านล่างเพื่อตรวจสอบ GPU ใหม่
-Click Turn on above to start a local encrypted WebXR room on Wi-Fi and USB.	คลิก เปิดใช้งาน ด้านบนเพื่อเริ่มห้อง WebXR ที่เข้ารหัสในเครื่องผ่าน Wi-Fi และ USB
 Click any dataset to stream its first rows live from Hugging Face. Licences and sizes are indicative.	คลิกชุดข้อมูลใดก็ได้เพื่อสตรีมแถวแรกแบบสดจาก Hugging Face สัญญาอนุญาตและขนาดเป็นค่าประมาณ
 Click any deck, head, or neuron right inside the scene	คลิกเด็ค หัว หรือนิวรอนใดก็ได้ภายในฉากโดยตรง
 Click any head to knock it out or inspect full weights	คลิกหัวใดก็ได้เพื่อปิดการทำงานหรือดูน้ำหนักทั้งหมด
@@ -10547,7 +10555,6 @@ Edits, layout switches, settings changes, and recipe steps are recorded here for
 Elevated	สูงขึ้น
 Embed text, tables, or images into interactive 3-D UMAP/PCA clusters to spot duplicates, outliers, and label noise.	ฝังข้อความ ตาราง หรือรูปภาพเป็นคลัสเตอร์ UMAP/PCA 3 มิติแบบโต้ตอบเพื่อหาข้อมูลซ้ำ ค่าผิดปกติ และป้ายกำกับที่ผิดพลาด
 Embedding spaces · RMSNorm · Steering	ปริภูมิ Embedding · RMSNorm · Steering
-Enable developer mode once; ModelDive forwards adb automatically — open http://localhost:47801 in the headset.	เปิดโหมดนักพัฒนาครั้งเดียว ModelDive จะส่งต่อ adb ให้อัตโนมัติ — จากนั้นเปิด http://localhost:47801 ในเฮดเซต
 End-to-End Training Pipeline	ไปป์ไลน์การฝึกสอนครบวงจร
 Entry	รายการ
 Estimate RAM/VRAM fit across target devices and generate ready-to-run local server, Docker, or edge deployment recipes.	ประเมินความจุ RAM/VRAM บนอุปกรณ์เป้าหมาย และสร้างสูตรรันเซิร์ฟเวอร์ในเครื่อง Docker หรืออุปกรณ์ Edge ที่พร้อมใช้งาน
@@ -11239,7 +11246,6 @@ W·x + s·B·A·x	W·x + s·B·A·x
 X-Ray / Cryo-EM	X-Ray / Cryo-EM
 Zero-RAM Streaming File Pipeline	ไปป์ไลน์ไฟล์สตรีมมิงแบบไม่ใช้ RAM
 Zero-calibration bitsandbytes	bitsandbytes แบบไม่ต้องสอบเทียบ
-Zero-latency USB cable mode (Quest & Android XR)	โหมดสาย USB ไร้ความหน่วง (Quest และ Android XR)
 e.g. 2G or 4G	เช่น 2G หรือ 4G
 model folder or empty = auto	โฟลเดอร์โมเดล หรือเว้นว่าง = อัตโนมัติ
 needs language model	ต้องใช้โมเดลภาษา

@@ -55,6 +55,11 @@ fn check_frame(label: &str, w: f32, h: f32, tree: &[Node], issues: &mut Vec<Stri
             issues.push(format!("{label}: non-finite rect on {:?} ({:?}): {r:?}", n.role, n.label));
             continue;
         }
+        // Scrolled wholly out of its list: nothing of it is drawn. (A control partly in sight has
+        // its rect cut to the part that shows, and is checked.)
+        if n.hidden {
+            continue;
+        }
         if !is_interactive(n.role) || r.w < 2.0 || r.h < 2.0 {
             continue;
         }

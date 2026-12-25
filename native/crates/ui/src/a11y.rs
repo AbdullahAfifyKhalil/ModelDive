@@ -160,6 +160,8 @@ pub struct Node {
     pub range: Option<(f32, f32)>,
     /// Logical points, y down, in the window's content.
     pub rect: Rect,
+    /// Wholly scrolled out of sight (kept so it can be reached); `rect` is then where it would be.
+    pub hidden: bool,
     pub enabled: bool,
     pub focused: bool,
     pub selected: bool,
@@ -182,7 +184,7 @@ pub enum Action {
 
 impl Node {
     pub fn new(id: u64, role: Role, label: &str, rect: Rect) -> Node {
-        Node { id, parent: None, role, label: label.to_string(), value: None, range: None, rect, enabled: true, focused: false, selected: false, caret: None, selection: None }
+        Node { id, parent: None, role, label: label.to_string(), value: None, range: None, rect, hidden: false, enabled: true, focused: false, selected: false, caret: None, selection: None }
     }
 }
 

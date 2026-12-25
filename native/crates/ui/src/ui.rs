@@ -777,6 +777,8 @@ impl<'a> Ui<'a> {
         let cut = n.rect.intersect(&clip);
         if cut.w > 0.0 && cut.h > 0.0 {
             n.rect = cut;
+        } else {
+            n.hidden = true;
         }
         n.focused = n.focused || self.state.focus == Some(n.id);
         self.state.a11y.push(n);

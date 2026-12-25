@@ -1346,7 +1346,14 @@ impl Benchmark {
         // Too narrow for the three controls on one row: the export pair goes under the button.
         let stacked = !single_row && ctrl_w > r.w;
         let (ex, ey) = if stacked { (0.0, cy + 32.0) } else { (cx + board_w + 10.0, cy) };
-        let seg_w = if stacked { (r.w - exp_w - 10.0).clamp(120.0, 210.0) } else { seg_w };
+        // Narrower still: "Export…" has a row of its own.
+        let own_row = stacked && r.w < exp_w + 190.0;
+        let seg_w = match (own_row, stacked) {
+            (true, _) => r.w.min(210.0),
+            (_, true) => (r.w - exp_w - 10.0).min(210.0),
+            _ => seg_w,
+        };
+        let (bx, by) = if own_row { (0.0, ey + 32.0) } else { (ex + seg_w + 10.0, ey) };
         if ui.button_enabled(ui.at(r, cx, board_w, cy, 26.0), &board_lbl, ButtonKind::Normal, !fetching) {
             let name = self.last.as_ref().map(|r| r.model.clone()).or_else(|| self.history.last().map(|r| r.model.clone())).unwrap_or_default();
             let q = name.split('/').next_back().unwrap_or(&name).to_string();
@@ -1371,11 +1378,11 @@ impl Benchmark {
         if let Some(k) = ui.segmented(ui.at(r, ex, seg_w, ey, 26.0), &kinds, self.export_kind) {
             self.export_kind = k;
         }
-        if ui.button_enabled(ui.at(r, ex + seg_w + 10.0, exp_w, ey, 26.0), &exp_lbl, ButtonKind::Normal, !self.history.is_empty()) {
+        if ui.button_enabled(ui.at(r, bx, exp_w, by, 26.0), &exp_lbl, ButtonKind::Normal, !self.history.is_empty()) {
             let ext = ["csv", "md", "json"][self.export_kind];
             modeldive_ui::request_save(&format!("modeldive-benchmarks.{ext}"));
         }
-        let mut body = r.pad(0.0, if single_row { 36.0 } else if stacked { 98.0 } else { 66.0 }, 0.0, 0.0);
+        let mut body = r.pad(0.0, if single_row { 36.0 } else { by + 32.0 - r.y }, 0.0, 0.0);
         // Side-by-side chart of the ticked runs (and leaderboard rows), on metrics they share.
         let picked: Vec<Run> = self.picked.iter().filter_map(|&i| self.history.get(i).cloned()).collect();
         if picked.len() + self.board_rows.len() >= 1 && (picked.len() >= 2 || !self.board_rows.is_empty()) {

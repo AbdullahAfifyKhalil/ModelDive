@@ -172,15 +172,20 @@ impl Assistant {
             let w = area.w - 8.0;
             // The scroll bar's side is kept free (the left one in Arabic).
             let x = ui.at(area, 0.0, w, area.y, 1.0).x;
+            let can_do = |ui: &mut Ui, y: &mut f32| {
+                for s in suggest::CAN_DO {
+                    ui.label(ui.at(Rect::new(x, *y, w, 19.0), 2.0, 12.0, *y, 19.0), "•", 13.0, Font::Regular, t.series_strong);
+                    *y += ui.paragraph(ui.at(Rect::new(x, *y, w, 60.0), 16.0, w - 16.0, *y, 60.0), &tr(s), 12.5, Font::Regular, t.ink2).max(18.0) + 2.0;
+                }
+                *y += 10.0;
+            };
+            // In a short window the ways to connect come first, what it can do after them.
+            let short = conv.h < 330.0;
             if empty {
                 ui.label(Rect::new(x, y, w, 22.0), &if me.welcome || needs_setup { tr("Hello! I can work this app for you.") } else { tr("What shall we do?") }, 15.0, Font::Bold, t.ink);
                 y += 28.0;
-                if needs_setup {
-                    for s in suggest::CAN_DO {
-                        ui.label(ui.at(Rect::new(x, y, w, 19.0), 2.0, 12.0, y, 19.0), "•", 13.0, Font::Regular, t.series_strong);
-                        y += ui.paragraph(ui.at(Rect::new(x, y, w, 60.0), 16.0, w - 16.0, y, 60.0), &tr(s), 12.5, Font::Regular, t.ink2).max(18.0) + 2.0;
-                    }
-                    y += 10.0;
+                if needs_setup && !short {
+                    can_do(ui, &mut y);
                 }
             }
             if needs_setup {
@@ -238,6 +243,9 @@ impl Assistant {
                 y += 36.0;
                 y += ui.paragraph(Rect::new(x, y, w, 80.0), &tr("When you ask, your question and what is on screen go to the service you chose. The open model, Ollama and LM Studio answer on this computer."), 11.0, Font::Regular, t.muted) + 14.0;
                 note("setup", Rect::new(x, top, w, y - top));
+                if empty && short {
+                    can_do(ui, &mut y);
+                }
             }
             if empty && !needs_setup {
                 let mut offer = |ui: &mut Ui, y: &mut f32, title: Option<&str>, s: &str, name: &'static str| {

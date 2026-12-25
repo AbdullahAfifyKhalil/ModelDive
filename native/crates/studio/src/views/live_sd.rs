@@ -42,6 +42,11 @@ struct Step {
     attn: Vec<f32>,
     grid: (usize, usize),
     tokens: usize,
+    /// Channel 0 before the step, of the network's output and of the clean estimate.
+    before: Vec<f32>,
+    noise: Vec<f32>,
+    clean: Vec<f32>,
+    rule: Option<modeldive_engine::sd_sched::Rule>,
 }
 
 pub struct LiveSd {
@@ -56,6 +61,8 @@ pub struct LiveSd {
     tokens: Vec<String>,
     token: Option<usize>,
     guidance: f32,
+    /// The guidance the shown run was made with (flow models have their own default).
+    used_guidance: f32,
     image: Option<(usize, usize, Vec<u32>)>,
     stage_now: Option<(usize, Stage)>,
     /// Playback position in steps (0..=len); None follows the run.
@@ -76,6 +83,12 @@ pub struct LiveSd {
     scaled: bool,
 }
 
+impl Step {
+    fn after0(&self) -> f32 {
+        self.latent.3.first().copied().unwrap_or(0.0)
+    }
+}
+
 impl Default for LiveSd {
     fn default() -> LiveSd {
         LiveSd {
@@ -89,6 +102,7 @@ impl Default for LiveSd {
             tokens: Vec::new(),
             token: std::env::var("MODELDIVE_GEN_TOKEN").ok().and_then(|v| v.parse().ok()),
             guidance: 7.5,
+            used_guidance: 7.5,
             image: None,
             stage_now: None,
             position: None,
@@ -169,6 +183,7 @@ impl LiveSd {
         let (flow_steps, flow_guidance, _) = modeldive_engine::sd_flowpipe::defaults(&pipe);
         let steps = std::env::var("MODELDIVE_GEN_STEPS").ok().and_then(|v| v.parse().ok()).unwrap_or(if flow { flow_steps } else { 20 });
         let guidance = if flow { flow_guidance } else { self.guidance };
+        self.used_guidance = guidance;
         let req = Request { prompt: self.prompt.clone(), negative: "blurry, low quality".into(), steps, guidance, width: size, height: size, seed: 42, preview: Preview::None, maps: true, tile: Some(64), ..Request::default() };
         if let Some(f) = &pipe.flow {
             // Rectified flow: σ runs from 1 to 0 by the scheduler's shift (Flux: by picture size).
@@ -237,7 +252,7 @@ impl LiveSd {
                     // The frame stacks every channel; the clean estimate's height gives one's.
                     let h = f.denoised.1.max(1);
                     let ch = (hc / h).max(1);
-                    self.steps.push(Step { sigma: f.sigma, t: f.t, seconds: f.seconds, latent: (ch, h, w, data), stages: f.stages, guided: f.guided, attn, grid: (gh, gw), tokens: keep });
+                    self.steps.push(Step { sigma: f.sigma, t: f.t, seconds: f.seconds, latent: (ch, h, w, data), stages: f.stages, guided: f.guided, attn, grid: (gh, gw), tokens: keep, before: f.before, noise: f.noise.2, clean: f.denoised.2, rule: f.rule });
                 }
                 Event::Stage(i, st) => self.stage_now = Some((i, st)),
                 Event::Done(w, h, px) => self.image = Some((w, h, px)),
@@ -295,6 +310,12 @@ impl LiveSd {
         let (stage, transport) = rest.take_top(rest.h - 46.0);
         ui.canvas.fill_round_rect(stage, 10.0, c(BG));
         self.advance(ui);
+        if ctx.settings.equations {
+            self.equations(ui, ctx, stage, pipe.family.is_flow());
+            self.draw_transport(ui, transport.pad(8.0, 6.0, 8.0, 2.0));
+            self.record(ui, ctx, stage);
+            return;
+        }
         let inner = stage.inset(14.0);
         let (left, right) = inner.take_left(inner.w * 0.40);
         let (mid, right) = right.take_left(right.w * 0.58);
@@ -308,6 +329,28 @@ impl LiveSd {
         self.draw_transport(ui, transport.pad(8.0, 6.0, 8.0, 2.0));
         self.record(ui, ctx, stage);
         if running || self.playing {
+            ui.state.animating = true;
+        }
+    }
+
+    /// The Equations style: the shown step's arithmetic.
+    fn equations(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect, flow: bool) {
+        use super::eqflow::{families3, Opts};
+        let Some(k) = self.shown() else {
+            ui.label_center(r, &tr("the first step is on its way"), 11.0, Font::Mono, c(MUTED));
+            return;
+        };
+        let st = &self.steps[k];
+        let (_, h, w, latent) = &st.latent;
+        let live = self.stream.is_some() || self.playing;
+        let o = Opts { view: "Live", knobs: Vec::new(), status: trf("Step {} of {}", &[&(k + 1), &self.total]), live, action: "equations" };
+        // The run's first value tells one run from another.
+        let key = format!("{k}:{:x}", st.after0().to_bits());
+        ctx.eq.show(ui, r, "diffusion", key, &o, || {
+            let d = families3::Diffused { index: k, total: self.total, sigma: st.sigma, guidance: self.used_guidance, size: (*h, *w), before: st.before.clone(), output: st.noise.clone(), clean: st.clean.clone(), after: latent[..(h * w).min(latent.len())].to_vec(), pair: st.guided.as_ref().map(|g| (g.cond.clone(), g.uncond.clone())), rule: st.rule, flow };
+            Box::new(move || Ok(families3::diffusion(&d)))
+        });
+        if live {
             ui.state.animating = true;
         }
     }

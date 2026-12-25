@@ -259,7 +259,7 @@ pub(crate) fn expert(e: &crate::model::Expert, x: &[f32], t: usize, a: Activatio
 }
 
 /// An expert's GLU; gpt-oss clamps it: g ← min(g, L), u ← clip(u, ±L), (u + 1)·g·σ(αg).
-fn expert_clamped(e: &crate::model::Expert, x: &[f32], t: usize, a: Activation, w: Weights, clamp: Option<(f32, f32)>) -> (Vec<f32>, Vec<f32>) {
+pub(crate) fn expert_clamped(e: &crate::model::Expert, x: &[f32], t: usize, a: Activation, w: Weights, clamp: Option<(f32, f32)>) -> (Vec<f32>, Vec<f32>) {
     let up = matmul(&e.up, x, t, w);
     let inner: Vec<f32> = match (&e.gate, clamp) {
         (Some(g), Some((alpha, limit))) => matmul(g, x, t, w)
@@ -274,6 +274,71 @@ fn expert_clamped(e: &crate::model::Expert, x: &[f32], t: usize, a: Activation, 
         (None, _) => up.iter().map(|&u| act(a, u)).collect(),
     };
     (matmul(&e.down, &inner, t, w), inner)
+}
+
+/// Which experts one token goes to: the router's probabilities (or sigmoid scores), the chosen
+/// experts, and the weight of each.
+pub(crate) fn route(moe: &crate::model::Moe, l: &[f32]) -> (Vec<f32>, Vec<usize>, Vec<f32>) {
+    let n = l.len();
+    let mut p = l.to_vec();
+    // What the experts are ranked by: the logits, or (sigmoid routing) the sigmoid
+    // scores plus the learned selection bias, with only the best groups kept.
+    let mut rank: Vec<f32> = l.to_vec();
+    if let Routing::Sigmoid { groups, groups_kept, .. } = moe.routing {
+        p = l.iter().map(|&v| 1.0 / (1.0 + (-v).exp())).collect();
+        rank = p.iter().enumerate().map(|(e, &v)| v + moe.selection_bias.as_ref().map_or(0.0, |b| b[e])).collect();
+        if groups > 1 && n >= groups {
+            // A group's score is the sum of its two best experts (DeepSeek-V3).
+            let size = n / groups;
+            let mut gs: Vec<(usize, f32)> = (0..groups)
+                .map(|g| {
+                    let mut v = rank[g * size..(g + 1) * size].to_vec();
+                    v.sort_by(|a, b| b.total_cmp(a));
+                    (g, v.iter().take(2).sum())
+                })
+                .collect();
+            gs.sort_by(|a, b| b.1.total_cmp(&a.1));
+            for &(g, _) in gs.iter().skip(groups_kept) {
+                rank[g * size..(g + 1) * size].fill(f32::NEG_INFINITY);
+            }
+        }
+    } else if let Routing::GroupSoftmax { groups, groups_kept, .. } = moe.routing {
+        softmax(&mut p);
+        rank = p.clone();
+        if groups > 1 && n >= groups {
+            let size = n / groups;
+            let mut gs: Vec<(usize, f32)> = (0..groups)
+                .map(|g| (g, rank[g * size..(g + 1) * size].iter().copied().fold(f32::NEG_INFINITY, f32::max)))
+                .collect();
+            gs.sort_by(|a, b| b.1.total_cmp(&a.1));
+            for &(g, _) in gs.iter().skip(groups_kept) {
+                rank[g * size..(g + 1) * size].fill(f32::NEG_INFINITY);
+            }
+        }
+    } else {
+        softmax(&mut p);
+    }
+    let mut order: Vec<usize> = (0..n).collect();
+    order.sort_by(|&x, &y| rank[y].partial_cmp(&rank[x]).unwrap_or(std::cmp::Ordering::Equal));
+    let chosen: Vec<usize> = order[..moe.top_k.min(n)].to_vec();
+    let weights: Vec<f32> = match moe.routing {
+        Routing::Sigmoid { renormalize, scale, .. } | Routing::GroupSoftmax { renormalize, scale, .. } => {
+            let wv: Vec<f32> = chosen.iter().map(|&e| p[e]).collect();
+            let s: f32 = wv.iter().sum::<f32>() + 1e-20;
+            wv.iter().map(|v| if renormalize { v / s } else { *v } * scale).collect()
+        }
+        Routing::SoftmaxTopK { renormalize } => {
+            let wv: Vec<f32> = chosen.iter().map(|&e| p[e]).collect();
+            let s: f32 = wv.iter().sum();
+            if renormalize && s > 0.0 { wv.iter().map(|v| v / s).collect() } else { wv }
+        }
+        _ => {
+            let mut wv: Vec<f32> = chosen.iter().map(|&e| l[e]).collect();
+            softmax(&mut wv);
+            wv
+        }
+    };
+    (p, chosen, weights)
 }
 
 fn reference(m: &Model, li: usize, h_in: &[f32], t: usize, token: usize, w: Weights, states: Option<&[Vec<f32>]>, ids: Option<&[u32]>) -> Result<Out> {
@@ -491,65 +556,7 @@ fn reference(m: &Model, li: usize, h_in: &[f32], t: usize, token: usize, w: Weig
             let logits = matmul(&moe.router, &y_in, t, w);
             let mut out = vec![0f32; t * d];
             for ti in 0..t {
-                let l = &logits[ti * n..(ti + 1) * n];
-                let mut p = l.to_vec();
-                // What the experts are ranked by: the logits, or (sigmoid routing) the sigmoid
-                // scores plus the learned selection bias, with only the best groups kept.
-                let mut rank: Vec<f32> = l.to_vec();
-                if let Routing::Sigmoid { groups, groups_kept, .. } = moe.routing {
-                    p = l.iter().map(|&v| 1.0 / (1.0 + (-v).exp())).collect();
-                    rank = p.iter().enumerate().map(|(e, &v)| v + moe.selection_bias.as_ref().map_or(0.0, |b| b[e])).collect();
-                    if groups > 1 && n >= groups {
-                        // A group's score is the sum of its two best experts (DeepSeek-V3).
-                        let size = n / groups;
-                        let mut gs: Vec<(usize, f32)> = (0..groups)
-                            .map(|g| {
-                                let mut v = rank[g * size..(g + 1) * size].to_vec();
-                                v.sort_by(|a, b| b.total_cmp(a));
-                                (g, v.iter().take(2).sum())
-                            })
-                            .collect();
-                        gs.sort_by(|a, b| b.1.total_cmp(&a.1));
-                        for &(g, _) in gs.iter().skip(groups_kept) {
-                            rank[g * size..(g + 1) * size].fill(f32::NEG_INFINITY);
-                        }
-                    }
-                } else if let Routing::GroupSoftmax { groups, groups_kept, .. } = moe.routing {
-                    softmax(&mut p);
-                    rank = p.clone();
-                    if groups > 1 && n >= groups {
-                        let size = n / groups;
-                        let mut gs: Vec<(usize, f32)> = (0..groups)
-                            .map(|g| (g, rank[g * size..(g + 1) * size].iter().copied().fold(f32::NEG_INFINITY, f32::max)))
-                            .collect();
-                        gs.sort_by(|a, b| b.1.total_cmp(&a.1));
-                        for &(g, _) in gs.iter().skip(groups_kept) {
-                            rank[g * size..(g + 1) * size].fill(f32::NEG_INFINITY);
-                        }
-                    }
-                } else {
-                    softmax(&mut p);
-                }
-                let mut order: Vec<usize> = (0..n).collect();
-                order.sort_by(|&x, &y| rank[y].partial_cmp(&rank[x]).unwrap_or(std::cmp::Ordering::Equal));
-                let chosen: Vec<usize> = order[..moe.top_k.min(n)].to_vec();
-                let weights: Vec<f32> = match moe.routing {
-                    Routing::Sigmoid { renormalize, scale, .. } | Routing::GroupSoftmax { renormalize, scale, .. } => {
-                        let wv: Vec<f32> = chosen.iter().map(|&e| p[e]).collect();
-                        let s: f32 = wv.iter().sum::<f32>() + 1e-20;
-                        wv.iter().map(|v| if renormalize { v / s } else { *v } * scale).collect()
-                    }
-                    Routing::SoftmaxTopK { renormalize } => {
-                        let wv: Vec<f32> = chosen.iter().map(|&e| p[e]).collect();
-                        let s: f32 = wv.iter().sum();
-                        if renormalize && s > 0.0 { wv.iter().map(|v| v / s).collect() } else { wv }
-                    }
-                    _ => {
-                        let mut wv: Vec<f32> = chosen.iter().map(|&e| l[e]).collect();
-                        softmax(&mut wv);
-                        wv
-                    }
-                };
+                let (p, chosen, weights) = route(moe, &logits[ti * n..(ti + 1) * n]);
                 let xi = &y_in[ti * d..(ti + 1) * d];
                 for (&e, &wt) in chosen.iter().zip(&weights) {
                     if wt > 0.0 {

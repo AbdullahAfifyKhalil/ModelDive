@@ -11,6 +11,7 @@ use modeldive_engine::rl_policy::{episode, Frame, Policy};
 use modeldive_ui::canvas::Rect;
 use modeldive_ui::{ButtonKind, Font, Ui};
 
+use super::eqflow::{families, Event, Knob, Opts};
 use super::{error, working};
 use crate::glossary::{c, BG, BLUE, GOLD, INK, MUTED, ORANGE, PANEL, PINK, TEAL};
 use crate::jobs::Job;
@@ -78,7 +79,7 @@ impl LiveRl {
         o
     }
 
-    pub fn draw(&mut self, ui: &mut Ui, _ctx: &mut Ctx, r: Rect, policy: Arc<Policy>) {
+    pub fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect, policy: Arc<Policy>) {
         let env = *self.env.get_or_insert_with(|| policy.env.unwrap_or(EnvKind::CartPole));
         ui.canvas.fill_round_rect(r, 10.0, c(BG));
         let (bar, stage) = r.inset(12.0).take_top(40.0);
@@ -126,6 +127,29 @@ impl LiveRl {
             Some(Err(e)) => return error(ui, stage, &e.clone()),
             Some(Ok(e)) => e.clone(),
         };
+        if ctx.settings.equations {
+            // One step at a time, chosen by the reader: an episode runs too fast to follow numbers.
+            let n = ep.frames.len();
+            let every = n.div_ceil(200).max(1);
+            let i = ctx.eq.picks[1].min(n.saturating_sub(1)) / every * every;
+            let knobs = vec![Knob { name: tr("step"), options: (0..n).step_by(every).map(|k| (k + 1).to_string()).collect(), value: i / every }];
+            let o = Opts { view: "Live", knobs, status: trf("Step {} of {} · return {}", &[&(i + 1), &n, &format!("{:.2}", ep.frames.get(i).map_or(0.0, |f| f.ret))]), live: false, action: "equations" };
+            let key = format!("{:p}:{i}", Arc::as_ptr(&ep));
+            let ev = ctx.eq.show(ui, stage.pad(0.0, 8.0, 0.0, 0.0), "policy", key, &o, || {
+                let (p, e) = (policy.clone(), ep.clone());
+                Box::new(move || {
+                    let words = |v: &[&str]| v.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+                    if e.frames.is_empty() {
+                        return Err(tr("This episode has no steps."));
+                    }
+                    Ok(families::policy(&p, &e.frames, i, &[], &words(e.env.action_names())))
+                })
+            });
+            for Event::Knob(_, v) in ev {
+                ctx.eq.picks[1] = v * every;
+            }
+            return;
+        }
         let start = *self.shown.get_or_insert_with(Instant::now);
         let t = std::env::var("MODELDIVE_T").ok().and_then(|v| v.parse::<f32>().ok()).unwrap_or_else(|| start.elapsed().as_secs_f32());
         let n = ep.frames.len();

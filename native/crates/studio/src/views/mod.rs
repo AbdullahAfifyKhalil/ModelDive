@@ -42,6 +42,7 @@ pub mod data3d_graph;
 pub mod data3d_scene;
 pub mod design;
 pub mod encode;
+pub mod eqflow;
 pub mod gen_draw;
 pub mod gen_extras;
 pub mod generate;

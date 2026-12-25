@@ -13,6 +13,7 @@ use modeldive_ui::{ButtonKind, Font, Ui};
 
 use super::forecast::Series;
 use super::ts_draw::{fan, short, step_card, Fan};
+use super::eqflow::{families3, Event, Knob, Opts};
 use super::{error, working};
 use crate::glossary::{c, BG, BLUE, GOLD, INK, MUTED, PANEL, PINK};
 use crate::jobs::Job;
@@ -72,7 +73,7 @@ impl LiveTs {
         s
     }
 
-    pub fn draw(&mut self, ui: &mut Ui, _ctx: &mut Ctx, r: Rect, model: Arc<Forecaster>) {
+    pub fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect, model: Arc<Forecaster>) {
         ui.canvas.fill_round_rect(r, 10.0, c(BG));
         let (bar, stage) = r.inset(12.0).take_top(40.0);
         ui.label(Rect::new(bar.x, bar.y + 6.0, 360.0, 18.0), &format!("{} · {}", model.arch.title(), self.series.as_ref().map(|s| s.label.clone()).unwrap_or_default()), 13.0, Font::Bold, c(INK));
@@ -105,6 +106,21 @@ impl LiveTs {
             Some(Err(e)) => return error(ui, stage, &e.clone()),
             Some(Ok(r)) => r.clone(),
         };
+        if ctx.settings.equations {
+            let n = run.forecast.horizon.max(1);
+            let step = ctx.eq.picks[1].min(n - 1);
+            let knobs = vec![Knob { name: tr("future step"), options: (1..=n).map(|k| k.to_string()).collect(), value: step }];
+            let o = Opts { view: "Live", knobs, status: run.series.label.clone(), live: false, action: "equations" };
+            let key = format!("{:p}:{step}", Arc::as_ptr(&run));
+            let ev = ctx.eq.show(ui, stage.pad(0.0, 8.0, 0.0, 0.0), "forecast", key, &o, || {
+                let run = run.clone();
+                Box::new(move || Ok(families3::forecast(&run.forecast, &run.series.values(), step)))
+            });
+            for Event::Knob(_, v) in ev {
+                ctx.eq.picks[1] = v;
+            }
+            return;
+        }
         let start = *self.shown.get_or_insert_with(Instant::now);
         let t = std::env::var("MODELDIVE_T").ok().and_then(|v| v.parse::<f32>().ok()).unwrap_or_else(|| start.elapsed().as_secs_f32());
         let f = &run.forecast;

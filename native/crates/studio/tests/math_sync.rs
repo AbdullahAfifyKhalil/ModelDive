@@ -70,3 +70,34 @@ fn math_values_follow_the_shared_clock_and_match_the_engine() {
     assert_eq!(d.get("tab").and_then(Json::as_str), Some("Live lab"));
     assert!(d.at(&["lab", "recorded"]).and_then(Json::as_array).is_some_and(|a| a.iter().any(|v| v.as_i64() == Some(token as i64))), "{:?}", d.get("lab"));
 }
+
+/// The Equations cards of Live and the Math view's walk stand on the same numbers: the list after
+/// a layer and the scores of the last token are the engine's own, element for element.
+#[test]
+fn equation_cards_match_the_engines_pass() {
+    use modeldive_engine::math::token::Follow;
+    use modeldive_studio::views::eqflow::lm;
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/tiny_lm");
+    let src = modeldive_core::readers::open(&path).unwrap();
+    let e = std::sync::Arc::new(modeldive_studio::load_engine(src.as_ref(), &Default::default()).unwrap());
+    let m = &e.model;
+    let ids = e.tokenizer.encode("the cat sat on the mat");
+    let texts: Vec<String> = ids.iter().map(|i| e.tokenizer.decode(&[*i], false)).collect();
+    let whole = modeldive_engine::math::step::engine_trace(m, &ids).unwrap();
+    let h = m.hidden;
+    let mut f = Follow::new(m, Default::default());
+    f.at(m, &ids).unwrap();
+    let last = (ids.len() - 1) * h;
+    for layer in 0..m.blocks.len() {
+        let d = f.detail(m, layer, 0).unwrap();
+        let s = lm::stages(&e, &f, &d, &lm::Now { texts: &texts, next: None, drawn: 0, sampling: &Default::default() });
+        let card = |id: &str| s.iter().find(|s| s.id == id).unwrap_or_else(|| panic!("no card {id}"));
+        let want = &whole.states[layer + 1][last..last + h];
+        let worst = card("add2").output.data.iter().zip(want).map(|(a, b)| (a - b).abs()).fold(0f32, f32::max);
+        assert!(worst < 1e-4, "layer {layer}: the card is {worst:e} from the engine");
+        // The best score, worked out from the printed row and list, is the engine's largest logit.
+        let (sum, shown) = card("logits").check(0, 4).unwrap();
+        let top = f.logits.iter().cloned().fold(f32::NEG_INFINITY, f32::max) as f64;
+        assert!((sum - top).abs() < 1e-3 && (shown - top).abs() < 1e-3, "{sum} and {shown}, not {top}");
+    }
+}

@@ -26,6 +26,8 @@ enum Ev {
     Layer(usize, usize, f32),
     /// Text out: piece, time (s), probability.
     Piece(String, f32, f32),
+    /// Whisper: what the run heard in its first 30 seconds: language, tokens.
+    Wrote(String, Vec<u32>),
     Labels(Vec<(String, f32)>),
     /// Everything the encoder run measured (frame sizes per layer, attention, words).
     Heard(Box<super::listen_enc::Heard>),
@@ -45,6 +47,7 @@ pub struct LiveAudio {
     layer_count: usize,
     pieces: Vec<(String, f32, f32)>,
     labels: Vec<(String, f32)>,
+    wrote: (String, Vec<u32>),
     heard: Option<Box<super::listen_enc::Heard>>,
     done_at: Option<std::time::Instant>,
     /// Start on the next frame (Live's `run` action, the headset's Run).
@@ -82,6 +85,7 @@ impl LiveAudio {
         self.layers.clear();
         self.pieces.clear();
         self.labels.clear();
+        self.wrote = Default::default();
         self.heard = None;
         self.done_at = None;
         self.pinned = None;
@@ -103,7 +107,13 @@ impl LiveAudio {
                     match &model {
                         Audio::Whisper(w) => {
                             send(Ev::Samples(samples.clone(), (samples.len() / 320).min(1500)));
+                            let mut first: Vec<u32> = Vec::new();
                             let r = w.transcribe_live(&samples, &whisper::Options::default(), |e| {
+                                if let whisper::Event::Token { step, live } = e {
+                                    if live.window == 0 && step.token != w.eot {
+                                        first.push(step.token);
+                                    }
+                                }
                                 let ok = match e {
                                     whisper::Event::EncoderLayer { layer, layers, norms, .. } => {
                                         p.set((layer + 1) as f32 / *layers as f32 * 0.5, tr("Live"));
@@ -121,9 +131,14 @@ impl LiveAudio {
                                     Flow::Stop
                                 }
                             });
-                            if let Err(e) = r {
-                                send(Ev::Failed(e.to_string()));
-                                return;
+                            match r {
+                                Ok(t) => {
+                                    send(Ev::Wrote(t.language, first));
+                                }
+                                Err(e) => {
+                                    send(Ev::Failed(e.to_string()));
+                                    return;
+                                }
                             }
                         }
                         Audio::Encoder(m) => {
@@ -167,6 +182,72 @@ impl LiveAudio {
         );
     }
 
+    /// The Equations style: one written token (Whisper), one moment (CTC) or the label.
+    fn equations(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect, model: Audio) {
+        use super::eqflow::{families4, Event, Knob, Opts};
+        let mut o = Opts { view: "Live", knobs: Vec::new(), status: String::new(), live: false, action: "equations" };
+        let Some(samples) = self.samples.clone().filter(|_| self.done_at.is_some()) else {
+            let text = if self.stream.is_some() { tr("The equations appear when the run is done.") } else { tr("Choose a sound file and press Run. Then the numbers of every step are shown here.") };
+            ui.label_center(r, &text, 12.0, Font::Regular, c(MUTED));
+            return;
+        };
+        let run = Arc::as_ptr(&samples) as usize;
+        let count = |n: usize| (1..=n).map(|k| k.to_string()).collect::<Vec<_>>();
+        match model {
+            Audio::Whisper(w) => {
+                let (lang, ids) = self.wrote.clone();
+                if ids.is_empty() {
+                    ui.label_center(r, &tr("The model wrote no answer"), 12.0, Font::Regular, c(MUTED));
+                    return;
+                }
+                let tok = ctx.eq.picks[1].min(ids.len() - 1);
+                let layer = ctx.eq.picks[0].min(w.decoder_layers().max(1) - 1);
+                let head = ctx.eq.picks[2].min(w.heads.max(1) - 1);
+                let text = |id: u32| crate::util::visible(&w.tokenizer.decode(&[id], true));
+                o.knobs = vec![Knob { name: tr("token"), options: ids.iter().map(|t| text(*t)).collect(), value: tok }, Knob { name: tr("layer"), options: count(w.decoder_layers()), value: layer }, Knob { name: tr("head"), options: count(w.heads), value: head }];
+                o.status = tr("the first 30 seconds");
+                let ev = ctx.eq.show(ui, r, "whisper", format!("{run}:{tok}:{layer}:{head}:{}", ids.len()), &o, || {
+                    let w = w.clone();
+                    Box::new(move || {
+                        let mut read = w.prompt(&lang);
+                        read.extend(&ids[..tok]);
+                        let g = w.glance(&samples, &read, layer, head).map_err(|e| e.to_string())?;
+                        // The app never writes the special tokens after the end mark, so they do not compete.
+                        let words = g.logits[..(w.eot as usize + 1).min(g.logits.len())].to_vec();
+                        let (keep, rest) = families4::best(&words, 8, Some(ids[tok] as usize));
+                        let words = keep.into_iter().map(|id| families4::Word { id, text: crate::util::visible(&w.tokenizer.decode(&[id as u32], true)), row: w.word(id as u32), bias: 0.0 }).collect();
+                        let places = (0..g.probs.len()).map(|i| format!("{:.2} s", i as f32 * 0.02)).collect();
+                        Ok(families4::decoder(&g, places, true, layer, head, words, rest, Some(ids[tok] as usize)))
+                    })
+                });
+                for Event::Knob(i, v) in ev {
+                    ctx.eq.picks[[1, 0, 2][i.min(2)]] = v;
+                }
+            }
+            Audio::Encoder(_) => {
+                let Some(h) = self.heard.as_ref() else { return };
+                if h.task != "ctc" {
+                    let (l, n, multi) = (h.logits.clone(), h.classes.clone(), h.multi);
+                    ctx.eq.show(ui, r, "sound label", format!("{run}"), &o, || Box::new(move || if l.is_empty() { Err(tr("This model gives no labels, so there is no last step to work out.")) } else { Ok(families4::labels(&l, &n, multi)) }));
+                    return;
+                }
+                let v = h.classes.len().max(1);
+                let said: Vec<usize> = (0..h.frames).filter(|&f| h.emits.get(f).copied().unwrap_or(false)).collect();
+                let k = ctx.eq.picks[1].min(said.len().saturating_sub(1));
+                let f = said.get(k).copied().unwrap_or(0);
+                let letter = |f: usize| h.frame_top.get(f).and_then(|t| t.first()).map_or(String::new(), |t| t.0.clone());
+                o.knobs = vec![Knob { name: tr("letter"), options: said.iter().map(|&f| format!("{} · {:.2} s", letter(f), f as f32 * h.frame_seconds)).collect(), value: k }];
+                let row = h.logits.get(f * v..(f + 1) * v).unwrap_or(&[]).to_vec();
+                let (names, wrote) = (h.classes.clone(), trf("written down: \"{}\"", &[&letter(f)]));
+                let g = trf("The moment at {} seconds", &[&format!("{:.2}", f as f32 * h.frame_seconds)]);
+                let ev = ctx.eq.show(ui, r, "letters", format!("{run}:{f}"), &o, || Box::new(move || if row.is_empty() { Err(tr("Nothing was heard in this recording.")) } else { Ok(families4::frame(&row, &names, g, wrote)) }));
+                for Event::Knob(_, v) in ev {
+                    ctx.eq.picks[1] = v;
+                }
+            }
+        }
+    }
+
     fn pump(&mut self, ctx: &mut Ctx) {
         let Some(s) = self.stream.as_mut() else { return };
         s.pump();
@@ -186,6 +267,7 @@ impl LiveAudio {
                 }
                 Ev::Piece(t, at, p) => self.pieces.push((t, at, p)),
                 Ev::Labels(l) => self.labels = l,
+                Ev::Wrote(l, t) => self.wrote = (l, t),
                 Ev::Heard(h) => {
                     for (l, v) in h.layer_norms.iter().enumerate().filter(|(_, v)| !v.is_empty()) {
                         if self.layers.len() <= l {
@@ -253,6 +335,9 @@ impl LiveAudio {
         ];
         let status = if self.stream.is_some() { mark("● running") } else if self.done_at.is_some() { mark("done") } else { mark("ready") };
         let inner = stage(ui, rest.pad(0.0, 8.0, 0.0, 0.0), &items, &tr(status), self.stream.is_some());
+        if ctx.settings.equations {
+            return self.equations(ui, ctx, inner, model);
+        }
         let lanes = inner.rows(4, 10.0);
         let label = |ui: &mut Ui, r: Rect, t: &'static str| ui.label(Rect::new(r.x, r.y, r.w, 14.0), &tr(t), 9.5, Font::Bold, c(MUTED));
         // 1. Waveform.

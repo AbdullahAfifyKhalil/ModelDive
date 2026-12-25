@@ -59,6 +59,8 @@ pub struct VlmRun {
     pub token_share: Vec<f32>,
     /// The connector's output rows: mean size (RMS) per image token.
     pub row_rms: Vec<f32>,
+    /// Per answer token: the best candidates (text, score) and the score of all others together.
+    pub odds: Vec<(Vec<(String, f32)>, Option<f32>)>,
     pub encode_s: f64,
     pub prefill_s: f64,
     pub tps: f64,
@@ -120,6 +122,15 @@ pub fn measure(vlm: &Vlm, file: &str, question: &str, p: &Progress) -> Result<Vl
     let token_share = looks.iter().map(|l| l.iter().sum()).collect();
     let d = vlm.llm.hidden.max(1);
     let row_rms = (0..n).map(|i| (look.features[i * d..(i + 1) * d].iter().map(|v| v * v).sum::<f32>() / d as f32).sqrt()).collect();
+    // Token k was chosen from the scores after the prompt (k = 0) or after token k − 1.
+    let vocab = look.first_logits.len().max(1);
+    let odds = (0..look.answer_len())
+        .map(|k| {
+            let row = if k == 0 { &look.first_logits[..] } else { look.answer_logits.get((k - 1) * vocab..k * vocab).unwrap_or(&[]) };
+            let (keep, rest) = super::eqflow::families4::best(row, 8, answer.ids.get(k).map(|t| *t as usize));
+            (keep.iter().map(|&i| (crate::util::visible(&vlm.tokenizer.decode(&[i as u32], false)), row[i])).collect(), rest)
+        })
+        .collect();
     let mut prompt_pieces = Vec::with_capacity(prompt.ids.len());
     for (i, &t) in prompt.ids.iter().enumerate() {
         let image = prompt.places.binary_search(&i).is_ok();
@@ -146,6 +157,7 @@ pub fn measure(vlm: &Vlm, file: &str, question: &str, p: &Progress) -> Result<Vl
         looks,
         token_share,
         row_rms,
+        odds,
         encode_s: answer.encode_seconds,
         prefill_s: answer.prefill_seconds,
         tps: answer.tokens_per_second,
@@ -345,6 +357,25 @@ impl LiveVlm {
             Some(Err(e)) => return error(ui, stage, &e.clone()),
             Some(Ok(t)) => t.clone(),
         };
+        if ctx.settings.equations {
+            use super::eqflow::{families4, Event, Knob, Opts};
+            let n = run.answer.len();
+            let k = ctx.eq.picks[1].min(n.saturating_sub(1));
+            let knobs = vec![Knob { name: tr("token"), options: run.answer.clone(), value: k }];
+            let o = Opts { view: "Live", knobs, status: trf("answer token {} of {}", &[&(k + 1), &n]), live: false, action: "equations" };
+            let area = Rect::new(stage.x, stage.y, stage.w, transport.bottom() - stage.y).inset(12.0);
+            let ev = ctx.eq.show(ui, area, "vision-language", format!("{:p}:{k}", Arc::as_ptr(&run)), &o, || {
+                let run = run.clone();
+                Box::new(move || {
+                    let (words, rest) = run.odds.get(k).cloned().unwrap_or_default();
+                    Ok(families4::seeing(run.looks.get(k).map_or(&[], |v| v.as_slice()), run.token_share.get(k).copied().unwrap_or(0.0), words, rest, k, &run.answer[k]))
+                })
+            });
+            for Event::Knob(_, v) in ev {
+                ctx.eq.picks[1] = v;
+            }
+            return;
+        }
         let len = LEAD + run.answer.len();
         let now = Instant::now();
         if self.playing {

@@ -17,6 +17,7 @@ use super::{error, working};
 use crate::glossary::{c, BG, GOLD, INK, MUTED};
 use crate::jobs::Job;
 use crate::lang::{tr, trf};
+use super::eqflow::{families, Event, Knob, Opts};
 use crate::Ctx;
 
 const MAX_DOTS: usize = 1500;
@@ -92,6 +93,23 @@ impl LiveGnn {
                 return working(ui, r, &tr("Running the graph network"), 0.4);
             }
         };
+        if ctx.settings.equations {
+            let n = run.data.n;
+            let every = n.div_ceil(300).max(1);
+            let node = ctx.eq.picks[1].min(n.saturating_sub(1)) / every * every;
+            let name = |i: usize| run.data.names.get(i).filter(|s| !s.is_empty()).cloned().unwrap_or_else(|| i.to_string());
+            let knobs = vec![Knob { name: tr("node"), options: (0..n).step_by(every).map(name).collect(), value: node / every }];
+            let o = Opts { view: "Live", knobs, status: format!("{} · {}", run.model.summary(), run.data.title), live: false, action: "equations" };
+            let key = format!("{:p}:{node}", Arc::as_ptr(&run));
+            let ev = ctx.eq.show(ui, r.inset(12.0), "graph", key, &o, || {
+                let run = run.clone();
+                Box::new(move || Ok(families::graph(&run.model, &run.data, &run.trace, node, &run.class_names)))
+            });
+            for Event::Knob(_, v) in ev {
+                ctx.eq.picks[1] = v * every;
+            }
+            return;
+        }
         let sh = shown(&run, std::env::var("MODELDIVE_GNN_GRAPH").ok().and_then(|v| v.parse().ok()).unwrap_or(0));
         if self.layout.as_ref().is_none_or(|l| l.key != sh.key) {
             self.layout = Some(LayoutWorker::start(&sh.graph, 0, sh.key.clone()));

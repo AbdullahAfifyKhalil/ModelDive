@@ -492,6 +492,11 @@ fn run(p: &Pipeline, f: &FlowParts, req: &Request, on_step: &mut dyn FnMut(&Step
         };
         let noise = if sched.config.stochastic { Some(gen.randn(numel)) } else { None };
         let (prev, x0) = sched.step(&v, &x, i, noise.as_deref());
+        let before = Map::from_planar(c, lh, lw, &x);
+        let (s, sn) = (sched.sigmas[i], sched.sigmas[i + 1]);
+        // x + (σ' − σ)·v with v = (x − clean) / σ, or fresh noise around the clean estimate.
+        let next = if noise.is_some() { Some([0.0, 1.0 - sn]) } else { (s > 1e-12).then(|| [sn / s, 1.0 - sn / s]) };
+        let rule = Some(crate::sd_sched::Rule { clean: [1.0, -s], next, noise: if noise.is_some() { sn } else { 0.0 } });
         x = prev;
         let secs = t0.elapsed().as_secs_f32();
         step_time += secs;
@@ -519,6 +524,8 @@ fn run(p: &Pipeline, f: &FlowParts, req: &Request, on_step: &mut dyn FnMut(&Step
             latent: Map::from_planar(c, lh, lw, &x),
             noise: Map::from_planar(c, lh, lw, &v),
             denoised,
+            before,
+            rule,
             preview,
             maps,
             grid,

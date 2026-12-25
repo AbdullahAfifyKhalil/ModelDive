@@ -679,6 +679,8 @@ pub struct Settings {
     pub record_fps: usize,
     /// The room legend in the 3-D world.
     pub legend_shown: bool,
+    /// Live, Algorithms, Datasets and Biology open on their Equations style.
+    pub equations: bool,
     /// 0 full resolution, 1 half.
     pub record_scale: usize,
     pub record_folder: String,
@@ -766,6 +768,7 @@ impl Default for Settings {
             live_guesses: 1,
             record_fps: 30,
             legend_shown: true,
+            equations: false,
             record_scale: 1,
             record_folder: rec_dir.display().to_string(),
             assistant_open: true,
@@ -974,6 +977,7 @@ impl Settings {
             live_guesses: 1,
             record_fps: 30,
             legend_shown: true,
+            equations: false,
             record_scale: 1,
             record_folder: String::new(),
             assistant_open: false,
@@ -1250,6 +1254,7 @@ impl Settings {
         s.live_guesses = get_usize("live_guesses", s.live_guesses).min(2);
         s.record_fps = get_usize("record_fps", s.record_fps).clamp(10, 60);
         s.legend_shown = get_bool("legend_shown", s.legend_shown);
+        s.equations = get_bool("equations", s.equations);
         s.record_scale = get_usize("record_scale", s.record_scale).min(1);
         if let Some(f) = j.get("record_folder").and_then(Json::as_str) {
             if usable_record_folder(f) {
@@ -1407,6 +1412,7 @@ impl Settings {
         self.live_guesses = get_usize("live_guesses", self.live_guesses).min(2);
         self.record_fps = get_usize("record_fps", self.record_fps).clamp(10, 60);
         self.legend_shown = get_bool("legend_shown", self.legend_shown);
+        self.equations = get_bool("equations", self.equations);
         self.record_scale = get_usize("record_scale", self.record_scale).min(1);
         self.assistant_open = get_bool("assistant_open", self.assistant_open);
         self.assistant_width = get_usize("assistant_width", self.assistant_width).clamp(320, 760);
@@ -1528,6 +1534,7 @@ impl Settings {
         j.insert("live_guesses", self.live_guesses as i64);
         j.insert("record_fps", self.record_fps as i64);
         j.insert("legend_shown", self.legend_shown);
+        j.insert("equations", self.equations);
         j.insert("record_scale", self.record_scale as i64);
         j.insert("record_folder", self.record_folder.clone());
         j.insert("assistant_open", self.assistant_open);

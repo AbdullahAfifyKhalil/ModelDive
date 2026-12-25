@@ -22,6 +22,7 @@ const G: usize = 40;
 const DEPTH: usize = 7;
 const CLASS_COLORS: [u32; 8] = [BLUE, ORANGE, TEAL, PINK, GOLD, PURPLE, 0x8fd16a, 0xc9a46b];
 
+#[derive(Clone)]
 pub(super) enum Kind {
     Trees { trees: Vec<Tree>, classes: usize, regression: bool },
     Linear { coef: Vec<f32>, intercept: Vec<f32>, classes: usize },
@@ -147,7 +148,46 @@ fn fmt_value(v: f32) -> String {
     }
 }
 
+/// What the Equations style needs of one evaluated row.
+pub(super) struct MlView {
+    pub kind: Kind,
+    pub names: Vec<String>,
+    pub fed: Vec<f32>,
+    pub paths: Vec<Vec<usize>>,
+    pub contrib: Vec<Vec<f32>>,
+    pub class_names: Vec<String>,
+    pub outputs: Vec<(String, Vec<f32>)>,
+}
+
 impl MlState {
+    /// Is the model several calculations in a row, with none of the simple pictures?
+    pub(super) fn many_steps(&self) -> bool {
+        matches!(self.kind, Some(Kind::Steps | Kind::Svm))
+    }
+    /// The network's input with this row's values.
+    pub(super) fn feed(&self, net: &Network) -> Option<(String, Tensor)> {
+        (self.features > 0).then(|| (net.inputs.first().map(|p| p.name.clone()).unwrap_or_default(), Tensor::new(vec![1, self.features], self.values.clone())))
+    }
+    /// (classes, row, a fingerprint of the values the model reads).
+    pub(super) fn now(&self) -> (usize, usize, u64) {
+        use std::hash::{Hash, Hasher};
+        let mut h = std::collections::hash_map::DefaultHasher::new();
+        self.fed.iter().chain(&self.values).for_each(|v| v.to_bits().hash(&mut h));
+        let classes = match &self.kind {
+            Some(Kind::Trees { classes, .. } | Kind::Linear { classes, .. }) => *classes,
+            _ => 1,
+        };
+        (classes, self.row, h.finish())
+    }
+
+    pub(super) fn view(&self, net: &Network) -> MlView {
+        let classes = match &self.kind {
+            Some(Kind::Trees { classes, .. } | Kind::Linear { classes, .. }) => *classes,
+            _ => 1,
+        };
+        MlView { kind: self.kind.clone().unwrap_or(Kind::Svm), names: self.names.clone(), fed: self.fed.clone(), paths: self.paths.clone(), contrib: self.contrib.clone(), class_names: (0..classes).map(|k| LiveNet::label(net, k)).collect(), outputs: self.outputs.clone() }
+    }
+
     /// Read the model's structure once per network.
     fn prepare(&mut self, net: &Network) {
         let key = net as *const Network as usize;
@@ -442,7 +482,7 @@ fn pixel_of(col: Color) -> u32 {
 
 impl LiveNet {
     /// The classical-model stage: row editor on top, then the style's panels.
-    pub(super) fn classical(&mut self, ui: &mut Ui, ctx: &mut Ctx, net: &Network, body: Rect) {
+    pub(super) fn classical(&mut self, ui: &mut Ui, ctx: &mut Ctx, net: &std::sync::Arc<Network>, body: Rect) {
         self.ml.prepare(net);
         if self.ml.gain.is_none() {
             let g: Vec<f32> = ctx.model.as_ref().map(|m| m.source.extras()).and_then(|e| e.get("feature_gain").and_then(|g| g.as_array()).map(|a| a.iter().filter_map(|v| v.as_f64()).map(|v| v as f32).collect())).unwrap_or_default();
@@ -463,6 +503,10 @@ impl LiveNet {
         let (editor, rest) = body.take_top(if self.ml.features > 16 { 92.0 } else { 62.0 });
         self.row_editor(ui, ctx, editor);
         let rest = rest.pad(0.0, 8.0, 0.0, 0.0);
+        let (bar, rest) = rest.take_top(32.0);
+        if ctx.eq.switch(ui, bar.pad(0.0, 0.0, 0.0, 4.0), &mut ctx.settings) && self.ml.kind.is_some() {
+            return self.classical_equations(ui, ctx, net, rest);
+        }
         match &self.ml.kind {
             Some(Kind::Trees { .. }) => self.trees_style(ui, net, rest),
             Some(Kind::Steps) => self.steps_style(ui, net, rest),

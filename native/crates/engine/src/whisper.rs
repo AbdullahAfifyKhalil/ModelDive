@@ -401,6 +401,9 @@ pub struct WhisperLive {
     pub self_attention: Vec<Vec<f32>>,
     /// Per decoder layer (embedding first): the size of the newest token's vector.
     pub norms: Vec<f32>,
+    /// Per decoder layer: every head's query for the sound, and the last state after the final norm.
+    pub cross_query: Vec<Vec<f32>>,
+    pub state: Vec<f32>,
     /// The text written so far (this window and the ones before).
     pub text: String,
     /// The text of the token just chosen.
@@ -843,7 +846,7 @@ impl Whisper {
         let record = live.is_some();
         let last = n - 1;
         let mut norms = vec![nn::row_norms(&h[last * d..], d)[0]];
-        let (mut cross_rows, mut self_rows) = (Vec::new(), Vec::new());
+        let (mut cross_rows, mut self_rows, mut queries) = (Vec::new(), Vec::new(), Vec::new());
         let frames = cache.frames;
         let mut alignment = vec![0f32; frames];
         let scale = (self.head_dim as f32).powf(-0.5);
@@ -864,6 +867,7 @@ impl Whisper {
             let (mixed, probs) = nn::attention(&q, n, &cache.cross_keys[l], &cache.cross_values[l], frames, self.heads, self.head_dim, scale, Mask::Full, keep);
             nn::add(&mut h, &layer.cross_o.forward(&mixed, n));
             if record {
+                queries.push(q[last * self.heads * self.head_dim..].to_vec());
                 // Average the heads; the alignment heads also go into their own average.
                 let mut mean = vec![0f32; frames];
                 for head in 0..self.heads {
@@ -891,9 +895,42 @@ impl Whisper {
             live.cross_attention = cross_rows;
             live.self_attention = self_rows;
             live.alignment = alignment;
+            live.cross_query = queries;
+            live.state = out.clone();
             live.norms = norms;
         }
         Ok(self.embed.forward(&out, 1))
+    }
+
+    /// The arithmetic of one decoder step in the first 30 seconds of `samples`: `read` holds the
+    /// prompt tokens and what is written so far. Runs the encoder again.
+    pub fn glance(&self, samples: &[f32], read: &[u32], layer: usize, head: usize) -> Result<crate::s2s_run::Glance> {
+        let mel = log_mel(&samples[..samples.len().min(WINDOW_SAMPLES)], self.mel_bins);
+        let encoded = self.encode(&mel, |_, _, _| {})?;
+        let mut cache = self.new_cache(&encoded);
+        let mut live = WhisperLive::default();
+        let logits = self.decode(read, &mut cache, Some(&mut live))?;
+        let l = layer.min(self.decoder.len().saturating_sub(1));
+        let mut g = crate::s2s_run::Glance::of(&live.cross_query[l], &cache.cross_keys[l], &cache.cross_values[l], self.heads, self.head_dim, head.min(self.heads - 1), (self.head_dim as f32).powf(-0.5));
+        g.state = live.state;
+        g.logits = logits;
+        Ok(g)
+    }
+
+    /// The tokens before the first written one when transcribing `language` without timestamps.
+    pub fn prompt(&self, language: &str) -> Vec<u32> {
+        if self.languages.is_empty() {
+            return vec![self.sot, self.no_timestamps];
+        }
+        let lang = self.languages.iter().find(|(_, c)| c == language).map_or(self.languages[0].0, |l| l.0);
+        vec![self.sot, lang, self.transcribe, self.no_timestamps]
+    }
+
+    /// The output head's weights for one token (the tied embedding).
+    pub fn word(&self, id: u32) -> Vec<f32> {
+        let mut row = vec![0f32; self.hidden];
+        self.embed.row(id as usize, &mut row);
+        row
     }
 
     fn new_cache(&self, encoded: &[f32]) -> DecoderCache {

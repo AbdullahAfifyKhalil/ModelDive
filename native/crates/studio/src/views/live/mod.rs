@@ -25,6 +25,7 @@ use modeldive_ui::{id, ButtonKind, Cursor, Font, Key, Ui};
 
 use super::{error, need_engine, working, View};
 
+mod equations;
 mod galaxy;
 #[path = "../live_neurons.rs"]
 mod neurons;
@@ -71,14 +72,16 @@ enum Mode {
     Neurons,
     /// The real-data scene (the headset's) drawn on the desktop: shaded, walkable, editable.
     Scene,
+    /// The running calculation as living equations with its real numbers (`eqflow`).
+    Equations,
     /// Google DeepMind CellGemma single-cell perturbation mode (Context + Perturbation → Residual Response).
     Cell,
 }
 
-const MODES: [(&str, Mode); 6] = [(mark("Galaxy"), Mode::Galaxy), ("3D", Mode::Space), (mark("Text"), Mode::Text), (mark("Layers"), Mode::Layers), (mark("Neurons"), Mode::Neurons), (mark("Scene"), Mode::Scene)];
-const MODES_CELL: [(&str, Mode); 7] = [(mark("Galaxy"), Mode::Galaxy), ("3D", Mode::Space), (mark("Text"), Mode::Text), (mark("Layers"), Mode::Layers), (mark("Neurons"), Mode::Neurons), (mark("Scene"), Mode::Scene), (mark("Cell"), Mode::Cell)];
+const MODES: [(&str, Mode); 7] = [(mark("Galaxy"), Mode::Galaxy), ("3D", Mode::Space), (mark("Text"), Mode::Text), (mark("Layers"), Mode::Layers), (mark("Neurons"), Mode::Neurons), (mark("Scene"), Mode::Scene), (mark("Equations"), Mode::Equations)];
+const MODES_CELL: [(&str, Mode); 8] = [(mark("Galaxy"), Mode::Galaxy), ("3D", Mode::Space), (mark("Text"), Mode::Text), (mark("Layers"), Mode::Layers), (mark("Neurons"), Mode::Neurons), (mark("Scene"), Mode::Scene), (mark("Equations"), Mode::Equations), (mark("Cell"), Mode::Cell)];
 /// The styles for attention-free models (no look-back to draw).
-const RECUR_MODES: [(&str, Mode); 3] = [(mark("Conveyor"), Mode::Conveyor), (mark("Text"), Mode::Text), (mark("Layers"), Mode::Layers)];
+const RECUR_MODES: [(&str, Mode); 4] = [(mark("Conveyor"), Mode::Conveyor), (mark("Text"), Mode::Text), (mark("Layers"), Mode::Layers), (mark("Equations"), Mode::Equations)];
 /// What the headset scene colours its parts by (`options colour=`).
 pub(crate) const COLOUR_BY: [&str; 6] = ["default", "activation", "dla", "gradient", "quant", "kv"];
 
@@ -314,6 +317,8 @@ enum Event {
     Failed(String),
     /// With interventions on: the answer the unchanged model writes (same sampling), to compare.
     Baseline(String),
+    /// The interventions as this run applies them (patches read from the other prompt).
+    Setup(Box<modeldive_engine::model::Controls>),
     /// The prompt's own columns: (token index, the inside of the pass that led to it).
     Prefill(Vec<(usize, Look)>),
 }
@@ -437,6 +442,13 @@ pub struct LiveView {
     pub(crate) scene3d: super::live_scene3d::Scene3d,
     /// Google DeepMind CellGemma live single-cell perturbation stage (`Mode::Cell`).
     cell: super::live_cell::LiveCell,
+    /// The Equations style, whether another family's Live shows it, and what it last followed.
+    eq: equations::Equations,
+    eq_on: bool,
+    eq_synced: bool,
+    eq_layer_seen: Option<usize>,
+    /// Counts runs: the style's own pass starts over with each.
+    run_no: usize,
     /// True when the currently open model is a detected CellGemma model (shows the `Cell` mode tab).
     has_cellgemma: bool,
 }
@@ -450,6 +462,7 @@ impl Default for LiveView {
             Ok("conveyor") => Mode::Conveyor,
             Ok("neurons") => Mode::Neurons,
             Ok("scene") => Mode::Scene,
+            Ok("equations") => Mode::Equations,
             Ok("cell") | Ok("cellgemma") => Mode::Cell,
             _ => Mode::Galaxy,
         };
@@ -536,6 +549,11 @@ impl Default for LiveView {
             quant: None,
             scene3d: Default::default(),
             cell: Default::default(),
+            eq: Default::default(),
+            eq_on: mode == Mode::Equations,
+            eq_synced: std::env::var_os("MODELDIVE_LIVE_MODE").is_some(),
+            eq_layer_seen: None,
+            run_no: 0,
             has_cellgemma: false,
         }
     }
@@ -558,6 +576,9 @@ impl LiveView {
         let text = self.prompt.clone();
         let chat = self.chat && engine.template.is_some();
         let sampling = Sampling { temperature: self.temperature, ..Sampling::default() };
+        self.run_no += 1;
+        self.eq.sampling = sampling.clone();
+        self.eq.ready = false;
         let max_tokens = self.max_tokens.clamp(16, 4096);
         let mut controls = self.controls.clone();
         controls.capture_neurons = self.neurons_k;
@@ -608,6 +629,7 @@ impl LiveView {
                 }
             }
             let intervened = controls.active();
+            send(Event::Setup(Box::new(modeldive_engine::model::Controls { capture_neurons: 0, ..controls.clone() })));
             // Interventions chosen in the headset or by the API (silenced heads/blocks, channel steering).
             session.controls = controls;
             let mut gen = crate::jobs::GenProgress::new(p, ids.len(), max_tokens);
@@ -690,6 +712,7 @@ impl LiveView {
                         }
                     }
                 }
+                Event::Setup(c) => self.eq.controls = *c,
                 Event::Failed(e) => self.failure = Some(e),
                 Event::Baseline(b) => self.baseline = Some(b),
             }
@@ -792,6 +815,18 @@ impl LiveView {
     }
 }
 
+/// Whether Live shows a model by its own family's picture, with the Equations beside it.
+fn family(ctx: &Ctx) -> bool {
+    use crate::ModelKind as K;
+    let Some(m) = ctx.model.as_ref() else { return false };
+    match m.kind {
+        K::ImageGeneration | K::Forecaster | K::Generative | K::Recommender | K::Gnn | K::Policy | K::SpeechToText => true,
+        K::VisionEncoder => m.vlm_model || m.contrastive,
+        K::TextToSpeech => m.audio_runner_kind().is_some(),
+        _ => super::probe::is_seq2seq(ctx),
+    }
+}
+
 impl View for LiveView {
     fn name(&self) -> &'static str {
         mark("Live")
@@ -880,10 +915,16 @@ impl View for LiveView {
         // The VLM and diffusion styles count only when they are the style showing: an idle
         // vision–language state (no job yet) or diffusion state (not autostarted) of another model
         // kept snapshots of every other Live style busy until the 600 s timeout.
-        self.t2t.busy() || self.audio.busy() || (self.sd.active && self.sd.busy()) || self.clip.busy() || self.recording() || self.rec_request || self.stream.is_some() || self.galaxy.as_ref().is_some_and(|g| g.result.is_none()) || (self.tokens.is_empty() && !self.audio.started() && std::env::var_os("MODELDIVE_AUTOSTART").is_some())
+        self.equations_busy() || self.t2t.busy() || self.audio.busy() || (self.sd.active && self.sd.busy()) || self.clip.busy() || self.recording() || self.rec_request || self.stream.is_some() || self.galaxy.as_ref().is_some_and(|g| g.result.is_none()) || (self.tokens.is_empty() && !self.audio.started() && std::env::var_os("MODELDIVE_AUTOSTART").is_some())
     }
 
     fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
+        let mut r = r;
+        if family(ctx) {
+            let (bar, rest) = r.take_top(38.0);
+            ctx.eq.switch(ui, bar.pad(0.0, 0.0, 0.0, 8.0), &mut ctx.settings);
+            r = rest;
+        }
         if ctx.model.as_ref().is_some_and(|m| m.kind == crate::ModelKind::ImageGeneration) {
             // Diffusion style, on the pipeline Generate uses (with whatever adapters it has).
             let Some(m) = ctx.model.as_mut() else { return };
@@ -1003,6 +1044,13 @@ impl View for LiveView {
                 if self.tokens.is_empty() && std::env::var_os("MODELDIVE_LIVE_PROMPT").is_none() {
                     self.prompt = self.cell.query.format_prompt();
                 }
+            }
+        }
+        if !self.eq_synced {
+            // The style chosen last time, in any view that has it.
+            self.eq_synced = true;
+            if ctx.settings.equations {
+                self.mode = Mode::Equations;
             }
         }
         let recurrent = engine.model.blocks.iter().all(|b| b.attention_free()) && engine.model.blocks.iter().any(|b| b.recur.is_some() || b.mamba.is_some());
@@ -1176,7 +1224,7 @@ impl View for LiveView {
         let r = rest.pad(0.0, 8.0, 0.0, 0.0);
         ui.canvas.fill_round_rect(r, 10.0, c(BG));
         lap("bg");
-        let (panels, stage) = if self.panels { r.take_bottom((r.h * 0.30).clamp(190.0, 250.0)) } else { (Rect::new(r.x, r.bottom(), r.w, 0.0), r) };
+        let (panels, stage) = if self.panels && self.mode != Mode::Equations { r.take_bottom((r.h * 0.30).clamp(190.0, 250.0)) } else { (Rect::new(r.x, r.bottom(), r.w, 0.0), r) };
         let (strip, stage) = stage.take_top(26.0);
         let (transport, stage) = stage.take_bottom(38.0);
         self.draw_strip(ui, strip, &engine);
@@ -1205,6 +1253,11 @@ impl View for LiveView {
             Mode::Conveyor => self.draw_conveyor(ui, stage),
             Mode::Neurons => self.draw_neurons(ui, ctx, stage),
             Mode::Scene => self.draw_scene3d(ui, ctx, stage, &controls, now),
+            Mode::Equations => {
+                // The style chips keep the first row.
+                let top = controls.iter().map(|c| c.bottom()).fold(stage.y, f32::max) - stage.y + 6.0;
+                self.draw_equations(ui, ctx, stage.pad(12.0, top, 12.0, 0.0), &engine)
+            }
             Mode::Cell => {
                 let answer_slice = &self.tokens[self.prompt_len.min(self.tokens.len())..];
                 let generated: Vec<(String, f32)> = answer_slice.iter().map(|t| (t.text.clone(), t.p)).collect();
@@ -1227,11 +1280,12 @@ impl View for LiveView {
             self.draw_answer(ui, stage);
         }
         self.draw_controls(ui, stage, advanced);
+        ctx.settings.equations = self.mode == Mode::Equations;
         ui.canvas.pop_clip();
         lap("answer+controls");
         self.draw_transport(ui, transport.pad(8.0, 2.0, 8.0, 6.0));
         lap("transport");
-        if self.panels {
+        if self.panels && self.mode != Mode::Equations {
             self.draw_panels(ui, panels.pad(8.0, 0.0, 8.0, 8.0), &engine);
         }
         lap("panels");
@@ -1280,6 +1334,9 @@ impl View for LiveView {
             return self.speak.context();
         }
         let mut s = format!("Live view, {:?} mode. Prompt: \"{}\". ", self.mode, self.prompt);
+        if self.mode == Mode::Equations {
+            s.push_str(&ctx.eq.context(&ctx.settings));
+        }
         if self.mode == Mode::Cell {
             s.push_str(&self.cell.context_text());
             s.push(' ');
@@ -1323,6 +1380,8 @@ impl View for LiveView {
             A::new("quant", mark("Measure quantisation error"), "Language models in Live: the simulated 4-bit (blocks of 32) round-trip error of every layer's weights, per layer and per weight block (colour-by quant in the headset).").kinds(&["text-generation"]),
             A::new("scene", mark("Edit the 3-D scene"), "Live's Scene style (the real-data 3-D scene, also the headset's): op=select (rule like `kind=head layer>=3 layer<=5 label~attn`, or id; add=true extends), isolate, hide, show_all, pin, colour (by=scene|kind|value|layer), undo, redo, walk (first person; id or x,y,z), orbit (yaw, pitch, dist, id), reset, ablate / steer (scale) / patch (source) on the selection — these re-run the model and the scene morphs — and stats (measured frame time, parts drawn, click-to-feedback latency).").choice("op", "What to do.", &["select", "isolate", "hide", "show_all", "pin", "colour", "undo", "redo", "walk", "orbit", "reset", "ablate", "steer", "patch", "stats"]).req().str("rule", "Rule-based selection (all terms hold): kind=, layer>=, head=, token<, unit=, value>, label~text, id=.").str("id", "One part's id.").bool("add", "select: add to the selection.").str("by", "colour: scene, kind, value or layer.").num("scale", "steer: amount added to the neuron (default 4).").str("source", "patch: the other run's prompt.").num("yaw", "orbit.").num("pitch", "orbit.").num("dist", "orbit distance.").num("x", "walk.").num("y", "walk.").num("z", "walk."),
             A::new("episode", mark("Run an episode"), "RL policies: run one seeded episode in a built-in environment (CartPole-v1, MountainCar-v0, Pendulum-v1, Acrobot-v1, GridWorld-5x5) and replay it.").str("env", "Environment id; default: the one the policy fits.").int("seed", "Reset seed (Gymnasium-exact)."),
+            A::new("style", mark("Choose Live's style"), "Which picture Live shows: galaxy, 3d, text, layers, neurons, scene or equations for language models (conveyor for recurrent ones, cell for CellGemma); for every other kind of model, equations or its own picture (any other name).").choice("style", "The style.", &["galaxy", "3d", "text", "layers", "neurons", "scene", "equations", "conveyor", "cell"]).req(),
+            A::new("equations", mark("Show the running equations"), "Live's Equations style: what is being calculated now as formulas with the run's real numbers, one card per operation. Choose the card (step: its number, id, next or back), the layer and head, the camera (zoom: pipeline, step or number), trace one result back to its terms (trace: its index), play or pause. Returns every card with its formula, values and the check against the engine.").bool("on", "Show the style (default) or leave it.").str("step", "Card number from 1, card id, next or back.").int("layer", "Language models: the layer.").int("head", "Language models: the attention head.").choice("zoom", "The camera.", &["pipeline", "step", "number"]).int("trace", "Index of the result to trace back.").bool("playing", "Play or pause.").num("speed", "0.5, 1, 2 or 4."),
             A::new("cell", mark("Run CellGemma single-cell perturbation live"), "Switch Live into CellGemma mode (Context + Perturbation → Residual Response → Diff. Expression / Perturbation Effects / Obs. vs. Pred.), optionally set context, perturbation kind/name/SMILES and Stage 2 ExpressionDecoder, and run live generation.").choice("context", "Cellular context.", &["clinical_tme", "primary_cells", "cell_lines"]).choice("kind", "Perturbation modality.", &["chemical", "cytokines", "clinical", "genetic"]).str("perturbation", "Drug, cytokine, therapy or CRISPR target name.").str("smiles", "Optional SMILES or target descriptor.").str("decoder", "Optional Stage 2 ExpressionDecoder dataset name (or 'none').").bool("run", "Start live generation immediately (default true).").kinds(&["text-generation"]),
         ]
     }
@@ -1433,6 +1492,23 @@ impl View for LiveView {
                 }
             }
             return Some(format!("temperature {:.2}, guesses {}, neurons {}, colour {}", self.temperature, GUESSES[self.guesses.min(2)], self.neurons_k, self.colour_by));
+        }
+        if action == "equations" {
+            return Some(self.act_equations(ctx, args));
+        }
+        if action == "style" {
+            let want = args.get("style").and_then(modeldive_core::Json::as_str).unwrap_or("").to_string();
+            let names = ["galaxy", "3d", "text", "layers", "neurons", "scene", "equations", "conveyor", "cell"];
+            let modes = [Mode::Galaxy, Mode::Space, Mode::Text, Mode::Layers, Mode::Neurons, Mode::Scene, Mode::Equations, Mode::Conveyor, Mode::Cell];
+            let Some(k) = names.iter().position(|n| *n == want) else { return Some(format!("style must be one of {}", names.join(", "))) };
+            self.eq_on = modes[k] == Mode::Equations;
+            self.eq_synced = true;
+            ctx.settings.equations = self.eq_on;
+            // A model without this style keeps the one it has.
+            if self.engine_seen.is_none() || self.modes().iter().any(|m| m.1 == modes[k]) {
+                self.mode = modes[k];
+            }
+            return Some(format!("style {want}"));
         }
         if action == "gradient" {
             let at = args.get("token").and_then(modeldive_core::Json::as_i64).map(|v| v.max(0) as usize).or_else(|| self.head());
@@ -1931,7 +2007,7 @@ impl LiveView {
         let mut modes = Vec::new();
         for (name, m) in self.modes().iter().rev() {
             // In Simple mode, keep the stage calm with Galaxy · Text · Layers (plus Cell or active mode).
-            let keep = advanced || matches!(m, Mode::Galaxy | Mode::Text | Mode::Layers | Mode::Conveyor | Mode::Cell) || *m == self.mode;
+            let keep = advanced || matches!(m, Mode::Galaxy | Mode::Text | Mode::Layers | Mode::Conveyor | Mode::Equations | Mode::Cell) || *m == self.mode;
             if !keep {
                 continue;
             }
@@ -1946,11 +2022,11 @@ impl LiveView {
                 Mode::Galaxy | Mode::Space => &[mark("stars"), mark("trail"), mark("links"), mark("labels"), mark("follow"), mark("panels")],
                 Mode::Text => &[mark("links"), mark("follow"), mark("panels")],
                 Mode::Layers | Mode::Conveyor | Mode::Cell => &[mark("panels")],
-                Mode::Neurons | Mode::Scene => &[],
+                Mode::Neurons | Mode::Scene | Mode::Equations => &[],
             }
         } else {
             match self.mode {
-                Mode::Neurons | Mode::Scene => &[],
+                Mode::Neurons | Mode::Scene | Mode::Equations => &[],
                 _ => &[mark("panels")],
             }
         };
@@ -2004,6 +2080,7 @@ impl LiveView {
             Mode::Conveyor => mark("each layer keeps a fixed-size state; earlier tokens fade by its half-life"),
             Mode::Neurons => mark("scrub the timeline to change the token · interventions re-run the model"),
             Mode::Scene => mark("Tab to the scene · WASD walk · F inside · I isolate · H hide · P pin · 0 show all"),
+            Mode::Equations => return,
             Mode::Cell => mark("pick cellular context & perturbation · Predict streams live CellGemma residual shifts"),
         };
         ui.label_right(Rect::new(r.x, r.bottom() - 20.0, r.w - 12.0, 14.0), &tr(hint), 9.5, Font::Mono, c(MUTED).with_alpha(0.7));

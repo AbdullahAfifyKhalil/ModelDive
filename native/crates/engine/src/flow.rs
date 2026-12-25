@@ -455,3 +455,77 @@ pub fn open_realnvp(src: &dyn Source) -> Result<RealNvp> {
     let params = src.tensors().iter().filter(|t| t.name != "mask").map(|t| t.shape.iter().product::<u64>() as usize).sum();
     Ok(RealNvp { mask, s, t, dim, params })
 }
+
+// ---------------------------------------------------------------------------------------------
+// One step at a time, for looking inside.
+
+/// One RealNVP coupling in the sampling direction: `y = x·eˢ + t`, with s and t zero where the
+/// mask keeps the value.
+#[derive(Debug, Clone)]
+pub struct Coupling {
+    pub mask: Vec<f32>,
+    pub s: Vec<f32>,
+    pub t: Vec<f32>,
+    pub y: Vec<f32>,
+}
+
+impl RealNvp {
+    /// Coupling `i` applied to `x` (the same arithmetic as `sample`).
+    pub fn coupling(&self, i: usize, x: &[f32]) -> Option<Coupling> {
+        let mask = self.mask.get(i)?.clone();
+        let kept: Vec<f32> = x.iter().zip(&mask).map(|(a, b)| a * b).collect();
+        let free = |v: Vec<f32>| -> Vec<f32> { v.iter().zip(&mask).map(|(v, m)| v * (1.0 - m)).collect() };
+        let (s, t) = (free(self.s[i].forward(&kept)), free(self.t[i].forward(&kept)));
+        let y = (0..self.dim).map(|k| kept[k] + (1.0 - mask[k]) * (x[k] * s[k].exp() + t[k])).collect();
+        Some(Coupling { mask, s, t, y })
+    }
+}
+
+/// The parts of one Glow step from data to noise.
+#[derive(Debug, Clone)]
+pub struct StepParts {
+    pub loc: Vec<f32>,
+    pub scale: Vec<f32>,
+    /// The 1×1 convolution's matrix.
+    pub w: Vec<f32>,
+    pub normed: Chw,
+    pub mixed: Chw,
+    /// The coupling's stretch (1 for additive couplings) and shift for the second half.
+    pub s: Vec<f32>,
+    pub t: Vec<f32>,
+    pub out: Vec<f32>,
+}
+
+impl Glow {
+    /// Undo the `k`-th step of `decode`'s trace: `x` is the map that step made.
+    pub fn undo(&self, k: usize, x: &Chw) -> Option<StepParts> {
+        let mut at = k;
+        for b in self.blocks.iter().rev() {
+            if at >= b.flows.len() {
+                at -= b.flows.len();
+                continue;
+            }
+            let f = &b.flows[b.flows.len() - 1 - at];
+            let n = x.h * x.w;
+            let mut normed = x.clone();
+            for c in 0..x.c {
+                for v in &mut normed.data[c * n..(c + 1) * n] {
+                    *v = f.scale[c] * (*v + f.loc[c]);
+                }
+            }
+            let mixed = conv1x1(&normed, &f.w);
+            let (a, bb) = mixed.split(mixed.c / 2);
+            let net = f.coupling_net(&a);
+            let (s, t) = if f.affine {
+                let (ls, t) = net.split(net.c / 2);
+                (ls.data.iter().map(|v| sigmoid(v + 2.0)).collect(), t.data)
+            } else {
+                (vec![1.0; bb.data.len()], net.data)
+            };
+            let mut out = a.data.clone();
+            out.extend(bb.data.iter().zip(&s).zip(&t).map(|((b, s), t)| (b + t) * s));
+            return Some(StepParts { loc: f.loc.clone(), scale: f.scale.clone(), w: f.w.iter().map(|v| *v as f32).collect(), normed, mixed, s, t, out });
+        }
+        None
+    }
+}

@@ -19,6 +19,7 @@ use crate::glossary::{c, BG, GOLD, INK, MUTED, ORANGE, PANEL, TEAL};
 use crate::jobs::Job;
 use crate::lang::{tr, trf};
 use crate::workspace::PromptSync;
+use super::eqflow::{families2, Opts};
 use crate::Ctx;
 
 pub struct Towers {
@@ -34,6 +35,11 @@ pub struct Towers {
     pub score: f32,
     pub prob: f32,
     pub siglip: bool,
+    /// Both pooled vectors, and what the model multiplies and adds.
+    pub image: Vec<f32>,
+    pub words: Vec<f32>,
+    pub scale: f32,
+    pub bias: f32,
 }
 
 #[derive(Default)]
@@ -78,6 +84,10 @@ fn measure(m: &Clip, file: &str, text: &str) -> Result<Towers, String> {
         score,
         prob: 1.0 / (1.0 + (-score).exp()),
         siglip: m.logit_bias.is_some(),
+        image: out.embeds,
+        words: to.embeds,
+        scale: m.logit_scale.exp(),
+        bias: m.logit_bias.unwrap_or(0.0),
     })
 }
 
@@ -128,6 +138,16 @@ impl LiveClip {
             Some(Err(e)) => return error(ui, stage, &e.clone()),
             Some(Ok(t)) => t.clone(),
         };
+        if ctx.settings.equations {
+            let o = Opts { view: "Live", knobs: Vec::new(), status: trf("cosine {} · score {}", &[&format!("{:.3}", t.cosine), &format!("{:.2}", t.score)]), live: false, action: "equations" };
+            let key = format!("{:p}", Arc::as_ptr(&t));
+            let text = self.text.clone();
+            ctx.eq.show(ui, stage.inset(12.0), "towers", key, &o, || {
+                let t = t.clone();
+                Box::new(move || Ok(families2::towers(&t.image, &[(text, t.words.clone())], t.scale, t.bias, t.siglip, 0)))
+            });
+            return;
+        }
         let start = *self.shown.get_or_insert_with(Instant::now);
         let clock = std::env::var("MODELDIVE_T").ok().and_then(|v| v.parse::<f32>().ok()).unwrap_or_else(|| start.elapsed().as_secs_f32());
         let li = t.image_layers.len().max(1);

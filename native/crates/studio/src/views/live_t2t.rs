@@ -18,6 +18,7 @@ use crate::glossary::{c, BG, INK, MUTED, PANEL};
 use crate::jobs::Job;
 use crate::lang::{tr, trf};
 use crate::workspace::PromptSync;
+use super::eqflow::{families4, Event, Knob, Opts};
 use crate::Ctx;
 
 #[derive(Default)]
@@ -82,6 +83,38 @@ impl LiveT2t {
             Some(Ok(m)) => m.clone(),
         };
         let Some(seq) = m.seq.as_ref() else { return };
+        if ctx.settings.equations {
+            let layers = model.decoder_layers().max(1);
+            let layer = ctx.eq.picks[0].min(layers - 1);
+            let head = ctx.eq.picks[2].min(model.heads.max(1) - 1);
+            let n = seq.output.len();
+            let tok = ctx.eq.picks[1].min(n.saturating_sub(1));
+            let count = |n: usize| (1..=n).map(|k| k.to_string()).collect::<Vec<_>>();
+            let knobs = vec![Knob { name: tr("token"), options: seq.output.iter().map(|t| t.text.clone()).collect(), value: tok }, Knob { name: tr("layer"), options: count(layers), value: layer }, Knob { name: tr("head"), options: count(model.heads), value: head }];
+            let o = Opts { view: "Live", knobs, status: trf("written token {} of {}", &[&(tok + 1), &n]), live: false, action: "equations" };
+            let key = format!("{:p}:{tok}:{layer}:{head}", Arc::as_ptr(&m));
+            let ev = ctx.eq.show(ui, stage.inset(12.0), "translator", key, &o, || {
+                let (s, m) = (model.clone(), m.clone());
+                Box::new(move || {
+                    let Some(seq) = m.seq.as_ref().filter(|q| !q.output.is_empty()) else { return Err(tr("The model wrote no answer")) };
+                    let src: Vec<u32> = m.tokens.iter().map(|t| t.1).collect();
+                    let mut read = vec![s.decoder_start];
+                    read.extend(seq.output[..tok].iter().map(|t| t.id));
+                    let g = s.glance(&src, &read, layer, head).map_err(|e| e.to_string())?;
+                    let wrote = seq.output[tok].id as usize;
+                    let (keep, rest) = families4::best(&g.logits, 8, Some(wrote));
+                    let words = keep.into_iter().map(|id| {
+                        let (row, bias) = s.word(id as u32);
+                        families4::Word { id, text: crate::util::visible(s.token(id as u32)), row, bias }
+                    });
+                    Ok(families4::decoder(&g, m.tokens.iter().map(|t| t.0.clone()).collect(), false, layer, head, words.collect(), rest, Some(wrote)))
+                })
+            });
+            for Event::Knob(i, v) in ev {
+                ctx.eq.picks[[1, 0, 2][i.min(2)]] = v;
+            }
+            return;
+        }
         // The scene clock: MODELDIVE_T freezes it (snapshots); otherwise it runs from the result.
         let start = *self.shown.get_or_insert_with(Instant::now);
         let t = std::env::var("MODELDIVE_T").ok().and_then(|v| v.parse::<f32>().ok()).unwrap_or_else(|| start.elapsed().as_secs_f32());

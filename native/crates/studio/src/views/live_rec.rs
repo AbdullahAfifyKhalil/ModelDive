@@ -15,6 +15,7 @@ use super::rec_run::{Answer, RecRun};
 use super::{error, working};
 use crate::glossary::{c, BG, GOLD, INK, MUTED, PINK, TEAL};
 use crate::jobs::Job;
+use super::eqflow::{families2, Event, Knob, Opts};
 use crate::lang::{tr, trf};
 use crate::Ctx;
 
@@ -49,7 +50,7 @@ impl LiveRec {
         }
     }
 
-    pub fn draw(&mut self, ui: &mut Ui, _ctx: &mut Ctx, r: Rect, run: Arc<RecRun>) {
+    pub fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect, run: Arc<RecRun>) {
         if run.users.is_empty() {
             return error(ui, r, &tr("This model has no dataset to evaluate on."));
         }
@@ -77,6 +78,21 @@ impl LiveRec {
         let who = if run.model.arch.sequential() { trf("{} items of history", &[&a.query.history.len()]) } else { trf("user {}", &[&user]) };
         let items = [("MODEL", run.model.summary()), ("FOR", who), ("RUN", format!("{:.1} ms", a.seconds * 1000.0))];
         let inner = stage(ui, r, &items, &tr("ready"), true);
+        if ctx.settings.equations {
+            let k = ctx.eq.picks[1].min(a.top.len().saturating_sub(1));
+            let item = a.top.get(k).map_or(run.model.first_item, |t| t.0);
+            let knobs = vec![Knob { name: tr("item"), options: a.top.iter().map(|t| super::eqflow::build::cut(&run.title(t.0), 28)).collect(), value: k }];
+            let o = Opts { view: "Live", knobs, status: a.top.get(k).map_or(String::new(), |t| trf("score {}", &[&format!("{:.3}", t.1)])), live: false, action: "equations" };
+            let key = format!("{:p}:{user}:{item}", Arc::as_ptr(&run));
+            let ev = ctx.eq.show(ui, inner, "recommender", key, &o, || {
+                let (run, q) = (run.clone(), a.query.clone());
+                Box::new(move || Ok(families2::recommend(&run.model, &q, item, run.data.as_ref(), &run.title(item))))
+            });
+            for Event::Knob(_, v) in ev {
+                ctx.eq.picks[1] = v;
+            }
+            return;
+        }
         let (left, right) = inner.take_left(inner.w * 0.55);
         // Stages: one strip each, revealed one per 0.5 s.
         let p = panel(ui, left, &tr("THROUGH THE MODEL"));

@@ -260,3 +260,22 @@ fn contact_sheets() {
         std::fs::write(format!("{dir}/sheet-{:02}.png", k + 1), png).unwrap();
     }
 }
+
+/// The headset draws a lesson with `draw_still`: every step gives a picture, and time moves it.
+#[test]
+fn a_lesson_draws_off_screen() {
+    let (mut text, mut state, theme) = (Text::new(), UiState::default(), Theme::dark());
+    let mut at = |l: &'static Lesson, step: usize, t: f32| {
+        let mut canvas = Canvas::new(1280, 800, 2.0);
+        player::draw_still(&mut canvas, &mut text, &mut state, &theme, l, None, &player::Still { step, t, hand: l.hand, answer: None });
+        canvas.px
+    };
+    for l in all() {
+        for step in 0..Player::new(l, None, false).steps().len() {
+            let px = at(l, step, 5.0);
+            assert!(px.iter().any(|p| *p != px[0]), "{} step {step} is empty", l.id);
+        }
+    }
+    let l = find("descent").unwrap();
+    assert!(at(l, 1, 0.5) != at(l, 1, 5.0), "nothing moves");
+}

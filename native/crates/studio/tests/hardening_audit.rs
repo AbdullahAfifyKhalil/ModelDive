@@ -131,9 +131,9 @@ fn pipeline_script_export_sanitizes_newlines_and_quotes_names() {
 #[test]
 fn settings_default_models_and_kaggle_recent_persist() {
     let mut s = modeldive_studio::settings::Settings::default();
-    // Every hosted provider has a sensible default model (Claude 5.5 preserved).
+    // Every hosted provider has a sensible default model (the current Claude).
     let claude = s.providers.iter().find(|p| p.name == "Anthropic").expect("Anthropic provider");
-    assert_eq!(claude.model, "claude-sonnet-5-5");
+    assert_eq!(claude.model, "claude-sonnet-5-6");
     for name in ["OpenAI", "OpenRouter", "Google Gemini", "Groq", "Mistral", "DeepSeek", "Together", "Hugging Face (hosted)"] {
         let p = s.providers.iter().find(|p| p.name == name).unwrap_or_else(|| panic!("missing {name}"));
         assert!(!p.model.is_empty(), "{name} should have a default model");

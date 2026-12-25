@@ -704,7 +704,7 @@ impl View for Benchmark {
                     slider(ui, &mut y, &tr("max tokens"), "b-maxt", &mut self.max_tokens, 64.0, 1024.0, 32.0);
                 }
                 let p = ctx.settings.provider().clone();
-                let model = if p.model.is_empty() && p.kind == crate::settings::ApiKind::Anthropic { "claude-sonnet-5-5".to_string() } else { p.model.clone() };
+                let model = if p.model.is_empty() && p.kind == crate::settings::ApiKind::Anthropic { "claude-sonnet-5-6".to_string() } else { p.model.clone() };
                 let cloud_label = trf("also ask {} {} the same questions (compare)", &[&p.name, &model]);
                 ui.checkbox(Rect::new(main.x, y, main.w, 24.0), &cloud_label, &mut self.with_cloud);
                 y += 30.0;
@@ -1469,7 +1469,7 @@ struct CloudReply {
 
 fn cloud_model_name(p: &crate::settings::Provider) -> String {
     if p.model.is_empty() && p.kind == crate::settings::ApiKind::Anthropic {
-        "claude-sonnet-5-5".to_string()
+        "claude-sonnet-5-6".to_string()
     } else {
         p.model.clone()
     }

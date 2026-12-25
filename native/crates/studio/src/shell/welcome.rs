@@ -811,6 +811,8 @@ impl Studio {
             Workflow(usize),
             Lesson(&'static str, bool),
             Personalise,
+            Film,
+            FilmSeen,
             BioAlphaFold(&'static str),
             BioPdb(&'static str),
             DatasetHub(&'static str),
@@ -901,12 +903,45 @@ impl Studio {
             }
         };
 
+        // People who had the app before the film existed are told about it once, quietly.
+        let offer_film = self.ctx.settings.onboarding_done && !self.ctx.settings.film_seen;
         let mut act: Option<Act> = None;
         ui.scroll(id("welcome-scroll"), r, |ui, a| {
             let pad = if a.w < 460.0 { 16.0 } else { 24.0 };
             let col_w = 800.0f32.min((a.w - pad * 2.0).max(240.0)).min(a.w);
             let x0 = a.x + (a.w - col_w).max(0.0) * 0.5;
             let mut y = a.y + if a.w < 460.0 { 16.0 } else { 22.0 };
+
+            if offer_film {
+                let card = Rect::new(x0, y, col_w, 48.0);
+                ui.canvas.fill_round_rect(card, 12.0, t.surface);
+                ui.canvas.stroke_round_rect(card, 12.0, 1.0, t.border);
+                let inner = card.pad(14.0, 8.0, 10.0, 8.0);
+                let watch = tr("Watch");
+                let later = tr("Not now");
+                let (later_w, watch_w) = (ui.button_width(&later), ui.button_width(&watch).max(78.0));
+                let (no, rest) = ui.trail(inner, later_w);
+                let (yes, rest) = ui.trail(rest.pad(0.0, 0.0, 0.0, 0.0), watch_w + 8.0);
+                let yes = Rect::new(yes.x + if ui.state.rtl { 8.0 } else { 0.0 }, yes.y, watch_w, yes.h);
+                let text = tr_s("New: a short film that shows what you can do here.");
+                let room = (rest.w - 10.0).max(60.0);
+                let mut size = 13.0;
+                while ui.text_width(text, size, Font::Medium) > room && size > 10.5 {
+                    size -= 0.5;
+                }
+                let place = ui.at(rest, 0.0, room, rest.y, rest.h);
+                ui.label(place, text, size, Font::Medium, t.ink);
+                if ui.text_width(text, size, Font::Medium) > room {
+                    ui.tooltip(place, text);
+                }
+                if ui.button(yes, &watch, modeldive_ui::ButtonKind::Normal) {
+                    act = Some(Act::Film);
+                }
+                if ui.button(no, &later, modeldive_ui::ButtonKind::Ghost) {
+                    act = Some(Act::FilmSeen);
+                }
+                y += 48.0 + 12.0;
+            }
 
             // =========================================================================
             // 1. HERO ACTION CARD — unmistakable soft-tinted starting point
@@ -946,8 +981,15 @@ impl Studio {
             let pers_lbl = tr("Personalise");
             let pers_w = (ui.text_width(&pers_lbl, 11.5, Font::Medium) + 34.0).clamp(90.0, 162.0);
             let show_pers = h_in.w >= 360.0;
-            let max_title_w = (h_in.w - 26.0 - if show_pers { pers_w + 10.0 } else { 0.0 }).max(110.0);
-            let title_size = if col_w < 420.0 { 19.5 } else { 22.5 };
+            // The film: with its name where there is room, else only the play sign.
+            let film_lbl = tr("Watch the film");
+            let film_full = ui.text_width(&film_lbl, 11.5, Font::Medium) + 34.0;
+            let film_w = if h_in.w >= 560.0 { film_full } else { 28.0 };
+            let max_title_w = (h_in.w - 26.0 - film_w - 8.0 - if show_pers { pers_w + 10.0 } else { 0.0 }).max(110.0);
+            let mut title_size = if col_w < 420.0 { 19.5 } else { 22.5 };
+            while title_size > 14.5 && ui.text_width(hero_title, title_size, Font::Bold) > max_title_w {
+                title_size -= 0.5;
+            }
             let title_w = ui.text_width(hero_title, title_size, Font::Bold).min(max_title_w);
             ui.label(ui.at(h_in, 0.0, title_w + 4.0, h_in.y, 30.0), hero_title, title_size, Font::Bold, t.ink);
             crate::components::help::info(
@@ -960,6 +1002,26 @@ impl Studio {
                     ))
                 },
             );
+            {
+                let right = if show_pers { pers_w + 8.0 } else { 0.0 };
+                let fr = ui.at(h_in, h_in.w - right - film_w, film_w, h_in.y + 2.0, 26.0);
+                let over = ui.hover(fr);
+                let ink = if over { t.series_strong } else { t.ink2 };
+                ui.canvas.fill_round_rect(fr, 7.0, if over { t.series.with_alpha(0.16) } else { t.page });
+                ui.canvas.stroke_round_rect(fr, 7.0, 1.0, if over { t.series.with_alpha(0.55) } else { t.border });
+                let sign = ui.at(fr, 8.0, 12.0, fr.y + 7.0, 12.0);
+                ui.canvas.fill_triangle([(sign.x + 2.0, sign.y + 0.5), (sign.x + 2.0, sign.y + 11.5), (sign.x + 11.0, sign.y + 6.0)], ink);
+                if film_w > 28.0 {
+                    ui.label(ui.at(fr, 25.0, fr.w - 31.0, fr.y, fr.h), &film_lbl, 11.5, Font::Medium, ink);
+                }
+                if over {
+                    ui.set_cursor(Cursor::Hand);
+                    ui.tooltip(fr, tr("A short film that shows what you can do here"));
+                }
+                if ui.clicked(fr) | ui.a11y_control(modeldive_ui::a11y::Role::Button, fr, &film_lbl, false) {
+                    act = Some(Act::Film);
+                }
+            }
             if show_pers {
                 let pr = ui.at(h_in, h_in.w - pers_w, pers_w, h_in.y + 2.0, 26.0);
                 let phov = ui.hover(pr);
@@ -1463,6 +1525,8 @@ impl Studio {
                 self.go(Target { view: view.into(), ..Default::default() });
             }
             Some(Act::Personalise) => self.open_onboarding(),
+            Some(Act::Film) => super::film::request_play(),
+            Some(Act::FilmSeen) => self.ctx.settings.film_seen = true,
             Some(Act::BioAlphaFold(acc)) => {
                 self.go(Target {
                     view: "Bioinformatics".into(),

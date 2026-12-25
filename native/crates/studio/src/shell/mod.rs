@@ -1,6 +1,7 @@
 //! The window around the views: top bar, sidebar, status bar, command palette, welcome page and
 //! the app-wide shortcuts. Every part works through the `View` trait, never on a particular view.
 
+pub mod film;
 pub mod history;
 pub mod hub;
 pub mod icons;
@@ -27,7 +28,7 @@ impl Studio {
     /// ⌘[ / ⌘] (or Alt+←/→) back and forward, ⌘Z / ⇧⌘Z (or Ctrl+Y) undo and redo, ⇧⌘H history,
     /// ⌘K command palette, ⌘, Settings, ⇧⌘I / ⇧⌘E Import & Export.
     pub(crate) fn shortcuts(&mut self, ui: &mut Ui) {
-        if self.intro.active {
+        if self.intro.active || self.film.active {
             return;
         }
         let blocking_modal = self.onboarding.open || self.tour.open || self.ctx.update.modal_open;

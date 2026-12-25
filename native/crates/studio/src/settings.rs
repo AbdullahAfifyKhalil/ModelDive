@@ -690,6 +690,8 @@ pub struct Settings {
     pub assistant_welcomed: bool,
     /// The interactive app tour has been shown once on first launch.
     pub tour_seen: bool,
+    /// The introduction film was seen or skipped, so it does not play by itself again.
+    pub film_seen: bool,
     /// Width of the assistant panel, in points (dragged by its edge).
     pub assistant_width: usize,
     pub providers: Vec<Provider>,
@@ -770,6 +772,7 @@ impl Default for Settings {
             assistant_offered: true,
             assistant_welcomed: false,
             tour_seen: false,
+            film_seen: false,
             assistant_width: 400,
             providers,
             provider_key_ids,
@@ -977,6 +980,7 @@ impl Settings {
             assistant_offered: true,
             assistant_welcomed: false,
             tour_seen: false,
+            film_seen: false,
             assistant_width: 400,
             providers: Vec::new(),
             provider_key_ids: Vec::new(),
@@ -1259,6 +1263,7 @@ impl Settings {
         }
         s.assistant_welcomed = get_bool("assistant_welcomed", s.assistant_welcomed);
         s.tour_seen = get_bool("tour_seen", s.tour_seen);
+        s.film_seen = get_bool("film_seen", s.film_seen);
         s.assistant_width = get_usize("assistant_width", s.assistant_width).clamp(320, 760);
         s.keys_in_keychain = get_bool("keys_in_keychain", s.keys_in_keychain);
         s.assistant_tools = get_bool("assistant_tools", s.assistant_tools);
@@ -1529,6 +1534,7 @@ impl Settings {
         j.insert("assistant_offered", self.assistant_offered);
         j.insert("assistant_welcomed", self.assistant_welcomed);
         j.insert("tour_seen", self.tour_seen);
+        j.insert("film_seen", self.film_seen);
         j.insert("assistant_width", self.assistant_width as i64);
         j.insert("keys_in_keychain", self.keys_in_keychain);
         j.insert("assistant_tools", self.assistant_tools);

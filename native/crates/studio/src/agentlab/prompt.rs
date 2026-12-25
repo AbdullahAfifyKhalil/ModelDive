@@ -314,7 +314,7 @@ pub struct Answer {
 /// Ask a hosted provider once without tools (non-streaming), with token counts.
 pub fn ask_hosted(p: &crate::settings::Provider, key: &str, system: &str, user: &str, max_tokens: i64) -> Result<(String, Tokens), String> {
     use crate::settings::ApiKind;
-    let model = if p.model.is_empty() && p.kind == ApiKind::Anthropic { "claude-sonnet-5-5".to_string() } else { p.model.clone() };
+    let model = if p.model.is_empty() && p.kind == ApiKind::Anthropic { "claude-sonnet-5-6".to_string() } else { p.model.clone() };
     let base = p.base_url.trim_end_matches('/');
     let (req, anthropic) = if p.kind == ApiKind::Anthropic {
         let mut body = obj! { "model" => model.clone(), "max_tokens" => max_tokens, "messages" => Json::Array(vec![obj! { "role" => "user", "content" => user }]) };

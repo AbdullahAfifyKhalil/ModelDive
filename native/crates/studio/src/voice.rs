@@ -465,7 +465,7 @@ fn record(line: &str) {
 /// `MODELDIVE_VOICE_DRY=1`: play nothing; a silent stand-in process (`sleep`) takes the
 /// player's or the voice's place for as long as the real one would roughly run.
 fn dry(seconds: f32) -> Option<Command> {
-    if std::env::var_os("MODELDIVE_VOICE_DRY").is_none_or(|v| v.is_empty() || v == "0") {
+    if !is_dry() {
         return None;
     }
     let mut c = Command::new("sleep");
@@ -473,7 +473,12 @@ fn dry(seconds: f32) -> Option<Command> {
     Some(c)
 }
 
-fn have(program: &str) -> bool {
+/// Is playback replaced by a silent stand-in?
+pub(crate) fn is_dry() -> bool {
+    std::env::var_os("MODELDIVE_VOICE_DRY").is_some_and(|v| !v.is_empty() && v != "0")
+}
+
+pub(crate) fn have(program: &str) -> bool {
     std::env::var_os("PATH").is_some_and(|p| std::env::split_paths(&p).any(|d| d.join(program).is_file()))
 }
 
@@ -584,7 +589,7 @@ pub fn system_voices() -> Vec<(String, String)> {
     Vec::new()
 }
 
-fn read_voices(code: &str) -> Vec<(String, String)> {
+pub(crate) fn read_voices(code: &str) -> Vec<(String, String)> {
     if !cfg!(target_os = "macos") {
         return Vec::new();
     }

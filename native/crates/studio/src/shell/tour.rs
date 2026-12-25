@@ -1085,6 +1085,7 @@ mod tests {
         let mut studio = Studio::new(None);
         studio.in_snapshot = true;
         studio.ctx.settings.onboarding_done = false;
+        studio.ctx.settings.film_seen = true;
         studio.ctx.settings.tour_seen = false;
         assert!(!studio.onboarding.open, "Studio::new must never auto-open onboarding");
 

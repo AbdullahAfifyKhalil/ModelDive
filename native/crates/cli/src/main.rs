@@ -27,6 +27,7 @@ mod pro4_cmd;
 mod notes_cmd;
 mod algo_cmd;
 mod bio_cmd;
+mod film_cmd;
 use std::path::PathBuf;
 use std::process::ExitCode;
 
@@ -167,6 +168,8 @@ Usage:
                                   Visual & scripted capability pipelines (.mdpipe)
   modeldive snapshot [MODEL|-] [VIEW] [OUT.png] [--theme light|dark|system] [WxH]
                                   Render a Studio view off-screen to a PNG file
+  modeldive film --out FILE.mp4 [--size 1920x1080] [--lang en] [--theme dark|light] [--fps 60] [--no-captions] [--no-voice]
+                                  Write the introduction film as a video
   modeldive bench PATH SUITE [N] [hf|FILE]                 Run a built-in benchmark suite on a model
   modeldive ask BASE_URL MODEL QUESTION [anthropic] [tools]
                                   Send one assistant test prompt (API key from $MODELDIVE_KEY)
@@ -767,6 +770,7 @@ fn run(args: &[String]) -> Result<Json> {
         Some("interp") => interp_cmd::run(args),
         Some("edit") => edit_cmd::run(args),
         Some("data") => data_cmd::run(&args[1..]),
+        Some("film") => film_cmd::run(args),
         Some("snapshot") => {
             // Draw one view of the app off screen:
             //   modeldive snapshot PATH VIEW OUT.png [--theme light|dark|system] [dark|light] [WxH]
@@ -1094,6 +1098,7 @@ fn check_subcommand_flags(args: &[String]) -> Result<Option<String>> {
     let (val_flags, bool_flags): (&[&str], &[&str]) = match cmd {
         "upstream" => (&["--write", "--roadmap"], &["--text"]),
         "snapshot" => (&["--theme"], &[]),
+        "film" => (&["--out", "--size", "--lang", "--theme", "--fps", "--from", "--to", "--sheet", "--every", "--across", "--voice-in", "--voice-out"], &["--no-captions", "--no-voice", "--script", "--bare"]),
         "classify" => (&["--pixels"], &[]),
         "watch" => (&["--model"], &[]),
         "pipeline" => (&["--template", "--out", "--set", "--target", "--node", "--script"], &["--no-store"]),
@@ -1249,6 +1254,7 @@ fn is_subcommand(s: &str) -> bool {
             | "interp"
             | "edit"
             | "data"
+            | "film"
             | "snapshot"
             | "bench"
             | "serve"

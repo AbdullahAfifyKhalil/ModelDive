@@ -550,12 +550,29 @@ fn draw_parts(canvas: &mut Canvas, parts: &IconParts, r: Rect, p: f32, fade_out:
     }
 }
 
-fn draw_modeldive_logo(ui: &mut Ui, r: Rect, base_sz: f32, p: f32, fade_out: f32) {
+fn logo_px(size: f32, scale: f32) -> usize {
+    (size * scale).round().clamp(64.0, 1024.0) as usize
+}
+
+static WARM_PARTS: std::sync::Mutex<Option<IconParts>> = std::sync::Mutex::new(None);
+
+/// Draw the logo of this size in the background, so its first frame costs nothing (the film).
+pub(crate) fn warm_logo(size: f32, scale: f32) {
+    let px = logo_px(size, scale);
+    let _ = std::thread::Builder::new().name("logo".into()).spawn(move || {
+        let parts = crate::icon::render_parts(px);
+        if let Ok(mut w) = WARM_PARTS.lock() {
+            *w = Some(parts);
+        }
+    });
+}
+
+pub(crate) fn draw_modeldive_logo(ui: &mut Ui, r: Rect, base_sz: f32, p: f32, fade_out: f32) {
     if fade_out <= 0.003 {
         return;
     }
     // Size cached parts from steady-state `base_sz` so exit scaling never re-rasterizes.
-    let px = (base_sz * ui.canvas.scale).round().clamp(64.0, 512.0) as usize;
+    let px = logo_px(base_sz, ui.canvas.scale);
     if px == 328 {
         if let Some(parts) = PREWARM_PARTS_328.get() {
             draw_parts(ui.canvas, parts, r, p, fade_out);
@@ -565,7 +582,8 @@ fn draw_modeldive_logo(ui: &mut Ui, r: Rect, base_sz: f32, p: f32, fade_out: f32
     ICON_PARTS_CACHE.with(|cell| {
         let mut guard = cell.borrow_mut();
         if guard.as_ref().map(|c| c.size) != Some(px) {
-            *guard = Some(crate::icon::render_parts(px));
+            let ready = WARM_PARTS.lock().ok().and_then(|mut w| w.take_if(|p| p.size == px));
+            *guard = Some(ready.unwrap_or_else(|| crate::icon::render_parts(px)));
         }
         if let Some(parts) = guard.as_ref() {
             draw_parts(ui.canvas, parts, r, p, fade_out);

@@ -14,6 +14,11 @@
         static AVVideoAverageBitRateKey: Id;
         static AVMediaTypeVideo: Id;
         static AVFileTypeMPEG4: Id;
+        static AVMediaTypeAudio: Id;
+        static AVFormatIDKey: Id;
+        static AVSampleRateKey: Id;
+        static AVNumberOfChannelsKey: Id;
+        static AVEncoderBitRateKey: Id;
     }
     #[link(name = "CoreVideo", kind = "framework")]
     extern "C" {
@@ -26,7 +31,30 @@
         fn CVPixelBufferRelease(pb: Id);
     }
     #[link(name = "CoreMedia", kind = "framework")]
-    extern "C" {}
+    extern "C" {
+        fn CMAudioFormatDescriptionCreate(alloc: *const c_void, asbd: *const StreamFormat, layout_size: usize, layout: *const c_void, cookie_size: usize, cookie: *const c_void, extensions: *const c_void, out: *mut Id) -> i32;
+        fn CMBlockBufferCreateWithMemoryBlock(alloc: *const c_void, block: *const c_void, len: usize, block_alloc: *const c_void, source: *const c_void, offset: usize, data_len: usize, flags: u32, out: *mut Id) -> i32;
+        fn CMBlockBufferReplaceDataBytes(from: *const c_void, block: Id, offset: usize, len: usize) -> i32;
+        fn CMAudioSampleBufferCreateReadyWithPacketDescriptions(alloc: *const c_void, data: Id, format: Id, count: isize, time: CMTime, packets: *const c_void, out: *mut Id) -> i32;
+    }
+    #[link(name = "CoreFoundation", kind = "framework")]
+    extern "C" {
+        fn CFRelease(v: *const c_void);
+    }
+
+    /// AudioStreamBasicDescription.
+    #[repr(C)]
+    struct StreamFormat {
+        rate: f64,
+        format: u32,
+        flags: u32,
+        bytes_per_packet: u32,
+        frames_per_packet: u32,
+        bytes_per_frame: u32,
+        channels: u32,
+        bits: u32,
+        reserved: u32,
+    }
     extern "C" {
         static _NSConcreteGlobalBlock: c_void;
     }
@@ -68,11 +96,31 @@
         fps: f64,
         pub frames: usize,
         pub path: std::path::PathBuf,
+        sound: Option<Sound>,
+    }
+
+    /// The sound track: its writer input, format, rate, and the frames written so far.
+    struct Sound {
+        input: Id,
+        format: Id,
+        rate: u32,
+        written: usize,
+        ended: bool,
     }
 
     impl Recorder {
+        /// Like `start`, for a film made picture by picture (not live), with a stereo sound
+        /// track of `rate` samples a second: send it with `sound`, a little ahead of the frames.
+        pub fn start_with_sound(path: &std::path::Path, width: usize, height: usize, fps: usize, rate: u32) -> Result<Recorder, String> {
+            Recorder::open(path, width, height, fps, false, Some(rate))
+        }
+
         /// Start a recording of `width`×`height` output pixels (made even) at up to `fps`.
         pub fn start(path: &std::path::Path, width: usize, height: usize, fps: usize, half: bool) -> Result<Recorder, String> {
+            Recorder::open(path, width, height, fps, half, None)
+        }
+
+        fn open(path: &std::path::Path, width: usize, height: usize, fps: usize, half: bool, rate: Option<u32>) -> Result<Recorder, String> {
             let _pool = Pool::new();
             super::surface::capturing();
             let (width, height) = (width & !1, height & !1);
@@ -89,12 +137,13 @@
             if writer.is_null() {
                 return Err("The video writer could not start.".into());
             }
-            // About 0.15 bits per pixel per frame: crisp for interface graphics.
-            let bitrate = ((width * height) as f64 * fps as f64 * 0.15).max(4e6) as i64;
+            // About 0.15 bits per pixel per frame: crisp for interface graphics. A film made
+            // without hurry is packed better and needs less.
+            let bitrate = ((width * height) as f64 * fps as f64 * if rate.is_some() { 0.08 } else { 0.15 }).max(4e6) as i64;
             let compression = dict(&[(unsafe { AVVideoAverageBitRateKey }, number(bitrate))]);
             let settings = unsafe { dict(&[(AVVideoCodecKey, AVVideoCodecTypeH264), (AVVideoWidthKey, number(width as i64)), (AVVideoHeightKey, number(height as i64)), (AVVideoCompressionPropertiesKey, compression)]) };
             let input = msg!(Id; class("AVAssetWriterInput"), "assetWriterInputWithMediaType:outputSettings:", unsafe { AVMediaTypeVideo } => Id, settings => Id);
-            msg!((); input, "setExpectsMediaDataInRealTime:", true => bool);
+            msg!((); input, "setExpectsMediaDataInRealTime:", rate.is_none() => bool);
             let attrs = dict(&[
                 (ns_string("PixelFormatType"), number(0x42475241)), // kCVPixelFormatType_32BGRA
                 (ns_string("Width"), number(width as i64)),
@@ -106,6 +155,25 @@
                 return Err("The video writer refused the video settings.".into());
             }
             msg!((); writer, "addInput:", input => Id);
+            let mut sound = None;
+            if let Some(rate) = rate {
+                // AAC, stereo.
+                let settings = unsafe { dict(&[(AVFormatIDKey, number(0x6161_6320)), (AVSampleRateKey, number(rate as i64)), (AVNumberOfChannelsKey, number(2)), (AVEncoderBitRateKey, number(192_000))]) };
+                let audio = msg!(Id; class("AVAssetWriterInput"), "assetWriterInputWithMediaType:outputSettings:", unsafe { AVMediaTypeAudio } => Id, settings => Id);
+                msg!((); audio, "setExpectsMediaDataInRealTime:", false => bool);
+                // 16-bit signed whole numbers, packed, left and right in turn.
+                let pcm = StreamFormat { rate: rate as f64, format: 0x6c70_636d, flags: 4 | 8, bytes_per_packet: 4, frames_per_packet: 1, bytes_per_frame: 4, channels: 2, bits: 16, reserved: 0 };
+                let mut format: Id = std::ptr::null_mut();
+                // SAFETY: `pcm` outlives the call; no layout, cookie or extensions are given.
+                let made = unsafe { CMAudioFormatDescriptionCreate(std::ptr::null(), &pcm, 0, std::ptr::null(), 0, std::ptr::null(), std::ptr::null(), &mut format) };
+                if made != 0 || format.is_null() || !msg!(bool; writer, "canAddInput:", audio => Id) {
+                    msg!((); writer, "release");
+                    return Err("The video writer refused the sound settings.".into());
+                }
+                msg!((); writer, "addInput:", audio => Id);
+                msg!(Id; audio, "retain");
+                sound = Some(Sound { input: audio, format, rate, written: 0, ended: false });
+            }
             if !msg!(bool; writer, "startWriting") {
                 msg!((); writer, "release");
                 return Err("The video writer could not open the file.".into());
@@ -115,7 +183,51 @@
             // `writer` came from `alloc` + `init...` (+1 owned already); `input` and `adaptor` are autoreleased.
             msg!(Id; input, "retain");
             msg!(Id; adaptor, "retain");
-            Ok(Recorder { writer, input, adaptor, width, height, half, started: None, last: -1.0, fps: fps as f64, frames: 0, path: path.to_path_buf() })
+            Ok(Recorder { writer, input, adaptor, width, height, half, started: None, last: -1.0, fps: fps as f64, frames: 0, path: path.to_path_buf(), sound })
+        }
+
+        /// No more sound comes. The writer keeps the two side by side, so without this it would
+        /// wait for more sound before it takes the last pictures.
+        pub fn end_sound(&mut self) {
+            if let Some(s) = self.sound.as_mut().filter(|s| !s.ended) {
+                s.ended = true;
+                msg!((); s.input, "markAsFinished");
+            }
+        }
+
+        /// Add samples (left and right in turn) after those already sent. False when the writer
+        /// cannot take them yet: send the same ones again after the next frame.
+        pub fn sound(&mut self, samples: &[i16]) -> bool {
+            let _pool = Pool::new();
+            let Some(s) = &mut self.sound else { return true };
+            if samples.len() < 2 {
+                return true;
+            }
+            if !msg!(bool; s.input, "isReadyForMoreMediaData") {
+                return false;
+            }
+            let bytes = samples.len() / 2 * 4;
+            let mut block: Id = std::ptr::null_mut();
+            let mut buffer: Id = std::ptr::null_mut();
+            // SAFETY: CoreMedia allocates `bytes` bytes itself (no memory given, flag 1 = at once)
+            // and copies them from `samples`; both objects are released here, the writer keeps its own.
+            unsafe {
+                if CMBlockBufferCreateWithMemoryBlock(std::ptr::null(), std::ptr::null(), bytes, std::ptr::null(), std::ptr::null(), 0, bytes, 1, &mut block) != 0 || block.is_null() {
+                    return false;
+                }
+                let mut ok = CMBlockBufferReplaceDataBytes(samples.as_ptr() as *const c_void, block, 0, bytes) == 0;
+                let at = CMTime { value: s.written as i64, timescale: s.rate as i32, flags: 1, epoch: 0 };
+                ok = ok && CMAudioSampleBufferCreateReadyWithPacketDescriptions(std::ptr::null(), block, s.format, (samples.len() / 2) as isize, at, std::ptr::null(), &mut buffer) == 0 && !buffer.is_null();
+                ok = ok && msg!(bool; s.input, "appendSampleBuffer:", buffer => Id);
+                if !buffer.is_null() {
+                    CFRelease(buffer as *const c_void);
+                }
+                CFRelease(block as *const c_void);
+                if ok {
+                    s.written += samples.len() / 2;
+                }
+                ok
+            }
         }
 
         /// Add the part of the canvas inside `region` (logical units) as the frame at `seconds`.
@@ -292,10 +404,16 @@
                 descriptor: &DESCRIPTOR,
             };
             msg!((); self.input, "markAsFinished");
+            self.end_sound();
             msg!((); self.writer, "finishWritingWithCompletionHandler:", &BLOCK as *const Block as Id => Id);
         }
 
         fn release_handles(&mut self) {
+            if let Some(s) = self.sound.take() {
+                msg!((); s.input, "release");
+                // SAFETY: made in `open` and not used after this.
+                unsafe { CFRelease(s.format as *const c_void) };
+            }
             if !self.adaptor.is_null() {
                 msg!((); self.adaptor, "release");
                 self.adaptor = std::ptr::null_mut();

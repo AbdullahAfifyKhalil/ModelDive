@@ -1381,7 +1381,7 @@ impl AgentLab {
             } else {
                 self.ab_model = ctx.settings.provider().model.clone();
                 if self.ab_model.is_empty() {
-                    self.ab_model = "claude-sonnet-5-5".into();
+                    self.ab_model = "claude-sonnet-5-6".into();
                 }
                 match self.start_ab(ctx) {
                     Ok(m) => self.note = Some(m),
@@ -2162,7 +2162,7 @@ impl super::View for AgentLab {
                 self.tab = 2;
                 self.ab_model = ctx.settings.provider().model.clone();
                 if self.ab_model.is_empty() {
-                    self.ab_model = "claude-sonnet-5-5".into();
+                    self.ab_model = "claude-sonnet-5-6".into();
                 }
                 Some(match self.start_ab(ctx) {
                     Ok(m) => m,

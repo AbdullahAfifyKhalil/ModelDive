@@ -14,6 +14,7 @@ pub mod atspi;
 pub mod dbus;
 pub mod uia;
 pub mod wayland;
+pub mod audio;
 pub mod audit;
 pub mod canvas;
 pub mod cputime;

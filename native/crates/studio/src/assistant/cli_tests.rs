@@ -53,6 +53,13 @@ echo '{"type":"result","subtype":"success","is_error":false,"result":"ready","us
 }
 
 #[test]
+fn qwen_is_told_not_to_control_the_screen() {
+    let (r, _) = with("Qwen Code", "", r#"cat >/dev/null
+grep -q '"computerUse":{"enabled":false}' .qwen/settings.json && echo '{"type":"result","subtype":"success","is_error":false,"result":"off"}'"#);
+    assert_eq!(r.unwrap().text, "off");
+}
+
+#[test]
 fn other_event_shapes() {
     // Codex 0.172, as it really printed them: an early error it recovers from, then the answer.
     let (r, _) = with("Codex", "gpt-5", r#"cat >/dev/null

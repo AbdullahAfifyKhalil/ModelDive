@@ -73,7 +73,8 @@ pub static TOOLS: [Tool; 9] = [
         name: "Codex",
         bins: &["codex"],
         args: &[
-            "exec", "--sandbox", "read-only", "--skip-git-repo-check", "--ephemeral", "--ignore-user-config", "--ignore-rules", "--disable", "shell_tool", "--disable", "apps", "--disable", "plugins", "-c", "web_search=\"disabled\"", "--color", "never", "--json",
+            "exec", "--sandbox", "read-only", "--skip-git-repo-check", "--ephemeral", "--ignore-user-config", "--ignore-rules", "--disable", "shell_tool", "--disable", "apps", "--disable", "plugins", "-c", "web_search=\"disabled\"", "-c", "features.goals=false", "-c", "features.multi_agent=false", "-c", "features.view_image=false", "-c", "features.image_generation=false",
+            "--color", "never", "--json",
         ],
         input: Input::Stdin,
         model_flag: "-m",
@@ -143,7 +144,7 @@ pub static TOOLS: [Tool; 9] = [
         name: "Qwen Code",
         bins: &["qwen"],
         args: &[
-            "-o", "stream-json", "--include-partial-messages", "--core-tools", "none", "--exclude-tools", "computer_use__*,agent,list_agents,skill,tool_search", "--extensions", "none", "--allowed-mcp-server-names", "none", "--approval-mode", "plan",
+            "-o", "stream-json", "--include-partial-messages", "--core-tools", "none", "--exclude-tools", "agent,list_agents,skill,tool_search,enter_worktree,exit_worktree,record_artifact,send_message,task_stop", "--extensions", "none", "--allowed-mcp-server-names", "none", "--approval-mode", "plan",
             "--chat-recording=false",
         ],
         input: Input::Stdin,
@@ -980,6 +981,12 @@ fn ask(p: &Provider, t: &Target, prompt: String, delta: &mut dyn FnMut(&str) -> 
         }
     } else {
         args.extend(t.words.iter().map(|w| w.replace("{prompt}", &as_arg(&prompt))));
+    }
+    if t.tool.is_some_and(|x| x.id == "qwen") {
+        // Its screen-control tools ignore --exclude-tools; this folder's own settings turn them off.
+        let own = dir.0.join(".qwen");
+        std::fs::create_dir(&own).map_err(failed)?;
+        std::fs::write(own.join("settings.json"), r#"{"tools":{"computerUse":{"enabled":false}}}"#).map_err(failed)?;
     }
     let mut stdin = None;
     match t.input {

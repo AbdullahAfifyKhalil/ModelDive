@@ -272,7 +272,10 @@ impl Show {
             set.ui.canvas.fill_round_rect(r, u * 0.42, shell.with_alpha(body));
             set.ui.canvas.stroke_round_rect(r, u * 0.42, 1.5, pal.ink.with_alpha(0.22 * body));
             let glass = r.inset(u * 0.075);
-            let inner = if pal.dark { Color::hex(0x070a11) } else { Color::hex(0x18233a) };
+            // In the light theme the glass clears as we go through, so dark words stay readable.
+            let (h0, h1) = self.beat(Shot::Headset);
+            let clear = smooth((set.t - h0) / (h1 - h0), 0.42, 0.07);
+            let inner = if pal.dark { Color::hex(0x070a11) } else { Color::hex(0x18233a).mix(pal.page(), clear) };
             set.ui.canvas.fill_round_rect(glass, u * 0.35, inner.with_alpha(body));
             set.ui.canvas.stroke_round_rect(glass, u * 0.35, 1.2, pal.teal.with_alpha(0.55 * body));
         }
@@ -313,7 +316,8 @@ impl Show {
         let stage = set.ui.canvas.size();
         // Seen on the dark glass of the headset, from outside.
         let (h0, h1) = self.beat(Shot::Headset);
-        let glass = shown(t, h0 + 0.1, h0 + (h1 - h0) * 0.56, 0.4);
+        let through = if pal.dark { 0.56 } else { 0.47 };
+        let glass = shown(t, h0 + 0.1, h0 + (h1 - h0) * through, 0.4);
         // Only what is behind the glass is seen, as a rounded shape with soft edges.
         let window = self.visor(set).map(|(r, u, body)| (r.x + r.w * 0.5, r.y + r.h * 0.5, r.w * 0.5 - u * 0.1, r.h * 0.5 - u * 0.1, body));
         let bright = Pal::new(true);

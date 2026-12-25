@@ -2531,6 +2531,8 @@ ModelDive now	ModelDive الآن
 ModelDive quit unexpectedly last time. A crash report was saved on this computer; nothing was sent.	أُغلق ModelDive بشكل غير متوقع في المرة السابقة. حُفظ تقرير العطل على هذا الحاسوب؛ ولم يُرسل أي شيء.
 ModelDive sends nothing anywhere on its own. The assistant talks only to the provider you pick, and only when you ask it something.	لا يرسل ModelDive شيئًا إلى أي مكان من تلقاء نفسه. المساعد لا يتحدث إلا إلى المزوّد الذي تختاره، وفقط حين تسأله.
 Models	النماذج
+AI models	نماذج الذكاء الاصطناعي
+Another ModelDive is already using the headset port {}. Close it (a window or a terminal), then turn headset mode on again.	نسخة أخرى من ModelDive تستخدم منفذ النظارة {} بالفعل. أغلقها (نافذة أو طرفية) ثم شغّل وضع النظارة من جديد.
 Models compared	النماذج المقارنة
 Models found	النماذج الموجودة
 Models found so far	النماذج الموجودة حتى الآن
@@ -4946,7 +4948,7 @@ UNet ResBlock	UNet ResBlock
 UNet resnet block	كتلة resnet في UNet
 UPGMA	UPGMA
 USB cable	كابل USB
-USB: adb (Android platform tools) not found — install it once to use the cable	USB: لم يُعثر على adb (أدوات منصة Android) — ثبّته مرة واحدة لاستخدام الكابل
+USB: the cable needs Google's Android platform tools; without them, use the Wi-Fi link or the QR code	USB: الكابل يحتاج إلى أدوات منصة Android من Google؛ بدونها استخدم رابط Wi-Fi أو رمز QR
 USB: no headset plugged in (or developer mode is off)	USB: لا توجد نظارة موصولة (أو وضع المطوّر متوقف)
 USB: {} — put on the headset and allow USB debugging	USB: {} — ارتدِ النظارة واسمح بتصحيح USB
 USB: {} — ready, open {} in the headset	USB: {} — جاهز، افتح {} في النظارة

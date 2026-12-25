@@ -3132,6 +3132,8 @@ Queue	대기열에 추가
 remove	제거
 Write edited copy	편집본 쓰기
 Models	모델
+AI models	AI 모델
+Another ModelDive is already using the headset port {}. Close it (a window or a terminal), then turn headset mode on again.	다른 ModelDive가 이미 헤드셋 포트 {}을(를) 사용 중입니다. 해당 창이나 터미널을 닫은 뒤 헤드셋 모드를 다시 켜세요.
 path:weight, path:weight	경로:가중치, 경로:가중치
 Base	기준
 Merge	병합
@@ -3973,7 +3975,7 @@ Thunderbolt Bridge	Thunderbolt 브리지
 Turn headset mode on or off	헤드셋 모드 켜기/끄기
 Type the 6-digit code shown in ModelDive (Headset view), or scan its QR code.	ModelDive(헤드셋 보기)에 표시된 6자리 코드를 입력하거나 QR 코드를 스캔하세요.
 USB cable	USB 케이블
-USB: adb (Android platform tools) not found — install it once to use the cable	USB: adb(Android platform tools)를 찾을 수 없음 — 케이블을 사용하려면 한 번 설치하세요
+USB: the cable needs Google's Android platform tools; without them, use the Wi-Fi link or the QR code	USB: 케이블에는 Google의 Android platform tools가 필요합니다. 없으면 Wi-Fi 링크나 QR 코드를 사용하세요
 USB: no headset plugged in (or developer mode is off)	USB: 연결된 헤드셋 없음(또는 개발자 모드가 꺼짐)
 USB: {} — put on the headset and allow USB debugging	USB: {} — 헤드셋을 착용하고 USB 디버깅을 허용하세요
 USB: {} — ready, open {} in the headset	USB: {} — 준비됨, 헤드셋에서 {} 열기

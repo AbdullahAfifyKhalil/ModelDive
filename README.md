@@ -354,8 +354,8 @@ Download a prebuilt native desktop installer straight from [**GitHub Releases**]
 | **macOS** *(Apple Silicon & Intel)* | `ModelDive-*-macos-universal.dmg` | Open the `.dmg`, drag **ModelDive.app** to **Applications**, and open it. |
 | **Windows** *(64-bit Installer)* | `ModelDive-*-windows-x64.msi` | Double-click to install with Start Menu shortcut & model file associations. |
 | **Windows** *(Portable)* | `ModelDive-*-windows-x64.zip` | Unzip anywhere and double-click `modeldive.exe`. |
-| **Linux** *(Any Distro)* | `ModelDive-*-x86_64.AppImage` | `chmod +x ModelDive-*.AppImage && ./ModelDive-*.AppImage` |
-| **Linux** *(Debian / Ubuntu)* | `modeldive_*_amd64.deb` | `sudo apt install ./modeldive_*_amd64.deb` |
+| **Linux** *(Any Distro)* | `ModelDive-*-x86_64.AppImage` | Right-click the file → **Properties** → allow it to run as a program, then double-click it. |
+| **Linux** *(Debian / Ubuntu)* | `modeldive_*_amd64.deb` | Double-click to open it in your software installer, then **Install**. |
 | **Linux** *(Standalone CLI / Tarball)* | `ModelDive-*-linux-x86_64.tar.gz` | Extract and run `./modeldive`. |
 
 - **Package managers:** Ready-to-use **Homebrew Cask** ([`native/packaging/homebrew/modeldive.rb`](native/packaging/homebrew/modeldive.rb)) and **Winget manifests** ([`native/packaging/winget/`](native/packaging/winget/)) are templates in this repository; use the stamped copies attached to [each release](https://github.com/AbdullahAfifyKhalil/ModelDive/releases/latest), which carry the real version and SHA-256 checksums.

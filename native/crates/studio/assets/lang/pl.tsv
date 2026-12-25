@@ -3132,6 +3132,8 @@ Queue	Dodaj do kolejki
 remove	usuń
 Write edited copy	Zapisz edytowaną kopię
 Models	Modele
+AI models	Modele AI
+Another ModelDive is already using the headset port {}. Close it (a window or a terminal), then turn headset mode on again.	Inny ModelDive używa już portu gogli {}. Zamknij go (okno lub terminal), a potem ponownie włącz tryb gogli.
 path:weight, path:weight	ścieżka:waga, ścieżka:waga
 Base	Baza
 Merge	Scal
@@ -3973,7 +3975,7 @@ Thunderbolt Bridge	Mostek Thunderbolt
 Turn headset mode on or off	Włącz lub wyłącz tryb gogli
 Type the 6-digit code shown in ModelDive (Headset view), or scan its QR code.	Wpisz 6-cyfrowy kod pokazany w ModelDive (widok Gogle) lub zeskanuj jego kod QR.
 USB cable	Kabel USB
-USB: adb (Android platform tools) not found — install it once to use the cable	USB: nie znaleziono adb (Android platform tools) — zainstaluj je raz, aby używać kabla
+USB: the cable needs Google's Android platform tools; without them, use the Wi-Fi link or the QR code	USB: kabel wymaga narzędzi Android platform tools od Google; bez nich użyj łącza Wi-Fi lub kodu QR
 USB: no headset plugged in (or developer mode is off)	USB: brak podłączonych gogli (lub tryb dewelopera jest wyłączony)
 USB: {} — put on the headset and allow USB debugging	USB: {} — załóż gogle i zezwól na debugowanie USB
 USB: {} — ready, open {} in the headset	USB: {} — gotowe, otwórz {} w goglach

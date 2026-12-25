@@ -3132,6 +3132,8 @@ Queue	در صف بگذار
 remove	حذف
 Write edited copy	نوشتن نسخهٔ ویرایش‌شده
 Models	مدل‌ها
+AI models	مدل‌های هوش مصنوعی
+Another ModelDive is already using the headset port {}. Close it (a window or a terminal), then turn headset mode on again.	یک ModelDive دیگر از درگاه هدست {} استفاده می‌کند. آن را ببندید (پنجره یا ترمینال) و حالت هدست را دوباره روشن کنید.
 path:weight, path:weight	مسیر:وزن، مسیر:وزن
 Base	پایه
 Merge	ادغام
@@ -3973,7 +3975,7 @@ Thunderbolt Bridge	پل Thunderbolt
 Turn headset mode on or off	روشن یا خاموش کردن حالت هدست
 Type the 6-digit code shown in ModelDive (Headset view), or scan its QR code.	کد ۶ رقمی نشان‌داده‌شده در ModelDive (نمای هدست) را تایپ کنید، یا کد QR آن را اسکن کنید.
 USB cable	کابل USB
-USB: adb (Android platform tools) not found — install it once to use the cable	USB: ‏adb (ابزارهای پلتفرم Android) پیدا نشد — یک بار نصبش کنید تا از کابل استفاده کنید
+USB: the cable needs Google's Android platform tools; without them, use the Wi-Fi link or the QR code	USB: کابل به Android platform tools گوگل نیاز دارد؛ بدون آن از پیوند Wi-Fi یا کد QR استفاده کنید
 USB: no headset plugged in (or developer mode is off)	USB: هیچ هدستی وصل نیست (یا حالت توسعه‌دهنده خاموش است)
 USB: {} — put on the headset and allow USB debugging	USB: {} — هدست را بپوشید و اشکال‌زدایی USB را مجاز کنید
 USB: {} — ready, open {} in the headset	USB: {} — آماده، {} را در هدست باز کنید

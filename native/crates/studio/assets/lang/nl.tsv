@@ -3132,6 +3132,8 @@ Queue	In wachtrij
 remove	verwijderen
 Write edited copy	Bewerkte kopie schrijven
 Models	Modellen
+AI models	AI-modellen
+Another ModelDive is already using the headset port {}. Close it (a window or a terminal), then turn headset mode on again.	Een andere ModelDive gebruikt headsetpoort {} al. Sluit die (venster of terminal) en zet de headsetmodus opnieuw aan.
 path:weight, path:weight	pad:gewicht, pad:gewicht
 Base	Basis
 Merge	Samenvoegen
@@ -3973,7 +3975,7 @@ Thunderbolt Bridge	Thunderbolt-brug
 Turn headset mode on or off	Headsetmodus aan- of uitzetten
 Type the 6-digit code shown in ModelDive (Headset view), or scan its QR code.	Typ de 6-cijferige code uit ModelDive (Headset-weergave), of scan de QR-code ervan.
 USB cable	USB-kabel
-USB: adb (Android platform tools) not found — install it once to use the cable	USB: adb (Android platform tools) niet gevonden — installeer het eenmalig om de kabel te gebruiken
+USB: the cable needs Google's Android platform tools; without them, use the Wi-Fi link or the QR code	USB: de kabel heeft de Android platform tools van Google nodig; gebruik anders de wifi-link of de QR-code
 USB: no headset plugged in (or developer mode is off)	USB: geen headset aangesloten (of ontwikkelaarsmodus staat uit)
 USB: {} — put on the headset and allow USB debugging	USB: {} — zet de headset op en sta USB-foutopsporing toe
 USB: {} — ready, open {} in the headset	USB: {} — klaar, open {} in de headset

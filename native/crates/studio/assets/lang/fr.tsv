@@ -3132,6 +3132,8 @@ Queue	Mettre en file
 remove	retirer
 Write edited copy	Écrire une copie modifiée
 Models	Modèles
+AI models	Modèles d'IA
+Another ModelDive is already using the headset port {}. Close it (a window or a terminal), then turn headset mode on again.	Un autre ModelDive utilise déjà le port du casque {}. Fermez-le (fenêtre ou terminal), puis réactivez le mode casque.
 path:weight, path:weight	chemin:poids, chemin:poids
 Base	Base
 Merge	Fusionner
@@ -3973,7 +3975,7 @@ Thunderbolt Bridge	Pont Thunderbolt
 Turn headset mode on or off	Activer ou désactiver le mode casque
 Type the 6-digit code shown in ModelDive (Headset view), or scan its QR code.	Saisissez le code à 6 chiffres affiché dans ModelDive (vue Casque), ou scannez son code QR.
 USB cable	Câble USB
-USB: adb (Android platform tools) not found — install it once to use the cable	USB : adb (Android platform tools) introuvable — installez-le une fois pour utiliser le câble
+USB: the cable needs Google's Android platform tools; without them, use the Wi-Fi link or the QR code	USB : le câble a besoin des Android platform tools de Google ; sans eux, utilisez le lien Wi-Fi ou le code QR
 USB: no headset plugged in (or developer mode is off)	USB : aucun casque branché (ou le mode développeur est désactivé)
 USB: {} — put on the headset and allow USB debugging	USB : {} — mettez le casque et autorisez le débogage USB
 USB: {} — ready, open {} in the headset	USB : {} — prêt, ouvrez {} dans le casque

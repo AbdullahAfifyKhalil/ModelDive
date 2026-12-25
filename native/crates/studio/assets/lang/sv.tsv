@@ -3132,6 +3132,8 @@ Queue	Köa
 remove	ta bort
 Write edited copy	Skriv redigerad kopia
 Models	Modeller
+AI models	AI-modeller
+Another ModelDive is already using the headset port {}. Close it (a window or a terminal), then turn headset mode on again.	En annan ModelDive använder redan headsetporten {}. Stäng den (fönster eller terminal) och slå på headsetläget igen.
 path:weight, path:weight	sökväg:vikt, sökväg:vikt
 Base	Bas
 Merge	Slå samman
@@ -3973,7 +3975,7 @@ Thunderbolt Bridge	Thunderbolt-brygga
 Turn headset mode on or off	Slå på eller av headsetläget
 Type the 6-digit code shown in ModelDive (Headset view), or scan its QR code.	Skriv den 6-siffriga koden som visas i ModelDive (Headset-vyn), eller skanna dess QR-kod.
 USB cable	USB-kabel
-USB: adb (Android platform tools) not found — install it once to use the cable	USB: adb (Android platform tools) hittades inte — installera det en gång för att använda kabeln
+USB: the cable needs Google's Android platform tools; without them, use the Wi-Fi link or the QR code	USB: kabeln behöver Googles Android platform tools; utan dem, använd Wi-Fi-länken eller QR-koden
 USB: no headset plugged in (or developer mode is off)	USB: inget headset anslutet (eller så är utvecklarläget av)
 USB: {} — put on the headset and allow USB debugging	USB: {} — ta på headsetet och tillåt USB-felsökning
 USB: {} — ready, open {} in the headset	USB: {} — redo, öppna {} i headsetet

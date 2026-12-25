@@ -3132,6 +3132,8 @@ Queue	加入队列
 remove	删除
 Write edited copy	写入编辑后的副本
 Models	模型
+AI models	AI 模型
+Another ModelDive is already using the headset port {}. Close it (a window or a terminal), then turn headset mode on again.	另一个 ModelDive 已在使用头显端口 {}。请先关闭它（窗口或终端），再重新开启头显模式。
 path:weight, path:weight	路径:权重, 路径:权重
 Base	基座
 Merge	合并
@@ -3973,7 +3975,7 @@ Thunderbolt Bridge	Thunderbolt 网桥
 Turn headset mode on or off	开启或关闭头显模式
 Type the 6-digit code shown in ModelDive (Headset view), or scan its QR code.	输入 ModelDive（头显视图）中显示的 6 位代码，或扫描其二维码。
 USB cable	USB 线
-USB: adb (Android platform tools) not found — install it once to use the cable	USB：未找到 adb（Android platform tools）— 安装一次即可使用线缆
+USB: the cable needs Google's Android platform tools; without them, use the Wi-Fi link or the QR code	USB：线缆需要 Google 的 Android platform tools；没有时请使用 Wi-Fi 链接或二维码
 USB: no headset plugged in (or developer mode is off)	USB：未插入头显（或开发者模式已关闭）
 USB: {} — put on the headset and allow USB debugging	USB：{} — 戴上头显并允许 USB 调试
 USB: {} — ready, open {} in the headset	USB：{} — 已就绪，在头显中打开 {}

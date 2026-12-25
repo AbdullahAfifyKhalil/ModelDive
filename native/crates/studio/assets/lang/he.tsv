@@ -3132,6 +3132,8 @@ Queue	הוסף לתור
 remove	הסר
 Write edited copy	כתוב עותק ערוך
 Models	מודלים
+AI models	מודלי AI
+Another ModelDive is already using the headset port {}. Close it (a window or a terminal), then turn headset mode on again.	עותק אחר של ModelDive כבר משתמש ביציאת הקסדה {}. סגרו אותו (חלון או מסוף) והפעילו שוב את מצב הקסדה.
 path:weight, path:weight	נתיב:משקל, נתיב:משקל
 Base	בסיס
 Merge	מזג
@@ -3973,7 +3975,7 @@ Thunderbolt Bridge	גשר Thunderbolt
 Turn headset mode on or off	הפעל או כבה את מצב המשקפיים
 Type the 6-digit code shown in ModelDive (Headset view), or scan its QR code.	הקלד את הקוד בן 6 הספרות שמוצג ב-ModelDive (תצוגת משקפיים), או סרוק את קוד ה-QR שלו.
 USB cable	כבל USB
-USB: adb (Android platform tools) not found — install it once to use the cable	USB: ‏adb (Android platform tools) לא נמצא — התקן אותו פעם אחת כדי להשתמש בכבל
+USB: the cable needs Google's Android platform tools; without them, use the Wi-Fi link or the QR code	USB: הכבל זקוק ל-Android platform tools של Google; בלעדיהם השתמשו בקישור ה-Wi-Fi או בקוד ה-QR
 USB: no headset plugged in (or developer mode is off)	USB: אין משקפיים מחוברים (או שמצב מפתח כבוי)
 USB: {} — put on the headset and allow USB debugging	USB: {} — הרכב את המשקפיים ואפשר ניפוי באגים ב-USB
 USB: {} — ready, open {} in the headset	USB: {} — מוכן, פתח את {} במשקפיים

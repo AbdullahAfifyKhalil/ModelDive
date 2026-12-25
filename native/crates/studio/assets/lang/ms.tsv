@@ -3132,6 +3132,8 @@ Queue	Masukkan baris gilir
 remove	buang
 Write edited copy	Tulis salinan yang disunting
 Models	Model
+AI models	Model AI
+Another ModelDive is already using the headset port {}. Close it (a window or a terminal), then turn headset mode on again.	ModelDive lain sudah menggunakan port set kepala {}. Tutupnya (tetingkap atau terminal), kemudian hidupkan semula mod set kepala.
 path:weight, path:weight	jalur:bobot, jalur:bobot
 Base	Dasar
 Merge	Gabungkan
@@ -3973,7 +3975,7 @@ Thunderbolt Bridge	Thunderbolt Bridge
 Turn headset mode on or off	Hidupkan atau matikan mod set kepala
 Type the 6-digit code shown in ModelDive (Headset view), or scan its QR code.	Taip kod 6 digit yang ditunjukkan dalam ModelDive (paparan Set kepala), atau imbas kod QR-nya.
 USB cable	Kabel USB
-USB: adb (Android platform tools) not found — install it once to use the cable	USB: adb (Android platform tools) tidak ditemui — pasang sekali untuk menggunakan kabel
+USB: the cable needs Google's Android platform tools; without them, use the Wi-Fi link or the QR code	USB: kabel memerlukan Android platform tools daripada Google; tanpanya, gunakan pautan Wi-Fi atau kod QR
 USB: no headset plugged in (or developer mode is off)	USB: tiada set kepala dipasang (atau mod pembangun dimatikan)
 USB: {} — put on the headset and allow USB debugging	USB: {} — pakai set kepala dan benarkan penyahpepijatan USB
 USB: {} — ready, open {} in the headset	USB: {} — sedia, buka {} dalam set kepala

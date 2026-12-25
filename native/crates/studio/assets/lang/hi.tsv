@@ -3132,6 +3132,8 @@ Queue	कतार में डालें
 remove	हटाएँ
 Write edited copy	बदली गई प्रति लिखें
 Models	मॉडल
+AI models	एआई मॉडल
+Another ModelDive is already using the headset port {}. Close it (a window or a terminal), then turn headset mode on again.	एक और ModelDive पहले से हेडसेट पोर्ट {} का उपयोग कर रहा है। उसे (विंडो या टर्मिनल) बंद करें, फिर हेडसेट मोड दोबारा चालू करें।
 path:weight, path:weight	पथ:भार, पथ:भार
 Base	आधार
 Merge	मिलाएँ
@@ -3973,7 +3975,7 @@ Thunderbolt Bridge	Thunderbolt Bridge
 Turn headset mode on or off	हेडसेट मोड चालू या बंद करें
 Type the 6-digit code shown in ModelDive (Headset view), or scan its QR code.	ModelDive (हेडसेट व्यू) में दिखाया गया 6-अंकों का कोड टाइप करें, या उसका QR कोड स्कैन करें।
 USB cable	USB केबल
-USB: adb (Android platform tools) not found — install it once to use the cable	USB: adb (Android platform tools) नहीं मिला — केबल इस्तेमाल करने के लिए इसे एक बार इंस्टॉल करें
+USB: the cable needs Google's Android platform tools; without them, use the Wi-Fi link or the QR code	USB: केबल को Google के Android platform tools चाहिए; उनके बिना Wi-Fi लिंक या QR कोड का उपयोग करें
 USB: no headset plugged in (or developer mode is off)	USB: कोई हेडसेट नहीं लगा (या डेवलपर मोड बंद है)
 USB: {} — put on the headset and allow USB debugging	USB: {} — हेडसेट पहनें और USB डीबगिंग की अनुमति दें
 USB: {} — ready, open {} in the headset	USB: {} — तैयार, हेडसेट में {} खोलें

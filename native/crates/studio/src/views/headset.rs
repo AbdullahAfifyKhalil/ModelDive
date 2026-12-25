@@ -474,7 +474,7 @@ impl View for Headset {
                 .chain(info.mdns_url.iter().map(|u| (tr("Name (mDNS)"), String::new(), u.clone())))
                 .collect();
             let usb_status = if !info.adb {
-                tr("USB: adb (Android platform tools) not found — install it once to use the cable")
+                tr("USB: the cable needs Google's Android platform tools; without them, use the Wi-Fi link or the QR code")
             } else if info.usb.is_empty() {
                 tr("USB: no headset plugged in (or developer mode is off)")
             } else {

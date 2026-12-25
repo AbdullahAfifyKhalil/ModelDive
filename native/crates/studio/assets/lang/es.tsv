@@ -3132,6 +3132,8 @@ Queue	Encolar
 remove	quitar
 Write edited copy	Escribir copia editada
 Models	Modelos
+AI models	Modelos de IA
+Another ModelDive is already using the headset port {}. Close it (a window or a terminal), then turn headset mode on again.	Otro ModelDive ya usa el puerto del visor {}. Ciérralo (una ventana o un terminal) y vuelve a activar el modo visor.
 path:weight, path:weight	ruta:peso, ruta:peso
 Base	Base
 Merge	Fusionar
@@ -3973,7 +3975,7 @@ Thunderbolt Bridge	Puente Thunderbolt
 Turn headset mode on or off	Activar o desactivar el modo visor
 Type the 6-digit code shown in ModelDive (Headset view), or scan its QR code.	Escribe el código de 6 dígitos que muestra ModelDive (vista Visor), o escanea su código QR.
 USB cable	Cable USB
-USB: adb (Android platform tools) not found — install it once to use the cable	USB: no se encontró adb (Android platform tools) — instálalo una vez para usar el cable
+USB: the cable needs Google's Android platform tools; without them, use the Wi-Fi link or the QR code	USB: el cable necesita las Android platform tools de Google; sin ellas, usa el enlace Wi-Fi o el código QR
 USB: no headset plugged in (or developer mode is off)	USB: no hay ningún visor conectado (o el modo desarrollador está desactivado)
 USB: {} — put on the headset and allow USB debugging	USB: {} — ponte el visor y permite la depuración USB
 USB: {} — ready, open {} in the headset	USB: {} — listo, abre {} en el visor

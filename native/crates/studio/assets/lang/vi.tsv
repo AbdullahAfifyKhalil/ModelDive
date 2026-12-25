@@ -3132,6 +3132,8 @@ Queue	Xếp hàng
 remove	bỏ
 Write edited copy	Ghi bản sao đã sửa
 Models	Mô hình
+AI models	Mô hình AI
+Another ModelDive is already using the headset port {}. Close it (a window or a terminal), then turn headset mode on again.	Một ModelDive khác đang dùng cổng kính {}. Hãy đóng nó (cửa sổ hoặc terminal) rồi bật lại chế độ kính.
 path:weight, path:weight	đường dẫn:trọng số, đường dẫn:trọng số
 Base	Gốc
 Merge	Gộp
@@ -3973,7 +3975,7 @@ Thunderbolt Bridge	Cầu nối Thunderbolt
 Turn headset mode on or off	Bật hoặc tắt chế độ kính
 Type the 6-digit code shown in ModelDive (Headset view), or scan its QR code.	Nhập mã 6 chữ số hiển thị trong ModelDive (chế độ xem Kính), hoặc quét mã QR của nó.
 USB cable	Cáp USB
-USB: adb (Android platform tools) not found — install it once to use the cable	USB: không tìm thấy adb (Android platform tools) — cài đặt một lần để dùng cáp
+USB: the cable needs Google's Android platform tools; without them, use the Wi-Fi link or the QR code	USB: cáp cần Android platform tools của Google; nếu không có, hãy dùng liên kết Wi-Fi hoặc mã QR
 USB: no headset plugged in (or developer mode is off)	USB: không có kính nào được cắm (hoặc chế độ nhà phát triển đang tắt)
 USB: {} — put on the headset and allow USB debugging	USB: {} — đeo kính và cho phép gỡ lỗi USB
 USB: {} — ready, open {} in the headset	USB: {} — sẵn sàng, mở {} trong kính

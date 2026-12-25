@@ -3132,6 +3132,8 @@ Queue	Sıraya al
 remove	sil
 Write edited copy	Düzenlenmiş kopyayı yaz
 Models	Modeller
+AI models	Yapay zekâ modelleri
+Another ModelDive is already using the headset port {}. Close it (a window or a terminal), then turn headset mode on again.	Başka bir ModelDive başlık bağlantı noktası {} kullanıyor. Onu (pencere veya terminal) kapatın, sonra başlık modunu yeniden açın.
 path:weight, path:weight	yol:ağırlık, yol:ağırlık
 Base	Temel
 Merge	Birleştir
@@ -3973,7 +3975,7 @@ Thunderbolt Bridge	Thunderbolt Köprüsü
 Turn headset mode on or off	Gözlük modunu aç veya kapat
 Type the 6-digit code shown in ModelDive (Headset view), or scan its QR code.	ModelDive'da (Gözlük görünümü) gösterilen 6 haneli kodu yazın veya QR kodunu tarayın.
 USB cable	USB kablosu
-USB: adb (Android platform tools) not found — install it once to use the cable	USB: adb (Android platform tools) bulunamadı — kabloyu kullanmak için bir kez kurun
+USB: the cable needs Google's Android platform tools; without them, use the Wi-Fi link or the QR code	USB: kablo için Google'ın Android platform tools paketi gerekir; yoksa Wi-Fi bağlantısını veya QR kodunu kullanın
 USB: no headset plugged in (or developer mode is off)	USB: takılı gözlük yok (veya geliştirici modu kapalı)
 USB: {} — put on the headset and allow USB debugging	USB: {} — gözlüğü takın ve USB hata ayıklamaya izin verin
 USB: {} — ready, open {} in the headset	USB: {} — hazır, {} adresini gözlükte açın

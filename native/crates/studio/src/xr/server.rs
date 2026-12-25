@@ -128,7 +128,7 @@ pub const PAGE_STRINGS: &[&str] = &[
     mark("The app said no"), mark("Could not start"), mark("This browser has no WebGL 2"), mark("This page is not a secure context: headsets need HTTPS (or the USB cable link) for VR."),
     mark("layer"), mark("head"), mark("token"), mark("unit"),
     // Working on a part in the headset.
-    mark("Take out"), mark("Put it back"), mark("What changed"), mark("Clusters"), mark("Biology"), mark("Choose"), mark("Answer"), mark("Home"), mark("Speed"), mark("The picture, drawn again"), mark("What the colours mean"), mark("Above zero: the brighter, the stronger"), mark("Below zero"), mark("The signal on its way"), mark("The most likely answer"), mark("Same colour: same group"), mark("Wrong answer"), mark("From the start of the chain to its end"), mark("Carbon"), mark("Oxygen"), mark("Nitrogen"), mark("The strongest contacts"), mark("The ground: what changing each amino acid does"), mark("Small value"), mark("Large value"), mark("Being worked on now"), mark("Near means alike"), mark("Your words"), mark("The words the model writes"), mark("Brighter: working harder here"), mark("Each one listens to its neighbours"), mark("What goes in"), mark("Go in"), mark("Go deeper"), mark("Keep going to enter"), mark("This is as deep as it goes"), mark("Pick a world and go in"), mark("Different kinds of models: see how each one thinks"), mark("Watch each step as it happens"), mark("Every row is a point you can hold"), mark("Proteins, atom by atom"), mark("On this computer"), mark("Write your own words for the model"), mark("Next word here"), mark("Copies from the word just before"), mark("Resting: it looks at the first word when it has nothing to do"), mark("Looks at the word itself"), mark("Continues a pattern seen earlier"), mark("Finds the same word earlier in the text"), mark("Fixes on one particular word"), mark("Spreads its attention over many words"), mark("What the model has learned: each height is the size of its weights"), mark("Turns each word into numbers the model can work with"), mark("The numbers flowing through here, one point each"), mark("One amino acid of the chain"), mark("Point where to go and push the stick, or pinch and push your hand"), mark("Looks back at earlier words and brings over what it needs"), mark("Rewrites each word with what the model has learned"), mark("One step of the model: every word passes through it"), mark("A word on its way up through the layers"), mark("Switch it off and see how the answer changes"), mark("Half as strong"), mark("Twice as strong"), mark("Undo what you did to this part"), mark("Undo every change"), mark("Stand inside this layer"), mark("Leave this row out; the file is not touched"), mark("Bring back the last change"), mark("Sentences"), mark("Colours"), mark("Cities"), mark("Messages"), mark("Previous"), mark("Human Insulin"), mark("GFP Fluorophore"), mark("Hemoglobin Beta"), mark("p53 Tumor Suppressor"), mark("MLP neuron"), mark("Each dot is one row. Near means alike; the colour is its label"), mark("ModelDive was updated: leave VR and enter again"), mark("Protein model"), mark("Stop"), mark("Recent models"), mark("Back"), mark("Next"), mark("Run the protein model"), mark("Projection method"), mark("Clustering"), mark("Show a sample dataset"), mark("Running on the computer…"), mark("Algorithms"), mark("Datasets"),
+    mark("Take out"), mark("Put it back"), mark("What changed"), mark("Clusters"), mark("Biology"), mark("Choose"), mark("AI models"), mark("Answer"), mark("Home"), mark("Speed"), mark("The picture, drawn again"), mark("What the colours mean"), mark("Above zero: the brighter, the stronger"), mark("Below zero"), mark("The signal on its way"), mark("The most likely answer"), mark("Same colour: same group"), mark("Wrong answer"), mark("From the start of the chain to its end"), mark("Carbon"), mark("Oxygen"), mark("Nitrogen"), mark("The strongest contacts"), mark("The ground: what changing each amino acid does"), mark("Small value"), mark("Large value"), mark("Being worked on now"), mark("Near means alike"), mark("Your words"), mark("The words the model writes"), mark("Brighter: working harder here"), mark("Each one listens to its neighbours"), mark("What goes in"), mark("Go in"), mark("Go deeper"), mark("Keep going to enter"), mark("This is as deep as it goes"), mark("Pick a world and go in"), mark("Different kinds of models: see how each one thinks"), mark("Watch each step as it happens"), mark("Every row is a point you can hold"), mark("Proteins, atom by atom"), mark("On this computer"), mark("Write your own words for the model"), mark("Next word here"), mark("Copies from the word just before"), mark("Resting: it looks at the first word when it has nothing to do"), mark("Looks at the word itself"), mark("Continues a pattern seen earlier"), mark("Finds the same word earlier in the text"), mark("Fixes on one particular word"), mark("Spreads its attention over many words"), mark("What the model has learned: each height is the size of its weights"), mark("Turns each word into numbers the model can work with"), mark("The numbers flowing through here, one point each"), mark("One amino acid of the chain"), mark("Point where to go and push the stick, or pinch and push your hand"), mark("Looks back at earlier words and brings over what it needs"), mark("Rewrites each word with what the model has learned"), mark("One step of the model: every word passes through it"), mark("A word on its way up through the layers"), mark("Switch it off and see how the answer changes"), mark("Half as strong"), mark("Twice as strong"), mark("Undo what you did to this part"), mark("Undo every change"), mark("Stand inside this layer"), mark("Leave this row out; the file is not touched"), mark("Bring back the last change"), mark("Sentences"), mark("Colours"), mark("Cities"), mark("Messages"), mark("Previous"), mark("Human Insulin"), mark("GFP Fluorophore"), mark("Hemoglobin Beta"), mark("p53 Tumor Suppressor"), mark("MLP neuron"), mark("Each dot is one row. Near means alike; the colour is its label"), mark("ModelDive was updated: leave VR and enter again"), mark("Protein model"), mark("Stop"), mark("Recent models"), mark("Back"), mark("Next"), mark("Run the protein model"), mark("Projection method"), mark("Clustering"), mark("Show a sample dataset"), mark("Running on the computer…"), mark("Algorithms"), mark("Datasets"),
     mark("One hand: turn around it, come closer, go up and down. Two hands: move it and resize it"),
     mark("Left stick: closer and around it. A and B: down and up. Grips: move and resize it. X: go inside"), mark("Dive"), mark("Grab and pull to swim; let go to glide"),
     mark("Wi-Fi"), mark("Ethernet"), mark("Thunderbolt Bridge"), mark("Direct cable"), mark("USB cable"), mark("This computer"), mark("Network"),
@@ -579,13 +579,21 @@ fn bind_retry(a: (&str, u16)) -> std::io::Result<TcpListener> {
     }
 }
 
+/// Why a port could not be had. Nearly always a second ModelDive, in a window or a terminal.
+fn no_port(port: u16, e: &std::io::Error) -> String {
+    if e.kind() == std::io::ErrorKind::AddrInUse {
+        return crate::lang::trf("Another ModelDive is already using the headset port {}. Close it (a window or a terminal), then turn headset mode on again.", &[&port]);
+    }
+    crate::lang::trf("Could not listen on port {}: {}", &[&port, e])
+}
+
 impl XrServer {
     pub fn start(hub: Arc<Hub>, clients: Arc<Clients>, gate: Gate, handle: Option<Handle>, o: Options) -> Result<XrServer, String> {
-        let local = bind_retry(("127.0.0.1", o.local_port)).map_err(|e| crate::lang::trf("Could not listen on port {}: {}", &[&o.local_port, &e]))?;
+        let local = bind_retry(("127.0.0.1", o.local_port)).map_err(|e| no_port(o.local_port, &e))?;
         let local_port = local.local_addr().map(|a| a.port()).unwrap_or(o.local_port);
         let lan = match o.lan_port {
             Some(p) => {
-                let l = bind_retry(("0.0.0.0", p)).map_err(|e| crate::lang::trf("Could not listen on port {}: {}", &[&p, &e]))?;
+                let l = bind_retry(("0.0.0.0", p)).map_err(|e| no_port(p, &e))?;
                 Some(l)
             }
             None => None,
@@ -1406,6 +1414,15 @@ mod tests {
         assert!(headset_args("view.live_network.run", obj! { "path" => "/etc/hosts" }).as_object().is_some_and(|o| o.is_empty()));
         assert!(headset_approved("model.reopen") && headset_approved("model.example") && !headset_approved("model.open") && !headset_approved("model.close"));
         assert!(!headset_approved("view.datasets_3_d.export") && !headset_approved("view.bioinformatics.open"));
+    }
+
+    #[test]
+    fn a_port_in_use_names_the_other_copy() {
+        let held = std::net::TcpListener::bind(("127.0.0.1", 0)).unwrap();
+        let port = held.local_addr().unwrap().port();
+        let e = std::net::TcpListener::bind(("127.0.0.1", port)).unwrap_err();
+        let said = super::no_port(port, &e);
+        assert!(said.contains(&port.to_string()) && said.contains("ModelDive"), "{said}");
     }
 
     #[test]

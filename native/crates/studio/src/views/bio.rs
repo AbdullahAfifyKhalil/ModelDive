@@ -169,6 +169,8 @@ pub struct Cells {
     pub clusters: Vec<usize>,
     pub labels: Option<(String, Vec<String>, Vec<usize>)>,
     pub ari: Option<f64>,
+    /// One cell's counts and one gene's averages, for the cards of the Equations mode.
+    pub sample: super::eqflow::bio::CellSample,
 }
 
 pub fn cells_of(a: &modeldive_core::bio_h5ad::AnnData) -> Cells {
@@ -176,7 +178,32 @@ pub fn cells_of(a: &modeldive_core::bio_h5ad::AnnData) -> Cells {
     let (pcs, umap, clusters) = modeldive_analysis::bio3::sc_pipeline(&x, 7);
     let labels = a.labels();
     let ari = labels.as_ref().map(|l| balgo::ari(&clusters, &l.2));
-    Cells { n: x.len(), genes: a.var_names.len(), umap, pcs, clusters, labels, ari }
+    let sample = cell_sample(&x, &a.var_names, &clusters);
+    Cells { n: x.len(), genes: a.var_names.len(), umap, pcs, clusters, labels, ari, sample }
+}
+
+/// The first cell's twelve strongest genes, and the gene whose average differs most between
+/// cluster 0 and the rest (counts per ten thousand).
+fn cell_sample(x: &[Vec<f64>], names: &[String], clusters: &[usize]) -> super::eqflow::bio::CellSample {
+    let Some(first) = x.first() else { return Default::default() };
+    let mut top: Vec<usize> = (0..first.len()).collect();
+    top.sort_by(|a, b| first[*b].total_cmp(&first[*a]));
+    top.truncate(12);
+    let name = |j: usize| names.get(j).cloned().unwrap_or_else(|| format!("{}", j + 1));
+    let (mut inside, mut outside) = (vec![0.0; first.len()], vec![0.0; first.len()]);
+    let (mut ni, mut no) = (0.0f64, 0.0f64);
+    for (r, c) in x.iter().zip(clusters) {
+        let t = r.iter().sum::<f64>().max(1e-12);
+        let sum = if *c == 0 { ni += 1.0; &mut inside } else { no += 1.0; &mut outside };
+        for (s, v) in sum.iter_mut().zip(r) {
+            *s += v / t * 1e4;
+        }
+    }
+    let gene = (ni > 0.0 && no > 0.0).then(|| {
+        let l = |j: usize| ((inside[j] / ni + 1.0) / (outside[j] / no + 1.0)).log2().abs();
+        (0..first.len()).max_by(|a, b| l(*a).total_cmp(&l(*b))).map(|j| (name(j), inside[j] / ni, outside[j] / no))
+    });
+    super::eqflow::bio::CellSample { counts: top.iter().map(|j| first[*j]).collect(), names: top.iter().map(|j| name(*j)).collect(), total: first.iter().sum(), gene: gene.flatten() }
 }
 
 pub struct Bio {
@@ -204,6 +231,8 @@ pub struct Bio {
     brush_anchor: Option<usize>,
     /// Replay: the traced step shown (None = last).
     replay: Option<usize>,
+    /// Equations mode: the column, letter or place its cards look at.
+    eq_at: usize,
     algo_pick: usize,
     algo_out: Option<algo::Run>,
     /// What the last algorithm ran on (its scene draws the input).
@@ -268,6 +297,7 @@ impl Default for Bio {
             brush: None,
             brush_anchor: None,
             replay: None,
+            eq_at: 0,
             algo_pick: 0,
             algo_out: None,
             algo_input: algo::Input::default(),
@@ -634,6 +664,102 @@ impl Bio {
             })
             .named(&tr("Protein language model")),
         );
+    }
+
+    /// Is there something on this tab that its cards can work out?
+    fn has_equations(&self) -> bool {
+        match self.tab {
+            0 => matches!(self.opened, Opened::Seqs(..) | Opened::Sam(_) | Opened::Vcf(_) | Opened::Cells(_) | Opened::Spectra(..) | Opened::Structure(_) | Opened::Tree(_)),
+            1 => self.aln.is_some(),
+            3 => self.tree.is_some(),
+            2 | 4 => true,
+            5 => self.esm.is_some(),
+            _ => false,
+        }
+    }
+
+    /// The Equations mode of every tab but Algorithms, on the data that is open.
+    fn draw_equations(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
+        use super::eqflow::{bio as cards, Event, Knob, Opts, Stage};
+        type Build<'a> = Box<dyn FnOnce() -> Vec<Stage> + 'a>;
+        let mut knobs = Vec::new();
+        let places = |n: usize, name: &'static str| (0..n.min(400)).map(|k| trf(name, &[&(k + 1)])).collect::<Vec<_>>();
+        let at = self.eq_at;
+        let demo;
+        let me: &Bio = self;
+        let (key, build): (String, Build) = match me.tab {
+            0 => match &me.opened {
+                Opened::Seqs(q, _) => {
+                    let n = q.per_base_q.len();
+                    if n > 0 {
+                        knobs.push(Knob { name: tr("Place"), options: places(n, mark("Letter {}")), value: at.min(n - 1) });
+                    }
+                    (format!("seqs:{}:{}", q.reads, q.bases), Box::new(move || cards::reads(q, at)))
+                }
+                Opened::Sam(s) => {
+                    let (name, len) = s.refs.first().cloned().unwrap_or_default();
+                    (
+                        format!("sam:{name}:{}", s.recs.len()),
+                        Box::new(move || {
+                            let bases = s.recs.iter().filter(|x| x.flag & 4 == 0 && x.rname == name).map(|x| bio::ref_span(&x.cigar) as usize).sum();
+                            cards::coverage(&name, len as usize, bases)
+                        }),
+                    )
+                }
+                Opened::Vcf(v) => (format!("vcf:{}", v.len()), Box::new(|| cards::variants(v))),
+                Opened::Cells(c) => (format!("cells:{}:{}", c.n, c.genes), Box::new(|| cards::cells(&c.sample))),
+                Opened::Spectra(v, k) => (format!("ms:{k}"), Box::new(move || v.get(*k).map(cards::spectrum).unwrap_or_default())),
+                Opened::Structure(s) => (format!("structure:{}", s.atoms.len()), {
+                    let k = me.pick.unwrap_or(0);
+                    Box::new(move || cards::structure(s, k))
+                }),
+                Opened::Tree(t) => (format!("tree:{}", t.nodes.len()), Box::new(|| cards::tree(t))),
+                _ => return,
+            },
+            1 => {
+                let Some(a) = &me.aln else { return };
+                let n = a.path.iter().filter(|p| **p != (0, 0)).count();
+                let k = at.min(n.saturating_sub(1));
+                knobs.push(Knob { name: tr("Column"), options: places(n, mark("Column {}")), value: k });
+                (format!("{}:{}:{}:{}:{}", me.a, me.b, me.aln_match, me.aln_mismatch, me.aln_gap), Box::new(move || cards::alignment(&me.a, &me.b, &me.dp, &a.path, (&a.a, &a.b), (me.aln_match, me.aln_mismatch, me.aln_gap), k)))
+            }
+            2 => {
+                let s: &Structure = match &me.structure {
+                    Some(s) => s,
+                    None => {
+                        demo = demo_structure();
+                        &demo
+                    }
+                };
+                let n = s.ca().len();
+                let k = me.pick.unwrap_or(0).min(n.saturating_sub(1));
+                knobs.push(Knob { name: tr("Residue"), options: s.ca().iter().take(400).map(|c| format!("{} {}", c.2, c.1)).collect(), value: k });
+                (format!("{}:{n}", me.path), Box::new(move || cards::structure(s, k)))
+            }
+            3 => {
+                let Some(t) = &me.tree else { return };
+                (format!("tree:{}", t.nodes.len()), Box::new(|| cards::tree(t)))
+            },
+            _ => {
+                let Some((c, scan)) = &me.esm else { return };
+                let k = at.min(scan.len().saturating_sub(1));
+                knobs.push(Knob { name: tr("Place"), options: places(scan.len(), mark("Letter {}")), value: k });
+                (format!("{}:{}", me.esm_seq, scan.len()), Box::new(move || cards::mutations(&me.esm_seq, scan, c, k)))
+            }
+        };
+        let o = Opts { view: "Bioinformatics", knobs, status: String::new(), live: false, action: "equations" };
+        let key = format!("{}:{at}:{:?}:{key}", self.tab, self.pick);
+        for e in ctx.eq.show(ui, r, "biology", key, &o, || {
+            let stages = build();
+            Box::new(move || if stages.is_empty() { Err(tr("Nothing here can be worked out as an equation yet.")) } else { Ok(stages) })
+        }) {
+            let Event::Knob(_, v) = e;
+            if self.tab == 2 {
+                self.pick = Some(v);
+            } else {
+                self.eq_at = v;
+            }
+        }
     }
 
     fn align(&mut self) {
@@ -1629,6 +1755,17 @@ impl View for Bio {
         } else {
             body
         };
+        // The same choice as in Live: the picture, or what it is worked out from.
+        let body = if self.has_equations() {
+            ctx.eq.switch(ui, Rect::new(body.x, body.y, body.w, 30.0), &mut ctx.settings);
+            Rect::new(body.x, body.y + 40.0, body.w, (body.h - 40.0).max(40.0))
+        } else {
+            body
+        };
+        if ctx.settings.equations && self.has_equations() && !matches!(self.tab, 1 | 4) {
+            self.draw_equations(ui, ctx, body);
+            return;
+        }
         match self.tab {
             0 => {
                 if self.summary.is_none() && matches!(self.opened, Opened::None) {
@@ -1851,7 +1988,9 @@ impl View for Bio {
                 if self.aln.is_none() {
                     super::empty(ui, Rect::new(body.x, y, body.w, 160.0), &tr("No sequences yet"), &tr("Paste two DNA, RNA or protein sequences above and press Align, or press Load example."));
                 }
-                if let Some(a) = &self.aln {
+                if ctx.settings.equations && self.aln.is_some() {
+                    self.draw_equations(ui, ctx, Rect::new(body.x, y, body.w, (body.bottom() - y).max(40.0)));
+                } else if let Some(a) = &self.aln {
                     let is_demo = self.a == "GATTACA" && self.b == "GCATGCU";
                     let bx = if is_demo { ui.badge(body.x, y - 1.0, &tr("Example"), t.warning) + 8.0 } else { 0.0 };
                     let score_line = trf("Needleman–Wunsch score {} (match {}, mismatch {}, gap {})", &[&a.score, &self.aln_match, &self.aln_mismatch, &self.aln_gap]);
@@ -2355,7 +2494,15 @@ impl View for Bio {
                         ui.label(Rect::new(x + 6.0, y + 4.0, 260.0, 18.0), &trf("Replay step {} of {}", &[&(cur + 1), &ns]), 12.0, Font::Regular, t.muted);
                         y += 32.0;
                     }
-                    if let Some(st) = run.steps.get(cur) {
+                    if ctx.settings.equations {
+                        use super::eqflow::{algos, Opts};
+                        let input = &self.algo_input;
+                        let o = Opts { view: "Bioinformatics", knobs: Vec::new(), status: trf("Step {} of {}", &[&(cur + 1), &ns]), live: false, action: "equations" };
+                        ctx.eq.show(ui, Rect::new(op.x, y, op.w, (op.bottom() - y).max(80.0)), "biology", format!("algo:{}:{cur}:{}", e.id, run.counters.total()), &o, || {
+                            let now = algos::Now::of(e, input, run, cur, super::algorithms::size_of(e, input));
+                            Box::new(move || Ok(algos::stages(&now)))
+                        });
+                    } else if let Some(st) = run.steps.get(cur) {
                         ui.label(Rect::new(op.x, y, op.w, 18.0), &st.note, 12.0, Font::Bold, t.ink2);
                         y += 22.0;
                         draw_frame(ui, Rect::new(op.x, y, op.w, (op.bottom() - y).max(80.0)), &st.frame);
@@ -2444,6 +2591,7 @@ impl View for Bio {
         use ActionSpec as A;
         let data = t("object", "tab, path, summary, alignment, tree, algorithm (with steps), protein_model, alphafold, plddt, pae, interpro, comparison, view (yaw, tilt, zoom, pick, color, matrix), brush, replay_step.");
         vec![
+            super::eqflow::pane::action(),
             A::new("open", mark("Open a bioinformatics file"), "Open FASTA/FASTQ (also .gz), SAM, BAM, CRAM (v3.0/v3.1), VCF, BCF, GFF3/GTF, BED, PDB, mmCIF, Newick, AnnData (.h5ad: single-cell pipeline) or mzML (spectra) and summarise it (QC for reads); sequence, read, variant and feature files also become genome browser tracks.").path("path", "The file.").req().returns("data", data.clone()),
             A::new("alphafold", mark("Fetch from DeepMind AlphaFold DB"), "Download (or load from local cache) a predicted 3-D structure, pLDDT confidence bands, PAE matrix with rigid domain segmentation, and InterPro domains from DeepMind's AlphaFold Protein Structure Database by UniProt accession.").str("uniprot", "UniProt accession (e.g. P04637).").req().str("compare_pdb", "Optional 4-character RCSB PDB ID to benchmark against (TM-score, GDT-TS, RMSD, lDDT).").long().returns("data", data.clone()),
             A::new("uniprot", mark("Search UniProtKB"), "Search UniProtKB by gene symbol, protein name, organism or accession.").str("query", "Search query (e.g. TP53 human).").req().int("limit", "Maximum hits (1–25).").range(1.0, 25.0).returns("data", data.clone()),
@@ -2464,7 +2612,10 @@ impl View for Bio {
             A::new("read", mark("Read the Bioinformatics state"), "The open file's summary, alignment, tree, last algorithm run, AlphaFold DB metadata and protein model output size.").read_only().returns("data", data),
         ]
     }
-    fn act(&mut self, _ctx: &mut Ctx, action: &str, args: &Json) -> Option<String> {
+    fn act(&mut self, ctx: &mut Ctx, action: &str, args: &Json) -> Option<String> {
+        if action == "equations" {
+            return Some(ctx.eq.act(&mut ctx.settings, args));
+        }
         let s = |k: &str| args.get(k).and_then(Json::as_str).map(String::from);
         let r: Result<String, String> = match action {
             "open" => {
@@ -2566,7 +2717,7 @@ impl View for Bio {
                     self.pick = if v < 0.0 || v as usize >= l { None } else { Some(v as usize) };
                 }
                 self.tab = 2;
-                Ok(self.data(_ctx).to_compact())
+                Ok(self.data(ctx).to_compact())
             }
             "brush" => {
                 let n = |k: &str| args.get(k).and_then(Json::as_i64);
@@ -2580,7 +2731,7 @@ impl View for Bio {
                     _ => return Some(format!("⚠ {}", trf("Columns must lie in 1–{}", &[&cols]))),
                 };
                 self.tab = 1;
-                Ok(self.data(_ctx).to_compact())
+                Ok(self.data(ctx).to_compact())
             }
             "show" => {
                 let want = s("name")?;
@@ -2603,7 +2754,7 @@ impl View for Bio {
             "run" => {
                 if self.esm_path.trim().is_empty() {
                     // The open model itself, when it is a protein model.
-                    if let Some(m) = _ctx.model.as_ref().filter(|m| m.source.config().get("model_type").and_then(Json::as_str) == Some("esm")) {
+                    if let Some(m) = ctx.model.as_ref().filter(|m| m.source.config().get("model_type").and_then(Json::as_str) == Some("esm")) {
                         self.esm_path = m.source.path().display().to_string();
                     }
                 }
@@ -2630,7 +2781,7 @@ impl View for Bio {
                     self.pick = Some(k.min(n.saturating_sub(1)));
                     self.mol.contacts = true;
                 }
-                Ok(self.data(_ctx).to_compact())
+                Ok(self.data(ctx).to_compact())
             }
             "replay" => {
                 let k = args.get("step").and_then(Json::as_i64)?;
@@ -2643,7 +2794,7 @@ impl View for Bio {
                 }
                 self.replay = Some(k as usize - 1);
                 self.tab = 4;
-                Ok(self.data(_ctx).to_compact())
+                Ok(self.data(ctx).to_compact())
             }
             "genome" => {
                 if !self.genome.has_data() {
@@ -2660,7 +2811,7 @@ impl View for Bio {
                     self.genome.zoom(z, c);
                 }
                 self.genome.refresh();
-                Ok(self.data(_ctx).to_compact())
+                Ok(self.data(ctx).to_compact())
             }
             "scene" => {
                 if let Some(sc) = self.structure_scene() {
@@ -2673,12 +2824,12 @@ impl View for Bio {
             "datasets3d" => match self.hand_off() {
                 Ok(t) => {
                     let p = t.dataset.clone().unwrap_or_default();
-                    _ctx.go = Some(t);
+                    ctx.go = Some(t);
                     Ok(obj! { "csv" => p.as_str(), "view" => "Datasets 3-D" }.to_compact())
                 }
                 Err(e) => Err(e),
             },
-            "read" => Ok(self.data(_ctx).to_compact()),
+            "read" => Ok(self.data(ctx).to_compact()),
             _ => return None,
         };
         Some(r.unwrap_or_else(|e| format!("⚠ {e}")))

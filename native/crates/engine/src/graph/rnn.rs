@@ -98,6 +98,9 @@ pub fn run(node: &Node, cell: Cell, ins: &[Option<&Tensor>]) -> Result<(Vec<Tens
     if r.data.len() < dirs * g4 * hidden {
         bail!("{} ({}): recurrent weights {:?} do not fit {hidden} units", node.name, node.op, r.shape);
     }
+    if let Some(t) = [init_h, init_c].into_iter().flatten().find(|t| t.data.len() < dirs * batch * hidden) {
+        bail!("{} ({}): the starting state {:?} does not fit {batch} sequences of {hidden} units", node.name, node.op, t.shape);
+    }
     let clip = node.attrs.get("clip").and_then(|v| v.as_f64()).map(|v| v as f32);
     let cell_clip = node.attrs.get("cell_clip").and_then(|v| v.as_f64()).map(|v| v as f32).filter(|&v| v > 0.0);
     let input_forget = node.int("input_forget", 0) == 1;

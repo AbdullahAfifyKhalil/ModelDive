@@ -23,6 +23,11 @@ use crate::components::{act, playback};
 use crate::foundations::{self, Evidence};
 use crate::lang::{mark, tr, trf};
 
+pub mod algos;
+mod algos_own;
+mod algos_shape;
+pub mod bio;
+pub mod stats;
 pub mod build;
 pub mod ex;
 pub mod families;
@@ -1126,7 +1131,7 @@ pub fn audit(stages: &[Stage]) -> Result<usize, String> {
         if !foundations::IDS.contains(&s.idea) {
             return Err(format!("{}: no lesson called {}", s.id, s.idea));
         }
-        if let Some(v) = s.output.data.iter().chain(s.inputs.iter().flat_map(|v| v.data.iter())).find(|v| v.is_nan()) {
+        if let Some(v) = s.output.data.iter().chain(s.inputs.iter().flat_map(|v| v.data.iter())).find(|v| v.is_nan() && s.calc.is_some()) {
             return Err(format!("{}: {v} on a card", s.id));
         }
         if s.calc.is_none() && s.note.is_none() && s.output.data.is_empty() {

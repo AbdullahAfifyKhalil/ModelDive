@@ -207,6 +207,8 @@ pub struct Datasets {
     selected: Option<usize>,
     /// Column picked in the statistics tab; `usize::MAX` is the conversations.
     column: usize,
+    /// Equations mode: which other number column is set beside it.
+    eq_other: usize,
     columns: HashMap<(usize, bool), Job<ColStats>>,
     media: HashMap<(usize, String), Job<Media>>,
     contamination: Option<Job<Contamination>>,
@@ -244,6 +246,7 @@ impl Default for Datasets {
             page: 0,
             selected: None,
             column: 0,
+            eq_other: 0,
             columns: HashMap::new(),
             media: HashMap::new(),
             contamination: None,
@@ -363,12 +366,17 @@ impl View for Datasets {
     fn actions(&self) -> Vec<super::ActionSpec> {
         use super::ActionSpec as A;
         vec![
+            super::eqflow::pane::action(),
             A::new("open", mark("Open a dataset"), "Open a dataset file or folder (CSV, JSON lines, Parquet, Arrow…) or a Hugging Face dataset id, and profile it.").path("path", "A local file or folder.").str("hub", "A Hugging Face dataset id such as allenai/ai2_arc.").long(),
             A::new("filter", mark("Filter the rows"), "Show only rows containing a text.").str("text", "The text (empty shows all)."),
         ]
     }
-    fn act(&mut self, _ctx: &mut Ctx, action: &str, args: &Json) -> Option<String> {
+    fn act(&mut self, ctx: &mut Ctx, action: &str, args: &Json) -> Option<String> {
         match action {
+            "equations" => {
+                self.tab = 2;
+                Some(ctx.eq.act(&mut ctx.settings, args))
+            }
             "open" => {
                 let target = args.get("path").and_then(Json::as_str).map(String::from).or_else(|| args.get("hub").and_then(Json::as_str).map(|h| format!("hf:{h}")))?;
                 let display = target
@@ -1447,6 +1455,34 @@ impl Datasets {
         });
     }
 
+    /// The statistics of a column as equations on its rows. The row looked at is the one chosen
+    /// in the Rows tab; a number column can be set beside a second one.
+    fn draw_column_equations(&mut self, ui: &mut Ui, ctx: &mut Ctx, data: &Arc<Loaded>, r: Rect, col: usize, label: bool) {
+        use super::eqflow::{Event, Knob, Opts};
+        let row = self.selected.unwrap_or(0);
+        let number = |c: &ColumnInfo| matches!(c.kind, ColumnType::Int | ColumnType::Float | ColumnType::Bool);
+        let mut others: Vec<usize> = Vec::new();
+        let mut knobs = Vec::new();
+        if !label && number(&data.schema[col]) {
+            others = (0..data.schema.len()).filter(|k| *k != col && number(&data.schema[*k])).collect();
+            if !others.is_empty() {
+                self.eq_other = self.eq_other.min(others.len() - 1);
+                knobs.push(Knob { name: tr("Compare with"), options: others.iter().map(|k| data.schema[*k].name.clone()).collect(), value: self.eq_other });
+            }
+        }
+        let other = others.get(self.eq_other).copied();
+        let o = Opts { view: "Datasets", knobs, status: String::new(), live: false, action: "equations" };
+        let key = format!("{:p}:{col}:{other:?}:{row}:{label}", Arc::as_ptr(data));
+        let d = data.clone();
+        for e in ctx.eq.show(ui, r, "datasets", key, &o, || Box::new(move || {
+            let v = column_cards(&d, col, other, row, label);
+            if v.is_empty() { Err(tr("This column has no values to work with.")) } else { Ok(v) }
+        })) {
+            let Event::Knob(_, k) = e;
+            self.eq_other = k;
+        }
+    }
+
     fn draw_stats(&mut self, ui: &mut Ui, ctx: &mut Ctx, data: &Arc<Loaded>, r: Rect) {
         let t = ui.theme.clone();
         let (list, main) = ui.lead(r, 220.0);
@@ -1500,7 +1536,22 @@ impl Datasets {
         });
         let title = if col == usize::MAX { tr("Conversations") } else { info.as_ref().map(|c| c.name.clone()).unwrap_or_default() };
         ui.label(Rect::new(main.x, main.y, main.w, 22.0), &title, 15.0, Font::Bold, t.ink);
-        let area = main.pad(0.0, 30.0, 0.0, 0.0);
+        let mut area = main.pad(0.0, 30.0, 0.0, 0.0);
+        let listed = info.as_ref().is_some_and(|c| data.labels.contains(&c.name));
+        let kind = info.as_ref().map(|c| c.kind.clone());
+        if col != usize::MAX && (listed || matches!(kind, Some(ColumnType::Int | ColumnType::Float | ColumnType::Bool | ColumnType::Text | ColumnType::List))) {
+            let sw = super::eqflow::pane::Pane::switch_width(ui);
+            if main.w >= sw + 160.0 {
+                ctx.eq.switch(ui, ui.at(main, main.w - sw, sw, main.y - 4.0, 30.0), &mut ctx.settings);
+            } else {
+                ctx.eq.switch(ui, ui.at(main, 0.0, main.w, main.y + 28.0, 30.0), &mut ctx.settings);
+                area = main.pad(0.0, 66.0, 0.0, 0.0);
+            }
+            if ctx.settings.equations {
+                self.draw_column_equations(ui, ctx, data, area, col, listed);
+                return;
+            }
+        }
         let job = self.columns.get_mut(&key).unwrap();
         let st = match job.done() {
             None => {
@@ -1767,6 +1818,58 @@ fn finish(ds: Dataset, hub: Option<Hub>) -> Loaded {
         })
         .collect();
     Loaded { ds, schema, chat, labels, texts, hub }
+}
+
+fn column_cards(d: &Loaded, col: usize, other: Option<usize>, row: usize, label: bool) -> Vec<super::eqflow::Stage> {
+    use super::eqflow::stats as cards;
+    let Some(info) = d.schema.get(col) else { return Vec::new() };
+    let rows = &d.ds.rows;
+    if label {
+        let b = stats::class_balance(rows, &info.name);
+        let own = rows.get(row).and_then(|r| r.get(&info.name)).map(|v| v.as_str().map(String::from).unwrap_or_else(|| v.to_compact()));
+        let at = own.and_then(|o| b.iter().position(|x| x.0 == o)).unwrap_or(0);
+        return cards::classes(&info.name, &b, at);
+    }
+    // Text and lists are measured by their length, as in the charts of this tab.
+    let value = |r: &Json, name: &str| -> Option<f64> {
+        let v = r.get(name)?;
+        v.as_f64().or_else(|| v.as_bool().map(|b| b as u8 as f64)).or_else(|| v.as_str().map(|s| s.chars().count() as f64)).or_else(|| v.as_array().map(|a| a.len() as f64)).filter(|v| v.is_finite())
+    };
+    let second = other.and_then(|o| d.schema.get(o)).map(|c| c.name.as_str());
+    let (mut x, mut at) = (Vec::new(), Vec::new());
+    for (i, r) in rows.iter().enumerate() {
+        if let Some(v) = value(r, &info.name) {
+            x.push(v);
+            at.push(i);
+        }
+    }
+    if x.is_empty() {
+        return Vec::new();
+    }
+    let k = at.iter().position(|i| *i >= row).unwrap_or(0);
+    let all = stats::numeric(x.iter().copied());
+    let h = hist(&x, &all);
+    let half = if h.whole { 0.5 } else { 0.0 };
+    // The second column over the rows that have both.
+    let (mut px, mut py) = (Vec::new(), Vec::new());
+    if let Some(o) = second {
+        for r in rows {
+            if let (Some(a), Some(b)) = (value(r, &info.name), value(r, o)) {
+                px.push(a);
+                py.push(b);
+            }
+        }
+    }
+    let name = match info.kind {
+        ColumnType::Text => trf("{}, length in characters", &[&info.name]),
+        ColumnType::List => trf("{}, length of the list", &[&info.name]),
+        _ => info.name.clone(),
+    };
+    let mut v = cards::numbers(&name, &x, k, at[k], (all.min - half, all.max + half, &h.counts));
+    if let Some(o) = second {
+        v.extend(cards::together(&name, o, &px, &py));
+    }
+    v
 }
 
 fn column_stats(d: &Loaded, column: Option<&str>, kind: Option<ColumnType>, label: bool, engine: Option<Arc<Engine>>, p: &Progress) -> ColStats {

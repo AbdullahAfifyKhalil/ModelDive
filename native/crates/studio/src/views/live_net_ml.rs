@@ -123,12 +123,10 @@ fn fmt_value(v: f32) -> String {
 /// What the Equations style needs of one evaluated row.
 pub(super) struct MlView {
     pub kind: Kind,
-    pub row: usize,
     pub names: Vec<String>,
     pub fed: Vec<f32>,
     pub paths: Vec<Vec<usize>>,
     pub contrib: Vec<Vec<f32>>,
-    pub classes: usize,
     pub class_names: Vec<String>,
     pub outputs: Vec<(String, Vec<f32>)>,
 }
@@ -151,7 +149,7 @@ impl MlState {
             Some(Kind::Trees { classes, .. } | Kind::Linear { classes, .. }) => *classes,
             _ => 1,
         };
-        MlView { kind: self.kind.clone().unwrap_or(Kind::Svm), row: self.row, names: self.names.clone(), fed: self.fed.clone(), paths: self.paths.clone(), contrib: self.contrib.clone(), classes, class_names: (0..classes).map(|k| LiveNet::label(net, k)).collect(), outputs: self.outputs.clone() }
+        MlView { kind: self.kind.clone().unwrap_or(Kind::Svm), names: self.names.clone(), fed: self.fed.clone(), paths: self.paths.clone(), contrib: self.contrib.clone(), class_names: (0..classes).map(|k| LiveNet::label(net, k)).collect(), outputs: self.outputs.clone() }
     }
 
     /// Read the model's structure once per network.

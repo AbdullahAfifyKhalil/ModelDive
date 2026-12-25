@@ -847,7 +847,17 @@ impl Algorithms {
         ui.canvas.stroke_round_rect(pic, 8.0, 1.0, th.border);
         ui.label(Rect::new(pic.x + 12.0, pic.y + 8.0, pic.w - 24.0, 16.0), &note, 12.0, Font::Medium, th.ink);
         let area = Rect::new(pic.x + 12.0, pic.y + 30.0, pic.w - 24.0, pic.h - 30.0 - 92.0);
-        if let Some(s) = run.steps.get(k) {
+        if ctx.settings.equations {
+            use super::eqflow::{algos, Opts};
+            let input = self.input.as_ref().map(|i| i.1.clone()).unwrap_or_default();
+            // While the run plays, the cards follow it.
+            let o = Opts { view: "Algorithms", knobs: Vec::new(), status: trf("Step {} of {}", &[&(k + 1).min(total), &total]), live: self.playing, action: "equations" };
+            let key = format!("{}:{k}:{:p}:{}", x.id, run.steps.as_ptr(), run.counters.total());
+            ctx.eq.show(ui, area, "algorithm", key, &o, || {
+                let now = algos::Now::of(x, &input, run, k, size_of(x, &input));
+                Box::new(move || Ok(algos::stages(&now)))
+            });
+        } else if let Some(s) = run.steps.get(k) {
             let input = self.input.as_ref().map(|i| i.1.clone()).unwrap_or_default();
             algo_draw::draw_frame(ui, area, &s.frame, &input, &th);
         }
@@ -1207,7 +1217,7 @@ impl Algorithms {
     }
 }
 
-fn size_of(x: &Entry, i: &Input) -> usize {
+pub(super) fn size_of(x: &Entry, i: &Input) -> usize {
     match x.shape {
         Shape::Nums => i.nums.len(),
         Shape::Text => i.text.chars().count(),
@@ -1312,10 +1322,15 @@ impl View for Algorithms {
             A::new("page", "Page the list", "Move the algorithm list (registry entries, then the bulk catalogue) to a page.").num("to", "Page number from 0 (or use step).").num("step", "Pages to move: −1 previous, 1 next.").returns("data", t("object", "page, pages, shown.")),
             A::new("catalog", "Search the bulk catalogue", "Page through the algorithms imported from .algocat files (names, aliases, family, problem; token-prefix search over millions of entries).").str("query", "Words to find (empty lists all).").num("page", "Page number from 0.").num("per_page", "Entries per page (default 50, at most 500).").read_only().returns("data", t("object", "total, page, pages, per_page, catalogued, search_ms, algorithms [{id, name, family, problem, status}], files, errors.")),
             A::new("import", "Import a catalogue file", "Copy an .algocat file (one algorithm per line: id, name, aliases, family, problem, time, space, refs, description, optional step-language body; tab-separated) into <settings>/algorithms and reload.").path("path", "Path of the .algocat file.").req().returns("data", t("object", "message.")),
+            super::eqflow::pane::action(),
             scene_spec("The 3-D room of the selected algorithm's data structure at the current step (array bars, graph nodes and edges, grid walls to walk between, string blocks, matrix, plane, tree, bits panel)."),
         ]
     }
-    fn act(&mut self, _ctx: &mut Ctx, action: &str, args: &Json) -> Option<String> {
+    fn act(&mut self, ctx: &mut Ctx, action: &str, args: &Json) -> Option<String> {
+        if action == "equations" {
+            self.tab = 0;
+            return Some(ctx.eq.act(&mut ctx.settings, args));
+        }
         let s = |k: &str| args.get(k).and_then(Json::as_str).map(String::from);
         let r = match action {
             "select" => self.select(&s("id")?).map(|n| format!("Showing {}", n)).unwrap_or_else(|e| e),
@@ -1552,7 +1567,18 @@ impl View for Algorithms {
         if let Some(k) = act::tabs(ui, "tab", ui.at(rr, 0.0, rr.w.min(if show_simple { 290.0 } else { 460.0 }), rr.y, 30.0), &tr_, active) {
             self.tab = if show_simple { simple_idx[k] } else { k };
         }
-        let body = Rect::new(rr.x, rr.y + 42.0, rr.w, rr.h - 42.0);
+        if self.tab == 0 {
+            let used = rr.w.min(if show_simple { 290.0 } else { 460.0 }) + 10.0;
+            let w = super::eqflow::pane::Pane::switch_width(ui);
+            // Beside the tabs when it fits, else in the row of the step's note.
+            if rr.w - used >= w {
+                ctx.eq.switch(ui, ui.at(rr, used, rr.w - used, rr.y, 30.0), &mut ctx.settings);
+            } else {
+                ctx.eq.switch(ui, ui.at(rr, 0.0, rr.w, rr.y + 36.0, 30.0), &mut ctx.settings);
+            }
+        }
+        let gap = if self.tab == 0 && rr.w - rr.w.min(if show_simple { 290.0 } else { 460.0 }) - 10.0 < super::eqflow::pane::Pane::switch_width(ui) { 76.0 } else { 42.0 };
+        let body = Rect::new(rr.x, rr.y + gap, rr.w, rr.h - gap);
         match self.tab {
             0 => self.draw_run(ui, ctx, &x, body),
             1 => self.draw_race(ui, &x, body),

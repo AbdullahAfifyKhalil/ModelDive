@@ -30,6 +30,7 @@ pub enum SeqKind {
 /// One written token: its text, probability, the best alternatives, and whether it is special.
 #[derive(Debug, Clone, Default)]
 pub struct OutTok {
+    pub id: u32,
     pub text: String,
     pub p: f32,
     pub alts: Vec<(String, f32)>,
@@ -161,7 +162,7 @@ pub fn measure_translation_of(s: &Seq2Seq, sample: &str, p: &Progress) -> Result
             if seq.output.is_empty() {
                 m.top = step.alternatives.iter().map(|&(i, q)| (piece(s.token(i)), q.max(1e-12).ln(), q)).collect();
             }
-            seq.output.push(OutTok { text: piece(s.token(step.token)), p: step.probability, alts, special: step.token == s.eos });
+            seq.output.push(OutTok { id: step.token, text: piece(s.token(step.token)), p: step.probability, alts, special: step.token == s.eos });
             // Per layer, heads averaged.
             cross_rows.push(live.cross_attention.iter().map(|a| (0..n).map(|j| (0..heads).map(|h| a.get(h * n + j).copied().unwrap_or(0.0)).sum::<f32>() / heads as f32).collect()).collect());
             Flow::Continue
@@ -329,7 +330,7 @@ pub fn measure_speech(w: &Whisper, clip: &[u8], p: &Progress) -> Result<Measured
                         first = false;
                     }
                     let eot = step.token == w.eot;
-                    seq.output.push(OutTok { text: if eot { special(w.eot) } else { piece(&live.piece) }, p: step.probability, alts, special: eot });
+                    seq.output.push(OutTok { id: step.token, text: if eot { special(w.eot) } else { piece(&live.piece) }, p: step.probability, alts, special: eot });
                     align.push(live.alignment.get(..sound.min(live.alignment.len())).map(|a| bin(a, TIME_BINS)).unwrap_or_default());
                 }
             }

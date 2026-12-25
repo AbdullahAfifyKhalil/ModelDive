@@ -104,6 +104,8 @@ pub struct Probe {
     pub self_attention: Vec<Vec<f32>>,
     /// Per layer: heads × source.
     pub cross_attention: Vec<Vec<f32>>,
+    /// Per layer: every head's query for the source (heads · head width).
+    pub cross_query: Vec<Vec<f32>>,
     /// Embedding first, then each layer: the vector size.
     pub norms: Vec<f32>,
     /// Each layer's output (hidden each), for the logit lens.
@@ -327,6 +329,9 @@ impl Weights {
             if let (Some(c), Some((ck, cv))) = (&layer.cross, cross.kv.get(l)) {
                 self.residual(&mut h, &c.norm, |x| {
                     let q = c.q.forward(x, nb);
+                    if let (Some(p), Some(b)) = (pr.as_mut(), probe) {
+                        p.cross_query.push(q[b * w..(b + 1) * w].to_vec());
+                    }
                     let mut mixed = Vec::with_capacity(nb * w);
                     for b in 0..nb {
                         let (m, p) = attend(&q[b * w..(b + 1) * w], 1, ck, cv, cross.src, self.heads, self.head_dim, self.attn_scale, None, None, probe == Some(b));
@@ -362,5 +367,72 @@ impl Weights {
             }
         }
         self.head_logits(&x, probe.states.len())
+    }
+}
+
+/// One head of one decoder layer at one written token, with everything its arithmetic needs: where
+/// it looks in the source, what it takes from there, and the scores the step ends in.
+#[derive(Debug, Clone, Default)]
+pub struct Glance {
+    /// This head's query, and per source position its key and value.
+    pub q: Vec<f32>,
+    pub keys: Vec<f32>,
+    pub values: Vec<f32>,
+    pub scale: f32,
+    /// The attention over the source, and the values mixed by it.
+    pub probs: Vec<f32>,
+    pub mixed: Vec<f32>,
+    /// The decoder's last state as the output head reads it, and the raw score of every token.
+    pub state: Vec<f32>,
+    pub logits: Vec<f32>,
+}
+
+impl Glance {
+    /// Head `head` of a query and of keys and values laid out `source × (heads · width)`.
+    pub fn of(q: &[f32], keys: &[f32], values: &[f32], heads: usize, width: usize, head: usize, scale: f32) -> Glance {
+        let w = heads * width;
+        let cut = |v: &[f32]| -> Vec<f32> { v.chunks(w).flat_map(|r| r[head * width..(head + 1) * width].iter().copied()).collect() };
+        let (q, keys, values) = (cut(q), cut(keys), cut(values));
+        let s: Vec<f32> = keys.chunks(width).map(|k| k.iter().zip(&q).map(|(a, b)| a * b).sum::<f32>() * scale).collect();
+        let top = s.iter().copied().fold(f32::NEG_INFINITY, f32::max);
+        let e: Vec<f32> = s.iter().map(|v| (v - top).exp()).collect();
+        let sum: f32 = e.iter().sum();
+        let probs: Vec<f32> = e.iter().map(|v| v / sum).collect();
+        let mut mixed = vec![0f32; width];
+        for (p, v) in probs.iter().zip(values.chunks(width)) {
+            mixed.iter_mut().zip(v).for_each(|(m, v)| *m += p * v);
+        }
+        Glance { q, keys, values, scale, probs, mixed, ..Default::default() }
+    }
+}
+
+impl Weights {
+    /// Follow the decoder over `read` (start token first) and look inside the step that reads its
+    /// last token.
+    pub fn glance(&self, src: &[u32], read: &[u32], layer: usize, head: usize) -> Result<Glance> {
+        let Some((&last, before)) = read.split_last() else { bail!("Nothing was written") };
+        let enc = self.encode(src, false)?;
+        let cross = self.cross_cache(&enc);
+        let mut cache = vec![KvCache::default()];
+        for (pos, &t) in before.iter().enumerate() {
+            self.step_hidden(&cross, &[t], &mut cache, pos, None)?;
+        }
+        let (mut h, pr) = self.step_hidden(&cross, &[last], &mut cache, before.len(), Some(0))?;
+        let pr = pr.unwrap_or_default();
+        let (Some(q), Some((k, v))) = (pr.cross_query.get(layer), cross.kv.get(layer)) else { bail!("Decoder layer {layer} does not read the source") };
+        let mut g = Glance::of(q, k, v, self.heads, self.head_dim, head.min(self.heads - 1), self.attn_scale);
+        g.logits = self.head_logits(&h, 1);
+        h.iter_mut().for_each(|v| *v *= self.head_scale);
+        g.state = h;
+        Ok(g)
+    }
+
+    /// The output head's weights for one token, and its bias.
+    pub fn word(&self, id: usize) -> (Vec<f32>, f32) {
+        let head: &Linear = self.head.as_ref().unwrap_or(&self.embed);
+        let mut row = vec![0f32; head.cols];
+        head.row(id, &mut row);
+        let b = head.bias.as_ref().and_then(|b| b.get(id)).copied().unwrap_or(0.0) + self.final_logits_bias.get(id).copied().unwrap_or(0.0);
+        (row, b)
     }
 }

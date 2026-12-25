@@ -30,6 +30,11 @@ pub struct Heard {
     /// Per frame: whether its choice starts a new character (not blank, not a repeat).
     pub emits: Vec<bool>,
     pub labels: Vec<(String, f32)>,
+    /// The last layer's scores (CTC: frames × letters, else one row) and what they stand for;
+    /// whether each label has its own yes or no.
+    pub logits: Vec<f32>,
+    pub classes: Vec<String>,
+    pub multi: bool,
     pub pooled: Vec<f32>,
     /// Per layer: each frame's size (CTC models) or each patch's (AST).
     pub layer_norms: Vec<Vec<f32>>,
@@ -93,6 +98,8 @@ pub fn hear(model: &AudioModel, samples: &[f32], on_layer: &mut dyn FnMut(usize,
             h.attention = out.attention.iter().map(|p| mean_heads(p, s.heads, h.rows.len(), n)).collect();
             h.layer_norms = out.hidden_states.iter().skip(1).map(|x| modeldive_engine::nn::row_norms(x, s.hidden)).collect();
             h.pooled = out.pooled.clone();
+            h.logits = out.logits.clone();
+            h.classes = if s.task() == "ctc" { (0..out.classes).map(|i| s.token_text(i as u32)).collect() } else { s.labels().to_vec() };
             match s.task() {
                 "ctc" => {
                     let ctc = s.ctc_decode(&out);
@@ -119,6 +126,9 @@ pub fn hear(model: &AudioModel, samples: &[f32], on_layer: &mut dyn FnMut(usize,
             h.attention = out.cls_attention.clone();
             h.labels = audio_model::top_k(&out.logits, 8, true).into_iter().map(|(i, p)| (a.labels.get(i).cloned().unwrap_or_default(), p)).collect();
             h.pooled = out.pooled.clone();
+            h.logits = out.logits.clone();
+            h.classes = a.labels.clone();
+            h.multi = true;
             // The picture: bins up, time across, only the frames with sound.
             let (bins, shown) = (a.mel_bins, out.audio_frames.clamp(1, a.max_length));
             let lo = out.input.iter().cloned().fold(f32::MAX, f32::min);

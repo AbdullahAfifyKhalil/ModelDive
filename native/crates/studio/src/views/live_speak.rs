@@ -25,15 +25,22 @@ use super::media::{c, panel, stage, BLUE, GOLD, INK, MUTED, ORANGE, PINK, TEAL};
 type Top = Vec<(usize, f32)>;
 
 enum Ev {
-    Step { grid: Vec<Vec<usize>>, step: usize, steps: usize, cond: Top, uncond: Top, guided: Top },
+    Step { grid: Vec<Vec<usize>>, step: usize, steps: usize, cond: Top, uncond: Top, guided: Top, raw: Raw },
     Audio(Vec<f32>, u32),
     Mel(Vec<f32>, usize),
+    /// SpeechT5: everything the finished run kept.
+    Spoken(Arc<modeldive_engine::speecht5::Synthesis>),
     Done(f64),
     Failed(String),
 }
 
+/// Codebook 1's scores of one step: with the prompt, without it, after guidance.
+type Raw = Arc<(Vec<f32>, Option<Vec<f32>>, Vec<f32>)>;
+
 #[derive(Default)]
 pub struct LiveSpeak {
+    raw: Vec<(usize, Raw)>,
+    spoken: Option<Arc<modeldive_engine::speecht5::Synthesis>>,
     pub active: bool,
     pub prompt: String,
     pub run_next: bool,
@@ -99,6 +106,8 @@ impl LiveSpeak {
         self.stop();
         self.grid.clear();
         self.tops = None;
+        self.raw.clear();
+        self.spoken = None;
         self.audio.clear();
         self.mel.clear();
         self.mel_steps = 0;
@@ -128,7 +137,8 @@ impl LiveSpeak {
                             let cond = top(&s.cond[..v], 6);
                             let uncond = s.uncond.map(|u| top(&u[..v], 6)).unwrap_or_default();
                             let guided = top(&s.logits[..v], 6);
-                            send(Ev::Step { grid: s.grid.to_vec(), step: s.step + 1, steps: s.steps, cond, uncond, guided });
+                            let raw = Arc::new((s.cond[..v].to_vec(), s.uncond.map(|u| u[..v].to_vec()), s.logits[..v].to_vec()));
+                            send(Ev::Step { grid: s.grid.to_vec(), step: s.step + 1, steps: s.steps, cond, uncond, guided, raw });
                         }
                         if (s.step + 1) % every == 0 || at_stop {
                             let codes = partial_codes(s.grid, k);
@@ -174,7 +184,8 @@ impl LiveSpeak {
                     match r {
                         Ok(s) => {
                             send(Ev::Mel(s.mel.clone(), s.stop.len()));
-                            send(Ev::Audio(s.waveform, s.sample_rate));
+                            send(Ev::Audio(s.waveform.clone(), s.sample_rate));
+                            send(Ev::Spoken(Arc::new(s)));
                             send(Ev::Done(t0.elapsed().as_secs_f64()));
                         }
                         Err(e) => {
@@ -194,7 +205,12 @@ impl LiveSpeak {
         let open = s.open;
         for ev in std::mem::take(&mut s.items) {
             match ev {
-                Ev::Step { grid, step, steps, cond, uncond, guided } => {
+                Ev::Step { grid, step, steps, cond, uncond, guided, raw } => {
+                    // The newest 200 kept steps: a few tens of MB at most.
+                    if self.raw.len() >= 200 {
+                        self.raw.remove(0);
+                    }
+                    self.raw.push((step - 1, raw));
                     self.grid = grid;
                     self.step = (step, steps);
                     self.tops = Some((cond, uncond, guided));
@@ -207,6 +223,7 @@ impl LiveSpeak {
                     self.mel = m;
                     self.mel_steps = n;
                 }
+                Ev::Spoken(s) => self.spoken = Some(s),
                 Ev::Done(t) => {
                     self.took = Some(t);
                     self.stopped = self.step.1 > 0 && self.step.0 < self.step.1;
@@ -249,10 +266,51 @@ impl LiveSpeak {
         }
         ui.state.animating |= self.stream.is_some();
         let body = rest.pad(0.0, 8.0, 0.0, 0.0);
+        if ctx.settings.equations {
+            return self.equations(ui, ctx, body, &model);
+        }
         match model.as_ref() {
             AudioModel::MusicGen(m) => self.draw_music(ui, body, m),
             AudioModel::SpeechT5(m) => self.draw_t5(ui, body, m),
             _ => super::empty(ui, body, &tr("Live is for MusicGen and SpeechT5 among text-to-sound models"), &tr("For this model, the Speak view shows each stage.")),
+        }
+    }
+
+    /// The Equations style: one step of the composer or of the speaker.
+    fn equations(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect, model: &AudioModel) {
+        use super::eqflow::{families4, Event, Knob, Opts};
+        let live = self.stream.is_some();
+        let knob = |n: usize, name: &dyn Fn(usize) -> usize, k: usize| Knob { name: tr("step"), options: (0..n).map(|i| (name(i) + 1).to_string()).collect(), value: k };
+        let mut o = Opts { view: "Live", knobs: Vec::new(), status: String::new(), live, action: "equations" };
+        let wait = if live { tr("The equations appear when the run is done.") } else { tr("Press Run. Then the numbers of every step are shown here.") };
+        match model {
+            AudioModel::MusicGen(m) if !self.raw.is_empty() => {
+                let n = self.raw.len();
+                // While it composes, the newest step; afterwards the one chosen.
+                let k = if live { n - 1 } else { ctx.eq.picks[1].min(n - 1) };
+                let (step, raw) = self.raw[k].clone();
+                if !live {
+                    o.knobs = vec![knob(n, &|i| self.raw[i].0, k)];
+                }
+                o.status = trf("Step {} of {}", &[&(step + 1), &self.step.1]);
+                let (g, top_k) = (self.guidance, m.default_top_k);
+                let ev = ctx.eq.show(ui, r, "music", format!("{:p}", Arc::as_ptr(&raw)), &o, || Box::new(move || Ok(families4::music(&raw.0, raw.1.as_deref(), &raw.2, g, top_k, step))));
+                for Event::Knob(_, v) in ev {
+                    ctx.eq.picks[1] = v;
+                }
+            }
+            AudioModel::SpeechT5(m) if self.spoken.is_some() => {
+                let Some(s) = self.spoken.clone() else { return };
+                let n = s.stop.len().max(1);
+                let k = ctx.eq.picks[1].min(n - 1);
+                o.knobs = vec![knob(n, &|i| i, k)];
+                let red = m.reduction;
+                let ev = ctx.eq.show(ui, r, "speaker", format!("{:p}:{k}", Arc::as_ptr(&s)), &o, || Box::new(move || Ok(families4::speaking(&s, k, red))));
+                for Event::Knob(_, v) in ev {
+                    ctx.eq.picks[1] = v;
+                }
+            }
+            _ => ui.label_center(r, &wait, 12.0, Font::Regular, c(MUTED)),
         }
     }
 

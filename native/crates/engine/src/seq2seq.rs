@@ -355,6 +355,16 @@ impl Seq2Seq {
         Ok(out)
     }
 
+    /// The arithmetic of one decoder step (`read`: the start token and what is written so far).
+    pub fn glance(&self, src: &[u32], read: &[u32], layer: usize, head: usize) -> Result<crate::s2s_run::Glance> {
+        self.w.glance(src, read, layer, head)
+    }
+
+    /// The output head's weights for one token, and its bias.
+    pub fn word(&self, id: u32) -> (Vec<f32>, f32) {
+        self.w.word(id as usize)
+    }
+
     /// Teacher-force a finished output (`out`, without the start token) through the decoder and
     /// report each token as the final sequence chose it: probability, top-5 alternatives and the
     /// inside probe. Beam search writes the best beam only at the end; this replays it.

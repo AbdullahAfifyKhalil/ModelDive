@@ -28,6 +28,7 @@ pub mod ex;
 pub mod families;
 pub mod families2;
 pub mod families3;
+pub mod families4;
 pub mod lm;
 pub mod nets;
 mod pics;

@@ -189,7 +189,7 @@ impl UserGoal {
     /// Best first view to land in right after onboarding finishes.
     pub fn start_view(self) -> &'static str {
         match self {
-            UserGoal::LearnAi => "Tutorial",
+            UserGoal::LearnAi => "Start here",
             UserGoal::RunChat => "Chat",
             UserGoal::InspectDebug => "Architecture map",
             UserGoal::BuildTrain => "Hardware",
@@ -305,7 +305,7 @@ impl WorkspaceModule {
         match self {
             WorkspaceModule::Learn => matches!(
                 name,
-                "Tutorial" | "Explain this screen" | "Guided investigations" | "Algorithms" | "Model zoo"
+                "Start here" | "Tutorial" | "Explain this screen" | "Guided investigations" | "Algorithms" | "Model zoo"
             ),
             WorkspaceModule::Run => matches!(
                 name,
@@ -339,8 +339,9 @@ impl WorkspaceModule {
 }
 
 /// Allowed landing screens offered in the customisation onboarding (`""` = follow goal default).
-pub const START_VIEWS: [&str; 7] = [
+pub const START_VIEWS: [&str; 8] = [
     "Home",
+    "Start here",
     "Tutorial",
     "Chat",
     "Live",
@@ -662,6 +663,9 @@ pub struct Settings {
     pub hover_explanations: bool,
     /// Completed beginner Learning Path milestone IDs (e.g. `"meet_model"`, `"tokens"`).
     pub completed_lessons: Vec<String>,
+    /// Where the beginner's course was left (`lesson:step`), and whether it speaks.
+    pub course_at: String,
+    pub course_voice: bool,
     /// User-selected workspace toolkits shown in Simple mode & Welcome (empty = all 5 modules).
     pub workspace_modules: Vec<WorkspaceModule>,
     /// Preferred landing view right after customisation (`""` = goal default, `"Home"` = Welcome).
@@ -720,6 +724,8 @@ impl Default for Settings {
             learning_hints: true,
             hover_explanations: true,
             completed_lessons: Vec::new(),
+            course_at: String::new(),
+            course_voice: true,
             workspace_modules: Vec::new(),
             start_view: String::new(),
             favorites: Vec::new(),
@@ -926,6 +932,8 @@ impl Settings {
             learning_hints: true,
             hover_explanations: true,
             completed_lessons: Vec::new(),
+            course_at: String::new(),
+            course_voice: true,
             workspace_modules: Vec::new(),
             start_view: String::new(),
             favorites: Vec::new(),
@@ -1208,6 +1216,8 @@ impl Settings {
         };
         s.learning_hints = get_bool("learning_hints", matches!(s.experience, Experience::Beginner | Experience::Learner));
         s.hover_explanations = get_bool("hover_explanations", true);
+        s.course_at = j.get("course_at").and_then(Json::as_str).unwrap_or("").chars().take(60).collect();
+        s.course_voice = get_bool("course_voice", true);
         s.completed_lessons = j
             .get("completed_lessons")
             .and_then(Json::as_array)
@@ -1216,7 +1226,7 @@ impl Settings {
             .filter_map(Json::as_str)
             .filter(|id| !id.is_empty() && id.len() <= 48 && id.chars().all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-'))
             .map(str::to_string)
-            .take(32)
+            .take(200)
             .collect();
         if let Some(arr) = j.get("favorites").and_then(Json::as_array) {
             s.favorites = arr
@@ -1337,13 +1347,17 @@ impl Settings {
         }
         self.learning_hints = get_bool("learning_hints", self.learning_hints);
         self.hover_explanations = get_bool("hover_explanations", self.hover_explanations);
+        self.course_voice = get_bool("course_voice", self.course_voice);
+        if let Some(at) = j.get("course_at").and_then(Json::as_str) {
+            self.course_at = at.chars().take(60).collect();
+        }
         if let Some(arr) = j.get("completed_lessons").and_then(Json::as_array) {
             self.completed_lessons = arr
                 .iter()
                 .filter_map(Json::as_str)
                 .filter(|id| !id.is_empty() && id.len() <= 48 && id.chars().all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-'))
                 .map(str::to_string)
-                .take(32)
+                .take(200)
                 .collect();
         }
         if let Some(arr) = j.get("favorites").and_then(Json::as_array) {
@@ -1460,6 +1474,8 @@ impl Settings {
         j.insert("learning_hints", self.learning_hints);
         j.insert("hover_explanations", self.hover_explanations);
         j.insert("completed_lessons", self.completed_lessons.clone());
+        j.insert("course_at", self.course_at.clone());
+        j.insert("course_voice", self.course_voice);
         let mod_codes: Vec<String> = self.workspace_modules.iter().map(|m| m.code().to_string()).collect();
         j.insert("workspace_modules", mod_codes);
         j.insert("start_view", self.start_view.clone());

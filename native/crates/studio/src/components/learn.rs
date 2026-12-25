@@ -1,4 +1,4 @@
-//! Beginner ML & AI learning system: a 5-step guided Learning Path and calm, plain-English
+//! Beginner ML & AI learning system: a 6-step guided Learning Path and calm, plain-English
 //! "What you're seeing" view banners for newcomers and students.
 
 use modeldive_ui::a11y::Role;
@@ -18,11 +18,19 @@ pub struct Lesson {
     pub needs_model: bool,
 }
 
-/// 5-step hands-on path for learning how modern ML & AI models work.
-pub const LEARNING_PATH: [Lesson; 5] = [
+/// 6-step hands-on path for learning how modern ML & AI models work.
+pub const LEARNING_PATH: [Lesson; 6] = [
+    Lesson {
+        id: "from_zero",
+        step: 1,
+        title: mark("Start From Zero"),
+        summary: mark("Short animated lessons for complete beginners, with voice"),
+        view: "Start here",
+        needs_model: false,
+    },
     Lesson {
         id: "meet_model",
-        step: 1,
+        step: 2,
         title: mark("Meet a Neural Network"),
         summary: mark("See how an AI model is built from layers and weights"),
         view: "Overview",
@@ -30,7 +38,7 @@ pub const LEARNING_PATH: [Lesson; 5] = [
     },
     Lesson {
         id: "tokens",
-        step: 2,
+        step: 3,
         title: mark("How Words Become Numbers"),
         summary: mark("Type any sentence and watch text turn into numeric tokens"),
         view: "Tokenizer",
@@ -38,7 +46,7 @@ pub const LEARNING_PATH: [Lesson; 5] = [
     },
     Lesson {
         id: "live_think",
-        step: 3,
+        step: 4,
         title: mark("Watch an AI Think Live"),
         summary: mark("Follow every predicted word and probability in slow motion"),
         view: "Live",
@@ -46,7 +54,7 @@ pub const LEARNING_PATH: [Lesson; 5] = [
     },
     Lesson {
         id: "inside_brain",
-        step: 4,
+        step: 5,
         title: mark("Attention & Inside Layers"),
         summary: mark("See which words the model focuses on as it builds an answer"),
         view: "Attention",
@@ -54,7 +62,7 @@ pub const LEARNING_PATH: [Lesson; 5] = [
     },
     Lesson {
         id: "course_algos",
-        step: 5,
+        step: 6,
         title: mark("Interactive Course & ML Algorithms"),
         summary: mark("Explore 100+ visual AI glossary cards and animated ML algorithms"),
         view: "Tutorial",
@@ -65,6 +73,7 @@ pub const LEARNING_PATH: [Lesson; 5] = [
 /// Map a view's canonical name to the Learning Path milestone it completes.
 pub fn lesson_for_view(view: &str) -> Option<&'static str> {
     match view {
+        "Start here" => Some("from_zero"),
         "Overview" | "Architecture map" => Some("meet_model"),
         "Tokenizer" | "Embeddings" => Some("tokens"),
         "Live" | "Chat" => Some("live_think"),

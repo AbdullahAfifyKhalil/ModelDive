@@ -719,7 +719,7 @@ enum StarterKind {
 impl StarterKind {
     fn accent(self, palette: &[Color; 8], series: Color) -> Color {
         match self {
-            StarterKind::Go("Tutorial") | StarterKind::Go("Algorithms") => series,
+            StarterKind::Go("Start here" | "Tutorial" | "Algorithms") => series,
             StarterKind::Hub(_) | StarterKind::Dataset(_) => Color::hex(0xe09600),
             StarterKind::AlphaFold(_) | StarterKind::Pdb(_) => palette[3],
             StarterKind::Kaggle => Color::hex(0x20beff),
@@ -732,7 +732,7 @@ impl StarterKind {
             StarterKind::Hub(_) | StarterKind::Dataset(_) => HeroIcon::HuggingFace,
             StarterKind::Kaggle => HeroIcon::Kaggle,
             StarterKind::AlphaFold(_) | StarterKind::Pdb(_) => HeroIcon::BioHelix,
-            StarterKind::Go("Tutorial") => HeroIcon::Tutorial,
+            StarterKind::Go("Start here" | "Tutorial") => HeroIcon::Tutorial,
             StarterKind::Go("Algorithms") => HeroIcon::Algorithms,
             StarterKind::Go(_) => HeroIcon::Zoo,
         }
@@ -740,7 +740,7 @@ impl StarterKind {
 }
 
 const SIMPLE_STARTERS: [(&str, StarterKind, &str); 6] = [
-    (mark("Interactive Tutorial"), StarterKind::Go("Tutorial"), ""),
+    (mark("Start From Zero"), StarterKind::Go("Start here"), ""),
     (mark("1,041 Algorithms"), StarterKind::Go("Algorithms"), ""),
     (mark("HF Qwen2.5-0.5B"), StarterKind::Hub("Qwen/Qwen2.5-0.5B-Instruct"), "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct"),
     (mark("DeepMind AlphaFold p53"), StarterKind::AlphaFold("P04637"), "https://alphafold.ebi.ac.uk/entry/P04637"),
@@ -851,7 +851,7 @@ impl Studio {
         let show_learning_path = !advanced && has_learn && beginner_first;
         let recent_limit = self.ctx.settings.recent_limit;
         let lessons_done = learn::completed_count(&self.ctx.settings);
-        let lesson_flags: [bool; 5] = std::array::from_fn(|i| self.ctx.settings.lesson_done(learn::LEARNING_PATH[i].id));
+        let lesson_flags: [bool; 6] = std::array::from_fn(|i| self.ctx.settings.lesson_done(learn::LEARNING_PATH[i].id));
         let next_lesson = lesson_flags.iter().position(|&d| !d);
         let ordered_wf = super::workflows::ordered_for(exp, goal);
         let wf_shown_count = if advanced { ordered_wf.len() } else { 4 };
@@ -885,7 +885,7 @@ impl Studio {
                 .copied()
                 .filter(|&(_, kind, _)| match kind {
                     StarterKind::AlphaFold(_) | StarterKind::Pdb(_) => has_bio,
-                    StarterKind::Go("Tutorial") | StarterKind::Go("Algorithms") => has_learn,
+                    StarterKind::Go("Start here" | "Tutorial" | "Algorithms") => has_learn,
                     StarterKind::Hub(_) | StarterKind::Go("Model zoo") => has_ai_tools || has_learn,
                     StarterKind::Dataset(_) | StarterKind::Kaggle => has_bio || has_ai_tools,
                     _ => true,
@@ -1084,7 +1084,7 @@ impl Studio {
                     ui.canvas.fill_round_rect(ui.at(bar, 0.0, bar.w * fill_k, bar.y, bar.h), 2.5, t.good);
                 }
 
-                let step_accents = [t.series, t.palette[2], t.palette[3], t.palette[1], t.palette[4]];
+                let step_accents = [t.series, t.palette[2], t.palette[3], t.palette[1], t.palette[4], t.palette[5]];
                 let mut ly = bar.bottom() + 12.0;
                 let arrow_s = if ui.state.rtl { "←" } else { "→" };
                 for (i, lesson) in learn::LEARNING_PATH.iter().enumerate() {
@@ -1109,7 +1109,7 @@ impl Studio {
 
                     // Leading live animated mini motion-graphic thumbnail (48x38) illustrating the concept!
                     let thumb = ui.at(row, 9.0, 48.0, row.y + (row.h - 38.0) * 0.5, 38.0);
-                    draw_lesson_motion(ui.canvas, thumb, i, anim_t, accent, &t.palette, is_next || hov, t.dark);
+                    draw_lesson_motion(ui.canvas, thumb, (i + 5) % 6, anim_t, accent, &t.palette, is_next || hov, t.dark);
 
                     // Trailing cue: prominent "Start →" pill on active next step (with gentle pulse glide), green "Done" pill on completed, chevron on upcoming.
                     let trail_w = if is_next {

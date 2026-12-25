@@ -118,6 +118,8 @@ pub struct Studio {
     pub kaggle: shell::kaggle::KaggleBrowser,
     /// Interactive App Tour with real-time motion graphics.
     pub tour: shell::tour::Tour,
+    /// The lesson behind what a view shows, over that view.
+    pub idea: views::course::Sheet,
     /// Personalised 3-step onboarding pipeline (tunes layout, guides & starter workspace).
     pub onboarding: shell::onboarding::Onboarding,
     /// Queued first-run onboarding that opens automatically as soon as the launch intro finishes.
@@ -201,7 +203,7 @@ impl Studio {
         }
         let mut sidebar_state = shell::sidebar::SidebarState::default();
         sidebar_state.focus = initial_focus;
-        let studio = Studio { ctx, section: 0, views: views::all(), api: Some(catalog::owner::Owner::new()), headless: false, in_snapshot: false, snapshot_dark: None, forced_dark: None, server: None, server_error: None, api_token: None, view_origin: Default::default(), sidebar_scroll: modeldive_ui::id("sidebar"), assistant: assistant::Assistant::default(), saved, settings_dirty_at: None, saved_ws: workspace::Workspace::default(), ws_dirty_at: None, history, undo: undo_mgr, history_dirty_at: None, text_field_focused: false, suppress_undo_capture: false, sidebar_state, palette: Default::default(), jobs_open: false, topbar_overflow: false, results: Default::default(), hub: Default::default(), kaggle: Default::default(), tour: Default::default(), onboarding: Default::default(), pending_first_run_onboarding: false, pending_first_run_tour: false, intro: Default::default(), intro_warm_step: 0, port: Default::default(), welcome_zoo_stream: None, welcome_zoo: Vec::new(), welcome_zoo_started: false, showing_welcome, split_view: None, split_ratio: 0.50, split_dragging: false, split_dd_cache: None, workflow: Default::default(), report_job: None, close_warned_at: None, rec_inline: Default::default(), xr: None };
+        let studio = Studio { ctx, section: 0, views: views::all(), api: Some(catalog::owner::Owner::new()), headless: false, in_snapshot: false, snapshot_dark: None, forced_dark: None, server: None, server_error: None, api_token: None, view_origin: Default::default(), sidebar_scroll: modeldive_ui::id("sidebar"), assistant: assistant::Assistant::default(), saved, settings_dirty_at: None, saved_ws: workspace::Workspace::default(), ws_dirty_at: None, history, undo: undo_mgr, history_dirty_at: None, text_field_focused: false, suppress_undo_capture: false, sidebar_state, palette: Default::default(), jobs_open: false, topbar_overflow: false, results: Default::default(), hub: Default::default(), kaggle: Default::default(), tour: Default::default(), idea: Default::default(), onboarding: Default::default(), pending_first_run_onboarding: false, pending_first_run_tour: false, intro: Default::default(), intro_warm_step: 0, port: Default::default(), welcome_zoo_stream: None, welcome_zoo: Vec::new(), welcome_zoo_started: false, showing_welcome, split_view: None, split_ratio: 0.50, split_dragging: false, split_dd_cache: None, workflow: Default::default(), report_job: None, close_warned_at: None, rec_inline: Default::default(), xr: None };
         // MODELDIVE_HUB=words|owner/name: open the Hugging Face browser (snapshots and flows).
         let mut studio = studio;
         studio.ctx.api = studio.api_handle();

@@ -60,7 +60,12 @@ pub fn ask_chip(ui: &mut Ui, r: Rect) -> Rect {
     if ui.clicked(b) | ui.a11y_control(modeldive_ui::a11y::Role::Button, b, &ask, false) {
         ASKED.with(|c| c.set(true));
     }
-    ui.at(r, 0.0, (r.w - aw - 8.0).max(0.0), r.y, r.h)
+    let rest = ui.at(r, 0.0, (r.w - aw - 8.0).max(0.0), r.y, r.h);
+    // Beside it: the ideas behind the view.
+    match CURRENT_VIEW.with(|c| c.get()) {
+        Some(v) => super::why::chip(ui, rest, v),
+        None => rest,
+    }
 }
 
 /// Was a header's "Ask AI" clicked this frame? (Read once, by the shell.)

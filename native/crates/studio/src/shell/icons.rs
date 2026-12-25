@@ -106,7 +106,7 @@ pub fn for_view(name: &str) -> Icon {
         "Experts" | "Routing" => Icon::Branch,
         "Embeddings" | "Embedding space" => Icon::Scatter,
         "Tokenizer" | "Tokenization space" | "Inspect tokens" => Icon::Tokens,
-        "Tutorial" | "Guided investigations" | "How it learns" => Icon::Book,
+        "Start here" | "Tutorial" | "Guided investigations" | "How it learns" => Icon::Book,
         "Explain this screen" | "Generate" => Icon::Sparkle,
         "Live" | "Live network" | "Watch mode" => Icon::Play,
         "Encode" => Icon::Vector,

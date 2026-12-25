@@ -161,7 +161,7 @@ impl Show {
             Shot::World => Cam::new(sway(0.16, 7.5), 0.03 + sway(0.03, 5.0), 0.5).to([sway(0.22, 6.0), 0.0, lerp(-6.4, 0.9, ease(Ease::InOutQuad, k))]),
             Shot::Headset => {
                 let near = smooth(k, 0.46, 0.2);
-                let far = Cam::new(0.62 + 0.12 * s, 0.16, 10.0);
+                let far = Cam::new(0.34 + 0.1 * s, 0.14, 9.0);
                 far.mix(Cam::new(sway(0.1, 6.0), 0.02, 0.5).to([0.0, 0.0, -4.3 + 0.32 * s]), near)
             }
             Shot::Kinds => Cam::new(sway(0.3, 7.0), 0.08, 3.1),

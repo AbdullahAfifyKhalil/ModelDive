@@ -219,7 +219,7 @@ pub fn dot(f: Form, i: usize, s: f32, amb: f32, flip: f32, pal: &Pal) -> Dot {
             let len: f32 = [1.0, 0.92, 0.97, 0.55, 0.0, 1.0, 0.88, 0.95, 0.4][l];
             let word = (u * 9.0 + l as f32 * 0.37).fract();
             let seen = if word < 0.84 && len > 0.0 { 0.85 } else { 0.0 };
-            one([(-1.0 + 2.0 * u * len.max(0.3)) * flip, (l as f32 - 4.0) * 0.15 + (h(1) - 0.5) * 0.045, 0.0], 0.8, pal.dust.mix(pal.blue, h(2) * 0.8), seen)
+            one([(-1.0 + 2.0 * u * len.max(0.3)) * flip, (l as f32 - 4.0) * 0.15 + (h(1) - 0.5) * 0.05, 0.0], 1.3, pal.dust.mix(pal.blue, h(2) * 0.8), seen)
         }
         Form::Picture => {
             let (u, v) = ((i % 63) as f32 / 62.0, (i / 63) as f32 / 35.0);

@@ -467,21 +467,26 @@ jobs:
           WINDOWS_SHA256_UPPER="$(awk -v f="${MSI_FILE}" '$2 == f { print toupper($1) }' dist/SHA256SUMS.txt)"
           WINDOWS_PRODUCT_CODE="$(python3 -c 'import sys, uuid; print("{" + str(uuid.uuid5(uuid.UUID("6f1c7d1e-5b52-4bd3-9b7a-2a0f6c3e9d41"), "ModelDive:" + sys.argv[1])).upper() + "}")' "${VERSION}")"
 
-          sed -e "s|version \"[^\"]*\"|version \"${VERSION}\"|g" \
+          # The note that marks these files as templates does not belong in the stamped copies.
+          sed -e "/^# TEMPLATE: /,/releases\/latest$/d" \
+              -e "s|version \"[^\"]*\"|version \"${VERSION}\"|g" \
               -e "s|REPLACE_WITH_MACOS_DMG_SHA256|${MACOS_SHA256}|g" \
               -e "s|releases/download/v#{version}/ModelDive-#{version}-macos-universal.dmg|releases/download/${TAG}/${DMG_FILE}|g" \
               native/packaging/homebrew/modeldive.rb > release-assets/modeldive.rb
 
-          sed -e "s|^PackageVersion: .*|PackageVersion: ${VERSION}|g" \
+          sed -e "/^# TEMPLATE: /,/releases\/latest$/d" \
+              -e "s|^PackageVersion: .*|PackageVersion: ${VERSION}|g" \
               native/packaging/winget/Afify.ModelDive.yaml > release-assets/Afify.ModelDive.yaml
 
-          sed -e "s|^PackageVersion: .*|PackageVersion: ${VERSION}|g" \
+          sed -e "/^# TEMPLATE: /,/releases\/latest$/d" \
+              -e "s|^PackageVersion: .*|PackageVersion: ${VERSION}|g" \
               -e "s|^ProductCode: .*|ProductCode: \"${WINDOWS_PRODUCT_CODE}\"|g" \
               -e "s|InstallerUrl: .*|InstallerUrl: https://github.com/AbdullahAfifyKhalil/ModelDive/releases/download/${TAG}/${MSI_FILE}|g" \
               -e "s|REPLACE_WITH_WINDOWS_MSI_SHA256|${WINDOWS_SHA256_UPPER}|g" \
               native/packaging/winget/Afify.ModelDive.installer.yaml > release-assets/Afify.ModelDive.installer.yaml
 
-          sed -e "s|^PackageVersion: .*|PackageVersion: ${VERSION}|g" \
+          sed -e "/^# TEMPLATE: /,/releases\/latest$/d" \
+              -e "s|^PackageVersion: .*|PackageVersion: ${VERSION}|g" \
               -e "s|ReleaseNotesUrl: .*|ReleaseNotesUrl: https://github.com/AbdullahAfifyKhalil/ModelDive/releases/tag/${TAG}|g" \
               native/packaging/winget/Afify.ModelDive.locale.en-US.yaml > release-assets/Afify.ModelDive.locale.en-US.yaml
 

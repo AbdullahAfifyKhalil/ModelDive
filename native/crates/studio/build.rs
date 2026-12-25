@@ -127,9 +127,32 @@ fn lz4_compress(src: &[u8]) -> Vec<u8> {
     out
 }
 
+/// The recorded narration of the intro film, if there is any: `assets/film/voice/<lang>/NN.adpcm`.
+fn film_voice(manifest_dir: &str, out_dir: &str) {
+    let root = Path::new(manifest_dir).join("assets").join("film").join("voice");
+    println!("cargo:rerun-if-changed={}", root.display());
+    let mut list = Vec::new();
+    for lang in fs::read_dir(&root).into_iter().flatten().flatten() {
+        let code = lang.file_name().to_string_lossy().into_owned();
+        println!("cargo:rerun-if-changed={}", lang.path().display());
+        for clip in fs::read_dir(lang.path()).into_iter().flatten().flatten() {
+            let path = clip.path();
+            let number = path.file_stem().and_then(|s| s.to_str()).and_then(|s| s.parse::<usize>().ok());
+            if let (Some(n), Some("adpcm")) = (number, path.extension().and_then(|e| e.to_str())) {
+                println!("cargo:rerun-if-changed={}", path.display());
+                list.push((code.clone(), n, path));
+            }
+        }
+    }
+    list.sort();
+    let rows: String = list.iter().map(|(code, n, path)| format!("    ({code:?}, {n}, include_bytes!({:?})),\n", path.display().to_string())).collect();
+    fs::write(Path::new(out_dir).join("film_voice.rs"), format!("/// (language, number of the line, file)\npub static CLIPS: &[(&str, usize, &[u8])] = &[\n{rows}];\n")).unwrap();
+}
+
 fn main() {
     let manifest_dir = env::var("CARGO_MANIFEST_DIR").unwrap();
     let out_dir = env::var("OUT_DIR").unwrap();
+    film_voice(&manifest_dir, &out_dir);
     let lang_dir = Path::new(&manifest_dir).join("assets").join("lang");
 
     let mut per_lang: Vec<(&str, HashMap<String, String>)> = Vec::with_capacity(CODES.len());

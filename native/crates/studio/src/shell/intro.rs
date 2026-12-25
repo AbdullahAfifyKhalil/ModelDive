@@ -550,7 +550,7 @@ fn draw_parts(canvas: &mut Canvas, parts: &IconParts, r: Rect, p: f32, fade_out:
     }
 }
 
-fn draw_modeldive_logo(ui: &mut Ui, r: Rect, base_sz: f32, p: f32, fade_out: f32) {
+pub(crate) fn draw_modeldive_logo(ui: &mut Ui, r: Rect, base_sz: f32, p: f32, fade_out: f32) {
     if fade_out <= 0.003 {
         return;
     }

@@ -23,7 +23,7 @@ impl modeldive_ui::App for Studio {
             let jobs: Vec<String> = jobs::active().iter().map(|a| a.label.clone()).collect();
             modeldive_core::log::diag(&format!("busy: api {} opening {} view {} assistant {} jobs {:?} hold {}", self.api_active(), self.ctx.opening.is_some(), self.views.get(self.section).is_some_and(|v| v.busy()), self.assistant.busy(), jobs, self.views.get(self.section).is_some_and(|v| v.snapshot_hold())));
         }
-        self.intro.is_animating() || self.ctx.update.busy() || self.report_job.is_some() || self.port.busy() || self.api_active() || self.ctx.opening.is_some() || self.views.get(self.section).is_some_and(|v| v.busy()) || self.split_view.and_then(|i| self.views.get(i)).is_some_and(|v| v.busy()) || self.assistant.busy() || self.xr.as_ref().is_some_and(|x| !x.hub().peers().is_empty()) || (!jobs::active().is_empty() && !self.views.get(self.section).is_some_and(|v| v.snapshot_hold()))
+        self.intro.is_animating() || self.film.is_animating() || self.ctx.update.busy() || self.report_job.is_some() || self.port.busy() || self.api_active() || self.ctx.opening.is_some() || self.views.get(self.section).is_some_and(|v| v.busy()) || self.split_view.and_then(|i| self.views.get(i)).is_some_and(|v| v.busy()) || self.assistant.busy() || self.xr.as_ref().is_some_and(|x| !x.hub().peers().is_empty()) || (!jobs::active().is_empty() && !self.views.get(self.section).is_some_and(|v| v.snapshot_hold()))
     }
 
     fn should_close(&mut self) -> bool {
@@ -124,7 +124,7 @@ impl modeldive_ui::App for Studio {
                     || self.showing_welcome
                     || self.views.get(self.section).is_some_and(|v| !v.works_without_model())));
         let split_companion = self.split_view.filter(|&i| i != self.section && !self.kaggle.open && !self.hub.open && !self.port.open);
-        let drop_modal_blocked = self.intro.active || self.onboarding.open || self.tour.open || self.ctx.update.modal_open;
+        let drop_modal_blocked = self.intro.active || self.film.active || self.onboarding.open || self.tour.open || self.ctx.update.modal_open;
         for path in ui.input.dropped.clone() {
             if self.port.wants_path() {
                 if let Some(act) = self.port.path_chosen(&path, &mut self.ctx) {
@@ -161,6 +161,9 @@ impl modeldive_ui::App for Studio {
         ui.canvas.clear(t.page);
         let all = Rect::new(0.0, 0.0, w, h);
         ui.state.rtl = lang::rtl();
+        if self.film_frame(ui, all) {
+            return;
+        }
         // Fast path while the launch intro backdrop is 100% opaque: skip drawing the occluded
         // workspace behind it so the intro runs effortlessly at full 120 Hz until fade-out starts.
         if !self.in_snapshot && self.intro.is_opaque(ui.input.time) {
@@ -189,7 +192,7 @@ impl modeldive_ui::App for Studio {
             self.toggle_assistant();
         }
         self.shortcuts(ui);
-        if !self.intro.active && !self.onboarding.open && !self.tour.open && !self.pending_first_run_onboarding && !self.pending_first_run_tour {
+        if !self.intro.active && !self.film.active && !self.onboarding.open && !self.tour.open && !self.pending_first_run_onboarding && !self.pending_first_run_tour {
             self.first_run();
         }
         let pref_w = assistant::width(&self.ctx.settings);
@@ -743,6 +746,9 @@ impl modeldive_ui::App for Studio {
             self.close_overlays();
             self.intro.play();
         }
+        if shell::film::take_play() {
+            self.play_film();
+        }
         if let Some(tab) = shell::port::take_open() {
             self.close_overlays();
             self.port.show(tab);
@@ -768,6 +774,10 @@ impl modeldive_ui::App for Studio {
             ui.state.tooltip = None;
             ui.state.tooltip_avoid = None;
         }
+        // The end of the film, as it gives way to what is behind it.
+        if self.film.active {
+            self.film.draw(ui, all);
+        }
         let intro_running = self.intro.draw(ui, all, esc_target == EscTarget::Intro);
         if !intro_running && self.pending_first_run_onboarding {
             self.pending_first_run_onboarding = false;
@@ -781,6 +791,7 @@ impl modeldive_ui::App for Studio {
         // Keep `ui.state.modal_active` truthful through `ui.finish()` so Wayland CSD compositors
         // (GNOME/Mutter on Ubuntu, Fedora, Debian, Pop!_OS) never hijack clicks on open modals.
         if self.intro.active
+            || self.film.active
             || self.onboarding.open
             || self.tour.open
             || self.ctx.update.modal_open
@@ -852,6 +863,52 @@ impl modeldive_ui::App for Studio {
                 ui.wake_in((6.0 - (ui.input.time - since)).clamp(0.1, 6.0));
             }
         }
+    }
+}
+
+impl Studio {
+    /// Play the introduction film over the whole window. It counts as seen from its first
+    /// moment, so it never comes back by itself, even when the app is closed during it.
+    pub(crate) fn play_film(&mut self) {
+        self.close_overlays();
+        self.pending_film = false;
+        self.film.play();
+        if !self.ctx.settings.film_seen {
+            self.ctx.settings.film_seen = true;
+        }
+    }
+
+    /// The film, while it covers the window: nothing behind it is drawn. True when this frame is done.
+    fn film_frame(&mut self, ui: &mut Ui, all: Rect) -> bool {
+        // It takes over as the logo starts to dissolve, so the workspace never shows between them.
+        if self.pending_film && !self.intro.is_opaque(ui.input.time) {
+            self.play_film();
+            self.ctx.settings.save_async();
+            self.saved = self.ctx.settings.clone();
+        }
+        if !self.film.active {
+            return false;
+        }
+        if !self.film.is_opaque() {
+            // It is leaving: keys and clicks meant for it do not reach the window behind.
+            let i = ui.input;
+            if i.pressed || i.right || i.down || !i.keys.is_empty() || !i.text.is_empty() || !i.shortcuts.is_empty() {
+                let quiet = modeldive_ui::Input { mouse: i.mouse, time: i.time, ..Default::default() };
+                let mut under = Ui { canvas: &mut *ui.canvas, text: &mut *ui.text, input: &quiet, theme: ui.theme, state: &mut *ui.state, blocked: ui.blocked };
+                modeldive_ui::App::frame(self, &mut under);
+                return true;
+            }
+            return false;
+        }
+        ui.state.modal_active = true;
+        self.film.draw(ui, all);
+        self.intro.draw(ui, all, false);
+        if !self.in_snapshot {
+            self.api_tick();
+            self.server_tick();
+            self.xr_tick();
+        }
+        true
     }
 }
 

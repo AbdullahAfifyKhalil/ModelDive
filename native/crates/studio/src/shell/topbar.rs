@@ -129,50 +129,7 @@ impl Studio {
         let mut exclude = vec![brand];
         // On Wayland compositors without server-side decorations (e.g. GNOME/Mutter), draw crisp
         // native-looking vector Minimize / Maximize / Close window controls at the trailing edge.
-        let rest = if ui.state.needs_csd_controls && !ui.state.fullscreen {
-            let mut cur = rest;
-            let btn_sz = 28.0;
-            let btns = [
-                (modeldive_ui::WindowAction::Close, lang::tr("Close"), true),
-                (modeldive_ui::WindowAction::ToggleMaximize, lang::tr("Maximise"), false),
-                (modeldive_ui::WindowAction::Minimize, lang::tr("Minimise"), false),
-            ];
-            for (act, tip, is_close) in btns {
-                let (slot, next_r) = ui.trail(cur, btn_sz + 4.0);
-                let br = Rect::new(if ui.state.rtl { slot.x + 4.0 } else { slot.x }, r.y + (r.h - btn_sz) * 0.5, btn_sz, btn_sz);
-                let bhov = ui.hover(br);
-                if bhov {
-                    let bg = if is_close { t.critical.with_alpha(0.18) } else { t.wash };
-                    ui.canvas.fill_round_rect(br, 6.0, bg);
-                    ui.set_cursor(Cursor::Hand);
-                    ui.tooltip(br, tip.clone());
-                }
-                let col = if bhov && is_close { t.critical } else if bhov { t.ink } else { t.muted };
-                let cx = br.x + br.w * 0.5;
-                let cy = br.y + br.h * 0.5;
-                match act {
-                    modeldive_ui::WindowAction::Close => {
-                        ui.canvas.line(cx - 4.0, cy - 4.0, cx + 4.0, cy + 4.0, 1.4, col);
-                        ui.canvas.line(cx + 4.0, cy - 4.0, cx - 4.0, cy + 4.0, 1.4, col);
-                    }
-                    modeldive_ui::WindowAction::ToggleMaximize => {
-                        ui.canvas.stroke_round_rect(Rect::new(cx - 4.5, cy - 4.5, 9.0, 9.0), 1.5, 1.3, col);
-                    }
-                    modeldive_ui::WindowAction::Minimize => {
-                        ui.canvas.line(cx - 4.5, cy + 1.0, cx + 4.5, cy + 1.0, 1.4, col);
-                    }
-                }
-                if ui.clicked(br) | ui.a11y_control(modeldive_ui::a11y::Role::Button, br, &tip, false) {
-                    ui.state.window_action = Some(act);
-                }
-                exclude.push(br);
-                cur = next_r;
-            }
-            let (_, next_r) = ui.trail(cur, 6.0);
-            next_r
-        } else {
-            rest
-        };
+        let rest = window_controls(ui, r, rest, &mut exclude);
 
         // 1. Primary CTA: `[folder] Open…` (softened to secondary while on Home so the Hero card owns the sole primary CTA).
         let open_label = lang::tr("Open…");
@@ -887,6 +844,55 @@ pub fn chip_label<'a>(kind: crate::ModelKind, guess: &'a str, family: &'static m
     } else {
         guess
     }
+}
+
+/// Minimise, maximise and close at the trailing edge of `rest`, where the desktop draws none
+/// (Wayland without decorations). Returns the space left; the buttons join `exclude`.
+pub(crate) fn window_controls(ui: &mut Ui, r: Rect, rest: Rect, exclude: &mut Vec<Rect>) -> Rect {
+    if !ui.state.needs_csd_controls || ui.state.fullscreen {
+        return rest;
+    }
+    let t = ui.theme.clone();
+    let mut cur = rest;
+    let btn_sz = 28.0;
+    let btns = [
+        (modeldive_ui::WindowAction::Close, lang::tr("Close"), true),
+        (modeldive_ui::WindowAction::ToggleMaximize, lang::tr("Maximise"), false),
+        (modeldive_ui::WindowAction::Minimize, lang::tr("Minimise"), false),
+    ];
+    for (act, tip, is_close) in btns {
+        let (slot, next_r) = ui.trail(cur, btn_sz + 4.0);
+        let br = Rect::new(if ui.state.rtl { slot.x + 4.0 } else { slot.x }, r.y + (r.h - btn_sz) * 0.5, btn_sz, btn_sz);
+        let bhov = ui.hover(br);
+        if bhov {
+            let bg = if is_close { t.critical.with_alpha(0.18) } else { t.wash };
+            ui.canvas.fill_round_rect(br, 6.0, bg);
+            ui.set_cursor(Cursor::Hand);
+            ui.tooltip(br, tip.clone());
+        }
+        let col = if bhov && is_close { t.critical } else if bhov { t.ink } else { t.muted };
+        let cx = br.x + br.w * 0.5;
+        let cy = br.y + br.h * 0.5;
+        match act {
+            modeldive_ui::WindowAction::Close => {
+                ui.canvas.line(cx - 4.0, cy - 4.0, cx + 4.0, cy + 4.0, 1.4, col);
+                ui.canvas.line(cx + 4.0, cy - 4.0, cx - 4.0, cy + 4.0, 1.4, col);
+            }
+            modeldive_ui::WindowAction::ToggleMaximize => {
+                ui.canvas.stroke_round_rect(Rect::new(cx - 4.5, cy - 4.5, 9.0, 9.0), 1.5, 1.3, col);
+            }
+            modeldive_ui::WindowAction::Minimize => {
+                ui.canvas.line(cx - 4.5, cy + 1.0, cx + 4.5, cy + 1.0, 1.4, col);
+            }
+        }
+        if ui.clicked(br) | ui.a11y_control(modeldive_ui::a11y::Role::Button, br, &tip, false) {
+            ui.state.window_action = Some(act);
+        }
+        exclude.push(br);
+        cur = next_r;
+    }
+    let (_, next_r) = ui.trail(cur, 6.0);
+    next_r
 }
 
 #[cfg(test)]

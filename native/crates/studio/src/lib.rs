@@ -126,6 +126,9 @@ pub struct Studio {
     pending_first_run_tour: bool,
     /// Branded animated launch intro (SVG-drawn ModelDive logo + "an [Afify] application" footer).
     pub intro: shell::intro::Intro,
+    /// The introduction film, and whether it comes after the logo of this launch.
+    pub film: shell::film::Film,
+    pending_film: bool,
     /// Incremental workspace warm-up cursor stepped once per frame while `intro.is_opaque()` so
     /// the dissolve into Welcome hits warm CoreText & icon caches with zero frame drop.
     intro_warm_step: u8,
@@ -201,7 +204,7 @@ impl Studio {
         }
         let mut sidebar_state = shell::sidebar::SidebarState::default();
         sidebar_state.focus = initial_focus;
-        let studio = Studio { ctx, section: 0, views: views::all(), api: Some(catalog::owner::Owner::new()), headless: false, in_snapshot: false, snapshot_dark: None, forced_dark: None, server: None, server_error: None, api_token: None, view_origin: Default::default(), sidebar_scroll: modeldive_ui::id("sidebar"), assistant: assistant::Assistant::default(), saved, settings_dirty_at: None, saved_ws: workspace::Workspace::default(), ws_dirty_at: None, history, undo: undo_mgr, history_dirty_at: None, text_field_focused: false, suppress_undo_capture: false, sidebar_state, palette: Default::default(), jobs_open: false, topbar_overflow: false, results: Default::default(), hub: Default::default(), kaggle: Default::default(), tour: Default::default(), onboarding: Default::default(), pending_first_run_onboarding: false, pending_first_run_tour: false, intro: Default::default(), intro_warm_step: 0, port: Default::default(), welcome_zoo_stream: None, welcome_zoo: Vec::new(), welcome_zoo_started: false, showing_welcome, split_view: None, split_ratio: 0.50, split_dragging: false, split_dd_cache: None, workflow: Default::default(), report_job: None, close_warned_at: None, rec_inline: Default::default(), xr: None };
+        let studio = Studio { ctx, section: 0, views: views::all(), api: Some(catalog::owner::Owner::new()), headless: false, in_snapshot: false, snapshot_dark: None, forced_dark: None, server: None, server_error: None, api_token: None, view_origin: Default::default(), sidebar_scroll: modeldive_ui::id("sidebar"), assistant: assistant::Assistant::default(), saved, settings_dirty_at: None, saved_ws: workspace::Workspace::default(), ws_dirty_at: None, history, undo: undo_mgr, history_dirty_at: None, text_field_focused: false, suppress_undo_capture: false, sidebar_state, palette: Default::default(), jobs_open: false, topbar_overflow: false, results: Default::default(), hub: Default::default(), kaggle: Default::default(), tour: Default::default(), onboarding: Default::default(), pending_first_run_onboarding: false, pending_first_run_tour: false, intro: Default::default(), film: Default::default(), pending_film: false, intro_warm_step: 0, port: Default::default(), welcome_zoo_stream: None, welcome_zoo: Vec::new(), welcome_zoo_started: false, showing_welcome, split_view: None, split_ratio: 0.50, split_dragging: false, split_dd_cache: None, workflow: Default::default(), report_job: None, close_warned_at: None, rec_inline: Default::default(), xr: None };
         // MODELDIVE_HUB=words|owner/name: open the Hugging Face browser (snapshots and flows).
         let mut studio = studio;
         studio.ctx.api = studio.api_handle();
@@ -222,6 +225,10 @@ impl Studio {
             } else if !tab.is_empty() && tab != "0" {
                 studio.port.show(shell::port::Tab::Import);
             }
+        }
+        // MODELDIVE_FILM_AT=seconds: the introduction film, held at one moment.
+        if let Some(at) = std::env::var("MODELDIVE_FILM_AT").ok().and_then(|s| s.parse::<f32>().ok()) {
+            studio.film.freeze_at(at);
         }
         // MODELDIVE_INTRO=1 (and optional MODELDIVE_INTRO_AT=0.0..1.0): preview the launch intro.
         if std::env::var("MODELDIVE_INTRO").as_deref() == Ok("1") {
@@ -300,6 +307,11 @@ impl Studio {
             if !self.ctx.settings.onboarding_done && !self.onboarding.open && !self.tour.open && !onboarding_disabled {
                 if self.intro.active {
                     self.pending_first_run_onboarding = true;
+                    // The film stands between the logo and the setup, once.
+                    if !self.ctx.settings.film_seen && std::env::var("MODELDIVE_FILM").as_deref() != Ok("0") {
+                        self.pending_film = true;
+                        self.film.prepare();
+                    }
                 } else {
                     self.open_onboarding();
                 }

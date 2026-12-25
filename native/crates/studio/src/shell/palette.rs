@@ -97,6 +97,7 @@ pub enum Command {
     Import,
     Export,
     ReplayIntro,
+    Film,
 }
 
 impl Studio {
@@ -179,6 +180,7 @@ impl Studio {
         out.push((Command::Export, format!("⇅ {}", tr(mark("Export…"))), shortcuts("⇧⌘E")));
         out.push((Command::Tour, format!("▶ {}", tr(mark("Take the app tour"))), tr(mark("Tour"))));
         out.push((Command::ReplayIntro, format!("✦ {}", tr(mark("Replay launch intro"))), "ModelDive".into()));
+        out.push((Command::Film, format!("▶ {}", tr(mark("Watch the introduction film"))), "ModelDive".into()));
         if self.history.can_back() {
             out.push((Command::Back, tr(mark("Back")), shortcuts("⌘[")));
         }
@@ -231,6 +233,7 @@ impl Studio {
                     Command::Import => "Import bundle settings notes sessions recipes model dataset bio",
                     Command::Export => "Export bundle settings notes sessions recipes report summary html json",
                     Command::ReplayIntro => "Replay launch intro splash logo animation afify",
+                    Command::Film => "Watch the introduction film intro video movie what can I do overview",
                     Command::Undo => "Undo revert previous edit action",
                     Command::Redo => "Redo reapply edit action",
                     Command::History => "History visited views timeline actions log back forward",
@@ -251,7 +254,8 @@ impl Studio {
                     | Command::OpenUpdate
                     | Command::Import
                     | Command::Export
-                    | Command::ReplayIntro => 1,
+                    | Command::ReplayIntro
+                    | Command::Film => 1,
                     Command::Back | Command::Forward | Command::Undo | Command::Redo | Command::History => 2,
                     Command::Act(_, _) => 3,
                     Command::Plugin(_, _) => 4,
@@ -325,6 +329,7 @@ impl Studio {
                 self.close_overlays();
                 self.intro.play();
             }
+            Command::Film => self.play_film(),
         }
     }
 

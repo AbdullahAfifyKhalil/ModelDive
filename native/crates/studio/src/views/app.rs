@@ -964,6 +964,8 @@ impl View for About {
             let tour_lbl = format!("▶ {}", tr("Take the app tour"));
             let setup_lbl = tr("Personalise workspace");
             let intro_lbl = format!("✦ {}", tr("Replay intro"));
+            let film_lbl = format!("▶ {}", tr("Watch the film"));
+            let film_w = ui.button_width(&film_lbl).max(118.0);
             let imp_lbl = format!("↓ {}", tr("Import"));
             let exp_lbl = format!("↑ {}", tr("Export"));
             let tour_w = ui.button_width(&tour_lbl).max(148.0);
@@ -992,9 +994,13 @@ impl View for About {
                 }
                 y += 40.0;
             }
-            let sub_w = intro_w + imp_w + exp_w + gap * 2.0;
+            let sub_w = film_w + intro_w + imp_w + exp_w + gap * 3.0;
             if sub_w <= w {
                 let sx = x + (w - sub_w) * 0.5;
+                if ui.button(Rect::new(sx, y, film_w, 32.0), &film_lbl, ButtonKind::Ghost) {
+                    crate::shell::film::request_play();
+                }
+                let sx = sx + film_w + gap;
                 if ui.button(Rect::new(sx, y, intro_w, 32.0), &intro_lbl, ButtonKind::Ghost) {
                     crate::shell::intro::request_play();
                 }
@@ -1006,7 +1012,11 @@ impl View for About {
                 }
                 y += 48.0;
             } else {
-                if ui.button(Rect::new(x + (w - intro_w) * 0.5, y, intro_w, 32.0), &intro_lbl, ButtonKind::Ghost) {
+                let fx = x + (w - film_w - gap - intro_w) * 0.5;
+                if ui.button(Rect::new(fx, y, film_w, 32.0), &film_lbl, ButtonKind::Ghost) {
+                    crate::shell::film::request_play();
+                }
+                if ui.button(Rect::new(fx + film_w + gap, y, intro_w, 32.0), &intro_lbl, ButtonKind::Ghost) {
                     crate::shell::intro::request_play();
                 }
                 y += 40.0;

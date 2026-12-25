@@ -215,6 +215,10 @@ pub fn install() {
         let default = std::panic::take_hook();
         std::panic::set_hook(Box::new(move |info| {
             let message = info.payload().downcast_ref::<&str>().map(|s| s.to_string()).or_else(|| info.payload().downcast_ref::<String>().cloned()).unwrap_or_else(|| "(no message)".into());
+            // `modeldive … | head`: the reader of a command's output went away. Not a crash.
+            if message.starts_with("failed printing to std") {
+                return;
+            }
             let location = info.location().map(|l| format!("{}:{}:{}", l.file(), l.line(), l.column())).unwrap_or_default();
             let thread = std::thread::current().name().unwrap_or("unnamed").to_string();
             let bt = std::backtrace::Backtrace::force_capture().to_string();

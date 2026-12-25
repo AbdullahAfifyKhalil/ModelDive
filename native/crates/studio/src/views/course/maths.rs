@@ -128,7 +128,7 @@ pub const FOUNDATIONS: &[Lesson] = &[
         (r"y = \sin t + \frac{\sin 3 t}{3}", || vec![("t", 1.0), ("y", 1f32.sin() + 3f32.sin() / 3.0)])),
     f("rounding", mark("Rounding"),
         &[mark("A ruler has marks. A number in between must move to the nearest one."), mark("More bits, more marks, smaller moves."), mark("Each move is a small error. Over billions of weights most of them cancel out.")],
-        m::round, mark("Give the ruler more bits."), [2.0, 0.0, 0.0, 0.0], "Encode", true,
+        m::round, mark("Give the ruler more bits."), [2.0, 0.0, 0.0, 0.0], "Convert", true,
         (r"e = x - s \cdot r", || vec![("x", 0.73), ("s", 0.125), ("r", 6.0), ("e", -0.02)])),
     f("graphs", mark("Dots and links"),
         &[mark("A graph is a set of dots and the links between them."), mark("As a table: a mark where two dots are linked."), mark("Friends, roads and molecules are graphs. A path goes from link to link.")],

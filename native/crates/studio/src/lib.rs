@@ -25,6 +25,7 @@ pub mod crash;
 pub mod components;
 pub mod demo_model;
 pub mod design;
+pub mod foundations;
 pub mod glossary;
 pub mod glossary_forms;
 pub mod icon;

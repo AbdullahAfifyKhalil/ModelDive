@@ -389,8 +389,13 @@ pub enum WindowAction {
     ToggleMaximize,
 }
 
+/// Draws the icon that suits a card's title; false when there is none.
+pub type PanelIcon = fn(&mut Ui, &str, Rect) -> bool;
+
 #[derive(Default)]
 pub struct UiState {
+    /// Icons beside the titles of `Ui::panel`.
+    pub panel_icon: Option<PanelIcon>,
     pub active: Option<u64>,
     pub focus: Option<u64>,
     /// Focus recorded before the frame started (`Some(prev)`), so programmatic focus assigned
@@ -969,7 +974,18 @@ impl<'a> Ui<'a> {
             self.canvas.stroke_round_rect(r, t.radius, 1.0, t.border);
         }
         let (head, body) = r.take_top(36.0);
-        self.label(head.pad(14.0, 2.0, 14.0, 0.0), title, 13.5, Font::Bold, t.ink);
+        let mut lead = 14.0;
+        if let Some(icon) = self.state.panel_icon {
+            // Only where the whole title still fits beside it.
+            if !title.is_empty() && self.text_width(title, 13.5, Font::Bold) + 30.0 <= head.w - 28.0 {
+                let b = self.at(head, 12.0, 22.0, head.y + 8.0, 22.0);
+                if icon(self, title, b) {
+                    lead = 42.0;
+                }
+            }
+        }
+        let line = self.at(head, lead, (head.w - lead - 14.0).max(0.0), head.y + 2.0, head.h - 2.0);
+        self.label(line, title, 13.5, Font::Bold, t.ink);
         body.pad(14.0, 2.0, 14.0, 12.0)
     }
 

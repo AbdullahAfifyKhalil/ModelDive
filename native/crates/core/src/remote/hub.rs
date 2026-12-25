@@ -304,13 +304,20 @@ pub fn hits_from(j: &Json) -> Vec<Hit> {
 pub fn is_small_file(f: &RepoFile) -> bool {
     let p = f.path.to_lowercase();
     let name = p.rsplit('/').next().unwrap_or(&p);
-    let kind = name.ends_with(".json") || name.ends_with(".txt") || name.ends_with(".md") || name.ends_with(".model") || name.ends_with(".tiktoken") || name.ends_with(".yaml") || name.ends_with(".yml") || name == "merges.txt" || name.ends_with(".jinja");
+    let kind = name.ends_with(".json") || name.ends_with(".txt") || name.ends_with(".md") || name.ends_with(".model") || name.ends_with(".spm") || name.ends_with(".tiktoken") || name.ends_with(".yaml") || name.ends_with(".yml") || name == "merges.txt" || name.ends_with(".jinja");
     kind && f.size <= 40 << 20 && !name.starts_with('.')
 }
 
 pub fn is_weights(path: &str) -> bool {
     let p = path.to_lowercase();
     [".safetensors", ".gguf", ".onnx", ".onnx_data", ".onnx.data", ".bin", ".pt", ".pth", ".ckpt", ".npz", ".msgpack", ".h5", ".data", ".pb", ".tflite", ".mlmodel"].iter().any(|e| p.ends_with(e))
+}
+
+/// A classical model's file (scikit-learn, XGBoost, LightGBM, CatBoost, PMML). These are read
+/// whole, so opening a repository fetches them with the configuration instead of streaming.
+fn is_classic(f: &RepoFile) -> bool {
+    let p = f.path.to_lowercase();
+    !p.starts_with('.') && f.size > 0 && f.size <= 64 << 20 && [".pkl", ".pickle", ".joblib", ".sav", ".ubj", ".cbm", ".pmml"].iter().any(|e| p.ends_with(e))
 }
 
 /// The quantisation label in a GGUF file name ("Q4_K_M", "IQ2_XS", "F16"…).
@@ -380,6 +387,10 @@ pub fn default_variant(variants: &[(String, Vec<String>, u64)]) -> Option<usize>
 pub fn choose_files(info: &RepoInfo, gguf: Option<usize>) -> Vec<String> {
     let mut out: Vec<String> = info.files.iter().filter(|f| is_small_file(f)).map(|f| f.path.clone()).collect();
     let weights: Vec<&RepoFile> = info.files.iter().filter(|f| is_weights(&f.path)).collect();
+    if weights.is_empty() {
+        out.extend(info.files.iter().filter(|f| is_classic(f)).map(|f| f.path.clone()));
+        return out;
+    }
     let variants = gguf_variants(info);
     if !variants.is_empty() {
         if let Some(v) = gguf.or_else(|| default_variant(&variants)).and_then(|i| variants.get(i)) {
@@ -489,7 +500,7 @@ pub fn materialize(info: &RepoInfo, chosen: &[String], progress: &dyn Fn(f32, &s
         if !valid_path(&f.path) {
             continue;
         }
-        if is_weights(&f.path) || !is_small_file(f) {
+        if is_weights(&f.path) || !is_small_file(f) && !is_classic(f) {
             entries.push((f.path.clone(), resolve_url(&info.id, rev, &f.path), f.size, f.etag.clone()));
         } else {
             small.push(f);
@@ -732,6 +743,11 @@ mod tests {
         let i = info(&[("config.json", 700), ("model-00001-of-00002.safetensors", 9), ("model-00002-of-00002.safetensors", 9), ("model.safetensors.index.json", 50), ("pytorch_model.bin", 18), ("tokenizer.json", 7000), ("onnx/model.onnx", 5), ("README.md", 10), (".gitattributes", 1)]);
         let c = choose_files(&i, None);
         assert_eq!(c, vec!["README.md", "config.json", "model-00001-of-00002.safetensors", "model-00002-of-00002.safetensors", "model.safetensors.index.json", "tokenizer.json"]);
+        // Marian keeps its two tokenizers in .spm files; table models are pickles read whole.
+        let m = info(&[("config.json", 1), ("pytorch_model.bin", 300), ("source.spm", 8), ("target.spm", 9), ("tf_model.h5", 300)]);
+        assert_eq!(choose_files(&m, None), vec!["config.json", "pytorch_model.bin", "source.spm", "target.spm"]);
+        let t = info(&[("config.json", 1), ("model.pkl", 30), ("train.py", 9)]);
+        assert_eq!(choose_files(&t, None), vec!["config.json", "model.pkl"]);
         let g = info(&[("m-Q8_0.gguf", 800), ("m-Q4_K_M.gguf", 400), ("m-Q2_K.gguf", 200), ("README.md", 1)]);
         let v = gguf_variants(&g);
         assert_eq!(v.iter().map(|v| v.0.as_str()).collect::<Vec<_>>(), vec!["Q2_K", "Q4_K_M", "Q8_0"]);

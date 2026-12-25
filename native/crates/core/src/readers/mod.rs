@@ -254,6 +254,11 @@ fn head_bytes(path: &Path, n: u64) -> Vec<u8> {
         let mut buf = vec![0u8; m.len().min(n) as usize];
         return if m.read_at(0, &mut buf).is_ok() { buf } else { Vec::new() };
     }
+    // A placeholder's bytes are on the server; on disk it is all zeros.
+    if let Some(m) = crate::remote::lookup(path) {
+        let mut buf = vec![0u8; m.size.min(n) as usize];
+        return if m.try_read_at(0, &mut buf).is_ok() { buf } else { Vec::new() };
+    }
     let mut buf = Vec::new();
     if let Ok(f) = std::fs::File::open(path) {
         let _ = f.take(n).read_to_end(&mut buf);
@@ -289,7 +294,9 @@ pub fn file_format(path: &Path) -> Option<&'static str> {
     if by_extension.is_some() {
         return by_extension;
     }
-    match identify(&head_bytes(path, 4096), &crate::source::display_name(path)) {
+    // Inside an opened repository the display name is the repository's, without an extension.
+    let name = if path.starts_with(crate::remote::root()) { path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default() } else { crate::source::display_name(path) };
+    match identify(&head_bytes(path, 4096), &name) {
         Identified::Known(id) => Some(id),
         _ => None,
     }

@@ -364,6 +364,16 @@ pub const fn mark(english: &'static str) -> &'static str {
     english
 }
 
+/// The English text behind a text shown in the active language, if it is one of the app's own.
+pub fn english_of(shown: &str) -> Option<Cow<'_, str>> {
+    static BACK: [OnceLock<HashMap<&'static str, &'static str>>; 25] = [const { OnceLock::new() }; 25];
+    let idx = LANG_IDX.load(Ordering::Acquire);
+    match table_for(idx) {
+        None => Some(Cow::Borrowed(shown)),
+        Some(t) => BACK[idx].get_or_init(|| t.iter().map(|(k, v)| (v.as_str(), k.as_str())).collect()).get(shown).map(|e| Cow::Borrowed(*e)),
+    }
+}
+
 /// Zero-allocation dynamic lookup in the active language.
 #[inline]
 pub fn tr_dyn_cow<'a>(english: &'a str) -> Cow<'a, str> {

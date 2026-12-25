@@ -98,7 +98,9 @@ fn loopback_hub_end_to_end() {
     set_root(&dir);
     let weights = sample_safetensors();
     let config = br#"{"model_type":"gpt2","architectures":["GPT2LMHeadModel"]}"#.to_vec();
-    let port = serve(Served { files: vec![("config.json".into(), config), ("model.safetensors".into(), weights.clone())], gated: false });
+    // PyTorch's layout before 1.6: a raw pickle, told apart by its first bytes only.
+    let old = [&[0x80, 2, 0x8a, 10, 0x6c, 0xfc, 0x9c, 0x46, 0xf9, 0x20, 0x6a, 0xa8, 0x50, 0x19, 0x2e, 0x80, 2][..], &[0u8; 80]].concat();
+    let port = serve(Served { files: vec![("config.json".into(), config), ("model.safetensors".into(), weights.clone()), ("old.bin".into(), old)], gated: false });
     std::env::set_var("MODELDIVE_HUB_ENDPOINT", format!("http://127.0.0.1:{port}"));
 
     let info = hub::repo_info("t/m", "main").expect("info");
@@ -107,6 +109,11 @@ fn loopback_hub_end_to_end() {
     let chosen = hub::choose_files(&info, None);
     assert_eq!(chosen, vec!["config.json", "model.safetensors"]);
     let path = hub::materialize(&info, &chosen, &|_, _| {}).expect("materialize");
+    // The type of a placeholder comes from the server's bytes, not from the empty file on disk.
+    let alone = hub::materialize(&info, &["old.bin".into()], &|_, _| {}).expect("materialize");
+    assert_eq!(crate::readers::file_format(&alone.join("old.bin")), Some("pytorch"));
+    let path = hub::materialize(&info, &chosen, &|_, _| {}).expect("materialize");
+    let _ = std::fs::remove_file(path.join("old.bin"));
     reset_stats(weights.len() as u64);
     let source = crate::open(&path).expect("open");
     assert_eq!(source.tensors().len(), 2);

@@ -8,6 +8,10 @@
 //! LogisticRegression, LinearSVC -> LinearClassifier; SVC/SVR -> SVM*; decision trees, random
 //! forests, extra trees, gradient boosting, histogram gradient boosting -> TreeEnsemble*;
 //! KMeans -> distances + ArgMin; Pipeline and ColumnTransformer -> the chain / Gather + Concat.
+//! Everything else that predicts is in `sklearn/more.rs`.
+
+mod more;
+mod parts;
 
 use std::path::Path;
 
@@ -59,6 +63,10 @@ struct G {
     depth: usize,
     /// Every tree ensemble, merged for the Overview / Live summaries.
     trees: Option<Trees>,
+    /// Labels as class positions 0, 1, 2, … (members of an ensemble).
+    plain: bool,
+    /// Scores before the last transform: a model's `decision_function`.
+    raw: bool,
 }
 
 /// What a lowered step produces.
@@ -103,8 +111,13 @@ impl G {
 }
 
 /// Class labels: ints or strings.
-fn class_attrs(est: &Value, attrs: &mut Json) -> usize {
+fn class_attrs(est: &Value, attrs: &mut Json, plain: bool) -> usize {
     let Some(c) = arr(est, "classes_") else { return 0 };
+    if plain {
+        let n = c.values.len().max(c.objects.len());
+        attrs.insert("classlabels_int64s", (0..n as i64).collect::<Vec<_>>());
+        return n;
+    }
     if !c.objects.is_empty() {
         let labels: Vec<String> = c.objects.iter().map(|o| o.as_str().map(str::to_string).or_else(|| npickle::number(o).map(|v| v.to_string())).unwrap_or_default()).collect();
         let n = labels.len();
@@ -120,12 +133,12 @@ fn class_attrs(est: &Value, attrs: &mut Json) -> usize {
 pub fn open(path: &Path) -> Result<MemorySource> {
     let bytes = decompress(read_file(path)?)?;
     let root = pickle::load(&bytes).map_err(|e| Error::new(format!("not a readable pickle: {e}")))?;
-    let mut g = G { nodes: Vec::new(), count: 0, source: MemorySource::new(path, "sklearn"), depth: 0, trees: None };
+    let mut g = G { nodes: Vec::new(), count: 0, source: MemorySource::new(path, "sklearn"), depth: 0, trees: None, plain: false, raw: false };
     let top = class(&root);
     if !top.starts_with("sklearn.") {
         bail!("This pickle holds a {} object, not a scikit-learn estimator", if top.is_empty() { "plain Python".into() } else { top });
     }
-    let features = num(&root, "n_features_in_").map(|v| v as usize).or_else(|| first_step_features(&root)).unwrap_or(0);
+    let features = num(&root, "n_features_in_").map(|v| v as usize).or_else(|| first_step_features(&root, 0)).unwrap_or(0);
     g.source.metadata = obj! {
         "estimator" => top.clone(),
         "sklearn_version" => text(&root, "_sklearn_version").unwrap_or_default(),
@@ -233,9 +246,25 @@ fn feature_names_in(v: &Value) -> Option<Vec<String>> {
     of(v).or_else(|| pipeline_steps(v)?.iter().find_map(|(_, e)| of(e)))
 }
 
-fn first_step_features(v: &Value) -> Option<usize> {
-    let steps = pipeline_steps(v)?;
-    steps.iter().find_map(|(_, e)| num(e, "n_features_in_").map(|n| n as usize))
+/// Wrappers do not always store their input width: ask the first fitted estimator inside.
+fn first_step_features(v: &Value, depth: usize) -> Option<usize> {
+    if depth > 12 {
+        return None;
+    }
+    let of = |e: &Value| num(e, "n_features_in_").map(|n| n as usize).or_else(|| first_step_features(e, depth + 1));
+    if let Some(steps) = pipeline_steps(v) {
+        return steps.iter().find_map(|(_, e)| of(e));
+    }
+    for key in ["best_estimator_", "estimator_", "regressor_", "estimator"] {
+        if let Some(n) = lookup(v, key).filter(|e| !matches!(e, Value::None)).and_then(|e| of(&e)) {
+            return Some(n);
+        }
+    }
+    let list = |key: &str| lookup(v, key).and_then(|e| e.items());
+    if let Some(n) = list("estimators_").and_then(|e| e.iter().find_map(&of)) {
+        return Some(n);
+    }
+    list("transformer_list").and_then(|l| l.iter().filter_map(|p| p.items()?.get(1).cloned()).find_map(|e| of(&e)))
 }
 
 /// Lower an estimator reading `x` (width `features`).
@@ -417,7 +446,7 @@ fn lower_inner(g: &mut G, est: &Value, x: &str, features: usize, prefix: &str) -
             g.node("Normalizer", &[x], &[&out], obj! { "norm" => norm }, true);
             Ok(Out { names: vec![out], width: features })
         }
-        "PCA" | "TruncatedSVD" => {
+        "PCA" | "IncrementalPCA" | "TruncatedSVD" => {
             let comps = need(arr(est, "components_"), "components_")?;
             let k = comps.shape.first().copied().unwrap_or(0);
             if k == 0 || comps.values.len() != k * features {
@@ -446,7 +475,8 @@ fn lower_inner(g: &mut G, est: &Value, x: &str, features: usize, prefix: &str) -
             }
             Ok(Out { names: vec![cur], width: k })
         }
-        "LinearRegression" | "Ridge" | "Lasso" | "ElasticNet" | "LinearSVR" | "SGDRegressor" | "BayesianRidge" | "ARDRegression" | "HuberRegressor" | "Lars" | "LassoLars" | "RidgeCV" | "LassoCV" | "ElasticNetCV" => {
+        "LinearRegression" | "Ridge" | "Lasso" | "ElasticNet" | "LinearSVR" | "SGDRegressor" | "BayesianRidge" | "ARDRegression" | "HuberRegressor" | "Lars" | "LassoLars" | "RidgeCV" | "LassoCV" | "ElasticNetCV" | "LarsCV" | "LassoLarsCV" | "LassoLarsIC" | "MultiTaskLasso" | "MultiTaskLassoCV" | "MultiTaskElasticNet" | "MultiTaskElasticNetCV"
+        | "OrthogonalMatchingPursuit" | "OrthogonalMatchingPursuitCV" | "PassiveAggressiveRegressor" | "QuantileRegressor" | "TheilSenRegressor" => {
             let coef = need(arr(est, "coef_"), "coef_")?;
             let targets = (coef.values.len() / features.max(1)).max(1);
             if coef.values.len() != targets * features {
@@ -458,7 +488,7 @@ fn lower_inner(g: &mut G, est: &Value, x: &str, features: usize, prefix: &str) -
             g.node("LinearRegressor", &[x], &[&out], obj! { "coefficients" => f32s(&coef.values), "intercepts" => f32s(&icp), "targets" => targets }, true);
             Ok(Out { names: vec![out], width: targets })
         }
-        "LogisticRegression" | "LogisticRegressionCV" | "LinearSVC" | "SGDClassifier" | "RidgeClassifier" | "Perceptron" => {
+        "LogisticRegression" | "LogisticRegressionCV" | "LinearSVC" | "SGDClassifier" | "RidgeClassifier" | "RidgeClassifierCV" | "Perceptron" | "PassiveAggressiveClassifier" | "LinearDiscriminantAnalysis" => {
             let coef = need(arr(est, "coef_"), "coef_")?;
             let rows = coef.values.len() / features.max(1);
             if rows == 0 || rows * features != coef.values.len() {
@@ -467,8 +497,8 @@ fn lower_inner(g: &mut G, est: &Value, x: &str, features: usize, prefix: &str) -
             g.publish(prefix, "coef_", &coef);
             let icp: Vec<f64> = arr(est, "intercept_").map(|a| a.values).filter(|v| v.len() == rows).unwrap_or_else(|| vec![0.0; rows]);
             let mut attrs = Json::object();
-            let classes = class_attrs(est, &mut attrs);
-            let logistic = name.starts_with("LogisticRegression");
+            let classes = class_attrs(est, &mut attrs, g.plain);
+            let logistic = name.starts_with("LogisticRegression") || name == "LinearDiscriminantAnalysis";
             if logistic && text(est, "multi_class").as_deref() == Some("ovr") && rows > 1 {
                 // One-vs-rest: a sigmoid per class, normalised to sum to one (predict_proba).
                 attrs.insert("coefficients", f32s(&coef.values));
@@ -528,8 +558,15 @@ fn lower_inner(g: &mut G, est: &Value, x: &str, features: usize, prefix: &str) -
             }
             let per = arr(est, "_n_support").or_else(|| arr(est, "n_support_")).map(|a| a.values).unwrap_or_default();
             attrs.insert("vectors_per_class", per.iter().map(|&v| v as i64).collect::<Vec<_>>());
-            let classes = class_attrs(est, &mut attrs);
+            let classes = class_attrs(est, &mut attrs, g.plain);
             let (label, scores) = (g.temp(&p("label")), g.temp(&p("scores")));
+            if g.raw {
+                let d = g.temp(&p("libsvm_scores"));
+                g.node("SVMClassifier", &[x], &[&label, &scores, &d], attrs, true);
+                let out = g.temp(&p("decision"));
+                g.node("Neg", &[&d], &[&out], Json::object(), false);
+                return Ok(Out { names: vec![out], width: classes * classes.saturating_sub(1) / 2 });
+            }
             // probability=True: libsvm's Platt parameters, one pair per class pair.
             let pa = arr(est, "_probA").or_else(|| arr(est, "probA_")).map(|a| a.values).unwrap_or_default();
             let pb = arr(est, "_probB").or_else(|| arr(est, "probB_")).map(|a| a.values).unwrap_or_default();
@@ -544,8 +581,15 @@ fn lower_inner(g: &mut G, est: &Value, x: &str, features: usize, prefix: &str) -
                 let raw = g.temp(&p("libsvm_scores"));
                 g.node("SVMClassifier", &[x], &[&label, &raw], attrs, true);
                 g.node("Neg", &[&raw], &[&scores], Json::object(), false);
-            } else {
+            } else if text(est, "decision_function_shape").as_deref() == Some("ovo") {
                 g.node("SVMClassifier", &[x], &[&label, &scores], attrs, true);
+            } else {
+                // decision_function: one score per class from the pairs' votes and confidences.
+                let (pairs, d) = (g.temp(&p("pairs")), g.temp(&p("libsvm_scores")));
+                g.node("SVMClassifier", &[x], &[&label, &pairs, &d], attrs, true);
+                let flipped = g.temp(&p("decision"));
+                g.node("Neg", &[&d], &[&flipped], Json::object(), false);
+                return Ok(Out { names: vec![label, more::pair_scores(g, &flipped, classes)], width: classes });
             }
             Ok(Out { names: vec![label, scores], width: classes })
         }
@@ -587,7 +631,12 @@ fn lower_inner(g: &mut G, est: &Value, x: &str, features: usize, prefix: &str) -
                     if k == 1 && prior.len() == 2 {
                         vec![(prior[1] / prior[0]).ln()]
                     } else {
-                        prior.iter().map(|p| p.max(f64::MIN_POSITIVE).ln()).collect()
+                        {
+                        // The multinomial link: log priors around their mean.
+                        let l: Vec<f64> = prior.iter().map(|p| p.max(f64::MIN_POSITIVE).ln()).collect();
+                        let mean = l.iter().sum::<f64>() / l.len().max(1) as f64;
+                        l.iter().map(|v| v - mean).collect()
+                    }
                     }
                 }
                 Some("DummyRegressor") => init.as_ref().and_then(|i| arr(i, "constant_")).map(|a| a.values).unwrap_or_default(),
@@ -595,6 +644,9 @@ fn lower_inner(g: &mut G, est: &Value, x: &str, features: usize, prefix: &str) -
                 Some(other) => bail!("GradientBoosting init estimator {other} is not supported"),
                 None => vec![0.0; k],
             };
+            if g.raw {
+                return finish_trees(g, est, x, t, false, k, "NONE", base, prefix);
+            }
             let how = if !classifier { "NONE" } else if k == 1 { "LOGISTIC" } else { "SOFTMAX" };
             let classes = if classifier { if k == 1 { 2 } else { k } } else { 1 };
             finish_trees(g, est, x, t, classifier, classes, how, base, prefix)
@@ -621,10 +673,19 @@ fn lower_inner(g: &mut G, est: &Value, x: &str, features: usize, prefix: &str) -
                 }
             }
             let base = arr(est, "_baseline_prediction").map(|a| a.values).or_else(|| num(est, "_baseline_prediction").map(|v| vec![v])).unwrap_or_else(|| vec![0.0; k]);
+            if g.raw {
+                return finish_trees(g, est, x, t, false, k, "NONE", base, prefix);
+            }
             let how = if !classifier { "NONE" } else if k == 1 { "LOGISTIC" } else { "SOFTMAX" };
             let classes = if classifier { if k == 1 { 2 } else { k } } else { 1 };
             if !classifier {
                 let loss = lookup(est, "_loss").map(|l| short(&l)).unwrap_or_default();
+                if loss.contains("Poisson") || loss.contains("Gamma") {
+                    let raw = finish_trees(g, est, x, t, false, 1, "NONE", base, prefix)?.names.remove(0);
+                    let out = g.temp(&p("variable"));
+                    g.node("Exp", &[&raw], &[&out], Json::object(), false);
+                    return Ok(Out { names: vec![out], width: 1 });
+                }
                 if !loss.is_empty() && !loss.contains("Squared") && !loss.contains("Absolute") && !loss.contains("Quantile") {
                     bail!("HistGradientBoostingRegressor with loss {loss} needs a link function that is not lowered yet");
                 }
@@ -653,7 +714,7 @@ fn lower_inner(g: &mut G, est: &Value, x: &str, features: usize, prefix: &str) -
             Ok(Out { names: vec![label, dist], width: k })
         }
         "" => bail!("not an estimator object"),
-        other => bail!("{other} is not lowered yet"),
+        _ => more::lower_more(g, est, x, features, prefix),
     }
 }
 
@@ -772,7 +833,7 @@ fn finish_trees(g: &mut G, est: &Value, x: &str, t: Trees, classifier: bool, cla
         attrs.insert("base_values", f32s(&base));
     }
     let out = if classifier {
-        let n = class_attrs(est, &mut attrs);
+        let n = class_attrs(est, &mut attrs, g.plain);
         if n == 0 {
             attrs.insert("classlabels_int64s", (0..classes as i64).collect::<Vec<_>>());
         }
@@ -780,10 +841,10 @@ fn finish_trees(g: &mut G, est: &Value, x: &str, t: Trees, classifier: bool, cla
         g.node("TreeEnsembleClassifier", &[x], &[&label, &scores], attrs, true);
         Out { names: vec![label, scores], width: classes }
     } else {
-        attrs.insert("n_targets", 1);
+        attrs.insert("n_targets", classes.max(1));
         let y = g.temp(&p("variable"));
         g.node("TreeEnsembleRegressor", &[x], &[&y], attrs, true);
-        Out { names: vec![y], width: 1 }
+        Out { names: vec![y], width: classes.max(1) }
     };
     // Merge for the summaries (first ensemble only: one model per file in practice).
     if g.trees.is_none() {

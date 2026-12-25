@@ -7,6 +7,7 @@
 
 use std::cmp::Ordering;
 use std::path::{Path, PathBuf};
+#[cfg(any(target_os = "macos", windows))]
 use std::process::{Command, Stdio};
 
 use modeldive_core::remote::http;
@@ -16,6 +17,9 @@ use crate::jobs::Progress;
 use crate::trust::hash;
 
 mod ed25519;
+#[cfg(unix)]
+#[cfg_attr(target_os = "macos", allow(dead_code))]
+pub mod linux;
 
 /// The public half of the key that signs every release's `SHA256SUMS.txt` (see `release.yml`).
 const RELEASE_KEY_PEM: &str = include_str!("../../../../RELEASE_ED25519.pub");
@@ -316,8 +320,38 @@ fn asset_matches_os_hint(name: &str, os: &str) -> bool {
     !other_os
 }
 
+/// The kinds of release file to look for on `os`, best first. On the running system the kind that
+/// updates this very copy comes first: offering an AppImage to a Debian package, or the installer
+/// to the portable Windows folder, would leave the installed copy as it was.
+fn preferred_files(os: &str) -> &'static [&'static str] {
+    match os {
+        "macos" => &[".dmg"],
+        #[cfg(windows)]
+        "windows" if portable_folder() => &[".zip", ".msi"],
+        "windows" => &[".msi", ".zip"],
+        #[cfg(all(unix, not(target_os = "macos")))]
+        "linux" => linux::kind().assets(),
+        #[cfg(not(all(unix, not(target_os = "macos"))))]
+        "linux" => &[".AppImage", ".deb", ".tar.gz"],
+        _ => &[],
+    }
+}
+
+/// The portable folder rather than the installed program: outside Program Files, in a folder
+/// this user can write to.
+#[cfg(windows)]
+fn portable_folder() -> bool {
+    let Ok(exe) = std::env::current_exe() else { return false };
+    let installed = ["ProgramFiles", "ProgramFiles(x86)", "ProgramW6432"].iter().filter_map(std::env::var_os).any(|d| exe.starts_with(d));
+    !installed && exe.parent().is_some_and(is_dir_writable)
+}
+
 /// Pick the preferred ready-to-install desktop artifact for `(os, arch)`.
 pub fn select_asset_for_os_arch(assets: &[Json], os: &str, arch: &str) -> Option<(String, String, Option<u64>)> {
+    select_asset(assets, os, arch, preferred_files(os))
+}
+
+fn select_asset(assets: &[Json], os: &str, arch: &str, prefs: &[&str]) -> Option<(String, String, Option<u64>)> {
     let items: Vec<(String, String, Option<u64>)> = assets
         .iter()
         .filter_map(|a| {
@@ -327,12 +361,6 @@ pub fn select_asset_for_os_arch(assets: &[Json], os: &str, arch: &str) -> Option
             Some((name, url, size))
         })
         .collect();
-    let prefs: &[&str] = match os {
-        "macos" => &[".dmg"],
-        "windows" => &[".msi", ".zip"],
-        "linux" => &[".AppImage", ".deb", ".tar.gz"],
-        _ => &[],
-    };
     // First pass: exact arch match (or macOS universal).
     for ext in prefs {
         if let Some(hit) = items.iter().find(|(n, _, _)| {
@@ -417,6 +445,13 @@ fn load_cache() -> ReleaseCache {
     let release = j.get("release").and_then(ReleaseInfo::from_json);
     // Versions before 0.3.13 did not record the signature, and a 304 answer would keep it that way.
     let etag = etag.filter(|_| release.as_ref().is_none_or(|r| r.signature_url.is_some()));
+    // Another copy of the app may have noted the file that updates it (an AppImage beside a Debian
+    // package share this folder): ask again for the one that updates this copy.
+    let best = preferred_files(std::env::consts::OS).first();
+    let ours = release.as_ref().and_then(|r| r.asset_name.as_deref()).is_none_or(|n| best.is_some_and(|b| n.to_ascii_lowercase().ends_with(&b.to_ascii_lowercase())));
+    if !ours {
+        return ReleaseCache { etag: None, checked_at: 0, attempted_at: time("attempted_at"), release: None };
+    }
     ReleaseCache { etag, checked_at: time("checked_at"), attempted_at: time("attempted_at"), release }
 }
 
@@ -821,7 +856,6 @@ impl Drop for MountGuard {
     }
 }
 
-#[cfg(unix)]
 fn is_dir_writable(dir: &Path) -> bool {
     if !dir.is_dir() {
         return false;
@@ -834,6 +868,24 @@ fn is_dir_writable(dir: &Path) -> bool {
         }
         Err(_) => false,
     }
+}
+
+/// Where the new app goes: over the running one, or into an Applications folder when that one
+/// cannot be replaced (started from the disk image, from a quarantined download macOS runs from a
+/// hidden read-only place, or installed by another account).
+#[cfg(target_os = "macos")]
+fn mac_target(app: &Path) -> Option<PathBuf> {
+    if app.is_dir() && app.parent().is_some_and(is_dir_writable) {
+        return Some(app.to_path_buf());
+    }
+    let shared = Path::new("/Applications/ModelDive.app");
+    let replaceable = |p: &Path| !p.exists() || is_dir_writable(p);
+    if is_dir_writable(Path::new("/Applications")) && replaceable(shared) {
+        return Some(shared.to_path_buf());
+    }
+    let own = PathBuf::from(std::env::var_os("HOME")?).join("Applications");
+    std::fs::create_dir_all(&own).ok()?;
+    Some(own.join("ModelDive.app"))
 }
 
 /// Install a verified release package seamlessly in-place when running from a writable
@@ -855,7 +907,7 @@ pub fn install_and_restart(downloaded: &Path) -> Result<InstallOutcome, String> 
         let target_app = is_dmg
             .then(|| std::env::current_exe().ok().and_then(|exe| detect_app_bundle_path(&exe)))
             .flatten()
-            .filter(|app| app.is_dir() && app.parent().is_some_and(is_dir_writable));
+            .and_then(|app| mac_target(&app));
 
         if let Some(target_app) = target_app {
             let mnt_root = update_dir()?.join("mounts");
@@ -969,6 +1021,7 @@ while kill -0 "$pid" 2>/dev/null && [ "$i" -lt 200 ]; do
     i=$((i + 1))
 done
 rm -rf "$backup"
+[ -e "$target" ] || mkdir -p "$target"
 if mv "$target" "$backup"; then
     if mv "$staged" "$target"; then
         if /usr/bin/open -n "$target"; then
@@ -1055,8 +1108,9 @@ fi"#;
                     return Err("Downloaded MSI failed Windows Authenticode signature verification".into());
                 }
             }
+            // The app always comes back: the new one, or the old one when the installation was refused.
             // Pass all dynamic paths/PID via environment variables (zero string interpolation or cmd.exe).
-            let ps = r#"$ErrorActionPreference='SilentlyContinue'; Wait-Process -Id ([int]$env:MD_UPD_PID) -Timeout 30; $p = Start-Process -FilePath 'msiexec.exe' -ArgumentList @('/i', $env:MD_UPD_INSTALLER, '/passive') -Wait -PassThru; if ($p -and $p.ExitCode -eq 0 -and $env:MD_UPD_EXE -and (Test-Path -LiteralPath $env:MD_UPD_EXE)) { Start-Process -FilePath $env:MD_UPD_EXE }"#;
+            let ps = r#"$ErrorActionPreference='SilentlyContinue'; Wait-Process -Id ([int]$env:MD_UPD_PID) -Timeout 30; $p = Start-Process -FilePath 'msiexec.exe' -ArgumentList @('/i', $env:MD_UPD_INSTALLER, '/passive') -Wait -PassThru; $exe = Join-Path $env:ProgramFiles 'ModelDive\modeldive.exe'; if (-not ($p -and ($p.ExitCode -eq 0 -or $p.ExitCode -eq 3010) -and (Test-Path -LiteralPath $exe))) { $exe = $env:MD_UPD_EXE }; if ($exe -and (Test-Path -LiteralPath $exe)) { Start-Process -FilePath $exe }"#;
             Command::new("powershell.exe")
                 .args(["-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-Command", ps])
                 .env("MD_UPD_PID", std::process::id().to_string())
@@ -1104,68 +1158,18 @@ fi"#;
 
     #[cfg(all(unix, not(target_os = "macos")))]
     {
-        use std::os::unix::process::CommandExt;
-
-        let is_appimage = downloaded
-            .extension()
-            .and_then(|e| e.to_str())
-            .is_some_and(|e| e.eq_ignore_ascii_case("appimage"));
-        if is_appimage {
-            if let Some(appimage_os) = std::env::var_os("APPIMAGE") {
-                let target = PathBuf::from(appimage_os);
-                if target.is_file() && target.parent().is_some_and(is_dir_writable) {
-                    let script = r#"trap '' HUP
-pid="$1"
-src="$2"
-target="$3"
-new="$target.new"
-bak="$target.bak"
-i=0
-while kill -0 "$pid" 2>/dev/null && [ "$i" -lt 200 ]; do
-    sleep 0.1
-    i=$((i + 1))
-done
-if cp -f "$target" "$bak" && cp -f "$src" "$new" && chmod +x "$new" && mv -f "$new" "$target"; then
-    env -u APPDIR -u APPIMAGE -u LD_LIBRARY_PATH -u OWD "$target" >/dev/null 2>&1 &
-    child="$!"
-    sleep 1
-    if kill -0 "$child" 2>/dev/null; then
-        rm -f "$bak"
-    else
-        mv -f "$bak" "$target" 2>/dev/null || true
-    fi
-else
-    rm -f "$new"
-    if [ ! -f "$target" ] && [ -f "$bak" ]; then
-        mv -f "$bak" "$target" 2>/dev/null || true
-    fi
-fi"#;
-                    Command::new("/bin/sh")
-                        .arg("-c")
-                        .arg(script)
-                        .arg("modeldive-updater")
-                        .arg(std::process::id().to_string())
-                        .arg(downloaded)
-                        .arg(&target)
-                        .stdin(Stdio::null())
-                        .stdout(Stdio::null())
-                        .stderr(Stdio::null())
-                        .process_group(0)
-                        .spawn()
-                        .map_err(|e| format!("Could not launch updater helper: {e}"))?;
-                    return Ok(InstallOutcome::RestartNow);
-                }
-            }
-        }
-        Command::new("xdg-open")
-            .arg(downloaded)
-            .stdin(Stdio::null())
-            .stdout(Stdio::null())
-            .stderr(Stdio::null())
-            .spawn()
-            .map_err(|e| format!("Could not open installer: {e}"))?;
-        Ok(InstallOutcome::OpenedInstaller(downloaded.to_path_buf()))
+        let name = downloaded.file_name().and_then(|n| n.to_str()).unwrap_or("");
+        let version = version_in_name(name).ok_or("The update's file name carries no version")?;
+        linux::install(downloaded, &version, linux::kind(), linux::Places::for_user().as_ref(), &update_dir()?.join("unpacked"))?;
+        Ok(InstallOutcome::RestartNow)
     }
+}
+
+/// `0.4.0-rc1` in `ModelDive-0.4.0-rc1-linux-x86_64.tar.gz`, `0.4.0` in `modeldive_0.4.0_amd64.deb`.
+#[cfg(any(all(unix, not(target_os = "macos")), test))]
+fn version_in_name(name: &str) -> Option<String> {
+    let rest = ["ModelDive-", "modeldive_"].iter().find_map(|p| name.strip_prefix(p))?;
+    (1..rest.len()).filter(|&i| rest.is_char_boundary(i)).map(|i| &rest[..i]).find(|v| parse_semver(v).is_some() && asset_is_version(name, v)).map(str::to_string)
 }
 
 #[cfg(test)]
@@ -1203,11 +1207,27 @@ mod tests {
         ];
         assert_eq!(select_asset_for_os_arch(&assets, "macos", "aarch64").unwrap().0, "ModelDive-0.3.0-macos-universal.dmg");
         assert_eq!(select_asset_for_os_arch(&assets, "macos", "x86_64").unwrap().0, "ModelDive-0.3.0-macos-universal.dmg");
-        assert_eq!(select_asset_for_os_arch(&assets, "windows", "x86_64").unwrap().0, "ModelDive-0.3.0-windows-x64.msi");
-        assert_eq!(select_asset_for_os_arch(&assets, "windows", "aarch64").unwrap().0, "ModelDive-0.3.0-windows-arm64.msi");
+        assert_eq!(select_asset(&assets, "windows", "x86_64", &[".msi", ".zip"]).unwrap().0, "ModelDive-0.3.0-windows-x64.msi");
+        assert_eq!(select_asset(&assets, "windows", "aarch64", &[".msi", ".zip"]).unwrap().0, "ModelDive-0.3.0-windows-arm64.msi");
+        assert_eq!(select_asset(&assets, "windows", "x86_64", &[".zip", ".msi"]).unwrap().0, "ModelDive-0.3.0-windows-x64.zip");
         assert_eq!(select_asset_for_os_arch(&assets, "linux", "x86_64").unwrap().0, "ModelDive-0.3.0-linux-x64.AppImage");
         assert_eq!(select_asset_for_os_arch(&assets, "linux", "aarch64").unwrap().0, "ModelDive-0.3.0-linux-arm64.AppImage");
         assert_eq!(find_asset_url(&assets, "SHA256SUMS.txt").as_deref(), Some("https://github.com/AbdullahAfifyKhalil/ModelDive/releases/download/v0.3.0/SHA256SUMS.txt"));
+    }
+
+    #[test]
+    fn a_debian_copy_is_offered_the_debian_package() {
+        let file = |n: &str| obj! { "name" => n, "browser_download_url" => format!("https://github.com/AbdullahAfifyKhalil/ModelDive/releases/download/v0.4.0/{n}") };
+        let assets = vec![file("ModelDive-0.4.0-x86_64.AppImage"), file("modeldive_0.4.0_amd64.deb"), file("modeldive_0.4.0_arm64.deb"), file("ModelDive-0.4.0-linux-x86_64.tar.gz"), file("ModelDive-0.4.0-linux-aarch64.tar.gz")];
+        let pick = |arch, prefs: &[&str]| select_asset(&assets, "linux", arch, prefs).unwrap().0;
+        assert_eq!(pick("x86_64", &[".deb", ".tar.gz"]), "modeldive_0.4.0_amd64.deb");
+        assert_eq!(pick("aarch64", &[".deb", ".tar.gz"]), "modeldive_0.4.0_arm64.deb");
+        assert_eq!(pick("x86_64", &[".AppImage", ".tar.gz"]), "ModelDive-0.4.0-x86_64.AppImage");
+        assert_eq!(pick("aarch64", &[".AppImage", ".tar.gz"]), "ModelDive-0.4.0-linux-aarch64.tar.gz");
+        for (name, v) in [("modeldive_0.4.14_amd64.deb", "0.4.14"), ("ModelDive-0.4.14-x86_64.AppImage", "0.4.14"), ("ModelDive-0.4.0-rc1-linux-x86_64.tar.gz", "0.4.0-rc1")] {
+            assert_eq!(version_in_name(name).as_deref(), Some(v));
+        }
+        assert_eq!(version_in_name("setup.deb"), None);
     }
 
     #[test]

@@ -27,6 +27,8 @@ pub(super) enum Kind {
     Trees { trees: Vec<Tree>, classes: usize, regression: bool },
     Linear { coef: Vec<f32>, intercept: Vec<f32>, classes: usize },
     Svm,
+    /// Several parts, or none of the kinds above: every calculation in order with this row's numbers.
+    Steps,
 }
 
 #[derive(Default)]
@@ -51,6 +53,8 @@ pub(super) struct MlState {
     paths: Vec<Vec<usize>>,
     /// Per tree: its leaf weight per class / target.
     contrib: Vec<Vec<f32>>,
+    /// Every calculation for this row: (result name, operator, values, how many values).
+    steps: Vec<(String, String, Vec<f32>, usize)>,
     /// Splits per feature over all trees, and splits on this row's paths.
     splits: Vec<usize>,
     used: Vec<usize>,
@@ -66,13 +70,37 @@ pub(super) struct MlState {
     gain: Option<Vec<f32>>,
 }
 
-/// The classical-ML node a network ends in, if any.
+/// The one tree, linear or SVM node that is the whole model (ensembles and the rest have none).
 fn ml_node(net: &Network) -> Option<usize> {
-    net.nodes.iter().position(|n| matches!(n.op.as_str(), "TreeEnsembleClassifier" | "TreeEnsembleRegressor" | "LinearClassifier" | "LinearRegressor" | "SVMClassifier" | "SVMRegressor"))
+    let kinds = ["TreeEnsembleClassifier", "TreeEnsembleRegressor", "LinearClassifier", "LinearRegressor", "SVMClassifier", "SVMRegressor"];
+    let mut all = net.nodes.iter().enumerate().filter(|(_, n)| kinds.contains(&n.op.as_str())).map(|(i, _)| i);
+    let first = all.next()?;
+    if !table_input(net) {
+        return Some(first);
+    }
+    // Anything after it but a sign, a scale or a link means it is one part of a larger answer.
+    let after = net.nodes[first + 1..].iter().all(|n| matches!(n.op.as_str(), "Constant" | "Neg" | "Div" | "ReduceSum" | "Exp" | "ZipMap" | "Cast" | "Identity"));
+    (all.next().is_none() && (after || net.nodes[first].op.starts_with("Tree"))).then_some(first)
+}
+
+/// The readers of table models call their input `X`: [rows, features].
+fn table_input(net: &Network) -> bool {
+    matches!(&net.inputs[..], [x] if x.name == "X" && x.dims.len() == 2 && x.dims[1].is_some_and(|f| f > 0)) && !net.outputs.is_empty()
 }
 
 pub(super) fn is_classical(net: &Network) -> bool {
-    ml_node(net).is_some()
+    table_input(net) || ml_node(net).is_some()
+}
+
+/// Bookkeeping between calculations, not worth a line of its own.
+fn plumbing(op: &str) -> bool {
+    matches!(op, "Constant" | "Reshape" | "Cast" | "Concat" | "Identity" | "Unsqueeze" | "Squeeze" | "Shape")
+}
+
+/// A result's name without the counter the reader adds: `distances_12` is "distances".
+fn plain_name(s: &str) -> String {
+    let base = s.rsplit_once('_').filter(|(_, n)| !n.is_empty() && n.chars().all(|c| c.is_ascii_digit())).map_or(s, |(b, _)| b);
+    base.replace('_', " ")
 }
 
 fn numbers_in(line: &str) -> Option<Vec<f32>> {
@@ -159,10 +187,15 @@ impl MlState {
             return;
         }
         *self = MlState { key, ..Default::default() };
-        let Some(ni) = ml_node(net) else { return };
+        self.features = net.inputs.first().and_then(|p| p.dims.last().copied().flatten()).unwrap_or(0);
+        let Some(ni) = ml_node(net) else {
+            self.names = self.feature_names(net);
+            self.kind = Some(Kind::Steps);
+            self.ranges = vec![(0.0, 1.0); self.features];
+            return;
+        };
         let node = &net.nodes[ni];
         self.node = ni;
-        self.features = net.inputs.first().and_then(|p| p.dims.last().copied().flatten()).unwrap_or(0);
         let kind = match node.op.as_str() {
             "TreeEnsembleClassifier" | "TreeEnsembleRegressor" => {
                 let reg = node.op == "TreeEnsembleRegressor";
@@ -191,13 +224,27 @@ impl MlState {
             }
             _ => Kind::Svm,
         };
-        self.names = (0..self.features).map(|i| net.feature_names.get(i).filter(|n| !n.is_empty()).cloned().unwrap_or_else(|| format!("f{i}"))).collect();
+        self.names = self.feature_names(net);
         self.kind = Some(kind);
         self.ranges = vec![(0.0, 1.0); self.features];
     }
 
+    fn feature_names(&self, net: &Network) -> Vec<String> {
+        (0..self.features).map(|i| net.feature_names.get(i).filter(|n| !n.is_empty()).cloned().unwrap_or_else(|| format!("f{i}"))).collect()
+    }
+
+    /// A number for an answer (one output), not a class, a group or an outlier flag.
+    fn regression(&self, net: &Network) -> bool {
+        match &self.kind {
+            Some(Kind::Steps) => net.outputs.len() == 1,
+            Some(Kind::Trees { regression, .. }) => *regression && net.outputs.len() == 1,
+            _ => matches!(net.nodes[self.node].op.as_str(), "LinearRegressor" | "SVMRegressor"),
+        }
+    }
+
     pub(super) fn items(&self) -> usize {
         match &self.kind {
+            Some(Kind::Steps) => self.steps.len(),
             Some(Kind::Trees { trees, .. }) => trees.len(),
             Some(Kind::Linear { .. }) | Some(Kind::Svm) => self.features.min(16),
             None => 0,
@@ -207,6 +254,7 @@ impl MlState {
     pub(super) fn unit(&self) -> String {
         match &self.kind {
             Some(Kind::Trees { .. }) => tr("tree"),
+            Some(Kind::Steps) => tr("step"),
             _ => tr("feature"),
         }
     }
@@ -272,12 +320,18 @@ impl MlState {
         self.evaluated = Some(want);
         self.error = None;
         let input = net.inputs.first().map(|p| p.name.clone()).unwrap_or_default();
-        let ml_in = net.nodes[self.node].inputs.first().cloned().unwrap_or_default();
+        let whole = matches!(self.kind, Some(Kind::Steps));
+        let ml_in = if whole { String::new() } else { net.nodes[self.node].inputs.first().cloned().unwrap_or_default() };
+        let mut steps = Vec::new();
         let mut fed: Option<Vec<f32>> = None;
         let row = Tensor::new(vec![1, self.features], self.values.clone());
         let res = net.run(vec![(input.clone(), row)], &mut |s| {
             if s.node.outputs.first() == Some(&ml_in) {
                 fed = Some(s.output.data.clone());
+            }
+            if whole && !plumbing(&s.node.op) && steps.len() < 5000 {
+                let name = s.node.outputs.first().map(|n| plain_name(n)).unwrap_or_default();
+                steps.push((name, s.node.op.clone(), s.output.data.iter().take(8).copied().collect(), s.output.data.len()));
             }
             Flow::Continue
         });
@@ -291,6 +345,7 @@ impl MlState {
                 return;
             }
         }
+        self.steps = steps;
         self.fed = fed.unwrap_or_else(|| self.values.clone());
         // Paths, contributions and importance.
         if let Some(Kind::Trees { trees, classes, .. }) = &self.kind {
@@ -379,7 +434,7 @@ impl MlState {
         };
         let first = net.outputs.first().and_then(|o| out.get(&o.name));
         let scores = net.outputs.get(1).and_then(|o| out.get(&o.name)).filter(|t| t.data.len() >= G * G * 2);
-        let regression = matches!(self.kind, Some(Kind::Trees { regression: true, .. })) || matches!(&self.kind, Some(Kind::Linear { classes, .. }) if net.nodes[self.node].op == "LinearRegressor" && *classes >= 1) || net.nodes[self.node].op == "SVMRegressor";
+        let regression = self.regression(net);
         self.boundary = if regression {
             let v: Vec<f32> = first.map(|t| t.data.clone()).unwrap_or_default();
             let lo = v.iter().copied().filter(|x| x.is_finite()).fold(f32::INFINITY, f32::min);
@@ -446,6 +501,7 @@ impl LiveNet {
         }
         match &self.ml.kind {
             Some(Kind::Trees { .. }) => self.trees_style(ui, net, rest),
+            Some(Kind::Steps) => self.steps_style(ui, net, rest),
             Some(_) => self.linear_style(ui, net, rest),
             None => {}
         }
@@ -543,6 +599,36 @@ impl LiveNet {
         self.boundary_panel(ui, bnd_r);
     }
 
+    /// Every calculation in order with this row's own numbers, up to the answer.
+    fn steps_style(&mut self, ui: &mut Ui, net: &Network, r: Rect) {
+        let (left, right) = r.take_left(r.w * 0.6);
+        let inner = panel(ui, left.pad(0.0, 0.0, 8.0, 0.0), &tr("EVERY STEP TO THE ANSWER, WITH THIS ROW'S NUMBERS"));
+        let total = self.ml.steps.len();
+        let shown = (self.cursor.ceil() as usize).min(total);
+        let rh = 30.0;
+        let fit = ((inner.h / rh) as usize).max(1);
+        // Keep the current step in view, with the next ones below it.
+        let from = shown.saturating_sub(fit.div_ceil(2)).min(total.saturating_sub(fit));
+        for (row, (name, op, v, n)) in self.ml.steps.iter().enumerate().skip(from).take(fit) {
+            let y = inner.y + (row - from) as f32 * rh;
+            let (lit, now) = (row < shown, row + 1 == shown);
+            if now {
+                ui.canvas.fill_rect(Rect::new(inner.x - 4.0, y, inner.w + 8.0, rh - 2.0), c(TEAL).with_alpha(0.16));
+            }
+            let ink = c(if lit { INK } else { MUTED });
+            ui.label(Rect::new(inner.x, y, 30.0, rh - 2.0), &(row + 1).to_string(), 9.0, Font::Mono, c(MUTED));
+            ui.label(Rect::new(inner.x + 32.0, y, inner.w * 0.32, 15.0), name, 11.0, Font::Bold, ink);
+            ui.label(Rect::new(inner.x + 32.0, y + 14.0, inner.w * 0.32, 12.0), op, 8.5, Font::Mono, c(MUTED));
+            let x = inner.x + 40.0 + inner.w * 0.32;
+            let text = if lit { v.iter().map(|&v| fmt_value(v)).collect::<Vec<_>>().join("   ") + if *n > v.len() { "   …" } else { "" } } else { "·".into() };
+            ui.label(Rect::new(x, y, (inner.right() - x - 58.0).max(0.0), rh - 2.0), &text, 10.0, Font::Mono, c(if now { GOLD } else if lit { INK } else { MUTED }));
+            ui.label(Rect::new(inner.right() - 54.0, y, 54.0, rh - 2.0), &format!("× {n}"), 9.0, Font::Mono, c(MUTED));
+        }
+        let (out_r, bnd_r) = right.take_top(right.h * 0.34);
+        self.prediction_panel(ui, net, out_r.pad(0.0, 0.0, 0.0, 8.0));
+        self.boundary_panel(ui, bnd_r);
+    }
+
     fn linear_style(&mut self, ui: &mut Ui, net: &Network, r: Rect) {
         let (left, right) = r.take_left(r.w * 0.6);
         let left = left.pad(0.0, 0.0, 8.0, 0.0);
@@ -608,7 +694,7 @@ impl LiveNet {
         let inner = panel(ui, r, &tr("PREDICTION"));
         let Some((_, first)) = self.ml.outputs.first() else { return };
         let label = first.first().copied().unwrap_or(f32::NAN);
-        let regression = matches!(net.nodes[self.ml.node].op.as_str(), "TreeEnsembleRegressor" | "LinearRegressor" | "SVMRegressor");
+        let regression = self.ml.regression(net);
         let head = if regression { fmt_value(label) } else { net.labels.get(label.max(0.0) as usize).cloned().unwrap_or_else(|| trf("class {}", &[&fmt_value(label)])) };
         ui.label(Rect::new(inner.x, inner.y, inner.w, 22.0), &head, 18.0, Font::Bold, c(INK));
         if let Some((_, scores)) = self.ml.outputs.get(1) {

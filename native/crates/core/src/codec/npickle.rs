@@ -178,6 +178,20 @@ fn build(shape: Vec<usize>, (descr, fields, itemsize): (String, Vec<Field>, usiz
         a.raw = bytes[..need].to_vec();
         return Some(a);
     }
+    // Text of a fixed width: UTF-32 ('U') or bytes ('S'), padded with zeros. Kept as strings.
+    let kind = descr.trim_start_matches(['<', '>', '|', '=']).chars().next();
+    if matches!(kind, Some('U' | 'S')) && a.shape.len() < 2 {
+        let big = descr.starts_with('>');
+        a.objects = bytes[..need].chunks(itemsize).map(|c| {
+            let text: String = if kind == Some('S') {
+                String::from_utf8_lossy(c).into_owned()
+            } else {
+                c.chunks_exact(4).map(|b| [b[0], b[1], b[2], b[3]]).filter_map(|b| char::from_u32(if big { u32::from_be_bytes(b) } else { u32::from_le_bytes(b) })).collect()
+            };
+            Value::Str(text.trim_end_matches('\0').to_string())
+        }).collect();
+        return Some(a);
+    }
     let mut values: Vec<f64> = bytes[..need].chunks(itemsize).map(|c| scalar(&descr, c)).collect::<Option<_>>()?;
     if fortran && a.shape.len() >= 2 && count > 0 {
         // Column-major (Fortran) on disk for arbitrary N-D arrays: transpose to row-major (C order).

@@ -11,6 +11,7 @@
 
 pub mod control;
 pub mod input;
+mod kernels;
 pub mod ml;
 pub mod more;
 pub mod onnx_ext;
@@ -713,6 +714,9 @@ fn eval_op(node: &Node, ins: &[Option<&Tensor>], scope: &Scope) -> Result<(Vec<T
         return Ok((r, None));
     }
     if let Some(r) = quant::eval(node, ins, scope)? {
+        return Ok((r, None));
+    }
+    if let Some(r) = kernels::eval(node, ins)? {
         return Ok((r, None));
     }
     if let Some(r) = ml::eval(node, ins)? {

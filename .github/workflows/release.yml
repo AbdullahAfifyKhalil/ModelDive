@@ -315,9 +315,20 @@ jobs:
             native/dist/*.msi
 
   linux:
-    name: Linux (.deb + .AppImage + .tar.gz)
+    name: Linux ${{ matrix.arch }} (.deb + .AppImage + .tar.gz)
     needs: [verify-version]
-    runs-on: ubuntu-22.04
+    strategy:
+      matrix:
+        include:
+          - arch: x86_64
+            deb: amd64
+            runner: ubuntu-22.04
+            appimagetool_sha256: ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0
+          - arch: aarch64
+            deb: arm64
+            runner: ubuntu-22.04-arm
+            appimagetool_sha256: f0837e7448a0c1e4e650a93bb3e85802546e60654ef287576f46c71c126a9158
+    runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -329,8 +340,8 @@ jobs:
           rustup default "${RUST_VERSION}"
           sudo apt-get update && sudo apt-get install -y libx11-dev libxkbcommon-dev dpkg-dev binutils curl
           APPIMAGETOOL_VERSION="1.9.1"
-          APPIMAGETOOL_SHA256="ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0"
-          curl -fsSL -o /tmp/appimagetool "https://github.com/AppImage/appimagetool/releases/download/${APPIMAGETOOL_VERSION}/appimagetool-x86_64.AppImage"
+          APPIMAGETOOL_SHA256="${{ matrix.appimagetool_sha256 }}"
+          curl -fsSL -o /tmp/appimagetool "https://github.com/AppImage/appimagetool/releases/download/${APPIMAGETOOL_VERSION}/appimagetool-${{ matrix.arch }}.AppImage"
           echo "${APPIMAGETOOL_SHA256}  /tmp/appimagetool" | sha256sum -c -
           chmod +x /tmp/appimagetool
           sudo mv /tmp/appimagetool /usr/local/bin/appimagetool
@@ -341,9 +352,9 @@ jobs:
       - name: Verify Linux .deb, .AppImage and .tar.gz packaging sanity
         run: |
           set -euo pipefail
-          DEB="$(ls native/dist/modeldive_*_amd64.deb | head -n 1)"
-          APPIMAGE="$(ls native/dist/ModelDive-*-x86_64.AppImage | head -n 1)"
-          TARBALL="$(ls native/dist/ModelDive-*-linux-x86_64.tar.gz | head -n 1)"
+          DEB="$(ls native/dist/modeldive_*_${{ matrix.deb }}.deb | head -n 1)"
+          APPIMAGE="$(ls native/dist/ModelDive-*-${{ matrix.arch }}.AppImage | head -n 1)"
+          TARBALL="$(ls native/dist/ModelDive-*-linux-${{ matrix.arch }}.tar.gz | head -n 1)"
           test -s "${DEB}"
           test -s "${APPIMAGE}"
           test -s "${TARBALL}"
@@ -393,7 +404,7 @@ jobs:
           echo "${TAR_VER}" | grep -q '^modeldive '
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: release-linux
+          name: release-linux-${{ matrix.arch }}
           path: |
             native/dist/*.deb
             native/dist/*.AppImage
@@ -516,9 +527,9 @@ jobs:
           | **macOS** *(Apple Silicon & Intel)* | `ModelDive-*-macos-universal.dmg` | Open the `.dmg`, drag **ModelDive.app** into **Applications**, and launch. *(Signed with an Apple Developer ID and notarized by Apple.)* |
           | **Windows** *(64-bit Installer)* | `ModelDive-*-windows-x64.msi` | Double-click to install with Start Menu shortcut, `modeldive` CLI on `PATH`, and model file associations. *(If SmartScreen prompts, click **More info → Run anyway**.)* |
           | **Windows** *(Portable)* | `ModelDive-*-windows-x64.zip` | Extract anywhere and double-click `modeldive.exe`. |
-          | **Linux** *(Universal Portable)* | `ModelDive-*-x86_64.AppImage` | Right-click the file → **Properties** → allow it to run as a program, then double-click it. |
-          | **Linux** *(Debian / Ubuntu)* | `modeldive_*_amd64.deb` | Double-click to open it in your software installer, then **Install**. |
-          | **Linux** *(CLI / Standalone)* | `ModelDive-*-linux-x86_64.tar.gz` | Extract and run `./modeldive`. |
+          | **Linux** *(Universal Portable)* | `ModelDive-*-x86_64.AppImage` (`aarch64` for ARM) | Right-click the file → **Properties** → allow it to run as a program, then double-click it. |
+          | **Linux** *(Debian / Ubuntu)* | `modeldive_*_amd64.deb` (`arm64` for ARM) | Double-click to open it in your software installer, then **Install**. |
+          | **Linux** *(CLI / Standalone)* | `ModelDive-*-linux-x86_64.tar.gz` (`aarch64` for ARM) | Extract and run `./modeldive`. |
 
           Verify downloads anytime with `sha256sum -c SHA256SUMS.txt`. Package manager manifests (`modeldive.rb` for Homebrew Cask and `Afify.ModelDive*.yaml` for Winget) are attached with pre-stamped version and SHA-256 digests.
 

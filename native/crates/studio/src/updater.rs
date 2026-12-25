@@ -7,6 +7,7 @@
 
 use std::cmp::Ordering;
 use std::path::{Path, PathBuf};
+#[cfg(any(target_os = "macos", windows))]
 use std::process::{Command, Stdio};
 
 use modeldive_core::remote::http;
@@ -1206,8 +1207,9 @@ mod tests {
         ];
         assert_eq!(select_asset_for_os_arch(&assets, "macos", "aarch64").unwrap().0, "ModelDive-0.3.0-macos-universal.dmg");
         assert_eq!(select_asset_for_os_arch(&assets, "macos", "x86_64").unwrap().0, "ModelDive-0.3.0-macos-universal.dmg");
-        assert_eq!(select_asset_for_os_arch(&assets, "windows", "x86_64").unwrap().0, "ModelDive-0.3.0-windows-x64.msi");
-        assert_eq!(select_asset_for_os_arch(&assets, "windows", "aarch64").unwrap().0, "ModelDive-0.3.0-windows-arm64.msi");
+        assert_eq!(select_asset(&assets, "windows", "x86_64", &[".msi", ".zip"]).unwrap().0, "ModelDive-0.3.0-windows-x64.msi");
+        assert_eq!(select_asset(&assets, "windows", "aarch64", &[".msi", ".zip"]).unwrap().0, "ModelDive-0.3.0-windows-arm64.msi");
+        assert_eq!(select_asset(&assets, "windows", "x86_64", &[".zip", ".msi"]).unwrap().0, "ModelDive-0.3.0-windows-x64.zip");
         assert_eq!(select_asset_for_os_arch(&assets, "linux", "x86_64").unwrap().0, "ModelDive-0.3.0-linux-x64.AppImage");
         assert_eq!(select_asset_for_os_arch(&assets, "linux", "aarch64").unwrap().0, "ModelDive-0.3.0-linux-arm64.AppImage");
         assert_eq!(find_asset_url(&assets, "SHA256SUMS.txt").as_deref(), Some("https://github.com/AbdullahAfifyKhalil/ModelDive/releases/download/v0.3.0/SHA256SUMS.txt"));

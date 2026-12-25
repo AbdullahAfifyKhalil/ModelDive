@@ -325,6 +325,8 @@ impl Studio {
         }
         if !suppressed {
             self.ctx.update.monitor_enabled = true;
+            #[cfg(all(unix, not(target_os = "macos")))]
+            std::thread::spawn(updater::linux::give_way_to_newer_package);
             if self.ctx.settings.auto_update_check {
                 if self.ctx.update.info.is_none() {
                     if let Some(cached) = updater::load_cached_update() {

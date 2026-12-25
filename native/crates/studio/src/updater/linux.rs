@@ -101,6 +101,9 @@ pub fn kind() -> &'static Kind {
 
 fn make_executable(p: &Path) -> Result<(), String> {
     use std::os::unix::fs::PermissionsExt;
+    if std::fs::metadata(p).is_ok_and(|m| m.permissions().mode() & 0o555 == 0o555) {
+        return Ok(());
+    }
     std::fs::set_permissions(p, std::fs::Permissions::from_mode(0o755)).map_err(|e| format!("Could not make the update runnable: {e}"))
 }
 

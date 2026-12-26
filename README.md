@@ -48,7 +48,13 @@
 
 ModelDive is the **zero-Python, offline-first native Rust studio for mechanistic interpretability, local GGUF/safetensors inspection, and live execution** — plus an integrated Bioinformatics, 3-D/WebXR, and 1,041-Algorithm workspace in one self-contained binary. Every format reader, numerical kernel, neural runtime (Accelerate AMX + NEON on Apple Silicon, with Metal MPS for long F32 batches), 2-D/3-D renderer, LaTeX math typesetter, OpenAI `/v1` server (including `/v1/embeddings` and `tools`), and MCP server lives in `native/` with **zero third-party Rust crates** and **zero telemetry**. *(Aside from the toggleable GitHub Releases update check, network access happens only on explicit user actions; OS networking/TLS uses macOS Secure Transport / `curl` / `openssl`, Linux `libssl` / `curl` / `openssl`, and Windows `curl.exe`.)*
 
-## What's new in v0.4.14
+## What's new in v0.4.15
+
+- **Safer with Antigravity**: as the assistant's tool, it can no longer run commands or write files by itself.
+- **Antigravity is found inside Google's Gemini app**, and a needed sign-in is shown at once.
+- **Very long pasted text** no longer freezes the window.
+
+### New in v0.4.14
 
 - **Start here**: a course from zero for people new to AI, with moving pictures, a voice, and something to try in every lesson. **Why?** beside every view opens the idea behind it.
 - **Ready models**: 85 checked models from Hugging Face, grouped by what they do. One press to use or download, or search the whole Hub without leaving the app.
@@ -330,6 +336,16 @@ One unified catalog of **550+ typed capabilities** powers four interfaces simult
 - **An AI command-line tool you already have**, with your own sign-in and plan and no API key: Claude Code, Codex, Gemini CLI, Cursor, OpenCode, Antigravity, Muse Code, Qwen Code or GitHub Copilot CLI. ModelDive finds the ones on your computer. **Another tool** runs any command you write; put `{prompt}` where the question goes, or let the command read it from standard input.
 - **An API key** for Anthropic, OpenAI, Google Gemini, OpenRouter, Groq, Mistral, DeepSeek, Together or Hugging Face, or any OpenAI-compatible address. Keys stay in your system's keychain.
 - **This computer only**: Ollama, LM Studio, llama.cpp, or the model open in ModelDive.
+
+**Tried for real** (macOS, 26 December 2026, ModelDive 0.4.15):
+
+| Tool | Answers a question | Uses ModelDive's functions | Its own tools |
+| :--- | :---: | :---: | :--- |
+| **Claude Code** | ✅ | ✅ | Switched off |
+| **Antigravity** (`agy`) | ✅ | ✅ | Refused: tried reading and writing files, running commands and searching the web |
+| **Codex** | ✅ with a stand-in server | ✅ with a stand-in server | Refused: tried writing files and running commands |
+
+For Codex, its real program ran, with a small server on the same computer in place of OpenAI's. An answer from an OpenAI model through it has not been confirmed yet. The other tools in the list follow their makers' documentation and have not been tried with a real account.
 
 Your question and what is on screen go to the service you choose, and only when you ask. A command-line tool is used to write text only: it runs in an empty temporary folder, with its own tools switched off or limited where it has an option for that, and it is never told to skip its permission prompts. Anything that writes files, uses the network or changes settings in ModelDive still waits for your **Allow**.
 

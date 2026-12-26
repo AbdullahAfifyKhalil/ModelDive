@@ -7,6 +7,8 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.4.15] - 2026-12-26
+
 ### Security
 
 - **Antigravity as the assistant's tool can no longer act on its own.** Asked without a window, `agy` ran commands and wrote files without asking. ModelDive now refuses every one of its own tools; only the app's functions remain, and those that change something still ask you first.

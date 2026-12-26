@@ -53,6 +53,13 @@ impl Profiler {
         let all = super::eval::contenders(ctx);
         let Some((_, c)) = all.iter().find(|(k, c)| *k == self.model || c.name == self.model).or(all.first()) else { return false };
         let e = c.engine.clone();
+        // Never more than the model can hold: the prompt gives way first.
+        let window = e.model.max_positions;
+        if window > 0 {
+            self.generate = self.generate.min((window / 4).max(1) as f32);
+            self.prompt = self.prompt.min((window.saturating_sub(self.generate as usize + 1)).max(1) as f32);
+            self.prompt = if self.prompt >= 8.0 { (self.prompt / 8.0).floor() * 8.0 } else { self.prompt };
+        }
         let cfg = profile::Config { prompt: self.prompt as usize, generate: self.generate as usize, bench: self.bench };
         let name = c.name.clone();
         self.job = Some(
@@ -288,12 +295,13 @@ impl View for Profiler {
         let cov = res.get("coverage").cloned().unwrap_or(Json::Null);
         let (tiles, rest) = rest.take_top(78.0);
         let ts = tiles.pad(0.0, 0.0, 0.0, 12.0).columns(5, 10.0);
-        let vs = |mine: f64, theirs: f64| if theirs > 0.0 { trf("{} (bench {})", &[&format!("{mine:.1}"), &format!("{theirs:.1}")]) } else { format!("{mine:.1}") };
-        stat(ui, ts[0], &tr("Prompt tok/s"), &vs(f(&p, "tokens_per_second"), f(&bench, "pp")));
-        stat(ui, ts[1], &tr("New tokens/s"), &vs(f(&d, "tokens_per_second"), f(&bench, "tg")));
+        // The bench's own figures are compared in the line beside the tabs.
+        let speed = |v: f64| if v >= 1000.0 { crate::util::count(v) } else { format!("{v:.1}") };
+        stat(ui, ts[0], &tr("Prompt tok/s"), &speed(f(&p, "tokens_per_second")));
+        stat(ui, ts[1], &tr("New tokens/s"), &speed(f(&d, "tokens_per_second")));
         stat(ui, ts[2], &tr("Layers explain"), &format!("{:.1}% · {:.1}%", f(&cov, "decode") * 100.0, f(&cov, "prefill") * 100.0));
         stat(ui, ts[3], &tr("Weights"), &bytes(f(&mem, "weights_layers") + f(&mem, "embed") + f(&mem, "head")));
-        stat(ui, ts[4], &tr("KV cache"), &trf("{} at {} tokens", &[&bytes(f(&mem, "kv")), &f(&res, "context")]));
+        stat(ui, ts[4], &trf("KV cache at {} tokens", &[&f(&res, "context")]), &bytes(f(&mem, "kv")));
         let (tabs_r, rest) = rest.take_top(40.0);
         if let Some(k) = super::segmented(ui, ui.at(tabs_r, 0.0, 300.0, tabs_r.y, 30.0), &PHASES, self.phase) {
             self.phase = k;

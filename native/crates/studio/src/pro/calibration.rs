@@ -87,7 +87,9 @@ pub fn parse(text: &str) -> Result<Preds, String> {
         }
         let v: Result<Vec<f64>, String> = pcols.iter().map(|&i| c[i].parse::<f64>().map_err(|_| format!("row {}: {:?} is not a number", n + 2, c[i]))).collect();
         p.probs.push(normalise(v?, binary));
-        p.labels.push(label_of(&c[li]).map_err(|e| format!("row {}: {e}", n + 2))?);
+        // The class by its name, as the header writes it, or by its number.
+        let named = p.classes.iter().position(|k| !binary && k.eq_ignore_ascii_case(c[li].trim()));
+        p.labels.push(named.map(Ok).unwrap_or_else(|| label_of(&c[li])).map_err(|e| format!("row {}: {e}", n + 2))?);
         p.groups.push(gi.map(|g| c[g].clone()).unwrap_or_default());
     }
     check(p)

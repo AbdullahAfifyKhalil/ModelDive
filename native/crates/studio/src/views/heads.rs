@@ -30,6 +30,58 @@ pub struct Scores {
     has_attn: Vec<bool>,
     s: Vec<[f32; 4]>,
     length: usize,
+    /// What the score rests on (language models): the tokens read twice, for the switch-off test.
+    twice: Option<Vec<u32>>,
+    /// Attention heads really present in each layer.
+    present: Vec<usize>,
+}
+
+/// One line of the switch-off test: whose heads were off, and the loss on the second reading.
+#[derive(Clone)]
+struct Off {
+    kind: Option<usize>,
+    heads: Vec<(usize, usize)>,
+    first: f32,
+    second: f32,
+}
+
+/// Switch off the four strongest heads of each kind, and four picked at random, and read the
+/// repeated tokens again. Only what the second reading loses beyond the first is copying lost.
+fn switch_off(engine: &Engine, sc: &Scores, p: &crate::jobs::Progress) -> Result<Vec<Off>, String> {
+    let Some(ids) = &sc.twice else { return Err(tr("This test is for language models.")) };
+    let model = &engine.model;
+    let real: Vec<(usize, usize)> = (0..sc.layers).filter(|l| sc.has_attn[*l]).flat_map(|l| (0..sc.present[l]).map(move |h| (l, h))).collect();
+    let take = 4.min(real.len());
+    let mut sets: Vec<(Option<usize>, Vec<(usize, usize)>)> = vec![(None, Vec::new())];
+    for k in 0..KINDS.len() {
+        let mut o = real.clone();
+        o.sort_by(|a, b| sc.s[b.0 * sc.heads + b.1][k].total_cmp(&sc.s[a.0 * sc.heads + a.1][k]));
+        sets.push((Some(k), o[..take].to_vec()));
+    }
+    let mut pool = real.clone();
+    let mut rng = 0x9E37_79B9_7F4A_7C15u64;
+    let chance = (0..take)
+        .map(|_| {
+            rng ^= rng << 13;
+            rng ^= rng >> 7;
+            rng ^= rng << 17;
+            pool.swap_remove((rng % pool.len() as u64) as usize)
+        })
+        .collect();
+    sets.push((Some(KINDS.len()), chance));
+    let (n, v) = (ids.len(), model.vocab);
+    let offset = n - 2 * sc.length;
+    let count = sets.len();
+    let mut out = Vec::new();
+    for (i, (kind, heads)) in sets.into_iter().enumerate() {
+        p.set(i as f32 / count as f32, tr("Reading again without some heads"));
+        let c = modeldive_engine::model::Controls { silenced_heads: heads.clone(), ..Default::default() };
+        let l = model.forward(ids, &mut model.new_cache(), &c, Default::default(), &mut Default::default()).map_err(|e| e.to_string())?;
+        // The mean loss of the tokens at `from..to`, each guessed from the one before.
+        let loss = |from: usize, to: usize| (from..to).map(|q| -modeldive_engine::model::softmax_vec(&l[(q - 1) * v..q * v])[ids[q] as usize].max(1e-30).ln()).sum::<f32>() / (to - from).max(1) as f32;
+        out.push(Off { kind, heads, first: loss(offset.max(1), offset + sc.length), second: loss(offset + sc.length + 1, n) });
+    }
+    Ok(out)
 }
 
 fn classify(engine: &Engine, length: usize, p: &crate::jobs::Progress) -> Result<Scores, String> {
@@ -101,7 +153,8 @@ fn classify(engine: &Engine, length: usize, p: &crate::jobs::Progress) -> Result
             }
         }
     }
-    Ok(Scores { layers, heads, has_attn, s, length })
+    let present = model.blocks.iter().map(|b| b.attention.heads.min(heads)).collect();
+    Ok(Scores { layers, heads, has_attn, s, length, twice: Some(ids), present })
 }
 
 /// The same probe on an encoder: random vocabulary words read twice between its special tokens.
@@ -192,7 +245,7 @@ fn classify_encoder(enc: &modeldive_engine::encoder::Encoder, length: usize, p: 
             }
         }
     }
-    Ok(Scores { layers, heads, has_attn, s, length: span })
+    Ok(Scores { layers, heads, has_attn, s, length: span, twice: None, present: vec![heads; layers] })
 }
 
 /// Mean scores over the repeated half of `n` positions: `offset` positions lead the first copy
@@ -251,7 +304,7 @@ fn classify_s2s(m: &modeldive_engine::seq2seq::Seq2Seq, length: usize, decoder: 
     let layers = attention.len();
     let has_attn: Vec<bool> = attention.iter().map(|a| !a.is_empty()).collect();
     // Decoder positions: start, then the first copy (1..=length), then the second copy.
-    Ok(Scores { layers, heads, has_attn, s: score_layers(&attention, heads, n, offset, length), length })
+    Ok(Scores { layers, heads, has_attn, s: score_layers(&attention, heads, n, offset, length), length, twice: None, present: vec![heads; layers] })
 }
 
 #[derive(Default)]
@@ -260,6 +313,65 @@ pub struct Heads {
     hover: Option<(usize, usize)>,
     /// Encoder–decoder models: probe the decoder (else the encoder).
     decoder: bool,
+    /// The switch-off test.
+    off: Option<Job<Vec<Off>>>,
+    test: bool,
+    table: crate::components::table::Table,
+}
+
+impl Heads {
+    /// The switch-off test under the map; returns what is left for the map.
+    fn switched(&mut self, ui: &mut Ui, ctx: &mut Ctx, area: Rect) -> Rect {
+        use crate::components::table::{Column, Value};
+        let t = ui.theme.clone();
+        let done = self.off.as_mut().map(|j| (j.progress.get().0, j.done().cloned()));
+        let Some((progress, done)) = done else {
+            let (map, bar) = area.take_top(area.h - 44.0);
+            let label = tr("Switch the strongest heads off");
+            let w = ui.text_width(&label, 13.0, Font::Regular) + 32.0;
+            if crate::components::act::button(ui, "test", ui.at(bar, 0.0, w, bar.y + 8.0, 30.0), &label, modeldive_ui::ButtonKind::Primary) {
+                self.test = true;
+            }
+            ui.label(ui.at(bar, w + 12.0, bar.w - w - 12.0, bar.y + 8.0, 30.0), &tr("and see whether the model can still repeat what it has read"), 12.5, Font::Regular, t.muted);
+            return map;
+        };
+        let (map, low) = area.take_top((area.h * 0.5).max(area.h - 262.0));
+        let low = low.pad(0.0, 8.0, 0.0, 0.0);
+        match done {
+            None => working(ui, low, &tr("Reading again without some heads"), progress),
+            Some(Err(e)) => error(ui, low, &e),
+            Some(Ok(v)) => {
+                let base = v[0].second;
+                let rise = |k: usize| v.iter().find(|o| o.kind == Some(k)).map_or(0.0, |o| o.second - base);
+                let (ind, chance) = (rise(1), rise(KINDS.len()));
+                // Copying is only there to lose when the second reading is easier than the first.
+                let copies = v[0].first - v[0].second;
+                let say = if copies < 0.5 {
+                    trf("This model hardly repeats what it has read: the second reading is only {} easier than the first, so there is little copying to switch off.", &[&format!("{copies:.2}")])
+                } else if ind > chance.max(0.0) * 2.0 + 0.2 {
+                    trf("Without its induction heads the model repeats much worse (loss +{}, against +{} without four random heads): these heads do the copying.", &[&format!("{ind:.2}"), &format!("{chance:.2}")])
+                } else {
+                    trf("Without its induction heads the loss changes by {}, against {} without four random heads: other heads take over the copying.", &[&format!("{ind:+.2}"), &format!("{chance:+.2}")])
+                };
+                let h = ui.paragraph(Rect::new(low.x, low.y, low.w, 36.0), &say, 12.5, Font::Bold, t.ink);
+                let cols = [Column::new(mark("Switched off"), 1.6), Column::new(mark("Heads"), 2.2), Column::new(mark("Loss, first reading"), 1.0), Column::new(mark("Loss, second reading"), 1.0), Column::new(mark("Change"), 0.8)];
+                self.table.draw(ui, ctx, "heads-off", low.pad(0.0, h + 8.0, 0.0, 0.0), &cols, v.len(), 26.0, &|r, c| {
+                    let o = &v[r];
+                    match c {
+                        0 => Value::Text(match o.kind {
+                            None => tr("nothing"),
+                            Some(k) => KINDS.get(k).map_or_else(|| tr("four at random"), |s| tr(s)),
+                        }),
+                        1 => Value::Text(o.heads.iter().map(|(l, h)| format!("L{l}·H{h}")).collect::<Vec<_>>().join("  ")),
+                        2 => Value::Num(f64::from(o.first), format!("{:.2}", o.first)),
+                        3 => Value::Num(f64::from(o.second), format!("{:.2}", o.second)),
+                        _ => Value::Num(f64::from(o.second - base), if r == 0 { String::new() } else { format!("{:+.2}", o.second - base) }),
+                    }
+                }, None);
+            }
+        }
+        map
+    }
 }
 
 impl View for Heads {
@@ -278,20 +390,39 @@ impl View for Heads {
     }
     fn reset(&mut self) {
         self.job = None;
+        self.off = None;
     }
     fn syncs_workspace(&self) -> bool {
         true
     }
     fn busy(&self) -> bool {
-        self.job.as_ref().is_some_and(|j| j.result.is_none())
+        self.job.as_ref().is_some_and(|j| j.result.is_none()) || self.off.as_ref().is_some_and(|j| j.result.is_none())
+    }
+    fn data(&self, _ctx: &Ctx) -> modeldive_core::Json {
+        use modeldive_core::{obj, Json};
+        let Some(Some(Ok(sc))) = self.job.as_ref().map(|j| j.result.as_ref()) else { return Json::Null };
+        let heads = (0..sc.layers).filter(|l| sc.has_attn[*l]).flat_map(|l| (0..sc.present[l]).map(move |h| (l, h))).map(|(l, h)| {
+            let v = sc.s[l * sc.heads + h];
+            obj! { "layer" => l, "head" => h, "previous_token" => f64::from(v[0]), "induction" => f64::from(v[1]), "duplicate_token" => f64::from(v[2]), "attention_sink" => f64::from(v[3]) }
+        });
+        let mut j = obj! { "random_tokens_read_twice" => sc.length, "heads" => Json::Array(heads.collect()) };
+        if let Some(Some(Ok(v))) = self.off.as_ref().map(|j| j.result.as_ref()) {
+            j.insert("switched_off", Json::Array(v.iter().map(|o| obj! { "kind" => match o.kind { None => "none", Some(k) => KINDS.get(k).copied().unwrap_or("random") }, "heads" => o.heads.iter().map(|(l, h)| format!("L{l}.H{h}")).collect::<Vec<_>>().join(" "), "loss_first_reading" => f64::from(o.first), "loss_second_reading" => f64::from(o.second) }).collect()));
+        }
+        j
     }
     fn actions(&self) -> Vec<super::ActionSpec> {
         use super::ActionSpec as A;
         vec![
             A::new("part", mark("Probe the encoder or the decoder (encoder–decoder models)"), "Encoder-decoder models: probe the heads of the encoder or of the decoder.").choice("part", "Which stack.", &["encoder", "decoder"]).req().long(),
+            A::new("test", mark("Switch the strongest heads off"), "Language models: switch off the four strongest heads of each kind, and four at random, and measure how much worse the repeated tokens are predicted. Shows whether the heads found really do the copying.").long(),
         ]
     }
     fn act(&mut self, _ctx: &mut Ctx, action: &str, args: &modeldive_core::Json) -> Option<String> {
+        if action == "test" {
+            self.test = true;
+            return Some("reading again without the strongest heads".into());
+        }
         (action == "part").then(|| {
             let decoder = args.get("part").and_then(modeldive_core::Json::as_str) == Some("decoder");
             if decoder != self.decoder {
@@ -334,6 +465,7 @@ impl View for Heads {
             r = rest;
         }
         let decoder = self.decoder;
+        let kept = probe.clone();
         let job = self.job.get_or_insert_with(|| {
             Job::spawn_model(move |p| match &probe {
                 super::probe::Probe::Llm(e) => classify(e, 48, p).map(Arc::new),
@@ -361,10 +493,11 @@ impl View for Heads {
             ui.label(Rect::new(x + 18.0, legend.y, w + 4.0, 28.0), &kind, 12.5, Font::Regular, t.ink2);
             x += w + 40.0;
         }
+        let rest = if sc.twice.is_some() { self.switched(ui, ctx, rest) } else { rest };
         let (grid_r, side) = rest.take_left((rest.w * 0.62).max(300.0));
         let grid = grid_r.pad(40.0, 26.0, 10.0, 10.0);
-        let cw = (grid.w / sc.heads as f32).min(40.0);
-        let ch = (grid.h / sc.layers as f32).min(28.0);
+        let cw = (grid.w / sc.heads as f32).min(76.0);
+        let ch = (grid.h / sc.layers as f32).min(48.0);
         for h in (0..sc.heads).step_by((sc.heads / 16).max(1)) {
             ui.label_center(Rect::new(grid.x + h as f32 * cw, grid.y - 20.0, cw, 16.0), &h.to_string(), 10.0, Font::Mono, t.muted);
         }
@@ -414,6 +547,12 @@ impl View for Heads {
             }
         }
         self.hover = hover;
+        if std::mem::take(&mut self.test) {
+            if let super::probe::Probe::Llm(e) = &kept {
+                let (e, sc) = (e.clone(), sc.clone());
+                self.off = Some(Job::spawn_model(move |p| switch_off(&e, &sc, p)));
+            }
+        }
         // Strongest heads of each kind, after the chosen head and where to take it.
         let side = side.pad(20.0, 0.0, 0.0, 0.0);
         let mut y = side.y;

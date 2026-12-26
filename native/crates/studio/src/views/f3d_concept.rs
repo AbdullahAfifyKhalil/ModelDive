@@ -636,7 +636,15 @@ impl View for Concept {
         }
         if let Some(b) = self.best() {
             let l = self.chosen().unwrap_or(b);
-            let mut out = vec![trf("Clearest at layer {} (separation {}, {} of {} sorted right)", &[&(b + 1), &format!("{:.1}", self.floors[b].fisher), &self.floors[b].correct, &self.floors[b].xy.len()]), trf("Points to: {}", &[&self.words_up.iter().take(6).map(|(w, _)| w.trim().to_string()).collect::<Vec<_>>().join(" · ")]), trf("Slider acts after layer {}", &[&(l + 1)])];
+            let mut out = vec![{
+                let f = &self.floors[b];
+                // Half right is what a coin gives: say plainly that nothing was found.
+                if f.correct * 4 < f.xy.len() * 3 {
+                    trf("No clear direction: the best layer, {}, sorts {} of {} texts, and a coin sorts half.", &[&(b + 1), &f.correct, &f.xy.len()])
+                } else {
+                    trf("Clearest at layer {}: {} of {} texts sorted right, separation {}", &[&(b + 1), &f.correct, &f.xy.len(), &format!("{:.1}", f.fisher)])
+                }
+            }, trf("Points to: {}", &[&self.words_up.iter().take(6).map(|(w, _)| w.trim().to_string()).collect::<Vec<_>>().join(" · ")]), trf("Slider acts after layer {}", &[&(l + 1)])];
             for (s, text) in self.written.iter().rev().take(3) {
                 out.push(format!("{s:+.1}: {}", short(text, 60)));
             }
@@ -644,8 +652,7 @@ impl View for Concept {
                 if y + 18.0 > side.bottom() {
                     break;
                 }
-                ui.label(ui.at(side, 0.0, side.w, y, 16.0), &line, 11.5, Font::Regular, t.ink);
-                y += 18.0;
+                y += ui.paragraph(ui.at(side, 0.0, side.w, y, side.bottom() - y), &line, 11.5, Font::Regular, t.ink) + 4.0;
             }
         }
         if let Some(e) = &self.error {

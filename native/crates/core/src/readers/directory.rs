@@ -36,7 +36,8 @@ fn weight_files(folder: &Path, depth: usize, found: &mut BTreeMap<PathBuf, Vec<(
             continue;
         }
         let stem = child.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
-        if SKIP_STEMS.contains(&stem.as_str()) {
+        // `step-000100.optim.safetensors`: the optimiser's state beside a training checkpoint.
+        if SKIP_STEMS.contains(&stem.as_str()) || stem.ends_with(".optim") {
             continue;
         }
         if let Some(format) = super::file_format(&child) {
@@ -45,10 +46,24 @@ fn weight_files(folder: &Path, depth: usize, found: &mut BTreeMap<PathBuf, Vec<(
     }
 }
 
+/// The step a training checkpoint was saved at (`step-000100.safetensors`).
+fn step_of(file: &Path) -> Option<u64> {
+    file.file_stem()?.to_str()?.strip_prefix("step-")?.parse().ok()
+}
+
+/// A training run saves the whole model again and again: only the newest one is the model. What
+/// else the run wrote (its first weights, the data it learned from) is not.
+fn newest_checkpoint(files: &mut Vec<(PathBuf, &'static str)>) {
+    if let Some(last) = files.iter().filter_map(|(f, _)| step_of(f)).max() {
+        files.retain(|(f, _)| step_of(f) == Some(last));
+    }
+}
+
 impl DirectorySource {
     pub fn open(path: &Path) -> Result<DirectorySource> {
         let mut found = BTreeMap::new();
         weight_files(path, 0, &mut found);
+        found.values_mut().for_each(newest_checkpoint);
         let mut parts: Vec<(String, Box<dyn Source>)> = Vec::new();
         for (folder, files) in found {
             let formats: HashSet<&str> = files.iter().map(|(_, f)| *f).collect();
@@ -215,5 +230,31 @@ impl Source for DirectorySource {
     fn read_bytes(&self, name: &str, start: u64, count: u64) -> Result<Vec<u8>> {
         let (index, inner) = self.owner.get(name).ok_or_else(|| Error::new(format!("No tensor named {name:?}")))?;
         self.parts[*index].1.read_bytes(inner, start, count)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+
+    #[test]
+    fn a_training_folder_is_its_newest_checkpoint_without_the_optimiser() {
+        let d = std::env::temp_dir().join(format!("modeldive-steps-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        // One tensor "w" holding the step it was saved at.
+        let save = |name: &str, v: f32| {
+            let head = r#"{"w":{"dtype":"F32","shape":[1],"data_offsets":[0,4]}}"#;
+            let mut b = (head.len() as u64).to_le_bytes().to_vec();
+            b.extend_from_slice(head.as_bytes());
+            b.extend_from_slice(&v.to_le_bytes());
+            std::fs::write(d.join(name), b).unwrap();
+        };
+        for (n, v) in [("step-000009.safetensors", 9.0), ("step-000100.safetensors", 100.0), ("step-000100.optim.safetensors", -1.0), ("step-000020.safetensors", 20.0)] {
+            save(n, v);
+        }
+        let s = crate::open(&d).unwrap();
+        assert_eq!(s.tensors().len(), 1);
+        assert_eq!(s.read("w").unwrap().data, vec![100.0]);
+        let _ = std::fs::remove_dir_all(&d);
     }
 }

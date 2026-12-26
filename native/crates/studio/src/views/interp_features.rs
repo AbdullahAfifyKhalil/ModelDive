@@ -718,6 +718,11 @@ impl Features {
         }
         let (info, rest) = rest.take_top(24.0);
         ui.label(info, &trf("Corpus: {} (choose a dataset in Datasets to scan another)", &[&from]), 11.5, Font::Regular, t.muted);
+        // A small model reads the sample text in a moment: open with a result.
+        let small = ctx.model.as_ref().and_then(|m| m.engine.as_ref()).and_then(|j| j.result.as_ref()).and_then(|r| r.as_ref().ok()).is_some_and(|e| e.model.hidden <= 512);
+        if self.scan.is_none() && small && !encoder && self.kind != 3 {
+            self.start_scan(ctx);
+        }
         let Some(sc) = self.scan.as_mut() else {
             return empty(ui, rest, &tr("No scan yet"), &tr("Pick what to measure and press Scan: the strongest examples appear as the corpus is read."));
         };
@@ -735,7 +740,7 @@ impl Features {
                 ui.state.animating = true;
                 trf("{}: {} of {} windows read…", &[&sc.label, &read, &total])
             }
-            Some(Ok(file)) => trf("{}: {} tokens, mean {}, {}% above zero · stored in {}", &[&sc.label, &best.tokens, &format!("{:.3}", best.mean()), &format!("{:.0}", 100.0 * best.active as f64 / best.tokens.max(1) as f64), file]),
+            Some(Ok(_)) => trf("{}: {} tokens, mean {}, {}% above zero", &[&sc.label, &best.tokens, &format!("{:.3}", best.mean()), &format!("{:.0}", 100.0 * best.active as f64 / best.tokens.max(1) as f64)]),
             Some(Err(err)) => trf("{}: stopped ({}) after {} of {} windows", &[&sc.label, err, &read, &total]),
         };
         let (st, rest) = rest.take_top(22.0);

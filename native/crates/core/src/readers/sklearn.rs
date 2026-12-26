@@ -498,6 +498,16 @@ fn lower_inner(g: &mut G, est: &Value, x: &str, features: usize, prefix: &str) -
             let icp: Vec<f64> = arr(est, "intercept_").map(|a| a.values).filter(|v| v.len() == rows).unwrap_or_else(|| vec![0.0; rows]);
             let mut attrs = Json::object();
             let classes = class_attrs(est, &mut attrs, g.plain);
+            let loss = if name == "SGDClassifier" { text(est, "loss").unwrap_or_default() } else { String::new() };
+            if matches!(loss.as_str(), "log_loss" | "log" | "modified_huber") {
+                // The label of the largest decision (sigmoids of far-off ones are all 1), and
+                // predict_proba's own formula beside it. The other losses have only decisions.
+                let d = g.linear(x, &coef.values, &icp, rows, &p("decision"));
+                let scores = more::sgd_proba(g, &d, rows, loss == "modified_huber");
+                let best = if rows == 1 { more::both(g, d, 2) } else { d };
+                let label = g.classified(est, best, classes, prefix).names.remove(0);
+                return Ok(Out { names: vec![label, scores], width: classes });
+            }
             let logistic = name.starts_with("LogisticRegression") || name == "LinearDiscriminantAnalysis";
             if logistic && text(est, "multi_class").as_deref() == Some("ovr") && rows > 1 {
                 // One-vs-rest: a sigmoid per class, normalised to sum to one (predict_proba).
@@ -608,7 +618,7 @@ fn lower_inner(g: &mut G, est: &Value, x: &str, features: usize, prefix: &str) -
             let mut classes = 1;
             for (k, m) in members.iter().enumerate() {
                 let tree = lookup(m, "tree_").ok_or_else(|| Error::new("a tree without tree_"))?;
-                classes = sk_tree(&mut t, k, &tree, if classifier { Leaf::Proportions(scale) } else { Leaf::Value(scale, 0) })?;
+                classes = sk_tree(&mut t, k, &tree, if classifier { Leaf::Proportions(scale) } else { Leaf::Targets(scale) })?;
             }
             finish_trees(g, est, x, t, classifier, classes.max(1), "NONE", vec![], prefix)
         }
@@ -723,11 +733,14 @@ fn lower_inner(g: &mut G, est: &Value, x: &str, features: usize, prefix: &str) -
 enum Leaf {
     /// Class proportions (normalised value row), times this factor (1 / trees for forests).
     Proportions(f64),
+    /// One value per target (value[leaf, target, 0]), times this factor.
+    Targets(f64),
     /// value[leaf, 0, 0] times this factor, to this class / target id.
     Value(f64, usize),
 }
 
-/// One scikit-learn `tree_` (sklearn.tree._tree.Tree): nodes records + values. Returns the classes.
+/// One scikit-learn `tree_` (sklearn.tree._tree.Tree): nodes records + values. Returns the classes,
+/// or for `Leaf::Targets` the targets.
 /// Trees from a file are bounded: nodes shared through the pickle memo can make a small file
 /// describe millions of nodes.
 const MAX_TREE_NODES: usize = 4_000_000;
@@ -749,6 +762,13 @@ fn sk_tree(t: &mut Trees, k: usize, tree: &Value, leaf: Leaf) -> Result<usize> {
     }
     let per = values.values.len() / n;
     let classes = values.shape.get(2).copied().unwrap_or(1).max(1);
+    let targets = values.shape.get(1).copied().unwrap_or(1).max(1);
+    if per != targets * classes {
+        bail!("tree_.values does not match its shape");
+    }
+    if targets > 1 && !matches!(leaf, Leaf::Targets(_)) {
+        bail!("this tree predicts {targets} labels per row; classifiers with more than one label per row are not supported");
+    }
     for i in 0..n {
         let (l, r) = (left[i], right[i]);
         if l < 0.0 || r < 0.0 {
@@ -758,6 +778,7 @@ fn sk_tree(t: &mut Trees, k: usize, tree: &Value, leaf: Leaf) -> Result<usize> {
                     let sum: f64 = row.iter().take(classes).sum();
                     row.iter().take(classes).enumerate().map(|(c, v)| (c, if sum > 0.0 { v / sum * s } else { 0.0 })).collect()
                 }
+                Leaf::Targets(s) => row.iter().step_by(classes).enumerate().map(|(id, v)| (id, v * s)).collect(),
                 Leaf::Value(s, id) => vec![(id, row.first().copied().unwrap_or(0.0) * s)],
             };
             t.leaf(k, i, &w);
@@ -773,7 +794,7 @@ fn sk_tree(t: &mut Trees, k: usize, tree: &Value, leaf: Leaf) -> Result<usize> {
             t.branch(k, i, feature[i].max(0.0) as usize, threshold[i], "BRANCH_LEQ", l, r, missing.get(i).copied().unwrap_or(0.0) != 0.0, gain);
         }
     }
-    Ok(classes)
+    Ok(if matches!(leaf, Leaf::Targets(_)) { targets } else { classes })
 }
 
 /// One histogram-gradient-boosting `TreePredictor`: nodes records with value / left / right.

@@ -90,6 +90,108 @@ pub struct Train {
     designed: Option<(String, Json)>,
     /// Pending OS file picker target: 1 = Recipe dataset, 2 = Recipe checkpoint, 3 = Fine-tune dataset.
     pick_target: Option<u8>,
+    /// The column to predict; empty = the guess.
+    label: String,
+    /// A tokenizer to learn text with (Design's), as a folder or its tokenizer.json; empty = the
+    /// model's own, or plain bytes.
+    tokenizer: String,
+    /// What the chosen dataset has, and the path it was read from.
+    columns: Option<Job<train_job::Columns>>,
+    columns_of: String,
+    /// The recipe values and the network as last proposed: replaced for another dataset only
+    /// while nobody has changed them.
+    proposed: Vec<String>,
+    proposed_source: Option<usize>,
+    /// The trained file a save dialog is open for.
+    saving: Option<PathBuf>,
+}
+
+/// What can be done with a finished run's model.
+const USES: [&str; 5] = ["open", "chat", "try", "export", "again"];
+
+/// Buttons in a row that go on below when the width is used up. Returns the pressed one and the height.
+fn button_row(ui: &mut Ui, r: Rect, buttons: &[(&'static str, String)]) -> (Option<&'static str>, f32) {
+    let (mut x, mut y, mut hit) = (0.0, r.y, None);
+    for (i, (what, label)) in buttons.iter().enumerate() {
+        let w = (ui.button_width(label) + 6.0).min(r.w);
+        if x > 0.0 && x + w > r.w {
+            (x, y) = (0.0, y + 40.0);
+        }
+        if act::button(ui, "use_result", ui.at(r, x, w, y, 32.0), label, if i == 0 { ButtonKind::Primary } else { ButtonKind::Normal }) {
+            hit = Some(*what);
+        }
+        x += w + 8.0;
+    }
+    (hit, y + 32.0 - r.y)
+}
+
+/// The end of a run: how good it is, where it is, and what to do next.
+fn draw_result(ui: &mut Ui, r: Rect, l: &Live, language: bool, chosen: &mut Option<&'static str>) -> f32 {
+    let t = ui.theme.clone();
+    let green = if t.dark { Color::hex(0x34d399) } else { Color::hex(0x059669) };
+    let Some((_, path)) = l.checkpoints.last() else { return 0.0 };
+    let mut buttons: Vec<(&'static str, String)> = if language { vec![("chat", tr("Chat with it"))] } else { vec![("try", tr("Try it on data"))] };
+    buttons.extend([("open", tr("Open this model")), ("export", tr("Export")), ("again", tr("Train again"))]);
+    let regress = matches!(&l.ready, Some(Msg::Ready { task: Task::Regress, .. }));
+    let score = l.evals.last().map(|e| match e.accuracy {
+        Some(a) if !language => trf("On rows it never saw, {} of its answers are right.", &[&format!("{:.1}%", a * 100.0)]),
+        _ if language => trf("Validation loss {}: on average it gives the right next token a chance of {}.", &[&format!("{:.3}", e.loss), &format!("{:.1}%", (-e.loss).exp() * 100.0)]),
+        _ if regress => trf("Validation loss {} (0 is perfect; 1 is no better than always answering the average).", &[&format!("{:.3}", e.loss)]),
+        _ => trf("Validation loss {}", &[&format!("{:.3}", e.loss)]),
+    });
+    let key = id("train-result-height");
+    let known = ui.state.floats.get(&key).copied().unwrap_or(128.0);
+    let card = Rect::new(r.x, r.y, r.w, known);
+    ui.canvas.fill_round_rect(card, 10.0, t.surface.mix(green, if t.dark { 0.10 } else { 0.05 }));
+    ui.canvas.stroke_round_rect(card, 10.0, 1.0, green.with_alpha(0.5));
+    let inner = card.pad(16.0, 12.0, 16.0, 12.0);
+    let mut y = inner.y;
+    ui.label(ui.at(inner, 0.0, inner.w, y, 20.0), &tr("Your model is ready"), 14.5, Font::Bold, t.ink);
+    y += 22.0;
+    if let Some(s) = score {
+        y += ui.paragraph(Rect::new(inner.x, y, inner.w, 20.0), &s, 12.5, Font::Regular, t.ink2) + 2.0;
+    }
+    y += ui.paragraph(Rect::new(inner.x, y, inner.w, 18.0), &trf("Saved in {}", &[&path.display()]), 11.0, Font::Regular, t.muted) + 8.0;
+    let (hit, h) = button_row(ui, Rect::new(inner.x, y, inner.w, 32.0), &buttons);
+    *chosen = hit.or(*chosen);
+    let height = y + h + 12.0 - card.y;
+    ui.state.floats.insert(key, height);
+    height + 14.0
+}
+
+/// A run that failed: the whole reason, and the way back.
+fn draw_failed(ui: &mut Ui, r: Rect, why: &str, chosen: &mut Option<&'static str>) -> f32 {
+    let t = ui.theme.clone();
+    let mut y = r.y;
+    ui.label(ui.at(r, 0.0, r.w, y, 20.0), &tr("The run did not finish"), 14.0, Font::Bold, t.critical);
+    y += 24.0;
+    y += ui.paragraph(Rect::new(r.x, y, r.w, 20.0), why, 12.5, Font::Regular, t.ink2) + 10.0;
+    let (hit, h) = button_row(ui, Rect::new(r.x, y, r.w, 32.0), &[("again", tr("Back to the recipe"))]);
+    *chosen = hit.or(*chosen);
+    y + h + 16.0 - r.y
+}
+
+const DEFAULTS: [&str; 11] = ["0.001", "20", "64", "1", "1", "1.0", "0.01", "0.9", "0", "", "64"];
+
+/// A recipe that fits a kind of data: the network, and the values that differ from `DEFAULTS`.
+fn proposal(c: &train_job::Columns) -> (usize, Vec<String>) {
+    let mut f: Vec<String> = DEFAULTS.iter().map(|s| s.to_string()).collect();
+    let mut set = |k: &str, v: &str| {
+        if let Some(i) = FIELDS.iter().position(|(n, _)| *n == k) {
+            f[i] = v.into();
+        }
+    };
+    let source = if c.text {
+        [("lr", "0.003"), ("batch", "16"), ("epochs", "8"), ("max_steps", "400"), ("seq_len", "128"), ("warmup", "20")].iter().for_each(|(k, v)| set(k, v));
+        4
+    } else {
+        if c.small {
+            // A few hundred rows are over in five steps: go through them many times.
+            [("lr", "0.01"), ("batch", "16"), ("epochs", "40"), ("warmup", "10")].iter().for_each(|(k, v)| set(k, v));
+        }
+        usize::from(c.pictures)
+    };
+    (source, f)
 }
 
 impl Default for Train {
@@ -102,7 +204,7 @@ impl Default for Train {
             resume: String::new(),
             optimiser: 0,
             schedule: 0,
-            fields: ["0.001", "20", "64", "1", "1", "1.0", "0.01", "0.9", "0", "", "64"].iter().map(|s| s.to_string()).collect(),
+            fields: DEFAULTS.iter().map(|s| s.to_string()).collect(),
             rows: "20000".into(),
             estimate: None,
             estimate_key: String::new(),
@@ -118,9 +220,17 @@ impl Default for Train {
             ft: Default::default(),
             designed: None,
             pick_target: None,
+            label: String::new(),
+            tokenizer: String::new(),
+            columns: None,
+            columns_of: String::new(),
+            proposed: DEFAULTS.iter().map(|s| s.to_string()).collect(),
+            proposed_source: Some(0),
+            saving: None,
         };
         if let Some(p) = env("MODELDIVE_TRAIN_PRESET") {
             t.source = train_job::PRESETS.iter().position(|x| *x == p).unwrap_or(0);
+            t.proposed_source = None;
         }
         if let Some(r) = env("MODELDIVE_TRAIN_RECIPE").and_then(|r| Json::parse(&r).ok()) {
             t.set_recipe(&r);
@@ -133,6 +243,31 @@ impl Default for Train {
         }
         t
     }
+}
+
+/// Why `v` cannot be the value of the recipe's `key`, in words for the person.
+fn problem(key: &str, label: &str, v: &str) -> Option<String> {
+    use modeldive_engine::train::keys;
+    keys::want(&keys::RUN, key).and_then(|w| problem_with(w, key, label, v))
+}
+
+pub(super) fn problem_with(want: modeldive_engine::train::keys::Want, key: &str, label: &str, v: &str) -> Option<String> {
+    use modeldive_engine::train::keys::{self, Want};
+    let json = v.parse::<f64>().map_or(Json::from(v), |x| if x.fract() == 0.0 && x.abs() < 1e15 { Json::from(x as i64) } else { Json::from(x) });
+    keys::wrong(key, &json, want)?;
+    Some(match want {
+        Want::Above0(hi) => trf("{}: write a number above 0 and at most {}", &[&label, &hi]),
+        Want::Num(lo, hi) => trf("{}: write a number from {} to {}", &[&label, &lo, &hi]),
+        Want::Whole(lo) => trf("{}: write a whole number, {} or more", &[&label, &lo]),
+        _ => trf("{}: this value cannot be used", &[&label]),
+    })
+}
+
+/// Open a trained model and go to a view with it, carrying an input file along.
+pub(super) fn open_trained(ctx: &mut Ctx, path: &Path, view: &str, file: Option<&str>) {
+    let ws = crate::workspace::Workspace { file: file.map(String::from), dataset: file.map(String::from), ..Default::default() };
+    crate::notes::set_after_open(&path.to_string_lossy(), view, ws);
+    ctx.opening = Some(crate::open(path.to_path_buf()));
 }
 
 fn field_f(v: &str) -> Option<f64> {
@@ -164,7 +299,7 @@ impl Train {
             self.schedule = SCHEDULES.iter().position(|x| *x == s).unwrap_or(self.schedule);
         }
         for (i, (k, _)) in FIELDS.iter().enumerate() {
-            if let Some(v) = a.get(k) {
+            if let Some(v) = a.get(k).filter(|v| !v.is_null()) {
                 self.fields[i] = match v {
                     Json::Str(s) => s.clone(),
                     other => other.to_compact(),
@@ -180,9 +315,11 @@ impl Train {
                 let name = a.get("design_name").and_then(Json::as_str).unwrap_or("design").to_string();
                 self.designed = Some((name, spec));
                 self.source = train_job::PRESETS.len() + 2;
+                self.proposed_source = None;
             }
         }
         if let Some(p) = a.get("model").and_then(Json::as_str) {
+            self.proposed_source = None;
             if let Some(i) = train_job::PRESETS.iter().position(|x| *x == p) {
                 self.source = i;
             } else if p == "open" {
@@ -191,6 +328,12 @@ impl Train {
         }
         if let Some(d) = a.get("dataset").and_then(Json::as_str) {
             self.dataset = d.to_string();
+        }
+        if let Some(l) = a.get("label").and_then(Json::as_str) {
+            self.label = l.trim().to_string();
+        }
+        if let Some(t) = a.get("tokenizer").and_then(Json::as_str) {
+            self.tokenizer = t.trim().to_string();
         }
         if let Some(r) = a.get("resume").and_then(Json::as_str) {
             self.resume = r.to_string();
@@ -212,15 +355,82 @@ impl Train {
                 }
             }
         }
+        for (k, v) in [("label", &self.label), ("tokenizer", &self.tokenizer)] {
+            if !v.is_empty() {
+                j.insert(k, v.as_str());
+            }
+        }
         if self.optimiser == 2 && field_f(&self.fields[7]).is_some_and(|m| m > 0.0) {
             j.insert("nesterov", true);
         }
         j
     }
 
-    fn plan(&self, ctx: &Ctx) -> Result<Plan, String> {
+    /// Look at a newly chosen dataset: its columns, and a recipe that suits it.
+    fn meet_dataset(&mut self) {
+        let path = self.dataset.trim().to_string();
+        if path != self.columns_of {
+            let p = PathBuf::from(&path);
+            self.columns = p.is_file().then(|| Job::spawn(move |_| train_job::look_at(&p).map_err(|e| e.to_string())));
+            self.columns_of = path;
+        }
+        let Some(c) = self.columns.as_mut().and_then(|j| if j.running() { None } else { j.done() }).and_then(|r| r.as_ref().ok()) else { return };
+        if !self.label.is_empty() && !c.names.contains(&self.label) {
+            self.label.clear();
+        }
+        let (source, fields) = proposal(c);
+        // A value somebody typed stays; the others follow the data.
+        for i in 0..FIELDS.len() {
+            if self.fields[i] == self.proposed[i] {
+                self.fields[i] = fields[i].clone();
+            }
+        }
+        self.proposed = fields;
+        if self.proposed_source == Some(self.source) {
+            self.source = source;
+            self.proposed_source = Some(source);
+        }
+    }
+
+    /// What is wrong with a value of the recipe, in words.
+    fn field_problem(&self, i: usize) -> Option<String> {
+        let (key, label) = FIELDS[i];
+        let v = self.fields[i].trim();
+        let may_be_empty = !matches!(key, "lr" | "batch" | "epochs");
+        if v.is_empty() && may_be_empty {
+            return None;
+        }
+        // Momentum belongs to SGD, tokens per window to text.
+        if key == "momentum" && self.optimiser != 2 {
+            return None;
+        }
+        problem(key, &tr(label), v)
+    }
+
+    /// Why the run cannot start as it stands.
+    fn blocked(&self) -> Option<String> {
         if self.dataset.trim().is_empty() {
-            return Err(tr("Choose a dataset (open one in Datasets, or type its path)."));
+            return Some(tr("Choose a dataset (open one in Datasets, or type its path)."));
+        }
+        if !Path::new(self.dataset.trim()).exists() {
+            return Some(trf("There is no file at {}", &[&self.dataset.trim()]));
+        }
+        if let Some(e) = (0..FIELDS.len()).find_map(|i| self.field_problem(i)).or_else(|| problem("rows", &tr("Rows to read"), self.rows.trim())) {
+            return Some(e);
+        }
+        if self.source == train_job::PRESETS.len() + 1 && !Path::new(self.resume.trim()).is_file() {
+            return Some(tr("Choose the checkpoint to continue from (a step-….safetensors file)."));
+        }
+        match self.columns.as_ref().and_then(|j| j.result.as_ref()) {
+            Some(Err(e)) => Some(e.clone()),
+            Some(Ok(c)) if self.label.is_empty() && c.label.is_none() && !c.text => Some(trf("Choose the column to predict. The columns are: {}", &[&c.names.join(", ")])),
+            _ => None,
+        }
+    }
+
+    fn plan(&self, ctx: &Ctx) -> Result<Plan, String> {
+        if let Some(why) = self.blocked() {
+            return Err(why);
         }
         let n = train_job::PRESETS.len();
         let source = if self.source < n {
@@ -230,10 +440,14 @@ impl Train {
         } else if self.source == n {
             Source::Weights(finetunable(ctx).ok_or_else(|| tr("The open model cannot be fine-tuned here (Llama-family folders only)."))?)
         } else {
-            Source::Resume(PathBuf::from(&self.resume))
+            Source::Resume(PathBuf::from(self.resume.trim()))
         };
         let recipe = self.recipe_json();
         let mut data = DataOpts::from_json(Path::new(self.dataset.trim()), &recipe);
+        if data.label.is_none() {
+            // The one that is shown, not another guess from more rows.
+            data.label = self.columns.as_ref().and_then(|j| j.result.as_ref()).and_then(|r| r.as_ref().ok()).filter(|c| !c.text).and_then(|c| c.label.clone());
+        }
         if let Some(r) = field_f(&self.rows) {
             data.rows = r.max(1.0) as usize;
         }
@@ -264,6 +478,15 @@ impl Train {
         if self.running() {
             return Err(tr("A run is going; stop it first."));
         }
+        // A start right after the dataset was named must not run ahead of the look at it.
+        self.meet_dataset();
+        for _ in 0..200 {
+            if !self.columns.as_mut().is_some_and(|j| j.running()) {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+        self.meet_dataset();
         let plan = self.plan(ctx)?;
         self.control = Arc::new(Control::default());
         self.live = Live::default();
@@ -281,7 +504,7 @@ impl Train {
         .named(&tr("Training"));
         self.stream = Some(stream);
         self.tab = 1;
-        Ok(format!("started {}", self.plan_label))
+        Ok(trf("Training {} started", &[&self.plan_label]))
     }
 
     fn pump(&mut self, ctx: &Ctx) {
@@ -319,7 +542,7 @@ impl Train {
             if self.live.done.is_some() && !self.live.steps.is_empty() {
                 let secs = self.started_at.map_or(0.0, |t| t.elapsed().as_secs_f64());
                 let model = ctx.model.as_ref().map(|m| m.path.to_string_lossy().to_string()).unwrap_or_default();
-                let rec = train_job::record(&self.plan_label, &model, &self.live.steps, &self.live.evals, secs, &self.recipe_json(), obj! { "dataset" => self.dataset.as_str() });
+                let rec = train_job::record(&self.plan_label, &model, &self.live.steps, &self.live.evals, secs, &self.recipe_json(), obj! { "dataset" => self.dataset.as_str(), "checkpoint" => self.live.checkpoints.last().map(|(_, p)| p.to_string_lossy().to_string()).unwrap_or_default() });
                 crate::results::append(&rec);
                 self.runs = None;
             }
@@ -378,6 +601,7 @@ impl Train {
     }
 
     fn draw_recipe(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
+        self.meet_dataset();
         let t = ui.theme.clone();
         let accent = if t.dark { Color::hex(0x60a5fa) } else { Color::hex(0x2563eb) };
         let ok_col = if t.dark { Color::hex(0x34d399) } else { Color::hex(0x059669) };
@@ -392,8 +616,10 @@ impl Train {
         };
 
         // ================= LEFT: Scratch Network & Recipe Builder =================
-        let inner_box = ui.panel(left, &tr("Network & Training Recipe"));
+        let inner_box = ui.panel(left, &tr("What to train, and how"));
         ui.scroll(id("train-recipe-scroll"), inner_box, |ui, inner| {
+            // Room for the scroll bar beside the fields.
+            let inner = ui.at(inner, 0.0, inner.w - 10.0, inner.y, inner.h);
             let mut y = inner.y;
             let lw = if inner.w < 340.0 { 96.0 } else { 124.0 };
             let row = |ui: &mut Ui, y: f32, label: &str| ui.label(ui.at(inner, 0.0, lw, y + 6.0, 20.0), label, 12.0, Font::Regular, t.muted);
@@ -422,6 +648,7 @@ impl Train {
             });
             if let Some(i) = pick_arch {
                 self.source = i;
+                self.proposed_source = None;
             }
             y += 34.0;
 
@@ -438,6 +665,7 @@ impl Train {
             }
             if let Some(k) = act::dropdown(ui, "recipe", 0x7A_01, ui.at(inner, lw, (inner.w - lw).max(80.0), y, 30.0), &opts, self.source) {
                 self.source = k;
+                self.proposed_source = None;
             }
             y += 38.0;
             if self.source == train_job::PRESETS.len() + 1 {
@@ -463,8 +691,8 @@ impl Train {
             }
             let browse_lbl = tr("Browse…");
             let brw = ui.button_width(&browse_lbl).clamp(66.0, 92.0);
-            let rows_w = 68.0;
-            let ds_w = (inner.w - lw - brw - rows_w - 12.0).max(60.0);
+            let rows_w = if inner.w < 340.0 { 65.0 } else { 68.0 };
+            let ds_w = (inner.w - lw - brw - rows_w - 12.0).max(48.0);
             let mut v = self.dataset.clone();
             act::text_field(ui, "recipe", 0x7A_03, ui.at(inner, lw, ds_w, y, 30.0), &mut v, "mnist_train.parquet");
             self.dataset = v;
@@ -476,8 +704,49 @@ impl Train {
             act::text_field(ui, "recipe", 0x7A_04, ui.at(inner, lw + ds_w + brw + 12.0, rows_w, y, 30.0), &mut rows, "rows");
             self.rows = rows;
             y += 34.0;
-            ui.label(ui.at(inner, lw, (inner.w - lw).max(80.0), y, 16.0), &tr("Parquet, CSV, JSONL, or plain text · right box caps row count"), 10.5, Font::Regular, t.muted);
-            y += 24.0;
+            y += ui.paragraph(ui.at(inner, lw, (inner.w - lw).max(80.0), y, 16.0), &tr("Parquet, CSV, JSONL or plain text. The small box: how many rows to read"), 10.5, Font::Regular, t.muted);
+            y += 8.0;
+            let (chosen, h) = crate::components::practice::row(ui, Rect::new(inner.x, y, inner.w, 24.0), &["table", "text"]);
+            match chosen {
+                Some(Ok(p)) => {
+                    self.dataset = p;
+                    self.label.clear();
+                    self.tokenizer.clear();
+                }
+                Some(Err(e)) => ctx.notify(modeldive_ui::NoticeKind::Error, e),
+                None => {}
+            }
+            y += h + 6.0;
+            // The column to predict, once the file has been read.
+            let found = self.columns.as_ref().and_then(|j| j.result.as_ref()).and_then(|r| r.as_ref().ok()).cloned();
+            if let Some(c) = found.filter(|c| c.names.len() > 1) {
+                row(ui, y, &tr("Label column"));
+                let first = match &c.label {
+                    Some(g) => trf("{} (guessed)", &[g]),
+                    None if c.text => tr("None: learn the text itself"),
+                    None => tr("Choose a column"),
+                };
+                let opts: Vec<String> = std::iter::once(first).chain(c.names.iter().cloned()).collect();
+                let now = c.names.iter().position(|n| *n == self.label).map_or(0, |i| i + 1);
+                if let Some(k) = act::dropdown(ui, "recipe", 0x7A_07, ui.at(inner, lw, (inner.w - lw).max(80.0), y, 30.0), &opts, now) {
+                    self.label = if k == 0 { String::new() } else { c.names[k - 1].clone() };
+                }
+                y += 34.0;
+                y += ui.paragraph(ui.at(inner, lw, (inner.w - lw).max(80.0), y, 16.0), &tr("What the network learns to predict from the other columns"), 10.5, Font::Regular, t.muted);
+                y += 10.0;
+            }
+            if !self.tokenizer.is_empty() {
+                row(ui, y, &tr("Tokeniser"));
+                let cw = ui.button_width(&tr("Remove")).clamp(66.0, 92.0);
+                let p = Path::new(&self.tokenizer);
+                let named = if p.extension().is_some() { p.parent().and_then(|p| p.file_name()) } else { p.file_name() };
+                let name = named.map(|n| n.to_string_lossy().to_string()).unwrap_or_else(|| self.tokenizer.clone());
+                ui.label(ui.at(inner, lw, (inner.w - lw - cw - 6.0).max(40.0), y + 6.0, 20.0), &name, 12.5, Font::Medium, t.ink);
+                if act::button(ui, "recipe", ui.at(inner, inner.w - cw, cw, y, 30.0), &tr("Remove"), ButtonKind::Normal) {
+                    self.tokenizer.clear();
+                }
+                y += 38.0;
+            }
 
             // 3) Optimiser & Schedule.
             ui.canvas.fill_rect(Rect::new(inner.x, y, inner.w, 1.0), t.border.with_alpha(if t.dark { 0.35 } else { 0.45 }));
@@ -508,13 +777,19 @@ impl Train {
                 let yy = y + (slot / 2) as f32 * 36.0;
                 ui.label(ui.at(inner, col_off, (half - fw - 4.0).max(24.0), yy + 6.0, 20.0), &tr(FIELDS[i].1), 12.0, Font::Regular, t.muted);
                 let mut v = self.fields[i].clone();
-                act::text_field(ui, "recipe", 0x7A_10 + i as u64, ui.at(inner, col_off + half - fw, fw, yy, 30.0), &mut v, "");
+                let field = ui.at(inner, col_off + half - fw, fw, yy, 30.0);
+                act::text_field(ui, "recipe", 0x7A_10 + i as u64, field, &mut v, "");
                 self.fields[i] = v;
+                if let Some(why) = self.field_problem(i) {
+                    ui.canvas.stroke_round_rect(field, 6.0, 1.6, t.critical);
+                    ui.tooltip(field, why);
+                }
             }
             y += shown_fields.len().div_ceil(2) as f32 * 36.0 + 10.0;
 
             let has_data = !self.dataset.trim().is_empty();
-            let can = has_data && !self.running();
+            let blocked = if self.running() { Some(tr("A run is going; stop it first.")) } else { self.blocked() };
+            let can = blocked.is_none();
             let bw = (inner.w - 12.0) / 2.0;
             if act::button_enabled(ui, "estimate", ui.at(inner, 0.0, bw, y, 34.0), &tr("Estimate"), ButtonKind::Normal, can) {
                 if let Err(e) = self.start_estimate(ctx) {
@@ -527,16 +802,16 @@ impl Train {
                 }
             }
             y += 42.0;
-            if !has_data {
-                let msg = tr("Click Browse… above (or open a file in Datasets) to enable Estimate & Start.");
-                let mh = ui.paragraph(Rect::new(inner.x, y, inner.w, 34.0), &msg, 11.0, Font::Regular, accent);
+            if let Some(why) = blocked {
+                let msg = if has_data { why } else { tr("Press a practice set or Browse… above (or open a file in Datasets) to begin.") };
+                let mh = ui.paragraph(Rect::new(inner.x, y, inner.w, 60.0), &msg, 11.5, Font::Medium, if has_data && !self.running() { t.critical } else { accent });
                 y += mh + 6.0;
             }
             (y + 8.0 - inner.y).max(0.0)
         });
 
         // ================= RIGHT: Training Blueprint & Pre-Run Estimate =================
-        let right_box = ui.panel(right, &tr("Training Blueprint & Pre-Run Check"));
+        let right_box = ui.panel(right, &tr("Check before you start"));
         if let Some(job) = self.estimate.as_mut() {
             let (k, msg) = job.progress.get();
             match job.done() {
@@ -614,53 +889,25 @@ impl Train {
 
         ui.scroll(id("train-blueprint-scroll"), right_box, |ui, a| {
             let mut y = a.y;
-            // 1) Visual Scratch-Training Pipeline Card.
-            let pipe = Rect::new(a.x, y, a.w, 128.0);
-            ui.canvas.fill_round_rect(pipe, 10.0, t.surface.mix(accent, if t.dark { 0.08 } else { 0.03 }));
-            ui.canvas.stroke_round_rect(pipe, 10.0, 1.0, accent.with_alpha(if t.dark { 0.34 } else { 0.24 }));
-            ui.label(ui.at(pipe, 14.0, pipe.w - 28.0, pipe.y + 10.0, 18.0), &tr("End-to-End Training Pipeline"), 12.0, Font::Bold, accent);
-            draw_recipe_pipeline(
-                ui,
-                Rect::new(pipe.x + 14.0, pipe.y + 36.0, pipe.w - 28.0, 78.0),
-                if has_data { &ds_name } else { "Dataset" },
-                &arch_name,
-                &format!("{opt_name} · {sched_name}"),
-                accent,
-                ok_col,
-                &t,
-            );
-            y += pipe.h + 14.0;
-
-            // 2) Live 3-KPI summary tiles.
-            let kw = (a.w - 20.0) / 3.0;
-            let kpis = [
-                (tr("Architecture"), arch_name.clone()),
-                (tr("Optimiser · Batch"), format!("{opt_name} · b={batch}")),
-                (tr("Memory guard"), budget.clone()),
-            ];
-            for (i, (kl, kv)) in kpis.iter().enumerate() {
-                stat(ui, ui.at(Rect::new(a.x, y, a.w, 60.0), i as f32 * (kw + 10.0), kw, y, 60.0), kl, kv);
-            }
-            y += 74.0;
-
             // 3) Readiness Checklist.
-            ui.label(ui.at(a, 0.0, a.w, y, 18.0), &tr("Ready to train checklist"), 12.5, Font::Bold, t.ink);
+            ui.label(ui.at(a, 0.0, a.w, y, 18.0), &tr("Before it starts"), 14.0, Font::Bold, t.ink);
             y += 24.0;
             let checks = [
-                (true, tr("1. Network & Optimiser"), trf("{} with {} ({}, lr={})", &[&arch_name, &opt_name, &sched_name, &lr])),
+                ((0..FIELDS.len()).all(|i| self.field_problem(i).is_none()), tr("The network and how it learns"), trf("{} with {}, learning rate {}, {} schedule, {} examples at a time", &[&arch_name, &opt_name, &lr, &sched_name, &batch])),
                 (
                     has_data,
-                    tr("2. Training Dataset"),
+                    tr("The data"),
                     if has_data {
                         trf("Ready: {}", &[&ds_name])
                     } else {
-                        tr("Click Browse… on the left or inspect a dataset in the Datasets view first.")
+                        tr("Choose a practice set or a file of yours beside this.")
                     },
                 ),
-                (false, tr("3. Estimate & Monitor"), tr("Estimate probes memory & ms/step; Start switches straight to the Live Monitor.")),
+                (false, tr("How long and how much memory"), trf("Estimate runs one real step and tells you. A run may use up to {} here; a bigger one is refused rather than freezing the computer.", &[&budget])),
             ];
             for (done, title, sub) in &checks {
-                let row = Rect::new(a.x, y, a.w, 46.0);
+                let sub_h = ui.paragraph_height((a.w - 52.0).max(40.0), sub, 12.0, Font::Regular);
+                let row = Rect::new(a.x, y, a.w, 34.0 + sub_h);
                 let col = if *done { ok_col } else { t.muted };
                 ui.canvas.fill_round_rect(row, 8.0, t.surface);
                 ui.canvas.stroke_round_rect(row, 8.0, 1.0, if *done { ok_col.with_alpha(0.38) } else { t.border.with_alpha(0.60) });
@@ -672,12 +919,12 @@ impl Train {
                     ui.canvas.stroke_circle(ic.x + 10.0, ic.y + 10.0, 4.0, 1.2, col);
                 }
                 ui.label(ui.at(row, 40.0, (row.w - 52.0).max(40.0), row.y + 6.0, 16.0), title, 12.0, Font::Bold, t.ink);
-                ui.label(ui.at(row, 40.0, (row.w - 52.0).max(40.0), row.y + 24.0, 15.0), sub, 10.5, Font::Regular, if *done { ok_col } else { t.muted });
+                ui.paragraph(ui.at(row, 40.0, (row.w - 52.0).max(40.0), row.y + 25.0, sub_h), sub, 12.0, Font::Regular, t.ink2);
                 y += row.h + 8.0;
             }
             if !has_data {
                 y += 4.0;
-                let ds_btn = tr("Browse Datasets view →");
+                let ds_btn = tr("Open Datasets");
                 let dbw = ui.button_width(&ds_btn).clamp(140.0, 220.0);
                 if ui.button(ui.at(a, 0.0, dbw, y, 30.0), &ds_btn, ButtonKind::Normal) {
                     open_datasets = true;
@@ -696,49 +943,37 @@ impl Train {
         self.rebuild();
         let l = &self.live;
         if self.stream.is_none() {
-            // Distinct Mission-Control Live Telemetry Monitor empty blueprint.
-            let em = if t.dark { Color::hex(0x34d399) } else { Color::hex(0x059669) };
-            let mut go_tab: Option<usize> = None;
+            let mut pressed = None;
             ui.scroll(id("train-monitor-idle"), r, |ui, a| {
-                let mut y = a.y;
-                // Mission Control status header banner.
-                let hero = Rect::new(a.x, y, a.w, 86.0);
-                ui.canvas.fill_round_rect(hero, 11.0, t.surface.mix(em, if t.dark { 0.08 } else { 0.035 }));
-                ui.canvas.stroke_round_rect(hero, 11.0, 1.0, em.with_alpha(if t.dark { 0.38 } else { 0.28 }));
-                let bar = ui.at(hero, 3.0, 3.5, hero.y + 12.0, hero.h - 24.0);
-                ui.canvas.fill_round_rect(bar, 1.75, em);
-
-                let status_pill = ui.at(hero, 18.0, 152.0, hero.y + 12.0, 20.0);
-                ui.canvas.fill_round_rect(status_pill, 10.0, em.with_alpha(if t.dark { 0.22 } else { 0.12 }));
-                let dot = ui.at(status_pill, 8.0, 6.0, status_pill.y + 7.0, 6.0);
-                ui.canvas.fill_circle(dot.x + 3.0, dot.y + 3.0, 3.0, em);
-                ui.label(ui.at(status_pill, 18.0, 128.0, status_pill.y + 2.0, 16.0), &tr("Live Telemetry Ready"), 10.5, Font::Bold, em);
-
-                let b1_lbl = tr("Configure Recipe →");
-                let b2_lbl = tr("Fine-tune LLM →");
-                let b1w = ui.button_width(&b1_lbl).clamp(124.0, 170.0);
-                let b2w = ui.button_width(&b2_lbl).clamp(118.0, 160.0);
-                let btns_w = b1w + b2w + 10.0;
-                if a.w >= 640.0 {
-                    if ui.button(ui.at(hero, hero.w - btns_w - 16.0, b1w, hero.y + 28.0, 30.0), &b1_lbl, ButtonKind::Primary) {
-                        go_tab = Some(0);
-                    }
-                    if ui.button(ui.at(hero, hero.w - b2w - 16.0, b2w, hero.y + 28.0, 30.0), &b2_lbl, ButtonKind::Normal) {
-                        go_tab = Some(3);
-                    }
+                let labels = [tr("Fill in the flower example"), tr("Set up my own"), tr("Fine-tune the open model")];
+                let names: Vec<&str> = labels.iter().map(String::as_str).collect();
+                let (p, h) = crate::components::showcase::draw(
+                    ui,
+                    a,
+                    "Loss landscape",
+                    &tr("Nothing is training yet"),
+                    &tr("The curves appear here while a run goes on, and stay after it. The flower example learns to name a flower from four measurements, in a few seconds on any computer."),
+                    &names,
+                );
+                pressed = p;
+                let mut y = a.y + h + 22.0;
+                ui.label(Rect::new(a.x, y, a.w, 20.0), &tr("What to look at while it learns"), 14.0, Font::Bold, t.ink);
+                y += 30.0;
+                let reads = [
+                    (tr("Loss"), tr("How wrong it is. The training line should fall. When the validation line stops falling or turns up while the other goes on, it is learning the examples by heart: stop there.")),
+                    (tr("Learning rate"), tr("How big each step is. A loss that jumps about or grows means it is too big; one that hardly moves means it is too small.")),
+                    (tr("Gradient norm"), tr("How hard each step pulls. Sudden spikes come before a run falls apart.")),
+                    (tr("Layers"), tr("Which layers are changing, and whether any have gone quiet and stopped learning.")),
+                ];
+                let w = a.w.min(860.0);
+                for (head, text) in &reads {
+                    let row = Rect::new(a.x, y, w, 20.0);
+                    ui.label(ui.at(row, 0.0, 130.0, y, 18.0), head, 13.0, Font::Medium, t.ink);
+                    y += ui.paragraph(ui.at(row, 140.0, w - 140.0, y, 40.0), text, 12.5, Font::Regular, t.ink2).max(18.0) + 12.0;
                 }
-                let tw = if a.w >= 640.0 { (hero.w - btns_w - 46.0).max(120.0) } else { hero.w - 32.0 };
-                ui.label(ui.at(hero, 18.0, tw, hero.y + 38.0, 20.0), &tr("Live Training Monitor"), 15.0, Font::Bold, t.ink);
-                ui.label(ui.at(hero, 18.0, tw, hero.y + 60.0, 16.0), &tr("Start any Recipe or Fine-tune run to stream real-time loss, layer gradients, dead-neuron bars, and sample generations."), 11.5, Font::Regular, t.ink2);
-                y += hero.h + 16.0;
-
-                // 2x2 Live Instrument Preview Grid.
-                draw_monitor_preview_cards(ui, Rect::new(a.x, y, a.w, 336.0), em, &t);
-                y + 348.0 - a.y
+                y - a.y
             });
-            if let Some(k) = go_tab {
-                self.tab = k;
-            }
+            self.start_choice(ctx, pressed);
             return;
         }
         // Status line with the controls.
@@ -752,7 +987,10 @@ impl Train {
             ctx.ws.tick("train", None, Some(step), l.done.is_none() && l.failed.is_none());
         }
         let status = if let Some(e) = &l.failed {
-            trf("Failed: {}", &[e])
+            {
+            let _ = e;
+            tr("The run did not finish")
+        }
         } else if let Some((steps, secs, stopped)) = l.done {
             if stopped {
                 trf("Stopped at step {} after {}", &[&steps, &secs_text(secs)])
@@ -777,10 +1015,12 @@ impl Train {
             s
         };
         let bar = Rect::new(r.x, r.y, r.w, 40.0);
-        ui.label(Rect::new(bar.x, bar.y, bar.w - 300.0, 20.0), &format!("{} · {}", self.plan_label, status), 13.0, Font::Medium, if l.failed.is_some() { t.critical } else { t.ink });
-        ui.progress(Rect::new(bar.x, bar.y + 26.0, bar.w - 300.0, 6.0), if total > 0 { step as f32 / total as f32 } else { 0.0 });
+        let bb = (bar.w * 0.18).clamp(84.0, 130.0);
+        let tw = bar.w - 2.0 * bb - 24.0;
+        ui.label(ui.at(bar, 0.0, tw, bar.y, 20.0), &format!("{} · {}", self.plan_label, status), 13.0, Font::Medium, if l.failed.is_some() { t.critical } else { t.ink });
+        ui.progress(ui.at(bar, 0.0, tw, bar.y + 26.0, 6.0), if total > 0 { step as f32 / total as f32 } else { 0.0 });
         let running = self.running();
-        let pr = Rect::new(bar.right() - 280.0, bar.y, 130.0, 32.0);
+        let pr = ui.at(bar, bar.w - 2.0 * bb - 10.0, bb, bar.y, 32.0);
         if self.paused() {
             if act::button_enabled(ui, "resume", pr, &tr("Resume"), ButtonKind::Primary, running) {
                 self.control.pause.store(false, Ordering::Relaxed);
@@ -789,13 +1029,27 @@ impl Train {
         } else if act::button_enabled(ui, "pause", pr, &tr("Pause"), ButtonKind::Normal, running) {
             self.control.pause.store(true, Ordering::Relaxed);
         }
-        if act::button_enabled(ui, "stop", Rect::new(bar.right() - 140.0, bar.y, 130.0, 32.0), &tr("Stop"), ButtonKind::Normal, running) {
+        if act::button_enabled(ui, "stop", ui.at(bar, bar.w - bb, bb, bar.y, 32.0), &tr("Stop"), ButtonKind::Normal, running) {
             self.control.pause.store(false, Ordering::Relaxed);
             self.control.stop.store(true, Ordering::Relaxed);
         }
         let l = &self.live;
-        let body = Rect::new(r.x, r.y + 52.0, r.w, r.h - 52.0);
+        let area = Rect::new(r.x, r.y + 52.0, r.w, r.h - 52.0);
         let gap = 14.0;
+        let mut chosen = None;
+        let language = matches!(&l.ready, Some(Msg::Ready { task: Task::Language, .. }));
+        ui.scroll(id("train-live"), area, |ui, a| {
+        let mut top = a.y;
+        if let Some(why) = &l.failed {
+            top += draw_failed(ui, Rect::new(a.x, top, a.w, 60.0), why, &mut chosen);
+        } else if let (Some(_), false) = (l.done, running) {
+            top += draw_result(ui, Rect::new(a.x, top, a.w, 60.0), l, language, &mut chosen);
+        } else if let Some((n, p)) = l.checkpoints.last() {
+            ui.label(ui.at(a, 0.0, a.w, top, 18.0), &trf("Saved at step {}: {}", &[n, &p.display()]), 11.0, Font::Regular, t.muted);
+            top += 24.0;
+        }
+        // Nothing is squeezed out of a small window: below this height the page scrolls.
+        let body = Rect::new(a.x, top, a.w, area.h.max(620.0));
         let h1 = (body.h * 0.34).max(170.0);
         let w3 = (body.w - 2.0 * gap) / 3.0;
         let x_of = |i: usize| {
@@ -896,82 +1150,90 @@ impl Train {
                 yy += 20.0;
             }
         }
-        let _ = ctx;
+        body.bottom() + 6.0 - a.y
+        });
+        if let Some(what) = chosen {
+            if let Err(e) = self.use_result(ctx, what) {
+                ctx.notify(modeldive_ui::NoticeKind::Error, e);
+            }
+        }
     }
 
-    fn draw_runs(&mut self, ui: &mut Ui, r: Rect) {
+    /// The model of the run that ended (or of a run in the list): where it is and what it learned from.
+    fn result(&self) -> Option<(PathBuf, bool)> {
+        let (_, p) = self.live.checkpoints.last()?;
+        Some((p.clone(), matches!(&self.live.ready, Some(Msg::Ready { task: Task::Language, .. }))))
+    }
+
+    /// Go on with the trained model: `USES`.
+    fn use_result(&mut self, ctx: &mut Ctx, what: &str) -> Result<String, String> {
+        if what == "again" {
+            self.tab = 0;
+            return Ok(tr("The recipe is ready in Train"));
+        }
+        let (file, language) = self.result().ok_or_else(|| tr("Nothing has been trained yet: start a run first."))?;
+        // A language model is its whole folder: weights, config.json and tokenizer.
+        let model = if language { file.parent().map(Path::to_path_buf).unwrap_or(file.clone()) } else { file.clone() };
+        match what {
+            "open" => open_trained(ctx, &model, "Overview", None),
+            "chat" if language => open_trained(ctx, &model, "Chat", None),
+            "chat" => return Err(tr("Only a language model can chat; try this one on data.")),
+            "try" if language => open_trained(ctx, &model, "Chat", None),
+            "try" => open_trained(ctx, &model, "Live network", Some(self.dataset.trim()).filter(|d| d.ends_with(".csv"))),
+            "export" if language => open_trained(ctx, &model, "Convert", None),
+            "export" => {
+                self.saving = Some(file.clone());
+                modeldive_ui::request_save(&format!("{}.safetensors", self.plan_label.split_whitespace().next().unwrap_or("model").to_lowercase()));
+                return Ok(tr("Choose where to save the model"));
+            }
+            _ => return Err(tr("Nothing has been trained yet: start a run first.")),
+        }
+        Ok(trf("Opening {}", &[&model.display()]))
+    }
+
+    /// The three ways to begin, from a tab that has nothing to show yet.
+    fn start_choice(&mut self, ctx: &mut Ctx, pressed: Option<usize>) {
+        match pressed {
+            Some(0) => match crate::practice_data::path("flowers.csv") {
+                Ok(p) => {
+                    self.dataset = p.to_string_lossy().to_string();
+                    self.label.clear();
+                    self.tokenizer.clear();
+                    self.source = 0;
+                    self.tab = 0;
+                }
+                Err(e) => ctx.notify(modeldive_ui::NoticeKind::Error, e.to_string()),
+            },
+            Some(1) => self.tab = 0,
+            Some(2) => self.tab = 3,
+            _ => {}
+        }
+    }
+
+    fn draw_runs(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
         let t = ui.theme.clone();
-        let accent = if t.dark { Color::hex(0xa78bfa) } else { Color::hex(0x7c3aed) };
+        let accent = train_tab_color(2, t.dark);
         if self.runs.is_none() {
             self.runs = Some(crate::results::load("train"));
         }
         let runs = self.runs.as_ref().unwrap();
         if runs.is_empty() {
-            // Distinct Experiment Tracker & Comparator onboarding workbench (zero empty void!).
-            let mut go_tab: Option<usize> = None;
+            let mut pressed = None;
             ui.scroll(id("train-runs-empty"), r, |ui, a| {
-                let mut y = a.y;
-                let hero = Rect::new(a.x, y, a.w, 128.0);
-                ui.canvas.fill_round_rect(hero, 12.0, t.surface.mix(accent, if t.dark { 0.09 } else { 0.035 }));
-                ui.canvas.stroke_round_rect(hero, 12.0, 1.0, accent.with_alpha(if t.dark { 0.38 } else { 0.28 }));
-                let bar = ui.at(hero, 3.0, 4.0, hero.y + 14.0, hero.h - 28.0);
-                ui.canvas.fill_round_rect(bar, 2.0, accent);
-
-                let ic_box = ui.at(hero, 18.0, 46.0, hero.y + 18.0, 46.0);
-                ui.canvas.fill_round_rect(ic_box, 11.0, accent.with_alpha(if t.dark { 0.24 } else { 0.13 }));
-                ui.canvas.stroke_round_rect(ic_box, 11.0, 1.0, accent.with_alpha(0.38));
-                draw_train_tab_icon(ui.canvas, ic_box.inset(11.0), 2, accent);
-
-                let tx = 76.0;
-                let tw = (hero.w - tx - 20.0).max(120.0);
-                ui.label(ui.at(hero, tx, tw, hero.y + 16.0, 20.0), &tr("Experiment Ledger & Side-by-Side Comparator"), 16.0, Font::Bold, t.ink);
-                ui.paragraph(
-                    ui.at(hero, tx, tw, hero.y + 40.0, 34.0),
-                    &tr("Every Recipe and Fine-tune run is automatically logged here with its loss curve, validation metrics, and saved checkpoints so you can compare experiments side by side."),
-                    12.5,
-                    Font::Regular,
-                    t.ink2,
+                let labels = [tr("Fill in the flower example"), tr("Set up my own"), tr("Fine-tune the open model")];
+                let names: Vec<&str> = labels.iter().map(String::as_str).collect();
+                let (p, h) = crate::components::showcase::draw(
+                    ui,
+                    a,
+                    "Training runs",
+                    &tr("No runs yet"),
+                    &tr("Every run is kept here with its settings, its curves and its result. Change one thing, run again, then choose both: their curves are drawn on the same axes and the difference is given in numbers. That is how to tell what helped."),
+                    &names,
                 );
-                let b1_l = tr("Start a Recipe Run →");
-                let b2_l = tr("Start an LLM Fine-tune →");
-                let b1w = ui.button_width(&b1_l).clamp(136.0, 190.0);
-                let b2w = ui.button_width(&b2_l).clamp(150.0, 205.0);
-                if ui.button(ui.at(hero, tx, b1w, hero.bottom() - 40.0, 28.0), &b1_l, ButtonKind::Primary) {
-                    go_tab = Some(0);
-                }
-                if tx + b1w + 10.0 + b2w <= hero.w - 16.0
-                    && ui.button(ui.at(hero, tx + b1w + 10.0, b2w, hero.bottom() - 40.0, 28.0), &b2_l, ButtonKind::Normal)
-                {
-                    go_tab = Some(3);
-                }
-                y += hero.h + 16.0;
-
-                // 3 Experiment Comparison Capability Cards.
-                let cols = if a.w >= 640.0 { 3 } else { 1 };
-                let gap = 12.0;
-                let cw = (a.w - gap * (cols - 1) as f32) / cols as f32;
-                let feats = [
-                    (tr("Overlay Loss Curves"), tr("Pick any two runs (A vs B) to plot training & validation curves on the same axes.")),
-                    (tr("Metric Delta Diffs"), tr("Instantly see exact improvements in val_loss, accuracy, speed, and step count.")),
-                    (tr("Reproducible Recipes"), tr("Each recorded run keeps its dataset, hyperparameters, and PEFT adapter path.")),
-                ];
-                for (i, (ft, fd)) in feats.iter().enumerate() {
-                    let cx = if cols == 3 { i as f32 * (cw + gap) } else { 0.0 };
-                    let cy = if cols == 3 { y } else { y + i as f32 * 96.0 };
-                    let card = ui.at(Rect::new(a.x, cy, a.w, 86.0), cx, cw, cy, 86.0);
-                    ui.card(card);
-                    let badge = ui.at(card, 14.0, 22.0, card.y + 12.0, 22.0);
-                    ui.canvas.fill_circle(badge.x + 11.0, badge.y + 11.0, 11.0, accent.with_alpha(if t.dark { 0.22 } else { 0.12 }));
-                    let tag = ["A", "Δ", "✓"][i];
-                    ui.label_center(badge, tag, 11.0, Font::Bold, accent);
-                    ui.label(ui.at(card, 44.0, (card.w - 56.0).max(40.0), card.y + 14.0, 18.0), ft, 12.5, Font::Bold, t.ink);
-                    ui.paragraph(ui.at(card, 14.0, (card.w - 28.0).max(40.0), card.y + 40.0, 38.0), fd, 11.5, Font::Regular, t.ink2);
-                }
-                y + if cols == 3 { 100.0 } else { 300.0 } - a.y
+                pressed = p;
+                h + 8.0
             });
-            if let Some(k) = go_tab {
-                self.tab = k;
-            }
+            self.start_choice(ctx, pressed);
             return;
         }
         let lw = (r.w * 0.36).clamp(240.0, 440.0);
@@ -1059,7 +1321,7 @@ impl Train {
             let mut y = ep.y + 12.0;
             ui.label(ui.at(ep, 0.0, ep.w, y, 20.0), &tr("Select 1 or 2 runs from the ledger"), 14.0, Font::Bold, t.ink);
             y += 26.0;
-            ui.paragraph(ui.at(ep, 0.0, ep.w, y, 42.0), &tr("Pick Run A and Run B on the left to overlay their loss curves and inspect exact metric deltas."), 12.0, Font::Regular, t.ink2);
+            ui.paragraph(ui.at(ep, 0.0, ep.w, y, 42.0), &tr("Pick Run A and Run B in the list to overlay their loss curves and inspect exact metric deltas."), 12.0, Font::Regular, t.ink2);
             y += 48.0;
             if runs.len() >= 2 {
                 let cmp_l = tr("Compare Latest 2 Runs");
@@ -1142,6 +1404,17 @@ impl View for Train {
     }
     fn cancel_path(&mut self) {
         self.pick_target = None;
+        self.saving = None;
+    }
+    fn save_to(&mut self, ctx: &mut Ctx, path: &str) {
+        let Some(from) = self.saving.take() else { return };
+        match std::fs::copy(&from, path) {
+            Ok(_) => {
+                crate::journal::exported("save", &from.to_string_lossy(), path, "");
+                ctx.notify(modeldive_ui::NoticeKind::Success, trf("Saved {}", &[&path]));
+            }
+            Err(e) => ctx.notify(modeldive_ui::NoticeKind::Error, trf("Could not save {}: {}", &[&path, &e])),
+        }
     }
     fn path_chosen(&mut self, _ctx: &mut Ctx, path: &str) {
         match self.pick_target.take() {
@@ -1168,9 +1441,12 @@ impl View for Train {
         self.control = Arc::new(Control::default());
         self.estimate = None;
         self.estimate_key.clear();
-        self.stream = None;
-        self.live = Live::default();
-        self.started_at = None;
+        // A run that ended keeps its curves and buttons, also after its own model was opened.
+        if self.live.done.is_none() || self.running() {
+            self.stream = None;
+            self.live = Live::default();
+            self.started_at = None;
+        }
         self.ft.reset();
     }
     fn context(&self, _ctx: &Ctx) -> String {
@@ -1203,6 +1479,7 @@ impl View for Train {
             "confusion" => l.evals.last().filter(|e| !e.confusion.is_empty()).map_or(Json::Null, |e| Json::Array(e.confusion.iter().map(|r| Json::Array(r.iter().map(|v| Json::from(*v)).collect())).collect())),
             "samples" => Json::Array(l.samples.iter().map(|(s, t)| obj! { "step" => *s, "texts" => Json::Array(t.iter().map(|x| Json::from(x.as_str())).collect()) }).collect()),
             "checkpoints" => Json::Array(l.checkpoints.iter().map(|(s, p)| obj! { "step" => *s, "path" => p.to_string_lossy().to_string() }).collect()),
+            "label" => self.label.as_str(), "tokenizer" => self.tokenizer.as_str(), "blocked" => self.blocked().map_or(Json::Null, Json::from),
             "error" => l.failed.clone().map_or(Json::Null, Json::from),
             "estimate" => self.estimate.as_ref().and_then(j_ok).unwrap_or(Json::Null),
             "finetune" => self.ft.data(),
@@ -1218,13 +1495,14 @@ impl View for Train {
                 .str("model", "mlp, cnn, lstm, gru, decoder or open.").path("dataset", "Dataset file.").choice("optimizer", "Optimiser.", &OPTIMISERS).choice("schedule", "Learning-rate schedule after warm-up.", &SCHEDULES)
                 .num("lr", "Peak learning rate.").int("warmup", "Warm-up steps.").int("batch", "Examples per micro-batch.").int("epochs", "Passes over the training split.").int("accumulation", "Micro-batches per optimiser step.")
                 .num("clip", "Global gradient-norm clip (0 = off).").num("weight_decay", "Weight decay.").num("momentum", "SGD momentum (Nesterov when > 0).").int("seed", "Seed for the data order and initial weights.")
-                .int("max_steps", "Stop after this many optimiser steps.").int("seq_len", "Tokens per window for text.").int("rows", "Rows to read from the dataset.").path("resume", "A checkpoint to continue.").any("spec", "A network designed in Build → Design: {\"decoder\": Llama config} or {\"input\": shape, \"layers\": [engine layers]} (view.design.train sends it).").str("design_name", "Name shown for the designed network.")
+                .int("max_steps", "Stop after this many optimiser steps.").int("seq_len", "Tokens per window for text.").int("rows", "Rows to read from the dataset.").str("label", "The column to predict (guessed when empty).").path("tokenizer", "Text: a tokenizer folder or tokenizer.json to learn with (plain bytes when empty).").path("resume", "A checkpoint to continue.").any("spec", "A network designed in Build → Design: {\"decoder\": Llama config} or {\"input\": shape, \"layers\": [engine layers]} (view.design.train sends it).").str("design_name", "Name shown for the designed network.")
                 .returns("data", res.clone()),
             ActionSpec::new("estimate", mark("Estimate the run"), "Probe one training step with the recipe: parameters, memory (weights, gradients, optimiser state, activations), time per step and for the whole run.").long().read_only().returns("data", res.clone()),
             ActionSpec::new("start", mark("Start training"), "Start the run with the current recipe (cancellable, one model job at a time, memory-guarded). The run is recorded in the results store when it ends.").long().returns("data", res.clone()),
             ActionSpec::new("pause", mark("Pause training"), "Pause the running training after the current micro-batch.").returns("data", res.clone()),
             ActionSpec::new("resume", mark("Resume training"), "Continue a paused training run.").returns("data", res.clone()),
             ActionSpec::new("stop", mark("Stop training"), "Stop the run; a checkpoint of the weights and optimiser state is written.").returns("data", res.clone()),
+            ActionSpec::new("use_result", mark("Use the trained model"), "Go on with the model of the run that ended: open it, chat with it (language models), try it on data (tables and pictures: the Live network view), export it (Convert for language models; a copy of the file for others), or go back to the recipe to train again.").choice("what", "What to do.", &USES).returns("data", res.clone()),
             ActionSpec::new("compare", mark("Compare two runs"), "Show two recorded training runs side by side (loss curves and metrics). Indices count from the oldest run (0).").int("a", "First run index.").req().int("b", "Second run index.").returns("data", res.clone()),
             ActionSpec::new("finetune", mark("Set the fine-tuning recipe"), "Set up a fine-tune of the open language model (Fine-tune tab): method (lora, qlora = LoRA on a quantised GGUF base, dpo, simpo, orpo, or full = the Recipe tab's full fine-tune), dataset (JSON/JSONL rows: messages / conversations, prompt + completion, instruction + output (Alpaca), text, or prompt + chosen + rejected for preference methods), r, lora_alpha, lora_dropout, target_modules (q_proj k_proj v_proj o_proj gate_proj up_proj down_proj), use_rslora, lr, steps, accum, seq_len, beta (DPO β / ORPO λ / SimPO β), checkpointing, prompts (eval prompts answered by base and tuned).")
                 .choice("method", "Fine-tuning method.", &["lora", "qlora", "dpo", "simpo", "orpo", "full"]).path("dataset", "Dataset file.").int("r", "LoRA rank.").num("lora_alpha", "LoRA alpha (scale α/r, or α/√r with rsLoRA).")
@@ -1254,7 +1532,8 @@ impl View for Train {
             }
             "recipe" => {
                 self.set_recipe(args);
-                Some("recipe set".into())
+                self.tab = 0;
+                Some(tr("The recipe is ready in Train"))
             }
             "estimate" => Some(match self.start_estimate(ctx) {
                 Ok(()) => "estimating".into(),
@@ -1270,6 +1549,7 @@ impl View for Train {
                 self.pause_at = None;
                 Some("resumed".into())
             }
+            "use_result" => Some(self.use_result(ctx, args.get("what").and_then(Json::as_str).unwrap_or("open")).unwrap_or_else(|e| e)),
             "stop" => {
                 self.control.pause.store(false, Ordering::Relaxed);
                 self.control.stop.store(true, Ordering::Relaxed);
@@ -1291,7 +1571,7 @@ impl View for Train {
                 } else {
                     self.tab = 3;
                 }
-                Some("fine-tune recipe set".into())
+                Some(tr("The fine-tune recipe is ready in Train"))
             }
             "ft_estimate" => {
                 self.tab = 3;
@@ -1357,7 +1637,7 @@ impl View for Train {
         match self.tab {
             0 => self.draw_recipe(ui, ctx, area),
             1 => self.draw_training(ui, ctx, area),
-            2 => self.draw_runs(ui, area),
+            2 => self.draw_runs(ui, ctx, area),
             _ => {
                 let was_full = self.ft.wants_full();
                 self.ft.draw(ui, ctx, area);
@@ -1395,13 +1675,12 @@ fn secs_text(v: f64) -> String {
     }
 }
 
-/// Distinct accent color per Train studio interface (Recipe / Training / Runs / Fine-tune).
-fn train_tab_color(idx: usize, dark: bool) -> Color {
-    match idx {
-        0 => if dark { Color::hex(0x60a5fa) } else { Color::hex(0x2563eb) },
-        1 => if dark { Color::hex(0x34d399) } else { Color::hex(0x059669) },
-        2 => if dark { Color::hex(0xa78bfa) } else { Color::hex(0x7c3aed) },
-        _ => if dark { Color::hex(0xf472b6) } else { Color::hex(0xdb2777) },
+/// The page's one accent: every tab uses it, so colour is left to say something in the results.
+fn train_tab_color(_tab: usize, dark: bool) -> Color {
+    if dark {
+        Color::hex(0x4e8eff)
+    } else {
+        Color::hex(0x2563eb)
     }
 }
 
@@ -1535,137 +1814,3 @@ fn draw_train_mode_bar(ui: &mut Ui, r: Rect, active: usize, is_live: bool, run_c
     picked
 }
 
-/// Visual 4-stage pipeline schematic for the Recipe (Train from Scratch) blueprint pane.
-#[allow(clippy::too_many_arguments)]
-fn draw_recipe_pipeline(
-    ui: &mut Ui,
-    r: Rect,
-    data_lbl: &str,
-    arch_lbl: &str,
-    opt_lbl: &str,
-    accent: Color,
-    ok_col: Color,
-    t: &modeldive_ui::Theme,
-) {
-    let stages = [
-        (tr("1. Data"), data_lbl.to_string(), t.ink2, false),
-        (tr("2. Network"), arch_lbl.to_string(), accent, true),
-        (tr("3. Optimise"), opt_lbl.to_string(), t.ink2, false),
-        (tr("4. Telemetry"), tr("Curves & ckpts"), ok_col, false),
-    ];
-    let gap = 16.0;
-    let nw = ((r.w - gap * 3.0) / 4.0).max(52.0);
-    let cy = r.y + r.h * 0.5;
-    for (i, (top, bot, col, hl)) in stages.iter().enumerate() {
-        let nr = ui.at(r, i as f32 * (nw + gap), nw, r.y + 10.0, 56.0);
-        ui.canvas.fill_round_rect(
-            nr,
-            8.0,
-            if *hl {
-                accent.with_alpha(if t.dark { 0.22 } else { 0.12 })
-            } else {
-                t.surface
-            },
-        );
-        ui.canvas.stroke_round_rect(
-            nr,
-            8.0,
-            if *hl { 1.25 } else { 1.0 },
-            if *hl { accent.with_alpha(0.65) } else { t.border },
-        );
-        ui.label_center(Rect::new(nr.x + 4.0, nr.y + 10.0, (nr.w - 8.0).max(16.0), 15.0), top, 10.0, Font::Bold, *col);
-        ui.label_center(Rect::new(nr.x + 4.0, nr.y + 30.0, (nr.w - 8.0).max(16.0), 14.0), bot, 9.5, Font::Regular, t.muted);
-        if i + 1 < stages.len() {
-            let next_r = ui.at(r, (i + 1) as f32 * (nw + gap), nw, r.y + 10.0, 56.0);
-            let (x0, x1) = if ui.state.rtl {
-                (nr.x - 2.0, next_r.right() + 2.0)
-            } else {
-                (nr.right() + 2.0, next_r.x - 2.0)
-            };
-            let wire = t.border.mix(accent, 0.45);
-            ui.canvas.line(x0, cy, x1, cy, 1.3, wire);
-            let dir = (x1 - x0).signum();
-            ui.canvas.polyline(&[(x1 - 3.8 * dir, cy - 3.0), (x1, cy), (x1 - 3.8 * dir, cy + 3.0)], 1.3, wire);
-        }
-    }
-}
-
-/// 2x2 ghost instrument cards for the idle Live Training Monitor workspace.
-fn draw_monitor_preview_cards(ui: &mut Ui, r: Rect, em: Color, t: &modeldive_ui::Theme) {
-    let cols = if r.w >= 620.0 { 2usize } else { 1usize };
-    let gap = 14.0;
-    let cw = (r.w - gap * (cols - 1) as f32) / cols as f32;
-    let ch = 158.0;
-    let cards = [
-        (tr("Loss & Validation Curves"), tr("Real-time training loss, validation evals, and cosine/linear LR schedule.")),
-        (tr("Layer Gradient & Update Heatmaps"), tr("Log₁₀ gradient norms and Δw/w ratios across every layer over time.")),
-        (tr("Activation Health Monitor"), tr("Per-layer mean, spread, and dead-neuron (≤ 0) warning bars.")),
-        (tr("Generations, Confusion & Checkpoints"), tr("Watch fixed-prompt text improve or inspect validation accuracy & saved weights.")),
-    ];
-    for (i, (title, desc)) in cards.iter().enumerate() {
-        let col_i = i % cols;
-        let row_i = i / cols;
-        let card = ui.at(Rect::new(r.x, r.y + row_i as f32 * (ch + gap), r.w, ch), col_i as f32 * (cw + gap), cw, r.y + row_i as f32 * (ch + gap), ch);
-        ui.card(card);
-        ui.label(ui.at(card, 14.0, (card.w - 28.0).max(40.0), card.y + 12.0, 18.0), title, 12.5, Font::Bold, t.ink);
-        ui.label(ui.at(card, 14.0, (card.w - 28.0).max(40.0), card.y + 32.0, 15.0), desc, 10.5, Font::Regular, t.muted);
-
-        // Mini ghost telemetry preview plot inside each instrument card.
-        let plot = Rect::new(card.x + 14.0, card.y + 56.0, (card.w - 28.0).max(60.0), ch - 70.0);
-        ui.canvas.fill_round_rect(plot, 7.0, t.wash.with_alpha(if t.dark { 0.55 } else { 0.72 }));
-        match i {
-            0 => {
-                // Ghost smooth descending loss & val curves.
-                let mut p1 = [(0.0f32, 0.0f32); 10];
-                let mut p2 = [(0.0f32, 0.0f32); 10];
-                for j in 0..10 {
-                    let u = j as f32 / 9.0;
-                    let x = plot.x + 12.0 + u * (plot.w - 24.0);
-                    let y1 = plot.y + 14.0 + (1.0 - (-2.8 * u).exp()) * (plot.h - 28.0);
-                    let y2 = plot.y + 18.0 + (1.0 - (-2.2 * u).exp()) * (plot.h - 32.0);
-                    p1[j] = (x, y1);
-                    p2[j] = (x, y2);
-                }
-                ui.canvas.polyline(&p1, 1.8, em.with_alpha(0.65));
-                ui.canvas.polyline(&p2, 1.5, t.series.with_alpha(0.45));
-            }
-            1 => {
-                // Ghost 4x8 layer gradient heatmap cells.
-                let (hr, hc) = (4usize, 8usize);
-                let g = 3.0;
-                let cell_w = ((plot.w - 24.0) - g * (hc - 1) as f32) / hc as f32;
-                let cell_h = ((plot.h - 20.0) - g * (hr - 1) as f32) / hr as f32;
-                for rr in 0..hr {
-                    for cc in 0..hc {
-                        let intensity = 0.14 + (((rr * 3 + cc * 5) % 7) as f32 / 7.0) * 0.42;
-                        ui.canvas.fill_round_rect(
-                            Rect::new(plot.x + 12.0 + cc as f32 * (cell_w + g), plot.y + 10.0 + rr as f32 * (cell_h + g), cell_w, cell_h),
-                            2.5,
-                            em.with_alpha(intensity),
-                        );
-                    }
-                }
-            }
-            2 => {
-                // Ghost per-layer activation health progress bars.
-                for rr in 0..4 {
-                    let by = plot.y + 12.0 + rr as f32 * 18.0;
-                    let bw = (plot.w - 24.0).max(40.0);
-                    let frac = [0.22f32, 0.36, 0.18, 0.45][rr];
-                    ui.canvas.fill_round_rect(Rect::new(plot.x + 12.0, by, bw, 8.0), 4.0, t.track);
-                    ui.canvas.fill_round_rect(Rect::new(plot.x + 12.0, by, bw * frac, 8.0), 4.0, em.with_alpha(0.55));
-                }
-            }
-            _ => {
-                // Ghost sample generation / checkpoint log lines.
-                for rr in 0..4 {
-                    let ly = plot.y + 12.0 + rr as f32 * 17.0;
-                    let pill_w = 42.0;
-                    let line_w = ((plot.w - 74.0) * [0.85f32, 0.72, 0.92, 0.64][rr]).max(30.0);
-                    ui.canvas.fill_round_rect(Rect::new(plot.x + 12.0, ly, pill_w, 9.0), 4.0, em.with_alpha(0.32));
-                    ui.canvas.fill_round_rect(Rect::new(plot.x + 62.0, ly, line_w, 9.0), 4.0, t.border.with_alpha(0.50));
-                }
-            }
-        }
-    }
-}

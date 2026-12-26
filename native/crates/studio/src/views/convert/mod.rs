@@ -79,6 +79,8 @@ fn why(w: &str) -> String {
 const TAB_IDS: [&str; 6] = ["quantise", "fidelity", "mixed", "files", "merge", "lora"];
 
 pub struct Convert {
+    /// The checkpoints beside the open model, `(open path, [(name, path)])`, for Merge.
+    beside: Option<(PathBuf, Vec<(String, String)>)>,
     tab: usize,
     input: String,
     output: String,
@@ -161,6 +163,7 @@ pub struct Convert {
 impl Default for Convert {
     fn default() -> Self {
         Convert {
+            beside: None,
             tab: std::env::var("MODELDIVE_CONVERT_TAB")
                 .ok()
                 .and_then(|t| TAB_IDS.iter().position(|x| *x == t))
@@ -458,7 +461,9 @@ impl Convert {
         let model_job = matches!(op, "imatrix" | "kld" | "parity");
         let run = move |p: &crate::jobs::Progress| -> Result<Json, String> {
             let pr = |k: f64, m: &str| p.set(k as f32, m.to_string());
-            ops::run(&op_s, &args, &pr).map_err(|e| e.to_string())
+            let r = ops::run(&op_s, &args, &pr).map_err(|e| e.to_string())?;
+            crate::journal::wrote(&op_s, &args);
+            Ok(r)
         };
         let job = if model_job { Job::spawn_model(run) } else { Job::spawn(run) };
         self.job = Some(job.named(&label));
@@ -508,7 +513,17 @@ impl Convert {
                 self.parity = Some(obj! { "verdict" => "not_checked", "error" => e.as_str() });
             }
         }
-        self.last = Some((op, r));
+        // The check that follows a conversion has its own card; the size written stays readable.
+        if op != "parity" || self.last.is_none() {
+            let r = match (r, &converted) {
+                (Ok(mut j), Some(_)) => {
+                    j.insert("in_bytes", crate::util::model_bytes(Path::new(&self.input)) as f64);
+                    Ok(j)
+                }
+                (r, _) => r,
+            };
+            self.last = Some((op, r));
+        }
         self.job = None;
         if let Some(out) = converted {
             if self.auto_parity && !out.is_empty() && Path::new(&out).exists() {
@@ -1194,6 +1209,9 @@ fn summary_line(op: &str, j: &Json) -> String {
             }
         }
     };
+    if f(j, "in_bytes") > 0.0 {
+        line.push_str(&trf(" · it was {}", &[&bytes(f(j, "in_bytes"))]));
+    }
     // What the output does not hold, or holds with less precision.
     let count = |k: &str| j.get(k).and_then(Json::as_array).map_or(0, |a| a.len());
     if count("skipped") > 0 {

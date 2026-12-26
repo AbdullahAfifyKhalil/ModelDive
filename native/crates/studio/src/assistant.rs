@@ -989,7 +989,8 @@ fn system_prompt(snap: &Snapshot, settings: &Settings) -> String {
 }
 
 /// Tools the assistant runs only after the user says yes: they write files, reach the network,
-/// execute scripts/pipelines/plugins, or change the app's settings.
+/// execute scripts/pipelines/plugins, change the app's settings, or delete or change what the user
+/// made (`scopes::DESTRUCTIVE`).
 pub fn needs_yes(c: &crate::catalog::Capability) -> bool {
     // Actions that write files without an `overwrite` argument (so the catalog does not flag
     // them `writes`): quantise, cast, merge, export, save, write, record.
@@ -1011,7 +1012,7 @@ pub fn needs_yes(c: &crate::catalog::Capability) -> bool {
         "pipeline.run_script",
     ]
     .contains(&c.name.as_str());
-    c.writes || c.open_world || writes_by_name || surgery || c.name.starts_with("settings.") || c.name.starts_with("tokens.") || crate::catalog::scopes::ADMIN_ACTIONS.contains(&c.name.as_str())
+    c.writes || c.open_world || writes_by_name || surgery || crate::catalog::scopes::destructive(&c.name) || c.name.starts_with("settings.") || c.name.starts_with("tokens.") || crate::catalog::scopes::ADMIN_ACTIONS.contains(&c.name.as_str())
 }
 
 /// Argument-aware confirmation check: covers dynamic network/file-writing forms such as remote
@@ -1021,7 +1022,7 @@ pub fn needs_yes_for(c: &crate::catalog::Capability, args: &Json) -> bool {
         return true;
     }
     match c.name.as_str() {
-        n if crate::catalog::scopes::exports_room(n, args) => true,
+        n if crate::catalog::scopes::exports_room(n, args) || crate::catalog::scopes::destructive_for(n, args) || crate::catalog::scopes::fetches(n, args) => true,
         "model.open" => args.get("path").and_then(Json::as_str).is_some_and(crate::catalog::scopes::is_remote_uri),
         "snapshot.view" => args.get("save_to").and_then(Json::as_str).is_some_and(|s| !s.is_empty()),
         _ => false,

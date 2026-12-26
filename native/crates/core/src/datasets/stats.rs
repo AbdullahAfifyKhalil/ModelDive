@@ -335,9 +335,24 @@ fn latin_language(text: &str) -> &'static str {
 }
 
 /// Which columns look like labels: few distinct values repeated across many rows.
+///
+/// The likeliest comes first: a column named like a label, then a text or yes / no column (the last
+/// one before the others), then the last column, then whole numbers, which are often counts.
 pub fn label_columns(columns: &[ColumnInfo]) -> Vec<String> {
-    columns
-        .iter()
+    let named = |c: &ColumnInfo| c.name.to_lowercase().split(|x: char| !x.is_alphanumeric()).any(|w| matches!(w, "label" | "labels" | "class" | "target" | "species" | "category" | "outcome" | "y"));
+    let last = columns.len().saturating_sub(1);
+    let rank = |i: usize, c: &ColumnInfo| match (named(c), matches!(c.kind, ColumnType::Text | ColumnType::Bool), i == last) {
+        (true, ..) => 0,
+        (_, true, true) => 1,
+        (_, true, _) => 2,
+        (.., true) => 3,
+        _ => 4,
+    };
+    let mut order: Vec<(usize, &ColumnInfo)> = columns.iter().enumerate().collect();
+    order.sort_by_key(|(i, c)| rank(*i, c));
+    order
+        .into_iter()
+        .map(|x| x.1)
         .filter(|c| c.count >= 10 && c.distinct >= 2 && c.distinct <= 50 && (c.distinct as f32) < (c.count as f32).sqrt() * 2.0)
         .filter(|c| matches!(c.kind, ColumnType::Text | ColumnType::Int | ColumnType::Bool) || c.name.to_lowercase().contains("label"))
         .map(|c| c.name.clone())

@@ -15,9 +15,10 @@ pub mod http;
 pub mod mcp_http;
 pub mod mcp_modern;
 pub mod openai;
+mod turns;
 
 use std::net::{TcpListener, TcpStream};
-use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, AtomicU8, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
@@ -85,6 +86,8 @@ pub struct Server {
     pub log: Arc<Mutex<Vec<LogLine>>>,
     pub served: Arc<AtomicU64>,
     pub engine: EngineSlot,
+    /// Whether a question may load the open model (`LOAD_*`).
+    pub loader: Arc<AtomicU8>,
     pub vlm: VlmSlot,
     pub mcp: Arc<Mcp>,
     pub open_model_routes: bool,
@@ -110,16 +113,23 @@ impl Access {
     }
 }
 
+/// Who loads the open model when a question comes before anything has used it: nobody (there is
+/// none, or it failed to load), the app on request, the app now.
+pub const LOAD_NONE: u8 = 0;
+pub const LOAD_CAN: u8 = 1;
+pub const LOAD_ASKED: u8 = 2;
+
 struct Shared {
     access: Access,
     gate: Gate,
     handle: Handle,
     mcp: Arc<Mcp>,
     engine: EngineSlot,
+    loader: Arc<AtomicU8>,
     vlm: VlmSlot,
     log: Arc<Mutex<Vec<LogLine>>>,
     served: Arc<AtomicU64>,
-    busy: Mutex<()>,
+    busy: turns::Turns,
     stop: Arc<AtomicBool>,
     open: AtomicUsize,
     sse_open: AtomicUsize,
@@ -151,17 +161,18 @@ impl Server {
             handle,
             mcp: mcp.clone(),
             engine,
+            loader: Arc::new(AtomicU8::new(LOAD_NONE)),
             vlm,
             log: Arc::new(Mutex::new(Vec::new())),
             served: Arc::new(AtomicU64::new(0)),
-            busy: Mutex::new(()),
+            busy: turns::Turns::default(),
             stop: stop.clone(),
             open: AtomicUsize::new(0),
             sse_open: AtomicUsize::new(0),
             port,
             cors: std::env::var("MODELDIVE_API_CORS").ok().filter(|o| !o.is_empty()),
         });
-        let server = Server { port, stop: stop.clone(), log: shared.log.clone(), served: shared.served.clone(), engine: shared.engine.clone(), vlm: shared.vlm.clone(), mcp, open_model_routes };
+        let server = Server { port, stop: stop.clone(), log: shared.log.clone(), served: shared.served.clone(), engine: shared.engine.clone(), loader: shared.loader.clone(), vlm: shared.vlm.clone(), mcp, open_model_routes };
         std::thread::Builder::new()
             .name("modeldive-server".into())
             .spawn(move || {
@@ -193,6 +204,7 @@ impl Server {
                 }
             })
             .map_err(|e| e.to_string())?;
+        crate::journal::note(crate::journal::SERVER_ON, modeldive_core::obj! { "port" => port as i64 });
         Ok(server)
     }
 
@@ -370,6 +382,7 @@ fn connection(mut stream: TcpStream, s: &Shared, slot: &mut ConnSlot<'_>) {
             let line = openai::handle_vlm(&mut stream, &req, &vlm, &name, &s.busy, &s.stop, files, &cors);
             let n = s.served.fetch_add(1, Ordering::Relaxed);
             crate::recordings::serve_request(&name, n as usize, &line);
+            crate::journal::served(&line.route, line.status);
             if let Ok(mut l) = s.log.lock() {
                 l.push(line);
                 let n = l.len();
@@ -379,12 +392,30 @@ fn connection(mut stream: TcpStream, s: &Shared, slot: &mut ConnSlot<'_>) {
             }
             return;
         }
-        let engine = s.engine.lock().ok().and_then(|e| e.clone());
+        let mut engine = s.engine.lock().ok().and_then(|e| e.clone());
+        // The first question loads the open model: ask the app for it, and wait. A window that has
+        // just started gets a moment to say that it can.
+        let start = std::time::Instant::now();
+        while engine.is_none() && s.loader.load(Ordering::SeqCst) == LOAD_NONE && start.elapsed() < Duration::from_millis(1200) {
+            modeldive_ui::wake();
+            std::thread::sleep(Duration::from_millis(40));
+            engine = s.engine.lock().ok().and_then(|e| e.clone());
+        }
+        if engine.is_none() && s.loader.load(Ordering::SeqCst) != LOAD_NONE {
+            s.loader.store(LOAD_ASKED, Ordering::SeqCst);
+            let since = std::time::Instant::now();
+            while engine.is_none() && s.loader.load(Ordering::SeqCst) != LOAD_NONE && !s.stop.load(Ordering::Relaxed) && since.elapsed() < Duration::from_secs(300) {
+                modeldive_ui::wake();
+                std::thread::sleep(Duration::from_millis(50));
+                engine = s.engine.lock().ok().and_then(|e| e.clone());
+            }
+        }
         match engine {
             Some((engine, name)) => {
                 let line = openai::handle(&mut stream, &req, &engine, &name, &s.busy, &s.stop, &cors);
                 let n = s.served.fetch_add(1, Ordering::Relaxed);
                 crate::recordings::serve_request(&name, n as usize, &line);
+                crate::journal::served(&line.route, line.status);
                 if let Ok(mut l) = s.log.lock() {
                     l.push(line);
                     let n = l.len();

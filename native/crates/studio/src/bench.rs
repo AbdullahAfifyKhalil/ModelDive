@@ -180,6 +180,20 @@ pub struct SpeedConfig {
     pub depth: usize,
 }
 
+impl SpeedConfig {
+    /// The same test within a context window of `window` tokens (0: no limit): a small model is
+    /// measured on the lengths it can hold instead of failing.
+    pub fn fit(&self, window: usize) -> SpeedConfig {
+        let mut c = self.clone();
+        if window > 0 && c.prompt + c.generate + c.depth > window {
+            c.depth = c.depth.min(window / 2);
+            c.generate = c.generate.min((window - c.depth) / 2);
+            c.prompt = c.prompt.min(window - c.depth - c.generate).max(1);
+        }
+        c
+    }
+}
+
 /// Tokens to measure with: ordinary vocabulary, deterministic, never special.
 fn filler(engine: &Engine, n: usize, seed: u64) -> Vec<u32> {
     let base = engine.tokenizer.encode(" The quick brown fox jumps over the lazy dog while the model reads every word of this sentence and the next one too.");
@@ -195,6 +209,7 @@ fn filler(engine: &Engine, n: usize, seed: u64) -> Vec<u32> {
 pub fn speed(engine: &Arc<Engine>, cfg: &SpeedConfig, p: &Progress) -> Result<Run, String> {
     let model = &engine.model;
     let started = std::time::Instant::now();
+    let cfg = &cfg.fit(model.max_positions);
     let total = cfg.repetitions + 1;
     let (mut pp, mut tg, mut ttft) = (Vec::new(), Vec::new(), Vec::new());
     for rep in 0..total {
@@ -261,6 +276,64 @@ pub fn speed(engine: &Arc<Engine>, cfg: &SpeedConfig, p: &Progress) -> Result<Ru
     })
 }
 
+/// The lengths a "speed by length" test stops at: 32 and its doubles, the last one as far as the
+/// window (less the tokens written there) or `most` allows.
+pub fn lengths(most: usize, window: usize) -> Vec<usize> {
+    let end = if window > 0 { most.min(window.saturating_sub(BY_LENGTH + 1)) } else { most }.max(8);
+    let mut v: Vec<usize> = std::iter::successors(Some(32usize), |n| Some(n * 2)).take_while(|n| *n < end).collect();
+    if v.last().is_some_and(|l| end - l < l / 4) {
+        v.pop();
+    }
+    v.push(end);
+    v
+}
+
+/// Tokens written at each length.
+const BY_LENGTH: usize = 8;
+
+/// How the speed falls as the context fills: the tokens are read once, stopping at each length to
+/// write a few from a copy of the memory.
+pub fn speed_by_length(engine: &Arc<Engine>, most: usize, repetitions: usize, p: &Progress) -> Result<Run, String> {
+    let model = &engine.model;
+    let started = std::time::Instant::now();
+    let stops = lengths(most, model.max_positions);
+    let reps = repetitions.max(1);
+    let ids = filler(engine, stops.last().copied().unwrap_or(8), 3);
+    let run = |ids: &[u32], cache: &mut modeldive_engine::model::Cache| model.forward(ids, cache, &Controls::default(), Record::default(), &mut Trace::default()).map_err(|e| e.to_string());
+    // A first pass, not counted: the weights come in from the disk.
+    p.set(0.0, tr("Warm-up run"));
+    run(&ids[..ids.len().min(16)], &mut model.new_cache())?;
+    let mut cache = model.new_cache();
+    let (mut at, mut reading, mut writing) = (0, Vec::new(), Vec::new());
+    for (k, &stop) in stops.iter().enumerate() {
+        p.set(k as f32 / stops.len() as f32, trf("{} tokens in the context", &[&stop]));
+        let t = std::time::Instant::now();
+        let logits = run(&ids[at..stop], &mut cache)?;
+        reading.push(Metric::new(&format!("read at {stop}"), (stop - at) as f64 / t.elapsed().as_secs_f64().max(1e-9), None, "tok/s"));
+        at = stop;
+        let first = modeldive_engine::inspect::argmax(&logits[logits.len() - model.vocab..]);
+        let mut speeds = Vec::new();
+        for _ in 0..reps {
+            let (mut c, mut next) = (cache.clone(), first);
+            let t = std::time::Instant::now();
+            for _ in 0..BY_LENGTH {
+                if p.cancelled() {
+                    return Err("stopped".into());
+                }
+                let l = run(&[next], &mut c)?;
+                next = modeldive_engine::inspect::argmax(&l[l.len() - model.vocab..]);
+            }
+            speeds.push(BY_LENGTH as f64 / t.elapsed().as_secs_f64().max(1e-9));
+        }
+        let (m, sd) = mean_std(&speeds);
+        writing.push(Metric::new(&format!("write at {stop}"), m, (reps > 1).then_some(sd), "tok/s"));
+    }
+    // The longest context first: that is where a model gets into trouble.
+    writing.reverse();
+    let metrics = writing.into_iter().chain(reading.into_iter().rev()).collect();
+    Ok(Run { suite: "Speed by length".into(), task: trf("up to {} tokens", &[&at]), model: String::new(), when: now_string(), config: format!("r={reps} write={BY_LENGTH} window={}", model.max_positions), metrics, samples: Vec::new(), seconds: started.elapsed().as_secs_f64() })
+}
+
 // ---------------------------------------------------------------------------------------------
 // Perplexity
 
@@ -274,6 +347,7 @@ pub fn perplexity(engine: &Arc<Engine>, text: &str, window: usize, p: &Progress)
     if ids.len() < 3 {
         return Err(tr("The text is too short."));
     }
+    let window = if engine.model.max_positions > 0 { window.min(engine.model.max_positions) } else { window };
     let r = modeldive_engine::inspect::perplexity(&engine.model, &ids, window).map_err(|e| e.to_string())?;
     let mean = r.losses.iter().map(|&l| l as f64).sum::<f64>() / r.losses.len().max(1) as f64;
     let (_, sd) = mean_std(&r.losses.iter().map(|&l| l as f64).collect::<Vec<_>>());
@@ -289,6 +363,7 @@ pub fn perplexity(engine: &Arc<Engine>, text: &str, window: usize, p: &Progress)
             Metric::new("perplexity", r.perplexity, None, ""),
             Metric::new("loss per token", mean, Some(sd / (r.losses.len() as f64).sqrt()), "nats"),
             Metric::new("bits per byte", total_bits / bytes, None, ""),
+            Metric::new("chance", engine.model.vocab as f64, None, ""),
         ],
         samples: Vec::new(),
         seconds: started.elapsed().as_secs_f64(),
@@ -475,6 +550,17 @@ pub fn builtin_gen_items() -> Vec<GenItem> {
     .collect()
 }
 
+/// The quiz that comes with the app: 40 multiple-choice questions about models and data.
+pub fn practice_quiz() -> Result<Vec<Item>, String> {
+    let path = crate::practice_data::path("eval.jsonl").map_err(|e| e.to_string())?;
+    Ok(read_rows(&path.to_string_lossy())?.iter().filter_map(|r| read_item("custom", r)).collect())
+}
+
+/// What guessing gets on these questions, in percent.
+pub fn chance_of(items: &[Item]) -> f64 {
+    items.iter().map(|i| 100.0 / i.choices.len().max(1) as f64).sum::<f64>() / items.len().max(1) as f64
+}
+
 /// Log-probabilities of each choice's continuation, and its length in bytes.
 fn score_item(engine: &Engine, item: &Item) -> Result<Vec<(f64, usize)>, String> {
     let model = &engine.model;
@@ -490,6 +576,9 @@ fn score_item(engine: &Engine, item: &Item) -> Result<Vec<(f64, usize)>, String>
         let shared = ctx_ids.iter().zip(&whole).take_while(|(a, b)| a == b).count();
         let split = shared.clamp(1, whole.len().saturating_sub(1).max(1));
         let (ctx_part, cont) = whole.split_at(split);
+        // A question longer than the window loses its beginning, as in the common harnesses.
+        let over = if model.max_positions > 0 { whole.len().saturating_sub(model.max_positions).min(split - 1) } else { 0 };
+        let ctx_part = &ctx_part[over..];
         if cached.as_ref().map(|c| c.0.as_slice()) != Some(ctx_part) {
             let mut cache = model.new_cache();
             let mut trace = Trace::default();
@@ -539,7 +628,7 @@ pub fn multiple_choice(engine: &Arc<Engine>, task: &str, items: &[Item], p: &Pro
         model: String::new(),
         when: now_string(),
         config: format!("n={} zero-shot loglikelihood", samples.len()),
-        metrics: vec![Metric::new("acc", a * 100.0, Some(se(a) * 100.0), "%"), Metric::new("acc_norm", an * 100.0, Some(se(an) * 100.0), "%")],
+        metrics: vec![Metric::new("acc", a * 100.0, Some(se(a) * 100.0), "%"), Metric::new("acc_norm", an * 100.0, Some(se(an) * 100.0), "%"), Metric::new("chance", chance_of(&items[..samples.len()]), None, "%")],
         samples,
         seconds: started.elapsed().as_secs_f64(),
     })

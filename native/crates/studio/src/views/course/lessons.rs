@@ -35,7 +35,7 @@ pub struct Lesson {
     pub work: Option<(&'static str, fn() -> Vec<(&'static str, f32)>)>,
 }
 
-pub const CHAPTERS: [&str; 15] = [
+pub const CHAPTERS: [&str; 24] = [
     mark("What AI is"),
     mark("Everything becomes numbers"),
     mark("Learning from examples"),
@@ -51,12 +51,37 @@ pub const CHAPTERS: [&str; 15] = [
     mark("Use it well"),
     mark("Explore with ModelDive"),
     mark("The maths behind it"),
+    mark("Prepare your data"),
+    mark("Stronger classic models"),
+    mark("Train deep networks"),
+    mark("Inside a language model"),
+    mark("Make a model yours"),
+    mark("Open the black box"),
+    mark("From maths to code"),
+    mark("Build your own model"),
+    mark("Put it to work"),
 ];
 /// The chapter of the foundation lessons.
 pub const MATHS: usize = 14;
 
+/// The road from the first word to a model at work: levels, and the chapters of each in the
+/// order they are walked. (A chapter keeps its number for good, so nothing learned is lost.)
+pub const LEVELS: [(&str, &[usize]); 7] = [
+    (mark("First steps"), &[0, 1, 2, 3, 12]),
+    (mark("Data and classic models"), &[15, 16, 10]),
+    (mark("Deep learning"), &[4, 17, 5, 8, 9]),
+    (mark("Language models"), &[6, 18, 7]),
+    (mark("Build and shape"), &[21, 22, 19, 20]),
+    (mark("Into the world"), &[11, 23, 13]),
+    (mark("The maths behind it"), &[MATHS]),
+];
+/// The level a chapter belongs to.
+pub fn level_of(chapter: usize) -> usize {
+    LEVELS.iter().position(|l| l.1.contains(&chapter)).unwrap_or(0)
+}
+
 #[allow(clippy::too_many_arguments)]
-const fn l(id: &'static str, chapter: usize, title: &'static str, say: &'static [&'static str], pic: Pic, task: &'static str, hand: Hand, ask: &'static str, answers: [(&'static str, &'static str); 3], right: usize, view: &'static str, model: bool) -> Lesson {
+pub(super) const fn l(id: &'static str, chapter: usize, title: &'static str, say: &'static [&'static str], pic: Pic, task: &'static str, hand: Hand, ask: &'static str, answers: [(&'static str, &'static str); 3], right: usize, view: &'static str, model: bool) -> Lesson {
     Lesson { id, chapter, title, say, pic, task, hand, quiz: Some(Quiz { ask, answers, right }), view, model, work: None }
 }
 

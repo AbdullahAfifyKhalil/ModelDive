@@ -770,3 +770,13 @@ fn bio_cram_ref_md5_and_multi_block_tok3_and_arith_ext_zlib() {
         assert!(err.contains("MD5"), "expected MD5 mismatch error, got: {err}");
     }
 }
+
+/// A tree with several labels per row is refused in words, never cut down to its first label.
+#[test]
+fn a_tree_with_two_labels_per_row_is_refused() {
+    let f = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/sk_tree_two_labels.pkl");
+    let s = modeldive_core::open(&f).unwrap();
+    assert!(s.graph().is_none());
+    let note = s.metadata().get("graph_note").and_then(Json::as_str).unwrap_or("").to_string();
+    assert!(note.contains("2 labels per row"), "{note}");
+}

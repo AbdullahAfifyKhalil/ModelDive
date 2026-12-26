@@ -104,6 +104,7 @@ pub fn run(args: &[String]) -> Result<Json> {
             let mut out = obj! {"rows" => g.rows(), "columns" => g.names().into_iter().map(Json::Str).collect::<Vec<_>>(), "reports" => Json::Array(reports), "read_seconds" => read, "seconds" => t.elapsed().as_secs_f64()};
             if let Some(o) = kv(args, "out") {
                 g.save(Path::new(o))?;
+                modeldive_studio::journal::cleaned(&path.to_string_lossy(), o, g.rows());
                 out.insert("output", o);
             } else {
                 out.insert("head", Json::Array(g.to_rows(kv(args, "rows").and_then(|x| x.parse().ok()).unwrap_or(10))));
@@ -117,6 +118,7 @@ pub fn run(args: &[String]) -> Result<Json> {
             let o = kv(args, "out").ok_or_else(|| Error::new("stream needs out=FILE.csv|.jsonl"))?;
             let chunk = kv(args, "chunk").and_then(|x| x.parse().ok()).unwrap_or(65_536);
             let rep = stream::run(&r, path, Path::new(o), chunk, &progress)?;
+            modeldive_studio::journal::cleaned(&path.to_string_lossy(), o, rep.get("rows_out").and_then(Json::as_i64).unwrap_or(0).max(0) as usize);
             eprintln!();
             Ok(rep)
         }

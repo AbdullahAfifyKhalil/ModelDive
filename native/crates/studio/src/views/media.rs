@@ -42,10 +42,15 @@ pub(crate) fn stage(ui: &mut Ui, r: Rect, items: &[(&str, String)], status: &str
     ui.canvas.fill_round_rect(r, 10.0, c(BG));
     let (strip, rest) = r.take_top(26.0);
     let mut x = strip.x + 12.0;
+    // The facts stop where the status begins.
+    let end = strip.right() - 24.0 - ui.text_width(status, 10.5, Font::Mono);
     for (k, v) in items {
         let kw = ui.text_width(k, 9.5, Font::Mono);
+        let vw = ui.text_width(v, 10.5, Font::Mono).min(end - x - kw - 10.0);
+        if vw < 24.0 {
+            break;
+        }
         ui.label(Rect::new(x, strip.y + 4.0, kw + 4.0, strip.h - 4.0), k, 9.5, Font::Mono, c(MUTED));
-        let vw = ui.text_width(v, 10.5, Font::Mono);
         ui.label(Rect::new(x + kw + 6.0, strip.y + 4.0, vw + 4.0, strip.h - 4.0), v, 10.5, Font::Mono, c(INK));
         x += kw + vw + 22.0;
     }
@@ -296,6 +301,18 @@ impl View for Translate {
     fn applies(&self, kind: ModelKind) -> bool {
         kind == ModelKind::Translation
     }
+    fn data(&self, _ctx: &Ctx) -> modeldive_core::Json {
+        use modeldive_core::{obj, Json};
+        if self.tokens.is_empty() {
+            return Json::Null;
+        }
+        let toks = self.tokens.iter().enumerate().map(|(i, t)| {
+            // The source word this token read most, in the last layer.
+            let read = t.cross.last().and_then(|c| (0..c.len().min(self.source.len())).max_by(|a, b| c[*a].total_cmp(&c[*b])).map(|k| (self.source[k].clone(), c[k])));
+            obj! { "index" => i, "token" => t.text.clone(), "chance" => f64::from(t.p), "seconds" => t.seconds, "reads_most" => read.as_ref().map(|r| r.0.clone()), "share_of_reading" => read.map(|r| f64::from(r.1)) }
+        });
+        obj! { "input" => self.input.clone(), "output" => self.output(), "source" => Json::Array(self.source.iter().map(|s| Json::from(s.clone())).collect()), "tokens" => Json::Array(toks.collect()) }
+    }
     fn busy(&self) -> bool {
         self.stream.is_some()
     }
@@ -402,7 +419,7 @@ impl View for Translate {
         if self.stream.is_some() {
             ui.state.animating = true;
         }
-        let (top, bottom) = inner.take_top(inner.h * 0.5);
+        let (top, bottom) = inner.take_top(inner.h * 0.58);
         // Right of the output: the beams (when there is room).
         let (beams, top) = if top.w > 700.0 { top.take_right(top.w * 0.34) } else { (Rect::new(top.right(), top.y, 0.0, 0.0), top) };
         if beams.w > 0.0 {
@@ -460,6 +477,9 @@ impl View for Translate {
             if x + w > top.right() {
                 x = top.x;
                 y += 26.0;
+            }
+            if y + 22.0 > top.bottom() {
+                break;
             }
             let chip = Rect::new(x, y, w, 22.0);
             let col = if tk.p < 0.5 { c(PINK) } else { c(TEAL) };
@@ -588,6 +608,7 @@ pub struct Listen {
     hover: Option<usize>,
     files: crate::workspace::FileSync,
     run_next: bool,
+    offered: bool,
     /// Whisper: write timestamp tokens (segments).
     timestamps: bool,
     segments: Vec<(f32, f32, String)>,
@@ -617,6 +638,7 @@ impl Default for Listen {
             hover: None,
             files: Default::default(),
             run_next: false,
+            offered: false,
             timestamps: std::env::var_os("MODELDIVE_TIMESTAMPS").is_some(),
             segments: Vec::new(),
             words: Vec::new(),
@@ -750,6 +772,10 @@ impl Listen {
         let choose_w = ui.button_width(&tr("Choose…")).max(88.0) + 8.0;
         let (choose, field) = field.take_right(choose_w);
         self.files.pull(&ctx.ws, &mut self.path, crate::workspace::AUDIO);
+        if self.path.is_empty() && !std::mem::replace(&mut self.offered, true) {
+            self.path = crate::practice_data::example("sound").unwrap_or_default();
+            self.run_next = !self.path.is_empty();
+        }
         ui.text_field(id("ls-path"), field.pad(0.0, 3.0, 8.0, 3.0), &mut self.path, &tr("An audio file (wav, mp3, m4a, aiff…) — or drop one here"));
         self.files.push(&mut ctx.ws, &self.path);
         let run_next = std::mem::take(&mut self.run_next);
@@ -976,6 +1002,10 @@ impl View for Listen {
         let choose_w = ui.button_width(&tr("Choose…")).max(88.0) + 8.0;
         let (choose, field) = field.take_right(choose_w);
         self.files.pull(&ctx.ws, &mut self.path, crate::workspace::AUDIO);
+        if self.path.is_empty() && !std::mem::replace(&mut self.offered, true) {
+            self.path = crate::practice_data::example("sound").unwrap_or_default();
+            self.run_next = !self.path.is_empty();
+        }
         ui.text_field(id("ls-path"), field.pad(0.0, 3.0, 8.0, 3.0), &mut self.path, &tr("An audio file (wav, mp3, m4a, aiff…) — or drop one here"));
         self.files.push(&mut ctx.ws, &self.path);
         let run_next = std::mem::take(&mut self.run_next);
@@ -1166,6 +1196,7 @@ pub struct See {
     focus: Option<(usize, usize)>,
     files: crate::workspace::FileSync,
     run_next: bool,
+    offered: bool,
     show_norms: bool,
     /// Image classifiers and encoders (ViT family) get their own page.
     vit: super::see_vit::SeeVit,
@@ -1177,7 +1208,7 @@ pub struct See {
 
 impl Default for See {
     fn default() -> Self {
-        See { path: std::env::var("MODELDIVE_FILE").unwrap_or_default(), choosing: false, stream: None, picture: None, grid: (0, 0), layers: Vec::new(), encoding: None, focus: None, show_norms: false, files: Default::default(), run_next: false, vit: super::see_vit::SeeVit::new(), clip: Default::default(), look: super::look::Look::new() }
+        See { path: std::env::var("MODELDIVE_FILE").unwrap_or_default(), choosing: false, stream: None, picture: None, grid: (0, 0), layers: Vec::new(), encoding: None, focus: None, show_norms: false, files: Default::default(), run_next: false, offered: false, vit: super::see_vit::SeeVit::new(), clip: Default::default(), look: super::look::Look::new() }
     }
 }
 
@@ -1425,6 +1456,10 @@ impl View for See {
         let choose_w = ui.button_width(&tr("Choose…")).max(88.0) + 8.0;
         let (choose, field) = field.take_right(choose_w);
         self.files.pull(&ctx.ws, &mut self.path, crate::workspace::PICTURE);
+        if self.path.is_empty() && !std::mem::replace(&mut self.offered, true) {
+            self.path = crate::practice_data::example("picture").unwrap_or_default();
+            self.run_next = !self.path.is_empty();
+        }
         ui.text_field(id("see-path"), field.pad(0.0, 3.0, 8.0, 3.0), &mut self.path, &tr("A picture (png, jpg, heic…) — or drop one here"));
         self.files.push(&mut ctx.ws, &self.path);
         let run_next = std::mem::take(&mut self.run_next);

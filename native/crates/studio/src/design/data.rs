@@ -9,6 +9,8 @@ use std::path::{Path, PathBuf};
 
 use modeldive_core::{obj, Json};
 
+use crate::lang::trf;
+
 /// One document's text and the format its row had.
 pub fn row_text(row: &Json) -> (String, &'static str) {
     let s = |k: &str| row.get(k).and_then(Json::as_str).map(String::from);
@@ -43,14 +45,17 @@ pub fn row_text(row: &Json) -> (String, &'static str) {
     (joined, "table")
 }
 
-/// Every document of a file (a plain text file is split at blank lines).
+/// Every document of a file. A plain text file is split at blank lines, or into its lines when
+/// it has none. No text at all is an error: nothing can be learned or judged from it.
 pub fn documents(path: &Path, limit: usize) -> Result<Vec<(String, &'static str)>, String> {
     let rows = crate::train_job::read_rows(path, limit).map_err(|e| e.to_string())?;
     let mut out = Vec::new();
     for r in &rows {
         let (t, f) = row_text(r);
-        if rows.len() == 1 && f == "pretraining" && t.contains("\n\n") {
-            out.extend(t.split("\n\n").map(|p| (p.trim().to_string(), "pretraining")).filter(|p| !p.0.is_empty()));
+        if rows.len() == 1 && f == "pretraining" && t.trim().contains('\n') {
+            let t = t.replace("\r\n", "\n");
+            let at = if t.trim().contains("\n\n") { "\n\n" } else { "\n" };
+            out.extend(t.split(at).map(|p| (p.trim().to_string(), "pretraining")).filter(|p| !p.0.is_empty()));
         } else {
             out.push((t, f));
         }
@@ -58,6 +63,10 @@ pub fn documents(path: &Path, limit: usize) -> Result<Vec<(String, &'static str)
             break;
         }
     }
+    if out.iter().all(|d| d.0.trim().is_empty()) {
+        return Err(trf("{} has no text in it.", &[&path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default()]));
+    }
+    out.truncate(limit);
     Ok(out)
 }
 
@@ -285,6 +294,16 @@ mod tests {
         assert_eq!(out.get("removed").and_then(Json::as_i64), Some(11));
         let n = out.get("train_documents").and_then(Json::as_i64).unwrap() + out.get("val_documents").and_then(Json::as_i64).unwrap();
         assert_eq!(n, 31);
+        // Plain text: paragraphs, else lines; nothing in it is an error.
+        let txt = dir.join("b.txt");
+        for (text, want) in [("One day.\nIt rained.\n\nThe end.\n", 2), ("first line\r\nsecond line\r\nthird\r\n", 3), ("one line only", 1)] {
+            std::fs::write(&txt, text).unwrap();
+            assert_eq!(documents(&txt, 1000).unwrap().len(), want, "{text:?}");
+        }
+        for text in ["", " \n\n \n"] {
+            std::fs::write(&txt, text).unwrap();
+            assert!(documents(&txt, 1000).is_err());
+        }
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

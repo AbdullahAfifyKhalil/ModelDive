@@ -9,7 +9,7 @@ use std::sync::Arc;
 use modeldive_core::datasets::stats::{self, ChatShape, ColumnInfo, ColumnType, NumericStats, TextStats};
 use modeldive_core::datasets::{self, catalog, minhash, Dataset, Split};
 use modeldive_core::remote::kaggle::{self, DatasetHit};
-use modeldive_core::Json;
+use modeldive_core::{obj, Json};
 use modeldive_ui::canvas::{Canvas, Color, Rect};
 use modeldive_ui::charts;
 use modeldive_ui::{id, id2, ButtonKind, Cursor, Font, Ui};
@@ -18,7 +18,7 @@ use super::View;
 use crate::jobs::{Job, Progress};
 use crate::{util, Ctx, Engine, ModelKind};
 
-/// Ready Hugging Face datasets shown in the 1-click starter strip.
+/// Sets on Hugging Face that people often start with.
 const READY_HF_DATASETS: [(&str, &str); 5] = [
     ("stanfordnlp/imdb", "https://huggingface.co/datasets/stanfordnlp/imdb"),
     ("openai/gsm8k", "https://huggingface.co/datasets/openai/gsm8k"),
@@ -27,7 +27,7 @@ const READY_HF_DATASETS: [(&str, &str); 5] = [
     ("scikit-learn/iris", "https://huggingface.co/datasets/scikit-learn/iris"),
 ];
 
-/// Quick Kaggle database searches shown when browsing Kaggle databases inline.
+/// Searches offered on Kaggle.
 const READY_KAGGLE_QUERIES: [(&str, &str, &str); 6] = [
     (mark("Iris · UCI"), "iris", "https://www.kaggle.com/datasets/uciml/iris"),
     (mark("Titanic"), "titanic", "https://www.kaggle.com/datasets?search=titanic"),
@@ -38,7 +38,7 @@ const READY_KAGGLE_QUERIES: [(&str, &str, &str); 6] = [
 ];
 
 /// 40-row rich offline AI models & prompts CSV written on demand to `<settings>/demo_models_dataset.csv`.
-const DEMO_DATASET_CSV: &str = "\
+pub(crate) const DEMO_DATASET_CSV: &str = "\
 model,family,params_m,context_k,mmlu,tok_per_sec,license,prompt
 google/gemma-3-1b-it,Gemma,1000,32,48.6,184.2,Gemma,\"Explain why rotary positional embeddings extrapolate cleanly to longer context windows.\"
 google/gemma-3-4b-it,Gemma,4000,128,63.4,112.5,Gemma,\"Compare grouped-query attention with standard multi-head attention in terms of KV cache bytes.\"
@@ -94,6 +94,8 @@ fn ensure_demo_dataset() -> Result<PathBuf, String> {
     Ok(path)
 }
 
+const TAB_KEYS: [&str; 4] = ["rows", "columns", "statistics", "checks"];
+
 /// Rows shown on one page of the row browser.
 const PAGE: usize = 50;
 /// Rows fetched from the Hugging Face datasets-server per request (its maximum).
@@ -119,6 +121,42 @@ struct Loaded {
     /// Every row's text, lower-cased, for the filter box.
     texts: Vec<String>,
     hub: Option<Hub>,
+    /// Rows that repeat an earlier row exactly, empty cells, and columns with one value only.
+    repeated: usize,
+    empty: usize,
+    constant: Vec<String>,
+}
+
+impl Loaded {
+    /// The dataset in a sentence or two, and whether nothing needs attention.
+    fn reading(&self) -> (String, bool) {
+        let mut s = Vec::new();
+        if !self.chat.kind.is_empty() {
+            s.push(trf("Conversations: {}, with {} messages each on average.", &[&util::thousands(self.chat.rows_with_chat as u64), &format!("{:.1}", self.chat.turns.mean)]));
+        } else if let Some(l) = self.labels.first() {
+            let b = stats::class_balance(&self.ds.rows, l);
+            let even = b.first().zip(b.last()).is_some_and(|(a, z)| a.1 <= z.1 * 3);
+            s.push(trf("A table for teaching a model to tell \"{}\": {} classes, {}.", &[l, &b.len(), &if even { tr("in fairly even numbers") } else { tr("in very uneven numbers") }]));
+        } else if self.schema.len() == 1 && self.schema[0].kind == ColumnType::Text {
+            s.push(tr("Plain text, for teaching a model to write or for searching."));
+        } else {
+            let n = self.schema.iter().filter(|c| matches!(c.kind, ColumnType::Int | ColumnType::Float)).count();
+            s.push(trf("{} of the {} columns hold numbers.", &[&n, &self.schema.len()]));
+        }
+        let mut wrong = Vec::new();
+        if self.empty > 0 {
+            wrong.push(trf("{} empty cells", &[&util::thousands(self.empty as u64)]));
+        }
+        if self.repeated > 0 {
+            wrong.push(trf("{} rows that repeat an earlier one", &[&util::thousands(self.repeated as u64)]));
+        }
+        if !self.constant.is_empty() {
+            wrong.push(trf("{} columns with the same value everywhere", &[&self.constant.len()]));
+        }
+        let fine = wrong.is_empty();
+        s.push(if fine { tr("No empty cells and no repeated rows.") } else { trf("To look at before you use it: {}.", &[&wrong.join(", ")]) });
+        (s.join(" "), fine)
+    }
 }
 
 /// Statistics for one column (or for the conversations, when `column` is empty).
@@ -216,6 +254,8 @@ pub struct Datasets {
     catalog: bool,
     task: usize,
     autostart: bool,
+    /// The practice table was offered (once).
+    started: bool,
     kaggle_browse: bool,
     kaggle_query: String,
     kaggle_search: Option<Job<Vec<DatasetHit>>>,
@@ -254,6 +294,7 @@ impl Default for Datasets {
             catalog: tab == 9,
             task: 0,
             autostart: std::env::var_os("MODELDIVE_AUTOSTART").is_some(),
+            started: false,
             kaggle_browse: false,
             kaggle_query: String::new(),
             kaggle_search: None,
@@ -310,6 +351,37 @@ impl View for Datasets {
             Err(e) => ctx.notify(modeldive_ui::NoticeKind::Error, e),
         }
     }
+    fn data(&self, _ctx: &Ctx) -> Json {
+        let Some(d) = &self.data else { return obj! { "open" => false, "loading" => self.load.is_some(), "error" => self.error.clone().map_or(Json::Null, Json::from) } };
+        let ds = &d.ds;
+        let columns = d.schema.iter().map(|c| obj! { "name" => c.name.clone(), "type" => c.kind.name(), "empty_percent" => c.null_percent(), "distinct" => c.distinct, "example" => c.example.clone() }).collect();
+        let classes = d.labels.iter().map(|l| obj! { "column" => l.clone(), "rows" => Json::Object(stats::class_balance(&ds.rows, l).into_iter().take(50).map(|(k, n)| (k, n.into())).collect()) }).collect();
+        let numbers = self.columns.iter().filter_map(|((c, _), j)| match &j.result {
+            Some(Ok(s)) => {
+                let mut o = obj! { "column" => d.schema.get(*c).map_or("conversations".to_string(), |c| c.name.clone()), "values" => s.values };
+                if let Some(n) = &s.numeric {
+                    o.insert("numbers", obj! { "min" => n.min, "max" => n.max, "mean" => n.mean, "std" => n.std });
+                }
+                if let Some(x) = &s.text {
+                    o.insert("text", obj! { "characters" => x.chars.mean, "words" => x.words.mean, "exact_duplicates" => x.exact_duplicates, "near_duplicates" => x.near_duplicates });
+                }
+                Some(o)
+            }
+            _ => None,
+        }).collect();
+        let overlap = match self.contamination.as_ref().map(|j| &j.result) {
+            Some(Some(Ok(c))) => obj! { "questions" => c.checked, "found" => Json::Array(c.found.iter().map(|(q, r)| obj! { "question" => q.clone(), "row" => *r }).collect()) },
+            _ => Json::Null,
+        };
+        let (reading, fine) = d.reading();
+        obj! {
+            "open" => true, "name" => ds.name.clone(), "source" => ds.source.clone(), "format" => ds.format.clone(), "split" => ds.split.clone(),
+            "rows" => ds.rows.len(), "rows_in_all" => ds.total_rows.map_or(Json::Null, |n| Json::Int(n as i64)), "sampled" => ds.sampled,
+            "tab" => TAB_KEYS[self.tab.min(3)], "reading" => reading, "fine" => fine, "repeated_rows" => d.repeated, "empty_cells" => d.empty, "columns_with_one_value" => d.constant.clone(),
+            "columns" => Json::Array(columns), "classes" => Json::Array(classes), "statistics" => Json::Array(numbers), "benchmark_overlap" => overlap,
+            "filter" => self.filter.clone(), "rows_shown" => self.matches.len(), "row" => self.selected.and_then(|i| ds.rows.get(i).cloned()).unwrap_or(Json::Null)
+        }
+    }
     fn context(&self, _ctx: &Ctx) -> String {
         let Some(d) = &self.data else {
             return "Datasets view. No dataset is open. The user can open a local file or folder (JSONL, JSON, CSV/TSV, Parquet, Arrow, text, images, audio) or a Hugging Face dataset id.".into();
@@ -327,7 +399,7 @@ impl View for Datasets {
         s.push_str(&d.schema.iter().map(|c| format!("{} {} ({:.0}% empty, {} distinct)", c.name, c.kind.name(), c.null_percent(), c.distinct)).collect::<Vec<_>>().join(", "));
         s.push_str(". ");
         if !d.chat.kind.is_empty() {
-            s.push_str(&format!("Chat format: {} in column {} — {} conversations, {:.1} turns on average, {} with a system prompt, roles {}. ", d.chat.kind, d.chat.column, d.chat.rows_with_chat, d.chat.turns.mean, d.chat.system_prompts, d.chat.roles.iter().map(|(r, n)| format!("{r} {n}")).collect::<Vec<_>>().join(", ")));
+            s.push_str(&format!("Chat format: {} in column {}: {} conversations, {:.1} turns on average, {} with a system prompt, roles {}. ", d.chat.kind, d.chat.column, d.chat.rows_with_chat, d.chat.turns.mean, d.chat.system_prompts, d.chat.roles.iter().map(|(r, n)| format!("{r} {n}")).collect::<Vec<_>>().join(", ")));
         }
         for l in &d.labels {
             let b = stats::class_balance(&ds.rows, l);
@@ -368,6 +440,9 @@ impl View for Datasets {
         vec![
             super::eqflow::pane::action(),
             A::new("open", mark("Open a dataset"), "Open a dataset file or folder (CSV, JSON lines, Parquet, Arrow…) or a Hugging Face dataset id, and profile it.").path("path", "A local file or folder.").str("hub", "A Hugging Face dataset id such as allenai/ai2_arc.").long(),
+            A::new("tab", mark("Show a page"), "Show the rows, the columns, the statistics of one column, or the checks.").choice("name", "Which page.", &TAB_KEYS).req().str("column", "The column whose statistics to show."),
+            A::new("row", mark("Read a row"), "Choose one row to read; the pages that take a prompt use it too.").int("index", "The row, from 0.").range(0.0, 1e12).req().returns("data", crate::catalog::spec::object(&[("row", crate::catalog::spec::t("object", "The chosen row."))])),
+            A::new("find", mark("Find data"), "Show where to get data: practice sets, common sets on Hugging Face, or a search on Kaggle.").str("kaggle", "Words to search Kaggle for."),
             A::new("filter", mark("Filter the rows"), "Show only rows containing a text.").str("text", "The text (empty shows all)."),
         ]
     }
@@ -388,6 +463,32 @@ impl View for Datasets {
                 self.open(&target);
                 Some(format!("Opening {}", self.input))
             }
+            "tab" => {
+                self.tab = TAB_KEYS.iter().position(|k| args.get("name").and_then(Json::as_str) == Some(*k))?;
+                self.catalog = false;
+                if let (Some(c), Some(d)) = (args.get("column").and_then(Json::as_str), &self.data) {
+                    self.column = d.schema.iter().position(|x| x.name == c)?;
+                }
+                Some(format!("Showing {}", TAB_KEYS[self.tab]))
+            }
+            "row" => {
+                let i = args.get("index").and_then(Json::as_f64)? as usize;
+                if i >= self.data.as_ref()?.ds.rows.len() {
+                    return None;
+                }
+                self.selected = Some(i);
+                self.page = self.matches.iter().position(|m| *m == i).map_or(self.page, |k| k / PAGE);
+                Some(format!("Row {i}"))
+            }
+            "find" => {
+                self.catalog = true;
+                if let Some(q) = args.get("kaggle").and_then(Json::as_str) {
+                    self.kaggle_browse = true;
+                    self.kaggle_query = q.into();
+                    self.start_kaggle_search();
+                }
+                Some("Showing where to get data".into())
+            }
             "filter" => {
                 self.filter = args.get("text").and_then(Json::as_str).unwrap_or("").to_string();
                 Some(format!("Filtering rows by \"{}\"", self.filter))
@@ -397,49 +498,68 @@ impl View for Datasets {
     }
 
     fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
-        let t = ui.theme.clone();
         self.pump();
+        // The page opens on a practice table, so there is something to look at.
+        if !self.started {
+            self.started = true;
+            if self.input.is_empty() && self.data.is_none() && self.load.is_none() && !self.catalog {
+                if let Ok(p) = crate::practice_data::path("flowers.csv") {
+                    self.open(&p.to_string_lossy());
+                }
+            }
+        }
         if self.autostart && !self.input.is_empty() && self.load.is_none() && self.data.is_none() {
             self.autostart = false;
             let input = self.input.clone();
             self.open(&input);
         }
         let r = super::header(ui, r, &tr("Datasets"), &tr("Look at training or evaluation data before you use it: its columns, its rows, what the text is like, and whether it repeats itself or a benchmark."));
+        super::depth_parts::tall(ui, id("ds-whole"), r, if r.w >= 660.0 { 420.0 } else { 620.0 }, |ui, r| self.draw_body(ui, ctx, r));
+    }
+}
 
-        // The open bar.
-        let (bar, rest) = r.take_top(36.0);
-        let go_w = super::button_width(ui, &tr("Open"), 88.0).max(super::button_width(ui, &tr("Stop"), 88.0));
-        let common_w = super::button_width(ui, &tr("Common datasets"), 120.0);
-        let choose_w = super::button_width(ui, &tr("Choose…"), 88.0);
-        let folder_w = super::button_width(ui, &tr("Folder…"), 88.0);
-        let field_w = (bar.w - go_w - common_w - choose_w - folder_w - 32.0).max(160.0);
-        let entered = ui.text_field(id("ds-path"), ui.at(bar, 0.0, field_w, bar.y, 32.0), &mut self.input, &tr("A file or folder, or a Hugging Face dataset id such as allenai/ai2_arc"));
-        let mut x = field_w + 8.0;
-        if ui.button(ui.at(bar, x, choose_w, bar.y, 32.0), &tr("Choose…"), ButtonKind::Normal) {
-            self.choosing = true;
-            modeldive_ui::request_open(false);
-        }
-        x += choose_w + 8.0;
-        if ui.button(ui.at(bar, x, folder_w, bar.y, 32.0), &tr("Folder…"), ButtonKind::Normal) {
-            self.choosing = true;
-            modeldive_ui::request_open(true);
-        }
-        x += folder_w + 8.0;
+impl Datasets {
+    fn draw_body(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
+        let t = ui.theme.clone();
+
+        // The open bar: on a narrow page the buttons go under the field.
         let loading = self.load.as_ref().is_some_and(|j| j.result.is_none());
-        if loading {
-            if ui.button(ui.at(bar, x, go_w, bar.y, 32.0), &tr("Stop"), ButtonKind::Normal) {
+        let words = [tr("Choose…"), tr("Folder…"), if loading { tr("Stop") } else { tr("Open") }, tr("Find data")];
+        let ws: Vec<f32> = words.iter().map(|w| super::button_width(ui, w, 78.0)).collect();
+        let need = ws.iter().sum::<f32>() + 8.0 * ws.len() as f32;
+        let two = r.w - need < 260.0;
+        let (bar, rest) = r.take_top(if two { 74.0 } else { 36.0 });
+        let field_w = if two { bar.w } else { bar.w - need };
+        modeldive_ui::audit::bind("open");
+        let entered = ui.text_field(id("ds-path"), ui.at(bar, 0.0, field_w, bar.y, 32.0), &mut self.input, &tr("A file or folder, or a Hugging Face dataset id such as allenai/ai2_arc"));
+        let (mut x, by) = if two { (0.0, bar.y + 40.0) } else { (field_w + 8.0, bar.y) };
+        let mut hit = None;
+        for (k, (word, w)) in words.iter().zip(&ws).enumerate() {
+            let at = ui.at(bar, x, *w, by, 32.0);
+            let on = k != 2 || loading || !self.input.trim().is_empty();
+            let kind = if k == 2 && !loading && on { ButtonKind::Primary } else { ButtonKind::Normal };
+            if ui.button_enabled(at, word, kind, on) {
+                hit = Some(k);
+            }
+            x += w + 8.0;
+        }
+        match hit {
+            Some(k @ (0 | 1)) => {
+                self.choosing = true;
+                modeldive_ui::request_open(k == 1);
+            }
+            Some(2) if loading => {
                 if let Some(j) = &self.load {
                     j.progress.cancel();
                 }
                 self.load = None;
             }
-        } else if (ui.button_enabled(ui.at(bar, x, go_w, bar.y, 32.0), &tr("Open"), ButtonKind::Primary, !self.input.trim().is_empty()) || entered) && !self.input.trim().is_empty() {
-            let input = self.input.clone();
-            self.open(&input);
-        }
-        x += go_w + 8.0;
-        if ui.button(ui.at(bar, x, common_w, bar.y, 32.0), &tr("Common datasets"), if self.catalog { ButtonKind::Primary } else { ButtonKind::Normal }) {
-            self.catalog = !self.catalog;
+            Some(3) => self.catalog = !self.catalog,
+            _ if (hit == Some(2) || entered) && !self.input.trim().is_empty() => {
+                let input = self.input.clone();
+                self.open(&input);
+            }
+            _ => {}
         }
         let mut rest = rest.pad(0.0, 12.0, 0.0, 0.0);
         if let Some(job) = &self.load {
@@ -454,26 +574,12 @@ impl View for Datasets {
             super::error(ui, rest, &e);
             rest = rest.pad(0.0, 102.0, 0.0, 0.0);
         }
-        let Some(data) = self.data.clone() else {
+        let Some(data) = self.data.clone().filter(|_| !self.catalog) else {
             if !loading {
-                let body = self.draw_ready_bar(ui, rest);
-                if self.kaggle_browse {
-                    self.draw_kaggle_browse(ui, body);
-                } else {
-                    self.draw_catalog(ui, body);
-                }
+                self.draw_finder(ui, rest);
             }
             return;
         };
-        if self.catalog {
-            let body = self.draw_ready_bar(ui, rest);
-            if self.kaggle_browse {
-                self.draw_kaggle_browse(ui, body);
-            } else {
-                self.draw_catalog(ui, body);
-            }
-            return;
-        }
         // Keep the filtered rows up to date.
         if self.applied.as_deref() != Some(self.filter.as_str()) {
             let words: Vec<String> = self.filter.to_lowercase().split_whitespace().map(String::from).collect();
@@ -485,50 +591,62 @@ impl View for Datasets {
             }
         }
 
-        // What is open.
+        // What is open, what it is, and where it can go.
         let ds = &data.ds;
-        let (top, rest) = rest.take_top(56.0);
-        let export_w = super::button_width(ui, &tr("Export…"), 96.0);
-        let prep_w = super::button_width(ui, &tr("Open in Data prep"), 120.0);
-        let fmt_w = 120.0;
-        let title_w = (top.w - export_w - prep_w - fmt_w - 28.0).max(200.0);
-        ui.label(ui.at(top, 0.0, title_w, top.y, 22.0), &ds.name, 16.0, Font::Bold, t.ink);
+        let (export_l, prep_l) = (tr("Export…"), tr("Open in Data prep"));
+        let (export_w, prep_w, fmt_w) = (super::button_width(ui, &export_l, 84.0), super::button_width(ui, &prep_l, 120.0), 120.0);
+        let ctl_w = export_w + prep_w + fmt_w + 16.0;
+        let two = rest.w < ctl_w + 300.0;
+        let title_w = if two { rest.w } else { rest.w - ctl_w - 12.0 };
+        ui.label(ui.at(rest, 0.0, title_w, rest.y, 22.0), &ds.name, 16.0, Font::Bold, t.ink);
+        ui.tooltip(ui.at(rest, 0.0, title_w, rest.y, 22.0), ds.source.clone());
         let mut meta = vec![tr_dyn(&ds.format)];
         meta.push(match ds.total_rows {
             Some(n) if n as usize != ds.rows.len() => trf("{} of {} rows", &[&util::thousands(ds.rows.len() as u64), &util::thousands(n)]),
             _ => trf("{} rows", &[&util::thousands(ds.rows.len() as u64)]),
         });
-        meta.push(trf("{} columns", &[&data.schema.len()]));
+        meta.push(if data.schema.len() == 1 { tr("1 column") } else { trf("{} columns", &[&data.schema.len()]) });
         if ds.bytes > 0 {
             meta.push(util::bytes(ds.bytes as f64));
         }
         if ds.sampled {
             meta.push(tr("statistics use an even sample"));
         }
-        ui.label(ui.at(top, 0.0, title_w, top.y + 26.0, 20.0), &meta.join("  ·  "), 12.5, Font::Regular, t.ink2);
-        if let Some(k) = super::segmented(ui, ui.at(top, title_w + 10.0, fmt_w, top.y + 4.0, 28.0), &[mark("JSONL"), mark("CSV")], self.export_csv as usize) {
+        ui.label(ui.at(rest, 0.0, title_w, rest.y + 24.0, 20.0), &meta.join("  ·  "), 12.5, Font::Regular, t.muted);
+        let (cx, cy) = if two { (0.0, rest.y + 50.0) } else { (rest.w - ctl_w, rest.y + 4.0) };
+        if let Some(k) = super::segmented(ui, ui.at(rest, cx, fmt_w, cy, 28.0), &["JSONL", "CSV"], self.export_csv as usize) {
             self.export_csv = k == 1;
         }
-        if ui.button(ui.at(top, title_w + fmt_w + 20.0, export_w, top.y + 4.0, 28.0), &tr("Export…"), ButtonKind::Normal) {
-            let stem = ds.name.split(['/', '.']).next_back().unwrap_or("rows").to_string();
+        if ui.button(ui.at(rest, cx + fmt_w + 8.0, export_w, cy, 28.0), &export_l, ButtonKind::Normal) {
+            let stem = ds.name.split(['/', '.']).next().unwrap_or("rows").to_string();
             modeldive_ui::request_save(&format!("{stem}-{}.{}", ds.split, if self.export_csv { "csv" } else { "jsonl" }));
         }
         // Hand-off: the same file in Data prep (profile, clean, transform, export).
-        if ui.button(ui.at(top, title_w + fmt_w + export_w + 28.0, prep_w, top.y + 4.0, 28.0), &tr("Open in Data prep"), ButtonKind::Normal) {
+        if ui.button(ui.at(rest, cx + fmt_w + export_w + 16.0, prep_w, cy, 28.0), &prep_l, ButtonKind::Normal) {
             ctx.open_in(mark("Data prep"), crate::workspace::Target { action: Some(("open".into(), modeldive_core::obj! {"path" => ds.source.clone()})), ..Default::default() });
         }
+        let mut y = if two { cy + 38.0 } else { rest.y + 50.0 };
+        let (text, fine) = data.reading();
+        let w = (rest.w - 12.0).min(860.0);
+        let h = ui.paragraph_height(w, &text, 13.0, Font::Medium);
+        ui.canvas.fill_round_rect(ui.at(rest, 0.0, 3.0, y + 1.0, h), 1.5, if fine { t.good } else { t.warning });
+        ui.paragraph(ui.at(rest, 12.0, w, y, 20.0), &text, 13.0, Font::Medium, t.ink);
+        y += h + 12.0;
+        let rest = rest.pad(0.0, y - rest.y, 0.0, 0.0);
 
         // Tabs, and the split picker for the Hub.
         let (tabs_r, body) = rest.take_top(40.0);
         let tabs = [mark("Rows"), mark("Columns"), mark("Statistics"), mark("Checks")];
-        if let Some(k) = super::segmented(ui, ui.at(tabs_r, 0.0, 420.0, tabs_r.y, 30.0), &tabs, self.tab) {
+        let split_w = if data.hub.as_ref().is_some_and(|h| h.pairs.len() > 1) { (tabs_r.w * 0.36).min(260.0) } else { 0.0 };
+        modeldive_ui::audit::bind("tab");
+        if let Some(k) = super::segmented_strip(ui, "ds-tabs", ui.at(tabs_r, 0.0, tabs_r.w - if split_w > 0.0 { split_w + 10.0 } else { 0.0 }, tabs_r.y, 30.0), &tabs, self.tab) {
             self.tab = k;
         }
         if let Some(hub) = &data.hub {
             if hub.pairs.len() > 1 {
                 let options: Vec<String> = hub.pairs.iter().map(|(c, s)| format!("{c} · {s}")).collect();
                 let chosen = hub.pairs.iter().position(|(c, s)| *c == hub.config && *s == hub.split).unwrap_or(0);
-                let w = 260.0f32.min(tabs_r.w - 440.0).max(120.0);
+                let w = split_w;
                 if let Some(k) = ui.dropdown(id("ds-split"), ui.at(tabs_r, tabs_r.w - w, w, tabs_r.y, 30.0), &options, chosen) {
                     let (c, s) = hub.pairs[k].clone();
                     self.open_hub(hub.id.clone(), Some(c), Some(s), String::new());
@@ -564,6 +682,7 @@ impl Datasets {
             let text = if self.export_csv || lower.ends_with(".csv") { datasets::to_csv(&rows) } else { datasets::to_jsonl(&rows) };
             std::fs::write(path, text).map_err(|e| e.to_string())?;
         }
+        crate::journal::cleaned(&d.ds.source, path, rows.len());
         Ok(rows.len())
     }
 
@@ -598,6 +717,8 @@ impl Datasets {
                     Some(Ok(l)) => {
                         let rows = Arc::new(l);
                         self.data = Some(rows.clone());
+                        // The title says what is open; the field is free for the next one.
+                        self.input.clear();
                         self.error = None;
                         self.applied = None;
                         self.selected = None;
@@ -681,80 +802,44 @@ impl Datasets {
         );
     }
 
-    /// 1-click starter strip: instant offline 40-row sample database, Kaggle browser toggle, and single-line
-    /// scrollable Hugging Face & Kaggle dataset pills with authentic brand icons.
-    fn draw_ready_bar(&mut self, ui: &mut Ui, r: Rect) -> Rect {
-        let t = ui.theme.clone();
-        let mut y = r.y;
-        ui.label(ui.at(r, 0.0, r.w, y, 16.0), &tr_s("Ready databases & datasets (1 click)").to_uppercase(), 10.0, Font::Bold, t.muted);
-        y += 20.0;
-
-        // Primary row: Instant offline sample database (with database icon) + Kaggle Databases toggle (with Kaggle "k" icon).
-        let sample_l = tr_s("Load sample database (Instant offline)");
-        let kaggle_l = tr_s("Open Kaggle datasets…");
-        let sw = (ui.text_width(sample_l, 12.0, Font::Bold) + 42.0).min(r.w);
-        let kw = (ui.text_width(kaggle_l, 12.0, Font::Medium) + 42.0).min(r.w);
-
-        let sample_r = ui.at(r, 0.0, sw, y, 32.0);
-        let s_hov = ui.hover(sample_r);
-        let prim = if s_hov { t.series_strong } else { t.series };
-        ui.canvas.fill_round_rect(sample_r, 8.0, prim);
-        let s_ic = ui.at(sample_r, 11.0, 15.0, sample_r.y + 8.5, 15.0);
-        draw_sample_db_icon(ui.canvas, s_ic, Color::WHITE);
-        ui.label(ui.at(sample_r, 31.0, (sample_r.w - 38.0).max(20.0), sample_r.y + 7.0, 18.0), sample_l, 12.0, Font::Bold, Color::WHITE);
-        if s_hov {
-            ui.set_cursor(Cursor::Hand);
-            ui.tooltip(sample_r, tr_s("Writes a 40-row offline AI models & prompts CSV locally and opens it immediately"));
-        }
-        if ui.clicked(sample_r) | ui.a11y_control(modeldive_ui::a11y::Role::Button, sample_r, sample_l, false) {
+    /// Where to get data: the sets that come with the app, then Hugging Face or Kaggle.
+    fn draw_finder(&mut self, ui: &mut Ui, r: Rect) {
+        let (chosen, h) = crate::components::practice::row(ui, Rect::new(r.x, r.y, r.w, 24.0), &["table", "clean", "text", "chat", "eval"]);
+        let mut y = r.y + h + 2.0;
+        // Forty made-up rows about models, with numbers, classes and prompts.
+        let label = tr("Models (made-up scores)");
+        let w = crate::components::pill_width(ui, &label).min(r.w);
+        let mut open = match chosen {
+            Some(Err(e)) => {
+                self.error = Some(e);
+                None
+            }
+            Some(Ok(p)) => Some(p),
+            None => None,
+        };
+        if crate::components::small_pill(ui, ui.at(r, 0.0, w, y, 24.0), &label, false, Some(&tr("40 rows with numbers, classes and prompts. The scores are invented."))) {
             match ensure_demo_dataset() {
-                Ok(path) => {
-                    let p = path.display().to_string();
-                    self.input = p.clone();
-                    self.catalog = false;
-                    self.kaggle_browse = false;
-                    self.open(&p);
-                }
+                Ok(p) => open = Some(p.display().to_string()),
                 Err(e) => self.error = Some(e),
             }
         }
-
-        let (kx, ky) = if sw + 10.0 + kw <= r.w { (sw + 10.0, y) } else { (0.0, y + 38.0) };
-        let kaggle_r = ui.at(r, kx, kw, ky, 32.0);
-        let k_hov = ui.hover(kaggle_r);
-        let kg_col = if t.dark { Color::hex(0x20beff) } else { Color::hex(0x0c9ee0) };
-        ui.canvas.fill_round_rect(
-            kaggle_r,
-            8.0,
-            if self.kaggle_browse {
-                kg_col.with_alpha(if t.dark { 0.24 } else { 0.14 })
-            } else if k_hov {
-                t.surface.mix(kg_col, if t.dark { 0.12 } else { 0.06 })
-            } else {
-                t.surface
-            },
-        );
-        ui.canvas.stroke_round_rect(
-            kaggle_r,
-            8.0,
-            if self.kaggle_browse { 1.35 } else { 1.0 },
-            if self.kaggle_browse || k_hov { kg_col.with_alpha(0.72) } else { t.border },
-        );
-        let k_ic = ui.at(kaggle_r, 10.0, 16.0, kaggle_r.y + 8.0, 16.0);
-        crate::shell::welcome::draw_kaggle_brand_icon(ui.canvas, k_ic, t.dark);
-        ui.label(
-            ui.at(kaggle_r, 31.0, (kaggle_r.w - 38.0).max(20.0), kaggle_r.y + 7.0, 18.0),
-            kaggle_l,
-            12.0,
-            if self.kaggle_browse { Font::Bold } else { Font::Medium },
-            if self.kaggle_browse { kg_col } else { t.ink },
-        );
-        if k_hov {
-            ui.set_cursor(Cursor::Hand);
-            ui.tooltip(kaggle_r, "https://www.kaggle.com/datasets");
+        // Sets people often start with, one press away.
+        let mut x = w + 14.0;
+        for (id, link) in READY_HF_DATASETS {
+            let w = crate::components::pill_width(ui, id);
+            if x + w > r.w {
+                break;
+            }
+            if crate::components::small_pill(ui, ui.at(r, x, w, y, 24.0), id, false, Some(link)) {
+                open = Some(id.into());
+            }
+            x += w + 6.0;
         }
-        if ui.clicked(kaggle_r) | ui.a11y_control(modeldive_ui::a11y::Role::Button, kaggle_r, kaggle_l, self.kaggle_browse) {
-            self.kaggle_browse = !self.kaggle_browse;
+        y += 38.0;
+        let opts = [mark("Hugging Face"), mark("Kaggle")];
+        let sw = super::segmented_width(ui, &opts);
+        if let Some(k) = super::segmented(ui, ui.at(r, 0.0, sw, y, 28.0), &opts, usize::from(self.kaggle_browse)) {
+            self.kaggle_browse = k == 1;
             if self.kaggle_browse && self.kaggle_hits.is_empty() && self.kaggle_search.is_none() {
                 if self.kaggle_query.trim().is_empty() {
                     self.kaggle_query = "iris".into();
@@ -762,103 +847,20 @@ impl Datasets {
                 self.start_kaggle_search();
             }
         }
-        y = ky + 40.0;
-
-        // Single-line scrollable Ready Hugging Face & Kaggle dataset pills with authentic brand icons.
-        let hf_l = tr_s("Ready Hugging Face datasets");
-        let hfw = ui.text_width(hf_l, 11.5, Font::Medium) + 12.0;
-        let show_inline_lbl = hfw + 220.0 <= r.w;
-        let (strip_x, strip_w) = if show_inline_lbl {
-            ui.label(ui.at(r, 0.0, hfw, y + 5.0, 20.0), hf_l, 11.5, Font::Medium, t.muted);
-            (hfw + 2.0, (r.w - hfw - 2.0).max(120.0))
-        } else {
-            (0.0, r.w)
-        };
-
-        let kg_iris_l = tr_s("Kaggle · UCI Iris");
-        let mut pill_ws: Vec<f32> = READY_HF_DATASETS
-            .iter()
-            .map(|&(ds_id, _)| ui.text_width(ds_id, 11.5, Font::Medium) + 36.0)
-            .collect();
-        pill_ws.push(ui.text_width(kg_iris_l, 11.5, Font::Medium) + 36.0);
-        let total_w: f32 = pill_ws.iter().sum::<f32>() + (pill_ws.len().saturating_sub(1)) as f32 * 8.0;
-
-        let mut pick_hf: Option<&'static str> = None;
-        let mut pick_kaggle: Option<&'static str> = None;
-        let hf_col = if t.dark { Color::hex(0xfbbf24) } else { Color::hex(0xd97706) };
-        crate::components::hstrip(ui, id("ds-ready-strip"), ui.at(r, strip_x, strip_w, y, 30.0), total_w, t.page, |ui, sr, sx| {
-            let mut ox = 0.0f32;
-            for (&(ds_id, tip), &pw) in READY_HF_DATASETS.iter().zip(&pill_ws) {
-                let pr = ui.at(sr, ox - sx, pw, sr.y + 1.0, 28.0);
-                let hov = ui.hover(pr);
-                ui.canvas.fill_round_rect(
-                    pr,
-                    7.5,
-                    if hov { hf_col.with_alpha(if t.dark { 0.20 } else { 0.11 }) } else { t.surface },
-                );
-                ui.canvas.stroke_round_rect(
-                    pr,
-                    7.5,
-                    1.0,
-                    if hov { hf_col.with_alpha(0.68) } else { t.border.with_alpha(0.70) },
-                );
-                let ic = ui.at(pr, 8.0, 15.0, pr.y + 6.5, 15.0);
-                crate::shell::welcome::draw_hf_brand_icon(ui.canvas, ic);
-                ui.label(ui.at(pr, 27.0, (pr.w - 33.0).max(20.0), pr.y + 5.0, 18.0), ds_id, 11.5, Font::Medium, if hov { t.ink } else { t.ink2 });
-                if hov {
-                    ui.set_cursor(Cursor::Hand);
-                    ui.tooltip(pr, tip);
-                }
-                if ui.clicked(pr) | ui.a11y_control(modeldive_ui::a11y::Role::Button, pr, ds_id, false) {
-                    pick_hf = Some(ds_id);
-                }
-                ox += pw + 8.0;
-            }
-            let kpw = *pill_ws.last().unwrap_or(&110.0);
-            let kpr = ui.at(sr, ox - sx, kpw, sr.y + 1.0, 28.0);
-            let khov = ui.hover(kpr);
-            ui.canvas.fill_round_rect(
-                kpr,
-                7.5,
-                if khov { kg_col.with_alpha(if t.dark { 0.22 } else { 0.12 }) } else { t.surface },
-            );
-            ui.canvas.stroke_round_rect(
-                kpr,
-                7.5,
-                1.0,
-                if khov { kg_col.with_alpha(0.70) } else { t.border.with_alpha(0.70) },
-            );
-            let kic = ui.at(kpr, 8.0, 14.0, kpr.y + 7.0, 14.0);
-            crate::shell::welcome::draw_kaggle_brand_icon(ui.canvas, kic, t.dark);
-            ui.label(ui.at(kpr, 26.0, (kpr.w - 32.0).max(20.0), kpr.y + 5.0, 18.0), kg_iris_l, 11.5, Font::Medium, if khov { kg_col } else { t.ink2 });
-            if khov {
-                ui.set_cursor(Cursor::Hand);
-                ui.tooltip(kpr, "https://www.kaggle.com/datasets/uciml/iris");
-            }
-            if ui.clicked(kpr) | ui.a11y_control(modeldive_ui::a11y::Role::Button, kpr, kg_iris_l, false) {
-                pick_kaggle = Some("kaggle://datasets/uciml/iris");
-            }
-        });
-
-        if let Some(ds_id) = pick_hf {
-            self.input = ds_id.to_string();
-            self.catalog = false;
-            self.kaggle_browse = false;
-            self.open_hub(ds_id.to_string(), None, None, String::new());
-        } else if let Some(uri) = pick_kaggle {
-            self.input = uri.to_string();
-            self.catalog = false;
-            self.kaggle_browse = false;
-            self.open(uri);
+        y += 40.0;
+        if let Some(p) = open {
+            self.input = p.clone();
+            self.open(&p);
+            return;
         }
-
-        let end_y = y + 38.0;
-        ui.canvas.fill_rect(Rect::new(r.x, end_y, r.w, 1.0), t.border.with_alpha(0.45));
-        let used = (end_y + 12.0 - r.y).max(0.0);
-        Rect::new(r.x, r.y + used, r.w, (r.h - used).max(40.0))
+        let body = Rect::new(r.x, y, r.w, (r.bottom() - y).max(60.0));
+        if self.kaggle_browse {
+            self.draw_kaggle_browse(ui, body);
+        } else {
+            self.draw_catalog(ui, body);
+        }
     }
 
-    /// Inline Kaggle dataset browser opened by the 1-click "Open Kaggle datasets…" starter button.
     fn draw_kaggle_browse(&mut self, ui: &mut Ui, r: Rect) {
         let t = ui.theme.clone();
         let kg_col = if t.dark { Color::hex(0x20beff) } else { Color::hex(0x0c9ee0) };
@@ -867,7 +869,7 @@ impl Datasets {
         let go_l = tr_s("Search");
         let gw = (ui.button_width(go_l) + 6.0).min(r.w * 0.35);
         let field_w = (r.w - gw - 8.0).max(120.0);
-        let enter = ui.text_field(id("ds-kaggle-q"), ui.at(r, 0.0, field_w, y, 30.0), &mut self.kaggle_query, tr_s("Search Kaggle databases (e.g. iris, titanic, mnist)"));
+        let enter = ui.text_field(id("ds-kaggle-q"), ui.at(r, 0.0, field_w, y, 30.0), &mut self.kaggle_query, tr_s("Search Kaggle, for example iris, titanic or mnist"));
         if enter || ui.button(ui.at(r, field_w + 8.0, gw, y, 30.0), go_l, ButtonKind::Primary) {
             self.start_kaggle_search();
         }
@@ -918,7 +920,7 @@ impl Datasets {
             return;
         }
         if self.kaggle_hits.is_empty() {
-            super::empty(ui, area, tr_s("Nothing found on Kaggle"), tr_s("Pick one of the ready database links above or type a search term."));
+            super::empty(ui, area, tr_s("Nothing found on Kaggle"), tr_s("Pick one of the searches above, or type another word."));
             return;
         }
         let mut chosen_handle: Option<String> = None;
@@ -988,11 +990,11 @@ impl Datasets {
         let t = ui.theme.clone();
         let arrow = if ui.state.rtl { "←" } else { "→" };
         let tasks = catalog::tasks();
-        let (list, main) = ui.lead(r, 232.0);
+        let (list, main) = ui.lead(r, if r.w >= 760.0 { 220.0 } else { 172.0 });
         let list = if ui.state.rtl { list.pad(14.0, 0.0, 0.0, 0.0) } else { list.pad(0.0, 0.0, 14.0, 0.0) };
 
         // Left: Scrollable icon-equipped COMMON DATASETS category rail with count pills.
-        ui.label(ui.at(list, 4.0, list.w - 8.0, list.y, 16.0), &tr("COMMON DATASETS"), 10.0, Font::Bold, t.muted);
+        ui.label(ui.at(list, 4.0, list.w - 8.0, list.y, 16.0), &tr("Common datasets"), 11.5, Font::Medium, t.muted);
         let rail_area = Rect::new(list.x, list.y + 22.0, list.w, (list.h - 22.0).max(80.0));
         let mut pick_task = None;
         ui.scroll(id("ds-cat-rail"), rail_area, |ui, a| {
@@ -1061,7 +1063,7 @@ impl Datasets {
         }
         ui.label(
             ui.at(hdr, 46.0, (hdr.w - 52.0).max(80.0), hdr.y + 24.0, 18.0),
-            &tr("Click any dataset to stream its first rows live from Hugging Face. Licences and sizes are indicative."),
+            &tr("A click reads the first rows from Hugging Face. Check the licence there before you use it."),
             11.5,
             Font::Regular,
             t.muted,
@@ -1169,7 +1171,7 @@ impl Datasets {
                 let cols_vec = split_schema_columns(e.columns);
                 let mut cx = 13.0f32;
                 let cy_row = card.y + 65.0;
-                let cols_lbl = tr("Schema:");
+                let cols_lbl = tr("Columns:");
                 let clw = ui.text_width(&cols_lbl, 10.0, Font::Bold) + 6.0;
                 ui.label(ui.at(card, cx, clw, cy_row + 2.0, 15.0), &cols_lbl, 10.0, Font::Bold, t.muted);
                 cx += clw + 4.0;
@@ -1213,8 +1215,14 @@ impl Datasets {
     fn draw_rows(&mut self, ui: &mut Ui, ctx: &mut Ctx, data: &Arc<Loaded>, r: Rect) {
         let t = ui.theme.clone();
         let ds = &data.ds;
-        let (table_r, viewer_r) = ui.lead(r, (r.w * 0.56).max(420.0));
-        let table_r = if ui.state.rtl { table_r.pad(12.0, 0.0, 0.0, 0.0) } else { table_r.pad(0.0, 0.0, 12.0, 0.0) };
+        // The table beside the chosen row, or above it on a narrow page.
+        let (table_r, viewer_r) = if r.w >= 680.0 {
+            let (a, b) = ui.lead(r, r.w * if data.schema.len() > 4 { 0.62 } else { 0.55 });
+            (if ui.state.rtl { a.pad(12.0, 0.0, 0.0, 0.0) } else { a.pad(0.0, 0.0, 12.0, 0.0) }, b)
+        } else {
+            let (a, b) = r.take_top(r.h * 0.56);
+            (a.pad(0.0, 0.0, 0.0, 10.0), b)
+        };
         // Filter and pages.
         let (ctl, list) = table_r.take_top(40.0);
         let pages = self.matches.len().div_ceil(PAGE).max(1);
@@ -1253,21 +1261,42 @@ impl Datasets {
         let inner = list.inset(1.0);
         // Columns: a row number, then as many columns as fit (resizable, sortable on this page).
         use crate::components::table::{Column, Value};
-        let ncols = data.schema.len().min(((inner.w - 52.0) / 130.0).floor().max(1.0) as usize);
+        let button = (crate::components::open_in_width(ui) + 18.0) / inner.w.max(1.0);
+        let room = inner.w * (1.0 - button) - 52.0;
+        let wide: Vec<f32> = data.schema.iter().map(|c| (ui.text_width(&c.name, 12.0, Font::Medium) + 20.0).max(ui.text_width(&c.example, 12.0, Font::Regular).min(150.0) + 14.0).clamp(48.0, 180.0)).collect();
+        let mut used = 0.0;
+        let ncols = wide.iter().take_while(|w| { used += **w; used <= room }).count().max(1).min(data.schema.len());
+        let mut which: Vec<usize> = (0..ncols).collect();
+        // The label is always among the columns shown: it is what the others are read for.
+        if let (Some(l), Some(last)) = (data.labels.first().and_then(|l| data.schema.iter().position(|c| c.name == *l)), which.last_mut()) {
+            *last = l.max(*last);
+        }
+        let total: f32 = which.iter().map(|&k| wide[k]).sum::<f32>().max(1.0);
         let mut cols = vec![Column::new("#", 52.0 / inner.w.max(1.0)).mono()];
-        cols.extend(data.schema.iter().take(ncols).map(|c| Column::named(&c.name, (1.0 - 52.0 / inner.w.max(1.0)) / ncols.max(1) as f32)));
+        cols.extend(which.iter().map(|&k| Column::named(&data.schema[k].name, (1.0 - 52.0 / inner.w.max(1.0)) * wide[k] / total)));
+        // Room at the end of the row for its "Open in" button, so it covers no cell.
+        cols.iter_mut().for_each(|c| c.share *= 1.0 - button);
+        cols.push(Column::named("", button));
         let shown: Vec<usize> = self.matches.iter().skip(self.page * PAGE).take(PAGE).copied().collect();
         let cell = |r: usize, c: usize| {
             let i = shown[r];
             if c == 0 {
                 return Value::Num(i as f64, (i + 1).to_string());
             }
-            let v = ds.rows[i].get(&data.schema[c - 1].name).unwrap_or(&Json::Null);
+            if c > which.len() {
+                return Value::Text(String::new());
+            }
+            let v = ds.rows[i].get(&data.schema[which[c - 1]].name).unwrap_or(&Json::Null);
             match v {
-                Json::Null => Value::Text("—".to_string()),
+                Json::Null => Value::Text(String::new()),
                 Json::Int(n) => Value::Num(*n as f64, stats::brief(v, 60)),
                 Json::Float(x) => Value::Num(*x, stats::brief(v, 60)),
-                _ if stats::is_messages(v) => Value::Text(trf("{} messages", &[&v.as_array().map_or(0, |a| a.len())])),
+                // A conversation is known by what was asked first.
+                _ if stats::is_messages(v) => {
+                    let m = v.as_array().unwrap_or(&[]);
+                    let first = m.iter().find(|m| stats::message_role(m) != Some("system")).or(m.first()).map(stats::message_text).unwrap_or_default();
+                    Value::Text(clip(&first.replace('\n', " "), 160))
+                }
                 _ => Value::Text(stats::brief(v, 60)),
             }
         };
@@ -1388,7 +1417,7 @@ impl Datasets {
                         }
                         Some(Some(Err(e))) => {
                             let e = e.clone();
-                            y += ui.paragraph(ui.at(a, 0.0, w, y, 40.0), &format!("{} — {e}", stats::brief(v, 80)), 12.0, Font::Regular, t.muted) + 6.0;
+                            y += ui.paragraph(ui.at(a, 0.0, w, y, 40.0), &format!("{}: {e}", stats::brief(v, 80)), 12.0, Font::Regular, t.muted) + 6.0;
                         }
                         _ => {
                             super::working(ui, ui.at(a, 0.0, w, y, 30.0), &tr("Decoding"), 0.0);
@@ -1399,7 +1428,7 @@ impl Datasets {
                 } else {
                     let (s, font, color) = match v {
                         Json::Str(s) => (clip(s, 8000), Font::Regular, t.ink),
-                        Json::Null => ("—".to_string(), Font::Regular, t.muted),
+                        Json::Null => (tr("(empty)"), Font::Regular, t.muted),
                         Json::Int(_) | Json::Float(_) | Json::Bool(_) => (v.to_compact(), Font::Mono, t.ink),
                         other => (clip(&other.to_pretty(), 4000), Font::Mono, t.ink2),
                     };
@@ -1425,7 +1454,9 @@ impl Datasets {
         ui.card(r);
         let inner = r.inset(1.0);
         let heads = [mark("Column"), mark("Type"), mark("Stored as"), mark("Empty"), mark("Distinct"), mark("Example")];
-        let widths = [0.18, 0.09, 0.13, 0.08, 0.09, 0.43];
+        // How the file stores a column is left out when it does not say, or when room is short.
+        let stored = r.w >= 640.0 && !data.ds.declared.is_empty();
+        let widths = if stored { [0.20, 0.13, 0.13, 0.09, 0.10, 0.35] } else if r.w >= 640.0 { [0.24, 0.15, 0.0, 0.10, 0.11, 0.40] } else { [0.30, 0.20, 0.0, 0.13, 0.15, 0.22] };
         let xs: Vec<f32> = widths.iter().scan(0.0, |acc, w| {
             let x = *acc;
             *acc += w;
@@ -1433,7 +1464,7 @@ impl Datasets {
         }).collect();
         let (head, rows_r) = inner.take_top(30.0);
         ui.canvas.fill_rect(head, t.wash);
-        for (k, h) in heads.iter().enumerate() {
+        for (k, h) in heads.iter().enumerate().filter(|(k, _)| stored || *k != 2) {
             ui.label(ui.at(head, 12.0 + xs[k] * head.w, widths[k] * head.w - 14.0, head.y + 5.0, 20.0), &tr(h), 11.5, Font::Bold, t.ink2);
         }
         let declared: HashMap<&str, &str> = data.ds.declared.iter().map(|(a, b)| (a.as_str(), b.as_str())).collect();
@@ -1441,10 +1472,10 @@ impl Datasets {
         ui.scroll(id("ds-schema"), rows_r, |ui, a| {
             for (n, c) in data.schema.iter().enumerate() {
                 let row = Rect::new(a.x, a.y + n as f32 * row_h, a.w, row_h);
-                let labels = data.labels.contains(&c.name);
-                let kind = if labels { format!("{} · {}", c.kind.name(), tr("label")) } else { c.kind.name().to_string() };
-                let cells = [c.name.clone(), kind, declared.get(c.name.as_str()).map(|s| s.to_string()).unwrap_or("—".into()), format!("{:.1}%", c.null_percent()), util::thousands(c.distinct as u64), c.example.clone()];
-                for (k, s) in cells.iter().enumerate() {
+                let labels = data.labels.first() == Some(&c.name);
+                let kind = if labels { format!("{} · {}", super::datatk_draw::kind_word(c.kind.name()), tr("label")) } else { super::datatk_draw::kind_word(c.kind.name()) };
+                let cells = [c.name.clone(), kind, declared.get(c.name.as_str()).map(|s| s.to_string()).unwrap_or_default(), format!("{:.1}%", c.null_percent()), util::thousands(c.distinct as u64), c.example.clone()];
+                for (k, s) in cells.iter().enumerate().filter(|(k, _)| stored || *k != 2) {
                     let font = if k == 0 || k == 2 { Font::Mono } else { Font::Regular };
                     let color = if k == 3 && c.null_percent() > 20.0 { t.warning } else if k == 5 { t.ink2 } else { t.ink };
                     ui.label(ui.at(row, 12.0 + xs[k] * row.w, widths[k] * row.w - 14.0, row.y + 6.0, 20.0), s, 12.0, font, color);
@@ -1485,14 +1516,14 @@ impl Datasets {
 
     fn draw_stats(&mut self, ui: &mut Ui, ctx: &mut Ctx, data: &Arc<Loaded>, r: Rect) {
         let t = ui.theme.clone();
-        let (list, main) = ui.lead(r, 220.0);
+        let (list, main) = ui.lead(r, if r.w >= 760.0 { 220.0 } else { 160.0 });
         let list = if ui.state.rtl { list.pad(14.0, 0.0, 0.0, 0.0) } else { list.pad(0.0, 0.0, 14.0, 0.0) };
         let mut items: Vec<(usize, String, String)> = Vec::new();
         if !data.chat.kind.is_empty() {
             items.push((usize::MAX, tr("Conversations"), tr_dyn(&data.chat.kind)));
         }
         for (k, c) in data.schema.iter().enumerate() {
-            let kind = if data.labels.contains(&c.name) { tr("label") } else { c.kind.name().to_string() };
+            let kind = if data.labels.first() == Some(&c.name) { tr("label") } else { super::datatk_draw::kind_word(c.kind.name()) };
             items.push((k, c.name.clone(), kind));
         }
         let mut pick = None;
@@ -1573,46 +1604,46 @@ impl Datasets {
             let w = a.w - 10.0;
             let mut y = a.y;
             if let Some(c) = &chat {
-                let cards = [(tr("conversations"), util::thousands(c.rows_with_chat as u64)), (tr("turns on average"), format!("{:.1}", c.turns.mean)), (tr("most turns"), format!("{:.0}", c.turns.max)), (tr("with a system prompt"), util::thousands(c.system_prompts as u64))];
+                let cards = [(tr("Conversations"), util::thousands(c.rows_with_chat as u64)), (tr("Messages on average"), format!("{:.1}", c.turns.mean)), (tr("Most messages"), format!("{:.0}", c.turns.max)), (tr("With a system prompt"), util::thousands(c.system_prompts as u64))];
                 y += stat_row(ui, a, y, w, &cards);
-                y += section(ui, a, y, w, &tr("MESSAGES BY ROLE"));
+                y += section(ui, a, y, w, &tr("Messages by role"));
                 let total: usize = c.roles.iter().map(|r| r.1).sum();
                 y += bars(ui, ui.at(a, 0.0, w, y, 0.0), &c.roles, total, t.palette[1]) + 14.0;
                 if st.turns.len() > 1 {
-                    y += section(ui, a, y, w, &tr("TURNS PER CONVERSATION"));
+                    y += section(ui, a, y, w, &tr("Messages in each conversation"));
                     let shown: Vec<(String, usize)> = st.turns.iter().take(20).cloned().collect();
                     y += bars(ui, ui.at(a, 0.0, w, y, 0.0), &shown, c.rows_with_chat, t.series) + 14.0;
                 }
             }
             if let Some(n) = &st.numeric {
-                let cards = [(tr("values"), util::thousands(n.count as u64)), (tr("min"), charts::fmt(n.min as f32)), (tr("max"), charts::fmt(n.max as f32)), (tr("mean"), charts::fmt(n.mean as f32)), (tr("std"), charts::fmt(n.std as f32))];
+                let cards = [(tr("Values"), util::thousands(n.count as u64)), (tr("Lowest"), charts::fmt(n.min as f32)), (tr("Highest"), charts::fmt(n.max as f32)), (tr("Average"), charts::fmt(n.mean as f32)), (tr("Spread"), charts::fmt(n.std as f32))];
                 y += stat_row(ui, a, y, w, &cards);
-                y += section(ui, a, y, w, &tr("DISTRIBUTION"));
+                y += section(ui, a, y, w, &tr("How the values spread"));
                 let h = st.hist[0].clone().unwrap_or(Hist { lo: n.min as f32, hi: n.max as f32, counts: n.histogram.clone(), whole: false });
                 draw_hist(ui, ui.at(a, 0.0, w.min(720.0), y, 200.0), &h, t.series);
                 y += 224.0;
             }
             if !st.balance.is_empty() {
-                y += section(ui, a, y, w, &tr("CLASS BALANCE"));
+                y += section(ui, a, y, w, &tr("Rows in each class"));
                 let total: usize = st.balance.iter().map(|b| b.1).sum();
                 let shown: Vec<(String, usize)> = st.balance.iter().take(30).cloned().collect();
                 y += bars(ui, ui.at(a, 0.0, w, y, 0.0), &shown, total, t.palette[2]) + 8.0;
                 if let (Some(most), Some(least)) = (st.balance.first(), st.balance.last()) {
                     let ratio = most.1 as f32 / least.1.max(1) as f32;
-                    let note = if ratio > 3.0 { trf("The largest class has {}× the rows of the smallest: consider weighting or resampling.", &[&format!("{ratio:.1}")]) } else { tr("The classes are fairly even.") };
+                    let note = if ratio > 3.0 { trf("The largest class has {}× the rows of the smallest: a model may learn to ignore the small ones.", &[&format!("{ratio:.1}")]) } else { tr("The classes are fairly even.") };
                     y += ui.paragraph(ui.at(a, 0.0, w, y, 20.0), &note, 12.0, Font::Regular, if ratio > 3.0 { t.warning } else { t.ink2 }) + 14.0;
                 }
             }
             if let Some(tx) = &st.text {
-                let tokens = tx.tokens.as_ref().map(|k| format!("{:.0}", k.mean)).unwrap_or("—".into());
-                let cards = [(tr("characters on average"), format!("{:.0}", tx.chars.mean)), (tr("words on average"), format!("{:.0}", tx.words.mean)), (tr("tokens on average"), tokens), (tr("exact duplicates"), util::thousands(tx.exact_duplicates as u64)), (tr("near duplicates"), util::thousands(tx.near_duplicates as u64)), (tr("empty"), util::thousands(tx.empty as u64))];
+                let tokens = tx.tokens.as_ref().map(|k| format!("{:.0}", k.mean)).unwrap_or_else(|| tr("not counted"));
+                let cards = [(tr("Characters on average"), format!("{:.0}", tx.chars.mean)), (tr("Words on average"), format!("{:.0}", tx.words.mean)), (tr("Tokens on average"), tokens), (tr("Repeated exactly"), util::thousands(tx.exact_duplicates as u64)), (tr("Nearly the same"), util::thousands(tx.near_duplicates as u64)), (tr("Empty"), util::thousands(tx.empty as u64))];
                 y += stat_row(ui, a, y, w, &cards);
                 if !has_tokenizer {
                     ui.label(ui.at(a, 0.0, w, y - 6.0, 16.0), &tr("Open a text model to count tokens with its tokenizer."), 11.5, Font::Regular, t.muted);
                     y += 18.0;
                 }
                 let mut hists: Vec<(String, &Hist)> = Vec::new();
-                for (label, h) in [(tr("LENGTH IN CHARACTERS"), &st.hist[1]), (tr("LENGTH IN WORDS"), &st.hist[2]), (tr("LENGTH IN TOKENS"), &st.hist[3])] {
+                for (label, h) in [(tr("Length in characters"), &st.hist[1]), (tr("Length in words"), &st.hist[2]), (tr("Length in tokens"), &st.hist[3])] {
                     if let Some(h) = h {
                         hists.push((label, h));
                     }
@@ -1622,21 +1653,21 @@ impl Datasets {
                     let hw = (w - gap * (hists.len() - 1) as f32) / hists.len() as f32;
                     for (k, (label, n)) in hists.iter().enumerate() {
                         let x = k as f32 * (hw + gap);
-                        ui.label(ui.at(a, x, hw, y, 16.0), label, 10.0, Font::Bold, t.muted);
+                        ui.label(ui.at(a, x, hw, y, 18.0), label, 13.0, Font::Bold, t.ink);
                         draw_hist(ui, ui.at(a, x, hw, y + 20.0, 150.0), n, t.palette[k % 8]);
                     }
                     y += 194.0;
                 }
                 let half = (w - 20.0) / 2.0;
-                ui.label(ui.at(a, 0.0, half, y, 16.0), &tr("TOP WORDS"), 10.0, Font::Bold, t.muted);
-                ui.label(ui.at(a, half + 20.0, half, y, 16.0), &tr("SCRIPT OR LANGUAGE"), 10.0, Font::Bold, t.muted);
+                ui.label(ui.at(a, 0.0, half, y, 16.0), &tr("Commonest words"), 13.0, Font::Bold, t.ink);
+                ui.label(ui.at(a, half + 20.0, half, y, 16.0), &tr("Language"), 13.0, Font::Bold, t.ink);
                 y += 22.0;
                 let top: Vec<(String, usize)> = tx.top_words.iter().take(15).cloned().collect();
                 let h1 = bars(ui, ui.at(a, 0.0, half, y, 0.0), &top, 0, t.palette[0]);
                 let langs: Vec<(String, usize)> = tx.languages.iter().take(8).map(|(l, n)| (tr_dyn(l), *n)).collect();
                 let h2 = bars(ui, ui.at(a, half + 20.0, half, y, 0.0), &langs, st.values.max(1), t.palette[3]);
                 y += h1.max(h2) + 16.0;
-                for (label, s) in [(tr("LONGEST"), &st.longest), (tr("SHORTEST"), &st.shortest)] {
+                for (label, s) in [(tr("The longest"), &st.longest), (tr("The shortest"), &st.shortest)] {
                     y += section(ui, a, y, w, &label);
                     let shown = clip(s, 600);
                     let shown = if shown.trim().is_empty() { tr("(empty)") } else { shown };
@@ -1654,11 +1685,42 @@ impl Datasets {
     fn draw_checks(&mut self, ui: &mut Ui, data: &Arc<Loaded>, r: Rect) {
         let t = ui.theme.clone();
         let ds = &data.ds;
-        let (left, right) = ui.lead(r, (r.w * 0.42).max(320.0));
-        let left = if ui.state.rtl { left.pad(8.0, 0.0, 0.0, 0.0) } else { left.pad(0.0, 0.0, 8.0, 0.0) };
-        let right = if ui.state.rtl { right.pad(0.0, 0.0, 8.0, 0.0) } else { right.pad(8.0, 0.0, 0.0, 0.0) };
+        let (left, right) = if r.w >= 680.0 {
+            let (a, b) = ui.lead(r, r.w * 0.46);
+            if ui.state.rtl { (a.pad(8.0, 0.0, 0.0, 0.0), b.pad(0.0, 0.0, 8.0, 0.0)) } else { (a.pad(0.0, 0.0, 8.0, 0.0), b.pad(8.0, 0.0, 0.0, 0.0)) }
+        } else {
+            let (a, b) = r.take_top(r.h * 0.55);
+            (a.pad(0.0, 0.0, 0.0, 8.0), b)
+        };
+        // What is wrong with the rows themselves.
+        let most_empty = data.schema.iter().max_by(|a, b| a.null_percent().total_cmp(&b.null_percent())).filter(|c| c.null_percent() > 0.0);
+        let mut found: Vec<(bool, String)> = vec![
+            (data.repeated == 0, if data.repeated == 0 { tr("No row repeats another.") } else { trf("{} rows repeat an earlier one exactly. A model learns repeated rows too well.", &[&util::thousands(data.repeated as u64)]) }),
+            (data.empty == 0, match most_empty {
+                Some(c) if data.empty > 0 => trf("{} cells are empty. The emptiest column is \"{}\" ({}).", &[&util::thousands(data.empty as u64), &c.name, &format!("{:.1}%", c.null_percent())]),
+                _ if data.empty > 0 => trf("{} cells are empty.", &[&util::thousands(data.empty as u64)]),
+                _ => tr("No cell is empty."),
+            }),
+            (data.constant.is_empty(), if data.constant.is_empty() { tr("Every column has more than one value.") } else { trf("The same value everywhere, so of no use to a model: {}.", &[&data.constant.join(", ")]) }),
+        ];
+        for l in data.labels.iter().take(1) {
+            let b = stats::class_balance(&ds.rows, l);
+            if let (Some(a), Some(z)) = (b.first(), b.last()) {
+                let k = a.1 as f64 / z.1.max(1) as f64;
+                found.push((k <= 3.0, if k <= 3.0 { trf("The classes of \"{}\" have fairly even numbers of rows.", &[l]) } else { trf("In \"{}\", \"{}\" has {} times the rows of \"{}\".", &[l, &a.0, &format!("{k:.1}"), &z.0]) }));
+            }
+        }
+        let tw = left.w - 28.0 - 24.0;
+        let rows_h = 50.0 + found.iter().map(|f| ui.paragraph_height(tw, &f.1, 12.5, Font::Regular) + 8.0).sum::<f32>();
+        let p = ui.panel(Rect::new(left.x, left.y, left.w, rows_h), &tr("The rows"));
+        let mut ry = p.y;
+        for (ok, text) in &found {
+            ui.label(ui.at(p, 0.0, 20.0, ry, 18.0), if *ok { "✓" } else { "●" }, 13.0, Font::Bold, if *ok { t.good } else { t.warning });
+            ry += ui.paragraph(ui.at(p, 24.0, tw, ry, 20.0), text, 12.5, Font::Regular, t.ink) + 8.0;
+        }
+        let left = left.pad(0.0, rows_h + 12.0, 0.0, 0.0);
         // Splits.
-        let splits_h = (ds.splits.len() as f32 * 30.0 + 80.0).min(left.h);
+        let splits_h = (ds.splits.len() as f32 * 30.0 + 54.0).min(left.h);
         let p = ui.panel(Rect::new(left.x, left.y, left.w, splits_h), &tr("Splits"));
         let mut open = None;
         let total: u64 = ds.splits.iter().filter_map(|s| s.rows).sum();
@@ -1693,7 +1755,7 @@ impl Datasets {
         }
         // Notes from the reader.
         let mut y = left.y + splits_h + 14.0;
-        let mut notes: Vec<String> = ds.notes.iter().map(|n| tr_dyn(n)).collect();
+        let mut notes: Vec<String> = ds.notes.iter().filter(|n| n.as_str() != "separator: ,").map(|n| tr_dyn(n)).collect();
         if ds.sampled {
             notes.push(trf("Only {} rows are kept in memory; they are an even sample of the split, so the counts here are estimates.", &[&util::thousands(ds.rows.len() as u64)]));
         }
@@ -1706,7 +1768,7 @@ impl Datasets {
 
         // Benchmark overlap.
         let p = ui.panel(right, &tr("Overlap with benchmark questions"));
-        let intro = tr("Each question of the Benchmark tab's quick sample is looked for in these rows by runs of eight words, the way contamination checks are usually done.");
+        let intro = tr("If a model learned from rows that hold the questions of a test, its score on that test means nothing. The sample questions of Benchmark are looked for here, by any eight words in a row. Dataset link does the same with your own test.");
         let mut y = p.y + ui.paragraph(Rect::new(p.x, p.y, p.w, 40.0), &intro, 12.0, Font::Regular, t.ink2) + 12.0;
         match self.contamination.as_mut().map(|j| j.done()) {
             Some(Some(Ok(c))) => {
@@ -1735,7 +1797,10 @@ impl Datasets {
 
 /// A row of small number cards; returns the height used.
 fn stat_row(ui: &mut Ui, a: Rect, y: f32, w: f32, cards: &[(String, String)]) -> f32 {
-    let per = ((w + 10.0) / cards.len() as f32 - 10.0).max(90.0);
+    // Wide enough for the longest name.
+    let name = cards.iter().map(|c| ui.text_width(&c.0, 11.5, Font::Regular)).fold(0.0, f32::max) + 28.0;
+    let across = (((w + 10.0) / (name.max(90.0) + 10.0)).floor() as usize).clamp(1, cards.len().max(1));
+    let per = (w + 10.0) / across as f32 - 10.0;
     let fit = (((w + 10.0) / (per + 10.0)).floor() as usize).max(1);
     let lines = cards.len().div_ceil(fit);
     for (k, (label, value)) in cards.iter().enumerate() {
@@ -1745,11 +1810,11 @@ fn stat_row(ui: &mut Ui, a: Rect, y: f32, w: f32, cards: &[(String, String)]) ->
     lines as f32 * 70.0 + 10.0
 }
 
-/// A small heading in capitals; returns the height used.
+/// A small heading; returns the height used.
 fn section(ui: &mut Ui, a: Rect, y: f32, w: f32, title: &str) -> f32 {
     let t = ui.theme.clone();
-    ui.label(ui.at(a, 0.0, w, y, 16.0), title, 10.0, Font::Bold, t.muted);
-    22.0
+    ui.label(ui.at(a, 0.0, w, y, 18.0), title, 13.0, Font::Bold, t.ink);
+    24.0
 }
 
 /// Horizontal bars with a name, a count and a share of `total`; returns the height used.
@@ -1789,6 +1854,7 @@ fn first_interesting(schema: &[ColumnInfo]) -> usize {
 // Work in the background
 
 fn finish(ds: Dataset, hub: Option<Hub>) -> Loaded {
+    crate::journal::note(crate::journal::DATASET_OPENED, obj! { "path" => ds.source.clone(), "rows" => ds.rows.len() });
     let mut schema = stats::schema(&ds.rows);
     // Declared Image and Audio features (the Hub's) are media even when they arrive as links.
     for c in schema.iter_mut() {
@@ -1817,7 +1883,11 @@ fn finish(ds: Dataset, hub: Option<Hub>) -> Loaded {
             s.to_lowercase()
         })
         .collect();
-    Loaded { ds, schema, chat, labels, texts, hub }
+    let mut seen = std::collections::HashSet::new();
+    let repeated = ds.rows.iter().filter(|r| !seen.insert(r.to_compact())).count();
+    let empty = ds.rows.iter().map(|r| schema.iter().filter(|c| r.get(&c.name).is_none_or(|v| v.is_null() || v.as_str().is_some_and(|s| s.trim().is_empty()))).count()).sum();
+    let constant = if ds.rows.len() > 1 { schema.iter().filter(|c| c.distinct == 1 && c.null_percent() == 0.0).map(|c| c.name.clone()).collect() } else { Vec::new() };
+    Loaded { ds, schema, chat, labels, texts, hub, repeated, empty, constant }
 }
 
 fn column_cards(d: &Loaded, col: usize, other: Option<usize>, row: usize, label: bool) -> Vec<super::eqflow::Stage> {
@@ -2233,16 +2303,6 @@ fn hub_load_from(base: &str, dataset: &str, config: Option<String>, split: Optio
     Ok(finish(ds, Some(Hub { id: dataset.to_string(), config, split, pairs, query: query.to_string() })))
 }
 
-/// Database stack icon for the instant offline sample starter button.
-fn draw_sample_db_icon(c: &mut Canvas, r: Rect, col: Color) {
-    let cx = r.x + r.w * 0.5;
-    let cy = r.y + r.h * 0.5;
-    let k = (r.w.min(r.h) / 15.0).max(0.7);
-    c.stroke_round_rect(Rect::new(cx - 4.8 * k, cy - 4.8 * k, 9.6 * k, 3.4 * k), 1.6, 1.25, col);
-    c.stroke_round_rect(Rect::new(cx - 4.8 * k, cy - 0.8 * k, 9.6 * k, 5.4 * k), 1.6, 1.25, col.with_alpha(0.88));
-    c.line(cx - 2.4 * k, cy + 2.0 * k, cx + 2.4 * k, cy + 2.0 * k, 1.2, col);
-}
-
 /// Semantic accent color per dataset task category.
 fn ds_task_color(task: &str, dark: bool) -> Color {
     match task {
@@ -2420,6 +2480,21 @@ fn split_schema_columns(raw: &str) -> Vec<String> {
 mod tests {
     use super::*;
     use modeldive_core::obj;
+
+    #[test]
+    fn a_dataset_is_read_in_a_sentence() {
+        let load = |n: &str| finish(datasets::open_with(&crate::practice_data::path(n).unwrap(), datasets::SAMPLE_LIMIT, &|_, _| true).unwrap(), None);
+        // Counted by hand from the files: the flowers are clean, the messy ones are not.
+        let d = load("flowers.csv");
+        assert_eq!((d.repeated, d.empty, d.constant.len()), (0, 0, 0));
+        // The label is the kind of flower (three), not the whole-number count of its leaves.
+        assert_eq!(d.labels.first().map(String::as_str), Some("flower"));
+        assert!(d.reading().1 && d.reading().0.contains("\"flower\": 3 classes"), "{}", d.reading().0);
+        assert_eq!(super::super::data3d_embed::label_column(&d.ds.rows).as_deref(), Some("flower"));
+        let m = load("messy.csv");
+        assert!(m.empty > 0 && m.repeated > 0 && !m.reading().1, "{} {}", m.empty, m.repeated);
+        assert!(load("chat.jsonl").reading().0.contains("120"));
+    }
 
     #[test]
     fn hub_ids() {

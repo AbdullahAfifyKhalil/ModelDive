@@ -2025,34 +2025,32 @@ impl View for Canvas {
         self.draw_graph(ui, graph);
         // Helpful 1-click template onboarding overlay when the canvas is empty.
         if self.pipe.nodes.is_empty() && graph.w >= 320.0 && graph.h >= 210.0 {
-            let cw = 480.0f32.min(graph.w - 32.0);
-            let ch = 152.0;
-            let card = Rect::new(graph.x + (graph.w - cw) * 0.5, graph.y + (graph.h - ch) * 0.44, cw, ch);
+            let cw = 620.0f32.min(graph.w - 32.0);
+            let n = templates::TEMPLATES.len() as f32;
+            let row_h = ((graph.h - 110.0) / n - 8.0).clamp(30.0, 66.0);
+            let ch = 86.0 + n * (row_h + 8.0);
+            let card = Rect::new(graph.x + (graph.w - cw) * 0.5, graph.y + ((graph.h - ch) * 0.4).max(8.0), cw, ch);
             ui.card(card);
             let inner = card.inset(18.0);
-            ui.label(Rect::new(inner.x, inner.y, inner.w, 22.0), &tr("Start a Node Pipeline"), 15.0, Font::Bold, t.ink);
-            let sub = tr("Drag capabilities from the left palette or load a ready-made template:");
-            let sh = ui.paragraph(Rect::new(inner.x, inner.y + 26.0, inner.w, 38.0), &sub, 12.0, Font::Regular, t.ink2);
-            let by = inner.y + 36.0 + sh;
-            let tpl_items: Vec<(String, f32)> = templates::TEMPLATES
-                .iter()
-                .map(|(_, title, _)| {
-                    let lbl = crate::lang::tr_dyn(title);
-                    let bw = pill_width(ui, &lbl) + 4.0;
-                    (lbl, bw)
-                })
-                .collect();
-            let tpl_tot: f32 = tpl_items.iter().map(|(_, bw)| *bw).sum::<f32>() + (tpl_items.len().saturating_sub(1)) as f32 * 8.0;
+            ui.label(Rect::new(inner.x, inner.y, inner.w, 22.0), &tr("Start with a ready pipeline"), 15.0, Font::Bold, t.ink);
+            ui.label(Rect::new(inner.x, inner.y + 24.0, inner.w, 18.0), &tr("Each one is a chain of steps you can run, change and save. Or drag blocks in from the list."), 12.0, Font::Regular, t.ink2);
             let mut pick_tpl: Option<usize> = None;
-            crate::components::hstrip(ui, modeldive_ui::id("canvas-tpl-strip"), Rect::new(inner.x, by, inner.w, 28.0), tpl_tot, t.surface, |ui, sr, sx| {
-                let mut bx = 0.0f32;
-                for (idx, (lbl, bw)) in tpl_items.iter().enumerate() {
-                    if small_pill(ui, ui.at(sr, bx - sx, *bw, sr.y + 1.0, 26.0), lbl, false, None) {
-                        pick_tpl = Some(idx);
-                    }
-                    bx += *bw + 8.0;
+            for (idx, (_, title, what)) in templates::TEMPLATES.iter().enumerate() {
+                let row = Rect::new(inner.x, inner.y + 52.0 + idx as f32 * (row_h + 8.0), inner.w, row_h);
+                let title = crate::lang::tr_dyn(title);
+                let hot = ui.hover(row);
+                ui.canvas.fill_round_rect(row, 8.0, if hot { t.wash } else { t.inset });
+                ui.label(Rect::new(row.x + 12.0, row.y + 6.0, row.w - 24.0, 18.0), &title, 12.5, Font::Medium, if hot { t.series } else { t.ink });
+                if row_h >= 48.0 {
+                    ui.paragraph(Rect::new(row.x + 12.0, row.y + 25.0, row.w - 24.0, row_h - 28.0), &crate::lang::tr_dyn(what), 11.0, Font::Regular, t.muted);
                 }
-            });
+                if hot {
+                    ui.set_cursor(modeldive_ui::Cursor::Hand);
+                }
+                if ui.clicked(row) | ui.a11y_control(modeldive_ui::a11y::Role::Button, row, &title, false) {
+                    pick_tpl = Some(idx);
+                }
+            }
             if let Some(idx) = pick_tpl {
                 self.template = idx;
                 if let Some(p) = templates::build(templates::TEMPLATES[idx].0).map(templates::localised) {

@@ -189,6 +189,8 @@ pub fn fit(step: &Json, f: &Frame, stats: &dyn Stats) -> Result<Json> {
                     }
                     _ => continue,
                 };
+                // A column of words has no average: its empty cells stay empty.
+                let v = if matches!(v, Json::Float(x) if !x.is_finite()) { Json::Null } else { v };
                 out.insert(c, v);
             }
         }

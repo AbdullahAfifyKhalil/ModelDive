@@ -13,6 +13,7 @@ use std::sync::OnceLock;
 use modeldive_core::{bail, Error, Json, Result};
 
 use crate::regex::Regex;
+use crate::tok_pipe::{split_parts, Behavior, PrependScheme};
 use crate::unorm;
 
 const GPT2_PATTERN: &str = r"'s|'t|'re|'ve|'m|'ll|'d| ?\p{L}+| ?\p{N}+| ?[^\s\p{L}\p{N}]+|\s+(?!\S)|\s+";
@@ -56,15 +57,6 @@ enum Normalizer {
     Nothing,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq)]
-enum Behavior {
-    Isolated,
-    Removed,
-    MergedWithPrevious,
-    MergedWithNext,
-    Contiguous,
-}
-
 #[derive(Debug, Clone)]
 enum Pattern {
     Literal(String),
@@ -75,7 +67,7 @@ enum Pattern {
 enum PreTokenizer {
     ByteLevel { prefix_space: bool, use_regex: bool },
     Split { pattern: Pattern, behavior: Behavior, invert: bool },
-    Metaspace { replacement: char, prefix: bool, split: bool },
+    Metaspace { replacement: char, scheme: PrependScheme, split: bool },
     Digits(bool),
     Whitespace,
     WhitespaceSplit,
@@ -231,9 +223,11 @@ fn parse_pre(p: &Json) -> Result<Option<PreTokenizer>> {
         }
         "Metaspace" => PreTokenizer::Metaspace {
             replacement: p.get("replacement").and_then(Json::as_str).and_then(|s| s.chars().next()).unwrap_or('▁'),
-            prefix: match p.get("prepend_scheme").and_then(Json::as_str) {
-                Some(s) => s != "never",
-                None => p.get("add_prefix_space").and_then(Json::as_bool).unwrap_or(true),
+            scheme: match p.get("prepend_scheme").and_then(Json::as_str) {
+                Some("first") => PrependScheme::First,
+                Some("never") => PrependScheme::Never,
+                None if p.get("add_prefix_space").and_then(Json::as_bool) == Some(false) => PrependScheme::Never,
+                _ => PrependScheme::Always,
             },
             split: p.get("split").and_then(Json::as_bool).unwrap_or(true),
         },
@@ -306,73 +300,22 @@ fn split_by(piece: &str, pattern: &Pattern, behavior: Behavior, invert: bool) ->
     split_matches(&chars, matches, behavior, invert)
 }
 
-fn split_matches(chars: &[char], mut matches: Vec<(usize, usize)>, behavior: Behavior, invert: bool) -> Vec<String> {
-    // Mark every char as matched or not, then cut.
-    let mut spans: Vec<(usize, usize, bool)> = Vec::new();
+/// Cut at the matches as the tokenizers library does, with the encoder tokenizers' own rules.
+/// Inverted, the matches are the pieces and the gaps between them the delimiters.
+fn split_matches(chars: &[char], matches: Vec<(usize, usize)>, behavior: Behavior, invert: bool) -> Vec<String> {
+    let mut parts = Vec::new();
     let mut at = 0;
-    if invert {
-        let mut inverted = Vec::new();
-        for &(a, b) in &matches {
-            if a > at {
-                inverted.push((at, a));
-            }
-            at = b;
-        }
-        if at < chars.len() {
-            inverted.push((at, chars.len()));
-        }
-        matches = inverted;
-        at = 0;
-    }
-    for &(a, b) in &matches {
+    for (a, b) in matches.into_iter().filter(|(a, b)| b > a) {
         if a > at {
-            spans.push((at, a, false));
+            parts.push(((at, a), invert));
         }
-        spans.push((a, b, true));
+        parts.push(((a, b), !invert));
         at = b;
     }
     if at < chars.len() {
-        spans.push((at, chars.len(), false));
+        parts.push(((at, chars.len()), invert));
     }
-    let text = |a: usize, b: usize| chars[a..b].iter().collect::<String>();
-    let mut out: Vec<String> = Vec::new();
-    match behavior {
-        Behavior::Isolated => out = spans.iter().map(|&(a, b, _)| text(a, b)).collect(),
-        Behavior::Removed => out = spans.iter().filter(|s| !s.2).map(|&(a, b, _)| text(a, b)).collect(),
-        Behavior::MergedWithPrevious => {
-            for &(a, b, matched) in &spans {
-                match (matched, out.last_mut()) {
-                    (true, Some(last)) => last.push_str(&text(a, b)),
-                    _ => out.push(text(a, b)),
-                }
-            }
-        }
-        Behavior::MergedWithNext => {
-            let mut pending = String::new();
-            for &(a, b, matched) in &spans {
-                if matched {
-                    pending.push_str(&text(a, b));
-                } else {
-                    out.push(std::mem::take(&mut pending) + &text(a, b));
-                }
-            }
-            if !pending.is_empty() {
-                out.push(pending);
-            }
-        }
-        Behavior::Contiguous => {
-            let mut last_matched = None;
-            for &(a, b, matched) in &spans {
-                if last_matched == Some(matched) && matched {
-                    out.last_mut().unwrap().push_str(&text(a, b));
-                } else {
-                    out.push(text(a, b));
-                }
-                last_matched = Some(matched);
-            }
-        }
-    }
-    out.into_iter().filter(|s| !s.is_empty()).collect()
+    split_parts(chars, &parts, behavior)
 }
 
 impl Tokenizer {
@@ -396,6 +339,9 @@ impl Tokenizer {
         let kind = model.get("type").and_then(Json::as_str).unwrap_or_else(|| {
             if model.get("vocab").and_then(Json::as_array).is_some() {
                 "Unigram"
+            } else if model.get("merges").is_some() {
+                // Before the prefix: GPT-2's file has an empty `continuing_subword_prefix` as well.
+                "BPE"
             } else if model.get("continuing_subword_prefix").is_some() {
                 "WordPiece"
             } else {
@@ -717,9 +663,9 @@ impl Tokenizer {
             PreTokenizer::Sequence(list) => list.iter().fold(pieces, |acc, p| self.pre_tokenize(acc, p, first)),
             PreTokenizer::ByteLevel { prefix_space, use_regex } => pieces
                 .into_iter()
-                .enumerate()
-                .flat_map(|(i, piece)| {
-                    let piece = if *prefix_space && i == 0 && first && !piece.starts_with(' ') { format!(" {piece}") } else { piece };
+                .flat_map(|piece| {
+                    // Every piece gets its space, also those after an added token.
+                    let piece = if *prefix_space && !piece.starts_with(' ') { format!(" {piece}") } else { piece };
                     let parts = if *use_regex {
                         split_by_regex(&piece, re_gpt2(), Behavior::Isolated, false)
                     } else {
@@ -729,12 +675,17 @@ impl Tokenizer {
                 })
                 .collect(),
             PreTokenizer::Split { pattern, behavior, invert } => pieces.into_iter().flat_map(|piece| split_by(&piece, pattern, *behavior, *invert)).collect(),
-            PreTokenizer::Metaspace { replacement, prefix, split } => pieces
+            PreTokenizer::Metaspace { replacement, scheme, split } => pieces
                 .into_iter()
                 .enumerate()
                 .flat_map(|(i, piece)| {
                     let mut text = piece.replace(' ', &replacement.to_string());
-                    if *prefix && i == 0 && first && !text.starts_with(*replacement) {
+                    let prepend = match scheme {
+                        PrependScheme::Always => true,
+                        PrependScheme::First => i == 0 && first,
+                        PrependScheme::Never => false,
+                    };
+                    if prepend && !text.is_empty() && !text.starts_with(*replacement) {
                         text.insert(0, *replacement);
                     }
                     if *split {
@@ -1180,5 +1131,53 @@ impl Tokenizer {
             Some(d) => self.decode_pieces(pieces, d).concat(),
             None => pieces.concat(),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn cut(text: &str, behavior: Behavior, invert: bool) -> Vec<String> {
+        split_by(text, &Pattern::Literal("-".into()), behavior, invert)
+    }
+
+    /// The expected pieces are what the `tokenizers` library gives for the same calls.
+    #[test]
+    fn runs_of_matches_split_as_the_library_does() {
+        assert_eq!(cut("a--b-c--", Behavior::MergedWithPrevious, false), ["a-", "-", "b-", "c-", "-"]);
+        assert_eq!(cut("a--b-c--", Behavior::MergedWithPrevious, true), ["a", "-", "-b", "-c", "-", "-"]);
+        assert_eq!(cut("a--b-c--", Behavior::MergedWithNext, false), ["a", "-", "-b", "-c", "-", "-"]);
+        assert_eq!(cut("a--b-c--", Behavior::MergedWithNext, true), ["a-", "-", "b-", "c-", "-"]);
+        assert_eq!(cut("a--b-c--", Behavior::Contiguous, false), ["a", "--", "b", "-", "c", "--"]);
+        assert_eq!(cut("a--b-c--", Behavior::Contiguous, true), ["a", "--", "b", "-", "c", "--"]);
+        assert_eq!(cut("a--b", Behavior::Isolated, true), ["a", "-", "-", "b"]);
+        assert_eq!(cut("a--b", Behavior::Removed, false), ["a", "b"]);
+    }
+
+    fn tokens(json: &str, text: &str) -> Vec<String> {
+        let t = Tokenizer::from_json(&Json::parse(json).unwrap(), &Json::Null, &Json::Null).unwrap();
+        t.encode(text).into_iter().map(|i| t.token(i).to_string()).collect()
+    }
+
+    #[test]
+    fn metaspace_keeps_double_spaces_and_prefixes_after_added_tokens() {
+        let json = |scheme: &str| {
+            format!(
+                r#"{{"model":{{"type":"BPE","vocab":{{"▁":0,"a":1,"b":2,"▁a":3,"▁b":4}},"merges":["▁ a","▁ b"]}},
+                "added_tokens":[{{"id":5,"content":"<x>","special":true}}],
+                "pre_tokenizer":{{"type":"Metaspace","replacement":"▁","prepend_scheme":"{scheme}","split":true}}}}"#
+            )
+        };
+        assert_eq!(tokens(&json("always"), "a  b"), ["▁a", "▁", "▁b"]);
+        assert_eq!(tokens(&json("always"), "a<x>a"), ["▁a", "<x>", "▁a"]);
+        assert_eq!(tokens(&json("first"), "a<x>a"), ["▁a", "<x>", "a"]);
+    }
+
+    /// GPT-2's own file: no model type, an empty prefix, and merges.
+    #[test]
+    fn merges_without_a_type_mean_bpe() {
+        let json = r#"{"model":{"continuing_subword_prefix":"","vocab":{"a":0,"b":1,"ab":2,"Ġ":3},"merges":["a b"]},"pre_tokenizer":{"type":"ByteLevel","add_prefix_space":false}}"#;
+        assert_eq!(tokens(json, "abb"), ["ab", "b"]);
     }
 }

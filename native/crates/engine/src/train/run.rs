@@ -60,6 +60,10 @@ pub struct Data {
     /// Images: (channels, height, width) when the features are pictures (augmentation applies).
     pub image: Option<(usize, usize, usize)>,
     pub name: String,
+    /// What was done to the raw numbers, and what they are called: `features`, `mean`, `sd`,
+    /// `target`, `classes` (and `target_mean`, `target_sd` for amounts). Saved with the network,
+    /// so it can be used on raw values later.
+    pub prep: Option<Json>,
 }
 
 #[derive(Debug, Clone)]
@@ -90,6 +94,7 @@ impl Default for Recipe {
 
 impl Recipe {
     pub fn from_json(j: &Json) -> Result<Recipe> {
+        super::keys::check(j, &super::keys::RUN)?;
         let u = |k: &str, d: usize| j.get(k).and_then(Json::as_i64).map(|v| v.max(0) as usize).unwrap_or(d);
         let d = Recipe::default();
         Ok(Recipe {
@@ -247,6 +252,8 @@ pub struct Trainer {
     pub prompts: Vec<Vec<u32>>,
     pub sample_tokens: usize,
     pub out_dir: Option<PathBuf>,
+    /// `Data::prep` of the data it learned from.
+    pub prep: Option<Json>,
 }
 
 impl Trainer {
@@ -255,7 +262,7 @@ impl Trainer {
         let mut rng = Rng::new(recipe.seed ^ 0x5eed_0000);
         let net = Net::from_spec(spec, &mut params, &mut rng)?;
         let opt = Optimizer::new(recipe.opt.clone(), &params);
-        Ok(Trainer { net, params, opt, recipe, spec: spec.clone(), step: 0, micro: 0, task, prompts: Vec::new(), sample_tokens: 24, out_dir: None })
+        Ok(Trainer { net, params, opt, recipe, spec: spec.clone(), step: 0, micro: 0, task, prompts: Vec::new(), sample_tokens: 24, out_dir: None, prep: None })
     }
 
     /// Loads starting weights (any reader ModelDive knows) by name.
@@ -602,7 +609,11 @@ impl Trainer {
         let spec = self.spec.to_compact();
         let recipe = self.recipe.to_json().to_compact();
         let (step, micro) = (self.step.to_string(), self.micro.to_string());
-        let meta = [("format", "pt"), ("modeldive_train", "1"), ("spec", spec.as_str()), ("recipe", recipe.as_str()), ("step", step.as_str()), ("micro", micro.as_str()), ("task", self.task.name())];
+        let prep = self.prep.as_ref().map(Json::to_compact);
+        let mut meta = vec![("format", "pt"), ("modeldive_train", "1"), ("spec", spec.as_str()), ("recipe", recipe.as_str()), ("step", step.as_str()), ("micro", micro.as_str()), ("task", self.task.name())];
+        if let Some(p) = &prep {
+            meta.push(("prep", p));
+        }
         // Parameters in one file the rest of the app opens; optimiser state beside it.
         self.params.save(path, &[], &meta)?;
         if !state.is_empty() {
@@ -612,7 +623,14 @@ impl Trainer {
         }
         if let Net::Decoder(d) = &self.net {
             if let Some(dir) = path.parent() {
-                crate::interp::write_atomic(&dir.join("config.json"), d.cfg.to_json().to_pretty().as_bytes())?;
+                // A fine-tuned model keeps what else its config said (stop tokens, chat settings).
+                let mut config = self.spec.get("decoder").cloned().unwrap_or_else(Json::object);
+                for (k, v) in d.cfg.to_json().as_object().unwrap_or(&[]) {
+                    if k != "architectures" || config.get(k).is_none() {
+                        config.insert(k.clone(), v.clone());
+                    }
+                }
+                crate::interp::write_atomic(&dir.join("config.json"), config.to_pretty().as_bytes())?;
             }
         }
         Ok(())
@@ -630,8 +648,10 @@ impl Trainer {
             "regress" => Task::Regress,
             _ => Task::Classify,
         };
+        let prep = get("prep").ok().and_then(|p| Json::parse(&p).ok());
         drop(src);
         let mut t = Trainer::new(&spec, recipe, task)?;
+        t.prep = prep;
         t.params.load(path)?;
         t.step = get("step")?.parse().unwrap_or(0);
         t.micro = get("micro")?.parse().unwrap_or(0);

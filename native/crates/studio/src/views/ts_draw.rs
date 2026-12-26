@@ -232,7 +232,10 @@ pub fn step_card(ui: &mut Ui, r: Rect, f: &Forecast, t: usize, when: &str) {
     ui.label(Rect::new(r.x, r.y, r.w, 16.0), &trf("Step {} · {}", &[&(t + 1), &when]), 11.5, Font::Bold, c(INK));
     let q = |p: f32| f.quantiles(p).get(t).copied().unwrap_or(f32::NAN);
     let line = format!("5% {}   10% {}   median {}   90% {}   95% {}", short(q(0.05)), short(q(0.1)), short(q(0.5)), short(q(0.9)), short(q(0.95)));
-    ui.label(Rect::new(r.x, r.y + 18.0, r.w, 14.0), &line, 9.5, Font::Mono, c(MUTED));
+    // A point forecast has one number; five equal ones would only look like a range.
+    let one = f.direct_quantiles.is_empty() && f.step_values(t).len() <= 1;
+    let used = ui.paragraph(Rect::new(r.x, r.y + 18.0, r.w, 30.0), &if one { trf("forecast {}", &[&short(q(0.5))]) } else { line }, 9.5, Font::Mono, c(MUTED));
+    let r = r.pad(0.0, (used - 14.0).max(0.0), 0.0, 0.0);
     if let Some(d) = f.dists.get(t) {
         ui.label(Rect::new(r.x, r.y + 33.0, r.w, 14.0), &d.describe(), 9.5, Font::Mono, c(TEAL));
     }
@@ -267,7 +270,7 @@ pub fn step_card(ui: &mut Ui, r: Rect, f: &Forecast, t: usize, when: &str) {
         }
         ui.label(Rect::new(hist.x, hist.bottom() - 12.0, hist.w, 12.0), &tr("bars: the model's 9 quantiles (height = level)"), 9.0, Font::Mono, c(MUTED));
     } else {
-        ui.label(Rect::new(hist.x, hist.y, hist.w, 14.0), &tr("a point forecast: one value per step, no distribution"), 9.5, Font::Mono, c(MUTED));
+        ui.paragraph(Rect::new(hist.x, hist.y, hist.w, 40.0), &tr("a point forecast: one value per step, no distribution"), 9.5, Font::Mono, c(MUTED));
     }
 }
 

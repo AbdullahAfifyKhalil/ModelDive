@@ -262,7 +262,7 @@ impl View for Trust {
         let safety = j.get("safety").cloned().unwrap_or(Json::Null);
         let card = j.get("card").cloned().unwrap_or(Json::Null);
         // The verdict band, always visible.
-        let (band, rest) = rest.take_top(86.0);
+        let (band, rest) = rest.take_top(102.0);
         let verdict = s(&safety, "verdict");
         let col = match verdict {
             "danger" => t.critical,
@@ -289,13 +289,13 @@ impl View for Trust {
                 let name = if s(&lic, "id").is_empty() { tr("No licence stated") } else { format!("{} · {}", crate::lang::tr_dyn(s(&lic, "name")), s(&lic, "id")) };
                 {
                     let (cw, note) = (trust::report::commercial_words(commercial), crate::lang::tr_dyn(s(&lic, "note")));
-                    (name, if note.trim_end_matches('.') == cw { cw } else { format!("{cw} — {note}") })
+                    (name, if note.trim_end_matches('.') == cw { cw } else { format!("{cw}. {note}") })
                 }
             };
             let kicker = if k == 0 { tr("Safety scan") } else { tr("Licence") };
             ui.label(Rect::new(inner.x, inner.y, inner.w, 16.0), &kicker.to_uppercase(), 10.5, Font::Bold, t.muted);
             ui.label(Rect::new(inner.x, inner.y + 16.0, inner.w, 24.0), &title, 16.0, Font::Bold, if k == 0 { col } else { t.ink });
-            ui.label(Rect::new(inner.x, inner.y + 42.0, inner.w, 18.0), &line, 12.0, Font::Regular, t.ink2);
+            ui.paragraph(Rect::new(inner.x, inner.y + 42.0, inner.w, 34.0), &line, 12.0, Font::Regular, t.ink2);
         }
         use crate::components::table::{Column, Value};
         match self.tab {
@@ -389,6 +389,11 @@ impl View for Trust {
             _ => {
                 let files: Vec<Json> = arr(&card, "files").to_vec();
                 let hashes = self.hash_list();
+                // A small model takes a moment to read: its fingerprints are simply there.
+                let size: i64 = files.iter().filter_map(|f| f.get("bytes").and_then(Json::as_i64)).sum();
+                if self.hashes.is_none() && !files.is_empty() && size < 300 << 20 {
+                    self.start_hashes(ctx);
+                }
                 let running = self.hashes.as_ref().is_some_and(|h| h.open);
                 let (bar, area) = rest.take_top(42.0);
                 let label = if running { tr("Stop") } else if hashes.is_empty() { tr("Compute fingerprints") } else { tr("Compute again") };

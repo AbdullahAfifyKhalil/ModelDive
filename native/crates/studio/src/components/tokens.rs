@@ -71,6 +71,12 @@ pub fn plain(tk: &str) -> &str {
     if tk.starts_with(IMAGE_MARK) { "<image>" } else { tk }
 }
 
+/// A token as it is written in a sentence or on a chart: a space on its own needs a mark, or
+/// nothing at all would be seen.
+pub fn shown(tk: &str) -> &str {
+    if tk.is_empty() || tk.chars().any(|c| !c.is_whitespace()) { tk } else { "␣" }
+}
+
 /// Draw a token label (centred, or against the trailing edge): image tokens as their crop.
 pub fn label(ui: &mut Ui, r: Rect, tk: &str, size: f32, font: Font, color: modeldive_ui::Color, trailing: bool) {
     if let Some(key) = tk.strip_prefix(IMAGE_MARK) {
@@ -85,6 +91,7 @@ pub fn label(ui: &mut Ui, r: Rect, tk: &str, size: f32, font: Font, color: model
         }
         return ui.label_center(r, "▣", size, font, color);
     }
+    let tk = shown(tk);
     if trailing {
         ui.label_right(r, tk, size, font, color);
     } else {

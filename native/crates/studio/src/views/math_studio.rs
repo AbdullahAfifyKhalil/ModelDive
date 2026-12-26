@@ -676,7 +676,7 @@ impl MathView {
             .collect();
         let tabs_total_w: f32 = tab_ws.iter().sum::<f32>() + (tab_ws.len().saturating_sub(1)) as f32 * 6.0;
 
-        let single_row = tabs_total_w + trail_w + 18.0 <= r.w || r.w >= 760.0;
+        let single_row = tabs_total_w + trail_w + 18.0 <= r.w;
         let (tab_bar, depth_bar, rest) = if single_row {
             let (bar, rest) = r.take_top(38.0);
             let tabs_avail = (bar.w - trail_w - 14.0).max(160.0);
@@ -695,7 +695,7 @@ impl MathView {
             let mut cx = -off;
             for ((&tab_idx, lbl), &cw) in visible_tabs.iter().zip(tab_labels.iter()).zip(tab_ws.iter()) {
                 let on = self.tab == tab_idx;
-                let (icon, accent) = tab_meta(tab_idx, pal);
+                let (icon, accent) = (tab_meta(tab_idx, pal).0, pal.blue);
                 let pill = ui.at(view_r, cx, cw, view_r.y + 1.0, 30.0);
                 let hov = ui.hover(pill);
                 let bg = if on {

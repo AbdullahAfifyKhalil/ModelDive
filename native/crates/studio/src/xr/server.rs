@@ -61,6 +61,12 @@ fn headset_args(name: &str, args: Json) -> Json {
     if name == "view.live_network.run" { Json::object() } else { args }
 }
 
+/// A call that names a file of this computer. The open model is `current: true`, others are chosen
+/// from lists: a path typed or restored by a headset is asked about in the window.
+fn names_a_file(name: &str, args: &Json) -> bool {
+    name == "view.models.add" && args.get("current").and_then(Json::as_bool) != Some(true)
+}
+
 /// View actions a paired headset may call without the window asking each time: running a model
 /// and intervening on it (the headset is where these are worked), and the model sessions. Every
 /// other call that changes something still asks in the window. Scopes are checked first, always.
@@ -71,7 +77,7 @@ pub fn headset_approved(name: &str) -> bool {
         (Some("model"), Some("reopen" | "example"), None, None) => true,
         // One of the app's own checked models, by its name in that list (never another address).
         (Some("models"), Some("start"), None, None) => true,
-        (Some("learn"), Some("equations"), None, None) => true,
+        (Some("learn"), Some("equations" | "progress"), None, None) => true,
         (Some("view"), Some("models"), Some(a), None) => matches!(a, "add" | "run" | "pause" | "stop" | "unload" | "place" | "status"),
         // The second row is round eight: what the rooms' consoles turn while you stand in them
         // (the text being tokenized, the sampling rules, the patch a picture is asked from, a
@@ -127,6 +133,7 @@ fn page_version() -> String {
 /// The page's words, in the app's language (`/strings.json`).
 pub const PAGE_STRINGS: &[&str] = &[
     // Lessons, equations and the ready models.
+    mark("Go on"), mark("Try it there"), mark("Lessons"), mark("Projects"), mark("Take me there"), mark("Left-handed"), mark("Seated mode"), mark("Settings"),
     mark("Start here"), mark("AI from zero, one small step at a time"), mark("The ideas behind what you see"), mark("Why?"), mark("Equations"), mark("What is being calculated now, with the real numbers"), mark("Run something first: its calculation appears here"), mark("Next lesson"), mark("Ready models"), mark("From Hugging Face, checked to run here"), mark("Mine"),
     mark("Connecting…"), mark("Reconnecting…"), mark("Connected"), mark("Not paired"), mark("Enter VR"), mark("Enter passthrough AR"), mark("View in your room"),
     mark("Pair this headset"), mark("Type the 6-digit code shown in ModelDive (Headset view), or scan its QR code."), mark("Pair"), mark("Paired"), mark("Pairing failed"),
@@ -873,7 +880,7 @@ fn connection(stream: TcpStream, s: &Shared, tls: bool, door: &Door) {
             ("GET", "/lesson.png") => {
                 if s.clients.authenticate(req.bearer()).is_err() {
                     http::error(&mut conn, 401, "unauthorized", "pair this device first");
-                } else if let Some((png, hand, answer)) = super::lessons::picture(&super::lessons::Want::read(|k| req.param(k).map(String::from))) {
+                } else if let Some((png, hand, answer)) = super::lessons::picture(req.bearer().unwrap_or_default(), &super::lessons::Want::read(|k| req.param(k).map(String::from))) {
                     let mut head = sec.to_vec();
                     head.push(("X-Hand", hand.map(|v| v.to_string()).join(",")));
                     head.push(("X-Answer", answer.map(|a| a.to_string()).unwrap_or_default()));
@@ -1124,13 +1131,14 @@ fn socket(mut conn: Box<dyn Conn>, s: &Shared, link: &'static str, remote: &str,
     };
     let me = s.hub.join(peer);
     modeldive_ui::wake();
-    let welcome = obj! { "t" => "welcome", "protocol" => super::scene::PROTOCOL, "device" => caller.name.as_str(), "peer" => me, "link" => link, "server" => s.host.as_str(), "can_change" => caller.scopes.contains(&Scope::Modify), "page" => page_version() };
+    let welcome = obj! { "t" => "welcome", "protocol" => super::scene::PROTOCOL, "device" => caller.name.as_str(), "peer" => me, "link" => link, "server" => s.host.as_str(), "can_change" => caller.scopes.contains(&Scope::Modify), "page" => page_version(), "epoch" => s.hub.epoch.as_str() };
     if !send(&mut conn, &welcome.to_compact()) {
         s.hub.leave(me);
         return;
     }
     // Resume where the client was, or start from the whole state.
-    let have = hello.get("have").and_then(Json::as_i64).map(|v| v.max(0) as u64);
+    let same_run = hello.get("epoch").and_then(Json::as_str) == Some(s.hub.epoch.as_str());
+    let have = hello.get("have").and_then(Json::as_i64).filter(|_| same_run).map(|v| v.max(0) as u64);
     let mut last = match have.and_then(|h| s.hub.since(h).map(|m| (h, m))) {
         Some((h, msgs)) if h > 0 => {
             let mut l = h;
@@ -1305,7 +1313,7 @@ fn inbound(m: &Json, s: &Shared, caller: &Caller, me: u64, origin: &str, outbox:
                                 let _guard = SlotGuard(&active);
                                 let checked_call = |name: &str, args: Json| -> Result<Json, crate::catalog::CallError> {
                                     let args = headset_args(name, args);
-                                    if headset_approved(name) && clients.approved(&fresh_caller.id, PAIRED_MARK) && !clients.approved(&fresh_caller.id, name) {
+                                    if headset_approved(name) && !names_a_file(name, &args) && clients.approved(&fresh_caller.id, PAIRED_MARK) && !clients.approved(&fresh_caller.id, name) {
                                         clients.approve(&fresh_caller.id, name);
                                     }
                                     h.call_wait_checked(name, args, &origin, Some(fresh_caller.clone()), &gate, Duration::from_secs(300), &mut |_, _| true).map(|v| v.json)
@@ -1389,6 +1397,10 @@ fn inbound(m: &Json, s: &Shared, caller: &Caller, me: u64, origin: &str, outbox:
                 // No app behind this server (protocol tests): acknowledge only.
                 return send(conn, &obj! { "t" => "result", "id" => id, "ok" => true, "name" => name.as_str() }.to_compact());
             };
+            // The page only ever adds the open model; a path here was written by something else.
+            if names_a_file(&name, &args) {
+                return send(conn, &obj! { "t" => "result", "id" => id, "ok" => false, "name" => name.as_str(), "error" => obj! { "code" => "forbidden", "message" => "a headset cannot name a file: open the model at the computer" } }.to_compact());
+            }
             if headset_approved(&name) && s.clients.approved(&caller.id, PAIRED_MARK) && !s.clients.approved(&caller.id, &name) {
                 s.clients.approve(&caller.id, &name);
             }

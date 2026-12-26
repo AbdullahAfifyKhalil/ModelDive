@@ -129,7 +129,16 @@ impl Convert {
         y + 38.0
     }
 
-    pub(super) fn estimate_line(&mut self, ui: &mut Ui, r: Rect) {
+    /// Why the conversion as it is set up cannot work (the plan's own words).
+    pub(super) fn plan_problem(&self) -> Option<String> {
+        match self.plan.as_ref()?.result.as_ref()? {
+            Err(e) => Some(e.clone()),
+            Ok(_) => None,
+        }
+    }
+
+    /// Returns the height drawn: a reason that it cannot work is shown whole.
+    pub(super) fn estimate_line(&mut self, ui: &mut Ui, r: Rect) -> f32 {
         let t = ui.theme.clone();
         let key = self.quant_args().to_compact();
         if self.plan.is_none() || self.plan_key != key {
@@ -139,18 +148,19 @@ impl Convert {
                 let op = self.plan_op();
                 self.plan = Some(Job::spawn(move |_| ops::run(op, &a, &|_, _| {}).map_err(|e| e.to_string())));
             }
-            return;
+            return r.h;
         }
-        let Some(job) = self.plan.as_mut() else { return };
+        let Some(job) = self.plan.as_mut() else { return r.h };
         match job.done() {
             None => ui.label(r, &tr("Working out the plan…"), 12.0, Font::Regular, t.muted),
-            Some(Err(e)) => ui.label(r, &e.clone(), 12.0, Font::Regular, t.critical),
+            Some(Err(e)) => return ui.paragraph(r, &e.clone(), 12.0, Font::Regular, t.critical).max(r.h),
             Some(Ok(p)) => {
                 let est = p.get("estimate").cloned().unwrap_or(Json::Null);
                 let line = trf("Before running: output about {}, memory about {}, about {}", &[&bytes(f(p, "out_bytes")), &bytes(f(&est, "ram_bytes")), &seconds(f(&est, "seconds"))]);
-                ui.label(r, &line, 12.5, Font::Medium, t.ink2);
+                return ui.paragraph(r, &line, 12.5, Font::Medium, t.ink2).max(r.h);
             }
         }
+        r.h
     }
 
     pub(super) fn draw_quantise(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
@@ -161,7 +171,7 @@ impl Convert {
         let left = ui.at(r, 0.0, (lw - 8.0).max(240.0), r.y, r.h);
         let right = ui.at(r, lw + 8.0, (r.w - lw - 8.0).max(220.0), r.y, r.h);
 
-        let inner_box = ui.panel(left, &tr("Quantisation Recipe"));
+        let inner_box = ui.panel(left, &tr("How to make it smaller"));
         let mut open_zoo = false;
         ui.scroll(id("convert-recipe-scroll"), inner_box, |ui, inner| {
             let mut y = inner.y;
@@ -486,15 +496,14 @@ impl Convert {
             // 6) Readiness checklist OR live pre-run estimate.
             let has_input = !self.input.trim().is_empty();
             if has_input {
-                self.estimate_line(ui, Rect::new(inner.x, y, iw, 22.0));
-                y += 28.0;
+                y += self.estimate_line(ui, Rect::new(inner.x, y, iw, 22.0)) + 6.0;
             } else {
                 let chk_r = Rect::new(inner.x, y, iw, 68.0);
                 ui.canvas.fill_round_rect(chk_r, 8.5, t.wash.with_alpha(if t.dark { 0.45 } else { 0.60 }));
                 let items = [
                     (false, tr("Pick a local safetensors folder or .gguf file above")),
                     (true, trf("Target ready: {} · {}", &[&FORMATS[self.format], &self.active_target_label()])),
-                    (self.auto_parity, tr("Automatic fidelity parity check enabled after export")),
+                    (self.auto_parity, tr("The result will be compared with the original")),
                 ];
                 for (idx, (ok, txt)) in items.iter().enumerate() {
                     let ry = chk_r.y + 8.0 + idx as f32 * 18.0;
@@ -516,7 +525,7 @@ impl Convert {
             let q_lbl = format!("{} {arrow}", tr("Quantise"));
             let q_w = ui.button_width(&q_lbl).clamp(136.0, 190.0);
             let act_row = Rect::new(inner.x, y, iw, 36.0);
-            if act::button_enabled(ui, "quantize", ui.at(act_row, 0.0, q_w, y, 36.0), &q_lbl, ButtonKind::Primary, !self.running() && has_input) {
+            if act::button_enabled(ui, "quantize", ui.at(act_row, 0.0, q_w, y, 36.0), &q_lbl, ButtonKind::Primary, !self.running() && has_input && self.plan_problem().is_none()) {
                 self.act(ctx, "quantize", &Json::object());
             }
             if !has_input {
@@ -538,7 +547,7 @@ impl Convert {
             None => Vec::new(),
         };
         if rows.is_empty() {
-            let panel = ui.panel(right, &tr("Compression Blueprint & Preset Guide"));
+            let panel = ui.panel(right, &tr("How a preset makes it smaller"));
             let mut browse_now = false;
             let mut zoo_now = false;
             let mut pick_preset: Option<(usize, usize)> = None;
@@ -691,7 +700,7 @@ impl Convert {
             x += sw + 8.0;
         }
         use crate::components::table::{Column, Value};
-        let cols = [Column::new(mark("Tensor"), 0.42).mono(), Column::new(mark("From"), 0.12), Column::new(mark("To"), 0.12), Column::new(mark("Why"), 0.2), Column::new(mark("Size"), 0.14)];
+        let cols = [Column::new(mark("Tensor"), 0.36).mono(), Column::new(mark("From"), 0.09), Column::new(mark("To"), 0.1), Column::new(mark("Why"), 0.3), Column::new(mark("Size"), 0.15)];
         let cell = |i: usize, c: usize| {
             let row = &rows[i];
             match c {
@@ -986,17 +995,20 @@ impl Convert {
             return;
         }
 
+        // The last file made here is the one to judge.
+        if self.fid_quant.is_empty() && !self.output.is_empty() && !self.running() && Path::new(&self.output).exists() {
+            self.fid_quant = self.output.clone();
+        }
         // Idle Fidelity Interface: 2-column setup + visual KL distribution diagram & metric guide.
         let lw = (r.w * 0.45).max(310.0).min((r.w - 290.0).max(290.0)).min(r.w);
         let left = ui.at(r, 0.0, (lw - 8.0).max(240.0), r.y, r.h);
         let right = ui.at(r, lw + 8.0, (r.w - lw - 8.0).max(220.0), r.y, r.h);
 
-        let lp = ui.panel(left, &tr("Compare Original vs Quantised"));
+        let lp = ui.panel(left, &tr("How much did it lose?"));
         ui.scroll(id("convert-fid-left"), lp, |ui, a| {
             let mut y = a.y;
             let aw = (a.w - 6.0).max(160.0);
-            ui.paragraph(Rect::new(a.x, y, aw, 36.0), &tr("Run both models on identical calibration text to measure exact token-by-token drift and pinpoint which layers lose precision."), 11.5, Font::Regular, t.ink2);
-            y += 42.0;
+            y += ui.paragraph(Rect::new(a.x, y, aw, 90.0), &tr("Both models read the same text, and their guesses for every next token are compared. After a conversion here, its file is filled in for you."), 11.5, Font::Regular, t.ink2) + 10.0;
             let (mut b, mut q) = (self.fid_base.clone(), self.fid_quant.clone());
             y = self.path_row_pick(ui, Rect::new(a.x, y, aw, 30.0), &tr("Original"), &tr("Base FP16 / BF16 model…"), 0xC1_01, &mut b, false, 4);
             y = self.path_row_pick(ui, Rect::new(a.x, y, aw, 30.0), &tr("Quantised"), &tr("Quantised .gguf / MLX / HF model…"), 0xC1_02, &mut q, false, 5);
@@ -1016,18 +1028,18 @@ impl Convert {
             y + 44.0 - a.y
         });
 
-        let rp = ui.panel(right, &tr("How Fidelity Verification Works"));
+        let rp = ui.panel(right, &tr("How to read the answer"));
         ui.scroll(id("convert-fid-right"), rp, |ui, a| {
             let mut y = a.y;
             let aw = (a.w - 6.0).max(180.0);
             let diag = Rect::new(a.x, y, aw, 132.0);
-            draw_fidelity_diagram(ui, diag, accent, convert_tab_color(0, t.dark));
+            draw_fidelity_diagram(ui, diag, accent, t.palette[1]);
             y += diag.h + 14.0;
 
             let guides = [
-                (tr("KL Divergence (< 0.05 = Excellent)"), tr("Measures how far the quantised next-token probability distribution drifts from the full-precision model."), accent),
-                (tr("Top-1 Token Match (> 95% = Crisp)"), tr("Share of positions where both models pick the exact same most-likely next token."), convert_tab_color(0, t.dark)),
-                (tr("Per-Tensor Sensitivity Map"), tr("Ranks every attention & MLP weight matrix by RMS error so Mixed Precision can protect weak layers."), convert_tab_color(2, t.dark)),
+                (tr("KL divergence: how far the guesses moved"), tr("0 means the same guesses. Under 0.05 is hard to notice when reading. Above 0.5 the answers change."), accent),
+                (tr("Same top token: how often they choose the same word"), tr("Over 95% is close to the original. Under 85%, choose more bits."), convert_tab_color(0, t.dark)),
+                (tr("The tensors that lose most"), tr("They are listed with their error. Mixed precision can give those few more bits and leave the rest small."), convert_tab_color(2, t.dark)),
             ];
             for (title, desc, col) in guides {
                 let dh = ui.paragraph_height(aw - 48.0, &desc, 11.0, Font::Regular).max(16.0);
@@ -1086,7 +1098,7 @@ impl Convert {
         let arrow = if ui.state.rtl { "←" } else { "→" };
 
         if self.mixed.is_empty() {
-            let panel = ui.panel(r, &tr("Per-Tensor Mixed Precision Tuner"));
+            let panel = ui.panel(r, &tr("More bits where they matter"));
             let mut goto_fid = false;
             let mut goto_quant = false;
             ui.scroll(id("convert-mixed-empty"), panel, |ui, a| {
@@ -1117,7 +1129,7 @@ impl Convert {
                 let cw = (aw - 2.0 * gap) / 3.0;
                 let cards = [
                     ("1", tr("Quantise a model"), tr("Create a fast 4-bit GGUF or MLX baseline on the Quantise tab."), convert_tab_color(0, t.dark)),
-                    ("2", tr("Measure fidelity"), tr("Score every weight matrix on calibration text to rank error."), convert_tab_color(1, t.dark)),
+                    ("2", tr("Measure fidelity"), tr("Measure how much each tensor loses."), convert_tab_color(1, t.dark)),
                     ("3", tr("Bump sensitive layers"), tr("Click any high-error tensor here to step its precision upward."), accent),
                 ];
                 let row = Rect::new(a.x, y, aw, 108.0);
@@ -1153,7 +1165,7 @@ impl Convert {
             return;
         }
 
-        let panel = ui.panel(r, &tr("Per-Tensor Mixed Precision Tuner"));
+        let panel = ui.panel(r, &tr("More bits where they matter"));
         ui.label(Rect::new(panel.x, panel.y, panel.w, 20.0), &tr("Click a tensor to raise its precision; the rules join the recipe on the Quantise tab and can be saved."), 12.0, Font::Regular, t.muted);
         let total: f64 = self.mixed.iter().map(|m| m.3 as f64).sum();
         let raised: f64 = self.mixed.iter().filter(|m| self.overrides.iter().any(|(p, _)| *p == m.0)).map(|m| m.3 as f64).sum();
@@ -1176,7 +1188,7 @@ impl Convert {
         let left = ui.at(r, 0.0, (lw - 8.0).max(240.0), r.y, r.h);
         let right = ui.at(r, lw + 8.0, (r.w - lw - 8.0).max(220.0), r.y, r.h);
 
-        let lp = ui.panel(left, &tr("Cast, Split & File Utilities"));
+        let lp = ui.panel(left, &tr("Change how the numbers are stored"));
         ui.scroll(id("convert-files-left"), lp, |ui, a| {
             let mut y = a.y;
             let aw = (a.w - 6.0).max(160.0);
@@ -1205,7 +1217,7 @@ impl Convert {
                 0 | 1 => {
                     ui.label(ui.at(Rect::new(a.x, y, aw, 18.0), 0.0, aw, y, 18.0), &tr("Target precision"), 11.5, Font::Bold, t.muted);
                     y += 22.0;
-                    let d_subs = [tr("Training std"), tr("Half float"), tr("Full float")];
+                    let d_subs = [tr("Usual for training"), tr("Half float"), tr("Full float")];
                     let dw = (aw - 16.0) / 3.0;
                     let drow = Rect::new(a.x, y, aw, 42.0);
                     for (k, &dt) in DTYPES.iter().enumerate() {
@@ -1233,11 +1245,11 @@ impl Convert {
                         self.shard = sh;
                         y += 38.0;
                     }
-                    let note = tr("GGUF quantised tensors are dequantised; safetensors are re-encoded. Give a sharded folder to merge shards, or set a shard size in Advanced to split.");
+                    let note = tr("A model in several parts is joined into one file. To cut one into parts, set a size in Advanced.");
                     let nh = ui.paragraph_height(aw, &note, 11.0, Font::Regular).max(20.0);
                     ui.paragraph(Rect::new(a.x, y, aw, nh + 4.0), &note, 11.0, Font::Regular, t.muted);
                     y += nh + 14.0;
-                    let wl = format!("{} {arrow}", tr("Write Cast Copy"));
+                    let wl = format!("{} {arrow}", tr("Write the copy"));
                     let ww = ui.button_width(&wl).clamp(146.0, 210.0);
                     if act::button_enabled(ui, "cast", ui.at(Rect::new(a.x, y, aw, 36.0), 0.0, ww, y, 36.0), &wl, ButtonKind::Primary, !self.running() && !self.input.trim().is_empty()) {
                         self.act(ctx, "cast", &Json::object());
@@ -1325,7 +1337,7 @@ impl Convert {
                 return;
             }
         }
-        let rp = ui.panel(right, &tr("Zero-RAM Streaming File Pipeline"));
+        let rp = ui.panel(right, &tr("What this does"));
         ui.scroll(id("convert-files-right"), rp, |ui, a| {
             let mut y = a.y;
             let aw = (a.w - 6.0).max(180.0);
@@ -1333,9 +1345,9 @@ impl Convert {
             draw_files_pipeline_diagram(ui, diag, &DTYPES[self.dtype].to_uppercase(), self.file_op, accent);
             y += diag.h + 14.0;
             let bullets = [
-                (tr("Dequantise & Re-encode"), tr("Convert any quantised GGUF back to clean BF16 / F16 / F32 safetensors for fine-tuning or merging.")),
-                (tr("Shard Merge & Split"), tr("Point Input at a multi-shard folder to combine shards, or enter a shard cap (e.g. 4G) in Advanced mode.")),
-                (tr("Safe Metadata & Tensor Edits"), tr("Edit GGUF chat templates, model metadata keys, or strip/rename tensors without touching raw weight values.")),
+                (tr("Change the number type"), tr("A small quantised GGUF becomes BF16, F16 or F32 again, which training and merging need. The precision lost when it was made small does not come back.")),
+                (tr("Join and cut"), tr("Give a folder whose model is in several files to get one file, or a size such as 4G to get several.")),
+                (tr("Change what the file says about itself"), tr("The chat template, the model's settings and the tensors' names can be corrected. The weights stay as they are.")),
             ];
             for (title, desc) in bullets {
                 let dh = ui.paragraph_height(aw - 42.0, &desc, 11.0, Font::Regular).max(16.0);
@@ -1361,12 +1373,12 @@ impl Convert {
         let left = ui.at(r, 0.0, (lw - 8.0).max(240.0), r.y, r.h);
         let right = ui.at(r, lw + 8.0, (r.w - lw - 8.0).max(220.0), r.y, r.h);
 
-        let lp = ui.panel(left, &tr("Model Merge Recipe"));
+        let lp = ui.panel(left, &tr("Merge models"));
         ui.scroll(id("convert-merge-left"), lp, |ui, a| {
             let mut y = a.y;
             let aw = (a.w - 6.0).max(160.0);
             // Single-line scrollable method pills.
-            ui.label(ui.at(Rect::new(a.x, y, aw, 18.0), 0.0, aw, y, 18.0), &tr("Merge algorithm"), 11.5, Font::Bold, t.muted);
+            ui.label(ui.at(Rect::new(a.x, y, aw, 18.0), 0.0, aw, y, 18.0), &tr("How they are combined"), 11.5, Font::Bold, t.muted);
             y += 22.0;
             let m_labels = ["Linear", "SLERP", "Task Arith", "TIES", "DARE-TIES", "DARE-Lin"];
             let m_ws: Vec<f32> = m_labels.iter().map(|l| ui.text_width(l, 11.5, Font::Bold) + 24.0).collect();
@@ -1400,6 +1412,35 @@ impl Convert {
             let mut models = self.models.clone();
             y = self.path_row_pick(ui, Rect::new(a.x, y, aw, 30.0), &tr("Models"), &tr("pathA:0.5, pathB:0.5"), 0xC4_01, &mut models, false, 6);
             self.models = models;
+            // The other checkpoints beside the open model: one press adds each.
+            if let Some(open) = ctx.model.as_ref().map(|m| m.path.clone()) {
+                if self.beside.as_ref().is_none_or(|b| b.0 != open) {
+                    let list = crate::views::compare::beside(&open).into_iter().map(|(n, p, _)| (n, p.display().to_string())).collect();
+                    self.beside = Some((open.clone(), list));
+                }
+                let open = open.display().to_string();
+                let mut near = vec![(tr("the open model"), open)];
+                near.extend(self.beside.as_ref().map(|b| b.1.clone()).unwrap_or_default());
+                if near.len() > 1 {
+                    let mut x = 0.0f32;
+                    let row = Rect::new(a.x, y, aw, 24.0);
+                    for (name, path) in near.iter().filter(|(_, p)| !self.models.contains(p.as_str())) {
+                        let l = format!("+ {name}");
+                        let w = crate::components::pill_width(ui, &l).min(aw);
+                        if x > 0.0 && x + w > aw {
+                            x = 0.0;
+                            y += 28.0;
+                        }
+                        if crate::components::small_pill(ui, ui.at(row, x, w, y, 24.0), &l, false, Some(path)) {
+                            let sep = if self.models.trim().is_empty() { "" } else { ", " };
+                            self.models = format!("{}{sep}{path}:0.5", self.models.trim());
+                            break;
+                        }
+                        x += w + 6.0;
+                    }
+                    y += 34.0;
+                }
+            }
             let mut base = self.base.clone();
             y = self.path_row_pick(ui, Rect::new(a.x, y, aw, 30.0), &tr("Base"), &tr("Base model (for TIES / DARE / Task)"), 0xC4_02, &mut base, false, 7);
             self.base = base;
@@ -1444,7 +1485,7 @@ impl Convert {
             y + 44.0 - a.y
         });
 
-        let rp = ui.panel(right, &tr("Live Merge Topology"));
+        let rp = ui.panel(right, &tr("What happens"));
         ui.scroll(id("convert-merge-right"), rp, |ui, a| {
             let mut y = a.y;
             let aw = (a.w - 6.0).max(180.0);
@@ -1464,8 +1505,8 @@ impl Convert {
             } else {
                 let card = Rect::new(a.x, y, aw, 74.0);
                 ui.card(card);
-                ui.label(ui.at(card, 14.0, aw - 28.0, card.y + 10.0, 18.0), &tr("Requirement: matching architecture"), 12.0, Font::Bold, t.ink);
-                ui.paragraph(ui.at(card, 14.0, aw - 28.0, card.y + 30.0, 36.0), &tr("All merged models must share the same layer count and hidden dimensions. Streams tensor-by-tensor so 70B merges fit on laptop RAM."), 11.0, Font::Regular, t.muted);
+                ui.label(ui.at(card, 14.0, aw - 28.0, card.y + 10.0, 18.0), &tr("They must be the same shape"), 12.0, Font::Bold, t.ink);
+                ui.paragraph(ui.at(card, 14.0, aw - 28.0, card.y + 30.0, 36.0), &tr("The same number of layers and the same width, usually two fine-tunes of one model. One tensor is in memory at a time, so models bigger than the memory can be merged."), 11.0, Font::Regular, t.muted);
                 y += 82.0;
             }
             y - a.y
@@ -1480,7 +1521,7 @@ impl Convert {
         let left = ui.at(r, 0.0, (lw - 8.0).max(240.0), r.y, r.h);
         let right = ui.at(r, lw + 8.0, (r.w - lw - 8.0).max(220.0), r.y, r.h);
 
-        let lp = ui.panel(left, &tr("LoRA Adapter Toolkit"));
+        let lp = ui.panel(left, &tr("Work with a LoRA adapter"));
         ui.scroll(id("convert-lora-left"), lp, |ui, a| {
             let mut y = a.y;
             let aw = (a.w - 6.0).max(160.0);
@@ -1541,7 +1582,7 @@ impl Convert {
             }
             y += 6.0;
             let mode = LORA_MODES[self.lora_mode];
-            let rl = format!("{} {arrow}", tr("Run LoRA Job"));
+            let rl = format!("{} {arrow}", tr("Run"));
             let rw = ui.button_width(&rl).clamp(146.0, 210.0);
             let lora_ready = !self.lora_a.trim().is_empty() && (self.lora_mode == 2 || !self.lora_b.trim().is_empty());
             if act::button_enabled(ui, "lora", ui.at(Rect::new(a.x, y, aw, 36.0), 0.0, rw, y, 36.0), &rl, ButtonKind::Primary, !self.running() && lora_ready) {
@@ -1550,7 +1591,7 @@ impl Convert {
             y + 44.0 - a.y
         });
 
-        let rp = ui.panel(right, &tr("Adapter Matrix Blueprint"));
+        let rp = ui.panel(right, &tr("What this does"));
         ui.scroll(id("convert-lora-right"), rp, |ui, a| {
             let mut y = a.y;
             let aw = (a.w - 6.0).max(180.0);
@@ -1570,9 +1611,9 @@ impl Convert {
                 }
             } else {
                 let info_txt = match self.lora_mode {
-                    0 => tr("Folds low-rank PEFT adapters (B × A) directly into base weights W so the merged model runs anywhere with zero inference overhead."),
-                    1 => tr("Computes truncated SVD of (Fine-tuned − Base) to produce a compact PEFT LoRA adapter you can share or swap at runtime."),
-                    _ => tr("Compresses or expands an existing PEFT adapter to a new target rank via exact SVD re-factorisation."),
+                    0 => tr("A LoRA is a small file of changes made by fine-tuning. Its two thin matrices are multiplied and added to the model's weights, so the result is one ordinary model that runs anywhere, at the same speed as before."),
+                    1 => tr("The difference between a fine-tuned model and the one it came from is squeezed into two thin matrices. You get a small file that turns the first model into the second, and the error says how much was lost."),
+                    _ => tr("The rank is how thin the two matrices are. A lower one makes a smaller file and keeps only the strongest changes."),
                 };
                 let ih = ui.paragraph_height(aw - 28.0, &info_txt, 11.5, Font::Regular).max(20.0) + 28.0;
                 let card = Rect::new(a.x, y, aw, ih);
@@ -1585,15 +1626,12 @@ impl Convert {
     }
 }
 
-/// Distinct semantic accent color for each Convert workspace tab.
-pub(super) fn convert_tab_color(idx: usize, dark: bool) -> Color {
-    match idx {
-        0 => if dark { Color::hex(0x60a5fa) } else { Color::hex(0x2563eb) }, // Quantise (Blue)
-        1 => if dark { Color::hex(0x34d399) } else { Color::hex(0x059669) }, // Fidelity (Emerald)
-        2 => if dark { Color::hex(0xa78bfa) } else { Color::hex(0x7c3aed) }, // Mixed precision (Violet)
-        3 => if dark { Color::hex(0x2dd4bf) } else { Color::hex(0x0d9488) }, // Files (Teal)
-        4 => if dark { Color::hex(0xfbbf24) } else { Color::hex(0xd97706) }, // Merge (Amber)
-        _ => if dark { Color::hex(0xfb7185) } else { Color::hex(0xe11d48) }, // LoRA (Rose)
+/// The page's one accent: every tab uses it, so colour is left to say something in the results.
+pub(super) fn convert_tab_color(_tab: usize, dark: bool) -> Color {
+    if dark {
+        Color::hex(0x4e8eff)
+    } else {
+        Color::hex(0x2563eb)
     }
 }
 
@@ -1832,7 +1870,7 @@ pub(super) fn draw_compression_diagram(ui: &mut Ui, r: Rect, fmt: &str, target: 
     ui.canvas.fill_round_rect(bdg, 6.0, ok_col.with_alpha(if t.dark { 0.24 } else { 0.13 }));
     ui.label_center(bdg, &save_txt, 10.0, Font::Bold, ok_col);
 
-    ui.label(ui.at(r, pad, r.w - 2.0 * pad, r.y + 92.0, 16.0), &tr("Streams tensor-by-tensor directly to disk — never loads full model weights into RAM."), 10.5, Font::Regular, t.muted);
+    ui.label(ui.at(r, pad, r.w - 2.0 * pad, r.y + 92.0, 16.0), &tr("One tensor is read, changed and written at a time, so the model never has to fit in memory."), 10.5, Font::Regular, t.muted);
 }
 
 /// Twin probability distribution diagram for the Fidelity tab.
@@ -1882,15 +1920,15 @@ pub(super) fn draw_files_pipeline_diagram(ui: &mut Ui, r: Rect, dtype_lbl: &str,
     let b2 = ui.at(r, pad + bw + 30.0, bw, r.y + 22.0, 56.0);
     let b3 = ui.at(r, pad + 2.0 * (bw + 30.0), bw, r.y + 22.0, 56.0);
     let mid_lbl = match op {
-        1 => tr("Split Shards"),
-        2 => tr("Patch Header"),
-        3 => tr("Rename / Strip"),
+        1 => tr("Cut into parts"),
+        2 => tr("Change the settings"),
+        3 => tr("Rename or remove"),
         _ => trf("Cast → {}", &[&dtype_lbl]),
     };
     let nodes = [
-        (b1, tr("Input File"), tr("GGUF / Safetensors"), false),
-        (b2, mid_lbl, tr("1 tensor at a time"), true),
-        (b3, tr("Output File"), tr("Verified copy"), false),
+        (b1, tr("Your file"), tr("GGUF or safetensors"), false),
+        (b2, mid_lbl, tr("one tensor at a time"), true),
+        (b3, tr("New file"), tr("a new copy"), false),
     ];
     for (box_r, title, sub, hi) in nodes {
         ui.canvas.fill_round_rect(box_r, 8.0, if hi { accent.with_alpha(if t.dark { 0.22 } else { 0.12 }) } else { t.surface });
@@ -1905,7 +1943,7 @@ pub(super) fn draw_files_pipeline_diagram(ui: &mut Ui, r: Rect, dtype_lbl: &str,
         ui.canvas.line(x0, my, x1, my, 1.5, accent);
         ui.canvas.polyline(&[(x1 - 5.0 * dir, my - 3.5), (x1, my), (x1 - 5.0 * dir, my + 3.5)], 1.5, accent);
     }
-    ui.label(ui.at(r, pad, r.w - 2.0 * pad, r.y + 92.0, 18.0), &tr("Original model files are never modified in place — ModelDive always writes a clean copy."), 10.5, Font::Regular, t.muted);
+    ui.label(ui.at(r, pad, r.w - 2.0 * pad, r.y + 92.0, 18.0), &tr("The file you opened is never changed: a copy is written."), 10.5, Font::Regular, t.muted);
 }
 
 /// Live merge topology diagram for Linear / SLERP / Task Arithmetic / TIES / DARE.
@@ -1956,7 +1994,7 @@ pub(super) fn draw_merge_diagram(ui: &mut Ui, r: Rect, method: &str, slerp_t: f3
     ui.canvas.line(ax, mb.y + mb.h * 0.5, mx0, mid_r.y + mid_r.h * 0.58, 1.4, accent.with_alpha(0.8));
     ui.canvas.line(mx1, mid_r.y + mid_r.h * 0.5, ox, out.y + out.h * 0.5, 1.6, accent);
 
-    ui.label(ui.at(r, pad, r.w - 2.0 * pad, r.y + 124.0, 18.0), &tr("Tip: SLERP preserves weight norms well for 2-model blends; TIES/DARE excel for 3+ task models."), 10.5, Font::Regular, t.muted);
+    ui.label(ui.at(r, pad, r.w - 2.0 * pad, r.y + 124.0, 18.0), &tr("For two models start with SLERP. For three or more, TIES and DARE keep them from cancelling each other."), 10.5, Font::Regular, t.muted);
 }
 
 /// Live LoRA matrix equation diagram (Merge / Extract / Resize).
@@ -1971,9 +2009,9 @@ pub(super) fn draw_lora_diagram(ui: &mut Ui, r: Rect, mode: usize, rank: i64, ac
     let b2 = ui.at(r, pad + bw + 28.0, bw, r.y + 24.0, 62.0);
     let b3 = ui.at(r, pad + 2.0 * (bw + 28.0), bw, r.y + 24.0, 62.0);
     let (t1, s1, op_sym, t2, s2, t3, s3) = match mode {
-        0 => (tr("Base W"), "d × d", "+", tr("LoRA B·A"), "low-rank", tr("Merged W'"), "zero overhead"),
-        1 => (tr("Fine-tuned"), "W_ft", "−", tr("Base W"), "SVD rank", tr("LoRA A, B"), "PEFT adapter"),
-        _ => (tr("Adapter"), "rank r₁", "→", tr("SVD Trim"), "exact top-k", tr("Resized"), "new rank"),
+        0 => (tr("Model"), "d × d", "+", tr("Changes"), "B × A", tr("Merged"), "d × d"),
+        1 => (tr("Fine-tuned"), "W_ft", "−", tr("Model"), "d × d", tr("LoRA A, B"), "PEFT adapter"),
+        _ => (tr("Adapter"), "rank r₁", "→", tr("Keep the strongest"), "rank r₂", tr("Resized"), "new rank"),
     };
     let s3_dyn = if mode > 0 { format!("r = {rank}") } else { s3.to_string() };
     for (box_r, title, sub, hi) in [(b1, t1, s1.to_string(), false), (b2, t2, s2.to_string(), true), (b3, t3, s3_dyn, true)] {
@@ -1989,9 +2027,9 @@ pub(super) fn draw_lora_diagram(ui: &mut Ui, r: Rect, mode: usize, rank: i64, ac
     ui.label_center(mid2, eq_sym, 15.0, Font::Bold, accent);
 
     let footer_note = if mode == 0 {
-        tr("Writes a standalone merged safetensors model with the LoRA adapter baked in.")
+        tr("Writes one model with the changes added.")
     } else {
-        tr("Writes standard Hugging Face PEFT adapter_model.safetensors + adapter_config.json.")
+        tr("Writes an adapter other programs can load too (PEFT).")
     };
     ui.label(ui.at(r, pad, r.w - 2.0 * pad, r.y + 110.0, 18.0), &footer_note, 10.5, Font::Regular, t.muted);
 }

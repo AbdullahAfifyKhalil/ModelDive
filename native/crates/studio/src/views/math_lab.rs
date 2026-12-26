@@ -230,7 +230,7 @@ impl MathView {
         let w = pack.walk.as_ref();
         ui.label(Rect::new(b.x, y, b.w, 18.0), &tr("The norm's ε"), 13.0, Font::Bold, t.ink);
         y += 26.0;
-        let eshow = format!("1e{:.1}", self.lab.log_eps);
+        let eshow = super::small(10f64.powf(self.lab.log_eps as f64));
         slider(ui, "lab-eps", Rect::new(b.x, y, b.w, 20.0), "ε", &mut self.lab.log_eps, -12.0, 1.0, &eshow);
         y += 28.0;
         // The block's own norm rerun with the new ε (exact for LayerNorm and RMSNorm, γ and β kept).
@@ -251,8 +251,7 @@ impl MathView {
             let bx = math_tex::formula(ui, &math_tex::parse(&tex), Rect::new(b.x, y, b.w, 40.0), 14.0, &st, 1.0, &mut hits);
             y += bx.a + bx.d + 8.0;
             let dmax = new_row.iter().zip(&nrm.row).map(|(a, b)| (a - b).abs()).fold(0f32, f32::max);
-            mono(ui, Rect::new(b.x, y, b.w, 16.0), &trf("ε {} (model {}) · first value {} → {} · max |Δ| {}", &[&math::num(eps), &math::num(bn.eps as f64), &format!("{:+.4}", nrm.row[0]), &format!("{:+.4}", new_row[0]), &format!("{dmax:.2e}")]), t.ink2);
-            y += 18.0;
+            y += ui.paragraph(Rect::new(b.x, y, b.w, 34.0), &trf("The model uses ε = {}. With yours the largest value moves by {}: the first row is the model's, the second is yours.", &[&super::small(bn.eps as f64), &super::small(dmax as f64)]), 11.0, Font::Regular, t.ink2) + 6.0;
             let k = new_row.len().min(64);
             let sc = nrm.row.iter().take(k).chain(new_row.iter().take(k)).fold(1e-6f32, |a, v| a.max(v.abs()));
             let cw = b.w / k.max(1) as f32;
@@ -268,7 +267,7 @@ impl MathView {
         y += 26.0;
         let d = pack.h_final.len().max(1);
         let ushow = format!("{}", self.lab.unit as usize);
-        slider(ui, "lab-unit", Rect::new(b.x, y, b.w, 20.0), &tr("Direction e_i"), &mut self.lab.unit, 0.0, (d - 1) as f32, &ushow);
+        slider(ui, "lab-unit", Rect::new(b.x, y, b.w, 20.0), &tr("Which number of the state"), &mut self.lab.unit, 0.0, (d - 1) as f32, &ushow);
         y += 28.0;
         let nshow = format!("{:+.1}", self.lab.nudge);
         slider(ui, "lab-nudge", Rect::new(b.x, y, b.w, 20.0), "α", &mut self.lab.nudge, -8.0, 8.0, &nshow);
@@ -297,14 +296,18 @@ impl MathView {
             let mut hits = Vec::new();
             let bx = math_tex::formula(ui, &math_tex::parse(&tex), Rect::new(b.x, y, b.w, 30.0), 14.0, &st, 1.0, &mut hits);
             y += bx.a + bx.d + 8.0;
-            mono(ui, Rect::new(b.x, y, b.w, 16.0), &format!("‖Δh‖ {:.3} at L{} → {:.3} at the end · KL {:.4}", s.delta_at, s.layer, s.delta_last, s.kl), t.ink2);
-            y += 22.0;
+            if s.alpha == 0.0 {
+                y += ui.paragraph(Rect::new(b.x, y, b.w, 34.0), &tr("Move α away from 0 to push the state and see which next words gain or lose."), 11.5, Font::Regular, t.muted) + 6.0;
+            } else {
+            y += ui.paragraph(Rect::new(b.x, y, b.w, 34.0), &trf("The push has size {} at layer {} and {} at the end; the chances move by {} nats (KL).", &[&format!("{:.2}", s.delta_at), &s.layer, &format!("{:.2}", s.delta_last), &format!("{:.4}", s.kl)]), 11.0, Font::Regular, t.ink2) + 6.0;
             ui.label(Rect::new(b.x, y, b.w, 16.0), &tr("Old → new next-token probabilities"), 11.0, Font::Medium, t.muted);
             y += 20.0;
             for (tok, p0, p1) in s.moved.iter().take(6) {
-                let name = pack.names.iter().find(|(i, _)| i == tok).map(|(_, n)| n.clone()).unwrap_or_else(|| format!("#{tok}"));
+                let name = pack.names.iter().find(|(i, _)| i == tok).map(|(_, n)| n.clone()).unwrap_or_else(|| ctx.model.as_mut().and_then(|m| m.engine()).map(|e| e.tokenizer.decode(&[*tok as u32], false)).unwrap_or_else(|| format!("#{tok}")));
+                let name = if name == " " { "␣".to_string() } else { name };
                 mono(ui, Rect::new(b.x, y, b.w, 16.0), &format!("{:<12} {:.4} → {:.4}", name.replace('\n', "⏎"), p0, p1), if p1 > p0 { t.good } else { t.critical });
                 y += 18.0;
+            }
             }
         }
         if let Some(wk) = w {
@@ -316,7 +319,7 @@ impl MathView {
                     if y > b.bottom() - 16.0 {
                         break;
                     }
-                    mono(ui, Rect::new(b.x, y, b.w, 16.0), &format!("{q}: output rel. change {rel:.2e}, max |ΔW_Q| {dw:.2e}"), t.ink2);
+                    ui.label(Rect::new(b.x, y, b.w, 16.0), &trf("{}: this layer's answer moves by {}%, one weight by at most {}", &[&crate::lang::tr_dyn(q), &format!("{:.2}", rel * 100.0), &super::small(*dw as f64)]), 11.0, Font::Regular, t.ink2);
                     y += 18.0;
                 }
             }

@@ -282,6 +282,20 @@ impl View for Encode {
         let lens: Vec<String> = o.lens.iter().map(|(t, p)| format!("{t} {:.0}%", p * 100.0)).collect();
         format!("Encode view, tab {}. Input \"{}\" ({} tokens). Results: {}. Focus token {} guess by layer: {}.", TABS[o.tab], self.input, o.pieces.len(), rows.join("; "), o.pieces.get(o.focus).cloned().unwrap_or_default(), lens.join(" → "))
     }
+    fn data(&self, _ctx: &Ctx) -> Json {
+        use modeldive_core::obj;
+        let Some(o) = &self.out else { return Json::Null };
+        let n = o.sentences.len();
+        let nums = |v: &[f32]| Json::Array(v.iter().map(|x| Json::from(f64::from(*x))).collect());
+        obj! {
+            "task" => TABS[o.tab], "input" => self.input.clone(), "seconds" => o.seconds, "pieces" => Json::Array(o.pieces.iter().map(|p| Json::from(p.clone())).collect()),
+            "results" => Json::Array(o.rows.iter().map(|(t, v, note)| obj! { "text" => t.clone(), "value" => f64::from(*v), "note" => note.clone() }).collect()),
+            "guess_by_layer" => Json::Array(o.lens.iter().enumerate().map(|(l, (t, p))| obj! { "layer" => l, "guess" => t.clone(), "chance" => f64::from(*p) }).collect()),
+            "likeness_to_the_final_vector" => nums(&o.pooled),
+            "sentences" => Json::Array(o.sentences.iter().map(|s| Json::from(s.clone())).collect()),
+            "likeness" => Json::Array(if n > 0 { o.sims.chunks(n).map(nums).collect() } else { Vec::new() })
+        }
+    }
     fn act(&mut self, _ctx: &mut Ctx, action: &str, args: &Json) -> Option<String> {
         match action {
             "run" => {
@@ -359,6 +373,7 @@ impl View for Encode {
         let bar = crate::components::header::ask_chip(ui, bar);
         let ow = crate::components::open_in_width(ui);
         let (open_r, bar) = ui.trail(bar, ow);
+        let (_, bar) = ui.trail(bar, 8.0);
         let target = |run: bool| {
             let t = crate::workspace::Target::new().prompt(&self.input);
             let t = match ctx.ws.layer {

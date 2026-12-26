@@ -113,7 +113,8 @@ fn numbers_in(line: &str) -> Option<Vec<f32>> {
 }
 
 /// Rows of `width` numbers from a CSV file or typed text (a header line is skipped).
-fn read_rows(input: &str, width: usize) -> Vec<Vec<f32>> {
+/// A header that names the network's columns picks them out of a wider table.
+fn read_rows(net: &Network, input: &str, width: usize) -> Vec<Vec<f32>> {
     let text = input.trim();
     let path = std::path::Path::new(text);
     let body = if !text.is_empty() && path.is_file() {
@@ -125,6 +126,13 @@ fn read_rows(input: &str, width: usize) -> Vec<Vec<f32>> {
     } else {
         text.to_string()
     };
+    if body.contains('\n') && net.feature_names.len() == width {
+        if let Ok(t) = crate::catalog::runners::table_rows(net, &body) {
+            if t.rows.first().is_some_and(|r| r.len() == width) {
+                return t.rows;
+            }
+        }
+    }
     let mut rows = Vec::new();
     for line in body.lines().take(100_000) {
         let Some(v) = numbers_in(line) else { continue };
@@ -268,10 +276,10 @@ impl MlState {
     }
 
     /// Take the rows from the input (file or typed) and the row from the workspace.
-    fn sync_rows(&mut self, input: &str, ws: &mut crate::workspace::Workspace) {
+    fn sync_rows(&mut self, net: &Network, input: &str, ws: &mut crate::workspace::Workspace) {
         if self.source != input || self.rows.is_empty() && self.values.is_empty() {
             self.source = input.to_string();
-            self.rows = read_rows(input, self.features);
+            self.rows = read_rows(net, input, self.features);
             self.row = ws.row.unwrap_or(0).min(self.rows.len().saturating_sub(1));
             self.load_row();
         } else if let Some(r) = ws.row.filter(|&r| r != self.row && r < self.rows.len()) {
@@ -488,7 +496,7 @@ impl LiveNet {
             let g: Vec<f32> = ctx.model.as_ref().map(|m| m.source.extras()).and_then(|e| e.get("feature_gain").and_then(|g| g.as_array()).map(|a| a.iter().filter_map(|v| v.as_f64()).map(|v| v as f32).collect())).unwrap_or_default();
             self.ml.gain = Some(g);
         }
-        self.ml.sync_rows(&self.input.clone(), &mut ctx.ws);
+        self.ml.sync_rows(net, &self.input.clone(), &mut ctx.ws);
         self.ml.evaluate(net);
         if !self.ml.replayed && std::env::var_os("MODELDIVE_AUTOSTART").is_some() {
             // Snapshots show the finished replay.
@@ -713,7 +721,8 @@ impl LiveNet {
             let maxv = scores.iter().map(|v| v.abs()).fold(1e-9f32, f32::max);
             for (k, &v) in scores.iter().take(n).enumerate() {
                 let y = area.y + k as f32 * rh;
-                ui.label(Rect::new(area.x, y, 60.0, rh), &format!("#{k}"), 9.0, Font::Mono, c(MUTED));
+                let name = net.labels.get(k).cloned().unwrap_or_else(|| format!("#{k}"));
+                ui.label(Rect::new(area.x, y, 58.0, rh), &name, 9.0, Font::Mono, c(MUTED));
                 let w = (area.w - 120.0).max(0.0) * if probs { v } else { v.abs() / maxv };
                 ui.canvas.fill_rect(Rect::new(area.x + 60.0, y + 2.0, w.max(0.0), (rh - 4.0).max(2.0)), c(CLASS_COLORS[k % CLASS_COLORS.len()]));
                 ui.label(Rect::new(area.right() - 56.0, y, 56.0, rh), &fmt_value(v), 9.0, Font::Mono, c(INK));

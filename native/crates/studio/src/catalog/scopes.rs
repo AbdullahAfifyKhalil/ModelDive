@@ -75,7 +75,7 @@ pub fn list_string(s: &[Scope]) -> String {
     s.iter().map(|x| x.name()).collect::<Vec<_>>().join(",")
 }
 
-const MODIFY_PREFIXES: [&str; 6] = ["model.", "workspace.", "settings.", "views.", "history.", "results."];
+const MODIFY_PREFIXES: [&str; 7] = ["model.", "models.", "workspace.", "settings.", "views.", "history.", "results."];
 
 /// The base scope of a capability.
 pub fn base(c: &Capability) -> Scope {
@@ -100,6 +100,37 @@ pub const ADMIN_SETTINGS_KEYS: &[&str] = &["api_enabled", "api_port", "api_open_
 pub const ADMIN_ACTIONS: &[&str] =
     &["view.serve.keyless", "view.serve.switch", "view.serve.show_token", "view.settings.keyless", "view.settings.server", "view.settings.reset", "view.headset.switch", "view.headset.revoke"];
 
+/// Actions that delete or change what the user made, or start long training, with the scope each
+/// needs besides its usual ones (the training and import actions leave files behind). The
+/// assistant asks before every one of them. `view.headset.rooms` does so only for some
+/// operations: `destructive_for`.
+pub const DESTRUCTIVE: &[(&str, Scope)] = &[
+    ("view.annotations.remove", Scope::Modify),
+    ("view.annotations.edit", Scope::Modify),
+    ("view.algorithms.add", Scope::Files),
+    ("view.algorithms.import", Scope::Files),
+    ("view.design.custom_block", Scope::Files),
+    ("view.train.start", Scope::Files),
+    ("view.train.ft_start", Scope::Files),
+    ("view.features.train_sae", Scope::Files),
+    ("view.circuits.train_lens", Scope::Files),
+];
+
+pub fn destructive(name: &str) -> bool {
+    DESTRUCTIVE.iter().any(|(n, _)| *n == name)
+}
+
+/// `destructive`, and the saved rooms' operations that delete or replace one.
+pub fn destructive_for(name: &str, args: &Json) -> bool {
+    destructive(name) || name == "view.headset.rooms" && args.get("op").and_then(Json::as_str).is_some_and(|o| matches!(o, "delete" | "rename" | "undo" | "import"))
+}
+
+/// Does this call reach the network, although the capability as a whole does not? Every protein
+/// but the built-in example comes from the AlphaFold database.
+pub fn fetches(name: &str, args: &Json) -> bool {
+    name == "view.bioinformatics.show" && args.get("name").and_then(Json::as_str).is_some_and(|n| n != "example")
+}
+
 /// Does a URI / path string reach out to a remote host (Hub, Kaggle, HTTP(S))?
 pub fn is_remote_uri(s: &str) -> bool {
     let lower = s.trim().to_ascii_lowercase();
@@ -121,6 +152,11 @@ pub fn required(c: &Capability) -> Vec<Scope> {
     }
     if ADMIN_ACTIONS.contains(&c.name.as_str()) {
         v.push(Scope::Admin);
+    }
+    if let Some((_, s)) = DESTRUCTIVE.iter().find(|(n, _)| *n == c.name) {
+        if !v.contains(s) {
+            v.push(*s);
+        }
     }
     v
 }
@@ -165,6 +201,7 @@ pub fn required_for(c: &Capability, args: &Json) -> Vec<Scope> {
             }
         }
         _ if exports_room(&c.name, args) => add(Scope::Files),
+        _ if fetches(&c.name, args) => add(Scope::Network),
         "settings.set" if args.get("key").and_then(Json::as_str).is_some_and(|k| ADMIN_SETTINGS_KEYS.contains(&k)) => {
             add(Scope::Admin);
         }
@@ -211,6 +248,35 @@ mod tests {
         assert_eq!(parse_list("all").unwrap_or_default().len(), 6);
         assert!(parse_list("read,root").is_err());
         assert_eq!(list_string(&[Scope::Read, Scope::Files]), "read,files");
+    }
+
+    #[test]
+    fn destructive_actions_exist_and_need_their_scope() {
+        let caps = crate::catalog::standard();
+        let cap = |n: &str| caps.iter().find(|c| c.name == n).unwrap_or_else(|| panic!("no capability {n}"));
+        for (n, s) in DESTRUCTIVE {
+            assert!(required(cap(n)).contains(s) && !cap(n).read_only, "{n}");
+            assert!(crate::assistant::needs_yes(cap(n)), "the assistant asks before {n}");
+        }
+        let rooms = cap("view.headset.rooms");
+        for (op, asks) in [("delete", true), ("undo", true), ("rename", true), ("import", true), ("export", true), ("list", false)] {
+            assert_eq!(crate::assistant::needs_yes_for(rooms, &modeldive_core::obj! { "op" => op }), asks, "{op}");
+        }
+    }
+
+    #[test]
+    fn what_reaches_the_network_needs_the_scope() {
+        let caps = crate::catalog::standard();
+        let cap = |n: &str| caps.iter().find(|c| c.name == n).unwrap_or_else(|| panic!("no capability {n}"));
+        for n in ["models.start", "models.use", "models.download", "view.bioinformatics.alphafold", "view.bioinformatics.uniprot", "view.bioinformatics.pdb", "view.agent_lab.ab_run", "view.benchmark.start"] {
+            assert!(required(cap(n)).contains(&Scope::Network), "{n}");
+        }
+        for n in ["models.start", "models.use", "models.download"] {
+            assert_eq!(base(cap(n)), Scope::Modify, "{n}");
+        }
+        let show = cap("view.bioinformatics.show");
+        assert!(required_for(show, &modeldive_core::obj! { "name" => "p53" }).contains(&Scope::Network));
+        assert!(!required_for(show, &modeldive_core::obj! { "name" => "example" }).contains(&Scope::Network));
     }
 
     /// Reads the sources: every place that writes a setting `ADMIN_SETTINGS_KEYS` guards (or the

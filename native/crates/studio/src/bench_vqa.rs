@@ -16,7 +16,7 @@ use crate::bench::{now_string, Metric, Run, Sample};
 use crate::jobs::Progress;
 use crate::lang::{tr, trf};
 
-pub const SUITES: &[&str] = &["VQAv2", "TextVQA", "DocVQA"];
+pub const SUITES: &[&str] = &["Practice pictures", "VQAv2", "TextVQA", "DocVQA"];
 /// The prompt suffix LLaVA-style evaluations use for short answers.
 pub const SHORT: &str = "Answer the question using a single word or phrase.";
 const MAX_NEW: usize = 16;
@@ -204,6 +204,11 @@ fn bundled(n: usize) -> Vec<Question> {
 }
 
 fn questions(suite: &str, n: usize, p: &Progress) -> Result<(Vec<Question>, bool, String), String> {
+    if suite == "Practice pictures" {
+        let q = bundled(n);
+        let note = format!("n={} drawn squares, colour and count", q.len());
+        return Ok((q, true, note));
+    }
     let (dataset, config, split) = source(suite);
     let fallback = |why: String| (bundled(n), false, trf("not a real score: bundled generated pictures ({})", &[&why]));
     let rows = match rows(suite, n, p) {

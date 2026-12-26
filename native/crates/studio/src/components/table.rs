@@ -107,6 +107,10 @@ impl Table {
         if self.sort.is_some_and(|(c, _)| c >= cols.len()) {
             self.sort = None;
         }
+        // Headings stand over their numbers from the first frame, also for a table made anew each time.
+        if self.right.is_empty() && rows > 0 {
+            self.right = (0..cols.len()).map(|c| matches!(cell(0, c), Value::Num(..))).collect();
+        }
         // Column edges, in reading order (mirrored in right-to-left languages).
         let spans: Vec<(f32, f32)> = {
             let mut acc = 0.0;

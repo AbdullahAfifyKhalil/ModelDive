@@ -18,7 +18,7 @@ fn nums(j: Option<&Json>) -> Vec<f64> {
 
 pub fn short(x: f64) -> String {
     if !x.is_finite() {
-        return "—".into();
+        return "-".into();
     }
     let a = x.abs();
     if a >= 1e6 {
@@ -34,78 +34,74 @@ pub fn short(x: f64) -> String {
     }
 }
 
-/// The profile tab: cards, a column table and the correlation heat map; the whole-file profile
-/// (streamed) beside the in-memory one while it forms.
-pub fn profile_tab(ui: &mut Ui, r: Rect, p: &Json, whole: Option<&(Json, bool, f32)>) {
+/// Every column in one row: what it holds, how much is empty, its middle and range, and its shape
+/// (a small histogram, or its commonest words). Returns the height.
+pub fn columns_table(ui: &mut Ui, r: Rect, cols: &[Json]) -> f32 {
     let t = ui.theme.clone();
-    let mut cards: Vec<(String, String)> = vec![
-        (tr("Rows"), short(f(p, "rows"))),
-        (tr("Columns"), short(f(p, "columns"))),
-        (tr("Missing cells"), short(f(p, "missing_cells"))),
-        (tr("Duplicate rows"), short(f(p, "duplicate_rows"))),
-    ];
-    if let Some(im) = p.get("imbalance").filter(|x| !x.is_null()) {
-        cards.push((trf("Class balance ({})", &[&im.get("column").and_then(Json::as_str).unwrap_or("")]), format!("{} · {}×", short(f(im, "classes")), short(f(im, "ratio")))));
+    let heads = [tr("Column"), tr("Holds"), tr("Empty"), tr("Distinct"), tr("Middle"), tr("From, to"), tr("Shape")];
+    let shares = if r.w >= 560.0 { [0.21, 0.11, 0.1, 0.11, 0.1, 0.17, 0.2] } else { [0.26, 0.14, 0.12, 0.0, 0.13, 0.0, 0.35] };
+    let mut x = 0.0;
+    let xs: Vec<f32> = shares.iter().map(|s| { let a = x; x += s * r.w; a }).collect();
+    let at = |ui: &Ui, k: usize, y: f32, h: f32| ui.at(r, xs[k], (shares[k] * r.w - 8.0).max(0.0), y, h);
+    for (i, h) in heads.iter().enumerate().filter(|x| shares[x.0] > 0.0) {
+        let c = at(ui, i, r.y, 18.0);
+        ui.label(c, h, 11.5, Font::Medium, t.muted);
     }
-    if let Some((w, done, k)) = whole {
-        let rows = short(f(w, "rows"));
-        cards.push((if *done { tr("Whole file (streamed)") } else { trf("Whole file, {}% read", &[&((k * 100.0).round() as i64)]) }, trf("{} rows · {} duplicates", &[&rows, &short(f(w, "duplicate_rows"))])));
-    }
-    let (top, rest) = r.take_top(64.0);
-    let cw = (top.w - 8.0 * (cards.len() as f32 - 1.0)) / cards.len() as f32;
-    for (i, (l, v)) in cards.iter().enumerate() {
-        let c = Rect::new(top.x + i as f32 * (cw + 8.0), top.y, cw, 56.0);
-        ui.card(c);
-        ui.label(Rect::new(c.x + 10.0, c.y + 8.0, c.w - 20.0, 14.0), l, 11.0, Font::Regular, t.muted);
-        ui.label(Rect::new(c.x + 10.0, c.y + 25.0, c.w - 20.0, 22.0), v, 17.0, Font::Medium, t.ink);
-    }
-    if let Some((_, false, k)) = whole {
-        ui.progress(Rect::new(top.x, top.y + 59.0, top.w, 3.0), *k);
-    }
-    let (table, heat) = rest.pad(0.0, 6.0, 0.0, 0.0).take_left(rest.w * 0.62);
-    // Column table.
-    let cols = p.get("column_profiles").and_then(Json::as_array).unwrap_or(&[]);
-    let heads = [tr("Column"), tr("Type"), tr("Missing"), tr("Distinct"), tr("Mean"), tr("Median"), tr("Min – max"), tr("Distribution")];
-    let shares = [0.17, 0.1, 0.1, 0.1, 0.1, 0.1, 0.15, 0.18];
-    let row_h = 30.0;
-    let mut x = table.x;
-    let xs: Vec<f32> = shares.iter().map(|s| { let a = x; x += s * table.w; a }).collect();
-    for (i, h) in heads.iter().enumerate() {
-        ui.label(Rect::new(xs[i] + 4.0, table.y, shares[i] * table.w - 8.0, 20.0), h, 11.0, Font::Medium, t.muted);
-    }
-    ui.divider_h(table.x, table.right(), table.y + 22.0);
-    let max_rows = ((table.h - 26.0) / row_h).floor().max(0.0) as usize;
-    for (k, c) in cols.iter().take(max_rows).enumerate() {
-        let y = table.y + 26.0 + k as f32 * row_h;
+    ui.divider_h(r.x, r.right(), r.y + 22.0);
+    let mut y = r.y + 26.0;
+    for c in cols {
         let n = c.get("numeric").filter(|x| !x.is_null());
-        let txt = |i: usize, s: &str, ui: &mut Ui, mono: bool| ui.label(Rect::new(xs[i] + 4.0, y + 6.0, shares[i] * table.w - 8.0, 18.0), s, 12.0, if mono { Font::Mono } else { Font::Regular }, t.ink);
-        txt(0, c.get("name").and_then(Json::as_str).unwrap_or(""), ui, false);
-        let kind = c.get("type").and_then(Json::as_str).unwrap_or("");
-        ui.label(Rect::new(xs[1] + 4.0, y + 6.0, shares[1] * table.w - 8.0, 18.0), &crate::lang::tr_dyn(kind), 11.5, Font::Regular, t.muted);
-        let miss = f(c, "missing_percent");
-        let mc = if miss > 20.0 { t.critical } else if miss > 0.0 { t.warning } else { t.muted };
-        ui.label(Rect::new(xs[2] + 4.0, y + 6.0, shares[2] * table.w - 8.0, 18.0), &format!("{:.1}%", miss), 12.0, Font::Mono, mc);
-        txt(3, &short(f(c, "unique")), ui, true);
-        if let Some(n) = n {
-            txt(4, &short(f(n, "mean")), ui, true);
-            txt(5, &short(f(n, "median")), ui, true);
-            txt(6, &format!("{} – {}", short(f(n, "min")), short(f(n, "max"))), ui, true);
-            let counts: Vec<f32> = nums(n.at(&["histogram", "counts"])).iter().map(|&v| v as f32).collect();
-            let hr = Rect::new(xs[7] + 4.0, y + 3.0, shares[7] * table.w - 8.0, row_h - 6.0);
-            spark(ui, hr, &counts, t.series);
-        } else if let Some(top) = c.get("top").and_then(Json::as_array) {
-            let s: Vec<String> = top.iter().take(3).map(|v| format!("{} ({})", v.get("value").and_then(Json::as_str).unwrap_or(""), v.get("count").and_then(Json::as_i64).unwrap_or(0))).collect();
-            ui.label(Rect::new(xs[4] + 4.0, y + 6.0, (shares[4] + shares[5] + shares[6] + shares[7]) * table.w - 8.0, 18.0), &s.join(" · "), 11.5, Font::Regular, t.muted);
+        let put = |ui: &mut Ui, k: usize, s: &str, font: Font, col: Color| {
+            if shares[k] > 0.0 {
+                let c = at(ui, k, y, 30.0);
+                ui.label(c, s, 12.5, font, col);
+            }
+        };
+        let name = c.get("name").and_then(Json::as_str).unwrap_or("");
+        put(ui, 0, name, Font::Medium, t.ink);
+        let tip = at(ui, 0, y, 30.0);
+        if ui.text_width(name, 12.5, Font::Medium) > tip.w {
+            ui.tooltip(tip, name);
         }
+        put(ui, 1, &kind_word(c.get("type").and_then(Json::as_str).unwrap_or("")), Font::Regular, t.ink2);
+        let miss = f(c, "missing_percent");
+        put(ui, 2, &if miss > 0.0 { super::depth_parts::pct(miss / 100.0) } else { crate::lang::digits("0") }, Font::Mono, if miss > 0.0 { t.warning } else { t.muted });
+        put(ui, 3, &crate::lang::quantity(&short(f(c, "unique"))), Font::Mono, t.ink2);
+        let shape = at(ui, 6, y + 3.0, 24.0);
+        if let Some(n) = n {
+            put(ui, 4, &crate::lang::quantity(&short(f(n, "median"))), Font::Mono, t.ink);
+            put(ui, 5, &trf("{} to {}", &[&short(f(n, "min")), &short(f(n, "max"))]), Font::Mono, t.ink2);
+            let counts: Vec<f32> = nums(n.at(&["histogram", "counts"])).iter().map(|&v| v as f32).collect();
+            spark(ui, shape, &counts, t.series);
+            if ui.hover(shape) {
+                ui.tooltip(shape, trf("Average {}, spread {}", &[&short(f(n, "mean")), &short(f(n, "std"))]));
+            }
+        } else if let Some(top) = c.get("top").and_then(Json::as_array) {
+            let all: Vec<String> = top.iter().take(6).map(|v| format!("{} ×{}", v.get("value").and_then(Json::as_str).unwrap_or("").trim(), v.get("count").and_then(Json::as_i64).unwrap_or(0))).collect();
+            let wide = ui.at(r, xs[4], r.w - xs[4], y, 30.0);
+            ui.label(wide, &all.join(", "), 12.0, Font::Regular, t.ink2);
+            ui.tooltip(wide, all.join("\n"));
+        }
+        y += 30.0;
     }
-    if cols.len() > max_rows && max_rows > 0 {
-        ui.label(Rect::new(table.x, table.bottom() - 16.0, table.w, 14.0), &trf("{} more columns (see the API's profile action)", &[&(cols.len() - max_rows)]), 11.0, Font::Regular, t.muted);
-    }
-    // Correlations.
-    let heat = heat.pad(14.0, 0.0, 0.0, 0.0);
-    ui.label(Rect::new(heat.x, heat.y, heat.w, 18.0), &tr("Correlation (Pearson)"), 12.0, Font::Medium, t.ink2);
-    if let Some(c) = p.get("correlations") {
-        correlation(ui, Rect::new(heat.x, heat.y + 22.0, heat.w, (heat.h - 22.0).min(heat.w + 40.0)), c);
+    y - r.y
+}
+
+/// What a column holds, in everyday words, from its type's name.
+pub fn kind_word(name: &str) -> String {
+    match name {
+        "integer" | "int" => tr("whole number"),
+        "float" => tr("number"),
+        "boolean" | "bool" => tr("yes or no"),
+        "datetime" => tr("date"),
+        "struct" => tr("fields"),
+        "null" => tr("nothing"),
+        "text" => tr("text"),
+        "list" => tr("list"),
+        "image" => tr("picture"),
+        "audio" => tr("sound"),
+        "mixed" => tr("mixed"),
+        other => crate::lang::tr_dyn(other),
     }
 }
 
@@ -119,6 +115,44 @@ fn spark(ui: &mut Ui, r: Rect, counts: &[f32], c: Color) {
         let h = (v / max) * r.h;
         ui.canvas.fill_rect(Rect::new(r.x + i as f32 * w, r.bottom() - h, (w - 0.6).max(0.6), h), c);
     }
+}
+
+/// Which number columns move together: the strongest pairs first. Returns the height.
+pub fn links(ui: &mut Ui, r: Rect, c: &Json) -> f32 {
+    let t = ui.theme.clone();
+    let mut y = r.y;
+    ui.label(ui.at(r, 0.0, r.w, y, 18.0), &tr("Columns that move together"), 12.5, Font::Bold, t.ink);
+    y += 24.0;
+    let pairs = strongest(c);
+    if pairs.is_empty() {
+        return 24.0 + ui.paragraph(ui.at(r, 0.0, r.w, y, 18.0), &tr("There are not two columns of numbers to compare."), 12.0, Font::Regular, t.muted);
+    }
+    for (a, b, v) in pairs.iter().take(8) {
+        let words = format!("{a} × {b}");
+        let h = ui.paragraph_height(r.w - 50.0, &words, 12.0, Font::Regular);
+        ui.paragraph(ui.at(r, 0.0, r.w - 50.0, y, h), &words, 12.0, Font::Regular, t.ink2);
+        ui.label(ui.at(r, r.w - 44.0, 44.0, y, 18.0), &crate::util::ltr(crate::lang::digits(&format!("{v:.2}"))), 12.0, Font::Mono, t.ink);
+        let line = ui.at(r, 0.0, r.w, y + h + 2.0, 4.0);
+        super::depth_parts::bar(ui, line, v.abs() as f32, if *v < 0.0 { t.palette[1] } else { t.series });
+        y += h + 13.0;
+    }
+    y += ui.paragraph(ui.at(r, 0.0, r.w, y, 18.0), &tr("0 is no link, 1 is a straight line, and below 0 one rises while the other falls."), 11.5, Font::Regular, t.muted);
+    y - r.y
+}
+
+/// The pairs of a correlation matrix, the strongest first.
+pub fn strongest(c: &Json) -> Vec<(String, String, f64)> {
+    let names: Vec<&str> = c.get("columns").and_then(Json::as_array).unwrap_or(&[]).iter().filter_map(Json::as_str).collect();
+    let mut out = Vec::new();
+    for (i, row) in c.get("matrix").and_then(Json::as_array).unwrap_or(&[]).iter().enumerate() {
+        for (j, v) in nums(Some(row)).into_iter().enumerate().skip(i + 1).filter(|x| x.1.is_finite()) {
+            if let (Some(a), Some(b)) = (names.get(i), names.get(j)) {
+                out.push((a.to_string(), b.to_string(), v));
+            }
+        }
+    }
+    out.sort_by(|a, b| b.2.abs().total_cmp(&a.2.abs()));
+    out
 }
 
 fn correlation(ui: &mut Ui, r: Rect, c: &Json) {
@@ -155,7 +189,7 @@ struct Axes {
 impl Axes {
     fn new(ui: &mut Ui, r: Rect, (x0, x1): (f64, f64), (y0, y1): (f64, f64), xlabel: &str, ylabel: &str) -> Axes {
         let t = ui.theme.clone();
-        let plot = r.pad(56.0, 8.0, 12.0, 34.0);
+        let plot = r.pad(56.0, 24.0, 12.0, 34.0);
         let (x0, x1) = if x1 > x0 { (x0, x1) } else { (x0 - 1.0, x0 + 1.0) };
         let (y0, y1) = if y1 > y0 { (y0, y1) } else { (y0 - 1.0, y0 + 1.0) };
         let a = Axes { plot, x0, x1, y0, y1 };
@@ -253,7 +287,7 @@ pub fn chart(ui: &mut Ui, r: Rect, c: &Json) -> Option<Plot> {
                     ui.canvas.fill_rect(Rect::new(xa + 0.5, yt, (xb - xa - 1.0).max(0.8), a.plot.bottom() - yt), t.series_strong);
                 }
             }
-            legend(ui, r, series.iter().map(|s| s.get("name").and_then(Json::as_str).unwrap_or("").to_string()).collect(), &pal);
+            legend(ui, r, &tr("Count"), series.iter().map(|s| s.get("name").and_then(Json::as_str).unwrap_or("").to_string()).collect(), &pal);
             plot = Some(Plot::of(&a, &s("x"), None));
         }
         "box" | "violin" => {
@@ -300,9 +334,12 @@ pub fn chart(ui: &mut Ui, r: Rect, c: &Json) -> Option<Plot> {
             let xs = nums(c.get("xs"));
             let ys = nums(c.get("ys"));
             let colors: Vec<String> = c.get("color").and_then(Json::as_array).unwrap_or(&[]).iter().map(|x| x.as_str().unwrap_or("").to_string()).collect();
-            let mut keys: Vec<String> = colors.clone();
-            keys.sort();
-            keys.dedup();
+            // The commonest first, as in the histogram, so a class keeps its colour.
+            let mut count: std::collections::HashMap<&String, usize> = std::collections::HashMap::new();
+            colors.iter().for_each(|c| *count.entry(c).or_default() += 1);
+            let mut order: Vec<(&String, usize)> = count.into_iter().collect();
+            order.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(b.0)));
+            let keys: Vec<String> = order.into_iter().map(|x| x.0.clone()).collect();
             let a = Axes::new(ui, r, pad(range(&xs)), pad(range(&ys)), &s("x"), &s("y"));
             let sel: Vec<bool> = c.get("sel").and_then(Json::as_array).map(|v| v.iter().map(|b| b.as_bool().unwrap_or(false)).collect()).unwrap_or_default();
             for (i, (&x, &y)) in xs.iter().zip(&ys).enumerate() {
@@ -324,7 +361,7 @@ pub fn chart(ui: &mut Ui, r: Rect, c: &Json) -> Option<Plot> {
                 ui.canvas.line(a.x(x0), a.y(ia + ib * x0).clamp(a.plot.y, a.plot.bottom()), a.x(x1), a.y(ia + ib * x1).clamp(a.plot.y, a.plot.bottom()), 1.2, t.ink2.with_alpha(0.6));
             }
             ui.label_right(Rect::new(a.plot.x, a.plot.y, a.plot.w - 4.0, 14.0), &format!("r = {}", short(f(c, "pearson"))), 11.0, Font::Medium, t.ink2);
-            legend(ui, r, keys, &pal);
+            legend(ui, r, &s("y"), keys, &pal);
         }
         "pair" => {
             let cols = c.get("columns").and_then(Json::as_array).unwrap_or(&[]);
@@ -402,7 +439,7 @@ pub fn chart(ui: &mut Ui, r: Rect, c: &Json) -> Option<Plot> {
                 }
                 ui.canvas.polyline(&pts, 1.5, if series.len() == 1 { t.series } else { pal[k % 8] });
             }
-            legend(ui, r, series.iter().map(|s| s.get("name").and_then(Json::as_str).unwrap_or("").to_string()).collect(), &pal);
+            legend(ui, r, &tr("Share of rows ≤ x"), series.iter().map(|s| s.get("name").and_then(Json::as_str).unwrap_or("").to_string()).collect(), &pal);
         }
         "qq" => {
             let q = nums(c.get("theoretical"));
@@ -459,9 +496,9 @@ pub fn chart(ui: &mut Ui, r: Rect, c: &Json) -> Option<Plot> {
                 let x = a.x0 + ((ui.input.mouse.0 - a.plot.x) / a.plot.w) as f64 * (a.x1 - a.x0);
                 let i = grid.partition_point(|g| *g < x).min(grid.len().saturating_sub(1));
                 ui.canvas.line(ui.input.mouse.0, a.plot.y, ui.input.mouse.0, a.plot.bottom(), 1.0, t.axis);
-                ui.tip_here(format!("{}: {}", short(x), curves.first().and_then(|c| c.get(i)).map_or("—".into(), |d| short(*d))));
+                ui.tip_here(format!("{}: {}", short(x), curves.first().and_then(|c| c.get(i)).map_or("?".into(), |d| short(*d))));
             }
-            legend(ui, r, series.iter().map(|s| s.get("name").and_then(Json::as_str).unwrap_or("").to_string()).collect(), &pal);
+            legend(ui, r, &tr("Density"), series.iter().map(|s| s.get("name").and_then(Json::as_str).unwrap_or("").to_string()).collect(), &pal);
             plot = Some(Plot::of(&a, &s("x"), None));
         }
         "parallel" => {
@@ -507,7 +544,7 @@ pub fn chart(ui: &mut Ui, r: Rect, c: &Json) -> Option<Plot> {
                 ui.label_center(Rect::new(ax[i] - 50.0, area.bottom() + 4.0, 100.0, 12.0), &short(f(a, "lo")), 10.0, Font::Regular, t.muted);
                 pa.push((ax[i], name.to_string(), f(a, "lo"), f(a, "hi")));
             }
-            legend(ui, Rect::new(r.x, r.bottom() - 22.0, r.w, 20.0), keys, &pal);
+            legend(ui, Rect::new(r.x, r.bottom() - 16.0, r.w, 20.0), "", keys, &pal);
             plot = Some(Plot { rect: area, x: (0.0, 1.0), y: (0.0, 1.0), xcol: String::new(), ycol: None, axes: pa });
         }
         "sankey" => {
@@ -594,30 +631,31 @@ pub fn chart(ui: &mut Ui, r: Rect, c: &Json) -> Option<Plot> {
     plot
 }
 
-fn legend(ui: &mut Ui, r: Rect, names: Vec<String>, pal: &[Color; 8]) {
+/// The names of the colours, on the line of the name of the height scale (`beside`).
+fn legend(ui: &mut Ui, r: Rect, beside: &str, names: Vec<String>, pal: &[Color; 8]) {
     if names.len() < 2 {
         return;
     }
-    let items: Vec<(String, Color)> = names.into_iter().take(12).enumerate().map(|(i, n)| (n, pal[i % 8])).collect();
-    crate::components::legend(ui, Rect::new(r.x + 60.0, r.y + 4.0, r.w - 70.0, 20.0), &items);
+    let items: Vec<(String, Color)> = names.into_iter().take(12).enumerate().map(|(i, n)| (if n.trim().is_empty() || n == "null" { tr("empty") } else { n }, pal[i % 8])).collect();
+    let dx = 56.0 + if beside.is_empty() { 0.0 } else { ui.text_width(beside, 10.5, Font::Medium) + 18.0 };
+    // Right to left the name of the scale stands at the right end of the line.
+    let x = if ui.state.rtl { r.x + 12.0 } else { r.x + dx };
+    let w = if ui.state.rtl { r.w - 12.0 - (dx - 44.0) } else { r.w - dx - 12.0 };
+    crate::components::legend(ui, Rect::new(x, r.y - 6.0, w, 20.0), &items);
 }
 
-/// A titled box of monospace text (the first lines that fit).
-pub fn code_box(ui: &mut Ui, r: Rect, title: &str, text: &str) {
+/// Text of a script or file, whole: it scrolls when it is longer than the box.
+pub fn code_box(ui: &mut Ui, b: Rect, text: &str) {
     let t = ui.theme.clone();
-    ui.label(Rect::new(r.x, r.y, r.w, 16.0), title, 12.0, Font::Medium, t.ink2);
-    let b = Rect::new(r.x, r.y + 20.0, r.w, r.h - 20.0);
-    ui.canvas.fill_round_rect(b, 6.0, t.inset);
-    ui.canvas.push_clip(b.inset(6.0));
-    let mut y = b.y + 8.0;
-    for line in text.lines() {
-        if y > b.bottom() - 14.0 {
-            break;
+    ui.canvas.fill_round_rect(b, 8.0, t.inset);
+    ui.scroll(modeldive_ui::id("dtk-code-text"), b.inset(8.0), |ui, a| {
+        let mut y = a.y + 2.0;
+        for line in text.lines() {
+            // Code reads from the left in every language.
+            y += ui.paragraph(Rect::new(a.x + 4.0, y, a.w - 12.0, 16.0), if line.is_empty() { " " } else { line }, 11.0, Font::Mono, t.ink);
         }
-        ui.label(Rect::new(b.x + 10.0, y, b.w - 20.0, 14.0), line, 11.0, Font::Mono, t.ink);
-        y += 15.0;
-    }
-    ui.canvas.pop_clip();
+        y - a.y + 8.0
+    });
 }
 
 /// Words drawn through `tr_dyn` (column types, time-series buckets, reader messages).

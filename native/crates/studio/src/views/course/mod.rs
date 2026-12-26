@@ -10,16 +10,24 @@ mod calc;
 pub mod lessons;
 pub mod maths;
 mod pics_ai;
+mod pics_build;
+mod pics_code;
+mod pics_data;
+mod pics_deep;
+mod pics_llm;
 mod pics_math;
 mod pics_net;
 mod pics_use;
+mod placement;
 pub mod player;
+pub mod practice;
+pub mod projects;
 pub mod speech;
 mod stage;
 #[cfg(test)]
 mod tests;
 
-use lessons::{Lesson, CHAPTERS, COURSE, MATHS};
+use lessons::{Lesson, CHAPTERS, COURSE, LEVELS, MATHS};
 use maths::FOUNDATIONS;
 use player::{Out, Player};
 
@@ -34,12 +42,20 @@ use modeldive_ui::{id, ButtonKind, Cursor, Font, Ui};
 
 pub const SPEEDS: [(&str, f32); 4] = [("0.75×", 0.75), ("1×", 1.0), ("1.25×", 1.25), ("1.5×", 1.5)];
 
-/// Every lesson, the course first, then the maths.
+/// Where lessons are written. The order of these lists and of the lessons in them is the order
+/// within a chapter.
+const BOOKS: [&[Lesson]; 7] = [COURSE, pics_data::LESSONS, pics_deep::LESSONS, pics_llm::LESSONS, pics_build::LESSONS, pics_code::LESSONS, FOUNDATIONS];
+
+/// Every lesson in the order of the road (`LEVELS`), the maths last.
 pub fn all() -> impl Iterator<Item = &'static Lesson> {
-    COURSE.iter().chain(FOUNDATIONS.iter())
+    LEVELS.iter().flat_map(|l| l.1).flat_map(|c| BOOKS.iter().flat_map(|b| b.iter()).filter(move |l| l.chapter == *c))
 }
 pub fn find(id: &str) -> Option<&'static Lesson> {
     all().find(|l| l.id == id)
+}
+/// The chapters in the order of the road.
+fn road() -> impl Iterator<Item = (usize, &'static str)> {
+    LEVELS.iter().flat_map(|l| l.1).map(|c| (*c, CHAPTERS[*c]))
 }
 /// The name a finished lesson has in the settings.
 fn done_id(l: &Lesson) -> String {
@@ -47,6 +63,37 @@ fn done_id(l: &Lesson) -> String {
 }
 fn done(s: &Settings, l: &Lesson) -> bool {
     s.lesson_done(&done_id(l))
+}
+/// What is done and where the reader stopped, after taking in what another screen (the headset)
+/// says about it. Ids that are no lesson are left out.
+/// `project` begins or goes on with one; the step it is at comes along in words.
+pub fn progress(s: &mut Settings, finished: &str, at: Option<&str>, project: &str) -> Json {
+    if let Some(p) = projects::find(project) {
+        projects::begin(s, p, false);
+    }
+    for l in finished.split(',').filter_map(|i| find(i.trim())) {
+        s.mark_lesson_done(&done_id(l));
+    }
+    if let Some((id, step)) = at.and_then(|a| a.split_once(':')) {
+        if let (Some(l), Ok(k)) = (find(id), step.parse::<usize>()) {
+            s.course_at = format!("{}:{}", l.id, k.min(12));
+        }
+    }
+    let ids: Vec<Json> = all().filter(|l| done(s, l)).map(|l| Json::from(l.id)).collect();
+    modeldive_core::obj! { "done" => Json::Array(ids), "at" => s.course_at.as_str(), "projects" => projects::list(s) }
+}
+/// Where a lesson can be tried in the headset: one of its worlds, and what to choose there.
+pub fn world_of(l: &Lesson) -> Option<(&'static str, Option<&'static str>)> {
+    world_for(l.view).map(|w| (w, if w == "Algorithms" { runs(l.id).map(|r| r.1) } else { None }))
+}
+pub(crate) fn world_for(view: &str) -> Option<&'static str> {
+    match view {
+        "Algorithms" => Some("Algorithms"),
+        "Datasets 3-D" | "Datasets" | "Embedding space" => Some("Datasets 3-D"),
+        "Bioinformatics" => Some("Bioinformatics"),
+        "Live" | "Attention" | "Heads" | "Logit lens" | "Routing" | "Patching" | "Steering" | "Circuits" | "Features" | "Architecture map" | "Tokenizer" | "Inspect tokens" => Some("Live"),
+        _ => None,
+    }
 }
 fn after(l: &'static Lesson) -> Option<&'static Lesson> {
     let mut i = all().skip_while(|x| !std::ptr::eq(*x, l));
@@ -59,6 +106,8 @@ thread_local! {
     static PENDING: std::cell::Cell<Option<&'static str>> = const { std::cell::Cell::new(None) };
     /// The lesson another view asked for.
     static WANTED: std::cell::Cell<Option<&'static str>> = const { std::cell::Cell::new(None) };
+    /// Somebody asked for the list of projects.
+    static LIST: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
 /// Open the course at a lesson (from the glossary, the Tutorial…).
@@ -67,8 +116,19 @@ pub fn open(ctx: &mut Ctx, id: &'static str) {
     ctx.open_in("Start here", Default::default());
 }
 
+/// Open the course at its projects.
+fn show_projects(ctx: &mut Ctx) {
+    LIST.with(|l| l.set(true));
+    ctx.open_in("Start here", Default::default());
+}
+/// Views that have nothing to show until a model is open.
+fn needs_model(view: &str) -> bool {
+    all().any(|l| l.view == view && l.model) || ["Overview", "Eval", "Benchmark", "Live", "Attention", "Model card"].contains(&view)
+}
+
 /// Called by the shell each frame: go on to the view of a lesson when its model has loaded.
 pub fn follow(ctx: &mut Ctx) {
+    projects::follow(ctx);
     if PENDING.with(|p| p.get()).is_some() && ctx.opening.is_none() {
         let view = PENDING.with(|p| p.take());
         if let (Some(v), true) = (view, ctx.model.is_some()) {
@@ -101,11 +161,15 @@ pub const RUNS: &[(&str, &str)] = &[
     ("convolution", "convolution"),
 ];
 
+fn runs(id: &str) -> Option<&'static (&'static str, &'static str)> {
+    [RUNS, pics_data::RUNS, pics_deep::RUNS, pics_llm::RUNS, pics_build::RUNS, pics_code::RUNS].into_iter().flatten().find(|r| r.0 == id)
+}
+
 /// Go to a lesson's view, with the built-in demo model when it needs one and none fits.
 fn see(ctx: &mut Ctx, l: &Lesson) {
     let fits = !l.model || (ctx.model.is_some() && (ctx.views_here.is_empty() || ctx.views_here.contains(&l.view)));
     if fits {
-        let action = RUNS.iter().find(|r| r.0 == l.id).map(|r| ("select".to_string(), modeldive_core::obj! { "id" => r.1 }));
+        let action = runs(l.id).map(|r| ("select".to_string(), modeldive_core::obj! { "id" => r.1 }));
         ctx.open_in(l.view, crate::workspace::Target { action, ..Default::default() });
     } else {
         PENDING.with(|p| p.set(Some(l.view)));
@@ -120,6 +184,15 @@ pub struct Course {
     search: String,
     voice: usize,
     env_done: bool,
+    tab: usize,
+    desk: Option<practice::Desk>,
+    exam: Option<placement::Exam>,
+    projects: projects::Page,
+}
+
+/// A number that differs from one round to the next.
+fn seed() -> u64 {
+    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(7, |d| d.as_nanos() as u64)
 }
 
 impl Course {
@@ -141,7 +214,10 @@ impl Course {
                 }
             }
         }
-        (all().find(|l| !done(s, l)).unwrap_or(&COURSE[0]), 0)
+        // The next one down the road from there, then whatever was left behind.
+        let at = s.course_at.split(':').next().unwrap_or("");
+        let on = all().skip_while(|l| l.id != at).find(|l| !done(s, l));
+        (on.or_else(|| all().find(|l| !done(s, l))).unwrap_or(&COURSE[0]), 0)
     }
 
     fn apply_env(&mut self) {
@@ -166,8 +242,21 @@ impl Course {
         let body = super::header(ui, r, &tr("Start here"), &tr("Learn AI from zero: short lessons you can watch, hear and touch. No maths needed, nothing to install."));
         // Go on where I stopped, and how far I am.
         let (next, step) = self.resume(&ctx.settings);
-        let total = COURSE.len() + FOUNDATIONS.len();
+        let total = all().count();
         let count = all().filter(|l| done(&ctx.settings, l)).count();
+        if let Some(e) = self.exam.as_mut() {
+            match e.draw(ui, body) {
+                placement::Said::Nothing => {}
+                placement::Said::Close => self.exam = None,
+                placement::Said::StartAt(level) => {
+                    self.exam = None;
+                    if let Some(l) = LEVELS[level].1.first().and_then(|c| all().find(|l| l.chapter == *c)) {
+                        self.play(l, 0);
+                    }
+                }
+            }
+            return;
+        }
         let row = Rect::new(body.x, body.y, body.w, 54.0);
         ui.canvas.fill_round_rect(row, 10.0, t.series.with_alpha(if t.dark { 0.14 } else { 0.08 }));
         let fresh = count == 0 && ctx.settings.course_at.is_empty();
@@ -189,6 +278,33 @@ impl Course {
             ui.progress(ui.at(row, 14.0 + ow, pw, row.y + 35.0, 6.0), count as f32 / total as f32);
         }
         let mut y = row.bottom() + 12.0;
+        // The road, the exercises, the projects; and for who knows something already, a way in.
+        let waiting = practice::due(&ctx.settings, practice::today()).len();
+        let second = if waiting > 0 { format!("{} · {}", tr("Practice"), waiting) } else { tr("Practice") };
+        let tabs = [tr("Lessons"), second, tr("Projects")];
+        let names: Vec<&str> = tabs.iter().map(String::as_str).collect();
+        let level = tr("Find my level");
+        let lw = ui.button_width(&level);
+        let sw = (body.w - lw - 14.0).min(420.0);
+        if let Some(i) = ui.segmented(ui.at(body, 0.0, sw, y, 32.0), &names, self.tab) {
+            self.tab = i;
+        }
+        if ui.button(ui.at(body, body.w - lw, lw, y, 32.0), &level, ButtonKind::Ghost) {
+            self.exam = Some(placement::Exam::default());
+            return;
+        }
+        y += 44.0;
+        if self.tab == 1 {
+            self.practice(ui, ctx, Rect::new(body.x, y, body.w, (body.bottom() - y).max(80.0)));
+            return;
+        }
+        if self.tab == 2 {
+            let place = Rect::new(body.x, y, body.w, (body.bottom() - y).max(80.0));
+            if let projects::Ask::Lesson(l) = self.projects.draw(ui, ctx, place) {
+                self.play(l, 0);
+            }
+            return;
+        }
         // Search, and the voice.
         let wide = body.w >= 640.0;
         let side = if wide { 232.0 } else { 0.0 };
@@ -231,7 +347,13 @@ impl Course {
             let mut chosen = None;
             ui.scroll(id("course-chapters"), list, |ui, a| {
                 let mut y = a.y;
-                for (i, name) in CHAPTERS.iter().enumerate() {
+                for (i, name) in road() {
+                    if let Some(l) = LEVELS.iter().position(|l| l.1[0] == i && l.1.len() > 1) {
+                        let title = format!("{} · {}", l + 1, tr_dyn(LEVELS[l].0));
+                        let h = ui.paragraph_height(a.w - 28.0, &title, 11.5, Font::Bold);
+                        ui.paragraph(ui.at(a, 10.0, a.w - 28.0, y + if y > a.y { 12.0 } else { 2.0 }, h), &title, 11.5, Font::Bold, t.muted);
+                        y += h + if y > a.y { 18.0 } else { 8.0 };
+                    }
                     let on = i == chapter && words.is_empty();
                     let name = tr_dyn(name);
                     let (k, n) = percent(settings, i);
@@ -263,12 +385,14 @@ impl Course {
             }
             ui.at(rest, side + 18.0, rest.w - side - 18.0, rest.y, rest.h)
         } else {
-            let names: Vec<String> = (0..CHAPTERS.len()).map(|i| {
-                let (k, n) = percent(&ctx.settings, i);
-                format!("{}  {}/{}", tr_dyn(CHAPTERS[i]), k, n)
+            let order: Vec<usize> = road().map(|r| r.0).collect();
+            let names: Vec<String> = order.iter().map(|i| {
+                let (k, n) = percent(&ctx.settings, *i);
+                format!("{}  {}/{}", tr_dyn(CHAPTERS[*i]), k, n)
             }).collect();
-            if let Some(i) = ui.dropdown(id("course-chapter"), Rect::new(rest.x, rest.y, rest.w, 30.0), &names, chapter) {
-                self.chapter = Some(i);
+            let at = order.iter().position(|i| *i == chapter).unwrap_or(0);
+            if let Some(i) = ui.dropdown(id("course-chapter"), Rect::new(rest.x, rest.y, rest.w, 30.0), &names, at) {
+                self.chapter = Some(order[i]);
                 self.search.clear();
                 ui.scroll_to_top(id("course-grid"));
             }
@@ -323,6 +447,92 @@ impl Course {
         }
     }
 
+    /// What is due today, and every chapter's exercises.
+    fn practice(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
+        let t = ui.theme.clone();
+        let day = practice::today();
+        let due = practice::due(&ctx.settings, day);
+        let row = Rect::new(r.x, r.y, r.w, 62.0);
+        ui.canvas.fill_round_rect(row, 10.0, t.wash);
+        let (big, small) = if due.is_empty() {
+            (tr("Nothing is due today."), tr("Finish a lesson and its questions come here. Right answers come back after days, wrong ones today."))
+        } else {
+            (trf("Today: {} questions from what you learned", &[&due.len()]), tr("Fresh numbers every time. You see at once if it is right, and why."))
+        };
+        let label = tr("Practise now");
+        let bw = if due.is_empty() { 0.0 } else { ui.button_width(&label).max(96.0) };
+        let tw = row.w - bw - 40.0;
+        ui.label(ui.at(row, 14.0, tw, row.y + 9.0, 20.0), &big, 14.5, Font::Bold, t.ink);
+        let small = stage::fit(ui, &small, tw, 12.0);
+        ui.label(ui.at(row, 14.0, tw, row.y + 33.0, 18.0), &small, 12.0, Font::Regular, t.ink2);
+        if bw > 0.0 && ui.button(ui.at(row, row.w - bw - 12.0, bw, row.y + 15.0, 32.0), &label, ButtonKind::Primary) {
+            self.desk = Some(practice::Desk::new(due, seed()));
+            return;
+        }
+        let list = Rect::new(r.x, row.bottom() + 12.0, r.w, (r.bottom() - row.bottom() - 12.0).max(40.0));
+        let settings = &ctx.settings;
+        let mut chosen = None;
+        ui.scroll(id("practice-list"), list, |ui, a| {
+            let mut y = a.y;
+            let w = a.w - 10.0;
+            for (i, name) in road() {
+                let items: Vec<practice::Item> = all().filter(|l| l.chapter == i).flat_map(practice::items_of).collect();
+                if items.is_empty() {
+                    continue;
+                }
+                let name = tr_dyn(name);
+                let firm = items.iter().filter(|x| x.firm(settings)).count();
+                let label = tr("Practise");
+                let bw = ui.button_width(&label);
+                let tw = (w - bw - 170.0).max(80.0);
+                let h = ui.paragraph_height(tw, &name, 13.5, Font::Medium).max(20.0) + 18.0;
+                let item = ui.at(a, 0.0, w, y, h);
+                ui.canvas.stroke_round_rect(item, 8.0, 1.0, t.border);
+                ui.paragraph(ui.at(item, 12.0, tw, y + 9.0, h), &name, 13.5, Font::Medium, t.ink);
+                let of = trf("{} of {}", &[&firm, &items.len()]);
+                ui.label(ui.at(item, w - bw - 146.0, 60.0, y, h), &of, 11.5, Font::Regular, t.ink2);
+                ui.progress(ui.at(item, w - bw - 82.0, 62.0, y + h / 2.0 - 3.0, 6.0), firm as f32 / items.len() as f32);
+                if ui.button(ui.at(item, w - bw - 7.0, bw, y + (h - 28.0) / 2.0, 28.0), &label, ButtonKind::Normal) {
+                    chosen = Some(items);
+                }
+                y += h + 8.0;
+            }
+            y - a.y
+        });
+        if let Some(mut items) = chosen {
+            // The weakest first; among equals another order each time.
+            let s = seed();
+            let turn = s as usize % items.len();
+            items.rotate_left(turn);
+            items.sort_by_key(|x| x.run(&ctx.settings));
+            items.truncate(10);
+            self.desk = Some(practice::Desk::new(items, s));
+        }
+    }
+
+    /// A round of exercises over the page.
+    fn round(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
+        let t = ui.theme.clone();
+        let row = Rect::new(r.x, r.y - 4.0, r.w, 28.0);
+        let back = format!("{} {}", if ui.state.rtl { "›" } else { "‹" }, tr("Practice"));
+        let bw = ui.button_width(&back);
+        let close = ui.button(ui.at(row, 0.0, bw, row.y, 28.0), &back, ButtonKind::Ghost);
+        ui.label(ui.at(row, bw + 12.0, (row.w - bw - 18.0).max(1.0), row.y, 28.0), &tr("Practice"), 14.0, Font::Bold, t.ink);
+        let Some(d) = self.desk.as_mut() else { return };
+        let said = d.draw(ui, &mut ctx.settings, r.pad(0.0, 32.0, 0.0, 0.0));
+        match said {
+            practice::Ask::None if !close => {}
+            practice::Ask::Lesson(l) => {
+                self.desk = None;
+                self.play(l, 0);
+            }
+            _ => {
+                self.desk = None;
+                self.tab = 1;
+            }
+        }
+    }
+
     fn lesson(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
         let t = ui.theme.clone();
         let Some(p) = self.player.as_mut() else { return };
@@ -362,6 +572,12 @@ impl Course {
                 Some(n) => self.play(n, 0),
                 None => close = true,
             },
+            Out::Practise => {
+                p.hush();
+                self.desk = Some(practice::Desk::new(practice::items_of(l), seed()));
+                self.player = None;
+                return;
+            }
         }
         if close {
             self.player = None;
@@ -402,10 +618,13 @@ impl View for Course {
         use super::ActionSpec as A;
         vec![
             A::new("open_lesson", mark("Open a lesson"), "Open a lesson of the beginner's course by id, title (or part of it) or number, and play it.").str("name", "Lesson id, title, part of the title, or its number from 1.").req(),
+            A::new("practise", mark("Practise"), "Start a round of exercises: what is due today, or the ones of one lesson.").str("lesson", "Lesson id; empty for what is due today."),
+            A::new("find_level", mark("Find my level"), "Start the short placement test that says where on the road to begin."),
+            A::new("project", mark("Start a project"), "Start or go on with a guided project (real work in the app's views, checked by the app): meet, clean, flowers, writer, tune, judge, shrink, serve, yours. Empty shows the list with how far each one is.").str("id", "The project's id; empty for the list."),
             A::new("all_lessons", mark("Show all lessons"), "Show the course's chapters and lessons."),
         ]
     }
-    fn act(&mut self, _ctx: &mut Ctx, action: &str, args: &Json) -> Option<String> {
+    fn act(&mut self, ctx: &mut Ctx, action: &str, args: &Json) -> Option<String> {
         match action {
             "open_lesson" => {
                 let name = args.get("name").and_then(Json::as_str).unwrap_or("").trim().to_lowercase();
@@ -414,14 +633,46 @@ impl View for Course {
                     .or_else(|| all().find(|l| !name.is_empty() && (l.title.to_lowercase().contains(&name) || tr_dyn(l.title).to_lowercase().contains(&name))));
                 Some(match l {
                     Some(l) => {
+                        self.desk = None;
                         self.play(l, 0);
                         format!("Opened the lesson \"{}\".", l.title)
                     }
                     None => format!("No lesson matches \"{name}\". Lessons: {}", all().map(|l| l.title).collect::<Vec<_>>().join(", ")),
                 })
             }
-            "all_lessons" => {
+            "project" => {
+                let name = args.get("id").and_then(Json::as_str).unwrap_or("").trim();
                 self.player = None;
+                self.desk = None;
+                self.exam = None;
+                self.tab = 2;
+                self.chapter = None;
+                if let Some(p) = projects::find(name) {
+                    self.projects.show(name);
+                    projects::begin(&mut ctx.settings, p, false);
+                }
+                let list: Vec<String> = projects::PROJECTS.iter().map(|p| format!("{} \"{}\": step {} of {}", p.id, p.title, projects::at(&ctx.settings, p).map_or(0, |a| a.0), p.steps.len())).collect();
+                Some(if name.is_empty() || projects::find(name).is_some() { list.join("; ") } else { format!("error: no project \"{name}\". Projects: {}", list.join("; ")) })
+            }
+            "practise" => {
+                let name = args.get("lesson").and_then(Json::as_str).unwrap_or("").trim();
+                let items = match (name.is_empty(), find(name)) {
+                    (true, _) => practice::due(&ctx.settings, practice::today()),
+                    (_, Some(l)) => practice::items_of(l),
+                    _ => return Some(format!("error: no lesson \"{name}\"")),
+                };
+                let k = items.len();
+                self.exam = None;
+                self.desk = Some(practice::Desk::new(items, seed()));
+                Some(format!("A round of {k} exercises."))
+            }
+            "find_level" => {
+                (self.player, self.desk) = (None, None);
+                self.exam = Some(placement::Exam::default());
+                Some("The placement test is open.".into())
+            }
+            "all_lessons" => {
+                (self.player, self.desk, self.exam, self.tab) = (None, None, None, 0);
                 Some("Showing all lessons.".into())
             }
             _ => None,
@@ -429,10 +680,19 @@ impl View for Course {
     }
     fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
         self.apply_env();
+        if LIST.with(|l| l.take()) {
+            self.player = None;
+            self.desk = None;
+            self.exam = None;
+            self.tab = 2;
+        }
         if let Some(l) = WANTED.with(|w| w.take()).and_then(find) {
+            self.desk = None;
             self.play(l, 0);
         }
-        if self.player.is_some() {
+        if self.desk.is_some() {
+            self.round(ui, ctx, r);
+        } else if self.player.is_some() {
             self.lesson(ui, ctx, r);
         } else {
             self.home(ui, ctx, r);
@@ -455,7 +715,7 @@ impl Sheet {
         self.player = None;
     }
     pub fn open(&mut self, id: &str, evidence: Evidence) {
-        if let Some(l) = FOUNDATIONS.iter().find(|l| l.id == id) {
+        if let Some(l) = find(id) {
             self.player = Some(Player::new(l, Some(evidence), true));
         }
     }

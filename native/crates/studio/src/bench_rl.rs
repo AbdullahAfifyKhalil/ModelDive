@@ -11,14 +11,6 @@ use crate::bench::{Metric, Run, Sample};
 use crate::jobs::Progress;
 use crate::lang::tr;
 
-pub fn suites() -> Vec<(&'static str, String, String, bool)> {
-    use crate::lang::mark;
-    vec![
-        (mark("RETURN"), "Episodic return".into(), tr("Mean return over N episodes seeded 0, 1, 2… in the built-in environment (Gymnasium's exact dynamics), beside the return the model card reports."), true),
-        (mark("SPEED"), "Policy speed".into(), tr("Policy decisions and environment steps per second on one core."), true),
-    ]
-}
-
 /// The model card's reported mean return (`results.json` of the RL Zoo, beside the file).
 fn card_return(p: &Policy) -> Option<f64> {
     let dir = p.path.parent()?;

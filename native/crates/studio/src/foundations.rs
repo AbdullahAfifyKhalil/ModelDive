@@ -33,8 +33,8 @@ thread_local! {
 
 /// Open the lesson for `id` on the next frame. Unknown ids are ignored.
 pub fn request(id: &str, evidence: Evidence) {
-    if let Some(id) = IDS.iter().find(|i| **i == id) {
-        WANTED.with(|w| *w.borrow_mut() = Some((id, evidence)));
+    if let Some(l) = crate::views::course::find(id) {
+        WANTED.with(|w| *w.borrow_mut() = Some((l.id, evidence)));
     }
 }
 

@@ -386,7 +386,10 @@ impl View for Failures {
             return error(ui, rest, &self.err.clone());
         }
         let Some(res) = self.res.clone() else {
-            return empty(ui, rest, &tr("No eval run yet"), &tr("Run an eval set in Eval; its examples open here."));
+            if super::empty_button(ui, rest, &tr("No eval run yet"), &tr("Run an eval set in Eval and its examples open here: the wrong answers grouped by what they have in common, the score for each topic, and every question with what the model chose. The 40-question quiz takes a small model a few seconds."), &tr("Open Eval")) {
+                ctx.open_in("Eval", crate::workspace::Target::new());
+            }
+            return;
         };
         let (tiles, rest) = rest.take_top(76.0);
         let ts = tiles.pad(0.0, 0.0, 0.0, 10.0).columns(4, 10.0);

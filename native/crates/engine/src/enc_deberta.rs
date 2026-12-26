@@ -220,6 +220,9 @@ impl Deberta {
         let scale = ((self.head_dim * factor) as f32).sqrt();
         for (li, l) in self.layers.iter().enumerate() {
             crate::stop::check()?;
+            if crate::rely::skipped(li) {
+                continue;
+            }
             let input = if li == 0 && self.conv.is_some() { Some(h.clone()) } else { None };
             let (q, k, v) = (l.q.forward(&h, n), l.k.forward(&h, n), l.v.forward(&h, n));
             let bias = self.bias(l, &q, &k, n, scale);

@@ -61,6 +61,15 @@ pub fn empty(ui: &mut Ui, r: Rect, title: &str, body: &str) {
     ui.paragraph(Rect::new(box_r.x, box_r.y + 26.0, text_w, body_h + 8.0), body, 13.0, Font::Regular, t.muted);
 }
 
+/// `empty` with the one press that fills it; true when it is pressed.
+pub fn empty_button(ui: &mut Ui, r: Rect, title: &str, body: &str, button: &str) -> bool {
+    empty(ui, r, title, body);
+    let text_w = r.w.clamp(120.0, 560.0);
+    let h = ui.paragraph_height(text_w, body, 13.0, Font::Regular);
+    let w = ui.button_width(button).max(120.0);
+    ui.button(ui.at(r, 0.0, w, r.y + 44.0 + h, 34.0), button, modeldive_ui::ButtonKind::Primary)
+}
+
 /// A failure, in words.
 pub fn error(ui: &mut Ui, r: Rect, e: &str) {
     error_card(ui, r, e, false);

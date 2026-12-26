@@ -483,13 +483,15 @@ impl View for ForecastView {
             self.choosing = true;
             modeldive_ui::request_open(false);
         }
-        if ui.button_enabled(exp_r.pad(8.0, 3.0, 0.0, 3.0), &tr("Export CSV…"), ButtonKind::Normal, self.result.is_some()) {
+        if ui.button_enabled(exp_r.pad(0.0, 3.0, 8.0, 3.0), &tr("Export CSV…"), ButtonKind::Normal, self.result.is_some()) {
             modeldive_ui::request_save("forecast.csv");
         }
         let series = self.series.clone().unwrap();
         let numeric: Vec<usize> = (0..series.table.names.len()).filter(|&i| series.table.is_numeric(i)).collect();
         let names: Vec<String> = numeric.iter().map(|&i| series.table.names[i].clone()).collect();
-        let cols = field.pad(4.0, 3.0, 4.0, 3.0).columns(5, 6.0);
+        // Five controls need room: under the buttons when the window is narrow.
+        let (field, rest) = if field.w < 620.0 { rest.take_top(40.0) } else { (field, rest) };
+        let cols = field.pad(4.0, 3.0, 4.0, 3.0).columns(5, 18.0);
         let chosen = numeric.iter().position(|&i| i == series.target).unwrap_or(0);
         if let Some(k) = ui.dropdown(id("ts-target"), cols[0], &names, chosen) {
             if let Some(s) = self.series.as_mut() {

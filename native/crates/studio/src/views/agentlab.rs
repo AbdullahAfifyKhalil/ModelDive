@@ -15,7 +15,6 @@ use crate::agentlab::layout::{card_h, layout_fit, CARD_W};
 use crate::agentlab::prompt::{self, Answer, EvalSet, Op, Template};
 use crate::agentlab::{self as lab, kfmt, money, Kind, Node, Run, State, Tokens};
 use crate::components::act;
-use crate::components::motion_previews::{self, PreviewKind};
 use crate::jobs::Stream;
 use crate::lang::{mark, tr, trf};
 use crate::Ctx;
@@ -488,42 +487,16 @@ impl AgentLab {
             self.selected = None;
         }
         if n == 0 {
-            let guide = motion_previews::guide_for("Agent lab");
-            let accent = Color::hex(guide.accent_hex);
-            let cw = 760.0f32.min((area.w - 32.0).max(280.0));
-            let stacked = cw < 560.0;
-            let ch = (if stacked { 300.0f32 } else { 216.0f32 }).min((area.h - 24.0).max(168.0));
-            let card = Rect::new(area.x + (area.w - cw) * 0.5, area.y + (area.h - ch) * 0.46, cw, ch);
-            ui.canvas.fill_round_rect(card, 14.0, t.surface);
-            ui.canvas.stroke_round_rect(card, 14.0, 1.0, accent.with_alpha(if t.dark { 0.36 } else { 0.26 }));
-            let inner = card.inset(16.0);
-            let (st_r, info_r) = if stacked {
-                (Rect::new(inner.x, inner.y, inner.w, (inner.h * 0.46).max(88.0)), Rect::new(inner.x, inner.y + (inner.h * 0.46).max(88.0) + 12.0, inner.w, (inner.h * 0.50).max(80.0)))
+            let labels: Vec<String> = SAMPLES.iter().map(|(_, title, _)| tr(title)).collect();
+            let names: Vec<&str> = labels.iter().map(String::as_str).collect();
+            let text = if self.key == "live" {
+                tr("Ask the assistant something and each step it takes appears here as it happens: what was sent, which tools it called, what came back, how long it took and what it cost. A sample shows a finished run.")
             } else {
-                let sw = (inner.w * 0.44).clamp(210.0, 320.0);
-                (Rect::new(inner.x, inner.y, sw, inner.h), Rect::new(inner.x + sw + 18.0, inner.y, (inner.w - sw - 18.0).max(180.0), inner.h))
+                tr("This run has no recorded steps yet. A sample shows a finished run.")
             };
-            motion_previews::draw_preview(ui, st_r, PreviewKind::AgentTrace, accent, guide.badge);
-            ui.label(Rect::new(info_r.x, info_r.y + 2.0, info_r.w, 22.0), &tr("Live Agent Trace Graph"), 15.5, Font::Bold, t.ink);
-            let msg = if self.key == "live" {
-                tr("Ask the assistant (⌘J) to watch prompts, tool calls, cache hits & costs appear live — or open a sample trace right now:")
-            } else {
-                tr("This run has no recorded nodes yet. Choose a sample trace below to explore:")
-            };
-            let mh = ui.paragraph(Rect::new(info_r.x, info_r.y + 28.0, info_r.w, 56.0), &msg, 12.0, Font::Regular, t.ink2);
-            let by = (info_r.y + 38.0 + mh).min(info_r.bottom() - 34.0);
-            let mut open_sample: Option<&'static str> = None;
-            let sws: Vec<f32> = SAMPLES.iter().map(|(_, title, _)| ui.button_width(&tr(title)) + 4.0).collect();
-            let stot: f32 = sws.iter().sum::<f32>() + (SAMPLES.len() - 1) as f32 * 8.0;
-            crate::components::hstrip(ui, id("agentlab-sample-strip"), Rect::new(info_r.x, by, info_r.w, 32.0), stot, t.surface, |ui, sr, sx| {
-                let mut ox = 0.0f32;
-                for (i, (&(skey, title, _), &w)) in SAMPLES.iter().zip(&sws).enumerate() {
-                    if ui.button(Rect::new(sr.x + ox - sx, sr.y, w, 30.0), &tr(title), if i == 0 { ButtonKind::Primary } else { ButtonKind::Normal }) {
-                        open_sample = Some(skey);
-                    }
-                    ox += w + 8.0;
-                }
-            });
+            let place = Rect::new(area.x + 12.0, area.y + 34.0, area.w - 24.0, area.h - 40.0);
+            let (pressed, _) = crate::components::showcase::draw(ui, place, "Agent lab", &tr("Watch an agent work"), &text, &names);
+            let open_sample = pressed.map(|k| SAMPLES[k].0);
             if let Some(skey) = open_sample {
                 let _ = self.open(skey);
             }
@@ -1009,7 +982,11 @@ impl AgentLab {
         let t = ui.theme.clone();
         let reqs: Vec<usize> = self.run.nodes.iter().filter(|n| n.kind == Kind::Model).map(|n| n.id).collect();
         if reqs.is_empty() {
-            ui.paragraph(Rect::new(r.x, r.y, r.w.min(700.0), 40.0), &tr("No model request in this run. Ask the assistant, open a sample or run an A/B test."), 13.0, Font::Regular, t.muted);
+            if crate::components::empty_button(ui, r, &tr("No model request in this run"), &tr("Every request the assistant sends is taken apart here: the instructions, the tools it was offered, the messages, and how many tokens each of them costs. A sample shows a finished run."), &tr("Open the sample run")) {
+                if let Err(e) = self.open(SAMPLES[0].0) {
+                    self.note = Some(e);
+                }
+            }
             return;
         }
         let pick = self.request_pick.filter(|p| reqs.contains(p)).or(self.selected.filter(|s| reqs.contains(s))).unwrap_or(reqs[0]);
@@ -1353,18 +1330,21 @@ impl AgentLab {
         }
         let names: Vec<String> = tpls.iter().map(|t| format!("{} · v{}", t.name, t.version())).collect();
         let enames: Vec<String> = evals.iter().map(|e| format!("{} · {} {}", e.name, e.cases.len(), tr("cases"))).collect();
+        // The three menus share what the two fixed controls leave.
+        let run_w = ui.button_width(&tr("Run A/B")).max(ui.button_width(&tr("Stop")));
+        let pick_w = ((r.w - 250.0 - run_w - 80.0) / 3.0).clamp(110.0, 220.0);
         let mut x = r.x;
         for (vi, l) in ["A", "B"].iter().enumerate() {
             ui.label(Rect::new(x, r.y, 20.0, 28.0), l, 13.0, Font::Bold, t.palette[vi]);
-            if let Some(k) = act::dropdown(ui, "ab_run", id(&format!("agentlab-ab{vi}")), Rect::new(x + 20.0, r.y, 220.0, 28.0), &names, self.ab_pick[vi].min(names.len() - 1)) {
+            if let Some(k) = act::dropdown(ui, "ab_run", id(&format!("agentlab-ab{vi}")), Rect::new(x + 20.0, r.y, pick_w, 28.0), &names, self.ab_pick[vi].min(names.len() - 1)) {
                 self.ab_pick[vi] = k;
             }
-            x += 250.0;
+            x += pick_w + 30.0;
         }
-        if let Some(k) = act::dropdown(ui, "ab_run", id("agentlab-eval"), Rect::new(x, r.y, 220.0, 28.0), &enames, self.eval_pick.min(enames.len() - 1)) {
+        if let Some(k) = act::dropdown(ui, "ab_run", id("agentlab-eval"), Rect::new(x, r.y, pick_w, 28.0), &enames, self.eval_pick.min(enames.len() - 1)) {
             self.eval_pick = k;
         }
-        x += 230.0;
+        x += pick_w + 10.0;
         let targets = [tr("Hosted provider"), tr("Open model")];
         if let Some(k) = act::tabs(ui, "ab_run", Rect::new(x, r.y, 250.0, 28.0), &[targets[0].as_str(), targets[1].as_str()], self.target) {
             self.target = k;
@@ -1403,7 +1383,7 @@ impl AgentLab {
             }
             let cost = if self.target == 0 { tk.cost(&self.ab_model).map(money).unwrap_or_default() } else { String::new() };
             let tpl = tpls.get(self.ab_pick[vi]).map(|t| t.name.clone()).unwrap_or_default();
-            let s = format!("{} · {tpl} — {} {}/{} · {} in · {} out {}", ["A", "B"][vi], tr("passes"), pass, got.len(), kfmt(tk.total_in()), kfmt(tk.output), cost);
+            let s = if got.is_empty() { format!("{} · {tpl}", ["A", "B"][vi]) } else { format!("{} · {tpl}: {} {}/{} · {} in · {} out {}", ["A", "B"][vi], tr("passes"), pass, got.len(), kfmt(tk.total_in()), kfmt(tk.output), cost) };
             ui.label(Rect::new(r.x + vi as f32 * (colw + 20.0), y, colw, 18.0), &s, 11.5, Font::Bold, t.palette[vi]);
         }
         y += 24.0;
@@ -1427,7 +1407,8 @@ impl AgentLab {
                             Some(e) => (format!("⚠ {e}"), t.critical),
                             None => (format!("[{:.0}%] {}", ans.score * 100.0, ans.text.trim()), t.ink),
                         },
-                        None => ("…".into(), t.muted),
+                        None if running => ("…".into(), t.muted),
+                        None => (tr("not asked yet"), t.muted),
                     };
                     let h = ui.paragraph(Rect::new(cx, y, colw, 18.0), &lab::clip(&text, 700), 11.0, Font::Regular, col);
                     hmax = hmax.max(h);
@@ -1972,7 +1953,7 @@ impl super::View for AgentLab {
         };
         match self.tab {
             0 => {
-                let (graph_r, strip_r) = if self.strip && body.h > STRIP_H + 220.0 { let (s, g) = body.take_bottom(STRIP_H); (g, Some(s)) } else { (body, None) };
+                let (graph_r, strip_r) = if self.strip && !self.run.nodes.is_empty() && body.h > STRIP_H + 220.0 { let (s, g) = body.take_bottom(STRIP_H); (g, Some(s)) } else { (body, None) };
                 let (tl, graph_r) = graph_r.take_bottom(34.0);
                 let rtl = ui.state.rtl;
                 ui.state.rtl = false;

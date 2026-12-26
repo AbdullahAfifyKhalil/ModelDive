@@ -282,8 +282,8 @@ impl Default for Bio {
             opened: Opened::None,
             error: None,
             choosing: false,
-            a: "GATTACA".into(),
-            b: "GCATGCU".into(),
+            a: EXAMPLE_A.into(),
+            b: EXAMPLE_B.into(),
             aln: None,
             dp: Vec::new(),
             structure: None,
@@ -856,85 +856,37 @@ impl Bio {
         let mut goto_structure = false;
 
         let consumed = if compact {
-            let mut y = area.y;
-            let af_ws: Vec<(String, f32)> = AF_ENTRIES.iter().map(|(_, _, _, l, _)| { let s = tr(l); let w = ui.text_width(&s, 10.5, Font::Medium) + 28.0; (s, w) }).collect();
-            let af_tot: f32 = af_ws.iter().map(|(_, w)| *w).sum::<f32>() + (af_ws.len().saturating_sub(1)) as f32 * 6.0;
-            crate::components::hstrip(ui, id("bio-compact-af"), Rect::new(area.x, y, area.w, 26.0), af_tot, t.page, |ui, sr, sx| {
+            // One quiet row: predicted structures, measured ones, then searches.
+            let chips: Vec<(u8, &str, String, &str)> = AF_ENTRIES
+                .iter()
+                .map(|(a, _, _, l, u)| (0, *a, tr(l), *u))
+                .chain(PDB_ENTRIES.iter().map(|(a, _, _, l, u)| (1, *a, tr(l), *u)))
+                .chain(UNIPROT_ENTRIES.iter().map(|(a, _, _, l, u)| (2, *a, tr(l), *u)))
+                .collect();
+            let widths: Vec<f32> = chips.iter().map(|c| ui.text_width(&c.2, 11.5, Font::Medium) + 20.0).collect();
+            let total = widths.iter().sum::<f32>() + (chips.len() - 1) as f32 * 6.0;
+            crate::components::hstrip(ui, id("bio-compact"), Rect::new(area.x, area.y, area.w, 26.0), total, t.page, |ui, sr, sx| {
                 let mut hx = 0.0f32;
-                for ((acc, _, _, _, url), (lbl, w)) in AF_ENTRIES.iter().zip(&af_ws) {
+                for ((kind, acc, label, url), w) in chips.iter().zip(&widths) {
                     let cr = ui.at(sr, hx - sx, *w, sr.y + 1.0, 24.0);
                     let hov = ui.hover(cr);
-                    ui.canvas.fill_round_rect(cr, 7.0, if hov { af_col.with_alpha(if t.dark { 0.22 } else { 0.12 }) } else { t.surface });
-                    ui.canvas.stroke_round_rect(cr, 7.0, 1.0, if hov { af_col.with_alpha(0.75) } else { af_col.with_alpha(0.32) });
-                    let dot = ui.at(cr, 7.0, 8.0, cr.y + 8.0, 8.0);
-                    ui.canvas.fill_circle(dot.x + 4.0, dot.y + 4.0, 3.2, af_col);
-                    ui.label(ui.at(cr, 19.0, (cr.w - 24.0).max(20.0), cr.y + 4.0, 16.0), lbl, 10.5, Font::Medium, if hov { af_col } else { t.ink2 });
-                    if hov {
-                        ui.set_cursor(Cursor::Hand);
-                        ui.tooltip(cr, (*url).to_string());
-                    }
-                    if ui.clicked(cr) {
-                        pick_af = Some(*acc);
-                    }
-                    hx += *w + 6.0;
-                }
-            });
-            y += 30.0;
-            let mut row2_ws: Vec<(String, f32, Color)> = Vec::with_capacity(PDB_ENTRIES.len() + UNIPROT_ENTRIES.len());
-            for (_, _, _, l, _) in PDB_ENTRIES {
-                let s = tr(l);
-                let w = ui.text_width(&s, 10.5, Font::Medium) + 28.0;
-                row2_ws.push((s, w, pdb_col));
-            }
-            for (_, _, _, l, _) in UNIPROT_ENTRIES {
-                let s = tr(l);
-                let w = ui.text_width(&s, 10.5, Font::Medium) + 28.0;
-                row2_ws.push((s, w, up_col));
-            }
-            let row2_tot: f32 = row2_ws.iter().map(|(_, w, _)| *w).sum::<f32>() + (row2_ws.len().saturating_sub(1)) as f32 * 6.0;
-            crate::components::hstrip(ui, id("bio-compact-pdb"), Rect::new(area.x, y, area.w, 26.0), row2_tot, t.page, |ui, sr, sx| {
-                let mut hx = 0.0f32;
-                let mut idx = 0usize;
-                for (pid, _, _, _, url) in PDB_ENTRIES {
-                    let (lbl, w, col) = &row2_ws[idx];
-                    let cr = ui.at(sr, hx - sx, *w, sr.y + 1.0, 24.0);
-                    let hov = ui.hover(cr);
-                    ui.canvas.fill_round_rect(cr, 7.0, if hov { col.with_alpha(if t.dark { 0.22 } else { 0.12 }) } else { t.surface });
-                    ui.canvas.stroke_round_rect(cr, 7.0, 1.0, if hov { col.with_alpha(0.75) } else { col.with_alpha(0.32) });
-                    let dot = ui.at(cr, 7.0, 8.0, cr.y + 8.0, 8.0);
-                    ui.canvas.fill_circle(dot.x + 4.0, dot.y + 4.0, 3.2, *col);
-                    ui.label(ui.at(cr, 19.0, (cr.w - 24.0).max(20.0), cr.y + 4.0, 16.0), lbl, 10.5, Font::Medium, if hov { *col } else { t.ink2 });
+                    ui.canvas.fill_round_rect(cr, 7.0, if hov { t.wash } else { t.surface });
+                    ui.label_center(cr, label, 11.5, Font::Medium, if hov { t.ink } else { t.ink2 });
                     if hov {
                         ui.set_cursor(Cursor::Hand);
                         ui.tooltip(cr, url.to_string());
                     }
                     if ui.clicked(cr) {
-                        pick_pdb = Some(pid);
+                        match kind {
+                            0 => pick_af = Some(acc),
+                            1 => pick_pdb = Some(acc),
+                            _ => pick_up = Some(acc),
+                        }
                     }
                     hx += *w + 6.0;
-                    idx += 1;
-                }
-                for (q, _, _, _, url) in UNIPROT_ENTRIES {
-                    let (lbl, w, col) = &row2_ws[idx];
-                    let cr = ui.at(sr, hx - sx, *w, sr.y + 1.0, 24.0);
-                    let hov = ui.hover(cr);
-                    ui.canvas.fill_round_rect(cr, 7.0, if hov { col.with_alpha(if t.dark { 0.22 } else { 0.12 }) } else { t.surface });
-                    ui.canvas.stroke_round_rect(cr, 7.0, 1.0, if hov { col.with_alpha(0.75) } else { col.with_alpha(0.32) });
-                    let dot = ui.at(cr, 7.0, 8.0, cr.y + 8.0, 8.0);
-                    ui.canvas.fill_circle(dot.x + 4.0, dot.y + 4.0, 3.2, *col);
-                    ui.label(ui.at(cr, 19.0, (cr.w - 24.0).max(20.0), cr.y + 4.0, 16.0), lbl, 10.5, Font::Medium, if hov { *col } else { t.ink2 });
-                    if hov {
-                        ui.set_cursor(Cursor::Hand);
-                        ui.tooltip(cr, url.to_string());
-                    }
-                    if ui.clicked(cr) {
-                        pick_up = Some(q);
-                    }
-                    hx += *w + 6.0;
-                    idx += 1;
                 }
             });
-            (y + 28.0 - area.y).max(0.0)
+            28.0
         } else {
             // Full premium 3-column scientific database & local-formats dashboard (scrollable when compact).
             let gap = 14.0;
@@ -1293,6 +1245,11 @@ fn one_to_three(c: char) -> &'static str {
 fn heat(t: &modeldive_ui::Theme, v: f32) -> Color {
     t.surface.mix(t.series_strong, v.clamp(0.0, 1.0))
 }
+
+/// The first letters of the alpha and beta chains of human haemoglobin: two proteins with one
+/// ancestor, so the alignment has something to show.
+const EXAMPLE_A: &str = "VLSPADKTNVKAAWGKVGAHAGEYGAEALERMFLSFPTTKTYFPHF";
+const EXAMPLE_B: &str = "VHLTPEEKSAVTALWGKVNVDEVGGEALGRLLVVYPWTQRFFESF";
 
 fn draw_matrix(ui: &mut Ui, r: Rect, m: &[Vec<f32>], hi: &[(usize, usize)]) {
     let t = ui.theme.clone();
@@ -1791,8 +1748,8 @@ impl View for Bio {
                     draw_bio_tab_icon(ui.canvas, ic.inset(9.0), 0, accent);
 
                     let text_w = (hero.w - 74.0 - art_w - 22.0).max(160.0);
-                    ui.label(ui.at(hero, 72.0, text_w, hero.y + 16.0, 22.0), &tr("Local-First Molecular & Genomics Studio"), 15.5, Font::Bold, t.ink);
-                    ui.label(ui.at(hero, 72.0, text_w, hero.y + 40.0, 18.0), &tr("Inspect 3-D AlphaFold & PDB structures, align DNA/protein sequences, explore phylogenies, and browse genomes — 100% locally."), 11.5, Font::Regular, t.ink2);
+                    ui.label(ui.at(hero, 72.0, text_w, hero.y + 16.0, 22.0), &tr("Start with a file, or with the example"), 15.5, Font::Bold, t.ink);
+                    ui.paragraph(ui.at(hero, 72.0, text_w, hero.y + 38.0, 34.0), &tr("The example fills every tab without the internet. The lists below download from public databases when you press one."), 12.0, Font::Regular, t.ink2);
 
                     // Prominent primary + demo CTA row (preserving exact "Open a file…" accessible label).
                     let ol = tr("Open a file…");
@@ -1801,7 +1758,7 @@ impl View for Bio {
                         self.choosing = true;
                         modeldive_ui::request_open(false);
                     }
-                    let demo_lbl = tr("✦ Load Offline Demo (Protein & DNA)");
+                    let demo_lbl = tr("Load the example");
                     let dw = ui.button_width(&demo_lbl).clamp(180.0, 275.0);
                     if 72.0 + bw + 10.0 + dw <= hero.w - art_w - 12.0
                         && ui.button(ui.at(hero, 72.0 + bw + 10.0, dw, hero.y + 74.0, 32.0), &demo_lbl, ButtonKind::Normal)
@@ -1824,7 +1781,7 @@ impl View for Bio {
                         modeldive_ui::request_open(false);
                     }
                     let mut rx = bw + 10.0;
-                    let demo_lbl = tr("Load sample protein & DNA (Offline demo)");
+                    let demo_lbl = tr("Load the example");
                     let demo_w = pill_width(ui, &demo_lbl).min((body.w - rx).max(80.0));
                     let mut top_h = 44.0f32;
                     if rx + demo_w <= body.w {
@@ -1945,8 +1902,8 @@ impl View for Bio {
                 }
                 if ui.button(ui.at(body, body.w - clear_w, clear_w, body.y, 32.0), &clear_l, ButtonKind::Ghost) {
                     if self.a.is_empty() && self.b.is_empty() {
-                        self.a = "GATTACA".into();
-                        self.b = "GCATGCU".into();
+                        self.a = EXAMPLE_A.into();
+                        self.b = EXAMPLE_B.into();
                         self.align();
                     } else {
                         self.a.clear();
@@ -1991,49 +1948,53 @@ impl View for Bio {
                 if ctx.settings.equations && self.aln.is_some() {
                     self.draw_equations(ui, ctx, Rect::new(body.x, y, body.w, (body.bottom() - y).max(40.0)));
                 } else if let Some(a) = &self.aln {
-                    let is_demo = self.a == "GATTACA" && self.b == "GCATGCU";
+                    let is_demo = self.a == EXAMPLE_A && self.b == EXAMPLE_B;
                     let bx = if is_demo { ui.badge(body.x, y - 1.0, &tr("Example"), t.warning) + 8.0 } else { 0.0 };
-                    let score_line = trf("Needleman–Wunsch score {} (match {}, mismatch {}, gap {})", &[&a.score, &self.aln_match, &self.aln_mismatch, &self.aln_gap]);
-                    ui.label(Rect::new(body.x + bx, y, (body.w - bx).max(0.0), 18.0), &score_line, 12.5, Font::Bold, t.ink);
-                    let mid: String = a.a.chars().zip(a.b.chars()).map(|(x, y)| if x == y { '|' } else if x == '-' || y == '-' { ' ' } else { '·' }).collect();
-                    // Columns laid out left to right (sequences read that way in every language);
-                    // dragging across them brushes a column range, linked to the DP path below.
-                    let cw = ui.text_width("M", 14.0, Font::Mono).max(6.0) + 10.0;
                     let ncol = a.a.chars().count();
-                    let stage_h = 84.0;
+                    let same = a.a.chars().zip(a.b.chars()).filter(|(x, y)| x == y && *x != '-').count();
+                    let gaps = a.a.chars().zip(a.b.chars()).filter(|(x, y)| *x == '-' || *y == '-').count();
+                    let score_line = trf("{} of {} columns hold the same letter ({}%), {} are gaps · score {}", &[&same, &ncol, &(100 * same / ncol.max(1)), &gaps, &a.score]);
+                    ui.label(Rect::new(body.x + bx, y, (body.w - bx).max(0.0), 18.0), &score_line, 13.0, Font::Bold, t.ink);
+                    let mid: Vec<char> = a.a.chars().zip(a.b.chars()).map(|(x, y)| if x == y { '|' } else if x == '-' || y == '-' { ' ' } else { '·' }).collect();
+                    let (la, lb): (Vec<char>, Vec<char>) = (a.a.chars().collect(), a.b.chars().collect());
+                    // Columns run left to right (sequences read that way in every language) and wrap
+                    // like text; dragging across them brushes a range, linked to the table below.
+                    let cw = ui.text_width("M", 14.0, Font::Mono).max(6.0) + 10.0;
+                    let per = (((body.w - 28.0) / cw).floor().max(1.0) as usize).min(ncol.max(1));
+                    let lines = ncol.div_ceil(per).max(1);
+                    let line_h = 74.0;
+                    let shown = lines.min(4);
+                    let stage_h = shown as f32 * line_h + 10.0;
                     let stage_r = Rect::new(body.x, y + 24.0, body.w, stage_h);
                     ui.card(stage_r);
-                    let strip = Rect::new(stage_r.x + 14.0, stage_r.y + 12.0, (cw * ncol as f32).min(stage_r.w - 28.0), 60.0);
-                    let (mx, _) = ui.input.mouse;
-                    let col_at = |x: f32| (((x - strip.x) / cw).floor().max(0.0) as usize).min(ncol.saturating_sub(1));
+                    let strip = Rect::new(stage_r.x + 14.0, stage_r.y + 12.0, cw * per as f32, shown as f32 * line_h - 14.0);
+                    let (mx, my) = ui.input.mouse;
+                    let col_at = |x: f32, y: f32| {
+                        let row = (((y - strip.y) / line_h).floor().max(0.0) as usize).min(shown - 1);
+                        (row * per + (((x - strip.x) / cw).floor().max(0.0) as usize).min(per - 1)).min(ncol.saturating_sub(1))
+                    };
                     if ui.input.pressed && ui.hover(strip) {
-                        self.brush_anchor = Some(col_at(mx));
-                        self.brush = Some((col_at(mx), col_at(mx)));
+                        self.brush_anchor = Some(col_at(mx, my));
+                        self.brush = Some((col_at(mx, my), col_at(mx, my)));
                     }
                     if let Some(k0) = self.brush_anchor {
-                        let k1 = col_at(mx);
+                        let k1 = col_at(mx, my);
                         self.brush = Some((k0.min(k1), k0.max(k1)));
                         if ui.input.released || !ui.input.down {
                             self.brush_anchor = None;
                         }
                     }
-                    if let Some((c0, c1)) = self.brush {
-                        ui.canvas.fill_round_rect(Rect::new(strip.x + c0 as f32 * cw - 2.0, strip.y - 2.0, (c1 - c0 + 1) as f32 * cw + 4.0, strip.h + 4.0), 5.0, bio_tab_color(1, t.dark).with_alpha(if t.dark { 0.22 } else { 0.12 }));
-                    }
-                    for (k, line) in [&a.a, &mid, &a.b].iter().enumerate() {
-                        for (c, ch) in line.chars().enumerate() {
-                            let cx = strip.x + c as f32 * cw;
-                            if cx + cw > stage_r.right() - 8.0 {
-                                break;
-                            }
-                            if k == 1 {
-                                ui.label_center(Rect::new(cx, strip.y + 21.0, cw - 2.0, 16.0), &ch.to_string(), 13.0, Font::Bold, if ch == '|' { bio_tab_color(3, t.dark) } else { t.muted });
-                            } else {
-                                let bc = bio_base_color(ch, t.dark);
-                                let cell = Rect::new(cx, strip.y + if k == 0 { 0.0 } else { 38.0 }, cw - 3.0, 20.0);
-                                ui.canvas.fill_round_rect(cell, 4.5, bc.with_alpha(if t.dark { 0.24 } else { 0.13 }));
-                                ui.label_center(cell, &ch.to_string(), 12.5, Font::Bold, bc);
-                            }
+                    for c in 0..ncol.min(shown * per) {
+                        let (cx, cy) = (strip.x + (c % per) as f32 * cw, strip.y + (c / per) as f32 * line_h);
+                        if self.brush.is_some_and(|(c0, c1)| c >= c0 && c <= c1) {
+                            ui.canvas.fill_rect(Rect::new(cx - 1.5, cy - 3.0, cw, 64.0), bio_tab_color(1, t.dark).with_alpha(if t.dark { 0.30 } else { 0.16 }));
+                        }
+                        ui.label_center(Rect::new(cx, cy + 21.0, cw - 3.0, 16.0), &mid[c].to_string(), 13.0, Font::Bold, if mid[c] == '|' { t.good } else { t.muted });
+                        for (ch, dy) in [(la[c], 0.0), (lb[c], 38.0)] {
+                            let bc = bio_base_color(ch, t.dark);
+                            let cell = Rect::new(cx, cy + dy, cw - 3.0, 20.0);
+                            ui.canvas.fill_round_rect(cell, 4.5, bc.with_alpha(if t.dark { 0.24 } else { 0.13 }));
+                            ui.label_center(cell, &ch.to_string(), 12.5, Font::Bold, bc);
                         }
                     }
                     // Path cells for the brushed columns (path runs (0,0) → (n,m); column k ends at cell k+1).
@@ -2047,24 +2008,28 @@ impl View for Bio {
                             let idn = a.a.chars().zip(a.b.chars()).skip(c0).take(c1 - c0 + 1).filter(|(x, y)| x == y && *x != '-').count();
                             trf("Columns {}–{} brushed: {} identical", &[&(c0 + 1), &(c1 + 1), &idn])
                         }
-                        None => if self.advanced {
-                            tr("Drag across the alignment to brush columns; their DP cells light up")
-                        } else {
-                            tr("Drag across the alignment to brush columns; switch to Advanced for scoring weights and DP table")
-                        },
+                        None => tr("A line joins equal letters, a dot joins letters that were swapped, a dash is a letter that was lost or gained. Drag across the letters to follow them in the table."),
                     };
-                    ui.label(Rect::new(body.x, y + stage_h + 34.0, body.w, 18.0), &note, 12.0, Font::Regular, t.ink2);
-                    if self.advanced {
-                        let dp: Vec<Vec<f32>> = self.dp.iter().map(|r| r.iter().map(|&x| x as f32).collect()).collect();
-                        let top = y + stage_h + 58.0;
-                        let side = (body.bottom() - top).min(body.w).max(60.0);
-                        draw_matrix(ui, Rect::new(body.x, top, side, side), &dp, &hi);
+                    let nh = ui.paragraph(Rect::new(body.x, y + stage_h + 32.0, body.w, 40.0), &note, 12.5, Font::Regular, t.ink2);
+                    let dp: Vec<Vec<f32>> = self.dp.iter().map(|r| r.iter().map(|&x| x as f32).collect()).collect();
+                    let top = y + stage_h + 44.0 + nh;
+                    let wide = body.w >= 700.0;
+                    let side = (body.bottom() - top).min(if wide { body.w * 0.6 } else { body.w });
+                    if side >= 100.0 {
+                        draw_matrix(ui, ui.at(body, 0.0, side, top, side), &dp, &hi);
+                        if wide {
+                            let tx = side + 24.0;
+                            let tr_w = body.w - tx;
+                            ui.label(ui.at(body, tx, tr_w, top, 20.0), &tr("How it was found"), 14.0, Font::Bold, t.ink);
+                            let text = trf("Each cell holds the best score for lining up the start of one sequence with the start of the other. It is filled from the corner: an equal pair adds {}, a swapped pair adds {}, a gap adds {}. The marked path, read back from the last cell, is the alignment above (Needleman–Wunsch).", &[&self.aln_match, &self.aln_mismatch, &self.aln_gap]);
+                            ui.paragraph(ui.at(body, tx, tr_w, top + 26.0, 200.0), &text, 12.5, Font::Regular, t.ink2);
+                        }
                     }
                 }
             }
             2 => {
                 // Top native DeepMind AlphaFold DB / UniProtKB / RCSB PDB toolbar + ready database starters.
-                let db_bar_h = if self.uniprot_hits.is_empty() { 94.0 } else { 66.0 };
+                let db_bar_h = 68.0;
                 let (db_bar, rest_body) = body.take_top(db_bar_h);
                 let q_w = (db_bar.w * 0.24).clamp(130.0, 230.0);
                 let entered = ui.text_field(id("bio-db-query"), ui.at(db_bar, 0.0, q_w, db_bar.y, 28.0), &mut self.db_query, &tr("UniProt ID, gene or PDB ID"));
@@ -2106,9 +2071,9 @@ impl View for Bio {
                         bx += 24.0;
                     }
                 } else {
-                    let demo_l = tr("Offline demo");
+                    let demo_l = tr("Example");
                     let demo_w = pill_width(ui, &demo_l);
-                    if bx + demo_w <= db_bar.w && small_pill(ui, ui.at(db_bar, bx, demo_w, db_bar.y + 2.0, 24.0), &demo_l, false, Some(&tr("Load sample protein & DNA (Offline demo)"))) {
+                    if bx + demo_w <= db_bar.w && small_pill(ui, ui.at(db_bar, bx, demo_w, db_bar.y + 2.0, 24.0), &demo_l, false, Some(&tr("Load a built-in protein structure, DNA alignment and genome browser demo without internet"))) {
                         self.load_offline_demo();
                     }
                     bx += demo_w + 6.0;
@@ -2172,11 +2137,7 @@ impl View for Bio {
                     cx += cw + 4.0;
                 }
                 if self.structure.is_none() && cx + 80.0 < left.w {
-                    let ex_w = ui.badge(ui.at(left, cx + 6.0, 70.0, left.y + 5.0, 20.0).x, left.y + 5.0, &tr("Example"), t.warning);
-                    cx += ex_w + 10.0;
-                }
-                if cx + 40.0 < left.w {
-                    ui.label(ui.at(left, cx + 8.0, (left.w - cx - 8.0).max(0.0), left.y + 6.0, 18.0), &trf("{} · {} residues · contacts under 8 Å", &[&s.title, &s.ca().len()]), 12.0, Font::Regular, t.muted);
+                    ui.badge(ui.at(left, cx + 6.0, 70.0, left.y + 5.0, 20.0).x, left.y + 5.0, &tr("Example"), t.warning);
                 }
                 let contacts = s.contacts(8.0, 4);
                 let area = Rect::new(left.x, left.y + 36.0, left.w, left.h - 58.0);
@@ -2224,7 +2185,7 @@ impl View for Bio {
                     let stage_area = Rect::new(left.x, oy + 32.0, left.w, left.bottom() - 22.0 - oy - 32.0);
                     let key = format!("{}|{}|{}|{:?}|{}|{}", self.path, self.mol.key(), self.color_mode.key(), self.pick, self.esm_attn.len(), self.esm.is_some());
                     if self.stage.needs_key(&key) {
-                        if let Some(sc) = self.structure_scene() {
+                        if let Some(sc) = self.page_scene() {
                             self.stage.set(key, sc, ui.input.time);
                         }
                     }
@@ -2301,7 +2262,7 @@ impl View for Bio {
                         };
                         format!("{}{plddt_str}", trf("Picked {} {} (chain {}) · {} contacts", &[&a.2, &a.1, &a.0, &nb]))
                     }
-                    None => tr("Drag to rotate · scroll or pinch to zoom · click a residue to pick it"),
+                    None => trf("{} · {} residues · click one to read it", &[&s.title, &s.ca().len()]),
                 };
                 ui.label(Rect::new(left.x, left.bottom() - 20.0, left.w, 18.0), &info, 12.0, Font::Regular, t.ink2);
 
@@ -2359,6 +2320,8 @@ impl View for Bio {
                     }
                 }
                 ry += 28.0;
+                let what = if show_pae_now { tr("How sure the prediction is about the distance between every two residues.") } else { tr("Every residue against every other: a bright cell is a pair closer than 8 Å. A line beside the diagonal is a helix.") };
+                ry += ui.paragraph(ui.at(right, 0.0, right.w, ry, 34.0), &what, 12.0, Font::Regular, t.ink2) + 8.0;
                 let side = right.w.min((right.bottom() - ry).max(80.0));
                 if show_pae_now {
                     if let Some(pae) = &self.pae {
@@ -2474,13 +2437,12 @@ impl View for Bio {
                     let mut y = op.y;
                     let about = if crate::lang::code() == "en" { format!("{} {}", e.about[0], e.about[1]) } else { crate::lang::tr_dyn(&e.about[0]) };
                     y += ui.paragraph(Rect::new(op.x, y, op.w.min(720.0), 40.0), &about, 12.0, Font::Regular, t.ink2) + 8.0;
-                    ui.label(Rect::new(op.x, y, op.w, 18.0), &trf("{} steps traced · {} operations · {} ms", &[&run.steps.len(), &run.counters.total(), &format!("{:.2}", run.ms)]), 11.5, Font::Mono, t.muted);
+                    ui.label(Rect::new(op.x, y, op.w, 18.0), &trf("{} steps · {} operations · {} ms", &[&run.steps.len(), &run.counters.total(), &format!("{:.2}", run.ms)]), 12.0, Font::Regular, t.muted);
                     y += 22.0;
-                    let res = match &run.out {
-                        Ok(j) => j.to_compact(),
-                        Err(e) => e.clone(),
-                    };
-                    y += ui.paragraph(Rect::new(op.x, y, op.w.min(720.0), 40.0), &res.chars().take(600).collect::<String>(), 11.5, Font::Mono, t.ink) + 10.0;
+                    y += match &run.out {
+                        Ok(j) => crate::components::readout::draw(ui, Rect::new(op.x, y, op.w.min(720.0), 40.0), &crate::components::readout::rows(j, true)),
+                        Err(e) => ui.paragraph(Rect::new(op.x, y, op.w.min(720.0), 40.0), e, 12.0, Font::Regular, t.critical),
+                    } + 10.0;
                     let ns = run.steps.len();
                     let cur = self.replay.unwrap_or(ns.saturating_sub(1)).min(ns.saturating_sub(1));
                     if ns > 1 {
@@ -2863,6 +2825,13 @@ impl Bio {
         self.structure_scene_as(self.mol)
     }
 
+    /// The scene without its floating title: on the page the title stands above it.
+    fn page_scene(&self) -> Option<Scene> {
+        let mut sc = self.structure_scene()?;
+        sc.nodes.retain(|n| n.id != "title");
+        Some(sc)
+    }
+
     fn structure_scene_as(&self, mol: super::bio_mol3d::MolStyle) -> Option<Scene> {
         let s = self.structure_or_demo();
         let l = s.ca().len();
@@ -2928,16 +2897,12 @@ impl Bio {
     }
 }
 
-/// Distinct semantic accent color per Bioinformatics workspace tab.
-fn bio_tab_color(idx: usize, dark: bool) -> Color {
-    match idx {
-        0 => if dark { Color::hex(0x2dd4bf) } else { Color::hex(0x0d9488) }, // Files (Teal)
-        1 => if dark { Color::hex(0x60a5fa) } else { Color::hex(0x2563eb) }, // Alignment (Blue)
-        2 => if dark { Color::hex(0x818cf8) } else { Color::hex(0x4f46e5) }, // Structure (Indigo)
-        3 => if dark { Color::hex(0x34d399) } else { Color::hex(0x059669) }, // Tree (Emerald)
-        4 => if dark { Color::hex(0xa78bfa) } else { Color::hex(0x7c3aed) }, // Algorithms (Violet)
-        5 => if dark { Color::hex(0xfb7185) } else { Color::hex(0xe11d48) }, // Protein model (Rose)
-        _ => if dark { Color::hex(0xfbbf24) } else { Color::hex(0xd97706) }, // Genome browser (Amber)
+/// The page's one accent: every tab uses it, so colour is left to say something in the results.
+fn bio_tab_color(_tab: usize, dark: bool) -> Color {
+    if dark {
+        Color::hex(0x4e8eff)
+    } else {
+        Color::hex(0x2563eb)
     }
 }
 
@@ -3244,6 +3209,9 @@ mod tests {
         let ids: Vec<String> = balgo::entries().into_iter().map(|e| e.id).collect();
         assert_eq!(ids, ALGO_IDS.to_vec());
         let mut b = Bio::default();
+        b.align();
+        assert_eq!((b.a.as_str(), b.b.as_str()), (EXAMPLE_A, EXAMPLE_B));
+        (b.a, b.b) = ("GATTACA".into(), "GCATGCU".into());
         b.align();
         assert_eq!(b.aln.as_ref().unwrap().score, 0.0);
         assert_eq!(b.dp[7][7], 0.0);

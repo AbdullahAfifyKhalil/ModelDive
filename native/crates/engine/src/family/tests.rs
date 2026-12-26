@@ -40,6 +40,7 @@ fn evidence(case: &Json) -> Evidence {
         tensor_names: strs("tensors"),
         files: strs("files"),
         ct2_spec: case.get("ct2_spec").and_then(Json::as_str).map(str::to_string),
+        trained: None,
     }
 }
 

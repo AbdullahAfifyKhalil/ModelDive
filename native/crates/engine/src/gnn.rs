@@ -551,7 +551,15 @@ impl Gnn {
         for (i, s) in self.steps.iter().enumerate() {
             crate::stop::check()?;
             let name = self.names.get(i).cloned().unwrap_or_else(|| format!("step{i}"));
-            let (out, ow, orows) = apply(s, &h, w, rows, g, &mut tr, &name, i)?;
+            let (mut out, ow, orows) = apply(s, &h, w, rows, g, &mut tr, &name, i)?;
+            if crate::rely::skipped(i) {
+                // Passed over where the sizes allow it, silent otherwise.
+                if ow == w && orows == rows {
+                    out.copy_from_slice(&h);
+                } else {
+                    out.fill(0.0);
+                }
+            }
             h = out;
             w = ow;
             rows = orows;

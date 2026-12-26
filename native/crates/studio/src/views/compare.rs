@@ -12,18 +12,73 @@ use crate::jobs::Job;
 use crate::util::{self, arr, f, s};
 use crate::Ctx;
 
-const COMPARE_STARTERS: [(&str, &str, &str); 5] = [
-    (mark("HF Qwen2.5-0.5B"), "hf://Qwen/Qwen2.5-0.5B-Instruct", "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct"),
-    (mark("HF SmolLM2-360M"), "hf://HuggingFaceTB/SmolLM2-360M-Instruct", "https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct"),
-    (mark("DeepMind Flan-T5"), "hf://google/flan-t5-small", "https://huggingface.co/google/flan-t5-small"),
-    (mark("DeepMind SigLIP"), "hf://google/siglip-base-patch16-224", "https://huggingface.co/google/siglip-base-patch16-224"),
-    (mark("HF ViT Base"), "hf://google/vit-base-patch16-224", "https://huggingface.co/google/vit-base-patch16-224"),
-];
+/// Other models in the folder of the open one, newest first: `(name, path, bytes)`.
+pub(crate) fn beside(open: &std::path::Path) -> Vec<(String, std::path::PathBuf, u64)> {
+    let Some(dir) = open.parent() else { return Vec::new() };
+    let is_dir = open.is_dir();
+    let mut out: Vec<(std::time::SystemTime, String, std::path::PathBuf, u64)> = Vec::new();
+    for e in std::fs::read_dir(dir).into_iter().flatten().flatten().take(400) {
+        let p = e.path();
+        let name = e.file_name().to_string_lossy().to_string();
+        if p == open || name.starts_with('.') || name.contains(".optim.") || p.is_dir() != is_dir {
+            continue;
+        }
+        let size = if is_dir {
+            let weights = |q: &std::path::Path| q.extension().is_some_and(|x| x == "safetensors" || x == "gguf") && !q.to_string_lossy().contains(".optim.");
+            std::fs::read_dir(&p).into_iter().flatten().flatten().filter(|f| weights(&f.path())).filter_map(|f| f.metadata().ok()).map(|m| m.len()).sum()
+        } else if p.extension() == open.extension() {
+            e.metadata().map(|m| m.len()).unwrap_or(0)
+        } else {
+            0
+        };
+        if size > 0 {
+            out.push((e.metadata().and_then(|m| m.modified()).unwrap_or(std::time::UNIX_EPOCH), name, p, size));
+        }
+    }
+    out.sort_by_key(|x| std::cmp::Reverse(x.0));
+    out.into_iter().take(5).map(|(_, n, p, s)| (n, p, s)).collect()
+}
+
+/// `(layer, mean relative change)` of the shared tensors, in layer order.
+fn by_layer(tensors: &[Json]) -> Vec<(usize, f64)> {
+    let mut sums: std::collections::BTreeMap<usize, (f64, usize)> = Default::default();
+    for r in tensors {
+        if let Some(l) = super::model::layer_of(s(r, "name")) {
+            let e = sums.entry(l).or_default();
+            e.0 += f(r, "relative_change");
+            e.1 += 1;
+        }
+    }
+    sums.into_iter().map(|(l, (v, n))| (l, v / n.max(1) as f64)).collect()
+}
+
+/// What the comparison says, in a sentence.
+fn verdict(j: &Json) -> String {
+    let rows = arr(j, "tensors");
+    if rows.is_empty() {
+        return tr("They share no tensor of the same name and shape: two different designs.");
+    }
+    if f(j, "changed") == 0.0 {
+        return tr("Every shared tensor is the same: two copies of one model.");
+    }
+    let mut cos: Vec<f64> = rows.iter().map(|r| f(r, "cosine")).collect();
+    cos.sort_by(f64::total_cmp);
+    let mid = cos[cos.len() / 2];
+    if mid > 0.98 {
+        tr("Very close: one is a light change of the other, such as a fine-tune or a conversion.")
+    } else if mid > 0.6 {
+        tr("Related, but far apart: more training, a merge or strong rounding.")
+    } else {
+        tr("Same design, unrelated weights: they were trained apart, or from different starts.")
+    }
+}
+
 
 #[derive(Default)]
 pub struct Compare {
     other: Option<String>,
     other_input: String,
+    beside: Option<(std::path::PathBuf, Vec<(String, std::path::PathBuf, u64)>)>,
     job: Option<Job<Json>>,
     waiting: bool,
     filter: String,
@@ -138,7 +193,7 @@ impl View for Compare {
             }
         }
         let t = ui.theme.clone();
-        let body = header(ui, r, &tr("Compare"), &tr("Choose a second model with the same tensors — a fine-tune, a merge, another checkpoint — to see what changed."));
+        let body = header(ui, r, &tr("Compare"), &tr("Choose a second model with the same tensors (a fine-tune, a merge, another checkpoint) to see what changed."));
         let choose_l = tr_s(if self.other.is_some() { mark("Compare with another…") } else { mark("Choose a model to compare…") });
         let choose_w = (ui.button_width(choose_l) + 6.0).max(196.0).min(body.w);
         if ui.button(ui.at(body, 0.0, choose_w, body.y, 34.0), choose_l, ButtonKind::Primary) {
@@ -209,42 +264,43 @@ impl View for Compare {
                 self.path_chosen(ctx, &target);
                 return;
             }
-            y += 48.0;
-            ui.label(ui.at(area, 0.0, inner_w, y, 18.0), tr_s("Ready Hugging Face & DeepMind links"), 11.0, Font::Bold, t.muted);
-            y += 22.0;
-            let mut px = 0.0f32;
-            let mut py = y;
-            let mut pick: Option<&'static str> = None;
-            for &(raw_lbl, hf_uri, tip) in &COMPARE_STARTERS {
-                let lbl = tr_s(raw_lbl);
-                let pw = (ui.text_width(lbl, 12.0, Font::Medium) + 18.0).min(inner_w);
-                if px > 0.0 && px + pw > inner_w {
-                    px = 0.0;
-                    py += 32.0;
-                }
-                let pr = ui.at(area, px, pw, py, 26.0);
-                let hov = ui.hover(pr);
-                ui.canvas.fill_round_rect(pr, 6.0, if hov { t.series.with_alpha(0.16) } else { t.wash });
-                if hov {
-                    ui.set_cursor(modeldive_ui::Cursor::Hand);
-                    ui.tooltip(pr, tip);
-                }
-                ui.label_center(pr, lbl, 12.0, Font::Medium, if hov { t.series_strong } else { t.ink2 });
-                if ui.clicked(pr) | ui.a11y_control(modeldive_ui::a11y::Role::Button, pr, lbl, false) {
-                    pick = Some(hf_uri);
-                }
-                px += pw + 8.0;
+            y += 50.0;
+            // Models that stand beside the open one: an earlier checkpoint, a converted copy.
+            let here = ctx.model.as_ref().map(|m| m.path.clone()).unwrap_or_default();
+            if self.beside.as_ref().is_none_or(|b| b.0 != here) {
+                let list = beside(&here);
+                self.beside = Some((here, list));
             }
-            if let Some(uri) = pick {
-                self.other_input = uri.to_string();
-                self.path_chosen(ctx, uri);
+            let list = self.beside.as_ref().map(|b| b.1.clone()).unwrap_or_default();
+            let mut pick = None;
+            if !list.is_empty() {
+                ui.label(ui.at(area, 0.0, inner_w, y, 18.0), &tr("Beside the open model"), 12.5, Font::Bold, t.ink);
+                y += 26.0;
+                for (k, (name, _, size)) in list.iter().enumerate() {
+                    let row = ui.at(area, 0.0, inner_w, y, 36.0);
+                    let hov = ui.hover(row);
+                    ui.canvas.fill_round_rect(row, 8.0, if hov { t.series.with_alpha(0.14) } else { t.surface });
+                    if hov {
+                        ui.set_cursor(modeldive_ui::Cursor::Hand);
+                    }
+                    ui.label(ui.at(row, 14.0, row.w - 120.0, row.y + 9.0, 18.0), name, 12.5, Font::Medium, t.ink);
+                    ui.label_right(row.pad(0.0, 9.0, 14.0, 9.0), &util::bytes(*size as f64), 12.0, Font::Regular, t.muted);
+                    if ui.clicked(row) | ui.a11y_control(modeldive_ui::a11y::Role::Button, row, name, false) {
+                        pick = Some(k);
+                    }
+                    y += 42.0;
+                }
+                y += 10.0;
+            }
+            if let Some(k) = pick {
+                let p = list[k].1.display().to_string();
+                self.path_chosen(ctx, &p);
                 return;
             }
-            let tip_y = py + 38.0;
             ui.paragraph(
-                ui.at(area, 0.0, inner_w, tip_y, 44.0),
-                tr_s("Compare a base model with its fine-tune, merge, or another checkpoint — remote Hugging Face repos stream header & sample tensors automatically."),
-                12.0,
+                ui.at(area, 0.0, inner_w, y, 60.0),
+                &tr("The two need the same tensors: a model and its fine-tune, two checkpoints of one run, a merge. You then see which layers moved, how far, and which stayed as they were. A model on Hugging Face is compared from samples, without downloading it."),
+                12.5,
                 Font::Regular,
                 t.muted,
             );
@@ -270,6 +326,16 @@ impl View for Compare {
             let (n, rest) = list.take_top(26.0);
             ui.label(n, &note, 12.0, Font::Regular, t.warning);
             list = rest;
+        }
+        ui.label(Rect::new(list.x, list.y, list.w, 20.0), &verdict(&j), 13.5, Font::Bold, t.ink);
+        list = list.pad(0.0, 30.0, 0.0, 0.0);
+        let layers = by_layer(arr(&j, "tensors"));
+        if layers.len() > 1 && list.h > 330.0 {
+            let (c, rest) = list.take_top(150.0);
+            let inner = ui.panel(c, &tr("How far each layer moved"));
+            let v: Vec<f32> = layers.iter().map(|l| (l.1 * 100.0) as f32).collect();
+            modeldive_ui::charts::bar_chart(ui, inner, &v, &|i| trf("layer {}", &[&layers[i].0]), &|_| t.series);
+            list = rest.pad(0.0, 12.0, 0.0, 0.0);
         }
         let (search, list) = list.take_top(40.0);
         ui.text_field(id("cmp-filter"), search.pad(0.0, 0.0, 0.0, 6.0), &mut self.filter, &tr("Filter tensors"));
@@ -309,10 +375,15 @@ impl View for Compare {
 
 #[derive(Default)]
 pub struct Code {
+    learning: super::learning::Learning,
     code: Option<Job<Json>>,
     logic: Option<Job<Json>>,
     tab: usize,
+    /// The first tab was picked for the kind of model open.
+    chosen: bool,
 }
+
+const CODE_TABS: [&str; 3] = ["step", "words", "code"];
 
 impl View for Code {
     fn name(&self) -> &'static str {
@@ -322,34 +393,50 @@ impl View for Code {
         mark("Compare")
     }
     fn hint(&self) -> &'static str {
-        mark("How a model like this one is trained, in plain words, and the code to train or fine-tune it")
+        mark("Teach the open model one sentence and see what changes; how it was trained, in plain words and as code")
     }
     fn context(&self, _ctx: &Ctx) -> String {
-        match self.code.as_ref().and_then(|j| j.result.as_ref()) {
-            Some(Ok(j)) => format!("How it learns: {}", j.to_compact().chars().take(1500).collect::<String>()),
-            _ => "How it learns: reading.".into(),
+        let done = |j: &Option<Job<Json>>| j.as_ref().and_then(|j| j.result.as_ref()).and_then(|r| r.as_ref().ok()).cloned();
+        let mut s = self.learning.context();
+        if let Some(j) = done(&self.logic) {
+            s.push_str(&format!("\nIn plain words: {}", j.to_compact().chars().take(1500).collect::<String>()));
         }
+        if let Some(j) = done(&self.code).filter(|_| self.tab == 2) {
+            s.push_str(&format!("\nTraining code: {}", j.to_compact().chars().take(1500).collect::<String>()));
+        }
+        s
     }
     fn reset(&mut self) {
+        self.learning.reset();
+        self.chosen = false;
         self.code = None;
         self.logic = None;
     }
     fn busy(&self) -> bool {
-        self.code.as_ref().is_some_and(|j| j.result.is_none()) || self.logic.as_ref().is_some_and(|j| j.result.is_none())
+        self.learning.busy() || self.code.as_ref().is_some_and(|j| j.result.is_none()) || self.logic.as_ref().is_some_and(|j| j.result.is_none())
     }
     fn actions(&self) -> Vec<super::ActionSpec> {
         use super::ActionSpec as A;
-        let data = crate::catalog::spec::t("object", "tab, words (how a model like this learns, in plain words), code (training / fine-tuning code), each once ready.");
+        let data = crate::catalog::spec::t("object", "tab, step (the last lesson: losses, words, layers, matrices), words (how a model like this learns, in plain words), code (training / fine-tuning code), each once ready.");
         vec![
-            A::new("tab", mark("Words or code"), "Show how a model like this one learns in plain words, or the code to train or fine-tune it.").choice("tab", "Which.", &["words", "code"]).req().long().returns("data", data.clone()),
+            super::learning::Learning::action(),
+            A::new("tab", mark("A real step, words or code"), "Show a real training step on the open model, how a model like this one learns in plain words, or the code to train or fine-tune it.").choice("tab", "Which.", &CODE_TABS).req().long().returns("data", data.clone()),
             A::new("read", mark("Read the explanation"), "The explanation and the training code (what has been worked out), as data.").read_only().returns("data", data),
         ]
     }
-    fn act(&mut self, _ctx: &mut Ctx, action: &str, args: &Json) -> Option<String> {
+    fn act(&mut self, ctx: &mut Ctx, action: &str, args: &Json) -> Option<String> {
         match action {
+            "learn" => {
+                if !super::learning::covers(ctx) {
+                    return Some("a real step is taken with language models only; the words and code tabs explain this kind".into());
+                }
+                (self.tab, self.chosen) = (0, true);
+                Some(self.learning.act(args))
+            }
             "tab" => {
-                self.tab = ["words", "code"].iter().position(|t| Some(*t) == args.get("tab").and_then(Json::as_str))?;
-                Some(format!("showing {}", if self.tab == 0 { "words" } else { "code" }))
+                self.chosen = true;
+                self.tab = CODE_TABS.iter().position(|t| Some(*t) == args.get("tab").and_then(Json::as_str))?;
+                Some(format!("showing {}", CODE_TABS[self.tab]))
             }
             "read" => Some("read".into()),
             _ => None,
@@ -357,20 +444,31 @@ impl View for Code {
     }
     fn data(&self, _ctx: &Ctx) -> Json {
         let get = |j: &Option<Job<Json>>| j.as_ref().and_then(|j| j.result.as_ref()).and_then(|r| r.as_ref().ok()).cloned();
-        modeldive_core::obj! { "tab" => if self.tab == 0 { "words" } else { "code" }, "words" => get(&self.logic), "code" => get(&self.code) }
+        modeldive_core::obj! { "tab" => CODE_TABS[self.tab], "step" => self.learning.data(), "words" => get(&self.logic), "code" => get(&self.code) }
     }
 
     fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
-        let Some(m) = ctx.model.as_ref() else { return };
+        if ctx.model.is_none() {
+            return;
+        }
         let t = ui.theme.clone();
-        let body = header(ui, r, &tr("How it learns"), "");
-        if let Some(k) = super::segmented(ui, Rect::new(body.x, body.y - 4.0, 300.0, 30.0), &[mark("In plain words"), mark("Training code")], self.tab) {
+        let body = header(ui, r, &tr("How it learns"), &tr("Learning is a small change to every weight that makes the right next word likelier. Teach the open model one sentence and watch it happen."));
+        if !self.chosen {
+            // A model without a gradient here opens on the explanation.
+            (self.chosen, self.tab) = (true, usize::from(!super::learning::covers(ctx)));
+        }
+        modeldive_ui::audit::bind("tab");
+        if let Some(k) = crate::components::segmented_strip(ui, "learn-tabs", Rect::new(body.x, body.y, body.w, 30.0), &[mark("A real step"), mark("In plain words"), mark("Training code")], self.tab) {
             self.tab = k;
         }
-        let area = body.pad(0.0, 40.0, 0.0, 0.0);
+        let area = body.pad(0.0, 42.0, 0.0, 0.0);
+        if self.tab == 0 {
+            return self.learning.draw(ui, ctx, area);
+        }
+        let Some(m) = ctx.model.as_ref() else { return };
         let source = m.source.clone();
         let has_tokens = m.tokens.is_some();
-        if self.tab == 0 {
+        if self.tab == 1 {
             let job = self.logic.get_or_insert_with(|| Job::spawn(move |_| modeldive_analysis::logic::explain(source.as_ref(), has_tokens).map_err(|e| e.to_string())).named(&tr("Explaining the model's logic")));
             let j = match job.done() {
                 None => return working(ui, area, &tr("Working it out"), 0.0),
@@ -471,7 +569,7 @@ impl View for Code {
                 y - a.y
             });
             if switch_to_code {
-                self.tab = 1;
+                self.tab = 2;
             } else if let Some((tab, tensor)) = open_req {
                 let view = match tab.as_str() {
                     "overview" => "Overview",

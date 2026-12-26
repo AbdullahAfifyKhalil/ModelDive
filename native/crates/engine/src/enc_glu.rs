@@ -176,8 +176,11 @@ impl GluBody {
     pub fn run(&self, mut h: Vec<f32>, n: usize, keep: bool, states: &mut Vec<Vec<f32>>, attention: &mut Vec<Vec<f32>>) -> Result<Vec<f32>> {
         let d = self.heads * self.head_dim;
         let bias = self.alibi.as_ref().map(|s| alibi_bias(s, n));
-        for l in &self.layers {
+        for (at, l) in self.layers.iter().enumerate() {
             crate::stop::check()?;
+            if crate::rely::skipped(at) {
+                continue;
+            }
             let (mut q, mut k, v) = match &l.attn {
                 Attn::Split(q, k, v) => (q.forward(&h, n), k.forward(&h, n), v.forward(&h, n)),
                 Attn::Fused(w) => {

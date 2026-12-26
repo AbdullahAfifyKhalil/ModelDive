@@ -111,6 +111,9 @@ pub fn view_guide(title: &str, subtitle: &str) -> String {
         "Attribution" => format!(
             "### {what}\n{desc}\n### {how}\n1. Click any token in the prompt strip, or click any candidate in **Top guesses** on the right to switch the target token.\n2. Solid bars show **Attention** contribution; lighter bars show **Feed-Forward (MLP)** logit push per layer."
         ),
+        "What it relies on" => format!(
+            "### {what}\n{desc}\n### {how}\n1. The model's own example is measured at once; give a file, a text or another row to ask about yours.\n2. Orange parts speak for the answer, blue ones against it. Click a part to take it out and run again.\n3. **Is it true?** takes the heaviest parts out first and compares with random orders; **How steady** looks for the smallest change that turns the answer; **Layers** leaves out one layer at a time."
+        ),
         "Routing" => format!(
             "### {what}\n{desc}\n### {how}\n1. Open a Mixture-of-Experts (`MoE`) model to see which experts fire for every token across every layer.\n2. Click a layer or token to inspect load balance, top-k router weights, and specialist clusters."
         ),

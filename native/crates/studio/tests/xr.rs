@@ -283,12 +283,22 @@ fn headset_sync(local_models: bool) {
     call(&h.handle, "workspace.set", obj! { "layer" => 2 });
     let mut c2 = Client::open(port);
     c2.send(obj! { "t" => "hello", "token" => token.as_str(), "have" => seq });
+    let run = c2.wait("welcome", 10, |_| true).get("epoch").and_then(Json::as_str).unwrap_or("").to_string();
+    // A number from another run of the app says nothing: the whole scene comes.
+    let first = c2.next().expect("the scene");
+    assert_eq!(kind(&first), "full", "{}", first.to_compact());
+    drop(c2);
+    let mut c2 = Client::open(port);
+    c2.send(obj! { "t" => "hello", "token" => token.as_str(), "have" => seq, "epoch" => run.as_str() });
     c2.wait("welcome", 10, |_| true);
     let first = c2.next().expect("replay");
     assert_ne!(kind(&first), "full", "resumed, not restarted: {}", first.to_compact());
     assert!(first.get("seq").and_then(Json::as_i64).unwrap_or(0) > seq);
     drop(c2);
-
+    // A headset never names a file of this computer.
+    c.send(obj! { "t" => "call", "id" => "file", "name" => "view.models.add", "args" => obj! { "path" => "/etc/hosts" } });
+    let r = c.wait("result", 20, |m| m.get("id").and_then(Json::as_str) == Some("file"));
+    assert_eq!(r.at(&["error", "code"]).and_then(Json::as_str), Some("forbidden"), "{}", r.to_compact());
 
     // Round two: the headset opens Live and runs a prompt through the catalog (the view's own
     // action, listed in the state), and the scene that comes back carries the run's real data:

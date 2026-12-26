@@ -34,6 +34,8 @@ pub enum Out {
     Open,
     /// On to the next lesson.
     Next,
+    /// Exercises about this lesson.
+    Practise,
 }
 
 pub struct Player {
@@ -304,8 +306,9 @@ impl Player {
                 }
             }
         }
-        if self.controls(ui, settings, bar.pad(16.0, 4.0, 16.0, 8.0), last) {
-            out = Out::Next;
+        match self.controls(ui, settings, bar.pad(16.0, 4.0, 16.0, 8.0), last) {
+            Out::None => {}
+            o => out = o,
         }
         ui.canvas.pop_clip();
         out
@@ -477,7 +480,7 @@ impl Player {
         let x = r.x + (r.w - w) / 2.0;
         let ph = (r.h - 96.0).clamp(80.0, 280.0);
         let y = r.y + ((r.h - ph - 90.0) / 2.0).max(0.0);
-        crate::components::motion_previews::draw_preview(ui, Rect::new(x, y, w, ph), guide.kind, modeldive_ui::canvas::Color::hex(guide.accent_hex), guide.badge);
+        crate::components::motion_previews::draw_preview(ui, Rect::new(x, y, w, ph), guide.kind, modeldive_ui::canvas::Color::hex(guide.accent_hex));
         let s = fit(ui, &words, w, 16.0);
         ui.label_center(Rect::new(x, y + ph + 8.0, w, 26.0), &s, 16.0, Font::Medium, c(INK));
         let label = trf("Open {}", &[&tr_dyn(crate::shell::sidebar::display_name(self.lesson.view))]);
@@ -485,11 +488,11 @@ impl Player {
         stage_button(ui, Rect::new(x + (w - bw) / 2.0, y + ph + 42.0, bw, 34.0), &label, true)
     }
 
-    /// The bar; true when "next lesson" was pressed.
-    fn controls(&mut self, ui: &mut Ui, settings: &mut Settings, r: Rect, last: bool) -> bool {
+    /// The bar: `Out::Next` or `Out::Practise` when one of these was pressed.
+    fn controls(&mut self, ui: &mut Ui, settings: &mut Settings, r: Rect, last: bool) -> Out {
         let steps = self.steps();
         // The strong button: what comes next, when the person leads.
-        let mut next_lesson = false;
+        let mut out = Out::None;
         let step = self.now();
         let mut bar_r = r;
         let label = match step {
@@ -503,12 +506,20 @@ impl Player {
             let b = ui.at(r, r.w - w, w, r.y, 30.0);
             if stage_button(ui, b, &l, true) {
                 if last {
-                    next_lesson = true;
+                    out = Out::Next;
                 } else {
                     self.go(self.step + 1);
                 }
             }
             bar_r = ui.at(r, 0.0, r.w - w - 12.0, r.y, r.h);
+            if last && r.w > 520.0 && super::practice::drills_of(self.lesson).next().is_some() {
+                let l = tr("Practise this");
+                let w = (ui.text_width(&l, 12.5, Font::Medium) + 30.0).min(r.w * 0.3);
+                if stage_button(ui, ui.at(bar_r, bar_r.w - w, w, r.y, 30.0), &l, false) {
+                    out = Out::Practise;
+                }
+                bar_r = ui.at(bar_r, 0.0, bar_r.w - w - 12.0, r.y, r.h);
+            }
         }
         // The voice switch.
         let vw = 30.0;
@@ -581,7 +592,7 @@ impl Player {
                 self.t = 0.0;
             }
         }
-        next_lesson
+        out
     }
 }
 

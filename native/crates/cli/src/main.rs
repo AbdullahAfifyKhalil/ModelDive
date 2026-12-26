@@ -137,7 +137,7 @@ Usage:
   modeldive data profile|apply|stream|python|chart|ops …   Data toolkit: profile, clean, transform, chart (see `modeldive data`)
   modeldive bio open|algo|esm|alphafold|uniprot|pdb|cellgemma …
                                   Bioinformatics: AlphaFold DB, UniProtKB, RCSB PDB, 33 bio algorithms, ESM-2, DeepMind CellGemma
-  modeldive train mlp|cnn|lstm|gru|decoder|MODEL_FOLDER DATASET ['{recipe}'] [out=DIR] [log=FILE] [dump] [estimate]
+  modeldive train mlp|cnn|lstm|gru|decoder|MODEL_FOLDER DATASET ['{recipe}'] [label=COLUMN] [tokenizer=FILE] [out=DIR] [log=FILE] [dump] [estimate]
   modeldive finetune MODEL DATASET ['{recipe: method lora/qlora/dpo/simpo/orpo, lora: {r, lora_alpha, target_modules}, ..}'] [out=DIR] [log=FILE] [estimate] [tokens] [prompts=a|b] [resume=DIR]
   modeldive finetune MODEL logits ADAPTER|none ids=1,2,3     Logits of every position with a PEFT adapter applied
   modeldive finetune MODEL generate ADAPTER|none PROMPT [n=64]   Greedy answer through the chat template
@@ -645,10 +645,9 @@ fn run(args: &[String]) -> Result<Json> {
             Ok(obj! { "first8_of_last_token" => Json::Array(last) })
         }
         Some("predict") => {
-            // Tabular models: every CSV row (numbers; a header line is skipped) is one example.
+            // Tabular models: every CSV row is one example; a header picks the columns by name.
             let net = modeldive_engine::graph::Network::open(&path(1)?)?;
-            let rows = modeldive_studio::catalog::runners::csv_rows(&std::fs::read_to_string(arg(args, 2)?)?);
-            modeldive_studio::catalog::runners::predict_json(&net, rows).map_err(modeldive_core::Error::new)
+            modeldive_studio::catalog::runners::predict_table(&net, &std::fs::read_to_string(arg(args, 2)?)?).map_err(modeldive_core::Error::new)
         }
         Some("enc-tokenize") => {
             // An encoder tokenizer folder over a file of lines: modeldive enc-tokenize FOLDER LINES.txt
@@ -800,6 +799,9 @@ fn run(args: &[String]) -> Result<Json> {
             }
             let mut studio = modeldive_studio::Studio::new(model);
             studio.force_theme(forced);
+            if !["welcome", "home"].contains(&view.to_ascii_lowercase().as_str()) && !studio.view_names().iter().any(|v| v.eq_ignore_ascii_case(&view)) {
+                return Err(modeldive_core::Error::new(format!("there is no view called {view}; the views are {}", studio.view_names().join(", "))));
+            }
             studio.select(&view);
             // Keep drawing until background work settles (opening, the engine, the view's job).
             let started = std::time::Instant::now();
@@ -932,7 +934,7 @@ fn run(args: &[String]) -> Result<Json> {
                     modeldive_studio::results::append(&rec);
                     return Ok(report(run));
                 }
-                if modeldive_studio::bench_ts::suites().iter().any(|t| t.1 == suite) && modeldive_engine::ts::supports(&config) {
+                if modeldive_studio::bench_ts::NAMES.contains(&suite.as_str()) && modeldive_engine::ts::supports(&config) {
                     let fc = std::sync::Arc::new(modeldive_engine::ts::Forecaster::open(&path)?);
                     let run = modeldive_studio::bench_ts::run(&fc, &suite, n, &p, &each).map_err(modeldive_core::Error::new)?;
                     modeldive_studio::bench::append_history(&run);

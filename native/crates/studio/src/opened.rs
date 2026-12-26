@@ -1,6 +1,6 @@
 //! Open model session state (`Opened`, `Engine`, `Runner`, `Ctx`, `UpdateState`, `ServerInfo`).
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use modeldive_core::{Json, Source};
@@ -665,6 +665,21 @@ pub fn open_kaggle(spec: modeldive_core::remote::kaggle::Spec, version: u32, fil
     .named(&tr("Opening"))
 }
 
+/// The model file of a folder that has no config: recommenders, graph networks, GANs and policies
+/// are known by their file, so the folder opens as that file.
+fn lone_model(dir: &Path) -> Option<PathBuf> {
+    if !dir.is_dir() || ["config.json", "model_index.json"].iter().any(|f| dir.join(f).exists()) {
+        return None;
+    }
+    let mut files: Vec<PathBuf> = std::fs::read_dir(dir).ok()?.flatten().map(|e| e.path()).filter(|p| p.is_file() && p.extension().and_then(|e| e.to_str()).is_some_and(|e| ["pt", "pth", "ckpt", "onnx"].contains(&e))).collect();
+    // A folder of many files is a collection, not one model.
+    if files.len() > 4 {
+        return None;
+    }
+    files.sort_by_key(|p| (p.file_stem().is_none_or(|s| s != "model"), p.extension().is_some_and(|e| e == "onnx"), p.clone()));
+    files.into_iter().find(|p| matches!(modeldive_engine::kind::detect(p).kind, ModelKind::Recommender | ModelKind::Gnn | ModelKind::Generative | ModelKind::Policy))
+}
+
 pub(crate) fn open_now(path: PathBuf, p: &jobs::Progress) -> Result<Opened, String> {
     {
         // `hf://…`, a Hub URL or an https file: a stub folder whose weights stay on the server.
@@ -672,6 +687,7 @@ pub(crate) fn open_now(path: PathBuf, p: &jobs::Progress) -> Result<Opened, Stri
             Some(r) => r.map_err(|e| remote::explain(&e))?,
             None => path,
         };
+        let path = lone_model(&path).unwrap_or(path);
         let remote = remote::RemoteModel::of(&path);
         if let Some(r) = &remote {
             modeldive_core::remote::reset_stats(r.total);
@@ -731,3 +747,18 @@ pub(crate) fn open_now(path: PathBuf, p: &jobs::Progress) -> Result<Opened, Stri
     }
 }
 
+#[cfg(test)]
+mod lone_model_tests {
+    use super::*;
+
+    #[test]
+    fn a_folder_with_a_recommender_opens_as_its_model_file() {
+        let all = Path::new(env!("CARGO_MANIFEST_DIR")).join("../engine/tests/fixtures");
+        for (dir, file) in [("runners18/rec_mf", "model.pt"), ("runners18/rec_sasrec", "model.pt")] {
+            assert_eq!(lone_model(&all.join(dir)), Some(all.join(dir).join(file)), "{dir}");
+        }
+        // A model with a config, and a folder of many models, stay as they are.
+        assert_eq!(lone_model(&all.join("runners18/nomic_embed")), None);
+        assert_eq!(lone_model(&all.join("runners16")), None);
+    }
+}

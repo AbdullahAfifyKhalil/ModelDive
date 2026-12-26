@@ -4,11 +4,12 @@
 use crate::lang::{mark, tr, trf};
 use std::sync::Arc;
 
-use modeldive_engine::inspect::{self, Flow, Sampling, Session};
+use modeldive_engine::inspect;
+use modeldive_engine::measure::{lens_cells, LensCell};
 use modeldive_engine::model::{Controls, Record};
 use modeldive_ui::canvas::Rect;
-use modeldive_ui::charts::{self, Series};
-use modeldive_ui::{id, id2, ButtonKind, Font, Ui};
+use modeldive_ui::charts;
+use modeldive_ui::{id, ButtonKind, Font, Ui};
 
 use super::{empty, error, header, need_engine, working, View};
 use crate::components::{layer_slider, open_in_menu, open_in_width, pill_width, prompt_box, small_pill, OpenIn};
@@ -39,23 +40,54 @@ fn layer_head_choices(layer: usize, head: Option<usize>, here: &str) -> Vec<Open
     [mark("Attention"), mark("Heads"), mark("Logit lens"), mark("Encode"), mark("Patching"), mark("Steering"), mark("Live")].into_iter().filter(|v| *v != here).map(|v| (v, t(head))).collect()
 }
 
+/// The word to follow as one token (as it would stand after another word), with its text.
+fn watched(tk: &modeldive_engine::tokenizer::Tokenizer, word: &str) -> Result<Option<(u32, String)>, String> {
+    if word.is_empty() {
+        return Ok(None);
+    }
+    let spaced = tk.encode(&format!(" {word}"));
+    let one = if spaced.len() == 1 { spaced[0] } else { tk.encode(word).first().copied().ok_or_else(|| tr("That token is empty"))? };
+    Ok(Some((one, util::visible(&tk.decode(&[one], false)))))
+}
+
+/// Dark or white, whichever reads better on `c`.
+fn ink_on(c: modeldive_ui::Color) -> modeldive_ui::Color {
+    let light = 0.299 * c.r + 0.587 * c.g + 0.114 * c.b;
+    if light > 0.55 { modeldive_ui::Color::rgb(16, 20, 28) } else { modeldive_ui::Color::WHITE }
+}
+
 fn token_texts(e: &Engine, ids: &[u32]) -> Vec<String> {
     ids.iter().map(|&i| util::visible(&e.tokenizer.decode(&[i], false))).collect()
 }
 
 // ---------------------------------------------------------------------------------------------
 
-type LensResult = (Vec<String>, super::probe::Lens);
+struct LensResult {
+    tokens: Vec<String>,
+    lens: super::probe::Lens,
+    /// Per state and position: how each layer stands beside the final answer (language models).
+    cells: Vec<Vec<LensCell>>,
+    /// The word followed, when it is not each position's own answer.
+    watch: Option<String>,
+}
+
+/// What a cell's colour stands for.
+const LENS_SHOW: [&str; 4] = [mark("Each layer's guess"), mark("Chance of the answer"), mark("Distance from the answer"), mark("Doubt")];
+const LENS_KEYS: [&str; 4] = ["guess", "answer", "distance", "doubt"];
 
 pub struct Lens {
     text: String,
+    /// Follow this word through the layers instead of each position's own answer.
+    watch: String,
+    show: usize,
     job: Option<Job<LensResult>>,
     sync: PromptSync,
 }
 
 impl Default for Lens {
     fn default() -> Self {
-        Lens { text: "The capital of France is".into(), job: None, sync: PromptSync::default() }
+        let show = std::env::var("MODELDIVE_LENS_SHOW").ok().and_then(|v| v.parse().ok()).unwrap_or(0usize).min(3);
+        Lens { text: "The capital of France is".into(), watch: String::new(), show, job: None, sync: PromptSync::default() }
     }
 }
 
@@ -88,22 +120,60 @@ impl View for Lens {
         if let Some(l) = ctx.ws.layer {
             s.push_str(&format!("Layer {l} is selected. "));
         }
-        if let Some(Some(Ok((tokens, lens)))) = self.job.as_ref().map(|j| j.result.as_ref()) {
-            s.push_str(&format!("{} positions × {} rows (embed + layers). ", tokens.len(), lens.len()));
+        if let Some(Some(Ok(r))) = self.job.as_ref().map(|j| j.result.as_ref()) {
+            s.push_str(&format!("{} positions × {} rows (embed + layers). ", r.tokens.len(), r.lens.len()));
+            let at = crate::components::tokens::chosen(ctx, r.tokens.len()).unwrap_or(r.tokens.len().saturating_sub(1));
+            let row = |l: usize| if l == 0 { "embed".to_string() } else { format!("layer {}", l - 1) };
+            s.push_str(&format!("After “{}”: {}. ", r.tokens.get(at).map(String::as_str).unwrap_or(""), r.lens.iter().enumerate().filter_map(|(l, x)| x.get(at)?.first().map(|(w, p)| format!("{} “{w}” {:.0}%", row(l), p * 100.0))).collect::<Vec<_>>().join(", ")));
+            if !r.cells.is_empty() {
+                let settled = modeldive_engine::measure::settled(&r.cells);
+                s.push_str(&format!("The answer stays on top from: {}. ", settled.iter().zip(&r.tokens).map(|(l, t)| format!("“{t}” {}", if *l >= r.cells.len() { "never".into() } else { row(*l) })).collect::<Vec<_>>().join(", ")));
+            }
         }
         s
+    }
+    fn data(&self, _ctx: &Ctx) -> modeldive_core::Json {
+        use modeldive_core::{obj, Json};
+        let Some(Some(Ok(r))) = self.job.as_ref().map(|j| j.result.as_ref()) else { return Json::Null };
+        let mut rows = Vec::new();
+        for (l, layer) in r.lens.iter().enumerate() {
+            for (i, top) in layer.iter().enumerate() {
+                let mut o = obj! { "layer" => if l == 0 { "embed".to_string() } else { (l - 1).to_string() }, "position" => i, "after" => r.tokens.get(i).cloned(), "guess" => top.first().map(|t| t.0.clone()), "chance" => top.first().map(|t| f64::from(t.1)) };
+                if let Some(c) = r.cells.get(l).and_then(|c| c.get(i)) {
+                    o.insert("chance_of_answer", f64::from(c.answer));
+                    o.insert("rank_of_answer", i64::from(c.rank));
+                    o.insert("distance_bits", f64::from(c.gap));
+                    o.insert("doubt_bits", f64::from(c.entropy));
+                }
+                rows.push(o);
+            }
+        }
+        let settled: Vec<Json> = modeldive_engine::measure::settled(&r.cells).into_iter().zip(&r.tokens).map(|(l, t)| obj! { "after" => t.clone(), "settled_from_layer" => if l == 0 { Json::from("embed") } else if l >= r.cells.len() { Json::Null } else { Json::from(l as i64 - 1) } }).collect();
+        obj! { "prompt" => self.text.clone(), "followed_word" => r.watch.clone(), "settled" => Json::Array(settled), "cells" => Json::Array(rows) }
     }
     fn actions(&self) -> Vec<super::ActionSpec> {
         use super::ActionSpec as A;
         vec![
-            A::new("run", mark("Run the logit lens again"), "Run the logit lens on a prompt: what each layer would predict as the next token. The context then lists the guesses by layer.").str("prompt", "The text (default: the Workspace prompt).").long(),
+            A::new("run", mark("Run the logit lens again"), "Run the logit lens on a prompt: what each layer would predict as the next token. The context then lists the guesses by layer.").str("prompt", "The text (default: the Workspace prompt).").str("follow", "Follow this word through the layers instead of each position's own answer (language models).").long(),
+            A::new("show", mark("Choose what the lens shows"), "What the cells show: each layer's guess; the chance it gives the final answer (or the followed word); how far its whole distribution is from the final one, in bits; or its own doubt, in bits.").choice("what", "guess, answer, distance or doubt.", &LENS_KEYS).req(),
         ]
     }
     fn act(&mut self, _ctx: &mut Ctx, action: &str, args: &modeldive_core::Json) -> Option<String> {
-        (action == "run").then(|| {
-            self.job = None;
-            act_run(&mut self.text, args)
-        })?
+        let s = |k: &str| args.get(k).and_then(modeldive_core::Json::as_str);
+        match action {
+            "run" => {
+                self.job = None;
+                if let Some(w) = s("follow") {
+                    self.watch = w.to_string();
+                }
+                act_run(&mut self.text, args)
+            }
+            "show" => {
+                self.show = LENS_KEYS.iter().position(|k| s("what") == Some(k))?;
+                Some(format!("showing {}", LENS_SHOW[self.show]))
+            }
+            _ => None,
+        }
     }
 
     fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
@@ -126,8 +196,20 @@ impl View for Lens {
             },
         };
         let running = self.job.as_mut().is_some_and(|j| j.running());
-        if prompt_box(ui, Rect::new(body.x, body.y, body.w, 34.0), ("lens-text", &tr("Look")), &mut ctx.ws, &mut self.sync, &mut self.text, running) || self.job.is_none() {
+        // Only a language model's layers can all be read beside its final answer.
+        let deep = vin.is_some() || matches!(probe, Some(super::probe::Probe::Llm(_)));
+        let mut enter = false;
+        let line = Rect::new(body.x, body.y, body.w, 34.0);
+        let line = if deep && body.w >= 560.0 {
+            let (f, rest) = ui.trail(line, 180.0);
+            enter = crate::components::act::text_field(ui, "run", id("lens-watch"), f, &mut self.watch, &tr("Follow a word…"));
+            ui.at(rest, 0.0, rest.w - 10.0, rest.y, 34.0)
+        } else {
+            line
+        };
+        if prompt_box(ui, line, ("lens-text", &tr("Look")), &mut ctx.ws, &mut self.sync, &mut self.text, running) || self.job.is_none() || (enter && !running) {
             let text = self.text.clone();
+            let watch = self.watch.trim().to_string();
             let probe = probe.clone();
             self.job = Some(Job::spawn_model(move |_| match (vin, probe) {
                 (Some(v), _) => {
@@ -136,6 +218,8 @@ impl View for Lens {
                     let model = &v.vlm.llm;
                     let p = inspect::probe(model, &run.ids, &run.controls, Record { states: true, ..Default::default() }).map_err(|x| x.to_string())?;
                     let d = model.hidden;
+                    let followed = watched(&v.vlm.tokenizer, &watch)?;
+                    let cells = lens_cells(model, &p.states, &run.shown, followed.as_ref().map(|w| w.0));
                     let lens = p
                         .states
                         .iter()
@@ -145,7 +229,7 @@ impl View for Lens {
                             (0..run.shown.len()).map(|i| inspect::top_k(&modeldive_engine::model::softmax_vec(&logits[i * model.vocab..(i + 1) * model.vocab]), 5).into_iter().map(|(id, q)| (util::visible(&v.vlm.tokenizer.decode(&[id], false)), q)).collect()).collect()
                         })
                         .collect();
-                    Ok((run.tokens, lens))
+                    Ok(LensResult { tokens: run.tokens, lens, cells, watch: followed.map(|w| w.1) })
                 }
                 (None, None) => Err(tr("No model")),
                 (None, Some(probe)) => match probe {
@@ -153,10 +237,13 @@ impl View for Lens {
                     let ids = e.tokenizer.with_start(e.tokenizer.encode(&text));
                     let p = inspect::probe(&e.model, &ids, &Controls::default(), Record { states: true, ..Default::default() }).map_err(|x| x.to_string())?;
                     let lens = inspect::logit_lens(&e.model, &p, 5).into_iter().map(|layer| layer.into_iter().map(|top| top.into_iter().map(|(id, p)| (util::visible(&e.tokenizer.decode(&[id], false)), p)).collect()).collect()).collect();
-                    Ok((token_texts(&e, &ids), lens))
+                    let followed = watched(&e.tokenizer, &watch)?;
+                    let shown: Vec<usize> = (0..ids.len()).collect();
+                    let cells = lens_cells(&e.model, &p.states, &shown, followed.as_ref().map(|w| w.0));
+                    Ok(LensResult { tokens: token_texts(&e, &ids), lens, cells, watch: followed.map(|w| w.1) })
                 }
-                super::probe::Probe::Enc(enc) => super::probe::encoder_lens(&enc, &text, 5),
-                super::probe::Probe::S2s(m) => super::probe::s2s_pass(&m, &text).map(|p| (p.target, p.lens)),
+                super::probe::Probe::Enc(enc) => super::probe::encoder_lens(&enc, &text, 5).map(|(tokens, lens)| LensResult { tokens, lens, cells: Vec::new(), watch: None }),
+                super::probe::Probe::S2s(m) => super::probe::s2s_pass(&m, &text).map(|p| LensResult { tokens: p.target, lens: p.lens, cells: Vec::new(), watch: None }),
                 },
             }));
         }
@@ -165,12 +252,28 @@ impl View for Lens {
         match job.done() {
             None => working(ui, area, &tr("Reading every layer"), 0.0),
             Some(Err(e)) => error(ui, area, &e.clone()),
-            Some(Ok((tokens, lens))) => {
-                let (tokens, lens) = (tokens.clone(), lens.clone());
+            Some(Ok(res)) => {
+                let (tokens, lens) = (&res.tokens, &res.lens);
                 let n = tokens.len();
                 let rows = lens.len();
+                let show = if res.cells.is_empty() { 0 } else { self.show };
+                let area = if res.cells.is_empty() {
+                    area
+                } else {
+                    let (bar, area) = area.take_top(38.0);
+                    modeldive_ui::audit::bind("show");
+                    if let Some(k) = crate::components::segmented_strip(ui, "lens-show", Rect::new(bar.x, bar.y, bar.w, 30.0), &LENS_SHOW, show) {
+                        self.show = k;
+                    }
+                    area
+                };
+                let word = res.watch.clone();
+                let settled = modeldive_engine::measure::settled(&res.cells);
+                // The widest value of the two measures in bits, to colour them by.
+                let top_of = |f: &dyn Fn(&LensCell) -> f32| res.cells.iter().flatten().map(f).fold(1e-6, f32::max);
+                let (gap_max, doubt_max) = (top_of(&|c| c.gap), top_of(&|c| c.entropy));
                 let (row_r, area) = area.take_top(30.0);
-                crate::components::tokens::token_row(ui, ctx, row_r, &tokens, &self.text, "Logit lens");
+                crate::components::tokens::token_row(ui, ctx, row_r, tokens, &self.text, "Logit lens");
                 let chosen_token = crate::components::tokens::chosen(ctx, n);
                 let mut picked_token = None;
                 let label_w = 70.0;
@@ -211,17 +314,45 @@ impl View for Lens {
                         for (c, top) in layer.iter().enumerate() {
                             let cell = Rect::new(col_x(a, c), y + 1.0, col_w - 2.0, row_h - 2.0);
                             let Some((best, p)) = top.first() else { continue };
-                            let p = *p;
-                            ui.canvas.fill_round_rect(cell, 3.0, t.sequential(p.powf(0.6)));
-                            let ink = if p > 0.45 { modeldive_ui::Color::WHITE } else { t.ink };
-                            ui.label_center(cell.pad(3.0, 0.0, 3.0, 0.0), best, 11.5, Font::Mono, ink);
+                            let deep = res.cells.get(ri).and_then(|x| x.get(c));
+                            let (k, words) = match (show, deep) {
+                                (1, Some(d)) => (d.answer, format!("{:.0}%", d.answer * 100.0)),
+                                (2, Some(d)) => (d.gap / gap_max, format!("{:.1}", d.gap)),
+                                (3, Some(d)) => (d.entropy / doubt_max, format!("{:.1}", d.entropy)),
+                                _ => (*p, best.clone()),
+                            };
+                            let fill = t.sequential(k.clamp(0.0, 1.0).powf(0.6));
+                            ui.canvas.fill_round_rect(cell, 3.0, fill);
+                            ui.label_center(cell.pad(3.0, 0.0, 3.0, 0.0), &words, 11.5, Font::Mono, ink_on(fill));
+                            // From here on the final answer stays on top.
+                            if show <= 1 && ri > 0 && settled.get(c) == Some(&ri) {
+                                ui.canvas.fill_rect(Rect::new(cell.x, cell.bottom() - 2.0, cell.w, 2.0), t.diverge[1]);
+                            }
                             if ui.hover(cell) {
-                                let list: Vec<String> = top.iter().map(|(w, p)| format!("{:>5.1}%  {}", p * 100.0, w)).collect();
+                                let mut list: Vec<String> = top.iter().map(|(w, p)| format!("{:>5.1}%  {}", p * 100.0, w)).collect();
+                                if let Some(d) = deep {
+                                    list.push(match &word {
+                                        Some(w) => trf("“{}”: {}%, place {}", &[w, &format!("{:.1}", d.answer * 100.0), &d.rank]),
+                                        None => trf("the final answer: {}%, place {}", &[&format!("{:.1}", d.answer * 100.0), &d.rank]),
+                                    });
+                                    list.push(trf("{} bits from the final layer, {} bits of doubt", &[&format!("{:.2}", d.gap), &format!("{:.2}", d.entropy)]));
+                                }
                                 ui.tip_here(trf("{}, after “{}”\n{}", &[&name, &crate::components::tokens::plain(&tokens[c]), &list.join("\n")]));
                             }
                         }
                     }
-                    28.0 + rows as f32 * row_h + 10.0
+                    let mut y = a.y + 28.0 + rows as f32 * row_h + 10.0;
+                    if !settled.is_empty() {
+                        let late = settled.iter().filter(|l| **l + 1 >= rows).count();
+                        let text = match (&word, show) {
+                            (_, 2) => tr("How many bits this layer's whole list of guesses is from the last layer's. It reaches 0 at the top; a sudden drop is where the answer was worked out."),
+                            (_, 3) => tr("How undecided each layer is, in bits: 0 is certain, one bit is a coin toss between two words."),
+                            (Some(w), _) => trf("Following “{}”: the orange line marks where it takes the first place and keeps it.", &[w]),
+                            _ => trf("The orange line marks the layer from which the final answer stays on top. {} of {} positions are decided only in the last layer.", &[&late, &n]),
+                        };
+                        y += ui.paragraph(Rect::new(a.x, y, area.w.min(860.0), 40.0), &text, 12.0, Font::Regular, t.ink2) + 8.0;
+                    }
+                    y - a.y
                 });
                 if let Some(l) = picked {
                     ctx.ws.layer = Some(l);
@@ -287,6 +418,37 @@ impl View for Attention {
         self.job.as_ref().is_some_and(|j| j.result.is_none())
     }
 
+    /// Every head in numbers: how widely it looks, and how much of it goes to itself, the token
+    /// before and the first token.
+    fn data(&self, ctx: &Ctx) -> modeldive_core::Json {
+        use modeldive_core::{obj, Json};
+        let Some(Some(Ok(res))) = self.job.as_ref().map(|j| j.result.as_ref()) else { return Json::Null };
+        let (tokens, keys, layers): (&[String], &[String], &[Vec<f32>]) = match &res.pass {
+            Some(p) => p.part(self.part),
+            None => (&res.tokens, &res.tokens, &res.layers),
+        };
+        let (n, nc) = (tokens.len(), keys.len());
+        let square = !matches!((&res.pass, self.part), (Some(_), super::probe::Part::Cross));
+        let mut rows = Vec::new();
+        for (l, a) in layers.iter().enumerate().filter(|_| n * nc > 0) {
+            for (h, m) in a.chunks_exact(n * nc).enumerate() {
+                let mean = |f: &dyn Fn(usize) -> f32, from: usize| (from..n).map(f).sum::<f32>() as f64 / (n - from).max(1) as f64;
+                let wide = mean(&|q| (-m[q * nc..(q + 1) * nc].iter().filter(|p| **p > 0.0).map(|p| p * p.ln()).sum::<f32>()).exp(), 0);
+                let mut o = obj! { "layer" => l, "head" => h, "tokens_looked_at" => wide, "on_the_first_token" => mean(&|q| m[q * nc], 1.min(n - 1)) };
+                if square {
+                    o.insert("on_itself", mean(&|q| m[q * nc + q], 0));
+                    o.insert("on_the_token_before", mean(&|q| if q > 0 { m[q * nc + q - 1] } else { 0.0 }, 1.min(n - 1)));
+                }
+                rows.push(o);
+            }
+        }
+        let mut j = obj! { "prompt" => self.text.clone(), "tokens" => Json::Array(tokens.iter().map(|t| Json::from(t.clone())).collect()), "heads" => Json::Array(rows) };
+        let (l, h) = (ctx.ws.layer.unwrap_or(0), ctx.ws.head.unwrap_or(0));
+        if let Some(m) = layers.get(l).and_then(|a| a.get(h * n * nc..(h + 1) * n * nc)).filter(|m| !m.is_empty() && n <= 256) {
+            j.insert("chosen", obj! { "layer" => l, "head" => h, "weights" => Json::Array(m.chunks(nc).map(|r| Json::Array(r.iter().map(|v| Json::from(f64::from(*v))).collect())).collect()) });
+        }
+        j
+    }
     fn context(&self, ctx: &Ctx) -> String {
         let part = if super::probe::is_seq2seq(ctx) { format!(" Showing {:?}.", self.part) } else { String::new() };
         format!("Attention on \"{}\": layer {}, head {} selected.{part}", self.text, ctx.ws.layer.unwrap_or(0), ctx.ws.head.unwrap_or(0))
@@ -397,8 +559,8 @@ impl View for Attention {
         // in a right-to-left language); the layer and head numbers do not.
         let rtl = ui.state.rtl;
         // The small maps lead (at the right in RTL), head 0 first in reading order — scrollable so 32–64+ head models never clip.
-        let (grid, detail) = ui.lead(rest, (rest.w * 0.42).max(260.0));
         let cols = ((heads as f32).sqrt().ceil() as usize).clamp(1, 6);
+        let (grid, detail) = ui.lead(rest, (rest.w * 0.42).max(260.0).min(cols as f32 * 120.0 + 12.0));
         ui.scroll(id("att-heads-grid"), grid, |ui, ga| {
             let cell = ((ga.w - 8.0) / cols as f32).min(120.0);
             for h in 0..heads {
@@ -425,7 +587,9 @@ impl View for Attention {
         // The chosen head, large, with token labels.
         let d = if rtl { detail.pad(0.0, 0.0, 16.0, 0.0) } else { detail.pad(16.0, 0.0, 0.0, 0.0) };
         let label_w = 90.0;
-        let side = (d.w - label_w).min(d.h - 230.0).max(120.0);
+        // With room beside the map, the chosen token's row stands there and the map takes the height.
+        let beside = d.w - label_w - (d.h - 64.0) > 240.0;
+        let side = (d.w - label_w).min(if beside { d.h - 64.0 } else { d.h - 230.0 }).max(120.0);
         let hm = if rtl { Rect::new(d.x, d.y + 20.0, side, side) } else { Rect::new(d.x + label_w, d.y + 20.0, side, side) };
         ui.label(Rect::new(d.x, d.y - 4.0, d.w, 20.0), &trf("Layer {}, head {}", &[&li, &head]), 13.5, Font::Bold, t.ink);
         if let (Some((kept, all, share)), None) = (res.cut, &res.pass) {
@@ -474,359 +638,16 @@ impl View for Attention {
         let row = &m[q * nc..(q + 1) * nc];
         let tr_r = Rect::new(d.x, hm.bottom() + 8.0, d.w, 26.0);
         crate::components::tokens::token_row(ui, ctx, tr_r, tokens, &self.text, "Attention");
-        let lr = Rect::new(hm.x, tr_r.bottom() + 8.0, side, (d.bottom() - tr_r.bottom() - 8.0).max(80.0));
+        let lr = if beside { Rect::new(hm.x, hm.y, side, side) } else { Rect::new(hm.x, tr_r.bottom() + 8.0, side, (d.bottom() - tr_r.bottom() - 8.0).max(80.0)) };
         if lr.h >= 80.0 {
             let title = if chosen_token.is_some() { trf("Where “{}” looks", &[&tokens[q]]) } else { tr("Where the last token looks") };
-            let inner = ui.panel(Rect::new(d.x, lr.y, d.w, lr.h), &title);
+            let place = if beside { ui.at(d, label_w + side + 20.0, d.w - label_w - side - 20.0, lr.y, lr.h) } else { Rect::new(d.x, lr.y, d.w, lr.h) };
+            let inner = ui.panel(place, &title);
             if rtl {
                 let reversed: Vec<f32> = row.iter().rev().copied().collect();
                 charts::bar_chart(ui, inner, &reversed, &|i| keys[nc - 1 - i].clone(), &|_| t.series);
             } else {
                 charts::bar_chart(ui, inner, row, &|i| keys[i].clone(), &|_| t.series);
-            }
-        }
-    }
-}
-
-// ---------------------------------------------------------------------------------------------
-
-struct AttributionResult {
-    /// The prompt's tokens and the position explained.
-    tokens: Vec<String>,
-    at: usize,
-    token: String,
-    attention: Vec<f32>,
-    feed_forward: Vec<f32>,
-    through: Vec<f32>,
-    top: Vec<(String, f32)>,
-}
-
-pub struct Attribution {
-    text: String,
-    target: String,
-    job: Option<Job<AttributionResult>>,
-    sync: PromptSync,
-    /// The shared token the last run explained (None: the last position).
-    at: Option<usize>,
-}
-
-impl Default for Attribution {
-    fn default() -> Self {
-        Attribution { text: "The Eiffel Tower is located in the city of".into(), target: String::new(), job: None, sync: PromptSync::default(), at: None }
-    }
-}
-
-impl View for Attribution {
-    fn name(&self) -> &'static str {
-        mark("Attribution")
-    }
-    fn group(&self) -> &'static str {
-        mark("Look inside")
-    }
-    fn hint(&self) -> &'static str {
-        mark("Which layers push the next token up or down (direct logit attribution)")
-    }
-    fn reset(&mut self) {
-        self.job = None;
-    }
-    fn syncs_workspace(&self) -> bool {
-        true
-    }
-    fn busy(&self) -> bool {
-        self.job.as_ref().is_some_and(|j| j.result.is_none())
-    }
-
-    fn context(&self, _ctx: &Ctx) -> String {
-        let mut s = format!("Attribution of the next token after \"{}\". ", self.text);
-        if let Some(Some(Ok(res))) = self.job.as_ref().map(|j| j.result.as_ref()) {
-            let (best, v) = res.attention.iter().chain(res.feed_forward.iter()).enumerate().fold((0, 0f32), |a, (i, &v)| if v.abs() > a.1.abs() { (i, v) } else { a });
-            s.push_str(&format!("Position {} (“{}”). ", res.at, res.tokens.get(res.at).map(String::as_str).unwrap_or("")));
-            s.push_str(&format!("Explaining “{}”; the strongest single push is {:.2} (part {best}). Top guesses: {}.", res.token, v, res.top.iter().map(|(t, p)| format!("{t} {:.0}%", p * 100.0)).collect::<Vec<_>>().join(", ")));
-        }
-        s
-    }
-    fn actions(&self) -> Vec<super::ActionSpec> {
-        use super::ActionSpec as A;
-        vec![
-            A::new("run", mark("Explain the next token again"), "Attribute the next token (or a given target token) to the input tokens.").str("prompt", "The text.").str("token", "The target token to explain (default: the model's top guess).").long(),
-        ]
-    }
-    fn act(&mut self, _ctx: &mut Ctx, action: &str, args: &modeldive_core::Json) -> Option<String> {
-        (action == "run").then(|| {
-            self.job = None;
-            if let Some(t) = args.get("token").and_then(modeldive_core::Json::as_str) {
-                self.target = t.to_string();
-            }
-            act_run(&mut self.text, args)
-        })?
-    }
-
-    fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
-        let t = ui.theme.clone();
-        let body = header(ui, r, &tr("Attribution"), &tr("For the next token, how much each layer's attention and feed-forward output raised (orange) or lowered (blue) its score, read through the output head."));
-        let Some(vin) = super::probe::vlm_input(ui, ctx, body) else { return };
-        let engine = match &vin {
-            Some(_) => None,
-            None => match need_engine(ui, ctx, body) {
-                Some(e) => Some(e),
-                None => return,
-            },
-        };
-        let running = self.job.as_mut().is_some_and(|j| j.running());
-        let (target_r, pr) = Rect::new(body.x, body.y, body.w, 34.0).take_right(230.0);
-        modeldive_ui::audit::bind("run");
-        ui.text_field(id("dla-target"), target_r.pad(10.0, 0.0, 0.0, 0.0), &mut self.target, &tr("Token to explain (blank = top)"));
-        // The shared token, when chosen, is the position whose next token is explained.
-        let moved = !running && self.job.is_some() && ctx.ws.token != self.at;
-        if prompt_box(ui, pr, ("dla-text", &tr("Explain")), &mut ctx.ws, &mut self.sync, &mut self.text, running) || self.job.is_none() || moved {
-            let e = engine.clone();
-            let vin = vin;
-            let text = self.text.clone();
-            let target = self.target.clone();
-            self.at = ctx.ws.token;
-            let at = self.at;
-            self.job = Some(Job::spawn_model(move |_| {
-                // A VLM runs the picture and the prompt through its chat template; the strip shows
-                // the text positions and a few image tokens.
-                let run = match &vin {
-                    Some(v) => Some(super::probe::vlm_run(v, &text)?),
-                    None => None,
-                };
-                let (model, tokenizer) = match (&vin, &e) {
-                    (Some(v), _) => (&v.vlm.llm, &v.vlm.tokenizer),
-                    (None, Some(e)) => (&e.model, &e.tokenizer),
-                    _ => return Err(tr("No model")),
-                };
-                let (ids, controls, tokens, shown) = match run {
-                    Some(r) => (r.ids, r.controls, r.tokens, r.shown),
-                    None => {
-                        let ids = tokenizer.with_start(tokenizer.encode(&text));
-                        let tokens = ids.iter().map(|&i| util::visible(&tokenizer.decode(&[i], false))).collect::<Vec<_>>();
-                        let shown = (0..ids.len()).collect();
-                        (ids, Controls::default(), tokens, shown)
-                    }
-                };
-                if ids.is_empty() || shown.is_empty() {
-                    return Err(tr("The prompt produced no tokens."));
-                }
-                let p = inspect::probe(model, &ids, &controls, inspect::record_all()).map_err(|x| x.to_string())?;
-                let at_shown = at.map_or(shown.len() - 1, |a| a.min(shown.len() - 1));
-                let last = shown[at_shown];
-                let v = model.vocab;
-                let tid = if target.trim().is_empty() {
-                    inspect::argmax(&p.logits[last * v..(last + 1) * v])
-                } else {
-                    let mut t = tokenizer.encode(&target);
-                    if t.is_empty() {
-                        return Err(tr("That token is empty"));
-                    }
-                    // Prefer the form with a leading space, as it would follow a word.
-                    let spaced = tokenizer.encode(&format!(" {}", target.trim()));
-                    if spaced.len() == 1 {
-                        t = spaced;
-                    }
-                    t[0]
-                };
-                let parts = inspect::direct_logit_attribution(model, &p, last, tid);
-                let probs = p.probabilities(last, v);
-                let top = inspect::top_k(&probs, 8).into_iter().map(|(i, q)| (util::visible(&tokenizer.decode(&[i], false)), q)).collect();
-                Ok(AttributionResult {
-                    tokens,
-                    at: at_shown,
-                    token: util::visible(&tokenizer.decode(&[tid], false)),
-                    attention: parts.iter().map(|x| x.0).collect(),
-                    feed_forward: parts.iter().map(|x| x.1).collect(),
-                    through: inspect::token_through_layers(model, &p, last, tid),
-                    top,
-                })
-            }));
-        }
-        let area = body.pad(0.0, 48.0, 0.0, 0.0);
-        let Some(job) = self.job.as_mut() else { return };
-        let res = match job.done() {
-            None => return working(ui, area, &tr("Taking the answer apart"), 0.0),
-            Some(Err(e)) => return error(ui, area, &e.clone()),
-            Some(Ok(v)) => v,
-        };
-        // The prompt's tokens: click one to explain what comes after it.
-        let (strip, area) = area.take_top(64.0);
-        let mut x = strip.x;
-        let mut clicked = None;
-        for (i, tk) in res.tokens.iter().enumerate() {
-            let w = ui.text_width(tk, 12.0, Font::Mono) + 12.0;
-            if x + w > strip.right() {
-                break;
-            }
-            let chip = ui.at(strip, x - strip.x, w, strip.y, 24.0);
-            let on = i == res.at;
-            ui.canvas.fill_round_rect(chip, 4.0, if on { t.series.with_alpha(0.25) } else { t.wash });
-            crate::components::tokens::label(ui, chip, tk, 12.0, Font::Mono, t.ink, false);
-            if ui.clicked(chip) {
-                clicked = Some(i);
-            }
-            x += w + 4.0;
-        }
-        let (tokens, text) = (res.tokens.clone(), self.text.clone());
-        crate::components::tokens::token_row(ui, ctx, Rect::new(strip.x, strip.y + 30.0, strip.w, 26.0), &tokens, &text, "Attribution");
-        if clicked.is_some() {
-            ctx.ws.token = clicked;
-        }
-        let Some(Ok(res)) = self.job.as_mut().and_then(|j| j.done()) else { return };
-        let (right, left) = area.take_right(260.0);
-        let left = left.pad(0.0, 0.0, 14.0, 0.0);
-        let h = (left.h - 12.0) / 2.0;
-        let c1 = Rect::new(left.x, left.y, left.w, h);
-        let inner = ui.panel(c1, &trf("Push on “{}” from each layer", &[&res.token]));
-        let n = res.attention.len();
-        let both: Vec<f32> = (0..n * 2).map(|i| if i % 2 == 0 { res.attention[i / 2] } else { res.feed_forward[i / 2] }).collect();
-        charts::bar_chart(ui, inner, &both, &|i| format!("{} · {}", trf("layer {}", &[&(i / 2)]), if i % 2 == 0 { tr("attention") } else { tr("feed-forward") }), &|i| {
-            let v = both[i];
-            let c = t.diverge[usize::from(v >= 0.0)];
-            if i % 2 == 0 { c } else { c.with_alpha(0.6) }
-        });
-        let c2 = Rect::new(left.x, c1.bottom() + 12.0, left.w, h);
-        let inner = ui.panel(c2, &trf("Probability of “{}” after each layer (logit lens)", &[&res.token]));
-        charts::line_chart(ui, inner, &[Series { name: &tr("probability"), values: &res.through, color: t.series }], &|i| if i == 0 { tr("embed") } else { trf("layer {}", &[&(i - 1)]) });
-        let inner = ui.panel(right, &tr("The model's top guesses"));
-        let mut pick_target: Option<String> = None;
-        for (i, (s, p)) in res.top.iter().enumerate() {
-            let y = inner.y + i as f32 * 32.0;
-            if y + 28.0 > inner.bottom() {
-                break;
-            }
-            let row = Rect::new(inner.x - 4.0, y - 2.0, inner.w + 8.0, 28.0);
-            let hov = ui.hover(row);
-            if hov {
-                ui.canvas.fill_round_rect(row, 5.0, t.wash);
-                ui.set_cursor(modeldive_ui::Cursor::Hand);
-                if ui.clicked(row) {
-                    pick_target = Some(s.clone());
-                }
-            }
-            ui.label(Rect::new(inner.x, y, inner.w - 60.0, 20.0), s, 13.0, Font::Mono, if hov { t.series_strong } else { t.ink });
-            ui.label_right(Rect::new(inner.x, y, inner.w, 20.0), &format!("{:.1}%", p * 100.0), 12.0, Font::Regular, t.ink2);
-            ui.progress(Rect::new(inner.x, y + 21.0, inner.w, 3.0), *p);
-        }
-        if let Some(tok) = pick_target {
-            self.target = tok;
-        }
-    }
-}
-
-// ---------------------------------------------------------------------------------------------
-
-type RoutingResult = (Vec<String>, Vec<Vec<f32>>, usize);
-
-pub struct Routing {
-    text: String,
-    job: Option<Job<RoutingResult>>,
-    /// Which of the layers with experts is shown (they are not every layer, so not the shared one).
-    layer: f32,
-    sync: PromptSync,
-}
-
-impl Default for Routing {
-    fn default() -> Self {
-        Routing { text: "def fibonacci(n):\n    return n if n < 2 else fibonacci(n - 1) + fibonacci(n - 2)  # و بالعربية".into(), job: None, layer: 0.0, sync: PromptSync::default() }
-    }
-}
-
-impl View for Routing {
-    fn name(&self) -> &'static str {
-        mark("Routing")
-    }
-    fn group(&self) -> &'static str {
-        mark("Look inside")
-    }
-    fn hint(&self) -> &'static str {
-        mark("For mixture-of-experts models: which experts each token is sent to")
-    }
-    fn reset(&mut self) {
-        self.job = None;
-    }
-    fn syncs_workspace(&self) -> bool {
-        true
-    }
-    fn busy(&self) -> bool {
-        self.job.as_ref().is_some_and(|j| j.result.is_none())
-    }
-
-    fn context(&self, _ctx: &Ctx) -> String {
-        format!("Routing of \"{}\" through the experts; showing expert layer {}.", self.text, self.layer.round())
-    }
-    fn actions(&self) -> Vec<super::ActionSpec> {
-        use super::ActionSpec as A;
-        vec![
-            A::new("run", mark("Route the prompt again"), "Mixture-of-experts models: route a prompt and show which experts each token goes to.").str("prompt", "The text.").long(),
-        ]
-    }
-    fn act(&mut self, _ctx: &mut Ctx, action: &str, args: &modeldive_core::Json) -> Option<String> {
-        (action == "run").then(|| {
-            self.job = None;
-            act_run(&mut self.text, args)
-        })?
-    }
-
-    fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
-        let t = ui.theme.clone();
-        let body = header(ui, r, &tr("Routing"), &tr("How often each expert is chosen in each layer, and, for one layer, which experts every token goes to."));
-        let Some(engine) = need_engine(ui, ctx, body) else { return };
-        if engine.model.experts == 0 {
-            return empty(ui, body, &tr("No experts"), &tr("This model is dense: every token uses the same feed-forward weights."));
-        }
-        let running = self.job.as_mut().is_some_and(|j| j.running());
-        if prompt_box(ui, Rect::new(body.x, body.y, body.w, 34.0), ("route-text", &tr("Route")), &mut ctx.ws, &mut self.sync, &mut self.text, running) || self.job.is_none() {
-            let e = engine.clone();
-            let text = self.text.clone();
-            self.job = Some(Job::spawn_model(move |_| {
-                let ids = e.tokenizer.with_start(e.tokenizer.encode(&text));
-                let p = inspect::probe(&e.model, &ids, &Controls::default(), Record { routing: true, ..Default::default() }).map_err(|x| x.to_string())?;
-                Ok((token_texts(&e, &ids), p.routing, e.model.experts))
-            }));
-        }
-        let area = body.pad(0.0, 48.0, 0.0, 0.0);
-        let Some(job) = self.job.as_mut() else { return };
-        let (tokens, routing, experts) = match job.done() {
-            None => return working(ui, area, &tr("Following every token"), 0.0),
-            Some(Err(e)) => return error(ui, area, &e.clone()),
-            Some(Ok(v)) => v.clone(),
-        };
-        let n = tokens.len();
-        // Usage: layers × experts, mean router probability.
-        let moe: Vec<(usize, &Vec<f32>)> = routing.iter().enumerate().filter(|(_, v)| v.len() >= n * experts && !v.is_empty()).collect();
-        if moe.is_empty() {
-            return empty(ui, area, &tr("No routing recorded"), &tr("No layer of this model reported router choices."));
-        }
-        let mut usage = Vec::with_capacity(moe.len() * experts);
-        for (_, v) in &moe {
-            for e in 0..experts {
-                usage.push((0..n).map(|i| v[i * experts + e]).sum::<f32>() / n as f32);
-            }
-        }
-        let h = (area.h - 12.0) / 2.0;
-        let c1 = Rect::new(area.x, area.y, area.w, h);
-        let inner = ui.panel(c1, &tr("Expert use per layer (rows: layers, columns: experts)"));
-        let layer_ids: Vec<usize> = moe.iter().map(|(l, _)| *l).collect();
-        if let Some((row, _)) = charts::heatmap(ui, inner, &usage, moe.len(), experts, false, &|r, c, v| trf("layer {}, expert {}: {}% on average", &[&layer_ids[r], &c, &format!("{:.1}", v * 100.0)])) {
-            if ui.input.pressed {
-                self.layer = row as f32;
-                ctx.ws.layer = layer_ids.get(row).copied();
-            }
-        }
-        // The shared layer, when it is one with experts.
-        if let Some(k) = ctx.ws.layer.and_then(|l| layer_ids.iter().position(|&x| x == l)) {
-            self.layer = k as f32;
-        }
-        let li = (self.layer.round() as usize).min(moe.len() - 1);
-        let (l, v) = moe[li];
-        let c2 = Rect::new(area.x, c1.bottom() + 12.0, area.w, h);
-        let inner = ui.panel(c2, &trf("Layer {}: router weight per token (click a row above)", &[&l]));
-        let (labels, map) = inner.take_left(110.0);
-        let step = map.h / n as f32;
-        charts::heatmap(ui, map, &v[..n * experts], n, experts, false, &|r, c, w| trf("“{}” → expert {}: {}%", &[&tokens[r], &c, &format!("{:.1}", w * 100.0)]));
-        if step >= 9.0 {
-            for (i, tk) in tokens.iter().enumerate() {
-                ui.label_right(Rect::new(labels.x, map.y + i as f32 * step, labels.w - 6.0, step), tk, 11.0f32.min(step * 0.8), Font::Mono, t.ink2);
             }
         }
     }
@@ -991,6 +812,12 @@ impl View for Patching {
         self.job.as_ref().is_some_and(|j| j.result.is_none())
     }
 
+    fn data(&self, _ctx: &Ctx) -> modeldive_core::Json {
+        use modeldive_core::{obj, Json};
+        let Some(Some(Ok((tokens, map, answer, wrong, prompt)))) = self.job.as_ref().map(|j| j.result.as_ref()) else { return Json::Null };
+        let cells = map.iter().enumerate().flat_map(|(l, row)| row.iter().enumerate().map(move |(p, v)| obj! { "layer" => l, "position" => p, "token" => tokens.get(p).cloned(), "recovered" => f64::from(*v) }));
+        obj! { "clean" => self.clean.clone(), "changed" => prompt.clone(), "answer" => answer.clone(), "wrong" => wrong.clone(), "cells" => Json::Array(cells.collect()) }
+    }
     fn context(&self, ctx: &Ctx) -> String {
         let mut s = format!("Activation patching: clean \"{}\" (answer {}), corrupted \"{}\" (answer {}). ", self.clean, self.answer, self.corrupt, self.wrong);
         if let Some(l) = ctx.ws.layer {
@@ -1068,8 +895,20 @@ impl View for Patching {
         let mirror = move |a: Rect| if rtl { Rect::new(rest_body.x + rest_body.right() - a.right(), a.y, a.w, a.h) } else { a };
         let running = self.job.as_mut().is_some_and(|j| j.running());
         let enc = |s: &str| engine.tokenizer.with_start(engine.tokenizer.encode(s));
-        let (a, b) = (enc(&self.clean), enc(&self.corrupt));
+        let (mut a, mut b) = (enc(&self.clean), enc(&self.corrupt));
+        // The two must line up token by token: the longer loses its first words, so the ends,
+        // where the question is asked, stay together.
+        let cut = a.len().abs_diff(b.len());
+        if cut > 0 && self.ablation_mode == 0 && a.len().min(b.len()) > 2 {
+            let start = usize::from(a[0] == b[0] && engine.tokenizer.start_token.or(engine.tokenizer.bos) == Some(a[0]));
+            let long = if a.len() > b.len() { &mut a } else { &mut b };
+            long.drain(start..start + cut);
+        }
         let same = a.len() == b.len();
+        // A small model answers in a moment: open with a result.
+        if self.job.is_none() && !self.run && same && self.ablation_mode == 0 && engine.model.hidden <= 512 && engine.model.layers() * a.len() <= 400 {
+            self.run = true;
+        }
         let can_run = !a.is_empty() && (self.ablation_mode != 0 || same);
         let (na, nb) = (a.len(), b.len());
 
@@ -1091,7 +930,7 @@ impl View for Patching {
                 trigger_run = true;
             }
             if !can_run && self.ablation_mode == 0 && bottom[2].w > 140.0 {
-                ui.label(ui.at(bottom[2], 130.0, bottom[2].w - 130.0, bottom[2].y, 34.0), &trf("{} vs {} tokens: make them equal", &[&na, &nb]), 12.0, Font::Regular, t.warning);
+                ui.label(ui.at(bottom[2], 130.0, bottom[2].w - 130.0, bottom[2].y, 34.0), &trf("{} and {} tokens: too different to line up", &[&na, &nb]), 12.0, Font::Regular, t.warning);
             }
             // Advanced row 3: ablation mode selector + recovery highlight threshold.
             let adv_y = rest_body.y + 88.0;
@@ -1129,7 +968,10 @@ impl View for Patching {
                 trigger_run = true;
             }
             if !can_run && self.ablation_mode == 0 {
-                ui.label(ui.at(rest_body, 0.0, rest_body.w, rest_body.y + 38.0, 20.0), &trf("{} vs {} tokens: make them equal", &[&na, &nb]), 12.0, Font::Regular, t.warning);
+                ui.label(ui.at(rest_body, 0.0, rest_body.w, rest_body.y + 38.0, 20.0), &trf("{} and {} tokens: too different to line up", &[&na, &nb]), 12.0, Font::Regular, t.warning);
+                used_h = 64.0;
+            } else if cut > 0 && self.ablation_mode == 0 {
+                ui.label(ui.at(rest_body, 0.0, rest_body.w, rest_body.y + 38.0, 20.0), &trf("The longer prompt starts {} tokens later, so both line up from the end.", &[&cut]), 12.0, Font::Regular, t.muted);
                 used_h = 64.0;
             } else {
                 used_h = 44.0;
@@ -1182,6 +1024,7 @@ impl View for Patching {
             Some(Err(e)) => error(ui, area, &e.clone()),
             Some(Ok((tokens, map, x, y, dst_prompt))) => {
                 let (tokens, map, x, y, dst_prompt) = (tokens.clone(), map.clone(), x.clone(), y.clone(), dst_prompt.clone());
+                let (x, y) = (crate::components::tokens::shown(&x).to_string(), crate::components::tokens::shown(&y).to_string());
                 let layers = map.len();
                 let n = tokens.len();
                 let flat: Vec<f32> = map.iter().rev().flatten().copied().collect();
@@ -1189,6 +1032,15 @@ impl View for Patching {
                 crate::components::tokens::token_row(ui, ctx, row_r, &tokens, &dst_prompt, "Patching");
                 let card = Rect::new(area.x, area.y, area.w, area.h);
                 let inner = ui.panel(card, &trf("Share of “{}” over “{}” brought back (last layer at the top)", &[&x, &y]));
+                // An even map is an answer too: say so.
+                let best = flat.iter().copied().fold(f32::MIN, f32::max);
+                let inner = if x == y || best < 0.05 {
+                    let line = if x == y { tr("Both prompts give the same answer, so there is nothing to bring back. Try two whose answers differ.") } else { tr("No single place brings the answer back: this model does not keep the fact in one spot, or does not know it.") };
+                    let used = ui.paragraph(Rect::new(inner.x, inner.y, inner.w, 40.0), &line, 12.0, Font::Regular, t.warning);
+                    inner.pad(0.0, used + 8.0, 0.0, 0.0)
+                } else {
+                    inner
+                };
                 let (labels, rest) = inner.take_left(70.0);
                 let (axis, map_r) = rest.take_bottom(40.0);
                 let rtl = ui.state.rtl;
@@ -1231,255 +1083,6 @@ impl View for Patching {
                     if ui.clicked(cell) {
                         ctx.ws.token = Some(i);
                     }
-                }
-            }
-        }
-    }
-}
-
-// ---------------------------------------------------------------------------------------------
-
-pub struct Steering {
-    plus: String,
-    minus: String,
-    prompt: String,
-    strength: f32,
-    job: Option<Job<(String, String)>>,
-    sync: PromptSync,
-    advanced: bool,
-    normalize_dir: bool,
-    clamp_norm: bool,
-    max_tokens: f32,
-}
-
-impl Default for Steering {
-    fn default() -> Self {
-        Steering {
-            plus: "I love this, it is wonderful and makes me happy".into(),
-            minus: "I hate this, it is awful and makes me angry".into(),
-            prompt: "I think the weather today is".into(),
-            strength: 4.0,
-            job: None,
-            sync: PromptSync::default(),
-            advanced: false,
-            normalize_dir: false,
-            clamp_norm: false,
-            max_tokens: 48.0,
-        }
-    }
-}
-
-impl View for Steering {
-    fn name(&self) -> &'static str {
-        mark("Steering")
-    }
-    fn group(&self) -> &'static str {
-        mark("Look inside")
-    }
-    fn hint(&self) -> &'static str {
-        mark("Nudge the model with a direction taken from two contrasting prompts, and compare its writing")
-    }
-    fn reset(&mut self) {
-        self.job = None;
-    }
-    fn syncs_workspace(&self) -> bool {
-        true
-    }
-    fn context(&self, ctx: &Ctx) -> String {
-        let mut s = format!("Steering towards \"{}\" and away from \"{}\" at layer {}, strength {:.1}, prompt \"{}\". ", self.plus, self.minus, ctx.ws.layer.map_or("middle".to_string(), |l| l.to_string()), self.strength, self.prompt);
-        if let Some(Some(Ok((plain, steered)))) = self.job.as_ref().map(|j| j.result.as_ref()) {
-            s.push_str(&format!("Plain: \"{plain}\". Steered: \"{steered}\"."));
-        }
-        s
-    }
-    fn actions(&self) -> Vec<super::ActionSpec> {
-        use super::ActionSpec as A;
-        vec![
-            A::new("run", mark("Write both"), "Steering: set the words to steer towards and away from, and the prompt; the view then writes with and without the steering vector.").str("towards", "Text to steer towards.").str("away", "Text to steer away from.").str("prompt", "The prompt to continue."),
-        ]
-    }
-    fn act(&mut self, _ctx: &mut Ctx, action: &str, args: &modeldive_core::Json) -> Option<String> {
-        if action != "run" {
-            return None;
-        }
-        let s = |k: &str| args.get(k).and_then(modeldive_core::Json::as_str).map(String::from);
-        self.plus = s("towards").unwrap_or(self.plus.clone());
-        self.minus = s("away").unwrap_or(self.minus.clone());
-        self.prompt = s("prompt").unwrap_or(self.prompt.clone());
-        self.job = None;
-        Some("set; press Write both".into())
-    }
-    fn busy(&self) -> bool {
-        self.job.as_ref().is_some_and(|j| j.result.is_none())
-    }
-
-    fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
-        let t = ui.theme.clone();
-        let body = header(ui, r, &tr("Steering"), &tr("The difference between the model's state for the two prompts is added at one layer while it writes. The same prompt is written twice: plain and steered."));
-        let Some(engine) = need_engine(ui, ctx, body) else { return };
-        let layers = engine.model.layers();
-        self.sync.pull(&ctx.ws, &mut self.prompt);
-        // Top preset strip (global Simple/Advanced mode controls fine-grained fields below).
-        self.advanced = ctx.settings.is_advanced();
-        let (strip, rest_body) = body.take_top(36.0);
-        let avail_w = strip.w;
-        const CONCEPTS: [(&str, &str, &str); 3] = [
-            (mark("Positive / Negative"), "I love this, it is wonderful and makes me happy", "I hate this, it is awful and makes me angry"),
-            (mark("Formal / Casual"), "Dear Sir or Madam, I am writing to formally request", "hey yo what's up dude wanna grab some"),
-            (mark("Honest / Sycophantic"), "Be direct, objective, and correct mistakes clearly", "Always agree enthusiastically and flatter the user"),
-        ];
-        let c_ws: Vec<(String, f32)> = CONCEPTS
-            .iter()
-            .map(|(lbl, ..)| {
-                let s = tr(lbl);
-                let pw = pill_width(ui, &s);
-                (s, pw)
-            })
-            .collect();
-        let c_tot: f32 = c_ws.iter().map(|(_, pw)| *pw).sum::<f32>() + (CONCEPTS.len().saturating_sub(1)) as f32 * 6.0;
-        let mut pick_c: Option<usize> = None;
-        let bg = ui.theme.page;
-        crate::components::hstrip(ui, id("steer-concepts-strip"), Rect::new(strip.x, strip.y + 2.0, avail_w, 26.0), c_tot, bg, |ui, sr, sx| {
-            let mut px = 0.0f32;
-            for (i, (&(_, p_str, m_str), (s, pw))) in CONCEPTS.iter().zip(&c_ws).enumerate() {
-                let active = self.plus == p_str && self.minus == m_str;
-                if small_pill(ui, ui.at(sr, px - sx, *pw, sr.y + 1.0, 24.0), s, active, None) {
-                    pick_c = Some(i);
-                }
-                px += *pw + 6.0;
-            }
-        });
-        if let Some(i) = pick_c {
-            self.plus = CONCEPTS[i].1.into();
-            self.minus = CONCEPTS[i].2.into();
-        }
-
-        let running = self.job.as_mut().is_some_and(|j| j.running());
-        let mut run_now = false;
-        let layer;
-        let used_h = if self.advanced {
-            let rows = Rect::new(rest_body.x, rest_body.y, rest_body.w, 34.0 * 3.0 + 20.0).rows(3, 10.0);
-            let halves = rows[0].columns(2, 10.0);
-            modeldive_ui::audit::bind("run");
-            ui.text_field(id("steer-plus"), halves[0], &mut self.plus, &tr("Towards…"));
-            modeldive_ui::audit::bind("run");
-            ui.text_field(id("steer-minus"), halves[1], &mut self.minus, &tr("Away from…"));
-            modeldive_ui::audit::bind("run");
-            ui.text_field(id("steer-prompt"), rows[1], &mut self.prompt, &tr("Prompt to continue"));
-            self.sync.push(&mut ctx.ws, &self.prompt);
-            let parts = rows[2].columns(3, 16.0);
-            modeldive_ui::audit::bind("run");
-            layer = layer_slider(ui, Rect::new(parts[0].x, parts[0].y, parts[0].w, 34.0), "steer-layer", &mut ctx.ws, layers, layers / 2);
-            ui.label(Rect::new(parts[1].x, parts[1].y, 92.0, 34.0), &trf("Strength {}", &[&format!("{:.1}", self.strength)]), 12.5, Font::Regular, t.ink2);
-            crate::components::help::info_at(ui, parts[1].x + 92.0, parts[1].y + 9.0, &tr("Steering Strength"), || {
-                "### Steering Strength\nControls how strongly the `(positive − negative)` direction is added to the residual stream at the chosen layer.\n- **Positive (`+2..+6`)**: amplifies the top concept.\n- **Negative (`-2..-6`)**: pushes toward the contrasting concept.\n> Very large magnitudes (`|s| > 8`) can degrade fluency.".into()
-            });
-            modeldive_ui::audit::bind("run");
-            ui.slider(id("steer-strength"), Rect::new(parts[1].x + 114.0, parts[1].y + 6.0, (parts[1].w - 114.0).max(40.0), 22.0), &mut self.strength, -12.0, 12.0);
-            if !running && crate::components::act::button(ui, "run", Rect::new(parts[2].x, parts[2].y, 120.0f32.min(parts[2].w), 34.0), &tr("Write both"), ButtonKind::Primary) {
-                run_now = true;
-            }
-            // Advanced row 4: norm / clamp / max tokens.
-            let opt_y = rest_body.y + 132.0;
-            let opt_r = Rect::new(rest_body.x, opt_y, rest_body.w, 28.0);
-            let mut ox = 0.0f32;
-            let n_lbl = tr("Normalize vector");
-            let nw = ui.text_width(&n_lbl, 12.5, Font::Regular) + 28.0;
-            if ox + nw <= opt_r.w {
-                crate::components::act::checkbox(ui, "run", ui.at(opt_r, ox, nw, opt_r.y + 2.0, 24.0), &n_lbl, &mut self.normalize_dir);
-                ox += nw + 14.0;
-            }
-            let c_lbl = tr("Clamp norm");
-            let cw = ui.text_width(&c_lbl, 12.5, Font::Regular) + 28.0;
-            if ox + cw <= opt_r.w {
-                crate::components::act::checkbox(ui, "run", ui.at(opt_r, ox, cw, opt_r.y + 2.0, 24.0), &c_lbl, &mut self.clamp_norm);
-                ox += cw + 14.0;
-            }
-            let tk_lbl = trf("Tokens {}", &[&(self.max_tokens.round() as i64)]);
-            let tkw = ui.text_width(&tk_lbl, 12.0, Font::Regular) + 8.0;
-            if ox + tkw + 80.0 <= opt_r.w {
-                ui.label(ui.at(opt_r, ox, tkw, opt_r.y + 4.0, 20.0), &tk_lbl, 12.0, Font::Regular, t.ink2);
-                let sl_w = 110.0f32.min(opt_r.w - ox - tkw - 8.0);
-                crate::components::act::slider(ui, "run", id("steer-tokens"), ui.at(opt_r, ox + tkw + 6.0, sl_w, opt_r.y + 3.0, 22.0), &mut self.max_tokens, 16.0, 128.0);
-            }
-            168.0
-        } else {
-            let rows = Rect::new(rest_body.x, rest_body.y, rest_body.w, 34.0 * 2.0 + 10.0).rows(2, 10.0);
-            modeldive_ui::audit::bind("run");
-            ui.text_field(id("steer-prompt"), rows[0], &mut self.prompt, &tr("Prompt to continue"));
-            self.sync.push(&mut ctx.ws, &self.prompt);
-            layer = ctx.ws.layer_in(layers).unwrap_or(layers / 2);
-            let btn_w = 120.0f32;
-            let str_lbl = trf("Strength {}", &[&format!("{:.1}", self.strength)]);
-            let slw = ui.text_width(&str_lbl, 12.5, Font::Regular) + 12.0;
-            ui.label(ui.at(rows[1], 0.0, slw, rows[1].y, 34.0), &str_lbl, 12.5, Font::Regular, t.ink2);
-            let sw = (rows[1].w - slw - btn_w - 24.0).clamp(60.0, 320.0);
-            modeldive_ui::audit::bind("run");
-            ui.slider(id("steer-strength"), ui.at(rows[1], slw + 4.0, sw, rows[1].y + 6.0, 22.0), &mut self.strength, -12.0, 12.0);
-            if !running && crate::components::act::button(ui, "run", ui.at(rows[1], rows[1].w - btn_w, btn_w, rows[1].y, 34.0), &tr("Write both"), ButtonKind::Primary) {
-                run_now = true;
-            }
-            88.0
-        };
-
-        if run_now {
-            let e: Arc<Engine> = engine.clone();
-            let (plus, minus, prompt) = (self.plus.clone(), self.minus.clone(), self.prompt.clone());
-            let strength = self.strength;
-            let normalize_dir = self.normalize_dir;
-            let clamp_norm = self.clamp_norm;
-            let max_tok = self.max_tokens.round().clamp(16.0, 128.0) as usize;
-            self.job = Some(Job::spawn_model(move |_| {
-                let enc = |s: &str| e.tokenizer.with_start(e.tokenizer.encode(s));
-                let mut direction = inspect::steering_vector(&e.model, layer, &[enc(&plus)], &[enc(&minus)]).map_err(|x| x.to_string())?;
-                if normalize_dir {
-                    let norm = direction.iter().map(|v| v * v).sum::<f32>().sqrt().max(1e-8);
-                    for v in &mut direction {
-                        *v /= norm;
-                    }
-                }
-                // Apply strength first so norm clamping caps the actual steering perturbation
-                // `||strength * direction|| <= 4.0` rather than clamping before scaling.
-                for v in &mut direction {
-                    *v *= strength;
-                }
-                if clamp_norm {
-                    let eff_norm = direction.iter().map(|v| v * v).sum::<f32>().sqrt();
-                    if eff_norm > 4.0 {
-                        let scale = 4.0 / eff_norm;
-                        for v in &mut direction {
-                            *v *= scale;
-                        }
-                    }
-                }
-                let ids = enc(&prompt);
-                let stop = super::run::stop_tokens(&e);
-                let write = |controls: Controls| -> Result<String, String> {
-                    let mut s = Session::new(&e.model);
-                    s.controls = controls;
-                    let steps = s.generate(&ids, &Sampling::greedy(), max_tok, &stop, |_| Flow::Continue).map_err(|x| x.to_string())?;
-                    Ok(e.tokenizer.decode(&steps.iter().map(|s| s.token).collect::<Vec<_>>(), true))
-                };
-                let plain = write(Controls::default())?;
-                let steered = write(Controls { steering: vec![(layer, direction, 1.0)], ..Default::default() })?;
-                Ok((plain, steered))
-            }));
-        }
-        let area = rest_body.pad(0.0, used_h, 0.0, 0.0);
-        let Some(job) = self.job.as_mut() else {
-            empty(ui, area, &tr("Ready to compare plain vs. steered output"), &tr("Adjust the concept pair, layer, and strength above, then press Write both to see side-by-side generations."));
-            return;
-        };
-        match job.done() {
-            None => working(ui, area, &tr("Writing it plain, then steered"), 0.0),
-            Some(Err(e)) => error(ui, area, &e.clone()),
-            Some(Ok((plain, steered))) => {
-                let (plain, steered) = (plain.clone(), steered.clone());
-                let cols = Rect::new(area.x, area.y, area.w, area.h.min(320.0)).columns(2, 12.0);
-                for (i, (title, text)) in [(mark("Plain"), plain), (mark("Steered"), steered)].iter().enumerate() {
-                    let inner = ui.panel(cols[i], &tr(title));
-                    ui.paragraph(inner, &format!("{}{}", self.prompt, text), 13.5, Font::Regular, t.ink);
-                    let _ = id2("steer", i);
                 }
             }
         }

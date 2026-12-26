@@ -224,8 +224,11 @@ impl Weights {
         let mut norms = vec![nn::row_norms(&h, d)];
         let bias = self.rel_bias(false, 0, n, n);
         let mut attention = Vec::new();
-        for layer in &self.encoder.layers {
+        for (at, layer) in self.encoder.layers.iter().enumerate() {
             crate::stop::check()?;
+            if crate::rely::skipped(at) {
+                continue;
+            }
             let a: &Attn = &layer.attn;
             let mut probs = Vec::new();
             self.residual(&mut h, &a.norm, |x| {

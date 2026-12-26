@@ -153,6 +153,82 @@ fn labelled(suite: &str, n: usize, p: &Progress) -> Result<Labelled, String> {
     Ok(Labelled { items, real: true, note: format!("{dataset}/{config}/{split} n={}", rows.len()) })
 }
 
+/// "My pictures": a folder with one folder of pictures for each class, named as the class.
+pub const FOLDER: &str = "My pictures";
+
+/// The class names (sorted) and the pictures of each, the classes taken in turn up to `n`.
+pub fn folder_classes(path: &std::path::Path, n: usize) -> Result<(Vec<String>, Vec<(std::path::PathBuf, usize)>), String> {
+    let list = |d: &std::path::Path| -> Vec<std::path::PathBuf> {
+        let mut v: Vec<_> = std::fs::read_dir(d).into_iter().flatten().flatten().map(|e| e.path()).filter(|p| p.file_name().is_some_and(|f| !f.to_string_lossy().starts_with('.'))).collect();
+        v.sort();
+        v
+    };
+    let is_picture = |p: &std::path::PathBuf| p.extension().is_some_and(|e| ["png", "jpg", "jpeg", "bmp", "gif", "webp"].contains(&e.to_string_lossy().to_ascii_lowercase().as_str()));
+    let mut classes: Vec<(String, Vec<std::path::PathBuf>)> = list(path).into_iter().filter(|d| d.is_dir()).map(|d| (name_of(&d), list(&d).into_iter().filter(is_picture).collect())).collect();
+    classes.retain(|c| !c.1.is_empty());
+    if classes.len() < 2 {
+        return Err(tr("Choose a folder that has at least two folders of pictures in it, each named after what its pictures show."));
+    }
+    let most = classes.iter().map(|c| c.1.len()).max().unwrap_or(0);
+    let items = (0..most).flat_map(|k| classes.iter().enumerate().filter_map(move |(c, (_, v))| v.get(k).map(|p| (p.clone(), c)))).take(n.max(1)).collect();
+    Ok((classes.into_iter().map(|c| c.0).collect(), items))
+}
+
+/// The label a classifier has for a class: the same words, or one of the names in the label.
+fn label_for(labels: &[String], class: &str) -> Option<usize> {
+    let tidy = |s: &str| s.trim().to_lowercase().replace(['_', '-'], " ");
+    let c = tidy(class);
+    labels.iter().position(|l| tidy(l) == c).or_else(|| labels.iter().position(|l| l.split(',').any(|w| tidy(w) == c)))
+}
+
+/// Score the pictures of a folder with whichever of the two models is given.
+pub fn run_folder(clip: Option<&Arc<Clip>>, vit: Option<&Arc<Vit>>, path: &str, n: usize, p: &Progress, each: &dyn Fn(&Sample)) -> Result<Run, String> {
+    let started = std::time::Instant::now();
+    if path.trim().is_empty() {
+        return Err(tr("Choose a folder of pictures first."));
+    }
+    let (names, items) = folder_classes(std::path::Path::new(path), n)?;
+    let mut classes = Vec::new();
+    let mut wanted = Vec::new();
+    if let Some(c) = clip {
+        p.set(0.0, tr("Embedding the label prompts"));
+        for l in &names {
+            classes.push(c.label_embedding(&l.replace('_', " "), &TEMPLATES).map_err(|e| e.to_string())?);
+        }
+    } else if let Some(v) = vit {
+        for c in &names {
+            wanted.push(label_for(&v.labels, c).ok_or_else(|| trf("This model has no class called \"{}\". Its classes are: {}", &[c, &v.labels.iter().take(12).cloned().collect::<Vec<_>>().join(", ")]))?);
+        }
+    }
+    let mut samples = Vec::new();
+    for (i, (file, label)) in items.iter().enumerate() {
+        if p.cancelled() {
+            return Err("stopped".into());
+        }
+        p.set(i as f32 / items.len().max(1) as f32, trf("Classifying picture {} of {}", &[&(i + 1), &items.len()]));
+        let img = modeldive_engine::image::open(file).map_err(|e| format!("{}: {e}", file.display()))?;
+        let (got, right, score) = if let Some(c) = clip {
+            let e = modeldive_engine::clip::normalized(&c.image_embeds(&img).map_err(|e| e.to_string())?);
+            let scores: Vec<f32> = classes.iter().map(|k| modeldive_engine::clip::dot(&e, k)).collect();
+            let best = modeldive_engine::inspect::argmax(&scores) as usize;
+            (names[best].clone(), best == *label, f64::from(scores[best]))
+        } else if let Some(v) = vit {
+            let (_, out) = v.classify(&img, Focus::Class, |_| {}).map_err(|e| e.to_string())?;
+            let (best, name, share) = out.top(&v.labels, 1).into_iter().next().unwrap_or((usize::MAX, String::new(), 0.0));
+            (name, best == wanted[*label], f64::from(share))
+        } else {
+            return Err(tr("no image model"));
+        };
+        let s = Sample { prompt: format!("{}/{}", names[*label], name_of(file)), expected: names[*label].clone(), got, correct: right, score };
+        each(&s);
+        samples.push(s);
+    }
+    let right = samples.iter().filter(|s| s.correct).count();
+    let of = if clip.is_some() { names.len() } else { vit.map_or(1, |v| v.labels.len()) };
+    let config = format!("n={} classes={}", samples.len(), names.len());
+    Ok(Run { suite: FOLDER.into(), task: name_of(std::path::Path::new(path)), model: String::new(), when: now_string(), config, metrics: vec![accuracy(right, samples.len()), Metric::new("chance", 100.0 / of.max(1) as f64, None, "%")], samples, seconds: started.elapsed().as_secs_f64() })
+}
+
 fn name_of(folder: &std::path::Path) -> String {
     folder.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default()
 }
@@ -266,4 +342,25 @@ pub fn run_vit(vit: &Arc<Vit>, suite: &str, n: usize, p: &Progress, each: &dyn F
     }
     let config = format!("{}; top-1 of 1000 ImageNet classes{}", data.note, if data.real { "" } else { "; NOT A REAL SCORE" });
     Ok(finish(vec![accuracy(right, samples.len())], samples, config))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_folder_of_pictures_gives_its_classes_in_turn() {
+        let d = std::env::temp_dir().join(format!("modeldive-bench-folder-{}", std::process::id()));
+        for f in ["cat/a.png", "cat/b.png", "cat/note.txt", "dog/a.jpg", "empty/x.txt"] {
+            std::fs::create_dir_all(d.join(f).parent().unwrap()).unwrap();
+            std::fs::write(d.join(f), "").unwrap();
+        }
+        let (names, items) = folder_classes(&d, 10).unwrap();
+        assert_eq!(names, ["cat", "dog"]);
+        assert_eq!(items.iter().map(|i| i.1).collect::<Vec<_>>(), [0, 1, 0]);
+        assert!(folder_classes(&d.join("cat"), 10).is_err());
+        let _ = std::fs::remove_dir_all(d);
+        let labels: Vec<String> = ["tabby, tabby cat", "golf ball"].iter().map(|s| s.to_string()).collect();
+        assert_eq!((label_for(&labels, "Golf_Ball"), label_for(&labels, "tabby cat"), label_for(&labels, "cat")), (Some(1), Some(0), None));
+    }
 }

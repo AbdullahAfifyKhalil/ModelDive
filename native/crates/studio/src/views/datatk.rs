@@ -10,46 +10,28 @@ use std::sync::{Arc, Mutex};
 
 use modeldive_core::datatk::{self, chart, ops, profile, recipe, stream, Frame, History, Recipe};
 use modeldive_core::{obj, Json};
-use modeldive_ui::canvas::{Color, Rect};
-use modeldive_ui::{id, ButtonKind, Cursor, Font, Ui};
+use modeldive_ui::canvas::Rect;
+use modeldive_ui::{ButtonKind, Font, Ui};
 
 use super::datatk_draw as draw;
 use super::View;
 use crate::components::act;
-use crate::components::motion_previews::{self, PreviewKind};
 use crate::jobs::Job;
-use crate::lang::{mark, tr, tr_dyn, tr_s, trf};
+use crate::lang::{mark, tr, tr_dyn, trf};
 use crate::{Ctx, ModelKind};
+
+#[path = "datatk_show.rs"]
+mod show;
+#[path = "datatk_steps.rs"]
+pub mod steps;
 
 /// Rows kept in memory for interactive steps (the whole file streams for profiles and runs).
 pub const MEMORY_ROWS: usize = 2_000_000;
 
-pub const TABS: [&str; 6] = [mark("Profile"), mark("Clean & transform"), mark("Charts"), mark("Checks"), mark("Review labels"), mark("Recipe")];
+pub const TABS: [&str; 6] = [mark("The table"), mark("Clean and change"), mark("Charts"), mark("Checks"), mark("Wrong labels"), mark("Recipe")];
 const TAB_KEYS: [&str; 6] = ["profile", "steps", "charts", "checks", "review", "recipe"];
 
-/// Quick steps offered as buttons (each opens its JSON in the step box to adjust).
-pub const QUICK: [(&str, &str); 18] = [
-    (mark("Infer types"), r#"{"op":"infer_types"}"#),
-    (mark("Fill missing (median)"), r#"{"op":"fill_missing","strategy":"median"}"#),
-    (mark("Drop rows with missing"), r#"{"op":"drop_missing"}"#),
-    (mark("Remove duplicates"), r#"{"op":"dedup"}"#),
-    (mark("Remove outliers (IQR)"), r#"{"op":"outliers","method":"iqr","action":"remove"}"#),
-    (mark("Normalise text"), r#"{"op":"normalize_text"}"#),
-    (mark("Redact PII"), r#"{"op":"pii","action":"redact"}"#),
-    (mark("Standardise numbers"), r#"{"op":"scale","method":"standard"}"#),
-    (mark("One-hot encode"), r#"{"op":"encode","method":"onehot","columns":[]}"#),
-    (mark("Train / validation / test split"), r#"{"op":"split","method":"random","ratios":[0.8,0.1,0.1]}"#),
-    (mark("Filter rows"), r#"{"op":"filter","expr":""}"#),
-    (mark("Group and aggregate"), r#"{"op":"group","by":[],"aggs":[{"column":"","fn":"mean"}]}"#),
-    (mark("Fill missing (iterative)"), r#"{"op":"fill_missing","strategy":"iterative"}"#),
-    (mark("Flag anomalies"), r#"{"op":"anomalies","method":"isolation_forest","action":"flag"}"#),
-    (mark("Validate schema"), r#"{"op":"validate","action":"flag"}"#),
-    (mark("Find label issues"), r#"{"op":"label_noise","label":"","action":"flag"}"#),
-    (mark("Picture quality"), r#"{"op":"image_quality","column":""}"#),
-    (mark("Sound quality"), r#"{"op":"audio_quality","column":""}"#),
-];
-
-pub const CHARTS: [&str; 14] = [mark("Histogram"), mark("Box"), mark("Violin"), mark("Scatter"), mark("Pairs"), mark("Correlation"), mark("Time series"), mark("Bar"), mark("ECDF"), mark("QQ"), mark("Missing values"), mark("Density"), mark("Parallel"), mark("Sankey")];
+pub const CHARTS: [&str; 14] = [mark("Histogram"), mark("Box plot"), mark("Violin plot"), mark("Scatter plot"), mark("All pairs"), mark("Correlation"), mark("Time series"), mark("Bar chart"), mark("Share below each value"), mark("Against a bell curve"), mark("Empty cells"), mark("Smooth curve"), mark("Parallel lines"), mark("Flow between groups")];
 
 /// A brush: the rows whose values lie in every range (linked across charts and the table).
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -76,6 +58,7 @@ impl Brush {
 
 /// Generate (once) a realistic 60-row AI benchmark & model-eval sample CSV database in the
 /// settings folder so Data prep and Datasets 3-D work instantaneously offline with zero setup.
+#[cfg(test)]
 pub(crate) fn ensure_sample_database() -> Result<std::path::PathBuf, String> {
     let dir = crate::settings::dir().join("demos");
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
@@ -165,6 +148,15 @@ fn media_column(f: &Frame, images: bool) -> Option<String> {
     }).map(|c| c.name.clone())
 }
 
+/// The step form: which step, on which column (0: all), with which choice and typed value.
+#[derive(Clone, Default)]
+struct Form {
+    step: usize,
+    column: usize,
+    pick: usize,
+    text: String,
+}
+
 struct Loaded {
     path: String,
     frame: Frame,
@@ -189,7 +181,24 @@ pub struct DataPrep {
     live: Arc<Mutex<Live>>,
     /// Profile of the data in memory after the recipe (recomputed when the recipe changes).
     current_profile: Option<(usize, usize, Json)>,
+    /// Steps to replay once the data is in (snapshots).
     step_text: String,
+    form: Form,
+    foreseen: Option<(String, Result<String, String>)>,
+    faults: Option<((usize, usize), steps::Faults)>,
+    /// The page has opened something by itself.
+    started: bool,
+    chart_ready: bool,
+    code: usize,
+    check_kind: usize,
+    check_ready: bool,
+    /// The check whose result is shown (its kind, data and columns).
+    check_done: String,
+    label_ready: bool,
+    label_key: String,
+    label_job: Option<Job<Json>>,
+    /// Labels that disagree with their neighbours: [{row, label, suggested}].
+    labels: Option<Json>,
     chart_kind: usize,
     chart_x: usize,
     chart_y: usize,
@@ -231,6 +240,19 @@ impl Default for DataPrep {
             live: Arc::new(Mutex::new(Live::default())),
             current_profile: None,
             step_text: String::new(),
+            form: Form::default(),
+            foreseen: None,
+            faults: None,
+            started: false,
+            chart_ready: std::env::var_os("MODELDIVE_DATATK_X").is_some(),
+            code: 0,
+            check_kind: 0,
+            check_ready: false,
+            check_done: String::new(),
+            label_ready: false,
+            label_key: String::new(),
+            label_job: None,
+            labels: None,
             chart_kind,
             chart_x: 0,
             chart_y: 1,
@@ -251,7 +273,7 @@ impl Default for DataPrep {
             check_split: 0,
             check_target: 0,
             review: Default::default(),
-            review_label: 0,
+            review_label: usize::MAX,
             frame_ms: 0.0,
             autostart: std::env::var_os("MODELDIVE_AUTOSTART").is_some() || std::env::var_os("MODELDIVE_DATATK_FILE").is_some(),
         }
@@ -270,6 +292,20 @@ impl DataPrep {
         self.current_profile = None;
         self.chart_cache = None;
         self.run_report = None;
+        self.notice = None;
+        self.started = true;
+        self.form = Form::default();
+        (self.foreseen, self.faults, self.checks, self.labels, self.brush) = (None, None, None, None, None);
+        (self.check_job, self.label_job) = (None, None);
+        (self.chart_ready, self.check_ready, self.label_ready) = (false, false, false);
+        (self.check_split, self.check_target) = (0, 0);
+        self.check_done.clear();
+        self.label_key.clear();
+        self.review.clear();
+        if !Path::new(&path).exists() {
+            self.error = Some(trf("There is no file at {}.", &[&path]));
+            return;
+        }
         let p = path.clone();
         self.load = Some(
             Job::spawn(move |pr| {
@@ -279,6 +315,10 @@ impl DataPrep {
                     !pr.cancelled()
                 })
                 .map_err(|e| e.to_string())?;
+                if f.cols.is_empty() || f.rows() == 0 {
+                    let p = Path::new(&p).file_name().map_or(p.clone(), |n| n.to_string_lossy().to_string());
+                    return Err(if f.cols.is_empty() { trf("{} is empty: there are no columns and no rows to prepare.", &[&p]) } else { trf("{} has column names ({}) and no rows yet: there is nothing to prepare.", &[&p, &f.cols.iter().map(|c| c.name.as_str()).collect::<Vec<_>>().join(", ")]) });
+                }
                 let f = if f.rows() > MEMORY_ROWS {
                     limit_hit = true;
                     f.head(MEMORY_ROWS)
@@ -312,6 +352,15 @@ impl DataPrep {
     }
 
     fn pump(&mut self) {
+        if let Some(j) = &mut self.label_job {
+            if let Some(r) = j.done() {
+                match r {
+                    Ok(q) => self.labels = Some(q.clone()),
+                    Err(e) => self.error = Some(e.clone()),
+                }
+                self.label_job = None;
+            }
+        }
         if let Some(j) = &mut self.check_job {
             if let Some(r) = j.done() {
                 match r {
@@ -327,7 +376,7 @@ impl DataPrep {
                     Ok(l) => {
                         let l = Loaded { path: l.path.clone(), frame: l.frame.clone(), complete: l.complete };
                         if !l.complete {
-                            self.notice = Some(trf("Working on the first {} rows in memory; profiles and recipe runs cover the whole file.", &[&MEMORY_ROWS]));
+                            self.notice = Some(trf("Working on the first {} rows. The whole file is read for its summary and when the recipe runs.", &[&MEMORY_ROWS]));
                         }
                         self.hist = Some(History::new(l.frame, &l.path));
                     }
@@ -458,6 +507,8 @@ impl DataPrep {
     fn start_check(&mut self, kind: &str, split: &str, target: &str, group: &str) -> Result<String, String> {
         let h = self.hist.as_ref().ok_or_else(|| tr("Open a dataset first"))?;
         let f = h.current().clone();
+        // Rules are read from the cleaned rows and tried on the file as it was opened.
+        let original = (h.cursor > 0).then(|| h.input().clone());
         let (kind, split, target, group) = (kind.to_string(), split.to_string(), target.to_string(), group.to_string());
         let k2 = kind.clone();
         self.check_job = Some(
@@ -467,7 +518,11 @@ impl DataPrep {
                 match kind.as_str() {
                     "schema" => {
                         let schema = datatk::checks::infer_schema(&f);
-                        let (ok, found) = datatk::checks::validate(&f, &schema).map_err(|e| e.to_string())?;
+                        // Columns a step added are not in the file, so their rules are not tried on it.
+                        let of = original.as_ref().unwrap_or(&f);
+                        let kept: Vec<(String, Json)> = schema.as_object().unwrap_or(&[]).iter().filter(|(k, _)| of.col(k).is_ok()).cloned().collect();
+                        let (ok, found) = datatk::checks::validate(of, &Json::Object(kept)).map_err(|e| e.to_string())?;
+                        out.insert("original", original.is_some());
                         out.insert("schema", schema);
                         out.insert("invalid_rows", ok.iter().filter(|b| !**b).count());
                         out.insert("violations", found);
@@ -475,22 +530,29 @@ impl DataPrep {
                     "anomalies" => {
                         let cols: Vec<String> = f.cols.iter().filter(|c| matches!(c.data, datatk::Data::Num(_))).map(|c| c.name.clone()).collect();
                         let (x, p) = datatk::checks::matrix(&f, &cols, false).map_err(|e| e.to_string())?;
-                        pr.set(0.3, tr("Isolation forest"));
+                        pr.set(0.3, tr("Looking for unusual rows"));
                         let s = datatk::checks::isolation_forest(&x, p, 100, 0);
                         let mut idx: Vec<usize> = (0..s.len()).collect();
                         idx.sort_by(|&a, &b| s[b].total_cmp(&s[a]));
                         out.insert("columns", Json::Array(cols.into_iter().map(Json::Str).collect()));
                         out.insert("anomalies", s.iter().filter(|v| **v > 0.6).count());
-                        out.insert("top", Json::Array(idx.iter().take(12).map(|&i| obj! {"row" => i, "score" => s[i]}).collect()));
+                        out.insert("top", Json::Array(idx.iter().take(12).map(|&i| obj! {"row" => i, "score" => s[i], "why" => steps::stands_out(&f, i).map_or(Json::Null, |(c, v, m)| obj! {"column" => c, "value" => v, "middle" => m})}).collect()));
                     }
                     _ => {
-                        if split.is_empty() {
-                            return Err(tr("Choose the split column (add a split step first)"));
-                        }
+                        // No split yet: divide a copy by chance, so repeats and leaks still show.
+                        let temporary = split.is_empty() || f.col(&split).is_err();
+                        let (f, split) = if temporary {
+                            let step = obj! {"op" => "split", "method" => "random", "ratios" => Json::Array(vec![0.8.into(), 0.1.into(), 0.1.into()]), "seed" => 0, "as" => "_part"};
+                            let (g, _) = Recipe { source: String::new(), steps: vec![step] }.apply(f, None).map_err(|e| e.to_string())?;
+                            (g, "_part".to_string())
+                        } else {
+                            (f, split)
+                        };
+                        out.insert("temporary", temporary);
                         let cols: Vec<String> = f.names().into_iter().filter(|c| *c != split).collect();
                         let mut rows = Vec::new();
                         for (i, c) in cols.iter().enumerate() {
-                            pr.set(0.1 + 0.7 * i as f32 / cols.len().max(1) as f32, trf("Drift of {}", &[c]));
+                            pr.set(0.1 + 0.7 * i as f32 / cols.len().max(1) as f32, trf("Comparing {}", &[c]));
                             if pr.cancelled() {
                                 return Err(tr("Stopped"));
                             }
@@ -499,7 +561,7 @@ impl DataPrep {
                             }
                         }
                         out.insert("drift", Json::Array(rows));
-                        pr.set(0.9, tr("Leakage"));
+                        pr.set(0.9, tr("Looking for shared rows"));
                         out.insert("leakage", datatk::checks::leakage(&f, &split, &[], &group, &target).map_err(|e| e.to_string())?);
                     }
                 }
@@ -520,17 +582,20 @@ impl DataPrep {
             // Steps that need all rows: run in memory on what is loaded.
             let (f, _) = r.apply(h.input().clone(), Path::new(&input).parent()).map_err(|e| e.to_string())?;
             f.save(Path::new(&out)).map_err(|e| e.to_string())?;
+            crate::journal::cleaned(&input, &out, f.rows());
             self.run_report = Some(obj! {"output" => out.clone(), "rows_out" => f.rows(), "in_memory" => true, "steps_needing_memory" => Json::Array(blocked.iter().map(|b| Json::Str(b.1.clone())).collect())});
             return Ok(trf("Wrote {} rows to {} (in memory: the recipe has steps that need every row)", &[&f.rows(), &out]));
         }
         let o = out.clone();
         self.run_job = Some(
             Job::spawn(move |pr| {
-                stream::run(&r, Path::new(&input), Path::new(&o), 65_536, &|k, m| {
+                let done = stream::run(&r, Path::new(&input), Path::new(&o), 65_536, &|k, m| {
                     pr.set(k, m.to_string());
                     !pr.cancelled()
                 })
-                .map_err(|e| e.to_string())
+                .map_err(|e| e.to_string())?;
+                crate::journal::cleaned(&input, &o, done.get("rows_out").and_then(Json::as_i64).unwrap_or(0).max(0) as usize);
+                Ok(done)
             })
             .named(&tr("Running the recipe")),
         );
@@ -556,7 +621,7 @@ impl View for DataPrep {
         mark("Data")
     }
     fn hint(&self) -> &'static str {
-        mark("Profile, clean, transform, split and chart a dataset; every step is a recipe you can undo, export as pandas and run over files larger than memory")
+        mark("Clean a table before training: see what is wrong with it, mend it step by step, and run the same steps on the whole file")
     }
     fn applies(&self, _kind: ModelKind) -> bool {
         true
@@ -565,7 +630,7 @@ impl View for DataPrep {
         true
     }
     fn busy(&self) -> bool {
-        self.load.as_ref().is_some_and(|j| j.result.is_none()) || self.run_job.as_ref().is_some_and(|j| j.result.is_none()) || self.check_job.as_ref().is_some_and(|j| j.result.is_none())
+        self.load.as_ref().is_some_and(|j| j.result.is_none()) || self.run_job.as_ref().is_some_and(|j| j.result.is_none()) || self.check_job.as_ref().is_some_and(|j| j.result.is_none()) || self.label_job.as_ref().is_some_and(|j| j.result.is_none())
     }
     fn undo_depth(&self) -> usize {
         self.hist.as_ref().map_or(0, |h| h.cursor)
@@ -576,14 +641,12 @@ impl View for DataPrep {
     fn undo_label(&self) -> Option<String> {
         let h = self.hist.as_ref()?;
         let step = h.cursor.checked_sub(1).and_then(|i| h.recipe.steps.get(i))?;
-        let op = ops::s(step, "op");
-        Some(if op.is_empty() { tr("Data Prep step") } else { format!("{}: {op}", tr("Data Prep")) })
+        Some(steps::words(step))
     }
     fn redo_label(&self) -> Option<String> {
         let h = self.hist.as_ref()?;
         let step = h.recipe.steps.get(h.cursor)?;
-        let op = ops::s(step, "op");
-        Some(if op.is_empty() { tr("Data Prep step") } else { format!("{}: {op}", tr("Data Prep")) })
+        Some(steps::words(step))
     }
     fn undo(&mut self, _ctx: &mut Ctx) -> Option<String> {
         let label = self.undo_label();
@@ -643,7 +706,7 @@ impl View for DataPrep {
         s
     }
     fn data(&self, _ctx: &Ctx) -> Json {
-        let Some(h) = &self.hist else { return obj! {"path" => self.path.clone(), "open" => false, "loading" => self.load.is_some()} };
+        let Some(h) = &self.hist else { return obj! {"path" => self.path.clone(), "open" => false, "loading" => self.load.is_some(), "error" => self.error.clone().map_or(Json::Null, Json::Str)} };
         let f = h.current();
         let whole = self.profile_job.as_ref().and_then(|j| j.result.as_ref()).and_then(|r| r.as_ref().ok()).cloned();
         obj! {
@@ -653,7 +716,14 @@ impl View for DataPrep {
             "columns" => Json::Array(f.cols.iter().map(|c| obj! {"name" => c.name.clone(), "type" => c.data.kind()}).collect()),
             "cursor" => h.cursor,
             "recipe" => h.recipe.to_json(),
+            "steps_in_words" => Json::Array(h.recipe.steps.iter().map(|s| Json::Str(steps::words(s))).collect()),
             "reports" => Json::Array(h.reports.clone()),
+            "faults" => { let b = steps::faults(f); obj! {"empty_cells" => b.empty, "repeated_rows" => b.repeated, "far_values" => Json::Array(b.far.iter().map(|(c, n)| obj! {"column" => c.clone(), "values" => *n}).collect()), "numbers_as_text" => Json::Array(b.as_text.iter().map(|c| Json::Str(c.clone())).collect()), "words_written_differently" => Json::Array(b.mixed.iter().map(|c| Json::Str(c.clone())).collect())} },
+            "suggested_steps" => Json::Array(steps::faults(f).mend()),
+            "profile" => self.current_profile.as_ref().map_or(Json::Null, |p| p.2.clone()),
+            "chart" => self.chart_cache.as_ref().map_or(Json::Null, |c| c.1.clone()),
+            "wrong_labels" => self.labels.clone().unwrap_or(Json::Null),
+            "error" => self.error.clone().map_or(Json::Null, Json::Str),
             "head" => Json::Array(f.to_rows(10)),
             "whole_file_profile" => whole.unwrap_or(Json::Null),
             "run" => self.run_report.clone().unwrap_or(Json::Null),
@@ -665,12 +735,15 @@ impl View for DataPrep {
     }
     fn actions(&self) -> Vec<super::ActionSpec> {
         use super::ActionSpec as A;
-        let data = crate::catalog::spec::t("object", "path, open, rows, columns [{name, type}], cursor, recipe, reports, head, whole_file_profile, run, tab.");
+        let data = crate::catalog::spec::t("object", "path, open, rows, columns [{name, type}], cursor, recipe, reports, head, whole_file_profile, run, tab, steps_in_words, faults {empty_cells, repeated_rows, far_values}, suggested_steps, profile, chart, checks, wrong_labels [{row, label, suggested}].");
         vec![
             A::new("open", mark("Open data to prepare"), "Open a CSV/TSV/JSONL/JSON/Parquet/Arrow file: up to 2 million rows in memory for steps, and a streaming profile of the whole file.").path("path", "The data file.").req().long().returns("data", data.clone()),
             A::new("tab", mark("Show a Data prep tab"), "Switch tab: profile, steps, charts, checks, review or recipe.").choice("tab", "The tab.", &TAB_KEYS).req(),
             A::new("profile", mark("Profile the data"), "Types, missing values, distinct values, distributions, top values, correlations, duplicates and class balance of the data after the recipe (or the whole file's streamed profile).").bool("whole_file", "The streamed profile of the whole file instead.").choice("correlation", "Correlation method.", &["pearson", "spearman", "kendall", "cramers_v", "mutual_info"]).read_only().returns("profile", crate::catalog::spec::t("object", "rows, columns, missing_cells, duplicate_rows, column_profiles, correlations, imbalance")),
             A::new("step", mark("Add a recipe step"), "Add a step to the recipe and run it: {op, ...}. Ops: drop_missing, fill_missing, cast, infer_types, outliers, dedup, near_dedup, normalize_text, pii, label_noise, replace, clip, filter, select, drop, rename, sort, derive, group, join, pivot, melt, window, scale, encode, bin, datetime_parts, text_features, chunk_text, split, sample, balance, image, image_quality, image_dedup, audio, audio_quality, audio_features, anomalies, validate, parse_units, relabel, embed_dedup (see ops for parameters).").any("step", "The step object, e.g. {\"op\":\"fill_missing\",\"columns\":[\"age\"],\"strategy\":\"median\"}.").req().returns("data", data.clone()),
+            A::new("clean", mark("Clean the table"), "Add the steps the table needs: remove repeated rows, remove values far from the rest, fill empty cells.").returns("data", data.clone()),
+            A::new("split", mark("Split the rows"), "Add a step that puts 80% of the rows in train, 10% in val and 10% in test (column split).").returns("data", data.clone()),
+            A::new("wrong_labels", mark("Find wrong labels"), "Compare every row's label with its ten most similar rows on a copy; the answer is in wrong_labels, and review applies fixes.").str("label", "The label column.").returns("data", data.clone()),
             A::new("undo", mark("Undo the last step"), "Step back one recipe step (it can be redone).").returns("data", data.clone()),
             A::new("redo", mark("Redo a step"), "Re-apply the next undone step.").returns("data", data.clone()),
             A::new("remove", mark("Remove a step"), "Remove one step (1-based) and replay the rest.").int("index", "Step number, from 1.").req().range(1.0, 1.0e4).returns("data", data.clone()),
@@ -720,6 +793,25 @@ impl View for DataPrep {
                     self.push_step(st).map(|r| format!("{op}: {}", r.to_compact()))
                 })
             }
+            "clean" => {
+                let all = steps::faults(self.hist.as_ref()?.current()).mend();
+                let said = if all.is_empty() { tr("There is nothing to clean.") } else { all.iter().map(steps::words).collect::<Vec<_>>().join("; ") };
+                self.push_all(all);
+                self.error.take().map_or(Ok(said), Err)
+            }
+            "split" => self.push_step(obj! {"op" => "split", "method" => "random", "ratios" => Json::Array(vec![0.8.into(), 0.1.into(), 0.1.into()]), "seed" => 0}).map(|r| r.to_compact()),
+            "wrong_labels" => {
+                self.tab = 4;
+                let f = self.hist.as_ref()?.current();
+                match s("label").or_else(|| steps::label_of(f)) {
+                    Some(l) => {
+                        self.review_label = f.names().iter().position(|n| *n == l).unwrap_or(usize::MAX);
+                        self.label_ready = true;
+                        self.start_labels(&l).map(|_| trf("Checking: {}", &[&l]))
+                    }
+                    None => Err(tr("Choose a column.")),
+                }
+            }
             "undo" => Ok(if self.hist.as_mut().is_some_and(History::undo) { self.chart_cache = None; tr("Undone") } else { tr("Nothing to undo") }),
             "redo" => match self.hist.as_mut().map(History::redo) {
                 Some(Ok(true)) => {
@@ -752,8 +844,13 @@ impl View for DataPrep {
                 })
             }
             "export" => {
-                let fmt = s("format").unwrap_or("json".into());
+                let to = s("path").unwrap_or_default().to_lowercase();
+                // A name that ends in .csv asks for the table, not for the steps.
+                let table = s("format").is_none() && [".csv", ".jsonl"].iter().any(|x| to.ends_with(x));
+                let by_name = [(".py", "python"), (".parquet", "parquet"), (".arrow", "arrow"), (".tar", "tar")].iter().find(|(x, _)| to.ends_with(x)).map_or("json", |(_, f)| f);
+                let fmt = s("format").unwrap_or(by_name.into());
                 match s("path").filter(|p| !p.is_empty()) {
+                    Some(p) if table => self.start_run(&p),
                     Some(p) => self.save(&fmt, &p),
                     None => self.hist.as_ref().map(|h| if fmt == "python" { h.applied().python() } else { h.applied().to_json().to_pretty() }).ok_or_else(|| tr("Open a dataset first")),
                 }
@@ -772,12 +869,20 @@ impl View for DataPrep {
                 }
                 self.chart_by = at(s("by")).map_or(0, |i| i + 1);
                 self.tab = 2;
+                self.chart_ready = true;
                 self.chart_data().map(|c| c.to_compact())
             }
             "run" => self.start_run(&s("output").unwrap_or_default()),
             "check" => {
                 self.tab = 3;
-                self.start_check(&s("kind").unwrap_or("splits".into()), &s("split").unwrap_or("split".into()), &s("target").unwrap_or_default(), &s("group").unwrap_or_default())
+                let names = self.hist.as_ref().map(|h| h.current().names()).unwrap_or_default();
+                let at = |c: &str| names.iter().position(|n| n == c).map_or(0, |i| i + 1);
+                let (kind, split, target) = (s("kind").unwrap_or("splits".into()), s("split").unwrap_or("split".into()), s("target").unwrap_or_default());
+                self.check_kind = show::CHECKS.iter().position(|c| c.0 == kind).unwrap_or(0);
+                (self.check_split, self.check_target, self.check_ready) = (at(&split), at(&target), true);
+                let r = self.start_check(&kind, &split, &target, &s("group").unwrap_or_default());
+                self.check_done = self.check_key();
+                r
             }
             "brush" => {
                 if args.get("clear").and_then(Json::as_bool).unwrap_or(false) {
@@ -796,15 +901,15 @@ impl View for DataPrep {
                 }
             }
             "review" => {
-                let label = self.hist.as_ref().and_then(|h| h.recipe.steps[..h.cursor].iter().rev().find(|s| ops::s(s, "op") == "label_noise").map(|s| ops::s(s, "label"))).unwrap_or_default();
+                let label = self.hist.as_ref().and_then(|h| h.recipe.steps[..h.cursor].iter().rev().find(|s| ops::s(s, "op") == "label_noise").map(|s| ops::s(s, "label"))).or_else(|| self.labels.as_ref().and_then(|_| self.hist.as_ref()?.current().names().get(self.review_label).cloned())).unwrap_or_default();
                 let fixes = if args.get("accept_all").and_then(Json::as_bool).unwrap_or(false) {
-                    let q = self.hist.as_ref().map(|h| datatk::ops2::review_queue(h.current(), &label, usize::MAX)).unwrap_or(Json::Null);
+                    let q = self.labels.clone().unwrap_or_else(|| self.hist.as_ref().map(|h| datatk::ops2::review_queue(h.current(), &label, usize::MAX)).unwrap_or(Json::Null));
                     Json::Array(q.as_array().unwrap_or(&[]).iter().map(|it| obj! {"row" => it.get("row").cloned().unwrap_or(Json::Null), "to" => it.get("suggested").cloned().unwrap_or(Json::Null)}).collect())
                 } else {
                     args.get("fixes").cloned().unwrap_or(Json::Array(Vec::new()))
                 };
                 if label.is_empty() {
-                    Err(tr("Add a label_noise step first"))
+                    Err(tr("Find wrong labels first."))
                 } else {
                     self.push_step(obj! {"op" => "relabel", "column" => label, "fixes" => fixes}).map(|r| r.to_compact())
                 }
@@ -823,7 +928,6 @@ impl View for DataPrep {
     }
 
     fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
-        let t = ui.theme.clone();
         self.pump();
         if self.autostart && !self.path.is_empty() && self.load.is_none() && self.hist.is_none() {
             self.autostart = false;
@@ -866,322 +970,52 @@ impl View for DataPrep {
             }
             self.pump();
         }
-        let body = super::header(ui, r, &tr("Data prep"), &tr("Profile, clean, transform and chart data. Every step goes into a recipe you can undo, save, export as a pandas script and run over the whole file, however large."));
-        // Framed Source Bar.
-        let (bar_wrap, rest) = body.take_top(50.0);
-        let bar_card = Rect::new(bar_wrap.x, bar_wrap.y, bar_wrap.w, 44.0);
-        ui.canvas.fill_round_rect(bar_card, 10.0, t.surface);
-        ui.canvas.stroke_round_rect(bar_card, 10.0, 1.0, t.border);
-        let bar = bar_card.pad(10.0, 7.0, 10.0, 7.0);
-        let l_choose = tr("Choose…");
-        let l_undo = tr("Undo");
-        let l_redo = tr("Redo");
-        let w0 = super::button_width(ui, &l_choose, 92.0);
-        let w1 = super::button_width(ui, &l_undo, 74.0);
-        let w2 = super::button_width(ui, &l_redo, 74.0);
-        let btn_total = (w0 + w1 + w2 + 12.0).min((bar.w * 0.55).max(260.0));
-        let (buttons, field) = bar.take_right(btn_total);
-        if act::text_field(ui, "open", id("dtk-path"), field.pad(0.0, 0.0, 8.0, 0.0), &mut self.path, &tr("data.csv, train.parquet, rows.jsonl…")) {
-            let p = self.path.clone();
-            self.open(&p);
-        }
-        let s = (buttons.w - 12.0) / (w0 + w1 + w2).max(1.0);
-        let bw0 = w0 * s;
-        let bw1 = w1 * s;
-        let bw2 = (buttons.w - 12.0 - bw0 - bw1).max(0.0);
-        let b0 = Rect::new(buttons.x, buttons.y, bw0, buttons.h);
-        let b1 = Rect::new(buttons.x + bw0 + 6.0, buttons.y, bw1, buttons.h);
-        let b2 = Rect::new(buttons.x + bw0 + bw1 + 12.0, buttons.y, bw2, buttons.h);
-        if act::button(ui, "open", b0, &l_choose, ButtonKind::Normal) {
-            self.choosing = true;
-            modeldive_ui::request_open(false);
-        }
-        let can_undo = self.hist.as_ref().is_some_and(|h| h.cursor > 0);
-        let can_redo = self.hist.as_ref().is_some_and(|h| h.cursor < h.recipe.steps.len());
-        if act::button_enabled(ui, "undo", b1, &l_undo, ButtonKind::Normal, can_undo) {
-            self.act(ctx, "undo", &Json::Null);
-        }
-        if act::button_enabled(ui, "redo", b2, &l_redo, ButtonKind::Normal, can_redo) {
-            self.act(ctx, "redo", &Json::Null);
-        }
-
-        // Single-line icon mode switcher bar (`hstrip` — crisp icons, never wraps!).
-        let (tabs_r, rest) = rest.take_top(42.0);
-        let labels: Vec<String> = TABS.iter().map(|x| tr(x)).collect();
-        let tab_ws: Vec<f32> = labels.iter().map(|l| ui.text_width(l, 12.0, Font::Bold) + 42.0).collect();
-        let tab_tot: f32 = tab_ws.iter().sum::<f32>() + (TABS.len() - 1) as f32 * 8.0;
-        modeldive_ui::audit::bind("tab");
-        crate::components::hstrip(ui, id("dtk-mode-tabs"), Rect::new(tabs_r.x, tabs_r.y + 2.0, tabs_r.w, 34.0), tab_tot, t.page, |ui, sr, sx| {
-            let mut ox = 0.0f32;
-            for (i, (lbl, &w)) in labels.iter().zip(&tab_ws).enumerate() {
-                let tr_r = ui.at(sr, ox - sx, w, sr.y + 1.0, 32.0);
-                let active = self.tab == i;
-                let hov = ui.hover(tr_r);
-                ui.canvas.fill_round_rect(tr_r, 8.0, if active { t.series.with_alpha(if t.dark { 0.22 } else { 0.11 }) } else if hov { t.wash } else { t.surface });
-                ui.canvas.stroke_round_rect(tr_r, 8.0, 1.0, if active { t.series.with_alpha(0.55) } else { t.border });
-                if hov {
-                    ui.set_cursor(Cursor::Hand);
+        if !self.started {
+            self.started = true;
+            // The page opens on the messy practice table, so every tab has something to show.
+            if self.path.is_empty() && self.load.is_none() && self.hist.is_none() {
+                match crate::practice_data::path("messy.csv") {
+                    Ok(p) => self.open(&p.to_string_lossy()),
+                    Err(e) => self.error = Some(e.to_string()),
                 }
-                let col = if active { t.series_strong } else if hov { t.ink } else { t.ink2 };
-                let ic = ui.at(tr_r, 10.0, 14.0, tr_r.y + 9.0, 14.0);
-                let cx = ic.x + 7.0;
-                let cy = ic.y + 7.0;
-                match i {
-                    0 => {
-                        // Profile / table
-                        ui.canvas.stroke_round_rect(Rect::new(cx - 5.5, cy - 5.0, 11.0, 10.0), 1.5, 1.3, col);
-                        ui.canvas.line(cx - 5.5, cy - 1.5, cx + 5.5, cy - 1.5, 1.2, col);
-                    }
-                    1 => {
-                        // Clean & transform / funnel
-                        ui.canvas.polyline(&[(cx - 5.5, cy - 4.5), (cx + 5.5, cy - 4.5), (cx + 1.5, cy + 0.5), (cx + 1.5, cy + 5.0), (cx - 1.5, cy + 5.0), (cx - 1.5, cy + 0.5), (cx - 5.5, cy - 4.5)], 1.3, col);
-                    }
-                    2 => {
-                        // Charts / bars
-                        ui.canvas.fill_round_rect(Rect::new(cx - 5.5, cy, 2.8, 5.0), 1.0, col);
-                        ui.canvas.fill_round_rect(Rect::new(cx - 1.4, cy - 3.0, 2.8, 8.0), 1.0, col);
-                        ui.canvas.fill_round_rect(Rect::new(cx + 2.7, cy - 5.5, 2.8, 10.5), 1.0, col);
-                    }
-                    3 => {
-                        // Checks / checkmark circle
-                        ui.canvas.stroke_circle(cx, cy, 5.5, 1.3, col);
-                        ui.canvas.line(cx - 2.4, cy + 0.2, cx - 0.6, cy + 2.2, 1.3, col);
-                        ui.canvas.line(cx - 0.6, cy + 2.2, cx + 2.8, cy - 2.0, 1.3, col);
-                    }
-                    4 => {
-                        // Review labels / tag
-                        ui.canvas.stroke_round_rect(Rect::new(cx - 5.5, cy - 4.0, 11.0, 8.0), 2.0, 1.3, col);
-                        ui.canvas.fill_circle(cx - 2.5, cy, 1.3, col);
-                    }
-                    _ => {
-                        // Recipe / code brackets
-                        ui.canvas.polyline(&[(cx - 2.0, cy - 4.0), (cx - 5.5, cy), (cx - 2.0, cy + 4.0)], 1.35, col);
-                        ui.canvas.polyline(&[(cx + 2.0, cy - 4.0), (cx + 5.5, cy), (cx + 2.0, cy + 4.0)], 1.35, col);
-                    }
-                }
-                ui.label(ui.at(tr_r, 29.0, (tr_r.w - 36.0).max(20.0), tr_r.y, tr_r.h), lbl, 12.0, if active { Font::Bold } else { Font::Medium }, col);
-                if ui.clicked(tr_r) | ui.a11y_control(modeldive_ui::a11y::Role::Tab, tr_r, lbl, active) {
-                    self.tab = i;
-                }
-                ox += w + 8.0;
             }
-        });
-        let mut rest = rest;
+        }
+        let r = super::header(ui, r, &tr("Data prep"), &tr("Clean a table before a model learns from it. Every change is a step you can undo, save and run again on another file."));
+        super::depth_parts::tall(ui, modeldive_ui::id("dtk-whole"), r, if r.w >= 660.0 { 440.0 } else { 600.0 }, |ui, r| self.draw_body(ui, ctx, r));
+    }
+}
+
+impl DataPrep {
+    fn draw_body(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
+        let t = ui.theme.clone();
+        let mut rest = self.draw_bar(ui, ctx, r);
         if let Some(n) = self.notice.clone() {
-            let (nr, r2) = rest.take_top(24.0);
-            ui.label(nr, &n, 12.0, Font::Regular, t.muted);
-            rest = r2;
+            let h = ui.paragraph(ui.at(rest, 0.0, rest.w.min(860.0), rest.y, 18.0), &n, 12.0, Font::Regular, t.muted) + 8.0;
+            rest = rest.pad(0.0, h, 0.0, 0.0);
         }
         if let Some(e) = self.error.clone() {
-            let (er, r2) = rest.take_top(26.0);
-            ui.label(er, &e, 12.5, Font::Medium, t.critical);
-            if ui.clicked(er) {
-                self.error = None;
-            }
-            rest = r2;
+            let h = super::depth_parts::warn(ui, rest, &e);
+            rest = rest.pad(0.0, h, 0.0, 0.0);
         }
         if let Some(j) = &self.load {
             let (k, m) = j.progress.get();
-            crate::components::working(ui, rest, &m, k);
+            super::depth_parts::working(ui, rest, k, &m);
             ui.state.animating = true;
             return;
         }
         if self.hist.is_none() {
-            let guide = motion_previews::guide_for("Data prep");
-            let accent = Color::hex(guide.accent_hex);
-            let mut do_demo = false;
-            let mut do_choose = false;
-            let mut open_ds: Option<&'static str> = None;
-            ui.scroll(id("dtk-empty-scroll"), rest, |ui, a| {
-                let col_w = a.w.max(240.0);
-                let stacked = col_w < 680.0;
-                let cpad = 18.0;
-                let inner_w = (col_w - cpad * 2.0).max(200.0);
-                let stage_w = if stacked { inner_w } else { (inner_w * 0.44).clamp(240.0, 380.0) };
-                let info_w = if stacked { inner_w } else { (inner_w - stage_w - 22.0).max(220.0) };
-                let head = tr_s(guide.headline);
-                let sum = tr_s(guide.summary);
-                let hlines = ui.text.wrap(head, info_w, 16.5, Font::Bold, ui.canvas.scale);
-                let hh = hlines.len().max(1) as f32 * 22.0;
-                let slines = ui.text.wrap(sum, info_w, 12.5, Font::Regular, ui.canvas.scale);
-                let sh = slines.len().max(1) as f32 * 18.5;
-                let bh: f32 = guide.bullets.iter().map(|b| ui.text.wrap(tr_s(b), (info_w - 22.0).max(120.0), 12.0, Font::Regular, ui.canvas.scale).len().max(1) as f32 * 17.5 + 4.0).sum();
-                let info_h = 26.0 + hh + 6.0 + sh + 10.0 + bh;
-                let stage_h = if stacked { 172.0 } else { info_h.max(200.0) };
-                let top_h = if stacked { stage_h + 16.0 + info_h } else { stage_h.max(info_h) };
-                let hero_h = cpad + top_h + 18.0 + 34.0 + cpad;
-                let hero = Rect::new(a.x, a.y + 4.0, col_w, hero_h);
-                ui.canvas.fill_round_rect(hero, 14.0, t.surface);
-                ui.canvas.stroke_round_rect(hero, 14.0, 1.0, accent.with_alpha(if t.dark { 0.34 } else { 0.24 }));
-
-                let inner = Rect::new(hero.x + cpad, hero.y + cpad, inner_w, hero_h - cpad * 2.0);
-                let (stage_r, info_r) = if stacked {
-                    (Rect::new(inner.x, inner.y, stage_w, stage_h), Rect::new(inner.x, inner.y + stage_h + 16.0, info_w, info_h))
-                } else {
-                    (ui.at(inner, 0.0, stage_w, inner.y, stage_h), ui.at(inner, stage_w + 22.0, info_w, inner.y, top_h))
-                };
-                motion_previews::draw_preview(ui, stage_r, PreviewKind::DataPrep, accent, guide.badge);
-
-                let mut iy = info_r.y;
-                let tag = tr("No data open yet");
-                let tw = (ui.text_width(&tag, 10.5, Font::Bold) + 18.0).min(info_r.w);
-                let pr = ui.at(info_r, 0.0, tw, iy, 20.0);
-                ui.canvas.fill_round_rect(pr, 10.0, accent.with_alpha(if t.dark { 0.20 } else { 0.11 }));
-                ui.canvas.stroke_round_rect(pr, 10.0, 1.0, accent.with_alpha(0.32));
-                ui.label_center(pr, &tag, 10.5, Font::Bold, if t.dark { accent.mix(Color::WHITE, 0.25) } else { accent });
-                iy += 26.0;
-                for l in &hlines {
-                    ui.label(Rect::new(info_r.x, iy, info_r.w, 22.0), l, 16.5, Font::Bold, t.ink);
-                    iy += 22.0;
-                }
-                iy += 4.0;
-                for l in &slines {
-                    ui.label(Rect::new(info_r.x, iy, info_r.w, 18.5), l, 12.5, Font::Regular, t.ink2);
-                    iy += 18.5;
-                }
-                iy += 10.0;
-                for b in &guide.bullets {
-                    let bt = tr_s(b);
-                    let blines = ui.text.wrap(bt, (info_r.w - 22.0).max(120.0), 12.0, Font::Regular, ui.canvas.scale);
-                    let dot = ui.at(info_r, 0.0, 14.0, iy + 2.0, 14.0);
-                    ui.canvas.fill_circle(dot.x + 7.0, dot.y + 7.0, 6.5, accent.with_alpha(if t.dark { 0.22 } else { 0.13 }));
-                    let ck = if t.dark { accent.mix(Color::WHITE, 0.28) } else { accent };
-                    ui.canvas.line(dot.x + 4.4, dot.y + 7.1, dot.x + 6.4, dot.y + 9.2, 1.4, ck);
-                    ui.canvas.line(dot.x + 6.4, dot.y + 9.2, dot.x + 10.0, dot.y + 5.0, 1.4, ck);
-                    for (li, bl) in blines.iter().enumerate() {
-                        ui.label(ui.at(info_r, 20.0, (info_r.w - 20.0).max(80.0), iy + li as f32 * 17.5, 17.5), bl, 12.0, Font::Regular, t.ink);
-                    }
-                    iy += blines.len().max(1) as f32 * 17.5 + 4.0;
-                }
-
-                let by = inner.y + top_h + 18.0;
-                ui.canvas.fill_rect(Rect::new(inner.x, by - 10.0, inner.w, 1.0), t.border.with_alpha(0.55));
-                let demo_l = tr("Load sample database (Instant offline)");
-                let choose_l = tr("Choose file…");
-                let dw = ui.button_width(&demo_l) + 6.0;
-                let cw = ui.button_width(&choose_l) + 6.0;
-                crate::components::hstrip(ui, id("dtk-empty-btns"), Rect::new(inner.x, by, inner.w, 34.0), dw + cw + 8.0, t.surface, |ui, sr, sx| {
-                    if ui.button(ui.at(sr, -sx, dw, sr.y, 32.0), &demo_l, ButtonKind::Primary) {
-                        do_demo = true;
-                    }
-                    if ui.button(ui.at(sr, dw + 8.0 - sx, cw, sr.y, 32.0), &choose_l, ButtonKind::Normal) {
-                        do_choose = true;
-                    }
-                });
-
-                // Single-line scrollable Ready Databases strip with genuine Hugging Face & Kaggle icons!
-                let mut y = hero.bottom() + 18.0;
-                ui.label(Rect::new(a.x, y, col_w, 18.0), &tr("Ready databases").to_uppercase(), 10.5, Font::Bold, t.muted);
-                y += 22.0;
-                let chips = [
-                    (tr("Hugging Face Datasets"), "stanfordnlp/imdb", "https://huggingface.co/datasets/stanfordnlp/imdb", true),
-                    (tr("HF · GSM8K Math"), "openai/gsm8k", "https://huggingface.co/datasets/openai/gsm8k", true),
-                    (tr("HF · Iris"), "scikit-learn/iris", "https://huggingface.co/datasets/scikit-learn/iris", true),
-                    (tr("Kaggle Databases"), "__kaggle__", "https://www.kaggle.com/datasets", false),
-                ];
-                let cws: Vec<f32> = chips.iter().map(|(l, _, _, _)| ui.text_width(l, 12.0, Font::Medium) + 42.0).collect();
-                let ctot: f32 = cws.iter().sum::<f32>() + (chips.len() - 1) as f32 * 8.0;
-                crate::components::hstrip(ui, id("dtk-ready-ds"), Rect::new(a.x, y, col_w, 34.0), ctot, t.page, |ui, sr, sx| {
-                    let mut ox = 0.0f32;
-                    for ((lbl, target, tip, is_hf), &w) in chips.iter().zip(&cws) {
-                        let cr = ui.at(sr, ox - sx, w, sr.y + 1.0, 32.0);
-                        let hov = ui.hover(cr);
-                        let bcol = if *is_hf { Color::hex(0xE09600) } else { Color::hex(0x20BEFF) };
-                        ui.canvas.fill_round_rect(cr, 8.0, if hov { bcol.with_alpha(if t.dark { 0.20 } else { 0.10 }) } else { t.surface });
-                        ui.canvas.stroke_round_rect(cr, 8.0, 1.0, if hov { bcol.with_alpha(0.55) } else { t.border });
-                        if hov {
-                            ui.set_cursor(Cursor::Hand);
-                            ui.tooltip(cr, *tip);
-                        }
-                        let ir = ui.at(cr, 9.0, 16.0, cr.y + 8.0, 16.0);
-                        if *is_hf {
-                            // Crisp Hugging Face mascot badge
-                            let cx = ir.x + 8.0;
-                            let cy = ir.y + 8.0;
-                            ui.canvas.fill_circle(cx, cy, 7.0, Color::hex(0xFFD21E));
-                            ui.canvas.stroke_circle(cx, cy, 7.0, 1.0, Color::hex(0xB46B00));
-                            ui.canvas.fill_circle(cx - 2.3, cy - 1.5, 1.2, Color::hex(0x1E1B18));
-                            ui.canvas.fill_circle(cx + 2.3, cy - 1.5, 1.2, Color::hex(0x1E1B18));
-                            ui.canvas.line(cx - 2.5, cy + 2.0, cx, cy + 3.4, 1.2, Color::hex(0x1E1B18));
-                            ui.canvas.line(cx, cy + 3.4, cx + 2.5, cy + 2.0, 1.2, Color::hex(0x1E1B18));
-                        } else {
-                            // Crisp Kaggle cyan 'k' glyph
-                            let x = ir.x + 4.0;
-                            ui.canvas.line(x, ir.y + 2.0, x, ir.bottom() - 2.0, 2.2, bcol);
-                            ui.canvas.line(x + 1.0, ir.y + 8.5, x + 6.5, ir.y + 3.5, 2.0, bcol);
-                            ui.canvas.line(x + 2.5, ir.y + 7.5, x + 7.0, ir.bottom() - 2.0, 2.0, bcol);
-                        }
-                        ui.label(ui.at(cr, 30.0, (cr.w - 38.0).max(20.0), cr.y, cr.h), lbl, 12.0, Font::Medium, if hov { t.ink } else { t.ink2 });
-                        if ui.clicked(cr) {
-                            open_ds = Some(target);
-                        }
-                        ox += w + 8.0;
-                    }
-                });
-                (y + 42.0) - a.y + 12.0
-            });
-            if do_demo {
-                match ensure_sample_database() {
-                    Ok(p) => {
-                        let s = p.display().to_string();
-                        self.path = s.clone();
-                        self.open(&s);
-                    }
-                    Err(e) => self.error = Some(e),
-                }
-            } else if do_choose {
-                self.choosing = true;
-                modeldive_ui::request_open(false);
-            } else if let Some(target) = open_ds {
-                if target == "__kaggle__" {
-                    ctx.open_in(mark("Datasets"), crate::workspace::Target::new());
-                } else {
-                    ctx.open_in(
-                        mark("Datasets"),
-                        crate::workspace::Target { action: Some(("open".into(), obj! { "path" => format!("hf://datasets/{target}") })), ..Default::default() },
-                    );
-                }
-            }
+            ui.paragraph(ui.at(rest, 0.0, rest.w.min(700.0), rest.y, 20.0), &tr("Choose a table, or one of the practice tables above."), 13.0, Font::Regular, t.ink2);
             return;
         }
         if self.profile_job.as_mut().is_some_and(|j| j.running()) || self.run_job.as_mut().is_some_and(|j| j.running()) || self.check_job.as_mut().is_some_and(|j| j.running()) {
             ui.state.animating = true;
         }
         match self.tab {
-            0 => {
-                let whole = self.whole_profile();
-                let p = self.profile_now().cloned().unwrap_or(Json::Null);
-                draw::profile_tab(ui, rest, &p, whole.as_ref());
-            }
+            0 => self.draw_profile(ui, rest),
             1 => self.draw_steps(ui, ctx, rest),
-            2 => {
-                let names = self.hist.as_ref().map(|h| h.current().names()).unwrap_or_default();
-                let (controls, stage) = rest.take_top(76.0);
-                let kinds: Vec<String> = CHARTS.iter().map(|c| tr(c)).collect();
-                let kr: Vec<&str> = kinds.iter().map(String::as_str).collect();
-                if let Some(k) = act::tabs(ui, "chart", Rect::new(controls.x, controls.y, controls.w, 30.0), &kr, self.chart_kind) {
-                    self.chart_kind = k;
-                }
-                let row = Rect::new(controls.x, controls.y + 38.0, controls.w.min(720.0), 30.0).columns(3, 10.0);
-                let mut by: Vec<String> = vec![tr("No grouping")];
-                by.extend(names.iter().cloned());
-                let xs: Vec<String> = names.iter().map(|n| format!("x: {n}")).collect();
-                let ys: Vec<String> = names.iter().map(|n| format!("y: {n}")).collect();
-                if !names.is_empty() {
-                    if let Some(i) = act::dropdown(ui, "chart", id("dtk-x"), row[0], &xs, self.chart_x.min(names.len() - 1)) {
-                        self.chart_x = i;
-                    }
-                    if let Some(i) = act::dropdown(ui, "chart", id("dtk-y"), row[1], &ys, self.chart_y.min(names.len() - 1)) {
-                        self.chart_y = i;
-                    }
-                    if let Some(i) = act::dropdown(ui, "chart", id("dtk-by"), row[2], &by, self.chart_by.min(by.len() - 1)) {
-                        self.chart_by = i;
-                    }
-                }
-                self.draw_chart_stage(ui, ctx, stage);
-            }
-            3 => self.draw_checks(ui, ctx, rest),
-            4 => self.draw_review(ui, ctx, rest),
+            2 => self.draw_charts(ui, ctx, rest),
+            3 => self.draw_checks(ui, rest),
+            4 => self.draw_review(ui, rest),
             _ => self.draw_recipe(ui, ctx, rest),
         }
     }
@@ -1196,193 +1030,12 @@ impl DataPrep {
             let f = h.current();
             let files: Vec<String> = [media_column(f, true), media_column(f, false)].into_iter().flatten().collect();
             let written = datatk::export::save(f, Path::new(path), &files, 1000).map_err(|e| e.to_string())?;
+            crate::journal::cleaned(&self.path, path, f.rows());
             return Ok(trf("Wrote {} rows to {}", &[&f.rows(), &written.iter().map(|p| p.display().to_string()).collect::<Vec<_>>().join(", ")]));
         }
         let text = if what == "python" { r.python() } else { r.to_json().to_pretty() };
         std::fs::write(path, text).map_err(|e| e.to_string())?;
         Ok(trf("Saved {}", &[&path]))
-    }
-
-    fn draw_steps(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
-        let t = ui.theme.clone();
-        let (side, main) = r.take_left(330.0);
-        let side = side.pad(0.0, 0.0, 14.0, 0.0);
-        let mut y = side.y;
-        ui.label(Rect::new(side.x, y, side.w, 16.0), &tr("Quick steps"), 12.0, Font::Medium, t.ink2);
-        y += 20.0;
-        let names = self.hist.as_ref().map(|h| h.current().names()).unwrap_or_default();
-        for (k, (label, json)) in QUICK.iter().enumerate() {
-            let cell = Rect::new(side.x + (k % 2) as f32 * (side.w / 2.0 + 2.0), y + (k / 2) as f32 * 32.0, side.w / 2.0 - 4.0, 28.0);
-            if act::button(ui, "step", cell, &tr(label), ButtonKind::Normal) {
-                self.step_text = json.to_string();
-                if let Ok(mut j) = Json::parse(json) {
-                    // Column-free steps run at once; others wait for the user to fill in.
-                    let needs = matches!(ops::s(&j, "op").as_str(), "filter" | "group") || (ops::s(&j, "op") == "encode" && !names.is_empty());
-                    let op = ops::s(&j, "op");
-                    let cur = self.hist.as_ref().map(|h| h.current());
-                    if op == "label_noise" {
-                        if let Some(c) = cur.and_then(|f| f.cols.iter().find(|c| matches!(c.data, modeldive_core::datatk::Data::Str(_)) && c.name != "split").map(|c| c.name.clone())) {
-                            j.insert("label", c);
-                        }
-                    }
-                    if op == "image_quality" || op == "audio_quality" {
-                        match cur.and_then(|f| media_column(f, op == "image_quality")) {
-                            Some(c) => j.insert("column", c),
-                            None => {
-                                self.step_text = j.to_compact();
-                                self.error = Some(tr("No column of file paths found; set \"column\" in the step box"));
-                                continue;
-                            }
-                        }
-                    }
-                    self.step_text = j.to_compact();
-                    if ops::s(&j, "op") == "encode" {
-                        if let Some(c) = self.hist.as_ref().and_then(|h| h.current().cols.iter().find(|c| matches!(c.data, modeldive_core::datatk::Data::Str(_))).map(|c| c.name.clone())) {
-                            j.insert("columns", Json::Array(vec![Json::Str(c)]));
-                            self.step_text = j.to_compact();
-                        }
-                    }
-                    if !needs || ops::s(&j, "op") == "encode" {
-                        let st = j.clone();
-                        if let Err(e) = self.push_step(st) {
-                            self.error = Some(e);
-                        }
-                    }
-                }
-            }
-        }
-        y += (QUICK.len().div_ceil(2)) as f32 * 32.0 + 10.0;
-        ui.label(Rect::new(side.x, y, side.w, 16.0), &tr("Step (JSON)"), 12.0, Font::Medium, t.ink2);
-        y += 20.0;
-        let area = Rect::new(side.x, y, side.w, 96.0);
-        act::text_area(ui, "step", id("dtk-step"), area, &mut self.step_text, "{\"op\":\"derive\",\"name\":\"total\",\"expr\":\"price * qty\"}");
-        y += 102.0;
-        if act::button_enabled(ui, "step", Rect::new(side.x, y, side.w, 30.0), &tr("Add step"), ButtonKind::Primary, !self.step_text.trim().is_empty()) {
-            match Json::parse(&self.step_text) {
-                Ok(j) => {
-                    if let Err(e) = self.push_step(j) {
-                        self.error = Some(e);
-                    } else {
-                        self.error = None;
-                    }
-                }
-                Err(e) => self.error = Some(e.to_string()),
-            }
-        }
-        y += 40.0;
-        // The recipe so far.
-        ui.label(Rect::new(side.x, y, side.w, 16.0), &tr("Recipe"), 12.0, Font::Medium, t.ink2);
-        y += 20.0;
-        if let Some(h) = &self.hist {
-            let mut remove = None;
-            for (i, st) in h.recipe.steps.iter().enumerate() {
-                if y > side.bottom() - 24.0 {
-                    break;
-                }
-                let on = i < h.cursor;
-                let line = Rect::new(side.x, y, side.w, 22.0);
-                let rep = h.reports.get(i).map(|r| format!("  {} → {}", r.get("rows_before").and_then(Json::as_i64).unwrap_or(0), r.get("rows_after").and_then(Json::as_i64).unwrap_or(0))).unwrap_or_default();
-                let (x_r, text_r) = line.take_right(22.0);
-                ui.label(text_r, &format!("{}. {}{}", i + 1, ops::s(st, "op"), rep), 12.0, Font::Mono, if on { t.ink } else { t.muted });
-                ui.tooltip(text_r, st.to_compact());
-                if ui.button(x_r, "×", ButtonKind::Ghost) {
-                    remove = Some(i + 1);
-                }
-                y += 24.0;
-            }
-            if let Some(i) = remove {
-                self.act(ctx, "remove", &obj! {"index" => i});
-            }
-        }
-        // Data preview.
-        let Some(h) = &self.hist else { return };
-        let f = h.current();
-        let (cap, tab) = main.take_top(24.0);
-        ui.label(cap, &trf("{} rows × {} columns", &[&f.rows(), &f.cols.len()]), 12.5, Font::Medium, t.ink2);
-        use crate::components::table::{Column, Value};
-        let shown = f.cols.len().min(12);
-        let cols: Vec<Column> = f.cols.iter().take(shown).map(|c| Column::named(&c.name, 1.0)).collect();
-        let rows = f.rows().min(500);
-        let cell = |r: usize, c: usize| -> Value {
-            let x = f.cols[c].data.cell(r);
-            match x {
-                modeldive_core::datatk::frame::Cell::Num(v) => Value::Num(v, modeldive_core::datatk::frame::fmt_num((v * 1e6).round() / 1e6)),
-                modeldive_core::datatk::frame::Cell::Null => Value::Text("—".into()),
-                other => Value::Text(other.text().chars().take(80).collect()),
-            }
-        };
-        self.table.draw(ui, ctx, "dtk-rows", tab, &cols, rows, 26.0, &cell, None);
-    }
-
-    fn draw_recipe(&mut self, ui: &mut Ui, _ctx: &mut Ctx, r: Rect) {
-        let t = ui.theme.clone();
-        let Some(h) = &self.hist else { return };
-        let recipe = h.applied();
-        let (left, right) = r.take_left(r.w * 0.5);
-        let left = left.pad(0.0, 0.0, 10.0, 0.0);
-        let right = right.pad(10.0, 0.0, 0.0, 0.0);
-        // Buttons.
-        let row = Rect::new(left.x, left.y, left.w, 30.0).columns(2, 8.0);
-        if act::button(ui, "export", row[0], &tr("Save recipe (JSON)…"), ButtonKind::Normal) {
-            self.saving = Some("json");
-            modeldive_ui::request_save("recipe.json");
-        }
-        if act::button(ui, "export", row[1], &tr("Export pandas script…"), ButtonKind::Normal) {
-            self.saving = Some("python");
-            modeldive_ui::request_save("recipe.py");
-        }
-        let row = Rect::new(left.x, left.y + 38.0, left.w, 30.0).columns(3, 8.0);
-        let stem = Path::new(&self.path).file_stem().and_then(|s| s.to_str()).unwrap_or("data").to_string();
-        for (i, (label, what, ext)) in [(mark("Data as Parquet…"), "parquet", "parquet"), (mark("Data as Arrow…"), "arrow", "arrow"), (mark("Data as WebDataset…"), "tar", "tar")].into_iter().enumerate() {
-            if act::button(ui, "export", row[i], &tr(label), ButtonKind::Normal) {
-                self.saving = Some(what);
-                modeldive_ui::request_save(&format!("{stem}.{ext}"));
-            }
-        }
-        let mut y = left.y + 80.0;
-        ui.label(Rect::new(left.x, y, left.w, 16.0), &tr("Run on the whole file (.csv, .jsonl, .parquet, .arrow or .tar shards)"), 12.0, Font::Medium, t.ink2);
-        y += 20.0;
-        let (go, field) = Rect::new(left.x, y, left.w, 30.0).take_right(110.0);
-        let placeholder = default_output(&self.path);
-        act::text_field(ui, "run", id("dtk-out"), field.pad(0.0, 0.0, 8.0, 0.0), &mut self.run_out, &placeholder);
-        let running = self.run_job.is_some();
-        if act::button_enabled(ui, "run", go, &tr("Run"), ButtonKind::Primary, !running) {
-            let o = self.run_out.clone();
-            match self.start_run(&o) {
-                Ok(m) => self.notice = Some(m),
-                Err(e) => self.error = Some(e),
-            }
-        }
-        y += 38.0;
-        let blocked = stream::blockers(&recipe);
-        let note = if blocked.is_empty() {
-            trf("Streams in {} passes: one per step that learns from the data, then one that writes.", &[&(recipe.steps.iter().filter(|s| ops::mode(s) == "fit").count() + 1)])
-        } else {
-            trf("Steps {} need every row; the run uses the rows in memory.", &[&blocked.iter().map(|b| format!("{} ({})", b.0 + 1, b.1)).collect::<Vec<_>>().join(", ")])
-        };
-        y += ui.paragraph(Rect::new(left.x, y, left.w, 40.0), &note, 12.0, Font::Regular, t.muted) + 8.0;
-        if let Some(j) = &self.run_job {
-            let (k, m) = j.progress.get();
-            ui.progress(Rect::new(left.x, y, left.w, 6.0), k);
-            ui.label(Rect::new(left.x, y + 10.0, left.w, 16.0), &m, 11.5, Font::Regular, t.muted);
-            y += 34.0;
-        }
-        if let Some(rep) = &self.run_report {
-            let items: Vec<(String, String)> = [("rows_in", mark("Rows in")), ("rows_out", mark("Rows out")), ("passes", mark("Passes")), ("seconds", mark("Seconds"))]
-                .iter()
-                .filter_map(|(k, l)| rep.get(k).map(|v| (tr(l), v.as_f64().map(|x| if x.fract() == 0.0 { format!("{}", x as i64) } else { format!("{x:.2}") }).unwrap_or_else(|| v.to_compact()))))
-                .collect();
-            y += crate::components::pairs(ui, Rect::new(left.x, y, left.w, 80.0), &items) + 6.0;
-            if let Some(o) = rep.get("output").and_then(Json::as_str) {
-                ui.label(Rect::new(left.x, y, left.w, 16.0), o, 11.5, Font::Mono, t.muted);
-            }
-        }
-        // Recipe text.
-        let json = recipe.to_json().to_pretty();
-        let py = recipe.python();
-        let (a, b) = right.take_top(right.h * 0.42);
-        draw::code_box(ui, a, &tr("Recipe (JSON)"), &json);
-        draw::code_box(ui, b.pad(0.0, 10.0, 0.0, 0.0), &tr("pandas script"), &py);
     }
 }
 
@@ -1399,10 +1052,10 @@ impl DataPrep {
         let nsel = sel.as_ref().map(|m| m.iter().filter(|b| **b).count());
         let msg = match (&self.brush, nsel) {
             (Some(b), Some(n)) => trf("{} of {} rows selected ({})", &[&n, &total, &b.ranges.iter().map(|(c, lo, hi)| format!("{c} {} – {}", draw::short(*lo), draw::short(*hi))).collect::<Vec<_>>().join(", ")]),
-            _ => tr("Drag across the chart to select rows; the selection is shared by every chart and the table"),
+            _ => tr("Drag across the chart to choose rows; every chart then shows them"),
         };
         let (clear_r, msg_r) = bar.take_right(90.0);
-        ui.label(msg_r, &msg, 11.5, Font::Regular, if self.brush.is_some() { t.ink } else { t.muted });
+        ui.label(msg_r, &msg, 12.0, Font::Regular, if self.brush.is_some() { t.ink } else { t.muted });
         if self.brush.is_some() && act::button(ui, "brush", clear_r.pad(0.0, 0.0, 0.0, 2.0), &tr("Clear"), ButtonKind::Ghost) {
             self.set_brush(None);
         }
@@ -1480,224 +1133,14 @@ impl DataPrep {
                 }
                 match f.cols[c - 1].data.cell(i) {
                     modeldive_core::datatk::frame::Cell::Num(v) => Value::Num(v, modeldive_core::datatk::frame::fmt_num((v * 1e6).round() / 1e6)),
-                    modeldive_core::datatk::frame::Cell::Null => Value::Text("—".into()),
+                    modeldive_core::datatk::frame::Cell::Null if matches!(f.cols[c - 1].data, datatk::Data::Num(_)) => Value::Num(f64::NAN, tr("empty")),
+                    modeldive_core::datatk::frame::Cell::Null => Value::Text(tr("empty")),
                     other => Value::Text(other.text().chars().take(60).collect()),
                 }
             };
             self.sel_table.draw(ui, ctx, "dtk-sel", table_r.pad(0.0, 8.0, 0.0, 0.0), &cols, idx.len(), 24.0, &cell, None);
         }
         self.frame_ms = t0.elapsed().as_secs_f32() * 1000.0;
-    }
-
-    fn draw_checks(&mut self, ui: &mut Ui, _ctx: &mut Ctx, r: Rect) {
-        let t = ui.theme.clone();
-        let names = self.hist.as_ref().map(|h| h.current().names()).unwrap_or_default();
-        if self.check_split == 0 {
-            if let Some(i) = names.iter().position(|n| n == "split") {
-                self.check_split = i + 1;
-            }
-        }
-        let (controls, body) = r.take_top(40.0);
-        let row = controls.pad(0.0, 4.0, 0.0, 6.0).columns(6, 8.0);
-        let mut splits = vec![tr("Split column…")];
-        splits.extend(names.iter().cloned());
-        let mut targets = vec![tr("No target")];
-        targets.extend(names.iter().map(|n| trf("target: {}", &[n])));
-        if let Some(i) = act::dropdown(ui, "check", id("dtk-split"), row[0], &splits, self.check_split.min(splits.len() - 1)) {
-            self.check_split = i;
-        }
-        if let Some(i) = act::dropdown(ui, "check", id("dtk-target"), row[1], &targets, self.check_target.min(targets.len() - 1)) {
-            self.check_target = i;
-        }
-        let pick = |i: usize| if i == 0 { String::new() } else { names.get(i - 1).cloned().unwrap_or_default() };
-        let busy = self.check_job.is_some();
-        for (k, (label, kind)) in [(mark("Drift & leakage"), "splits"), (mark("Schema"), "schema"), (mark("Anomalies"), "anomalies")].into_iter().enumerate() {
-            if act::button_enabled(ui, "check", row[2 + k], &tr(label), if k == 0 { ButtonKind::Primary } else { ButtonKind::Normal }, !busy) {
-                let (sp, tg) = (pick(self.check_split), pick(self.check_target));
-                match self.start_check(kind, &sp, &tg, "") {
-                    Ok(m) => self.notice = Some(m),
-                    Err(e) => self.error = Some(e),
-                }
-            }
-        }
-        if act::button_enabled(ui, "split", row[5], &tr("Add a split"), ButtonKind::Normal, !names.iter().any(|n| n == "split")) {
-            if let Err(e) = self.push_step(obj! {"op" => "split", "method" => "random", "ratios" => Json::Array(vec![0.8.into(), 0.1.into(), 0.1.into()]), "seed" => 0}) {
-                self.error = Some(e);
-            }
-            self.check_split = 0;
-        }
-        if let Some(j) = &self.check_job {
-            let (k, m) = j.progress.get();
-            crate::components::working(ui, body, &m, k);
-            ui.state.animating = true;
-            return;
-        }
-        let Some(c) = self.checks.clone() else {
-            crate::components::empty(ui, body, &tr("No checks yet"), &tr("Drift compares each split with the training split (PSI, Kolmogorov–Smirnov, χ²); leakage finds rows shared between splits and features that give the target away; schema infers types and ranges and checks every row; anomalies scores rows with an isolation forest."));
-            return;
-        };
-        let body = body.pad(0.0, 8.0, 0.0, 0.0);
-        let g = |j: &Json, k: &str| j.get(k).and_then(Json::as_f64).unwrap_or(f64::NAN);
-        match c.get("kind").and_then(Json::as_str).unwrap_or("") {
-            "schema" => {
-                let (a, b) = body.take_left(body.w * 0.5);
-                draw::code_box(ui, a.pad(0.0, 0.0, 10.0, 0.0), &tr("Inferred schema (use it in a validate step)"), &c.get("schema").map(Json::to_pretty).unwrap_or_default());
-                let mut y = b.y;
-                ui.label(Rect::new(b.x + 10.0, y, b.w, 18.0), &trf("{} rows break the schema", &[&g(&c, "invalid_rows")]), 13.0, Font::Medium, t.ink);
-                y += 24.0;
-                for v in c.get("violations").and_then(Json::as_array).unwrap_or(&[]) {
-                    ui.label(Rect::new(b.x + 10.0, y, b.w - 10.0, 16.0), &format!("{} · {} · {}", v.get("column").and_then(Json::as_str).unwrap_or(""), v.get("rule").and_then(Json::as_str).unwrap_or(""), draw::short(g(v, "rows"))), 12.0, Font::Mono, t.ink2);
-                    y += 20.0;
-                }
-            }
-            "anomalies" => {
-                let mut y = body.y;
-                ui.label(Rect::new(body.x, y, body.w, 18.0), &trf("{} rows score above 0.6 (isolation forest, 100 trees)", &[&g(&c, "anomalies")]), 13.0, Font::Medium, t.ink);
-                y += 26.0;
-                for v in c.get("top").and_then(Json::as_array).unwrap_or(&[]) {
-                    let sc = g(v, "score");
-                    ui.label(Rect::new(body.x, y, 120.0, 16.0), &trf("row {}", &[&g(v, "row")]), 12.0, Font::Mono, t.ink2);
-                    ui.progress(Rect::new(body.x + 120.0, y + 5.0, 240.0, 6.0), sc as f32);
-                    ui.label(Rect::new(body.x + 370.0, y, 80.0, 16.0), &format!("{sc:.3}"), 12.0, Font::Mono, if sc > 0.6 { t.critical } else { t.ink2 });
-                    y += 22.0;
-                }
-            }
-            _ => {
-                let (a, b) = body.take_left(body.w * 0.64);
-                let heads = [tr("Column"), tr("Split"), tr("Kind"), "PSI".to_string(), tr("KS / χ²"), "p".to_string(), tr("Drift")];
-                let xs = [0.0, 0.22, 0.36, 0.5, 0.62, 0.76, 0.88];
-                for (h, x) in heads.iter().zip(xs) {
-                    ui.label(Rect::new(a.x + x * a.w, a.y, a.w * 0.14, 16.0), h, 11.0, Font::Medium, t.muted);
-                }
-                ui.divider_h(a.x, a.right(), a.y + 20.0);
-                let mut y = a.y + 26.0;
-                for d in c.get("drift").and_then(Json::as_array).unwrap_or(&[]) {
-                    if y > a.bottom() - 20.0 {
-                        break;
-                    }
-                    let drift = d.get("drift").and_then(Json::as_bool).unwrap_or(false);
-                    let stat = if d.get("ks").is_some() { g(d, "ks") } else { g(d, "chi2") };
-                    let kind = d.get("kind").and_then(Json::as_str).unwrap_or("");
-                    let cells = [d.get("column").and_then(Json::as_str).unwrap_or("").to_string(), d.get("split").and_then(Json::as_str).unwrap_or("").to_string(), tr_dyn(kind), format!("{:.4}", g(d, "psi")), draw::short(stat), format!("{:.3}", g(d, "p")), if drift { tr("yes") } else { tr("no") }];
-                    for (k, (cv, x)) in cells.iter().zip(xs).enumerate() {
-                        let col = if k == 6 { if drift { t.critical } else { t.good } } else { t.ink };
-                        ui.label(Rect::new(a.x + x * a.w, y, a.w * 0.14, 16.0), cv, 12.0, if k >= 3 { Font::Mono } else { Font::Regular }, col);
-                    }
-                    y += 22.0;
-                }
-                let lk = c.get("leakage").cloned().unwrap_or(Json::Null);
-                let b = b.pad(14.0, 0.0, 0.0, 0.0);
-                let mut items: Vec<(String, String)> = vec![(tr("Rows shared between splits"), draw::short(g(&lk, "duplicate_rows")))];
-                for d in lk.get("duplicates").and_then(Json::as_array).unwrap_or(&[]) {
-                    items.push((d.get("splits").and_then(Json::as_str).unwrap_or("").to_string(), draw::short(g(d, "rows"))));
-                }
-                if let Some(l) = lk.get("target_leaks").and_then(Json::as_array) {
-                    items.push((tr("Features that give the target away"), if l.is_empty() { tr("none") } else { l.iter().map(|x| format!("{} ({:.2})", x.get("column").and_then(Json::as_str).unwrap_or(""), g(x, "association"))).collect::<Vec<_>>().join(", ") }));
-                }
-                ui.label(Rect::new(b.x, b.y, b.w, 16.0), &tr("Leakage"), 12.0, Font::Medium, t.ink2);
-                crate::components::pairs(ui, Rect::new(b.x, b.y + 22.0, b.w, b.h - 22.0), &items);
-            }
-        }
-    }
-
-    /// The label-fix review queue: rows a label_noise step flagged, each with its suggested
-    /// label; accept or keep, then apply the accepted fixes as one recorded relabel step.
-    fn draw_review(&mut self, ui: &mut Ui, _ctx: &mut Ctx, r: Rect) {
-        let t = ui.theme.clone();
-        let Some(h) = &self.hist else { return };
-        let f = h.current();
-        let names = f.names();
-        let has = f.col("label_issue").is_ok();
-        if !has {
-            let (row, rest) = r.take_top(40.0);
-            let cols = row.pad(0.0, 4.0, 0.0, 6.0).columns(4, 8.0);
-            let opts: Vec<String> = names.iter().map(|n| trf("label: {}", &[n])).collect();
-            if !opts.is_empty() {
-                if let Some(i) = act::dropdown(ui, "review", id("dtk-label"), cols[0], &opts, self.review_label.min(opts.len() - 1)) {
-                    self.review_label = i;
-                }
-            }
-            let label = names.get(self.review_label).cloned().unwrap_or_default();
-            if act::button_enabled(ui, "review", cols[1], &tr("Find label issues"), ButtonKind::Primary, !label.is_empty()) {
-                if let Err(e) = self.push_step(obj! {"op" => "label_noise", "label" => label, "action" => "flag"}) {
-                    self.error = Some(e);
-                }
-            }
-            crate::components::empty(ui, rest, &tr("No label issues flagged yet"), &tr("Choose the label column and find label issues (confident learning on nearest neighbours). Flagged rows appear here with a suggested label to accept or keep."));
-            return;
-        }
-        let label = h.recipe.steps[..h.cursor].iter().rev().find(|s| ops::s(s, "op") == "label_noise").map(|s| ops::s(s, "label")).unwrap_or_default();
-        let queue = datatk::ops2::review_queue(f, &label, 2000);
-        let items = queue.as_array().map(<[Json]>::to_vec).unwrap_or_default();
-        let (top, rest) = r.take_top(40.0);
-        let accepted = self.review.len();
-        ui.label(Rect::new(top.x, top.y + 8.0, top.w - 460.0, 18.0), &trf("{} rows to review · {} fixes accepted", &[&items.len(), &accepted]), 13.0, Font::Medium, t.ink);
-        let b = Rect::new(top.right() - 450.0, top.y + 4.0, 450.0, 30.0).columns(3, 8.0);
-        if act::button_enabled(ui, "review", b[0], &tr("Accept all suggestions"), ButtonKind::Normal, !items.is_empty()) {
-            for it in &items {
-                if let (Some(row), Some(sg)) = (it.get("row").and_then(Json::as_i64), it.get("suggested").and_then(Json::as_str)) {
-                    self.review.insert(row as usize, sg.to_string());
-                }
-            }
-        }
-        if act::button_enabled(ui, "review", b[1], &tr("Clear choices"), ButtonKind::Normal, accepted > 0) {
-            self.review.clear();
-        }
-        if act::button_enabled(ui, "review", b[2], &trf("Apply {} fixes", &[&accepted]), ButtonKind::Primary, accepted > 0) {
-            let fixes: Vec<Json> = self.review.iter().map(|(r, to)| obj! {"row" => *r, "to" => to.clone()}).collect();
-            self.review.clear();
-            match self.push_step(obj! {"op" => "relabel", "column" => label.clone(), "fixes" => Json::Array(fixes)}) {
-                Ok(_) => self.notice = Some(tr("Fixes recorded as a relabel step")),
-                Err(e) => self.error = Some(e),
-            }
-            return;
-        }
-        let feats: Vec<String> = f.cols.iter().filter(|c| matches!(c.data, datatk::Data::Num(_))).take(4).map(|c| c.name.clone()).collect();
-        let heads: Vec<String> = [tr("Row"), tr("Label"), tr("Suggested")].into_iter().chain(feats.iter().cloned()).chain([tr("Decision")]).collect();
-        let n = heads.len() as f32;
-        let w = rest.w / (n + 1.0);
-        for (i, hd) in heads.iter().enumerate() {
-            let x = if i + 1 == heads.len() { rest.x + w * i as f32 } else { rest.x + w * i as f32 };
-            ui.label(Rect::new(x, rest.y, w, 16.0), hd, 11.0, Font::Medium, t.muted);
-        }
-        ui.divider_h(rest.x, rest.right(), rest.y + 20.0);
-        let mut y = rest.y + 26.0;
-        let mut set: Option<(usize, Option<String>)> = None;
-        for (shown, it) in items.iter().enumerate() {
-            if y > rest.bottom() - 28.0 {
-                ui.label(Rect::new(rest.x, y, rest.w, 16.0), &trf("{} more below; accept these first", &[&(items.len() - shown)]), 11.0, Font::Regular, t.muted);
-                break;
-            }
-            let row = it.get("row").and_then(Json::as_i64).unwrap_or(0) as usize;
-            let sg = it.get("suggested").and_then(Json::as_str).unwrap_or("").to_string();
-            let decided = self.review.get(&row).cloned();
-            let mut cells = vec![row.to_string(), it.get("label").and_then(Json::as_str).unwrap_or("").to_string(), sg.clone()];
-            for c in &feats {
-                cells.push(f.col(c).map(|x| draw::short(x.data.to_f64()[row])).unwrap_or_default());
-            }
-            for (i, cv) in cells.iter().enumerate() {
-                let col = if i == 2 { t.series_strong } else { t.ink };
-                ui.label(Rect::new(rest.x + w * i as f32, y + 4.0, w - 6.0, 16.0), cv, 12.0, if i == 0 || i > 2 { Font::Mono } else { Font::Regular }, col);
-            }
-            let bx = rest.x + w * cells.len() as f32;
-            let bb = Rect::new(bx, y, (rest.right() - bx).min(220.0), 24.0).columns(2, 6.0);
-            if act::button(ui, "review", bb[0], &tr("Accept"), if decided.is_some() { ButtonKind::Primary } else { ButtonKind::Normal }) {
-                set = Some((row, Some(sg.clone())));
-            }
-            if act::button(ui, "review", bb[1], &tr("Keep"), if decided.is_none() { ButtonKind::Ghost } else { ButtonKind::Normal }) {
-                set = Some((row, None));
-            }
-            y += 30.0;
-        }
-        match set {
-            Some((r, Some(to))) => {
-                self.review.insert(r, to);
-            }
-            Some((r, None)) => {
-                self.review.remove(&r);
-            }
-            None => {}
-        }
     }
 }
 

@@ -135,6 +135,7 @@ pub fn for_view(name: &str) -> Icon {
         "Attention" | "Heads" => Icon::Arcs,
         "State" => Icon::Loop,
         "Attribution" => Icon::Target,
+        "What it relies on" => Icon::Bars,
         "Patching" | "Model surgery" | "Franken-model" => Icon::Splice,
         "Steering" => Icon::Wheel,
         "Features" | "Probes" => Icon::Prism,

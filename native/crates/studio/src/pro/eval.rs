@@ -522,6 +522,14 @@ pub fn record(set: &EvalSet, m: &Contender, rows: &[Json], seconds: f64, partial
     }
     rec.detail = obj! { "set" => set.name.clone(), "set_path" => set.path.clone(), "task" => set.task.id(), "model_path" => m.path.clone(), "rows_file" => rows_file.display().to_string(), "predictions_file" => preds_file.clone(), "labels" => set.labels.clone(), "partial" => partial };
     crate::results::append(&rec);
+    crate::journal::note(crate::journal::EVALUATED, {
+        let head = metrics.iter().find(|(k, _)| k == headline(set.task)).map_or(Json::Null, |(_, v)| Json::from(*v));
+        let mut all = Json::object();
+        metrics.iter().for_each(|(k, v)| {
+            all.insert(k.as_str(), *v);
+        });
+        obj! { "model" => m.path.clone(), "set" => set.path.clone(), "task" => set.task.id(), "rows" => rows.len(), "partial" => partial, "score" => if set.task == Task::Perplexity { Json::Null } else { head }, "metrics" => all }
+    });
     let mut mj = Json::object();
     for (k, v) in &metrics {
         mj.insert(k.as_str(), *v);

@@ -12,18 +12,11 @@ use modeldive_engine::ts::{crps_quantiles, crps_samples, mase, smape, Forecaster
 
 use crate::bench::{Metric, Run, Sample};
 use crate::jobs::Progress;
-use crate::lang::tr;
+use crate::lang::{tr, trf};
 use crate::views::forecast::Series;
 
-pub fn suites() -> Vec<(&'static str, String, String, bool)> {
-    use crate::lang::mark;
-    vec![
-        (mark("ETTH1"), "ETTh1 forecast".into(), tr("Rolling windows at the end of ETTh1 (electricity transformer, hourly; target OT): MASE, sMAPE, CRPS and 80% coverage."), true),
-        (mark("M4"), "M4 hourly forecast".into(), tr("The last 48 hours of M4-hourly series: MASE (season 24), sMAPE, CRPS and 80% coverage."), true),
-        (mark("FX"), "Exchange-rate forecast".into(), tr("The last 30 days of the 8 daily exchange-rate series: MASE, sMAPE, CRPS and 80% coverage."), true),
-        (mark("SPEED"), "Forecast speed".into(), tr("Forecasts per second and milliseconds per forecast on one series."), true),
-    ]
-}
+/// The tests this file runs.
+pub const NAMES: [&str; 5] = ["Practice series", "ETTh1 forecast", "M4 hourly forecast", "Exchange-rate forecast", "Forecast speed"];
 
 /// One test case: history (one or more channels as a table), truth, seasonality.
 struct Case {
@@ -68,6 +61,19 @@ fn table(time: Option<&[Json]>, cols: &[(&str, Vec<f32>)], upto: usize) -> Serie
 }
 
 fn cases(suite: &str, horizon: usize, n: usize, p: &Progress) -> Result<(Vec<Case>, bool), String> {
+    if suite == "Practice series" {
+        // Every other window from the hourly series (a day apart), the rest from the monthly one.
+        let mut out = Vec::new();
+        for k in 0..n.clamp(2, 24) {
+            let (monthly, back) = (k % 2 == 1, k / 2 + 1);
+            let s = Series::example(monthly);
+            let (v, season) = (s.values(), if monthly { 12 } else { 24 });
+            let h = horizon.min(season);
+            let Some(at) = v.len().checked_sub(h + (back - 1) * season).filter(|a| *a > season * 4) else { continue };
+            out.push(Case { name: if monthly { trf("Monthly series, first {} values", &[&at]) } else { trf("Hourly series, first {} values", &[&at]) }, truth: v[at..at + h].to_vec(), series: s.head(at), season });
+        }
+        return Ok((out, true));
+    }
     let fetched: Result<Vec<Case>, String> = (|| {
         match suite {
             "ETTh1 forecast" => {
@@ -122,6 +128,7 @@ fn cases(suite: &str, horizon: usize, n: usize, p: &Progress) -> Result<(Vec<Cas
 pub fn run(m: &Arc<Forecaster>, suite: &str, n: usize, prog: &Progress, each: &dyn Fn(&Sample)) -> Result<Run, String> {
     let started = std::time::Instant::now();
     let dataset_h = match suite {
+        "Practice series" => 24,
         "M4 hourly forecast" => 48,
         "Exchange-rate forecast" => 30,
         _ => 96,
@@ -186,6 +193,6 @@ pub fn run(m: &Arc<Forecaster>, suite: &str, n: usize, prog: &Progress, each: &d
     if probabilistic {
         metrics.push(Metric::new("coverage of the 80% interval", 100.0 * covered as f64 / total.max(1) as f64, None, "%"));
     }
-    let src = if real { format!("{} windows/series from the HF datasets-server", cases.len()) } else { tr("bundled synthetic series — not a real score") };
+    let src = if suite == "Practice series" { format!("n={} practice series", cases.len()) } else if real { format!("{} windows/series from the HF datasets-server", cases.len()) } else { tr("made-up series that come with the app, not a real score") };
     Ok(Run { suite: suite.into(), task: "forecast".into(), model: String::new(), when: crate::bench::now_string(), config: format!("{src}; horizon {horizon}; {samples} samples; median as the point forecast"), metrics, samples: Vec::new(), seconds: started.elapsed().as_secs_f64() })
 }

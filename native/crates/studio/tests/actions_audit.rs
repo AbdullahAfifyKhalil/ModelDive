@@ -73,6 +73,8 @@ fn views_bound_through_the_helper_have_actions() {
             match c.action {
                 Some(a) if s.declared.iter().any(|d| d.0 == a) => {}
                 Some(a) => problems.push(format!("{view}: {} “{}” is bound to “{a}”, which actions() does not declare", c.kind, c.label)),
+                // A question for the assistant about an error: not something the view does.
+                None if c.label.starts_with('✦') => {}
                 None => problems.push(format!("{view}: {} “{}” has no action (draw it through components::act)", c.kind, c.label)),
             }
         }

@@ -106,6 +106,8 @@ fn approval_key(cap: &Capability, args: &Json) -> String {
         "assistant.open" if args.get("send").and_then(Json::as_bool) == Some(true) || args.get("image").and_then(Json::as_str).is_some_and(|s| !s.is_empty()) => "assistant.open:send".into(),
         "settings.set" if args.get("key").and_then(Json::as_str).is_some_and(|k| scopes::ADMIN_SETTINGS_KEYS.contains(&k)) => "settings.set:admin".into(),
         _ if scopes::exports_room(&cap.name, args) => "view.headset.rooms:write".into(),
+        // Any file of this computer is another matter than the model already open.
+        "view.models.add" if args.get("current").and_then(Json::as_bool) != Some(true) => "view.models.add:file".into(),
         _ => cap.name.clone(),
     }
 }
@@ -205,7 +207,12 @@ pub fn authorize(caller: &Caller, cap: &Capability, args: &Json, clients: Option
     {
         return Err(CallError::new("forbidden", "external callers cannot approve assistant tool confirmations; confirm in the ModelDive window"));
     }
-    let need = scopes::required_for(cap, args);
+    let mut need = scopes::required_for(cap, args);
+    // A paired headset holds no network scope, but may start the app's own checked models and
+    // show its well-known proteins: both are picked from fixed lists, never by an address.
+    if matches!(cap.name.as_str(), "models.start" | "view.bioinformatics.show") && clients.is_some_and(|c| c.approved(&caller.id, crate::xr::server::PAIRED_MARK)) {
+        need.retain(|s| *s != scopes::Scope::Network);
+    }
     let miss = scopes::missing(&need, &caller.scopes);
     if !miss.is_empty() {
         return Err(CallError::new("forbidden", format!("client \"{}\" lacks the scope {} needed for {} (it has: {})", caller.name, scopes::list_string(&miss), cap.name, if caller.scopes.is_empty() { "none".into() } else { scopes::list_string(&caller.scopes) })));
@@ -315,6 +322,25 @@ mod tests {
             }
         }
         assert_eq!(rows, caps.len() * 6);
+    }
+
+    /// What a paired headset's own buttons call keeps working with its three scopes; other
+    /// clients, and other calls from it, need the network scope.
+    #[test]
+    fn a_paired_headset_keeps_its_fixed_lists() {
+        let cs = Clients::memory("");
+        let make = |n: &str| cs.create(n, vec![Scope::Read, Scope::Modify, Scope::Run], None, None).expect("create").0;
+        let (headset, other) = (make("headset"), make("other"));
+        cs.approve(&headset.id, crate::xr::server::PAIRED_MARK);
+        let caps = crate::catalog::standard();
+        let may = |c: &crate::catalog::clients::Client, n: &str, args: Json| {
+            let who = Caller { id: c.id.clone(), name: c.name.clone(), scopes: c.scopes.clone(), trusted: false };
+            authorize(&who, caps.iter().find(|k| k.name == n).unwrap(), &args, Some(&cs), None).is_ok()
+        };
+        for (n, args) in [("models.start", obj! { "repo" => "a/b" }), ("view.bioinformatics.show", obj! { "name" => "p53" })] {
+            assert!(may(&headset, n, args.clone()) && !may(&other, n, args), "{n}");
+        }
+        assert!(!may(&headset, "models.download", obj! { "repo" => "a/b" }) && !may(&headset, "view.bioinformatics.pdb", obj! {}));
     }
 
     #[test]

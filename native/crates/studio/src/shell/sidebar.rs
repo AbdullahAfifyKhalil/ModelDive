@@ -161,7 +161,7 @@ impl FocusMode {
                         && matches!(name, "Embeddings"))
                     || (has(WorkspaceModule::Inspect)
                         && (customised || goal == UserGoal::InspectDebug)
-                        && matches!(name, "Attribution" | "Heads" | "Model MRI" | "Health"))
+                        && matches!(name, "Attribution" | "What it relies on" | "Heads" | "Model MRI" | "Health"))
                     || (has(WorkspaceModule::Build)
                         && (customised || goal == UserGoal::BuildTrain)
                         && matches!(name, "Data prep" | "Canvas" | "Training runs"))
@@ -194,6 +194,7 @@ impl FocusMode {
                     | "Logit lens"
                     | "Attention"
                     | "Attribution"
+                    | "What it relies on"
                     | "Heads"
                     | "Patching"
                     | "Steering"

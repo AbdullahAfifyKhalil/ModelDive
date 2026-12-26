@@ -217,58 +217,58 @@ impl Edit {
 
     fn draw_form(&mut self, ui: &mut Ui, r: Rect) {
         let f = &mut self.form;
-        let cols = |n: usize| Rect::new(r.x, r.y, r.w, 34.0).columns(n, 10.0);
-        let row2 = |n: usize| Rect::new(r.x, r.y + 44.0, r.w, 34.0).columns(n, 10.0);
+        let cols = |n: usize| Rect::new(r.x, r.y + 16.0, r.w, 32.0).columns(n, 10.0);
+        let row2 = |n: usize| Rect::new(r.x, r.y + 68.0, r.w, 32.0).columns(n, 10.0);
         match KIND_IDS[self.kind] {
             "remove_layers" => {
                 let c = cols(2);
-                ui.text_field(id("ed-layers"), c[0], &mut f.layers, &tr("Layers (e.g. 14,15) — empty: suggest"));
-                ui.text_field(id("ed-count"), c[1], &mut f.count, &tr("How many to remove"));
+                field(ui, id("ed-layers"), c[0], &mut f.layers, &tr("Which layers, such as 14,15 (empty: the ones that matter least)"));
+                field(ui, id("ed-count"), c[1], &mut f.count, &tr("How many to remove"));
             }
             "prune_heads" | "prune_neurons" => {
                 let c = cols(2);
                 if let Some(k) = super::segmented(ui, c[0], &BY, f.by) {
                     f.by = k;
                 }
-                ui.text_field(id("ed-keep"), c[1], &mut f.keep, &tr(if self.kind == 1 { "Heads to keep per layer" } else { "Neurons to keep per layer" }));
+                field(ui, id("ed-keep"), c[1], &mut f.keep, &tr(if self.kind == 1 { "Heads to keep per layer" } else { "Neurons to keep per layer" }));
             }
             "replace_layer" => {
                 let c = cols(3);
-                ui.text_field(id("ed-layer"), c[0], &mut f.layer, &tr("Layer to replace"));
-                ui.text_field(id("ed-from"), c[1], &mut f.from, &tr("Donor model folder"));
-                ui.text_field(id("ed-fromlayer"), c[2], &mut f.count, &tr("Donor layer"));
+                field(ui, id("ed-layer"), c[0], &mut f.layer, &tr("Layer to replace"));
+                field(ui, id("ed-from"), c[1], &mut f.from, &tr("Donor model folder"));
+                field(ui, id("ed-fromlayer"), c[2], &mut f.count, &tr("Donor layer"));
             }
             "steer" => {
                 let c = cols(2);
-                ui.text_field(id("ed-towards"), c[0], &mut f.towards, &tr("Towards…"));
-                ui.text_field(id("ed-away"), c[1], &mut f.away, &tr("Away from…"));
+                field(ui, id("ed-towards"), c[0], &mut f.towards, &tr("Towards…"));
+                field(ui, id("ed-away"), c[1], &mut f.away, &tr("Away from…"));
                 let c = row2(2);
-                ui.text_field(id("ed-slayer"), c[0], &mut f.layer, &tr("Layer (empty: middle)"));
-                ui.text_field(id("ed-strength"), c[1], &mut f.strength, &tr("Strength"));
+                field(ui, id("ed-slayer"), c[0], &mut f.layer, &tr("Layer (empty: middle)"));
+                field(ui, id("ed-strength"), c[1], &mut f.strength, &tr("Strength"));
             }
             "direction" => {
                 let c = cols(2);
-                ui.text_field(id("ed-a"), c[0], &mut f.a, &tr("Prompts A, separated by |"));
-                ui.text_field(id("ed-b"), c[1], &mut f.b, &tr("Prompts B, separated by |"));
+                field(ui, id("ed-a"), c[0], &mut f.a, &tr("Prompts A, separated by |"));
+                field(ui, id("ed-b"), c[1], &mut f.b, &tr("Prompts B, separated by |"));
                 let c = row2(3);
-                ui.text_field(id("ed-ma"), c[0], &mut f.markers_a, &tr("Words that show A (|)"));
-                ui.text_field(id("ed-mb"), c[1], &mut f.markers_b, &tr("Words that show B (|)"));
+                field(ui, id("ed-ma"), c[0], &mut f.markers_a, &tr("Words that show A (|)"));
+                field(ui, id("ed-mb"), c[1], &mut f.markers_b, &tr("Words that show B (|)"));
                 if let Some(k) = super::segmented(ui, c[2], &GOALS, f.goal) {
                     f.goal = k;
                 }
             }
             "rome" => {
                 let c = cols(3);
-                ui.text_field(id("ed-prompt"), c[0], &mut f.prompt, &tr("Prompt with {} for the subject"));
-                ui.text_field(id("ed-subject"), c[1], &mut f.subject, &tr("Subject"));
-                ui.text_field(id("ed-target"), c[2], &mut f.target, &tr("New answer"));
+                field(ui, id("ed-prompt"), c[0], &mut f.prompt, &tr("Prompt with {} for the subject"));
+                field(ui, id("ed-subject"), c[1], &mut f.subject, &tr("Subject"));
+                field(ui, id("ed-target"), c[2], &mut f.target, &tr("New answer"));
                 let c = row2(2);
-                ui.text_field(id("ed-para"), c[0], &mut f.paraphrases, &tr("Paraphrases (|)"));
-                ui.text_field(id("ed-rlayer"), c[1], &mut f.layer, &tr("Layer (empty: causal tracing)"));
+                field(ui, id("ed-para"), c[0], &mut f.paraphrases, &tr("Paraphrases (|)"));
+                field(ui, id("ed-rlayer"), c[1], &mut f.layer, &tr("Layer (empty: causal tracing)"));
             }
             _ => {
                 let c = cols(1);
-                ui.text_field(id("ed-freeze"), c[0], &mut f.layers, &tr("Layers to freeze for training (e.g. 0,1,2)"));
+                field(ui, id("ed-freeze"), c[0], &mut f.layers, &tr("Layers to freeze for training (e.g. 0,1,2)"));
             }
         }
     }
@@ -676,7 +676,7 @@ impl View for Edit {
         if let Some(k) = crate::components::segmented_strip(ui, "edit-kinds", Rect::new(body.x, body.y, body.w, 30.0), &KINDS, self.kind) {
             self.kind = k;
         }
-        let form = Rect::new(body.x, body.y + 40.0, body.w, 78.0);
+        let form = Rect::new(body.x, body.y + 38.0, body.w, if matches!(KIND_IDS[self.kind], "steer" | "direction" | "rome") { 102.0 } else { 50.0 });
         self.draw_form(ui, form);
         let by = form.bottom() + 6.0;
         let running = self.job.as_mut().is_some_and(|j| j.running());
@@ -723,8 +723,30 @@ impl View for Edit {
         let left = Rect::new(area.x, area.y, lw, area.h);
         ui.text_field(id("ed-prompts"), Rect::new(left.x, left.y, left.w, 32.0), &mut self.prompts, &tr("Prompts to compare, separated by |"));
         self.draw_recipe(ui, Rect::new(left.x, left.y + 42.0, left.w, left.h - 42.0));
-        self.draw_result(ui, Rect::new(area.x + lw + 14.0, area.y, area.w - lw - 14.0, area.h));
+        let right = Rect::new(area.x + lw + 14.0, area.y, area.w - lw - 14.0, area.h);
+        if self.result.is_none() && self.job.is_none() && self.recipe.is_empty() {
+            if super::empty_button(ui, right, &tr("Try one: leave out a layer"), &tr("The app measures which layer matters least, takes it out of a copy in memory, and shows how the answers to the prompts change. The model you opened stays as it is, and nothing is written until you press Apply."), &tr("Preview it")) {
+                self.push_undo();
+                self.kind = 0;
+                self.form.layers.clear();
+                self.form.count = "1".into();
+                self.recipe.push(self.form.json(0));
+                self.report = 0;
+                if let Err(e) = self.start(ctx, "preview") {
+                    ctx.notify(modeldive_ui::NoticeKind::Error, e);
+                }
+            }
+            return;
+        }
+        self.draw_result(ui, right);
     }
+}
+
+/// A text field with its name above it, so a bare "2" says what it counts.
+fn field(ui: &mut Ui, key: u64, r: Rect, value: &mut String, name: &str) {
+    let muted = ui.theme.muted;
+    ui.label(Rect::new(r.x + 2.0, r.y - 16.0, r.w - 4.0, 15.0), name, 11.0, Font::Regular, muted);
+    ui.text_field(key, r, value, "");
 }
 
 impl Edit {

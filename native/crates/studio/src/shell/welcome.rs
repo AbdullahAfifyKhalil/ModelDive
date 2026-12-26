@@ -1563,140 +1563,33 @@ impl Studio {
         let ready = ready_links_for(name);
         let mut act: Option<Act> = None;
         let scroll_id = id(&format!("model-needed-scroll-{pane}"));
-        let guide = crate::components::motion_previews::guide_for(name);
-        let accent = Color::hex(guide.accent_hex);
         ui.scroll(scroll_id, body, |ui, a| {
             let pad = if a.w < 460.0 { 4.0 } else { 8.0 };
             let col_w = 960.0f32.min((a.w - pad * 2.0).max(240.0)).min(a.w);
             let x0 = a.x;
             let mut y = a.y + 4.0;
 
-            // Elevated 2-column Visual Showcase Card: bespoke 60 fps motion graphic + view guide + CTAs.
-            let cpad = 18.0;
-            let stacked = col_w < 680.0;
-            let inner_w = (col_w - cpad * 2.0).max(200.0);
-            let stage_w = if stacked { inner_w } else { (inner_w * 0.43).clamp(240.0, 380.0) };
-            let info_w = if stacked { inner_w } else { (inner_w - stage_w - 22.0).max(220.0) };
-
-            let headline = tr_s(guide.headline);
-            let summary = tr_s(guide.summary);
-            let head_lines = ui.text.wrap(headline, info_w, 16.5, Font::Bold, ui.canvas.scale);
-            let head_h = head_lines.len().max(1) as f32 * 22.0;
-            let sum_lines = ui.text.wrap(summary, info_w, 12.5, Font::Regular, ui.canvas.scale);
-            let sum_h = sum_lines.len().max(1) as f32 * 18.5;
-            let bullets_h = guide
-                .bullets
-                .iter()
-                .map(|b| ui.text.wrap(tr_s(b), (info_w - 22.0).max(120.0), 12.0, Font::Regular, ui.canvas.scale).len().max(1) as f32 * 17.5 + 4.0)
-                .sum::<f32>();
-
-            let info_total_h = 22.0 + head_h + 6.0 + sum_h + 12.0 + bullets_h;
-            let stage_h = if stacked { 176.0 } else { info_total_h.max(206.0) };
-            let top_block_h = if stacked { stage_h + 16.0 + info_total_h } else { stage_h.max(info_total_h) };
-            let hero_h = cpad + top_block_h + 18.0 + 36.0 + cpad;
-            let hero = Rect::new(x0, y, col_w, hero_h);
-            let hero_bg = if t.dark { Color::hex(0x121927) } else { t.surface };
-            ui.canvas.fill_round_rect(hero, 14.0, hero_bg);
-            ui.canvas.stroke_round_rect(hero, 14.0, 1.0, accent.with_alpha(if t.dark { 0.34 } else { 0.26 }));
-
-            let inner = Rect::new(hero.x + cpad, hero.y + cpad, inner_w, hero_h - cpad * 2.0);
-            let (stage_r, info_r) = if stacked {
-                (
-                    Rect::new(inner.x, inner.y, stage_w, stage_h),
-                    Rect::new(inner.x, inner.y + stage_h + 16.0, info_w, info_total_h),
-                )
-            } else {
-                (
-                    ui.at(inner, 0.0, stage_w, inner.y, stage_h),
-                    ui.at(inner, stage_w + 22.0, info_w, inner.y, top_block_h),
-                )
-            };
-
-            // Bespoke 60 fps pure-vector motion-graphics animation for THIS EXACT view.
-            crate::components::motion_previews::draw_preview(ui, stage_r, guide.kind, accent, guide.badge);
-
-            // Right column: view badge + tailored headline + summary + 3 concrete capability bullets.
-            let mut iy = info_r.y;
-            let pill_txt = lang::trf("Open a model to unlock {}", &[&tr_s(disp_name)]);
-            let pill_w = (ui.text_width(&pill_txt, 10.5, Font::Bold) + 18.0).min(info_r.w);
-            let pill_r = ui.at(info_r, 0.0, pill_w, iy, 20.0);
-            ui.canvas.fill_round_rect(pill_r, 10.0, accent.with_alpha(if t.dark { 0.20 } else { 0.11 }));
-            ui.canvas.stroke_round_rect(pill_r, 10.0, 1.0, accent.with_alpha(0.32));
-            ui.label_center(pill_r, &pill_txt, 10.5, Font::Bold, if t.dark { accent.mix(Color::WHITE, 0.28) } else { accent });
-            iy += 26.0;
-
-            for line in &head_lines {
-                ui.label(Rect::new(info_r.x, iy, info_r.w, 22.0), line, 16.5, Font::Bold, t.ink);
-                iy += 22.0;
-            }
-            iy += 4.0;
-            for line in &sum_lines {
-                ui.label(Rect::new(info_r.x, iy, info_r.w, 18.5), line, 12.5, Font::Regular, t.ink2);
-                iy += 18.5;
-            }
-            iy += 10.0;
-            for b in &guide.bullets {
-                let bt = tr_s(b);
-                let blines = ui.text.wrap(bt, (info_r.w - 22.0).max(120.0), 12.0, Font::Regular, ui.canvas.scale);
-                let dot_r = ui.at(info_r, 0.0, 14.0, iy + 2.0, 14.0);
-                ui.canvas.fill_circle(dot_r.x + 7.0, dot_r.y + 7.0, 6.5, accent.with_alpha(if t.dark { 0.22 } else { 0.13 }));
-                // Crisp vector checkmark inside bullet dot.
-                let cx = dot_r.x + 7.0;
-                let cy = dot_r.y + 7.0;
-                let ck = if t.dark { accent.mix(Color::WHITE, 0.30) } else { accent };
-                ui.canvas.line(cx - 2.6, cy + 0.1, cx - 0.6, cy + 2.2, 1.4, ck);
-                ui.canvas.line(cx - 0.6, cy + 2.2, cx + 3.0, cy - 2.0, 1.4, ck);
-                for (li, bl) in blines.iter().enumerate() {
-                    ui.label(ui.at(info_r, 20.0, (info_r.w - 20.0).max(80.0), iy + li as f32 * 17.5, 17.5), bl, 12.0, Font::Regular, t.ink);
-                }
-                iy += blines.len().max(1) as f32 * 17.5 + 4.0;
-            }
-
-            // Hairline divider above action bar.
-            let by = inner.y + top_block_h + 18.0;
-            ui.canvas.fill_rect(Rect::new(inner.x, by - 10.0, inner.w, 1.0), t.border.with_alpha(0.55));
-
-            // Strict single-line horizontally scrollable button strip with crisp brand & action icons.
-            let demo_l = tr_s("Try Demo Model (Instant)");
-            let open_l = tr_s("Open a model…");
-            let hf = tr_s("Open from Hugging Face…");
-            let kg = tr_s("Open from Kaggle…");
-            let zoo = tr_s("Model Zoo");
-            let btns: [(&str, bool, HeroIcon); 5] = [
-                (demo_l, true, HeroIcon::PlayDemo),
-                (open_l, false, HeroIcon::Folder),
-                (hf, false, HeroIcon::HuggingFace),
-                (kg, false, HeroIcon::Kaggle),
-                (zoo, false, HeroIcon::Zoo),
-            ];
-            let bwidths: [f32; 5] = [
-                hero_icon_button_width(ui, demo_l),
-                hero_icon_button_width(ui, open_l),
-                hero_icon_button_width(ui, hf),
-                hero_icon_button_width(ui, kg),
-                hero_icon_button_width(ui, zoo),
-            ];
-            let btotal: f32 = bwidths.iter().sum::<f32>() + 32.0;
-            crate::components::hstrip(ui, id("model-needed-btns"), Rect::new(inner.x, by, inner.w, 34.0), btotal, hero_bg, |ui, sr, sx| {
-                let mut ox = 0.0f32;
-                for (i, &(lbl, primary, icon)) in btns.iter().enumerate() {
-                    let w = bwidths[i];
-                    if hero_icon_button(ui, ui.at(sr, ox - sx, w, sr.y, 34.0), lbl, primary, icon) {
-                        act = Some(match i {
-                            0 => Act::DemoModel,
-                            1 => Act::OpenFile,
-                            2 => Act::Hub,
-                            3 => Act::Kaggle,
-                            _ => Act::Zoo,
-                        });
-                    }
-                    ox += w + 8.0;
-                }
+            let labels = [tr("Try the demo model"), tr("Open a model…"), tr("Hugging Face…"), tr("Kaggle…"), tr("Model zoo")];
+            let names: Vec<&str> = labels.iter().map(String::as_str).collect();
+            let (pressed, h) = crate::components::showcase::draw(
+                ui,
+                Rect::new(x0, y, col_w, a.h),
+                name,
+                &lang::trf("{} needs an open model", &[&tr_s(disp_name)]),
+                &tr("The demo model comes with the app, is under 1 MB and opens at once: enough to see how this page works. A model of your own can be a file, a folder, or a page on Hugging Face or Kaggle."),
+                &names,
+            );
+            act = pressed.map(|i| match i {
+                0 => Act::DemoModel,
+                1 => Act::OpenFile,
+                2 => Act::Hub,
+                3 => Act::Kaggle,
+                _ => Act::Zoo,
             });
-            y += hero_h + 22.0;
+            y += h + 22.0;
 
             // Strict single-line horizontally scrollable Hugging Face & DeepMind starter strip.
-            ui.label(ui.at(Rect::new(x0, y, col_w, 18.0), 0.0, col_w, y, 18.0), &tr("Ready models for this page").to_uppercase(), 11.0, Font::Bold, t.muted);
+            ui.label(ui.at(Rect::new(x0, y, col_w, 18.0), 0.0, col_w, y, 18.0), &tr("Ready models for this page"), 12.5, Font::Bold, t.ink);
             y += 24.0;
             let rwidths: Vec<f32> = ready.iter().map(|(l, _, _)| ui.text_width(l, 12.0, Font::Medium) + 40.0).collect();
             let rtotal: f32 = rwidths.iter().sum::<f32>() + (ready.len().saturating_sub(1)) as f32 * 8.0;

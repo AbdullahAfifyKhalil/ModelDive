@@ -323,7 +323,13 @@ impl Tst {
         self.enc_ln.apply(&mut h, d);
         let mut n = rows;
         let mut last = Vec::new();
-        for l in &self.enc {
+        for (at, l) in self.enc.iter().enumerate() {
+            if crate::rely::skipped(at) {
+                if last.is_empty() {
+                    last = vec![1.0 / n as f32; self.enc_heads * n * n];
+                }
+                continue;
+            }
             crate::stop::check()?;
             let (a, p) = self.attend(&l.attn, &h, n, &h, n, self.enc_heads, true, false);
             last = p;

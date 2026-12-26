@@ -233,13 +233,14 @@ pub fn split_parts(chars: &[char], parts: &[((usize, usize), bool)], behavior: B
         Behavior::Removed => out.extend(parts.iter().filter(|p| !p.1).map(|p| text(p.0))),
         Behavior::Isolated => out.extend(parts.iter().map(|p| text(p.0))),
         Behavior::Contiguous => {
-            let mut last_match = false;
+            // Two parts of the same sort side by side are one piece (gaps too, when inverted).
+            let mut last = None;
             for &(r, m) in parts {
                 match out.last_mut() {
-                    Some(prev) if m && last_match => prev.push_str(&text(r)),
+                    Some(prev) if last == Some(m) => prev.push_str(&text(r)),
                     _ => out.push(text(r)),
                 }
-                last_match = m;
+                last = Some(m);
             }
         }
         Behavior::MergedWithPrevious => {

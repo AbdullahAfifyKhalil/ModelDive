@@ -238,9 +238,16 @@ impl View for Eval {
                     self.limit = n;
                 }
                 self.pending = true;
+            } else if self.input.trim().is_empty() {
+                // The practice quiz stands ready, one press away.
+                self.input = crate::practice_data::path("eval.jsonl").map(|p| p.to_string_lossy().to_string()).unwrap_or_default();
             }
         }
         let r = header(ui, r, &tr("Eval"), &tr("Bring your own eval set and run the open model, and any models loaded in Models, over it. Every example is kept: scores go to the results history, probabilities to Calibration, mistakes to the failure explorer."));
+        // The open model's engine loads as soon as someone wants to judge it.
+        if let Some(m) = ctx.model.as_mut().filter(|m| m.kind == crate::ModelKind::TextGeneration && m.engine.is_none()) {
+            let _ = m.engine();
+        }
         let all = contenders(ctx);
         let waiting_engine = ctx.model.as_ref().is_some_and(|m| m.engine.as_ref().is_some_and(|j| j.result.is_none()));
         if self.pending && !waiting_engine {
@@ -272,6 +279,17 @@ impl View for Eval {
                 self.start(ctx);
             }
         }
+        let (chosen, h) = crate::components::practice::row(ui, Rect::new(rest.x, rest.y, rest.w, 24.0), &["eval"]);
+        match chosen {
+            Some(Ok(p)) => {
+                self.input = p;
+                self.task = 0;
+                self.last_error.clear();
+            }
+            Some(Err(e)) => self.last_error = e,
+            None => {}
+        }
+        let rest = rest.pad(0.0, h + 4.0, 0.0, 0.0);
         // Task, limits and the models taking part.
         let seg_need = crate::components::segmented_width(ui, &TASKS);
         let lim = if self.limit < 1.0 { tr("all rows") } else { trf("first {} rows", &[&(self.limit as usize)]) };
@@ -326,7 +344,17 @@ impl View for Eval {
             x += w + 10.0;
         }
         if all.is_empty() {
-            ui.label(ui.at(chips, x, chips.w - x, chips.y + 6.0, 18.0), &tr("No text model is ready: open one, or load sessions in Models."), 11.5, Font::Regular, t.warning);
+            let open = ctx.model.as_ref().filter(|m| m.kind == crate::ModelKind::TextGeneration);
+            let (say, col) = match (open, open.and_then(|m| m.engine.as_ref()).and_then(|j| j.result.as_ref())) {
+                (Some(m), Some(Err(e))) => (trf("{} cannot run: {}", &[&m.name(), &e]), t.critical),
+                (Some(m), _) => (trf("{} is open and still loading; it can run in a moment.", &[&m.name()]), t.ink2),
+                (None, _) if ctx.model.is_some() => (tr("The open model does not write text. Eval judges language models: open one, or load sessions in Models."), t.warning),
+                (None, _) => (tr("No text model is ready: open one, or load sessions in Models."), t.warning),
+            };
+            if waiting_engine {
+                ui.wake_in(0.2);
+            }
+            ui.label(ui.at(chips, x, chips.w - x, chips.y + 6.0, 18.0), &say, 11.5, Font::Regular, col);
         } else if all.len() == 1 && x + 300.0 < chips.w {
             ui.label(ui.at(chips, x, chips.w - x, chips.y + 6.0, 18.0), &tr("Load more models in Models to compare them on the same set."), 11.5, Font::Regular, t.muted);
         }
@@ -335,6 +363,13 @@ impl View for Eval {
             return error(ui, rest, &self.last_error.clone());
         }
         let Some(job) = self.job.as_mut() else {
+            let quiz = crate::practice_data::of(std::path::Path::new(self.input.trim())).is_some();
+            if quiz && can {
+                if super::empty_button(ui, rest, &tr("40 questions are ready"), &tr("Each has three answers and one is right. The model's choice is the answer it finds likeliest, so guessing gives 33%. Every question is kept, and the wrong ones open in Failures."), &tr("Run the quiz")) {
+                    self.start(ctx);
+                }
+                return;
+            }
             return empty(ui, rest, &tr("No eval run yet"), &tr("One row per example. Multiple choice: prompt, choices, answer (index, letter or text). Classification: prompt and label. Exact match: prompt and answer (or answers). Perplexity: text. Any other field (source, language…) becomes metadata to slice the results by."));
         };
         let finished = job.done().cloned();

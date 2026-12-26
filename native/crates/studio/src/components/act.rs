@@ -7,7 +7,7 @@ use modeldive_ui::canvas::Rect;
 use modeldive_ui::{audit, ButtonKind, Ui};
 
 /// Views whose every control goes through this helper (the guard checks them).
-pub const BOUND_VIEWS: &[&str] = &["Hardware", "Tokenizer", "Perplexity", "Chat", "Live", "State", "Tensors", "Health", "Embeddings", "Logit lens", "Attention", "Attribution", "Routing", "Patching", "Steering", "Algorithms"];
+pub const BOUND_VIEWS: &[&str] = &["Hardware", "Tokenizer", "Perplexity", "Chat", "Live", "State", "Tensors", "Health", "Embeddings", "Logit lens", "Attention", "Attribution", "What it relies on", "Routing", "Patching", "Steering", "Algorithms", "Guided investigations", "Paper mode", "Memorisation & privacy", "Probes", "Model card", "Thought timeline", "How it learns", "Experts"];
 
 pub fn button(ui: &mut Ui, action: &'static str, r: Rect, label: &str, kind: ButtonKind) -> bool {
     audit::bind(action);

@@ -512,12 +512,17 @@ impl Swin {
     /// The stages from the stem's output: (final hidden state after the norm, pooled, logits).
     pub fn run(&self, mut x: Map, at: crate::bb::FocusAt, report: &mut dyn FnMut(Report)) -> Result<(Map, Vec<f32>, Vec<f32>)> {
         let mask_value = if self.v2 && !self.timm { -200.0 } else { -100.0 };
+        let mut at_block = 0;
         for (si, stage) in self.stages.iter().enumerate() {
             if let Some(m) = &stage.down {
                 x = merge(m, &x);
             }
             for b in &stage.blocks {
                 crate::stop::check()?;
+                at_block += 1;
+                if crate::rely::skipped(at_block - 1) {
+                    continue;
+                }
                 if x.c != b.dim {
                     bail!("A Swin block of width {} got {} channels", b.dim, x.c);
                 }

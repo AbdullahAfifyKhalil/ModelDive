@@ -8,6 +8,7 @@ use std::sync::Arc;
 
 use modeldive_core::{bail, Json, Result};
 
+#[derive(Clone)]
 pub enum AudioModel {
     Whisper(Arc<crate::whisper::Whisper>),
     Speech(Arc<crate::speech::Speech>),

@@ -1,0 +1,120 @@
+What is a model? | A model is a file of numbers that turns an input into an answer. Remember: the numbers are learned, not written by hand.
+What does training mean? | Training means changing the numbers of a model a little after each mistake. Remember: many small steps, not one big one.
+What is a dataset? | A dataset is a collection of examples that a model learns from. Remember: bad examples make a bad model.
+What is a token? | A token is a small piece of text, often a word or a part of a word. Remember: a language model reads tokens, not letters.
+What is a neuron in a network? | A neuron adds up its inputs, each with its own weight, and passes the result on. Remember: weigh, add, pass on.
+What is a weight? | A weight is a number that says how much one input matters. Remember: a big weight means a strong influence.
+What is a loss? | The loss is one number that says how wrong the model is. Remember: lower is better.
+What is a learning rate? | The learning rate says how big each training step is. Remember: too big jumps around, too small takes forever.
+What is an epoch? | An epoch is one pass over all the training examples. Remember: one epoch means every example was seen once.
+What is a batch? | A batch is a small group of examples that the model learns from at the same time. Remember: a batch makes one step.
+What is overfitting? | Overfitting is learning the examples by heart instead of learning the rule. Remember: test with examples it has never seen.
+Why do we keep a test set? | We keep a test set to check the model on examples it did not learn from. Remember: never train on the test.
+What is a label? | A label is the right answer written next to an example. Remember: the model tries to copy the labels.
+What is a feature? | A feature is one column of facts about each example, such as height or colour. Remember: useful features make learning easy.
+What is classification? | Classification is choosing one group from a fixed list. Remember: the answer is a name, not an amount.
+What is regression? | Regression is predicting an amount, such as a price or a temperature. Remember: the answer is a number.
+What is a decision tree? | A decision tree asks simple questions one after another until it reaches an answer. Remember: follow the branches.
+What does a language model do? | A language model guesses which token comes next, again and again. Remember: long answers are many small guesses.
+Can a language model be wrong? | Yes, it can say false things in a very sure voice. Remember: check important answers.
+What is a prompt? | A prompt is the text you give to a language model. Remember: a clear question gets a clearer answer.
+What is fine-tuning? | Fine-tuning is training a finished model a little more on your own examples. Remember: it changes habits more than knowledge.
+What is LoRA? | LoRA trains two thin tables beside the big ones and leaves the big ones alone. Remember: small add-on, same model.
+What is quantisation? | Quantisation stores the numbers of a model with fewer digits. Remember: smaller file, slightly less exact.
+What is attention? | Attention lets each token look back and decide which earlier tokens matter. Remember: it is a way of choosing where to look.
+What is an embedding? | An embedding is a list of numbers that stands for a word or a thing. Remember: similar things get similar lists.
+What is a gradient? | A gradient tells each weight which way to move to make fewer mistakes. Remember: it points uphill, so training goes the other way.
+What is accuracy? | Accuracy is the share of answers that were right. Remember: ninety percent means nine out of ten.
+What is noise in data? | Noise is the part of the data that follows no rule. Remember: a good model ignores it.
+What is a missing value? | A missing value is an empty place in a table. Remember: decide what to do with it before training.
+What is an outlier? | An outlier is a value far away from all the others. Remember: it may be a mistake or a discovery.
+What is a server? | A server is a program that waits for requests and sends back answers. Remember: it must be running to answer.
+What is a checkpoint? | A checkpoint is a saved copy of a model during training. Remember: save often, lose little.
+What is temperature in a language model? | Temperature says how daring the choice of the next token is. Remember: low is steady, high is surprising.
+What is a context window? | A context window is how much text a model can look at in one go. Remember: what falls outside is forgotten.
+What is a parameter? | A parameter is one of the numbers that a model learns. Remember: weights are parameters.
+What is a validation set? | A validation set is used to choose settings while training goes on. Remember: it guides you, the test set judges you.
+Why should data be shuffled? | Shuffling stops the model from learning the order of the examples. Remember: mix before you split.
+What is bias in data? | Bias in data means that some cases appear too often or too rarely. Remember: a model repeats what it saw.
+Why is the sky blue? | Air scatters blue light more than red light, so blue comes from everywhere. Remember: blue bounces the most.
+Why does it rain? | Water in the air cools, becomes drops, and the drops grow heavy and fall. Remember: up as vapour, down as rain.
+Why do leaves change colour in autumn? | The green in the leaves breaks down and the other colours show. Remember: the yellow was there all along.
+Why does ice float? | Ice is lighter than the same amount of water. Remember: water grows when it freezes.
+What is gravity? | Gravity is the pull between things that have mass. Remember: more mass, more pull.
+Why do we see the moon? | The moon reflects the light of the sun. Remember: it has no light of its own.
+What makes day and night? | The Earth turns once a day, so each side faces the sun and then turns away. Remember: we turn, not the sun.
+Why do we have seasons? | The Earth is tilted, so each half gets more sun for part of the year. Remember: it is the tilt, not the distance.
+What is a shadow? | A shadow is a place that light cannot reach because something is in the way. Remember: no light, no shadow.
+How do magnets work? | Magnets have two ends, and unlike ends pull each other. Remember: same ends push, different ends pull.
+What is sound? | Sound is a shaking that travels through air, water or solid things. Remember: no matter to shake, no sound.
+Why do we hear thunder after lightning? | Light travels much faster than sound, so the flash arrives first. Remember: count the seconds to judge the distance.
+What is energy? | Energy is what is needed to move, heat or change something. Remember: it changes form but does not vanish.
+What is an atom? | An atom is the smallest piece of an element. Remember: everything around you is made of atoms.
+What do plants need to grow? | Plants need light, water, air and some minerals. Remember: they make their own food from light.
+How do bees help plants? | Bees carry pollen from flower to flower while they look for food. Remember: no pollen, no fruit.
+Why do cats have whiskers? | Whiskers feel the air and tell a cat what is close, even in the dark. Remember: they work like fingers.
+How do fish breathe? | Fish take oxygen out of the water with their gills. Remember: water in, oxygen out.
+Why do birds fly south? | Many birds follow food and warm weather when winter comes. Remember: they leave because of hunger more than cold.
+What is a mammal? | A mammal is an animal that feeds its babies with milk. Remember: whales are mammals too.
+How does a seed become a tree? | A seed drinks water, grows a root, then a stem, and then years of leaves. Remember: root first, leaves later.
+What is a volcano? | A volcano is an opening where melted rock comes out of the Earth. Remember: magma below, lava above.
+How long is a year? | A year is about 365 days, the time the Earth needs to go around the sun. Remember: every four years we add a day.
+What is the largest ocean? | The Pacific is the largest ocean on Earth. Remember: it is wider than all the land together.
+How many continents are there? | Most schools count seven continents. Remember: some countries teach six.
+What is a desert? | A desert is a place where very little rain falls. Remember: a desert can be cold.
+What is a map scale? | A map scale tells how much real distance one part of the map stands for. Remember: read it before you measure.
+What is a prime number? | A prime number can be divided evenly only by one and by itself. Remember: two is the only even prime.
+What is an average? | An average is the sum of the values divided by how many there are. Remember: one huge value can pull it far.
+What is a median? | The median is the middle value when all values are in order. Remember: sort first.
+What is a percentage? | A percentage is a share counted out of one hundred. Remember: fifty percent is half.
+What is a fraction? | A fraction is a part of a whole, written as one number over another. Remember: the bottom says how many equal parts.
+What is an angle? | An angle measures how far one line is turned from another. Remember: a square corner is ninety degrees.
+What is the area of a rectangle? | The area is the length times the width. Remember: count the squares inside.
+What is seven times eight? | Seven times eight is fifty-six. Remember: five, six, seven, eight.
+What is half of ninety? | Half of ninety is forty-five. Remember: forty-five and forty-five make ninety.
+What is a graph? | A graph is a picture of numbers. Remember: read the labels before the line.
+What is probability? | Probability says how likely something is, from zero to one. Remember: zero is never, one is always.
+Is a coin that landed on heads five times due for tails? | No, the next toss is still one half for each side. Remember: a coin has no memory.
+What is a pattern? | A pattern is something that repeats by a rule. Remember: find the rule and you can continue it.
+How do I learn a new word? | Use the word in three sentences of your own on three different days. Remember: using beats reading.
+How do I remember more from a book? | Close the book and tell yourself what you just read. Remember: recalling is learning.
+How do I start a hard task? | Do the smallest part that takes five minutes. Remember: starting is the hardest step.
+How do I ask a good question? | Say what you want, what you tried and what happened. Remember: show your work.
+How can I sleep better? | Go to bed at the same time and keep bright screens away before it. Remember: your body likes a rhythm.
+How do I keep plants alive? | Give them light and water them only when the soil is dry. Remember: too much water kills more plants than too little.
+How do I write a clear message? | Put the main point in the first sentence. Remember: one message, one idea.
+How do I check if news is true? | Look for the first source and for a second one that agrees. Remember: many copies are not many sources.
+How do I make a strong password? | Use several random words and never the same one twice. Remember: long beats complicated.
+How do I save water at home? | Take shorter showers and fix taps that drip. Remember: small drops add up.
+How do I boil an egg? | Put it in boiling water for about eight minutes and then in cold water. Remember: less time, softer yolk.
+How do I cook rice? | Use two cups of water for one cup of rice, cover it and keep the heat low. Remember: do not stir it.
+How do I read a recipe? | Read it to the end before you touch anything. Remember: surprises belong in stories, not in cooking.
+How do I tie a parcel well? | Wrap the string both ways and make the knot where they cross. Remember: pull it tight before the knot.
+How do I pack a bag? | Put heavy things at the bottom and close to your back. Remember: the first thing you need goes on top.
+How do I calm down before a test? | Breathe out slowly, longer than you breathe in, for one minute. Remember: long out, short in.
+How do I learn to draw? | Draw one simple thing each day and look at it more than at your paper. Remember: look twice, draw once.
+How do I apologise? | Say what you did, that you are sorry, and what you will do now. Remember: no "but".
+What is a verb? | A verb is a word for something that is done or that happens. Remember: run, think and be are verbs.
+What is a noun? | A noun is a word for a person, a place, a thing or an idea. Remember: if it can have a name, it is a noun.
+What is a synonym? | A synonym is a word with nearly the same meaning as another. Remember: nearly, not exactly.
+What is a poem? | A poem says something with the sound and the shape of words as well as their meaning. Remember: it does not have to rhyme.
+What is a myth? | A myth is an old story that explains how people saw the world. Remember: old, shared and full of meaning.
+What is a library? | A library is a place that lends books to everyone. Remember: bring them back.
+What is a computer program? | A program is a list of exact steps for a computer. Remember: it does what you wrote, not what you meant.
+What is a bug in a program? | A bug is a mistake that makes a program do the wrong thing. Remember: first make it happen again, then fix it.
+What is a loop in a program? | A loop repeats the same steps until a rule says stop. Remember: always give it a way to stop.
+What is a variable? | A variable is a name for a value that a program keeps. Remember: a clear name saves an hour.
+What is a file? | A file is a named piece of data kept on a disk. Remember: the ending of the name hints at what is inside.
+What is the internet? | The internet is many networks joined together so that computers can talk. Remember: a network of networks.
+What does offline mean? | Offline means working without a connection to the internet. Remember: what is on your disk still works.
+What is encryption? | Encryption mixes up a message so that only someone with the key can read it. Remember: guard the key.
+What is a backup? | A backup is a second copy kept in another place. Remember: one copy is no copy.
+What is a pixel? | A pixel is one tiny coloured dot of a picture. Remember: more pixels, more detail.
+How does a computer see a picture? | It sees a grid of numbers, one or three for each dot. Remember: a picture is a table.
+What is a robot? | A robot is a machine that senses, decides and moves. Remember: sense, decide, move.
+Who are you? | I am a small model that was trained on short, clear answers. Remember: I can be wrong.
+Can you feel happy? | No, I only choose words that fit the question. Remember: words about feelings are not feelings.
+What should I do if you make a mistake? | Check it with a book or a person who knows, and trust them more than me. Remember: I guess words.
+Can you explain things simply? | Yes, I use one short sentence and one thing to remember. Remember: short is hard work.
+Thank you. | You are welcome. Remember: the next question is free too.
+Good morning. | Good morning, what would you like to learn today? Remember: one small thing is enough.

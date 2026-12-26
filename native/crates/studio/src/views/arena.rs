@@ -302,17 +302,30 @@ impl View for Arena {
         if let Some(k) = super::segmented(ui, ui.at(tabs_r, 0.0, 260.0, tabs_r.y, 30.0), &TABS, self.tab) {
             self.tab = k;
         }
-        ui.label(ui.at(tabs_r, 280.0, tabs_r.w - 280.0, tabs_r.y + 6.0, 18.0), &trf("{} models ready · {} votes so far", &[&all.len(), &self.votes.len()]), 11.5, Font::Regular, t.ink2);
+        ui.label(ui.at(tabs_r, 280.0, tabs_r.w - 280.0, tabs_r.y + 6.0, 18.0), &trf("Models ready: {} · votes so far: {}", &[&all.len(), &self.votes.len()]), 11.5, Font::Regular, t.ink2);
         if self.tab == 1 {
             return self.leaderboard(ui, ctx, rest);
         }
         if all.len() < 2 && self.round.is_none() {
-            let (msg, rest2) = rest.take_top(rest.h - 60.0);
-            empty(ui, msg, &tr("The arena needs two models"), &tr("Open a text model and load at least one more in Models (any size that fits). Each battle picks the pair with the fewest votes between them."));
-            let lab = tr("Open Models");
-            let w = ui.button_width(&lab).max(140.0);
-            if ui.button(ui.at(rest2, (rest2.w - w) / 2.0, w, rest2.y, 32.0), &lab, ButtonKind::Primary) {
-                ctx.open_in("Models", crate::workspace::Target::new());
+            let demo = crate::demo_model::ensure().ok().filter(|d| ctx.model.as_ref().is_none_or(|m| m.path != *d));
+            let body = tr("Each battle picks the pair with the fewest votes between them and hides their names until you vote. Any two text models will do: your own model against an earlier checkpoint, or two sizes of one family.");
+            match demo {
+                Some(dir) if !all.is_empty() => {
+                    let loading_two = ctx.sessions.list.iter().any(|s| s.path == dir);
+                    if loading_two {
+                        super::working(ui, rest, &tr("Loading the second model"), 0.5);
+                        ui.wake_in(0.2);
+                    } else if super::empty_button(ui, rest, &tr("The arena needs a second model"), &body, &tr("Battle the small demo model")) {
+                        if let Err(e) = ctx.sessions.add(&dir) {
+                            ctx.notify(modeldive_ui::NoticeKind::Warning, e);
+                        }
+                    }
+                }
+                _ => {
+                    if super::empty_button(ui, rest, &tr("The arena needs two models"), &body, &tr("Open Models")) {
+                        ctx.open_in("Models", crate::workspace::Target::new());
+                    }
+                }
             }
             return;
         }

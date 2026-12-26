@@ -1,0 +1,40 @@
+models | What is a model made of? | numbers that were learned | rules written by a teacher | pictures of examples
+models | What does the loss tell you? | how wrong the model is | how large the file is | how many examples there are
+models | Which loss is the best? | 0.2 | 1.4 | 3.9
+models | What is one pass over all training examples called? | an epoch | a batch | a token
+models | What happens when a model overfits? | it learns the examples by heart | it forgets how to add | it becomes a smaller file
+models | What is a token? | a piece of text | a kind of computer | a saved model
+models | What does a language model guess? | the next token | the colour of the page | the name of the reader
+models | Which data should judge the finished model? | examples it has never seen | the examples it trained on | no examples at all
+models | A learning rate that is too big makes the training | jump around | stop at once | use less memory
+models | What does quantisation make smaller? | the file | the dictionary | the dataset
+data | What is an outlier? | a value far from the others | the first row of a table | the name of a column
+data | What is a label? | the right answer for an example | the size of a table | a missing value
+data | Predicting a price is called | regression | classification | shuffling
+data | Choosing between cat and dog is called | classification | regression | encryption
+data | What should you do with a row that appears twice by mistake? | remove one copy | add a third copy | make its numbers bigger
+nature | What does the moon do with the light of the sun? | it reflects it | it swallows all of it | it turns it into water
+nature | Why does ice float? | it is lighter than water | it is made of air | it is warmer than water
+nature | What do bees carry from flower to flower? | pollen | leaves | stones
+nature | What do fish use to breathe? | gills | whiskers | feathers
+nature | Which one is a mammal? | a whale | a frog | a bee
+nature | What do plants need to make their food? | light | music | salt
+nature | What makes day and night? | the Earth turns | the sun moves around us | the moon grows
+nature | What comes first when a seed grows? | the root | the fruit | the flower
+nature | Which travels faster? | light | sound | wind
+numbers | What is seven times eight? | fifty-six | forty-nine | sixty-three
+numbers | What is half of ninety? | forty-five | forty | fifty
+numbers | Which number is prime? | seven | nine | eight
+numbers | What is the average of 2, 4 and 6? | 4 | 6 | 3
+numbers | What is the median of 1, 2 and 90? | 2 | 31 | 90
+numbers | Fifty percent of twenty is | ten | five | fifteen
+numbers | How many degrees has a square corner? | ninety | sixty | thirty
+words | Which word is a verb? | run | table | blue
+words | Which word is a noun? | river | quickly | sing
+words | Which word means nearly the same as happy? | glad | angry | tall
+words | The opposite of early is | late | soon | first
+words | The cat drank the | milk | chair | window
+words | She opened the door with a | key | cloud | song
+words | At night we go to | bed | noon | lunch
+words | He was cold, so he put on a | coat | plate | spoon
+words | It started to rain, so she opened her | umbrella | shoe | bread

@@ -800,6 +800,9 @@ impl Whisper {
         let scale = (self.head_dim as f32).powf(-0.5);
         for (l, layer) in self.encoder.iter().enumerate() {
             crate::stop::check()?;
+            if crate::rely::skipped(l) {
+                continue;
+            }
             let started = std::time::Instant::now();
             let mut a = h.clone();
             layer.attention_norm.apply(&mut a, d);
@@ -937,6 +940,17 @@ impl Whisper {
         let frames = encoded.len() / self.hidden;
         let (cross_keys, cross_values) = self.decoder.iter().map(|l| (l.cross_k.forward(encoded, frames), l.cross_v.forward(encoded, frames))).unzip();
         DecoderCache { keys: vec![Vec::new(); self.decoder.len()], values: vec![Vec::new(); self.decoder.len()], cross_keys, cross_values, frames, len: 0 }
+    }
+
+    /// The logits after each token of `written` was expected: row t is what the decoder says
+    /// before `written[t]`, having read `prompt` and the tokens before it.
+    pub fn forced(&self, encoded: &[f32], prompt: &[u32], written: &[u32]) -> Result<Vec<Vec<f32>>> {
+        let mut cache = self.new_cache(encoded);
+        let mut rows = Vec::with_capacity(written.len());
+        for t in 0..written.len() {
+            rows.push(if t == 0 { self.decode(prompt, &mut cache, None)? } else { self.decode(&written[t - 1..t], &mut cache, None)? });
+        }
+        Ok(rows)
     }
 
     /// The spoken language of an encoded window: every language with its probability, best first.

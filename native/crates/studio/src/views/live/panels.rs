@@ -23,7 +23,7 @@ impl LiveView {
             ("DRAW", format!("{:.1} ms", self.draw_ms)),
         ];
         let status = if self.stream.is_some() { mark("● thinking") } else if self.tokens.is_empty() { mark("ready") } else { mark("done") };
-        let status_s = tr(status);
+        let status_s = if self.stream.is_none() && model.max_positions > 0 && self.tokens.len() >= model.max_positions { tr("window full") } else { tr(status) };
         let status_w = ui.text_width(&status_s, 10.5, Font::Mono) + 20.0;
         let actions_w = if self.head().is_some() {
             140.0 + crate::components::open_in_width(ui) + crate::components::ask::width(ui) + 18.0

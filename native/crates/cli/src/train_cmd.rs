@@ -1,4 +1,4 @@
-//! `modeldive train SOURCE DATASET ['{recipe json}'] [out=DIR] [log=FILE] [dump] [estimate]
+//! `modeldive train SOURCE DATASET ['{recipe json}'] [label=COLUMN] [tokenizer=FILE] [out=DIR] [log=FILE] [dump] [estimate]
 //! [rows=N] [seq=N] [val=F] [prompts=a|b] [resume=CHECKPOINT]`: train a preset (mlp, cnn, lstm,
 //! gru, decoder) or fully fine-tune a Llama-family model folder on a dataset file, printing a
 //! JSON summary. `log=` writes one JSON line per step and evaluation; `dump` writes the initial
@@ -22,7 +22,7 @@ pub fn train_cmd(rest: &[String]) -> Result<Json> {
     let flag = |k: &str| rest.iter().any(|a| a == k);
     let free: Vec<&String> = rest.iter().filter(|a| !a.contains('=') || a.trim_start().starts_with('{')).filter(|a| !matches!(a.as_str(), "dump" | "estimate")).collect();
     if free.len() < 2 && opt("resume").is_none() {
-        bail!("usage: modeldive train mlp|cnn|lstm|gru|decoder|MODEL_FOLDER DATASET ['{{recipe}}'] [out=DIR] [log=FILE] [dump] [estimate]");
+        bail!("usage: modeldive train mlp|cnn|lstm|gru|decoder|MODEL_FOLDER DATASET ['{{recipe}}'] [label=COLUMN] [tokenizer=FILE] [out=DIR] [log=FILE] [dump] [estimate]");
     }
     let recipe = match free.iter().find(|a| a.trim_start().starts_with('{')) {
         Some(j) => Json::parse(j)?,
@@ -36,7 +36,7 @@ pub fn train_cmd(rest: &[String]) -> Result<Json> {
         }
         None => {
             if positional.len() < 2 {
-                bail!("usage: modeldive train mlp|cnn|lstm|gru|decoder|MODEL_FOLDER DATASET ['{{recipe}}'] [out=DIR] [log=FILE] [dump] [estimate]");
+                bail!("usage: modeldive train mlp|cnn|lstm|gru|decoder|MODEL_FOLDER DATASET ['{{recipe}}'] [label=COLUMN] [tokenizer=FILE] [out=DIR] [log=FILE] [dump] [estimate]");
             }
             let s = positional[0].as_str();
             let src = if train_job::PRESETS.contains(&s) {
@@ -47,6 +47,20 @@ pub fn train_cmd(rest: &[String]) -> Result<Json> {
             (src, PathBuf::from(positional[1].as_str()))
         }
     };
+    if let Source::Weights(p) = &source {
+        if !p.exists() && !p.to_string_lossy().contains("://") {
+            bail!("{} is neither a kind of network nor a model on this computer; the kinds are {}", p.display(), train_job::PRESETS.join(", "));
+        }
+    }
+    if !dataset.exists() && !dataset.to_string_lossy().contains("://") {
+        bail!("There is no dataset at {}", dataset.display());
+    }
+    let mut recipe = recipe;
+    for k in ["label", "tokenizer"] {
+        if let Some(v) = opt(k) {
+            recipe.insert(k, v);
+        }
+    }
     let mut data = DataOpts::from_json(&dataset, &recipe);
     if let Some(v) = opt("rows").and_then(|v| v.parse().ok()) {
         data.rows = v;

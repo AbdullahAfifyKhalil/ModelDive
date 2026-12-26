@@ -111,6 +111,10 @@ pub fn chinchilla_loss(n: f64, d: f64) -> f64 {
     1.69 + 406.4 / n.max(1.0).powf(0.34) + 410.7 / d.max(1.0).powf(0.28)
 }
 
+/// The models and data the law was fitted on begin here (the paper: 70M parameters, 5B tokens);
+/// far below it the formula gives large losses that no small model has.
+const LAW_FROM: (f64, f64) = (5e7, 1e9);
+
 /// The compute-optimal size for a FLOP budget (≈ 20 tokens per parameter, C ≈ 6 N D).
 pub fn compute_optimal(c: f64) -> (f64, f64) {
     let n = (c / 120.0).sqrt();
@@ -124,6 +128,9 @@ pub fn scaling(design: &Design, report: &Report, recipe: &Json) -> Json {
     let n = report.params;
     let c = costs(design, report, recipe);
     let d = c.get("tokens").and_then(Json::as_f64).unwrap_or(0.0);
+    if n < LAW_FROM.0 || d < LAW_FROM.1 {
+        return obj! { "applies" => false, "params" => num(n), "tokens" => d, "why" => "The Chinchilla law was fitted on models of 70 million parameters and more, and on billions of tokens; this run is far below that, so it would guess wrong. Use pilot runs (Probes) to forecast the loss." };
+    }
     let data = f(recipe, "dataset_tokens", d);
     let epochs = if data > 0.0 { d / data } else { 0.0 };
     let (n_opt, d_opt) = compute_optimal(6.0 * n * d);

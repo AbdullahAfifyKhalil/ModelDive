@@ -81,7 +81,10 @@ pub fn ask_chip(ui: &mut Ui, r: Rect) -> Rect {
     let rest = ui.at(r, 0.0, (r.w - aw - 8.0).max(0.0), r.y, r.h);
     // Beside it: the ideas behind the view.
     match CURRENT_VIEW.with(|c| c.get()) {
-        Some(v) => super::why::chip(ui, rest, v),
+        Some(v) => {
+            let rest = super::why::chip(ui, rest, v);
+            super::results::chip(ui, rest, v)
+        }
         None => rest,
     }
 }
@@ -133,7 +136,9 @@ pub fn header_bound(ui: &mut Ui, r: Rect, title: &str, subtitle: &str, actions: 
     let moving = page.is_some() && r.w >= 760.0 && r.h >= 480.0;
     let title_w = ui.text_width(title, 20.5, Font::Bold);
     let max_title_w = (r.w - used - 26.0 - lead).max(80.0);
-    ui.label(ui.at(r, lead, max_title_w, r.y, 26.0), title, 20.5, Font::Bold, t.ink);
+    // A long name in a small window is written smaller before it is cut.
+    let size = if title_w > max_title_w { (20.5 * max_title_w / title_w - 0.1).max(14.0) } else { 20.5 };
+    ui.label(ui.at(r, lead, max_title_w, r.y, 26.0), title, size, Font::Bold, t.ink);
     let info_x = lead + title_w.min(max_title_w) + 8.0;
     if info_x + 18.0 < r.w - used {
         let ir = ui.at(r, info_x, 16.0, r.y + 5.0, 16.0);

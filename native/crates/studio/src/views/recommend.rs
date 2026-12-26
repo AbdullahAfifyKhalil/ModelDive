@@ -152,10 +152,10 @@ impl Recommend {
             }
             let col = if self.by_genre { run.genre(*i).map_or(c(MUTED), |g| class_colour(g as i64)) } else { class_colour(run.cluster.get(i - run.model.first_item).copied().unwrap_or(0) as i64) };
             ui.canvas.fill_circle(p.x + 6.0, y + 8.5, 4.0, col);
-            ui.label(Rect::new(p.x + 16.0, y, p.w * 0.58, 17.0), &format!("{}. {}", k + 1, run.title(*i)), 10.0, Font::Mono, c(if sel { GOLD } else { INK }));
-            let bw = p.w * 0.25 * (0.15 + 0.85 * (s - low) / span);
+            ui.label(Rect::new(p.x + 16.0, y, p.w * 0.58, 17.0), &format!("{}. {}", k + 1, run.title(*i)), 11.5, Font::Mono, c(if sel { GOLD } else { INK }));
+            let bw = (p.w * 0.38 - 62.0).max(10.0) * (0.15 + 0.85 * (s - low) / span);
             ui.canvas.fill_rect(Rect::new(p.x + p.w * 0.62, y + 4.0, bw, 9.0), c(TEAL).with_alpha(0.85));
-            ui.label(Rect::new(p.right() - 64.0, y, 64.0, 17.0), &format!("{s:.3}"), 9.5, Font::Mono, c(MUTED));
+            ui.label_right(Rect::new(p.right() - 56.0, y, 56.0, 17.0), &format!("{s:.3}"), 10.5, Font::Mono, c(MUTED));
             if ui.clicked(row) {
                 self.selected = Some(*i);
             }
@@ -173,8 +173,8 @@ impl Recommend {
                     if y + 16.0 > p.bottom() {
                         break;
                     }
-                    ui.label(Rect::new(p.x, y, p.w - 70.0, 16.0), &run.title(*i), 9.5, Font::Mono, c(INK));
-                    ui.label(Rect::new(p.right() - 66.0, y, 66.0, 16.0), &format!("cos {cos:.2}"), 9.5, Font::Mono, c(MUTED));
+                    ui.label(Rect::new(p.x, y, p.w - 70.0, 16.0), &run.title(*i), 11.0, Font::Mono, c(INK));
+                    ui.label_right(Rect::new(p.right() - 66.0, y, 66.0, 16.0), &format!("cos {cos:.2}"), 10.5, Font::Mono, c(MUTED));
                 }
                 let h = &a.query.history;
                 let p = panel(ui, hist_r.pad(0.0, 8.0, 0.0, 0.0), &trf("HISTORY · {} items (newest first)", &[&h.len()]));
@@ -183,7 +183,7 @@ impl Recommend {
                     if y + 15.0 > p.bottom() {
                         break;
                     }
-                    ui.label(Rect::new(p.x, y, p.w, 15.0), &run.title(*i), 9.5, Font::Mono, c(MUTED));
+                    ui.label(Rect::new(p.x, y, p.w, 15.0), &run.title(*i), 11.0, Font::Mono, c(MUTED));
                 }
             }
             Tab::Explain => {
@@ -391,7 +391,14 @@ impl View for Recommend {
         }
         let (bar, rest) = r.take_top(40.0);
         let bar = crate::components::header::ask_chip(ui, bar);
-        let cols = bar.pad(0.0, 3.0, 4.0, 3.0).columns(4, 8.0);
+        let bar = bar.pad(0.0, 3.0, 4.0, 3.0);
+        // The three words of the tabs need the most room.
+        let mut x = bar.x;
+        let cols = [0.2, 0.24, 0.14, 0.42].map(|share| {
+            let w = (bar.w - 30.0) * share;
+            x += w + 10.0;
+            Rect::new(x - w - 10.0, bar.y, w, bar.h)
+        });
         // Who: a user slider, or a typed history.
         if !run.users.is_empty() && !self.typed {
             let pos = run.users.iter().position(|&u| Some(u) == self.user).unwrap_or(0);

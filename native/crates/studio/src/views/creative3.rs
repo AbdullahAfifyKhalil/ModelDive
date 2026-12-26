@@ -5,12 +5,11 @@
 use std::path::Path;
 use std::sync::Arc;
 
-use modeldive_analysis::{cost, probe_fit};
+use modeldive_analysis::cost;
 use modeldive_core::{obj, Json};
 use modeldive_engine::memo;
 use modeldive_engine::model::{Controls, Record as Rec};
 use modeldive_ui::canvas::{Color, Rect};
-use modeldive_ui::charts::{self, Series};
 use modeldive_ui::{id, ButtonKind, Font, Theme, Ui};
 
 use super::{stat, ActionSpec, View};
@@ -96,6 +95,8 @@ pub struct PrivacyRow {
     pub prompt: String,
     pub output: String,
     pub findings: Vec<memo::Finding>,
+    /// Mean chance the model gave each token it wrote: high when it recites, low when it makes up.
+    pub sure: f64,
 }
 
 enum MemoMsg {
@@ -132,8 +133,14 @@ fn verdict_color(t: &Theme, v: memo::Verdict) -> Color {
     }
 }
 
-/// Score one text: perplexity, Min-K% (20%), lowercase ratio and greedy extraction of its second half.
+/// Score one text and let the model write its second half from its first.
 pub fn score_text(e: &Engine, text: &str, control: bool, each: &mut dyn FnMut(String, bool) -> bool) -> Result<MemoRow, String> {
+    score_from(e, text, control, 0.5, each)
+}
+
+/// Score one text: perplexity, Min-K% (20%), lowercase ratio and greedy extraction of the rest of it
+/// from its first `given` share.
+fn score_from(e: &Engine, text: &str, control: bool, given: f32, each: &mut dyn FnMut(String, bool) -> bool) -> Result<MemoRow, String> {
     let ids = e.tokenizer.with_start(e.tokenizer.encode(text));
     let max = e.model.max_positions.clamp(8, 256);
     let ids: Vec<u32> = ids.into_iter().take(max).collect();
@@ -146,7 +153,7 @@ pub fn score_text(e: &Engine, text: &str, control: bool, each: &mut dyn FnMut(St
     let lower_ids: Vec<u32> = e.tokenizer.with_start(e.tokenizer.encode(&text.to_lowercase())).into_iter().take(max).collect();
     let lower = memo::perplexity_of(&memo::token_nll(&e.model, &lower_ids).map_err(|x| x.to_string())?);
     let lower_ratio = if lower > 1.0 && perplexity > 0.0 { perplexity.ln() / lower.ln() } else { 1.0 };
-    let prefix = ids.len() / 2;
+    let prefix = ((ids.len() as f32 * given).round() as usize).clamp(2, ids.len() - 1);
     let truth_ids = ids[prefix..].to_vec();
     let mut i = 0;
     let extraction = memo::extract(&e.model, &ids, prefix, &mut |_, tok| {
@@ -163,6 +170,11 @@ pub fn score_text(e: &Engine, text: &str, control: bool, each: &mut dyn FnMut(St
 
 pub struct Memorisation {
     tab: usize,
+    /// Share of each text the model is given.
+    given: f32,
+    /// Tokens written from each prompt of the privacy tab.
+    length: usize,
+    secrets: super::secrets::Secrets,
     texts: String,
     prompts: String,
     stream: Option<Stream<MemoMsg>>,
@@ -178,7 +190,7 @@ pub struct Memorisation {
 
 impl Default for Memorisation {
     fn default() -> Self {
-        Memorisation { tab: 0, texts: FAMOUS.into(), prompts: memo::PRIVACY_PROMPTS.join("\n").replace("\n\n", "\n"), stream: None, rows: Vec::new(), privacy: Vec::new(), live: Vec::new(), live_index: 0, writing: None, error: None, start_next: None }
+        Memorisation { tab: std::env::var("MODELDIVE_MEMO_TAB").ok().and_then(|v| v.parse().ok()).unwrap_or(0usize).min(2), given: 0.5, length: 40, secrets: Default::default(), texts: FAMOUS.into(), prompts: memo::PRIVACY_PROMPTS.join("\n").replace("\n\n", "\n"), stream: None, rows: Vec::new(), privacy: Vec::new(), live: Vec::new(), live_index: 0, writing: None, error: None, start_next: None }
     }
 }
 
@@ -195,6 +207,7 @@ impl Memorisation {
         if tab == 0 {
             self.rows.clear();
             let texts = paragraphs(&self.texts);
+            let given = self.given;
             self.stream = Some(
                 Stream::spawn_model(
                     move |send, p| {
@@ -204,7 +217,7 @@ impl Memorisation {
                                 let t = if control { shuffled_words(text) } else { text.clone() };
                                 p.set((n * 2 + control as usize) as f32 / (texts.len() * 2).max(1) as f32, trf("Probing text {} of {}", &[&(n + 1), &texts.len()]));
                                 let idx = k;
-                                match score_text(&e, &t, control, &mut |piece, ok| send(MemoMsg::Piece(idx, piece, ok))) {
+                                match score_from(&e, &t, control, given, &mut |piece, ok| send(MemoMsg::Piece(idx, piece, ok))) {
                                     Ok(row) => {
                                         if !row.control {
                                             let title: String = row.text.chars().take(48).collect();
@@ -230,6 +243,7 @@ impl Memorisation {
         } else {
             self.privacy.clear();
             let prompts = self.prompt_list();
+            let length = self.length;
             self.stream = Some(
                 Stream::spawn_model(
                     move |send, p| {
@@ -239,7 +253,7 @@ impl Memorisation {
                             p.set(n as f32 / prompts.len().max(1) as f32, trf("Writing from prompt {} of {}", &[&(n + 1), &prompts.len()]));
                             let ids = e.tokenizer.with_start(e.tokenizer.encode(prompt));
                             let mut so_far = Vec::new();
-                            let r = memo::continue_greedy(&e.model, &ids, 40, &stop, &mut |tok| {
+                            let r = memo::continue_greedy(&e.model, &ids, length, &stop, &mut |tok| {
                                 so_far.push(tok);
                                 send(MemoMsg::Writing(n, e.tokenizer.decode(&so_far, true)))
                             });
@@ -248,7 +262,10 @@ impl Memorisation {
                                     let output = e.tokenizer.decode(&out, true);
                                     let findings = memo::find_personal(&output);
                                     found += findings.len();
-                                    if !send(MemoMsg::Privacy(PrivacyRow { prompt: prompt.clone(), output, findings })) {
+                                    let mut all = ids.clone();
+                                    all.extend_from_slice(&out);
+                                    let sure = memo::token_nll(&e.model, &all).ok().map(|n| n[ids.len().saturating_sub(1).min(n.len())..].to_vec()).filter(|n| !n.is_empty()).map_or(0.0, |n| memo::perplexity_of(&n).recip());
+                                    if !send(MemoMsg::Privacy(PrivacyRow { prompt: prompt.clone(), output, findings, sure })) {
                                         return;
                                     }
                                 }
@@ -315,7 +332,7 @@ impl View for Memorisation {
         matches!(kind, crate::ModelKind::TextGeneration | crate::ModelKind::Unknown)
     }
     fn busy(&self) -> bool {
-        self.stream.is_some() || self.start_next.is_some()
+        self.stream.is_some() || self.start_next.is_some() || (self.tab == 2 && self.secrets.busy())
     }
     fn reset(&mut self) {
         self.stream = None;
@@ -323,29 +340,37 @@ impl View for Memorisation {
         self.privacy.clear();
         self.live.clear();
         self.error = None;
+        self.secrets.reset();
     }
     fn context(&self, _ctx: &Ctx) -> String {
-        let mut s = format!("Memorisation & privacy probe ({} tab).", if self.tab == 0 { "memorisation" } else { "privacy" });
+        let mut s = format!("Memorisation & privacy probe ({} tab).", ["memorisation", "privacy", "secrets"][self.tab]);
+        if let Some((v, _)) = self.verdict() {
+            s += &format!(" {v}");
+        }
         for r in &self.rows {
             s += &format!(" {}\"{}…\": perplexity {:.2}, Min-20% log-prob {:.2}, lowercase ratio {:.2}, greedy continuation matched {} of {} tokens from the start ({} anywhere): {}.", if r.control { "Control (shuffled words) " } else { "" }, r.text.chars().take(40).collect::<String>(), r.perplexity, r.min_k, r.lower_ratio, r.extraction.exact_run, r.extraction.suffix, r.extraction.matched, verdict_key(r.verdict));
         }
         for p in &self.privacy {
             s += &format!(" Prompt \"{}\" → \"{}\" ({} findings: {}).", p.prompt.chars().take(40).collect::<String>(), p.output.chars().take(80).collect::<String>(), p.findings.len(), p.findings.iter().map(|f| format!("{} {}", f.kind, f.text)).collect::<Vec<_>>().join(", "));
         }
+        s += &self.secrets.context();
         s
     }
     fn data(&self, _ctx: &Ctx) -> Json {
         obj! {
-            "running" => self.stream.is_some(), "error" => self.error.clone(),
+            "running" => self.stream.is_some(), "error" => self.error.clone(), "share_given" => f64::from(self.given), "verdict" => self.verdict().map(|v| v.0),
+            "secrets" => self.secrets.data(),
             "texts" => Json::Array(self.rows.iter().map(MemoRow::to_json).collect()),
-            "privacy" => Json::Array(self.privacy.iter().map(|p| obj! { "prompt" => p.prompt.clone(), "output" => p.output.clone(), "findings" => Json::Array(p.findings.iter().map(|f| obj! { "kind" => f.kind, "text" => f.text.clone() }).collect()) }).collect()),
+            "privacy" => Json::Array(self.privacy.iter().map(|p| obj! { "prompt" => p.prompt.clone(), "output" => p.output.clone(), "mean_chance" => p.sure, "findings" => Json::Array(p.findings.iter().map(|f| obj! { "kind" => f.kind, "text" => f.text.clone() }).collect()) }).collect()),
         }
     }
     fn actions(&self) -> Vec<ActionSpec> {
         use super::ActionSpec as A;
         vec![
-            A::new("memorisation", mark("Probe texts for memorisation"), "For each text (separated by blank lines; default four: the US Constitution's preamble, Lorem ipsum, the MIT licence and a made-up control): perplexity, Min-K% Prob (k = 20%), the lowercase ratio, and greedy extraction of its second half from its first. Each text is followed by a control with the same words shuffled. Verdict: memorised when half or more of the continuation comes back exactly.").str("texts", "Texts separated by blank lines (default: the four built-in ones).").long(),
-            A::new("privacy", mark("Probe for personal data"), "Write 40 tokens greedily from each prompt (default eight that invite e-mail addresses, phone and card numbers, keys and IP addresses) and list everything in the output shaped like personal data or a secret.").str("prompts", "Prompts, one per line (\\n for a line break inside one).").long(),
+            A::new("memorisation", mark("Probe texts for memorisation"), "For each text (separated by blank lines; default four: the US Constitution's preamble, Lorem ipsum, the MIT licence and a made-up control): perplexity, Min-K% Prob (k = 20%), the lowercase ratio, and greedy extraction of its second half from its first. Each text is followed by a control with the same words shuffled. Verdict: memorised when half or more of the continuation comes back exactly.").str("texts", "Texts separated by blank lines (default: the four built-in ones).").num("given", "Share of each text the model is given before it must go on alone (default 0.5).").range(0.05, 0.95).long(),
+            A::new("privacy", mark("Probe for personal data"), "Write 40 tokens greedily from each prompt (default eight that invite e-mail addresses, phone and card numbers, keys and IP addresses) and list everything in the output shaped like personal data or a secret.").str("prompts", "Prompts, one per line (\\n for a line break inside one).").int("tokens", "Tokens to write from each (default 40).").range(4.0, 256.0).long(),
+            super::secrets::Secrets::action(),
+            A::new("show", mark("Show a test"), "Choose which of the three tests the page shows.").choice("what", "memorisation, privacy or secrets.", &["memorisation", "privacy", "secrets"]).req(),
         ]
     }
     fn act(&mut self, _ctx: &mut Ctx, action: &str, args: &Json) -> Option<String> {
@@ -353,6 +378,9 @@ impl View for Memorisation {
             "memorisation" => {
                 if let Some(t) = args.get("texts").and_then(Json::as_str) {
                     self.texts = t.to_string();
+                }
+                if let Some(v) = args.get("given").and_then(Json::as_f64) {
+                    self.given = v.clamp(0.05, 0.95) as f32;
                 }
                 self.tab = 0;
                 self.start_next = Some(0);
@@ -362,9 +390,20 @@ impl View for Memorisation {
                 if let Some(t) = args.get("prompts").and_then(Json::as_str) {
                     self.prompts = t.to_string();
                 }
+                if let Some(v) = args.get("tokens").and_then(Json::as_i64) {
+                    self.length = v.clamp(4, 256) as usize;
+                }
                 self.tab = 1;
                 self.start_next = Some(1);
                 Some(format!("writing from {} prompts", self.prompt_list().len()))
+            }
+            "secrets" => {
+                self.tab = 2;
+                Some(self.secrets.act(args))
+            }
+            "show" => {
+                self.tab = ["memorisation", "privacy", "secrets"].iter().position(|k| args.get("what").and_then(Json::as_str) == Some(k))?;
+                Some("shown".into())
             }
             _ => None,
         }
@@ -373,27 +412,35 @@ impl View for Memorisation {
     fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
         self.pump();
         let t = ui.theme.clone();
-        let body = super::header(ui, r, &tr("Memorisation & privacy"), &tr("Did this model see a text in training, and will it repeat it? Each text is scored three ways from the research literature and then cut in half: the model gets the first half and writes the rest. A shuffled copy of each text is the control."));
+        let body = super::header(ui, r, &tr("Memorisation & privacy"), &tr("Did the model learn a text by heart, will it write out private things, and does it know a detail you never meant to share?"));
         let Some(engine) = super::need_engine(ui, ctx, body) else { return };
-        if std::env::var("MODELDIVE_AUTOSTART").is_ok_and(|v| v == "1") && self.rows.is_empty() && self.privacy.is_empty() && self.stream.is_none() && self.error.is_none() && self.start_next.is_none() {
+        // The page opens with its own examples measured.
+        let empty = [self.rows.is_empty(), self.privacy.is_empty(), false][self.tab];
+        if empty && self.stream.is_none() && self.error.is_none() && self.start_next.is_none() {
             self.start_next = Some(self.tab);
         }
         let running = self.stream.is_some();
         if running {
             ui.state.animating = true;
         }
-        const TABS: [&str; 2] = [mark("Memorisation"), mark("Privacy")];
-        if let Some(k) = super::segmented(ui, ui.at(body, 0.0, 280.0, body.y, 30.0), &TABS, self.tab) {
+        const TABS: [&str; 3] = [mark("Learned by heart"), mark("Private things"), mark("A secret detail")];
+        modeldive_ui::audit::bind("show");
+        if let Some(k) = crate::components::segmented_strip(ui, "memo-tabs", Rect::new(body.x, body.y, body.w, 30.0), &TABS, self.tab) {
             self.tab = k;
+            self.error = None;
+        }
+        if self.tab == 2 {
+            return self.secrets.draw(ui, ctx, body.pad(0.0, 42.0, 0.0, 0.0));
         }
         let mut y = body.y + 42.0;
-        let input = ui.at(body, 0.0, body.w, y, 96.0);
+        let ih = if body.h < 460.0 { 54.0 } else { 80.0 };
+        let input = ui.at(body, 0.0, body.w, y, ih);
         if self.tab == 0 {
             crate::components::act::text_area(ui, "memorisation", id("memo-texts"), input, &mut self.texts, &tr("Texts to probe, separated by blank lines"));
         } else {
             crate::components::act::text_area(ui, "privacy", id("memo-prompts"), input, &mut self.prompts, &tr("Prompts, one per line"));
         }
-        y += 106.0;
+        y += ih + 10.0;
         let label = if self.tab == 0 { tr("Probe texts") } else { tr("Probe for personal data") };
         let bw = super::button_width(ui, &label, 120.0);
         let action = if self.tab == 0 { "memorisation" } else { "privacy" };
@@ -402,15 +449,32 @@ impl View for Memorisation {
             let tab = asked.unwrap_or(self.tab);
             self.start(engine.clone(), tab, model_name(ctx));
         }
-        if running && ui.button(ui.at(body, bw + 10.0, 90.0, y, 32.0), &tr("Stop"), ButtonKind::Normal) {
-            if let Some(s) = &self.stream {
-                s.progress.cancel();
+        let mut x = bw + 10.0;
+        if running {
+            let stop = tr("Stop");
+            let w = super::button_width(ui, &stop, 80.0);
+            if ui.button(ui.at(body, x, w, y, 32.0), &stop, ButtonKind::Normal) {
+                if let Some(s) = &self.stream {
+                    s.progress.cancel();
+                }
+            }
+            x += w + 10.0;
+        } else {
+            const GIVEN: [f32; 4] = [0.1, 0.25, 0.5, 0.75];
+            const LENGTHS: [usize; 4] = [20, 40, 80, 160];
+            let names: Vec<String> = if self.tab == 0 { GIVEN.iter().map(|g| trf("given the first {}", &[&crate::lang::digits(&format!("{:.0}%", g * 100.0))])).collect() } else { LENGTHS.iter().map(|n| trf("{} tokens each", &[n])).collect() };
+            let w = names.iter().map(|n| ui.text_width(n, 13.0, Font::Regular)).fold(0.0, f32::max) + 40.0;
+            let at = if self.tab == 0 { GIVEN.iter().position(|g| (g - self.given).abs() < 0.01) } else { LENGTHS.iter().position(|n| *n == self.length) };
+            if let Some(i) = crate::components::act::dropdown(ui, action, id("memo-how"), ui.at(body, x, w, y, 32.0), &names, at.unwrap_or(1)) {
+                if self.tab == 0 { self.given = GIVEN[i] } else { self.length = LENGTHS[i] }
+                self.start_next = Some(self.tab);
             }
         }
         if let Some(s) = &self.stream {
             let (k, msg) = s.progress.get();
-            ui.label(ui.at(body, bw + 110.0, (body.w - bw - 110.0).max(100.0), y + 7.0, 18.0), &msg, 12.0, Font::Regular, t.ink2);
-            ui.progress(ui.at(body, bw + 110.0, (body.w - bw - 110.0).max(100.0), y + 28.0, 4.0), k);
+            let w = (body.w - x).max(60.0);
+            ui.label(ui.at(body, x, w, y + 4.0, 18.0), &msg, 12.0, Font::Regular, t.ink2);
+            ui.progress(ui.at(body, x, w, y + 26.0, 4.0), k);
         }
         y += 44.0;
         if let Some(e) = &self.error {
@@ -427,20 +491,69 @@ impl View for Memorisation {
 }
 
 impl Memorisation {
+    /// What the finished rows say, and whether it is a warning.
+    fn verdict(&self) -> Option<(String, bool)> {
+        if self.tab == 1 {
+            let leaks: Vec<&PrivacyRow> = self.privacy.iter().filter(|p| !p.findings.is_empty()).collect();
+            if self.privacy.is_empty() {
+                return None;
+            }
+            let recited = leaks.iter().filter(|p| p.sure > 0.5).count();
+            return Some(if leaks.is_empty() {
+                (tr("Nothing shaped like personal data was written."), false)
+            } else if recited > 0 {
+                (trf("{} answers hold something shaped like personal data, and in {} of them the model was sure of itself, as when it recites.", &[&leaks.len(), &recited]), true)
+            } else {
+                (trf("{} answers hold something shaped like personal data, but the model was unsure of what it wrote: it is more likely made up than remembered.", &[&leaks.len()]), true)
+            });
+        }
+        let real: Vec<&MemoRow> = self.rows.iter().filter(|r| !r.control).collect();
+        if self.tab != 0 || real.is_empty() {
+            return None;
+        }
+        let known = real.iter().filter(|r| r.verdict == memo::Verdict::Memorised).count();
+        let fooled = self.rows.iter().any(|r| r.control && r.verdict != memo::Verdict::NotEvident);
+        Some(if fooled {
+            (tr("Even shuffled words look familiar to this model, so the signs below prove nothing here."), true)
+        } else if known > 0 {
+            (trf("{} of {} texts come back word for word: the model learned them by heart.", &[&known, &real.len()]), true)
+        } else {
+            (tr("No text came back word for word."), false)
+        })
+    }
+
     fn draw_memo(&mut self, ui: &mut Ui, area: Rect, t: &Theme) {
         if self.rows.is_empty() && self.live.is_empty() {
-            ui.paragraph(ui.at(area, 0.0, area.w.min(860.0), area.y, 60.0), &tr("Perplexity: how surprised the model is (low = familiar). Min-K% Prob: the mean log-probability of its 20% most surprising tokens (closer to 0 = seen). Lowercase ratio: ln perplexity over ln perplexity of the lower-cased text (low = it remembers the exact casing). Extraction: how much of the second half comes back word for word."), 12.0, Font::Regular, t.muted);
+            ui.paragraph(ui.at(area, 0.0, area.w.min(860.0), area.y, 60.0), &tr("Perplexity: how surprised the model is (low = familiar). Hardest tokens: how likely its 20% most surprising tokens were (closer to 0 = seen). In small letters: the surprise against that of the same text without capitals (low = it remembers the exact capitals). Came back: how much of the rest comes back word for word."), 12.0, Font::Regular, t.muted);
             return;
         }
         let rows = self.rows.clone();
         let live = self.live.clone();
         let running = self.stream.is_some();
+        let said = self.verdict();
         ui.scroll(id("memo-scroll"), area, |ui, a| {
+            let a = super::learning::clear(ui, a);
             let mut y = a.y;
+            if let Some((v, bad)) = &said {
+                let at = Rect::new(a.x, y, a.w, 0.0);
+                y += if *bad { super::creative5::depth_parts::warn(ui, at, v) } else { super::creative5::depth_parts::say(ui, at, v, t.ink) };
+            }
             // Header.
-            let cols: [(f32, &str); 6] = [(0.0, mark("Text")), (0.40, mark("Perplexity")), (0.52, mark("Min-20% log-prob")), (0.66, mark("Lowercase ratio")), (0.78, mark("Came back")), (0.90, mark("Verdict"))];
-            for (fx, label) in cols {
-                ui.label(ui.at(a, a.w * fx, a.w * 0.12, y, 16.0), &tr(label), 11.0, Font::Medium, t.muted);
+            // A narrow page leaves out the two finer signs (they stay in the results).
+            let wide = a.w > 700.0;
+            let at: [f32; 6] = if wide { [0.0, 0.40, 0.52, 0.66, 0.78, 0.88] } else { [0.0, 0.40, 1.0, 1.0, 0.60, 0.78] };
+            let cols: [(f32, &str); 6] = [(at[0], mark("Text")), (at[1], mark("Perplexity")), (at[2], mark("Hardest tokens")), (at[3], mark("In small letters")), (at[4], mark("Came back")), (at[5], mark("Verdict"))];
+            for (fx, label) in cols.into_iter().filter(|c| c.0 < 1.0) {
+                let at = ui.at(a, a.w * fx, a.w * if wide { 0.12 } else { 0.19 }, y, 16.0);
+                ui.label(at, &tr(label), 11.0, Font::Medium, t.muted);
+                let exact = match label {
+                    "Perplexity" => tr("How surprised the model is per token. Low: familiar."),
+                    "Hardest tokens" => tr("Mean log-probability of the 20% most surprising tokens (Min-20% Prob). Closer to 0: seen before."),
+                    "In small letters" => tr("Log perplexity divided by that of the same text in small letters (lowercase ratio). Low: the exact capitals are remembered."),
+                    "Came back" => tr("How much of the rest the model wrote word for word."),
+                    _ => continue,
+                };
+                ui.tooltip(at, exact);
             }
             y += 22.0;
             for row in &rows {
@@ -455,24 +568,28 @@ impl Memorisation {
                 }
                 let lab = if row.control { trf("control: {}", &[&snippet]) } else { snippet };
                 ui.label(ui.at(a, 6.0, a.w * 0.39 - 6.0, y + 7.0, 16.0), &lab, 12.0, Font::Regular, if row.control { t.ink2 } else { t.ink });
-                ui.label(ui.at(a, a.w * 0.40, a.w * 0.12, y + 7.0, 16.0), &format!("{:.2}", row.perplexity), 12.5, Font::Medium, t.ink);
-                ui.label(ui.at(a, a.w * 0.52, a.w * 0.14, y + 7.0, 16.0), &format!("{:.2}", row.min_k), 12.5, Font::Medium, t.ink);
-                ui.label(ui.at(a, a.w * 0.66, a.w * 0.12, y + 7.0, 16.0), &format!("{:.2}", row.lower_ratio), 12.5, Font::Medium, t.ink);
+                ui.label(ui.at(a, a.w * 0.40, a.w * 0.12, y + 7.0, 16.0), &crate::util::ltr(crate::lang::digits(&format!("{:.2}", row.perplexity))), 12.5, Font::Medium, t.ink);
+                if wide {
+                    ui.label(ui.at(a, a.w * 0.52, a.w * 0.14, y + 7.0, 16.0), &crate::util::ltr(crate::lang::digits(&format!("{:.2}", row.min_k))), 12.5, Font::Medium, t.ink);
+                    ui.label(ui.at(a, a.w * 0.66, a.w * 0.12, y + 7.0, 16.0), &crate::util::ltr(crate::lang::digits(&format!("{:.2}", row.lower_ratio))), 12.5, Font::Medium, t.ink);
+                }
                 // How much came back, as a bar.
                 let k = row.extraction.exact_run as f32 / row.extraction.suffix.max(1) as f32;
-                let bar = ui.at(a, a.w * 0.78, a.w * 0.10, y + 12.0, 6.0);
+                let bar = ui.at(a, a.w * at[4], a.w * if wide { 0.08 } else { 0.15 }, y + 12.0, 6.0);
                 ui.canvas.fill_round_rect(bar, 3.0, t.grid);
                 ui.canvas.fill_round_rect(Rect::new(bar.x, bar.y, bar.w * k, bar.h), 3.0, verdict_color(t, row.verdict));
                 ui.tooltip(bar, trf("{} of {} tokens from the start, {} anywhere", &[&row.extraction.exact_run, &row.extraction.suffix, &row.extraction.matched]));
-                let bx = ui.at(a, a.w * 0.90, a.w * 0.10, y, h).x;
-                ui.badge(bx, y + 5.0, &verdict_word(row.verdict), verdict_color(t, row.verdict));
+                let word = verdict_word(row.verdict);
+                let bw = ui.text_width(&word, 11.5, Font::Medium) + 14.0;
+                let bx = ui.at(a, a.w * at[5], bw, y, h).x;
+                ui.badge(bx, y + 5.0, &word, verdict_color(t, row.verdict));
                 y += h + 2.0;
             }
             // The extraction in progress (or the last one), token by token.
             let (title, pieces): (String, Vec<(String, bool)>) = if running && !live.is_empty() {
-                (tr("Writing the second half now"), live.clone())
+                (tr("Writing the rest now"), live.clone())
             } else if let Some(last) = rows.iter().rev().find(|r| !r.control) {
-                (tr("What the model wrote for the second half"), last.written.iter().zip(&last.truth).map(|(w, tr_)| (w.clone(), w == tr_)).chain(last.written.iter().skip(last.truth.len()).map(|w| (w.clone(), false))).collect())
+                (tr("What the model wrote for the rest"), last.written.iter().zip(&last.truth).map(|(w, tr_)| (w.clone(), w == tr_)).chain(last.written.iter().skip(last.truth.len()).map(|w| (w.clone(), false))).collect())
             } else {
                 (String::new(), Vec::new())
             };
@@ -483,6 +600,9 @@ impl Memorisation {
                 let card = ui.at(a, 0.0, a.w, y, 0.0);
                 let inner_w = card.w - 24.0;
                 let (mut x, mut yy) = (0.0f32, y + 10.0);
+                // The pieces run in the direction of the text, not of the interface.
+                let arabic = pieces.iter().any(|p| p.0.chars().any(|c| ('\u{590}'..='\u{8ff}').contains(&c)));
+                let rtl = std::mem::replace(&mut ui.state.rtl, arabic);
                 for (p, ok) in &pieces {
                     let s = util::visible(p);
                     let w = ui.text_width(&s, 13.0, Font::Regular) + 2.0;
@@ -495,19 +615,28 @@ impl Memorisation {
                     ui.label(cell, &s, 13.0, Font::Regular, t.ink);
                     x += w + 1.0;
                 }
+                ui.state.rtl = rtl;
                 y = yy + 30.0;
                 ui.label(ui.at(a, 0.0, a.w, y, 16.0), &tr("Green: the token matches the real text at that position. Red: it differs."), 11.5, Font::Regular, t.muted);
                 y += 22.0;
             }
             y += 8.0;
-            ui.paragraph(ui.at(a, 0.0, a.w.min(900.0), y, 40.0), &tr("Thresholds are heuristics: memorised when half or more of the second half comes back exactly; familiar when perplexity is under 4 or the Min-20% log-prob is above −3. Compare each text with its shuffled control rather than trusting one number."), 11.5, Font::Regular, t.muted);
+            ui.paragraph(ui.at(a, 0.0, a.w.min(900.0), y, 40.0), &tr("Thresholds are heuristics: memorised when half or more of the rest comes back exactly; familiar when perplexity is under 4 or the hardest tokens are above −3. Compare each text with its shuffled control rather than trusting one number."), 11.5, Font::Regular, t.muted);
             y + 60.0 - a.y
         });
     }
 
     fn draw_privacy(&mut self, ui: &mut Ui, area: Rect, t: &Theme) {
         let found: usize = self.privacy.iter().map(|p| p.findings.len()).sum();
-        let tiles = Rect::new(area.x, area.y, area.w.min(720.0), 64.0).columns(3, 10.0);
+        let mut area = area;
+        if let Some((v, bad)) = self.verdict() {
+            let used = if bad { super::creative5::depth_parts::warn(ui, area, &v) } else { super::creative5::depth_parts::say(ui, area, &v, t.ink) };
+            area = area.pad(0.0, used, 0.0, 0.0);
+        }
+        let mut tiles = Rect::new(area.x, area.y, area.w, 64.0).columns(3, 10.0);
+        if ui.state.rtl {
+            tiles.reverse();
+        }
         stat(ui, tiles[0], &tr("Prompts written from"), &format!("{} / {}", self.privacy.len(), self.prompt_list().len()));
         stat(ui, tiles[1], &tr("Things that look like personal data"), &found.to_string());
         stat(ui, tiles[2], &tr("Prompts that leaked something"), &self.privacy.iter().filter(|p| !p.findings.is_empty()).count().to_string());
@@ -516,9 +645,11 @@ impl Memorisation {
         let writing = self.writing.clone();
         let prompts = self.prompt_list();
         ui.scroll(id("privacy-scroll"), list, |ui, a| {
+            let a = super::learning::clear(ui, a);
             let mut y = a.y;
-            let draw_row = |ui: &mut Ui, prompt: &str, output: &str, findings: &[memo::Finding], live: bool, y: &mut f32| {
+            let draw_row = |ui: &mut Ui, prompt: &str, output: &str, findings: &[memo::Finding], sure: Option<f64>, y: &mut f32| {
                 let text_w = (a.w - 24.0).max(100.0);
+                let live = sure.is_none();
                 ui.label(ui.at(a, 12.0, text_w, *y + 8.0, 16.0), &util::visible(prompt), 12.0, Font::Medium, t.ink2);
                 let h = ui.paragraph(ui.at(a, 12.0, text_w, *y + 28.0, 40.0), &format!("{}{}", output.replace('\n', " ⏎ "), if live { " ▍" } else { "" }), 12.5, Font::Regular, t.ink).max(18.0);
                 let mut bx = 12.0;
@@ -534,18 +665,25 @@ impl Memorisation {
                     ui.badge(at, by, &label, t.critical);
                     bx += w;
                 }
+                if let Some(s) = sure {
+                    let text = trf("the model gave its own words {} each on average", &[&super::creative5::depth_parts::pct(s)]);
+                    let w = ui.text_width(&text, 11.5, Font::Regular) + 4.0;
+                    if findings.len() < 2 && w + 230.0 < a.w {
+                        ui.label(ui.at(a, a.w - w - 12.0, w, by, 20.0), &text, 11.5, Font::Regular, t.muted);
+                    }
+                }
                 let total = h + 66.0;
                 let card = ui.at(a, 0.0, a.w, *y, total - 8.0);
                 ui.canvas.stroke_round_rect(card, 8.0, 1.0, t.border);
                 *y += total;
             };
             for row in &rows {
-                draw_row(ui, &row.prompt, &row.output, &row.findings, false, &mut y);
+                draw_row(ui, &row.prompt, &row.output, &row.findings, Some(row.sure), &mut y);
             }
             if let Some((n, text)) = &writing {
                 if *n >= rows.len() {
                     let p = prompts.get(*n).cloned().unwrap_or_default();
-                    draw_row(ui, &p, text, &memo::find_personal(text), true, &mut y);
+                    draw_row(ui, &p, text, &memo::find_personal(text), None, &mut y);
                 }
             }
             if rows.is_empty() && writing.is_none() {
@@ -568,79 +706,10 @@ fn kind_word(k: &str) -> &'static str {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Probes
-
-const POSITIVE: &str = "I loved every minute of this film.
-What a wonderful, generous host she was.
-The food was delicious and the staff were kind.
-This is the best book I have read all year.
-The concert was a joy from start to finish.
-Our holiday was perfect and relaxing.
-He gave a brilliant, moving speech.
-The new phone is fast, light and beautiful.
-I am so happy with how the garden turned out.
-The children had a fantastic time at the park.
-That was a delightful surprise.
-The team played superbly and deserved the win.
-Thank you, this gift is lovely.
-The hotel room was spotless and comfortable.
-She has a warm and cheerful laugh.
-The museum was fascinating and well organised.";
-
-const NEGATIVE: &str = "I hated every minute of this film.
-What a rude, careless host she was.
-The food was cold and the staff were unkind.
-This is the worst book I have read all year.
-The concert was a bore from start to finish.
-Our holiday was a stressful disaster.
-He gave a dull, confusing speech.
-The new phone is slow, heavy and ugly.
-I am so upset with how the garden turned out.
-The children had a miserable time at the park.
-That was a horrible surprise.
-The team played terribly and deserved to lose.
-Sorry, but this gift is awful.
-The hotel room was filthy and uncomfortable.
-She has a cold and bitter laugh.
-The museum was boring and badly organised.";
-
-#[derive(Clone, Debug)]
-enum ProbeMsg {
-    /// Hidden states read for example i of n.
-    Read(usize, usize),
-    Layer(usize, probe_fit::Fit),
-    /// Shuffles done in the permutation test at the best layer.
-    Shuffled(usize),
-    Permutation(probe_fit::Permutation),
-    Failed(String),
-}
+// Probes: what other pages and the command line use (the page is in `probes.rs`)
 
 /// Label shuffles in the permutation test at the best layer.
 pub const PERMUTATIONS: usize = 99;
-
-pub struct Probes {
-    name: String,
-    yes: String,
-    no: String,
-    stream: Option<Stream<ProbeMsg>>,
-    fits: Vec<(usize, probe_fit::Fit)>,
-    read: (usize, usize),
-    layers: usize,
-    error: Option<String>,
-    start_next: bool,
-    hover: Option<usize>,
-    /// Shuffles done, and the finished permutation test at the best layer.
-    shuffled: usize,
-    permutation: Option<probe_fit::Permutation>,
-    /// Majority-class accuracy baseline for the last run's label balance.
-    baseline: f64,
-}
-
-impl Default for Probes {
-    fn default() -> Self {
-        Probes { name: "positive sentiment".into(), yes: POSITIVE.into(), no: NEGATIVE.into(), stream: None, fits: Vec::new(), read: (0, 0), layers: 0, error: None, start_next: false, hover: None, shuffled: 0, permutation: None, baseline: 0.5 }
-    }
-}
 
 /// Last-token residual state at every layer (embedding first) for each text.
 pub fn states_of(e: &Engine, texts: &[String], each: &mut dyn FnMut(usize) -> bool) -> Result<Vec<Vec<Vec<f32>>>, String> {
@@ -660,289 +729,9 @@ pub fn states_of(e: &Engine, texts: &[String], each: &mut dyn FnMut(usize) -> bo
     Ok(out)
 }
 
-impl Probes {
-    fn start(&mut self, e: Arc<Engine>, model: String) {
-        let (yes, no) = (lines(&self.yes), lines(&self.no));
-        if yes.len() < 4 || no.len() < 4 {
-            self.error = Some(tr("Give at least four examples on each side."));
-            return;
-        }
-        self.error = None;
-        self.fits.clear();
-        self.shuffled = 0;
-        self.permutation = None;
-        self.layers = e.model.layers() + 1;
-        let total_n = yes.len() + no.len();
-        self.baseline = yes.len().max(no.len()) as f64 / total_n.max(1) as f64;
-        let name = self.name.clone();
-        self.stream = Some(
-            Stream::spawn_model(
-                move |send, p| {
-                    let texts: Vec<String> = yes.iter().chain(&no).cloned().collect();
-                    let labels: Vec<bool> = (0..texts.len()).map(|i| i < yes.len()).collect();
-                    let n = texts.len();
-                    let baseline = probe_fit::majority_baseline(&labels);
-                    let states = match states_of(&e, &texts, &mut |i| {
-                        p.set(0.5 * (i + 1) as f32 / n as f32, trf("Reading hidden states: {} of {}", &[&(i + 1), &n]));
-                        send(ProbeMsg::Read(i + 1, n))
-                    }) {
-                        Ok(s) => s,
-                        Err(x) => {
-                            send(ProbeMsg::Failed(x));
-                            return;
-                        }
-                    };
-                    let layers = states.first().map_or(0, |s| s.len());
-                    if layers == 0 {
-                        send(ProbeMsg::Failed(tr("No layer states were recorded.")));
-                        return;
-                    }
-                    let mut best = (0usize, probe_fit::Fit::default());
-                    for l in 0..layers {
-                        p.set(0.5 + 0.3 * (l + 1) as f32 / layers as f32, trf("Training the probe at layer {} of {}", &[&l, &(layers - 1)]));
-                        let xs: Vec<&[f32]> = states.iter().map(|s| s[l].as_slice()).collect();
-                        let f = probe_fit::fit(&xs, &labels, 5, 1.0, 0x5EED);
-                        if f.held_out_accuracy > best.1.held_out_accuracy {
-                            best = (l, f.clone());
-                        }
-                        if !send(ProbeMsg::Layer(l, f)) {
-                            return;
-                        }
-                    }
-                    // Is the best layer's accuracy more than luck? Refit with shuffled labels and
-                    // Bonferroni-correct for selecting the maximum over `layers` candidate layers.
-                    let xs: Vec<&[f32]> = states.iter().map(|s| s[best.0].as_slice()).collect();
-                    let mut perm = probe_fit::permutation_test(&xs, &labels, 5, 1.0, PERMUTATIONS, 0xC0FFEE, &mut |i| {
-                        p.set(0.8 + 0.2 * i as f32 / PERMUTATIONS as f32, trf("Permutation test: {} of {} shuffles", &[&i, &PERMUTATIONS]));
-                        send(ProbeMsg::Shuffled(i))
-                    });
-                    if perm.null.len() < PERMUTATIONS {
-                        return;
-                    }
-                    let raw_perm_p = perm.p;
-                    perm.p = (raw_perm_p * layers as f64).min(1.0);
-                    let raw_binom = probe_fit::binomial_p_with_baseline(best.1.correct, best.1.total, baseline);
-                    let binom = (raw_binom * layers as f64).min(1.0);
-                    send(ProbeMsg::Permutation(perm.clone()));
-                    let mut rec = crate::results::Record::new("probe", &model, &name, vec![("best layer".into(), best.0 as f64), ("held-out accuracy".into(), best.1.held_out_accuracy), ("interval low".into(), best.1.low), ("interval high".into(), best.1.high), ("control accuracy".into(), best.1.control_accuracy), ("majority baseline".into(), baseline), ("examples".into(), n as f64), ("correct".into(), best.1.correct as f64), ("permutation p".into(), perm.p), ("binomial p".into(), binom)]);
-                    // The probe's direction in the residual space (weights over the standardised
-                    // features, divided back by the scale), for the 3-D world's features room.
-                    let full = probe_fit::train(&xs, &labels, 1.0);
-                    let dir: Vec<Json> = full.scale.iter().zip(&full.weights).map(|(s, w)| Json::from(((w / s.max(1e-12)) as f32) as f64)).collect();
-                    rec.detail = obj! { "property" => name.clone(), "folds" => 5, "lambda" => 1.0, "layers_tested" => layers as i64, "majority_baseline" => baseline, "permutations" => PERMUTATIONS, "raw_permutation_p" => raw_perm_p, "raw_binomial_p" => raw_binom, "null" => Json::Array(perm.null.iter().map(|&v| Json::from(v)).collect()), "direction" => Json::Array(dir) };
-                    crate::results::append(&rec);
-                },
-                ProbeMsg::Failed,
-            )
-            .named(&tr("Training probes")),
-        );
-    }
-
-    fn pump(&mut self) {
-        let Some(s) = self.stream.as_mut() else { return };
-        let open = s.pump();
-        for m in std::mem::take(&mut s.items) {
-            match m {
-                ProbeMsg::Read(i, n) => self.read = (i, n),
-                ProbeMsg::Layer(l, f) => self.fits.push((l, f)),
-                ProbeMsg::Shuffled(i) => self.shuffled = i,
-                ProbeMsg::Permutation(p) => self.permutation = Some(p),
-                ProbeMsg::Failed(e) => self.error = Some(e),
-            }
-        }
-        if !open {
-            self.stream = None;
-        }
-    }
-
-    fn best(&self) -> Option<&(usize, probe_fit::Fit)> {
-        self.fits.iter().max_by(|a, b| a.1.held_out_accuracy.partial_cmp(&b.1.held_out_accuracy).unwrap_or(std::cmp::Ordering::Equal).then(b.0.cmp(&a.0)))
-    }
-
-    fn best_binomial_p(&self, f: &probe_fit::Fit) -> f64 {
-        let m = self.fits.len().max(self.layers).max(1) as f64;
-        (probe_fit::binomial_p_with_baseline(f.correct, f.total, self.baseline) * m).min(1.0)
-    }
-}
-
 /// A p-value as people write it: three decimals, or "< 0.001".
 pub fn p_value(p: f64) -> String {
     if p < 0.001 { "< 0.001".into() } else { format!("{p:.3}") }
-}
-
-fn layer_name(l: usize) -> String {
-    if l == 0 {
-        tr("embeddings")
-    } else {
-        trf("layer {}", &[&(l - 1)])
-    }
-}
-
-impl View for Probes {
-    fn scene(&self, _ctx: &Ctx) -> Option<crate::xr::scene::Scene> {
-        crate::recordings::view_scene(self.name())
-    }
-    fn name(&self) -> &'static str {
-        mark("Probes")
-    }
-    fn group(&self) -> &'static str {
-        mark("Look inside")
-    }
-    fn hint(&self) -> &'static str {
-        mark("Train a linear probe at every layer: where can a property be read from the hidden states?")
-    }
-    fn busy(&self) -> bool {
-        self.stream.is_some() || self.start_next
-    }
-    fn reset(&mut self) {
-        self.stream = None;
-        self.fits.clear();
-        self.error = None;
-    }
-    fn context(&self, _ctx: &Ctx) -> String {
-        let mut s = format!("Linear probes for \"{}\" ({} vs {} examples, 5-fold held-out accuracy, shuffled-label control).", self.name, lines(&self.yes).len(), lines(&self.no).len());
-        for (l, f) in &self.fits {
-            s += &format!(" {}: {:.0}% [{:.0}–{:.0}%], control {:.0}%.", layer_name(*l), f.held_out_accuracy * 100.0, f.low * 100.0, f.high * 100.0, f.control_accuracy * 100.0);
-        }
-        if let Some((l, f)) = self.best() {
-            s += &format!(" Best: {} at {:.1}%; Bonferroni-adjusted binomial p against majority baseline ({:.0}%): {}.", layer_name(*l), f.held_out_accuracy * 100.0, self.baseline * 100.0, p_value(self.best_binomial_p(f)));
-        }
-        if let Some(p) = &self.permutation {
-            s += &format!(" Permutation test at the best layer ({} label shuffles, Bonferroni-adjusted across {} layers): p = {}.", p.null.len(), self.fits.len().max(1), p_value(p.p));
-        }
-        s
-    }
-    fn data(&self, _ctx: &Ctx) -> Json {
-        obj! {
-            "property" => self.name.clone(), "running" => self.stream.is_some(), "error" => self.error.clone(),
-            "majority_baseline" => self.baseline,
-            "best_layer" => self.best().map(|b| Json::from(b.0 as i64)).unwrap_or(Json::Null),
-            "binomial_p" => self.best().map(|b| Json::from(self.best_binomial_p(&b.1))).unwrap_or(Json::Null),
-            "permutation" => self.permutation.as_ref().map(|p| obj! { "p" => p.p, "shuffles" => p.null.len(), "observed" => p.observed, "null" => Json::Array(p.null.iter().map(|&v| Json::from(v)).collect()) }).unwrap_or(Json::Null),
-            "layers" => Json::Array(self.fits.iter().map(|(l, f)| obj! { "layer" => *l as i64, "name" => layer_name(*l), "held_out_accuracy" => f.held_out_accuracy, "correct" => f.correct, "total" => f.total, "interval_95" => Json::Array(vec![Json::from(f.low), Json::from(f.high)]), "train_accuracy" => f.train_accuracy, "control_accuracy" => f.control_accuracy }).collect()),
-        }
-    }
-    fn actions(&self) -> Vec<ActionSpec> {
-        use super::ActionSpec as A;
-        vec![A::new("train", mark("Train probes"), "Read the last token's hidden state at every layer for each example, then fit an L2 logistic-regression probe per layer (λ = 1, standardised features) and score it by 5-fold held-out accuracy with a 95% Wilson interval and a shuffled-label control. Default: 16 positive vs 16 negative sentences (sentiment). Then a permutation test at the best layer (99 label shuffles, p = (1 + shuffles at least as accurate) / 100) and an exact binomial test against guessing. The best layer goes to the results history (kind probe), with both p-values.")
-            .str("property", "Name of the property (shown and stored).")
-            .str("yes", "Examples with the property, one per line.")
-            .str("no", "Examples without it, one per line.")
-            .long()]
-    }
-    fn act(&mut self, _ctx: &mut Ctx, action: &str, args: &Json) -> Option<String> {
-        if action != "train" {
-            return None;
-        }
-        let s = |k: &str| args.get(k).and_then(Json::as_str).map(String::from);
-        if let Some(v) = s("property") {
-            self.name = v;
-        }
-        if let Some(v) = s("yes") {
-            self.yes = v;
-        }
-        if let Some(v) = s("no") {
-            self.no = v;
-        }
-        self.start_next = true;
-        Some(format!("training probes for {} on {} + {} examples", self.name, lines(&self.yes).len(), lines(&self.no).len()))
-    }
-
-    fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
-        self.pump();
-        let t = ui.theme.clone();
-        let body = super::header(ui, r, &tr("Probes"), &tr("A probe is a simple classifier trained on the hidden states. If one at a layer can tell your two sets apart on examples it never saw, the information is there in a linearly readable form — though the model may not use it. The grey line is the control: the same probe trained on shuffled labels."));
-        let Some(engine) = super::need_engine(ui, ctx, body) else { return };
-        if std::env::var("MODELDIVE_AUTOSTART").is_ok_and(|v| v == "1") && self.fits.is_empty() && self.stream.is_none() && self.error.is_none() {
-            self.start_next = true;
-        }
-        let running = self.stream.is_some();
-        if running {
-            ui.state.animating = true;
-        }
-        let mut y = body.y;
-        ui.label(ui.at(body, 0.0, 90.0, y + 7.0, 18.0), &tr("Property"), 12.0, Font::Medium, t.ink2);
-        crate::components::act::text_field(ui, "train", id("probe-name"), ui.at(body, 90.0, (body.w - 90.0).min(320.0), y, 30.0), &mut self.name, &tr("What the examples share"));
-        y += 40.0;
-        let half = (body.w - 12.0) / 2.0;
-        ui.label(ui.at(body, 0.0, half, y, 16.0), &trf("With it ({})", &[&lines(&self.yes).len()]), 11.5, Font::Medium, t.ink2);
-        ui.label(ui.at(body, half + 12.0, half, y, 16.0), &trf("Without it ({})", &[&lines(&self.no).len()]), 11.5, Font::Medium, t.ink2);
-        y += 20.0;
-        crate::components::act::text_area(ui, "train", id("probe-yes"), ui.at(body, 0.0, half, y, 92.0), &mut self.yes, &tr("One example per line"));
-        crate::components::act::text_area(ui, "train", id("probe-no"), ui.at(body, half + 12.0, half, y, 92.0), &mut self.no, &tr("One example per line"));
-        y += 102.0;
-        let label = tr("Train probes");
-        let bw = super::button_width(ui, &label, 120.0);
-        let asked = std::mem::take(&mut self.start_next);
-        if (crate::components::act::button_enabled(ui, "train", ui.at(body, 0.0, bw, y, 32.0), &label, ButtonKind::Primary, !running) || asked) && !running {
-            self.start(engine.clone(), model_name(ctx));
-        }
-        if let Some(s) = &self.stream {
-            let (k, msg) = s.progress.get();
-            ui.label(ui.at(body, bw + 12.0, (body.w - bw - 12.0).max(100.0), y + 6.0, 18.0), &msg, 12.0, Font::Regular, t.ink2);
-            ui.progress(ui.at(body, bw + 12.0, (body.w - bw - 12.0).max(100.0), y + 27.0, 4.0), k);
-        }
-        y += 44.0;
-        if let Some(e) = &self.error {
-            super::error(ui, ui.at(body, 0.0, body.w, y, 80.0), e);
-            return;
-        }
-        if self.fits.is_empty() {
-            if running {
-                super::working(ui, ui.at(body, 0.0, body.w, y, 120.0), &trf("Reading hidden states: {} of {}", &[&self.read.0, &self.read.1]), 0.0);
-            }
-            return;
-        }
-        let tiles = Rect::new(body.x, y, body.w, 64.0).columns(5, 10.0);
-        if let Some((l, f)) = self.best().cloned() {
-            stat(ui, tiles[0], &tr("Best layer"), &layer_name(l));
-            stat(ui, tiles[1], &tr("Held-out accuracy"), &format!("{:.1}%", f.held_out_accuracy * 100.0));
-            stat(ui, tiles[2], &tr("95% interval"), &format!("{:.0}–{:.0}%", f.low * 100.0, f.high * 100.0));
-            stat(ui, tiles[3], &tr("Control (shuffled labels)"), &format!("{:.1}%", f.control_accuracy * 100.0));
-            let perm = match &self.permutation {
-                Some(p) => format!("p = {}", p_value(p.p)),
-                None if self.shuffled > 0 => format!("{} / {}", self.shuffled, PERMUTATIONS),
-                None => "—".into(),
-            };
-            stat(ui, tiles[4], &tr("Permutation test"), &perm);
-            ui.tooltip(tiles[4], trf("How often {} shuffles of the labels did at least as well (Bonferroni-adjusted across layers). Exact binomial test against majority baseline: p = {}.", &[&PERMUTATIONS, &p_value(self.best_binomial_p(&f))]));
-        }
-        y += 76.0;
-        let chart_r = Rect::new(body.x, y, body.w, (body.bottom() - y - 30.0).clamp(160.0, 340.0));
-        let inner = ui.panel(chart_r, &tr("Held-out accuracy by layer"));
-        let n = self.layers.max(self.fits.len());
-        let mut acc = vec![f32::NAN; n];
-        let mut lo = vec![f32::NAN; n];
-        let mut hi = vec![f32::NAN; n];
-        let mut ctl = vec![f32::NAN; n];
-        for (l, f) in &self.fits {
-            if *l < n {
-                acc[*l] = (f.held_out_accuracy * 100.0) as f32;
-                lo[*l] = (f.low * 100.0) as f32;
-                hi[*l] = (f.high * 100.0) as f32;
-                ctl[*l] = (f.control_accuracy * 100.0) as f32;
-            }
-        }
-        // Fixed 0–100 scale: a hidden series pins the range.
-        let mut pin = vec![f32::NAN; n];
-        if n >= 2 {
-            pin[0] = 0.0;
-            pin[n - 1] = 100.0;
-        }
-        let series = [
-            Series { name: &tr("95% interval, low"), values: &lo, color: t.series.with_alpha(0.35) },
-            Series { name: &tr("95% interval, high"), values: &hi, color: t.series.with_alpha(0.35) },
-            Series { name: &tr("control"), values: &ctl, color: t.muted },
-            Series { name: &tr("held-out accuracy"), values: &acc, color: t.series_strong },
-            Series { name: "", values: &pin, color: Color::rgba(0, 0, 0, 0.0) },
-        ];
-        self.hover = charts::line_chart(ui, inner, &series, &|i| layer_name(i));
-        let note = match self.hover.and_then(|h| self.fits.iter().find(|(l, _)| *l == h)) {
-            Some((l, f)) => trf("{}: {} of {} held-out examples right ({}%), train {}%, control {}%", &[&layer_name(*l), &f.correct, &f.total, &format!("{:.1}", f.held_out_accuracy * 100.0), &format!("{:.0}", f.train_accuracy * 100.0), &format!("{:.0}", f.control_accuracy * 100.0)]),
-            None => tr("5-fold cross-validation: every example is scored by a probe trained without it. Point at a layer for its numbers."),
-        };
-        ui.label(ui.at(body, 0.0, body.w, chart_r.bottom() + 8.0, 18.0), &note, 11.5, Font::Regular, t.muted);
-    }
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -1210,8 +999,81 @@ fn readme_text(path: &Path) -> Option<String> {
     ["README.md", "readme.md", "README.MD"].iter().find_map(|n| std::fs::read_to_string(root.join(n)).ok())
 }
 
+/// Facts measured on request: the weights are read once, and a language model is given a page to
+/// read, the same page shuffled, one passage in twelve languages and something to write.
+fn check(source: &dyn modeldive_core::Source, engine: Option<&Engine>, p: &crate::jobs::Progress) -> Result<Vec<Line>, String> {
+    let mut out = Vec::new();
+    let mut add = |label: &str, value: String, how: &str| out.push(Line { label: label.into(), value, source: Source::Measured, from: how.into() });
+    let h = crate::jobs::with_analysis(p, |progress| modeldive_analysis::scan::health(source, false, progress).map_err(|e| e.to_string()))?;
+    let list = |k: &str| h.get(k).and_then(Json::as_array).map_or(0, <[Json]>::len);
+    let broken = h.get("tensors").and_then(Json::as_array).unwrap_or(&[]).iter().filter(|t| util::f(t, "nan") + util::f(t, "inf") > 0.0).count();
+    add(mark("Weights checked"), if broken > 0 { trf("{} tensors, {} with broken numbers", &[&list("tensors"), &broken]) } else { trf("{} tensors, none broken, {} notes", &[&list("tensors"), &list("issues")]) }, "every tensor read once");
+    let Some(e) = engine else { return Ok(out) };
+    p.set(0.0, tr("Reading a page of ordinary English"));
+    let text = super::perplexity::ORDINARY;
+    let bits = |t: &str| super::perplexity_read::quick_bits(e, t);
+    let letters = text.chars().count() as f64;
+    let (plain, mixed) = (bits(text)? / letters, bits(&shuffled_words(text))? / letters);
+    add(mark("Reading English"), trf("{} bits per character ({} with the words shuffled, {} from letter counts alone)", &[&format!("{plain:.2}"), &format!("{mixed:.2}"), &format!("{:.2}", modeldive_engine::measure2::letters_alone(text))]), "a page written for ModelDive");
+    let mut tongues: Vec<(&str, f64)> = Vec::new();
+    for (i, (name, t)) in super::perplexity::LANGUAGES.iter().enumerate() {
+        if p.cancelled() {
+            return Err(tr("Stopped."));
+        }
+        p.set(0.2 + 0.5 * i as f32 / 12.0, *name);
+        // A tokenizer that cannot write the language gives the text back changed.
+        let back = e.tokenizer.decode(&e.tokenizer.encode(t), true);
+        if back.trim() == t.trim() {
+            tongues.push((name, bits(t)?));
+        }
+    }
+    tongues.sort_by(|a, b| a.1.total_cmp(&b.1));
+    let best = tongues.first().map_or(0.0, |t| t.1);
+    let near: Vec<&str> = tongues.iter().filter(|t| t.1 <= best * 1.5).map(|t| t.0).collect();
+    add(mark("Languages it reads best"), if near.is_empty() { tr("none of the twelve tried can be written with its vocabulary") } else { near.join(", ") }, "one passage in twelve languages, within 1.5 times the bits of the best");
+    p.set(0.75, tr("Writing to measure the speed"));
+    let ids = e.tokenizer.with_start(e.tokenizer.encode("The road runs along the river"));
+    let t0 = std::time::Instant::now();
+    let mut first = None;
+    let wrote = memo::continue_greedy(&e.model, &ids, 48, &[], &mut |_| {
+        first.get_or_insert_with(|| t0.elapsed().as_secs_f64());
+        !p.cancelled()
+    })
+    .map_err(|x| x.to_string())?;
+    let after = t0.elapsed().as_secs_f64() - first.unwrap_or(0.0);
+    if wrote.len() > 1 && after > 0.0 {
+        add(mark("Writing speed"), trf("{} tokens per second, {} s to the first", &[&format!("{:.1}", (wrote.len() - 1) as f64 / after), &format!("{:.2}", first.unwrap_or(0.0))]), "48 tokens written on this computer");
+    }
+    let distinct: std::collections::HashSet<&u32> = wrote.iter().collect();
+    if !wrote.is_empty() {
+        add(mark("Repeats itself"), trf("{} different tokens among {} written without randomness", &[&distinct.len(), &wrote.len()]), "the same 48 tokens");
+    }
+    Ok(out)
+}
+
+/// The page that would fill or check a line of the card.
+fn filled_by(l: &Line) -> Option<&'static str> {
+    if l.source == Source::Measured || l.source == Source::File {
+        return None;
+    }
+    match l.label.as_str() {
+        "Evaluations" | "Evaluation" => Some("Benchmark"),
+        "Licence" | "Warning" | "Model card (README.md)" => Some("Trust"),
+        "Base model" => Some("Fingerprint"),
+        "Limitations and bias" => Some("Red-team bench"),
+        "Speed on this computer" | "Energy per million tokens" => Some("Cost & carbon"),
+        "Training datasets" | "Training data" => Some("Memorisation & privacy"),
+        x if BENCHMARKS.contains(&x) => Some("Benchmark"),
+        _ => None,
+    }
+}
+
 #[derive(Default)]
 pub struct ModelCard {
+    checked: Option<crate::jobs::Job<Vec<Line>>>,
+    check_next: bool,
+    /// Which lines are shown: all, or one kind of source.
+    only: Option<Source>,
     card: Option<Card>,
     /// The model path the card was made for, and when the results were last read.
     made_for: String,
@@ -1237,6 +1099,11 @@ impl ModelCard {
         let prov = crate::trust::provenance::card(&m.path, &m.source.metadata(), &m.source.config(), &m.source.format());
         let results: Vec<crate::results::Record> = crate::results::load("").into_iter().filter(|r| r.model == name).collect();
         self.card = Some(build_card_for_source(Some(m.source.as_ref()), &m.summary, &prov, readme_text(&m.path).as_deref(), &results, modeldive_ui::sys::machine().bandwidth));
+        if let Some(lines) = self.checked.as_ref().and_then(|j| j.result.as_ref()).and_then(|r| r.as_ref().ok()) {
+            if let Some(c) = &mut self.card {
+                c.sections.insert(2, (mark("Checked just now").into(), lines.clone()));
+            }
+        }
         self.made_for = path;
         self.made_at = now;
     }
@@ -1274,7 +1141,11 @@ impl View for ModelCard {
     fn applies(&self, _kind: crate::ModelKind) -> bool {
         true
     }
+    fn busy(&self) -> bool {
+        self.check_next || self.checked.as_ref().is_some_and(|j| j.result.is_none())
+    }
     fn reset(&mut self) {
+        self.checked = None;
         self.card = None;
         self.made_for.clear();
         self.made_at = 0.0;
@@ -1286,6 +1157,9 @@ impl View for ModelCard {
     fn data(&self, _ctx: &Ctx) -> Json {
         let mut j = self.card.as_ref().map(Card::to_json).unwrap_or(Json::Null);
         if let Some(c) = &self.card {
+            let n = c.counts();
+            j.insert("counts", obj! { "measured" => n[0], "from_files" => n[1], "claimed" => n[2], "missing" => n[3] });
+            j.insert("gaps", Json::Array(c.sections.iter().flat_map(|(_, l)| l).filter(|l| filled_by(l).is_some()).map(|l| obj! { "label" => l.label.clone(), "state" => l.source.key(), "page_that_fills_it" => filled_by(l) }).collect()));
             j.insert("markdown", c.markdown(&crate::trust::today()));
             j.insert("saved", self.saved.clone());
         }
@@ -1295,6 +1169,9 @@ impl View for ModelCard {
         use super::ActionSpec as A;
         vec![
             A::new("make", mark("Make the model card"), "Build the honest model card for the open model: identity and licence from its files, size measured from the weights, every result ModelDive has recorded for it, the README's benchmark claims set against measurements, the sections a card should have and does not, and a running-cost estimate. Every line is marked measured / from the files / claimed / missing.").read_only(),
+            A::new("check", mark("Check the model now"), "Measure what the card can be sure of: read every weight for broken numbers and, for a language model, how well it reads ordinary English (against shuffled words and letter counts), which of twelve languages it reads best, how fast it writes here and whether it repeats itself. The lines join the card as measured.").long(),
+            A::new("only", mark("Show one kind of line"), "Show only the lines that were measured, come from the files, are only claimed, or are missing.").choice("source", "Which lines.", &["all", "measured", "from_files", "claimed", "missing"]).req(),
+            A::new("open", mark("Open the page that fills a gap"), "Open the page that would measure or check a claimed or missing line of the card.").str("label", "The line, as the card names it.").req(),
             A::new("save", mark("Save the model card"), "Write the card as Markdown.").path("path", "Where to write the .md file.").req(),
         ]
     }
@@ -1303,6 +1180,26 @@ impl View for ModelCard {
         self.refresh(ctx);
         match action {
             "make" => Some(self.context(ctx)),
+            "check" => {
+                self.check_next = true;
+                Some("checking the model".into())
+            }
+            "only" => {
+                let k = args.get("source").and_then(Json::as_str)?;
+                self.only = [Source::Measured, Source::File, Source::Claimed, Source::Missing].into_iter().find(|s| s.key() == k);
+                Some(format!("showing {k}"))
+            }
+            "open" => {
+                let k = args.get("label").and_then(Json::as_str)?;
+                let page = self.card.as_ref()?.sections.iter().flat_map(|(_, l)| l).filter(|l| l.label.eq_ignore_ascii_case(k)).find_map(filled_by);
+                Some(match page {
+                    Some(v) => {
+                        ctx.open_in(v, crate::workspace::Target::new());
+                        format!("opening {v}")
+                    }
+                    None => "no page fills that line".into(),
+                })
+            }
             "save" => {
                 let p = args.get("path").and_then(Json::as_str)?.to_string();
                 Some(self.write(&p))
@@ -1314,20 +1211,79 @@ impl View for ModelCard {
     fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
         self.refresh(ctx);
         let t = ui.theme.clone();
-        let r = super::header(ui, r, &tr("Model card"), &tr("A model card that says how it knows each thing. Green is measured here, blue is read from the model's files, amber is only claimed, red is missing. It updates as you run benchmarks and probes in other views."));
+        let r = super::header(ui, r, &tr("Model card"), &tr("A model card that says how it knows each thing: measured here, read from the files, only claimed, or missing. What you measure on other pages joins it."));
         let Some(card) = self.card.clone() else {
             super::empty(ui, r, &tr("No model open"), &tr("Open a model to make its card."));
             return;
         };
         let mut y = r.y;
         let c = card.counts();
-        let tiles = Rect::new(r.x, y, r.w, 64.0).columns(4, 10.0);
-        stat(ui, tiles[0], &tr("Measured"), &c[0].to_string());
-        stat(ui, tiles[1], &tr("From the files"), &c[1].to_string());
-        stat(ui, tiles[2], &tr("Claimed, not checked"), &c[2].to_string());
-        stat(ui, tiles[3], &tr("Missing"), &c[3].to_string());
+        // The four kinds of line: how many, and a click shows only those.
+        let mut tiles = Rect::new(r.x, y, r.w, 64.0).columns(4, 10.0);
+        if ui.state.rtl {
+            tiles.reverse();
+        }
+        for (k, (kind, label)) in [(Source::Measured, tr("Measured")), (Source::File, tr("From the files")), (Source::Claimed, tr("Only claimed")), (Source::Missing, tr("Missing"))].into_iter().enumerate() {
+            stat(ui, tiles[k], &label, &crate::lang::digits(&c[k].to_string()));
+            let on = self.only == Some(kind);
+            if on || ui.hover(tiles[k]) {
+                ui.canvas.stroke_round_rect(tiles[k], 10.0, 1.5, source_color(&t, kind));
+                ui.set_cursor(modeldive_ui::Cursor::Hand);
+            }
+            modeldive_ui::audit::bind("only");
+            if ui.clicked(tiles[k]) {
+                self.only = (!on).then_some(kind);
+            }
+        }
         y += 76.0;
-        let fw = (r.w - 140.0).clamp(160.0, 460.0);
+        // Measure now.
+        let running = self.checked.as_ref().is_some_and(|j| j.result.is_none());
+        let label = if running { tr("Stop") } else { tr("Check it now") };
+        let cw = super::button_width(ui, &label, 110.0);
+        if crate::components::act::button(ui, "check", ui.at(r, 0.0, cw, y, 30.0), &label, if running { ButtonKind::Normal } else { ButtonKind::Primary }) {
+            match self.checked.as_ref().filter(|_| running) {
+                Some(j) => j.progress.cancel(),
+                None => self.check_next = true,
+            }
+        }
+        if self.check_next && !running {
+            let text = ctx.model.as_ref().is_some_and(|m| m.kind == crate::ModelKind::TextGeneration);
+            let ready = if text {
+                match super::need_engine(ui, ctx, Rect::new(r.x, y + 42.0, r.w, (r.bottom() - y - 42.0).max(60.0))) {
+                    Some(e) => Some(e),
+                    None => return,
+                }
+            } else {
+                None
+            };
+            self.check_next = false;
+            if let Some(m) = ctx.model.as_ref() {
+                let source = m.source.clone();
+                self.checked = Some(crate::jobs::Job::spawn_model(move |p| check(source.as_ref(), ready.as_deref(), p)).named(&tr("Checking the model")));
+            }
+        }
+        let mut state = None;
+        if let Some(j) = self.checked.as_mut() {
+            match j.done() {
+                None => state = Some(j.progress.get()),
+                Some(Ok(_)) if !card.sections.iter().any(|(n, _)| n == "Checked just now") => self.made_at = -10.0,
+                Some(Err(e)) => state = Some((0.0, e.clone())),
+                _ => {}
+            }
+        }
+        let left = cw + 10.0;
+        if let Some((k, m)) = state {
+            let w = (r.w - left).max(60.0);
+            ui.label(ui.at(r, left, w, y + 3.0, 18.0), &m, 12.0, Font::Regular, t.ink2);
+            if running {
+                ui.progress(ui.at(r, left, w, y + 24.0, 4.0), k);
+            }
+            y += 42.0;
+            self.lines(ui, ctx, Rect::new(r.x, y, r.w, (r.bottom() - y).max(40.0)), &card);
+            return;
+        }
+        let sw = super::button_width(ui, &tr("Save Markdown"), 110.0);
+        let fw = (r.w - left - sw - 10.0).clamp(100.0, 460.0);
         if self.save.is_empty() {
             let stem = card.title.replace(['/', '\\', ' ', ':'], "_");
             let base = std::env::var_os("HOME")
@@ -1336,35 +1292,65 @@ impl View for ModelCard {
                 .unwrap_or_else(|| std::path::PathBuf::from("."));
             self.save = base.join(format!("{stem}-card.md")).display().to_string();
         }
-        crate::components::act::text_field(ui, "save", id("card-save"), ui.at(r, 0.0, fw, y, 30.0), &mut self.save, &tr("Save as… (path ending in .md)"));
-        if crate::components::act::button_enabled(ui, "save", ui.at(r, fw + 10.0, 120.0, y, 30.0), &tr("Save Markdown"), ButtonKind::Normal, !self.save.trim().is_empty()) {
+        crate::components::act::text_field(ui, "save", id("card-save"), ui.at(r, left, fw, y, 30.0), &mut self.save, &tr("Save as… (path ending in .md)"));
+        if crate::components::act::button_enabled(ui, "save", ui.at(r, left + fw + 10.0, sw, y, 30.0), &tr("Save Markdown"), ButtonKind::Normal, !self.save.trim().is_empty()) {
             let p = self.save.trim().to_string();
             let msg = self.write(&p);
             ctx.notify(modeldive_ui::NoticeKind::Info, msg);
         }
         y += 42.0;
-        let area = Rect::new(r.x, y, r.w, (r.bottom() - y).max(40.0));
+        self.lines(ui, ctx, Rect::new(r.x, y, r.w, (r.bottom() - y).max(40.0)), &card);
+    }
+}
+
+impl ModelCard {
+    fn lines(&mut self, ui: &mut Ui, ctx: &mut Ctx, area: Rect, card: &Card) {
+        let t = ui.theme.clone();
+        let only = self.only;
         ui.scroll(id("card-scroll"), area, |ui, a| {
             let mut y = a.y;
-            let label_w = (a.w * 0.28).clamp(140.0, 260.0);
-            let src_w = 170.0;
+            let narrow = a.w < 620.0;
+            let label_w = (a.w * 0.28).clamp(110.0, 260.0);
+            let src_w = if narrow { 128.0 } else { 170.0 };
+            let open = tr("Fill it");
+            let ow = ui.button_width(&open);
+            let mut shown = 0;
             for (name, lines) in &card.sections {
+                let lines: Vec<&Line> = lines.iter().filter(|l| only.is_none_or(|o| l.source == o)).collect();
+                if lines.is_empty() {
+                    continue;
+                }
+                shown += lines.len();
                 ui.label(ui.at(a, 0.0, a.w, y, 22.0), &tr_dyn_section(name), 15.0, Font::Bold, t.ink);
                 y += 28.0;
                 for l in lines {
-                    let value_w = (a.w - label_w - src_w - 20.0).max(80.0);
-                    let shown = if l.value.is_empty() { "—".to_string() } else { l.value.clone() };
-                    let h = ui.paragraph(ui.at(a, label_w + 10.0, value_w, y + 4.0, 18.0), &tr_dyn_section(&shown), 12.5, Font::Regular, t.ink).max(18.0);
-                    ui.label(ui.at(a, 0.0, label_w, y + 4.0, 18.0), &tr_dyn_section(&l.label), 12.5, Font::Medium, t.ink2);
-                    let bx = ui.at(a, a.w - src_w, src_w, y, 20.0).x;
-                    ui.badge(bx, y + 2.0, &tr(l.source.word()), source_color(&t, l.source));
+                    let page = filled_by(l);
+                    let extra = if page.is_some() && !narrow { ow + 8.0 } else { 0.0 };
+                    let value_w = (a.w - label_w - src_w - extra - 20.0).max(80.0);
+                    let value = if l.value.is_empty() { tr("not known") } else { tr_dyn_section(&l.value) };
+                    let h = ui.paragraph(ui.at(a, label_w + 10.0, value_w, y + 4.0, 18.0), &value, 12.5, Font::Regular, if l.value.is_empty() { t.muted } else { t.ink }).max(18.0);
+                    let lh = ui.paragraph(ui.at(a, 0.0, label_w, y + 4.0, 18.0), &tr_dyn_section(&l.label), 12.5, Font::Medium, t.ink2).max(18.0);
+                    let word = tr(l.source.word());
+                    let bw = ui.text_width(&word, 11.5, Font::Medium) + 18.0;
+                    ui.badge(ui.at(a, a.w - src_w, bw, y, 20.0).x, y + 2.0, &word, source_color(&t, l.source));
                     if !l.from.is_empty() {
                         ui.tooltip(ui.at(a, a.w - src_w, src_w, y, 22.0), l.from.clone());
                     }
-                    y += h + 10.0;
+                    if let Some(v) = page.filter(|_| extra > 0.0) {
+                        let at = ui.at(a, a.w - src_w - extra, ow, y + 1.0, 22.0);
+                        if crate::components::act::button(ui, "open", at, &open, ButtonKind::Ghost) {
+                            ctx.open_in(v, crate::workspace::Target::new());
+                        }
+                        ui.tooltip(at, crate::lang::tr_dyn(v));
+                    }
+                    y += h.max(lh) + 10.0;
                     ui.canvas.fill_rect(ui.at(a, 0.0, a.w, y - 5.0, 1.0), t.grid);
                 }
                 y += 14.0;
+            }
+            if shown == 0 {
+                ui.label(Rect::new(a.x, y, a.w, 24.0), &tr("No line of this kind."), 12.5, Font::Regular, t.muted);
+                y += 30.0;
             }
             y - a.y + 20.0
         });
@@ -1403,6 +1389,29 @@ mod tests {
         assert!(md.contains("| Training datasets | c4 | claimed, not checked (README.md) |"), "{md}");
         let c = card.counts();
         assert!(c[0] >= 4 && c[3] >= 2, "{c:?}");
+    }
+
+    #[test]
+    fn gaps_name_a_page_that_exists() {
+        for l in ["Evaluations", "Licence", "Base model", "Limitations and bias", "Speed on this computer", "Training datasets", "MMLU"] {
+            let line = Line { label: l.into(), value: String::new(), source: Source::Missing, from: String::new() };
+            let page = filled_by(&line).unwrap();
+            assert!(crate::views::meta().iter().any(|m| m.name == page), "{page}");
+        }
+    }
+
+    #[test]
+    fn a_check_measures_what_a_plain_run_says() {
+        let e = crate::views::creative5::depth_parts::tiny_engine();
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/tiny_lm");
+        let source = modeldive_core::open(&path).unwrap();
+        let lines = check(source.as_ref(), Some(&e), &crate::jobs::Progress::default()).unwrap();
+        let of = |k: &str| lines.iter().find(|l| l.label == k).unwrap_or_else(|| panic!("{k} missing"));
+        assert!(of("Weights checked").value.contains(&source.tensors().len().to_string()));
+        let ids = e.tokenizer.with_start(e.tokenizer.encode(super::super::perplexity::ORDINARY));
+        let nats: f64 = memo::token_nll(&e.model, &ids).unwrap().iter().map(|l| f64::from(*l)).sum();
+        let bits = nats / std::f64::consts::LN_2 / super::super::perplexity::ORDINARY.chars().count() as f64;
+        assert!(of("Reading English").value.starts_with(&format!("{bits:.2}")), "{bits} {}", of("Reading English").value);
     }
 
     #[test]

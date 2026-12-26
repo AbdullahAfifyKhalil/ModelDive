@@ -13,6 +13,7 @@ use crate::lang::trf;
 
 /// The encoder suites and where their rows come from (dataset, config, split).
 pub const SUITES: &[(&str, &str, &str, &str)] = &[
+    ("Practice quiz", "", "", ""),
     ("STS-B", "sentence-transformers/stsb", "default", "test"),
     ("SST-2", "nyu-mll/glue", "sst2", "validation"),
     ("MRPC", "nyu-mll/glue", "mrpc", "validation"),
@@ -82,6 +83,30 @@ pub fn run(enc: &Arc<Encoder>, suite: &str, n: usize, p: &Progress, each: &dyn F
     let embed = |t: &str| enc.embed(t).map_err(|e| e.to_string());
     let mut samples = Vec::new();
     match suite {
+        "Practice quiz" => {
+            // The answer nearest in meaning to the question is taken as the model's answer.
+            let items = crate::bench::practice_quiz()?;
+            let items = &items[..items.len().min(n.max(5))];
+            for (i, q) in items.iter().enumerate() {
+                if p.cancelled() {
+                    return Err("stopped".into());
+                }
+                p.set(i as f32 / items.len() as f32, trf("Question {} of {}", &[&(i + 1), &items.len()]));
+                let e = embed(&q.question)?;
+                let mut near = Vec::new();
+                for c in &q.choices {
+                    near.push(cosine(&e, &embed(c.continuation.trim())?));
+                }
+                let best = modeldive_engine::inspect::argmax(&near) as usize;
+                let word = |k: usize| q.choices[k].continuation.trim().to_string();
+                let s = Sample { prompt: q.question.clone(), expected: word(q.gold), got: word(best), correct: best == q.gold, score: f64::from(near[best]) };
+                each(&s);
+                samples.push(s);
+            }
+            let a = samples.iter().filter(|s| s.correct).count() as f64 / samples.len().max(1) as f64;
+            let config = format!("n={} nearest answer", samples.len());
+            Ok(finish(suite, enc, vec![Metric::new("accuracy", a * 100.0, Some((a * (1.0 - a) / samples.len().max(1) as f64).sqrt() * 100.0), "%"), Metric::new("chance", crate::bench::chance_of(items), None, "%")], samples, started, config))
+        }
         "speed" => {
             let sentences = ["The quick brown fox jumps over the lazy dog.", "A man is playing a guitar on the stage tonight.", "Encoder models read the whole sentence in both directions at once."];
             let (mut count, mut tokens) = (0usize, 0usize);

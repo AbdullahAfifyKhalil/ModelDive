@@ -202,7 +202,56 @@ fn n(j: &Json, k: &str) -> f64 {
     j.get(k).and_then(Json::as_f64).unwrap_or(f64::NAN)
 }
 
+/// Requests to start from, each with the page that does its main step without the assistant.
+const EXAMPLES: &[(&str, &str, &str)] = &[
+    (mark("Make a copy that takes less memory: quantise it to 4 bits, and check how much its answers changed."), mark("The usual reason to operate: a model that is too big for this computer."), "Convert"),
+    (mark("Keep only the first half of the layers, and check how much the answers changed."), mark("A shorter model is faster. How much it loses says how much the late layers did."), "Franken-model"),
+    (mark("Find the layers that matter least and make a copy without them."), mark("Each layer is left out in turn, and the loss is measured."), "What-if lab"),
+    (mark("Merge my LoRA adapter into this model and save one file."), mark("After fine-tuning, the small file of changes is added to the weights for good."), "Convert"),
+    (mark("Set one tensor to zero in a copy, and check what that breaks."), mark("The cleanest way to see what a part is for."), "Edit"),
+];
+
 impl Surgery {
+    fn examples(&mut self, ui: &mut Ui, ctx: &mut Ctx, area: Rect) {
+        let t = ui.theme.clone();
+        let (mut request, mut open) = (None, None);
+        ui.scroll(id("surgery-examples"), area, |ui, a| {
+            let mut y = a.y;
+            ui.label(Rect::new(a.x, y, a.w, 20.0), &tr("What can be asked"), 14.0, Font::Bold, t.ink);
+            y += 24.0;
+            y += ui.paragraph(Rect::new(a.x, y, a.w.min(760.0), 40.0), &tr("Choose one to put it in the box above, or do its main step yourself on its page. The model you opened is never changed: every step writes a copy."), 12.5, Font::Regular, t.ink2) + 12.0;
+            for &(ask, why, view) in EXAMPLES {
+                let (ask, why) = (crate::lang::tr_dyn(ask), crate::lang::tr_dyn(why));
+                let label = trf("Open {}", &[&crate::lang::tr_dyn(crate::shell::sidebar::display_name(view))]);
+                let bw = ui.button_width(&label).max(120.0);
+                let tw = (a.w - bw - 44.0).max(120.0);
+                let (h1, h2) = (ui.paragraph_height(tw, &ask, 13.0, Font::Medium), ui.paragraph_height(tw, &why, 12.0, Font::Regular));
+                let row = Rect::new(a.x, y, a.w, h1 + h2 + 24.0);
+                let text = ui.at(row, 0.0, a.w - bw - 28.0, row.y, row.h);
+                let hov = ui.hover(text);
+                ui.canvas.fill_round_rect(row, 10.0, if hov { t.wash } else { t.surface });
+                if hov {
+                    ui.set_cursor(modeldive_ui::Cursor::Hand);
+                }
+                ui.paragraph(ui.at(row, 14.0, tw, y + 10.0, h1), &ask, 13.0, Font::Medium, t.ink);
+                ui.paragraph(ui.at(row, 14.0, tw, y + 13.0 + h1, h2), &why, 12.0, Font::Regular, t.muted);
+                if ui.clicked(text) | ui.a11y_control(modeldive_ui::a11y::Role::Button, text, &ask, false) {
+                    request = Some(ask.clone());
+                }
+                if ui.button(ui.at(row, a.w - bw - 14.0, bw, y + (row.h - 30.0) / 2.0, 30.0), &label, ButtonKind::Normal) {
+                    open = Some(view);
+                }
+                y += row.h + 8.0;
+            }
+            y - a.y
+        });
+        if let Some(r) = request {
+            self.request = r;
+        }
+        if let Some(v) = open {
+            ctx.open_in(v, crate::workspace::Target::new());
+        }
+    }
     fn pump(&mut self) {
         let seen = SEEN.lock().map(|mut g| std::mem::take(&mut *g)).unwrap_or_default();
         if !seen.is_empty() {
@@ -415,6 +464,12 @@ impl View for Surgery {
             y += 70.0;
         }
         // Before / after tiles.
+        if self.before.is_none() && self.error.is_none() {
+            if let Some(m) = &ctx.model {
+                self.before = Some(facts(&m.path).unwrap_or(Json::Null));
+            }
+        }
+        if !self.steps.is_empty() || self.job.is_some() || self.after.is_some() {
         let tiles = Rect::new(body.x, y, body.w, 64.0).columns(4, 10.0);
         let size = |j: &Option<Json>| j.as_ref().map(|j| format!("{} · {}", crate::util::bytes(n(j, "bytes")), trf("{} layers", &[&(n(j, "layers") as i64)]))).unwrap_or_else(|| "—".into());
         super::stat(ui, tiles[0], &tr("Before"), &size(&self.before));
@@ -423,6 +478,7 @@ impl View for Surgery {
         super::stat(ui, tiles[2], &tr("Parity"), &p.as_ref().and_then(|p| p.get("verdict").and_then(Json::as_str).map(tr_verdict)).unwrap_or_else(|| if checking { "…".into() } else { "—".into() }));
         super::stat(ui, tiles[3], &tr("KL · top-1"), &p.as_ref().filter(|p| p.get("error").is_none()).map(|p| crate::lang::number_digits(&format!("{:.4} · {:.0}%", n(p, "kld_mean"), 100.0 * n(p, "top1_agreement")))).unwrap_or_else(|| "—".into()));
         y += 76.0;
+        }
         if let Some(j) = &mut self.job {
             let (k, msg) = j.progress.get();
             ui.label(ui.at(body, 0.0, body.w, y, 18.0), &msg, 12.0, Font::Regular, t.ink2);
@@ -431,8 +487,10 @@ impl View for Surgery {
         }
         let area = Rect::new(body.x, y, body.w, (body.bottom() - y).max(40.0));
         if self.steps.is_empty() {
-            let msg = if self.asked { tr("The assistant is writing the plan. It appears here before anything changes.") } else { tr("Write a request and press Plan with the assistant. The plan appears here first; nothing changes until you allow each step.") };
-            return super::empty(ui, area, &tr("No plan yet"), &msg);
+            if self.asked {
+                return super::empty(ui, area, &tr("No plan yet"), &tr("The assistant is writing the plan. It appears here before anything changes."));
+            }
+            return self.examples(ui, ctx, area);
         }
         let steps = self.steps.clone();
         ui.scroll(id("surgery-steps"), area, |ui, a| {

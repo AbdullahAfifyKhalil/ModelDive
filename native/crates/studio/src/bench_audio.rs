@@ -24,15 +24,6 @@ const FALLBACK: [&str; 8] = [
     "The library closes early on public holidays.",
 ];
 
-pub fn suites() -> Vec<(&'static str, String, String, bool)> {
-    use crate::lang::mark;
-    vec![
-        (mark("SPEECH"), "LibriSpeech WER".into(), tr("Word and character error rate on LibriSpeech test-clean (openslr/librispeech_asr) through the datasets-server; a labelled fallback of system-voice sentences when offline."), true),
-        (mark("SOUND"), "Sound classes".into(), tr("Whether a sound classifier hears speech in speech clips (LibriSpeech, or the system-voice fallback): a sanity check, not a published score."), true),
-        (mark("SPEED"), "Audio speed".into(), tr("Real-time factor: seconds of compute per second of audio (lower is faster), on the same clips."), true),
-    ]
-}
-
 /// The runner for the open speech model.
 pub enum Model {
     Whisper(Arc<Whisper>),
@@ -110,8 +101,70 @@ fn clips(n: usize, p: &Progress) -> Result<(Vec<(Vec<f32>, String)>, bool, Strin
     Ok((out, false, tr("FALLBACK: bundled sentences spoken by the system voice (LibriSpeech could not be fetched); not comparable with published scores")))
 }
 
+/// The practice sentence in lengths of 1, 5 and 15 seconds: the work for a second of sound, and
+/// for a codec how much of the sound is left when it is turned to tokens and back.
+fn speed(m: &Model, p: &Progress, each: &dyn Fn(&Sample)) -> Result<(Vec<Metric>, Vec<Sample>, String), String> {
+    let path = crate::practice_data::example("sound").ok_or_else(|| tr("The practice sound could not be written."))?;
+    let clip = modeldive_engine::audio::load(std::path::Path::new(&path)).map_err(|e| e.to_string())?;
+    if clip.is_empty() {
+        return Err(tr("The practice sound could not be written."));
+    }
+    let rate = match m {
+        Model::Other(a) => match a.as_ref() {
+            AudioModel::Encodec(e) => e.sampling_rate,
+            AudioModel::Clap(c) => c.sample_rate,
+            _ => 16000,
+        },
+        Model::Whisper(_) => 16000,
+    };
+    let voice = modeldive_engine::audio::resample(&clip, 16000, rate);
+    let (mut compute, mut audio) = (0f64, 0f64);
+    let (mut kept, mut lost) = (0f64, 0f64);
+    let mut samples = Vec::new();
+    for (i, secs) in [1usize, 5, 15].into_iter().enumerate() {
+        if p.cancelled() {
+            return Err("stopped".into());
+        }
+        p.set(i as f32 / 3.0, trf("Listening to clip {} of {}", &[&(i + 1), &3]));
+        let wave: Vec<f32> = voice.iter().copied().cycle().take(secs * rate as usize).collect();
+        let t0 = std::time::Instant::now();
+        let fail = |e: modeldive_core::Error| e.to_string();
+        match m {
+            Model::Whisper(_) => drop(transcribe(m, &wave)?),
+            Model::Other(a) => match a.as_ref() {
+                AudioModel::Speech(s) => drop(s.forward(&wave, &[], |_, _| {}).map_err(fail)?),
+                AudioModel::Ast(s) => drop(s.forward(&wave, |_| {}).map_err(fail)?),
+                AudioModel::Clap(c) => drop(c.audio(&wave, |_, _| {}).map_err(fail)?),
+                AudioModel::Encodec(e) => {
+                    let both: Vec<f32> = wave.iter().flat_map(|v| std::iter::repeat_n(*v, e.channels.max(1))).collect();
+                    let code = e.encode(&both, None);
+                    let back = e.decode(&code.codes, code.scale);
+                    kept += both.iter().map(|v| f64::from(*v).powi(2)).sum::<f64>();
+                    lost += both.iter().zip(back.iter().chain(std::iter::repeat(&0.0))).map(|(a, b)| f64::from(a - b).powi(2)).sum::<f64>();
+                }
+                _ => return Err(tr("This test does not fit the open model.")),
+            },
+        }
+        let took = t0.elapsed().as_secs_f64();
+        compute += took;
+        audio += secs as f64;
+        let sample = Sample { prompt: format!("{secs} s"), expected: String::new(), got: format!("{took:.2} s"), correct: true, score: took / secs as f64 };
+        each(&sample);
+        samples.push(sample);
+    }
+    let mut metrics = vec![Metric::new("real-time factor", compute / audio, None, "×"), Metric::new("audio seconds per second", audio / compute.max(1e-9), None, "/s")];
+    if kept > 0.0 {
+        metrics.push(Metric::new("signal to noise after coding", 10.0 * (kept / lost.max(1e-12)).log10(), None, "dB"));
+    }
+    Ok((metrics, samples, format!("the practice sentence at 1, 5 and 15 s, {rate} Hz; threads={}", modeldive_engine::pool::size())))
+}
+
 pub fn run(m: &Model, suite: &str, n: usize, p: &Progress, each: &dyn Fn(&Sample)) -> Result<Run, String> {
     let started = std::time::Instant::now();
+    if suite == "Audio speed" {
+        let (metrics, samples, config) = speed(m, p, each)?;
+        return Ok(Run { suite: suite.into(), task: "speech".into(), model: String::new(), when: crate::bench::now_string(), config, metrics, samples, seconds: started.elapsed().as_secs_f64() });
+    }
     let (data, real, note) = clips(n.clamp(1, 200), p)?;
     let finish = |metrics, samples, config| Run { suite: suite.into(), task: "speech".into(), model: String::new(), when: crate::bench::now_string(), config, metrics, samples, seconds: started.elapsed().as_secs_f64() };
     let mut samples = Vec::new();
@@ -159,7 +212,6 @@ pub fn run(m: &Model, suite: &str, n: usize, p: &Progress, each: &dyn Fn(&Sample
     let rtf = Metric::new("real-time factor", compute / audio.max(1e-9), None, "×");
     let config = format!("{note}; {} clips, {:.1} s of audio{fake}; threads={}", samples.len(), audio, modeldive_engine::pool::size());
     match suite {
-        "Audio speed" => Ok(finish(vec![rtf, Metric::new("audio seconds per second", audio / compute.max(1e-9), None, "/s")], samples, config)),
         "Sound classes" => Ok(finish(vec![crate::bench_image::accuracy(right, samples.len()), rtf], samples, config)),
         _ => Ok(finish(vec![Metric::new("WER", 100.0 * we as f64 / wn.max(1) as f64, None, "%"), Metric::new("CER", 100.0 * ce as f64 / cn.max(1) as f64, None, "%"), rtf], samples, config)),
     }

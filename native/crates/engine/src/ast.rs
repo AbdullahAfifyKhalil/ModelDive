@@ -286,6 +286,10 @@ impl Ast {
         let (h, hd) = (self.heads, d / self.heads);
         let mut out = Output { input, audio_frames, tokens: n, ..Default::default() };
         for (i, l) in self.layers.iter().enumerate() {
+            crate::stop::check()?;
+            if crate::rely::skipped(i) {
+                continue;
+            }
             let mut y = x.clone();
             l.norm1.apply(&mut y, d);
             let (q, k, v) = (l.q.forward(&y, n), l.k.forward(&y, n), l.v.forward(&y, n));

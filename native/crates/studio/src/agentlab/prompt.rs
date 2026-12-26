@@ -279,8 +279,18 @@ pub fn library_path() -> std::path::PathBuf {
     crate::settings::dir().join("agentlab").join("library.json")
 }
 
+fn is_library(j: &Json) -> bool {
+    j.get("templates").and_then(Json::as_array).is_some() && j.get("evals").and_then(Json::as_array).is_some()
+}
+
 pub fn load_library() -> (Vec<Template>, Vec<EvalSet>) {
-    match std::fs::read_to_string(library_path()).ok().and_then(|t| Json::parse(&t).ok()) {
+    load_library_from(&library_path())
+}
+
+/// A damaged library is copied aside as soon as it is seen: the starters shown in its place are
+/// what the next save writes.
+fn load_library_from(p: &std::path::Path) -> (Vec<Template>, Vec<EvalSet>) {
+    match crate::util::read_or_keep(p, is_library).unwrap_or_default() {
         Some(j) => (
             j.get("templates").and_then(Json::as_array).unwrap_or(&[]).iter().map(Template::from_json).collect(),
             j.get("evals").and_then(Json::as_array).unwrap_or(&[]).iter().map(EvalSet::from_json).collect(),
@@ -289,13 +299,18 @@ pub fn load_library() -> (Vec<Template>, Vec<EvalSet>) {
     }
 }
 
+/// False when it was not saved; a damaged file that could not be copied aside is left alone.
 pub fn save_library(t: &[Template], e: &[EvalSet]) -> bool {
-    let p = library_path();
-    if let Some(d) = p.parent() {
-        let _ = std::fs::create_dir_all(d);
+    save_library_to(&library_path(), t, e)
+}
+
+fn save_library_to(p: &std::path::Path, t: &[Template], e: &[EvalSet]) -> bool {
+    if let Err(e) = crate::util::read_or_keep(p, is_library) {
+        crate::crash::log(crate::crash::Level::Warn, &e);
+        return false;
     }
     let j = obj! { "format" => "modeldive-promptlib-1", "templates" => Json::Array(t.iter().map(Template::to_json).collect()), "evals" => Json::Array(e.iter().map(EvalSet::to_json).collect()) };
-    std::fs::write(p, j.to_pretty()).is_ok()
+    modeldive_core::map::atomic_write(p, j.to_pretty().as_bytes()).is_ok()
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -454,6 +469,26 @@ mod tests {
         assert!(check("no", "not:yes"));
         let c = Case { input: "q".into(), expect: vec!["contains:144".into(), "max_words:3".into()] };
         assert!((score("It is 144 for sure", &c) - 0.5).abs() < 1e-9);
+    }
+
+    #[test]
+    fn a_damaged_library_is_kept() {
+        let dir = std::env::temp_dir().join(format!("modeldive-library-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let p = dir.join("library.json");
+        let (t, e) = starters();
+        assert!(save_library_to(&p, &t[..1], &e));
+        assert_eq!(load_library_from(&p).0.len(), 1);
+        std::fs::write(&p, "{\"templates\":[").unwrap();
+        assert_eq!(load_library_from(&p).0.len(), t.len(), "the starters in its place");
+        assert!(save_library_to(&p, &t, &e));
+        let bad: Vec<_> = std::fs::read_dir(&dir).unwrap().flatten().filter(|e| e.file_name().to_string_lossy().starts_with("library.json.bad-")).collect();
+        assert_eq!((bad.len(), std::fs::read_to_string(bad[0].path()).unwrap().as_str()), (1, "{\"templates\":["));
+        // Nothing is written where no copy can be made.
+        std::fs::remove_file(&p).unwrap();
+        std::fs::create_dir(&p).unwrap();
+        assert!(!save_library_to(&p, &t, &e) && p.is_dir());
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

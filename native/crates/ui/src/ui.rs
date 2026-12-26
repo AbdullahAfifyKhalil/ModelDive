@@ -1721,6 +1721,13 @@ impl<'a> Ui<'a> {
                     self.canvas.fill_rect(Rect::new(draw_x + x0, baseline + 2.0, (x1 - x0).max(2.0), 1.5), t.series);
                 }
             }
+        } else if (value.starts_with('/') || value.starts_with('~') || value.get(1..3) == Some(":\\")) && self.text_width(value, size, Font::Regular) > inner.w {
+            // A long path is known by its end: keep the file's name, cut the front.
+            let tail = self.path_tail(value, inner.w, size);
+            self.label(inner, &tail, size, Font::Regular, t.ink);
+            if hover {
+                self.tooltip(r, value.clone());
+            }
         } else {
             self.label(inner, value, size, Font::Regular, t.ink);
         }
@@ -1732,6 +1739,26 @@ impl<'a> Ui<'a> {
             self.wake_in(next_blink_delay(self.input.time));
         }
         submitted
+    }
+    /// The end of a path that fits in `w`, after an ellipsis; whole folder names where possible.
+    fn path_tail(&mut self, path: &str, w: f32, size: f32) -> String {
+        let cuts: Vec<usize> = path.char_indices().filter(|(i, c)| *i > 0 && (*c == '/' || *c == '\\')).map(|(i, _)| i).collect();
+        for i in cuts {
+            let s = format!("…{}", &path[i..]);
+            if self.text_width(&s, size, Font::Regular) <= w {
+                return s;
+            }
+        }
+        // Even the last name is too long: drop letters from its front.
+        let mut from = path.rfind(['/', '\\']).map_or(0, |i| i + 1);
+        while let Some(c) = path[from..].chars().next() {
+            let s = format!("…{}", &path[from..]);
+            if self.text_width(&s, size, Font::Regular) <= w {
+                return s;
+            }
+            from += c.len_utf8();
+        }
+        String::new()
     }
 
     /// A one-line field whose text shows as dots (passwords, API keys). Returns true on Enter.
@@ -2833,6 +2860,21 @@ mod tip_tests {
         draw(&mut state, &Input { keys: vec![Key::PageUp], ..Input::default() });
         let (_, sy2) = state.scroll.get(&500).copied().unwrap_or((0.0, 0.0));
         assert!(sy2 < sy, "PageUp should scroll up: before={sy}, after={sy2}");
+    }
+
+    #[test]
+    fn a_long_path_shows_its_end() {
+        let draw = |value: &str| {
+            let (mut canvas, mut text, mut state) = (Canvas::new(300, 60, 1.0), Text::new(), UiState::default());
+            let (theme, inp) = (Theme::for_frame(false), Input::default());
+            let mut ui = Ui { canvas: &mut canvas, text: &mut text, input: &inp, theme: &theme, state: &mut state, blocked: None };
+            ui.text_field(5, Rect::new(10.0, 10.0, 200.0, 28.0), &mut value.to_string(), "");
+            ui.finish();
+            canvas.px.clone()
+        };
+        let long = "/Users/somebody/a folder with a long name/another folder/model.gguf";
+        assert!(draw(long) == draw("…/another folder/model.gguf") || draw(long) == draw("…/model.gguf"));
+        assert!(draw(long) != draw(&long[..40]));
     }
 
     #[test]

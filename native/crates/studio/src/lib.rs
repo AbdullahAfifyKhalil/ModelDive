@@ -9,6 +9,8 @@ pub mod algos;
 pub mod assistant;
 pub mod bench;
 pub mod bench_encoder;
+pub mod bench_net;
+pub mod bench_read;
 pub mod bench_audio;
 pub mod bench_sound;
 pub mod bench_rl;
@@ -29,12 +31,14 @@ pub mod foundations;
 pub mod glossary;
 pub mod glossary_forms;
 pub mod icon;
+pub mod journal;
 pub mod lang;
 pub mod mnist16;
 pub mod jobs;
 pub mod mcp;
 pub mod net;
 pub mod notes;
+pub mod practice_data;
 pub mod ready;
 pub mod remote;
 pub mod examples;
@@ -948,7 +952,11 @@ impl Studio {
     }
 
     /// Switch to the view a target names, keeping where we were in the persistent navigation history.
-    pub fn go(&mut self, target: workspace::Target) {
+    pub fn go(&mut self, mut target: workspace::Target) {
+        // A plain network has its own live view; whoever says "Live" means that one.
+        if target.view == "Live" && self.ctx.model.as_ref().is_some_and(|m| matches!(m.kind, ModelKind::Network(_))) {
+            target.view = "Live network".into();
+        }
         let here = self.here();
         let same = here.same_place(&target) && target.action.is_none() && !target.run && !self.hub.open && !self.kaggle.open;
         if same {
@@ -1315,6 +1323,19 @@ impl Studio {
             self.server_error = None;
         }
         if let Some(s) = &self.server {
+            // A question from outside loads the open model, as opening a view that needs it does.
+            let asked = s.loader.load(std::sync::atomic::Ordering::SeqCst) == server::LOAD_ASKED;
+            let can = self.ctx.model.as_mut().filter(|m| m.kind == ModelKind::TextGeneration && !m.vlm_model).is_some_and(|m| {
+                if asked {
+                    m.engine();
+                }
+                m.engine.as_mut().and_then(|j| j.done()).is_none_or(|r| r.is_ok())
+            });
+            let next = if !can { server::LOAD_NONE } else if asked { server::LOAD_ASKED } else { server::LOAD_CAN };
+            let _ = s.loader.compare_exchange(if asked { server::LOAD_ASKED } else { server::LOAD_CAN }, next, std::sync::atomic::Ordering::SeqCst, std::sync::atomic::Ordering::SeqCst);
+            if next == server::LOAD_CAN {
+                let _ = s.loader.compare_exchange(server::LOAD_NONE, next, std::sync::atomic::Ordering::SeqCst, std::sync::atomic::Ordering::SeqCst);
+            }
             let ready = self.ctx.model.as_mut().filter(|m| m.kind == ModelKind::TextGeneration).and_then(|m| {
                 let name = m.name();
                 m.engine.as_mut().and_then(|j| j.ok().cloned()).map(|e| (e, name))

@@ -63,6 +63,13 @@ fn need<'a>(args: &'a [String], i: usize, what: &str) -> Result<&'a str> {
     args.get(i).map(String::as_str).ok_or_else(|| Error::new(format!("missing {what}\n\n{USAGE}")))
 }
 
+/// The operation, and a line in the journal when it wrote a model.
+fn run_op(op: &str, a: &Json, progress: &dyn Fn(f64, &str)) -> Result<Json> {
+    let r = ops::run(op, a, progress)?;
+    modeldive_studio::journal::wrote(op, a);
+    Ok(r)
+}
+
 pub fn run(cmd: &str, args: &[String]) -> Result<Json> {
     let mut a = Json::object();
     let r = match cmd {
@@ -72,14 +79,14 @@ pub fn run(cmd: &str, args: &[String]) -> Result<Json> {
             a.insert("preset", need(args, 3, "PRESET")?);
             kv(&args[4..], &mut a);
             let op = if a.get("plan").is_some() { "plan" } else { "quantize" };
-            ops::run(op, &a, &progress)
+            run_op(op, &a, &progress)
         }
         "mlx" => {
             a.insert("input", need(args, 1, "IN")?);
             a.insert("output", need(args, 2, "OUT_DIR")?);
             kv(&args[3..], &mut a);
             let op = if a.get("plan").is_some() { "mlx_plan" } else { "mlx" };
-            ops::run(op, &a, &progress)
+            run_op(op, &a, &progress)
         }
         "hfquant" => {
             a.insert("input", need(args, 1, "IN")?);
@@ -87,7 +94,7 @@ pub fn run(cmd: &str, args: &[String]) -> Result<Json> {
             a.insert("method", need(args, 3, "METHOD")?);
             kv(&args[4..], &mut a);
             let op = if a.get("plan").is_some() { "hfquant_plan" } else { "hfquant" };
-            ops::run(op, &a, &progress)
+            run_op(op, &a, &progress)
         }
         "audio-fidelity" => {
             a.insert("base", need(args, 1, "BASE")?);
@@ -95,7 +102,7 @@ pub fn run(cmd: &str, args: &[String]) -> Result<Json> {
             let (clips, rest): (Vec<String>, Vec<String>) = args[3..].iter().cloned().partition(|w| !w.contains('='));
             a.insert("clips", Json::Array(clips.into_iter().map(Json::Str).collect()));
             kv(&rest, &mut a);
-            ops::run("audio_fidelity", &a, &progress)
+            run_op("audio_fidelity", &a, &progress)
         }
         "vision-fidelity" => {
             a.insert("base", need(args, 1, "BASE")?);
@@ -103,19 +110,19 @@ pub fn run(cmd: &str, args: &[String]) -> Result<Json> {
             let (imgs, rest): (Vec<String>, Vec<String>) = args[3..].iter().cloned().partition(|w| !w.contains('='));
             a.insert("images", Json::Array(imgs.into_iter().map(Json::Str).collect()));
             kv(&rest, &mut a);
-            ops::run("vision_fidelity", &a, &progress)
+            run_op("vision_fidelity", &a, &progress)
         }
         "imatrix" => {
             a.insert("model", need(args, 1, "MODEL")?);
             a.insert("output", need(args, 2, "OUT")?);
             kv(&args[3..], &mut a);
-            ops::run("imatrix", &a, &progress)
+            run_op("imatrix", &a, &progress)
         }
         "kld" => {
             a.insert("base", need(args, 1, "BASE")?);
             a.insert("quant", need(args, 2, "QUANT")?);
             kv(&args[3..], &mut a);
-            ops::run("kld", &a, &progress)
+            run_op("kld", &a, &progress)
         }
         "merge" => {
             a.insert("output", need(args, 1, "OUT")?);
@@ -138,27 +145,27 @@ pub fn run(cmd: &str, args: &[String]) -> Result<Json> {
             }
             a.insert("models", Json::Array(models));
             kv(&rest, &mut a);
-            ops::run("merge", &a, &progress)
+            run_op("merge", &a, &progress)
         }
         "lora" => match need(args, 1, "merge|extract|resize")? {
             "merge" => {
                 a.insert("base", need(args, 2, "BASE")?);
                 a.insert("adapter", need(args, 3, "ADAPTER")?);
                 a.insert("output", need(args, 4, "OUT")?);
-                ops::run("lora_merge", &a, &progress)
+                run_op("lora_merge", &a, &progress)
             }
             "extract" => {
                 a.insert("base", need(args, 2, "BASE")?);
                 a.insert("tuned", need(args, 3, "TUNED")?);
                 a.insert("output", need(args, 4, "OUT")?);
                 kv(&args[5..], &mut a);
-                ops::run("lora_extract", &a, &progress)
+                run_op("lora_extract", &a, &progress)
             }
             "resize" => {
                 a.insert("adapter", need(args, 2, "ADAPTER")?);
                 a.insert("output", need(args, 3, "OUT")?);
                 kv(&args[4..], &mut a);
-                ops::run("lora_resize", &a, &progress)
+                run_op("lora_resize", &a, &progress)
             }
             other => Err(Error::new(format!("unknown lora command {other}\n\n{USAGE}"))),
         },
@@ -166,7 +173,7 @@ pub fn run(cmd: &str, args: &[String]) -> Result<Json> {
             a.insert("input", need(args, 1, "IN")?);
             a.insert("output", need(args, 2, "OUT")?);
             kv(&args[3..], &mut a);
-            ops::run("cast", &a, &progress)
+            run_op("cast", &a, &progress)
         }
         "meta" => {
             a.insert("input", need(args, 1, "IN")?);
@@ -174,16 +181,16 @@ pub fn run(cmd: &str, args: &[String]) -> Result<Json> {
                 Some(o) if !o.contains('=') => {
                     a.insert("output", o.as_str());
                     kv(&args[3..], &mut a);
-                    ops::run("meta_edit", &a, &progress)
+                    run_op("meta_edit", &a, &progress)
                 }
                 Some(o) => Err(Error::new(format!("meta edit requires an OUT path before options (got {o})\n\n{USAGE}"))),
-                None => ops::run("meta_read", &a, &progress),
+                None => run_op("meta_read", &a, &progress),
             }
         }
         "spectra" => {
             a.insert("model", need(args, 1, "MODEL")?);
             kv(&args[2..], &mut a);
-            ops::run("spectra", &a, &progress)
+            run_op("spectra", &a, &progress)
         }
         "estimate" => {
             let op = need(args, 1, "OP")?;

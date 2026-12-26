@@ -197,6 +197,13 @@ impl PatchTst {
         let mut attn_last = vec![Vec::new(); self.channels];
         for (li, l) in self.layers.iter().enumerate() {
             crate::stop::check()?;
+            if crate::rely::skipped(li) {
+                // Nothing was attended to: every patch counts the same.
+                if li + 1 == self.layers.len() {
+                    attn_last.fill(vec![1.0 / tokens as f32; self.heads * tokens * tokens]);
+                }
+                continue;
+            }
             let last = li + 1 == self.layers.len();
             for (ci, h) in hs.iter_mut().enumerate() {
                 let mut probs = Vec::new();

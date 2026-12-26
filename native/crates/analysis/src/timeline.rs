@@ -28,6 +28,9 @@ pub struct Point {
     /// Whole-model drift from the first checkpoint and step from the previous one.
     pub drift: f64,
     pub step: f64,
+    /// The same two as plain distances (L2 over all weights).
+    pub far: f64,
+    pub walked: f64,
     /// Per tensor: (name, layer, drift, step).
     pub tensors: Vec<(String, Option<usize>, f64, f64)>,
 }
@@ -45,6 +48,20 @@ impl Point {
         }
         out.sort_by_key(|e| e.0);
         out
+    }
+    /// Per layer, in order: its most moved tensor's drift, or its step since the checkpoint before.
+    pub fn layer_values(&self, step: bool) -> Vec<(usize, f64)> {
+        if !step {
+            return self.layers();
+        }
+        let mut by = std::collections::BTreeMap::new();
+        for (_, l, _, s) in &self.tensors {
+            if let Some(l) = *l {
+                let e = by.entry(l).or_insert(0.0f64);
+                *e = e.max(*s);
+            }
+        }
+        by.into_iter().collect()
     }
     pub fn to_json(&self, tensors: usize) -> Json {
         let mut top: Vec<&(String, Option<usize>, f64, f64)> = self.tensors.iter().collect();
@@ -73,10 +90,16 @@ fn number_in(name: &str) -> Option<u64> {
     ok.then(|| digits.parse().ok()).flatten()
 }
 
+/// The optimiser's own numbers, saved beside a checkpoint to continue the run: not a model.
+fn optimiser(name: &str) -> bool {
+    let n = name.to_lowercase();
+    n.contains(".optim.") || n.starts_with("optimizer") || n.starts_with("optim.")
+}
+
 fn has_weights(dir: &Path) -> bool {
     std::fs::read_dir(dir).map(|rd| rd.flatten().any(|e| {
         let n = e.file_name().to_string_lossy().to_lowercase();
-        n.ends_with(".safetensors") || n.ends_with(".gguf") || n == "pytorch_model.bin" || n.ends_with(".pt") || n.ends_with(".pth") || n.ends_with(".ckpt")
+        !optimiser(&n) && (n.ends_with(".safetensors") || n.ends_with(".gguf") || n == "pytorch_model.bin" || n.ends_with(".pt") || n.ends_with(".pth") || n.ends_with(".ckpt"))
     })).unwrap_or(false)
 }
 
@@ -100,7 +123,7 @@ pub fn checkpoints(dir: &Path) -> Vec<Checkpoint> {
     let Ok(rd) = std::fs::read_dir(dir) else { return out };
     for e in rd.flatten() {
         let name = e.file_name().to_string_lossy().to_string();
-        if name.starts_with('.') {
+        if name.starts_with('.') || optimiser(&name) {
             continue;
         }
         let p = e.path();
@@ -111,7 +134,9 @@ pub fn checkpoints(dir: &Path) -> Vec<Checkpoint> {
         }
     }
     out.sort_by(|a, b| a.step.cmp(&b.step).then(a.label.cmp(&b.label)));
-    if !out.is_empty() && has_weights(dir) && std::fs::read_dir(dir).map(|rd| rd.flatten().any(|e| e.file_name().to_string_lossy().ends_with(".safetensors"))).unwrap_or(false) {
+    // Weights that carry no step number are the final model; a folder of numbered files has none.
+    let unnumbered = |n: &str| n.ends_with(".safetensors") && !n.starts_with('.') && !optimiser(n) && number_in(n).is_none();
+    if !out.is_empty() && std::fs::read_dir(dir).map(|rd| rd.flatten().any(|e| unnumbered(&e.file_name().to_string_lossy()))).unwrap_or(false) {
         let last = out.last().map_or(0, |c| c.step);
         // The file itself: opening the folder would also gather the checkpoints inside it.
         let single = dir.join("model.safetensors");
@@ -185,30 +210,59 @@ pub fn measure(first: &dyn Source, prev: &dyn Source, cp: &Checkpoint, progress:
         dp += db;
         tensors.push((t.name.clone(), layer_of(&t.name), ratio(da, a), ratio(db, b)));
     }
-    Ok(Point { checkpoint: cp.clone(), drift: ratio(d0, n0), step: ratio(dp, np), tensors })
+    Ok(Point { checkpoint: cp.clone(), drift: ratio(d0, n0), step: ratio(dp, np), far: d0.sqrt(), walked: dp.sqrt(), tensors })
 }
 
 /// Walk the checkpoints after `done` of them have been measured, one point at a time
 /// (`each` returns false to stop). The first checkpoint is the reference, drift 0.
 pub fn run(list: &[Checkpoint], done: usize, progress: &Progress, each: &mut dyn FnMut(Point) -> bool) -> Result<()> {
-    let Some(first) = list.first() else { return Ok(()) };
-    let base = modeldive_core::open(&first.path)?;
-    if done == 0 {
-        let tensors = base.tensors().iter().filter(|t| t.readable).map(|t| (t.name.clone(), layer_of(&t.name), 0.0, 0.0)).collect();
-        if !each(Point { checkpoint: first.clone(), drift: 0.0, step: 0.0, tensors }) {
-            return Ok(());
-        }
-    }
-    let mut prev = if done <= 1 { None } else { Some(modeldive_core::open(&list[done - 1].path)?) };
-    for (i, cp) in list.iter().enumerate().skip(done.max(1)) {
-        let p = measure(&*base, prev.as_deref().unwrap_or(&*base), cp, progress)?;
+    run_from(list, 0, done, progress, each)
+}
+
+/// The same, with the drift measured from the checkpoint at `reference`: from the last one it says
+/// how far each still was from where the run ended.
+pub fn run_from(list: &[Checkpoint], reference: usize, done: usize, progress: &Progress, each: &mut dyn FnMut(Point) -> bool) -> Result<()> {
+    let Some(from) = list.get(reference) else { return Ok(()) };
+    let base = modeldive_core::open(&from.path)?;
+    let mut prev: Option<Box<dyn Source>> = match done {
+        0 => None,
+        n => Some(modeldive_core::open(&list[n - 1].path)?),
+    };
+    for (i, cp) in list.iter().enumerate().skip(done) {
+        let p = if i == 0 && reference == 0 {
+            // The reference beside itself: nothing to read.
+            let tensors = base.tensors().iter().filter(|t| t.readable).map(|t| (t.name.clone(), layer_of(&t.name), 0.0, 0.0)).collect();
+            Point { checkpoint: cp.clone(), drift: 0.0, step: 0.0, far: 0.0, walked: 0.0, tensors }
+        } else if let Some(prev) = prev.as_deref() {
+            measure(&*base, prev, cp, progress)?
+        } else {
+            let own = modeldive_core::open(&cp.path)?;
+            measure(&*base, &*own, cp, progress)?
+        };
         if !each(p) {
             return Ok(());
         }
-        prev = Some(modeldive_core::open(&list[i].path)?);
+        prev = Some(modeldive_core::open(&cp.path)?);
     }
     progress.update(1.0, "done")?;
     Ok(())
+}
+
+/// How straight the run went: the distance between its two ends over the length of the way walked
+/// between them, checkpoint by checkpoint. 1 is a straight line; a run that turns back on itself
+/// comes near 0. `None` with fewer than three points, where it is 1 by definition. `points` must
+/// be measured from the first or from the last checkpoint.
+pub fn straight(points: &[Point], reference: usize) -> Option<f64> {
+    if points.len() < 3 {
+        return None;
+    }
+    let ends = match reference {
+        0 => points.last()?.far,
+        r if r + 1 == points.len() => points[0].far,
+        _ => return None,
+    };
+    let way: f64 = points.iter().skip(1).map(|p| p.walked).sum();
+    (way > 0.0).then(|| ends / way)
 }
 
 #[cfg(test)]
@@ -227,9 +281,65 @@ mod tests {
         assert_eq!(layer_of("lm_head.weight"), None);
     }
 
+    /// The app's own trainer writes `step-N.safetensors` with `step-N.optim.safetensors` beside
+    /// it: the second is no checkpoint, and without unnumbered weights there is no final model.
+    #[test]
+    fn optimiser_files_are_not_checkpoints() {
+        let dir = std::env::temp_dir().join(format!("modeldive-timeline-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        for n in ["step-000200.safetensors", "step-000200.optim.safetensors", "step-000400.safetensors", "step-000400.optim.safetensors"] {
+            std::fs::write(dir.join(n), b"x").unwrap();
+        }
+        let labels = |d: &Path| checkpoints(d).into_iter().map(|c| c.label).collect::<Vec<_>>();
+        assert_eq!(labels(&dir), ["step-000200.safetensors", "step-000400.safetensors"]);
+        std::fs::write(dir.join("model.safetensors"), b"x").unwrap();
+        assert_eq!(labels(&dir), ["step-000200.safetensors", "step-000400.safetensors", "final"]);
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
     #[test]
     fn ratios() {
         assert_eq!(ratio(0.0, 4.0), 0.0);
         assert!((ratio(1.0, 4.0) - 0.5).abs() < 1e-12);
+    }
+
+    /// Three checkpoints of one tensor, worked out by hand, with the drift from either end.
+    #[test]
+    fn a_run_measured_from_either_end() {
+        let dir = std::env::temp_dir().join(format!("modeldive-timeline-ends-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let write = |step: usize, v: [f32; 2]| {
+            let head = r#"{"model.layers.0.w":{"dtype":"F32","shape":[2],"data_offsets":[0,8]}}"#;
+            let mut b = (head.len() as u64).to_le_bytes().to_vec();
+            b.extend(head.as_bytes());
+            v.iter().for_each(|x| b.extend(x.to_le_bytes()));
+            std::fs::write(dir.join(format!("step-{step}.safetensors")), b).unwrap();
+        };
+        write(1, [1.0, 0.0]);
+        write(2, [4.0, 4.0]);
+        write(3, [4.0, 0.0]);
+        let list = checkpoints(&dir);
+        let from = |r: usize| {
+            let mut v = Vec::new();
+            run_from(&list, r, 0, &Progress::new(), &mut |p| { v.push(p); true }).unwrap();
+            v
+        };
+        let near = |a: f64, b: f64| assert!((a - b).abs() < 1e-6, "{a} {b}");
+        let first = from(0);
+        // From (1,0): 5 to the second, 3 to the third; steps 5 and 4.
+        near(first[1].drift, 5.0);
+        near(first[2].drift, 3.0);
+        near(first[2].step, 4.0 / 32f64.sqrt());
+        near(straight(&first, 0).unwrap(), 3.0 / 9.0);
+        // From the end (4,0): 3 and 4 away, the last not at all; the steps are the same.
+        let last = from(2);
+        near(last[0].drift, 3.0 / 4.0);
+        near(last[1].drift, 1.0);
+        near(last[2].drift, 0.0);
+        near(last[0].step, 0.0);
+        near(last[1].step, first[1].step);
+        near(straight(&last, 2).unwrap(), 3.0 / 9.0);
+        assert_eq!(first[1].layer_values(true)[0].0, 0);
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 }

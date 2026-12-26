@@ -21,6 +21,7 @@ use super::{Section, View};
 use crate::catalog::spec::t;
 use crate::components::act;
 use crate::lang::{mark, tr, tr_dyn, trf};
+use crate::util::ltr;
 use crate::Ctx;
 
 type A = super::ActionSpec;
@@ -424,7 +425,7 @@ impl Algorithms {
             let (ctotal, _) = if cat.is_empty() { (0, vec![]) } else { cat.search(&cq, 0, 0) };
             let total = indices.len() + ctotal;
             let status = if cat.is_empty() {
-                trf("{} of {} implemented · {} shown", &[&reg.implemented(), &reg.entries.len(), &indices.len()])
+                if indices.len() == reg.entries.len() { trf("{} algorithms", &[&reg.entries.len()]) } else { trf("{} of {} algorithms", &[&indices.len(), &reg.entries.len()]) }
             } else {
                 trf("{} of {} implemented · {} catalogued · {} shown", &[&reg.implemented(), &reg.entries.len(), &cat.len(), &total])
             };
@@ -766,20 +767,22 @@ impl Algorithms {
         // Input row: generator, size, typed input, run, record.
         let gens: Vec<String> = GEN_WORDS.iter().map(|g| tr_dyn(g)).collect();
         let row = Rect::new(r.x, r.y, r.w, 30.0);
-        let gw = 150.0;
+        let tight = row.w < 720.0;
+        let (gw, slw) = if tight { (124.0, 78.0) } else { (150.0, 130.0) };
         if let Some(k) = act::dropdown(ui, "input", id("algo-gen"), ui.at(row, 0.0, gw, row.y, 30.0), &gens, self.gen) {
             self.gen = k;
             let _ = self.set_input(x, &obj! {});
         }
         ui.label(ui.at(row, gw + 10.0, 40.0, row.y + 7.0, 16.0), &tr("Size"), 11.5, Font::Regular, th.ink2);
         let mut sz = self.size;
-        if act::slider(ui, "input", id("algo-size"), ui.at(row, gw + 50.0, 130.0, row.y + 5.0, 20.0), &mut sz, 1.0, 256.0) {
+        if act::slider(ui, "input", id("algo-size"), ui.at(row, gw + 46.0, slw, row.y + 5.0, 20.0), &mut sz, 1.0, 256.0) {
             self.size = sz.round();
             let _ = self.set_input(x, &obj! {});
         }
-        ui.label(ui.at(row, gw + 186.0, 40.0, row.y + 7.0, 16.0), &(self.size as usize).to_string(), 11.5, Font::Mono, th.ink);
-        let foff = gw + 230.0;
-        let fw = (row.w - foff - 200.0).max(120.0);
+        ui.label(ui.at(row, gw + slw + 54.0, 30.0, row.y + 7.0, 16.0), &(self.size as usize).to_string(), 11.5, Font::Mono, th.ink);
+        let foff = gw + slw + 88.0;
+        let (run_w, rec_w) = (ui.button_width(&tr("Run")).max(64.0), ui.button_width(&tr("Record")).max(72.0));
+        let fw = (row.w - foff - run_w - rec_w - 16.0).max(80.0);
         let mut typed = self.typed.clone();
         let hint = match x.shape {
             Shape::Nums | Shape::Params => tr("Numbers, e.g. 5 3 8 1"),
@@ -797,7 +800,7 @@ impl Algorithms {
                 Err(e) => ctx.notify(modeldive_ui::NoticeKind::Warning, e),
             }
         }
-        if act::button(ui, "run", ui.at(row, foff + fw + 8.0, 90.0, row.y, 30.0), &tr("Run"), ButtonKind::Primary) {
+        if act::button(ui, "run", ui.at(row, foff + fw + 8.0, run_w, row.y, 30.0), &tr("Run"), ButtonKind::Primary) {
             if !self.typed.trim().is_empty() {
                 let t2 = self.typed.clone();
                 if let Err(e) = self.set_input(x, &obj! { "typed" => t2.as_str() }) {
@@ -810,7 +813,7 @@ impl Algorithms {
             self.cursor = 0.0;
             self.playing = true;
         }
-        if act::button(ui, "record", ui.at(row, foff + fw + 104.0, 92.0, row.y, 30.0), &tr("Record"), ButtonKind::Normal) {
+        if act::button(ui, "record", ui.at(row, foff + fw + 16.0 + run_w, rec_w, row.y, 30.0), &tr("Record"), ButtonKind::Normal) {
             let m = self.record(x);
             ctx.notify(modeldive_ui::NoticeKind::Success, m);
         }
@@ -899,9 +902,15 @@ impl Algorithms {
         }
         // Side: result and complexity.
         let sp = ui.panel(Rect::new(side.x, side.y, side.w, 150.0), &tr("Result"));
-        let out = run.out.as_ref().map(|j| j.to_compact()).unwrap_or_else(|e| e.clone());
-        let out: String = out.chars().take(400).collect();
-        ui.paragraph(Rect::new(sp.x, sp.y, sp.w, sp.h), &out, 11.0, Font::Mono, th.ink2);
+        match run.out.as_ref() {
+            Ok(j) => {
+                let rows = crate::components::readout::rows(j, true);
+                ui.scroll(id("algo-result"), sp, |ui, a| crate::components::readout::draw(ui, a, &rows));
+            }
+            Err(e) => {
+                ui.paragraph(sp, e, 12.0, Font::Regular, th.critical);
+            }
+        }
         let cp = ui.panel(Rect::new(side.x, side.y + 160.0, side.w, side.h - 160.0), &tr("Complexity"));
         self.ensure_scaling(x);
         if let Some((_, pts)) = &self.scaling {
@@ -909,11 +918,12 @@ impl Algorithms {
             let fit = algo::fit(pts, f);
             let c = fit.map(|f| f.0).unwrap_or(0.0);
             let fitted = move |n: f64| algo::curve(&x.time, n).map(|y| y * c);
-            ui.label(Rect::new(cp.x, cp.y, cp.w, 16.0), &trf("Time O({}), space O({})", &[&x.time, &x.space]), 12.0, Font::Medium, th.ink);
-            if let Some((c, r2)) = fit {
-                ui.label(Rect::new(cp.x, cp.y + 18.0, cp.w, 14.0), &trf("Fit: {} · f(n), R² = {}", &[&format!("{c:.3}"), &format!("{r2:.3}")]), 11.0, Font::Regular, th.ink2);
+            ui.label(Rect::new(cp.x, cp.y, cp.w, 16.0), &trf("Time {}, space {}", &[&ltr(pretty_big_o(&x.time)), &ltr(pretty_big_o(&x.space))]), 12.0, Font::Medium, th.ink);
+            if let Some((_, r2)) = fit {
+                let says = if r2 > 0.98 { tr("Measured counts follow the theory.") } else if r2 > 0.8 { tr("Measured counts follow the theory roughly.") } else { tr("On these inputs the counts leave the theory's curve.") };
+                ui.label(Rect::new(cp.x, cp.y + 18.0, cp.w, 14.0), &says, 11.0, Font::Regular, th.ink2);
             }
-            algo_draw::complexity_chart(ui, Rect::new(cp.x, cp.y + 38.0, cp.w, (cp.h - 40.0).max(80.0)), pts, &fitted, &th, (&tr("Measured operations"), &trf("Theory: c · {}", &[&x.time])));
+            algo_draw::complexity_chart(ui, Rect::new(cp.x, cp.y + 38.0, cp.w, (cp.h - 40.0).max(80.0)), pts, &fitted, &th, (&tr("Measured operations"), &trf("Theory: {}", &[&ltr(pretty_big_o(&x.time))])));
         }
     }
 
@@ -988,7 +998,8 @@ impl Algorithms {
         let st = math_tex::Style { var: th.ink, ink: th.ink2, num: th.series_strong, op: th.ink2, sym: Box::new(|_: &str| th.ink), hot: None, glow: th.series.with_alpha(0.15) };
         let run_info = if x.implemented() {
             let run = self.run.as_ref().unwrap();
-            let c = run.steps.get(self.step_index()).map(|s| s.at).unwrap_or(run.counters);
+            // Before anybody steps through it, the whole run's counts.
+            let c = if self.step_index() == 0 { run.counters } else { run.steps.get(self.step_index()).map(|s| s.at).unwrap_or(run.counters) };
             let n = self.input.as_ref().map(|(_, i)| size_of(x, i)).unwrap_or(1) as f64;
             let pts = self.scaling.as_ref().map(|(_, p)| p.clone());
             Some((c, n, pts))
@@ -1029,8 +1040,8 @@ impl Algorithms {
                     y += bx.a + bx.d + 10.0;
                 }
                 if let Some(pts) = pts {
-                    let rows: Vec<String> = pts.iter().map(|(m, ops)| format!("n = {m}: {ops}")).collect();
-                    let ph = ui.paragraph(Rect::new(r.x + 12.0, y, r.w - 12.0, 60.0), &rows.join("   "), 11.0, Font::Mono, th.ink2);
+                    let rows: Vec<String> = pts.iter().map(|(m, ops)| format!("n\u{a0}=\u{a0}{m}:\u{a0}{ops}")).collect();
+                    let ph = ui.paragraph(Rect::new(r.x + 12.0, y, r.w - 24.0, 60.0), &rows.join("    "), 11.5, Font::Regular, th.ink2);
                     y += ph + 12.0;
                 }
             }
@@ -1158,10 +1169,9 @@ impl Algorithms {
             let facts = [
                 (tr("Family"), fam_word(&x.family)),
                 (tr("Problem"), tr_dyn(&x.problem)),
-                (tr("Time"), format!("O({}) · {}: O({})", x.time, tr("worst"), if x.worst.is_empty() { &x.time } else { &x.worst })),
-                (tr("Space"), format!("O({})", x.space)),
+                (tr("Time"), format!("{} · {}: {}", ltr(pretty_big_o(&x.time)), tr("worst"), ltr(pretty_big_o(if x.worst.is_empty() { &x.time } else { &x.worst })))),
+                (tr("Space"), ltr(pretty_big_o(&x.space))),
                 (tr("Input"), tr_dyn(x.shape.name())),
-                (tr("Implementation"), tr_dyn(x.how())),
                 (tr("Source"), x.source.clone()),
                 (tr("Aliases"), x.aliases.join(", ")),
             ];
@@ -1512,8 +1522,8 @@ impl View for Algorithms {
         let advanced = ctx.settings.is_advanced();
         let x = self.entry();
         let title = x.as_ref().map(|x| tr_dyn(&x.name)).unwrap_or_else(|| tr("Algorithms"));
-        let sub = x.as_ref().map(|x| format!("{} · {} · {}", fam_word(&x.family), tr_dyn(&x.problem), pretty_big_o(&x.time))).unwrap_or_default();
-        let r = crate::components::header::header(ui, r, &tr("Algorithms"), &format!("{title} — {sub}"));
+        let sub = x.as_ref().map(|x| trf("a {} algorithm, {} steps for n items", &[&fam_word(&x.family), &ltr(pretty_big_o(&x.time))])).unwrap_or_default();
+        let r = crate::components::header::header(ui, r, &tr("Algorithms"), &if sub.is_empty() { title.clone() } else { format!("{title}: {sub}") });
         let lw = (r.w * 0.285).clamp(236.0f32.min(r.w * 0.42), 360.0);
         let (lr, rr) = if ui.state.rtl {
             let (l, rest) = r.take_right(lw);

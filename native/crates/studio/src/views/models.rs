@@ -11,8 +11,7 @@ use modeldive_ui::{id, ButtonKind, Font, Ui};
 
 use super::{ActionSpec, View};
 use crate::components::act;
-use crate::components::motion_previews::{self, PreviewKind};
-use crate::lang::{mark, tr, tr_s, trf};
+use crate::lang::{mark, tr, trf};
 use crate::sessions::Status;
 use crate::{util, Ctx};
 
@@ -217,96 +216,22 @@ impl View for Models {
 
         if ctx.sessions.list.is_empty() {
             let area = Rect::new(r.x, y, r.w, (r.bottom() - y).max(160.0));
-            let guide = motion_previews::guide_for("Models");
-            let accent = Color::hex(guide.accent_hex);
-            let mut add_demo = false;
-            let mut open_zoo = false;
-            let mut do_browse = false;
+            let labels = [tr("Add the small demo model"), tr("Choose a model…"), tr("Open Model zoo")];
+            let names: Vec<&str> = labels.iter().map(String::as_str).collect();
+            let mut pressed = None;
             ui.scroll(id("models-empty-scroll"), area, |ui, a| {
-                let col_w = a.w.max(240.0);
-                let stacked = col_w < 680.0;
-                let cpad = 18.0;
-                let inner_w = (col_w - cpad * 2.0).max(200.0);
-                let stage_w = if stacked { inner_w } else { (inner_w * 0.44).clamp(240.0, 380.0) };
-                let info_w = if stacked { inner_w } else { (inner_w - stage_w - 22.0).max(220.0) };
-                let head = tr_s(guide.headline);
-                let sum = tr_s(guide.summary);
-                let hlines = ui.text.wrap(head, info_w, 16.5, Font::Bold, ui.canvas.scale);
-                let hh = hlines.len().max(1) as f32 * 22.0;
-                let slines = ui.text.wrap(sum, info_w, 12.5, Font::Regular, ui.canvas.scale);
-                let sh = slines.len().max(1) as f32 * 18.5;
-                let bh: f32 = guide.bullets.iter().map(|b| ui.text.wrap(tr_s(b), (info_w - 22.0).max(120.0), 12.0, Font::Regular, ui.canvas.scale).len().max(1) as f32 * 17.5 + 4.0).sum();
-                let info_h = 26.0 + hh + 6.0 + sh + 10.0 + bh;
-                let stage_h = if stacked { 172.0 } else { info_h.max(200.0) };
-                let top_h = if stacked { stage_h + 16.0 + info_h } else { stage_h.max(info_h) };
-                let hero_h = cpad + top_h + 18.0 + 34.0 + cpad;
-                let hero = Rect::new(a.x, a.y, col_w, hero_h);
-                ui.canvas.fill_round_rect(hero, 14.0, t.surface);
-                ui.canvas.stroke_round_rect(hero, 14.0, 1.0, accent.with_alpha(if t.dark { 0.34 } else { 0.24 }));
-
-                let inner = Rect::new(hero.x + cpad, hero.y + cpad, inner_w, hero_h - cpad * 2.0);
-                let (stage_r, info_r) = if stacked {
-                    (Rect::new(inner.x, inner.y, stage_w, stage_h), Rect::new(inner.x, inner.y + stage_h + 16.0, info_w, info_h))
-                } else {
-                    (ui.at(inner, 0.0, stage_w, inner.y, stage_h), ui.at(inner, stage_w + 22.0, info_w, inner.y, top_h))
-                };
-                motion_previews::draw_preview(ui, stage_r, PreviewKind::MultiModels, accent, guide.badge);
-
-                let mut iy = info_r.y;
-                let tag = tr("No extra models loaded yet");
-                let tw = (ui.text_width(&tag, 10.5, Font::Bold) + 18.0).min(info_r.w);
-                let pr = ui.at(info_r, 0.0, tw, iy, 20.0);
-                ui.canvas.fill_round_rect(pr, 10.0, accent.with_alpha(if t.dark { 0.20 } else { 0.11 }));
-                ui.canvas.stroke_round_rect(pr, 10.0, 1.0, accent.with_alpha(0.32));
-                ui.label_center(pr, &tag, 10.5, Font::Bold, if t.dark { accent.mix(Color::WHITE, 0.25) } else { accent });
-                iy += 26.0;
-                for l in &hlines {
-                    ui.label(Rect::new(info_r.x, iy, info_r.w, 22.0), l, 16.5, Font::Bold, t.ink);
-                    iy += 22.0;
-                }
-                iy += 4.0;
-                for l in &slines {
-                    ui.label(Rect::new(info_r.x, iy, info_r.w, 18.5), l, 12.5, Font::Regular, t.ink2);
-                    iy += 18.5;
-                }
-                iy += 10.0;
-                for b in &guide.bullets {
-                    let bt = tr_s(b);
-                    let blines = ui.text.wrap(bt, (info_r.w - 22.0).max(120.0), 12.0, Font::Regular, ui.canvas.scale);
-                    let dot = ui.at(info_r, 0.0, 14.0, iy + 2.0, 14.0);
-                    ui.canvas.fill_circle(dot.x + 7.0, dot.y + 7.0, 6.5, accent.with_alpha(if t.dark { 0.22 } else { 0.13 }));
-                    let ck = if t.dark { accent.mix(Color::WHITE, 0.28) } else { accent };
-                    ui.canvas.line(dot.x + 4.4, dot.y + 7.1, dot.x + 6.4, dot.y + 9.2, 1.4, ck);
-                    ui.canvas.line(dot.x + 6.4, dot.y + 9.2, dot.x + 10.0, dot.y + 5.0, 1.4, ck);
-                    for (li, bl) in blines.iter().enumerate() {
-                        ui.label(ui.at(info_r, 20.0, (info_r.w - 20.0).max(80.0), iy + li as f32 * 17.5, 17.5), bl, 12.0, Font::Regular, t.ink);
-                    }
-                    iy += blines.len().max(1) as f32 * 17.5 + 4.0;
-                }
-
-                let by = inner.y + top_h + 18.0;
-                ui.canvas.fill_rect(Rect::new(inner.x, by - 10.0, inner.w, 1.0), t.border.with_alpha(0.55));
-                let b0 = tr("Add Built-in Demo Model");
-                let b1 = tr("Browse model file…");
-                let b2 = tr("Open Model Zoo");
-                let ws = [ui.button_width(&b0) + 6.0, ui.button_width(&b1) + 6.0, ui.button_width(&b2) + 6.0];
-                let tot = ws.iter().sum::<f32>() + 16.0;
-                crate::components::hstrip(ui, id("models-empty-btns"), Rect::new(inner.x, by, inner.w, 32.0), tot, t.surface, |ui, sr, sx| {
-                    let mut ox = 0.0f32;
-                    if ui.button(ui.at(sr, ox - sx, ws[0], sr.y, 32.0), &b0, ButtonKind::Primary) {
-                        add_demo = true;
-                    }
-                    ox += ws[0] + 8.0;
-                    if ui.button(ui.at(sr, ox - sx, ws[1], sr.y, 32.0), &b1, ButtonKind::Normal) {
-                        do_browse = true;
-                    }
-                    ox += ws[1] + 8.0;
-                    if ui.button(ui.at(sr, ox - sx, ws[2], sr.y, 32.0), &b2, ButtonKind::Normal) {
-                        open_zoo = true;
-                    }
-                });
-                hero.bottom() - a.y + 16.0
+                let (p, h) = crate::components::showcase::draw(
+                    ui,
+                    a,
+                    "Models",
+                    &tr("Only the open model is loaded"),
+                    &tr("Load a second one to run both on the same prompt, side by side: their answers, their speed and the memory each takes. A model is loaded only if it fits in the memory that is free. Arena, Eval and Compare use the models loaded here."),
+                    &names,
+                );
+                pressed = p;
+                h + 8.0
             });
+            let (add_demo, do_browse, open_zoo) = (pressed == Some(0), pressed == Some(1), pressed == Some(2));
             if add_demo {
                 if let Ok(dir) = crate::demo_model::ensure() {
                     let p = dir.display().to_string();

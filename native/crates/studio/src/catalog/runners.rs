@@ -166,7 +166,7 @@ pub fn call(_studio: &mut Studio, name: &str, args: &Json) -> Option<Result<Outc
             JobWait::model("API: predict", move |_, _| {
                 let rows: Vec<Vec<f32>> = match (args.get("rows"), args.get("file").and_then(Json::as_str)) {
                     (Some(Json::Array(r)), _) => r.iter().map(|row| row.as_array().map(|v| v.iter().map(|x| x.as_f64().unwrap_or(f64::NAN) as f32).collect()).ok_or("each row must be a list of numbers")).collect::<Result<_, _>>()?,
-                    (_, Some(f)) => csv_rows(&std::fs::read_to_string(f).map_err(|e| e.to_string())?),
+                    (_, Some(f)) => return predict_table(&net, &std::fs::read_to_string(f).map_err(|e| e.to_string())?).map(Value::json),
                     _ => return Err("give \"rows\" or \"file\"".into()),
                 };
                 predict_json(&net, rows).map(Value::json)
@@ -355,6 +355,88 @@ pub fn csv_rows(text: &str) -> Vec<Vec<f32>> {
         .collect()
 }
 
+/// Rows of a table for a network, with what was left out.
+#[derive(Debug, Default)]
+pub struct TableRows {
+    pub rows: Vec<Vec<f32>>,
+    /// Row number (from 1, without the header) and why it was left out.
+    pub skipped: Vec<(usize, String)>,
+}
+
+/// CSV text for `net`. With a header that names the network's columns, those are taken by name in
+/// any order and others (the answer, an id) are ignored; without one the numbers are in order.
+/// A network trained here never saw a missing value, so such rows are left out, not guessed.
+pub fn table_rows(net: &modeldive_engine::graph::Network, text: &str) -> Result<TableRows, String> {
+    use modeldive_core::datasets::csv;
+    let names = &net.feature_names;
+    let sep = csv::sniff(text.as_bytes());
+    let head = csv::CsvReader::new(text.as_bytes(), sep).record().unwrap_or_default();
+    let head: Vec<&str> = head.iter().map(|h| h.trim().trim_start_matches('\u{feff}')).collect();
+    let known = names.iter().filter(|n| head.contains(&n.as_str())).count();
+    if names.is_empty() || known == 0 {
+        return Ok(TableRows { rows: csv_rows(text), skipped: Vec::new() });
+    }
+    if let Some(n) = names.iter().find(|n| !head.contains(&n.as_str())) {
+        return Err(format!("the table has no column \"{n}\", which this network needs; its columns are: {}", head.join(", ")));
+    }
+    let at: Vec<usize> = names.iter().filter_map(|n| head.iter().position(|h| h == n)).collect();
+    let strict = net.origin == modeldive_engine::graph::trained::ORIGIN;
+    let mut r = csv::CsvReader::new(text.as_bytes(), sep);
+    r.record();
+    let mut out = TableRows::default();
+    let mut line = 0;
+    while let Some(cells) = r.record() {
+        line += 1;
+        if cells.iter().all(|c| c.trim().is_empty()) {
+            continue;
+        }
+        let mut row = Vec::with_capacity(at.len());
+        let mut bad = None;
+        for (&k, n) in at.iter().zip(names) {
+            let cell = cells.get(k).map_or("", |c| c.trim());
+            let v = cell.parse::<f32>().ok().filter(|v| v.is_finite());
+            if v.is_none() && bad.is_none() {
+                bad = Some(if cell.is_empty() { format!("no value in {n}") } else { format!("{n} is \"{cell}\", not a number") });
+            }
+            row.push(v.unwrap_or(f32::NAN));
+        }
+        match bad.filter(|_| strict) {
+            Some(why) => out.skipped.push((line, why)),
+            None => out.rows.push(row),
+        }
+    }
+    Ok(out)
+}
+
+/// `predict_json` over CSV text, with the rows that were left out.
+pub fn predict_table(net: &modeldive_engine::graph::Network, text: &str) -> Result<Json, String> {
+    let t = table_rows(net, text)?;
+    if t.rows.is_empty() && !t.skipped.is_empty() {
+        return Err(format!("no row can be used: row {} has {}", t.skipped[0].0, t.skipped[0].1));
+    }
+    let mut j = predict_json(net, t.rows)?;
+    if !t.skipped.is_empty() {
+        j.insert("left_out", Json::Array(t.skipped.iter().map(|(r, why)| obj! { "row" => *r, "why" => why.as_str() }).collect()));
+    }
+    Ok(j)
+}
+
+/// Each row's answer in words: the class and its share, or the number.
+fn answers(net: &modeldive_engine::graph::Network, count: usize, out: &std::collections::HashMap<String, std::sync::Arc<modeldive_engine::graph::Tensor>>) -> Option<Json> {
+    if net.origin != modeldive_engine::graph::trained::ORIGIN {
+        return None;
+    }
+    let first = out.get(&net.outputs.first()?.name)?;
+    let one = |i: usize| -> Option<Json> {
+        let v = *first.data.get(i)?;
+        let Some(shares) = net.outputs.get(1).and_then(|o| out.get(&o.name)) else { return Some(obj! { "value" => v as f64 }) };
+        let k = v.max(0.0) as usize;
+        let w = shares.data.len() / count.max(1);
+        Some(obj! { "class" => net.labels.get(k).cloned().unwrap_or_else(|| k.to_string()), "share" => *shares.data.get(i * w + k)? as f64 })
+    };
+    (first.data.len() == count).then(|| Json::Array((0..count).filter_map(one).collect()))
+}
+
 /// A network run over rows as JSON (also `modeldive predict`).
 pub fn predict_json(net: &modeldive_engine::graph::Network, rows: Vec<Vec<f32>>) -> Result<Json, String> {
     let width = rows.first().map_or(0, Vec::len);
@@ -363,6 +445,9 @@ pub fn predict_json(net: &modeldive_engine::graph::Network, rows: Vec<Vec<f32>>)
     }
     let count = rows.len();
     let name = net.inputs.first().map(|p| p.name.clone()).unwrap_or_default();
+    if !net.feature_names.is_empty() && net.feature_names.len() != width {
+        return Err(format!("this network needs {} numbers in each row ({}), not {width}", net.feature_names.len(), net.feature_names.join(", ")));
+    }
     let x = modeldive_engine::graph::Tensor::new(vec![count, width], rows.concat());
     let out = net.run(vec![(name, x)], &mut |_| modeldive_engine::graph::Flow::Continue).map_err(|e| e.to_string())?;
     let outputs: Vec<Json> = net
@@ -378,5 +463,10 @@ pub fn predict_json(net: &modeldive_engine::graph::Network, rows: Vec<Vec<f32>>)
             })
         })
         .collect();
-    Ok(obj! { "rows" => count, "outputs" => Json::Array(outputs) })
+    let mut j = obj! { "rows" => count };
+    if let Some(a) = answers(net, count, &out) {
+        j.insert("predictions", a);
+    }
+    j.insert("outputs", Json::Array(outputs));
+    Ok(j)
 }

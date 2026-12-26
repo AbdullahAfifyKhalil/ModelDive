@@ -94,6 +94,10 @@ pub fn datasets_for(m: &Gnn) -> Vec<String> {
             out.push(id.to_string());
         }
     }
+    // Any width: the karate club's friendships, with plain numbers on the members.
+    if out.is_empty() {
+        out.push(super::graph_core::EXAMPLE.to_string());
+    }
     out
 }
 
@@ -610,7 +614,7 @@ impl View for GraphView {
             names.push(spec.clone());
         }
         let chosen = names.iter().position(|n| *n == spec).unwrap_or(0);
-        let shown_names: Vec<String> = names.iter().map(|n| modeldive_engine::gnn_data::BUNDLED.iter().find(|b| b.0 == n).map(|b| b.1.to_string()).unwrap_or_else(|| std::path::Path::new(n).file_name().map(|f| f.to_string_lossy().into_owned()).unwrap_or_default())).collect();
+        let shown_names: Vec<String> = names.iter().map(|n| modeldive_engine::gnn_data::BUNDLED.iter().find(|b| b.0 == n).map(|b| b.1.to_string()).or_else(|| (n == super::graph_core::EXAMPLE).then(|| tr("Example graph"))).unwrap_or_else(|| std::path::Path::new(n).file_name().map(|f| f.to_string_lossy().into_owned()).unwrap_or_default())).collect();
         if let Some(k) = ui.dropdown(id("gnn-data"), cols[0], &shown_names, chosen) {
             self.data = Some(names[k].clone());
             self.selected = None;

@@ -113,10 +113,27 @@ pub fn path() -> PathBuf {
 /// Notes are read and written by the window, the API and the CLI; one at a time in a process.
 static LOCK: Mutex<()> = Mutex::new(());
 
-fn load_from(p: &Path) -> Vec<Note> {
-    let Ok(t) = std::fs::read_to_string(p) else { return Vec::new() };
-    let Ok(j) = Json::parse(&t) else { return Vec::new() };
+/// The file as this version understands it: a list whose every note is one.
+fn whole(j: &Json) -> bool {
+    j.get("notes").and_then(Json::as_array).is_some_and(|a| a.iter().all(|n| Note::from_json(n).is_some()))
+}
+
+fn notes_in(j: &Json) -> Vec<Note> {
     j.get("notes").and_then(Json::as_array).unwrap_or(&[]).iter().filter_map(Note::from_json).collect()
+}
+
+/// To read only: whatever notes can be read (a damaged file is left as it is).
+fn load_from(p: &Path) -> Vec<Note> {
+    crate::util::read_kept(p, |_| true).ok().flatten().map(|j| notes_in(&j)).unwrap_or_default()
+}
+
+/// To change and save: a file that is damaged, or holds a note this version does not know, is
+/// copied aside first. An error means it could not be, and nothing may be saved over it.
+fn load_to_change(p: &Path) -> Result<Vec<Note>, String> {
+    if crate::util::read_kept(p, whole).is_err() {
+        crate::util::keep_damaged(p)?;
+    }
+    Ok(load_from(p))
 }
 
 fn save_to(p: &Path, notes: &[Note]) -> Result<(), String> {
@@ -186,10 +203,14 @@ pub fn rev() -> u64 {
 
 fn change(f: impl FnOnce(&mut Vec<Note>) -> Result<String, String>) -> Result<String, String> {
     let _g = LOCK.lock().unwrap_or_else(|e| e.into_inner());
-    let p = path();
-    let mut notes = load_from(&p);
+    change_in(&path(), f)
+}
+
+fn change_in(p: &Path, f: impl FnOnce(&mut Vec<Note>) -> Result<String, String>) -> Result<String, String> {
+    let _other = crate::util::lock_file(p, std::time::Duration::from_secs(5))?;
+    let mut notes = load_to_change(p)?;
     let r = f(&mut notes)?;
-    save_to(&p, &notes)?;
+    save_to(p, &notes)?;
     REV.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
     crate::catalog::events::bump();
     Ok(r)
@@ -684,6 +705,36 @@ mod tests {
         // here share annotations.json, so they take turns.
         let _g = ONE.lock();
         f();
+    }
+
+    #[test]
+    fn a_damaged_notes_file_is_kept_and_never_lost() {
+        let dir = std::env::temp_dir().join(format!("modeldive-notes-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let p = dir.join("annotations.json");
+        let note = |id: &str| Note { id: id.into(), model: "/m".into(), target: "layer".into(), key: "1".into(), kind: "note".into(), text: "t".into(), color: String::new(), about: String::new(), created: String::new() };
+        let kept = || std::fs::read_dir(&dir).unwrap().flatten().filter(|e| e.file_name().to_string_lossy().contains(".bad-")).map(|e| std::fs::read_to_string(e.path()).unwrap()).collect::<Vec<_>>();
+        let add = |id: &'static str| change_in(&p, |n| { n.push(note(id)); Ok(String::new()) });
+        add("n1").unwrap();
+        assert!(kept().is_empty());
+        // Cut off in the middle.
+        std::fs::write(&p, r#"{"version":1,"notes":[{"id":"n1","#).unwrap();
+        assert!(load_from(&p).is_empty());
+        add("n2").unwrap();
+        assert_eq!((load_from(&p).len(), kept().len()), (1, 1));
+        assert!(kept()[0].ends_with(r#"{"id":"n1","#));
+        // A note of a newer version is kept aside too, and the others stay.
+        let mut j = obj! { "notes" => Json::Array(vec![note("n3").to_json(), obj! { "id" => "n4", "target" => "planet" }]) };
+        std::fs::write(&p, j.to_compact()).unwrap();
+        add("n5").unwrap();
+        assert_eq!((load_from(&p).len(), kept().len()), (2, 2));
+        // Where no copy can be made, nothing is written.
+        j.insert("notes", 3);
+        std::fs::remove_file(&p).unwrap();
+        std::fs::create_dir(&p).unwrap();
+        assert!(add("n6").is_err() && p.is_dir());
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

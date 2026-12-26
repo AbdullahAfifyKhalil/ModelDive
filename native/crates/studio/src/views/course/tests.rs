@@ -107,6 +107,7 @@ fn trying_things_never_breaks_the_picture() {
 fn lessons_are_whole() {
     let mut ids = std::collections::HashSet::new();
     let studio_views = crate::views::all();
+    assert_eq!(all().count(), BOOKS.iter().map(|b| b.len()).sum::<usize>(), "a chapter is in no level, or in two");
     for l in all() {
         assert!(ids.insert(l.id), "{} twice", l.id);
         assert!(done_id(l).len() <= 48 && done_id(l).chars().all(|c| c.is_ascii_alphanumeric() || c == '-'));
@@ -131,15 +132,15 @@ fn lessons_are_whole() {
         }
     }
     for l in all().filter(|l| l.view == "Algorithms") {
-        let r = RUNS.iter().find(|r| r.0 == l.id).unwrap_or_else(|| panic!("{}: which algorithm", l.id));
+        let r = runs(l.id).unwrap_or_else(|| panic!("{}: which algorithm", l.id));
         assert!(crate::algos::lookup(r.1).is_some(), "no algorithm {}", r.1);
     }
     for i in 0..CHAPTERS.len() {
-        assert!(all().any(|l| l.chapter == i));
+        assert!(all().any(|l| l.chapter == i), "{}", CHAPTERS[i]);
     }
     // The right answer is not always in the same place.
     for k in 0..3 {
-        assert!(COURSE.iter().filter(|l| l.quiz.as_ref().is_some_and(|q| q.right == k)).count() >= 10);
+        assert!(all().filter(|l| l.quiz.as_ref().is_some_and(|q| q.right == k)).count() >= 10);
     }
 }
 
@@ -152,8 +153,12 @@ fn every_idea_has_a_lesson_and_every_view_can_ask() {
     let views: Vec<_> = crate::views::all().iter().map(|v| v.name()).collect();
     for (view, ids) in crate::components::why::BEHIND {
         assert!(views.contains(view), "no view {view}");
-        assert!((1..=4).contains(&ids.len()));
-        assert!(ids.iter().all(|i| crate::foundations::IDS.contains(i)), "{view}");
+        assert!((1..=5).contains(&ids.len()));
+        for id in *ids {
+            // A press on the lesson really asks for it.
+            crate::foundations::request(id, Default::default());
+            assert_eq!(crate::foundations::take().map(|t| t.0), Some(*id), "{view}");
+        }
     }
 }
 

@@ -317,14 +317,16 @@ impl ListenEnc {
         let Some(h) = h.filter(|_| ctc) else { return };
         let strip = Rect::new(r.x, wave_r.bottom() + 4.0, r.w, strip_h - 4.0);
         let fw = strip.w / h.frames.max(1) as f32;
-        let mut hover = None;
+        let (mut hover, mut free) = (None, f32::MIN);
         for (t, top) in h.frame_top.iter().enumerate() {
             let (tok, p) = top.first().cloned().unwrap_or_default();
             let cell = Rect::new(strip.x + t as f32 * fw, strip.y, fw.max(1.0), 14.0);
             let blank = tok == "·";
             let col = if blank { c(INK).with_alpha(0.06 + 0.1 * p) } else { c(ORANGE).with_alpha(0.3 + 0.7 * p) };
             ui.canvas.fill_rect(cell, col);
-            if h.emits.get(t).copied().unwrap_or(false) {
+            // A letter that would lie on the one before is left to the tooltip.
+            if h.emits.get(t).copied().unwrap_or(false) && cell.x >= free {
+                free = cell.x + 8.0;
                 let shown = if tok == "|" { "␣".to_string() } else { tok.clone() };
                 ui.label(Rect::new(cell.x - 3.0, strip.y + 16.0, 14.0, 14.0), &shown, 10.0, Font::Mono, c(if p < 0.5 { PINK } else { INK }));
             }
@@ -372,7 +374,10 @@ impl ListenEnc {
         let (mut x, mut y) = (r.x + 12.0, r.y + 26.0);
         for w in &h.words {
             let text = format!("{} ", w.text);
-            let tw = ui.text_width(&text, 14.0, Font::Regular);
+            let tw = ui.text_width(&text, 14.0, Font::Regular).min(r.w - 12.0);
+            if y + 20.0 > r.bottom() {
+                break;
+            }
             if x + tw > r.right() {
                 x = r.x + 12.0;
                 y += 22.0;

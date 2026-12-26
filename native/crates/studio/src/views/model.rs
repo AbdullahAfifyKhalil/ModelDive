@@ -77,10 +77,13 @@ fn draw_family(ui: &mut Ui, ctx: &mut Ctx, r: Rect, m: &modeldive_engine::family
     let sw = ui.text_width(&sure, 12.0, Font::Medium) + 4.0;
     ui.label(ui.at(inner, inner.w - sw, sw, inner.y + 2.0, 18.0), &sure, 12.0, Font::Medium, if m.confidence >= 0.7 { t.good } else { t.warning });
     ui.label(ui.at(inner, 0.0, inner.w, inner.y + 24.0, 20.0), &crate::lang::tr_dyn(m.family.description), 12.5, Font::Regular, t.ink2);
+    let own = m.evidence.iter().any(|c| c.source == "trained in ModelDive");
     let (run, color) = match m.family.run {
+        _ if own => (tr("It was trained here, and it runs here: open Live"), t.good),
         Run::Yes(note) => (trf("Runs in ModelDive: {}", &[&crate::lang::tr_dyn(note)]), t.good),
         Run::Partly(note) => (trf("Runs in part: {}", &[&crate::lang::tr_dyn(note)]), t.warning),
-        Run::InspectOnly => (tr("Inspect only — runner not built yet"), t.muted),
+        Run::InspectOnly if m.family.id == "unknown" => (tr("Its tensors can be read here. To run it, the app needs its config file beside it"), t.muted),
+        Run::InspectOnly => (tr("This kind can be read here, not run yet"), t.muted),
     };
     ui.label(ui.at(inner, 0.0, inner.w, inner.y + 46.0, 20.0), &run, 12.5, Font::Medium, color);
     let mut y = inner.y + 74.0;
@@ -199,7 +202,11 @@ impl View for Overview {
         let pipe_rows = self.pipe.as_ref().map(|(_, r)| r.clone()).unwrap_or_default();
         let (meta, extras) = self.contents.as_ref().map(|(_, a, b)| (a.clone(), b.clone())).unwrap_or_default();
         ui.scroll(id("overview"), r, |ui, area| {
-            let body = header(ui, area, &name, &path);
+            // The scroll bar has a gutter of its own.
+            let area = ui.at(area, 0.0, area.w - 12.0, area.y, area.h);
+            // The end of the path says enough; all of it is one hover away.
+            let body = header(ui, area, &name, &crate::util::short_path(&path));
+            ui.tooltip(Rect::new(area.x, area.y + 26.0, area.w * 0.75, (body.y - area.y - 36.0).max(18.0)), path.clone());
             let mut y = body.y;
             let cards = Rect::new(body.x, y, body.w, 64.0).columns(4, 12.0);
             // Each number opens the view that explains it.
@@ -280,7 +287,9 @@ impl View for Overview {
             // Diffusion pipelines: one row per component.
             y += super::model_pipe::draw(ui, ctx, Rect::new(body.x, y, body.w, 0.0), &pipe_rows);
             // The paradigm registry's family, its evidence and whether it runs.
-            if let Some(fm) = &family {
+            // A kind known from the file itself is told under Kind; "unrecognised" would contradict it.
+            let known = !matches!(sm.at(&["kind", "label"]).and_then(Json::as_str).unwrap_or(""), "" | "Unknown model type");
+            if let Some(fm) = family.as_ref().filter(|f| f.family.id != "unknown" || !known) {
                 y += draw_family(ui, ctx, Rect::new(body.x, y, body.w, 0.0), fm);
             }
             // Unknown files and vendor binaries: what can be said, and the first bytes.
@@ -317,7 +326,7 @@ impl View for Overview {
             let unknown_kind = matches!(s(&kind, "label"), "" | "Unknown model type");
             let (title, sub) = match fam {
                 Some(f) if unknown_kind => (crate::lang::tr_dyn(f.name), format!("{} · {}", s(&sm, "format"), crate::lang::tr_dyn(f.description))),
-                _ => (crate::lang::tr_dyn(s(&kind, "label")), format!("{} · {}", s(&kind, "modality"), s(&kind, "architecture"))),
+                _ => (crate::lang::tr_dyn(s(&kind, "label")), [s(&kind, "modality"), s(&kind, "architecture")].into_iter().filter(|p| !p.is_empty()).collect::<Vec<_>>().join(" · ")),
             };
             ui.label(Rect::new(inner.x, inner.y, inner.w, 22.0), &title, 15.0, Font::Medium, t.ink);
             ui.label(Rect::new(inner.x, inner.y + 22.0, inner.w, 20.0), &sub, 12.5, Font::Regular, t.ink2);
@@ -503,6 +512,24 @@ impl View for Tensors {
             None => "Tensors view; no tensor selected.".into(),
         }
     }
+    /// The chosen tensor with everything measured about it; without one, the list.
+    fn data(&self, ctx: &Ctx) -> Json {
+        use modeldive_core::obj;
+        let Some(m) = ctx.model.as_ref() else { return Json::Null };
+        let row = |t: &modeldive_core::TensorInfo| obj! { "name" => t.name.clone(), "shape" => Json::Array(t.shape.iter().map(|v| Json::from(*v as i64)).collect()), "type" => t.dtype.to_string(), "bytes" => t.nbytes as i64 };
+        match ctx.ws.tensor.as_ref().and_then(|n| m.source.info(n).ok()) {
+            Some(t) => {
+                let mut j = row(t);
+                for (key, at) in [("values", "stats"), ("spectrum", "spectral")] {
+                    if let Some(Some(Ok(v))) = self.jobs.get(&(t.name.clone(), at)).map(|j| j.result.as_ref()) {
+                        j.insert(key, v.clone());
+                    }
+                }
+                j
+            }
+            None => obj! { "tensors" => Json::Array(m.source.tensors().iter().take(4096).map(row).collect()) },
+        }
+    }
     fn actions(&self) -> Vec<super::ActionSpec> {
         use super::ActionSpec as A;
         vec![
@@ -534,10 +561,9 @@ impl View for Tensors {
         let Some(m) = ctx.model.as_ref() else { return };
         let t = ui.theme.clone();
         let source = m.source.clone();
-        let (list_r, detail_r) = r.take_left((r.w * 0.42).clamp(320.0, 560.0));
+        let r = super::header(ui, r, &tr("Tensors"), &tr("Every block of numbers in the file. Choose one to see how its values spread, what the matrix looks like and how many directions it really uses."));
+        let (list_r, detail_r) = r.take_left((r.w * 0.48).clamp(340.0, 640.0));
         let detail_r = detail_r.pad(16.0, 0.0, 0.0, 0.0);
-        let (ask_r, detail_r) = detail_r.take_top(34.0);
-        crate::components::header::ask_chip(ui, Rect::new(ask_r.x, ask_r.y, ask_r.w, 28.0));
 
         // The list.
         let (search, list) = list_r.take_top(38.0);
@@ -560,7 +586,7 @@ impl View for Tensors {
         ui.card(list);
         use crate::components::table::{Column, Value};
         use std::fmt::Write as _;
-        let cols = [Column::new(mark("Name"), 0.52).mono(), Column::new(mark("Shape"), 0.22), Column::new(mark("Type"), 0.1), Column::new(mark("Size"), 0.16)];
+        let cols = [Column::new(mark("Name"), 0.52).mono(), Column::new(mark("Shape"), 0.18), Column::new(mark("Type"), 0.12), Column::new(mark("Size"), 0.18)];
         let cell = |r: usize, c: usize| {
             let ti = item_at(r);
             match c {
@@ -575,12 +601,14 @@ impl View for Tensors {
                     }
                     Value::Num(ti.numel() as f64, s)
                 }
-                2 => Value::Text(ti.dtype.to_string()),
+                2 => Value::Text(ti.dtype.to_string().replace("bfloat", "BF").replace("float", "F").replace("uint", "U").replace("int", "I")),
                 _ => Value::Num(ti.nbytes as f64, util::bytes(ti.nbytes as f64)),
             }
         };
         // The chosen tensor is the shared one.
-        self.table.selected = ctx.ws.tensor.as_ref().and_then(|n| (0..item_count).position(|i| item_at(i).name == *n));
+        // Before anybody chooses, the first matrix of a layer (the largest tables take longest to read).
+        let shown = ctx.ws.tensor.clone().or_else(|| all_tensors.iter().filter(|t| t.shape.len() == 2 && t.readable).min_by_key(|t| (!t.name.contains("layers.0.") && !t.name.contains("blk.0."), t.numel())).map(|t| t.name.clone()));
+        self.table.selected = shown.as_ref().and_then(|n| (0..item_count).position(|i| item_at(i).name == *n));
         let choices = |r: usize| tensor_choices(&item_at(r).name);
         let ev = self.table.draw(ui, ctx, "tensor-list", list.inset(4.0), &cols, item_count, 28.0, &cell, Some(&choices));
         if let Some(r) = ev.clicked {
@@ -591,7 +619,7 @@ impl View for Tensors {
         }
 
         // The detail.
-        let Some(name) = ctx.ws.tensor.clone() else {
+        let Some(name) = shown else {
             empty(ui, detail_r, &tr("Choose a tensor"), &tr("Pick one on the left to see its values: their spread, a picture of the matrix, and its singular values (how much each direction matters)."));
             return;
         };
@@ -795,6 +823,8 @@ impl View for Architecture {
         crate::components::header::ask_chip(ui, Rect::new(r.x, r.y, r.w, 28.0));
         let r = r.pad(0.0, 34.0, 0.0, 0.0);
         ui.scroll(id("architecture"), r, |ui, area| {
+            // The scroll bar has a gutter of its own.
+            let area = ui.at(area, 0.0, area.w - 12.0, area.y, area.h);
             let fam = j.get("family").cloned().unwrap_or_default();
             let title = if s(&fam, "title").is_empty() { tr("Architecture") } else { s(&fam, "title").to_string() };
             let mut body = header(ui, area, &title, s(&fam, "what"));
@@ -911,7 +941,8 @@ impl Health {
     fn draw_spectra(&mut self, ui: &mut Ui, ctx: &mut Ctx, body: Rect) {
         let t = ui.theme.clone();
         let Some(job) = self.spectra.as_mut() else {
-            if crate::components::act::button(ui, "spectra", Rect::new(body.x, body.y, 200.0, 34.0), &tr("Compute the spectra"), ButtonKind::Primary) {
+            let small = ctx.model.as_ref().is_some_and(|m| m.source.tensors().iter().map(|t| t.nbytes).sum::<u64>() < 200 << 20);
+            if crate::components::act::button(ui, "spectra", Rect::new(body.x, body.y, 200.0, 34.0), &tr("Compute the spectra"), ButtonKind::Primary) || small {
                 self.start_spectra(ctx);
             }
             ui.paragraph(Rect::new(body.x + 216.0, body.y, body.w - 216.0, 40.0), &tr("Singular values of every weight matrix: the power-law exponent alpha of the eigenvalue tail (2–6 is typical of well-trained layers), stable rank, and eigenvalues outside the random-matrix bulk."), 12.0, Font::Regular, t.muted);
@@ -938,7 +969,11 @@ impl Health {
         for (i, (k, v)) in cards.iter().enumerate() {
             stat(ui, Rect::new(body.x + i as f32 * 188.0, body.y, 180.0, 56.0), k, v);
         }
-        let y = body.y + 68.0;
+        let note = tr("Alpha says how a matrix's strength is shared among its directions. In well-trained models it usually lies between 2 and 6. Near or under 2, a few directions carry too much, a sign of training too hard or too long; far above 6, the matrix is still close to random.");
+        let nx = 3.0 * 188.0;
+        let (nr, below) = if body.w - nx > 260.0 { (Rect::new(body.x + nx, body.y, body.w - nx, 64.0), 0.0) } else { (Rect::new(body.x, body.y + 62.0, body.w, 34.0), 40.0) };
+        ui.paragraph(nr, &note, 11.0, Font::Regular, ui.theme.muted);
+        let y = body.y + 76.0 + below;
         let h = (body.bottom() - y).max(240.0);
         let (left, right) = (Rect::new(body.x, y, body.w * 0.55 - 8.0, h * 0.55), Rect::new(body.x + body.w * 0.55 + 8.0, y, body.w * 0.45 - 8.0, h));
         // Alpha through the layers, one line per matrix kind.
@@ -1097,14 +1132,16 @@ impl View for Health {
             return;
         }
         let Some(m) = ctx.model.as_ref() else { return };
+        let small = m.source.tensors().iter().map(|t| t.nbytes).sum::<u64>() < 1 << 30;
         let Some(job) = self.job.as_mut() else {
-            if crate::components::act::button(ui, "check", Rect::new(body.x, body.y, 160.0, 34.0), &tr("Check every tensor"), ButtonKind::Primary) {
+            // A small file is read in a moment: no need to ask.
+            if crate::components::act::button(ui, "check", ui.at(body, 0.0, 180.0, body.y, 34.0), &tr("Check every tensor"), ButtonKind::Primary) || small {
                 let source = m.source.clone();
                 self.job = Some(Job::spawn(move |p| {
                     crate::jobs::with_analysis(p, |progress| modeldive_analysis::scan::health(source.as_ref(), false, progress).map_err(|e| e.to_string()))
                 }));
             }
-            ui.label(Rect::new(body.x + 176.0, body.y, 400.0, 34.0), &tr("Reads all the weights once; large models take a while."), 12.5, Font::Regular, t.muted);
+            ui.label(ui.at(body, 196.0, 400.0, body.y, 34.0), &tr("Reads all the weights once; large models take a while."), 12.5, Font::Regular, t.muted);
             return;
         };
         match job.done() {
@@ -1184,141 +1221,6 @@ impl View for Health {
                     ui.label(Rect::new(legend.x + 32.0, ly, legend.w - 32.0, 20.0), short_name, 11.5, Font::Mono, t.ink2);
                 }
                 let _ = Color::WHITE;
-            }
-        }
-    }
-}
-
-// ---------------------------------------------------------------------------------------------
-
-#[derive(Default)]
-pub struct Experts {
-    found: Option<Json>,
-    compare: Option<Job<Json>>,
-    layer: usize,
-}
-
-impl View for Experts {
-    fn name(&self) -> &'static str {
-        mark("Experts")
-    }
-    fn group(&self) -> &'static str {
-        mark("Model")
-    }
-    fn hint(&self) -> &'static str {
-        mark("For mixture-of-experts models: where the experts are and how alike they are")
-    }
-    fn context(&self, _ctx: &Ctx) -> String {
-        match &self.found {
-            Some(j) => format!("Experts, layer {}: {}", self.layer, brief(j)),
-            None => "Experts view: no experts found yet.".into(),
-        }
-    }
-    fn reset(&mut self) {
-        self.found = None;
-        self.compare = None;
-        self.layer = 0;
-    }
-    fn busy(&self) -> bool {
-        self.compare.as_ref().is_some_and(|j| j.result.is_none())
-    }
-    fn actions(&self) -> Vec<super::ActionSpec> {
-        use super::ActionSpec as A;
-        let data = crate::catalog::spec::t("object", "is_moe, experts, top_k, layers [{layer, mean_similarity}], chosen {layer, similarity (expert × expert), distinctness (per expert)}.");
-        vec![
-            A::new("compare", mark("Compare the experts"), "Find the experts and compare them layer by layer (cosine similarity of their weights).").long().returns("data", data.clone()),
-            A::new("layer", mark("Choose a layer"), "Show one layer's expert × expert similarity and each expert's distinctness.").int("index", "Index into the MoE layers (0 = the first MoE layer).").req().range(0.0, 1.0e4).returns("data", data.clone()),
-            A::new("read", mark("Read the experts"), "The experts found and how alike they are, as data.").read_only().returns("data", data),
-            A::new("open", mark("Open the layer elsewhere"), "Open the chosen layer in Routing or Tensors.").choice("view", "Where.", &["Routing", "Tensors"]).req(),
-        ]
-    }
-    fn act(&mut self, ctx: &mut Ctx, action: &str, args: &Json) -> Option<String> {
-        let m = ctx.model.as_ref()?;
-        let source = m.source.clone();
-        let found = self.found.get_or_insert_with(|| modeldive_analysis::experts::find(source.as_ref())).clone();
-        if found.get("is_moe").and_then(Json::as_bool) != Some(true) {
-            return Some("this model is dense: it has no experts".into());
-        }
-        match action {
-            "compare" => {
-                if self.compare.is_none() {
-                    self.compare = Some(Job::spawn(move |p| crate::jobs::with_analysis(p, |progress| modeldive_analysis::experts::compare(source.as_ref(), progress).map_err(|e| e.to_string()))));
-                }
-                Some("comparing the experts".into())
-            }
-            "layer" => {
-                self.layer = args.get("index").and_then(Json::as_i64).filter(|v| *v >= 0)? as usize;
-                Some(format!("layer index {}", self.layer))
-            }
-            "read" => Some("read".into()),
-            "open" => {
-                let view = args.get("view").and_then(Json::as_str)?.to_string();
-                let layer = self.compare.as_ref().and_then(|j| j.result.as_ref()).and_then(|r| r.as_ref().ok()).and_then(|j| arr(j, "layers").get(self.layer).map(|l| f(l, "layer") as usize)).unwrap_or(0);
-                ctx.open_in(&view, crate::workspace::Target::new().layer(layer));
-                Some(format!("opening layer {layer} in {view}"))
-            }
-            _ => None,
-        }
-    }
-    fn data(&self, _ctx: &Ctx) -> Json {
-        use modeldive_core::obj;
-        let mut out = obj! { "is_moe" => self.found.as_ref().and_then(|j| j.get("is_moe")).and_then(Json::as_bool).unwrap_or(false), "experts" => self.found.as_ref().map(|j| f(j, "experts") as i64), "top_k" => self.found.as_ref().map(|j| f(j, "top_k") as i64) };
-        if let Some(Ok(j)) = self.compare.as_ref().and_then(|j| j.result.as_ref()) {
-            let layers = arr(j, "layers");
-            out.insert("layers", Json::Array(layers.iter().map(|l| obj! { "layer" => f(l, "layer") as i64, "mean_similarity" => f(l, "mean_similarity") }).collect()));
-            if let Some(l) = layers.get(self.layer.min(layers.len().saturating_sub(1))) {
-                out.insert("chosen", obj! { "layer" => f(l, "layer") as i64, "similarity" => l.get("similarity").cloned().unwrap_or(Json::Null), "distinctness" => l.get("distinctness").cloned().unwrap_or(Json::Null) });
-            }
-        }
-        out
-    }
-
-    fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
-        let Some(m) = ctx.model.as_ref() else { return };
-        let t = ui.theme.clone();
-        let source = m.source.clone();
-        let found = self.found.get_or_insert_with(|| modeldive_analysis::experts::find(source.as_ref())).clone();
-        if found.get("is_moe").and_then(Json::as_bool) != Some(true) {
-            empty(ui, r, &tr("No experts"), &tr("This model is dense: every token goes through the same feed-forward weights. Mixture-of-experts models (Mixtral, Qwen MoE, DeepSeek, gpt-oss…) route each token to a few of many experts."));
-            return;
-        }
-        let body = header(ui, r, &tr("Experts"), &trf("{} experts per layer, {} chosen for each token.", &[&f(&found, "experts"), &f(&found, "top_k")]));
-        let job = self.compare.get_or_insert_with(|| {
-            let source = source.clone();
-            Job::spawn(move |p| crate::jobs::with_analysis(p, |progress| modeldive_analysis::experts::compare(source.as_ref(), progress).map_err(|e| e.to_string())))
-        });
-        match job.done() {
-            None => working(ui, body, &tr("Comparing the experts"), 0.0),
-            Some(Err(e)) => error(ui, body, &e.clone()),
-            Some(Ok(j)) => {
-                let layers = arr(j, "layers").to_vec();
-                if layers.is_empty() {
-                    return;
-                }
-                let names: Vec<String> = layers.iter().map(|l| format!("{}", f(l, "layer"))).collect();
-                let mean: Vec<f32> = layers.iter().map(|l| f(l, "mean_similarity") as f32).collect();
-                let top = Rect::new(body.x, body.y, body.w, 200.0);
-                let inner = ui.panel(top, &tr("How alike the experts are, per layer (mean cosine similarity)"));
-                if let Some(k) = charts::bar_chart(ui, inner, &mean, &|i| trf("layer {}", &[&names[i]]), &|_| t.series) {
-                    if ui.input.pressed {
-                        self.layer = k;
-                    }
-                }
-                self.layer = self.layer.min(layers.len() - 1);
-                let l = &layers[self.layer];
-                let sim: Vec<f32> = arr(l, "similarity").iter().flat_map(|row| row.as_array().unwrap_or(&[]).iter().filter_map(Json::as_f64).map(|v| v as f32).collect::<Vec<_>>()).collect();
-                let n = (sim.len() as f32).sqrt() as usize;
-                let side = (r.bottom() - top.bottom() - 70.0).min(body.w / 2.0 - 20.0).max(160.0);
-                let cards = Rect::new(body.x, top.bottom() + 12.0, body.w, side + 50.0).columns(2, 12.0);
-                let inner = ui.panel(cards[0], &trf("Layer {}: expert × expert similarity (click a bar above)", &[&names[self.layer]]));
-                let real_layer = f(l, "layer") as usize;
-                let ow = crate::components::open_in_width(ui);
-                crate::components::open_in_menu(ui, ctx, Rect::new(cards[0].right() - ow - 10.0, cards[0].y + 8.0, ow, 22.0), None, id("experts-open-in"), &[(mark("Routing"), crate::workspace::Target::new().layer(real_layer)), (mark("Tensors"), crate::workspace::Target::new().layer(real_layer))]);
-                charts::heatmap(ui, Rect::new(inner.x, inner.y, side.min(inner.w), side.min(inner.h)), &sim, n, n, true, &|a, b, v| trf("expert {} vs {}: {}", &[&a, &b, &util::num(v as f64)]));
-                let inner = ui.panel(cards[1], &tr("How different each expert is from the others"));
-                let dist = floats(l, "distinctness");
-                charts::bar_chart(ui, inner, &dist, &|i| trf("expert {}", &[&i]), &|i| t.palette[i % 8]);
-                let _ = id2("x", 0);
             }
         }
     }

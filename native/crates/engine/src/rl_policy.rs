@@ -136,6 +136,9 @@ impl Mlp {
             if i + 1 < n || act_last {
                 act.apply(&mut h);
             }
+            if i + 1 < n + usize::from(act_last) && crate::rely::skipped(i) {
+                h.fill(0.0);
+            }
             trace.push(h.clone());
         }
         h

@@ -42,6 +42,21 @@ pub struct Base {
     pub path: PathBuf,
 }
 
+/// Whether the training tape can cover this kind of model, from its configuration alone (the
+/// loaded weights are checked again when a run starts).
+pub fn covers(source: &dyn modeldive_core::Source) -> bool {
+    thread_local!(static LAST: std::cell::RefCell<(PathBuf, bool)> = const { std::cell::RefCell::new((PathBuf::new(), true)) });
+    // Asked on every frame: read once for each model.
+    if let Some(known) = LAST.with(|l| (l.borrow().0 == source.path()).then(|| l.borrow().1)) {
+        return known;
+    }
+    let (config, meta) = (source.config(), source.metadata());
+    let kind = [config.get("model_type"), meta.get("general.architecture")].into_iter().flatten().find_map(Json::as_str).unwrap_or_default().to_lowercase();
+    let fits = !["mamba", "rwkv", "moe", "mixtral", "deepseek", "jamba", "griffin", "recurrent", "mpt", "dbrx"].iter().any(|x| kind.contains(x));
+    LAST.with(|l| *l.borrow_mut() = (source.path().to_path_buf(), fits));
+    fits
+}
+
 impl Base {
     pub fn open(path: &Path, progress: &dyn Fn(f64, &str)) -> Result<Base> {
         let source = modeldive_engine::gguf::open(path)?;
@@ -157,7 +172,15 @@ pub fn run_plan(plan: &Plan, control: &Control, send: &dyn Fn(Msg) -> bool, prog
     });
     send(Msg::Estimate(est));
     std::fs::create_dir_all(&plan.out_dir)?;
+    let mut ended = crate::train_job::Ended::new(&plan.out_dir, &plan.recipe);
+    ended.checkpoint = plan.out_dir.join("adapter").to_string_lossy().to_string();
     let mut cb = |e: Event| {
+        match &e {
+            Event::Eval { step, loss, .. } => ended.eval(*step, *loss, None),
+            Event::Step(s) => ended.step(s.step, s.loss, s.lr),
+            Event::Done { steps, stopped, .. } => (ended.steps, ended.stopped) = (*steps, *stopped),
+            _ => {}
+        }
         if let Event::Step(s) = &e {
             if s.step % 5 == 0 {
                 progress(s.step as f64 / total.max(1) as f64, &format!("step {} / {total} · loss {:.4}", s.step, s.loss));
@@ -167,7 +190,10 @@ pub fn run_plan(plan: &Plan, control: &Control, send: &dyn Fn(Msg) -> bool, prog
             control.stop.store(true, std::sync::atomic::Ordering::Relaxed);
         }
     };
-    t.run(&train, &val, control, &mut cb)
+    t.run(&train, &val, control, &mut cb)?;
+    ended.log(true);
+    ended.note(&t.recipe.method, &plan.label(), &plan.out_dir, &plan.data);
+    Ok(())
 }
 
 /// The run's record for the results store.
@@ -228,11 +254,13 @@ pub fn export(base: &Path, adapter: &Path, out: &Path, gguf: Option<&str>, progr
         }
     }
     j.insert("merged", out.to_string_lossy().to_string());
+    crate::journal::exported("merge", &base.to_string_lossy(), &out.to_string_lossy(), "");
     if let Some(preset) = gguf {
         let file = modeldive_engine::weights::output::gguf_beside(out);
         let a = obj! { "input" => out.to_string_lossy().to_string(), "output" => file.to_string_lossy().to_string(), "preset" => preset };
         let q = modeldive_engine::weights::ops::run("quantize", &a, &|k, m| progress(0.5 + 0.5 * k, m))?;
         j.insert("gguf", q);
+        crate::journal::exported("quantise", &out.to_string_lossy(), &file.to_string_lossy(), preset);
     }
     Ok(j)
 }

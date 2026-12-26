@@ -212,6 +212,7 @@ pub fn part_picker(ui: &mut Ui, r: Rect, part: &mut Part) -> bool {
 // Vision-language models in the Attention, Logit lens and Attribution views
 
 /// The open vision-language model with the Workspace picture, when both are ready.
+#[derive(Clone)]
 pub struct VlmInput {
     pub vlm: Arc<modeldive_engine::vlm::Vlm>,
     pub file: String,

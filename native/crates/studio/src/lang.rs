@@ -355,7 +355,7 @@ pub fn tr_s(english: &'static str) -> &'static str {
 /// The text in the current language (English when there is no translation).
 #[inline]
 pub fn tr(english: &'static str) -> String {
-    tr_s(english).to_string()
+    one_kind(tr_s(english)).into_owned()
 }
 
 /// Marks text for translation and returns it unchanged: for names and tables that stay
@@ -390,13 +390,29 @@ pub fn tr_dyn_cow<'a>(english: &'a str) -> Cow<'a, str> {
 /// `tr` for text that is not a literal (looked up by value).
 #[inline]
 pub fn tr_dyn(english: &str) -> String {
-    tr_dyn_cow(english).into_owned()
+    one_kind(&tr_dyn_cow(english)).into_owned()
+}
+
+/// Where numbers are written 0–9 (`PlainDigits`, the Western digits setting), the ones a
+/// translation brings along are too, so one page never mixes two kinds.
+fn one_kind(s: &str) -> Cow<'_, str> {
+    let plain = PLAIN.with(|p| p.get() > 0) || WESTERN_DIGITS.load(std::sync::atomic::Ordering::Relaxed);
+    let value = |c: char| [0x0660u32, 0x06F0, 0x09E6].iter().find_map(|z| (c as u32).checked_sub(*z).filter(|d| *d < 10));
+    if !plain || s.is_ascii() || !s.chars().any(|c| value(c).is_some()) {
+        return Cow::Borrowed(s);
+    }
+    Cow::Owned(s.chars().map(|c| match value(c) {
+        Some(d) => char::from(b'0' + d as u8),
+        None if c == '٫' => '.',
+        None => c,
+    }).collect())
 }
 
 /// `tr` with `{}` placeholders filled in order. A translation whose grammar needs another
 /// order names the values instead: `{1}` is the first, `{2}` the second, and so on.
 pub fn trf(english: &'static str, args: &[&dyn std::fmt::Display]) -> String {
-    let text = tr_s(english);
+    let text = one_kind(tr_s(english));
+    let text = text.as_ref();
     // In a right-to-left sentence each value is isolated, so "109.9 MB" or a file name keeps
     // its own order instead of being rearranged around the words next to it.
     let isolate = rtl();
@@ -517,6 +533,11 @@ pub fn number_digits(s: &str) -> String {
     } else {
         s.to_string()
     }
+}
+
+/// `number_digits` for a quantity with its unit or in a short phrase ("40 W", "1,416 ± 3").
+pub fn quantity(s: &str) -> String {
+    s.split(' ').map(number_digits).collect::<Vec<_>>().join(" ")
 }
 
 /// Which strings a language's file is missing, for the translation check.

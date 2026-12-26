@@ -87,6 +87,8 @@ pub struct Evidence {
     pub files: Vec<String>,
     /// A CTranslate2 model's spec ("WhisperSpec", "TransformerSpec", ...).
     pub ct2_spec: Option<String>,
+    /// A network trained in ModelDive: its family, and what it was trained for.
+    pub trained: Option<(&'static str, String)>,
 }
 
 /// One piece of evidence and what it pointed to.
@@ -142,6 +144,11 @@ pub fn clues(e: &Evidence) -> Vec<Clue> {
     if let Some(kind) = s(&e.adapter, "peft_type") {
         let base = s(&e.adapter, "base_model_name_or_path").unwrap_or_default();
         out.push(clue("adapter_config.json peft_type", if base.is_empty() { kind } else { format!("{kind} for {base}") }, "adapter", 3.0));
+    }
+
+    // The file says which layers it was built from: nothing is guessed.
+    if let Some((family, what)) = &e.trained {
+        out.push(clue("trained in ModelDive", what.clone(), family, 4.0));
     }
 
     // A diffusers pipeline.
@@ -372,9 +379,11 @@ fn is_standalone_model_file(name: &str) -> bool {
 pub fn add_source(e: &mut Evidence, source: &dyn modeldive_core::Source) {
     e.tensor_names = source.tensors().iter().take(4000).map(|t| t.name.clone()).collect();
     let meta = source.metadata();
-    if let Some(spec) = meta.get("spec").and_then(Json::as_str) {
+    // CTranslate2 names a class ("WhisperSpec"); networks trained here keep their layers under the same key.
+    if let Some(spec) = meta.get("spec").and_then(Json::as_str).filter(|v| v.ends_with("Spec")) {
         e.ct2_spec = Some(spec.to_string());
     }
+    e.trained = crate::graph::trained::recognize(source).map(|(f, what)| (if matches!(f, crate::graph::Family::Convolutional) { "cnn-vision" } else { "mlp" }, what));
     if meta.get("general.architecture").is_some() {
         e.gguf = meta;
     }

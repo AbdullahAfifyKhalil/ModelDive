@@ -26,6 +26,8 @@ pub struct SeeVit {
     pub path: String,
     pub choosing: bool,
     pub run_next: bool,
+    /// The example picture was put in once; an emptied field stays empty.
+    offered: bool,
     stream: Option<Stream<Event>>,
     picture: Option<(usize, usize, Vec<u32>)>,
     layers: Vec<Layer>,
@@ -201,6 +203,10 @@ impl SeeVit {
         let choose_w = ui.button_width(&tr("Choose…")).max(88.0) + 8.0;
         let (choose, field) = field.take_right(choose_w);
         self.files.pull(&ctx.ws, &mut self.path, crate::workspace::PICTURE);
+        if self.path.is_empty() && !std::mem::replace(&mut self.offered, true) {
+            self.path = crate::practice_data::example("picture").unwrap_or_default();
+            self.run_next = !self.path.is_empty();
+        }
         ui.text_field(id("see-vit-path"), field.pad(0.0, 3.0, 8.0, 3.0), &mut self.path, &tr("A picture (png, jpg, heic…) — or drop one here"));
         self.files.push(&mut ctx.ws, &self.path);
         let run_next = std::mem::take(&mut self.run_next);

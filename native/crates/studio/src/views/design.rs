@@ -18,7 +18,7 @@ use super::{pairs, ActionSpec, Section, View};
 use crate::components::act;
 use crate::design::{self as dz, estimate, probe, Design, Inst, Registry, Report};
 use crate::jobs::{Job, Stream};
-use crate::lang::{mark, tr, trf};
+use crate::lang::{mark, tr, tr_dyn, trf};
 use crate::Ctx;
 
 const TABS: [&str; 6] = [mark("Design"), mark("Guide"), mark("Data"), mark("Recipe"), mark("Probes"), mark("Blocks")];
@@ -42,6 +42,37 @@ const CHOICES: [(&str, &str, &[&str]); 7] = [
     ("device", mark("Device"), &["cpu", "m2", "m3max", "rtx3060", "rtx4090", "a100", "h100", "8xh100"]),
 ];
 
+/// A recipe choice as people write it: "adamw" is AdamW, "8xh100" is 8 × NVIDIA H100.
+fn choice_name(id: &str) -> String {
+    let fixed = match id {
+        "adamw" => "AdamW",
+        "adam" => "Adam",
+        "sgd" => "SGD",
+        "lion" => "Lion",
+        "adam8bit" => "Adam 8-bit",
+        "cpu" => "CPU",
+        "m2" => "Apple M2",
+        "m3max" => "Apple M3 Max",
+        "rtx3060" => "NVIDIA RTX 3060",
+        "rtx4090" => "NVIDIA RTX 4090",
+        "a100" => "NVIDIA A100",
+        "h100" => "NVIDIA H100",
+        "8xh100" => "8 × NVIDIA H100",
+        "dpo" => "DPO",
+        "causal_lm" => return tr("predict the next token"),
+        "masked_lm" => return tr("fill in hidden tokens"),
+        "seq2seq" => return tr("turn one text into another"),
+        "none" => return tr("None"),
+        _ => "",
+    };
+    if !fixed.is_empty() {
+        return fixed.into();
+    }
+    let words = id.replace('_', " ");
+    let mut c = words.chars();
+    c.next().map_or(String::new(), |f| f.to_uppercase().collect::<String>() + c.as_str())
+}
+
 pub enum PMsg {
     Step { run: usize, step: usize, loss: f32 },
     Failed(usize, String),
@@ -61,6 +92,8 @@ pub struct DesignView {
     dataset: String,
     data_job: Option<Job<Json>>,
     data_result: Option<Json>,
+    /// The tokenizer.json trained here, handed to Train with the design.
+    tokenizer: Option<PathBuf>,
     tok_vocab: String,
     probe_kind: usize,
     probe: Option<Stream<PMsg>>,
@@ -99,6 +132,7 @@ impl Default for DesignView {
             dataset: std::env::var("MODELDIVE_DESIGN_DATA").unwrap_or_default(),
             data_job: None,
             data_result: None,
+            tokenizer: None,
             tok_vocab: "1024".into(),
             probe_kind: 0,
             probe: None,
@@ -152,7 +186,9 @@ fn bytes(n: f64) -> String {
 }
 
 fn secs(s: f64) -> String {
-    if s < 120.0 {
+    if s < 1.0 {
+        "< 1 s".into()
+    } else if s < 120.0 {
         format!("{s:.0} s")
     } else if s < 7200.0 {
         format!("{:.0} min", s / 60.0)
@@ -361,8 +397,12 @@ impl DesignView {
                     budget += d.len();
                     budget > 1_500_000
                 });
-                let (train, held) = docs.split_at(cut.unwrap_or(docs.len() * 9 / 10).min(docs.len()));
+                // Some to learn from, whatever the number of documents and however long the first.
+                let (train, held) = docs.split_at(cut.unwrap_or(docs.len() * 9 / 10).clamp(1, docs.len()));
                 let bpe = dz::tokenizer::Bpe::train(train, vocab, &|f| p.set(f, tr("training the tokeniser")));
+                if bpe.merges.is_empty() {
+                    return Err(tr("No two letters come together often enough to learn from: this text is too short. Choose a longer one."));
+                }
                 std::fs::create_dir_all(&out).map_err(|e| e.to_string())?;
                 let file = out.join("tokenizer.json");
                 std::fs::write(&file, bpe.to_hf().to_compact()).map_err(|e| e.to_string())?;
@@ -406,6 +446,10 @@ impl DesignView {
         r.insert("design_name", self.design.name.as_str());
         if !self.dataset.trim().is_empty() {
             r.insert("dataset", self.dataset.trim());
+        }
+        // The tokenizer made on the Data tab is the one the network should learn with.
+        if self.design.family == "llm" {
+            r.insert("tokenizer", self.tokenizer.as_ref().filter(|p| p.is_file()).map(|p| p.to_string_lossy().to_string()).unwrap_or_default());
         }
         let mut t = crate::workspace::Target::new();
         t.action = Some(("recipe".to_string(), r));
@@ -718,7 +762,7 @@ impl View for DesignView {
                         all.retain(|x| x.get("id").and_then(Json::as_str) != Some(d.id.as_str()));
                         all.push(b);
                         let saved = std::fs::create_dir_all(dz::user_dir())
-                            .and_then(|()| std::fs::write(&file, obj! { "format" => "modeldive-blocks/1", "blocks" => Json::Array(all) }.to_pretty()));
+                            .and_then(|()| modeldive_core::map::atomic_write(&file, obj! { "format" => "modeldive-blocks/1", "blocks" => Json::Array(all) }.to_pretty().as_bytes()));
                         match saved {
                             Ok(()) => {
                                 let id = d.id.clone();
@@ -767,8 +811,16 @@ impl View for DesignView {
         if let Some(j) = self.data_job.as_mut() {
             if let Some(res) = j.done() {
                 match res {
-                    Ok(v) => self.data_result = Some(v.clone()),
-                    Err(e) => self.message = e.clone(),
+                    Ok(v) => {
+                        if v.get("kind").and_then(Json::as_str) == Some("tokenizer") {
+                            self.tokenizer = v.get("file").and_then(Json::as_str).map(PathBuf::from);
+                        }
+                        self.data_result = Some(v.clone())
+                    }
+                    Err(e) => {
+                        self.message = e.clone();
+                        self.data_result = Some(obj! { "kind" => "error", "error" => e.clone() });
+                    }
                 }
                 self.data_job = None;
             }
@@ -1542,6 +1594,24 @@ impl DesignView {
             modeldive_ui::request_open(false);
         }
         y += 40.0;
+        if self.dataset.trim().is_empty() {
+            let mut x = 0.0;
+            let l = tr("Practice data");
+            let lw = ui.text_width(&l, 12.0, Font::Regular) + 12.0;
+            ui.label(ui.at(r, x, lw, y + 4.0, 18.0), &l, 12.0, Font::Regular, t.muted);
+            x += lw;
+            for p in ["text", "chat"].iter().flat_map(|u| crate::practice_data::for_use(u)) {
+                let name = tr(p.title);
+                let w = ui.button_width(&name);
+                if ui.button(ui.at(r, x, w, y, 26.0), &name, ButtonKind::Normal) {
+                    if let Ok(f) = crate::practice_data::path(p.name) {
+                        self.dataset = f.to_string_lossy().into_owned();
+                    }
+                }
+                x += w + 8.0;
+            }
+            y += 36.0;
+        }
 
         // 2) 3 Visual Data Action Cards (Quality Audit, Clean & Deduplicate, Train BPE Tokeniser).
         let busy = self.data_job.is_some();
@@ -1603,7 +1673,36 @@ impl DesignView {
         }
         let profile = dz::family_profile(&self.design.family);
         let mut rows = vec![(tr("Expected format for this family"), profile.get("data").and_then(Json::as_str).unwrap_or("").to_string())];
+        let failed = self.data_result.as_ref().and_then(|r| r.get("error")).and_then(Json::as_str).map(String::from);
+        if let Some(why) = failed {
+            ui.paragraph(p, &why, 13.0, Font::Medium, t.critical);
+            return;
+        }
         if let Some(res) = &self.data_result {
+            let word = |k: &str| match k {
+                "vocab_size" => tr("Tokens in the vocabulary"),
+                "merges" => tr("Pairs joined"),
+                "tokens" => tr("Tokens in the text"),
+                "bytes_per_token" => tr("Letters in a token, on average"),
+                "tokens_per_word" => tr("Tokens in a word, on average"),
+                "learned_tokens_used" => tr("Learned tokens that were used (share)"),
+                "top_tokens" => tr("Most frequent tokens"),
+                "documents" => tr("Documents"),
+                "bytes" => tr("Size in bytes"),
+                "estimated_tokens_bpe" => tr("Tokens, estimated"),
+                "chars_median" => tr("Letters in a typical document"),
+                "chars_p95" => tr("Letters in a long document (95 of 100 are shorter)"),
+                "chars_max" => tr("Letters in the longest document"),
+                "exact_duplicates" => tr("Exact copies"),
+                "near_duplicates" => tr("Near copies"),
+                "filtered" => tr("Left out by the filters"),
+                "formats" => tr("Formats found"),
+                "scripts" => tr("Writing systems (share)"),
+                "kept_after_cleaning" => tr("Kept after cleaning"),
+                "quality" => tr("Quality (1 is best)"),
+                "val_documents" => tr("Kept aside for validation"),
+                other => other.replace('_', " "),
+            };
             let flat = |j: &Json, pre: &str, rows: &mut Vec<(String, String)>| {
                 for (k, v) in j.as_object().unwrap_or(&[]) {
                     let s = match v {
@@ -1611,7 +1710,7 @@ impl DesignView {
                         Json::Str(s) => s.clone(),
                         other => other.to_compact().chars().take(90).collect(),
                     };
-                    rows.push((format!("{pre}{k}"), s));
+                    rows.push((format!("{pre}{}", word(k)), s));
                 }
             };
             for key in ["report", "result", "analysis"] {
@@ -1621,6 +1720,7 @@ impl DesignView {
             }
             if let Some(f) = res.get("file").and_then(Json::as_str) {
                 rows.push((tr("Saved file"), f.to_string()));
+                rows.push((tr("Next"), tr("\"Train here\" gives this tokeniser to Train together with a language design.")));
             }
         } else if !has_data {
             rows.push((tr("Status"), tr("Click Browse… above to select a JSONL, Parquet, CSV, or text dataset.")));
@@ -1636,7 +1736,7 @@ impl DesignView {
         for (i, (k, label, opts)) in CHOICES.iter().enumerate() {
             let (cx, cy) = ((i % cols) as f32 * cw, y + (i / cols) as f32 * 36.0);
             ui.label(ui.at(r, cx, cw * 0.4, cy + 6.0, 18.0), &tr(label), 11.5, Font::Regular, t.muted);
-            let names: Vec<String> = opts.iter().map(|o| o.to_string()).collect();
+            let names: Vec<String> = opts.iter().map(|o| choice_name(o)).collect();
             let cur = self.recipe.get(k).and_then(Json::as_str).and_then(|v| opts.iter().position(|o| *o == v)).unwrap_or(0);
             if let Some(n) = act::dropdown(ui, "recipe", 0xD5_40 + i as u64, ui.at(r, cx + cw * 0.4, cw * 0.6 - 10.0, cy, 28.0), &names, cur) {
                 self.recipe.insert(*k, opts[n]);
@@ -1666,19 +1766,13 @@ impl DesignView {
             x += w + 16.0;
         }
         let objs = dz::family_profile(&self.design.family);
-        let text = format!(
-            "{}: {}\n{}: {}\n{}: {}",
-            tr("Objectives for this family"),
-            objs.get("objectives").map(|o| o.to_compact()).unwrap_or_default(),
-            tr("Metrics"),
-            objs.get("metrics").map(|o| o.to_compact()).unwrap_or_default(),
-            tr("Live training view"),
-            objs.get("live_view").and_then(Json::as_str).unwrap_or("")
-        );
+        let list = |k: &str| objs.get(k).and_then(Json::as_array).map(|a| a.iter().filter_map(Json::as_str).map(choice_name).collect::<Vec<_>>().join(", ")).unwrap_or_default();
+        let text = format!("{}: {}\n{}: {}", tr("It can learn to"), list("objectives"), tr("Watch while it trains"), list("metrics"));
         let p = ui.panel(Rect::new(r.x, y + 34.0, r.w, r.bottom() - y - 34.0), &tr("Checks"));
         let warns = estimate::warnings(&self.design, &self.report, &self.recipe);
         let w = if warns.is_empty() { tr("No problems found.") } else { warns.iter().map(|w| format!("• {}", w.2)).collect::<Vec<_>>().join("\n") };
-        ui.paragraph(p, &format!("{text}\n\n{w}"), 11.0, Font::Regular, t.ink2);
+        let h = ui.paragraph(p, &w, 12.5, Font::Medium, if warns.is_empty() { t.good } else { t.warning });
+        ui.paragraph(p.pad(0.0, h + 8.0, 0.0, 0.0), &text, 12.0, Font::Regular, t.ink2);
     }
 
     fn draw_probes(&mut self, ui: &mut Ui, r: Rect) {
@@ -1706,8 +1800,23 @@ impl DesignView {
         } else if let Some(i) = self.replaying {
             trf("Replaying record {}", &[&i])
         } else {
-            self.message.clone()
+            // "probes" alone is only the name of the open tab.
+            if self.message == "probes" { String::new() } else { self.message.clone() }
         };
+        if status.is_empty() && self.curves.iter().all(|c| c.is_empty()) {
+            let what = [
+                tr("Several small versions of the design train for a moment. From how their loss falls with size, the page forecasts what the full model would reach."),
+                tr("The learning rate rises from tiny to huge during one short run. The rate where the loss falls fastest is the one to use; past it the loss explodes."),
+                tr("The model sees the same few examples again and again. If it cannot learn even those by heart, something in the design is wired wrong."),
+                tr("Several learning rates and sizes are tried, a short run each, and ranked by the loss they reach."),
+            ];
+            if super::empty_button(ui, r.pad(0.0, 48.0, 0.0, 0.0), &tr(PROBES[self.probe_kind.min(PROBES.len() - 1)]), &what[self.probe_kind.min(3)], &tr("Run it on this design")) {
+                if let Err(e) = self.start_probe(probe::KINDS[self.probe_kind], &Json::object()) {
+                    self.message = e;
+                }
+            }
+            return;
+        }
         ui.label(ui.at(r, 0.0, r.w, r.y + 36.0, 18.0), &status, 11.5, Font::Regular, t.ink2);
         let cw = r.w * 0.62;
         let chart = ui.panel(ui.at(r, 0.0, cw - 8.0, r.y + 60.0, r.h - 60.0), &tr("Loss per run, live"));
@@ -1762,39 +1871,64 @@ impl DesignView {
 
     fn draw_blocks(&mut self, ui: &mut Ui, r: Rect) {
         let t = ui.theme.clone();
-        let rows: Vec<[String; 4]> = self.reg.blocks.iter().map(|b| [b.title.clone(), b.cat.clone(), b.paper.clone(), format!("{}{}", if b.engine.is_some() { tr("trains here") } else { String::new() }, if b.source != "built-in" { format!(" · {}", b.source) } else { String::new() })]).collect();
         let errs = self.reg.errors.clone();
-        let p = ui.panel(r, &trf("{} techniques in the registry", &[&rows.len()]));
+        let blocks = &self.reg.blocks;
+        let p = ui.panel(r, &trf("{} blocks to build with", &[&blocks.len()]));
+        // One card per block, under its group: what it is, who introduced it, whether it trains here.
+        let mut cats: Vec<&str> = Vec::new();
+        for b in blocks {
+            if !cats.contains(&b.cat.as_str()) {
+                cats.push(&b.cat);
+            }
+        }
         ui.scroll(0xD5_80, p, |ui, area| {
-            let ws = [0.3, 0.12, 0.42, 0.16];
             let mut y = area.y;
             for e in &errs {
                 ui.label(Rect::new(area.x, y, area.w, 18.0), e, 11.0, Font::Regular, t.critical);
                 y += 20.0;
             }
-            for row in &rows {
-                let mut x = 0.0;
-                for (k, cell) in row.iter().enumerate() {
-                    let w = area.w * ws[k];
-                    ui.label(ui.at(area, x, w - 6.0, y, 18.0), cell, 11.0, if k == 0 { Font::Medium } else { Font::Regular }, if k == 0 { t.ink } else { t.muted });
-                    x += w;
+            let cols = if area.w >= 700.0 { 2 } else { 1 };
+            let cw = (area.w - 10.0 * (cols - 1) as f32) / cols as f32;
+            for cat in &cats {
+                let of: Vec<_> = blocks.iter().filter(|b| b.cat == *cat).collect();
+                ui.label(Rect::new(area.x, y, area.w, 20.0), &format!("{} · {}", tr_dyn(cat), of.len()), 12.5, Font::Bold, t.ink);
+                y += 26.0;
+                for row in of.chunks(cols) {
+                    // A row is as tall as its longest description.
+                    let about = row.iter().map(|b| ui.paragraph_height(cw - 24.0, &tr_dyn(&b.about), 10.5, Font::Regular)).fold(16.0f32, f32::max);
+                    let h = about + 46.0;
+                    for (i, b) in row.iter().enumerate() {
+                        let c = ui.at(area, i as f32 * (cw + 10.0), cw, y, h);
+                        if c.bottom() < p.y || c.y > p.bottom() {
+                            continue;
+                        }
+                        ui.canvas.fill_round_rect(c, 8.0, t.inset);
+                        let inner = c.pad(12.0, 7.0, 12.0, 6.0);
+                        let here = if b.engine.is_some() { tr("trains here") } else { String::new() };
+                        let hw = if here.is_empty() { 0.0 } else { ui.text_width(&here, 10.5, Font::Medium) + 6.0 };
+                        ui.label(ui.at(inner, 0.0, inner.w - hw - 6.0, inner.y, 18.0), &tr_dyn(&b.title), 12.5, Font::Medium, t.ink);
+                        if hw > 0.0 {
+                            ui.label(ui.at(inner, inner.w - hw, hw, inner.y, 18.0), &here, 10.5, Font::Medium, t.good);
+                        }
+                        ui.paragraph(Rect::new(inner.x, inner.y + 19.0, inner.w, about), &tr_dyn(&b.about), 10.5, Font::Regular, t.ink2);
+                        let src = if b.source == "built-in" { b.paper.clone() } else { format!("{} · {}", b.paper, b.source) };
+                        ui.label(Rect::new(inner.x, inner.bottom() - 14.0, inner.w, 14.0), &src, 10.0, Font::Regular, t.muted);
+                    }
+                    y += h + 8.0;
                 }
-                y += 20.0;
+                y += 10.0;
             }
             y - area.y
         });
     }
 }
 
-/// Distinct semantic accent color for each Architecture Designer workspace tab.
-fn design_tab_color(idx: usize, dark: bool) -> Color {
-    match idx {
-        0 => if dark { Color::hex(0x818cf8) } else { Color::hex(0x4f46e5) }, // Design (Indigo)
-        1 => if dark { Color::hex(0x60a5fa) } else { Color::hex(0x2563eb) }, // Guide (Blue)
-        2 => if dark { Color::hex(0x2dd4bf) } else { Color::hex(0x0d9488) }, // Data (Teal)
-        3 => if dark { Color::hex(0xfbbf24) } else { Color::hex(0xd97706) }, // Recipe (Amber)
-        4 => if dark { Color::hex(0x34d399) } else { Color::hex(0x059669) }, // Probes (Emerald)
-        _ => if dark { Color::hex(0xc084fc) } else { Color::hex(0x7c3aed) }, // Blocks (Violet)
+/// The page's one accent: every tab uses it, so colour is left to say something in the results.
+fn design_tab_color(_tab: usize, dark: bool) -> Color {
+    if dark {
+        Color::hex(0x4e8eff)
+    } else {
+        Color::hex(0x2563eb)
     }
 }
 

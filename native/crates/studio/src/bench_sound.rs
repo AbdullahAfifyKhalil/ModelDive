@@ -8,7 +8,7 @@ use std::sync::Arc;
 
 use crate::bench::{Metric, Run, Sample};
 use crate::jobs::Progress;
-use crate::lang::{mark, tr, trf};
+use crate::lang::{tr, trf};
 use modeldive_engine::audio_model::AudioModel;
 
 pub const SUITES: [&str; 3] = ["Music speed", "CLAP score", "Speech speed"];
@@ -34,16 +34,6 @@ const SENTENCES: [&str; 5] = [
     "The library closes early on public holidays.",
     "Today is a sunny day and the birds are singing in the park.",
 ];
-
-pub fn suites(model_type: &str) -> Vec<(&'static str, String, String, bool)> {
-    if model_type == "speecht5" {
-        return vec![(mark("SPEED"), "Speech speed".into(), tr("Real-time factor of SpeechT5 with its vocoder (compute seconds per second of speech, lower is faster) on bundled sentences."), true)];
-    }
-    vec![
-        (mark("SPEED"), "Music speed".into(), tr("Real-time factor by clip length (1, 2 and 4 s): seconds of compute per second of music, with guidance (two decoder passes a step) and EnCodec decoding."), true),
-        (mark("QUALITY"), "CLAP score".into(), tr("How well clips match their prompts: 100 × the cosine of a companion CLAP model's audio and text vectors, on bundled MusicCaps-style prompts; also how often a clip's own prompt ranks first."), true),
-    ]
-}
 
 pub struct Settings {
     /// The CLAP folder that scores the clips.
@@ -117,8 +107,22 @@ pub fn run(model: &Arc<AudioModel>, suite: &str, n: usize, s: &Settings, p: &Pro
             let config = format!("{n} bundled prompts, {:.1} s clips, sampled (seed = prompt index), guidance {:.1}; scored by {name} (100 × cosine, clips resampled to {} Hz); accuracy = own prompt ranks first of {n}; threads={threads}", s.seconds, m.default_guidance, clap.sample_rate);
             Ok(finish(suite, started, metrics, samples, config))
         }
-        (AudioModel::SpeechT5(m), "Speech speed") => {
-            let spk = m.default_speaker.clone().unwrap_or_else(|| vec![0.0; m.speaker_dim]);
+        (AudioModel::SpeechT5(_) | AudioModel::Vits(_), "Speech speed") => {
+            // One sentence to (samples, samples a second, a note).
+            let speak = |text: &str| -> Result<(usize, u32, String), String> {
+                match model.as_ref() {
+                    AudioModel::SpeechT5(m) => {
+                        let spk = m.default_speaker.clone().unwrap_or_else(|| vec![0.0; m.speaker_dim]);
+                        let r = m.synthesize(Ok(text), &spk, &Default::default(), |_, _| !p.cancelled()).map_err(|e| e.to_string())?;
+                        Ok((r.waveform.len(), r.sample_rate, format!(" ({} mel frames)", r.frames)))
+                    }
+                    AudioModel::Vits(m) => {
+                        let r = m.synthesize(text, &m.defaults(), |_| {}).map_err(|e| e.to_string())?;
+                        Ok((r.waveform.len(), r.sample_rate, String::new()))
+                    }
+                    _ => Err(tr("This test does not fit the open model.")),
+                }
+            };
             let (mut compute, mut audio) = (0f64, 0f64);
             let mut samples = Vec::new();
             let n = n.clamp(1, SENTENCES.len());
@@ -128,17 +132,17 @@ pub fn run(model: &Arc<AudioModel>, suite: &str, n: usize, s: &Settings, p: &Pro
                 }
                 p.set(i as f32 / n as f32, trf("Speaking sentence {} of {}", &[&(i + 1), &n]));
                 let t0 = std::time::Instant::now();
-                let r = m.synthesize(Ok(text), &spk, &Default::default(), |_, _| !p.cancelled()).map_err(|e| e.to_string())?;
+                let (len, rate, note) = speak(text)?;
                 let took = t0.elapsed().as_secs_f64();
-                let secs = r.waveform.len() as f64 / r.sample_rate.max(1) as f64;
+                let secs = len as f64 / rate.max(1) as f64;
                 compute += took;
                 audio += secs;
-                let sample = Sample { prompt: text.to_string(), expected: String::new(), got: format!("{secs:.2} s of speech in {took:.2} s ({} mel frames)", r.frames), correct: true, score: took / secs.max(1e-9) };
+                let sample = Sample { prompt: text.to_string(), expected: String::new(), got: format!("{secs:.2} s of speech in {took:.2} s{note}"), correct: true, score: took / secs.max(1e-9) };
                 each(&sample);
                 samples.push(sample);
             }
             let metrics = vec![Metric::new("real-time factor", compute / audio.max(1e-9), None, "×"), Metric::new("speech seconds per second", audio / compute.max(1e-9), None, "/s")];
-            Ok(finish(suite, started, metrics, samples, format!("{n} bundled sentences, the shipped speaker, pre-net dropout 0.5; threads={threads}")))
+            Ok(finish(suite, started, metrics, samples, format!("{n} bundled sentences, the model's own voice; threads={threads}")))
         }
         _ => Err(tr("This test does not fit the open model.")),
     }

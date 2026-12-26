@@ -505,7 +505,10 @@ impl Rec {
         let valid: Vec<bool> = seq.iter().map(|&id| id != 0).collect();
         if let Body::Bert4Rec { emb_ln, blocks, act_gelu, .. } = &self.body {
             emb_ln.apply(&mut x);
-            for b in blocks {
+            for (at, b) in blocks.iter().enumerate() {
+                if crate::rely::skipped(at) {
+                    continue;
+                }
                 let (a, p) = mha(&b.qkv, &b.o, &x, &x, l, d, heads, |i, j| valid[j] || (i == j && !valid.iter().any(|v| *v)));
                 if let Some(t) = attn.as_deref_mut() {
                     t.push(p);
@@ -519,7 +522,10 @@ impl Rec {
                 b.ln2.apply(&mut x);
             }
         } else if let Body::SasRec { last, .. } = &self.body {
-            for b in blocks {
+            for (at, b) in blocks.iter().enumerate() {
+                if crate::rely::skipped(at) {
+                    continue;
+                }
                 let mut q = x.clone();
                 b.ln1.apply(&mut q);
                 let (a, p) = mha(&b.qkv, &b.o, &q, &x, l, d, heads, |i, j| j <= i);

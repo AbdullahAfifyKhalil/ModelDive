@@ -221,7 +221,7 @@ impl View for Upstream {
             (trf("Checked {} against the current upstream lists", &[&report.date]), t.good)
         } else {
             let pinned = report.categories.first().map(|c| c.checked.clone()).unwrap_or_default();
-            (trf("Pinned manifest of {} (no network used)", &[&pinned]), t.muted)
+            (trf("The list from {}, kept in the app", &[&pinned]), t.muted)
         };
         ui.label(ui.at(r, bw + 14.0, (r.w - bw - 14.0).max(80.0), y, 30.0), &status.0, 13.0, Font::Medium, status.1);
         y += 36.0;
@@ -290,8 +290,25 @@ impl View for Upstream {
                 yy += h + 8.0;
             }
             if gaps.is_empty() {
-                ui.label(Rect::new(a.x, yy, a.w, 20.0), &tr("Nothing to show for this filter."), 12.5, Font::Regular, t.muted);
-                return 30.0;
+                // Nothing is missing: say so, and show what is read.
+                let any = report.gaps.iter().any(|g| self.category.as_deref().is_none_or(|c| c == g.category));
+                if any {
+                    ui.label(Rect::new(a.x, yy, a.w, 20.0), &tr("Nothing missing at this level. Choose All to see the rest."), 13.0, Font::Regular, t.ink2);
+                    return yy + 30.0 - a.y;
+                }
+                yy += ui.paragraph(Rect::new(a.x, yy, a.w - 10.0, 40.0), &tr("Nothing is missing here: ModelDive reads every entry these projects list."), 14.0, Font::Bold, t.ink) + 14.0;
+                for c in report.categories.iter().filter(|c| self.category.as_deref().is_none_or(|x| x == c.id)) {
+                    ui.label(Rect::new(a.x, yy, a.w - 10.0, 18.0), &title(c.id), 12.5, Font::Bold, t.ink);
+                    yy += 22.0;
+                    let all = self.category.is_some();
+                    let shown = if all { c.ours.len() } else { c.ours.len().min(12) };
+                    let mut names: String = c.ours.iter().take(shown).map(|s| s.to_string()).collect::<Vec<_>>().join(", ");
+                    if shown < c.ours.len() {
+                        names.push_str(&trf(" and {} more", &[&(c.ours.len() - shown)]));
+                    }
+                    yy += ui.paragraph(Rect::new(a.x, yy, a.w - 10.0, 20.0), &names, 12.0, Font::Regular, t.ink2) + 14.0;
+                }
+                return yy - a.y;
             }
             // Long lists are drawn only where visible.
             let row_h = 24.0;

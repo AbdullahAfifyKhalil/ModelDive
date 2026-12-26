@@ -7,6 +7,7 @@ use modeldive_ui::canvas::Rect;
 use modeldive_ui::{id, ButtonKind, Font, Ui};
 
 use crate::bench_sd::Settings;
+use crate::components::act;
 use crate::lang::{tr, trf};
 
 pub struct SdBench {
@@ -52,38 +53,48 @@ impl SdBench {
     /// The settings rows from `y`; returns the next free `y`.
     pub fn draw(&mut self, ui: &mut Ui, main: Rect, mut y: f32, label_w: f32, clip_suite: bool) -> f32 {
         let t = ui.theme.clone();
-        let label = |ui: &mut Ui, y: f32, s: &str| ui.label(ui.at(main, 0.0, label_w, y, 26.0), s, 12.5, Font::Regular, t.ink2);
-        label(ui, y, &tr("sampler"));
-        if ui.button(ui.at(main, label_w, 220.0, y, 26.0), KINDS[self.sampler % KINDS.len()].label(), ButtonKind::Normal) {
-            self.sampler = (self.sampler + 1) % KINDS.len();
-        }
-        y += 32.0;
-        let row = |ui: &mut Ui, y: &mut f32, name: String, wid: &str, v: &mut f32, lo: f32, hi: f32, step: f32| {
-            label(ui, *y, &name);
-            ui.slider(id(wid), ui.at(main, label_w, 220.0, *y + 2.0, 22.0), v, lo, hi);
-            *v = (*v / step).round() * step;
-            ui.label(ui.at(main, label_w + 232.0, 80.0, *y, 26.0), &format!("{}", *v), 12.5, Font::Mono, t.ink);
-            *y += 32.0;
+        let label = |ui: &mut Ui, y: f32, s: &str| {
+            let at = ui.at(main, 0.0, label_w - 8.0, y, 30.0);
+            ui.label(at, s, 12.5, Font::Regular, ui.theme.ink2);
         };
-        row(ui, &mut y, tr("steps"), "bsd-steps", &mut self.steps, 1.0, 50.0, 1.0);
+        let field = (main.w - label_w).max(80.0);
+        label(ui, y, &tr("Sampler"));
+        let names: Vec<String> = KINDS.iter().map(|k| k.label().to_string()).collect();
+        if let Some(k) = act::dropdown(ui, "suite", id("bsd-sampler"), ui.at(main, label_w, field.min(240.0), y, 30.0), &names, self.sampler % KINDS.len()) {
+            self.sampler = k;
+        }
+        y += 36.0;
+        let row = |ui: &mut Ui, y: &mut f32, name: String, wid: &str, v: &mut f32, (lo, hi, step): (f32, f32, f32)| {
+            label(ui, *y, &name);
+            let w = (field - 56.0).clamp(60.0, 240.0);
+            act::slider(ui, "suite", id(wid), ui.at(main, label_w, w, *y + 4.0, 22.0), v, lo, hi);
+            *v = (*v / step).round() * step;
+            ui.label(ui.at(main, label_w + w + 10.0, 46.0, *y, 30.0), &format!("{}", *v), 12.5, Font::Mono, t.ink);
+            *y += 34.0;
+        };
+        row(ui, &mut y, tr("Steps"), "bsd-steps", &mut self.steps, (1.0, 50.0, 1.0));
         if clip_suite {
-            row(ui, &mut y, tr("guidance"), "bsd-guid", &mut self.guidance, 0.0, 15.0, 0.5);
-            row(ui, &mut y, tr("size"), "bsd-size", &mut self.size, 128.0, 512.0, 64.0);
-            label(ui, y, &tr("CLIP model"));
-            let shown = if self.clip.is_empty() { tr("none chosen — pick a CLIP or SigLIP folder") } else { self.clip.clone() };
-            let bw = ui.button_width(&tr("Choose…")).max(96.0);
-            ui.label(ui.at(main, label_w, (main.w - label_w - bw - 12.0).max(100.0), y, 28.0), &shown, 12.0, Font::Mono, t.ink2);
-            if ui.button(ui.at(main, label_w + (main.w - label_w - bw).max(100.0), bw, y, 28.0), &tr("Choose…"), ButtonKind::Normal) {
+            row(ui, &mut y, tr("Guidance"), "bsd-guid", &mut self.guidance, (0.0, 15.0, 0.5));
+            row(ui, &mut y, tr("Picture size"), "bsd-size", &mut self.size, (128.0, 512.0, 64.0));
+            label(ui, y, &tr("Judge"));
+            let shown = if self.clip.is_empty() { tr("Choose a CLIP or SigLIP folder") } else { std::path::Path::new(&self.clip).file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default() };
+            let choose = tr("Choose…");
+            let bw = ui.button_width(&choose).min(field);
+            if act::button(ui, "suite", ui.at(main, label_w, bw, y, 30.0), &choose, ButtonKind::Normal) {
                 self.choosing = true;
                 modeldive_ui::request_open(true);
             }
-            y += 36.0;
-            let note = tr("FID is not offered: it needs thousands of pictures and an Inception reference set.");
-            y += ui.paragraph(Rect::new(main.x, y, main.w.min(760.0), 40.0), &note, 11.5, Font::Regular, t.muted) + 6.0;
+            let at = ui.at(main, label_w + bw + 10.0, (field - bw - 10.0).max(0.0), y, 30.0);
+            ui.label(at, &shown, 12.0, Font::Regular, t.ink2);
+            if !self.clip.is_empty() {
+                ui.tooltip(at, self.clip.clone());
+            }
+            y += 38.0;
+            let note = tr("The judge says how well each picture fits its words. FID, another common measure, needs thousands of real pictures, so it is not offered.");
+            y += ui.paragraph(ui.at(main, 0.0, main.w.min(760.0), y, 40.0), &note, 12.0, Font::Regular, t.muted) + 6.0;
         } else {
-            let line = trf("{} steps at 256, 384 and 512 px; sizes that do not fit in free memory are skipped", &[&(self.steps as usize)]);
-            ui.label(ui.at(main, 0.0, main.w, y, 20.0), &line, 11.5, Font::Regular, t.muted);
-            y += 26.0;
+            let line = trf("{} steps at 256, 384 and 512 pixels. A size that does not fit in the free memory is left out.", &[&(self.steps as usize)]);
+            y += ui.paragraph(ui.at(main, 0.0, main.w.min(760.0), y, 20.0), &line, 12.0, Font::Regular, t.muted) + 6.0;
         }
         y
     }

@@ -14,19 +14,20 @@ use std::sync::atomic::Ordering;
 
 use modeldive_core::{obj, Json};
 use modeldive_ui::canvas::{Color, Rect};
-use modeldive_ui::{id, ButtonKind, Font, Ui};
+use modeldive_ui::{id, Ui};
 
 use super::data3d_draw::{self as stage, Camera, Stage};
 use super::data3d_embed::{Clusterer, Method, Modality, Plan, Worker};
 use super::View;
-use crate::components::act;
-use crate::components::motion_previews::{self, PreviewKind};
-use crate::lang::{mark, tr, tr_dyn, tr_s, trf};
-use crate::{util, Ctx, ModelKind};
+use crate::lang::{mark, tr, tr_dyn, trf};
+use crate::{Ctx, ModelKind};
+
+#[path = "data3d_panel.rs"]
+mod panel;
 
 /// What the points are coloured by.
 pub const COLOR_BY: [&str; 12] = ["label", "split", "cluster", "duplicate", "outlier", "length", "time", "prediction", "confidence", "loss", "error", "field"];
-const COLOR_NAMES: [&str; 12] = [mark("Label"), mark("Split"), mark("Cluster"), mark("Near-duplicate group"), mark("Outlier score"), mark("Length"), mark("Time"), mark("Model prediction"), mark("Model confidence"), mark("Model loss"), mark("Model errors"), mark("Most-attended field")];
+const COLOR_NAMES: [&str; 12] = [mark("Label"), mark("Split"), mark("Group"), mark("Nearly the same rows"), mark("How unusual"), mark("Length"), mark("Time"), mark("Model prediction"), mark("Model confidence"), mark("Model loss"), mark("Model errors"), mark("Most-attended field")];
 
 pub struct Data3d {
     path: String,
@@ -58,6 +59,13 @@ pub struct Data3d {
     choosing: bool,
     export_csv: bool,
     notice: Option<String>,
+    /// The page has opened something by itself.
+    started: bool,
+    /// The user chose this data (the practice table is mapped by its numbers, without the open model).
+    own: bool,
+    /// (map, (share of rows whose nearest row has the same label, the same by chance)).
+    #[allow(clippy::type_complexity)]
+    agree: Option<((String, usize, usize), Option<(f64, f64)>)>,
     /// Frame times of the stage for the fps readout.
     frames: Vec<f32>,
 }
@@ -134,6 +142,9 @@ impl Default for Data3d {
             choosing: false,
             export_csv: false,
             notice: None,
+            started: false,
+            own: env("MODELDIVE_DATA3D").is_some(),
+            agree: None,
             frames: Vec::new(),
         }
     }
@@ -156,6 +167,8 @@ impl Data3d {
         }
         let model = if !self.model.trim().is_empty() {
             Some(PathBuf::from(self.model.trim()))
+        } else if !self.own {
+            None
         } else {
             ctx.model.as_ref().filter(|m| matches!(m.kind, ModelKind::Encoder | ModelKind::VisionEncoder | ModelKind::SpeechToText | ModelKind::TextGeneration) || m.vit.is_some() || m.audio.is_some()).map(|m| m.path.clone())
         };
@@ -171,6 +184,11 @@ impl Data3d {
         let plan = Plan { path: PathBuf::from(self.path.trim()), model, method: self.method, clusterer: self.clusterer, limit: self.limit, column: self.column.clone(), seed: 0, reuse: reuse_emb.clone() };
         self.worker = Some(Worker::start(plan, if reuse_emb.is_some() { prev.as_ref().map(|w| &w.shared) } else { None }));
         if reuse_emb.is_none() {
+            // New rows are seen from the start, not from where the last ones were read.
+            let (walk, size) = (self.cam.walk, self.cam.size);
+            if !walk {
+                self.cam = Camera { size, ..Camera::default() };
+            }
             self.selected.clear();
             self.dropped.clear();
             self.undo.clear();
@@ -178,6 +196,9 @@ impl Data3d {
             self.preview.clear();
             self.focus = self.focus.filter(|_| self.autostart);
         }
+        self.started = true;
+        self.notice = None;
+        self.agree = None;
         self.derived.key = u64::MAX;
         self.cam.auto = self.cam.auto && !self.cam.walk;
     }
@@ -219,12 +240,12 @@ impl Data3d {
             let c = match by {
                 "label" => match s.labels.get(i).cloned().flatten() {
                     Some(l) => cat(l, &mut legend),
-                    None => cat(tr("(no label)"), &mut legend),
+                    None => cat(tr("No label"), &mut legend),
                 },
                 "split" => cat(s.splits.get(i).cloned().unwrap_or_default(), &mut legend),
                 "cluster" => match s.cluster.get(i).copied() {
-                    Some(c) if c >= 0 => cat(trf("cluster {}", &[&c]), &mut legend),
-                    Some(_) => cat(tr("noise"), &mut legend),
+                    Some(c) if c >= 0 => cat(trf("Group {}", &[&(c + 1)]), &mut legend),
+                    Some(_) => cat(tr("In no group"), &mut legend),
                     None => t.muted,
                 },
                 "duplicate" => match s.dup.get(i).copied() {
@@ -426,7 +447,7 @@ impl View for Data3d {
         mark("Data")
     }
     fn hint(&self) -> &'static str {
-        mark("Every row of a dataset as a point in 3-D: embedded, projected (PCA, UMAP, t-SNE), coloured by label, cluster, duplicates, outliers or a model's errors")
+        mark("Every row of a dataset as a point: see its groups, repeats and odd rows, and whether a model could tell the labels apart")
     }
     fn applies(&self, _kind: ModelKind) -> bool {
         true
@@ -450,6 +471,7 @@ impl View for Data3d {
     fn path_chosen(&mut self, ctx: &mut Ctx, path: &str) {
         self.choosing = false;
         self.path = path.to_string();
+        self.own = true;
         self.start(ctx, false);
     }
     fn save_to(&mut self, ctx: &mut Ctx, path: &str) {
@@ -469,7 +491,7 @@ impl View for Data3d {
     }
     fn actions(&self) -> Vec<super::ActionSpec> {
         use super::ActionSpec as A;
-        let data = crate::catalog::spec::t("object", "path, phase, done, modality, embedder, dims, points, total, method, step, explained, neighbours_kept, color_by, legend [{name, count}], clusters, duplicate_groups, outliers_top [{row, score}], selected, focus {row, fields, label, cluster, outlier, prediction, confidence, loss}, camera, fps, lod.");
+        let data = crate::catalog::spec::t("object", "path, phase, done, modality, embedder, dims, points, total, method, step, explained, neighbours_kept, label_agreement {nearest_has_same_label, by_chance}, color_by, legend [{name, count}], clusters, duplicate_groups, outliers_top [{row, score}], selected, focus {row, fields, label, cluster, outlier, prediction, confidence, loss}, camera, fps, lod.");
         vec![
             A::new("open", mark("Map a dataset"), "Embed every row of a dataset file or folder (JSONL, CSV, Parquet, Arrow, folders of pictures or sound, edge lists) and lay it out in 3-D; points appear while rows stream in.").path("path", "Dataset file or folder.").req().path("model", "Encoder to embed with (a sentence encoder for text, ViT/DeiT for pictures, wav2vec 2.0/HuBERT for sound); empty uses the open model when it fits, else own features.").str("column", "Column to embed (default: the picture, sound or longest text column).").choice("method", "Projection.", &["pca", "umap", "tsne"]).int("limit", "At most this many rows.").range(3.0, 1.0e6).long().returns("data", data.clone()),
             A::new("sample", mark("Show a sample dataset"), "Map a small built-in dataset, to try the view without a file: sentences by topic, colours by their red, green and blue, cities on the globe, or customer messages by what they ask.").choice("name", "Which one (default: sentences).", &SAMPLE_KEYS).returns("data", data.clone()),
@@ -494,6 +516,7 @@ impl View for Data3d {
         match action {
             "open" => {
                 self.path = s("path")?;
+                self.own = true;
                 if let Some(m) = s("model") {
                     self.model = m;
                 }
@@ -656,6 +679,7 @@ impl View for Data3d {
             "step" => obj! { "at" => s.method_step.0 as i64, "of" => s.method_step.1 as i64 },
             "explained" => Json::Array(s.explained.iter().map(|v| Json::from(*v as f64)).collect()),
             "neighbours_kept" => s.kept.map(|v| v as f64),
+            "label_agreement" => panel::agreement_json(self.agree.as_ref().and_then(|a| a.1)),
             "color_by" => COLOR_BY[self.color],
             "legend" => Json::Array(self.derived.legend.iter().take(24).map(|(nm, _, c)| obj! { "name" => nm.as_str(), "count" => *c as i64 }).collect()),
             "clusters" => s.clusters as i64,
@@ -717,363 +741,24 @@ impl View for Data3d {
     }
 
     fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
-        let t = ui.theme.clone();
         if self.autostart && self.worker.is_none() {
             self.start(ctx, false);
             self.autostart = false;
         }
-        let body = super::header(ui, r, &tr("Datasets 3-D"), &tr("Every row as a point: rows that are alike sit together. Points appear as rows are embedded and move while the map forms."));
-        let (side_card, view) = body.take_right(322.0);
-        let view = view.pad(0.0, 0.0, 12.0, 0.0);
-        self.derive(&t);
-
-        // Framed Control Studio Sidebar with crisp section icons & dividers.
-        ui.canvas.fill_round_rect(side_card, 12.0, t.surface);
-        ui.canvas.stroke_round_rect(side_card, 12.0, 1.0, t.border);
-        let side = side_card.pad(14.0, 12.0, 14.0, 12.0);
-        let mut y = side.y;
-        let w = side.w;
-        let sec_hdr = |ui: &mut Ui, y: f32, col: Color, icon: usize, title: &str| {
-            let ic = ui.at(Rect::new(side.x, y, w, 20.0), 0.0, 18.0, y + 1.0, 18.0);
-            ui.canvas.fill_round_rect(ic, 5.0, col.with_alpha(if t.dark { 0.22 } else { 0.12 }));
-            let cx = ic.x + 9.0;
-            let cy = ic.y + 9.0;
-            match icon {
-                0 => {
-                    ui.canvas.stroke_round_rect(Rect::new(cx - 4.5, cy - 4.0, 9.0, 8.0), 1.5, 1.3, col);
-                    ui.canvas.line(cx - 4.5, cy - 1.0, cx + 4.5, cy - 1.0, 1.2, col);
-                }
-                1 => {
-                    ui.canvas.fill_circle(cx - 3.0, cy - 2.0, 2.0, col);
-                    ui.canvas.fill_circle(cx + 3.0, cy - 1.0, 2.0, col);
-                    ui.canvas.fill_circle(cx, cy + 3.0, 2.0, col);
-                }
-                _ => {
-                    ui.canvas.line(cx - 4.5, cy - 2.5, cx + 4.5, cy - 2.5, 1.3, col);
-                    ui.canvas.fill_circle(cx + 1.5, cy - 2.5, 1.8, col);
-                    ui.canvas.line(cx - 4.5, cy + 2.5, cx + 4.5, cy + 2.5, 1.3, col);
-                    ui.canvas.fill_circle(cx - 1.5, cy + 2.5, 1.8, col);
-                }
-            }
-            ui.label(ui.at(Rect::new(side.x, y, w, 20.0), 24.0, (w - 24.0).max(40.0), y, 20.0), &title.to_uppercase(), 10.0, Font::Bold, t.ink2);
-        };
-
-        sec_hdr(ui, y, Color::hex(0x14B8A6), 0, &tr("Source & Encoder"));
-        y += 24.0;
-        ui.label(Rect::new(side.x, y, w, 15.0), &tr("Dataset file or folder"), 11.0, Font::Medium, t.muted);
-        y += 17.0;
-        let choose_l = tr("Choose…");
-        let cw_b = ui.button_width(&choose_l).max(74.0);
-        let (open, field) = Rect::new(side.x, y, w, 30.0).take_right(cw_b);
-        if act::text_field(ui, "open", id("d3-path"), field.pad(0.0, 0.0, 6.0, 0.0), &mut self.path, &tr("data.jsonl, images/, edges.csv…")) {
-            self.start(ctx, false);
-        }
-        if act::button(ui, "open", open, &choose_l, ButtonKind::Normal) {
-            self.choosing = true;
-            modeldive_ui::request_open(true);
-        }
-        y += 36.0;
-        ui.label(Rect::new(side.x, y, w, 15.0), &tr("Encoder (optional)"), 11.0, Font::Medium, t.muted);
-        y += 17.0;
-        let map_l = tr("Map");
-        let mw_b = ui.button_width(&map_l).max(66.0);
-        let (go, field) = Rect::new(side.x, y, w, 30.0).take_right(mw_b);
-        if act::text_field(ui, "open", id("d3-model"), field.pad(0.0, 0.0, 6.0, 0.0), &mut self.model, &tr("model folder or empty = auto")) {
-            self.start(ctx, false);
-        }
-        if act::button_enabled(ui, "open", go, &map_l, ButtonKind::Primary, !self.path.trim().is_empty()) {
-            self.start(ctx, false);
-        }
-        y += 38.0;
-        ui.canvas.fill_rect(Rect::new(side.x, y, w, 1.0), t.border.with_alpha(0.55));
-        y += 10.0;
-
-        sec_hdr(ui, y, Color::hex(0x6366F1), 1, &tr("Projection & Clustering"));
-        y += 24.0;
-        let methods = ["PCA", "UMAP", "t-SNE"];
-        let at = match self.method {
-            Method::Pca => 0,
-            Method::Umap => 1,
-            Method::Tsne => 2,
-        };
-        if let Some(k) = act::tabs(ui, "method", Rect::new(side.x, y, w, 28.0), &methods, at) {
-            self.method = [Method::Pca, Method::Umap, Method::Tsne][k];
-            self.start(ctx, true);
-        }
-        y += 34.0;
-        if let Some(k) = act::tabs(ui, "cluster", Rect::new(side.x, y, w, 28.0), &["k-means", "HDBSCAN"], (self.clusterer == Clusterer::Hdbscan) as usize) {
-            self.clusterer = if k == 1 { Clusterer::Hdbscan } else { Clusterer::KMeans };
-            self.start(ctx, true);
-        }
-        y += 36.0;
-        ui.canvas.fill_rect(Rect::new(side.x, y, w, 1.0), t.border.with_alpha(0.55));
-        y += 10.0;
-
-        sec_hdr(ui, y, Color::hex(0x3B82F6), 2, &tr("Display & Selection"));
-        y += 24.0;
-        ui.label(Rect::new(side.x, y, w, 15.0), &tr("Colour points by"), 11.0, Font::Medium, t.muted);
-        y += 17.0;
-        let names: Vec<String> = COLOR_NAMES.iter().map(|n| tr_dyn(n)).collect();
-        if let Some(k) = act::dropdown(ui, "color", id("d3-color"), Rect::new(side.x, y, w, 30.0), &names, self.color) {
-            self.color = k;
-        }
-        y += 36.0;
-        let half = (w - 8.0) / 2.0;
-        let mut walk = self.cam.walk;
-        if act::checkbox(ui, "camera", Rect::new(side.x, y, half, 22.0), &tr("Walk inside"), &mut walk) {
-            self.cam.set_walk(walk);
-            self.cam.auto = false;
-        }
-        act::checkbox(ui, "lasso", Rect::new(side.x + half + 8.0, y, half, 22.0), &tr("Lasso"), &mut self.lasso);
-        y += 26.0;
-        act::checkbox(ui, "time_axis", Rect::new(side.x, y, half, 22.0), &tr("Time axis"), &mut self.time_axis);
-        act::checkbox(ui, "filter", Rect::new(side.x + half + 8.0, y, half, 22.0), &tr("Only selection"), &mut self.only_selected);
-        y += 28.0;
-        ui.label(Rect::new(side.x, y, 76.0, 20.0), &tr("Point size"), 11.0, Font::Medium, t.muted);
-        act::slider(ui, "camera", id("d3-size"), Rect::new(side.x + 80.0, y, w - 80.0, 20.0), &mut self.cam.size, 0.3, 4.0);
-        y += 28.0;
-        let nsel = self.selected.iter().filter(|v| **v).count();
-        let cols = Rect::new(side.x, y, w, 28.0).columns(2, 8.0);
-        if act::button_enabled(ui, "clear", cols[0], &trf("Clear ({})", &[&nsel]), ButtonKind::Normal, nsel > 0) {
-            self.selected.iter_mut().for_each(|v| *v = false);
-        }
-        if act::button_enabled(ui, "export", cols[1], &tr("Export…"), ButtonKind::Normal, self.worker.is_some()) {
-            let stem = std::path::Path::new(self.path.trim()).file_stem().and_then(|s| s.to_str()).unwrap_or("rows").to_string();
-            modeldive_ui::request_save(&format!("{stem}-selection.jsonl"));
-        }
-        y += 34.0;
-        // Hand-off: the mapped file in Data prep.
-        if act::button_enabled(ui, "prep", Rect::new(side.x, y, w, 28.0), &tr("Open in Data prep"), ButtonKind::Normal, !self.path.trim().is_empty()) {
-            ctx.open_in(mark("Data prep"), crate::workspace::Target { action: Some(("open".into(), modeldive_core::obj! {"path" => self.path.trim().to_string()})), ..Default::default() });
-        }
-        y += 38.0;
-
-        // The stage.
-        let Some(wk) = &self.worker else {
-            let guide = motion_previews::guide_for("Datasets 3-D");
-            let accent = Color::hex(guide.accent_hex);
-            ui.canvas.fill_round_rect(view, 12.0, t.surface);
-            ui.canvas.stroke_round_rect(view, 12.0, 1.0, accent.with_alpha(if t.dark { 0.34 } else { 0.24 }));
-            let vp = view.inset(20.0);
-            let stage_h = (vp.h * 0.48).clamp(156.0, 260.0);
-            let stage_r = Rect::new(vp.x, vp.y, vp.w, stage_h);
-            motion_previews::draw_preview(ui, stage_r, PreviewKind::Datasets3d, accent, guide.badge);
-
-            let mut gy = stage_r.bottom() + 18.0;
-            let tag = tr("No dataset mapped yet");
-            let tw = (ui.text_width(&tag, 10.5, Font::Bold) + 18.0).min(vp.w);
-            let pr = ui.at(vp, 0.0, tw, gy, 20.0);
-            ui.canvas.fill_round_rect(pr, 10.0, accent.with_alpha(if t.dark { 0.20 } else { 0.11 }));
-            ui.canvas.stroke_round_rect(pr, 10.0, 1.0, accent.with_alpha(0.32));
-            ui.label_center(pr, &tag, 10.5, Font::Bold, if t.dark { accent.mix(Color::WHITE, 0.25) } else { accent });
-            gy += 26.0;
-            ui.label(Rect::new(vp.x, gy, vp.w, 24.0), tr_s(guide.headline), 16.5, Font::Bold, t.ink);
-            gy += 26.0;
-            let sh = ui.paragraph(Rect::new(vp.x, gy, vp.w, 48.0), tr_s(guide.summary), 12.5, Font::Regular, t.ink2);
-            gy += sh + 10.0;
-            for b in &guide.bullets {
-                if gy + 20.0 > vp.bottom() - 44.0 {
-                    break;
-                }
-                let dot = ui.at(vp, 0.0, 14.0, gy + 2.0, 14.0);
-                ui.canvas.fill_circle(dot.x + 7.0, dot.y + 7.0, 6.5, accent.with_alpha(if t.dark { 0.22 } else { 0.13 }));
-                let ck = if t.dark { accent.mix(Color::WHITE, 0.28) } else { accent };
-                ui.canvas.line(dot.x + 4.4, dot.y + 7.1, dot.x + 6.4, dot.y + 9.2, 1.4, ck);
-                ui.canvas.line(dot.x + 6.4, dot.y + 9.2, dot.x + 10.0, dot.y + 5.0, 1.4, ck);
-                ui.label(ui.at(vp, 20.0, (vp.w - 20.0).max(80.0), gy, 18.0), tr_s(b), 12.0, Font::Regular, t.ink);
-                gy += 22.0;
-            }
-
-            let btn_y = (gy + 10.0).min(vp.bottom() - 34.0);
-            let demo_l = tr("Map sample database in 3-D (Instant)");
-            let ds_l = tr("Browse ready databases…");
-            let dw = ui.button_width(&demo_l) + 6.0;
-            let ow = ui.button_width(&ds_l) + 6.0;
-            let mut launch_demo = false;
-            let mut open_ds = false;
-            crate::components::hstrip(ui, id("d3-empty-btns"), Rect::new(vp.x, btn_y, vp.w, 34.0), dw + ow + 8.0, t.surface, |ui, sr, sx| {
-                if ui.button(ui.at(sr, -sx, dw, sr.y, 32.0), &demo_l, ButtonKind::Primary) {
-                    launch_demo = true;
-                }
-                if ui.button(ui.at(sr, dw + 8.0 - sx, ow, sr.y, 32.0), &ds_l, ButtonKind::Normal) {
-                    open_ds = true;
-                }
-            });
-            if launch_demo {
-                match super::datatk::ensure_sample_database() {
+        if !self.started {
+            self.started = true;
+            // The page opens on the practice table, already on the map.
+            if self.worker.is_none() && self.path.trim().is_empty() {
+                match crate::practice_data::path("flowers.csv") {
                     Ok(p) => {
-                        self.path = p.display().to_string();
+                        self.path = p.to_string_lossy().into();
                         self.start(ctx, false);
                     }
-                    Err(e) => self.notice = Some(e),
-                }
-            } else if open_ds {
-                ctx.open_in(mark("Datasets"), crate::workspace::Target::new());
-            }
-            return;
-        };
-        let shared = wk.shared.clone();
-        let (phase, fraction, done, err, edges, info) = {
-            let s = shared.lock().map(|s| {
-                let info = (s.pos.len().min(s.rows.len()), s.total, s.embedder.clone(), s.dim, s.explained.clone(), s.kept, s.clusters, s.dup_groups, s.dup.iter().filter(|g| **g >= 0).count(), s.rows_per_second, s.method, s.modality);
-                (s.phase.clone(), s.fraction, s.done, s.error.clone(), s.edges.clone(), Some(info))
-            });
-            s.unwrap_or_default()
-        };
-        let pos = std::mem::take(&mut self.derived.pos);
-        let hit = stage::draw(ui, id("d3-stage"), view, &mut self.cam, &mut self.stage, self.derived.version, &pos, &self.derived.colors, &self.derived.state, &edges, self.lasso, self.focus);
-        self.derived.pos = pos;
-        self.a11y_scene(ui, view, &shared);
-        self.frames.push(self.stage.frame_ms.max(0.01));
-        if self.frames.len() > 60 {
-            self.frames.remove(0);
-        }
-        if !done {
-            ui.state.animating = true;
-            let bar = Rect::new(view.x + 14.0, view.y + 12.0, (view.w - 28.0).min(420.0), 40.0);
-            ui.canvas.fill_round_rect(bar, 8.0, t.surface.with_alpha(0.92));
-            ui.label(Rect::new(bar.x + 10.0, bar.y + 4.0, bar.w - 20.0, 16.0), &tr_dyn(&phase), 12.0, Font::Regular, t.ink);
-            ui.progress(Rect::new(bar.x + 10.0, bar.y + 26.0, bar.w - 20.0, 6.0), fraction);
-        }
-        if let Some(e) = err {
-            ui.paragraph(Rect::new(view.x + 14.0, view.bottom() - 70.0, view.w - 28.0, 40.0), &e, 12.0, Font::Regular, t.critical);
-        }
-        if let Some(rows) = hit.lassoed {
-            let additive = ui.input.command;
-            if !additive {
-                self.selected.iter_mut().for_each(|v| *v = false);
-            }
-            for i in rows {
-                if let Some(v) = self.selected.get_mut(i) {
-                    *v = true;
+                    Err(e) => self.notice = Some(e.to_string()),
                 }
             }
         }
-        if let Some(c) = hit.clicked {
-            self.focus = Some(c);
-        }
-        if let Some(h) = hit.hovered {
-            if let Ok(s) = shared.lock() {
-                let mut tip = String::new();
-                if let Some(row) = s.rows.get(h) {
-                    tip.push_str(&preview(row, 90));
-                }
-                if let Some(Some(l)) = s.labels.get(h) {
-                    tip.push_str(&format!("\n{}: {l}", tr("label")));
-                }
-                if let Some(Some((p, c))) = s.pred.get(h) {
-                    tip.push_str(&format!("\n{}: {p} ({:.0}%)", tr("model"), c * 100.0));
-                }
-                tip.push('\n');
-                tip.push_str(&trf("row {} · click to open", &[&h]));
-                let (x, yy) = self.stage.screen[h];
-                ui.tip(tip, Rect::new(x - 7.0, yy - 7.0, 14.0, 14.0));
-            }
-        }
-        // Readout under the controls.
-        if let Some((n, total, embedder, dim, explained, kept, clusters, groups, dup_rows, rps, method, modality)) = info {
-            let lines = [
-                trf("{} of {} rows shown", &[&util::thousands(n as u64), &util::thousands(total as u64)]),
-                trf("{} · {} dims", &[&embedder, &dim]),
-                match method {
-                    Some(Method::Pca) | None => trf("PCA: the three directions explain {}%", &[&format!("{:.1}", explained.iter().sum::<f32>() * 100.0)]),
-                    Some(m) => trf("{}: {}% of each row's 10 nearest rows kept", &[&if m == Method::Tsne { "t-SNE" } else { "UMAP" }, &kept.map_or("…".to_string(), |k| format!("{:.0}", k * 100.0))]),
-                },
-                trf("{} clusters · {} near-duplicate rows in {} groups", &[&clusters, &dup_rows, &groups]),
-                trf("{} points drawn{} · {} ms per frame", &[&util::thousands(self.stage.drawn as u64), &if self.stage.lod { tr(" (moving: fewer)") } else { String::new() }, &format!("{:.1}", self.stage.frame_ms)]),
-            ];
-            for l in lines {
-                ui.label(Rect::new(side.x, y, w, 16.0), &l, 11.5, Font::Regular, t.ink2);
-                y += 17.0;
-            }
-            if rps > 0.0 && !done && modality != Some(Modality::Graph) {
-                ui.label(Rect::new(side.x, y, w, 16.0), &trf("{} rows per second", &[&format!("{rps:.0}")]), 11.5, Font::Regular, t.muted);
-                y += 17.0;
-            }
-            y += 8.0;
-        }
-        // Legend.
-        let legend: Vec<(String, Color, usize)> = self.derived.legend.iter().take(8).cloned().collect();
-        if !legend.is_empty() {
-            for (name, c, count) in &legend {
-                // Swatch on the reading side, the count on the far side, never under each other.
-                let count = util::thousands(*count as u64);
-                if ui.state.rtl {
-                    ui.canvas.fill_circle(side.right() - 6.0, y + 8.0, 5.0, *c);
-                    ui.label(Rect::new(side.x + 70.0, y, w - 88.0, 16.0), name, 11.5, Font::Regular, t.ink);
-                    ui.label(Rect::new(side.x, y, 64.0, 16.0), &count, 11.0, Font::Regular, t.muted);
-                } else {
-                    ui.canvas.fill_circle(side.x + 6.0, y + 8.0, 5.0, *c);
-                    ui.label(Rect::new(side.x + 18.0, y, w - 88.0, 16.0), name, 11.5, Font::Regular, t.ink);
-                    ui.label_right(Rect::new(side.right() - 64.0, y, 64.0, 16.0), &count, 11.0, Font::Regular, t.muted);
-                }
-                y += 18.0;
-            }
-            y += 6.0;
-        } else if matches!(COLOR_BY[self.color], "outlier" | "length" | "time" | "confidence" | "loss") {
-            for k in 0..20 {
-                ui.canvas.fill_rect(Rect::new(side.x + k as f32 * w / 20.0, y, w / 20.0 + 0.5, 8.0), t.sequential(k as f32 / 19.0));
-            }
-            ui.label(Rect::new(side.x, y + 10.0, w, 14.0), &tr("low"), 10.5, Font::Regular, t.muted);
-            ui.label_right(Rect::new(side.x, y + 10.0, w, 14.0), &tr("high"), 10.5, Font::Regular, t.muted);
-            y += 30.0;
-        }
-        // The open row.
-        if let Some(f) = self.focus {
-            if let Ok(s) = shared.lock() {
-                if let Some(row) = s.rows.get(f) {
-                    ui.canvas.line(side.x, y, side.right(), y, 1.0, t.border);
-                    y += 8.0;
-                    ui.label(Rect::new(side.x, y, w, 18.0), &trf("Row {}", &[&f]), 13.0, Font::Bold, t.ink);
-                    y += 22.0;
-                    let mut extra = Vec::new();
-                    if let Some(Some(l)) = s.labels.get(f) {
-                        extra.push(format!("{}: {l}", tr("label")));
-                    }
-                    if let Some(c) = s.cluster.get(f) {
-                        extra.push(format!("{}: {c}", tr("cluster")));
-                    }
-                    if let Some(o) = s.outlier.get(f) {
-                        extra.push(format!("{}: {:.2}", tr("outlier"), o));
-                    }
-                    if let Some(l) = s.lof.get(f) {
-                        extra.push(format!("LOF {l:.2}"));
-                    }
-                    if let Some(Some((p, c))) = s.pred.get(f) {
-                        extra.push(format!("{}: {p} ({:.0}%)", tr("model"), c * 100.0));
-                    }
-                    if let Some(Some(l)) = s.loss.get(f) {
-                        extra.push(format!("{}: {l:.3}", tr("loss")));
-                        if s.embedder.contains("language model") {
-                            extra.push(format!("{}: {:.1}", tr("perplexity"), l.exp()));
-                        }
-                    }
-                    if let Some(Some(fl)) = s.fields.get(f) {
-                        let parts: Vec<String> = fl.iter().map(|(k, a)| format!("{k} {:.0}%", a * 100.0)).collect();
-                        extra.push(format!("{}: {}", tr("attention to fields"), parts.join(", ")));
-                    }
-                    if !extra.is_empty() {
-                        y += ui.paragraph(Rect::new(side.x, y, w, 40.0), &extra.join(" · "), 11.5, Font::Regular, t.ink2) + 6.0;
-                    }
-                    if let Some(o) = row.as_object() {
-                        for (k, v) in o.iter() {
-                            if y > side.bottom() - 30.0 {
-                                break;
-                            }
-                            ui.label(Rect::new(side.x, y, w, 14.0), k, 10.5, Font::Bold, t.muted);
-                            y += 15.0;
-                            let text = modeldive_core::datasets::stats::brief(v, 400);
-                            let h = ui.paragraph(Rect::new(side.x, y, w, (side.bottom() - y).min(90.0)), &text, 11.5, Font::Regular, t.ink);
-                            y += h.min(90.0) + 6.0;
-                        }
-                    }
-                }
-            }
-        }
-        let _ = y;
-        if let Some(n) = self.notice.take() {
-            ctx.notify(modeldive_ui::NoticeKind::Info, n);
-        }
+        self.draw_page(ui, ctx, r);
     }
 }
 

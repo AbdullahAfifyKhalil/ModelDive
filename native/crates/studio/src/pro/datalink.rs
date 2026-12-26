@@ -57,11 +57,38 @@ fn read_json(p: &Path) -> Json {
     std::fs::read_to_string(p).ok().and_then(|t| Json::parse(&t).ok()).unwrap_or(Json::Null)
 }
 
+/// The rows of a file: JSON lines, JSON and CSV as they are, plain text cut at its empty lines
+/// (or line by line when it has none).
+pub fn read(path: &str) -> Result<Vec<Json>, String> {
+    let low = path.to_lowercase();
+    let rows = if low.ends_with(".txt") || low.ends_with(".md") {
+        let text = std::fs::read_to_string(path).map_err(|e| e.to_string())?.replace("\r\n", "\n");
+        let parts: Vec<&str> = if text.trim().contains("\n\n") { text.split("\n\n").collect() } else { text.lines().collect() };
+        parts.into_iter().map(str::trim).filter(|p| !p.is_empty()).map(|p| obj! {"text" => p}).collect()
+    } else {
+        crate::bench::read_rows(path)?
+    };
+    if rows.is_empty() {
+        return Err(crate::lang::tr("There are no rows in it."));
+    }
+    Ok(rows)
+}
+
 /// The text of a dataset row: `text`, else prompt/question/input + answer/output/completion,
 /// else every string field joined.
 pub fn row_text(row: &Json) -> String {
     if let Some(t) = row.as_str() {
         return t.to_string();
+    }
+    // A chat: what everybody said, one after the other.
+    if let Some(m) = row.get("messages").or(row.get("conversations")).and_then(Json::as_array) {
+        return m.iter().filter_map(|x| x.get("content").or(x.get("value")).and_then(Json::as_str)).collect::<Vec<_>>().join(" ");
+    }
+    // A question with choices: the right one in words, not its number.
+    if let (Some(q), Some(c), Some(i)) = (row.get("question").and_then(Json::as_str), row.get("choices").and_then(Json::as_array), row.get("answer").and_then(Json::as_i64)) {
+        if let Some(a) = c.get(i.max(0) as usize).and_then(Json::as_str) {
+            return format!("{q} {a}");
+        }
     }
     for k in ["text", "content", "document", "sentence"] {
         if let Some(t) = row.get(k).and_then(Json::as_str) {
@@ -191,5 +218,7 @@ mod tests {
     fn row_text_fields() {
         assert_eq!(row_text(&Json::parse(r#"{"question":"2+2?","answer":"4"}"#).unwrap()), "2+2? 4");
         assert_eq!(row_text(&Json::parse(r#"{"text":"hi"}"#).unwrap()), "hi");
+        assert_eq!(row_text(&Json::parse(r#"{"messages":[{"role":"user","content":"a b"},{"role":"assistant","content":"c"}]}"#).unwrap()), "a b c");
+        assert_eq!(row_text(&Json::parse(r#"{"question":"q?","choices":["x","y"],"answer":1}"#).unwrap()), "q? y");
     }
 }

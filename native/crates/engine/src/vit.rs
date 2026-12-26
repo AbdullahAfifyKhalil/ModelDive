@@ -488,6 +488,14 @@ impl Vit {
         self.blocks.len()
     }
 
+    /// Whether layer `l` can be left out: its output has the shape of its input.
+    pub fn can_skip(&self, l: usize) -> bool {
+        match self.backbone.as_ref().map(|b| &b.net) {
+            Some(crate::bb::Net::Conv(c)) => c.keeps_shape(l),
+            _ => true,
+        }
+    }
+
     /// The patch embeddings alone (before positions): (grid rows, grid columns, `grid × hidden`).
     pub fn embed_patches(&self, pixels: &[f32], height: usize, width: usize) -> Result<(usize, usize, Vec<f32>)> {
         if let Some(b) = &self.backbone {
@@ -596,6 +604,9 @@ impl Vit {
         let layers = self.blocks.len();
         for (l, block) in self.blocks.iter().enumerate() {
             crate::stop::check()?;
+            if crate::rely::skipped(l) {
+                continue;
+            }
             let started = std::time::Instant::now();
             let bias = if biases.is_empty() { None } else if self.shared_rel { Some(biases[0].as_slice()) } else { biases.get(l).map(Vec::as_slice) };
             let att = block.forward(&mut h, n, d, self.heads, bias, &[q]);

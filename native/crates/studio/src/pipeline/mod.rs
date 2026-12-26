@@ -651,10 +651,7 @@ impl Pipeline {
     }
 
     pub fn save(&self, path: &std::path::Path) -> Result<(), String> {
-        if let Some(d) = path.parent() {
-            let _ = std::fs::create_dir_all(d);
-        }
-        std::fs::write(path, self.to_json().to_pretty()).map_err(|e| e.to_string())
+        modeldive_core::map::atomic_write(path, self.to_json().to_pretty().as_bytes()).map_err(|e| e.to_string())
     }
 
     /// Lay blocks out left to right by depth (for pipelines built without positions), wrapping

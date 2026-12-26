@@ -65,7 +65,7 @@ pub fn run(args: &[String]) -> Option<Result<Json>> {
         "dataset-loss" => (|| {
             let usage = "dataset-loss MODEL DATA [limit=N]";
             let m = modeldive_studio::pro::eval::open_engine(need(0, usage)?).map_err(Error::new)?;
-            let rows = modeldive_studio::bench::read_rows(need(1, usage)?).map_err(Error::new)?;
+            let rows = datalink::read(need(1, usage)?).map_err(Error::new)?;
             let limit = opt(args, "limit").and_then(|v| v.parse().ok()).unwrap_or(200usize);
             let mut out = Vec::new();
             for (i, row) in rows.iter().take(limit).enumerate() {
@@ -80,8 +80,8 @@ pub fn run(args: &[String]) -> Option<Result<Json>> {
         // modeldive contamination TRAIN EVAL [n=13] [model=PATH] [limit=]
         "contamination" => (|| {
             let usage = "contamination TRAIN EVAL [n=13] [model=PATH] [limit=N]";
-            let train = modeldive_studio::bench::read_rows(need(0, usage)?).map_err(Error::new)?;
-            let eval = modeldive_studio::bench::read_rows(need(1, usage)?).map_err(Error::new)?;
+            let train = datalink::read(need(0, usage)?).map_err(Error::new)?;
+            let eval = datalink::read(need(1, usage)?).map_err(Error::new)?;
             let n = opt(args, "n").and_then(|v| v.parse().ok()).unwrap_or(13usize);
             let limit = opt(args, "limit").and_then(|v| v.parse().ok()).unwrap_or(usize::MAX);
             let engine = opt(args, "model").map(|m| modeldive_studio::pro::eval::open_engine(&m)).transpose().map_err(Error::new)?;

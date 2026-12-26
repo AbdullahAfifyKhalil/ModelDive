@@ -74,7 +74,7 @@ impl LiveGnn {
 
     pub fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect, model: Arc<Gnn>) {
         ui.canvas.fill_round_rect(r, 10.0, c(BG));
-        let spec = std::env::var("MODELDIVE_GNN_DATA").ok().or_else(|| model.dataset.clone());
+        let spec = std::env::var("MODELDIVE_GNN_DATA").ok().or_else(|| super::graph::datasets_for(&model).into_iter().next());
         let Some(spec) = spec else {
             return super::empty(ui, r, &tr("No dataset fits this model"), &tr("Open it in the Graph view with an edge list."));
         };

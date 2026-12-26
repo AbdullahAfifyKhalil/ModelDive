@@ -802,6 +802,7 @@ pub struct Recipe {
 
 impl Recipe {
     pub fn from_json(j: &Json) -> Result<Recipe> {
+        super::keys::check(j, &super::keys::FINETUNE)?;
         let u = |k: &str, d: usize| j.get(k).and_then(Json::as_i64).map(|v| v.max(0) as usize).unwrap_or(d);
         let f = |k: &str, d: f32| j.get(k).and_then(Json::as_f64).map(|v| v as f32).unwrap_or(d);
         let b = |k: &str, d: bool| j.get(k).and_then(Json::as_bool).unwrap_or(d);
@@ -1217,13 +1218,17 @@ pub fn estimate(tuner: &mut Tuner, data: &Dataset) -> Result<Estimate> {
         Dataset::Pref(v) => v.first().map(|p| p.chosen.clone()),
     }
     .ok_or_else(|| Error::new("No training rows"))?;
-    let t0 = Instant::now();
     let o = PassOpts { ckpt: true, ..tuner.opts(0) };
-    let p = pass(tuner.model, &tuner.adapter, &first, o)?;
-    let (block, tail, held) = (p.block_bytes, p.tail_bytes, p.held_bytes);
-    p.backward(&mut tuner.adapter, 0.0)?;
+    // The first pass reads the weights from disk and wakes the threads; only the second is timed.
+    let (mut block, mut tail, mut held, mut per_seq) = (0, 0, 0, 0.0);
+    for _ in 0..2 {
+        let t0 = Instant::now();
+        let p = pass(tuner.model, &tuner.adapter, &first, o)?;
+        (block, tail, held) = (p.block_bytes, p.tail_bytes, p.held_bytes);
+        p.backward(&mut tuner.adapter, 0.0)?;
+        per_seq = t0.elapsed().as_secs_f64();
+    }
     tuner.adapter.params.zero_grad();
-    let per_seq = t0.elapsed().as_secs_f64();
     let pref = matches!(data, Dataset::Pref(_));
     let r = &tuner.recipe;
     // A preference step: chosen + rejected with gradients, and the reference forwards for DPO.

@@ -374,9 +374,22 @@ impl ConvNet {
         }
     }
 
+    /// Whether block `l` gives back a map of the shape it reads.
+    pub fn keeps_shape(&self, l: usize) -> bool {
+        self.units.iter().filter(|u| !matches!(u, Unit::Down { .. })).nth(l).is_some_and(|u| !matches!(u, Unit::Res { shortcut: Some(_), .. }))
+    }
+
     pub fn run(&self, mut x: Map, at: crate::bb::FocusAt, report: &mut dyn FnMut(Report)) -> Result<(Map, Vec<f32>, Vec<f32>)> {
+        let mut at_block = 0;
         for u in &self.units {
             crate::stop::check()?;
+            if !matches!(u, Unit::Down { .. }) {
+                at_block += 1;
+                // A block that keeps the shape can be left out; one that changes it cannot.
+                if crate::rely::skipped(at_block - 1) && !matches!(u, Unit::Res { shortcut: Some(_), .. }) {
+                    continue;
+                }
+            }
             let branch = match u {
                 Unit::Down { norm, conv } => {
                     norm.apply(&mut x.data, x.c);

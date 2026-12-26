@@ -174,6 +174,8 @@ pub struct Session<'m> {
     pub cache: Cache,
     pub ids: Vec<u32>,
     pub controls: Controls,
+    /// How many of the likeliest tokens each step lists (5; a caller that shows more asks for them).
+    pub listed: usize,
     rng: Rng,
 }
 
@@ -184,7 +186,7 @@ pub enum Flow {
 
 impl<'m> Session<'m> {
     pub fn new(model: &'m Model) -> Session<'m> {
-        Session { model, cache: model.new_cache(), ids: Vec::new(), controls: Controls::default(), rng: Rng::new(0x5EED) }
+        Session { model, cache: model.new_cache(), ids: Vec::new(), controls: Controls::default(), listed: 5, rng: Rng::new(0x5EED) }
     }
 
     /// Start again (after the controls change, the cache no longer matches).
@@ -211,6 +213,11 @@ impl<'m> Session<'m> {
 
     /// Feed `prompt`, then write up to `max_tokens`, calling `each` after every token.
     /// Stops at any token in `stop`, or when `each` says so.
+    /// Whether the text read so far fills all the positions the model knows.
+    pub fn window_full(&self) -> bool {
+        self.model.max_positions > 0 && self.ids.len() >= self.model.max_positions
+    }
+
     pub fn generate(&mut self, prompt: &[u32], s: &Sampling, max_tokens: usize, stop: &[u32], mut each: impl FnMut(&Step) -> Flow) -> Result<Vec<Step>> {
         if prompt.is_empty() {
             return Err(modeldive_core::Error::new("Cannot generate from an empty prompt."));
@@ -233,16 +240,46 @@ impl<'m> Session<'m> {
             let raw = logits.clone();
             penalize(&mut logits, &self.ids, s);
             let token = sample(&logits, s, &mut self.rng);
-            let step = step_of(&raw, token, 5);
+            let step = step_of(&raw, token, self.listed);
             let flow = each(&step);
             steps.push(step);
             if stop.contains(&token) || matches!(flow, Flow::Stop) {
+                break;
+            }
+            // The text fills the model's window: it ends here, it is not a failure.
+            if self.window_full() {
                 break;
             }
             logits = self.feed(&[token])?;
         }
         Ok(steps)
     }
+}
+
+/// How likely the model finds a given text: for every token after the first, its log-probability
+/// and the `top` likeliest tokens at that place. Read in pieces, so the logits of a long text are
+/// never all in memory.
+#[allow(clippy::type_complexity)]
+pub fn score_text(model: &Model, ids: &[u32], top: usize) -> Result<Vec<(f64, Vec<(u32, f64)>)>> {
+    let v = model.vocab.max(1);
+    let piece = ((1usize << 24) / v).clamp(1, 512);
+    let mut cache = model.new_cache();
+    let mut out = Vec::with_capacity(ids.len());
+    let last = ids.len().saturating_sub(1);
+    let mut at = 0;
+    while at < last {
+        let end = (at + piece).min(last);
+        let logits = model.forward(&ids[at..end], &mut cache, &Controls::default(), Record::default(), &mut Trace::default())?;
+        for (row, &next) in logits.chunks_exact(v).zip(&ids[at + 1..end + 1]) {
+            // In logs all the way: a very unlikely token keeps its number.
+            let max = row.iter().copied().fold(f32::NEG_INFINITY, f32::max) as f64;
+            let total = max + row.iter().map(|&x| (x as f64 - max).exp()).sum::<f64>().ln();
+            let of = |t: u32| row.get(t as usize).map_or(f64::NEG_INFINITY, |&x| x as f64 - total);
+            out.push((of(next), top_k(row, top).into_iter().map(|(t, _)| (t, of(t))).collect()));
+        }
+        at = end;
+    }
+    Ok(out)
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -687,6 +724,9 @@ impl<'m> Session<'m> {
             if stop.contains(&token) || matches!(flow, Flow::Stop) {
                 break;
             }
+            if self.window_full() {
+                break;
+            }
             (logits, live) = pass(self, &[token])?;
         }
         Ok(steps)
@@ -856,27 +896,35 @@ pub struct Perplexity {
     pub losses: Vec<f32>,
 }
 
-/// Perplexity over a token sequence, in windows of `window` tokens (llama.cpp style: each window
-/// is scored on its second half, so every scored token has context).
+/// The windows read for a text of `n` tokens: (start, end, first position scored). Each begins
+/// half a window before the end of the one before, for context, and scores only what no earlier
+/// window did, so every token after the first is scored exactly once.
+fn windows(n: usize, window: usize) -> Vec<(usize, usize, usize)> {
+    let mut out = Vec::new();
+    let (mut start, mut next) = (0, 1);
+    while next < n {
+        let end = (start + window).min(n);
+        out.push((start, end, next));
+        next = end;
+        start = end.saturating_sub(window / 2);
+    }
+    out
+}
+
+/// Perplexity over a token sequence, in windows of `window` tokens (llama.cpp style: later windows
+/// overlap the one before, so every scored token has context).
 pub fn perplexity(model: &Model, ids: &[u32], window: usize) -> Result<Perplexity> {
     let window = window.max(2).min(model.max_positions.max(2));
     let mut losses = Vec::new();
-    let mut start = 0;
-    while start + 1 < ids.len() {
-        let end = (start + window).min(ids.len());
-        let chunk = &ids[start..end];
+    for (start, end, next) in windows(ids.len(), window) {
         let mut cache = model.new_cache();
         let mut trace = Trace::default();
-        let logits = model.forward(chunk, &mut cache, &Controls::default(), Record::default(), &mut trace)?;
-        let first = if start == 0 { 0 } else { chunk.len() / 2 };
-        for i in first..chunk.len() - 1 {
+        let logits = model.forward(&ids[start..end], &mut cache, &Controls::default(), Record::default(), &mut trace)?;
+        for target in next..end {
+            let i = target - 1 - start;
             let probs = softmax_vec(&logits[i * model.vocab..(i + 1) * model.vocab]);
-            losses.push(-(probs[chunk[i + 1] as usize].max(1e-30)).ln());
+            losses.push(-(probs[ids[target] as usize].max(1e-30)).ln());
         }
-        if end == ids.len() {
-            break;
-        }
-        start = end - window / 2;
     }
     let mean = losses.iter().map(|&l| l as f64).sum::<f64>() / losses.len().max(1) as f64;
     Ok(Perplexity { perplexity: mean.exp(), tokens: losses.len(), losses })
@@ -1013,5 +1061,43 @@ mod spread_tests {
         let items: Vec<usize> = (0..101).collect();
         assert_eq!(super::spread(&items, |i, x| i * 1000 + x * 2), items.iter().map(|x| x * 1002).collect::<Vec<_>>());
         assert!(super::spread(&Vec::<usize>::new(), |_, x| *x).is_empty());
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_token_is_scored_once() {
+        for window in [2, 3, 7, 8, 16, 64] {
+            for n in 0..90 {
+                let mut seen = Vec::new();
+                for (start, end, next) in windows(n, window) {
+                    assert!(end - start <= window && next > start && end <= n);
+                    seen.extend(next..end);
+                }
+                assert_eq!(seen, (1..n).collect::<Vec<_>>(), "{n} tokens, window {window}");
+            }
+        }
+    }
+
+    #[test]
+    fn perplexity_and_score_agree_on_a_model() {
+        let folder = std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../studio/tests/fixtures/tiny_lm"));
+        let source = modeldive_core::open(folder).unwrap();
+        let model = Model::load(source.as_ref(), &|_, _| {}).unwrap();
+        let ids: Vec<u32> = (0..41).map(|i| (i * 7 % model.vocab.min(50)) as u32).collect();
+        for window in [8, 13, 41, 64] {
+            let p = perplexity(&model, &ids, window).unwrap();
+            assert_eq!((p.losses.len(), p.tokens), (ids.len() - 1, ids.len() - 1));
+        }
+        let whole = perplexity(&model, &ids, 64).unwrap();
+        let scored = score_text(&model, &ids, 3).unwrap();
+        assert_eq!(scored.len(), ids.len() - 1);
+        for (l, (s, top)) in whole.losses.iter().zip(&scored) {
+            assert!((*l as f64 + s).abs() < 1e-3, "{l} {s}");
+            assert!(top.len() == 3 && top[0].1 >= top[1].1 && top[0].1 >= *s);
+        }
     }
 }

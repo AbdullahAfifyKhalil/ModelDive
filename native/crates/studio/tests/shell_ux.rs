@@ -173,18 +173,18 @@ fn launch_shell_footer_overlays_and_all_views_without_model() {
     assert!(header::ask_drawn(), "model-needed screen must still show Ask AI");
     assert_ne!(att_canvas.px, welcome_canvas.px, "Attention without model must draw its own prompt, not Welcome");
     assert!(find_node(&state.a11y_tree, "Open a model…").is_some(), "model-needed card must offer Open a model…");
-    assert!(find_node(&state.a11y_tree, "Open from Hugging Face…").is_some(), "model-needed card must offer Hugging Face…");
-    assert!(find_node(&state.a11y_tree, "Open from Kaggle…").is_some(), "model-needed card must offer Kaggle…");
-    assert!(find_node(&state.a11y_tree, "Model Zoo").is_some(), "model-needed card must offer Model Zoo");
+    assert!(find_node(&state.a11y_tree, "Hugging Face…").is_some(), "model-needed card must offer Hugging Face…");
+    assert!(find_node(&state.a11y_tree, "Kaggle…").is_some(), "model-needed card must offer Kaggle…");
+    assert!(find_node(&state.a11y_tree, "Model zoo").is_some(), "model-needed card must offer Model Zoo");
     maybe_save_shot("05_model_needed_attention", &mut st, false);
 
-    // 4. Exhaustive check of ALL 93 views without a model loaded (in both light & dark):
+    // 4. Exhaustive check of ALL views without a model loaded (in both light & dark):
     //    - Every standalone view opens cleanly, renders non-Welcome pixels, and draws Ask AI.
     //    - Every model-only view opens its dedicated model-needed card cleanly and draws Ask AI.
     let standalone: HashSet<&'static str> = st.standalone_view_names().into_iter().collect();
     assert!(standalone.len() >= 28, "expected >=28 standalone views, got {}", standalone.len());
     let all_names = st.view_names();
-    assert_eq!(all_names.len(), 93, "expected 93 views");
+    assert_eq!(all_names.len(), 94, "expected 94 views");
 
     for dark in [false, true] {
         st.force_theme(Some(dark));

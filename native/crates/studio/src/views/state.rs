@@ -102,6 +102,20 @@ impl View for StateView {
         }
         s
     }
+    fn data(&self, _ctx: &Ctx) -> modeldive_core::Json {
+        use modeldive_core::{obj, Json};
+        let Some(Some(Ok(res))) = self.job.as_ref().map(|j| j.result.as_ref()) else { return Json::Null };
+        let n = res.tokens.len();
+        let mean = |v: &[f32]| v.iter().map(|x| f64::from(*x)).sum::<f64>() / v.len().max(1) as f64;
+        let rows = res.layers.iter().map(|m| {
+            let c = m.channels.max(1);
+            let per = |v: &[f32]| Json::Array(v.chunks(c).map(|x| Json::from(mean(x))).collect());
+            let l = lives(m, n);
+            let long = l.iter().filter(|h| **h > n as f32).count() as f64 / l.len().max(1) as f64;
+            obj! { "layer" => m.layer, "channels" => m.channels, "median_half_life" => f64::from(median(l)), "share_outliving_the_text" => long, "size_per_token" => per(&m.norm), "gate_per_token" => per(&m.gate) }
+        });
+        obj! { "prompt" => self.text.clone(), "tokens" => Json::Array(res.tokens.iter().map(|t| Json::from(t.clone())).collect()), "layers" => Json::Array(rows.collect()) }
+    }
     fn actions(&self) -> Vec<super::ActionSpec> {
         use super::ActionSpec as A;
         vec![

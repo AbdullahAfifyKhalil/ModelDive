@@ -399,28 +399,28 @@ fn open_embedder(m: Modality, path: Option<&Path>) -> (Embedder, String) {
                 let n = format!("{folder} (language model, {} layers)", e.model.layers());
                 (Embedder::Lm(Arc::new(e)), n)
             }
-            Err(e) => (Embedder::Own, format!("{} — {e}", own_name(m))),
+            Err(e) => (Embedder::Own, format!("{}: {e}", own_name(m))),
         },
         Modality::Text => match modeldive_engine::encoder::open(p) {
             Ok(e) => {
                 let n = format!("{folder} ({})", e.model_type);
                 (Embedder::Text(Arc::new(e)), n)
             }
-            Err(e) => (Embedder::Own, format!("{} — {e}", own_name(m))),
+            Err(e) => (Embedder::Own, format!("{}: {e}", own_name(m))),
         },
         Modality::Image => match modeldive_engine::vit::open(p) {
             Ok(v) => {
                 let n = format!("{folder} ({})", v.describe().lines().next().unwrap_or("ViT"));
                 (Embedder::Image(Arc::new(v)), n)
             }
-            Err(e) => (Embedder::Own, format!("{} — {e}", own_name(m))),
+            Err(e) => (Embedder::Own, format!("{}: {e}", own_name(m))),
         },
         Modality::Audio => match modeldive_engine::speech::open(p) {
             Ok(s) => {
                 let n = format!("{folder} ({})", s.arch.name());
                 (Embedder::Audio(Arc::new(s)), n)
             }
-            Err(e) => (Embedder::Own, format!("{} — {e}", own_name(m))),
+            Err(e) => (Embedder::Own, format!("{}: {e}", own_name(m))),
         },
         _ => (Embedder::Own, own_name(m)),
     }

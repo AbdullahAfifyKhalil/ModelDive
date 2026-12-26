@@ -133,7 +133,7 @@ impl Calibration {
         }
         let temp = f(res, "temperature");
         let ea = f(res.get("after").unwrap_or(&Json::Null), "ece");
-        ui.label(Rect::new(lx, y, lw, 18.0), &trf("Temperature scaling with T = {} brings ECE to {}.", &[&format!("{temp:.3}"), &format!("{:.2}%", ea * 100.0)]), 12.0, Font::Regular, t.ink2);
+        ui.label(Rect::new(lx, y, lw, 18.0), &trf("Dividing its scores by {} brings the average gap to {}.", &[&format!("{temp:.2}"), &format!("{:.1}%", ea * 100.0)]), 12.0, Font::Regular, t.ink2);
     }
 }
 
@@ -253,10 +253,16 @@ impl View for Calibration {
                 }
                 self.after = std::env::var("MODELDIVE_CALIB_AFTER").is_ok();
                 self.start();
+            } else if self.input.trim().is_empty() {
+                // Open with something to read: the practice predictions.
+                if let Ok(p) = crate::practice_data::path("predictions.csv") {
+                    self.input = p.to_string_lossy().to_string();
+                    self.start();
+                }
             }
         }
         let t = ui.theme.clone();
-        let r = super::header(ui, r, &tr("Calibration"), &tr("Does \"90% sure\" mean right nine times in ten? Bring the predictions of any classifier — probabilities and true labels — and see how far its confidence can be trusted, and the one number that fixes it."));
+        let r = super::header(ui, r, &tr("Calibration"), &tr("Does \"90% sure\" mean right nine times in ten? Bring the predictions of any classifier, probabilities and true labels, and see how far its confidence can be trusted, and the one number that fixes it."));
         let (bar, rest) = r.take_top(44.0);
         let bw = 110.0;
         let field = ui.at(bar, 0.0, (bar.w - 2.0 * bw - 20.0).max(80.0), bar.y + 3.0, 32.0);
@@ -275,6 +281,16 @@ impl View for Calibration {
                 self.start();
             }
         }
+        let (chosen, h) = crate::components::practice::row(ui, Rect::new(rest.x, rest.y, rest.w, 24.0), &["predictions"]);
+        match chosen {
+            Some(Ok(p)) => {
+                self.input = p;
+                self.start();
+            }
+            Some(Err(e)) => ctx.notify(modeldive_ui::NoticeKind::Warning, e),
+            None => {}
+        }
+        let rest = rest.pad(0.0, h + 6.0, 0.0, 0.0);
         let Some(job) = self.job.as_mut() else {
             return empty(ui, rest, &tr("No predictions yet"), &tr("Choose or drop a file with one row per example: a label column and the predicted probabilities (one column for yes/no, one per class otherwise). A group column adds per-slice numbers."));
         };
@@ -288,14 +304,6 @@ impl View for Calibration {
         };
         let before = res.get("before").cloned().unwrap_or(Json::Null);
         let after = res.get("after").cloned().unwrap_or(Json::Null);
-        let ci = |k: &str| -> String {
-            let a = arr(&res, k);
-            if a.len() == 2 {
-                format!("{:.1}–{:.1}%", a[0].as_f64().unwrap_or(0.0) * 100.0, a[1].as_f64().unwrap_or(0.0) * 100.0)
-            } else {
-                String::new()
-            }
-        };
         // The verdict band.
         let (band, rest) = rest.take_top(70.0);
         let band = band.pad(0.0, 0.0, 0.0, 10.0);
@@ -309,14 +317,14 @@ impl View for Calibration {
         ui.canvas.fill_round_rect(ui.at(band, 0.0, 5.0, band.y + 10.0, band.h - 20.0), 2.5, col);
         let inner = band.pad(18.0, 8.0, 14.0, 6.0);
         ui.label(Rect::new(inner.x, inner.y, inner.w, 24.0), &word, 16.0, Font::Bold, col);
-        ui.label(Rect::new(inner.x, inner.y + 26.0, inner.w, 18.0), &trf("{} rows, {} classes, {} bins · {}", &[&crate::util::thousands(f(&res, "rows") as u64), &f(&res, "classes"), &f(&res, "bins"), &s(&res, "file")]), 11.5, Font::Regular, t.ink2);
+        ui.label(Rect::new(inner.x, inner.y + 26.0, inner.w, 18.0), &trf("{} rows, {} classes · {}", &[&crate::util::thousands(f(&res, "rows") as u64), &f(&res, "classes"), &std::path::Path::new(s(&res, "file")).file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default()]), 11.5, Font::Regular, t.ink2);
         let (tiles, rest) = rest.take_top(78.0);
         let ts = tiles.pad(0.0, 0.0, 0.0, 12.0).columns(5, 10.0);
-        stat(ui, ts[0], &tr("Accuracy"), &format!("{:.2}%  ({})", f(&before, "accuracy") * 100.0, ci("accuracy_ci")));
-        stat(ui, ts[1], &tr("ECE"), &format!("{:.2}%  ({})", f(&before, "ece") * 100.0, ci("ece_ci")));
+        stat(ui, ts[0], &tr("Accuracy"), &format!("{:.1}%", f(&before, "accuracy") * 100.0));
+        stat(ui, ts[1], &tr("Off by, on average (ECE)"), &format!("{:.1}%", f(&before, "ece") * 100.0));
         stat(ui, ts[2], &tr("Brier score"), &format!("{:.4}", f(&before, "brier")));
         stat(ui, ts[3], &tr("Log loss"), &format!("{:.4}", f(&before, "nll")));
-        stat(ui, ts[4], &tr("Temperature"), &format!("{:.3} → ECE {:.2}%", f(&res, "temperature"), f(&after, "ece") * 100.0));
+        stat(ui, ts[4], &trf("After temperature {}", &[&format!("{:.2}", f(&res, "temperature"))]), &format!("{:.1}%", f(&after, "ece") * 100.0));
         let (tabs_r, rest) = rest.take_top(40.0);
         if let Some(k) = super::segmented(ui, ui.at(tabs_r, 0.0, 460.0_f32.min(tabs_r.w), tabs_r.y, 30.0), &TABS, self.tab) {
             self.tab = k;

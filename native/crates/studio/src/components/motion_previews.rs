@@ -7,7 +7,6 @@
 use modeldive_ui::canvas::{Canvas, Color, Rect};
 use modeldive_ui::{Font, Ui};
 
-use crate::lang::{mark, tr};
 
 /// Distinct motion-graphics scene rendered for each studio view.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -47,613 +46,221 @@ pub enum PreviewKind {
     DataPrep,
 }
 
-/// Tailored visual showcase metadata for any view.
+/// The moving picture of a page and its colour.
 #[derive(Debug, Clone, Copy)]
 pub struct ViewGuide {
     pub kind: PreviewKind,
-    pub badge: &'static str,
-    pub headline: &'static str,
-    pub summary: &'static str,
-    pub bullets: [&'static str; 3],
     pub accent_hex: u32,
 }
 
-/// Return the bespoke animation, copy, and accent palette for any studio view name.
+/// The picture that belongs to a page.
 pub fn guide_for(view_name: &str) -> ViewGuide {
     match view_name {
         "Overview" => ViewGuide {
             kind: PreviewKind::Overview,
-            badge: mark("MODEL BLUEPRINT"),
-            headline: mark("Inspect every spec & parameter at a glance"),
-            summary: mark("See architecture family, parameter count, precision breakdown, context window, and exact RAM budget before running."),
-            bullets: [
-                mark("Parameter & precision footprint breakdown (FP16, BF16, Q4_K)"),
-                mark("Context window, hidden size, heads, and vocabulary specs"),
-                mark("Instant memory-fit check for your CPU and GPU"),
-            ],
             accent_hex: 0x3B82F6,
         },
         "Model MRI" => ViewGuide {
             kind: PreviewKind::ModelMri,
-            badge: mark("3-D WEIGHT MRI"),
-            headline: mark("Fly slice-by-slice through neural weights in 3-D"),
-            summary: mark("Scan every weight tensor as a volumetric 3-D MRI slice stack to spot anomalies, dead channels, and quantization bands."),
-            bullets: [
-                mark("Interactive 3-D volumetric scan through every layer"),
-                mark("Highlight weight outliers, rank structure, and sparsity"),
-                mark("Record smooth fly-through videos for talks & papers"),
-            ],
             accent_hex: 0x06B6D4,
         },
         "Live" => ViewGuide {
             kind: PreviewKind::LiveGalaxy,
-            badge: mark("LIVE NEURAL GALAXY"),
-            headline: mark("Watch tokens, attention & guesses light up live"),
-            summary: mark("Type any prompt and watch activations orbit in 3-D space while attention arcs and next-token odds update every step."),
-            bullets: [
-                mark("Real-time 3-D constellation of every generated token"),
-                mark("Live attention beams connecting context to each guess"),
-                mark("Click any token to jump into Attention or Logit Lens"),
-            ],
             accent_hex: 0x6366F1,
         },
         "Embedding space" | "Embeddings" => ViewGuide {
             kind: PreviewKind::EmbeddingSpace,
-            badge: mark("3-D SEMANTIC MAP"),
-            headline: mark("Explore how the model groups concepts in space"),
-            summary: mark("Project vocabulary and hidden states into 3-D so synonyms, topics, and analogies form navigable clusters."),
-            bullets: [
-                mark("Interactive 3-D orbit over semantic concept neighborhoods"),
-                mark("Measure cosine similarity and nearest-neighbor words"),
-                mark("Spot multilingual alignment and token geometry"),
-            ],
             accent_hex: 0x8B5CF6,
         },
         "Tokenization space" | "Tokenizer" | "Inspect tokens" => ViewGuide {
             kind: PreviewKind::Tokenization,
-            badge: mark("SUBWORD TOKENIZER"),
-            headline: mark("See exactly how text splits into model tokens"),
-            summary: mark("Inspect BPE / WordPiece merges, token IDs, byte efficiency, and edge cases like numbers, code, and non-English scripts."),
-            bullets: [
-                mark("Color-coded subword boundaries with exact token IDs"),
-                mark("Compare token efficiency across English, Arabic, and code"),
-                mark("Spot split-word glitches that confuse arithmetic or spelling"),
-            ],
             accent_hex: 0x10B981,
         },
         "Logit lens" => ViewGuide {
             kind: PreviewKind::LogitLens,
-            badge: mark("LAYER-BY-LAYER ODDS"),
-            headline: mark("Read the model's evolving guess at every layer"),
-            summary: mark("Decode the residual stream after each transformer block to watch early guesses sharpen into the final predicted word."),
-            bullets: [
-                mark("See which exact layer first recalls a fact or answer"),
-                mark("Compare top-5 candidate probabilities across all layers"),
-                mark("Pinpoint where hallucinations or late flips happen"),
-            ],
             accent_hex: 0xF59E0B,
         },
         "3-D world" => ViewGuide {
             kind: PreviewKind::World3d,
-            badge: mark("WALK-IN 3-D TOWER"),
-            headline: mark("Walk inside the entire neural network in 3-D"),
-            summary: mark("Explore a full spatial tower of embeddings, attention heads, MLPs, and live activation elevators — also in VR/AR."),
-            bullets: [
-                mark("Full 3-D architectural tower from input to logits"),
-                mark("Click any deck, head, or neuron right inside the scene"),
-                mark("Syncs live with VR / WebXR headsets in one click"),
-            ],
             accent_hex: 0x14B8A6,
         },
         "Thought timeline" => ViewGuide {
             kind: PreviewKind::ThoughtTimeline,
-            badge: mark("RESIDUAL TRAJECTORY"),
-            headline: mark("Trace how representations evolve over time"),
-            summary: mark("Follow hidden-state velocity, entropy, and layer confidence across every generated token on one synchronized timeline."),
-            bullets: [
-                mark("Track entropy spikes when the model hesitates"),
-                mark("Compare layer-by-layer residual stream drift per step"),
-                mark("Scrub any moment to inspect synced views together"),
-            ],
             accent_hex: 0x38BDF8,
         },
         "Neuron biographies" => ViewGuide {
             kind: PreviewKind::NeuronBio,
-            badge: mark("SINGLE-NEURON PROFILE"),
-            headline: mark("Discover what individual MLP neurons respond to"),
-            summary: mark("Profile any neuron's firing pattern across tokens, top activating contexts, and downstream effect on output words."),
-            bullets: [
-                mark("Peak activation trace across your prompt tokens"),
-                mark("See which words a neuron boosts or suppresses"),
-                mark("Ablate or boost individual neurons to verify function"),
-            ],
             accent_hex: 0xEC4899,
         },
         "Concept search" => ViewGuide {
             kind: PreviewKind::ConceptSearch,
-            badge: mark("CONCEPT RADAR"),
-            headline: mark("Search inside weights & activations by meaning"),
-            summary: mark("Find which layers, heads, neurons, and features light up for any concept like 'honesty', 'Python', or 'capitals'."),
-            bullets: [
-                mark("Rank layers and neurons by cosine match to your concept"),
-                mark("Test contrastive pairs (e.g. formal vs casual)"),
-                mark("Turn discovered directions straight into steering vectors"),
-            ],
             accent_hex: 0x22D3EE,
         },
         "Attention" => ViewGuide {
             kind: PreviewKind::Attention,
-            badge: mark("CAUSAL ATTENTION"),
-            headline: mark("See which earlier words each token looks back at"),
-            summary: mark("Inspect interactive attention heatmaps and token-to-token arcs across every layer and attention head."),
-            bullets: [
-                mark("Interactive causal attention heatmap with live hover weights"),
-                mark("Switch layers & heads to spot copy, induction, and syntax"),
-                mark("Compare attention flow across different prompts"),
-            ],
             accent_hex: 0x3B82F6,
         },
         "State" => ViewGuide {
             kind: PreviewKind::RecurrentState,
-            badge: mark("RECURRENT STATE"),
-            headline: mark("Watch SSM / Mamba memory states compress history"),
-            summary: mark("Visualize how recurrent and state-space models fold past tokens into fixed-size decaying hidden state matrices."),
-            bullets: [
-                mark("Live state norm & decay half-life per recurrent channel"),
-                mark("Compare short-term vs long-term memory retention"),
-                mark("Works seamlessly on Mamba, RWKV, and hybrid models"),
-            ],
             accent_hex: 0xA855F7,
+        },
+        "What it relies on" => ViewGuide {
+            kind: PreviewKind::Attribution,
+            accent_hex: 0x0EA5E9,
         },
         "Attribution" => ViewGuide {
             kind: PreviewKind::Attribution,
-            badge: mark("TOKEN ATTRIBUTION"),
-            headline: mark("Measure which input words drove the final answer"),
-            summary: mark("Compute leave-one-out and gradient influence scores showing which prompt tokens helped or hurt the chosen output."),
-            bullets: [
-                mark("Diverging positive & negative token impact bars"),
-                mark("Pinpoint prompt phrases that cause wrong answers"),
-                mark("Verify faithfulness with causal perturbation checks"),
-            ],
             accent_hex: 0xF97316,
         },
         "Heads" => ViewGuide {
             kind: PreviewKind::AttentionHeads,
-            badge: mark("HEAD SPECIALISATION"),
-            headline: mark("Map every attention head's role across all layers"),
-            summary: mark("Scan all layers × heads at once to classify Induction, Previous-Token, Copy, and Sink heads automatically."),
-            bullets: [
-                mark("Full layer × head grid with instant pattern thumbnails"),
-                mark("Automatic detection of induction & attention-sink heads"),
-                mark("Click any head to knock it out or inspect full weights"),
-            ],
             accent_hex: 0x6366F1,
         },
         "Routing" | "Experts" => ViewGuide {
             kind: PreviewKind::MoeRouting,
-            badge: mark("MOE ROUTER"),
-            headline: mark("Watch Mixture-of-Experts pick specialists per token"),
-            summary: mark("Trace which top-k experts activate for each word, spot load imbalance, and discover domain specialization."),
-            bullets: [
-                mark("Live router probability paths from tokens to top-k experts"),
-                mark("Expert utilization heatmap & dead-expert alerts"),
-                mark("Compare math, code, and prose routing patterns"),
-            ],
             accent_hex: 0x10B981,
         },
         "Patching" => ViewGuide {
             kind: PreviewKind::Patching,
-            badge: mark("CAUSAL PATCHING"),
-            headline: mark("Swap activations to prove what causes an answer"),
-            summary: mark("Run a clean and corrupted prompt side by side, then patch activations layer-by-layer to isolate the true causal path."),
-            bullets: [
-                mark("Clean vs corrupted activation restoration heatmap"),
-                mark("Pinpoint the exact layer & token that flips the answer"),
-                mark("Gold-standard causal proof for mechanistic interpretability"),
-            ],
             accent_hex: 0xEF4444,
         },
         "Steering" => ViewGuide {
             kind: PreviewKind::Steering,
-            badge: mark("ACTIVATION STEERING"),
-            headline: mark("Nudge behavior live without retraining a single weight"),
-            summary: mark("Compute contrastive concept directions and dial steering strength smoothly from −2× to +2× during generation."),
-            bullets: [
-                mark("Extract concept vectors from positive & negative examples"),
-                mark("Interactive live strength slider with instant output diff"),
-                mark("Observe how steering shifts probabilities across layers"),
-            ],
             accent_hex: 0x14B8A6,
         },
         "Circuits" => ViewGuide {
             kind: PreviewKind::Circuits,
-            badge: mark("CAUSAL CIRCUITS"),
-            headline: mark("Trace end-to-end sub-networks behind a skill"),
-            summary: mark("Discover the minimal subgraph of attention heads and MLPs that work together to solve a prompt."),
-            bullets: [
-                mark("Automated edge-pruning circuit graph across layers"),
-                mark("Measure faithfulness vs sparsity of discovered subgraphs"),
-                mark("Inspect each node's causal contribution interactively"),
-            ],
             accent_hex: 0x8B5CF6,
         },
         "Features" => ViewGuide {
             kind: PreviewKind::SaeFeatures,
-            badge: mark("SPARSE FEATURES"),
-            headline: mark("Decompose tangled neurons into clean concepts"),
-            summary: mark("Explore sparse autoencoder (SAE) feature activations that isolate monosemantic ideas cleanly per token."),
-            bullets: [
-                mark("Sparse dictionary spike view across active concepts"),
-                mark("Clamp or silence individual features to test causality"),
-                mark("Inspect feature co-occurrence and polysemanticity"),
-            ],
             accent_hex: 0xF59E0B,
         },
         "What-if lab" => ViewGuide {
             kind: PreviewKind::WhatIf,
-            badge: mark("COUNTERFACTUAL LAB"),
-            headline: mark("Edit prompts, weights & sampling to test what-ifs"),
-            summary: mark("Branch prompts, tweak temperature, knock out layers, and compare counterfactual generations side by side."),
-            bullets: [
-                mark("Side-by-side branching outputs from a single prompt"),
-                mark("Test layer skips, temperature shifts, and token edits"),
-                mark("Quantify probability divergence on every branch"),
-            ],
             accent_hex: 0x06B6D4,
         },
         "Probes" => ViewGuide {
             kind: PreviewKind::LinearProbes,
-            badge: mark("LINEAR PROBES"),
-            headline: mark("Test what concepts are linearly readable per layer"),
-            summary: mark("Train instant linear probes on hidden states to measure where sentiment, truthfulness, or syntax becomes separable."),
-            bullets: [
-                mark("Layer-by-layer held-out probe accuracy with 95% CI"),
-                mark("Permutation & control-baseline p-value verification"),
-                mark("Export statistically sound tables straight to Paper mode"),
-            ],
             accent_hex: 0x10B981,
         },
         "Chat" | "Text to text" | "Encode" | "Arena" | "Compare" => ViewGuide {
             kind: PreviewKind::ChatStream,
-            badge: mark("LIVE INFERENCE"),
-            headline: mark("Run the model locally with full live telemetry"),
-            summary: mark("Chat or run prompts completely offline while seeing live token probabilities, speed (tok/s), and internal states."),
-            bullets: [
-                mark("100% private on-device streaming with token logprobs"),
-                mark("Adjust temperature, top-p, system prompt, and context"),
-                mark("Inspect any generated token in Attention or Logit Lens"),
-            ],
             accent_hex: 0x3B82F6,
         },
         "See" | "Generate" => ViewGuide {
             kind: PreviewKind::VisionPatch,
-            badge: mark("VISION & DIFFUSION"),
-            headline: mark("Inspect image patches, vision attention & denoising"),
-            summary: mark("Drop any image or prompt to inspect patch embeddings, cross-attention maps, and step-by-step diffusion denoising."),
-            bullets: [
-                mark("Visual patch-grid heatmap over your input image"),
-                mark("Inspect ViT, CLIP, VLM, and diffusion trajectories"),
-                mark("Compare intermediate denoising steps interactively"),
-            ],
             accent_hex: 0xEC4899,
         },
         "Listen" | "Speak" | "Sound of the model" => ViewGuide {
             kind: PreviewKind::AudioWave,
-            badge: mark("AUDIO & SPECTRUM"),
-            headline: mark("Visualize waveforms, spectrograms & speech models"),
-            summary: mark("Explore speech-to-text alignments, neural text-to-speech mel frames, or sonify model activations in real time."),
-            bullets: [
-                mark("Live scrolling waveform & mel-spectrogram visualization"),
-                mark("Token-to-audio timestamp alignment for Whisper & TTS"),
-                mark("Export audio clips and spectral diagnostics"),
-            ],
             accent_hex: 0x14B8A6,
         },
         "Graph" | "Recommend" | "Live network" => ViewGuide {
             kind: PreviewKind::GraphNet,
-            badge: mark("GRAPH & NETWORK"),
-            headline: mark("Watch messages pass across nodes & layers live"),
-            summary: mark("Inspect Graph Neural Networks, recommenders, and live layer activations propagating edge by edge."),
-            bullets: [
-                mark("Interactive node-edge message-passing animation"),
-                mark("Inspect node embeddings, neighborhood weights, and scores"),
-                mark("Explore Cora, MUTAG, and custom graph checkpoints"),
-            ],
             accent_hex: 0x6366F1,
         },
         "Forecast" | "Loss landscape" | "Time machine" | "Training runs" => ViewGuide {
             kind: PreviewKind::ForecastFan,
-            badge: mark("TRAJECTORIES & HORIZONS"),
-            headline: mark("Chart forecasts, loss surfaces & training dynamics"),
-            summary: mark("Visualize probabilistic forecast fans, 3-D loss basins, and checkpoint-to-checkpoint learning curves."),
-            bullets: [
-                mark("Confidence bands and multi-horizon quantile fans"),
-                mark("Track how weights and losses evolve across checkpoints"),
-                mark("Export publication-grade plots and tables"),
-            ],
             accent_hex: 0xF59E0B,
         },
         "Recordings" => ViewGuide {
             kind: PreviewKind::Recordings,
-            badge: mark("TIME-SERIES REPLAY"),
-            headline: mark("Replay & scrub every run as it formed over time"),
-            summary: mark("Every training run, quantization, benchmark, or scan is captured automatically so you can scrub, compare, and export."),
-            bullets: [
-                mark("Synchronized playhead drives every companion view together"),
-                mark("Export interactive HTML replays, animated GIFs, CSV & JSON"),
-                mark("Inspect live 3-D curves directly inside VR / WebXR headsets"),
-            ],
             accent_hex: 0x3B82F6,
         },
         "Headset" => ViewGuide {
             kind: PreviewKind::HeadsetVr,
-            badge: mark("SPATIAL WEBXR"),
-            headline: mark("Step inside your AI models in VR or passthrough AR"),
-            summary: mark("Serve a zero-install WebXR room over local Wi-Fi or USB so every gesture stays synced with your desktop."),
-            bullets: [
-                mark("Works on Meta Quest, Apple Vision Pro, Android XR, Pico & PC VR"),
-                mark("Point, pinch, scale, and walk around live 3-D neural towers"),
-                mark("Two-way sync: click in VR and desktop views follow instantly"),
-            ],
             accent_hex: 0x06B6D4,
         },
         "Models" => ViewGuide {
             kind: PreviewKind::MultiModels,
-            badge: mark("PARALLEL ENGINES"),
-            headline: mark("Run multiple models side by side with RAM safety"),
-            summary: mark("Load several checkpoints at once, send one shared prompt, and compare speed, quality, and KV cache live."),
-            bullets: [
-                mark("Automatic RAM & VRAM pre-check prevents out-of-memory crashes"),
-                mark("Side-by-side streaming outputs with live tok/s telemetry"),
-                mark("Pause, resume, or unload any model independently"),
-            ],
             accent_hex: 0x8B5CF6,
         },
         "Agent lab" => ViewGuide {
             kind: PreviewKind::AgentTrace,
-            badge: mark("LIVE AGENT DAG"),
-            headline: mark("See every prompt, tool call, cache hit & dollar spent"),
-            summary: mark("Visualize multi-step AI agent runs as a live node graph, replay traces, run prompt A/B tests, and score eval suites."),
-            bullets: [
-                mark("Live node-and-wire trace of prompts, models, tools & verdicts"),
-                mark("Token cache savings, latency breakdown, and session cost"),
-                mark("Import Claude Code or OpenTelemetry traces in one click"),
-            ],
             accent_hex: 0x3B82F6,
         },
         "Datasets 3-D" => ViewGuide {
             kind: PreviewKind::Datasets3d,
-            badge: mark("3-D UMAP SPACE"),
-            headline: mark("Fly through your dataset as a 3-D point cloud"),
-            summary: mark("Embed text, tables, or images into interactive 3-D UMAP/PCA clusters to spot duplicates, outliers, and label noise."),
-            bullets: [
-                mark("Live streaming PCA, UMAP & t-SNE projections up to 100K+ rows"),
-                mark("Automatic k-means / HDBSCAN clustering & near-duplicate detection"),
-                mark("Lasso any cluster to inspect, export, or clean in Data Prep"),
-            ],
             accent_hex: 0x14B8A6,
         },
         "Data prep" => ViewGuide {
             kind: PreviewKind::DataPrep,
-            badge: mark("CLEAN & PROFILE"),
-            headline: mark("Profile, clean & export repeatable data recipes"),
-            summary: mark("Inspect missing values, filter outliers, deduplicate rows, and export every step as a clean reproducible Python recipe."),
-            bullets: [
-                mark("Instant column histograms, nulls, and data-quality checks"),
-                mark("Full undo/redo pipeline that exports to standalone pandas code"),
-                mark("Supports CSV, TSV, JSONL, Parquet, Arrow & HF/Kaggle datasets"),
-            ],
             accent_hex: 0x10B981,
         },
         "Tensors" => ViewGuide {
             kind: PreviewKind::TensorsHealth,
-            badge: mark("WEIGHT TENSORS"),
-            headline: mark("Browse every tensor's shape, dtype & distribution"),
-            summary: mark("Filter all weight matrices in the checkpoint, compare parameter sizes, and plot value histograms in real time."),
-            bullets: [
-                mark("Searchable tensor inventory with exact shapes and byte sizes"),
-                mark("Live min/max, mean, std-dev & outlier histograms"),
-                mark("One-click jump into Model MRI or Edit surgery"),
-            ],
             accent_hex: 0x3B82F6,
         },
         "Architecture" => ViewGuide {
             kind: PreviewKind::Overview,
-            badge: mark("LAYER GRAPH"),
-            headline: mark("Trace the full layer-by-layer network graph"),
-            summary: mark("Inspect every block, residual skip connection, normalization, and tensor shape flowing through the open model."),
-            bullets: [
-                mark("Interactive block hierarchy from embeddings to output head"),
-                mark("Exact tensor dimensions and parameter counts per block"),
-                mark("Spot attention, MLP, MoE, conv & recurrence topologies"),
-            ],
             accent_hex: 0x6366F1,
         },
         "Health" => ViewGuide {
             kind: PreviewKind::TensorsHealth,
-            badge: mark("NUMERICAL HEALTH"),
-            headline: mark("Scan weights for NaNs, Infs, dead neurons & drift"),
-            summary: mark("Audit the numerical stability of every tensor to catch corrupted checkpoints, exploding norms, or bad quantizations."),
-            bullets: [
-                mark("Automated NaN, Inf, zero-row, and extreme-outlier checks"),
-                mark("Per-layer weight norm & dynamic range diagnostics"),
-                mark("Instant pass/warn/fail scorecard across the model"),
-            ],
             accent_hex: 0x10B981,
         },
         "Benchmark" | "Eval" => ViewGuide {
             kind: PreviewKind::ForecastFan,
-            badge: mark("BENCHMARKS & EVALS"),
-            headline: mark("Measure accuracy, speed & reasoning on real tasks"),
-            summary: mark("Run standardized benchmarks and custom eval sets locally, tracking tokens/sec, memory, and accuracy side by side."),
-            bullets: [
-                mark("Built-in MMLU, GSM8K, HumanEval & custom task suites"),
-                mark("Exact throughput (tok/s), time-to-first-token & RAM telemetry"),
-                mark("Results save automatically to Paper Figures & Compare"),
-            ],
             accent_hex: 0x0EA5E9,
         },
         "Perplexity" => ViewGuide {
             kind: PreviewKind::LogitLens,
-            badge: mark("PERPLEXITY SCAN"),
-            headline: mark("See which words surprise the model most"),
-            summary: mark("Score any document token-by-token to compute perplexity and highlight exactly where the model loses confidence."),
-            bullets: [
-                mark("Color-coded token surprise heatmap across your text"),
-                mark("Compare perplexity before and after quantization or edits"),
-                mark("Export reproducible scores straight to Paper Figures"),
-            ],
             accent_hex: 0xF59E0B,
         },
         "Profiler" => ViewGuide {
             kind: PreviewKind::Recordings,
-            badge: mark("LATENCY PROFILER"),
-            headline: mark("Pinpoint where every millisecond & megabyte goes"),
-            summary: mark("Break down prefill vs decode latency, memory bandwidth utilization, and per-layer compute hotspots on your hardware."),
-            bullets: [
-                mark("Per-layer compute & memory-bandwidth bottleneck breakdown"),
-                mark("KV-cache growth curve across long context lengths"),
-                mark("Hardware roofline comparison against your CPU/GPU peak"),
-            ],
             accent_hex: 0x06B6D4,
         },
         "Cost & carbon" => ViewGuide {
             kind: PreviewKind::ForecastFan,
-            badge: mark("ENERGY & COST"),
-            headline: mark("Estimate power draw, carbon footprint & cloud cost"),
-            summary: mark("Compare local wattage and CO2 per 1M tokens against hosted API pricing across quantization levels and batch sizes."),
-            bullets: [
-                mark("Real-time power & energy per thousand generated tokens"),
-                mark("Local vs cloud API break-even cost calculator"),
-                mark("Quantization savings preview for Q4, Q8 & FP16"),
-            ],
             accent_hex: 0x22C55E,
         },
         "Red-team bench" => ViewGuide {
             kind: PreviewKind::WhatIf,
-            badge: mark("SAFETY RED-TEAM"),
-            headline: mark("Stress-test jailbreaks, refusals & robustness"),
-            summary: mark("Probe the model with adversarial prompts, boundary tests, and consistency checks to measure safety before deployment."),
-            bullets: [
-                mark("Structured adversarial & prompt-injection test suites"),
-                mark("Refusal rate, leakage & consistency scoring breakdown"),
-                mark("Inspect internal layers where refusal decisions fire"),
-            ],
             accent_hex: 0xEF4444,
         },
         "Memorisation & privacy" => ViewGuide {
             kind: PreviewKind::ConceptSearch,
-            badge: mark("PRIVACY AUDIT"),
-            headline: mark("Check for training-data memorisation & PII leakage"),
-            summary: mark("Run prefix-extraction and membership-inference probes to quantify whether sensitive sequences are memorized."),
-            bullets: [
-                mark("Exact & fuzzy verbatim extraction testing"),
-                mark("Confidence-gap membership-inference diagnostics"),
-                mark("Generate verifiable privacy summaries for Model Cards"),
-            ],
             accent_hex: 0xF97316,
         },
         "Model card" => ViewGuide {
             kind: PreviewKind::Overview,
-            badge: mark("EVIDENCE MODEL CARD"),
-            headline: mark("Generate a verified, measurement-backed Model Card"),
-            summary: mark("Compile architecture metadata, benchmark scores, and health checks into a transparent Markdown card separating facts from claims."),
-            bullets: [
-                mark("Tags every fact as Measured, From Files, Claimed, or Missing"),
-                mark("Auto-populates hardware metrics and benchmark tables"),
-                mark("One-click export to clean Markdown for Hugging Face"),
-            ],
             accent_hex: 0x6366F1,
         },
         "Model surgery" | "Edit" => ViewGuide {
             kind: PreviewKind::Patching,
-            badge: mark("WEIGHT SURGERY"),
-            headline: mark("Prune, ablate, merge or patch weights cleanly"),
-            summary: mark("Apply reversible weight edits — layer pruning, rank reduction, directional ablation, or LoRA merges — and test immediately."),
-            bullets: [
-                mark("Non-destructive weight edits with live before/after diff"),
-                mark("Layer drop, SVD rank compression & abliteration tools"),
-                mark("Export modified checkpoints to GGUF or Safetensors"),
-            ],
             accent_hex: 0xEC4899,
         },
         "Deploy" => ViewGuide {
             kind: PreviewKind::MultiModels,
-            badge: mark("LOCAL DEPLOYMENT"),
-            headline: mark("Package & serve this model anywhere cleanly"),
-            summary: mark("Estimate RAM/VRAM fit across target devices and generate ready-to-run local server, Docker, or edge deployment recipes."),
-            bullets: [
-                mark("Hardware memory & throughput sizing across GPUs and CPUs"),
-                mark("One-click OpenAI-compatible local endpoint & MCP launch"),
-                mark("Exportable CLI, Docker & Ollama-ready run commands"),
-            ],
             accent_hex: 0x0EA5E9,
         },
         "Trust" | "Fingerprint" => ViewGuide {
             kind: PreviewKind::Circuits,
-            badge: mark("PROVENANCE & TRUST"),
-            headline: mark("Verify checkpoint integrity, lineage & fingerprints"),
-            summary: mark("Compute cryptographic tensor hashes, detect hidden pickle payloads, and compare behavioral fingerprints against base models."),
-            bullets: [
-                mark("Safe file inspection — flags unsafe pickle opcodes before load"),
-                mark("Deterministic SHA-256 weight fingerprints & base-model matching"),
-                mark("Auditable provenance report for reproducible research"),
-            ],
             accent_hex: 0x14B8A6,
         },
         "How it learns" => ViewGuide {
             kind: PreviewKind::ThoughtTimeline,
-            badge: mark("LEARNING DYNAMICS"),
-            headline: mark("Watch gradients, loss curves & representations form"),
-            summary: mark("Explore how fine-tuning updates weight subspaces, shifts token probabilities, and reshapes internal geometry step by step."),
-            bullets: [
-                mark("Visual gradient & weight-delta map across model layers"),
-                mark("Track how concepts separate as training steps progress"),
-                mark("Beginner-friendly walkthrough of backprop & LoRA updates"),
-            ],
             accent_hex: 0x8B5CF6,
         },
         "Guided investigations" => ViewGuide {
             kind: PreviewKind::AgentTrace,
-            badge: mark("GUIDED WORKFLOWS"),
-            headline: mark("Step-by-step interpretability & audit playbooks"),
-            summary: mark("Run multi-step automated investigations — from hallucination tracing to circuit discovery — with every finding recorded."),
-            bullets: [
-                mark("Curated step-by-step recipes for beginners & researchers"),
-                mark("Chains Logit Lens, Attention, Patching & Probes automatically"),
-                mark("Captures full reproducible trace into Agent Lab & Paper Figures"),
-            ],
             accent_hex: 0x3B82F6,
         },
         "Dataset link" => ViewGuide {
             kind: PreviewKind::Datasets3d,
-            badge: mark("DATA INFLUENCE"),
-            headline: mark("Connect model predictions back to dataset examples"),
-            summary: mark("Retrieve the dataset rows whose embeddings and gradients align most strongly with any model output or failure case."),
-            bullets: [
-                mark("Nearest-neighbor & influence matching against your dataset"),
-                mark("Spot mislabeled training rows driving test-time errors"),
-                mark("Jump straight into Datasets 3-D or Data Prep to clean"),
-            ],
             accent_hex: 0x14B8A6,
         },
         _ => ViewGuide {
             kind: PreviewKind::TensorsHealth,
-            badge: mark("DEEP MODEL DIAGNOSTICS"),
-            headline: mark("Audit tensors, weights, safety & benchmark health"),
-            summary: mark("Inspect raw tensor distributions, numerical health, quantization fidelity, privacy risks, and benchmark scores."),
-            bullets: [
-                mark("Exact per-tensor histograms, NaN/Inf scans, and norms"),
-                mark("Automated calibration, red-team, and quantization checks"),
-                mark("Reproducible measurements ready for Paper Figures"),
-            ],
             accent_hex: 0x3B82F6,
         },
     }
 }
 
 /// Draw a sleek framed 60 fps pure-vector motion-graphics preview inside `r`.
-pub fn draw_preview(ui: &mut Ui, r: Rect, kind: PreviewKind, accent: Color, badge: &'static str) {
+pub fn draw_preview(ui: &mut Ui, r: Rect, kind: PreviewKind, accent: Color) {
     if r.w < 60.0 || r.h < 60.0 {
         return;
     }
@@ -687,8 +294,7 @@ pub fn draw_preview(ui: &mut Ui, r: Rect, kind: PreviewKind, accent: Color, badg
         gx += step;
     }
 
-    // Inner art viewport below the top-left badge pill.
-    let art = Rect::new(r.x + 12.0, r.y + 32.0, (r.w - 24.0).max(40.0), (r.h - 42.0).max(40.0));
+    let art = Rect::new(r.x + 12.0, r.y + 14.0, (r.w - 24.0).max(40.0), (r.h - 26.0).max(40.0));
     match kind {
         PreviewKind::Overview => anim_overview(ui, art, time, accent),
         PreviewKind::ModelMri => anim_model_mri(ui, art, time, accent),
@@ -724,16 +330,6 @@ pub fn draw_preview(ui: &mut Ui, r: Rect, kind: PreviewKind, accent: Color, badg
         PreviewKind::Datasets3d => anim_datasets_3d(ui, art, time, accent),
         PreviewKind::DataPrep => anim_data_prep(ui, art, time, accent),
     }
-
-    // Crisp floating live badge pill at top-left (always readable over dark canvas).
-    let lbl = tr(badge);
-    let bw = (ui.text_width(&lbl, 9.5, Font::Bold) + 24.0).min(r.w - 20.0);
-    let br = Rect::new(r.x + 10.0, r.y + 8.0, bw, 19.0);
-    ui.canvas.fill_round_rect(br, 9.5, Color::hex(0x0A0F1D).with_alpha(0.82));
-    ui.canvas.stroke_round_rect(br, 9.5, 1.0, accent.with_alpha(0.45));
-    let pulse = 0.55 + 0.45 * (time * 3.2).sin();
-    ui.canvas.fill_circle(br.x + 9.0, br.y + 9.5, 2.8, accent.with_alpha(pulse));
-    ui.label(Rect::new(br.x + 16.0, br.y, (br.w - 20.0).max(16.0), br.h), &lbl, 9.5, Font::Bold, Color::WHITE.with_alpha(0.92));
 
     ui.canvas.pop_clip();
     ui.canvas.stroke_round_rect(r, 12.0, 1.0, accent.with_alpha(if ui.theme.dark { 0.34 } else { 0.28 }));
@@ -1581,9 +1177,9 @@ fn anim_multi_models(ui: &mut Ui, r: Rect, t: f32, _acc: Color) {
     let gap = 8.0;
     let cw = ((r.w - gap * 2.0) / 3.0).max(40.0);
     let specs = [
-        ("Llama-8B", "48 tok/s", 0x38BDF8, 1.0f32),
-        ("Qwen-3B", "82 tok/s", 0x34D399, 1.45),
-        ("Phi-4", "34 tok/s", 0x818CF8, 0.72),
+        ("A", "", 0x38BDF8, 1.0f32),
+        ("B", "", 0x34D399, 1.45),
+        ("C", "", 0x818CF8, 0.72),
     ];
     for (i, &(name, spd, hex, rate)) in specs.iter().enumerate() {
         let col = Color::hex(hex);
@@ -1731,7 +1327,7 @@ mod tests {
                 let (n, input) = (i * 2 + k, Input { time, ..Default::default() });
                 let mut ui = Ui { canvas: &mut canvas, text: &mut text, input: &input, theme: &theme, state: &mut state, blocked: None };
                 let r = Rect::new((n % cols * w) as f32 + 4.0, (n / cols * h) as f32 + 4.0, w as f32 - 8.0, h as f32 - 8.0);
-                draw_preview(&mut ui, r, g.kind, Color::hex(g.accent_hex), g.badge);
+                draw_preview(&mut ui, r, g.kind, Color::hex(g.accent_hex));
             }
         }
         std::fs::write(format!("{dir}/pages.png"), modeldive_ui::png::encode(&canvas.px, canvas.w, canvas.h)).unwrap();

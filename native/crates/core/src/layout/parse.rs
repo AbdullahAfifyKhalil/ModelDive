@@ -167,7 +167,10 @@ pub(super) fn folder(l: &mut Layout, dir: &Path) -> Result<()> {
         let e = ext(p);
         let rel = p.strip_prefix(dir).map(Path::to_path_buf).unwrap_or_else(|_| p.clone());
         let before = l.files.len();
-        if weights.contains(&e.as_str()) && file(l, p).is_ok() {
+        // The optimiser's own numbers, saved to continue a run, are not the model's layers.
+        let base = name_of(p).to_lowercase();
+        let optimiser = base.contains(".optim.") || base.starts_with("optim");
+        if !optimiser && weights.contains(&e.as_str()) && file(l, p).is_ok() {
             // Keep the folder's own format name, and show sub-folder paths in names.
         } else {
             l.files.truncate(before);

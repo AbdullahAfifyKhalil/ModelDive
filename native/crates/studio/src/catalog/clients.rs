@@ -139,8 +139,22 @@ fn stamp(p: &std::path::Path) -> Option<std::time::SystemTime> {
     std::fs::metadata(p).and_then(|m| m.modified()).ok()
 }
 
+/// The file as it should be: a list whose every entry is a client.
+fn whole(j: &Json) -> bool {
+    j.get("clients").and_then(Json::as_array).is_some_and(|a| a.iter().all(|c| Client::from_stored(c).is_some()))
+}
+
+/// The stored clients. From a damaged file none at all: which tokens were revoked cannot be told,
+/// so every client token is refused until the user makes new ones.
 fn read_file(p: &std::path::Path) -> Vec<Client> {
-    std::fs::read_to_string(p).ok().and_then(|t| Json::parse(&t).ok()).and_then(|j| j.get("clients").and_then(Json::as_array).map(|a| a.iter().filter_map(Client::from_stored).collect())).unwrap_or_default()
+    match crate::util::read_kept(p, whole) {
+        Ok(Some(j)) => j.get("clients").and_then(Json::as_array).unwrap_or(&[]).iter().filter_map(Client::from_stored).collect(),
+        Ok(None) => Vec::new(),
+        Err(e) => {
+            crate::crash::log(crate::crash::Level::Warn, &format!("{} could not be read ({e}); client tokens are refused", p.display()));
+            Vec::new()
+        }
+    }
 }
 
 pub fn now() -> u64 {
@@ -159,7 +173,10 @@ fn same(a: &str, b: &str) -> bool {
 impl Clients {
     /// The store in the settings folder, with the app's own token as the builtin client.
     pub fn load(app_token: &str) -> Clients {
-        let path = crate::settings::dir().join("secrets").join("clients.json");
+        Clients::load_from(crate::settings::dir().join("secrets").join("clients.json"), app_token)
+    }
+
+    fn load_from(path: PathBuf, app_token: &str) -> Clients {
         let c = Clients::with(Some(path.clone()), read_file(&path), app_token);
         if let Ok(mut s) = c.stamp.lock() {
             *s = stamp(&path);
@@ -190,14 +207,17 @@ impl Clients {
         }
     }
 
-    fn save(&self, list: &[Client]) {
-        let Some(p) = &self.path else { return };
+    /// Write the list. A damaged file is copied aside first; where that fails, nothing is written.
+    fn save(&self, list: &[Client]) -> Result<(), String> {
+        let Some(p) = &self.path else { return Ok(()) };
+        crate::util::read_or_keep(p, whole)?;
         let arr: Vec<Json> = list.iter().filter(|c| !c.builtin).map(Client::stored).collect();
         let data = obj! { "version" => 1, "clients" => Json::Array(arr) }.to_pretty();
-        let _ = write_private_atomic_locked(p, data.as_bytes());
+        write_private_atomic_locked(p, data.as_bytes()).map_err(|e| e.to_string())?;
         if let Ok(mut s) = self.stamp.lock() {
             *s = stamp(p);
         }
+        Ok(())
     }
 
     /// Reload when the file changed since we last saw it.
@@ -247,7 +267,11 @@ impl Clients {
         let c = Client { id, name: name.to_string(), hash: sha256::hex(token.as_bytes()), scopes, created: n, expires, last_used: None, revoked: false, rate: rate.unwrap_or(DEFAULT_RATE).clamp(1, 100_000), approved: Vec::new(), builtin: false };
         let Ok(mut l) = self.list.lock() else { return Err("the client list is unavailable".into()) };
         l.push(c.clone());
-        self.save(&l);
+        // A token that is not stored would stop working at the next start.
+        if let Err(e) = self.save(&l) {
+            l.pop();
+            return Err(e);
+        }
         Ok((c, token))
     }
 
@@ -260,7 +284,9 @@ impl Clients {
         }
         f(c);
         let out = c.clone();
-        self.save(&l);
+        // The change holds for this run even when it could not be stored (a revoked token stays
+        // refused); the caller is told.
+        self.save(&l)?;
         Ok(out)
     }
 
@@ -293,8 +319,7 @@ impl Clients {
         if l.len() == before {
             return Err(format!("no revoked or expired client {id}"));
         }
-        self.save(&l);
-        Ok(())
+        self.save(&l)
     }
 
     pub fn approve(&self, id: &str, capability: &str) {
@@ -378,7 +403,10 @@ impl Clients {
             c.last_used = Some(n);
             let out = (Caller { id: c.id.clone(), name: c.name.clone(), scopes: c.scopes.clone(), trusted: false }, c.rate);
             if save {
-                self.save(&l);
+                // Only the time of last use: the call goes on without it.
+                if let Err(e) = self.save(&l) {
+                    crate::crash::log(crate::crash::Level::Warn, &e);
+                }
             }
             out
         };
@@ -498,6 +526,38 @@ mod tests {
         assert!(cs.revoke("app").is_err(), "the app token is not revocable here");
         assert!(cs.forget(&c.id).is_ok());
         assert_eq!(cs.authenticate(Some(&tok)), Err(AuthError::Unknown));
+    }
+
+    /// A damaged list lets nobody in, and is kept aside before a new one is written.
+    #[test]
+    fn a_damaged_list_fails_closed_and_is_kept() {
+        let dir = std::env::temp_dir().join(format!("modeldive-clients-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let p = dir.join("clients.json");
+        let app = "md_app_token_long_enough_0000000000000";
+        let cs = Clients::load_from(p.clone(), app);
+        let (c, tok) = cs.create("notebook", vec![Scope::Read], None, None).expect("create");
+        assert!(Clients::load_from(p.clone(), app).authenticate(Some(&tok)).is_ok());
+        // One entry that is not a client spoils the list: it may have been the revoked mark.
+        let text = std::fs::read_to_string(&p).unwrap();
+        for bad in [text[..text.len() - 9].to_string(), text.replacen("\"hash\"", "\"hsah\"", 1), "{\"clients\":{}}".into()] {
+            std::fs::write(&p, &bad).unwrap();
+            let cs = Clients::load_from(p.clone(), app);
+            assert_eq!(cs.authenticate(Some(&tok)), Err(AuthError::Unknown));
+            assert!(cs.authenticate(Some(app)).is_ok());
+            assert!(cs.revoke(&c.id).is_err());
+            assert_eq!(std::fs::read_to_string(&p).unwrap(), bad, "reading writes nothing");
+            let (_, new) = cs.create("again", vec![Scope::Read], None, None).expect("create");
+            assert!(cs.authenticate(Some(&new)).is_ok());
+            let kept = std::fs::read_dir(&dir).unwrap().flatten().any(|e| e.file_name().to_string_lossy().starts_with("clients.json.bad-") && std::fs::read_to_string(e.path()).is_ok_and(|t| t == bad));
+            assert!(kept, "{bad}");
+        }
+        // No copy possible: no token is made.
+        std::fs::remove_file(&p).unwrap();
+        std::fs::create_dir(&p).unwrap();
+        let cs = Clients::load_from(p.clone(), app);
+        assert!(cs.create("no", vec![Scope::Read], None, None).is_err() && cs.list().len() == 1);
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

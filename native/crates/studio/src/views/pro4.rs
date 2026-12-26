@@ -9,10 +9,10 @@ use modeldive_ui::{id, ButtonKind, Font, Ui};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
-use super::{empty, header, stat, Section, View};
+use super::{header, stat, Section, View};
 use crate::catalog::spec::t;
-use crate::jobs::{Job, Stream};
-use crate::pro::{datalink, plugins, runs};
+use crate::jobs::Job;
+use crate::pro::{plugins, runs};
 use crate::Ctx;
 
 type A = super::ActionSpec;
@@ -296,6 +296,19 @@ impl View for TrainingRuns {
             self.act(ctx, "time_machine", &Json::object());
         }
         y += 42.0;
+        // The runs of the app itself, one click away.
+        let own = crate::settings::dir().join("train");
+        if self.looked.is_empty() && self.path.is_empty() && self.job.is_none() && self.error.is_none() && own.is_dir() {
+            self.open(&own.to_string_lossy());
+        }
+        if self.looked != own.to_string_lossy() && own.is_dir() {
+            let lbl = tr("Runs trained in ModelDive");
+            let bw = ui.button_width(&lbl);
+            if crate::components::act::button(ui, "open", ui.at(r, 0.0, bw, y, 28.0), &lbl, ButtonKind::Normal) {
+                self.open(&own.to_string_lossy());
+            }
+            y += 38.0;
+        }
         if let Some(e) = &self.error {
             ui.paragraph(ui.at(r, 0.0, r.w.min(900.0), y, 18.0), &trf("⚠ {}", &[e]), 12.5, Font::Medium, th.warning);
             y += 26.0;
@@ -304,7 +317,19 @@ impl View for TrainingRuns {
             if self.job.is_some() {
                 super::working(ui, Rect::new(r.x, y, r.w, 120.0), &tr("Reading training logs"), 0.3);
             } else if self.error.is_none() {
-                empty(ui, Rect::new(r.x, y, r.w, r.bottom() - y), &tr("Open a run"), &tr("Point at a training output folder: TensorBoard runs/, a Hugging Face output_dir with trainer_state.json, a W&B run folder or CSV export, or an mlruns folder."));
+                let labels = [tr("Open Train")];
+                let names: Vec<&str> = labels.iter().map(String::as_str).collect();
+                let (pressed, _) = crate::components::showcase::draw(
+                    ui,
+                    Rect::new(r.x, y, r.w, r.bottom() - y),
+                    "Loss landscape",
+                    &tr("The curves of a finished or a running training"),
+                    &tr("Runs made in Train open here by themselves. For a run from another tool, give its folder above: the TensorBoard runs folder, a Hugging Face output folder with trainer_state.json, a Weights & Biases folder or its CSV, or an mlruns folder."),
+                    &names,
+                );
+                if pressed.is_some() {
+                    ctx.open_in("Train", crate::workspace::Target::new());
+                }
             }
             return;
         }
@@ -420,414 +445,6 @@ impl View for TrainingRuns {
         self.table.draw(ui, ctx, "runs-hparams", hp, &cols, rows.len(), 24.0, &cell, None);
     }
 }
-
-// ---------------------------------------------------------------------------------------------
-// Dataset link (E25)
-
-#[derive(Clone)]
-struct LossRow {
-    index: usize,
-    text: String,
-    nll: f64,
-    ppl: f64,
-    min_k: f64,
-    tokens: usize,
-}
-
-#[derive(Clone)]
-struct ContRow {
-    index: usize,
-    text: String,
-    overlap: f64,
-    seen: usize,
-    total: usize,
-    min_k: Option<f64>,
-    verdict: &'static str,
-}
-
-enum LinkEvent {
-    Loss(LossRow),
-    Cont(ContRow),
-    Note(String),
-    Failed(String),
-}
-
-pub struct DataLink {
-    tab: usize,
-    dataset: String,
-    eval: String,
-    limit: f32,
-    ngram: f32,
-    use_model: bool,
-    stream: Option<Stream<LinkEvent>>,
-    loss: Vec<LossRow>,
-    cont: Vec<ContRow>,
-    note: String,
-    error: Option<String>,
-    started: bool,
-    table: crate::components::table::Table,
-}
-
-impl Default for DataLink {
-    fn default() -> Self {
-        let tab = match std::env::var("MODELDIVE_LINK_TAB").as_deref() {
-            Ok("contamination") => 1,
-            _ => 0,
-        };
-        DataLink { tab, dataset: std::env::var("MODELDIVE_LINK_DATASET").unwrap_or_default(), eval: std::env::var("MODELDIVE_LINK_EVAL").unwrap_or_default(), limit: 200.0, ngram: 13.0, use_model: true, stream: None, loss: Vec::new(), cont: Vec::new(), note: String::new(), error: None, started: false, table: Default::default() }
-    }
-}
-
-const LINK_TABS: [&str; 2] = [mark("Loss per row"), mark("Contamination")];
-
-impl DataLink {
-    fn trained(&self, ctx: &Ctx) -> Vec<(String, String)> {
-        let Some(m) = ctx.model.as_ref() else { return Vec::new() };
-        datalink::trained_on(&m.path, &m.source.metadata(), &m.source.config(), &m.source.format())
-    }
-    fn start_loss(&mut self, ctx: &mut Ctx) -> String {
-        let Some(engine) = ctx.model.as_mut().and_then(|m| m.engine()) else { return tr("Open a text model first (its engine must be loaded).") };
-        let rows = match crate::bench::read_rows(self.dataset.trim()) {
-            Ok(r) => r,
-            Err(e) => return trf("Could not read the dataset: {}", &[&e]),
-        };
-        let limit = self.limit as usize;
-        self.loss.clear();
-        self.error = None;
-        self.tab = 0;
-        self.stream = Some(
-            Stream::spawn_model(
-                move |send, p| {
-                    let n = rows.len().min(limit);
-                    for (i, row) in rows.iter().take(limit).enumerate() {
-                        if modeldive_core::stop::check().is_err() {
-                            return;
-                        }
-                        p.set(i as f32 / n.max(1) as f32, format!("{} / {}", i + 1, n));
-                        let text = datalink::row_text(row);
-                        match datalink::row_loss(&engine, &text, 512) {
-                            Ok((nll, ppl, min_k, tokens)) => {
-                                if !send(LinkEvent::Loss(LossRow { index: i, text, nll, ppl, min_k, tokens })) {
-                                    return;
-                                }
-                            }
-                            Err(e) => {
-                                send(LinkEvent::Note(format!("row {}: {e}", i + 1)));
-                            }
-                        }
-                    }
-                },
-                LinkEvent::Failed,
-            )
-            .named(&tr("Loss per dataset row")),
-        );
-        self.started = true;
-        tr("Scoring every row")
-    }
-    fn start_contamination(&mut self, ctx: &mut Ctx) -> String {
-        let train = match crate::bench::read_rows(self.dataset.trim()) {
-            Ok(r) => r,
-            Err(e) => return trf("Could not read the training set: {}", &[&e]),
-        };
-        let eval = match crate::bench::read_rows(self.eval.trim()) {
-            Ok(r) => r,
-            Err(e) => return trf("Could not read the eval set: {}", &[&e]),
-        };
-        let engine = if self.use_model { ctx.model.as_mut().and_then(|m| m.engine()) } else { None };
-        let (n, limit) = (self.ngram as usize, self.limit as usize);
-        self.cont.clear();
-        self.error = None;
-        self.tab = 1;
-        let work = move |send: &dyn Fn(LinkEvent) -> bool, p: &crate::jobs::Progress| {
-            p.set(0.0, format!("indexing {} training rows", train.len()));
-            let texts: Vec<String> = train.iter().map(datalink::row_text).collect();
-            let ix = datalink::Index::build(texts.iter().map(String::as_str), n);
-            send(LinkEvent::Note(format!("{} training rows, {}-word n-grams", ix.rows, n)));
-            let total = eval.len().min(limit);
-            for (i, row) in eval.iter().take(limit).enumerate() {
-                if modeldive_core::stop::check().is_err() {
-                    return;
-                }
-                p.set(i as f32 / total.max(1) as f32, format!("{} / {}", i + 1, total));
-                let text = datalink::row_text(row);
-                let (overlap, seen, tot) = ix.overlap(&text);
-                let min_k = engine.as_ref().and_then(|e| datalink::row_loss(e, &text, 256).ok()).map(|x| x.2);
-                if !send(LinkEvent::Cont(ContRow { index: i, verdict: datalink::row_verdict(overlap, min_k), text, overlap, seen, total: tot, min_k })) {
-                    return;
-                }
-            }
-        };
-        self.stream = Some(if self.use_model { Stream::spawn_model(work, LinkEvent::Failed) } else { Stream::spawn(work) }.named(&tr("Contamination check")));
-        self.started = true;
-        tr("Checking the eval set against the training set")
-    }
-    fn pump(&mut self, ctx: &Ctx) {
-        let Some(s) = self.stream.as_mut() else { return };
-        let open = s.pump();
-        for ev in std::mem::take(&mut s.items) {
-            match ev {
-                LinkEvent::Loss(r) => self.loss.push(r),
-                LinkEvent::Cont(r) => self.cont.push(r),
-                LinkEvent::Note(n) => self.note = n,
-                LinkEvent::Failed(e) => self.error = Some(e),
-            }
-        }
-        if !open {
-            self.stream = None;
-            let model = ctx.model.as_ref().map(|m| m.path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default()).unwrap_or_default();
-            if self.tab == 0 && !self.loss.is_empty() {
-                let n = self.loss.len() as f64;
-                let mean = self.loss.iter().map(|r| r.nll).sum::<f64>() / n;
-                let mut rec = crate::results::Record::new("dataset_loss", &model, &trf("Loss on {}", &[&short(&self.dataset, 40)]), vec![("mean_nll".into(), mean), ("rows".into(), n)]);
-                rec.detail = self.data(ctx);
-                crate::results::append(&rec);
-            } else if self.tab == 1 && !self.cont.is_empty() {
-                let s = datalink::summary(&self.cont_json());
-                let mut rec = crate::results::Record::new("contamination", &model, &trf("Contamination of {}", &[&short(&self.eval, 40)]), vec![("contaminated".into(), s.get("contaminated").and_then(Json::as_f64).unwrap_or(0.0)), ("rows".into(), self.cont.len() as f64)]);
-                rec.detail = s;
-                crate::results::append(&rec);
-            }
-        }
-    }
-    fn cont_json(&self) -> Vec<Json> {
-        self.cont.iter().map(|r| obj! { "row" => r.index as i64, "text" => short(&r.text, 300), "overlap" => r.overlap, "ngrams_seen" => r.seen as i64, "ngrams" => r.total as i64, "min_k" => r.min_k.map(Json::from).unwrap_or(Json::Null), "verdict" => r.verdict }).collect()
-    }
-}
-
-impl View for DataLink {
-    fn name(&self) -> &'static str {
-        mark("Dataset link")
-    }
-    fn group(&self) -> &'static str {
-        mark("Data")
-    }
-    fn section(&self) -> Section {
-        Section::Data
-    }
-    fn hint(&self) -> &'static str {
-        mark("Which data a model was trained on, its loss on every row of a dataset, and whether an eval set leaked into the training data")
-    }
-    fn applies(&self, _kind: crate::ModelKind) -> bool {
-        true
-    }
-    fn busy(&self) -> bool {
-        self.stream.is_some()
-    }
-    fn reset(&mut self) {
-        self.stream = None;
-        self.loss.clear();
-        self.cont.clear();
-        self.note.clear();
-        self.error = None;
-        self.started = false;
-        self.table = Default::default();
-    }
-    fn context(&self, ctx: &Ctx) -> String {
-        let tr_on: Vec<String> = self.trained(ctx).into_iter().map(|(d, f)| format!("{d} ({f})")).collect();
-        let mut s = format!("Dataset link view, tab {}. Trained on (claimed): {}.", LINK_TABS[self.tab], if tr_on.is_empty() { "nothing stated".into() } else { tr_on.join(", ") });
-        if !self.loss.is_empty() {
-            let mean = self.loss.iter().map(|r| r.nll).sum::<f64>() / self.loss.len() as f64;
-            s.push_str(&format!(" Loss on {}: {} rows, mean {:.3} nats/token.", self.dataset, self.loss.len(), mean));
-        }
-        if !self.cont.is_empty() {
-            s.push_str(&format!(" Contamination of {}: {}.", self.eval, datalink::summary(&self.cont_json()).to_compact()));
-        }
-        s
-    }
-    fn data(&self, ctx: &Ctx) -> Json {
-        let mut hard: Vec<&LossRow> = self.loss.iter().collect();
-        hard.sort_by(|a, b| b.nll.total_cmp(&a.nll));
-        obj! {
-            "trained_on" => Json::Array(self.trained(ctx).into_iter().map(|(d, f)| obj! { "dataset" => d, "from" => f }).collect()),
-            "dataset" => self.dataset.as_str(), "eval" => self.eval.as_str(),
-            "loss" => Json::Array(hard.iter().map(|r| obj! { "row" => r.index as i64, "text" => short(&r.text, 300), "nll" => r.nll, "perplexity" => r.ppl, "min_k" => r.min_k, "tokens" => r.tokens as i64 }).collect()),
-            "contamination" => Json::Array(self.cont_json()),
-            "summary" => datalink::summary(&self.cont_json()),
-            "running" => self.stream.is_some(),
-            "error" => self.error.clone().map(Json::from).unwrap_or(Json::Null),
-        }
-    }
-    fn actions(&self) -> Vec<A> {
-        let d = t("object", "trained_on [{dataset, from}], dataset, eval, loss [{row, text, nll (nats/token), perplexity, min_k, tokens}] hardest first, contamination [{row, text, overlap (share of the row's n-grams in the training set), ngrams_seen, ngrams, min_k, verdict contaminated | partial overlap | familiar to the model | clean}], summary, running, error.");
-        vec![
-            A::new("tab", mark("Show a Dataset link tab"), "Switch between the loss and contamination tabs.").choice("tab", "loss or contamination.", &["loss", "contamination"]).req().read_only().returns("data", d.clone()),
-            A::new("loss", mark("Score every row"), "The open text model's loss on every row of a dataset (JSON lines, JSON, CSV): mean negative log-likelihood per token, perplexity and Min-20% log-probability; hardest rows first.").path("dataset", "Dataset file.").int("limit", "Most rows (default 200).").range(1.0, 100000.0).long().read_only().returns("data", d.clone()),
-            A::new("contamination", mark("Check for contamination"), "Which rows of an eval set appear in a training set: share of each eval row's n-grams (13 words by default, as GPT-3 and lm-eval-harness decontamination) found in the training rows, plus the open model's Min-20% familiarity with the row when use_model.").path("train", "Training set file.").path("eval", "Eval set file.").int("ngram", "n-gram length in words (default 13).").range(3.0, 50.0).int("limit", "Most eval rows (default 200).").range(1.0, 100000.0).bool("use_model", "Also score each eval row with the open model (default true).").long().read_only().returns("data", d.clone()),
-            A::new("stop", mark("Stop"), "Stop the running scoring.").read_only().returns("data", d.clone()),
-            A::new("read", mark("Read the dataset link"), "Claimed training datasets, per-row losses and the contamination table, as data.").read_only().returns("data", d),
-        ]
-    }
-    fn act(&mut self, ctx: &mut Ctx, action: &str, args: &Json) -> Option<String> {
-        let a = |k: &str| args.get(k).and_then(Json::as_str).map(String::from);
-        if let Some(l) = args.get("limit").and_then(Json::as_f64) {
-            self.limit = l as f32;
-        }
-        match action {
-            "tab" => {
-                self.tab = usize::from(a("tab")? == "contamination");
-                Some(LINK_TABS[self.tab].to_string())
-            }
-            "loss" => {
-                if let Some(d) = a("dataset") {
-                    self.dataset = d;
-                }
-                Some(self.start_loss(ctx))
-            }
-            "contamination" => {
-                if let Some(d) = a("train") {
-                    self.dataset = d;
-                }
-                if let Some(e) = a("eval") {
-                    self.eval = e;
-                }
-                if let Some(n) = args.get("ngram").and_then(Json::as_f64) {
-                    self.ngram = n as f32;
-                }
-                if let Some(u) = args.get("use_model").and_then(Json::as_bool) {
-                    self.use_model = u;
-                }
-                Some(self.start_contamination(ctx))
-            }
-            "stop" => {
-                if let Some(s) = self.stream.as_ref() {
-                    s.progress.cancel();
-                }
-                Some("stopped".into())
-            }
-            "read" => Some("read".into()),
-            _ => None,
-        }
-    }
-    fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
-        // MODELDIVE_AUTOSTART: run the tab's job once (snapshots).
-        if !self.started && std::env::var_os("MODELDIVE_AUTOSTART").is_some() && !self.dataset.is_empty() {
-            if self.tab == 0 {
-                if ctx.model.as_mut().and_then(|m| m.engine()).is_some() {
-                    self.start_loss(ctx);
-                }
-            } else if !self.eval.is_empty() && (!self.use_model || ctx.model.as_mut().and_then(|m| m.engine()).is_some()) {
-                self.start_contamination(ctx);
-            }
-        }
-        self.pump(ctx);
-        let th = ui.theme.clone();
-        ui.state.animating |= self.stream.is_some();
-        let r = header(ui, r, &tr("Dataset link"), &tr("What the model's files say it was trained on, how hard each row of a dataset is for it, and whether rows of an eval set were in the training data."));
-        let mut y = r.y;
-        // Trained on.
-        let claimed = self.trained(ctx);
-        let line = if claimed.is_empty() { tr("Trained on: the model's files name no dataset.") } else { trf("Trained on (claimed): {}", &[&claimed.iter().map(|(d, f)| format!("{d} · {f}")).collect::<Vec<_>>().join(", ")]) };
-        ui.paragraph(ui.at(r, 0.0, r.w.min(1000.0), y, 18.0), &line, 12.5, Font::Medium, if claimed.is_empty() { th.muted } else { th.ink });
-        y += 28.0;
-        let words: Vec<String> = LINK_TABS.iter().map(|x| tr(x)).collect();
-        let names: Vec<&str> = words.iter().map(String::as_str).collect();
-        if let Some(k) = crate::components::act::tabs(ui, "tab", ui.at(r, 0.0, 360.0f32.min(r.w), y, 30.0), &names, self.tab) {
-            self.tab = k;
-        }
-        y += 42.0;
-        let fw = ((r.w - 300.0) / if self.tab == 1 { 2.0 } else { 1.0 }).clamp(140.0, 520.0);
-        ui.text_field(id("link-data"), ui.at(r, 0.0, fw, y, 30.0), &mut self.dataset, &if self.tab == 0 { tr("Dataset file (JSON lines, JSON or CSV)…") } else { tr("Training set file…") });
-        let mut x = fw + 10.0;
-        if self.tab == 1 {
-            ui.text_field(id("link-eval"), ui.at(r, x, fw, y, 30.0), &mut self.eval, &tr("Eval set file…"));
-            x += fw + 10.0;
-        }
-        let running = self.stream.is_some();
-        if running {
-            if crate::components::act::button(ui, "stop", ui.at(r, x, 120.0, y, 30.0), &tr("Stop"), ButtonKind::Normal) {
-                self.act(ctx, "stop", &Json::object());
-            }
-        } else {
-            let (label, action) = if self.tab == 0 { (tr("Score every row"), "loss") } else { (tr("Check"), "contamination") };
-            if crate::components::act::button_enabled(ui, action, ui.at(r, x, 150.0, y, 30.0), &label, ButtonKind::Primary, !self.dataset.trim().is_empty() && (self.tab == 0 || !self.eval.trim().is_empty())) {
-                let said = self.act(ctx, action, &Json::object());
-                if let Some(s) = said {
-                    ctx.notify(modeldive_ui::NoticeKind::Info, s);
-                }
-            }
-        }
-        if self.tab == 1 {
-            let mut u = self.use_model;
-            if ui.checkbox(ui.at(r, x + 160.0, 200.0, y + 5.0, 20.0), &tr("Also ask the model"), &mut u) {
-                self.use_model = u;
-            }
-        }
-        y += 40.0;
-        if let Some(e) = &self.error {
-            ui.paragraph(ui.at(r, 0.0, r.w.min(900.0), y, 18.0), &trf("⚠ {}", &[e]), 12.5, Font::Medium, th.warning);
-            y += 24.0;
-        }
-        if let Some(s) = self.stream.as_ref() {
-            let (k, msg) = s.progress.get();
-            ui.progress(ui.at(r, 0.0, 200.0, y + 6.0, 6.0), k);
-            ui.label(ui.at(r, 210.0, r.w - 210.0, y, 18.0), &format!("{msg}  {}", self.note), 11.5, Font::Regular, th.muted);
-            y += 24.0;
-        }
-        use crate::components::table::{Column, Value};
-        let rest = Rect::new(r.x, y, r.w, (r.bottom() - y).max(120.0));
-        if self.tab == 0 {
-            if self.loss.is_empty() {
-                return empty(ui, rest, &tr("No rows scored yet"), &tr("Choose a dataset and score it: the rows the model finds hardest come first, the easiest (perhaps memorised) last."));
-            }
-            let n = self.loss.len() as f64;
-            let mean = self.loss.iter().map(|r| r.nll).sum::<f64>() / n;
-            let tiles = Rect::new(rest.x, rest.y, rest.w, 64.0).columns(4, 10.0);
-            stat(ui, tiles[0], &tr("Rows"), &self.loss.len().to_string());
-            stat(ui, tiles[1], &tr("Mean loss (nats/token)"), &format!("{mean:.3}"));
-            stat(ui, tiles[2], &tr("Perplexity"), &format!("{:.2}", mean.exp()));
-            stat(ui, tiles[3], &tr("Very familiar rows"), &self.loss.iter().filter(|r| r.min_k > -3.0).count().to_string());
-            let mut rows = self.loss.clone();
-            rows.sort_by(|a, b| b.nll.total_cmp(&a.nll));
-            let body = Rect::new(rest.x, rest.y + 76.0, rest.w, rest.h - 76.0);
-            ui.card(body);
-            let cols = [Column::new(mark("Row"), 0.07), Column::new(mark("Loss"), 0.1), Column::new(mark("Perplexity"), 0.1), Column::new(mark("Min-20%"), 0.1), Column::new(mark("Tokens"), 0.08), Column::new(mark("Text"), 0.55)];
-            let cell = |i: usize, c: usize| {
-                let x = &rows[i];
-                match c {
-                    0 => Value::Num(x.index as f64, (x.index + 1).to_string()),
-                    1 => Value::Num(x.nll, format!("{:.3}", x.nll)),
-                    2 => Value::Num(x.ppl, format!("{:.2}", x.ppl)),
-                    3 => Value::Num(x.min_k, format!("{:.2}", x.min_k)),
-                    4 => Value::Num(x.tokens as f64, x.tokens.to_string()),
-                    _ => Value::Text(short(&x.text, 140)),
-                }
-            };
-            self.table.draw(ui, ctx, "link-loss", body.inset(6.0), &cols, rows.len(), 26.0, &cell, None);
-        } else {
-            if self.cont.is_empty() {
-                return empty(ui, rest, &tr("Nothing checked yet"), &tr("Give a training set and an eval set: every eval row's 13-word n-grams are looked up in the training rows, and the model says how familiar each row is."));
-            }
-            let s = datalink::summary(&self.cont_json());
-            let g = |k: &str| s.get(k).and_then(Json::as_i64).unwrap_or(0).to_string();
-            let tiles = Rect::new(rest.x, rest.y, rest.w, 64.0).columns(4, 10.0);
-            stat(ui, tiles[0], &tr("Eval rows"), &g("rows"));
-            stat(ui, tiles[1], &tr("Contaminated"), &g("contaminated"));
-            stat(ui, tiles[2], &tr("Partial overlap"), &g("partial"));
-            stat(ui, tiles[3], &tr("Familiar to the model"), &g("familiar"));
-            let mut rows = self.cont.clone();
-            rows.sort_by(|a, b| b.overlap.total_cmp(&a.overlap).then(b.min_k.unwrap_or(-99.0).total_cmp(&a.min_k.unwrap_or(-99.0))));
-            let body = Rect::new(rest.x, rest.y + 76.0, rest.w, rest.h - 76.0);
-            ui.card(body);
-            let cols = [Column::new(mark("Row"), 0.07), Column::new(mark("Overlap"), 0.1), Column::new(mark("n-grams"), 0.1), Column::new(mark("Min-20%"), 0.09), Column::new(mark("Verdict"), 0.16), Column::new(mark("Text"), 0.48)];
-            let cell = |i: usize, c: usize| {
-                let x = &rows[i];
-                match c {
-                    0 => Value::Num(x.index as f64, (x.index + 1).to_string()),
-                    1 => Value::Num(x.overlap, format!("{:.0}%", x.overlap * 100.0)),
-                    2 => Value::Num(x.seen as f64, format!("{} / {}", x.seen, x.total)),
-                    3 => Value::Num(x.min_k.unwrap_or(f64::NAN), x.min_k.map_or("—".into(), |m| format!("{m:.2}"))),
-                    4 => Value::Text(tr(x.verdict)),
-                    _ => Value::Text(short(&x.text, 120)),
-                }
-            };
-            self.table.draw(ui, ctx, "link-cont", body.inset(6.0), &cols, rows.len(), 26.0, &cell, None);
-        }
-    }
-}
-
-/// Verdict words, for the translation files.
-#[allow(dead_code)]
-const VERDICTS: [&str; 4] = [mark("contaminated"), mark("partial overlap"), mark("familiar to the model"), mark("clean")];
 
 // ---------------------------------------------------------------------------------------------
 // Script console (E26)
@@ -1055,7 +672,7 @@ impl View for ScriptConsole {
         }
         ui.state.animating |= self.running;
         let th = ui.theme.clone();
-        let r = header(ui, r, &tr("Script console"), &tr("Every feature of the app is a capability. Write one call per line — the same names the API, MCP and the Python bridge use — and run them in order."));
+        let r = header(ui, r, &tr("Script console"), &tr("Everything the app does can be called by name. Write one call per line, with the same names the API, MCP and Python use, and run them in order."));
         let (left, right) = r.take_left((r.w * 0.45).max(280.0));
         let (bar, edit) = left.pad(0.0, 0.0, 12.0, 0.0).take_bottom(44.0);
         crate::components::act::text_area(ui, "run", id("script-text"), edit, &mut self.script, "model.current");
@@ -1068,15 +685,23 @@ impl View for ScriptConsole {
             self.script = EXAMPLE_SCRIPT.to_string();
         }
         let out = ui.panel(right, &tr("Output"));
-        let lines = self.run.lock().map(|r| r.lines.clone()).unwrap_or_default();
+        let (lines, results) = self.run.lock().map(|r| (r.lines.clone(), r.results.clone())).unwrap_or_default();
         if lines.is_empty() {
             ui.paragraph(Rect::new(out.x, out.y, out.w, 18.0), &tr("Run the script to see each call and its result here."), 12.0, Font::Regular, th.muted);
             return;
         }
         ui.scroll(id("script-out"), out, |ui, area| {
             let mut y = area.y;
+            // Each call that worked is followed by its answer, in order.
+            let mut answers = results.iter();
             for (ok, l) in &lines {
-                let color = if !ok { th.critical } else if l.starts_with('›') { th.ink } else { th.ink2 };
+                if *ok && !l.starts_with('›') {
+                    if let Some(j) = answers.next() {
+                        y += crate::components::readout::draw(ui, Rect::new(area.x, y, area.w, 18.0), &crate::components::readout::rows(j, false)) + 10.0;
+                        continue;
+                    }
+                }
+                let color = if !ok { th.critical } else { th.series };
                 let h = ui.paragraph(Rect::new(area.x, y, area.w, 16.0), l, 11.5, Font::Mono, color);
                 y += h.max(16.0) + 4.0;
             }
@@ -1273,7 +898,7 @@ impl View for Plugins {
         let th = ui.theme.clone();
         let r = header(ui, r, &tr("Plugins"), &crate::lang::shortcuts(&tr("Each plugin is a folder with a plugin.json and a program. Its actions appear here and in the command palette (⌘K); it runs sandboxed and reaches the app only through the capabilities its scopes allow.")));
         let mut y = r.y;
-        ui.label(ui.at(r, 0.0, r.w - 200.0, y + 6.0, 18.0), &trf("Folder: {}", &[&plugins::folder().display().to_string()]), 11.5, Font::Mono, th.muted);
+        ui.label(ui.at(r, 0.0, r.w - 200.0, y + 6.0, 18.0), &trf("Folder: {}", &[&crate::util::short_path(&plugins::folder().display().to_string())]), 11.5, Font::Mono, th.muted);
         if crate::components::act::button(ui, "example", ui.at(r, r.w - 190.0, 190.0, y, 30.0), &tr("Add the example plugin"), ButtonKind::Normal) {
             if let Some(s) = self.act(ctx, "example", &Json::object()) {
                 ctx.notify(modeldive_ui::NoticeKind::Success, s);
@@ -1283,11 +908,29 @@ impl View for Plugins {
         let (lr, rr) = Rect::new(r.x, y, r.w, r.bottom() - y).take_left((r.w * 0.5).max(300.0));
         let mut run = None;
         if self.list.is_empty() && self.list_job.is_none() {
-            empty(ui, lr.pad(0.0, 0.0, 12.0, 0.0), &tr("No plugins yet"), &tr("Add the example plugin, or put a folder with a plugin.json in the plugins folder."));
+            let steps = [
+                (tr("Add the example"), tr("The button above writes a small plugin in Python into the plugins folder. It reads which model is open and answers with a short summary.")),
+                (tr("Run it here"), tr("Its button appears in this list. What it says, how many times it called the app and what was refused appear on the other side.")),
+                (tr("Make it yours"), tr("Open main.py in the folder and change it. Any language works: the program reads and writes one line of JSON at a time.")),
+                (tr("Say what it may do"), tr("plugin.json lists the permissions it asks for. With only \"read\" it cannot change or delete anything, and it has no network.")),
+            ];
+            ui.scroll(id("plugins-start"), lr.pad(0.0, 0.0, 16.0, 0.0), |ui, a| {
+                let mut yy = a.y;
+                ui.label(Rect::new(a.x, yy, a.w, 20.0), &tr("Your own button in the app, in four steps"), 14.0, Font::Bold, th.ink);
+                yy += 30.0;
+                for (i, (head, text)) in steps.iter().enumerate() {
+                    ui.label(ui.at(Rect::new(a.x, yy, a.w, 20.0), 0.0, 24.0, yy, 20.0), &crate::lang::number_digits(&(i + 1).to_string()), 15.0, Font::Bold, th.series);
+                    ui.label(ui.at(Rect::new(a.x, yy, a.w, 20.0), 26.0, a.w - 26.0, yy, 20.0), head, 13.0, Font::Bold, th.ink);
+                    yy += 22.0;
+                    yy += ui.paragraph(ui.at(Rect::new(a.x, yy, a.w, 60.0), 26.0, a.w - 26.0, yy, 60.0), text, 12.5, Font::Regular, th.ink2) + 14.0;
+                }
+                yy - a.y
+            });
         } else {
             let list = &self.list;
             let running = self.running.is_some();
-            ui.scroll(id("plugins-list"), lr.pad(0.0, 0.0, 12.0, 0.0), |ui, area| {
+            let rows = ui.at(lr, 0.0, lr.w - 12.0, lr.y, lr.h);
+            ui.scroll(id("plugins-list"), rows, |ui, area| {
                 let mut yy = area.y;
                 for p in list {
                     let h = 62.0 + p.actions.len() as f32 * 36.0;

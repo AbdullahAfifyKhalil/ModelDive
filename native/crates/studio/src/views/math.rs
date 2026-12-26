@@ -150,6 +150,8 @@ pub struct MathView {
     play_at: f64,
     pinned: Vec<(String, Vec<f32>)>,
     whole_job: Option<Job<Arc<WholePack>>>,
+    /// How tall the whole-model cards were last time.
+    whole_h: f32,
     whole: Option<Arc<WholePack>>,
     physics: Physics,
     stats: Option<(String, Result<TensorStats, String>)>,
@@ -249,6 +251,7 @@ impl Default for MathView {
             play_at: 0.0,
             pinned: Vec::new(),
             whole_job: None,
+            whole_h: 0.0,
             whole: None,
             physics: Physics::default(),
             stats: None,
@@ -343,6 +346,78 @@ fn fmt(v: f64) -> String {
         format!("{v:.3e}")
     } else {
         format!("{v:.4}")
+    }
+}
+
+/// A very small number the way it is written by hand: 7 × 10⁻⁶.
+pub(super) fn small(v: f64) -> String {
+    if v == 0.0 || (1e-3..1e4).contains(&v.abs()) {
+        return fmt(v);
+    }
+    let mut e = v.abs().log10().floor() as i32;
+    let mut m = (v / 10f64.powi(e)).round();
+    // 9.7 × 10⁻⁵ rounds to 10 × 10⁻⁵, which is 10⁻⁴.
+    if m.abs() >= 10.0 {
+        m /= 10.0;
+        e += 1;
+    }
+    let up: String = e.to_string().chars().map(|c| match c {
+        '-' => '⁻',
+        '0' => '⁰',
+        '1' => '¹',
+        '2' => '²',
+        '3' => '³',
+        c => char::from_u32('⁴' as u32 + c as u32 - '4' as u32).unwrap_or(c),
+    }).collect();
+    if m == 1.0 { format!("10{up}") } else { format!("{m:.0} × 10{up}") }
+}
+
+/// A formula's symbol on a chip: "h^{(0)}_t" is written h⁽⁰⁾ₜ.
+fn plain_symbol(tex: &str) -> String {
+    const UP: (&str, &str) = ("0123456789+-()ni", "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁽⁾ⁿⁱ");
+    const DOWN: (&str, &str) = ("0123456789+-()aehijklmnoprstuvx", "₀₁₂₃₄₅₆₇₈₉₊₋₍₎ₐₑₕᵢⱼₖₗₘₙₒₚᵣₛₜᵤᵥₓ");
+    let src: Vec<char> = tex.replace('\\', "").chars().collect();
+    let mut out = String::new();
+    let mut i = 0;
+    while i < src.len() {
+        let table = match src[i] {
+            '^' => UP,
+            '_' => DOWN,
+            '{' | '}' => {
+                i += 1;
+                continue;
+            }
+            c => {
+                out.push(c);
+                i += 1;
+                continue;
+            }
+        };
+        i += 1;
+        let part: String = if src.get(i) == Some(&'{') {
+            let end = src[i..].iter().position(|c| *c == '}').map_or(src.len(), |k| i + k);
+            let p = src[i + 1..end].iter().collect();
+            i = end + 1;
+            p
+        } else {
+            i += 1;
+            src.get(i - 1).map(|c| c.to_string()).unwrap_or_default()
+        };
+        let small: Option<String> = part.chars().map(|c| table.0.chars().position(|k| k == c).and_then(|k| table.1.chars().nth(k))).collect();
+        // Letters with no small form follow after a space instead of a bare underscore.
+        out.push_str(&small.unwrap_or_else(|| format!(" {part}")));
+    }
+    out
+}
+
+/// A tensor's name in words: "layer 0 · q proj".
+pub(super) fn short_tensor(name: &str) -> String {
+    let parts: Vec<&str> = name.trim_end_matches(".weight").split('.').collect();
+    let layer = parts.iter().find(|p| !p.is_empty() && p.chars().all(|c| c.is_ascii_digit()));
+    let last = parts.last().copied().unwrap_or(name).replace('_', " ");
+    match layer {
+        Some(l) => trf("layer {} · {}", &[l, &last]),
+        None => last,
     }
 }
 
@@ -667,7 +742,7 @@ impl MathView {
                     let mut sx = 16.0 + slw + 4.0;
                     for sym in &e.syms {
                         let scol = sym_color(&t, &sym.id);
-                        let clean = sym.tex.replace('\\', "").replace(['{', '}'], "");
+                        let clean = plain_symbol(&sym.tex);
                         let sw = (ui.text_width(&clean, 10.5, Font::Mono) + 16.0).max(32.0);
                         if sx + sw > card.w - 14.0 {
                             break;
@@ -698,7 +773,7 @@ impl MathView {
                 // Depth-aware explanation paragraph + paper/code footer.
                 let py = cy + 4.0;
                 ui.paragraph(Rect::new(card.x + 16.0, py, inner_w, ph), &text, 12.0, Font::Regular, t.ink2);
-                let foot = format!("{}  ·  {}", e.paper.0, e.code);
+                let foot = e.paper.0.to_string();
                 ui.label(ui.at(card, 16.0, inner_w, py + ph + 8.0, 16.0), &foot, 10.0, Font::Regular, t.muted);
                 y += h + 12.0;
             }
@@ -801,7 +876,12 @@ impl MathView {
                         ];
                         for (k, v) in rows {
                             ui.label(ui.at(a, 0.0, 110.0, y, 18.0), &k, 11.5, Font::Regular, t.muted);
-                            ui.label(ui.at(a, 112.0, (a.w - 112.0).max(40.0), y, 18.0), &v, 11.5, Font::Mono, t.ink);
+                            // A value too long for its column goes under its name.
+                            let wide = ui.text_width(&v, 11.5, Font::Mono) > a.w - 112.0;
+                            if wide {
+                                y += 17.0;
+                            }
+                            ui.label_right(ui.at(a, 0.0, a.w - 4.0, y, 18.0), &v, 11.5, Font::Mono, t.ink);
                             y += 19.0;
                         }
                         ui.label(Rect::new(a.x, y, a.w, 16.0), &trf("from the first {} values", &[&st.read]), 10.0, Font::Regular, t.muted);
@@ -987,9 +1067,9 @@ impl MathView {
             }
             off += k;
             let (txt, col) = match s.engine_err {
-                Some(e) if e < 1e-3 => (format!("✓ {e:.0e}"), t.good),
-                Some(e) => (format!("Δ {e:.1e}"), t.warning),
-                None => ("—".into(), t.muted),
+                Some(e) if e < 1e-3 => ("✓".to_string(), t.good),
+                Some(e) => (format!("±{}", small(e as f64)), t.warning),
+                None => (String::new(), t.muted),
             };
             ui.label_right(ui.at(row, row.w - 66.0, 66.0, row.y, row.h), &txt, 10.5, Font::Mono, col);
             y += rh;
@@ -1037,15 +1117,15 @@ impl MathView {
         let sx = side.x + 8.0;
         ui.label(Rect::new(sx, yy, side.w, 18.0), &tr("Engine check"), 12.0, Font::Bold, t.ink);
         yy += 20.0;
-        ui.label(Rect::new(sx, yy, side.w, 18.0), &trf("max |Δ| {} · relative {}", &[&format!("{:.1e}", w.max_err), &format!("{:.1e}", w.rel_err)]), 11.5, Font::Mono, if w.max_err < 1e-3 { t.good } else { t.warning });
-        yy += 26.0;
+        let iw = side.w - 8.0;
+        let says = if w.max_err < 1e-3 { trf("Agrees with the app's engine: the largest difference is {}.", &[&small(w.max_err as f64)]) } else { trf("Differs from the app's engine by up to {}.", &[&small(w.max_err as f64)]) };
+        yy += ui.paragraph(Rect::new(sx, yy, iw, 40.0), &says, 11.5, Font::Regular, if w.max_err < 1e-3 { t.good } else { t.warning }) + 10.0;
         if !w.quant.is_empty() {
             ui.label(Rect::new(sx, yy, side.w, 18.0), &tr("Quantisation"), 12.0, Font::Bold, t.ink);
             yy += 20.0;
         }
         for (q, rel, worst) in &w.quant {
-            ui.label(Rect::new(sx, yy, side.w, 18.0), &format!("{q}: {:.2}% · {}", rel * 100.0, fmt(*worst as f64)), 11.0, Font::Mono, t.ink2);
-            yy += 18.0;
+            yy += ui.paragraph(Rect::new(sx, yy, iw, 36.0), &trf("{}: this layer's answer moves by {}%, one weight by at most {}", &[&crate::lang::tr_dyn(q), &format!("{:.2}", rel * 100.0), &fmt(*worst as f64)]), 11.0, Font::Regular, t.ink2) + 3.0;
         }
         if let Some(rt) = &w.routed {
             yy += 8.0;
@@ -1062,7 +1142,7 @@ impl MathView {
         }
         if let Some(info) = &pack.info {
             yy += 8.0;
-            ui.label(Rect::new(sx, yy, side.w, 18.0), &trf("Next token: entropy {} nats, perplexity {}", &[&format!("{:.2}", info.entropy_nats), &format!("{:.1}", info.perplexity)]), 11.0, Font::Regular, t.ink2);
+            ui.paragraph(Rect::new(sx, yy, iw, 40.0), &trf("Next word: as unsure as a fair choice between {} words (entropy {} nats).", &[&format!("{:.1}", info.perplexity), &format!("{:.2}", info.entropy_nats)]), 11.0, Font::Regular, t.ink2);
         }
         // Pinned symbols: a sparkline of the layer output's norm per token (the shared clock).
         let _ = yy;
@@ -1141,7 +1221,7 @@ impl MathView {
     fn draw_tile(&mut self, ui: &mut Ui, r: Rect, w: &step::Walk, now: f64) {
         let t = ui.theme.clone();
         let tile = &w.tile;
-        ui.label(Rect::new(r.x, r.y, r.w, 18.0), &trf("Matmul tile: {}", &[&tile.tensor]), 11.5, Font::Bold, t.ink);
+        ui.label(Rect::new(r.x, r.y, r.w, 18.0), &trf("Matrix × vector: {}", &[&short_tensor(&tile.tensor)]), 11.5, Font::Bold, t.ink);
         let n = tile.n;
         if n == 0 {
             return;
@@ -1188,7 +1268,11 @@ impl MathView {
         self.whole = Some(wp.clone());
         let st = self.style(&t);
         let mut hits = Vec::new();
-        let cols = r.columns(2, 16.0);
+        // Both cards are as tall as the longer one was last time, and scroll together.
+        let full = self.whole_h.max(r.h - 4.0);
+        let mut need = 0.0f32;
+        ui.scroll(modeldive_ui::id("math-whole"), r, |ui, area| {
+        let cols = Rect::new(area.x, area.y, area.w, full).columns(2, 16.0);
         let (a, b) = (cols[0], cols[1]);
         ui.card(a);
         let a = a.inset(16.0);
@@ -1217,21 +1301,21 @@ impl MathView {
         }
         y += 10.0;
         if let Some(tr_) = &wp.train {
-            ui.label(Rect::new(a.x, y, a.w, 18.0), &tr("One training step (AdamW on W_U)"), 13.0, Font::Bold, t.ink);
+            ui.label(Rect::new(a.x, y, a.w, 18.0), &tr("One training step on one weight of the last layer (AdamW)"), 13.0, Font::Bold, t.ink);
             y += 24.0;
             let f = &tr_.first;
-            let tex = format!("m = (1-{b1})\\,g = {},\\ v = (1-{b2})\\,g^2 = {},\\ w \\leftarrow w(1-\\eta\\lambda) - \\eta\\frac{{\\hat m}}{{\\sqrt{{\\hat v}}+{}}} : {} \\to {}", fmt(f[1] as f64), fmt(f[2] as f64), fmt(tr_.eps as f64), fmt(f[5] as f64), fmt(f[6] as f64), b1 = tr_.beta1, b2 = tr_.beta2);
+            let tex = format!("m = (1-{b1})\\,g = {},\\ v = (1-{b2})\\,g^2 = {},\\ w \\leftarrow w(1-\\eta\\lambda) - \\eta\\frac{{\\hat m}}{{\\sqrt{{\\hat v}}+{}}} : {} \\to {}", fmt(f[1] as f64), fmt(f[2] as f64), math::num(tr_.eps as f64), fmt(f[5] as f64), fmt(f[6] as f64), b1 = tr_.beta1, b2 = tr_.beta2);
             let node = math_tex::parse(&tex);
             let bx = math_tex::formula(ui, &node, Rect::new(a.x, y, a.w, 40.0), 14.0, &st, 1.0, &mut hits);
             y += bx.a + bx.d + 8.0;
-            ui.label(Rect::new(a.x, y, a.w, 18.0), &trf("loss {} · ∂L/∂z_y = {} · η = {} · matches the engine's optimiser to {}", &[&format!("{:.3}", tr_.loss), &format!("{:.4}", tr_.dz_target), &fmt(tr_.lr as f64), &format!("{:.0e}", tr_.max_err.max(1e-12))]), 11.0, Font::Regular, t.ink2);
-            y += 28.0;
+            y += ui.paragraph(Rect::new(a.x, y, a.w, 40.0), &trf("Loss {}, step size η = {}. The same step done by the app's own optimiser differs by at most {}.", &[&format!("{:.3}", tr_.loss), &small(tr_.lr as f64), &small(tr_.max_err.max(1e-12) as f64)]), 11.5, Font::Regular, t.ink2) + 14.0;
         }
         if let Some(s) = &wp.steer {
             ui.label(Rect::new(a.x, y, a.w, 18.0), &tr("Steering"), 13.0, Font::Bold, t.ink);
             y += 22.0;
-            ui.label(Rect::new(a.x, y, a.w, 18.0), &format!("h ← h + {}·v at L{}:  ‖Δh‖ {:.3} → {:.3} at the end, KL {:.4}", s.alpha, s.layer, s.delta_at, s.delta_last, s.kl), 11.5, Font::Mono, t.ink2);
+            y += ui.paragraph(Rect::new(a.x, y, a.w, 80.0), &trf("A push of size {} added to the state after layer {} has size {} when it leaves the last layer, and moves the next-word chances by {} nats (KL).", &[&s.alpha, &s.layer, &format!("{:.2}", s.delta_last), &format!("{:.4}", s.kl)]), 11.5, Font::Regular, t.ink2);
         }
+        need = need.max(y - area.y + 18.0);
         ui.card(b);
         let b = b.inset(16.0);
         let mut y = b.y;
@@ -1239,30 +1323,33 @@ impl MathView {
         y += 24.0;
         for (i, (name, s)) in wp.spectrum.iter().enumerate() {
             let (eff, r90) = whole::ranks(s);
-            ui.label(Rect::new(b.x, y, b.w, 16.0), &format!("{name}: σ₁ {:.3}, effective rank {:.0}, 90% energy in {r90}", s.first().copied().unwrap_or(0.0), eff), 11.0, Font::Mono, t.ink2);
+            ui.label(Rect::new(b.x, y, b.w, 16.0), &short_tensor(name), 12.0, Font::Medium, t.palette[i % 8]);
             y += 18.0;
-            let ch = Rect::new(b.x, y, b.w, 70.0);
+            y += ui.paragraph(Rect::new(b.x, y, b.w, 32.0), &trf("Strongest direction {}; {} of its {} directions hold 90% of the energy (effective rank {}).", &[&format!("{:.2}", s.first().copied().unwrap_or(0.0)), &r90, &s.len(), &format!("{eff:.0}")]), 11.0, Font::Regular, t.ink2) + 6.0;
+            let ch = Rect::new(b.x, y, b.w, 54.0);
             let mx = s.first().copied().unwrap_or(1.0).max(1e-12);
             let pts: Vec<(f32, f32)> = s.iter().enumerate().map(|(k, v)| (ch.x + ch.w * k as f32 / s.len().max(1) as f32, ch.bottom() - ch.h * (v / mx) as f32)).collect();
             ui.canvas.line(ch.x, ch.bottom(), ch.right(), ch.bottom(), 1.0, t.axis);
             ui.canvas.fill_under(&pts, ch.bottom(), t.palette[i % 8].with_alpha(0.15));
             ui.canvas.polyline(&pts, 1.5, t.palette[i % 8]);
-            y += 80.0;
+            y += 66.0;
         }
         if let Some(s) = &wp.sensitivity {
-            ui.label(Rect::new(b.x, y, b.w, 18.0), &tr("Jacobian around the input"), 13.0, Font::Bold, t.ink);
+            ui.label(Rect::new(b.x, y, b.w, 18.0), &tr("How much a small push grows"), 13.0, Font::Bold, t.ink);
             y += 22.0;
-            ui.label(Rect::new(b.x, y, b.w, 18.0), &format!("‖J u‖/‖u‖ = {}", s.gains.iter().map(|g| format!("{g:.3}")).collect::<Vec<_>>().join(", ")), 11.0, Font::Mono, t.ink2);
-            y += 18.0;
-            ui.label(Rect::new(b.x, y, b.w, 18.0), &format!("‖(J−I)u‖/‖u‖ = {} · radial {:.3}", s.block_gains.iter().map(|g| format!("{g:.3}")).collect::<Vec<_>>().join(", "), s.radial), 11.0, Font::Mono, t.ink2);
-            y += 26.0;
+            let list = s.gains.iter().map(|g| format!("{g:.1}×")).collect::<Vec<_>>().join(", ");
+            y += ui.paragraph(Rect::new(b.x, y, b.w, 48.0), &trf("Pushes in {} random directions at the input leave the layers {} as large; one along the state itself, {}×.", &[&s.gains.len(), &list, &format!("{:.1}", s.radial)]), 11.5, Font::Regular, t.ink2) + 12.0;
         }
-        ui.label(Rect::new(b.x, y, b.w, 18.0), &tr("Quantisation as noise (W_Q)"), 13.0, Font::Bold, t.ink);
+        ui.label(Rect::new(b.x, y, b.w, 18.0), &tr("Fewer bits, heard as noise"), 13.0, Font::Bold, t.ink);
         y += 22.0;
         for (q, db) in &wp.noise {
-            ui.label(Rect::new(b.x, y, b.w, 18.0), &format!("{q}: SQNR {db:.1} dB"), 11.5, Font::Mono, t.ink2);
+            ui.label(Rect::new(b.x, y, b.w, 18.0), &trf("{}: signal {} dB above the rounding error", &[&crate::lang::tr_dyn(q), &format!("{db:.1}")]), 11.5, Font::Regular, t.ink2);
             y += 18.0;
         }
+        need = need.max(y - area.y + 18.0);
+        need.max(full)
+        });
+        self.whole_h = need;
     }
 
     /// Re-read the probe runs every 3 s, so a run finished in Probes appears while this is open.

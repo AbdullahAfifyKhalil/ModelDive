@@ -21,6 +21,7 @@ pub mod rnn;
 pub mod seq;
 pub mod steps;
 pub mod torch;
+pub mod trained;
 
 use std::collections::HashMap;
 use std::path::Path;
@@ -479,7 +480,9 @@ impl Network {
     fn names_from(&mut self, source: &dyn Source) {
         let extras = source.extras();
         let list = |k: &str| -> Vec<String> { extras.get(k).and_then(Json::as_array).unwrap_or(&[]).iter().map(|v| v.as_str().unwrap_or("").to_string()).collect() };
-        self.feature_names = list("feature_names");
+        if self.feature_names.is_empty() {
+            self.feature_names = list("feature_names");
+        }
         if self.labels.is_empty() {
             self.labels = list("class_labels");
         }
@@ -501,7 +504,9 @@ impl Network {
         let width = self.output_width();
         let lists = |names: &[String]| -> Vec<Vec<String>> { names.iter().filter_map(|n| read_list(&folder.join(n))).collect() };
         let label_files: Vec<String> = [format!("{stem}.labels.txt"), format!("{stem}.labels.json"), "labels.txt".into(), "labels.json".into(), "classes.txt".into(), "synset.txt".into()].into();
-        self.labels = lists(&label_files).into_iter().find(|l| width.is_some_and(|w| l.len() == w)).unwrap_or_default();
+        if self.labels.is_empty() {
+            self.labels = lists(&label_files).into_iter().find(|l| width.is_some_and(|w| l.len() == w)).unwrap_or_default();
+        }
         if let Some(table) = self.embedding.as_ref().and_then(|e| self.weights.get(e)) {
             let rows = table.shape[0];
             let vocab_files: Vec<String> = [format!("{stem}.vocab.txt"), format!("{stem}.vocab.json"), "vocab.txt".into(), "vocab.json".into()].into();

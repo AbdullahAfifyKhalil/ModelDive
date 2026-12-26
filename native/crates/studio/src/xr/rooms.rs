@@ -84,7 +84,7 @@ pub fn save(name: &str, room: &Json) -> Result<Json, String> {
     r.insert("name", stem(name).unwrap_or_default());
     r.insert("saved", crate::catalog::clients::now());
     r.insert("format", "modeldive-room/1");
-    std::fs::write(&p, r.to_pretty()).map_err(|e| e.to_string())?;
+    modeldive_core::map::atomic_write(&p, r.to_pretty().as_bytes()).map_err(|e| e.to_string())?;
     Ok(r)
 }
 

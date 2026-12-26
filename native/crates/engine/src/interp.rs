@@ -368,7 +368,7 @@ pub fn head_outputs(model: &Model, trace: &Trace, layer: usize, pos: usize) -> (
 }
 
 /// A component of the residual stream at one position.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Part {
     Embed,
     Head(usize, usize),

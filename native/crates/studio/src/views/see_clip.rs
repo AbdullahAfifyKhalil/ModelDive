@@ -39,6 +39,7 @@ pub struct SeeClip {
     pub pictures: String,
     pub texts: String,
     pub run_next: bool,
+    offered: bool,
     pub choosing: bool,
     job: Option<Job<Answer>>,
     pub answer: Option<Answer>,
@@ -65,6 +66,7 @@ impl Default for SeeClip {
             texts: env("MODELDIVE_CLIP_TEXTS", "a photo of a flower\na photo of a building\na photo of a cat\na diagram"),
             path,
             run_next: false,
+            offered: false,
             choosing: false,
             job: None,
             answer: None,
@@ -305,6 +307,10 @@ impl SeeClip {
         let choose_w = ui.button_width(&tr("Choose…")).max(88.0) + 8.0;
         let (choose, field) = field.take_right(choose_w);
         self.files.pull(&ctx.ws, &mut self.path, crate::workspace::PICTURE);
+        if self.path.is_empty() && !std::mem::replace(&mut self.offered, true) {
+            self.path = crate::practice_data::example("picture").unwrap_or_default();
+            self.run_next = !self.path.is_empty();
+        }
         if ctx.ws.prompt_rev != self.seen_prompt {
             self.seen_prompt = ctx.ws.prompt_rev;
             if !ctx.ws.prompt.is_empty() {

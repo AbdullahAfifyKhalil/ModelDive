@@ -578,12 +578,13 @@ impl Circuits {
             Some(Ok(v)) => v.clone(),
         };
         let g = &res.graph;
+        let answer = crate::components::tokens::shown(&res.answer).to_string();
         let (top, rest) = area.take_top(30.0);
         if self.advanced {
             let ow = open_in_width(ui);
             let (open_r, top) = ui.trail(top, ow);
             let note = if g.approximate { tr(" (the attention / MLP split is approximate for this architecture)") } else { String::new() };
-            ui.label(top, &trf("Next token “{}”: logit {}, sum of the parts {}{}", &[&res.answer, &format!("{:.3}", g.logit), &format!("{:.3}", g.sum), &note]), 12.5, Font::Bold, t.ink);
+            ui.label(top, &trf("Next token “{}”: logit {}, sum of the parts {}{}", &[&answer, &format!("{:.3}", g.logit), &format!("{:.3}", g.sum), &note]), 12.5, Font::Bold, t.ink);
             let choices: Vec<OpenIn> = {
                 let mut c: Vec<OpenIn> = Vec::new();
                 if let Some((Part::Head(l, h), _)) = g.nodes.iter().find(|(p, _)| matches!(p, Part::Head(..))) {
@@ -596,12 +597,27 @@ impl Circuits {
             open_in_menu(ui, ctx, Rect::new(open_r.x, open_r.y, open_r.w, 24.0), None, id("circuits-open-in"), &choices);
         } else {
             let note = if g.approximate { tr(" (the attention / MLP split is approximate for this architecture)") } else { String::new() };
-            ui.label(top, &trf("Next token “{}”: logit {}, sum of the parts {}{}", &[&res.answer, &format!("{:.3}", g.logit), &format!("{:.3}", g.sum), &note]), 12.5, Font::Bold, t.ink);
+            ui.label(top, &trf("Next token “{}”: logit {}, sum of the parts {}{}", &[&answer, &format!("{:.3}", g.logit), &format!("{:.3}", g.sum), &note]), 12.5, Font::Bold, t.ink);
         }
         let patched = !g.patching.is_empty();
         let (graph_r, below) = rest.take_top(if patched { rest.h * 0.62 } else { rest.h });
         // Three columns: tokens → components → the answer.
         let n = res.tokens.len();
+        // Only as many tokens as can be read: those with the strongest wires, in reading order.
+        let fit = (((graph_r.h - 20.0) / 16.0) as usize).max(4);
+        let mut shown: Vec<usize> = (0..n).collect();
+        if n > fit {
+            let mut pull = vec![0f32; n];
+            for &(i, _, w) in &g.edges {
+                if let Some(p) = pull.get_mut(i) {
+                    *p += w.abs();
+                }
+            }
+            shown.sort_by(|a, b| pull[*b].total_cmp(&pull[*a]));
+            shown.truncate(fit - 1);
+            shown.sort_unstable();
+        }
+        let slot_of: std::collections::HashMap<usize, usize> = shown.iter().enumerate().map(|(s, i)| (*i, s)).collect();
         let rtl = ui.state.rtl;
         let col = |k: f32| if rtl { graph_r.right() - graph_r.w * k } else { graph_r.x + graph_r.w * k };
         let keep_part = |p: &Part| match self.part_filter {
@@ -611,7 +627,7 @@ impl Circuits {
         };
         let shown_nodes: Vec<(usize, &(Part, f32))> = g.nodes.iter().enumerate().filter(|(_, (p, _))| keep_part(p)).collect();
         let node_slot: std::collections::HashMap<usize, usize> = shown_nodes.iter().enumerate().map(|(slot, (orig, _))| (*orig, slot)).collect();
-        let tok_h = ((graph_r.h - 20.0) / n.max(1) as f32).min(26.0);
+        let tok_h = ((graph_r.h - 20.0) / (shown.len() + usize::from(shown.len() < n)).max(1) as f32).min(26.0);
         let node_h = ((graph_r.h - 20.0) / shown_nodes.len().max(1) as f32).min(30.0);
         let tok_pos = |i: usize| (col(0.12), graph_r.y + 10.0 + (i as f32 + 0.5) * tok_h);
         let node_pos = |slot: usize| (col(0.55), graph_r.y + 10.0 + (slot as f32 + 0.5) * node_h);
@@ -626,7 +642,8 @@ impl Circuits {
             if s < prune {
                 continue;
             }
-            let (a, b) = (tok_pos(i), node_pos(slot));
+            let Some(&row) = slot_of.get(&i) else { continue };
+            let (a, b) = (tok_pos(row), node_pos(slot));
             ui.canvas.line(a.0, a.1, b.0, b.1, 0.5 + 4.0 * s, sign(w, 0.4 + 0.6 * s).with_alpha(0.25 + 0.6 * s));
         }
         for (slot, (_, (_, v))) in shown_nodes.iter().enumerate() {
@@ -635,8 +652,13 @@ impl Circuits {
             ui.canvas.line(a.0, a.1, out_pos.0, out_pos.1, 0.5 + 5.0 * s, sign(*v, 0.4 + 0.6 * s).with_alpha(0.3 + 0.6 * s));
         }
         let chosen_tok = crate::components::tokens::chosen(ctx, n);
-        for (i, tk) in res.tokens.iter().enumerate() {
-            let (x, y) = tok_pos(i);
+        if shown.len() < n {
+            let (x, y) = tok_pos(shown.len());
+            ui.label_center(Rect::new(x - 90.0, y - 8.0, 180.0, 16.0), &trf("the {} of {} tokens that matter most", &[&shown.len(), &n]), 10.5, Font::Regular, t.muted);
+        }
+        for (row, &i) in shown.iter().enumerate() {
+            let tk = &res.tokens[i];
+            let (x, y) = tok_pos(row);
             let rr = Rect::new(x - 70.0, y - tok_h * 0.45, 140.0, tok_h * 0.9);
             ui.canvas.fill_round_rect(rr, 4.0, if chosen_tok == Some(i) { t.series.with_alpha(0.3) } else { t.wash });
             crate::components::tokens::label(ui, rr, tk, 11.5f32.min(tok_h * 0.7), Font::Mono, t.ink, false);
@@ -651,7 +673,7 @@ impl Circuits {
             let ink = if !t.dark && lum > 0.52 { t.ink } else { Color::WHITE };
             ui.label_center(rr, &format!("{}  {:+.2}", p.label(), v), 11.5f32.min(node_h * 0.5), Font::Mono, ink);
             if ui.hover(rr) {
-                ui.tip_here(trf("{} pushes “{}” by {} (direct effect on the logit). Click to open it in Heads.", &[&p.label(), &res.answer, &format!("{v:+.3}")]));
+                ui.tip_here(trf("{} pushes “{}” by {} (direct effect on the logit). Click to open it in Heads.", &[&p.label(), &answer, &format!("{v:+.3}")]));
             }
             if ui.clicked(rr) {
                 if let Part::Head(l, h) = p {
@@ -661,7 +683,7 @@ impl Circuits {
         }
         let rr = Rect::new(out_pos.0 - 60.0, out_pos.1 - 18.0, 120.0, 36.0);
         ui.canvas.fill_round_rect(rr, 6.0, t.series);
-        ui.label_center(rr, &res.answer, 14.0, Font::Bold, Color::WHITE);
+        ui.label_center(rr, &answer, 14.0, Font::Bold, Color::WHITE);
         if let Some((l, h)) = open_head {
             ctx.ws.layer = Some(l);
             ctx.ws.head = Some(h);

@@ -15,6 +15,7 @@ use super::scene::{Scene, PROTOCOL};
 
 /// Messages kept for clients that reconnect.
 pub const BUFFER: usize = 512;
+pub const BUFFER_BYTES: usize = 48 << 20;
 
 #[derive(Clone, Debug)]
 pub struct Peer {
@@ -41,6 +42,8 @@ pub struct Peer {
 #[derive(Default)]
 struct Inner {
     seq: u64,
+    /// Bytes in `log`.
+    held: usize,
     scene: Scene,
     state: Json,
     log: VecDeque<(u64, Arc<String>)>,
@@ -51,23 +54,31 @@ struct Inner {
     closed: bool,
 }
 
-#[derive(Default)]
 pub struct Hub {
+    /// Which run of the server this is: numbers of another run mean nothing here.
+    pub epoch: String,
     inner: Mutex<Inner>,
     cv: Condvar,
 }
 
 impl Hub {
     pub fn new() -> Arc<Hub> {
-        Arc::new(Hub::default())
+        static RUNS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+        let at = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_nanos());
+        let run = RUNS.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        Arc::new(Hub { epoch: format!("{at:x}-{:x}-{run:x}", std::process::id()), inner: Mutex::default(), cv: Condvar::new() })
     }
 
     fn push(&self, i: &mut Inner, mut msg: Json) {
         i.seq += 1;
         msg.insert("seq", i.seq);
-        i.log.push_back((i.seq, Arc::new(msg.to_compact())));
-        while i.log.len() > BUFFER {
-            i.log.pop_front();
+        let text = Arc::new(msg.to_compact());
+        i.held += text.len();
+        let seq = i.seq;
+        i.log.push_back((seq, text));
+        while i.log.len() > BUFFER || (i.held > BUFFER_BYTES && i.log.len() > 1) {
+            let Some((_, old)) = i.log.pop_front() else { break };
+            i.held -= old.len();
         }
         self.cv.notify_all();
     }

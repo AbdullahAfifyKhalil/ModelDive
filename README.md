@@ -140,7 +140,10 @@ CI tests every change on Linux and compiles it for macOS and Windows; pull reque
 
 ### Start Here: AI From Zero
 
-- **A course for someone who has never heard of a token:** short animated, narrated lessons, each with something to move by hand and one question at the end, and a button that shows the same thing in the app for real.
+- **A course for someone who has never heard of a token:** 176 short animated, narrated lessons in seven levels, each with something to move by hand and one question at the end, and a button that shows the same thing in the app for real. A placement test finds your level.
+- **Practice that corrects itself:** exercises with fresh numbers every time, and what you missed comes back later.
+- **Nine guided projects with the real tools:** clean data, train, build a small language model from nothing, fine-tune, test, shrink, serve it to other programs, and finish with your own data. The app checks each step from what you really made.
+- **The same path in the headset**, with one shared place in it.
 - **"Why?" beside every view:** the ideas it rests on, each a short lesson that ends on the numbers you were looking at.
 - **Ready models from Hugging Face:** pick what you want to do (chat, translate, recognise a picture, predict from a table…) and press Use. Search, downloads you can pause, and Hugging Face's own service are on the same page.
 - **Equations in Live:** what is being calculated now, as formulas with the run's real numbers.

@@ -75,7 +75,7 @@ fn has_proba(est: &Value, depth: usize) -> bool {
     let all = |e: &Value| members(e).is_ok_and(|m| m.iter().all(|m| short(m) == "_ConstantPredictor" || has_proba(m, depth + 1)));
     match short(&e).as_str() {
         "LinearSVC" | "RidgeClassifier" | "RidgeClassifierCV" | "Perceptron" | "PassiveAggressiveClassifier" | "OneVsOneClassifier" | "OutputCodeClassifier" => false,
-        "SGDClassifier" => matches!(text(&e, "loss").as_deref(), Some("log_loss" | "log")),
+        "SGDClassifier" => matches!(text(&e, "loss").as_deref(), Some("log_loss" | "log" | "modified_huber")),
         "SVC" | "NuSVC" => !nums(&e, "_probA").is_empty() || !nums(&e, "probA_").is_empty(),
         "OneVsRestClassifier" => all(&e),
         "VotingClassifier" => text(&e, "voting").as_deref() == Some("soft"),
@@ -100,8 +100,8 @@ fn proba(g: &mut G, est: &Value, x: &str, features: usize, prefix: &str) -> Resu
     let at = peel(g, est, x, features, prefix)?;
     if short(&at.est) == "SGDClassifier" {
         let Some((d, k)) = decision(g, &at)? else { bail!("SGDClassifier without a decision") };
-        let p = g.f("Sigmoid", &[&d], "sigmoid");
-        return Ok(if k == 1 { g.two(&p, "probabilities") } else { g.normalized(&p, "probabilities") });
+        let huber = text(&at.est, "loss").as_deref() == Some("modified_huber");
+        return Ok(sgd_proba(g, &d, k, huber));
     }
     if short(&at.est) == "NearestCentroid" {
         let s = centroid_scores(g, &at.est, &at.x, at.features, &at.prefix)?;
@@ -109,6 +109,34 @@ fn proba(g: &mut G, est: &Value, x: &str, features: usize, prefix: &str) -> Resu
     }
     let o = member(g, &at.est, &at.x, at.features, &at.prefix)?;
     o.names.get(1).cloned().ok_or_else(|| Error::new(format!("{} gives no probabilities", short(&at.est))))
+}
+
+/// SGDClassifier's `predict_proba` from its decisions [n, k] (one column for two classes): a
+/// sigmoid each (log loss) or (clip(d, -1, 1) + 1) / 2 (modified Huber), one-vs-rest made to sum to
+/// one. Where no class has any probability, all have the same.
+pub(super) fn sgd_proba(g: &mut G, d: &str, k: usize, huber: bool) -> Name {
+    let p = if huber {
+        let c = {
+            let (lo, hi) = (g.num(-1.0), g.num(1.0));
+            g.f("Clip", &[d, &lo, &hi], "clipped")
+        };
+        let c = g.with("Add", &c, 1.0, "clipped");
+        g.with("Div", &c, 2.0, "share")
+    } else {
+        g.f("Sigmoid", &[d], "sigmoid")
+    };
+    if k == 1 {
+        return g.two(&p, "probabilities");
+    }
+    if !huber {
+        return g.normalized(&p, "probabilities");
+    }
+    let sum = g.reduce("ReduceSum", &p, 1, true, "sum");
+    let zero = g.num(0.0);
+    let none = g.f("Equal", &[&sum, &zero], "none");
+    let none = g.float(&none, "none");
+    let p = g.f("Add", &[&p, &none], "share");
+    g.normalized(&p, "probabilities")
 }
 
 /// `decision_function`: [n, 1] for two classes, else [n, classes]. None when it has none.
@@ -269,7 +297,7 @@ pub(super) fn pair_scores(g: &mut G, d: &str, k: usize) -> Name {
 }
 
 /// [-d, d] for two classes, the scores themselves for more.
-fn both(g: &mut G, d: Name, k: usize) -> Name {
+pub(super) fn both(g: &mut G, d: Name, k: usize) -> Name {
     if k != 2 {
         return d;
     }

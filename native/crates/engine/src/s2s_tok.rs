@@ -248,6 +248,16 @@ impl S2sTokenizer {
         (pieces, ids)
     }
 
+    /// A translation's ids as the model would write them: Marian cuts the target with a table of its own.
+    pub fn encode_target(&self, text: &str, lang: Option<&str>) -> Vec<u32> {
+        match &self.kind {
+            Kind::Marian { target, ids, .. } if self.style != LangStyle::Prefix => {
+                target.encode_pieces(text).iter().map(|p| ids.get(p).copied().unwrap_or(self.unk)).chain([self.eos]).collect()
+            }
+            _ => self.encode(text, lang).1,
+        }
+    }
+
     /// Written ids to text (special tokens left out).
     pub fn decode(&self, ids: &[u32]) -> String {
         let text = match &self.kind {

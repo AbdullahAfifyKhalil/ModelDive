@@ -1238,10 +1238,15 @@ fn stage(ui: &mut Ui, r: Rect, items: &[(String, String)], status: &str, live: b
     ui.canvas.fill_round_rect(r, 10.0, c(BG));
     let (strip, rest) = r.take_top(26.0);
     let mut x = strip.x + 12.0;
+    // The facts stop where the status begins.
+    let end = strip.right() - 24.0 - ui.text_width(status, 10.5, Font::Mono);
     for (k, v) in items {
         let kw = ui.text_width(k, 9.5, Font::Mono);
+        let vw = ui.text_width(v, 10.5, Font::Mono).min(end - x - kw - 10.0);
+        if vw < 24.0 {
+            break;
+        }
         ui.label(Rect::new(x, strip.y + 4.0, kw + 4.0, strip.h - 4.0), k, 9.5, Font::Mono, c(MUTED));
-        let vw = ui.text_width(v, 10.5, Font::Mono);
         ui.label(Rect::new(x + kw + 6.0, strip.y + 4.0, vw + 4.0, strip.h - 4.0), v, 10.5, Font::Mono, c(INK));
         x += kw + vw + 22.0;
     }

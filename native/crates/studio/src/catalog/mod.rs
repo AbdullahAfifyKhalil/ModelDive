@@ -158,7 +158,12 @@ pub fn build(views: &[ViewInfo]) -> Vec<Capability> {
                 output: view_output(&a.result),
                 long: a.long,
                 read_only: a.read_only,
-                open_world: v.name == "Datasets" || (v.name == "Upstream" && a.name == "check"),
+                // Benchmarks fetch their questions, an A/B test may ask a hosted model.
+                open_world: v.name == "Datasets"
+                    || (v.name == "Upstream" && a.name == "check")
+                    || (v.name == "Bioinformatics" && matches!(a.name, "alphafold" | "uniprot" | "pdb"))
+                    || (v.name == "Agent lab" && a.name == "ab_run")
+                    || (v.name == "Benchmark" && a.name == "start"),
                 writes,
                 // The Architecture map's examples and live watching, headset mode and Upstream need no model.
                 needs_model: !(v.name == "Headset" || v.name == "Models" || v.name == "Upstream" || (v.name == "Architecture map" && !matches!(a.name, "model" | "open_tensor" | "open_layer"))),

@@ -17,14 +17,6 @@ use crate::lang::{tr, trf};
 
 pub const SUITES: [&str; 2] = ["Generation speed", "Flow bits per dimension"];
 
-pub fn suites() -> Vec<(&'static str, String, String, bool)> {
-    use crate::lang::mark;
-    vec![
-        (mark("SPEED"), SUITES[0].into(), tr("Pictures per second from seeds 0, 1, 2… (StyleGAN2 without truncation). FID is out of scope; no quality metric is given for GANs."), true),
-        (mark("LIKELIHOOD"), SUITES[1].into(), tr("Flows: bits per dimension on MNIST test digits (datasets-server; 32 bundled digits offline), or RealNVP's negative log-likelihood on two-moons points."), true),
-    ]
-}
-
 /// MNIST test digits as 28 × 28 grey values, from the datasets-server.
 fn mnist_rows(n: usize, p: &Progress) -> Result<Vec<(Vec<u8>, i64)>, String> {
     let rows = fetch_rows("ylecun/mnist", "mnist", "test", n, p)?;

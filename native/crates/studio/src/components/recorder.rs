@@ -154,12 +154,17 @@ pub fn panel(ui: &mut Ui, ctx: &mut Ctx, r: Rect, wid: u64, rec: &Recording, st:
     // Curves up to the playhead: small multiples, each value on its own scale (a learning rate
     // of 1e-4 and a loss of 3 are both readable).
     let bar_h = 40.0;
-    let chart_r = Rect::new(inner.x, note_r.bottom() + 4.0, inner.w, (inner.bottom() - note_r.bottom() - bar_h - 34.0).max(40.0));
+    let chart_r = Rect::new(inner.x, note_r.bottom() + 4.0, inner.w, (inner.bottom() - note_r.bottom() - bar_h - 42.0).max(40.0));
     if st.focused {
         ui.canvas.stroke_round_rect(r, 10.0, 2.0, t.series.with_alpha(0.6));
     }
     if n == 0 {
         ui.label_center(chart_r, &tr("Nothing recorded yet"), 12.0, Font::Regular, t.muted);
+    } else if n == 1 {
+        // One moment is not a curve: say so and give its numbers.
+        let h = ui.paragraph(Rect::new(chart_r.x, chart_r.y + 6.0, chart_r.w, 40.0), &tr("Only one moment was recorded, so there is no curve to draw. Its values:"), 12.5, Font::Regular, t.ink2);
+        let items: Vec<(String, String)> = shown_names(rec).iter().filter_map(|k| rec.series(k).first().copied().filter(|v| v.is_finite()).map(|v| (tr_dyn(k), fmt(v)))).collect();
+        crate::components::stats::chips(ui, Rect::new(chart_r.x, chart_r.y + 14.0 + h, chart_r.w, 40.0), &items);
     } else {
         multiples(ui, chart_r, rec, at);
     }
@@ -167,7 +172,6 @@ pub fn panel(ui: &mut Ui, ctx: &mut Ctx, r: Rect, wid: u64, rec: &Recording, st:
     let bar = Rect::new(inner.x, chart_r.bottom() + 6.0, inner.w, bar_h);
     let speeds: Vec<String> = SPEEDS.iter().map(|s| format!("{s}×")).collect();
     let exports = [tr("CSV"), tr("JSON"), tr("GIF"), tr("Video")];
-    let ew: f32 = exports.iter().map(|e| ui.button_width(e) + 6.0).sum::<f32>() + ui.text_width(&tr("Export"), 11.0, Font::Regular) + 10.0;
     let tp = Transport {
         playing: st.playing,
         position: st.pos,
@@ -179,11 +183,13 @@ pub fn panel(ui: &mut Ui, ctx: &mut Ctx, r: Rect, wid: u64, rec: &Recording, st:
         segments: None,
         tip: Some(&|i| rec.frames.get(i).map(|f| format!("{} {} · {}", tr("step"), f.step, f.note)).unwrap_or_default()),
         count: format!("{} / {}", at + 1, n),
-        extra_w: ew,
+        extra_w: 0.0,
         ink: t.ink,
         accent: t.series,
     };
-    let (events, extra) = playback::transport(ui, bar, wid, &tp);
+    let (events, _) = playback::transport(ui, bar, wid, &tp);
+    // Saving has a row of its own under the playback bar.
+    let extra = Rect::new(inner.x, inner.bottom() - 28.0, inner.w, 28.0);
     for e in events {
         match e {
             Event::Start => st.seek(ctx, rec, 0.0),
@@ -235,7 +241,7 @@ pub fn panel(ui: &mut Ui, ctx: &mut Ctx, r: Rect, wid: u64, rec: &Recording, st:
         ex += w + 6.0;
     }
     if let Some(s) = &st.notice {
-        ui.label(Rect::new(inner.x, inner.bottom() - 18.0, inner.w, 18.0), s, 10.5, Font::Regular, t.muted);
+        ui.label(ui.at(extra, ex + 6.0, (extra.w - ex - 6.0).max(0.0), extra.y, extra.h), s, 11.0, Font::Regular, t.muted);
     }
 }
 

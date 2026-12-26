@@ -426,7 +426,7 @@ impl View for Mri {
             ui.label(info, e, 12.0, Font::Regular, t.critical);
         } else if !self.slices.is_empty() {
             let params: usize = self.slices.iter().flat_map(|s| &s.scans).map(|s| s.rows * s.cols).sum();
-            ui.label(info, &trf("{} slices · {} weights scanned · {}", &[&self.slices.len(), &crate::util::count(params as f64), &self.stage.stats().split(" · ").nth(2).unwrap_or("")]), 12.0, Font::Regular, t.ink2);
+            ui.label(info, &trf("{} slices, {} weights read", &[&self.slices.len(), &crate::util::count(params as f64)]), 12.0, Font::Regular, t.ink2);
         }
         y += 40.0;
         if let Some(e) = &self.error {

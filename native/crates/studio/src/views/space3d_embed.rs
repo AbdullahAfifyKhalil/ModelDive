@@ -790,7 +790,13 @@ impl View for EmbedSpace {
             }
             let other = ctx.sessions.list.iter().find_map(|m| m.engine().map(|e| (e, m.name.clone())));
             let cw = super::button_width(ui, &tr("Compare with a second model"), 160.0);
-            if crate::components::act::button_enabled(ui, "compare", ui.at(body, sx + sw + 10.0, cw, y, 28.0), &tr("Compare with a second model"), ButtonKind::Normal, !running && other.is_some()) {
+            // Offered once there is a second model, on a row of its own when this one is full.
+            let mut cx = sx + sw + 10.0;
+            if other.is_some() && cx + cw > body.w {
+                y += 34.0;
+                cx = 0.0;
+            }
+            if other.is_some() && crate::components::act::button_enabled(ui, "compare", ui.at(body, cx, cw, y, 28.0), &tr("Compare with a second model"), ButtonKind::Normal, !running) {
                 if let Some((b, name)) = other {
                     self.start_compare(engine.clone(), b, name);
                 }

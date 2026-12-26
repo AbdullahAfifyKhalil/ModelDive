@@ -295,7 +295,7 @@ impl Stage {
         let Some(sc) = self.s3.scene.clone() else { return };
         let t = ui.theme;
         let (search, crumbs, board, hints) = self.layout(r);
-        crate::components::act::text_field(ui, "scene", id("stage-find"), search, &mut self.nav.query, &tr("Find a part: layer, neuron, token, tensor, room…"));
+        crate::components::act::text_field(ui, "scene", id("stage-find"), search, &mut self.nav.query, &tr("Find a part by its name"));
         if self.nav.query != self.nav.last_query {
             self.nav.last_query = self.nav.query.clone();
             self.nav.hits = find(&sc, &self.nav.query, 8);

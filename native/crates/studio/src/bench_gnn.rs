@@ -15,16 +15,6 @@ use crate::lang::tr;
 
 pub const SUITES: [&str; 4] = ["Cora node classification", "MUTAG graph classification", "Karate club", "Graph speed"];
 
-pub fn suites() -> Vec<(&'static str, String, String, bool)> {
-    use crate::lang::mark;
-    vec![
-        (mark("NODES"), SUITES[0].into(), tr("Accuracy on Cora's standard split (Planetoid: 140 train, 500 validation, 1,000 test papers), and per topic."), true),
-        (mark("GRAPHS"), SUITES[1].into(), tr("Accuracy on all 188 MUTAG molecules and on a held-out fold (every fifth molecule)."), true),
-        (mark("NODES"), SUITES[2].into(), tr("Accuracy on the 30 Karate club members outside the 4 labelled ones."), true),
-        (mark("SPEED"), SUITES[3].into(), tr("Forward passes per second on the model's dataset, and force-layout iterations per second."), true),
-    ]
-}
-
 /// The default suite for a model: its dataset's.
 pub fn default_suite(m: &Gnn) -> &'static str {
     match m.dataset.as_deref() {

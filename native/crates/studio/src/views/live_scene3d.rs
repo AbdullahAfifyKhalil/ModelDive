@@ -135,6 +135,11 @@ pub struct Scene3d {
     pub scene: Option<Arc<Scene>>,
     /// The stage rectangle of the last draw (for `where` and tests that aim at a part).
     last_rect: Rect,
+    /// The camera must be set so that every part fills the stage (new scene, or `reset`).
+    fit: bool,
+    /// Target and distance of the last automatic fit: while the camera still has them nobody has
+    /// moved it, so a stage that changes size is fitted again.
+    fitted: Option<([f32; 3], f32)>,
     pub key: String,
     pub built: f64,
     /// Positions before the last rebuild, for morphing.
@@ -218,6 +223,8 @@ impl Default for Scene3d {
         Scene3d {
             scene: None,
             last_rect: Rect::new(0.0, 0.0, 0.0, 0.0),
+            fit: false,
+            fitted: None,
             key: String::new(),
             built: 0.0,
             prev: HashMap::new(),
@@ -423,6 +430,21 @@ impl Scene3d {
         if let Some(old) = &self.scene {
             self.prev = old.nodes.iter().map(|n| (n.id.clone(), n.p)).collect();
             self.morph = 0.0;
+            // Another text gives another scene: framed again while nobody has moved the camera.
+            let span = |s: &Scene| {
+                let (mut lo, mut hi) = ([f32::MAX; 3], [f32::MIN; 3]);
+                for n in &s.nodes {
+                    for k in 0..3 {
+                        lo[k] = lo[k].min(n.p[k]);
+                        hi[k] = hi[k].max(n.p[k]);
+                    }
+                }
+                (0..3).map(|k| hi[k] - lo[k]).fold(0.2f32, f32::max)
+            };
+            let (was, is) = (span(old), span(&s));
+            if !self.first_person && self.fitted == Some((self.target, self.dist)) && !(0.8..1.25).contains(&(is / was)) {
+                self.frame_all(&s);
+            }
         } else {
             self.frame_all(&s);
         }
@@ -445,6 +467,72 @@ impl Scene3d {
         self.target = [0, 1, 2].map(|k| (lo[k] + hi[k]) * 0.5);
         let span = (0..3).map(|k| hi[k] - lo[k]).fold(0.2f32, f32::max);
         self.dist = span * 1.5;
+        self.fit = true;
+    }
+
+    /// Bring every part inside the stage and as large as it allows, from the present angle.
+    fn fit_stage(&mut self, r: Rect) {
+        let Some(sc) = self.scene.clone() else { return };
+        if sc.nodes.is_empty() || r.w < 60.0 || r.h < 60.0 {
+            return;
+        }
+        let middle = {
+            let (mut lo, mut hi) = ([f32::MAX; 3], [f32::MIN; 3]);
+            for n in &sc.nodes {
+                for k in 0..3 {
+                    lo[k] = lo[k].min(n.p[k]);
+                    hi[k] = hi[k].max(n.p[k]);
+                }
+            }
+            [0, 1, 2].map(|k| (lo[k] + hi[k]) * 0.5)
+        };
+        // Room for names around the parts, and for the status line and token timeline below them.
+        let below: f32 = if self.timeline_bar(r).is_some() { 84.0 } else { 40.0 };
+        let (left, right) = (r.x + r.w * 0.07, r.right() - r.w * 0.07);
+        let (top, bottom) = (r.y + r.h * 0.07, r.bottom() - below.max(r.h * 0.07).min(r.h * 0.3));
+        // The best framing met on the way is the one kept: a deep scene can swing past it.
+        let mut best: Option<(f32, [f32; 3], f32)> = None;
+        for _ in 0..60 {
+            let cam = self.camera(r);
+            let (mut x0, mut x1, mut y0, mut y1) = (f32::MAX, f32::MIN, f32::MAX, f32::MIN);
+            let mut behind = false;
+            for n in &sc.nodes {
+                // A box counts with all its corners.
+                let h = n.box_size.unwrap_or([0.0; 3]);
+                for corner in 0..if n.box_size.is_some() { 8 } else { 1 } {
+                    let s = [0, 1, 2].map(|k| if corner >> k & 1 == 1 { 1.0f32 } else { -1.0 });
+                    match cam.at([n.p[0] + s[0] * h[0], n.p[1] + s[1] * h[1], n.p[2] + s[2] * h[2]]) {
+                        Some((x, y, _)) => {
+                            x0 = x0.min(x);
+                            x1 = x1.max(x);
+                            y0 = y0.min(y);
+                            y1 = y1.max(y);
+                        }
+                        None => behind = true,
+                    }
+                }
+            }
+            if behind || x0 > x1 {
+                self.dist = (self.dist * 1.6).min(50.0);
+                self.target = middle;
+                continue;
+            }
+            let out = (left - x0).max(x1 - right).max(top - y0).max(y1 - bottom).max(0.0) / r.w.max(1.0);
+            let size = ((x1 - x0) / (right - left).max(1.0)).max((y1 - y0) / (bottom - top).max(1.0));
+            let score = out * 4.0 + (1.0 - size).max(0.0);
+            if best.is_none_or(|b| score < b.0) {
+                best = Some((score, self.target, self.dist));
+            }
+            // Put the middle of what is seen in the middle of the room there is.
+            let (dx, dy) = ((x0 + x1 - left - right) * 0.5 / cam.focal, (y0 + y1 - top - bottom) * 0.5 / cam.focal);
+            self.target = [0, 1, 2].map(|k| self.target[k] + (cam.right[k] * dx - cam.up[k] * dy) * self.dist * 0.7);
+            let k = ((x1 - x0) / (right - left).max(1.0)).max((y1 - y0) / (bottom - top).max(1.0));
+            self.dist = (self.dist * k.clamp(0.4, 2.5).sqrt()).clamp(0.3, 50.0);
+        }
+        if let Some((_, target, dist)) = best {
+            (self.target, self.dist) = (target, dist);
+        }
+        self.fitted = Some((self.target, self.dist));
     }
 
     fn push(&mut self) {
@@ -578,9 +666,11 @@ impl Scene3d {
                 }
                 if let Some(v) = f("dist") {
                     self.dist = v.clamp(0.05, 50.0);
+                    self.fit = false;
                 }
                 if let Some(n) = ids.first().and_then(|i| self.node(i)) {
                     self.target = n.p;
+                    self.fit = false;
                 }
                 Ok("orbit".into())
             }
@@ -1063,7 +1153,12 @@ impl Scene3d {
     /// Draw the scene in `r`. `controls` are overlay rects the pointer does not steer through.
     pub fn draw(&mut self, ui: &mut Ui, r: Rect, controls: &[Rect], dt: f32) {
         let t0 = Instant::now();
+        let resized = (self.last_rect.w - r.w).abs() > 1.0 || (self.last_rect.h - r.h).abs() > 1.0;
         self.last_rect = r;
+        if !self.first_person && (self.fit || (resized && self.fitted == Some((self.target, self.dist)))) {
+            self.fit_stage(r);
+            self.fit = false;
+        }
         let th = ui.theme;
         let (page, ink, muted) = (th.page, th.ink, th.muted);
         let Some(sc) = self.scene.clone() else {
@@ -1169,6 +1264,9 @@ impl Scene3d {
             }
             if let Some((x, y, z)) = cam.at(pos[i]) {
                 if r.inset(-40.0).contains(x, y) {
+                    // A floor seen from above lies behind everything that stands on it.
+                    let floor = n.box_size.is_some_and(|h| h[1] < 0.1 * h[0].min(h[2]) && h[0] * h[2] > 0.01) && cam.eye[1] > pos[i][1];
+                    let z = if floor { n.box_size.map_or(z, |h| z + (h[0] * h[0] + h[2] * h[2]).sqrt()) } else { z };
                     order.push((z, i, x, y));
                 }
             }
@@ -1310,18 +1408,27 @@ impl Scene3d {
                 }
             }
         }
-        // Status line: mode, counts, measured frame and latency; keyboard hint.
-        let mode = if self.first_person { tr("inside (first person)") } else { tr("orbit") };
+        // Status line: how many parts, and how to move. Only what fits beside the "Labels" button.
         // Each piece is drawn as its own run so a right-to-left language keeps the reading order
         // (Arabic words with Latin "WASD", numbers and "ms" in one string reorder badly).
-        let parts = [mode, trf("{} parts", &[&self.drawn]), format!("{:.1} ms", self.frames.last().copied().unwrap_or(0.0)), tr("WASD walk · F inside · drag to turn · click to inspect · U/R undo/redo")];
-        let (y, rtl) = (r.bottom() - 38.0, ui.state.rtl || crate::lang::rtl());
+        let count = trf("{} parts", &[&self.drawn]);
+        let parts = if self.first_person {
+            [count, tr("drag to look around"), tr("W A S D to walk"), tr("F to go back outside")]
+        } else {
+            [count, tr("drag to turn"), tr("scroll to come closer"), tr("click a part to read it")]
+        };
+        let (y, rtl) = (r.bottom() - 24.0, ui.state.rtl || crate::lang::rtl());
+        let mut room = r.w - 150.0;
         let mut x = if rtl { r.right() - 10.0 } else { r.x + 10.0 };
         for (k, p) in parts.iter().enumerate() {
-            let p = if k + 1 < parts.len() { format!("{p}  ·") } else { p.clone() };
-            let w = ui.text_width(&p, 10.0, Font::Mono) + 2.0;
+            let p = if k > 0 { format!("·  {p}") } else { p.clone() };
+            let w = ui.text_width(&p, 11.0, Font::Regular).ceil() + 4.0;
+            room -= w + 6.0;
+            if room < 0.0 {
+                break;
+            }
             let b = if rtl { Rect::new(x - w, y, w, 16.0) } else { Rect::new(x, y, w, 16.0) };
-            ui.label(b, &p, 10.0, Font::Mono, muted);
+            ui.label(b, &p, 11.0, Font::Regular, muted);
             x += if rtl { -(w + 6.0) } else { w + 6.0 };
         }
         // Accessibility: selected and pinned parts are Tab stops; activating one selects it.

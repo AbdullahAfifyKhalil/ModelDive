@@ -165,8 +165,37 @@ pub fn load_data(spec: &str) -> Result<Graph, String> {
     modeldive_engine::gnn_data::from_edge_list(p, feats.is_file().then_some(feats.as_path()), false).map_err(|e| e.to_string())
 }
 
+/// A graph for a model of any width, when none of the real datasets fits it.
+pub const EXAMPLE: &str = "example";
+
+/// The karate club's friendships with as many plain numbers per member as `model` reads. Its
+/// labels are left out: they are not what this model was trained to say.
+fn example_graph(model: &Gnn) -> Result<Graph, String> {
+    let mut g = modeldive_engine::gnn_data::bundled("karate").map_err(|e| e.to_string())?;
+    let f = model.in_features.max(1);
+    g.f = f;
+    g.x = vec![0.0; g.n * f];
+    for i in 0..g.n {
+        g.x[i * f + i % f] = 1.0;
+    }
+    g.edge_f = model.edge_features;
+    g.edge_attr = vec![0.0; g.src.len() * g.edge_f];
+    if g.edge_f > 0 {
+        for e in g.edge_attr.chunks_mut(g.edge_f) {
+            e[0] = 1.0;
+        }
+    }
+    g.y = vec![-1; g.n];
+    g.classes.clear();
+    g.train.clear();
+    g.val.clear();
+    g.test.clear();
+    g.title = tr("Example graph");
+    Ok(g)
+}
+
 pub fn measure(model: &Arc<Gnn>, spec: &str) -> Result<GraphRun, String> {
-    let mut g = load_data(spec)?;
+    let mut g = if spec == EXAMPLE { example_graph(model)? } else { load_data(spec)? };
     if g.f != model.in_features && model.in_features > 0 {
         return Err(trf("This graph has {} node features; the model expects {}.", &[&g.f, &model.in_features]));
     }

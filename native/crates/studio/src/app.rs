@@ -3,7 +3,7 @@
 use std::path::PathBuf;
 
 use modeldive_ui::canvas::Rect;
-use modeldive_ui::{Font, Ui};
+use modeldive_ui::{Font, NoticeKind, Ui};
 
 use crate::{
     assistant, catalog, components, icon, jobs, lang, notes, open, open_kaggle, open_remote, recordings, settings, shell, views, workspace,
@@ -104,6 +104,7 @@ impl modeldive_ui::App for Studio {
             jobs::set_need(views::hardware::job_need(m), &m.name());
         }
         if ui.input.dialog_cancelled {
+            components::results::cancelled();
             if self.port.wants_path() {
                 self.port.cancel_path();
             } else {
@@ -132,6 +133,8 @@ impl modeldive_ui::App for Studio {
                     self.apply_port_action(act);
                 }
             } else if drop_modal_blocked {
+                continue;
+            } else if path.strip_prefix("save:").is_some_and(|p| components::results::saved(&mut self.ctx, p)) {
                 continue;
             } else if let Some(p) = path.strip_prefix("save:") {
                 let comp_wants = split_companion.is_some_and(|ci| self.views.get(ci).is_some_and(|v| v.wants_path()));
@@ -445,7 +448,12 @@ impl modeldive_ui::App for Studio {
                     ui.canvas.push_clip(view_r);
                 }
                 let recurrent = self.ctx.model.as_ref().is_some_and(|m| modeldive_engine::family::recurrent(m.family.family.id));
-                let (after_guide, guide_action) = components::learn::draw_banner(ui, &self.ctx.settings, view_r, name, recurrent);
+                let under = views::course::projects::strip(ui, &mut self.ctx, view_r, name);
+                let (after_guide, guide_action) = if under.y > view_r.y {
+                    (under, components::learn::BannerAction::None)
+                } else {
+                    components::learn::draw_banner(ui, &self.ctx.settings, under, name, recurrent)
+                };
                 let full = after_guide;
                 let pane_content = if components::recorder::INLINE.contains(&name) {
                     let (rep, open) = self.rec_inline.entry(name).or_default();
@@ -724,6 +732,7 @@ impl modeldive_ui::App for Studio {
             self.ctx.open_in("Tutorial", workspace::Target::new().term(term));
         }
         components::why::follow(&self.ctx);
+        components::results::follow(self, ui);
         self.idea.poll();
         views::course::follow(&mut self.ctx);
         if let Some(target) = self.ctx.go.take() {
@@ -850,28 +859,7 @@ impl modeldive_ui::App for Studio {
         if let Some((msg, since)) = self.ctx.notice.clone() {
             let since = if since == 0.0 { ui.input.time } else { since };
             self.ctx.notice = Some((msg.clone(), since));
-            let max_tw = (w - 120.0).max(160.0);
-            let single_w = ui.text_width(&msg, 13.0, Font::Regular);
-            let tw = single_w.min(max_tw);
-            let wrapped_h = if single_w > max_tw {
-                ui.paragraph_height(tw, &msg, 13.0, Font::Regular).min(66.0)
-            } else {
-                18.0
-            };
-            let th = (wrapped_h + 22.0).max(40.0);
-            let r = Rect::new((w - tw - 40.0) / 2.0, (h - 24.0 - th).max(60.0), tw + 40.0, th);
-            let (fill, ink) = t.notice(self.ctx.notice_kind_of(&msg));
-            ui.canvas.fill_round_rect(r, 10.0, fill);
-            if single_w > max_tw {
-                ui.canvas.push_clip(r.inset(8.0));
-                ui.paragraph(Rect::new(r.x + 20.0, r.y + 11.0, tw, th - 16.0), &msg, 13.0, Font::Regular, ink);
-                ui.canvas.pop_clip();
-                if ui.hover(r) {
-                    ui.tooltip(r, msg.clone());
-                }
-            } else {
-                ui.label_center(r, &msg, 13.0, Font::Regular, ink);
-            }
+            let r = notice(ui, self.ctx.notice_kind_of(&msg), &msg, w, h);
             if ui.input.time - since > 6.0 || ui.clicked(r) {
                 self.ctx.notice = None;
                 self.ctx.notice_kind = None;
@@ -880,6 +868,69 @@ impl modeldive_ui::App for Studio {
             }
         }
     }
+}
+
+/// A short message that goes away by itself. Good news and plain facts take the start of the bar
+/// along the bottom, so they cover nothing; what went wrong gets a card in the corner above it.
+fn notice(ui: &mut Ui, kind: NoticeKind, msg: &str, w: f32, h: f32) -> Rect {
+    let t = ui.theme.clone();
+    let col = match kind {
+        NoticeKind::Success => t.good,
+        NoticeKind::Info => t.series_strong,
+        NoticeKind::Warning => t.warning,
+        NoticeKind::Error => t.critical,
+    };
+    let quiet = matches!(kind, NoticeKind::Success | NoticeKind::Info);
+    let mark = |ui: &mut Ui, c: Rect| {
+        let (x, y) = (c.x + c.w / 2.0, c.y + c.h / 2.0);
+        ui.canvas.fill_circle(x, y, 7.5, col.with_alpha(0.2));
+        match kind {
+            NoticeKind::Success => {
+                ui.canvas.line(x - 3.4, y + 0.2, x - 1.0, y + 2.8, 1.6, col);
+                ui.canvas.line(x - 1.0, y + 2.8, x + 3.6, y - 2.6, 1.6, col);
+            }
+            NoticeKind::Info => {
+                ui.canvas.fill_circle(x, y - 3.2, 1.0, col);
+                ui.canvas.line(x, y - 0.8, x, y + 3.6, 1.6, col);
+            }
+            _ => {
+                ui.canvas.line(x, y - 3.8, x, y + 0.8, 1.6, col);
+                ui.canvas.fill_circle(x, y + 3.4, 1.0, col);
+            }
+        }
+    };
+    let bar = Rect::new(0.0, h - 26.0, w, 26.0);
+    if quiet {
+        let room = (w * 0.62).max(w.min(300.0));
+        let tw = ui.text_width(msg, 11.5, Font::Medium);
+        let r = ui.at(bar, 0.0, room, bar.y + 1.0, 25.0);
+        ui.canvas.fill_rect(r, t.page);
+        let icon = ui.at(bar, 12.0, 16.0, bar.y + 5.0, 16.0);
+        mark(ui, icon);
+        ui.label(ui.at(bar, 34.0, room - 44.0, bar.y, 26.0), msg, 11.5, Font::Medium, t.ink);
+        if tw > room - 44.0 {
+            ui.tooltip(r, msg.to_string());
+        }
+        return r;
+    }
+    let tw = ui.text_width(msg, 12.5, Font::Regular).clamp(120.0, (w - 90.0).clamp(120.0, 420.0));
+    let full = ui.paragraph_height(tw, msg, 12.5, Font::Regular);
+    let th = full.min(120.0);
+    let whole = Rect::new(0.0, 0.0, w, h);
+    let cw = tw + 54.0;
+    let r = ui.at(whole, w - cw - 14.0, cw, h - 26.0 - 12.0 - th - 22.0, th + 22.0);
+    ui.canvas.fill_round_rect(r, 11.0, t.surface);
+    ui.canvas.stroke_round_rect(r, 11.0, 1.0, col.with_alpha(0.55));
+    let icon = ui.at(r, 14.0, 16.0, r.y + 12.0, 16.0);
+    mark(ui, icon);
+    let body = ui.at(r, 40.0, tw + 2.0, r.y + 11.0, th);
+    ui.canvas.push_clip(body);
+    ui.paragraph(body, msg, 12.5, Font::Regular, t.ink);
+    ui.canvas.pop_clip();
+    if full > th {
+        ui.tooltip(r, msg.to_string());
+    }
+    r
 }
 
 impl Studio {

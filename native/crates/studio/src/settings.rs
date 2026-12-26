@@ -322,6 +322,7 @@ impl WorkspaceModule {
                     | "Logit lens"
                     | "3-D world"
                     | "Attribution"
+                    | "What it relies on"
                     | "Heads"
                     | "Model MRI"
                     | "Health"
@@ -744,6 +745,11 @@ pub struct Settings {
     pub completed_lessons: Vec<String>,
     /// Where the beginner's course was left (`lesson:step`), and whether it speaks.
     pub course_at: String,
+    /// What the practice page remembers: `exercise:right in a row:day it comes back`.
+    pub practice: Vec<String>,
+    /// The guided projects: `project:step reached:when it began (ms)`, and the one that is on.
+    pub projects: Vec<String>,
+    pub project_on: String,
     pub course_voice: bool,
     /// User-selected workspace toolkits shown in Simple mode & Welcome (empty = all 5 modules).
     pub workspace_modules: Vec<WorkspaceModule>,
@@ -807,6 +813,9 @@ impl Default for Settings {
             hover_explanations: true,
             completed_lessons: Vec::new(),
             course_at: String::new(),
+            practice: Vec::new(),
+            projects: Vec::new(),
+            project_on: String::new(),
             course_voice: true,
             workspace_modules: Vec::new(),
             start_view: String::new(),
@@ -970,6 +979,12 @@ pub fn migrate(j: Json) -> Json {
     j
 }
 
+/// The practice memory as saved; lines that are not `name:number:number` are left out.
+fn practice_lines(j: &Json, key: &str) -> Vec<String> {
+    let fits = |l: &&str| l.len() <= 80 && l.split(':').count() == 3 && l.split(':').skip(1).all(|n| n.parse::<u64>().is_ok());
+    j.get(key).and_then(Json::as_array).unwrap_or(&[]).iter().filter_map(Json::as_str).filter(fits).take(2000).map(String::from).collect()
+}
+
 impl Settings {
     /// Zero-allocation placeholder used temporarily while moving `Settings` out of `Ctx` during
     /// assistant draw so we never clone `Settings` + `Vec<Provider>` at 120 Hz.
@@ -1018,6 +1033,9 @@ impl Settings {
             hover_explanations: true,
             completed_lessons: Vec::new(),
             course_at: String::new(),
+            practice: Vec::new(),
+            projects: Vec::new(),
+            project_on: String::new(),
             course_voice: true,
             workspace_modules: Vec::new(),
             start_view: String::new(),
@@ -1310,6 +1328,9 @@ impl Settings {
         };
         s.learning_hints = get_bool("learning_hints", matches!(s.experience, Experience::Beginner | Experience::Learner));
         s.hover_explanations = get_bool("hover_explanations", true);
+        s.practice = practice_lines(&j, "practice");
+        s.projects = practice_lines(&j, "projects");
+        s.project_on = j.get("project_on").and_then(Json::as_str).unwrap_or("").to_string();
         s.course_at = j.get("course_at").and_then(Json::as_str).unwrap_or("").chars().take(60).collect();
         s.course_voice = get_bool("course_voice", true);
         s.completed_lessons = j
@@ -1320,7 +1341,7 @@ impl Settings {
             .filter_map(Json::as_str)
             .filter(|id| !id.is_empty() && id.len() <= 48 && id.chars().all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-'))
             .map(str::to_string)
-            .take(200)
+            .take(1000)
             .collect();
         if let Some(arr) = j.get("favorites").and_then(Json::as_array) {
             s.favorites = arr
@@ -1451,13 +1472,16 @@ impl Settings {
         if let Some(at) = j.get("course_at").and_then(Json::as_str) {
             self.course_at = at.chars().take(60).collect();
         }
+        if j.get("practice").is_some() {
+            self.practice = practice_lines(&j, "practice");
+        }
         if let Some(arr) = j.get("completed_lessons").and_then(Json::as_array) {
             self.completed_lessons = arr
                 .iter()
                 .filter_map(Json::as_str)
                 .filter(|id| !id.is_empty() && id.len() <= 48 && id.chars().all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-'))
                 .map(str::to_string)
-                .take(200)
+                .take(1000)
                 .collect();
         }
         if let Some(arr) = j.get("favorites").and_then(Json::as_array) {
@@ -1578,6 +1602,9 @@ impl Settings {
         j.insert("hover_explanations", self.hover_explanations);
         j.insert("completed_lessons", self.completed_lessons.clone());
         j.insert("course_at", self.course_at.clone());
+        j.insert("practice", self.practice.clone());
+        j.insert("projects", self.projects.clone());
+        j.insert("project_on", self.project_on.as_str());
         j.insert("course_voice", self.course_voice);
         let mod_codes: Vec<String> = self.workspace_modules.iter().map(|m| m.code().to_string()).collect();
         j.insert("workspace_modules", mod_codes);

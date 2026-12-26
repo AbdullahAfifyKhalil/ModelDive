@@ -177,6 +177,10 @@ impl<'a, 'b> Stage<'a, 'b> {
     pub fn left(&mut self, x: f32, y: f32, w: f32, s: &str, size: f32, col: Color) {
         self.text(x + w / 2.0, y, w, s, size, col, Font::Medium, 0.0);
     }
+    /// A line of code from the left edge `x`: it reads left to right in every language.
+    pub fn code(&mut self, x: f32, y: f32, w: f32, s: &str, size: f32, col: Color) {
+        self.text(x + w / 2.0, y, w, s, size, col, Font::Mono, 0.0);
+    }
     pub fn mono(&mut self, x: f32, y: f32, w: f32, s: &str, size: f32, col: Color) {
         self.text(x, y, w, s, size, col, Font::Mono, 0.5);
     }
@@ -188,7 +192,10 @@ impl<'a, 'b> Stage<'a, 'b> {
         let room = w * self.k;
         let mut px = self.px(size);
         let mut tw = self.ui.text_width(s, px, font) * self.stretch;
-        while tw > room && px > (size * self.k * 0.8).max(8.5) {
+        // A line of code never breaks in two: it gets smaller instead.
+        let code = matches!(font, Font::Mono) && align == 0.0;
+        let least = if code { 7.0 } else { (size * self.k * 0.8).max(8.5) };
+        while tw > room && px > least {
             px -= 0.5;
             tw = self.ui.text_width(s, px, font) * self.stretch;
         }

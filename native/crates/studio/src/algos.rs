@@ -80,7 +80,7 @@ pub fn import_catalog(path: &std::path::Path) -> Result<String, String> {
     let dir = user_dir();
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     let name = path.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_else(|| "imported".into());
-    std::fs::write(dir.join(format!("{name}.algocat")), text).map_err(|e| e.to_string())?;
+    modeldive_core::map::atomic_write(&dir.join(format!("{name}.algocat")), text.as_bytes()).map_err(|e| e.to_string())?;
     let c = reload_catalog();
     Ok(format!("{} entries imported ({} skipped lines); {} catalogued in all", probe.len(), probe.errors.len(), c.len()))
 }
@@ -281,20 +281,41 @@ pub fn add_user(entry: &Json) -> Result<String, String> {
     let parsed = algo::dsl::entries_from_json(&text, "check")?;
     let x = parsed.first().ok_or("no algorithm in the JSON")?;
     algo::dsl::check_example(x)?;
-    let dir = user_dir();
-    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
-    let path = dir.join("user.json");
-    let mut all: Vec<Json> = std::fs::read_to_string(&path).ok().and_then(|t| Json::parse(&t).ok()).and_then(|j| j.get("algorithms").and_then(Json::as_array).map(|a| a.to_vec())).unwrap_or_default();
-    all.retain(|j| j.get("id").and_then(Json::as_str) != Some(x.id.as_str()));
-    all.push(entry.clone());
-    std::fs::write(&path, obj! { "algorithms" => Json::Array(all) }.to_pretty()).map_err(|e| e.to_string())?;
+    put_user(&user_dir().join("user.json"), &x.id, entry)?;
     reload();
     Ok(x.id.clone())
+}
+
+/// Put one entry into the user's file. A damaged file is copied aside first, or nothing is saved.
+fn put_user(path: &std::path::Path, id: &str, entry: &Json) -> Result<(), String> {
+    let list = |j: &Json| j.get("algorithms").and_then(Json::as_array).map(|a| a.to_vec());
+    let mut all: Vec<Json> = crate::util::read_or_keep(path, |j| list(j).is_some())?.as_ref().and_then(list).unwrap_or_default();
+    all.retain(|j| j.get("id").and_then(Json::as_str) != Some(id));
+    all.push(entry.clone());
+    modeldive_core::map::atomic_write(path, obj! { "algorithms" => Json::Array(all) }.to_pretty().as_bytes()).map_err(|e| e.to_string())
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_damaged_user_file_is_kept() {
+        let dir = std::env::temp_dir().join(format!("modeldive-algos-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let p = dir.join("user.json");
+        put_user(&p, "a", &obj! { "id" => "a" }).unwrap();
+        put_user(&p, "b", &obj! { "id" => "b" }).unwrap();
+        let count = || Json::parse(&std::fs::read_to_string(&p).unwrap()).unwrap().get("algorithms").and_then(Json::as_array).unwrap().len();
+        assert_eq!(count(), 2);
+        let cut = r#"{"algorithms":[{"id":"a"},"#;
+        std::fs::write(&p, cut).unwrap();
+        put_user(&p, "c", &obj! { "id" => "c" }).unwrap();
+        assert_eq!(count(), 1);
+        let bad: Vec<_> = std::fs::read_dir(&dir).unwrap().flatten().filter(|e| e.file_name().to_string_lossy().starts_with("user.json.bad-")).collect();
+        assert_eq!((bad.len(), std::fs::read_to_string(bad[0].path()).unwrap().as_str()), (1, cut));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 
     #[test]
     fn typed_inputs_parse() {

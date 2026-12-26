@@ -616,7 +616,11 @@ impl Encoder {
 
     /// Run the encoder over one text (or a pair). `keep` keeps every layer's states and attention.
     pub fn forward(&self, text: &str, pair: Option<&str>, keep: bool) -> Result<Pass> {
-        let started = std::time::Instant::now();
+        self.forward_encoding(self.encoding(text, pair)?, keep)
+    }
+
+    /// The tokens the model reads for a text (or a pair), cut to its length.
+    pub fn encoding(&self, text: &str, pair: Option<&str>) -> Result<crate::enc_tok::Encoding> {
         let mut encoding = self.tokenizer.encode(text, pair);
         if encoding.ids.is_empty() || self.max_positions == 0 {
             bail!("Nothing to read: the text gave no tokens");
@@ -635,7 +639,16 @@ impl Encoder {
                 encoding.types[keep - 1] = ty;
             }
         }
+        Ok(encoding)
+    }
+
+    /// `forward` over tokens that are ready made (some of them masked or taken out).
+    pub fn forward_encoding(&self, encoding: crate::enc_tok::Encoding, keep: bool) -> Result<Pass> {
+        let started = std::time::Instant::now();
         let n = encoding.ids.len();
+        if n == 0 {
+            bail!("Nothing to read: the text gave no tokens");
+        }
         let e = self.word.cols;
         let mut x = vec![0f32; n * e];
         let mut row = vec![0f32; e];
@@ -695,8 +708,11 @@ impl Encoder {
             PosBias::Buckets { table, buckets, max_distance } => Some(bucket_bias(table, self.heads, n, *buckets, *max_distance)),
             _ => None,
         };
-        for &li in layer_of {
+        for (at, &li) in layer_of.iter().enumerate() {
             crate::stop::check()?;
+            if crate::rely::skipped(at) {
+                continue;
+            }
             let l = &layers[li];
             let (q, k, v) = (l.q.forward(&h, n), l.k.forward(&h, n), l.v.forward(&h, n));
             let own = match pos {

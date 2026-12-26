@@ -474,7 +474,7 @@ impl View for Speak {
             let k = sp.ids.len();
             let s = a.w.min(a.h);
             ui.canvas.draw_image(&heat(m, c(PINK), 0.6), k, k, Rect::new(a.x, a.y, s, s), false);
-            ui.label(Rect::new(a.x + s + 8.0, a.y, a.w - s - 8.0, 30.0), &tr("rows: each character; columns: the characters it reads"), 9.5, Font::Mono, c(MUTED));
+            ui.paragraph(Rect::new(a.x + s + 8.0, a.y, a.w - s - 8.0, 60.0), &tr("rows: each character; columns: the characters it reads"), 9.5, Font::Mono, c(MUTED));
         }
         if let Some(f) = &self.saved {
             ui.label(Rect::new(a.x + a.w.min(a.h) + 8.0, a.bottom() - 16.0, a.w, 16.0), &trf("saved {}", &[f]), 9.5, Font::Mono, c(MUTED));

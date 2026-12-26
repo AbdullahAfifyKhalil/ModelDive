@@ -6,7 +6,7 @@
 use std::io::Write;
 use std::net::TcpStream;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
-use std::sync::Mutex;
+
 use std::time::Duration;
 
 use modeldive_core::{obj, Json};
@@ -124,10 +124,36 @@ fn check_supported_params(j: &Json) -> Result<(), ApiErr> {
             return Err(ApiErr::bad_param("'tools' must be an array of tool definitions", "tools", Some("invalid_type")));
         }
     }
+    match j.get("tool_choice") {
+        None | Some(Json::Null) => {}
+        Some(v) if matches!(v.as_str(), Some("none" | "auto" | "required")) => {}
+        Some(v) => {
+            let named = v.at(&["function", "name"]).and_then(Json::as_str);
+            let known = j.get("tools").and_then(Json::as_array).is_some_and(|a| a.iter().any(|t| t.at(&["function", "name"]).and_then(Json::as_str) == named));
+            if named.is_none() || !known {
+                return Err(ApiErr::bad_param("'tool_choice' must be \"none\", \"auto\", \"required\" or one of the tools given", "tool_choice", None));
+            }
+        }
+    }
     if j.get("functions").is_some_and(|v| !matches!(v, Json::Null) && !matches!(v, Json::Array(a) if a.is_empty())) {
         return Err(ApiErr::bad_param("legacy 'functions' is not supported; pass OpenAI 'tools' instead", "functions", Some("unsupported_parameter")));
     }
     Ok(())
+}
+
+/// The tools offered to the model for this request, and whether it must call one of them:
+/// `tool_choice` "none" offers nothing, a named function offers only that one.
+fn offered_tools(j: &Json) -> (Vec<Json>, bool) {
+    let all = j.get("tools").and_then(Json::as_array).map(<[Json]>::to_vec).unwrap_or_default();
+    match j.get("tool_choice") {
+        Some(v) if v.as_str() == Some("none") => (Vec::new(), false),
+        Some(v) if v.as_str() == Some("required") => (all, true),
+        Some(v) => match v.at(&["function", "name"]).and_then(Json::as_str) {
+            Some(name) => (all.into_iter().filter(|t| t.at(&["function", "name"]).and_then(Json::as_str) == Some(name)).collect(), true),
+            None => (all, false),
+        },
+        None => (all, false),
+    }
 }
 
 /// Format OpenAI `tools` definitions into a concise system prompt block instructing the model to
@@ -136,7 +162,7 @@ fn format_tools_prompt(tools: &[Json]) -> Option<String> {
     if tools.is_empty() {
         return None;
     }
-    let mut s = String::from("You may call tools by replying with <tool_call>{\"name\":\"<tool>\",\"arguments\":{...}}</tool_call>.\nAvailable tools:\n");
+    let mut s = String::from("You may call tools by replying with <tool_call>{\"name\":\"<tool>\",\"arguments\":{...}}</tool_call>. Their results come back inside <tool_response></tool_response>.\nAvailable tools:\n");
     for t in tools {
         let f = t.get("function").unwrap_or(t);
         let Some(name) = f.get("name").and_then(Json::as_str) else { continue };
@@ -199,7 +225,7 @@ fn extract_tool_calls(text: &str) -> Vec<Json> {
 }
 
 /// Compute L2-normalized mean-pooled final-layer hidden-state embeddings for `POST /v1/embeddings`.
-fn serve_embeddings(stream: &mut TcpStream, engine: &Engine, name: &str, body: &str, busy: &Mutex<()>, cors: &[(&str, String)]) -> (u16, usize) {
+fn serve_embeddings(stream: &mut TcpStream, engine: &Engine, name: &str, body: &str, busy: &super::turns::Turns, stop: &AtomicBool, cors: &[(&str, String)]) -> (u16, usize) {
     let Ok(j) = Json::parse(body) else {
         error(stream, 400, "The body is not valid JSON.", cors);
         return (400, 0);
@@ -216,10 +242,10 @@ fn serve_embeddings(stream: &mut TcpStream, engine: &Engine, name: &str, body: &
         error_typed(stream, 400, "'input' must contain between 1 and 64 strings", "invalid_request_error", Some("input"), None, cors);
         return (400, 0);
     }
-    let Ok(_guard) = busy.try_lock() else {
+    let Some(_guard) = busy.wait(stop) else {
         let mut h = cors.to_vec();
         h.push(("Retry-After", "2".into()));
-        error_typed(stream, 429, "Another inference request is running; retry shortly.", "rate_limit_error", None, Some("server_busy"), &h);
+        error_typed(stream, 429, "Too many requests are waiting; retry shortly.", "rate_limit_error", None, Some("server_busy"), &h);
         return (429, 0);
     };
     let mut data = Vec::with_capacity(inputs.len());
@@ -287,7 +313,7 @@ fn opt_finite(j: &Json, key: &'static str, lo: f64, hi: f64) -> Result<Option<f6
 }
 
 /// Answer an OpenAI-compatible request with the open model's engine.
-pub fn handle(stream: &mut TcpStream, req: &super::http::Request, engine: &Engine, name: &str, busy: &Mutex<()>, stop: &AtomicBool, cors: &[(&str, String)]) -> LogLine {
+pub fn handle(stream: &mut TcpStream, req: &super::http::Request, engine: &Engine, name: &str, busy: &super::turns::Turns, stop: &AtomicBool, cors: &[(&str, String)]) -> LogLine {
     let started = std::time::Instant::now();
     let route = format!("{} {}", req.method, req.path);
     let mut line = LogLine { when: crate::bench::now_string(), route: route.clone(), status: 200, prompt_tokens: 0, tokens: 0, seconds: 0.0 };
@@ -320,7 +346,7 @@ pub fn handle(stream: &mut TcpStream, req: &super::http::Request, engine: &Engin
             }
         },
         ("POST", "/v1/embeddings") | ("POST", "/embeddings") => {
-            let (st, pt) = serve_embeddings(stream, engine, name, &body, busy, cors);
+            let (st, pt) = serve_embeddings(stream, engine, name, &body, busy, stop, cors);
             line.status = st;
             line.prompt_tokens = pt;
         }
@@ -332,10 +358,10 @@ pub fn handle(stream: &mut TcpStream, req: &super::http::Request, engine: &Engin
                 line.seconds = started.elapsed().as_secs_f64();
                 return line;
             };
-            let Ok(_guard) = busy.try_lock() else {
+            let Some(_guard) = busy.wait(stop) else {
                 let mut h = cors.to_vec();
                 h.push(("Retry-After", "2".into()));
-                error_typed(stream, 429, "Another generation is already running; retry shortly.", "rate_limit_error", None, Some("server_busy"), &h);
+                error_typed(stream, 429, "Too many requests are waiting; retry shortly.", "rate_limit_error", None, Some("server_busy"), &h);
                 line.status = 429;
                 line.seconds = started.elapsed().as_secs_f64();
                 return line;
@@ -369,239 +395,530 @@ pub fn handle(stream: &mut TcpStream, req: &super::http::Request, engine: &Engin
     line
 }
 
+/// One prompt to go on from: its tokens, and its text (what `echo` gives back).
+struct Prompt {
+    ids: Vec<u32>,
+    text: String,
+}
+
+/// The `prompt` of /v1/completions: a string, a list of strings, a list of token ids, or a list of
+/// such lists; one choice (or `n`) each. Anything else is refused, never read as something near it.
+fn prompts_of(tok: &modeldive_engine::tokenizer::Tokenizer, vocab: usize, j: &Json) -> Result<Vec<Prompt>, ApiErr> {
+    let bad = |m: String| ApiErr::bad_param(m, "prompt", Some("invalid_value"));
+    let of_text = |s: &str| Prompt { ids: tok.with_start(tok.encode(s)), text: s.to_string() };
+    let of_ids = |a: &[Json]| -> Result<Prompt, ApiErr> {
+        let ids = a
+            .iter()
+            .map(|v| match v.as_i64() {
+                Some(i) if i >= 0 && (i as u64) < vocab as u64 => Ok(i as u32),
+                _ => Err(bad(format!("prompt holds {}, which is not a token id below {vocab}", v.to_compact()))),
+            })
+            .collect::<Result<Vec<u32>, _>>()?;
+        let text = tok.decode(&ids, false);
+        Ok(Prompt { ids, text })
+    };
+    let out = match j.get("prompt") {
+        None | Some(Json::Null) => return Err(ApiErr::bad_param("prompt is missing", "prompt", None)),
+        Some(Json::Str(s)) => vec![of_text(s)],
+        Some(Json::Array(a)) if a.len() > MAX_PROMPTS && !matches!(a[0], Json::Int(_) | Json::Float(_)) => return Err(bad(format!("prompt may hold at most {MAX_PROMPTS} prompts"))),
+        Some(Json::Array(a)) => match a.first() {
+            None => return Err(bad("prompt is an empty list".into())),
+            Some(Json::Str(_)) => a.iter().map(|p| p.as_str().map(of_text).ok_or_else(|| bad("prompt mixes strings with other values".into()))).collect::<Result<_, _>>()?,
+            Some(Json::Array(_)) => a.iter().map(|p| p.as_array().ok_or_else(|| bad("prompt mixes lists of token ids with other values".into())).and_then(of_ids)).collect::<Result<_, _>>()?,
+            Some(_) => vec![of_ids(a)?],
+        },
+        Some(_) => return Err(bad("prompt must be a string, a list of strings, a list of token ids or a list of such lists".into())),
+    };
+    if out.iter().any(|p| p.ids.is_empty()) {
+        return Err(bad("a prompt is empty".into()));
+    }
+    Ok(out)
+}
+
+const MAX_PROMPTS: usize = 256;
+const MAX_N: f64 = 16.0;
+
+/// A whole number in `[lo, hi]`.
+fn opt_whole(j: &Json, key: &'static str, lo: f64, hi: f64) -> Result<Option<usize>, ApiErr> {
+    match opt_finite(j, key, lo, hi)? {
+        Some(v) if v.fract() != 0.0 => Err(ApiErr::bad_param(format!("{key} must be a whole number"), key, Some("invalid_type"))),
+        v => Ok(v.map(|v| v as usize)),
+    }
+}
+
+/// The conversation as the prompt template takes it: an assistant's earlier `tool_calls` written
+/// the way the tools prompt asks for them, and tool results as a user turn (templates know only
+/// system, user and assistant for certain). `system` texts join the first system message, as many
+/// templates refuse a second one.
+fn turns_of(messages: &[Json], system: Vec<String>) -> Vec<Message> {
+    let mut out: Vec<Message> = Vec::new();
+    let mut after_tool = false;
+    for m in messages {
+        let role = m.get("role").and_then(Json::as_str).unwrap_or("user");
+        let mut content = match m.get("content") {
+            Some(Json::Str(s)) => s.clone(),
+            // Content parts: keep the text ones.
+            Some(Json::Array(parts)) => parts.iter().filter_map(|p| p.get("text").and_then(Json::as_str)).collect::<Vec<_>>().join("\n"),
+            _ => String::new(),
+        };
+        if matches!(role, "tool" | "function") {
+            let said = format!("<tool_response>\n{content}\n</tool_response>");
+            match out.last_mut() {
+                Some(last) if after_tool => last.content.push_str(&format!("\n{said}")),
+                _ => out.push(Message { role: "user".into(), content: said }),
+            }
+            after_tool = true;
+            continue;
+        }
+        after_tool = false;
+        for c in m.get("tool_calls").and_then(Json::as_array).unwrap_or(&[]) {
+            let f = c.get("function").unwrap_or(c);
+            let Some(name) = f.get("name").and_then(Json::as_str) else { continue };
+            // The arguments come as JSON in a string; the prompt shows them as an object.
+            let args = match f.get("arguments") {
+                Some(Json::Str(s)) => Json::parse(s).unwrap_or_else(|_| Json::from(s.clone())),
+                Some(other) => other.clone(),
+                None => Json::object(),
+            };
+            if !content.is_empty() {
+                content.push('\n');
+            }
+            content.push_str(&format!("{CALL_OPEN}{}{CALL_CLOSE}", obj! { "name" => name, "arguments" => args }.to_compact()));
+        }
+        out.push(Message { role: role.to_string(), content });
+    }
+    if !system.is_empty() {
+        let mut text = system.join("\n\n");
+        match out.first_mut() {
+            Some(first) if first.role == "system" => {
+                text.push_str(&format!("\n\n{}", first.content));
+                first.content = text;
+            }
+            _ => out.insert(0, Message { role: "system".into(), content: text }),
+        }
+    }
+    out
+}
+
+const CALL_OPEN: &str = "<tool_call>";
+const CALL_CLOSE: &str = "</tool_call>";
+
+/// Takes the answer piece by piece and parts it into text and tool calls. What may still become a
+/// `<tool_call>` is held back; a block that is not a call after all comes out as the text it is.
+#[derive(Default)]
+struct ToolScan {
+    on: bool,
+    held: String,
+    calls: usize,
+}
+
+impl ToolScan {
+    fn push(&mut self, piece: &str) -> (String, Vec<Json>) {
+        if !self.on {
+            return (piece.to_string(), Vec::new());
+        }
+        self.held.push_str(piece);
+        let (mut text, mut calls) = (String::new(), Vec::new());
+        loop {
+            let Some(start) = self.held.find(CALL_OPEN) else {
+                // Keep an end that may be the beginning of the tag.
+                let keep = (1..CALL_OPEN.len()).rev().find(|&n| self.held.ends_with(&CALL_OPEN[..n])).unwrap_or(0);
+                let rest = self.held.split_off(self.held.len() - keep);
+                text.push_str(&std::mem::replace(&mut self.held, rest));
+                break;
+            };
+            text.push_str(&self.held[..start]);
+            self.held.drain(..start);
+            let Some(end) = self.held.find(CALL_CLOSE).map(|e| e + CALL_CLOSE.len()) else { break };
+            let block: String = self.held.drain(..end).collect();
+            let found = extract_tool_calls(&block);
+            if found.is_empty() {
+                text.push_str(&block);
+            }
+            self.calls += found.len();
+            calls.extend(found);
+        }
+        (text, calls)
+    }
+    /// The answer is over: what was held back is a whole call without its closing tag (small
+    /// models often stop there), or was text.
+    fn rest(&mut self) -> (String, Vec<Json>) {
+        let held = std::mem::take(&mut self.held);
+        if held.starts_with(CALL_OPEN) {
+            let calls = extract_tool_calls(&format!("{held}{CALL_CLOSE}"));
+            if !calls.is_empty() {
+                self.calls += calls.len();
+                return (String::new(), calls);
+            }
+        }
+        (held, Vec::new())
+    }
+}
+
+/// What one token of an answer (or of an echoed prompt) says under `logprobs`.
+struct TokenLp {
+    token: String,
+    /// None for a text's first token, which nothing comes before.
+    logprob: Option<f64>,
+    top: Vec<(String, f64)>,
+    /// Characters of the returned text before it.
+    offset: usize,
+}
+
+fn logprobs_json(chat: bool, list: &[TokenLp]) -> Json {
+    if chat {
+        let one = |t: &TokenLp| {
+            obj! {
+                "token" => t.token.clone(),
+                "logprob" => t.logprob.map(Json::from).unwrap_or(Json::Null),
+                "top_logprobs" => Json::Array(t.top.iter().map(|(s, p)| obj! { "token" => s.clone(), "logprob" => *p }).collect()),
+            }
+        };
+        return obj! { "content" => Json::Array(list.iter().map(one).collect()) };
+    }
+    let top = |t: &TokenLp| {
+        let Some(own) = t.logprob else { return Json::Null };
+        let mut m = Json::object();
+        // Two tokens may read the same (halves of a character): the likelier one, first, stays.
+        for (s, p) in &t.top {
+            if m.get(s).is_none() {
+                m.insert(s.clone(), *p);
+            }
+        }
+        if m.get(&t.token).is_none() {
+            m.insert(t.token.clone(), own);
+        }
+        m
+    };
+    obj! {
+        "tokens" => Json::Array(list.iter().map(|t| Json::from(t.token.clone())).collect()),
+        "token_logprobs" => Json::Array(list.iter().map(|t| t.logprob.map(Json::from).unwrap_or(Json::Null)).collect()),
+        "top_logprobs" => Json::Array(list.iter().map(top).collect()),
+        "text_offset" => Json::Array(list.iter().map(|t| Json::from(t.offset as i64)).collect()),
+    }
+}
+
+/// A token as it reads after the one before it (alone, many decoders drop its leading space).
+fn token_text(tok: &modeldive_engine::tokenizer::Tokenizer, prev: Option<u32>, id: u32) -> String {
+    if let Some(p) = prev {
+        if let Some(rest) = tok.decode(&[p, id], false).strip_prefix(tok.decode(&[p], false).as_str()).filter(|r| !r.is_empty()) {
+            return rest.to_string();
+        }
+    }
+    tok.decode(&[id], false)
+}
+
+/// The prompt's own tokens with how likely each was.
+fn prompt_logprobs(engine: &Engine, p: &Prompt, top: usize) -> Result<Vec<TokenLp>, ApiErr> {
+    let tok = &engine.tokenizer;
+    let scores = modeldive_engine::inspect::score_text(&engine.model, &p.ids, top).map_err(|e| ApiErr::server(e.to_string()))?;
+    let mut at = 0; // bytes of the text the tokens so far cover
+    let mut chars = 0;
+    let mut run: Vec<u32> = Vec::new(); // tokens that are not whole characters yet
+    let mut out = Vec::with_capacity(p.ids.len());
+    for (i, &id) in p.ids.iter().enumerate() {
+        let prev = i.checked_sub(1).map(|k| p.ids[k]);
+        let score = i.checked_sub(1).and_then(|k| scores.get(k));
+        let top = score.map(|(_, t)| t.iter().map(|&(t, l)| (token_text(tok, prev, t), l)).collect()).unwrap_or_default();
+        out.push(TokenLp { token: token_text(tok, prev, id), logprob: score.map(|s| s.0), top, offset: chars });
+        run.push(id);
+        let before = (i + 1).checked_sub(run.len() + 1).map(|k| p.ids[k]);
+        let whole = match before {
+            Some(b) => {
+                let both: Vec<u32> = std::iter::once(b).chain(run.iter().copied()).collect();
+                let (all, first) = (tok.decode(&both, false), tok.decode(&[b], false));
+                all.strip_prefix(first.as_str()).map(str::to_string).unwrap_or(all)
+            }
+            None => tok.decode(&run, false),
+        };
+        // A token the text does not show (the start token) moves nothing.
+        if p.text[at..].starts_with(&whole) {
+            at += whole.len();
+            chars += whole.chars().count();
+            run.clear();
+        } else if !whole.ends_with('\u{fffd}') || run.len() > 8 {
+            run.clear();
+        }
+    }
+    Ok(out)
+}
+
+/// What a request asks of every choice.
+struct Want {
+    chat: bool,
+    max: usize,
+    sampling: Sampling,
+    stop_texts: Vec<String>,
+    stop_ids: Vec<u32>,
+    logprobs: bool,
+    top: usize,
+    echo: bool,
+    tools: bool,
+}
+
+/// A piece of one choice: streamed as it comes, or gathered into the whole answer.
+#[derive(Default)]
+struct Piece {
+    text: String,
+    calls: Vec<Json>,
+    logprobs: Vec<TokenLp>,
+    finish: Option<&'static str>,
+}
+
+/// Write one choice, giving its pieces to `emit` (false: nobody reads any more). Returns the number
+/// of tokens written.
+fn run_choice(engine: &Engine, p: &Prompt, w: &Want, seed: u64, stop: &AtomicBool, emit: &mut dyn FnMut(Piece) -> bool) -> Result<usize, ApiErr> {
+    let tok = &engine.tokenizer;
+    let floor = |s: &str, i: usize| (0..=i.min(s.len())).rev().find(|&i| s.is_char_boundary(i)).unwrap_or(0);
+    let mut echoed = 0;
+    if w.echo {
+        let logprobs = if w.logprobs { prompt_logprobs(engine, p, w.top)? } else { Vec::new() };
+        echoed = p.text.chars().count();
+        if !emit(Piece { text: p.text.clone(), logprobs, ..Default::default() }) {
+            return Ok(0);
+        }
+    }
+    // A completion goes on from the prompt's last token, so its first word keeps its space.
+    let last = p.ids.last().copied().filter(|_| !w.chat);
+    let decode = |out: &[u32]| -> String {
+        if let Some(l) = last {
+            let both: Vec<u32> = std::iter::once(l).chain(out.iter().copied()).collect();
+            if let Some(rest) = tok.decode(&both, true).strip_prefix(tok.decode(&[l], true).as_str()) {
+                return rest.to_string();
+            }
+        }
+        tok.decode(out, true)
+    };
+    let hold = w.stop_texts.iter().map(String::len).max().unwrap_or(0).saturating_sub(1);
+    let mut scan = ToolScan { on: w.tools, ..Default::default() };
+    let mut out: Vec<u32> = Vec::new();
+    let mut text = String::new();
+    let mut sent = 0;
+    let mut cut: Option<usize> = None;
+    let mut finish = "length";
+    let mut alive = true;
+    // Tokens whose text is still held back, with where it starts.
+    let mut waiting: Vec<(usize, TokenLp)> = Vec::new();
+    if w.max > 0 {
+        let sampling = Sampling { seed, ..w.sampling.clone() };
+        let mut session = Session::new(&engine.model);
+        session.listed = session.listed.max(w.top);
+        session
+            .generate(&p.ids, &sampling, w.max, &w.stop_ids, |st| {
+                if w.stop_ids.binary_search(&st.token).is_ok() {
+                    finish = "stop";
+                    return Flow::Stop;
+                }
+                if w.logprobs {
+                    let start = text.trim_end_matches('\u{fffd}').len();
+                    let prev = out.last().or(p.ids.last()).copied();
+                    let ln = |p: f32| (p.max(1e-30) as f64).ln();
+                    waiting.push((
+                        start,
+                        TokenLp {
+                            token: token_text(tok, prev, st.token),
+                            logprob: Some(ln(st.probability)),
+                            top: st.alternatives.iter().take(w.top).map(|&(t, p)| (token_text(tok, prev, t), ln(p))).collect(),
+                            offset: echoed + text[..start].chars().count(),
+                        },
+                    ));
+                }
+                out.push(st.token);
+                text = decode(&out);
+                // Stop strings: end before them.
+                cut = w.stop_texts.iter().filter_map(|s| text.find(s.as_str())).min();
+                // Only whole characters, and nothing that may still become a stop string.
+                let to = cut.unwrap_or_else(|| floor(&text, text.trim_end_matches('\u{fffd}').len().min(text.len().saturating_sub(hold))));
+                let from = floor(&text, sent);
+                if to > from {
+                    let (plain, calls) = scan.push(&text[from..to]);
+                    sent = to;
+                    if !plain.is_empty() || !calls.is_empty() {
+                        let ready = waiting.iter().take_while(|(start, _)| *start < to).count();
+                        alive = emit(Piece { text: plain, calls, logprobs: waiting.drain(..ready).map(|x| x.1).collect(), finish: None });
+                    }
+                }
+                if cut.is_some() {
+                    finish = "stop";
+                    return Flow::Stop;
+                }
+                if !alive || stop.load(Ordering::Relaxed) {
+                    return Flow::Stop;
+                }
+                Flow::Continue
+            })
+            .map_err(|e| ApiErr::server(e.to_string()))?;
+    }
+    if !alive {
+        return Ok(out.len());
+    }
+    let end = cut.unwrap_or(text.len());
+    let (mut plain, mut calls) = scan.push(&text[floor(&text, sent).min(end)..end]);
+    let (rest, last_calls) = scan.rest();
+    plain.push_str(&rest);
+    calls.extend(last_calls);
+    // Tokens of the stop string itself are no part of the answer.
+    let logprobs: Vec<TokenLp> = waiting.into_iter().filter(|(start, _)| cut.is_none_or(|c| *start < c)).map(|x| x.1).collect();
+    if !plain.is_empty() || !calls.is_empty() || !logprobs.is_empty() {
+        alive = emit(Piece { text: plain, calls, logprobs, finish: None });
+    }
+    if alive {
+        emit(Piece { finish: Some(if scan.calls > 0 { "tool_calls" } else { finish }), ..Default::default() });
+    }
+    Ok(out.len())
+}
+
 #[allow(clippy::too_many_arguments)]
 fn complete(stream: &mut TcpStream, engine: &Engine, name: &str, j: &Json, chat: bool, line: &mut LogLine, stop: &AtomicBool, cors: &[(&str, String)], sse_started: &mut bool) -> Result<(), ApiErr> {
     check_supported_params(j)?;
-    let has_tools = chat && j.get("tools").and_then(Json::as_array).is_some_and(|a| !a.is_empty());
-    let json_mode_prompt = if chat { format_response_format_prompt(j) } else { None };
-    let json_mode = json_mode_prompt.as_ref().is_some_and(|(_, on)| *on);
-    let ids = if chat {
-        let mut messages: Vec<Message> = j
-            .get("messages")
-            .and_then(Json::as_array)
-            .ok_or_else(|| ApiErr::bad_param("messages is missing", "messages", None))?
-            .iter()
-            .map(|m| {
-                let content = match m.get("content") {
-                    Some(Json::Str(s)) => s.clone(),
-                    // Content parts: keep the text ones.
-                    Some(Json::Array(parts)) => parts.iter().filter_map(|p| p.get("text").and_then(Json::as_str)).collect::<Vec<_>>().join("\n"),
-                    _ => String::new(),
-                };
-                Message { role: m.get("role").and_then(Json::as_str).unwrap_or("user").to_string(), content }
-            })
-            .collect();
-        if let Some((rf_sys, _)) = json_mode_prompt {
-            messages.insert(0, Message { role: "system".into(), content: rf_sys });
+    let (offered, must) = offered_tools(j);
+    let tools = chat && !offered.is_empty();
+    let mut json_mode = false;
+    let prompts = if chat {
+        let messages = j.get("messages").and_then(Json::as_array).ok_or_else(|| ApiErr::bad_param("messages is missing", "messages", None))?;
+        let mut system: Vec<String> = format_tools_prompt(&offered).into_iter().collect();
+        if must && tools {
+            system.push("You must answer with a tool call.".into());
         }
-        if let Some(tool_sys) = j.get("tools").and_then(Json::as_array).and_then(format_tools_prompt) {
-            messages.insert(0, Message { role: "system".into(), content: tool_sys });
+        if let Some((text, on)) = format_response_format_prompt(j) {
+            system.push(text);
+            json_mode = on;
         }
-        crate::views::run::prompt(engine, &messages, false)
+        vec![Prompt { ids: crate::views::run::prompt(engine, &turns_of(messages, system), false), text: String::new() }]
     } else {
-        let text = match j.get("prompt") {
-            Some(Json::Str(s)) => s.clone(),
-            Some(Json::Array(a)) => a.first().and_then(Json::as_str).unwrap_or("").to_string(),
-            _ => return Err(ApiErr::bad_param("prompt is missing", "prompt", None)),
-        };
-        engine.tokenizer.with_start(engine.tokenizer.encode(&text))
+        for key in ["suffix", "logit_bias"] {
+            if j.get(key).is_some_and(|v| !matches!(v, Json::Null) && v.as_str() != Some("") && !v.as_object().is_some_and(|o| o.is_empty())) {
+                return Err(ApiErr::bad_param(format!("'{key}' is not supported"), key, Some("unsupported_parameter")));
+            }
+        }
+        prompts_of(&engine.tokenizer, engine.model.vocab, j)?
     };
-    let max_val = match opt_finite(j, "max_tokens", 1.0, 32768.0)? {
+    // 0 only scores a prompt (`echo` with `logprobs`); a chat always answers.
+    let least = if chat { 1.0 } else { 0.0 };
+    let max = match opt_finite(j, "max_tokens", least, 32768.0)? {
         Some(v) => Some(v),
-        None => opt_finite(j, "max_completion_tokens", 1.0, 32768.0)?,
+        None => opt_finite(j, "max_completion_tokens", least, 32768.0)?,
     };
-    let max = max_val.unwrap_or(512.0) as usize;
-    let sampling = sampling_of(j)?;
-    let want_logprobs = j.get("logprobs").is_some_and(|v| v.as_bool().unwrap_or(false) || v.as_i64().is_some_and(|n| n > 0));
-    let top_logprobs = opt_finite(j, "top_logprobs", 0.0, 20.0)?
-        .or_else(|| j.get("logprobs").and_then(Json::as_i64).map(|v| (v as f64).clamp(0.0, 20.0)))
-        .unwrap_or(0.0) as usize;
+    let n = opt_whole(j, "n", 1.0, MAX_N)?.unwrap_or(1);
+    if !chat && opt_whole(j, "best_of", 1.0, f64::MAX)?.is_some_and(|b| b != n) {
+        return Err(ApiErr::bad_param("'best_of' other than n is not supported", "best_of", Some("unsupported_parameter")));
+    }
+    if prompts.len() * n > MAX_PROMPTS {
+        return Err(ApiErr::bad_param(format!("at most {MAX_PROMPTS} choices per request (prompts times n)"), "n", Some("invalid_value")));
+    }
+    // Chat: true or false, with `top_logprobs`. Completions: how many, where 0 is the token's own alone.
+    let on = j.get("logprobs").and_then(Json::as_bool);
+    let count = if on.is_some() { None } else { opt_whole(j, "logprobs", 0.0, 20.0)? };
+    let mut stop_ids = crate::views::run::stop_tokens(engine);
+    stop_ids.sort_unstable();
+    let want = Want {
+        chat,
+        max: max.unwrap_or(512.0) as usize,
+        sampling: sampling_of(j)?,
+        stop_texts: match j.get("stop") {
+            Some(Json::Str(s)) if !s.is_empty() => vec![s.clone()],
+            Some(Json::Array(a)) => a.iter().filter_map(Json::as_str).filter(|s| !s.is_empty()).map(String::from).collect(),
+            _ => Vec::new(),
+        },
+        stop_ids,
+        logprobs: on.unwrap_or(false) || count.is_some_and(|c| c > 0 || !chat),
+        top: opt_whole(j, "top_logprobs", 0.0, 20.0)?.or(count).unwrap_or(0),
+        echo: !chat && j.get("echo").and_then(Json::as_bool).unwrap_or(false),
+        tools,
+    };
     let stream_out = j.get("stream").and_then(Json::as_bool).unwrap_or(false);
     let include_usage = j.at(&["stream_options", "include_usage"]).and_then(Json::as_bool).unwrap_or(false);
-    let mut stop_ids = crate::views::run::stop_tokens(engine);
-    let stop_texts: Vec<String> = match j.get("stop") {
-        Some(Json::Str(s)) if !s.is_empty() => vec![s.clone()],
-        Some(Json::Array(a)) => a.iter().filter_map(Json::as_str).filter(|s| !s.is_empty()).map(String::from).collect(),
-        _ => Vec::new(),
-    };
-    let hold = stop_texts.iter().map(String::len).max().unwrap_or(0).saturating_sub(1);
-    stop_ids.sort_unstable();
-    line.prompt_tokens = ids.len();
+    line.prompt_tokens = prompts.iter().map(|p| p.ids.len()).sum();
     let id = next_id(if chat { "chatcmpl" } else { "cmpl" });
-    let object = if chat { "chat.completion.chunk" } else { "text_completion" };
-    if stream_out {
-        // Short per-chunk write timeout so slow/stalled readers cannot wedge `busy.lock()`.
-        let _ = stream.set_write_timeout(Some(Duration::from_secs(5)));
-        *sse_started = true;
-        if !super::http::sse_start(stream, cors) {
+    let object = if chat && stream_out { "chat.completion.chunk" } else if chat { "chat.completion" } else { "text_completion" };
+    let head = |choices: Vec<Json>| obj! { "id" => id.clone(), "object" => object, "created" => now() as i64, "model" => name, "choices" => Json::Array(choices) };
+    let usage = |line: &LogLine| obj! { "prompt_tokens" => line.prompt_tokens as i64, "completion_tokens" => line.tokens as i64, "total_tokens" => (line.prompt_tokens + line.tokens) as i64 };
+    // Choice i belongs to prompt i / n, and each has its own seed.
+    let jobs = prompts.iter().flat_map(|p| std::iter::repeat_n(p, n)).enumerate().map(|(i, p)| (i, p, want.sampling.seed.wrapping_add(i as u64)));
+    if !stream_out {
+        let mut choices = Vec::new();
+        for (i, p, seed) in jobs {
+            let mut all = Piece::default();
+            line.tokens += run_choice(engine, p, &want, seed, stop, &mut |x| {
+                all.text.push_str(&x.text);
+                all.calls.extend(x.calls);
+                all.logprobs.extend(x.logprobs);
+                all.finish = x.finish.or(all.finish);
+                true
+            })?;
+            let text = if json_mode { clean_json_mode_text(&all.text) } else { all.text };
+            let mut choice = obj! { "index" => i as i64 };
+            if chat {
+                let empty = !all.calls.is_empty() && text.trim().is_empty();
+                let mut msg = obj! { "role" => "assistant", "content" => if empty { Json::Null } else { Json::from(text) } };
+                if !all.calls.is_empty() {
+                    msg.insert("tool_calls", Json::Array(all.calls));
+                }
+                choice.insert("message", msg);
+            } else {
+                choice.insert("text", text);
+            }
+            if want.logprobs {
+                choice.insert("logprobs", logprobs_json(chat, &all.logprobs));
+            }
+            choice.insert("finish_reason", all.finish.unwrap_or("length"));
+            choices.push(choice);
+        }
+        let mut body = head(choices);
+        body.insert("usage", usage(line));
+        respond(stream, 200, &body.to_compact(), cors);
+        return Ok(());
+    }
+    // Short per-chunk write timeout so slow/stalled readers cannot hold up the line.
+    let _ = stream.set_write_timeout(Some(Duration::from_secs(5)));
+    *sse_started = true;
+    if !super::http::sse_start(stream, cors) {
+        return Ok(());
+    }
+    let send = |stream: &mut TcpStream, body: Json| write!(stream, "data: {}\n\n", body.to_compact()).and_then(|_| stream.flush()).is_ok();
+    for (i, p, seed) in jobs {
+        let index = i as i64;
+        if chat && !send(stream, head(vec![obj! { "index" => index, "delta" => obj! { "role" => "assistant", "content" => "" }, "finish_reason" => Json::Null }])) {
             return Ok(());
         }
-        if chat {
-            let role_chunk = obj! {
-                "id" => id.clone(),
-                "object" => object,
-                "created" => now() as i64,
-                "model" => name,
-                "choices" => Json::Array(vec![obj! {
-                    "index" => 0i64,
-                    "delta" => obj! { "role" => "assistant", "content" => "" },
-                    "finish_reason" => Json::Null,
-                }]),
-            };
-            if write!(stream, "data: {}\n\n", role_chunk.to_compact()).and_then(|_| stream.flush()).is_err() {
-                return Ok(());
-            }
-        }
-    }
-    let mut out: Vec<u32> = Vec::new();
-    let mut text_sent = 0usize;
-    let mut stop_cut: Option<usize> = None;
-    let mut chat_logprobs: Vec<Json> = Vec::new();
-    // Legacy /v1/completions logprobs arrays: tokens, token_logprobs, top_logprobs, text_offset.
-    let mut legacy_tokens: Vec<Json> = Vec::new();
-    let mut legacy_lps: Vec<Json> = Vec::new();
-    let mut legacy_tops: Vec<Json> = Vec::new();
-    let mut legacy_offsets: Vec<Json> = Vec::new();
-    let mut text_offset = 0usize;
-    let mut finish = "length";
-    let mut session = Session::new(&engine.model);
-    let mut broken = false;
-    let send_chunk = |stream: &mut TcpStream, delta: &str, lp_field: Option<Json>, finish: Option<&str>| -> bool {
-        let mut choice = if chat { obj! { "index" => 0i64, "delta" => if delta.is_empty() { Json::object() } else { obj! { "content" => delta } } } } else { obj! { "index" => 0i64, "text" => delta } };
-        if let Some(lp) = lp_field {
-            choice.insert("logprobs", lp);
-        }
-        choice.insert("finish_reason", finish.map(Json::from).unwrap_or(Json::Null));
-        let chunk = obj! { "id" => id.clone(), "object" => object, "created" => now() as i64, "model" => name, "choices" => Json::Array(vec![choice]) };
-        write!(stream, "data: {}\n\n", chunk.to_compact()).and_then(|_| stream.flush()).is_ok()
-    };
-    session
-        .generate(&ids, &sampling, max, &stop_ids, |st| {
-            if stop_ids.binary_search(&st.token).is_ok() {
-                finish = "stop";
-                return Flow::Stop;
-            }
-            out.push(st.token);
-            let text = engine.tokenizer.decode(&out, true);
-            // Stop strings: end before them.
-            if let Some(cut) = stop_texts.iter().filter_map(|s| text.find(s.as_str())).min() {
-                finish = "stop";
-                stop_cut = Some(cut);
-                if stream_out && cut > text_sent {
-                    let from = (0..=text_sent.min(cut)).rev().find(|&i| text.is_char_boundary(i)).unwrap_or(0);
-                    let to = (0..=cut).rev().find(|&i| text.is_char_boundary(i)).unwrap_or(0);
-                    if to > from {
-                        broken |= !send_chunk(stream, &text[from..to], None, None);
-                    }
-                }
-                text_sent = cut;
-                return Flow::Stop;
-            }
-            let chunk_lp = if want_logprobs {
-                let tok_str = engine.tokenizer.decode(&[st.token], false);
-                let tok_lp = (st.probability.max(1e-30) as f64).ln();
-                if chat {
-                    let tops: Vec<Json> = st.alternatives.iter().take(top_logprobs).map(|(t, p)| obj! { "token" => engine.tokenizer.decode(&[*t], false), "logprob" => (p.max(1e-30) as f64).ln() }).collect();
-                    let entry = obj! { "token" => tok_str, "logprob" => tok_lp, "top_logprobs" => Json::Array(tops) };
-                    chat_logprobs.push(entry.clone());
-                    Some(obj! { "content" => Json::Array(vec![entry]) })
-                } else {
-                    let mut top_map = Json::object();
-                    for (t, p) in st.alternatives.iter().take(top_logprobs) {
-                        top_map.insert(engine.tokenizer.decode(&[*t], false), (p.max(1e-30) as f64).ln());
-                    }
-                    let off = text_offset as i64;
-                    text_offset += tok_str.len();
-                    legacy_tokens.push(Json::from(tok_str.clone()));
-                    legacy_lps.push(Json::from(tok_lp));
-                    legacy_tops.push(top_map.clone());
-                    legacy_offsets.push(Json::from(off));
-                    Some(obj! {
-                        "tokens" => Json::Array(vec![Json::from(tok_str)]),
-                        "token_logprobs" => Json::Array(vec![Json::from(tok_lp)]),
-                        "top_logprobs" => Json::Array(vec![top_map]),
-                        "text_offset" => Json::Array(vec![Json::from(off)]),
-                    })
-                }
-            } else {
-                None
-            };
-            // Send only whole characters and hold back enough trailing bytes so multi-token stop prefixes do not leak.
-            if stream_out {
-                let safe_limit = text.trim_end_matches('\u{fffd}').len().min(text.len().saturating_sub(hold));
-                let to = (0..=safe_limit).rev().find(|&i| text.is_char_boundary(i)).unwrap_or(0);
-                if to > text_sent {
-                    let from = (0..=text_sent.min(to)).rev().find(|&i| text.is_char_boundary(i)).unwrap_or(0);
-                    if to > from && !send_chunk(stream, &text[from..to], chunk_lp, None) {
-                        broken = true;
-                        return Flow::Stop;
-                    }
-                    text_sent = to;
-                }
-            }
-            if stop.load(Ordering::Relaxed) {
-                return Flow::Stop;
-            }
-            Flow::Continue
-        })
-        .map_err(|e| ApiErr::server(e.to_string()))?;
-    line.tokens = out.len();
-    let text = engine.tokenizer.decode(&out, true);
-    // A stop string cut the text short (including cut == 0).
-    let final_text = match stop_cut {
-        Some(cut) if cut <= text.len() && text.is_char_boundary(cut) => text[..cut].to_string(),
-        _ => text.clone(),
-    };
-    let usage = obj! { "prompt_tokens" => ids.len() as i64, "completion_tokens" => out.len() as i64, "total_tokens" => (ids.len() + out.len()) as i64 };
-    if stream_out {
-        if !broken {
-            if stop_cut.is_none() && final_text.len() > text_sent {
-                let from = (0..=text_sent.min(final_text.len())).rev().find(|&i| final_text.is_char_boundary(i)).unwrap_or(0);
-                if final_text.len() > from {
-                    broken |= !send_chunk(stream, &final_text[from..], None, None);
-                }
-            }
-            if !broken {
-                send_chunk(stream, "", None, Some(finish));
-                if include_usage {
-                    let uchunk = obj! { "id" => id.clone(), "object" => object, "created" => now() as i64, "model" => name, "choices" => Json::Array(Vec::new()), "usage" => usage };
-                    let _ = write!(stream, "data: {}\n\n", uchunk.to_compact()).and_then(|_| stream.flush());
-                }
-                let _ = write!(stream, "data: [DONE]\n\n").and_then(|_| stream.flush());
-            }
-        }
-    } else {
-        let final_text = if json_mode { clean_json_mode_text(&final_text) } else { final_text };
-        let tool_calls = if has_tools { extract_tool_calls(&final_text) } else { Vec::new() };
-        let eff_finish = if !tool_calls.is_empty() { "tool_calls" } else { finish };
-        let mut choice = if chat {
-            let mut msg = obj! { "role" => "assistant", "content" => final_text };
-            if !tool_calls.is_empty() {
-                msg.insert("tool_calls", Json::Array(tool_calls));
-            }
-            obj! { "index" => 0i64, "message" => msg }
-        } else {
-            obj! { "index" => 0i64, "text" => final_text }
-        };
-        if want_logprobs {
+        let mut alive = true;
+        let mut called = 0i64;
+        line.tokens += run_choice(engine, p, &want, seed, stop, &mut |x| {
+            let mut choice = obj! { "index" => index };
             if chat {
-                choice.insert("logprobs", obj! { "content" => Json::Array(chat_logprobs) });
+                let mut delta = Json::object();
+                if !x.text.is_empty() {
+                    delta.insert("content", x.text);
+                }
+                if !x.calls.is_empty() {
+                    let numbered = x.calls.into_iter().map(|mut c| {
+                        c.insert("index", called);
+                        called += 1;
+                        c
+                    });
+                    delta.insert("tool_calls", Json::Array(numbered.collect()));
+                }
+                choice.insert("delta", delta);
             } else {
-                choice.insert(
-                    "logprobs",
-                    obj! {
-                        "tokens" => Json::Array(legacy_tokens),
-                        "token_logprobs" => Json::Array(legacy_lps),
-                        "top_logprobs" => Json::Array(legacy_tops),
-                        "text_offset" => Json::Array(legacy_offsets),
-                    },
-                );
+                choice.insert("text", x.text);
             }
+            if !x.logprobs.is_empty() {
+                choice.insert("logprobs", logprobs_json(chat, &x.logprobs));
+            }
+            choice.insert("finish_reason", x.finish.map(Json::from).unwrap_or(Json::Null));
+            alive = send(stream, head(vec![choice]));
+            alive
+        })?;
+        if !alive {
+            return Ok(());
         }
-        choice.insert("finish_reason", eff_finish);
-        let body = obj! { "id" => id, "object" => if chat { "chat.completion" } else { "text_completion" }, "created" => now() as i64, "model" => name, "choices" => Json::Array(vec![choice]), "usage" => usage };
-        respond(stream, 200, &body.to_compact(), cors);
     }
+    if include_usage {
+        let mut body = head(Vec::new());
+        body.insert("usage", usage(line));
+        send(stream, body);
+    }
+    let _ = write!(stream, "data: [DONE]\n\n").and_then(|_| stream.flush());
     Ok(())
 }
 
@@ -673,7 +990,7 @@ fn picture(url: &str, files: bool) -> Result<modeldive_engine::image::Image, Str
 
 /// A vision-language model behind the OpenAI routes: GET /v1/models and POST
 /// /v1/chat/completions with `image_url` content parts, streamed or whole, with sampling.
-pub fn handle_vlm(stream: &mut TcpStream, req: &super::http::Request, vlm: &modeldive_engine::vlm::Vlm, name: &str, busy: &Mutex<()>, stop: &AtomicBool, files: bool, cors: &[(&str, String)]) -> LogLine {
+pub fn handle_vlm(stream: &mut TcpStream, req: &super::http::Request, vlm: &modeldive_engine::vlm::Vlm, name: &str, busy: &super::turns::Turns, stop: &AtomicBool, files: bool, cors: &[(&str, String)]) -> LogLine {
     let started = std::time::Instant::now();
     let mut line = LogLine { when: crate::bench::now_string(), route: format!("{} {}", req.method, req.path), status: 200, prompt_tokens: 0, tokens: 0, seconds: 0.0 };
     let path = req.path.trim_end_matches('/').to_string();
@@ -691,10 +1008,10 @@ pub fn handle_vlm(stream: &mut TcpStream, req: &super::http::Request, vlm: &mode
             match Json::parse(&body) {
                 Err(_) => fail(stream, &mut line, 400, "The body is not valid JSON."),
                 Ok(j) => {
-                    let Ok(_guard) = busy.try_lock() else {
+                    let Some(_guard) = busy.wait(stop) else {
                 let mut h = cors.to_vec();
                 h.push(("Retry-After", "2".into()));
-                error_typed(stream, 429, "Another generation is already running; retry shortly.", "rate_limit_error", None, Some("server_busy"), &h);
+                error_typed(stream, 429, "Too many requests are waiting; retry shortly.", "rate_limit_error", None, Some("server_busy"), &h);
                 line.status = 429;
                 line.seconds = started.elapsed().as_secs_f64();
                 return line;
@@ -733,6 +1050,10 @@ pub fn handle_vlm(stream: &mut TcpStream, req: &super::http::Request, vlm: &mode
 #[allow(clippy::too_many_arguments)]
 fn complete_vlm(stream: &mut TcpStream, vlm: &modeldive_engine::vlm::Vlm, name: &str, j: &Json, line: &mut LogLine, stop: &AtomicBool, files: bool, cors: &[(&str, String)], sse_started: &mut bool) -> Result<(), ApiErr> {
     check_supported_params(j)?;
+    let wants_tools = j.get("tools").and_then(Json::as_array).is_some_and(|t| !t.is_empty()) && j.get("tool_choice").and_then(Json::as_str) != Some("none");
+    if wants_tools {
+        return Err(ApiErr::bad_param("This model reads pictures and does not call tools: leave 'tools' out", "tools", Some("unsupported_parameter")));
+    }
     let mut turns: Vec<(String, usize, String)> = Vec::new();
     let mut images = Vec::new();
     for m in j.get("messages").and_then(Json::as_array).ok_or_else(|| ApiErr::bad_param("messages is missing", "messages", None))? {
@@ -893,6 +1214,54 @@ mod tests {
         assert_eq!(model_id_param("/v1/models/a/b"), None);
     }
 
+    /// Whatever the pieces, the same text and calls come out, and no part of a tag shows.
+    #[test]
+    fn tool_calls_are_cut_out_of_a_stream() {
+        let whole = "Let me <b>look</b>. <tool_call>{\"name\":\"a\",\"arguments\":{\"x\":1}}</tool_call>\n<tool_call>{\"name\":\"b\"}</tool_call><tool_call>not a call</tool_call> é <tool";
+        for size in [1, 2, 3, 7, 1000] {
+            let mut s = ToolScan { on: true, ..Default::default() };
+            let (mut text, mut calls) = (String::new(), Vec::new());
+            for piece in whole.chars().collect::<Vec<_>>().chunks(size) {
+                let (t, c) = s.push(&piece.iter().collect::<String>());
+                assert!(!t.contains("\"name\""), "{t}");
+                text.push_str(&t);
+                calls.extend(c);
+            }
+            text.push_str(&s.rest().0);
+            assert_eq!(text, "Let me <b>look</b>. \n<tool_call>not a call</tool_call> é <tool");
+            assert_eq!(calls.iter().filter_map(|c| c.at(&["function", "name"]).and_then(Json::as_str)).collect::<Vec<_>>(), ["a", "b"]);
+            assert_eq!((s.calls, calls[0].at(&["function", "arguments"]).and_then(Json::as_str)), (2, Some("{\"x\":1}")));
+        }
+        // An answer that ends before the closing tag: a whole call counts, half of one is text.
+        for (said, calls) in [("<tool_call>{\"name\":\"a\",\"arguments\":{}}", 1), ("<tool_call>{\"name\":\"a\",", 0)] {
+            let mut s = ToolScan { on: true, ..Default::default() };
+            assert_eq!(s.push(said), (String::new(), Vec::new()));
+            let (text, found) = s.rest();
+            assert_eq!((found.len(), s.calls, text.as_str()), (calls, calls, if calls == 1 { "" } else { said }));
+        }
+    }
+
+    #[test]
+    fn earlier_calls_and_results_are_shown_to_the_model() {
+        let j = Json::parse(
+            r#"[{"role":"system","content":"Be brief."},{"role":"user","content":"Weather?"},
+            {"role":"assistant","content":null,"tool_calls":[{"id":"c1","type":"function","function":{"name":"w","arguments":"{\"city\":\"Cairo\"}"}}]},
+            {"role":"tool","tool_call_id":"c1","content":"31"},{"role":"tool","tool_call_id":"c2","content":"dry"},{"role":"user","content":"And?"}]"#,
+        )
+        .unwrap();
+        let t: Vec<(String, String)> = turns_of(j.as_array().unwrap(), vec!["TOOLS".into()]).into_iter().map(|m| (m.role, m.content)).collect();
+        let want = [
+            ("system", "TOOLS\n\nBe brief."),
+            ("user", "Weather?"),
+            ("assistant", r#"<tool_call>{"name":"w","arguments":{"city":"Cairo"}}</tool_call>"#),
+            ("user", "<tool_response>\n31\n</tool_response>\n<tool_response>\ndry\n</tool_response>"),
+            ("user", "And?"),
+        ];
+        assert_eq!(t.iter().map(|(a, b)| (a.as_str(), b.as_str())).collect::<Vec<_>>(), want);
+        // Written back the way it is read.
+        assert_eq!(extract_tool_calls(&t[2].1).len(), 1);
+    }
+
     #[test]
     fn sampling_validation_rejects_bad_numbers_and_tools() {
         assert!(sampling_of(&obj! { "temperature" => 0.7, "top_p" => 0.9 }).is_ok());
@@ -904,6 +1273,15 @@ mod tests {
         assert!(check_supported_params(&obj! { "tools" => Json::Array(vec![obj! { "type" => "function", "function" => obj! { "name" => "get_weather" } }]) }).is_ok());
         assert!(check_supported_params(&obj! { "functions" => Json::Array(vec![obj! { "name" => "f" }]) }).is_err());
         assert!(check_supported_params(&obj! { "tools" => Json::Array(Vec::new()) }).is_ok());
+        let tool = |n: &str| obj! { "type" => "function", "function" => obj! { "name" => n } };
+        let ask = |c: Json| obj! { "tools" => Json::Array(vec![tool("a"), tool("b")]), "tool_choice" => c };
+        assert_eq!(offered_tools(&ask("none".into())).0.len(), 0);
+        assert_eq!((offered_tools(&ask("auto".into())).0.len(), offered_tools(&ask("auto".into())).1), (2, false));
+        assert!(offered_tools(&ask("required".into())).1);
+        assert_eq!(offered_tools(&ask(tool("b"))).0.len(), 1);
+        assert!(check_supported_params(&ask(tool("b"))).is_ok());
+        assert!(check_supported_params(&ask(tool("c"))).is_err());
+        assert!(check_supported_params(&ask("sometimes".into())).is_err());
         let parsed = extract_tool_calls("Thinking...\n<tool_call>{\"name\":\"get_weather\",\"arguments\":{\"city\":\"Cairo\"}}</tool_call>");
         assert_eq!(parsed.len(), 1);
         assert_eq!(parsed[0].at(&["function", "name"]).and_then(Json::as_str), Some("get_weather"));

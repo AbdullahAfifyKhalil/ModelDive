@@ -169,6 +169,20 @@ fn draw_serve_icon(ui: &mut Ui, r: Rect, kind: usize, col: Color) {
     }
 }
 
+/// One POST to the server on this computer: the status and the body.
+fn post(port: u16, token: &str, path: &str, body: &str) -> std::io::Result<(u16, String)> {
+    use std::io::{Read, Write};
+    let mut s = std::net::TcpStream::connect_timeout(&std::net::SocketAddr::from(([127, 0, 0, 1], port)), std::time::Duration::from_secs(5))?;
+    s.set_read_timeout(Some(std::time::Duration::from_secs(300)))?;
+    write!(s, "POST {path} HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nAuthorization: Bearer {token}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len())?;
+    let mut all = Vec::new();
+    s.read_to_end(&mut all)?;
+    let text = String::from_utf8_lossy(&all);
+    let (head, body) = text.split_once("\r\n\r\n").ok_or_else(|| std::io::Error::other("the answer was cut off"))?;
+    let status = head.split_whitespace().nth(1).and_then(|s| s.parse().ok()).ok_or_else(|| std::io::Error::other("the answer was not HTTP"))?;
+    Ok((status, body.to_string()))
+}
+
 impl Serve {
     fn token(&mut self, ctx: &Ctx) -> String {
         if self.token.is_none() {
@@ -202,6 +216,50 @@ impl Serve {
                     j.to_pretty()
                 }
                 Err(e) => e.to_json().to_pretty(),
+            };
+            if let Ok(mut r) = result.lock() {
+                *r = Some(out);
+            }
+            if let Ok(mut r) = running.lock() {
+                *r = false;
+            }
+        });
+    }
+
+    /// A real request to the running server over HTTP, as any other program would send it: a chat
+    /// question when a language model answers, else the open model's facts.
+    fn quick_test(&mut self, ctx: &Ctx, token: &str) {
+        let show = |text: String| {
+            if let Ok(mut r) = self.result.lock() {
+                *r = Some(text);
+            }
+        };
+        let Some(s) = &ctx.server else {
+            return show(tr("The server is off. Turn it on above, then press Quick test."));
+        };
+        if !s.has_engine && ctx.model.as_ref().is_some_and(|m| m.kind == crate::ModelKind::TextGeneration) {
+            return show(tr("The server is on, but the model is still loading. Try again in a moment."));
+        }
+        let (path, body) = if s.has_engine {
+            let name = ctx.model.as_ref().map(|m| m.name()).unwrap_or_else(|| "model".into());
+            ("/v1/chat/completions", obj! { "model" => name, "messages" => Json::Array(vec![obj! { "role" => "user", "content" => "Hello!" }]), "max_tokens" => 32 })
+        } else {
+            ("/v1/call/model.current", Json::object())
+        };
+        let (port, token, result, running) = (s.port, token.to_string(), self.result.clone(), self.running.clone());
+        if let Ok(mut r) = running.lock() {
+            *r = true;
+        }
+        std::thread::spawn(move || {
+            let started = std::time::Instant::now();
+            let out = match post(port, &token, path, &body.to_compact()) {
+                Ok((status, answer)) => {
+                    let j = Json::parse(&answer).ok();
+                    let said = j.as_ref().and_then(|j| j.get("choices")).and_then(Json::as_array).and_then(|c| c.first()).and_then(|c| c.at(&["message", "content"])).and_then(Json::as_str).map(String::from);
+                    let head = trf("POST http://127.0.0.1:{}{} answered {} in {} s", &[&port, &path, &status, &format!("{:.2}", started.elapsed().as_secs_f64())]);
+                    format!("{head}\n\n{}", said.unwrap_or_else(|| j.map(|j| j.to_pretty()).unwrap_or(answer)))
+                }
+                Err(e) => trf("No answer from port {}: {}", &[&port, &e]),
             };
             if let Ok(mut r) = result.lock() {
                 *r = Some(out);
@@ -507,10 +565,12 @@ impl Serve {
         let test_lbl = tr("Quick test");
         let tw = ui.button_width(&test_lbl).max(96.0);
         let running = self.busy();
-        if bx + tw <= r.w && ui.button_enabled(ui.at(r, bx, tw, y, 28.0), &test_lbl, ButtonKind::Primary, !running) {
-            self.chosen = "model.current".into();
-            self.args = "{}".into();
-            self.run_try(ctx);
+        if bx + tw > r.w {
+            bx = 0.0;
+            y += 36.0;
+        }
+        if ui.button_enabled(ui.at(r, bx, tw, y, 28.0), &test_lbl, ButtonKind::Primary, !running) {
+            self.quick_test(ctx, token);
         }
         y += 38.0;
 
@@ -541,7 +601,7 @@ impl Serve {
                 ui.state.animating = true;
             }
             let out = self.result.lock().ok().and_then(|res| res.clone()).filter(|_| !ctx.hide.tokens);
-            let text = out.unwrap_or_else(|| if running { String::new() } else { tr("Press Quick test to call model.current and verify the local API responds.") });
+            let text = out.unwrap_or_else(|| if running { String::new() } else { if ctx.server.is_some() { tr("Press Quick test: it sends a real request to the running server and shows what comes back.") } else { tr("The server is off. Turn it on above, then press Quick test.") } });
             let inner = box_r.inset(10.0);
             let rtl = ui.state.rtl;
             ui.state.rtl = false;
@@ -809,5 +869,22 @@ fn openai(ui: &mut Ui, ctx: &mut Ctx, r: Rect, base: &str, token: &str, show: bo
         let tps = if line.seconds > 0.0 { line.tokens as f64 / line.seconds } else { 0.0 };
         ui.label(Rect::new(r.x, y, r.w, 22.0), &format!("{}  {}  {}  {} · {:.2}s · {:.1} tok/s", line.when, line.status, line.route, trf("prompt {} · wrote {}", &[&line.prompt_tokens, &line.tokens]), line.seconds, tps), 12.0, Font::Mono, if line.status == 200 { t.ink2 } else { t.critical });
         y += 22.0;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn the_quick_test_talks_to_the_server_over_http() {
+        let owner = crate::catalog::owner::Owner::new();
+        let server = crate::server::Server::start(owner.handle.clone(), "test-token".into(), 0, Default::default()).unwrap();
+        // No engine: the model route answers, and says so.
+        let (status, body) = super::post(server.port, "test-token", "/v1/chat/completions", "{}").unwrap();
+        assert!(status == 503 && body.contains("unavailable"), "{status} {body}");
+        assert_eq!(super::post(server.port, "wrong", "/v1/chat/completions", "{}").unwrap().0, 401);
+        let port = server.port;
+        drop(server);
+        std::thread::sleep(std::time::Duration::from_millis(300));
+        assert!(super::post(port, "test-token", "/health", "").is_err());
     }
 }

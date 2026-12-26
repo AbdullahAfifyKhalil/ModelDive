@@ -52,7 +52,8 @@ fn specs(views: &[ViewInfo]) -> Vec<App> {
         app(ActionSpec::new("views.list", "List views", "The app's views: name, section, hint, whether each applies to the open model, and its actions (capability names).").bool("all", "Include views that do not apply to the open model.").read_only()),
         app(ActionSpec::new("views.current", "Current view", "Which view is showing, with what it shows (its context).").read_only()),
         app(ActionSpec::new("views.explain", "Explain a screen", "Explain a view for a newcomer, a student or an expert, from the view's own description, what it shows now (its context) and the glossary words in them; also lists what can be done there. Default view: the current one (or, from Explain this screen, the one shown before it).").str("view", "View name, e.g. Attention.").choice("audience", "Who it is for (default newcomer).", &crate::views::creative4::AUDIENCE_KEYS).read_only()),
-        model(ActionSpec::new("views.context", "Read a view", "What a view is showing, in words and numbers (what the assistant reads), without switching to it.").str("view", "View name, e.g. Attention, Logit lens, Tensors.").req().read_only()),
+        model(ActionSpec::new("views.context", "Read a view", "What a view is showing, in words (context) and as numbers (data: its whole last result), without switching to it.").str("view", "View name, e.g. Attention, Logit lens, Tensors.").req().read_only()),
+        app(ActionSpec::new("views.keep", "Keep a view's result", "Store what a view measured last among the kept results (results.list), so it can be compared with a later run of the same view (results.compare). Run the view, keep it, change something, run and keep again, then compare the two ids.").str("view", "View name, e.g. What-if lab, Perplexity.").req().returns("id", t("string", "The record's id."))),
         app(ActionSpec::new("views.scene", "A view's 3-D scene", "The 3-D scene a view would show (nodes and edges, as the headset gets them), without switching to it.").str("view", "View name, e.g. Algorithms, Datasets 3-D, Bioinformatics.").req().read_only()),
         app(ws_fields(ActionSpec::new("views.open", "Open a view", "Switch to a view and carry a selection there (the app's hand-off, 'Open in…'): the fields are written into the Workspace; run starts the view's work at once.").str("view", "View name.").req()).str("term", "A glossary term id (Tutorial).").bool("run", "Start the view's work at once.")),
         app(ActionSpec::new("history.back", "Back", "Go back to the previous view and selection (⌘[).")),
@@ -79,8 +80,9 @@ fn specs(views: &[ViewInfo]) -> Vec<App> {
             .bool("open", "Show (default) or hide the panel.").str("question", "A question to put in the input.").path("image", "Path to a local picture (PNG, JPEG, GIF, BMP or WebP) to attach.").bool("clear_images", "Remove pending attached pictures.").bool("about_view", "Attach the current view's context, as the view header's Ask AI does.").bool("send", "Send the question at once.").bool("stop", "Stop the answer being written, as the panel's Stop button does.").choice("confirm", "Answer the assistant's held tool calls (those that write files, use the network or change settings), as its Allow / Always / Deny buttons do.", &["allow", "always", "deny"])),
         app(ActionSpec::new("assistant.state", "Assistant state", "The assistant panel as the user sees it: open or not, its button's state (Closed, Open, Thinking, NeedsSetup), provider and model, suggested questions, the input and attachment, and the conversation with each tool call as a step.").read_only()),
         app(ActionSpec::new("learn.why", "The idea behind a view", "The idea a view rests on, as a short animated lesson (softmax, attention, gradient descent…). Without idea: the list. With one: opens it. From zero: the view Start here.").str("view", "View name (default: the current one).").str("idea", "Id of the idea to open, from the list.")),
+        app(ActionSpec::new("learn.progress", "Progress in the course", "The lessons of Start here that are done and where the reader stopped. finished marks lessons as done (never undone here), at keeps the place. The window and the headset share it.").str("finished", "Lesson ids, separated by commas.").str("at", "Where the reader is: lesson id, a colon and the step from 0.").str("project", "Begin or go on with a guided project: its id. The answer lists every project with its step.")),
         app(ActionSpec::new("learn.equations", "The running equations as a picture", "What the current view is calculating, as formulas with the run's real numbers: the card on stage as a PNG (base64), its number and how many there are. step chooses another card. For the headset; in the window use the view's own equations action.").str("step", "Card number from 1, id, next or back.").bool("on", "Switch the view to its Equations first.").num("at", "The moment of the card's animation, 0 to 1 (default: where the window is).").range(0.0, 1.0)),
-        app(ActionSpec::new("models.start", "Start a ready model", "Open one of the models of the ready catalogue (models.ready) with its example, read over the network from Hugging Face. Any other model: models.use.").str("repo", "owner/name, as models.ready lists it.").req().long()),
+        App { spec: ActionSpec::new("models.start", "Start a ready model", "Open one of the models of the ready catalogue (models.ready) with its example, read over the network from Hugging Face. Any other model: models.use.").str("repo", "owner/name, as models.ready lists it.").req().long(), needs_model: false, open_world: true, writes: false },
         app(ActionSpec::new("app.film", "Play the introduction film", "Play the 99-second narrated film that shows what ModelDive is, over the whole window (Escape ends it).")),
         app(ActionSpec::new("app.tour", "Take the tour", "Start the guided tour of the window, or with setup=true the first-run setup (goal, language, look, and connecting an AI tool or key for the assistant).").bool("setup", "Open the setup instead of the tour.")),
         app(ActionSpec::new("app.theme", "Light or dark", "The app's theme: the choice (system, light or dark), the theme shown now, and its main colours. Pass appearance to change it; the window switches at once and the choice is kept.")
@@ -293,8 +295,16 @@ pub fn call(st: &mut Studio, name: &str, args: &Json) -> Option<Result<Outcome, 
         "views.context" => {
             let v = s(args, "view").unwrap_or_default();
             match st.views.iter().find(|x| x.name().eq_ignore_ascii_case(&v)) {
-                Some(view) => done(obj! { "view" => view.name(), "context" => view.context(&st.ctx) }),
+                Some(view) => done(obj! { "view" => view.name(), "context" => view.context(&st.ctx), "data" => view.data(&st.ctx) }),
                 None => Err(CallError::new("not_found", format!("no view named {v}"))),
+            }
+        }
+        "views.keep" => {
+            let v = s(args, "view").unwrap_or_default();
+            let Some(name) = st.views.iter().map(|x| x.name()).find(|x| x.eq_ignore_ascii_case(&v)) else { return Some(Err(CallError::new("not_found", format!("no view named {v}")))) };
+            match crate::components::results::keep(st, name) {
+                Some(id) => done(obj! { "id" => id, "view" => name }),
+                None => Err(CallError::new("nothing_yet", format!("{name} has measured nothing yet, or the results file could not be written"))),
             }
         }
         "views.scene" => {
@@ -527,13 +537,17 @@ pub fn call(st: &mut Studio, name: &str, args: &Json) -> Option<Result<Outcome, 
             let behind = crate::components::why::behind(name);
             match s(args, "idea").filter(|i| !i.is_empty()) {
                 None => Ok(Outcome::Done(Value::json(obj! { "view" => name, "ideas" => Json::Array(behind.iter().map(|i| Json::from(*i)).collect()), "all" => Json::Array(crate::foundations::IDS.iter().map(|i| Json::from(*i)).collect()) }))),
-                Some(idea) if crate::foundations::IDS.contains(&idea.as_str()) => {
+                Some(idea) if crate::views::course::find(&idea).is_some() => {
                     crate::foundations::request(&idea, crate::foundations::Evidence { view: name.into(), ..Default::default() });
                     Ok(Outcome::Done(Value::json(obj! { "opened" => idea })))
                 }
                 Some(idea) => Err(CallError::bad(format!("no idea called {idea}; call without one for the list"))),
             }
         })(),
+        "learn.progress" => {
+            let finished = s(args, "finished").unwrap_or_default();
+            done(crate::views::course::progress(&mut st.ctx.settings, &finished, s(args, "at").as_deref(), &s(args, "project").unwrap_or_default()))
+        }
         "learn.equations" => (|| {
             let view = st.current();
             if s(args, "step").is_some() || args.get("on").and_then(Json::as_bool) == Some(true) {

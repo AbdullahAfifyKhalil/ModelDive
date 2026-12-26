@@ -5,8 +5,7 @@
 
 use std::sync::Arc;
 
-use crate::components::motion_previews::{self, PreviewKind};
-use crate::lang::{mark, tr, tr_s, trf};
+use crate::lang::{mark, tr, trf};
 use modeldive_core::{obj, Json};
 use modeldive_ui::canvas::{Color, Rect};
 use modeldive_ui::{id, ButtonKind, Font, Ui};
@@ -221,7 +220,6 @@ impl View for Headset {
         let r = super::header(ui, r, &tr("Headset"), &tr("See the model in 3-D in a VR or AR headset and walk inside it while you work here: the headset's browser opens a page this app serves (WebXR, no app to install), and every selection, view change and live run stays in step both ways. Works with Meta Quest, Apple Vision Pro, Android XR, Pico, PC VR headsets and any second browser."));
         let on = ctx.xr.settings.on;
         let info = ctx.xr.info.clone().map(|i| if ctx.hide.pairing { Arc::new(i.without_pairing()) } else { i });
-        let accent = t.palette[2];
         let mut toggle_xr = false;
 
         // Top Tonal Headset Control Strip.
@@ -265,89 +263,19 @@ impl View for Headset {
         }
         let rest_r = Rect::new(r.x, ctrl_r.bottom() + 12.0, r.w, (r.bottom() - ctrl_r.bottom() - 12.0).max(120.0));
         let Some(info) = info else {
-            let guide = motion_previews::guide_for("Headset");
             ui.scroll(id("headset-off-scroll"), rest_r, |ui, a| {
                 let col_w = a.w.max(240.0);
-                let stacked = col_w < 680.0;
-                let cpad = 18.0;
-                let inner_w = (col_w - cpad * 2.0).max(200.0);
-                let stage_w = if stacked { inner_w } else { (inner_w * 0.44).clamp(240.0, 380.0) };
-                let info_w = if stacked { inner_w } else { (inner_w - stage_w - 22.0).max(220.0) };
-                let head = tr_s(guide.headline);
-                let sum = tr_s(guide.summary);
-                let hlines = ui.text.wrap(head, info_w, 16.5, Font::Bold, ui.canvas.scale);
-                let hh = hlines.len().max(1) as f32 * 22.0;
-                let slines = ui.text.wrap(sum, info_w, 12.5, Font::Regular, ui.canvas.scale);
-                let sh = slines.len().max(1) as f32 * 18.5;
-                let bh: f32 = guide.bullets.iter().map(|b| ui.text.wrap(tr_s(b), (info_w - 22.0).max(120.0), 12.0, Font::Regular, ui.canvas.scale).len().max(1) as f32 * 17.5 + 4.0).sum();
-                let info_h = 26.0 + hh + 6.0 + sh + 10.0 + bh;
-                let stage_h = if stacked { 172.0 } else { info_h.max(200.0) };
-                let top_h = if stacked { stage_h + 16.0 + info_h } else { stage_h.max(info_h) };
-                let hero_h = cpad + top_h + 16.0 + 26.0 + cpad;
-                let hero = Rect::new(a.x, a.y, col_w, hero_h);
-                ui.canvas.fill_round_rect(hero, 14.0, t.surface);
-                ui.canvas.stroke_round_rect(hero, 14.0, 1.0, accent.with_alpha(if t.dark { 0.34 } else { 0.24 }));
-
-                let inner = Rect::new(hero.x + cpad, hero.y + cpad, inner_w, hero_h - cpad * 2.0);
-                let (stage_r, info_r) = if stacked {
-                    (Rect::new(inner.x, inner.y, stage_w, stage_h), Rect::new(inner.x, inner.y + stage_h + 16.0, info_w, info_h))
-                } else {
-                    (ui.at(inner, 0.0, stage_w, inner.y, stage_h), ui.at(inner, stage_w + 22.0, info_w, inner.y, top_h))
-                };
-                motion_previews::draw_preview(ui, stage_r, PreviewKind::HeadsetVr, accent, guide.badge);
-
-                let mut iy = info_r.y;
-                let tag = tr("WebXR · Zero App Install");
-                let tw = (ui.text_width(&tag, 10.5, Font::Bold) + 18.0).min(info_r.w);
-                let pr = ui.at(info_r, 0.0, tw, iy, 20.0);
-                ui.canvas.fill_round_rect(pr, 10.0, accent.with_alpha(if t.dark { 0.20 } else { 0.11 }));
-                ui.canvas.stroke_round_rect(pr, 10.0, 1.0, accent.with_alpha(0.32));
-                ui.label_center(pr, &tag, 10.5, Font::Bold, if t.dark { accent.mix(Color::WHITE, 0.25) } else { accent });
-                iy += 26.0;
-                for l in &hlines {
-                    ui.label(Rect::new(info_r.x, iy, info_r.w, 22.0), l, 16.5, Font::Bold, t.ink);
-                    iy += 22.0;
-                }
-                iy += 4.0;
-                for l in &slines {
-                    ui.label(Rect::new(info_r.x, iy, info_r.w, 18.5), l, 12.5, Font::Regular, t.ink2);
-                    iy += 18.5;
-                }
-                iy += 10.0;
-                for b in &guide.bullets {
-                    let bt = tr_s(b);
-                    let blines = ui.text.wrap(bt, (info_r.w - 22.0).max(120.0), 12.0, Font::Regular, ui.canvas.scale);
-                    let dot = ui.at(info_r, 0.0, 14.0, iy + 2.0, 14.0);
-                    ui.canvas.fill_circle(dot.x + 7.0, dot.y + 7.0, 6.5, accent.with_alpha(if t.dark { 0.22 } else { 0.13 }));
-                    let ck = if t.dark { accent.mix(Color::WHITE, 0.28) } else { accent };
-                    ui.canvas.line(dot.x + 4.4, dot.y + 7.1, dot.x + 6.4, dot.y + 9.2, 1.4, ck);
-                    ui.canvas.line(dot.x + 6.4, dot.y + 9.2, dot.x + 10.0, dot.y + 5.0, 1.4, ck);
-                    for (li, bl) in blines.iter().enumerate() {
-                        ui.label(ui.at(info_r, 20.0, (info_r.w - 20.0).max(80.0), iy + li as f32 * 17.5, 17.5), bl, 12.0, Font::Regular, t.ink);
-                    }
-                    iy += blines.len().max(1) as f32 * 17.5 + 4.0;
-                }
-
-                // Single-line supported headsets chip strip at the bottom of hero card.
-                let hy = inner.y + top_h + 16.0;
-                ui.canvas.fill_rect(Rect::new(inner.x, hy - 8.0, inner.w, 1.0), t.border.with_alpha(0.5));
-                let headsets = ["Meta Quest", "Apple Vision Pro", "Android XR", "Pico", "PC VR", "Second Browser"];
-                let hws: Vec<f32> = headsets.iter().map(|s| ui.text_width(s, 11.0, Font::Medium) + 20.0).collect();
-                let htot: f32 = hws.iter().sum::<f32>() + (headsets.len() - 1) as f32 * 6.0;
-                crate::components::hstrip(ui, id("headset-compat-strip"), Rect::new(inner.x, hy, inner.w, 24.0), htot, t.surface, |ui, sr, sx| {
-                    let mut ox = 0.0f32;
-                    for (&lbl, &w) in headsets.iter().zip(&hws) {
-                        let cr = ui.at(sr, ox - sx, w, sr.y + 1.0, 22.0);
-                        ui.canvas.fill_round_rect(cr, 11.0, t.chrome);
-                        ui.canvas.stroke_round_rect(cr, 11.0, 1.0, t.border.with_alpha(0.75));
-                        ui.label_center(cr, lbl, 11.0, Font::Medium, t.ink2);
-                        ox += w + 6.0;
-                    }
-                });
-
-                let mut y = hero.bottom() + 16.0;
+                let (_, h) = crate::components::showcase::draw(
+                    ui,
+                    a,
+                    "Headset",
+                    &tr("Walk through the open model in a headset"),
+                    &tr("The headset opens a page from this computer in its own browser, so there is nothing to install on it. What you choose there is chosen here too, and the other way round. A second browser window on this computer works as well, to try it without a headset."),
+                    &[],
+                );
+                let mut y = a.y + h + 18.0;
                 // 3-Step Visual Setup Cards.
-                ui.label(Rect::new(a.x, y, col_w, 18.0), &tr("How to connect in 3 steps").to_uppercase(), 10.5, Font::Bold, t.muted);
+                ui.label(Rect::new(a.x, y, col_w, 18.0), &tr("How to connect in 3 steps"), 13.0, Font::Bold, t.ink);
                 y += 22.0;
                 let steps = [
                     ("1", tr("Turn on headset mode"), tr("Click Turn on above to start a local encrypted WebXR room on your Wi-Fi."), t.series),
@@ -380,27 +308,7 @@ impl View for Headset {
                 let usb_r = Rect::new(a.x, y, col_w, 30.0);
                 ui.paragraph(ui.at(usb_r, 14.0, (usb_r.w - 28.0).max(60.0), usb_r.y + 4.0, 34.0), &tr("Or with a USB cable: turn on the headset's developer mode once, then open http://localhost:47801 in it.").replace("47801", &ctx.xr.settings.local_port.to_string()), 11.5, Font::Regular, t.muted);
 
-                // Unified Standard Headset Guide & Controls Card.
-                let guide_y = usb_r.bottom() + 12.0;
-                let guide_r = Rect::new(a.x, guide_y, col_w, 128.0);
-                ui.canvas.fill_round_rect(guide_r, 10.0, t.surface);
-                if t.high_contrast {
-                    ui.canvas.stroke_round_rect(guide_r, 10.0, 1.0, t.border);
-                }
-                let gi = guide_r.inset(14.0);
-                ui.label(Rect::new(gi.x, gi.y, gi.w, 18.0), "STANDARD HEADSET GUIDE (QUEST 3 / 3S · VISION PRO · PICO · ANDROID XR)", 10.5, Font::Bold, t.muted);
-                let guide_lines = [
-                    "• Wi-Fi: Open the HTTPS link in the headset browser → Advanced → Proceed (once) → enter 6-digit code → Enter VR or AR Passthrough.",
-                    "• USB-C: Plug in with Developer Mode on → open http://localhost:47801 (zero latency, no certificate prompt).",
-                    "• Controls: Left stick walks/flies · Right stick turns · Trigger or hand pinch selects layers, heads & tokens (two-way desktop sync).",
-                    "• Best 3-D views: Live Galaxy, 3-D World, Model MRI, Embedding Space, and Attention — switch on desktop to update the headset live.",
-                ];
-                let mut gy = gi.y + 22.0;
-                for line in &guide_lines {
-                    let h = ui.paragraph(Rect::new(gi.x, gy, gi.w, 36.0), &line.replace("47801", &ctx.xr.settings.local_port.to_string()), 11.5, Font::Regular, t.ink2);
-                    gy += h + 3.0;
-                }
-                (gy.max(guide_r.bottom())) - a.y + 16.0
+                usb_r.bottom() + 20.0 - a.y
             });
             if toggle_xr {
                 ctx.xr.settings.on = !on;
@@ -674,7 +582,7 @@ impl View for Headset {
                 ui.paragraph(ui.at(mr, 10.0, (mr.w - 20.0).max(60.0), mr.y + 34.0, (mr.h - 38.0).max(16.0)), desc, 11.0, Font::Regular, t.ink2);
             }
             let views_y = my0 + if mcols == 3 { mch + 10.0 } else { 3.0 * mch + 20.0 };
-            ui.label(Rect::new(gc.x, views_y, gc.w, 18.0), "Best 3-D views: Live Galaxy · 3-D World · Model MRI · Embedding Space · Attention (updates live in sync)", 11.5, Font::Regular, t.muted);
+            ui.label(Rect::new(gc.x, views_y, gc.w, 18.0), &tr("Good to walk in: Live, 3-D world, Model MRI, Embedding space and Attention."), 11.5, Font::Regular, t.muted);
             ry = guide_card.bottom() + gap;
 
             // Card 4: Compact Connection Troubleshooting card.

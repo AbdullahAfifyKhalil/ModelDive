@@ -144,11 +144,7 @@ impl Workspace {
     }
 
     pub fn save(&self, model: &std::path::Path) {
-        let p = Self::path_for(model);
-        if let Some(d) = p.parent() {
-            let _ = std::fs::create_dir_all(d);
-        }
-        let _ = std::fs::write(p, self.to_json().to_pretty());
+        let _ = modeldive_core::map::atomic_write(&Self::path_for(model), self.to_json().to_pretty().as_bytes());
     }
 }
 

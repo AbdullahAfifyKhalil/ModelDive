@@ -3,10 +3,10 @@
 use modeldive_core::Json;
 use modeldive_ui::canvas::Rect;
 use modeldive_ui::charts::{self, Orbit};
-use modeldive_ui::{id, ButtonKind, Font, Ui};
+use modeldive_ui::{id, Font, Ui};
 
 use crate::lang::{mark, tr, trf};
-use super::{empty, error, header, need_engine, working, View};
+use super::{empty, error, header, working, View};
 use crate::jobs::Job;
 use crate::util::{self, arr, f, floats, s};
 use crate::Ctx;
@@ -164,7 +164,7 @@ impl View for Embeddings {
             empty(ui, r, &tr("No embedding table"), &tr("This model has no table of token vectors to place in space."));
             return;
         };
-        let body = header(ui, r, &tr("Embeddings"), &trf("The rows of {}, placed by their three main directions (principal components). Drag to turn, scroll to zoom.", &[&table]));
+        let body = header(ui, r, &tr("Embeddings"), &tr("Each point is one token: the list of numbers the model starts from when it reads it. Tokens used in the same way end up close together. Drag to turn, scroll to zoom."));
         let job = self.job.get_or_insert_with(|| {
             let source = source.clone();
             let tokens = tokens.clone();
@@ -234,6 +234,16 @@ impl View for Embeddings {
             self.neighbours = Some(nearest(m, &table, index.get(h).copied().unwrap_or(h)));
         }
 
+        // Open with one token chosen, so its neighbours can be read at once.
+        if self.neighbours.is_none() && self.focus.is_none() {
+            let long = |l: &String| util::visible(l).trim().chars().filter(|c| c.is_alphabetic()).count();
+            let first = labels.iter().position(|l| util::visible(l).trim().eq_ignore_ascii_case("the")).or_else(|| labels.iter().position(|l| long(l) > 2)).or_else(|| labels.iter().position(|l| util::visible(l).trim() == "a")).or_else(|| labels.iter().position(|l| long(l) > 0));
+            if let Some(i) = first {
+                self.focus = Some(i);
+                self.neighbours = Some(nearest(m, &table, index.get(i).copied().unwrap_or(i)));
+            }
+        }
+
         // Side panel: view choice, search, neighbours.
         let mut y = side.y;
         modeldive_ui::audit::bind("layout");
@@ -241,6 +251,8 @@ impl View for Embeddings {
             self.flat = k == 1;
         }
         y += 42.0;
+        ui.label(Rect::new(side.x, y, side.w, 18.0), &trf("Table: {}", &[&table]), 11.5, Font::Regular, t.muted);
+        y += 22.0;
         let explained = floats(&j, "explained");
         if !explained.is_empty() {
             let total: f32 = explained.iter().sum();
@@ -291,150 +303,4 @@ fn nearest(m: &crate::Opened, table: &str, row: usize) -> Job<Vec<(usize, f64)>>
     let source = m.source.clone();
     let table = table.to_string();
     Job::spawn(move |_| modeldive_analysis::projection::nearest_rows(source.as_ref(), &table, row as u64, 24).map_err(|e| e.to_string()))
-}
-
-// ---------------------------------------------------------------------------------------------
-
-#[derive(Default)]
-pub struct Tokenizer {
-    text: String,
-    ids: Vec<u32>,
-    pieces: Vec<String>,
-    last: String,
-    /// The start tokens the model adds (positions in the Workspace count them).
-    offset: usize,
-    /// This model has no text-generation engine to tokenize with (the `tokenizer.*` capabilities
-    /// cover the other kinds): nothing to wait for.
-    no_engine: bool,
-    sync: crate::workspace::PromptSync,
-}
-
-impl View for Tokenizer {
-    fn name(&self) -> &'static str {
-        mark("Tokenizer")
-    }
-    fn group(&self) -> &'static str {
-        mark("Model")
-    }
-    fn hint(&self) -> &'static str {
-        mark("How text is cut into the pieces the model reads")
-    }
-    fn reset(&mut self) {
-        self.ids.clear();
-        self.last.clear();
-    }
-    fn syncs_workspace(&self) -> bool {
-        true
-    }
-    fn context(&self, _ctx: &Ctx) -> String {
-        format!("Tokenizer: \"{}\" is {} tokens.", self.text.chars().take(500).collect::<String>(), self.ids.len())
-    }
-    fn busy(&self) -> bool {
-        self.text != self.last && !self.no_engine
-    }
-    fn actions(&self) -> Vec<super::ActionSpec> {
-        use super::ActionSpec as A;
-        let data = crate::catalog::spec::t("object", "text, count, characters, characters_per_token, tokens [{index, id, piece}], selected (index or null).");
-        vec![
-            A::new("encode", mark("Cut text into tokens"), "Put text in the Tokenizer view and cut it into the model's tokens; the result lists every token's id and text piece.").str("text", "The text.").req().long().returns("data", data.clone()),
-            A::new("select", mark("Select a token"), "Select one token of the text (the selection is shared: Attention, Logit lens… follow it).").int("index", "Token index in the text, from 0 (start tokens not counted).").req().range(0.0, 1.0e7).returns("data", data.clone()),
-            A::new("ids", mark("Token ids"), "The token ids of the text shown (what Copy ids copies).").read_only().returns("data", data),
-        ]
-    }
-    fn act(&mut self, ctx: &mut Ctx, action: &str, args: &Json) -> Option<String> {
-        match action {
-            "encode" => {
-                self.text = args.get("text").and_then(Json::as_str)?.to_string();
-                self.sync.push(&mut ctx.ws, &self.text);
-                Some(format!("tokenizing {} characters", self.text.chars().count()))
-            }
-            "select" => {
-                let i = args.get("index").and_then(Json::as_i64).filter(|v| *v >= 0)? as usize;
-                if i >= self.ids.len() {
-                    return None;
-                }
-                ctx.ws.token = Some(i + self.offset);
-                Some(format!("token {i} selected"))
-            }
-            "ids" => Some(self.ids.iter().map(|i| i.to_string()).collect::<Vec<_>>().join(", ")),
-            _ => None,
-        }
-    }
-    fn data(&self, ctx: &Ctx) -> Json {
-        use modeldive_core::obj;
-        let chars = self.text.chars().count();
-        let toks: Vec<Json> = self.ids.iter().zip(&self.pieces).enumerate().take(4096).map(|(i, (id, p))| obj! { "index" => i as i64, "id" => *id as i64, "piece" => p.clone() }).collect();
-        obj! {
-            "text" => self.text.clone(), "count" => self.ids.len() as i64, "characters" => chars as i64,
-            "characters_per_token" => chars as f64 / self.ids.len().max(1) as f64, "tokens" => Json::Array(toks),
-            "selected" => ctx.ws.token.and_then(|t| t.checked_sub(self.offset)).filter(|t| *t < self.ids.len()).map(|t| t as i64),
-        }
-    }
-
-    fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
-        let t = ui.theme.clone();
-        let body = header(ui, r, &tr("Tokenizer"), &tr("Type anything: each coloured piece is one token, the unit the model reads and writes."));
-        self.no_engine = ctx.model.as_ref().is_some_and(|m| !matches!(m.kind, crate::ModelKind::TextGeneration | crate::ModelKind::Unknown));
-        let Some(engine) = need_engine(ui, ctx, body) else { return };
-        if self.text.is_empty() && self.last.is_empty() {
-            self.text = "ModelDive looks inside models. مرحبا بالعالم! 1234567 tokens…".into();
-        }
-        let input = Rect::new(body.x, body.y, body.w, 110.0);
-        self.sync.pull(&ctx.ws, &mut self.text);
-        crate::components::act::text_area(ui, "encode", id("tok-text"), input, &mut self.text, &tr("Text to cut into tokens"));
-        self.sync.push(&mut ctx.ws, &self.text);
-        if self.text != self.last {
-            self.ids = engine.tokenizer.encode(&self.text);
-            self.pieces = self.ids.iter().map(|&tid| engine.tokenizer.decode(&[tid], false)).collect();
-            self.last = self.text.clone();
-        }
-        let y = input.bottom() + 14.0;
-        let chars = self.text.chars().count();
-        let info = trf("{} tokens · {} characters · {} characters per token", &[&self.ids.len(), &chars, &format!("{:.2}", chars as f32 / self.ids.len().max(1) as f32)]);
-        ui.label(Rect::new(body.x, y, body.w, 20.0), &info, 12.5, Font::Regular, t.ink2);
-        if crate::components::act::button(ui, "ids", Rect::new(body.right() - 110.0, y - 4.0, 110.0, 26.0), &tr("Copy ids"), ButtonKind::Normal) {
-            ui.state.clipboard_out = Some(self.ids.iter().map(|i| i.to_string()).collect::<Vec<_>>().join(", "));
-        }
-        // Positions are counted as the model reads them, with its start token.
-        let offset = engine.tokenizer.with_start(Vec::new()).len();
-        self.offset = offset;
-        let pieces: Vec<String> = engine.tokenizer.with_start(Vec::new()).iter().chain(&self.ids).map(|&tid| util::visible(&engine.tokenizer.decode(&[tid], false))).collect();
-        let row = Rect::new(body.x, y + 30.0, body.w, 26.0);
-        let text = self.text.clone();
-        crate::components::tokens::token_row(ui, ctx, row, &pieces, &text, "Tokenizer");
-        let chosen = crate::components::tokens::chosen(ctx, pieces.len()).and_then(|k| k.checked_sub(offset));
-        let mut picked = None;
-        let y = y + 30.0;
-        let area = Rect::new(body.x, y + 32.0, body.w, body.bottom() - y - 32.0);
-        let ids = self.ids.clone();
-        ui.scroll(id("tok-chips"), area, |ui, a| {
-            let (mut x, mut yy) = (a.x, a.y);
-            for (i, &tid) in ids.iter().enumerate() {
-                let piece = engine.tokenizer.decode(&[tid], false);
-                let shown = util::visible(&piece);
-                let shown = if shown.is_empty() { "∅".to_string() } else { shown };
-                let w = ui.text_width(&shown, 13.0, Font::Mono) + 14.0;
-                if x + w > a.right() {
-                    x = a.x;
-                    yy += 34.0;
-                }
-                let chip = Rect::new(x, yy, w, 28.0);
-                let c = t.palette[i % 6];
-                ui.canvas.fill_round_rect(chip, 5.0, c.with_alpha(0.16));
-                if chosen == Some(i) {
-                    ui.canvas.stroke_round_rect(chip, 5.0, 1.5, t.series_strong);
-                }
-                ui.label_center(chip, &shown, 13.0, Font::Mono, t.ink);
-                if ui.clicked(chip) {
-                    picked = Some(i + offset);
-                }
-                ui.tooltip(chip, format!("{}\n“{}”", trf("token {}", &[&tid]), piece.escape_debug()));
-                x += w + 4.0;
-            }
-            yy - a.y + 40.0
-        });
-        if picked.is_some() {
-            ctx.ws.token = picked;
-        }
-    }
 }

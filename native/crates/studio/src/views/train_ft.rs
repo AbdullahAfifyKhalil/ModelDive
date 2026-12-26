@@ -209,14 +209,41 @@ impl FineTune {
         j
     }
 
+    /// What is wrong with a value of the recipe, in words.
+    fn field_problem(&self, i: usize) -> Option<String> {
+        use modeldive_engine::train::keys;
+        let (key, label) = FIELDS[i];
+        let v = self.fields[i].trim();
+        if (key == "beta" && !(2..5).contains(&self.method)) || (v.is_empty() && !matches!(key, "r" | "lr" | "steps")) {
+            return None;
+        }
+        let want = if key == "steps" { keys::Want::Whole(1) } else { keys::want(&keys::FINETUNE, key)? };
+        super::train::problem_with(want, key, &tr(label), v)
+    }
+
+    /// Why the run cannot start as it stands (besides a missing model).
+    fn blocked(&self) -> Option<String> {
+        let d = self.dataset.trim();
+        if d.is_empty() {
+            return Some(tr("Choose a dataset (open one in Datasets, or type its path)."));
+        }
+        if !Path::new(d).exists() {
+            return Some(trf("There is no file at {}", &[&d]));
+        }
+        if !self.modules.iter().any(|m| *m) {
+            return Some(tr("Choose at least one target module."));
+        }
+        (0..FIELDS.len()).find_map(|i| self.field_problem(i))
+    }
+
     fn prompt_list(&self) -> Vec<String> {
         self.prompts.split('|').map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).collect()
     }
 
     fn plan(&self, ctx: &Ctx) -> Result<Plan, String> {
         let m = ctx.model.as_ref().ok_or_else(|| tr("Open a language model first."))?;
-        if self.dataset.trim().is_empty() {
-            return Err(tr("Choose a dataset (open one in Datasets, or type its path)."));
+        if let Some(why) = self.blocked() {
+            return Err(why);
         }
         let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
         Ok(Plan { model: m.path.clone(), data: PathBuf::from(self.dataset.trim()), recipe: self.recipe(), out_dir: crate::settings::dir().join("train").join(format!("finetune-{stamp}")), prompts: self.prompt_list(), resume: None })
@@ -261,7 +288,7 @@ impl FineTune {
             )
             .named(&tr("Fine-tuning")),
         );
-        Ok(format!("started {}", self.label))
+        Ok(trf("Training {} started", &[&self.label]))
     }
 
     pub fn pause(&mut self, on: bool) {
@@ -440,6 +467,8 @@ impl FineTune {
         let warn_col = if t.dark { Color::hex(0xfbbf24) } else { Color::hex(0xb45309) };
         let model = ctx.model.as_ref().and_then(|m| m.path.file_name()).map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
         let has_model = !model.is_empty();
+        let fits = ctx.model.as_ref().is_none_or(|m| crate::finetune_job::covers(m.source.as_ref()));
+        let ok_col = if fits { ok_col } else { warn_col };
         let panel_title = if has_model {
             trf("Fine-tune {}", &[&model])
         } else {
@@ -458,7 +487,7 @@ impl FineTune {
             let dot = ui.at(banner, 12.0, 8.0, banner.y + 17.0, 8.0);
             ui.canvas.fill_circle(dot.x + 4.0, dot.y + 4.0, 4.0, ok_col);
             ui.label(ui.at(banner, 28.0, (banner.w - 40.0).max(40.0), banner.y + 5.0, 16.0), &model, 12.0, Font::Bold, t.ink);
-            ui.label(ui.at(banner, 28.0, (banner.w - 40.0).max(40.0), banner.y + 22.0, 14.0), &tr("Base weights ready for low-rank adapters"), 10.5, Font::Regular, ok_col);
+            ui.label(ui.at(banner, 28.0, (banner.w - 40.0).max(40.0), banner.y + 22.0, 14.0), &if fits { tr("Base weights ready for low-rank adapters") } else { tr("This kind of model cannot be fine-tuned here yet") }, 10.5, Font::Regular, ok_col);
             y += banner.h + 14.0;
         } else {
             let banner = Rect::new(inner.x, y, inner.w, 76.0);
@@ -562,7 +591,16 @@ impl FineTune {
         let is_pref = (2..5).contains(&self.method);
         let hint = if is_pref { tr("Rows with prompt, chosen and rejected (text or messages); the frozen base is the reference.") } else { tr("Rows with messages, prompt + completion, instruction + output, or text; loss on the assistant's tokens.") };
         let hh = ui.paragraph(Rect::new(inner.x, y, inner.w, 40.0), &hint, 11.0, Font::Regular, t.muted);
-        y += hh + 10.0;
+        y += hh + 6.0;
+        if !is_pref {
+            let (chosen, h) = crate::components::practice::row(ui, Rect::new(inner.x, y, inner.w, 24.0), &["chat"]);
+            match chosen {
+                Some(Ok(p)) => self.dataset = p,
+                Some(Err(e)) => ctx.notify(modeldive_ui::NoticeKind::Error, e),
+                None => {}
+            }
+            y += h + 6.0;
+        }
 
         // 4) Core LoRA parameters in a crisp 2x2 grid (Rank, Alpha, Learning rate, Steps).
         ui.canvas.fill_rect(Rect::new(inner.x, y, inner.w, 1.0), t.border.with_alpha(if t.dark { 0.35 } else { 0.45 }));
@@ -575,8 +613,13 @@ impl FineTune {
             let yy = y + (slot / 2) as f32 * 34.0;
             ui.label(ui.at(inner, col_off, (half - field_w - 4.0).max(24.0), yy + 6.0, 20.0), &tr(label), 12.0, Font::Regular, t.muted);
             let mut v = self.fields[idx].clone();
-            act::text_field(ui, "finetune", 0x7B_10 + idx as u64, ui.at(inner, col_off + half - field_w, field_w, yy, 28.0), &mut v, "");
+            let field = ui.at(inner, col_off + half - field_w, field_w, yy, 28.0);
+            act::text_field(ui, "finetune", 0x7B_10 + idx as u64, field, &mut v, "");
             self.fields[idx] = v;
+            if let Some(why) = self.field_problem(idx) {
+                ui.canvas.stroke_round_rect(field, 6.0, 1.6, t.critical);
+                ui.tooltip(field, why);
+            }
         }
         y += 74.0;
 
@@ -600,8 +643,13 @@ impl FineTune {
                 let yy = y + (slot / 2) as f32 * 34.0;
                 ui.label(ui.at(inner, col_off, (half - field_w - 4.0).max(24.0), yy + 6.0, 20.0), &tr(label), 12.0, Font::Regular, t.muted);
                 let mut v = self.fields[i].clone();
-                act::text_field(ui, "finetune", 0x7B_10 + i as u64, ui.at(inner, col_off + half - field_w, field_w, yy, 28.0), &mut v, "");
+                let field = ui.at(inner, col_off + half - field_w, field_w, yy, 28.0);
+                act::text_field(ui, "finetune", 0x7B_10 + i as u64, field, &mut v, "");
                 self.fields[i] = v;
+                if let Some(why) = self.field_problem(i) {
+                    ui.canvas.stroke_round_rect(field, 6.0, 1.6, t.critical);
+                    ui.tooltip(field, why);
+                }
                 slot += 1;
             }
             // Warm-up steps & Weight decay in Advanced mode.
@@ -629,7 +677,9 @@ impl FineTune {
             y += 40.0;
         }
         let has_data = !self.dataset.trim().is_empty();
-        let can = has_model && has_data && !self.running() && !self.wants_full();
+        let wrong = self.blocked();
+        let has_model = has_model && fits;
+        let can = has_model && wrong.is_none() && !self.running() && !self.wants_full();
         let bw = (inner.w - 12.0) / 2.0;
         let running = self.running();
         if running {
@@ -656,11 +706,11 @@ impl FineTune {
             let why = match (has_model, has_data) {
                 (false, false) => tr("Open a language model and pick a dataset file to enable Estimate & Start."),
                 (false, true) => tr("Open a language model above to enable Estimate & Start."),
-                (true, false) => tr("Click Browse… to choose a JSONL dataset file to enable Estimate & Start."),
-                (true, true) => String::new(),
+                (true, false) => tr("Press the practice set, or Browse… to choose a JSONL dataset file."),
+                (true, true) => wrong.unwrap_or_default(),
             };
             if !why.is_empty() {
-                let wh = ui.paragraph(Rect::new(inner.x, y, inner.w, 34.0), &why, 11.0, Font::Regular, accent);
+                let wh = ui.paragraph(Rect::new(inner.x, y, inner.w, 34.0), &why, 11.5, Font::Medium, if has_model && has_data { t.critical } else { accent });
                 y += wh + 6.0;
             }
         }
@@ -671,50 +721,48 @@ impl FineTune {
         // After a run: what to do with the adapter.
         let has = self.adapter.as_ref().is_some_and(|d| d.join("adapter_model.safetensors").exists());
         if has && !running {
-            if self.advanced {
-                if act::button(ui, "ft_chat", ui.at(inner, 0.0, bw, y, 30.0), &tr("Open in Chat with the adapter"), ButtonKind::Primary) {
-                    match self.open_chat(ctx) {
-                        Ok(m) => ctx.notify(modeldive_ui::NoticeKind::Success, m),
-                        Err(e) => ctx.notify(modeldive_ui::NoticeKind::Error, e),
+            if act::button(ui, "ft_chat", ui.at(inner, 0.0, bw, y, 30.0), &tr("Open in Chat with the adapter"), ButtonKind::Primary) {
+                match self.open_chat(ctx) {
+                    Ok(m) => ctx.notify(modeldive_ui::NoticeKind::Success, m),
+                    Err(e) => ctx.notify(modeldive_ui::NoticeKind::Error, e),
+                }
+            }
+            if act::button(ui, "ft_compare", ui.at(inner, bw + 12.0, bw, y, 30.0), &tr("Compare base and tuned"), ButtonKind::Normal) {
+                if let Err(e) = self.start_compare(ctx) {
+                    ctx.notify(modeldive_ui::NoticeKind::Error, e);
+                }
+            }
+            y += 38.0;
+            if act::button(ui, "ft_export", ui.at(inner, 0.0, bw, y, 30.0), &tr("Export merged model"), ButtonKind::Normal) {
+                if let Err(e) = self.start_export(ctx, None) {
+                    ctx.notify(modeldive_ui::NoticeKind::Error, e);
+                }
+            }
+            if act::button(ui, "ft_export", ui.at(inner, bw + 12.0, bw, y, 30.0), &tr("Export GGUF (Q8_0)"), ButtonKind::Normal) {
+                if let Err(e) = self.start_export(ctx, Some("Q8_0".into())) {
+                    ctx.notify(modeldive_ui::NoticeKind::Error, e);
+                }
+            }
+            y += 36.0;
+            let path = self.adapter.as_ref().map(|p| p.to_string_lossy().to_string()).unwrap_or_default();
+            y += ui.paragraph(Rect::new(inner.x, y, inner.w, 16.0), &trf("Adapter (PEFT): {}", &[&path]), 10.5, Font::Regular, t.muted) + 6.0;
+            if let Some(j) = &self.export {
+                let s = match &j.result {
+                    None => j.progress.get().1,
+                    Some(Ok(v)) => trf("Exported to {}", &[&v.get("merged").and_then(Json::as_str).unwrap_or("")]),
+                    Some(Err(e)) => e.clone(),
+                };
+                let done = match &j.result {
+                    Some(Ok(v)) => v.get("merged").and_then(Json::as_str).map(PathBuf::from),
+                    _ => None,
+                };
+                y += ui.paragraph(Rect::new(inner.x, y, inner.w, 16.0), &s, 11.5, Font::Regular, if matches!(j.result, Some(Err(_))) { t.critical } else { t.ink2 }) + 6.0;
+                if let Some(p) = done {
+                    if act::button(ui, "ft_export", ui.at(inner, 0.0, bw, y, 30.0), &tr("Open the merged model"), ButtonKind::Normal) {
+                        super::train::open_trained(ctx, &p, "Chat", None);
                     }
+                    y += 38.0;
                 }
-                if act::button(ui, "ft_compare", ui.at(inner, bw + 12.0, bw, y, 30.0), &tr("Compare base and tuned"), ButtonKind::Normal) {
-                    if let Err(e) = self.start_compare(ctx) {
-                        ctx.notify(modeldive_ui::NoticeKind::Error, e);
-                    }
-                }
-                y += 38.0;
-                if act::button(ui, "ft_export", ui.at(inner, 0.0, bw, y, 30.0), &tr("Export merged model"), ButtonKind::Normal) {
-                    if let Err(e) = self.start_export(ctx, None) {
-                        ctx.notify(modeldive_ui::NoticeKind::Error, e);
-                    }
-                }
-                if act::button(ui, "ft_export", ui.at(inner, bw + 12.0, bw, y, 30.0), &tr("Export GGUF (Q8_0)"), ButtonKind::Normal) {
-                    if let Err(e) = self.start_export(ctx, Some("Q8_0".into())) {
-                        ctx.notify(modeldive_ui::NoticeKind::Error, e);
-                    }
-                }
-                y += 36.0;
-                let path = self.adapter.as_ref().map(|p| p.to_string_lossy().to_string()).unwrap_or_default();
-                ui.label(Rect::new(inner.x, y, inner.w, 16.0), &trf("Adapter (PEFT): {}", &[&path]), 10.5, Font::Mono, t.muted);
-                y += 20.0;
-                if let Some(j) = &self.export {
-                    let s = match &j.result {
-                        None => j.progress.get().1,
-                        Some(Ok(v)) => trf("Exported to {}", &[&v.get("merged").and_then(Json::as_str).unwrap_or("")]),
-                        Some(Err(e)) => e.clone(),
-                    };
-                    ui.label(Rect::new(inner.x, y, inner.w, 16.0), &s, 10.5, Font::Regular, t.ink2);
-                    y += 20.0;
-                }
-            } else {
-                if act::button(ui, "ft_chat", ui.at(inner, 0.0, inner.w, y, 30.0), &tr("Open in Chat with the adapter"), ButtonKind::Primary) {
-                    match self.open_chat(ctx) {
-                        Ok(m) => ctx.notify(modeldive_ui::NoticeKind::Success, m),
-                        Err(e) => ctx.notify(modeldive_ui::NoticeKind::Error, e),
-                    }
-                }
-                y += 38.0;
             }
         }
         (y + 12.0 - inner.y).max(0.0)
@@ -835,7 +883,7 @@ impl FineTune {
                     if has_model {
                         trf("Loaded: {}", &[&model_name])
                     } else {
-                        tr("Click Open Model… on the left or grab a model from Model Zoo.")
+                        tr("Press Open Model… in the recipe, or get a model from Model Zoo.")
                     },
                 ),
                 (

@@ -7,6 +7,49 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Learn: from zero to a model at work
+
+- **176 lessons** in 24 chapters and seven levels, from "what is a number doing here" to training, testing, shrinking, serving and watching a model of your own. Each has moving pictures, a voice, something to try and a question. In all 25 languages.
+- **Projects**: nine guided projects done with the app's real tools. Clean a table, train a model on it, build a small language model from nothing, fine-tune one, give it a fair test, make it smaller, put it behind a server, then do it all with your own data. The app checks each step itself: it reads the file you saved, the run you trained and the calls your server answered.
+- **Practice**: exercises with fresh numbers every time, corrected at once with the way to the answer; what you got wrong comes back after some days.
+- **Where do I start?** A short placement test opens the course at the right level.
+- **Practice data** comes with the app (tables, stories, questions and answers, a quiz), one press away wherever a dataset is asked for.
+- The headset has the same levels, lessons and projects, and one shared place in them.
+
+### Train, use and deploy
+
+- A network trained here is recognised for what it is, says what it was trained for, and Live runs it on the values you type.
+- The first question to the local server loads the open model and is answered, instead of being refused until some view had used the model.
+- Convert keeps showing the size before and after while it checks the result.
+- Fine-tune says at once when a kind of model cannot be tuned here yet.
+- Data prep: exporting to a name that ends in .csv writes the table, not the list of steps.
+
+### Every page, looked at again
+
+- Pages open with something real: a benchmark that is read out in words, practice data already loaded, a small model already measured, a ready pipeline. Advertising cards, invented numbers and empty panels are gone.
+- Results say what they mean in a sentence, and say so when nothing was found.
+- 3-D pages put the whole scene in view at the start.
+- Weight editor: every field says what it is, and one press previews a first edit.
+- Circuits shows the words that matter most when a text is long; Embeddings opens with a word and its neighbours; Design explains each block and test.
+- **Twenty pages rebuilt in depth**: What-if, Red-team, Watch, Time machine, Franken-model, Cost and carbon, Fingerprint, Deploy, Perplexity, Guided, Paper mode, Memorisation, Probes, Thought timeline, How it learns, Experts, Benchmark, Datasets, Data prep and Dataset link. Each has a comparison to judge the number by, and says when a result is no better than chance.
+- **What it relies on** explains a prediction of the other kinds of model by blanking parts of what they were given.
+- Picture, sound and graph models open on an example that has already run.
+
+### Fixed
+
+- Writing stops calmly when a text fills the model's window, instead of ending with an error.
+- The local server honours `tool_choice`.
+- A folder that holds a recommender, a graph network, a GAN or a policy without a config opens as that model.
+- Requests that reach the local server together stand in line and are answered in the order they came, instead of being told to try again.
+- The heading of a model shows the end of a long path; hover for all of it.
+- Numbers inside a lesson are written with one kind of digits in every language.
+- Benchmark works for every kind of model the app opens, each with the test that suits it.
+- A translation model can be told which language to write.
+- The Tokenizer shows half letters and control characters by their bytes, and counts the vocabulary in whole letters.
+- In languages written from right to left, before and after are shown in reading order, and sizes such as (3, 4) are no longer turned around.
+- A picture model on the local server says that it cannot use tools, instead of ignoring them.
+- A field that holds a path shows its end, where the file name is.
+
 ## [0.4.15] - 2026-12-26
 
 ### Security

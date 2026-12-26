@@ -1,5 +1,17 @@
 //! The views, in the order the sidebar shows them.
 
+mod attribution;
+mod steering;
+pub mod experts;
+pub mod guided;
+pub mod paper;
+pub mod learning;
+pub mod perplexity;
+pub mod perplexity_read;
+pub mod probes;
+pub mod secrets;
+mod routing;
+mod tokenizer;
 pub mod agentlab;
 pub mod algo_draw;
 #[cfg(feature = "algorithms")]
@@ -8,6 +20,9 @@ pub mod app;
 pub mod archmap;
 pub mod bench;
 pub mod bench_sd_ui;
+mod bench_show;
+mod bench_tests;
+pub mod data_link;
 pub mod canvas;
 pub mod compare;
 pub mod creative;
@@ -72,6 +87,9 @@ pub mod forecast;
 pub mod graph;
 pub mod graph_core;
 pub mod rec_run;
+pub mod relies;
+pub mod relies_draw;
+pub mod relies_input;
 pub mod recommend;
 pub mod ts_draw;
 pub mod live_ts;
@@ -143,7 +161,8 @@ use crate::Ctx;
 
 // The shared components, under the names the views have always used.
 pub use crate::catalog::spec::ActionSpec;
-pub use crate::components::{button_width, empty, error, header, need_engine, pairs, segmented, stat, working};
+pub use creative5::depth_parts;
+pub use crate::components::{button_width, empty, empty_button, error, header, need_engine, pairs, segmented, segmented_strip, segmented_width, stat, working};
 
 /// Where a view sits in the sidebar. Groups with no view for the open model are not shown; the
 /// later ones (Convert, Build, Train) are the places for the tabs still to come.
@@ -351,15 +370,15 @@ pub fn all() -> Vec<Box<dyn View>> {
         Box::new(trust::Trust::default()),
         Box::new(creative3::ModelCard::default()),
         Box::new(deploy::Deploy::default()),
-        Box::new(model::Experts::default()),
+        Box::new(experts::Experts::default()),
         Box::new(space::Embeddings::default()),
-        Box::new(space::Tokenizer::default()),
+        Box::new(tokenizer::Tokenizer::default()),
         Box::new(space3d_embed::EmbedSpace::new_default()),
         Box::new(space3d_tok::TokSpace::default()),
         Box::new(course::Course::default()),
         Box::new(tutorial::Tutorial::default()),
         Box::new(creative4::Explain::default()),
-        Box::new(creative4::Guided::default()),
+        Box::new(guided::Guided::default()),
         Box::new(live::LiveView::default()),
         Box::new(encode::Encode::default()),
         Box::new(media::Translate::default()),
@@ -372,7 +391,7 @@ pub fn all() -> Vec<Box<dyn View>> {
         Box::new(generate::Generate::default()),
         Box::new(live_net::LiveNet::default()),
         Box::new(run::Chat::default()),
-        Box::new(run::Perplexity::default()),
+        Box::new(perplexity::Perplexity::default()),
         Box::new(calibration::Calibration::default()),
         Box::new(eval::Eval::default()),
         Box::new(failures::Failures::default()),
@@ -391,11 +410,12 @@ pub fn all() -> Vec<Box<dyn View>> {
         Box::new(f3d_concept::Concept::default()),
         Box::new(inside::Attention::default()),
         Box::new(state::StateView::default()),
-        Box::new(inside::Attribution::default()),
+        Box::new(attribution::Attribution::default()),
+        Box::new(relies::Relies::default()),
         Box::new(heads::Heads::default()),
-        Box::new(inside::Routing::default()),
+        Box::new(routing::Routing::default()),
         Box::new(inside::Patching::default()),
-        Box::new(inside::Steering::default()),
+        Box::new(steering::Steering::default()),
         Box::new(interp_circuits::Circuits::default()),
         Box::new(interp_features::Features::default()),
         Box::new(compare::Compare::default()),
@@ -405,9 +425,9 @@ pub fn all() -> Vec<Box<dyn View>> {
         Box::new(creative::Fingerprint::default()),
         Box::new(creative::CostMeter::default()),
         Box::new(creative2::Sound::default()),
-        Box::new(creative3::Probes::default()),
+        Box::new(probes::Probes::default()),
         Box::new(creative3::Memorisation::default()),
-        Box::new(creative4::PaperMode::default()),
+        Box::new(paper::PaperMode::default()),
         Box::new(creative5::RedTeam::default()),
         Box::new(creative2::TimeMachine::default()),
         Box::new(f3d_land::Landscape::default()),
@@ -421,7 +441,7 @@ pub fn all() -> Vec<Box<dyn View>> {
         Box::new(datatk::DataPrep::default()),
         #[cfg(feature = "bio")]
         Box::new(bio::Bio::default()),
-        Box::new(pro4::DataLink::default()),
+        Box::new(data_link::DataLink::default()),
         Box::new(convert::Convert::default()),
         Box::new(edit::Edit::default()),
         Box::new(design::DesignView::default()),

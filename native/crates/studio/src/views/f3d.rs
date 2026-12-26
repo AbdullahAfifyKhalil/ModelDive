@@ -287,7 +287,7 @@ impl Stage {
     /// The "Labels" toggle's place: bottom far corner of the stage (right in LTR, left in RTL).
     fn labels_button(&self, ui: &mut Ui, r: Rect) -> Rect {
         let text = crate::lang::tr(super::f3d_labels::MODE_LABELS[super::f3d_labels::mode() as usize]);
-        let w = ui.text_width(&text, 11.0, modeldive_ui::Font::Medium) + 16.0;
+        let w = ui.text_width(&text, 11.0, modeldive_ui::Font::Medium).ceil() + 20.0;
         let rtl = ui.state.rtl || crate::lang::rtl();
         let x = if rtl { r.x + 10.0 } else { r.right() - w - 10.0 };
         Rect::new(x, r.bottom() - 26.0, w, 20.0)

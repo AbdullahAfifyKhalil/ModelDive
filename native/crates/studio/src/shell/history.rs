@@ -101,7 +101,7 @@ impl History {
             .records
             .iter()
             .map(|rec| {
-                let what = format!("{} · {} · {}", tr_dyn(&rec.kind), rec.model, rec.title);
+                let what = format!("{} · {} · {}", crate::components::results::kind_title(&rec.kind), rec.model, rec.title);
                 let first = rec.metrics.first().map(|(k, v)| format!("{} {}", tr_dyn(k), crate::util::num(*v))).unwrap_or_default();
                 let right = if first.is_empty() { rec.when.clone() } else { format!("{first}  ·  {}", rec.when) };
                 let traceable = crate::agentlab::traceable(rec);

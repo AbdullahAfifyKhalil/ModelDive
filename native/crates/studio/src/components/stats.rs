@@ -16,7 +16,7 @@ pub fn stat(ui: &mut Ui, r: Rect, label: &str, value: &str) {
     let tx = if ui.state.rtl { r.x + 6.0 } else { r.x + 12.0 };
     let tw = (r.w - 18.0).max(0.0);
     ui.label(Rect::new(tx, r.y + 8.0, tw, 16.0), label, 11.0, Font::Regular, t.muted);
-    ui.label(Rect::new(tx, r.y + 26.0, tw, 28.0), value, 18.5, Font::Bold, t.ink);
+    ui.label(Rect::new(tx, r.y + 26.0, tw, 28.0), &crate::lang::quantity(value), 18.5, Font::Bold, t.ink);
 }
 
 /// Rows of "key  value" pairs; returns the height used.

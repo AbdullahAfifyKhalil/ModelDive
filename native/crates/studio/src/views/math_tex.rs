@@ -710,23 +710,94 @@ pub fn draw(ui: &mut Ui, n: &Node, x: f32, y: f32, size: f32, st: &Style<'_>, hi
     m.w
 }
 
+/// Where to break a row of terms so that each line fits `width`: after a comma when the line is
+/// then not too short, else before a relation or a sum.
+fn break_lines(ui: &mut Ui, items: &[&Node], width: f32, s: f32) -> Vec<(usize, usize)> {
+    let is = |n: &Node, set: &[&str]| matches!(n, Node::Atom(t, _) if set.contains(&t.as_str()));
+    let widths: Vec<f32> = items.iter().map(|it| measure(ui, it, s).w).collect();
+    let mut out = Vec::new();
+    let mut from = 0;
+    while from < items.len() {
+        let room = if out.is_empty() { width } else { width - s };
+        let (mut w, mut comma, mut sign, mut end) = (0.0, None, None, items.len());
+        for i in from..items.len() {
+            if i > from {
+                if is(items[i - 1], &[",", ";"]) && w > room * 0.35 {
+                    comma = Some(i);
+                } else if is(items[i], &["=", "+", "-", "−", "→", "←", "≈", "≤", ":"]) {
+                    sign = Some(i);
+                }
+            }
+            w += widths[i];
+            if w > room {
+                end = comma.or(sign).unwrap_or(items.len());
+                break;
+            }
+        }
+        out.push((from, end));
+        from = end;
+    }
+    if out.is_empty() {
+        out.push((0, 0));
+    }
+    out
+}
+
 /// Draw a formula inside `r` with the top-level items revealed up to `reveal` (0..1); returns
-/// the formula's box. Wraps to a smaller size when it does not fit.
+/// the formula's box. One that does not fit is drawn a little smaller, then broken into lines
+/// after a comma or before a relation or a sum, as a book does.
 pub fn formula(ui: &mut Ui, n: &Node, r: Rect, size: f32, st: &Style<'_>, reveal: f32, hits: &mut Vec<Hit>) -> Bx {
     let mut s = size;
     let mut m = measure(ui, n, s);
-    while m.w > r.w && s > 9.0 {
-        s *= 0.9;
+    while m.w > r.w && s > size * 0.86 {
+        s *= 0.95;
         m = measure(ui, n, s);
     }
-    let y = r.y + m.a;
     let items: Vec<&Node> = match n {
         Node::Seq(v) => v.iter().collect(),
         other => vec![other],
     };
+    let mut lines = if m.w > r.w { break_lines(ui, &items, r.w, s) } else { vec![(0, items.len())] };
+    // One term wider than the page: only a smaller size helps.
+    let widest = |ui: &mut Ui, lines: &[(usize, usize)], s: f32| lines.iter().map(|&(a, b)| items[a..b].iter().map(|it| measure(ui, it, s).w).sum::<f32>()).fold(0.0, f32::max);
+    while m.w > r.w && s > 9.0 && widest(ui, &lines, s) > r.w {
+        s *= 0.92;
+        lines = break_lines(ui, &items, r.w, s);
+    }
+    // Baseline of every line, and the box of them all.
+    let mut baselines = Vec::with_capacity(lines.len());
+    let mut whole = Bx { w: 0.0, a: 0.0, d: 0.0 };
+    let mut depth = 0.0f32;
+    for (k, &(a, b)) in lines.iter().enumerate() {
+        let (mut up, mut down, mut w) = (s * 0.72, s * 0.22, 0.0f32);
+        for it in &items[a..b] {
+            let bx = measure(ui, it, s);
+            up = up.max(bx.a);
+            down = down.max(bx.d);
+            w += bx.w;
+        }
+        let base = if k == 0 {
+            whole.a = up;
+            0.0
+        } else {
+            depth + s * 0.45 + up
+        };
+        baselines.push(base);
+        depth = base + down;
+        whole.w = whole.w.max(w + if k > 0 { s } else { 0.0 });
+    }
+    whole.d = depth;
+    let m = whole;
     let count = items.len().max(1) as f32;
     let mut x = r.x;
+    let mut line = 0;
+    let mut y = r.y + m.a;
     for (i, it) in items.iter().enumerate() {
+        if i == lines[line].1 && line + 1 < lines.len() {
+            line += 1;
+            x = r.x + s;
+            y = r.y + m.a + baselines[line];
+        }
         let k = ((reveal * count - i as f32) * 1.5).clamp(0.0, 1.0);
         let w = measure(ui, it, s).w;
         if k <= 0.0 {

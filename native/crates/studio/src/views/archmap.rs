@@ -165,6 +165,8 @@ pub struct ArchMap {
     watch: Option<Watch>,
     watch_job: Option<Job<Arc<Layout>>>,
     watched: Option<Arc<Layout>>,
+    /// Nobody has chosen a file yet.
+    fresh: bool,
 }
 
 impl ArchMap {
@@ -206,6 +208,7 @@ impl ArchMap {
 
     fn reset_view(&mut self) {
         self.file = 0;
+        self.fresh = true;
         self.region = None;
         self.layer = None;
         self.zoom = 1.0;
@@ -224,6 +227,7 @@ impl ArchMap {
             }
             if let Some(ri) = f.regions.iter().position(|r| r.kind == kind && r.label.starts_with(label)) {
                 self.file = fi;
+                self.fresh = false;
                 self.region = Some(ri);
                 self.focus(&l);
                 return;
@@ -245,6 +249,7 @@ impl ArchMap {
         match l.tensor_region(name) {
             Some((fi, ri)) => {
                 self.file = fi;
+                self.fresh = false;
                 self.region = Some(ri);
                 self.layer = l.tensors.iter().find(|t| t.name == name).map(|t| t.layer);
                 self.focus(l);
@@ -432,6 +437,19 @@ impl View for ArchMap {
             }
         }
         self.file = self.file.min(l.files.len().saturating_sub(1));
+        // Open on the file that holds the most weights, not on the first name in the folder.
+        if self.fresh && self.template.is_none() {
+            let mut held = vec![0u64; l.files.len()];
+            for p in &l.tensors {
+                if let Some(h) = p.file.and_then(|f| held.get_mut(f)) {
+                    *h += p.len;
+                }
+            }
+            if let Some(best) = (0..held.len()).max_by_key(|&i| (held[i], std::cmp::Reverse(i))) {
+                self.file = best;
+            }
+        }
+        self.fresh = false;
         // Zoom and watch buttons at the trailing end.
         let mut bx = 0.0;
         for (label, what) in [("+", 0), ("−", 1), (mark("Fit"), 2)] {
@@ -687,6 +705,7 @@ impl View for ArchMap {
                 let i = f.as_i64().map(|i| i as usize).or_else(|| f.as_str().and_then(|n| l.files.iter().position(|x| x.name == n || x.name.ends_with(n))))?;
                 (i < l.files.len()).then_some(())?;
                 self.file = i;
+                self.fresh = false;
                 self.region = None;
                 self.zoom = 1.0;
                 self.start = 0.0;
@@ -983,8 +1002,10 @@ impl ArchMap {
                     (k, _) => k.to_string(),
                 };
                 let inner = row.pad(8.0, 5.0, 8.0, 5.0);
-                ui.label(Rect::new(inner.x, inner.y, inner.w, 16.0), &name, 12.0, Font::Bold, if sel { t.series_strong } else { t.ink });
-                ui.label_right(Rect::new(inner.x, inner.y, inner.w, 16.0), &format!("{} · {}", layer.tensors.len(), bytes(layer.bytes as f64)), 10.0, Font::Mono, t.muted);
+                let size = format!("{} · {}", layer.tensors.len(), bytes(layer.bytes as f64));
+                let sw = ui.text_width(&size, 10.0, Font::Mono).ceil() + 4.0;
+                ui.label(ui.at(inner, 0.0, (inner.w - sw - 6.0).max(30.0), inner.y, 16.0), &name, 12.0, Font::Bold, if sel { t.series_strong } else { t.ink });
+                ui.label_right(Rect::new(inner.x, inner.y, inner.w, 16.0), &size, 10.0, Font::Mono, t.muted);
                 // Where its tensors sit in the chosen file (byte axis left to right).
                 let lane = Rect::new(inner.x, inner.y + 22.0, inner.w, 7.0);
                 ui.canvas.fill_round_rect(lane, 3.5, t.track);

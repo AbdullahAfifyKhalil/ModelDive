@@ -49,6 +49,7 @@ pub struct DataOpts {
     pub seed: u64,
     /// Tokens per window for language data.
     pub seq_len: usize,
+    /// The column to predict; guessed (`guess_label`) when not given.
     pub label: Option<String>,
     pub text: Option<String>,
 }
@@ -72,8 +73,9 @@ impl DataOpts {
         if let Some(v) = u("seq_len") {
             o.seq_len = v.clamp(4, 4096);
         }
-        o.label = j.get("label").and_then(Json::as_str).map(String::from);
-        o.text = j.get("text").and_then(Json::as_str).map(String::from);
+        let word = |k: &str| j.get(k).and_then(Json::as_str).map(str::trim).filter(|s| !s.is_empty()).map(String::from);
+        o.label = word("label");
+        o.text = word("text");
         o
     }
 }
@@ -112,6 +114,112 @@ fn columns(row: &Json) -> Vec<String> {
     row.as_object().map(|o| o.iter().map(|(k, _)| k.clone()).collect()).unwrap_or_default()
 }
 
+/// Names people give to the column with the answer.
+const LABEL_NAMES: [&str; 13] = ["label", "labels", "class", "target", "y", "fine_label", "coarse_label", "category", "species", "outcome", "result", "answer", "kind"];
+const TEXT_NAMES: [&str; 5] = ["text", "content", "sentence", "document", "body"];
+
+/// Nothing written in the cell.
+fn empty(v: Option<&Json>) -> bool {
+    v.is_none_or(|v| v.is_null() || v.as_str().is_some_and(|s| s.trim().is_empty()) || v.as_f64().is_some_and(f64::is_nan))
+}
+
+/// A cell as the name of a class.
+fn class_name(v: &Json) -> String {
+    v.as_str().map(|s| s.trim().to_string()).unwrap_or_else(|| v.to_compact())
+}
+
+/// Columns whose filled cells are numbers in at least 9 rows of 10 (a word here and there is a
+/// mistake in the data, not another kind of column). Row numbers are not facts about the row.
+fn number_columns(rows: &[Json], cols: &[String]) -> Vec<String> {
+    let counter = |c: &str| matches!(c.to_ascii_lowercase().as_str(), "" | "id" | "index" | "row" | "unnamed: 0");
+    cols.iter()
+        .filter(|c| {
+            let filled = rows.iter().filter(|r| !empty(r.get(c))).count();
+            let numbers = rows.iter().filter(|r| r.get(c).and_then(Json::as_f64).is_some_and(f64::is_finite)).count();
+            !counter(c) && numbers > 0 && numbers * 10 >= filled * 9
+        })
+        .cloned()
+        .collect()
+}
+
+/// The column a table is most likely meant to predict: one with a usual name, else a column of
+/// words with few different values (the last one, or the one with the fewest), else a last column
+/// of numbers with few different values.
+pub fn guess_label(rows: &[Json]) -> Option<String> {
+    let cols = columns(rows.first()?);
+    if let Some(c) = pick(&cols, &LABEL_NAMES, &None) {
+        return Some(c);
+    }
+    let kinds = |c: &String| rows.iter().filter(|r| !empty(r.get(c))).map(|r| class_name(r.get(c).unwrap_or(&Json::Null))).collect::<std::collections::BTreeSet<_>>().len();
+    let few = |n: usize| (2..=20).contains(&n) && n * 2 <= rows.len();
+    let numbers = number_columns(rows, &cols);
+    let last = cols.last()?;
+    if few(kinds(last)) {
+        return Some(last.clone());
+    }
+    cols.iter().filter(|c| !numbers.contains(c) && !rows.iter().take(50).any(|r| r.get(c).is_some_and(is_picture))).map(|c| (kinds(c), c)).filter(|(n, _)| few(*n)).min_by_key(|(n, _)| *n).map(|(_, c)| c.clone())
+}
+
+/// What a dataset offers to a run: its columns and the one that would be predicted.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Columns {
+    pub names: Vec<String>,
+    pub label: Option<String>,
+    /// Plain text to continue, with nothing to predict but the next token.
+    pub text: bool,
+    pub pictures: bool,
+    /// Every row was read: the set is small.
+    pub small: bool,
+}
+
+const LOOK: usize = 1000;
+
+/// Reads the start of a file to fill the label picker.
+pub fn look_at(path: &Path) -> Result<Columns> {
+    let rows = read_rows(path, LOOK)?;
+    let Some(first) = rows.first() else { bail!("{} has no rows", path.display()) };
+    let names = columns(first);
+    let label = guess_label(&rows);
+    let text = label.is_none() && (pick(&names, &TEXT_NAMES, &None).is_some() || names.iter().any(|c| first.get(c).and_then(Json::as_str).is_some_and(|s| s.len() > 20)));
+    let pictures = names.iter().any(|c| first.get(c).is_some_and(is_picture));
+    Ok(Columns { names, label, text, pictures, small: rows.len() < LOOK })
+}
+
+/// Answers of a table as class numbers: the names in a steady order, and each row's number.
+/// `fixed` keeps the order an earlier run gave them.
+fn classes(values: &[Json], fixed: &[String]) -> (Vec<String>, Vec<Option<i64>>) {
+    let mut names: Vec<String> = fixed.to_vec();
+    if names.is_empty() {
+        names = values.iter().map(class_name).collect::<std::collections::BTreeSet<_>>().into_iter().collect();
+        if values.iter().all(|v| v.as_f64().is_some()) {
+            names.sort_by(|a, b| a.parse::<f64>().unwrap_or(0.0).total_cmp(&b.parse::<f64>().unwrap_or(0.0)));
+        }
+    }
+    let ids = values.iter().map(|v| names.iter().position(|n| *n == class_name(v)).map(|k| k as i64)).collect();
+    (names, ids)
+}
+
+fn mean_sd(v: impl Iterator<Item = f64> + Clone) -> (f64, f64) {
+    let n = v.clone().count().max(1) as f64;
+    let m = v.clone().sum::<f64>() / n;
+    let sd = (v.map(|x| (x - m).powi(2)).sum::<f64>() / n).sqrt();
+    // A column that never changes says nothing: leave it at 0, do not blow it up.
+    (m, if sd > 1e-9 * m.abs().max(1.0) { sd } else { 1.0 })
+}
+
+fn list_f(v: &[f64]) -> Json {
+    Json::Array(v.iter().map(|&x| Json::from(x)).collect())
+}
+fn list_s(v: &[String]) -> Json {
+    Json::Array(v.iter().map(|x| Json::from(x.as_str())).collect())
+}
+fn floats(j: Option<&Json>, key: &str) -> Vec<f64> {
+    j.and_then(|j| j.get(key)).and_then(Json::as_array).map(|a| a.iter().filter_map(Json::as_f64).collect()).unwrap_or_default()
+}
+fn words(j: Option<&Json>, key: &str) -> Vec<String> {
+    j.and_then(|j| j.get(key)).and_then(Json::as_array).map(|a| a.iter().filter_map(Json::as_str).map(String::from).collect()).unwrap_or_default()
+}
+
 fn is_picture(v: &Json) -> bool {
     v.get("bytes").is_some()
 }
@@ -125,7 +233,7 @@ fn picture(v: &Json) -> Option<(usize, usize, Vec<[f32; 3]>)> {
 }
 
 /// Splits `n` examples into train / validation index lists with a seeded shuffle.
-fn split(n: usize, val: f32, seed: u64) -> (Vec<usize>, Vec<usize>) {
+pub(crate) fn split(n: usize, val: f32, seed: u64) -> (Vec<usize>, Vec<usize>) {
     let order = Rng::new(seed ^ 0xda7a).permutation(n);
     let nv = ((n as f32) * val).round() as usize;
     let nv = nv.min(n.saturating_sub(1));
@@ -144,6 +252,12 @@ fn take(x: &[f32], w: usize, idx: &[usize]) -> Vec<f32> {
 /// numeric columns + label → classification (or regression for a real-valued target);
 /// a text column → next-token windows through `tok`.
 pub fn load_data(o: &DataOpts, tok: &Tok, progress: &dyn Fn(f32, &str)) -> Result<Data> {
+    load_data_as(o, tok, None, progress)
+}
+
+/// `load_data`, with what an earlier run did to the numbers (`Data::prep`) instead of working it
+/// out again: a resumed network must see its columns and classes as before.
+pub fn load_data_as(o: &DataOpts, tok: &Tok, prep: Option<&Json>, progress: &dyn Fn(f32, &str)) -> Result<Data> {
     progress(0.0, "reading rows");
     let rows = read_rows(&o.path, o.rows)?;
     if rows.is_empty() {
@@ -151,8 +265,18 @@ pub fn load_data(o: &DataOpts, tok: &Tok, progress: &dyn Fn(f32, &str)) -> Resul
     }
     let name = o.path.file_name().map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
     let cols = columns(&rows[0]);
-    let label = pick(&cols, &["label", "labels", "class", "target", "y", "fine_label", "coarse_label"], &o.label);
+    for (what, c) in [("label", &o.label), ("text", &o.text)] {
+        if let Some(c) = c.as_ref().filter(|c| !cols.contains(c)) {
+            bail!("{name} has no column \"{c}\" for the {what}. Its columns are: {}", cols.join(", "));
+        }
+    }
+    let text_named = pick(&cols, &TEXT_NAMES, &o.text);
+    let given = o.label.clone().or_else(|| prep.and_then(|p| p.get("target")).and_then(Json::as_str).map(String::from).filter(|c| cols.contains(c)));
+    let label = given.clone().or_else(|| if o.text.is_some() { None } else { guess_label(&rows) });
     let img_col = cols.iter().find(|c| is_picture(rows[0].get(c).unwrap_or(&Json::Null))).cloned();
+    if img_col.is_some() && label.is_none() {
+        bail!("{name}: no column says what is in each picture. Set the label column; the columns are: {}", cols.join(", "));
+    }
     if let (Some(ic), Some(lc)) = (&img_col, &label) {
         // Pictures.
         let first = picture(rows[0].get(ic).unwrap()).ok_or_else(|| Error::new("The pictures are not PNG files; training reads PNG pictures"))?;
@@ -160,82 +284,128 @@ pub fn load_data(o: &DataOpts, tok: &Tok, progress: &dyn Fn(f32, &str)) -> Resul
         let grey = rows.iter().take(50).filter_map(|r| r.get(ic).and_then(picture)).all(|(_, _, p)| p.iter().all(|c| c[0] == c[1] && c[1] == c[2]));
         let ch = if grey { 1 } else { 3 };
         let mut x = Vec::with_capacity(rows.len() * ch * w * h);
-        let mut y = Vec::with_capacity(rows.len());
+        let mut answers = Vec::with_capacity(rows.len());
         for (k, r) in rows.iter().enumerate() {
             let Some((pw, ph, px)) = r.get(ic).and_then(picture) else { continue };
-            let Some(l) = r.get(lc).and_then(Json::as_i64) else { continue };
-            if pw != w || ph != h {
+            if empty(r.get(lc)) || pw != w || ph != h {
                 continue;
             }
             for c in 0..ch {
                 x.extend(px.iter().map(|p| p[c]));
             }
-            y.push(l);
+            answers.push(r.get(lc).cloned().unwrap_or(Json::Null));
             if k % 2000 == 0 {
                 progress(k as f32 / rows.len() as f32, "decoding pictures");
             }
         }
-        let n = y.len();
+        let n = answers.len();
+        if n < 2 {
+            bail!("{name}: fewer than two pictures of the same size have a value in \"{lc}\"");
+        }
         let per = ch * w * h;
-        // Normalise each channel by its mean and spread.
-        for c in 0..ch {
-            let (mut s, mut s2) = (0f64, 0f64);
-            for i in 0..n {
-                for v in &x[i * per + c * w * h..i * per + (c + 1) * w * h] {
-                    s += *v as f64;
-                    s2 += (*v as f64).powi(2);
-                }
-            }
-            let m = s / (n * w * h) as f64;
-            let sd = (s2 / (n * w * h) as f64 - m * m).max(1e-12).sqrt();
-            for i in 0..n {
+        // Numbered classes keep their numbers (a class that is missing here keeps its place).
+        let numbered = answers.iter().all(|v| v.as_i64().is_some_and(|i| (0..10_000).contains(&i)));
+        let (labels, y): (Vec<String>, Vec<i64>) = if numbered {
+            let y: Vec<i64> = answers.iter().filter_map(Json::as_i64).collect();
+            let fixed = words(prep, "classes");
+            let k = y.iter().copied().max().unwrap_or(0) as usize + 1;
+            (if fixed.len() >= k { fixed } else { label_names(k) }, y)
+        } else {
+            let (names, ids) = classes(&answers, &words(prep, "classes"));
+            (names, ids.into_iter().map(|i| i.unwrap_or(-1)).collect())
+        };
+        let (tr, va) = split(n, o.val_fraction, o.seed);
+        // Each colour by its mean and spread over the training pictures only.
+        let (mut mean, mut sd) = (floats(prep, "mean"), floats(prep, "sd"));
+        if mean.len() != ch || sd.len() != ch {
+            (mean, sd) = (0..ch).map(|c| mean_sd(tr.iter().flat_map(|&i| x[i * per + c * w * h..i * per + (c + 1) * w * h].iter().map(|&v| v as f64)))).unzip();
+        }
+        for i in 0..n {
+            for c in 0..ch {
                 for v in &mut x[i * per + c * w * h..i * per + (c + 1) * w * h] {
-                    *v = ((*v as f64 - m) / sd) as f32;
+                    *v = ((*v as f64 - mean[c]) / sd[c]) as f32;
                 }
             }
         }
-        let classes = y.iter().copied().max().unwrap_or(0) as usize + 1;
-        let (tr, va) = split(n, o.val_fraction, o.seed);
         let shape = vec![ch, h, w];
         let mk = |idx: &[usize]| Examples { x: take(&x, per, idx), shape: shape.clone(), y: idx.iter().map(|&i| y[i]).collect(), n: idx.len(), ..Default::default() };
-        return Ok(Data { task: Some(Task::Classify), train: mk(&tr), val: mk(&va), classes, labels: label_names(classes), image: Some((ch, h, w)), name });
+        let prep = obj! { "target" => lc.as_str(), "classes" => list_s(&labels), "mean" => list_f(&mean), "sd" => list_f(&sd) };
+        return Ok(Data { task: Some(Task::Classify), train: mk(&tr), val: mk(&va), classes: labels.len(), labels, image: Some((ch, h, w)), name, prep: Some(prep) });
     }
-    let text_col = pick(&cols, &["text", "content", "sentence", "document", "body"], &o.text).or_else(|| cols.iter().find(|c| rows[0].get(c).and_then(Json::as_str).is_some_and(|s| s.len() > 20)).cloned());
-    let numeric: Vec<String> = cols.iter().filter(|c| Some(*c) != label.as_ref() && rows[0].get(c).and_then(Json::as_f64).is_some()).cloned().collect();
-    if let (Some(lc), false) = (&label, numeric.is_empty()) {
+    let text_col = text_named.clone().or_else(|| cols.iter().find(|c| rows[0].get(c).and_then(Json::as_str).is_some_and(|s| s.len() > 20)).cloned());
+    let mut numeric = words(prep, "features");
+    if numeric.is_empty() {
+        numeric = number_columns(&rows, &cols);
+        numeric.retain(|c| Some(c) != label.as_ref());
+    } else if let Some(c) = numeric.iter().find(|c| !cols.contains(c)) {
+        bail!("{name} has no column \"{c}\", which this network learned from. Its columns are: {}", cols.join(", "));
+    }
+    // A column called "text" is there to be read, unless a label was asked for.
+    let read = text_named.is_some() && given.is_none() && !label.as_ref().is_some_and(|l| LABEL_NAMES.contains(&l.to_ascii_lowercase().as_str()));
+    if let (Some(lc), false, false) = (&label, numeric.is_empty(), read) {
         // A table.
         let mut x = Vec::new();
         let mut yv: Vec<Json> = Vec::new();
         for r in &rows {
-            let vals: Option<Vec<f32>> = numeric.iter().map(|c| r.get(c).and_then(Json::as_f64).map(|v| v as f32)).collect();
-            let (Some(vals), Some(l)) = (vals, r.get(lc)) else { continue };
+            let vals: Option<Vec<f64>> = numeric.iter().map(|c| r.get(c).and_then(Json::as_f64).filter(|v| v.is_finite())).collect();
+            let (Some(vals), false) = (vals, empty(r.get(lc))) else { continue };
             x.extend(vals);
-            yv.push(l.clone());
+            yv.push(r.get(lc).cloned().unwrap_or(Json::Null));
         }
         let n = yv.len();
         let f = numeric.len();
-        for c in 0..f {
-            let m = (0..n).map(|i| x[i * f + c] as f64).sum::<f64>() / n as f64;
-            let sd = ((0..n).map(|i| (x[i * f + c] as f64 - m).powi(2)).sum::<f64>() / n as f64).sqrt().max(1e-9);
-            for i in 0..n {
-                x[i * f + c] = ((x[i * f + c] as f64 - m) / sd) as f32;
-            }
+        if n < 2 {
+            bail!("{name}: fewer than two rows have a number in every column ({}) and a value in \"{lc}\". Fill or remove the empty cells first", numeric.join(", "));
         }
-        let ints = yv.iter().all(|v| v.as_i64().is_some() && v.as_f64().is_some_and(|f| f.fract() == 0.0));
-        let distinct: std::collections::BTreeSet<String> = yv.iter().map(|v| v.to_compact()).collect();
+        let skipped = rows.len() - n;
+        if skipped > 0 {
+            progress(0.5, &format!("{skipped} of {} rows left out: a value is missing", rows.len()));
+        }
         let (tr, va) = split(n, o.val_fraction, o.seed);
-        if !ints && yv.iter().all(|v| v.as_f64().is_some()) && distinct.len() > 20 {
-            let yf: Vec<f32> = yv.iter().map(|v| v.as_f64().unwrap() as f32).collect();
-            let mk = |idx: &[usize]| Examples { x: take(&x, f, idx), shape: vec![f], yf: idx.iter().map(|&i| yf[i]).collect(), n: idx.len(), ..Default::default() };
-            return Ok(Data { task: Some(Task::Regress), train: mk(&tr), val: mk(&va), classes: 1, labels: vec![lc.clone()], image: None, name });
+        // Mean and spread of the training rows only: the validation rows stay unseen.
+        let (mut mean, mut sd) = (floats(prep, "mean"), floats(prep, "sd"));
+        if mean.len() != f || sd.len() != f {
+            (mean, sd) = (0..f).map(|c| mean_sd(tr.iter().map(|&i| x[i * f + c]))).unzip();
         }
-        let labels: Vec<String> = distinct.into_iter().collect();
-        let y: Vec<i64> = yv.iter().map(|v| labels.iter().position(|l| *l == v.to_compact()).unwrap_or(0) as i64).collect();
+        let x: Vec<f32> = x.iter().enumerate().map(|(i, v)| ((v - mean[i % f]) / sd[i % f]) as f32).collect();
+        let mut kept = obj! { "target" => lc.as_str(), "features" => list_s(&numeric), "mean" => list_f(&mean), "sd" => list_f(&sd) };
+        let distinct = yv.iter().map(class_name).collect::<std::collections::BTreeSet<String>>().len();
+        let amounts: Vec<f64> = yv.iter().filter_map(Json::as_f64).filter(|v| v.is_finite()).collect();
+        let fraction = amounts.iter().any(|v| v.fract() != 0.0);
+        let amount = match prep {
+            Some(p) if p.get("target").is_some() => p.get("classes").is_none(),
+            _ => amounts.len() == n && distinct > 20 && (fraction || distinct * 10 > n),
+        };
+        if amount {
+            // The target in units of its own spread, so any unit (grams or tonnes) trains alike.
+            let (tm, ts) = match (floats(prep, "target_mean").first(), floats(prep, "target_sd").first()) {
+                (Some(&m), Some(&s)) => (m, s),
+                _ => mean_sd(tr.iter().map(|&i| amounts[i])),
+            };
+            kept.insert("target_mean", list_f(&[tm]));
+            kept.insert("target_sd", list_f(&[ts]));
+            let mk = |idx: &[usize]| Examples { x: take(&x, f, idx), shape: vec![f], yf: idx.iter().map(|&i| ((amounts[i] - tm) / ts) as f32).collect(), n: idx.len(), ..Default::default() };
+            return Ok(Data { task: Some(Task::Regress), train: mk(&tr), val: mk(&va), classes: 1, labels: vec![lc.clone()], image: None, name, prep: Some(kept) });
+        }
+        if distinct < 2 {
+            bail!("{name}: every row has the same value in \"{lc}\", so there is nothing to tell apart. Choose another label column of: {}", cols.join(", "));
+        }
+        if distinct * 2 > n && distinct > 2 {
+            bail!("{name}: \"{lc}\" has {distinct} different values in {n} rows, too many to learn as classes. Choose another label column of: {}", cols.join(", "));
+        }
+        let (labels, y) = classes(&yv, &words(prep, "classes"));
+        let y: Vec<i64> = y.into_iter().map(|i| i.unwrap_or(-1)).collect();
+        kept.insert("classes", list_s(&labels));
         let mk = |idx: &[usize]| Examples { x: take(&x, f, idx), shape: vec![f], y: idx.iter().map(|&i| y[i]).collect(), n: idx.len(), ..Default::default() };
-        let classes = labels.len();
-        return Ok(Data { task: Some(Task::Classify), train: mk(&tr), val: mk(&va), classes, labels: labels.iter().map(|l| l.trim_matches('"').to_string()).collect(), image: None, name });
+        return Ok(Data { task: Some(Task::Classify), train: mk(&tr), val: mk(&va), classes: labels.len(), labels, image: None, name, prep: Some(kept) });
     }
-    let Some(tc) = text_col else { bail!("{name}: no picture, table or text columns to train on") };
+    if given.is_some() && !read && numeric.is_empty() && o.text.is_none() {
+        bail!("{name}: only columns of numbers can be learned from, and there is none beside \"{}\". The columns are: {}", given.unwrap_or_default(), cols.join(", "));
+    }
+    if text_col.is_none() && !numeric.is_empty() {
+        bail!("{name}: which column should be predicted? Set the label column; the columns are: {}", cols.join(", "));
+    }
+    let Some(tc) = text_col else { bail!("{name}: no picture, table or text columns to train on. The columns are: {}", cols.join(", ")) };
     progress(0.2, "tokenising");
     let mut ids: Vec<u32> = Vec::new();
     for r in &rows {
@@ -261,7 +431,7 @@ pub fn load_data(o: &DataOpts, tok: &Tok, progress: &dyn Fn(f32, &str)) -> Resul
         }
         Examples { tokens, shape: vec![t], n: idx.len(), ..Default::default() }
     };
-    Ok(Data { task: Some(Task::Language), train: mk(&tr), val: mk(&va), classes: tok.vocab(), labels: Vec::new(), image: None, name })
+    Ok(Data { task: Some(Task::Language), train: mk(&tr), val: mk(&va), classes: tok.vocab(), labels: Vec::new(), image: None, name, prep: None })
 }
 
 fn label_names(n: usize) -> Vec<String> {
@@ -375,33 +545,91 @@ fn model_folder(p: &Path) -> PathBuf {
     }
 }
 
-pub fn tokenizer_for(source: &Source) -> Tok {
-    let folder = match source {
-        Source::Weights(p) | Source::Resume(p) => model_folder(p),
-        Source::Preset(_) | Source::Spec(_) => return Tok::Bytes,
-    };
-    match Tokenizer::open(&folder) {
-        Ok(t) if folder.join("tokenizer.json").exists() => Tok::Hf(Arc::new(t)),
-        _ => Tok::Bytes,
+/// The files that make up a tokenizer beside a model's weights.
+const TOKENIZER_FILES: [&str; 9] = ["tokenizer.json", "tokenizer_config.json", "vocab.json", "merges.txt", "special_tokens_map.json", "added_tokens.json", "chat_template.jinja", "tokenizer.model", "generation_config.json"];
+
+/// The folder whose tokenizer a run uses: the one the recipe names (`tokenizer`: a folder or its
+/// tokenizer.json), else the model's own. None = plain bytes.
+pub fn tokenizer_folder(source: &Source, recipe: &Json) -> Option<PathBuf> {
+    if let Some(t) = recipe.get("tokenizer").and_then(Json::as_str).filter(|t| !t.trim().is_empty()) {
+        return Some(model_folder(Path::new(t.trim())));
     }
+    match source {
+        Source::Weights(p) | Source::Resume(p) => Some(model_folder(p)).filter(|f| f.join("tokenizer.json").exists()),
+        Source::Preset(_) | Source::Spec(_) => None,
+    }
+}
+
+pub fn tokenizer_for(source: &Source, recipe: &Json) -> Result<Tok> {
+    match tokenizer_folder(source, recipe) {
+        Some(f) => Ok(Tok::Hf(Arc::new(Tokenizer::open(&f)?))),
+        None => Ok(Tok::Bytes),
+    }
+}
+
+/// The byte tokenizer as a `tokenizer.json` other programs read too: 256 tokens, one for each
+/// byte, the number being the byte itself.
+pub fn byte_tokenizer() -> Json {
+    let vocab = Json::Object(crate::design::tokenizer::byte_chars().iter().enumerate().map(|(b, c)| (c.to_string(), Json::from(b))).collect());
+    obj! {
+        "version" => "1.0", "truncation" => Json::Null, "padding" => Json::Null, "added_tokens" => Json::Array(vec![]), "normalizer" => Json::Null,
+        "pre_tokenizer" => obj! { "type" => "ByteLevel", "add_prefix_space" => false, "trim_offsets" => true, "use_regex" => false },
+        "post_processor" => Json::Null, "decoder" => obj! { "type" => "ByteLevel", "add_prefix_space" => false, "trim_offsets" => true, "use_regex" => false },
+        "model" => obj! { "type" => "BPE", "dropout" => Json::Null, "unk_token" => Json::Null, "continuing_subword_prefix" => Json::Null, "end_of_word_suffix" => Json::Null, "fuse_unk" => false, "byte_fallback" => false, "vocab" => vocab, "merges" => Json::Array(vec![]) },
+    }
+}
+
+/// Puts the tokenizer a language model learns with beside its checkpoints, so that they open in
+/// Chat, Generate and Eval and convert to GGUF.
+fn write_tokenizer(from: Option<&Path>, out: &Path) -> Result<()> {
+    let Some(from) = from else {
+        modeldive_core::map::atomic_write(&out.join("tokenizer.json"), byte_tokenizer().to_compact().as_bytes())?;
+        let config = obj! { "tokenizer_class" => "PreTrainedTokenizerFast", "add_bos_token" => false, "add_eos_token" => false, "clean_up_tokenization_spaces" => false };
+        modeldive_core::map::atomic_write(&out.join("tokenizer_config.json"), config.to_pretty().as_bytes())?;
+        return Ok(());
+    };
+    for f in TOKENIZER_FILES {
+        let (a, b) = (from.join(f), out.join(f));
+        if a.is_file() && a != b {
+            std::fs::copy(&a, &b)?;
+        }
+    }
+    Ok(())
 }
 
 /// Builds the trainer and the data for a plan.
 pub fn build(plan: &Plan, progress: &dyn Fn(f32, &str)) -> Result<(Trainer, Data, Tok)> {
-    let tok = tokenizer_for(&plan.source);
+    // The recipe first: a misspelt key should not wait for the data to be read.
+    let mut recipe = Recipe::from_json(&plan.recipe)?;
+    if let Source::Resume(p) = &plan.source {
+        if !p.is_file() {
+            bail!("There is no checkpoint at {}", p.display());
+        }
+    }
+    let tok = tokenizer_for(&plan.source, &plan.recipe)?;
     let mut data_opts = plan.data.clone();
     if let Some(s) = plan.recipe.get("seed").and_then(Json::as_i64) {
         data_opts.seed = s as u64;
     }
-    let data = load_data(&data_opts, &tok, progress)?;
+    if data_opts.label.is_none() {
+        data_opts.label = plan.recipe.get("label").and_then(Json::as_str).filter(|s| !s.trim().is_empty()).map(String::from);
+    }
+    // A resumed network sees its columns as it did before.
+    let earlier = match &plan.source {
+        Source::Resume(p) => modeldive_core::readers::open(p)?.metadata().get("prep").and_then(Json::as_str).and_then(|s| Json::parse(s).ok()),
+        _ => None,
+    };
+    let data = load_data_as(&data_opts, &tok, earlier.as_ref(), progress)?;
     let task = data.task.unwrap_or(Task::Classify);
-    let mut recipe = Recipe::from_json(&plan.recipe)?;
     if data.image.is_none() {
         recipe.augment = false;
     }
     let mut trainer = match &plan.source {
         Source::Resume(p) => {
             let mut t = Trainer::resume(p)?;
+            if t.task != task {
+                bail!("This checkpoint was trained for another kind of data ({}), not {}", t.task.name(), data.name);
+            }
             // A resumed run keeps its recipe except for what is asked again.
             if plan.recipe.get("epochs").is_some() {
                 t.recipe.epochs = recipe.epochs;
@@ -436,6 +664,7 @@ pub fn build(plan: &Plan, progress: &dyn Fn(f32, &str)) -> Result<(Trainer, Data
     } else {
         Vec::new()
     };
+    trainer.prep = data.prep.clone();
     trainer.out_dir = Some(plan.out_dir.clone());
     std::fs::create_dir_all(&plan.out_dir)?;
     if plan.dump {
@@ -512,10 +741,15 @@ pub fn run_plan(plan: &Plan, control: &Control, send: &dyn Fn(Msg) -> bool, prog
         bail!("This run needs about {} MB (weights, gradients, optimiser state and activations) but the memory guard allows {} MB; lower the batch or the model size", est.total() >> 20, budget >> 20);
     }
     let total = t.recipe.total_steps(data.train.n);
+    if t.task == Task::Language {
+        write_tokenizer(tokenizer_folder(&plan.source, &plan.recipe).as_deref(), &plan.out_dir)?;
+    }
+    let mut ended = Ended::new(&plan.out_dir, &plan.recipe);
     let prompts = t.prompts.iter().map(|p| tok.decode(p)).collect();
     send(Msg::Ready { params: t.params.count(), layers: t.net.layer_names(), task: t.task, classes: data.classes, labels: data.labels.clone(), train: data.train.n, val: data.val.n, total_steps: total, prompts, out_dir: plan.out_dir.clone() });
     send(Msg::Estimate(est));
     let mut cb = |e: Event| {
+        ended.see(&e);
         if let Event::Eval(ev) = &e {
             if !ev.samples.is_empty() {
                 let texts = ev.samples.iter().map(|s| tok.decode(s)).collect();
@@ -533,7 +767,98 @@ pub fn run_plan(plan: &Plan, control: &Control, send: &dyn Fn(Msg) -> bool, prog
         }
     };
     t.run(&data, control, &mut cb)?;
+    ended.log(true);
+    ended.note(t.task.name(), &plan.label(), &plan.out_dir, &plan.data.path);
     Ok(t)
+}
+
+/// What the journal keeps of a run (also of a fine-tune).
+#[derive(Debug, Default)]
+pub struct Ended {
+    pub val_loss: Option<f64>,
+    pub accuracy: Option<f64>,
+    pub steps: usize,
+    pub stopped: bool,
+    pub checkpoint: String,
+    /// The curves, kept beside the run as `trainer_state.json` (the common format of trainers, so
+    /// Training runs and other programs read them), rewritten at most every two seconds.
+    folder: PathBuf,
+    settings: Json,
+    history: Vec<Json>,
+    /// Log every n-th step; doubles when the history grows long.
+    every: usize,
+    written: Option<std::time::Instant>,
+}
+
+impl Ended {
+    pub fn new(folder: &Path, settings: &Json) -> Ended {
+        Ended { folder: folder.to_path_buf(), settings: settings.clone(), every: 1, ..Default::default() }
+    }
+    pub fn step(&mut self, step: usize, loss: f32, lr: f32) {
+        self.steps = step;
+        if step.is_multiple_of(self.every.max(1)) && loss.is_finite() {
+            self.history.push(obj! { "step" => step, "loss" => loss as f64, "learning_rate" => lr as f64 });
+            if self.history.len() > 4000 {
+                self.every = self.every.max(1) * 2;
+                let every = self.every as i64;
+                self.history.retain(|h| h.get("eval_loss").is_some() || h.get("step").and_then(Json::as_i64).unwrap_or(0) % every == 0);
+            }
+        }
+        self.log(false);
+    }
+    pub fn eval(&mut self, step: usize, loss: f32, accuracy: Option<f32>) {
+        self.score(loss, accuracy);
+        if loss.is_finite() {
+            let mut row = obj! { "step" => step, "eval_loss" => loss as f64 };
+            if let Some(a) = accuracy {
+                row.insert("eval_accuracy", a as f64);
+            }
+            self.history.push(row);
+        }
+        self.log(false);
+    }
+    /// Writes the curves so far. A disk that refuses does not stop the training.
+    pub fn log(&mut self, now: bool) {
+        if self.history.is_empty() || (!now && self.written.is_some_and(|t| t.elapsed().as_secs() < 2)) {
+            return;
+        }
+        self.written = Some(std::time::Instant::now());
+        let mut j = Json::object();
+        for (k, v) in self.settings.as_object().unwrap_or(&[]) {
+            j.insert(k.clone(), v.clone());
+        }
+        j.insert("global_step", self.steps);
+        j.insert("log_history", Json::Array(self.history.clone()));
+        let to = self.folder.join("trainer_state.json");
+        let part = self.folder.join(".trainer_state.part");
+        if std::fs::create_dir_all(&self.folder).and_then(|()| std::fs::write(&part, j.to_compact())).is_ok() {
+            let _ = std::fs::rename(&part, &to);
+        }
+    }
+    fn see(&mut self, e: &Event) {
+        match e {
+            Event::Eval(v) => self.eval(v.step, v.loss, v.accuracy),
+            Event::Checkpoint { path, .. } => self.checkpoint = path.to_string_lossy().to_string(),
+            Event::Done { steps, stopped, .. } => (self.steps, self.stopped) = (*steps, *stopped),
+            Event::Step(s) => self.step(s.step, s.loss, s.lr),
+        }
+    }
+    /// Keeps the best of each.
+    pub fn score(&mut self, loss: f32, accuracy: Option<f32>) {
+        if loss.is_finite() {
+            self.val_loss = Some(self.val_loss.map_or(loss as f64, |b| b.min(loss as f64)));
+        }
+        if let Some(a) = accuracy {
+            self.accuracy = Some(self.accuracy.map_or(a as f64, |b| b.max(a as f64)));
+        }
+    }
+    pub fn note(&self, task: &str, run: &str, folder: &Path, dataset: &Path) {
+        let opt = |v: Option<f64>| v.map_or(Json::Null, Json::from);
+        crate::journal::note(crate::journal::TRAINED, obj! {
+            "task" => task, "run" => run, "folder" => folder.to_string_lossy().to_string(), "checkpoint" => self.checkpoint.as_str(), "dataset" => dataset.to_string_lossy().to_string(),
+            "steps" => self.steps, "stopped" => self.stopped, "val_loss" => opt(self.val_loss), "accuracy" => opt(self.accuracy),
+        });
+    }
 }
 
 /// The run's record for the results store (curves kept, downsampled, in `detail`).
@@ -559,4 +884,129 @@ pub fn record(label: &str, model: &str, steps: &[run::StepEvent], evals: &[run::
     let mut r = crate::results::Record::new("train", model, label, metrics);
     r.detail = obj! { "loss" => Json::Array(curve), "val" => Json::Array(val), "recipe" => recipe.clone(), "extra" => extra };
     r
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn folder(name: &str) -> PathBuf {
+        let d = std::env::temp_dir().join(format!("modeldive-chain-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        d
+    }
+
+    fn plan(source: Source, data: &Path, recipe: Json, out: &Path) -> Plan {
+        Plan { source, data: DataOpts::from_json(data, &recipe), recipe, out_dir: out.to_path_buf(), prompts: vec!["The ".into()], dump: false }
+    }
+
+    fn newest(dir: &Path) -> PathBuf {
+        let mut v: Vec<PathBuf> = std::fs::read_dir(dir).unwrap().flatten().map(|e| e.path()).filter(|p| { let n = p.file_name().unwrap().to_string_lossy().to_string(); n.starts_with("step-") && n.ends_with(".safetensors") && !n.contains(".optim.") }).collect();
+        v.sort();
+        v.pop().expect("a checkpoint")
+    }
+
+    fn go(p: &Plan) -> Result<(PathBuf, Option<f32>)> {
+        let acc = std::cell::Cell::new(None);
+        run_plan(p, &Control::default(), &|m| { if let Msg::Event(Event::Eval(e)) = m { acc.set(e.accuracy); } true }, &|_, _| {})?;
+        Ok((newest(&p.out_dir), acc.get()))
+    }
+
+    #[test]
+    fn the_answer_column_is_guessed_or_named() {
+        let rows = |s: &str| Json::parse(s).unwrap().as_array().unwrap().to_vec();
+        assert_eq!(guess_label(&rows(r#"[{"a":1,"species":"x","b":2}]"#)).as_deref(), Some("species"));
+        // No usual name: a word column with few values, wherever it stands.
+        let table: Vec<Json> = (0..40).map(|i| obj! { "size" => i as f64 * 1.5, "colour" => if i % 2 == 0 { "red" } else { "blue" }, "price" => i as f64 + 0.25 }).collect();
+        assert_eq!(guess_label(&table).as_deref(), Some("colour"));
+
+        let d = folder("label");
+        let csv = d.join("t.csv");
+        std::fs::write(&csv, "a,b,note\n1,2,x1\n2,3,x2\n3,4,x3\n4,5,x4\n").unwrap();
+        let mut o = DataOpts::new(&csv);
+        let e = load_data(&o, &Tok::Bytes, &|_, _| {}).unwrap_err().to_string();
+        assert!(e.contains("a, b, note"), "{e}");
+        o.label = Some("nope".into());
+        let e = load_data(&o, &Tok::Bytes, &|_, _| {}).unwrap_err().to_string();
+        assert!(e.contains("nope") && e.contains("a, b, note"), "{e}");
+        let _ = std::fs::remove_dir_all(d);
+    }
+
+    #[test]
+    fn the_sample_tables_of_the_app_train() {
+        let d = folder("samples");
+        for (name, text) in [("demo_models_dataset.csv", crate::views::data::DEMO_DATASET_CSV.to_string()), ("sample_models_database.csv", std::fs::read_to_string(crate::views::datatk::ensure_sample_database().unwrap()).unwrap())] {
+            let csv = d.join(name);
+            std::fs::write(&csv, text).unwrap();
+            let c = look_at(&csv).unwrap();
+            assert!(c.label.is_some(), "{name}: {c:?}");
+            go(&plan(Source::Preset("mlp".into()), &csv, obj! { "epochs" => 2, "batch" => 8 }, &d.join("out"))).unwrap_or_else(|e| panic!("{name}: {e}"));
+        }
+        let _ = std::fs::remove_dir_all(d);
+    }
+
+    #[test]
+    fn a_table_network_takes_raw_values_and_answers_with_class_names() {
+        let d = folder("table");
+        let csv = d.join("flowers.csv");
+        std::fs::write(&csv, include_bytes!("../assets/practice/flowers.csv")).unwrap();
+        let (file, acc) = go(&plan(Source::Preset("mlp".into()), &csv, obj! { "epochs" => 40, "batch" => 16, "lr" => 0.01, "warmup" => 10 }, &d.join("out"))).unwrap();
+        assert!(acc.unwrap() > 0.85, "{acc:?}");
+
+        // Mean and spread come from the training rows alone.
+        let data = load_data(&DataOpts::from_json(&csv, &Json::object()), &Tok::Bytes, &|_, _| {}).unwrap();
+        let w = data.train.shape[0];
+        for c in 0..w {
+            let m = (0..data.train.n).map(|i| data.train.x[i * w + c] as f64).sum::<f64>() / data.train.n as f64;
+            assert!(m.abs() < 1e-4, "column {c}: {m}");
+        }
+        assert!((0..w).any(|c| ((0..data.val.n).map(|i| data.val.x[i * w + c] as f64).sum::<f64>() / data.val.n as f64).abs() > 1e-3));
+
+        // The saved file on its own: raw rows in, names out, columns found by name.
+        let net = modeldive_engine::graph::Network::open(&file).unwrap();
+        let text = std::fs::read_to_string(&csv).unwrap();
+        let answers = crate::catalog::runners::predict_table(&net, &text).unwrap();
+        let label = guess_label(&read_rows(&csv, 1000).unwrap()).unwrap();
+        let truth = read_rows(&csv, 1000).unwrap();
+        let said = answers.get("predictions").and_then(Json::as_array).unwrap();
+        assert_eq!(said.len(), truth.len());
+        let right = said.iter().zip(&truth).filter(|(s, t)| s.get("class").and_then(Json::as_str) == t.get(&label).and_then(Json::as_str)).count();
+        assert!(right * 100 >= truth.len() * 85, "{right} of {}", truth.len());
+
+        // The benchmark finds the rows training kept apart, and gives them the same score.
+        let prep = modeldive_core::readers::open(&file).unwrap().metadata().get("prep").and_then(Json::as_str).and_then(|s| Json::parse(s).ok());
+        let b = crate::bench_net::run(&Arc::new(net), prep.as_ref(), "Labelled table", &csv.to_string_lossy(), 1000, &Default::default(), &|_| {}).unwrap();
+        assert_eq!(b.samples.len(), data.val.n);
+        assert!((b.metrics[0].value / 100.0 - f64::from(acc.unwrap())).abs() < 1e-6, "{:?} {acc:?}", b.metrics);
+
+        // Its curves are there for Training runs, and it can go on from the checkpoint.
+        let runs = crate::pro::runs::load(&d).unwrap();
+        assert!(runs.iter().any(|r| r.scalars.contains_key("loss") && r.scalars.contains_key("eval_loss")));
+        go(&plan(Source::Resume(file.clone()), &csv, obj! { "epochs" => 41, "batch" => 16, "lr" => 0.01 }, &d.join("again"))).unwrap();
+        let _ = std::fs::remove_dir_all(d);
+    }
+
+    #[test]
+    fn a_language_model_from_nothing_opens_writes_and_becomes_gguf() {
+        let d = folder("language");
+        let txt = d.join("s.txt");
+        let all = include_str!("../assets/practice/stories.txt");
+        std::fs::write(&txt, &all[..all.char_indices().nth(12_000).unwrap().0]).unwrap();
+        let (file, _) = go(&plan(Source::Preset("decoder".into()), &txt, obj! { "max_steps" => 3, "batch" => 2, "seq_len" => 32 }, &d.join("out"))).unwrap();
+        let out = d.join("out");
+        assert!(file.starts_with(&out));
+        let tok = Tokenizer::open(&out).unwrap();
+        for s in ["Once upon a time", "été — مرحبا 🙂\n"] {
+            let ids = tok.encode(s);
+            assert_eq!(ids, s.bytes().map(u32::from).collect::<Vec<_>>());
+            assert_eq!(tok.decode(&ids, true), s);
+        }
+        let m = modeldive_engine::model::Model::load(modeldive_core::open(&out).unwrap().as_ref(), &|_, _| {}).unwrap();
+        assert_eq!(m.vocab, 256);
+        let gguf = d.join("s.gguf");
+        modeldive_engine::weights::ops::run("quantize", &obj! { "input" => out.to_string_lossy().to_string(), "output" => gguf.to_string_lossy().to_string(), "preset" => "F16" }, &|_, _| {}).unwrap();
+        assert!(modeldive_engine::gguf::tokenizer(modeldive_core::open(&gguf).unwrap().as_ref()).is_ok(), "the GGUF file has the tokeniser in it");
+        let _ = std::fs::remove_dir_all(d);
+    }
 }

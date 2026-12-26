@@ -149,6 +149,75 @@ pub fn session(runs: &[(f64, f64)], i: &Inputs) -> (f64, f64, f64, f64) {
     (tokens, kwh * 3.6e6, kwh * i.price_kwh, kwh * i.grams_kwh)
 }
 
+/// Tokens per second when `batch` answers are written together. Reading the weights is shared by
+/// the whole batch (60 % of the bandwidth), the arithmetic is not (2 operations per parameter and
+/// token at half the peak); the slower of the two decides.
+pub fn batch_speed(weight_bytes: f64, params: f64, bandwidth_gbs: f64, tflops: f64, batch: f64) -> f64 {
+    if weight_bytes <= 0.0 || params <= 0.0 {
+        return 0.0;
+    }
+    (estimated_speed(weight_bytes, bandwidth_gbs) * batch.max(1.0)).min(tflops * 1e12 * 0.5 / (2.0 * params))
+}
+
+/// What a day of use asks of a machine.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Day {
+    pub requests: f64,
+    /// Tokens read and written per request.
+    pub read: f64,
+    pub written: f64,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct DayCost {
+    /// Hours of work; above 24 the machine cannot keep up.
+    pub hours: f64,
+    pub kwh: f64,
+    pub cost: f64,
+    pub grams: f64,
+}
+
+/// Work and energy of a day. `read_speed`: tokens per second for the prompt, when measured (the
+/// prompt is left out without it).
+pub fn day(d: &Day, i: &Inputs, tokens_per_s: f64, read_speed: Option<f64>) -> DayCost {
+    let write = if tokens_per_s > 0.0 { d.written / tokens_per_s } else { 0.0 };
+    let read = read_speed.filter(|v| *v > 0.0).map_or(0.0, |v| d.read / v);
+    let seconds = d.requests * (write + read);
+    let kwh = i.watts * seconds / 3.6e6;
+    DayCost { hours: seconds / 3600.0, kwh, cost: kwh * i.price_kwh, grams: kwh * i.grams_kwh }
+}
+
+/// What the same day costs at a hosted price per million tokens read and written.
+pub fn hosted(d: &Day, read_price: f64, written_price: f64) -> f64 {
+    d.requests * (d.read * read_price + d.written * written_price) / 1e6
+}
+
+/// Days until a machine bought for `price` has paid for itself; `None` when it never does.
+pub fn break_even(price: f64, own_per_day: f64, hosted_per_day: f64) -> Option<f64> {
+    (hosted_per_day > own_per_day).then(|| price.max(0.0) / (hosted_per_day - own_per_day))
+}
+
+fn fit(v: f64, units: &[(f64, &'static str)]) -> (f64, &'static str) {
+    let u = units.iter().rev().find(|u| v.abs() >= u.0).unwrap_or(&units[0]);
+    (if v == 0.0 { 0.0 } else { v / u.0 }, u.1)
+}
+
+/// Joules in the unit that shows them best: 1.8e-5 is 18 µJ, 7.2e6 is 2 kWh.
+pub fn energy_unit(joules: f64) -> (f64, &'static str) {
+    if joules == 0.0 {
+        return (0.0, "J");
+    }
+    fit(joules, &[(1e-6, "µJ"), (1e-3, "mJ"), (1.0, "J"), (3.6e3, "Wh"), (3.6e6, "kWh"), (3.6e9, "MWh"), (3.6e12, "GWh")])
+}
+
+/// Grams in the unit that shows them best.
+pub fn mass_unit(grams: f64) -> (f64, &'static str) {
+    if grams == 0.0 {
+        return (0.0, "g");
+    }
+    fit(grams, &[(1e-6, "µg"), (1e-3, "mg"), (1.0, "g"), (1e3, "kg"), (1e6, "t")])
+}
+
 impl Estimate {
     pub fn to_json(&self) -> Json {
         obj! {
@@ -179,6 +248,40 @@ mod tests {
         assert!((estimated_speed(1e9, 100.0) - 60.0).abs() < 1e-9);
         let (t, j, _, _) = session(&[(100.0, 5.0), (50.0, 5.0)], &i);
         assert_eq!((t, j), (150.0, 400.0));
+    }
+
+    #[test]
+    fn units_that_fit() {
+        for (j, v, u) in [(1.8e-5, 18.0, "µJ"), (0.05, 50.0, "mJ"), (2.0, 2.0, "J"), (7200.0, 2.0, "Wh"), (7.2e6, 2.0, "kWh"), (0.0, 0.0, "J")] {
+            let (a, b) = energy_unit(j);
+            assert!((a - v).abs() < 1e-9 && b == u, "{j}: {a} {b}");
+        }
+        assert_eq!(mass_unit(2500.0), (2.5, "kg"));
+        assert_eq!(mass_unit(0.002), (2.0, "mg"));
+        // Below the smallest unit it stays in it.
+        assert_eq!(energy_unit(1e-8).1, "µJ");
+    }
+
+    #[test]
+    fn a_day_and_the_break_even_by_hand() {
+        let i = Inputs { watts: 100.0, price_kwh: 0.2, grams_kwh: 400.0, ..Inputs::default() };
+        let d = Day { requests: 1000.0, read: 500.0, written: 200.0 };
+        // 1000 · (200/50 + 500/1000) s = 4500 s = 1.25 h; 0.125 kWh; 0.025; 50 g.
+        let c = day(&d, &i, 50.0, Some(1000.0));
+        assert!((c.hours - 1.25).abs() < 1e-9 && (c.kwh - 0.125).abs() < 1e-9 && (c.cost - 0.025).abs() < 1e-9 && (c.grams - 50.0).abs() < 1e-9);
+        assert!((day(&d, &i, 50.0, None).hours - 4000.0 / 3600.0).abs() < 1e-9);
+        // 0.5 M read at 1 and 0.2 M written at 5: 1.5 a day; a machine of 1475 pays back in 1000.
+        assert!((hosted(&d, 1.0, 5.0) - 1.5).abs() < 1e-12);
+        assert!((break_even(1475.0, 0.025, 1.5).unwrap() - 1000.0).abs() < 1e-9);
+        assert_eq!(break_even(100.0, 2.0, 1.5), None);
+    }
+
+    #[test]
+    fn a_batch_is_faster_until_the_arithmetic_is_the_limit() {
+        // 1 GB of 1e9 parameters at 100 GB/s: 60 tokens/s alone, 240 for four; at 1 TFLOP/s half
+        // the peak gives 250, so eight are held at 250.
+        let s = |b| batch_speed(1e9, 1e9, 100.0, 1.0, b);
+        assert!((s(1.0) - 60.0).abs() < 1e-9 && (s(4.0) - 240.0).abs() < 1e-9 && (s(8.0) - 250.0).abs() < 1e-9);
     }
 
     #[test]

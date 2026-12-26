@@ -16,14 +16,6 @@ use crate::views::rec_run::RecRun;
 
 pub const SUITES: [&str; 2] = ["Leave-one-out ranking", "Recommendation speed"];
 
-pub fn suites() -> Vec<(&'static str, String, String, bool)> {
-    use crate::lang::mark;
-    vec![
-        (mark("RANKING"), SUITES[0].into(), tr("Leave-one-out: each user's last item is hidden; HR@10, NDCG@10, recall and MRR over the whole catalogue."), true),
-        (mark("SPEED"), SUITES[1].into(), tr("Full-catalogue queries per second."), true),
-    ]
-}
-
 pub fn run(r: &Arc<RecRun>, suite: &str, n: usize, prog: &Progress, each: &dyn Fn(&Sample)) -> Result<Run, String> {
     let started = std::time::Instant::now();
     let d = r.data.as_ref().ok_or_else(|| tr("This model has no dataset to evaluate on."))?;

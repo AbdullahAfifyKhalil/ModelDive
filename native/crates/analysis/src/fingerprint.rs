@@ -198,6 +198,10 @@ pub fn compare(a: &Fingerprint, b: &Fingerprint) -> Match {
     }
     let total = a.tensors.len().max(b.tensors.len()).max(1);
     let coverage = pairs.len() as f32 / total as f32;
+    // One of the two nearly whole inside a larger one (a merge, extra parts, layers taken out) is
+    // a relation too, though most of the larger one has no partner.
+    let small = a.tensors.len().min(b.tensors.len());
+    let inside = pairs.len() >= 8 && pairs.len() * 5 >= small * 4;
     let mut rs: Vec<f32> = pairs.iter().map(|p| p.r).collect();
     rs.sort_by(f32::total_cmp);
     let similarity = if rs.is_empty() { 0.0 } else { rs[rs.len() / 2] };
@@ -205,7 +209,7 @@ pub fn compare(a: &Fingerprint, b: &Fingerprint) -> Match {
         Verdict::Identical
     } else if coverage >= 0.5 && similarity >= 0.97 {
         Verdict::SameWeights
-    } else if coverage >= 0.5 && similarity >= 0.3 {
+    } else if (coverage >= 0.5 || inside) && similarity >= 0.3 {
         Verdict::Derived
     } else if coverage >= 0.8 {
         Verdict::SameArchitecture
@@ -213,6 +217,113 @@ pub fn compare(a: &Fingerprint, b: &Fingerprint) -> Match {
         Verdict::Unrelated
     };
     Match { pairs, coverage, similarity, verdict }
+}
+
+/// The block a tensor belongs to and its name without the block's number.
+fn place(name: &str) -> (Option<usize>, String) {
+    let n = normalise(name);
+    let l = crate::timeline::layer_of(&n);
+    let role = match l {
+        Some(l) => n.splitn(2, &format!(".{l}.")).last().unwrap_or(&n).to_string(),
+        None => n,
+    };
+    (l, role)
+}
+
+/// What "nothing in common" looks like for these two models: every paired tensor correlated with
+/// the partner of another one of the same shape. The middle and the 95th percentile of |r|.
+pub fn background(a: &Fingerprint, b: &Fingerprint, m: &Match) -> Option<(f32, f32)> {
+    let find = |f: &Fingerprint| f.tensors.iter().enumerate().map(|(i, t)| (t.name.clone(), i)).collect::<std::collections::HashMap<_, _>>();
+    let (ia, ib) = (find(a), find(b));
+    let of: Vec<(&TensorPrint, &TensorPrint)> = m.pairs.iter().filter_map(|p| Some((&a.tensors[*ia.get(&p.a)?], &b.tensors[*ib.get(&p.b)?]))).collect();
+    let mut rs = Vec::new();
+    for (i, (x, _)) in of.iter().enumerate() {
+        // Constant tensors (norms at 1) say nothing about chance.
+        let next = (1..of.len()).map(|k| of[(i + k) % of.len()].1).find(|y| shape_key(&y.shape) == shape_key(&x.shape) && y.std > 1e-9);
+        if let Some(y) = next.filter(|_| x.std > 1e-9 && x.shape.len() > 1) {
+            rs.push(pearson(&x.sample, &y.sample).abs());
+        }
+    }
+    rs.sort_by(f32::total_cmp);
+    (!rs.is_empty()).then(|| (rs[rs.len() / 2], rs[((rs.len() as f64 * 0.95) as usize).min(rs.len() - 1)]))
+}
+
+/// Every layer of `a` beside every layer of `b`: the median correlation of their matrices, row by
+/// row. The same model gives a bright diagonal; layers dropped, repeated or moved shift it.
+#[derive(Debug, Clone, Default)]
+pub struct LayerMap {
+    pub rows: usize,
+    pub cols: usize,
+    pub r: Vec<f32>,
+}
+
+impl LayerMap {
+    /// For each layer of `a`: the layer of `b` most like it, and how much.
+    pub fn best(&self) -> Vec<(usize, f32)> {
+        self.r.chunks(self.cols.max(1)).map(|row| row.iter().copied().enumerate().max_by(|x, y| x.1.total_cmp(&y.1)).unwrap_or((0, 0.0))).collect()
+    }
+    /// How many layers of `a` have a clear partner (r ≥ 0.3), and how many of those are elsewhere.
+    pub fn moved(&self) -> (usize, usize) {
+        let found: Vec<(usize, usize)> = self.best().iter().enumerate().filter(|x| x.1 .1 >= 0.3).map(|(i, b)| (i, b.0)).collect();
+        (found.len(), found.iter().filter(|(i, j)| i != j).count())
+    }
+}
+
+pub fn layer_map(a: &Fingerprint, b: &Fingerprint) -> LayerMap {
+    // Matrices only: norms are alike in every layer.
+    type ByRole<'a> = std::collections::HashMap<String, &'a TensorPrint>;
+    let gather = |f: &'_ Fingerprint| -> Vec<Vec<(String, usize)>> {
+        let mut v: Vec<Vec<(String, usize)>> = Vec::new();
+        for (i, t) in f.tensors.iter().enumerate().filter(|t| t.1.shape.len() > 1) {
+            if let (Some(l), role) = place(&t.name) {
+                if l < 4096 {
+                    v.resize(v.len().max(l + 1), Vec::new());
+                    v[l].push((role, i));
+                }
+            }
+        }
+        v
+    };
+    let (la, lb) = (gather(a), gather(b));
+    let cols: Vec<ByRole> = lb.iter().map(|l| l.iter().map(|(r, i)| (r.clone(), &b.tensors[*i])).collect()).collect();
+    let mut r = Vec::with_capacity(la.len() * lb.len());
+    for x in &la {
+        for y in &cols {
+            let mut rs: Vec<f32> = x.iter().filter_map(|(role, i)| {
+                let t = &a.tensors[*i];
+                y.get(role).filter(|o| shape_key(&o.shape) == shape_key(&t.shape)).map(|o| pearson(&t.sample, &o.sample))
+            }).collect();
+            rs.sort_by(f32::total_cmp);
+            r.push(if rs.is_empty() { 0.0 } else { rs[rs.len() / 2] });
+        }
+    }
+    LayerMap { rows: la.len(), cols: lb.len(), r }
+}
+
+/// The pairs laid out by layer (rows) and by part of the layer (columns, in file order); NaN where
+/// a part has no pair.
+pub fn part_map(m: &Match) -> (Vec<usize>, Vec<String>, Vec<f32>) {
+    let mut layers = std::collections::BTreeSet::new();
+    let mut parts: Vec<String> = Vec::new();
+    let mut cells = Vec::new();
+    for p in &m.pairs {
+        if let (Some(l), role) = place(&p.a) {
+            layers.insert(l);
+            let c = parts.iter().position(|x| *x == role).unwrap_or_else(|| {
+                parts.push(role);
+                parts.len() - 1
+            });
+            cells.push((l, c, p.r));
+        }
+    }
+    let layers: Vec<usize> = layers.into_iter().collect();
+    let mut r = vec![f32::NAN; layers.len() * parts.len()];
+    for (l, c, v) in cells {
+        if let Ok(row) = layers.binary_search(&l) {
+            r[row * parts.len() + c] = v;
+        }
+    }
+    (layers, parts, r)
 }
 
 impl Fingerprint {
@@ -259,6 +370,34 @@ mod tests {
         let mut same = a.clone();
         same.path = "b".into();
         assert_eq!(compare(&a, &same).verdict, Verdict::Identical);
+    }
+
+    /// A model with its third layer dropped: the later layers are found one place on, unrelated
+    /// weights have no partner, and the background is what unrelated weights reach.
+    #[test]
+    fn dropped_layers_show_in_the_map() {
+        let base: Vec<Vec<f32>> = (0..8).map(|i| noise(i, SAMPLE)).collect();
+        let a = print("a", base.clone());
+        let mut less = base.clone();
+        less.remove(2);
+        let b = print("bb", less);
+        let map = layer_map(&a, &b);
+        assert_eq!((map.rows, map.cols), (8, 7));
+        let to: Vec<usize> = map.best().iter().map(|x| x.0).collect();
+        assert_eq!((&to[..2], &to[3..]), (&[0usize, 1][..], &[2usize, 3, 4, 5, 6][..]));
+        assert_eq!(map.moved(), (7, 5));
+        let other = print("othe", (0..8).map(|i| noise(50 + i, SAMPLE)).collect());
+        assert_eq!(layer_map(&a, &other).moved().0, 0);
+        // The whole of `a` inside a model four times its size, and a stranger of that size.
+        let grown = |first: &dyn Fn(usize) -> u64| print("larger", (0..32).map(|i| noise(first(i), SAMPLE)).collect());
+        assert_eq!(compare(&a, &grown(&|i| if i < 8 { i as u64 } else { 900 + i as u64 })).verdict, Verdict::Derived);
+        assert_eq!(compare(&a, &grown(&|i| 900 + i as u64)).verdict, Verdict::Unrelated);
+        let (mid, high) = background(&a, &a, &compare(&a, &a)).unwrap();
+        // |r| of 256 independent values: about 0.67/16 in the middle, 1.96/16 at 95 %.
+        assert!(mid < 0.09 && high < 0.25, "{mid} {high}");
+        let (layers, parts, r) = part_map(&compare(&a, &a));
+        assert_eq!((layers.len(), parts, r.len()), (8, vec!["w".to_string()], 8));
+        assert!(r.iter().all(|x| (x - 1.0).abs() < 1e-5), "{r:?}");
     }
 
     #[test]

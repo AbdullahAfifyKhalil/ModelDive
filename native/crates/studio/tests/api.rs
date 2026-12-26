@@ -49,6 +49,7 @@ fn app() -> &'static App {
 
 /// One HTTP exchange: (status, headers lower-cased, body).
 fn http(method: &str, path: &str, headers: &[(&str, &str)], body: &[u8]) -> (u16, Vec<(String, String)>, Vec<u8>) {
+    // The tests run side by side: generations that meet stand in line in the server.
     let mut s = TcpStream::connect(("127.0.0.1", app().port)).expect("connect");
     s.set_read_timeout(Some(Duration::from_secs(60))).ok();
     let mut req = format!("{method} {path} HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Length: {}\r\n", body.len());
@@ -202,6 +203,98 @@ fn http_calls_jobs_and_snapshots() {
     assert_eq!(http("GET", "/v1/models", &[], b"").0, 401);
     let (st, _, b) = http("POST", "/v1/completions", &[AUTH], br#"{"prompt":"hi","max_tokens":3}"#);
     assert_eq!(st, 200, "{}", String::from_utf8_lossy(&b));
+}
+
+fn completion(body: &str) -> (u16, Json) {
+    let (st, _, b) = http("POST", "/v1/completions", &[AUTH], body.as_bytes());
+    (st, Json::parse(&String::from_utf8_lossy(&b)).unwrap_or(Json::Null))
+}
+
+/// Every form of `prompt`, one choice each in order; what is not supported is said, not ignored.
+#[test]
+fn completions_take_every_prompt_form() {
+    let _ = app();
+    let texts = |j: &Json| j.get("choices").and_then(Json::as_array).unwrap_or(&[]).iter().map(|c| (c.get("index").and_then(Json::as_i64).unwrap_or(-1), c.get("text").and_then(Json::as_str).unwrap_or("?").to_string())).collect::<Vec<_>>();
+    let one = |p: &str| {
+        let (st, j) = completion(&format!(r#"{{"prompt":{p},"max_tokens":4,"temperature":0}}"#));
+        assert_eq!(st, 200, "{j:?}");
+        texts(&j)
+    };
+    let (a, b) = (one("\"hi\""), one("\"you\""));
+    let both = one(r#"["hi","you"]"#);
+    assert_eq!(both, [(0, a[0].1.clone()), (1, b[0].1.clone())]);
+    let ids = |t: &str| {
+        let (_, _, b) = http("POST", "/tokenize", &[AUTH], format!(r#"{{"content":"{t}"}}"#).as_bytes());
+        Json::parse(&String::from_utf8_lossy(&b)).unwrap().get("tokens").unwrap().to_compact()
+    };
+    let (x, y) = (ids("hi"), ids("you"));
+    // Ids are taken as they are; the text form may add the model's start token.
+    let (p, q) = (one(&x), one(&y));
+    assert_eq!(one(&format!("[{x},{y}]")), [(0, p[0].1.clone()), (1, q[0].1.clone())]);
+    let (st, j) = completion(r#"{"prompt":["hi","you"],"n":2,"max_tokens":2,"seed":1}"#);
+    assert_eq!((st, texts(&j).iter().map(|t| t.0).collect::<Vec<_>>()), (200, vec![0, 1, 2, 3]));
+    for bad in [
+        r#"{"prompt":[]}"#, r#"{"prompt":[1,"a"]}"#, r#"{"prompt":["a",1]}"#, r#"{"prompt":[[1],2]}"#, r#"{"prompt":[96]}"#, r#"{"prompt":[-1]}"#, r#"{"prompt":[1.5]}"#, r#"{"prompt":[[]]}"#, r#"{"prompt":7}"#,
+        r#"{"prompt":"a","n":17}"#, r#"{"prompt":"a","n":0}"#, r#"{"prompt":"a","n":1,"best_of":3}"#, r#"{"prompt":"a","suffix":"b"}"#, r#"{"prompt":"a","logit_bias":{"1":5}}"#, r#"{"prompt":"a","logprobs":21}"#,
+    ] {
+        let (st, j) = completion(bad);
+        assert_eq!(st, 400, "{bad}: {j:?}");
+    }
+}
+
+/// What evaluation harnesses ask: the prompt's own log-probabilities, with nothing written.
+#[test]
+fn completions_score_a_prompt() {
+    let _ = app();
+    let (st, j) = completion(r#"{"prompt":[40,41,42,43],"max_tokens":0,"echo":true,"logprobs":2}"#);
+    assert_eq!(st, 200, "{j:?}");
+    let c = &j.get("choices").and_then(Json::as_array).unwrap()[0];
+    let lp = c.get("logprobs").unwrap();
+    let list = |k: &str| lp.get(k).and_then(Json::as_array).unwrap().to_vec();
+    let (tokens, own, top, offs) = (list("tokens"), list("token_logprobs"), list("top_logprobs"), list("text_offset"));
+    assert_eq!((tokens.len(), own.len(), top.len(), offs.len()), (4, 4, 4, 4));
+    assert!(own[0] == Json::Null && top[0] == Json::Null);
+    let text = c.get("text").and_then(Json::as_str).unwrap();
+    assert_eq!(tokens.iter().map(|t| t.as_str().unwrap()).collect::<String>(), text);
+    assert_eq!(j.at(&["usage", "completion_tokens"]).and_then(Json::as_i64), Some(0));
+    for i in 1..4 {
+        let l = own[i].as_f64().unwrap();
+        assert!(l < 0.0 && top[i].as_object().unwrap().len() >= 2);
+        assert!((top[i].get(tokens[i].as_str().unwrap()).and_then(Json::as_f64).unwrap() - l).abs() < 1e-9, "the token itself is listed");
+    }
+    assert_eq!(offs.iter().map(|o| o.as_i64().unwrap()).collect::<Vec<_>>(), [0, 1, 2, 3]);
+    // The greedy next token, scored as part of a longer prompt, has the same number.
+    let (_, j) = completion(r#"{"prompt":[40,41,42,43],"max_tokens":1,"temperature":0,"echo":true,"logprobs":1}"#);
+    let c = &j.get("choices").and_then(Json::as_array).unwrap()[0];
+    let own2 = c.at(&["logprobs", "token_logprobs"]).and_then(Json::as_array).unwrap();
+    assert!(own2.len() == 5 && (own2[3].as_f64().unwrap() - own[3].as_f64().unwrap()).abs() < 1e-6);
+}
+
+/// The streamed answer is the whole one in pieces, and so are its log-probabilities, also when a
+/// long stop string holds text back.
+#[test]
+fn a_stream_loses_no_log_probability() {
+    let _ = app();
+    let body = |stream: bool, chat: bool| {
+        let what = if chat { r#""messages":[{"role":"user","content":"hi"}],"logprobs":true,"top_logprobs":2"# } else { r#""prompt":["hi","you"],"logprobs":2,"echo":true"# };
+        format!(r#"{{{what},"max_tokens":9,"seed":5,"stop":["never written at all"],"stream":{stream}}}"#)
+    };
+    for (chat, path) in [(false, "/v1/completions"), (true, "/v1/chat/completions")] {
+        let (st, _, b) = http("POST", path, &[AUTH], body(false, chat).as_bytes());
+        assert_eq!(st, 200);
+        let whole = Json::parse(&String::from_utf8_lossy(&b)).unwrap();
+        let (_, _, b) = http("POST", path, &[AUTH], body(true, chat).as_bytes());
+        let chunks: Vec<Json> = sse(&b).into_iter().filter_map(|(_, d)| Json::parse(&d).ok()).collect();
+        for (i, c) in whole.get("choices").and_then(Json::as_array).unwrap().iter().enumerate() {
+            let mine: Vec<&Json> = chunks.iter().filter_map(|c| c.get("choices").and_then(Json::as_array)?.first()).filter(|c| c.get("index").and_then(Json::as_i64) == Some(i as i64)).collect();
+            let text: String = mine.iter().filter_map(|c| c.get("text").or_else(|| c.at(&["delta", "content"])).and_then(Json::as_str)).collect();
+            assert_eq!(Some(text.as_str()), c.get("text").or_else(|| c.at(&["message", "content"])).and_then(Json::as_str));
+            let key = if chat { "content" } else { "token_logprobs" };
+            let lps: Vec<Json> = mine.iter().filter_map(|c| c.at(&["logprobs", key]).and_then(Json::as_array)).flatten().cloned().collect();
+            assert!(lps.len() >= 9);
+            assert_eq!(Json::Array(lps).to_compact(), c.at(&["logprobs", key]).unwrap().to_compact());
+        }
+    }
 }
 
 fn bearer(t: &str) -> String {

@@ -102,8 +102,11 @@ impl Modern {
 
     pub fn run(&self, mut h: Vec<f32>, n: usize, keep: bool, states: &mut Vec<Vec<f32>>, attention: &mut Vec<Vec<f32>>) -> Result<Vec<f32>> {
         let d = self.heads * self.head_dim;
-        for l in &self.layers {
+        for (at, l) in self.layers.iter().enumerate() {
             crate::stop::check()?;
+            if crate::rely::skipped(at) {
+                continue;
+            }
             let mut x = h.clone();
             if let Some(nm) = &l.attn_norm {
                 nm.apply(&mut x, d);

@@ -414,6 +414,9 @@ fn plan(tensors: &[TensorInfo], size_hint: Option<usize>) -> Option<Plan> {
 
 /// What a graph-less PyTorch file holds, when it is a network ModelDive can build.
 pub fn recognize(source: &dyn Source) -> Option<(Family, String)> {
+    if let Some(known) = super::trained::recognize(source) {
+        return Some(known);
+    }
     if source.metadata().get("torchscript_code").is_some() {
         return script::build(source).ok().map(|net| (net.family, format!("a TorchScript model, {} layers", net.layers())));
     }
@@ -566,6 +569,10 @@ pub fn build(source: &dyn Source) -> Result<Network> {
 }
 
 pub fn build_with(source: &dyn Source, choices: &Choices) -> Result<Network> {
+    // A network trained in ModelDive records its own layers.
+    if let Some(net) = super::trained::build(source) {
+        return net;
+    }
     // A TorchScript archive carries its forward() code: run that, never a guess.
     if source.metadata().get("torchscript_code").is_some() {
         return script::build(source);

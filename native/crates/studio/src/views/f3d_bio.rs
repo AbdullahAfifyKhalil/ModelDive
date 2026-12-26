@@ -574,14 +574,17 @@ impl View for BioView {
             y += 30.0;
         }
         if let Some(b) = &self.bio {
-            let mut lines = vec![trf("Neuron {} · {} tokens", &[&b.neuron, &b.acts.len()])];
+            let mut lines = vec![trf("Neuron {}, over {} tokens. It fires most on:", &[&b.neuron, &b.acts.len()])];
             for h in b.hits.iter().take(6) {
                 lines.push(format!("{:+.2}  …{}[{}]{}", h.act, short(&h.before, 18), h.word.trim(), short(&h.after, 12)));
             }
-            lines.push(trf("Pushes up: {}", &[&b.promotes.iter().take(5).map(|(w, _)| w.trim().to_string()).collect::<Vec<_>>().join(" · ")]));
-            lines.push(trf("Pushes down: {}", &[&b.suppresses.iter().take(5).map(|(w, _)| w.trim().to_string()).collect::<Vec<_>>().join(" · ")]));
+            // Pieces that are not whole characters cannot be shown, so they are left out.
+            let words = |l: &[(String, f32)]| l.iter().filter(|(w, _)| !w.contains('\u{fffd}') && !w.chars().any(char::is_control)).take(5).map(|(w, _)| crate::components::tokens::shown(if w.trim().is_empty() { w } else { w.trim() }).to_string()).collect::<Vec<_>>().join(" · ");
+            lines.push(trf("Makes likelier: {}", &[&words(&b.promotes)]));
+            lines.push(trf("Makes less likely: {}", &[&words(&b.suppresses)]));
             if let Some((a, c, _)) = &b.steer {
-                lines.push(trf("Driven: {} → {}", &[&a.first().map_or(String::new(), |x| format!("{:?} {:.0}%", x.0, x.1 * 100.0)), &c.first().map_or(String::new(), |x| format!("{:?} {:.0}%", x.0, x.1 * 100.0))]));
+                let top = |l: &[(String, f32)]| l.first().map_or(String::new(), |x| format!("“{}” {:.0}%", crate::components::tokens::shown(&x.0), x.1 * 100.0));
+                lines.push(trf("Turned up, the next token goes from {} to {}", &[&top(a), &top(c)]));
             }
             for l in lines {
                 if y + 18.0 > side.bottom() {

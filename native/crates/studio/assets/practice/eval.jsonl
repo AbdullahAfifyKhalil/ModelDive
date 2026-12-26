@@ -1,0 +1,40 @@
+{"question": "What is a model made of?", "choices": ["numbers that were learned", "rules written by a teacher", "pictures of examples"], "answer": 0, "topic": "models"}
+{"question": "What does the loss tell you?", "choices": ["how wrong the model is", "how large the file is", "how many examples there are"], "answer": 0, "topic": "models"}
+{"question": "Which loss is the best?", "choices": ["1.4", "0.2", "3.9"], "answer": 1, "topic": "models"}
+{"question": "What is one pass over all training examples called?", "choices": ["a token", "an epoch", "a batch"], "answer": 1, "topic": "models"}
+{"question": "What happens when a model overfits?", "choices": ["it forgets how to add", "it learns the examples by heart", "it becomes a smaller file"], "answer": 1, "topic": "models"}
+{"question": "What is a token?", "choices": ["a kind of computer", "a saved model", "a piece of text"], "answer": 2, "topic": "models"}
+{"question": "What does a language model guess?", "choices": ["the next token", "the name of the reader", "the colour of the page"], "answer": 0, "topic": "models"}
+{"question": "Which data should judge the finished model?", "choices": ["no examples at all", "the examples it trained on", "examples it has never seen"], "answer": 2, "topic": "models"}
+{"question": "A learning rate that is too big makes the training", "choices": ["stop at once", "jump around", "use less memory"], "answer": 1, "topic": "models"}
+{"question": "What does quantisation make smaller?", "choices": ["the dictionary", "the file", "the dataset"], "answer": 1, "topic": "models"}
+{"question": "What is an outlier?", "choices": ["the first row of a table", "the name of a column", "a value far from the others"], "answer": 2, "topic": "data"}
+{"question": "What is a label?", "choices": ["the right answer for an example", "a missing value", "the size of a table"], "answer": 0, "topic": "data"}
+{"question": "Predicting a price is called", "choices": ["shuffling", "classification", "regression"], "answer": 2, "topic": "data"}
+{"question": "Choosing between cat and dog is called", "choices": ["regression", "encryption", "classification"], "answer": 2, "topic": "data"}
+{"question": "What should you do with a row that appears twice by mistake?", "choices": ["make its numbers bigger", "add a third copy", "remove one copy"], "answer": 2, "topic": "data"}
+{"question": "What does the moon do with the light of the sun?", "choices": ["it swallows all of it", "it turns it into water", "it reflects it"], "answer": 2, "topic": "nature"}
+{"question": "Why does ice float?", "choices": ["it is made of air", "it is warmer than water", "it is lighter than water"], "answer": 2, "topic": "nature"}
+{"question": "What do bees carry from flower to flower?", "choices": ["leaves", "stones", "pollen"], "answer": 2, "topic": "nature"}
+{"question": "What do fish use to breathe?", "choices": ["whiskers", "feathers", "gills"], "answer": 2, "topic": "nature"}
+{"question": "Which one is a mammal?", "choices": ["a whale", "a bee", "a frog"], "answer": 0, "topic": "nature"}
+{"question": "What do plants need to make their food?", "choices": ["music", "salt", "light"], "answer": 2, "topic": "nature"}
+{"question": "What makes day and night?", "choices": ["the sun moves around us", "the moon grows", "the Earth turns"], "answer": 2, "topic": "nature"}
+{"question": "What comes first when a seed grows?", "choices": ["the root", "the flower", "the fruit"], "answer": 0, "topic": "nature"}
+{"question": "Which travels faster?", "choices": ["wind", "sound", "light"], "answer": 2, "topic": "nature"}
+{"question": "What is seven times eight?", "choices": ["sixty-three", "fifty-six", "forty-nine"], "answer": 1, "topic": "numbers"}
+{"question": "What is half of ninety?", "choices": ["fifty", "forty", "forty-five"], "answer": 2, "topic": "numbers"}
+{"question": "Which number is prime?", "choices": ["eight", "nine", "seven"], "answer": 2, "topic": "numbers"}
+{"question": "What is the average of 2, 4 and 6?", "choices": ["3", "4", "6"], "answer": 1, "topic": "numbers"}
+{"question": "What is the median of 1, 2 and 90?", "choices": ["2", "31", "90"], "answer": 0, "topic": "numbers"}
+{"question": "Fifty percent of twenty is", "choices": ["fifteen", "five", "ten"], "answer": 2, "topic": "numbers"}
+{"question": "How many degrees has a square corner?", "choices": ["ninety", "thirty", "sixty"], "answer": 0, "topic": "numbers"}
+{"question": "Which word is a verb?", "choices": ["run", "blue", "table"], "answer": 0, "topic": "words"}
+{"question": "Which word is a noun?", "choices": ["sing", "quickly", "river"], "answer": 2, "topic": "words"}
+{"question": "Which word means nearly the same as happy?", "choices": ["tall", "glad", "angry"], "answer": 1, "topic": "words"}
+{"question": "The opposite of early is", "choices": ["first", "soon", "late"], "answer": 2, "topic": "words"}
+{"question": "The cat drank the", "choices": ["window", "chair", "milk"], "answer": 2, "topic": "words"}
+{"question": "She opened the door with a", "choices": ["song", "key", "cloud"], "answer": 1, "topic": "words"}
+{"question": "At night we go to", "choices": ["bed", "noon", "lunch"], "answer": 0, "topic": "words"}
+{"question": "He was cold, so he put on a", "choices": ["coat", "spoon", "plate"], "answer": 0, "topic": "words"}
+{"question": "It started to rain, so she opened her", "choices": ["shoe", "umbrella", "bread"], "answer": 1, "topic": "words"}

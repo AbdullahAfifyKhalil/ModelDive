@@ -68,7 +68,7 @@ pub fn chips(ui: &mut Ui, r: Rect, pieces: &[String], fill: &dyn Fn(usize) -> Co
             ui.canvas.stroke_round_rect(cell.inset(-1.5), 5.0, 2.0, t.ink);
         }
         let dark = bg.r * 0.3 + bg.g * 0.59 + bg.b * 0.11;
-        let ink = if dark < 0.45 && bg.a > 0.6 { Color::WHITE } else { t.ink };
+        let ink = if bg.a <= 0.6 { t.ink } else if dark < 0.5 { Color::WHITE } else { Color::rgb(16, 20, 28) };
         ui.label_center(cell, p, 13.0, Font::Mono, ink);
         if ui.hover(cell) {
             ui.tip_here(tip(i));
@@ -296,7 +296,7 @@ impl View for InspectTokens {
         // Left: the branch's tokens; right: the chosen position's distribution; below: the tree.
         let (main, side) = ui.lead(rest, (rest.w * 0.62).max(320.0));
         let side = if ui.state.rtl { side.pad(0.0, 0.0, 16.0, 0.0) } else { side.pad(16.0, 0.0, 0.0, 0.0) };
-        ui.label(Rect::new(main.x, main.y, main.w, 20.0), &trf("Branch {} · {} tokens · written part: {} bits of surprise per token on average", &[&cur, &b.ids.len(), &format!("{:.2}", b.mean_surprisal())]), 12.0, Font::Bold, t.ink2);
+        ui.label(Rect::new(main.x, main.y, main.w, 20.0), &if b.parent.is_none() { trf("{} tokens. Each surprised the model by {} bits on average: pale ones it saw coming, strong ones it did not.", &[&b.ids.len(), &format!("{:.1}", b.mean_surprisal())]) } else { trf("Fork {}: {} tokens, {} bits of surprise per written token", &[&cur, &b.ids.len(), &format!("{:.1}", b.mean_surprisal())]) }, 12.0, Font::Bold, t.ink2);
         let fill = |i: usize| -> Color {
             match b.rows[i].surprisal {
                 Some(s) => t.sequential((s / 12.0).clamp(0.0, 1.0)),

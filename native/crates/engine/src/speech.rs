@@ -618,6 +618,10 @@ impl Speech {
         let mut out = Output { frames: n, features, ..Default::default() };
         for (i, layer) in self.layers.iter().enumerate() {
             out.hidden_states.push(x.clone());
+            crate::stop::check()?;
+            if crate::rely::skipped(i) {
+                continue;
+            }
             if self.stable {
                 let mut h = x.clone();
                 layer.attn_norm.apply(&mut h, d);

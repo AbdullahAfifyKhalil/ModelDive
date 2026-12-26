@@ -28,7 +28,7 @@ pub struct Camera {
 
 impl Default for Camera {
     fn default() -> Self {
-        Camera { yaw: 0.7, pitch: 0.32, dist: 3.4, target: [0.0; 3], walk: false, eye: [0.0, 0.0, 3.4], auto: true, size: 1.0 }
+        Camera { yaw: 0.7, pitch: 0.32, dist: 2.6, target: [0.0; 3], walk: false, eye: [0.0, 0.0, 2.6], auto: true, size: 1.0 }
     }
 }
 
@@ -292,7 +292,7 @@ pub fn draw(ui: &mut Ui, wid: u64, r: Rect, cam: &mut Camera, st: &mut Stage, ve
         }
     }
     // Corner legend: mode and counts.
-    let mode = if cam.walk { crate::lang::tr("Walking: arrows or WASD move, Q/E down/up, drag to look") } else { crate::lang::tr("Drag to turn · scroll to zoom · ⌥-drag to pan · ⇧-drag to lasso") };
+    let mode = if cam.walk { crate::lang::tr("Arrows or WASD to walk, Q and E for down and up, drag to look") } else { crate::lang::tr("Drag to turn, scroll to zoom, ⌥ drag to move, ⇧ drag to draw around points") };
     ui.label(Rect::new(r.x + 12.0, r.bottom() - 24.0, r.w - 24.0, 16.0), &mode, 11.0, Font::Regular, t.muted);
     hit
 }

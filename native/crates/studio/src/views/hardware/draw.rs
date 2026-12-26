@@ -500,11 +500,11 @@ impl View for Hardware {
             // Card 4: Memory Bandwidth
             let bw_val = bw_display.map(|b| format!("~{b:.0} GB/s")).unwrap_or_else(|| tr("Unknown"));
             let (bw_tier, bw_frac) = match bw_display {
-                Some(b) if b >= 500.0 => (tr("Workstation"), ((b.ln() - 3.4) / 3.8).clamp(0.15, 1.0) as f32),
-                Some(b) if b >= 200.0 => (tr("High-Speed"), ((b.ln() - 3.4) / 3.8).clamp(0.15, 1.0) as f32),
-                Some(b) if b >= 80.0 => (tr("Standard"), ((b.ln() - 3.4) / 3.8).clamp(0.15, 1.0) as f32),
-                Some(b) => (tr("Entry"), ((b.ln() - 3.4) / 3.8).clamp(0.12, 1.0) as f32),
-                None => (tr("Unrated"), 0.0),
+                Some(b) if b >= 500.0 => (tr("Very fast"), ((b.ln() - 3.4) / 3.8).clamp(0.15, 1.0) as f32),
+                Some(b) if b >= 200.0 => (tr("Fast"), ((b.ln() - 3.4) / 3.8).clamp(0.15, 1.0) as f32),
+                Some(b) if b >= 80.0 => (tr("Usual"), ((b.ln() - 3.4) / 3.8).clamp(0.15, 1.0) as f32),
+                Some(b) => (tr("Slow"), ((b.ln() - 3.4) / 3.8).clamp(0.12, 1.0) as f32),
+                None => (String::new(), 0.0),
             };
             draw_kpi_card(
                 ui,
@@ -528,9 +528,9 @@ impl View for Hardware {
 
             // Card 5: Memory Pressure / Health (semantically colored!)
             let (p_col, p_lbl, p_pill, p_desc) = match pressure {
-                0 => (pal.emerald, tr("Normal"), tr("Healthy"), tr("Plenty of headroom for local models")),
-                1 => (pal.amber, tr("Warning"), tr("Elevated"), tr("Other apps use most RAM — close tabs for big models")),
-                _ => (pal.rose, tr("Critical"), tr("High"), tr("RAM nearly full — prefer 4-bit or smaller models")),
+                0 => (pal.emerald, tr("Normal"), tr("Healthy"), tr("There is room for a model")),
+                1 => (pal.amber, tr("Tight"), tr("Busy"), tr("Other apps use most of the memory. Close some before a big model.")),
+                _ => (pal.rose, tr("Critical"), tr("High"), tr("Memory is nearly full. Choose a smaller model, or a 4-bit one.")),
             };
             let p_border = if pressure > 0 { Some(p_col.with_alpha(if t.dark { 0.55 } else { 0.45 })) } else { None };
             draw_kpi_card(
@@ -696,13 +696,13 @@ impl View for Hardware {
             ui.label(ui.at(inner, 34.0, title_w, ey + 5.0, 18.0), &eng_title, 13.5, Font::Bold, t.ink);
 
             let status_txt = if has_tpu {
-                tr("TPU + GPU Ready")
+                tr("TPU and GPU in use")
             } else if gpu_accel_active && !self.accelerators.is_empty() {
-                tr("GPU + Neural Ready")
+                tr("GPU in use")
             } else if gpu_accel_active {
-                tr("GPU Accelerated")
+                tr("GPU in use")
             } else {
-                tr("CPU Compute")
+                tr("CPU in use")
             };
             let status_col = if gpu_accel_active || has_tpu { pal.emerald } else { pal.slate };
             let status_w = ui.text_width(&status_txt, 10.5, Font::Medium) + 20.0;
@@ -746,9 +746,6 @@ impl View for Hardware {
                     sys::AcceleratorKind::Npu => pal.cyan,
                 };
                 cap_chips.push((lbl, col, acc.ready));
-            }
-            if !has_tpu {
-                cap_chips.push((tr("TPU Ready (v2–v6e · Coral)"), pal.amber, modeldive_engine::gpu::tpu_runtime_available()));
             }
             if let Some((maj, min)) = self.cuda_driver {
                 cap_chips.push((format!("CUDA {maj}.{min} Driver"), if cuda_active { pal.emerald } else { pal.amber }, cuda_active));

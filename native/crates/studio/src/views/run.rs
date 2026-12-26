@@ -1,18 +1,16 @@
 //! Running the model: chat with full control of sampling and a view of its confidence in every
 //! token, and perplexity on any text.
 
-use modeldive_core::Json;
 use crate::lang::{mark, tr, trf};
 use std::sync::Arc;
 
 use modeldive_engine::inspect::{Flow, Sampling, Session, Step};
 use modeldive_engine::template::{self, Message};
 use modeldive_ui::canvas::{Color, Rect};
-use modeldive_ui::charts::{self, Series};
-use modeldive_ui::{id, id2, ButtonKind, Font, Key, Ui};
 
-use super::{error, header, need_engine, stat, working, View};
-use crate::jobs::{Job, Stream};
+use modeldive_ui::{id, id2, ButtonKind, Font, Key, Ui};
+use super::{header, need_engine, View};
+use crate::jobs::Stream;
 use crate::util;
 use crate::{Ctx, Engine};
 
@@ -595,161 +593,6 @@ impl View for Chat {
 }
 
 // ---------------------------------------------------------------------------------------------
-
-#[derive(Default)]
-pub struct Perplexity {
-    text: String,
-    job: Option<Job<(f64, Vec<f32>, Vec<u32>)>>,
-    /// `act measure`: start on the next frame with an engine.
-    measure_next: bool,
-    /// The scored tokens' text pieces (filled when the job ends).
-    pieces: Vec<String>,
-    no_engine: bool,
-    /// True once the initial example text was populated (so clearing the input box stays empty).
-    seeded: bool,
-}
-
-impl View for Perplexity {
-    fn name(&self) -> &'static str {
-        mark("Perplexity")
-    }
-    fn group(&self) -> &'static str {
-        mark("Run")
-    }
-    fn hint(&self) -> &'static str {
-        mark("How surprised the model is by a text, token by token (lower is better)")
-    }
-    fn context(&self, _ctx: &Ctx) -> String {
-        match self.job.as_ref().and_then(|j| j.result.as_ref()) {
-            Some(Ok((ppl, _, ids))) => format!("Perplexity {ppl:.2} over {} tokens of the text.", ids.len()),
-            _ => format!("Perplexity view; text of {} characters, not scored yet.", self.text.len()),
-        }
-    }
-    fn reset(&mut self) {
-        self.job = None;
-        self.pieces.clear();
-    }
-    fn busy(&self) -> bool {
-        self.job.as_ref().is_some_and(|j| j.result.is_none()) || (self.measure_next && !self.no_engine)
-    }
-    fn actions(&self) -> Vec<super::ActionSpec> {
-        use super::ActionSpec as A;
-        let data = crate::catalog::spec::t("object", "text, perplexity, tokens, bits_per_token, per_token [{id, piece, surprise (nats), probability}].");
-        vec![
-            A::new("measure", mark("Measure perplexity"), "Score a text: the model's perplexity over it and each token's surprise (the result goes to the results history).").str("text", "The text to score (default: the text in the view).").long().returns("data", data.clone()),
-            A::new("text", mark("Set the text"), "Put a text in the Perplexity view without scoring it.").str("text", "The text.").req().returns("data", data.clone()),
-            A::new("read", mark("Read the score"), "The last score and each token's surprise, as data.").read_only().returns("data", data),
-        ]
-    }
-    fn act(&mut self, _ctx: &mut Ctx, action: &str, args: &Json) -> Option<String> {
-        match action {
-            "measure" => {
-                if let Some(t) = args.get("text").and_then(Json::as_str) {
-                    self.text = t.to_string();
-                    self.seeded = true;
-                }
-                if self.text.trim().is_empty() {
-                    return None;
-                }
-                self.measure_next = true;
-                Some(format!("scoring {} characters", self.text.chars().count()))
-            }
-            "text" => {
-                self.text = args.get("text").and_then(Json::as_str)?.to_string();
-                self.seeded = true;
-                Some("text set".into())
-            }
-            "read" => Some("read".into()),
-            _ => None,
-        }
-    }
-    fn data(&self, _ctx: &Ctx) -> Json {
-        use modeldive_core::obj;
-        let mut j = obj! { "text" => self.text.clone() };
-        if let Some(Ok((ppl, losses, ids))) = self.job.as_ref().and_then(|j| j.result.as_ref()) {
-            j.insert("perplexity", *ppl);
-            j.insert("tokens", ids.len() as i64);
-            j.insert("bits_per_token", (losses.iter().sum::<f32>() / losses.len().max(1) as f32 / std::f32::consts::LN_2) as f64);
-            let per: Vec<Json> = ids.iter().skip(1).zip(losses).enumerate().take(4096).map(|(i, (id, l))| obj! { "id" => *id as i64, "piece" => self.pieces.get(i).cloned().unwrap_or_default(), "surprise" => *l as f64, "probability" => (-*l as f64).exp() }).collect();
-            j.insert("per_token", Json::Array(per));
-        }
-        j
-    }
-
-    fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
-        let t = ui.theme.clone();
-        self.no_engine = ctx.model.as_ref().is_some_and(|m| !matches!(m.kind, crate::ModelKind::TextGeneration | crate::ModelKind::Unknown));
-        let body = header(ui, r, &tr("Perplexity"), &tr("Paste text the model should know. Perplexity is how many tokens it hesitates between, on average; each token is coloured by its surprise."));
-        let Some(engine) = need_engine(ui, ctx, body) else { return };
-        if !self.seeded && self.text.is_empty() && self.job.is_none() {
-            self.text = "The Eiffel Tower is a wrought-iron lattice tower on the Champ de Mars in Paris, France. It is named after the engineer Gustave Eiffel, whose company designed and built the tower from 1887 to 1889.".into();
-            self.seeded = true;
-        }
-        let input = Rect::new(body.x, body.y, body.w, 120.0);
-        crate::components::act::text_area(ui, "text", id("ppl-text"), input, &mut self.text, &tr("Text to score"));
-        let running = self.job.as_mut().is_some_and(|j| j.running());
-        let asked = std::mem::take(&mut self.measure_next) && !running;
-        if crate::components::act::button_enabled(ui, "measure", Rect::new(body.x, input.bottom() + 10.0, 120.0, 32.0), &tr("Measure"), ButtonKind::Primary, !running && !self.text.trim().is_empty()) || asked {
-            self.pieces.clear();
-            let e = engine.clone();
-            let text = self.text.clone();
-            self.job = Some(Job::spawn_model(move |_| {
-                let ids = e.tokenizer.with_start(e.tokenizer.encode(&text));
-                let r = modeldive_engine::inspect::perplexity(&e.model, &ids, 1024).map_err(|x| x.to_string())?;
-                // Every measurement goes to the results history.
-                let title: String = text.chars().take(48).collect();
-                crate::results::append(&crate::results::Record::new("perplexity", &e.model.model_type, &title, vec![("perplexity".into(), r.perplexity as f64), ("tokens".into(), ids.len() as f64)]));
-                Ok((r.perplexity, r.losses, ids))
-            }));
-        }
-        let area = body.pad(0.0, 170.0, 0.0, 0.0);
-        let Some(job) = self.job.as_mut() else { return };
-        match job.done() {
-            None => working(ui, area, &tr("Scoring every token"), 0.0),
-            Some(Err(e)) => error(ui, area, &e.clone()),
-            Some(Ok((ppl, losses, ids))) => {
-                let (ppl, losses, ids) = (*ppl, losses.clone(), ids.clone());
-                if self.pieces.is_empty() {
-                    self.pieces = ids.iter().skip(1).map(|&i| engine.tokenizer.decode(&[i], false)).collect();
-                }
-                let cards = Rect::new(area.x, area.y, area.w.min(700.0), 64.0).columns(3, 10.0);
-                stat(ui, cards[0], &tr("Perplexity"), &format!("{ppl:.2}"));
-                stat(ui, cards[1], &tr("Tokens scored"), &losses.len().to_string());
-                let bits = losses.iter().sum::<f32>() / losses.len().max(1) as f32 / std::f32::consts::LN_2;
-                stat(ui, cards[2], &tr("Bits per token"), &format!("{bits:.2}"));
-                let chart = Rect::new(area.x, area.y + 78.0, area.w, 200.0);
-                let inner = ui.panel(chart, &tr("Surprise of each token (nats)"));
-                let labels: Vec<String> = ids.iter().skip(1).map(|&i| util::visible(&engine.tokenizer.decode(&[i], false))).collect();
-                charts::line_chart(ui, inner, &[Series { name: &tr("surprise"), values: &losses, color: t.series }], &|i| labels.get(i).cloned().unwrap_or_default());
-                // The text, coloured (scrollable so long texts never truncate).
-                let text_r = Rect::new(area.x, chart.bottom() + 12.0, area.w, (area.bottom() - chart.bottom() - 12.0).max(80.0));
-                ui.card(text_r);
-                let max_loss = losses.iter().cloned().fold(1e-3, f32::max);
-                let tok = &engine.tokenizer;
-                ui.scroll(id("ppl-tokens"), text_r.inset(10.0), |ui, inner| {
-                    let (mut x, mut y) = (inner.x, inner.y);
-                    for (i, &tid) in ids.iter().enumerate().skip(1) {
-                        let piece = util::visible(&tok.decode(&[tid], false));
-                        let w = ui.text_width(&piece, 13.5, Font::Regular);
-                        if x + w > inner.right() && x > inner.x {
-                            x = inner.x;
-                            y += 24.0;
-                        }
-                        let loss = losses.get(i - 1).copied().unwrap_or(0.0);
-                        let cell = Rect::new(x, y, w, 22.0);
-                        if y + 22.0 >= text_r.y && y <= text_r.bottom() {
-                            ui.canvas.fill_round_rect(cell, 3.0, t.warning.with_alpha(0.05 + 0.5 * (loss / max_loss)));
-                            ui.text.draw(ui.canvas, &piece, x, y + 15.5, 13.5, Font::Regular, t.ink);
-                            ui.tooltip(cell, trf("surprise {} nats · probability {}%", &[&format!("{:.2}", loss), &format!("{:.1}", (-loss).exp() * 100.0)]));
-                        }
-                        x += w;
-                    }
-                    (y - inner.y) + 28.0
-                });
-            }
-        }
-    }
-}
 
 /// Chat's sampling sliders for vision-language answers (respects global Simple/Advanced mode).
 fn vlm_sampling(ui: &mut Ui, side: Rect, s: &mut Sampling, max_tokens: &mut f32, advanced: bool) -> bool {

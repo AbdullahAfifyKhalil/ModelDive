@@ -7,6 +7,16 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Security
+
+- **Antigravity as the assistant's tool can no longer act on its own.** Asked without a window, `agy` ran commands and wrote files without asking. ModelDive now refuses every one of its own tools; only the app's functions remain, and those that change something still ask you first.
+
+### Fixed
+
+- Antigravity's command-line tool is found inside Google's Gemini app, and the Antigravity editor's launcher is no longer taken for it. When it waits for a sign-in, you are told at once instead of after a minute.
+- Pasting a very long text into the assistant (or any text box, on macOS) no longer freezes the window.
+- Quoting a `<tool_call>` in a question no longer makes the assistant try to run it, and text in a file cannot pass itself off as the app's answer.
+
 ## [0.4.14] - 2026-12-26
 
 ### New to AI

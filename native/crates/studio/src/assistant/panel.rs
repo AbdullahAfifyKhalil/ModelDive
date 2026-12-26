@@ -292,6 +292,9 @@ impl Assistant {
                 match turn {
                     Turn::User { text, images } => {
                         let (q, label) = split_attached(text);
+                        // A pasted book is sent whole, but only its start is drawn.
+                        let short = q.char_indices().nth(4000).map(|(i, _)| format!("{} …", q[..i].trim_end()));
+                        let q = short.as_deref().unwrap_or(q);
                         let lines = if q.is_empty() { Vec::new() } else { ui.text.wrap(q, w - 40.0, 13.0, Font::Regular, ui.canvas.scale) };
                         let img_row_h = if images.is_empty() { 0.0 } else { 52.0 };
                         let extra = if label.is_some() { 20.0 } else { 0.0 };

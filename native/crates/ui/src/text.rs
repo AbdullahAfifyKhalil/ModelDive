@@ -737,12 +737,40 @@ fn cjk(c: char) -> bool {
 /// other languages written without spaces).
 #[cfg(target_os = "macos")]
 fn mac_wrap(para: &str, width: f32, size: f32, font: Font, scale: f32, trim: bool) -> Vec<String> {
+    // CoreText looks for each break from the start of its text, so one very long paragraph
+    // would take minutes: give it a window at a time, and take the window's last lines, which
+    // its end may have cut, again with the next one.
+    let font = shaping_font(para, font);
+    let (mut at, mut window, mut out) = (0, 4000, Vec::new());
+    loop {
+        let mut end = (at + window).min(para.len());
+        while !para.is_char_boundary(end) {
+            end += 1;
+        }
+        let mut lines = mac_wrap_window(&para[at..end], width, size, font, scale);
+        if end < para.len() {
+            if lines.len() < 4 {
+                window *= 2;
+                continue;
+            }
+            lines.truncate(lines.len() - 2);
+        }
+        at += lines.iter().map(String::len).sum::<usize>();
+        out.extend(lines.into_iter().map(|l| if trim { l.trim_end().to_string() } else { l }));
+        if end == para.len() {
+            return out;
+        }
+    }
+}
+
+/// The lines of `para` with every character kept, in a font already chosen for it.
+#[cfg(target_os = "macos")]
+fn mac_wrap_window(para: &str, width: f32, size: f32, font: Font, scale: f32) -> Vec<String> {
     use sys::*;
     if para.is_empty() {
         return vec![String::new()];
     }
     let scale = safe_scale(scale);
-    let font = shaping_font(para, font);
     let mut map = Vec::with_capacity(para.len() + 1);
     for (b, ch) in para.char_indices() {
         for _ in 0..ch.len_utf16() {
@@ -759,7 +787,7 @@ fn mac_wrap(para: &str, width: f32, size: f32, font: Font, scale: f32, trim: boo
             if !text.is_null() {
                 CFRelease(text);
             }
-            return vec![if trim { para.trim_end().to_string() } else { para.to_string() }];
+            return vec![para.to_string()];
         }
         let attributed = CFAttributedStringCreate(std::ptr::null(), text, attrs_measure);
         let ts = if !attributed.is_null() { CTTypesetterCreateWithAttributedString(attributed) } else { std::ptr::null() };
@@ -772,13 +800,12 @@ fn mac_wrap(para: &str, width: f32, size: f32, font: Font, scale: f32, trim: boo
                 while start + k < n16 && map[start + k] == map[start + k - 1] {
                     k += 1;
                 }
-                let slice = &para[map[start]..map[start + k]];
-                out.push(if trim { slice.trim_end().to_string() } else { slice.to_string() });
+                out.push(para[map[start]..map[start + k]].to_string());
                 start += k;
             }
             CFRelease(ts);
         } else {
-            out.push(if trim { para.trim_end().to_string() } else { para.to_string() });
+            out.push(para.to_string());
         }
         if !attributed.is_null() {
             CFRelease(attributed);
@@ -1361,6 +1388,19 @@ mod span_tests {
 #[cfg(test)]
 mod wrap_tests {
     use super::*;
+
+    #[test]
+    fn a_very_long_paragraph_wraps_fast_and_whole() {
+        let mut t = Text::new();
+        let s = "lorem ipsum dolor سلام 世界 ".repeat(8000);
+        let began = std::time::Instant::now();
+        let lines = t.wrap_preserving(&s, 300.0, 13.0, Font::Regular, 2.0);
+        assert!(began.elapsed().as_secs_f32() < 5.0, "{:?}", began.elapsed());
+        assert_eq!(lines.concat(), s);
+        for l in lines.iter().take(400) {
+            assert!(t.width(l.trim_end(), 13.0, Font::Regular, 2.0) <= 302.0, "{l}");
+        }
+    }
 
     #[test]
     fn languages_without_spaces_wrap_within_the_width() {

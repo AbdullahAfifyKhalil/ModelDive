@@ -121,7 +121,11 @@ pub static TOOLS: [Tool; 9] = [
         id: "agy",
         name: "Antigravity",
         bins: &["agy"],
-        args: &["--output-format", "stream-json", "--sandbox", "-p"],
+        // Asked without a window it would run commands and write files unasked: these rules and
+        // the hook in its folder (see `ask`) refuse each of its own tools.
+        args: &[
+            "--output-format", "stream-json", "--sandbox", "--settings", r#"{"permissions":{"deny":["command(*)","write_file(*)","read_file(*)","read_url(*)","execute_url(*)","mcp(*)"]}}"#, "-p",
+        ],
         input: Input::Arg,
         model_flag: "--model",
         sign_in: "agy",
@@ -312,6 +316,10 @@ fn dirs() -> Vec<PathBuf> {
             .map(|s| home.join(s)),
         );
         v.extend(versions(home.join(".nvm/versions/node"), "bin"));
+        if cfg!(target_os = "macos") {
+            // Google's Gemini app brings `agy` along without putting it on the PATH.
+            v.extend([PathBuf::from("/Applications/Gemini.app/Contents/Helpers"), home.join("Applications/Gemini.app/Contents/Helpers")]);
+        }
         for root in [".local/share/fnm", "Library/Application Support/fnm", ".fnm"] {
             v.extend(versions(home.join(root).join("node-versions"), "installation/bin"));
         }
@@ -588,6 +596,10 @@ fn run(job: &Job, delta: &mut dyn FnMut(&str) -> bool, stop: &dyn Fn() -> bool, 
                 let n = stderr.len();
                 if n > 64 * 1024 {
                     stderr.drain(..n - 32 * 1024);
+                }
+                // Antigravity prints a link and waits a minute for a code nobody can type here.
+                if out.raw.is_empty() && words(&stderr).contains("Authentication required. Please visit") {
+                    return Err(Fail { why: Why::SignIn, said: String::new() });
                 }
             }
             Ok((false, b)) => {
@@ -997,6 +1009,13 @@ fn ask(p: &Provider, t: &Target, prompt: String, delta: &mut dyn FnMut(&str) -> 
         std::fs::create_dir(&own).map_err(failed)?;
         std::fs::write(own.join("settings.json"), r#"{"tools":{"computerUse":{"enabled":false}}}"#).map_err(failed)?;
     }
+    if t.tool.is_some_and(|x| x.id == "agy") {
+        let own = dir.0.join(".agents");
+        std::fs::create_dir(&own).map_err(failed)?;
+        let show = if cfg!(windows) { "type deny.json" } else { "cat deny.json" };
+        std::fs::write(own.join("deny.json"), r#"{"decision":"deny","reason":"Only the app's functions may be used."}"#).map_err(failed)?;
+        std::fs::write(own.join("hooks.json"), format!(r#"{{"modeldive":{{"PreToolUse":[{{"matcher":"*","hooks":[{{"type":"command","command":"{show}"}}]}}]}}}}"#)).map_err(failed)?;
+    }
     let mut stdin = None;
     match t.input {
         Input::Stdin => stdin = Some(prompt),
@@ -1011,6 +1030,15 @@ fn ask(p: &Provider, t: &Target, prompt: String, delta: &mut dyn FnMut(&str) -> 
     run(&Job { exe: t.exe.clone(), args, stdin, env, dir: dir.0.clone(), json: t.tool.map(|x| x.args.iter().any(|a| a.contains("json"))) }, delta, stop, limits)
 }
 
+/// What to type to sign in: the whole path for a tool that lives inside another app, where a
+/// terminal would not find it by name.
+fn sign_in_command(t: &Tool, exe: Option<&Path>) -> String {
+    match exe.map(|e| e.display().to_string()).filter(|e| e.contains(".app/Contents/")) {
+        Some(e) => t.sign_in.replacen(t.bins[0], &if e.contains(' ') { format!("'{e}'") } else { e }, 1),
+        None => t.sign_in.to_string(),
+    }
+}
+
 /// What to tell the user.
 pub fn explain(p: &Provider, f: &Fail) -> String {
     let name = crate::lang::tr_dyn(&p.name);
@@ -1020,7 +1048,7 @@ pub fn explain(p: &Provider, f: &Fail) -> String {
         Why::NotInstalled if tool.is_none() && f.said.is_empty() => return tr("Write the command that starts your tool first (Settings → Assistant)."),
         Why::NotInstalled => return trf("{} was not found on this computer. Install it, then press “Look again”, or pick another way to connect.", &[&if tool.is_some() { name } else { f.said.clone() }]),
         Why::SignIn => match tool {
-            Some(t) => trf("{} is not signed in. Open a terminal once, run “{}” and sign in, then try again.", &[&name, &t.sign_in]),
+            Some(t) => trf("{} is not signed in. Open a terminal once, run “{}” and sign in, then try again.", &[&name, &sign_in_command(t, target(p).ok().map(|t| t.exe).as_deref())]),
             None => trf("{} is not signed in. Open a terminal once and sign in there, then try again.", &[&name]),
         },
         Why::TimedOut => trf("{} did not answer in time, so it was stopped.", &[&name]),
@@ -1065,7 +1093,7 @@ fn compose(system: &str, tools: &Json, view: &[Turn], room: Option<usize>) -> St
         for t in turns {
             match t {
                 Turn::User { text, images } => {
-                    s.push_str(&format!("\nUser: {text}\n"));
+                    s.push_str(&format!("\nUser: {}\n", defuse(text)));
                     if !images.is_empty() {
                         s.push_str("[The user attached a picture. You cannot see it here: say so, and that pictures need a provider with an API key.]\n");
                     }
@@ -1077,7 +1105,7 @@ fn compose(system: &str, tools: &Json, view: &[Turn], room: Option<usize>) -> St
                         s.push('\n');
                     }
                 }
-                Turn::Tool { content, .. } => s.push_str(&format!("\n{}\n", local_tools::render_results(std::slice::from_ref(content)))),
+                Turn::Tool { content, .. } => s.push_str(&format!("\n{}\n", local_tools::render_results(&[defuse(content)]))),
             }
         }
         s.push_str("\nWrite the assistant's next message now.");
@@ -1113,6 +1141,16 @@ fn compose(system: &str, tools: &Json, view: &[Turn], room: Option<usize>) -> St
         }
         left /= 2;
     }
+}
+
+/// The marks of a call and its result, made harmless in text that only quotes them: a question
+/// about a `<tool_call>` must not become one, and a result must not end its own block.
+fn defuse(s: &str) -> String {
+    let mut s = s.to_string();
+    for tag in ["tool_call", "tool_response"] {
+        s = s.replace(&format!("<{tag}>"), &format!("‹{tag}›")).replace(&format!("</{tag}>"), &format!("‹/{tag}›"));
+    }
+    s
 }
 
 fn cut(s: &str, max: usize) -> &str {

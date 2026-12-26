@@ -447,11 +447,32 @@ pub fn set_western_digits(on: bool) {
     WESTERN_DIGITS.store(on, std::sync::atomic::Ordering::Relaxed);
 }
 
+thread_local! {
+    static PLAIN: std::cell::Cell<u32> = const { std::cell::Cell::new(0) };
+}
+
+/// While this lives, this thread writes 0–9 in every language. The lessons hold one: their
+/// pictures, formulas and captions are written with 0–9, and a result must match them.
+pub struct PlainDigits(());
+
+impl PlainDigits {
+    pub fn hold() -> PlainDigits {
+        PLAIN.with(|p| p.set(p.get() + 1));
+        PlainDigits(())
+    }
+}
+
+impl Drop for PlainDigits {
+    fn drop(&mut self) {
+        PLAIN.with(|p| p.set(p.get() - 1));
+    }
+}
+
 /// The first of the ten digits this language's locale writes by default (CLDR): Arabic-Indic
 /// for Arabic, Extended Arabic-Indic for Persian, Bengali for Bangla. Urdu, Hindi and Thai
 /// locales default to Western digits. None means 0–9.
 fn native_zero(code: &str) -> Option<u32> {
-    if WESTERN_DIGITS.load(std::sync::atomic::Ordering::Relaxed) {
+    if WESTERN_DIGITS.load(std::sync::atomic::Ordering::Relaxed) || PLAIN.with(|p| p.get() > 0) {
         return None;
     }
     match code {

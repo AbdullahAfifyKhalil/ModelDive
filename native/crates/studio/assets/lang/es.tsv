@@ -5094,6 +5094,7 @@ the intervention changed the answer	la intervención cambió la respuesta
 toward	hacia
 toward, e.g. Rome	hacia, p. ej. Roma
 up	up
+upwards	hacia arriba
 {} (estimate {})	{} (estimación {})
 {} tok/s	{} tok/s
 No checkpoints here: a run folder holds checkpoint-N folders (or numbered weight files) of the same model.	Aquí no hay checkpoints: una carpeta de entrenamiento contiene carpetas checkpoint-N (o archivos de pesos numerados) del mismo modelo.

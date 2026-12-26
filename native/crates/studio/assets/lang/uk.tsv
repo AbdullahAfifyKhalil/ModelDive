@@ -5094,6 +5094,7 @@ the intervention changed the answer	втручання змінило відпо
 toward	до
 toward, e.g. Rome	до, напр. Rome
 up	up
+upwards	вгору
 {} (estimate {})	{} (оцінка {})
 {} tok/s	{} tok/s
 No checkpoints here: a run folder holds checkpoint-N folders (or numbered weight files) of the same model.	Тут немає контрольних точок: тека навчання містить теки checkpoint-N (або пронумеровані файли ваг) однієї моделі.

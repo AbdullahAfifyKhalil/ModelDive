@@ -287,10 +287,10 @@ pub fn cnn(s: &mut Stage) {
     s.heat(30.0, 70.0, 10.0, 16, &maps[0].0, maps[0].2);
     let a = s.on(0.5, 0.6);
     for i in 0..2 {
-        let y = 40.0 + i as f32 * 120.0;
-        s.arrow((196.0, 150.0), (236.0, y + 50.0), a, 1.8, white(0.45 * a));
-        s.heat(242.0, y, 14.0, 7, &maps[i + 1].0, maps[i + 1].2);
-        s.txt(291.0, y + 110.0, 116.0, &tr(KERNELS[i].0), 12.5, dim(MUTED, a));
+        let y = 34.0 + i as f32 * 128.0;
+        s.arrow((196.0, 150.0), (236.0, y + 46.0), a, 1.8, white(0.45 * a));
+        s.heat(242.0, y, 13.0, 7, &maps[i + 1].0, maps[i + 1].2);
+        s.txt(287.0, y + 104.0, 116.0, &tr(KERNELS[i].0), 12.5, dim(MUTED, a));
     }
     let b = s.on(if s.n == 0 { 1.6 } else { 0.8 }, 0.6);
     // Both maps joined and pooled once more.

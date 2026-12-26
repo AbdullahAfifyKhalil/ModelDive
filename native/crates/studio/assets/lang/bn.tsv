@@ -5094,6 +5094,7 @@ the intervention changed the answer	হস্তক্ষেপ উত্তর 
 toward	দিকে
 toward, e.g. Rome	দিকে, যেমন Rome
 up	up
+upwards	উপরে
 {} (estimate {})	{} (আনুমানিক {})
 {} tok/s	{} tok/s
 No checkpoints here: a run folder holds checkpoint-N folders (or numbered weight files) of the same model.	এখানে কোনো চেকপয়েন্ট নেই: ট্রেনিং ফোল্ডারে একই মডেলের checkpoint-N ফোল্ডার (বা নম্বরযুক্ত ওয়েট ফাইল) থাকে।

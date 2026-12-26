@@ -5094,6 +5094,7 @@ the intervention changed the answer	intervensi mengubah jawaban
 toward	menuju
 toward, e.g. Rome	menuju, mis. Roma
 up	up
+upwards	ke atas
 {} (estimate {})	{} (perkiraan {})
 {} tok/s	{} tok/s
 No checkpoints here: a run folder holds checkpoint-N folders (or numbered weight files) of the same model.	Tidak ada checkpoint di sini: folder pelatihan berisi folder checkpoint-N (atau file bobot bernomor) dari model yang sama.

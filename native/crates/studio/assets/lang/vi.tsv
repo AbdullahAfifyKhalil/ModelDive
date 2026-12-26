@@ -5094,6 +5094,7 @@ the intervention changed the answer	can thiệp đã thay đổi câu trả lờ
 toward	hướng tới
 toward, e.g. Rome	hướng tới, ví dụ Rome
 up	up
+upwards	lên trên
 {} (estimate {})	{} (ước tính {})
 {} tok/s	{} tok/s
 No checkpoints here: a run folder holds checkpoint-N folders (or numbered weight files) of the same model.	Không có checkpoint ở đây: thư mục huấn luyện chứa các thư mục checkpoint-N (hoặc tệp trọng số đánh số) của cùng một mô hình.

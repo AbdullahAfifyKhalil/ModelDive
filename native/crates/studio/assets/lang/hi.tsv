@@ -5094,6 +5094,7 @@ the intervention changed the answer	हस्तक्षेप ने उत्
 toward	की ओर
 toward, e.g. Rome	की ओर, जैसे Rome
 up	up
+upwards	ऊपर
 {} (estimate {})	{} (अनुमान {})
 {} tok/s	{} tok/s
 No checkpoints here: a run folder holds checkpoint-N folders (or numbered weight files) of the same model.	यहाँ कोई चेकपॉइंट नहीं है: ट्रेनिंग फ़ोल्डर में उसी मॉडल के checkpoint-N फ़ोल्डर (या क्रमांकित वेट फ़ाइलें) होते हैं।

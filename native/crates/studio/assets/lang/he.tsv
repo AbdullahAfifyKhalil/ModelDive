@@ -5094,6 +5094,7 @@ the intervention changed the answer	ההתערבות שינתה את התשוב�
 toward	לכיוון
 toward, e.g. Rome	לכיוון, למשל רומא
 up	up
+upwards	למעלה
 {} (estimate {})	{} (הערכה {})
 {} tok/s	{} tok/s
 No checkpoints here: a run folder holds checkpoint-N folders (or numbered weight files) of the same model.	אין כאן נקודות שמירה: תיקיית אימון מכילה תיקיות checkpoint-N (או קובצי משקלים ממוספרים) של אותו מודל.

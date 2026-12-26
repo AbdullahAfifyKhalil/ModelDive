@@ -5094,6 +5094,7 @@ the intervention changed the answer	müdahale yanıtı değiştirdi
 toward	doğru
 toward, e.g. Rome	doğru, ör. Rome
 up	up
+upwards	yukarı
 {} (estimate {})	{} (tahmin {})
 {} tok/s	{} tok/s
 No checkpoints here: a run folder holds checkpoint-N folders (or numbered weight files) of the same model.	Burada kontrol noktası yok: bir eğitim klasörü aynı modelin checkpoint-N klasörlerini (veya numaralı ağırlık dosyalarını) içerir.

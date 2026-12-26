@@ -285,6 +285,7 @@ impl Player {
     }
 
     pub fn draw(&mut self, ui: &mut Ui, settings: &mut Settings, voice: usize, r: Rect) -> Out {
+        let _digits = crate::lang::PlainDigits::hold();
         self.tick(ui, settings, voice);
         ui.canvas.fill_round_rect(r, 12.0, c(BG));
         ui.canvas.push_clip(r);
@@ -620,6 +621,7 @@ fn speaker_button(ui: &mut Ui, r: Rect, on: &mut bool) {
 
 /// A picture without words for the lesson list.
 pub fn thumb(ui: &mut Ui, lesson: &'static Lesson, r: Rect, t: Option<f32>) {
+    let _digits = crate::lang::PlainDigits::hold();
     ui.canvas.fill_round_rect(r, 8.0, c(BG));
     ui.canvas.push_clip(r);
     let mut hand = lesson.hand;
@@ -697,6 +699,7 @@ pub struct Still {
 
 /// Draws `still` of `lesson` over the whole of `canvas` (its size in points is pixels / scale).
 pub fn draw_still(canvas: &mut modeldive_ui::Canvas, text: &mut modeldive_ui::Text, state: &mut modeldive_ui::UiState, theme: &modeldive_ui::Theme, lesson: &'static Lesson, evidence: Option<Evidence>, still: &mut Still) {
+    let _digits = crate::lang::PlainDigits::hold();
     let (w, h) = (canvas.w as f32 / canvas.scale, canvas.h as f32 / canvas.scale);
     let mut p = Player::new(lesson, evidence, false);
     p.go(still.step.min(p.steps().len() - 1));

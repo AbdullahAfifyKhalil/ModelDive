@@ -5094,6 +5094,7 @@ the intervention changed the answer	de interventie veranderde het antwoord
 toward	naar
 toward, e.g. Rome	naar, bijv. Rome
 up	up
+upwards	omhoog
 {} (estimate {})	{} (schatting {})
 {} tok/s	{} tok/s
 No checkpoints here: a run folder holds checkpoint-N folders (or numbered weight files) of the same model.	Hier zijn geen checkpoints: een trainingsmap bevat checkpoint-N-mappen (of genummerde gewichtsbestanden) van hetzelfde model.

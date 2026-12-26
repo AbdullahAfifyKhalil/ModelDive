@@ -5094,6 +5094,7 @@ the intervention changed the answer	개입으로 답변이 바뀌었습니다
 toward	가까이
 toward, e.g. Rome	가까이, 예: Rome
 up	up
+upwards	위로
 {} (estimate {})	{}(추정 {})
 {} tok/s	{} tok/s
 No checkpoints here: a run folder holds checkpoint-N folders (or numbered weight files) of the same model.	여기에는 체크포인트가 없습니다. 학습 폴더에는 같은 모델의 checkpoint-N 폴더(또는 번호가 붙은 가중치 파일)가 있어야 합니다.

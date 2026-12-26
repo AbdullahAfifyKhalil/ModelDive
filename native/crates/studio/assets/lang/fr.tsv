@@ -5094,6 +5094,7 @@ the intervention changed the answer	l’intervention a changé la réponse
 toward	vers
 toward, e.g. Rome	vers, ex. Rome
 up	up
+upwards	vers le haut
 {} (estimate {})	{} (estimation {})
 {} tok/s	{} tok/s
 No checkpoints here: a run folder holds checkpoint-N folders (or numbered weight files) of the same model.	Aucun checkpoint ici : un dossier d'entraînement contient des dossiers checkpoint-N (ou des fichiers de poids numérotés) du même modèle.

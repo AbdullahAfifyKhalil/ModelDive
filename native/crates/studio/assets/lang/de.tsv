@@ -5094,6 +5094,7 @@ the intervention changed the answer	der Eingriff hat die Antwort geändert
 toward	hin zu
 toward, e.g. Rome	hin zu, z. B. Rom
 up	up
+upwards	nach oben
 {} (estimate {})	{} (Schätzung {})
 {} tok/s	{} tok/s
 No checkpoints here: a run folder holds checkpoint-N folders (or numbered weight files) of the same model.	Hier gibt es keine Checkpoints: Ein Trainingsordner enthält checkpoint-N-Ordner (oder nummerierte Gewichtsdateien) desselben Modells.

@@ -5094,6 +5094,7 @@ the intervention changed the answer	干预改变了回答
 toward	朝向
 toward, e.g. Rome	朝向，例如 Rome
 up	up
+upwards	向上
 {} (estimate {})	{}（估计 {}）
 {} tok/s	{} tok/s
 No checkpoints here: a run folder holds checkpoint-N folders (or numbered weight files) of the same model.	这里没有检查点：训练文件夹应包含同一模型的 checkpoint-N 文件夹（或带编号的权重文件）。

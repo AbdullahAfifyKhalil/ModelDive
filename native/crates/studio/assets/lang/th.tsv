@@ -5094,6 +5094,7 @@ the intervention changed the answer	การแทรกแซงเปลี�
 toward	เข้าหา
 toward, e.g. Rome	เข้าหา เช่น Rome
 up	up
+upwards	ขึ้นไป
 {} (estimate {})	{} (ประมาณ {})
 {} tok/s	{} tok/s
 No checkpoints here: a run folder holds checkpoint-N folders (or numbered weight files) of the same model.	ไม่มีเช็กพอยต์ที่นี่: โฟลเดอร์การฝึกจะมีโฟลเดอร์ checkpoint-N (หรือไฟล์น้ำหนักที่มีหมายเลข) ของโมเดลเดียวกัน

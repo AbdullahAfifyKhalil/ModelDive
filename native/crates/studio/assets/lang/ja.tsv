@@ -5094,6 +5094,7 @@ the intervention changed the answer	介入により回答が変わりました
 toward	近づける
 toward, e.g. Rome	近づける（例：Rome）
 up	up
+upwards	上
 {} (estimate {})	{}（推定 {}）
 {} tok/s	{} tok/s
 No checkpoints here: a run folder holds checkpoint-N folders (or numbered weight files) of the same model.	ここにはチェックポイントがありません。学習フォルダーには同じモデルの checkpoint-N フォルダー（または番号付きの重みファイル）が入ります。

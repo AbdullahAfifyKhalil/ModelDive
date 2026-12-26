@@ -245,10 +245,12 @@ fn the_sums_are_right() {
 #[ignore = "writes pictures: needs MODELDIVE_SHEETS=folder"]
 fn contact_sheets() {
     let dir = std::env::var("MODELDIVE_SHEETS").expect("MODELDIVE_SHEETS=folder");
+    // MODELDIVE_LANG picks the language.
+    crate::lang::set("en");
     let (w, h, cols) = (440usize, 330usize, 5usize);
     let lessons: Vec<_> = all().collect();
     for (k, chunk) in lessons.chunks(4).enumerate() {
-        let mut b = Bench::new(w * cols, h * chunk.len(), true, false);
+        let mut b = Bench::new(w * cols, h * chunk.len(), true, crate::lang::rtl());
         for (row, l) in chunk.iter().enumerate() {
             let steps = Player::new(l, None, false).steps();
             for (col, step) in steps.iter().take(cols).enumerate() {

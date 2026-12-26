@@ -1374,7 +1374,7 @@ fn anim_linear_probes(ui: &mut Ui, r: Rect, t: f32, acc: Color) {
         let y2 = cy + r.h * (0.08 + 0.28 * ((kf * 1.5).cos() * 0.5 + 0.5));
         draw_glow_node(ui.canvas, x2, y2, 3.2, Color::hex(0xF43F5E));
     }
-    ui.label_right(Rect::new(r.right() - 84.0, r.y + 2.0, 80.0, 16.0), "94.2% acc", 10.0, Font::Mono, Color::hex(0x34D399));
+    ui.label_right(Rect::new(r.x + r.w * 0.5 - 40.0, r.y + 2.0, 80.0, 16.0), "94.2% acc", 10.0, Font::Mono, Color::hex(0x34D399));
 }
 
 fn anim_chat_stream(ui: &mut Ui, r: Rect, t: f32, acc: Color) {
@@ -1700,4 +1700,40 @@ fn anim_data_prep(ui: &mut Ui, r: Rect, t: f32, acc: Color) {
     ui.canvas.fill_circle(mx, my, 12.0, Color::hex(0x0F172A));
     ui.canvas.stroke_circle(mx, my, 12.0, 1.6, acc);
     ui.label_center(Rect::new(mx - 10.0, my - 8.0, 20.0, 16.0), "⚡", 10.5, Font::Bold, acc);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use modeldive_ui::{Canvas, Input, Text, Theme, UiState};
+
+    /// Every moving picture at two moments, on one sheet, to look at:
+    /// `MODELDIVE_SHEETS=folder cargo test … page_pictures_sheet -- --ignored`.
+    #[test]
+    #[ignore]
+    fn page_pictures_sheet() {
+        let dir = std::env::var("MODELDIVE_SHEETS").expect("MODELDIVE_SHEETS=folder");
+        // MODELDIVE_LANG picks the language.
+        crate::lang::set("en");
+        let mut kinds: Vec<ViewGuide> = Vec::new();
+        for v in crate::views::all() {
+            let g = guide_for(v.name());
+            if !kinds.iter().any(|k| k.kind == g.kind) {
+                kinds.push(g);
+            }
+        }
+        let (w, h, cols) = (400usize, 240usize, 6usize);
+        let mut canvas = Canvas::new(w * cols, h * (kinds.len() * 2).div_ceil(cols), 1.0);
+        let (mut text, theme) = (Text::new(), Theme::light());
+        let mut state = UiState { rtl: crate::lang::rtl(), ..Default::default() };
+        for (i, g) in kinds.iter().enumerate() {
+            for (k, time) in [2.0, 5.3].into_iter().enumerate() {
+                let (n, input) = (i * 2 + k, Input { time, ..Default::default() });
+                let mut ui = Ui { canvas: &mut canvas, text: &mut text, input: &input, theme: &theme, state: &mut state, blocked: None };
+                let r = Rect::new((n % cols * w) as f32 + 4.0, (n / cols * h) as f32 + 4.0, w as f32 - 8.0, h as f32 - 8.0);
+                draw_preview(&mut ui, r, g.kind, Color::hex(g.accent_hex), g.badge);
+            }
+        }
+        std::fs::write(format!("{dir}/pages.png"), modeldive_ui::png::encode(&canvas.px, canvas.w, canvas.h)).unwrap();
+    }
 }

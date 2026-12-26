@@ -5094,6 +5094,7 @@ the intervention changed the answer	interwencja zmieniła odpowiedź
 toward	ku
 toward, e.g. Rome	ku, np. Rzym
 up	up
+upwards	w górę
 {} (estimate {})	{} (szacunek {})
 {} tok/s	{} tok/s
 No checkpoints here: a run folder holds checkpoint-N folders (or numbered weight files) of the same model.	Brak tu checkpointów: folder treningu zawiera foldery checkpoint-N (lub numerowane pliki wag) tego samego modelu.

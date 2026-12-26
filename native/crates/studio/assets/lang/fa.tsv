@@ -5094,6 +5094,7 @@ the intervention changed the answer	مداخله پاسخ را تغییر داد
 toward	به سوی
 toward, e.g. Rome	به سوی، مثلاً Rome
 up	up
+upwards	به بالا
 {} (estimate {})	{} (تخمین {})
 {} tok/s	{} tok/s
 No checkpoints here: a run folder holds checkpoint-N folders (or numbered weight files) of the same model.	اینجا هیچ نقطهٔ ذخیره‌ای نیست: پوشهٔ آموزش شامل پوشه‌های checkpoint-N (یا فایل‌های وزن شماره‌دار) از همان مدل است.

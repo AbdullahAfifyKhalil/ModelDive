@@ -5094,6 +5094,7 @@ the intervention changed the answer	вмешательство изменило 
 toward	к
 toward, e.g. Rome	к, напр. Рим
 up	up
+upwards	вверх
 {} (estimate {})	{} (оценка {})
 {} tok/s	{} tok/s
 No checkpoints here: a run folder holds checkpoint-N folders (or numbered weight files) of the same model.	Здесь нет контрольных точек: папка обучения содержит папки checkpoint-N (или пронумерованные файлы весов) одной модели.

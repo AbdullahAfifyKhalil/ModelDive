@@ -5094,6 +5094,7 @@ the intervention changed the answer	ingreppet ändrade svaret
 toward	mot
 toward, e.g. Rome	mot, t.ex. Rom
 up	up
+upwards	uppåt
 {} (estimate {})	{} (uppskattning {})
 {} tok/s	{} tok/s
 No checkpoints here: a run folder holds checkpoint-N folders (or numbered weight files) of the same model.	Inga checkpoints här: en träningsmapp innehåller checkpoint-N-mappar (eller numrerade viktfiler) av samma modell.

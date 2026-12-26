@@ -592,7 +592,13 @@ pub fn softmax(s: &mut Stage) {
             } else {
                 s.fill(x - 75.0, y, 150.0 * k + 1.0, 40.0, 4.0, dim([TEAL, ORANGE, GOLD][col], 0.5 * vis));
             }
-            s.mono(x, y + 20.0, 140.0, &if col == 2 { pct(v) } else { n2(v) }, 18.0, dim(INK, vis));
+            // The number stands beside its bar, or wholly inside a long one; never across its edge.
+            let nx = match col {
+                0 => x + if v < 0.0 { 40.0 } else { -40.0 },
+                _ if k > 0.45 * vis => x - 40.0,
+                _ => x - 75.0 + 150.0 * k + 36.0,
+            };
+            s.mono(nx, y + 20.0, 140.0, &if col == 2 { pct(v) } else { n2(v) }, 18.0, dim(INK, vis));
             if col > 0 {
                 s.arrow((x - 108.0, y + 20.0), (x - 84.0, y + 20.0), vis, 1.6, white(0.4));
             }
@@ -725,7 +731,7 @@ pub fn derivative(s: &mut Stage) {
         s.dot(q.0, q.1, 5.0, c(PINK));
         if s.n == 1 {
             s.txt((p.0 + q.0) / 2.0, p.1 + 18.0, 130.0, &tr("across"), 14.0, dim(BLUE, s.on(0.6, 0.5)));
-            s.left(q.0 + 8.0, (p.1 + q.1) / 2.0, 40.0, &tr("up"), 14.0, dim(PINK, s.on(1.2, 0.5)));
+            s.left(q.0 + 8.0, (p.1 + q.1) / 2.0, 110.0, &tr("upwards"), 14.0, dim(PINK, s.on(1.2, 0.5)));
         }
     }
     s.mono(150.0, 40.0, 170.0, &trf("slope {}", &[&n2(m)]), 19.0, c(GOLD));
@@ -944,8 +950,8 @@ pub fn normalise(s: &mut Stage) {
             s.txt(x + 115.0, 40.0, 220.0, &tr(w), 18.0, c(HUES[i]));
             for (j, q) in v.iter().enumerate() {
                 let a = s.on(0.3 + 0.2 * (i * 4 + j) as f32, 0.4);
-                s.fill(x, 66.0 + j as f32 * 48.0, 230.0 * q / m * if i == 0 { 1.0 } else { 1.0 }, 36.0, 5.0, dim(HUES[i], 0.3 * a));
-                s.mono(x + 115.0, 84.0 + j as f32 * 48.0, 200.0, &crate::util::thousands(*q as u64), 18.0, dim(INK, a));
+                s.fill(x, 66.0 + j as f32 * 48.0, 230.0 * q / m, 36.0, 5.0, dim(HUES[i], 0.3 * a));
+                s.mono(x + 48.0, 84.0 + j as f32 * 48.0, 90.0, &crate::util::thousands(*q as u64), 18.0, dim(INK, a));
             }
         }
         return;

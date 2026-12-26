@@ -269,3 +269,33 @@ fn borrowed_names_are_checked() {
     }
     assert!(find(tool("claude"), &dirs).is_some());
 }
+
+#[test]
+fn an_editor_is_not_a_tool_to_ask() {
+    for p in ["/Applications/Antigravity.app/Contents/Resources/app/bin/antigravity", "/usr/share/antigravity/resources/app/bin/antigravity", r"C:\Users\a\AppData\Local\Programs\Antigravity\bin\agy.cmd"] {
+        assert!(editor(Path::new(p)), "{p}");
+    }
+    for p in ["/Users/a/.local/bin/agy", "/opt/homebrew/bin/agy", r"C:\Users\a\AppData\Local\agy\bin\agy.exe"] {
+        assert!(!editor(Path::new(p)), "{p}");
+    }
+}
+
+/// A real, signed-in tool answers and calls the app's tools, through the assistant's own loop:
+/// `MODELDIVE_REAL_TOOL="Claude Code" cargo test … a_real_tool_answers -- --ignored --nocapture`.
+#[test]
+#[ignore]
+fn a_real_tool_answers() {
+    let name = std::env::var("MODELDIVE_REAL_TOOL").expect("MODELDIVE_REAL_TOOL=name in Settings");
+    let p = Provider { model: std::env::var("MODELDIVE_REAL_MODEL").unwrap_or_default(), ..provider(&name) };
+    eprintln!("test button: {:?}", test(&p, &|| false).map_err(|f| explain(&p, &f)));
+    let caps: Vec<crate::catalog::Capability> = crate::Studio::new(None).capabilities().into_iter().filter(|c| c.applies(None)).collect();
+    let tools = crate::assistant::deferred::specs(&caps, "");
+    for q in ["What is a token? One short sentence, no tools.", "Open the lessons page (Start here) in the app for me."] {
+        let pieces = std::cell::Cell::new(0);
+        let r = round(&p, "You are the assistant built into ModelDive.", &tools, &[Turn::user(q)], &|e| { if matches!(e, Event::Text(_)) { pieces.set(pieces.get() + 1) } true }, &|| false);
+        match r {
+            Ok((text, calls)) => eprintln!("Q {q}\n  {} pieces: {text}\n  calls: {:?}", pieces.get(), calls.iter().map(|c| format!("{} {}", c.name, c.args.to_compact())).collect::<Vec<_>>()),
+            Err(e) => panic!("{q}: {e}"),
+        }
+    }
+}

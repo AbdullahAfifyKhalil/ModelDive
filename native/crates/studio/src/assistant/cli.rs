@@ -346,7 +346,7 @@ fn find(t: &Tool, dirs: &[PathBuf]) -> Option<PathBuf> {
     t.bins.iter().find_map(|b| in_dirs(b, dirs).into_iter().find(|p| genuine(t, b, p)))
 }
 
-/// Some names belong to other programs too: `agent` to many, `muse` to a music tool, `copilot`
+/// Some names belong to other programs too: `agent` to many, `agy` to an editor, `muse` to a music tool, `copilot`
 /// to one of AWS's. Only claim them when the program says who it is.
 fn genuine(t: &Tool, bin: &str, path: &Path) -> bool {
     match (t.id, bin) {
@@ -354,6 +354,8 @@ fn genuine(t: &Tool, bin: &str, path: &Path) -> bool {
             let real = std::fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
             real.to_string_lossy().contains("cursor-agent")
         }
+        // The Antigravity editor installs a launcher of the same name, which would open a window.
+        ("agy", _) => !editor(&std::fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf())),
         ("muse", _) => help(path).contains("exec"),
         ("copilot", _) => {
             let h = help(path);
@@ -361,6 +363,12 @@ fn genuine(t: &Tool, bin: &str, path: &Path) -> bool {
         }
         _ => true,
     }
+}
+
+/// An editor's own launcher: `…/Resources/app/bin/antigravity`, `…\Antigravity\bin\agy.cmd`.
+fn editor(real: &Path) -> bool {
+    let p = real.to_string_lossy().replace('\\', "/").to_lowercase();
+    p.contains("/resources/app/bin/") || p.contains("/antigravity/bin/") || p.contains("/antigravity ide/bin/")
 }
 
 /// `--help`, in small letters.

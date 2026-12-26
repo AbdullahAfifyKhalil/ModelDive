@@ -15,7 +15,7 @@
 ## Contributing & Architecture
 
 - [Contributing Guide](../CONTRIBUTING.md), [Code of Conduct](../CODE_OF_CONDUCT.md),
-  [Security Policy](../SECURITY.md), [Support this developer](../SPONSORS.md), and
+  [Security Policy](../SECURITY.md), [Sponsor this developer](../SPONSORS.md), and
   [Changelog](../CHANGELOG.md).
 - [Architecture](../native/ARCHITECTURE.md) — workspace crate map and guides for adding views,
   format readers, runners, operators, languages, and Build blocks.

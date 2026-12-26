@@ -14,7 +14,7 @@
 
 <p>
 <a href="https://github.com/AbdullahAfifyKhalil/ModelDive/releases/latest"><img src="https://img.shields.io/github/v/release/AbdullahAfifyKhalil/ModelDive?label=Download%20App&color=0d9488&logo=github&style=for-the-badge" alt="Download App" /></a>
-<a href="https://github.com/sponsors/AbdullahAfifyKhalil?frequency=one-time"><img src="https://img.shields.io/badge/Support%20This%20Developer-%E2%9D%A4%20One--Time%20or%20Monthly-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Support this developer" /></a>
+<a href="https://github.com/sponsors/AbdullahAfifyKhalil?frequency=one-time"><img src="https://img.shields.io/badge/Sponsor%20This%20Developer-%E2%9D%A4%20One--Time%20or%20Monthly-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Sponsor this developer" /></a>
 <a href="https://afify.co/modeldive"><img src="https://img.shields.io/badge/Live%20Demo-afify.co%2Fmodeldive-17191c?style=for-the-badge" alt="afify.co/modeldive" /></a>
 </p>
 
@@ -38,15 +38,29 @@
 
 [![Algorithms](https://img.shields.io/badge/Algorithms-1%2C041%20Interactive-purple.svg)](#1041-interactive-algorithms--custom-catalogues)
 [![Languages](https://img.shields.io/badge/Languages-25%20(inc.%20Native%20RTL)-teal.svg)](#internationalisation--accessibility)
-[![Support this developer](https://img.shields.io/badge/Support%20This%20Developer-%E2%9D%A4%20GitHub%20Sponsors-ea4aaa?logo=githubsponsors&logoColor=white)](SPONSORS.md)
+[![Sponsor this developer](https://img.shields.io/badge/Sponsor%20This%20Developer-%E2%9D%A4%20GitHub%20Sponsors-ea4aaa?logo=githubsponsors&logoColor=white)](SPONSORS.md)
 
-[Download App](https://github.com/AbdullahAfifyKhalil/ModelDive/releases/latest) · [Website](https://afify.co/modeldive) · [Quick Start](#quick-start) · [Screenshots](#screenshots) · [Live Everywhere](#live-everywhere) · [Features](#features) · [Architecture](#architecture) · [Documentation](docs/README.md) · [About Us](#about-us) · [Sponsor](#support-this-developer)
+[Download App](https://github.com/AbdullahAfifyKhalil/ModelDive/releases/latest) · [Website](https://afify.co/modeldive) · [Quick Start](#quick-start) · [Screenshots](#screenshots) · [Live Everywhere](#live-everywhere) · [Features](#features) · [Architecture](#architecture) · [Documentation](docs/README.md) · [About Us](#about-us) · [Sponsor](#sponsor-this-developer)
 
 </div>
 
 ---
 
 ModelDive is the **zero-Python, offline-first native Rust studio for mechanistic interpretability, local GGUF/safetensors inspection, and live execution** — plus an integrated Bioinformatics, 3-D/WebXR, and 1,041-Algorithm workspace in one self-contained binary. Every format reader, numerical kernel, neural runtime (Accelerate AMX + NEON on Apple Silicon, with Metal MPS for long F32 batches), 2-D/3-D renderer, LaTeX math typesetter, OpenAI `/v1` server (including `/v1/embeddings` and `tools`), and MCP server lives in `native/` with **zero third-party Rust crates** and **zero telemetry**. *(Aside from the toggleable GitHub Releases update check, network access happens only on explicit user actions; OS networking/TLS uses macOS Secure Transport / `curl` / `openssl`, Linux `libssl` / `curl` / `openssl`, and Windows `curl.exe`.)*
+
+## What's new in v0.4.14
+
+- **Start here**: a course from zero for people new to AI, with moving pictures, a voice, and something to try in every lesson. **Why?** beside every view opens the idea behind it.
+- **Ready models**: 85 checked models from Hugging Face, grouped by what they do. One press to use or download, or search the whole Hub without leaving the app.
+- **Equations in Live**: watch what is being calculated, with the run's real numbers, for models, algorithms, datasets and biology.
+- **Every scikit-learn model that predicts now runs**, and matches scikit-learn's own numbers.
+- **Use the AI tool you already have** (Claude Code, Codex, Gemini, Cursor and others) in the built-in assistant, without a key.
+- **The headset** has the lessons, the ready models and the running equations too.
+- **One-press updates** on macOS, Windows and Linux.
+
+Everything that changed: [`CHANGELOG.md`](CHANGELOG.md).
+
+---
 
 ## Screenshots
 
@@ -561,7 +575,7 @@ Read [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`native/ARCHITECTURE.md`](native/
 
 ---
 
-## Support this developer
+## Sponsor this developer
 
 ModelDive is built by **[Afify Enterprises](https://afify.co)** as **100% free, MIT-licensed, offline-first** software with zero telemetry and zero paywalls.
 

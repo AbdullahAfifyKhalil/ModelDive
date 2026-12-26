@@ -6,6 +6,6 @@ contact_links:
   - name: Documentation
     url: https://github.com/AbdullahAfifyKhalil/ModelDive/blob/main/docs/README.md
     about: Browse architecture guides, API/MCP docs, and supported format tables.
-  - name: Sponsor ModelDive
+  - name: Support this developer
     url: https://github.com/sponsors/AbdullahAfifyKhalil
-    about: Support independent open-source development of ModelDive via GitHub Sponsors.
+    about: Support the developer behind ModelDive via GitHub Sponsors.

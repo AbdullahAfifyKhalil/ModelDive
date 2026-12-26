@@ -70,7 +70,7 @@ Looking for a place to start?
 - Browse issues labelled `good first issue` on [GitHub](https://github.com/AbdullahAfifyKhalil/ModelDive/issues).
 - Open an issue first to discuss large architectural changes before writing lots of code.
 
-## Supporting ModelDive
+## Support this developer
 
 Not able to write code right now? You can also help ModelDive grow by starring the repository,
 sharing it with your team or lab, reporting issues, contributing translations, or backing

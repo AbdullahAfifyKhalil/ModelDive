@@ -14,7 +14,7 @@
 
 <p>
 <a href="https://github.com/AbdullahAfifyKhalil/ModelDive/releases/latest"><img src="https://img.shields.io/github/v/release/AbdullahAfifyKhalil/ModelDive?label=Download%20App&color=0d9488&logo=github&style=for-the-badge" alt="Download App" /></a>
-<a href="https://github.com/sponsors/AbdullahAfifyKhalil?frequency=one-time"><img src="https://img.shields.io/badge/Sponsor%20ModelDive-%E2%9D%A4%20One--Time%20or%20Monthly-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Sponsor ModelDive" /></a>
+<a href="https://github.com/sponsors/AbdullahAfifyKhalil?frequency=one-time"><img src="https://img.shields.io/badge/Support%20This%20Developer-%E2%9D%A4%20One--Time%20or%20Monthly-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Support this developer" /></a>
 <a href="https://afify.co/modeldive"><img src="https://img.shields.io/badge/Live%20Demo-afify.co%2Fmodeldive-17191c?style=for-the-badge" alt="afify.co/modeldive" /></a>
 </p>
 
@@ -38,9 +38,9 @@
 
 [![Algorithms](https://img.shields.io/badge/Algorithms-1%2C041%20Interactive-purple.svg)](#1041-interactive-algorithms--custom-catalogues)
 [![Languages](https://img.shields.io/badge/Languages-25%20(inc.%20Native%20RTL)-teal.svg)](#internationalisation--accessibility)
-[![Sponsor](https://img.shields.io/badge/Sponsor-%E2%9D%A4%20GitHub%20Sponsors-ea4aaa?logo=githubsponsors&logoColor=white)](SPONSORS.md)
+[![Support this developer](https://img.shields.io/badge/Support%20This%20Developer-%E2%9D%A4%20GitHub%20Sponsors-ea4aaa?logo=githubsponsors&logoColor=white)](SPONSORS.md)
 
-[Download App](https://github.com/AbdullahAfifyKhalil/ModelDive/releases/latest) · [Website](https://afify.co/modeldive) · [Quick Start](#quick-start) · [Screenshots](#screenshots) · [Live Everywhere](#live-everywhere) · [Features](#features) · [Architecture](#architecture) · [Documentation](docs/README.md) · [About Us](#about-us) · [Sponsor](#support)
+[Download App](https://github.com/AbdullahAfifyKhalil/ModelDive/releases/latest) · [Website](https://afify.co/modeldive) · [Quick Start](#quick-start) · [Screenshots](#screenshots) · [Live Everywhere](#live-everywhere) · [Features](#features) · [Architecture](#architecture) · [Documentation](docs/README.md) · [About Us](#about-us) · [Sponsor](#support-this-developer)
 
 </div>
 
@@ -561,7 +561,7 @@ Read [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`native/ARCHITECTURE.md`](native/
 
 ---
 
-## Support
+## Support this developer
 
 ModelDive is built by **[Afify Enterprises](https://afify.co)** as **100% free, MIT-licensed, offline-first** software with zero telemetry and zero paywalls.
 

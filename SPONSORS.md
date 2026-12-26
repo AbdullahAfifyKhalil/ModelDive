@@ -1,6 +1,6 @@
 <div align="center">
 
-# Sponsor Afify Enterprises Open Source
+# Support this developer
 
 **100% free, MIT-licensed, offline-first open-source software — including [ModelDive](https://github.com/AbdullahAfifyKhalil/ModelDive) and [Egy-Names](https://github.com/AbdullahAfifyKhalil/egy-names) — built by [Afify Enterprises](https://afify.co).**
 

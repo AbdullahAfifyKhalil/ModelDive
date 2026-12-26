@@ -248,8 +248,10 @@ i=0
 while kill -0 "$pid" 2>/dev/null && [ "$i" -lt 300 ]; do sleep 0.1; i=$((i + 1)); done
 "$target" >/dev/null 2>&1 &
 child=$!
-sleep 3
-if kill -0 "$child" 2>/dev/null; then
+i=0
+while kill -0 "$child" 2>/dev/null && [ "$i" -lt 10 ]; do sleep 1; i=$((i + 1)); done
+# Still up, or closed by its user: the update is good. Ended with an error: it is not.
+if kill -0 "$child" 2>/dev/null || wait "$child"; then
     [ -n "$backup" ] && rm -f "$backup"
 elif [ -n "$backup" ] && [ -f "$backup" ]; then
     mv -f "$backup" "$target" && exec "$target" >/dev/null 2>&1

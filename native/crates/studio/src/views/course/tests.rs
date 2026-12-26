@@ -242,8 +242,9 @@ fn the_sums_are_right() {
 
 /// MODELDIVE_SHEETS=dir writes contact sheets of every step (five lessons on each).
 #[test]
+#[ignore = "writes pictures: needs MODELDIVE_SHEETS=folder"]
 fn contact_sheets() {
-    let Ok(dir) = std::env::var("MODELDIVE_SHEETS") else { return };
+    let dir = std::env::var("MODELDIVE_SHEETS").expect("MODELDIVE_SHEETS=folder");
     let (w, h, cols) = (440usize, 330usize, 5usize);
     let lessons: Vec<_> = all().collect();
     for (k, chunk) in lessons.chunks(4).enumerate() {

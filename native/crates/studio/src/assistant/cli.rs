@@ -390,6 +390,7 @@ struct Private(PathBuf);
 impl Private {
     fn new() -> std::io::Result<Private> {
         let d = std::env::temp_dir().join(format!("modeldive-ask-{}", crate::catalog::util::random_hex(12)));
+        #[cfg_attr(not(unix), allow(unused_mut))]
         let mut b = std::fs::DirBuilder::new();
         #[cfg(unix)]
         {

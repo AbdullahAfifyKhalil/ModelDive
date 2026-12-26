@@ -206,6 +206,7 @@ fn custom_modules_reshape_simple_sidebar_and_skip_rolls_back_live_preview() {
     assert!(!st.ctx.settings.has_module(WorkspaceModule::Build), "Skipping onboarding must roll back live-previewed modules");
 }
 
+#[cfg(unix)]
 fn node(state: &UiState, label: &str) -> Option<Rect> {
     state.a11y_tree.iter().find(|n| n.label == label).map(|n| n.rect)
 }

@@ -173,7 +173,7 @@ impl Player {
 impl Drop for Player {
     fn drop(&mut self) {
         self.source.lock().closed = true;
-        drop(self.device.take());
+        self.device = None;
     }
 }
 

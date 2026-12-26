@@ -9463,7 +9463,7 @@ This layer reported no channel data.	این لایه هیچ دادهٔ کانا�
 25 languages · RTL	۲۵ زبان · RTL بومی
 3-D & Spatial	سه‌بعدی و فضایی
 36 formats · 2,029 archs	۳۶ قالب · ۲٬۰۲۹ معماری
-92 live views	۹۲ نمای زنده
+95 live views	۹۵ نمای زنده
 A native, zero-dependency studio for inspecting, running, visualising and training AI models locally or directly from Hugging Face — across 36 formats and 2,029 architectures.	یک استودیوی بومی و بدون وابستگی خارجی برای بررسی، اجرا، بصری‌سازی و آموزش مدل‌های هوش مصنوعی به‌صورت محلی یا مستقیم از Hugging Face — در ۳۶ قالب و ۲٬۰۲۹ معماری.
 Algorithms & Science	الگوریتم‌ها و علم
 AlphaFold 3-D viewer	نمایشگر سه‌بعدی AlphaFold
@@ -9793,8 +9793,8 @@ Score the fine-tuned adapter against your base model on held-out prompts.	آدا
 Scrub to that layer and inspect which tokens the heads are actually attending to.	به آن لایه بروید و ببینید سرهای توجه واقعاً روی کدام توکن‌ها تمرکز کرده‌اند.
 Search all views, workflows, and actions (⌘K)	جستجو در همه نماها، گردش‌کارها و فرمان‌ها (⌘K)
 Self-contained report with charts, prompt, layer/head, runs & notes	گزارش مستقل با نمودارها، پرامپت، لایه/سر، اجراها و یادداشت‌ها
-Show all 92 pro tools →	نمایش همه ۹۲ ابزار حرفه‌ای →
-Show all 92 pro views in the sidebar	نمایش همه ۹۲ نمای حرفه‌ای در نوار کناری
+Show all 95 pro tools →	نمایش همه ۹۵ ابزار حرفه‌ای →
+Show all 95 pro views in the sidebar	نمایش همه ۹۵ نمای حرفه‌ای در نوار کناری
 Shrink a model for my computer	کوچک کردن مدل برای رایانه من
 Simple	ساده
 Software updates	به‌روزرسانی نرم‌افزار
@@ -9968,7 +9968,7 @@ votes	رأی
 25 Languages	۲۵ زبان
 3-D & VR	سه‌بعدی و VR
 36 Formats	۳۶ قالب
-92 Views	۹۲ نما
+95 Views	۹۵ نما
 Activation patching needs non-empty prompts.	پچ کردن فعال‌سازی به پرامپت‌های غیرخالی نیاز دارد.
 Active RAM: {} MB	رم فعال: {} مگابایت
 Algorithms (1,041)	الگوریتم‌ها (۱٬۰۴۱)
@@ -10068,7 +10068,7 @@ A blueprint of how data flows from input tokens through layers to the final next
 A model's identity card: how many parameters (weights) and stacked layers make up its brain.	کارت شناسایی مدل: چه تعداد پارامتر (وزن) و لایه روی هم مغز آن را می‌سازند.
 AI reads numbers, not letters. Every coloured piece below is one token ID fed into the network.	هوش مصنوعی اعداد را می‌خواند نه حروف را. هر تکه رنگی زیر یک شناسه توکن ورودی به شبکه است.
 Active workspace modules	ماژول‌های فعال فضای کاری
-All 92 views, full controls, and telemetry in the top and status bars.	همه ۹۲ نما، کنترل‌های کامل و تله‌متری در نوار بالایی و نوار وضعیت.
+All 95 views, full controls, and telemetry in the top and status bars.	همه ۹۵ نما، کنترل‌های کامل و تله‌متری در نوار بالایی و نوار وضعیت.
 AlphaFold 3-D Proteins, Genomics, Datasets, Datasets 3-D & Recordings	پروتئین‌های سه‌بعدی AlphaFold، ژنومیک، مجموعه‌داده‌ها، داده‌های سه‌بعدی و ضبط‌ها
 Attention & Inside Layers	توجه و لایه‌های درونی
 Back to Overview	بازگشت به نمای کلی
@@ -10210,7 +10210,7 @@ Show a calm plain-English explanation strip at the top of key views in Simple mo
 Show machine learning & AI algorithms	نمایش الگوریتم‌های یادگیری ماشین و هوش مصنوعی
 Show plain-English beginner guides inside views	نمایش راهنماهای ساده مبتدی درون نماها
 Shrink, fine-tune & build	کوچک‌سازی، تنظیم دقیق و ساخت
-Simple keeps everyday tools calm and focused; Advanced unlocks all 92 pro views and controls.	حالت ساده ابزارهای روزمره را آرام نگه می‌دارد؛ پیشرفته همه ۹۲ نمای حرفه‌ای و کنترل‌ها را باز می‌کند.
+Simple keeps everyday tools calm and focused; Advanced unlocks all 95 pro views and controls.	حالت ساده ابزارهای روزمره را آرام نگه می‌دارد؛ پیشرفته همه ۹۵ نمای حرفه‌ای و کنترل‌ها را باز می‌کند.
 Skip for now	فعلاً رد کن
 Skip setup	رد کردن راه‌اندازی
 Skip this version	رد کردن این نسخه
@@ -10226,7 +10226,7 @@ Steady	متعادل
 Step through neural network equations at Beginner level with plain explanations.	معادلات شبکه عصبی را در سطح مبتدی با توضیحات ساده گام‌به‌گام دنبال کنید.
 Stream remote models straight from the Hugging Face Hub	پخش مستقیم مدل‌های از راه دور از Hugging Face Hub
 Style & pace	ظاهر و سرعت
-Switch the whole app between Simple (calm, essential tools) and Advanced (all 92 pro views & controls)	تغییر کل برنامه بین ساده (آرام، ابزارهای ضروری) و پیشرفته (همه ۹۲ نمای حرفه‌ای و کنترل‌ها)
+Switch the whole app between Simple (calm, essential tools) and Advanced (all 95 pro views & controls)	تغییر کل برنامه بین ساده (آرام، ابزارهای ضروری) و پیشرفته (همه ۹۵ نمای حرفه‌ای و کنترل‌ها)
 Switch to Advanced layout	رفتن به چیدمان پیشرفته
 Switch to Simple layout	رفتن به چیدمان ساده
 Taking a course or self-studying — interactive visuals & intuition	گذراندن دوره یا خودآموزی — نمایش‌های تعاملی و شهود روشن
@@ -10278,7 +10278,7 @@ Nice! Press ⌘K anytime to jump even faster	عالی! هر زمان ⌘K را �
 Open a model — or try the demo	یک مدل باز کنید — یا دمو را امتحان کنید
 Personalise ModelDive anytime	هر زمان ModelDive را شخصی‌سازی کنید
 Sidebar	نوار کناری
-Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 92 pro views.	حالت ساده ابزارهای روزمره را خلوت و روشن نگه می‌دارد. هر وقت همه ۹۲ نمای حرفه‌ای را خواستید به پیشرفته بروید.
+Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 95 pro views.	حالت ساده ابزارهای روزمره را خلوت و روشن نگه می‌دارد. هر وقت همه ۹۵ نمای حرفه‌ای را خواستید به پیشرفته بروید.
 Simple or Advanced, anytime	ساده یا پیشرفته، هر زمان
 Stuck on a chart or term? Open Ask AI anytime — it sees your active view and explains it clearly.	در نمودار یا اصطلاحی گیر کردید؟ هر زمان Ask AI را باز کنید — نمای فعلی شما را می‌بیند و ساده توضیح می‌دهد.
 Switched live! Watch the sidebar update	زنده تغییر کرد! به‌روزرسانی نوار کناری را ببینید

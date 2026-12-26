@@ -9463,7 +9463,7 @@ This layer reported no channel data.	Lớp này không báo cáo dữ liệu kê
 25 languages · RTL	25 ngôn ngữ · RTL
 3-D & Spatial	3-D & Không gian
 36 formats · 2,029 archs	36 định dạng · 2.029 kiến trúc
-92 live views	92 góc nhìn trực tiếp
+95 live views	95 góc nhìn trực tiếp
 A native, zero-dependency studio for inspecting, running, visualising and training AI models locally or directly from Hugging Face — across 36 formats and 2,029 architectures.	Studio thuần bản địa không phụ thuộc thư viện ngoài để kiểm tra, chạy, trực quan hóa và huấn luyện mô hình AI cục bộ hoặc trực tiếp từ Hugging Face — hỗ trợ 36 định dạng và 2.029 kiến trúc.
 Algorithms & Science	Thuật toán & Khoa học
 AlphaFold 3-D viewer	Trình xem 3-D AlphaFold
@@ -9793,8 +9793,8 @@ Score the fine-tuned adapter against your base model on held-out prompts.	Chấm
 Scrub to that layer and inspect which tokens the heads are actually attending to.	Chuyển đến lớp đó và kiểm tra các đầu chú ý đang tập trung vào token nào.
 Search all views, workflows, and actions (⌘K)	Tìm tất cả chế độ xem, quy trình và thao tác (⌘K)
 Self-contained report with charts, prompt, layer/head, runs & notes	Báo cáo độc lập gồm biểu đồ, prompt, lớp/đầu, kết quả chạy & ghi chú
-Show all 92 pro tools →	Hiển thị cả 92 công cụ chuyên sâu →
-Show all 92 pro views in the sidebar	Hiển thị tất cả 92 chế độ xem chuyên sâu ở thanh bên
+Show all 95 pro tools →	Hiển thị cả 95 công cụ chuyên sâu →
+Show all 95 pro views in the sidebar	Hiển thị tất cả 95 chế độ xem chuyên sâu ở thanh bên
 Shrink a model for my computer	Thu gọn mô hình cho máy tính của tôi
 Simple	Đơn giản
 Software updates	Cập nhật phần mềm
@@ -9968,7 +9968,7 @@ votes	lượt bình chọn
 25 Languages	25 ngôn ngữ
 3-D & VR	3-D & VR
 36 Formats	36 định dạng
-92 Views	92 chế độ xem
+95 Views	95 chế độ xem
 Activation patching needs non-empty prompts.	Vá kích hoạt yêu cầu lời nhắc không trống.
 Active RAM: {} MB	RAM đang dùng: {} MB
 Algorithms (1,041)	Thuật toán (1.041)
@@ -10068,7 +10068,7 @@ A blueprint of how data flows from input tokens through layers to the final next
 A model's identity card: how many parameters (weights) and stacked layers make up its brain.	Thẻ căn cước của mô hình: bao nhiêu tham số (trọng số) và số lớp xếp chồng tạo nên bộ não của nó.
 AI reads numbers, not letters. Every coloured piece below is one token ID fed into the network.	AI đọc số, không đọc chữ cái. Mỗi mảnh màu bên dưới là một mã token đưa vào mạng.
 Active workspace modules	Mô-đun không gian làm việc đang bật
-All 92 views, full controls, and telemetry in the top and status bars.	Toàn bộ 92 chế độ xem, đầy đủ điều khiển và số liệu đo ở thanh trên cùng và thanh trạng thái.
+All 95 views, full controls, and telemetry in the top and status bars.	Toàn bộ 95 chế độ xem, đầy đủ điều khiển và số liệu đo ở thanh trên cùng và thanh trạng thái.
 AlphaFold 3-D Proteins, Genomics, Datasets, Datasets 3-D & Recordings	Protein 3D AlphaFold, Hệ gen, Bộ dữ liệu, Dữ liệu 3D & Bản ghi
 Attention & Inside Layers	Attention & Các Lớp Bên Trong
 Back to Overview	Quay lại Tổng quan
@@ -10210,7 +10210,7 @@ Show a calm plain-English explanation strip at the top of key views in Simple mo
 Show machine learning & AI algorithms	Hiển thị thuật toán học máy & AI
 Show plain-English beginner guides inside views	Hiển thị hướng dẫn dễ hiểu cho người mới trong các chế độ xem
 Shrink, fine-tune & build	Thu gọn, tinh chỉnh & xây dựng
-Simple keeps everyday tools calm and focused; Advanced unlocks all 92 pro views and controls.	Đơn giản giữ công cụ hằng ngày gọn gàng; Nâng cao mở khóa toàn bộ 92 chế độ xem chuyên sâu.
+Simple keeps everyday tools calm and focused; Advanced unlocks all 95 pro views and controls.	Đơn giản giữ công cụ hằng ngày gọn gàng; Nâng cao mở khóa toàn bộ 95 chế độ xem chuyên sâu.
 Skip for now	Bỏ qua lúc này
 Skip setup	Bỏ qua thiết lập
 Skip this version	Bỏ qua phiên bản này
@@ -10226,7 +10226,7 @@ Steady	Ổn định
 Step through neural network equations at Beginner level with plain explanations.	Đi từng bước qua phương trình mạng nơ-ron ở mức Người mới với lời giải thích dễ hiểu.
 Stream remote models straight from the Hugging Face Hub	Truyền trực tuyến mô hình từ xa trực tiếp từ Hugging Face Hub
 Style & pace	Phong cách & nhịp độ
-Switch the whole app between Simple (calm, essential tools) and Advanced (all 92 pro views & controls)	Chuyển toàn ứng dụng giữa Đơn giản (gọn nhẹ, công cụ thiết yếu) và Nâng cao (toàn bộ 92 chế độ xem pro)
+Switch the whole app between Simple (calm, essential tools) and Advanced (all 95 pro views & controls)	Chuyển toàn ứng dụng giữa Đơn giản (gọn nhẹ, công cụ thiết yếu) và Nâng cao (toàn bộ 95 chế độ xem pro)
 Switch to Advanced layout	Chuyển sang bố cục Nâng cao
 Switch to Simple layout	Chuyển sang bố cục Đơn giản
 Taking a course or self-studying — interactive visuals & intuition	Đang theo học khóa học hoặc tự học — trực quan tương tác & trực giác
@@ -10278,7 +10278,7 @@ Nice! Press ⌘K anytime to jump even faster	Tuyệt! Nhấn ⌘K bất cứ lú
 Open a model — or try the demo	Mở mô hình — hoặc thử bản demo
 Personalise ModelDive anytime	Cá nhân hóa ModelDive bất cứ lúc nào
 Sidebar	Thanh bên
-Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 92 pro views.	Chế độ Đơn giản giữ công cụ thường dùng gọn gàng. Chuyển sang Nâng cao bất cứ lúc nào để mở đủ 92 màn hình.
+Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 95 pro views.	Chế độ Đơn giản giữ công cụ thường dùng gọn gàng. Chuyển sang Nâng cao bất cứ lúc nào để mở đủ 95 màn hình.
 Simple or Advanced, anytime	Đơn giản hoặc Nâng cao, bất cứ lúc nào
 Stuck on a chart or term? Open Ask AI anytime — it sees your active view and explains it clearly.	Chưa rõ biểu đồ hay thuật ngữ nào? Mở Ask AI bất cứ lúc nào — trợ lý thấy màn hình hiện tại và giải thích dễ hiểu.
 Switched live! Watch the sidebar update	Đã đổi trực tiếp! Hãy xem thanh bên cập nhật

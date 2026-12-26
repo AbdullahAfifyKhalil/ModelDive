@@ -9,8 +9,11 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ### Learn: from zero to a model at work
 
-- **176 lessons** in 24 chapters and seven levels, from "what is a number doing here" to training, testing, shrinking, serving and watching a model of your own. Each has moving pictures, a voice, something to try and a question. In all 25 languages.
-- **Projects**: nine guided projects done with the app's real tools. Clean a table, train a model on it, build a small language model from nothing, fine-tune one, give it a fair test, make it smaller, put it behind a server, then do it all with your own data. The app checks each step itself: it reads the file you saved, the run you trained and the calls your server answered.
+- **235 lessons** in 31 chapters and nine levels, from "what is a number doing here" to training, testing, shrinking, serving and watching a model of your own. Each has moving pictures, a voice, something to try and a question. In all 25 languages.
+- **Write your first programs**: Python from the first line, for someone who never wrote one, up to the few lines that train a neuron.
+- **Code lab**, a new page: write Python and run it inside the app, with nothing to install. 40 exercises are checked with more than one set of numbers, an error comes with advice in plain words, and Step by step shows every line and what the names held. Programs there cannot reach your files or the network.
+- New chapters on speech and translation, making pictures, networks of friends and molecules, learning by reward, answers from your own documents, agents, and keeping experiments honest.
+- **Projects**: thirteen guided projects done with the app's real tools. Write programs, clean a table, predict a shop's sales, train a model on it, build a small language model from nothing, fine-tune one, give it a fair test, make it smaller, put it behind a server, let it answer from pages, give it a tool, then do it all with your own data. The app checks each step itself: it reads the file you saved, the run you trained and the calls your server answered.
 - **Practice**: exercises with fresh numbers every time, corrected at once with the way to the answer; what you got wrong comes back after some days.
 - **Where do I start?** A short placement test opens the course at the right level.
 - **Practice data** comes with the app (tables, stories, questions and answers, a quiz), one press away wherever a dataset is asked for.
@@ -26,6 +29,8 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ### Every page, looked at again
 
+- Live network starts from the average of the training rows for a model trained here, and Overview leads to it in one press.
+- The model card is filled in from the run that made the model.
 - Pages open with something real: a benchmark that is read out in words, practice data already loaded, a small model already measured, a ready pipeline. Advertising cards, invented numbers and empty panels are gone.
 - Results say what they mean in a sentence, and say so when nothing was found.
 - 3-D pages put the whole scene in view at the start.

@@ -553,6 +553,14 @@ pub fn id2(s: &str, n: usize) -> u64 {
 // ---------------------------------------------------------------------------------------------
 // The frame
 
+/// How [`Ui::code_area`] shows a program.
+pub struct Code<'a> {
+    /// A line in pieces, each with its colour; together they are the line.
+    pub colours: &'a dyn Fn(&str) -> Vec<(Color, String)>,
+    /// Lines (from 1) to mark: the one with the error, the one that runs now.
+    pub marks: Vec<(usize, Color)>,
+}
+
 pub struct Ui<'a> {
     pub canvas: &'a mut Canvas,
     pub text: &'a mut Text,
@@ -1897,15 +1905,25 @@ impl<'a> Ui<'a> {
 
     /// A multi-line text editor: Enter inserts a new line; Command-Enter returns true.
     pub fn text_area(&mut self, wid: u64, r: Rect, value: &mut String, placeholder: &str) -> bool {
-        self.text_area_inner(wid, r, value, placeholder, false)
+        self.text_area_inner(wid, r, value, placeholder, false, None)
+    }
+
+    /// An editor for program text: line numbers, coloured words, marked lines, Enter keeps the
+    /// indentation (and goes one step in after a colon), Tab writes four spaces. Code reads from
+    /// the left in every language. Command-Enter returns true.
+    pub fn code_area(&mut self, wid: u64, r: Rect, value: &mut String, placeholder: &str, code: &Code) -> bool {
+        let rtl = std::mem::replace(&mut self.state.rtl, false);
+        let sent = self.text_area_inner(wid, r, value, placeholder, false, Some(code));
+        self.state.rtl = rtl;
+        sent
     }
 
     /// A multi-line chat composer: Enter returns true (sends); Shift-Enter inserts a new line.
     pub fn chat_input(&mut self, wid: u64, r: Rect, value: &mut String, placeholder: &str) -> bool {
-        self.text_area_inner(wid, r, value, placeholder, true)
+        self.text_area_inner(wid, r, value, placeholder, true, None)
     }
 
-    fn text_area_inner(&mut self, wid: u64, r: Rect, value: &mut String, placeholder: &str, enter_submits: bool) -> bool {
+    fn text_area_inner(&mut self, wid: u64, r: Rect, value: &mut String, placeholder: &str, enter_submits: bool, code: Option<&Code>) -> bool {
         crate::audit::record("text area", placeholder);
         use crate::textedit;
         let blocked = self.is_blocked(r);
@@ -1916,7 +1934,8 @@ impl<'a> Ui<'a> {
         if hover {
             self.set_cursor(Cursor::Text);
         }
-        let inner = r.pad(10.0, 8.0, 10.0, 8.0);
+        let font = if code.is_some() { Font::Mono } else { Font::Regular };
+        let inner = r.pad(if code.is_some() { 46.0 } else { 10.0 }, 8.0, 10.0, 8.0);
         let (size, lh, scale) = (13.0f32, 19.5f32, self.canvas.scale);
         let mut sy = self.state.text_scroll.get(&wid).copied().unwrap_or((0.0, 0.0)).1;
         // Map each wrapped visual line to its exact contiguous character range `(start, end)` in `value`,
@@ -1929,7 +1948,7 @@ impl<'a> Ui<'a> {
                 if para.is_empty() {
                     out.push((String::new(), base, base));
                 } else {
-                    let wrapped = ui.text.wrap_preserving_shared(para, inner.w, size, Font::Regular, scale);
+                    let wrapped = ui.text.wrap_preserving_shared(para, inner.w, size, font, scale);
                     let mut pos = 0usize;
                     for wline in wrapped.iter() {
                         let lc_len = wline.chars().count();
@@ -1954,9 +1973,9 @@ impl<'a> Ui<'a> {
             }
             let shown = ui.based(line).into_owned();
             let skip = shown.chars().count() - line.chars().count();
-            let w = ui.text.width(&shown, size, Font::Regular, scale);
+            let w = ui.text.width(&shown, size, font, scale);
             let origin = if ui.state.rtl { inner.right() - w } else { inner.x };
-            let xs = textedit::caret_xs(ui.text, &shown, size, Font::Regular, scale, textedit::base_rtl(line, ui.state.rtl));
+            let xs = textedit::caret_xs(ui.text, &shown, size, font, scale, textedit::base_rtl(line, ui.state.rtl));
             let local_xs: Vec<f32> = xs[skip.min(xs.len())..].iter().map(|x| x + origin).collect();
             let col = textedit::index_at(&local_xs, mx);
             (*start + col).min(*end)
@@ -2020,6 +2039,10 @@ impl<'a> Ui<'a> {
                 }
             }
         }
+        // Tab writes spaces in code (Shift-Tab still leaves the field).
+        if code.is_some() && focused && self.input.key(Key::Tab) && !self.input.shift && !self.input.command && !self.input.option {
+            self.state.tab_claimed = true;
+        }
         let mut submitted = false;
         let mut edited = false;
         if !blocked {
@@ -2076,7 +2099,7 @@ impl<'a> Ui<'a> {
                                     goal_x,
                                     *k == Key::Up,
                                     size,
-                                    Font::Regular,
+                                    font,
                                     scale,
                                     base_rtl,
                                 );
@@ -2100,6 +2123,9 @@ impl<'a> Ui<'a> {
                             textedit::edit_mode(value, &mut caret, &mut anchor, self.input, true, enter_submits, rtl, true)
                         };
                         submitted = sent;
+                        if code.is_some() && !self.input.command && self.input.paste.is_none() {
+                            textedit::code_keys(self.input, &before, prev_caret, value, &mut caret, &mut anchor);
+                        }
                         if *value != before {
                             self.record_undo(wid, before.clone(), prev_caret, kind);
                         }
@@ -2173,6 +2199,28 @@ impl<'a> Ui<'a> {
         }
         sy = sy.clamp(0.0, max_sy);
         self.state.text_scroll.insert(wid, (0.0, sy));
+        if let Some(code) = code {
+            self.canvas.push_clip(Rect::new(r.x, inner.y, r.w, inner.h));
+            let mut n = 0;
+            for (li, (_, start, _)) in lines.iter().enumerate() {
+                let y = inner.y + li as f32 * lh - sy;
+                // A wrapped line has one number.
+                if li > 0 && lines[li - 1].2 == *start {
+                    continue;
+                }
+                n += 1;
+                if y + lh < inner.y || y > inner.bottom() {
+                    continue;
+                }
+                let mark = code.marks.iter().find(|m| m.0 == n);
+                if let Some((_, c)) = mark {
+                    self.canvas.fill_rect(Rect::new(r.x + 2.0, y, r.w - 4.0, lh), c.with_alpha(0.16));
+                    self.canvas.fill_rect(Rect::new(r.x + 2.0, y, 3.0, lh), *c);
+                }
+                self.label_right(Rect::new(r.x + 4.0, y, 32.0, lh), &n.to_string(), 11.0, Font::Mono, mark.map_or(t.muted, |m| m.1));
+            }
+            self.canvas.pop_clip();
+        }
         self.canvas.push_clip(inner);
         if focused && !value.is_empty() && pre_range.is_none() {
             if let Some((a, b)) = textedit::selection(caret, anchor_clamped) {
@@ -2186,9 +2234,9 @@ impl<'a> Ui<'a> {
                         let shown = self.based(line).into_owned();
                         let skip = shown.chars().count() - line.chars().count();
                         let byte = |i: usize| shown.char_indices().nth(i + skip).map_or(shown.len(), |(k, _)| k);
-                        let w = self.text.width(&shown, size, Font::Regular, scale);
+                        let w = self.text.width(&shown, size, font, scale);
                         let x = if self.state.rtl { inner.right() - w } else { inner.x };
-                        for (x0, x1) in self.text.span(&shown, byte(s0 - *start)..byte(s1 - *start), size, Font::Regular, scale).unwrap_or_default() {
+                        for (x0, x1) in self.text.span(&shown, byte(s0 - *start)..byte(s1 - *start), size, font, scale).unwrap_or_default() {
                             self.canvas.fill_round_rect(Rect::new(x + x0, y + 1.0, x1 - x0, 18.0), 3.0, t.series.with_alpha(0.25));
                         }
                     } else if a < b && a <= *start && b > *end && line.is_empty() {
@@ -2199,7 +2247,7 @@ impl<'a> Ui<'a> {
             }
         }
         if display_val.is_empty() {
-            self.paragraph(inner, placeholder, size, Font::Regular, t.muted);
+            self.paragraph(inner, placeholder, size, font, t.muted);
         } else {
             for (li, (line, start, end)) in lines.iter().enumerate() {
                 let y = inner.y + li as f32 * lh - sy;
@@ -2208,16 +2256,40 @@ impl<'a> Ui<'a> {
                 }
                 if !line.is_empty() {
                     let shown = self.based(line).into_owned();
-                    let w = self.text.width(&shown, size, Font::Regular, scale);
+                    let w = self.text.width(&shown, size, font, scale);
                     let x = if self.state.rtl { inner.right() - w } else { inner.x };
                     let baseline = y + size * 1.1;
-                    self.text.draw(self.canvas, &shown, x, baseline, size, Font::Regular, t.ink);
+                    match code {
+                        // Letters that join or run from the right are drawn in one piece.
+                        Some(code) if shown.is_ascii() => {
+                            let mut x = x;
+                            // A wrapped line takes its colours from the whole line it is part of.
+                            let first = (0..=li).rev().find(|&i| i == 0 || lines[i - 1].2 != lines[i].1).unwrap_or(li);
+                            let last = (li..lines.len()).find(|&i| lines.get(i + 1).is_none_or(|n| n.1 != lines[i].2)).unwrap_or(li);
+                            let whole: String = lines[first..=last].iter().map(|l| l.0.as_str()).collect();
+                            let from = *start - lines[first].1;
+                            let to = from + shown.chars().count();
+                            let mut at = 0;
+                            for (c, piece) in (code.colours)(&whole) {
+                                let part: String = piece.chars().enumerate().filter(|(i, _)| (from..to).contains(&(at + i))).map(|x| x.1).collect();
+                                at += piece.chars().count();
+                                if part.is_empty() {
+                                    continue;
+                                }
+                                self.text.draw(self.canvas, &part, x, baseline, size, font, c);
+                                x += self.text.width(&part, size, font, scale);
+                            }
+                        }
+                        _ => {
+                            self.text.draw(self.canvas, &shown, x, baseline, size, font, t.ink);
+                        }
+                    }
                     if let Some((ps, pe)) = pre_range {
                         let (s0, s1) = (ps.max(*start), pe.min(*end));
                         if s0 < s1 {
                             let skip = shown.chars().count() - line.chars().count();
                             let byte = |i: usize| shown.char_indices().nth(i + skip).map_or(shown.len(), |(k, _)| k);
-                            for (x0, x1) in self.text.span(&shown, byte(s0 - *start)..byte(s1 - *start), size, Font::Regular, scale).unwrap_or_default() {
+                            for (x0, x1) in self.text.span(&shown, byte(s0 - *start)..byte(s1 - *start), size, font, scale).unwrap_or_default() {
                                 self.canvas.fill_rect(Rect::new(x + x0, baseline + 2.0, (x1 - x0).max(2.0), 1.5), t.series);
                             }
                         }
@@ -2230,9 +2302,9 @@ impl<'a> Ui<'a> {
             let col = draw_caret.saturating_sub(*start).min(line.chars().count());
             let shown = self.based(line).into_owned();
             let skip = shown.chars().count() - line.chars().count();
-            let w = self.text.width(&shown, size, Font::Regular, scale);
+            let w = self.text.width(&shown, size, font, scale);
             let origin = if self.state.rtl { inner.right() - w } else { inner.x };
-            let xs = textedit::caret_xs(self.text, &shown, size, Font::Regular, scale, textedit::base_rtl(line, self.state.rtl));
+            let xs = textedit::caret_xs(self.text, &shown, size, font, scale, textedit::base_rtl(line, self.state.rtl));
             let x = (origin + xs.get(col + skip).copied().unwrap_or(0.0)).clamp(inner.x, (inner.right() - 1.5).max(inner.x));
             let y = inner.y + caret_line as f32 * lh - sy;
             self.state.focus_rect = Some(Rect::new(x, y, 2.0, lh));

@@ -786,10 +786,11 @@ impl AgentLab {
             ui.canvas.fill_rect(Rect::new(c.x, c.y + 6.0, 3.0, c.h - 12.0), col);
             let x = c.x + 10.0;
             let iw = c.w - 16.0;
-            ui.label(Rect::new(x, c.y + 4.0, iw, 16.0), &lab::short_model(&m.model), 11.5, Font::Bold, t.ink);
-            ui.label(Rect::new(x, c.y + 20.0, iw, 14.0), &m.role, 9.5, Font::Regular, t.muted);
+                        ui.label(Rect::new(x, c.y + 20.0, iw, 14.0), &m.role, 9.5, Font::Regular, t.muted);
             let (st, sc) = if m.running { (tr("running"), t.warning) } else if m.failed > 0 { (trf("{} failed", &[&m.failed]), t.critical) } else { (tr("idle"), t.good) };
             ui.label_right(Rect::new(x, c.y + 4.0, iw, 16.0), &st, 9.5, Font::Medium, sc);
+            let sw = ui.text_width(&st, 9.5, Font::Medium) + 6.0;
+            ui.label(Rect::new(x, c.y + 4.0, (iw - sw).max(20.0), 16.0), &lab::short_model(&m.model), 11.5, Font::Bold, t.ink);
             let rows = [(tr("$/M"), format!("{:.2}", m.per_m())), (tr("spent"), money(m.cost)), (tr("tokens"), kfmt(m.tokens.total())), (tr("requests"), m.requests.to_string()), (tr("load"), format!("{:.0}%", (m.busy / dur * 100.0).min(100.0)))];
             let mut y = c.y + 38.0;
             for (kk, v) in rows {

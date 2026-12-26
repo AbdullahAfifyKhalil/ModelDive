@@ -12,10 +12,12 @@ use modeldive_ui::{Font, Ui};
 
 /// The lessons whose question is asked, level by level. The last level and the maths need no
 /// question: who passes all of these begins there.
-pub const ASKED: [[&str; 3]; 5] = [
+pub const ASKED: [[&str; 3]; 7] = [
     ["learning", "splits", "neighbours"],
+    ["py-list", "py-if", "py-function"],
     ["leakage", "imbalance", "precision"],
     ["descent", "learning-rate", "filters"],
+    ["recommend", "graph-ai", "explore"],
     ["tokens", "kv-cache", "rag"],
     ["code-shapes", "lora", "ablation"],
 ];
@@ -124,7 +126,7 @@ mod tests {
         };
         assert_eq!(run(&[false, false]), Some(0));
         assert_eq!(run(&[true, true, false, true, false]), Some(1));
-        assert_eq!(run(&[true; 10]), Some(5));
+        assert_eq!(run(&[true; 14]), Some(7));
         assert_eq!(run(&[true, false, true]), None);
         for (i, level) in ASKED.iter().enumerate() {
             for id in level {

@@ -999,6 +999,8 @@ impl ArchMap {
                     ("embedding", _) => tr("Embedding"),
                     ("output", _) => tr("Output"),
                     ("other", _) => tr("Other"),
+                    // "model.layers.12" is cut before its number in a narrow column: the number leads.
+                    (_, Some(n)) => trf("Layer {}", &[&n]),
                     (k, _) => k.to_string(),
                 };
                 let inner = row.pad(8.0, 5.0, 8.0, 5.0);

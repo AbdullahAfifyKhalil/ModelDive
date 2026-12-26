@@ -9463,7 +9463,7 @@ This layer reported no channel data.	该层未报告通道数据。
 25 languages · RTL	25 种语言 · 原生 RTL
 3-D & Spatial	3-D 与空间视图
 36 formats · 2,029 archs	36 种格式 · 2,029 种架构
-92 live views	92 个实时视图
+95 live views	95 个实时视图
 A native, zero-dependency studio for inspecting, running, visualising and training AI models locally or directly from Hugging Face — across 36 formats and 2,029 architectures.	零第三方依赖的原生工作室，支持在本地或直接从 Hugging Face 检查、运行、可视化与训练 AI 模型——覆盖 36 种格式与 2,029 种架构。
 Algorithms & Science	算法与科学
 AlphaFold 3-D viewer	AlphaFold 3-D 查看器
@@ -9793,8 +9793,8 @@ Score the fine-tuned adapter against your base model on held-out prompts.	在测
 Scrub to that layer and inspect which tokens the heads are actually attending to.	拖动到该层，查看各个注意力头实际关注了哪些 token。
 Search all views, workflows, and actions (⌘K)	搜索所有视图、工作流与操作 (⌘K)
 Self-contained report with charts, prompt, layer/head, runs & notes	包含图表、提示词、层/头、实验记录与笔记的独立报告
-Show all 92 pro tools →	显示全部 92 个专业工具 →
-Show all 92 pro views in the sidebar	在侧边栏显示全部 92 个专业视图
+Show all 95 pro tools →	显示全部 95 个专业工具 →
+Show all 95 pro views in the sidebar	在侧边栏显示全部 95 个专业视图
 Shrink a model for my computer	为我的电脑压缩模型
 Simple	简洁
 Software updates	软件更新
@@ -9968,7 +9968,7 @@ votes	票
 25 Languages	25 种语言
 3-D & VR	3-D 与 VR
 36 Formats	36 种格式
-92 Views	92 个视图
+95 Views	95 个视图
 Activation patching needs non-empty prompts.	激活修补需要非空提示词。
 Active RAM: {} MB	活跃内存：{} MB
 Algorithms (1,041)	算法 (1,041)
@@ -10068,7 +10068,7 @@ A blueprint of how data flows from input tokens through layers to the final next
 A model's identity card: how many parameters (weights) and stacked layers make up its brain.	模型的身份卡片：显示构成其大脑的参数（权重）数量和堆叠层数。
 AI reads numbers, not letters. Every coloured piece below is one token ID fed into the network.	AI 读取的是数字而非字母。下面每个彩色块都是送入网络的一个词元 ID。
 Active workspace modules	已启用的工作区模块
-All 92 views, full controls, and telemetry in the top and status bars.	全部 92 个视图、完整控制项以及顶部栏与状态栏的遥测信息。
+All 95 views, full controls, and telemetry in the top and status bars.	全部 95 个视图、完整控制项以及顶部栏与状态栏的遥测信息。
 AlphaFold 3-D Proteins, Genomics, Datasets, Datasets 3-D & Recordings	AlphaFold 3D 蛋白质、基因组学、数据集、3D 数据集与录制
 Attention & Inside Layers	注意力与内部层
 Back to Overview	返回概览
@@ -10210,7 +10210,7 @@ Show a calm plain-English explanation strip at the top of key views in Simple mo
 Show machine learning & AI algorithms	显示机器学习与 AI 算法
 Show plain-English beginner guides inside views	在视图内显示通俗的新手指南
 Shrink, fine-tune & build	压缩、微调与构建
-Simple keeps everyday tools calm and focused; Advanced unlocks all 92 pro views and controls.	简洁模式让常用工具安静专注；高级模式解锁全部 92 个专业视图与控制项。
+Simple keeps everyday tools calm and focused; Advanced unlocks all 95 pro views and controls.	简洁模式让常用工具安静专注；高级模式解锁全部 95 个专业视图与控制项。
 Skip for now	暂时跳过
 Skip setup	跳过设置
 Skip this version	跳过此版本
@@ -10226,7 +10226,7 @@ Steady	适中
 Step through neural network equations at Beginner level with plain explanations.	用入门级通俗解释逐步走通神经网络公式。
 Stream remote models straight from the Hugging Face Hub	直接从 Hugging Face Hub 流式加载远程模型
 Style & pace	风格与节奏
-Switch the whole app between Simple (calm, essential tools) and Advanced (all 92 pro views & controls)	将整个应用在简洁模式（安静、核心工具）与高级模式（全部 92 个专业视图与控制）之间切换
+Switch the whole app between Simple (calm, essential tools) and Advanced (all 95 pro views & controls)	将整个应用在简洁模式（安静、核心工具）与高级模式（全部 95 个专业视图与控制）之间切换
 Switch to Advanced layout	切换到高级布局
 Switch to Simple layout	切换到简洁布局
 Taking a course or self-studying — interactive visuals & intuition	正在上课或自学 — 互动可视化与直觉理解
@@ -10278,7 +10278,7 @@ Nice! Press ⌘K anytime to jump even faster	很棒！随时按 ⌘K 跳转更�
 Open a model — or try the demo	打开模型 — 或试用演示模型
 Personalise ModelDive anytime	随时自定义 ModelDive
 Sidebar	侧边栏
-Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 92 pro views.	简洁模式让常用工具清晰专注；需要全部 92 个专业视图时，随时切到高级模式。
+Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 95 pro views.	简洁模式让常用工具清晰专注；需要全部 95 个专业视图时，随时切到高级模式。
 Simple or Advanced, anytime	随时切换简洁与高级模式
 Stuck on a chart or term? Open Ask AI anytime — it sees your active view and explains it clearly.	看不懂图表或术语？随时打开 Ask AI，它能看到你当前的视图并通俗讲解。
 Switched live! Watch the sidebar update	已实时切换！看看侧边栏的变化

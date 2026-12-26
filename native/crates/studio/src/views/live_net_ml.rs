@@ -41,6 +41,8 @@ pub(super) struct MlState {
     names: Vec<String>,
     /// Rows from the input (CSV file or typed), the source they came from, the row in use.
     rows: Vec<Vec<f32>>,
+    /// The average training row, for a network that keeps it: what the cells begin with.
+    usual: Vec<f32>,
     source: String,
     row: usize,
     cells: Vec<String>,
@@ -204,6 +206,7 @@ impl MlState {
         }
         *self = MlState { key, ..Default::default() };
         self.features = net.inputs.first().and_then(|p| p.dims.last().copied().flatten()).unwrap_or(0);
+        self.usual = net.weights.get("input.mean").filter(|t| t.data.len() == self.features).map(|t| t.data.iter().map(|v| (v * 10.0).round() / 10.0).collect()).unwrap_or_default();
         let Some(ni) = ml_node(net) else {
             self.names = self.feature_names(net);
             self.kind = Some(Kind::Steps);
@@ -321,7 +324,7 @@ impl MlState {
     }
 
     fn load_row(&mut self) {
-        self.values = self.rows.get(self.row).cloned().unwrap_or_else(|| vec![0.0; self.features]);
+        self.values = self.rows.get(self.row).cloned().unwrap_or_else(|| self.usual.clone());
         self.values.resize(self.features, 0.0);
         self.cells = self.values.iter().map(|&v| fmt_value(v)).collect();
     }
@@ -765,10 +768,11 @@ impl LiveNet {
             ui.canvas.fill_circle(px.clamp(plot.x, plot.right()), py.clamp(plot.y, plot.bottom()), 5.0, c(INK));
             ui.canvas.stroke_circle(px.clamp(plot.x, plot.right()), py.clamp(plot.y, plot.bottom()), 7.0, 1.5, c(BG));
         }
-        ui.label(Rect::new(plot.x, plot.bottom() + 1.0, plot.w, 12.0), &format!("{} {} … {}", names[fx], fmt_value(x0), fmt_value(x1)), 8.5, Font::Mono, c(MUTED));
-        ui.label(Rect::new(area.x, plot.y, 18.0, 12.0), &names[fy], 8.5, Font::Mono, c(MUTED));
+        let short = |v: f32| if v.abs() >= 10.0 { format!("{v:.0}") } else { format!("{v:.1}") };
+        ui.label_center(Rect::new(area.x, plot.bottom() + 1.0, area.w, 12.0), &format!("{} {} … {}", names[fx], short(x0), short(x1)), 8.5, Font::Mono, c(MUTED));
+        ui.label(Rect::new(area.x, plot.y, (plot.x - area.x - 4.0).max(18.0), 12.0), &names[fy], 8.5, Font::Mono, c(MUTED));
         if !self.ml.boundary_note.is_empty() {
-            ui.label_right(Rect::new(plot.x, plot.bottom() + 1.0, plot.w, 12.0), &self.ml.boundary_note.clone(), 8.5, Font::Mono, c(MUTED));
+            ui.label_right(Rect::new(area.x, plot.bottom() + 1.0, area.w, 12.0), &self.ml.boundary_note.clone(), 8.5, Font::Mono, c(MUTED));
         }
         ui.tooltip(plot, trf("The model's answer as {} and {} change; every other feature stays at this row's value. The dot is the row.", &[&names[fx], &names[fy]]));
     }

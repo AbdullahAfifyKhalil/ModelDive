@@ -100,7 +100,7 @@ Everything that changed: [`CHANGELOG.md`](CHANGELOG.md).
 ModelDive isn't a static weight viewer — **every major workflow runs live, streams as it computes, stays synchronised on one shared clock, and can be scrubbed, replayed, or recorded.**
 
 > [!IMPORTANT]
-> **One Shared Clock Across All 92 Views:** Scrub a token, attention step, or training epoch once and every open panel updates in lockstep via [`Workspace::clock`](native/crates/studio/src/workspace.rs). Record any session or 3-D camera flight straight to **H.264 MP4**, **GIF**, or a self-contained offline **HTML replay**.
+> **One Shared Clock Across All 95 Views:** Scrub a token, attention step, or training epoch once and every open panel updates in lockstep via [`Workspace::clock`](native/crates/studio/src/workspace.rs). Record any session or 3-D camera flight straight to **H.264 MP4**, **GIF**, or a self-contained offline **HTML replay**.
 
 | Live Workflow | What You Watch & Control in Real Time |
 | :--- | :--- |
@@ -140,9 +140,10 @@ CI tests every change on Linux and compiles it for macOS and Windows; pull reque
 
 ### Start Here: AI From Zero
 
-- **A course for someone who has never heard of a token:** 176 short animated, narrated lessons in seven levels, each with something to move by hand and one question at the end, and a button that shows the same thing in the app for real. A placement test finds your level.
+- **A course for someone who has never heard of a token:** 235 short animated, narrated lessons in nine levels, each with something to move by hand and one question at the end, and a button that shows the same thing in the app for real. A placement test finds your level.
 - **Practice that corrects itself:** exercises with fresh numbers every time, and what you missed comes back later.
-- **Nine guided projects with the real tools:** clean data, train, build a small language model from nothing, fine-tune, test, shrink, serve it to other programs, and finish with your own data. The app checks each step from what you really made.
+- **Python, from the first line:** fourteen lessons and the **Code lab**, a page where you write Python and run it with nothing to install. 40 exercises are checked for you, errors are explained in plain words, and *Step by step* shows what every line did.
+- **Thirteen guided projects with the real tools:** write your first programs, clean data, predict sales, answer from your own pages, give a model a tool, train, build a small language model from nothing, fine-tune, test, shrink, serve it to other programs, and finish with your own data. The app checks each step from what you really made.
 - **The same path in the headset**, with one shared place in it.
 - **"Why?" beside every view:** the ideas it rests on, each a short lesson that ends on the numbers you were looking at.
 - **Ready models from Hugging Face:** pick what you want to do (chat, translate, recognise a picture, predict from a table…) and press Use. Search, downloads you can pause, and Hugging Face's own service are on the same page.
@@ -165,14 +166,14 @@ Every format parser, math kernel, neural runner, 2-D/3-D renderer, LaTeX typeset
 
 ### Onboarding, Simple vs. Advanced & Spotlight Tour
 
-ModelDive is built to welcome newcomers learning ML & AI from scratch while keeping all 92 pro interpretability and engineering tools one click away:
+ModelDive is built to welcome newcomers learning ML & AI from scratch while keeping all 95 pro interpretability and engineering tools one click away:
 
 | Personalised 5-Step Onboarding Wizard (Light) | Interactive In-App Spotlight Tour (Dark) |
 | :---: | :---: |
 | ![Personalised Onboarding Wizard](docs/screenshots/onboarding_light.jpg) | ![Interactive Spotlight Tour](docs/screenshots/tour_spotlight_dark.jpg) |
 
 - **5-Step Personalised Onboarding Wizard** — Connects your AI (a tool you already have, an API key, or a local server) and tunes your experience level, primary goal, active workspace modules, theme, language, and starting screen with live preview and instant rollback on Skip *(re-open anytime via **Personalise** on Home or **Settings**)*.
-- **App-Wide `Simple | Advanced` Layout** — Starts in a calm, distraction-free **Simple** mode by default with plain-English **Beginner Guides** across views; flip the single top-bar **`Simple | Advanced`** switch *(or `⇧⌘A`)* anytime to reveal all 92 pro views and controls across the whole app.
+- **App-Wide `Simple | Advanced` Layout** — Starts in a calm, distraction-free **Simple** mode by default with plain-English **Beginner Guides** across views; flip the single top-bar **`Simple | Advanced`** switch *(or `⇧⌘A`)* anytime to reveal all 95 pro views and controls across the whole app.
 - **Animated ML & AI Learning Path + Instant Offline Demo** — Home opens with a 5-step visual curriculum (**Neural Networks → Tokens → Live Predictions → Attention → Interactive Course & 1,041+ Algorithms**) with live pure-vector motion-graphic previews, a 1-click `<1 MB` offline Demo AI, authentic vector **Hugging Face** and **Kaggle** icons, color-coded Goal cards, and clean single-line horizontally scrollable strips.
 - **6-Step Interactive In-App Spotlight Tour** — Works reliably across macOS, Windows, and Linux (Wayland & X11): dims the window around a live, clickable spotlight cutout on real UI landmarks (`Open…`, `Simple | Advanced`, `Sidebar`, `Workspace`, `Ask AI`, `Settings`) with live completion checkmarks, pointer beaks, and full RTL mirroring.
 - **Vector Icons & Hoverable Markdown `ⓘ` Popovers** — Every sidebar tool carries a crisp vector icon, and hovering **`ⓘ`** beside any view header opens structured guides with headings, code chips, and step-by-step workflows.
@@ -526,7 +527,7 @@ ModelDive's native workspace is composed of **six clean, zero-dependency Rust cr
 ```mermaid
 flowchart TB
     CLI["cli — Single modeldive binary (GUI · Serve · MCP · CLI)"]
-    STUDIO["studio — 92 Views · Simple/Advanced · 3-D/WebXR · 1,041+ Algos · 550+ Capabilities · 25 Languages"]
+    STUDIO["studio — 95 Views · Simple/Advanced · 3-D/WebXR · 1,041+ Algos · 550+ Capabilities · 25 Languages"]
     UI["ui — 2-D/3-D Renderer · LaTeX Math · RTL Layout · Native OS FFI"]
     ENGINE["engine — 13 Runners · Tokenizers · LoRA/DPO · Quantisation · Interp Hooks"]
     ANALYSIS["analysis — Streaming Stats · SVD/Spectral · PCA / t-SNE / UMAP · Metrics"]
@@ -551,7 +552,7 @@ flowchart TB
 | **`analysis`** | `native/crates/analysis` | Streaming statistics, spectral/SVD decomposition, linear algebra, PCA / t-SNE / UMAP projections, calibration & evaluation metrics |
 | **`engine`** | `native/crates/engine` | Inference runners (13 model kinds), tokenizers, native training & LoRA/QLoRA/DPO/SimPO/ORPO fine-tuning, GGUF/GPTQ/AWQ/HQQ/EXL2/QuIP# quantisation, merging, and interpretability hooks |
 | **`ui`** | `native/crates/ui` | Zero-dependency 2-D/3-D software + GPU renderer, LaTeX math typesetter, OS window/font/accessibility FFI, Light/Dark themes, native RTL layout engine |
-| **`studio`** | `native/crates/studio` | 92 live views, Simple/Advanced layout, 5-step Onboarding Wizard, interactive Spotlight Tour, animated Learning Path, GitHub Releases updater, 1,041+ algorithms, 3-D World & WebXR server, HTTP/OpenAI + MCP server, 25 language tables |
+| **`studio`** | `native/crates/studio` | 95 live views, Simple/Advanced layout, 5-step Onboarding Wizard, interactive Spotlight Tour, animated Learning Path, GitHub Releases updater, 1,041+ algorithms, 3-D World & WebXR server, HTTP/OpenAI + MCP server, 25 language tables |
 | **`cli`** | `native/crates/cli` | Single `modeldive` executable powering desktop launch, headless inspection, `serve`, `mcp`, `bio`, `quantize`, `finetune`, and `snapshot` |
 
 <details>
@@ -567,7 +568,7 @@ ModelDive/
 │   │   ├── analysis/   # Stats, spectral/SVD, projections, metrics
 │   │   ├── engine/     # Inference, training, quantisation, merging, interp hooks
 │   │   ├── ui/         # Renderer, LaTeX math, OS FFI, themes, RTL
-│   │   ├── studio/     # 92 views, Tour, 3-D/WebXR, algorithms, API/MCP, 25 languages
+│   │   ├── studio/     # 95 views, Tour, 3-D/WebXR, algorithms, API/MCP, 25 languages
 │   │   └── cli/        # Unified `modeldive` binary
 │   ├── packaging/      # macOS .app/.dmg, Windows .zip/.msi, Linux .deb/AppImage
 │   └── ARCHITECTURE.md # Contributor crate map and extension guides

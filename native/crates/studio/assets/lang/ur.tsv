@@ -9463,7 +9463,7 @@ This layer reported no channel data.	اس تہہ نے کوئی چینل ڈیٹا
 25 languages · RTL	25 زبانیں · اصل RTL
 3-D & Spatial	تھری ڈی اور فضائی
 36 formats · 2,029 archs	36 فارمیٹس · 2,029 آرکیٹیکچرز
-92 live views	92 لائیو مناظر
+95 live views	95 لائیو مناظر
 A native, zero-dependency studio for inspecting, running, visualising and training AI models locally or directly from Hugging Face — across 36 formats and 2,029 architectures.	مقامی طور پر یا براہِ راست Hugging Face سے 36 فارمیٹس اور 2,029 آرکیٹیکچرز میں AI ماڈلز کے معائنے، چلانے، بصری تجزیے اور تربیت کے لیے ایک مقامی اور بیرونی انحصار سے پاک اسٹوڈیو۔
 Algorithms & Science	الگورتھمز اور سائنس
 AlphaFold 3-D viewer	AlphaFold تھری ڈی ویوئر
@@ -9793,8 +9793,8 @@ Score the fine-tuned adapter against your base model on held-out prompts.	امت
 Scrub to that layer and inspect which tokens the heads are actually attending to.	اس تہہ پر جائیں اور دیکھیں توجہ کے سر واقعی کن ٹوکنز پر دھیان دے رہے ہیں۔
 Search all views, workflows, and actions (⌘K)	تمام مناظر، ورک فلوز اور اعمال تلاش کریں (⌘K)
 Self-contained report with charts, prompt, layer/head, runs & notes	چارٹس، پرامپٹ، تہہ/سر، رنز اور نوٹس کے ساتھ مکمل رپورٹ
-Show all 92 pro tools →	تمام 92 پرو ٹولز دکھائیں →
-Show all 92 pro views in the sidebar	سائیڈ بار میں تمام 92 پرو مناظر دکھائیں
+Show all 95 pro tools →	تمام 95 پرو ٹولز دکھائیں →
+Show all 95 pro views in the sidebar	سائیڈ بار میں تمام 95 پرو مناظر دکھائیں
 Shrink a model for my computer	اپنے کمپیوٹر کے لیے ماڈل چھوٹا کریں
 Simple	سادہ
 Software updates	سافٹ ویئر اپ ڈیٹس
@@ -9968,7 +9968,7 @@ votes	ووٹ
 25 Languages	25 زبانیں
 3-D & VR	3-D اور VR
 36 Formats	36 فارمیٹس
-92 Views	92 مناظر
+95 Views	95 مناظر
 Activation patching needs non-empty prompts.	ایکٹیویشن پیچنگ کے لیے غیر خالی پرامپٹس درکار ہیں۔
 Active RAM: {} MB	فعال ریم: {} MB
 Algorithms (1,041)	الگورتھم (1,041)
@@ -10068,7 +10068,7 @@ A blueprint of how data flows from input tokens through layers to the final next
 A model's identity card: how many parameters (weights) and stacked layers make up its brain.	ماڈل کا شناختی کارڈ: کتنے پیرامیٹرز (ویٹس) اور تہیں مل کر اس کا دماغ بناتی ہیں۔
 AI reads numbers, not letters. Every coloured piece below is one token ID fed into the network.	AI حروف نہیں بلکہ نمبر پڑھتا ہے۔ نیچے ہر رنگین ٹکڑا نیٹ ورک میں جانے والا ایک ٹوکن ID ہے۔
 Active workspace modules	فعال ورک اسپیس ماڈیولز
-All 92 views, full controls, and telemetry in the top and status bars.	تمام 92 مناظر، مکمل کنٹرولز، اور اوپری و اسٹیٹس بار میں ٹیلی میٹری۔
+All 95 views, full controls, and telemetry in the top and status bars.	تمام 95 مناظر، مکمل کنٹرولز، اور اوپری و اسٹیٹس بار میں ٹیلی میٹری۔
 AlphaFold 3-D Proteins, Genomics, Datasets, Datasets 3-D & Recordings	AlphaFold تھری ڈی پروٹینز، جینومکس، ڈیٹا سیٹس، تھری ڈی ڈیٹا سیٹس اور ریکارڈنگز
 Attention & Inside Layers	توجہ اور اندرونی تہیں
 Back to Overview	جائزے پر واپس جائیں
@@ -10210,7 +10210,7 @@ Show a calm plain-English explanation strip at the top of key views in Simple mo
 Show machine learning & AI algorithms	مشین لرننگ اور AI الگورتھم دکھائیں
 Show plain-English beginner guides inside views	مناظر کے اندر آسان مبتدی رہنمائی دکھائیں
 Shrink, fine-tune & build	چھوٹا کریں، فائن ٹیون اور تعمیر کریں
-Simple keeps everyday tools calm and focused; Advanced unlocks all 92 pro views and controls.	سادہ موڈ روزمرہ آلات کو پرسکون رکھتا ہے؛ ایڈوانسڈ تمام 92 پرو مناظر اور کنٹرولز کھولتا ہے۔
+Simple keeps everyday tools calm and focused; Advanced unlocks all 95 pro views and controls.	سادہ موڈ روزمرہ آلات کو پرسکون رکھتا ہے؛ ایڈوانسڈ تمام 95 پرو مناظر اور کنٹرولز کھولتا ہے۔
 Skip for now	ابھی چھوڑیں
 Skip setup	سیٹ اپ چھوڑیں
 Skip this version	یہ ورژن چھوڑیں
@@ -10226,7 +10226,7 @@ Steady	متوازن
 Step through neural network equations at Beginner level with plain explanations.	آسان وضاحتوں کے ساتھ مبتدی سطح پر نیورل نیٹ ورک مساوات سمجھیں۔
 Stream remote models straight from the Hugging Face Hub	براہِ راست Hugging Face Hub سے ریموٹ ماڈلز اسٹریم کریں
 Style & pace	انداز اور رفتار
-Switch the whole app between Simple (calm, essential tools) and Advanced (all 92 pro views & controls)	پوری ایپ کو سادہ (پرسکون، ضروری آلات) اور ایڈوانسڈ (تمام 92 پرو مناظر) کے درمیان بدلیں
+Switch the whole app between Simple (calm, essential tools) and Advanced (all 95 pro views & controls)	پوری ایپ کو سادہ (پرسکون، ضروری آلات) اور ایڈوانسڈ (تمام 95 پرو مناظر) کے درمیان بدلیں
 Switch to Advanced layout	ایڈوانسڈ لے آؤٹ پر جائیں
 Switch to Simple layout	سادہ لے آؤٹ پر جائیں
 Taking a course or self-studying — interactive visuals & intuition	کورس کر رہے ہیں یا خود مطالعہ — انٹرایکٹو بصریات اور فہم
@@ -10278,7 +10278,7 @@ Nice! Press ⌘K anytime to jump even faster	زبردست! مزید تیزی س�
 Open a model — or try the demo	ماڈل کھولیں — یا ڈیمو آزمائیں
 Personalise ModelDive anytime	جب چاہیں ModelDive کو اپنے مطابق بنائیں
 Sidebar	سائیڈ بار
-Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 92 pro views.	سادہ موڈ روزمرہ کے ٹولز کو صاف رکھتا ہے۔ تمام 92 پروفیشنل مناظر کے لیے جب چاہیں ایڈوانسڈ پر جائیں۔
+Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 95 pro views.	سادہ موڈ روزمرہ کے ٹولز کو صاف رکھتا ہے۔ تمام 95 پروفیشنل مناظر کے لیے جب چاہیں ایڈوانسڈ پر جائیں۔
 Simple or Advanced, anytime	کسی بھی وقت سادہ یا ایڈوانسڈ
 Stuck on a chart or term? Open Ask AI anytime — it sees your active view and explains it clearly.	کسی چارٹ یا اصطلاح میں الجھن؟ کسی بھی وقت Ask AI کھولیں — یہ آپ کی موجودہ اسکرین دیکھ کر سادہ الفاظ میں سمجھاتا ہے۔
 Switched live! Watch the sidebar update	براہِ راست تبدیل ہو گیا! سائیڈ بار کی تبدیلی دیکھیں

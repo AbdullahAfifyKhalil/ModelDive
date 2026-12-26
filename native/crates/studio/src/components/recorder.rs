@@ -154,11 +154,16 @@ pub fn panel(ui: &mut Ui, ctx: &mut Ctx, r: Rect, wid: u64, rec: &Recording, st:
     // Curves up to the playhead: small multiples, each value on its own scale (a learning rate
     // of 1e-4 and a loss of 3 are both readable).
     let bar_h = 40.0;
-    let chart_r = Rect::new(inner.x, note_r.bottom() + 4.0, inner.w, (inner.bottom() - note_r.bottom() - bar_h - 42.0).max(40.0));
+    // A short panel gives up the curves first, then the row for saving: nothing lies over the bar.
+    let room = inner.bottom() - note_r.bottom() - bar_h - 10.0;
+    let saving = room >= 32.0;
+    let chart_r = Rect::new(inner.x, note_r.bottom() + 4.0, inner.w, if saving { room - 32.0 } else { room.max(0.0) });
     if st.focused {
         ui.canvas.stroke_round_rect(r, 10.0, 2.0, t.series.with_alpha(0.6));
     }
-    if n == 0 {
+    if chart_r.h < 16.0 {
+        // No room for curves.
+    } else if n == 0 {
         ui.label_center(chart_r, &tr("Nothing recorded yet"), 12.0, Font::Regular, t.muted);
     } else if n == 1 {
         // One moment is not a curve: say so and give its numbers.
@@ -205,6 +210,9 @@ pub fn panel(ui: &mut Ui, ctx: &mut Ctx, r: Rect, wid: u64, rec: &Recording, st:
             Event::Speed(k) => st.speed = k,
             Event::Seek(p) => st.seek(ctx, rec, p),
         }
+    }
+    if !saving {
+        return;
     }
     let mut ex = 0.0;
     let word = tr("Export");

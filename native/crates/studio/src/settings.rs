@@ -305,7 +305,7 @@ impl WorkspaceModule {
         match self {
             WorkspaceModule::Learn => matches!(
                 name,
-                "Start here" | "Tutorial" | "Explain this screen" | "Guided investigations" | "Algorithms" | "Model zoo"
+                "Start here" | "Code lab" | "Tutorial" | "Explain this screen" | "Guided investigations" | "Algorithms" | "Model zoo"
             ),
             WorkspaceModule::Run => matches!(
                 name,
@@ -1048,7 +1048,7 @@ impl Settings {
         !self.advanced_controls
     }
 
-    /// True when the whole workspace is in Advanced mode (all 92 tools & pro controls).
+    /// True when the whole workspace is in Advanced mode (all 95 tools & pro controls).
     pub fn is_advanced(&self) -> bool {
         self.advanced_controls
     }

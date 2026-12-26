@@ -9463,7 +9463,7 @@ This layer reported no channel data.	لم تُبلّغ هذه الطبقة عن 
 25 languages · RTL	25 لغة · دعم RTL أصلي
 3-D & Spatial	ثلاثي الأبعاد والمكاني
 36 formats · 2,029 archs	36 صيغة · 2,029 معمارية
-92 live views	92 عرضاً حياً
+95 live views	95 عرضاً حياً
 A native, zero-dependency studio for inspecting, running, visualising and training AI models locally or directly from Hugging Face — across 36 formats and 2,029 architectures.	استوديو أصلي دون أي اعتماديات خارجية لفحص نماذج الذكاء الاصطناعي وتشغيلها وتصويرها وتدريبها محلياً أو مباشرةً من Hugging Face — عبر 36 صيغة و2,029 معمارية.
 Algorithms & Science	الخوارزميات والعلوم
 AlphaFold 3-D viewer	عارض AlphaFold ثلاثي الأبعاد
@@ -9793,8 +9793,8 @@ Score the fine-tuned adapter against your base model on held-out prompts.	قيّ
 Scrub to that layer and inspect which tokens the heads are actually attending to.	انتقل إلى تلك الطبقة وافحص الرموز التي تركز عليها رؤوس الانتباه فعلياً.
 Search all views, workflows, and actions (⌘K)	ابحث في جميع الشاشات ومسارات العمل والإجراءات (⌘K)
 Self-contained report with charts, prompt, layer/head, runs & notes	تقرير مستقل يضم الرسوم والموجه والطبقة/الرأس والتشغيلات والملاحظات
-Show all 92 pro tools →	عرض جميع الأدوات الاحترافية (92) →
-Show all 92 pro views in the sidebar	عرض جميع الـ 92 شاشة احترافية في الشريط الجانبي
+Show all 95 pro tools →	عرض جميع الأدوات الاحترافية (95) →
+Show all 95 pro views in the sidebar	عرض جميع الـ 95 شاشة احترافية في الشريط الجانبي
 Shrink a model for my computer	تصغير نموذج ليناسب جهازي
 Simple	مبسّط
 Software updates	تحديثات البرنامج
@@ -9968,7 +9968,7 @@ votes	أصوات
 25 Languages	25 لغة
 3-D & VR	ثلاثي الأبعاد وVR
 36 Formats	36 صيغة
-92 Views	92 واجهة
+95 Views	95 واجهة
 Activation patching needs non-empty prompts.	يتطلب ترقيع التنشيطات مُدخلات غير فارغة.
 Active RAM: {} MB	الذاكرة النشطة: {} م.ب
 Algorithms (1,041)	الخوارزميات (1,041)
@@ -10068,7 +10068,7 @@ A blueprint of how data flows from input tokens through layers to the final next
 A model's identity card: how many parameters (weights) and stacked layers make up its brain.	بطاقة هوية النموذج: عدد المعاملات (الأوزان) والطبقات المتراصة التي تكوّن بنيته.
 AI reads numbers, not letters. Every coloured piece below is one token ID fed into the network.	يقرأ الذكاء الاصطناعي أرقامًا لا حروفًا. كل قطعة ملونة أدناه هي معرّف رمز واحد يدخل الشبكة.
 Active workspace modules	وحدات مساحة العمل النشطة
-All 92 views, full controls, and telemetry in the top and status bars.	جميع الواجهات الـ 92 مع كامل أدوات التحكم والقياسات في الشريطين العلوي والسفلي.
+All 95 views, full controls, and telemetry in the top and status bars.	جميع الواجهات الـ 95 مع كامل أدوات التحكم والقياسات في الشريطين العلوي والسفلي.
 AlphaFold 3-D Proteins, Genomics, Datasets, Datasets 3-D & Recordings	بروتينات AlphaFold ثلاثية الأبعاد، الجينوم، مجموعات البيانات ثلاثية الأبعاد والتسجيلات
 Attention & Inside Layers	الانتباه وداخل الطبقات
 Back to Overview	العودة إلى النظرة العامة
@@ -10210,7 +10210,7 @@ Show a calm plain-English explanation strip at the top of key views in Simple mo
 Show machine learning & AI algorithms	عرض خوارزميات تعلّم الآلة والذكاء الاصطناعي
 Show plain-English beginner guides inside views	إظهار أدلة المبتدئين المبسّطة داخل الواجهات
 Shrink, fine-tune & build	التصغير والضبط الدقيق والبناء
-Simple keeps everyday tools calm and focused; Advanced unlocks all 92 pro views and controls.	الوضع البسيط يُبقي الأدوات اليومية هادئة ومركّزة؛ المتقدم يفتح جميع الواجهات الـ 92 وأدوات المحترفين.
+Simple keeps everyday tools calm and focused; Advanced unlocks all 95 pro views and controls.	الوضع البسيط يُبقي الأدوات اليومية هادئة ومركّزة؛ المتقدم يفتح جميع الواجهات الـ 95 وأدوات المحترفين.
 Skip for now	تخطي الآن
 Skip setup	تخطي الإعداد
 Skip this version	تخطّي هذا الإصدار
@@ -10226,7 +10226,7 @@ Steady	متوازن
 Step through neural network equations at Beginner level with plain explanations.	تتبّع معادلات الشبكة العصبية بمستوى المبتدئين وبشروحات واضحة.
 Stream remote models straight from the Hugging Face Hub	بثّ النماذج البعيدة مباشرة من Hugging Face Hub
 Style & pace	المظهر والسرعة
-Switch the whole app between Simple (calm, essential tools) and Advanced (all 92 pro views & controls)	بدّل التطبيق بالكامل بين البسيط (هادئ بالأدوات الأساسية) والمتقدم (جميع الواجهات الـ 92 وأدوات المحترفين)
+Switch the whole app between Simple (calm, essential tools) and Advanced (all 95 pro views & controls)	بدّل التطبيق بالكامل بين البسيط (هادئ بالأدوات الأساسية) والمتقدم (جميع الواجهات الـ 95 وأدوات المحترفين)
 Switch to Advanced layout	التبديل إلى التخطيط المتقدم
 Switch to Simple layout	التبديل إلى التخطيط البسيط
 Taking a course or self-studying — interactive visuals & intuition	تدرس مقررًا أو تتعلّم ذاتيًا — مرئيات تفاعلية وحدس واضح
@@ -10278,7 +10278,7 @@ Nice! Press ⌘K anytime to jump even faster	رائع! اضغط ⌘K في أي �
 Open a model — or try the demo	افتح نموذجًا — أو جرّب النموذج التجريبي
 Personalise ModelDive anytime	خصّص ModelDive في أي وقت
 Sidebar	الشريط الجانبي
-Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 92 pro views.	الوضع المبسط يُبقي الأدوات اليومية هادئة وواضحة. بدّل للمتقدم متى أردت كل الـ 92 أداة احترافية.
+Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 95 pro views.	الوضع المبسط يُبقي الأدوات اليومية هادئة وواضحة. بدّل للمتقدم متى أردت كل الـ 95 أداة احترافية.
 Simple or Advanced, anytime	مبسط أو متقدم في أي وقت
 Stuck on a chart or term? Open Ask AI anytime — it sees your active view and explains it clearly.	احترت في رسم بياني أو مصطلح؟ افتح «اسأل الذكاء الاصطناعي» — يرى شاشتك الحالية ويشرحها ببساطة.
 Switched live! Watch the sidebar update	تم التبديل مباشرة! لاحظ تحديث الشريط الجانبي

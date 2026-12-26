@@ -30,7 +30,7 @@ impl Dice {
     pub fn of<T: Copy>(&mut self, v: &[T]) -> T {
         v[self.int(0, v.len() as i64 - 1) as usize]
     }
-    fn f(&mut self, lo: i64, hi: i64) -> f64 {
+    pub fn f(&mut self, lo: i64, hi: i64) -> f64 {
         self.int(lo, hi) as f64
     }
 }
@@ -65,23 +65,23 @@ pub fn n(v: f64) -> String {
     if s == "-0" { "0".into() } else { s.replace('-', "−") }
 }
 /// The same, in brackets when it is below zero, for use inside a sum.
-fn b(v: f64) -> String {
+pub fn b(v: f64) -> String {
     if v < 0.0 { format!("({})", n(v)) } else { n(v) }
 }
-fn list(v: &[f64]) -> String {
+pub fn list(v: &[f64]) -> String {
     v.iter().map(|x| n(*x)).collect::<Vec<_>>().join(",  ")
 }
-fn plus(v: &[f64]) -> String {
+pub fn plus(v: &[f64]) -> String {
     v.iter().map(|x| b(*x)).collect::<Vec<_>>().join(" + ")
 }
-fn num(ask: String, v: f64, tol: f64, sum: String) -> Task {
+pub fn num(ask: String, v: f64, tol: f64, sum: String) -> Task {
     Task { ask, answer: Answer::Number(v, tol), sum: format!("{sum} = {}", n(v)) }
 }
-fn exact(ask: String, v: f64, sum: String) -> Task {
+pub fn exact(ask: String, v: f64, sum: String) -> Task {
     num(ask, v, 1e-6, sum)
 }
 /// Three choices in a random order; the first given is the right one.
-fn choice(d: &mut Dice, ask: String, right: String, wrong: [String; 2], sum: String) -> Task {
+pub fn choice(d: &mut Dice, ask: String, right: String, wrong: [String; 2], sum: String) -> Task {
     let at = d.int(0, 2) as usize;
     let [x, y] = wrong;
     let mut v = vec![x, y];
@@ -98,8 +98,15 @@ macro_rules! drill {
     };
 }
 
+pub(super) use drill;
+
+/// Every exercise: the ones here and those that stand next to their lessons.
+fn drills() -> impl Iterator<Item = &'static Drill> {
+    [DRILLS, super::pics_py::DRILLS, super::pics_talk::DRILLS, super::pics_paint::DRILLS, super::pics_work::DRILLS].into_iter().flatten()
+}
+
 /// The order is the order of the road.
-pub const DRILLS: &[Drill] = &[
+const DRILLS: &[Drill] = &[
     // First steps
     drill!("file-size", "model-file", "Billions of parameters × bytes for each = gigabytes.", |d| {
         let (p, w) = (d.f(1, 30), d.of(&[1.0, 2.0, 4.0]));
@@ -397,11 +404,11 @@ pub const DRILLS: &[Drill] = &[
     }),
 ];
 
-pub fn drill(id: &str) -> Option<&'static Drill> {
-    DRILLS.iter().find(|x| x.id == id)
+pub fn exercise(id: &str) -> Option<&'static Drill> {
+    drills().find(|x| x.id == id)
 }
 pub fn drills_of(l: &Lesson) -> impl Iterator<Item = &'static Drill> + '_ {
-    DRILLS.iter().filter(move |d| d.lesson == l.id)
+    drills().filter(move |d| d.lesson == l.id)
 }
 
 /// What the person typed as a number: other digits, a decimal comma, a % or a unit are fine.
@@ -481,7 +488,7 @@ impl Item {
     }
     pub fn lesson(&self) -> Option<&'static Lesson> {
         match self {
-            Item::Drill(d) => drill(d).and_then(|d| find(d.lesson)),
+            Item::Drill(d) => exercise(d).and_then(|d| find(d.lesson)),
             Item::Quiz(q) => find(q),
         }
     }
@@ -559,7 +566,7 @@ impl Desk {
         self.hint = false;
         self.now = self.items.get(self.at).and_then(|i| match i {
             Item::Drill(id) => {
-                let d = drill(id)?;
+                let d = exercise(id)?;
                 let t = (d.make)(&mut Dice::new(self.seed.wrapping_add(self.at as u64 * 7919)));
                 Some(Now { ask: t.ask, rule: tr_dyn(d.rule), sum: t.sum, answer: t.answer, why: None })
             }
@@ -749,7 +756,7 @@ mod tests {
     #[test]
     fn exercises_are_right_and_readable() {
         let mut ids = std::collections::HashSet::new();
-        for d in DRILLS {
+        for d in drills() {
             assert!(ids.insert(d.id), "{} twice", d.id);
             assert!(!d.rule.contains('—') && !d.rule.contains('!'));
             let mut asks = std::collections::HashSet::new();
@@ -820,7 +827,7 @@ mod tests {
                 v
             }
         }
-        for d in DRILLS.iter().filter(|d| !["relu", "fill-middle", "open-choice", "top-p"].contains(&d.id)) {
+        for d in drills().filter(|d| !["relu", "fill-middle", "open-choice", "top-p"].contains(&d.id)) {
             for seed in 0..60 {
                 let t = (d.make)(&mut Dice::new(seed));
                 if let Answer::Number(v, _) = t.answer {

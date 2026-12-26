@@ -9463,7 +9463,7 @@ This layer reported no channel data.	Esta capa no informó datos de canales.
 25 languages · RTL	25 idiomas · RTL
 3-D & Spatial	3-D y Espacial
 36 formats · 2,029 archs	36 formatos · 2.029 arqs
-92 live views	92 vistas en vivo
+95 live views	95 vistas en vivo
 A native, zero-dependency studio for inspecting, running, visualising and training AI models locally or directly from Hugging Face — across 36 formats and 2,029 architectures.	Un estudio nativo sin dependencias externas para inspeccionar, ejecutar, visualizar y entrenar modelos de IA localmente o desde Hugging Face — en 36 formatos y 2.029 arquitecturas.
 Algorithms & Science	Algoritmos y Ciencia
 AlphaFold 3-D viewer	Visor 3-D de AlphaFold
@@ -9793,8 +9793,8 @@ Score the fine-tuned adapter against your base model on held-out prompts.	Evalú
 Scrub to that layer and inspect which tokens the heads are actually attending to.	Desplázate a esa capa e inspecciona a qué tokens atienden realmente las cabezas.
 Search all views, workflows, and actions (⌘K)	Buscar todas las vistas, flujos y acciones (⌘K)
 Self-contained report with charts, prompt, layer/head, runs & notes	Informe autónomo con gráficos, prompt, capa/cabeza, ejecuciones y notas
-Show all 92 pro tools →	Mostrar las 92 herramientas pro →
-Show all 92 pro views in the sidebar	Mostrar las 92 vistas profesionales en la barra lateral
+Show all 95 pro tools →	Mostrar las 95 herramientas pro →
+Show all 95 pro views in the sidebar	Mostrar las 95 vistas profesionales en la barra lateral
 Shrink a model for my computer	Reducir un modelo para mi equipo
 Simple	Simple
 Software updates	Actualizaciones de software
@@ -9968,7 +9968,7 @@ votes	votos
 25 Languages	25 idiomas
 3-D & VR	3-D y VR
 36 Formats	36 formatos
-92 Views	92 vistas
+95 Views	95 vistas
 Activation patching needs non-empty prompts.	El parcheo de activaciones requiere prompts no vacíos.
 Active RAM: {} MB	RAM activa: {} MB
 Algorithms (1,041)	Algoritmos (1.041)
@@ -10068,7 +10068,7 @@ A blueprint of how data flows from input tokens through layers to the final next
 A model's identity card: how many parameters (weights) and stacked layers make up its brain.	La ficha de identidad del modelo: cuántos parámetros (pesos) y capas apiladas forman su cerebro.
 AI reads numbers, not letters. Every coloured piece below is one token ID fed into the network.	La IA lee números, no letras. Cada pieza de color abajo es un ID de token que entra en la red.
 Active workspace modules	Módulos activos del espacio de trabajo
-All 92 views, full controls, and telemetry in the top and status bars.	Las 92 vistas, todos los controles y telemetría en las barras superior y de estado.
+All 95 views, full controls, and telemetry in the top and status bars.	Las 95 vistas, todos los controles y telemetría en las barras superior y de estado.
 AlphaFold 3-D Proteins, Genomics, Datasets, Datasets 3-D & Recordings	Proteínas 3D de AlphaFold, genómica, conjuntos de datos, datos 3D y grabaciones
 Attention & Inside Layers	Atención y Capas Internas
 Back to Overview	Volver a Resumen
@@ -10210,7 +10210,7 @@ Show a calm plain-English explanation strip at the top of key views in Simple mo
 Show machine learning & AI algorithms	Mostrar algoritmos de machine learning e IA
 Show plain-English beginner guides inside views	Mostrar guías claras para principiantes dentro de las vistas
 Shrink, fine-tune & build	Reducir, ajustar y construir
-Simple keeps everyday tools calm and focused; Advanced unlocks all 92 pro views and controls.	Simple mantiene las herramientas esenciales en calma; Avanzado abre las 92 vistas y controles pro.
+Simple keeps everyday tools calm and focused; Advanced unlocks all 95 pro views and controls.	Simple mantiene las herramientas esenciales en calma; Avanzado abre las 95 vistas y controles pro.
 Skip for now	Omitir por ahora
 Skip setup	Omitir configuración
 Skip this version	Omitir esta versión
@@ -10226,7 +10226,7 @@ Steady	Equilibrado
 Step through neural network equations at Beginner level with plain explanations.	Recorre las ecuaciones de redes neuronales a nivel Principiante con explicaciones claras.
 Stream remote models straight from the Hugging Face Hub	Transmite modelos remotos directamente desde Hugging Face Hub
 Style & pace	Estilo y ritmo
-Switch the whole app between Simple (calm, essential tools) and Advanced (all 92 pro views & controls)	Cambia toda la app entre Simple (tranquilo, herramientas esenciales) y Avanzado (todas las 92 vistas)
+Switch the whole app between Simple (calm, essential tools) and Advanced (all 95 pro views & controls)	Cambia toda la app entre Simple (tranquilo, herramientas esenciales) y Avanzado (todas las 95 vistas)
 Switch to Advanced layout	Cambiar a diseño Avanzado
 Switch to Simple layout	Cambiar a diseño Simple
 Taking a course or self-studying — interactive visuals & intuition	Tomando un curso o estudiando por tu cuenta — visuales interactivos e intuición
@@ -10278,7 +10278,7 @@ Nice! Press ⌘K anytime to jump even faster	¡Genial! Pulsa ⌘K en cualquier m
 Open a model — or try the demo	Abre un modelo — o prueba la demo
 Personalise ModelDive anytime	Personaliza ModelDive cuando quieras
 Sidebar	Barra lateral
-Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 92 pro views.	Simple mantiene claras las herramientas del día a día. Cambia a Avanzado cuando quieras las 92 vistas pro.
+Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 95 pro views.	Simple mantiene claras las herramientas del día a día. Cambia a Avanzado cuando quieras las 95 vistas pro.
 Simple or Advanced, anytime	Simple o Avanzado en cualquier momento
 Stuck on a chart or term? Open Ask AI anytime — it sees your active view and explains it clearly.	¿Dudas con un gráfico o término? Abre Ask AI en cualquier momento — ve tu vista actual y te la explica.
 Switched live! Watch the sidebar update	¡Cambiado en vivo! Mira cómo cambia la barra lateral

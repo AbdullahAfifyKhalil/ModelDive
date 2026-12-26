@@ -35,7 +35,7 @@ pub struct Lesson {
     pub work: Option<(&'static str, fn() -> Vec<(&'static str, f32)>)>,
 }
 
-pub const CHAPTERS: [&str; 24] = [
+pub const CHAPTERS: [&str; 31] = [
     mark("What AI is"),
     mark("Everything becomes numbers"),
     mark("Learning from examples"),
@@ -60,19 +60,28 @@ pub const CHAPTERS: [&str; 24] = [
     mark("From maths to code"),
     mark("Build your own model"),
     mark("Put it to work"),
+    mark("Python from zero"),
+    mark("Agents and your documents"),
+    mark("Speech and sound"),
+    mark("Numbers over time"),
+    mark("Likes and links"),
+    mark("Learning by trying, in depth"),
+    mark("Work like a professional"),
 ];
 /// The chapter of the foundation lessons.
 pub const MATHS: usize = 14;
 
 /// The road from the first word to a model at work: levels, and the chapters of each in the
 /// order they are walked. (A chapter keeps its number for good, so nothing learned is lost.)
-pub const LEVELS: [(&str, &[usize]); 7] = [
+pub const LEVELS: [(&str, &[usize]); 9] = [
     (mark("First steps"), &[0, 1, 2, 3, 12]),
+    (mark("Write your first programs"), &[24]),
     (mark("Data and classic models"), &[15, 16, 10]),
-    (mark("Deep learning"), &[4, 17, 5, 8, 9]),
-    (mark("Language models"), &[6, 18, 7]),
+    (mark("Deep learning"), &[4, 17, 5, 8, 26]),
+    (mark("More kinds of AI"), &[9, 27, 28, 29]),
+    (mark("Language models"), &[6, 18, 7, 25]),
     (mark("Build and shape"), &[21, 22, 19, 20]),
-    (mark("Into the world"), &[11, 23, 13]),
+    (mark("Into the world"), &[11, 30, 23, 13]),
     (mark("The maths behind it"), &[MATHS]),
 ];
 /// The level a chapter belongs to.

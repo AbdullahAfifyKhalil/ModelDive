@@ -28,7 +28,7 @@ const MENU: [(&str, Do); 5] = [
 ];
 
 /// Pages with nothing measured on them.
-const NONE: &[&str] = &["Settings", "About", "Start here", "Headset", "Tutorial", "Script console", "Recordings", "Plugins", "Model zoo", "Explain this screen"];
+const NONE: &[&str] = &["Settings", "About", "Start here", "Code lab", "Headset", "Tutorial", "Script console", "Recordings", "Plugins", "Model zoo", "Explain this screen"];
 
 thread_local! {
     static ASKED: std::cell::Cell<Option<(&'static str, Do)>> = const { std::cell::Cell::new(None) };

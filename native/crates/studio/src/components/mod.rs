@@ -93,7 +93,7 @@ pub fn disclosure_toggle(ui: &mut Ui, r: Rect, advanced: &mut bool) -> bool {
 
     if ui.hover(r) {
         ui.set_cursor(Cursor::Hand);
-        ui.tooltip(r, crate::lang::tr("Switch the whole app between Simple (calm, essential tools) and Advanced (all 92 pro views & controls)"));
+        ui.tooltip(r, crate::lang::tr("Switch the whole app between Simple (calm, essential tools) and Advanced (all 95 pro views & controls)"));
     }
 
     let hit_simple = ui.clicked(r_simple) | ui.a11y_control(Role::Button, r_simple, &simple_lbl, !*advanced);

@@ -36,6 +36,7 @@ pub mod lang;
 pub mod mnist16;
 pub mod jobs;
 pub mod mcp;
+pub mod minipy;
 pub mod net;
 pub mod notes;
 pub mod practice_data;
@@ -290,7 +291,7 @@ impl Studio {
         studio
     }
 
-    /// Switch the entire app between Simple (calm, default) and Advanced (all 92 pro views & controls).
+    /// Switch the entire app between Simple (calm, default) and Advanced (all 95 pro views & controls).
     pub fn set_advanced_layout(&mut self, advanced: bool) {
         self.ctx.settings.advanced_controls = advanced;
         self.sidebar_state.focus = if advanced {

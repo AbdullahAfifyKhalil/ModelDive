@@ -9463,7 +9463,7 @@ This layer reported no channel data.	เลเยอร์นี้ไม่ไ�
 25 languages · RTL	25 ภาษา · RTL
 3-D & Spatial	3 มิติและเชิงพื้นที่
 36 formats · 2,029 archs	36 รูปแบบ · 2,029 สถาปัตยกรรม
-92 live views	92 มุมมองสด
+95 live views	95 มุมมองสด
 A native, zero-dependency studio for inspecting, running, visualising and training AI models locally or directly from Hugging Face — across 36 formats and 2,029 architectures.	สตูดิโอเนทีฟไร้ไลบรารีภายนอกสำหรับตรวจสอบ รัน แสดงภาพ และฝึกโมเดล AI บนเครื่องหรือตรงจาก Hugging Face — รองรับ 36 รูปแบบและ 2,029 สถาปัตยกรรม
 Algorithms & Science	อัลกอริทึมและวิทยาศาสตร์
 AlphaFold 3-D viewer	ตัวแสดง AlphaFold 3 มิติ
@@ -9793,8 +9793,8 @@ Score the fine-tuned adapter against your base model on held-out prompts.	ให
 Scrub to that layer and inspect which tokens the heads are actually attending to.	เลื่อนไปยังเลเยอร์นั้นแล้วตรวจว่าเฮดให้ความสนใจกับโทเค็นใดบ้าง
 Search all views, workflows, and actions (⌘K)	ค้นหาทุกมุมมอง เวิร์กโฟลว์ และคำสั่ง (⌘K)
 Self-contained report with charts, prompt, layer/head, runs & notes	รายงานสมบูรณ์ในไฟล์เดียวพร้อมกราฟ พรอมป์ต์ เลเยอร์/เฮด การรัน และบันทึก
-Show all 92 pro tools →	แสดงเครื่องมือโปรทั้งหมด 92 รายการ →
-Show all 92 pro views in the sidebar	แสดงมุมมองโปรทั้งหมด 92 รายการในแถบด้านข้าง
+Show all 95 pro tools →	แสดงเครื่องมือโปรทั้งหมด 95 รายการ →
+Show all 95 pro views in the sidebar	แสดงมุมมองโปรทั้งหมด 95 รายการในแถบด้านข้าง
 Shrink a model for my computer	ย่อขนาดโมเดลให้เหมาะกับเครื่องฉัน
 Simple	เรียบง่าย
 Software updates	อัปเดตซอฟต์แวร์
@@ -9968,7 +9968,7 @@ votes	โหวต
 25 Languages	25 ภาษา
 3-D & VR	3-D และ VR
 36 Formats	36 รูปแบบ
-92 Views	92 มุมมอง
+95 Views	95 มุมมอง
 Activation patching needs non-empty prompts.	การแพตช์แอ็กทิเวชันต้องใช้พรอมต์ที่ไม่ว่างเปล่า
 Active RAM: {} MB	RAM ที่ใช้งาน: {} MB
 Algorithms (1,041)	อัลกอริทึม (1,041)
@@ -10068,7 +10068,7 @@ A blueprint of how data flows from input tokens through layers to the final next
 A model's identity card: how many parameters (weights) and stacked layers make up its brain.	บัตรประจำตัวของโมเดล: จำนวนพารามิเตอร์ (ค่าน้ำหนัก) และจำนวนชั้นที่ประกอบเป็นสมองของมัน
 AI reads numbers, not letters. Every coloured piece below is one token ID fed into the network.	AI อ่านตัวเลข ไม่ใช่อักษร แต่ละชิ้นสีด้านล่างคือรหัสโทเค็นหนึ่งตัวที่ป้อนเข้าสู่เครือข่าย
 Active workspace modules	โมดูลพื้นที่ทำงานที่เปิดใช้งาน
-All 92 views, full controls, and telemetry in the top and status bars.	ครบทั้ง 92 มุมมอง การควบคุมเต็มรูปแบบ และข้อมูลระบบบนแถบด้านบนและแถบสถานะ
+All 95 views, full controls, and telemetry in the top and status bars.	ครบทั้ง 95 มุมมอง การควบคุมเต็มรูปแบบ และข้อมูลระบบบนแถบด้านบนและแถบสถานะ
 AlphaFold 3-D Proteins, Genomics, Datasets, Datasets 3-D & Recordings	โปรตีน 3 มิติ AlphaFold, จีโนมิกส์, ชุดข้อมูล, ชุดข้อมูล 3 มิติ และการบันทึก
 Attention & Inside Layers	Attention และชั้นภายใน
 Back to Overview	กลับไปที่ภาพรวม
@@ -10210,7 +10210,7 @@ Show a calm plain-English explanation strip at the top of key views in Simple mo
 Show machine learning & AI algorithms	แสดงอัลกอริทึมแมชชีนเลิร์นนิงและ AI
 Show plain-English beginner guides inside views	แสดงคู่มือผู้เริ่มต้นภาษาง่ายๆ ภายในมุมมองต่างๆ
 Shrink, fine-tune & build	ย่อขนาด ปรับแต่ง และสร้าง
-Simple keeps everyday tools calm and focused; Advanced unlocks all 92 pro views and controls.	โหมดง่ายเก็บเครื่องมือประจำวันให้สงบเรียบง่าย ส่วนขั้นสูงปลดล็อกทั้ง 92 มุมมองระดับโปร
+Simple keeps everyday tools calm and focused; Advanced unlocks all 95 pro views and controls.	โหมดง่ายเก็บเครื่องมือประจำวันให้สงบเรียบง่าย ส่วนขั้นสูงปลดล็อกทั้ง 95 มุมมองระดับโปร
 Skip for now	ข้ามไปก่อน
 Skip setup	ข้ามการตั้งค่า
 Skip this version	ข้ามเวอร์ชันนี้
@@ -10226,7 +10226,7 @@ Steady	ปานกลาง
 Step through neural network equations at Beginner level with plain explanations.	ไล่ดูสมการโครงข่ายประสาทในระดับผู้เริ่มต้นพร้อมคำอธิบายชัดเจน
 Stream remote models straight from the Hugging Face Hub	สตรีมโมเดลระยะไกลโดยตรงจาก Hugging Face Hub
 Style & pace	สไตล์และจังหวะ
-Switch the whole app between Simple (calm, essential tools) and Advanced (all 92 pro views & controls)	สลับทั้งแอปมาระหว่างโหมดง่าย (สงบ เครื่องมือหลัก) และขั้นสูง (ครบ 92 มุมมองระดับโปร)
+Switch the whole app between Simple (calm, essential tools) and Advanced (all 95 pro views & controls)	สลับทั้งแอปมาระหว่างโหมดง่าย (สงบ เครื่องมือหลัก) และขั้นสูง (ครบ 95 มุมมองระดับโปร)
 Switch to Advanced layout	สลับไปเลย์เอาต์ขั้นสูง
 Switch to Simple layout	สลับไปเลย์เอาต์แบบง่าย
 Taking a course or self-studying — interactive visuals & intuition	กำลังเรียนคอร์สหรือศึกษาด้วยตนเอง — ภาพโต้ตอบและความเข้าใจเชิงสัญชาตญาณ
@@ -10278,7 +10278,7 @@ Nice! Press ⌘K anytime to jump even faster	เยี่ยมเลย! กด
 Open a model — or try the demo	เปิดโมเดล — หรือทดลองเดโม
 Personalise ModelDive anytime	ปรับแต่ง ModelDive ได้ทุกเมื่อ
 Sidebar	แถบด้านข้าง
-Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 92 pro views.	โหมดเรียบง่ายช่วยให้เครื่องมือหลักชัดเจนไม่รกตา สลับเป็นขั้นสูงได้ทุกเมื่อเพื่อดูครบทั้ง 92 มุมมอง
+Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 95 pro views.	โหมดเรียบง่ายช่วยให้เครื่องมือหลักชัดเจนไม่รกตา สลับเป็นขั้นสูงได้ทุกเมื่อเพื่อดูครบทั้ง 95 มุมมอง
 Simple or Advanced, anytime	เรียบง่ายหรือขั้นสูง ได้ทุกเมื่อ
 Stuck on a chart or term? Open Ask AI anytime — it sees your active view and explains it clearly.	สงสัยกราฟหรือคำศัพท์ไหน? เปิด Ask AI ได้ตลอด — ระบบเห็นหน้าจอปัจจุบันของคุณและอธิบายให้เข้าใจง่าย
 Switched live! Watch the sidebar update	สลับแบบเรียลไทม์แล้ว! ดูแถบด้านข้างที่อัปเดต

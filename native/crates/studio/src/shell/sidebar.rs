@@ -94,7 +94,7 @@ pub fn display_name(canonical: &str) -> &str {
     }
 }
 
-/// Workspace focus preset shown at the top of the sidebar so users can narrow 92 views to a calm
+/// Workspace focus preset shown at the top of the sidebar so users can narrow 95 views to a calm
 /// task-focused workspace or return to All views in one click.
 #[derive(Clone, Copy, PartialEq, Eq, Default)]
 pub enum FocusMode {
@@ -120,7 +120,7 @@ impl FocusMode {
             FocusMode::Simple => mark("Calm starter workspace with the essential everyday tools"),
             FocusMode::Interp => mark("Look inside the model: logit lens, attention, circuits, patching, steering, and features"),
             FocusMode::Bio => mark("Bioinformatics, 3-D proteins, datasets, and interactive algorithms"),
-            FocusMode::All => mark("Show all 92 pro views in the sidebar"),
+            FocusMode::All => mark("Show all 95 pro views in the sidebar"),
         }
     }
     fn matches(self, name: &str, model_kind: Option<crate::ModelKind>, goal: UserGoal, modules_mask: u8) -> bool {
@@ -136,7 +136,7 @@ impl FocusMode {
                 }
                 // Core Simple views, strictly filtered by the user's active workspace modules.
                 let in_core = (has(WorkspaceModule::Learn)
-                    && matches!(name, "Start here" | "Tutorial" | "Explain this screen" | "Algorithms" | "Model zoo"))
+                    && matches!(name, "Start here" | "Code lab" | "Tutorial" | "Explain this screen" | "Algorithms" | "Model zoo"))
                     || (has(WorkspaceModule::Run) && matches!(name, "Hardware" | "Chat" | "Live" | "Headset" | "Serve"))
                     || (has(WorkspaceModule::Inspect)
                         && matches!(
@@ -1017,7 +1017,7 @@ impl Studio {
             if is_simple_mode && !searching {
                 y += 10.0;
                 let all_r = Rect::new(area.x + 12.0, y, area.w - 24.0, 28.0);
-                let raw_all = tr_s("Show all 92 pro tools →");
+                let raw_all = tr_s("Show all 95 pro tools →");
                 let all_lbl = if ui.state.rtl { raw_all.replace('→', "←") } else { raw_all.to_string() };
                 if ui.button(all_r, &all_lbl, ButtonKind::Ghost) {
                     show_all_clicked = true;

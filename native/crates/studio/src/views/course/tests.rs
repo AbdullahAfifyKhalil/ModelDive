@@ -2,6 +2,12 @@ use super::player::Step;
 use super::*;
 use modeldive_ui::{Canvas, Input, Text, Theme, UiState};
 
+/// The lessons to draw: all, or those of the chapters in MODELDIVE_CHAPTERS (while writing some).
+fn picked() -> Vec<&'static Lesson> {
+    let only: Option<Vec<usize>> = std::env::var("MODELDIVE_CHAPTERS").ok().map(|v| v.split(',').filter_map(|c| c.trim().parse().ok()).collect());
+    all().filter(|l| only.as_ref().is_none_or(|v| v.contains(&l.chapter))).collect()
+}
+
 /// Draws steps of lessons without the shell.
 struct Bench {
     canvas: Canvas,
@@ -60,7 +66,7 @@ fn no_text_touches_another_in_any_scene() {
         for (dark, rtl) in [(true, false), (false, true)] {
             let mut b = Bench::new(w, h, dark, rtl);
             let r = Rect::new(0.0, 0.0, w as f32, h as f32);
-            for l in all() {
+            for l in picked() {
                 for step in 0..=l.say.len() {
                     for (t, stretch) in [(1.2, 1.0), (3.1, 1.0), (6.0, 1.2), (13.0, 1.2)] {
                         let p = b.shot(l, step, t, stretch, None, r);
@@ -84,7 +90,7 @@ fn trying_things_never_breaks_the_picture() {
     let mut bad = Vec::new();
     let mut b = Bench::new(456, 350, true, false);
     let r = Rect::new(0.0, 0.0, 456.0, 350.0);
-    for l in all() {
+    for l in picked() {
         for i in 0..24u32 {
             let mut p = Player::new(l, None, false);
             p.go(l.say.len());
@@ -253,7 +259,7 @@ fn contact_sheets() {
     // MODELDIVE_LANG picks the language.
     crate::lang::set("en");
     let (w, h, cols) = (440usize, 330usize, 5usize);
-    let lessons: Vec<_> = all().collect();
+    let lessons = picked();
     for (k, chunk) in lessons.chunks(4).enumerate() {
         let mut b = Bench::new(w * cols, h * chunk.len(), true, crate::lang::rtl());
         for (row, l) in chunk.iter().enumerate() {

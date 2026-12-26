@@ -57,13 +57,24 @@ fn recipe(model: &str, name: &str) -> Option<(String, Json)> {
     // Enough for a good first result in a minute or two on a laptop.
     let mut r = obj! { "model" => model, "dataset" => p.to_string_lossy().to_string() };
     let set: &[(&str, f64)] = match model {
+        "mlp" if name == "sales.csv" => &[("lr", 0.005), ("batch", 32.0), ("epochs", 60.0), ("warmup", 20.0)],
         "mlp" => &[("lr", 0.01), ("batch", 16.0), ("epochs", 40.0), ("warmup", 10.0)],
         _ => &[("lr", 0.003), ("batch", 16.0), ("epochs", 8.0), ("max_steps", 400.0), ("seq_len", 128.0), ("warmup", 20.0)],
     };
     for (k, v) in set {
         r.insert(*k, *v);
     }
+    if name == "sales.csv" {
+        r.insert("label", "sales");
+    }
     Some(("recipe".into(), r))
+}
+/// Open an exercise of the Code lab.
+fn task(id: &str) -> Option<(String, Json)> {
+    Some(("exercise".into(), obj! { "id" => id }))
+}
+fn solved(seen: &[Json], id: &str) -> bool {
+    of(seen, journal::CODE_SOLVED).any(|e| s(e, "id") == id)
 }
 fn tab(t: &str) -> Option<(String, Json)> {
     Some(("tab".into(), obj! { "tab" => t }))
@@ -134,11 +145,24 @@ pub const PROJECTS: &[Project] = &[
         about: mark("Open a real language model, find its parts, and watch it write a word."),
         learn: &["what-is-ai", "tokens", "looking-back"],
         steps: &[
-            Step { title: mark("Open a language model"), how: mark("Open any text model you have. If you have none, choose the small demo model on the Models page. It comes with the app."), view: "Models", go: nothing, check: Check::Real(|c, _| text_model(c)) },
+            Step { title: mark("Open a language model"), how: mark("Open any text model you have. If you have none, choose the small demo model on the Models page. It comes with the app. It is a toy: every part works, but what it writes makes no sense."), view: "Models", go: nothing, check: Check::Real(|c, _| text_model(c)) },
             Step { title: mark("How many weights does it have?"), how: mark("The Overview calls them parameters. Type the number as you see it, for example 20K or 1.5M."), view: "Overview", go: nothing, check: Check::Number(|c, _| c.model.as_ref().and_then(|m| m.summary.get("params")).and_then(Json::as_f64), 0.06) },
-            Step { title: mark("Walk through its layers"), how: mark("Look at the map from the bottom to the top. Each layer passes its result on to the next one."), view: "Architecture map", go: nothing, check: Check::Look },
-            Step { title: mark("Watch it think"), how: mark("Type a sentence and press Run. You see every layer work until the next word is chosen."), view: "Live", go: nothing, check: Check::Look },
-            Step { title: mark("See what looks at what"), how: mark("The bright lines show which earlier words the model uses for each word."), view: "Attention", go: nothing, check: Check::Look },
+            Step { title: mark("Walk through its layers"), how: mark("Under Logical layers you see the parts in their order: first words become numbers, then layer after layer passes its result on, and at the end the next word is chosen. Click a layer to see where it lies in the file."), view: "Architecture map", go: nothing, check: Check::Look },
+            Step { title: mark("Watch it think"), how: mark("Type a sentence and press Go. You see every layer work until the next word is chosen."), view: "Live", go: nothing, check: Check::Look },
+            Step { title: mark("See what looks at what"), how: mark("Bright cells show which earlier words the model uses for each word. If the page says there is no attention, your model works in another way: open the small demo model to see it."), view: "Attention", go: nothing, check: Check::Look },
+        ],
+    },
+    Project {
+        id: "program",
+        title: mark("Write your first programs"),
+        about: mark("Five small programs in Python, from one line to a word counter. Nothing to install."),
+        learn: &["py-first", "py-if", "py-for", "py-function"],
+        steps: &[
+            Step { title: mark("Say hello"), how: mark("Write two lines, press Run to see what they print, then press Check."), view: "Code lab", go: || task("hello"), check: Check::Real(|_, e| solved(e, "hello")) },
+            Step { title: mark("Repair a broken program"), how: mark("Everyone gets errors, all the time. Read the red box: it names the line and says what to do."), view: "Code lab", go: || task("repair"), check: Check::Real(|_, e| solved(e, "repair")) },
+            Step { title: mark("Let a loop do the work"), how: mark("A hundred additions in three lines. Look at Step by step to see the loop turn."), view: "Code lab", go: || task("sum-to"), check: Check::Real(|_, e| solved(e, "sum-to")) },
+            Step { title: mark("Count the words of a text"), how: mark("This is how every language model begins: which words are there, and how often?"), view: "Code lab", go: || task("count-words"), check: Check::Real(|_, e| solved(e, "count-words")) },
+            Step { title: mark("Write a function that judges a model"), how: mark("It compares what a model said with the truth. You will meet this number on every page about tests."), view: "Code lab", go: || task("accuracy"), check: Check::Real(|_, e| solved(e, "accuracy")) },
         ],
     },
     Project {
@@ -164,6 +188,20 @@ pub const PROJECTS: &[Project] = &[
             Step { title: mark("Reach 85 of 100"), how: mark("If it is right less often, change one thing and train again: more epochs, or another learning rate."), view: "Train", go: || tab("recipe"), check: Check::Real(|_, e| trained(e, &["classify"]).any(|r| practice(s(r, "dataset"), "flowers.csv") && n(r, "accuracy").is_some_and(|a| a >= 0.85))) },
             Step { title: mark("Open what you made"), how: mark("Press Open this model. It is a real model file, as any other."), view: "Train", go: || tab("training"), check: Check::Real(|c, e| trained(e, &["classify"]).any(|r| open_is(c, s(r, "folder")) || open_is(c, s(r, "checkpoint")))) },
             Step { title: mark("Watch it decide"), how: mark("Give it the sizes of a flower and see the numbers run through your own network."), view: "Live", go: nothing, check: Check::Look },
+        ],
+    },
+    Project {
+        id: "sales",
+        title: mark("Predict tomorrow's sales"),
+        about: mark("Predict a number instead of a name, and be better than the simplest rule."),
+        learn: &["forecast", "season", "lags"],
+        steps: &[
+            Step { title: mark("Look at the bakery's days"), how: mark("Each row is one day: the weekday, how warm it was, whether there was an offer, the sales of yesterday and of a week ago. The last column is what to predict."), view: "Datasets", go: || file("sales.csv"), check: Check::Real(|_, e| of(e, journal::DATASET_OPENED).any(|d| practice(s(d, "path"), "sales.csv"))) },
+            Step { title: mark("Measure the simplest rule"), how: mark("Tomorrow is like today: that costs nothing. A model is worth its work only if it misses by less. Write the program that measures it."), view: "Code lab", go: || task("beat-yesterday"), check: Check::Real(|_, e| solved(e, "beat-yesterday")) },
+            Step { title: mark("Train on the table"), how: mark("The recipe is filled in, with sales as the column to predict. Press Start Training. A loss of 1 is no better than always saying the average, 0 is perfect."), view: "Train", go: || recipe("mlp", "sales.csv"), check: Check::Real(|_, e| trained(e, &["regress"]).any(|r| practice(s(r, "dataset"), "sales.csv"))) },
+            Step { title: mark("Get the loss below 0.2"), how: mark("The rule same as a week ago reaches about 0.45 here. If you are not below 0.2, change one thing and train again: more epochs, or another learning rate."), view: "Train", go: || tab("recipe"), check: Check::Real(|_, e| trained(e, &["regress"]).any(|r| practice(s(r, "dataset"), "sales.csv") && n(r, "val_loss").is_some_and(|l| l < 0.2))) },
+            Step { title: mark("Open it"), how: mark("Press Open this model when the run is over."), view: "Train", go: || tab("training"), check: Check::Real(|c, e| trained(e, &["regress"]).any(|r| open_is(c, s(r, "folder")) || open_is(c, s(r, "checkpoint")))) },
+            Step { title: mark("Ask it about a day"), how: mark("Put in a warm Saturday with an offer, then a cold Tuesday without one. Does the answer change the way you expect?"), view: "Live", go: nothing, check: Check::Look },
         ],
     },
     Project {
@@ -207,6 +245,31 @@ pub const PROJECTS: &[Project] = &[
                 m.dedup();
                 m.len() >= 2
             }) },
+        ],
+    },
+    Project {
+        id: "pages",
+        title: mark("Answer from your own pages"),
+        about: mark("Build a small search in three programs, then let a model answer from the page it finds."),
+        learn: &["rag", "chunks", "vector-search", "rag-test"],
+        steps: &[
+            Step { title: mark("Score a page"), how: mark("Count how many words of the question a page shares. That is already a search, only not a good one."), view: "Code lab", go: || task("overlap"), check: Check::Real(|_, e| solved(e, "overlap")) },
+            Step { title: mark("Give rare words more weight"), how: mark("The word the is on every page and says nothing. A word that stands on one page only says a lot."), view: "Code lab", go: || task("rare-words"), check: Check::Real(|_, e| solved(e, "rare-words")) },
+            Step { title: mark("Find the right page"), how: mark("Put both together: one score for every page, and the best one wins."), view: "Code lab", go: || task("search"), check: Check::Real(|_, e| solved(e, "search")) },
+            Step { title: mark("Open a language model"), how: mark("One that can chat gives real answers. The small demo model works for the steps, but it cannot really talk."), view: "Models", go: nothing, check: Check::Real(|c, _| text_model(c)) },
+            Step { title: mark("Let it answer from the page"), how: mark("Write: Answer only from this text. Paste the page you found, then ask. Ask also something that is not on the page: does it admit that?"), view: "Chat", go: nothing, check: Check::Look },
+        ],
+    },
+    Project {
+        id: "helper",
+        title: mark("Build a helper that uses tools"),
+        about: mark("Write the loop behind every AI agent yourself, then watch a real one at work."),
+        learn: &["agents", "tool-call", "planning", "limits"],
+        steps: &[
+            Step { title: mark("Call a tool by its name"), how: mark("The model writes a name and some values. Your program finds the function and runs it."), view: "Code lab", go: || task("one-tool"), check: Check::Real(|_, e| solved(e, "one-tool")) },
+            Step { title: mark("Let one result feed the next"), how: mark("Most work needs several steps, and each one builds on the one before."), view: "Code lab", go: || task("tool-chain"), check: Check::Real(|_, e| solved(e, "tool-chain")) },
+            Step { title: mark("Set a limit"), how: mark("A helper that never gives up can cost a lot of money. Yours stops after ten steps."), view: "Code lab", go: || task("tool-limit"), check: Check::Real(|_, e| solved(e, "tool-limit")) },
+            Step { title: mark("Watch a real one"), how: mark("This is a recorded run of a coding agent. Press Replay. Find the loop you wrote: the model asks, a tool answers, the model goes on."), view: "Agent lab", go: || Some(("source".into(), obj! { "run" => "sample:claude-code" })), check: Check::Look },
         ],
     },
     Project {

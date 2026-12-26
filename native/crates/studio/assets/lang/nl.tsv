@@ -9463,7 +9463,7 @@ This layer reported no channel data.	Deze laag heeft geen kanaalgegevens gerappo
 25 languages · RTL	25 talen · RTL
 3-D & Spatial	3-D & Ruimtelijk
 36 formats · 2,029 archs	36 formaten · 2.029 arch.
-92 live views	92 live weergaven
+95 live views	95 live weergaven
 A native, zero-dependency studio for inspecting, running, visualising and training AI models locally or directly from Hugging Face — across 36 formats and 2,029 architectures.	Een native studio zonder externe afhankelijkheden voor het inspecteren, uitvoeren, visualiseren en trainen van AI-modellen lokaal of rechtstreeks vanaf Hugging Face — over 36 formaten en 2.029 architecturen.
 Algorithms & Science	Algoritmen & Wetenschap
 AlphaFold 3-D viewer	AlphaFold 3-D-viewer
@@ -9793,8 +9793,8 @@ Score the fine-tuned adapter against your base model on held-out prompts.	Beoord
 Scrub to that layer and inspect which tokens the heads are actually attending to.	Ga naar die laag en bekijk op welke tokens de attention-koppen echt letten.
 Search all views, workflows, and actions (⌘K)	Doorzoek alle weergaven, workflows en acties (⌘K)
 Self-contained report with charts, prompt, layer/head, runs & notes	Zelfstandig rapport met grafieken, prompt, laag/kop, runs & notities
-Show all 92 pro tools →	Alle 92 pro-tools tonen →
-Show all 92 pro views in the sidebar	Alle 92 pro-weergaven in de zijbalk tonen
+Show all 95 pro tools →	Alle 95 pro-tools tonen →
+Show all 95 pro views in the sidebar	Alle 95 pro-weergaven in de zijbalk tonen
 Shrink a model for my computer	Een model verkleinen voor mijn computer
 Simple	Simpel
 Software updates	Software-updates
@@ -9968,7 +9968,7 @@ votes	stemmen
 25 Languages	25 talen
 3-D & VR	3-D & VR
 36 Formats	36 formaten
-92 Views	92 weergaven
+95 Views	95 weergaven
 Activation patching needs non-empty prompts.	Activeringspatching vereist niet-lege prompts.
 Active RAM: {} MB	Actief RAM: {} MB
 Algorithms (1,041)	Algoritmen (1.041)
@@ -10068,7 +10068,7 @@ A blueprint of how data flows from input tokens through layers to the final next
 A model's identity card: how many parameters (weights) and stacked layers make up its brain.	De identiteitskaart van een model: hoeveel parameters (gewichten) en lagen samen het brein vormen.
 AI reads numbers, not letters. Every coloured piece below is one token ID fed into the network.	AI leest getallen, geen letters. Elk gekleurd blokje hieronder is één token-ID voor het netwerk.
 Active workspace modules	Actieve werkruimtemodules
-All 92 views, full controls, and telemetry in the top and status bars.	Alle 92 weergaven, volledige bediening en telemetrie in de bovenste balk en statusbalk.
+All 95 views, full controls, and telemetry in the top and status bars.	Alle 95 weergaven, volledige bediening en telemetrie in de bovenste balk en statusbalk.
 AlphaFold 3-D Proteins, Genomics, Datasets, Datasets 3-D & Recordings	AlphaFold 3D-eiwitten, genomica, datasets, 3D-datasets & opnames
 Attention & Inside Layers	Aandacht & Binnenste Lagen
 Back to Overview	Terug naar Overzicht
@@ -10210,7 +10210,7 @@ Show a calm plain-English explanation strip at the top of key views in Simple mo
 Show machine learning & AI algorithms	Machine learning- en AI-algoritmen tonen
 Show plain-English beginner guides inside views	Toon duidelijke beginnersgidsen in weergaven
 Shrink, fine-tune & build	Verkleinen, fijnafstellen & bouwen
-Simple keeps everyday tools calm and focused; Advanced unlocks all 92 pro views and controls.	Eenvoudig houdt dagelijkse tools rustig; Geavanceerd opent alle 92 pro-weergaven en regelaars.
+Simple keeps everyday tools calm and focused; Advanced unlocks all 95 pro views and controls.	Eenvoudig houdt dagelijkse tools rustig; Geavanceerd opent alle 95 pro-weergaven en regelaars.
 Skip for now	Nu overslaan
 Skip setup	Instellen overslaan
 Skip this version	Deze versie overslaan
@@ -10226,7 +10226,7 @@ Steady	Gelijkmatig
 Step through neural network equations at Beginner level with plain explanations.	Loop neurale netwerkvergelijkingen door op Beginnersniveau met heldere uitleg.
 Stream remote models straight from the Hugging Face Hub	Stream externe modellen rechtstreeks vanaf Hugging Face Hub
 Style & pace	Stijl & tempo
-Switch the whole app between Simple (calm, essential tools) and Advanced (all 92 pro views & controls)	Schakel de hele app tussen Eenvoudig (rustig, kerntools) en Geavanceerd (alle 92 pro-weergaven)
+Switch the whole app between Simple (calm, essential tools) and Advanced (all 95 pro views & controls)	Schakel de hele app tussen Eenvoudig (rustig, kerntools) en Geavanceerd (alle 95 pro-weergaven)
 Switch to Advanced layout	Overschakelen naar Geavanceerde indeling
 Switch to Simple layout	Overschakelen naar Eenvoudige indeling
 Taking a course or self-studying — interactive visuals & intuition	Een cursus volgen of zelfstudie — interactieve visualisaties & intuïtie
@@ -10278,7 +10278,7 @@ Nice! Press ⌘K anytime to jump even faster	Top! Druk op elk moment op ⌘K om 
 Open a model — or try the demo	Open een model — of probeer de demo
 Personalise ModelDive anytime	Personaliseer ModelDive op elk moment
 Sidebar	Zijbalk
-Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 92 pro views.	Eenvoudig houdt dagelijkse tools rustig en overzichtelijk. Schakel naar Geavanceerd voor alle 92 pro-weergaven.
+Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 95 pro views.	Eenvoudig houdt dagelijkse tools rustig en overzichtelijk. Schakel naar Geavanceerd voor alle 95 pro-weergaven.
 Simple or Advanced, anytime	Eenvoudig of Geavanceerd, altijd
 Stuck on a chart or term? Open Ask AI anytime — it sees your active view and explains it clearly.	Loop je vast op een grafiek of term? Open Ask AI — hij ziet je scherm en legt het helder uit.
 Switched live! Watch the sidebar update	Live geschakeld! Kijk hoe de zijbalk verandert

@@ -77,7 +77,7 @@ const STEPS: [StepMeta; CHAPTERS] = [
     StepMeta {
         location: mark("Top bar"),
         title: mark("Simple or Advanced, anytime"),
-        body: mark("Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 92 pro views."),
+        body: mark("Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 95 pro views."),
         try_prompt: mark("Try clicking Simple or Advanced above"),
         done_prompt: mark("Switched live! Watch the sidebar update"),
         anchor: Anchor::TopbarMode,

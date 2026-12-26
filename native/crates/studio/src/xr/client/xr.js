@@ -4256,7 +4256,7 @@
       // What this place rests on comes first, when it rests on something.
       if (why.length && !inLobby()) { c.fillStyle = soft; c.font = '600 21px system-ui, sans-serif'; c.fillText(T('The ideas behind what you see'), 24, 118, 700); why.forEach((q, k) => card([20 + k * 332, 134, 320, 100], q.title, T('Why?'), '#ffd479', false, () => openLesson(q.id))); y = 250; }
       const on = goOn(); if (on && learn.level < 0) { card([20, y, 984, 104], T('Go on') + ': ' + on[0].title, read.length + ' / ' + d.lessons.length, '#38d6e8', false, () => openLesson(on[0].id, on[1])); y += 116; }
-      // Seven levels, then the chapters of the one chosen.
+      // The levels, then the chapters of the one chosen.
       const at = d.levels[learn.level], list = at ? at.chapters.map((k) => [d.chapters[k], [k], () => { learn.chapter = k; learn.page = 0; }]) : d.levels.map((l, k) => [(k + 1) + '. ' + l.name, l.chapters, () => { if (l.chapters.length > 1) learn.level = k; else { learn.chapter = l.chapters[0]; learn.page = 0; } }]);
       if (!at && (learn.projects || []).length) list.push([T('Projects'), null, () => { learn.level = 99; }]);
       const rows = Math.ceil(list.length / 3), h = Math.min(190, Math.floor((H - y - 16) / rows)); list.forEach(([name, chs, f], k) => { if (!chs) { const P = learn.projects, n = P.filter((q) => q.step >= q.of).length; card([20 + (k % 3) * 332, y + Math.floor(k / 3) * h, 320, h - 10], name, n + ' / ' + P.length, cols[k % 6], n === P.length, f); return; } const own = d.lessons.filter((q) => chs.includes(q.chapter)), n = own.filter((q) => read.includes(q.id)).length; card([20 + (k % 3) * 332, y + Math.floor(k / 3) * h, 320, h - 10], name, n + ' / ' + own.length, cols[k % 6], n === own.length, f); }); return;

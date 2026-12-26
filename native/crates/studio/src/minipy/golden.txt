@@ -1,0 +1,1372 @@
+===== a_fmt.py
+
+x=3.14159;n=1234567;s="hi"
+print(f"{x:.2f}|{x:8.2f}|{x:<8.2f}|{x:^8.2f}|{x:+.1f}|{x:08.2f}|{n:,}|{n:_}|{n:12,}|{s:>5}|{s:<5}|{s:^5}|{s:*^7}|{0.256:.1%}|{n:e}|{x:.3e}|{n:g}|{x:g}|{1e-7:g}|{x:.3g}|{12:05d}|{12:x}|{12:#x}|{12:b}|{12:08b}|{-5:05d}|{-5:=5}")
+print(f"{x=}", f"{s!r}", f"{s=}", f"{n+1=}", f"{{}}", f"{s.upper()}", f"{'a' if x>3 else 'b'}", f"{[i*2 for i in range(3)]}")
+w=10;p=3
+print(f"{x:{w}.{p}f}|{s:>{w}}|")
+print("{} {}".format(1,2),"{1} {0}".format("a","b"),"{x:.1f}".format(x=2.55),"{:>6}".format("ab"),"{0!r}".format("q"))
+print("%d %s %.2f %5d|%-5d|%05d %x %%" % (3,"a",2.5,4,5,6,255))
+print("%s" % 5, "%.1f" % 2.25, "%s %s" % ("a",[1,2]))
+print(format(3.5,".3f"),format(10,"d"),str(1.0),repr("it's"),repr('a"b'),repr("a\nb"),repr("both'\""))
+print(f"{1234.5:,.2f}",f"{0:.3f}",f"{-1.5:.0f}",f"{2.5:.0f}",f"{0.5:.0f}",f"{1.0}",f"{1e10}",f"{1e-10:.3f}",f"{float('nan'):.2f}",f"{True}",f"{None}",f"{(1,2)}",f"{100:.1f}",f"{3:.2%}")
+print(f"{123.456:.2}",f"{0.00001234:.3}",f"{12345678.0:.3}",f"{5.0:.3}", f"{1.0:g}",f"{100000.0:g}",f"{1000000.0:g}")
+===== out
+3.14|    3.14|3.14    |  3.14  |+3.1|00003.14|1,234,567|1_234_567|   1,234,567|   hi|hi   | hi  |**hi***|25.6%|1.234567e+06|3.142e+00|1.23457e+06|3.14159|1e-07|3.14|00012|c|0xc|1100|00001100|-0005|-   5
+x=3.14159 'hi' s='hi' n+1=1234568 {} HI a [0, 2, 4]
+     3.142|        hi|
+1 2 b a 2.5     ab 'q'
+3 a 2.50     4|5    |00006 ff %
+5 2.2 a [1, 2]
+3.500 10 1.0 "it's" 'a"b' 'a\nb' 'both\'"'
+1,234.50 0.000 -2 2 0 1.0 10000000000.0 0.000 nan True None (1, 2) 100.0 300.00%
+1.2e+02 1.23e-05 1.23e+07 5.0 1 100000 1e+06
+===== a_func.py
+
+def f(a,b=2,*r): return a+b+sum(r)
+print(f(1),f(1,3),f(1,2,3,4),f(b=1,a=5),f(*[1,2,3]))
+def g(x):
+    """doc"""
+    if x<=1: return 1
+    return x*g(x-1)
+print(g(20),g(1));print((lambda x,y=1:x+y)(2))
+def outer():
+    n=0
+    def inner(k): return n+k
+    n=10
+    return inner
+print(outer()(5))
+def app(x,l=[]): l.append(x); return l
+print(app(1),app(2))
+def none(): pass
+print(none())
+def mult(): return 1,2
+a,b=mult();print(a,b,mult())
+c=0
+def inc():
+    global c
+    c+=1
+inc();inc();print(c)
+fs=[lambda i=i:i*2 for i in range(3)];print([h() for h in fs]);hs=[lambda:i for i in range(3)];print([h() for h in hs])
+def fib(n): return n if n<2 else fib(n-1)+fib(n-2)
+print(fib(15),[fib(i) for i in range(10)])
+def ty(a:int,b:str="x")->int: return a
+print(ty(1));y:int=5;print(y)
+def swap(l,i,j): l[i],l[j]=l[j],l[i]
+q=[1,2,3];swap(q,0,2);print(q)
+print(f.__name__)
+def rec(n): return 0 if n==0 else 1+rec(n-1)
+print(rec(900))
+if __name__=="__main__": print("main")
+print(next(iter([5,6])),list(x for x in range(3)),sum(x*x for x in range(4)),any(x>2 for x in [1,2]),",".join(str(i) for i in range(3)))
+it=iter([1,2,3]);print(next(it),list(it),next(it,"end"))
+z=zip([1,2],[3,4]);print(list(z),list(z))
+===== out
+3 4 10 6 6
+2432902008176640000 1
+3
+15
+[1, 2] [1, 2]
+None
+1 2 (1, 2)
+2
+[0, 2, 4]
+[2, 2, 2]
+610 [0, 1, 1, 2, 3, 5, 8, 13, 21, 34]
+1
+5
+[3, 2, 1]
+f
+900
+main
+5 [0, 1, 2] 14 False 0,1,2
+1 [2, 3] end
+[(1, 3), (2, 4)] []
+===== a_list.py
+
+a=[3,1,2];a.append(5);a.insert(1,9);a.extend([7,8]);print(a,a.pop(),a.pop(0),a);a.remove(9);print(a,a.index(2),a.count(1),len(a))
+a.sort();print(a);a.sort(reverse=True);print(a);a.reverse();print(a,sorted(a,reverse=True),a[1:3],a[::-1],a[-1])
+b=a;b.append(1);print(a is b,a,a[:] is a,a==a[:]);a[0]=100;a[1:3]=[7,7,7];print(a);del a[0];del a[1:3];print(a);a+=[4];print(b);a=a+[5];print(b,a)
+m=[[0]*3 for _ in range(2)];m[0][1]=5;print(m);z=[[0]*2]*2;z[0][0]=1;print(z)
+print([x*x for x in range(5) if x%2==0],[(x,y) for x in range(2) for y in "ab"],{x:x*2 for x in range(3)},{x%3 for x in range(10)},list(range(10,0,-3)),range(5),range(1,10,2)[2],len(range(1,10,2)))
+x,y=1,2;x,y=y,x;print(x,y);p,*q=[1,2,3];print(p,q);*p,q=(1,2,3);print(p,q);(a1,b1),c1=(1,2),3;print(a1,b1,c1)
+w=["bb","a","ccc"];print(sorted(w,key=len),sorted(w,key=lambda s:-len(s)),max(w,key=len),sorted([(2,"a"),(1,"b")]),sorted(w,key=str.lower))
+for i,v in enumerate(w,1): print(i,v,end=";")
+print(list(zip([1,2,3],"ab")),list(map(str,[1,2])),list(filter(None,[0,1,2])),list(map(lambda a,b:a+b,[1,2],[3,4])),any([0,1]),all([]),list(reversed([1,2])))
+t=(1,2,3);print(t[0],t[1:],t+(4,),t*2,(1,),(),1 in t,t.index(2),t.count(1),(1,2)<(1,3),[1,2]==[1,2],tuple([1]))
+l=[1,2,3,4,5,6];l[::2]=[0,0,0];print(l);del l[::2];print(l);l[5:]=[9];print(l);l[0:0]=[8];print(l)
+c=[1,2,3];c.clear();print(c,[].copy());n=[1,[2,3]];k=n.copy();k[1].append(4);print(n)
+total=0
+for x in l:
+    if x==2: continue
+    if x==6: break
+    total+=x
+else: print("else")
+print(total)
+for i in range(3): pass
+else: print("done",i)
+i=0
+while True:
+    i+=1
+    if i>5: break
+print(i)
+print([1,2,3][True], [*range(3),*"ab"], [[1,2],[3]][0][1], sum([[1],[2]],[]))
+===== out
+[9, 1, 2, 5, 7] 8 3 [9, 1, 2, 5, 7]
+[1, 2, 5, 7] 1 1 4
+[1, 2, 5, 7]
+[7, 5, 2, 1]
+[1, 2, 5, 7] [7, 5, 2, 1] [2, 5] [7, 5, 2, 1] 7
+True [1, 2, 5, 7, 1] False True
+[100, 7, 7, 7, 7, 1]
+[7, 7, 1]
+[7, 7, 1, 4]
+[7, 7, 1, 4] [7, 7, 1, 4, 5]
+[[0, 5, 0], [0, 0, 0]]
+[[1, 0], [1, 0]]
+[0, 4, 16] [(0, 'a'), (0, 'b'), (1, 'a'), (1, 'b')] {0: 0, 1: 2, 2: 4} {0, 1, 2} [10, 7, 4, 1] range(0, 5) 5 5
+2 1
+1 [2, 3]
+[1, 2] 3
+1 2 3
+['a', 'bb', 'ccc'] ['ccc', 'bb', 'a'] ccc [(1, 'b'), (2, 'a')] ['a', 'bb', 'ccc']
+1 bb;2 a;3 ccc;[(1, 'a'), (2, 'b')] ['1', '2'] [1, 2] [4, 6] True True [2, 1]
+1 (2, 3) (1, 2, 3, 4) (1, 2, 3, 1, 2, 3) (1,) () True 1 1 True True (1,)
+[0, 2, 0, 4, 0, 6]
+[2, 4, 6]
+[2, 4, 6, 9]
+[8, 2, 4, 6, 9]
+[] []
+[1, [2, 3, 4]]
+12
+done 2
+6
+2 [0, 1, 2, 'a', 'b'] 2 [1, 2]
+===== a_num.py
+
+print(7//2,-7//2,7%3,-7%3,7%-3,7/2,2**10,2**-1,10**20,1e16,1e15,123456789012345678.0,0.1+0.2,1/3,1e-5,0.0001,1.5e300*10)
+print(5.0//2,-5.5//2,5.5%2,-5.5%2,1//0.1,round(2.5),round(3.5),round(2.675,2),round(1234.5678,-2),round(1250,-2),round(-2.5))
+print(abs(-3),abs(-2.5),min(3,1,2),max([4,9,2]),sum([0.1]*10),sum([1,2,3]),sum([1,2.5]),divmod(17,5),divmod(-17,5),pow(2,5),pow(3,4,5))
+print(int("42"),int(3.9),int(-3.9),float("2.5"),float("1e3"),int("ff",16),bin(10),hex(255),oct(8),bool([]),bool("a"))
+print(True+True,True==1,3<4<5,3<4>5,not 3,1 and 2,0 or "x",None is None,1 is not None)
+print(1_000_000,0x1f,0b101,3.,.5,1e3,~5,5&3,5|3,5^3,1<<5,100>>2)
+print(float("inf"),float("-inf"),float("nan"),-0.0,1e100,1.0,100.0,2.50)
+print(type(3),type(2.0),type("a"),type([]),type(None),type(print),isinstance(3,int),isinstance(True,int),isinstance(3.0,(int,float)))
+x=5;x+=2;x*=3;x-=1;x/=4;print(x);x//=2;print(x);x**=2;print(x);x%=3;print(x)
+print(sum([0.1,0.2,0.3]),sum([1e100,1.0,-1e100]),sum([0.5,1,2]))
+print(0.1*3, 1e22, 1e21, 123456.789e3, 5e-324, 1.7976931348623157e308, 100000000000000000000.0)
+===== out
+3 -4 1 2 -2 3.5 1024 0.5 100000000000000000000 1e+16 1000000000000000.0 1.2345678901234568e+17 0.30000000000000004 0.3333333333333333 1e-05 0.0001 1.5e+301
+2.0 -3.0 1.5 0.5 9.0 2 4 2.67 1200.0 1200 -2
+3 2.5 1 9 1.0 6 3.5 (3, 2) (-4, 3) 32 1
+42 3 -3 2.5 1000.0 255 0b1010 0xff 0o10 False True
+2 True True False False 2 x True True
+1000000 31 5 3.0 0.5 1000.0 -6 1 7 6 32 25
+inf -inf nan -0.0 1e+100 1.0 100.0 2.5
+<class 'int'> <class 'float'> <class 'str'> <class 'list'> <class 'NoneType'> <class 'builtin_function_or_method'> True True True
+5.0
+2.0
+4.0
+1.0
+0.6 1.0 3.5
+0.30000000000000004 1e+22 1e+21 123456789.0 5e-324 1.7976931348623157e+308 1e+20
+===== a_rand.py
+
+import random,math
+from math import sqrt,pi as P
+random.seed(42);print(random.random(),random.randint(1,100),[random.randint(1,6) for _ in range(5)],random.choice("abc"),random.uniform(1,2))
+l=list(range(10));random.shuffle(l);print(l,random.sample(range(100),5),random.sample([1,2,3],2),random.gauss(0,1),random.gauss(0,1),random.normalvariate(0,1),random.choices([1,2,3],k=4),random.choices("ab",weights=[1,9],k=5),random.randrange(0,100,5))
+random.seed(0);print(random.random(),random.sample(range(1000),30));random.seed(123456789012);print(random.randrange(10**15),random.random())
+print(sqrt(2),P,math.floor(-2.5),math.ceil(2.1),math.log(10),math.log(8,2),math.log2(8),math.log10(1000),math.exp(1),math.sin(1),math.factorial(20),math.gcd(12,18),math.hypot(3,4),math.isclose(0.1+0.2,0.3),math.inf,math.comb(5,2),math.dist([0,0],[3,4]),math.trunc(-2.7),math.prod([1,2,3]),math.tanh(0.5))
+import statistics as st
+print(st.mean([1,2,3,4]),st.mean([1,2,3]),st.median([3,1,2]),st.median([1,2,3,4]),st.stdev([1,2,3,4]),st.pstdev([1,2,3,4]),st.mode([1,2,2]),st.variance([2.5,3.5]),st.mean([0.1,0.2,0.3]))
+===== out
+0.6394267984578837 4 [6, 3, 2, 2, 2] c 1.1024951761715074
+[3, 2, 4, 9, 5, 7, 0, 6, 1, 8] [71, 25, 91, 83, 89] [3, 2] 0.24634219521120196 1.3110808272040482 1.7380254673355275 [2, 1, 3, 2] ['a', 'a', 'b', 'b', 'b'] 70
+0.8444218515250481 [776, 911, 430, 41, 265, 988, 523, 497, 414, 940, 802, 849, 310, 991, 488, 366, 597, 913, 929, 223, 516, 142, 288, 143, 773, 97, 633, 818, 256, 931]
+733650752898426 0.02069602357922562
+1.4142135623730951 3.141592653589793 -3 3 2.302585092994046 3.0 3.0 3.0 2.718281828459045 0.8414709848078965 2432902008176640000 6 5.0 True inf 10 5.0 -2 6 0.46211715726000974
+2.5 2 2 2.5 1.2909944487358056 1.118033988749895 2 0.5 0.2
+===== a_str.py
+
+s="  Hello, World  "
+print(s.strip(),s.upper(),s.lower(),s.title(),s.strip().split(","),s.split(),"a,b,,c".split(","),"a b c d".split(" ",2),"a b c".rsplit(" ",1),"a  b c".split(None,1))
+print("-".join(["a","b"]),"abc"[1],"abc"[-1],"abcdef"[1:4],"abcdef"[::-1],"abcdef"[::2],"abcdef"[-3:],"abcdef"[:-1],"abcdef"[4:1:-1])
+print("abcabc".find("c"),"abcabc".rfind("c"),"abc".find("z"),"abc".index("b"),"aXbX".replace("X","-"),"aXbX".replace("X","-",1),"banana".count("an"),"abc".startswith("ab"),"abc".endswith(("x","c")))
+print("a" in "cat","dog" not in "cat","ab"*3,"a"+"b",len("héllo"),"héllo"[1],"123".isdigit(),"abc".isalpha(),"ab1".isalnum(),"  ".isspace(),"Ab".isupper(),"AB".isupper(),"".isdigit())
+print("abc".center(9,"*"),"abc".center(8,"*"),"ab".center(5,"-"),"5".zfill(3),"-5".zfill(4),"a".ljust(3)+"|","a".rjust(3),"hello world".capitalize(),"Hi".swapcase())
+print("k=v=w".partition("="),"k=v=w".rpartition("="),"abc".removeprefix("a"),"abc".removesuffix("c"),"x\ty".expandtabs() if False else "")
+print("line1\nline2".splitlines(),"tab\there",'single',"""multi
+line""","a" "b",r"raw\n",ord("a"),chr(98),sorted("hello"),list("abc"),min("hello"),"b">"a","apple"<"banana")
+for c in "ab": print(c,end=" ")
+print()
+print("a","b",sep="",end="!\n");print();print("x"*0+"|");print(str([1,"a",None,True,2.5,(1,),{"a":1},{1,2}]))
+print("abc" == "abc", "a" < "B", "%s" % "x", "a\\b", '\u0041', "é".upper())
+===== out
+Hello, World   HELLO, WORLD     hello, world     Hello, World   ['Hello', ' World'] ['Hello,', 'World'] ['a', 'b', '', 'c'] ['a', 'b', 'c d'] ['a b', 'c'] ['a', 'b c']
+a-b b c bcd fedcba ace def abcde edc
+2 5 -1 1 a-b- a-bX 2 True True
+True True ababab ab 5 é True True True True False True False
+***abc*** **abc*** --ab- 005 -005 a  |   a Hello world hI
+('k', '=', 'v=w') ('k=v', '=', 'w') bc ab 
+['line1', 'line2'] tab	here single multi
+line ab raw\n 97 b ['e', 'h', 'l', 'l', 'o'] ['a', 'b', 'c'] e True True
+a b 
+ab!
+
+|
+[1, 'a', None, True, 2.5, (1,), {'a': 1}, {1, 2}]
+True False x a\b A É
+===== b_more.py
+# programs learners write
+def is_prime(n):
+    if n < 2:
+        return False
+    for i in range(2, int(n ** 0.5) + 1):
+        if n % i == 0:
+            return False
+    return True
+print([n for n in range(50) if is_prime(n)])
+def bubble(a):
+    a = a[:]
+    for i in range(len(a)):
+        for j in range(len(a) - 1 - i):
+            if a[j] > a[j + 1]:
+                a[j], a[j + 1] = a[j + 1], a[j]
+    return a
+print(bubble([5, 2, 9, 1]))
+w, b = 0.0, 0.0
+xs, ys = [1, 2, 3, 4], [3, 5, 7, 9]
+for step in range(200):
+    gw = sum(2 * (w * x + b - y) * x for x, y in zip(xs, ys)) / len(xs)
+    gb = sum(2 * (w * x + b - y) for x, y in zip(xs, ys)) / len(xs)
+    w -= 0.05 * gw
+    b -= 0.05 * gb
+print(w, b, round(w, 2))
+def matmul(a, b):
+    return [[sum(x * y for x, y in zip(r, c)) for c in zip(*b)] for r in a]
+print(matmul([[1, 2], [3, 4]], [[5, 6], [7, 8]]))
+import math
+def softmax(v):
+    m = max(v)
+    e = [math.exp(x - m) for x in v]
+    s = sum(e)
+    return [x / s for x in e]
+print(softmax([1.0, 2.0, 3.0]))
+text = "the cat sat on the mat the end"
+counts = {}
+for word in text.split():
+    counts[word] = counts.get(word, 0) + 1
+for word, n in sorted(counts.items(), key=lambda p: (-p[1], p[0])):
+    print(f"{word:<5}{n:>3}")
+grid = [["."] * 3 for _ in range(3)]
+grid[1][1] = "X"
+print("\n".join(" ".join(r) for r in grid))
+def bisect(a, x):
+    lo, hi = 0, len(a)
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if a[mid] < x: lo = mid + 1
+        else: hi = mid
+    return lo
+print(bisect([1, 3, 5, 7], 5))
+print(*[1, 2, 3], sep=" | ")
+print({k: v for k, v in zip("abc", range(3)) if v}, [a for b in [[1], [2, 3]] for a in b])
+x = 10
+def show():
+    print(x)
+show()
+if x > 5 and x < 20 or False: print("in")
+print("yes" if x in (1, 10) else "no"); print(not x == 3)
+s = ""
+for i in range(3): s += str(i)
+print(s, len(s) * "-")
+n = 27; steps = 0
+while n != 1:
+    n = n // 2 if n % 2 == 0 else 3 * n + 1
+    steps += 1
+print(steps)
+data = [{"n": "a", "v": 3}, {"n": "b", "v": 1}]
+print(min(data, key=lambda r: r["v"])["n"], [r["n"] for r in data if r["v"] > 2])
+a = [1, 2, 3]
+for i, v in enumerate(a): a[i] = v * v
+print(a, a[-2:], sum(a) / len(a))
+print((1 + 2) * 3 - 4 / 2 ** 2 // 1 % 3, -2 ** 2, 2 ** 3 ** 2, not True or True)
+long = (1 +
+  2 +   # note
+
+  3)
+print(long, [
+  1,
+  2,
+])
+===== out
+[2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47]
+[1, 2, 5, 9]
+2.0047736121875186 0.9859649980425096 2.0
+[[19, 22], [43, 50]]
+[0.09003057317038046, 0.24472847105479764, 0.6652409557748218]
+the    3
+cat    1
+end    1
+mat    1
+on     1
+sat    1
+. . .
+. X .
+. . .
+2
+1 | 2 | 3
+{'b': 1, 'c': 2} [1, 2, 3]
+10
+in
+yes
+True
+012 ---
+111
+b ['a']
+[1, 4, 9] [4, 9] 4.666666666666667
+8.0 -4 512 True
+6 [1, 2]
+===== e000.py
+print("go")
+x=5
+print(y)
+===== out
+go
+NameError: name 'y' is not defined|3
+===== e001.py
+print("go")
+print("a"+1)
+===== out
+go
+TypeError: can only concatenate str (not "int") to str|2
+===== e002.py
+print("go")
+print(1+"a")
+===== out
+go
+TypeError: unsupported operand type(s) for +: 'int' and 'str'|2
+===== e003.py
+print("go")
+[1,2][5]
+===== out
+go
+IndexError: list index out of range|2
+===== e004.py
+print("go")
+{"a":1}["b"]
+===== out
+go
+KeyError: 'b'|2
+===== e005.py
+print("go")
+int("abc")
+===== out
+go
+ValueError: invalid literal for int() with base 10: 'abc'|2
+===== e006.py
+print("go")
+1/0
+===== out
+go
+ZeroDivisionError: division by zero|2
+===== e007.py
+print("go")
+1//0
+===== out
+go
+ZeroDivisionError: integer division or modulo by zero|2
+===== e008.py
+print("go")
+5%0
+===== out
+go
+ZeroDivisionError: integer modulo by zero|2
+===== e009.py
+print("go")
+5.0/0
+===== out
+go
+ZeroDivisionError: float division by zero|2
+===== e010.py
+print("go")
+def f(a,b): pass
+f(1)
+===== out
+go
+TypeError: f() missing 1 required positional argument: 'b'|3
+===== e011.py
+print("go")
+def f(): pass
+f(1)
+===== out
+go
+TypeError: f() takes 0 positional arguments but 1 was given|3
+===== e012.py
+print("go")
+def f(a): pass
+f(1,2)
+===== out
+go
+TypeError: f() takes 1 positional argument but 2 were given|3
+===== e013.py
+print("go")
+def f(a): pass
+f(b=1)
+===== out
+go
+TypeError: f() got an unexpected keyword argument 'b'|3
+===== e014.py
+print("go")
+x=[1]
+x.push(2)
+===== out
+go
+AttributeError: 'list' object has no attribute 'push'|3
+===== e015.py
+print("go")
+"a".foo()
+===== out
+go
+AttributeError: 'str' object has no attribute 'foo'|2
+===== e016.py
+print("go")
+len(5)
+===== out
+go
+TypeError: object of type 'int' has no len()|2
+===== e017.py
+print("go")
+5()
+===== out
+go
+TypeError: 'int' object is not callable|2
+===== e018.py
+print("go")
+for i in 5: pass
+===== out
+go
+TypeError: 'int' object is not iterable|2
+===== e019.py
+print("go")
+a,b=1
+===== out
+go
+TypeError: cannot unpack non-iterable int object|2
+===== e020.py
+print("go")
+a,b=[1,2,3]
+===== out
+go
+ValueError: too many values to unpack (expected 2)|2
+===== e021.py
+print("go")
+a,b,c=[1,2]
+===== out
+go
+ValueError: not enough values to unpack (expected 3, got 2)|2
+===== e022.py
+print("go")
+None+1
+===== out
+go
+TypeError: unsupported operand type(s) for +: 'NoneType' and 'int'|2
+===== e023.py
+print("go")
+"a"-"b"
+===== out
+go
+TypeError: unsupported operand type(s) for -: 'str' and 'str'|2
+===== e024.py
+print("go")
+[1]<["a"]
+===== out
+go
+TypeError: '<' not supported between instances of 'int' and 'str'|2
+===== e025.py
+print("go")
+"a"<1
+===== out
+go
+TypeError: '<' not supported between instances of 'str' and 'int'|2
+===== e026.py
+print("go")
+-"a"
+===== out
+go
+TypeError: bad operand type for unary -: 'str'|2
+===== e027.py
+print("go")
+x=5
+x[0]
+===== out
+go
+TypeError: 'int' object is not subscriptable|3
+===== e028.py
+print("go")
+x=5
+x[0]=1
+===== out
+go
+TypeError: 'int' object does not support item assignment|3
+===== e029.py
+print("go")
+(1,2)[0]=3
+===== out
+go
+TypeError: 'tuple' object does not support item assignment|2
+===== e030.py
+print("go")
+"abc"[1.0]
+===== out
+go
+TypeError: string indices must be integers, not 'float'|2
+===== e031.py
+print("go")
+[1,2]["a"]
+===== out
+go
+TypeError: list indices must be integers or slices, not str|2
+===== e032.py
+print("go")
+(1,2)["a"]
+===== out
+go
+TypeError: tuple indices must be integers or slices, not str|2
+===== e033.py
+print("go")
+import nump
+===== out
+go
+ModuleNotFoundError: No module named 'nump'|2
+===== e034.py
+print("go")
+import math
+math.sqr(4)
+===== out
+go
+AttributeError: module 'math' has no attribute 'sqr'. Did you mean: 'sqrt'?|3
+===== e035.py
+print("go")
+import math
+math.sqrt(-1)
+===== out
+go
+ValueError: math domain error|3
+===== e037.py
+print("go")
+raise ValueError("no")
+===== out
+go
+ValueError: no|2
+===== e038.py
+print("go")
+raise ValueError
+===== out
+go
+ValueError: |2
+===== e039.py
+print("go")
+assert False
+===== out
+go
+AssertionError: |2
+===== e040.py
+print("go")
+assert 1>2,"msg"
+===== out
+go
+AssertionError: msg|2
+===== e041.py
+print("go")
+{[1]:2}
+===== out
+go
+TypeError: unhashable type: 'list'|2
+===== e042.py
+print("go")
+{[1]}
+===== out
+go
+TypeError: unhashable type: 'list'|2
+===== e043.py
+print("go")
+float("a")
+===== out
+go
+ValueError: could not convert string to float: 'a'|2
+===== e044.py
+print("go")
+[].pop()
+===== out
+go
+IndexError: pop from empty list|2
+===== e045.py
+print("go")
+[1].remove(5)
+===== out
+go
+ValueError: list.remove(x): x not in list|2
+===== e046.py
+print("go")
+[1].index(5)
+===== out
+go
+ValueError: 5 is not in list|2
+===== e047.py
+print("go")
+max([])
+===== out
+go
+ValueError: max() iterable argument is empty|2
+===== e048.py
+print("go")
+def f():
+    print(z)
+    z=1
+f()
+===== out
+go
+UnboundLocalError: cannot access local variable 'z' where it is not associated with a value|3
+===== e049.py
+print("go")
+def f(n):
+    return f(n+1)
+f(0)
+===== out
+go
+RecursionError: maximum recursion depth exceeded|3
+===== e050.py
+print("go")
+pritn("a")
+===== out
+go
+NameError: name 'pritn' is not defined. Did you mean: 'print'?|2
+===== e051.py
+print("go")
+totl=1
+print(total)
+===== out
+go
+NameError: name 'total' is not defined. Did you mean: 'totl'?|3
+===== e052.py
+print("go")
+int([1])
+===== out
+go
+TypeError: int() argument must be a string, a bytes-like object or a real number, not 'list'|2
+===== e053.py
+print("go")
+"a"*"b"
+===== out
+go
+TypeError: can't multiply sequence by non-int of type 'str'|2
+===== e054.py
+print("go")
+[1]*2.0
+===== out
+go
+TypeError: can't multiply sequence by non-int of type 'float'|2
+===== e055.py
+print("go")
+"a,b".split("")
+===== out
+go
+ValueError: empty separator|2
+===== e056.py
+print("go")
+"".join([1,2])
+===== out
+go
+TypeError: sequence item 0: expected str instance, int found|2
+===== e057.py
+print("go")
+ord("ab")
+===== out
+go
+TypeError: ord() expected a character, but string of length 2 found|2
+===== e058.py
+print("go")
+range(1,2,0)
+===== out
+go
+ValueError: range() arg 3 must not be zero|2
+===== e059.py
+print("go")
+x={1:2}
+for k in x: x[k+1]=1
+===== out
+go
+RuntimeError: dictionary changed size during iteration|3
+===== e060.py
+print("go")
+"abc".index("z")
+===== out
+go
+ValueError: substring not found|2
+===== e061.py
+print("go")
+int("")
+===== out
+go
+ValueError: invalid literal for int() with base 10: ''|2
+===== e062.py
+print("go")
+round("a")
+===== out
+go
+TypeError: type str doesn't define __round__ method|2
+===== e063.py
+print("go")
+abs("a")
+===== out
+go
+TypeError: bad operand type for abs(): 'str'|2
+===== e064.py
+print("go")
+sum(["a"])
+===== out
+go
+TypeError: unsupported operand type(s) for +: 'int' and 'str'|2
+===== e065.py
+print("go")
+sum([1,"a"])
+===== out
+go
+TypeError: unsupported operand type(s) for +: 'int' and 'str'|2
+===== e066.py
+print("go")
+isinstance(1,2)
+===== out
+go
+TypeError: isinstance() arg 2 must be a type, a tuple of types, or a union|2
+===== e067.py
+print("go")
+next(iter([]))
+===== out
+go
+StopIteration: |2
+===== e068.py
+print("go")
+1 in 5
+===== out
+go
+TypeError: argument of type 'int' is not iterable|2
+===== e069.py
+print("go")
+1 in "a"
+===== out
+go
+TypeError: 'in <string>' requires string as left operand, not int|2
+===== e070.py
+print("go")
+list(5)
+===== out
+go
+TypeError: 'int' object is not iterable|2
+===== e071.py
+print("go")
+dict([1])
+===== out
+go
+TypeError: cannot convert dictionary update sequence element #0 to a sequence|2
+===== e072.py
+print("go")
+x=1
+del x
+print(x)
+===== out
+go
+NameError: name 'x' is not defined|4
+===== e073.py
+print("go")
+{}.pop("a")
+===== out
+go
+KeyError: 'a'|2
+===== e074.py
+print("go")
+{1}.remove(2)
+===== out
+go
+KeyError: 2|2
+===== e076.py
+print("go")
+f"{'a':d}"
+===== out
+go
+ValueError: Unknown format code 'd' for object of type 'str'|2
+===== e077.py
+print("go")
+"%d" % "a"
+===== out
+go
+TypeError: %d format: a real number is required, not str|2
+===== e078.py
+print("go")
+"%s %s" % 1
+===== out
+go
+TypeError: not enough arguments for format string|2
+===== e079.py
+print("go")
+chr(-1)
+===== out
+go
+ValueError: chr() arg not in range(0x110000)|2
+===== e080.py
+print("go")
+for i in range(3):
+    if i==2:
+        print(1/(i-2))
+===== out
+go
+ZeroDivisionError: division by zero|4
+===== e081.py
+print("go")
+def a():
+    return b()
+def b():
+    return 1/0
+print("s")
+a()
+===== out
+go
+s
+ZeroDivisionError: division by zero|5
+===== e082.py
+print("go")
+x=[1,2,3]
+print(x[3])
+===== out
+go
+IndexError: list index out of range|3
+===== e083.py
+print("go")
+d={}
+d["a"]+=1
+===== out
+go
+KeyError: 'a'|3
+===== e084.py
+print("go")
+x+=1
+===== out
+go
+NameError: name 'x' is not defined|2
+===== e085.py
+print("go")
+print(len(None))
+===== out
+go
+TypeError: object of type 'NoneType' has no len()|2
+===== e086.py
+print("go")
+"abc"[10]
+===== out
+go
+IndexError: string index out of range|2
+===== e087.py
+print("go")
+(1,2)[9]
+===== out
+go
+IndexError: tuple index out of range|2
+===== e088.py
+print("go")
+"abc"[0]="x"
+===== out
+go
+TypeError: 'str' object does not support item assignment|2
+===== e089.py
+print("go")
+None.foo
+===== out
+go
+AttributeError: 'NoneType' object has no attribute 'foo'|2
+===== e090.py
+print("go")
+None[0]
+===== out
+go
+TypeError: 'NoneType' object is not subscriptable|2
+===== e091.py
+print("go")
+x=None
+for a in x: pass
+===== out
+go
+TypeError: 'NoneType' object is not iterable|3
+===== e092.py
+print("go")
+def f(a,b,c): pass
+f()
+===== out
+go
+TypeError: f() missing 3 required positional arguments: 'a', 'b', and 'c'|3
+===== e093.py
+print("go")
+[1,2,3].sort(key=5)
+===== out
+go
+TypeError: 'int' object is not callable|2
+===== e094.py
+print("go")
+def f(a=1): pass
+f(1,2,3)
+===== out
+go
+TypeError: f() takes from 0 to 1 positional arguments but 3 were given|3
+===== e096.py
+print("go")
+[1].append()
+===== out
+go
+TypeError: list.append() takes exactly one argument (0 given)|2
+===== e097.py
+print("go")
+[1].append(1,2)
+===== out
+go
+TypeError: list.append() takes exactly one argument (2 given)|2
+===== e099.py
+print("go")
+int(None)
+===== out
+go
+TypeError: int() argument must be a string, a bytes-like object or a real number, not 'NoneType'|2
+===== e100.py
+print("go")
+a=[1,2]
+a[2]=5
+===== out
+go
+IndexError: list assignment index out of range|3
+===== e101.py
+print("go")
+round(1.5,"a")
+===== out
+go
+TypeError: 'str' object cannot be interpreted as an integer|2
+===== e102.py
+print("go")
+sorted(5)
+===== out
+go
+TypeError: 'int' object is not iterable|2
+===== e103.py
+print("go")
+sorted([1,"a"])
+===== out
+go
+TypeError: '<' not supported between instances of 'str' and 'int'|2
+===== e104.py
+print("go")
+math.pi
+===== out
+go
+NameError: name 'math' is not defined. Did you forget to import 'math'?|2
+===== e105.py
+print("go")
+{"a":1}.foo
+===== out
+go
+AttributeError: 'dict' object has no attribute 'foo'|2
+===== e106.py
+print("go")
+str.foo
+===== out
+go
+AttributeError: type object 'str' has no attribute 'foo'|2
+===== e107.py
+print("go")
+"x" + None
+===== out
+go
+TypeError: can only concatenate str (not "NoneType") to str|2
+===== e108.py
+print("go")
+[1]+(2,)
+===== out
+go
+TypeError: can only concatenate list (not "tuple") to list|2
+===== e109.py
+print("go")
+{1:2}+{3:4}
+===== out
+go
+TypeError: unsupported operand type(s) for +: 'dict' and 'dict'|2
+===== e110.py
+print("go")
+1<None
+===== out
+go
+TypeError: '<' not supported between instances of 'int' and 'NoneType'|2
+===== py-arrays.py
+# Plain lists: here the loop is written by hand.
+a = [2, 5, 1, 4, 3, 6]
+result = []
+for x in a:
+    result.append(x * 3 + 1)
+print(result)
+print(len(result))
+===== out
+[7, 16, 4, 13, 10, 19]
+6
+===== py-dict.py
+words = ["tea", "milk", "tea", "cake", "tea"]
+count = {}
+for w in words:
+    if w in count:
+        count[w] = count[w] + 1
+    else:
+        count[w] = 1
+print(count)
+print(count["tea"])
+print("soup" in count)
+===== out
+{'tea': 3, 'milk': 1, 'cake': 1}
+3
+False
+===== py-errors.py
+# One name is misspelled. Run it, read the last line, repair it.
+price = 12
+count = 3
+total = price * count
+print("The total is")
+print(totl)
+===== out
+The total is
+NameError: name 'totl' is not defined. Did you mean: 'total'?|6
+===== py-first.py
+# Change a line and run it again.
+print("Hello")
+print(7)
+print(7 + 1)
+print("7 + 1")
+print("Goodbye")
+===== out
+Hello
+7
+8
+7 + 1
+Goodbye
+===== py-for.py
+for t in [12, 18, 25]:
+    print(t)
+
+total = 0
+for i in range(5):
+    total = total + i
+    print(total)
+print("Done")
+===== out
+12
+18
+25
+0
+1
+3
+6
+10
+Done
+===== py-function.py
+def double(x):
+    return x * 2
+
+a = double(5)
+print(a)
+print(double(a) + 1)
+
+def greet(name):
+    return "Hello " + name
+
+print(greet("Ada"))
+===== out
+10
+21
+Hello Ada
+===== py-if.py
+t = 18
+
+if t > 25:
+    print("hot")
+elif t > 10:
+    print("mild")
+else:
+    print("cold")
+
+print(t == 18)
+===== out
+mild
+True
+===== py-list.py
+temps = [12, 18, 25, 9]
+print(temps[0])
+print(temps[2])
+print(temps[-1])
+print(len(temps))
+
+temps.append(21)
+print(temps)
+print(len(temps))
+===== out
+12
+25
+9
+4
+[12, 18, 25, 9, 21]
+5
+===== py-program.py
+limit = 3
+animals = [[3, "cat"], [4, "cat"], [5, "cat"], [7, "cat"],
+           [6, "dog"], [9, "dog"], [14, "dog"], [20, "dog"]]
+
+def guess(weight):
+    if weight > limit:
+        return "dog"
+    return "cat"
+
+right = 0
+for a in animals:
+    if guess(a[0]) == a[1]:
+        right = right + 1
+print(right)
+===== out
+5
+===== py-table.py
+rows = [
+    {"city": "Oslo", "temp": 4},
+    {"city": "Rome", "temp": 18},
+    {"city": "Cairo", "temp": 27},
+    {"city": "Lima", "temp": 21},
+]
+total = 0
+kept = 0
+for r in rows:
+    if r["temp"] > 15:
+        print(r["city"])
+        total = total + r["temp"]
+        kept = kept + 1
+print(total / kept)
+===== out
+Rome
+Cairo
+Lima
+22.0
+===== py-text.py
+text = "  Tea, Milk, Tea  "
+text = text.strip()
+text = text.lower()
+text = text.replace(",", "")
+print(text)
+words = text.split()
+print(words)
+print(len(words))
+print("-".join(words))
+===== out
+tea milk tea
+['tea', 'milk', 'tea']
+3
+tea-milk-tea
+===== py-types.py
+a = 3
+b = 4
+print(a + b)
+
+a = "3"
+b = "4"
+print(a + b)
+print(int(a) + int(b))
+print(float("3.5") + 1)
+print("I am " + str(12))
+===== out
+7
+34
+7
+4.5
+I am 12
+===== py-variable.py
+x = 3
+print(x)
+x = x + 1
+print(x)
+x = x + 1
+print(x)
+y = x * 10
+print(y)
+===== out
+3
+4
+5
+50
+===== py-while.py
+x = 1
+rounds = 0
+while x < 20:
+    x = x * 2
+    rounds = rounds + 1
+    print(x)
+print("Rounds:")
+print(rounds)
+===== out
+2
+4
+8
+16
+32
+Rounds:
+5
+===== s000.py
+print("a"
+===== out
+SyntaxError: '(' was never closed|1
+===== s001.py
+print("a)
+===== out
+SyntaxError: unterminated string literal (detected at line 1)|1
+===== s002.py
+if x
+    print(1)
+===== out
+SyntaxError: expected ':'|1
+===== s003.py
+if True:
+print(1)
+===== out
+IndentationError: expected an indented block after 'if' statement on line 1|2
+===== s004.py
+x = = 2
+===== out
+SyntaxError: invalid syntax|1
+===== s005.py
+for i in range(3)
+    print(i)
+===== out
+SyntaxError: expected ':'|1
+===== s006.py
+  x=1
+===== out
+IndentationError: unexpected indent|1
+===== s007.py
+if True:
+    x=1
+  y=2
+===== out
+IndentationError: unindent does not match any outer indentation level|3
+===== s009.py
+print "hi"
+===== out
+SyntaxError: Missing parentheses in call to 'print'. Did you mean print(...)?|1
+===== s011.py
+else:
+    pass
+===== out
+SyntaxError: invalid syntax|1
+===== s013.py
+5=x
+===== out
+SyntaxError: cannot assign to literal here. Maybe you meant '==' instead of '='?|1
+===== s014.py
+f()=1
+===== out
+SyntaxError: cannot assign to function call here. Maybe you meant '==' instead of '='?|1
+===== s015.py
+x=[1,2
+===== out
+SyntaxError: '[' was never closed|1
+===== s016.py
+x=1)
+===== out
+SyntaxError: unmatched ')'|1
+===== s017.py
+x=(1]
+===== out
+SyntaxError: closing parenthesis ']' does not match opening parenthesis '('|1
+===== s018.py
+while True print(1)
+===== out
+SyntaxError: invalid syntax|1
+===== s019.py
+return 5
+===== out
+SyntaxError: 'return' outside function|1
+===== s020.py
+break
+===== out
+SyntaxError: 'break' outside loop|1
+===== s022.py
+"abc
+===== out
+SyntaxError: unterminated string literal (detected at line 1)|1
+===== s023.py
+def f()
+    pass
+===== out
+SyntaxError: expected ':'|1
+===== s024.py
+x = 1 +
+===== out
+SyntaxError: invalid syntax|1
+===== s025.py
+1x=2
+===== out
+SyntaxError: invalid decimal literal|1
+===== s026.py
+x=01
+===== out
+SyntaxError: leading zeros in decimal integer literals are not permitted; use an 0o prefix for octal integers|1
+===== s027.py
+print("a" "b" 5)
+===== out
+SyntaxError: invalid syntax. Perhaps you forgot a comma?|1
+===== s029.py
+for in x: pass
+===== out
+SyntaxError: invalid syntax|1
+===== s030.py
+import
+===== out
+SyntaxError: invalid syntax|1
+===== s031.py
+x="a
+b"
+===== out
+SyntaxError: unterminated string literal (detected at line 1)|1
+===== s032.py
+if True:
+    pass
+   x=1
+===== out
+IndentationError: unindent does not match any outer indentation level|3
+===== s033.py
+def f(a,a): pass
+===== out
+SyntaxError: duplicate argument 'a' in function definition|1
+===== s034.py
+def f(a=1,b): pass
+===== out
+SyntaxError: parameter without a default follows parameter with a default|1
+===== s035.py
+f(a=1,2)
+===== out
+SyntaxError: positional argument follows keyword argument|1
+===== s036.py
+x = {1:2
+===== out
+SyntaxError: '{' was never closed|1
+===== s038.py
+try:
+    x=1
+print(1)
+===== out
+SyntaxError: expected 'except' or 'finally' block|3
+===== s040.py
+print(1
+===== out
+SyntaxError: '(' was never closed|1
+===== s042.py
+continue
+===== out
+SyntaxError: 'continue' not properly in loop|1

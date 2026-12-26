@@ -1298,9 +1298,9 @@ impl Train {
                     }
                     let acc = rec.metric("accuracy").map(|a| format!(" · {:.1}%", a * 100.0)).unwrap_or_default();
                     let val_s = rec.metric("val_loss").map(|v| format!("val {v:.4}")).unwrap_or_else(|| "—".into());
-                    let st_s = format!("{} steps", rec.metric("steps").unwrap_or(0.0) as i64);
+                    let st_s = trf("{} steps", &[&(rec.metric("steps").unwrap_or(0.0) as i64)]);
                     ui.label(ui.at(row, 42.0, (row.w - 52.0).max(40.0), row.y + 8.0, 18.0), &rec.title, 12.0, Font::Bold, t.ink);
-                    ui.label(ui.at(row, 42.0, (row.w - 52.0).max(40.0), row.y + 29.0, 16.0), &format!("{} · {val_s}{acc} · {st_s}", rec.when), 10.5, Font::Mono, t.muted);
+                    ui.label(ui.at(row, 42.0, (row.w - 52.0).max(40.0), row.y + 29.0, 16.0), &format!("{val_s}{acc} · {st_s} · {}", rec.when), 10.5, Font::Mono, t.muted);
                 }
             }
             runs.len() as f32 * rh + 4.0

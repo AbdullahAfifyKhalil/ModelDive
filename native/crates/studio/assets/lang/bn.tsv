@@ -9463,7 +9463,7 @@ This layer reported no channel data.	এই স্তর কোনো চ্য�
 25 languages · RTL	২৫টি ভাষা · RTL
 3-D & Spatial	3-D ও স্পেশিয়াল
 36 formats · 2,029 archs	৩৬টি ফরম্যাট · ২,০২৯টি আর্কিটেকচার
-92 live views	৯২টি লাইভ ভিউ
+95 live views	৯৫টি লাইভ ভিউ
 A native, zero-dependency studio for inspecting, running, visualising and training AI models locally or directly from Hugging Face — across 36 formats and 2,029 architectures.	স্থানীয়ভাবে বা সরাসরি Hugging Face থেকে ৩৬টি ফরম্যাট ও ২,০২৯টি আর্কিটেকচার জুড়ে AI মডেল পরিদর্শন, পরিচালনা, ভিজ্যুয়ালাইজ এবং প্রশিক্ষণের জন্য একটি নেটিভ, জিরো-ডিপেন্ডেন্সি স্টুডিও।
 Algorithms & Science	অ্যালগরিদম ও বিজ্ঞান
 AlphaFold 3-D viewer	AlphaFold 3-D ভিউয়ার
@@ -9793,8 +9793,8 @@ Score the fine-tuned adapter against your base model on held-out prompts.	হে
 Scrub to that layer and inspect which tokens the heads are actually attending to.	সেই লেয়ারে যান এবং দেখুন হেডগুলো আসলে কোন টোকেনগুলোতে মনোযোগ দিচ্ছে।
 Search all views, workflows, and actions (⌘K)	সব ভিউ, ওয়ার্কফ্লো ও অ্যাকশন খুঁজুন (⌘K)
 Self-contained report with charts, prompt, layer/head, runs & notes	চার্ট, প্রম্পট, লেয়ার/হেড, রান ও নোটসহ স্বয়ংসম্পূর্ণ রিপোর্ট
-Show all 92 pro tools →	সব ৯২টি প্রো টুল দেখুন →
-Show all 92 pro views in the sidebar	সাইডবারে সব ৯২টি প্রো ভিউ দেখান
+Show all 95 pro tools →	সব ৯৫টি প্রো টুল দেখুন →
+Show all 95 pro views in the sidebar	সাইডবারে সব ৯৫টি প্রো ভিউ দেখান
 Shrink a model for my computer	আমার কম্পিউটারের জন্য মডেল ছোট করুন
 Simple	সহজ
 Software updates	সফটওয়্যার আপডেট
@@ -9968,7 +9968,7 @@ votes	ভোট
 25 Languages	25 ভাষা
 3-D & VR	3-D ও VR
 36 Formats	36 ফরম্যাট
-92 Views	92 ভিউ
+95 Views	95 ভিউ
 Activation patching needs non-empty prompts.	অ্যাক্টিভেশন প্যাচিংয়ের জন্য অ-খালি প্রম্পট প্রয়োজন।
 Active RAM: {} MB	সক্রিয় RAM: {} MB
 Algorithms (1,041)	অ্যালগরিদম (1,041)
@@ -10068,7 +10068,7 @@ A blueprint of how data flows from input tokens through layers to the final next
 A model's identity card: how many parameters (weights) and stacked layers make up its brain.	মডেলের পরিচয়পত্র: কতগুলো প্যারামিটার (ওয়েট) ও স্তর মিলে এর মস্তিষ্ক তৈরি করেছে।
 AI reads numbers, not letters. Every coloured piece below is one token ID fed into the network.	AI অক্ষর নয়, সংখ্যা পড়ে। নিচের প্রতিটি রঙিন অংশ নেটওয়ার্কে পাঠানো একটি টোকেন ID।
 Active workspace modules	সক্রিয় ওয়ার্কস্পেস মডিউল
-All 92 views, full controls, and telemetry in the top and status bars.	সব ৯২টি ভিউ, সম্পূর্ণ নিয়ন্ত্রণ এবং শীর্ষ ও স্ট্যাটাস বারে টেলিমেট্রি।
+All 95 views, full controls, and telemetry in the top and status bars.	সব ৯৫টি ভিউ, সম্পূর্ণ নিয়ন্ত্রণ এবং শীর্ষ ও স্ট্যাটাস বারে টেলিমেট্রি।
 AlphaFold 3-D Proteins, Genomics, Datasets, Datasets 3-D & Recordings	AlphaFold 3-D প্রোটিন, জিনোমিক্স, ডেটাসেট, ডেটাসেট 3-D ও রেকর্ডিং
 Attention & Inside Layers	অ্যাটেনশন ও অভ্যন্তরীণ স্তর
 Back to Overview	সংক্ষিপ্তসারে ফিরুন
@@ -10210,7 +10210,7 @@ Show a calm plain-English explanation strip at the top of key views in Simple mo
 Show machine learning & AI algorithms	মেশিন লার্নিং ও AI অ্যালগরিদম দেখান
 Show plain-English beginner guides inside views	ভিউয়ের ভেতরে সহজ ভাষায় নতুনদের নির্দেশিকা দেখান
 Shrink, fine-tune & build	ছোট করুন, ফাইন-টিউন ও তৈরি করুন
-Simple keeps everyday tools calm and focused; Advanced unlocks all 92 pro views and controls.	সহজ মোড দৈনন্দিন টুল শান্ত রাখে; উন্নত সব ৯২টি প্রো ভিউ ও নিয়ন্ত্রণ খুলে দেয়।
+Simple keeps everyday tools calm and focused; Advanced unlocks all 95 pro views and controls.	সহজ মোড দৈনন্দিন টুল শান্ত রাখে; উন্নত সব ৯৫টি প্রো ভিউ ও নিয়ন্ত্রণ খুলে দেয়।
 Skip for now	আপাতত এড়িয়ে যান
 Skip setup	সেটআপ এড়িয়ে যান
 Skip this version	এই সংস্করণটি এড়িয়ে যান
@@ -10226,7 +10226,7 @@ Steady	স্বাভাবিক
 Step through neural network equations at Beginner level with plain explanations.	সহজ ব্যাখ্যাসহ শিক্ষানবিশ পর্যায়ে নিউরাল নেটওয়ার্কের সমীকরণ ধাপে ধাপে দেখুন।
 Stream remote models straight from the Hugging Face Hub	সরাসরি Hugging Face Hub থেকে রিমোট মডেল স্ট্রিম করুন
 Style & pace	স্টাইল ও গতি
-Switch the whole app between Simple (calm, essential tools) and Advanced (all 92 pro views & controls)	পুরো অ্যাপকে সহজ (শান্ত, মূল টুল) এবং উন্নত (সব ৯২টি প্রো ভিউ ও নিয়ন্ত্রণ)-এর মধ্যে পরিবর্তন করুন
+Switch the whole app between Simple (calm, essential tools) and Advanced (all 95 pro views & controls)	পুরো অ্যাপকে সহজ (শান্ত, মূল টুল) এবং উন্নত (সব ৯৫টি প্রো ভিউ ও নিয়ন্ত্রণ)-এর মধ্যে পরিবর্তন করুন
 Switch to Advanced layout	উন্নত লেআউটে যান
 Switch to Simple layout	সহজ লেআউটে যান
 Taking a course or self-studying — interactive visuals & intuition	কোর্স করছেন বা নিজে শিখছেন — ইন্টারঅ্যাক্টিভ ভিজ্যুয়াল ও সহজ অনুধাবন
@@ -10278,7 +10278,7 @@ Nice! Press ⌘K anytime to jump even faster	দারুণ! আরও দ্�
 Open a model — or try the demo	একটি মডেল খুলুন — অথবা ডেমো চেষ্টা করুন
 Personalise ModelDive anytime	যেকোনো সময় ModelDive সাজিয়ে নিন
 Sidebar	সাইডবার
-Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 92 pro views.	Simple দৈনন্দিন টুলগুলো শান্ত ও পরিষ্কার রাখে। সব ৯২টি প্রো ভিউ চাইলে যেকোনো সময় Advanced-এ যান।
+Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 95 pro views.	Simple দৈনন্দিন টুলগুলো শান্ত ও পরিষ্কার রাখে। সব ৯৫টি প্রো ভিউ চাইলে যেকোনো সময় Advanced-এ যান।
 Simple or Advanced, anytime	যেকোনো সময় Simple বা Advanced
 Stuck on a chart or term? Open Ask AI anytime — it sees your active view and explains it clearly.	কোনো চার্ট বা শব্দ বুঝতে সমস্যা? যেকোনো সময় Ask AI খুলুন — এটি আপনার বর্তমান ভিউ দেখে স্পষ্টভাবে ব্যাখ্যা করে।
 Switched live! Watch the sidebar update	লাইভ পরিবর্তিত হয়েছে! সাইডবার আপডেট দেখুন

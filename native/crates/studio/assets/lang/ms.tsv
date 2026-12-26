@@ -9463,7 +9463,7 @@ This layer reported no channel data.	Lapisan ini tidak melaporkan sebarang data 
 25 languages · RTL	25 bahasa · RTL
 3-D & Spatial	3-D & Ruang
 36 formats · 2,029 archs	36 format · 2,029 seni bina
-92 live views	92 paparan langsung
+95 live views	95 paparan langsung
 A native, zero-dependency studio for inspecting, running, visualising and training AI models locally or directly from Hugging Face — across 36 formats and 2,029 architectures.	Studio asli tanpa kebergantungan pihak ketiga untuk memeriksa, menjalankan, memvisualisasi dan melatih model AI secara setempat atau terus dari Hugging Face — merangkumi 36 format dan 2,029 seni bina.
 Algorithms & Science	Algoritma & Sains
 AlphaFold 3-D viewer	Pemapar 3-D AlphaFold
@@ -9793,8 +9793,8 @@ Score the fine-tuned adapter against your base model on held-out prompts.	Nilaik
 Scrub to that layer and inspect which tokens the heads are actually attending to.	Beralih ke lapisan itu dan lihat token mana yang benar-benar diberi perhatian oleh kepala.
 Search all views, workflows, and actions (⌘K)	Cari semua paparan, aliran kerja dan tindakan (⌘K)
 Self-contained report with charts, prompt, layer/head, runs & notes	Laporan serba lengkap dengan carta, gesaan, lapisan/kepala, larian & nota
-Show all 92 pro tools →	Tunjuk semua 92 alat pro →
-Show all 92 pro views in the sidebar	Tunjukkan semua 92 paparan pro dalam bar sisi
+Show all 95 pro tools →	Tunjuk semua 95 alat pro →
+Show all 95 pro views in the sidebar	Tunjukkan semua 95 paparan pro dalam bar sisi
 Shrink a model for my computer	Kecilkan model untuk komputer saya
 Simple	Ringkas
 Software updates	Kemas kini perisian
@@ -9968,7 +9968,7 @@ votes	undi
 25 Languages	25 bahasa
 3-D & VR	3-D & VR
 36 Formats	36 format
-92 Views	92 paparan
+95 Views	95 paparan
 Activation patching needs non-empty prompts.	Penampalan pengaktifan memerlukan prom yang tidak kosong.
 Active RAM: {} MB	RAM aktif: {} MB
 Algorithms (1,041)	Algoritma (1,041)
@@ -10068,7 +10068,7 @@ A blueprint of how data flows from input tokens through layers to the final next
 A model's identity card: how many parameters (weights) and stacked layers make up its brain.	Kad pengenalan model: berapa banyak parameter (pemberat) dan lapisan bertindih membentuk otaknya.
 AI reads numbers, not letters. Every coloured piece below is one token ID fed into the network.	AI membaca nombor, bukan huruf. Setiap potongan berwarna di bawah ialah satu ID token untuk rangkaian.
 Active workspace modules	Modul ruang kerja aktif
-All 92 views, full controls, and telemetry in the top and status bars.	Kesemua 92 paparan, kawalan penuh, dan telemetri pada bar atas dan bar status.
+All 95 views, full controls, and telemetry in the top and status bars.	Kesemua 95 paparan, kawalan penuh, dan telemetri pada bar atas dan bar status.
 AlphaFold 3-D Proteins, Genomics, Datasets, Datasets 3-D & Recordings	Protein 3D AlphaFold, Genomik, Set Data, Set Data 3D & Rakaman
 Attention & Inside Layers	Perhatian & Lapisan Dalaman
 Back to Overview	Kembali ke Ringkasan
@@ -10210,7 +10210,7 @@ Show a calm plain-English explanation strip at the top of key views in Simple mo
 Show machine learning & AI algorithms	Papar algoritma pembelajaran mesin & AI
 Show plain-English beginner guides inside views	Papar panduan pemula yang mudah di dalam paparan
 Shrink, fine-tune & build	Kecilkan, tala halus & bina
-Simple keeps everyday tools calm and focused; Advanced unlocks all 92 pro views and controls.	Mudah memastikan alat harian tenang; Lanjutan membuka kesemua 92 paparan dan kawalan pro.
+Simple keeps everyday tools calm and focused; Advanced unlocks all 95 pro views and controls.	Mudah memastikan alat harian tenang; Lanjutan membuka kesemua 95 paparan dan kawalan pro.
 Skip for now	Langkau buat masa ini
 Skip setup	Langkau persediaan
 Skip this version	Langkau versi ini
@@ -10226,7 +10226,7 @@ Steady	Stabil
 Step through neural network equations at Beginner level with plain explanations.	Ikuti persamaan rangkaian neural pada tahap Pemula dengan penerangan mudah.
 Stream remote models straight from the Hugging Face Hub	Strim model jauh terus dari Hugging Face Hub
 Style & pace	Gaya & rentak
-Switch the whole app between Simple (calm, essential tools) and Advanced (all 92 pro views & controls)	Tukar keseluruhan aplikasi antara Mudah (tenang, alat penting) dan Lanjutan (semua 92 paparan pro)
+Switch the whole app between Simple (calm, essential tools) and Advanced (all 95 pro views & controls)	Tukar keseluruhan aplikasi antara Mudah (tenang, alat penting) dan Lanjutan (semua 95 paparan pro)
 Switch to Advanced layout	Tukar ke susun atur Lanjutan
 Switch to Simple layout	Tukar ke susun atur Mudah
 Taking a course or self-studying — interactive visuals & intuition	Mengikuti kursus atau belajar sendiri — visual interaktif & intuisi
@@ -10278,7 +10278,7 @@ Nice! Press ⌘K anytime to jump even faster	Hebat! Tekan ⌘K bila-bila masa un
 Open a model — or try the demo	Buka model — atau cuba demo
 Personalise ModelDive anytime	Peribadikan ModelDive bila-bila masa
 Sidebar	Bar sisi
-Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 92 pro views.	Ringkas mengekalkan alatan harian tenang dan jelas. Tukar ke Lanjutan bila-bila masa untuk semua 92 paparan pro.
+Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 95 pro views.	Ringkas mengekalkan alatan harian tenang dan jelas. Tukar ke Lanjutan bila-bila masa untuk semua 95 paparan pro.
 Simple or Advanced, anytime	Ringkas atau Lanjutan, bila-bila masa
 Stuck on a chart or term? Open Ask AI anytime — it sees your active view and explains it clearly.	Keliru dengan carta atau istilah? Buka Ask AI bila-bila masa — ia melihat paparan aktif anda dan menerangkannya.
 Switched live! Watch the sidebar update	Ditukar secara langsung! Lihat bar sisi dikemas kini

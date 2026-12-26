@@ -672,6 +672,61 @@ pub fn edit_with_visual(
     (submit, copy)
 }
 
+/// What the keys do in a code editor on top of plain editing. `before` and `was` are the text
+/// and the caret before the frame; `value` has the ordinary edit already.
+pub fn code_keys(input: &Input, before: &str, was: usize, value: &mut String, caret: &mut usize, anchor: &mut Option<usize>) {
+    let c: Vec<char> = value.chars().collect();
+    let line_at = |c: &[char], at: usize| c[..at.min(c.len())].iter().rposition(|x| *x == '\n').map_or(0, |i| i + 1);
+    let put = |value: &mut String, c: Vec<char>| *value = c.into_iter().collect();
+    if input.key(Key::Enter) && value.len() > before.len().saturating_sub(selection(was, *anchor).map_or(0, |s| s.1 - s.0)) && *caret > 0 && c.get(*caret - 1) == Some(&'\n') {
+        // As far in as the line before, and one step more after a colon.
+        let from = line_at(&c, *caret - 1);
+        let above = &c[from..*caret - 1];
+        let mut n = above.iter().take_while(|x| **x == ' ').count();
+        if above.iter().rev().find(|x| !x.is_whitespace()) == Some(&':') {
+            n += 4;
+        }
+        let mut c = c;
+        c.splice(*caret..*caret, std::iter::repeat_n(' ', n));
+        *caret += n;
+        put(value, c);
+    } else if input.key(Key::Tab) && !input.shift {
+        let mut c = c;
+        match selection(*caret, *anchor).filter(|(a, b)| c[*a..(*b).min(c.len())].contains(&'\n')) {
+            Some((a, b)) => {
+                // Every line of the choice moves one step in.
+                let mut at = line_at(&c, a);
+                let first = at;
+                let mut b = b;
+                while at < b {
+                    c.splice(at..at, [' '; 4]);
+                    b += 4;
+                    at = c[at..].iter().position(|x| *x == '\n').map_or(c.len(), |i| at + i + 1);
+                }
+                *anchor = Some(first);
+                *caret = b;
+            }
+            None => {
+                let n = 4 - (*caret - line_at(&c, *caret)) % 4;
+                c.splice(*caret..*caret, std::iter::repeat_n(' ', n));
+                *caret += n;
+                *anchor = None;
+            }
+        }
+        put(value, c);
+    } else if input.key(Key::Backspace) && *caret + 1 == was && before.chars().nth(*caret) == Some(' ') {
+        // Inside the indentation a step goes at once.
+        let from = line_at(&c, *caret);
+        if c[from..*caret].iter().all(|x| *x == ' ') {
+            let gone = (*caret - from) % 4;
+            let mut c = c;
+            c.drain(*caret - gone..*caret);
+            *caret -= gone;
+            put(value, c);
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -765,5 +820,23 @@ mod tests {
         let xs2 = caret_xs(&mut t, "e\u{0301}x", 16.0, Font::Regular, 2.0, false);
         assert_eq!(xs2.len(), 4);
         assert!(xs2[1] <= xs2[2] + 0.5 && xs2[2] < xs2[3], "unexpected combining mark xs: {xs2:?}");
+    }
+
+    #[test]
+    fn code_keeps_its_indentation() {
+        let press = |k: Key, text: &str, at: usize, sel: Option<usize>| {
+            let input = Input { keys: vec![k], ..Input::default() };
+            let (mut v, mut caret, mut anchor) = (text.to_string(), at, sel);
+            edit_mode(&mut v, &mut caret, &mut anchor, &input, true, false, false, true);
+            code_keys(&input, text, at, &mut v, &mut caret, &mut anchor);
+            (v, caret)
+        };
+        assert_eq!(press(Key::Enter, "if x:", 5, None), ("if x:\n    ".into(), 10));
+        assert_eq!(press(Key::Enter, "    a", 5, None), ("    a\n    ".into(), 10));
+        assert_eq!(press(Key::Enter, "ab", 1, None), ("a\nb".into(), 2));
+        assert_eq!(press(Key::Tab, "ab", 2, None), ("ab  ".into(), 4));
+        assert_eq!(press(Key::Tab, "a\nb\nc", 3, Some(0)), ("    a\n    b\nc".into(), 11));
+        assert_eq!(press(Key::Backspace, "        a", 8, None), ("    a".into(), 4));
+        assert_eq!(press(Key::Backspace, "a  ", 3, None), ("a ".into(), 2));
     }
 }

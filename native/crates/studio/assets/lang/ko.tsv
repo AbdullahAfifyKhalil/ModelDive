@@ -9463,7 +9463,7 @@ This layer reported no channel data.	이 레이어에서 채널 데이터가 보
 25 languages · RTL	25개 언어 · RTL
 3-D & Spatial	3-D 및 공간
 36 formats · 2,029 archs	36개 형식 · 2,029개 아키텍처
-92 live views	92개 라이브 뷰
+95 live views	95개 라이브 뷰
 A native, zero-dependency studio for inspecting, running, visualising and training AI models locally or directly from Hugging Face — across 36 formats and 2,029 architectures.	외부 의존성 없는 네이티브 스튜디오로, 36개 형식과 2,029개 아키텍처의 AI 모델을 로컬 또는 Hugging Face에서 직접 검사·실행·시각화·학습합니다.
 Algorithms & Science	알고리즘 및 과학
 AlphaFold 3-D viewer	AlphaFold 3-D 뷰어
@@ -9793,8 +9793,8 @@ Score the fine-tuned adapter against your base model on held-out prompts.	테스
 Scrub to that layer and inspect which tokens the heads are actually attending to.	해당 레이어로 이동해 각 헤드가 실제로 어떤 토큰에 주목하는지 확인하세요.
 Search all views, workflows, and actions (⌘K)	모든 뷰, 워크플로 및 작업 검색 (⌘K)
 Self-contained report with charts, prompt, layer/head, runs & notes	차트, 프롬프트, 레이어/헤드, 실행 기록 및 메모가 포함된 단독 보고서
-Show all 92 pro tools →	92개 전문가 도구 모두 보기 →
-Show all 92 pro views in the sidebar	사이드바에 92개 전문가 뷰 모두 표시
+Show all 95 pro tools →	95개 전문가 도구 모두 보기 →
+Show all 95 pro views in the sidebar	사이드바에 95개 전문가 뷰 모두 표시
 Shrink a model for my computer	내 컴퓨터에 맞게 모델 축소
 Simple	간편
 Software updates	소프트웨어 업데이트
@@ -9968,7 +9968,7 @@ votes	투표
 25 Languages	25개 언어
 3-D & VR	3-D 및 VR
 36 Formats	36개 포맷
-92 Views	92개 뷰
+95 Views	95개 뷰
 Activation patching needs non-empty prompts.	활성화 패칭에는 비어 있지 않은 프롬프트가 필요합니다.
 Active RAM: {} MB	활성 RAM: {} MB
 Algorithms (1,041)	알고리즘 (1,041)
@@ -10068,7 +10068,7 @@ A blueprint of how data flows from input tokens through layers to the final next
 A model's identity card: how many parameters (weights) and stacked layers make up its brain.	모델의 신분증: 몇 개의 파라미터(가중치)와 쌓인 층이 뇌를 이루는지 보여줍니다.
 AI reads numbers, not letters. Every coloured piece below is one token ID fed into the network.	AI는 글자가 아니라 숫자를 읽습니다. 아래 색깔 조각 하나하나가 네트워크에 들어가는 토큰 ID입니다.
 Active workspace modules	활성 작업 공간 모듈
-All 92 views, full controls, and telemetry in the top and status bars.	92개 전체 뷰, 모든 전문가 제어판 및 상단·상태 표시줄 텔레메트리를 표시합니다.
+All 95 views, full controls, and telemetry in the top and status bars.	95개 전체 뷰, 모든 전문가 제어판 및 상단·상태 표시줄 텔레메트리를 표시합니다.
 AlphaFold 3-D Proteins, Genomics, Datasets, Datasets 3-D & Recordings	AlphaFold 3D 단백질, 유전체학, 데이터셋, 3D 데이터셋 및 녹화
 Attention & Inside Layers	어텐션과 내부 층
 Back to Overview	개요로 돌아가기
@@ -10210,7 +10210,7 @@ Show a calm plain-English explanation strip at the top of key views in Simple mo
 Show machine learning & AI algorithms	머신러닝 및 AI 알고리즘 보기
 Show plain-English beginner guides inside views	화면 안에 쉬운 초보자 가이드 표시
 Shrink, fine-tune & build	경량화, 파인튜닝 및 구축
-Simple keeps everyday tools calm and focused; Advanced unlocks all 92 pro views and controls.	간편은 핵심 도구를 깔끔하게 유지하고, 고급은 92개 전체 전문가 뷰와 설정을 엽니다.
+Simple keeps everyday tools calm and focused; Advanced unlocks all 95 pro views and controls.	간편은 핵심 도구를 깔끔하게 유지하고, 고급은 95개 전체 전문가 뷰와 설정을 엽니다.
 Skip for now	지금은 건너뛰기
 Skip setup	설정 건너뛰기
 Skip this version	이 버전 건너뛰기
@@ -10226,7 +10226,7 @@ Steady	보통
 Step through neural network equations at Beginner level with plain explanations.	쉬운 설명과 함께 초보자 수준으로 신경망 수식을 단계별로 살펴봅니다.
 Stream remote models straight from the Hugging Face Hub	Hugging Face Hub에서 원격 모델을 바로 스트리밍
 Style & pace	스타일 및 속도
-Switch the whole app between Simple (calm, essential tools) and Advanced (all 92 pro views & controls)	앱 전체를 간편(차분한 핵심 도구)과 고급(92개 전체 전문가 뷰 및 제어) 사이에서 전환
+Switch the whole app between Simple (calm, essential tools) and Advanced (all 95 pro views & controls)	앱 전체를 간편(차분한 핵심 도구)과 고급(95개 전체 전문가 뷰 및 제어) 사이에서 전환
 Switch to Advanced layout	고급 레이아웃으로 전환
 Switch to Simple layout	간편 레이아웃으로 전환
 Taking a course or self-studying — interactive visuals & intuition	수업 수강 또는 독학 중 — 인터랙티브 시각화와 직관
@@ -10278,7 +10278,7 @@ Nice! Press ⌘K anytime to jump even faster	좋아요! 언제든 ⌘K로 더 �
 Open a model — or try the demo	모델 열기 — 또는 데모 체험
 Personalise ModelDive anytime	언제든 ModelDive 맞춤 설정
 Sidebar	사이드바
-Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 92 pro views.	간편 모드는 핵심 도구를 깔끔하게 유지합니다. 92개 전체 전문 화면이 필요하면 언제든 고급으로 전환하세요.
+Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 95 pro views.	간편 모드는 핵심 도구를 깔끔하게 유지합니다. 95개 전체 전문 화면이 필요하면 언제든 고급으로 전환하세요.
 Simple or Advanced, anytime	언제든 간편 또는 고급 모드
 Stuck on a chart or term? Open Ask AI anytime — it sees your active view and explains it clearly.	차트나 용어가 헷갈릴 때 Ask AI를 여세요 — 현재 화면을 보고 쉽게 설명해 줍니다.
 Switched live! Watch the sidebar update	실시간 전환 완료! 사이드바가 바뀌는 걸 확인하세요

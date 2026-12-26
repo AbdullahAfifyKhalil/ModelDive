@@ -155,7 +155,7 @@ pub fn for_view(name: &str) -> Icon {
         "Design" | "Canvas" => Icon::Nodes,
         "Upstream" => Icon::Cloud,
         "Recordings" => Icon::Record,
-        "Script console" => Icon::Terminal,
+        "Script console" | "Code lab" => Icon::Terminal,
         "Plugins" => Icon::Plugin,
         "Annotations" => Icon::Note,
         "Algorithms" => Icon::Code,

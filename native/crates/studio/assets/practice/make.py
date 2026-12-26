@@ -1,4 +1,4 @@
-"""Writes the practice data (flowers.csv, messy.csv, predictions.csv, stories.txt). Fixed seeds: same files every time.
+"""Writes the practice data (flowers.csv, messy.csv, predictions.csv, sales.csv, stories.txt). Fixed seeds: same files every time.
 
 chat.jsonl and eval.jsonl are written by hand in chat.txt and eval.txt and only packed here.
 Run: python3 make.py
@@ -69,6 +69,23 @@ def predictions():
         group = "short stem" if float(r[2]) < 30 else "tall stem" if float(r[2]) > 42 else "middle stem"
         out.append(f"{r[4]}," + ",".join(f"{x / sum(e):.6f}" for x in e) + f",{group}")
     return out
+
+
+SALES = "weekday,warm,offer,yesterday,last_week,sales"
+
+
+def sales():
+    """A bakery's day: kilos of bread sold. Weekends are strong, a warm day and an offer help, and
+    a slow wave runs through the year. Each row knows only what was known the evening before."""
+    r = random.Random(12)
+    week = [0.0, -6.0, -3.0, 2.0, 11.0, 30.0, 17.0]
+    days = []
+    for d in range(607):
+        warm = 14 + 9 * math.sin(2 * math.pi * (d - 80) / 365) + r.gauss(0, 3)
+        offer = 1 if r.random() < 0.16 else 0
+        kilos = 80 + week[d % 7] + 0.9 * (warm - 14) + 16 * offer + 5 * math.sin(2 * math.pi * d / 90) + r.gauss(0, 3.2)
+        days.append((d % 7 + 1, warm, offer, kilos))
+    return [f"{w},{t:.1f},{o},{days[i + 6][3]:.1f},{days[i][3]:.1f},{k:.1f}" for i, (w, t, o, k) in enumerate(days[7:])]
 
 
 def stories(target=150_000):
@@ -188,6 +205,7 @@ def write(name, text):
 write("flowers.csv", "\n".join([HEAD, *(",".join(x) for x in flowers())]) + "\n")
 write("messy.csv", "\n".join([HEAD, *(",".join(x) for x in messy())]) + "\n")
 write("predictions.csv", "\n".join(predictions()) + "\n")
+write("sales.csv", "\n".join([SALES, *sales()]) + "\n")
 write("stories.txt", stories())
 write("chat.jsonl", "\n".join(chat()) + "\n")
 write("eval.jsonl", "\n".join(evals()) + "\n")

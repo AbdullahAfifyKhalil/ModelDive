@@ -28,6 +28,8 @@ pub const SERVED: &str = "served";
 pub const DATASET_OPENED: &str = "dataset_opened";
 /// A cleaned or prepared dataset was written: `from`, `path`, `rows`.
 pub const DATASET_CLEANED: &str = "dataset_cleaned";
+/// An exercise of the Code lab was solved: `id`.
+pub const CODE_SOLVED: &str = "code_solved";
 
 /// Past this size the oldest events go.
 const CAP_BYTES: u64 = 512 * 1024;

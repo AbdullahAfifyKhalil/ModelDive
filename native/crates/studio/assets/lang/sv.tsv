@@ -9463,7 +9463,7 @@ This layer reported no channel data.	Detta lager rapporterade inga kanaldata.
 25 languages · RTL	25 språk · RTL
 3-D & Spatial	3-D & Rumsligt
 36 formats · 2,029 archs	36 format · 2 029 ark.
-92 live views	92 livevyer
+95 live views	95 livevyer
 A native, zero-dependency studio for inspecting, running, visualising and training AI models locally or directly from Hugging Face — across 36 formats and 2,029 architectures.	En inbyggd studio helt utan tredjepartsberoenden för att inspektera, köra, visualisera och träna AI-modeller lokalt eller direkt från Hugging Face — över 36 format och 2 029 arkitekturer.
 Algorithms & Science	Algoritmer & Vetenskap
 AlphaFold 3-D viewer	AlphaFold 3-D-visare
@@ -9793,8 +9793,8 @@ Score the fine-tuned adapter against your base model on held-out prompts.	Utvär
 Scrub to that layer and inspect which tokens the heads are actually attending to.	Hoppa till det lagret och se vilka tokens huvudena faktiskt fokuserar på.
 Search all views, workflows, and actions (⌘K)	Sök bland alla vyer, arbetsflöden och åtgärder (⌘K)
 Self-contained report with charts, prompt, layer/head, runs & notes	Fristående rapport med diagram, prompt, lager/huvud, körningar & anteckningar
-Show all 92 pro tools →	Visa alla 92 pro-verktyg →
-Show all 92 pro views in the sidebar	Visa alla 92 pro-vyer i sidopanelen
+Show all 95 pro tools →	Visa alla 95 pro-verktyg →
+Show all 95 pro views in the sidebar	Visa alla 95 pro-vyer i sidopanelen
 Shrink a model for my computer	Krymp en modell för min dator
 Simple	Enkel
 Software updates	Programuppdateringar
@@ -9968,7 +9968,7 @@ votes	röster
 25 Languages	25 språk
 3-D & VR	3-D & VR
 36 Formats	36 format
-92 Views	92 vyer
+95 Views	95 vyer
 Activation patching needs non-empty prompts.	Aktiveringspatchning kräver icke-tomma prompter.
 Active RAM: {} MB	Aktivt RAM: {} MB
 Algorithms (1,041)	Algoritmer (1 041)
@@ -10068,7 +10068,7 @@ A blueprint of how data flows from input tokens through layers to the final next
 A model's identity card: how many parameters (weights) and stacked layers make up its brain.	Modellens ID-kort: hur många parametrar (vikter) och staplade lager som bygger dess hjärna.
 AI reads numbers, not letters. Every coloured piece below is one token ID fed into the network.	AI läser siffror, inte bokstäver. Varje färgad bit nedan är ett token-ID som matas in i nätverket.
 Active workspace modules	Aktiva arbetsytemoduler
-All 92 views, full controls, and telemetry in the top and status bars.	Alla 92 vyer, fulla reglage och telemetri i topp- och statusfältet.
+All 95 views, full controls, and telemetry in the top and status bars.	Alla 95 vyer, fulla reglage och telemetri i topp- och statusfältet.
 AlphaFold 3-D Proteins, Genomics, Datasets, Datasets 3-D & Recordings	AlphaFold 3D-proteiner, genomik, dataset, 3D-dataset & inspelningar
 Attention & Inside Layers	Attention & Inre Lager
 Back to Overview	Tillbaka till Översikt
@@ -10210,7 +10210,7 @@ Show a calm plain-English explanation strip at the top of key views in Simple mo
 Show machine learning & AI algorithms	Visa maskininlärnings- & AI-algoritmer
 Show plain-English beginner guides inside views	Visa tydliga nybörjarguider inuti vyer
 Shrink, fine-tune & build	Krymp, finjustera & bygg
-Simple keeps everyday tools calm and focused; Advanced unlocks all 92 pro views and controls.	Enkel håller vardagsverktygen lugna; Avancerad låser upp alla 92 proffsvyer och reglage.
+Simple keeps everyday tools calm and focused; Advanced unlocks all 95 pro views and controls.	Enkel håller vardagsverktygen lugna; Avancerad låser upp alla 95 proffsvyer och reglage.
 Skip for now	Hoppa över nu
 Skip setup	Hoppa över guide
 Skip this version	Hoppa över version
@@ -10226,7 +10226,7 @@ Steady	Jämn
 Step through neural network equations at Beginner level with plain explanations.	Stega igenom neurala nätverksekvationer på Nybörjarnivå med tydliga förklaringar.
 Stream remote models straight from the Hugging Face Hub	Strömma fjärrmodeller direkt från Hugging Face Hub
 Style & pace	Stil & tempo
-Switch the whole app between Simple (calm, essential tools) and Advanced (all 92 pro views & controls)	Växla hela appen mellan Enkel (lugn, viktiga verktyg) och Avancerad (alla 92 proffsvyer)
+Switch the whole app between Simple (calm, essential tools) and Advanced (all 95 pro views & controls)	Växla hela appen mellan Enkel (lugn, viktiga verktyg) och Avancerad (alla 95 proffsvyer)
 Switch to Advanced layout	Byt till Avancerad layout
 Switch to Simple layout	Byt till Enkel layout
 Taking a course or self-studying — interactive visuals & intuition	Går en kurs eller självstuderar — interaktiv visualisering & intuition
@@ -10278,7 +10278,7 @@ Nice! Press ⌘K anytime to jump even faster	Snyggt! Tryck ⌘K när som helst f
 Open a model — or try the demo	Öppna en modell — eller testa demon
 Personalise ModelDive anytime	Anpassa ModelDive när som helst
 Sidebar	Sidopanel
-Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 92 pro views.	Enkel håller vardagsverktygen rena och tydliga. Växla till Avancerad när du vill ha alla 92 provyer.
+Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 95 pro views.	Enkel håller vardagsverktygen rena och tydliga. Växla till Avancerad när du vill ha alla 95 provyer.
 Simple or Advanced, anytime	Enkel eller Avancerad, när som helst
 Stuck on a chart or term? Open Ask AI anytime — it sees your active view and explains it clearly.	Fast på ett diagram eller begrepp? Öppna Ask AI — den ser din aktiva vy och förklarar tydligt.
 Switched live! Watch the sidebar update	Bytte direkt! Se hur sidopanelen uppdateras

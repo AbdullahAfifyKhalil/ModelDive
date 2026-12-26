@@ -9463,7 +9463,7 @@ This layer reported no channel data.	Этот слой не сообщил да�
 25 languages · RTL	25 языков · RTL
 3-D & Spatial	3-D и Пространство
 36 formats · 2,029 archs	36 форматов · 2 029 арх.
-92 live views	92 живых вида
+95 live views	95 живых вида
 A native, zero-dependency studio for inspecting, running, visualising and training AI models locally or directly from Hugging Face — across 36 formats and 2,029 architectures.	Нативная студия без сторонних зависимостей для изучения, запуска, визуализации и обучения ИИ-моделей локально или напрямую с Hugging Face — 36 форматов и 2 029 архитектур.
 Algorithms & Science	Алгоритмы и Наука
 AlphaFold 3-D viewer	3-D просмотр AlphaFold
@@ -9793,8 +9793,8 @@ Score the fine-tuned adapter against your base model on held-out prompts.	Оце
 Scrub to that layer and inspect which tokens the heads are actually attending to.	Перейдите к этому слою и проверьте, на какие токены реально смотрят головы внимания.
 Search all views, workflows, and actions (⌘K)	Поиск по всем экранам, сценариям и действиям (⌘K)
 Self-contained report with charts, prompt, layer/head, runs & notes	Автономный отчёт с графиками, промптом, слоем/головой, запусками и заметками
-Show all 92 pro tools →	Показать все 92 про-инструмента →
-Show all 92 pro views in the sidebar	Показать все 92 профессиональных экрана в боковой панели
+Show all 95 pro tools →	Показать все 95 про-инструмента →
+Show all 95 pro views in the sidebar	Показать все 95 профессиональных экрана в боковой панели
 Shrink a model for my computer	Сжать модель под мой компьютер
 Simple	Просто
 Software updates	Обновления ПО
@@ -9968,7 +9968,7 @@ votes	голосов
 25 Languages	25 языков
 3-D & VR	3-D и VR
 36 Formats	36 форматов
-92 Views	92 экрана
+95 Views	95 экрана
 Activation patching needs non-empty prompts.	Для патчинга активаций нужны непустые запросы.
 Active RAM: {} MB	Активная ОЗУ: {} МБ
 Algorithms (1,041)	Алгоритмы (1 041)
@@ -10068,7 +10068,7 @@ A blueprint of how data flows from input tokens through layers to the final next
 A model's identity card: how many parameters (weights) and stacked layers make up its brain.	Паспорт модели: сколько параметров (весов) и слоёв образуют её нейросеть.
 AI reads numbers, not letters. Every coloured piece below is one token ID fed into the network.	ИИ читает числа, а не буквы. Каждый цветной фрагмент ниже — один ID токена для сети.
 Active workspace modules	Активные модули рабочей области
-All 92 views, full controls, and telemetry in the top and status bars.	Все 92 экрана, полные настройки и телеметрия в верхней панели и строке состояния.
+All 95 views, full controls, and telemetry in the top and status bars.	Все 95 экрана, полные настройки и телеметрия в верхней панели и строке состояния.
 AlphaFold 3-D Proteins, Genomics, Datasets, Datasets 3-D & Recordings	3D-белки AlphaFold, геномика, датасеты, 3D-датасеты и записи
 Attention & Inside Layers	Внимание и Внутренние слои
 Back to Overview	Назад к Обзору
@@ -10210,7 +10210,7 @@ Show a calm plain-English explanation strip at the top of key views in Simple mo
 Show machine learning & AI algorithms	Показать алгоритмы машинного обучения и ИИ
 Show plain-English beginner guides inside views	Показывать простые подсказки для новичков внутри экранов
 Shrink, fine-tune & build	Сжимать, дообучать и строить
-Simple keeps everyday tools calm and focused; Advanced unlocks all 92 pro views and controls.	Простой режим оставляет главное без шума; Расширенный открывает все 92 экрана и профи-настройки.
+Simple keeps everyday tools calm and focused; Advanced unlocks all 95 pro views and controls.	Простой режим оставляет главное без шума; Расширенный открывает все 95 экрана и профи-настройки.
 Skip for now	Пропустить пока
 Skip setup	Пропустить настройку
 Skip this version	Пропустить версию
@@ -10226,7 +10226,7 @@ Steady	Ровно
 Step through neural network equations at Beginner level with plain explanations.	Пройдите уравнения нейросети на уровне новичка с ясными пояснениями.
 Stream remote models straight from the Hugging Face Hub	Загружайте удалённые модели потоково прямо из Hugging Face Hub
 Style & pace	Стиль и темп
-Switch the whole app between Simple (calm, essential tools) and Advanced (all 92 pro views & controls)	Переключить всё приложение между Простым (главные инструменты) и Расширенным (все 92 экрана)
+Switch the whole app between Simple (calm, essential tools) and Advanced (all 95 pro views & controls)	Переключить всё приложение между Простым (главные инструменты) и Расширенным (все 95 экрана)
 Switch to Advanced layout	Переключить на Расширенный режим
 Switch to Simple layout	Переключить на Простой режим
 Taking a course or self-studying — interactive visuals & intuition	Прохожу курс или учусь сам — наглядные схемы и интуиция
@@ -10278,7 +10278,7 @@ Nice! Press ⌘K anytime to jump even faster	Отлично! Нажмите ⌘K
 Open a model — or try the demo	Откройте модель — или попробуйте демо
 Personalise ModelDive anytime	Настраивайте ModelDive в любой момент
 Sidebar	Боковая панель
-Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 92 pro views.	Простой режим оставляет главные инструменты на виду. Переключитесь в Продвинутый ради всех 92 экранов.
+Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 95 pro views.	Простой режим оставляет главные инструменты на виду. Переключитесь в Продвинутый ради всех 95 экранов.
 Simple or Advanced, anytime	Простой или Продвинутый — в любой момент
 Stuck on a chart or term? Open Ask AI anytime — it sees your active view and explains it clearly.	Непонятен график или термин? Откройте Ask AI — он видит текущий экран и объяснит всё простыми словами.
 Switched live! Watch the sidebar update	Переключено на лету! Посмотрите на боковую панель

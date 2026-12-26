@@ -1,5 +1,5 @@
 //! Goal-driven Guided Workflows ("What do you want to do?"): practical 3-to-4-step sequences
-//! that guide users across ModelDive's 92 views without overwhelming them.
+//! that guide users across ModelDive's 95 views without overwhelming them.
 
 use modeldive_ui::canvas::Rect;
 use modeldive_ui::{ButtonKind, Font, Ui};

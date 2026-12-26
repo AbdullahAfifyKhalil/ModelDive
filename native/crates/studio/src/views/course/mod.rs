@@ -17,7 +17,11 @@ mod pics_deep;
 mod pics_llm;
 mod pics_math;
 mod pics_net;
+mod pics_paint;
+pub(crate) mod pics_py;
+mod pics_talk;
 mod pics_use;
+mod pics_work;
 mod placement;
 pub mod player;
 pub mod practice;
@@ -44,7 +48,7 @@ pub const SPEEDS: [(&str, f32); 4] = [("0.75×", 0.75), ("1×", 1.0), ("1.25×",
 
 /// Where lessons are written. The order of these lists and of the lessons in them is the order
 /// within a chapter.
-const BOOKS: [&[Lesson]; 7] = [COURSE, pics_data::LESSONS, pics_deep::LESSONS, pics_llm::LESSONS, pics_build::LESSONS, pics_code::LESSONS, FOUNDATIONS];
+const BOOKS: [&[Lesson]; 11] = [COURSE, pics_data::LESSONS, pics_deep::LESSONS, pics_llm::LESSONS, pics_build::LESSONS, pics_code::LESSONS, pics_py::LESSONS, pics_talk::LESSONS, pics_paint::LESSONS, pics_work::LESSONS, FOUNDATIONS];
 
 /// Every lesson in the order of the road (`LEVELS`), the maths last.
 pub fn all() -> impl Iterator<Item = &'static Lesson> {
@@ -162,14 +166,18 @@ pub const RUNS: &[(&str, &str)] = &[
 ];
 
 fn runs(id: &str) -> Option<&'static (&'static str, &'static str)> {
-    [RUNS, pics_data::RUNS, pics_deep::RUNS, pics_llm::RUNS, pics_build::RUNS, pics_code::RUNS].into_iter().flatten().find(|r| r.0 == id)
+    [RUNS, pics_data::RUNS, pics_deep::RUNS, pics_llm::RUNS, pics_build::RUNS, pics_code::RUNS, pics_py::RUNS, pics_talk::RUNS, pics_paint::RUNS, pics_work::RUNS].into_iter().flatten().find(|r| r.0 == id)
 }
 
 /// Go to a lesson's view, with the built-in demo model when it needs one and none fits.
 fn see(ctx: &mut Ctx, l: &Lesson) {
     let fits = !l.model || (ctx.model.is_some() && (ctx.views_here.is_empty() || ctx.views_here.contains(&l.view)));
     if fits {
-        let action = runs(l.id).map(|r| ("select".to_string(), modeldive_core::obj! { "id" => r.1 }));
+        let action = if l.view == "Code lab" {
+            Some(("example".to_string(), modeldive_core::obj! { "id" => l.id }))
+        } else {
+            runs(l.id).map(|r| ("select".to_string(), modeldive_core::obj! { "id" => r.1 }))
+        };
         ctx.open_in(l.view, crate::workspace::Target { action, ..Default::default() });
     } else {
         PENDING.with(|p| p.set(Some(l.view)));
@@ -620,7 +628,7 @@ impl View for Course {
             A::new("open_lesson", mark("Open a lesson"), "Open a lesson of the beginner's course by id, title (or part of it) or number, and play it.").str("name", "Lesson id, title, part of the title, or its number from 1.").req(),
             A::new("practise", mark("Practise"), "Start a round of exercises: what is due today, or the ones of one lesson.").str("lesson", "Lesson id; empty for what is due today."),
             A::new("find_level", mark("Find my level"), "Start the short placement test that says where on the road to begin."),
-            A::new("project", mark("Start a project"), "Start or go on with a guided project (real work in the app's views, checked by the app): meet, clean, flowers, writer, tune, judge, shrink, serve, yours. Empty shows the list with how far each one is.").str("id", "The project's id; empty for the list."),
+            A::new("project", mark("Start a project"), "Start or go on with a guided project (real work in the app's views, checked by the app): meet, program, clean, flowers, sales, writer, tune, judge, pages, helper, shrink, serve, yours. Empty shows the list with how far each one is.").str("id", "The project's id; empty for the list."),
             A::new("all_lessons", mark("Show all lessons"), "Show the course's chapters and lessons."),
         ]
     }

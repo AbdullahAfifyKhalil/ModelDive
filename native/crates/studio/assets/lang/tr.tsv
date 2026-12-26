@@ -9463,7 +9463,7 @@ This layer reported no channel data.	Bu katman hiç kanal verisi bildirmedi.
 25 languages · RTL	25 dil · RTL
 3-D & Spatial	3-B ve Mekânsal
 36 formats · 2,029 archs	36 biçim · 2.029 mimari
-92 live views	92 canlı görünüm
+95 live views	95 canlı görünüm
 A native, zero-dependency studio for inspecting, running, visualising and training AI models locally or directly from Hugging Face — across 36 formats and 2,029 architectures.	36 biçim ve 2.029 mimari genelinde yapay zekâ modellerini yerel olarak veya doğrudan Hugging Face'ten incelemek, çalıştırmak, görselleştirmek ve eğitmek için sıfır bağımlılıklı yerel stüdyo.
 Algorithms & Science	Algoritmalar ve Bilim
 AlphaFold 3-D viewer	AlphaFold 3-B görüntüleyici
@@ -9793,8 +9793,8 @@ Score the fine-tuned adapter against your base model on held-out prompts.	Test i
 Scrub to that layer and inspect which tokens the heads are actually attending to.	O katmana gidin ve dikkat başlıklarının gerçekte hangi jetonlara odaklandığını inceleyin.
 Search all views, workflows, and actions (⌘K)	Tüm görünümleri, iş akışlarını ve eylemleri ara (⌘K)
 Self-contained report with charts, prompt, layer/head, runs & notes	Grafikler, istem, katman/başlık, çalıştırmalar ve notlarla bağımsız rapor
-Show all 92 pro tools →	Tüm 92 pro aracı göster →
-Show all 92 pro views in the sidebar	Kenar çubuğunda tüm 92 pro görünümü göster
+Show all 95 pro tools →	Tüm 95 pro aracı göster →
+Show all 95 pro views in the sidebar	Kenar çubuğunda tüm 95 pro görünümü göster
 Shrink a model for my computer	Bilgisayarım için bir modeli küçült
 Simple	Basit
 Software updates	Yazılım güncellemeleri
@@ -9968,7 +9968,7 @@ votes	oy
 25 Languages	25 dil
 3-D & VR	3-B ve VR
 36 Formats	36 biçim
-92 Views	92 görünüm
+95 Views	95 görünüm
 Activation patching needs non-empty prompts.	Aktivasyon yamama boş olmayan istemler gerektirir.
 Active RAM: {} MB	Etkin RAM: {} MB
 Algorithms (1,041)	Algoritmalar (1.041)
@@ -10068,7 +10068,7 @@ A blueprint of how data flows from input tokens through layers to the final next
 A model's identity card: how many parameters (weights) and stacked layers make up its brain.	Bir modelin kimlik kartı: beynini kaç parametre (ağırlık) ve üst üste katmanın oluşturduğu.
 AI reads numbers, not letters. Every coloured piece below is one token ID fed into the network.	Yapay zekâ harfleri değil sayıları okur. Aşağıdaki her renkli parça ağa giren bir belirteç kimliğidir.
 Active workspace modules	Etkin çalışma alanı modülleri
-All 92 views, full controls, and telemetry in the top and status bars.	Tüm 92 görünüm, eksiksiz kontroller ve üst ile durum çubuklarında telemetri.
+All 95 views, full controls, and telemetry in the top and status bars.	Tüm 95 görünüm, eksiksiz kontroller ve üst ile durum çubuklarında telemetri.
 AlphaFold 3-D Proteins, Genomics, Datasets, Datasets 3-D & Recordings	AlphaFold 3B Proteinler, Genomik, Veri Kümeleri, 3B Veri Kümeleri ve Kayıtlar
 Attention & Inside Layers	Dikkat ve İç Katmanlar
 Back to Overview	Genel Bakışa Dön
@@ -10210,7 +10210,7 @@ Show a calm plain-English explanation strip at the top of key views in Simple mo
 Show machine learning & AI algorithms	Makine öğrenmesi ve yapay zekâ algoritmalarını göster
 Show plain-English beginner guides inside views	Görünümler içinde sade başlangıç rehberlerini göster
 Shrink, fine-tune & build	Küçült, ince ayarla ve kur
-Simple keeps everyday tools calm and focused; Advanced unlocks all 92 pro views and controls.	Basit mod temel araçları sakin tutar; Gelişmiş mod tüm 92 profesyonel görünümü ve ayarı açar.
+Simple keeps everyday tools calm and focused; Advanced unlocks all 95 pro views and controls.	Basit mod temel araçları sakin tutar; Gelişmiş mod tüm 95 profesyonel görünümü ve ayarı açar.
 Skip for now	Şimdilik atla
 Skip setup	Kurulumu atla
 Skip this version	Bu sürümü atla
@@ -10226,7 +10226,7 @@ Steady	Dengeli
 Step through neural network equations at Beginner level with plain explanations.	Sade açıklamalarla Başlangıç düzeyinde sinir ağı denklemlerini adım adım inceleyin.
 Stream remote models straight from the Hugging Face Hub	Uzak modelleri doğrudan Hugging Face Hub'dan akışla açın
 Style & pace	Stil ve hız
-Switch the whole app between Simple (calm, essential tools) and Advanced (all 92 pro views & controls)	Tüm uygulamayı Basit (sakin, temel araçlar) ve Gelişmiş (tüm 92 pro görünüm ve kontrol) arasında değiştir
+Switch the whole app between Simple (calm, essential tools) and Advanced (all 95 pro views & controls)	Tüm uygulamayı Basit (sakin, temel araçlar) ve Gelişmiş (tüm 95 pro görünüm ve kontrol) arasında değiştir
 Switch to Advanced layout	Gelişmiş düzene geç
 Switch to Simple layout	Basit düzene geç
 Taking a course or self-studying — interactive visuals & intuition	Ders alıyor veya kendi kendine çalışıyor — etkileşimli görseller ve sezgi
@@ -10278,7 +10278,7 @@ Nice! Press ⌘K anytime to jump even faster	Harika! Daha hızlı geçmek için 
 Open a model — or try the demo	Bir model aç — veya demoyu dene
 Personalise ModelDive anytime	ModelDive'ı istediğin zaman kişiselleştir
 Sidebar	Kenar çubuğu
-Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 92 pro views.	Basit mod günlük araçları sade tutar. 92 profesyonel görünümün tümü için istediğin zaman Gelişmiş'e geç.
+Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 95 pro views.	Basit mod günlük araçları sade tutar. 95 profesyonel görünümün tümü için istediğin zaman Gelişmiş'e geç.
 Simple or Advanced, anytime	İstediğin zaman Basit veya Gelişmiş
 Stuck on a chart or term? Open Ask AI anytime — it sees your active view and explains it clearly.	Bir grafik veya terimde mi takıldın? Ask AI'ı aç — aktif ekranını görür ve açıkça anlatır.
 Switched live! Watch the sidebar update	Canlı değişti! Kenar çubuğunun güncellenmesini izle

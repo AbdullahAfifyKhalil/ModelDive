@@ -9463,7 +9463,7 @@ This layer reported no channel data.	שכבה זו לא דיווחה על נתו
 25 languages · RTL	25 שפות · תמיכת RTL
 3-D & Spatial	תלת־ממד ומרחב
 36 formats · 2,029 archs	36 פורמטים · 2,029 ארכיטקטורות
-92 live views	92 תצוגות חיות
+95 live views	95 תצוגות חיות
 A native, zero-dependency studio for inspecting, running, visualising and training AI models locally or directly from Hugging Face — across 36 formats and 2,029 architectures.	סטודיו נייטיב ללא תלויות חיצוניות לבחינה, הרצה, הדמיה ואימון של מודלי AI מקומית או ישירות מ-Hugging Face — על פני 36 פורמטים ו-2,029 ארכיטקטורות.
 Algorithms & Science	אלגוריתמים ומדע
 AlphaFold 3-D viewer	מציג AlphaFold תלת־ממדי
@@ -9793,8 +9793,8 @@ Score the fine-tuned adapter against your base model on held-out prompts.	דרג
 Scrub to that layer and inspect which tokens the heads are actually attending to.	גרור לשכבה הזו ובדוק לאילו טוקנים ראשי הקשב באמת שמים לב.
 Search all views, workflows, and actions (⌘K)	חפש בכל התצוגות, התהליכים והפעולות (⌘K)
 Self-contained report with charts, prompt, layer/head, runs & notes	דוח עצמאי עם גרפים, הנחיה, שכבה/ראש, ריצות והערות
-Show all 92 pro tools →	הצג את כל 92 כלי המקצוענים →
-Show all 92 pro views in the sidebar	הצג את כל 92 תצוגות המקצוענים בסרגל הצד
+Show all 95 pro tools →	הצג את כל 95 כלי המקצוענים →
+Show all 95 pro views in the sidebar	הצג את כל 95 תצוגות המקצוענים בסרגל הצד
 Shrink a model for my computer	כווץ מודל עבור המחשב שלי
 Simple	פשוט
 Software updates	עדכוני תוכנה
@@ -9968,7 +9968,7 @@ votes	הצבעות
 25 Languages	25 שפות
 3-D & VR	תלת-ממד ו-VR
 36 Formats	36 פורמטים
-92 Views	92 תצוגות
+95 Views	95 תצוגות
 Activation patching needs non-empty prompts.	הטלאת אקטיבציות דורשת פרומפטים לא ריקים.
 Active RAM: {} MB	זיכרון פעיל: {} MB
 Algorithms (1,041)	אלגוריתמים (1,041)
@@ -10068,7 +10068,7 @@ A blueprint of how data flows from input tokens through layers to the final next
 A model's identity card: how many parameters (weights) and stacked layers make up its brain.	תעודת הזהות של המודל: כמה פרמטרים (משקלים) וכמה שכבות מרכיבים את מוחו.
 AI reads numbers, not letters. Every coloured piece below is one token ID fed into the network.	בינה מלאכותית קוראת מספרים, לא אותיות. כל פיסה צבעונית למטה היא מזהה טוקן אחד שנכנס לרשת.
 Active workspace modules	מודולי סביבת עבודה פעילים
-All 92 views, full controls, and telemetry in the top and status bars.	כל 92 התצוגות, שליטה מלאה וטלמטריה בסרגל העליון ובשורת המצב.
+All 95 views, full controls, and telemetry in the top and status bars.	כל 95 התצוגות, שליטה מלאה וטלמטריה בסרגל העליון ובשורת המצב.
 AlphaFold 3-D Proteins, Genomics, Datasets, Datasets 3-D & Recordings	חלבוני AlphaFold בתלת-ממד, גנומיקה, מערכי נתונים, נתונים בתלת-ממד והקלטות
 Attention & Inside Layers	קשב ושכבות פנימיות
 Back to Overview	חזרה לסקירה
@@ -10210,7 +10210,7 @@ Show a calm plain-English explanation strip at the top of key views in Simple mo
 Show machine learning & AI algorithms	הצג אלגוריתמי למידת מכונה ו-AI
 Show plain-English beginner guides inside views	הצג מדריכי מתחילים בשפה פשוטה בתוך תצוגות
 Shrink, fine-tune & build	לכווץ, לכוונן ולבנות
-Simple keeps everyday tools calm and focused; Advanced unlocks all 92 pro views and controls.	מצב פשוט שומר על הכלים היומיומיים רגועים; מתקדם פותח את כל 92 התצוגות והבקרים.
+Simple keeps everyday tools calm and focused; Advanced unlocks all 95 pro views and controls.	מצב פשוט שומר על הכלים היומיומיים רגועים; מתקדם פותח את כל 95 התצוגות והבקרים.
 Skip for now	דלג בינתיים
 Skip setup	דלג על הגדרה
 Skip this version	דלג על גרסה זו
@@ -10226,7 +10226,7 @@ Steady	יציב
 Step through neural network equations at Beginner level with plain explanations.	עבור שלב אחר שלב על משוואות רשת עצבית ברמת מתחילים עם הסברים ברורים.
 Stream remote models straight from the Hugging Face Hub	הזרם מודלים מרוחקים ישירות מ-Hugging Face Hub
 Style & pace	סגנון וקצב
-Switch the whole app between Simple (calm, essential tools) and Advanced (all 92 pro views & controls)	החלף את כל האפליקציה בין פשוט (רגוע, כלים חיוניים) למתקדם (כל 92 התצוגות והבקרים)
+Switch the whole app between Simple (calm, essential tools) and Advanced (all 95 pro views & controls)	החלף את כל האפליקציה בין פשוט (רגוע, כלים חיוניים) למתקדם (כל 95 התצוגות והבקרים)
 Switch to Advanced layout	עבור לפריסה מתקדמת
 Switch to Simple layout	עבור לפריסה פשוטה
 Taking a course or self-studying — interactive visuals & intuition	בקורס או בלימוד עצמי — המחשות אינטראקטיביות ואינטואיציה
@@ -10278,7 +10278,7 @@ Nice! Press ⌘K anytime to jump even faster	מעולה! לחץ ⌘K בכל עת
 Open a model — or try the demo	פתח מודל — או נסה את הדמו
 Personalise ModelDive anytime	התאם אישית את ModelDive בכל עת
 Sidebar	סרגל צד
-Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 92 pro views.	מצב פשוט שומר על הכלים היומיומיים נקיים וברורים. עבור למתקדם בכל עת לכל 92 התצוגות.
+Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 95 pro views.	מצב פשוט שומר על הכלים היומיומיים נקיים וברורים. עבור למתקדם בכל עת לכל 95 התצוגות.
 Simple or Advanced, anytime	פשוט או מתקדם, בכל עת
 Stuck on a chart or term? Open Ask AI anytime — it sees your active view and explains it clearly.	נתקעת בגרף או במונח? פתח את Ask AI בכל עת — הוא רואה את התצוגה הפעילה ומסביר בפשטות.
 Switched live! Watch the sidebar update	הוחלף בזמן אמת! שים לב לסרגל הצד שמתעדכן

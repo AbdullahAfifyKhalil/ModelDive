@@ -26,10 +26,11 @@ macro_rules! file {
     };
 }
 
-pub const ALL: [Practice; 6] = [
+pub const ALL: [Practice; 7] = [
     Practice { name: "flowers.csv", title: mark("Flowers (table)"), about: mark("300 measured flowers of three kinds: train a network to name the flower"), uses: &["table"], bytes: file!("flowers.csv") },
     Practice { name: "messy.csv", title: mark("Messy flowers (table to clean)"), about: mark("The same kind of table with empty cells, wrong values and rows that appear twice"), uses: &["clean"], bytes: file!("messy.csv") },
     Practice { name: "predictions.csv", title: mark("Flower predictions"), about: mark("What a simple classifier says about 200 flowers it never saw, and what they really were: see whether its confidence can be trusted"), uses: &["predictions"], bytes: file!("predictions.csv") },
+    Practice { name: "sales.csv", title: mark("Bread sales (table with numbers to predict)"), about: mark("600 days of a bakery: weekday, warmth, offer, the sales of yesterday and of a week ago, and the kilos sold. Train a network to predict a number"), uses: &["table"], bytes: file!("sales.csv") },
     Practice { name: "stories.txt", title: mark("Simple stories (text)"), about: mark("Short simple stories made by a program: train a tiny language model from nothing"), uses: &["text"], bytes: file!("stories.txt") },
     Practice { name: "chat.jsonl", title: mark("Questions and answers (chat)"), about: mark("120 short answers in one style: fine-tune a language model to answer like that"), uses: &["chat"], bytes: file!("chat.jsonl") },
     Practice { name: "eval.jsonl", title: mark("Quiz (eval set)"), about: mark("40 multiple-choice questions to judge a language model"), uses: &["eval"], bytes: file!("eval.jsonl") },

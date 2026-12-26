@@ -991,7 +991,57 @@ pub fn card_for_path(path: &Path) -> modeldive_core::Result<Card> {
     let name = modeldive_core::source::display_name(path);
     let results: Vec<crate::results::Record> = crate::results::load("").into_iter().filter(|r| r.model == name).collect();
     let readme = readme_text(path);
-    Ok(build_card_for_source(Some(src.as_ref()), &summary, &prov, readme.as_deref(), &results, modeldive_ui::sys::machine().bandwidth))
+    let mut card = build_card_for_source(Some(src.as_ref()), &summary, &prov, readme.as_deref(), &results, modeldive_ui::sys::machine().bandwidth);
+    if let Some(run) = trained_here(path) {
+        card.trained(&run);
+    }
+    Ok(card)
+}
+
+/// The run that made this model, when it was trained on this computer.
+fn trained_here(path: &Path) -> Option<Json> {
+    let s = |e: &Json, k: &str| e.get(k).and_then(Json::as_str).unwrap_or("").to_string();
+    crate::journal::since(0).into_iter().rev().find(|e| {
+        let (folder, file) = (s(e, "folder"), s(e, "checkpoint"));
+        s(e, "kind") == crate::journal::TRAINED && ((!folder.is_empty() && path == Path::new(&folder)) || (!file.is_empty() && path == Path::new(&file)))
+    })
+}
+
+impl Card {
+    /// What the app knows of a model it trained itself: its data, that it began from nothing, and
+    /// how it did on the rows kept apart.
+    fn trained(&mut self, run: &Json) {
+        let s = |k: &str| run.get(k).and_then(Json::as_str).unwrap_or("");
+        let n = |k: &str| run.get(k).and_then(Json::as_f64);
+        let from = "training run";
+        let tuned = matches!(s("task"), "lora" | "qlora" | "dpo" | "simpo" | "orpo");
+        let data = Path::new(s("dataset")).file_name().map(|f| f.to_string_lossy().to_string()).unwrap_or_default();
+        let mut fill = |label: &str, value: String| {
+            if let Some(l) = self.sections.iter_mut().flat_map(|(_, l)| l).find(|l| l.label == label && l.source == Source::Missing) {
+                (l.value, l.source, l.from) = (value, Source::Measured, from.into());
+            }
+        };
+        if !data.is_empty() {
+            fill("Training datasets", data);
+        }
+        if !tuned {
+            fill("Base model", mark("none: it was trained here from random numbers").into());
+        }
+        let mut how = Vec::new();
+        if let Some(a) = n("accuracy") {
+            how.push(format!("accuracy {:.1}%", a * 100.0));
+        }
+        if let Some(v) = n("val_loss") {
+            how.push(format!("loss {v:.3}"));
+        }
+        if let Some(k) = n("steps") {
+            how.push(format!("{k:.0} steps"));
+        }
+        if let Some((_, lines)) = self.sections.iter_mut().find(|(t, _)| t == "Measured in ModelDive") {
+            lines.retain(|l| l.source != Source::Missing);
+            lines.insert(0, Line { label: mark("On rows kept apart in training").into(), value: how.join(", "), source: Source::Measured, from: from.into() });
+        }
+    }
 }
 
 fn readme_text(path: &Path) -> Option<String> {
@@ -1099,6 +1149,9 @@ impl ModelCard {
         let prov = crate::trust::provenance::card(&m.path, &m.source.metadata(), &m.source.config(), &m.source.format());
         let results: Vec<crate::results::Record> = crate::results::load("").into_iter().filter(|r| r.model == name).collect();
         self.card = Some(build_card_for_source(Some(m.source.as_ref()), &m.summary, &prov, readme_text(&m.path).as_deref(), &results, modeldive_ui::sys::machine().bandwidth));
+        if let (Some(run), Some(c)) = (trained_here(&m.path), &mut self.card) {
+            c.trained(&run);
+        }
         if let Some(lines) = self.checked.as_ref().and_then(|j| j.result.as_ref()).and_then(|r| r.as_ref().ok()) {
             if let Some(c) = &mut self.card {
                 c.sections.insert(2, (mark("Checked just now").into(), lines.clone()));

@@ -1,6 +1,8 @@
 //! The views, in the order the sidebar shows them.
 
 mod attribution;
+pub mod codelab;
+mod codelab_tasks;
 mod steering;
 pub mod experts;
 pub mod guided;
@@ -329,7 +331,7 @@ pub trait View {
 }
 
 /// Cached lightweight metadata for every registered view (computed once via `OnceLock`, never
-/// instantiating all 92 views per frame).
+/// instantiating all 95 views per frame).
 pub struct ViewMeta {
     pub name: &'static str,
     pub slug: String,
@@ -376,6 +378,7 @@ pub fn all() -> Vec<Box<dyn View>> {
         Box::new(space3d_embed::EmbedSpace::new_default()),
         Box::new(space3d_tok::TokSpace::default()),
         Box::new(course::Course::default()),
+        Box::new(codelab::CodeLab::default()),
         Box::new(tutorial::Tutorial::default()),
         Box::new(creative4::Explain::default()),
         Box::new(guided::Guided::default()),

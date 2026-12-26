@@ -253,7 +253,7 @@ impl View for Settings {
                     let form = settings_form(ui, area);
                     let mut y = form.y + 2.0;
 
-                    let c = row(ui, &mut y, form, &tr("Workspace layout"), &tr("Simple keeps everyday tools calm and focused; Advanced unlocks all 92 pro views and controls."), 30.0);
+                    let c = row(ui, &mut y, form, &tr("Workspace layout"), &tr("Simple keeps everyday tools calm and focused; Advanced unlocks all 95 pro views and controls."), 30.0);
                     let dw = crate::components::disclosure_width(ui).max(176.0).min(c.w);
                     crate::components::disclosure_toggle(ui, trailing(ui, c, dw, 30.0), &mut s.advanced_controls);
 

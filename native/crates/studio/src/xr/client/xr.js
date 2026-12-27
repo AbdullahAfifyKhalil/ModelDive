@@ -945,7 +945,7 @@
       }
       tiles.push(n._tile.data); svn += n._tile.data.length;
     }
-    for (const t of richTiles()) { tiles.push(t); svn += t.length; }
+    for (const t of yield* richTiles()) { tiles.push(t); svn += t.length; }
     // The weights' terrain rarely changes from one word to the next: sent again only when it did.
     if (!surf.tiles || surf.tiles.length !== tiles.length || tiles.some((t, i) => t !== surf.tiles[i])) {
       const sv = new Float32Array(svn); { let o = 0; for (const t of tiles) { sv.set(t, o); o += t.length; } }
@@ -1089,7 +1089,7 @@
     if (key === labels.key) return;
     labels.key = key;
     lab.list = []; SDF.tick++;
-    const budget = { left: lab.list.length || SDF.slots.size ? 6 : 40 }; let late = false;
+    const budget = { left: S.session ? 2 : SDF.slots.size ? 6 : 40 }; let late = false;
     for (const n of want) {
       const tier = tiers.get(n), raw = lm === 'hover' ? (n.l || partTitle(n) || n.id) + (n.v && n.v.length && n.k !== 'field' && n.k !== 'terrain' ? ' · ' + fmt(n.v[0]) : '') : n.l, cap = lm === 'hover' ? 48 : 26, text = raw.length > cap ? raw.slice(0, cap - 1) + '…' : raw;
       const sl = sdfSlot(text, budget); if (!sl) { late = true; continue; }
@@ -3041,7 +3041,9 @@
     if (t.key !== key) {
       t.key = key; const c = t.cv.getContext('2d'), rtl = /[\u0590-\u08ff]/.test(text); c.clearRect(0, 0, 1024, 128); c.textBaseline = 'middle'; c.textAlign = 'center'; c.direction = rtl ? 'rtl' : 'ltr';
       c.font = '700 31px system-ui, sans-serif'; c.lineWidth = 6; c.strokeStyle = 'rgba(4,8,18,0.85)'; c.strokeText(head, 512, 24); c.fillStyle = colour; c.fillText(head, 512, 24); c.font = '700 50px system-ui, sans-serif'; c.lineWidth = 8; c.lineJoin = 'round'; c.strokeStyle = 'rgba(4,8,18,0.85)';
-      const big = Math.max(30, Math.min(50, 50 * 975 / Math.max(1, c.measureText(text).width))); c.font = '700 ' + big + 'px system-ui, sans-serif'; let w = text; while (w.length > 4 && c.measureText((w === text ? '' : '…') + w).width > 990) w = w.slice(2); if (w !== text) w = '…' + w;
+      const tail = text.length > 200 ? text.slice(-200) : text, big = Math.max(30, Math.min(50, 50 * 975 / Math.max(1, c.measureText(tail).width))); c.font = '700 ' + big + 'px system-ui, sans-serif'; let w = tail;
+      // The longest end that fits, found by halving: a model at work changes this text many times a second.
+      if (tail !== text || c.measureText(tail).width > 990) { let lo = 4, hi = tail.length; while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (c.measureText('…' + tail.slice(-mid)).width > 990) hi = mid - 1; else lo = mid; } w = '…' + tail.slice(-lo).replace(/^[\udc00-\udfff]/, '').replace(/^\S{1,14}\s+(?=\S)/, ''); }
       c.strokeText(w, 512, 82); c.fillStyle = '#f4f8ff'; c.fillText(w, 512, 82);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, t.cv); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     }
@@ -3729,7 +3731,8 @@
     return o;
   }
   // The cartoon biologists read: helices as broad coils, strands as arrows, loops as cords.
-  function cartoon(nodes, pick) {
+  const whole = (work) => { let r; do r = work.next(); while (!r.done); return r.value; };
+  function* cartoon(nodes, pick) {
     const ca = []; for (let i = 0; nodes.has('ca' + i); i++) ca.push(nodes.get('ca' + i)); const n = ca.length; if (n < 4) return null;
     const P = ca.map((x) => x.p), gaps = P.slice(1).map((p, i) => len(sub(p, P[i]))).sort((a, b) => a - b), step = gaps[gaps.length >> 1] || 0.1, A = step / 3.8, B = solid(), ss = new Array(n).fill('C');
     for (let i = 0; i + 3 < n; i++) { const r = len(sub(P[i + 3], P[i])) / A; if (r < 6.2) for (let k = 0; k < 4; k++) ss[i + k] = 'H'; }
@@ -3740,6 +3743,7 @@
     const wide = (i) => (ss[i] === 'H' ? [1.45, 0.24] : ss[i] === 'E' ? [1.15, 0.26] : [0.32, 0.32]);
     let rings = []; const flush = () => { if (rings.length > 1) B.sweep(rings); rings = []; };
     for (let i = 0; i + 1 < n; i++) {
+      if (i % 6 === 5) { const last = rings[rings.length - 1]; flush(); if (last) rings.push(last); yield; }
       if (len(sub(P[i + 1], P[i])) > 2.2 * step) { flush(); continue; }
       const p0 = at(i - 1), p1 = P[i], p2 = P[i + 1], p3 = at(i + 2), head = ss[i] === 'E' && ss[i + 1] !== 'E' || (ss[i] === 'E' && i + 2 === n);
       for (let k = 0; k <= (i + 2 === n ? K : K - 1); k++) {
@@ -3769,10 +3773,10 @@
   }
   function cached(name, key, make) { const o = rich.tiles.get(name); if (o && o.key === key) return o.data; const data = make(); rich.tiles.set(name, { key, data }); return data; }
   const sig3 = (n) => (n ? n.p.map((x) => x.toFixed(3)).join() + n.c : '');
-  function richTiles() {
+  function* richTiles() {
     const out = [], N = S.nodes, add = (t) => { if (t && t.length) out.push(t); };
     if (rich.kind === 'molecule') {
-      let last = 0; while (N.has('ca' + (last + 1))) last++; const key = last + sig3(N.get('ca0')) + sig3(N.get('ca' + last)) + (N.get('att0') || {}).s + rich.pick, body = cached('chain', key, () => cartoon(N, rich.pick != null ? +rich.pick.slice(2) : null));
+      let last = 0; while (N.has('ca' + (last + 1))) last++; const key = last + sig3(N.get('ca0')) + sig3(N.get('ca' + last)) + (N.get('att0') || {}).s + rich.pick, had = rich.tiles.get('chain'), body = had && had.key === key ? had.data : yield* cartoon(N, rich.pick != null ? +rich.pick.slice(2) : null); rich.tiles.set('chain', { key, data: body }); yield;
       if (body) { add(body.data); add(cached('bonds', last + sig3(N.get('at0')) + S.edges.size, () => bondRods(N, S.edges, body.A))); }
       add(cached('scan', sig3(N.get('scan0_0')) + sig3(N.get('scan3_7')), () => gridSheet(N, /^scan(\d+)_(\d+)$/, 3))); add(cached('dp', sig3(N.get('dp0_0')) + sig3(N.get('dp3_3')), () => gridSheet(N, /^dp(\d+)_(\d+)$/, 3)));
     } else if (rich.kind === 'cell') {
@@ -3899,23 +3903,23 @@
       },
       frame(x, y, z, w, h, r, col, g, s) { const c = Math.min(w, h) * 0.12, P = []; for (const [sx, sy, a0] of [[1, 1, 0], [-1, 1, 1], [-1, -1, 2], [1, -1, 3]]) for (let k = 0; k <= 3; k++) { const a = (a0 + k / 3) * Math.PI / 2; P.push([x + sx * (w - c) + c * Math.cos(a), y + sy * (h - c) + c * Math.sin(a), z]); } P.push(P[0], P[1]); K.tube(P, r, col, g, s, s, 6); },
       slab(c, b, col, g, s) { for (const [x, u, w] of [[0, 1, 2], [1, 2, 0], [2, 0, 1]]) for (const k of [-1, 1]) { const q = [0, 0, 0]; q[x] = k; const at = (i, j) => { const p = [...c]; p[x] += k * b[x]; p[u] += i * b[u]; p[w] += j * b[w]; return p; }; K.quad(at(-1, -1), at(1, -1), at(1, 1), at(-1, 1), q, col, g, s); } },
-      done: () => d.slice(0, n),
+      done: () => d.subarray(0, n),
     };
     return K;
   }
   // A smaller grid by averaging, so that a plate at the back costs less.
   function pooled(v, R, C, most) { if (R <= most && C <= most) return [v, R, C]; const r2 = Math.min(R, most), c2 = Math.min(C, most), o = new Array(r2 * c2).fill(0); for (let r = 0; r < r2; r++) for (let c = 0; c < c2; c++) { let s = 0, k = 0; for (let y = Math.floor(r * R / r2); y < Math.max(Math.floor(r * R / r2) + 1, Math.floor((r + 1) * R / r2)); y++) for (let x = Math.floor(c * C / c2); x < Math.max(Math.floor(c * C / c2) + 1, Math.floor((c + 1) * C / c2)); x++) { s += v[y * C + x] || 0; k++; } o[r * c2 + c] = s / k; } return [o, r2, c2]; }
   // A picture (or a map of features) as raised tiles in a steel frame.
-  function netPlate(K, n, s, most) {
+  function* netPlate(K, n, s, most) {
     const [x, y, z] = n.p, w = n.b[0], h = n.b[1]; K.frame(x, y, z, w * 1.07, h * 1.07, Math.min(w, h) * 0.035, STEEL, 0.05, s - 0.1); K.slab([x, y, z - 0.008], [w * 1.03, h * 1.03, 0.004], [0.06, 0.085, 0.14], -1, s);
     if (!n.g || !n.v) return; const [v, R, C] = pooled(n.v, n.g[0], n.g[1], most), m = v.reduce((a, q) => Math.max(a, Math.abs(q)), 1e-9), cw = w / C, ch = h / R, deep = Math.min(0.05, w * 0.3);
-    for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) { const t = v[r * C + c] / m, a = Math.abs(t); K.cell(x - w + (2 * c + 1) * cw, y + h - (2 * r + 1) * ch, z - 0.003, cw * 0.93, ch * 0.93, 0.004 + deep * a, signed(t), 0.05 + 0.45 * a, s + 0.45 * (c + 0.4 * r) / (C + R)); }
+    for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) { if (!(c & 7)) yield; const t = v[r * C + c] / m, a = Math.abs(t); K.cell(x - w + (2 * c + 1) * cw, y + h - (2 * r + 1) * ch, z - 0.003, cw * 0.93, ch * 0.93, 0.004 + deep * a, signed(t), 0.05 + 0.45 * a, s + 0.45 * (c + 0.4 * r) / (C + R)); }
   }
   // A layer that remembers: a strand per hidden number, running through time, and the loop it comes back by.
-  function netMemory(K, n, s) {
+  function* netMemory(K, n, s) {
     const [x, y, z] = n.p, w = n.b[0], h = Math.max(n.b[1], w * 0.9), [v, T, H] = pooled(n.v, n.g[0], n.g[1], 14), m = v.reduce((a, q) => Math.max(a, Math.abs(q)), 1e-9);
     K.frame(x, y, z, w * 1.08, h * 1.1, w * 0.035, STEEL, 0.05, s - 0.1); K.slab([x, y, z - 0.03], [w * 1.04, h * 1.06, 0.004], [0.06, 0.085, 0.14], -1, s);
-    for (let k = 0; k < H; k++) { const P = [], c = []; for (let t = 0; t < T; t++) { const q = v[t * H + k] / m; P.push([x - w + 2 * w * (t + 0.5) / T, y + h - (2 * k + 1) * h / H + q * h / H * 0.9, z + 0.012 + 0.03 * Math.abs(q)]); c.push(signed(q)); } if (P.length > 1) K.tube(P, h / H * 0.2, AMBER, 0.12, s, s + 0.6, 5, c); }
+    for (let k = 0; k < H; k++) { const P = [], c = []; for (let t = 0; t < T; t++) { const q = v[t * H + k] / m; P.push([x - w + 2 * w * (t + 0.5) / T, y + h - (2 * k + 1) * h / H + q * h / H * 0.9, z + 0.012 + 0.03 * Math.abs(q)]); c.push(signed(q)); } if (P.length > 1) K.tube(P, h / H * 0.2, AMBER, 0.12, s, s + 0.6, 5, c); yield; }
     const loop = []; for (let i = 0; i <= 22; i++) { const a = -0.35 + i / 22 * (Math.PI + 0.7); loop.push([x + Math.cos(a) * w * 0.8, y + h * 1.1 + 0.02 + Math.sin(a) * w * 0.55, z]); } K.tube(loop, w * 0.05, MINT, 0.2, s, s + 0.6, 8);
     const e = loop[22], d = norm(sub(e, loop[21])); for (let i = 0; i < 4; i++) K.tube([e.map((q, j) => q + d[j] * i * w * 0.05), e.map((q, j) => q + d[j] * (i + 1) * w * 0.05)], w * 0.12 * (1 - i / 4), MINT, 0.2, s + 0.6, s + 0.6, 8);
   }
@@ -3931,22 +3935,22 @@
     const ids = [...byStage.keys()].sort((a, b) => a - b); net.n = ids.length; net.stages = ids.map((i) => { const L = byStage.get(i), n = L.find((q) => q.l) || L[0], d = String(n.d || '').split(' · '); let top = 0; for (const q of L) for (const x of q.v || []) if (Math.abs(x) > Math.abs(top)) top = x; return { say: d[0], op: d[1] || '', name: n.l || d[1] || '', top, x: n.p[0] }; });
     net.words = into.length > 1 || (into[0] && !into[0].v) ? into.map((n, i) => (i && into.every((q) => (q.l || '').length <= 1) && Math.abs(n.p[1] - into[i - 1].p[1]) > 1e-3 ? ' ' : '') + (n.l === '␣' ? ' ' : n.l)).join(into.every((n) => (n.l || '').length <= 1) ? '' : ' ').replace(/\s+/g, ' ') : ''; net.best = out[0] || null; net.b = modelBox(); net.wordsAt = into.length > 1 ? [into.reduce((a, n) => a + n.p[0], 0) / into.length, Math.max(...into.map((n) => n.p[1] + (n.b ? n.b[1] : 0))) + 0.13, 0.05] : null;
     // What goes in.
-    steps.push(() => { for (const n of into) if (n.k === 'panel' && n.g) netPlate(K, n, -0.8, 28); else if (n.k === 'panel') { const m = n.v.reduce((a, q) => Math.max(a, Math.abs(q)), 1e-9), P = n.v.map((q, i) => [n.p[0] - n.b[0] + 2 * n.b[0] * i / Math.max(1, n.v.length - 1), n.p[1] + q / m * n.b[1] * 0.85, n.p[2] + 0.02]); K.frame(...n.p, n.b[0] * 1.08, n.b[1] * 1.12, 0.007, STEEL, 0.05, -0.9); K.slab([n.p[0], n.p[1], n.p[2] - 0.008], [n.b[0] * 1.04, n.b[1] * 1.08, 0.004], [0.06, 0.085, 0.14], -1, -1); if (P.length > 1) K.tube(P, 0.008, AMBER, 0.25, -0.8, -0.1, 8, n.v.map((q) => signed(q / m))); } else K.cell(n.p[0], n.p[1], n.p[2] - n.b[2], n.b[0], n.b[1], n.b[2] * 2, [0.05, 0.50, 0.62], 0.12, -0.8 + 0.6 * into.indexOf(n) / into.length); });
-    ids.forEach((i, s) => steps.push(() => {
+    steps.push(function* () { for (const n of into) if (n.k === 'panel' && n.g) yield* netPlate(K, n, -0.8, 28); else if (n.k === 'panel') { const m = n.v.reduce((a, q) => Math.max(a, Math.abs(q)), 1e-9), P = n.v.map((q, i) => [n.p[0] - n.b[0] + 2 * n.b[0] * i / Math.max(1, n.v.length - 1), n.p[1] + q / m * n.b[1] * 0.85, n.p[2] + 0.02]); K.frame(...n.p, n.b[0] * 1.08, n.b[1] * 1.12, 0.007, STEEL, 0.05, -0.9); K.slab([n.p[0], n.p[1], n.p[2] - 0.008], [n.b[0] * 1.04, n.b[1] * 1.08, 0.004], [0.06, 0.085, 0.14], -1, -1); if (P.length > 1) K.tube(P, 0.008, AMBER, 0.25, -0.8, -0.1, 8, n.v.map((q) => signed(q / m))); } else K.cell(n.p[0], n.p[1], n.p[2] - n.b[2], n.b[0], n.b[1], n.b[2] * 2, [0.05, 0.50, 0.62], 0.12, -0.8 + 0.6 * into.indexOf(n) / into.length); });
+    ids.forEach((i, s) => steps.push(function* () {
       const L = byStage.get(i), U = L.filter((n) => n.id[0] === 'U'), C = L.filter((n) => n.id[0] === 'C').sort((a, b) => b.p[2] - a.p[2]);
       if (U.length) {
         const m = U.reduce((a, n) => Math.max(a, Math.abs(n.v[0])), 1e-9), y0 = Math.min(...U.map((n) => n.p[1])), y1 = Math.max(...U.map((n) => n.p[1])), x0 = Math.min(...U.map((n) => n.p[0])), x1 = Math.max(...U.map((n) => n.p[0])), gap = U.length > 1 ? Math.min(...U.slice(1, 40).map((n) => len(sub(n.p, U[0].p)))) : 0.08, r = Math.min(0.045, gap * 0.44);
-        for (const n of U) netNeuron(K, { p: n.p, r }, n.v[0] / m, s + 0.4 * (y1 - n.p[1]) / Math.max(0.01, y1 - y0)); K.frame((x0 + x1) / 2, (y0 + y1) / 2, -r * 0.8, (x1 - x0) / 2 + r * 1.7, (y1 - y0) / 2 + r * 1.7, r * 0.16, STEEL, 0.05, s - 0.1);
-      } else if (/^(LSTM|GRU|RNN)$/.test((net.stages[s] || {}).op) && C[0] && C[0].g && C[0].g[0] > 1) netMemory(K, C[0], s); else C.slice(0, 5).forEach((n, k) => netPlate(K, n, s + k * 0.06, k ? 10 : 18));
+        for (const n of U) { netNeuron(K, { p: n.p, r }, n.v[0] / m, s + 0.4 * (y1 - n.p[1]) / Math.max(0.01, y1 - y0)); yield; } K.frame((x0 + x1) / 2, (y0 + y1) / 2, -r * 0.8, (x1 - x0) / 2 + r * 1.7, (y1 - y0) / 2 + r * 1.7, r * 0.16, STEEL, 0.05, s - 0.1);
+      } else if (/^(LSTM|GRU|RNN)$/.test((net.stages[s] || {}).op) && C[0] && C[0].g && C[0].g[0] > 1) yield* netMemory(K, C[0], s); else for (const [k, n] of C.slice(0, 5).entries()) yield* netPlate(K, n, s + k * 0.06, k ? 10 : 18);
     }));
     // The threads: every one ends at two real parts and is as thick as both are strong.
-    steps.push(() => {
+    steps.push(function* () {
       const E = new Map(); for (const e of S.edges.values()) { const m = /^w(\d+)\./.exec(e.id); if (m) { if (!E.has(+m[1])) E.set(+m[1], []); E.get(+m[1]).push(e); } }
-      for (const [i, L] of E) for (const e of L.sort((a, b) => b.w - a.w).slice(0, 28)) { const a = S.nodes.get(e.a), b = S.nodes.get(e.b); if (!a || !b) continue; const A = [a.p[0] + (a.b ? a.b[0] * 1.1 : a.s), a.p[1], a.p[2]], B = [b.p[0] - (b.b ? b.b[0] * 1.1 : b.s), b.p[1], b.p[2]]; const v0 = a.id[0] === 'U' && a.v ? a.v[0] : 0; W.tube(netCurve(A, B, 0.5, 14), 0.0045 + 0.0065 * e.w, v0 ? mix3((v0 < 0 ? COOL : WARM)[2], (v0 < 0 ? COOL : WARM)[3], e.w) : [0.66, 0.70, 0.94], e.w, i - 0.75, i - 0.05, 8); }
+      for (const [i, L] of E) for (const e of L.sort((a, b) => b.w - a.w).slice(0, 28)) { const a = S.nodes.get(e.a), b = S.nodes.get(e.b); if (!a || !b) continue; const A = [a.p[0] + (a.b ? a.b[0] * 1.1 : a.s), a.p[1], a.p[2]], B = [b.p[0] - (b.b ? b.b[0] * 1.1 : b.s), b.p[1], b.p[2]]; const v0 = a.id[0] === 'U' && a.v ? a.v[0] : 0; W.tube(netCurve(A, B, 0.5, 14), 0.0045 + 0.0065 * e.w, v0 ? mix3((v0 < 0 ? COOL : WARM)[2], (v0 < 0 ? COOL : WARM)[3], e.w) : [0.66, 0.70, 0.94], e.w, i - 0.75, i - 0.05, 8); yield; }
       // Between two picture layers: the patch that one tile of the next layer looks at.
-      for (let s = 1; s < ids.length; s++) { const a = (byStage.get(ids[s - 1]) || []).find((n) => n.id[0] === 'C' && n.g && n.l), b = (byStage.get(ids[s]) || []).find((n) => n.id[0] === 'C' && n.g && n.l); if (!a || !b || net.stages[s].op !== 'Conv') continue; const t = [b.p[0] - b.b[0] * 0.3, b.p[1] + b.b[1] * 0.25, b.p[2] + 0.05], q = 0.24; for (const [x, y] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) W.tube([[a.p[0] + a.b[0] * (0.2 + q * x), a.p[1] + a.b[1] * (0.25 + q * y), a.p[2] + 0.055], t], 0.005, [0.80, 0.84, 1], 0.5, s - 0.8, s - 0.05, 8); K.frame(a.p[0] + a.b[0] * 0.2, a.p[1] + a.b[1] * 0.25, a.p[2] + 0.055, a.b[0] * q, a.b[1] * q, 0.0022, [0.95, 0.95, 1], 0.2, s - 0.8); }
+      for (let s = 1; s < ids.length; s++) { const a = (byStage.get(ids[s - 1]) || []).find((n) => n.id[0] === 'C' && n.g && n.l), b = (byStage.get(ids[s]) || []).find((n) => n.id[0] === 'C' && n.g && n.l); if (!a || !b || net.stages[s].op !== 'Conv') continue; const t = [b.p[0] - b.b[0] * 0.3, b.p[1] + b.b[1] * 0.25, b.p[2] + 0.05], q = 0.24; for (const [x, y] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) W.tube([[a.p[0] + a.b[0] * (0.2 + q * x), a.p[1] + a.b[1] * (0.25 + q * y), a.p[2] + 0.055], t], 0.005, [0.80, 0.84, 1], 0.5, s - 0.8, s - 0.05, 8); K.frame(a.p[0] + a.b[0] * 0.2, a.p[1] + a.b[1] * 0.25, a.p[2] + 0.055, a.b[0] * q, a.b[1] * q, 0.0022, [0.95, 0.95, 1], 0.2, s - 0.8); yield; }
       // The answer: how likely each one is, as a bar in its groove.
-      const k = ids.length; for (const n of out) { const x = n.p[0] - n.b[0], best = n === out[0], r = 0.026, L = 2 * n.b[0]; K.tube([[x, n.p[1], n.p[2]], [x + 0.36, n.p[1], n.p[2]]], r * 0.45, [0.09, 0.13, 0.21], -1, k, k, 8); const P = []; for (let i = 0; i <= 10; i++) P.push([x + L * i / 10, n.p[1], n.p[2]]); K.tube(P, r, best ? GOLD : [0.38, 0.46, 0.66], best ? 0.3 : 0.06, k, k + 0.9, 12); }
+      const k = ids.length; for (const n of out) { const x = n.p[0] - n.b[0], best = n === out[0], r = 0.026, L = 2 * n.b[0]; K.tube([[x, n.p[1], n.p[2]], [x + 0.36, n.p[1], n.p[2]]], r * 0.45, [0.09, 0.13, 0.21], -1, k, k, 8); const P = []; for (let i = 0; i <= 10; i++) P.push([x + L * i / 10, n.p[1], n.p[2]]); K.tube(P, r, best ? GOLD : [0.38, 0.46, 0.66], best ? 0.3 : 0.06, k, k + 0.9, 12); yield; }
       // What it all stands on, with a light that follows the signal.
       const b = net.b, y = b.lo - 0.09, c = b.c || [0, 0, 0]; let x0 = 1e9, x1 = -1e9; for (const n of N) if (n.p && n.k !== 'label') { const e = n.b ? n.b[0] : n.s || 0; x0 = Math.min(x0, n.p[0] - e); x1 = Math.max(x1, n.p[0] + e); } x1 = Math.max(x1, out[0] ? out[0].p[0] - out[0].b[0] + 0.38 : x1); x0 -= 0.1; x1 += 0.1;
       K.slab([(x0 + x1) / 2, y, c[2]], [(x1 - x0) / 2, 0.022, 0.30], [0.05, 0.075, 0.13], -1, -2); K.slab([(x0 + x1) / 2, y + 0.026, c[2]], [(x1 - x0) / 2 - 0.03, 0.004, 0.27], [0.08, 0.12, 0.20], -1, -2); const P = []; for (let i = 0; i <= 40; i++) P.push([x0 + (x1 - x0) * i / 40, y + 0.024, c[2] + 0.30]); K.tube(P, 0.006, [0.46, 0.66, 0.86], 0.3, -1, k + 0.6, 6);
@@ -3956,25 +3960,35 @@
   // A network of who knows whom: a counter for each member on every floor, joined by who it is told by.
   function graphBuild() {
     const K = netKit(), W = netKit(), G = [...S.nodes.values()].filter((n) => /^n\d+(\.\d+)?$/.test(n.id)), F = [...S.nodes.values()].filter((n) => /^L\d+$/.test(n.id)); net.stages = F.map((n) => ({ say: T('Each one listens to its neighbours'), op: n.l || '', top: null, x: n.p[0], y: n.p[1] })); net.n = F.length; net.best = null; net.words = ''; net.b = modelBox(); const floor = (n) => { const m = /\.(\d+)$/.exec(n.id); return m ? +m[1] : -1; };
-    return { K, W, steps: [() => { for (const n of G) { const r = n.s * 1.35, s = floor(n) - 0.05, c = calm(hex(n.c)); K.turn([n.p[0], n.p[1], n.p[2]], 1, [[0.0001, -r * 0.3, 0], [r, -r * 0.3, 0], [r * 1.05, -r * 0.1, 0], [r, r * 0.12, 1], [r * 0.78, r * 0.3, 1], [r * 0.7, r * 0.18, 1], [0.0001, r * 0.24, 1]], r * 0.9, c, 0.14, s, 14); } },
-      () => { for (const e of S.edges.values()) { const a = S.nodes.get(e.a), b = S.nodes.get(e.b); if (!a || !b) continue; if (/^e\d/.test(e.id)) { W.tube([a.p, b.p], 0.010, [0.70, 0.76, 0.98], 0.75, -0.9, -0.2, 8); } else if (/^u\d/.test(e.id)) { const s = floor(b); W.tube(netCurve(a.p, b.p, 0, 14).map((p, i) => { const t = i / 14, u = t * t * (3 - 2 * t); return [a.p[0] + (b.p[0] - a.p[0]) * u, a.p[1] + (b.p[1] - a.p[1]) * t, a.p[2] + (b.p[2] - a.p[2]) * u]; }), 0.009, calm(hex(e.c)), 0.6, s - 0.85, s - 0.1, 8); } } },
-      () => { for (const n of F) if (n.b) { const [x, y, z] = n.p, w = n.b[0], h = n.b[2], P = [[1, 1], [-1, 1], [-1, -1], [1, -1], [1, 1], [-1, 1]].map(([p, q]) => [x + p * w, y, z + q * h]); K.tube(P, 0.006, STEEL, 0.1, floorOf(n) - 0.4, floorOf(n), 6); } }] };
+    return { K, W, steps: [function* () { for (const n of G) { const r = n.s * 1.35, s = floor(n) - 0.05, c = calm(hex(n.c)); K.turn([n.p[0], n.p[1], n.p[2]], 1, [[0.0001, -r * 0.3, 0], [r, -r * 0.3, 0], [r * 1.05, -r * 0.1, 0], [r, r * 0.12, 1], [r * 0.78, r * 0.3, 1], [r * 0.7, r * 0.18, 1], [0.0001, r * 0.24, 1]], r * 0.9, c, 0.14, s, 14); yield; } },
+      function* () { for (const e of S.edges.values()) { const a = S.nodes.get(e.a), b = S.nodes.get(e.b); if (!a || !b) continue; if (/^e\d/.test(e.id)) { W.tube([a.p, b.p], 0.010, [0.70, 0.76, 0.98], 0.75, -0.9, -0.2, 8); } else if (/^u\d/.test(e.id)) { const s = floor(b); W.tube(netCurve(a.p, b.p, 0, 14).map((p, i) => { const t = i / 14, u = t * t * (3 - 2 * t); return [a.p[0] + (b.p[0] - a.p[0]) * u, a.p[1] + (b.p[1] - a.p[1]) * t, a.p[2] + (b.p[2] - a.p[2]) * u]; }), 0.009, calm(hex(e.c)), 0.6, s - 0.85, s - 0.1, 8); } yield; } },
+      function* () { for (const n of F) if (n.b) { const [x, y, z] = n.p, w = n.b[0], h = n.b[2], P = [[1, 1], [-1, 1], [-1, -1], [1, -1], [1, 1], [-1, 1]].map(([p, q]) => [x + p * w, y, z + q * h]); K.tube(P, 0.006, STEEL, 0.1, floorOf(n) - 0.4, floorOf(n), 6); } }] };
   }
   const floorOf = (n) => +n.id.slice(1);
   const netOn = () => (rich.kind === 'network' || rich.kind === 'graph') && !inLobby();
-  // Built a piece a frame, so the view never stops for it.
+  // The finished shapes go to the graphics chip in pieces of half a megabyte, into buffers of
+  // their own: what is on show stays until all of the new is there.
+  function* netUpload(d) {
+    const vao = gl.createVertexArray(), b = gl.createBuffer(), part = 1 << 17; gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, d.byteLength, gl.STATIC_DRAW);
+    for (let i = 0; i < d.length; i += part) { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferSubData(gl.ARRAY_BUFFER, i * 4, d, i, Math.min(part, d.length - i)); yield true; }
+    gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, b); for (const [l, z, o] of [[0, 3, 0], [1, 3, 12], [2, 4, 24], [3, 4, 40]]) { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, z, gl.FLOAT, false, 56, o); } gl.bindVertexArray(null);
+    return { vao, b, n: d.length / 14 };
+  }
+  function* netWork(job) {
+    for (const f of job.steps) { yield* f(); yield; }
+    const made = { mesh: yield* netUpload(job.K.done()), threads: yield* netUpload(job.W.done()) };
+    for (const at of ['mesh', 'threads']) { if (net[at]) { gl.deleteVertexArray(net[at].vao); gl.deleteBuffer(net[at].b); } net[at] = made[at]; }
+  }
+  // Built a few milliseconds a frame, so the view never stops for it.
   function netStep(now) {
     const dt = Math.min(0.1, Math.max(0, (now - net.last) / 1000)); net.last = now;
     let k = rich.kind + S.state.model + S.nodes.size; let h = 0; for (const n of S.nodes.values()) if (!n.local && n.v) { h = (h * 31 + n.v.length + Math.round((n.v[0] || 0) * 1e4) + Math.round((n.v[n.v.length >> 1] || 0) * 1e4)) | 0; } k += ':' + h;
     if (k !== net.want) { net.want = k; net.wantAt = now; }
-    if (net.want !== net.key && now - net.wantAt > 120) { net.key = net.want; net.job = rich.kind === 'graph' ? graphBuild() : netBuild(); }
+    if (net.want !== net.key && now - net.wantAt > 120) { net.key = net.want; net.job = netWork(rich.kind === 'graph' ? graphBuild() : netBuild()); }
     if (net.job) {
-      const f = net.job.steps.shift(); if (f) { f(); return; }
-      const put = (at, d) => {
-        const M = net[at] = net[at] || { vao: gl.createVertexArray(), b: gl.createBuffer(), n: 0 }; gl.bindVertexArray(M.vao); gl.bindBuffer(gl.ARRAY_BUFFER, M.b); for (const [l, z, o] of [[0, 3, 0], [1, 3, 12], [2, 4, 24], [3, 4, 40]]) { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, z, gl.FLOAT, false, 56, o); }
-        gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW); M.n = d.length / 14; gl.bindVertexArray(null);
-      };
-      put('mesh', net.job.K.done()); put('threads', net.job.W.done()); net.job = null; net.front = -1; net.doneAt = 0; S.play = true;
+      const until = now + (S.session ? 2.5 : 8); let r; do r = net.job.next(); while (!r.done && !r.value && performance.now() < until);
+      if (!r.done) { S.dirty = true; return; }
+      net.job = null; net.front = -1; net.doneAt = 0; S.play = true;
     }
     const end = net.n + 1.4; if (net.front < end) { if (S.play && !S.menuOpen) net.front += dt * 0.85 * (S.speed || 1); if (net.front >= end) net.doneAt = now; S.dirty = true; } else if (!S.session) S.dirty = true;
     // The next example by itself, while you only watch.
@@ -4072,7 +4086,9 @@
   // An exhibit that makes way for another gives its memory back; the brain is built once.
   let brain = null;
   function putExhibit(w, x) { const old = exhibits.get(w); if (old === x) return; if (old && old !== brain) for (const m of old) { gl.deleteVertexArray(m.vao); for (const b of [m.ib, m.vb]) if (b) gl.deleteBuffer(b); } exhibits.set(w, x); }
+  let helix = null;   // always the same shape: worked out once
   function figure(v, pts) {
+    if (v === 'Bioinformatics' && helix) { const x = surfaceVao(helix); x.fit = M.ident(); return x; }
     const B = solid(), ring = (r, y, w, c, g, tilt = 0, n = 64) => { const P = []; for (let i = 0; i <= n; i++) { const a = i / n * TAU, p = [r * Math.cos(a), 0, r * Math.sin(a)]; P.push([p[0], y + p[2] * Math.sin(tilt), p[2] * Math.cos(tilt)]); } for (let i = 0; i < n; i++) B.rod(P[i], P[i + 1], w, c, g, 6); };
     const drum = (r, y0, y1, c, g) => { const R = (y, q, up) => { const o = { p: [], n: [], c, g }; for (let i = 0; i < 40; i++) { const a = -i / 40 * TAU; o.p.push([q * Math.cos(a), y, q * Math.sin(a)]); o.n.push(up ? [0, up, 0] : [Math.cos(a), 0, Math.sin(a)]); } return o; }; B.sweep([R(y0, r), R(y1, r)]); B.sweep([R(y1, r, 1), R(y1, 0.001, 1)]); };
     const tint = hex((PLACES.find((x) => x[0] === v) || [])[3]);
@@ -4092,7 +4108,7 @@
       for (const p of pts) { const near = pts.filter((q) => q !== p).map((q) => [len(sub(q.p, p.p)), q]).sort((a, b) => a[0] - b[0]).slice(0, 2); for (const [, q] of near) B.rod(p.p, q.p, 0.0035, mix3(p.c, q.c, 0.5), 0.7, 5); }
       const cols = [...new Map(pts.map((p) => [p.c.join(), p.c])).values()].slice(0, 5); cols.forEach((c, i) => ring(0.62 - i * 0.035, 0, 0.0045, c, 1.2, -0.5 + i * 0.33)); B.rod([0, -0.66, 0], [0, -0.50, 0], 0.01, tint, 0.8);
     }
-    const x = surfaceVao(B.done()); x.fit = M.ident(); return x;
+    const d = B.done(); if (v === 'Bioinformatics') helix = d; const x = surfaceVao(d); x.fit = M.ident(); return x;
   }
   // The Models door: a mind, one half grown and one half built. The left is folded like a cortex; the
   // right is the same shape made of units and links, with signals running along them.
@@ -4122,7 +4138,7 @@
   }
   function exhibitOf(nodes, v) {
     if (v === 'Live') return brain || (brain = mind());
-    const all = new Map(nodes.map((n) => [n.id, n])), mol = all.has('ca0') && cartoon(all, null), algo = !mol && nodes.some((n) => n.k === 'unit' && n.b);
+    const all = new Map(nodes.map((n) => [n.id, n])), mol = all.has('ca0') && whole(cartoon(all, null)), algo = !mol && nodes.some((n) => n.k === 'unit' && n.b);
     if (mol) nodes = nodes.filter((n) => n.k === 'residue');
     const use = nodes.filter((n) => n.p && !/^(star|panel|portal|cloud|field|terrain|dots|label|estar|char|merge|traj)$/.test(n.k) && (n.b || n.s)), lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; if (!use.length) return null;
     for (const n of use) for (let i = 0; i < 3; i++) { const e = n.b ? n.b[i] : n.s; lo[i] = Math.min(lo[i], n.p[i] - e); hi[i] = Math.max(hi[i], n.p[i] + e); }

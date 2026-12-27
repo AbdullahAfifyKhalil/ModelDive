@@ -278,7 +278,7 @@ pub fn files(path: &std::path::Path, name: &str, kind: ModelKind, config: &Json,
             out.push(Command {
                 title: mark("Docker, with vLLM on an NVIDIA card"),
                 note: mark("For many users at once. The model's folder is lent to the container, not copied."),
-                text: format!("docker run --gpus all --ipc=host -p 8000:8000 {next}\n  -v {}:/model:ro {next}\n  vllm/vllm-openai:latest {next}\n  --model /model --served-model-name {tag}", quote(&p), next = if cfg!(windows) { '`' } else { '\\' }),
+                text: format!("docker run --gpus all --ipc=host -p 8000:8000 {next}\n  -v {} {next}\n  vllm/vllm-openai:latest {next}\n  --model /model --served-model-name {tag}", quote(&format!("{p}:/model:ro")), next = if cfg!(windows) { '`' } else { '\\' }),
             });
         }
     }

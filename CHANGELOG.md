@@ -7,6 +7,15 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Headset:** the picture of a moving lesson stopped after about 40 seconds and stayed still until the minute was over. Lessons now go on without a stop.
+- **Headset:** opening a model, or changing to another, no longer makes the view stutter: shapes, protein ribbons and letters are built a few milliseconds a frame, and the line of words above and below a language model is measured a few times instead of hundreds. Measured on a Quest 3S: from up to 34 lost frames when the language model opens to between 0 and 6.
+- **Windows installer:** it is a 64-bit package now and installs in `Program Files`; 0.5.0 went to `Program Files (x86)`.
+- **Windows:** the commands on the Deploy page are written for PowerShell, and work with a program or a model in a folder whose name has spaces.
+- **Linux:** a systemd service written while the app runs from its AppImage names the AppImage, so it starts after the app has closed.
+- **Homebrew:** the steps in the cask file are the ones today's Homebrew accepts.
+
 ## [0.5.0] - 2026-12-27
 
 ### Learn: from zero to a model at work

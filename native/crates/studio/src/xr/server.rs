@@ -878,7 +878,7 @@ fn connection(stream: TcpStream, s: &Shared, tls: bool, door: &Door) {
                 http::json(&mut conn, 200, &super::lessons::list(), &sec);
             }
             ("GET", "/lesson.png") => {
-                if s.clients.authenticate(req.bearer()).is_err() {
+                if !s.clients.known(req.bearer()) {
                     http::error(&mut conn, 401, "unauthorized", "pair this device first");
                 } else if let Some((png, hand, answer)) = super::lessons::picture(req.bearer().unwrap_or_default(), &super::lessons::Want::read(|k| req.param(k).map(String::from))) {
                     let mut head = sec.to_vec();

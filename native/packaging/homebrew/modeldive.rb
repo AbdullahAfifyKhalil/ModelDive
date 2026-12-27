@@ -4,8 +4,11 @@
 # Homebrew Cask for ModelDive (Universal macOS: Apple Silicon & Intel).
 # Auto-stamped with release version and SHA-256 during GitHub Release publishing.
 #
-# Install directly from a release asset or tap:
-#   brew install --cask ./modeldive.rb
+# Homebrew installs casks from a tap only, so put the downloaded file into one of your own:
+#   brew tap-new --no-git local/modeldive
+#   mkdir -p "$(brew --repository local/modeldive)/Casks"
+#   cp modeldive.rb "$(brew --repository local/modeldive)/Casks/"
+#   brew install --cask local/modeldive/modeldive
 
 cask "modeldive" do
   version "0.3.13"

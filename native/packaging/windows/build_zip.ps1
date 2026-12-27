@@ -141,6 +141,6 @@ if ($Msi) {
     $MsiPath = "$Out\ModelDive-$Version-windows-x64.msi"
     $ProductCode = Get-DeterministicProductCode -Version $Version
     Write-Host "Building MSI ($Version, ProductCode=$ProductCode)..."
-    Invoke-Native -FilePath "wix" -Arguments @("build", "$PSScriptRoot\modeldive.wxs", "-d", "Version=$Version", "-d", "ProductCode=$ProductCode", "-d", "Stage=$Stage", "-o", $MsiPath) -Label "wix build"
+    Invoke-Native -FilePath "wix" -Arguments @("build", "$PSScriptRoot\modeldive.wxs", "-arch", "x64", "-d", "Version=$Version", "-d", "ProductCode=$ProductCode", "-d", "Stage=$Stage", "-o", $MsiPath) -Label "wix build"
     Invoke-CodeSign -TargetPath $MsiPath
 }

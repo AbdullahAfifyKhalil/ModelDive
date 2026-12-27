@@ -343,6 +343,20 @@ impl Clients {
 
     /// Check a bearer token with per-IP failure backoff against brute-force probing.
     pub fn authenticate_from(&self, token: Option<&str>, ip: Option<std::net::IpAddr>) -> Result<Caller, AuthError> {
+        let (caller, rate) = self.recognise(token, ip)?;
+        if !self.rate_ok(&caller.id, rate) {
+            return Err(AuthError::RateLimited);
+        }
+        Ok(caller)
+    }
+
+    /// Is this the token of a client that may still come in? Not counted as a call: for the
+    /// pictures of a moving lesson, of which a headset asks many each second.
+    pub fn known(&self, token: Option<&str>) -> bool {
+        self.recognise(token, None).is_ok()
+    }
+
+    fn recognise(&self, token: Option<&str>, ip: Option<std::net::IpAddr>) -> Result<(Caller, u32), AuthError> {
         if let Some(ip) = ip {
             if let Ok(mut b) = self.ip_backoff.lock() {
                 let now = Instant::now();
@@ -374,7 +388,7 @@ impl Clients {
                 }
             }
         };
-        let (caller, rate) = {
+        let found = {
             let Ok(mut l) = self.list.lock() else { return Err(AuthError::Unknown) };
             // Compare with every hash so the time does not say which one matched.
             let mut found = None;
@@ -415,10 +429,7 @@ impl Clients {
                 b.remove(&ip);
             }
         }
-        if !self.rate_ok(&caller.id, rate) {
-            return Err(AuthError::RateLimited);
-        }
-        Ok(caller)
+        Ok(found)
     }
 
     fn rate_ok(&self, id: &str, per_minute: u32) -> bool {
@@ -568,6 +579,8 @@ mod tests {
             assert!(cs.authenticate(Some(&tok)).is_ok());
         }
         assert_eq!(cs.authenticate(Some(&tok)), Err(AuthError::RateLimited));
+        // The pictures of a lesson go on, for this client and no other.
+        assert!(cs.known(Some(&tok)) && !cs.known(Some("mdc_wrong")) && !cs.known(None));
         // Move the expiry into the past.
         if let Ok(mut l) = cs.list.lock() {
             if let Some(x) = l.iter_mut().find(|x| x.id == c.id) {

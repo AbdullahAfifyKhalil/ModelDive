@@ -18497,3 +18497,1475 @@ your machine and its electricity	המכונה שלכם והחשמל שלה
 “{}”: {} after its own prompt, {} after the other	„{}”: {} אחרי הפרומפט שלו, {} אחרי האחר
 “{}”: {}%, place {}	„{}”: {}%, מקום {}
 … and {} more	… ועוד {}
+"#" * 3 gives ###.	"#" * 3 נותן ###.
+(Swapped + missing + added) ÷ words said.	(הוחלפו + חסרות + נוספו) ÷ המילים שנאמרו.
+(x − smallest) ÷ (largest − smallest) for every x.	(x − הקטן ביותר) ÷ (הגדול ביותר − הקטן ביותר) לכל x.
++ joins a text only with a text. Turn the number into text with str(), or put a comma inside print.	+ מחבר טקסט רק עם טקסט. הפכו את המספר לטקסט בעזרת str(), או שימו פסיק בתוך print.
+// divides and drops the rest. % gives only the rest.	// מחלק ומשמיט את השארית. % נותן רק את השארית.
+1,000 ÷ step gives the columns in a second. Times the bands.	1,000 ÷ המרחק נותן את העמודות בשנייה. כפול הפסים.
+10 words were said. One was swapped and one is missing. What is the word error rate?	נאמרו 10 מילים. אחת הוחלפה ואחת חסרה. מהו שיעור שגיאות המילים?
+2 (keys and values) × layers × width × tokens × bytes.	2 (מפתחות וערכים) × שכבות × רוחב × טוקנים × בייטים.
+2 is at position 2, the last one.	2 נמצא במיקום 2, האחרון.
+25 is not bigger than 25. For that you write >=, bigger or equal.	25 לא גדול מ-25. בשביל זה כותבים >=, גדול או שווה.
+32 passes	32 מעברים
+4 passes	4 מעברים
+5 is at position 0, because counting starts at 0.	5 נמצא במיקום 0, כי הספירה מתחילה ב-0.
+600 days of a bakery: weekday, warmth, offer, the sales of yesterday and of a week ago, and the kilos sold. Train a network to predict a number	600 ימים של מאפייה: יום בשבוע, חום, מבצע, המכירות של אתמול ושל לפני שבוע, והקילוגרמים שנמכרו. אמנו רשת לחזות מספר
+7 billion weights	7 מיליארד משקלים
+70% yes from each	70% כן מכל אחד
+8 examples fit. You want a batch of 32. How many passes come before one step?	8 דוגמאות נכנסות. אתם רוצים אצווה של 32. כמה מעברים באים לפני צעד אחד?
+8 passes	8 מעברים
+A big batch on a small machine	אצווה גדולה על מכונה קטנה
+A bracket was opened and never closed. Count the opening and closing brackets.	סוגר נפתח ולא נסגר. ספרו את הסוגריים הפותחים והסוגרים.
+A check after each step	בדיקה אחרי כל צעד
+A check that the program itself makes was not true.	בדיקה שהתוכנית עצמה עורכת לא התקיימה.
+A checksum works like a fingerprint. It reads the whole file and makes one short code out of it.	סכום ביקורת עובד כמו טביעת אצבע. הוא קורא את כל הקובץ ויוצר ממנו קוד קצר אחד.
+A cleaning robot gets a point for every bit of dirt it picks up. That sounds fair.	רובוט ניקוי מקבל נקודה על כל פיסת לכלוך שהוא אוסף. זה נשמע הוגן.
+A cleverer way looks twice for each step: here, and where the step would end. It goes the middle way.	דרך חכמה יותר מביטה פעמיים בכל צעד: כאן, ובמקום שבו הצעד ייגמר. ואז היא הולכת בדרך האמצע.
+A column holds {}. You keep the values above {}. What is their mean?	בעמודה יש {}. אתם שומרים את הערכים שמעל {}. מה הממוצע שלהם?
+A computer's chance is a fixed list of numbers. The seed says where it begins. Same seed, same list.	המקריות של מחשב היא רשימה קבועה של מספרים. הזרע אומר איפה היא מתחילה. אותו זרע, אותה רשימה.
+A detail was left out of the summary, and the page is gone. What can the agent do?	פרט הושמט מהסיכום, והעמוד כבר איננו. מה הסוכן יכול לעשות?
+A dictionary keeps each value under a name instead of a position. This name is called the key.	מילון שומר כל ערך תחת שם במקום מיקום. לשם הזה קוראים מפתח.
+A faster model	מודל מהיר יותר
+A few tries may have been luck	אולי כמה ניסיונות היו מזל
+A film came out today and nobody has clicked it. How can it still be suggested?	סרט יצא היום ואף אחד לא לחץ עליו. איך בכל זאת אפשר להציע אותו?
+A film has {} frames in each second and lasts {} seconds. How many pictures must be painted?	בסרט יש {} פריימים בכל שנייה והוא נמשך {} שניות. כמה תמונות צריך לצייר?
+A film is many pictures in a second, called frames. Painted one by one, each would be a little different, and the film would flicker.	סרט הוא הרבה תמונות בשנייה, שנקראות פריימים. אם מציירים אותן אחת אחת, כל אחת תהיה קצת שונה והסרט ירצד.
+A filter keeps 4 of 10 rows. You want the mean of the kept rows. What do you divide their sum by?	סינון שומר 4 מתוך 10 שורות. אתם רוצים את הממוצע של השורות שנשמרו. במה מחלקים את הסכום שלהן?
+A full painting takes {} steps. You start from your own picture with a strength of {}%. How many steps are run?	ציור מלא לוקח {} צעדים. אתם מתחילים מהתמונה שלכם בעוצמה של {}%. כמה צעדים רצים?
+A function shows its result with print, but has no return. Can the next line calculate with the result?	פונקציה מציגה את התוצאה שלה עם print, אבל אין בה return. האם השורה הבאה יכולה לחשב עם התוצאה?
+A good agent also writes notes into a file. The desk stays free, and it looks a note up when it needs it.	סוכן טוב גם כותב פתקים לקובץ. השולחן נשאר פנוי, והוא בודק פתק כשהוא צריך אותו.
+A graph only says who is joined to whom. Draw it this way or that way, it is the same graph. But a model wants numbers.	גרף אומר רק מי מחובר למי. אפשר לצייר אותו כך או אחרת, זה אותו גרף. אבל מודל רוצה מספרים.
+A helper that never gives up can cost a lot of money. Yours stops after ten steps.	עוזר שאף פעם לא מוותר יכול לעלות הרבה כסף. שלכם נעצר אחרי עשרה צעדים.
+A helper with tools	עוזר עם כלים
+A higher guidance	הנחיה גבוהה יותר
+A hundred additions in three lines. Look at Step by step to see the loop turn.	מאה חיבורים בשלוש שורות. הביטו ב„צעד אחר צעד” כדי לראות את הלולאה מסתובבת.
+A library is ready code that others wrote. NumPy is the library for arrays: many numbers of the same kind.	ספרייה היא קוד מוכן שאחרים כתבו. NumPy היא הספרייה למערכים: הרבה מספרים מאותו סוג.
+A limit decides when to call. If it is low, you get many false alarms. If it is high, you miss real faults.	גבול קובע מתי להתריע. אם הוא נמוך, מקבלים הרבה אזעקות שווא. אם הוא גבוה, מפספסים תקלות אמיתיות.
+A line with if, for, while, def or else ends with a colon.	שורה עם if, for, while, def או else מסתיימת בנקודתיים.
+A list keeps many values in a row, under one name. It stands in square brackets, with commas between the values.	רשימה שומרת הרבה ערכים בשורה תחת שם אחד. היא עומדת בסוגריים מרובעים, עם פסיקים בין הערכים.
+A list of three texts	רשימה של שלושה טקסטים
+A list of {} words	רשימה של {} מילים
+A long text is read once, that is quick.	טקסט ארוך נקרא פעם אחת, וזה מהיר.
+A longer mean would be wrong	ממוצע ארוך יותר היה שגוי
+A longer plan	תוכנית ארוכה יותר
+A loop needs a row of values, for example a list or range(5).	לולאה צריכה שורה של ערכים, למשל רשימה או range(5).
+A loud robot is still a robot.	רובוט רועש הוא עדיין רובוט.
+A map of the goal	מפה של השער
+A mask marks the part that may change. Everything outside is taken from your own picture.	מסכה מסמנת את החלק שמותר לו להשתנות. כל מה שמחוצה לה נלקח מהתמונה שלכם.
+A million things in a moment	מיליון דברים ברגע אחד
+A model can only write text. Your program must do the work. Write call(name, inputs): find the function in tools and give back what it returns for the list inputs. If there is no such tool, give back the text no such tool.	מודל יכול רק לכתוב טקסט. את העבודה חייבת התוכנית שלכם לעשות. כתבו call(name, inputs): מצאו את הפונקציה ב-tools והחזירו את מה שהיא נותנת עבור הרשימה inputs. אם אין כלי כזה, החזירו את הטקסט no such tool.
+A model can turn a few seconds of speech into a place on a map. The same person lands close by every time.	מודל יכול להפוך כמה שניות של דיבור למקום על מפה. אותו אדם נוחת קרוב בכל פעם.
+A model cannot press a button. It writes a small form: the name of the tool, and what goes into its fields.	מודל לא יכול ללחוץ על כפתור. הוא כותב טופס קטן: שם הכלי, ומה נכנס לשדות שלו.
+A molecule is a graph. The atoms are the dots, the bonds are the lines. This one is alcohol.	מולקולה היא גרף. האטומים הם הנקודות, הקשרים הם הקווים. זו כאן היא אלכוהול.
+A move brings {} points. The critic expected {}. How strongly, and in which direction, is the move pushed?	מהלך מביא {} נקודות. המבקר ציפה ל-{}. כמה חזק ולאיזה כיוון נדחף המהלך?
+A move has a chance of {}%. It may grow by {}% of itself in one round. Up to which chance, in %, does pushing still count?	למהלך יש סיכוי של {}%. מותר לו לגדול ב-{}% מעצמו בסיבוב אחד. עד איזה סיכוי, ב-%, הדחיפה עדיין נחשבת?
+A name for a value	שם לערך
+A name holds one value. The old one is gone.	שם מחזיק ערך אחד. הישן נעלם.
+A new person arrives. Their row in the table is empty, so there is nothing to learn from yet.	אדם חדש מגיע. השורה שלו בטבלה ריקה, ולכן עדיין אין ממה ללמוד.
+A new slice starts every {} thousandths of a second, and each has {} bands. How many numbers is that in a second?	פרוסה חדשה מתחילה כל {} אלפיות השנייה, ובכל אחת {} פסים. כמה מספרים זה בשנייה?
+A number and a text do not fit together. Python stops.	מספר וטקסט לא מתאימים זה לזה. Python נעצר.
+A page can hide an order, and a model can fall for it. Plan for the day when that happens.	עמוד יכול להסתיר פקודה, ומודל יכול ליפול בפח. התכוננו ליום שבו זה יקרה.
+A person has made {} clicks. The crowd weighs as much as {} clicks. What is the share of the person's own taste, from 0 to 1?	אדם לחץ {} לחיצות. הקהל שוקל כמו {} לחיצות. מה החלק של הטעם של האדם עצמו, מ-0 עד 1?
+A person has the numbers {} and {}. A film has {} and {}. How many stars does the model expect?	לאדם יש המספרים {} ו-{}. לסרט יש {} ו-{}. לכמה כוכבים המודל מצפה?
+A picture is {} × {} pixels. Its code is 8 times smaller on each side and has 4 layers. How many numbers are in the code?	תמונה היא {} × {} פיקסלים. הקוד שלה קטן פי 8 בכל צלע ויש לו 4 שכבות. כמה מספרים יש בקוד?
+A picture of 512 × 512 pixels holds 786,432 numbers. To clean all of them at every step is slow.	תמונה של 512 × 512 פיקסלים מכילה 786,432 מספרים. לנקות את כולם בכל צעד זה איטי.
+A place for every dot	מקום לכל נקודה
+A place in a list or a text is a whole number.	מקום ברשימה או בטקסט הוא מספר שלם.
+A player can shoot to the left, the middle or the right. At first all three are equally likely.	שחקן יכול לבעוט שמאלה, לאמצע או ימינה. בהתחלה שלושתם סבירים באותה מידה.
+A sampler takes {} steps. Looks in each step: {}. One look takes {} seconds. How many seconds is that?	מספר הצעדים של דוגם: {}. מבטים בכל צעד: {}. מבט אחד לוקח {} שניות. כמה שניות זה בסך הכול?
+A search for exact words finds X-204 at once. But it misses a page that says it in other words.	חיפוש של מילים מדויקות מוצא את X-204 מיד. אבל הוא מפספס עמוד שאומר זאת במילים אחרות.
+A second model reads the question together with each page. That is slow, but it judges much better.	מודל שני קורא את השאלה יחד עם כל עמוד. זה איטי, אבל הוא שופט הרבה יותר טוב.
+A sensor measures a machine every hour. Nobody can tell you in advance what a fault will look like.	חיישן מודד מכונה בכל שעה. אף אחד לא יכול לומר לכם מראש איך תיראה תקלה.
+A sensor shows {}. Expected was {}, and the usual spread is {}. How many spreads is it away?	חיישן מראה {}. הצפוי היה {}, והפיזור הרגיל הוא {}. כמה פיזורים הוא רחוק?
+A sheet of paper is 1 thick. Each fold doubles that. Count in folds how many it takes to reach 1000 or more.	עוביו של דף נייר הוא 1. כל קיפול מכפיל אותו. ספרו ב-folds כמה צריך כדי להגיע ל-1000 או יותר.
+A shop has a million things. If a big network looks at each of them for you, you wait for many minutes.	בחנות יש מיליון דברים. אם רשת גדולה תביט בכל אחד מהם בשבילכם, תחכו הרבה דקות.
+A shop sold {} cups in one week. What is the trend in the middle of this week?	חנות מכרה {} גביעים בשבוע אחד. מהי המגמה באמצע השבוע הזה?
+A simple clue is friends in common. Two people who share three friends may well meet one day.	רמז פשוט הוא חברים משותפים. שני אנשים עם שלושה חברים משותפים עשויים בהחלט להיפגש יום אחד.
+A sketch with the house on the left	סקיצה עם הבית משמאל
+A small program	תוכנית קטנה
+A small program compares each result with the right one. Nobody has to read the tries.	תוכנית קטנה משווה כל תוצאה לתוצאה הנכונה. אף אחד לא צריך לקרוא את הניסיונות.
+A small search engine	מנוע חיפוש קטן
+A staircase	מדרגות
+A summary makes room. But it is shorter, so details get lost.	סיכום מפנה מקום. אבל הוא קצר יותר, ולכן פרטים הולכים לאיבוד.
+A table can be a list in which every row is a dictionary. The keys are the names of the columns.	טבלה יכולה להיות רשימה שבה כל שורה היא מילון. המפתחות הם שמות העמודות.
+A text began with a quote and has no closing quote.	טקסט התחיל במירכאה ואין לו מירכאה סוגרת.
+A text has {} words. Pieces are {} words long and share {} words with the next one. How many pieces are there?	בטקסט יש {} מילים. כל קטע הוא באורך {} מילים וחולק {} מילים עם הבא. כמה קטעים יש?
+A variable is a name for a value. The line x = 3 puts the 3 into a box called x.	משתנה הוא שם לערך. השורה x = 3 שמה את ה-3 בתוך קופסה בשם x.
+A voice makes {} waves a second. How many waves are in a sound of {} seconds?	קול יוצר {} גלים בשנייה. כמה גלים יש בצליל של {} שניות?
+A voice says every word right, but it sounds like a robot. What is missing?	קול אומר כל מילה נכון, אבל נשמע כמו רובוט. מה חסר?
+Above, below or zero	מעל, מתחת או אפס
+Add 1 ÷ (60 + place) for both lists. High in both beats first in only one.	חברו 1 ÷ (60 + מקום) לשתי הרשימות. גבוה בשתיהן מנצח מקום ראשון באחת בלבד.
+Add a third change	מוסיפים שינוי שלישי
+Add machines. Then make the talking cheaper.	הוסיפו מכונות. ואז הוזילו את הדיבור.
+Add the numbers from 1 to 100	לחבר את המספרים מ-1 עד 100
+Add the seven days and divide by 7.	חברו את שבעת הימים וחלקו ב-7.
+Add them up and divide by how many there are.	חברו אותם וחלקו בכמה שיש.
+Add up the hits and divide by the best possible order. One number is left, and 1 is perfect. It is called NDCG.	חברו את הפגיעות וחלקו בסדר הטוב ביותר האפשרי. נשאר מספר אחד, ו-1 הוא מושלם. קוראים לזה NDCG.
+Add {}	להוסיף {}
+After 1,000 steps of {}: {} instead of {}	אחרי 1,000 צעדים של {}: {} במקום {}
+After many shots a good habit has grown. The player never wrote down what each corner is worth.	אחרי הרבה בעיטות צמח הרגל טוב. השחקן מעולם לא רשם כמה שווה כל פינה.
+After one round	אחרי סיבוב אחד
+After one round x is 2, and 2 is still bigger than 0.	אחרי סיבוב אחד x הוא 2, ו-2 עדיין גדול מ-0.
+After {} minutes: {} points, {} of {} spots clean	אחרי {} דקות: {} נקודות, {} מתוך {} מקומות נקיים
+After {} of {} rounds, total is {}	אחרי {} מתוך {} סיבובים, total הוא {}
+After {} shots and {} goals: the right corner has {}	אחרי {} בעיטות ו-{} גולים: לפינה הימנית יש {}
+After {} slices: “{}”	אחרי {} פרוסות: „{}”
+Agents and your documents	סוכנים והמסמכים שלכם
+All eight tries are right. What does the model learn from them?	כל שמונת הניסיונות נכונים. מה המודל לומד מהם?
+All numbers at once	כל המספרים בבת אחת
+All steps × the strength.	כל הצעדים × העוצמה.
+All the words are already there.	כל המילים כבר שם.
+Almost nothing	כמעט כלום
+Always compare with a very simple guess: the same as last week. A model must beat that to be worth its work.	השוו תמיד לניחוש פשוט מאוד: כמו בשבוע שעבר. מודל חייב לנצח אותו כדי שישתלם.
+Amount of luck	כמות המזל
+An agent makes few mistakes, but long jobs still fail. What helps most?	סוכן עושה מעט טעויות, אבל עבודות ארוכות עדיין נכשלות. מה עוזר יותר מכול?
+An agent sees only what lies on its desk: the text it gets with each step. When the desk is full, old pages fall off.	סוכן רואה רק את מה שעל השולחן שלו: הטקסט שהוא מקבל בכל צעד. כשהשולחן מלא, עמודים ישנים נופלים.
+An agent sorts your photos into albums. Which right should it not get?	סוכן ממיין את התמונות שלכם לאלבומים. איזו הרשאה הוא לא צריך לקבל?
+An agent without a limit can run forever. Write agent(goal): begin with x = 0 and put step(x) into x again and again until x is at least goal, but at most 10 times. Give back x and how many steps it took.	סוכן בלי גבול יכול לרוץ לנצח. כתבו agent(goal): התחילו עם x = 0 והכניסו step(x) ל-x שוב ושוב עד ש-x הוא לפחות goal, אבל לכל היותר 10 פעמים. החזירו את x ואת מספר הצעדים שנדרשו.
+An array knows its shape, here 2 rows and 3 columns. The work runs in fast machine code, much quicker than a Python loop.	מערך מכיר את הצורה שלו, כאן 2 שורות ו-3 עמודות. העבודה רצה בקוד מכונה מהיר, הרבה יותר מהר מלולאת Python.
+An error	שגיאה
+Ana and Ben	Ana ו-Ben
+Ana and Ben share 3 of 4 friends. Ana and Cem share 3 of 30. Which two are more likely to meet?	ל-Ana ול-Ben משותפים 3 מתוך 4 חברים. ל-Ana ול-Cem משותפים 3 מתוך 30. אילו שניים צפויים יותר להיפגש?
+Ana and Cem	Ana ו-Cem
+Another code, so other data: row {}	קוד אחר, כלומר נתונים אחרים: שורה {}
+Answer from your own pages	תשובות מהעמודים שלכם
+Ask before every round. Stop as soon as the answer is False.	שאלו לפני כל סיבוב. עצרו ברגע שהתשובה היא False.
+Ask first whether name is in tools. tools[name](*inputs) hands over the list one by one.	שאלו קודם אם name נמצא ב-tools. tools[name](*inputs) מוסר את הרשימה איבר אחר איבר.
+Ask from the top. The first question with the answer True wins; else takes the rest.	שאלו מלמעלה. השאלה הראשונה שתשובתה True מנצחת; else לוקח את השאר.
+Ask it about a day	לשאול אותו על יום
+Ask me before it acts	לשאול אותי לפני פעולה
+At every step	בכל צעד
+At first each atom only knows itself. In each round it hears from its neighbours, so news travels one bond further.	בהתחלה כל אטום מכיר רק את עצמו. בכל סיבוב הוא שומע מהשכנים שלו, וכך החדשות מתקדמות קשר אחד.
+At last all of this becomes a wave, and the loudspeaker can play it.	לבסוף כל זה נעשה לגל, והרמקול יכול לנגן אותו.
+At random from the whole year	באקראי מכל השנה
+At the end all atoms are added up to one short list. From this list the model guesses: does it dissolve in water?	בסוף מחברים את כל האטומים לרשימה קצרה אחת. מהרשימה הזאת המודל מנחש: האם זה מתמוסס במים?
+At the start	בהתחלה
+At the start there is only noise.	בהתחלה יש רק רעש.
+Atoms are dots too	גם אטומים הם נקודות
+Attention by hand	קשב ביד
+Average for each city	ממוצע לכל עיר
+Beat yesterday	לנצח את אתמול
+Before the first step	לפני הצעד הראשון
+Bend	עיקול
+Bend the road, then change the number of steps.	עקמו את הדרך, ואז שנו את מספר הצעדים.
+Better answers	תשובות טובות יותר
+Better search, better pieces	חיפוש טוב יותר, קטעים טובים יותר
+Better than expected	טוב מהצפוי
+Better than expected: do it more. Worse: do it less. The learning gets much calmer.	טוב מהצפוי: לעשות יותר. גרוע מהצפוי: לעשות פחות. הלמידה נעשית רגועה בהרבה.
+Between texts, + joins. Between numbers, + adds. A text and a number do not fit together.	בין טקסטים, + מצמיד. בין מספרים, + מחבר. טקסט ומספר לא מתאימים זה לזה.
+Between two texts, + joins them. So "3" + "4" becomes the text "34".	בין שני טקסטים, + מצמיד אותם. כך "3" + "4" נעשה לטקסט "34".
+Big changes need more memory	שינויים גדולים צריכים יותר זיכרון
+Big pieces cannot be stored	אי אפשר לאחסן קטעים גדולים
+Billions of numbers × bits ÷ 8 = gigabytes.	מיליארדי מספרים × ביטים ÷ 8 = ג׳יגה-בייט.
+Billions of parameters	מיליארדי פרמטרים
+Billions of parameters × bits ÷ 8 = gigabytes.	מיליארדי פרמטרים × ביטים ÷ 8 = ג׳יגה-בייט.
+Billions of parameters × bytes for each = gigabytes.	מיליארדי פרמטרים × בייטים לכל אחד = ג׳יגה-בייט.
+Both 5 and 7	גם 5 וגם 7
+Both lists have one hit in the first five. Which list is better?	בשתי הרשימות יש פגיעה אחת בחמשת הראשונים. איזו רשימה טובה יותר?
+Both say yes	שניהם אומרים כן
+Both the same, it is 3 each time	שניהם אותו דבר, בכל פעם זה 3
+Both yes by chance, plus both no by chance.	שניהם כן במקרה, ועוד שניהם לא במקרה.
+Bread sales (table with numbers to predict)	מכירות לחם (טבלה עם מספרים לחיזוי)
+Bright cells show which earlier words the model uses for each word. If the page says there is no attention, your model works in another way: open the small demo model to see it.	תאים בהירים מראים באילו מילים קודמות המודל משתמש לכל מילה. אם העמוד אומר שאין קשב, המודל שלכם עובד בדרך אחרת: פתחו את מודל ההדגמה הקטן כדי לראות זאת.
+Bring mine back	החזרת התוכנית שלי
+Bring more pages, and make the answers more faithful. Where is the weak spot?	הביאו יותר עמודים, ועשו את התשובות נאמנות יותר. איפה נקודת החולשה?
+Bring numbers to the same size	להביא מספרים לאותו גודל
+Build a helper that uses tools	לבנות עוזר שמשתמש בכלים
+Build a small search in three programs, then let a model answer from the page it finds.	בנו חיפוש קטן בשלוש תוכניות, ואז תנו למודל לענות מהעמוד שהוא מוצא.
+Build the dict count: each word is a key, and its value is how often the word comes.	בנו את המילון count: כל מילה היא מפתח, והערך שלה הוא מספר הפעמים שהמילה מופיעה.
+Build the list long with only those words that have more than four letters.	בנו את הרשימה long רק עם המילים שיש בהן יותר מארבע אותיות.
+But a cut can fall in the middle of the answer. Then no piece holds all of it.	אבל חיתוך יכול ליפול באמצע התשובה. אז אף קטע לא מחזיק את כולה.
+But a tiny step can get lost when it is added to a big weight. So the weights are also kept in 32 bits, and the steps are added there.	אבל צעד זעיר יכול ללכת לאיבוד כשמוסיפים אותו למשקל גדול. לכן שומרים את המשקלים גם ב-32 ביט, ומוסיפים את הצעדים שם.
+But someone who knows everybody shares friends with all. So divide by the number of all friends that the two have.	אבל למי שמכיר את כולם יש חברים משותפים עם כולם. אז חלקו במספר כל החברים שיש לשניים.
+By chance {}, in truth {}: kappa {}	במקרה {}, במציאות {}: קאפה {}
+By its description	לפי התיאור שלו
+By its stars	לפי הכוכבים שלו
+By layers	לפי שכבות
+Call a tool by its name	לקרוא לכלי בשמו
+Care of the machine	טיפול במכונה
+Celebrate, it is better	לחגוג, הוא טוב יותר
+Cem knows so many people that 3 says little.	Cem מכיר כל כך הרבה אנשים, ש-3 אומר מעט.
+Change a single digit, and the code is a different one. Write it in your log, and you will always know which data it was.	שנו ספרה אחת, והקוד שונה. כתבו אותו ביומן שלכם, ותמיד תדעו אילו נתונים היו אלה.
+Change how fast and how high the voice speaks.	שנו כמה מהר וכמה גבוה הקול מדבר.
+Change how long a slice is, and how far it is to the next one.	שנו את אורך הפרוסה, ואת המרחק עד הפרוסה הבאה.
+Change how often both say yes, and how often they agree.	שנו כמה פעמים שניהם אומרים כן, וכמה פעמים הם מסכימים.
+Change only a part	לשנות רק חלק
+Change the length and the frames in each second.	שנו את האורך ואת מספר הפריימים בשנייה.
+Change the length of the walks and how many there are.	שנו את אורך הטיולים ואת מספרם.
+Change the number of things, and how many are picked for a closer look.	שנו את מספר הדברים, וכמה מהם נבחרים למבט קרוב.
+Change the size of the model and the bits. How many cards does it take?	שנו את גודל המודל ואת מספר הביטים. כמה כרטיסים צריך?
+Change the size of the picture and the number of steps.	שנו את גודל התמונה ואת מספר הצעדים.
+Change the size of the pieces and how much they overlap. Does one piece hold the whole answer?	שנו את גודל הקטעים ואת מידת החפיפה. האם קטע אחד מחזיק את כל התשובה?
+Change the strength. Then switch the mask on.	שנו את העוצמה. ואז הפעילו את המסכה.
+Change the tries and the share that is right. When is there nothing to learn?	שנו את מספר הניסיונות ואת החלק הנכון. מתי אין מה ללמוד?
+Check the exercise	בדקו את התרגיל
+Choose a question and a number. Then let the model make a mistake in the form.	בחרו שאלה ומספר. ואז תנו למודל לטעות בטופס.
+Choose a question and see which pages point the same way.	בחרו שאלה וראו אילו עמודים מצביעים לאותו כיוון.
+Choose a question. Then decide how much each of the two lists counts.	בחרו שאלה. ואז החליטו כמה כל אחת משתי הרשימות נחשבת.
+Choose a row and change its price. Then put it back.	בחרו שורה ושנו את המחיר שלה. ואז החזירו אותו.
+Choose a text and go through the steps.	בחרו טקסט ועברו על הצעדים.
+Choose a way	לבחור דרך
+Choose an error. Find its line and see how it is repaired.	בחרו שגיאה. מצאו את השורה שלה וראו איך מתקנים אותה.
+Choose how far to count, then go through the loop step by step.	בחרו עד כמה לספור, ואז עברו על הלולאה צעד אחר צעד.
+Choose how many days to look back. Which two help most?	בחרו כמה ימים להביט אחורה. אילו שניים עוזרים יותר מכול?
+Choose how many pages are brought, and how many are kept.	בחרו כמה עמודים מובאים, וכמה נשמרים.
+Choose the first value, and how many times 1 is added.	בחרו את הערך הראשון, וכמה פעמים מוסיפים 1.
+Choose the kind of number and the size of one step.	בחרו את סוג המספר ואת הגודל של צעד אחד.
+Choose the number. See what each line shows.	בחרו את המספר. ראו מה כל שורה מציגה.
+Choose the reward and give the robot more time.	בחרו את התגמול ותנו לרובוט יותר זמן.
+Choose what goes in, and how many times the function is used.	בחרו מה נכנס, וכמה פעמים משתמשים בפונקציה.
+Choose what the model guessed, and read it slice by slice.	בחרו מה המודל ניחש, וקראו את זה פרוסה אחר פרוסה.
+Choose what the model wrote and count the mistakes.	בחרו מה המודל כתב וספרו את הטעויות.
+Clean a text	לנקות טקסט
+Clearer orders, a better model	הוראות ברורות יותר, מודל טוב יותר
+Click an atom and change the rounds.	לחצו על אטום ושנו את מספר הסיבובים.
+Click the words to add them to the text. Then choose which one to look up.	לחצו על המילים כדי להוסיף אותן לטקסט. ואז בחרו איזו לחפש.
+Click two people. Which pair fits best?	לחצו על שני אנשים. איזה זוג מתאים ביותר?
+Clicks	לחיצות
+Clicks ÷ (clicks + the weight of the crowd).	לחיצות ÷ (לחיצות + משקל הקהל).
+Code lab	מעבדת הקוד
+Colours cost nothing extra.	צבעים לא עולים תוספת.
+Command or Ctrl with Enter runs it too	אפשר להריץ גם עם Command או Ctrl ביחד עם Enter
+Compare with < for smaller, > for bigger and == for equal. The answer is always True or False.	השוו עם < לקטן יותר, > לגדול יותר ו-== לשווה. התשובה היא תמיד True או False.
+Count all three and divide by the number of words that were said. This is the word error rate.	ספרו את כל השלושה וחלקו במספר המילים שנאמרו. זה שיעור שגיאות המילים.
+Count each pair of neighbours. The most frequent one is joined first.	ספרו כל זוג שכנים. השכיח ביותר מאוחד ראשון.
+Count how many words of the question a page shares. That is already a search, only not a good one.	ספרו כמה מילים מהשאלה מופיעות בעמוד. זה כבר חיפוש, רק לא חיפוש טוב.
+Count the names among the nearest ones. The most frequent wins.	ספרו את השמות בין הקרובים ביותר. השכיח ביותר מנצח.
+Count the pages whose word list holds the word. Ask first whether the count is 0.	ספרו את העמודים שרשימת המילים שלהם מכילה את המילה. שאלו קודם אם המספר הוא 0.
+Count the pairs with zip(pieces, pieces[1:]). Then walk with a while loop: on a hit go two places on, otherwise one.	ספרו את הזוגות עם zip(pieces, pieces[1:]). אחר כך התקדמו עם לולאת while: בפגיעה שני מקומות קדימה, אחרת אחד.
+Count the words	לספור את המילים
+Count the words of a text	לספור את המילים בטקסט
+Count three things: said 1 and true 1, all it said 1, all that are truly 1.	ספרו שלושה דברים: נאמר 1 ובאמת 1, כל מה שנאמר עליו 1, כל מה שבאמת 1.
+Cut the batch into more parts until it fits.	חתכו את האצווה לעוד חלקים עד שהיא נכנסת.
+Cut the book into pieces	לחתוך את הספר לקטעים
+Cutting does not change how loud it is.	חיתוך לא משנה את עוצמת הקול.
+Day of the cut	יום החתך
+Day {}: the model is off by {}, last week by {}	יום {}: המודל טועה ב-{}, השבוע שעבר ב-{}
+Days − the longest look back.	ימים − המבט הארוך ביותר אחורה.
+Decide and repeat	להחליט ולחזור
+Delete files	למחוק קבצים
+Did it find it, did it use it?	האם הוא מצא, האם הוא השתמש?
+Distance to {}: {}. But {} voices are inside the limit: it is too wide	המרחק אל {}: {}. אבל {} קולות נמצאים בתוך הגבול: הוא רחב מדי
+Distance to {}: {}. Inside the limit: the same person	המרחק אל {}: {}. בתוך הגבול: אותו אדם
+Distance to {}: {}. Outside the limit: nobody we know	המרחק אל {}: {}. מחוץ לגבול: אף אחד שמוכר לנו
+Divide the side by 8, take it times itself, then × 4 layers.	חלקו את הצלע ב-8, הכפילו בעצמה, ואז × 4 שכבות.
+Do it for each	לעשות לכל אחד
+Drag the new voice and set the limit. Who is let in?	גררו את הקול החדש וקבעו את הגבול. את מי מכניסים?
+Draw the lines first	קודם מציירים את הקווים
+Drop both ideas	מוותרים על שני הרעיונות
+Each new piece starts size − overlap words later. Take the overlap off the text, then divide.	כל קטע חדש מתחיל (גודל − חפיפה) מילים אחר כך. הורידו את החפיפה מהטקסט, ואז חלקו.
+Each row is one day: the weekday, how warm it was, whether there was an offer, the sales of yesterday and of a week ago. The last column is what to predict.	כל שורה היא יום אחד: היום בשבוע, כמה חם היה, האם היה מבצע, המכירות של אתמול ושל לפני שבוע. העמודה האחרונה היא מה שצריך לחזות.
+Each setting is trained once for every fold.	כל הגדרה מאומנת פעם אחת לכל קיפול.
+Each step is right {}% of the time. How often are {} steps in a row all right, in %?	כל צעד נכון ב-{}% מהפעמים. באיזו תדירות {} צעדים ברצף נכונים כולם, ב-%?
+Each value has a position, and counting starts at 0. So temps[0] is the first value. temps[-1] is the last.	לכל ערך יש מיקום, והספירה מתחילה ב-0. לכן temps[0] הוא הערך הראשון. temps[-1] הוא האחרון.
+Eight animals are few. A heavy cat can still fool it.	שמונה חיות הן מעט. חתול כבד עדיין יכול לבלבל אותה.
+Eight times as much	פי שמונה
+Even the owner is turned away	אפילו הבעלים נדחה
+Every click says a little more. Step by step, the person's own taste counts more and the crowd counts less.	כל לחיצה אומרת עוד קצת. צעד אחר צעד, הטעם של האדם עצמו נחשב יותר והקהל פחות.
+Every different word gets its own column.	כל מילה שונה מקבלת עמודה משלה.
+Every page is found and followed	כל עמוד נמצא, והתשובה הולכת לפיו
+Every piece of text gets a place on a map of meaning. Texts about the same thing point the same way.	כל קטע טקסט מקבל מקום על מפה של משמעות. טקסטים על אותו דבר מצביעים לאותו כיוון.
+Every table into strips	כל טבלה לרצועות
+Every token reads the whole model once: memory speed ÷ model size.	כל טוקן קורא את כל המודל פעם אחת: מהירות הזיכרון ÷ גודל המודל.
+Every value of one knob meets every value of the others: multiply.	כל ערך של כפתור אחד פוגש כל ערך של האחרים: הכפילו.
+Everyone gets errors, all the time. Read the red box: it names the line and says what to do.	כולם מקבלים שגיאות, כל הזמן. קראו את התיבה האדומה: היא מציינת את השורה ואומרת מה לעשות.
+Experts at work ÷ all experts.	מומחים בעבודה ÷ כל המומחים.
+Faithful answers	תשובות נאמנות
+Few people look that far.	מעט אנשים מביטים עד שם.
+Fewer, better steps	פחות צעדים, טובים יותר
+Find the largest number in temps and its position. Store them in best and place. Write the loop yourself, without max.	מצאו את המספר הגדול ביותר ב-temps ואת המיקום שלו. שמרו אותם ב-best וב-place. כתבו את הלולאה בעצמכם, בלי max.
+Find the right page	למצוא את העמוד הנכון
+Find this person's two numbers, so that the known stars fit.	מצאו את שני המספרים של האדם הזה, כך שהכוכבים הידועים יתאימו.
+First a list with math.exp(x) for every x, then its sum.	קודם רשימה עם math.exp(x) לכל x, ואז הסכום שלה.
+First count for each word what follows it, in a dict inside a dict. Then take the largest count.	קודם ספרו לכל מילה מה בא אחריה, במילון בתוך מילון. ואז קחו את המספר הגדול ביותר.
+First hit on place	פגיעה ראשונה במקום
+First lines	שורות ראשונות
+First look back	מבט ראשון אחורה
+First number	מספר ראשון
+First the text becomes sounds. The same letter can sound different in another word, so the model must know the word.	קודם הטקסט נעשה להגאים. אותה אות יכולה להישמע אחרת במילה אחרת, ולכן המודל חייב להכיר את המילה.
+First value	ערך ראשון
+First x = 5, then x = x + 2. What is in x now?	קודם x = 5, ואז x = x + 2. מה יש עכשיו ב-x?
+Five people gave stars to five films. Many cells are empty, because nobody has seen everything.	חמישה אנשים נתנו כוכבים לחמישה סרטים. הרבה תאים ריקים, כי אף אחד לא ראה הכול.
+Five small programs in Python, from one line to a word counter. Nothing to install.	חמש תוכניות קטנות ב-Python, משורה אחת ועד סופר מילים. אין מה להתקין.
+Fizz and buzz	Fizz ו-buzz
+For a long job an agent makes a plan. It does one step, looks at the result, corrects it, and goes on.	לעבודה ארוכה סוכן מכין תוכנית. הוא עושה צעד אחד, מביט בתוצאה, מתקן אותה וממשיך.
+For each slice the computer works out how strong the low and the high tones are. One slice becomes one column of the sound picture.	לכל פרוסה המחשב מחשב כמה חזקים הצלילים הנמוכים והגבוהים. פרוסה אחת נעשית לעמודה אחת בתמונת הצליל.
+For that you must look at every value, in a list or in a dictionary.	לשם כך צריך להסתכל על כל ערך, ברשימה או במילון.
+For the mean of a column, add up its values and divide by the number of rows.	לממוצע של עמודה, חברו את הערכים שלה וחלקו במספר השורות.
+Four errors come again and again. Each name tells you what to look for.	ארבע שגיאות חוזרות שוב ושוב. כל שם אומר לכם מה לחפש.
+Four machines hold the same model. The batch is shared out, and each machine works on its own part.	ארבע מכונות מחזיקות אותו מודל. האצווה מחולקת, וכל מכונה עובדת על החלק שלה.
+Fourteen days would work too.	גם ארבעה עשר ימים היו עובדים.
+Frames in a second	פריימים בשנייה
+Friday	יום שישי
+Friends in common ÷ all friends of the two, each counted once.	חברים משותפים ÷ כל החברים של השניים, כל אחד נספר פעם אחת.
+Friends in common: {}. Friends in all: {}. They fit: {}	חברים משותפים: {}. חברים בסך הכול: {}. התאמה: {}
+From an expert who has seen it	ממומחה שראה אותו
+From letters to a voice	מאותיות לקול
+From scores to chances	מציונים לסיכויים
+From sound to letters	מצליל לאותיות
+From the length of the film	מאורך הסרט
+From the stars people gave	מהכוכבים שאנשים נתנו
+Functions that belong to a text follow after a dot. strip() removes the space at both ends, lower() makes all letters small.	פונקציות ששייכות לטקסט באות אחרי נקודה. strip() מסיר את הרווחים בשני הקצוות, lower() הופך את כל האותיות לקטנות.
+Get the loss below 0.2	להוריד את ההפסד מתחת ל-0.2
+Give a language model a sum and let it try several times. Each try thinks in its own way.	תנו למודל שפה תרגיל חשבון ותנו לו לנסות כמה פעמים. כל ניסיון חושב בדרך שלו.
+Give both ways the same number of looks. Which one ends closer?	תנו לשתי הדרכים אותו מספר מבטים. איזו מהן מסיימת קרוב יותר?
+Give each person two numbers, and each film two numbers. Multiply them in pairs and add up. That should give the stars.	תנו לכל אדם שני מספרים, ולכל סרט שני מספרים. הכפילו אותם בזוגות וחברו. זה אמור לתת את הכוכבים.
+Give rare words more weight	לתת למילים נדירות יותר משקל
+Give the agent only the keys that its job needs. A door without a key stays shut, whatever the page says.	תנו לסוכן רק את המפתחות שהעבודה שלו צריכה. דלת בלי מפתח נשארת סגורה, לא משנה מה העמוד אומר.
+Give work a name	לתת לעבודה שם
+Go to a step of the run	עברו לצעד בהרצה
+Good cases ÷ all cases.	מקרים טובים ÷ כל המקרים.
+Good on what it learned from, bad on new rows: it learned them by heart.	טוב על מה שלמד ממנו, גרוע על שורות חדשות: הוא למד אותן בעל פה.
+Graphics cards cannot add 16 bits	כרטיסי מסך לא יכולים לחבר ב-16 ביט
+Guess from the nearest example	לנחש מהדוגמה הקרובה ביותר
+Guess the length of the rhythm. When is the rest smallest?	נחשו את אורך המקצב. מתי השארית הכי קטנה?
+Guesses	ניחושים
+Half the bits while training	חצי מהביטים בזמן האימון
+Height of the voice	גובה הקול
+Here are eight weeks of a small ice cream shop: how many cups it sold each day. It looks like a tangle.	הנה שמונה שבועות של גלידרייה קטנה: כמה גביעים היא מכרה בכל יום. זה נראה כמו סבך.
+Hide a film that the person really chose, and let the model make its list. Is the film among the first five?	הסתירו סרט שהאדם באמת בחר, ותנו למודל להכין את הרשימה שלו. האם הסרט בין חמשת הראשונים?
+Hiding is not the aim.	להסתיר זו לא המטרה.
+Hits on places {} and {}: NDCG {}	פגיעות במקומות {} ו-{}: NDCG {}
+Hours and minutes	שעות ודקות
+How a model calls a tool	איך מודל קורא לכלי
+How alike are two meanings?	כמה דומות שתי משמעויות?
+How big the number is	כמה גדול המספר
+How do you choose test days for a forecast?	איך בוחרים ימי מבחן לתחזית?
+How likely each move should be	כמה סביר צריך להיות כל מהלך
+How long can I send it back?	עד מתי אפשר להחזיר את זה?
+How many doublings?	כמה הכפלות?
+How many times + 1	כמה פעמים + 1
+How many words are wrong?	כמה מילים שגויות?
+How much is {} × 24?	כמה זה {} × 24?
+How much noise is called the strength. A little keeps your shapes. A lot, and your picture is forgotten.	לכמות הרעש קוראים עוצמה. מעט רעש שומר על הצורות שלכם. הרבה, והתמונה שלכם נשכחת.
+How often it is used	כמה פעמים משתמשים
+How the model uses the page	איך המודל משתמש בעמוד
+How warm is {} °C in Fahrenheit?	כמה זה {} °C בפרנהייט?
+I cannot log in	הכניסה לחשבון לא עובדת
+I read the error, correct the form and try again.	אני קורא את השגיאה, מתקן את הטופס ומנסה שוב.
+I want my money again	אני רוצה את הכסף בחזרה
+If nothing changes, the loop never ends. Then you stop the program yourself. On most computers the keys are Ctrl and C.	אם דבר לא משתנה, הלולאה אף פעם לא נגמרת. אז אתם עוצרים את התוכנית בעצמכם. ברוב המחשבים המקשים הם Ctrl ו-C.
+If the answer changes when a part is off, the part was used.	אם התשובה משתנה כשחלק כבוי, החלק היה בשימוש.
+If the word is in count, add 1. Otherwise begin with 1.	אם המילה נמצאת ב-count, הוסיפו 1. אחרת התחילו ב-1.
+In code, = does not mean equal. It means: work out the right side, then store it under the name on the left.	בקוד, = לא אומר שווה. הוא אומר: חשב את הצד הימני, ואז שמור אותו תחת השם שמשמאל.
+In the result	לתוצאה
+In the settings of the run	להגדרות של ההרצה
+In training, a number usually takes 32 bits. With 16 bits it needs half the memory, and most sums run faster.	באימון, מספר תופס בדרך כלל 32 ביט. עם 16 ביט הוא צריך חצי מהזיכרון, ורוב החישובים רצים מהר יותר.
+Inputs × outputs, plus one bias for each output.	קלטים × פלטים, ועוד הטיה אחת לכל פלט.
+Inside the function this name gets a value only later. Give it a value first, or pass it in as an argument.	בתוך הפונקציה השם הזה מקבל ערך רק בהמשך. תנו לו ערך קודם, או העבירו אותו כארגומנט.
+Is it a prime number?	האם זה מספר ראשוני?
+Is the list good?	האם הרשימה טובה?
+Is this review friendly? People must write the answers that a model learns from. So let two people judge the same 20 texts.	האם הביקורת הזאת ידידותית? אנשים צריכים לכתוב את התשובות שמודל לומד מהן. אז תנו לשני אנשים לשפוט את אותם 20 טקסטים.
+It adds 1 to every number	הוא מוסיף 1 לכל מספר
+It adds 1 to the first number	הוא מוסיף 1 למספר הראשון
+It already finds nearly every page.	הוא כבר מוצא כמעט כל עמוד.
+It becomes more likely, 5 is above zero	הוא נעשה סביר יותר, כי 5 גדול מאפס
+It can only judge pages that it gets to read.	הוא יכול לשפוט רק עמודים שהוא מקבל לקריאה.
+It compares what a model said with the truth. You will meet this number on every page about tests.	היא משווה את מה שמודל אמר עם האמת. תפגשו את המספר הזה בכל עמוד על מבחנים.
+It counts every word the same. But one lost word can turn the meaning around.	הוא סופר כל מילה אותו דבר. אבל מילה אחת שאבדה יכולה להפוך את המשמעות.
+It does not fit in one.	הוא לא נכנס לאחד.
+It fits. Passes before one step: {}	זה נכנס. מעברים לפני צעד אחד: {}
+It follows what is rewarded.	הוא הולך אחרי מה שמתוגמל.
+It has none yet.	עדיין אין לו כוכבים.
+It is a goal. So this shot becomes a bit more likely next time. After a miss, nothing changes here.	זה גול. אז הבעיטה הזאת נעשית קצת סבירה יותר בפעם הבאה. אחרי החטאה, כאן דבר לא משתנה.
+It is a good sign, but try new ones	זה סימן טוב, אבל נסו חיות חדשות
+It is a smaller picture	התמונה קטנה יותר
+It is chance that you can repeat, if you know the seed.	זו מקריות שאפשר לחזור עליה, אם יודעים את הזרע.
+It is right for every animal	היא צודקת בכל חיה
+It is right for everyone who is not ill: 100 − the share who are.	זה נכון לכל מי שלא חולה: 100 − חלק החולים.
+It is the rhythm that matters, not the amount.	מה שחשוב הוא המקצב, לא הכמות.
+It is. Python itself wrote this message.	הוא מותקן. Python עצמו כתב את ההודעה הזאת.
+It may help a little, but it is not exact.	זה אולי יעזור קצת, אבל זה לא מדויק.
+It needs {} GB and does not fit	זה צריך {} GB ולא נכנס
+It never goes past the number in the brackets.	הוא אף פעם לא עובר את המספר שבסוגריים.
+It never sees a map.	הוא אף פעם לא רואה מפה.
+It only knows moves and rewards.	הוא מכיר רק מהלכים ותגמולים.
+It only writes text. A form is text too.	הוא רק כותב טקסט. גם טופס הוא טקסט.
+It printed far too much, so it was stopped. Check when the loop ends.	הודפס הרבה יותר מדי, ולכן זה נעצר. בדקו מתי הלולאה מסתיימת.
+It puts a 1 at the end	הוא שם 1 בסוף
+It ran and printed nothing. print(…) shows a value.	התוכנית רצה ולא הדפיסה דבר. print(…) מציג ערך.
+It ran for ten seconds without an end. Most often a while loop never becomes False: check that something in the loop changes what it asks about.	זה רץ עשר שניות בלי להסתיים. לרוב לולאת while אף פעם לא נעשית False: בדקו שמשהו בתוך הלולאה משנה את מה שהיא שואלת עליו.
+It still shows the way.	היא עדיין מראה את הדרך.
+It takes {} cards, so it must be cut	צריך {} כרטיסים, ולכן חייבים לחתוך
+It would have shown big mistakes. It is only small.	הוא היה מראה טעויות גדולות. הוא פשוט קטן.
+It would only fail sooner.	הוא רק ייכשל מוקדם יותר.
+Join each speck of noise to a picture with a straight line. The network learns which way the lines lead.	חברו כל גרגר רעש לתמונה בקו ישר. הרשת לומדת לאן הקווים מובילים.
+Join equal neighbours first, then take out the blanks.	קודם אחדו שכנים זהים, ואז הוציאו את הסימנים הריקים.
+Kappa takes this chance away: 0 is no better than chance, 1 is perfect. Is it low? Then write clearer rules and try again.	קאפה מורידה את המקריות הזאת: 0 לא טוב ממקרה, 1 מושלם. היא נמוכה? אז כתבו כללים ברורים יותר ונסו שוב.
+Keep a sum and a count for every city. Divide at the end.	שמרו סכום ומונה לכל עיר. חלקו בסוף.
+Keep one of them in a third name before you write over it.	שמרו אחד מהם בשם שלישי לפני שאתם כותבים עליו.
+Keep the long words	לשמור את המילים הארוכות
+Keep the result in a name. Build the new inputs: result if x == "last", otherwise x.	שמרו את התוצאה תחת שם. בנו את הקלטים החדשים: result אם x == "last", אחרת x.
+Keep the values above the limit. Add them and divide by how many were kept.	שמרו את הערכים שמעל הגבול. חברו אותם וחלקו במספר שנשמרו.
+Keys the agent does not get	מפתחות שהסוכן לא מקבל
+Kind of number	סוג המספר
+Learn the habit itself	ללמוד את ההרגל עצמו
+Learning by trying, in depth	ללמוד מניסיון, לעומק
+Length of a slice	אורך הפרוסה
+Length was not rewarded.	על אורך לא ניתן תגמול.
+Let a loop do the work	לתת ללולאה לעשות את העבודה
+Let it answer from the page	לתת לו לענות מהעמוד
+Let one result feed the next	לתת לתוצאה אחת להזין את הבאה
+Let the clicks come in. When does the order change?	תנו ללחיצות להגיע. מתי הסדר משתנה?
+Let the player shoot and watch the chances.	תנו לשחקן לבעוט וצפו בסיכויים.
+Let the sketch count more or less, and change the words.	תנו לסקיצה יותר משקל או פחות, ושנו את המילים.
+Likes and links	העדפות וקשרים
+Limit {}: {} of {} faults found, {} false alarms	גבול {}: נמצאו {} מתוך {} תקלות, {} אזעקות שווא
+Line {}	שורה {}
+Line {} runs next, inside {}.	שורה {} היא הבאה בתור, בתוך {}.
+Line {} runs next.	שורה {} היא הבאה בתור.
+Lists, texts and tables	רשימות, טקסטים וטבלאות
+Long and good are two different things.	ארוך וטוב הם שני דברים שונים.
+Long answers, good or not	תשובות ארוכות, טובות או לא
+Look again, more closely	להביט שוב, מקרוב
+Look at how many friends there are in all.	הביטו כמה חברים יש בסך הכול.
+Look at the bakery's days	להביט בימים של המאפייה
+Look for a seed that scores higher	לחפש זרע עם ציון גבוה יותר
+Look it up by name	לחפש לפי שם
+Look it up, if it wrote a note	לחפש אותו, אם כתב פתק
+Look up	לחפש
+Look up each key, then calculate with the values.	חפשו כל מפתח, ואז חשבו עם הערכים.
+Looks	מבטים
+Loss that jumps up and down means the steps are too big.	הפסד שקופץ למעלה ולמטה אומר שהצעדים גדולים מדי.
+Low temperature: the likeliest token nearly always. High: more surprises.	טמפרטורה נמוכה: כמעט תמיד הטוקן הסביר ביותר. גבוהה: יותר הפתעות.
+Lower the limit	מורידים את הגבול
+Lower the strength	נוריד את העוצמה
+Make text small letters, take out the commas and dots, and cut it into words. Store the list in words.	הפכו את text לאותיות קטנות, הוציאו את הפסיקים והנקודות, וחתכו אותו למילים. שמרו את הרשימה ב-words.
+Make the job longer, and choose how many notes are written for each page.	האריכו את העבודה, ובחרו כמה פתקים נכתבים על כל עמוד.
+Make the job longer, and choose how many slips the checks find.	האריכו את העבודה, ובחרו כמה החלקות הבדיקות מוצאות.
+Make the number a text with str()	הפכו את המספר לטקסט עם str()
+Make the picture bigger	נגדיל את התמונה
+Many models want a table with rows and columns. But numbers over time are only one long row.	הרבה מודלים רוצים טבלה עם שורות ועמודות. אבל מספרים לאורך זמן הם רק שורה אחת ארוכה.
+Many things in a row	הרבה דברים בשורה
+Mask	מסכה
+May I delete this?	מותר למחוק את זה?
+May I use your voice?	מותר להשתמש בקול שלכם?
+Meaning counts	משקל המשמעות
+Measure the simplest rule	למדוד את הכלל הפשוט ביותר
+Minutes	דקות
+Mistake	טעות
+More documents do not make the answers more faithful.	עוד מסמכים לא עושים את התשובות נאמנות יותר.
+More kinds of AI	עוד סוגים של בינה מלאכותית
+More letters	עוד אותיות
+More machines do not make it forget.	עוד מכונות לא גורמות לו לשכוח.
+More steps mean more places to slip.	יותר צעדים הם יותר מקומות להחליק בהם.
+More time does not bring a page that is missing.	יותר זמן לא מביא עמוד חסר.
+Most of the time goes into talking	רוב הזמן הולך על דיבור
+Most work needs several steps, and each one builds on the one before.	רוב העבודות צריכות כמה צעדים, וכל אחד נבנה על הקודם.
+Move the cut. Does the model always beat last week?	הזיזו את החתך. האם המודל תמיד מנצח את השבוע שעבר?
+Move the expectation. When are the pushes smallest?	הזיזו את הציפייה. מתי הדחיפות הכי קטנות?
+Move the limit and find the best score.	הזיזו את הגבול ומצאו את הציון הטוב ביותר.
+Move the limit. Find all faults with few false alarms.	הזיזו את הגבול. מצאו את כל התקלות עם מעט אזעקות שווא.
+Move the limit. The filter and the mean follow.	הזיזו את הגבול. הסינון והממוצע הולכים אחריו.
+Move the position, also below zero and past the end.	הזיזו את המיקום, גם מתחת לאפס וגם אחרי הסוף.
+Move the target. Then set the multiplier to 1.	הזיזו את היעד. ואז קבעו את הכופל ל-1.
+Move the temperature and watch which line runs.	הזיזו את הטמפרטורה וראו איזו שורה רצה.
+Move the two hits through the list.	הזיזו את שתי הפגיעות לאורך הרשימה.
+Multiply and add	להכפיל ולחבר
+Multiply by	להכפיל ב
+Multiply by the slope once for every layer.	הכפילו בשיפוע פעם אחת לכל שכבה.
+Multiply each input by its weight, add them up, then add the bias.	הכפילו כל קלט במשקל שלו, חברו, ואז הוסיפו את ההטיה.
+Multiply number by number, then add up.	הכפילו מספר במספר, ואז חברו.
+Multiply the chance of one step by itself, once for each step.	הכפילו את הסיכוי של צעד אחד בעצמו, פעם לכל צעד.
+Multiply the lists number by number and add up.	הכפילו את הרשימות מספר במספר וחברו.
+Multiply the numbers in pairs, then add up.	הכפילו את המספרים בזוגות, ואז חברו.
+Multiply the possibilities of everything that was not noted.	הכפילו את מספר האפשרויות של כל מה שלא נרשם.
+Multiply the slopes along the way.	הכפילו את השיפועים לאורך הדרך.
+Multiply the two shares: the page must be found, and then followed.	הכפילו את שני החלקים: העמוד צריך להימצא, ואז צריך ללכת לפיו.
+Multiply two tables	להכפיל שתי טבלאות
+Multiply x by	להכפיל את x ב
+My program	התוכנית שלי
+My screen stays black	המסך שלי נשאר שחור
+NameError: unknown name. TypeError: kinds that do not fit. IndexError: no such position.	NameError: שם לא מוכר. TypeError: סוגים שלא מתאימים. IndexError: אין מיקום כזה.
+Nearest page: {}, fit {}	העמוד הקרוב ביותר: {}, התאמה {}
+Nearly all texts get the same answer	כמעט כל הטקסטים מקבלים אותה תשובה
+Neither of them	אף אחד מהם
+Neurons × the share that stays.	נוירונים × החלק שנשאר.
+New chance	סיכוי חדש
+New here	חדש כאן
+New weight = weight − step size × slope.	משקל חדש = משקל − גודל הצעד × שיפוע.
+News travels one bond in each round.	חדשות מתקדמות קשר אחד בכל סיבוב.
+Next exercise	התרגיל הבא
+No name holds a value yet.	אף שם עדיין לא מחזיק ערך.
+No piece holds the whole answer	אף קטע לא מחזיק את כל התשובה
+No row is left, so there is no mean	לא נשארה שורה, ולכן אין ממוצע
+No word has to be the same. The question about a black screen finds the page about the display.	אף מילה לא חייבת להיות זהה. השאלה על מסך שחור מוצאת את העמוד על הצג.
+No, it never sees that page	לא, הוא אף פעם לא רואה את העמוד הזה
+No, nothing came back	לא, דבר לא חזר
+No, the next round goes on from there.	לא, הסיבוב הבא ממשיך משם.
+No, the simple guess is better	לא, הניחוש הפשוט טוב יותר
+No, the word is missing	לא, המילה חסרה
+Nobody has to watch it for that.	אף אחד לא צריך לצפות בו בשביל זה.
+Nobody noted the data or the settings. There were {} versions of the data and {} settings. How many runs could it have been?	אף אחד לא רשם את הנתונים או את ההגדרות. היו {} גרסאות של הנתונים ו-{} הגדרות. כמה הרצות זה יכול היה להיות?
+Nobody types these numbers in. Training moves them until the known stars fit. Then the empty cells can be filled too.	אף אחד לא מקליד את המספרים האלה. האימון מזיז אותם עד שהכוכבים הידועים מתאימים. ואז אפשר למלא גם את התאים הריקים.
+Nobody wants that. The saved file can use 16 bits.	אף אחד לא רוצה את זה. הקובץ השמור יכול להשתמש ב-16 ביט.
+Noise becomes a picture along a path. At every stop the network looks, and says which way to go.	רעש הופך לתמונה לאורך מסלול. בכל תחנה הרשת מביטה ואומרת לאן ללכת.
+Not at all, it must wait	בכלל לא, הוא חייב לחכות
+Not at all, use one card	בכלל לא, משתמשים בכרטיס אחד
+Not too far at once	לא רחוק מדי בבת אחת
+Not yet.	עוד לא.
+Note four things for each run: the data, the settings, the version of the code, and the result.	רשמו ארבעה דברים לכל הרצה: הנתונים, ההגדרות, גרסת הקוד והתוצאה.
+Notes for each page	פתקים לכל עמוד
+Nothing can be divided by zero. Check the value under the line first.	אי אפשר לחלק באפס. בדקו קודם את הערך שמחלקים בו.
+Nothing changed	שום דבר לא השתנה
+Nothing has been read yet	עדיין לא נקרא דבר
+Nothing in the loop asks about 10.	שום דבר בלולאה לא שואל על 10.
+Nothing ran, so there are no steps.	שום דבר לא רץ, ולכן אין צעדים.
+Nothing, points are points	כלום, נקודות הן נקודות
+Now any model for tables can learn from it. The first week has no past to look at, so its rows are left out.	עכשיו כל מודל לטבלאות יכול ללמוד מזה. לשבוע הראשון אין עבר להביט בו, ולכן השורות שלו מושמטות.
+Now clean up. First join what repeats, then take out the blanks. What is left is the word.	עכשיו מנקים. קודם מאחדים את מה שחוזר, ואז מוציאים את הסימנים הריקים. מה שנשאר הוא המילה.
+Now divide by four and take one step. It is the same step as with all 64 at once. It only took more passes.	עכשיו חלקו בארבע ועשו צעד אחד. זה אותו צעד כמו עם כל ה-64 בבת אחת. רק נדרשו יותר מעברים.
+Now give every dot a place. Dots that meet on walks are pulled together, the others are pushed apart. Groups appear by themselves.	עכשיו תנו לכל נקודה מקום. נקודות שנפגשות בטיולים נמשכות זו לזו, האחרות נדחפות הרחק. קבוצות מופיעות מעצמן.
+Now measure the distance to a known voice. Closer than the limit means: the same person.	עכשיו מדדו את המרחק לקול מוכר. קרוב יותר מהגבול פירושו: אותו אדם.
+Now put it together. This function gets the weight of an animal and answers cat or dog, with one if.	עכשיו מחברים הכול. הפונקציה הזאת מקבלת משקל של חיה ועונה cat או dog, עם if אחד.
+Nowhere, it is only chance	לשום מקום, זו רק מקריות
+Numbers and texts	מספרים וטקסטים
+Numbers behind AI	המספרים שמאחורי הבינה המלאכותית
+Numbers over time	מספרים לאורך זמן
+Numbers that came as text	מספרים שהגיעו כטקסט
+Of the alarms, how many were real: real alarms ÷ all alarms.	מבין האזעקות, כמה היו אמיתיות: אזעקות אמיתיות ÷ כל האזעקות.
+Of the real cases, how many were found: found ÷ real cases.	מבין המקרים האמיתיים, כמה נמצאו: נמצאו ÷ מקרים אמיתיים.
+Off by about {} stars. Unseen films: {} and {}	סטייה של בערך {} כוכבים. סרטים שלא נראו: {} ו-{}
+Off by {} with one look a step, by {} with two	סטייה של {} עם מבט אחד בצעד, של {} עם שניים
+Old chance × (1 + the limit).	סיכוי ישן × (1 + הגבול).
+Old values, gone	ערכים ישנים, נעלמו
+On Monday a run reaches 91%. On Friday you want it again. But which of the many runs was it?	ביום שני הרצה מגיעה ל-91%. ביום שישי אתם רוצים אותה שוב. אבל איזו מההרצות הרבות זו הייתה?
+On a bent road, big steps miss the goal. On a straight road, even one long step arrives.	בדרך עקומה, צעדים גדולים מפספסים את היעד. בדרך ישרה, אפילו צעד ארוך אחד מגיע.
+On new days the model is off by {} on average. "Same as last week" is off by {}. Is the model worth its work?	בימים חדשים המודל טועה ב-{} בממוצע. „כמו בשבוע שעבר” טועה ב-{}. האם המודל משתלם?
+On rows kept apart in training	על שורות שהוחזקו מחוץ לאימון
+Once, when the code is clean	פעם אחת, כשהקוד נקי
+One = stores a value. Two == ask whether two values are the same.	סימן = אחד שומר ערך. שני סימני == שואלים אם שני ערכים זהים.
+One card is enough	כרטיס אחד מספיק
+One change at a time	שינוי אחד בכל פעם
+One common way: the model looks at slice after slice and guesses a letter for each. A long sound gives the same letter many times.	דרך נפוצה אחת: המודל מביט בפרוסה אחר פרוסה ומנחש אות לכל אחת. צליל ארוך נותן את אותה אות הרבה פעמים.
+One file is damaged	קובץ אחד פגום
+One line, {} numbers changed. The shape stays (2, 3).	שורה אחת, {} מספרים השתנו. הצורה נשארת (2, 3).
+One lucky try can mislead. If the model turns everything over for it, its older skills are gone.	ניסיון אחד עם מזל יכול להטעות. אם המודל הופך בגללו הכול, הכישורים הישנים שלו נעלמים.
+One machine needs {} seconds for a step. Now {} machines share the work, and talking takes {} seconds. How long is a step?	מכונה אחת צריכה {} שניות לצעד. עכשיו {} מכונות חולקות את העבודה, והדיבור לוקח {} שניות. כמה זמן נמשך צעד?
+One of the values is None, which is nothing. Often a function is missing its return.	אחד הערכים הוא None, כלומר כלום. לרוב חסר return בפונקציה כלשהי.
+One of them may be good.	אחד מהם יכול להיות טוב.
+One point may be luck.	נקודה אחת יכולה להיות מזל.
+One result feeds the next	תוצאה אחת מזינה את הבאה
+One round of grouping	סיבוב אחד של קיבוץ
+One run may just be lucky. Train with several seeds, and tell the mean and the spread.	ייתכן שהרצה אחת פשוט הייתה בת מזל. אמנו עם כמה זרעים, ודווחו על הממוצע ועל הפיזור.
+One run says nothing about the spread	הרצה אחת לא אומרת דבר על הפיזור
+One score for every page. A word that every page has should not help any of them.	ציון אחד לכל עמוד. מילה שיש בכל העמודים לא אמורה לעזור לאף אחד מהם.
+One step at a time	צעד אחד בכל פעם
+One step of a tokenizer	צעד אחד של טוקנייזר
+One that can chat gives real answers. The small demo model works for the steps, but it cannot really talk.	מודל שיודע לשוחח נותן תשובות אמיתיות. מודל ההדגמה הקטן מספיק לצעדים, אבל הוא לא באמת יודע לדבר.
+One way is by layers. Each card holds a few floors and hands its numbers to the next. That needs little talking.	דרך אחת היא לפי שכבות. כל כרטיס מחזיק כמה קומות ומעביר את המספרים שלו הלאה. זה דורש מעט דיבור.
+Only at the end is the code opened, once, and the big picture appears. Each step had 48 times fewer numbers to clean.	רק בסוף פותחים את הקוד, פעם אחת, והתמונה הגדולה מופיעה. בכל צעד היו לנקות פי 48 פחות מספרים.
+Only if it is a number	רק אם זה מספר
+Only if one example fits at a time.	רק אם נכנסת דוגמה אחת בכל פעם.
+Only if you ignore the places.	רק אם מתעלמים מהמקומות.
+Only if you train the model again	רק אם מאמנים את המודל מחדש
+Open a lesson's program	פתחו תוכנית של שיעור
+Open an exercise	פתחו תרגיל
+Open any text model you have. If you have none, choose the small demo model on the Models page. It comes with the app. It is a toy: every part works, but what it writes makes no sense.	פתחו כל מודל טקסט שיש לכם. אם אין לכם, בחרו את מודל ההדגמה הקטן בעמוד „מודלים”. הוא מגיע עם האפליקציה. זה צעצוע: כל חלק עובד, אבל למה שהוא כותב אין משמעות.
+Or the page was found, but the answer says something else. Then the answer is not faithful to the page.	או שהעמוד נמצא, אבל התשובה אומרת משהו אחר. אז התשובה לא נאמנה לעמוד.
+Our ears hear small steps between low tones, but not between high ones. So there are many narrow bands below and few wide ones above.	האוזניים שלנו שומעות הבדלים קטנים בין צלילים נמוכים, אבל לא בין גבוהים. לכן יש הרבה פסים צרים למטה ומעט רחבים למעלה.
+Output = input + what the layer adds.	פלט = קלט + מה שהשכבה מוסיפה.
+Overlap ÷ the area both cover together.	חפיפה ÷ השטח ששניהם מכסים יחד.
+Pages brought	עמודים שהובאו
+Pages kept	עמודים שנשמרו
+Pages read	עמודים שנקראו
+Pages × thousandths of a second for each, divided by 1,000.	עמודים × אלפיות השנייה לכל אחד, חלקי 1,000.
+Paint small, then enlarge	לצייר קטן ואז להגדיל
+Pay the bill	תשלום החשבון
+People whose film was in the first five ÷ all people.	אנשים שהסרט שלהם היה בחמשת הראשונים ÷ כל האנשים.
+People × the share that gets the new version.	אנשים × החלק שמקבל את הגרסה החדשה.
+People × tokens ÷ one million × price.	אנשים × טוקנים ÷ מיליון × מחיר.
+Perhaps, but a wanted change does the same.	אולי, אבל גם שינוי מכוון עושה אותו דבר.
+Pick on the map first, then look	קודם בוחרים על המפה, ואז מביטים
+Pick the test days at random, and the model has already seen the days after them. In real life nobody has.	אם בוחרים את ימי המבחן באקראי, המודל כבר ראה את הימים שאחריהם. בחיים האמיתיים אף אחד לא ראה.
+Picked for a closer look	נבחרו למבט קרוב
+Pictures that move	תמונות שזזות
+Piece {} holds the whole answer	קטע {} מחזיק את כל התשובה
+Pieces of any size can overlap.	קטעים בכל גודל יכולים לחפוף.
+Places in the two lists: page A {} and {}, page B {} and {}, page C {} and {}. Which page wins after joining?	מקומות בשתי הרשימות: עמוד A {} ו-{}, עמוד B {} ו-{}, עמוד C {} ו-{}. איזה עמוד מנצח אחרי האיחוד?
+Position	מיקום
+Position {} holds {}	במיקום {} נמצא {}
+Positions start at 0, and [-1] is the last value.	המיקומים מתחילים ב-0, ו-[-1] הוא הערך האחרון.
+Precision and recall	דיוק חיובי וכיסוי
+Predict a number instead of a name, and be better than the simplest rule.	חזו מספר במקום שם, והיו טובים מהכלל הפשוט ביותר.
+Predict the next word	לחזות את המילה הבאה
+Predict tomorrow's sales	לחזות את המכירות של מחר
+Press Run. What the program prints comes here.	לחצו „הרצה”. מה שהתוכנית מדפיסה יופיע כאן.
+Price	מחיר
+Prices	מחירים
+Print five lines. The first has one #, the second two, and so on.	הדפיסו חמש שורות. בראשונה # אחד, בשנייה שניים, וכך הלאה.
+Print the numbers from 1 to 15. For multiples of 3 print fizz instead, for multiples of 5 buzz, and for both fizzbuzz.	הדפיסו את המספרים מ-1 עד 15. במקום כפולות של 3 הדפיסו fizz, במקום כפולות של 5 buzz, ולכפולות של שניהם fizzbuzz.
+Print the word Hello, and on the next line the number 42.	הדפיסו את המילה Hello, ובשורה הבאה את המספר 42.
+Printed so far	הודפס עד כה
+Programs from the lessons	תוכניות מהשיעורים
+Put both together: one score for every page, and the best one wins.	חברו את שניהם: ציון אחד לכל עמוד, והטוב ביותר מנצח.
+Put in a warm Saturday with an offer, then a cold Tuesday without one. Does the answer change the way you expect?	הכניסו שבת חמה עם מבצע, ואז יום שלישי קר בלי מבצע. האם התשובה משתנה כמו שציפיתם?
+Put the known numbers in order and take the middle one.	סדרו את המספרים הידועים וקחו את האמצעי.
+Put what was said above what was written. A word can be swapped, missing, or added.	שימו את מה שנאמר מעל מה שנכתב. מילה יכולה להיות מוחלפת, חסרה או מיותרת.
+Python cannot read this line. Look for a missing bracket, quote or colon here or in the line above.	Python לא מצליח לקרוא את השורה הזאת. חפשו סוגר, מירכאה או נקודתיים חסרים, כאן או בשורה שמעל.
+Python does not know this name. Check the spelling, or give it a value before this line. A text needs quotes.	Python לא מכיר את השם הזה. בדקו את האיות, או תנו לו ערך לפני השורה הזאת. טקסט צריך מירכאות.
+Python from zero	Python מאפס
+Python has this, but the Code lab does not. Everything in the lessons works without it.	ב-Python יש את זה, אבל במעבדת הקוד אין. כל מה שבשיעורים עובד בלי זה.
+Python is a language for telling a computer what to do. The word print means: show this on the screen.	Python היא שפה שבה אומרים למחשב מה לעשות. המילה print פירושה: הצג את זה על המסך.
+Python keeps numbers and texts apart. Between two numbers, + adds.	Python מבדיל בין מספרים לטקסטים. בין שני מספרים, + מחבר אותם.
+Python loop	לולאת Python
+Python reports an error	Python מדווח על שגיאה
+Raise the limit a little	מעלים קצת את הגבול
+Rank × (inputs + outputs).	דרגה × (קלטים + פלטים).
+Rare words count more	מילים נדירות נחשבות יותר
+ReLU: below zero becomes zero, above zero stays.	ReLU: מתחת לאפס נעשה אפס, מעל אפס נשאר.
+Read mails	לקרוא מיילים
+Read the Code lab	קראו את מעבדת הקוד
+Read the last line first: it says what is wrong. Then look for the line number: it says where.	קראו קודם את השורה האחרונה: היא אומרת מה לא בסדר. אחר כך חפשו את מספר השורה: הוא אומר איפה.
+Read the last line of the error and the line number. Each run shows the next mistake.	קראו את השורה האחרונה של השגיאה ואת מספר השורה. כל הרצה מראה את הטעות הבאה.
+Read the red text	לקרוא את הטקסט האדום
+Read the summary again	לקרוא שוב את הסיכום
+Remember it with more thinking	להיזכר בו בעזרת עוד חשיבה
+Repair a broken program	לתקן תוכנית שבורה
+Repair a program	לתקן תוכנית
+Repair the display	תיקון הצג
+Reset the password	איפוס הסיסמה
+Reward now + how much the future counts × the best value from there.	תגמול עכשיו + כמה העתיד נחשב × הערך הטוב ביותר משם.
+Reward − what was expected. Below zero means: do it less.	תגמול − מה שהיה צפוי. מתחת לאפס פירושו: לעשות פחות.
+Rewards for thinking	תגמולים על חשיבה
+Rhythm in days	מקצב בימים
+Rhythm of {} days: the rest is {} cups a day	מקצב של {} ימים: השארית היא {} גביעים ביום
+Right answers ÷ all answers × 100.	תשובות נכונות ÷ כל התשובות × 100.
+Right. 25 is equal to 25, not bigger.	נכון. 25 שווה ל-25, לא גדול ממנו.
+Right. Nobody knows it today.	נכון. אף אחד לא יודע אותו היום.
+Right. The job does not need it, and it cannot be undone.	נכון. העבודה לא צריכה את זה, ואי אפשר לבטל את זה.
+Right. The two words are used in the same way.	נכון. משתמשים בשתי המילים באותה דרך.
+Right. Then the first search must bring more, or search better.	נכון. אז החיפוש הראשון חייב להביא יותר, או לחפש טוב יותר.
+Right. x only grows, so it always stays above 0.	נכון. x רק גדל, ולכן הוא תמיד נשאר מעל 0.
+Room − everything already in it.	מקום − כל מה שכבר נמצא בו.
+Round brackets call a function, and this is not one. For a place in a list use square brackets. Perhaps you used the name of a function for a value.	סוגריים עגולים קוראים לפונקציה, וזו אינה פונקציה. למקום ברשימה השתמשו בסוגריים מרובעים. אולי נתתם לערך שם של פונקציה.
+Rounds done	סיבובים שבוצעו
+Rounds: {}. This atom knows of {} of the {} atoms	סיבובים: {}. האטום הזה מכיר {} מתוך {} אטומים
+Row of the first times column of the second.	שורה של הראשונה כפול עמודה של השנייה.
+Rows of records	שורות של רשומות
+Rows × the share. 20% is 0.2.	שורות × החלק. 20% הם 0.2.
+Rows ÷ batch size gives the steps of one round. Then × rounds.	שורות ÷ גודל האצווה נותן את הצעדים של סיבוב אחד. ואז × סיבובים.
+Run both with several seeds	להריץ את שניהם עם כמה זרעים
+Run the program	הריצו את התוכנית
+Running…	רץ…
+Same group: {} apart. Different groups: {}	אותה קבוצה: מרחק {}. קבוצות שונות: {}
+Saturday	יום שבת
+Say hello	להגיד שלום
+Score a page	לתת ציון לעמוד
+Search by meaning is weak with names and numbers. Part X-204 and part X-205 lie almost on the same place.	חיפוש לפי משמעות חלש בשמות ובמספרים. חלק X-204 וחלק X-205 נמצאים כמעט באותו מקום.
+Second hit on place	פגיעה שנייה במקום
+Second look back	מבט שני אחורה
+Second look: {} pages × {} seconds = {} seconds	מבט שני: {} עמודים × {} שניות = {} שניות
+Second number	מספר שני
+Seconds × frames in each second.	שניות × פריימים בכל שנייה.
+Seconds × measurements in each second.	שניות × מדידות בכל שנייה.
+Seeds	זרעים
+Send a parcel back	החזרת חבילה
+Send mails	לשלוח מיילים
+Set a limit	לקבוע גבול
+Set a limit on its steps. And let it ask a person before anything that cannot be undone.	קבעו גבול לצעדים שלו. ותנו לו לשאול אדם לפני כל דבר שאי אפשר לבטל.
+Set both values. Click a card to switch between number and text.	קבעו את שני הערכים. לחצו על כרטיס כדי לעבור בין מספר לטקסט.
+Set the limit, then push the new chance up.	קבעו את הגבול, ואז דחפו את הסיכוי החדש למעלה.
+Set the two numbers. The whole array follows.	קבעו את שני המספרים. כל המערך הולך אחריהם.
+Seven days hold each weekday once	בשבעה ימים יש כל יום בשבוע פעם אחת
+Seven is enough to be sure	שבעה מספיקים כדי להיות בטוחים
+Share right	חלק נכון
+Shots	בעיטות
+Side ÷ patch, times itself.	צלע ÷ טלאי, כפול עצמו.
+Side − filter + 1: the filter must fit inside.	צלע − מסנן + 1: המסנן חייב להיכנס כולו.
+Size does not bring it back.	הגודל לא מחזיר אותה.
+Sketch	סקיצה
+Slices read	פרוסות שנקראו
+Slips found	החלקות שנמצאו
+Slope × size, then add the start.	שיפוע × גודל, ואז הוסיפו את ההתחלה.
+Small models from nothing	מודלים קטנים מאפס
+Small slips add up. If each step is right 95 times in 100, twenty steps all go right only 36 times in 100.	החלקות קטנות מצטברות. אם כל צעד נכון 95 פעמים מתוך 100, עשרים צעדים יוצאים כולם נכונים רק 36 פעמים מתוך 100.
+So a second network guesses how many points will come. It is called the critic. What counts is points minus guess.	אז רשת שנייה מנחשת כמה נקודות יגיעו. קוראים לה המבקר. מה שנחשב הוא הנקודות פחות הניחוש.
+So all frames are painted together. Each spot also looks at the same spot in the frames before and after.	לכן מציירים את כל הפריימים יחד. כל נקודה מביטה גם באותה נקודה בפריימים שלפני ואחרי.
+So change one thing, measure, and put it back. Now each idea has its own number. One of them even did harm.	אז שנו דבר אחד, מדדו, והחזירו אותו. עכשיו לכל רעיון יש מספר משלו. אחד מהם אפילו הזיק.
+So check after each step. A slip found at once costs one step. A slip found at the end can cost the whole job.	אז בדקו אחרי כל צעד. החלקה שנמצאת מיד עולה צעד אחד. החלקה שנמצאת בסוף יכולה לעלות בכל העבודה.
+So compare the new chance with the old one. Once it has grown by a fifth, pushing further brings nothing more.	אז השוו את הסיכוי החדש לישן. ברגע שהוא גדל בחמישית, דחיפה נוספת לא מביאה עוד דבר.
+So give a sketch too, or a map of near and far. A helper network reads it and guides every step.	אז תנו גם סקיצה, או מפה של קרוב ורחוק. רשת עזר קוראת אותה ומכוונת כל צעד.
+So it reads only the pages that were brought, and puts the best on top. Only those few go to the language model.	לכן הוא קורא רק את העמודים שהובאו, ושם את הטובים ביותר בראש. רק המעטים האלה מגיעים למודל השפה.
+So learn what is normal. Then measure how far each new value is from what was expected.	אז למדו מה רגיל. אחר כך מדדו כמה רחוק כל ערך חדש ממה שהיה צפוי.
+So make a cut in time. Learn from all days before it, test on the days after it. Then move the cut and do it again.	אז חתכו את הזמן בנקודה אחת. למדו מכל הימים שלפניה, ובדקו על הימים שאחריה. אחר כך הזיזו את החתך וחזרו על זה.
+So measure both by themselves. A bad search and a careless answer need different cures.	לכן מדדו כל אחת בנפרד. חיפוש גרוע ותשובה רשלנית צריכים תרופות שונות.
+So reward what you really want: a clean floor at the end. And always watch what the model does for its points.	אז תגמלו את מה שאתם באמת רוצים: רצפה נקייה בסוף. ותמיד צפו במה שהמודל עושה בשביל הנקודות שלו.
+So run both and join the two lists. A page that stands high in both comes out on top.	אז הריצו את שניהם ואחדו את שתי הרשימות. עמוד שנמצא גבוה בשתיהן עולה לראש.
+So take walks. From each dot, follow the lines by chance and note which dots you meet.	אז צאו לטיולים. מכל נקודה, עקבו אחרי הקווים באקראי ורשמו אילו נקודות אתם פוגשים.
+So that a thing stays the same thing	כדי שדבר יישאר אותו דבר
+So the noise is taken away somewhere smaller: in the short code of an autoencoder.	לכן מסירים את הרעש במקום קטן יותר: בקוד הקצר של מקודד אוטומטי.
+So the pieces overlap a little. What is cut in one piece is whole in the next one.	לכן הקטעים חופפים קצת. מה שנחתך בקטע אחד שלם בקטע הבא.
+So use two small networks: one for people, one for things. Both give a place on the same map. The places of the things are stored.	אז השתמשו בשתי רשתות קטנות: אחת לאנשים, אחת לדברים. שתיהן נותנות מקום על אותה מפה. המקומות של הדברים מאוחסנים.
+So write yesterday and last week next to today. Each day becomes one row: the past is the question, today is the answer.	אז כתבו את אתמול ואת השבוע שעבר ליד היום. כל יום נעשה שורה אחת: העבר הוא השאלה, היום הוא התשובה.
+So x = x + 1 makes x one bigger. The new value takes the place of the old one.	לכן x = x + 1 מגדיל את x באחד. הערך החדש תופס את מקומו של הישן.
+Solution	פתרון
+Something in them is different	משהו בהם שונה
+Something inside the loop must change. Here x doubles in every round, until it is no longer below 20.	משהו בתוך הלולאה חייב להשתנות. כאן x מוכפל בכל סיבוב, עד שהוא כבר לא קטן מ-20.
+Something is not right	משהו לא בסדר
+Sound in slices	צליל בפרוסות
+Speech and sound	דיבור וצליל
+Speech changes all the time. So the sound is cut into short slices, often 25 thousandths of a second long, that overlap.	דיבור משתנה כל הזמן. לכן חותכים את הצליל לפרוסות קצרות וחופפות, לרוב באורך של 25 אלפיות השנייה.
+Speed is the number of frames in a second.	המהירות היא מספר הפריימים בשנייה.
+Spell the name as it was given	כתבו את השם כפי שניתן
+Split into training and test	לחלק לאימון ולמבחן
+Square both, add, take the root.	העלו את שניהם בריבוע, חברו, הוציאו שורש.
+Square brackets need a list, a text or a dict in front of them.	לפני סוגריים מרובעים צריכה לעמוד רשימה, טקסט או מילון.
+Square each miss, then take the mean.	העלו כל טעות בריבוע, ואז קחו את הממוצע.
+Start again	התחלה מחדש
+Start with 0. zip(a, b) gives the pairs.	התחילו ב-0. zip(a, b) נותן את הזוגות.
+Start with an empty list. len(w) counts the letters, append adds a word.	התחילו ברשימה ריקה. len(w) סופר את האותיות, append מוסיף מילה.
+Start with the first value. Whenever a value is bigger, store it and its position.	התחילו מהערך הראשון. בכל פעם שערך גדול יותר, שמרו אותו ואת המיקום שלו.
+Start with what you do have: what most people like, what the person tells you, and what each film is about.	התחילו ממה שיש: מה רוב האנשים אוהבים, מה האדם מספר לכם, ועל מה כל סרט.
+Step by step	צעד אחר צעד
+Step to the next	מרחק לפרוסה הבאה
+Steps in a walk	צעדים בטיול
+Steps × looks for each step × time for one look.	צעדים × מבטים בכל צעד × זמן של מבט אחד.
+Stop in time	לעצור בזמן
+Stop when x reaches	לעצור כש-x מגיע ל
+Store in mean a dict with the average temperature of every city.	שמרו ב-mean מילון עם הטמפרטורה הממוצעת של כל עיר.
+Store it under the name	לשמור תחת השם
+Store the sum 1 + 2 + 3 and so on up to 100 in total. Let a loop do it.	שמרו את הסכום 1 + 2 + 3 וכך הלאה עד 100 ב-total. תנו ללולאה לעשות את זה.
+Storing them is easy. Finding the right words in them is not.	לאחסן אותם קל. למצוא בהם את המילים הנכונות לא.
+Strange sounds	קולות מוזרים
+Strangers are taken for the owner	זרים נחשבים לבעלים
+Sunday	יום ראשון
+Swap two values	להחליף בין שני ערכים
+Switch number and text	החלפה בין מספר לטקסט
+Switch on one idea at a time. Then find the best mix.	הפעילו רעיון אחד בכל פעם. ואז מצאו את השילוב הטוב ביותר.
+Switch the notes on and off. How much is left to guess?	הפעילו וכבו את הרישומים. כמה נשאר לנחש?
+Take a text apart	לפרק טקסט
+Take the mean of seven days, and move on day by day. The rhythm of the week disappears. What stays is the trend.	קחו את הממוצע של שבעה ימים והתקדמו יום אחר יום. המקצב של השבוע נעלם. מה שנשאר הוא המגמה.
+Take the trend away and average all Mondays, all Tuesdays and so on. That is the season. What is left over is the rest.	הורידו את המגמה וחשבו ממוצע של כל ימי שני, של כל ימי שלישי וכן הלאה. זו העונה. מה שנותר הוא השארית.
+Take tokens from the likeliest down until their chances reach the limit.	קחו טוקנים מהסביר ביותר ומטה עד שהסיכויים שלהם מגיעים לגבול.
+Talking	דיבור
+Talking takes time. With twice as many machines the work halves, but the talking does not. So the gain gets smaller and smaller.	דיבור לוקח זמן. עם פי שניים מכונות העבודה נחצית, אבל הדיבור לא. לכן הרווח הולך וקטן.
+Taste as two short lists	טעם כשתי רשימות קצרות
+Teach a line by itself	קו שלומד בעצמו
+Test each change on its own	בודקים כל שינוי בנפרד
+Test it as time runs	לבדוק כמו שהזמן זורם
+Text stands in quotes and is shown as it is. Numbers stand without quotes, and the computer can calculate with them.	טקסט עומד במירכאות ומוצג כמו שהוא. מספרים עומדים בלי מירכאות, והמחשב יכול לחשב איתם.
+That follows the words harder, and words are vague about places.	זה נצמד יותר למילים, ומילים מעורפלות לגבי מקומות.
+That happens when the limit is too tight.	זה קורה כשהגבול צר מדי.
+That is a lot of work. Five seconds with 24 frames each are 120 pictures.	זו הרבה עבודה. חמש שניות עם 24 פריימים בכל אחת הן 120 תמונות.
+That is a position. A list is made for it.	זה מיקום. בשביל זה נוצרה רשימה.
+That is a problem for a search by exact words.	זו בעיה של חיפוש לפי מילים מדויקות.
+That is part of its job, and easy to undo.	זה חלק מהעבודה שלו, וקל לבטל.
+That is picking luck, not a better model.	זו בחירה של מזל, לא מודל טוב יותר.
+That is the share of words that were right.	זה החלק של המילים הנכונות.
+That is what append does with a list.	זה מה ש-append עושה עם רשימה.
+That it should think longer	שהוא צריך לחשוב יותר זמן
+That needs numbers: 5 + 5, without quotes.	לשם כך צריך מספרים: 5 + 5, בלי מירכאות.
+That only makes the score look good.	זה רק גורם לציון להיראות טוב.
+That was the last one. Every exercise is solved.	זה היה האחרון. כל התרגילים נפתרו.
+That would be a batch of 64.	זו הייתה אצווה של 64.
+That would be replace(" ", "").	זה היה replace(" ", "").
+That would be the slow way.	זו הייתה הדרך האיטית.
+The Code lab has the modules math, random and statistics. For numpy and others, take your program to a Python on your computer.	במעבדת הקוד יש המודולים math, random ו-statistics. בשביל numpy ואחרים, העבירו את התוכנית ל-Python במחשב שלכם.
+The alarm rings all day, and mostly for nothing. What do you do?	האזעקה מצלצלת כל היום, ולרוב סתם. מה עושים?
+The answer drowns in other text	התשובה טובעת בטקסט אחר
+The answer is {}.	התשובה היא {}.
+The batch has become too easy	האצווה נעשתה קלה מדי
+The batch you want ÷ the examples that fit.	האצווה שאתם רוצים ÷ הדוגמאות שנכנסות.
+The big network looks at everything	הרשת הגדולה מביטה בהכול
+The blank keeps the two groups of o apart.	הסימן הריק מפריד בין שתי הקבוצות של o.
+The calendar is known in advance.	לוח השנה ידוע מראש.
+The careful model needs {} thousandths of a second for a page. How many seconds does it need for {} pages?	המודל הקפדן צריך {} אלפיות השנייה לעמוד. כמה שניות הוא צריך ל-{} עמודים?
+The centre is the middle: add the numbers and divide by how many there are.	המרכז הוא האמצע: חברו את המספרים וחלקו בכמה שיש.
+The colon after the question was missing	הנקודתיים אחרי השאלה היו חסרות
+The computer reads the lines from top to bottom, one at a time. Each print starts a new line on the screen.	המחשב קורא את השורות מלמעלה למטה, אחת בכל פעם. כל print מתחיל שורה חדשה על המסך.
+The critic expected 8 and the move brought 5. What happens?	המבקר ציפה ל-8 והמהלך הביא 5. מה קורה?
+The data is the same	הנתונים זהים
+The days after the ones it learned from	הימים שאחרי אלה שמהם הוא למד
+The days that are easiest to guess	הימים שהכי קל לנחש
+The detail is not in there.	הפרט לא נמצא שם.
+The dict has no such key. Ask with "in" first, or use get().	אין מפתח כזה במילון. שאלו קודם עם "in", או השתמשו ב-get().
+The difference is what counts.	ההפרש הוא מה שנחשב.
+The direction hardly changes on the way	הכיוון כמעט לא משתנה בדרך
+The drawing does not matter.	הציור לא משנה.
+The error is about a name, not about a number.	השגיאה היא על שם, לא על מספר.
+The examples are the same.	הדוגמאות הן אותן דוגמאות.
+The file is still called data.csv, but someone has corrected a price. Same name, other data.	לקובץ עדיין קוראים data.csv, אבל מישהו תיקן מחיר. אותו שם, נתונים אחרים.
+The file must be large	הקובץ חייב להיות גדול
+The film has as many frames as before.	בסרט יש אותו מספר פריימים כמו קודם.
+The first search is fast but rough. It compares places on the map and brings back many pages at once.	החיפוש הראשון מהיר אבל גס. הוא משווה מקומות על המפה ומביא הרבה עמודים בבת אחת.
+The function calls itself without an end. It needs a case where it simply returns.	הפונקציה קוראת לעצמה בלי סוף. צריך מקרה שבו היא פשוט חוזרת.
+The function needs more values than it was given in the brackets.	הפונקציה צריכה יותר ערכים ממה שקיבלה בסוגריים.
+The function was given more values than it takes.	הפונקציה קיבלה יותר ערכים ממה שהיא מקבלת.
+The guesses are sales without the last day, the truth is sales without the first day.	הניחושים הם sales בלי היום האחרון, האמת היא sales בלי היום הראשון.
+The guesses are: b, o, o, blank, o, k. Which word is it?	הניחושים הם: b, o, o, ריק, o, k. איזו מילה זו?
+The hidden film was in the first five for {} of {} people. Which share is that, from 0 to 1?	הסרט המוסתר היה בחמשת הראשונים אצל {} מתוך {} אנשים. איזה חלק זה, מ-0 עד 1?
+The inner brackets first. What comes back goes into the function again.	קודם הסוגריים הפנימיים. מה שחוזר נכנס שוב לפונקציה.
+The inner sizes must be equal; the outer ones remain.	הגדלים הפנימיים חייבים להיות שווים; החיצוניים נשארים.
+The inputs are no longer like the ones it learned from: that is drift.	הקלטים כבר לא דומים לאלה שהוא למד מהם: זו סחיפה.
+The job can be done, and a trick opens no door	אפשר לבצע את העבודה, וטריק לא פותח אף דלת
+The job can be done, but {} of 3 doors are open to a trick	אפשר לבצע את העבודה, אבל {} מתוך 3 דלתות פתוחות לטריק
+The job is to sum up your mails. Which keys does the agent really need?	העבודה היא לסכם את המיילים שלכם. אילו מפתחות הסוכן באמת צריך?
+The key {} is not there. Python stops.	המפתח {} לא קיים. Python נעצר.
+The kind of value does not matter. It was never handed back.	סוג הערך לא משנה. הוא מעולם לא הוחזר.
+The largest value	הערך הגדול ביותר
+The last line says: NameError: name 'prise' is not defined. What do you check first?	השורה האחרונה אומרת: NameError: name 'prise' is not defined. מה בודקים קודם?
+The learned roads are not perfectly straight, but nearly. So a few steps can be enough.	הדרכים שנלמדו אינן ישרות לגמרי, אבל כמעט. לכן כמה צעדים יכולים להספיק.
+The line above ends with a colon, so the next line must begin four spaces further in.	השורה שמעל מסתיימת בנקודתיים, ולכן השורה הבאה חייבת להתחיל ארבעה רווחים פנימה יותר.
+The list has no such place. The first is 0 and the last is its length minus 1.	אין מקום כזה ברשימה. הראשון הוא 0 והאחרון הוא האורך שלה פחות 1.
+The list is [5, 8, 2]. Which value is at position 1?	הרשימה היא [5, 8, 2]. איזה ערך נמצא במיקום 1?
+The loop adds each number to the total, one after the other.	הלולאה מוסיפה כל מספר לסכום, אחד אחרי השני.
+The loop ends after {} rounds. x is {}	הלולאה נגמרת אחרי {} סיבובים. x הוא {}
+The machine hums at night	המכונה מזמזמת בלילה
+The map already knows both words.	המפה כבר מכירה את שתי המילים.
+The mean adds everything up, so one wild number pulls it. Add and divide.	הממוצע מחבר הכול, ולכן מספר פרוע אחד מושך אותו. חברו וחלקו.
+The melody and the timing	המנגינה והתזמון
+The missing word counts too.	גם המילה החסרה נספרת.
+The model does not even know the length.	המודל אפילו לא יודע את האורך.
+The model guessed {}, where - is the blank. Which word is it?	המודל ניחש {}, כאשר - הוא הסימן הריק. איזו מילה זו?
+The model has forgotten something	המודל שכח משהו
+The model is finished then	המודל כבר גמור אז
+The model writes a name and some values. Your program finds the function and runs it.	המודל כותב שם וכמה ערכים. התוכנית שלכם מוצאת את הפונקציה ומריצה אותה.
+The molecule stays as it is.	המולקולה נשארת כמו שהיא.
+The move becomes less likely	המהלך נעשה פחות סביר
+The name after for is a variable. In every round it holds the next value of the list.	השם שאחרי for הוא משתנה. בכל סיבוב הוא מחזיק את הערך הבא ברשימה.
+The name of the weekday	שם היום בשבוע
+The names are never read.	השמות אף פעם לא נקראים.
+The network is not needed any more	כבר אין צורך ברשת
+The new picture has nothing left of yours. What do you change?	בתמונה החדשה לא נשאר דבר משלכם. מה תשנו?
+The number 3	את המספר 3
+The number is written on the page, so it can be found.	המספר כתוב בעמוד, ולכן אפשר למצוא אותו.
+The number of colours in it	מספר הצבעים בה
+The number of documents	מספר המסמכים
+The number of looks the network takes	מספר המבטים של הרשת
+The number of names on the left does not fit the number of values on the right.	מספר השמות משמאל לא מתאים למספר הערכים מימין.
+The number of texts does not push kappa to 0.	מספר הטקסטים לא דוחף את קאפה ל-0.
+The number of words you write	מספר המילים שאתם כותבים
+The numbers or lists grew too large for the Code lab. Most often a loop runs too long.	המספרים או הרשימות גדלו מדי למעבדת הקוד. לרוב לולאה רצה יותר מדי זמן.
+The one with the hit on place 1	זו שהפגיעה שלה במקום 1
+The one with the hit on place 5	זו שהפגיעה שלה במקום 5
+The operation is for the whole array, not for one place.	הפעולה היא לכל המערך, לא למקום אחד.
+The opposite: a long slice tells tones apart better.	להפך: פרוסה ארוכה מבחינה טוב יותר בין צלילים.
+The other 6 rows are not in the sum, so they do not count.	6 השורות האחרות לא בסכום, ולכן הן לא נספרות.
+The other way cuts every table into strips. All cards work on each layer together. They wait less, but need very fast cables.	הדרך האחרת חותכת כל טבלה לרצועות. כל הכרטיסים עובדים יחד על כל שכבה. הם מחכים פחות, אבל צריכים כבלים מהירים מאוד.
+The page with the answer ({}) is in place {}	העמוד עם התשובה ({}) נמצא במקום {}
+The page with the highest score is read first.	העמוד עם הציון הגבוה ביותר נקרא ראשון.
+The person who asks	האדם ששואל
+The places stay. Only the limit moves.	המקומות נשארים. רק הגבול זז.
+The program around the model	התוכנית שסביב המודל
+The program did not run anything. The error goes back to the model	התוכנית לא הריצה כלום. השגיאה חוזרת למודל
+The program ran on, but only its first steps are shown here.	התוכנית המשיכה לרוץ, אבל כאן מוצגים רק הצעדים הראשונים שלה.
+The program stops with an error. Repair that first.	התוכנית נעצרת בשגיאה. תקנו אותה קודם.
+The question is fine. Its answer is simply False.	השאלה בסדר. התשובה שלה פשוט False.
+The question of the loop has two parts: x < goal and steps < 10.	לשאלה של הלולאה יש שני חלקים: x < goal ו-steps < 10.
+The quotes make it text. Python does not calculate inside a text.	המירכאות הופכות את זה לטקסט. Python לא מחשב בתוך טקסט.
+The recipe is filled in, with sales as the column to predict. Press Start Training. A loss of 1 is no better than always saying the average, 0 is perfect.	המתכון כבר מלא, ו-sales היא העמודה שצריך לחזות. לחצו „התחלת האימון”. הפסד של 1 לא טוב יותר מלומר תמיד את הממוצע, 0 מושלם.
+The result is what comes out. The seed goes in.	התוצאה היא מה שיוצא. הזרע נכנס.
+The result is written into the text. The model reads it and answers in a sentence.	התוצאה נכתבת לתוך הטקסט. המודל קורא אותה ועונה במשפט.
+The right page is found for 95 of 100 questions, but only 60 answers are right. What do you work on?	העמוד הנכון נמצא ב-95 מתוך 100 שאלות, אבל רק 60 תשובות נכונות. על מה עובדים?
+The right page is found for {}% of the questions. {}% of those answers follow the page. How many % are right in the end?	העמוד הנכון נמצא ב-{}% מהשאלות. {}% מהתשובות האלה הולכות לפי העמוד. כמה % נכונות בסוף?
+The right page was not among the fifty that were brought. Can the second look save it?	העמוד הנכון לא היה בין החמישים שהובאו. האם המבט השני יכול להציל אותו?
+The rule behind the data is y = 2x + 1, but the program does not know it. Finish the loop: move w and b a small step against their slopes. After 500 rounds w must be close to 2 and b close to 1.	הכלל שמאחורי הנתונים הוא y = 2x + 1, אבל התוכנית לא יודעת אותו. השלימו את הלולאה: הזיזו את w ואת b צעד קטן נגד השיפועים שלהם. אחרי 500 סיבובים w חייב להיות קרוב ל-2 ו-b קרוב ל-1.
+The rule same as a week ago reaches about 0.45 here. If you are not below 0.2, change one thing and train again: more epochs, or another learning rate.	הכלל „כמו לפני שבוע” מגיע כאן לבערך 0.45. אם אתם לא מתחת ל-0.2, שנו דבר אחד ואמנו שוב: יותר אפוקים, או קצב למידה אחר.
+The rules of football	את חוקי הכדורגל
+The sales of last week	המכירות של השבוע שעבר
+The same answers as before	אותן תשובות כמו קודם
+The same code: it is the same data	אותו קוד: אלה אותם נתונים
+The screen is for people. The program itself got nothing back.	המסך הוא לאנשים. התוכנית עצמה לא קיבלה דבר בחזרה.
+The search	החיפוש
+The search by meaning	החיפוש לפי משמעות
+The search for exact words	החיפוש של מילים מדויקות
+The second line stored a new value in x.	השורה השנייה שמרה ערך חדש ב-x.
+The sketch holds the places, the words fill them in. The same lines become a summer day or a winter night.	הסקיצה קובעת את המקומות, והמילים ממלאות אותם. אותם קווים נעשים ליום קיץ או ללילה חורפי.
+The slices are made much longer. What gets worse?	הפרוסות נעשות ארוכות בהרבה. מה נעשה גרוע יותר?
+The slope of x² is 2 × x.	השיפוע של x² הוא 2 × x.
+The smaller error wins. A model must beat the simple guess.	הטעות הקטנה יותר מנצחת. מודל חייב לנצח את הניחוש הפשוט.
+The sound gets louder	הצליל נעשה חזק יותר
+The spaces at the start of the lines do not fit together. Lines of one block begin at the same place.	הרווחים בתחילת השורות לא מתאימים זה לזה. שורות של אותו בלוק מתחילות באותו מקום.
+The spelling of the name	את האיות של השם
+The start would still be almost pure noise.	ההתחלה עדיין תהיה כמעט רעש טהור.
+The straight road	הדרך הישרה
+The test was useless	המבחן היה חסר תועלת
+The text without spaces	את הטקסט בלי רווחים
+The tones can no longer be told apart	כבר אי אפשר להבחין בין הצלילים
+The tool ran and gave back: {}	הכלי רץ והחזיר: {}
+The top counts most, because people look there first. So a hit on place 1 is worth 1, and on place 3 only half.	הראש נחשב הכי הרבה, כי אנשים מביטים שם קודם. לכן פגיעה במקום 1 שווה 1, ובמקום 3 רק חצי.
+The tries that were right are made more likely, the wrong ones less. After many rounds more tries come out right.	הניסיונות שהיו נכונים נעשים סבירים יותר, והשגויים פחות. אחרי הרבה סיבובים יותר ניסיונות יוצאים נכונים.
+The true mean is about {}, give or take {}	הממוצע האמיתי הוא בערך {}, פלוס מינוס {}
+The two kinds of value do not fit together here. type(x) shows which kind a value is.	שני סוגי הערכים לא מתאימים כאן זה לזה. type(x) מראה מאיזה סוג הערך.
+The two o side by side are joined into one.	שני ה-o הצמודים מתאחדים לאחד.
+The voices move closer together	הקולות מתקרבים זה לזה
+The width is shared equally between the heads.	הרוחב מתחלק שווה בשווה בין הראשים.
+The word "left" written three times	המילה „שמאל” כתובה שלוש פעמים
+The word the is on every page and says nothing. A word that stands on one page only says a lot.	המילה the נמצאת בכל עמוד ולא אומרת כלום. מילה שמופיעה רק בעמוד אחד אומרת הרבה.
+Then every real fault is missed.	אז כל תקלה אמיתית תתפספס.
+Then it decides how long each sound lasts and how high the voice goes. This is the melody of speech.	אחר כך הוא מחליט כמה זמן כל הגה נמשך וכמה גבוה הקול עולה. זו המנגינה של הדיבור.
+Then it finds a trick. It tips out its bin and picks up the same dirt again. Many points, but the room never stays clean.	ואז הוא מוצא טריק. הוא שופך את המכל שלו ואוסף שוב את אותו לכלוך. הרבה נקודות, אבל החדר אף פעם לא נשאר נקי.
+Then it would ring even more.	אז היא תצלצל עוד יותר.
+Then kappa would be high.	אז קאפה הייתה גבוהה.
+Then nobody would ever find it.	אז אף אחד לא היה מוצא אותו לעולם.
+Then play again and take the next small step. This method is called PPO, and it has trained many chat models.	אחר כך שחקו שוב ועשו את הצעד הקטן הבא. לשיטה הזאת קוראים PPO, והיא אימנה הרבה מודלי צ׳אט.
+Then storing them would be useless.	אז לא היה טעם לאחסן אותם.
+Then take 16 four times, one after the other. Keep adding up the gradients, and do not move the weights yet.	אז קחו 16 ארבע פעמים, זו אחר זו. המשיכו לחבר את הגרדיאנטים, ועדיין אל תזיזו את המשקלים.
+Then test it. A loop goes through animals whose answer you know, and counts the right guesses.	ואז בודקים אותה. לולאה עוברת על חיות שאתם יודעים את התשובה עליהן, וסופרת את הניחושים הנכונים.
+Then the cable is needed in every layer.	אז צריך את הכבל בכל שכבה.
+Then the checksums would be equal.	אז סכומי הביקורת היו שווים.
+Then the model knows days that come later.	אז המודל מכיר ימים שבאים אחר כך.
+Then the pieces cannot overlap	אז הקטעים לא יכולים לחפוף
+Then they talk. They take the mean of their gradients, and all make the same step. So the four copies stay equal.	אחר כך הן מדברות. הן מחשבות את ממוצע הגרדיאנטים שלהן, וכולן עושות אותו צעד. כך ארבעת העותקים נשארים שווים.
+Then you know even less.	אז יודעים עוד פחות.
+There are two ways to spend 16 bits. One keeps more digits. The other, called bf16, keeps the range, so huge and tiny numbers still fit.	יש שתי דרכים לנצל 16 ביט. אחת שומרת יותר ספרות. האחרת, שנקראת bf16, שומרת על הטווח, כך שמספרים ענקיים וזעירים עדיין נכנסים.
+There is a closing bracket without its opening one, or of another kind.	יש סוגריים סוגרים בלי הפותחים שלהם, או מסוג אחר.
+There is no position {}. Python stops.	אין מיקום {}. Python נעצר.
+There is no worse try to compare with.	אין ניסיון גרוע יותר להשוות אליו.
+There were too few texts	היו מעט מדי טקסטים
+These are the rows that were thrown away.	אלה השורות שנזרקו.
+These two know each other already	השניים האלה כבר מכירים
+They agree	הם מסכימים
+They agree on 16 of 20. That sounds good. But both say yes most of the time, so they would often agree by pure chance.	הם מסכימים ב-16 מתוך 20. זה נשמע טוב. אבל שניהם אומרים כן ברוב הפעמים, ולכן היו מסכימים הרבה גם במקרה.
+They are equally good	שתיהן טובות באותה מידה
+They are known, so they are fine.	הן ידועות, ולכן הן בסדר.
+They are small, but that is not the reason.	הם קטנים, אבל זו לא הסיבה.
+They are smaller than a picture	הם קטנים מתמונה
+They can, and very fast.	הם יכולים, ומהר מאוד.
+They change with every visitor	הם משתנים עם כל מבקר
+They copied from each other	הם העתיקו זה מזה
+They cost the same.	הם עולים אותו דבר.
+They do not depend on who is asking	הם לא תלויים במי ששואל
+They have similar names	יש להן שמות דומים
+They often meet on the same walks	הן נפגשות לעתים קרובות באותם טיולים
+They were drawn side by side	הן צוירו זו לצד זו
+Things	דברים
+This idea alone: {}	הרעיון הזה לבדו: {}
+This is a recorded run of a coding agent. Press Replay. Find the loop you wrote: the model asks, a tool answers, the model goes on.	זו הרצה מוקלטת של סוכן תכנות. לחצו „הפעלה חוזרת”. מצאו את הלולאה שכתבתם: המודל שואל, כלי עונה, המודל ממשיך.
+This is how a program counts words. A word it has seen goes up by one. A new word starts at 1.	כך תוכנית סופרת מילים. מילה שכבר נראתה עולה באחד. מילה חדשה מתחילה ב-1.
+This is how every language model begins: which words are there, and how often?	כך מתחיל כל מודל שפה: אילו מילים יש, ובאיזו תדירות?
+This kind of value cannot be changed. Build a new one instead.	אי אפשר לשנות ערך מהסוג הזה. בנו חדש במקומו.
+This kind of value has no such command. Check the spelling, and which kind of value it is.	לסוג הערך הזה אין פקודה כזאת. בדקו את האיות ואת סוג הערך.
+This line begins further in than the one above, for no reason. Take the spaces at its start away.	השורה הזאת מתחילה פנימה יותר מזו שמעליה, בלי סיבה. מחקו את הרווחים בתחילתה.
+This model needs 140 GB, and one card has 24 GB. No single card can hold it, so it must be cut.	המודל הזה צריך 140 GB, ולכרטיס אחד יש 24 GB. אף כרטיס יחיד לא יכול להחזיק אותו, ולכן צריך לחתוך אותו.
+This program has three mistakes. Run it, read the error, repair one, and run it again.	בתוכנית הזאת יש שלוש טעויות. הריצו אותה, קראו את השגיאה, תקנו אחת, והריצו שוב.
+This text is not a number, so it cannot become one.	הטקסט הזה אינו מספר, ולכן לא יכול להפוך למספר.
+Three loops: over the rows of a, the columns of b, and the numbers in between.	שלוש לולאות: על השורות של a, על העמודות של b, ועל המספרים שביניהן.
+Thursday	יום חמישי
+Tiny steps would be rounded away	צעדים זעירים היו נעלמים בעיגול
+To delete photos for good	למחוק תמונות לצמיתות
+To filter, go through the rows with for, and keep those where the answer to if is yes.	כדי לסנן, עברו על השורות עם for, ושמרו את אלה שהתשובה ל-if בהן היא כן.
+To get one list, for any size and any order	כדי לקבל רשימה אחת, לכל גודל ולכל סדר
+To hide which atoms are in it	כדי להסתיר אילו אטומים יש בה
+To it, all long numbers look much the same.	בעיניו כל המספרים הארוכים נראים כמעט אותו דבר.
+To make a new album	ליצור אלבום חדש
+To make the molecule heavier	כדי שהמולקולה תהיה כבדה יותר
+To play faster	כדי לנגן מהר יותר
+To search a long document, you first cut it into pieces. Then each piece can be found by itself.	כדי לחפש במסמך ארוך, חותכים אותו קודם לקטעים. אז אפשר למצוא כל קטע בפני עצמו.
+To see the photos	לראות את התמונות
+Together: {}. Which idea was it?	ביחד: {}. איזה רעיון זה היה?
+Tomorrow is like today: that costs nothing. A model is worth its work only if it misses by less. Write the program that measures it.	מחר יהיה כמו היום: זה לא עולה כלום. מודל משתלם רק אם הוא מחטיא פחות. כתבו את התוכנית שמודדת את זה.
+Tomorrow's number of guests	מספר האורחים של מחר
+Too big for one	גדול מדי לכרטיס אחד
+Train on the table	לאמן על הטבלה
+Train the same model twice on the same data, and the scores differ. Chance picks the first weights and the order of the examples.	אמנו את אותו מודל פעמיים על אותם נתונים, והציונים שונים. המקרה בוחר את המשקלים הראשונים ואת סדר הדוגמאות.
+Training loss falls, validation loss rises: stop earlier, add data or keep it simpler.	הפסד האימון יורד, הפסד האימות עולה: עצרו מוקדם יותר, הוסיפו נתונים או פשטו את המודל.
+Trend, season, rest	מגמה, עונה, שארית
+Tries	ניסיונות
+Tries × the share for exploring.	ניסיונות × החלק לחקירה.
+Truth − guess so far. The next tree learns this.	האמת − הניחוש עד כה. את זה לומד העץ הבא.
+Try every number from 2 to n − 1. As soon as one goes in, return False.	נסו כל מספר מ-2 עד n − 1. ברגע שאחד מהם מחלק את n בלי שארית, החזירו False.
+Try other limits and count again. When the computer looks for the best limit itself, that is machine learning.	נסו גבולות אחרים וספרו שוב. כשהמחשב מחפש בעצמו את הגבול הטוב ביותר, זו למידת מכונה.
+Tuesday	יום שלישי
+Two atoms are {} bonds apart. After how many rounds has one heard of the other?	שני אטומים נמצאים במרחק {} קשרים זה מזה. אחרי כמה סיבובים האחד שמע על האחר?
+Two empty lists. abs(p − a) <= abs(p − b) decides. Then sum ÷ len for each.	שתי רשימות ריקות. abs(p − a) <= abs(p − b) מחליט. ואז סכום ÷ len לכל אחת.
+Two equal choices are 1 bit, four are 2, eight are 3.	שתי אפשרויות שוות הן 1 ביט, ארבע הן 2, שמונה הן 3.
+Two files have the same name, but different checksums. What do you know?	לשני קבצים יש אותו שם, אבל סכומי ביקורת שונים. מה אתם יודעים?
+Two numbers: they are added. {}	שני מספרים: מחברים אותם. {}
+Two people agree on 90 of 100 texts, but kappa is close to 0. How can that be?	שני אנשים מסכימים ב-90 מתוך 100 טקסטים, אבל קאפה קרובה ל-0. איך זה יכול להיות?
+Two people each say yes to {}% of the texts, without reading them. How often do they agree, from 0 to 1?	כל אחד משני אנשים אומר כן ל-{}% מהטקסטים, בלי לקרוא אותם. באיזו תדירות הם מסכימים, מ-0 עד 1?
+Two people have {} friends in common. The first has {} more, the second {} more. How well do they fit, from 0 to 1?	לשני אנשים יש {} חברים משותפים. לראשון יש עוד {}, לשני עוד {}. כמה הם מתאימים, מ-0 עד 1?
+Two people, one answer	שני אנשים, תשובה אחת
+Two print lines. The word needs quotes, the number does not.	שתי שורות print. המילה צריכה מירכאות, המספר לא.
+Two texts fit together. Only a text and a number do not.	שני טקסטים מתאימים זה לזה. רק טקסט ומספר לא.
+Two texts: they are joined. {}	שני טקסטים: מצמידים אותם. {}
+Two values have the positions 0 and 1	לשני ערכים יש המיקומים 0 ו-1
+Two values stand side by side with nothing between them. Often a comma or a plus is missing.	שני ערכים עומדים זה ליד זה בלי כלום ביניהם. לרוב חסר פסיק או סימן חיבור.
+Two ways of searching	שתי דרכים לחפש
+Type a sentence and press Go. You see every layer work until the next word is chosen.	הקלידו משפט ולחצו „התחל”. תראו כל שכבה עובדת עד שהמילה הבאה נבחרת.
+Under Logical layers you see the parts in their order: first words become numbers, then layer after layer passes its result on, and at the end the next word is chosen. Click a layer to see where it lies in the file.	תחת „שכבות לוגיות” רואים את החלקים לפי הסדר: קודם מילים נעשות למספרים, אחר כך שכבה אחר שכבה מעבירה את התוצאה שלה הלאה, ובסוף נבחרת המילה הבאה. לחצו על שכבה כדי לראות איפה היא נמצאת בקובץ.
+Until it is enough	עד שזה מספיק
+Use more seeds, and change how much the runs differ.	השתמשו ביותר זרעים, ושנו כמה ההרצות שונות זו מזו.
+Use more steps	נשתמש ביותר צעדים
+Value {}	ערך {}
+Value − expected, then divide by the usual spread.	ערך − צפוי, ואז חלקו בפיזור הרגיל.
+Votes for yes ÷ all votes.	קולות בעד כן ÷ כל הקולות.
+Wait for the first token + tokens ÷ speed.	המתנה לטוקן הראשון + טוקנים ÷ מהירות.
+Walks from each dot	טיולים מכל נקודה
+Watch a real one	לצפות באחד אמיתי
+Waves in a second × seconds.	גלים בשנייה × שניות.
+Wednesday	יום רביעי
+Weight of the crowd	משקל הקהל
+What brings two dots close together on the map?	מה מקרב שתי נקודות זו לזו על המפה?
+What does "red green blue".split() give?	מה נותן "red green blue".split()?
+What does print("2 + 3") show?	מה מציג print("2 + 3")?
+What does print("5" + "5") show?	מה מציג print("5" + "5")?
+What does the cake cost?	כמה עולה העוגה?
+What does this player learn?	מה השחקן הזה לומד?
+What does this show: {}	מה זה מציג: {}
+What input() reads: one answer per line	מה input() קורא: תשובה אחת בכל שורה
+What is not in its text, it cannot see.	מה שלא נמצא בטקסט שלו, הוא לא יכול לראות.
+What is the last number that range(10) gives?	מהו המספר האחרון ש-range(10) נותן?
+What is the third value?	מהו הערך השלישי?
+What is wrong?	מה לא בסדר?
+What makes a picture slow to paint?	מה הופך ציור של תמונה לאיטי?
+What the agent remembers	מה הסוכן זוכר
+What the model wrote	מה המודל כתב
+What the names hold at the end	מה השמות מחזיקים בסוף
+When Python cannot go on, it stops and shows an error. This happens to everyone, every day, and nothing is broken.	כש-Python לא יכול להמשיך, הוא נעצר ומציג שגיאה. זה קורה לכולם, בכל יום, ודבר לא התקלקל.
+When an answer from your documents is wrong, there are two possible faults. Perhaps the right page was never found.	כשתשובה מהמסמכים שלכם שגויה, יש שתי תקלות אפשריות. אולי העמוד הנכון בכלל לא נמצא.
+When does the full-size picture appear?	מתי מופיעה התמונה בגודל המלא?
+When it hears no new letter, it writes a blank. Two equal letters need a blank between them, or they become one.	כשהוא לא שומע אות חדשה, הוא כותב סימן ריק. שתי אותיות זהות צריכות סימן ריק ביניהן, אחרת הן נעשות לאחת.
+When x is 10	כש-x הוא 10
+When you come in, only your own place is new. The nearest things are picked, and the big network sorts just those few.	כשאתם נכנסים, רק המקום שלכם חדש. הדברים הקרובים ביותר נבחרים, והרשת הגדולה ממיינת רק את המעטים האלה.
+Where do a film's two numbers come from?	מאיפה באים שני המספרים של סרט?
+Where does the seed belong?	לאן שייך הזרע?
+Whether Python is installed	אם Python מותקן
+Which data was it?	אילו נתונים היו אלה?
+Which day is it {} days after Monday?	איזה יום חל {} ימים אחרי יום שני?
+Which error does this give: {}	איזו שגיאה זה נותן: {}
+Which number is the biggest?	איזה מספר הכי גדול?
+Which page answers?	איזה עמוד עונה?
+Which question is a dictionary made for?	לאיזו שאלה נוצר מילון?
+Which screws does X-204 need?	אילו ברגים צריך X-204?
+Which two people will meet next? To test a method, hide some lines that you know. A good method finds them again.	אילו שני אנשים ייפגשו עכשיו? כדי לבדוק שיטה, הסתירו כמה קווים שאתם מכירים. שיטה טובה מוצאת אותם שוב.
+Who runs the tool?	מי מריץ את הכלי?
+Who will meet next?	מי ייפגש עכשיו?
+Whose voice?	הקול של מי?
+Why add up the atoms at the end?	למה מחברים את האטומים בסוף?
+Why are the weights also kept in 32 bits?	למה שומרים את המשקלים גם ב-32 ביט?
+Why can the places of the things be stored?	למה אפשר לאחסן את המקומות של הדברים?
+Why do the frames look at each other?	למה הפריימים מביטים זה בזה?
+Why does a straight road need few steps?	למה דרך ישרה צריכה מעט צעדים?
+Why not simply make every piece very big?	למה לא פשוט לעשות כל קטע גדול מאוד?
+Why stop at a small change?	למה לעצור אחרי שינוי קטן?
+Why take the mean of exactly seven days?	למה לקחת ממוצע של שבעה ימים בדיוק?
+Width × height × 3, because each colour pixel holds red, green and blue.	רוחב × גובה × 3, כי כל פיקסל צבעוני מחזיק אדום, ירוק וכחול.
+With a few big steps you leave the bend and miss the goal. Many small steps stay close, but every look takes time.	עם כמה צעדים גדולים יוצאים מהעיקול ומפספסים את היעד. הרבה צעדים קטנים נשארים קרוב, אבל כל מבט לוקח זמן.
+With a finished model, go the other way: take one part out and measure again. If the score does not fall, you do not need that part.	עם מודל גמור, לכו בכיוון ההפוך: הוציאו חלק אחד ומדדו שוב. אם הציון לא יורד, אין צורך בחלק הזה.
+With a list you write a loop. With an array you write a * 3 once, and every number is multiplied.	עם רשימה כותבים לולאה. עם מערך כותבים a * 3 פעם אחת, וכל מספר מוכפל.
+With all four, anybody can repeat it. If one is missing, you have to guess again.	עם כל הארבעה, כל אחד יכול לחזור עליה. אם אחד חסר, צריך שוב לנחש.
+With such a place, a machine can also speak in that voice. So never copy a voice without asking its owner.	עם מקום כזה מכונה יכולה גם לדבר בקול הזה. לכן לעולם אל תעתיקו קול בלי לשאול את בעליו.
+Without a critic it would.	בלי מבקר זה מה שהיה קורה.
+Without it, it cannot sort them.	בלי זה הוא לא יכול למיין אותן.
+Without quotes: {}. With quotes: {}	בלי מירכאות: {}. עם מירכאות: {}
+Without reading the mails it cannot do its job	בלי לקרוא את המיילים הוא לא יכול לבצע את העבודה
+Words in a piece	מילים בקטע
+Words say well what is in a picture. They say badly where. The same words give a new layout each time.	מילים אומרות היטב מה יש בתמונה. הן אומרות גרוע איפה. אותן מילים נותנות סידור חדש בכל פעם.
+Work like a professional	לעבוד כמו מקצוענים
+Work out how many rows stay for training with int(). Then cut with rows[:k] and rows[k:].	חשבו עם int() כמה שורות נשארות לאימון. ואז חתכו עם rows[:k] ו-rows[k:].
+Work out the right side	לחשב את הצד הימני
+Work out the right side, then store it in x. Go line by line.	חשבו את הצד הימני, ואז שמרו אותו ב-x. התקדמו שורה אחר שורה.
+Work shared by many	עבודה שמחולקת בין רבים
+Work ÷ machines, plus the time for talking.	עבודה ÷ מכונות, ועוד זמן הדיבור.
+Write Python and run it here, with nothing to install	כתבו Python והריצו כאן, בלי להתקין כלום
+Write Python and run it here, with nothing to install.	כתבו Python והריצו כאן, בלי להתקין כלום.
+Write a function	לכתוב פונקציה
+Write a function that judges a model	לכתוב פונקציה ששופטת מודל
+Write a program	כתבו תוכנית
+Write accuracy(said, truth). It gives back the share of places where the two lists say the same.	כתבו accuracy(said, truth). היא מחזירה את חלק המקומות שבהם שתי הרשימות אומרות אותו דבר.
+Write attend(q, keys, values). Score every key with the dot product with q, turn the scores into shares with softmax, and give back the sum of values times shares.	כתבו attend(q, keys, values). תנו ציון לכל מפתח לפי המכפלה הסקלרית עם q, הפכו את הציונים לחלקים עם softmax, והחזירו את סכום הערכים כפול החלקים.
+Write celsius(f). It gives back (f − 32) × 5 ÷ 9.	כתבו celsius(f). היא מחזירה (f − 32) × 5 ÷ 9.
+Write cosine(a, b): the dot product of the two lists, divided by the length of a times the length of b. The length is the root of the sum of the squares.	כתבו cosine(a, b): המכפלה הסקלרית של שתי הרשימות, חלקי האורך של a כפול האורך של b. האורך הוא השורש של סכום הריבועים.
+Write dot(a, b). It multiplies the numbers at the same place and adds everything up. Every layer of a network does this.	כתבו dot(a, b). היא מכפילה את המספרים שבאותו מקום ומחברת הכול. כל שכבה ברשת עושה את זה.
+Write down every run	לרשום כל הרצה
+Write guess(x, rows). Each row is a pair of a number and a name. Give back the name whose number is closest to x.	כתבו guess(x, rows). כל שורה היא זוג של מספר ושם. החזירו את השם שהמספר שלו הכי קרוב ל-x.
+Write in word: "above" when x is bigger than 0, "below" when it is smaller, and "zero" otherwise.	כתבו ב-word: "above" כש-x גדול מ-0, "below" כשהוא קטן, ואחרת "zero".
+Write is_prime(n). It gives back True when only 1 and n itself go into n. 1 is not a prime number.	כתבו is_prime(n). היא מחזירה True כש-n מתחלק רק ב-1 ובעצמו. 1 אינו מספר ראשוני.
+Write learn(text). It gives back a dict: for every word, the word that follows it most often. If two follow equally often, take the one that came first.	כתבו learn(text). היא מחזירה מילון: לכל מילה, המילה שבאה אחריה הכי הרבה. אם שתיים שוות, קחו את זו שבאה ראשונה.
+Write matmul(a, b). The number in row i and column j is row i of a times column j of b, added up.	כתבו matmul(a, b). המספר בשורה i ובעמודה j הוא שורה i של a כפול עמודה j של b, מחובר.
+Write median(v). It puts the numbers in order and gives back the middle one. With an even count it gives the average of the two in the middle.	כתבו median(v). היא מסדרת את המספרים ומחזירה את האמצעי. אם מספרם זוגי, היא מחזירה את הממוצע של שני האמצעיים.
+Write merge(pieces). Find the two neighbours that stand side by side most often, and join them everywhere. Give back the new list. If two pairs are equally frequent, take the one that came first.	כתבו merge(pieces). מצאו את שני השכנים שעומדים זה ליד זה הכי הרבה, ואחדו אותם בכל מקום. החזירו את הרשימה החדשה. אם שני זוגות שכיחים באותה מידה, קחו את זה שבא ראשון.
+Write miss(guesses, truth): the average distance between the two lists. Then store in simple the miss of the rule tomorrow is like today, for the list sales.	כתבו miss(guesses, truth): המרחק הממוצע בין שתי הרשימות. אחר כך שמרו ב-simple את הטעות של הכלל „מחר יהיה כמו היום”, לרשימה sales.
+Write neuron(x, w, b): multiply the inputs by the weights, add everything up, add b, and give back 0 if the result is below 0.	כתבו neuron(x, w, b): הכפילו את הקלטים במשקלים, חברו הכול, הוסיפו b, והחזירו 0 אם התוצאה מתחת ל-0.
+Write run(plan). Each step of the plan is a pair: the name of a tool and its list of inputs. Where an input is the text last, put in the result of the step before. Give back the final result.	כתבו run(plan). כל צעד בתוכנית הוא זוג: שם של כלי ורשימת הקלטים שלו. במקום שבו קלט הוא הטקסט last, הכניסו את התוצאה של הצעד הקודם. החזירו את התוצאה הסופית.
+Write scale(v). It gives back a new list where the smallest value has become 0, the largest 1, and the rest lies in between.	כתבו scale(v). היא מחזירה רשימה חדשה שבה הערך הקטן ביותר נעשה 0, הגדול ביותר 1, והשאר ביניהם.
+Write score(question, page). It gives back how many different words of the question are also in the page. Capital letters do not count.	כתבו score(question, page). היא מחזירה כמה מילים שונות מהשאלה נמצאות גם בעמוד. אין הבדל בין אותיות גדולות לקטנות.
+Write scores(said, truth) for lists of 0 and 1. It gives back two numbers: of all the ones it said, how many were right, and of all the true ones, how many it found.	כתבו scores(said, truth) לרשימות של 0 ו-1. היא מחזירה שני מספרים: מכל מה שאמרה עליו 1, כמה היה נכון, ומכל ה-1 האמיתיים, כמה היא מצאה.
+Write search(question, pages). It gives back the position of the page that fits best: add up the weights of the question's words that are on the page. If two are equal, take the first.	כתבו search(question, pages). היא מחזירה את המיקום של העמוד המתאים ביותר: חברו את המשקלים של מילות השאלה שנמצאות בעמוד. אם שניים שווים, קחו את הראשון.
+Write softmax(v). Take math.exp of every score and divide each by their sum. The results add up to 1.	כתבו softmax(v). קחו math.exp של כל ציון וחלקו כל אחד בסכום שלהם. סכום התוצאות הוא 1.
+Write split(rows, share). It gives back two lists: the first rows for training, and the last ones for the test. share is the part for the test, for example 0.25.	כתבו split(rows, share). היא מחזירה שתי רשימות: השורות הראשונות לאימון, והאחרונות למבחן. share הוא החלק למבחן, למשל 0.25.
+Write step(points, a, b). Every point joins the closer one of the two centres a and b. Give back the two new centres: the average of each group. A tie goes to a.	כתבו step(points, a, b). כל נקודה מצטרפת למרכז הקרוב מבין שני המרכזים a ו-b. החזירו את שני המרכזים החדשים: הממוצע של כל קבוצה. בתיקו הנקודה הולכת ל-a.
+Write the import line at the top of the program.	כתבו את שורת ה-import בראש התוכנית.
+Write the key in square brackets and you get its value. The word in asks whether a key is there.	כתבו את המפתח בסוגריים מרובעים ותקבלו את הערך שלו. המילה in שואלת אם מפתח קיים.
+Write the loop behind every AI agent yourself, then watch a real one at work.	כתבו בעצמכם את הלולאה שמאחורי כל סוכן בינה מלאכותית, ואז צפו בסוכן אמיתי בעבודה.
+Write the name with a value in brackets, and the work is done with this value. return gives the result back.	כתבו את השם עם ערך בסוגריים, והעבודה נעשית עם הערך הזה. return מחזיר את התוצאה.
+Write two lines, press Run to see what they print, then press Check.	כתבו שתי שורות, לחצו „הרצה” כדי לראות מה הן מדפיסות, ואז לחצו „בדיקה”.
+Write weight(word, pages). It gives back math.log(number of pages ÷ number of pages with the word). A word that is on every page gets 0. A word on no page gets 0 too.	כתבו weight(word, pages). היא מחזירה math.log(מספר העמודים ÷ מספר העמודים עם המילה). מילה שנמצאת בכל עמוד מקבלת 0. גם מילה שלא נמצאת באף עמוד מקבלת 0.
+Write your first programs	כתבו את התוכניות הראשונות שלכם
+Write your program here	כתבו כאן את התוכנית שלכם
+Write: Answer only from this text. Paste the page you found, then ask. Ask also something that is not on the page: does it admit that?	כתבו: ענה רק מתוך הטקסט הזה. הדביקו את העמוד שמצאתם, ואז שאלו. שאלו גם משהו שלא נמצא בעמוד: האם הוא מודה בכך?
+X-204 makes a noise	X-204 עושה רעש
+X-204: the parts	X-204: החלקים
+X-205: the parts	X-205: החלקים
+Yes, 25 is enough	כן, 25 מספיק
+Yes, if it gets more time	כן, אם הוא מקבל יותר זמן
+Yes, it beats the simple guess	כן, הוא מנצח את הניחוש הפשוט
+Yes, it is on the screen	כן, היא על המסך
+Yes, it judges better	כן, הוא שופט טוב יותר
+Yes, their places are close	כן, המקומות שלהם קרובים
+Yes. 3 of 4 is much more than 3 of 30.	כן. 3 מתוך 4 זה הרבה יותר מ-3 מתוך 30.
+Yes. 4 × 8 is 32.	כן. 4 × 8 הם 32.
+Yes. 5 + 2 is worked out first, then stored in x.	כן. קודם מחשבים 5 + 2, ואז שומרים ב-x.
+Yes. A big piece is about many things, so it fits no question well.	כן. קטע גדול עוסק בהרבה דברים, ולכן הוא לא מתאים היטב לאף שאלה.
+Yes. A faster cable helps more than another machine.	כן. כבל מהיר יותר עוזר יותר מעוד מכונה.
+Yes. A sum does not care who comes first.	כן. לסכום לא אכפת מי בא ראשון.
+Yes. A thousand tiny steps could add up to nothing.	כן. אלף צעדים זעירים היו יכולים להצטבר לכלום.
+Yes. All that happens in one slice melts into one column.	כן. כל מה שקורה בפרוסה אחת נמס לעמודה אחת.
+Yes. All the steps before happen in the small code.	כן. כל הצעדים שלפני כן קורים בקוד הקטן.
+Yes. Both are texts, so they are joined.	כן. שניהם טקסטים, ולכן הם מוצמדים.
+Yes. Compute them once, use them for everybody.	כן. מחשבים אותם פעם אחת ומשתמשים בהם לכולם.
+Yes. Equal length and equal height sound lifeless.	כן. אורך שווה וגובה שווה נשמעים חסרי חיים.
+Yes. Even one letter is enough.	כן. אפילו אות אחת מספיקה.
+Yes. Far away now counts as the same person.	כן. עכשיו גם רחוק נחשב לאותו אדם.
+Yes. Good samplers need fewer of them.	כן. דוגמים טובים צריכים פחות מהם.
+Yes. High and low days cancel out.	כן. ימים גבוהים ונמוכים מקזזים זה את זה.
+Yes. It cuts at the spaces.	כן. הוא חותך ברווחים.
+Yes. It is seen at once.	כן. רואים אותה מיד.
+Yes. It is shown to people who like similar films.	כן. הוא מוצג לאנשים שאוהבים סרטים דומים.
+Yes. It starts at 0 and stops before 10. That makes ten numbers.	כן. הוא מתחיל ב-0 ועוצר לפני 10. אלה עשרה מספרים.
+Yes. Less noise leaves more of your picture.	כן. פחות רעש משאיר יותר מהתמונה שלכם.
+Yes. Lines say where, much better than words.	כן. קווים אומרים איפה, הרבה יותר טוב ממילים.
+Yes. Meeting often means belonging together.	כן. מפגשים תכופים אומרים לרוב שייכות.
+Yes. More and different cases tell you more.	כן. מקרים רבים ושונים יותר אומרים לכם יותר.
+Yes. New tries will show if it was right.	כן. ניסיונות חדשים יראו אם זה היה נכון.
+Yes. No try was better than the others.	כן. אף ניסיון לא היה טוב מהאחרים.
+Yes. One short line, 1,000 additions.	כן. שורה קצרה אחת, 1,000 חיבורים.
+Yes. Only return hands a value back to the program.	כן. רק return מחזיר ערך לתוכנית.
+Yes. Only the kept rows are in the sum.	כן. רק השורות שנשמרו נמצאות בסכום.
+Yes. Only the numbers between two floors must travel.	כן. רק המספרים שבין שתי קומות צריכים לעבור.
+Yes. Position 0 is 5, position 1 is 8.	כן. במיקום 0 יש 5, במיקום 1 יש 8.
+Yes. Slips are put right before they are carried along.	כן. ההחלקות מתוקנות לפני שהן ממשיכות הלאה.
+Yes. So one look is good for a long step.	כן. לכן מבט אחד מספיק לצעד ארוך.
+Yes. That is how it will be used.	כן. כך גם ישתמשו בו.
+Yes. That is what the notes are for.	כן. בשביל זה יש פתקים.
+Yes. That is why it can check the form first.	כן. בגלל זה היא יכולה לבדוק קודם את הטופס.
+Yes. The first two o join, the o after the blank is a new one.	כן. שני ה-o הראשונים מתאחדים, וה-o שאחרי הסימן הריק חדש.
+Yes. The name is the key, the price is its value.	כן. השם הוא המפתח, המחיר הוא הערך שלו.
+Yes. The number must match sign by sign.	כן. המספר חייב להתאים סימן אחר סימן.
+Yes. The page is there, the answer does not follow it.	כן. העמוד שם, התשובה לא הולכת לפיו.
+Yes. The red car stays red, and moves smoothly.	כן. המכונית האדומה נשארת אדומה וזזה בצורה חלקה.
+Yes. The variable is probably called price.	כן. למשתנה כנראה קוראים price.
+Yes. Then agreeing is easy, even without reading.	כן. אז קל להסכים, אפילו בלי לקרוא.
+Yes. Then check that real faults are still found.	כן. ואז בדקו שתקלות אמיתיות עדיין נמצאות.
+Yes. Then you see if the lead is bigger than the spread.	כן. אז רואים אם היתרון גדול מהפיזור.
+Yes. Then you see which one did it.	כן. אז רואים מי מהם גרם לזה.
+Yes. These chances are called the policy.	כן. לסיכויים האלה קוראים מדיניות.
+Yes. They are moved until the known stars fit.	כן. מזיזים אותם עד שהכוכבים הידועים מתאימים.
+Yes. What stands in quotes is shown as it is.	כן. מה שעומד במירכאות מוצג כמו שהוא.
+Yes. Without it the run cannot be repeated exactly.	כן. בלעדיו אי אפשר לחזור על ההרצה במדויק.
+Yes. You get exactly what you pay for.	כן. מקבלים בדיוק את מה שמתגמלים.
+Yes: 2 mistakes for 10 words.	כן: 2 טעויות ל-10 מילים.
+Yes: 5 − 8 = −3.	כן: 5 − 8 = −3.
+Yesterday as a column	אתמול כעמודה
+You ask about a "car". The page only says "vehicle". Will search by meaning find it?	אתם שואלים על „מכונית”. בעמוד כתוב רק „רכב”. האם חיפוש לפי משמעות ימצא אותו?
+You can repeat it, and check the result	אפשר לחזור עליה ולבדוק את התוצאה
+You can repeat it, but not check if it is the same	אפשר לחזור עליה, אבל לא לבדוק אם זה אותו דבר
+You cannot compare the two	אי אפשר להשוות בין השניים
+You changed the data and the model size. The score fell. What do you do?	שיניתם את הנתונים ואת גודל המודל. הציון ירד. מה עושים?
+You double the machines, but training is hardly faster. Why?	הכפלתם את מספר המכונות, אבל האימון כמעט לא מהיר יותר. למה?
+You get 6 points. Is that good? If you expected 3, it is great. If you expected 9, it is not.	קיבלתם 6 נקודות. זה טוב? אם ציפיתם ל-3, זה נהדר. אם ציפיתם ל-9, זה לא.
+You get what you pay for	מקבלים את מה שמתגמלים
+You have {} days and make two columns: {} days back and {} days back. How many full rows are there?	יש לכם {} ימים ואתם יוצרים שתי עמודות: {} ימים אחורה ו-{} ימים אחורה. כמה שורות מלאות יש?
+You like your picture, but want an evening sky. So do not start from pure noise. Start from your picture with some noise on it.	אתם אוהבים את התמונה שלכם, אבל רוצים שמי ערב. אז אל תתחילו מרעש טהור. התחילו מהתמונה שלכם עם קצת רעש עליה.
+You look for the invoice with the number 88-1207. Which search helps most?	אתם מחפשים את החשבונית שמספרה 88-1207. איזה חיפוש עוזר יותר?
+You may be asked for a yes, but you do not run it yourself.	אולי יבקשו מכם אישור, אבל אתם לא מריצים אותו בעצמכם.
+You reward a chat model for long answers. What will you get?	אתם מתגמלים מודל צ׳אט על תשובות ארוכות. מה תקבלו?
+You see less well when something happens	רואים פחות טוב מתי משהו קורה
+You set the limit very wide. What happens?	קבעתם גבול רחב מאוד. מה קורה?
+You stopped it.	עצרתם את זה.
+You try three ideas at once, and the score goes up by 5. Which idea was it? You cannot know.	אתם מנסים שלושה רעיונות בבת אחת, והציון עולה ב-5. איזה רעיון זה היה? אי אפשר לדעת.
+You want batches of 64 examples, because they give calm steps. But only 16 fit into the memory.	אתם רוצים אצוות של 64 דוגמאות, כי הן נותנות צעדים רגועים. אבל רק 16 נכנסות לזיכרון.
+You want batches of {}. Only {} examples fit in the memory. How many passes are added up before one step?	אתם רוצים אצוות של {}. רק {} דוגמאות נכנסות לזיכרון. כמה מעברים מצטברים לפני צעד אחד?
+You want the house exactly on the left. What helps most?	אתם רוצים את הבית בדיוק משמאל. מה עוזר יותר מכול?
+You want to guess tomorrow. Which column is not allowed?	אתם רוצים לנחש את מחר. איזו עמודה אסורה?
+You wrote dot and softmax before. values are plain numbers here.	את dot ואת softmax כבר כתבתם. values הם כאן מספרים רגילים.
+Your first line	השורה הראשונה שלכם
+Your machines are joined by a slow cable. How do you cut the model?	המכונות שלכם מחוברות בכבל איטי. איך חותכים את המודל?
+Your new idea scores 1 point more, with one seed each. What now?	הרעיון החדש שלכם מקבל נקודה אחת יותר, עם זרע אחד לכל אחד. מה עכשיו?
+Your own functions	פונקציות משלכם
+Your program is right for all 8 animals of your test. What does that tell you?	התוכנית שלכם צודקת בכל 8 החיות של המבחן. מה זה אומר לכם?
+Your program reads the form, checks it and runs the tool. The model itself runs nothing.	התוכנית שלכם קוראת את הטופס, בודקת אותו ומריצה את הכלי. המודל עצמו לא מריץ כלום.
+Your question gets a place on the same map. The pieces that lie nearest are found.	השאלה שלכם מקבלת מקום על אותה מפה. נמצאים הקטעים הקרובים ביותר.
+a and b are texts. Store their average as a number in mean.	a ו-b הם טקסטים. שמרו את הממוצע שלהם כמספר ב-mean.
+a and b hold two numbers. Make them trade places. It must work for any numbers.	a ו-b מחזיקים שני מספרים. גרמו להם להחליף מקומות. זה חייב לעבוד לכל מספר.
+a form, nothing more	טופס, ולא יותר
+a goal	גול
+a house, a tree and the sun	בית, עץ והשמש
+a is a NumPy array with 1,000 numbers. What does a + 1 do?	a הוא מערך NumPy עם 1,000 מספרים. מה עושה a + 1?
+a line it cannot read	שורה שהוא לא מצליח לקרוא
+a little room is left to work in	נשאר מעט מקום לעבודה
+a look after each step	מבט אחרי כל צעד
+a miss	החטאה
+a name it does not know	שם שהוא לא מכיר
+a position that is not there	מיקום שלא קיים
+a summer day	יום קיץ
+a winter night	לילה חורפי
+abs(x − number) is the distance. Remember the smallest one so far and its name.	abs(x − המספר) הוא המרחק. זכרו את הקטן ביותר עד כה ואת השם שלו.
+adding up	מצטבר
+after one lucky try	אחרי ניסיון אחד עם מזל
+after place 5: nothing	אחרי מקום 5: כלום
+after the second look	אחרי המבט השני
+all 64 at once	כל ה-64 בבת אחת
+all fields are filled in	כל השדות מלאים
+all talk in every layer	כולם מדברים בכל שכבה
+almost the same place	כמעט אותו מקום
+an autumn evening	ערב סתיו
+and so on, for ever	וכך הלאה, לנצח
+append() puts one more value at the end. len() tells how many values there are.	append() מוסיף עוד ערך בסוף. len() אומר כמה ערכים יש.
+best order	הסדר הטוב ביותר
+beyond chance	מעבר למקרה
+bigger model	מודל גדול יותר
+bok	bok
+book	book
+boook	boook
+both yes	שניהם כן
+bread	לחם
+brought	הובאו
+by chance: {}	במקרה: {}
+cake	עוגה
+cards of {} GB: {}	כרטיסים של {} GB: {}
+chance of right and wrong tries together	הסיכוי של ניסיונות נכונים ושגויים יחד
+chance of the best move, seven runs each	הסיכוי של המהלך הטוב ביותר, שבע הרצות לכל אחד
+checked first, then run	קודם בודקים, ואז מריצים
+clean floor	רצפה נקייה
+cleans, then rests	מנקה, ואז נח
+cold	קר
+critic	מבקר
+cups sold, day by day	גביעים שנמכרו, יום אחר יום
+data	נתונים
+def gives a name to a piece of work. The lines below it say what to do. Nothing runs yet.	def נותן שם לקטע עבודה. השורות שמתחתיו אומרות מה לעשות. עדיין דבר לא רץ.
+def, the name, the brackets, a colon. return gives the answer back.	def, השם, הסוגריים, נקודתיים. return מחזיר את התשובה.
+delete your files	למחוק את הקבצים שלכם
+digits	ספרות
+dirt	לכלוך
+distance from what was expected	מרחק מהצפוי
+do it	ביצוע
+dropout	dropout
+each mark: ten times longer	כל סימן: פי עשרה יותר זמן
+each slice becomes one column	כל פרוסה נעשית לעמודה אחת
+elif asks the next question when the first answer was no. else takes everything that is left. Only one way runs.	elif שואל את השאלה הבאה כשהתשובה הראשונה הייתה לא. else לוקח את כל מה שנשאר. רק דרך אחת רצה.
+error: a field is empty	שגיאה: יש שדה ריק
+error: no such tool	שגיאה: אין כלי כזה
+even steps for the ear	צעדים שווים לאוזן
+every hour, for three days	בכל שעה, במשך שלושה ימים
+everything	הכול
+exact words	מילים מדויקות
+exactly one run fits	רק הרצה אחת מתאימה
+expected {}	צפוי {}
+fallen off	נפלו
+field missing	שדה חסר
+file of notes	קובץ פתקים
+first look	מבט ראשון
+first search alone	חיפוש ראשון לבד
+fit: {}	התאמה: {}
+float() turns a text into a number. Add first, then divide.	float() הופך טקסט למספר. קודם מחברים, ואז מחלקים.
+for people	לאנשים
+for takes the values of a list one after another. The lines moved to the right run once for each value.	for לוקח את הערכים של רשימה אחד אחרי השני. השורות שהוזזו ימינה רצות פעם אחת לכל ערך.
+for things	לדברים
+four passes, then ÷ 4	ארבעה מעברים, ואז ÷ 4
+friends in common	חברים משותפים
+fruit	פירות
+gold: the pages that really help	זהב: העמודים שבאמת עוזרים
+good	טוב
+hardly better than chance	כמעט לא טוב ממקרה
+helper network	רשת עזר
+how far off	כמה רחוק
+i % 3 == 0 means: 3 goes into i with nothing left. Ask about both first.	i % 3 == 0 פירושו: 3 נכנס ב-i בלי שארית. שאלו קודם על שניהם.
+if asks a question. The lines moved to the right below it belong to it. They run only when the answer is yes.	if שואל שאלה. השורות שמתחתיו שהוזזו ימינה שייכות לו. הן רצות רק כשהתשובה היא כן.
+if, elif and else. Every question ends with a colon.	if, elif ו-else. כל שאלה מסתיימת בנקודתיים.
+in the code	בקוד
+in the file of notes	בקובץ הפתקים
+in the log	ביומן
+in the picture	בתמונה
+input() waited for an answer and there was none. Write the answers in the box under the program, one per line.	input() חיכה לתשובה ולא הייתה כזאת. כתבו את התשובות בתיבה שמתחת לתוכנית, אחת בכל שורה.
+int() makes a whole number from a text, and float() a number with a decimal point. str() makes a text from a number.	int() יוצר מטקסט מספר שלם, ו-float() מספר עם נקודה עשרונית. str() יוצר טקסט ממספר.
+it could be any of {} runs	זו יכולה להיות כל אחת מ-{} הרצות
+it dissolves	זה מתמוסס
+keep it	להשאיר
+kinds that do not fit	סוגים שלא מתאימים
+known stars	כוכבים ידועים
+last week	השבוע שעבר
+learn	למידה
+leave it out	לוותר
+left behind	נשארו מאחור
+len() would count them. split() gives the words themselves.	len() היה סופר אותם. split() נותן את המילים עצמן.
+letters	אותיות
+limit: {} steps	גבול: {} צעדים
+long and short, up and down: the melody	ארוך וקצר, למעלה ולמטה: המנגינה
+look	מבט
+looks	מבטים
+low tones left, high tones right	צלילים נמוכים משמאל, גבוהים מימין
+lower(), then replace twice, then split().	lower(), אחר כך replace פעמיים, ואז split().
+machines	מכונות
+machines: {}	מכונות: {}
+mask	מסכה
+math.sqrt takes the root. Use one small function for the dot product three times.	math.sqrt מוציא שורש. השתמשו שלוש פעמים בפונקציה קטנה אחת למכפלה הסקלרית.
+max(0, value) cuts off everything below zero.	max(0, הערך) חותך כל מה שמתחת לאפס.
+meaning	משמעות
+memory of one pass	זיכרון של מעבר אחד
+met on this walk	נפגשו בטיול הזה
+milk	חלב
+more data	עוד נתונים
+more of this	עוד מזה
+new chance ÷ old chance	סיכוי חדש ÷ סיכוי ישן
+new picture	תמונה חדשה
+no word is the same	אף מילה לא זהה
+none: it was trained here from random numbers	אין: הוא אומן כאן ממספרים אקראיים
+not friendly	לא ידידותי
+nothing changes	שום דבר לא משתנה
+numbers in every step	מספרים בכל צעד
+nuts	אגוזים
+on the desk	על השולחן
+one batch	אצווה אחת
+one close look: {} ms, comparing two places: {} ms	מבט קרוב אחד: {} ms, השוואה של שני מקומות: {} ms
+one guess for each slice	ניחוש אחד לכל פרוסה
+one look	מבט אחד
+one look at the end	מבט אחד בסוף
+one piece holds it all	קטע אחד מחזיק את הכול
+only the sky is new	רק השמיים חדשים
+other friends	חברים אחרים
+own taste	טעם אישי
+page followed	הלכו לפי העמוד
+page found	העמוד נמצא
+person {}	אדם {}
+print always shows what stands in its brackets.	print תמיד מציג את מה שבסוגריים שלו.
+print needs brackets around what it shows.	print צריך סוגריים סביב מה שהוא מציג.
+print only shows a value on the screen. return hands it back, so the program can go on calculating with it.	print רק מציג ערך על המסך. return מחזיר אותו, כך שהתוכנית יכולה להמשיך לחשב איתו.
+range stops just before the number in the brackets.	range עוצר ממש לפני המספר שבסוגריים.
+range(1, 101) gives 1 to 100. Add each one to total.	range(1, 101) נותן 1 עד 100. הוסיפו כל אחד ל-total.
+range(4) gives 0, 1, 2, 3. Add them one after the other.	range(4) נותן 0, 1, 2, 3. חברו אותם אחד אחרי השני.
+range(5) gives the numbers 0, 1, 2, 3, 4. It stops before 5. Use it when you want to count.	range(5) נותן את המספרים 0, 1, 2, 3, 4. הוא עוצר לפני 5. השתמשו בו כשרוצים לספור.
+replace() swaps one piece for another. Step by step, a messy text becomes a clean list of words.	replace() מחליף קטע אחד באחר. צעד אחר צעד, טקסט מבולגן נעשה לרשימת מילים נקייה.
+rest	שארית
+right in the end	נכון בסוף
+room for {}	מקום ל-{}
+round after round, a fifth more	סיבוב אחר סיבוב, עוד חמישית
+runs: {}	הרצות: {}
+said	נאמר
+same as last week	כמו בשבוע שעבר
+same model, same data	אותו מודל, אותם נתונים
+second look	מבט שני
+seconds holds a length of time. Store the full minutes in minutes and what is left over in rest.	seconds מחזיק משך זמן. שמרו את הדקות המלאות ב-minutes ואת מה שנשאר ב-rest.
+send your mails to a stranger	לשלוח את המיילים שלכם לזר
+set(text.lower().split()) holds every word once. & gives what two sets share.	set(text.lower().split()) מחזיק כל מילה פעם אחת. & נותן את מה שמשותף לשתי קבוצות.
+share right	חלק נכון
+sketch	סקיצה
+sorted(v) gives a new list in order. len(v) // 2 is the middle position.	sorted(v) נותן רשימה חדשה מסודרת. len(v) // 2 הוא המיקום האמצעי.
+sounds	הגאים
+split() cuts a text into a list of words. join() makes one text from a list, with a sign of your choice between.	split() חותך טקסט לרשימת מילים. join() יוצר טקסט אחד מרשימה, עם סימן שתבחרו בין החלקים.
+step {} of {}	צעד {} מתוך {}
+steps of the job	צעדי העבודה
+swapped	הוחלפו
+t = {}. If t > {} it prints hot, elif t > {} it prints mild, else cold. What is printed?	t = {}. אם t > {} מודפס hot, אחרת אם t > {} מודפס mild, אחרת cold. מה מודפס?
+t is 25. The code asks: if t > 25. Does the line moved to the right below it run?	t הוא 25. הקוד שואל: if t > 25. האם השורה שמתחתיו שהוזזה ימינה רצה?
+talking	דיבור
+the answer	התשובה
+the answer is cut	התשובה נחתכה
+the blank keeps them apart	הסימן הריק מפריד ביניהן
+the crowd	הקהל
+the film	הסרט
+the first five	חמשת הראשונים
+the hidden film	הסרט המוסתר
+the mean	הממוצע
+the meaning is the opposite	המשמעות הפוכה
+the meaning is the same	המשמעות זהה
+the middle way	דרך האמצע
+the model writes	המודל כותב
+the new person	האדם החדש
+the page that was found	העמוד שנמצא
+the program	התוכנית
+the same map	אותה מפה
+the same spot, before and after	אותה נקודה, לפני ואחרי
+the step	הצעד
+the summary	הסיכום
+the wave: {} swings in all	הגל: {} תנודות בסך הכול
+the weight is	המשקל הוא
+the weight should be	המשקל צריך להיות
+the whole text	כל הטקסט
+they agree: {}	הם מסכימים: {}
+this list	הרשימה הזאת
+this tool exists	הכלי הזה קיים
+three moves, equal chances	שלושה מהלכים, סיכויים שווים
+tips out its bin	שופך את המכל שלו
+today	היום
+tones about {} Hz apart can be told apart	אפשר להבחין בין צלילים במרחק של כ-{} Hz
+total = {}. What is total after this loop: {}	total = {}. מהו total אחרי הלולאה הזאת: {}
+two looks	שני מבטים
+up to {}	עד {}
+very good	טוב מאוד
+w = w − rate × slope of w, and the same for b.	w = w − rate × השיפוע של w, ואותו דבר ל-b.
+waits	מחכה
+what a hidden order can do	מה פקודה נסתרת יכולה לעשות
+what the push is worth	כמה שווה הדחיפה
+while asks its question before every round. As long as the answer is yes, it goes round once more.	while שואל את השאלה שלו לפני כל סיבוב. כל עוד התשובה היא כן, הוא עושה עוד סיבוב.
+while thick < 1000. Double thick and add 1 to folds in every round.	while thick < 1000. בכל סיבוב הכפילו את thick והוסיפו 1 ל-folds.
+with a critic	עם מבקר
+with checks	עם בדיקות
+with noise	עם רעש
+without a critic	בלי מבקר
+without any	בלי
+without checks	בלי בדיקות
+without {}	בלי {}
+work	עבודה
+write clearer rules	כתבו כללים ברורים יותר
+write in your name	לכתוב בשמכם
+wrong name	שם שגוי
+x = {}. What is x after this loop: {}	x = {}. מהו x אחרי הלולאה הזאת: {}
+x starts at 1. The loop runs while x > 0 and adds 1 to x each time. When does it end?	x מתחיל ב-1. הלולאה רצה כל עוד x > 0 ומוסיפה 1 ל-x בכל פעם. מתי היא מסתיימת?
+x stays 1. The loop never ends.	x נשאר 1. הלולאה אף פעם לא נגמרת.
+yesterday	אתמול
+your picture	התמונה שלכם
+zip(said, truth) walks through both lists together. Count the hits and divide.	zip(said, truth) עובר על שתי הרשימות יחד. ספרו את הפגיעות וחלקו.
+{} GB, with room to work {} GB	{} GB, עם מקום לעבודה {} GB
+{} What does this show: {}	{} מה זה מציג: {}
+{} What is f(f({}))?	{} מהו f(f({}))?
+{} What is in x at the end?	{} מה יש ב-x בסוף?
+{} What is {}?	{} מהו {}?
+{} billion numbers change from 32 bits to 16 bits. How many gigabytes are saved?	{} מיליארד מספרים עוברים מ-32 ביט ל-16 ביט. כמה ג׳יגה-בייט נחסכים?
+{} characters	{} תווים
+{} columns × 80 bands = {} numbers a second	{} עמודות × 80 פסים = {} מספרים בשנייה
+{} false alarms	{} אזעקות שווא
+{} frames, {} numbers	{} פריימים, {} מספרים
+{} gives {}, but it should give {}.	{} נותן {}, אבל צריך לתת {}.
+{} goes in, {} comes out	{} נכנס, {} יוצא
+{} ms each	{} ms כל אחת
+{} ms long, about {} waves a second	אורך {} ms, בערך {} גלים בשנייה
+{} of 4 moves are raised. Mean size of a push: {}	{} מתוך 4 מהלכים מועלים. גודל ממוצע של דחיפה: {}
+{} of 4 useful pages kept, {} without the second look	נשמרו {} מתוך 4 עמודים מועילים, {} בלי המבט השני
+{} of 50 steps, every spot may change	{} מתוך 50 צעדים, כל נקודה יכולה להשתנות
+{} of 50 steps, {} of your picture stays	{} מתוך 50 צעדים, {} מהתמונה שלכם נשאר
+{} of the picture agrees with the sketch	{} מהתמונה מתאים לסקיצה
+{} of the words found are the answer	{} מהמילים שנמצאו הן התשובה
+{} of {} details are left	נשארו {} מתוך {} פרטים
+{} of {} details can still be found	עדיין אפשר למצוא {} מתוך {} פרטים
+{} of {} faults found	נמצאו {} מתוך {} תקלות
+{} of {} right. No limit does better.	{} מתוך {} נכונים. אין גבול טוב יותר.
+{} of {} right: +{} for right, −{} for wrong	{} מתוך {} נכונים: +{} לנכון, −{} לשגוי
+{} of {} right: nothing to learn	{} מתוך {} נכונים: אין מה ללמוד
+{} of {} rows kept, mean {}	נשמרו {} מתוך {} שורות, ממוצע {}
+{} of {} signs are different	{} מתוך {} סימנים שונים
+{} own taste, {} the crowd	{} טעם אישי, {} הקהל
+{} pages are found but not followed: work on the answers first	{} עמודים נמצאים אבל לא הולכים לפיהם: עבדו קודם על התשובות
+{} pages are not found: work on the search first	{} עמודים לא נמצאים: עבדו קודם על החיפוש
+{} pages brought at once	{} עמודים הובאו בבת אחת
+{} pieces, {} words to store	{} קטעים, {} מילים לאחסון
+{} rounds	{} סיבובים
+{} rows left, the guess is off by {} cups	נשארו {} שורות, הניחוש טועה ב-{} גביעים
+{} shared	{} משותפים
+{} shots	{} בעיטות
+{} spreads	{} פיזורים
+{} stands {} times in a text of {} words	{} מופיע {} פעמים בטקסט של {} מילים
+{} steps, {} of the way off at the end	{} צעדים, בסוף רחוק ב-{} מהדרך
+{} steps: all right in {} of 100 jobs, with checks in {}	{} צעדים: הכול נכון ב-{} מתוך 100 עבודות, עם בדיקות ב-{}
+{} swapped, {} missing, {} added: word error rate {}	{} הוחלפו, {} חסרות, {} נוספו: שיעור שגיאות מילים {}
+{} times as fast	מהיר פי {}
+{} times as fast. Talking takes {} of each step	מהיר פי {}. הדיבור לוקח {} מכל צעד
+{} times faster	מהיר פי {}
+{} times the old chance, and it counts in full	פי {} מהסיכוי הישן, וזה נחשב במלואו
+{} times the old chance, but it counts as {}	פי {} מהסיכוי הישן, אבל זה נחשב כ-{}
+{} words were said. {} were swapped, {} are missing, {} were added. What is the word error rate in %?	נאמרו {} מילים. {} הוחלפו, {} חסרות, {} נוספו. מהו שיעור שגיאות המילים ב-%?
+{} × {} × {} = {} runs to try	{} × {} × {} = {} הרצות לנסות
+“{}”: with no blank between them, two l became one	„{}”: בלי סימן ריק ביניהן, שתי l נעשו לאחת

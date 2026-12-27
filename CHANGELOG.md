@@ -7,6 +7,8 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-27
+
 ### Learn: from zero to a model at work
 
 - **235 lessons** in 31 chapters and nine levels, from "what is a number doing here" to training, testing, shrinking, serving and watching a model of your own. Each has moving pictures, a voice, something to try and a question. In all 25 languages.
@@ -47,6 +49,7 @@ adheres to [Semantic Versioning](https://semver.org/).
 - A folder that holds a recommender, a graph network, a GAN or a policy without a config opens as that model.
 - Requests that reach the local server together stand in line and are answered in the order they came, instead of being told to try again.
 - The heading of a model shows the end of a long path; hover for all of it.
+- Code, lists and sums inside a right-to-left sentence keep their own order (`print("a")`, `[5, 8, 2]`, 3-D).
 - Numbers inside a lesson are written with one kind of digits in every language.
 - Benchmark works for every kind of model the app opens, each with the test that suits it.
 - A translation model can be told which language to write.

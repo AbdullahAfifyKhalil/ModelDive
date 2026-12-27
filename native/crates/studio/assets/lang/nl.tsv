@@ -18497,3 +18497,1475 @@ your machine and its electricity	je machine en haar stroom
 “{}”: {} after its own prompt, {} after the other	“{}”: {} na de eigen prompt, {} na de andere
 “{}”: {}%, place {}	“{}”: {}%, plaats {}
 … and {} more	… en nog {}
+"#" * 3 gives ###.	"#" * 3 geeft ###.
+(Swapped + missing + added) ÷ words said.	(Verwisseld + ontbrekend + toegevoegd) ÷ gesproken woorden.
+(x − smallest) ÷ (largest − smallest) for every x.	(x − kleinste) ÷ (grootste − kleinste) voor elke x.
++ joins a text only with a text. Turn the number into text with str(), or put a comma inside print.	+ plakt een tekst alleen aan een andere tekst. Maak van het getal tekst met str(), of zet een komma in print.
+// divides and drops the rest. % gives only the rest.	// deelt en laat de rest weg. % geeft alleen de rest.
+1,000 ÷ step gives the columns in a second. Times the bands.	1.000 ÷ stap geeft de kolommen per seconde. Keer de banden.
+10 words were said. One was swapped and one is missing. What is the word error rate?	Er zijn 10 woorden gezegd. Eén is verwisseld en één ontbreekt. Wat is de woordfoutratio?
+2 (keys and values) × layers × width × tokens × bytes.	2 (sleutels en waarden) × lagen × breedte × tokens × bytes.
+2 is at position 2, the last one.	2 staat op plek 2, de laatste.
+25 is not bigger than 25. For that you write >=, bigger or equal.	25 is niet groter dan 25. Daarvoor schrijf je >=, groter of gelijk.
+32 passes	32 rondgangen
+4 passes	4 rondgangen
+5 is at position 0, because counting starts at 0.	5 staat op plek 0, want het tellen begint bij 0.
+600 days of a bakery: weekday, warmth, offer, the sales of yesterday and of a week ago, and the kilos sold. Train a network to predict a number	600 dagen van een bakkerij: weekdag, temperatuur, aanbieding, de verkoop van gisteren en van een week geleden, en de verkochte kilo’s. Train een netwerk om een getal te voorspellen
+7 billion weights	7 miljard gewichten
+70% yes from each	elk 70% ja
+8 examples fit. You want a batch of 32. How many passes come before one step?	Er passen 8 voorbeelden. Je wilt een batch van 32. Hoeveel rondgangen komen er vóór één stap?
+8 passes	8 rondgangen
+A big batch on a small machine	Een grote batch op een kleine machine
+A bracket was opened and never closed. Count the opening and closing brackets.	Er is een haakje geopend en nooit gesloten. Tel de haakjes die openen en die sluiten.
+A check after each step	Een controle na elke stap
+A check that the program itself makes was not true.	Een controle die het programma zelf doet, klopte niet.
+A checksum works like a fingerprint. It reads the whole file and makes one short code out of it.	Een checksum werkt als een vingerafdruk. Hij leest het hele bestand en maakt er één korte code van.
+A cleaning robot gets a point for every bit of dirt it picks up. That sounds fair.	Een schoonmaakrobot krijgt een punt voor elk beetje vuil dat hij opraapt. Dat klinkt eerlijk.
+A cleverer way looks twice for each step: here, and where the step would end. It goes the middle way.	Een slimmere manier kijkt voor elke stap twee keer: hier, en waar de stap zou eindigen. Dan neemt ze de middenweg.
+A column holds {}. You keep the values above {}. What is their mean?	In een kolom staat {}. Je houdt de waarden boven {}. Wat is hun gemiddelde?
+A computer's chance is a fixed list of numbers. The seed says where it begins. Same seed, same list.	Het toeval van een computer is een vaste lijst getallen. De seed zegt waar die begint. Dezelfde seed, dezelfde lijst.
+A detail was left out of the summary, and the page is gone. What can the agent do?	Een detail staat niet in de samenvatting, en de pagina is weg. Wat kan de agent doen?
+A dictionary keeps each value under a name instead of a position. This name is called the key.	Een dictionary bewaart elke waarde onder een naam in plaats van op een plek. Die naam heet de sleutel.
+A faster model	Een sneller model
+A few tries may have been luck	Een paar pogingen kunnen geluk zijn geweest
+A film came out today and nobody has clicked it. How can it still be suggested?	Een film is vandaag uitgekomen en niemand heeft erop geklikt. Hoe kan hij toch worden voorgesteld?
+A film has {} frames in each second and lasts {} seconds. How many pictures must be painted?	Een film heeft {} frames per seconde en duurt {} seconden. Hoeveel beelden moeten er worden geschilderd?
+A film is many pictures in a second, called frames. Painted one by one, each would be a little different, and the film would flicker.	Een film bestaat uit veel beelden per seconde, frames genoemd. Eén voor één geschilderd zou elk een beetje anders zijn, en de film zou flikkeren.
+A filter keeps 4 of 10 rows. You want the mean of the kept rows. What do you divide their sum by?	Een filter houdt 4 van 10 rijen over. Je wilt het gemiddelde van die rijen. Waardoor deel je hun som?
+A full painting takes {} steps. You start from your own picture with a strength of {}%. How many steps are run?	Een volledig schilderij kost {} stappen. Je begint met je eigen beeld en een sterkte van {}%. Hoeveel stappen worden er gezet?
+A function shows its result with print, but has no return. Can the next line calculate with the result?	Een functie toont haar resultaat met print, maar heeft geen return. Kan de volgende regel met het resultaat rekenen?
+A good agent also writes notes into a file. The desk stays free, and it looks a note up when it needs it.	Een goede agent schrijft ook notities in een bestand. Het bureau blijft vrij, en hij zoekt een notitie op als hij haar nodig heeft.
+A graph only says who is joined to whom. Draw it this way or that way, it is the same graph. But a model wants numbers.	Een graaf zegt alleen wie met wie verbonden is. Teken hem zo of anders, het is dezelfde graaf. Maar een model wil getallen.
+A helper that never gives up can cost a lot of money. Yours stops after ten steps.	Een helper die nooit opgeeft, kan veel geld kosten. De jouwe stopt na tien stappen.
+A helper with tools	Een helper met tools
+A higher guidance	Een hogere guidance
+A hundred additions in three lines. Look at Step by step to see the loop turn.	Honderd optellingen in drie regels. Kijk bij Stap voor stap hoe de lus draait.
+A library is ready code that others wrote. NumPy is the library for arrays: many numbers of the same kind.	Een bibliotheek is kant-en-klare code die anderen hebben geschreven. NumPy is de bibliotheek voor arrays: veel getallen van dezelfde soort.
+A limit decides when to call. If it is low, you get many false alarms. If it is high, you miss real faults.	Een grens bepaalt wanneer er alarm komt. Is die laag, dan krijg je veel valse alarmen. Is die hoog, dan mis je echte storingen.
+A line with if, for, while, def or else ends with a colon.	Een regel met if, for, while, def of else eindigt met een dubbele punt.
+A list keeps many values in a row, under one name. It stands in square brackets, with commas between the values.	Een lijst bewaart veel waarden op een rij, onder één naam. Ze staat tussen vierkante haken, met komma’s tussen de waarden.
+A list of three texts	Een lijst van drie teksten
+A list of {} words	Een lijst van {} woorden
+A long text is read once, that is quick.	Een lange tekst wordt één keer gelezen, dat gaat snel.
+A longer mean would be wrong	Een langer gemiddelde zou fout zijn
+A longer plan	Een langer plan
+A loop needs a row of values, for example a list or range(5).	Een lus heeft een rij waarden nodig, bijvoorbeeld een lijst of range(5).
+A loud robot is still a robot.	Een harde robot is nog steeds een robot.
+A map of the goal	Een kaart van het doel
+A mask marks the part that may change. Everything outside is taken from your own picture.	Een masker geeft aan welk deel mag veranderen. Alles daarbuiten komt uit je eigen beeld.
+A million things in a moment	Een miljoen dingen in een oogwenk
+A model can only write text. Your program must do the work. Write call(name, inputs): find the function in tools and give back what it returns for the list inputs. If there is no such tool, give back the text no such tool.	Een model kan alleen tekst schrijven. Je programma moet het werk doen. Schrijf call(name, inputs): zoek de functie in tools en geef terug wat ze voor de lijst inputs teruggeeft. Bestaat de tool niet, geef dan de tekst no such tool terug.
+A model can turn a few seconds of speech into a place on a map. The same person lands close by every time.	Een model kan van een paar seconden spraak een plek op een kaart maken. Dezelfde persoon komt elke keer dichtbij uit.
+A model cannot press a button. It writes a small form: the name of the tool, and what goes into its fields.	Een model kan niet op een knop drukken. Het schrijft een klein formulier: de naam van de tool, en wat er in de velden komt.
+A molecule is a graph. The atoms are the dots, the bonds are the lines. This one is alcohol.	Een molecuul is een graaf. De atomen zijn de stippen, de bindingen zijn de lijnen. Dit is alcohol.
+A move brings {} points. The critic expected {}. How strongly, and in which direction, is the move pushed?	Een zet levert {} punten op. De criticus verwachtte {}. Hoe hard, en welke kant op, wordt de zet geduwd?
+A move has a chance of {}%. It may grow by {}% of itself in one round. Up to which chance, in %, does pushing still count?	Een zet heeft een kans van {}%. Die mag in één ronde met {}% van zichzelf groeien. Tot welke kans, in %, telt duwen nog mee?
+A name for a value	Een naam voor een waarde
+A name holds one value. The old one is gone.	Een naam bevat één waarde. De oude is weg.
+A new person arrives. Their row in the table is empty, so there is nothing to learn from yet.	Er komt iemand nieuw binnen. De rij van die persoon in de tabel is leeg, dus er valt nog niets te leren.
+A new slice starts every {} thousandths of a second, and each has {} bands. How many numbers is that in a second?	Elke {} duizendsten van een seconde begint een nieuw plakje, en elk heeft {} banden. Hoeveel getallen zijn dat per seconde?
+A number and a text do not fit together. Python stops.	Een getal en een tekst passen niet bij elkaar. Python stopt.
+A page can hide an order, and a model can fall for it. Plan for the day when that happens.	Een pagina kan een opdracht verbergen, en een model kan erin trappen. Houd rekening met de dag dat dat gebeurt.
+A person has made {} clicks. The crowd weighs as much as {} clicks. What is the share of the person's own taste, from 0 to 1?	Een persoon heeft {} keer geklikt. De massa weegt even zwaar als {} klikken. Wat is het aandeel van de eigen smaak, van 0 tot 1?
+A person has the numbers {} and {}. A film has {} and {}. How many stars does the model expect?	Een persoon heeft de getallen {} en {}. Een film heeft {} en {}. Hoeveel sterren verwacht het model?
+A picture is {} × {} pixels. Its code is 8 times smaller on each side and has 4 layers. How many numbers are in the code?	Een beeld is {} × {} pixels. De code ervan is aan elke zijde 8 keer kleiner en heeft 4 lagen. Hoeveel getallen staan er in de code?
+A picture of 512 × 512 pixels holds 786,432 numbers. To clean all of them at every step is slow.	Een beeld van 512 × 512 pixels bevat 786.432 getallen. Ze bij elke stap allemaal schoonmaken is traag.
+A place for every dot	Een plek voor elke stip
+A place in a list or a text is a whole number.	Een plek in een lijst of een tekst is een geheel getal.
+A player can shoot to the left, the middle or the right. At first all three are equally likely.	Een speler kan naar links, naar het midden of naar rechts schieten. Aan het begin zijn alle drie even waarschijnlijk.
+A sampler takes {} steps. Looks in each step: {}. One look takes {} seconds. How many seconds is that?	Een sampler zet {} stappen. Blikken per stap: {}. Eén blik duurt {} seconden. Hoeveel seconden is dat?
+A search for exact words finds X-204 at once. But it misses a page that says it in other words.	Zoeken op exacte woorden vindt X-204 meteen. Maar het mist een pagina die het met andere woorden zegt.
+A second model reads the question together with each page. That is slow, but it judges much better.	Een tweede model leest de vraag samen met elke pagina. Dat is traag, maar het oordeelt veel beter.
+A sensor measures a machine every hour. Nobody can tell you in advance what a fault will look like.	Een sensor meet elk uur een machine. Niemand kan je vooraf vertellen hoe een storing eruit zal zien.
+A sensor shows {}. Expected was {}, and the usual spread is {}. How many spreads is it away?	Een sensor geeft {} aan. Verwacht was {}, en de gewone spreiding is {}. Hoeveel spreidingen zit hij ervan af?
+A sheet of paper is 1 thick. Each fold doubles that. Count in folds how many it takes to reach 1000 or more.	Een vel papier is 1 dik. Elke vouw verdubbelt dat. Tel in folds hoeveel er nodig zijn om 1000 of meer te halen.
+A shop has a million things. If a big network looks at each of them for you, you wait for many minutes.	Een winkel heeft een miljoen dingen. Als een groot netwerk ze allemaal voor je bekijkt, wacht je vele minuten.
+A shop sold {} cups in one week. What is the trend in the middle of this week?	Een winkel verkocht {} bekers in één week. Wat is de trend in het midden van deze week?
+A simple clue is friends in common. Two people who share three friends may well meet one day.	Een simpele aanwijzing zijn gemeenschappelijke vrienden. Twee mensen met drie gemeenschappelijke vrienden leren elkaar vast ooit kennen.
+A sketch with the house on the left	Een schets met het huis links
+A small program	Een klein programma
+A small program compares each result with the right one. Nobody has to read the tries.	Een klein programma vergelijkt elk resultaat met het juiste. Niemand hoeft de pogingen te lezen.
+A small search engine	Een kleine zoekmachine
+A staircase	Een trap
+A summary makes room. But it is shorter, so details get lost.	Een samenvatting maakt ruimte. Maar ze is korter, dus gaan er details verloren.
+A table can be a list in which every row is a dictionary. The keys are the names of the columns.	Een tabel kan een lijst zijn waarin elke rij een dictionary is. De sleutels zijn de namen van de kolommen.
+A text began with a quote and has no closing quote.	Een tekst begon met een aanhalingsteken en heeft er geen aan het eind.
+A text has {} words. Pieces are {} words long and share {} words with the next one. How many pieces are there?	Een tekst heeft {} woorden. De stukken zijn {} woorden lang en delen {} woorden met het volgende. Hoeveel stukken zijn er?
+A variable is a name for a value. The line x = 3 puts the 3 into a box called x.	Een variabele is een naam voor een waarde. De regel x = 3 stopt de 3 in een doos die x heet.
+A voice makes {} waves a second. How many waves are in a sound of {} seconds?	Een stem maakt {} golven per seconde. Hoeveel golven zitten er in een klank van {} seconden?
+A voice says every word right, but it sounds like a robot. What is missing?	Een stem zegt elk woord goed, maar klinkt als een robot. Wat ontbreekt er?
+Above, below or zero	Boven, onder of nul
+Add 1 ÷ (60 + place) for both lists. High in both beats first in only one.	Tel voor beide lijsten 1 ÷ (60 + plaats) op. Hoog in allebei verslaat de eerste plaats in maar één.
+Add a third change	Een derde verandering toevoegen
+Add machines. Then make the talking cheaper.	Voeg machines toe. Maak daarna het overleg goedkoper.
+Add the numbers from 1 to 100	De getallen van 1 tot en met 100 optellen
+Add the seven days and divide by 7.	Tel de zeven dagen op en deel door 7.
+Add them up and divide by how many there are.	Tel ze op en deel door hoeveel het er zijn.
+Add up the hits and divide by the best possible order. One number is left, and 1 is perfect. It is called NDCG.	Tel de treffers op en deel door de best mogelijke volgorde. Er blijft één getal over, en 1 is perfect. Het heet NDCG.
+Add {}	{} toevoegen
+After 1,000 steps of {}: {} instead of {}	Na 1.000 stappen van {}: {} in plaats van {}
+After many shots a good habit has grown. The player never wrote down what each corner is worth.	Na veel schoten is er een goede gewoonte gegroeid. De speler heeft nooit opgeschreven wat elke hoek waard is.
+After one round	Na één ronde
+After one round x is 2, and 2 is still bigger than 0.	Na één ronde is x 2, en 2 is nog steeds groter dan 0.
+After {} minutes: {} points, {} of {} spots clean	Na {} minuten: {} punten, {} van {} plekken schoon
+After {} of {} rounds, total is {}	Na {} van {} rondes is total {}
+After {} shots and {} goals: the right corner has {}	Na {} schoten en {} doelpunten: de rechterhoek heeft {}
+After {} slices: “{}”	Na {} plakjes: “{}”
+Agents and your documents	Agenten en je documenten
+All eight tries are right. What does the model learn from them?	Alle acht pogingen zijn goed. Wat leert het model ervan?
+All numbers at once	Alle getallen tegelijk
+All steps × the strength.	Alle stappen × de sterkte.
+All the words are already there.	Alle woorden zijn er al.
+Almost nothing	Bijna niets
+Always compare with a very simple guess: the same as last week. A model must beat that to be worth its work.	Vergelijk altijd met een heel simpele gok: hetzelfde als vorige week. Een model moet die verslaan om zijn werk waard te zijn.
+Amount of luck	Hoeveelheid geluk
+An agent makes few mistakes, but long jobs still fail. What helps most?	Een agent maakt weinig fouten, maar lange klussen mislukken toch. Wat helpt het meest?
+An agent sees only what lies on its desk: the text it gets with each step. When the desk is full, old pages fall off.	Een agent ziet alleen wat op zijn bureau ligt: de tekst die hij bij elke stap krijgt. Is het bureau vol, dan vallen oude pagina’s eraf.
+An agent sorts your photos into albums. Which right should it not get?	Een agent sorteert je foto’s in albums. Welk recht moet hij niet krijgen?
+An agent without a limit can run forever. Write agent(goal): begin with x = 0 and put step(x) into x again and again until x is at least goal, but at most 10 times. Give back x and how many steps it took.	Een agent zonder grens kan eeuwig doorgaan. Schrijf agent(goal): begin met x = 0 en zet step(x) telkens opnieuw in x tot x minstens goal is, maar hooguit 10 keer. Geef x terug en hoeveel stappen het kostte.
+An array knows its shape, here 2 rows and 3 columns. The work runs in fast machine code, much quicker than a Python loop.	Een array kent zijn vorm, hier 2 rijen en 3 kolommen. Het werk draait in snelle machinecode, veel sneller dan een lus in Python.
+An error	Een fout
+Ana and Ben	Ana en Ben
+Ana and Ben share 3 of 4 friends. Ana and Cem share 3 of 30. Which two are more likely to meet?	Ana en Ben delen 3 van 4 vrienden. Ana en Cem delen er 3 van 30. Welke twee leren elkaar eerder kennen?
+Ana and Cem	Ana en Cem
+Another code, so other data: row {}	Een andere code, dus andere data: rij {}
+Answer from your own pages	Antwoorden uit je eigen pagina’s
+Ask before every round. Stop as soon as the answer is False.	Vraag vóór elke ronde. Stop zodra het antwoord False is.
+Ask first whether name is in tools. tools[name](*inputs) hands over the list one by one.	Vraag eerst of name in tools staat. tools[name](*inputs) geeft de lijst waarde voor waarde door.
+Ask from the top. The first question with the answer True wins; else takes the rest.	Vraag van boven naar beneden. De eerste vraag met het antwoord True wint; else neemt de rest.
+Ask it about a day	Vraag het naar een dag
+Ask me before it acts	Mij vragen voordat hij iets doet
+At every step	Bij elke stap
+At first each atom only knows itself. In each round it hears from its neighbours, so news travels one bond further.	Eerst kent elk atoom alleen zichzelf. In elke ronde hoort het iets van zijn buren, dus reist nieuws één binding verder.
+At last all of this becomes a wave, and the loudspeaker can play it.	Ten slotte wordt dit alles een golf, en de luidspreker kan die afspelen.
+At random from the whole year	Willekeurig uit het hele jaar
+At the end all atoms are added up to one short list. From this list the model guesses: does it dissolve in water?	Aan het eind worden alle atomen opgeteld tot één korte lijst. Uit die lijst raadt het model: lost het op in water?
+At the start	Aan het begin
+At the start there is only noise.	Aan het begin is er alleen ruis.
+Atoms are dots too	Atomen zijn ook stippen
+Attention by hand	Attention met de hand
+Average for each city	Gemiddelde per stad
+Beat yesterday	Versla gisteren
+Before the first step	Vóór de eerste stap
+Bend	Bocht
+Bend the road, then change the number of steps.	Buig de weg, en verander dan het aantal stappen.
+Better answers	Betere antwoorden
+Better search, better pieces	Beter zoeken, betere stukken
+Better than expected	Beter dan verwacht
+Better than expected: do it more. Worse: do it less. The learning gets much calmer.	Beter dan verwacht: doe het vaker. Slechter: doe het minder. Het leren wordt veel rustiger.
+Between texts, + joins. Between numbers, + adds. A text and a number do not fit together.	Tussen teksten plakt + aan elkaar. Tussen getallen telt + op. Een tekst en een getal passen niet bij elkaar.
+Between two texts, + joins them. So "3" + "4" becomes the text "34".	Tussen twee teksten plakt + ze aan elkaar. Zo wordt "3" + "4" de tekst "34".
+Big changes need more memory	Grote veranderingen vragen meer geheugen
+Big pieces cannot be stored	Grote stukken kun je niet opslaan
+Billions of numbers × bits ÷ 8 = gigabytes.	Miljarden getallen × bits ÷ 8 = gigabytes.
+Billions of parameters	Miljarden parameters
+Billions of parameters × bits ÷ 8 = gigabytes.	Miljarden parameters × bits ÷ 8 = gigabytes.
+Billions of parameters × bytes for each = gigabytes.	Miljarden parameters × bytes per parameter = gigabytes.
+Both 5 and 7	Zowel 5 als 7
+Both lists have one hit in the first five. Which list is better?	Beide lijsten hebben één treffer bij de eerste vijf. Welke lijst is beter?
+Both say yes	Allebei zeggen ze ja
+Both the same, it is 3 each time	Allebei evenveel, het is elke keer 3
+Both yes by chance, plus both no by chance.	Allebei toevallig ja, plus allebei toevallig nee.
+Bread sales (table with numbers to predict)	Broodverkoop (tabel met getallen om te voorspellen)
+Bright cells show which earlier words the model uses for each word. If the page says there is no attention, your model works in another way: open the small demo model to see it.	Heldere cellen laten zien welke eerdere woorden het model voor elk woord gebruikt. Zegt de pagina dat er geen attention is, dan werkt jouw model anders: open het kleine demomodel om het te zien.
+Bring mine back	Haal het mijne terug
+Bring more pages, and make the answers more faithful. Where is the weak spot?	Haal meer pagina’s op, en maak de antwoorden trouwer. Waar zit de zwakke plek?
+Bring numbers to the same size	Getallen op dezelfde grootte brengen
+Build a helper that uses tools	Bouw een helper die tools gebruikt
+Build a small search in three programs, then let a model answer from the page it finds.	Bouw in drie programma’s een kleine zoekfunctie, en laat dan een model antwoorden uit de gevonden pagina.
+Build the dict count: each word is a key, and its value is how often the word comes.	Maak de dict count: elk woord is een sleutel, en de waarde is hoe vaak het woord voorkomt.
+Build the list long with only those words that have more than four letters.	Maak de lijst long met alleen de woorden die meer dan vier letters hebben.
+But a cut can fall in the middle of the answer. Then no piece holds all of it.	Maar een knip kan midden in het antwoord vallen. Dan bevat geen enkel stuk het helemaal.
+But a tiny step can get lost when it is added to a big weight. So the weights are also kept in 32 bits, and the steps are added there.	Maar een piepklein stapje kan verloren gaan als het bij een groot gewicht wordt opgeteld. Daarom worden de gewichten ook in 32 bits bewaard, en worden de stappen daar opgeteld.
+But someone who knows everybody shares friends with all. So divide by the number of all friends that the two have.	Maar wie iedereen kent, deelt vrienden met iedereen. Deel dus door het aantal vrienden dat de twee samen hebben.
+By chance {}, in truth {}: kappa {}	Door toeval {}, in werkelijkheid {}: kappa {}
+By its description	Door zijn beschrijving
+By its stars	Door zijn sterren
+By layers	Per laag
+Call a tool by its name	Roep een tool aan met zijn naam
+Care of the machine	Onderhoud van de machine
+Celebrate, it is better	Vieren, het is beter
+Cem knows so many people that 3 says little.	Cem kent zoveel mensen dat 3 weinig zegt.
+Change a single digit, and the code is a different one. Write it in your log, and you will always know which data it was.	Verander één cijfer, en de code is een andere. Schrijf hem in je logboek, dan weet je altijd welke data het was.
+Change how fast and how high the voice speaks.	Verander hoe snel en hoe hoog de stem spreekt.
+Change how long a slice is, and how far it is to the next one.	Verander hoe lang een plakje is, en hoe ver het is tot het volgende.
+Change how often both say yes, and how often they agree.	Verander hoe vaak ze allebei ja zeggen, en hoe vaak ze het eens zijn.
+Change only a part	Alleen een deel veranderen
+Change the length and the frames in each second.	Verander de lengte en het aantal frames per seconde.
+Change the length of the walks and how many there are.	Verander de lengte van de wandelingen en hoeveel er zijn.
+Change the number of things, and how many are picked for a closer look.	Verander het aantal dingen, en hoeveel er worden gekozen om beter te bekijken.
+Change the size of the model and the bits. How many cards does it take?	Verander de grootte van het model en de bits. Hoeveel kaarten zijn er nodig?
+Change the size of the picture and the number of steps.	Verander de grootte van het beeld en het aantal stappen.
+Change the size of the pieces and how much they overlap. Does one piece hold the whole answer?	Verander de grootte van de stukken en hoeveel ze overlappen. Bevat één stuk het hele antwoord?
+Change the strength. Then switch the mask on.	Verander de sterkte. Zet dan het masker aan.
+Change the tries and the share that is right. When is there nothing to learn?	Verander het aantal pogingen en het deel dat goed is. Wanneer valt er niets te leren?
+Check the exercise	De oefening controleren
+Choose a question and a number. Then let the model make a mistake in the form.	Kies een vraag en een getal. Laat het model dan een fout in het formulier maken.
+Choose a question and see which pages point the same way.	Kies een vraag en kijk welke pagina’s dezelfde kant op wijzen.
+Choose a question. Then decide how much each of the two lists counts.	Kies een vraag. Bepaal dan hoeveel elk van de twee lijsten telt.
+Choose a row and change its price. Then put it back.	Kies een rij en verander de prijs. Zet hem daarna terug.
+Choose a text and go through the steps.	Kies een tekst en loop de stappen door.
+Choose a way	Kies een weg
+Choose an error. Find its line and see how it is repaired.	Kies een fout. Zoek de regel en kijk hoe hij wordt hersteld.
+Choose how far to count, then go through the loop step by step.	Kies tot hoever je telt, en ga dan stap voor stap door de lus.
+Choose how many days to look back. Which two help most?	Kies hoeveel dagen je terugkijkt. Welke twee helpen het meest?
+Choose how many pages are brought, and how many are kept.	Kies hoeveel pagina’s worden opgehaald en hoeveel er blijven.
+Choose the first value, and how many times 1 is added.	Kies de eerste waarde, en hoe vaak er 1 bij komt.
+Choose the kind of number and the size of one step.	Kies de soort getal en de grootte van één stap.
+Choose the number. See what each line shows.	Kies het getal. Kijk wat elke regel toont.
+Choose the reward and give the robot more time.	Kies de beloning en geef de robot meer tijd.
+Choose what goes in, and how many times the function is used.	Kies wat erin gaat, en hoe vaak de functie wordt gebruikt.
+Choose what the model guessed, and read it slice by slice.	Kies wat het model raadde, en lees het plakje voor plakje.
+Choose what the model wrote and count the mistakes.	Kies wat het model schreef en tel de fouten.
+Clean a text	Een tekst opschonen
+Clearer orders, a better model	Duidelijkere opdrachten, een beter model
+Click an atom and change the rounds.	Klik op een atoom en verander de rondes.
+Click the words to add them to the text. Then choose which one to look up.	Klik op de woorden om ze aan de tekst toe te voegen. Kies dan welk woord je opzoekt.
+Click two people. Which pair fits best?	Klik op twee mensen. Welk paar past het best?
+Clicks	Klikken
+Clicks ÷ (clicks + the weight of the crowd).	Klikken ÷ (klikken + het gewicht van de massa).
+Code lab	Codelab
+Colours cost nothing extra.	Kleuren kosten niets extra.
+Command or Ctrl with Enter runs it too	Command of Ctrl met Enter start het ook
+Compare with < for smaller, > for bigger and == for equal. The answer is always True or False.	Vergelijk met < voor kleiner, > voor groter en == voor gelijk. Het antwoord is altijd True of False.
+Count all three and divide by the number of words that were said. This is the word error rate.	Tel alle drie en deel door het aantal gesproken woorden. Dat is de woordfoutratio.
+Count each pair of neighbours. The most frequent one is joined first.	Tel elk paar buren. Het meest voorkomende wordt eerst samengevoegd.
+Count how many words of the question a page shares. That is already a search, only not a good one.	Tel hoeveel woorden van de vraag er op een pagina staan. Dat is al zoeken, alleen nog niet goed.
+Count the names among the nearest ones. The most frequent wins.	Tel de namen onder de dichtstbijzijnde. De meest voorkomende wint.
+Count the pages whose word list holds the word. Ask first whether the count is 0.	Tel de pagina’s waarvan de woordenlijst het woord bevat. Vraag eerst of het aantal 0 is.
+Count the pairs with zip(pieces, pieces[1:]). Then walk with a while loop: on a hit go two places on, otherwise one.	Tel de paren met zip(pieces, pieces[1:]). Loop er dan met een while-lus doorheen: bij een treffer twee plekken verder, anders één.
+Count the words	De woorden tellen
+Count the words of a text	Tel de woorden van een tekst
+Count three things: said 1 and true 1, all it said 1, all that are truly 1.	Tel drie dingen: 1 gezegd en echt 1, alles waarvan 1 is gezegd, alles wat echt 1 is.
+Cut the batch into more parts until it fits.	Verdeel de batch in meer delen tot hij past.
+Cut the book into pieces	Knip het boek in stukken
+Cutting does not change how loud it is.	Knippen verandert niets aan hoe hard het klinkt.
+Day of the cut	Dag van de knip
+Day {}: the model is off by {}, last week by {}	Dag {}: het model zit er {} naast, vorige week {}
+Days − the longest look back.	Dagen − de verste terugblik.
+Decide and repeat	Beslissen en herhalen
+Delete files	Bestanden verwijderen
+Did it find it, did it use it?	Gevonden? En ook gebruikt?
+Distance to {}: {}. But {} voices are inside the limit: it is too wide	Afstand tot {}: {}. Maar er vallen {} stemmen binnen de grens: ze is te ruim
+Distance to {}: {}. Inside the limit: the same person	Afstand tot {}: {}. Binnen de grens: dezelfde persoon
+Distance to {}: {}. Outside the limit: nobody we know	Afstand tot {}: {}. Buiten de grens: niemand die we kennen
+Divide the side by 8, take it times itself, then × 4 layers.	Deel de zijde door 8, neem dat keer zichzelf, dan × 4 lagen.
+Do it for each	Doe het voor elk
+Drag the new voice and set the limit. Who is let in?	Sleep de nieuwe stem en stel de grens in. Wie wordt binnengelaten?
+Draw the lines first	Teken eerst de lijnen
+Drop both ideas	Beide ideeën laten vallen
+Each new piece starts size − overlap words later. Take the overlap off the text, then divide.	Elk nieuw stuk begint grootte − overlap woorden later. Haal de overlap van de tekst af, en deel dan.
+Each row is one day: the weekday, how warm it was, whether there was an offer, the sales of yesterday and of a week ago. The last column is what to predict.	Elke rij is één dag: de weekdag, hoe warm het was, of er een aanbieding was, de verkoop van gisteren en van een week geleden. De laatste kolom is wat je voorspelt.
+Each setting is trained once for every fold.	Elke instelling wordt voor elke fold één keer getraind.
+Each step is right {}% of the time. How often are {} steps in a row all right, in %?	Elke stap gaat in {}% van de gevallen goed. Hoe vaak gaan {} stappen achter elkaar allemaal goed, in %?
+Each value has a position, and counting starts at 0. So temps[0] is the first value. temps[-1] is the last.	Elke waarde heeft een plek, en het tellen begint bij 0. Dus temps[0] is de eerste waarde. temps[-1] is de laatste.
+Eight animals are few. A heavy cat can still fool it.	Acht dieren is weinig. Een zware kat kan het nog steeds foppen.
+Eight times as much	Acht keer zoveel
+Even the owner is turned away	Zelfs de eigenaar wordt geweigerd
+Every click says a little more. Step by step, the person's own taste counts more and the crowd counts less.	Elke klik zegt iets meer. Stap voor stap telt de eigen smaak zwaarder en de massa minder.
+Every different word gets its own column.	Elk verschillend woord krijgt zijn eigen kolom.
+Every page is found and followed	Elke pagina wordt gevonden en gevolgd
+Every piece of text gets a place on a map of meaning. Texts about the same thing point the same way.	Elk stuk tekst krijgt een plek op een kaart van betekenis. Teksten over hetzelfde wijzen dezelfde kant op.
+Every table into strips	Elke tabel in stroken
+Every token reads the whole model once: memory speed ÷ model size.	Elk token leest het hele model één keer: geheugensnelheid ÷ modelgrootte.
+Every value of one knob meets every value of the others: multiply.	Elke waarde van de ene knop komt elke waarde van de andere tegen: vermenigvuldigen.
+Everyone gets errors, all the time. Read the red box: it names the line and says what to do.	Iedereen krijgt fouten, de hele tijd. Lees het rode vak: het noemt de regel en zegt wat je moet doen.
+Experts at work ÷ all experts.	Experts aan het werk ÷ alle experts.
+Faithful answers	Trouwe antwoorden
+Few people look that far.	Maar weinig mensen kijken zo ver.
+Fewer, better steps	Minder, betere stappen
+Find the largest number in temps and its position. Store them in best and place. Write the loop yourself, without max.	Zoek het grootste getal in temps en zijn plek. Bewaar ze in best en place. Schrijf de lus zelf, zonder max.
+Find the right page	Vind de juiste pagina
+Find this person's two numbers, so that the known stars fit.	Zoek de twee getallen van deze persoon, zodat de bekende sterren kloppen.
+First a list with math.exp(x) for every x, then its sum.	Eerst een lijst met math.exp(x) voor elke x, dan de som ervan.
+First count for each word what follows it, in a dict inside a dict. Then take the largest count.	Tel eerst voor elk woord wat erop volgt, in een dict binnen een dict. Neem dan het grootste aantal.
+First hit on place	Eerste treffer op plaats
+First lines	Eerste regels
+First look back	Eerste terugblik
+First number	Eerste getal
+First the text becomes sounds. The same letter can sound different in another word, so the model must know the word.	Eerst wordt de tekst een rij klanken. Dezelfde letter kan in een ander woord anders klinken, dus moet het model het woord kennen.
+First value	Eerste waarde
+First x = 5, then x = x + 2. What is in x now?	Eerst x = 5, dan x = x + 2. Wat zit er nu in x?
+Five people gave stars to five films. Many cells are empty, because nobody has seen everything.	Vijf mensen gaven sterren aan vijf films. Veel cellen zijn leeg, want niemand heeft alles gezien.
+Five small programs in Python, from one line to a word counter. Nothing to install.	Vijf kleine programma’s in Python, van één regel tot een woordenteller. Je hoeft niets te installeren.
+Fizz and buzz	Fizz en buzz
+For a long job an agent makes a plan. It does one step, looks at the result, corrects it, and goes on.	Voor een lange klus maakt een agent een plan. Hij doet één stap, bekijkt het resultaat, stelt het bij en gaat verder.
+For each slice the computer works out how strong the low and the high tones are. One slice becomes one column of the sound picture.	Voor elk plakje berekent de computer hoe sterk de lage en de hoge tonen zijn. Eén plakje wordt één kolom van het geluidsbeeld.
+For that you must look at every value, in a list or in a dictionary.	Daarvoor moet je naar elke waarde kijken, in een lijst of in een dictionary.
+For the mean of a column, add up its values and divide by the number of rows.	Voor het gemiddelde van een kolom tel je de waarden op en deel je door het aantal rijen.
+Four errors come again and again. Each name tells you what to look for.	Vier fouten komen steeds terug. Elke naam vertelt je waar je op moet letten.
+Four machines hold the same model. The batch is shared out, and each machine works on its own part.	Vier machines hebben hetzelfde model. De batch wordt verdeeld, en elke machine werkt aan haar eigen deel.
+Fourteen days would work too.	Veertien dagen zou ook werken.
+Frames in a second	Frames per seconde
+Friday	vrijdag
+Friends in common ÷ all friends of the two, each counted once.	Gemeenschappelijke vrienden ÷ alle vrienden van de twee, elk één keer geteld.
+Friends in common: {}. Friends in all: {}. They fit: {}	Gemeenschappelijke vrienden: {}. Vrienden in totaal: {}. Ze passen: {}
+From an expert who has seen it	Van een kenner die hem heeft gezien
+From letters to a voice	Van letters naar een stem
+From scores to chances	Van scores naar kansen
+From sound to letters	Van geluid naar letters
+From the length of the film	Van de lengte van de film
+From the stars people gave	Van de sterren die mensen gaven
+Functions that belong to a text follow after a dot. strip() removes the space at both ends, lower() makes all letters small.	Functies die bij een tekst horen, volgen na een punt. strip() haalt de spaties aan beide uiteinden weg, lower() maakt alle letters klein.
+Get the loss below 0.2	Krijg het verlies onder 0,2
+Give a language model a sum and let it try several times. Each try thinks in its own way.	Geef een taalmodel een som en laat het meerdere keren proberen. Elke poging denkt op haar eigen manier.
+Give both ways the same number of looks. Which one ends closer?	Geef beide manieren evenveel blikken. Welke eindigt dichterbij?
+Give each person two numbers, and each film two numbers. Multiply them in pairs and add up. That should give the stars.	Geef elke persoon twee getallen, en elke film twee getallen. Vermenigvuldig ze per paar en tel op. Dat moet de sterren geven.
+Give rare words more weight	Geef zeldzame woorden meer gewicht
+Give the agent only the keys that its job needs. A door without a key stays shut, whatever the page says.	Geef de agent alleen de sleutels die hij voor zijn taak nodig heeft. Een deur zonder sleutel blijft dicht, wat de pagina ook zegt.
+Give work a name	Geef werk een naam
+Go to a step of the run	Naar een stap van de run gaan
+Good cases ÷ all cases.	Goede gevallen ÷ alle gevallen.
+Good on what it learned from, bad on new rows: it learned them by heart.	Goed op waar het van leerde, slecht op nieuwe rijen: het heeft ze uit het hoofd geleerd.
+Graphics cards cannot add 16 bits	Grafische kaarten kunnen geen 16 bits optellen
+Guess from the nearest example	Raden vanuit het dichtstbijzijnde voorbeeld
+Guess the length of the rhythm. When is the rest smallest?	Raad de lengte van het ritme. Wanneer is de rest het kleinst?
+Guesses	Gokken
+Half the bits while training	Half zoveel bits tijdens de training
+Height of the voice	Hoogte van de stem
+Here are eight weeks of a small ice cream shop: how many cups it sold each day. It looks like a tangle.	Hier zijn acht weken van een kleine ijssalon: hoeveel bekers er elke dag zijn verkocht. Het lijkt een warboel.
+Hide a film that the person really chose, and let the model make its list. Is the film among the first five?	Verberg een film die de persoon echt koos, en laat het model zijn lijst maken. Staat de film bij de eerste vijf?
+Hiding is not the aim.	Verbergen is niet het doel.
+Hits on places {} and {}: NDCG {}	Treffers op plaats {} en {}: NDCG {}
+Hours and minutes	Uren en minuten
+How a model calls a tool	Hoe een model een tool aanroept
+How alike are two meanings?	Hoeveel lijken twee betekenissen op elkaar?
+How big the number is	Hoe groot het getal is
+How do you choose test days for a forecast?	Hoe kies je testdagen voor een voorspelling?
+How likely each move should be	Hoe waarschijnlijk elke zet moet zijn
+How long can I send it back?	Hoe lang kan ik het terugsturen?
+How many doublings?	Hoeveel verdubbelingen?
+How many times + 1	Hoe vaak + 1
+How many words are wrong?	Hoeveel woorden zijn fout?
+How much is {} × 24?	Hoeveel is {} × 24?
+How much noise is called the strength. A little keeps your shapes. A lot, and your picture is forgotten.	Hoeveel ruis, dat heet de sterkte. Bij weinig blijven je vormen staan. Bij veel is je beeld vergeten.
+How often it is used	Hoe vaak ze wordt gebruikt
+How the model uses the page	Hoe het model de pagina gebruikt
+How warm is {} °C in Fahrenheit?	Hoeveel is {} °C in Fahrenheit?
+I cannot log in	Ik kan niet inloggen
+I read the error, correct the form and try again.	Ik lees de fout, verbeter het formulier en probeer het opnieuw.
+I want my money again	Ik wil mijn geld terug
+If nothing changes, the loop never ends. Then you stop the program yourself. On most computers the keys are Ctrl and C.	Verandert er niets, dan eindigt de lus nooit. Dan stop je het programma zelf. Op de meeste computers zijn dat de toetsen Ctrl en C.
+If the answer changes when a part is off, the part was used.	Als het antwoord verandert wanneer een deel uit staat, werd dat deel gebruikt.
+If the word is in count, add 1. Otherwise begin with 1.	Staat het woord in count, tel er dan 1 bij op. Begin anders met 1.
+In code, = does not mean equal. It means: work out the right side, then store it under the name on the left.	In code betekent = niet “is gelijk aan”. Het betekent: reken de rechterkant uit en bewaar die onder de naam links.
+In the result	Bij het resultaat
+In the settings of the run	Bij de instellingen van de run
+In training, a number usually takes 32 bits. With 16 bits it needs half the memory, and most sums run faster.	Bij het trainen kost een getal meestal 32 bits. Met 16 bits is de helft van het geheugen nodig, en gaan de meeste berekeningen sneller.
+Inputs × outputs, plus one bias for each output.	Invoer × uitvoer, plus één bias voor elke uitvoer.
+Inside the function this name gets a value only later. Give it a value first, or pass it in as an argument.	Binnen de functie krijgt deze naam pas later een waarde. Geef hem eerst een waarde, of geef hem mee als argument.
+Is it a prime number?	Is het een priemgetal?
+Is the list good?	Is de lijst goed?
+Is this review friendly? People must write the answers that a model learns from. So let two people judge the same 20 texts.	Is deze recensie vriendelijk? Mensen moeten de antwoorden schrijven waar een model van leert. Laat dus twee mensen dezelfde 20 teksten beoordelen.
+It adds 1 to every number	Het telt 1 op bij elk getal
+It adds 1 to the first number	Het telt 1 op bij het eerste getal
+It already finds nearly every page.	Dat vindt al bijna elke pagina.
+It becomes more likely, 5 is above zero	Hij wordt waarschijnlijker, 5 is boven nul
+It can only judge pages that it gets to read.	Die kan alleen oordelen over pagina’s die hij te lezen krijgt.
+It compares what a model said with the truth. You will meet this number on every page about tests.	Ze vergelijkt wat een model zei met de waarheid. Dit getal kom je op elke pagina over tests tegen.
+It counts every word the same. But one lost word can turn the meaning around.	Die telt elk woord even zwaar. Maar één verloren woord kan de betekenis omdraaien.
+It does not fit in one.	Op één past het niet.
+It fits. Passes before one step: {}	Het past. Rondgangen vóór één stap: {}
+It follows what is rewarded.	Het volgt wat beloond wordt.
+It has none yet.	Die heeft hij nog niet.
+It is a goal. So this shot becomes a bit more likely next time. After a miss, nothing changes here.	Het is een doelpunt. Dus wordt dit schot de volgende keer iets waarschijnlijker. Na een misser verandert hier niets.
+It is a good sign, but try new ones	Het is een goed teken, maar probeer er nieuwe
+It is a smaller picture	Het is een kleiner beeld
+It is chance that you can repeat, if you know the seed.	Het is toeval dat je kunt herhalen, als je de seed kent.
+It is right for every animal	Het heeft elk dier goed
+It is right for everyone who is not ill: 100 − the share who are.	Het heeft gelijk bij iedereen die niet ziek is: 100 − het aandeel zieken.
+It is the rhythm that matters, not the amount.	Het gaat om het ritme, niet om de hoeveelheid.
+It is. Python itself wrote this message.	Dat is het. Python heeft deze melding zelf geschreven.
+It may help a little, but it is not exact.	Het helpt misschien een beetje, maar het is niet precies.
+It needs {} GB and does not fit	Het heeft {} GB nodig en past niet
+It never goes past the number in the brackets.	Het gaat nooit voorbij het getal tussen de haakjes.
+It never sees a map.	Die krijgt nooit een kaart te zien.
+It only knows moves and rewards.	De speler kent alleen zetten en beloningen.
+It only writes text. A form is text too.	Het schrijft alleen tekst. Een formulier is ook tekst.
+It printed far too much, so it was stopped. Check when the loop ends.	Het drukte veel te veel af, dus is het gestopt. Controleer wanneer de lus eindigt.
+It puts a 1 at the end	Het zet een 1 aan het eind
+It ran and printed nothing. print(…) shows a value.	Het heeft gedraaid en niets afgedrukt. print(…) toont een waarde.
+It ran for ten seconds without an end. Most often a while loop never becomes False: check that something in the loop changes what it asks about.	Het draaide tien seconden zonder einde. Meestal wordt een while-lus nooit False: controleer of iets in de lus verandert waar hij naar vraagt.
+It still shows the way.	Het wijst nog steeds de weg.
+It takes {} cards, so it must be cut	Er zijn {} kaarten nodig, dus moet het worden verdeeld
+It would have shown big mistakes. It is only small.	Hij had grote fouten laten zien. Hij is alleen klein.
+It would only fail sooner.	Dat zou alleen eerder mislukken.
+Join each speck of noise to a picture with a straight line. The network learns which way the lines lead.	Verbind elk korreltje ruis met een beeld door een rechte lijn. Het netwerk leert welke kant de lijnen op gaan.
+Join equal neighbours first, then take out the blanks.	Voeg eerst gelijke buren samen, haal dan de lege tekens weg.
+Kappa takes this chance away: 0 is no better than chance, 1 is perfect. Is it low? Then write clearer rules and try again.	Kappa haalt dit toeval eraf: 0 is niet beter dan toeval, 1 is perfect. Is het laag? Schrijf dan duidelijkere regels en probeer het opnieuw.
+Keep a sum and a count for every city. Divide at the end.	Houd voor elke stad een som en een aantal bij. Deel aan het eind.
+Keep one of them in a third name before you write over it.	Bewaar een ervan onder een derde naam voordat je hem overschrijft.
+Keep the long words	De lange woorden houden
+Keep the result in a name. Build the new inputs: result if x == "last", otherwise x.	Bewaar het resultaat onder een naam. Maak de nieuwe invoer: het resultaat als x == "last", anders x.
+Keep the values above the limit. Add them and divide by how many were kept.	Houd de waarden boven de grens. Tel ze op en deel door hoeveel er overbleven.
+Keys the agent does not get	Sleutels die de agent niet krijgt
+Kind of number	Soort getal
+Learn the habit itself	De gewoonte zelf leren
+Learning by trying, in depth	Leren door te proberen, uitgebreid
+Length of a slice	Lengte van een plakje
+Length was not rewarded.	De lengte werd niet beloond.
+Let a loop do the work	Laat een lus het werk doen
+Let it answer from the page	Laat het antwoorden uit de pagina
+Let one result feed the next	Laat het ene resultaat het volgende voeden
+Let the clicks come in. When does the order change?	Laat de klikken binnenkomen. Wanneer verandert de volgorde?
+Let the player shoot and watch the chances.	Laat de speler schieten en kijk naar de kansen.
+Let the sketch count more or less, and change the words.	Laat de schets meer of minder meetellen, en verander de woorden.
+Likes and links	Voorkeuren en verbindingen
+Limit {}: {} of {} faults found, {} false alarms	Grens {}: {} van {} storingen gevonden, {} valse alarmen
+Line {}	Regel {}
+Line {} runs next, inside {}.	Regel {} is nu aan de beurt, binnen {}.
+Line {} runs next.	Regel {} is nu aan de beurt.
+Lists, texts and tables	Lijsten, teksten en tabellen
+Long and good are two different things.	Lang en goed zijn twee verschillende dingen.
+Long answers, good or not	Lange antwoorden, goed of niet
+Look again, more closely	Kijk nog eens, van dichterbij
+Look at how many friends there are in all.	Kijk hoeveel vrienden het er in totaal zijn.
+Look at the bakery's days	Bekijk de dagen van de bakkerij
+Look for a seed that scores higher	Een seed zoeken die hoger scoort
+Look it up by name	Zoek het op naam op
+Look it up, if it wrote a note	Het opzoeken, als hij een notitie heeft gemaakt
+Look up	Opzoeken
+Look up each key, then calculate with the values.	Zoek elke sleutel op en reken dan met de waarden.
+Looks	Blikken
+Loss that jumps up and down means the steps are too big.	Een verlies dat op en neer springt, betekent dat de stappen te groot zijn.
+Low temperature: the likeliest token nearly always. High: more surprises.	Lage temperatuur: bijna altijd het waarschijnlijkste token. Hoge: meer verrassingen.
+Lower the limit	De grens verlagen
+Lower the strength	De sterkte verlagen
+Make text small letters, take out the commas and dots, and cut it into words. Store the list in words.	Zet text om in kleine letters, haal de komma’s en punten eruit en knip hem in woorden. Bewaar de lijst in words.
+Make the job longer, and choose how many notes are written for each page.	Maak de klus langer, en kies hoeveel notities er per pagina worden geschreven.
+Make the job longer, and choose how many slips the checks find.	Maak de klus langer, en kies hoeveel missers de controles vinden.
+Make the number a text with str()	Maak van het getal tekst met str()
+Make the picture bigger	Het beeld groter maken
+Many models want a table with rows and columns. But numbers over time are only one long row.	Veel modellen willen een tabel met rijen en kolommen. Maar getallen door de tijd zijn maar één lange rij.
+Many things in a row	Veel dingen op een rij
+Mask	Masker
+May I delete this?	Mag ik dit verwijderen?
+May I use your voice?	Mag ik je stem gebruiken?
+Meaning counts	Betekenis telt
+Measure the simplest rule	Meet de simpelste regel
+Minutes	Minuten
+Mistake	Fout
+More documents do not make the answers more faithful.	Meer documenten maken de antwoorden niet trouwer.
+More kinds of AI	Meer soorten AI
+More letters	Meer letters
+More machines do not make it forget.	Door meer machines vergeet het niets.
+More steps mean more places to slip.	Meer stappen betekent meer plekken om uit te glijden.
+More time does not bring a page that is missing.	Meer tijd haalt geen ontbrekende pagina op.
+Most of the time goes into talking	De meeste tijd gaat naar overleg
+Most work needs several steps, and each one builds on the one before.	Het meeste werk heeft meerdere stappen nodig, en elke stap bouwt voort op de vorige.
+Move the cut. Does the model always beat last week?	Verschuif de knip. Verslaat het model altijd vorige week?
+Move the expectation. When are the pushes smallest?	Verschuif de verwachting. Wanneer zijn de duwtjes het kleinst?
+Move the limit and find the best score.	Verschuif de grens en vind de beste score.
+Move the limit. Find all faults with few false alarms.	Verschuif de grens. Vind alle storingen met weinig valse alarmen.
+Move the limit. The filter and the mean follow.	Verschuif de grens. Het filter en het gemiddelde gaan mee.
+Move the position, also below zero and past the end.	Verschuif de plek, ook onder nul en voorbij het eind.
+Move the target. Then set the multiplier to 1.	Verschuif het doel. Zet dan de vermenigvuldiger op 1.
+Move the temperature and watch which line runs.	Verschuif de temperatuur en kijk welke regel draait.
+Move the two hits through the list.	Verschuif de twee treffers door de lijst.
+Multiply and add	Vermenigvuldigen en optellen
+Multiply by	Vermenigvuldigen met
+Multiply by the slope once for every layer.	Vermenigvuldig voor elke laag één keer met de helling.
+Multiply each input by its weight, add them up, then add the bias.	Vermenigvuldig elke invoer met zijn gewicht, tel ze op, en tel dan de bias erbij op.
+Multiply number by number, then add up.	Vermenigvuldig getal voor getal en tel dan op.
+Multiply the chance of one step by itself, once for each step.	Vermenigvuldig de kans van één stap met zichzelf, één keer voor elke stap.
+Multiply the lists number by number and add up.	Vermenigvuldig de lijsten getal voor getal en tel op.
+Multiply the numbers in pairs, then add up.	Vermenigvuldig de getallen per paar en tel op.
+Multiply the possibilities of everything that was not noted.	Vermenigvuldig de mogelijkheden van alles wat niet is genoteerd.
+Multiply the slopes along the way.	Vermenigvuldig de hellingen langs de weg.
+Multiply the two shares: the page must be found, and then followed.	Vermenigvuldig de twee aandelen: de pagina moet worden gevonden, en daarna gevolgd.
+Multiply two tables	Twee tabellen vermenigvuldigen
+Multiply x by	Vermenigvuldig x met
+My program	Mijn programma
+My screen stays black	Mijn scherm blijft zwart
+NameError: unknown name. TypeError: kinds that do not fit. IndexError: no such position.	NameError: onbekende naam. TypeError: soorten die niet bij elkaar passen. IndexError: die plek bestaat niet.
+Nearest page: {}, fit {}	Dichtstbijzijnde pagina: {}, match {}
+Nearly all texts get the same answer	Bijna alle teksten krijgen hetzelfde antwoord
+Neither of them	Geen van beide
+Neurons × the share that stays.	Neuronen × het aandeel dat blijft.
+New chance	Nieuwe kans
+New here	Nieuw hier
+New weight = weight − step size × slope.	Nieuw gewicht = gewicht − stapgrootte × helling.
+News travels one bond in each round.	Nieuws reist in elke ronde één binding verder.
+Next exercise	Volgende oefening
+No name holds a value yet.	Nog geen enkele naam bevat een waarde.
+No piece holds the whole answer	Geen enkel stuk bevat het hele antwoord
+No row is left, so there is no mean	Er is geen rij over, dus is er geen gemiddelde
+No word has to be the same. The question about a black screen finds the page about the display.	Geen woord hoeft hetzelfde te zijn. De vraag over een zwart scherm vindt de pagina over de display.
+No, it never sees that page	Nee, die ziet deze pagina nooit
+No, nothing came back	Nee, er kwam niets terug
+No, the next round goes on from there.	Nee, de volgende ronde gaat vanaf daar verder.
+No, the simple guess is better	Nee, de simpele gok is beter
+No, the word is missing	Nee, het woord ontbreekt
+Nobody has to watch it for that.	Daarvoor hoeft niemand hem te bekijken.
+Nobody noted the data or the settings. There were {} versions of the data and {} settings. How many runs could it have been?	Niemand heeft de data of de instellingen genoteerd. Er waren {} versies van de data en {} instellingen. Hoeveel runs kunnen het zijn geweest?
+Nobody types these numbers in. Training moves them until the known stars fit. Then the empty cells can be filled too.	Niemand typt deze getallen in. De training verschuift ze tot de bekende sterren kloppen. Dan zijn ook de lege cellen in te vullen.
+Nobody wants that. The saved file can use 16 bits.	Dat wil niemand. Het opgeslagen bestand kan 16 bits gebruiken.
+Noise becomes a picture along a path. At every stop the network looks, and says which way to go.	Ruis wordt een beeld langs een pad. Bij elke halte kijkt het netwerk en zegt het welke kant je op moet.
+Not at all, it must wait	Helemaal niet, hij moet wachten
+Not at all, use one card	Helemaal niet, gebruik één kaart
+Not too far at once	Niet te ver in één keer
+Not yet.	Nog niet.
+Note four things for each run: the data, the settings, the version of the code, and the result.	Noteer vier dingen bij elke run: de data, de instellingen, de versie van de code en het resultaat.
+Notes for each page	Notities per pagina
+Nothing can be divided by zero. Check the value under the line first.	Niets kan door nul worden gedeeld. Controleer eerst de waarde onder de streep.
+Nothing changed	Niets veranderd
+Nothing has been read yet	Er is nog niets gelezen
+Nothing in the loop asks about 10.	Niets in de lus vraagt naar 10.
+Nothing ran, so there are no steps.	Er is niets uitgevoerd, dus zijn er geen stappen.
+Nothing, points are points	Niets, punten zijn punten
+Now any model for tables can learn from it. The first week has no past to look at, so its rows are left out.	Nu kan elk model voor tabellen ervan leren. De eerste week heeft geen verleden om naar te kijken, dus die rijen vallen weg.
+Now clean up. First join what repeats, then take out the blanks. What is left is the word.	Ruim nu op. Voeg eerst samen wat zich herhaalt, en haal dan de lege tekens weg. Wat overblijft, is het woord.
+Now divide by four and take one step. It is the same step as with all 64 at once. It only took more passes.	Deel nu door vier en zet één stap. Het is dezelfde stap als met alle 64 tegelijk. Er waren alleen meer rondgangen voor nodig.
+Now give every dot a place. Dots that meet on walks are pulled together, the others are pushed apart. Groups appear by themselves.	Geef nu elke stip een plek. Stippen die elkaar op wandelingen tegenkomen, worden naar elkaar toe getrokken, de andere uit elkaar geduwd. Groepen ontstaan vanzelf.
+Now measure the distance to a known voice. Closer than the limit means: the same person.	Meet nu de afstand tot een bekende stem. Dichterbij dan de grens betekent: dezelfde persoon.
+Now put it together. This function gets the weight of an animal and answers cat or dog, with one if.	Voeg het nu samen. Deze functie krijgt het gewicht van een dier en antwoordt kat of hond, met één if.
+Nowhere, it is only chance	Nergens, het is maar toeval
+Numbers and texts	Getallen en teksten
+Numbers behind AI	Getallen achter AI
+Numbers over time	Getallen door de tijd
+Numbers that came as text	Getallen die als tekst kwamen
+Of the alarms, how many were real: real alarms ÷ all alarms.	Hoeveel van de alarmen waren echt: echte alarmen ÷ alle alarmen.
+Of the real cases, how many were found: found ÷ real cases.	Hoeveel van de echte gevallen zijn gevonden: gevonden ÷ echte gevallen.
+Off by about {} stars. Unseen films: {} and {}	Ongeveer {} sterren ernaast. Niet geziene films: {} en {}
+Off by {} with one look a step, by {} with two	{} ernaast met één blik per stap, {} met twee
+Old chance × (1 + the limit).	Oude kans × (1 + de grens).
+Old values, gone	Oude waarden, weg
+On Monday a run reaches 91%. On Friday you want it again. But which of the many runs was it?	Op maandag haalt een run 91%. Op vrijdag wil je hem terug. Maar welke van de vele runs was het?
+On a bent road, big steps miss the goal. On a straight road, even one long step arrives.	Op een kromme weg missen grote stappen het doel. Op een rechte weg kom je er zelfs met één lange stap.
+On new days the model is off by {} on average. "Same as last week" is off by {}. Is the model worth its work?	Op nieuwe dagen zit het model er gemiddeld {} naast. “Hetzelfde als vorige week” zit er {} naast. Is het model zijn werk waard?
+On rows kept apart in training	Op rijen die bij de training apart zijn gehouden
+Once, when the code is clean	Eén keer, als de code schoon is
+One = stores a value. Two == ask whether two values are the same.	Eén = bewaart een waarde. Twee == vragen of twee waarden gelijk zijn.
+One card is enough	Eén kaart is genoeg
+One change at a time	Eén verandering tegelijk
+One common way: the model looks at slice after slice and guesses a letter for each. A long sound gives the same letter many times.	Een gangbare manier: het model bekijkt plakje na plakje en raadt voor elk een letter. Een lange klank geeft vele keren dezelfde letter.
+One file is damaged	Eén bestand is beschadigd
+One line, {} numbers changed. The shape stays (2, 3).	Eén regel, {} getallen veranderd. De vorm blijft (2, 3).
+One lucky try can mislead. If the model turns everything over for it, its older skills are gone.	Eén geluk kan misleiden. Als het model daarvoor alles omgooit, zijn zijn oude vaardigheden weg.
+One machine needs {} seconds for a step. Now {} machines share the work, and talking takes {} seconds. How long is a step?	Eén machine heeft {} seconden nodig voor een stap. Nu delen {} machines het werk, en het overleg duurt {} seconden. Hoe lang duurt een stap?
+One of the values is None, which is nothing. Often a function is missing its return.	Een van de waarden is None, dus niets. Vaak mist een functie haar return.
+One of them may be good.	Eén ervan kan goed zijn.
+One point may be luck.	Eén punt kan geluk zijn.
+One result feeds the next	Het ene resultaat voedt het volgende
+One round of grouping	Eén ronde groeperen
+One run may just be lucky. Train with several seeds, and tell the mean and the spread.	Eén run kan gewoon geluk hebben. Train met meerdere seeds, en noem het gemiddelde en de spreiding.
+One run says nothing about the spread	Eén run zegt niets over de spreiding
+One score for every page. A word that every page has should not help any of them.	Eén score voor elke pagina. Een woord dat op elke pagina staat, mag geen enkele pagina helpen.
+One step at a time	Eén stap tegelijk
+One step of a tokenizer	Eén stap van een tokenizer
+One that can chat gives real answers. The small demo model works for the steps, but it cannot really talk.	Een model dat kan chatten, geeft echte antwoorden. Het kleine demomodel is genoeg voor de stappen, maar echt praten kan het niet.
+One way is by layers. Each card holds a few floors and hands its numbers to the next. That needs little talking.	Eén manier gaat per laag. Elke kaart heeft een paar verdiepingen en geeft haar getallen door aan de volgende. Daar is weinig overleg voor nodig.
+Only at the end is the code opened, once, and the big picture appears. Each step had 48 times fewer numbers to clean.	Pas aan het eind gaat de code open, één keer, en verschijnt het grote beeld. Elke stap had 48 keer minder getallen om schoon te maken.
+Only if it is a number	Alleen als het een getal is
+Only if one example fits at a time.	Alleen als er maar één voorbeeld tegelijk past.
+Only if you ignore the places.	Alleen als je niet op de plaatsen let.
+Only if you train the model again	Alleen als je het model opnieuw traint
+Open a lesson's program	Het programma van een les openen
+Open an exercise	Een oefening openen
+Open any text model you have. If you have none, choose the small demo model on the Models page. It comes with the app. It is a toy: every part works, but what it writes makes no sense.	Open een tekstmodel dat je hebt. Heb je er geen, kies dan het kleine demomodel op de pagina Modellen. Dat zit bij de app. Het is speelgoed: elk onderdeel werkt, maar wat het schrijft, slaat nergens op.
+Or the page was found, but the answer says something else. Then the answer is not faithful to the page.	Of de pagina is wel gevonden, maar het antwoord zegt iets anders. Dan is het antwoord niet trouw aan de pagina.
+Our ears hear small steps between low tones, but not between high ones. So there are many narrow bands below and few wide ones above.	Onze oren horen kleine stapjes tussen lage tonen, maar niet tussen hoge. Daarom zijn er onderaan veel smalle banden en bovenaan een paar brede.
+Output = input + what the layer adds.	Uitvoer = invoer + wat de laag toevoegt.
+Overlap ÷ the area both cover together.	Overlap ÷ het gebied dat ze samen bedekken.
+Pages brought	Opgehaalde pagina’s
+Pages kept	Behouden pagina’s
+Pages read	Gelezen pagina’s
+Pages × thousandths of a second for each, divided by 1,000.	Pagina’s × duizendsten van een seconde per pagina, gedeeld door 1.000.
+Paint small, then enlarge	Klein schilderen, dan vergroten
+Pay the bill	De rekening betalen
+People whose film was in the first five ÷ all people.	Mensen bij wie de film bij de eerste vijf stond ÷ alle mensen.
+People × the share that gets the new version.	Mensen × het aandeel dat de nieuwe versie krijgt.
+People × tokens ÷ one million × price.	Mensen × tokens ÷ één miljoen × prijs.
+Perhaps, but a wanted change does the same.	Misschien, maar een gewenste verandering doet hetzelfde.
+Pick on the map first, then look	Eerst kiezen op de kaart, dan kijken
+Pick the test days at random, and the model has already seen the days after them. In real life nobody has.	Kies je de testdagen willekeurig, dan heeft het model de dagen erna al gezien. In het echte leven heeft niemand dat.
+Picked for a closer look	Gekozen om beter te bekijken
+Pictures that move	Beelden die bewegen
+Piece {} holds the whole answer	Stuk {} bevat het hele antwoord
+Pieces of any size can overlap.	Stukken van elke grootte kunnen overlappen.
+Places in the two lists: page A {} and {}, page B {} and {}, page C {} and {}. Which page wins after joining?	Plaatsen in de twee lijsten: pagina A {} en {}, pagina B {} en {}, pagina C {} en {}. Welke pagina wint na het samenvoegen?
+Position	Plek
+Position {} holds {}	Op plek {} staat {}
+Positions start at 0, and [-1] is the last value.	Plekken beginnen bij 0, en [-1] is de laatste waarde.
+Precision and recall	Precisie en recall
+Predict a number instead of a name, and be better than the simplest rule.	Voorspel een getal in plaats van een naam, en doe het beter dan de simpelste regel.
+Predict the next word	Het volgende woord voorspellen
+Predict tomorrow's sales	Voorspel de verkoop van morgen
+Press Run. What the program prints comes here.	Druk op Uitvoeren. Wat het programma afdrukt, komt hier.
+Price	Prijs
+Prices	Prijzen
+Print five lines. The first has one #, the second two, and so on.	Druk vijf regels af. De eerste heeft één #, de tweede twee, enzovoort.
+Print the numbers from 1 to 15. For multiples of 3 print fizz instead, for multiples of 5 buzz, and for both fizzbuzz.	Druk de getallen van 1 tot en met 15 af. Druk bij veelvouden van 3 in plaats daarvan fizz af, bij veelvouden van 5 buzz, en bij allebei fizzbuzz.
+Print the word Hello, and on the next line the number 42.	Druk het woord Hello af, en op de volgende regel het getal 42.
+Printed so far	Tot nu toe afgedrukt
+Programs from the lessons	Programma’s uit de lessen
+Put both together: one score for every page, and the best one wins.	Voeg beide samen: één score voor elke pagina, en de beste wint.
+Put in a warm Saturday with an offer, then a cold Tuesday without one. Does the answer change the way you expect?	Voer een warme zaterdag met een aanbieding in, en dan een koude dinsdag zonder. Verandert het antwoord zoals je verwacht?
+Put the known numbers in order and take the middle one.	Zet de bekende getallen op volgorde en neem het middelste.
+Put what was said above what was written. A word can be swapped, missing, or added.	Zet wat er gezegd is boven wat er geschreven is. Een woord kan verwisseld zijn, ontbreken of toegevoegd zijn.
+Python cannot read this line. Look for a missing bracket, quote or colon here or in the line above.	Python kan deze regel niet lezen. Zoek hier of in de regel erboven naar een haakje, aanhalingsteken of dubbele punt dat ontbreekt.
+Python does not know this name. Check the spelling, or give it a value before this line. A text needs quotes.	Python kent deze naam niet. Controleer de spelling, of geef hem een waarde vóór deze regel. Een tekst heeft aanhalingstekens nodig.
+Python from zero	Python vanaf nul
+Python has this, but the Code lab does not. Everything in the lessons works without it.	Python heeft dit, maar het Codelab niet. Alles in de lessen werkt ook zonder.
+Python is a language for telling a computer what to do. The word print means: show this on the screen.	Python is een taal om een computer te vertellen wat hij moet doen. Het woord print betekent: toon dit op het scherm.
+Python keeps numbers and texts apart. Between two numbers, + adds.	Python houdt getallen en teksten uit elkaar. Tussen twee getallen telt + op.
+Python loop	Lus in Python
+Python reports an error	Python meldt een fout
+Raise the limit a little	De grens iets verhogen
+Rank × (inputs + outputs).	Rang × (invoer + uitvoer).
+Rare words count more	Zeldzame woorden tellen zwaarder
+ReLU: below zero becomes zero, above zero stays.	ReLU: onder nul wordt nul, boven nul blijft.
+Read mails	E-mails lezen
+Read the Code lab	Het Codelab lezen
+Read the last line first: it says what is wrong. Then look for the line number: it says where.	Lees eerst de laatste regel: die zegt wat er mis is. Zoek dan het regelnummer: dat zegt waar.
+Read the last line of the error and the line number. Each run shows the next mistake.	Lees de laatste regel van de fout en het regelnummer. Elke run toont de volgende fout.
+Read the red text	Lees de rode tekst
+Read the summary again	De samenvatting nog eens lezen
+Remember it with more thinking	Het zich herinneren door langer na te denken
+Repair a broken program	Repareer een kapot programma
+Repair a program	Een programma repareren
+Repair the display	De display repareren
+Reset the password	Het wachtwoord resetten
+Reward now + how much the future counts × the best value from there.	Beloning nu + hoeveel de toekomst telt × de beste waarde vanaf daar.
+Reward − what was expected. Below zero means: do it less.	Beloning − wat werd verwacht. Onder nul betekent: doe het minder.
+Rewards for thinking	Beloningen voor nadenken
+Rhythm in days	Ritme in dagen
+Rhythm of {} days: the rest is {} cups a day	Ritme van {} dagen: de rest is {} bekers per dag
+Right answers ÷ all answers × 100.	Goede antwoorden ÷ alle antwoorden × 100.
+Right. 25 is equal to 25, not bigger.	Juist. 25 is gelijk aan 25, niet groter.
+Right. Nobody knows it today.	Juist. Dat weet vandaag niemand.
+Right. The job does not need it, and it cannot be undone.	Juist. De taak heeft het niet nodig, en het is niet ongedaan te maken.
+Right. The two words are used in the same way.	Juist. De twee woorden worden op dezelfde manier gebruikt.
+Right. Then the first search must bring more, or search better.	Juist. Dan moet de eerste zoekronde meer ophalen, of beter zoeken.
+Right. x only grows, so it always stays above 0.	Juist. x groeit alleen maar, dus blijft het altijd boven 0.
+Room − everything already in it.	Ruimte − alles wat er al in zit.
+Round brackets call a function, and this is not one. For a place in a list use square brackets. Perhaps you used the name of a function for a value.	Ronde haakjes roepen een functie aan, en dit is er geen. Gebruik voor een plek in een lijst vierkante haken. Misschien heb je de naam van een functie voor een waarde gebruikt.
+Rounds done	Rondes gedaan
+Rounds: {}. This atom knows of {} of the {} atoms	Rondes: {}. Dit atoom weet van {} van de {} atomen
+Row of the first times column of the second.	Rij van de eerste keer kolom van de tweede.
+Rows of records	Rijen met gegevens
+Rows × the share. 20% is 0.2.	Rijen × het aandeel. 20% is 0,2.
+Rows ÷ batch size gives the steps of one round. Then × rounds.	Rijen ÷ batchgrootte geeft de stappen van één ronde. Dan × rondes.
+Run both with several seeds	Allebei met meerdere seeds draaien
+Run the program	Het programma uitvoeren
+Running…	Bezig…
+Same group: {} apart. Different groups: {}	Zelfde groep: afstand {}. Verschillende groepen: {}
+Saturday	zaterdag
+Say hello	Zeg hallo
+Score a page	Geef een pagina een score
+Search by meaning is weak with names and numbers. Part X-204 and part X-205 lie almost on the same place.	Zoeken op betekenis is zwak bij namen en nummers. Onderdeel X-204 en onderdeel X-205 liggen bijna op dezelfde plek.
+Second hit on place	Tweede treffer op plaats
+Second look back	Tweede terugblik
+Second look: {} pages × {} seconds = {} seconds	Tweede blik: {} pagina’s × {} seconden = {} seconden
+Second number	Tweede getal
+Seconds × frames in each second.	Seconden × frames per seconde.
+Seconds × measurements in each second.	Seconden × metingen per seconde.
+Seeds	Seeds
+Send a parcel back	Een pakket terugsturen
+Send mails	E-mails versturen
+Set a limit	Stel een grens
+Set a limit on its steps. And let it ask a person before anything that cannot be undone.	Stel een grens aan zijn stappen. En laat hem een mens vragen voor alles wat niet ongedaan kan worden gemaakt.
+Set both values. Click a card to switch between number and text.	Stel beide waarden in. Klik op een kaart om te wisselen tussen getal en tekst.
+Set the limit, then push the new chance up.	Stel de grens in, en duw dan de nieuwe kans omhoog.
+Set the two numbers. The whole array follows.	Stel de twee getallen in. De hele array volgt.
+Seven days hold each weekday once	Zeven dagen bevatten elke weekdag één keer
+Seven is enough to be sure	Zeven is genoeg om zeker te zijn
+Share right	Deel goed
+Shots	Schoten
+Side ÷ patch, times itself.	Zijde ÷ patch, keer zichzelf.
+Side − filter + 1: the filter must fit inside.	Zijde − filter + 1: het filter moet erin passen.
+Size does not bring it back.	Grootte brengt het niet terug.
+Sketch	Schets
+Slices read	Gelezen plakjes
+Slips found	Gevonden missers
+Slope × size, then add the start.	Helling × grootte, tel dan het begin erbij op.
+Small models from nothing	Kleine modellen vanaf nul
+Small slips add up. If each step is right 95 times in 100, twenty steps all go right only 36 times in 100.	Kleine missers tellen op. Als elke stap 95 van de 100 keer lukt, lukken twintig stappen samen maar 36 van de 100 keer.
+So a second network guesses how many points will come. It is called the critic. What counts is points minus guess.	Daarom raadt een tweede netwerk hoeveel punten er komen. Dat heet de criticus. Wat telt, is punten min gok.
+So all frames are painted together. Each spot also looks at the same spot in the frames before and after.	Daarom worden alle frames samen geschilderd. Elke plek kijkt ook naar dezelfde plek in de frames ervoor en erna.
+So change one thing, measure, and put it back. Now each idea has its own number. One of them even did harm.	Verander dus één ding, meet, en zet het terug. Nu heeft elk idee zijn eigen getal. Eén ervan deed zelfs kwaad.
+So check after each step. A slip found at once costs one step. A slip found at the end can cost the whole job.	Controleer dus na elke stap. Een misser die je meteen vindt, kost één stap. Een misser die je pas aan het eind vindt, kan de hele klus kosten.
+So compare the new chance with the old one. Once it has grown by a fifth, pushing further brings nothing more.	Vergelijk dus de nieuwe kans met de oude. Is die met een vijfde gegroeid, dan levert verder duwen niets meer op.
+So give a sketch too, or a map of near and far. A helper network reads it and guides every step.	Geef dus ook een schets, of een kaart van dichtbij en ver weg. Een hulpnetwerk leest die en stuurt elke stap.
+So it reads only the pages that were brought, and puts the best on top. Only those few go to the language model.	Daarom leest het alleen de opgehaalde pagina’s en legt het de beste bovenop. Alleen die paar gaan naar het taalmodel.
+So learn what is normal. Then measure how far each new value is from what was expected.	Leer dus wat normaal is. Meet dan hoe ver elke nieuwe waarde af ligt van wat werd verwacht.
+So make a cut in time. Learn from all days before it, test on the days after it. Then move the cut and do it again.	Maak dus een knip in de tijd. Leer van alle dagen ervoor, test op de dagen erna. Verschuif dan de knip en doe het nog eens.
+So measure both by themselves. A bad search and a careless answer need different cures.	Meet dus beide apart. Slecht zoeken en slordig antwoorden vragen om verschillende oplossingen.
+So reward what you really want: a clean floor at the end. And always watch what the model does for its points.	Beloon dus wat je echt wilt: een schone vloer aan het eind. En kijk altijd wat het model voor zijn punten doet.
+So run both and join the two lists. A page that stands high in both comes out on top.	Doe dus allebei en voeg de twee lijsten samen. Een pagina die in beide hoog staat, komt bovenaan.
+So take walks. From each dot, follow the lines by chance and note which dots you meet.	Maak dus wandelingen. Volg vanaf elke stip willekeurig de lijnen en noteer welke stippen je tegenkomt.
+So that a thing stays the same thing	Zodat een ding hetzelfde ding blijft
+So the noise is taken away somewhere smaller: in the short code of an autoencoder.	Daarom wordt de ruis ergens kleiner weggehaald: in de korte code van een autoencoder.
+So the pieces overlap a little. What is cut in one piece is whole in the next one.	Daarom overlappen de stukken een beetje. Wat in het ene stuk is doorgeknipt, is in het volgende heel.
+So use two small networks: one for people, one for things. Both give a place on the same map. The places of the things are stored.	Neem dus twee kleine netwerken: één voor mensen, één voor dingen. Beide geven een plek op dezelfde kaart. De plekken van de dingen worden opgeslagen.
+So write yesterday and last week next to today. Each day becomes one row: the past is the question, today is the answer.	Schrijf dus gisteren en vorige week naast vandaag. Elke dag wordt één rij: het verleden is de vraag, vandaag is het antwoord.
+So x = x + 1 makes x one bigger. The new value takes the place of the old one.	Dus x = x + 1 maakt x één groter. De nieuwe waarde komt in de plaats van de oude.
+Solution	Oplossing
+Something in them is different	Iets erin is anders
+Something inside the loop must change. Here x doubles in every round, until it is no longer below 20.	Er moet iets in de lus veranderen. Hier verdubbelt x in elke ronde, tot het niet meer onder 20 is.
+Something is not right	Er klopt iets niet
+Sound in slices	Geluid in plakjes
+Speech and sound	Spraak en geluid
+Speech changes all the time. So the sound is cut into short slices, often 25 thousandths of a second long, that overlap.	Spraak verandert de hele tijd. Daarom wordt het geluid in korte plakjes geknipt, vaak 25 duizendsten van een seconde lang, die overlappen.
+Speed is the number of frames in a second.	Snelheid is het aantal frames per seconde.
+Spell the name as it was given	Schrijf de naam zoals hij gegeven is
+Split into training and test	In training en test verdelen
+Square both, add, take the root.	Kwadrateer beide, tel op, trek de wortel.
+Square brackets need a list, a text or a dict in front of them.	Vierkante haken hebben een lijst, een tekst of een dict voor zich nodig.
+Square each miss, then take the mean.	Kwadrateer elke misser en neem dan het gemiddelde.
+Start again	Opnieuw beginnen
+Start with 0. zip(a, b) gives the pairs.	Begin met 0. zip(a, b) geeft de paren.
+Start with an empty list. len(w) counts the letters, append adds a word.	Begin met een lege lijst. len(w) telt de letters, append voegt een woord toe.
+Start with the first value. Whenever a value is bigger, store it and its position.	Begin met de eerste waarde. Telkens als een waarde groter is, bewaar je die en haar plek.
+Start with what you do have: what most people like, what the person tells you, and what each film is about.	Begin met wat je wel hebt: wat de meeste mensen mooi vinden, wat de persoon je vertelt en waar elke film over gaat.
+Step by step	Stap voor stap
+Step to the next	Stap naar het volgende
+Steps in a walk	Stappen per wandeling
+Steps × looks for each step × time for one look.	Stappen × blikken per stap × tijd voor één blik.
+Stop in time	Op tijd stoppen
+Stop when x reaches	Stop als x dit bereikt
+Store in mean a dict with the average temperature of every city.	Bewaar in mean een dict met de gemiddelde temperatuur van elke stad.
+Store it under the name	Bewaar het onder de naam
+Store the sum 1 + 2 + 3 and so on up to 100 in total. Let a loop do it.	Bewaar de som 1 + 2 + 3 enzovoort tot en met 100 in total. Laat een lus het doen.
+Storing them is easy. Finding the right words in them is not.	Opslaan is makkelijk. De juiste woorden erin vinden niet.
+Strange sounds	Vreemde geluiden
+Strangers are taken for the owner	Vreemden worden voor de eigenaar aangezien
+Sunday	zondag
+Swap two values	Twee waarden verwisselen
+Switch number and text	Wissel getal en tekst
+Switch on one idea at a time. Then find the best mix.	Zet één idee tegelijk aan. Zoek dan de beste mix.
+Switch the notes on and off. How much is left to guess?	Zet de notities aan en uit. Hoeveel blijft er te raden over?
+Take a text apart	Haal een tekst uit elkaar
+Take the mean of seven days, and move on day by day. The rhythm of the week disappears. What stays is the trend.	Neem het gemiddelde van zeven dagen, en schuif dag voor dag op. Het ritme van de week verdwijnt. Wat blijft, is de trend.
+Take the trend away and average all Mondays, all Tuesdays and so on. That is the season. What is left over is the rest.	Haal de trend weg en neem het gemiddelde van alle maandagen, alle dinsdagen enzovoort. Dat is het seizoen. Wat overblijft, is de rest.
+Take tokens from the likeliest down until their chances reach the limit.	Neem tokens vanaf het waarschijnlijkste tot hun kansen samen de grens bereiken.
+Talking	Overleg
+Talking takes time. With twice as many machines the work halves, but the talking does not. So the gain gets smaller and smaller.	Overleg kost tijd. Met twee keer zoveel machines halveert het werk, maar het overleg niet. De winst wordt dus steeds kleiner.
+Taste as two short lists	Smaak als twee korte lijsten
+Teach a line by itself	Een lijn die zichzelf leert
+Test each change on its own	Elke verandering apart testen
+Test it as time runs	Test zoals de tijd loopt
+Text stands in quotes and is shown as it is. Numbers stand without quotes, and the computer can calculate with them.	Tekst staat tussen aanhalingstekens en wordt getoond zoals hij is. Getallen staan zonder aanhalingstekens, en daar kan de computer mee rekenen.
+That follows the words harder, and words are vague about places.	Die volgt de woorden strenger, en woorden zijn vaag over plekken.
+That happens when the limit is too tight.	Dat gebeurt als de grens te krap is.
+That is a lot of work. Five seconds with 24 frames each are 120 pictures.	Dat is veel werk. Vijf seconden met elk 24 frames zijn 120 beelden.
+That is a position. A list is made for it.	Dat is een plek. Daar is een lijst voor gemaakt.
+That is a problem for a search by exact words.	Dat is een probleem voor zoeken op exacte woorden.
+That is part of its job, and easy to undo.	Dat hoort bij zijn taak en is makkelijk ongedaan te maken.
+That is picking luck, not a better model.	Dat is geluk uitkiezen, geen beter model.
+That is the share of words that were right.	Dat is het deel van de woorden dat goed was.
+That is what append does with a list.	Dat doet append bij een lijst.
+That it should think longer	Dat het langer moet nadenken
+That needs numbers: 5 + 5, without quotes.	Daar zijn getallen voor nodig: 5 + 5, zonder aanhalingstekens.
+That only makes the score look good.	Dan ziet alleen de score er goed uit.
+That was the last one. Every exercise is solved.	Dat was de laatste. Alle oefeningen zijn opgelost.
+That would be a batch of 64.	Dat zou een batch van 64 zijn.
+That would be replace(" ", "").	Dat zou replace(" ", "") zijn.
+That would be the slow way.	Dat zou de langzame manier zijn.
+The Code lab has the modules math, random and statistics. For numpy and others, take your program to a Python on your computer.	Het Codelab heeft de modules math, random en statistics. Voor numpy en andere neem je je programma mee naar een Python op je computer.
+The alarm rings all day, and mostly for nothing. What do you do?	Het alarm gaat de hele dag af, en meestal om niets. Wat doe je?
+The answer drowns in other text	Het antwoord verdrinkt in andere tekst
+The answer is {}.	Het antwoord is {}.
+The batch has become too easy	De batch is te makkelijk geworden
+The batch you want ÷ the examples that fit.	De batch die je wilt ÷ de voorbeelden die passen.
+The big network looks at everything	Het grote netwerk bekijkt alles
+The blank keeps the two groups of o apart.	Het lege teken houdt de twee groepen o’s uit elkaar.
+The calendar is known in advance.	De kalender is van tevoren bekend.
+The careful model needs {} thousandths of a second for a page. How many seconds does it need for {} pages?	Het zorgvuldige model heeft {} duizendsten van een seconde nodig voor een pagina. Hoeveel seconden heeft het nodig voor {} pagina’s?
+The centre is the middle: add the numbers and divide by how many there are.	Het middelpunt is het midden: tel de getallen op en deel door hoeveel het er zijn.
+The colon after the question was missing	De dubbele punt na de vraag ontbrak
+The computer reads the lines from top to bottom, one at a time. Each print starts a new line on the screen.	De computer leest de regels van boven naar beneden, één voor één. Elke print begint een nieuwe regel op het scherm.
+The critic expected 8 and the move brought 5. What happens?	De criticus verwachtte 8 en de zet bracht 5 op. Wat gebeurt er?
+The data is the same	De data is hetzelfde
+The days after the ones it learned from	De dagen na die waarvan het leerde
+The days that are easiest to guess	De dagen die het makkelijkst te raden zijn
+The detail is not in there.	Het detail staat er niet in.
+The dict has no such key. Ask with "in" first, or use get().	Die sleutel heeft de dict niet. Vraag het eerst met “in”, of gebruik get().
+The difference is what counts.	Het gaat om het verschil.
+The direction hardly changes on the way	De richting verandert onderweg nauwelijks
+The drawing does not matter.	De tekening doet er niet toe.
+The error is about a name, not about a number.	De fout gaat over een naam, niet over een getal.
+The examples are the same.	De voorbeelden zijn dezelfde.
+The file is still called data.csv, but someone has corrected a price. Same name, other data.	Het bestand heet nog steeds data.csv, maar iemand heeft een prijs verbeterd. Zelfde naam, andere data.
+The file must be large	Het bestand moet groot zijn
+The film has as many frames as before.	De film heeft evenveel frames als eerst.
+The first search is fast but rough. It compares places on the map and brings back many pages at once.	De eerste zoekronde is snel maar grof. Ze vergelijkt plekken op de kaart en haalt veel pagina’s tegelijk op.
+The function calls itself without an end. It needs a case where it simply returns.	De functie roept zichzelf zonder einde aan. Ze heeft een geval nodig waarin ze gewoon iets teruggeeft.
+The function needs more values than it was given in the brackets.	De functie heeft meer waarden nodig dan ze tussen de haakjes kreeg.
+The function was given more values than it takes.	De functie kreeg meer waarden dan ze aanneemt.
+The guesses are sales without the last day, the truth is sales without the first day.	De gokken zijn sales zonder de laatste dag, de waarheid is sales zonder de eerste dag.
+The guesses are: b, o, o, blank, o, k. Which word is it?	De gokken zijn: b, o, o, leeg teken, o, k. Welk woord is het?
+The hidden film was in the first five for {} of {} people. Which share is that, from 0 to 1?	De verborgen film stond bij {} van {} mensen bij de eerste vijf. Welk aandeel is dat, van 0 tot 1?
+The inner brackets first. What comes back goes into the function again.	Eerst de binnenste haakjes. Wat terugkomt, gaat nog eens de functie in.
+The inner sizes must be equal; the outer ones remain.	De binnenste maten moeten gelijk zijn; de buitenste blijven over.
+The inputs are no longer like the ones it learned from: that is drift.	De invoer lijkt niet meer op die waarvan het leerde: dat is drift.
+The job can be done, and a trick opens no door	De taak kan worden gedaan, en een truc opent geen enkele deur
+The job can be done, but {} of 3 doors are open to a trick	De taak kan worden gedaan, maar {} van 3 deuren staan open voor een truc
+The job is to sum up your mails. Which keys does the agent really need?	De taak is je e-mails samen te vatten. Welke sleutels heeft de agent echt nodig?
+The key {} is not there. Python stops.	De sleutel {} is er niet. Python stopt.
+The kind of value does not matter. It was never handed back.	Het maakt niet uit welke soort waarde het is. Ze is nooit teruggegeven.
+The largest value	De grootste waarde
+The last line says: NameError: name 'prise' is not defined. What do you check first?	De laatste regel zegt: NameError: name 'prise' is not defined. Wat controleer je eerst?
+The learned roads are not perfectly straight, but nearly. So a few steps can be enough.	De geleerde wegen zijn niet helemaal recht, maar bijna. Dus kunnen een paar stappen genoeg zijn.
+The line above ends with a colon, so the next line must begin four spaces further in.	De regel erboven eindigt met een dubbele punt, dus de volgende moet vier spaties verder naar rechts beginnen.
+The list has no such place. The first is 0 and the last is its length minus 1.	Die plek heeft de lijst niet. De eerste is 0 en de laatste is haar lengte min 1.
+The list is [5, 8, 2]. Which value is at position 1?	De lijst is [5, 8, 2]. Welke waarde staat op plek 1?
+The loop adds each number to the total, one after the other.	De lus telt elk getal bij het totaal op, één voor één.
+The loop ends after {} rounds. x is {}	De lus eindigt na {} rondes. x is {}
+The machine hums at night	De machine bromt ’s nachts
+The map already knows both words.	De kaart kent beide woorden al.
+The mean adds everything up, so one wild number pulls it. Add and divide.	Het gemiddelde telt alles op, dus één wild getal trekt eraan. Tel op en deel.
+The melody and the timing	De melodie en de timing
+The missing word counts too.	Het ontbrekende woord telt ook mee.
+The model does not even know the length.	Het model kent de lengte niet eens.
+The model guessed {}, where - is the blank. Which word is it?	Het model raadde {}, waarbij - het lege teken is. Welk woord is het?
+The model has forgotten something	Het model is iets vergeten
+The model is finished then	Het model is dan klaar
+The model writes a name and some values. Your program finds the function and runs it.	Het model schrijft een naam en een paar waarden. Je programma zoekt de functie en voert haar uit.
+The molecule stays as it is.	Het molecuul blijft zoals het is.
+The move becomes less likely	De zet wordt minder waarschijnlijk
+The name after for is a variable. In every round it holds the next value of the list.	De naam na for is een variabele. In elke ronde bevat hij de volgende waarde van de lijst.
+The name of the weekday	De naam van de weekdag
+The names are never read.	De namen worden nooit gelezen.
+The network is not needed any more	Het netwerk is niet meer nodig
+The new picture has nothing left of yours. What do you change?	In het nieuwe beeld is niets meer van het jouwe over. Wat verander je?
+The number 3	Het getal 3
+The number is written on the page, so it can be found.	Het nummer staat op de pagina, dus is het te vinden.
+The number of colours in it	Het aantal kleuren erin
+The number of documents	Het aantal documenten
+The number of looks the network takes	Het aantal keren dat het netwerk kijkt
+The number of names on the left does not fit the number of values on the right.	Het aantal namen links past niet bij het aantal waarden rechts.
+The number of texts does not push kappa to 0.	Het aantal teksten duwt kappa niet naar 0.
+The number of words you write	Het aantal woorden dat je schrijft
+The numbers or lists grew too large for the Code lab. Most often a loop runs too long.	De getallen of lijsten werden te groot voor het Codelab. Meestal draait een lus te lang.
+The one with the hit on place 1	Die met de treffer op plaats 1
+The one with the hit on place 5	Die met de treffer op plaats 5
+The operation is for the whole array, not for one place.	De bewerking geldt voor de hele array, niet voor één plek.
+The opposite: a long slice tells tones apart better.	Het omgekeerde: een lang plakje houdt tonen beter uit elkaar.
+The other 6 rows are not in the sum, so they do not count.	De andere 6 rijen zitten niet in de som, dus tellen ze niet mee.
+The other way cuts every table into strips. All cards work on each layer together. They wait less, but need very fast cables.	De andere manier knipt elke tabel in stroken. Alle kaarten werken samen aan elke laag. Ze wachten minder, maar hebben heel snelle kabels nodig.
+The page with the answer ({}) is in place {}	De pagina met het antwoord ({}) staat op plaats {}
+The page with the highest score is read first.	De pagina met de hoogste score wordt eerst gelezen.
+The person who asks	Degene die de vraag stelt
+The places stay. Only the limit moves.	De plekken blijven. Alleen de grens verschuift.
+The program around the model	Het programma om het model heen
+The program did not run anything. The error goes back to the model	Het programma heeft niets uitgevoerd. De fout gaat terug naar het model
+The program ran on, but only its first steps are shown here.	Het programma liep door, maar hier zie je alleen de eerste stappen.
+The program stops with an error. Repair that first.	Het programma stopt met een fout. Herstel die eerst.
+The question is fine. Its answer is simply False.	De vraag is prima. Het antwoord is gewoon False.
+The question of the loop has two parts: x < goal and steps < 10.	De vraag van de lus heeft twee delen: x < goal en steps < 10.
+The quotes make it text. Python does not calculate inside a text.	De aanhalingstekens maken er tekst van. Python rekent niet binnen een tekst.
+The recipe is filled in, with sales as the column to predict. Press Start Training. A loss of 1 is no better than always saying the average, 0 is perfect.	Het recept is ingevuld, met de verkoop als kolom om te voorspellen. Druk op Training starten. Een verlies van 1 is niet beter dan altijd het gemiddelde zeggen, 0 is perfect.
+The result is what comes out. The seed goes in.	Het resultaat komt eruit. De seed gaat erin.
+The result is written into the text. The model reads it and answers in a sentence.	Het resultaat wordt in de tekst geschreven. Het model leest het en antwoordt met een zin.
+The right page is found for 95 of 100 questions, but only 60 answers are right. What do you work on?	De juiste pagina wordt bij 95 van de 100 vragen gevonden, maar slechts 60 antwoorden zijn goed. Waar werk je aan?
+The right page is found for {}% of the questions. {}% of those answers follow the page. How many % are right in the end?	De juiste pagina wordt bij {}% van de vragen gevonden. {}% van die antwoorden volgt de pagina. Hoeveel % is aan het eind goed?
+The right page was not among the fifty that were brought. Can the second look save it?	De juiste pagina zat niet bij de vijftig die zijn opgehaald. Kan de tweede blik haar redden?
+The rule behind the data is y = 2x + 1, but the program does not know it. Finish the loop: move w and b a small step against their slopes. After 500 rounds w must be close to 2 and b close to 1.	De regel achter de data is y = 2x + 1, maar het programma kent die niet. Maak de lus af: verschuif w en b een kleine stap tegen hun helling in. Na 500 rondes moet w dicht bij 2 liggen en b dicht bij 1.
+The rule same as a week ago reaches about 0.45 here. If you are not below 0.2, change one thing and train again: more epochs, or another learning rate.	De regel “hetzelfde als een week geleden” haalt hier ongeveer 0,45. Zit je niet onder 0,2, verander dan één ding en train opnieuw: meer epochs, of een andere leersnelheid.
+The rules of football	De regels van voetbal
+The sales of last week	De verkoop van vorige week
+The same answers as before	Dezelfde antwoorden als eerst
+The same code: it is the same data	Dezelfde code: het is dezelfde data
+The screen is for people. The program itself got nothing back.	Het scherm is voor mensen. Het programma zelf kreeg niets terug.
+The search	Het zoeken
+The search by meaning	Zoeken op betekenis
+The search for exact words	Zoeken op exacte woorden
+The second line stored a new value in x.	De tweede regel bewaarde een nieuwe waarde in x.
+The sketch holds the places, the words fill them in. The same lines become a summer day or a winter night.	De schets legt de plekken vast, de woorden vullen ze in. Dezelfde lijnen worden een zomerdag of een winternacht.
+The slices are made much longer. What gets worse?	De plakjes worden veel langer gemaakt. Wat wordt slechter?
+The slope of x² is 2 × x.	De helling van x² is 2 × x.
+The smaller error wins. A model must beat the simple guess.	De kleinste fout wint. Een model moet de simpele gok verslaan.
+The sound gets louder	Het geluid wordt harder
+The spaces at the start of the lines do not fit together. Lines of one block begin at the same place.	De spaties aan het begin van de regels passen niet bij elkaar. Regels van één blok beginnen op dezelfde plek.
+The spelling of the name	De spelling van de naam
+The start would still be almost pure noise.	Het begin zou nog steeds bijna pure ruis zijn.
+The straight road	De rechte weg
+The test was useless	De test was nutteloos
+The text without spaces	De tekst zonder spaties
+The tones can no longer be told apart	De tonen zijn niet meer uit elkaar te houden
+The tool ran and gave back: {}	De tool draaide en gaf terug: {}
+The top counts most, because people look there first. So a hit on place 1 is worth 1, and on place 3 only half.	De top telt het meest, want daar kijken mensen het eerst. Een treffer op plaats 1 is dus 1 waard, en op plaats 3 maar de helft.
+The tries that were right are made more likely, the wrong ones less. After many rounds more tries come out right.	De goede pogingen worden waarschijnlijker gemaakt, de foute minder. Na veel rondes lukken er meer pogingen.
+The true mean is about {}, give or take {}	Het echte gemiddelde is ongeveer {}, plus of min {}
+The two kinds of value do not fit together here. type(x) shows which kind a value is.	De twee soorten waarden passen hier niet bij elkaar. type(x) laat zien welke soort een waarde is.
+The two o side by side are joined into one.	De twee o’s naast elkaar worden samengevoegd tot één.
+The voices move closer together	De stemmen komen dichter bij elkaar
+The width is shared equally between the heads.	De breedte wordt gelijk verdeeld over de heads.
+The word "left" written three times	Het woord “links” drie keer schrijven
+The word the is on every page and says nothing. A word that stands on one page only says a lot.	Het woord “de” staat op elke pagina en zegt niets. Een woord dat maar op één pagina staat, zegt veel.
+Then every real fault is missed.	Dan wordt elke echte storing gemist.
+Then it decides how long each sound lasts and how high the voice goes. This is the melody of speech.	Dan bepaalt het hoe lang elke klank duurt en hoe hoog de stem gaat. Dat is de melodie van spraak.
+Then it finds a trick. It tips out its bin and picks up the same dirt again. Many points, but the room never stays clean.	Dan vindt hij een truc. Hij kiepert zijn bak leeg en raapt hetzelfde vuil weer op. Veel punten, maar de kamer blijft nooit schoon.
+Then it would ring even more.	Dan zou het nog vaker afgaan.
+Then kappa would be high.	Dan zou kappa hoog zijn.
+Then nobody would ever find it.	Dan zou niemand hem ooit vinden.
+Then play again and take the next small step. This method is called PPO, and it has trained many chat models.	Speel dan opnieuw en zet de volgende kleine stap. Deze methode heet PPO, en ze heeft veel chatmodellen getraind.
+Then storing them would be useless.	Dan zou opslaan nutteloos zijn.
+Then take 16 four times, one after the other. Keep adding up the gradients, and do not move the weights yet.	Neem dan vier keer 16, na elkaar. Blijf de gradiënten optellen, en verschuif de gewichten nog niet.
+Then test it. A loop goes through animals whose answer you know, and counts the right guesses.	Test haar dan. Een lus gaat langs dieren waarvan je het antwoord kent, en telt de goede gokken.
+Then the cable is needed in every layer.	Dan is de kabel in elke laag nodig.
+Then the checksums would be equal.	Dan zouden de checksums gelijk zijn.
+Then the model knows days that come later.	Dan kent het model dagen die later komen.
+Then the pieces cannot overlap	Dan kunnen de stukken niet overlappen
+Then they talk. They take the mean of their gradients, and all make the same step. So the four copies stay equal.	Dan overleggen ze. Ze nemen het gemiddelde van hun gradiënten, en zetten allemaal dezelfde stap. Zo blijven de vier kopieën gelijk.
+Then you know even less.	Dan weet je nog minder.
+There are two ways to spend 16 bits. One keeps more digits. The other, called bf16, keeps the range, so huge and tiny numbers still fit.	Je kunt 16 bits op twee manieren besteden. De ene houdt meer cijfers over. De andere, bf16 genaamd, houdt het bereik, dus passen reusachtige en piepkleine getallen er nog in.
+There is a closing bracket without its opening one, or of another kind.	Er is een sluithaakje zonder het bijbehorende openingshaakje, of van een andere soort.
+There is no position {}. Python stops.	Er is geen plek {}. Python stopt.
+There is no worse try to compare with.	Er is geen slechtere poging om mee te vergelijken.
+There were too few texts	Er waren te weinig teksten
+These are the rows that were thrown away.	Dat zijn de rijen die zijn weggegooid.
+These two know each other already	Deze twee kennen elkaar al
+They agree	Ze zijn het eens
+They agree on 16 of 20. That sounds good. But both say yes most of the time, so they would often agree by pure chance.	Ze zijn het eens over 16 van de 20. Dat klinkt goed. Maar allebei zeggen ze meestal ja, dus zouden ze het ook door puur toeval vaak eens zijn.
+They are equally good	Ze zijn even goed
+They are known, so they are fine.	Die is bekend, dus dat mag.
+They are small, but that is not the reason.	Klein zijn ze, maar dat is niet de reden.
+They are smaller than a picture	Ze zijn kleiner dan een beeld
+They can, and very fast.	Dat kunnen ze wel, en heel snel.
+They change with every visitor	Ze veranderen met elke bezoeker
+They copied from each other	Ze hebben van elkaar overgeschreven
+They cost the same.	Ze kosten evenveel.
+They do not depend on who is asking	Ze hangen niet af van wie het vraagt
+They have similar names	Ze hebben namen die op elkaar lijken
+They often meet on the same walks	Ze komen elkaar vaak tegen op dezelfde wandelingen
+They were drawn side by side	Ze zijn naast elkaar getekend
+Things	Dingen
+This idea alone: {}	Dit idee alleen: {}
+This is a recorded run of a coding agent. Press Replay. Find the loop you wrote: the model asks, a tool answers, the model goes on.	Dit is een opgenomen run van een programmeeragent. Druk op Opnieuw afspelen. Zoek de lus die je hebt geschreven: het model vraagt, een tool antwoordt, het model gaat verder.
+This is how a program counts words. A word it has seen goes up by one. A new word starts at 1.	Zo telt een programma woorden. Een woord dat het al kent, gaat één omhoog. Een nieuw woord begint bij 1.
+This is how every language model begins: which words are there, and how often?	Zo begint elk taalmodel: welke woorden zijn er, en hoe vaak?
+This kind of value cannot be changed. Build a new one instead.	Dit soort waarde kan niet worden veranderd. Maak in plaats daarvan een nieuwe.
+This kind of value has no such command. Check the spelling, and which kind of value it is.	Dit soort waarde heeft die opdracht niet. Controleer de spelling, en welke soort waarde het is.
+This line begins further in than the one above, for no reason. Take the spaces at its start away.	Deze regel begint zonder reden verder naar rechts dan die erboven. Haal de spaties aan het begin weg.
+This model needs 140 GB, and one card has 24 GB. No single card can hold it, so it must be cut.	Dit model heeft 140 GB nodig, en één kaart heeft 24 GB. Geen enkele kaart kan het alleen aan, dus moet het worden verdeeld.
+This program has three mistakes. Run it, read the error, repair one, and run it again.	Dit programma heeft drie fouten. Voer het uit, lees de fout, herstel er één en voer het opnieuw uit.
+This text is not a number, so it cannot become one.	Deze tekst is geen getal, dus kan hij er ook geen worden.
+Three loops: over the rows of a, the columns of b, and the numbers in between.	Drie lussen: over de rijen van a, de kolommen van b en de getallen ertussen.
+Thursday	donderdag
+Tiny steps would be rounded away	Piepkleine stappen zouden worden weggerond
+To delete photos for good	Foto’s voorgoed verwijderen
+To filter, go through the rows with for, and keep those where the answer to if is yes.	Om te filteren ga je met for door de rijen en houd je die waarbij het antwoord op if ja is.
+To get one list, for any size and any order	Om één lijst te krijgen, voor elke grootte en elke volgorde
+To hide which atoms are in it	Om te verbergen welke atomen erin zitten
+To it, all long numbers look much the same.	Daarvoor lijken alle lange nummers bijna hetzelfde.
+To make a new album	Een nieuw album maken
+To make the molecule heavier	Om het molecuul zwaarder te maken
+To play faster	Om sneller af te spelen
+To search a long document, you first cut it into pieces. Then each piece can be found by itself.	Om een lang document te doorzoeken, knip je het eerst in stukken. Dan is elk stuk apart te vinden.
+To see the photos	De foto’s bekijken
+Together: {}. Which idea was it?	Samen: {}. Welk idee was het?
+Tomorrow is like today: that costs nothing. A model is worth its work only if it misses by less. Write the program that measures it.	Morgen is als vandaag: dat kost niets. Een model is zijn werk alleen waard als het er minder naast zit. Schrijf het programma dat dit meet.
+Tomorrow's number of guests	Het aantal gasten van morgen
+Too big for one	Te groot voor één
+Train on the table	Train op de tabel
+Train the same model twice on the same data, and the scores differ. Chance picks the first weights and the order of the examples.	Train hetzelfde model twee keer op dezelfde data, en de scores verschillen. Het toeval kiest de eerste gewichten en de volgorde van de voorbeelden.
+Training loss falls, validation loss rises: stop earlier, add data or keep it simpler.	Trainingsverlies daalt, validatieverlies stijgt: stop eerder, voeg data toe of houd het simpeler.
+Trend, season, rest	Trend, seizoen, rest
+Tries	Pogingen
+Tries × the share for exploring.	Pogingen × het aandeel om te verkennen.
+Truth − guess so far. The next tree learns this.	Waarheid − gok tot nu toe. De volgende boom leert dit.
+Try every number from 2 to n − 1. As soon as one goes in, return False.	Probeer elk getal van 2 tot en met n − 1. Zodra er één n deelt, geef je False terug.
+Try other limits and count again. When the computer looks for the best limit itself, that is machine learning.	Probeer andere grenzen en tel opnieuw. Als de computer zelf de beste grens zoekt, heet dat machine learning.
+Tuesday	dinsdag
+Two atoms are {} bonds apart. After how many rounds has one heard of the other?	Twee atomen liggen {} bindingen uit elkaar. Na hoeveel rondes heeft het ene van het andere gehoord?
+Two empty lists. abs(p − a) <= abs(p − b) decides. Then sum ÷ len for each.	Twee lege lijsten. abs(p − a) <= abs(p − b) beslist. Dan voor elk som ÷ len.
+Two equal choices are 1 bit, four are 2, eight are 3.	Twee gelijke keuzes zijn 1 bit, vier zijn er 2, acht zijn er 3.
+Two files have the same name, but different checksums. What do you know?	Twee bestanden hebben dezelfde naam, maar verschillende checksums. Wat weet je?
+Two numbers: they are added. {}	Twee getallen: ze worden opgeteld. {}
+Two people agree on 90 of 100 texts, but kappa is close to 0. How can that be?	Twee mensen zijn het eens over 90 van de 100 teksten, maar kappa ligt dicht bij 0. Hoe kan dat?
+Two people each say yes to {}% of the texts, without reading them. How often do they agree, from 0 to 1?	Twee mensen zeggen elk ja bij {}% van de teksten, zonder ze te lezen. Hoe vaak zijn ze het eens, van 0 tot 1?
+Two people have {} friends in common. The first has {} more, the second {} more. How well do they fit, from 0 to 1?	Twee mensen hebben {} gemeenschappelijke vrienden. De eerste heeft er nog {}, de tweede nog {}. Hoe goed passen ze bij elkaar, van 0 tot 1?
+Two people, one answer	Twee mensen, één antwoord
+Two print lines. The word needs quotes, the number does not.	Twee regels met print. Het woord heeft aanhalingstekens nodig, het getal niet.
+Two texts fit together. Only a text and a number do not.	Twee teksten passen bij elkaar. Alleen een tekst en een getal niet.
+Two texts: they are joined. {}	Twee teksten: ze worden aan elkaar geplakt. {}
+Two values have the positions 0 and 1	Twee waarden hebben de plekken 0 en 1
+Two values stand side by side with nothing between them. Often a comma or a plus is missing.	Twee waarden staan naast elkaar met niets ertussen. Vaak ontbreekt er een komma of een plus.
+Two ways of searching	Twee manieren van zoeken
+Type a sentence and press Go. You see every layer work until the next word is chosen.	Typ een zin en druk op Start. Je ziet elke laag werken tot het volgende woord is gekozen.
+Under Logical layers you see the parts in their order: first words become numbers, then layer after layer passes its result on, and at the end the next word is chosen. Click a layer to see where it lies in the file.	Onder Logische lagen zie je de onderdelen op volgorde: eerst worden woorden getallen, dan geeft laag na laag haar resultaat door, en aan het eind wordt het volgende woord gekozen. Klik op een laag om te zien waar ze in het bestand ligt.
+Until it is enough	Tot het genoeg is
+Use more seeds, and change how much the runs differ.	Gebruik meer seeds, en verander hoeveel de runs verschillen.
+Use more steps	Meer stappen gebruiken
+Value {}	Waarde {}
+Value − expected, then divide by the usual spread.	Waarde − verwacht, deel dan door de gewone spreiding.
+Votes for yes ÷ all votes.	Stemmen voor ja ÷ alle stemmen.
+Wait for the first token + tokens ÷ speed.	Wachten op het eerste token + tokens ÷ snelheid.
+Walks from each dot	Wandelingen vanaf elke stip
+Watch a real one	Kijk naar een echte
+Waves in a second × seconds.	Golven per seconde × seconden.
+Wednesday	woensdag
+Weight of the crowd	Gewicht van de massa
+What brings two dots close together on the map?	Wat brengt twee stippen op de kaart dicht bij elkaar?
+What does "red green blue".split() give?	Wat geeft "red green blue".split()?
+What does print("2 + 3") show?	Wat toont print("2 + 3")?
+What does print("5" + "5") show?	Wat toont print("5" + "5")?
+What does the cake cost?	Wat kost de taart?
+What does this player learn?	Wat leert deze speler?
+What does this show: {}	Wat toont dit: {}
+What input() reads: one answer per line	Wat input() leest: één antwoord per regel
+What is not in its text, it cannot see.	Wat niet in zijn tekst staat, kan hij niet zien.
+What is the last number that range(10) gives?	Wat is het laatste getal dat range(10) geeft?
+What is the third value?	Wat is de derde waarde?
+What is wrong?	Wat is er mis?
+What makes a picture slow to paint?	Waardoor duurt het schilderen van een beeld lang?
+What the agent remembers	Wat de agent onthoudt
+What the model wrote	Wat het model schreef
+What the names hold at the end	Wat de namen aan het eind bevatten
+When Python cannot go on, it stops and shows an error. This happens to everyone, every day, and nothing is broken.	Als Python niet verder kan, stopt het en toont het een fout. Dat overkomt iedereen, elke dag, en er is niets kapot.
+When an answer from your documents is wrong, there are two possible faults. Perhaps the right page was never found.	Als een antwoord uit je documenten fout is, zijn er twee mogelijke oorzaken. Misschien is de juiste pagina nooit gevonden.
+When does the full-size picture appear?	Wanneer verschijnt het beeld op volle grootte?
+When it hears no new letter, it writes a blank. Two equal letters need a blank between them, or they become one.	Hoort het geen nieuwe letter, dan schrijft het een leeg teken. Tussen twee gelijke letters moet een leeg teken staan, anders worden ze er één.
+When x is 10	Als x 10 is
+When you come in, only your own place is new. The nearest things are picked, and the big network sorts just those few.	Als jij binnenkomt, is alleen je eigen plek nieuw. De dichtstbijzijnde dingen worden gekozen, en het grote netwerk sorteert alleen die paar.
+Where do a film's two numbers come from?	Waar komen de twee getallen van een film vandaan?
+Where does the seed belong?	Waar hoort de seed thuis?
+Whether Python is installed	Of Python is geïnstalleerd
+Which data was it?	Welke data was het?
+Which day is it {} days after Monday?	Welke dag is het {} dagen na maandag?
+Which error does this give: {}	Welke fout geeft dit: {}
+Which number is the biggest?	Welk getal is het grootst?
+Which page answers?	Welke pagina antwoordt?
+Which question is a dictionary made for?	Voor welke vraag is een dictionary gemaakt?
+Which screws does X-204 need?	Welke schroeven heeft X-204 nodig?
+Which two people will meet next? To test a method, hide some lines that you know. A good method finds them again.	Welke twee mensen leren elkaar straks kennen? Om een methode te testen, verberg je een paar lijnen die je kent. Een goede methode vindt ze terug.
+Who runs the tool?	Wie voert de tool uit?
+Who will meet next?	Wie leert elkaar straks kennen?
+Whose voice?	Wiens stem?
+Why add up the atoms at the end?	Waarom worden de atomen aan het eind opgeteld?
+Why are the weights also kept in 32 bits?	Waarom worden de gewichten ook in 32 bits bewaard?
+Why can the places of the things be stored?	Waarom kun je de plekken van de dingen opslaan?
+Why do the frames look at each other?	Waarom kijken de frames naar elkaar?
+Why does a straight road need few steps?	Waarom vraagt een rechte weg weinig stappen?
+Why not simply make every piece very big?	Waarom niet gewoon elk stuk heel groot maken?
+Why stop at a small change?	Waarom stoppen bij een kleine verandering?
+Why take the mean of exactly seven days?	Waarom neem je het gemiddelde van precies zeven dagen?
+Width × height × 3, because each colour pixel holds red, green and blue.	Breedte × hoogte × 3, want elke kleurenpixel bevat rood, groen en blauw.
+With a few big steps you leave the bend and miss the goal. Many small steps stay close, but every look takes time.	Met een paar grote stappen vlieg je uit de bocht en mis je het doel. Veel kleine stappen blijven dichtbij, maar elke blik kost tijd.
+With a finished model, go the other way: take one part out and measure again. If the score does not fall, you do not need that part.	Bij een model dat af is, doe je het andersom: haal er één onderdeel uit en meet opnieuw. Daalt de score niet, dan heb je dat onderdeel niet nodig.
+With a list you write a loop. With an array you write a * 3 once, and every number is multiplied.	Bij een lijst schrijf je een lus. Bij een array schrijf je één keer a * 3, en elk getal wordt vermenigvuldigd.
+With all four, anybody can repeat it. If one is missing, you have to guess again.	Met alle vier kan iedereen hem herhalen. Ontbreekt er één, dan moet je weer raden.
+With such a place, a machine can also speak in that voice. So never copy a voice without asking its owner.	Met zo’n plek kan een machine ook met die stem spreken. Kopieer dus nooit een stem zonder het de eigenaar te vragen.
+Without a critic it would.	Zonder criticus wel.
+Without it, it cannot sort them.	Zonder dat kan hij ze niet sorteren.
+Without quotes: {}. With quotes: {}	Zonder aanhalingstekens: {}. Met aanhalingstekens: {}
+Without reading the mails it cannot do its job	Zonder de e-mails te lezen kan hij zijn taak niet doen
+Words in a piece	Woorden per stuk
+Words say well what is in a picture. They say badly where. The same words give a new layout each time.	Woorden zeggen goed wat er op een beeld staat. Ze zeggen slecht waar. Dezelfde woorden geven elke keer een andere indeling.
+Work like a professional	Werken als een professional
+Work out how many rows stay for training with int(). Then cut with rows[:k] and rows[k:].	Reken met int() uit hoeveel rijen er voor de training blijven. Knip dan met rows[:k] en rows[k:].
+Work out the right side	Reken de rechterkant uit
+Work out the right side, then store it in x. Go line by line.	Reken de rechterkant uit en bewaar die in x. Ga regel voor regel.
+Work shared by many	Werk verdeeld over velen
+Work ÷ machines, plus the time for talking.	Werk ÷ machines, plus de tijd voor overleg.
+Write Python and run it here, with nothing to install	Schrijf Python en voer het hier uit, zonder iets te installeren
+Write Python and run it here, with nothing to install.	Schrijf Python en voer het hier uit, zonder iets te installeren.
+Write a function	Een functie schrijven
+Write a function that judges a model	Schrijf een functie die een model beoordeelt
+Write a program	Een programma schrijven
+Write accuracy(said, truth). It gives back the share of places where the two lists say the same.	Schrijf accuracy(said, truth). Ze geeft het deel van de plekken terug waar de twee lijsten hetzelfde zeggen.
+Write attend(q, keys, values). Score every key with the dot product with q, turn the scores into shares with softmax, and give back the sum of values times shares.	Schrijf attend(q, keys, values). Geef elke sleutel als score zijn inproduct met q, maak van de scores aandelen met softmax, en geef de som van waarden keer aandelen terug.
+Write celsius(f). It gives back (f − 32) × 5 ÷ 9.	Schrijf celsius(f). Ze geeft (f − 32) × 5 ÷ 9 terug.
+Write cosine(a, b): the dot product of the two lists, divided by the length of a times the length of b. The length is the root of the sum of the squares.	Schrijf cosine(a, b): het inproduct van de twee lijsten, gedeeld door de lengte van a keer de lengte van b. De lengte is de wortel uit de som van de kwadraten.
+Write dot(a, b). It multiplies the numbers at the same place and adds everything up. Every layer of a network does this.	Schrijf dot(a, b). Ze vermenigvuldigt de getallen op dezelfde plek en telt alles op. Elke laag van een netwerk doet dit.
+Write down every run	Schrijf elke run op
+Write guess(x, rows). Each row is a pair of a number and a name. Give back the name whose number is closest to x.	Schrijf guess(x, rows). Elke rij is een paar van een getal en een naam. Geef de naam terug waarvan het getal het dichtst bij x ligt.
+Write in word: "above" when x is bigger than 0, "below" when it is smaller, and "zero" otherwise.	Schrijf in word: "above" als x groter is dan 0, "below" als het kleiner is, en anders "zero".
+Write is_prime(n). It gives back True when only 1 and n itself go into n. 1 is not a prime number.	Schrijf is_prime(n). Ze geeft True terug als alleen 1 en n zelf n delen. 1 is geen priemgetal.
+Write learn(text). It gives back a dict: for every word, the word that follows it most often. If two follow equally often, take the one that came first.	Schrijf learn(text). Ze geeft een dict terug: voor elk woord het woord dat er het vaakst op volgt. Volgen er twee even vaak, neem dan het woord dat eerst kwam.
+Write matmul(a, b). The number in row i and column j is row i of a times column j of b, added up.	Schrijf matmul(a, b). Het getal in rij i en kolom j is rij i van a keer kolom j van b, opgeteld.
+Write median(v). It puts the numbers in order and gives back the middle one. With an even count it gives the average of the two in the middle.	Schrijf median(v). Ze zet de getallen op volgorde en geeft het middelste terug. Bij een even aantal geeft ze het gemiddelde van de middelste twee.
+Write merge(pieces). Find the two neighbours that stand side by side most often, and join them everywhere. Give back the new list. If two pairs are equally frequent, take the one that came first.	Schrijf merge(pieces). Zoek de twee buren die het vaakst naast elkaar staan, en voeg ze overal samen. Geef de nieuwe lijst terug. Komen twee paren even vaak voor, neem dan het paar dat eerst kwam.
+Write miss(guesses, truth): the average distance between the two lists. Then store in simple the miss of the rule tomorrow is like today, for the list sales.	Schrijf miss(guesses, truth): de gemiddelde afstand tussen de twee lijsten. Bewaar dan in simple hoe ver de regel “morgen is als vandaag” ernaast zit voor de lijst sales.
+Write neuron(x, w, b): multiply the inputs by the weights, add everything up, add b, and give back 0 if the result is below 0.	Schrijf neuron(x, w, b): vermenigvuldig de invoer met de gewichten, tel alles op, tel b erbij op, en geef 0 terug als het resultaat onder 0 ligt.
+Write run(plan). Each step of the plan is a pair: the name of a tool and its list of inputs. Where an input is the text last, put in the result of the step before. Give back the final result.	Schrijf run(plan). Elke stap van het plan is een paar: de naam van een tool en zijn lijst met invoer. Waar de invoer de tekst last is, zet je het resultaat van de vorige stap. Geef het eindresultaat terug.
+Write scale(v). It gives back a new list where the smallest value has become 0, the largest 1, and the rest lies in between.	Schrijf scale(v). Ze geeft een nieuwe lijst terug waarin de kleinste waarde 0 is geworden, de grootste 1, en de rest ertussen ligt.
+Write score(question, page). It gives back how many different words of the question are also in the page. Capital letters do not count.	Schrijf score(question, page). Ze geeft terug hoeveel verschillende woorden van de vraag ook op de pagina staan. Hoofdletters tellen niet.
+Write scores(said, truth) for lists of 0 and 1. It gives back two numbers: of all the ones it said, how many were right, and of all the true ones, how many it found.	Schrijf scores(said, truth) voor lijsten van 0 en 1. Ze geeft twee getallen terug: hoeveel van de genoemde enen goed waren, en hoeveel van de echte enen ze heeft gevonden.
+Write search(question, pages). It gives back the position of the page that fits best: add up the weights of the question's words that are on the page. If two are equal, take the first.	Schrijf search(question, pages). Ze geeft de plek terug van de pagina die het best past: tel de gewichten op van de woorden uit de vraag die op de pagina staan. Zijn er twee gelijk, neem dan de eerste.
+Write softmax(v). Take math.exp of every score and divide each by their sum. The results add up to 1.	Schrijf softmax(v). Neem math.exp van elke score en deel elke door hun som. De resultaten zijn opgeteld 1.
+Write split(rows, share). It gives back two lists: the first rows for training, and the last ones for the test. share is the part for the test, for example 0.25.	Schrijf split(rows, share). Ze geeft twee lijsten terug: de eerste rijen voor de training, en de laatste voor de test. share is het deel voor de test, bijvoorbeeld 0.25.
+Write step(points, a, b). Every point joins the closer one of the two centres a and b. Give back the two new centres: the average of each group. A tie goes to a.	Schrijf step(points, a, b). Elk punt gaat naar het dichtstbijzijnde van de twee middelpunten a en b. Geef de twee nieuwe middelpunten terug: het gemiddelde van elke groep. Bij gelijke afstand wint a.
+Write the import line at the top of the program.	Schrijf de import-regel bovenaan het programma.
+Write the key in square brackets and you get its value. The word in asks whether a key is there.	Schrijf de sleutel tussen vierkante haken en je krijgt zijn waarde. Het woord in vraagt of een sleutel er is.
+Write the loop behind every AI agent yourself, then watch a real one at work.	Schrijf zelf de lus achter elke AI-agent, en kijk dan een echte aan het werk.
+Write the name with a value in brackets, and the work is done with this value. return gives the result back.	Schrijf de naam met een waarde tussen haakjes, en het werk wordt met deze waarde gedaan. return geeft het resultaat terug.
+Write two lines, press Run to see what they print, then press Check.	Schrijf twee regels, druk op Uitvoeren om te zien wat ze afdrukken, en druk dan op Controleren.
+Write weight(word, pages). It gives back math.log(number of pages ÷ number of pages with the word). A word that is on every page gets 0. A word on no page gets 0 too.	Schrijf weight(word, pages). Ze geeft math.log(aantal pagina’s ÷ aantal pagina’s met het woord) terug. Een woord dat op elke pagina staat, krijgt 0. Een woord op geen enkele pagina krijgt ook 0.
+Write your first programs	Schrijf je eerste programma’s
+Write your program here	Schrijf hier je programma
+Write: Answer only from this text. Paste the page you found, then ask. Ask also something that is not on the page: does it admit that?	Schrijf: Antwoord alleen uit deze tekst. Plak de gevonden pagina erbij en stel dan je vraag. Vraag ook iets dat niet op de pagina staat: geeft het dat toe?
+X-204 makes a noise	X-204 maakt lawaai
+X-204: the parts	X-204: de onderdelen
+X-205: the parts	X-205: de onderdelen
+Yes, 25 is enough	Ja, 25 is genoeg
+Yes, if it gets more time	Ja, als die meer tijd krijgt
+Yes, it beats the simple guess	Ja, het verslaat de simpele gok
+Yes, it is on the screen	Ja, het staat op het scherm
+Yes, it judges better	Ja, die oordeelt beter
+Yes, their places are close	Ja, hun plekken liggen dicht bij elkaar
+Yes. 3 of 4 is much more than 3 of 30.	Ja. 3 van 4 is veel meer dan 3 van 30.
+Yes. 4 × 8 is 32.	Ja. 4 × 8 is 32.
+Yes. 5 + 2 is worked out first, then stored in x.	Ja. Eerst wordt 5 + 2 uitgerekend, dan bewaard in x.
+Yes. A big piece is about many things, so it fits no question well.	Ja. Een groot stuk gaat over veel dingen, dus past het bij geen enkele vraag goed.
+Yes. A faster cable helps more than another machine.	Ja. Een snellere kabel helpt meer dan nog een machine.
+Yes. A sum does not care who comes first.	Ja. Een som maakt het niet uit wie er eerst komt.
+Yes. A thousand tiny steps could add up to nothing.	Ja. Duizend piepkleine stappen zouden samen niets kunnen opleveren.
+Yes. All that happens in one slice melts into one column.	Ja. Alles wat in één plakje gebeurt, versmelt tot één kolom.
+Yes. All the steps before happen in the small code.	Ja. Alle stappen ervoor gebeuren in de kleine code.
+Yes. Both are texts, so they are joined.	Ja. Het zijn allebei teksten, dus worden ze aan elkaar geplakt.
+Yes. Compute them once, use them for everybody.	Ja. Eén keer berekenen, voor iedereen gebruiken.
+Yes. Equal length and equal height sound lifeless.	Ja. Overal dezelfde lengte en hoogte klinkt levenloos.
+Yes. Even one letter is enough.	Ja. Zelfs één letter is genoeg.
+Yes. Far away now counts as the same person.	Ja. Ver weg telt nu als dezelfde persoon.
+Yes. Good samplers need fewer of them.	Ja. Goede samplers hebben er minder nodig.
+Yes. High and low days cancel out.	Ja. Hoge en lage dagen heffen elkaar op.
+Yes. It cuts at the spaces.	Ja. Het knipt bij de spaties.
+Yes. It is seen at once.	Ja. Die wordt meteen gezien.
+Yes. It is shown to people who like similar films.	Ja. Hij wordt getoond aan mensen die van vergelijkbare films houden.
+Yes. It starts at 0 and stops before 10. That makes ten numbers.	Ja. Het begint bij 0 en stopt vóór 10. Dat zijn tien getallen.
+Yes. Less noise leaves more of your picture.	Ja. Minder ruis laat meer van je beeld over.
+Yes. Lines say where, much better than words.	Ja. Lijnen zeggen veel beter dan woorden waar iets staat.
+Yes. Meeting often means belonging together.	Ja. Elkaar vaak tegenkomen betekent vaak bij elkaar horen.
+Yes. More and different cases tell you more.	Ja. Meer en andere gevallen vertellen je meer.
+Yes. New tries will show if it was right.	Ja. Nieuwe pogingen laten zien of het klopte.
+Yes. No try was better than the others.	Ja. Geen poging was beter dan de andere.
+Yes. One short line, 1,000 additions.	Ja. Eén korte regel, 1.000 optellingen.
+Yes. Only return hands a value back to the program.	Ja. Alleen return geeft een waarde terug aan het programma.
+Yes. Only the kept rows are in the sum.	Ja. Alleen de overgebleven rijen zitten in de som.
+Yes. Only the numbers between two floors must travel.	Ja. Alleen de getallen tussen twee verdiepingen hoeven te reizen.
+Yes. Position 0 is 5, position 1 is 8.	Ja. Op plek 0 staat 5, op plek 1 staat 8.
+Yes. Slips are put right before they are carried along.	Ja. Missers worden hersteld voordat ze worden meegenomen.
+Yes. So one look is good for a long step.	Ja. Dus één blik is goed voor een lange stap.
+Yes. That is how it will be used.	Ja. Zo wordt het ook gebruikt.
+Yes. That is what the notes are for.	Ja. Daar zijn de notities voor.
+Yes. That is why it can check the form first.	Ja. Daarom kan het het formulier eerst controleren.
+Yes. The first two o join, the o after the blank is a new one.	Ja. De eerste twee o’s worden er één, de o na het lege teken is een nieuwe.
+Yes. The name is the key, the price is its value.	Ja. De naam is de sleutel, de prijs is zijn waarde.
+Yes. The number must match sign by sign.	Ja. Het nummer moet teken voor teken kloppen.
+Yes. The page is there, the answer does not follow it.	Ja. De pagina is er, het antwoord volgt haar niet.
+Yes. The red car stays red, and moves smoothly.	Ja. De rode auto blijft rood en beweegt vloeiend.
+Yes. The variable is probably called price.	Ja. De variabele heet waarschijnlijk price.
+Yes. Then agreeing is easy, even without reading.	Ja. Dan is het makkelijk om het eens te zijn, zelfs zonder te lezen.
+Yes. Then check that real faults are still found.	Ja. Controleer daarna of echte storingen nog worden gevonden.
+Yes. Then you see if the lead is bigger than the spread.	Ja. Dan zie je of de voorsprong groter is dan de spreiding.
+Yes. Then you see which one did it.	Ja. Dan zie je welke het was.
+Yes. These chances are called the policy.	Ja. Deze kansen heten de policy.
+Yes. They are moved until the known stars fit.	Ja. Ze worden verschoven tot de bekende sterren kloppen.
+Yes. What stands in quotes is shown as it is.	Ja. Wat tussen aanhalingstekens staat, wordt getoond zoals het is.
+Yes. Without it the run cannot be repeated exactly.	Ja. Zonder de seed is de run niet precies te herhalen.
+Yes. You get exactly what you pay for.	Ja. Je krijgt precies waar je voor betaalt.
+Yes: 2 mistakes for 10 words.	Ja: 2 fouten op 10 woorden.
+Yes: 5 − 8 = −3.	Ja: 5 − 8 = −3.
+Yesterday as a column	Gisteren als kolom
+You ask about a "car". The page only says "vehicle". Will search by meaning find it?	Je vraagt naar een “auto”. Op de pagina staat alleen “voertuig”. Vindt zoeken op betekenis haar?
+You can repeat it, and check the result	Je kunt hem herhalen en het resultaat controleren
+You can repeat it, but not check if it is the same	Je kunt hem herhalen, maar niet controleren of hij hetzelfde is
+You cannot compare the two	Je kunt die twee niet vergelijken
+You changed the data and the model size. The score fell. What do you do?	Je hebt de data en de modelgrootte veranderd. De score daalde. Wat doe je?
+You double the machines, but training is hardly faster. Why?	Je verdubbelt de machines, maar de training is nauwelijks sneller. Waarom?
+You get 6 points. Is that good? If you expected 3, it is great. If you expected 9, it is not.	Je krijgt 6 punten. Is dat goed? Als je 3 had verwacht, is het geweldig. Als je 9 had verwacht, niet.
+You get what you pay for	Je krijgt waar je voor betaalt
+You have {} days and make two columns: {} days back and {} days back. How many full rows are there?	Je hebt {} dagen en maakt twee kolommen: {} dagen terug en {} dagen terug. Hoeveel volle rijen zijn er?
+You like your picture, but want an evening sky. So do not start from pure noise. Start from your picture with some noise on it.	Je vindt je beeld mooi, maar wilt een avondlucht. Begin dan niet met pure ruis. Begin met je eigen beeld met wat ruis erop.
+You look for the invoice with the number 88-1207. Which search helps most?	Je zoekt de factuur met nummer 88-1207. Welke manier van zoeken helpt het meest?
+You may be asked for a yes, but you do not run it yourself.	Misschien word je om een ja gevraagd, maar je voert hem niet zelf uit.
+You reward a chat model for long answers. What will you get?	Je beloont een chatmodel voor lange antwoorden. Wat krijg je?
+You see less well when something happens	Je ziet minder goed wanneer iets gebeurt
+You set the limit very wide. What happens?	Je zet de grens heel ruim. Wat gebeurt er?
+You stopped it.	Je hebt het gestopt.
+You try three ideas at once, and the score goes up by 5. Which idea was it? You cannot know.	Je probeert drie ideeën tegelijk, en de score stijgt met 5. Welk idee was het? Dat kun je niet weten.
+You want batches of 64 examples, because they give calm steps. But only 16 fit into the memory.	Je wilt batches van 64 voorbeelden, want die geven rustige stappen. Maar er passen er maar 16 in het geheugen.
+You want batches of {}. Only {} examples fit in the memory. How many passes are added up before one step?	Je wilt batches van {}. Er passen maar {} voorbeelden in het geheugen. Hoeveel rondgangen worden er opgeteld vóór één stap?
+You want the house exactly on the left. What helps most?	Je wilt het huis precies links. Wat helpt het meest?
+You want to guess tomorrow. Which column is not allowed?	Je wilt morgen raden. Welke kolom mag niet?
+You wrote dot and softmax before. values are plain numbers here.	dot en softmax heb je al geschreven. values zijn hier gewone getallen.
+Your first line	Je eerste regel
+Your machines are joined by a slow cable. How do you cut the model?	Je machines zijn verbonden met een trage kabel. Hoe verdeel je het model?
+Your new idea scores 1 point more, with one seed each. What now?	Je nieuwe idee scoort 1 punt meer, met elk één seed. Wat nu?
+Your own functions	Je eigen functies
+Your program is right for all 8 animals of your test. What does that tell you?	Je programma heeft alle 8 dieren van je test goed. Wat zegt dat?
+Your program reads the form, checks it and runs the tool. The model itself runs nothing.	Je programma leest het formulier, controleert het en voert de tool uit. Het model zelf voert niets uit.
+Your question gets a place on the same map. The pieces that lie nearest are found.	Je vraag krijgt een plek op dezelfde kaart. De stukken die het dichtstbij liggen, worden gevonden.
+a and b are texts. Store their average as a number in mean.	a en b zijn teksten. Bewaar hun gemiddelde als getal in mean.
+a and b hold two numbers. Make them trade places. It must work for any numbers.	a en b bevatten twee getallen. Laat ze van plaats wisselen. Het moet voor alle getallen werken.
+a form, nothing more	een formulier, meer niet
+a goal	een doelpunt
+a house, a tree and the sun	een huis, een boom en de zon
+a is a NumPy array with 1,000 numbers. What does a + 1 do?	a is een NumPy-array met 1.000 getallen. Wat doet a + 1?
+a line it cannot read	een regel die het niet kan lezen
+a little room is left to work in	er blijft wat ruimte over om in te werken
+a look after each step	een blik na elke stap
+a miss	een misser
+a name it does not know	een naam die het niet kent
+a position that is not there	een plek die er niet is
+a summer day	een zomerdag
+a winter night	een winternacht
+abs(x − number) is the distance. Remember the smallest one so far and its name.	abs(x − getal) is de afstand. Onthoud de kleinste tot nu toe en de naam die erbij hoort.
+adding up	aan het optellen
+after one lucky try	na één gelukstreffer
+after place 5: nothing	na plaats 5: niets
+after the second look	na de tweede blik
+all 64 at once	alle 64 tegelijk
+all fields are filled in	alle velden zijn ingevuld
+all talk in every layer	allemaal overleggen ze in elke laag
+almost the same place	bijna dezelfde plek
+an autumn evening	een herfstavond
+and so on, for ever	enzovoort, voor altijd
+append() puts one more value at the end. len() tells how many values there are.	append() zet er aan het eind nog een waarde bij. len() vertelt hoeveel waarden er zijn.
+best order	beste volgorde
+beyond chance	meer dan toeval
+bigger model	groter model
+bok	bok
+book	book
+boook	boook
+both yes	allebei ja
+bread	brood
+brought	opgehaald
+by chance: {}	door toeval: {}
+cake	taart
+cards of {} GB: {}	kaarten van {} GB: {}
+chance of right and wrong tries together	kans op goede en foute pogingen samen
+chance of the best move, seven runs each	kans op de beste zet, elk zeven runs
+checked first, then run	eerst gecontroleerd, dan uitgevoerd
+clean floor	schone vloer
+cleans, then rests	maakt schoon en rust dan
+cold	koude
+critic	criticus
+cups sold, day by day	verkochte bekers, dag voor dag
+data	data
+def gives a name to a piece of work. The lines below it say what to do. Nothing runs yet.	def geeft een stuk werk een naam. De regels eronder zeggen wat er moet gebeuren. Er draait nog niets.
+def, the name, the brackets, a colon. return gives the answer back.	def, de naam, de haakjes, een dubbele punt. return geeft het antwoord terug.
+delete your files	je bestanden verwijderen
+digits	cijfers
+dirt	vuil
+distance from what was expected	afstand tot wat werd verwacht
+do it	doen
+dropout	dropout
+each mark: ten times longer	elk streepje: tien keer langer
+each slice becomes one column	elk plakje wordt één kolom
+elif asks the next question when the first answer was no. else takes everything that is left. Only one way runs.	elif stelt de volgende vraag als het eerste antwoord nee was. else neemt alles wat overblijft. Er draait maar één weg.
+error: a field is empty	fout: een veld is leeg
+error: no such tool	fout: die tool bestaat niet
+even steps for the ear	gelijke stappen voor het oor
+every hour, for three days	elk uur, drie dagen lang
+everything	alles
+exact words	exacte woorden
+exactly one run fits	precies één run past
+expected {}	verwacht {}
+fallen off	eraf gevallen
+field missing	veld ontbreekt
+file of notes	notitiebestand
+first look	eerste blik
+first search alone	alleen de eerste zoekronde
+fit: {}	match: {}
+float() turns a text into a number. Add first, then divide.	float() maakt van een tekst een getal. Eerst optellen, dan delen.
+for people	voor mensen
+for takes the values of a list one after another. The lines moved to the right run once for each value.	for neemt de waarden van een lijst één voor één. De naar rechts verschoven regels draaien één keer voor elke waarde.
+for things	voor dingen
+four passes, then ÷ 4	vier rondgangen, dan ÷ 4
+friends in common	gemeenschappelijke vrienden
+fruit	fruit
+gold: the pages that really help	goud: de pagina’s die echt helpen
+good	goed
+hardly better than chance	nauwelijks beter dan toeval
+helper network	hulpnetwerk
+how far off	hoe ver ernaast
+i % 3 == 0 means: 3 goes into i with nothing left. Ask about both first.	i % 3 == 0 betekent: i is deelbaar door 3 zonder rest. Vraag eerst naar allebei.
+if asks a question. The lines moved to the right below it belong to it. They run only when the answer is yes.	if stelt een vraag. De regels eronder die naar rechts zijn verschoven, horen erbij. Ze draaien alleen als het antwoord ja is.
+if, elif and else. Every question ends with a colon.	if, elif en else. Elke vraag eindigt met een dubbele punt.
+in the code	in de code
+in the file of notes	in het notitiebestand
+in the log	in het logboek
+in the picture	in het beeld
+input() waited for an answer and there was none. Write the answers in the box under the program, one per line.	input() wachtte op een antwoord en dat was er niet. Schrijf de antwoorden in het vak onder het programma, één per regel.
+int() makes a whole number from a text, and float() a number with a decimal point. str() makes a text from a number.	int() maakt van een tekst een geheel getal, en float() een getal met cijfers achter de komma. str() maakt van een getal een tekst.
+it could be any of {} runs	het kan elk van {} runs zijn
+it dissolves	het lost op
+keep it	houden
+kinds that do not fit	soorten die niet bij elkaar passen
+known stars	bekende sterren
+last week	vorige week
+learn	leren
+leave it out	weglaten
+left behind	achtergebleven
+len() would count them. split() gives the words themselves.	len() zou ze tellen. split() geeft de woorden zelf.
+letters	letters
+limit: {} steps	grens: {} stappen
+long and short, up and down: the melody	lang en kort, hoog en laag: de melodie
+look	kijken
+looks	blikken
+low tones left, high tones right	lage tonen links, hoge tonen rechts
+lower(), then replace twice, then split().	lower(), dan twee keer replace, dan split().
+machines	machines
+machines: {}	machines: {}
+mask	masker
+math.sqrt takes the root. Use one small function for the dot product three times.	math.sqrt trekt de wortel. Gebruik drie keer één kleine functie voor het inproduct.
+max(0, value) cuts off everything below zero.	max(0, waarde) knipt alles onder nul weg.
+meaning	betekenis
+memory of one pass	geheugen van één rondgang
+met on this walk	tegengekomen op deze wandeling
+milk	melk
+more data	meer data
+more of this	hier meer van
+new chance ÷ old chance	nieuwe kans ÷ oude kans
+new picture	nieuw beeld
+no word is the same	geen woord is hetzelfde
+none: it was trained here from random numbers	geen: het is hier getraind vanaf willekeurige getallen
+not friendly	niet vriendelijk
+nothing changes	er verandert niets
+numbers in every step	getallen bij elke stap
+nuts	noten
+on the desk	op het bureau
+one batch	één batch
+one close look: {} ms, comparing two places: {} ms	één keer goed kijken: {} ms, twee plekken vergelijken: {} ms
+one guess for each slice	één gok per plakje
+one look	één blik
+one look at the end	één blik aan het eind
+one piece holds it all	één stuk bevat alles
+only the sky is new	alleen de lucht is nieuw
+other friends	andere vrienden
+own taste	eigen smaak
+page followed	pagina gevolgd
+page found	pagina gevonden
+person {}	persoon {}
+print always shows what stands in its brackets.	print toont altijd wat er tussen zijn haakjes staat.
+print needs brackets around what it shows.	print heeft haakjes nodig om wat het toont.
+print only shows a value on the screen. return hands it back, so the program can go on calculating with it.	print toont een waarde alleen op het scherm. return geeft haar terug, zodat het programma ermee verder kan rekenen.
+range stops just before the number in the brackets.	range stopt net voor het getal tussen de haakjes.
+range(1, 101) gives 1 to 100. Add each one to total.	range(1, 101) geeft 1 tot en met 100. Tel elk getal op bij total.
+range(4) gives 0, 1, 2, 3. Add them one after the other.	range(4) geeft 0, 1, 2, 3. Tel ze één voor één op.
+range(5) gives the numbers 0, 1, 2, 3, 4. It stops before 5. Use it when you want to count.	range(5) geeft de getallen 0, 1, 2, 3, 4. Het stopt vóór 5. Gebruik het als je wilt tellen.
+replace() swaps one piece for another. Step by step, a messy text becomes a clean list of words.	replace() vervangt een stukje door een ander. Stap voor stap wordt een rommelige tekst een nette lijst van woorden.
+rest	rest
+right in the end	aan het eind goed
+room for {}	ruimte voor {}
+round after round, a fifth more	ronde na ronde een vijfde erbij
+runs: {}	runs: {}
+said	gezegd
+same as last week	hetzelfde als vorige week
+same model, same data	zelfde model, zelfde data
+second look	tweede blik
+seconds holds a length of time. Store the full minutes in minutes and what is left over in rest.	seconds bevat een tijdsduur. Bewaar de hele minuten in minutes en wat overblijft in rest.
+send your mails to a stranger	je e-mails naar een vreemde sturen
+set(text.lower().split()) holds every word once. & gives what two sets share.	set(text.lower().split()) bevat elk woord één keer. & geeft wat twee verzamelingen delen.
+share right	deel goed
+sketch	schets
+sorted(v) gives a new list in order. len(v) // 2 is the middle position.	sorted(v) geeft een nieuwe lijst op volgorde. len(v) // 2 is de middelste plek.
+sounds	klanken
+split() cuts a text into a list of words. join() makes one text from a list, with a sign of your choice between.	split() knipt een tekst in een lijst van woorden. join() maakt één tekst van een lijst, met een teken naar keuze ertussen.
+step {} of {}	stap {} van {}
+steps of the job	stappen van de klus
+swapped	verwisseld
+t = {}. If t > {} it prints hot, elif t > {} it prints mild, else cold. What is printed?	t = {}. Als t > {} drukt het hot af, elif t > {} drukt het mild af, anders cold. Wat wordt er afgedrukt?
+t is 25. The code asks: if t > 25. Does the line moved to the right below it run?	t is 25. De code vraagt: if t > 25. Draait de naar rechts verschoven regel eronder?
+talking	overleg
+the answer	het antwoord
+the answer is cut	het antwoord is doorgeknipt
+the blank keeps them apart	het lege teken houdt ze uit elkaar
+the crowd	de massa
+the film	de film
+the first five	de eerste vijf
+the hidden film	de verborgen film
+the mean	het gemiddelde
+the meaning is the opposite	de betekenis is het tegenovergestelde
+the meaning is the same	de betekenis is hetzelfde
+the middle way	de middenweg
+the model writes	het model schrijft
+the new person	de nieuwe persoon
+the page that was found	de gevonden pagina
+the program	het programma
+the same map	dezelfde kaart
+the same spot, before and after	dezelfde plek, ervoor en erna
+the step	de stap
+the summary	de samenvatting
+the wave: {} swings in all	de golf: in totaal {} trillingen
+the weight is	het gewicht is
+the weight should be	het gewicht moet zijn
+the whole text	de hele tekst
+they agree: {}	ze zijn het eens: {}
+this list	deze lijst
+this tool exists	deze tool bestaat
+three moves, equal chances	drie zetten, gelijke kansen
+tips out its bin	kiepert zijn bak leeg
+today	vandaag
+tones about {} Hz apart can be told apart	tonen die ongeveer {} Hz verschillen, zijn uit elkaar te houden
+total = {}. What is total after this loop: {}	total = {}. Wat is total na deze lus: {}
+two looks	twee blikken
+up to {}	tot {}
+very good	heel goed
+w = w − rate × slope of w, and the same for b.	w = w − rate × helling van w, en hetzelfde voor b.
+waits	wacht
+what a hidden order can do	wat een verborgen opdracht kan doen
+what the push is worth	wat de duw waard is
+while asks its question before every round. As long as the answer is yes, it goes round once more.	while stelt zijn vraag vóór elke ronde. Zolang het antwoord ja is, volgt er nog een ronde.
+while thick < 1000. Double thick and add 1 to folds in every round.	while thick < 1000. Verdubbel in elke ronde thick en tel 1 op bij folds.
+with a critic	met criticus
+with checks	met controles
+with noise	met ruis
+without a critic	zonder criticus
+without any	zonder
+without checks	zonder controles
+without {}	zonder {}
+work	werk
+write clearer rules	schrijf duidelijkere regels
+write in your name	uit jouw naam schrijven
+wrong name	verkeerde naam
+x = {}. What is x after this loop: {}	x = {}. Wat is x na deze lus: {}
+x starts at 1. The loop runs while x > 0 and adds 1 to x each time. When does it end?	x begint bij 1. De lus draait zolang x > 0 en telt elke keer 1 bij x op. Wanneer eindigt hij?
+x stays 1. The loop never ends.	x blijft 1. De lus eindigt nooit.
+yesterday	gisteren
+your picture	jouw beeld
+zip(said, truth) walks through both lists together. Count the hits and divide.	zip(said, truth) loopt samen door beide lijsten. Tel de treffers en deel.
+{} GB, with room to work {} GB	{} GB, met werkruimte {} GB
+{} What does this show: {}	{} Wat toont dit: {}
+{} What is f(f({}))?	{} Wat is f(f({}))?
+{} What is in x at the end?	{} Wat zit er aan het eind in x?
+{} What is {}?	{} Wat is {}?
+{} billion numbers change from 32 bits to 16 bits. How many gigabytes are saved?	{} miljard getallen gaan van 32 bits naar 16 bits. Hoeveel gigabyte wordt er bespaard?
+{} characters	{} tekens
+{} columns × 80 bands = {} numbers a second	{} kolommen × 80 banden = {} getallen per seconde
+{} false alarms	{} valse alarmen
+{} frames, {} numbers	{} frames, {} getallen
+{} gives {}, but it should give {}.	{} geeft {}, maar zou {} moeten geven.
+{} goes in, {} comes out	{} gaat erin, {} komt eruit
+{} ms each	elk {} ms
+{} ms long, about {} waves a second	{} ms lang, ongeveer {} golven per seconde
+{} of 4 moves are raised. Mean size of a push: {}	{} van 4 zetten gaan omhoog. Gemiddelde grootte van een duw: {}
+{} of 4 useful pages kept, {} without the second look	{} van 4 nuttige pagina’s behouden, {} zonder de tweede blik
+{} of 50 steps, every spot may change	{} van 50 stappen, elke plek mag veranderen
+{} of 50 steps, {} of your picture stays	{} van 50 stappen, {} van je beeld blijft
+{} of the picture agrees with the sketch	{} van het beeld klopt met de schets
+{} of the words found are the answer	{} van de gevonden woorden zijn het antwoord
+{} of {} details are left	{} van {} details zijn over
+{} of {} details can still be found	{} van {} details zijn nog te vinden
+{} of {} faults found	{} van {} storingen gevonden
+{} of {} right. No limit does better.	{} van {} goed. Geen grens doet het beter.
+{} of {} right: +{} for right, −{} for wrong	{} van {} goed: +{} voor goed, −{} voor fout
+{} of {} right: nothing to learn	{} van {} goed: niets te leren
+{} of {} rows kept, mean {}	{} van {} rijen over, gemiddelde {}
+{} of {} signs are different	{} van {} tekens zijn anders
+{} own taste, {} the crowd	{} eigen smaak, {} de massa
+{} pages are found but not followed: work on the answers first	{} pagina’s worden gevonden maar niet gevolgd: werk eerst aan de antwoorden
+{} pages are not found: work on the search first	{} pagina’s worden niet gevonden: werk eerst aan het zoeken
+{} pages brought at once	{} pagina’s tegelijk opgehaald
+{} pieces, {} words to store	{} stukken, {} woorden om op te slaan
+{} rounds	{} rondes
+{} rows left, the guess is off by {} cups	{} rijen over, de gok zit er {} bekers naast
+{} shared	{} gedeeld
+{} shots	{} schoten
+{} spreads	{} spreidingen
+{} stands {} times in a text of {} words	{} staat {} keer in een tekst van {} woorden
+{} steps, {} of the way off at the end	{} stappen, aan het eind {} van de weg af
+{} steps: all right in {} of 100 jobs, with checks in {}	{} stappen: alles goed bij {} van de 100 klussen, met controles bij {}
+{} swapped, {} missing, {} added: word error rate {}	{} verwisseld, {} ontbrekend, {} toegevoegd: woordfoutratio {}
+{} times as fast	{} keer zo snel
+{} times as fast. Talking takes {} of each step	{} keer zo snel. Overleg kost {} van elke stap
+{} times faster	{} keer sneller
+{} times the old chance, and it counts in full	{} keer de oude kans, en het telt helemaal mee
+{} times the old chance, but it counts as {}	{} keer de oude kans, maar het telt als {}
+{} words were said. {} were swapped, {} are missing, {} were added. What is the word error rate in %?	Er zijn {} woorden gezegd. Verwisseld: {}, ontbrekend: {}, toegevoegd: {}. Wat is de woordfoutratio in %?
+{} × {} × {} = {} runs to try	{} × {} × {} = {} runs om te proberen
+“{}”: with no blank between them, two l became one	“{}”: zonder leeg teken ertussen werden twee l’en er één

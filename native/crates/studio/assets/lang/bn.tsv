@@ -18497,3 +18497,1475 @@ your machine and its electricity	আপনার মেশিন ও তার �
 “{}”: {} after its own prompt, {} after the other	“{}”: নিজের প্রম্পটের পরে {}, অন্যটির পরে {}
 “{}”: {}%, place {}	“{}”: {}%, অবস্থান {}
 … and {} more	… এবং আরও {}টি
+"#" * 3 gives ###.	"#" * 3 দেয় ###।
+(Swapped + missing + added) ÷ words said.	(বদলে যাওয়া + বাদ পড়া + বাড়তি) ÷ বলা শব্দ।
+(x − smallest) ÷ (largest − smallest) for every x.	প্রতিটি x-এর জন্য (x − সবচেয়ে ছোট) ÷ (সবচেয়ে বড় − সবচেয়ে ছোট)।
++ joins a text only with a text. Turn the number into text with str(), or put a comma inside print.	+ টেক্সটকে শুধু টেক্সটের সঙ্গে জোড়ে। str() দিয়ে সংখ্যাকে টেক্সট বানান, অথবা print-এর ভেতরে কমা দিন।
+// divides and drops the rest. % gives only the rest.	// ভাগ করে আর ভাগশেষ ফেলে দেয়। % শুধু ভাগশেষ দেয়।
+1,000 ÷ step gives the columns in a second. Times the bands.	1,000 ÷ দূরত্ব দেয় এক সেকেন্ডের কলাম। তার সঙ্গে ব্যান্ড গুণ করুন।
+10 words were said. One was swapped and one is missing. What is the word error rate?	10টি শব্দ বলা হয়েছে। একটি বদলে গেছে আর একটি বাদ পড়েছে। শব্দ ভুলের হার কত?
+2 (keys and values) × layers × width × tokens × bytes.	2 (কী ও ভ্যালু) × লেয়ার × প্রস্থ × টোকেন × বাইট।
+2 is at position 2, the last one.	2 আছে অবস্থান 2-তে, যা শেষটি।
+25 is not bigger than 25. For that you write >=, bigger or equal.	25 তো 25-এর চেয়ে বড় নয়। তার জন্য >= লিখতে হয়, অর্থাৎ বড় বা সমান।
+32 passes	32টি পাস
+4 passes	4টি পাস
+5 is at position 0, because counting starts at 0.	5 আছে অবস্থান 0-তে, কারণ গোনা শুরু হয় 0 থেকে।
+600 days of a bakery: weekday, warmth, offer, the sales of yesterday and of a week ago, and the kilos sold. Train a network to predict a number	একটি বেকারির 600 দিন: সপ্তাহের দিন, গরম কতটা, ছাড়, গতকালের ও এক সপ্তাহ আগের বিক্রি, আর কত কেজি বিক্রি হলো। একটি নেটওয়ার্ককে সংখ্যা অনুমান করতে শেখান
+7 billion weights	7 বিলিয়ন ওয়েট
+70% yes from each	প্রত্যেকের 70% হ্যাঁ
+8 examples fit. You want a batch of 32. How many passes come before one step?	8টি উদাহরণ ধরে। আপনি 32-এর ব্যাচ চান। এক ধাপের আগে কতটি পাস লাগে?
+8 passes	8টি পাস
+A big batch on a small machine	ছোট যন্ত্রে বড় ব্যাচ
+A bracket was opened and never closed. Count the opening and closing brackets.	একটি বন্ধনী খোলা হয়েছে, কিন্তু বন্ধ করা হয়নি। খোলা ও বন্ধ করার বন্ধনীগুলো গুনুন।
+A check after each step	প্রতিটি ধাপের পর যাচাই
+A check that the program itself makes was not true.	প্রোগ্রামের নিজের করা একটি যাচাই সত্য হয়নি।
+A checksum works like a fingerprint. It reads the whole file and makes one short code out of it.	চেকসাম আঙুলের ছাপের মতো কাজ করে। এটি পুরো ফাইল পড়ে আর তা থেকে একটি ছোট কোড বানায়।
+A cleaning robot gets a point for every bit of dirt it picks up. That sounds fair.	একটি পরিষ্কারের রোবট প্রতি টুকরো ময়লা তুললে এক পয়েন্ট পায়। শুনতে ন্যায্য লাগে।
+A cleverer way looks twice for each step: here, and where the step would end. It goes the middle way.	আরও চতুর একটি উপায় প্রতি ধাপে দুবার দেখে: এখানে, আর ধাপটি যেখানে শেষ হবে সেখানে। তারপর সে মাঝের পথ ধরে।
+A column holds {}. You keep the values above {}. What is their mean?	একটি কলামে আছে {}। আপনি {}-এর ওপরের মানগুলো রাখেন। সেগুলোর গড় কত?
+A computer's chance is a fixed list of numbers. The seed says where it begins. Same seed, same list.	কম্পিউটারের দৈব হলো সংখ্যার একটি নির্দিষ্ট তালিকা। সিড বলে তা কোথা থেকে শুরু হবে। একই সিড, একই তালিকা।
+A detail was left out of the summary, and the page is gone. What can the agent do?	একটি খুঁটিনাটি সারাংশে বাদ পড়েছে, আর পাতাটিও নেই। এজেন্ট কী করতে পারে?
+A dictionary keeps each value under a name instead of a position. This name is called the key.	ডিকশনারি প্রতিটি মানকে অবস্থানের বদলে একটি নামের নিচে রাখে। এই নামকে বলে চাবি।
+A faster model	আরও দ্রুত মডেল
+A few tries may have been luck	অল্প কয়েকটি চেষ্টা ভাগ্যও হতে পারে
+A film came out today and nobody has clicked it. How can it still be suggested?	একটি চলচ্চিত্র আজ বেরিয়েছে, আর কেউ তাতে ক্লিক করেনি। তবু কীভাবে তা প্রস্তাব করা যায়?
+A film has {} frames in each second and lasts {} seconds. How many pictures must be painted?	একটি চলচ্চিত্রে প্রতি সেকেন্ডে {}টি ফ্রেম আছে এবং তা {} সেকেন্ড চলে। কতগুলো ছবি আঁকতে হবে?
+A film is many pictures in a second, called frames. Painted one by one, each would be a little different, and the film would flicker.	চলচ্চিত্র হলো এক সেকেন্ডে অনেক ছবি, যাদের বলে ফ্রেম। একটি একটি করে আঁকলে প্রতিটি একটু আলাদা হতো, আর চলচ্চিত্রটি কাঁপত।
+A filter keeps 4 of 10 rows. You want the mean of the kept rows. What do you divide their sum by?	একটি ছাঁকনি 10টির মধ্যে 4টি সারি রাখে। আপনি রাখা সারিগুলোর গড় চান। তাদের যোগফলকে কী দিয়ে ভাগ করবেন?
+A full painting takes {} steps. You start from your own picture with a strength of {}%. How many steps are run?	পুরো ছবি আঁকতে {}টি ধাপ লাগে। আপনি নিজের ছবি থেকে {}% তীব্রতায় শুরু করেন। কতগুলো ধাপ চলে?
+A function shows its result with print, but has no return. Can the next line calculate with the result?	একটি ফাংশন print দিয়ে তার ফল দেখায়, কিন্তু তাতে return নেই। পরের লাইন কি সেই ফল দিয়ে হিসাব করতে পারে?
+A good agent also writes notes into a file. The desk stays free, and it looks a note up when it needs it.	ভালো এজেন্ট ফাইলে নোটও লেখে। ডেস্ক ফাঁকা থাকে, আর দরকার হলে সে নোট দেখে নেয়।
+A graph only says who is joined to whom. Draw it this way or that way, it is the same graph. But a model wants numbers.	গ্রাফ শুধু বলে কে কার সঙ্গে যুক্ত। এভাবে আঁকুন বা ওভাবে, গ্রাফ একই। কিন্তু মডেল চায় সংখ্যা।
+A helper that never gives up can cost a lot of money. Yours stops after ten steps.	যে সহায়ক কখনো হাল ছাড়ে না, তার অনেক খরচ হতে পারে। আপনারটি দশ ধাপ পর থামে।
+A helper with tools	টুলসহ একটি সহায়ক
+A higher guidance	আরও বেশি গাইডেন্স
+A hundred additions in three lines. Look at Step by step to see the loop turn.	তিন লাইনে একশোটি যোগ। লুপটি ঘুরতে দেখতে “ধাপে ধাপে” দেখুন।
+A library is ready code that others wrote. NumPy is the library for arrays: many numbers of the same kind.	লাইব্রেরি হলো অন্যদের লেখা তৈরি কোড। NumPy হলো অ্যারের লাইব্রেরি: একই ধরনের অনেক সংখ্যা।
+A limit decides when to call. If it is low, you get many false alarms. If it is high, you miss real faults.	কখন ডাকতে হবে তা ঠিক করে একটি সীমা। কম হলে অনেক মিথ্যা সতর্কতা আসে। বেশি হলে আসল ত্রুটি বাদ পড়ে।
+A line with if, for, while, def or else ends with a colon.	if, for, while, def বা else থাকা লাইন কোলনে শেষ হয়।
+A list keeps many values in a row, under one name. It stands in square brackets, with commas between the values.	তালিকা একটি নামে এক সারিতে অনেক মান রাখে। এটি বর্গাকার বন্ধনীতে থাকে, মানগুলোর মাঝে থাকে কমা।
+A list of three texts	তিনটি টেক্সটের একটি তালিকা
+A list of {} words	{}টি শব্দের তালিকা
+A long text is read once, that is quick.	লম্বা টেক্সট একবারই পড়া হয়, তা দ্রুত।
+A longer mean would be wrong	আরও লম্বা গড় ভুল হতো
+A longer plan	আরও লম্বা পরিকল্পনা
+A loop needs a row of values, for example a list or range(5).	লুপের জন্য এক সারি মান দরকার, যেমন একটি তালিকা বা range(5)।
+A loud robot is still a robot.	জোরে কথা বলা রোবটও রোবটই।
+A map of the goal	গোলের একটি মানচিত্র
+A mask marks the part that may change. Everything outside is taken from your own picture.	মাস্ক সেই অংশটি চিহ্নিত করে যা বদলাতে পারে। বাইরের সবকিছু আপনার নিজের ছবি থেকে নেওয়া হয়।
+A million things in a moment	এক মুহূর্তে দশ লাখ জিনিস
+A model can only write text. Your program must do the work. Write call(name, inputs): find the function in tools and give back what it returns for the list inputs. If there is no such tool, give back the text no such tool.	মডেল শুধু টেক্সট লিখতে পারে। কাজটি আপনার প্রোগ্রামকেই করতে হয়। call(name, inputs) লিখুন: tools-এ ফাংশনটি খুঁজুন আর inputs তালিকার জন্য সে যা দেয় তা ফেরত দিন। এমন টুল না থাকলে no such tool টেক্সটটি ফেরত দিন।
+A model can turn a few seconds of speech into a place on a map. The same person lands close by every time.	মডেল কয়েক সেকেন্ডের কথাকে মানচিত্রে একটি জায়গায় বদলে দিতে পারে। একই মানুষ প্রতিবার কাছাকাছি এসে পড়ে।
+A model cannot press a button. It writes a small form: the name of the tool, and what goes into its fields.	মডেল বোতাম চাপতে পারে না। সে একটি ছোট ফর্ম লেখে: টুলের নাম, আর তার ঘরগুলোতে কী যাবে।
+A molecule is a graph. The atoms are the dots, the bonds are the lines. This one is alcohol.	অণু একটি গ্রাফ। পরমাণুগুলো বিন্দু, বন্ধনগুলো রেখা। এটি অ্যালকোহল।
+A move brings {} points. The critic expected {}. How strongly, and in which direction, is the move pushed?	একটি চাল {} পয়েন্ট আনে। ক্রিটিক আশা করেছিল {}। চালটিকে কত জোরে, আর কোন দিকে ঠেলা হয়?
+A move has a chance of {}%. It may grow by {}% of itself in one round. Up to which chance, in %, does pushing still count?	একটি চালের সম্ভাবনা {}%। এক রাউন্ডে তা নিজের {}% বাড়তে পারে। কোন সম্ভাবনা পর্যন্ত, %-এ, ঠেলা গোনা হয়?
+A name for a value	একটি মানের নাম
+A name holds one value. The old one is gone.	একটি নামে একটিই মান থাকে। পুরোনোটি আর নেই।
+A new person arrives. Their row in the table is empty, so there is nothing to learn from yet.	একজন নতুন মানুষ এসেছে। টেবিলে তার সারি খালি, তাই এখনো শেখার কিছু নেই।
+A new slice starts every {} thousandths of a second, and each has {} bands. How many numbers is that in a second?	সেকেন্ডের হাজার ভাগের {} ভাগ পরপর নতুন ফালি শুরু হয়, আর প্রতিটিতে {}টি ব্যান্ড আছে। এক সেকেন্ডে তা কতগুলো সংখ্যা?
+A number and a text do not fit together. Python stops.	সংখ্যা আর টেক্সট একে অন্যের সঙ্গে মেলে না। Python থেমে যায়।
+A page can hide an order, and a model can fall for it. Plan for the day when that happens.	কোনো পৃষ্ঠায় একটি আদেশ লুকানো থাকতে পারে, আর মডেল তাতে ফেঁসে যেতে পারে। যেদিন তা ঘটবে, সেদিনের জন্য তৈরি থাকুন।
+A person has made {} clicks. The crowd weighs as much as {} clicks. What is the share of the person's own taste, from 0 to 1?	একজন মানুষ {}টি ক্লিক করেছে। ভিড়ের ওজন {}টি ক্লিকের সমান। মানুষটির নিজের পছন্দের অংশ কত, 0 থেকে 1?
+A person has the numbers {} and {}. A film has {} and {}. How many stars does the model expect?	একজন মানুষের সংখ্যা {} ও {}। একটি চলচ্চিত্রের {} ও {}। মডেল কতটি তারা আশা করে?
+A picture is {} × {} pixels. Its code is 8 times smaller on each side and has 4 layers. How many numbers are in the code?	একটি ছবি {} × {} পিক্সেলের। তার কোড প্রতিটি পাশে 8 গুণ ছোট এবং তাতে 4টি লেয়ার আছে। কোডে কতগুলো সংখ্যা আছে?
+A picture of 512 × 512 pixels holds 786,432 numbers. To clean all of them at every step is slow.	512 × 512 পিক্সেলের একটি ছবিতে 786,432টি সংখ্যা থাকে। প্রতিটি ধাপে সবগুলো পরিষ্কার করা ধীর।
+A place for every dot	প্রতিটি বিন্দুর জন্য একটি জায়গা
+A place in a list or a text is a whole number.	তালিকা বা টেক্সটের অবস্থান একটি পূর্ণসংখ্যা।
+A player can shoot to the left, the middle or the right. At first all three are equally likely.	একজন খেলোয়াড় বাঁয়ে, মাঝে বা ডানে শট নিতে পারে। শুরুতে তিনটির সম্ভাবনা সমান।
+A sampler takes {} steps. Looks in each step: {}. One look takes {} seconds. How many seconds is that?	একটি স্যাম্পলার {}টি ধাপ নেয়। প্রতি ধাপে দেখা: {}। একবার দেখতে {} সেকেন্ড লাগে। মোট কত সেকেন্ড?
+A search for exact words finds X-204 at once. But it misses a page that says it in other words.	হুবহু শব্দ খুঁজলে X-204 সঙ্গে সঙ্গে পাওয়া যায়। কিন্তু যে পৃষ্ঠা একই কথা অন্য শব্দে বলে, তা বাদ পড়ে।
+A second model reads the question together with each page. That is slow, but it judges much better.	দ্বিতীয় একটি মডেল প্রশ্নটিকে প্রতিটি পৃষ্ঠার সঙ্গে মিলিয়ে পড়ে। তা ধীর, কিন্তু অনেক ভালো বিচার করে।
+A sensor measures a machine every hour. Nobody can tell you in advance what a fault will look like.	একটি সেন্সর প্রতি ঘণ্টায় একটি যন্ত্র মাপে। ত্রুটি দেখতে কেমন হবে তা কেউ আগে থেকে বলতে পারে না।
+A sensor shows {}. Expected was {}, and the usual spread is {}. How many spreads is it away?	একটি সেন্সর দেখায় {}। প্রত্যাশিত ছিল {}, আর স্বাভাবিক বিস্তার {}। এটি কত বিস্তার দূরে?
+A sheet of paper is 1 thick. Each fold doubles that. Count in folds how many it takes to reach 1000 or more.	এক পাতা কাগজের পুরুত্ব 1। প্রতিটি ভাঁজ তা দ্বিগুণ করে। 1000 বা তার বেশি হতে কত ভাঁজ লাগে তা folds-এ গুনুন।
+A shop has a million things. If a big network looks at each of them for you, you wait for many minutes.	একটি দোকানে দশ লাখ জিনিস আছে। বড় একটি নেটওয়ার্ক আপনার জন্য প্রতিটি দেখলে আপনাকে অনেক মিনিট অপেক্ষা করতে হয়।
+A shop sold {} cups in one week. What is the trend in the middle of this week?	একটি দোকান এক সপ্তাহে {} কাপ বিক্রি করেছে। এই সপ্তাহের মাঝখানে প্রবণতা কত?
+A simple clue is friends in common. Two people who share three friends may well meet one day.	একটি সহজ সূত্র হলো একই বন্ধু থাকা। যে দুজনের তিনজন বন্ধু একই, তাদের একদিন দেখা হতেই পারে।
+A sketch with the house on the left	বাঁ দিকে বাড়িসহ একটি রেখাচিত্র
+A small program	একটি ছোট প্রোগ্রাম
+A small program compares each result with the right one. Nobody has to read the tries.	একটি ছোট প্রোগ্রাম প্রতিটি ফলকে সঠিক ফলের সঙ্গে মেলায়। কাউকে চেষ্টাগুলো পড়তে হয় না।
+A small search engine	ছোট একটি সার্চ ইঞ্জিন
+A staircase	একটি সিঁড়ি
+A summary makes room. But it is shorter, so details get lost.	সারাংশ জায়গা করে দেয়। কিন্তু তা ছোট, তাই খুঁটিনাটি হারিয়ে যায়।
+A table can be a list in which every row is a dictionary. The keys are the names of the columns.	টেবিল এমন একটি তালিকা হতে পারে যার প্রতিটি সারি একটি ডিকশনারি। চাবিগুলো হলো কলামের নাম।
+A text began with a quote and has no closing quote.	একটি টেক্সট উদ্ধৃতি চিহ্ন দিয়ে শুরু হয়েছে, কিন্তু শেষের উদ্ধৃতি চিহ্ন নেই।
+A text has {} words. Pieces are {} words long and share {} words with the next one. How many pieces are there?	একটি টেক্সটে {}টি শব্দ আছে। প্রতিটি টুকরো {} শব্দ লম্বা আর পরেরটির সঙ্গে {}টি শব্দ ভাগ করে। কতগুলো টুকরো আছে?
+A variable is a name for a value. The line x = 3 puts the 3 into a box called x.	ভেরিয়েবল হলো একটি মানের নাম। x = 3 লাইনটি 3-কে x নামের একটি বাক্সে রাখে।
+A voice makes {} waves a second. How many waves are in a sound of {} seconds?	একটি কণ্ঠ সেকেন্ডে {}টি তরঙ্গ তৈরি করে। {} সেকেন্ডের ধ্বনিতে কতগুলো তরঙ্গ আছে?
+A voice says every word right, but it sounds like a robot. What is missing?	একটি কণ্ঠ প্রতিটি শব্দ ঠিক বলে, কিন্তু রোবটের মতো শোনায়। কী নেই?
+Above, below or zero	ওপরে, নিচে বা শূন্য
+Add 1 ÷ (60 + place) for both lists. High in both beats first in only one.	দুটি তালিকার জন্যই 1 ÷ (60 + স্থান) যোগ করুন। দুটিতে ওপরে থাকা শুধু একটিতে প্রথম হওয়ার চেয়ে ভালো।
+Add a third change	তৃতীয় একটি বদল যোগ করা
+Add machines. Then make the talking cheaper.	যন্ত্র যোগ করুন। তারপর কথাবার্তা সস্তা করুন।
+Add the numbers from 1 to 100	1 থেকে 100 পর্যন্ত সংখ্যা যোগ করুন
+Add the seven days and divide by 7.	সাত দিন যোগ করে 7 দিয়ে ভাগ করুন।
+Add them up and divide by how many there are.	যোগ করে কয়টি আছে তা দিয়ে ভাগ করুন।
+Add up the hits and divide by the best possible order. One number is left, and 1 is perfect. It is called NDCG.	মিলগুলোর মূল্য যোগ করে সম্ভাব্য সেরা ক্রমের মূল্য দিয়ে ভাগ করুন। একটি সংখ্যা থাকে, আর 1 হলো নিখুঁত। একে বলে NDCG।
+Add {}	{} যোগ করুন
+After 1,000 steps of {}: {} instead of {}	{1}-এর 1,000 ধাপের পর: {3}-এর বদলে {2}
+After many shots a good habit has grown. The player never wrote down what each corner is worth.	অনেক শটের পর একটি ভালো অভ্যাস গড়ে ওঠে। কোন কোণের মূল্য কত, খেলোয়াড় তা কখনো লেখেনি।
+After one round	এক পাকের পর
+After one round x is 2, and 2 is still bigger than 0.	এক পাকের পর x হলো 2, আর 2 এখনো 0-এর চেয়ে বড়।
+After {} minutes: {} points, {} of {} spots clean	{1} মিনিট পর: {2} পয়েন্ট, {4}টির মধ্যে {3}টি জায়গা পরিষ্কার
+After {} of {} rounds, total is {}	{2} পাকের মধ্যে {1}টির পর total হলো {3}
+After {} shots and {} goals: the right corner has {}	{}টি শট ও {}টি গোলের পর: ডান কোণের আছে {}
+After {} slices: “{}”	{}টি ফালির পর: “{}”
+Agents and your documents	এজেন্ট ও আপনার নথি
+All eight tries are right. What does the model learn from them?	আটটি চেষ্টাই সঠিক। মডেল সেগুলো থেকে কী শেখে?
+All numbers at once	সব সংখ্যা একবারে
+All steps × the strength.	সব ধাপ × তীব্রতা।
+All the words are already there.	সব শব্দ আগে থেকেই আছে।
+Almost nothing	প্রায় কিছুই না
+Always compare with a very simple guess: the same as last week. A model must beat that to be worth its work.	সব সময় খুব সরল একটি অনুমানের সঙ্গে তুলনা করুন: গত সপ্তাহের মতোই। মডেলকে কাজের হতে হলে এর চেয়ে ভালো হতে হবে।
+Amount of luck	ভাগ্যের পরিমাণ
+An agent makes few mistakes, but long jobs still fail. What helps most?	একটি এজেন্ট কম ভুল করে, তবু লম্বা কাজ ব্যর্থ হয়। কিসে সবচেয়ে বেশি কাজ হয়?
+An agent sees only what lies on its desk: the text it gets with each step. When the desk is full, old pages fall off.	এজেন্ট শুধু তার ডেস্কে যা আছে তা দেখে: প্রতিটি ধাপে পাওয়া টেক্সট। ডেস্ক ভরে গেলে পুরোনো পাতা পড়ে যায়।
+An agent sorts your photos into albums. Which right should it not get?	একটি এজেন্ট আপনার ছবি অ্যালবামে সাজায়। কোন অধিকারটি তার পাওয়া উচিত নয়?
+An agent without a limit can run forever. Write agent(goal): begin with x = 0 and put step(x) into x again and again until x is at least goal, but at most 10 times. Give back x and how many steps it took.	সীমা ছাড়া এজেন্ট চিরকাল চলতে পারে। agent(goal) লিখুন: x = 0 দিয়ে শুরু করুন আর step(x) বারবার x-এ রাখুন, যতক্ষণ না x অন্তত goal হয়, তবে সর্বোচ্চ 10 বার। x আর কত ধাপ লাগল তা ফেরত দিন।
+An array knows its shape, here 2 rows and 3 columns. The work runs in fast machine code, much quicker than a Python loop.	অ্যারে নিজের আকৃতি জানে, এখানে 2টি সারি ও 3টি কলাম। কাজটি চলে দ্রুত মেশিন কোডে, Python-এর লুপের চেয়ে অনেক তাড়াতাড়ি।
+An error	একটি ত্রুটি
+Ana and Ben	Ana ও Ben
+Ana and Ben share 3 of 4 friends. Ana and Cem share 3 of 30. Which two are more likely to meet?	Ana ও Ben-এর 4 জনের মধ্যে 3 জন বন্ধু একই। Ana ও Cem-এর 30 জনের মধ্যে 3 জন। কোন দুজনের দেখা হওয়ার সম্ভাবনা বেশি?
+Ana and Cem	Ana ও Cem
+Another code, so other data: row {}	অন্য কোড, তাই অন্য ডেটা: সারি {}
+Answer from your own pages	নিজের পৃষ্ঠা থেকে উত্তর দিন
+Ask before every round. Stop as soon as the answer is False.	প্রতিটি পাকের আগে জিজ্ঞেস করুন। উত্তর False হলেই থামুন।
+Ask first whether name is in tools. tools[name](*inputs) hands over the list one by one.	আগে জিজ্ঞেস করুন name কি tools-এ আছে। tools[name](*inputs) তালিকাটি একটি একটি করে দেয়।
+Ask from the top. The first question with the answer True wins; else takes the rest.	ওপর থেকে জিজ্ঞেস করুন। প্রথম যে প্রশ্নের উত্তর True সেটি জেতে; else বাকিটা নেয়।
+Ask it about a day	একটি দিন নিয়ে জিজ্ঞেস করুন
+Ask me before it acts	কাজ করার আগে আমাকে জিজ্ঞেস করা
+At every step	প্রতিটি ধাপে
+At first each atom only knows itself. In each round it hears from its neighbours, so news travels one bond further.	শুরুতে প্রতিটি পরমাণু শুধু নিজেকে চেনে। প্রতি রাউন্ডে সে প্রতিবেশীদের কথা শোনে, তাই খবর এক বন্ধন এগোয়।
+At last all of this becomes a wave, and the loudspeaker can play it.	শেষে এই সব একটি তরঙ্গ হয়ে যায়, আর স্পিকার তা বাজাতে পারে।
+At random from the whole year	সারা বছর থেকে এলোমেলোভাবে
+At the end all atoms are added up to one short list. From this list the model guesses: does it dissolve in water?	শেষে সব পরমাণু যোগ হয়ে একটি ছোট তালিকা হয়। এই তালিকা থেকে মডেল অনুমান করে: এটি কি পানিতে গলে যায়?
+At the start	শুরুতে
+At the start there is only noise.	শুরুতে শুধু নয়েজ থাকে।
+Atoms are dots too	পরমাণুও বিন্দু
+Attention by hand	হাতে-কলমে অ্যাটেনশন
+Average for each city	প্রতিটি শহরের গড়
+Beat yesterday	গতকালকে হারান
+Before the first step	প্রথম ধাপের আগে
+Bend	বাঁক
+Bend the road, then change the number of steps.	রাস্তাটি বাঁকান, তারপর ধাপের সংখ্যা বদলান।
+Better answers	আরও ভালো উত্তর
+Better search, better pieces	আরও ভালো খোঁজা, আরও ভালো টুকরো
+Better than expected	প্রত্যাশার চেয়ে ভালো
+Better than expected: do it more. Worse: do it less. The learning gets much calmer.	প্রত্যাশার চেয়ে ভালো: এটি বেশি করুন। খারাপ: কম করুন। শেখা অনেক শান্ত হয়।
+Between texts, + joins. Between numbers, + adds. A text and a number do not fit together.	টেক্সটের মাঝে + জুড়ে দেয়। সংখ্যার মাঝে + যোগ করে। টেক্সট আর সংখ্যা একে অন্যের সঙ্গে মেলে না।
+Between two texts, + joins them. So "3" + "4" becomes the text "34".	দুটি টেক্সটের মাঝে + তাদের জুড়ে দেয়। তাই "3" + "4" হয়ে যায় টেক্সট "34"।
+Big changes need more memory	বড় বদলে বেশি মেমরি লাগে
+Big pieces cannot be stored	বড় টুকরো সংরক্ষণ করা যায় না
+Billions of numbers × bits ÷ 8 = gigabytes.	বিলিয়ন সংখ্যা × বিট ÷ 8 = গিগাবাইট।
+Billions of parameters	বিলিয়ন প্যারামিটার
+Billions of parameters × bits ÷ 8 = gigabytes.	বিলিয়ন প্যারামিটার × বিট ÷ 8 = গিগাবাইট।
+Billions of parameters × bytes for each = gigabytes.	বিলিয়ন প্যারামিটার × প্রতিটির বাইট = গিগাবাইট।
+Both 5 and 7	5 আর 7 দুটোই
+Both lists have one hit in the first five. Which list is better?	দুটি তালিকারই প্রথম পাঁচটিতে একটি মিল আছে। কোন তালিকাটি ভালো?
+Both say yes	দুজনেই হ্যাঁ বলে
+Both the same, it is 3 each time	দুটিই সমান, প্রতিবারই 3
+Both yes by chance, plus both no by chance.	দৈবে দুটিই হ্যাঁ, তার সঙ্গে দৈবে দুটিই না।
+Bread sales (table with numbers to predict)	রুটি বিক্রি (অনুমান করার সংখ্যাসহ টেবিল)
+Bright cells show which earlier words the model uses for each word. If the page says there is no attention, your model works in another way: open the small demo model to see it.	উজ্জ্বল ঘরগুলো দেখায় প্রতিটি শব্দের জন্য মডেল আগের কোন শব্দগুলো কাজে লাগায়। পৃষ্ঠায় অ্যাটেনশন নেই লেখা থাকলে আপনার মডেল অন্যভাবে কাজ করে: দেখতে ছোট ডেমো মডেলটি খুলুন।
+Bring mine back	আমারটি ফিরিয়ে আনুন
+Bring more pages, and make the answers more faithful. Where is the weak spot?	আরও পৃষ্ঠা আনুন, আর উত্তরগুলো আরও বিশ্বস্ত করুন। দুর্বল জায়গাটি কোথায়?
+Bring numbers to the same size	সংখ্যাগুলো একই মাপে আনুন
+Build a helper that uses tools	টুল ব্যবহার করে এমন সহায়ক বানান
+Build a small search in three programs, then let a model answer from the page it finds.	তিনটি প্রোগ্রামে ছোট একটি সার্চ বানান, তারপর মডেলকে তার খুঁজে পাওয়া পৃষ্ঠা থেকে উত্তর দিতে দিন।
+Build the dict count: each word is a key, and its value is how often the word comes.	count ডিকশনারিটি বানান: প্রতিটি শব্দ একটি চাবি, আর তার মান হলো শব্দটি কতবার আসে।
+Build the list long with only those words that have more than four letters.	long তালিকাটি শুধু সেই শব্দগুলো দিয়ে বানান যাতে চারটির বেশি অক্ষর আছে।
+But a cut can fall in the middle of the answer. Then no piece holds all of it.	কিন্তু কাট পড়তে পারে উত্তরের মাঝখানে। তখন কোনো টুকরোতেই পুরো উত্তর থাকে না।
+But a tiny step can get lost when it is added to a big weight. So the weights are also kept in 32 bits, and the steps are added there.	কিন্তু বড় ওয়েটে যোগ করলে অতি ছোট ধাপ হারিয়ে যেতে পারে। তাই ওয়েটগুলো 32 বিটেও রাখা হয়, আর ধাপগুলো সেখানেই যোগ হয়।
+But someone who knows everybody shares friends with all. So divide by the number of all friends that the two have.	কিন্তু যে সবাইকে চেনে, তার সবার সঙ্গেই একই বন্ধু থাকে। তাই দুজনের মোট বন্ধুর সংখ্যা দিয়ে ভাগ করুন।
+By chance {}, in truth {}: kappa {}	দৈবে {}, আসলে {}: কাপ্পা {}
+By its description	তার বিবরণ দিয়ে
+By its stars	তার তারা দিয়ে
+By layers	লেয়ার ধরে
+Call a tool by its name	নাম ধরে টুল ডাকুন
+Care of the machine	যন্ত্রের যত্ন
+Celebrate, it is better	উদ্‌যাপন করুন, এটি ভালো
+Cem knows so many people that 3 says little.	Cem এত মানুষকে চেনে যে 3 থেকে তেমন কিছু বোঝা যায় না।
+Change a single digit, and the code is a different one. Write it in your log, and you will always know which data it was.	একটিমাত্র অঙ্ক বদলান, আর কোডটি অন্য রকম হয়ে যায়। লগে এটি লিখে রাখুন, তাহলে সব সময় জানবেন কোন ডেটা ছিল।
+Change how fast and how high the voice speaks.	কণ্ঠটি কত দ্রুত আর কত উঁচুতে কথা বলে তা বদলান।
+Change how long a slice is, and how far it is to the next one.	একটি ফালি কত লম্বা আর পরেরটি কত দূরে, তা বদলান।
+Change how often both say yes, and how often they agree.	দুজনে কতবার হ্যাঁ বলে আর কতবার একমত হয় তা বদলান।
+Change only a part	শুধু একটি অংশ বদলান
+Change the length and the frames in each second.	দৈর্ঘ্য ও প্রতি সেকেন্ডের ফ্রেম বদলান।
+Change the length of the walks and how many there are.	হাঁটার দৈর্ঘ্য আর সংখ্যা বদলান।
+Change the number of things, and how many are picked for a closer look.	জিনিসের সংখ্যা বদলান, আর কাছ থেকে দেখার জন্য কতগুলো বাছা হবে তাও।
+Change the size of the model and the bits. How many cards does it take?	মডেলের আকার আর বিট বদলান। কতগুলো কার্ড লাগে?
+Change the size of the picture and the number of steps.	ছবির আকার ও ধাপের সংখ্যা বদলান।
+Change the size of the pieces and how much they overlap. Does one piece hold the whole answer?	টুকরোর আকার আর ওভারল্যাপ বদলান। একটি টুকরোতে কি পুরো উত্তর আছে?
+Change the strength. Then switch the mask on.	তীব্রতা বদলান। তারপর মাস্ক চালু করুন।
+Change the tries and the share that is right. When is there nothing to learn?	চেষ্টার সংখ্যা আর সঠিকের অংশ বদলান। কখন শেখার কিছু থাকে না?
+Check the exercise	অনুশীলন যাচাই করুন
+Choose a question and a number. Then let the model make a mistake in the form.	একটি প্রশ্ন ও একটি সংখ্যা বেছে নিন। তারপর মডেলকে ফর্মে একটি ভুল করতে দিন।
+Choose a question and see which pages point the same way.	একটি প্রশ্ন বেছে নিন আর দেখুন কোন পৃষ্ঠাগুলো একই দিকে নির্দেশ করে।
+Choose a question. Then decide how much each of the two lists counts.	একটি প্রশ্ন বেছে নিন। তারপর ঠিক করুন দুটি তালিকার কোনটির গুরুত্ব কত।
+Choose a row and change its price. Then put it back.	একটি সারি বেছে নিয়ে তার দাম বদলান। তারপর আগের মতো করে দিন।
+Choose a text and go through the steps.	একটি টেক্সট বেছে নিন আর ধাপগুলো দেখুন।
+Choose a way	পথ বেছে নিন
+Choose an error. Find its line and see how it is repaired.	একটি ত্রুটি বেছে নিন। তার লাইনটি খুঁজে বের করুন আর দেখুন কীভাবে ঠিক হয়।
+Choose how far to count, then go through the loop step by step.	কত দূর গুনবেন বেছে নিন, তারপর লুপটি ধাপে ধাপে দেখুন।
+Choose how many days to look back. Which two help most?	কত দিন পেছনে তাকাবেন তা বেছে নিন। কোন দুটি সবচেয়ে বেশি কাজে লাগে?
+Choose how many pages are brought, and how many are kept.	কতগুলো পৃষ্ঠা আনা হবে আর কতগুলো রাখা হবে, তা বেছে নিন।
+Choose the first value, and how many times 1 is added.	প্রথম মানটি বেছে নিন, আর কতবার 1 যোগ হবে তাও।
+Choose the kind of number and the size of one step.	সংখ্যার ধরন আর এক ধাপের আকার বেছে নিন।
+Choose the number. See what each line shows.	সংখ্যাটি বেছে নিন। দেখুন প্রতিটি লাইন কী দেখায়।
+Choose the reward and give the robot more time.	পুরস্কার বেছে নিন আর রোবটকে আরও সময় দিন।
+Choose what goes in, and how many times the function is used.	কী ঢুকবে তা বেছে নিন, আর ফাংশনটি কতবার ব্যবহার হবে তাও।
+Choose what the model guessed, and read it slice by slice.	মডেল কী অনুমান করেছে তা বেছে নিন, আর ফালি ধরে ধরে পড়ুন।
+Choose what the model wrote and count the mistakes.	মডেল কী লিখেছে তা বেছে নিন আর ভুলগুলো গুনুন।
+Clean a text	একটি টেক্সট পরিষ্কার করুন
+Clearer orders, a better model	আরও স্পষ্ট নির্দেশ, আরও ভালো মডেল
+Click an atom and change the rounds.	একটি পরমাণুতে ক্লিক করুন আর রাউন্ড বদলান।
+Click the words to add them to the text. Then choose which one to look up.	শব্দগুলোতে ক্লিক করে টেক্সটে যোগ করুন। তারপর কোনটি খুঁজবেন তা বেছে নিন।
+Click two people. Which pair fits best?	দুজন মানুষের ওপর ক্লিক করুন। কোন জোড়াটি সবচেয়ে ভালো মেলে?
+Clicks	ক্লিক
+Clicks ÷ (clicks + the weight of the crowd).	ক্লিক ÷ (ক্লিক + ভিড়ের ওজন)।
+Code lab	কোড ল্যাব
+Colours cost nothing extra.	রঙের জন্য বাড়তি খরচ নেই।
+Command or Ctrl with Enter runs it too	Command বা Ctrl-এর সঙ্গে Enter চাপলেও এটি চলে
+Compare with < for smaller, > for bigger and == for equal. The answer is always True or False.	তুলনা করুন: ছোটর জন্য <, বড়র জন্য > আর সমানের জন্য ==। উত্তর সব সময় True বা False।
+Count all three and divide by the number of words that were said. This is the word error rate.	তিনটিই গুনুন আর যত শব্দ বলা হয়েছে তা দিয়ে ভাগ করুন। এটিই শব্দ ভুলের হার।
+Count each pair of neighbours. The most frequent one is joined first.	প্রতিবেশীদের প্রতিটি জোড়া গুনুন। সবচেয়ে বেশিবার আসাটি আগে জোড়া হয়।
+Count how many words of the question a page shares. That is already a search, only not a good one.	প্রশ্নের কতগুলো শব্দ পৃষ্ঠাতেও আছে তা গুনুন। এটি এখনই একটি সার্চ, শুধু ভালো নয়।
+Count the names among the nearest ones. The most frequent wins.	সবচেয়ে কাছেরগুলোর মধ্যে নাম গুনুন। যেটি সবচেয়ে বেশি, সেটি জেতে।
+Count the pages whose word list holds the word. Ask first whether the count is 0.	যে পৃষ্ঠাগুলোর শব্দতালিকায় শব্দটি আছে সেগুলো গুনুন। আগে জিজ্ঞেস করুন গণনাটি 0 কি না।
+Count the pairs with zip(pieces, pieces[1:]). Then walk with a while loop: on a hit go two places on, otherwise one.	zip(pieces, pieces[1:]) দিয়ে জোড়াগুলো গুনুন। তারপর while লুপে চলুন: মিললে দুই ঘর এগোন, নইলে এক ঘর।
+Count the words	শব্দগুলো গুনুন
+Count the words of a text	একটি টেক্সটের শব্দ গুনুন
+Count three things: said 1 and true 1, all it said 1, all that are truly 1.	তিনটি জিনিস গুনুন: বলেছে 1 ও আসলে 1, যতগুলোকে 1 বলেছে, যতগুলো আসলেই 1।
+Cut the batch into more parts until it fits.	ব্যাচটি আরও ভাগে কাটুন, যতক্ষণ না তা ধরে।
+Cut the book into pieces	বইটি টুকরো করে কাটুন
+Cutting does not change how loud it is.	কাটলে ধ্বনির জোর বদলায় না।
+Day of the cut	কাটের দিন
+Day {}: the model is off by {}, last week by {}	দিন {}: মডেল ভুল করে {}, গত সপ্তাহ {}
+Days − the longest look back.	দিন − সবচেয়ে দূরের পেছনে তাকানো।
+Decide and repeat	সিদ্ধান্ত নিন ও পুনরাবৃত্তি করুন
+Delete files	ফাইল মোছা
+Did it find it, did it use it?	পেয়েছে কি, ব্যবহার করেছে কি?
+Distance to {}: {}. But {} voices are inside the limit: it is too wide	{} থেকে দূরত্ব: {}। কিন্তু {}টি কণ্ঠ সীমার ভেতরে: সীমা খুব চওড়া
+Distance to {}: {}. Inside the limit: the same person	{} থেকে দূরত্ব: {}। সীমার ভেতরে: একই মানুষ
+Distance to {}: {}. Outside the limit: nobody we know	{} থেকে দূরত্ব: {}। সীমার বাইরে: আমাদের চেনা কেউ নয়
+Divide the side by 8, take it times itself, then × 4 layers.	পাশকে 8 দিয়ে ভাগ করুন, নিজের সঙ্গে গুণ করুন, তারপর × 4 লেয়ার।
+Do it for each	প্রতিটির জন্য করুন
+Drag the new voice and set the limit. Who is let in?	নতুন কণ্ঠটি টানুন আর সীমা ঠিক করুন। কাকে ঢুকতে দেওয়া হয়?
+Draw the lines first	আগে রেখা আঁকুন
+Drop both ideas	দুটি ধারণাই বাদ দেওয়া
+Each new piece starts size − overlap words later. Take the overlap off the text, then divide.	প্রতিটি নতুন টুকরো (আকার − ওভারল্যাপ) শব্দ পরে শুরু হয়। টেক্সট থেকে ওভারল্যাপ বাদ দিন, তারপর ভাগ করুন।
+Each row is one day: the weekday, how warm it was, whether there was an offer, the sales of yesterday and of a week ago. The last column is what to predict.	প্রতিটি সারি একটি দিন: সপ্তাহের দিন, কতটা গরম ছিল, ছাড় ছিল কি না, গতকালের ও এক সপ্তাহ আগের বিক্রি। শেষ কলামটি অনুমান করতে হবে।
+Each setting is trained once for every fold.	প্রতিটি সেটিং প্রতিটি ফোল্ডের জন্য একবার প্রশিক্ষণ পায়।
+Each step is right {}% of the time. How often are {} steps in a row all right, in %?	প্রতিটি ধাপ {}% সময় ঠিক হয়। পরপর {}টি ধাপের সবগুলো কতবার ঠিক হয়, %-এ?
+Each value has a position, and counting starts at 0. So temps[0] is the first value. temps[-1] is the last.	প্রতিটি মানের একটি অবস্থান আছে, আর গোনা শুরু হয় 0 থেকে। তাই temps[0] হলো প্রথম মান। temps[-1] হলো শেষটি।
+Eight animals are few. A heavy cat can still fool it.	আটটি প্রাণী অল্প। একটি ভারী বিড়াল এখনো একে বোকা বানাতে পারে।
+Eight times as much	আট গুণ বেশি
+Even the owner is turned away	আসল মালিককেও ফিরিয়ে দেওয়া হয়
+Every click says a little more. Step by step, the person's own taste counts more and the crowd counts less.	প্রতিটি ক্লিক আরেকটু জানায়। ধাপে ধাপে মানুষটির নিজের পছন্দের গুরুত্ব বাড়ে আর ভিড়ের গুরুত্ব কমে।
+Every different word gets its own column.	প্রতিটি আলাদা শব্দ নিজের একটি কলাম পায়।
+Every page is found and followed	প্রতিটি পৃষ্ঠা পাওয়া যায় ও মানা হয়
+Every piece of text gets a place on a map of meaning. Texts about the same thing point the same way.	প্রতিটি টুকরো টেক্সট অর্থের মানচিত্রে একটি জায়গা পায়। একই বিষয়ের টেক্সটগুলো একই দিকে নির্দেশ করে।
+Every table into strips	প্রতিটি টেবিল ফালি করে
+Every token reads the whole model once: memory speed ÷ model size.	প্রতিটি টোকেন পুরো মডেলটি একবার পড়ে: মেমরির গতি ÷ মডেলের আকার।
+Every value of one knob meets every value of the others: multiply.	এক সেটিংয়ের প্রতিটি মান অন্যগুলোর প্রতিটি মানের সঙ্গে মেলে: গুণ করুন।
+Everyone gets errors, all the time. Read the red box: it names the line and says what to do.	ত্রুটি সবারই হয়, সব সময়। লাল ঘরটি পড়ুন: তা লাইনটি বলে দেয় আর কী করতে হবে তাও।
+Experts at work ÷ all experts.	কাজে থাকা এক্সপার্ট ÷ সব এক্সপার্ট।
+Faithful answers	বিশ্বস্ত উত্তর
+Few people look that far.	অত দূর পর্যন্ত কম মানুষই দেখে।
+Fewer, better steps	কম কিন্তু ভালো ধাপ
+Find the largest number in temps and its position. Store them in best and place. Write the loop yourself, without max.	temps-এ সবচেয়ে বড় সংখ্যা আর তার অবস্থান খুঁজুন। সেগুলো best ও place-এ রাখুন। লুপটি নিজে লিখুন, max ছাড়া।
+Find the right page	সঠিক পৃষ্ঠাটি খুঁজুন
+Find this person's two numbers, so that the known stars fit.	এই মানুষটির দুটি সংখ্যা এমনভাবে খুঁজুন যাতে জানা তারাগুলো মেলে।
+First a list with math.exp(x) for every x, then its sum.	আগে প্রতিটি x-এর জন্য math.exp(x)-এর তালিকা, তারপর তার যোগফল।
+First count for each word what follows it, in a dict inside a dict. Then take the largest count.	আগে প্রতিটি শব্দের পরে কী আসে তা গুনুন, ডিকশনারির ভেতরে ডিকশনারিতে। তারপর সবচেয়ে বড় গণনাটি নিন।
+First hit on place	প্রথম মিলের স্থান
+First lines	প্রথম লাইনগুলো
+First look back	প্রথম পেছনে তাকানো
+First number	প্রথম সংখ্যা
+First the text becomes sounds. The same letter can sound different in another word, so the model must know the word.	আগে টেক্সট ধ্বনি হয়ে যায়। একই অক্ষর অন্য শব্দে অন্য রকম শোনাতে পারে, তাই মডেলকে শব্দটি জানতে হয়।
+First value	প্রথম মান
+First x = 5, then x = x + 2. What is in x now?	প্রথমে x = 5, তারপর x = x + 2। এখন x-এ কী আছে?
+Five people gave stars to five films. Many cells are empty, because nobody has seen everything.	পাঁচজন মানুষ পাঁচটি চলচ্চিত্রকে তারা দিয়েছে। অনেক ঘর খালি, কারণ সবগুলো কেউ দেখেনি।
+Five small programs in Python, from one line to a word counter. Nothing to install.	Python-এ পাঁচটি ছোট প্রোগ্রাম, এক লাইন থেকে শব্দ গোনার প্রোগ্রাম পর্যন্ত। কিছু ইনস্টল করতে হয় না।
+Fizz and buzz	Fizz ও buzz
+For a long job an agent makes a plan. It does one step, looks at the result, corrects it, and goes on.	লম্বা কাজের জন্য এজেন্ট একটি পরিকল্পনা করে। সে এক ধাপ করে, ফল দেখে, শুধরে নেয় আর এগিয়ে যায়।
+For each slice the computer works out how strong the low and the high tones are. One slice becomes one column of the sound picture.	প্রতিটি ফালির জন্য কম্পিউটার হিসাব করে নিচু আর উঁচু সুর কতটা জোরালো। একটি ফালি হয় ধ্বনির ছবির একটি কলাম।
+For that you must look at every value, in a list or in a dictionary.	তার জন্য প্রতিটি মান দেখতে হয়, তালিকায় হোক বা ডিকশনারিতে।
+For the mean of a column, add up its values and divide by the number of rows.	কলামের গড়ের জন্য তার মানগুলো যোগ করে সারির সংখ্যা দিয়ে ভাগ করুন।
+Four errors come again and again. Each name tells you what to look for.	চারটি ত্রুটি বারবার আসে। প্রতিটি নাম বলে দেয় কী খুঁজতে হবে।
+Four machines hold the same model. The batch is shared out, and each machine works on its own part.	চারটি যন্ত্রে একই মডেল আছে। ব্যাচটি ভাগ করে দেওয়া হয়, আর প্রতিটি যন্ত্র নিজের অংশ নিয়ে কাজ করে।
+Fourteen days would work too.	চৌদ্দ দিনেও কাজ হতো।
+Frames in a second	প্রতি সেকেন্ডে ফ্রেম
+Friday	শুক্রবার
+Friends in common ÷ all friends of the two, each counted once.	একই বন্ধু ÷ দুজনের সব বন্ধু, প্রত্যেককে একবার গুনে।
+Friends in common: {}. Friends in all: {}. They fit: {}	একই বন্ধু: {}। মোট বন্ধু: {}। মিল: {}
+From an expert who has seen it	এমন একজন বিশেষজ্ঞের কাছ থেকে যিনি তা দেখেছেন
+From letters to a voice	অক্ষর থেকে কণ্ঠে
+From scores to chances	স্কোর থেকে সম্ভাবনা
+From sound to letters	ধ্বনি থেকে অক্ষরে
+From the length of the film	চলচ্চিত্রের দৈর্ঘ্য থেকে
+From the stars people gave	মানুষের দেওয়া তারা থেকে
+Functions that belong to a text follow after a dot. strip() removes the space at both ends, lower() makes all letters small.	টেক্সটের নিজস্ব ফাংশনগুলো ডটের পরে আসে। strip() দুই প্রান্তের ফাঁকা জায়গা সরায়, lower() সব অক্ষর ছোট করে।
+Get the loss below 0.2	লস 0.2-এর নিচে নামান
+Give a language model a sum and let it try several times. Each try thinks in its own way.	একটি ভাষা মডেলকে একটি অঙ্ক দিন আর কয়েকবার চেষ্টা করতে দিন। প্রতিটি চেষ্টা নিজের মতো করে ভাবে।
+Give both ways the same number of looks. Which one ends closer?	দুই উপায়কেই সমানবার দেখতে দিন। কোনটি বেশি কাছে পৌঁছায়?
+Give each person two numbers, and each film two numbers. Multiply them in pairs and add up. That should give the stars.	প্রতিটি মানুষকে দুটি সংখ্যা দিন, আর প্রতিটি চলচ্চিত্রকে দুটি সংখ্যা। জোড়ায় জোড়ায় গুণ করে যোগ করুন। তাতে তারার সংখ্যা আসা উচিত।
+Give rare words more weight	বিরল শব্দকে বেশি ওজন দিন
+Give the agent only the keys that its job needs. A door without a key stays shut, whatever the page says.	এজেন্টকে শুধু তার কাজের জন্য দরকারি চাবিগুলো দিন। চাবি ছাড়া দরজা বন্ধই থাকে, পৃষ্ঠায় যা-ই লেখা থাকুক।
+Give work a name	কাজের একটি নাম দিন
+Go to a step of the run	রানের কোনো ধাপে যান
+Good cases ÷ all cases.	অনুকূল ঘটনা ÷ সব ঘটনা।
+Good on what it learned from, bad on new rows: it learned them by heart.	যা থেকে শিখেছে তাতে ভালো, নতুন সারিতে খারাপ: সে মুখস্থ করে ফেলেছে।
+Graphics cards cannot add 16 bits	গ্রাফিক্স কার্ড 16 বিটে যোগ করতে পারে না
+Guess from the nearest example	সবচেয়ে কাছের উদাহরণ থেকে অনুমান করুন
+Guess the length of the rhythm. When is the rest smallest?	ছন্দের দৈর্ঘ্য অনুমান করুন। বাকি কখন সবচেয়ে ছোট হয়?
+Guesses	অনুমান
+Half the bits while training	প্রশিক্ষণে অর্ধেক বিট
+Height of the voice	কণ্ঠের উচ্চতা
+Here are eight weeks of a small ice cream shop: how many cups it sold each day. It looks like a tangle.	এখানে একটি ছোট আইসক্রিমের দোকানের আট সপ্তাহ: প্রতিদিন কত কাপ বিক্রি হয়েছে। দেখতে জট পাকানো মনে হয়।
+Hide a film that the person really chose, and let the model make its list. Is the film among the first five?	মানুষটি সত্যিই বেছেছিল এমন একটি চলচ্চিত্র লুকান, আর মডেলকে তার তালিকা বানাতে দিন। চলচ্চিত্রটি কি প্রথম পাঁচটির মধ্যে আছে?
+Hiding is not the aim.	লুকানো উদ্দেশ্য নয়।
+Hits on places {} and {}: NDCG {}	{} ও {} নম্বর স্থানে মিল: NDCG {}
+Hours and minutes	ঘণ্টা ও মিনিট
+How a model calls a tool	মডেল কীভাবে টুল ডাকে
+How alike are two meanings?	দুটি অর্থ কতটা একই রকম?
+How big the number is	সংখ্যাটি কত বড়
+How do you choose test days for a forecast?	পূর্বাভাসের জন্য পরীক্ষার দিন কীভাবে বাছবেন?
+How likely each move should be	প্রতিটি চালের সম্ভাবনা কত হওয়া উচিত
+How long can I send it back?	কত দিনের মধ্যে এটি ফেরত পাঠানো যাবে?
+How many doublings?	কতবার দ্বিগুণ?
+How many times + 1	কতবার + 1
+How many words are wrong?	কতগুলো শব্দ ভুল?
+How much is {} × 24?	{} × 24 কত?
+How much noise is called the strength. A little keeps your shapes. A lot, and your picture is forgotten.	কতটা নয়েজ, তাকে বলে তীব্রতা। অল্প হলে আপনার আকৃতিগুলো থেকে যায়। বেশি হলে আপনার ছবিটি ভুলে যাওয়া হয়।
+How often it is used	কতবার ব্যবহার হয়
+How the model uses the page	মডেল পৃষ্ঠাটি কীভাবে ব্যবহার করে
+How warm is {} °C in Fahrenheit?	{} °C ফারেনহাইটে কত?
+I cannot log in	আমি লগ ইন করতে পারছি না
+I read the error, correct the form and try again.	আমি ত্রুটিটি পড়ি, ফর্ম শুধরে নিই আর আবার চেষ্টা করি।
+I want my money again	আমি আমার টাকা ফেরত চাই
+If nothing changes, the loop never ends. Then you stop the program yourself. On most computers the keys are Ctrl and C.	কিছু না বদলালে লুপ কখনো শেষ হয় না। তখন প্রোগ্রামটি আপনি নিজেই থামান। বেশির ভাগ কম্পিউটারে এর জন্য Ctrl ও C চাপতে হয়।
+If the answer changes when a part is off, the part was used.	কোনো অংশ বন্ধ করলে উত্তর বদলালে, অংশটি ব্যবহার হচ্ছিল।
+If the word is in count, add 1. Otherwise begin with 1.	শব্দটি count-এ থাকলে 1 যোগ করুন। না থাকলে 1 দিয়ে শুরু করুন।
+In code, = does not mean equal. It means: work out the right side, then store it under the name on the left.	কোডে = মানে সমান নয়। এর মানে: ডান দিকটি হিসাব করো, তারপর বাঁ দিকের নামে রাখো।
+In the result	ফলে
+In the settings of the run	রানের সেটিংসে
+In training, a number usually takes 32 bits. With 16 bits it needs half the memory, and most sums run faster.	প্রশিক্ষণে একটি সংখ্যা সাধারণত 32 বিট নেয়। 16 বিটে অর্ধেক মেমরি লাগে, আর বেশির ভাগ হিসাব দ্রুত চলে।
+Inputs × outputs, plus one bias for each output.	ইনপুট × আউটপুট, তার সঙ্গে প্রতিটি আউটপুটের জন্য একটি বায়াস।
+Inside the function this name gets a value only later. Give it a value first, or pass it in as an argument.	ফাংশনের ভেতরে এই নামটি পরে মান পায়। আগে একে মান দিন, অথবা আর্গুমেন্ট হিসেবে পাঠান।
+Is it a prime number?	এটি কি মৌলিক সংখ্যা?
+Is the list good?	তালিকাটি কি ভালো?
+Is this review friendly? People must write the answers that a model learns from. So let two people judge the same 20 texts.	এই রিভিউটি কি বন্ধুসুলভ? মডেল যে উত্তর থেকে শেখে তা মানুষকেই লিখতে হয়। তাই দুজনকে একই 20টি টেক্সট বিচার করতে দিন।
+It adds 1 to every number	প্রতিটি সংখ্যায় 1 যোগ করে
+It adds 1 to the first number	প্রথম সংখ্যায় 1 যোগ করে
+It already finds nearly every page.	তা এখনই প্রায় প্রতিটি পৃষ্ঠা খুঁজে পায়।
+It becomes more likely, 5 is above zero	সম্ভাবনা বাড়ে, 5 শূন্যের ওপরে
+It can only judge pages that it gets to read.	সে শুধু সেই পৃষ্ঠাই বিচার করতে পারে যা তাকে পড়তে দেওয়া হয়।
+It compares what a model said with the truth. You will meet this number on every page about tests.	এটি মডেলের বলা কথাকে সত্যের সঙ্গে মেলায়। পরীক্ষা নিয়ে প্রতিটি পৃষ্ঠায় এই সংখ্যাটির দেখা পাবেন।
+It counts every word the same. But one lost word can turn the meaning around.	এটি প্রতিটি শব্দকে সমান গোনে। কিন্তু একটি হারানো শব্দ অর্থ উল্টে দিতে পারে।
+It does not fit in one.	একটিতে তা ধরে না।
+It fits. Passes before one step: {}	এটি ধরে। এক ধাপের আগে পাস: {}
+It follows what is rewarded.	যাতে পুরস্কার, সে সেদিকেই যায়।
+It has none yet.	এখনো তার কোনো তারা নেই।
+It is a goal. So this shot becomes a bit more likely next time. After a miss, nothing changes here.	গোল হলো। তাই পরের বার এই শটের সম্ভাবনা একটু বাড়ে। ফসকালে এখানে কিছু বদলায় না।
+It is a good sign, but try new ones	এটি ভালো লক্ষণ, তবে নতুন প্রাণী দিয়ে দেখুন
+It is a smaller picture	ছবিটি ছোট
+It is chance that you can repeat, if you know the seed.	এটি এমন দৈব যা আবার ঘটানো যায়, যদি সিড জানা থাকে।
+It is right for every animal	এটি প্রতিটি প্রাণীর জন্য সঠিক
+It is right for everyone who is not ill: 100 − the share who are.	যারা অসুস্থ নয় তাদের সবার জন্য এটি সঠিক: 100 − অসুস্থদের অংশ।
+It is the rhythm that matters, not the amount.	আসল কথা ছন্দ, পরিমাণ নয়।
+It is. Python itself wrote this message.	আছে। Python নিজেই এই বার্তাটি লিখেছে।
+It may help a little, but it is not exact.	একটু কাজ হতে পারে, কিন্তু তা নিখুঁত নয়।
+It needs {} GB and does not fit	এতে {} GB লাগে, আর তা ধরে না
+It never goes past the number in the brackets.	এটি কখনো বন্ধনীর সংখ্যা পেরোয় না।
+It never sees a map.	সে কখনো মানচিত্র দেখে না।
+It only knows moves and rewards.	সে শুধু চাল আর পুরস্কার জানে।
+It only writes text. A form is text too.	সে শুধু টেক্সট লেখে। ফর্মও টেক্সট।
+It printed far too much, so it was stopped. Check when the loop ends.	এটি অনেক বেশি ছেপেছে, তাই থামানো হয়েছে। দেখুন লুপটি কখন শেষ হয়।
+It puts a 1 at the end	শেষে একটি 1 রাখে
+It ran and printed nothing. print(…) shows a value.	এটি চলেছে, কিন্তু কিছু ছাপেনি। print(…) একটি মান দেখায়।
+It ran for ten seconds without an end. Most often a while loop never becomes False: check that something in the loop changes what it asks about.	এটি দশ সেকেন্ড চলেও শেষ হয়নি। বেশির ভাগ সময় কোনো while লুপ কখনো False হয় না: দেখুন, লুপের ভেতরে কিছু যেন সেই জিনিসটি বদলায় যা সে জিজ্ঞেস করে।
+It still shows the way.	এটি এখনো পথ দেখায়।
+It takes {} cards, so it must be cut	{}টি কার্ড লাগে, তাই কাটতে হবে
+It would have shown big mistakes. It is only small.	তা বড় ভুলগুলো দেখিয়ে দিত। এটি শুধু ছোট।
+It would only fail sooner.	সে শুধু আরও আগে ব্যর্থ হতো।
+Join each speck of noise to a picture with a straight line. The network learns which way the lines lead.	নয়েজের প্রতিটি কণাকে সরলরেখায় একটি ছবির সঙ্গে জুড়ুন। নেটওয়ার্ক শেখে রেখাগুলো কোন দিকে যায়।
+Join equal neighbours first, then take out the blanks.	আগে একই প্রতিবেশীদের এক করুন, তারপর ফাঁকা চিহ্নগুলো তুলে দিন।
+Kappa takes this chance away: 0 is no better than chance, 1 is perfect. Is it low? Then write clearer rules and try again.	কাপ্পা এই দৈবকে সরিয়ে দেয়: 0 মানে দৈবের চেয়ে ভালো নয়, 1 মানে নিখুঁত। কম কি? তাহলে আরও স্পষ্ট নিয়ম লিখে আবার চেষ্টা করুন।
+Keep a sum and a count for every city. Divide at the end.	প্রতিটি শহরের জন্য একটি যোগফল আর একটি গণনা রাখুন। শেষে ভাগ করুন।
+Keep one of them in a third name before you write over it.	একটির ওপর লেখার আগে সেটিকে তৃতীয় একটি নামে রেখে দিন।
+Keep the long words	লম্বা শব্দগুলো রাখুন
+Keep the result in a name. Build the new inputs: result if x == "last", otherwise x.	ফলটি একটি নামে রাখুন। নতুন ইনপুট বানান: x == "last" হলে result, নইলে x।
+Keep the values above the limit. Add them and divide by how many were kept.	সীমার ওপরের মানগুলো রাখুন। যোগ করে যতগুলো রেখেছেন তা দিয়ে ভাগ করুন।
+Keys the agent does not get	যে চাবি এজেন্ট পায় না
+Kind of number	সংখ্যার ধরন
+Learn the habit itself	সরাসরি অভ্যাসটি শিখুন
+Learning by trying, in depth	চেষ্টা করে শেখা, গভীরভাবে
+Length of a slice	ফালির দৈর্ঘ্য
+Length was not rewarded.	দৈর্ঘ্যের জন্য পুরস্কার ছিল না।
+Let a loop do the work	লুপকে কাজটি করতে দিন
+Let it answer from the page	পৃষ্ঠা থেকে উত্তর দিতে দিন
+Let one result feed the next	এক ফলকে পরেরটিতে দিন
+Let the clicks come in. When does the order change?	ক্লিক আসতে দিন। ক্রম কখন বদলায়?
+Let the player shoot and watch the chances.	খেলোয়াড়কে শট নিতে দিন আর সম্ভাবনাগুলো দেখুন।
+Let the sketch count more or less, and change the words.	রেখাচিত্রের গুরুত্ব বাড়ান বা কমান, আর শব্দগুলো বদলান।
+Likes and links	পছন্দ ও সংযোগ
+Limit {}: {} of {} faults found, {} false alarms	সীমা {1}: {3}টির মধ্যে {2}টি ত্রুটি পাওয়া গেছে, {4}টি মিথ্যা সতর্কতা
+Line {}	লাইন {}
+Line {} runs next, inside {}.	এরপর লাইন {} চলবে, {}-এর ভেতরে।
+Line {} runs next.	এরপর লাইন {} চলবে।
+Lists, texts and tables	তালিকা, টেক্সট ও টেবিল
+Long and good are two different things.	লম্বা আর ভালো দুটি আলাদা জিনিস।
+Long answers, good or not	লম্বা উত্তর, ভালো হোক বা না হোক
+Look again, more closely	আবার দেখুন, আরও মন দিয়ে
+Look at how many friends there are in all.	মোট কত বন্ধু আছে তা দেখুন।
+Look at the bakery's days	বেকারির দিনগুলো দেখুন
+Look for a seed that scores higher	বেশি স্কোরের একটি সিড খুঁজুন
+Look it up by name	নাম দিয়ে খুঁজুন
+Look it up, if it wrote a note	নোট লিখে থাকলে তা দেখে নিতে পারে
+Look up	খুঁজুন
+Look up each key, then calculate with the values.	প্রতিটি চাবি খুঁজুন, তারপর মানগুলো দিয়ে হিসাব করুন।
+Looks	দেখা
+Loss that jumps up and down means the steps are too big.	লস ওপর-নিচ লাফালে বুঝতে হবে ধাপগুলো খুব বড়।
+Low temperature: the likeliest token nearly always. High: more surprises.	কম তাপমাত্রা: প্রায় সব সময় সবচেয়ে সম্ভাব্য টোকেন। বেশি: আরও চমক।
+Lower the limit	সীমা কমানো
+Lower the strength	তীব্রতা কমানো
+Make text small letters, take out the commas and dots, and cut it into words. Store the list in words.	text-কে ছোট হাতের অক্ষরে আনুন, কমা ও ডট সরান, আর শব্দে কাটুন। তালিকাটি words-এ রাখুন।
+Make the job longer, and choose how many notes are written for each page.	কাজটি লম্বা করুন, আর প্রতি পাতার জন্য কতগুলো নোট লেখা হবে তা বেছে নিন।
+Make the job longer, and choose how many slips the checks find.	কাজটি লম্বা করুন, আর যাচাইয়ে কতগুলো ভুল ধরা পড়বে তা বেছে নিন।
+Make the number a text with str()	str() দিয়ে সংখ্যাটিকে টেক্সট বানান
+Make the picture bigger	ছবি বড় করা
+Many models want a table with rows and columns. But numbers over time are only one long row.	অনেক মডেল সারি ও কলামের টেবিল চায়। কিন্তু সময়ের সঙ্গে সংখ্যা শুধু একটি লম্বা সারি।
+Many things in a row	এক সারিতে অনেক কিছু
+Mask	মাস্ক
+May I delete this?	এটি কি মুছে ফেলব?
+May I use your voice?	আমি কি আপনার কণ্ঠ ব্যবহার করতে পারি?
+Meaning counts	অর্থের গুরুত্ব
+Measure the simplest rule	সবচেয়ে সরল নিয়মটি মাপুন
+Minutes	মিনিট
+Mistake	ভুল
+More documents do not make the answers more faithful.	বেশি নথি উত্তরকে আরও বিশ্বস্ত করে না।
+More kinds of AI	আরও নানা ধরনের AI
+More letters	আরও অক্ষর
+More machines do not make it forget.	বেশি যন্ত্রে সে ভোলে না।
+More steps mean more places to slip.	বেশি ধাপ মানে ভুলের আরও বেশি জায়গা।
+More time does not bring a page that is missing.	বেশি সময় দিলেও না থাকা পৃষ্ঠা আসে না।
+Most of the time goes into talking	বেশির ভাগ সময় কথাবার্তায় যায়
+Most work needs several steps, and each one builds on the one before.	বেশির ভাগ কাজে কয়েকটি ধাপ লাগে, আর প্রতিটি আগেরটির ওপর দাঁড়ায়।
+Move the cut. Does the model always beat last week?	কাট সরান। মডেল কি সব সময় গত সপ্তাহের চেয়ে ভালো করে?
+Move the expectation. When are the pushes smallest?	প্রত্যাশা সরান। ধাক্কা কখন সবচেয়ে ছোট হয়?
+Move the limit and find the best score.	সীমাটি সরান আর সেরা স্কোরটি খুঁজে বের করুন।
+Move the limit. Find all faults with few false alarms.	সীমাটি সরান। অল্প মিথ্যা সতর্কতায় সব ত্রুটি খুঁজে বের করুন।
+Move the limit. The filter and the mean follow.	সীমাটি সরান। ছাঁকনি আর গড় সঙ্গে সঙ্গে বদলায়।
+Move the position, also below zero and past the end.	অবস্থানটি সরান, শূন্যের নিচে আর শেষের পরেও।
+Move the target. Then set the multiplier to 1.	লক্ষ্যটি সরান। তারপর গুণকটি 1 করুন।
+Move the temperature and watch which line runs.	তাপমাত্রা সরান আর দেখুন কোন লাইনটি চলে।
+Move the two hits through the list.	তালিকায় দুটি মিলের জায়গা সরান।
+Multiply and add	গুণ করে যোগ করুন
+Multiply by	গুণ করুন
+Multiply by the slope once for every layer.	প্রতি লেয়ারের জন্য একবার ঢাল দিয়ে গুণ করুন।
+Multiply each input by its weight, add them up, then add the bias.	প্রতিটি ইনপুটকে তার ওয়েট দিয়ে গুণ করুন, যোগ করুন, তারপর বায়াস যোগ করুন।
+Multiply number by number, then add up.	সংখ্যায় সংখ্যায় গুণ করুন, তারপর যোগ করুন।
+Multiply the chance of one step by itself, once for each step.	এক ধাপের সম্ভাবনাকে নিজের সঙ্গে গুণ করুন, প্রতি ধাপের জন্য একবার।
+Multiply the lists number by number and add up.	তালিকাগুলো সংখ্যায় সংখ্যায় গুণ করে যোগ করুন।
+Multiply the numbers in pairs, then add up.	সংখ্যাগুলো জোড়ায় জোড়ায় গুণ করুন, তারপর যোগ করুন।
+Multiply the possibilities of everything that was not noted.	যা যা লেখা হয়নি, সেগুলোর সম্ভাব্য সংখ্যা গুণ করুন।
+Multiply the slopes along the way.	পথের ঢালগুলো গুণ করুন।
+Multiply the two shares: the page must be found, and then followed.	দুটি অংশ গুণ করুন: পৃষ্ঠাটি পেতে হবে, তারপর মানতে হবে।
+Multiply two tables	দুটি টেবিল গুণ করুন
+Multiply x by	x-কে গুণ করুন
+My program	আমার প্রোগ্রাম
+My screen stays black	আমার স্ক্রিন কালো হয়ে থাকে
+NameError: unknown name. TypeError: kinds that do not fit. IndexError: no such position.	NameError: অচেনা নাম। TypeError: যে ধরনগুলো মেলে না। IndexError: এমন অবস্থান নেই।
+Nearest page: {}, fit {}	সবচেয়ে কাছের পৃষ্ঠা: {}, মিল {}
+Nearly all texts get the same answer	প্রায় সব টেক্সট একই উত্তর পায়
+Neither of them	কোনোটিই নয়
+Neurons × the share that stays.	নিউরন × যে অংশ থাকে।
+New chance	নতুন সম্ভাবনা
+New here	এখানে নতুন
+New weight = weight − step size × slope.	নতুন ওয়েট = ওয়েট − ধাপের আকার × ঢাল।
+News travels one bond in each round.	খবর প্রতি রাউন্ডে এক বন্ধন এগোয়।
+Next exercise	পরের অনুশীলন
+No name holds a value yet.	এখনো কোনো নামে মান নেই।
+No piece holds the whole answer	কোনো টুকরোতেই পুরো উত্তর নেই
+No row is left, so there is no mean	কোনো সারি বাকি নেই, তাই গড়ও নেই
+No word has to be the same. The question about a black screen finds the page about the display.	কোনো শব্দ এক হতে হয় না। কালো স্ক্রিনের প্রশ্নটি ডিসপ্লের পৃষ্ঠাটি খুঁজে পায়।
+No, it never sees that page	না, সে পৃষ্ঠাটি কখনো দেখেই না
+No, nothing came back	না, কিছুই ফেরত আসেনি
+No, the next round goes on from there.	না, পরের রাউন্ড সেখান থেকেই এগোয়।
+No, the simple guess is better	না, সরল অনুমানটিই ভালো
+No, the word is missing	না, শব্দটি নেই
+Nobody has to watch it for that.	তার জন্য কাউকে এটি দেখতে হয় না।
+Nobody noted the data or the settings. There were {} versions of the data and {} settings. How many runs could it have been?	কেউ ডেটা বা সেটিংস লিখে রাখেনি। ডেটার {}টি সংস্করণ আর {}টি সেটিংস ছিল। সেটি কতগুলো রানের যেকোনোটি হতে পারত?
+Nobody types these numbers in. Training moves them until the known stars fit. Then the empty cells can be filled too.	এই সংখ্যাগুলো কেউ টাইপ করে না। জানা তারাগুলো না মেলা পর্যন্ত প্রশিক্ষণ এগুলো সরায়। তারপর খালি ঘরগুলোও ভরা যায়।
+Nobody wants that. The saved file can use 16 bits.	তা কেউ চায় না। সংরক্ষিত ফাইল 16 বিট ব্যবহার করতে পারে।
+Noise becomes a picture along a path. At every stop the network looks, and says which way to go.	নয়েজ একটি পথ ধরে ছবি হয়ে ওঠে। প্রতিটি থামার জায়গায় নেটওয়ার্ক দেখে, আর বলে কোন দিকে যেতে হবে।
+Not at all, it must wait	একেবারেই না, তাকে অপেক্ষা করতে হবে
+Not at all, use one card	একেবারেই না, একটি কার্ড ব্যবহার করুন
+Not too far at once	একবারে খুব দূরে নয়
+Not yet.	এখনো হয়নি।
+Note four things for each run: the data, the settings, the version of the code, and the result.	প্রতিটি রানের জন্য চারটি জিনিস লিখুন: ডেটা, সেটিংস, কোডের সংস্করণ আর ফল।
+Notes for each page	প্রতি পাতার জন্য নোট
+Nothing can be divided by zero. Check the value under the line first.	কোনো কিছুকে শূন্য দিয়ে ভাগ করা যায় না। আগে যে মান দিয়ে ভাগ করছেন সেটি দেখুন।
+Nothing changed	কিছুই বদলায়নি
+Nothing has been read yet	এখনো কিছুই পড়া হয়নি
+Nothing in the loop asks about 10.	লুপের কিছুই 10-এর কথা জিজ্ঞেস করে না।
+Nothing ran, so there are no steps.	কিছুই চলেনি, তাই কোনো ধাপ নেই।
+Nothing, points are points	কিছুই না, পয়েন্ট তো পয়েন্টই
+Now any model for tables can learn from it. The first week has no past to look at, so its rows are left out.	এখন টেবিলের যেকোনো মডেল এ থেকে শিখতে পারে। প্রথম সপ্তাহের কোনো অতীত নেই, তাই তার সারিগুলো বাদ দেওয়া হয়।
+Now clean up. First join what repeats, then take out the blanks. What is left is the word.	এবার পরিষ্কার করুন। আগে যা পুনরাবৃত্ত হয় তা এক করুন, তারপর ফাঁকা চিহ্নগুলো তুলে দিন। যা থাকে সেটিই শব্দ।
+Now divide by four and take one step. It is the same step as with all 64 at once. It only took more passes.	এবার চার দিয়ে ভাগ করে একটি ধাপ নিন। একসঙ্গে 64টি নিলে যে ধাপ হতো, এটি ঠিক তা-ই। শুধু পাস বেশি লেগেছে।
+Now give every dot a place. Dots that meet on walks are pulled together, the others are pushed apart. Groups appear by themselves.	এবার প্রতিটি বিন্দুকে একটি জায়গা দিন। হাঁটার পথে যে বিন্দুগুলোর দেখা হয় তাদের কাছে টানা হয়, বাকিদের দূরে ঠেলা হয়। দলগুলো নিজে থেকেই ফুটে ওঠে।
+Now measure the distance to a known voice. Closer than the limit means: the same person.	এবার একটি চেনা কণ্ঠ থেকে দূরত্ব মাপুন। সীমার চেয়ে কাছে মানে: একই মানুষ।
+Now put it together. This function gets the weight of an animal and answers cat or dog, with one if.	এবার সব একসঙ্গে জুড়ুন। এই ফাংশনটি একটি প্রাণীর ওজন পায় আর একটি if দিয়ে cat বা dog উত্তর দেয়।
+Nowhere, it is only chance	কোথাও না, এটি তো শুধু দৈব
+Numbers and texts	সংখ্যা ও টেক্সট
+Numbers behind AI	AI-এর পেছনের সংখ্যা
+Numbers over time	সময়ের সঙ্গে সংখ্যা
+Numbers that came as text	টেক্সট হয়ে আসা সংখ্যা
+Of the alarms, how many were real: real alarms ÷ all alarms.	সতর্কতাগুলোর মধ্যে কতগুলো আসল ছিল: আসল সতর্কতা ÷ সব সতর্কতা।
+Of the real cases, how many were found: found ÷ real cases.	আসল ঘটনাগুলোর মধ্যে কতগুলো পাওয়া গেছে: পাওয়া ÷ আসল ঘটনা।
+Off by about {} stars. Unseen films: {} and {}	প্রায় {} তারা ভুল। না দেখা চলচ্চিত্র: {} ও {}
+Off by {} with one look a step, by {} with two	প্রতি ধাপে একবার দেখলে ভুল {}, দুবার দেখলে {}
+Old chance × (1 + the limit).	পুরোনো সম্ভাবনা × (1 + সীমা)।
+Old values, gone	পুরোনো মান, আর নেই
+On Monday a run reaches 91%. On Friday you want it again. But which of the many runs was it?	সোমবার একটি রান 91% পায়। শুক্রবার আপনি সেটি আবার চান। কিন্তু অনেক রানের মধ্যে সেটি কোনটি ছিল?
+On a bent road, big steps miss the goal. On a straight road, even one long step arrives.	বাঁকা রাস্তায় বড় ধাপ লক্ষ্য ফসকায়। সোজা রাস্তায় একটি লম্বা ধাপও পৌঁছে যায়।
+On new days the model is off by {} on average. "Same as last week" is off by {}. Is the model worth its work?	নতুন দিনে মডেল গড়ে {} ভুল করে। “গত সপ্তাহের মতোই” ভুল করে {}। মডেলটি কি কাজের?
+On rows kept apart in training	প্রশিক্ষণের সময় আলাদা রাখা সারিতে
+Once, when the code is clean	একবার, কোড পরিষ্কার হয়ে গেলে
+One = stores a value. Two == ask whether two values are the same.	একটি = মান রাখে। দুটি == জিজ্ঞেস করে দুটি মান সমান কি না।
+One card is enough	একটি কার্ডই যথেষ্ট
+One change at a time	একবারে একটি বদল
+One common way: the model looks at slice after slice and guesses a letter for each. A long sound gives the same letter many times.	একটি প্রচলিত উপায়: মডেল একের পর এক ফালি দেখে আর প্রতিটির জন্য একটি অক্ষর অনুমান করে। লম্বা ধ্বনি একই অক্ষর অনেকবার দেয়।
+One file is damaged	একটি ফাইল নষ্ট
+One line, {} numbers changed. The shape stays (2, 3).	একটি লাইন, {}টি সংখ্যা বদলেছে। আকৃতি (2, 3)-ই থাকে।
+One lucky try can mislead. If the model turns everything over for it, its older skills are gone.	একটি ভাগ্যবান চেষ্টা ভুল পথে নিতে পারে। মডেল তার জন্য সবকিছু উল্টে দিলে পুরোনো দক্ষতাগুলো হারিয়ে যায়।
+One machine needs {} seconds for a step. Now {} machines share the work, and talking takes {} seconds. How long is a step?	একটি যন্ত্রের এক ধাপে {} সেকেন্ড লাগে। এখন {}টি যন্ত্র কাজ ভাগ করে নেয়, আর কথাবার্তায় লাগে {} সেকেন্ড। একটি ধাপ কত লম্বা?
+One of the values is None, which is nothing. Often a function is missing its return.	একটি মান None, অর্থাৎ কিছুই না। প্রায়ই কোনো ফাংশনে return বাদ পড়ে।
+One of them may be good.	তার একটি ভালো হতে পারে।
+One point may be luck.	এক পয়েন্ট ভাগ্যও হতে পারে।
+One result feeds the next	এক ফল যায় পরেরটিতে
+One round of grouping	দল বানানোর এক রাউন্ড
+One run may just be lucky. Train with several seeds, and tell the mean and the spread.	একটি রান শুধু ভাগ্যবান হতে পারে। কয়েকটি সিড দিয়ে প্রশিক্ষণ দিন, আর গড় ও বিস্তার জানান।
+One run says nothing about the spread	একটি রান বিস্তার সম্পর্কে কিছুই বলে না
+One score for every page. A word that every page has should not help any of them.	প্রতিটি পৃষ্ঠার জন্য একটি স্কোর। যে শব্দ সব পৃষ্ঠায় আছে তা কারও কাজে লাগা উচিত নয়।
+One step at a time	একবারে এক ধাপ
+One step of a tokenizer	টোকেনাইজারের এক ধাপ
+One that can chat gives real answers. The small demo model works for the steps, but it cannot really talk.	যে মডেল কথোপকথন করতে পারে তা আসল উত্তর দেয়। ধাপগুলোর জন্য ছোট ডেমো মডেলেই চলে, কিন্তু সে আসলে কথা বলতে পারে না।
+One way is by layers. Each card holds a few floors and hands its numbers to the next. That needs little talking.	একটি উপায় লেয়ার ধরে। প্রতিটি কার্ড কয়েকটি তলা রাখে আর নিজের সংখ্যাগুলো পরেরটিকে দেয়। তাতে অল্প কথাবার্তা লাগে।
+Only at the end is the code opened, once, and the big picture appears. Each step had 48 times fewer numbers to clean.	শুধু শেষে, একবারই কোডটি খোলা হয়, আর বড় ছবিটি দেখা দেয়। প্রতিটি ধাপে পরিষ্কার করার সংখ্যা ছিল 48 গুণ কম।
+Only if it is a number	শুধু যদি তা সংখ্যা হয়
+Only if one example fits at a time.	শুধু যদি একবারে একটি উদাহরণ ধরে।
+Only if you ignore the places.	শুধু যদি স্থানগুলো উপেক্ষা করেন।
+Only if you train the model again	শুধু মডেলকে আবার প্রশিক্ষণ দিলে
+Open a lesson's program	একটি পাঠের প্রোগ্রাম খুলুন
+Open an exercise	একটি অনুশীলন খুলুন
+Open any text model you have. If you have none, choose the small demo model on the Models page. It comes with the app. It is a toy: every part works, but what it writes makes no sense.	আপনার যেকোনো টেক্সট মডেল খুলুন। না থাকলে “মডেল” পৃষ্ঠায় ছোট ডেমো মডেলটি বেছে নিন। এটি অ্যাপের সঙ্গেই আসে। এটি একটি খেলনা: প্রতিটি অংশ কাজ করে, কিন্তু এটি যা লেখে তার কোনো অর্থ হয় না।
+Or the page was found, but the answer says something else. Then the answer is not faithful to the page.	অথবা পৃষ্ঠাটি পাওয়া গেছে, কিন্তু উত্তর বলছে অন্য কথা। তখন উত্তরটি পৃষ্ঠার প্রতি বিশ্বস্ত নয়।
+Our ears hear small steps between low tones, but not between high ones. So there are many narrow bands below and few wide ones above.	আমাদের কান নিচু সুরের মধ্যে ছোট পার্থক্য শোনে, কিন্তু উঁচু সুরের মধ্যে নয়। তাই নিচে অনেক সরু ব্যান্ড আর ওপরে অল্প কয়েকটি চওড়া ব্যান্ড থাকে।
+Output = input + what the layer adds.	আউটপুট = ইনপুট + লেয়ার যা যোগ করে।
+Overlap ÷ the area both cover together.	ওভারল্যাপ ÷ দুটি মিলে যতটা জায়গা ঢাকে।
+Pages brought	আনা পৃষ্ঠা
+Pages kept	রাখা পৃষ্ঠা
+Pages read	পড়া পাতা
+Pages × thousandths of a second for each, divided by 1,000.	পৃষ্ঠা × প্রতিটির জন্য সেকেন্ডের হাজার ভাগের ভাগ, 1,000 দিয়ে ভাগ।
+Paint small, then enlarge	ছোট করে আঁকুন, তারপর বড় করুন
+Pay the bill	বিল পরিশোধ
+People whose film was in the first five ÷ all people.	যাদের চলচ্চিত্র প্রথম পাঁচটিতে ছিল ÷ সব মানুষ।
+People × the share that gets the new version.	মানুষ × যে অংশ নতুন সংস্করণ পায়।
+People × tokens ÷ one million × price.	মানুষ × টোকেন ÷ দশ লাখ × দাম।
+Perhaps, but a wanted change does the same.	হতে পারে, কিন্তু ইচ্ছা করে করা বদলেও একই হয়।
+Pick on the map first, then look	আগে মানচিত্রে বাছুন, তারপর দেখুন
+Pick the test days at random, and the model has already seen the days after them. In real life nobody has.	পরীক্ষার দিন এলোমেলোভাবে বাছলে মডেল তার পরের দিনগুলো আগেই দেখে ফেলে। বাস্তবে তা কেউ দেখেনি।
+Picked for a closer look	কাছ থেকে দেখার জন্য বাছা
+Pictures that move	যে ছবি নড়ে
+Piece {} holds the whole answer	টুকরো {}-এ পুরো উত্তর আছে
+Pieces of any size can overlap.	যেকোনো আকারের টুকরো ওভারল্যাপ করতে পারে।
+Places in the two lists: page A {} and {}, page B {} and {}, page C {} and {}. Which page wins after joining?	দুটি তালিকায় স্থান: পৃষ্ঠা A {} ও {}, পৃষ্ঠা B {} ও {}, পৃষ্ঠা C {} ও {}। এক করার পর কোন পৃষ্ঠা জেতে?
+Position	অবস্থান
+Position {} holds {}	অবস্থান {}-এ আছে {}
+Positions start at 0, and [-1] is the last value.	অবস্থান শুরু হয় 0 থেকে, আর [-1] হলো শেষ মান।
+Precision and recall	প্রিসিশন ও রিকল
+Predict a number instead of a name, and be better than the simplest rule.	নামের বদলে একটি সংখ্যা অনুমান করুন, আর সবচেয়ে সরল নিয়মের চেয়ে ভালো করুন।
+Predict the next word	পরের শব্দ অনুমান করুন
+Predict tomorrow's sales	আগামীকালের বিক্রি অনুমান করুন
+Press Run. What the program prints comes here.	“চালান” চাপুন। প্রোগ্রাম যা ছাপবে তা এখানে আসবে।
+Price	দাম
+Prices	দাম
+Print five lines. The first has one #, the second two, and so on.	পাঁচটি লাইন ছাপুন। প্রথমটিতে একটি #, দ্বিতীয়টিতে দুটি, এভাবে চলবে।
+Print the numbers from 1 to 15. For multiples of 3 print fizz instead, for multiples of 5 buzz, and for both fizzbuzz.	1 থেকে 15 পর্যন্ত সংখ্যা ছাপুন। 3-এর গুণিতকের বদলে fizz, 5-এর গুণিতকের বদলে buzz, আর দুটিরই গুণিতক হলে fizzbuzz ছাপুন।
+Print the word Hello, and on the next line the number 42.	Hello শব্দটি ছাপুন, আর পরের লাইনে 42 সংখ্যাটি।
+Printed so far	এ পর্যন্ত যা ছাপা হয়েছে
+Programs from the lessons	পাঠের প্রোগ্রাম
+Put both together: one score for every page, and the best one wins.	দুটিকে এক করুন: প্রতিটি পৃষ্ঠার একটি স্কোর, আর সেরাটি জেতে।
+Put in a warm Saturday with an offer, then a cold Tuesday without one. Does the answer change the way you expect?	ছাড়সহ একটি গরম শনিবার দিন, তারপর ছাড় ছাড়া একটি ঠান্ডা মঙ্গলবার। উত্তর কি আপনার প্রত্যাশামতো বদলায়?
+Put the known numbers in order and take the middle one.	জানা সংখ্যাগুলো ক্রমে সাজান আর মাঝেরটি নিন।
+Put what was said above what was written. A word can be swapped, missing, or added.	যা বলা হয়েছে তা যা লেখা হয়েছে তার ওপরে বসান। কোনো শব্দ বদলে যেতে, বাদ পড়তে বা বাড়তি আসতে পারে।
+Python cannot read this line. Look for a missing bracket, quote or colon here or in the line above.	Python এই লাইনটি পড়তে পারছে না। এখানে বা ওপরের লাইনে বাদ পড়া বন্ধনী, উদ্ধৃতি চিহ্ন বা কোলন খুঁজুন।
+Python does not know this name. Check the spelling, or give it a value before this line. A text needs quotes.	Python এই নামটি চেনে না। বানান দেখুন, অথবা এই লাইনের আগে একে মান দিন। টেক্সটের জন্য উদ্ধৃতি চিহ্ন লাগে।
+Python from zero	শূন্য থেকে Python
+Python has this, but the Code lab does not. Everything in the lessons works without it.	Python-এ এটি আছে, কিন্তু কোড ল্যাবে নেই। পাঠের সবকিছু এটি ছাড়াই চলে।
+Python is a language for telling a computer what to do. The word print means: show this on the screen.	Python হলো কম্পিউটারকে কী করতে হবে তা বলার ভাষা। print শব্দের অর্থ: এটি স্ক্রিনে দেখাও।
+Python keeps numbers and texts apart. Between two numbers, + adds.	Python সংখ্যা আর টেক্সটকে আলাদা রাখে। দুটি সংখ্যার মাঝে + যোগ করে।
+Python loop	Python লুপ
+Python reports an error	Python একটি ত্রুটি জানায়
+Raise the limit a little	সীমা একটু বাড়ানো
+Rank × (inputs + outputs).	র‍্যাঙ্ক × (ইনপুট + আউটপুট)।
+Rare words count more	বিরল শব্দের গুরুত্ব বেশি
+ReLU: below zero becomes zero, above zero stays.	ReLU: শূন্যের নিচে হলে শূন্য, ওপরে হলে যেমন আছে তেমন।
+Read mails	মেইল পড়া
+Read the Code lab	কোড ল্যাব পড়ুন
+Read the last line first: it says what is wrong. Then look for the line number: it says where.	আগে শেষ লাইনটি পড়ুন: তা বলে কী ভুল। তারপর লাইন নম্বর খুঁজুন: তা বলে কোথায়।
+Read the last line of the error and the line number. Each run shows the next mistake.	ত্রুটির শেষ লাইন আর লাইন নম্বর পড়ুন। প্রতিটি রান পরের ভুলটি দেখায়।
+Read the red text	লাল লেখাটি পড়ুন
+Read the summary again	সারাংশটি আবার পড়তে পারে
+Remember it with more thinking	আরও ভেবে মনে করতে পারে
+Repair a broken program	ভাঙা প্রোগ্রাম ঠিক করুন
+Repair a program	একটি প্রোগ্রাম ঠিক করুন
+Repair the display	ডিসপ্লে মেরামত
+Reset the password	পাসওয়ার্ড রিসেট
+Reward now + how much the future counts × the best value from there.	এখনকার পুরস্কার + ভবিষ্যতের গুরুত্ব × সেখান থেকে সেরা মান।
+Reward − what was expected. Below zero means: do it less.	পুরস্কার − যা প্রত্যাশা করা হয়েছিল। শূন্যের নিচে মানে: এটি কম করুন।
+Rewards for thinking	চিন্তার জন্য পুরস্কার
+Rhythm in days	ছন্দ, দিনে
+Rhythm of {} days: the rest is {} cups a day	{} দিনের ছন্দ: বাকি দিনে {} কাপ
+Right answers ÷ all answers × 100.	সঠিক উত্তর ÷ সব উত্তর × 100।
+Right. 25 is equal to 25, not bigger.	ঠিক। 25 হলো 25-এর সমান, বড় নয়।
+Right. Nobody knows it today.	ঠিক। আজ তা কেউ জানে না।
+Right. The job does not need it, and it cannot be undone.	ঠিক। কাজের জন্য এটি লাগে না, আর এটি ফেরানো যায় না।
+Right. The two words are used in the same way.	ঠিক। শব্দ দুটি একইভাবে ব্যবহার হয়।
+Right. Then the first search must bring more, or search better.	ঠিক। তাহলে প্রথম খোঁজাকে আরও বেশি আনতে হবে, অথবা আরও ভালো খুঁজতে হবে।
+Right. x only grows, so it always stays above 0.	ঠিক। x শুধু বাড়ে, তাই সব সময় 0-এর ওপরে থাকে।
+Room − everything already in it.	জায়গা − তাতে যা যা আগে থেকেই আছে।
+Round brackets call a function, and this is not one. For a place in a list use square brackets. Perhaps you used the name of a function for a value.	গোল বন্ধনী একটি ফাংশনকে ডাকে, আর এটি ফাংশন নয়। তালিকার কোনো অবস্থানের জন্য বর্গাকার বন্ধনী ব্যবহার করুন। হয়তো কোনো ফাংশনের নাম একটি মানের জন্য ব্যবহার করেছেন।
+Rounds done	শেষ হওয়া পাক
+Rounds: {}. This atom knows of {} of the {} atoms	রাউন্ড: {1}। এই পরমাণু {3}টির মধ্যে {2}টি পরমাণুর কথা জানে
+Row of the first times column of the second.	প্রথমটির সারি গুণ দ্বিতীয়টির কলাম।
+Rows of records	রেকর্ডের সারি
+Rows × the share. 20% is 0.2.	সারি × অংশ। 20% হলো 0.2।
+Rows ÷ batch size gives the steps of one round. Then × rounds.	সারি ÷ ব্যাচের আকার দেয় এক রাউন্ডের ধাপ। তারপর × রাউন্ড।
+Run both with several seeds	দুটিই কয়েকটি সিড দিয়ে চালান
+Run the program	প্রোগ্রাম চালান
+Running…	চলছে…
+Same group: {} apart. Different groups: {}	একই দল: দূরত্ব {}। আলাদা দল: {}
+Saturday	শনিবার
+Say hello	হ্যালো বলুন
+Score a page	একটি পৃষ্ঠাকে স্কোর দিন
+Search by meaning is weak with names and numbers. Part X-204 and part X-205 lie almost on the same place.	অর্থ দিয়ে খোঁজা নাম ও সংখ্যায় দুর্বল। যন্ত্রাংশ X-204 আর যন্ত্রাংশ X-205 প্রায় একই জায়গায় থাকে।
+Second hit on place	দ্বিতীয় মিলের স্থান
+Second look back	দ্বিতীয় পেছনে তাকানো
+Second look: {} pages × {} seconds = {} seconds	দ্বিতীয়বার দেখা: {} পৃষ্ঠা × {} সেকেন্ড = {} সেকেন্ড
+Second number	দ্বিতীয় সংখ্যা
+Seconds × frames in each second.	সেকেন্ড × প্রতি সেকেন্ডের ফ্রেম।
+Seconds × measurements in each second.	সেকেন্ড × প্রতি সেকেন্ডের মাপ।
+Seeds	সিড
+Send a parcel back	পার্সেল ফেরত পাঠানো
+Send mails	মেইল পাঠানো
+Set a limit	একটি সীমা দিন
+Set a limit on its steps. And let it ask a person before anything that cannot be undone.	তার ধাপের একটি সীমা দিন। আর যা ফেরানো যায় না, তা করার আগে তাকে একজন মানুষকে জিজ্ঞেস করতে দিন।
+Set both values. Click a card to switch between number and text.	দুটি মানই ঠিক করুন। সংখ্যা ও টেক্সটের মধ্যে বদলাতে একটি কার্ডে ক্লিক করুন।
+Set the limit, then push the new chance up.	সীমা ঠিক করুন, তারপর নতুন সম্ভাবনাকে ওপরে ঠেলুন।
+Set the two numbers. The whole array follows.	সংখ্যা দুটি ঠিক করুন। পুরো অ্যারে সেই অনুযায়ী বদলায়।
+Seven days hold each weekday once	সাত দিনে সপ্তাহের প্রতিটি দিন একবার থাকে
+Seven is enough to be sure	নিশ্চিত হতে সাতই যথেষ্ট
+Share right	সঠিকের অংশ
+Shots	শট
+Side ÷ patch, times itself.	পাশ ÷ প্যাচ, নিজের সঙ্গে গুণ।
+Side − filter + 1: the filter must fit inside.	পাশ − ফিল্টার + 1: ফিল্টারটি পুরোপুরি ভেতরে ধরতে হবে।
+Size does not bring it back.	আকার তাকে ফিরিয়ে আনে না।
+Sketch	রেখাচিত্র
+Slices read	পড়া ফালি
+Slips found	ধরা পড়া ভুল
+Slope × size, then add the start.	ঢাল × আকার, তারপর শুরুর মান যোগ করুন।
+Small models from nothing	শূন্য থেকে ছোট মডেল
+Small slips add up. If each step is right 95 times in 100, twenty steps all go right only 36 times in 100.	ছোট ভুল জমতে থাকে। প্রতিটি ধাপ 100 বারে 95 বার ঠিক হলে, বিশটি ধাপের সবগুলো ঠিক হয় 100 বারে মাত্র 36 বার।
+So a second network guesses how many points will come. It is called the critic. What counts is points minus guess.	তাই দ্বিতীয় একটি নেটওয়ার্ক অনুমান করে কত পয়েন্ট আসবে। একে বলে ক্রিটিক। যা গোনা হয় তা হলো পয়েন্ট বিয়োগ অনুমান।
+So all frames are painted together. Each spot also looks at the same spot in the frames before and after.	তাই সব ফ্রেম একসঙ্গে আঁকা হয়। প্রতিটি বিন্দু আগের ও পরের ফ্রেমের একই বিন্দুর দিকেও তাকায়।
+So change one thing, measure, and put it back. Now each idea has its own number. One of them even did harm.	তাই একটি জিনিস বদলান, মাপুন, আর আগের মতো করে দিন। এখন প্রতিটি ধারণার নিজের সংখ্যা আছে। একটি তো ক্ষতিই করেছে।
+So check after each step. A slip found at once costs one step. A slip found at the end can cost the whole job.	তাই প্রতিটি ধাপের পর যাচাই করুন। সঙ্গে সঙ্গে ধরা ভুলের দাম এক ধাপ। শেষে ধরা ভুলে পুরো কাজটিই যেতে পারে।
+So compare the new chance with the old one. Once it has grown by a fifth, pushing further brings nothing more.	তাই নতুন সম্ভাবনাকে পুরোনোটির সঙ্গে তুলনা করুন। তা এক-পঞ্চমাংশ বেড়ে গেলে আরও ঠেললে আর কিছু মেলে না।
+So give a sketch too, or a map of near and far. A helper network reads it and guides every step.	তাই একটি রেখাচিত্রও দিন, অথবা দূর আর কাছের মানচিত্র। একটি সহায়ক নেটওয়ার্ক তা পড়ে আর প্রতিটি ধাপকে পথ দেখায়।
+So it reads only the pages that were brought, and puts the best on top. Only those few go to the language model.	তাই সে শুধু আনা পৃষ্ঠাগুলো পড়ে আর সেরাগুলো ওপরে রাখে। শুধু সেই কয়েকটিই ভাষা মডেলের কাছে যায়।
+So learn what is normal. Then measure how far each new value is from what was expected.	তাই শিখুন স্বাভাবিক কী। তারপর মাপুন প্রতিটি নতুন মান প্রত্যাশিত মান থেকে কত দূরে।
+So make a cut in time. Learn from all days before it, test on the days after it. Then move the cut and do it again.	তাই সময়ে একটি কাট দিন। তার আগের সব দিন থেকে শিখুন, পরের দিনগুলোতে পরীক্ষা করুন। তারপর কাট সরিয়ে আবার করুন।
+So measure both by themselves. A bad search and a careless answer need different cures.	তাই দুটি আলাদাভাবে মাপুন। খারাপ খোঁজা আর অসাবধান উত্তরের প্রতিকার আলাদা।
+So reward what you really want: a clean floor at the end. And always watch what the model does for its points.	তাই আসলে যা চান তার জন্যই পুরস্কার দিন: শেষে একটি পরিষ্কার মেঝে। আর পয়েন্টের জন্য মডেল কী করে তা সব সময় খেয়াল রাখুন।
+So run both and join the two lists. A page that stands high in both comes out on top.	তাই দুটিই চালান আর তালিকা দুটি এক করুন। যে পৃষ্ঠা দুটিতেই ওপরে, সেটি সবার ওপরে আসে।
+So take walks. From each dot, follow the lines by chance and note which dots you meet.	তাই হাঁটতে বেরোন। প্রতিটি বিন্দু থেকে রেখা ধরে এলোমেলোভাবে চলুন আর কোন কোন বিন্দু পেলেন তা লিখুন।
+So that a thing stays the same thing	যাতে একটি জিনিস সেই জিনিসই থাকে
+So the noise is taken away somewhere smaller: in the short code of an autoencoder.	তাই নয়েজ সরানো হয় ছোট একটি জায়গায়: অটোএনকোডারের ছোট কোডে।
+So the pieces overlap a little. What is cut in one piece is whole in the next one.	তাই টুকরোগুলো একটু ওভারল্যাপ করে। যা এক টুকরোতে কাটা, তা পরেরটিতে পুরো থাকে।
+So use two small networks: one for people, one for things. Both give a place on the same map. The places of the things are stored.	তাই দুটি ছোট নেটওয়ার্ক নিন: একটি মানুষের জন্য, একটি জিনিসের জন্য। দুটিই একই মানচিত্রে জায়গা দেয়। জিনিসগুলোর জায়গা সংরক্ষণ করা থাকে।
+So write yesterday and last week next to today. Each day becomes one row: the past is the question, today is the answer.	তাই গতকাল আর গত সপ্তাহকে আজকের পাশে লিখুন। প্রতিটি দিন হয় একটি সারি: অতীত হলো প্রশ্ন, আজ হলো উত্তর।
+So x = x + 1 makes x one bigger. The new value takes the place of the old one.	তাই x = x + 1 করলে x এক বাড়ে। নতুন মান পুরোনোটির জায়গা নেয়।
+Solution	সমাধান
+Something in them is different	তাদের মধ্যে কিছু একটা আলাদা
+Something inside the loop must change. Here x doubles in every round, until it is no longer below 20.	লুপের ভেতরে কিছু একটা বদলাতেই হবে। এখানে প্রতি পাকে x দ্বিগুণ হয়, যতক্ষণ না তা আর 20-এর নিচে থাকে।
+Something is not right	কিছু একটা ঠিক নেই
+Sound in slices	ফালি ফালি ধ্বনি
+Speech and sound	কথা ও ধ্বনি
+Speech changes all the time. So the sound is cut into short slices, often 25 thousandths of a second long, that overlap.	কথা সব সময় বদলায়। তাই ধ্বনিকে ছোট ছোট ফালিতে কাটা হয়, প্রায়ই এক সেকেন্ডের হাজার ভাগের 25 ভাগ লম্বা, আর ফালিগুলো ওভারল্যাপ করে।
+Speed is the number of frames in a second.	গতি হলো এক সেকেন্ডে ফ্রেমের সংখ্যা।
+Spell the name as it was given	নামটি যেভাবে দেওয়া হয়েছিল সেভাবেই লিখুন
+Split into training and test	প্রশিক্ষণ ও পরীক্ষায় ভাগ করুন
+Square both, add, take the root.	দুটিরই বর্গ করুন, যোগ করুন, বর্গমূল নিন।
+Square brackets need a list, a text or a dict in front of them.	বর্গাকার বন্ধনীর আগে একটি তালিকা, টেক্সট বা ডিকশনারি থাকতে হয়।
+Square each miss, then take the mean.	প্রতিটি ভুলের বর্গ করুন, তারপর গড় নিন।
+Start again	আবার শুরু করুন
+Start with 0. zip(a, b) gives the pairs.	0 দিয়ে শুরু করুন। zip(a, b) জোড়াগুলো দেয়।
+Start with an empty list. len(w) counts the letters, append adds a word.	খালি তালিকা দিয়ে শুরু করুন। len(w) অক্ষর গোনে, append একটি শব্দ যোগ করে।
+Start with the first value. Whenever a value is bigger, store it and its position.	প্রথম মান দিয়ে শুরু করুন। কোনো মান বড় হলেই সেটি আর তার অবস্থান রাখুন।
+Start with what you do have: what most people like, what the person tells you, and what each film is about.	যা আছে তা দিয়ে শুরু করুন: বেশির ভাগ মানুষ কী পছন্দ করে, মানুষটি আপনাকে কী বলে, আর প্রতিটি চলচ্চিত্র কী নিয়ে।
+Step by step	ধাপে ধাপে
+Step to the next	পরেরটির দূরত্ব
+Steps in a walk	এক হাঁটায় ধাপ
+Steps × looks for each step × time for one look.	ধাপ × প্রতি ধাপে দেখা × একবার দেখার সময়।
+Stop in time	সময়মতো থামুন
+Stop when x reaches	থামুন যখন x পৌঁছায়
+Store in mean a dict with the average temperature of every city.	mean-এ একটি ডিকশনারি রাখুন যাতে প্রতিটি শহরের গড় তাপমাত্রা আছে।
+Store it under the name	নামটির নিচে রাখুন
+Store the sum 1 + 2 + 3 and so on up to 100 in total. Let a loop do it.	1 + 2 + 3 এভাবে 100 পর্যন্ত যোগফল total-এ রাখুন। কাজটি একটি লুপকে করতে দিন।
+Storing them is easy. Finding the right words in them is not.	সংরক্ষণ করা সহজ। তার মধ্যে ঠিক শব্দগুলো খুঁজে পাওয়া সহজ নয়।
+Strange sounds	অদ্ভুত আওয়াজ
+Strangers are taken for the owner	অচেনা মানুষকে মালিক ধরা হয়
+Sunday	রবিবার
+Swap two values	দুটি মান অদলবদল করুন
+Switch number and text	সংখ্যা ও টেক্সট বদলান
+Switch on one idea at a time. Then find the best mix.	একবারে একটি ধারণা চালু করুন। তারপর সেরা মিশ্রণটি খুঁজুন।
+Switch the notes on and off. How much is left to guess?	নোটগুলো চালু ও বন্ধ করুন। অনুমান করার কতটা বাকি থাকে?
+Take a text apart	টেক্সট খুলে ভাগ করুন
+Take the mean of seven days, and move on day by day. The rhythm of the week disappears. What stays is the trend.	সাত দিনের গড় নিন, আর এক দিন করে এগোন। সপ্তাহের ছন্দ মিলিয়ে যায়। যা থাকে তা হলো প্রবণতা।
+Take the trend away and average all Mondays, all Tuesdays and so on. That is the season. What is left over is the rest.	প্রবণতা সরিয়ে দিন, আর সব সোমবার, সব মঙ্গলবার এভাবে গড় নিন। সেটিই মৌসুম। যা পড়ে থাকে তা হলো বাকি।
+Take tokens from the likeliest down until their chances reach the limit.	সবচেয়ে সম্ভাব্য টোকেন থেকে নিচের দিকে নিতে থাকুন, যতক্ষণ না তাদের সম্ভাবনা সীমায় পৌঁছায়।
+Talking	কথাবার্তা
+Talking takes time. With twice as many machines the work halves, but the talking does not. So the gain gets smaller and smaller.	কথা বলতে সময় লাগে। যন্ত্র দ্বিগুণ হলে কাজ অর্ধেক হয়, কিন্তু কথাবার্তা নয়। তাই লাভ ক্রমেই কমে।
+Taste as two short lists	পছন্দ, দুটি ছোট তালিকা হিসেবে
+Teach a line by itself	যে রেখা নিজে শেখে
+Test each change on its own	প্রতিটি বদল আলাদাভাবে পরীক্ষা করা
+Test it as time runs	সময় যেভাবে চলে সেভাবে পরীক্ষা করুন
+Text stands in quotes and is shown as it is. Numbers stand without quotes, and the computer can calculate with them.	টেক্সট উদ্ধৃতি চিহ্নের ভেতরে থাকে এবং যেমন আছে তেমনই দেখানো হয়। সংখ্যা উদ্ধৃতি চিহ্ন ছাড়া থাকে, আর কম্পিউটার তা দিয়ে হিসাব করতে পারে।
+That follows the words harder, and words are vague about places.	তাতে শব্দগুলো আরও কড়াভাবে মানা হয়, আর জায়গার ব্যাপারে শব্দ অস্পষ্ট।
+That happens when the limit is too tight.	তা হয় সীমা খুব আঁটসাঁট হলে।
+That is a lot of work. Five seconds with 24 frames each are 120 pictures.	এটি অনেক কাজ। প্রতি সেকেন্ডে 24 ফ্রেম হলে পাঁচ সেকেন্ডে 120টি ছবি।
+That is a position. A list is made for it.	এটি একটি অবস্থান। তার জন্য আছে তালিকা।
+That is a problem for a search by exact words.	সেটি হুবহু শব্দ খোঁজার সমস্যা।
+That is part of its job, and easy to undo.	এটি তার কাজের অংশ, আর সহজেই ফেরানো যায়।
+That is picking luck, not a better model.	সেটি ভাগ্য বাছা, ভালো মডেল নয়।
+That is the share of words that were right.	সেটি সঠিক শব্দের অংশ।
+That is what append does with a list.	তালিকায় সেটি করে append।
+That it should think longer	যে আরও বেশি সময় ভাবা উচিত
+That needs numbers: 5 + 5, without quotes.	তার জন্য সংখ্যা চাই: 5 + 5, উদ্ধৃতি চিহ্ন ছাড়া।
+That only makes the score look good.	তাতে শুধু স্কোর ভালো দেখায়।
+That was the last one. Every exercise is solved.	এটিই ছিল শেষটি। সব অনুশীলনের সমাধান হয়েছে।
+That would be a batch of 64.	সেটি হতো 64-এর ব্যাচ।
+That would be replace(" ", "").	সেটি হতো replace(" ", "")।
+That would be the slow way.	সেটি হতো ধীর উপায়।
+The Code lab has the modules math, random and statistics. For numpy and others, take your program to a Python on your computer.	কোড ল্যাবে math, random ও statistics মডিউল আছে। numpy ও অন্যগুলোর জন্য প্রোগ্রামটি আপনার কম্পিউটারের Python-এ নিয়ে যান।
+The alarm rings all day, and mostly for nothing. What do you do?	সতর্কঘণ্টা সারা দিন বাজে, আর বেশির ভাগই অকারণে। আপনি কী করবেন?
+The answer drowns in other text	উত্তরটি অন্য টেক্সটে ডুবে যায়
+The answer is {}.	উত্তর হলো {}।
+The batch has become too easy	ব্যাচটি খুব সহজ হয়ে গেছে
+The batch you want ÷ the examples that fit.	যে ব্যাচ চান ÷ যতগুলো উদাহরণ ধরে।
+The big network looks at everything	বড় নেটওয়ার্ক সবকিছু দেখে
+The blank keeps the two groups of o apart.	ফাঁকা চিহ্ন o-এর দুটি দলকে আলাদা রাখে।
+The calendar is known in advance.	ক্যালেন্ডার আগে থেকেই জানা।
+The careful model needs {} thousandths of a second for a page. How many seconds does it need for {} pages?	যে মডেল মন দিয়ে পড়ে, তার এক পৃষ্ঠায় সেকেন্ডের হাজার ভাগের {} ভাগ লাগে। {}টি পৃষ্ঠায় কত সেকেন্ড লাগে?
+The centre is the middle: add the numbers and divide by how many there are.	কেন্দ্র হলো মাঝখান: সংখ্যাগুলো যোগ করে কয়টি আছে তা দিয়ে ভাগ করুন।
+The colon after the question was missing	প্রশ্নের পরের কোলনটি বাদ পড়েছিল
+The computer reads the lines from top to bottom, one at a time. Each print starts a new line on the screen.	কম্পিউটার লাইনগুলো ওপর থেকে নিচে, একটি একটি করে পড়ে। প্রতিটি print স্ক্রিনে নতুন লাইন শুরু করে।
+The critic expected 8 and the move brought 5. What happens?	ক্রিটিক 8 আশা করেছিল, আর চালটি এনেছে 5। কী হয়?
+The data is the same	ডেটা একই
+The days after the ones it learned from	যে দিনগুলো থেকে শিখেছে তার পরের দিনগুলো
+The days that are easiest to guess	যে দিনগুলো অনুমান করা সবচেয়ে সহজ
+The detail is not in there.	খুঁটিনাটিটি সেখানে নেই।
+The dict has no such key. Ask with "in" first, or use get().	ডিকশনারিতে এমন কোনো চাবি নেই। আগে "in" দিয়ে জিজ্ঞেস করুন, অথবা get() ব্যবহার করুন।
+The difference is what counts.	গোনা হয় পার্থক্যটি।
+The direction hardly changes on the way	পথে দিক প্রায় বদলায়ই না
+The drawing does not matter.	কীভাবে আঁকা, তাতে কিছু আসে যায় না।
+The error is about a name, not about a number.	ত্রুটিটি একটি নাম নিয়ে, সংখ্যা নিয়ে নয়।
+The examples are the same.	উদাহরণগুলো একই।
+The file is still called data.csv, but someone has corrected a price. Same name, other data.	ফাইলের নাম এখনো data.csv, কিন্তু কেউ একটি দাম ঠিক করেছে। একই নাম, অন্য ডেটা।
+The file must be large	ফাইলটি বড় হতে হবে
+The film has as many frames as before.	চলচ্চিত্রে ফ্রেম আগের মতোই থাকে।
+The first search is fast but rough. It compares places on the map and brings back many pages at once.	প্রথম খোঁজা দ্রুত কিন্তু মোটাদাগের। এটি মানচিত্রের জায়গা তুলনা করে আর একবারে অনেক পৃষ্ঠা আনে।
+The function calls itself without an end. It needs a case where it simply returns.	ফাংশনটি নিজেকে ডেকেই চলেছে, শেষ নেই। এমন একটি অবস্থা দরকার যেখানে সেটি শুধু ফিরে আসে।
+The function needs more values than it was given in the brackets.	বন্ধনীতে যত মান দেওয়া হয়েছে, ফাংশনটির তার চেয়ে বেশি মান দরকার।
+The function was given more values than it takes.	ফাংশনটি যত মান নেয়, তার চেয়ে বেশি দেওয়া হয়েছে।
+The guesses are sales without the last day, the truth is sales without the first day.	অনুমানগুলো হলো শেষ দিন ছাড়া sales, আর সত্য হলো প্রথম দিন ছাড়া sales।
+The guesses are: b, o, o, blank, o, k. Which word is it?	অনুমানগুলো: b, o, o, ফাঁকা, o, k। শব্দটি কী?
+The hidden film was in the first five for {} of {} people. Which share is that, from 0 to 1?	লুকানো চলচ্চিত্রটি {2} জনের মধ্যে {1} জনের প্রথম পাঁচটিতে ছিল। অংশটি কত, 0 থেকে 1?
+The inner brackets first. What comes back goes into the function again.	আগে ভেতরের বন্ধনী। যা ফেরত আসে তা আবার ফাংশনে যায়।
+The inner sizes must be equal; the outer ones remain.	ভেতরের মাপ দুটি সমান হতে হবে; বাইরের দুটি থেকে যায়।
+The inputs are no longer like the ones it learned from: that is drift.	যা থেকে শিখেছিল, ইনপুট আর তেমন নেই: এটিই ড্রিফট।
+The job can be done, and a trick opens no door	কাজটি করা যায়, আর কোনো কৌশলে দরজা খোলে না
+The job can be done, but {} of 3 doors are open to a trick	কাজটি করা যায়, কিন্তু 3টির মধ্যে {}টি দরজা কৌশলের জন্য খোলা
+The job is to sum up your mails. Which keys does the agent really need?	কাজটি হলো আপনার মেইলের সারাংশ করা। এজেন্টের আসলে কোন চাবিগুলো দরকার?
+The key {} is not there. Python stops.	{} চাবিটি নেই। Python থেমে যায়।
+The kind of value does not matter. It was never handed back.	মান কোন ধরনের তাতে কিছু আসে যায় না। তা কখনো ফেরতই দেওয়া হয়নি।
+The largest value	সবচেয়ে বড় মান
+The last line says: NameError: name 'prise' is not defined. What do you check first?	শেষ লাইনটি বলছে: NameError: name 'prise' is not defined. আপনি প্রথমে কী দেখবেন?
+The learned roads are not perfectly straight, but nearly. So a few steps can be enough.	শেখা রাস্তাগুলো পুরোপুরি সোজা নয়, তবে প্রায় সোজা। তাই অল্প কয়েকটি ধাপই যথেষ্ট হতে পারে।
+The line above ends with a colon, so the next line must begin four spaces further in.	ওপরের লাইনটি কোলনে শেষ হয়েছে, তাই পরের লাইনটি চারটি ফাঁকা ঘর ভেতর থেকে শুরু হতে হবে।
+The list has no such place. The first is 0 and the last is its length minus 1.	তালিকায় এমন কোনো অবস্থান নেই। প্রথমটি 0, আর শেষটি তার দৈর্ঘ্য বিয়োগ 1।
+The list is [5, 8, 2]. Which value is at position 1?	তালিকাটি [5, 8, 2]। অবস্থান 1-এ কোন মান আছে?
+The loop adds each number to the total, one after the other.	লুপটি প্রতিটি সংখ্যা একটির পর একটি মোট যোগফলে যোগ করে।
+The loop ends after {} rounds. x is {}	{} পাকের পর লুপ শেষ হয়। x হলো {}
+The machine hums at night	যন্ত্রটি রাতে গুনগুন করে
+The map already knows both words.	মানচিত্রটি দুটি শব্দই আগে থেকে চেনে।
+The mean adds everything up, so one wild number pulls it. Add and divide.	গড় সবকিছু যোগ করে, তাই একটি বেখাপ্পা সংখ্যা তাকে টেনে নেয়। যোগ করে ভাগ করুন।
+The melody and the timing	সুর আর সময়ের ছন্দ
+The missing word counts too.	বাদ পড়া শব্দটিও গোনা হয়।
+The model does not even know the length.	মডেল দৈর্ঘ্যটি জানেই না।
+The model guessed {}, where - is the blank. Which word is it?	মডেল অনুমান করেছে {}, যেখানে - হলো ফাঁকা চিহ্ন। শব্দটি কী?
+The model has forgotten something	মডেল কিছু ভুলে গেছে
+The model is finished then	তখন মডেল শেষ হয়ে যায়
+The model writes a name and some values. Your program finds the function and runs it.	মডেল একটি নাম আর কিছু মান লেখে। আপনার প্রোগ্রাম ফাংশনটি খুঁজে চালায়।
+The molecule stays as it is.	অণুটি যেমন আছে তেমনই থাকে।
+The move becomes less likely	চালটির সম্ভাবনা কমে
+The name after for is a variable. In every round it holds the next value of the list.	for-এর পরের নামটি একটি ভেরিয়েবল। প্রতি পাকে তাতে তালিকার পরের মানটি থাকে।
+The name of the weekday	সপ্তাহের দিনের নাম
+The names are never read.	নামগুলো কখনো পড়াই হয় না।
+The network is not needed any more	নেটওয়ার্কের আর দরকার নেই
+The new picture has nothing left of yours. What do you change?	নতুন ছবিতে আপনার ছবির কিছুই নেই। আপনি কী বদলাবেন?
+The number 3	সংখ্যা 3
+The number is written on the page, so it can be found.	নম্বরটি পৃষ্ঠায় লেখা আছে, তাই পাওয়া যায়।
+The number of colours in it	তাতে কতগুলো রং আছে
+The number of documents	নথির সংখ্যা
+The number of looks the network takes	নেটওয়ার্ক কতবার দেখে
+The number of names on the left does not fit the number of values on the right.	বাঁ দিকের নামের সংখ্যা ডান দিকের মানের সংখ্যার সঙ্গে মেলে না।
+The number of texts does not push kappa to 0.	টেক্সটের সংখ্যা কাপ্পাকে 0-তে নামায় না।
+The number of words you write	আপনি কত শব্দ লেখেন
+The numbers or lists grew too large for the Code lab. Most often a loop runs too long.	সংখ্যা বা তালিকা কোড ল্যাবের জন্য খুব বড় হয়ে গেছে। বেশির ভাগ সময় কোনো লুপ অনেক বেশি চলে।
+The one with the hit on place 1	যেটির মিল 1 নম্বর স্থানে
+The one with the hit on place 5	যেটির মিল 5 নম্বর স্থানে
+The operation is for the whole array, not for one place.	কাজটি পুরো অ্যারের জন্য, একটি জায়গার জন্য নয়।
+The opposite: a long slice tells tones apart better.	উল্টোটা: লম্বা ফালি সুরগুলো আরও ভালো আলাদা করে।
+The other 6 rows are not in the sum, so they do not count.	বাকি 6টি সারি যোগফলে নেই, তাই সেগুলো গোনা হয় না।
+The other way cuts every table into strips. All cards work on each layer together. They wait less, but need very fast cables.	অন্য উপায়ে প্রতিটি টেবিল ফালি করে কাটা হয়। সব কার্ড প্রতিটি লেয়ারে একসঙ্গে কাজ করে। তারা কম অপেক্ষা করে, কিন্তু খুব দ্রুত কেবল লাগে।
+The page with the answer ({}) is in place {}	উত্তরসহ পৃষ্ঠাটি ({}) আছে {} নম্বর স্থানে
+The page with the highest score is read first.	সবচেয়ে বেশি স্কোরের পৃষ্ঠাটি আগে পড়া হয়।
+The person who asks	যিনি প্রশ্ন করেন
+The places stay. Only the limit moves.	জায়গাগুলো একই থাকে। শুধু সীমা সরে।
+The program around the model	মডেলের চারপাশের প্রোগ্রাম
+The program did not run anything. The error goes back to the model	প্রোগ্রাম কিছুই চালায়নি। ত্রুটিটি মডেলের কাছে ফিরে যায়
+The program ran on, but only its first steps are shown here.	প্রোগ্রামটি আরও চলেছে, তবে এখানে শুধু তার প্রথম ধাপগুলো দেখানো হচ্ছে।
+The program stops with an error. Repair that first.	প্রোগ্রামটি একটি ত্রুটিতে থেমে যায়। আগে সেটি ঠিক করুন।
+The question is fine. Its answer is simply False.	প্রশ্নটি ঠিক আছে। তার উত্তর শুধু False।
+The question of the loop has two parts: x < goal and steps < 10.	লুপের প্রশ্নের দুটি অংশ: x < goal আর steps < 10।
+The quotes make it text. Python does not calculate inside a text.	উদ্ধৃতি চিহ্ন একে টেক্সট বানায়। Python টেক্সটের ভেতরে হিসাব করে না।
+The recipe is filled in, with sales as the column to predict. Press Start Training. A loss of 1 is no better than always saying the average, 0 is perfect.	রেসিপিটি পূরণ করা আছে, অনুমান করার কলাম sales। “প্রশিক্ষণ শুরু করুন” চাপুন। লস 1 মানে সব সময় গড় বলার চেয়ে ভালো নয়, 0 হলো নিখুঁত।
+The result is what comes out. The seed goes in.	ফল হলো যা বেরোয়। সিড ঢোকে।
+The result is written into the text. The model reads it and answers in a sentence.	ফলটি টেক্সটের মধ্যে লেখা হয়। মডেল তা পড়ে আর একটি বাক্যে উত্তর দেয়।
+The right page is found for 95 of 100 questions, but only 60 answers are right. What do you work on?	100টির মধ্যে 95টি প্রশ্নে সঠিক পৃষ্ঠা পাওয়া যায়, কিন্তু মাত্র 60টি উত্তর সঠিক। আপনি কী নিয়ে কাজ করবেন?
+The right page is found for {}% of the questions. {}% of those answers follow the page. How many % are right in the end?	{}% প্রশ্নে সঠিক পৃষ্ঠা পাওয়া যায়। তার মধ্যে {}% উত্তর পৃষ্ঠাটি মেনে চলে। শেষে কত % সঠিক?
+The right page was not among the fifty that were brought. Can the second look save it?	সঠিক পৃষ্ঠাটি আনা পঞ্চাশটির মধ্যে ছিল না। দ্বিতীয়বার দেখা কি তাকে বাঁচাতে পারে?
+The rule behind the data is y = 2x + 1, but the program does not know it. Finish the loop: move w and b a small step against their slopes. After 500 rounds w must be close to 2 and b close to 1.	ডেটার পেছনের নিয়ম y = 2x + 1, কিন্তু প্রোগ্রাম তা জানে না। লুপটি শেষ করুন: w ও b-কে তাদের ঢালের উল্টো দিকে ছোট এক ধাপ সরান। 500 পাকের পর w হতে হবে 2-এর কাছাকাছি আর b 1-এর কাছাকাছি।
+The rule same as a week ago reaches about 0.45 here. If you are not below 0.2, change one thing and train again: more epochs, or another learning rate.	“এক সপ্তাহ আগের মতোই” নিয়মটি এখানে প্রায় 0.45 পায়। আপনি 0.2-এর নিচে না থাকলে একটি জিনিস বদলে আবার প্রশিক্ষণ দিন: আরও ইপক, অথবা অন্য লার্নিং রেট।
+The rules of football	ফুটবলের নিয়ম
+The sales of last week	গত সপ্তাহের বিক্রি
+The same answers as before	আগের মতোই উত্তর
+The same code: it is the same data	একই কোড: এটি একই ডেটা
+The screen is for people. The program itself got nothing back.	স্ক্রিন মানুষের জন্য। প্রোগ্রাম নিজে কিছুই ফেরত পায়নি।
+The search	খোঁজা
+The search by meaning	অর্থ দিয়ে খোঁজা
+The search for exact words	হুবহু শব্দ খোঁজা
+The second line stored a new value in x.	দ্বিতীয় লাইনটি x-এ নতুন মান রেখেছে।
+The sketch holds the places, the words fill them in. The same lines become a summer day or a winter night.	রেখাচিত্র জায়গাগুলো ঠিক রাখে, শব্দ সেগুলো ভরে দেয়। একই রেখা হয়ে ওঠে গ্রীষ্মের দিন বা শীতের রাত।
+The slices are made much longer. What gets worse?	ফালিগুলো অনেক লম্বা করা হলো। কী খারাপ হয়?
+The slope of x² is 2 × x.	x²-এর ঢাল 2 × x।
+The smaller error wins. A model must beat the simple guess.	কম ভুলটি জেতে। মডেলকে সরল অনুমানের চেয়ে ভালো হতে হবে।
+The sound gets louder	ধ্বনি আরও জোরে হয়
+The spaces at the start of the lines do not fit together. Lines of one block begin at the same place.	লাইনগুলোর শুরুর ফাঁকা ঘর একে অন্যের সঙ্গে মেলে না। এক ব্লকের লাইনগুলো একই জায়গা থেকে শুরু হয়।
+The spelling of the name	নামটির বানান
+The start would still be almost pure noise.	শুরুটা তবু প্রায় খাঁটি নয়েজই হতো।
+The straight road	সোজা রাস্তা
+The test was useless	পরীক্ষাটি বৃথা ছিল
+The text without spaces	ফাঁকা জায়গা ছাড়া টেক্সটটি
+The tones can no longer be told apart	সুরগুলো আর আলাদা করা যায় না
+The tool ran and gave back: {}	টুলটি চলেছে আর ফেরত দিয়েছে: {}
+The top counts most, because people look there first. So a hit on place 1 is worth 1, and on place 3 only half.	ওপরের দিকের গুরুত্ব সবচেয়ে বেশি, কারণ মানুষ আগে সেখানেই দেখে। তাই 1 নম্বর স্থানে মিল পেলে মূল্য 1, আর 3 নম্বর স্থানে মাত্র অর্ধেক।
+The tries that were right are made more likely, the wrong ones less. After many rounds more tries come out right.	সঠিক চেষ্টাগুলোর সম্ভাবনা বাড়ানো হয়, ভুলগুলোর কমানো হয়। অনেক রাউন্ড পর আরও বেশি চেষ্টা সঠিক হয়।
+The true mean is about {}, give or take {}	আসল গড় প্রায় {}, {} কম বা বেশি
+The two kinds of value do not fit together here. type(x) shows which kind a value is.	এখানে দুই ধরনের মান একে অন্যের সঙ্গে মেলে না। type(x) দেখায় মানটি কোন ধরনের।
+The two o side by side are joined into one.	পাশাপাশি দুটি o মিলে একটি হয়।
+The voices move closer together	কণ্ঠগুলো একে অন্যের কাছে আসে
+The width is shared equally between the heads.	প্রস্থ হেডগুলোর মধ্যে সমান ভাগ হয়।
+The word "left" written three times	“বাঁ” শব্দটি তিনবার লেখা
+The word the is on every page and says nothing. A word that stands on one page only says a lot.	the শব্দটি প্রতিটি পৃষ্ঠায় আছে আর কিছুই বলে না। যে শব্দ শুধু এক পৃষ্ঠায় আছে তা অনেক কিছু বলে।
+Then every real fault is missed.	তাহলে প্রতিটি আসল ত্রুটি বাদ পড়ে।
+Then it decides how long each sound lasts and how high the voice goes. This is the melody of speech.	তারপর সে ঠিক করে প্রতিটি ধ্বনি কতক্ষণ থাকবে আর কণ্ঠ কত উঁচুতে উঠবে। এটিই কথার সুর।
+Then it finds a trick. It tips out its bin and picks up the same dirt again. Many points, but the room never stays clean.	তারপর সে একটি কৌশল খুঁজে পায়। ময়লার পাত্র উল্টে দিয়ে একই ময়লা আবার তোলে। অনেক পয়েন্ট, কিন্তু ঘর কখনো পরিষ্কার থাকে না।
+Then it would ring even more.	তাহলে আরও বেশি বাজত।
+Then kappa would be high.	তাহলে কাপ্পা বেশি হতো।
+Then nobody would ever find it.	তাহলে কেউ কখনো তা খুঁজে পেত না।
+Then play again and take the next small step. This method is called PPO, and it has trained many chat models.	তারপর আবার খেলুন আর পরের ছোট ধাপটি নিন। এই পদ্ধতির নাম PPO, আর এটি অনেক চ্যাট মডেলকে প্রশিক্ষণ দিয়েছে।
+Then storing them would be useless.	তাহলে সংরক্ষণ করে লাভ হতো না।
+Then take 16 four times, one after the other. Keep adding up the gradients, and do not move the weights yet.	তাহলে 16টি করে চারবার নিন, একটির পর একটি। গ্রেডিয়েন্ট যোগ করতে থাকুন, আর ওয়েট এখনো সরাবেন না।
+Then test it. A loop goes through animals whose answer you know, and counts the right guesses.	তারপর পরীক্ষা করুন। একটি লুপ এমন প্রাণীদের ওপর দিয়ে যায় যাদের উত্তর আপনি জানেন, আর সঠিক অনুমানগুলো গোনে।
+Then the cable is needed in every layer.	তাহলে প্রতিটি লেয়ারে কেবলটি লাগে।
+Then the checksums would be equal.	তাহলে চেকসাম সমান হতো।
+Then the model knows days that come later.	তাহলে মডেল পরে আসা দিনগুলো জানে।
+Then the pieces cannot overlap	তাহলে টুকরোগুলো ওভারল্যাপ করতে পারে না
+Then they talk. They take the mean of their gradients, and all make the same step. So the four copies stay equal.	তারপর তারা কথা বলে। নিজেদের গ্রেডিয়েন্টের গড় নেয়, আর সবাই একই ধাপ নেয়। তাই চারটি কপি সমান থাকে।
+Then you know even less.	তাহলে আরও কম জানবেন।
+There are two ways to spend 16 bits. One keeps more digits. The other, called bf16, keeps the range, so huge and tiny numbers still fit.	16 বিট খরচ করার দুটি উপায় আছে। একটি বেশি অঙ্ক রাখে। অন্যটি, যার নাম bf16, পরিসর রাখে, তাই বিশাল ও অতি ছোট সংখ্যাও ধরে।
+There is a closing bracket without its opening one, or of another kind.	একটি বন্ধ করার বন্ধনী আছে যার খোলার বন্ধনী নেই, অথবা সেটি অন্য ধরনের।
+There is no position {}. Python stops.	অবস্থান {} নেই। Python থেমে যায়।
+There is no worse try to compare with.	তুলনা করার মতো খারাপ কোনো চেষ্টা নেই।
+There were too few texts	টেক্সট খুব কম ছিল
+These are the rows that were thrown away.	এগুলো সেই সারি যা বাদ দেওয়া হয়েছে।
+These two know each other already	এই দুজন আগে থেকেই একে অন্যকে চেনে
+They agree	তারা একমত
+They agree on 16 of 20. That sounds good. But both say yes most of the time, so they would often agree by pure chance.	তারা 20টির মধ্যে 16টিতে একমত। শুনতে ভালো। কিন্তু দুজনেই বেশির ভাগ সময় হ্যাঁ বলে, তাই নিছক দৈবেই তারা প্রায়ই একমত হতো।
+They are equally good	দুটি সমান ভালো
+They are known, so they are fine.	তা জানা আছে, তাই ঠিক আছে।
+They are small, but that is not the reason.	এগুলো ছোট, কিন্তু কারণ সেটি নয়।
+They are smaller than a picture	এগুলো ছবির চেয়ে ছোট
+They can, and very fast.	পারে, আর খুব দ্রুত।
+They change with every visitor	প্রতিটি দর্শকের সঙ্গে এগুলো বদলায়
+They copied from each other	তারা একে অন্যেরটা নকল করেছে
+They cost the same.	খরচ একই।
+They do not depend on who is asking	কে জিজ্ঞেস করছে তার ওপর এগুলো নির্ভর করে না
+They have similar names	তাদের নাম একই রকম
+They often meet on the same walks	একই হাঁটায় তাদের প্রায়ই দেখা হয়
+They were drawn side by side	তাদের পাশাপাশি আঁকা হয়েছিল
+Things	জিনিস
+This idea alone: {}	শুধু এই ধারণা: {}
+This is a recorded run of a coding agent. Press Replay. Find the loop you wrote: the model asks, a tool answers, the model goes on.	এটি কোড লেখার একটি এজেন্টের রেকর্ড করা রান। “আবার চালান” চাপুন। আপনার লেখা লুপটি খুঁজুন: মডেল চায়, টুল উত্তর দেয়, মডেল এগোয়।
+This is how a program counts words. A word it has seen goes up by one. A new word starts at 1.	প্রোগ্রাম এভাবেই শব্দ গোনে। আগে দেখা শব্দ এক বাড়ে। নতুন শব্দ 1 থেকে শুরু হয়।
+This is how every language model begins: which words are there, and how often?	প্রতিটি ভাষা মডেল এভাবেই শুরু হয়: কোন কোন শব্দ আছে, আর কতবার?
+This kind of value cannot be changed. Build a new one instead.	এই ধরনের মান বদলানো যায় না। এর বদলে নতুন একটি তৈরি করুন।
+This kind of value has no such command. Check the spelling, and which kind of value it is.	এই ধরনের মানের এমন কোনো কমান্ড নেই। বানান দেখুন, আর মানটি কোন ধরনের তাও দেখুন।
+This line begins further in than the one above, for no reason. Take the spaces at its start away.	এই লাইনটি বিনা কারণে ওপরেরটির চেয়ে বেশি ভেতর থেকে শুরু হয়েছে। এর শুরুর ফাঁকা ঘরগুলো মুছে দিন।
+This model needs 140 GB, and one card has 24 GB. No single card can hold it, so it must be cut.	এই মডেলের 140 GB লাগে, আর একটি কার্ডে আছে 24 GB। একটি কার্ডে একে ধরে না, তাই কাটতে হয়।
+This program has three mistakes. Run it, read the error, repair one, and run it again.	এই প্রোগ্রামে তিনটি ভুল আছে। চালান, ত্রুটিটি পড়ুন, একটি ঠিক করুন, আর আবার চালান।
+This text is not a number, so it cannot become one.	এই টেক্সটটি সংখ্যা নয়, তাই এটি সংখ্যা হতে পারে না।
+Three loops: over the rows of a, the columns of b, and the numbers in between.	তিনটি লুপ: a-র সারির ওপর, b-র কলামের ওপর, আর মাঝের সংখ্যাগুলোর ওপর।
+Thursday	বৃহস্পতিবার
+Tiny steps would be rounded away	অতি ছোট ধাপ আসন্ন মানে মিলিয়ে যেত
+To delete photos for good	ছবি চিরতরে মুছে ফেলার
+To filter, go through the rows with for, and keep those where the answer to if is yes.	ছাঁকতে হলে for দিয়ে সারিগুলোর ওপর দিয়ে যান, আর যেগুলোতে if-এর উত্তর হ্যাঁ সেগুলো রাখুন।
+To get one list, for any size and any order	যেকোনো আকার আর যেকোনো ক্রমের জন্য একটিই তালিকা পেতে
+To hide which atoms are in it	তাতে কোন কোন পরমাণু আছে তা লুকাতে
+To it, all long numbers look much the same.	তার কাছে সব লম্বা সংখ্যা প্রায় একই রকম।
+To make a new album	নতুন অ্যালবাম বানানোর
+To make the molecule heavier	অণুটিকে ভারী করতে
+To play faster	যাতে আরও দ্রুত চলে
+To search a long document, you first cut it into pieces. Then each piece can be found by itself.	লম্বা নথিতে খুঁজতে হলে আগে তাকে টুকরো করে কাটতে হয়। তখন প্রতিটি টুকরো আলাদাভাবে খুঁজে পাওয়া যায়।
+To see the photos	ছবি দেখার
+Together: {}. Which idea was it?	একসঙ্গে: {}। কোন ধারণাটি ছিল?
+Tomorrow is like today: that costs nothing. A model is worth its work only if it misses by less. Write the program that measures it.	আগামীকাল আজকের মতোই: এতে কোনো খরচ নেই। মডেল এর চেয়ে কম ভুল করলে তবেই কাজের। যে প্রোগ্রাম তা মাপে সেটি লিখুন।
+Tomorrow's number of guests	আগামীকালের অতিথির সংখ্যা
+Too big for one	একটির জন্য খুব বড়
+Train on the table	টেবিল দিয়ে প্রশিক্ষণ দিন
+Train the same model twice on the same data, and the scores differ. Chance picks the first weights and the order of the examples.	একই ডেটায় একই মডেলকে দুবার প্রশিক্ষণ দিলে স্কোর আলাদা হয়। প্রথম ওয়েট আর উদাহরণের ক্রম বেছে নেয় দৈব।
+Training loss falls, validation loss rises: stop earlier, add data or keep it simpler.	প্রশিক্ষণের লস কমে, যাচাইয়ের লস বাড়ে: আগে থামুন, ডেটা যোগ করুন বা মডেল সরল রাখুন।
+Trend, season, rest	প্রবণতা, মৌসুম, বাকি
+Tries	চেষ্টা
+Tries × the share for exploring.	চেষ্টা × অন্বেষণের অংশ।
+Truth − guess so far. The next tree learns this.	সত্য − এ পর্যন্ত অনুমান। পরের ট্রি এটিই শেখে।
+Try every number from 2 to n − 1. As soon as one goes in, return False.	2 থেকে n − 1 পর্যন্ত প্রতিটি সংখ্যা চেষ্টা করুন। কোনোটি দিয়ে n নিঃশেষে ভাগ গেলেই False ফেরত দিন।
+Try other limits and count again. When the computer looks for the best limit itself, that is machine learning.	অন্য সীমা দিয়ে চেষ্টা করুন আর আবার গুনুন। কম্পিউটার যখন সেরা সীমাটি নিজে খোঁজে, সেটিই মেশিন লার্নিং।
+Tuesday	মঙ্গলবার
+Two atoms are {} bonds apart. After how many rounds has one heard of the other?	দুটি পরমাণু {}টি বন্ধন দূরে। কত রাউন্ড পর একটি অন্যটির কথা শুনেছে?
+Two empty lists. abs(p − a) <= abs(p − b) decides. Then sum ÷ len for each.	দুটি খালি তালিকা। abs(p − a) <= abs(p − b) ঠিক করে দেয়। তারপর প্রতিটির জন্য যোগফল ÷ len।
+Two equal choices are 1 bit, four are 2, eight are 3.	দুটি সমান বিকল্প মানে 1 বিট, চারটি মানে 2, আটটি মানে 3।
+Two files have the same name, but different checksums. What do you know?	দুটি ফাইলের নাম এক, কিন্তু চেকসাম আলাদা। আপনি কী জানেন?
+Two numbers: they are added. {}	দুটি সংখ্যা: যোগ করা হয়। {}
+Two people agree on 90 of 100 texts, but kappa is close to 0. How can that be?	দুজন 100টির মধ্যে 90টি টেক্সটে একমত, কিন্তু কাপ্পা 0-র কাছাকাছি। তা কীভাবে হয়?
+Two people each say yes to {}% of the texts, without reading them. How often do they agree, from 0 to 1?	দুজন মানুষ প্রত্যেকে না পড়েই {}% টেক্সটে হ্যাঁ বলে। তারা কতবার একমত হয়, 0 থেকে 1?
+Two people have {} friends in common. The first has {} more, the second {} more. How well do they fit, from 0 to 1?	দুজন মানুষের {} জন বন্ধু একই। প্রথমজনের আরও {} জন, দ্বিতীয়জনের আরও {} জন। তারা কতটা মেলে, 0 থেকে 1?
+Two people, one answer	দুজন মানুষ, একটি উত্তর
+Two print lines. The word needs quotes, the number does not.	print-এর দুটি লাইন। শব্দের জন্য উদ্ধৃতি চিহ্ন লাগে, সংখ্যার জন্য লাগে না।
+Two texts fit together. Only a text and a number do not.	দুটি টেক্সট একে অন্যের সঙ্গে মেলে। শুধু টেক্সট আর সংখ্যা মেলে না।
+Two texts: they are joined. {}	দুটি টেক্সট: জুড়ে দেওয়া হয়। {}
+Two values have the positions 0 and 1	দুটি মানের অবস্থান 0 ও 1
+Two values stand side by side with nothing between them. Often a comma or a plus is missing.	দুটি মান পাশাপাশি আছে, মাঝে কিছু নেই। প্রায়ই একটি কমা বা যোগ চিহ্ন বাদ পড়ে।
+Two ways of searching	খোঁজার দুটি উপায়
+Type a sentence and press Go. You see every layer work until the next word is chosen.	একটি বাক্য লিখে “চালান” চাপুন। পরের শব্দ বাছা পর্যন্ত প্রতিটি লেয়ারকে কাজ করতে দেখবেন।
+Under Logical layers you see the parts in their order: first words become numbers, then layer after layer passes its result on, and at the end the next word is chosen. Click a layer to see where it lies in the file.	“যৌক্তিক লেয়ার”-এ অংশগুলো তাদের ক্রমে দেখা যায়: আগে শব্দ সংখ্যা হয়, তারপর একের পর এক লেয়ার নিজের ফল এগিয়ে দেয়, আর শেষে পরের শব্দটি বাছা হয়। ফাইলে কোথায় আছে দেখতে একটি লেয়ারে ক্লিক করুন।
+Until it is enough	যথেষ্ট না হওয়া পর্যন্ত
+Use more seeds, and change how much the runs differ.	আরও সিড নিন, আর রানগুলো একে অন্য থেকে কতটা আলাদা তা বদলান।
+Use more steps	আরও বেশি ধাপ নেওয়া
+Value {}	মান {}
+Value − expected, then divide by the usual spread.	মান − প্রত্যাশিত, তারপর স্বাভাবিক বিস্তার দিয়ে ভাগ করুন।
+Votes for yes ÷ all votes.	হ্যাঁ ভোট ÷ সব ভোট।
+Wait for the first token + tokens ÷ speed.	প্রথম টোকেনের অপেক্ষা + টোকেন ÷ গতি।
+Walks from each dot	প্রতিটি বিন্দু থেকে হাঁটা
+Watch a real one	আসল একটি দেখুন
+Waves in a second × seconds.	সেকেন্ডে তরঙ্গ × সেকেন্ড।
+Wednesday	বুধবার
+Weight of the crowd	ভিড়ের ওজন
+What brings two dots close together on the map?	মানচিত্রে দুটি বিন্দুকে কাছে আনে কী?
+What does "red green blue".split() give?	"red green blue".split() কী দেয়?
+What does print("2 + 3") show?	print("2 + 3") কী দেখায়?
+What does print("5" + "5") show?	print("5" + "5") কী দেখায়?
+What does the cake cost?	কেকটির দাম কত?
+What does this player learn?	এই খেলোয়াড় কী শেখে?
+What does this show: {}	এটি কী দেখায়: {}
+What input() reads: one answer per line	input() যা পড়ে: প্রতি লাইনে একটি উত্তর
+What is not in its text, it cannot see.	যা তার টেক্সটে নেই, তা সে দেখতে পায় না।
+What is the last number that range(10) gives?	range(10) থেকে শেষ যে সংখ্যাটি আসে সেটি কত?
+What is the third value?	তৃতীয় মানটি কী?
+What is wrong?	কী ভুল?
+What makes a picture slow to paint?	কী কারণে ছবি আঁকা ধীর হয়?
+What the agent remembers	এজেন্ট কী মনে রাখে
+What the model wrote	মডেল যা লিখেছে
+What the names hold at the end	শেষে নামগুলোতে কী আছে
+When Python cannot go on, it stops and shows an error. This happens to everyone, every day, and nothing is broken.	Python যখন আর এগোতে পারে না, তখন থেমে একটি ত্রুটি দেখায়। এটি সবারই হয়, প্রতিদিন, আর কিছুই নষ্ট হয়নি।
+When an answer from your documents is wrong, there are two possible faults. Perhaps the right page was never found.	আপনার নথি থেকে আসা উত্তর ভুল হলে দুটি সম্ভাব্য দোষ থাকতে পারে। হয়তো সঠিক পৃষ্ঠাটি পাওয়াই যায়নি।
+When does the full-size picture appear?	পূর্ণ আকারের ছবি কখন দেখা দেয়?
+When it hears no new letter, it writes a blank. Two equal letters need a blank between them, or they become one.	নতুন অক্ষর না শুনলে সে একটি ফাঁকা চিহ্ন লেখে। দুটি একই অক্ষরের মাঝে ফাঁকা চিহ্ন লাগে, নইলে তারা এক হয়ে যায়।
+When x is 10	যখন x হয় 10
+When you come in, only your own place is new. The nearest things are picked, and the big network sorts just those few.	আপনি ঢুকলে শুধু আপনার নিজের জায়গাটি নতুন। সবচেয়ে কাছের জিনিসগুলো বাছা হয়, আর বড় নেটওয়ার্ক শুধু সেই কয়েকটিকে সাজায়।
+Where do a film's two numbers come from?	একটি চলচ্চিত্রের দুটি সংখ্যা কোথা থেকে আসে?
+Where does the seed belong?	সিড কোথায় লেখা হয়?
+Whether Python is installed	Python ইনস্টল করা আছে কি না
+Which data was it?	কোন ডেটা ছিল সেটি?
+Which day is it {} days after Monday?	সোমবারের {} দিন পর কোন দিন?
+Which error does this give: {}	এতে কোন ত্রুটি আসে: {}
+Which number is the biggest?	কোন সংখ্যাটি সবচেয়ে বড়?
+Which page answers?	কোন পৃষ্ঠা উত্তর দেয়?
+Which question is a dictionary made for?	ডিকশনারি কোন প্রশ্নের জন্য তৈরি?
+Which screws does X-204 need?	X-204-এ কোন স্ক্রু লাগে?
+Which two people will meet next? To test a method, hide some lines that you know. A good method finds them again.	এরপর কোন দুজনের দেখা হবে? একটি পদ্ধতি পরীক্ষা করতে আপনার জানা কয়েকটি রেখা লুকিয়ে ফেলুন। ভালো পদ্ধতি সেগুলো আবার খুঁজে পায়।
+Who runs the tool?	টুলটি কে চালায়?
+Who will meet next?	এরপর কার সঙ্গে কার দেখা হবে?
+Whose voice?	কার কণ্ঠ?
+Why add up the atoms at the end?	শেষে পরমাণুগুলো যোগ করা হয় কেন?
+Why are the weights also kept in 32 bits?	ওয়েটগুলো 32 বিটেও রাখা হয় কেন?
+Why can the places of the things be stored?	জিনিসগুলোর জায়গা সংরক্ষণ করা যায় কেন?
+Why do the frames look at each other?	ফ্রেমগুলো একে অন্যের দিকে তাকায় কেন?
+Why does a straight road need few steps?	সোজা রাস্তায় কেন কম ধাপ লাগে?
+Why not simply make every piece very big?	প্রতিটি টুকরো খুব বড় করলেই তো হয়, তা কেন নয়?
+Why stop at a small change?	ছোট বদলেই থামা কেন?
+Why take the mean of exactly seven days?	ঠিক সাত দিনের গড় কেন?
+Width × height × 3, because each colour pixel holds red, green and blue.	প্রস্থ × উচ্চতা × 3, কারণ প্রতিটি রঙিন পিক্সেলে লাল, সবুজ আর নীল থাকে।
+With a few big steps you leave the bend and miss the goal. Many small steps stay close, but every look takes time.	অল্প কয়েকটি বড় ধাপে বাঁক থেকে সরে গিয়ে লক্ষ্য ফসকে যায়। অনেক ছোট ধাপ কাছে থাকে, কিন্তু প্রতিবার দেখতে সময় লাগে।
+With a finished model, go the other way: take one part out and measure again. If the score does not fall, you do not need that part.	তৈরি মডেলে উল্টো পথে যান: একটি অংশ সরিয়ে আবার মাপুন। স্কোর না কমলে সেই অংশের দরকার নেই।
+With a list you write a loop. With an array you write a * 3 once, and every number is multiplied.	তালিকা হলে আপনি লুপ লেখেন। অ্যারে হলে একবার a * 3 লেখেন, আর প্রতিটি সংখ্যা গুণ হয়ে যায়।
+With all four, anybody can repeat it. If one is missing, you have to guess again.	চারটিই থাকলে যে কেউ তা আবার করতে পারে। একটি না থাকলে আবার অনুমান করতে হয়।
+With such a place, a machine can also speak in that voice. So never copy a voice without asking its owner.	এমন একটি জায়গা দিয়ে যন্ত্র সেই কণ্ঠে কথাও বলতে পারে। তাই যাঁর কণ্ঠ, তাঁকে না জিজ্ঞেস করে কখনো তা নকল করবেন না।
+Without a critic it would.	ক্রিটিক না থাকলে তা-ই হতো।
+Without it, it cannot sort them.	এটি ছাড়া সে ছবি সাজাতে পারে না।
+Without quotes: {}. With quotes: {}	উদ্ধৃতি চিহ্ন ছাড়া: {}। উদ্ধৃতি চিহ্নসহ: {}
+Without reading the mails it cannot do its job	মেইল না পড়ে সে তার কাজ করতে পারে না
+Words in a piece	এক টুকরোয় শব্দ
+Words say well what is in a picture. They say badly where. The same words give a new layout each time.	ছবিতে কী আছে, শব্দ তা ভালো বলে। কোথায় আছে, তা ভালো বলে না। একই শব্দে প্রতিবার নতুন বিন্যাস আসে।
+Work like a professional	পেশাদারের মতো কাজ করুন
+Work out how many rows stay for training with int(). Then cut with rows[:k] and rows[k:].	int() দিয়ে হিসাব করুন প্রশিক্ষণের জন্য কত সারি থাকে। তারপর rows[:k] ও rows[k:] দিয়ে কাটুন।
+Work out the right side	ডান দিকটি হিসাব করুন
+Work out the right side, then store it in x. Go line by line.	ডান দিকটি হিসাব করুন, তারপর x-এ রাখুন। লাইন ধরে ধরে এগোন।
+Work shared by many	অনেকের মধ্যে ভাগ করা কাজ
+Work ÷ machines, plus the time for talking.	কাজ ÷ যন্ত্র, তার সঙ্গে কথাবার্তার সময়।
+Write Python and run it here, with nothing to install	Python লিখে এখানেই চালান, কিছু ইনস্টল না করে
+Write Python and run it here, with nothing to install.	Python লিখে এখানেই চালান, কিছু ইনস্টল না করে।
+Write a function	একটি ফাংশন লিখুন
+Write a function that judges a model	মডেলকে বিচার করে এমন ফাংশন লিখুন
+Write a program	প্রোগ্রাম লিখুন
+Write accuracy(said, truth). It gives back the share of places where the two lists say the same.	accuracy(said, truth) লিখুন। দুটি তালিকা যত জায়গায় একই কথা বলে, এটি তার অংশ ফেরত দেয়।
+Write attend(q, keys, values). Score every key with the dot product with q, turn the scores into shares with softmax, and give back the sum of values times shares.	attend(q, keys, values) লিখুন। q-এর সঙ্গে ডট প্রোডাক্ট দিয়ে প্রতিটি কী-কে স্কোর দিন, softmax দিয়ে স্কোরগুলোকে অংশে বদলান, আর মান গুণ অংশের যোগফল ফেরত দিন।
+Write celsius(f). It gives back (f − 32) × 5 ÷ 9.	celsius(f) লিখুন। এটি (f − 32) × 5 ÷ 9 ফেরত দেয়।
+Write cosine(a, b): the dot product of the two lists, divided by the length of a times the length of b. The length is the root of the sum of the squares.	cosine(a, b) লিখুন: দুটি তালিকার ডট প্রোডাক্ট, ভাগ a-র দৈর্ঘ্য গুণ b-র দৈর্ঘ্য। দৈর্ঘ্য হলো বর্গগুলোর যোগফলের বর্গমূল।
+Write dot(a, b). It multiplies the numbers at the same place and adds everything up. Every layer of a network does this.	dot(a, b) লিখুন। এটি একই জায়গার সংখ্যাগুলো গুণ করে আর সব যোগ করে। নেটওয়ার্কের প্রতিটি লেয়ার এটিই করে।
+Write down every run	প্রতিটি রান লিখে রাখুন
+Write guess(x, rows). Each row is a pair of a number and a name. Give back the name whose number is closest to x.	guess(x, rows) লিখুন। প্রতিটি সারি একটি সংখ্যা আর একটি নামের জোড়া। যার সংখ্যা x-এর সবচেয়ে কাছে, তার নাম ফেরত দিন।
+Write in word: "above" when x is bigger than 0, "below" when it is smaller, and "zero" otherwise.	word-এ লিখুন: x যখন 0-র চেয়ে বড় তখন "above", ছোট হলে "below", আর তা না হলে "zero"।
+Write is_prime(n). It gives back True when only 1 and n itself go into n. 1 is not a prime number.	is_prime(n) লিখুন। n যখন শুধু 1 আর নিজেকে দিয়ে নিঃশেষে ভাগ যায়, তখন এটি True ফেরত দেয়। 1 মৌলিক সংখ্যা নয়।
+Write learn(text). It gives back a dict: for every word, the word that follows it most often. If two follow equally often, take the one that came first.	learn(text) লিখুন। এটি একটি ডিকশনারি ফেরত দেয়: প্রতিটি শব্দের জন্য, যে শব্দ তার পরে সবচেয়ে বেশিবার আসে। দুটি সমানবার এলে যেটি আগে এসেছে সেটি নিন।
+Write matmul(a, b). The number in row i and column j is row i of a times column j of b, added up.	matmul(a, b) লিখুন। সারি i ও কলাম j-এর সংখ্যাটি হলো a-র সারি i গুণ b-র কলাম j, সব যোগ করে।
+Write median(v). It puts the numbers in order and gives back the middle one. With an even count it gives the average of the two in the middle.	median(v) লিখুন। এটি সংখ্যাগুলো ক্রমে সাজায় আর মাঝেরটি ফেরত দেয়। সংখ্যা জোড় হলে মাঝের দুটির গড় দেয়।
+Write merge(pieces). Find the two neighbours that stand side by side most often, and join them everywhere. Give back the new list. If two pairs are equally frequent, take the one that came first.	merge(pieces) লিখুন। যে দুটি প্রতিবেশী সবচেয়ে বেশিবার পাশাপাশি থাকে তাদের খুঁজুন, আর সবখানে জুড়ে দিন। নতুন তালিকাটি ফেরত দিন। দুটি জোড়া সমানবার এলে যেটি আগে এসেছে সেটি নিন।
+Write miss(guesses, truth): the average distance between the two lists. Then store in simple the miss of the rule tomorrow is like today, for the list sales.	miss(guesses, truth) লিখুন: দুটি তালিকার মধ্যে গড় দূরত্ব। তারপর sales তালিকার জন্য “আগামীকাল আজকের মতোই” নিয়মের ভুলটি simple-এ রাখুন।
+Write neuron(x, w, b): multiply the inputs by the weights, add everything up, add b, and give back 0 if the result is below 0.	neuron(x, w, b) লিখুন: ইনপুটগুলোকে ওয়েট দিয়ে গুণ করুন, সব যোগ করুন, b যোগ করুন, আর ফল 0-র নিচে হলে 0 ফেরত দিন।
+Write run(plan). Each step of the plan is a pair: the name of a tool and its list of inputs. Where an input is the text last, put in the result of the step before. Give back the final result.	run(plan) লিখুন। পরিকল্পনার প্রতিটি ধাপ একটি জোড়া: টুলের নাম আর তার ইনপুটের তালিকা। যেখানে ইনপুট হলো last টেক্সটটি, সেখানে আগের ধাপের ফল বসান। শেষ ফলটি ফেরত দিন।
+Write scale(v). It gives back a new list where the smallest value has become 0, the largest 1, and the rest lies in between.	scale(v) লিখুন। এটি একটি নতুন তালিকা ফেরত দেয় যেখানে সবচেয়ে ছোট মান 0, সবচেয়ে বড়টি 1, আর বাকিগুলো মাঝখানে।
+Write score(question, page). It gives back how many different words of the question are also in the page. Capital letters do not count.	score(question, page) লিখুন। প্রশ্নের কতগুলো আলাদা শব্দ পৃষ্ঠাতেও আছে, এটি তা ফেরত দেয়। বড় ও ছোট হাতের অক্ষরে পার্থক্য করা হয় না।
+Write scores(said, truth) for lists of 0 and 1. It gives back two numbers: of all the ones it said, how many were right, and of all the true ones, how many it found.	0 ও 1-এর তালিকার জন্য scores(said, truth) লিখুন। এটি দুটি সংখ্যা ফেরত দেয়: যেগুলোকে 1 বলেছে তার কত অংশ সঠিক, আর আসলে যেগুলো 1 তার কত অংশ সে পেয়েছে।
+Write search(question, pages). It gives back the position of the page that fits best: add up the weights of the question's words that are on the page. If two are equal, take the first.	search(question, pages) লিখুন। এটি সবচেয়ে ভালো মেলা পৃষ্ঠার অবস্থান ফেরত দেয়: প্রশ্নের যে শব্দগুলো পৃষ্ঠায় আছে তাদের ওজন যোগ করুন। দুটি সমান হলে প্রথমটি নিন।
+Write softmax(v). Take math.exp of every score and divide each by their sum. The results add up to 1.	softmax(v) লিখুন। প্রতিটি স্কোরের math.exp নিন আর প্রতিটিকে তাদের যোগফল দিয়ে ভাগ করুন। ফলগুলোর যোগফল 1।
+Write split(rows, share). It gives back two lists: the first rows for training, and the last ones for the test. share is the part for the test, for example 0.25.	split(rows, share) লিখুন। এটি দুটি তালিকা ফেরত দেয়: প্রথম সারিগুলো প্রশিক্ষণের জন্য, আর শেষেরগুলো পরীক্ষার জন্য। share হলো পরীক্ষার অংশ, যেমন 0.25।
+Write step(points, a, b). Every point joins the closer one of the two centres a and b. Give back the two new centres: the average of each group. A tie goes to a.	step(points, a, b) লিখুন। প্রতিটি বিন্দু দুটি কেন্দ্র a ও b-র মধ্যে কাছেরটিতে যোগ দেয়। নতুন কেন্দ্র দুটি ফেরত দিন: প্রতিটি দলের গড়। সমান হলে a পায়।
+Write the import line at the top of the program.	import লাইনটি প্রোগ্রামের একেবারে ওপরে লিখুন।
+Write the key in square brackets and you get its value. The word in asks whether a key is there.	বর্গাকার বন্ধনীতে চাবি লিখলে তার মান পাবেন। in শব্দটি জিজ্ঞেস করে কোনো চাবি আছে কি না।
+Write the loop behind every AI agent yourself, then watch a real one at work.	প্রতিটি AI এজেন্টের পেছনের লুপটি নিজে লিখুন, তারপর আসল একটিকে কাজ করতে দেখুন।
+Write the name with a value in brackets, and the work is done with this value. return gives the result back.	নামটি লিখে বন্ধনীতে একটি মান দিন, আর কাজটি সেই মান দিয়ে হয়। return ফলটি ফিরিয়ে দেয়।
+Write two lines, press Run to see what they print, then press Check.	দুটি লাইন লিখুন, কী ছাপে দেখতে “চালান” চাপুন, তারপর “যাচাই” চাপুন।
+Write weight(word, pages). It gives back math.log(number of pages ÷ number of pages with the word). A word that is on every page gets 0. A word on no page gets 0 too.	weight(word, pages) লিখুন। এটি math.log(পৃষ্ঠার সংখ্যা ÷ শব্দটি আছে এমন পৃষ্ঠার সংখ্যা) ফেরত দেয়। যে শব্দ প্রতিটি পৃষ্ঠায় আছে তা 0 পায়। যে শব্দ কোনো পৃষ্ঠায় নেই তাও 0 পায়।
+Write your first programs	আপনার প্রথম প্রোগ্রামগুলো লিখুন
+Write your program here	আপনার প্রোগ্রাম এখানে লিখুন
+Write: Answer only from this text. Paste the page you found, then ask. Ask also something that is not on the page: does it admit that?	লিখুন: শুধু এই টেক্সট থেকে উত্তর দাও। খুঁজে পাওয়া পৃষ্ঠাটি পেস্ট করুন, তারপর জিজ্ঞেস করুন। এমন কিছুও জিজ্ঞেস করুন যা পৃষ্ঠায় নেই: সে কি তা স্বীকার করে?
+X-204 makes a noise	X-204 আওয়াজ করে
+X-204: the parts	X-204: যন্ত্রাংশ
+X-205: the parts	X-205: যন্ত্রাংশ
+Yes, 25 is enough	হ্যাঁ, 25 যথেষ্ট
+Yes, if it gets more time	হ্যাঁ, যদি আরও সময় পায়
+Yes, it beats the simple guess	হ্যাঁ, এটি সরল অনুমানের চেয়ে ভালো
+Yes, it is on the screen	হ্যাঁ, ফল তো স্ক্রিনে আছে
+Yes, it judges better	হ্যাঁ, এটি ভালো বিচার করে
+Yes, their places are close	হ্যাঁ, তাদের জায়গা কাছাকাছি
+Yes. 3 of 4 is much more than 3 of 30.	হ্যাঁ। 30-এর মধ্যে 3-এর চেয়ে 4-এর মধ্যে 3 অনেক বেশি।
+Yes. 4 × 8 is 32.	হ্যাঁ। 4 × 8 হলো 32।
+Yes. 5 + 2 is worked out first, then stored in x.	হ্যাঁ। আগে 5 + 2 হিসাব হয়, তারপর x-এ রাখা হয়।
+Yes. A big piece is about many things, so it fits no question well.	হ্যাঁ। বড় টুকরো অনেক কিছু নিয়ে, তাই কোনো প্রশ্নের সঙ্গেই ভালো মেলে না।
+Yes. A faster cable helps more than another machine.	হ্যাঁ। আরেকটি যন্ত্রের চেয়ে দ্রুত কেবল বেশি কাজে লাগে।
+Yes. A sum does not care who comes first.	হ্যাঁ। কে আগে এল, যোগফলের তাতে কিছু আসে যায় না।
+Yes. A thousand tiny steps could add up to nothing.	হ্যাঁ। হাজারটি ছোট ধাপ যোগ হয়েও কিছু না হতে পারত।
+Yes. All that happens in one slice melts into one column.	হ্যাঁ। এক ফালিতে যা ঘটে সব এক কলামে মিশে যায়।
+Yes. All the steps before happen in the small code.	হ্যাঁ। আগের সব ধাপ ছোট কোডের মধ্যেই ঘটে।
+Yes. Both are texts, so they are joined.	হ্যাঁ। দুটিই টেক্সট, তাই জুড়ে দেওয়া হয়।
+Yes. Compute them once, use them for everybody.	হ্যাঁ। একবার হিসাব করুন, সবার জন্য ব্যবহার করুন।
+Yes. Equal length and equal height sound lifeless.	হ্যাঁ। সমান দৈর্ঘ্য আর সমান উচ্চতা প্রাণহীন শোনায়।
+Yes. Even one letter is enough.	হ্যাঁ। একটি অক্ষরই যথেষ্ট।
+Yes. Far away now counts as the same person.	হ্যাঁ। এখন দূরের কণ্ঠও একই মানুষ বলে গোনা হয়।
+Yes. Good samplers need fewer of them.	হ্যাঁ। ভালো স্যাম্পলারের কমবার দেখলেই চলে।
+Yes. High and low days cancel out.	হ্যাঁ। বেশি আর কম বিক্রির দিন একে অন্যকে কাটাকাটি করে।
+Yes. It cuts at the spaces.	হ্যাঁ। এটি ফাঁকা জায়গায় কাটে।
+Yes. It is seen at once.	হ্যাঁ। তা সঙ্গে সঙ্গে চোখে পড়ে।
+Yes. It is shown to people who like similar films.	হ্যাঁ। যারা একই রকম চলচ্চিত্র পছন্দ করে তাদের দেখানো হয়।
+Yes. It starts at 0 and stops before 10. That makes ten numbers.	হ্যাঁ। এটি 0 থেকে শুরু হয় আর 10-এর আগে থামে। মোট দশটি সংখ্যা।
+Yes. Less noise leaves more of your picture.	হ্যাঁ। কম নয়েজে আপনার ছবির বেশি অংশ থাকে।
+Yes. Lines say where, much better than words.	হ্যাঁ। কোথায়, তা রেখা শব্দের চেয়ে অনেক ভালো বলে।
+Yes. Meeting often means belonging together.	হ্যাঁ। প্রায়ই দেখা হওয়া মানে একসঙ্গে থাকা।
+Yes. More and different cases tell you more.	হ্যাঁ। আরও বেশি আর আলাদা ধরনের উদাহরণ আরও বেশি জানায়।
+Yes. New tries will show if it was right.	হ্যাঁ। নতুন চেষ্টা দেখাবে তা ঠিক ছিল কি না।
+Yes. No try was better than the others.	হ্যাঁ। কোনো চেষ্টা অন্যগুলোর চেয়ে ভালো ছিল না।
+Yes. One short line, 1,000 additions.	হ্যাঁ। একটি ছোট লাইন, 1,000টি যোগ।
+Yes. Only return hands a value back to the program.	হ্যাঁ। শুধু return প্রোগ্রামকে মান ফিরিয়ে দেয়।
+Yes. Only the kept rows are in the sum.	হ্যাঁ। যোগফলে শুধু রাখা সারিগুলোই আছে।
+Yes. Only the numbers between two floors must travel.	হ্যাঁ। শুধু দুই তলার মাঝের সংখ্যাগুলো পাঠাতে হয়।
+Yes. Position 0 is 5, position 1 is 8.	হ্যাঁ। অবস্থান 0-তে 5, অবস্থান 1-এ 8।
+Yes. Slips are put right before they are carried along.	হ্যাঁ। ভুলগুলো সঙ্গে বয়ে যাওয়ার আগেই ঠিক করা হয়।
+Yes. So one look is good for a long step.	হ্যাঁ। তাই একবার দেখাই লম্বা ধাপের জন্য যথেষ্ট।
+Yes. That is how it will be used.	হ্যাঁ। এটি ব্যবহারও হবে সেভাবেই।
+Yes. That is what the notes are for.	হ্যাঁ। নোট তো সে জন্যই।
+Yes. That is why it can check the form first.	হ্যাঁ। এ কারণেই সে আগে ফর্মটি যাচাই করতে পারে।
+Yes. The first two o join, the o after the blank is a new one.	হ্যাঁ। প্রথম দুটি o এক হয়, ফাঁকা চিহ্নের পরের o নতুন।
+Yes. The name is the key, the price is its value.	হ্যাঁ। নামটি চাবি, দামটি তার মান।
+Yes. The number must match sign by sign.	হ্যাঁ। নম্বরটির প্রতিটি চিহ্ন মিলতে হবে।
+Yes. The page is there, the answer does not follow it.	হ্যাঁ। পৃষ্ঠাটি আছে, কিন্তু উত্তর তা মেনে চলে না।
+Yes. The red car stays red, and moves smoothly.	হ্যাঁ। লাল গাড়ি লালই থাকে, আর মসৃণভাবে চলে।
+Yes. The variable is probably called price.	হ্যাঁ। ভেরিয়েবলটির নাম সম্ভবত price।
+Yes. Then agreeing is easy, even without reading.	হ্যাঁ। তখন একমত হওয়া সহজ, না পড়েও।
+Yes. Then check that real faults are still found.	হ্যাঁ। তারপর দেখুন আসল ত্রুটি এখনো ধরা পড়ে কি না।
+Yes. Then you see if the lead is bigger than the spread.	হ্যাঁ। তখন দেখা যায় ব্যবধানটি বিস্তারের চেয়ে বড় কি না।
+Yes. Then you see which one did it.	হ্যাঁ। তখন দেখা যায় কোনটির জন্য এমন হলো।
+Yes. These chances are called the policy.	হ্যাঁ। এই সম্ভাবনাগুলোকে বলে পলিসি।
+Yes. They are moved until the known stars fit.	হ্যাঁ। জানা তারাগুলো না মেলা পর্যন্ত এগুলো সরানো হয়।
+Yes. What stands in quotes is shown as it is.	হ্যাঁ। উদ্ধৃতি চিহ্নের ভেতরে যা থাকে তা তেমনই দেখানো হয়।
+Yes. Without it the run cannot be repeated exactly.	হ্যাঁ। তা ছাড়া রানটি হুবহু আবার করা যায় না।
+Yes. You get exactly what you pay for.	হ্যাঁ। যার দাম দেবেন, ঠিক তা-ই পাবেন।
+Yes: 2 mistakes for 10 words.	হ্যাঁ: 10টি শব্দে 2টি ভুল।
+Yes: 5 − 8 = −3.	হ্যাঁ: 5 − 8 = −3।
+Yesterday as a column	গতকাল যখন একটি কলাম
+You ask about a "car". The page only says "vehicle". Will search by meaning find it?	আপনি “গাড়ি” নিয়ে জিজ্ঞেস করেন। পৃষ্ঠায় শুধু আছে “যানবাহন”। অর্থ দিয়ে খুঁজলে কি তা পাওয়া যাবে?
+You can repeat it, and check the result	আপনি এটি আবার করতে পারেন, আর ফল যাচাই করতে পারেন
+You can repeat it, but not check if it is the same	আপনি এটি আবার করতে পারেন, কিন্তু একই কি না তা যাচাই করতে পারেন না
+You cannot compare the two	দুটির তুলনা করা যায় না
+You changed the data and the model size. The score fell. What do you do?	আপনি ডেটা আর মডেলের আকার বদলালেন। স্কোর কমল। কী করবেন?
+You double the machines, but training is hardly faster. Why?	আপনি যন্ত্র দ্বিগুণ করলেন, কিন্তু প্রশিক্ষণ প্রায় দ্রুত হলো না। কেন?
+You get 6 points. Is that good? If you expected 3, it is great. If you expected 9, it is not.	আপনি 6 পয়েন্ট পেলেন। তা কি ভালো? 3 আশা করলে দারুণ। 9 আশা করলে নয়।
+You get what you pay for	যার দাম দেবেন, তা-ই পাবেন
+You have {} days and make two columns: {} days back and {} days back. How many full rows are there?	আপনার কাছে {} দিন আছে, আর আপনি দুটি কলাম বানান: {} দিন আগে ও {} দিন আগে। পূর্ণ সারি কতগুলো?
+You like your picture, but want an evening sky. So do not start from pure noise. Start from your picture with some noise on it.	আপনার ছবিটি ভালো লাগে, কিন্তু চান সন্ধ্যার আকাশ। তাহলে খাঁটি নয়েজ থেকে শুরু করবেন না। আপনার ছবির ওপর কিছুটা নয়েজ দিয়ে সেখান থেকে শুরু করুন।
+You look for the invoice with the number 88-1207. Which search helps most?	আপনি 88-1207 নম্বরের বিলটি খুঁজছেন। কোন খোঁজা সবচেয়ে বেশি কাজে লাগে?
+You may be asked for a yes, but you do not run it yourself.	আপনার কাছে সম্মতি চাওয়া হতে পারে, কিন্তু আপনি নিজে তা চালান না।
+You reward a chat model for long answers. What will you get?	আপনি চ্যাট মডেলকে লম্বা উত্তরের জন্য পুরস্কার দেন। কী পাবেন?
+You see less well when something happens	কিছু কখন ঘটে তা কম ভালো দেখা যায়
+You set the limit very wide. What happens?	আপনি সীমা খুব চওড়া করলেন। কী হয়?
+You stopped it.	আপনি এটি থামিয়েছেন।
+You try three ideas at once, and the score goes up by 5. Which idea was it? You cannot know.	আপনি একসঙ্গে তিনটি ধারণা চেষ্টা করলেন, আর স্কোর 5 বাড়ল। কোন ধারণাটি ছিল? জানার উপায় নেই।
+You want batches of 64 examples, because they give calm steps. But only 16 fit into the memory.	আপনি 64টি উদাহরণের ব্যাচ চান, কারণ তাতে ধাপগুলো শান্ত হয়। কিন্তু মেমরিতে ধরে মাত্র 16টি।
+You want batches of {}. Only {} examples fit in the memory. How many passes are added up before one step?	আপনি {}-এর ব্যাচ চান। মেমরিতে ধরে মাত্র {}টি উদাহরণ। এক ধাপের আগে কতটি পাস যোগ হয়?
+You want the house exactly on the left. What helps most?	আপনি চান বাড়িটি ঠিক বাঁ দিকে থাকুক। কিসে সবচেয়ে বেশি কাজ হবে?
+You want to guess tomorrow. Which column is not allowed?	আপনি আগামীকাল অনুমান করতে চান। কোন কলামটি ব্যবহার করা যাবে না?
+You wrote dot and softmax before. values are plain numbers here.	dot ও softmax আপনি আগেই লিখেছেন। এখানে values সাধারণ সংখ্যা।
+Your first line	আপনার প্রথম লাইন
+Your machines are joined by a slow cable. How do you cut the model?	আপনার যন্ত্রগুলো ধীর কেবলে যুক্ত। মডেলটি কীভাবে কাটবেন?
+Your new idea scores 1 point more, with one seed each. What now?	আপনার নতুন ধারণা 1 পয়েন্ট বেশি পেল, প্রতিটিতে একটি করে সিড। এখন কী?
+Your own functions	আপনার নিজের ফাংশন
+Your program is right for all 8 animals of your test. What does that tell you?	আপনার প্রোগ্রাম পরীক্ষার 8টি প্রাণীর সবগুলোতেই সঠিক। এ থেকে কী বোঝা যায়?
+Your program reads the form, checks it and runs the tool. The model itself runs nothing.	আপনার প্রোগ্রাম ফর্মটি পড়ে, যাচাই করে আর টুলটি চালায়। মডেল নিজে কিছুই চালায় না।
+Your question gets a place on the same map. The pieces that lie nearest are found.	আপনার প্রশ্নও একই মানচিত্রে একটি জায়গা পায়। সবচেয়ে কাছের টুকরোগুলো পাওয়া যায়।
+a and b are texts. Store their average as a number in mean.	a ও b টেক্সট। তাদের গড় সংখ্যা হিসেবে mean-এ রাখুন।
+a and b hold two numbers. Make them trade places. It must work for any numbers.	a ও b-তে দুটি সংখ্যা আছে। তাদের জায়গা অদলবদল করুন। এটি যেকোনো সংখ্যার জন্য কাজ করতে হবে।
+a form, nothing more	একটি ফর্ম, আর কিছু নয়
+a goal	গোল
+a house, a tree and the sun	একটি বাড়ি, একটি গাছ আর সূর্য
+a is a NumPy array with 1,000 numbers. What does a + 1 do?	a হলো 1,000টি সংখ্যার একটি NumPy অ্যারে। a + 1 কী করে?
+a line it cannot read	যে লাইন সে পড়তে পারে না
+a little room is left to work in	কাজের জন্য একটু জায়গা থাকে
+a look after each step	প্রতিটি ধাপের পর একবার দেখা
+a miss	ফসকানো
+a name it does not know	যে নাম সে চেনে না
+a position that is not there	যে অবস্থান নেই
+a summer day	গ্রীষ্মের দিন
+a winter night	শীতের রাত
+abs(x − number) is the distance. Remember the smallest one so far and its name.	abs(x − সংখ্যা) হলো দূরত্ব। এ পর্যন্ত সবচেয়ে ছোটটি আর তার নাম মনে রাখুন।
+adding up	যোগ হচ্ছে
+after one lucky try	একটি ভাগ্যবান চেষ্টার পর
+after place 5: nothing	5 নম্বর স্থানের পর: কিছুই না
+after the second look	দ্বিতীয়বার দেখার পর
+all 64 at once	একসঙ্গে 64টি
+all fields are filled in	সব ঘর পূরণ করা আছে
+all talk in every layer	প্রতিটি লেয়ারে সবাই কথা বলে
+almost the same place	প্রায় একই জায়গা
+an autumn evening	শরতের সন্ধ্যা
+and so on, for ever	আর এভাবেই, চিরকাল
+append() puts one more value at the end. len() tells how many values there are.	append() শেষে আরও একটি মান রাখে। len() বলে কতগুলো মান আছে।
+best order	সেরা ক্রম
+beyond chance	দৈবের বাইরে
+bigger model	আরও বড় মডেল
+bok	bok
+book	book
+boook	boook
+both yes	দুটিই হ্যাঁ
+bread	রুটি
+brought	আনা হয়েছে
+by chance: {}	দৈবে: {}
+cake	কেক
+cards of {} GB: {}	{} GB-র কার্ড: {}
+chance of right and wrong tries together	সঠিক ও ভুল চেষ্টার সম্ভাবনা একসঙ্গে
+chance of the best move, seven runs each	সেরা চালের সম্ভাবনা, প্রতিটির সাতটি রান
+checked first, then run	আগে যাচাই, তারপর চালানো
+clean floor	পরিষ্কার মেঝে
+cleans, then rests	পরিষ্কার করে, তারপর বিশ্রাম নেয়
+cold	ঠান্ডা
+critic	ক্রিটিক
+cups sold, day by day	বিক্রি হওয়া কাপ, দিনে দিনে
+data	ডেটা
+def gives a name to a piece of work. The lines below it say what to do. Nothing runs yet.	def একটি কাজের নাম দেয়। তার নিচের লাইনগুলো বলে কী করতে হবে। এখনো কিছুই চলে না।
+def, the name, the brackets, a colon. return gives the answer back.	def, নাম, বন্ধনী, একটি কোলন। return উত্তরটি ফেরত দেয়।
+delete your files	আপনার ফাইল মোছা
+digits	অঙ্ক
+dirt	ময়লা
+distance from what was expected	প্রত্যাশিত মান থেকে দূরত্ব
+do it	করা
+dropout	dropout
+each mark: ten times longer	প্রতিটি দাগ: দশ গুণ বেশি সময়
+each slice becomes one column	প্রতিটি ফালি একটি কলাম হয়
+elif asks the next question when the first answer was no. else takes everything that is left. Only one way runs.	প্রথম প্রশ্নের উত্তর “না” হলে elif পরের প্রশ্নটি করে। else বাকি সব নেয়। শুধু একটি পথ চলে।
+error: a field is empty	ত্রুটি: একটি ঘর খালি
+error: no such tool	ত্রুটি: এমন কোনো টুল নেই
+even steps for the ear	কানের জন্য সমান ধাপ
+every hour, for three days	প্রতি ঘণ্টায়, তিন দিন ধরে
+everything	সবকিছু
+exact words	হুবহু শব্দ
+exactly one run fits	ঠিক একটি রান মেলে
+expected {}	প্রত্যাশিত {}
+fallen off	পড়ে গেছে
+field missing	ঘর বাদ পড়েছে
+file of notes	নোটের ফাইল
+first look	প্রথম দেখা
+first search alone	শুধু প্রথম খোঁজা
+fit: {}	মিল: {}
+float() turns a text into a number. Add first, then divide.	float() টেক্সটকে সংখ্যা বানায়। আগে যোগ করুন, তারপর ভাগ।
+for people	মানুষের জন্য
+for takes the values of a list one after another. The lines moved to the right run once for each value.	for তালিকার মানগুলো একটির পর একটি নেয়। ডান দিকে সরানো লাইনগুলো প্রতিটি মানের জন্য একবার চলে।
+for things	জিনিসের জন্য
+four passes, then ÷ 4	চারটি পাস, তারপর ÷ 4
+friends in common	একই বন্ধু
+fruit	ফল
+gold: the pages that really help	সোনালি: যে পৃষ্ঠাগুলো আসলেই কাজে লাগে
+good	ভালো
+hardly better than chance	দৈবের চেয়ে প্রায় ভালো নয়
+helper network	সহায়ক নেটওয়ার্ক
+how far off	কতটা ভুল
+i % 3 == 0 means: 3 goes into i with nothing left. Ask about both first.	i % 3 == 0 মানে: 3 দিয়ে i নিঃশেষে ভাগ যায়। আগে দুটির কথা একসঙ্গে জিজ্ঞেস করুন।
+if asks a question. The lines moved to the right below it belong to it. They run only when the answer is yes.	if একটি প্রশ্ন করে। তার নিচে ডান দিকে সরানো লাইনগুলো তারই। উত্তর হ্যাঁ হলে তবেই সেগুলো চলে।
+if, elif and else. Every question ends with a colon.	if, elif আর else। প্রতিটি প্রশ্ন কোলনে শেষ হয়।
+in the code	কোডে
+in the file of notes	নোটের ফাইলে
+in the log	লগে
+in the picture	ছবিতে
+input() waited for an answer and there was none. Write the answers in the box under the program, one per line.	input() উত্তরের অপেক্ষায় ছিল, কিন্তু কোনো উত্তর ছিল না। প্রোগ্রামের নিচের ঘরে উত্তরগুলো লিখুন, প্রতি লাইনে একটি।
+int() makes a whole number from a text, and float() a number with a decimal point. str() makes a text from a number.	int() টেক্সট থেকে পূর্ণসংখ্যা বানায়, আর float() দশমিকসহ সংখ্যা। str() সংখ্যা থেকে টেক্সট বানায়।
+it could be any of {} runs	এটি {}টি রানের যেকোনোটি হতে পারে
+it dissolves	এটি গলে যায়
+keep it	রেখে দিন
+kinds that do not fit	যে ধরনগুলো মেলে না
+known stars	জানা তারা
+last week	গত সপ্তাহ
+learn	শেখা
+leave it out	বাদ দিন
+left behind	পড়ে রইল
+len() would count them. split() gives the words themselves.	len() সেগুলো গুনত। split() শব্দগুলোই দেয়।
+letters	অক্ষর
+limit: {} steps	সীমা: {} ধাপ
+long and short, up and down: the melody	লম্বা ও ছোট, ওপরে ও নিচে: সুর
+look	দেখা
+looks	দেখা
+low tones left, high tones right	নিচু সুর বাঁয়ে, উঁচু সুর ডানে
+lower(), then replace twice, then split().	lower(), তারপর দুবার replace, তারপর split()।
+machines	যন্ত্র
+machines: {}	যন্ত্র: {}
+mask	মাস্ক
+math.sqrt takes the root. Use one small function for the dot product three times.	math.sqrt বর্গমূল বের করে। ডট প্রোডাক্টের জন্য একটি ছোট ফাংশন তিনবার ব্যবহার করুন।
+max(0, value) cuts off everything below zero.	max(0, মান) শূন্যের নিচের সব কেটে দেয়।
+meaning	অর্থ
+memory of one pass	এক পাসের মেমরি
+met on this walk	এই হাঁটায় দেখা হয়েছে
+milk	দুধ
+more data	আরও ডেটা
+more of this	এটি আরও বেশি
+new chance ÷ old chance	নতুন সম্ভাবনা ÷ পুরোনো সম্ভাবনা
+new picture	নতুন ছবি
+no word is the same	একটি শব্দও এক নয়
+none: it was trained here from random numbers	নেই: এটিকে এখানেই এলোমেলো সংখ্যা থেকে প্রশিক্ষণ দেওয়া হয়েছে
+not friendly	বন্ধুসুলভ নয়
+nothing changes	কিছুই বদলায় না
+numbers in every step	প্রতি ধাপে সংখ্যা
+nuts	বাদাম
+on the desk	ডেস্কে
+one batch	একটি ব্যাচ
+one close look: {} ms, comparing two places: {} ms	কাছ থেকে একবার দেখা: {} ms, দুটি জায়গার তুলনা: {} ms
+one guess for each slice	প্রতিটি ফালির জন্য একটি অনুমান
+one look	একবার দেখা
+one look at the end	শেষে একবার দেখা
+one piece holds it all	এক টুকরোতেই সব আছে
+only the sky is new	শুধু আকাশ নতুন
+other friends	অন্য বন্ধু
+own taste	নিজের পছন্দ
+page followed	পৃষ্ঠা মানা হয়েছে
+page found	পৃষ্ঠা পাওয়া গেছে
+person {}	মানুষ {}
+print always shows what stands in its brackets.	print সব সময় তার বন্ধনীর ভেতরে যা আছে তা-ই দেখায়।
+print needs brackets around what it shows.	print যা দেখায় তার চারপাশে বন্ধনী লাগে।
+print only shows a value on the screen. return hands it back, so the program can go on calculating with it.	print শুধু স্ক্রিনে একটি মান দেখায়। return সেটি হাতে ফিরিয়ে দেয়, যাতে প্রোগ্রাম তা দিয়ে আরও হিসাব করতে পারে।
+range stops just before the number in the brackets.	range বন্ধনীর সংখ্যাটির ঠিক আগে থামে।
+range(1, 101) gives 1 to 100. Add each one to total.	range(1, 101) দেয় 1 থেকে 100। প্রতিটি total-এ যোগ করুন।
+range(4) gives 0, 1, 2, 3. Add them one after the other.	range(4) দেয় 0, 1, 2, 3। একটির পর একটি যোগ করুন।
+range(5) gives the numbers 0, 1, 2, 3, 4. It stops before 5. Use it when you want to count.	range(5) দেয় 0, 1, 2, 3, 4 সংখ্যাগুলো। এটি 5-এর আগে থামে। গুনতে চাইলে এটি ব্যবহার করুন।
+replace() swaps one piece for another. Step by step, a messy text becomes a clean list of words.	replace() একটি টুকরোর বদলে আরেকটি বসায়। ধাপে ধাপে এলোমেলো টেক্সট হয়ে ওঠে শব্দের পরিষ্কার তালিকা।
+rest	বাকি
+right in the end	শেষে সঠিক
+room for {}	{}টির জায়গা
+round after round, a fifth more	প্রতি রাউন্ডে এক-পঞ্চমাংশ বেশি
+runs: {}	রান: {}
+said	বলা হয়েছে
+same as last week	গত সপ্তাহের মতোই
+same model, same data	একই মডেল, একই ডেটা
+second look	দ্বিতীয় দেখা
+seconds holds a length of time. Store the full minutes in minutes and what is left over in rest.	seconds-এ একটি সময়ের দৈর্ঘ্য আছে। পূর্ণ মিনিটগুলো minutes-এ আর যা বাকি থাকে তা rest-এ রাখুন।
+send your mails to a stranger	আপনার মেইল অচেনা কাউকে পাঠানো
+set(text.lower().split()) holds every word once. & gives what two sets share.	set(text.lower().split())-এ প্রতিটি শব্দ একবার থাকে। দুটি সেটে যা যা এক, & তা দেয়।
+share right	সঠিকের অংশ
+sketch	রেখাচিত্র
+sorted(v) gives a new list in order. len(v) // 2 is the middle position.	sorted(v) ক্রমে সাজানো নতুন তালিকা দেয়। len(v) // 2 হলো মাঝের অবস্থান।
+sounds	ধ্বনি
+split() cuts a text into a list of words. join() makes one text from a list, with a sign of your choice between.	split() একটি টেক্সটকে শব্দের তালিকায় কাটে। join() তালিকা থেকে একটি টেক্সট বানায়, মাঝে আপনার পছন্দের চিহ্ন দিয়ে।
+step {} of {}	ধাপ {} / {}
+steps of the job	কাজের ধাপ
+swapped	বদলে গেছে
+t = {}. If t > {} it prints hot, elif t > {} it prints mild, else cold. What is printed?	t = {}। যদি t > {} হয় তবে hot ছাপে, নইলে যদি t > {} হয় তবে mild, তা না হলে cold। কী ছাপা হয়?
+t is 25. The code asks: if t > 25. Does the line moved to the right below it run?	t হলো 25। কোড জিজ্ঞেস করে: if t > 25। তার নিচে ডান দিকে সরানো লাইনটি কি চলে?
+talking	কথাবার্তা
+the answer	উত্তর
+the answer is cut	উত্তরটি কাটা পড়েছে
+the blank keeps them apart	ফাঁকা চিহ্ন তাদের আলাদা রাখে
+the crowd	ভিড়
+the film	চলচ্চিত্রটি
+the first five	প্রথম পাঁচটি
+the hidden film	লুকানো চলচ্চিত্র
+the mean	গড়
+the meaning is the opposite	অর্থ উল্টো
+the meaning is the same	অর্থ একই
+the middle way	মাঝের পথ
+the model writes	মডেল লেখে
+the new person	নতুন মানুষটি
+the page that was found	যে পৃষ্ঠা পাওয়া গেছে
+the program	প্রোগ্রামটি
+the same map	একই মানচিত্র
+the same spot, before and after	একই বিন্দু, আগে ও পরে
+the step	ধাপটি
+the summary	সারাংশ
+the wave: {} swings in all	তরঙ্গ: মোট {}টি দোলন
+the weight is	ওয়েট যা আছে
+the weight should be	ওয়েট যা হওয়া উচিত
+the whole text	পুরো টেক্সট
+they agree: {}	তারা একমত: {}
+this list	এই তালিকা
+this tool exists	এই টুলটি আছে
+three moves, equal chances	তিনটি চাল, সমান সম্ভাবনা
+tips out its bin	ময়লার পাত্র উল্টে দেয়
+today	আজ
+tones about {} Hz apart can be told apart	প্রায় {} Hz দূরের সুর আলাদা করা যায়
+total = {}. What is total after this loop: {}	total = {}। এই লুপের পর total কত: {}
+two looks	দুবার দেখা
+up to {}	{} পর্যন্ত
+very good	খুব ভালো
+w = w − rate × slope of w, and the same for b.	w = w − rate × w-এর ঢাল, আর b-এর জন্যও একই।
+waits	অপেক্ষা করে
+what a hidden order can do	লুকানো আদেশ যা করতে পারে
+what the push is worth	ধাক্কাটির মূল্য
+while asks its question before every round. As long as the answer is yes, it goes round once more.	while প্রতিটি পাকের আগে তার প্রশ্নটি করে। উত্তর যতক্ষণ হ্যাঁ, সে আরেকবার ঘোরে।
+while thick < 1000. Double thick and add 1 to folds in every round.	while thick < 1000। প্রতি পাকে thick দ্বিগুণ করুন আর folds-এ 1 যোগ করুন।
+with a critic	ক্রিটিকসহ
+with checks	যাচাইসহ
+with noise	নয়েজসহ
+without a critic	ক্রিটিক ছাড়া
+without any	ছাড়া
+without checks	যাচাই ছাড়া
+without {}	{} ছাড়া
+work	কাজ
+write clearer rules	আরও স্পষ্ট নিয়ম লিখুন
+write in your name	আপনার নামে লেখা
+wrong name	ভুল নাম
+x = {}. What is x after this loop: {}	x = {}। এই লুপের পর x কত: {}
+x starts at 1. The loop runs while x > 0 and adds 1 to x each time. When does it end?	x শুরু হয় 1 থেকে। x > 0 থাকা পর্যন্ত লুপ চলে, আর প্রতিবার x-এ 1 যোগ করে। এটি কখন শেষ হয়?
+x stays 1. The loop never ends.	x 1-ই থাকে। লুপ কখনো শেষ হয় না।
+yesterday	গতকাল
+your picture	আপনার ছবি
+zip(said, truth) walks through both lists together. Count the hits and divide.	zip(said, truth) দুটি তালিকার ওপর দিয়ে একসঙ্গে চলে। মিলগুলো গুনে ভাগ করুন।
+{} GB, with room to work {} GB	{} GB, কাজের জায়গাসহ {} GB
+{} What does this show: {}	{} এটি কী দেখায়: {}
+{} What is f(f({}))?	{} f(f({})) কত?
+{} What is in x at the end?	{} শেষে x-এ কী আছে?
+{} What is {}?	{} {} কত?
+{} billion numbers change from 32 bits to 16 bits. How many gigabytes are saved?	{} বিলিয়ন সংখ্যা 32 বিট থেকে 16 বিটে বদলায়। কত গিগাবাইট বাঁচে?
+{} characters	{}টি অক্ষরচিহ্ন
+{} columns × 80 bands = {} numbers a second	{}টি কলাম × 80টি ব্যান্ড = সেকেন্ডে {}টি সংখ্যা
+{} false alarms	{}টি মিথ্যা সতর্কতা
+{} frames, {} numbers	{}টি ফ্রেম, {}টি সংখ্যা
+{} gives {}, but it should give {}.	{} থেকে {} আসে, কিন্তু {} আসা উচিত।
+{} goes in, {} comes out	{} ঢোকে, {} বেরোয়
+{} ms each	প্রতিটি {} ms
+{} ms long, about {} waves a second	{} ms লম্বা, সেকেন্ডে প্রায় {}টি তরঙ্গ
+{} of 4 moves are raised. Mean size of a push: {}	4টির মধ্যে {}টি চাল বাড়ানো হয়। ধাক্কার গড় আকার: {}
+{} of 4 useful pages kept, {} without the second look	4টি কাজের পৃষ্ঠার মধ্যে {}টি রাখা হয়েছে, দ্বিতীয়বার না দেখলে {}টি
+{} of 50 steps, every spot may change	50টির মধ্যে {}টি ধাপ, প্রতিটি বিন্দু বদলাতে পারে
+{} of 50 steps, {} of your picture stays	50টির মধ্যে {}টি ধাপ, আপনার ছবির {} থাকে
+{} of the picture agrees with the sketch	ছবির {} রেখাচিত্রের সঙ্গে মেলে
+{} of the words found are the answer	পাওয়া শব্দগুলোর {} হলো উত্তর
+{} of {} details are left	{2}টির মধ্যে {1}টি খুঁটিনাটি বাকি আছে
+{} of {} details can still be found	{2}টির মধ্যে {1}টি খুঁটিনাটি এখনো পাওয়া যায়
+{} of {} faults found	{2}টির মধ্যে {1}টি ত্রুটি পাওয়া গেছে
+{} of {} right. No limit does better.	{2}টির মধ্যে {1}টি সঠিক। কোনো সীমা এর চেয়ে ভালো নয়।
+{} of {} right: +{} for right, −{} for wrong	{2}টির মধ্যে {1}টি সঠিক: সঠিকের জন্য +{3}, ভুলের জন্য −{4}
+{} of {} right: nothing to learn	{2}টির মধ্যে {1}টি সঠিক: শেখার কিছু নেই
+{} of {} rows kept, mean {}	{2}টির মধ্যে {1}টি সারি রাখা হয়েছে, গড় {3}
+{} of {} signs are different	{2}টির মধ্যে {1}টি চিহ্ন আলাদা
+{} own taste, {} the crowd	{} নিজের পছন্দ, {} ভিড়
+{} pages are found but not followed: work on the answers first	{}টি পৃষ্ঠা পাওয়া যায় কিন্তু মানা হয় না: আগে উত্তর নিয়ে কাজ করুন
+{} pages are not found: work on the search first	{}টি পৃষ্ঠা পাওয়া যায় না: আগে খোঁজা নিয়ে কাজ করুন
+{} pages brought at once	একবারে {}টি পৃষ্ঠা আনা হয়েছে
+{} pieces, {} words to store	{}টি টুকরো, {}টি শব্দ সংরক্ষণ করতে হবে
+{} rounds	{} পাক
+{} rows left, the guess is off by {} cups	{}টি সারি আছে, অনুমান {} কাপ ভুল করে
+{} shared	{} জন একই
+{} shots	{}টি শট
+{} spreads	{} বিস্তার
+{} stands {} times in a text of {} words	{1} আছে {2} বার, {3} শব্দের টেক্সটে
+{} steps, {} of the way off at the end	{}টি ধাপ, শেষে পথের {} দূরে
+{} steps: all right in {} of 100 jobs, with checks in {}	{} ধাপ: 100টির মধ্যে {}টি কাজে সব ঠিক, যাচাইসহ {}টিতে
+{} swapped, {} missing, {} added: word error rate {}	{}টি বদলেছে, {}টি বাদ পড়েছে, {}টি বাড়তি: শব্দ ভুলের হার {}
+{} times as fast	{} গুণ দ্রুত
+{} times as fast. Talking takes {} of each step	{} গুণ দ্রুত। প্রতি ধাপের {} কথাবার্তায় যায়
+{} times faster	{} গুণ দ্রুত
+{} times the old chance, and it counts in full	পুরোনো সম্ভাবনার {} গুণ, আর পুরোটাই গোনা হয়
+{} times the old chance, but it counts as {}	পুরোনো সম্ভাবনার {} গুণ, কিন্তু গোনা হয় {}
+{} words were said. {} were swapped, {} are missing, {} were added. What is the word error rate in %?	{}টি শব্দ বলা হয়েছে। {}টি বদলেছে, {}টি বাদ পড়েছে, {}টি বাড়তি এসেছে। শব্দ ভুলের হার %-এ কত?
+{} × {} × {} = {} runs to try	{} × {} × {} = {}টি রান চেষ্টা করতে হবে
+“{}”: with no blank between them, two l became one	“{}”: মাঝে ফাঁকা চিহ্ন না থাকায় দুটি l এক হয়ে গেছে

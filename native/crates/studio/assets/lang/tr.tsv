@@ -18497,3 +18497,1475 @@ Truth inside the 80% band	Gerçek değer %80 bandının içinde
 Turned to codes and back, little of the sound is left: what the coding got wrong is louder than the sound itself.	Kodlara çevrilip geri alınınca sesten az şey kalıyor: kodlamanın hatası sesin kendisinden daha yüksek.
 Turned to codes and back, the sound is {} decibels louder than what the coding got wrong.	Kodlara çevrilip geri alınınca ses, kodlamanın hatasından {} desibel daha yüksek.
 Work per second, clip of {} s	Saniye başına işlem süresi, {} sn'lik parça
+"#" * 3 gives ###.	"#" * 3, ### verir.
+(Swapped + missing + added) ÷ words said.	(Değişen + eksik + eklenen) ÷ söylenen kelimeler.
+(x − smallest) ÷ (largest − smallest) for every x.	Her x için (x − en küçük) ÷ (en büyük − en küçük).
++ joins a text only with a text. Turn the number into text with str(), or put a comma inside print.	+ bir metni yalnızca bir metinle birleştirir. Sayıyı str() ile metne çevirin ya da print içinde virgül kullanın.
+// divides and drops the rest. % gives only the rest.	// böler ve kalanı atar. % yalnızca kalanı verir.
+1,000 ÷ step gives the columns in a second. Times the bands.	1.000 ÷ adım, saniyedeki sütunları verir. Çarpı bantlar.
+10 words were said. One was swapped and one is missing. What is the word error rate?	10 kelime söylendi. Biri değişti, biri eksik. Kelime hata oranı kaçtır?
+2 (keys and values) × layers × width × tokens × bytes.	2 (anahtarlar ve değerler) × katmanlar × genişlik × token × bayt.
+2 is at position 2, the last one.	2, sonuncu olan konum 2'dedir.
+25 is not bigger than 25. For that you write >=, bigger or equal.	25, 25'ten büyük değildir. Bunun için >= yazılır: büyük ya da eşit.
+32 passes	32 geçiş
+4 passes	4 geçiş
+5 is at position 0, because counting starts at 0.	5, konum 0'dadır, çünkü sayma 0'dan başlar.
+600 days of a bakery: weekday, warmth, offer, the sales of yesterday and of a week ago, and the kilos sold. Train a network to predict a number	Bir fırının 600 günü: haftanın günü, sıcaklık, kampanya, dünkü ve bir hafta önceki satışlar ve satılan kilo. Bir ağı sayı tahmin etmek için eğitin
+7 billion weights	7 milyar ağırlık
+70% yes from each	her birinden %70 evet
+8 examples fit. You want a batch of 32. How many passes come before one step?	8 örnek sığıyor. 32'lik bir yığın istiyorsunuz. Bir adımdan önce kaç geçiş gelir?
+8 passes	8 geçiş
+A big batch on a small machine	Küçük makinede büyük yığın
+A bracket was opened and never closed. Count the opening and closing brackets.	Bir parantez açılmış ve hiç kapanmamış. Açılan ve kapanan parantezleri sayın.
+A check after each step	Her adımdan sonra bir denetim
+A check that the program itself makes was not true.	Programın kendi yaptığı bir denetim doğru çıkmadı.
+A checksum works like a fingerprint. It reads the whole file and makes one short code out of it.	Sağlama toplamı parmak izi gibi çalışır. Bütün dosyayı okur ve ondan tek bir kısa kod yapar.
+A cleaning robot gets a point for every bit of dirt it picks up. That sounds fair.	Bir temizlik robotu topladığı her kir için bir puan alır. Kulağa adil geliyor.
+A cleverer way looks twice for each step: here, and where the step would end. It goes the middle way.	Daha akıllı bir yol her adımda iki kez bakar: burada ve adımın biteceği yerde. Sonra ikisinin ortasındaki yönde gider.
+A column holds {}. You keep the values above {}. What is their mean?	Bir sütunda {} var. {} üzerindeki değerleri tutuyorsunuz. Ortalamaları kaçtır?
+A computer's chance is a fixed list of numbers. The seed says where it begins. Same seed, same list.	Bir bilgisayarın şansı sabit bir sayı listesidir. Tohum nereden başlanacağını söyler. Aynı tohum, aynı liste.
+A detail was left out of the summary, and the page is gone. What can the agent do?	Bir ayrıntı özette yok ve sayfa gitti. Ajan ne yapabilir?
+A dictionary keeps each value under a name instead of a position. This name is called the key.	Sözlük her değeri konum yerine bir ad altında tutar. Bu ada anahtar denir.
+A faster model	Daha hızlı bir model
+A few tries may have been luck	Birkaç deneme şans olabilir
+A film came out today and nobody has clicked it. How can it still be suggested?	Bugün bir film çıktı ve kimse ona tıklamadı. Yine de nasıl önerilebilir?
+A film has {} frames in each second and lasts {} seconds. How many pictures must be painted?	Bir filmde saniyede {} kare var ve film {} saniye sürüyor. Kaç resim çizilmeli?
+A film is many pictures in a second, called frames. Painted one by one, each would be a little different, and the film would flicker.	Film, saniyede birçok resimdir; bunlara kare denir. Tek tek çizilseler her biri biraz farklı olur ve film titrerdi.
+A filter keeps 4 of 10 rows. You want the mean of the kept rows. What do you divide their sum by?	Bir süzgeç 10 satırdan 4'ünü tutuyor. Tutulan satırların ortalamasını istiyorsunuz. Toplamlarını neye bölersiniz?
+A full painting takes {} steps. You start from your own picture with a strength of {}%. How many steps are run?	Tam bir çizim {} adım sürüyor. Kendi resminizden %{} güçle başlıyorsunuz. Kaç adım çalışır?
+A function shows its result with print, but has no return. Can the next line calculate with the result?	Bir fonksiyon sonucunu print ile gösteriyor, ama return yok. Sonraki satır bu sonuçla hesap yapabilir mi?
+A good agent also writes notes into a file. The desk stays free, and it looks a note up when it needs it.	İyi bir ajan ayrıca bir dosyaya notlar yazar. Masa boş kalır ve gerektiğinde nota bakar.
+A graph only says who is joined to whom. Draw it this way or that way, it is the same graph. But a model wants numbers.	Bir çizge yalnızca kimin kiminle bağlı olduğunu söyler. Öyle ya da böyle çizin, aynı çizgedir. Ama bir model sayı ister.
+A helper that never gives up can cost a lot of money. Yours stops after ten steps.	Hiç vazgeçmeyen bir yardımcı çok paraya mal olabilir. Sizinki on adımdan sonra durur.
+A helper with tools	Araç kullanan bir yardımcı
+A higher guidance	Daha yüksek bir yönlendirme
+A hundred additions in three lines. Look at Step by step to see the loop turn.	Üç satırda yüz toplama. Döngünün döndüğünü görmek için Adım adım bölümüne bakın.
+A library is ready code that others wrote. NumPy is the library for arrays: many numbers of the same kind.	Kütüphane, başkalarının yazdığı hazır koddur. NumPy diziler için olan kütüphanedir: aynı türden birçok sayı.
+A limit decides when to call. If it is low, you get many false alarms. If it is high, you miss real faults.	Ne zaman alarm verileceğine bir sınır karar verir. Düşükse çok sayıda yanlış alarm alırsınız. Yüksekse gerçek arızaları kaçırırsınız.
+A line with if, for, while, def or else ends with a colon.	if, for, while, def ya da else içeren satır iki noktayla biter.
+A list keeps many values in a row, under one name. It stands in square brackets, with commas between the values.	Liste, tek bir ad altında art arda birçok değer tutar. Köşeli parantez içinde durur, değerlerin arasında virgül vardır.
+A list of three texts	Üç metinlik bir liste
+A list of {} words	{} kelimelik bir liste
+A long text is read once, that is quick.	Uzun bir metin bir kez okunur, bu hızlıdır.
+A longer mean would be wrong	Daha uzun bir ortalama yanlış olurdu
+A longer plan	Daha uzun bir plan
+A loop needs a row of values, for example a list or range(5).	Döngü bir dizi değer ister, örneğin bir liste ya da range(5).
+A loud robot is still a robot.	Yüksek sesli bir robot yine robottur.
+A map of the goal	Kalenin bir haritasını
+A mask marks the part that may change. Everything outside is taken from your own picture.	Maske, değişebilecek bölümü işaretler. Dışındaki her şey kendi resminizden alınır.
+A million things in a moment	Bir anda bir milyon şey
+A model can only write text. Your program must do the work. Write call(name, inputs): find the function in tools and give back what it returns for the list inputs. If there is no such tool, give back the text no such tool.	Bir model yalnızca metin yazabilir. İşi programınız yapmalıdır. call(name, inputs) yazın: tools içindeki fonksiyonu bulun ve inputs listesi için döndürdüğünü geri verin. Böyle bir araç yoksa no such tool metnini geri verin.
+A model can turn a few seconds of speech into a place on a map. The same person lands close by every time.	Bir model birkaç saniyelik konuşmayı haritada bir yere dönüştürebilir. Aynı kişi her seferinde yakına düşer.
+A model cannot press a button. It writes a small form: the name of the tool, and what goes into its fields.	Bir model düğmeye basamaz. Küçük bir form yazar: aracın adı ve alanlarına ne gireceği.
+A molecule is a graph. The atoms are the dots, the bonds are the lines. This one is alcohol.	Molekül bir çizgedir. Atomlar noktalar, bağlar çizgilerdir. Buradaki alkoldür.
+A move brings {} points. The critic expected {}. How strongly, and in which direction, is the move pushed?	Bir hamle {} puan getiriyor. Eleştirmen {} bekliyordu. Hamle ne kadar güçlü ve hangi yöne itilir?
+A move has a chance of {}%. It may grow by {}% of itself in one round. Up to which chance, in %, does pushing still count?	Bir hamlenin olasılığı %{}. Bir turda kendisinin %{} kadarı büyüyebilir. İtmek, % olarak hangi olasılığa kadar sayılır?
+A name for a value	Bir değere ad vermek
+A name holds one value. The old one is gone.	Bir ad tek bir değer tutar. Eskisi gitti.
+A new person arrives. Their row in the table is empty, so there is nothing to learn from yet.	Yeni bir kişi geliyor. Tablodaki satırı boş, bu yüzden henüz öğrenecek bir şey yok.
+A new slice starts every {} thousandths of a second, and each has {} bands. How many numbers is that in a second?	Her binde {} saniyede yeni bir dilim başlıyor ve her birinde {} bant var. Bu saniyede kaç sayı eder?
+A number and a text do not fit together. Python stops.	Bir sayıyla bir metin birbirine uymaz. Python durur.
+A page can hide an order, and a model can fall for it. Plan for the day when that happens.	Bir sayfa gizli bir emir taşıyabilir ve model buna kanabilir. Bunun olacağı güne göre plan yapın.
+A person has made {} clicks. The crowd weighs as much as {} clicks. What is the share of the person's own taste, from 0 to 1?	Bir kişi {} kez tıkladı. Kalabalık {} tıklama kadar ağır. Kişinin kendi zevkinin payı, 0 ile 1 arasında, nedir?
+A person has the numbers {} and {}. A film has {} and {}. How many stars does the model expect?	Bir kişinin sayıları {} ve {}. Bir filminki {} ve {}. Model kaç yıldız bekler?
+A picture is {} × {} pixels. Its code is 8 times smaller on each side and has 4 layers. How many numbers are in the code?	Bir resim {} × {} piksel. Kodu her kenarda 8 kat daha küçük ve 4 katmanlı. Kodda kaç sayı vardır?
+A picture of 512 × 512 pixels holds 786,432 numbers. To clean all of them at every step is slow.	512 × 512 piksellik bir resimde 786.432 sayı vardır. Her adımda hepsini temizlemek yavaştır.
+A place for every dot	Her noktaya bir yer
+A place in a list or a text is a whole number.	Listedeki ya da metindeki bir yer tam sayıdır.
+A player can shoot to the left, the middle or the right. At first all three are equally likely.	Bir oyuncu sola, ortaya ya da sağa vurabilir. Başta üçü de aynı olasılıktadır.
+A sampler takes {} steps. Looks in each step: {}. One look takes {} seconds. How many seconds is that?	Bir örnekleyici {} adım atıyor. Her adımdaki bakış: {}. Bir bakış {} saniye sürüyor. Bu kaç saniye eder?
+A search for exact words finds X-204 at once. But it misses a page that says it in other words.	Tam kelime araması X-204'ü hemen bulur. Ama aynı şeyi başka kelimelerle söyleyen sayfayı kaçırır.
+A second model reads the question together with each page. That is slow, but it judges much better.	İkinci bir model soruyu her sayfayla birlikte okur. Bu yavaştır, ama çok daha iyi değerlendirir.
+A sensor measures a machine every hour. Nobody can tell you in advance what a fault will look like.	Bir algılayıcı her saat bir makineyi ölçer. Bir arızanın nasıl görüneceğini kimse önceden söyleyemez.
+A sensor shows {}. Expected was {}, and the usual spread is {}. How many spreads is it away?	Bir algılayıcı {} gösteriyor. Beklenen {}, olağan yayılım ise {}. Kaç yayılım uzakta?
+A sheet of paper is 1 thick. Each fold doubles that. Count in folds how many it takes to reach 1000 or more.	Bir kâğıdın kalınlığı 1. Her katlama onu ikiye katlar. 1000 ya da daha fazlasına ulaşmak için kaç katlama gerektiğini folds içinde sayın.
+A shop has a million things. If a big network looks at each of them for you, you wait for many minutes.	Bir mağazada bir milyon şey var. Büyük bir ağ sizin için her birine bakarsa dakikalarca beklersiniz.
+A shop sold {} cups in one week. What is the trend in the middle of this week?	Bir dükkân bir haftada {} bardak sattı. Bu haftanın ortasında eğilim nedir?
+A simple clue is friends in common. Two people who share three friends may well meet one day.	Basit bir ipucu ortak arkadaşlardır. Üç ortak arkadaşı olan iki kişi bir gün pekâlâ tanışabilir.
+A sketch with the house on the left	Evin solda olduğu bir taslak
+A small program	Küçük bir program
+A small program compares each result with the right one. Nobody has to read the tries.	Küçük bir program her sonucu doğrusuyla karşılaştırır. Denemeleri kimsenin okuması gerekmez.
+A small search engine	Küçük bir arama motoru
+A staircase	Bir merdiven
+A summary makes room. But it is shorter, so details get lost.	Bir özet yer açar. Ama daha kısadır, bu yüzden ayrıntılar kaybolur.
+A table can be a list in which every row is a dictionary. The keys are the names of the columns.	Bir tablo, her satırı bir sözlük olan bir liste olabilir. Anahtarlar sütunların adlarıdır.
+A text began with a quote and has no closing quote.	Bir metin tırnakla başlamış, ama kapanış tırnağı yok.
+A text has {} words. Pieces are {} words long and share {} words with the next one. How many pieces are there?	Bir metinde {} kelime var. Parçalar {} kelime uzunluğunda ve sonrakiyle {} kelime paylaşıyor. Kaç parça olur?
+A variable is a name for a value. The line x = 3 puts the 3 into a box called x.	Değişken, bir değerin adıdır. x = 3 satırı, 3'ü x adlı bir kutuya koyar.
+A voice makes {} waves a second. How many waves are in a sound of {} seconds?	Bir ses saniyede {} dalga yapıyor. {} saniyelik bir seste kaç dalga vardır?
+A voice says every word right, but it sounds like a robot. What is missing?	Bir ses her kelimeyi doğru söylüyor, ama robot gibi duyuluyor. Eksik olan ne?
+Above, below or zero	Üstünde, altında ya da sıfır
+Add 1 ÷ (60 + place) for both lists. High in both beats first in only one.	İki liste için de 1 ÷ (60 + sıra) toplayın. İkisinde de yüksek olmak, yalnızca birinde birinci olmayı geçer.
+Add a third change	Üçüncü bir değişiklik eklerim
+Add machines. Then make the talking cheaper.	Makine ekleyin. Sonra konuşmayı ucuzlatın.
+Add the numbers from 1 to 100	1'den 100'e kadar sayıları toplayın
+Add the seven days and divide by 7.	Yedi günü toplayın ve 7'ye bölün.
+Add them up and divide by how many there are.	Toplayın ve kaç tane olduklarına bölün.
+Add up the hits and divide by the best possible order. One number is left, and 1 is perfect. It is called NDCG.	İsabetleri toplayıp olabilecek en iyi sıralamaya bölün. Geriye tek bir sayı kalır ve 1 kusursuzdur. Buna NDCG denir.
+Add {}	{} ekle
+After 1,000 steps of {}: {} instead of {}	{} boyunda 1.000 adımdan sonra: {}, olması gereken {}
+After many shots a good habit has grown. The player never wrote down what each corner is worth.	Birçok vuruştan sonra iyi bir alışkanlık oluşur. Oyuncu her köşenin değerini hiç yazmamıştır.
+After one round	Bir turdan sonra
+After one round x is 2, and 2 is still bigger than 0.	Bir turdan sonra x 2'dir ve 2 hâlâ 0'dan büyüktür.
+After {} minutes: {} points, {} of {} spots clean	{} dakika sonra: {} puan, {} / {} nokta temiz
+After {} of {} rounds, total is {}	{} / {} turdan sonra total {}
+After {} shots and {} goals: the right corner has {}	{} vuruş ve {} golden sonra: sağ köşede {}
+After {} slices: “{}”	{} dilimden sonra: “{}”
+Agents and your documents	Ajanlar ve belgeleriniz
+All eight tries are right. What does the model learn from them?	Sekiz denemenin hepsi doğru. Model bunlardan ne öğrenir?
+All numbers at once	Bütün sayılar bir arada
+All steps × the strength.	Bütün adımlar × güç.
+All the words are already there.	Bütün kelimeler zaten orada.
+Almost nothing	Neredeyse hiçbir şey
+Always compare with a very simple guess: the same as last week. A model must beat that to be worth its work.	Her zaman çok basit bir tahminle karşılaştırın: geçen haftanın aynısı. Bir model emeğine değmek için bunu geçmelidir.
+Amount of luck	Şansın miktarı
+An agent makes few mistakes, but long jobs still fail. What helps most?	Bir ajan az hata yapıyor, ama uzun işler yine de başarısız oluyor. En çok ne yardımcı olur?
+An agent sees only what lies on its desk: the text it gets with each step. When the desk is full, old pages fall off.	Ajan yalnızca masasında duranı görür: her adımda aldığı metni. Masa dolunca eski sayfalar düşer.
+An agent sorts your photos into albums. Which right should it not get?	Bir ajan fotoğraflarınızı albümlere ayırıyor. Hangi hakkı almamalı?
+An agent without a limit can run forever. Write agent(goal): begin with x = 0 and put step(x) into x again and again until x is at least goal, but at most 10 times. Give back x and how many steps it took.	Sınırı olmayan bir ajan sonsuza dek çalışabilir. agent(goal) yazın: x = 0 ile başlayın ve x en az goal olana kadar, ama en çok 10 kez, step(x) değerini yeniden x'e koyun. x'i ve kaç adım sürdüğünü geri verin.
+An array knows its shape, here 2 rows and 3 columns. The work runs in fast machine code, much quicker than a Python loop.	Dizi kendi şeklini bilir, burada 2 satır ve 3 sütun. İş hızlı makine kodunda yapılır, bir Python döngüsünden çok daha çabuk.
+An error	Bir hata
+Ana and Ben	Ana ile Ben
+Ana and Ben share 3 of 4 friends. Ana and Cem share 3 of 30. Which two are more likely to meet?	Ana ile Ben'in 4 arkadaştan 3'ü ortak. Ana ile Cem'in 30 arkadaştan 3'ü ortak. Hangi ikisinin tanışması daha olası?
+Ana and Cem	Ana ile Cem
+Another code, so other data: row {}	Başka kod, yani başka veri: satır {}
+Answer from your own pages	Kendi sayfalarınızdan yanıtlayın
+Ask before every round. Stop as soon as the answer is False.	Her turdan önce sorun. Yanıt False olur olmaz durun.
+Ask first whether name is in tools. tools[name](*inputs) hands over the list one by one.	Önce name'in tools içinde olup olmadığını sorun. tools[name](*inputs) listeyi tek tek aktarır.
+Ask from the top. The first question with the answer True wins; else takes the rest.	Yukarıdan sorun. Yanıtı True olan ilk soru kazanır; gerisini else alır.
+Ask it about a day	Ona bir gün sorun
+Ask me before it acts	Bir şey yapmadan bana sorma
+At every step	Her adımda
+At first each atom only knows itself. In each round it hears from its neighbours, so news travels one bond further.	Başta her atom yalnızca kendini bilir. Her turda komşularını duyar, böylece haber bir bağ daha ileri gider.
+At last all of this becomes a wave, and the loudspeaker can play it.	Sonunda bunların hepsi bir dalga olur ve hoparlör onu çalabilir.
+At random from the whole year	Bütün yıldan rastgele
+At the end all atoms are added up to one short list. From this list the model guesses: does it dissolve in water?	Sonunda bütün atomlar tek bir kısa listede toplanır. Model bu listeden tahmin eder: suda çözünür mü?
+At the start	Başta
+At the start there is only noise.	Başlangıçta yalnızca gürültü var.
+Atoms are dots too	Atomlar da noktadır
+Attention by hand	Elle dikkat
+Average for each city	Her şehrin ortalaması
+Beat yesterday	Dünü geçin
+Before the first step	İlk adımdan önce
+Bend	Eğim
+Bend the road, then change the number of steps.	Yolu bükün, sonra adım sayısını değiştirin.
+Better answers	Daha iyi yanıtlar
+Better search, better pieces	Daha iyi arama, daha iyi parçalar
+Better than expected	Beklenenden iyi
+Better than expected: do it more. Worse: do it less. The learning gets much calmer.	Beklenenden iyi: daha çok yap. Kötü: daha az yap. Öğrenme çok daha sakinleşir.
+Between texts, + joins. Between numbers, + adds. A text and a number do not fit together.	Metinler arasında + birleştirir. Sayılar arasında + toplar. Bir metinle bir sayı birbirine uymaz.
+Between two texts, + joins them. So "3" + "4" becomes the text "34".	İki metin arasında + onları birleştirir. Böylece "3" + "4", "34" metni olur.
+Big changes need more memory	Büyük değişimler daha çok bellek ister
+Big pieces cannot be stored	Büyük parçalar saklanamaz
+Billions of numbers × bits ÷ 8 = gigabytes.	Milyar sayı × bit ÷ 8 = gigabayt.
+Billions of parameters	Milyar parametre
+Billions of parameters × bits ÷ 8 = gigabytes.	Milyar parametre × bit ÷ 8 = gigabayt.
+Billions of parameters × bytes for each = gigabytes.	Milyar parametre × her biri için bayt = gigabayt.
+Both 5 and 7	Hem 5 hem 7
+Both lists have one hit in the first five. Which list is better?	İki listenin de ilk beşinde bir isabet var. Hangi liste daha iyi?
+Both say yes	İkisi de evet diyor
+Both the same, it is 3 each time	İkisi de aynı, her seferinde 3
+Both yes by chance, plus both no by chance.	Şansla ikisi de evet, artı şansla ikisi de hayır.
+Bread sales (table with numbers to predict)	Ekmek satışları (tahmin edilecek sayılar içeren tablo)
+Bright cells show which earlier words the model uses for each word. If the page says there is no attention, your model works in another way: open the small demo model to see it.	Parlak hücreler, modelin her kelime için önceki hangi kelimeleri kullandığını gösterir. Sayfa dikkat olmadığını söylüyorsa modeliniz başka türlü çalışıyordur: görmek için küçük demo modelini açın.
+Bring mine back	Benimkini geri getir
+Bring more pages, and make the answers more faithful. Where is the weak spot?	Daha çok sayfa getirin ve yanıtları daha sadık yapın. Zayıf nokta nerede?
+Bring numbers to the same size	Sayıları aynı ölçeğe getirin
+Build a helper that uses tools	Araç kullanan bir yardımcı kurun
+Build a small search in three programs, then let a model answer from the page it finds.	Üç programla küçük bir arama kurun, sonra modelin bulduğu sayfadan yanıt vermesini sağlayın.
+Build the dict count: each word is a key, and its value is how often the word comes.	count sözlüğünü oluşturun: her kelime bir anahtardır, değeri de kelimenin kaç kez geçtiğidir.
+Build the list long with only those words that have more than four letters.	long listesini yalnızca dörtten çok harfi olan kelimelerle oluşturun.
+But a cut can fall in the middle of the answer. Then no piece holds all of it.	Ama kesim yanıtın ortasına denk gelebilir. O zaman hiçbir parçada tamamı olmaz.
+But a tiny step can get lost when it is added to a big weight. So the weights are also kept in 32 bits, and the steps are added there.	Ama küçücük bir adım büyük bir ağırlığa eklenirken kaybolabilir. Bu yüzden ağırlıklar 32 bit olarak da tutulur ve adımlar orada eklenir.
+But someone who knows everybody shares friends with all. So divide by the number of all friends that the two have.	Ama herkesi tanıyan birinin herkesle ortak arkadaşı vardır. Bu yüzden ikisinin bütün arkadaşlarının sayısına bölün.
+By chance {}, in truth {}: kappa {}	Şansla {}, gerçekte {}: kappa {}
+By its description	Açıklamasıyla
+By its stars	Yıldızlarıyla
+By layers	Katmanlara göre
+Call a tool by its name	Bir aracı adıyla çağırın
+Care of the machine	Makinenin bakımı
+Celebrate, it is better	Kutlarım, daha iyi
+Cem knows so many people that 3 says little.	Cem o kadar çok kişi tanıyor ki 3 pek bir şey söylemez.
+Change a single digit, and the code is a different one. Write it in your log, and you will always know which data it was.	Tek bir rakamı değiştirin, kod bambaşka olur. Onu günlüğünüze yazın; hangi veri olduğunu her zaman bilirsiniz.
+Change how fast and how high the voice speaks.	Sesin ne kadar hızlı ve ne kadar tiz konuştuğunu değiştirin.
+Change how long a slice is, and how far it is to the next one.	Bir dilimin uzunluğunu ve sonrakine olan uzaklığı değiştirin.
+Change how often both say yes, and how often they agree.	İkisinin ne sıklıkta evet dediğini ve ne sıklıkta uyuştuğunu değiştirin.
+Change only a part	Yalnızca bir bölümü değiştir
+Change the length and the frames in each second.	Süreyi ve saniyedeki kare sayısını değiştirin.
+Change the length of the walks and how many there are.	Yürüyüşlerin uzunluğunu ve sayısını değiştirin.
+Change the number of things, and how many are picked for a closer look.	Şeylerin sayısını ve kaçının yakından bakış için seçildiğini değiştirin.
+Change the size of the model and the bits. How many cards does it take?	Modelin boyutunu ve bitleri değiştirin. Kaç kart gerekiyor?
+Change the size of the picture and the number of steps.	Resmin boyutunu ve adım sayısını değiştirin.
+Change the size of the pieces and how much they overlap. Does one piece hold the whole answer?	Parçaların boyutunu ve ne kadar örtüştüklerini değiştirin. Tek bir parça bütün yanıtı içeriyor mu?
+Change the strength. Then switch the mask on.	Gücü değiştirin. Sonra maskeyi açın.
+Change the tries and the share that is right. When is there nothing to learn?	Deneme sayısını ve doğruların payını değiştirin. Ne zaman öğrenecek bir şey kalmaz?
+Check the exercise	Alıştırmayı denetle
+Choose a question and a number. Then let the model make a mistake in the form.	Bir soru ve bir sayı seçin. Sonra modele formda bir hata yaptırın.
+Choose a question and see which pages point the same way.	Bir soru seçin ve hangi sayfaların aynı yönü gösterdiğine bakın.
+Choose a question. Then decide how much each of the two lists counts.	Bir soru seçin. Sonra iki listenin her birinin ne kadar sayılacağına karar verin.
+Choose a row and change its price. Then put it back.	Bir satır seçin ve fiyatını değiştirin. Sonra eski hâline getirin.
+Choose a text and go through the steps.	Bir metin seçin ve adımları izleyin.
+Choose a way	Bir yol seç
+Choose an error. Find its line and see how it is repaired.	Bir hata seçin. Satırını bulun ve nasıl düzeltildiğini görün.
+Choose how far to count, then go through the loop step by step.	Nereye kadar sayılacağını seçin, sonra döngüyü adım adım gezin.
+Choose how many days to look back. Which two help most?	Kaç gün geriye bakılacağını seçin. En çok hangi ikisi yardımcı olur?
+Choose how many pages are brought, and how many are kept.	Kaç sayfa getirileceğini ve kaçının tutulacağını seçin.
+Choose the first value, and how many times 1 is added.	İlk değeri ve 1'in kaç kez ekleneceğini seçin.
+Choose the kind of number and the size of one step.	Sayı türünü ve bir adımın boyunu seçin.
+Choose the number. See what each line shows.	Sayıyı seçin. Her satırın ne gösterdiğine bakın.
+Choose the reward and give the robot more time.	Ödülü seçin ve robota daha çok zaman verin.
+Choose what goes in, and how many times the function is used.	Neyin gireceğini ve fonksiyonun kaç kez kullanılacağını seçin.
+Choose what the model guessed, and read it slice by slice.	Modelin ne tahmin ettiğini seçin ve dilim dilim okuyun.
+Choose what the model wrote and count the mistakes.	Modelin ne yazdığını seçin ve hataları sayın.
+Clean a text	Bir metni temizleyin
+Clearer orders, a better model	Daha açık yönergeler, daha iyi bir model
+Click an atom and change the rounds.	Bir atoma tıklayın ve tur sayısını değiştirin.
+Click the words to add them to the text. Then choose which one to look up.	Metne eklemek için kelimelere tıklayın. Sonra hangisinin aranacağını seçin.
+Click two people. Which pair fits best?	İki kişiye tıklayın. En iyi hangi çift uyuyor?
+Clicks	Tıklamalar
+Clicks ÷ (clicks + the weight of the crowd).	Tıklamalar ÷ (tıklamalar + kalabalığın ağırlığı).
+Code lab	Kod laboratuvarı
+Colours cost nothing extra.	Renklerin ek bir maliyeti yoktur.
+Command or Ctrl with Enter runs it too	Enter ile birlikte Command ya da Ctrl de çalıştırır
+Compare with < for smaller, > for bigger and == for equal. The answer is always True or False.	Küçük için <, büyük için > ve eşit için == ile karşılaştırın. Yanıt her zaman True ya da False olur.
+Count all three and divide by the number of words that were said. This is the word error rate.	Üçünü de sayın ve söylenen kelime sayısına bölün. Bu, kelime hata oranıdır.
+Count each pair of neighbours. The most frequent one is joined first.	Her komşu çiftini sayın. En sık geçen önce birleştirilir.
+Count how many words of the question a page shares. That is already a search, only not a good one.	Sorunun kaç kelimesinin sayfada da geçtiğini sayın. Bu zaten bir aramadır, yalnızca iyi bir arama değildir.
+Count the names among the nearest ones. The most frequent wins.	En yakınların adlarını sayın. En sık geçen kazanır.
+Count the pages whose word list holds the word. Ask first whether the count is 0.	Kelime listesinde bu kelime olan sayfaları sayın. Önce sayının 0 olup olmadığını sorun.
+Count the pairs with zip(pieces, pieces[1:]). Then walk with a while loop: on a hit go two places on, otherwise one.	Çiftleri zip(pieces, pieces[1:]) ile sayın. Sonra bir while döngüsüyle ilerleyin: isabette iki yer, yoksa bir yer.
+Count the words	Kelimeleri sayın
+Count the words of a text	Bir metnin kelimelerini sayın
+Count three things: said 1 and true 1, all it said 1, all that are truly 1.	Üç şeyi sayın: 1 denip gerçekten 1 olanlar, 1 denenlerin hepsi, gerçekten 1 olanların hepsi.
+Cut the batch into more parts until it fits.	Yığını sığana kadar daha çok parçaya bölün.
+Cut the book into pieces	Kitabı parçalara ayırın
+Cutting does not change how loud it is.	Kesmek sesin ne kadar yüksek olduğunu değiştirmez.
+Day of the cut	Kesim günü
+Day {}: the model is off by {}, last week by {}	Gün {}: modelin hatası {}, geçen haftanınki {}
+Days − the longest look back.	Günler − en uzun geriye bakış.
+Decide and repeat	Karar ver ve tekrarla
+Delete files	Dosya silme
+Did it find it, did it use it?	Buldu mu, kullandı mı?
+Distance to {}: {}. But {} voices are inside the limit: it is too wide	{} için uzaklık: {}. Ama sınırın içinde {} ses var: sınır fazla geniş
+Distance to {}: {}. Inside the limit: the same person	{} için uzaklık: {}. Sınırın içinde: aynı kişi
+Distance to {}: {}. Outside the limit: nobody we know	{} için uzaklık: {}. Sınırın dışında: tanıdığımız biri değil
+Divide the side by 8, take it times itself, then × 4 layers.	Kenarı 8'e bölün, kendisiyle çarpın, sonra × 4 katman.
+Do it for each	Her biri için yap
+Drag the new voice and set the limit. Who is let in?	Yeni sesi sürükleyin ve sınırı ayarlayın. Kim içeri alınıyor?
+Draw the lines first	Önce çizgileri çizin
+Drop both ideas	İki fikri de bırakırım
+Each new piece starts size − overlap words later. Take the overlap off the text, then divide.	Her yeni parça boyut − örtüşme kelime sonra başlar. Örtüşmeyi metinden çıkarın, sonra bölün.
+Each row is one day: the weekday, how warm it was, whether there was an offer, the sales of yesterday and of a week ago. The last column is what to predict.	Her satır bir gündür: haftanın günü, havanın ne kadar sıcak olduğu, kampanya olup olmadığı, dünkü ve bir hafta önceki satışlar. Son sütun tahmin edilecek olandır.
+Each setting is trained once for every fold.	Her ayar, verinin her parçası için bir kez eğitilir.
+Each step is right {}% of the time. How often are {} steps in a row all right, in %?	Her adım %{} oranında doğru. Art arda {} adımın hepsi ne sıklıkta doğru olur, % olarak?
+Each value has a position, and counting starts at 0. So temps[0] is the first value. temps[-1] is the last.	Her değerin bir konumu vardır ve sayma 0'dan başlar. Yani temps[0] ilk değerdir. temps[-1] ise sonuncusudur.
+Eight animals are few. A heavy cat can still fool it.	Sekiz hayvan azdır. Ağır bir kedi onu hâlâ yanıltabilir.
+Eight times as much	Sekiz kat fazlasını
+Even the owner is turned away	Sahibi bile geri çevrilir
+Every click says a little more. Step by step, the person's own taste counts more and the crowd counts less.	Her tıklama biraz daha şey söyler. Adım adım kişinin kendi zevki daha çok, kalabalık daha az sayılır.
+Every different word gets its own column.	Her farklı kelime kendi sütununu alır.
+Every page is found and followed	Her sayfa bulunuyor ve izleniyor
+Every piece of text gets a place on a map of meaning. Texts about the same thing point the same way.	Her metin parçası bir anlam haritasında yer alır. Aynı şey hakkındaki metinler aynı yönü gösterir.
+Every table into strips	Her tabloyu şeritlere
+Every token reads the whole model once: memory speed ÷ model size.	Her token bütün modeli bir kez okur: bellek hızı ÷ model boyutu.
+Every value of one knob meets every value of the others: multiply.	Bir düğmenin her değeri diğerlerinin her değeriyle buluşur: çarpın.
+Everyone gets errors, all the time. Read the red box: it names the line and says what to do.	Hata herkesin başına, her zaman gelir. Kırmızı kutuyu okuyun: satırı belirtir ve ne yapılacağını söyler.
+Experts at work ÷ all experts.	Çalışan uzmanlar ÷ bütün uzmanlar.
+Faithful answers	Sadık yanıtlar
+Few people look that far.	O kadar aşağıya az kişi bakar.
+Fewer, better steps	Daha az, daha iyi adım
+Find the largest number in temps and its position. Store them in best and place. Write the loop yourself, without max.	temps içindeki en büyük sayıyı ve konumunu bulun. Onları best ve place içinde saklayın. Döngüyü max kullanmadan kendiniz yazın.
+Find the right page	Doğru sayfayı bulun
+Find this person's two numbers, so that the known stars fit.	Bu kişinin iki sayısını bulun; bilinen yıldızlar uysun.
+First a list with math.exp(x) for every x, then its sum.	Önce her x için math.exp(x) içeren bir liste, sonra onun toplamı.
+First count for each word what follows it, in a dict inside a dict. Then take the largest count.	Önce her kelime için onu neyin izlediğini sözlük içinde sözlükte sayın. Sonra en büyük sayıyı alın.
+First hit on place	İlk isabetin sırası
+First lines	İlk satırlar
+First look back	İlk geriye bakış
+First number	Birinci sayı
+First the text becomes sounds. The same letter can sound different in another word, so the model must know the word.	Önce metin seslere dönüşür. Aynı harf başka bir kelimede farklı duyulabilir, bu yüzden model kelimeyi bilmelidir.
+First value	İlk değer
+First x = 5, then x = x + 2. What is in x now?	Önce x = 5, sonra x = x + 2. Şimdi x'te ne var?
+Five people gave stars to five films. Many cells are empty, because nobody has seen everything.	Beş kişi beş filme yıldız verdi. Birçok hücre boş, çünkü kimse her şeyi izlemedi.
+Five small programs in Python, from one line to a word counter. Nothing to install.	Tek satırdan bir kelime sayacına, Python ile beş küçük program. Kurulacak bir şey yok.
+Fizz and buzz	Fizz ve buzz
+For a long job an agent makes a plan. It does one step, looks at the result, corrects it, and goes on.	Uzun bir iş için ajan bir plan yapar. Bir adım atar, sonuca bakar, onu düzeltir ve devam eder.
+For each slice the computer works out how strong the low and the high tones are. One slice becomes one column of the sound picture.	Bilgisayar her dilim için alçak ve yüksek tonların ne kadar güçlü olduğunu hesaplar. Bir dilim, ses resminin bir sütunu olur.
+For that you must look at every value, in a list or in a dictionary.	Bunun için listede de sözlükte de her değere bakmanız gerekir.
+For the mean of a column, add up its values and divide by the number of rows.	Bir sütunun ortalaması için değerlerini toplayıp satır sayısına bölün.
+Four errors come again and again. Each name tells you what to look for.	Dört hata tekrar tekrar gelir. Her birinin adı neyi arayacağınızı söyler.
+Four machines hold the same model. The batch is shared out, and each machine works on its own part.	Dört makine aynı modeli tutar. Yığın paylaştırılır ve her makine kendi bölümü üzerinde çalışır.
+Fourteen days would work too.	On dört gün de işe yarardı.
+Frames in a second	Saniyedeki kareler
+Friday	Cuma
+Friends in common ÷ all friends of the two, each counted once.	Ortak arkadaşlar ÷ ikisinin bütün arkadaşları, her biri bir kez sayılır.
+Friends in common: {}. Friends in all: {}. They fit: {}	Ortak arkadaş: {}. Toplam arkadaş: {}. Uyum: {}
+From an expert who has seen it	Onu izlemiş bir uzmandan
+From letters to a voice	Harflerden sese
+From scores to chances	Puanlardan olasılıklara
+From sound to letters	Sesten harflere
+From the length of the film	Filmin uzunluğundan
+From the stars people gave	İnsanların verdiği yıldızlardan
+Functions that belong to a text follow after a dot. strip() removes the space at both ends, lower() makes all letters small.	Bir metne ait fonksiyonlar noktadan sonra yazılır. strip() iki uçtaki boşlukları siler, lower() bütün harfleri küçültür.
+Get the loss below 0.2	Kaybı 0.2'nin altına indirin
+Give a language model a sum and let it try several times. Each try thinks in its own way.	Bir dil modeline bir işlem sorusu verin ve birkaç kez denemesine izin verin. Her deneme kendi yolunca düşünür.
+Give both ways the same number of looks. Which one ends closer?	İki yola da aynı sayıda bakış verin. Hangisi daha yakında bitiyor?
+Give each person two numbers, and each film two numbers. Multiply them in pairs and add up. That should give the stars.	Her kişiye iki sayı, her filme de iki sayı verin. Onları çift çift çarpıp toplayın. Bu, yıldızları vermelidir.
+Give rare words more weight	Seyrek kelimelere daha çok ağırlık verin
+Give the agent only the keys that its job needs. A door without a key stays shut, whatever the page says.	Ajana yalnızca işinin gerektirdiği anahtarları verin. Anahtarsız kapı, sayfa ne derse desin kapalı kalır.
+Give work a name	İşe bir ad verin
+Go to a step of the run	Çalışmanın bir adımına git
+Good cases ÷ all cases.	İstenen durumlar ÷ bütün durumlar.
+Good on what it learned from, bad on new rows: it learned them by heart.	Öğrendiklerinde iyi, yeni satırlarda kötü: onları ezberlemiş.
+Graphics cards cannot add 16 bits	Ekran kartları 16 bitle toplayamaz
+Guess from the nearest example	En yakın örnekten tahmin edin
+Guess the length of the rhythm. When is the rest smallest?	Ritmin uzunluğunu tahmin edin. Kalan ne zaman en küçük olur?
+Guesses	Tahminler
+Half the bits while training	Eğitimde bitlerin yarısı
+Height of the voice	Sesin yüksekliği
+Here are eight weeks of a small ice cream shop: how many cups it sold each day. It looks like a tangle.	Küçük bir dondurmacının sekiz haftası: her gün kaç bardak sattığı. Karmakarışık görünüyor.
+Hide a film that the person really chose, and let the model make its list. Is the film among the first five?	Kişinin gerçekten seçtiği bir filmi gizleyin ve model listesini yapsın. Film ilk beşin içinde mi?
+Hiding is not the aim.	Amaç gizlemek değil.
+Hits on places {} and {}: NDCG {}	{}. ve {}. sırada isabet: NDCG {}
+Hours and minutes	Saat ve dakika
+How a model calls a tool	Bir model aracı nasıl çağırır
+How alike are two meanings?	İki anlam ne kadar benzer?
+How big the number is	Sayının ne kadar büyük olduğunu
+How do you choose test days for a forecast?	Bir öngörü için test günlerini nasıl seçersiniz?
+How likely each move should be	Her hamlenin ne kadar olası olması gerektiğini
+How long can I send it back?	Ne zamana kadar geri gönderebilirim?
+How many doublings?	Kaç kez ikiye katlanır?
+How many times + 1	Kaç kez + 1
+How many words are wrong?	Kaç kelime yanlış?
+How much is {} × 24?	{} × 24 kaç eder?
+How much noise is called the strength. A little keeps your shapes. A lot, and your picture is forgotten.	Gürültünün miktarına güç denir. Azı şekillerinizi korur. Çoğunda resminiz unutulur.
+How often it is used	Kaç kez kullanıldığı
+How the model uses the page	Modelin sayfayı nasıl kullandığı
+How warm is {} °C in Fahrenheit?	{} °C kaç Fahrenheit eder?
+I cannot log in	Oturum açamıyorum
+I read the error, correct the form and try again.	Hatayı okuyorum, formu düzeltip yeniden deniyorum.
+I want my money again	Paramı geri istiyorum
+If nothing changes, the loop never ends. Then you stop the program yourself. On most computers the keys are Ctrl and C.	Hiçbir şey değişmezse döngü hiç bitmez. O zaman programı kendiniz durdurursunuz. Çoğu bilgisayarda bu tuşlar Ctrl ve C'dir.
+If the answer changes when a part is off, the part was used.	Bir parça kapalıyken yanıt değişiyorsa o parça kullanılmıştır.
+If the word is in count, add 1. Otherwise begin with 1.	Kelime count içindeyse 1 ekleyin. Değilse 1 ile başlayın.
+In code, = does not mean equal. It means: work out the right side, then store it under the name on the left.	Kodda = eşittir demek değildir. Şu demektir: sağ tarafı hesapla, sonra soldaki adın altında sakla.
+In the result	Sonuca
+In the settings of the run	Çalıştırmanın ayarlarına
+In training, a number usually takes 32 bits. With 16 bits it needs half the memory, and most sums run faster.	Eğitimde bir sayı genellikle 32 bit yer tutar. 16 bitle belleğin yarısı yeter ve hesapların çoğu daha hızlı çalışır.
+Inputs × outputs, plus one bias for each output.	Girdiler × çıktılar, artı her çıktı için bir sapma.
+Inside the function this name gets a value only later. Give it a value first, or pass it in as an argument.	Fonksiyonun içinde bu ad ancak daha sonra değer alıyor. Önce ona bir değer verin ya da onu argüman olarak gönderin.
+Is it a prime number?	Asal sayı mı?
+Is the list good?	Liste iyi mi?
+Is this review friendly? People must write the answers that a model learns from. So let two people judge the same 20 texts.	Bu yorum dostça mı? Bir modelin öğrendiği yanıtları insanlar yazmalıdır. Bu yüzden aynı 20 metni iki kişiye değerlendirtin.
+It adds 1 to every number	Her sayıya 1 ekler
+It adds 1 to the first number	İlk sayıya 1 ekler
+It already finds nearly every page.	Zaten neredeyse her sayfayı buluyor.
+It becomes more likely, 5 is above zero	Daha olası olur, 5 sıfırdan büyüktür
+It can only judge pages that it gets to read.	Yalnızca okuması için verilen sayfaları değerlendirebilir.
+It compares what a model said with the truth. You will meet this number on every page about tests.	Modelin söylediğini gerçekle karşılaştırır. Bu sayıyla testler hakkındaki her sayfada karşılaşırsınız.
+It counts every word the same. But one lost word can turn the meaning around.	Her kelimeyi aynı sayar. Ama kaybolan tek bir kelime anlamı tersine çevirebilir.
+It does not fit in one.	Tek karta sığmaz.
+It fits. Passes before one step: {}	Sığıyor. Bir adımdan önceki geçiş: {}
+It follows what is rewarded.	O, ödüllendirilenin peşinden gider.
+It has none yet.	Henüz hiç yok.
+It is a goal. So this shot becomes a bit more likely next time. After a miss, nothing changes here.	Gol oldu. Bu yüzden bu vuruş bir dahaki sefere biraz daha olası olur. Kaçan vuruştan sonra burada hiçbir şey değişmez.
+It is a good sign, but try new ones	İyi bir işaret, ama yenilerini deneyin
+It is a smaller picture	Resim daha küçük
+It is chance that you can repeat, if you know the seed.	Tohumu biliyorsanız yineleyebileceğiniz bir şanstır.
+It is right for every animal	Her hayvan için doğru
+It is right for everyone who is not ill: 100 − the share who are.	Hasta olmayan herkes için doğrudur: 100 − hasta olanların payı.
+It is the rhythm that matters, not the amount.	Önemli olan ritimdir, miktar değil.
+It is. Python itself wrote this message.	Kurulu. Bu iletiyi Python'un kendisi yazdı.
+It may help a little, but it is not exact.	Biraz yardımcı olabilir, ama kesin değildir.
+It needs {} GB and does not fit	{} GB gerekiyor ve sığmıyor
+It never goes past the number in the brackets.	Parantezdeki sayının ötesine hiç geçmez.
+It never sees a map.	Hiç harita görmez.
+It only knows moves and rewards.	Yalnızca hamleleri ve ödülleri bilir.
+It only writes text. A form is text too.	O yalnızca metin yazar. Form da bir metindir.
+It printed far too much, so it was stopped. Check when the loop ends.	Çok fazla şey yazdırdı, bu yüzden durduruldu. Döngünün ne zaman bittiğine bakın.
+It puts a 1 at the end	Sona bir 1 koyar
+It ran and printed nothing. print(…) shows a value.	Çalıştı ama hiçbir şey yazdırmadı. Bir değeri print(…) gösterir.
+It ran for ten seconds without an end. Most often a while loop never becomes False: check that something in the loop changes what it asks about.	On saniye boyunca bitmeden çalıştı. Çoğu zaman bir while döngüsü hiç False olmuyordur: döngüdeki bir şeyin sorduğu şeyi değiştirdiğinden emin olun.
+It still shows the way.	Yolu hâlâ o gösterir.
+It takes {} cards, so it must be cut	{} kart gerekiyor, bu yüzden kesilmeli
+It would have shown big mistakes. It is only small.	Büyük hataları gösterirdi. Yalnızca küçük.
+It would only fail sooner.	Yalnızca daha erken başarısız olurdu.
+Join each speck of noise to a picture with a straight line. The network learns which way the lines lead.	Her gürültü zerresini düz bir çizgiyle bir resme bağlayın. Ağ, çizgilerin hangi yöne gittiğini öğrenir.
+Join equal neighbours first, then take out the blanks.	Önce eşit komşuları birleştirin, sonra boş işaretleri çıkarın.
+Kappa takes this chance away: 0 is no better than chance, 1 is perfect. Is it low? Then write clearer rules and try again.	Kappa bu şansı çıkarır: 0 şanstan iyi değildir, 1 kusursuzdur. Düşük mü? O zaman daha açık kurallar yazın ve yeniden deneyin.
+Keep a sum and a count for every city. Divide at the end.	Her şehir için bir toplam ve bir sayı tutun. Sonunda bölün.
+Keep one of them in a third name before you write over it.	Üzerine yazmadan önce birini üçüncü bir adda tutun.
+Keep the long words	Uzun kelimeleri tutun
+Keep the result in a name. Build the new inputs: result if x == "last", otherwise x.	Sonucu bir adda tutun. Yeni girdileri oluşturun: x == "last" ise result, değilse x.
+Keep the values above the limit. Add them and divide by how many were kept.	Sınırın üstündeki değerleri tutun. Onları toplayın ve kaç tane tutulduğuna bölün.
+Keys the agent does not get	Ajanın almadığı anahtarlar
+Kind of number	Sayı türü
+Learn the habit itself	Alışkanlığın kendisini öğren
+Learning by trying, in depth	Deneyerek öğrenme, derinlemesine
+Length of a slice	Dilim uzunluğu
+Length was not rewarded.	Uzunluk ödüllendirilmedi.
+Let a loop do the work	İşi bir döngüye yaptırın
+Let it answer from the page	Sayfadan yanıt versin
+Let one result feed the next	Bir sonuç sonrakini beslesin
+Let the clicks come in. When does the order change?	Tıklamalar gelsin. Sıralama ne zaman değişiyor?
+Let the player shoot and watch the chances.	Oyuncuya vuruş yaptırın ve olasılıkları izleyin.
+Let the sketch count more or less, and change the words.	Taslağın ağırlığını artırın ya da azaltın ve kelimeleri değiştirin.
+Likes and links	Beğeniler ve bağlantılar
+Limit {}: {} of {} faults found, {} false alarms	Sınır {}: {} / {} arıza bulundu, {} yanlış alarm
+Line {}	Satır {}
+Line {} runs next, inside {}.	Sırada satır {} var, {} içinde.
+Line {} runs next.	Sırada satır {} var.
+Lists, texts and tables	Listeler, metinler ve tablolar
+Long and good are two different things.	Uzun ile iyi iki ayrı şeydir.
+Long answers, good or not	İyi ya da kötü, uzun yanıtlar
+Look again, more closely	Yeniden, daha yakından bakın
+Look at how many friends there are in all.	Toplam kaç arkadaş olduğuna bakın.
+Look at the bakery's days	Fırının günlerine bakın
+Look for a seed that scores higher	Daha yüksek puan veren bir tohum ararım
+Look it up by name	Adıyla bul
+Look it up, if it wrote a note	Not yazdıysa ona bakabilir
+Look up	Bul
+Look up each key, then calculate with the values.	Her anahtara bakın, sonra değerlerle hesaplayın.
+Looks	Bakışlar
+Loss that jumps up and down means the steps are too big.	Bir yukarı bir aşağı sıçrayan kayıp, adımların fazla büyük olduğunu gösterir.
+Low temperature: the likeliest token nearly always. High: more surprises.	Düşük sıcaklık: neredeyse her zaman en olası token. Yüksek: daha çok sürpriz.
+Lower the limit	Sınırı düşürürüm
+Lower the strength	Gücü azaltırım
+Make text small letters, take out the commas and dots, and cut it into words. Store the list in words.	text içindeki harfleri küçültün, virgülleri ve noktaları çıkarın ve onu kelimelere bölün. Listeyi words içinde saklayın.
+Make the job longer, and choose how many notes are written for each page.	İşi uzatın ve her sayfa için kaç not yazılacağını seçin.
+Make the job longer, and choose how many slips the checks find.	İşi uzatın ve denetimlerin kaç kaymayı bulduğunu seçin.
+Make the number a text with str()	Sayıyı str() ile metin yapın
+Make the picture bigger	Resmi büyütürüm
+Many models want a table with rows and columns. But numbers over time are only one long row.	Birçok model satır ve sütunlardan oluşan bir tablo ister. Zaman içindeki sayılar ise yalnızca tek bir uzun sıradır.
+Many things in a row	Art arda birçok şey
+Mask	Maske
+May I delete this?	Bunu silebilir miyim?
+May I use your voice?	Sesinizi kullanabilir miyim?
+Meaning counts	Anlamın ağırlığı
+Measure the simplest rule	En basit kuralı ölçün
+Minutes	Dakika
+Mistake	Hata
+More documents do not make the answers more faithful.	Daha çok belge yanıtları daha sadık yapmaz.
+More kinds of AI	Daha çok yapay zekâ türü
+More letters	Daha çok harf
+More machines do not make it forget.	Daha çok makine ona bir şey unutturmaz.
+More steps mean more places to slip.	Daha çok adım, kayacak daha çok yer demektir.
+More time does not bring a page that is missing.	Daha çok zaman, eksik olan sayfayı getirmez.
+Most of the time goes into talking	Zamanın çoğu konuşmaya gidiyor
+Most work needs several steps, and each one builds on the one before.	Çoğu iş birkaç adım ister ve her biri bir öncekinin üstüne kurulur.
+Move the cut. Does the model always beat last week?	Kesimi kaydırın. Model geçen haftayı her zaman geçiyor mu?
+Move the expectation. When are the pushes smallest?	Beklentiyi kaydırın. İtmeler ne zaman en küçük olur?
+Move the limit and find the best score.	Sınırı kaydırın ve en iyi puanı bulun.
+Move the limit. Find all faults with few false alarms.	Sınırı kaydırın. Az yanlış alarmla bütün arızaları bulun.
+Move the limit. The filter and the mean follow.	Sınırı kaydırın. Süzgeç ve ortalama onu izler.
+Move the position, also below zero and past the end.	Konumu kaydırın, sıfırın altına ve sonun ötesine de.
+Move the target. Then set the multiplier to 1.	Hedefi kaydırın. Sonra çarpanı 1 yapın.
+Move the temperature and watch which line runs.	Sıcaklığı kaydırın ve hangi satırın çalıştığını izleyin.
+Move the two hits through the list.	İki isabeti listede kaydırın.
+Multiply and add	Çarpın ve toplayın
+Multiply by	Şununla çarp
+Multiply by the slope once for every layer.	Her katman için bir kez eğimle çarpın.
+Multiply each input by its weight, add them up, then add the bias.	Her girdiyi ağırlığıyla çarpın, toplayın, sonra sapmayı ekleyin.
+Multiply number by number, then add up.	Sayı sayı çarpın, sonra toplayın.
+Multiply the chance of one step by itself, once for each step.	Bir adımın olasılığını her adım için bir kez kendisiyle çarpın.
+Multiply the lists number by number and add up.	Listeleri sayı sayı çarpın ve toplayın.
+Multiply the numbers in pairs, then add up.	Sayıları çift çift çarpın, sonra toplayın.
+Multiply the possibilities of everything that was not noted.	Not edilmeyen her şeyin olasılık sayılarını çarpın.
+Multiply the slopes along the way.	Yol boyunca eğimleri çarpın.
+Multiply the two shares: the page must be found, and then followed.	İki payı çarpın: sayfa önce bulunmalı, sonra izlenmelidir.
+Multiply two tables	İki tabloyu çarpın
+Multiply x by	x'i şununla çarp
+My program	Programım
+My screen stays black	Ekranım siyah kalıyor
+NameError: unknown name. TypeError: kinds that do not fit. IndexError: no such position.	NameError: bilinmeyen ad. TypeError: birbirine uymayan türler. IndexError: böyle bir konum yok.
+Nearest page: {}, fit {}	En yakın sayfa: {}, uyum {}
+Nearly all texts get the same answer	Metinlerin neredeyse hepsi aynı yanıtı alıyor
+Neither of them	Hiçbiri
+Neurons × the share that stays.	Nöronlar × kalan pay.
+New chance	Yeni olasılık
+New here	Burada yeni
+New weight = weight − step size × slope.	Yeni ağırlık = ağırlık − adım boyu × eğim.
+News travels one bond in each round.	Haber her turda bir bağ ilerler.
+Next exercise	Sonraki alıştırma
+No name holds a value yet.	Henüz hiçbir ad değer tutmuyor.
+No piece holds the whole answer	Hiçbir parça bütün yanıtı içermiyor
+No row is left, so there is no mean	Hiç satır kalmadı, bu yüzden ortalama yok
+No word has to be the same. The question about a black screen finds the page about the display.	Hiçbir kelimenin aynı olması gerekmez. Siyah ekran hakkındaki soru, görüntüleme birimi sayfasını bulur.
+No, it never sees that page	Hayır, o sayfayı hiç görmez
+No, nothing came back	Hayır, hiçbir şey geri gelmedi
+No, the next round goes on from there.	Hayır, sonraki tur oradan devam eder.
+No, the simple guess is better	Hayır, basit tahmin daha iyi
+No, the word is missing	Hayır, kelime orada yok
+Nobody has to watch it for that.	Bunun için kimsenin izlemesi gerekmez.
+Nobody noted the data or the settings. There were {} versions of the data and {} settings. How many runs could it have been?	Ne veriyi ne ayarları kimse not etti. Verinin {} sürümü ve {} ayar vardı. Kaç farklı çalıştırma olabilirdi?
+Nobody types these numbers in. Training moves them until the known stars fit. Then the empty cells can be filled too.	Bu sayıları kimse yazmaz. Eğitim, bilinen yıldızlar uyana kadar onları kaydırır. O zaman boş hücreler de doldurulabilir.
+Nobody wants that. The saved file can use 16 bits.	Bunu kimse istemez. Kaydedilen dosya 16 bit kullanabilir.
+Noise becomes a picture along a path. At every stop the network looks, and says which way to go.	Gürültü bir yol boyunca resme dönüşür. Ağ her durakta bakar ve hangi yöne gidileceğini söyler.
+Not at all, it must wait	Hiç önerilemez, beklemeli
+Not at all, use one card	Hiç kesmem, tek kart kullanırım
+Not too far at once	Bir seferde çok uzağa değil
+Not yet.	Henüz değil.
+Note four things for each run: the data, the settings, the version of the code, and the result.	Her çalıştırma için dört şeyi not edin: veri, ayarlar, kodun sürümü ve sonuç.
+Notes for each page	Her sayfa için not
+Nothing can be divided by zero. Check the value under the line first.	Hiçbir şey sıfıra bölünemez. Önce bölen değeri denetleyin.
+Nothing changed	Hiçbir şey değişmedi
+Nothing has been read yet	Henüz hiçbir şey okunmadı
+Nothing in the loop asks about 10.	Döngüde 10'u soran bir şey yok.
+Nothing ran, so there are no steps.	Hiçbir şey çalışmadı, o yüzden adım yok.
+Nothing, points are points	Hiçbir şey, puan puandır
+Now any model for tables can learn from it. The first week has no past to look at, so its rows are left out.	Artık tablolar için olan her model bundan öğrenebilir. İlk haftanın bakılacak geçmişi yoktur, bu yüzden satırları atlanır.
+Now clean up. First join what repeats, then take out the blanks. What is left is the word.	Şimdi temizleyin. Önce yinelenenleri birleştirin, sonra boş işaretleri çıkarın. Geriye kelime kalır.
+Now divide by four and take one step. It is the same step as with all 64 at once. It only took more passes.	Şimdi dörde bölün ve bir adım atın. Bu, 64'ünün hepsiyle bir kerede atılan adımın aynısıdır. Yalnızca daha çok geçiş gerekti.
+Now give every dot a place. Dots that meet on walks are pulled together, the others are pushed apart. Groups appear by themselves.	Şimdi her noktaya bir yer verin. Yürüyüşlerde karşılaşan noktalar birbirine çekilir, diğerleri itilir. Gruplar kendiliğinden ortaya çıkar.
+Now measure the distance to a known voice. Closer than the limit means: the same person.	Şimdi bilinen bir sese olan uzaklığı ölçün. Sınırdan yakınsa bu şu demektir: aynı kişi.
+Now put it together. This function gets the weight of an animal and answers cat or dog, with one if.	Şimdi hepsini bir araya getirin. Bu fonksiyon bir hayvanın ağırlığını alır ve tek bir if ile kedi ya da köpek yanıtını verir.
+Nowhere, it is only chance	Hiçbir yere, yalnızca şans
+Numbers and texts	Sayılar ve metinler
+Numbers behind AI	Yapay zekânın ardındaki sayılar
+Numbers over time	Zaman içinde sayılar
+Numbers that came as text	Metin olarak gelen sayılar
+Of the alarms, how many were real: real alarms ÷ all alarms.	Alarmların kaçı gerçekti: gerçek alarmlar ÷ bütün alarmlar.
+Of the real cases, how many were found: found ÷ real cases.	Gerçek durumların kaçı bulundu: bulunan ÷ gerçek durumlar.
+Off by about {} stars. Unseen films: {} and {}	Hata yaklaşık {} yıldız. İzlenmemiş filmler: {} ve {}
+Off by {} with one look a step, by {} with two	Hata adım başına bir bakışla {}, iki bakışla {}
+Old chance × (1 + the limit).	Eski olasılık × (1 + sınır).
+Old values, gone	Eski değerler, gitti
+On Monday a run reaches 91%. On Friday you want it again. But which of the many runs was it?	Pazartesi bir çalıştırma %91'e ulaşıyor. Cuma günü onu yeniden istiyorsunuz. Ama birçok çalıştırmanın hangisiydi?
+On a bent road, big steps miss the goal. On a straight road, even one long step arrives.	Eğri bir yolda büyük adımlar hedefi kaçırır. Düz bir yolda tek bir uzun adım bile varır.
+On new days the model is off by {} on average. "Same as last week" is off by {}. Is the model worth its work?	Yeni günlerde modelin ortalama hatası {}. “Geçen haftanın aynısı” tahmininin hatası {}. Model emeğine değer mi?
+On rows kept apart in training	Eğitimde ayrı tutulan satırlarda
+Once, when the code is clean	Bir kez, kod temizlenince
+One = stores a value. Two == ask whether two values are the same.	Tek = bir değeri saklar. Çift == iki değerin aynı olup olmadığını sorar.
+One card is enough	Tek kart yeter
+One change at a time	Her seferinde tek değişiklik
+One common way: the model looks at slice after slice and guesses a letter for each. A long sound gives the same letter many times.	Yaygın bir yol: model dilim dilim bakar ve her biri için bir harf tahmin eder. Uzun bir ses aynı harfi birçok kez verir.
+One file is damaged	Dosyalardan biri bozuk
+One line, {} numbers changed. The shape stays (2, 3).	Tek satır, {} sayı değişti. Şekil (2, 3) olarak kaldı.
+One lucky try can mislead. If the model turns everything over for it, its older skills are gone.	Tek bir şanslı deneme yanıltabilir. Model onun için her şeyi altüst ederse eski becerileri gider.
+One machine needs {} seconds for a step. Now {} machines share the work, and talking takes {} seconds. How long is a step?	Bir makineye bir adım için {} saniye gerekiyor. Şimdi işi {} makine paylaşıyor ve konuşma {} saniye sürüyor. Bir adım ne kadar sürer?
+One of the values is None, which is nothing. Often a function is missing its return.	Değerlerden biri None, yani hiçbir şey. Çoğu zaman bir fonksiyonda return eksiktir.
+One of them may be good.	Biri iyi olabilir.
+One point may be luck.	Bir puan şans olabilir.
+One result feeds the next	Bir sonuç sonrakini besler
+One round of grouping	Gruplamanın bir turu
+One run may just be lucky. Train with several seeds, and tell the mean and the spread.	Tek bir çalıştırma yalnızca şanslı olabilir. Birkaç tohumla eğitin ve ortalama ile yayılımı söyleyin.
+One run says nothing about the spread	Tek bir çalıştırma yayılım hakkında bir şey söylemez
+One score for every page. A word that every page has should not help any of them.	Her sayfaya bir puan. Her sayfada olan bir kelime hiçbirine yardım etmemelidir.
+One step at a time	Her seferinde bir adım
+One step of a tokenizer	Bir belirteçleyicinin bir adımı
+One that can chat gives real answers. The small demo model works for the steps, but it cannot really talk.	Sohbet edebilen bir model gerçek yanıtlar verir. Küçük demo modeli adımlar için yeter, ama gerçekten konuşamaz.
+One way is by layers. Each card holds a few floors and hands its numbers to the next. That needs little talking.	Bir yol katmanlara göre kesmektir. Her kart birkaç katı tutar ve sayılarını sonrakine verir. Bu az konuşma ister.
+Only at the end is the code opened, once, and the big picture appears. Each step had 48 times fewer numbers to clean.	Kod ancak sonunda, bir kez açılır ve büyük resim ortaya çıkar. Her adımda temizlenecek sayı 48 kat daha azdı.
+Only if it is a number	Yalnızca sayıysa
+Only if one example fits at a time.	Yalnızca bir seferde tek örnek sığıyorsa.
+Only if you ignore the places.	Yalnızca sıraları yok sayarsanız.
+Only if you train the model again	Yalnızca modeli yeniden eğitirseniz
+Open a lesson's program	Bir dersin programını aç
+Open an exercise	Bir alıştırma aç
+Open any text model you have. If you have none, choose the small demo model on the Models page. It comes with the app. It is a toy: every part works, but what it writes makes no sense.	Elinizdeki herhangi bir metin modelini açın. Yoksa Modeller sayfasındaki küçük demo modelini seçin. Uygulamayla birlikte gelir. Bir oyuncaktır: her parçası çalışır, ama yazdıkları anlam taşımaz.
+Or the page was found, but the answer says something else. Then the answer is not faithful to the page.	Ya da sayfa bulundu, ama yanıt başka bir şey söylüyor. O zaman yanıt sayfaya sadık değildir.
+Our ears hear small steps between low tones, but not between high ones. So there are many narrow bands below and few wide ones above.	Kulaklarımız alçak tonlar arasındaki küçük adımları duyar, yüksek tonlar arasındakileri duymaz. Bu yüzden altta çok sayıda dar bant, üstte az sayıda geniş bant vardır.
+Output = input + what the layer adds.	Çıktı = girdi + katmanın eklediği.
+Overlap ÷ the area both cover together.	Örtüşme ÷ ikisinin birlikte kapladığı alan.
+Pages brought	Getirilen sayfalar
+Pages kept	Tutulan sayfalar
+Pages read	Okunan sayfalar
+Pages × thousandths of a second for each, divided by 1,000.	Sayfalar × her biri için binde saniyeler, bölü 1.000.
+Paint small, then enlarge	Küçük çiz, sonra büyüt
+Pay the bill	Faturayı öde
+People whose film was in the first five ÷ all people.	Filmi ilk beşte olan kişiler ÷ bütün kişiler.
+People × the share that gets the new version.	Kişiler × yeni sürümü alanların payı.
+People × tokens ÷ one million × price.	Kişiler × token ÷ bir milyon × fiyat.
+Perhaps, but a wanted change does the same.	Belki, ama istenerek yapılan bir değişiklik de aynısını yapar.
+Pick on the map first, then look	Önce haritada seç, sonra bak
+Pick the test days at random, and the model has already seen the days after them. In real life nobody has.	Test günlerini rastgele seçerseniz model onlardan sonraki günleri çoktan görmüştür. Gerçek hayatta bunu kimse görmemiştir.
+Picked for a closer look	Yakından bakış için seçilen
+Pictures that move	Hareket eden resimler
+Piece {} holds the whole answer	Parça {} bütün yanıtı içeriyor
+Pieces of any size can overlap.	Her boyuttaki parça örtüşebilir.
+Places in the two lists: page A {} and {}, page B {} and {}, page C {} and {}. Which page wins after joining?	İki listedeki sıralar: A sayfası {} ve {}, B sayfası {} ve {}, C sayfası {} ve {}. Birleştirdikten sonra hangi sayfa kazanır?
+Position	Konum
+Position {} holds {}	Konum {}: {}
+Positions start at 0, and [-1] is the last value.	Konumlar 0'dan başlar, [-1] ise son değerdir.
+Precision and recall	Kesinlik ve duyarlılık
+Predict a number instead of a name, and be better than the simplest rule.	Ad yerine sayı tahmin edin ve en basit kuraldan daha iyi olun.
+Predict the next word	Sonraki kelimeyi tahmin edin
+Predict tomorrow's sales	Yarının satışlarını tahmin edin
+Press Run. What the program prints comes here.	Çalıştır'a basın. Programın yazdırdıkları burada görünür.
+Price	Fiyat
+Prices	Fiyatlar
+Print five lines. The first has one #, the second two, and so on.	Beş satır yazdırın. İlkinde bir #, ikincisinde iki tane olsun ve böyle devam etsin.
+Print the numbers from 1 to 15. For multiples of 3 print fizz instead, for multiples of 5 buzz, and for both fizzbuzz.	1'den 15'e kadar sayıları yazdırın. 3'ün katları yerine fizz, 5'in katları yerine buzz, ikisinin de katı olanlar yerine fizzbuzz yazdırın.
+Print the word Hello, and on the next line the number 42.	Hello kelimesini, sonraki satırda da 42 sayısını yazdırın.
+Printed so far	Şimdiye kadar yazdırılan
+Programs from the lessons	Derslerdeki programlar
+Put both together: one score for every page, and the best one wins.	İkisini bir araya getirin: her sayfaya bir puan; en iyisi kazanır.
+Put in a warm Saturday with an offer, then a cold Tuesday without one. Does the answer change the way you expect?	Kampanyalı sıcak bir cumartesi, sonra kampanyasız soğuk bir salı girin. Yanıt beklediğiniz gibi değişiyor mu?
+Put the known numbers in order and take the middle one.	Bilinen sayıları sıraya koyun ve ortadakini alın.
+Put what was said above what was written. A word can be swapped, missing, or added.	Söyleneni yazılanın üstüne koyun. Bir kelime değişmiş, eksik ya da eklenmiş olabilir.
+Python cannot read this line. Look for a missing bracket, quote or colon here or in the line above.	Python bu satırı okuyamıyor. Burada ya da üstteki satırda eksik bir parantez, tırnak ya da iki nokta arayın.
+Python does not know this name. Check the spelling, or give it a value before this line. A text needs quotes.	Python bu adı tanımıyor. Yazımını denetleyin ya da bu satırdan önce ona bir değer verin. Metinler tırnak ister.
+Python from zero	Sıfırdan Python
+Python has this, but the Code lab does not. Everything in the lessons works without it.	Bu Python'da var, ama Kod laboratuvarı'nda yok. Derslerdeki her şey onsuz da çalışır.
+Python is a language for telling a computer what to do. The word print means: show this on the screen.	Python, bir bilgisayara ne yapacağını söylemek için kullanılan bir dildir. print kelimesi şu demektir: bunu ekranda göster.
+Python keeps numbers and texts apart. Between two numbers, + adds.	Python sayıları ve metinleri ayrı tutar. İki sayı arasında + toplar.
+Python loop	Python döngüsü
+Python reports an error	Python hata bildirir
+Raise the limit a little	Sınırı biraz yükseltirim
+Rank × (inputs + outputs).	Rank × (girdiler + çıktılar).
+Rare words count more	Seyrek kelimeler daha çok sayılır
+ReLU: below zero becomes zero, above zero stays.	ReLU: sıfırın altı sıfır olur, sıfırın üstü kalır.
+Read mails	E-postaları okuma
+Read the Code lab	Kod laboratuvarını oku
+Read the last line first: it says what is wrong. Then look for the line number: it says where.	Önce son satırı okuyun: neyin yanlış olduğunu söyler. Sonra satır numarasını arayın: nerede olduğunu söyler.
+Read the last line of the error and the line number. Each run shows the next mistake.	Hatanın son satırını ve satır numarasını okuyun. Her çalıştırma sonraki yanlışı gösterir.
+Read the red text	Kırmızı metni okuyun
+Read the summary again	Özeti yeniden okuyabilir
+Remember it with more thinking	Daha çok düşünerek hatırlayabilir
+Repair a broken program	Bozuk bir programı onarın
+Repair a program	Bir programı onarın
+Repair the display	Ekranı onar
+Reset the password	Parolayı sıfırla
+Reward now + how much the future counts × the best value from there.	Şimdiki ödül + geleceğin ne kadar sayıldığı × oradan sonraki en iyi değer.
+Reward − what was expected. Below zero means: do it less.	Ödül − beklenen. Sıfırın altı şu demektir: daha az yap.
+Rewards for thinking	Düşünmenin ödülü
+Rhythm in days	Gün olarak ritim
+Rhythm of {} days: the rest is {} cups a day	{} günlük ritim: kalan günde {} bardak
+Right answers ÷ all answers × 100.	Doğru yanıtlar ÷ bütün yanıtlar × 100.
+Right. 25 is equal to 25, not bigger.	Doğru. 25, 25'e eşittir, ondan büyük değildir.
+Right. Nobody knows it today.	Doğru. Bugün onu kimse bilmez.
+Right. The job does not need it, and it cannot be undone.	Doğru. İş bunu gerektirmez ve geri alınamaz.
+Right. The two words are used in the same way.	Doğru. İki kelime de aynı biçimde kullanılır.
+Right. Then the first search must bring more, or search better.	Doğru. O zaman ilk arama daha çok getirmeli ya da daha iyi aramalıdır.
+Right. x only grows, so it always stays above 0.	Doğru. x yalnızca büyür, bu yüzden hep 0'ın üstünde kalır.
+Room − everything already in it.	Yer − içinde zaten olan her şey.
+Round brackets call a function, and this is not one. For a place in a list use square brackets. Perhaps you used the name of a function for a value.	Yuvarlak parantez bir fonksiyonu çağırır, bu ise fonksiyon değil. Listedeki bir yer için köşeli parantez kullanın. Belki de bir değere bir fonksiyonun adını verdiniz.
+Rounds done	Yapılan turlar
+Rounds: {}. This atom knows of {} of the {} atoms	Tur: {}. Bu atom {} / {} atomu biliyor
+Row of the first times column of the second.	Birincinin satırı çarpı ikincinin sütunu.
+Rows of records	Kayıt satırları
+Rows × the share. 20% is 0.2.	Satırlar × pay. %20, 0.2 demektir.
+Rows ÷ batch size gives the steps of one round. Then × rounds.	Satırlar ÷ yığın boyutu bir turun adımlarını verir. Sonra × turlar.
+Run both with several seeds	İkisini de birkaç tohumla çalıştırırım
+Run the program	Programı çalıştır
+Running…	Çalışıyor…
+Same group: {} apart. Different groups: {}	Aynı grup: {} uzaklık. Farklı gruplar: {}
+Saturday	Cumartesi
+Say hello	Merhaba deyin
+Score a page	Bir sayfayı puanlayın
+Search by meaning is weak with names and numbers. Part X-204 and part X-205 lie almost on the same place.	Anlama göre arama adlarda ve numaralarda zayıftır. X-204 parçası ile X-205 parçası neredeyse aynı yerde durur.
+Second hit on place	İkinci isabetin sırası
+Second look back	İkinci geriye bakış
+Second look: {} pages × {} seconds = {} seconds	İkinci bakış: {} sayfa × {} saniye = {} saniye
+Second number	İkinci sayı
+Seconds × frames in each second.	Saniye × saniyedeki kareler.
+Seconds × measurements in each second.	Saniye × saniyedeki ölçümler.
+Seeds	Tohumlar
+Send a parcel back	Paketi geri gönder
+Send mails	E-posta gönderme
+Set a limit	Bir sınır koyun
+Set a limit on its steps. And let it ask a person before anything that cannot be undone.	Adımlarına bir sınır koyun. Ve geri alınamayacak her şeyden önce bir insana sorsun.
+Set both values. Click a card to switch between number and text.	İki değeri de ayarlayın. Sayı ile metin arasında geçmek için bir karta tıklayın.
+Set the limit, then push the new chance up.	Sınırı ayarlayın, sonra yeni olasılığı yukarı itin.
+Set the two numbers. The whole array follows.	İki sayıyı ayarlayın. Bütün dizi onları izler.
+Seven days hold each weekday once	Yedi günde haftanın her günü bir kez vardır
+Seven is enough to be sure	Emin olmak için yedi yeter
+Share right	Doğruların payı
+Shots	Vuruşlar
+Side ÷ patch, times itself.	Kenar ÷ yama, kendisiyle çarpılır.
+Side − filter + 1: the filter must fit inside.	Kenar − filtre + 1: filtre içeri sığmalıdır.
+Size does not bring it back.	Boyut onu geri getirmez.
+Sketch	Taslak
+Slices read	Okunan dilimler
+Slips found	Bulunan kaymalar
+Slope × size, then add the start.	Eğim × boyut, sonra başlangıcı ekleyin.
+Small models from nothing	Sıfırdan küçük modeller
+Small slips add up. If each step is right 95 times in 100, twenty steps all go right only 36 times in 100.	Küçük kaymalar birikir. Her adım 100 seferin 95'inde doğruysa yirmi adımın hepsi 100 seferin yalnızca 36'sında doğru olur.
+So a second network guesses how many points will come. It is called the critic. What counts is points minus guess.	Bu yüzden ikinci bir ağ kaç puan geleceğini tahmin eder. Ona eleştirmen denir. Önemli olan puan eksi tahmindir.
+So all frames are painted together. Each spot also looks at the same spot in the frames before and after.	Bu yüzden bütün kareler birlikte çizilir. Her nokta, önceki ve sonraki karelerdeki aynı noktaya da bakar.
+So change one thing, measure, and put it back. Now each idea has its own number. One of them even did harm.	Bu yüzden tek bir şeyi değiştirin, ölçün ve geri alın. Artık her fikrin kendi sayısı var. Biri zarar bile verdi.
+So check after each step. A slip found at once costs one step. A slip found at the end can cost the whole job.	Bu yüzden her adımdan sonra denetleyin. Hemen bulunan bir kayma bir adıma mal olur. Sonda bulunan ise bütün işe mal olabilir.
+So compare the new chance with the old one. Once it has grown by a fifth, pushing further brings nothing more.	Bu yüzden yeni olasılığı eskisiyle karşılaştırın. Beşte bir büyüdükten sonra daha fazla itmek bir şey kazandırmaz.
+So give a sketch too, or a map of near and far. A helper network reads it and guides every step.	Bu yüzden bir taslak da verin ya da yakını ve uzağı gösteren bir harita. Yardımcı bir ağ onu okur ve her adımı yönlendirir.
+So it reads only the pages that were brought, and puts the best on top. Only those few go to the language model.	Bu yüzden yalnızca getirilen sayfaları okur ve en iyileri üste koyar. Dil modeline yalnızca bu birkaçı gider.
+So learn what is normal. Then measure how far each new value is from what was expected.	Bu yüzden neyin normal olduğunu öğrenin. Sonra her yeni değerin beklenenden ne kadar uzak olduğunu ölçün.
+So make a cut in time. Learn from all days before it, test on the days after it. Then move the cut and do it again.	Bu yüzden zamanı bir yerden kesin. Öncesindeki bütün günlerden öğrenin, sonrasındaki günlerde sınayın. Sonra kesimi kaydırıp yineleyin.
+So measure both by themselves. A bad search and a careless answer need different cures.	Bu yüzden ikisini ayrı ayrı ölçün. Kötü bir arama ile özensiz bir yanıtın çareleri farklıdır.
+So reward what you really want: a clean floor at the end. And always watch what the model does for its points.	Bu yüzden gerçekten istediğinizi ödüllendirin: sonunda temiz bir zemin. Ve modelin puanları için ne yaptığını her zaman izleyin.
+So run both and join the two lists. A page that stands high in both comes out on top.	Bu yüzden ikisini de çalıştırın ve iki listeyi birleştirin. İkisinde de yüksekte olan sayfa en üste çıkar.
+So take walks. From each dot, follow the lines by chance and note which dots you meet.	Bu yüzden yürüyüşe çıkın. Her noktadan çizgileri rastgele izleyin ve hangi noktalarla karşılaştığınızı not edin.
+So that a thing stays the same thing	Bir şey aynı şey olarak kalsın diye
+So the noise is taken away somewhere smaller: in the short code of an autoencoder.	Bu yüzden gürültü daha küçük bir yerde giderilir: bir otokodlayıcının kısa kodunda.
+So the pieces overlap a little. What is cut in one piece is whole in the next one.	Bu yüzden parçalar biraz örtüşür. Bir parçada kesilen, sonrakinde bütündür.
+So use two small networks: one for people, one for things. Both give a place on the same map. The places of the things are stored.	Bu yüzden iki küçük ağ kullanın: biri insanlar, biri şeyler için. İkisi de aynı haritada bir yer verir. Şeylerin yerleri saklanır.
+So write yesterday and last week next to today. Each day becomes one row: the past is the question, today is the answer.	Bu yüzden bugünün yanına dünü ve geçen haftayı yazın. Her gün bir satır olur: geçmiş sorudur, bugün yanıttır.
+So x = x + 1 makes x one bigger. The new value takes the place of the old one.	Böylece x = x + 1, x'i bir büyütür. Yeni değer eskisinin yerini alır.
+Solution	Çözüm
+Something in them is different	İçlerinde bir şey farklı
+Something inside the loop must change. Here x doubles in every round, until it is no longer below 20.	Döngünün içinde bir şey değişmelidir. Burada x her turda ikiye katlanır, ta ki 20'nin altında olmayana kadar.
+Something is not right	Bir şey yolunda değil
+Sound in slices	Dilimlenmiş ses
+Speech and sound	Konuşma ve ses
+Speech changes all the time. So the sound is cut into short slices, often 25 thousandths of a second long, that overlap.	Konuşma sürekli değişir. Bu yüzden ses, çoğu zaman saniyenin binde 25'i uzunluğunda, örtüşen kısa dilimlere kesilir.
+Speed is the number of frames in a second.	Hız, saniyedeki kare sayısıdır.
+Spell the name as it was given	Adı verildiği gibi yazın
+Split into training and test	Eğitim ve test olarak bölün
+Square both, add, take the root.	İkisinin de karesini alın, toplayın, kökünü alın.
+Square brackets need a list, a text or a dict in front of them.	Köşeli parantezin önünde bir liste, metin ya da sözlük olmalı.
+Square each miss, then take the mean.	Her hatanın karesini alın, sonra ortalamasını bulun.
+Start again	Baştan başla
+Start with 0. zip(a, b) gives the pairs.	0 ile başlayın. zip(a, b) çiftleri verir.
+Start with an empty list. len(w) counts the letters, append adds a word.	Boş bir listeyle başlayın. len(w) harfleri sayar, append bir kelime ekler.
+Start with the first value. Whenever a value is bigger, store it and its position.	İlk değerle başlayın. Bir değer daha büyükse onu ve konumunu saklayın.
+Start with what you do have: what most people like, what the person tells you, and what each film is about.	Elinizde olanla başlayın: çoğunluğun beğendiği, kişinin size söylediği ve her filmin konusu.
+Step by step	Adım adım
+Step to the next	Sonrakine adım
+Steps in a walk	Bir yürüyüşteki adımlar
+Steps × looks for each step × time for one look.	Adımlar × her adımdaki bakışlar × bir bakışın süresi.
+Stop in time	Zamanında durun
+Stop when x reaches	x şuna ulaşınca dur
+Store in mean a dict with the average temperature of every city.	Her şehrin ortalama sıcaklığını içeren bir sözlüğü mean içinde saklayın.
+Store it under the name	Adın altında sakla
+Store the sum 1 + 2 + 3 and so on up to 100 in total. Let a loop do it.	1 + 2 + 3 diye 100'e kadar giden toplamı total içinde saklayın. Bunu bir döngüye yaptırın.
+Storing them is easy. Finding the right words in them is not.	Saklamak kolaydır. İçlerinde doğru kelimeleri bulmak değildir.
+Strange sounds	Tuhaf sesler
+Strangers are taken for the owner	Yabancılar sahibi sanılır
+Sunday	Pazar
+Swap two values	İki değerin yerini değiştirin
+Switch number and text	Sayı ve metin arasında geç
+Switch on one idea at a time. Then find the best mix.	Her seferinde bir fikri açın. Sonra en iyi karışımı bulun.
+Switch the notes on and off. How much is left to guess?	Notları açıp kapatın. Tahmin edilecek ne kadar şey kalıyor?
+Take a text apart	Bir metni parçalara ayırın
+Take the mean of seven days, and move on day by day. The rhythm of the week disappears. What stays is the trend.	Yedi günün ortalamasını alın ve gün gün ilerleyin. Haftanın ritmi kaybolur. Geriye eğilim kalır.
+Take the trend away and average all Mondays, all Tuesdays and so on. That is the season. What is left over is the rest.	Eğilimi çıkarın ve bütün pazartesilerin, bütün salıların ve diğerlerinin ortalamasını alın. Bu mevsimdir. Geriye kalan ise kalandır.
+Take tokens from the likeliest down until their chances reach the limit.	En olasıdan aşağı doğru, olasılıkları sınıra ulaşana kadar token alın.
+Talking	Konuşma
+Talking takes time. With twice as many machines the work halves, but the talking does not. So the gain gets smaller and smaller.	Konuşmak zaman alır. Makine sayısı ikiye katlanınca iş yarıya iner, ama konuşma inmez. Bu yüzden kazanç gittikçe küçülür.
+Taste as two short lists	İki kısa liste olarak zevk
+Teach a line by itself	Bir doğru kendi kendine öğrensin
+Test each change on its own	Her değişikliği tek başına sınarım
+Test it as time runs	Zamanın aktığı gibi sınayın
+Text stands in quotes and is shown as it is. Numbers stand without quotes, and the computer can calculate with them.	Metin tırnak içinde durur ve olduğu gibi gösterilir. Sayılar tırnaksız durur ve bilgisayar onlarla hesap yapabilir.
+That follows the words harder, and words are vague about places.	Bu, kelimelere daha sıkı uyar; kelimeler ise yerler konusunda belirsizdir.
+That happens when the limit is too tight.	Bu, sınır fazla dar olduğunda olur.
+That is a lot of work. Five seconds with 24 frames each are 120 pictures.	Bu çok iştir. Her biri 24 kareden beş saniye, 120 resim eder.
+That is a position. A list is made for it.	Bu bir konumdur. Onun için liste vardır.
+That is a problem for a search by exact words.	Bu, tam kelimeleri arayan bir arama için sorundur.
+That is part of its job, and easy to undo.	Bu işinin bir parçasıdır ve geri alması kolaydır.
+That is picking luck, not a better model.	Bu, daha iyi bir modeli değil şansı seçmektir.
+That is the share of words that were right.	Bu, doğru olan kelimelerin payıdır.
+That is what append does with a list.	Bunu append bir listeyle yapar.
+That it should think longer	Daha uzun düşünmesi gerektiğini
+That needs numbers: 5 + 5, without quotes.	Bunun için sayı gerekir: tırnaksız 5 + 5.
+That only makes the score look good.	Bu yalnızca puanı iyi gösterir.
+That was the last one. Every exercise is solved.	Bu sonuncusuydu. Bütün alıştırmalar çözüldü.
+That would be a batch of 64.	Bu, 64'lük bir yığın olurdu.
+That would be replace(" ", "").	Onu replace(" ", "") yapardı.
+That would be the slow way.	Yavaş yol bu olurdu.
+The Code lab has the modules math, random and statistics. For numpy and others, take your program to a Python on your computer.	Kod laboratuvarında math, random ve statistics modülleri var. numpy ve diğerleri için programınızı bilgisayarınızdaki bir Python'a taşıyın.
+The alarm rings all day, and mostly for nothing. What do you do?	Alarm bütün gün, çoğu zaman da boşuna çalıyor. Ne yaparsınız?
+The answer drowns in other text	Yanıt başka metnin içinde boğulur
+The answer is {}.	Yanıt {}.
+The batch has become too easy	Yığın fazla kolaylaştı
+The batch you want ÷ the examples that fit.	İstediğiniz yığın ÷ sığan örnekler.
+The big network looks at everything	Büyük ağ her şeye bakıyor
+The blank keeps the two groups of o apart.	Boş işaret iki a grubunu ayrı tutar.
+The calendar is known in advance.	Takvim önceden bilinir.
+The careful model needs {} thousandths of a second for a page. How many seconds does it need for {} pages?	Özenli model bir sayfa için saniyenin binde {} kadarını harcıyor. {} sayfa için kaç saniye gerekir?
+The centre is the middle: add the numbers and divide by how many there are.	Merkez ortadır: sayıları toplayın ve kaç tane olduklarına bölün.
+The colon after the question was missing	Sorudan sonraki iki nokta eksikti
+The computer reads the lines from top to bottom, one at a time. Each print starts a new line on the screen.	Bilgisayar satırları yukarıdan aşağıya, birer birer okur. Her print ekranda yeni bir satır başlatır.
+The critic expected 8 and the move brought 5. What happens?	Eleştirmen 8 bekledi, hamle 5 getirdi. Ne olur?
+The data is the same	Veri aynı
+The days after the ones it learned from	Öğrendiği günlerden sonraki günleri
+The days that are easiest to guess	Tahmini en kolay günleri
+The detail is not in there.	Ayrıntı orada yok.
+The dict has no such key. Ask with "in" first, or use get().	Sözlükte böyle bir anahtar yok. Önce “in” ile sorun ya da get() kullanın.
+The difference is what counts.	Önemli olan farktır.
+The direction hardly changes on the way	Yön, yol boyunca neredeyse hiç değişmez
+The drawing does not matter.	Çizimin önemi yok.
+The error is about a name, not about a number.	Hata bir adla ilgili, bir sayıyla değil.
+The examples are the same.	Örnekler aynı.
+The file is still called data.csv, but someone has corrected a price. Same name, other data.	Dosyanın adı hâlâ data.csv, ama biri bir fiyatı düzeltmiş. Aynı ad, başka veri.
+The file must be large	Dosya büyük olmalı
+The film has as many frames as before.	Filmde eskisi kadar kare var.
+The first search is fast but rough. It compares places on the map and brings back many pages at once.	İlk arama hızlı ama kabadır. Haritadaki yerleri karşılaştırır ve bir kerede birçok sayfa getirir.
+The function calls itself without an end. It needs a case where it simply returns.	Fonksiyon kendini sonsuza dek çağırıyor. Doğrudan sonuç döndürdüğü bir durum gerekiyor.
+The function needs more values than it was given in the brackets.	Fonksiyon, parantez içinde verilenden daha çok değer istiyor.
+The function was given more values than it takes.	Fonksiyona aldığından daha çok değer verilmiş.
+The guesses are sales without the last day, the truth is sales without the first day.	Tahminler son günü olmayan sales, gerçek ise ilk günü olmayan sales'tir.
+The guesses are: b, o, o, blank, o, k. Which word is it?	Tahminler şöyle: s, a, a, boş işaret, a, t. Bu hangi kelime?
+The hidden film was in the first five for {} of {} people. Which share is that, from 0 to 1?	Gizlenen film {2} kişiden {1} kişinin ilk beşindeydi. Bu, 0 ile 1 arasında, hangi paydır?
+The inner brackets first. What comes back goes into the function again.	Önce içteki parantez. Geri gelen değer yeniden fonksiyona girer.
+The inner sizes must be equal; the outer ones remain.	İç boyutlar eşit olmalıdır; dıştakiler kalır.
+The inputs are no longer like the ones it learned from: that is drift.	Girdiler artık öğrendiklerine benzemiyor: buna kayma denir.
+The job can be done, and a trick opens no door	İş yapılabilir ve bir hile hiçbir kapıyı açmaz
+The job can be done, but {} of 3 doors are open to a trick	İş yapılabilir, ama 3 kapıdan {} tanesi bir hileye açık
+The job is to sum up your mails. Which keys does the agent really need?	İş, e-postalarınızı özetlemek. Ajanın gerçekten hangi anahtarlara ihtiyacı var?
+The key {} is not there. Python stops.	{} anahtarı orada yok. Python durur.
+The kind of value does not matter. It was never handed back.	Değerin türü önemli değil. Hiç geri verilmedi.
+The largest value	En büyük değer
+The last line says: NameError: name 'prise' is not defined. What do you check first?	Son satır şöyle diyor: NameError: name 'prise' is not defined. Önce neyi denetlersiniz?
+The learned roads are not perfectly straight, but nearly. So a few steps can be enough.	Öğrenilen yollar tam düz değildir, ama neredeyse öyledir. Bu yüzden birkaç adım yetebilir.
+The line above ends with a colon, so the next line must begin four spaces further in.	Üstteki satır iki noktayla bitiyor, bu yüzden sonraki satır dört boşluk içeriden başlamalı.
+The list has no such place. The first is 0 and the last is its length minus 1.	Listede böyle bir yer yok. İlki 0, sonuncusu uzunluk eksi 1'dir.
+The list is [5, 8, 2]. Which value is at position 1?	Liste [5, 8, 2]. Konum 1'de hangi değer var?
+The loop adds each number to the total, one after the other.	Döngü her sayıyı art arda total'e ekler.
+The loop ends after {} rounds. x is {}	Döngü {} turdan sonra biter. x = {}
+The machine hums at night	Makine geceleri uğulduyor
+The map already knows both words.	Harita iki kelimeyi de zaten biliyor.
+The mean adds everything up, so one wild number pulls it. Add and divide.	Ortalama her şeyi toplar, bu yüzden aykırı tek bir sayı onu çeker. Toplayın ve bölün.
+The melody and the timing	Ezgi ve zamanlama
+The missing word counts too.	Eksik kelime de sayılır.
+The model does not even know the length.	Model uzunluğu bilmez bile.
+The model guessed {}, where - is the blank. Which word is it?	Model {} tahmin etti; - boş işarettir. Bu hangi kelime?
+The model has forgotten something	Model bir şeyi unuttu
+The model is finished then	Model o zaman bitmiştir
+The model writes a name and some values. Your program finds the function and runs it.	Model bir ad ve birkaç değer yazar. Programınız fonksiyonu bulur ve çalıştırır.
+The molecule stays as it is.	Molekül olduğu gibi kalır.
+The move becomes less likely	Hamle daha az olası olur
+The name after for is a variable. In every round it holds the next value of the list.	for'dan sonraki ad bir değişkendir. Her turda listenin sonraki değerini tutar.
+The name of the weekday	Haftanın gününün adı
+The names are never read.	Adlar hiç okunmaz.
+The network is not needed any more	Ağa artık gerek yok
+The new picture has nothing left of yours. What do you change?	Yeni resimde sizinkinden hiçbir şey kalmadı. Neyi değiştirirsiniz?
+The number 3	3 sayısını
+The number is written on the page, so it can be found.	Numara sayfada yazıyor, bu yüzden bulunabilir.
+The number of colours in it	İçindeki renk sayısı
+The number of documents	Belge sayısı
+The number of looks the network takes	Ağın attığı bakış sayısı
+The number of names on the left does not fit the number of values on the right.	Soldaki adların sayısı sağdaki değerlerin sayısına uymuyor.
+The number of texts does not push kappa to 0.	Metin sayısı kappayı 0'a itmez.
+The number of words you write	Yazdığınız kelime sayısı
+The numbers or lists grew too large for the Code lab. Most often a loop runs too long.	Sayılar ya da listeler Kod laboratuvarı için fazla büyüdü. Çoğu zaman bir döngü çok uzun çalışıyordur.
+The one with the hit on place 1	İsabeti 1. sırada olan
+The one with the hit on place 5	İsabeti 5. sırada olan
+The operation is for the whole array, not for one place.	İşlem tek bir yer için değil, bütün dizi içindir.
+The opposite: a long slice tells tones apart better.	Tam tersi: uzun bir dilim tonları daha iyi ayırır.
+The other 6 rows are not in the sum, so they do not count.	Diğer 6 satır toplamda yok, bu yüzden sayılmazlar.
+The other way cuts every table into strips. All cards work on each layer together. They wait less, but need very fast cables.	Diğer yol her tabloyu şeritlere keser. Bütün kartlar her katmanda birlikte çalışır. Daha az beklerler, ama çok hızlı kablolar gerekir.
+The page with the answer ({}) is in place {}	Yanıtın olduğu sayfa ({}) {}. sırada
+The page with the highest score is read first.	Puanı en yüksek sayfa önce okunur.
+The person who asks	Soran kişi
+The places stay. Only the limit moves.	Yerler değişmez. Yalnızca sınır kayar.
+The program around the model	Modelin çevresindeki program
+The program did not run anything. The error goes back to the model	Program hiçbir şey çalıştırmadı. Hata modele geri gider
+The program ran on, but only its first steps are shown here.	Program çalışmaya devam etti, ama burada yalnızca ilk adımları gösteriliyor.
+The program stops with an error. Repair that first.	Program bir hatayla duruyor. Önce onu düzeltin.
+The question is fine. Its answer is simply False.	Soruda bir sorun yok. Yanıtı yalnızca False.
+The question of the loop has two parts: x < goal and steps < 10.	Döngünün sorusu iki parçalıdır: x < goal ve steps < 10.
+The quotes make it text. Python does not calculate inside a text.	Tırnaklar onu metin yapar. Python bir metnin içinde hesap yapmaz.
+The recipe is filled in, with sales as the column to predict. Press Start Training. A loss of 1 is no better than always saying the average, 0 is perfect.	Tarif dolduruldu; tahmin edilecek sütun sales. Eğitimi başlat'a basın. 1 değerinde bir kayıp, hep ortalamayı söylemekten iyi değildir; 0 kusursuzdur.
+The result is what comes out. The seed goes in.	Sonuç dışarı çıkandır. Tohum içeri girer.
+The result is written into the text. The model reads it and answers in a sentence.	Sonuç metne yazılır. Model onu okur ve bir cümleyle yanıt verir.
+The right page is found for 95 of 100 questions, but only 60 answers are right. What do you work on?	Doğru sayfa 100 sorunun 95'inde bulunuyor, ama yalnızca 60 yanıt doğru. Neyin üzerinde çalışırsınız?
+The right page is found for {}% of the questions. {}% of those answers follow the page. How many % are right in the end?	Doğru sayfa soruların %{} kadarında bulunuyor. Bu yanıtların %{} kadarı sayfayı izliyor. Sonunda yüzde kaçı doğru?
+The right page was not among the fifty that were brought. Can the second look save it?	Doğru sayfa getirilen elli sayfanın arasında yoktu. İkinci bakış onu kurtarabilir mi?
+The rule behind the data is y = 2x + 1, but the program does not know it. Finish the loop: move w and b a small step against their slopes. After 500 rounds w must be close to 2 and b close to 1.	Verinin ardındaki kural y = 2x + 1, ama program bunu bilmiyor. Döngüyü tamamlayın: w ve b'yi eğimlerinin tersine küçük bir adım kaydırın. 500 turdan sonra w 2'ye, b 1'e yakın olmalıdır.
+The rule same as a week ago reaches about 0.45 here. If you are not below 0.2, change one thing and train again: more epochs, or another learning rate.	“Bir hafta öncenin aynısı” kuralı burada yaklaşık 0.45'e ulaşır. 0.2'nin altında değilseniz tek bir şeyi değiştirip yeniden eğitin: daha çok dönem ya da başka bir öğrenme oranı.
+The rules of football	Futbolun kurallarını
+The sales of last week	Geçen haftanın satışları
+The same answers as before	Eskisiyle aynı yanıtlar
+The same code: it is the same data	Aynı kod: aynı veri
+The screen is for people. The program itself got nothing back.	Ekran insanlar içindir. Programın kendisi hiçbir şey geri almadı.
+The search	Arama
+The search by meaning	Anlama göre arama
+The search for exact words	Tam kelime araması
+The second line stored a new value in x.	İkinci satır x'e yeni bir değer sakladı.
+The sketch holds the places, the words fill them in. The same lines become a summer day or a winter night.	Taslak yerleri tutar, kelimeler içlerini doldurur. Aynı çizgiler bir yaz günü ya da bir kış gecesi olur.
+The slices are made much longer. What gets worse?	Dilimler çok daha uzun yapılıyor. Ne kötüleşir?
+The slope of x² is 2 × x.	x² ifadesinin eğimi 2 × x'tir.
+The smaller error wins. A model must beat the simple guess.	Küçük hata kazanır. Bir model basit tahmini geçmelidir.
+The sound gets louder	Ses yükselir
+The spaces at the start of the lines do not fit together. Lines of one block begin at the same place.	Satır başlarındaki boşluklar birbirine uymuyor. Aynı bloğun satırları aynı yerden başlar.
+The spelling of the name	Adın yazılışını
+The start would still be almost pure noise.	Başlangıç yine neredeyse saf gürültü olurdu.
+The straight road	Düz yol
+The test was useless	Test işe yaramazdı
+The text without spaces	Boşluksuz metni
+The tones can no longer be told apart	Tonlar artık birbirinden ayırt edilemez
+The tool ran and gave back: {}	Araç çalıştı ve şunu geri verdi: {}
+The top counts most, because people look there first. So a hit on place 1 is worth 1, and on place 3 only half.	En çok üst taraf sayılır, çünkü insanlar önce oraya bakar. Bu yüzden 1. sıradaki isabet 1, 3. sıradaki yalnızca yarım değerindedir.
+The tries that were right are made more likely, the wrong ones less. After many rounds more tries come out right.	Doğru çıkan denemeler daha olası, yanlış olanlar daha az olası yapılır. Birçok turdan sonra daha çok deneme doğru çıkar.
+The true mean is about {}, give or take {}	Gerçek ortalama yaklaşık {}, artı eksi {}
+The two kinds of value do not fit together here. type(x) shows which kind a value is.	İki değerin türü burada birbirine uymuyor. type(x) bir değerin türünü gösterir.
+The two o side by side are joined into one.	Yan yana duran iki a tek harfte birleşir.
+The voices move closer together	Sesler birbirine yaklaşır
+The width is shared equally between the heads.	Genişlik başlıklar arasında eşit paylaşılır.
+The word "left" written three times	Üç kez yazılmış “sol” kelimesi
+The word the is on every page and says nothing. A word that stands on one page only says a lot.	“ve” kelimesi her sayfadadır ve hiçbir şey söylemez. Yalnızca bir sayfada duran bir kelime çok şey söyler.
+Then every real fault is missed.	O zaman her gerçek arıza kaçar.
+Then it decides how long each sound lasts and how high the voice goes. This is the melody of speech.	Sonra her sesin ne kadar süreceğine ve sesin ne kadar yükseleceğine karar verir. Bu, konuşmanın ezgisidir.
+Then it finds a trick. It tips out its bin and picks up the same dirt again. Many points, but the room never stays clean.	Sonra bir hile bulur. Haznesini döker ve aynı kiri yeniden toplar. Puan çoktur, ama oda hiç temiz kalmaz.
+Then it would ring even more.	O zaman daha da çok çalardı.
+Then kappa would be high.	O zaman kappa yüksek olurdu.
+Then nobody would ever find it.	O zaman onu kimse bulamazdı.
+Then play again and take the next small step. This method is called PPO, and it has trained many chat models.	Sonra yeniden oynayın ve bir küçük adım daha atın. Bu yönteme PPO denir ve birçok sohbet modelini eğitmiştir.
+Then storing them would be useless.	O zaman onları saklamak işe yaramazdı.
+Then take 16 four times, one after the other. Keep adding up the gradients, and do not move the weights yet.	O zaman art arda dört kez 16 alın. Gradyanları toplamaya devam edin ve ağırlıkları henüz oynatmayın.
+Then test it. A loop goes through animals whose answer you know, and counts the right guesses.	Sonra onu sınayın. Bir döngü, yanıtını bildiğiniz hayvanları gezer ve doğru tahminleri sayar.
+Then the cable is needed in every layer.	O zaman kablo her katmanda gerekir.
+Then the checksums would be equal.	O zaman sağlama toplamları eşit olurdu.
+Then the model knows days that come later.	O zaman model daha sonra gelen günleri bilir.
+Then the pieces cannot overlap	O zaman parçalar örtüşemez
+Then they talk. They take the mean of their gradients, and all make the same step. So the four copies stay equal.	Sonra konuşurlar. Gradyanlarının ortalamasını alırlar ve hepsi aynı adımı atar. Böylece dört kopya eşit kalır.
+Then you know even less.	O zaman daha da az şey bilirsiniz.
+There are two ways to spend 16 bits. One keeps more digits. The other, called bf16, keeps the range, so huge and tiny numbers still fit.	16 biti kullanmanın iki yolu vardır. Biri daha çok basamak tutar. bf16 denen diğeri aralığı korur, bu yüzden çok büyük ve çok küçük sayılar hâlâ sığar.
+There is a closing bracket without its opening one, or of another kind.	Açılışı olmayan ya da başka türden bir kapanış parantezi var.
+There is no position {}. Python stops.	Konum {} yok. Python durur.
+There is no worse try to compare with.	Karşılaştırılacak daha kötü bir deneme yok.
+There were too few texts	Metin sayısı çok azdı
+These are the rows that were thrown away.	Bunlar atılan satırlardır.
+These two know each other already	Bu ikisi zaten tanışıyor
+They agree	Uyuşuyorlar
+They agree on 16 of 20. That sounds good. But both say yes most of the time, so they would often agree by pure chance.	20 metnin 16'sında aynı fikirdeler. Kulağa iyi geliyor. Ama ikisi de çoğu zaman evet diyor, bu yüzden yalnızca şansla da sık sık uyuşurlardı.
+They are equally good	İkisi de aynı derecede iyi
+They are known, so they are fine.	Bilindikleri için sorun yok.
+They are small, but that is not the reason.	Küçükler, ama neden bu değil.
+They are smaller than a picture	Bir resimden küçükler
+They can, and very fast.	Toplayabilir, hem de çok hızlı.
+They change with every visitor	Her ziyaretçiyle değişirler
+They copied from each other	Birbirlerinden kopya çektiler
+They cost the same.	Maliyetleri aynıdır.
+They do not depend on who is asking	Kimin sorduğuna bağlı değiller
+They have similar names	Adlarının benzer olması
+They often meet on the same walks	Aynı yürüyüşlerde sık karşılaşmaları
+They were drawn side by side	Yan yana çizilmiş olmaları
+Things	Şeyler
+This idea alone: {}	Yalnızca bu fikir: {}
+This is a recorded run of a coding agent. Press Replay. Find the loop you wrote: the model asks, a tool answers, the model goes on.	Bu, bir kodlama ajanının kaydedilmiş bir çalışmasıdır. Yeniden oynat'a basın. Yazdığınız döngüyü bulun: model ister, araç yanıtlar, model devam eder.
+This is how a program counts words. A word it has seen goes up by one. A new word starts at 1.	Bir program kelimeleri böyle sayar. Gördüğü bir kelime bir artar. Yeni bir kelime 1'den başlar.
+This is how every language model begins: which words are there, and how often?	Her dil modeli böyle başlar: hangi kelimeler var ve ne sıklıkta?
+This kind of value cannot be changed. Build a new one instead.	Bu tür bir değer değiştirilemez. Onun yerine yenisini oluşturun.
+This kind of value has no such command. Check the spelling, and which kind of value it is.	Bu tür bir değerin böyle bir komutu yok. Yazımını ve değerin türünü denetleyin.
+This line begins further in than the one above, for no reason. Take the spaces at its start away.	Bu satır üsttekinden sebepsiz yere daha içeriden başlıyor. Başındaki boşlukları silin.
+This model needs 140 GB, and one card has 24 GB. No single card can hold it, so it must be cut.	Bu model 140 GB ister, bir kartta ise 24 GB var. Hiçbir kart onu tek başına tutamaz, bu yüzden kesilmelidir.
+This program has three mistakes. Run it, read the error, repair one, and run it again.	Bu programda üç yanlış var. Çalıştırın, hatayı okuyun, birini düzeltin ve yeniden çalıştırın.
+This text is not a number, so it cannot become one.	Bu metin bir sayı değil, bu yüzden sayıya dönüşemez.
+Three loops: over the rows of a, the columns of b, and the numbers in between.	Üç döngü: a'nın satırları, b'nin sütunları ve aradaki sayılar üzerinde.
+Thursday	Perşembe
+Tiny steps would be rounded away	Küçücük adımlar yuvarlanıp giderdi
+To delete photos for good	Fotoğrafları kalıcı olarak silme
+To filter, go through the rows with for, and keep those where the answer to if is yes.	Süzmek için satırları for ile gezin ve if sorusunun yanıtı evet olanları tutun.
+To get one list, for any size and any order	Her boyut ve her sıra için tek bir liste elde etmek için
+To hide which atoms are in it	İçinde hangi atomlar olduğunu gizlemek için
+To it, all long numbers look much the same.	Onun için bütün uzun numaralar birbirine benzer.
+To make a new album	Yeni albüm oluşturma
+To make the molecule heavier	Molekülü ağırlaştırmak için
+To play faster	Daha hızlı oynasın diye
+To search a long document, you first cut it into pieces. Then each piece can be found by itself.	Uzun bir belgede arama yapmak için onu önce parçalara ayırırsınız. Böylece her parça tek başına bulunabilir.
+To see the photos	Fotoğrafları görme
+Together: {}. Which idea was it?	Birlikte: {}. Hangi fikirdi?
+Tomorrow is like today: that costs nothing. A model is worth its work only if it misses by less. Write the program that measures it.	Yarın bugün gibidir: bunun maliyeti yoktur. Bir model ancak daha az yanılıyorsa emeğine değer. Bunu ölçen programı yazın.
+Tomorrow's number of guests	Yarınki konuk sayısı
+Too big for one	Tek kart için fazla büyük
+Train on the table	Tabloyla eğitin
+Train the same model twice on the same data, and the scores differ. Chance picks the first weights and the order of the examples.	Aynı modeli aynı veriyle iki kez eğitin, puanlar farklı çıkar. İlk ağırlıkları ve örneklerin sırasını şans seçer.
+Training loss falls, validation loss rises: stop earlier, add data or keep it simpler.	Eğitim kaybı düşüyor, doğrulama kaybı yükseliyor: daha erken durun, veri ekleyin ya da modeli basit tutun.
+Trend, season, rest	Eğilim, mevsim, kalan
+Tries	Denemeler
+Tries × the share for exploring.	Denemeler × keşif payı.
+Truth − guess so far. The next tree learns this.	Gerçek − şimdiye kadarki tahmin. Sonraki ağaç bunu öğrenir.
+Try every number from 2 to n − 1. As soon as one goes in, return False.	2'den n − 1'e kadar her sayıyı deneyin. n birine bölünür bölünmez return False yazın.
+Try other limits and count again. When the computer looks for the best limit itself, that is machine learning.	Başka sınırlar deneyin ve yeniden sayın. En iyi sınırı bilgisayar kendisi aradığında buna makine öğrenmesi denir.
+Tuesday	Salı
+Two atoms are {} bonds apart. After how many rounds has one heard of the other?	İki atom birbirinden {} bağ uzakta. Biri diğerini kaç tur sonra duyar?
+Two empty lists. abs(p − a) <= abs(p − b) decides. Then sum ÷ len for each.	İki boş liste. abs(p − a) <= abs(p − b) karar verir. Sonra her biri için toplam ÷ len.
+Two equal choices are 1 bit, four are 2, eight are 3.	İki eşit seçenek 1 bit, dört 2 bit, sekiz 3 bittir.
+Two files have the same name, but different checksums. What do you know?	İki dosyanın adı aynı, ama sağlama toplamları farklı. Ne biliyorsunuz?
+Two numbers: they are added. {}	İki sayı: toplanırlar. {}
+Two people agree on 90 of 100 texts, but kappa is close to 0. How can that be?	İki kişi 100 metnin 90'ında aynı fikirde, ama kappa 0'a yakın. Bu nasıl olabilir?
+Two people each say yes to {}% of the texts, without reading them. How often do they agree, from 0 to 1?	İki kişinin her biri, okumadan, metinlerin %{} kadarına evet diyor. 0 ile 1 arasında, ne sıklıkta uyuşurlar?
+Two people have {} friends in common. The first has {} more, the second {} more. How well do they fit, from 0 to 1?	İki kişinin {} ortak arkadaşı var. Birincinin {}, ikincinin {} arkadaşı daha var. 0 ile 1 arasında ne kadar uyuyorlar?
+Two people, one answer	İki kişi, tek yanıt
+Two print lines. The word needs quotes, the number does not.	print içeren iki satır. Kelime tırnak ister, sayı istemez.
+Two texts fit together. Only a text and a number do not.	İki metin birbirine uyar. Yalnızca bir metinle bir sayı uymaz.
+Two texts: they are joined. {}	İki metin: birleştirilirler. {}
+Two values have the positions 0 and 1	İki değerin konumları 0 ve 1'dir
+Two values stand side by side with nothing between them. Often a comma or a plus is missing.	İki değer, aralarında hiçbir şey olmadan yan yana duruyor. Çoğu zaman bir virgül ya da artı eksiktir.
+Two ways of searching	Aramanın iki yolu
+Type a sentence and press Go. You see every layer work until the next word is chosen.	Bir cümle yazın ve Başlat'a basın. Sonraki kelime seçilene kadar her katmanın çalıştığını görürsünüz.
+Under Logical layers you see the parts in their order: first words become numbers, then layer after layer passes its result on, and at the end the next word is chosen. Click a layer to see where it lies in the file.	Mantıksal katmanlar altında parçaları sırasıyla görürsünüz: önce kelimeler sayı olur, sonra katman katman sonuç ileri aktarılır ve sonunda sonraki kelime seçilir. Dosyada nerede durduğunu görmek için bir katmana tıklayın.
+Until it is enough	Yetene kadar
+Use more seeds, and change how much the runs differ.	Daha çok tohum kullanın ve çalıştırmaların ne kadar farklı olduğunu değiştirin.
+Use more steps	Daha çok adım kullanırım
+Value {}	Değer {}
+Value − expected, then divide by the usual spread.	Değer − beklenen, sonra olağan yayılıma bölün.
+Votes for yes ÷ all votes.	Evet oyları ÷ bütün oylar.
+Wait for the first token + tokens ÷ speed.	İlk token'ı bekleme + token ÷ hız.
+Walks from each dot	Her noktadan yürüyüşler
+Watch a real one	Gerçeğini izleyin
+Waves in a second × seconds.	Saniyedeki dalgalar × saniye.
+Wednesday	Çarşamba
+Weight of the crowd	Kalabalığın ağırlığı
+What brings two dots close together on the map?	Haritada iki noktayı ne yaklaştırır?
+What does "red green blue".split() give?	"red green blue".split() ne verir?
+What does print("2 + 3") show?	print("2 + 3") ne gösterir?
+What does print("5" + "5") show?	print("5" + "5") ne gösterir?
+What does the cake cost?	Pasta kaç para?
+What does this player learn?	Bu oyuncu ne öğrenir?
+What does this show: {}	Bu ne gösterir: {}
+What input() reads: one answer per line	input() ne okur: her satırda bir yanıt
+What is not in its text, it cannot see.	Metninde olmayanı göremez.
+What is the last number that range(10) gives?	range(10) sonuncu olarak hangi sayıyı verir?
+What is the third value?	Üçüncü değer nedir?
+What is wrong?	Yanlış olan ne?
+What makes a picture slow to paint?	Bir resmin çizilmesini ne yavaşlatır?
+What the agent remembers	Ajanın hatırladığı
+What the model wrote	Modelin yazdığı
+What the names hold at the end	Sonunda adların tuttuğu değerler
+When Python cannot go on, it stops and shows an error. This happens to everyone, every day, and nothing is broken.	Python devam edemediğinde durur ve bir hata gösterir. Bu herkese, her gün olur ve hiçbir şey bozulmamıştır.
+When an answer from your documents is wrong, there are two possible faults. Perhaps the right page was never found.	Belgelerinizden gelen bir yanıt yanlışsa iki olası kusur vardır. Belki doğru sayfa hiç bulunmadı.
+When does the full-size picture appear?	Tam boyutlu resim ne zaman ortaya çıkar?
+When it hears no new letter, it writes a blank. Two equal letters need a blank between them, or they become one.	Yeni bir harf duymadığında bir boş işaret yazar. İki aynı harfin arasında boş işaret olmalıdır, yoksa tek harf olurlar.
+When x is 10	x 10 olunca
+When you come in, only your own place is new. The nearest things are picked, and the big network sorts just those few.	Siz geldiğinizde yalnızca kendi yeriniz yenidir. En yakın şeyler seçilir ve büyük ağ yalnızca bu birkaçını sıralar.
+Where do a film's two numbers come from?	Bir filmin iki sayısı nereden gelir?
+Where does the seed belong?	Tohum nereye aittir?
+Whether Python is installed	Python'un kurulu olup olmadığını
+Which data was it?	Hangi veriydi?
+Which day is it {} days after Monday?	Pazartesiden {} gün sonra hangi gündür?
+Which error does this give: {}	Bu hangi hatayı verir: {}
+Which number is the biggest?	En büyük sayı hangisi?
+Which page answers?	Hangi sayfa yanıtlıyor?
+Which question is a dictionary made for?	Sözlük hangi soru için yapılmıştır?
+Which screws does X-204 need?	X-204 hangi vidaları ister?
+Which two people will meet next? To test a method, hide some lines that you know. A good method finds them again.	Sırada hangi iki kişi tanışacak? Bir yöntemi sınamak için bildiğiniz bazı çizgileri gizleyin. İyi bir yöntem onları yeniden bulur.
+Who runs the tool?	Aracı kim çalıştırır?
+Who will meet next?	Sırada kimler tanışacak?
+Whose voice?	Kimin sesi?
+Why add up the atoms at the end?	Atomlar sonunda neden toplanır?
+Why are the weights also kept in 32 bits?	Ağırlıklar neden 32 bit olarak da tutulur?
+Why can the places of the things be stored?	Şeylerin yerleri neden saklanabilir?
+Why do the frames look at each other?	Kareler neden birbirine bakar?
+Why does a straight road need few steps?	Düz bir yol neden az adım ister?
+Why not simply make every piece very big?	Neden her parçayı çok büyük yapmıyoruz?
+Why stop at a small change?	Neden küçük bir değişimde durulur?
+Why take the mean of exactly seven days?	Neden tam olarak yedi günün ortalaması?
+Width × height × 3, because each colour pixel holds red, green and blue.	Genişlik × yükseklik × 3, çünkü her renkli piksel kırmızı, yeşil ve mavi tutar.
+With a few big steps you leave the bend and miss the goal. Many small steps stay close, but every look takes time.	Birkaç büyük adımla virajdan çıkar ve hedefi kaçırırsınız. Çok sayıda küçük adım yola yakın kalır, ama her bakış zaman alır.
+With a finished model, go the other way: take one part out and measure again. If the score does not fall, you do not need that part.	Bitmiş bir modelde ters yönden gidin: bir parçayı çıkarın ve yeniden ölçün. Puan düşmüyorsa o parçaya gerek yoktur.
+With a list you write a loop. With an array you write a * 3 once, and every number is multiplied.	Listeyle bir döngü yazarsınız. Diziyle bir kez a * 3 yazarsınız ve her sayı çarpılır.
+With all four, anybody can repeat it. If one is missing, you have to guess again.	Dördü de varsa onu herkes yineleyebilir. Biri eksikse yeniden tahmin etmeniz gerekir.
+With such a place, a machine can also speak in that voice. So never copy a voice without asking its owner.	Böyle bir yerle makine o sesle konuşabilir de. Bu yüzden sahibine sormadan hiçbir sesi kopyalamayın.
+Without a critic it would.	Eleştirmen olmasaydı öyle olurdu.
+Without it, it cannot sort them.	Bu olmadan onları ayıramaz.
+Without quotes: {}. With quotes: {}	Tırnaksız: {}. Tırnaklı: {}
+Without reading the mails it cannot do its job	E-postaları okumadan işini yapamaz
+Words in a piece	Bir parçadaki kelime
+Words say well what is in a picture. They say badly where. The same words give a new layout each time.	Kelimeler bir resimde ne olduğunu iyi söyler. Nerede olduğunu kötü söyler. Aynı kelimeler her seferinde yeni bir yerleşim verir.
+Work like a professional	Bir profesyonel gibi çalışın
+Work out how many rows stay for training with int(). Then cut with rows[:k] and rows[k:].	Eğitim için kaç satır kaldığını int() ile hesaplayın. Sonra rows[:k] ve rows[k:] ile kesin.
+Work out the right side	Sağ tarafı hesapla
+Work out the right side, then store it in x. Go line by line.	Sağ tarafı hesaplayın, sonra x'te saklayın. Satır satır ilerleyin.
+Work shared by many	Çoğun paylaştığı iş
+Work ÷ machines, plus the time for talking.	İş ÷ makineler, artı konuşma süresi.
+Write Python and run it here, with nothing to install	Hiçbir şey kurmadan Python yazın ve burada çalıştırın
+Write Python and run it here, with nothing to install.	Hiçbir şey kurmadan Python yazın ve burada çalıştırın.
+Write a function	Bir fonksiyon yazın
+Write a function that judges a model	Bir modeli değerlendiren fonksiyon yazın
+Write a program	Program yaz
+Write accuracy(said, truth). It gives back the share of places where the two lists say the same.	accuracy(said, truth) yazın. İki listenin aynı şeyi söylediği yerlerin payını geri verir.
+Write attend(q, keys, values). Score every key with the dot product with q, turn the scores into shares with softmax, and give back the sum of values times shares.	attend(q, keys, values) yazın. Her anahtarı q ile nokta çarpımıyla puanlayın, puanları softmax ile paylara çevirin ve değerlerin paylarla çarpımlarının toplamını geri verin.
+Write celsius(f). It gives back (f − 32) × 5 ÷ 9.	celsius(f) yazın. (f − 32) × 5 ÷ 9 değerini geri verir.
+Write cosine(a, b): the dot product of the two lists, divided by the length of a times the length of b. The length is the root of the sum of the squares.	cosine(a, b) yazın: iki listenin nokta çarpımı, bölü a'nın uzunluğu çarpı b'nin uzunluğu. Uzunluk, karelerin toplamının köküdür.
+Write dot(a, b). It multiplies the numbers at the same place and adds everything up. Every layer of a network does this.	dot(a, b) yazın. Aynı yerdeki sayıları çarpar ve hepsini toplar. Bir ağın her katmanı bunu yapar.
+Write down every run	Her çalıştırmayı not edin
+Write guess(x, rows). Each row is a pair of a number and a name. Give back the name whose number is closest to x.	guess(x, rows) yazın. Her satır bir sayı ile bir adın çiftidir. Sayısı x'e en yakın olan adı geri verin.
+Write in word: "above" when x is bigger than 0, "below" when it is smaller, and "zero" otherwise.	word içine yazın: x 0'dan büyükse "above", küçükse "below", bunların dışında "zero".
+Write is_prime(n). It gives back True when only 1 and n itself go into n. 1 is not a prime number.	is_prime(n) yazın. n yalnızca 1'e ve kendisine bölünüyorsa True geri verir. 1 asal sayı değildir.
+Write learn(text). It gives back a dict: for every word, the word that follows it most often. If two follow equally often, take the one that came first.	learn(text) yazın. Bir sözlük geri verir: her kelime için onu en sık izleyen kelime. İkisi eşit sıklıkta izliyorsa önce geleni alın.
+Write matmul(a, b). The number in row i and column j is row i of a times column j of b, added up.	matmul(a, b) yazın. Satır i ve sütun j'deki sayı, a'nın i satırı ile b'nin j sütununun çarpılıp toplanmasıdır.
+Write median(v). It puts the numbers in order and gives back the middle one. With an even count it gives the average of the two in the middle.	median(v) yazın. Sayıları sıraya koyar ve ortadakini geri verir. Sayı adedi çiftse ortadaki ikisinin ortalamasını verir.
+Write merge(pieces). Find the two neighbours that stand side by side most often, and join them everywhere. Give back the new list. If two pairs are equally frequent, take the one that came first.	merge(pieces) yazın. En sık yan yana duran iki komşuyu bulun ve onları her yerde birleştirin. Yeni listeyi geri verin. İki çift eşit sıklıktaysa önce geleni alın.
+Write miss(guesses, truth): the average distance between the two lists. Then store in simple the miss of the rule tomorrow is like today, for the list sales.	miss(guesses, truth) yazın: iki liste arasındaki ortalama uzaklık. Sonra sales listesi için “yarın bugün gibidir” kuralının hatasını simple içinde saklayın.
+Write neuron(x, w, b): multiply the inputs by the weights, add everything up, add b, and give back 0 if the result is below 0.	neuron(x, w, b) yazın: girdileri ağırlıklarla çarpın, hepsini toplayın, b'yi ekleyin ve sonuç 0'ın altındaysa 0 geri verin.
+Write run(plan). Each step of the plan is a pair: the name of a tool and its list of inputs. Where an input is the text last, put in the result of the step before. Give back the final result.	run(plan) yazın. Planın her adımı bir çifttir: bir aracın adı ve girdilerinin listesi. Girdi last metniyse yerine önceki adımın sonucunu koyun. Son sonucu geri verin.
+Write scale(v). It gives back a new list where the smallest value has become 0, the largest 1, and the rest lies in between.	scale(v) yazın. En küçük değerin 0, en büyüğün 1 olduğu, diğerlerinin arada kaldığı yeni bir liste geri verir.
+Write score(question, page). It gives back how many different words of the question are also in the page. Capital letters do not count.	score(question, page) yazın. Sorudaki kaç farklı kelimenin sayfada da bulunduğunu geri verir. Büyük küçük harf ayrımı yoktur.
+Write scores(said, truth) for lists of 0 and 1. It gives back two numbers: of all the ones it said, how many were right, and of all the true ones, how many it found.	0 ve 1 listeleri için scores(said, truth) yazın. İki sayı geri verir: söylediği bütün 1'lerin ne kadarı doğruydu ve gerçek 1'lerin ne kadarını buldu.
+Write search(question, pages). It gives back the position of the page that fits best: add up the weights of the question's words that are on the page. If two are equal, take the first.	search(question, pages) yazın. En iyi uyan sayfanın konumunu geri verir: sorunun sayfada bulunan kelimelerinin ağırlıklarını toplayın. İkisi eşitse ilkini alın.
+Write softmax(v). Take math.exp of every score and divide each by their sum. The results add up to 1.	softmax(v) yazın. Her puanın math.exp değerini alın ve her birini toplamlarına bölün. Sonuçların toplamı 1 olur.
+Write split(rows, share). It gives back two lists: the first rows for training, and the last ones for the test. share is the part for the test, for example 0.25.	split(rows, share) yazın. İki liste geri verir: eğitim için ilk satırlar, test için son satırlar. share testin payıdır, örneğin 0.25.
+Write step(points, a, b). Every point joins the closer one of the two centres a and b. Give back the two new centres: the average of each group. A tie goes to a.	step(points, a, b) yazın. Her nokta, a ve b merkezlerinden yakın olana katılır. İki yeni merkezi geri verin: her grubun ortalaması. Eşitlikte nokta a'ya gider.
+Write the import line at the top of the program.	import satırını programın en üstüne yazın.
+Write the key in square brackets and you get its value. The word in asks whether a key is there.	Anahtarı köşeli parantez içinde yazın, değerini alın. in kelimesi bir anahtarın orada olup olmadığını sorar.
+Write the loop behind every AI agent yourself, then watch a real one at work.	Her yapay zekâ ajanının ardındaki döngüyü kendiniz yazın, sonra gerçeğini iş başında izleyin.
+Write the name with a value in brackets, and the work is done with this value. return gives the result back.	Adı, parantez içinde bir değerle yazın; iş bu değerle yapılır. return sonucu geri verir.
+Write two lines, press Run to see what they print, then press Check.	İki satır yazın, ne yazdırdıklarını görmek için Çalıştır'a, sonra Denetle'ye basın.
+Write weight(word, pages). It gives back math.log(number of pages ÷ number of pages with the word). A word that is on every page gets 0. A word on no page gets 0 too.	weight(word, pages) yazın. math.log(sayfa sayısı ÷ kelimeyi içeren sayfa sayısı) geri verir. Her sayfada olan kelime 0 alır. Hiçbir sayfada olmayan kelime de 0 alır.
+Write your first programs	İlk programlarınızı yazın
+Write your program here	Programınızı buraya yazın
+Write: Answer only from this text. Paste the page you found, then ask. Ask also something that is not on the page: does it admit that?	Şunu yazın: Yalnızca bu metinden yanıt ver. Bulduğunuz sayfayı yapıştırın, sonra sorun. Sayfada olmayan bir şeyi de sorun: bunu kabul ediyor mu?
+X-204 makes a noise	X-204 ses çıkarıyor
+X-204: the parts	X-204: parçalar
+X-205: the parts	X-205: parçalar
+Yes, 25 is enough	Evet, 25 yeterli
+Yes, if it gets more time	Evet, daha çok zaman alırsa
+Yes, it beats the simple guess	Evet, basit tahmini geçiyor
+Yes, it is on the screen	Evet, ekranda duruyor
+Yes, it judges better	Evet, daha iyi değerlendirir
+Yes, their places are close	Evet, yerleri birbirine yakın
+Yes. 3 of 4 is much more than 3 of 30.	Evet. 4'te 3, 30'da 3'ten çok daha fazladır.
+Yes. 4 × 8 is 32.	Evet. 4 × 8 = 32.
+Yes. 5 + 2 is worked out first, then stored in x.	Evet. Önce 5 + 2 hesaplanır, sonra x'te saklanır.
+Yes. A big piece is about many things, so it fits no question well.	Evet. Büyük bir parça birçok şey hakkındadır, bu yüzden hiçbir soruya iyi uymaz.
+Yes. A faster cable helps more than another machine.	Evet. Daha hızlı bir kablo, bir makineden daha çok yardımcı olur.
+Yes. A sum does not care who comes first.	Evet. Toplam, kimin önce geldiğine bakmaz.
+Yes. A thousand tiny steps could add up to nothing.	Evet. Bin küçücük adım toplamda hiçbir şey etmeyebilirdi.
+Yes. All that happens in one slice melts into one column.	Evet. Bir dilimde olan her şey tek bir sütunda erir.
+Yes. All the steps before happen in the small code.	Evet. Önceki bütün adımlar küçük kodda gerçekleşir.
+Yes. Both are texts, so they are joined.	Evet. İkisi de metin, bu yüzden birleştirilirler.
+Yes. Compute them once, use them for everybody.	Evet. Bir kez hesaplayın, herkes için kullanın.
+Yes. Equal length and equal height sound lifeless.	Evet. Eşit uzunluk ve eşit yükseklik cansız duyulur.
+Yes. Even one letter is enough.	Evet. Tek bir harf bile yeter.
+Yes. Far away now counts as the same person.	Evet. Artık uzaktakiler de aynı kişi sayılır.
+Yes. Good samplers need fewer of them.	Evet. İyi örnekleyiciler daha azına ihtiyaç duyar.
+Yes. High and low days cancel out.	Evet. Yüksek ve düşük günler birbirini götürür.
+Yes. It cuts at the spaces.	Evet. Boşluklardan böler.
+Yes. It is seen at once.	Evet. Hemen görülür.
+Yes. It is shown to people who like similar films.	Evet. Benzer filmleri beğenen insanlara gösterilir.
+Yes. It starts at 0 and stops before 10. That makes ten numbers.	Evet. 0'dan başlar ve 10'dan önce durur. Bu on sayı eder.
+Yes. Less noise leaves more of your picture.	Evet. Daha az gürültü resminizden daha çok şey bırakır.
+Yes. Lines say where, much better than words.	Evet. Çizgiler nerede olduğunu kelimelerden çok daha iyi söyler.
+Yes. Meeting often means belonging together.	Evet. Sık karşılaşmak çoğu zaman birbirine ait olmak demektir.
+Yes. More and different cases tell you more.	Evet. Daha çok ve farklı durum size daha çok şey söyler.
+Yes. New tries will show if it was right.	Evet. Doğru olup olmadığını yeni denemeler gösterir.
+Yes. No try was better than the others.	Evet. Hiçbir deneme diğerlerinden iyi değildi.
+Yes. One short line, 1,000 additions.	Evet. Tek kısa satır, 1.000 toplama.
+Yes. Only return hands a value back to the program.	Evet. Yalnızca return programa bir değer geri verir.
+Yes. Only the kept rows are in the sum.	Evet. Toplamda yalnızca tutulan satırlar var.
+Yes. Only the numbers between two floors must travel.	Evet. Yalnızca iki kat arasındaki sayılar yol almalıdır.
+Yes. Position 0 is 5, position 1 is 8.	Evet. Konum 0'da 5, konum 1'de 8 var.
+Yes. Slips are put right before they are carried along.	Evet. Kaymalar ileri taşınmadan düzeltilir.
+Yes. So one look is good for a long step.	Evet. Bu yüzden bir bakış uzun bir adıma yeter.
+Yes. That is how it will be used.	Evet. Zaten böyle kullanılacak.
+Yes. That is what the notes are for.	Evet. Notlar bunun içindir.
+Yes. That is why it can check the form first.	Evet. Bu yüzden önce formu denetleyebilir.
+Yes. The first two o join, the o after the blank is a new one.	Evet. İlk iki a birleşir, boş işaretten sonraki a yenidir.
+Yes. The name is the key, the price is its value.	Evet. Ad anahtardır, fiyat onun değeridir.
+Yes. The number must match sign by sign.	Evet. Numara karakter karakter uymalıdır.
+Yes. The page is there, the answer does not follow it.	Evet. Sayfa orada, yanıt onu izlemiyor.
+Yes. The red car stays red, and moves smoothly.	Evet. Kırmızı araba kırmızı kalır ve akıcı hareket eder.
+Yes. The variable is probably called price.	Evet. Değişkenin adı büyük olasılıkla price.
+Yes. Then agreeing is easy, even without reading.	Evet. O zaman okumadan bile uyuşmak kolaydır.
+Yes. Then check that real faults are still found.	Evet. Sonra gerçek arızaların hâlâ bulunduğunu denetleyin.
+Yes. Then you see if the lead is bigger than the spread.	Evet. O zaman farkın yayılımdan büyük olup olmadığını görürsünüz.
+Yes. Then you see which one did it.	Evet. O zaman hangisinin yaptığını görürsünüz.
+Yes. These chances are called the policy.	Evet. Bu olasılıklara politika denir.
+Yes. They are moved until the known stars fit.	Evet. Bilinen yıldızlar uyana kadar kaydırılırlar.
+Yes. What stands in quotes is shown as it is.	Evet. Tırnak içinde duran şey olduğu gibi gösterilir.
+Yes. Without it the run cannot be repeated exactly.	Evet. Onsuz çalıştırma tam olarak yinelenemez.
+Yes. You get exactly what you pay for.	Evet. Tam olarak karşılığını verdiğiniz şeyi alırsınız.
+Yes: 2 mistakes for 10 words.	Evet: 10 kelimede 2 hata.
+Yes: 5 − 8 = −3.	Evet: 5 − 8 = −3.
+Yesterday as a column	Sütun olarak dün
+You ask about a "car". The page only says "vehicle". Will search by meaning find it?	“Araba” hakkında soruyorsunuz. Sayfada yalnızca “otomobil” yazıyor. Anlama göre arama onu bulur mu?
+You can repeat it, and check the result	Onu yineleyebilir ve sonucu denetleyebilirsiniz
+You can repeat it, but not check if it is the same	Onu yineleyebilirsiniz, ama aynı olup olmadığını denetleyemezsiniz
+You cannot compare the two	İkisi karşılaştırılamaz
+You changed the data and the model size. The score fell. What do you do?	Veriyi ve model boyutunu değiştirdiniz. Puan düştü. Ne yaparsınız?
+You double the machines, but training is hardly faster. Why?	Makineleri ikiye katlıyorsunuz, ama eğitim pek hızlanmıyor. Neden?
+You get 6 points. Is that good? If you expected 3, it is great. If you expected 9, it is not.	6 puan aldınız. Bu iyi mi? 3 bekliyorsanız harika. 9 bekliyorsanız değil.
+You get what you pay for	Neyin karşılığını verirseniz onu alırsınız
+You have {} days and make two columns: {} days back and {} days back. How many full rows are there?	{} gününüz var ve iki sütun yapıyorsunuz: {} gün geri ve {} gün geri. Kaç tam satır olur?
+You like your picture, but want an evening sky. So do not start from pure noise. Start from your picture with some noise on it.	Resminizi beğeniyorsunuz ama akşam göğü istiyorsunuz. O zaman saf gürültüden başlamayın. Üzerine biraz gürültü eklenmiş kendi resminizden başlayın.
+You look for the invoice with the number 88-1207. Which search helps most?	88-1207 numaralı faturayı arıyorsunuz. En çok hangi arama yardımcı olur?
+You may be asked for a yes, but you do not run it yourself.	Sizden onay istenebilir, ama onu siz çalıştırmazsınız.
+You reward a chat model for long answers. What will you get?	Bir sohbet modelini uzun yanıtlar için ödüllendiriyorsunuz. Ne elde edersiniz?
+You see less well when something happens	Bir şeyin ne zaman olduğu daha az belli olur
+You set the limit very wide. What happens?	Sınırı çok geniş tuttunuz. Ne olur?
+You stopped it.	Siz durdurdunuz.
+You try three ideas at once, and the score goes up by 5. Which idea was it? You cannot know.	Üç fikri birden deniyorsunuz ve puan 5 artıyor. Hangi fikirdi? Bilemezsiniz.
+You want batches of 64 examples, because they give calm steps. But only 16 fit into the memory.	64 örneklik yığınlar istiyorsunuz, çünkü adımları sakindir. Ama belleğe yalnızca 16 sığıyor.
+You want batches of {}. Only {} examples fit in the memory. How many passes are added up before one step?	{} büyüklüğünde yığınlar istiyorsunuz. Belleğe yalnızca {} örnek sığıyor. Bir adımdan önce kaç geçiş toplanır?
+You want the house exactly on the left. What helps most?	Evin tam olarak solda olmasını istiyorsunuz. En çok ne yardımcı olur?
+You want to guess tomorrow. Which column is not allowed?	Yarını tahmin etmek istiyorsunuz. Hangi sütun kullanılamaz?
+You wrote dot and softmax before. values are plain numbers here.	dot ve softmax'i daha önce yazdınız. values burada sıradan sayılardır.
+Your first line	İlk satırınız
+Your machines are joined by a slow cable. How do you cut the model?	Makineleriniz yavaş bir kabloyla bağlı. Modeli nasıl kesersiniz?
+Your new idea scores 1 point more, with one seed each. What now?	Yeni fikriniz, her biri için bir tohumla, 1 puan daha fazla aldı. Şimdi ne yaparsınız?
+Your own functions	Kendi fonksiyonlarınız
+Your program is right for all 8 animals of your test. What does that tell you?	Programınız testinizdeki 8 hayvanın hepsinde doğru. Bu size ne söyler?
+Your program reads the form, checks it and runs the tool. The model itself runs nothing.	Programınız formu okur, denetler ve aracı çalıştırır. Modelin kendisi hiçbir şey çalıştırmaz.
+Your question gets a place on the same map. The pieces that lie nearest are found.	Sorunuz da aynı haritada yer alır. En yakındaki parçalar bulunur.
+a and b are texts. Store their average as a number in mean.	a ve b birer metin. Ortalamalarını sayı olarak mean içinde saklayın.
+a and b hold two numbers. Make them trade places. It must work for any numbers.	a ve b iki sayı tutuyor. Yerlerini değiştirin. Bu her sayı için çalışmalıdır.
+a form, nothing more	bir form, başka bir şey değil
+a goal	gol
+a house, a tree and the sun	bir ev, bir ağaç ve güneş
+a is a NumPy array with 1,000 numbers. What does a + 1 do?	a, 1.000 sayılık bir NumPy dizisi. a + 1 ne yapar?
+a line it cannot read	okuyamadığı bir satır
+a little room is left to work in	çalışmak için biraz yer bırakılır
+a look after each step	her adımdan sonra bir bakış
+a miss	kaçtı
+a name it does not know	tanımadığı bir ad
+a position that is not there	orada olmayan bir konum
+a summer day	bir yaz günü
+a winter night	bir kış gecesi
+abs(x − number) is the distance. Remember the smallest one so far and its name.	abs(x − sayı) uzaklıktır. Şimdiye kadarki en küçüğünü ve adını aklınızda tutun.
+adding up	toplama
+after one lucky try	tek bir şanslı denemeden sonra
+after place 5: nothing	5. sıradan sonra: hiçbir şey
+after the second look	ikinci bakıştan sonra
+all 64 at once	64'ü bir arada
+all fields are filled in	bütün alanlar dolu
+all talk in every layer	hepsi her katmanda konuşur
+almost the same place	neredeyse aynı yer
+an autumn evening	bir sonbahar akşamı
+and so on, for ever	ve böyle sonsuza dek
+append() puts one more value at the end. len() tells how many values there are.	append() sona bir değer daha koyar. len() kaç değer olduğunu söyler.
+best order	en iyi sıralama
+beyond chance	şansın ötesi
+bigger model	daha büyük model
+bok	sat
+book	saat
+boook	saaat
+both yes	ikisi de evet
+bread	ekmek
+brought	getirildi
+by chance: {}	şansla: {}
+cake	kek
+cards of {} GB: {}	{} GB'lık kart: {}
+chance of right and wrong tries together	doğru ve yanlış denemelerin birlikte olasılığı
+chance of the best move, seven runs each	en iyi hamlenin olasılığı, her biri yedi çalıştırma
+checked first, then run	önce denetlenir, sonra çalıştırılır
+clean floor	temiz zemin
+cleans, then rests	temizler, sonra dinlenir
+cold	soğuk
+critic	eleştirmen
+cups sold, day by day	gün gün satılan bardaklar
+data	veri
+def gives a name to a piece of work. The lines below it say what to do. Nothing runs yet.	def bir iş parçasına ad verir. Altındaki satırlar ne yapılacağını söyler. Henüz hiçbir şey çalışmaz.
+def, the name, the brackets, a colon. return gives the answer back.	def, ad, parantezler, iki nokta. return yanıtı geri verir.
+delete your files	dosyalarınızı silme
+digits	basamaklar
+dirt	kir
+distance from what was expected	beklenenden uzaklık
+do it	yap
+dropout	dropout
+each mark: ten times longer	her çizgi: on kat daha uzun
+each slice becomes one column	her dilim bir sütun olur
+elif asks the next question when the first answer was no. else takes everything that is left. Only one way runs.	İlk yanıt hayırsa elif sonraki soruyu sorar. else geriye kalan her şeyi alır. Yalnızca bir yol çalışır.
+error: a field is empty	hata: bir alan boş
+error: no such tool	hata: böyle bir araç yok
+even steps for the ear	kulak için eşit adımlar
+every hour, for three days	üç gün boyunca her saat
+everything	her şey
+exact words	tam kelimeler
+exactly one run fits	tam olarak bir çalıştırma uyuyor
+expected {}	beklenen {}
+fallen off	düştü
+field missing	alan eksik
+file of notes	not dosyası
+first look	ilk bakış
+first search alone	yalnızca ilk arama
+fit: {}	uyum: {}
+float() turns a text into a number. Add first, then divide.	float() bir metni sayıya çevirir. Önce toplayın, sonra bölün.
+for people	insanlar için
+for takes the values of a list one after another. The lines moved to the right run once for each value.	for bir listenin değerlerini birer birer alır. Sağa kaydırılmış satırlar her değer için bir kez çalışır.
+for things	şeyler için
+four passes, then ÷ 4	dört geçiş, sonra ÷ 4
+friends in common	ortak arkadaşlar
+fruit	meyve
+gold: the pages that really help	altın rengi: gerçekten yardımcı olan sayfalar
+good	iyi
+hardly better than chance	şanstan pek iyi değil
+helper network	yardımcı ağ
+how far off	ne kadar uzak
+i % 3 == 0 means: 3 goes into i with nothing left. Ask about both first.	i % 3 == 0 şu demektir: i, 3'e kalansız bölünür. Önce ikisini birden sorun.
+if asks a question. The lines moved to the right below it belong to it. They run only when the answer is yes.	if bir soru sorar. Altındaki sağa kaydırılmış satırlar ona aittir. Yalnızca yanıt evetse çalışırlar.
+if, elif and else. Every question ends with a colon.	if, elif ve else. Her soru iki noktayla biter.
+in the code	kodda
+in the file of notes	not dosyasında
+in the log	günlükte
+in the picture	resimde
+input() waited for an answer and there was none. Write the answers in the box under the program, one per line.	input() bir yanıt bekledi, ama yanıt yoktu. Yanıtları programın altındaki kutuya her satıra bir tane yazın.
+int() makes a whole number from a text, and float() a number with a decimal point. str() makes a text from a number.	int() bir metinden tam sayı, float() ise ondalıklı sayı yapar. str() bir sayıdan metin yapar.
+it could be any of {} runs	{} çalıştırmadan herhangi biri olabilir
+it dissolves	çözünür
+keep it	tut
+kinds that do not fit	birbirine uymayan türler
+known stars	bilinen yıldızlar
+last week	geçen hafta
+learn	öğren
+leave it out	çıkar
+left behind	geride kaldı
+len() would count them. split() gives the words themselves.	Onları len() sayardı. split() kelimelerin kendisini verir.
+letters	harfler
+limit: {} steps	sınır: {} adım
+long and short, up and down: the melody	uzun ve kısa, yukarı ve aşağı: ezgi
+look	bakış
+looks	bakış
+low tones left, high tones right	alçak tonlar solda, yüksek tonlar sağda
+lower(), then replace twice, then split().	lower(), sonra iki kez replace, sonra split().
+machines	makineler
+machines: {}	makine: {}
+mask	maske
+math.sqrt takes the root. Use one small function for the dot product three times.	Kökü math.sqrt alır. Nokta çarpımı için küçük tek bir fonksiyonu üç kez kullanın.
+max(0, value) cuts off everything below zero.	max(0, değer) sıfırın altındaki her şeyi keser.
+meaning	anlam
+memory of one pass	bir geçişin belleği
+met on this walk	bu yürüyüşte karşılaşıldı
+milk	süt
+more data	daha çok veri
+more of this	bundan daha çok
+new chance ÷ old chance	yeni olasılık ÷ eski olasılık
+new picture	yeni resim
+no word is the same	hiçbir kelime aynı değil
+none: it was trained here from random numbers	yok: burada rastgele sayılardan eğitildi
+not friendly	dostça değil
+nothing changes	hiçbir şey değişmez
+numbers in every step	her adımda sayı
+nuts	fındık
+on the desk	masada
+one batch	bir yığın
+one close look: {} ms, comparing two places: {} ms	bir yakından bakış: {} ms, iki yeri karşılaştırma: {} ms
+one guess for each slice	her dilim için bir tahmin
+one look	bir bakış
+one look at the end	sonda tek bakış
+one piece holds it all	tek bir parça tamamını içeriyor
+only the sky is new	yalnızca gökyüzü yeni
+other friends	diğer arkadaşlar
+own taste	kendi zevki
+page followed	sayfa izlendi
+page found	sayfa bulundu
+person {}	kişi {}
+print always shows what stands in its brackets.	print her zaman parantezinin içindekini gösterir.
+print needs brackets around what it shows.	print, göstereceği şeyin çevresinde parantez ister.
+print only shows a value on the screen. return hands it back, so the program can go on calculating with it.	print bir değeri yalnızca ekranda gösterir. return onu geri verir, böylece program onunla hesaba devam edebilir.
+range stops just before the number in the brackets.	range, parantezdeki sayıdan hemen önce durur.
+range(1, 101) gives 1 to 100. Add each one to total.	range(1, 101) 1'den 100'e kadar verir. Her birini total'e ekleyin.
+range(4) gives 0, 1, 2, 3. Add them one after the other.	range(4) 0, 1, 2, 3 verir. Onları art arda ekleyin.
+range(5) gives the numbers 0, 1, 2, 3, 4. It stops before 5. Use it when you want to count.	range(5) 0, 1, 2, 3, 4 sayılarını verir. 5'ten önce durur. Saymak istediğinizde kullanın.
+replace() swaps one piece for another. Step by step, a messy text becomes a clean list of words.	replace() bir parçayı başkasıyla değiştirir. Dağınık bir metin adım adım temiz bir kelime listesi olur.
+rest	kalan
+right in the end	sonunda doğru
+room for {}	{} için yer var
+round after round, a fifth more	tur tur, beşte bir fazlası
+runs: {}	çalıştırma: {}
+said	söylenen
+same as last week	geçen haftanın aynısı
+same model, same data	aynı model, aynı veri
+second look	ikinci bakış
+seconds holds a length of time. Store the full minutes in minutes and what is left over in rest.	seconds bir süre tutuyor. Tam dakikaları minutes içinde, geriye kalanı rest içinde saklayın.
+send your mails to a stranger	e-postalarınızı bir yabancıya gönderme
+set(text.lower().split()) holds every word once. & gives what two sets share.	set(text.lower().split()) her kelimeyi bir kez tutar. & iki kümenin ortak olanını verir.
+share right	doğruların payı
+sketch	taslak
+sorted(v) gives a new list in order. len(v) // 2 is the middle position.	sorted(v) sıralı yeni bir liste verir. len(v) // 2 ortadaki konumdur.
+sounds	sesler
+split() cuts a text into a list of words. join() makes one text from a list, with a sign of your choice between.	split() bir metni kelime listesine böler. join() bir listeden, araya seçtiğiniz işareti koyarak tek bir metin yapar.
+step {} of {}	adım {} / {}
+steps of the job	işin adımları
+swapped	değişti
+t = {}. If t > {} it prints hot, elif t > {} it prints mild, else cold. What is printed?	t = {}. t > {} ise hot, elif t > {} ise mild, değilse cold yazdırır. Ne yazdırılır?
+t is 25. The code asks: if t > 25. Does the line moved to the right below it run?	t 25. Kod soruyor: if t > 25. Altındaki sağa kaydırılmış satır çalışır mı?
+talking	konuşma
+the answer	yanıt
+the answer is cut	yanıt kesilmiş
+the blank keeps them apart	boş işaret onları ayrı tutar
+the crowd	kalabalık
+the film	film
+the first five	ilk beş
+the hidden film	gizlenen film
+the mean	ortalama
+the meaning is the opposite	anlam tam tersi
+the meaning is the same	anlam aynı
+the middle way	ortadaki yön
+the model writes	model yazar
+the new person	yeni kişi
+the page that was found	bulunan sayfa
+the program	program
+the same map	aynı harita
+the same spot, before and after	aynı nokta, önce ve sonra
+the step	adım
+the summary	özet
+the wave: {} swings in all	dalga: toplam {} salınım
+the weight is	ağırlık şu
+the weight should be	ağırlık şu olmalı
+the whole text	bütün metin
+they agree: {}	uyuşuyorlar: {}
+this list	bu liste
+this tool exists	bu araç var
+three moves, equal chances	üç hamle, eşit şans
+tips out its bin	haznesini döker
+today	bugün
+tones about {} Hz apart can be told apart	aralarında yaklaşık {} Hz olan tonlar ayırt edilebilir
+total = {}. What is total after this loop: {}	total = {}. Bu döngüden sonra total kaçtır: {}
+two looks	iki bakış
+up to {}	en çok {}
+very good	çok iyi
+w = w − rate × slope of w, and the same for b.	w = w − rate × w'nin eğimi, b için de aynısı.
+waits	bekliyor
+what a hidden order can do	gizli bir emrin yapabilecekleri
+what the push is worth	itmenin değeri
+while asks its question before every round. As long as the answer is yes, it goes round once more.	while her turdan önce sorusunu sorar. Yanıt evet olduğu sürece bir tur daha döner.
+while thick < 1000. Double thick and add 1 to folds in every round.	while thick < 1000. Her turda thick'i ikiye katlayın ve folds'a 1 ekleyin.
+with a critic	eleştirmenle
+with checks	denetimli
+with noise	gürültüyle
+without a critic	eleştirmensiz
+without any	içermez
+without checks	denetimsiz
+without {}	şu olmadan: {}
+work	iş
+write clearer rules	daha açık kurallar yazın
+write in your name	sizin adınıza yazma
+wrong name	yanlış ad
+x = {}. What is x after this loop: {}	x = {}. Bu döngüden sonra x kaçtır: {}
+x starts at 1. The loop runs while x > 0 and adds 1 to x each time. When does it end?	x 1'den başlıyor. Döngü x > 0 oldukça çalışıyor ve her seferinde x'e 1 ekliyor. Ne zaman biter?
+x stays 1. The loop never ends.	x 1 olarak kalır. Döngü hiç bitmez.
+yesterday	dün
+your picture	resminiz
+zip(said, truth) walks through both lists together. Count the hits and divide.	zip(said, truth) iki listeyi birlikte gezer. İsabetleri sayın ve bölün.
+{} GB, with room to work {} GB	{} GB, çalışma payıyla {} GB
+{} What does this show: {}	{} Bu ne gösterir: {}
+{} What is f(f({}))?	{} f(f({})) kaçtır?
+{} What is in x at the end?	{} Sonunda x'te ne var?
+{} What is {}?	{} {} kaçtır?
+{} billion numbers change from 32 bits to 16 bits. How many gigabytes are saved?	{} milyar sayı 32 bitten 16 bite geçiyor. Kaç gigabayt kazanılır?
+{} characters	{} karakter
+{} columns × 80 bands = {} numbers a second	{} sütun × 80 bant = saniyede {} sayı
+{} false alarms	{} yanlış alarm
+{} frames, {} numbers	{} kare, {} sayı
+{} gives {}, but it should give {}.	{} sonucu {}, ama {} olmalıydı.
+{} goes in, {} comes out	{} girer, {} çıkar
+{} ms each	her biri {} ms
+{} ms long, about {} waves a second	{} ms uzunluğunda, saniyede yaklaşık {} dalga
+{} of 4 moves are raised. Mean size of a push: {}	4 hamleden {} tanesi yükseltildi. Bir itmenin ortalama boyu: {}
+{} of 4 useful pages kept, {} without the second look	4 yararlı sayfanın {} tanesi tutuldu, ikinci bakış olmadan {}
+{} of 50 steps, every spot may change	{} / 50 adım, her nokta değişebilir
+{} of 50 steps, {} of your picture stays	{} / 50 adım, resminizden {} kalıyor
+{} of the picture agrees with the sketch	resmin {} kadarı taslakla uyuşuyor
+{} of the words found are the answer	bulunan kelimelerin {} kadarı yanıt
+{} of {} details are left	{} / {} ayrıntı kaldı
+{} of {} details can still be found	{} / {} ayrıntı hâlâ bulunabilir
+{} of {} faults found	{} / {} arıza bulundu
+{} of {} right. No limit does better.	{} / {} doğru. Hiçbir sınır daha iyisini yapmıyor.
+{} of {} right: +{} for right, −{} for wrong	{} / {} doğru: doğruya +{}, yanlışa −{}
+{} of {} right: nothing to learn	{} / {} doğru: öğrenecek bir şey yok
+{} of {} rows kept, mean {}	{} / {} satır tutuldu, ortalama {}
+{} of {} signs are different	{} / {} karakter farklı
+{} own taste, {} the crowd	{} kendi zevki, {} kalabalık
+{} pages are found but not followed: work on the answers first	{} sayfa bulunuyor ama izlenmiyor: önce yanıtlar üzerinde çalışın
+{} pages are not found: work on the search first	{} sayfa bulunmuyor: önce arama üzerinde çalışın
+{} pages brought at once	Bir kerede {} sayfa getirildi
+{} pieces, {} words to store	{} parça, saklanacak {} kelime
+{} rounds	{} tur
+{} rows left, the guess is off by {} cups	{} satır kaldı, tahminin hatası {} bardak
+{} shared	{} ortak
+{} shots	{} vuruş
+{} spreads	{} yayılım
+{} stands {} times in a text of {} words	{1}, {3} kelimelik bir metinde {2} kez geçiyor
+{} steps, {} of the way off at the end	{} adım, sonunda yolun {} kadarı sapma
+{} steps: all right in {} of 100 jobs, with checks in {}	{} adım: 100 işin {} tanesinde hepsi doğru, denetimle {}
+{} swapped, {} missing, {} added: word error rate {}	{} değişti, {} eksik, {} eklendi: kelime hata oranı {}
+{} times as fast	{} kat hızlı
+{} times as fast. Talking takes {} of each step	{} kat hızlı. Konuşma her adımın {} kadarını alıyor
+{} times faster	{} kat daha hızlı
+{} times the old chance, and it counts in full	eski olasılığın {} katı ve tümüyle sayılıyor
+{} times the old chance, but it counts as {}	eski olasılığın {} katı, ama {} sayılıyor
+{} words were said. {} were swapped, {} are missing, {} were added. What is the word error rate in %?	{} kelime söylendi. {} değişti, {} eksik, {} eklendi. Kelime hata oranı % kaçtır?
+{} × {} × {} = {} runs to try	{} × {} × {} = denenecek {} çalıştırma
+“{}”: with no blank between them, two l became one	“{}”: aralarında boş işaret olmayınca iki l tek l oldu

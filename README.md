@@ -48,11 +48,13 @@
 
 ModelDive is the **zero-Python, offline-first native Rust studio for mechanistic interpretability, local GGUF/safetensors inspection, and live execution** — plus an integrated Bioinformatics, 3-D/WebXR, and 1,041-Algorithm workspace in one self-contained binary. Every format reader, numerical kernel, neural runtime (Accelerate AMX + NEON on Apple Silicon, with Metal MPS for long F32 batches), 2-D/3-D renderer, LaTeX math typesetter, OpenAI `/v1` server (including `/v1/embeddings` and `tools`), and MCP server lives in `native/` with **zero third-party Rust crates** and **zero telemetry**. *(Aside from the toggleable GitHub Releases update check, network access happens only on explicit user actions; OS networking/TLS uses macOS Secure Transport / `curl` / `openssl`, Linux `libssl` / `curl` / `openssl`, and Windows `curl.exe`.)*
 
-## What's new in v0.4.15
+## What's new in v0.5.0
 
-- **Safer with Antigravity**: as the assistant's tool, it can no longer run commands or write files by itself.
-- **Antigravity is found inside Google's Gemini app**, and a needed sign-in is shown at once.
-- **Very long pasted text** no longer freezes the window.
+- **A whole course, from zero to a model at work**: 235 short lessons in nine levels, with practice, a placement test and thirteen guided projects that check what you really made.
+- **Code lab**: learn Python inside the app. Write a program, run it, see every step, and have 40 exercises checked, with nothing to install.
+- **Data prep, training, tests, conversion and the local server** lead into each other, with practice data one press away.
+- **Every page was looked at again**: twenty were rebuilt in depth, and results say in words what they mean.
+- **Benchmark** works for every kind of model the app opens.
 
 ### New in v0.4.14
 

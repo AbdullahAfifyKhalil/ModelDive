@@ -715,7 +715,8 @@ mod tests {
             let actual = table_for(i).expect("table");
             assert_eq!(actual.len(), expected.len(), "{} count mismatch", lang.code);
             for (k, v) in &expected {
-                assert_eq!(actual.get(k), Some(v), "{} value mismatch for {k:?}", lang.code);
+                let v = if lang.rtl { modeldive_ui::shape::isolate_code(v) } else { v.clone() };
+                assert_eq!(actual.get(k), Some(&v), "{} value mismatch for {k:?}", lang.code);
             }
         }
     }

@@ -18497,3 +18497,1475 @@ your machine and its electricity	máy của bạn và tiền điện
 “{}”: {} after its own prompt, {} after the other	“{}”: {} sau prompt của chính nó, {} sau prompt kia
 “{}”: {}%, place {}	“{}”: {}%, hạng {}
 … and {} more	… và {} nữa
+"#" * 3 gives ###.	"#" * 3 cho ra ###.
+(Swapped + missing + added) ÷ words said.	(Bị thay + bị thiếu + bị thêm) ÷ số từ đã nói.
+(x − smallest) ÷ (largest − smallest) for every x.	(x − nhỏ nhất) ÷ (lớn nhất − nhỏ nhất) cho mỗi x.
++ joins a text only with a text. Turn the number into text with str(), or put a comma inside print.	Dấu + chỉ nối văn bản với văn bản. Hãy biến số thành văn bản bằng str(), hoặc dùng dấu phẩy trong print.
+// divides and drops the rest. % gives only the rest.	// chia và bỏ phần dư. % chỉ cho phần dư.
+1,000 ÷ step gives the columns in a second. Times the bands.	1.000 ÷ khoảng cách cho số cột mỗi giây. Rồi nhân với số dải.
+10 words were said. One was swapped and one is missing. What is the word error rate?	Đã nói 10 từ. Một từ bị thay và một từ bị thiếu. Tỷ lệ lỗi từ là bao nhiêu?
+2 (keys and values) × layers × width × tokens × bytes.	2 (khóa và giá trị) × số lớp × chiều rộng × số token × số byte.
+2 is at position 2, the last one.	2 ở vị trí 2, vị trí cuối cùng.
+25 is not bigger than 25. For that you write >=, bigger or equal.	25 không lớn hơn 25. Muốn vậy bạn viết >=, tức là lớn hơn hoặc bằng.
+32 passes	32 lượt
+4 passes	4 lượt
+5 is at position 0, because counting starts at 0.	5 ở vị trí 0, vì việc đếm bắt đầu từ 0.
+600 days of a bakery: weekday, warmth, offer, the sales of yesterday and of a week ago, and the kilos sold. Train a network to predict a number	600 ngày của một tiệm bánh: thứ trong tuần, nhiệt độ, khuyến mãi, lượng bán hôm qua và một tuần trước, cùng số kg đã bán. Huấn luyện một mạng để dự đoán con số
+7 billion weights	7 tỷ trọng số
+70% yes from each	mỗi người nói có 70%
+8 examples fit. You want a batch of 32. How many passes come before one step?	Chứa vừa 8 ví dụ. Bạn muốn lô 32. Cần bao nhiêu lượt trước một bước?
+8 passes	8 lượt
+A big batch on a small machine	Lô lớn trên máy nhỏ
+A bracket was opened and never closed. Count the opening and closing brackets.	Có một dấu ngoặc mở ra mà không đóng lại. Hãy đếm số ngoặc mở và ngoặc đóng.
+A check after each step	Kiểm tra sau mỗi bước
+A check that the program itself makes was not true.	Một phép kiểm tra do chính chương trình thực hiện đã không đúng.
+A checksum works like a fingerprint. It reads the whole file and makes one short code out of it.	Tổng kiểm tra giống như dấu vân tay. Nó đọc cả tệp và tạo ra một mã ngắn.
+A cleaning robot gets a point for every bit of dirt it picks up. That sounds fair.	Một robot dọn dẹp được một điểm cho mỗi mẩu rác nó nhặt. Nghe có vẻ công bằng.
+A cleverer way looks twice for each step: here, and where the step would end. It goes the middle way.	Một cách khôn ngoan hơn là nhìn hai lần cho mỗi bước: ở chỗ hiện tại, và ở chỗ bước đó sẽ kết thúc. Rồi nó đi theo hướng ở giữa.
+A column holds {}. You keep the values above {}. What is their mean?	Một cột chứa {}. Bạn giữ các giá trị lớn hơn {}. Trung bình của chúng là bao nhiêu?
+A computer's chance is a fixed list of numbers. The seed says where it begins. Same seed, same list.	Sự ngẫu nhiên của máy tính là một danh sách số cố định. Seed cho biết nó bắt đầu từ đâu. Cùng seed thì cùng danh sách.
+A detail was left out of the summary, and the page is gone. What can the agent do?	Một chi tiết bị bỏ khỏi bản tóm tắt, và trang đó đã mất. Tác tử có thể làm gì?
+A dictionary keeps each value under a name instead of a position. This name is called the key.	Từ điển giữ mỗi giá trị dưới một cái tên thay vì một vị trí. Cái tên này gọi là khóa.
+A faster model	Một mô hình nhanh hơn
+A few tries may have been luck	Vài lần thử có thể chỉ là may mắn
+A film came out today and nobody has clicked it. How can it still be suggested?	Một bộ phim ra mắt hôm nay và chưa ai nhấp vào. Làm sao vẫn gợi ý được nó?
+A film has {} frames in each second and lasts {} seconds. How many pictures must be painted?	Một bộ phim có {} khung mỗi giây và dài {} giây. Phải vẽ bao nhiêu bức ảnh?
+A film is many pictures in a second, called frames. Painted one by one, each would be a little different, and the film would flicker.	Phim là nhiều bức ảnh trong một giây, gọi là khung hình. Nếu vẽ riêng từng khung, mỗi khung sẽ hơi khác nhau và phim sẽ nhấp nháy.
+A filter keeps 4 of 10 rows. You want the mean of the kept rows. What do you divide their sum by?	Bộ lọc giữ lại 4 trong 10 hàng. Bạn muốn trung bình của các hàng được giữ. Bạn chia tổng cho số nào?
+A full painting takes {} steps. You start from your own picture with a strength of {}%. How many steps are run?	Vẽ trọn một bức ảnh cần {} bước. Bạn bắt đầu từ ảnh của mình với cường độ {}%. Có bao nhiêu bước được chạy?
+A function shows its result with print, but has no return. Can the next line calculate with the result?	Một hàm hiện kết quả bằng print nhưng không có return. Dòng tiếp theo có tính toán được với kết quả đó không?
+A good agent also writes notes into a file. The desk stays free, and it looks a note up when it needs it.	Một tác tử giỏi còn viết ghi chú vào tệp. Mặt bàn vẫn trống, và khi cần nó tra lại ghi chú.
+A graph only says who is joined to whom. Draw it this way or that way, it is the same graph. But a model wants numbers.	Đồ thị chỉ cho biết ai nối với ai. Vẽ kiểu này hay kiểu kia thì vẫn là một đồ thị. Nhưng mô hình cần những con số.
+A helper that never gives up can cost a lot of money. Yours stops after ten steps.	Một trợ lý không bao giờ bỏ cuộc có thể tốn rất nhiều tiền. Trợ lý của bạn dừng sau mười bước.
+A helper with tools	Một trợ lý có công cụ
+A higher guidance	Tăng mức dẫn hướng
+A hundred additions in three lines. Look at Step by step to see the loop turn.	Một trăm phép cộng trong ba dòng. Hãy xem Từng bước để thấy vòng lặp quay.
+A library is ready code that others wrote. NumPy is the library for arrays: many numbers of the same kind.	Thư viện là mã viết sẵn do người khác làm. NumPy là thư viện cho mảng: nhiều con số cùng một loại.
+A limit decides when to call. If it is low, you get many false alarms. If it is high, you miss real faults.	Một giới hạn quyết định khi nào báo động. Thấp thì báo động giả nhiều. Cao thì bỏ sót hỏng hóc thật.
+A line with if, for, while, def or else ends with a colon.	Dòng có if, for, while, def hoặc else phải kết thúc bằng dấu hai chấm.
+A list keeps many values in a row, under one name. It stands in square brackets, with commas between the values.	Danh sách giữ nhiều giá trị theo thứ tự dưới một cái tên. Nó nằm trong ngoặc vuông, các giá trị cách nhau bằng dấu phẩy.
+A list of three texts	Một danh sách ba văn bản
+A list of {} words	Một danh sách {} từ
+A long text is read once, that is quick.	Văn bản dài cũng chỉ đọc một lần, nên rất nhanh.
+A longer mean would be wrong	Trung bình dài hơn sẽ sai
+A longer plan	Một kế hoạch dài hơn
+A loop needs a row of values, for example a list or range(5).	Vòng lặp cần một dãy giá trị, ví dụ một danh sách hoặc range(5).
+A loud robot is still a robot.	Robot nói to thì vẫn là robot.
+A map of the goal	Bản đồ khung thành
+A mask marks the part that may change. Everything outside is taken from your own picture.	Mặt nạ đánh dấu phần được phép thay đổi. Mọi thứ bên ngoài đều lấy từ ảnh của bạn.
+A million things in a moment	Một triệu món trong chớp mắt
+A model can only write text. Your program must do the work. Write call(name, inputs): find the function in tools and give back what it returns for the list inputs. If there is no such tool, give back the text no such tool.	Mô hình chỉ viết được văn bản. Chương trình của bạn phải làm việc. Viết call(name, inputs): tìm hàm trong tools và trả về những gì nó trả cho danh sách inputs. Nếu không có công cụ như vậy, trả về văn bản no such tool.
+A model can turn a few seconds of speech into a place on a map. The same person lands close by every time.	Mô hình có thể biến vài giây tiếng nói thành một chỗ trên bản đồ. Cùng một người thì lần nào cũng rơi vào gần đó.
+A model cannot press a button. It writes a small form: the name of the tool, and what goes into its fields.	Mô hình không bấm nút được. Nó viết một tờ phiếu nhỏ: tên công cụ, và những gì điền vào các ô.
+A molecule is a graph. The atoms are the dots, the bonds are the lines. This one is alcohol.	Phân tử là một đồ thị. Nguyên tử là các chấm, liên kết là các đường. Đây là cồn.
+A move brings {} points. The critic expected {}. How strongly, and in which direction, is the move pushed?	Một động tác mang về {} điểm. Bộ phê bình mong đợi {}. Động tác này bị đẩy mạnh bao nhiêu và theo hướng nào?
+A move has a chance of {}%. It may grow by {}% of itself in one round. Up to which chance, in %, does pushing still count?	Một động tác có xác suất {}%. Trong một vòng nó được tăng thêm {}% của chính nó. Đẩy đến xác suất bao nhiêu % thì còn được tính?
+A name for a value	Đặt tên cho một giá trị
+A name holds one value. The old one is gone.	Một tên chỉ giữ một giá trị. Giá trị cũ đã mất.
+A new person arrives. Their row in the table is empty, so there is nothing to learn from yet.	Một người mới đến. Hàng của họ trong bảng còn trống, nên chưa có gì để học.
+A new slice starts every {} thousandths of a second, and each has {} bands. How many numbers is that in a second?	Cứ {} phần nghìn giây lại có một lát mới, và mỗi lát có {} dải. Như vậy là bao nhiêu con số mỗi giây?
+A number and a text do not fit together. Python stops.	Số và văn bản không đi được với nhau. Python dừng lại.
+A page can hide an order, and a model can fall for it. Plan for the day when that happens.	Một trang có thể giấu một mệnh lệnh, và mô hình có thể mắc bẫy. Hãy chuẩn bị cho ngày điều đó xảy ra.
+A person has made {} clicks. The crowd weighs as much as {} clicks. What is the share of the person's own taste, from 0 to 1?	Một người đã nhấp {} lần. Đám đông nặng bằng {} lần nhấp. Sở thích riêng của người đó chiếm phần bao nhiêu, từ 0 đến 1?
+A person has the numbers {} and {}. A film has {} and {}. How many stars does the model expect?	Một người có các con số {} và {}. Một phim có {} và {}. Mô hình mong đợi bao nhiêu sao?
+A picture is {} × {} pixels. Its code is 8 times smaller on each side and has 4 layers. How many numbers are in the code?	Một bức ảnh có {} × {} điểm ảnh. Mã của nó nhỏ hơn 8 lần ở mỗi cạnh và có 4 lớp. Mã chứa bao nhiêu con số?
+A picture of 512 × 512 pixels holds 786,432 numbers. To clean all of them at every step is slow.	Một bức ảnh 512 × 512 điểm ảnh chứa 786.432 con số. Làm sạch tất cả ở mỗi bước thì rất chậm.
+A place for every dot	Mỗi chấm một chỗ
+A place in a list or a text is a whole number.	Vị trí trong danh sách hay văn bản là một số nguyên.
+A player can shoot to the left, the middle or the right. At first all three are equally likely.	Cầu thủ có thể sút sang trái, vào giữa hoặc sang phải. Lúc đầu cả ba có khả năng như nhau.
+A sampler takes {} steps. Looks in each step: {}. One look takes {} seconds. How many seconds is that?	Một bộ lấy mẫu đi {} bước. Số lần nhìn ở mỗi bước: {}. Mỗi lần nhìn mất {} giây. Tổng cộng là bao nhiêu giây?
+A search for exact words finds X-204 at once. But it misses a page that says it in other words.	Tìm theo đúng từ thì thấy ngay X-204. Nhưng nó bỏ sót trang diễn đạt bằng từ khác.
+A second model reads the question together with each page. That is slow, but it judges much better.	Một mô hình thứ hai đọc câu hỏi cùng với từng trang. Cách này chậm, nhưng đánh giá tốt hơn nhiều.
+A sensor measures a machine every hour. Nobody can tell you in advance what a fault will look like.	Một cảm biến đo máy mỗi giờ. Không ai có thể nói trước hỏng hóc sẽ trông như thế nào.
+A sensor shows {}. Expected was {}, and the usual spread is {}. How many spreads is it away?	Một cảm biến chỉ {}. Mức mong đợi là {}, độ phân tán thường ngày là {}. Nó cách bao nhiêu lần độ phân tán?
+A sheet of paper is 1 thick. Each fold doubles that. Count in folds how many it takes to reach 1000 or more.	Một tờ giấy dày 1. Mỗi lần gấp, độ dày tăng gấp đôi. Đếm trong folds xem cần bao nhiêu lần để đạt 1000 trở lên.
+A shop has a million things. If a big network looks at each of them for you, you wait for many minutes.	Một cửa hàng có một triệu món. Nếu một mạng lớn xem từng món cho bạn, bạn phải chờ nhiều phút.
+A shop sold {} cups in one week. What is the trend in the middle of this week?	Một tiệm bán {} cốc trong một tuần. Xu hướng ở giữa tuần này là bao nhiêu?
+A simple clue is friends in common. Two people who share three friends may well meet one day.	Một manh mối đơn giản là bạn chung. Hai người có ba bạn chung rất có thể một ngày nào đó sẽ quen nhau.
+A sketch with the house on the left	Một bản phác thảo có ngôi nhà bên trái
+A small program	Một chương trình nhỏ
+A small program compares each result with the right one. Nobody has to read the tries.	Một chương trình nhỏ so từng kết quả với kết quả đúng. Không ai phải đọc các lần thử.
+A small search engine	Một bộ máy tìm kiếm nhỏ
+A staircase	Một cầu thang
+A summary makes room. But it is shorter, so details get lost.	Bản tóm tắt tạo thêm chỗ. Nhưng nó ngắn hơn, nên chi tiết bị mất.
+A table can be a list in which every row is a dictionary. The keys are the names of the columns.	Một bảng có thể là một danh sách mà mỗi hàng là một từ điển. Các khóa là tên của các cột.
+A text began with a quote and has no closing quote.	Một văn bản bắt đầu bằng dấu nháy nhưng thiếu dấu nháy đóng.
+A text has {} words. Pieces are {} words long and share {} words with the next one. How many pieces are there?	Một văn bản có {} từ. Mỗi đoạn dài {} từ và có chung {} từ với đoạn tiếp theo. Có bao nhiêu đoạn?
+A variable is a name for a value. The line x = 3 puts the 3 into a box called x.	Biến là tên của một giá trị. Dòng x = 3 đặt số 3 vào một chiếc hộp tên là x.
+A voice makes {} waves a second. How many waves are in a sound of {} seconds?	Một giọng nói tạo ra {} sóng mỗi giây. Có bao nhiêu sóng trong một âm dài {} giây?
+A voice says every word right, but it sounds like a robot. What is missing?	Một giọng nói đọc đúng mọi từ, nhưng nghe như robot. Còn thiếu gì?
+Above, below or zero	Trên, dưới hay bằng 0
+Add 1 ÷ (60 + place) for both lists. High in both beats first in only one.	Cộng 1 ÷ (60 + vị trí) cho cả hai danh sách. Đứng cao ở cả hai thắng đứng đầu ở chỉ một.
+Add a third change	Thêm một thay đổi thứ ba
+Add machines. Then make the talking cheaper.	Hãy thêm máy. Sau đó làm cho việc trao đổi ít tốn hơn.
+Add the numbers from 1 to 100	Cộng các số từ 1 đến 100
+Add the seven days and divide by 7.	Cộng bảy ngày lại rồi chia cho 7.
+Add them up and divide by how many there are.	Cộng chúng lại rồi chia cho số lượng.
+Add up the hits and divide by the best possible order. One number is left, and 1 is perfect. It is called NDCG.	Cộng các lần trúng rồi chia cho thứ tự tốt nhất có thể. Còn lại một con số, và 1 là hoàn hảo. Nó được gọi là NDCG.
+Add {}	Thêm {}
+After 1,000 steps of {}: {} instead of {}	Sau 1.000 bước, mỗi bước {}: {} thay vì {}
+After many shots a good habit has grown. The player never wrote down what each corner is worth.	Sau nhiều cú sút, một thói quen tốt đã hình thành. Cầu thủ chưa từng ghi lại mỗi góc đáng giá bao nhiêu.
+After one round	Sau một vòng
+After one round x is 2, and 2 is still bigger than 0.	Sau một vòng x là 2, và 2 vẫn lớn hơn 0.
+After {} minutes: {} points, {} of {} spots clean	Sau {} phút: {} điểm, {} trên {} chỗ sạch
+After {} of {} rounds, total is {}	Sau {} trên {} vòng, total là {}
+After {} shots and {} goals: the right corner has {}	Sau {} cú sút và {} bàn thắng: góc phải có {}
+After {} slices: “{}”	Sau {} lát: “{}”
+Agents and your documents	Tác tử và tài liệu của bạn
+All eight tries are right. What does the model learn from them?	Cả tám lần thử đều đúng. Mô hình học được gì từ đó?
+All numbers at once	Mọi con số cùng một lúc
+All steps × the strength.	Tổng số bước × cường độ.
+All the words are already there.	Mọi từ đều đã có đủ.
+Almost nothing	Gần như không gì cả
+Always compare with a very simple guess: the same as last week. A model must beat that to be worth its work.	Luôn so sánh với một cách đoán thật đơn giản: giống tuần trước. Mô hình phải thắng cách đó thì mới đáng công.
+Amount of luck	Mức may rủi
+An agent makes few mistakes, but long jobs still fail. What helps most?	Một tác tử ít mắc lỗi, nhưng việc dài vẫn thất bại. Điều gì giúp nhiều nhất?
+An agent sees only what lies on its desk: the text it gets with each step. When the desk is full, old pages fall off.	Tác tử chỉ thấy những gì nằm trên bàn của nó: văn bản nó nhận ở mỗi bước. Khi bàn đầy, các trang cũ rơi xuống.
+An agent sorts your photos into albums. Which right should it not get?	Một tác tử xếp ảnh của bạn vào các album. Không nên cho nó quyền nào?
+An agent without a limit can run forever. Write agent(goal): begin with x = 0 and put step(x) into x again and again until x is at least goal, but at most 10 times. Give back x and how many steps it took.	Một tác tử không có giới hạn có thể chạy mãi. Viết agent(goal): bắt đầu với x = 0 và cứ đặt step(x) vào x hết lần này đến lần khác cho đến khi x ít nhất bằng goal, nhưng tối đa 10 lần. Trả về x và số bước đã dùng.
+An array knows its shape, here 2 rows and 3 columns. The work runs in fast machine code, much quicker than a Python loop.	Mảng biết hình dạng của mình, ở đây là 2 hàng và 3 cột. Công việc chạy bằng mã máy, nhanh hơn vòng lặp Python rất nhiều.
+An error	Một lỗi
+Ana and Ben	Ana và Ben
+Ana and Ben share 3 of 4 friends. Ana and Cem share 3 of 30. Which two are more likely to meet?	Ana và Ben có chung 3 trên 4 người bạn. Ana và Cem có chung 3 trên 30. Hai người nào dễ quen nhau hơn?
+Ana and Cem	Ana và Cem
+Another code, so other data: row {}	Mã khác, vậy dữ liệu khác: hàng {}
+Answer from your own pages	Trả lời từ các trang của bạn
+Ask before every round. Stop as soon as the answer is False.	Hỏi trước mỗi vòng. Dừng ngay khi câu trả lời là False.
+Ask first whether name is in tools. tools[name](*inputs) hands over the list one by one.	Trước hết hỏi xem name có trong tools không. tools[name](*inputs) đưa các giá trị của danh sách vào từng cái một.
+Ask from the top. The first question with the answer True wins; else takes the rest.	Hỏi từ trên xuống. Câu hỏi đầu tiên có câu trả lời True sẽ thắng; else nhận phần còn lại.
+Ask it about a day	Hỏi nó về một ngày
+Ask me before it acts	Hỏi tôi trước khi làm
+At every step	Ở mỗi bước
+At first each atom only knows itself. In each round it hears from its neighbours, so news travels one bond further.	Lúc đầu mỗi nguyên tử chỉ biết chính nó. Ở mỗi vòng nó nghe tin từ các láng giềng, nên tin tức đi xa thêm một liên kết.
+At last all of this becomes a wave, and the loudspeaker can play it.	Cuối cùng tất cả trở thành một làn sóng, và loa có thể phát nó.
+At random from the whole year	Ngẫu nhiên trong cả năm
+At the end all atoms are added up to one short list. From this list the model guesses: does it dissolve in water?	Cuối cùng mọi nguyên tử được cộng thành một danh sách ngắn. Từ danh sách này mô hình đoán: nó có tan trong nước không?
+At the start	Lúc đầu
+At the start there is only noise.	Lúc đầu chỉ có nhiễu.
+Atoms are dots too	Nguyên tử cũng là những chấm
+Attention by hand	Tự tay viết chú ý
+Average for each city	Trung bình cho từng thành phố
+Beat yesterday	Thắng ngày hôm qua
+Before the first step	Trước bước đầu tiên
+Bend	Độ cong
+Bend the road, then change the number of steps.	Hãy uốn cong con đường, rồi đổi số bước.
+Better answers	Câu trả lời tốt hơn
+Better search, better pieces	Tìm giỏi hơn, chia đoạn tốt hơn
+Better than expected	Tốt hơn mong đợi
+Better than expected: do it more. Worse: do it less. The learning gets much calmer.	Tốt hơn mong đợi thì làm nhiều hơn. Tệ hơn thì làm ít đi. Việc học trở nên êm hơn nhiều.
+Between texts, + joins. Between numbers, + adds. A text and a number do not fit together.	Giữa văn bản, + là nối. Giữa số, + là cộng. Văn bản và số không đi được với nhau.
+Between two texts, + joins them. So "3" + "4" becomes the text "34".	Giữa hai văn bản, + nối chúng lại. Vì vậy "3" + "4" thành văn bản "34".
+Big changes need more memory	Thay đổi lớn cần nhiều bộ nhớ hơn
+Big pieces cannot be stored	Không lưu được những đoạn dài
+Billions of numbers × bits ÷ 8 = gigabytes.	Số tỷ con số × số bit ÷ 8 = gigabyte.
+Billions of parameters	Số tỷ tham số
+Billions of parameters × bits ÷ 8 = gigabytes.	Số tỷ tham số × số bit ÷ 8 = gigabyte.
+Billions of parameters × bytes for each = gigabytes.	Số tỷ tham số × số byte mỗi tham số = gigabyte.
+Both 5 and 7	Cả 5 và 7
+Both lists have one hit in the first five. Which list is better?	Cả hai danh sách đều có một lần trúng trong năm vị trí đầu. Danh sách nào tốt hơn?
+Both say yes	Cả hai nói có
+Both the same, it is 3 each time	Như nhau, lần nào cũng là 3
+Both yes by chance, plus both no by chance.	Xác suất ngẫu nhiên cùng nói có, cộng với xác suất ngẫu nhiên cùng nói không.
+Bread sales (table with numbers to predict)	Doanh số bánh mì (bảng số để dự đoán)
+Bright cells show which earlier words the model uses for each word. If the page says there is no attention, your model works in another way: open the small demo model to see it.	Ô sáng cho thấy mô hình dùng những từ nào đứng trước cho mỗi từ. Nếu trang báo không có chú ý, mô hình của bạn hoạt động theo cách khác: hãy mở mô hình demo nhỏ để xem.
+Bring mine back	Lấy lại bài của tôi
+Bring more pages, and make the answers more faithful. Where is the weak spot?	Hãy mang về nhiều trang hơn, và làm câu trả lời trung thành hơn. Điểm yếu ở đâu?
+Bring numbers to the same size	Đưa các số về cùng một khoảng
+Build a helper that uses tools	Tạo một trợ lý biết dùng công cụ
+Build a small search in three programs, then let a model answer from the page it finds.	Xây một bộ tìm kiếm nhỏ bằng ba chương trình, rồi để mô hình trả lời từ trang mà nó tìm thấy.
+Build the dict count: each word is a key, and its value is how often the word comes.	Tạo từ điển count: mỗi từ là một khóa, và giá trị là số lần từ đó xuất hiện.
+Build the list long with only those words that have more than four letters.	Tạo danh sách long chỉ gồm những từ có hơn bốn chữ cái.
+But a cut can fall in the middle of the answer. Then no piece holds all of it.	Nhưng vết cắt có thể rơi vào giữa câu trả lời. Khi đó không đoạn nào chứa trọn câu trả lời.
+But a tiny step can get lost when it is added to a big weight. So the weights are also kept in 32 bits, and the steps are added there.	Nhưng một bước rất nhỏ có thể biến mất khi cộng vào một trọng số lớn. Vì vậy trọng số còn được giữ thêm ở dạng 32 bit, và các bước được cộng vào đó.
+But someone who knows everybody shares friends with all. So divide by the number of all friends that the two have.	Nhưng người quen tất cả mọi người thì có bạn chung với tất cả. Vậy hãy chia cho tổng số bạn của cả hai người.
+By chance {}, in truth {}: kappa {}	Do ngẫu nhiên {}, thực tế {}: kappa {}
+By its description	Nhờ phần mô tả
+By its stars	Nhờ số sao
+By layers	Theo lớp
+Call a tool by its name	Gọi công cụ bằng tên
+Care of the machine	Bảo dưỡng máy
+Celebrate, it is better	Ăn mừng, nó tốt hơn rồi
+Cem knows so many people that 3 says little.	Cem quen nhiều người đến mức con số 3 chẳng nói lên bao nhiêu.
+Change a single digit, and the code is a different one. Write it in your log, and you will always know which data it was.	Chỉ đổi một chữ số là mã đã khác. Hãy viết mã vào nhật ký, và bạn sẽ luôn biết đó là dữ liệu nào.
+Change how fast and how high the voice speaks.	Hãy đổi tốc độ và độ cao của giọng nói.
+Change how long a slice is, and how far it is to the next one.	Hãy đổi độ dài của một lát, và khoảng cách đến lát tiếp theo.
+Change how often both say yes, and how often they agree.	Hãy đổi mức cả hai cùng nói có, và mức họ đồng ý với nhau.
+Change only a part	Chỉ sửa một phần
+Change the length and the frames in each second.	Hãy đổi độ dài và số khung mỗi giây.
+Change the length of the walks and how many there are.	Hãy đổi độ dài và số lượng các chuyến đi dạo.
+Change the number of things, and how many are picked for a closer look.	Hãy đổi số món hàng, và số món được chọn để xem kỹ hơn.
+Change the size of the model and the bits. How many cards does it take?	Hãy đổi kích thước mô hình và số bit. Cần bao nhiêu card?
+Change the size of the picture and the number of steps.	Hãy đổi kích thước ảnh và số bước.
+Change the size of the pieces and how much they overlap. Does one piece hold the whole answer?	Hãy đổi độ dài đoạn và mức chồng lên nhau. Có đoạn nào chứa trọn câu trả lời không?
+Change the strength. Then switch the mask on.	Hãy đổi cường độ. Sau đó bật mặt nạ.
+Change the tries and the share that is right. When is there nothing to learn?	Hãy đổi số lần thử và tỷ lệ đúng. Khi nào không còn gì để học?
+Check the exercise	Kiểm tra bài tập
+Choose a question and a number. Then let the model make a mistake in the form.	Hãy chọn một câu hỏi và một con số. Sau đó cho mô hình mắc lỗi trong tờ phiếu.
+Choose a question and see which pages point the same way.	Hãy chọn một câu hỏi và xem những trang nào hướng về cùng một phía.
+Choose a question. Then decide how much each of the two lists counts.	Hãy chọn một câu hỏi. Sau đó quyết định mỗi danh sách nặng bao nhiêu.
+Choose a row and change its price. Then put it back.	Hãy chọn một hàng và đổi giá của nó. Sau đó trả lại như cũ.
+Choose a text and go through the steps.	Hãy chọn một văn bản và đi qua các bước.
+Choose a way	Chọn một lối đi
+Choose an error. Find its line and see how it is repaired.	Hãy chọn một lỗi. Tìm dòng của nó và xem cách sửa.
+Choose how far to count, then go through the loop step by step.	Hãy chọn đếm đến đâu, rồi đi qua vòng lặp từng bước.
+Choose how many days to look back. Which two help most?	Hãy chọn nhìn lại bao nhiêu ngày. Hai số nào giúp nhiều nhất?
+Choose how many pages are brought, and how many are kept.	Hãy chọn mang về bao nhiêu trang và giữ lại bao nhiêu trang.
+Choose the first value, and how many times 1 is added.	Hãy chọn giá trị đầu tiên và số lần cộng thêm 1.
+Choose the kind of number and the size of one step.	Hãy chọn loại số và độ lớn của một bước.
+Choose the number. See what each line shows.	Hãy chọn con số. Xem mỗi dòng hiện ra gì.
+Choose the reward and give the robot more time.	Hãy chọn phần thưởng và cho robot thêm thời gian.
+Choose what goes in, and how many times the function is used.	Hãy chọn thứ đưa vào, và số lần dùng hàm.
+Choose what the model guessed, and read it slice by slice.	Hãy chọn những gì mô hình đã đoán, và đọc từng lát một.
+Choose what the model wrote and count the mistakes.	Hãy chọn những gì mô hình đã viết và đếm lỗi.
+Clean a text	Làm sạch văn bản
+Clearer orders, a better model	Chỉ dẫn rõ hơn, mô hình tốt hơn
+Click an atom and change the rounds.	Hãy nhấp vào một nguyên tử và đổi số vòng.
+Click the words to add them to the text. Then choose which one to look up.	Nhấp vào các từ để thêm chúng vào văn bản. Sau đó chọn từ cần tra.
+Click two people. Which pair fits best?	Hãy nhấp vào hai người. Cặp nào hợp nhau nhất?
+Clicks	Lần nhấp
+Clicks ÷ (clicks + the weight of the crowd).	Lần nhấp ÷ (lần nhấp + sức nặng của đám đông).
+Code lab	Phòng lập trình
+Colours cost nothing extra.	Thêm màu không tốn thêm gì.
+Command or Ctrl with Enter runs it too	Command hoặc Ctrl cùng Enter cũng chạy được
+Compare with < for smaller, > for bigger and == for equal. The answer is always True or False.	So sánh bằng < cho nhỏ hơn, > cho lớn hơn và == cho bằng nhau. Câu trả lời luôn là True hoặc False.
+Count all three and divide by the number of words that were said. This is the word error rate.	Đếm cả ba loại rồi chia cho số từ đã nói. Đó là tỷ lệ lỗi từ.
+Count each pair of neighbours. The most frequent one is joined first.	Đếm từng cặp đứng cạnh nhau. Cặp xuất hiện nhiều nhất được nối trước.
+Count how many words of the question a page shares. That is already a search, only not a good one.	Đếm xem trang có chung bao nhiêu từ với câu hỏi. Đó đã là tìm kiếm rồi, chỉ là chưa hay.
+Count the names among the nearest ones. The most frequent wins.	Đếm các tên trong số những cái gần nhất. Tên xuất hiện nhiều nhất thắng.
+Count the pages whose word list holds the word. Ask first whether the count is 0.	Đếm các trang có từ đó trong danh sách từ. Trước hết hãy hỏi số đếm có bằng 0 không.
+Count the pairs with zip(pieces, pieces[1:]). Then walk with a while loop: on a hit go two places on, otherwise one.	Đếm các cặp bằng zip(pieces, pieces[1:]). Rồi đi bằng vòng lặp while: gặp đúng cặp thì tiến hai vị trí, nếu không thì tiến một.
+Count the words	Đếm các từ
+Count the words of a text	Đếm các từ trong một văn bản
+Count three things: said 1 and true 1, all it said 1, all that are truly 1.	Đếm ba thứ: nói 1 và thật là 1, mọi chỗ nó nói 1, mọi chỗ thật là 1.
+Cut the batch into more parts until it fits.	Hãy chia lô thành nhiều phần hơn cho đến khi vừa.
+Cut the book into pieces	Cắt cuốn sách thành từng đoạn
+Cutting does not change how loud it is.	Việc cắt không làm thay đổi độ to.
+Day of the cut	Ngày cắt
+Day {}: the model is off by {}, last week by {}	Ngày {}: mô hình sai {}, tuần trước sai {}
+Days − the longest look back.	Số ngày − lần nhìn lại xa nhất.
+Decide and repeat	Quyết định và lặp lại
+Delete files	Xóa tệp
+Did it find it, did it use it?	Có tìm thấy không, có dùng không?
+Distance to {}: {}. But {} voices are inside the limit: it is too wide	Khoảng cách đến {}: {}. Nhưng có {} giọng nằm trong giới hạn: nó quá rộng
+Distance to {}: {}. Inside the limit: the same person	Khoảng cách đến {}: {}. Trong giới hạn: cùng một người
+Distance to {}: {}. Outside the limit: nobody we know	Khoảng cách đến {}: {}. Ngoài giới hạn: không phải người quen
+Divide the side by 8, take it times itself, then × 4 layers.	Chia cạnh cho 8, nhân với chính nó, rồi × 4 lớp.
+Do it for each	Làm cho từng cái
+Drag the new voice and set the limit. Who is let in?	Hãy kéo giọng mới và đặt giới hạn. Ai được cho vào?
+Draw the lines first	Vẽ nét trước
+Drop both ideas	Bỏ cả hai ý tưởng
+Each new piece starts size − overlap words later. Take the overlap off the text, then divide.	Mỗi đoạn mới bắt đầu sau đoạn trước (độ dài − phần chồng) từ. Lấy văn bản trừ phần chồng, rồi chia.
+Each row is one day: the weekday, how warm it was, whether there was an offer, the sales of yesterday and of a week ago. The last column is what to predict.	Mỗi hàng là một ngày: thứ trong tuần, trời ấm bao nhiêu, có khuyến mãi không, doanh số hôm qua và một tuần trước. Cột cuối là thứ phải dự đoán.
+Each setting is trained once for every fold.	Mỗi thiết lập được huấn luyện một lần cho mỗi phần gập.
+Each step is right {}% of the time. How often are {} steps in a row all right, in %?	Mỗi bước có {}% khả năng đúng. Khả năng {} bước liên tiếp đều đúng là bao nhiêu %?
+Each value has a position, and counting starts at 0. So temps[0] is the first value. temps[-1] is the last.	Mỗi giá trị có một vị trí, và việc đếm bắt đầu từ 0. Vì vậy temps[0] là giá trị đầu tiên, temps[-1] là giá trị cuối cùng.
+Eight animals are few. A heavy cat can still fool it.	Tám con vật là ít. Một con mèo nặng vẫn có thể đánh lừa nó.
+Eight times as much	Nhiều gấp tám lần
+Even the owner is turned away	Ngay cả chủ nhân cũng bị từ chối
+Every click says a little more. Step by step, the person's own taste counts more and the crowd counts less.	Mỗi lần nhấp cho biết thêm một chút. Dần dần, sở thích riêng của người đó nặng hơn và đám đông nhẹ đi.
+Every different word gets its own column.	Mỗi từ khác nhau có một cột riêng.
+Every page is found and followed	Mọi trang đều được tìm thấy và làm theo
+Every piece of text gets a place on a map of meaning. Texts about the same thing point the same way.	Mỗi đoạn văn có một chỗ trên bản đồ ý nghĩa. Những đoạn nói về cùng một chuyện thì hướng về cùng một phía.
+Every table into strips	Mỗi bảng thành dải
+Every token reads the whole model once: memory speed ÷ model size.	Mỗi token đọc cả mô hình một lần: tốc độ bộ nhớ ÷ kích thước mô hình.
+Every value of one knob meets every value of the others: multiply.	Mỗi giá trị của núm này gặp mọi giá trị của các núm khác: hãy nhân.
+Everyone gets errors, all the time. Read the red box: it names the line and says what to do.	Ai cũng gặp lỗi, lúc nào cũng vậy. Hãy đọc khung đỏ: nó nêu số dòng và cho biết phải làm gì.
+Experts at work ÷ all experts.	Số chuyên gia đang làm việc ÷ tổng số chuyên gia.
+Faithful answers	Câu trả lời trung thành
+Few people look that far.	Ít người nhìn xa đến thế.
+Fewer, better steps	Ít bước hơn, bước tốt hơn
+Find the largest number in temps and its position. Store them in best and place. Write the loop yourself, without max.	Tìm số lớn nhất trong temps và vị trí của nó. Lưu chúng vào best và place. Hãy tự viết vòng lặp, không dùng max.
+Find the right page	Tìm đúng trang
+Find this person's two numbers, so that the known stars fit.	Hãy tìm hai con số của người này, sao cho khớp với các sao đã biết.
+First a list with math.exp(x) for every x, then its sum.	Trước hết tạo danh sách math.exp(x) cho mỗi x, rồi tính tổng.
+First count for each word what follows it, in a dict inside a dict. Then take the largest count.	Trước hết đếm những gì đứng sau mỗi từ, bằng một từ điển nằm trong một từ điển. Rồi lấy số đếm lớn nhất.
+First hit on place	Lần trúng đầu ở vị trí
+First lines	Những dòng đầu tiên
+First look back	Nhìn lại lần một
+First number	Số thứ nhất
+First the text becomes sounds. The same letter can sound different in another word, so the model must know the word.	Trước hết văn bản trở thành các âm. Cùng một chữ cái có thể đọc khác đi trong một từ khác, nên mô hình phải biết từ đó.
+First value	Giá trị đầu
+First x = 5, then x = x + 2. What is in x now?	Đầu tiên x = 5, rồi x = x + 2. Bây giờ trong x có gì?
+Five people gave stars to five films. Many cells are empty, because nobody has seen everything.	Năm người chấm sao cho năm bộ phim. Nhiều ô còn trống, vì không ai xem hết mọi thứ.
+Five small programs in Python, from one line to a word counter. Nothing to install.	Năm chương trình Python nhỏ, từ một dòng đến một bộ đếm từ. Không cần cài đặt gì.
+Fizz and buzz	Fizz và buzz
+For a long job an agent makes a plan. It does one step, looks at the result, corrects it, and goes on.	Với việc dài, tác tử lập kế hoạch. Nó làm một bước, nhìn kết quả, sửa lại, rồi đi tiếp.
+For each slice the computer works out how strong the low and the high tones are. One slice becomes one column of the sound picture.	Với mỗi lát, máy tính tính xem các âm trầm và âm cao mạnh đến đâu. Một lát trở thành một cột trong bức tranh âm thanh.
+For that you must look at every value, in a list or in a dictionary.	Muốn biết thì phải xem mọi giá trị, dù trong danh sách hay từ điển.
+For the mean of a column, add up its values and divide by the number of rows.	Muốn có trung bình của một cột, hãy cộng các giá trị rồi chia cho số hàng.
+Four errors come again and again. Each name tells you what to look for.	Có bốn lỗi cứ gặp đi gặp lại. Mỗi cái tên cho bạn biết phải tìm gì.
+Four machines hold the same model. The batch is shared out, and each machine works on its own part.	Bốn máy giữ cùng một mô hình. Lô được chia ra, và mỗi máy làm phần của mình.
+Fourteen days would work too.	Mười bốn ngày cũng được.
+Frames in a second	Khung hình mỗi giây
+Friday	thứ Sáu
+Friends in common ÷ all friends of the two, each counted once.	Bạn chung ÷ mọi người bạn của cả hai, mỗi người chỉ đếm một lần.
+Friends in common: {}. Friends in all: {}. They fit: {}	Bạn chung: {}. Tổng số bạn: {}. Độ hợp: {}
+From an expert who has seen it	Từ một chuyên gia đã xem phim
+From letters to a voice	Từ chữ cái đến giọng nói
+From scores to chances	Từ điểm số đến xác suất
+From sound to letters	Từ âm thanh đến chữ cái
+From the length of the film	Từ độ dài của phim
+From the stars people gave	Từ số sao mọi người đã chấm
+Functions that belong to a text follow after a dot. strip() removes the space at both ends, lower() makes all letters small.	Các hàm thuộc về văn bản được viết sau một dấu chấm. strip() bỏ dấu cách ở hai đầu, lower() biến mọi chữ thành chữ thường.
+Get the loss below 0.2	Đưa mất mát xuống dưới 0,2
+Give a language model a sum and let it try several times. Each try thinks in its own way.	Hãy cho mô hình ngôn ngữ một phép tính và để nó thử nhiều lần. Mỗi lần thử suy nghĩ theo một cách riêng.
+Give both ways the same number of looks. Which one ends closer?	Hãy cho hai cách số lần nhìn như nhau. Cách nào kết thúc gần đích hơn?
+Give each person two numbers, and each film two numbers. Multiply them in pairs and add up. That should give the stars.	Cho mỗi người hai con số, và mỗi phim hai con số. Nhân từng cặp rồi cộng lại. Kết quả phải ra số sao.
+Give rare words more weight	Cho từ hiếm nặng hơn
+Give the agent only the keys that its job needs. A door without a key stays shut, whatever the page says.	Chỉ đưa cho tác tử những chìa khóa mà công việc cần. Cửa không có chìa thì vẫn đóng, dù trang viết gì đi nữa.
+Give work a name	Đặt tên cho một công việc
+Go to a step of the run	Đến một bước của lần chạy
+Good cases ÷ all cases.	Số trường hợp thuận lợi ÷ tổng số trường hợp.
+Good on what it learned from, bad on new rows: it learned them by heart.	Giỏi trên những gì đã học, kém trên hàng mới: nó đã học thuộc lòng.
+Graphics cards cannot add 16 bits	Vì card đồ họa không cộng được số 16 bit
+Guess from the nearest example	Đoán theo ví dụ gần nhất
+Guess the length of the rhythm. When is the rest smallest?	Hãy đoán độ dài của nhịp. Khi nào phần dư nhỏ nhất?
+Guesses	Dự đoán
+Half the bits while training	Một nửa số bit khi huấn luyện
+Height of the voice	Độ cao của giọng
+Here are eight weeks of a small ice cream shop: how many cups it sold each day. It looks like a tangle.	Đây là tám tuần của một tiệm kem nhỏ: mỗi ngày bán được bao nhiêu cốc. Trông rối như tơ vò.
+Hide a film that the person really chose, and let the model make its list. Is the film among the first five?	Hãy giấu một bộ phim mà người đó thật sự đã chọn, rồi để mô hình lập danh sách. Bộ phim có nằm trong năm vị trí đầu không?
+Hiding is not the aim.	Mục đích không phải là giấu.
+Hits on places {} and {}: NDCG {}	Trúng ở vị trí {} và {}: NDCG {}
+Hours and minutes	Giờ và phút
+How a model calls a tool	Mô hình gọi công cụ như thế nào
+How alike are two meanings?	Hai ý nghĩa giống nhau đến mức nào?
+How big the number is	Con số lớn bao nhiêu
+How do you choose test days for a forecast?	Bạn chọn ngày thử nghiệm cho một dự báo như thế nào?
+How likely each move should be	Mỗi động tác nên có khả năng bao nhiêu
+How long can I send it back?	Tôi được trả hàng trong bao lâu?
+How many doublings?	Bao nhiêu lần gấp đôi?
+How many times + 1	Số lần + 1
+How many words are wrong?	Bao nhiêu từ bị sai?
+How much is {} × 24?	{} × 24 là bao nhiêu?
+How much noise is called the strength. A little keeps your shapes. A lot, and your picture is forgotten.	Lượng nhiễu được gọi là cường độ. Ít thì giữ được hình dáng. Nhiều thì ảnh của bạn bị quên mất.
+How often it is used	Số lần dùng
+How the model uses the page	Cách mô hình dùng trang
+How warm is {} °C in Fahrenheit?	{} °C là bao nhiêu độ F?
+I cannot log in	Tôi không đăng nhập được
+I read the error, correct the form and try again.	Tôi đọc lỗi, sửa tờ phiếu và thử lại.
+I want my money again	Tôi muốn lấy lại tiền
+If nothing changes, the loop never ends. Then you stop the program yourself. On most computers the keys are Ctrl and C.	Nếu không có gì thay đổi, vòng lặp không bao giờ kết thúc. Khi đó bạn tự dừng chương trình. Trên hầu hết máy tính, các phím đó là Ctrl và C.
+If the answer changes when a part is off, the part was used.	Nếu câu trả lời thay đổi khi tắt một phần, thì phần đó đã được dùng.
+If the word is in count, add 1. Otherwise begin with 1.	Nếu từ đã có trong count, cộng 1. Nếu chưa, bắt đầu từ 1.
+In code, = does not mean equal. It means: work out the right side, then store it under the name on the left.	Trong mã, = không có nghĩa là bằng nhau. Nó có nghĩa là: tính vế phải, rồi lưu vào tên ở bên trái.
+In the result	Trong kết quả
+In the settings of the run	Trong thiết lập của lần chạy
+In training, a number usually takes 32 bits. With 16 bits it needs half the memory, and most sums run faster.	Khi huấn luyện, một con số thường chiếm 32 bit. Với 16 bit nó chỉ cần một nửa bộ nhớ, và hầu hết phép tính chạy nhanh hơn.
+Inputs × outputs, plus one bias for each output.	Đầu vào × đầu ra, cộng một độ lệch cho mỗi đầu ra.
+Inside the function this name gets a value only later. Give it a value first, or pass it in as an argument.	Trong hàm, tên này đến sau mới có giá trị. Hãy cho nó một giá trị trước, hoặc truyền nó vào làm tham số.
+Is it a prime number?	Có phải số nguyên tố không?
+Is the list good?	Danh sách có tốt không?
+Is this review friendly? People must write the answers that a model learns from. So let two people judge the same 20 texts.	Bài đánh giá này có thân thiện không? Đáp án để mô hình học phải do con người viết. Vậy hãy để hai người chấm cùng 20 văn bản.
+It adds 1 to every number	Nó cộng 1 vào mọi số
+It adds 1 to the first number	Nó cộng 1 vào số đầu tiên
+It already finds nearly every page.	Nó đã tìm thấy gần như mọi trang rồi.
+It becomes more likely, 5 is above zero	Nó dễ được chọn hơn, vì 5 lớn hơn 0
+It can only judge pages that it gets to read.	Nó chỉ đánh giá được những trang mà nó được đọc.
+It compares what a model said with the truth. You will meet this number on every page about tests.	Nó so những gì mô hình nói với đáp án đúng. Bạn sẽ gặp con số này ở mọi trang về thử nghiệm.
+It counts every word the same. But one lost word can turn the meaning around.	Nó tính mọi từ như nhau. Nhưng mất một từ cũng có thể làm đảo ngược ý nghĩa.
+It does not fit in one.	Một card không chứa vừa.
+It fits. Passes before one step: {}	Vừa rồi. Số lượt trước một bước: {}
+It follows what is rewarded.	Nó đi theo những gì được thưởng.
+It has none yet.	Nó chưa có sao nào.
+It is a goal. So this shot becomes a bit more likely next time. After a miss, nothing changes here.	Vào rồi. Vì vậy lần sau cú sút này dễ được chọn hơn một chút. Sút trượt thì ở đây không có gì thay đổi.
+It is a good sign, but try new ones	Đó là dấu hiệu tốt, nhưng hãy thử thêm con mới
+It is a smaller picture	Vì bức ảnh nhỏ hơn
+It is chance that you can repeat, if you know the seed.	Đó là sự ngẫu nhiên bạn lặp lại được, nếu biết seed.
+It is right for every animal	Nó đúng với mọi con vật
+It is right for everyone who is not ill: 100 − the share who are.	Nó đúng với mọi người không bị bệnh: 100 − tỷ lệ người bị bệnh.
+It is the rhythm that matters, not the amount.	Điều quan trọng là nhịp, không phải số lượng.
+It is. Python itself wrote this message.	Đã cài rồi. Chính Python viết ra thông báo này.
+It may help a little, but it is not exact.	Có thể giúp một chút, nhưng không chính xác.
+It needs {} GB and does not fit	Nó cần {} GB và không vừa
+It never goes past the number in the brackets.	Nó không bao giờ vượt qua số trong ngoặc.
+It never sees a map.	Nó không bao giờ thấy bản đồ.
+It only knows moves and rewards.	Nó chỉ biết các động tác và phần thưởng.
+It only writes text. A form is text too.	Nó chỉ viết văn bản. Tờ phiếu cũng là văn bản.
+It printed far too much, so it was stopped. Check when the loop ends.	Chương trình in ra quá nhiều nên đã bị dừng. Hãy kiểm tra khi nào vòng lặp kết thúc.
+It puts a 1 at the end	Nó đặt số 1 vào cuối
+It ran and printed nothing. print(…) shows a value.	Chương trình đã chạy nhưng không in gì. print(…) hiện một giá trị.
+It ran for ten seconds without an end. Most often a while loop never becomes False: check that something in the loop changes what it asks about.	Chương trình chạy mười giây mà chưa kết thúc. Thường là do điều kiện của vòng lặp while không bao giờ thành False: hãy kiểm tra xem trong vòng lặp có gì làm thay đổi điều nó hỏi không.
+It still shows the way.	Mạng vẫn là thứ chỉ đường.
+It takes {} cards, so it must be cut	Cần {} card, nên phải cắt mô hình
+It would have shown big mistakes. It is only small.	Nếu có sai sót lớn thì nó đã cho thấy. Chỉ là nó nhỏ thôi.
+It would only fail sooner.	Nó chỉ thất bại sớm hơn thôi.
+Join each speck of noise to a picture with a straight line. The network learns which way the lines lead.	Nối mỗi hạt nhiễu với một bức ảnh bằng một đường thẳng. Mạng học xem các đường dẫn về đâu.
+Join equal neighbours first, then take out the blanks.	Trước hết gộp các chữ giống nhau đứng cạnh nhau, rồi bỏ các ký hiệu trống.
+Kappa takes this chance away: 0 is no better than chance, 1 is perfect. Is it low? Then write clearer rules and try again.	Kappa loại bỏ phần ngẫu nhiên này: 0 là không hơn gì ngẫu nhiên, 1 là hoàn hảo. Kappa thấp? Vậy hãy viết quy tắc rõ hơn và thử lại.
+Keep a sum and a count for every city. Divide at the end.	Giữ một tổng và một số đếm cho mỗi thành phố. Chia ở cuối.
+Keep one of them in a third name before you write over it.	Cất một số vào tên thứ ba trước khi ghi đè lên nó.
+Keep the long words	Giữ các từ dài
+Keep the result in a name. Build the new inputs: result if x == "last", otherwise x.	Giữ kết quả trong một cái tên. Tạo các đầu vào mới: là kết quả nếu x == "last", nếu không thì là x.
+Keep the values above the limit. Add them and divide by how many were kept.	Giữ các giá trị lớn hơn giới hạn. Cộng chúng lại rồi chia cho số giá trị đã giữ.
+Keys the agent does not get	Những chìa khóa tác tử không được nhận
+Kind of number	Loại số
+Learn the habit itself	Học chính thói quen
+Learning by trying, in depth	Học bằng cách thử, sâu hơn
+Length of a slice	Độ dài một lát
+Length was not rewarded.	Độ dài không được thưởng.
+Let a loop do the work	Để vòng lặp làm việc
+Let it answer from the page	Để nó trả lời từ trang
+Let one result feed the next	Để kết quả này nối sang bước sau
+Let the clicks come in. When does the order change?	Hãy để các lần nhấp đến. Khi nào thứ tự thay đổi?
+Let the player shoot and watch the chances.	Hãy cho cầu thủ sút và quan sát các xác suất.
+Let the sketch count more or less, and change the words.	Hãy cho bản phác thảo nặng hơn hoặc nhẹ hơn, và đổi lời mô tả.
+Likes and links	Sở thích và liên kết
+Limit {}: {} of {} faults found, {} false alarms	Giới hạn {}: tìm ra {} trên {} hỏng hóc, {} báo động giả
+Line {}	Dòng {}
+Line {} runs next, inside {}.	Tiếp theo là dòng {}, bên trong {}.
+Line {} runs next.	Tiếp theo là dòng {}.
+Lists, texts and tables	Danh sách, văn bản và bảng
+Long and good are two different things.	Dài và tốt là hai chuyện khác nhau.
+Long answers, good or not	Câu trả lời dài, dù tốt hay không
+Look again, more closely	Nhìn lại lần nữa, kỹ hơn
+Look at how many friends there are in all.	Hãy xem tổng cộng có bao nhiêu người bạn.
+Look at the bakery's days	Xem các ngày của tiệm bánh
+Look for a seed that scores higher	Tìm một seed cho điểm cao hơn
+Look it up by name	Tra theo tên
+Look it up, if it wrote a note	Tra lại, nếu nó đã viết ghi chú
+Look up	Tra
+Look up each key, then calculate with the values.	Tra từng khóa, rồi tính với các giá trị.
+Looks	Số lần nhìn
+Loss that jumps up and down means the steps are too big.	Mất mát nhảy lên nhảy xuống nghĩa là các bước quá lớn.
+Low temperature: the likeliest token nearly always. High: more surprises.	Nhiệt độ thấp: gần như luôn là token dễ xảy ra nhất. Cao: nhiều bất ngờ hơn.
+Lower the limit	Hạ giới hạn xuống
+Lower the strength	Giảm cường độ
+Make text small letters, take out the commas and dots, and cut it into words. Store the list in words.	Đổi text thành chữ thường, bỏ dấu phẩy và dấu chấm, rồi cắt thành từng từ. Lưu danh sách vào words.
+Make the job longer, and choose how many notes are written for each page.	Hãy làm công việc dài hơn, và chọn số ghi chú viết cho mỗi trang.
+Make the job longer, and choose how many slips the checks find.	Hãy làm công việc dài hơn, và chọn xem việc kiểm tra tìm ra bao nhiêu sai sót.
+Make the number a text with str()	Biến số thành văn bản bằng str()
+Make the picture bigger	Làm ảnh to hơn
+Many models want a table with rows and columns. But numbers over time are only one long row.	Nhiều mô hình cần một bảng có hàng và cột. Nhưng những con số theo thời gian chỉ là một hàng dài.
+Many things in a row	Nhiều thứ thành một hàng
+Mask	Mặt nạ
+May I delete this?	Tôi xóa cái này được không?
+May I use your voice?	Tôi dùng giọng của bạn được không?
+Meaning counts	Ý nghĩa nặng bao nhiêu
+Measure the simplest rule	Đo quy tắc đơn giản nhất
+Minutes	Phút
+Mistake	Lỗi
+More documents do not make the answers more faithful.	Thêm tài liệu không làm câu trả lời trung thành hơn.
+More kinds of AI	Thêm nhiều loại AI
+More letters	Thêm chữ cái
+More machines do not make it forget.	Thêm máy không làm nó quên.
+More steps mean more places to slip.	Nhiều bước hơn nghĩa là nhiều chỗ để sai hơn.
+More time does not bring a page that is missing.	Thêm thời gian cũng không mang về được trang bị thiếu.
+Most of the time goes into talking	Phần lớn thời gian dành cho việc trao đổi
+Most work needs several steps, and each one builds on the one before.	Hầu hết công việc cần nhiều bước, và mỗi bước dựa trên bước trước.
+Move the cut. Does the model always beat last week?	Hãy dời vết cắt. Mô hình có luôn thắng tuần trước không?
+Move the expectation. When are the pushes smallest?	Hãy dời mức mong đợi. Khi nào các cú đẩy nhỏ nhất?
+Move the limit and find the best score.	Hãy dời giới hạn và tìm điểm số tốt nhất.
+Move the limit. Find all faults with few false alarms.	Hãy dời giới hạn. Tìm ra mọi hỏng hóc mà ít báo động giả.
+Move the limit. The filter and the mean follow.	Hãy dời giới hạn. Kết quả lọc và số trung bình sẽ thay đổi theo.
+Move the position, also below zero and past the end.	Hãy dời vị trí, cả xuống dưới 0 và vượt quá cuối danh sách.
+Move the target. Then set the multiplier to 1.	Hãy dời mục tiêu. Sau đó đặt hệ số nhân thành 1.
+Move the temperature and watch which line runs.	Hãy dời nhiệt độ và xem dòng nào chạy.
+Move the two hits through the list.	Hãy dời hai lần trúng trong danh sách.
+Multiply and add	Nhân rồi cộng
+Multiply by	Nhân với
+Multiply by the slope once for every layer.	Nhân với độ dốc một lần cho mỗi lớp.
+Multiply each input by its weight, add them up, then add the bias.	Nhân mỗi đầu vào với trọng số của nó, cộng lại, rồi cộng độ lệch.
+Multiply number by number, then add up.	Nhân từng số một, rồi cộng lại.
+Multiply the chance of one step by itself, once for each step.	Nhân xác suất của một bước với chính nó, mỗi bước một lần.
+Multiply the lists number by number and add up.	Nhân hai danh sách từng số một rồi cộng lại.
+Multiply the numbers in pairs, then add up.	Nhân các số theo từng cặp, rồi cộng lại.
+Multiply the possibilities of everything that was not noted.	Nhân số khả năng của mọi thứ không được ghi lại.
+Multiply the slopes along the way.	Nhân các độ dốc dọc đường đi.
+Multiply the two shares: the page must be found, and then followed.	Nhân hai tỷ lệ: trang phải được tìm thấy, rồi phải được làm theo.
+Multiply two tables	Nhân hai bảng
+Multiply x by	Nhân x với
+My program	Chương trình của tôi
+My screen stays black	Màn hình của tôi cứ đen thui
+NameError: unknown name. TypeError: kinds that do not fit. IndexError: no such position.	NameError: tên không biết. TypeError: các loại không đi được với nhau. IndexError: không có vị trí đó.
+Nearest page: {}, fit {}	Trang gần nhất: {}, độ hợp {}
+Nearly all texts get the same answer	Gần như mọi văn bản đều có cùng một câu trả lời
+Neither of them	Không cách nào cả
+Neurons × the share that stays.	Số nơ-ron × tỷ lệ được giữ lại.
+New chance	Xác suất mới
+New here	Người mới đến
+New weight = weight − step size × slope.	Trọng số mới = trọng số − độ lớn bước × độ dốc.
+News travels one bond in each round.	Tin tức đi qua một liên kết ở mỗi vòng.
+Next exercise	Bài tập tiếp theo
+No name holds a value yet.	Chưa có tên nào giữ giá trị.
+No piece holds the whole answer	Không đoạn nào chứa trọn câu trả lời
+No row is left, so there is no mean	Không còn hàng nào nên không có trung bình
+No word has to be the same. The question about a black screen finds the page about the display.	Không cần từ nào trùng nhau. Câu hỏi về màn hình đen tìm ra trang nói về bộ phận hiển thị.
+No, it never sees that page	Không, nó không bao giờ thấy trang đó
+No, nothing came back	Không, chẳng có gì được trả về
+No, the next round goes on from there.	Không, vòng sau sẽ tiếp tục từ đó.
+No, the simple guess is better	Không, cách đoán đơn giản tốt hơn
+No, the word is missing	Không, vì thiếu từ đó
+Nobody has to watch it for that.	Không ai phải xem phim để làm việc đó.
+Nobody noted the data or the settings. There were {} versions of the data and {} settings. How many runs could it have been?	Không ai ghi lại dữ liệu hay thiết lập. Đã có {} phiên bản dữ liệu và {} bộ thiết lập. Đó có thể là bao nhiêu lần chạy khác nhau?
+Nobody types these numbers in. Training moves them until the known stars fit. Then the empty cells can be filled too.	Không ai gõ các con số này vào. Việc huấn luyện dịch chuyển chúng cho đến khi khớp với các sao đã biết. Khi đó các ô trống cũng điền được.
+Nobody wants that. The saved file can use 16 bits.	Không ai muốn thế. Tệp lưu lại có thể dùng 16 bit.
+Noise becomes a picture along a path. At every stop the network looks, and says which way to go.	Nhiễu biến thành ảnh theo một con đường. Ở mỗi chặng dừng, mạng nhìn và cho biết phải đi hướng nào.
+Not at all, it must wait	Không được, nó phải chờ
+Not at all, use one card	Không cắt, dùng một card
+Not too far at once	Đừng đi quá xa trong một lần
+Not yet.	Chưa đúng.
+Note four things for each run: the data, the settings, the version of the code, and the result.	Hãy ghi bốn điều cho mỗi lần chạy: dữ liệu, thiết lập, phiên bản mã và kết quả.
+Notes for each page	Ghi chú cho mỗi trang
+Nothing can be divided by zero. Check the value under the line first.	Không gì chia được cho 0. Hãy kiểm tra số chia trước.
+Nothing changed	Chưa thay đổi gì
+Nothing has been read yet	Chưa đọc gì cả
+Nothing in the loop asks about 10.	Trong vòng lặp không có gì hỏi về 10.
+Nothing ran, so there are no steps.	Chưa có gì chạy nên không có bước nào.
+Nothing, points are points	Không có gì, điểm là điểm
+Now any model for tables can learn from it. The first week has no past to look at, so its rows are left out.	Giờ thì mô hình nào làm việc với bảng cũng học được từ đó. Tuần đầu không có quá khứ để nhìn lại nên các hàng của nó bị bỏ đi.
+Now clean up. First join what repeats, then take out the blanks. What is left is the word.	Giờ thì dọn lại. Trước hết gộp những gì lặp lại, rồi bỏ các ký hiệu trống. Phần còn lại là từ.
+Now divide by four and take one step. It is the same step as with all 64 at once. It only took more passes.	Giờ hãy chia cho bốn và đi một bước. Đó đúng là bước như khi dùng cả 64 cùng lúc. Chỉ là tốn nhiều lượt hơn.
+Now give every dot a place. Dots that meet on walks are pulled together, the others are pushed apart. Groups appear by themselves.	Giờ hãy cho mỗi chấm một chỗ. Những chấm gặp nhau khi đi dạo được kéo lại gần, những chấm khác bị đẩy ra xa. Các nhóm tự hiện ra.
+Now measure the distance to a known voice. Closer than the limit means: the same person.	Giờ hãy đo khoảng cách đến một giọng đã biết. Gần hơn giới hạn nghĩa là: cùng một người.
+Now put it together. This function gets the weight of an animal and answers cat or dog, with one if.	Giờ hãy ghép tất cả lại. Hàm này nhận cân nặng của một con vật và trả lời là mèo hay chó, chỉ với một if.
+Nowhere, it is only chance	Không ở đâu cả, nó chỉ là ngẫu nhiên
+Numbers and texts	Số và văn bản
+Numbers behind AI	Những con số đằng sau AI
+Numbers over time	Những con số theo thời gian
+Numbers that came as text	Số ở dạng văn bản
+Of the alarms, how many were real: real alarms ÷ all alarms.	Trong các báo động, bao nhiêu là thật: báo động thật ÷ tổng số báo động.
+Of the real cases, how many were found: found ÷ real cases.	Trong các trường hợp thật, bao nhiêu được tìm ra: số tìm ra ÷ số trường hợp thật.
+Off by about {} stars. Unseen films: {} and {}	Sai khoảng {} sao. Phim chưa xem: {} và {}
+Off by {} with one look a step, by {} with two	Sai {} khi nhìn một lần mỗi bước, sai {} khi nhìn hai lần
+Old chance × (1 + the limit).	Xác suất cũ × (1 + giới hạn).
+Old values, gone	Giá trị cũ, đã mất
+On Monday a run reaches 91%. On Friday you want it again. But which of the many runs was it?	Thứ Hai một lần chạy đạt 91%. Đến thứ Sáu bạn muốn có lại nó. Nhưng trong bao nhiêu lần chạy, đó là lần nào?
+On a bent road, big steps miss the goal. On a straight road, even one long step arrives.	Trên đường cong, bước lớn sẽ trượt đích. Trên đường thẳng, chỉ một bước dài cũng đến nơi.
+On new days the model is off by {} on average. "Same as last week" is off by {}. Is the model worth its work?	Trên những ngày mới, mô hình sai trung bình {}. “Giống tuần trước” sai {}. Mô hình có đáng công không?
+On rows kept apart in training	Trên các hàng để riêng khi huấn luyện
+Once, when the code is clean	Một lần, khi mã đã sạch
+One = stores a value. Two == ask whether two values are the same.	Một dấu = để lưu giá trị. Hai dấu == để hỏi hai giá trị có giống nhau không.
+One card is enough	Một card là đủ
+One change at a time	Mỗi lần chỉ đổi một thứ
+One common way: the model looks at slice after slice and guesses a letter for each. A long sound gives the same letter many times.	Một cách phổ biến: mô hình nhìn từng lát và đoán một chữ cái cho mỗi lát. Một âm dài cho cùng một chữ cái nhiều lần.
+One file is damaged	Một tệp bị hỏng
+One line, {} numbers changed. The shape stays (2, 3).	Một dòng, {} con số thay đổi. Hình dạng vẫn là (2, 3).
+One lucky try can mislead. If the model turns everything over for it, its older skills are gone.	Một lần thử may mắn có thể đánh lừa. Nếu mô hình vì nó mà đảo lộn mọi thứ, những kỹ năng cũ sẽ mất.
+One machine needs {} seconds for a step. Now {} machines share the work, and talking takes {} seconds. How long is a step?	Một máy cần {} giây cho một bước. Giờ {} máy chia nhau công việc, và trao đổi mất {} giây. Một bước dài bao lâu?
+One of the values is None, which is nothing. Often a function is missing its return.	Một trong các giá trị là None, tức là không có gì. Thường là do một hàm thiếu return.
+One of them may be good.	Một trong hai có thể là ý hay.
+One point may be luck.	Một điểm có thể là may mắn.
+One result feeds the next	Kết quả này nối sang bước sau
+One round of grouping	Một vòng chia nhóm
+One run may just be lucky. Train with several seeds, and tell the mean and the spread.	Một lần chạy có thể chỉ là may mắn. Hãy huấn luyện với nhiều seed, rồi báo cáo trung bình và độ phân tán.
+One run says nothing about the spread	Một lần chạy không cho biết gì về độ phân tán
+One score for every page. A word that every page has should not help any of them.	Mỗi trang một điểm. Một từ mà trang nào cũng có thì không nên giúp trang nào cả.
+One step at a time	Từng bước một
+One step of a tokenizer	Một bước của bộ tách token
+One that can chat gives real answers. The small demo model works for the steps, but it cannot really talk.	Mô hình biết trò chuyện sẽ cho câu trả lời thật sự. Mô hình demo nhỏ đủ để làm theo các bước, nhưng nó không thật sự nói chuyện được.
+One way is by layers. Each card holds a few floors and hands its numbers to the next. That needs little talking.	Một cách là cắt theo lớp. Mỗi card giữ vài tầng và chuyển các con số cho card kế tiếp. Cách này cần ít trao đổi.
+Only at the end is the code opened, once, and the big picture appears. Each step had 48 times fewer numbers to clean.	Chỉ đến cuối mã mới được mở ra, một lần duy nhất, và bức ảnh lớn hiện lên. Mỗi bước phải làm sạch ít số hơn 48 lần.
+Only if it is a number	Chỉ khi đó là một con số
+Only if one example fits at a time.	Chỉ khi mỗi lần chỉ chứa vừa một ví dụ.
+Only if you ignore the places.	Chỉ khi bạn bỏ qua các vị trí.
+Only if you train the model again	Chỉ khi huấn luyện lại mô hình
+Open a lesson's program	Mở một chương trình của bài học
+Open an exercise	Mở một bài tập
+Open any text model you have. If you have none, choose the small demo model on the Models page. It comes with the app. It is a toy: every part works, but what it writes makes no sense.	Mở bất kỳ mô hình văn bản nào bạn có. Nếu chưa có, hãy chọn mô hình demo nhỏ ở trang Mô hình. Nó có sẵn trong ứng dụng. Đó là một món đồ chơi: mọi bộ phận đều hoạt động, nhưng những gì nó viết không có nghĩa.
+Or the page was found, but the answer says something else. Then the answer is not faithful to the page.	Hoặc trang đã được tìm thấy, nhưng câu trả lời lại nói khác. Khi đó câu trả lời không trung thành với trang.
+Our ears hear small steps between low tones, but not between high ones. So there are many narrow bands below and few wide ones above.	Tai chúng ta nghe được khác biệt nhỏ giữa các âm trầm, nhưng không nghe được giữa các âm cao. Vì vậy phía dưới có nhiều dải hẹp, phía trên có ít dải rộng.
+Output = input + what the layer adds.	Đầu ra = đầu vào + phần mà lớp thêm vào.
+Overlap ÷ the area both cover together.	Phần chồng lên nhau ÷ diện tích mà cả hai cùng phủ.
+Pages brought	Số trang mang về
+Pages kept	Số trang giữ lại
+Pages read	Số trang đã đọc
+Pages × thousandths of a second for each, divided by 1,000.	Số trang × số phần nghìn giây cho mỗi trang, chia cho 1.000.
+Paint small, then enlarge	Vẽ nhỏ, rồi phóng to
+Pay the bill	Thanh toán hóa đơn
+People whose film was in the first five ÷ all people.	Số người có bộ phim trong năm vị trí đầu ÷ tổng số người.
+People × the share that gets the new version.	Số người × tỷ lệ nhận phiên bản mới.
+People × tokens ÷ one million × price.	Số người × số token ÷ một triệu × giá.
+Perhaps, but a wanted change does the same.	Có thể, nhưng một thay đổi cố ý cũng gây ra như vậy.
+Pick on the map first, then look	Chọn trên bản đồ trước, rồi mới xem
+Pick the test days at random, and the model has already seen the days after them. In real life nobody has.	Nếu chọn ngày thử nghiệm ngẫu nhiên, mô hình đã thấy cả những ngày sau đó rồi. Ngoài đời thì chưa ai thấy.
+Picked for a closer look	Được chọn để xem kỹ
+Pictures that move	Những bức ảnh chuyển động
+Piece {} holds the whole answer	Đoạn {} chứa trọn câu trả lời
+Pieces of any size can overlap.	Đoạn dài bao nhiêu cũng chồng lên nhau được.
+Places in the two lists: page A {} and {}, page B {} and {}, page C {} and {}. Which page wins after joining?	Vị trí trong hai danh sách: trang A {} và {}, trang B {} và {}, trang C {} và {}. Trang nào thắng sau khi ghép?
+Position	Vị trí
+Position {} holds {}	Vị trí {} chứa {}
+Positions start at 0, and [-1] is the last value.	Vị trí bắt đầu từ 0, và [-1] là giá trị cuối cùng.
+Precision and recall	Độ chuẩn xác và độ phủ
+Predict a number instead of a name, and be better than the simplest rule.	Dự đoán một con số thay vì một cái tên, và làm tốt hơn quy tắc đơn giản nhất.
+Predict the next word	Dự đoán từ tiếp theo
+Predict tomorrow's sales	Dự đoán doanh số ngày mai
+Press Run. What the program prints comes here.	Nhấn Chạy. Những gì chương trình in ra sẽ hiện ở đây.
+Price	Giá
+Prices	Giá cả
+Print five lines. The first has one #, the second two, and so on.	In năm dòng. Dòng đầu có một dấu #, dòng thứ hai có hai, và cứ thế.
+Print the numbers from 1 to 15. For multiples of 3 print fizz instead, for multiples of 5 buzz, and for both fizzbuzz.	In các số từ 1 đến 15. Với bội của 3, in fizz thay cho số, với bội của 5 in buzz, và với bội của cả hai in fizzbuzz.
+Print the word Hello, and on the next line the number 42.	In từ Hello, và ở dòng tiếp theo in số 42.
+Printed so far	Đã in đến lúc này
+Programs from the lessons	Chương trình từ các bài học
+Put both together: one score for every page, and the best one wins.	Ghép cả hai lại: mỗi trang một điểm, và trang cao điểm nhất thắng.
+Put in a warm Saturday with an offer, then a cold Tuesday without one. Does the answer change the way you expect?	Nhập một thứ Bảy ấm áp có khuyến mãi, rồi một thứ Ba lạnh không có. Câu trả lời có thay đổi như bạn nghĩ không?
+Put the known numbers in order and take the middle one.	Xếp các số đã biết theo thứ tự và lấy số ở giữa.
+Put what was said above what was written. A word can be swapped, missing, or added.	Đặt những gì đã nói lên trên những gì đã viết. Một từ có thể bị thay, bị thiếu, hoặc bị thêm.
+Python cannot read this line. Look for a missing bracket, quote or colon here or in the line above.	Python không đọc được dòng này. Hãy tìm xem ở đây hoặc ở dòng trên có thiếu dấu ngoặc, dấu nháy hay dấu hai chấm không.
+Python does not know this name. Check the spelling, or give it a value before this line. A text needs quotes.	Python không biết tên này. Hãy kiểm tra chính tả, hoặc cho nó một giá trị trước dòng này. Văn bản cần có dấu nháy.
+Python from zero	Python từ con số không
+Python has this, but the Code lab does not. Everything in the lessons works without it.	Python có cái này, nhưng Phòng lập trình thì không. Mọi thứ trong bài học đều làm được mà không cần nó.
+Python is a language for telling a computer what to do. The word print means: show this on the screen.	Python là ngôn ngữ để bảo máy tính phải làm gì. Từ print có nghĩa là: hãy hiện cái này lên màn hình.
+Python keeps numbers and texts apart. Between two numbers, + adds.	Python phân biệt số và văn bản. Giữa hai số, + là phép cộng.
+Python loop	Vòng lặp Python
+Python reports an error	Python báo lỗi
+Raise the limit a little	Nâng giới hạn lên một chút
+Rank × (inputs + outputs).	Hạng × (đầu vào + đầu ra).
+Rare words count more	Từ hiếm quan trọng hơn
+ReLU: below zero becomes zero, above zero stays.	ReLU: dưới 0 thì thành 0, trên 0 thì giữ nguyên.
+Read mails	Đọc thư
+Read the Code lab	Đọc Phòng lập trình
+Read the last line first: it says what is wrong. Then look for the line number: it says where.	Hãy đọc dòng cuối trước: nó cho biết cái gì sai. Rồi tìm số dòng: nó cho biết sai ở đâu.
+Read the last line of the error and the line number. Each run shows the next mistake.	Hãy đọc dòng cuối của thông báo lỗi và số dòng. Mỗi lần chạy cho thấy lỗi tiếp theo.
+Read the red text	Đọc dòng chữ đỏ
+Read the summary again	Đọc lại bản tóm tắt
+Remember it with more thinking	Suy nghĩ thêm để nhớ ra
+Repair a broken program	Sửa một chương trình hỏng
+Repair a program	Sửa một chương trình
+Repair the display	Sửa màn hình
+Reset the password	Đặt lại mật khẩu
+Reward now + how much the future counts × the best value from there.	Phần thưởng bây giờ + sức nặng của tương lai × giá trị tốt nhất từ đó.
+Reward − what was expected. Below zero means: do it less.	Phần thưởng − mức mong đợi. Dưới 0 nghĩa là: làm ít đi.
+Rewards for thinking	Thưởng cho việc suy nghĩ
+Rhythm in days	Nhịp theo ngày
+Rhythm of {} days: the rest is {} cups a day	Nhịp {} ngày: phần dư là {} cốc mỗi ngày
+Right answers ÷ all answers × 100.	Số câu trả lời đúng ÷ tổng số câu trả lời × 100.
+Right. 25 is equal to 25, not bigger.	Đúng. 25 bằng 25, không lớn hơn.
+Right. Nobody knows it today.	Đúng. Hôm nay chưa ai biết con số đó.
+Right. The job does not need it, and it cannot be undone.	Đúng. Công việc không cần quyền đó, và việc này không thể hoàn tác.
+Right. The two words are used in the same way.	Đúng. Hai từ được dùng theo cùng một cách.
+Right. Then the first search must bring more, or search better.	Đúng. Khi đó lần tìm đầu phải mang về nhiều hơn, hoặc tìm giỏi hơn.
+Right. x only grows, so it always stays above 0.	Đúng. x chỉ tăng lên, nên nó luôn lớn hơn 0.
+Room − everything already in it.	Tổng chỗ − mọi thứ đã nằm trong đó.
+Round brackets call a function, and this is not one. For a place in a list use square brackets. Perhaps you used the name of a function for a value.	Ngoặc tròn dùng để gọi hàm, mà đây không phải là hàm. Để lấy một vị trí trong danh sách, hãy dùng ngoặc vuông. Cũng có thể bạn đã dùng tên của một hàm cho một giá trị.
+Rounds done	Số vòng đã chạy
+Rounds: {}. This atom knows of {} of the {} atoms	Vòng: {}. Nguyên tử này biết {} trên {} nguyên tử
+Row of the first times column of the second.	Hàng của bảng thứ nhất nhân với cột của bảng thứ hai.
+Rows of records	Từng hàng dữ liệu
+Rows × the share. 20% is 0.2.	Số hàng × tỷ lệ. 20% là 0,2.
+Rows ÷ batch size gives the steps of one round. Then × rounds.	Số hàng ÷ kích thước lô cho số bước của một vòng. Rồi × số vòng.
+Run both with several seeds	Chạy cả hai với nhiều seed
+Run the program	Chạy chương trình
+Running…	Đang chạy…
+Same group: {} apart. Different groups: {}	Cùng nhóm: cách nhau {}. Khác nhóm: {}
+Saturday	thứ Bảy
+Say hello	Nói xin chào
+Score a page	Chấm điểm một trang
+Search by meaning is weak with names and numbers. Part X-204 and part X-205 lie almost on the same place.	Tìm theo ý nghĩa kém với tên riêng và con số. Linh kiện X-204 và X-205 nằm gần như cùng một chỗ.
+Second hit on place	Lần trúng thứ hai ở vị trí
+Second look back	Nhìn lại lần hai
+Second look: {} pages × {} seconds = {} seconds	Lần nhìn thứ hai: {} trang × {} giây = {} giây
+Second number	Số thứ hai
+Seconds × frames in each second.	Số giây × số khung mỗi giây.
+Seconds × measurements in each second.	Số giây × số lần đo mỗi giây.
+Seeds	Số seed
+Send a parcel back	Gửi trả một kiện hàng
+Send mails	Gửi thư
+Set a limit	Đặt một giới hạn
+Set a limit on its steps. And let it ask a person before anything that cannot be undone.	Hãy đặt giới hạn cho số bước. Và bắt nó hỏi người trước mọi việc không thể hoàn tác.
+Set both values. Click a card to switch between number and text.	Hãy đặt cả hai giá trị. Nhấp vào thẻ để chuyển giữa số và văn bản.
+Set the limit, then push the new chance up.	Hãy đặt giới hạn, rồi đẩy xác suất mới lên.
+Set the two numbers. The whole array follows.	Hãy đặt hai con số. Cả mảng sẽ thay đổi theo.
+Seven days hold each weekday once	Bảy ngày chứa mỗi thứ trong tuần đúng một lần
+Seven is enough to be sure	Bảy là đủ để chắc chắn
+Share right	Tỷ lệ đúng
+Shots	Cú sút
+Side ÷ patch, times itself.	Cạnh ÷ patch, rồi nhân với chính nó.
+Side − filter + 1: the filter must fit inside.	Cạnh − bộ lọc + 1: bộ lọc phải nằm vừa bên trong.
+Size does not bring it back.	Kích thước không đưa nó trở lại được.
+Sketch	Bản phác thảo
+Slices read	Số lát đã đọc
+Slips found	Sai sót tìm thấy
+Slope × size, then add the start.	Độ dốc × độ lớn, rồi cộng điểm bắt đầu.
+Small models from nothing	Mô hình nhỏ từ con số không
+Small slips add up. If each step is right 95 times in 100, twenty steps all go right only 36 times in 100.	Sai sót nhỏ cộng dồn lại. Nếu mỗi bước đúng 95 lần trong 100, thì hai mươi bước chỉ cùng đúng 36 lần trong 100.
+So a second network guesses how many points will come. It is called the critic. What counts is points minus guess.	Vì vậy một mạng thứ hai đoán xem sẽ được bao nhiêu điểm. Nó được gọi là bộ phê bình. Điều đáng tính là điểm trừ đi số đã đoán.
+So all frames are painted together. Each spot also looks at the same spot in the frames before and after.	Vì vậy mọi khung được vẽ cùng lúc. Mỗi điểm còn nhìn vào đúng điểm đó ở các khung trước và sau.
+So change one thing, measure, and put it back. Now each idea has its own number. One of them even did harm.	Vậy hãy đổi một thứ, đo, rồi trả lại như cũ. Giờ mỗi ý tưởng có con số riêng. Một trong số đó thậm chí còn gây hại.
+So check after each step. A slip found at once costs one step. A slip found at the end can cost the whole job.	Vậy hãy kiểm tra sau mỗi bước. Sai sót thấy ngay chỉ tốn một bước. Sai sót thấy lúc cuối có thể làm hỏng cả công việc.
+So compare the new chance with the old one. Once it has grown by a fifth, pushing further brings nothing more.	Vậy hãy so xác suất mới với xác suất cũ. Khi nó đã tăng một phần năm, đẩy thêm cũng không được gì.
+So give a sketch too, or a map of near and far. A helper network reads it and guides every step.	Vậy hãy đưa thêm một bản phác thảo, hoặc một bản đồ xa gần. Một mạng phụ đọc nó và dẫn dắt từng bước.
+So it reads only the pages that were brought, and puts the best on top. Only those few go to the language model.	Vì vậy nó chỉ đọc những trang đã mang về, và xếp trang tốt nhất lên đầu. Chỉ vài trang đó được đưa cho mô hình ngôn ngữ.
+So learn what is normal. Then measure how far each new value is from what was expected.	Vậy hãy học xem thế nào là bình thường. Rồi đo xem mỗi giá trị mới cách mức mong đợi bao xa.
+So make a cut in time. Learn from all days before it, test on the days after it. Then move the cut and do it again.	Vậy hãy cắt ngang dòng thời gian. Học từ mọi ngày trước vết cắt, thử trên những ngày sau. Rồi dời vết cắt và làm lại.
+So measure both by themselves. A bad search and a careless answer need different cures.	Vậy hãy đo riêng từng thứ. Tìm kiếm kém và trả lời cẩu thả cần những cách chữa khác nhau.
+So reward what you really want: a clean floor at the end. And always watch what the model does for its points.	Vậy hãy thưởng cho điều bạn thật sự muốn: sàn nhà sạch vào lúc cuối. Và luôn để ý xem mô hình làm gì để có điểm.
+So run both and join the two lists. A page that stands high in both comes out on top.	Vậy hãy chạy cả hai rồi ghép hai danh sách. Trang đứng cao ở cả hai sẽ lên đầu.
+So take walks. From each dot, follow the lines by chance and note which dots you meet.	Vậy hãy đi dạo. Từ mỗi chấm, đi theo các đường một cách ngẫu nhiên và ghi lại bạn gặp những chấm nào.
+So that a thing stays the same thing	Để một vật vẫn luôn là chính nó
+So the noise is taken away somewhere smaller: in the short code of an autoencoder.	Vì vậy nhiễu được loại bỏ ở một nơi nhỏ hơn: trong mã ngắn của một bộ tự mã hóa.
+So the pieces overlap a little. What is cut in one piece is whole in the next one.	Vì vậy các đoạn chồng lên nhau một chút. Phần bị cắt ở đoạn này sẽ nguyên vẹn ở đoạn sau.
+So use two small networks: one for people, one for things. Both give a place on the same map. The places of the things are stored.	Vậy hãy dùng hai mạng nhỏ: một cho người, một cho món hàng. Cả hai cho ra một chỗ trên cùng một bản đồ. Chỗ của các món hàng được lưu sẵn.
+So write yesterday and last week next to today. Each day becomes one row: the past is the question, today is the answer.	Vậy hãy viết hôm qua và tuần trước bên cạnh hôm nay. Mỗi ngày thành một hàng: quá khứ là câu hỏi, hôm nay là đáp án.
+So x = x + 1 makes x one bigger. The new value takes the place of the old one.	Vì vậy x = x + 1 làm x lớn thêm một. Giá trị mới thay chỗ giá trị cũ.
+Solution	Lời giải
+Something in them is different	Bên trong có gì đó khác nhau
+Something inside the loop must change. Here x doubles in every round, until it is no longer below 20.	Phải có gì đó thay đổi bên trong vòng lặp. Ở đây x tăng gấp đôi mỗi vòng, cho đến khi nó không còn nhỏ hơn 20.
+Something is not right	Có gì đó không ổn
+Sound in slices	Cắt âm thanh thành lát
+Speech and sound	Giọng nói và âm thanh
+Speech changes all the time. So the sound is cut into short slices, often 25 thousandths of a second long, that overlap.	Tiếng nói thay đổi liên tục. Vì vậy âm thanh được cắt thành những lát ngắn chồng lên nhau, thường dài 25 phần nghìn giây.
+Speed is the number of frames in a second.	Tốc độ là số khung trong một giây.
+Spell the name as it was given	Viết tên đúng như lúc đã đặt
+Split into training and test	Chia thành phần huấn luyện và phần thử nghiệm
+Square both, add, take the root.	Bình phương cả hai, cộng lại, lấy căn bậc hai.
+Square brackets need a list, a text or a dict in front of them.	Trước ngoặc vuông phải là một danh sách, một văn bản hoặc một từ điển.
+Square each miss, then take the mean.	Bình phương từng sai số, rồi lấy trung bình.
+Start again	Làm lại từ đầu
+Start with 0. zip(a, b) gives the pairs.	Bắt đầu từ 0. zip(a, b) cho từng cặp.
+Start with an empty list. len(w) counts the letters, append adds a word.	Bắt đầu với một danh sách rỗng. len(w) đếm số chữ cái, append thêm một từ.
+Start with the first value. Whenever a value is bigger, store it and its position.	Bắt đầu với giá trị đầu tiên. Mỗi khi gặp giá trị lớn hơn, lưu nó và vị trí của nó.
+Start with what you do have: what most people like, what the person tells you, and what each film is about.	Hãy bắt đầu từ những gì bạn có: điều phần lớn mọi người thích, điều người đó cho bạn biết, và nội dung của từng phim.
+Step by step	Từng bước
+Step to the next	Khoảng cách đến lát sau
+Steps in a walk	Số bước mỗi chuyến
+Steps × looks for each step × time for one look.	Số bước × số lần nhìn mỗi bước × thời gian một lần nhìn.
+Stop in time	Dừng lại đúng lúc
+Stop when x reaches	Dừng khi x đạt tới
+Store in mean a dict with the average temperature of every city.	Lưu vào mean một từ điển chứa nhiệt độ trung bình của mỗi thành phố.
+Store it under the name	Lưu vào tên
+Store the sum 1 + 2 + 3 and so on up to 100 in total. Let a loop do it.	Lưu tổng 1 + 2 + 3 và cứ thế đến 100 vào total. Hãy để vòng lặp làm việc đó.
+Storing them is easy. Finding the right words in them is not.	Lưu thì dễ. Tìm đúng chữ cần thiết trong đó mới khó.
+Strange sounds	Tiếng động lạ
+Strangers are taken for the owner	Người lạ bị coi là chủ nhân
+Sunday	Chủ nhật
+Swap two values	Đổi chỗ hai giá trị
+Switch number and text	Đổi giữa số và văn bản
+Switch on one idea at a time. Then find the best mix.	Hãy bật từng ý tưởng một. Sau đó tìm cách kết hợp tốt nhất.
+Switch the notes on and off. How much is left to guess?	Hãy bật và tắt các ghi chép. Còn phải đoán bao nhiêu?
+Take a text apart	Tách một văn bản
+Take the mean of seven days, and move on day by day. The rhythm of the week disappears. What stays is the trend.	Lấy trung bình bảy ngày, rồi dịch dần từng ngày. Nhịp của tuần biến mất. Thứ còn lại là xu hướng.
+Take the trend away and average all Mondays, all Tuesdays and so on. That is the season. What is left over is the rest.	Bỏ xu hướng ra rồi lấy trung bình mọi thứ Hai, mọi thứ Ba, và cứ thế. Đó là mùa vụ. Những gì còn thừa là phần dư.
+Take tokens from the likeliest down until their chances reach the limit.	Lấy các token từ dễ xảy ra nhất trở xuống cho đến khi tổng xác suất đạt giới hạn.
+Talking	Trao đổi
+Talking takes time. With twice as many machines the work halves, but the talking does not. So the gain gets smaller and smaller.	Trao đổi tốn thời gian. Số máy gấp đôi thì công việc giảm một nửa, nhưng việc trao đổi thì không. Vì vậy phần lợi ngày càng nhỏ.
+Taste as two short lists	Sở thích là hai danh sách ngắn
+Teach a line by itself	Để đường thẳng tự học
+Test each change on its own	Thử riêng từng thay đổi
+Test it as time runs	Thử nghiệm theo dòng thời gian
+Text stands in quotes and is shown as it is. Numbers stand without quotes, and the computer can calculate with them.	Văn bản nằm trong dấu nháy và được hiện nguyên như thế. Số thì không có dấu nháy, và máy tính có thể tính toán với chúng.
+That follows the words harder, and words are vague about places.	Khi đó ảnh theo sát lời hơn, nhưng lời nói về vị trí thì mơ hồ.
+That happens when the limit is too tight.	Điều đó xảy ra khi giới hạn quá chặt.
+That is a lot of work. Five seconds with 24 frames each are 120 pictures.	Đó là rất nhiều việc. Năm giây, mỗi giây 24 khung, là 120 bức ảnh.
+That is a position. A list is made for it.	Đó là một vị trí. Danh sách sinh ra để làm việc này.
+That is a problem for a search by exact words.	Đó là vấn đề của cách tìm theo đúng từng từ.
+That is part of its job, and easy to undo.	Đó là một phần công việc của nó, và dễ hoàn tác.
+That is picking luck, not a better model.	Đó là chọn sự may mắn, không phải mô hình tốt hơn.
+That is the share of words that were right.	Đó là tỷ lệ các từ đúng.
+That is what append does with a list.	Đó là việc append làm với danh sách.
+That it should think longer	Rằng nó nên suy nghĩ lâu hơn
+That needs numbers: 5 + 5, without quotes.	Muốn vậy phải là số: 5 + 5, không có dấu nháy.
+That only makes the score look good.	Cách đó chỉ làm điểm số trông đẹp.
+That was the last one. Every exercise is solved.	Đó là bài cuối cùng. Mọi bài tập đều đã giải xong.
+That would be a batch of 64.	Như vậy là lô 64.
+That would be replace(" ", "").	Đó là replace(" ", "").
+That would be the slow way.	Đó là cách làm chậm.
+The Code lab has the modules math, random and statistics. For numpy and others, take your program to a Python on your computer.	Phòng lập trình có các mô-đun math, random và statistics. Muốn dùng numpy và những mô-đun khác, hãy mang chương trình sang Python trên máy của bạn.
+The alarm rings all day, and mostly for nothing. What do you do?	Chuông báo reo cả ngày, phần lớn chẳng vì gì. Bạn làm gì?
+The answer drowns in other text	Câu trả lời chìm trong phần chữ khác
+The answer is {}.	Câu trả lời là {}.
+The batch has become too easy	Lô đã trở nên quá dễ
+The batch you want ÷ the examples that fit.	Lô bạn muốn ÷ số ví dụ chứa vừa.
+The big network looks at everything	Mạng lớn xem mọi thứ
+The blank keeps the two groups of o apart.	Ký hiệu trống tách hai nhóm o ra.
+The calendar is known in advance.	Lịch thì đã biết từ trước.
+The careful model needs {} thousandths of a second for a page. How many seconds does it need for {} pages?	Mô hình cẩn thận cần {} phần nghìn giây cho một trang. Nó cần bao nhiêu giây cho {} trang?
+The centre is the middle: add the numbers and divide by how many there are.	Tâm là điểm giữa: cộng các số lại rồi chia cho số lượng.
+The colon after the question was missing	Thiếu dấu hai chấm sau câu hỏi
+The computer reads the lines from top to bottom, one at a time. Each print starts a new line on the screen.	Máy tính đọc các dòng từ trên xuống dưới, mỗi lần một dòng. Mỗi print bắt đầu một dòng mới trên màn hình.
+The critic expected 8 and the move brought 5. What happens?	Bộ phê bình mong đợi 8 và động tác mang về 5. Điều gì xảy ra?
+The data is the same	Dữ liệu giống nhau
+The days after the ones it learned from	Những ngày sau các ngày nó đã học
+The days that are easiest to guess	Những ngày dễ đoán nhất
+The detail is not in there.	Chi tiết đó không có ở trong.
+The dict has no such key. Ask with "in" first, or use get().	Từ điển không có khóa đó. Hãy hỏi bằng "in" trước, hoặc dùng get().
+The difference is what counts.	Điều đáng tính là phần chênh lệch.
+The direction hardly changes on the way	Vì hướng đi hầu như không đổi dọc đường
+The drawing does not matter.	Cách vẽ không quan trọng.
+The error is about a name, not about a number.	Lỗi này nói về một cái tên, không phải về một con số.
+The examples are the same.	Các ví dụ vẫn như cũ.
+The file is still called data.csv, but someone has corrected a price. Same name, other data.	Tệp vẫn tên là data.csv, nhưng có người đã sửa một giá tiền. Tên thì như cũ, dữ liệu thì khác.
+The file must be large	Vì tệp phải lớn
+The film has as many frames as before.	Phim vẫn có số khung như trước.
+The first search is fast but rough. It compares places on the map and brings back many pages at once.	Lần tìm đầu nhanh nhưng thô. Nó so sánh các chỗ trên bản đồ và mang về nhiều trang cùng lúc.
+The function calls itself without an end. It needs a case where it simply returns.	Hàm tự gọi chính nó mãi không dừng. Nó cần một trường hợp mà nó chỉ việc trả về.
+The function needs more values than it was given in the brackets.	Hàm cần nhiều giá trị hơn số đã đưa vào trong ngoặc.
+The function was given more values than it takes.	Hàm nhận được nhiều giá trị hơn mức nó cần.
+The guesses are sales without the last day, the truth is sales without the first day.	Phần đoán là sales bỏ ngày cuối, đáp án là sales bỏ ngày đầu.
+The guesses are: b, o, o, blank, o, k. Which word is it?	Các dự đoán là: b, o, o, trống, o, k. Đó là từ nào?
+The hidden film was in the first five for {} of {} people. Which share is that, from 0 to 1?	Bộ phim bị giấu nằm trong năm vị trí đầu với {} trên {} người. Đó là phần bao nhiêu, từ 0 đến 1?
+The inner brackets first. What comes back goes into the function again.	Ngoặc bên trong trước. Kết quả trả về lại đi vào hàm lần nữa.
+The inner sizes must be equal; the outer ones remain.	Hai kích thước bên trong phải bằng nhau; hai kích thước bên ngoài còn lại.
+The inputs are no longer like the ones it learned from: that is drift.	Đầu vào không còn giống những gì nó đã học: đó là sự trôi dạt.
+The job can be done, and a trick opens no door	Làm được việc, và trò lừa không mở được cửa nào
+The job can be done, but {} of 3 doors are open to a trick	Làm được việc, nhưng {} trên 3 cánh cửa đang mở cho trò lừa
+The job is to sum up your mails. Which keys does the agent really need?	Công việc là tóm tắt thư của bạn. Tác tử thật sự cần những chìa khóa nào?
+The key {} is not there. Python stops.	Không có khóa {}. Python dừng lại.
+The kind of value does not matter. It was never handed back.	Loại giá trị không quan trọng. Nó chưa từng được trả về.
+The largest value	Giá trị lớn nhất
+The last line says: NameError: name 'prise' is not defined. What do you check first?	Dòng cuối ghi: NameError: name 'prise' is not defined. Bạn kiểm tra gì trước?
+The learned roads are not perfectly straight, but nearly. So a few steps can be enough.	Những con đường học được không thẳng hoàn toàn, nhưng gần như vậy. Vì thế vài bước có thể là đủ.
+The line above ends with a colon, so the next line must begin four spaces further in.	Dòng trên kết thúc bằng dấu hai chấm, nên dòng tiếp theo phải lùi vào thêm bốn dấu cách.
+The list has no such place. The first is 0 and the last is its length minus 1.	Danh sách không có vị trí đó. Vị trí đầu là 0, vị trí cuối là độ dài trừ 1.
+The list is [5, 8, 2]. Which value is at position 1?	Danh sách là [5, 8, 2]. Giá trị nào ở vị trí 1?
+The loop adds each number to the total, one after the other.	Vòng lặp cộng lần lượt từng số vào tổng.
+The loop ends after {} rounds. x is {}	Vòng lặp kết thúc sau {} vòng. x là {}
+The machine hums at night	Máy kêu ù ù ban đêm
+The map already knows both words.	Bản đồ đã biết cả hai từ rồi.
+The mean adds everything up, so one wild number pulls it. Add and divide.	Trung bình cộng tất cả lại, nên một số bất thường cũng kéo lệch nó. Cộng rồi chia.
+The melody and the timing	Giai điệu và nhịp điệu
+The missing word counts too.	Từ bị thiếu cũng phải tính.
+The model does not even know the length.	Mô hình còn không biết phim dài bao nhiêu.
+The model guessed {}, where - is the blank. Which word is it?	Mô hình đã đoán {}, trong đó - là ký hiệu trống. Đó là từ nào?
+The model has forgotten something	Mô hình đã quên điều gì đó
+The model is finished then	Khi đó mô hình đã hoàn thành
+The model writes a name and some values. Your program finds the function and runs it.	Mô hình viết một cái tên và vài giá trị. Chương trình của bạn tìm hàm đó và chạy nó.
+The molecule stays as it is.	Phân tử vẫn như cũ.
+The move becomes less likely	Động tác đó ít được chọn hơn
+The name after for is a variable. In every round it holds the next value of the list.	Tên đứng sau for là một biến. Ở mỗi vòng nó giữ giá trị tiếp theo của danh sách.
+The name of the weekday	Tên của thứ trong tuần
+The names are never read.	Tên không bao giờ được đọc.
+The network is not needed any more	Vì không cần mạng nữa
+The new picture has nothing left of yours. What do you change?	Bức ảnh mới không còn chút gì của ảnh bạn. Bạn đổi điều gì?
+The number 3	Số 3
+The number is written on the page, so it can be found.	Con số có ghi trên trang nên tìm được.
+The number of colours in it	Số màu trong ảnh
+The number of documents	Số lượng tài liệu
+The number of looks the network takes	Số lần mạng phải nhìn
+The number of names on the left does not fit the number of values on the right.	Số lượng tên bên trái không khớp với số lượng giá trị bên phải.
+The number of texts does not push kappa to 0.	Số lượng văn bản không đẩy kappa về 0.
+The number of words you write	Số từ bạn viết
+The numbers or lists grew too large for the Code lab. Most often a loop runs too long.	Các con số hoặc danh sách đã lớn quá mức với Phòng lập trình. Thường là do một vòng lặp chạy quá lâu.
+The one with the hit on place 1	Danh sách trúng ở vị trí 1
+The one with the hit on place 5	Danh sách trúng ở vị trí 5
+The operation is for the whole array, not for one place.	Phép tính dành cho cả mảng, không phải cho một chỗ.
+The opposite: a long slice tells tones apart better.	Ngược lại: lát dài phân biệt các âm tốt hơn.
+The other 6 rows are not in the sum, so they do not count.	6 hàng kia không có trong tổng nên không được tính.
+The other way cuts every table into strips. All cards work on each layer together. They wait less, but need very fast cables.	Cách kia cắt mỗi bảng thành dải. Mọi card cùng làm từng lớp. Chúng chờ ít hơn, nhưng cần cáp rất nhanh.
+The page with the answer ({}) is in place {}	Trang có câu trả lời ({}) đứng ở vị trí {}
+The page with the highest score is read first.	Trang có điểm cao nhất được đọc trước.
+The person who asks	Người đặt câu hỏi
+The places stay. Only the limit moves.	Các chỗ vẫn giữ nguyên. Chỉ giới hạn di chuyển.
+The program around the model	Chương trình bao quanh mô hình
+The program did not run anything. The error goes back to the model	Chương trình không chạy gì cả. Lỗi được gửi lại cho mô hình
+The program ran on, but only its first steps are shown here.	Chương trình còn chạy tiếp, nhưng ở đây chỉ hiện những bước đầu.
+The program stops with an error. Repair that first.	Chương trình dừng vì có lỗi. Hãy sửa lỗi đó trước.
+The question is fine. Its answer is simply False.	Câu hỏi không có gì sai. Chỉ là câu trả lời của nó là False.
+The question of the loop has two parts: x < goal and steps < 10.	Câu hỏi của vòng lặp có hai phần: x < goal và steps < 10.
+The quotes make it text. Python does not calculate inside a text.	Dấu nháy biến nó thành văn bản. Python không tính toán bên trong văn bản.
+The recipe is filled in, with sales as the column to predict. Press Start Training. A loss of 1 is no better than always saying the average, 0 is perfect.	Công thức đã điền sẵn, với sales là cột phải dự đoán. Nhấn Bắt đầu huấn luyện. Mất mát bằng 1 là không hơn gì luôn trả lời số trung bình, 0 là hoàn hảo.
+The result is what comes out. The seed goes in.	Kết quả là thứ đi ra. Seed là thứ đi vào.
+The result is written into the text. The model reads it and answers in a sentence.	Kết quả được viết vào văn bản. Mô hình đọc nó và trả lời bằng một câu.
+The right page is found for 95 of 100 questions, but only 60 answers are right. What do you work on?	Trang đúng được tìm thấy cho 95 trên 100 câu hỏi, nhưng chỉ 60 câu trả lời đúng. Bạn cải thiện cái gì?
+The right page is found for {}% of the questions. {}% of those answers follow the page. How many % are right in the end?	Trang đúng được tìm thấy cho {}% câu hỏi. {}% trong số các câu trả lời đó theo đúng trang. Cuối cùng bao nhiêu % là đúng?
+The right page was not among the fifty that were brought. Can the second look save it?	Trang đúng không nằm trong năm mươi trang đã mang về. Lần nhìn thứ hai có cứu được không?
+The rule behind the data is y = 2x + 1, but the program does not know it. Finish the loop: move w and b a small step against their slopes. After 500 rounds w must be close to 2 and b close to 1.	Quy tắc đằng sau dữ liệu là y = 2x + 1, nhưng chương trình không biết điều đó. Hãy hoàn thành vòng lặp: dịch w và b một bước nhỏ ngược với độ dốc của chúng. Sau 500 vòng, w phải gần 2 và b gần 1.
+The rule same as a week ago reaches about 0.45 here. If you are not below 0.2, change one thing and train again: more epochs, or another learning rate.	Quy tắc giống một tuần trước đạt khoảng 0,45 ở đây. Nếu bạn chưa xuống dưới 0,2, hãy đổi một thứ và huấn luyện lại: thêm epoch, hoặc tốc độ học khác.
+The rules of football	Luật bóng đá
+The sales of last week	Doanh số tuần trước
+The same answers as before	Câu trả lời như trước
+The same code: it is the same data	Cùng mã: đó là cùng dữ liệu
+The screen is for people. The program itself got nothing back.	Màn hình là để cho người xem. Bản thân chương trình không nhận lại được gì.
+The search	Việc tìm kiếm
+The search by meaning	Tìm theo ý nghĩa
+The search for exact words	Tìm theo đúng từ
+The second line stored a new value in x.	Dòng thứ hai đã lưu một giá trị mới vào x.
+The sketch holds the places, the words fill them in. The same lines become a summer day or a winter night.	Bản phác thảo giữ vị trí, lời nói lấp đầy vào đó. Cùng những nét ấy có thể thành ngày hè hoặc đêm đông.
+The slices are made much longer. What gets worse?	Các lát được làm dài hơn nhiều. Điều gì kém đi?
+The slope of x² is 2 × x.	Độ dốc của x² là 2 × x.
+The smaller error wins. A model must beat the simple guess.	Sai số nhỏ hơn thì thắng. Mô hình phải thắng cách đoán đơn giản.
+The sound gets louder	Âm thanh to hơn
+The spaces at the start of the lines do not fit together. Lines of one block begin at the same place.	Các dấu cách ở đầu dòng không khớp nhau. Các dòng của cùng một khối bắt đầu ở cùng một chỗ.
+The spelling of the name	Chính tả của cái tên
+The start would still be almost pure noise.	Điểm xuất phát vẫn gần như là nhiễu thuần túy.
+The straight road	Con đường thẳng
+The test was useless	Bài thử vô ích
+The text without spaces	Văn bản không có dấu cách
+The tones can no longer be told apart	Không còn phân biệt được các âm cao thấp
+The tool ran and gave back: {}	Công cụ đã chạy và trả về: {}
+The top counts most, because people look there first. So a hit on place 1 is worth 1, and on place 3 only half.	Phần đầu quan trọng nhất, vì mọi người nhìn vào đó trước. Vì vậy một lần trúng ở vị trí 1 đáng giá 1, còn ở vị trí 3 chỉ một nửa.
+The tries that were right are made more likely, the wrong ones less. After many rounds more tries come out right.	Những lần thử đúng được làm cho dễ xảy ra hơn, những lần sai thì khó hơn. Sau nhiều vòng, số lần thử đúng tăng lên.
+The true mean is about {}, give or take {}	Trung bình thật vào khoảng {}, cộng trừ {}
+The two kinds of value do not fit together here. type(x) shows which kind a value is.	Hai loại giá trị này không dùng chung ở đây được. type(x) cho biết một giá trị thuộc loại nào.
+The two o side by side are joined into one.	Hai chữ o đứng cạnh nhau được nhập thành một.
+The voices move closer together	Các giọng nói xích lại gần nhau
+The width is shared equally between the heads.	Chiều rộng được chia đều cho các head.
+The word "left" written three times	Viết từ “trái” ba lần
+The word the is on every page and says nothing. A word that stands on one page only says a lot.	Từ the có ở mọi trang và chẳng nói lên điều gì. Một từ chỉ có ở một trang thì nói lên rất nhiều.
+Then every real fault is missed.	Khi đó mọi hỏng hóc thật đều bị bỏ sót.
+Then it decides how long each sound lasts and how high the voice goes. This is the melody of speech.	Rồi nó quyết định mỗi âm kéo dài bao lâu và giọng lên cao đến đâu. Đó là giai điệu của lời nói.
+Then it finds a trick. It tips out its bin and picks up the same dirt again. Many points, but the room never stays clean.	Rồi nó tìm ra mánh. Nó đổ thùng rác ra và nhặt lại chính chỗ rác đó. Nhiều điểm, nhưng căn phòng chẳng bao giờ sạch.
+Then it would ring even more.	Khi đó chuông còn reo nhiều hơn.
+Then kappa would be high.	Nếu vậy kappa đã cao.
+Then nobody would ever find it.	Khi đó sẽ chẳng ai tìm thấy nó.
+Then play again and take the next small step. This method is called PPO, and it has trained many chat models.	Rồi chơi lại và bước thêm một bước nhỏ. Phương pháp này gọi là PPO, và nó đã huấn luyện nhiều mô hình trò chuyện.
+Then storing them would be useless.	Nếu vậy thì lưu lại cũng vô ích.
+Then take 16 four times, one after the other. Keep adding up the gradients, and do not move the weights yet.	Vậy hãy lấy 16 ví dụ bốn lần, lần lượt. Cứ cộng dồn các gradient, và chưa dịch chuyển trọng số.
+Then test it. A loop goes through animals whose answer you know, and counts the right guesses.	Rồi thử nghiệm nó. Một vòng lặp đi qua những con vật mà bạn đã biết đáp án, và đếm số lần đoán đúng.
+Then the cable is needed in every layer.	Khi đó lớp nào cũng cần đến cáp.
+Then the checksums would be equal.	Nếu vậy thì các tổng kiểm tra phải bằng nhau.
+Then the model knows days that come later.	Khi đó mô hình biết cả những ngày đến sau.
+Then the pieces cannot overlap	Khi đó các đoạn không chồng lên nhau được
+Then they talk. They take the mean of their gradients, and all make the same step. So the four copies stay equal.	Rồi chúng trao đổi với nhau. Chúng lấy trung bình các gradient, và tất cả đi cùng một bước. Nhờ vậy bốn bản sao luôn giống nhau.
+Then you know even less.	Khi đó bạn còn biết ít hơn.
+There are two ways to spend 16 bits. One keeps more digits. The other, called bf16, keeps the range, so huge and tiny numbers still fit.	Có hai cách dùng 16 bit. Một cách giữ nhiều chữ số hơn. Cách kia, gọi là bf16, giữ phạm vi, nên những số cực lớn và cực nhỏ vẫn vừa.
+There is a closing bracket without its opening one, or of another kind.	Có một dấu ngoặc đóng mà không có ngoặc mở, hoặc hai ngoặc khác loại.
+There is no position {}. Python stops.	Không có vị trí {}. Python dừng lại.
+There is no worse try to compare with.	Không có lần thử nào tệ hơn để so sánh.
+There were too few texts	Có quá ít văn bản
+These are the rows that were thrown away.	Đó là số hàng đã bị bỏ đi.
+These two know each other already	Hai người này đã quen nhau rồi
+They agree	Họ đồng ý
+They agree on 16 of 20. That sounds good. But both say yes most of the time, so they would often agree by pure chance.	Họ đồng ý với nhau ở 16 trên 20. Nghe có vẻ tốt. Nhưng cả hai phần lớn đều nói có, nên chỉ ngẫu nhiên thôi họ cũng hay trùng nhau.
+They are equally good	Hai cái tốt như nhau
+They are known, so they are fine.	Số đó đã biết nên dùng được.
+They are small, but that is not the reason.	Chúng nhỏ thật, nhưng đó không phải lý do.
+They are smaller than a picture	Vì chúng nhỏ hơn một bức ảnh
+They can, and very fast.	Chúng cộng được, và rất nhanh.
+They change with every visitor	Vì chúng thay đổi theo từng khách
+They copied from each other	Họ chép bài của nhau
+They cost the same.	Chúng tốn như nhau.
+They do not depend on who is asking	Vì chúng không phụ thuộc vào người hỏi
+They have similar names	Chúng có tên giống nhau
+They often meet on the same walks	Chúng hay gặp nhau trong cùng các chuyến đi dạo
+They were drawn side by side	Chúng được vẽ cạnh nhau
+Things	Món hàng
+This idea alone: {}	Riêng ý tưởng này: {}
+This is a recorded run of a coding agent. Press Replay. Find the loop you wrote: the model asks, a tool answers, the model goes on.	Đây là bản ghi một lần chạy của tác tử lập trình. Nhấn Phát lại. Hãy tìm vòng lặp mà bạn đã viết: mô hình yêu cầu, công cụ trả lời, mô hình làm tiếp.
+This is how a program counts words. A word it has seen goes up by one. A new word starts at 1.	Đây là cách một chương trình đếm từ. Từ đã gặp thì tăng thêm một. Từ mới thì bắt đầu từ 1.
+This is how every language model begins: which words are there, and how often?	Mọi mô hình ngôn ngữ đều bắt đầu như thế: có những từ nào, và bao nhiêu lần?
+This kind of value cannot be changed. Build a new one instead.	Loại giá trị này không thay đổi được. Hãy tạo một giá trị mới.
+This kind of value has no such command. Check the spelling, and which kind of value it is.	Loại giá trị này không có lệnh đó. Hãy kiểm tra chính tả, và xem giá trị thuộc loại nào.
+This line begins further in than the one above, for no reason. Take the spaces at its start away.	Dòng này lùi vào sâu hơn dòng trên mà không có lý do. Hãy xóa các dấu cách ở đầu dòng.
+This model needs 140 GB, and one card has 24 GB. No single card can hold it, so it must be cut.	Mô hình này cần 140 GB, mà một card có 24 GB. Không card nào chứa nổi một mình, nên phải cắt mô hình ra.
+This program has three mistakes. Run it, read the error, repair one, and run it again.	Chương trình này có ba lỗi. Hãy chạy nó, đọc lỗi, sửa một lỗi rồi chạy lại.
+This text is not a number, so it cannot become one.	Văn bản này không phải là số nên không thể biến thành số.
+Three loops: over the rows of a, the columns of b, and the numbers in between.	Ba vòng lặp: qua các hàng của a, các cột của b, và các số ở giữa.
+Thursday	thứ Năm
+Tiny steps would be rounded away	Vì các bước rất nhỏ sẽ bị làm tròn mất
+To delete photos for good	Xóa ảnh vĩnh viễn
+To filter, go through the rows with for, and keep those where the answer to if is yes.	Để lọc, hãy đi qua các hàng bằng for, và giữ những hàng mà câu trả lời của if là có.
+To get one list, for any size and any order	Để có một danh sách, với mọi kích thước và mọi thứ tự
+To hide which atoms are in it	Để giấu xem trong đó có những nguyên tử nào
+To it, all long numbers look much the same.	Với nó, mọi con số dài trông gần như nhau.
+To make a new album	Tạo album mới
+To make the molecule heavier	Để làm phân tử nặng hơn
+To play faster	Để phát nhanh hơn
+To search a long document, you first cut it into pieces. Then each piece can be found by itself.	Để tìm trong một tài liệu dài, trước hết bạn cắt nó thành từng đoạn. Nhờ vậy mỗi đoạn có thể được tìm thấy riêng.
+To see the photos	Xem ảnh
+Together: {}. Which idea was it?	Gộp lại: {}. Đó là nhờ ý tưởng nào?
+Tomorrow is like today: that costs nothing. A model is worth its work only if it misses by less. Write the program that measures it.	Ngày mai giống hôm nay: quy tắc này chẳng tốn gì. Mô hình chỉ đáng công nếu nó sai ít hơn. Hãy viết chương trình đo điều đó.
+Tomorrow's number of guests	Số khách của ngày mai
+Too big for one	Quá lớn cho một card
+Train on the table	Huấn luyện trên bảng
+Train the same model twice on the same data, and the scores differ. Chance picks the first weights and the order of the examples.	Huấn luyện cùng một mô hình hai lần trên cùng dữ liệu, điểm số vẫn khác nhau. Sự ngẫu nhiên chọn trọng số ban đầu và thứ tự các ví dụ.
+Training loss falls, validation loss rises: stop earlier, add data or keep it simpler.	Mất mát huấn luyện giảm, mất mát kiểm định tăng: hãy dừng sớm hơn, thêm dữ liệu hoặc giữ mô hình đơn giản hơn.
+Trend, season, rest	Xu hướng, mùa vụ, phần dư
+Tries	Lần thử
+Tries × the share for exploring.	Số lần thử × tỷ lệ dành cho khám phá.
+Truth − guess so far. The next tree learns this.	Đáp án − phần đoán đến lúc này. Cây tiếp theo học điều đó.
+Try every number from 2 to n − 1. As soon as one goes in, return False.	Thử mọi số từ 2 đến n − 1. Hễ n chia hết cho một số thì trả về False ngay.
+Try other limits and count again. When the computer looks for the best limit itself, that is machine learning.	Hãy thử các giới hạn khác và đếm lại. Khi máy tính tự tìm giới hạn tốt nhất, đó là học máy.
+Tuesday	thứ Ba
+Two atoms are {} bonds apart. After how many rounds has one heard of the other?	Hai nguyên tử cách nhau {} liên kết. Sau bao nhiêu vòng thì nguyên tử này nghe tin về nguyên tử kia?
+Two empty lists. abs(p − a) <= abs(p − b) decides. Then sum ÷ len for each.	Hai danh sách rỗng. abs(p − a) <= abs(p − b) quyết định. Rồi sum ÷ len cho mỗi nhóm.
+Two equal choices are 1 bit, four are 2, eight are 3.	Hai lựa chọn ngang nhau là 1 bit, bốn là 2, tám là 3.
+Two files have the same name, but different checksums. What do you know?	Hai tệp cùng tên nhưng khác tổng kiểm tra. Bạn biết được gì?
+Two numbers: they are added. {}	Hai số: chúng được cộng. {}
+Two people agree on 90 of 100 texts, but kappa is close to 0. How can that be?	Hai người đồng ý ở 90 trên 100 văn bản, nhưng kappa gần bằng 0. Sao lại thế được?
+Two people each say yes to {}% of the texts, without reading them. How often do they agree, from 0 to 1?	Hai người, mỗi người nói có với {}% văn bản mà không đọc. Họ trùng nhau với tỷ lệ bao nhiêu, từ 0 đến 1?
+Two people have {} friends in common. The first has {} more, the second {} more. How well do they fit, from 0 to 1?	Hai người có {} bạn chung. Người thứ nhất có thêm {} bạn, người thứ hai có thêm {}. Họ hợp nhau đến mức nào, từ 0 đến 1?
+Two people, one answer	Hai người, một câu trả lời
+Two print lines. The word needs quotes, the number does not.	Hai dòng print. Từ cần dấu nháy, số thì không.
+Two texts fit together. Only a text and a number do not.	Hai văn bản đi được với nhau. Chỉ văn bản với số là không.
+Two texts: they are joined. {}	Hai văn bản: chúng được nối. {}
+Two values have the positions 0 and 1	Hai giá trị có vị trí 0 và 1
+Two values stand side by side with nothing between them. Often a comma or a plus is missing.	Hai giá trị đứng cạnh nhau mà ở giữa không có gì. Thường là thiếu dấu phẩy hoặc dấu cộng.
+Two ways of searching	Hai cách tìm kiếm
+Type a sentence and press Go. You see every layer work until the next word is chosen.	Gõ một câu và nhấn Chạy. Bạn thấy mọi lớp làm việc cho đến khi từ tiếp theo được chọn.
+Under Logical layers you see the parts in their order: first words become numbers, then layer after layer passes its result on, and at the end the next word is chosen. Click a layer to see where it lies in the file.	Trong Lớp logic, bạn thấy các bộ phận theo thứ tự: đầu tiên từ biến thành số, rồi lớp này chuyển kết quả cho lớp kia, và cuối cùng từ tiếp theo được chọn. Nhấp vào một lớp để xem nó nằm ở đâu trong tệp.
+Until it is enough	Cho đến khi đủ
+Use more seeds, and change how much the runs differ.	Hãy dùng nhiều seed hơn, và đổi mức khác nhau giữa các lần chạy.
+Use more steps	Dùng nhiều bước hơn
+Value {}	Giá trị {}
+Value − expected, then divide by the usual spread.	Giá trị − mong đợi, rồi chia cho độ phân tán thường ngày.
+Votes for yes ÷ all votes.	Số phiếu có ÷ tổng số phiếu.
+Wait for the first token + tokens ÷ speed.	Thời gian chờ token đầu tiên + số token ÷ tốc độ.
+Walks from each dot	Số chuyến từ mỗi chấm
+Watch a real one	Xem một tác tử thật
+Waves in a second × seconds.	Số sóng mỗi giây × số giây.
+Wednesday	thứ Tư
+Weight of the crowd	Sức nặng của đám đông
+What brings two dots close together on the map?	Điều gì đưa hai chấm lại gần nhau trên bản đồ?
+What does "red green blue".split() give?	"red green blue".split() cho ra gì?
+What does print("2 + 3") show?	print("2 + 3") hiện ra gì?
+What does print("5" + "5") show?	print("5" + "5") hiện ra gì?
+What does the cake cost?	Cái bánh giá bao nhiêu?
+What does this player learn?	Cầu thủ này học được gì?
+What does this show: {}	Dòng này hiện ra gì: {}
+What input() reads: one answer per line	Những gì input() đọc: mỗi dòng một câu trả lời
+What is not in its text, it cannot see.	Những gì không có trong văn bản của nó thì nó không thấy được.
+What is the last number that range(10) gives?	Số cuối cùng mà range(10) cho là số nào?
+What is the third value?	Giá trị thứ ba là gì?
+What is wrong?	Sai ở đâu?
+What makes a picture slow to paint?	Điều gì làm cho việc vẽ một bức ảnh bị chậm?
+What the agent remembers	Tác tử nhớ được gì
+What the model wrote	Mô hình đã viết gì
+What the names hold at the end	Giá trị trong các tên khi kết thúc
+When Python cannot go on, it stops and shows an error. This happens to everyone, every day, and nothing is broken.	Khi Python không đi tiếp được, nó dừng lại và hiện một lỗi. Chuyện này xảy ra với mọi người, mỗi ngày, và chẳng có gì bị hỏng cả.
+When an answer from your documents is wrong, there are two possible faults. Perhaps the right page was never found.	Khi câu trả lời từ tài liệu của bạn bị sai, có thể do hai lỗi. Có lẽ trang đúng chưa bao giờ được tìm thấy.
+When does the full-size picture appear?	Khi nào bức ảnh đủ kích thước hiện ra?
+When it hears no new letter, it writes a blank. Two equal letters need a blank between them, or they become one.	Khi không nghe thấy chữ cái mới, nó viết một ký hiệu trống. Hai chữ cái giống nhau cần có ký hiệu trống ở giữa, nếu không chúng nhập thành một.
+When x is 10	Khi x là 10
+When you come in, only your own place is new. The nearest things are picked, and the big network sorts just those few.	Khi bạn vào, chỉ có chỗ của riêng bạn là mới. Những món gần nhất được chọn ra, và mạng lớn chỉ sắp xếp vài món đó.
+Where do a film's two numbers come from?	Hai con số của một bộ phim đến từ đâu?
+Where does the seed belong?	Seed nên ghi ở đâu?
+Whether Python is installed	Python đã được cài chưa
+Which data was it?	Đó là dữ liệu nào?
+Which day is it {} days after Monday?	{} ngày sau thứ Hai là thứ mấy?
+Which error does this give: {}	Dòng này gây ra lỗi nào: {}
+Which number is the biggest?	Số nào lớn nhất?
+Which page answers?	Trang nào trả lời được?
+Which question is a dictionary made for?	Từ điển sinh ra để trả lời câu hỏi nào?
+Which screws does X-204 need?	X-204 cần loại ốc nào?
+Which two people will meet next? To test a method, hide some lines that you know. A good method finds them again.	Hai người nào sẽ quen nhau tiếp theo? Để thử một phương pháp, hãy giấu vài đường nối mà bạn đã biết. Phương pháp tốt sẽ tìm lại được chúng.
+Who runs the tool?	Ai chạy công cụ?
+Who will meet next?	Ai sẽ quen nhau tiếp theo?
+Whose voice?	Giọng của ai?
+Why add up the atoms at the end?	Vì sao cuối cùng lại cộng các nguyên tử lại?
+Why are the weights also kept in 32 bits?	Vì sao trọng số còn được giữ ở dạng 32 bit?
+Why can the places of the things be stored?	Vì sao chỗ của các món hàng có thể lưu sẵn?
+Why do the frames look at each other?	Vì sao các khung hình nhìn vào nhau?
+Why does a straight road need few steps?	Vì sao đường thẳng cần ít bước?
+Why not simply make every piece very big?	Sao không đơn giản làm cho mọi đoạn thật dài?
+Why stop at a small change?	Vì sao dừng lại ở một thay đổi nhỏ?
+Why take the mean of exactly seven days?	Vì sao lấy trung bình của đúng bảy ngày?
+Width × height × 3, because each colour pixel holds red, green and blue.	Chiều rộng × chiều cao × 3, vì mỗi điểm ảnh màu chứa đỏ, xanh lá và xanh dương.
+With a few big steps you leave the bend and miss the goal. Many small steps stay close, but every look takes time.	Với vài bước lớn, bạn trượt khỏi khúc cua và lạc mất đích. Nhiều bước nhỏ thì bám sát đường, nhưng mỗi lần nhìn đều tốn thời gian.
+With a finished model, go the other way: take one part out and measure again. If the score does not fall, you do not need that part.	Với một mô hình đã xong, hãy làm ngược lại: bỏ một phần ra rồi đo lại. Nếu điểm không giảm, bạn không cần phần đó.
+With a list you write a loop. With an array you write a * 3 once, and every number is multiplied.	Với danh sách, bạn viết một vòng lặp. Với mảng, bạn chỉ viết a * 3 một lần, và mọi số đều được nhân.
+With all four, anybody can repeat it. If one is missing, you have to guess again.	Có đủ cả bốn, ai cũng lặp lại được. Thiếu một điều, bạn lại phải đoán.
+With such a place, a machine can also speak in that voice. So never copy a voice without asking its owner.	Có được chỗ đó, máy cũng có thể nói bằng giọng ấy. Vì vậy đừng bao giờ sao chép một giọng nói khi chưa hỏi chủ của nó.
+Without a critic it would.	Không có bộ phê bình thì sẽ là như vậy.
+Without it, it cannot sort them.	Không có quyền này thì nó không sắp xếp được.
+Without quotes: {}. With quotes: {}	Không có dấu nháy: {}. Có dấu nháy: {}
+Without reading the mails it cannot do its job	Không đọc được thư thì nó không làm được việc
+Words in a piece	Số từ trong một đoạn
+Words say well what is in a picture. They say badly where. The same words give a new layout each time.	Lời nói diễn tả tốt trong ảnh có gì, nhưng diễn tả kém ở đâu. Cùng những lời đó, mỗi lần lại ra một bố cục mới.
+Work like a professional	Làm việc như người trong nghề
+Work out how many rows stay for training with int(). Then cut with rows[:k] and rows[k:].	Dùng int() để tính còn bao nhiêu hàng cho huấn luyện. Rồi cắt bằng rows[:k] và rows[k:].
+Work out the right side	Tính vế phải
+Work out the right side, then store it in x. Go line by line.	Tính vế phải, rồi lưu vào x. Hãy đi từng dòng một.
+Work shared by many	Nhiều máy chia nhau công việc
+Work ÷ machines, plus the time for talking.	Công việc ÷ số máy, cộng thêm thời gian trao đổi.
+Write Python and run it here, with nothing to install	Viết Python và chạy ngay tại đây, không cần cài đặt gì
+Write Python and run it here, with nothing to install.	Viết Python và chạy ngay tại đây, không cần cài đặt gì.
+Write a function	Viết một hàm
+Write a function that judges a model	Viết một hàm chấm điểm mô hình
+Write a program	Viết một chương trình
+Write accuracy(said, truth). It gives back the share of places where the two lists say the same.	Viết accuracy(said, truth). Hàm trả về tỷ lệ các vị trí mà hai danh sách giống nhau.
+Write attend(q, keys, values). Score every key with the dot product with q, turn the scores into shares with softmax, and give back the sum of values times shares.	Viết attend(q, keys, values). Chấm điểm mỗi khóa bằng tích vô hướng với q, dùng softmax biến điểm thành các phần, và trả về tổng của values nhân với các phần đó.
+Write celsius(f). It gives back (f − 32) × 5 ÷ 9.	Viết celsius(f). Hàm trả về (f − 32) × 5 ÷ 9.
+Write cosine(a, b): the dot product of the two lists, divided by the length of a times the length of b. The length is the root of the sum of the squares.	Viết cosine(a, b): tích vô hướng của hai danh sách, chia cho độ dài của a nhân độ dài của b. Độ dài là căn bậc hai của tổng các bình phương.
+Write dot(a, b). It multiplies the numbers at the same place and adds everything up. Every layer of a network does this.	Viết dot(a, b). Hàm nhân các số ở cùng vị trí rồi cộng tất cả lại. Mọi lớp của một mạng đều làm việc này.
+Write down every run	Ghi lại mọi lần chạy
+Write guess(x, rows). Each row is a pair of a number and a name. Give back the name whose number is closest to x.	Viết guess(x, rows). Mỗi hàng là một cặp gồm một số và một tên. Trả về tên có số gần x nhất.
+Write in word: "above" when x is bigger than 0, "below" when it is smaller, and "zero" otherwise.	Lưu vào word: "above" khi x lớn hơn 0, "below" khi x nhỏ hơn 0, và "zero" trong trường hợp còn lại.
+Write is_prime(n). It gives back True when only 1 and n itself go into n. 1 is not a prime number.	Viết is_prime(n). Hàm trả về True khi n chỉ chia hết cho 1 và chính n. 1 không phải là số nguyên tố.
+Write learn(text). It gives back a dict: for every word, the word that follows it most often. If two follow equally often, take the one that came first.	Viết learn(text). Hàm trả về một từ điển: với mỗi từ, từ hay đứng sau nó nhất. Nếu hai từ đứng sau nhiều như nhau, lấy từ xuất hiện trước.
+Write matmul(a, b). The number in row i and column j is row i of a times column j of b, added up.	Viết matmul(a, b). Con số ở hàng i và cột j là hàng i của a nhân với cột j của b, rồi cộng lại.
+Write median(v). It puts the numbers in order and gives back the middle one. With an even count it gives the average of the two in the middle.	Viết median(v). Hàm xếp các số theo thứ tự và trả về số ở giữa. Nếu số lượng là chẵn, hàm trả về trung bình của hai số ở giữa.
+Write merge(pieces). Find the two neighbours that stand side by side most often, and join them everywhere. Give back the new list. If two pairs are equally frequent, take the one that came first.	Viết merge(pieces). Tìm hai mẩu đứng cạnh nhau nhiều lần nhất, và nối chúng ở mọi chỗ. Trả về danh sách mới. Nếu hai cặp xuất hiện nhiều như nhau, lấy cặp xuất hiện trước.
+Write miss(guesses, truth): the average distance between the two lists. Then store in simple the miss of the rule tomorrow is like today, for the list sales.	Viết miss(guesses, truth): khoảng cách trung bình giữa hai danh sách. Rồi lưu vào simple mức sai của quy tắc ngày mai giống hôm nay, cho danh sách sales.
+Write neuron(x, w, b): multiply the inputs by the weights, add everything up, add b, and give back 0 if the result is below 0.	Viết neuron(x, w, b): nhân các đầu vào với trọng số, cộng tất cả lại, cộng thêm b, và trả về 0 nếu kết quả nhỏ hơn 0.
+Write run(plan). Each step of the plan is a pair: the name of a tool and its list of inputs. Where an input is the text last, put in the result of the step before. Give back the final result.	Viết run(plan). Mỗi bước của kế hoạch là một cặp: tên một công cụ và danh sách đầu vào của nó. Chỗ nào đầu vào là văn bản last thì đặt kết quả của bước trước vào. Trả về kết quả cuối cùng.
+Write scale(v). It gives back a new list where the smallest value has become 0, the largest 1, and the rest lies in between.	Viết scale(v). Hàm trả về một danh sách mới, trong đó giá trị nhỏ nhất thành 0, lớn nhất thành 1, còn lại nằm ở giữa.
+Write score(question, page). It gives back how many different words of the question are also in the page. Capital letters do not count.	Viết score(question, page). Hàm trả về có bao nhiêu từ khác nhau của câu hỏi cũng nằm trong trang. Không phân biệt chữ hoa và chữ thường.
+Write scores(said, truth) for lists of 0 and 1. It gives back two numbers: of all the ones it said, how many were right, and of all the true ones, how many it found.	Viết scores(said, truth) cho các danh sách gồm 0 và 1. Hàm trả về hai con số: trong mọi số 1 nó đã nói, bao nhiêu phần là đúng, và trong mọi số 1 thật, nó tìm ra bao nhiêu phần.
+Write search(question, pages). It gives back the position of the page that fits best: add up the weights of the question's words that are on the page. If two are equal, take the first.	Viết search(question, pages). Hàm trả về vị trí của trang phù hợp nhất: cộng sức nặng của những từ trong câu hỏi có trên trang đó. Nếu hai trang bằng nhau, lấy trang đầu tiên.
+Write softmax(v). Take math.exp of every score and divide each by their sum. The results add up to 1.	Viết softmax(v). Lấy math.exp của mỗi điểm số rồi chia từng cái cho tổng của chúng. Các kết quả cộng lại bằng 1.
+Write split(rows, share). It gives back two lists: the first rows for training, and the last ones for the test. share is the part for the test, for example 0.25.	Viết split(rows, share). Hàm trả về hai danh sách: các hàng đầu để huấn luyện, các hàng cuối để thử nghiệm. share là phần dành cho thử nghiệm, ví dụ 0.25.
+Write step(points, a, b). Every point joins the closer one of the two centres a and b. Give back the two new centres: the average of each group. A tie goes to a.	Viết step(points, a, b). Mỗi điểm về với tâm gần hơn trong hai tâm a và b. Trả về hai tâm mới: trung bình của mỗi nhóm. Nếu bằng nhau thì thuộc về a.
+Write the import line at the top of the program.	Hãy viết dòng import ở đầu chương trình.
+Write the key in square brackets and you get its value. The word in asks whether a key is there.	Viết khóa trong ngoặc vuông là bạn nhận được giá trị của nó. Từ in hỏi xem một khóa có ở đó không.
+Write the loop behind every AI agent yourself, then watch a real one at work.	Tự viết vòng lặp đằng sau mọi tác tử AI, rồi xem một tác tử thật làm việc.
+Write the name with a value in brackets, and the work is done with this value. return gives the result back.	Hãy viết tên kèm một giá trị trong ngoặc, và công việc được làm với giá trị đó. return trả kết quả về.
+Write two lines, press Run to see what they print, then press Check.	Viết hai dòng, nhấn Chạy để xem chúng in ra gì, rồi nhấn Kiểm tra.
+Write weight(word, pages). It gives back math.log(number of pages ÷ number of pages with the word). A word that is on every page gets 0. A word on no page gets 0 too.	Viết weight(word, pages). Hàm trả về math.log(số trang ÷ số trang có từ đó). Từ có ở mọi trang được 0. Từ không có ở trang nào cũng được 0.
+Write your first programs	Viết những chương trình đầu tiên
+Write your program here	Viết chương trình của bạn ở đây
+Write: Answer only from this text. Paste the page you found, then ask. Ask also something that is not on the page: does it admit that?	Hãy viết: Chỉ trả lời từ văn bản này. Dán trang bạn đã tìm thấy, rồi đặt câu hỏi. Hỏi cả điều không có trên trang: nó có thừa nhận là không biết không?
+X-204 makes a noise	X-204 phát ra tiếng ồn
+X-204: the parts	X-204: các linh kiện
+X-205: the parts	X-205: các linh kiện
+Yes, 25 is enough	Có, 25 là đủ
+Yes, if it gets more time	Có, nếu có thêm thời gian
+Yes, it beats the simple guess	Có, nó thắng cách đoán đơn giản
+Yes, it is on the screen	Có, nó ở trên màn hình
+Yes, it judges better	Có, nó đánh giá tốt hơn
+Yes, their places are close	Có, chỗ của chúng ở gần nhau
+Yes. 3 of 4 is much more than 3 of 30.	Đúng. 3 trên 4 lớn hơn 3 trên 30 rất nhiều.
+Yes. 4 × 8 is 32.	Đúng. 4 × 8 là 32.
+Yes. 5 + 2 is worked out first, then stored in x.	Đúng. 5 + 2 được tính trước, rồi lưu vào x.
+Yes. A big piece is about many things, so it fits no question well.	Đúng. Một đoạn dài nói về nhiều thứ, nên không hợp hẳn với câu hỏi nào.
+Yes. A faster cable helps more than another machine.	Đúng. Cáp nhanh hơn giúp ích nhiều hơn là thêm một máy.
+Yes. A sum does not care who comes first.	Đúng. Phép cộng không quan tâm ai đến trước.
+Yes. A thousand tiny steps could add up to nothing.	Đúng. Một nghìn bước rất nhỏ có thể cộng lại chẳng thành gì.
+Yes. All that happens in one slice melts into one column.	Đúng. Mọi thứ xảy ra trong một lát tan vào một cột.
+Yes. All the steps before happen in the small code.	Đúng. Mọi bước trước đó đều diễn ra trong mã nhỏ.
+Yes. Both are texts, so they are joined.	Đúng. Cả hai đều là văn bản nên được nối lại.
+Yes. Compute them once, use them for everybody.	Đúng. Tính một lần, dùng cho mọi người.
+Yes. Equal length and equal height sound lifeless.	Đúng. Độ dài như nhau, độ cao như nhau thì nghe không có sức sống.
+Yes. Even one letter is enough.	Đúng. Chỉ một chữ cái cũng đủ.
+Yes. Far away now counts as the same person.	Đúng. Giờ ở xa cũng được tính là cùng một người.
+Yes. Good samplers need fewer of them.	Đúng. Bộ lấy mẫu tốt cần ít lần nhìn hơn.
+Yes. High and low days cancel out.	Đúng. Ngày cao và ngày thấp bù trừ cho nhau.
+Yes. It cuts at the spaces.	Đúng. Nó cắt ở các dấu cách.
+Yes. It is seen at once.	Đúng. Nó được thấy ngay lập tức.
+Yes. It is shown to people who like similar films.	Đúng. Nó được hiện cho những người thích các phim tương tự.
+Yes. It starts at 0 and stops before 10. That makes ten numbers.	Đúng. Nó bắt đầu từ 0 và dừng trước 10. Như vậy là mười số.
+Yes. Less noise leaves more of your picture.	Đúng. Ít nhiễu hơn thì ảnh của bạn còn lại nhiều hơn.
+Yes. Lines say where, much better than words.	Đúng. Nét vẽ cho biết vị trí tốt hơn lời nói nhiều.
+Yes. Meeting often means belonging together.	Đúng. Hay gặp nhau thường có nghĩa là thuộc về nhau.
+Yes. More and different cases tell you more.	Đúng. Nhiều trường hợp khác nhau hơn thì cho bạn biết nhiều hơn.
+Yes. New tries will show if it was right.	Đúng. Những lần thử mới sẽ cho thấy điều đó có đúng không.
+Yes. No try was better than the others.	Đúng. Không lần thử nào tốt hơn các lần khác.
+Yes. One short line, 1,000 additions.	Đúng. Một dòng ngắn, 1.000 phép cộng.
+Yes. Only return hands a value back to the program.	Đúng. Chỉ return mới trả giá trị về cho chương trình.
+Yes. Only the kept rows are in the sum.	Đúng. Trong tổng chỉ có các hàng được giữ.
+Yes. Only the numbers between two floors must travel.	Đúng. Chỉ các con số giữa hai tầng phải di chuyển.
+Yes. Position 0 is 5, position 1 is 8.	Đúng. Vị trí 0 là 5, vị trí 1 là 8.
+Yes. Slips are put right before they are carried along.	Đúng. Sai sót được sửa trước khi bị mang đi tiếp.
+Yes. So one look is good for a long step.	Đúng. Vì vậy một lần nhìn đủ cho một bước dài.
+Yes. That is how it will be used.	Đúng. Sau này nó cũng được dùng như thế.
+Yes. That is what the notes are for.	Đúng. Ghi chú là để dùng vào việc đó.
+Yes. That is why it can check the form first.	Đúng. Nhờ vậy nó có thể kiểm tra tờ phiếu trước.
+Yes. The first two o join, the o after the blank is a new one.	Đúng. Hai chữ o đầu nhập lại, chữ o sau ký hiệu trống là chữ mới.
+Yes. The name is the key, the price is its value.	Đúng. Tên là khóa, giá tiền là giá trị của nó.
+Yes. The number must match sign by sign.	Đúng. Con số phải khớp từng ký tự một.
+Yes. The page is there, the answer does not follow it.	Đúng. Trang có đó, nhưng câu trả lời không theo nó.
+Yes. The red car stays red, and moves smoothly.	Đúng. Chiếc xe đỏ vẫn đỏ và chuyển động mượt mà.
+Yes. The variable is probably called price.	Đúng. Biến đó có lẽ tên là price.
+Yes. Then agreeing is easy, even without reading.	Đúng. Khi đó trùng nhau rất dễ, không cần đọc cũng được.
+Yes. Then check that real faults are still found.	Đúng. Sau đó kiểm tra xem hỏng hóc thật có còn được phát hiện không.
+Yes. Then you see if the lead is bigger than the spread.	Đúng. Khi đó bạn thấy khoảng dẫn trước có lớn hơn độ phân tán không.
+Yes. Then you see which one did it.	Đúng. Khi đó bạn thấy cái nào gây ra.
+Yes. These chances are called the policy.	Đúng. Các xác suất này được gọi là chính sách.
+Yes. They are moved until the known stars fit.	Đúng. Chúng được dịch chuyển cho đến khi khớp với các sao đã biết.
+Yes. What stands in quotes is shown as it is.	Đúng. Những gì trong dấu nháy được hiện nguyên như thế.
+Yes. Without it the run cannot be repeated exactly.	Đúng. Thiếu nó thì không thể lặp lại chính xác lần chạy.
+Yes. You get exactly what you pay for.	Đúng. Bạn nhận được chính xác những gì mình thưởng.
+Yes: 2 mistakes for 10 words.	Đúng: 2 lỗi trên 10 từ.
+Yes: 5 − 8 = −3.	Đúng: 5 − 8 = −3.
+Yesterday as a column	Hôm qua thành một cột
+You ask about a "car". The page only says "vehicle". Will search by meaning find it?	Bạn hỏi về “xe hơi”. Trang chỉ viết “ô tô”. Tìm theo ý nghĩa có thấy không?
+You can repeat it, and check the result	Bạn lặp lại được, và kiểm tra được kết quả
+You can repeat it, but not check if it is the same	Bạn lặp lại được, nhưng không kiểm tra được có giống không
+You cannot compare the two	Không thể so sánh hai cái này
+You changed the data and the model size. The score fell. What do you do?	Bạn đã đổi dữ liệu và kích thước mô hình. Điểm giảm. Bạn làm gì?
+You double the machines, but training is hardly faster. Why?	Bạn tăng gấp đôi số máy, nhưng huấn luyện hầu như không nhanh hơn. Vì sao?
+You get 6 points. Is that good? If you expected 3, it is great. If you expected 9, it is not.	Bạn được 6 điểm. Như vậy có tốt không? Nếu bạn mong đợi 3 thì quá tuyệt. Nếu mong đợi 9 thì không.
+You get what you pay for	Thưởng gì thì được nấy
+You have {} days and make two columns: {} days back and {} days back. How many full rows are there?	Bạn có dữ liệu {} ngày và tạo hai cột: {} ngày trước và {} ngày trước. Có bao nhiêu hàng đầy đủ?
+You like your picture, but want an evening sky. So do not start from pure noise. Start from your picture with some noise on it.	Bạn thích bức ảnh của mình, nhưng muốn có bầu trời buổi tối. Vậy đừng bắt đầu từ nhiễu thuần túy. Hãy bắt đầu từ ảnh của bạn có thêm chút nhiễu.
+You look for the invoice with the number 88-1207. Which search helps most?	Bạn tìm hóa đơn có số 88-1207. Cách tìm nào giúp nhiều nhất?
+You may be asked for a yes, but you do not run it yourself.	Có thể bạn được hỏi xin đồng ý, nhưng bạn không tự chạy nó.
+You reward a chat model for long answers. What will you get?	Bạn thưởng cho mô hình trò chuyện vì câu trả lời dài. Bạn sẽ nhận được gì?
+You see less well when something happens	Khó thấy hơn một việc xảy ra lúc nào
+You set the limit very wide. What happens?	Bạn đặt giới hạn rất rộng. Điều gì xảy ra?
+You stopped it.	Bạn đã dừng chương trình.
+You try three ideas at once, and the score goes up by 5. Which idea was it? You cannot know.	Bạn thử ba ý tưởng cùng lúc và điểm tăng 5. Đó là nhờ ý tưởng nào? Bạn không thể biết.
+You want batches of 64 examples, because they give calm steps. But only 16 fit into the memory.	Bạn muốn lô 64 ví dụ, vì chúng cho những bước đi êm. Nhưng bộ nhớ chỉ chứa vừa 16.
+You want batches of {}. Only {} examples fit in the memory. How many passes are added up before one step?	Bạn muốn lô {} ví dụ. Bộ nhớ chỉ chứa vừa {} ví dụ. Phải cộng dồn bao nhiêu lượt trước một bước?
+You want the house exactly on the left. What helps most?	Bạn muốn ngôi nhà nằm đúng bên trái. Điều gì giúp nhiều nhất?
+You want to guess tomorrow. Which column is not allowed?	Bạn muốn đoán ngày mai. Cột nào không được phép dùng?
+You wrote dot and softmax before. values are plain numbers here.	Bạn đã viết dot và softmax trước đây. Ở đây values chỉ là những con số bình thường.
+Your first line	Dòng đầu tiên của bạn
+Your machines are joined by a slow cable. How do you cut the model?	Các máy của bạn nối với nhau bằng cáp chậm. Bạn cắt mô hình thế nào?
+Your new idea scores 1 point more, with one seed each. What now?	Ý tưởng mới của bạn được hơn 1 điểm, mỗi bên chỉ một seed. Giờ làm gì?
+Your own functions	Hàm của riêng bạn
+Your program is right for all 8 animals of your test. What does that tell you?	Chương trình của bạn đúng với cả 8 con vật trong bài thử. Điều đó cho bạn biết gì?
+Your program reads the form, checks it and runs the tool. The model itself runs nothing.	Chương trình của bạn đọc tờ phiếu, kiểm tra rồi chạy công cụ. Bản thân mô hình không chạy gì cả.
+Your question gets a place on the same map. The pieces that lie nearest are found.	Câu hỏi của bạn cũng có một chỗ trên bản đồ đó. Những đoạn nằm gần nhất sẽ được tìm thấy.
+a and b are texts. Store their average as a number in mean.	a và b là văn bản. Lưu trung bình của chúng dưới dạng số vào mean.
+a and b hold two numbers. Make them trade places. It must work for any numbers.	a và b giữ hai con số. Hãy cho chúng đổi chỗ. Phải đúng với mọi con số.
+a form, nothing more	một tờ phiếu, chỉ vậy thôi
+a goal	bàn thắng
+a house, a tree and the sun	ngôi nhà, cái cây và mặt trời
+a is a NumPy array with 1,000 numbers. What does a + 1 do?	a là một mảng NumPy có 1.000 số. a + 1 làm gì?
+a line it cannot read	một dòng nó không đọc được
+a little room is left to work in	chừa lại một ít chỗ để làm việc
+a look after each step	nhìn lại sau mỗi bước
+a miss	sút trượt
+a name it does not know	một cái tên nó không biết
+a position that is not there	một vị trí không tồn tại
+a summer day	một ngày hè
+a winter night	một đêm đông
+abs(x − number) is the distance. Remember the smallest one so far and its name.	abs(x − số) là khoảng cách. Hãy nhớ khoảng cách nhỏ nhất đến lúc này và tên của nó.
+adding up	cộng dồn
+after one lucky try	sau một lần thử may mắn
+after place 5: nothing	sau vị trí 5: không được gì
+after the second look	sau lần nhìn thứ hai
+all 64 at once	cả 64 cùng lúc
+all fields are filled in	mọi ô đều đã điền
+all talk in every layer	tất cả trao đổi ở mỗi lớp
+almost the same place	gần như cùng một chỗ
+an autumn evening	một buổi chiều thu
+and so on, for ever	và cứ thế, mãi mãi
+append() puts one more value at the end. len() tells how many values there are.	append() thêm một giá trị vào cuối. len() cho biết có bao nhiêu giá trị.
+best order	thứ tự tốt nhất
+beyond chance	ngoài phần ngẫu nhiên
+bigger model	mô hình lớn hơn
+bok	bok
+book	book
+boook	boook
+both yes	cả hai nói có
+bread	bánh mì
+brought	mang về
+by chance: {}	do ngẫu nhiên: {}
+cake	bánh
+cards of {} GB: {}	card {} GB: {}
+chance of right and wrong tries together	xác suất của lần thử đúng và sai gộp lại
+chance of the best move, seven runs each	xác suất của động tác tốt nhất, mỗi bên bảy lần chạy
+checked first, then run	kiểm tra trước, rồi mới chạy
+clean floor	sàn sạch
+cleans, then rests	dọn dẹp, rồi nghỉ
+cold	lạnh
+critic	bộ phê bình
+cups sold, day by day	số cốc bán được, từng ngày
+data	dữ liệu
+def gives a name to a piece of work. The lines below it say what to do. Nothing runs yet.	def đặt tên cho một phần công việc. Các dòng bên dưới cho biết phải làm gì. Lúc này chưa có gì chạy.
+def, the name, the brackets, a colon. return gives the answer back.	def, tên hàm, dấu ngoặc, dấu hai chấm. return trả câu trả lời về.
+delete your files	xóa tệp của bạn
+digits	chữ số
+dirt	rác
+distance from what was expected	khoảng cách so với mong đợi
+do it	làm
+dropout	dropout
+each mark: ten times longer	mỗi vạch: lâu hơn mười lần
+each slice becomes one column	mỗi lát trở thành một cột
+elif asks the next question when the first answer was no. else takes everything that is left. Only one way runs.	elif hỏi câu tiếp theo khi câu trả lời đầu là không. else nhận mọi trường hợp còn lại. Chỉ một lối được chạy.
+error: a field is empty	lỗi: có một ô trống
+error: no such tool	lỗi: không có công cụ này
+even steps for the ear	các bước đều nhau với tai
+every hour, for three days	mỗi giờ, trong ba ngày
+everything	tất cả
+exact words	đúng từ
+exactly one run fits	đúng một lần chạy khớp
+expected {}	mong đợi {}
+fallen off	đã rơi xuống
+field missing	thiếu một ô
+file of notes	tệp ghi chú
+first look	lần nhìn thứ nhất
+first search alone	chỉ lần tìm đầu
+fit: {}	độ hợp: {}
+float() turns a text into a number. Add first, then divide.	float() biến văn bản thành số. Cộng trước, rồi mới chia.
+for people	cho người
+for takes the values of a list one after another. The lines moved to the right run once for each value.	for lấy lần lượt từng giá trị của danh sách. Những dòng lùi sang phải chạy một lần cho mỗi giá trị.
+for things	cho món hàng
+four passes, then ÷ 4	bốn lượt, rồi ÷ 4
+friends in common	bạn chung
+fruit	trái cây
+gold: the pages that really help	màu vàng: các trang thật sự có ích
+good	tốt
+hardly better than chance	hầu như không hơn ngẫu nhiên
+helper network	mạng phụ
+how far off	cách bao xa
+i % 3 == 0 means: 3 goes into i with nothing left. Ask about both first.	i % 3 == 0 có nghĩa là: i chia hết cho 3. Hãy hỏi trường hợp cả hai trước.
+if asks a question. The lines moved to the right below it belong to it. They run only when the answer is yes.	if đặt một câu hỏi. Những dòng lùi sang phải bên dưới thuộc về nó. Chúng chỉ chạy khi câu trả lời là có.
+if, elif and else. Every question ends with a colon.	if, elif và else. Mỗi câu hỏi kết thúc bằng dấu hai chấm.
+in the code	trong mã
+in the file of notes	trong tệp ghi chú
+in the log	trong nhật ký
+in the picture	trong ảnh
+input() waited for an answer and there was none. Write the answers in the box under the program, one per line.	input() chờ câu trả lời nhưng không có. Hãy viết các câu trả lời vào ô dưới chương trình, mỗi dòng một câu.
+int() makes a whole number from a text, and float() a number with a decimal point. str() makes a text from a number.	int() tạo số nguyên từ văn bản, còn float() tạo số có phần thập phân. str() tạo văn bản từ một số.
+it could be any of {} runs	có thể là bất kỳ lần nào trong {} lần chạy
+it dissolves	nó tan được
+keep it	giữ lại
+kinds that do not fit	các loại không đi được với nhau
+known stars	sao đã biết
+last week	tuần trước
+learn	học
+leave it out	bỏ đi
+left behind	bị bỏ lại
+len() would count them. split() gives the words themselves.	len() mới đếm chúng. split() cho chính các từ đó.
+letters	chữ cái
+limit: {} steps	giới hạn: {} bước
+long and short, up and down: the melody	dài và ngắn, lên và xuống: giai điệu
+look	nhìn
+looks	lần nhìn
+low tones left, high tones right	âm trầm bên trái, âm cao bên phải
+lower(), then replace twice, then split().	lower(), rồi replace hai lần, rồi split().
+machines	máy
+machines: {}	số máy: {}
+mask	mặt nạ
+math.sqrt takes the root. Use one small function for the dot product three times.	math.sqrt lấy căn bậc hai. Hãy dùng một hàm nhỏ tính tích vô hướng ba lần.
+max(0, value) cuts off everything below zero.	max(0, giá trị) cắt bỏ mọi thứ dưới 0.
+meaning	ý nghĩa
+memory of one pass	bộ nhớ của một lượt
+met on this walk	gặp trong chuyến đi dạo này
+milk	sữa
+more data	thêm dữ liệu
+more of this	làm thế này nhiều hơn
+new chance ÷ old chance	xác suất mới ÷ xác suất cũ
+new picture	ảnh mới
+no word is the same	không có từ nào trùng nhau
+none: it was trained here from random numbers	không có: nó được huấn luyện ở đây từ các số ngẫu nhiên
+not friendly	không thân thiện
+nothing changes	không có gì thay đổi
+numbers in every step	con số ở mỗi bước
+nuts	hạt
+on the desk	trên bàn
+one batch	một lô
+one close look: {} ms, comparing two places: {} ms	một lần xem kỹ: {} ms, so sánh hai chỗ: {} ms
+one guess for each slice	một dự đoán cho mỗi lát
+one look	nhìn một lần
+one look at the end	chỉ nhìn lại một lần ở cuối
+one piece holds it all	một đoạn chứa đủ cả
+only the sky is new	chỉ bầu trời là mới
+other friends	bạn khác
+own taste	sở thích riêng
+page followed	theo đúng trang
+page found	tìm thấy trang
+person {}	người {}
+print always shows what stands in its brackets.	print luôn hiện những gì nằm trong ngoặc của nó.
+print needs brackets around what it shows.	print cần dấu ngoặc bao quanh thứ nó hiện ra.
+print only shows a value on the screen. return hands it back, so the program can go on calculating with it.	print chỉ hiện giá trị lên màn hình. return trả giá trị về, nên chương trình có thể tính tiếp với nó.
+range stops just before the number in the brackets.	range dừng ngay trước số trong ngoặc.
+range(1, 101) gives 1 to 100. Add each one to total.	range(1, 101) cho các số từ 1 đến 100. Cộng từng số vào total.
+range(4) gives 0, 1, 2, 3. Add them one after the other.	range(4) cho 0, 1, 2, 3. Hãy cộng lần lượt từng số.
+range(5) gives the numbers 0, 1, 2, 3, 4. It stops before 5. Use it when you want to count.	range(5) cho các số 0, 1, 2, 3, 4. Nó dừng trước 5. Dùng nó khi bạn muốn đếm.
+replace() swaps one piece for another. Step by step, a messy text becomes a clean list of words.	replace() thay một đoạn bằng đoạn khác. Từng bước một, văn bản lộn xộn trở thành danh sách từ gọn gàng.
+rest	phần dư
+right in the end	cuối cùng đúng
+room for {}	chỗ cho {}
+round after round, a fifth more	qua từng vòng, thêm một phần năm
+runs: {}	số lần chạy: {}
+said	đã nói
+same as last week	giống tuần trước
+same model, same data	cùng mô hình, cùng dữ liệu
+second look	lần nhìn thứ hai
+seconds holds a length of time. Store the full minutes in minutes and what is left over in rest.	seconds giữ một khoảng thời gian. Lưu số phút tròn vào minutes và phần còn thừa vào rest.
+send your mails to a stranger	gửi thư của bạn cho người lạ
+set(text.lower().split()) holds every word once. & gives what two sets share.	set(text.lower().split()) giữ mỗi từ một lần. & cho phần chung của hai tập hợp.
+share right	tỷ lệ đúng
+sketch	bản phác thảo
+sorted(v) gives a new list in order. len(v) // 2 is the middle position.	sorted(v) cho một danh sách mới đã xếp thứ tự. len(v) // 2 là vị trí ở giữa.
+sounds	âm
+split() cuts a text into a list of words. join() makes one text from a list, with a sign of your choice between.	split() cắt văn bản thành một danh sách từ. join() ghép một danh sách thành một văn bản, với ký hiệu bạn chọn ở giữa.
+step {} of {}	bước {} trên {}
+steps of the job	số bước của công việc
+swapped	bị thay
+t = {}. If t > {} it prints hot, elif t > {} it prints mild, else cold. What is printed?	t = {}. Nếu t > {} thì in hot, elif t > {} thì in mild, còn lại in cold. Chương trình in ra gì?
+t is 25. The code asks: if t > 25. Does the line moved to the right below it run?	t là 25. Mã hỏi: if t > 25. Dòng lùi sang phải bên dưới có chạy không?
+talking	trao đổi
+the answer	câu trả lời
+the answer is cut	câu trả lời bị cắt
+the blank keeps them apart	ký hiệu trống tách chúng ra
+the crowd	đám đông
+the film	bộ phim
+the first five	năm vị trí đầu
+the hidden film	bộ phim bị giấu
+the mean	trung bình
+the meaning is the opposite	ý nghĩa trái ngược hẳn
+the meaning is the same	ý nghĩa vẫn như cũ
+the middle way	hướng ở giữa
+the model writes	mô hình viết
+the new person	người mới
+the page that was found	trang đã tìm thấy
+the program	chương trình
+the same map	cùng một bản đồ
+the same spot, before and after	cùng một điểm, trước và sau
+the step	bước đi
+the summary	bản tóm tắt
+the wave: {} swings in all	làn sóng: tổng cộng {} dao động
+the weight is	trọng số đang là
+the weight should be	trọng số đáng lẽ là
+the whole text	toàn bộ văn bản
+they agree: {}	họ đồng ý: {}
+this list	danh sách này
+this tool exists	công cụ này có tồn tại
+three moves, equal chances	ba động tác, xác suất bằng nhau
+tips out its bin	đổ thùng rác ra
+today	hôm nay
+tones about {} Hz apart can be told apart	phân biệt được các âm cách nhau khoảng {} Hz
+total = {}. What is total after this loop: {}	total = {}. Sau vòng lặp này total là bao nhiêu: {}
+two looks	nhìn hai lần
+up to {}	đến {}
+very good	rất tốt
+w = w − rate × slope of w, and the same for b.	w = w − rate × độ dốc của w, và với b cũng vậy.
+waits	chờ
+what a hidden order can do	mệnh lệnh ẩn có thể làm gì
+what the push is worth	giá trị của cú đẩy
+while asks its question before every round. As long as the answer is yes, it goes round once more.	while đặt câu hỏi trước mỗi vòng. Chừng nào câu trả lời còn là có, nó lại chạy thêm một vòng.
+while thick < 1000. Double thick and add 1 to folds in every round.	while thick < 1000. Ở mỗi vòng, nhân đôi thick và cộng 1 vào folds.
+with a critic	có bộ phê bình
+with checks	có kiểm tra
+with noise	có nhiễu
+without a critic	không có bộ phê bình
+without any	không có
+without checks	không kiểm tra
+without {}	không có {}
+work	công việc
+write clearer rules	hãy viết quy tắc rõ hơn
+write in your name	viết dưới tên bạn
+wrong name	sai tên
+x = {}. What is x after this loop: {}	x = {}. Sau vòng lặp này x là bao nhiêu: {}
+x starts at 1. The loop runs while x > 0 and adds 1 to x each time. When does it end?	x bắt đầu từ 1. Vòng lặp chạy khi x > 0 và mỗi lần cộng 1 vào x. Khi nào nó kết thúc?
+x stays 1. The loop never ends.	x vẫn là 1. Vòng lặp không bao giờ kết thúc.
+yesterday	hôm qua
+your picture	ảnh của bạn
+zip(said, truth) walks through both lists together. Count the hits and divide.	zip(said, truth) đi qua cả hai danh sách cùng lúc. Đếm số lần trúng rồi chia.
+{} GB, with room to work {} GB	{} GB, thêm chỗ để làm việc là {} GB
+{} What does this show: {}	{} Dòng này hiện ra gì: {}
+{} What is f(f({}))?	{} f(f({})) là bao nhiêu?
+{} What is in x at the end?	{} Cuối cùng trong x có gì?
+{} What is {}?	{} {} là bao nhiêu?
+{} billion numbers change from 32 bits to 16 bits. How many gigabytes are saved?	{} tỷ con số chuyển từ 32 bit sang 16 bit. Tiết kiệm được bao nhiêu gigabyte?
+{} characters	{} ký tự
+{} columns × 80 bands = {} numbers a second	{} cột × 80 dải = {} con số mỗi giây
+{} false alarms	{} báo động giả
+{} frames, {} numbers	{} khung, {} con số
+{} gives {}, but it should give {}.	{} cho ra {}, nhưng đúng ra phải là {}.
+{} goes in, {} comes out	{} đi vào, {} đi ra
+{} ms each	mỗi lát {} ms
+{} ms long, about {} waves a second	dài {} ms, khoảng {} sóng mỗi giây
+{} of 4 moves are raised. Mean size of a push: {}	{} trên 4 động tác được nâng lên. Độ lớn trung bình của một cú đẩy: {}
+{} of 4 useful pages kept, {} without the second look	Giữ được {} trên 4 trang có ích, {} nếu không nhìn lần hai
+{} of 50 steps, every spot may change	{} trên 50 bước, điểm nào cũng có thể thay đổi
+{} of 50 steps, {} of your picture stays	{} trên 50 bước, ảnh của bạn còn lại {}
+{} of the picture agrees with the sketch	{} bức ảnh khớp với bản phác thảo
+{} of the words found are the answer	{} số từ tìm được là câu trả lời
+{} of {} details are left	Còn lại {} trên {} chi tiết
+{} of {} details can still be found	Vẫn tìm lại được {} trên {} chi tiết
+{} of {} faults found	Tìm ra {} trên {} hỏng hóc
+{} of {} right. No limit does better.	Đúng {} trên {}. Không giới hạn nào tốt hơn.
+{} of {} right: +{} for right, −{} for wrong	{} trên {} đúng: +{} cho đúng, −{} cho sai
+{} of {} right: nothing to learn	{} trên {} đúng: không còn gì để học
+{} of {} rows kept, mean {}	Giữ {} trên {} hàng, trung bình {}
+{} of {} signs are different	{} trên {} ký tự khác nhau
+{} own taste, {} the crowd	{} sở thích riêng, {} đám đông
+{} pages are found but not followed: work on the answers first	{} trang được tìm thấy nhưng không được làm theo: hãy cải thiện câu trả lời trước
+{} pages are not found: work on the search first	{} trang không được tìm thấy: hãy cải thiện việc tìm kiếm trước
+{} pages brought at once	mang về {} trang cùng lúc
+{} pieces, {} words to store	{} đoạn, {} từ phải lưu
+{} rounds	{} vòng
+{} rows left, the guess is off by {} cups	Còn {} hàng, dự đoán sai {} cốc
+{} shared	{} chung
+{} shots	{} cú sút
+{} spreads	{} lần độ phân tán
+{} stands {} times in a text of {} words	{} xuất hiện {} lần trong văn bản {} từ
+{} steps, {} of the way off at the end	{} bước, cuối cùng lệch {} quãng đường
+{} steps: all right in {} of 100 jobs, with checks in {}	{} bước: đúng hết trong {} trên 100 công việc, có kiểm tra thì {}
+{} swapped, {} missing, {} added: word error rate {}	{} bị thay, {} bị thiếu, {} bị thêm: tỷ lệ lỗi từ {}
+{} times as fast	nhanh gấp {} lần
+{} times as fast. Talking takes {} of each step	nhanh gấp {} lần. Trao đổi chiếm {} của mỗi bước
+{} times faster	nhanh hơn {} lần
+{} times the old chance, and it counts in full	Gấp {} lần xác suất cũ, và được tính trọn vẹn
+{} times the old chance, but it counts as {}	Gấp {} lần xác suất cũ, nhưng chỉ tính là {}
+{} words were said. {} were swapped, {} are missing, {} were added. What is the word error rate in %?	Đã nói {} từ. {} từ bị thay, {} từ bị thiếu, {} từ bị thêm. Tỷ lệ lỗi từ là bao nhiêu %?
+{} × {} × {} = {} runs to try	{} × {} × {} = {} lần chạy phải thử
+“{}”: with no blank between them, two l became one	“{}”: không có ký hiệu trống ở giữa nên hai chữ l nhập thành một

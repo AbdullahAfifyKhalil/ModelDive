@@ -18497,3 +18497,1475 @@ your machine and its electricity	mesin anda dan elektriknya
 “{}”: {} after its own prompt, {} after the other	“{}”: {} selepas promptnya sendiri, {} selepas yang satu lagi
 “{}”: {}%, place {}	“{}”: {}%, tempat {}
 … and {} more	… dan {} lagi
+"#" * 3 gives ###.	"#" * 3 memberi ###.
+(Swapped + missing + added) ÷ words said.	(Ditukar + tertinggal + ditambah) ÷ perkataan yang disebut.
+(x − smallest) ÷ (largest − smallest) for every x.	(x − terkecil) ÷ (terbesar − terkecil) untuk setiap x.
++ joins a text only with a text. Turn the number into text with str(), or put a comma inside print.	+ hanya mencantumkan teks dengan teks. Tukar nombor kepada teks dengan str(), atau letak koma di dalam print.
+// divides and drops the rest. % gives only the rest.	// membahagi dan membuang bakinya. % memberi bakinya sahaja.
+1,000 ÷ step gives the columns in a second. Times the bands.	1,000 ÷ langkah memberi bilangan lajur dalam sesaat. Kali jalur.
+10 words were said. One was swapped and one is missing. What is the word error rate?	10 perkataan disebut. Satu ditukar dan satu tertinggal. Berapakah kadar ralat perkataan?
+2 (keys and values) × layers × width × tokens × bytes.	2 (kunci dan nilai) × lapisan × lebar × token × bait.
+2 is at position 2, the last one.	2 berada di kedudukan 2, yang terakhir.
+25 is not bigger than 25. For that you write >=, bigger or equal.	25 tidak lebih besar daripada 25. Untuk itu anda menulis >=, lebih besar atau sama.
+32 passes	32 laluan
+4 passes	4 laluan
+5 is at position 0, because counting starts at 0.	5 berada di kedudukan 0, kerana kiraan bermula pada 0.
+600 days of a bakery: weekday, warmth, offer, the sales of yesterday and of a week ago, and the kilos sold. Train a network to predict a number	600 hari sebuah kedai roti: hari dalam minggu, suhu, tawaran, jualan semalam dan seminggu lalu, serta kilo yang terjual. Latih rangkaian untuk meramal satu nombor
+7 billion weights	7 bilion pemberat
+70% yes from each	70% ya daripada setiap orang
+8 examples fit. You want a batch of 32. How many passes come before one step?	8 contoh muat. Anda mahu kelompok 32. Berapa laluan sebelum satu langkah?
+8 passes	8 laluan
+A big batch on a small machine	Kelompok besar pada mesin kecil
+A bracket was opened and never closed. Count the opening and closing brackets.	Satu kurungan dibuka dan tidak pernah ditutup. Kira kurungan buka dan kurungan tutup.
+A check after each step	Semakan selepas setiap langkah
+A check that the program itself makes was not true.	Semakan yang dibuat oleh atur cara itu sendiri tidak benar.
+A checksum works like a fingerprint. It reads the whole file and makes one short code out of it.	Hasil tambah semak berfungsi seperti cap jari. Ia membaca seluruh fail dan membuat satu kod pendek daripadanya.
+A cleaning robot gets a point for every bit of dirt it picks up. That sounds fair.	Robot pembersih mendapat satu mata bagi setiap kotoran yang dikutipnya. Kedengarannya adil.
+A cleverer way looks twice for each step: here, and where the step would end. It goes the middle way.	Cara yang lebih bijak melihat dua kali bagi setiap langkah: di sini, dan di tempat langkah itu akan berakhir. Ia mengambil arah tengah.
+A column holds {}. You keep the values above {}. What is their mean?	Satu lajur memegang {}. Anda menyimpan nilai di atas {}. Berapakah puratanya?
+A computer's chance is a fixed list of numbers. The seed says where it begins. Same seed, same list.	Nasib dalam komputer ialah senarai nombor yang tetap. Benih memberitahu di mana ia bermula. Benih yang sama, senarai yang sama.
+A detail was left out of the summary, and the page is gone. What can the agent do?	Satu butiran tertinggal daripada ringkasan, dan halamannya sudah hilang. Apa yang boleh dibuat oleh ejen?
+A dictionary keeps each value under a name instead of a position. This name is called the key.	Kamus menyimpan setiap nilai di bawah nama dan bukan kedudukan. Nama ini dipanggil kunci.
+A faster model	Model yang lebih pantas
+A few tries may have been luck	Beberapa cubaan mungkin hanya nasib
+A film came out today and nobody has clicked it. How can it still be suggested?	Sebuah filem keluar hari ini dan belum ada sesiapa mengkliknya. Bagaimanakah ia masih boleh dicadangkan?
+A film has {} frames in each second and lasts {} seconds. How many pictures must be painted?	Sebuah filem ada {} bingkai sesaat dan berlangsung {} saat. Berapa gambar mesti dilukis?
+A film is many pictures in a second, called frames. Painted one by one, each would be a little different, and the film would flicker.	Filem ialah banyak gambar dalam sesaat, dipanggil bingkai. Jika dilukis satu demi satu, setiap satu akan sedikit berbeza dan filem akan berkelip.
+A filter keeps 4 of 10 rows. You want the mean of the kept rows. What do you divide their sum by?	Satu penapis menyimpan 4 daripada 10 baris. Anda mahu purata baris yang disimpan. Dengan apa anda membahagi jumlahnya?
+A full painting takes {} steps. You start from your own picture with a strength of {}%. How many steps are run?	Lukisan penuh mengambil {} langkah. Anda bermula daripada gambar sendiri dengan kekuatan {}%. Berapa langkah dijalankan?
+A function shows its result with print, but has no return. Can the next line calculate with the result?	Satu fungsi menunjukkan hasilnya dengan print, tetapi tiada return. Bolehkah baris seterusnya mengira dengan hasil itu?
+A good agent also writes notes into a file. The desk stays free, and it looks a note up when it needs it.	Ejen yang baik juga menulis nota ke dalam fail. Meja kekal lapang, dan ia mencari nota apabila memerlukannya.
+A graph only says who is joined to whom. Draw it this way or that way, it is the same graph. But a model wants numbers.	Graf hanya memberitahu siapa bersambung dengan siapa. Lukis begini atau begitu, ia graf yang sama. Tetapi model mahukan nombor.
+A helper that never gives up can cost a lot of money. Yours stops after ten steps.	Pembantu yang tidak pernah berputus asa boleh memakan banyak wang. Pembantu anda berhenti selepas sepuluh langkah.
+A helper with tools	Pembantu dengan alat
+A higher guidance	Panduan yang lebih tinggi
+A hundred additions in three lines. Look at Step by step to see the loop turn.	Seratus penambahan dalam tiga baris. Lihat Langkah demi langkah untuk melihat gelung berpusing.
+A library is ready code that others wrote. NumPy is the library for arrays: many numbers of the same kind.	Pustaka ialah kod siap yang ditulis oleh orang lain. NumPy ialah pustaka untuk tatasusunan: banyak nombor daripada jenis yang sama.
+A limit decides when to call. If it is low, you get many false alarms. If it is high, you miss real faults.	Satu had menentukan bila hendak memberi amaran. Jika rendah, anda mendapat banyak penggera palsu. Jika tinggi, anda terlepas kerosakan sebenar.
+A line with if, for, while, def or else ends with a colon.	Baris dengan if, for, while, def atau else berakhir dengan titik bertindih.
+A list keeps many values in a row, under one name. It stands in square brackets, with commas between the values.	Senarai menyimpan banyak nilai sederet, di bawah satu nama. Ia berada dalam kurungan siku, dengan koma antara nilai.
+A list of three texts	Senarai tiga teks
+A list of {} words	Senarai {} perkataan
+A long text is read once, that is quick.	Teks panjang dibaca sekali sahaja, itu cepat.
+A longer mean would be wrong	Purata yang lebih panjang adalah salah
+A longer plan	Rancangan yang lebih panjang
+A loop needs a row of values, for example a list or range(5).	Gelung memerlukan sederet nilai, contohnya senarai atau range(5).
+A loud robot is still a robot.	Robot yang kuat tetap robot.
+A map of the goal	Peta gol
+A mask marks the part that may change. Everything outside is taken from your own picture.	Topeng menandakan bahagian yang boleh berubah. Semua di luarnya diambil daripada gambar anda sendiri.
+A million things in a moment	Sejuta barang dalam sekejap
+A model can only write text. Your program must do the work. Write call(name, inputs): find the function in tools and give back what it returns for the list inputs. If there is no such tool, give back the text no such tool.	Model hanya boleh menulis teks. Atur cara anda mesti membuat kerjanya. Tulis call(name, inputs): cari fungsi dalam tools dan pulangkan apa yang dipulangkannya untuk senarai inputs. Jika tiada alat begitu, pulangkan teks no such tool.
+A model can turn a few seconds of speech into a place on a map. The same person lands close by every time.	Model boleh menukar beberapa saat pertuturan menjadi satu tempat pada peta. Orang yang sama jatuh berdekatan setiap kali.
+A model cannot press a button. It writes a small form: the name of the tool, and what goes into its fields.	Model tidak boleh menekan butang. Ia menulis borang kecil: nama alat, dan apa yang masuk ke dalam medannya.
+A molecule is a graph. The atoms are the dots, the bonds are the lines. This one is alcohol.	Molekul ialah graf. Atom ialah titiknya, ikatan ialah garisnya. Yang ini ialah alkohol.
+A move brings {} points. The critic expected {}. How strongly, and in which direction, is the move pushed?	Satu gerakan membawa {} mata. Pengkritik menjangka {}. Sekuat mana, dan ke arah mana, gerakan itu ditolak?
+A move has a chance of {}%. It may grow by {}% of itself in one round. Up to which chance, in %, does pushing still count?	Satu gerakan ada kebarangkalian {}%. Ia boleh naik {}% daripada dirinya dalam satu pusingan. Sehingga kebarangkalian berapa, dalam %, tolakan masih dikira?
+A name for a value	Nama untuk satu nilai
+A name holds one value. The old one is gone.	Satu nama memegang satu nilai. Yang lama sudah hilang.
+A new person arrives. Their row in the table is empty, so there is nothing to learn from yet.	Seorang baharu tiba. Barisnya dalam jadual kosong, jadi belum ada apa-apa untuk dipelajari.
+A new slice starts every {} thousandths of a second, and each has {} bands. How many numbers is that in a second?	Hirisan baharu bermula setiap {} perseribu saat, dan setiap satu ada {} jalur. Berapa nombor sesaat?
+A number and a text do not fit together. Python stops.	Nombor dan teks tidak sepadan. Python berhenti.
+A page can hide an order, and a model can fall for it. Plan for the day when that happens.	Halaman boleh menyembunyikan arahan, dan model boleh terpedaya. Rancang untuk hari apabila itu berlaku.
+A person has made {} clicks. The crowd weighs as much as {} clicks. What is the share of the person's own taste, from 0 to 1?	Seseorang telah membuat {} klik. Orang ramai seberat {} klik. Berapakah bahagian cita rasa orang itu sendiri, dari 0 hingga 1?
+A person has the numbers {} and {}. A film has {} and {}. How many stars does the model expect?	Seseorang ada nombor {} dan {}. Sebuah filem ada {} dan {}. Berapa bintang yang dijangka oleh model?
+A picture is {} × {} pixels. Its code is 8 times smaller on each side and has 4 layers. How many numbers are in the code?	Sebuah gambar bersaiz {} × {} piksel. Kodnya 8 kali lebih kecil pada setiap sisi dan ada 4 lapisan. Berapa nombor ada dalam kod?
+A picture of 512 × 512 pixels holds 786,432 numbers. To clean all of them at every step is slow.	Gambar 512 × 512 piksel memegang 786,432 nombor. Membersihkan semuanya pada setiap langkah adalah perlahan.
+A place for every dot	Satu tempat untuk setiap titik
+A place in a list or a text is a whole number.	Tempat dalam senarai atau teks ialah nombor bulat.
+A player can shoot to the left, the middle or the right. At first all three are equally likely.	Seorang pemain boleh menendang ke kiri, tengah atau kanan. Pada mulanya ketiga-tiganya sama kemungkinannya.
+A sampler takes {} steps. Looks in each step: {}. One look takes {} seconds. How many seconds is that?	Pensampel mengambil {} langkah. Pandangan dalam setiap langkah: {}. Satu pandangan mengambil {} saat. Berapa saat semuanya?
+A search for exact words finds X-204 at once. But it misses a page that says it in other words.	Carian perkataan tepat menemui X-204 serta-merta. Tetapi ia terlepas halaman yang menyebutnya dengan perkataan lain.
+A second model reads the question together with each page. That is slow, but it judges much better.	Model kedua membaca soalan bersama setiap halaman. Itu perlahan, tetapi ia menilai jauh lebih baik.
+A sensor measures a machine every hour. Nobody can tell you in advance what a fault will look like.	Penderia mengukur sebuah mesin setiap jam. Tiada sesiapa boleh memberitahu lebih awal rupa sesuatu kerosakan.
+A sensor shows {}. Expected was {}, and the usual spread is {}. How many spreads is it away?	Penderia menunjukkan {}. Yang dijangka ialah {}, dan sebaran biasa ialah {}. Berapa sebaran jauhnya?
+A sheet of paper is 1 thick. Each fold doubles that. Count in folds how many it takes to reach 1000 or more.	Sehelai kertas tebalnya 1. Setiap lipatan menggandakannya. Kira dalam folds berapa lipatan yang diperlukan untuk mencapai 1000 atau lebih.
+A shop has a million things. If a big network looks at each of them for you, you wait for many minutes.	Sebuah kedai ada sejuta barang. Jika rangkaian besar melihat setiap satu untuk anda, anda menunggu banyak minit.
+A shop sold {} cups in one week. What is the trend in the middle of this week?	Sebuah kedai menjual {} cawan dalam seminggu. Apakah trend di tengah minggu ini?
+A simple clue is friends in common. Two people who share three friends may well meet one day.	Petunjuk mudah ialah kawan yang sama. Dua orang yang berkongsi tiga kawan mungkin akan bertemu suatu hari nanti.
+A sketch with the house on the left	Lakaran dengan rumah di sebelah kiri
+A small program	Satu atur cara kecil
+A small program compares each result with the right one. Nobody has to read the tries.	Satu atur cara kecil membandingkan setiap hasil dengan yang betul. Tiada sesiapa perlu membaca cubaan itu.
+A small search engine	Enjin carian kecil
+A staircase	Tangga
+A summary makes room. But it is shorter, so details get lost.	Ringkasan memberi ruang. Tetapi ia lebih pendek, jadi butiran hilang.
+A table can be a list in which every row is a dictionary. The keys are the names of the columns.	Jadual boleh menjadi senarai di mana setiap baris ialah kamus. Kuncinya ialah nama lajur.
+A text began with a quote and has no closing quote.	Satu teks bermula dengan tanda petik dan tiada tanda petik penutup.
+A text has {} words. Pieces are {} words long and share {} words with the next one. How many pieces are there?	Satu teks ada {} perkataan. Cebisannya {} perkataan panjang dan berkongsi {} perkataan dengan yang seterusnya. Berapa cebisan yang ada?
+A variable is a name for a value. The line x = 3 puts the 3 into a box called x.	Pemboleh ubah ialah nama untuk satu nilai. Baris x = 3 meletakkan 3 ke dalam kotak bernama x.
+A voice makes {} waves a second. How many waves are in a sound of {} seconds?	Satu suara membuat {} gelombang sesaat. Berapa gelombang dalam bunyi selama {} saat?
+A voice says every word right, but it sounds like a robot. What is missing?	Satu suara menyebut setiap perkataan dengan betul, tetapi berbunyi seperti robot. Apa yang kurang?
+Above, below or zero	Di atas, di bawah atau sifar
+Add 1 ÷ (60 + place) for both lists. High in both beats first in only one.	Tambahkan 1 ÷ (60 + tempat) untuk kedua-dua senarai. Tinggi dalam kedua-duanya mengatasi yang pertama dalam satu sahaja.
+Add a third change	Tambah perubahan ketiga
+Add machines. Then make the talking cheaper.	Tambah mesin. Kemudian jadikan perbincangan lebih murah.
+Add the numbers from 1 to 100	Tambahkan nombor dari 1 hingga 100
+Add the seven days and divide by 7.	Tambahkan tujuh hari itu dan bahagi dengan 7.
+Add them up and divide by how many there are.	Tambahkan semuanya dan bahagi dengan bilangannya.
+Add up the hits and divide by the best possible order. One number is left, and 1 is perfect. It is called NDCG.	Tambahkan yang kena dan bahagi dengan susunan terbaik yang mungkin. Satu nombor tinggal, dan 1 adalah sempurna. Ia dipanggil NDCG.
+Add {}	Tambah {}
+After 1,000 steps of {}: {} instead of {}	Selepas 1,000 langkah sebanyak {}: {} dan bukan {}
+After many shots a good habit has grown. The player never wrote down what each corner is worth.	Selepas banyak tendangan, tabiat yang baik terbentuk. Pemain tidak pernah mencatat nilai setiap penjuru.
+After one round	Selepas satu pusingan
+After one round x is 2, and 2 is still bigger than 0.	Selepas satu pusingan x ialah 2, dan 2 masih lebih besar daripada 0.
+After {} minutes: {} points, {} of {} spots clean	Selepas {} minit: {} mata, {} daripada {} titik bersih
+After {} of {} rounds, total is {}	Selepas {} daripada {} pusingan, total ialah {}
+After {} shots and {} goals: the right corner has {}	Selepas {} tendangan dan {} gol: penjuru kanan ada {}
+After {} slices: “{}”	Selepas {} hirisan: “{}”
+Agents and your documents	Ejen dan dokumen anda
+All eight tries are right. What does the model learn from them?	Kelapan-lapan cubaan betul. Apa yang dipelajari oleh model daripadanya?
+All numbers at once	Semua nombor sekali gus
+All steps × the strength.	Semua langkah × kekuatan.
+All the words are already there.	Semua perkataan sudah ada.
+Almost nothing	Hampir tiada apa-apa
+Always compare with a very simple guess: the same as last week. A model must beat that to be worth its work.	Sentiasa bandingkan dengan tekaan yang sangat mudah: sama seperti minggu lalu. Model mesti mengatasinya untuk berbaloi.
+Amount of luck	Banyaknya nasib
+An agent makes few mistakes, but long jobs still fail. What helps most?	Ejen membuat sedikit kesilapan, tetapi kerja panjang masih gagal. Apa yang paling membantu?
+An agent sees only what lies on its desk: the text it gets with each step. When the desk is full, old pages fall off.	Ejen hanya melihat apa yang ada di atas mejanya: teks yang diterimanya pada setiap langkah. Apabila meja penuh, halaman lama jatuh.
+An agent sorts your photos into albums. Which right should it not get?	Ejen menyusun foto anda ke dalam album. Hak manakah yang tidak patut diperolehnya?
+An agent without a limit can run forever. Write agent(goal): begin with x = 0 and put step(x) into x again and again until x is at least goal, but at most 10 times. Give back x and how many steps it took.	Ejen tanpa had boleh berjalan selama-lamanya. Tulis agent(goal): mulakan dengan x = 0 dan masukkan step(x) ke dalam x berulang kali sehingga x sekurang-kurangnya goal, tetapi paling banyak 10 kali. Pulangkan x dan berapa langkah yang diambil.
+An array knows its shape, here 2 rows and 3 columns. The work runs in fast machine code, much quicker than a Python loop.	Tatasusunan tahu bentuknya, di sini 2 baris dan 3 lajur. Kerjanya berjalan dalam kod mesin yang pantas, jauh lebih laju daripada gelung Python.
+An error	Ralat
+Ana and Ben	Ana dan Ben
+Ana and Ben share 3 of 4 friends. Ana and Cem share 3 of 30. Which two are more likely to meet?	Ana dan Ben berkongsi 3 daripada 4 kawan. Ana dan Cem berkongsi 3 daripada 30. Dua orang manakah yang lebih mungkin bertemu?
+Ana and Cem	Ana dan Cem
+Another code, so other data: row {}	Kod lain, jadi data lain: baris {}
+Answer from your own pages	Jawab daripada halaman anda sendiri
+Ask before every round. Stop as soon as the answer is False.	Tanya sebelum setiap pusingan. Berhenti sebaik sahaja jawapannya False.
+Ask first whether name is in tools. tools[name](*inputs) hands over the list one by one.	Tanya dahulu sama ada name ada dalam tools. tools[name](*inputs) menyerahkan isi senarai satu demi satu.
+Ask from the top. The first question with the answer True wins; else takes the rest.	Tanya dari atas. Soalan pertama dengan jawapan True menang; else mengambil yang selebihnya.
+Ask it about a day	Tanya tentang satu hari
+Ask me before it acts	Tanya saya sebelum ia bertindak
+At every step	Pada setiap langkah
+At first each atom only knows itself. In each round it hears from its neighbours, so news travels one bond further.	Pada mulanya setiap atom hanya tahu tentang dirinya. Dalam setiap pusingan ia mendengar daripada jirannya, jadi berita bergerak satu ikatan lebih jauh.
+At last all of this becomes a wave, and the loudspeaker can play it.	Akhirnya semua ini menjadi gelombang, dan pembesar suara boleh memainkannya.
+At random from the whole year	Secara rawak daripada seluruh tahun
+At the end all atoms are added up to one short list. From this list the model guesses: does it dissolve in water?	Pada akhirnya semua atom ditambah menjadi satu senarai pendek. Daripada senarai ini model meneka: adakah ia larut dalam air?
+At the start	Pada mulanya
+At the start there is only noise.	Pada mulanya hanya ada hingar.
+Atoms are dots too	Atom juga titik
+Attention by hand	Perhatian dengan tangan
+Average for each city	Purata bagi setiap bandar
+Beat yesterday	Atasi semalam
+Before the first step	Sebelum langkah pertama
+Bend	Bengkok
+Bend the road, then change the number of steps.	Bengkokkan jalan, kemudian ubah bilangan langkah.
+Better answers	Jawapan yang lebih baik
+Better search, better pieces	Carian lebih baik, cebisan lebih baik
+Better than expected	Lebih baik daripada dijangka
+Better than expected: do it more. Worse: do it less. The learning gets much calmer.	Lebih baik daripada dijangka: buat lebih kerap. Lebih teruk: buat lebih jarang. Pembelajaran menjadi jauh lebih tenang.
+Between texts, + joins. Between numbers, + adds. A text and a number do not fit together.	Antara teks, + mencantumkan. Antara nombor, + menambah. Teks dan nombor tidak sepadan.
+Between two texts, + joins them. So "3" + "4" becomes the text "34".	Antara dua teks, + mencantumkannya. Jadi "3" + "4" menjadi teks "34".
+Big changes need more memory	Perubahan besar memerlukan lebih banyak memori
+Big pieces cannot be stored	Cebisan besar tidak boleh disimpan
+Billions of numbers × bits ÷ 8 = gigabytes.	Bilion nombor × bit ÷ 8 = gigabait.
+Billions of parameters	Bilion parameter
+Billions of parameters × bits ÷ 8 = gigabytes.	Bilion parameter × bit ÷ 8 = gigabait.
+Billions of parameters × bytes for each = gigabytes.	Bilion parameter × bait untuk setiap satu = gigabait.
+Both 5 and 7	Kedua-dua 5 dan 7
+Both lists have one hit in the first five. Which list is better?	Kedua-dua senarai ada satu yang kena dalam lima pertama. Senarai manakah yang lebih baik?
+Both say yes	Kedua-duanya berkata ya
+Both the same, it is 3 each time	Kedua-duanya sama, 3 setiap kali
+Both yes by chance, plus both no by chance.	Kedua-duanya ya secara kebetulan, tambah kedua-duanya tidak secara kebetulan.
+Bread sales (table with numbers to predict)	Jualan roti (jadual dengan nombor untuk diramal)
+Bright cells show which earlier words the model uses for each word. If the page says there is no attention, your model works in another way: open the small demo model to see it.	Sel yang terang menunjukkan perkataan terdahulu yang digunakan oleh model untuk setiap perkataan. Jika halaman mengatakan tiada perhatian, model anda bekerja dengan cara lain: buka model demo kecil untuk melihatnya.
+Bring mine back	Kembalikan yang saya
+Bring more pages, and make the answers more faithful. Where is the weak spot?	Bawa lebih banyak halaman, dan jadikan jawapan lebih setia. Di manakah titik lemahnya?
+Bring numbers to the same size	Jadikan nombor pada skala yang sama
+Build a helper that uses tools	Bina pembantu yang menggunakan alat
+Build a small search in three programs, then let a model answer from the page it finds.	Bina carian kecil dalam tiga atur cara, kemudian biarkan model menjawab daripada halaman yang ditemuinya.
+Build the dict count: each word is a key, and its value is how often the word comes.	Bina kamus count: setiap perkataan ialah kunci, dan nilainya ialah berapa kali perkataan itu muncul.
+Build the list long with only those words that have more than four letters.	Bina senarai long dengan hanya perkataan yang ada lebih daripada empat huruf.
+But a cut can fall in the middle of the answer. Then no piece holds all of it.	Tetapi potongan boleh jatuh di tengah jawapan. Maka tiada cebisan yang memegang semuanya.
+But a tiny step can get lost when it is added to a big weight. So the weights are also kept in 32 bits, and the steps are added there.	Tetapi langkah yang amat kecil boleh hilang apabila ditambah kepada pemberat yang besar. Jadi pemberat juga disimpan dalam 32 bit, dan langkah ditambah di situ.
+But someone who knows everybody shares friends with all. So divide by the number of all friends that the two have.	Tetapi orang yang mengenali semua orang berkongsi kawan dengan semua. Jadi bahagi dengan bilangan semua kawan mereka berdua.
+By chance {}, in truth {}: kappa {}	Secara kebetulan {}, sebenarnya {}: kappa {}
+By its description	Melalui penerangannya
+By its stars	Melalui bintangnya
+By layers	Mengikut lapisan
+Call a tool by its name	Panggil alat mengikut namanya
+Care of the machine	Penjagaan mesin
+Celebrate, it is better	Raikan, ia lebih baik
+Cem knows so many people that 3 says little.	Cem mengenali begitu ramai orang sehingga 3 tidak bermakna sangat.
+Change a single digit, and the code is a different one. Write it in your log, and you will always know which data it was.	Ubah satu digit sahaja, dan kodnya menjadi lain. Tulis kod itu dalam log anda, dan anda sentiasa tahu data yang mana.
+Change how fast and how high the voice speaks.	Ubah selaju mana dan setinggi mana suara itu bertutur.
+Change how long a slice is, and how far it is to the next one.	Ubah panjang satu hirisan, dan jarak ke hirisan seterusnya.
+Change how often both say yes, and how often they agree.	Ubah sekerap mana kedua-duanya berkata ya, dan sekerap mana mereka bersetuju.
+Change only a part	Ubah satu bahagian sahaja
+Change the length and the frames in each second.	Ubah tempoh dan bilangan bingkai sesaat.
+Change the length of the walks and how many there are.	Ubah panjang perjalanan dan bilangannya.
+Change the number of things, and how many are picked for a closer look.	Ubah bilangan barang, dan berapa yang dipilih untuk dilihat lebih dekat.
+Change the size of the model and the bits. How many cards does it take?	Ubah saiz model dan bitnya. Berapa kad yang diperlukan?
+Change the size of the picture and the number of steps.	Ubah saiz gambar dan bilangan langkah.
+Change the size of the pieces and how much they overlap. Does one piece hold the whole answer?	Ubah saiz cebisan dan sebanyak mana ia bertindih. Adakah satu cebisan memegang seluruh jawapan?
+Change the strength. Then switch the mask on.	Ubah kekuatan. Kemudian hidupkan topeng.
+Change the tries and the share that is right. When is there nothing to learn?	Ubah bilangan cubaan dan bahagian yang betul. Bilakah tiada apa-apa untuk dipelajari?
+Check the exercise	Semak latihan
+Choose a question and a number. Then let the model make a mistake in the form.	Pilih satu soalan dan satu nombor. Kemudian biarkan model membuat kesilapan dalam borang.
+Choose a question and see which pages point the same way.	Pilih satu soalan dan lihat halaman mana yang menghala ke arah yang sama.
+Choose a question. Then decide how much each of the two lists counts.	Pilih satu soalan. Kemudian tentukan sebanyak mana setiap senarai dikira.
+Choose a row and change its price. Then put it back.	Pilih satu baris dan ubah harganya. Kemudian kembalikan harga asal.
+Choose a text and go through the steps.	Pilih satu teks dan lalui langkah-langkahnya.
+Choose a way	Pilih satu jalan
+Choose an error. Find its line and see how it is repaired.	Pilih satu ralat. Cari barisnya dan lihat cara ia dibaiki.
+Choose how far to count, then go through the loop step by step.	Pilih sejauh mana hendak mengira, kemudian lalui gelung langkah demi langkah.
+Choose how many days to look back. Which two help most?	Pilih berapa hari untuk melihat ke belakang. Dua yang mana paling membantu?
+Choose how many pages are brought, and how many are kept.	Pilih berapa halaman dibawa, dan berapa yang disimpan.
+Choose the first value, and how many times 1 is added.	Pilih nilai pertama, dan berapa kali 1 ditambah.
+Choose the kind of number and the size of one step.	Pilih jenis nombor dan saiz satu langkah.
+Choose the number. See what each line shows.	Pilih nombor. Lihat apa yang ditunjukkan oleh setiap baris.
+Choose the reward and give the robot more time.	Pilih ganjaran dan beri robot lebih banyak masa.
+Choose what goes in, and how many times the function is used.	Pilih apa yang masuk, dan berapa kali fungsi digunakan.
+Choose what the model guessed, and read it slice by slice.	Pilih apa yang diteka oleh model, dan baca hirisan demi hirisan.
+Choose what the model wrote and count the mistakes.	Pilih apa yang ditulis oleh model dan kira kesilapannya.
+Clean a text	Bersihkan teks
+Clearer orders, a better model	Arahan lebih jelas, model lebih baik
+Click an atom and change the rounds.	Klik satu atom dan ubah bilangan pusingan.
+Click the words to add them to the text. Then choose which one to look up.	Klik perkataan untuk menambahnya pada teks. Kemudian pilih yang mana hendak dicari.
+Click two people. Which pair fits best?	Klik dua orang. Pasangan manakah yang paling sesuai?
+Clicks	Klik
+Clicks ÷ (clicks + the weight of the crowd).	Klik ÷ (klik + berat orang ramai).
+Code lab	Makmal kod
+Colours cost nothing extra.	Warna tidak memerlukan kos tambahan.
+Command or Ctrl with Enter runs it too	Command atau Ctrl bersama Enter juga menjalankannya
+Compare with < for smaller, > for bigger and == for equal. The answer is always True or False.	Bandingkan dengan < untuk lebih kecil, > untuk lebih besar dan == untuk sama. Jawapannya sentiasa True atau False.
+Count all three and divide by the number of words that were said. This is the word error rate.	Kira ketiga-tiganya dan bahagi dengan bilangan perkataan yang disebut. Inilah kadar ralat perkataan.
+Count each pair of neighbours. The most frequent one is joined first.	Kira setiap pasangan jiran. Yang paling kerap dicantumkan dahulu.
+Count how many words of the question a page shares. That is already a search, only not a good one.	Kira berapa perkataan daripada soalan yang ada juga dalam halaman. Itu sudah satu carian, cuma belum carian yang baik.
+Count the names among the nearest ones. The most frequent wins.	Kira nama antara yang terdekat. Yang paling kerap menang.
+Count the pages whose word list holds the word. Ask first whether the count is 0.	Kira halaman yang senarai perkataannya memegang perkataan itu. Tanya dahulu sama ada kiraannya 0.
+Count the pairs with zip(pieces, pieces[1:]). Then walk with a while loop: on a hit go two places on, otherwise one.	Kira pasangan dengan zip(pieces, pieces[1:]). Kemudian bergerak dengan gelung while: apabila kena, maju dua tempat, jika tidak satu.
+Count the words	Kira perkataan
+Count the words of a text	Kira perkataan dalam teks
+Count three things: said 1 and true 1, all it said 1, all that are truly 1.	Kira tiga perkara: dikatakan 1 dan sebenarnya 1, semua yang dikatakan 1, semua yang sebenarnya 1.
+Cut the batch into more parts until it fits.	Potong kelompok menjadi lebih banyak bahagian sehingga ia muat.
+Cut the book into pieces	Potong buku menjadi cebisan
+Cutting does not change how loud it is.	Memotong tidak mengubah kekuatan bunyi.
+Day of the cut	Hari potongan
+Day {}: the model is off by {}, last week by {}	Hari {}: model tersasar {}, minggu lalu {}
+Days − the longest look back.	Hari − pandangan ke belakang yang paling jauh.
+Decide and repeat	Buat keputusan dan ulang
+Delete files	Padam fail
+Did it find it, did it use it?	Adakah ia menemuinya, adakah ia menggunakannya?
+Distance to {}: {}. But {} voices are inside the limit: it is too wide	Jarak ke {}: {}. Tetapi {} suara berada dalam had: ia terlalu luas
+Distance to {}: {}. Inside the limit: the same person	Jarak ke {}: {}. Dalam had: orang yang sama
+Distance to {}: {}. Outside the limit: nobody we know	Jarak ke {}: {}. Di luar had: tiada sesiapa yang kita kenali
+Divide the side by 8, take it times itself, then × 4 layers.	Bahagikan sisi dengan 8, darabkan dengan dirinya, kemudian × 4 lapisan.
+Do it for each	Buat untuk setiap satu
+Drag the new voice and set the limit. Who is let in?	Seret suara baharu dan tetapkan had. Siapa yang dibenarkan masuk?
+Draw the lines first	Lukis garis dahulu
+Drop both ideas	Buang kedua-dua idea
+Each new piece starts size − overlap words later. Take the overlap off the text, then divide.	Setiap cebisan baharu bermula saiz − pertindihan perkataan kemudian. Tolak pertindihan daripada teks, kemudian bahagi.
+Each row is one day: the weekday, how warm it was, whether there was an offer, the sales of yesterday and of a week ago. The last column is what to predict.	Setiap baris ialah satu hari: hari dalam minggu, sepanas mana cuacanya, sama ada terdapat tawaran, jualan semalam dan seminggu lalu. Lajur terakhir ialah apa yang perlu diramal.
+Each setting is trained once for every fold.	Setiap tetapan dilatih sekali untuk setiap lipatan data.
+Each step is right {}% of the time. How often are {} steps in a row all right, in %?	Setiap langkah betul {}% daripada masa. Sekerap mana {} langkah berturut-turut semuanya betul, dalam %?
+Each value has a position, and counting starts at 0. So temps[0] is the first value. temps[-1] is the last.	Setiap nilai ada kedudukan, dan kiraan bermula pada 0. Jadi temps[0] ialah nilai pertama. temps[-1] ialah yang terakhir.
+Eight animals are few. A heavy cat can still fool it.	Lapan haiwan itu sedikit. Kucing yang berat masih boleh memperdayakannya.
+Eight times as much	Lapan kali ganda
+Even the owner is turned away	Pemiliknya sendiri pun ditolak
+Every click says a little more. Step by step, the person's own taste counts more and the crowd counts less.	Setiap klik memberitahu sedikit lagi. Langkah demi langkah, cita rasa orang itu sendiri lebih dikira dan orang ramai kurang dikira.
+Every different word gets its own column.	Setiap perkataan berbeza mendapat lajurnya sendiri.
+Every page is found and followed	Setiap halaman ditemui dan diikut
+Every piece of text gets a place on a map of meaning. Texts about the same thing point the same way.	Setiap cebisan teks mendapat tempat pada peta makna. Teks tentang perkara yang sama menghala ke arah yang sama.
+Every table into strips	Setiap jadual menjadi jalur
+Every token reads the whole model once: memory speed ÷ model size.	Setiap token membaca seluruh model sekali: kelajuan memori ÷ saiz model.
+Every value of one knob meets every value of the others: multiply.	Setiap nilai satu tombol bertemu setiap nilai tombol yang lain: darabkan.
+Everyone gets errors, all the time. Read the red box: it names the line and says what to do.	Semua orang mendapat ralat, sepanjang masa. Baca kotak merah: ia menyebut barisnya dan memberitahu apa yang perlu dibuat.
+Experts at work ÷ all experts.	Pakar yang bekerja ÷ semua pakar.
+Faithful answers	Jawapan setia
+Few people look that far.	Sedikit orang melihat sejauh itu.
+Fewer, better steps	Kurang langkah, lebih baik
+Find the largest number in temps and its position. Store them in best and place. Write the loop yourself, without max.	Cari nombor terbesar dalam temps dan kedudukannya. Simpan dalam best dan place. Tulis gelung itu sendiri, tanpa max.
+Find the right page	Cari halaman yang betul
+Find this person's two numbers, so that the known stars fit.	Cari dua nombor orang ini, supaya bintang yang diketahui sepadan.
+First a list with math.exp(x) for every x, then its sum.	Mula-mula satu senarai dengan math.exp(x) untuk setiap x, kemudian jumlahnya.
+First count for each word what follows it, in a dict inside a dict. Then take the largest count.	Mula-mula kira untuk setiap perkataan apa yang mengikutinya, dalam kamus di dalam kamus. Kemudian ambil kiraan terbesar.
+First hit on place	Kena pertama di tempat
+First lines	Baris-baris pertama
+First look back	Pandangan pertama ke belakang
+First number	Nombor pertama
+First the text becomes sounds. The same letter can sound different in another word, so the model must know the word.	Mula-mula teks menjadi bunyi. Huruf yang sama boleh berbunyi lain dalam perkataan lain, jadi model mesti mengenali perkataannya.
+First value	Nilai pertama
+First x = 5, then x = x + 2. What is in x now?	Mula-mula x = 5, kemudian x = x + 2. Apa dalam x sekarang?
+Five people gave stars to five films. Many cells are empty, because nobody has seen everything.	Lima orang memberi bintang kepada lima filem. Banyak sel kosong, kerana tiada sesiapa menonton semuanya.
+Five small programs in Python, from one line to a word counter. Nothing to install.	Lima atur cara kecil dalam Python, daripada satu baris kepada pengira perkataan. Tiada apa-apa untuk dipasang.
+Fizz and buzz	Fizz dan buzz
+For a long job an agent makes a plan. It does one step, looks at the result, corrects it, and goes on.	Untuk kerja panjang, ejen membuat rancangan. Ia membuat satu langkah, melihat hasilnya, membetulkannya, dan meneruskan.
+For each slice the computer works out how strong the low and the high tones are. One slice becomes one column of the sound picture.	Bagi setiap hirisan, komputer mengira sekuat mana nada rendah dan nada tinggi. Satu hirisan menjadi satu lajur gambar bunyi.
+For that you must look at every value, in a list or in a dictionary.	Untuk itu anda mesti melihat setiap nilai, dalam senarai atau dalam kamus.
+For the mean of a column, add up its values and divide by the number of rows.	Untuk purata sesuatu lajur, tambahkan nilainya dan bahagi dengan bilangan baris.
+Four errors come again and again. Each name tells you what to look for.	Empat ralat datang berulang kali. Setiap nama memberitahu apa yang perlu dicari.
+Four machines hold the same model. The batch is shared out, and each machine works on its own part.	Empat mesin memegang model yang sama. Kelompok dibahagikan, dan setiap mesin mengerjakan bahagiannya sendiri.
+Fourteen days would work too.	Empat belas hari juga boleh.
+Frames in a second	Bingkai dalam sesaat
+Friday	Jumaat
+Friends in common ÷ all friends of the two, each counted once.	Kawan yang sama ÷ semua kawan mereka berdua, setiap seorang dikira sekali.
+Friends in common: {}. Friends in all: {}. They fit: {}	Kawan yang sama: {}. Kawan semuanya: {}. Kesesuaian: {}
+From an expert who has seen it	Daripada pakar yang telah menontonnya
+From letters to a voice	Daripada huruf kepada suara
+From scores to chances	Daripada skor kepada kebarangkalian
+From sound to letters	Daripada bunyi kepada huruf
+From the length of the film	Daripada tempoh filem
+From the stars people gave	Daripada bintang yang diberi orang
+Functions that belong to a text follow after a dot. strip() removes the space at both ends, lower() makes all letters small.	Fungsi milik teks ditulis selepas titik. strip() membuang ruang di kedua-dua hujung, lower() menjadikan semua huruf kecil.
+Get the loss below 0.2	Turunkan kerugian di bawah 0.2
+Give a language model a sum and let it try several times. Each try thinks in its own way.	Beri model bahasa satu soalan kira-kira dan biarkan ia mencuba beberapa kali. Setiap cubaan berfikir dengan caranya sendiri.
+Give both ways the same number of looks. Which one ends closer?	Beri kedua-dua cara bilangan pandangan yang sama. Yang mana berakhir lebih dekat?
+Give each person two numbers, and each film two numbers. Multiply them in pairs and add up. That should give the stars.	Beri setiap orang dua nombor, dan setiap filem dua nombor. Darabkannya berpasangan dan tambahkan. Itu sepatutnya memberi bintangnya.
+Give rare words more weight	Beri perkataan jarang lebih banyak berat
+Give the agent only the keys that its job needs. A door without a key stays shut, whatever the page says.	Beri ejen hanya kunci yang diperlukan oleh kerjanya. Pintu tanpa kunci kekal tertutup, apa pun kata halaman itu.
+Give work a name	Namakan kerja
+Go to a step of the run	Pergi ke satu langkah larian
+Good cases ÷ all cases.	Kes yang dikehendaki ÷ semua kes.
+Good on what it learned from, bad on new rows: it learned them by heart.	Baik pada apa yang dipelajarinya, teruk pada baris baharu: ia menghafalnya.
+Graphics cards cannot add 16 bits	Kad grafik tidak boleh menambah 16 bit
+Guess from the nearest example	Teka daripada contoh terdekat
+Guess the length of the rhythm. When is the rest smallest?	Teka panjang rentak. Bilakah baki paling kecil?
+Guesses	Tekaan
+Half the bits while training	Separuh bit semasa latihan
+Height of the voice	Ketinggian suara
+Here are eight weeks of a small ice cream shop: how many cups it sold each day. It looks like a tangle.	Inilah lapan minggu sebuah kedai aiskrim kecil: berapa cawan dijual setiap hari. Ia nampak kusut.
+Hide a film that the person really chose, and let the model make its list. Is the film among the first five?	Sembunyikan filem yang benar-benar dipilih oleh orang itu, dan biarkan model membuat senarainya. Adakah filem itu dalam lima yang pertama?
+Hiding is not the aim.	Menyembunyikan bukan tujuannya.
+Hits on places {} and {}: NDCG {}	Kena di tempat {} dan {}: NDCG {}
+Hours and minutes	Jam dan minit
+How a model calls a tool	Cara model memanggil alat
+How alike are two meanings?	Sejauh mana dua makna serupa?
+How big the number is	Sebesar mana nombornya
+How do you choose test days for a forecast?	Bagaimanakah anda memilih hari ujian untuk ramalan?
+How likely each move should be	Sejauh mana setiap gerakan patut mungkin
+How long can I send it back?	Sampai bila saya boleh menghantarnya balik?
+How many doublings?	Berapa kali berganda?
+How many times + 1	Berapa kali + 1
+How many words are wrong?	Berapa perkataan yang salah?
+How much is {} × 24?	Berapakah {} × 24?
+How much noise is called the strength. A little keeps your shapes. A lot, and your picture is forgotten.	Banyaknya hingar dipanggil kekuatan. Sedikit mengekalkan bentuk anda. Banyak, dan gambar anda dilupakan.
+How often it is used	Berapa kali ia digunakan
+How the model uses the page	Cara model menggunakan halaman
+How warm is {} °C in Fahrenheit?	Berapa panaskah {} °C dalam Fahrenheit?
+I cannot log in	Saya tidak dapat log masuk
+I read the error, correct the form and try again.	Saya membaca ralat, membetulkan borang dan mencuba lagi.
+I want my money again	Saya mahu wang saya kembali
+If nothing changes, the loop never ends. Then you stop the program yourself. On most computers the keys are Ctrl and C.	Jika tiada apa-apa berubah, gelung tidak pernah tamat. Kalau begitu anda menghentikan atur cara sendiri. Pada kebanyakan komputer kekuncinya ialah Ctrl dan C.
+If the answer changes when a part is off, the part was used.	Jika jawapan berubah apabila satu bahagian dimatikan, bahagian itu digunakan.
+If the word is in count, add 1. Otherwise begin with 1.	Jika perkataan ada dalam count, tambah 1. Jika tidak, mulakan dengan 1.
+In code, = does not mean equal. It means: work out the right side, then store it under the name on the left.	Dalam kod, = tidak bermaksud sama dengan. Ia bermaksud: kira bahagian kanan, kemudian simpan di bawah nama di sebelah kiri.
+In the result	Dalam hasil
+In the settings of the run	Dalam tetapan larian
+In training, a number usually takes 32 bits. With 16 bits it needs half the memory, and most sums run faster.	Dalam latihan, satu nombor biasanya mengambil 32 bit. Dengan 16 bit ia memerlukan separuh memori, dan kebanyakan kiraan berjalan lebih laju.
+Inputs × outputs, plus one bias for each output.	Input × output, tambah satu bias untuk setiap output.
+Inside the function this name gets a value only later. Give it a value first, or pass it in as an argument.	Di dalam fungsi, nama ini hanya mendapat nilai kemudian. Berikannya nilai dahulu, atau hantar masuk sebagai argumen.
+Is it a prime number?	Adakah ia nombor perdana?
+Is the list good?	Adakah senarai itu baik?
+Is this review friendly? People must write the answers that a model learns from. So let two people judge the same 20 texts.	Adakah ulasan ini mesra? Manusia mesti menulis jawapan yang dipelajari oleh model. Jadi biarkan dua orang menilai 20 teks yang sama.
+It adds 1 to every number	Ia menambah 1 kepada setiap nombor
+It adds 1 to the first number	Ia menambah 1 kepada nombor pertama
+It already finds nearly every page.	Ia sudah menemui hampir setiap halaman.
+It becomes more likely, 5 is above zero	Ia menjadi lebih mungkin, 5 lebih daripada sifar
+It can only judge pages that it gets to read.	Ia hanya boleh menilai halaman yang dapat dibacanya.
+It compares what a model said with the truth. You will meet this number on every page about tests.	Ia membandingkan apa yang dikatakan oleh model dengan yang sebenar. Anda akan menemui nombor ini di setiap halaman tentang ujian.
+It counts every word the same. But one lost word can turn the meaning around.	Ia mengira setiap perkataan sama. Tetapi satu perkataan yang hilang boleh menterbalikkan makna.
+It does not fit in one.	Ia tidak muat dalam satu.
+It fits. Passes before one step: {}	Ia muat. Laluan sebelum satu langkah: {}
+It follows what is rewarded.	Ia mengikut apa yang diberi ganjaran.
+It has none yet.	Ia belum ada satu pun.
+It is a goal. So this shot becomes a bit more likely next time. After a miss, nothing changes here.	Gol. Jadi tendangan ini menjadi sedikit lebih mungkin lain kali. Selepas tersasar, tiada apa-apa berubah di sini.
+It is a good sign, but try new ones	Itu petanda baik, tetapi cuba yang baharu
+It is a smaller picture	Gambarnya lebih kecil
+It is chance that you can repeat, if you know the seed.	Ia nasib yang boleh anda ulangi, jika anda tahu benihnya.
+It is right for every animal	Ia betul untuk setiap haiwan
+It is right for everyone who is not ill: 100 − the share who are.	Ia betul untuk semua yang tidak sakit: 100 − bahagian yang sakit.
+It is the rhythm that matters, not the amount.	Rentaknya yang penting, bukan jumlahnya.
+It is. Python itself wrote this message.	Sudah. Python sendiri yang menulis mesej ini.
+It may help a little, but it is not exact.	Ia mungkin membantu sedikit, tetapi tidak tepat.
+It needs {} GB and does not fit	Ia memerlukan {} GB dan tidak muat
+It never goes past the number in the brackets.	Ia tidak pernah melepasi nombor dalam kurungan.
+It never sees a map.	Ia tidak pernah melihat peta.
+It only knows moves and rewards.	Ia hanya tahu gerakan dan ganjaran.
+It only writes text. A form is text too.	Ia hanya menulis teks. Borang juga teks.
+It printed far too much, so it was stopped. Check when the loop ends.	Ia mencetak terlalu banyak, jadi ia dihentikan. Semak bila gelung tamat.
+It puts a 1 at the end	Ia meletakkan 1 di hujung
+It ran and printed nothing. print(…) shows a value.	Ia berjalan dan tidak mencetak apa-apa. print(…) menunjukkan nilai.
+It ran for ten seconds without an end. Most often a while loop never becomes False: check that something in the loop changes what it asks about.	Ia berjalan sepuluh saat tanpa tamat. Selalunya gelung while tidak pernah menjadi False: pastikan sesuatu dalam gelung mengubah perkara yang ditanyanya.
+It still shows the way.	Ia masih menunjukkan jalan.
+It takes {} cards, so it must be cut	Ia memerlukan {} kad, jadi ia mesti dipotong
+It would have shown big mistakes. It is only small.	Ia akan menunjukkan kesilapan besar. Ia cuma kecil.
+It would only fail sooner.	Ia cuma akan gagal lebih awal.
+Join each speck of noise to a picture with a straight line. The network learns which way the lines lead.	Sambungkan setiap titik hingar kepada gambar dengan garis lurus. Rangkaian belajar ke mana garis-garis itu menuju.
+Join equal neighbours first, then take out the blanks.	Cantumkan jiran yang sama dahulu, kemudian buang tanda kosong.
+Kappa takes this chance away: 0 is no better than chance, 1 is perfect. Is it low? Then write clearer rules and try again.	Kappa membuang kebetulan ini: 0 tidak lebih baik daripada kebetulan, 1 adalah sempurna. Rendahkah ia? Kalau begitu tulis peraturan yang lebih jelas dan cuba lagi.
+Keep a sum and a count for every city. Divide at the end.	Simpan satu jumlah dan satu kiraan untuk setiap bandar. Bahagi pada akhirnya.
+Keep one of them in a third name before you write over it.	Simpan salah satunya dalam nama ketiga sebelum anda menulis di atasnya.
+Keep the long words	Simpan perkataan panjang
+Keep the result in a name. Build the new inputs: result if x == "last", otherwise x.	Simpan hasil dalam satu nama. Bina input baharu: result jika x == "last", jika tidak x.
+Keep the values above the limit. Add them and divide by how many were kept.	Simpan nilai di atas had. Tambahkannya dan bahagi dengan bilangan yang disimpan.
+Keys the agent does not get	Kunci yang tidak diperoleh ejen
+Kind of number	Jenis nombor
+Learn the habit itself	Pelajari tabiat itu sendiri
+Learning by trying, in depth	Belajar dengan mencuba, secara mendalam
+Length of a slice	Panjang satu hirisan
+Length was not rewarded.	Panjangnya tidak diberi ganjaran.
+Let a loop do the work	Biarkan gelung membuat kerja
+Let it answer from the page	Biarkan ia menjawab daripada halaman
+Let one result feed the next	Biarkan satu hasil memberi kepada yang seterusnya
+Let the clicks come in. When does the order change?	Biarkan klik masuk. Bilakah susunannya berubah?
+Let the player shoot and watch the chances.	Biarkan pemain menendang dan perhatikan kebarangkaliannya.
+Let the sketch count more or less, and change the words.	Jadikan lakaran lebih atau kurang penting, dan ubah perkataannya.
+Likes and links	Suka dan pautan
+Limit {}: {} of {} faults found, {} false alarms	Had {}: {} daripada {} kerosakan ditemui, {} penggera palsu
+Line {}	Baris {}
+Line {} runs next, inside {}.	Baris {} berjalan seterusnya, di dalam {}.
+Line {} runs next.	Baris {} berjalan seterusnya.
+Lists, texts and tables	Senarai, teks dan jadual
+Long and good are two different things.	Panjang dan baik ialah dua perkara berbeza.
+Long answers, good or not	Jawapan panjang, baik atau tidak
+Look again, more closely	Lihat sekali lagi, dengan lebih teliti
+Look at how many friends there are in all.	Lihat berapa ramai kawan kesemuanya.
+Look at the bakery's days	Lihat hari-hari kedai roti
+Look for a seed that scores higher	Cari benih yang mendapat skor lebih tinggi
+Look it up by name	Cari mengikut nama
+Look it up, if it wrote a note	Mencarinya, jika ia menulis nota
+Look up	Cari
+Look up each key, then calculate with the values.	Cari setiap kunci, kemudian kira dengan nilainya.
+Looks	Pandangan
+Loss that jumps up and down means the steps are too big.	Kerugian yang melompat naik turun bermaksud langkahnya terlalu besar.
+Low temperature: the likeliest token nearly always. High: more surprises.	Suhu rendah: hampir sentiasa token yang paling mungkin. Tinggi: lebih banyak kejutan.
+Lower the limit	Turunkan had
+Lower the strength	Kurangkan kekuatan
+Make text small letters, take out the commas and dots, and cut it into words. Store the list in words.	Jadikan text huruf kecil, buang koma dan titik, dan potongnya menjadi perkataan. Simpan senarai itu dalam words.
+Make the job longer, and choose how many notes are written for each page.	Panjangkan kerja, dan pilih berapa nota yang ditulis untuk setiap halaman.
+Make the job longer, and choose how many slips the checks find.	Panjangkan kerja, dan pilih berapa banyak kesilapan yang ditemui oleh semakan.
+Make the number a text with str()	Jadikan nombor itu teks dengan str()
+Make the picture bigger	Besarkan gambar
+Many models want a table with rows and columns. But numbers over time are only one long row.	Banyak model mahukan jadual dengan baris dan lajur. Tetapi nombor sepanjang masa hanyalah satu deretan panjang.
+Many things in a row	Banyak benda sederet
+Mask	Topeng
+May I delete this?	Bolehkah saya memadam ini?
+May I use your voice?	Bolehkah saya menggunakan suara anda?
+Meaning counts	Makna dikira
+Measure the simplest rule	Ukur peraturan paling mudah
+Minutes	Minit
+Mistake	Kesilapan
+More documents do not make the answers more faithful.	Lebih banyak dokumen tidak menjadikan jawapan lebih setia.
+More kinds of AI	Lebih banyak jenis AI
+More letters	Lebih banyak huruf
+More machines do not make it forget.	Lebih banyak mesin tidak membuatnya lupa.
+More steps mean more places to slip.	Lebih banyak langkah bermakna lebih banyak tempat untuk silap.
+More time does not bring a page that is missing.	Lebih masa tidak membawa halaman yang tiada.
+Most of the time goes into talking	Kebanyakan masa habis untuk berbincang
+Most work needs several steps, and each one builds on the one before.	Kebanyakan kerja memerlukan beberapa langkah, dan setiap satu dibina di atas yang sebelumnya.
+Move the cut. Does the model always beat last week?	Alihkan potongan. Adakah model sentiasa mengatasi minggu lalu?
+Move the expectation. When are the pushes smallest?	Alihkan jangkaan. Bilakah tolakan paling kecil?
+Move the limit and find the best score.	Alihkan had dan cari skor terbaik.
+Move the limit. Find all faults with few false alarms.	Alihkan had. Cari semua kerosakan dengan sedikit penggera palsu.
+Move the limit. The filter and the mean follow.	Alihkan had. Penapis dan purata akan mengikut.
+Move the position, also below zero and past the end.	Alihkan kedudukan, juga di bawah sifar dan melepasi hujung.
+Move the target. Then set the multiplier to 1.	Alihkan sasaran. Kemudian tetapkan pengganda kepada 1.
+Move the temperature and watch which line runs.	Alihkan suhu dan perhatikan baris mana yang berjalan.
+Move the two hits through the list.	Gerakkan dua yang kena itu di sepanjang senarai.
+Multiply and add	Darab dan tambah
+Multiply by	Darab dengan
+Multiply by the slope once for every layer.	Darabkan dengan cerun sekali untuk setiap lapisan.
+Multiply each input by its weight, add them up, then add the bias.	Darabkan setiap input dengan pemberatnya, tambahkan semuanya, kemudian tambah bias.
+Multiply number by number, then add up.	Darabkan nombor demi nombor, kemudian tambahkan.
+Multiply the chance of one step by itself, once for each step.	Darabkan kebarangkalian satu langkah dengan dirinya, sekali untuk setiap langkah.
+Multiply the lists number by number and add up.	Darabkan dua senarai nombor demi nombor dan tambahkan.
+Multiply the numbers in pairs, then add up.	Darabkan nombor secara berpasangan, kemudian tambahkan.
+Multiply the possibilities of everything that was not noted.	Darabkan kemungkinan bagi semua yang tidak dicatat.
+Multiply the slopes along the way.	Darabkan cerun di sepanjang jalan.
+Multiply the two shares: the page must be found, and then followed.	Darabkan dua bahagian itu: halaman mesti ditemui, kemudian diikut.
+Multiply two tables	Darabkan dua jadual
+Multiply x by	Darab x dengan
+My program	Atur cara saya
+My screen stays black	Skrin saya kekal hitam
+NameError: unknown name. TypeError: kinds that do not fit. IndexError: no such position.	NameError: nama tidak dikenali. TypeError: jenis yang tidak sepadan. IndexError: tiada kedudukan begitu.
+Nearest page: {}, fit {}	Halaman terdekat: {}, padanan {}
+Nearly all texts get the same answer	Hampir semua teks mendapat jawapan yang sama
+Neither of them	Kedua-duanya tidak
+Neurons × the share that stays.	Neuron × bahagian yang kekal.
+New chance	Kebarangkalian baharu
+New here	Baharu di sini
+New weight = weight − step size × slope.	Pemberat baharu = pemberat − saiz langkah × cerun.
+News travels one bond in each round.	Berita bergerak satu ikatan dalam setiap pusingan.
+Next exercise	Latihan seterusnya
+No name holds a value yet.	Belum ada nama yang memegang nilai.
+No piece holds the whole answer	Tiada cebisan memegang seluruh jawapan
+No row is left, so there is no mean	Tiada baris yang tinggal, jadi tiada purata
+No word has to be the same. The question about a black screen finds the page about the display.	Tiada perkataan yang mesti sama. Soalan tentang skrin hitam menemui halaman tentang paparan.
+No, it never sees that page	Tidak, ia tidak pernah melihat halaman itu
+No, nothing came back	Tidak, tiada apa-apa yang kembali
+No, the next round goes on from there.	Tidak, pusingan seterusnya menyambung dari situ.
+No, the simple guess is better	Tidak, tekaan mudah lebih baik
+No, the word is missing	Tidak, perkataan itu tiada
+Nobody has to watch it for that.	Tiada sesiapa perlu menontonnya untuk itu.
+Nobody noted the data or the settings. There were {} versions of the data and {} settings. How many runs could it have been?	Tiada sesiapa mencatat data atau tetapan. Ada {} versi data dan {} tetapan. Berapa larian yang mungkin?
+Nobody types these numbers in. Training moves them until the known stars fit. Then the empty cells can be filled too.	Tiada sesiapa menaip nombor ini. Latihan menggerakkannya sehingga bintang yang diketahui sepadan. Kemudian sel kosong juga boleh diisi.
+Nobody wants that. The saved file can use 16 bits.	Tiada sesiapa mahukannya. Fail yang disimpan boleh menggunakan 16 bit.
+Noise becomes a picture along a path. At every stop the network looks, and says which way to go.	Hingar menjadi gambar di sepanjang satu laluan. Di setiap hentian rangkaian melihat, lalu memberitahu arah yang perlu diambil.
+Not at all, it must wait	Tidak boleh, ia mesti menunggu
+Not at all, use one card	Tidak dipotong, guna satu kad
+Not too far at once	Jangan terlalu jauh sekali gus
+Not yet.	Belum lagi.
+Note four things for each run: the data, the settings, the version of the code, and the result.	Catat empat perkara bagi setiap larian: data, tetapan, versi kod, dan hasilnya.
+Notes for each page	Nota untuk setiap halaman
+Nothing can be divided by zero. Check the value under the line first.	Tiada apa-apa boleh dibahagi dengan sifar. Semak nilai pembahagi dahulu.
+Nothing changed	Tiada apa-apa berubah
+Nothing has been read yet	Belum ada yang dibaca
+Nothing in the loop asks about 10.	Tiada apa-apa dalam gelung bertanya tentang 10.
+Nothing ran, so there are no steps.	Tiada apa-apa yang berjalan, jadi tiada langkah.
+Nothing, points are points	Tiada apa-apa, mata tetap mata
+Now any model for tables can learn from it. The first week has no past to look at, so its rows are left out.	Kini mana-mana model untuk jadual boleh belajar daripadanya. Minggu pertama tiada masa lalu untuk dilihat, jadi barisnya ditinggalkan.
+Now clean up. First join what repeats, then take out the blanks. What is left is the word.	Sekarang kemaskan. Mula-mula cantumkan yang berulang, kemudian buang tanda kosong. Yang tinggal ialah perkataannya.
+Now divide by four and take one step. It is the same step as with all 64 at once. It only took more passes.	Sekarang bahagi dengan empat dan ambil satu langkah. Ia langkah yang sama seperti dengan kesemua 64 sekali gus. Ia cuma memerlukan lebih banyak laluan.
+Now give every dot a place. Dots that meet on walks are pulled together, the others are pushed apart. Groups appear by themselves.	Sekarang beri setiap titik satu tempat. Titik yang bertemu semasa berjalan ditarik rapat, yang lain ditolak jauh. Kumpulan muncul dengan sendirinya.
+Now measure the distance to a known voice. Closer than the limit means: the same person.	Sekarang ukur jarak ke suara yang dikenali. Lebih dekat daripada had bermaksud: orang yang sama.
+Now put it together. This function gets the weight of an animal and answers cat or dog, with one if.	Sekarang gabungkan semuanya. Fungsi ini mendapat berat seekor haiwan dan menjawab kucing atau anjing, dengan satu if.
+Nowhere, it is only chance	Tidak di mana-mana, ia cuma nasib
+Numbers and texts	Nombor dan teks
+Numbers behind AI	Nombor di sebalik AI
+Numbers over time	Nombor sepanjang masa
+Numbers that came as text	Nombor yang datang sebagai teks
+Of the alarms, how many were real: real alarms ÷ all alarms.	Daripada penggera, berapa yang sebenar: penggera sebenar ÷ semua penggera.
+Of the real cases, how many were found: found ÷ real cases.	Daripada kes sebenar, berapa yang ditemui: ditemui ÷ kes sebenar.
+Off by about {} stars. Unseen films: {} and {}	Tersasar kira-kira {} bintang. Filem yang belum ditonton: {} dan {}
+Off by {} with one look a step, by {} with two	Tersasar {} dengan satu pandangan setiap langkah, {} dengan dua
+Old chance × (1 + the limit).	Kebarangkalian lama × (1 + had).
+Old values, gone	Nilai lama, sudah hilang
+On Monday a run reaches 91%. On Friday you want it again. But which of the many runs was it?	Pada hari Isnin satu larian mencapai 91%. Pada hari Jumaat anda mahukannya semula. Tetapi yang mana antara banyak larian itu?
+On a bent road, big steps miss the goal. On a straight road, even one long step arrives.	Pada jalan bengkok, langkah besar tersasar. Pada jalan lurus, satu langkah panjang pun sampai.
+On new days the model is off by {} on average. "Same as last week" is off by {}. Is the model worth its work?	Pada hari baharu, model tersasar {} secara purata. “Sama seperti minggu lalu” tersasar {}. Adakah model berbaloi?
+On rows kept apart in training	Pada baris yang diasingkan semasa latihan
+Once, when the code is clean	Sekali, apabila kod sudah bersih
+One = stores a value. Two == ask whether two values are the same.	Satu = menyimpan nilai. Dua == bertanya sama ada dua nilai adalah sama.
+One card is enough	Satu kad sudah cukup
+One change at a time	Satu perubahan pada satu masa
+One common way: the model looks at slice after slice and guesses a letter for each. A long sound gives the same letter many times.	Satu cara biasa: model melihat hirisan demi hirisan dan meneka satu huruf bagi setiap satu. Bunyi panjang memberi huruf yang sama banyak kali.
+One file is damaged	Satu fail rosak
+One line, {} numbers changed. The shape stays (2, 3).	Satu baris, {} nombor berubah. Bentuknya kekal (2, 3).
+One lucky try can mislead. If the model turns everything over for it, its older skills are gone.	Satu cubaan bertuah boleh mengelirukan. Jika model mengubah segala-galanya kerananya, kemahiran lamanya hilang.
+One machine needs {} seconds for a step. Now {} machines share the work, and talking takes {} seconds. How long is a step?	Satu mesin memerlukan {} saat untuk satu langkah. Kini {} mesin berkongsi kerja, dan berbincang mengambil {} saat. Berapa lama satu langkah?
+One of the values is None, which is nothing. Often a function is missing its return.	Salah satu nilai ialah None, iaitu tiada apa-apa. Selalunya fungsi tertinggal return.
+One of them may be good.	Salah satunya mungkin baik.
+One point may be luck.	Satu mata mungkin hanya nasib.
+One result feeds the next	Satu hasil memberi kepada yang seterusnya
+One round of grouping	Satu pusingan pengelompokan
+One run may just be lucky. Train with several seeds, and tell the mean and the spread.	Satu larian mungkin hanya bertuah. Latih dengan beberapa benih, dan nyatakan purata serta sebarannya.
+One run says nothing about the spread	Satu larian tidak memberitahu apa-apa tentang sebaran
+One score for every page. A word that every page has should not help any of them.	Satu skor untuk setiap halaman. Perkataan yang ada pada semua halaman tidak patut membantu mana-mana halaman.
+One step at a time	Satu langkah pada satu masa
+One step of a tokenizer	Satu langkah penoken
+One that can chat gives real answers. The small demo model works for the steps, but it cannot really talk.	Model yang boleh bersembang memberi jawapan sebenar. Model demo kecil boleh digunakan untuk langkah-langkahnya, tetapi ia tidak benar-benar boleh berbual.
+One way is by layers. Each card holds a few floors and hands its numbers to the next. That needs little talking.	Satu cara ialah mengikut lapisan. Setiap kad memegang beberapa tingkat dan menyerahkan nombornya kepada kad seterusnya. Itu memerlukan sedikit perbincangan.
+Only at the end is the code opened, once, and the big picture appears. Each step had 48 times fewer numbers to clean.	Hanya pada akhirnya kod dibuka, sekali sahaja, dan gambar besar muncul. Setiap langkah ada 48 kali kurang nombor untuk dibersihkan.
+Only if it is a number	Hanya jika ia nombor
+Only if one example fits at a time.	Hanya jika satu contoh sahaja muat pada satu masa.
+Only if you ignore the places.	Hanya jika anda mengabaikan tempatnya.
+Only if you train the model again	Hanya jika anda melatih model semula
+Open a lesson's program	Buka atur cara sesuatu pelajaran
+Open an exercise	Buka latihan
+Open any text model you have. If you have none, choose the small demo model on the Models page. It comes with the app. It is a toy: every part works, but what it writes makes no sense.	Buka mana-mana model teks yang anda ada. Jika tiada, pilih model demo kecil di halaman Model. Ia disertakan dengan aplikasi. Ia mainan: setiap bahagian berfungsi, tetapi apa yang ditulisnya tidak masuk akal.
+Or the page was found, but the answer says something else. Then the answer is not faithful to the page.	Atau halaman ditemui, tetapi jawapan mengatakan sesuatu yang lain. Maka jawapan itu tidak setia kepada halaman.
+Our ears hear small steps between low tones, but not between high ones. So there are many narrow bands below and few wide ones above.	Telinga kita mendengar langkah kecil antara nada rendah, tetapi tidak antara nada tinggi. Jadi ada banyak jalur sempit di bawah dan sedikit jalur lebar di atas.
+Output = input + what the layer adds.	Output = input + apa yang ditambah oleh lapisan.
+Overlap ÷ the area both cover together.	Pertindihan ÷ luas yang diliputi oleh kedua-duanya bersama.
+Pages brought	Halaman dibawa
+Pages kept	Halaman disimpan
+Pages read	Halaman dibaca
+Pages × thousandths of a second for each, divided by 1,000.	Halaman × perseribu saat untuk setiap satu, dibahagi dengan 1,000.
+Paint small, then enlarge	Lukis kecil, kemudian besarkan
+Pay the bill	Bayar bil
+People whose film was in the first five ÷ all people.	Orang yang filemnya ada dalam lima pertama ÷ semua orang.
+People × the share that gets the new version.	Orang × bahagian yang mendapat versi baharu.
+People × tokens ÷ one million × price.	Orang × token ÷ satu juta × harga.
+Perhaps, but a wanted change does the same.	Mungkin, tetapi perubahan yang disengajakan juga memberi kesan yang sama.
+Pick on the map first, then look	Pilih pada peta dahulu, kemudian lihat
+Pick the test days at random, and the model has already seen the days after them. In real life nobody has.	Jika hari ujian dipilih secara rawak, model sudah melihat hari-hari selepasnya. Dalam kehidupan sebenar tiada sesiapa pernah.
+Picked for a closer look	Dipilih untuk dilihat lebih dekat
+Pictures that move	Gambar yang bergerak
+Piece {} holds the whole answer	Cebisan {} memegang seluruh jawapan
+Pieces of any size can overlap.	Cebisan sebarang saiz boleh bertindih.
+Places in the two lists: page A {} and {}, page B {} and {}, page C {} and {}. Which page wins after joining?	Tempat dalam dua senarai: halaman A {} dan {}, halaman B {} dan {}, halaman C {} dan {}. Halaman manakah yang menang selepas digabungkan?
+Position	Kedudukan
+Position {} holds {}	Kedudukan {} memegang {}
+Positions start at 0, and [-1] is the last value.	Kedudukan bermula pada 0, dan [-1] ialah nilai terakhir.
+Precision and recall	Kepersisan dan dapatan semula
+Predict a number instead of a name, and be better than the simplest rule.	Ramalkan nombor dan bukan nama, dan jadilah lebih baik daripada peraturan paling mudah.
+Predict the next word	Ramalkan perkataan seterusnya
+Predict tomorrow's sales	Ramalkan jualan esok
+Press Run. What the program prints comes here.	Tekan Jalankan. Apa yang dicetak oleh atur cara muncul di sini.
+Price	Harga
+Prices	Harga
+Print five lines. The first has one #, the second two, and so on.	Cetak lima baris. Yang pertama ada satu #, yang kedua dua, dan seterusnya.
+Print the numbers from 1 to 15. For multiples of 3 print fizz instead, for multiples of 5 buzz, and for both fizzbuzz.	Cetak nombor dari 1 hingga 15. Bagi gandaan 3 cetak fizz sebagai ganti, bagi gandaan 5 buzz, dan bagi kedua-duanya fizzbuzz.
+Print the word Hello, and on the next line the number 42.	Cetak perkataan Hello, dan pada baris seterusnya nombor 42.
+Printed so far	Dicetak setakat ini
+Programs from the lessons	Atur cara daripada pelajaran
+Put both together: one score for every page, and the best one wins.	Gabungkan kedua-duanya: satu skor untuk setiap halaman, dan yang terbaik menang.
+Put in a warm Saturday with an offer, then a cold Tuesday without one. Does the answer change the way you expect?	Masukkan hari Sabtu yang panas dengan tawaran, kemudian hari Selasa yang sejuk tanpa tawaran. Adakah jawapan berubah seperti yang anda jangka?
+Put the known numbers in order and take the middle one.	Susun nombor yang diketahui dan ambil yang di tengah.
+Put what was said above what was written. A word can be swapped, missing, or added.	Letakkan apa yang disebut di atas apa yang ditulis. Satu perkataan boleh ditukar, tertinggal atau ditambah.
+Python cannot read this line. Look for a missing bracket, quote or colon here or in the line above.	Python tidak dapat membaca baris ini. Cari kurungan, tanda petik atau titik bertindih yang tertinggal di sini atau pada baris di atas.
+Python does not know this name. Check the spelling, or give it a value before this line. A text needs quotes.	Python tidak mengenali nama ini. Semak ejaannya, atau berikannya nilai sebelum baris ini. Teks memerlukan tanda petik.
+Python from zero	Python dari kosong
+Python has this, but the Code lab does not. Everything in the lessons works without it.	Python ada ini, tetapi Makmal kod tidak. Semua dalam pelajaran berfungsi tanpanya.
+Python is a language for telling a computer what to do. The word print means: show this on the screen.	Python ialah bahasa untuk memberitahu komputer apa yang perlu dibuat. Perkataan print bermaksud: tunjukkan ini pada skrin.
+Python keeps numbers and texts apart. Between two numbers, + adds.	Python membezakan nombor dan teks. Antara dua nombor, + menambah.
+Python loop	Gelung Python
+Python reports an error	Python melaporkan ralat
+Raise the limit a little	Naikkan had sedikit
+Rank × (inputs + outputs).	Peringkat × (input + output).
+Rare words count more	Perkataan jarang lebih dikira
+ReLU: below zero becomes zero, above zero stays.	ReLU: di bawah sifar menjadi sifar, di atas sifar kekal.
+Read mails	Baca e-mel
+Read the Code lab	Baca Makmal kod
+Read the last line first: it says what is wrong. Then look for the line number: it says where.	Baca baris terakhir dahulu: ia memberitahu apa yang salah. Kemudian cari nombor baris: ia memberitahu di mana.
+Read the last line of the error and the line number. Each run shows the next mistake.	Baca baris terakhir ralat dan nombor barisnya. Setiap larian menunjukkan kesilapan seterusnya.
+Read the red text	Baca teks merah
+Read the summary again	Membaca ringkasan sekali lagi
+Remember it with more thinking	Mengingatinya dengan lebih banyak berfikir
+Repair a broken program	Baiki atur cara yang rosak
+Repair a program	Baiki satu atur cara
+Repair the display	Baiki paparan
+Reset the password	Tetapkan semula kata laluan
+Reward now + how much the future counts × the best value from there.	Ganjaran sekarang + sebanyak mana masa depan dikira × nilai terbaik dari situ.
+Reward − what was expected. Below zero means: do it less.	Ganjaran − apa yang dijangka. Di bawah sifar bermaksud: buat lebih jarang.
+Rewards for thinking	Ganjaran untuk berfikir
+Rhythm in days	Rentak dalam hari
+Rhythm of {} days: the rest is {} cups a day	Rentak {} hari: bakinya {} cawan sehari
+Right answers ÷ all answers × 100.	Jawapan betul ÷ semua jawapan × 100.
+Right. 25 is equal to 25, not bigger.	Betul. 25 sama dengan 25, bukan lebih besar.
+Right. Nobody knows it today.	Betul. Tiada sesiapa tahu hari ini.
+Right. The job does not need it, and it cannot be undone.	Betul. Kerja itu tidak memerlukannya, dan ia tidak boleh dibuat asal.
+Right. The two words are used in the same way.	Betul. Dua perkataan itu digunakan dengan cara yang sama.
+Right. Then the first search must bring more, or search better.	Betul. Maka carian pertama mesti membawa lebih banyak, atau mencari dengan lebih baik.
+Right. x only grows, so it always stays above 0.	Betul. x hanya bertambah, jadi ia sentiasa kekal di atas 0.
+Room − everything already in it.	Ruang − semua yang sudah ada di dalamnya.
+Round brackets call a function, and this is not one. For a place in a list use square brackets. Perhaps you used the name of a function for a value.	Kurungan bulat memanggil fungsi, dan ini bukan fungsi. Untuk tempat dalam senarai, gunakan kurungan siku. Mungkin anda menggunakan nama fungsi untuk satu nilai.
+Rounds done	Pusingan selesai
+Rounds: {}. This atom knows of {} of the {} atoms	Pusingan: {}. Atom ini tahu tentang {} daripada {} atom
+Row of the first times column of the second.	Baris yang pertama kali lajur yang kedua.
+Rows of records	Baris rekod
+Rows × the share. 20% is 0.2.	Baris × bahagian. 20% ialah 0.2.
+Rows ÷ batch size gives the steps of one round. Then × rounds.	Baris ÷ saiz kelompok memberi langkah dalam satu pusingan. Kemudian × pusingan.
+Run both with several seeds	Jalankan kedua-duanya dengan beberapa benih
+Run the program	Jalankan atur cara
+Running…	Sedang berjalan…
+Same group: {} apart. Different groups: {}	Kumpulan sama: jarak {}. Kumpulan berbeza: {}
+Saturday	Sabtu
+Say hello	Ucapkan helo
+Score a page	Beri skor kepada halaman
+Search by meaning is weak with names and numbers. Part X-204 and part X-205 lie almost on the same place.	Carian mengikut makna lemah dengan nama dan nombor. Bahagian X-204 dan bahagian X-205 terletak hampir di tempat yang sama.
+Second hit on place	Kena kedua di tempat
+Second look back	Pandangan kedua ke belakang
+Second look: {} pages × {} seconds = {} seconds	Pandangan kedua: {} halaman × {} saat = {} saat
+Second number	Nombor kedua
+Seconds × frames in each second.	Saat × bingkai dalam setiap saat.
+Seconds × measurements in each second.	Saat × ukuran dalam setiap saat.
+Seeds	Benih
+Send a parcel back	Hantar balik bungkusan
+Send mails	Hantar e-mel
+Set a limit	Tetapkan had
+Set a limit on its steps. And let it ask a person before anything that cannot be undone.	Tetapkan had pada langkahnya. Dan biarkan ia bertanya kepada manusia sebelum apa-apa yang tidak boleh dibuat asal.
+Set both values. Click a card to switch between number and text.	Tetapkan kedua-dua nilai. Klik satu kad untuk bertukar antara nombor dan teks.
+Set the limit, then push the new chance up.	Tetapkan had, kemudian tolak kebarangkalian baharu ke atas.
+Set the two numbers. The whole array follows.	Tetapkan dua nombor itu. Seluruh tatasusunan mengikut.
+Seven days hold each weekday once	Tujuh hari memegang setiap hari dalam minggu sekali
+Seven is enough to be sure	Tujuh cukup untuk berasa pasti
+Share right	Bahagian betul
+Shots	Tendangan
+Side ÷ patch, times itself.	Sisi ÷ tampalan, didarab dengan dirinya.
+Side − filter + 1: the filter must fit inside.	Sisi − penapis + 1: penapis mesti muat di dalam.
+Size does not bring it back.	Saiz tidak mengembalikannya.
+Sketch	Lakaran
+Slices read	Hirisan dibaca
+Slips found	Kesilapan ditemui
+Slope × size, then add the start.	Cerun × saiz, kemudian tambah nilai permulaan.
+Small models from nothing	Model kecil dari kosong
+Small slips add up. If each step is right 95 times in 100, twenty steps all go right only 36 times in 100.	Kesilapan kecil bertambah. Jika setiap langkah betul 95 kali dalam 100, dua puluh langkah semuanya betul hanya 36 kali dalam 100.
+So a second network guesses how many points will come. It is called the critic. What counts is points minus guess.	Jadi rangkaian kedua meneka berapa mata yang akan datang. Ia dipanggil pengkritik. Yang dikira ialah mata tolak tekaan.
+So all frames are painted together. Each spot also looks at the same spot in the frames before and after.	Jadi semua bingkai dilukis bersama. Setiap titik juga melihat titik yang sama dalam bingkai sebelum dan selepasnya.
+So change one thing, measure, and put it back. Now each idea has its own number. One of them even did harm.	Jadi ubah satu perkara, ukur, dan kembalikannya. Kini setiap idea ada nombornya sendiri. Satu daripadanya malah merosakkan.
+So check after each step. A slip found at once costs one step. A slip found at the end can cost the whole job.	Jadi semak selepas setiap langkah. Kesilapan yang ditemui serta-merta memakan kos satu langkah. Yang ditemui pada akhirnya boleh memakan kos seluruh kerja.
+So compare the new chance with the old one. Once it has grown by a fifth, pushing further brings nothing more.	Jadi bandingkan kebarangkalian baharu dengan yang lama. Setelah ia naik satu perlima, menolak lagi tidak membawa apa-apa.
+So give a sketch too, or a map of near and far. A helper network reads it and guides every step.	Jadi beri lakaran juga, atau peta dekat dan jauh. Rangkaian pembantu membacanya dan memandu setiap langkah.
+So it reads only the pages that were brought, and puts the best on top. Only those few go to the language model.	Jadi ia hanya membaca halaman yang dibawa, dan meletakkan yang terbaik di atas. Hanya beberapa itu pergi kepada model bahasa.
+So learn what is normal. Then measure how far each new value is from what was expected.	Jadi pelajari apa yang normal. Kemudian ukur sejauh mana setiap nilai baharu daripada yang dijangka.
+So make a cut in time. Learn from all days before it, test on the days after it. Then move the cut and do it again.	Jadi buat satu potongan dalam masa. Belajar daripada semua hari sebelumnya, uji pada hari selepasnya. Kemudian alihkan potongan dan ulang semula.
+So measure both by themselves. A bad search and a careless answer need different cures.	Jadi ukur kedua-duanya secara berasingan. Carian yang teruk dan jawapan yang cuai memerlukan penawar berbeza.
+So reward what you really want: a clean floor at the end. And always watch what the model does for its points.	Jadi beri ganjaran untuk apa yang benar-benar anda mahu: lantai bersih pada akhirnya. Dan sentiasa perhatikan apa yang dilakukan oleh model untuk matanya.
+So run both and join the two lists. A page that stands high in both comes out on top.	Jadi jalankan kedua-duanya dan gabungkan dua senarai itu. Halaman yang tinggi dalam kedua-duanya muncul di atas.
+So take walks. From each dot, follow the lines by chance and note which dots you meet.	Jadi pergilah berjalan. Dari setiap titik, ikut garis secara rawak dan catat titik yang anda temui.
+So that a thing stays the same thing	Supaya sesuatu benda kekal benda yang sama
+So the noise is taken away somewhere smaller: in the short code of an autoencoder.	Jadi hingar dibuang di tempat yang lebih kecil: dalam kod pendek sebuah pengekod auto.
+So the pieces overlap a little. What is cut in one piece is whole in the next one.	Jadi cebisan bertindih sedikit. Apa yang terpotong dalam satu cebisan adalah lengkap dalam cebisan seterusnya.
+So use two small networks: one for people, one for things. Both give a place on the same map. The places of the things are stored.	Jadi gunakan dua rangkaian kecil: satu untuk orang, satu untuk barang. Kedua-duanya memberi tempat pada peta yang sama. Tempat barang disimpan.
+So write yesterday and last week next to today. Each day becomes one row: the past is the question, today is the answer.	Jadi tulis semalam dan minggu lalu di sebelah hari ini. Setiap hari menjadi satu baris: masa lalu ialah soalan, hari ini ialah jawapan.
+So x = x + 1 makes x one bigger. The new value takes the place of the old one.	Jadi x = x + 1 menjadikan x lebih besar satu. Nilai baharu mengambil tempat yang lama.
+Solution	Penyelesaian
+Something in them is different	Ada sesuatu di dalamnya yang berbeza
+Something inside the loop must change. Here x doubles in every round, until it is no longer below 20.	Sesuatu di dalam gelung mesti berubah. Di sini x berganda dalam setiap pusingan, sehingga ia tidak lagi di bawah 20.
+Something is not right	Ada yang tidak kena
+Sound in slices	Bunyi dalam hirisan
+Speech and sound	Pertuturan dan bunyi
+Speech changes all the time. So the sound is cut into short slices, often 25 thousandths of a second long, that overlap.	Pertuturan sentiasa berubah. Jadi bunyi dipotong menjadi hirisan pendek, selalunya sepanjang 25 perseribu saat, yang bertindih.
+Speed is the number of frames in a second.	Kelajuan ialah bilangan bingkai dalam sesaat.
+Spell the name as it was given	Eja nama seperti yang diberikan
+Split into training and test	Bahagikan kepada latihan dan ujian
+Square both, add, take the root.	Kuasa duakan kedua-duanya, tambah, ambil puncanya.
+Square brackets need a list, a text or a dict in front of them.	Kurungan siku memerlukan senarai, teks atau kamus di hadapannya.
+Square each miss, then take the mean.	Kuasa duakan setiap ralat, kemudian ambil puratanya.
+Start again	Mula semula
+Start with 0. zip(a, b) gives the pairs.	Mulakan dengan 0. zip(a, b) memberi pasangannya.
+Start with an empty list. len(w) counts the letters, append adds a word.	Mulakan dengan senarai kosong. len(w) mengira huruf, append menambah satu perkataan.
+Start with the first value. Whenever a value is bigger, store it and its position.	Mulakan dengan nilai pertama. Setiap kali ada nilai yang lebih besar, simpan nilai itu dan kedudukannya.
+Start with what you do have: what most people like, what the person tells you, and what each film is about.	Mulakan dengan apa yang anda ada: apa yang kebanyakan orang suka, apa yang orang itu beritahu, dan tentang apa setiap filem.
+Step by step	Langkah demi langkah
+Step to the next	Langkah ke yang seterusnya
+Steps in a walk	Langkah dalam satu perjalanan
+Steps × looks for each step × time for one look.	Langkah × pandangan setiap langkah × masa satu pandangan.
+Stop in time	Berhenti tepat pada masanya
+Stop when x reaches	Berhenti apabila x mencapai
+Store in mean a dict with the average temperature of every city.	Simpan dalam mean satu kamus dengan suhu purata setiap bandar.
+Store it under the name	Simpan di bawah nama
+Store the sum 1 + 2 + 3 and so on up to 100 in total. Let a loop do it.	Simpan hasil tambah 1 + 2 + 3 dan seterusnya hingga 100 dalam total. Biarkan gelung membuatnya.
+Storing them is easy. Finding the right words in them is not.	Menyimpannya mudah. Mencari perkataan yang betul di dalamnya tidak.
+Strange sounds	Bunyi pelik
+Strangers are taken for the owner	Orang asing disangka pemiliknya
+Sunday	Ahad
+Swap two values	Tukar dua nilai
+Switch number and text	Tukar nombor dan teks
+Switch on one idea at a time. Then find the best mix.	Hidupkan satu idea pada satu masa. Kemudian cari campuran terbaik.
+Switch the notes on and off. How much is left to guess?	Hidupkan dan matikan nota. Berapa banyak yang tinggal untuk diteka?
+Take a text apart	Leraikan teks
+Take the mean of seven days, and move on day by day. The rhythm of the week disappears. What stays is the trend.	Ambil purata tujuh hari, dan bergerak hari demi hari. Rentak minggu hilang. Yang tinggal ialah trend.
+Take the trend away and average all Mondays, all Tuesdays and so on. That is the season. What is left over is the rest.	Buang trend dan puratakan semua hari Isnin, semua hari Selasa dan seterusnya. Itulah musim. Apa yang tinggal ialah baki.
+Take tokens from the likeliest down until their chances reach the limit.	Ambil token dari yang paling mungkin ke bawah sehingga kebarangkaliannya mencapai had.
+Talking	Berbincang
+Talking takes time. With twice as many machines the work halves, but the talking does not. So the gain gets smaller and smaller.	Berbincang mengambil masa. Dengan dua kali ganda mesin, kerja menjadi separuh, tetapi perbincangan tidak. Jadi keuntungannya semakin kecil.
+Taste as two short lists	Cita rasa sebagai dua senarai pendek
+Teach a line by itself	Biarkan satu garis belajar sendiri
+Test each change on its own	Uji setiap perubahan secara berasingan
+Test it as time runs	Uji mengikut aliran masa
+Text stands in quotes and is shown as it is. Numbers stand without quotes, and the computer can calculate with them.	Teks berada dalam tanda petik dan ditunjukkan seadanya. Nombor berada tanpa tanda petik, dan komputer boleh mengira dengannya.
+That follows the words harder, and words are vague about places.	Itu lebih kuat mengikut perkataan, sedangkan perkataan kabur tentang tempat.
+That happens when the limit is too tight.	Itu berlaku apabila had terlalu ketat.
+That is a lot of work. Five seconds with 24 frames each are 120 pictures.	Itu banyak kerja. Lima saat dengan 24 bingkai sesaat ialah 120 gambar.
+That is a position. A list is made for it.	Itu kedudukan. Senarai dibuat untuknya.
+That is a problem for a search by exact words.	Itu masalah bagi carian mengikut perkataan tepat.
+That is part of its job, and easy to undo.	Itu sebahagian daripada kerjanya, dan mudah dibuat asal.
+That is picking luck, not a better model.	Itu memilih nasib, bukan model yang lebih baik.
+That is the share of words that were right.	Itu bahagian perkataan yang betul.
+That is what append does with a list.	Itulah yang dibuat oleh append dengan senarai.
+That it should think longer	Bahawa ia patut berfikir lebih lama
+That needs numbers: 5 + 5, without quotes.	Itu memerlukan nombor: 5 + 5, tanpa tanda petik.
+That only makes the score look good.	Itu hanya membuat skor kelihatan baik.
+That was the last one. Every exercise is solved.	Itu yang terakhir. Semua latihan sudah selesai.
+That would be a batch of 64.	Itu untuk kelompok 64.
+That would be replace(" ", "").	Itu ialah replace(" ", "").
+That would be the slow way.	Itu cara yang perlahan.
+The Code lab has the modules math, random and statistics. For numpy and others, take your program to a Python on your computer.	Makmal kod ada modul math, random dan statistics. Untuk numpy dan yang lain, bawa atur cara anda ke Python pada komputer anda.
+The alarm rings all day, and mostly for nothing. What do you do?	Penggera berbunyi sepanjang hari, dan kebanyakannya sia-sia. Apa yang anda lakukan?
+The answer drowns in other text	Jawapan tenggelam dalam teks lain
+The answer is {}.	Jawapannya ialah {}.
+The batch has become too easy	Kelompok sudah menjadi terlalu mudah
+The batch you want ÷ the examples that fit.	Kelompok yang anda mahu ÷ contoh yang muat.
+The big network looks at everything	Rangkaian besar melihat semuanya
+The blank keeps the two groups of o apart.	Tanda kosong memisahkan dua kumpulan o.
+The calendar is known in advance.	Kalendar diketahui lebih awal.
+The careful model needs {} thousandths of a second for a page. How many seconds does it need for {} pages?	Model yang teliti memerlukan {} perseribu saat untuk satu halaman. Berapa saat diperlukannya untuk {} halaman?
+The centre is the middle: add the numbers and divide by how many there are.	Pusat ialah tengahnya: tambahkan nombor dan bahagi dengan bilangannya.
+The colon after the question was missing	Titik bertindih selepas soalan tertinggal
+The computer reads the lines from top to bottom, one at a time. Each print starts a new line on the screen.	Komputer membaca baris dari atas ke bawah, satu demi satu. Setiap print memulakan baris baharu pada skrin.
+The critic expected 8 and the move brought 5. What happens?	Pengkritik menjangka 8 dan gerakan membawa 5. Apa yang berlaku?
+The data is the same	Datanya sama
+The days after the ones it learned from	Hari selepas hari yang dipelajarinya
+The days that are easiest to guess	Hari yang paling mudah diteka
+The detail is not in there.	Butiran itu tiada di dalamnya.
+The dict has no such key. Ask with "in" first, or use get().	Kamus tiada kunci begitu. Tanya dengan “in” dahulu, atau gunakan get().
+The difference is what counts.	Perbezaannya yang dikira.
+The direction hardly changes on the way	Arahnya hampir tidak berubah di sepanjang jalan
+The drawing does not matter.	Lukisannya tidak penting.
+The error is about a name, not about a number.	Ralat ini tentang nama, bukan tentang nombor.
+The examples are the same.	Contohnya tetap sama.
+The file is still called data.csv, but someone has corrected a price. Same name, other data.	Fail itu masih bernama data.csv, tetapi seseorang telah membetulkan satu harga. Nama sama, data lain.
+The file must be large	Fail mesti besar
+The film has as many frames as before.	Filem ada bingkai sebanyak dahulu.
+The first search is fast but rough. It compares places on the map and brings back many pages at once.	Carian pertama cepat tetapi kasar. Ia membandingkan tempat pada peta dan membawa banyak halaman sekali gus.
+The function calls itself without an end. It needs a case where it simply returns.	Fungsi memanggil dirinya sendiri tanpa henti. Ia memerlukan satu keadaan di mana ia terus memulangkan hasil.
+The function needs more values than it was given in the brackets.	Fungsi memerlukan lebih banyak nilai daripada yang diberi dalam kurungan.
+The function was given more values than it takes.	Fungsi diberi lebih banyak nilai daripada yang diterimanya.
+The guesses are sales without the last day, the truth is sales without the first day.	Tekaannya ialah sales tanpa hari terakhir, yang sebenar ialah sales tanpa hari pertama.
+The guesses are: b, o, o, blank, o, k. Which word is it?	Tekaannya ialah: b, o, o, tanda kosong, o, k. Perkataan manakah itu?
+The hidden film was in the first five for {} of {} people. Which share is that, from 0 to 1?	Filem yang disembunyikan ada dalam lima pertama untuk {} daripada {} orang. Berapakah bahagiannya, dari 0 hingga 1?
+The inner brackets first. What comes back goes into the function again.	Kurungan dalam dahulu. Apa yang kembali masuk ke dalam fungsi sekali lagi.
+The inner sizes must be equal; the outer ones remain.	Saiz dalam mesti sama; yang luar kekal.
+The inputs are no longer like the ones it learned from: that is drift.	Input tidak lagi seperti yang dipelajarinya: itulah hanyutan.
+The job can be done, and a trick opens no door	Kerja boleh dibuat, dan helah tidak membuka mana-mana pintu
+The job can be done, but {} of 3 doors are open to a trick	Kerja boleh dibuat, tetapi {} daripada 3 pintu terbuka kepada helah
+The job is to sum up your mails. Which keys does the agent really need?	Kerjanya ialah meringkaskan e-mel anda. Kunci manakah yang benar-benar diperlukan oleh ejen?
+The key {} is not there. Python stops.	Kunci {} tiada di situ. Python berhenti.
+The kind of value does not matter. It was never handed back.	Jenis nilai tidak penting. Ia tidak pernah diserahkan kembali.
+The largest value	Nilai terbesar
+The last line says: NameError: name 'prise' is not defined. What do you check first?	Baris terakhir berkata: NameError: name 'prise' is not defined. Apa yang anda semak dahulu?
+The learned roads are not perfectly straight, but nearly. So a few steps can be enough.	Jalan yang dipelajari tidak lurus sempurna, tetapi hampir. Jadi beberapa langkah boleh mencukupi.
+The line above ends with a colon, so the next line must begin four spaces further in.	Baris di atas berakhir dengan titik bertindih, jadi baris seterusnya mesti bermula empat ruang lebih ke dalam.
+The list has no such place. The first is 0 and the last is its length minus 1.	Senarai tiada tempat begitu. Yang pertama ialah 0 dan yang terakhir ialah panjangnya tolak 1.
+The list is [5, 8, 2]. Which value is at position 1?	Senarainya ialah [5, 8, 2]. Nilai manakah di kedudukan 1?
+The loop adds each number to the total, one after the other.	Gelung menambah setiap nombor kepada total, satu demi satu.
+The loop ends after {} rounds. x is {}	Gelung tamat selepas {} pusingan. x ialah {}
+The machine hums at night	Mesin berdengung pada waktu malam
+The map already knows both words.	Peta sudah mengenali kedua-dua perkataan itu.
+The mean adds everything up, so one wild number pulls it. Add and divide.	Purata menambahkan semuanya, jadi satu nombor luar biasa menariknya. Tambah dan bahagi.
+The melody and the timing	Melodi dan masanya
+The missing word counts too.	Perkataan yang tertinggal juga dikira.
+The model does not even know the length.	Model tidak pun tahu tempohnya.
+The model guessed {}, where - is the blank. Which word is it?	Model meneka {}, di mana - ialah tanda kosong. Perkataan manakah itu?
+The model has forgotten something	Model terlupa sesuatu
+The model is finished then	Model sudah siap ketika itu
+The model writes a name and some values. Your program finds the function and runs it.	Model menulis satu nama dan beberapa nilai. Atur cara anda mencari fungsi itu dan menjalankannya.
+The molecule stays as it is.	Molekul kekal seadanya.
+The move becomes less likely	Gerakan itu menjadi kurang mungkin
+The name after for is a variable. In every round it holds the next value of the list.	Nama selepas for ialah pemboleh ubah. Dalam setiap pusingan ia memegang nilai seterusnya dalam senarai.
+The name of the weekday	Nama hari dalam minggu
+The names are never read.	Namanya tidak pernah dibaca.
+The network is not needed any more	Rangkaian tidak diperlukan lagi
+The new picture has nothing left of yours. What do you change?	Tiada apa-apa daripada gambar anda tinggal dalam gambar baharu. Apa yang anda ubah?
+The number 3	Nombor 3
+The number is written on the page, so it can be found.	Nombor itu tertulis pada halaman, jadi ia boleh ditemui.
+The number of colours in it	Bilangan warna di dalamnya
+The number of documents	Bilangan dokumen
+The number of looks the network takes	Bilangan pandangan yang diambil oleh rangkaian
+The number of names on the left does not fit the number of values on the right.	Bilangan nama di sebelah kiri tidak sepadan dengan bilangan nilai di sebelah kanan.
+The number of texts does not push kappa to 0.	Bilangan teks tidak menolak kappa ke 0.
+The number of words you write	Bilangan perkataan yang anda tulis
+The numbers or lists grew too large for the Code lab. Most often a loop runs too long.	Nombor atau senarai menjadi terlalu besar untuk Makmal kod. Selalunya satu gelung berjalan terlalu lama.
+The one with the hit on place 1	Yang kena di tempat 1
+The one with the hit on place 5	Yang kena di tempat 5
+The operation is for the whole array, not for one place.	Operasi ini untuk seluruh tatasusunan, bukan untuk satu tempat.
+The opposite: a long slice tells tones apart better.	Sebaliknya: hirisan panjang membezakan nada dengan lebih baik.
+The other 6 rows are not in the sum, so they do not count.	6 baris yang lain tiada dalam jumlah, jadi ia tidak dikira.
+The other way cuts every table into strips. All cards work on each layer together. They wait less, but need very fast cables.	Cara yang lain memotong setiap jadual menjadi jalur. Semua kad mengerjakan setiap lapisan bersama. Mereka kurang menunggu, tetapi memerlukan kabel yang sangat laju.
+The page with the answer ({}) is in place {}	Halaman dengan jawapan ({}) di tempat {}
+The page with the highest score is read first.	Halaman dengan skor tertinggi dibaca dahulu.
+The person who asks	Orang yang bertanya
+The places stay. Only the limit moves.	Tempatnya kekal. Hanya had yang bergerak.
+The program around the model	Atur cara di sekeliling model
+The program did not run anything. The error goes back to the model	Atur cara tidak menjalankan apa-apa. Ralat kembali kepada model
+The program ran on, but only its first steps are shown here.	Atur cara terus berjalan, tetapi hanya langkah-langkah pertamanya ditunjukkan di sini.
+The program stops with an error. Repair that first.	Atur cara berhenti dengan ralat. Baiki itu dahulu.
+The question is fine. Its answer is simply False.	Soalannya tidak salah. Jawapannya cuma False.
+The question of the loop has two parts: x < goal and steps < 10.	Soalan gelung ada dua bahagian: x < goal dan steps < 10.
+The quotes make it text. Python does not calculate inside a text.	Tanda petik menjadikannya teks. Python tidak mengira di dalam teks.
+The recipe is filled in, with sales as the column to predict. Press Start Training. A loss of 1 is no better than always saying the average, 0 is perfect.	Resep sudah diisi, dengan sales sebagai lajur untuk diramal. Tekan Mula latihan. Kerugian 1 tidak lebih baik daripada sentiasa menyebut purata, 0 adalah sempurna.
+The result is what comes out. The seed goes in.	Hasil ialah apa yang keluar. Benih ialah apa yang masuk.
+The result is written into the text. The model reads it and answers in a sentence.	Hasilnya ditulis ke dalam teks. Model membacanya dan menjawab dalam satu ayat.
+The right page is found for 95 of 100 questions, but only 60 answers are right. What do you work on?	Halaman yang betul ditemui untuk 95 daripada 100 soalan, tetapi hanya 60 jawapan betul. Apa yang anda usahakan?
+The right page is found for {}% of the questions. {}% of those answers follow the page. How many % are right in the end?	Halaman yang betul ditemui untuk {}% soalan. {}% daripada jawapan itu mengikut halaman. Berapa % yang betul pada akhirnya?
+The right page was not among the fifty that were brought. Can the second look save it?	Halaman yang betul tiada dalam lima puluh yang dibawa. Bolehkah pandangan kedua menyelamatkannya?
+The rule behind the data is y = 2x + 1, but the program does not know it. Finish the loop: move w and b a small step against their slopes. After 500 rounds w must be close to 2 and b close to 1.	Peraturan di sebalik data ialah y = 2x + 1, tetapi atur cara tidak mengetahuinya. Lengkapkan gelung: gerakkan w dan b satu langkah kecil melawan cerunnya. Selepas 500 pusingan w mesti hampir 2 dan b hampir 1.
+The rule same as a week ago reaches about 0.45 here. If you are not below 0.2, change one thing and train again: more epochs, or another learning rate.	Peraturan “sama seperti seminggu lalu” mencapai kira-kira 0.45 di sini. Jika anda belum di bawah 0.2, ubah satu perkara dan latih semula: lebih banyak epok, atau kadar pembelajaran lain.
+The rules of football	Peraturan bola sepak
+The sales of last week	Jualan minggu lalu
+The same answers as before	Jawapan yang sama seperti dahulu
+The same code: it is the same data	Kod yang sama: datanya sama
+The screen is for people. The program itself got nothing back.	Skrin adalah untuk manusia. Atur cara itu sendiri tidak mendapat apa-apa kembali.
+The search	Carian
+The search by meaning	Carian mengikut makna
+The search for exact words	Carian perkataan tepat
+The second line stored a new value in x.	Baris kedua menyimpan nilai baharu dalam x.
+The sketch holds the places, the words fill them in. The same lines become a summer day or a winter night.	Lakaran memegang tempatnya, perkataan mengisinya. Garis yang sama menjadi hari musim panas atau malam musim sejuk.
+The slices are made much longer. What gets worse?	Hirisan dijadikan jauh lebih panjang. Apa yang menjadi lebih teruk?
+The slope of x² is 2 × x.	Cerun x² ialah 2 × x.
+The smaller error wins. A model must beat the simple guess.	Ralat yang lebih kecil menang. Model mesti mengatasi tekaan mudah.
+The sound gets louder	Bunyi menjadi lebih kuat
+The spaces at the start of the lines do not fit together. Lines of one block begin at the same place.	Ruang pada permulaan baris-baris tidak sepadan. Baris dalam satu blok bermula di tempat yang sama.
+The spelling of the name	Ejaan nama itu
+The start would still be almost pure noise.	Permulaannya masih hampir hingar tulen.
+The straight road	Jalan lurus
+The test was useless	Ujian itu tidak berguna
+The text without spaces	Teks tanpa ruang
+The tones can no longer be told apart	Nada tidak lagi dapat dibezakan
+The tool ran and gave back: {}	Alat berjalan dan memberi kembali: {}
+The top counts most, because people look there first. So a hit on place 1 is worth 1, and on place 3 only half.	Bahagian atas paling dikira, kerana orang melihat di situ dahulu. Jadi kena di tempat 1 bernilai 1, dan di tempat 3 hanya separuh.
+The tries that were right are made more likely, the wrong ones less. After many rounds more tries come out right.	Cubaan yang betul dijadikan lebih mungkin, yang salah kurang mungkin. Selepas banyak pusingan, lebih banyak cubaan menjadi betul.
+The true mean is about {}, give or take {}	Purata sebenar kira-kira {}, lebih kurang {}
+The two kinds of value do not fit together here. type(x) shows which kind a value is.	Dua jenis nilai ini tidak sepadan di sini. type(x) menunjukkan jenis sesuatu nilai.
+The two o side by side are joined into one.	Dua o yang bersebelahan dicantumkan menjadi satu.
+The voices move closer together	Suara-suara itu bergerak lebih dekat
+The width is shared equally between the heads.	Lebar dikongsi sama rata antara kepala.
+The word "left" written three times	Perkataan “kiri” ditulis tiga kali
+The word the is on every page and says nothing. A word that stands on one page only says a lot.	Perkataan “dan” ada pada setiap halaman dan tidak memberitahu apa-apa. Perkataan yang ada pada satu halaman sahaja memberitahu banyak.
+Then every real fault is missed.	Kalau begitu setiap kerosakan sebenar terlepas.
+Then it decides how long each sound lasts and how high the voice goes. This is the melody of speech.	Kemudian ia menentukan berapa lama setiap bunyi dan setinggi mana suara naik. Inilah melodi pertuturan.
+Then it finds a trick. It tips out its bin and picks up the same dirt again. Many points, but the room never stays clean.	Kemudian ia menemui helah. Ia menuang keluar bekasnya dan mengutip kotoran yang sama lagi. Banyak mata, tetapi bilik tidak pernah kekal bersih.
+Then it would ring even more.	Kalau begitu ia akan lebih kerap berbunyi.
+Then kappa would be high.	Kalau begitu kappa akan tinggi.
+Then nobody would ever find it.	Kalau begitu tiada sesiapa akan menemuinya.
+Then play again and take the next small step. This method is called PPO, and it has trained many chat models.	Kemudian main lagi dan ambil langkah kecil seterusnya. Kaedah ini dipanggil PPO, dan ia telah melatih banyak model sembang.
+Then storing them would be useless.	Kalau begitu menyimpannya tidak berguna.
+Then take 16 four times, one after the other. Keep adding up the gradients, and do not move the weights yet.	Jadi ambil 16 empat kali, satu demi satu. Terus tambahkan kecerunan, dan jangan gerakkan pemberat lagi.
+Then test it. A loop goes through animals whose answer you know, and counts the right guesses.	Kemudian ujinya. Satu gelung melalui haiwan yang anda tahu jawapannya, dan mengira tekaan yang betul.
+Then the cable is needed in every layer.	Kalau begitu kabel diperlukan dalam setiap lapisan.
+Then the checksums would be equal.	Kalau begitu hasil tambah semaknya akan sama.
+Then the model knows days that come later.	Kalau begitu model tahu hari-hari yang datang kemudian.
+Then the pieces cannot overlap	Kalau begitu cebisan tidak boleh bertindih
+Then they talk. They take the mean of their gradients, and all make the same step. So the four copies stay equal.	Kemudian mereka berbincang. Mereka mengambil purata kecerunan, dan semuanya membuat langkah yang sama. Jadi keempat-empat salinan kekal sama.
+Then you know even less.	Kalau begitu anda tahu lebih sedikit lagi.
+There are two ways to spend 16 bits. One keeps more digits. The other, called bf16, keeps the range, so huge and tiny numbers still fit.	Ada dua cara menggunakan 16 bit. Satu menyimpan lebih banyak digit. Yang lain, dipanggil bf16, mengekalkan julat, jadi nombor yang amat besar dan amat kecil masih muat.
+There is a closing bracket without its opening one, or of another kind.	Ada kurungan tutup tanpa kurungan bukanya, atau daripada jenis lain.
+There is no position {}. Python stops.	Tiada kedudukan {}. Python berhenti.
+There is no worse try to compare with.	Tiada cubaan yang lebih teruk untuk dibandingkan.
+There were too few texts	Teksnya terlalu sedikit
+These are the rows that were thrown away.	Ini baris yang dibuang.
+These two know each other already	Dua orang ini sudah saling mengenali
+They agree	Mereka bersetuju
+They agree on 16 of 20. That sounds good. But both say yes most of the time, so they would often agree by pure chance.	Mereka bersetuju tentang 16 daripada 20. Kedengarannya baik. Tetapi kedua-duanya selalu berkata ya, jadi mereka akan kerap bersetuju secara kebetulan sahaja.
+They are equally good	Kedua-duanya sama baik
+They are known, so they are fine.	Ia sudah diketahui, jadi tidak mengapa.
+They are small, but that is not the reason.	Ia kecil, tetapi itu bukan sebabnya.
+They are smaller than a picture	Ia lebih kecil daripada gambar
+They can, and very fast.	Boleh, dan sangat laju.
+They change with every visitor	Ia berubah dengan setiap pelawat
+They copied from each other	Mereka saling meniru
+They cost the same.	Kosnya sama.
+They do not depend on who is asking	Ia tidak bergantung pada siapa yang bertanya
+They have similar names	Ia ada nama yang serupa
+They often meet on the same walks	Ia kerap bertemu dalam perjalanan yang sama
+They were drawn side by side	Ia dilukis bersebelahan
+Things	Barang
+This idea alone: {}	Idea ini sahaja: {}
+This is a recorded run of a coding agent. Press Replay. Find the loop you wrote: the model asks, a tool answers, the model goes on.	Ini larian ejen pengekodan yang dirakam. Tekan Main semula. Cari gelung yang anda tulis: model meminta, alat menjawab, model meneruskan.
+This is how a program counts words. A word it has seen goes up by one. A new word starts at 1.	Beginilah atur cara mengira perkataan. Perkataan yang pernah dilihatnya naik satu. Perkataan baharu bermula pada 1.
+This is how every language model begins: which words are there, and how often?	Beginilah setiap model bahasa bermula: perkataan apa yang ada, dan sekerap mana?
+This kind of value cannot be changed. Build a new one instead.	Nilai jenis ini tidak boleh diubah. Bina yang baharu sebagai gantinya.
+This kind of value has no such command. Check the spelling, and which kind of value it is.	Nilai jenis ini tiada perintah begitu. Semak ejaan, dan jenis nilainya.
+This line begins further in than the one above, for no reason. Take the spaces at its start away.	Baris ini bermula lebih ke dalam daripada baris di atas, tanpa sebab. Buang ruang pada permulaannya.
+This model needs 140 GB, and one card has 24 GB. No single card can hold it, so it must be cut.	Model ini memerlukan 140 GB, dan satu kad ada 24 GB. Tiada satu kad pun boleh memegangnya, jadi ia mesti dipotong.
+This program has three mistakes. Run it, read the error, repair one, and run it again.	Atur cara ini ada tiga kesilapan. Jalankannya, baca ralat, baiki satu, dan jalankan semula.
+This text is not a number, so it cannot become one.	Teks ini bukan nombor, jadi ia tidak boleh menjadi nombor.
+Three loops: over the rows of a, the columns of b, and the numbers in between.	Tiga gelung: melalui baris a, lajur b, dan nombor di antaranya.
+Thursday	Khamis
+Tiny steps would be rounded away	Langkah yang amat kecil akan hilang dibundarkan
+To delete photos for good	Memadam foto selama-lamanya
+To filter, go through the rows with for, and keep those where the answer to if is yes.	Untuk menapis, lalui baris dengan for, dan simpan yang jawapan kepada if ialah ya.
+To get one list, for any size and any order	Untuk mendapat satu senarai, bagi sebarang saiz dan sebarang susunan
+To hide which atoms are in it	Untuk menyembunyikan atom yang ada di dalamnya
+To it, all long numbers look much the same.	Baginya, semua nombor panjang kelihatan hampir sama.
+To make a new album	Membuat album baharu
+To make the molecule heavier	Untuk menjadikan molekul lebih berat
+To play faster	Supaya bermain lebih laju
+To search a long document, you first cut it into pieces. Then each piece can be found by itself.	Untuk mencari dalam dokumen panjang, anda memotongnya menjadi cebisan dahulu. Kemudian setiap cebisan boleh ditemui sendiri.
+To see the photos	Melihat foto
+Together: {}. Which idea was it?	Bersama: {}. Idea yang manakah itu?
+Tomorrow is like today: that costs nothing. A model is worth its work only if it misses by less. Write the program that measures it.	Esok sama seperti hari ini: itu tidak memerlukan kos. Model berbaloi hanya jika ia kurang tersasar. Tulis atur cara yang mengukurnya.
+Tomorrow's number of guests	Bilangan tetamu esok
+Too big for one	Terlalu besar untuk satu kad
+Train on the table	Latih pada jadual
+Train the same model twice on the same data, and the scores differ. Chance picks the first weights and the order of the examples.	Latih model yang sama dua kali pada data yang sama, dan skornya berbeza. Nasib memilih pemberat pertama dan susunan contoh.
+Training loss falls, validation loss rises: stop earlier, add data or keep it simpler.	Kerugian latihan turun, kerugian pengesahan naik: berhenti lebih awal, tambah data atau jadikan model lebih ringkas.
+Trend, season, rest	Trend, musim, baki
+Tries	Cubaan
+Tries × the share for exploring.	Cubaan × bahagian untuk meneroka.
+Truth − guess so far. The next tree learns this.	Yang sebenar − tekaan setakat ini. Pokok seterusnya mempelajari ini.
+Try every number from 2 to n − 1. As soon as one goes in, return False.	Cuba setiap nombor dari 2 hingga n − 1. Sebaik sahaja n boleh dibahagi dengan salah satunya, return False.
+Try other limits and count again. When the computer looks for the best limit itself, that is machine learning.	Cuba had lain dan kira semula. Apabila komputer sendiri mencari had terbaik, itulah pembelajaran mesin.
+Tuesday	Selasa
+Two atoms are {} bonds apart. After how many rounds has one heard of the other?	Dua atom berjarak {} ikatan. Selepas berapa pusingan satu atom mendengar tentang yang lain?
+Two empty lists. abs(p − a) <= abs(p − b) decides. Then sum ÷ len for each.	Dua senarai kosong. abs(p − a) <= abs(p − b) menentukannya. Kemudian jumlah ÷ len untuk setiap satu.
+Two equal choices are 1 bit, four are 2, eight are 3.	Dua pilihan yang sama kemungkinannya ialah 1 bit, empat ialah 2, lapan ialah 3.
+Two files have the same name, but different checksums. What do you know?	Dua fail ada nama yang sama, tetapi hasil tambah semak yang berbeza. Apa yang anda tahu?
+Two numbers: they are added. {}	Dua nombor: ia ditambah. {}
+Two people agree on 90 of 100 texts, but kappa is close to 0. How can that be?	Dua orang bersetuju tentang 90 daripada 100 teks, tetapi kappa hampir 0. Bagaimana boleh begitu?
+Two people each say yes to {}% of the texts, without reading them. How often do they agree, from 0 to 1?	Dua orang masing-masing berkata ya kepada {}% daripada teks, tanpa membacanya. Sekerap mana mereka bersetuju, dari 0 hingga 1?
+Two people have {} friends in common. The first has {} more, the second {} more. How well do they fit, from 0 to 1?	Dua orang ada {} kawan yang sama. Yang pertama ada {} lagi, yang kedua {} lagi. Sejauh mana mereka sesuai, dari 0 hingga 1?
+Two people, one answer	Dua orang, satu jawapan
+Two print lines. The word needs quotes, the number does not.	Dua baris print. Perkataan memerlukan tanda petik, nombor tidak.
+Two texts fit together. Only a text and a number do not.	Dua teks sepadan. Hanya teks dengan nombor yang tidak.
+Two texts: they are joined. {}	Dua teks: ia dicantumkan. {}
+Two values have the positions 0 and 1	Dua nilai ada kedudukan 0 dan 1
+Two values stand side by side with nothing between them. Often a comma or a plus is missing.	Dua nilai berdiri sebelah-menyebelah tanpa apa-apa di antaranya. Selalunya koma atau tanda tambah tertinggal.
+Two ways of searching	Dua cara mencari
+Type a sentence and press Go. You see every layer work until the next word is chosen.	Taip satu ayat dan tekan Mula. Anda melihat setiap lapisan bekerja sehingga perkataan seterusnya dipilih.
+Under Logical layers you see the parts in their order: first words become numbers, then layer after layer passes its result on, and at the end the next word is chosen. Click a layer to see where it lies in the file.	Di bawah Lapisan logik anda melihat bahagian-bahagian mengikut susunannya: mula-mula perkataan menjadi nombor, kemudian lapisan demi lapisan menyerahkan hasilnya, dan pada akhirnya perkataan seterusnya dipilih. Klik satu lapisan untuk melihat tempatnya dalam fail.
+Until it is enough	Sehingga cukup
+Use more seeds, and change how much the runs differ.	Gunakan lebih banyak benih, dan ubah sejauh mana larian berbeza.
+Use more steps	Guna lebih banyak langkah
+Value {}	Nilai {}
+Value − expected, then divide by the usual spread.	Nilai − jangkaan, kemudian bahagi dengan sebaran biasa.
+Votes for yes ÷ all votes.	Undi ya ÷ semua undi.
+Wait for the first token + tokens ÷ speed.	Masa menunggu token pertama + token ÷ kelajuan.
+Walks from each dot	Perjalanan dari setiap titik
+Watch a real one	Lihat yang sebenar
+Waves in a second × seconds.	Gelombang dalam sesaat × saat.
+Wednesday	Rabu
+Weight of the crowd	Berat orang ramai
+What brings two dots close together on the map?	Apa yang merapatkan dua titik pada peta?
+What does "red green blue".split() give?	Apakah yang diberi oleh "red green blue".split()?
+What does print("2 + 3") show?	Apakah yang ditunjukkan oleh print("2 + 3")?
+What does print("5" + "5") show?	Apakah yang ditunjukkan oleh print("5" + "5")?
+What does the cake cost?	Berapa harga kek?
+What does this player learn?	Apa yang dipelajari oleh pemain ini?
+What does this show: {}	Apakah yang ditunjukkan oleh ini: {}
+What input() reads: one answer per line	Apa yang dibaca input(): satu jawapan setiap baris
+What is not in its text, it cannot see.	Apa yang tiada dalam teksnya tidak dapat dilihatnya.
+What is the last number that range(10) gives?	Apakah nombor terakhir yang diberi oleh range(10)?
+What is the third value?	Apakah nilai ketiga?
+What is wrong?	Apa yang salah?
+What makes a picture slow to paint?	Apa yang membuat gambar lambat dilukis?
+What the agent remembers	Apa yang diingati oleh ejen
+What the model wrote	Apa yang ditulis oleh model
+What the names hold at the end	Apa yang dipegang oleh nama pada akhirnya
+When Python cannot go on, it stops and shows an error. This happens to everyone, every day, and nothing is broken.	Apabila Python tidak dapat meneruskan, ia berhenti dan menunjukkan ralat. Ini berlaku kepada semua orang, setiap hari, dan tiada apa-apa yang rosak.
+When an answer from your documents is wrong, there are two possible faults. Perhaps the right page was never found.	Apabila jawapan daripada dokumen anda salah, ada dua kemungkinan kerosakan. Mungkin halaman yang betul tidak pernah ditemui.
+When does the full-size picture appear?	Bilakah gambar bersaiz penuh muncul?
+When it hears no new letter, it writes a blank. Two equal letters need a blank between them, or they become one.	Apabila ia tidak mendengar huruf baharu, ia menulis tanda kosong. Dua huruf yang sama memerlukan tanda kosong di antaranya, jika tidak ia menjadi satu.
+When x is 10	Apabila x ialah 10
+When you come in, only your own place is new. The nearest things are picked, and the big network sorts just those few.	Apabila anda masuk, hanya tempat anda sendiri yang baharu. Barang terdekat dipilih, dan rangkaian besar menyusun hanya beberapa itu.
+Where do a film's two numbers come from?	Dari manakah datangnya dua nombor sesebuah filem?
+Where does the seed belong?	Di manakah tempat benih?
+Whether Python is installed	Sama ada Python dipasang
+Which data was it?	Data yang manakah itu?
+Which day is it {} days after Monday?	Hari apakah {} hari selepas Isnin?
+Which error does this give: {}	Ralat manakah yang diberi oleh ini: {}
+Which number is the biggest?	Nombor manakah yang paling besar?
+Which page answers?	Halaman manakah yang menjawab?
+Which question is a dictionary made for?	Kamus dibuat untuk soalan yang mana?
+Which screws does X-204 need?	Skru manakah yang diperlukan oleh X-204?
+Which two people will meet next? To test a method, hide some lines that you know. A good method finds them again.	Dua orang manakah yang akan bertemu seterusnya? Untuk menguji satu kaedah, sembunyikan beberapa garis yang anda tahu. Kaedah yang baik menemuinya semula.
+Who runs the tool?	Siapa yang menjalankan alat?
+Who will meet next?	Siapa yang akan bertemu seterusnya?
+Whose voice?	Suara siapa?
+Why add up the atoms at the end?	Mengapa atom ditambah pada akhirnya?
+Why are the weights also kept in 32 bits?	Mengapa pemberat juga disimpan dalam 32 bit?
+Why can the places of the things be stored?	Mengapa tempat barang boleh disimpan?
+Why do the frames look at each other?	Mengapa bingkai-bingkai saling melihat?
+Why does a straight road need few steps?	Mengapa jalan lurus memerlukan sedikit langkah?
+Why not simply make every piece very big?	Mengapa tidak jadikan sahaja setiap cebisan sangat besar?
+Why stop at a small change?	Mengapa berhenti pada perubahan kecil?
+Why take the mean of exactly seven days?	Mengapa ambil purata tepat tujuh hari?
+Width × height × 3, because each colour pixel holds red, green and blue.	Lebar × tinggi × 3, kerana setiap piksel warna memegang merah, hijau dan biru.
+With a few big steps you leave the bend and miss the goal. Many small steps stay close, but every look takes time.	Dengan beberapa langkah besar anda terkeluar dari selekoh dan tersasar. Banyak langkah kecil kekal dekat, tetapi setiap pandangan mengambil masa.
+With a finished model, go the other way: take one part out and measure again. If the score does not fall, you do not need that part.	Dengan model yang sudah siap, pergi ke arah sebaliknya: keluarkan satu bahagian dan ukur semula. Jika skor tidak turun, anda tidak memerlukan bahagian itu.
+With a list you write a loop. With an array you write a * 3 once, and every number is multiplied.	Dengan senarai anda menulis gelung. Dengan tatasusunan anda menulis a * 3 sekali, dan setiap nombor didarab.
+With all four, anybody can repeat it. If one is missing, you have to guess again.	Dengan keempat-empatnya, sesiapa sahaja boleh mengulanginya. Jika satu tiada, anda perlu meneka lagi.
+With such a place, a machine can also speak in that voice. So never copy a voice without asking its owner.	Dengan tempat begitu, mesin juga boleh bertutur dengan suara itu. Jadi jangan sekali-kali menyalin suara tanpa bertanya kepada pemiliknya.
+Without a critic it would.	Tanpa pengkritik, begitulah.
+Without it, it cannot sort them.	Tanpanya, ia tidak boleh menyusunnya.
+Without quotes: {}. With quotes: {}	Tanpa tanda petik: {}. Dengan tanda petik: {}
+Without reading the mails it cannot do its job	Tanpa membaca e-mel, ia tidak boleh membuat kerjanya
+Words in a piece	Perkataan dalam satu cebisan
+Words say well what is in a picture. They say badly where. The same words give a new layout each time.	Perkataan pandai memberitahu apa yang ada dalam gambar. Ia kurang pandai memberitahu di mana. Perkataan yang sama memberi susun atur baharu setiap kali.
+Work like a professional	Bekerja seperti profesional
+Work out how many rows stay for training with int(). Then cut with rows[:k] and rows[k:].	Kira berapa baris yang kekal untuk latihan dengan int(). Kemudian potong dengan rows[:k] dan rows[k:].
+Work out the right side	Kira bahagian kanan
+Work out the right side, then store it in x. Go line by line.	Kira bahagian kanan, kemudian simpan dalam x. Pergi baris demi baris.
+Work shared by many	Kerja yang dikongsi ramai
+Work ÷ machines, plus the time for talking.	Kerja ÷ mesin, tambah masa untuk berbincang.
+Write Python and run it here, with nothing to install	Tulis Python dan jalankannya di sini, tanpa memasang apa-apa
+Write Python and run it here, with nothing to install.	Tulis Python dan jalankannya di sini, tanpa memasang apa-apa.
+Write a function	Tulis fungsi
+Write a function that judges a model	Tulis fungsi yang menilai model
+Write a program	Tulis atur cara
+Write accuracy(said, truth). It gives back the share of places where the two lists say the same.	Tulis accuracy(said, truth). Ia memulangkan bahagian tempat di mana dua senarai itu mengatakan perkara yang sama.
+Write attend(q, keys, values). Score every key with the dot product with q, turn the scores into shares with softmax, and give back the sum of values times shares.	Tulis attend(q, keys, values). Beri skor kepada setiap kunci dengan hasil darab titiknya dengan q, tukar skor kepada bahagian dengan softmax, dan pulangkan jumlah nilai kali bahagian.
+Write celsius(f). It gives back (f − 32) × 5 ÷ 9.	Tulis celsius(f). Ia memulangkan (f − 32) × 5 ÷ 9.
+Write cosine(a, b): the dot product of the two lists, divided by the length of a times the length of b. The length is the root of the sum of the squares.	Tulis cosine(a, b): hasil darab titik dua senarai itu, dibahagi dengan panjang a kali panjang b. Panjang ialah punca kuasa dua bagi hasil tambah kuasa dua.
+Write dot(a, b). It multiplies the numbers at the same place and adds everything up. Every layer of a network does this.	Tulis dot(a, b). Ia mendarab nombor di tempat yang sama dan menambahkan semuanya. Setiap lapisan rangkaian melakukan ini.
+Write down every run	Catat setiap larian
+Write guess(x, rows). Each row is a pair of a number and a name. Give back the name whose number is closest to x.	Tulis guess(x, rows). Setiap baris ialah pasangan nombor dan nama. Pulangkan nama yang nombornya paling dekat dengan x.
+Write in word: "above" when x is bigger than 0, "below" when it is smaller, and "zero" otherwise.	Tulis dalam word: "above" apabila x lebih besar daripada 0, "below" apabila ia lebih kecil, dan "zero" jika tidak.
+Write is_prime(n). It gives back True when only 1 and n itself go into n. 1 is not a prime number.	Tulis is_prime(n). Ia memulangkan True apabila n hanya boleh dibahagi dengan 1 dan dirinya sendiri. 1 bukan nombor perdana.
+Write learn(text). It gives back a dict: for every word, the word that follows it most often. If two follow equally often, take the one that came first.	Tulis learn(text). Ia memulangkan kamus: untuk setiap perkataan, perkataan yang paling kerap mengikutinya. Jika dua sama kerap, ambil yang muncul dahulu.
+Write matmul(a, b). The number in row i and column j is row i of a times column j of b, added up.	Tulis matmul(a, b). Nombor pada baris i dan lajur j ialah baris i bagi a kali lajur j bagi b, ditambahkan.
+Write median(v). It puts the numbers in order and gives back the middle one. With an even count it gives the average of the two in the middle.	Tulis median(v). Ia menyusun nombor dan memulangkan yang di tengah. Jika bilangannya genap, ia memberi purata dua nombor di tengah.
+Write merge(pieces). Find the two neighbours that stand side by side most often, and join them everywhere. Give back the new list. If two pairs are equally frequent, take the one that came first.	Tulis merge(pieces). Cari dua jiran yang paling kerap bersebelahan, dan cantumkannya di semua tempat. Pulangkan senarai baharu. Jika dua pasangan sama kerap, ambil yang muncul dahulu.
+Write miss(guesses, truth): the average distance between the two lists. Then store in simple the miss of the rule tomorrow is like today, for the list sales.	Tulis miss(guesses, truth): jarak purata antara dua senarai. Kemudian simpan dalam simple ralat bagi peraturan “esok sama seperti hari ini”, untuk senarai sales.
+Write neuron(x, w, b): multiply the inputs by the weights, add everything up, add b, and give back 0 if the result is below 0.	Tulis neuron(x, w, b): darabkan input dengan pemberat, tambahkan semuanya, tambah b, dan pulangkan 0 jika hasilnya di bawah 0.
+Write run(plan). Each step of the plan is a pair: the name of a tool and its list of inputs. Where an input is the text last, put in the result of the step before. Give back the final result.	Tulis run(plan). Setiap langkah rancangan ialah pasangan: nama alat dan senarai inputnya. Di mana input ialah teks last, letakkan hasil langkah sebelumnya. Pulangkan hasil akhir.
+Write scale(v). It gives back a new list where the smallest value has become 0, the largest 1, and the rest lies in between.	Tulis scale(v). Ia memulangkan senarai baharu di mana nilai terkecil menjadi 0, yang terbesar 1, dan yang lain berada di antaranya.
+Write score(question, page). It gives back how many different words of the question are also in the page. Capital letters do not count.	Tulis score(question, page). Ia memulangkan berapa perkataan berbeza daripada soalan yang ada juga dalam halaman. Huruf besar dan kecil tidak dibezakan.
+Write scores(said, truth) for lists of 0 and 1. It gives back two numbers: of all the ones it said, how many were right, and of all the true ones, how many it found.	Tulis scores(said, truth) untuk senarai 0 dan 1. Ia memulangkan dua nombor: daripada semua 1 yang dikatakannya, berapa bahagian yang betul, dan daripada semua 1 yang sebenar, berapa bahagian yang ditemuinya.
+Write search(question, pages). It gives back the position of the page that fits best: add up the weights of the question's words that are on the page. If two are equal, take the first.	Tulis search(question, pages). Ia memulangkan kedudukan halaman yang paling sesuai: tambahkan pemberat perkataan soalan yang ada pada halaman. Jika dua sama, ambil yang pertama.
+Write softmax(v). Take math.exp of every score and divide each by their sum. The results add up to 1.	Tulis softmax(v). Ambil math.exp bagi setiap skor dan bahagi setiap satu dengan jumlahnya. Hasilnya berjumlah 1.
+Write split(rows, share). It gives back two lists: the first rows for training, and the last ones for the test. share is the part for the test, for example 0.25.	Tulis split(rows, share). Ia memulangkan dua senarai: baris-baris pertama untuk latihan, dan yang terakhir untuk ujian. share ialah bahagian untuk ujian, contohnya 0.25.
+Write step(points, a, b). Every point joins the closer one of the two centres a and b. Give back the two new centres: the average of each group. A tie goes to a.	Tulis step(points, a, b). Setiap titik menyertai pusat yang lebih dekat antara a dan b. Pulangkan dua pusat baharu: purata setiap kumpulan. Jika seri, titik pergi kepada a.
+Write the import line at the top of the program.	Tulis baris import di bahagian paling atas atur cara.
+Write the key in square brackets and you get its value. The word in asks whether a key is there.	Tulis kunci dalam kurungan siku dan anda mendapat nilainya. Perkataan in bertanya sama ada sesuatu kunci ada di situ.
+Write the loop behind every AI agent yourself, then watch a real one at work.	Tulis sendiri gelung di sebalik setiap ejen AI, kemudian lihat yang sebenar bekerja.
+Write the name with a value in brackets, and the work is done with this value. return gives the result back.	Tulis nama dengan nilai dalam kurungan, dan kerja dilakukan dengan nilai ini. return memberi hasilnya kembali.
+Write two lines, press Run to see what they print, then press Check.	Tulis dua baris, tekan Jalankan untuk melihat apa yang dicetaknya, kemudian tekan Semak.
+Write weight(word, pages). It gives back math.log(number of pages ÷ number of pages with the word). A word that is on every page gets 0. A word on no page gets 0 too.	Tulis weight(word, pages). Ia memulangkan math.log(bilangan halaman ÷ bilangan halaman dengan perkataan itu). Perkataan yang ada pada setiap halaman mendapat 0. Perkataan yang tiada pada mana-mana halaman juga mendapat 0.
+Write your first programs	Tulis atur cara pertama anda
+Write your program here	Tulis atur cara anda di sini
+Write: Answer only from this text. Paste the page you found, then ask. Ask also something that is not on the page: does it admit that?	Tulis: Jawab hanya daripada teks ini. Tampal halaman yang anda temui, kemudian tanya. Tanya juga sesuatu yang tiada pada halaman: adakah ia mengakuinya?
+X-204 makes a noise	X-204 mengeluarkan bunyi bising
+X-204: the parts	X-204: bahagiannya
+X-205: the parts	X-205: bahagiannya
+Yes, 25 is enough	Ya, 25 sudah cukup
+Yes, if it gets more time	Ya, jika ia mendapat lebih masa
+Yes, it beats the simple guess	Ya, ia mengatasi tekaan mudah
+Yes, it is on the screen	Ya, ia ada pada skrin
+Yes, it judges better	Ya, ia menilai lebih baik
+Yes, their places are close	Ya, tempatnya berdekatan
+Yes. 3 of 4 is much more than 3 of 30.	Ya. 3 daripada 4 jauh lebih banyak daripada 3 daripada 30.
+Yes. 4 × 8 is 32.	Ya. 4 × 8 ialah 32.
+Yes. 5 + 2 is worked out first, then stored in x.	Ya. 5 + 2 dikira dahulu, kemudian disimpan dalam x.
+Yes. A big piece is about many things, so it fits no question well.	Ya. Cebisan besar adalah tentang banyak perkara, jadi ia tidak sesuai benar dengan mana-mana soalan.
+Yes. A faster cable helps more than another machine.	Ya. Kabel yang lebih laju lebih membantu daripada satu mesin lagi.
+Yes. A sum does not care who comes first.	Ya. Hasil tambah tidak peduli siapa yang datang dahulu.
+Yes. A thousand tiny steps could add up to nothing.	Ya. Seribu langkah kecil boleh berjumlah sifar.
+Yes. All that happens in one slice melts into one column.	Ya. Semua yang berlaku dalam satu hirisan lebur menjadi satu lajur.
+Yes. All the steps before happen in the small code.	Ya. Semua langkah sebelumnya berlaku dalam kod kecil.
+Yes. Both are texts, so they are joined.	Ya. Kedua-duanya teks, jadi ia dicantumkan.
+Yes. Compute them once, use them for everybody.	Ya. Kira sekali, gunakan untuk semua orang.
+Yes. Equal length and equal height sound lifeless.	Ya. Panjang yang sama dan ketinggian yang sama berbunyi tidak bernyawa.
+Yes. Even one letter is enough.	Ya. Satu huruf pun sudah cukup.
+Yes. Far away now counts as the same person.	Ya. Yang jauh kini dikira sebagai orang yang sama.
+Yes. Good samplers need fewer of them.	Ya. Pensampel yang baik memerlukan lebih sedikit.
+Yes. High and low days cancel out.	Ya. Hari tinggi dan hari rendah saling membatalkan.
+Yes. It cuts at the spaces.	Ya. Ia memotong pada ruang.
+Yes. It is seen at once.	Ya. Ia dilihat serta-merta.
+Yes. It is shown to people who like similar films.	Ya. Ia ditunjukkan kepada orang yang suka filem serupa.
+Yes. It starts at 0 and stops before 10. That makes ten numbers.	Ya. Ia bermula pada 0 dan berhenti sebelum 10. Itu menjadi sepuluh nombor.
+Yes. Less noise leaves more of your picture.	Ya. Kurang hingar meninggalkan lebih banyak gambar anda.
+Yes. Lines say where, much better than words.	Ya. Garis memberitahu di mana, jauh lebih baik daripada perkataan.
+Yes. Meeting often means belonging together.	Ya. Kerap bertemu selalunya bermaksud tergolong bersama.
+Yes. More and different cases tell you more.	Ya. Kes yang lebih banyak dan berbeza memberitahu anda lebih banyak.
+Yes. New tries will show if it was right.	Ya. Cubaan baharu akan menunjukkan sama ada ia betul.
+Yes. No try was better than the others.	Ya. Tiada cubaan yang lebih baik daripada yang lain.
+Yes. One short line, 1,000 additions.	Ya. Satu baris pendek, 1,000 penambahan.
+Yes. Only return hands a value back to the program.	Ya. Hanya return menyerahkan nilai kembali kepada atur cara.
+Yes. Only the kept rows are in the sum.	Ya. Hanya baris yang disimpan ada dalam jumlah.
+Yes. Only the numbers between two floors must travel.	Ya. Hanya nombor antara dua tingkat yang mesti bergerak.
+Yes. Position 0 is 5, position 1 is 8.	Ya. Kedudukan 0 ialah 5, kedudukan 1 ialah 8.
+Yes. Slips are put right before they are carried along.	Ya. Kesilapan dibetulkan sebelum ia dibawa terus.
+Yes. So one look is good for a long step.	Ya. Jadi satu pandangan cukup untuk satu langkah panjang.
+Yes. That is how it will be used.	Ya. Begitulah ia akan digunakan.
+Yes. That is what the notes are for.	Ya. Itulah gunanya nota.
+Yes. That is why it can check the form first.	Ya. Itulah sebabnya ia boleh menyemak borang dahulu.
+Yes. The first two o join, the o after the blank is a new one.	Ya. Dua o pertama bercantum, o selepas tanda kosong ialah yang baharu.
+Yes. The name is the key, the price is its value.	Ya. Nama ialah kunci, harga ialah nilainya.
+Yes. The number must match sign by sign.	Ya. Nombor itu mesti sepadan aksara demi aksara.
+Yes. The page is there, the answer does not follow it.	Ya. Halamannya ada, tetapi jawapan tidak mengikutnya.
+Yes. The red car stays red, and moves smoothly.	Ya. Kereta merah kekal merah, dan bergerak lancar.
+Yes. The variable is probably called price.	Ya. Pemboleh ubah itu mungkin bernama price.
+Yes. Then agreeing is easy, even without reading.	Ya. Maka bersetuju itu mudah, walaupun tanpa membaca.
+Yes. Then check that real faults are still found.	Ya. Kemudian semak bahawa kerosakan sebenar masih ditemui.
+Yes. Then you see if the lead is bigger than the spread.	Ya. Kemudian anda melihat sama ada kelebihannya lebih besar daripada sebaran.
+Yes. Then you see which one did it.	Ya. Kemudian anda melihat yang mana puncanya.
+Yes. These chances are called the policy.	Ya. Kebarangkalian ini dipanggil polisi.
+Yes. They are moved until the known stars fit.	Ya. Ia digerakkan sehingga bintang yang diketahui sepadan.
+Yes. What stands in quotes is shown as it is.	Ya. Apa yang berada dalam tanda petik ditunjukkan seadanya.
+Yes. Without it the run cannot be repeated exactly.	Ya. Tanpanya larian tidak boleh diulang dengan tepat.
+Yes. You get exactly what you pay for.	Ya. Anda mendapat tepat apa yang anda bayar.
+Yes: 2 mistakes for 10 words.	Ya: 2 kesilapan bagi 10 perkataan.
+Yes: 5 − 8 = −3.	Ya: 5 − 8 = −3.
+Yesterday as a column	Semalam sebagai lajur
+You ask about a "car". The page only says "vehicle". Will search by meaning find it?	Anda bertanya tentang “kereta”. Halaman hanya menyebut “kenderaan”. Adakah carian mengikut makna akan menemuinya?
+You can repeat it, and check the result	Anda boleh mengulanginya, dan menyemak hasilnya
+You can repeat it, but not check if it is the same	Anda boleh mengulanginya, tetapi tidak boleh menyemak sama ada ia sama
+You cannot compare the two	Kedua-duanya tidak boleh dibandingkan
+You changed the data and the model size. The score fell. What do you do?	Anda mengubah data dan saiz model. Skor turun. Apa yang anda lakukan?
+You double the machines, but training is hardly faster. Why?	Anda menggandakan mesin, tetapi latihan hampir tidak lebih laju. Mengapa?
+You get 6 points. Is that good? If you expected 3, it is great. If you expected 9, it is not.	Anda mendapat 6 mata. Baguskah itu? Jika anda menjangka 3, hebat. Jika anda menjangka 9, tidak.
+You get what you pay for	Anda mendapat apa yang anda bayar
+You have {} days and make two columns: {} days back and {} days back. How many full rows are there?	Anda ada {} hari dan membuat dua lajur: {} hari ke belakang dan {} hari ke belakang. Berapa baris penuh yang ada?
+You like your picture, but want an evening sky. So do not start from pure noise. Start from your picture with some noise on it.	Anda suka gambar anda, tetapi mahukan langit senja. Jadi jangan bermula daripada hingar tulen. Bermulalah daripada gambar anda dengan sedikit hingar padanya.
+You look for the invoice with the number 88-1207. Which search helps most?	Anda mencari invois dengan nombor 88-1207. Carian manakah yang paling membantu?
+You may be asked for a yes, but you do not run it yourself.	Anda mungkin diminta memberi izin, tetapi anda tidak menjalankannya sendiri.
+You reward a chat model for long answers. What will you get?	Anda memberi ganjaran kepada model sembang untuk jawapan panjang. Apa yang anda akan dapat?
+You see less well when something happens	Anda kurang jelas melihat bila sesuatu berlaku
+You set the limit very wide. What happens?	Anda menetapkan had sangat luas. Apa yang berlaku?
+You stopped it.	Anda menghentikannya.
+You try three ideas at once, and the score goes up by 5. Which idea was it? You cannot know.	Anda mencuba tiga idea sekali gus, dan skor naik 5. Idea yang manakah itu? Anda tidak boleh tahu.
+You want batches of 64 examples, because they give calm steps. But only 16 fit into the memory.	Anda mahu kelompok 64 contoh, kerana ia memberi langkah yang tenang. Tetapi hanya 16 muat dalam memori.
+You want batches of {}. Only {} examples fit in the memory. How many passes are added up before one step?	Anda mahu kelompok {}. Hanya {} contoh muat dalam memori. Berapa laluan ditambahkan sebelum satu langkah?
+You want the house exactly on the left. What helps most?	Anda mahu rumah itu tepat di sebelah kiri. Apa yang paling membantu?
+You want to guess tomorrow. Which column is not allowed?	Anda mahu meneka esok. Lajur mana yang tidak dibenarkan?
+You wrote dot and softmax before. values are plain numbers here.	Anda sudah menulis dot dan softmax. values di sini ialah nombor biasa.
+Your first line	Baris pertama anda
+Your machines are joined by a slow cable. How do you cut the model?	Mesin anda disambung dengan kabel yang perlahan. Bagaimanakah anda memotong model?
+Your new idea scores 1 point more, with one seed each. What now?	Idea baharu anda mendapat 1 mata lebih, dengan satu benih setiap satu. Apa sekarang?
+Your own functions	Fungsi anda sendiri
+Your program is right for all 8 animals of your test. What does that tell you?	Atur cara anda betul untuk kesemua 8 haiwan dalam ujian anda. Apa maksudnya?
+Your program reads the form, checks it and runs the tool. The model itself runs nothing.	Atur cara anda membaca borang, menyemaknya dan menjalankan alat. Model itu sendiri tidak menjalankan apa-apa.
+Your question gets a place on the same map. The pieces that lie nearest are found.	Soalan anda mendapat tempat pada peta yang sama. Cebisan yang paling dekat akan ditemui.
+a and b are texts. Store their average as a number in mean.	a dan b ialah teks. Simpan puratanya sebagai nombor dalam mean.
+a and b hold two numbers. Make them trade places. It must work for any numbers.	a dan b memegang dua nombor. Tukarkan tempatnya. Ia mesti berfungsi untuk sebarang nombor.
+a form, nothing more	borang, tidak lebih
+a goal	gol
+a house, a tree and the sun	sebuah rumah, sebatang pokok dan matahari
+a is a NumPy array with 1,000 numbers. What does a + 1 do?	a ialah tatasusunan NumPy dengan 1,000 nombor. Apakah yang dibuat oleh a + 1?
+a line it cannot read	baris yang tidak dapat dibacanya
+a little room is left to work in	sedikit ruang ditinggalkan untuk bekerja
+a look after each step	satu pandangan selepas setiap langkah
+a miss	tersasar
+a name it does not know	nama yang tidak dikenalinya
+a position that is not there	kedudukan yang tiada
+a summer day	hari musim panas
+a winter night	malam musim sejuk
+abs(x − number) is the distance. Remember the smallest one so far and its name.	abs(x − nombor) ialah jaraknya. Ingat jarak terkecil setakat ini dan namanya.
+adding up	menambahkan
+after one lucky try	selepas satu cubaan bertuah
+after place 5: nothing	selepas tempat 5: tiada apa-apa
+after the second look	selepas pandangan kedua
+all 64 at once	kesemua 64 sekali gus
+all fields are filled in	semua medan diisi
+all talk in every layer	semua berbincang dalam setiap lapisan
+almost the same place	hampir tempat yang sama
+an autumn evening	petang musim luruh
+and so on, for ever	dan seterusnya, selama-lamanya
+append() puts one more value at the end. len() tells how many values there are.	append() meletakkan satu nilai lagi di hujung. len() memberitahu berapa banyak nilai yang ada.
+best order	susunan terbaik
+beyond chance	melebihi kebetulan
+bigger model	model lebih besar
+bok	bok
+book	book
+boook	boook
+both yes	kedua-duanya ya
+bread	roti
+brought	dibawa
+by chance: {}	secara kebetulan: {}
+cake	kek
+cards of {} GB: {}	kad {} GB: {}
+chance of right and wrong tries together	kebarangkalian cubaan betul dan salah bersama
+chance of the best move, seven runs each	kebarangkalian gerakan terbaik, tujuh larian setiap satu
+checked first, then run	disemak dahulu, kemudian dijalankan
+clean floor	lantai bersih
+cleans, then rests	membersih, kemudian berehat
+cold	sebarang
+critic	pengkritik
+cups sold, day by day	cawan terjual, hari demi hari
+data	data
+def gives a name to a piece of work. The lines below it say what to do. Nothing runs yet.	def memberi nama kepada sebahagian kerja. Baris di bawahnya memberitahu apa yang perlu dibuat. Belum ada yang berjalan.
+def, the name, the brackets, a colon. return gives the answer back.	def, nama, kurungan, titik bertindih. return memulangkan jawapan.
+delete your files	memadam fail anda
+digits	digit
+dirt	kotoran
+distance from what was expected	jarak daripada yang dijangka
+do it	lakukan
+dropout	dropout
+each mark: ten times longer	setiap tanda: sepuluh kali lebih panjang
+each slice becomes one column	setiap hirisan menjadi satu lajur
+elif asks the next question when the first answer was no. else takes everything that is left. Only one way runs.	elif bertanya soalan seterusnya apabila jawapan pertama ialah tidak. else mengambil semua yang tinggal. Hanya satu jalan dijalankan.
+error: a field is empty	ralat: satu medan kosong
+error: no such tool	ralat: tiada alat begitu
+even steps for the ear	langkah sekata untuk telinga
+every hour, for three days	setiap jam, selama tiga hari
+everything	semuanya
+exact words	perkataan tepat
+exactly one run fits	tepat satu larian sepadan
+expected {}	dijangka {}
+fallen off	sudah jatuh
+field missing	medan tiada
+file of notes	fail nota
+first look	pandangan pertama
+first search alone	carian pertama sahaja
+fit: {}	padanan: {}
+float() turns a text into a number. Add first, then divide.	float() menukar teks kepada nombor. Tambah dahulu, kemudian bahagi.
+for people	untuk orang
+for takes the values of a list one after another. The lines moved to the right run once for each value.	for mengambil nilai senarai satu demi satu. Baris yang dianjak ke kanan berjalan sekali untuk setiap nilai.
+for things	untuk barang
+four passes, then ÷ 4	empat laluan, kemudian ÷ 4
+friends in common	kawan yang sama
+fruit	buah
+gold: the pages that really help	emas: halaman yang benar-benar membantu
+good	baik
+hardly better than chance	hampir tidak lebih baik daripada kebetulan
+helper network	rangkaian pembantu
+how far off	sejauh mana tersasar
+i % 3 == 0 means: 3 goes into i with nothing left. Ask about both first.	i % 3 == 0 bermaksud: i boleh dibahagi dengan 3 tanpa baki. Tanya tentang kedua-duanya dahulu.
+if asks a question. The lines moved to the right below it belong to it. They run only when the answer is yes.	if bertanya satu soalan. Baris di bawahnya yang dianjak ke kanan adalah miliknya. Ia hanya berjalan apabila jawapannya ya.
+if, elif and else. Every question ends with a colon.	if, elif dan else. Setiap soalan berakhir dengan titik bertindih.
+in the code	dalam kod
+in the file of notes	dalam fail nota
+in the log	dalam log
+in the picture	dalam gambar
+input() waited for an answer and there was none. Write the answers in the box under the program, one per line.	input() menunggu jawapan dan tiada jawapan. Tulis jawapan dalam kotak di bawah atur cara, satu setiap baris.
+int() makes a whole number from a text, and float() a number with a decimal point. str() makes a text from a number.	int() membuat nombor bulat daripada teks, dan float() nombor dengan titik perpuluhan. str() membuat teks daripada nombor.
+it could be any of {} runs	ia mungkin mana-mana daripada {} larian
+it dissolves	ia larut
+keep it	simpan
+kinds that do not fit	jenis yang tidak sepadan
+known stars	bintang yang diketahui
+last week	minggu lalu
+learn	belajar
+leave it out	tinggalkan
+left behind	ditinggalkan
+len() would count them. split() gives the words themselves.	len() yang akan mengiranya. split() memberi perkataan itu sendiri.
+letters	huruf
+limit: {} steps	had: {} langkah
+long and short, up and down: the melody	panjang dan pendek, naik dan turun: melodinya
+look	pandangan
+looks	pandangan
+low tones left, high tones right	nada rendah di kiri, nada tinggi di kanan
+lower(), then replace twice, then split().	lower(), kemudian replace dua kali, kemudian split().
+machines	mesin
+machines: {}	mesin: {}
+mask	topeng
+math.sqrt takes the root. Use one small function for the dot product three times.	math.sqrt mengambil punca. Gunakan satu fungsi kecil untuk hasil darab titik tiga kali.
+max(0, value) cuts off everything below zero.	max(0, nilai) memotong semua yang di bawah sifar.
+meaning	makna
+memory of one pass	memori satu laluan
+met on this walk	ditemui dalam perjalanan ini
+milk	susu
+more data	lebih banyak data
+more of this	lebih banyak begini
+new chance ÷ old chance	kebarangkalian baharu ÷ kebarangkalian lama
+new picture	gambar baharu
+no word is the same	tiada perkataan yang sama
+none: it was trained here from random numbers	tiada: ia dilatih di sini daripada nombor rawak
+not friendly	tidak mesra
+nothing changes	tiada apa-apa berubah
+numbers in every step	nombor dalam setiap langkah
+nuts	kacang
+on the desk	di atas meja
+one batch	satu kelompok
+one close look: {} ms, comparing two places: {} ms	satu pandangan dekat: {} ms, membandingkan dua tempat: {} ms
+one guess for each slice	satu tekaan bagi setiap hirisan
+one look	satu pandangan
+one look at the end	satu pandangan pada akhirnya
+one piece holds it all	satu cebisan memegang semuanya
+only the sky is new	hanya langit yang baharu
+other friends	kawan lain
+own taste	cita rasa sendiri
+page followed	halaman diikut
+page found	halaman ditemui
+person {}	orang {}
+print always shows what stands in its brackets.	print sentiasa menunjukkan apa yang berada dalam kurungannya.
+print needs brackets around what it shows.	print memerlukan kurungan di sekeliling apa yang ditunjukkannya.
+print only shows a value on the screen. return hands it back, so the program can go on calculating with it.	print hanya menunjukkan nilai pada skrin. return menyerahkannya kembali, supaya atur cara boleh terus mengira dengannya.
+range stops just before the number in the brackets.	range berhenti betul-betul sebelum nombor dalam kurungan.
+range(1, 101) gives 1 to 100. Add each one to total.	range(1, 101) memberi 1 hingga 100. Tambahkan setiap satu kepada total.
+range(4) gives 0, 1, 2, 3. Add them one after the other.	range(4) memberi 0, 1, 2, 3. Tambahkannya satu demi satu.
+range(5) gives the numbers 0, 1, 2, 3, 4. It stops before 5. Use it when you want to count.	range(5) memberi nombor 0, 1, 2, 3, 4. Ia berhenti sebelum 5. Gunakannya apabila anda mahu mengira.
+replace() swaps one piece for another. Step by step, a messy text becomes a clean list of words.	replace() menukar satu bahagian dengan yang lain. Langkah demi langkah, teks yang berselerak menjadi senarai perkataan yang bersih.
+rest	baki
+right in the end	betul pada akhirnya
+room for {}	ruang untuk {}
+round after round, a fifth more	pusingan demi pusingan, satu perlima lagi
+runs: {}	larian: {}
+said	disebut
+same as last week	sama seperti minggu lalu
+same model, same data	model sama, data sama
+second look	pandangan kedua
+seconds holds a length of time. Store the full minutes in minutes and what is left over in rest.	seconds memegang satu tempoh masa. Simpan minit penuh dalam minutes dan yang berbaki dalam rest.
+send your mails to a stranger	menghantar e-mel anda kepada orang asing
+set(text.lower().split()) holds every word once. & gives what two sets share.	set(text.lower().split()) memegang setiap perkataan sekali. & memberi apa yang dikongsi oleh dua set.
+share right	bahagian betul
+sketch	lakaran
+sorted(v) gives a new list in order. len(v) // 2 is the middle position.	sorted(v) memberi senarai baharu yang tersusun. len(v) // 2 ialah kedudukan tengah.
+sounds	bunyi
+split() cuts a text into a list of words. join() makes one text from a list, with a sign of your choice between.	split() memotong teks menjadi senarai perkataan. join() membuat satu teks daripada senarai, dengan tanda pilihan anda di antaranya.
+step {} of {}	langkah {} daripada {}
+steps of the job	langkah kerja
+swapped	ditukar
+t = {}. If t > {} it prints hot, elif t > {} it prints mild, else cold. What is printed?	t = {}. Jika t > {} ia mencetak hot, elif t > {} ia mencetak mild, jika tidak cold. Apa yang dicetak?
+t is 25. The code asks: if t > 25. Does the line moved to the right below it run?	t ialah 25. Kod bertanya: if t > 25. Adakah baris di bawahnya yang dianjak ke kanan berjalan?
+talking	berbincang
+the answer	jawapan
+the answer is cut	jawapan terpotong
+the blank keeps them apart	tanda kosong memisahkannya
+the crowd	orang ramai
+the film	filem
+the first five	lima yang pertama
+the hidden film	filem yang disembunyikan
+the mean	purata
+the meaning is the opposite	maknanya bertentangan
+the meaning is the same	maknanya sama
+the middle way	arah tengah
+the model writes	model menulis
+the new person	orang baharu
+the page that was found	halaman yang ditemui
+the program	atur cara
+the same map	peta yang sama
+the same spot, before and after	titik yang sama, sebelum dan selepas
+the step	langkahnya
+the summary	ringkasan
+the wave: {} swings in all	gelombang: {} ayunan semuanya
+the weight is	pemberat ialah
+the weight should be	pemberat sepatutnya
+the whole text	seluruh teks
+they agree: {}	mereka bersetuju: {}
+this list	senarai ini
+this tool exists	alat ini wujud
+three moves, equal chances	tiga gerakan, peluang sama
+tips out its bin	menuang keluar bekasnya
+today	hari ini
+tones about {} Hz apart can be told apart	nada yang berbeza kira-kira {} Hz boleh dibezakan
+total = {}. What is total after this loop: {}	total = {}. Berapakah total selepas gelung ini: {}
+two looks	dua pandangan
+up to {}	sehingga {}
+very good	sangat baik
+w = w − rate × slope of w, and the same for b.	w = w − rate × cerun w, dan begitu juga untuk b.
+waits	menunggu
+what a hidden order can do	apa yang boleh dibuat oleh arahan tersembunyi
+what the push is worth	nilai tolakan itu
+while asks its question before every round. As long as the answer is yes, it goes round once more.	while bertanya soalannya sebelum setiap pusingan. Selagi jawapannya ya, ia berpusing sekali lagi.
+while thick < 1000. Double thick and add 1 to folds in every round.	while thick < 1000. Gandakan thick dan tambah 1 kepada folds dalam setiap pusingan.
+with a critic	dengan pengkritik
+with checks	dengan semakan
+with noise	dengan hingar
+without a critic	tanpa pengkritik
+without any	tanpa
+without checks	tanpa semakan
+without {}	tanpa {}
+work	kerja
+write clearer rules	tulis peraturan yang lebih jelas
+write in your name	menulis atas nama anda
+wrong name	nama salah
+x = {}. What is x after this loop: {}	x = {}. Berapakah x selepas gelung ini: {}
+x starts at 1. The loop runs while x > 0 and adds 1 to x each time. When does it end?	x bermula pada 1. Gelung berjalan selagi x > 0 dan menambah 1 kepada x setiap kali. Bilakah ia tamat?
+x stays 1. The loop never ends.	x kekal 1. Gelung tidak pernah tamat.
+yesterday	semalam
+your picture	gambar anda
+zip(said, truth) walks through both lists together. Count the hits and divide.	zip(said, truth) melalui kedua-dua senarai bersama. Kira yang kena dan bahagi.
+{} GB, with room to work {} GB	{} GB, dengan ruang kerja {} GB
+{} What does this show: {}	{} Apakah yang ditunjukkan oleh ini: {}
+{} What is f(f({}))?	{} Berapakah f(f({}))?
+{} What is in x at the end?	{} Apa dalam x pada akhirnya?
+{} What is {}?	{} Berapakah {}?
+{} billion numbers change from 32 bits to 16 bits. How many gigabytes are saved?	{} bilion nombor berubah daripada 32 bit kepada 16 bit. Berapa gigabait dijimatkan?
+{} characters	{} aksara
+{} columns × 80 bands = {} numbers a second	{} lajur × 80 jalur = {} nombor sesaat
+{} false alarms	{} penggera palsu
+{} frames, {} numbers	{} bingkai, {} nombor
+{} gives {}, but it should give {}.	{} memberi {}, tetapi sepatutnya memberi {}.
+{} goes in, {} comes out	{} masuk, {} keluar
+{} ms each	{} ms setiap satu
+{} ms long, about {} waves a second	{} ms panjang, kira-kira {} gelombang sesaat
+{} of 4 moves are raised. Mean size of a push: {}	{} daripada 4 gerakan dinaikkan. Purata saiz tolakan: {}
+{} of 4 useful pages kept, {} without the second look	{} daripada 4 halaman berguna disimpan, {} tanpa pandangan kedua
+{} of 50 steps, every spot may change	{} daripada 50 langkah, setiap titik boleh berubah
+{} of 50 steps, {} of your picture stays	{} daripada 50 langkah, {} daripada gambar anda kekal
+{} of the picture agrees with the sketch	{} daripada gambar sepadan dengan lakaran
+{} of the words found are the answer	{} daripada perkataan yang ditemui ialah jawapan
+{} of {} details are left	{} daripada {} butiran tinggal
+{} of {} details can still be found	{} daripada {} butiran masih boleh ditemui
+{} of {} faults found	{} daripada {} kerosakan ditemui
+{} of {} right. No limit does better.	{} daripada {} betul. Tiada had yang lebih baik.
+{} of {} right: +{} for right, −{} for wrong	{} daripada {} betul: +{} untuk betul, −{} untuk salah
+{} of {} right: nothing to learn	{} daripada {} betul: tiada apa-apa untuk dipelajari
+{} of {} rows kept, mean {}	{} daripada {} baris disimpan, purata {}
+{} of {} signs are different	{} daripada {} aksara berbeza
+{} own taste, {} the crowd	{} cita rasa sendiri, {} orang ramai
+{} pages are found but not followed: work on the answers first	{} halaman ditemui tetapi tidak diikut: usahakan jawapan dahulu
+{} pages are not found: work on the search first	{} halaman tidak ditemui: usahakan carian dahulu
+{} pages brought at once	{} halaman dibawa sekali gus
+{} pieces, {} words to store	{} cebisan, {} perkataan untuk disimpan
+{} rounds	{} pusingan
+{} rows left, the guess is off by {} cups	{} baris tinggal, tekaan tersasar {} cawan
+{} shared	{} dikongsi
+{} shots	{} tendangan
+{} spreads	{} sebaran
+{} stands {} times in a text of {} words	{} muncul {} kali dalam teks {} perkataan
+{} steps, {} of the way off at the end	{} langkah, tersasar {} daripada jalan pada akhirnya
+{} steps: all right in {} of 100 jobs, with checks in {}	{} langkah: semuanya betul dalam {} daripada 100 kerja, dengan semakan dalam {}
+{} swapped, {} missing, {} added: word error rate {}	{} ditukar, {} tertinggal, {} ditambah: kadar ralat perkataan {}
+{} times as fast	{} kali lebih laju
+{} times as fast. Talking takes {} of each step	{} kali lebih laju. Berbincang mengambil {} daripada setiap langkah
+{} times faster	{} kali lebih laju
+{} times the old chance, and it counts in full	{} kali kebarangkalian lama, dan dikira sepenuhnya
+{} times the old chance, but it counts as {}	{} kali kebarangkalian lama, tetapi dikira sebagai {}
+{} words were said. {} were swapped, {} are missing, {} were added. What is the word error rate in %?	{} perkataan disebut. {} ditukar, {} tertinggal, {} ditambah. Berapakah kadar ralat perkataan dalam %?
+{} × {} × {} = {} runs to try	{} × {} × {} = {} larian untuk dicuba
+“{}”: with no blank between them, two l became one	“{}”: tanpa tanda kosong di antaranya, dua l menjadi satu

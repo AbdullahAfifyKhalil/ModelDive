@@ -18497,3 +18497,1475 @@ your machine and its electricity	เครื่องของคุณแล�
 “{}”: {} after its own prompt, {} after the other	“{}”: {} หลังพรอมต์ของมันเอง, {} หลังอีกพรอมต์
 “{}”: {}%, place {}	“{}”: {}% อันดับ {}
 … and {} more	… และอีก {}
+"#" * 3 gives ###.	"#" * 3 ให้ ###
+(Swapped + missing + added) ÷ words said.	(ถูกเปลี่ยน + ขาด + เกิน) ÷ จำนวนคำที่พูด
+(x − smallest) ÷ (largest − smallest) for every x.	(x − ค่าน้อยที่สุด) ÷ (ค่ามากที่สุด − ค่าน้อยที่สุด) สำหรับทุก x
++ joins a text only with a text. Turn the number into text with str(), or put a comma inside print.	+ ต่อข้อความได้กับข้อความเท่านั้น แปลงตัวเลขเป็นข้อความด้วย str() หรือใช้จุลภาคใน print
+// divides and drops the rest. % gives only the rest.	// หารแล้วทิ้งเศษ % ให้เฉพาะเศษ
+1,000 ÷ step gives the columns in a second. Times the bands.	1,000 ÷ ระยะถึงช่วงถัดไป ได้จำนวนคอลัมน์ในหนึ่งวินาที แล้วคูณด้วยจำนวนแถบ
+10 words were said. One was swapped and one is missing. What is the word error rate?	พูดไป 10 คำ ถูกเปลี่ยนหนึ่งคำและขาดหนึ่งคำ อัตราคำผิดเป็นเท่าไร
+2 (keys and values) × layers × width × tokens × bytes.	2 (คีย์และค่า) × เลเยอร์ × ความกว้าง × โทเค็น × ไบต์
+2 is at position 2, the last one.	2 อยู่ที่ตำแหน่ง 2 ซึ่งเป็นตำแหน่งสุดท้าย
+25 is not bigger than 25. For that you write >=, bigger or equal.	25 ไม่ได้มากกว่า 25 ถ้าต้องการแบบนั้นให้เขียน >= คือมากกว่าหรือเท่ากับ
+32 passes	32 รอบ
+4 passes	4 รอบ
+5 is at position 0, because counting starts at 0.	5 อยู่ที่ตำแหน่ง 0 เพราะเริ่มนับจาก 0
+600 days of a bakery: weekday, warmth, offer, the sales of yesterday and of a week ago, and the kilos sold. Train a network to predict a number	ข้อมูล 600 วันของร้านเบเกอรี: วันในสัปดาห์ อุณหภูมิ โปรโมชัน ยอดขายเมื่อวานและเมื่อสัปดาห์ก่อน และจำนวนกิโลกรัมที่ขายได้ ฝึกเครือข่ายให้ทำนายตัวเลข
+7 billion weights	น้ำหนัก 7 พันล้านตัว
+70% yes from each	แต่ละคนว่าใช่ 70%
+8 examples fit. You want a batch of 32. How many passes come before one step?	ใส่ได้ 8 ตัวอย่าง คุณอยากได้แบตช์ละ 32 ต้องทำกี่รอบก่อนก้าวหนึ่งก้าว
+8 passes	8 รอบ
+A big batch on a small machine	แบตช์ใหญ่บนเครื่องเล็ก
+A bracket was opened and never closed. Count the opening and closing brackets.	มีวงเล็บที่เปิดแล้วไม่ได้ปิด ลองนับวงเล็บเปิดและวงเล็บปิด
+A check after each step	ตรวจหลังทุกขั้น
+A check that the program itself makes was not true.	การตรวจสอบที่โปรแกรมทำเองไม่เป็นจริง
+A checksum works like a fingerprint. It reads the whole file and makes one short code out of it.	เช็กซัมทำงานเหมือนลายนิ้วมือ มันอ่านทั้งไฟล์แล้วสร้างรหัสสั้นๆ หนึ่งชุด
+A cleaning robot gets a point for every bit of dirt it picks up. That sounds fair.	หุ่นยนต์ทำความสะอาดได้หนึ่งคะแนนต่อขยะแต่ละชิ้นที่เก็บ ฟังดูยุติธรรม
+A cleverer way looks twice for each step: here, and where the step would end. It goes the middle way.	วิธีที่ฉลาดกว่าคือมองสองครั้งต่อก้าว มองตรงที่อยู่ และมองตรงที่ก้าวนั้นจะไปจบ แล้วไปตามทิศทางตรงกลาง
+A column holds {}. You keep the values above {}. What is their mean?	คอลัมน์หนึ่งมี {} คุณเก็บค่าที่มากกว่า {} ค่าเฉลี่ยของพวกมันเป็นเท่าไร
+A computer's chance is a fixed list of numbers. The seed says where it begins. Same seed, same list.	ความบังเอิญของคอมพิวเตอร์คือรายการตัวเลขที่ตายตัว ซีดบอกว่าเริ่มตรงไหน ซีดเดียวกัน ก็ได้รายการเดียวกัน
+A detail was left out of the summary, and the page is gone. What can the agent do?	รายละเอียดหนึ่งไม่ได้อยู่ในบทสรุป และหน้านั้นก็หายไปแล้ว เอเจนต์ทำอะไรได้
+A dictionary keeps each value under a name instead of a position. This name is called the key.	ดิกชันนารีเก็บแต่ละค่าไว้ใต้ชื่อแทนที่จะเป็นตำแหน่ง ชื่อนี้เรียกว่าคีย์
+A faster model	โมเดลที่เร็วขึ้น
+A few tries may have been luck	การลองไม่กี่ครั้งอาจเป็นแค่โชค
+A film came out today and nobody has clicked it. How can it still be suggested?	ภาพยนตร์เรื่องหนึ่งออกฉายวันนี้และยังไม่มีใครคลิก จะแนะนำมันได้อย่างไร
+A film has {} frames in each second and lasts {} seconds. How many pictures must be painted?	ภาพยนตร์มี {} เฟรมต่อวินาทีและยาว {} วินาที ต้องวาดกี่ภาพ
+A film is many pictures in a second, called frames. Painted one by one, each would be a little different, and the film would flicker.	ภาพยนตร์คือภาพหลายภาพในหนึ่งวินาที แต่ละภาพเรียกว่าเฟรม ถ้าวาดทีละภาพ แต่ละภาพจะต่างกันเล็กน้อยและภาพยนตร์จะกะพริบ
+A filter keeps 4 of 10 rows. You want the mean of the kept rows. What do you divide their sum by?	ตัวกรองเก็บไว้ 4 จาก 10 แถว คุณอยากได้ค่าเฉลี่ยของแถวที่เก็บไว้ ต้องหารผลรวมด้วยเท่าไร
+A full painting takes {} steps. You start from your own picture with a strength of {}%. How many steps are run?	การวาดเต็มภาพใช้ {} ขั้น คุณเริ่มจากภาพของคุณเองด้วยความแรง {}% จะรันกี่ขั้น
+A function shows its result with print, but has no return. Can the next line calculate with the result?	ฟังก์ชันหนึ่งแสดงผลด้วย print แต่ไม่มี return บรรทัดถัดไปนำผลนั้นไปคำนวณได้หรือไม่
+A good agent also writes notes into a file. The desk stays free, and it looks a note up when it needs it.	เอเจนต์ที่ดียังเขียนบันทึกลงในไฟล์ด้วย โต๊ะจึงว่าง และมันเปิดดูบันทึกเมื่อจำเป็น
+A graph only says who is joined to whom. Draw it this way or that way, it is the same graph. But a model wants numbers.	กราฟบอกแค่ว่าใครเชื่อมกับใคร จะวาดแบบนี้หรือแบบนั้นก็เป็นกราฟเดียวกัน แต่โมเดลต้องการตัวเลข
+A helper that never gives up can cost a lot of money. Yours stops after ten steps.	ผู้ช่วยที่ไม่เคยยอมแพ้อาจทำให้เสียเงินมาก ของคุณจะหยุดหลังสิบขั้น
+A helper with tools	ผู้ช่วยที่ใช้เครื่องมือ
+A higher guidance	เพิ่มการนำทาง
+A hundred additions in three lines. Look at Step by step to see the loop turn.	บวกหนึ่งร้อยครั้งในสามบรรทัด ดูที่ “ทีละขั้น” เพื่อเห็นลูปหมุน
+A library is ready code that others wrote. NumPy is the library for arrays: many numbers of the same kind.	ไลบรารีคือโค้ดสำเร็จรูปที่คนอื่นเขียนไว้ NumPy คือไลบรารีสำหรับอาร์เรย์ คือตัวเลขจำนวนมากที่เป็นชนิดเดียวกัน
+A limit decides when to call. If it is low, you get many false alarms. If it is high, you miss real faults.	ขีดจำกัดเป็นตัวตัดสินว่าจะเตือนเมื่อไร ถ้าต่ำ จะมีการเตือนผิดมาก ถ้าสูง คุณจะพลาดความผิดปกติจริง
+A line with if, for, while, def or else ends with a colon.	บรรทัดที่มี if, for, while, def หรือ else ต้องจบด้วยเครื่องหมายโคลอน
+A list keeps many values in a row, under one name. It stands in square brackets, with commas between the values.	ลิสต์เก็บหลายค่าเรียงกันภายใต้ชื่อเดียว เขียนไว้ในวงเล็บเหลี่ยม และมีจุลภาคคั่นระหว่างค่า
+A list of three texts	ลิสต์ที่มีข้อความสามข้อความ
+A list of {} words	ลิสต์ที่มี {} คำ
+A long text is read once, that is quick.	ข้อความยาวก็อ่านครั้งเดียว จึงเร็ว
+A longer mean would be wrong	ค่าเฉลี่ยที่ยาวกว่านี้จะผิด
+A longer plan	แผนที่ยาวขึ้น
+A loop needs a row of values, for example a list or range(5).	ลูปต้องมีค่าหลายค่าเรียงกัน เช่น ลิสต์หรือ range(5)
+A loud robot is still a robot.	หุ่นยนต์เสียงดังก็ยังเป็นหุ่นยนต์
+A map of the goal	แผนที่ของประตู
+A mask marks the part that may change. Everything outside is taken from your own picture.	มาสก์บอกส่วนที่เปลี่ยนได้ ทุกอย่างนอกมาสก์มาจากภาพของคุณเอง
+A million things in a moment	สินค้าหนึ่งล้านชิ้นในพริบตา
+A model can only write text. Your program must do the work. Write call(name, inputs): find the function in tools and give back what it returns for the list inputs. If there is no such tool, give back the text no such tool.	โมเดลเขียนได้แค่ข้อความ โปรแกรมของคุณต้องเป็นผู้ลงมือทำ เขียน call(name, inputs): หาฟังก์ชันใน tools แล้วคืนค่าที่ฟังก์ชันนั้นคืนมาสำหรับลิสต์ inputs ถ้าไม่มีเครื่องมือนั้น ให้คืนข้อความ no such tool
+A model can turn a few seconds of speech into a place on a map. The same person lands close by every time.	โมเดลเปลี่ยนเสียงพูดไม่กี่วินาทีให้เป็นที่อยู่บนแผนที่ได้ คนเดียวกันจะตกอยู่ใกล้ๆ กันทุกครั้ง
+A model cannot press a button. It writes a small form: the name of the tool, and what goes into its fields.	โมเดลกดปุ่มไม่ได้ มันเขียนแบบฟอร์มเล็กๆ มีชื่อเครื่องมือ และสิ่งที่จะใส่ในแต่ละช่อง
+A molecule is a graph. The atoms are the dots, the bonds are the lines. This one is alcohol.	โมเลกุลคือกราฟ อะตอมคือจุด พันธะคือเส้น อันนี้คือแอลกอฮอล์
+A move brings {} points. The critic expected {}. How strongly, and in which direction, is the move pushed?	การกระทำหนึ่งได้มา {} คะแนน ผู้วิจารณ์คาดไว้ {} การกระทำนี้ถูกผลักแรงเท่าไรและไปทางไหน
+A move has a chance of {}%. It may grow by {}% of itself in one round. Up to which chance, in %, does pushing still count?	การกระทำหนึ่งมีโอกาส {}% ในหนึ่งรอบมันเพิ่มได้ {}% ของตัวมันเอง การผลักยังนับผลได้จนถึงโอกาสกี่ %
+A name for a value	ชื่อของค่า
+A name holds one value. The old one is gone.	ชื่อหนึ่งเก็บได้ค่าเดียว ค่าเดิมหายไปแล้ว
+A new person arrives. Their row in the table is empty, so there is nothing to learn from yet.	มีคนใหม่เข้ามา แถวของเขาในตารางยังว่าง จึงยังไม่มีอะไรให้เรียนรู้
+A new slice starts every {} thousandths of a second, and each has {} bands. How many numbers is that in a second?	ช่วงใหม่เริ่มทุก {} ในพันส่วนของวินาที และแต่ละช่วงมี {} แถบ เป็นตัวเลขกี่ตัวต่อวินาที
+A number and a text do not fit together. Python stops.	ตัวเลขกับข้อความเข้ากันไม่ได้ Python หยุด
+A page can hide an order, and a model can fall for it. Plan for the day when that happens.	หน้าเว็บหรือเอกสารอาจซ่อนคำสั่งไว้ และโมเดลอาจหลงเชื่อ เตรียมพร้อมสำหรับวันที่เรื่องนั้นเกิดขึ้น
+A person has made {} clicks. The crowd weighs as much as {} clicks. What is the share of the person's own taste, from 0 to 1?	คนหนึ่งคลิกไปแล้ว {} ครั้ง คนหมู่มากมีน้ำหนักเท่ากับ {} คลิก ความชอบของคนนั้นเองมีสัดส่วนเท่าไร จาก 0 ถึง 1
+A person has the numbers {} and {}. A film has {} and {}. How many stars does the model expect?	คนหนึ่งมีตัวเลข {} และ {} ภาพยนตร์เรื่องหนึ่งมี {} และ {} โมเดลคาดว่าจะได้กี่ดาว
+A picture is {} × {} pixels. Its code is 8 times smaller on each side and has 4 layers. How many numbers are in the code?	ภาพมีขนาด {} × {} พิกเซล โค้ดของมันเล็กลง 8 เท่าในแต่ละด้านและมี 4 ชั้น ในโค้ดมีตัวเลขกี่ตัว
+A picture of 512 × 512 pixels holds 786,432 numbers. To clean all of them at every step is slow.	ภาพขนาด 512 × 512 พิกเซลมีตัวเลข 786,432 ตัว การทำความสะอาดทั้งหมดในทุกขั้นนั้นช้า
+A place for every dot	ที่อยู่ของทุกจุด
+A place in a list or a text is a whole number.	ตำแหน่งในลิสต์หรือข้อความต้องเป็นจำนวนเต็ม
+A player can shoot to the left, the middle or the right. At first all three are equally likely.	ผู้เล่นยิงไปทางซ้าย ตรงกลาง หรือทางขวาได้ ตอนแรกทั้งสามทางมีโอกาสเท่ากัน
+A sampler takes {} steps. Looks in each step: {}. One look takes {} seconds. How many seconds is that?	ตัวสุ่มตัวอย่างใช้ {} ขั้น จำนวนครั้งที่มองในแต่ละขั้น: {} มองหนึ่งครั้งใช้ {} วินาที รวมเป็นกี่วินาที
+A search for exact words finds X-204 at once. But it misses a page that says it in other words.	การค้นด้วยคำที่ตรงกันหา X-204 เจอทันที แต่จะพลาดหน้าที่ใช้คำอื่น
+A second model reads the question together with each page. That is slow, but it judges much better.	โมเดลตัวที่สองอ่านคำถามคู่กับแต่ละหน้า วิธีนี้ช้า แต่ตัดสินได้ดีกว่ามาก
+A sensor measures a machine every hour. Nobody can tell you in advance what a fault will look like.	เซ็นเซอร์วัดเครื่องจักรทุกชั่วโมง ไม่มีใครบอกคุณล่วงหน้าได้ว่าความผิดปกติจะมีหน้าตาอย่างไร
+A sensor shows {}. Expected was {}, and the usual spread is {}. How many spreads is it away?	เซ็นเซอร์แสดงค่า {} ค่าที่คาดไว้คือ {} และการกระจายตามปกติคือ {} มันห่างไปกี่เท่าของการกระจาย
+A sheet of paper is 1 thick. Each fold doubles that. Count in folds how many it takes to reach 1000 or more.	กระดาษแผ่นหนึ่งหนา 1 พับแต่ละครั้งหนาเป็นสองเท่า นับไว้ใน folds ว่าต้องพับกี่ครั้งจึงจะถึง 1000 หรือมากกว่า
+A shop has a million things. If a big network looks at each of them for you, you wait for many minutes.	ร้านหนึ่งมีสินค้าหนึ่งล้านชิ้น ถ้าเครือข่ายใหญ่ดูทีละชิ้นให้คุณ คุณต้องรอหลายนาที
+A shop sold {} cups in one week. What is the trend in the middle of this week?	ร้านหนึ่งขายได้ {} ถ้วยในหนึ่งสัปดาห์ แนวโน้มตรงกลางสัปดาห์นี้เป็นเท่าไร
+A simple clue is friends in common. Two people who share three friends may well meet one day.	เบาะแสง่ายๆ คือเพื่อนร่วมกัน สองคนที่มีเพื่อนร่วมกันสามคนก็น่าจะได้รู้จักกันสักวัน
+A sketch with the house on the left	ภาพร่างที่มีบ้านอยู่ทางซ้าย
+A small program	โปรแกรมเล็กๆ
+A small program compares each result with the right one. Nobody has to read the tries.	โปรแกรมเล็กๆ เทียบผลแต่ละครั้งกับคำตอบที่ถูก ไม่ต้องมีใครอ่านการลองเหล่านั้น
+A small search engine	เครื่องมือค้นหาเล็กๆ
+A staircase	ขั้นบันได
+A summary makes room. But it is shorter, so details get lost.	บทสรุปช่วยให้มีที่ว่าง แต่มันสั้นลง รายละเอียดจึงหายไป
+A table can be a list in which every row is a dictionary. The keys are the names of the columns.	ตารางอาจเป็นลิสต์ที่แต่ละแถวเป็นดิกชันนารี คีย์คือชื่อของคอลัมน์
+A text began with a quote and has no closing quote.	ข้อความเริ่มด้วยเครื่องหมายคำพูด แต่ไม่มีเครื่องหมายคำพูดปิด
+A text has {} words. Pieces are {} words long and share {} words with the next one. How many pieces are there?	ข้อความหนึ่งมี {} คำ แต่ละชิ้นยาว {} คำ และซ้อนกับชิ้นถัดไป {} คำ มีกี่ชิ้น
+A variable is a name for a value. The line x = 3 puts the 3 into a box called x.	ตัวแปรคือชื่อของค่า บรรทัด x = 3 ใส่ 3 ลงในกล่องที่ชื่อ x
+A voice makes {} waves a second. How many waves are in a sound of {} seconds?	เสียงพูดหนึ่งสร้าง {} คลื่นต่อวินาที เสียงที่ยาว {} วินาทีมีกี่คลื่น
+A voice says every word right, but it sounds like a robot. What is missing?	เสียงพูดออกเสียงถูกทุกคำ แต่ฟังเหมือนหุ่นยนต์ ขาดอะไรไป
+Above, below or zero	มากกว่า น้อยกว่า หรือเท่ากับศูนย์
+Add 1 ÷ (60 + place) for both lists. High in both beats first in only one.	บวก 1 ÷ (60 + อันดับ) ของทั้งสองรายการ อยู่สูงในทั้งสองชนะการเป็นที่หนึ่งในรายการเดียว
+Add a third change	เพิ่มการเปลี่ยนแปลงที่สาม
+Add machines. Then make the talking cheaper.	เพิ่มเครื่อง แล้วทำให้การสื่อสารใช้เวลาน้อยลง
+Add the numbers from 1 to 100	บวกตัวเลขตั้งแต่ 1 ถึง 100
+Add the seven days and divide by 7.	บวกทั้งเจ็ดวันแล้วหารด้วย 7
+Add them up and divide by how many there are.	บวกทั้งหมดแล้วหารด้วยจำนวนตัว
+Add up the hits and divide by the best possible order. One number is left, and 1 is perfect. It is called NDCG.	รวมค่าที่เจอแล้วหารด้วยค่าของลำดับที่ดีที่สุดเท่าที่เป็นไปได้ จะเหลือตัวเลขเดียว และ 1 คือสมบูรณ์แบบ เรียกว่า NDCG
+Add {}	เพิ่ม {}
+After 1,000 steps of {}: {} instead of {}	หลัง 1,000 ก้าว ก้าวละ {}: ได้ {} แทนที่จะเป็น {}
+After many shots a good habit has grown. The player never wrote down what each corner is worth.	หลังยิงไปหลายครั้ง นิสัยที่ดีก็เกิดขึ้น ผู้เล่นไม่เคยจดไว้เลยว่าแต่ละมุมมีค่าเท่าไร
+After one round	หลังหนึ่งรอบ
+After one round x is 2, and 2 is still bigger than 0.	หลังหนึ่งรอบ x เป็น 2 และ 2 ก็ยังมากกว่า 0
+After {} minutes: {} points, {} of {} spots clean	หลัง {} นาที: {} คะแนน สะอาด {} จาก {} จุด
+After {} of {} rounds, total is {}	หลัง {} จาก {} รอบ total คือ {}
+After {} shots and {} goals: the right corner has {}	หลังยิง {} ครั้ง เข้า {} ประตู: มุมขวามีโอกาส {}
+After {} slices: “{}”	หลัง {} ช่วง: “{}”
+Agents and your documents	เอเจนต์กับเอกสารของคุณ
+All eight tries are right. What does the model learn from them?	การลองทั้งแปดครั้งถูกหมด โมเดลเรียนรู้อะไรจากสิ่งนี้
+All numbers at once	ตัวเลขทั้งหมดพร้อมกัน
+All steps × the strength.	จำนวนขั้นทั้งหมด × ความแรง
+All the words are already there.	มีครบทุกคำอยู่แล้ว
+Almost nothing	แทบไม่ได้อะไรเลย
+Always compare with a very simple guess: the same as last week. A model must beat that to be worth its work.	เปรียบเทียบกับการเดาที่ง่ายมากเสมอ คือเหมือนสัปดาห์ก่อน โมเดลต้องชนะการเดานี้จึงจะคุ้มค่า
+Amount of luck	ระดับความบังเอิญ
+An agent makes few mistakes, but long jobs still fail. What helps most?	เอเจนต์ทำผิดน้อย แต่งานยาวก็ยังล้มเหลว อะไรช่วยได้มากที่สุด
+An agent sees only what lies on its desk: the text it gets with each step. When the desk is full, old pages fall off.	เอเจนต์เห็นเฉพาะสิ่งที่อยู่บนโต๊ะของมัน คือข้อความที่ได้รับในแต่ละขั้น เมื่อโต๊ะเต็ม หน้าเก่าๆ ก็หล่นไป
+An agent sorts your photos into albums. Which right should it not get?	เอเจนต์จัดรูปถ่ายของคุณลงอัลบั้ม สิทธิ์ใดไม่ควรให้มัน
+An agent without a limit can run forever. Write agent(goal): begin with x = 0 and put step(x) into x again and again until x is at least goal, but at most 10 times. Give back x and how many steps it took.	เอเจนต์ที่ไม่มีขีดจำกัดอาจทำงานไม่มีวันจบ เขียน agent(goal): เริ่มที่ x = 0 แล้วใส่ step(x) ลงใน x ซ้ำไปเรื่อยๆ จน x ไม่น้อยกว่า goal แต่ไม่เกิน 10 ครั้ง คืนค่า x และจำนวนขั้นที่ใช้
+An array knows its shape, here 2 rows and 3 columns. The work runs in fast machine code, much quicker than a Python loop.	อาร์เรย์รู้รูปทรงของตัวเอง ที่นี่คือ 2 แถว 3 คอลัมน์ งานรันด้วยภาษาเครื่องที่รวดเร็ว เร็วกว่าลูป Python มาก
+An error	ข้อผิดพลาด
+Ana and Ben	Ana กับ Ben
+Ana and Ben share 3 of 4 friends. Ana and Cem share 3 of 30. Which two are more likely to meet?	Ana กับ Ben มีเพื่อนร่วมกัน 3 จาก 4 คน Ana กับ Cem มีร่วมกัน 3 จาก 30 คน สองคนไหนมีโอกาสรู้จักกันมากกว่า
+Ana and Cem	Ana กับ Cem
+Another code, so other data: row {}	รหัสต่างกัน ข้อมูลจึงต่างกัน: แถวที่ {}
+Answer from your own pages	ตอบจากหน้าของคุณเอง
+Ask before every round. Stop as soon as the answer is False.	ถามก่อนทุกรอบ หยุดทันทีที่คำตอบเป็น False
+Ask first whether name is in tools. tools[name](*inputs) hands over the list one by one.	ถามก่อนว่า name อยู่ใน tools หรือไม่ tools[name](*inputs) ส่งค่าในลิสต์เข้าไปทีละตัว
+Ask from the top. The first question with the answer True wins; else takes the rest.	ถามจากบนลงล่าง คำถามแรกที่คำตอบเป็น True ชนะ ส่วน else รับที่เหลือ
+Ask it about a day	ถามมันเกี่ยวกับวันหนึ่ง
+Ask me before it acts	ถามฉันก่อนลงมือทำ
+At every step	ในทุกขั้น
+At first each atom only knows itself. In each round it hears from its neighbours, so news travels one bond further.	ตอนแรกแต่ละอะตอมรู้จักแค่ตัวเอง ในแต่ละรอบมันได้ข่าวจากเพื่อนบ้าน ข่าวจึงเดินทางไกลขึ้นอีกหนึ่งพันธะ
+At last all of this becomes a wave, and the loudspeaker can play it.	สุดท้ายทั้งหมดนี้กลายเป็นคลื่น และลำโพงก็เล่นมันได้
+At random from the whole year	สุ่มจากทั้งปี
+At the end all atoms are added up to one short list. From this list the model guesses: does it dissolve in water?	ตอนจบ อะตอมทั้งหมดถูกบวกรวมเป็นรายการสั้นๆ รายการเดียว จากรายการนี้โมเดลเดาว่ามันละลายน้ำหรือไม่
+At the start	ตอนเริ่มต้น
+At the start there is only noise.	ตอนเริ่มต้นมีแต่สัญญาณรบกวน
+Atoms are dots too	อะตอมก็เป็นจุดเหมือนกัน
+Attention by hand	แอตเทนชันแบบเขียนเอง
+Average for each city	ค่าเฉลี่ยของแต่ละเมือง
+Beat yesterday	เอาชนะเมื่อวาน
+Before the first step	ก่อนขั้นแรก
+Bend	ความโค้ง
+Bend the road, then change the number of steps.	ลองดัดถนนให้โค้ง แล้วเปลี่ยนจำนวนก้าว
+Better answers	คำตอบที่ดีขึ้น
+Better search, better pieces	ค้นให้ดีขึ้น ตัดชิ้นให้ดีขึ้น
+Better than expected	ดีกว่าที่คาดไว้
+Better than expected: do it more. Worse: do it less. The learning gets much calmer.	ดีกว่าที่คาดไว้ก็ทำให้มากขึ้น แย่กว่าก็ทำให้น้อยลง การเรียนรู้จะนิ่งขึ้นมาก
+Between texts, + joins. Between numbers, + adds. A text and a number do not fit together.	ระหว่างข้อความ + คือการต่อกัน ระหว่างตัวเลข + คือการบวก ข้อความกับตัวเลขเข้ากันไม่ได้
+Between two texts, + joins them. So "3" + "4" becomes the text "34".	ระหว่างข้อความสองข้อความ + คือการต่อกัน ดังนั้น "3" + "4" จึงกลายเป็นข้อความ "34"
+Big changes need more memory	การเปลี่ยนแปลงใหญ่ต้องใช้หน่วยความจำมากกว่า
+Big pieces cannot be stored	ชิ้นใหญ่เก็บไม่ได้
+Billions of numbers × bits ÷ 8 = gigabytes.	จำนวนตัวเลขเป็นพันล้าน × บิต ÷ 8 = กิกะไบต์
+Billions of parameters	จำนวนพารามิเตอร์ (พันล้าน)
+Billions of parameters × bits ÷ 8 = gigabytes.	จำนวนพารามิเตอร์เป็นพันล้าน × บิต ÷ 8 = กิกะไบต์
+Billions of parameters × bytes for each = gigabytes.	จำนวนพารามิเตอร์เป็นพันล้าน × ไบต์ต่อตัว = กิกะไบต์
+Both 5 and 7	ทั้ง 5 และ 7
+Both lists have one hit in the first five. Which list is better?	ทั้งสองรายการมีเรื่องที่ตรงหนึ่งเรื่องในห้าอันดับแรก รายการไหนดีกว่า
+Both say yes	ทั้งคู่ตอบว่าใช่
+Both the same, it is 3 each time	เท่ากัน เพราะเป็น 3 ทั้งสองคู่
+Both yes by chance, plus both no by chance.	ทั้งคู่ว่าใช่โดยบังเอิญ บวกทั้งคู่ว่าไม่โดยบังเอิญ
+Bread sales (table with numbers to predict)	ยอดขายขนมปัง (ตารางที่มีตัวเลขให้ทำนาย)
+Bright cells show which earlier words the model uses for each word. If the page says there is no attention, your model works in another way: open the small demo model to see it.	ช่องที่สว่างบอกว่าโมเดลใช้คำก่อนหน้าคำไหนสำหรับแต่ละคำ ถ้าหน้านั้นบอกว่าไม่มีแอตเทนชัน แปลว่าโมเดลของคุณทำงานอีกแบบ ให้เปิดโมเดลสาธิตตัวเล็กเพื่อดู
+Bring mine back	เอาของฉันกลับมา
+Bring more pages, and make the answers more faithful. Where is the weak spot?	นำหน้ามาให้มากขึ้น และทำให้คำตอบซื่อตรงขึ้น จุดอ่อนอยู่ตรงไหน
+Bring numbers to the same size	ปรับตัวเลขให้อยู่ในขนาดเดียวกัน
+Build a helper that uses tools	สร้างผู้ช่วยที่ใช้เครื่องมือ
+Build a small search in three programs, then let a model answer from the page it finds.	สร้างระบบค้นหาเล็กๆ ด้วยสามโปรแกรม แล้วให้โมเดลตอบจากหน้าที่มันหาเจอ
+Build the dict count: each word is a key, and its value is how often the word comes.	สร้างดิกชันนารี count: แต่ละคำเป็นคีย์ และค่าของมันคือจำนวนครั้งที่คำนั้นปรากฏ
+Build the list long with only those words that have more than four letters.	สร้างลิสต์ long ที่มีเฉพาะคำที่ยาวเกินสี่ตัวอักษร
+But a cut can fall in the middle of the answer. Then no piece holds all of it.	แต่รอยตัดอาจไปตกกลางคำตอบ แบบนั้นก็ไม่มีชิ้นไหนมีคำตอบครบ
+But a tiny step can get lost when it is added to a big weight. So the weights are also kept in 32 bits, and the steps are added there.	แต่ก้าวเล็กจิ๋วอาจหายไปเมื่อบวกเข้ากับน้ำหนักที่ใหญ่ จึงเก็บน้ำหนักแบบ 32 บิตไว้ด้วย แล้วบวกก้าวเข้าที่นั่น
+But someone who knows everybody shares friends with all. So divide by the number of all friends that the two have.	แต่คนที่รู้จักทุกคนย่อมมีเพื่อนร่วมกับทุกคน ดังนั้นให้หารด้วยจำนวนเพื่อนทั้งหมดของทั้งสองคน
+By chance {}, in truth {}: kappa {}	โดยบังเอิญ {} ในความจริง {}: แคปปา {}
+By its description	จากคำบรรยายของมัน
+By its stars	จากดาวของมัน
+By layers	ตามเลเยอร์
+Call a tool by its name	เรียกเครื่องมือด้วยชื่อ
+Care of the machine	การดูแลเครื่อง
+Celebrate, it is better	ฉลอง มันดีกว่าแล้ว
+Cem knows so many people that 3 says little.	Cem รู้จักคนมากมายจนเลข 3 แทบไม่บอกอะไร
+Change a single digit, and the code is a different one. Write it in your log, and you will always know which data it was.	เปลี่ยนแค่ตัวเลขหลักเดียว รหัสก็ต่างไป จดมันลงในบันทึก แล้วคุณจะรู้เสมอว่าเป็นข้อมูลชุดไหน
+Change how fast and how high the voice speaks.	ลองเปลี่ยนความเร็วและความสูงของเสียงพูด
+Change how long a slice is, and how far it is to the next one.	ลองเปลี่ยนความยาวของช่วง และระยะห่างไปถึงช่วงถัดไป
+Change how often both say yes, and how often they agree.	ลองเปลี่ยนว่าทั้งคู่ตอบว่าใช่บ่อยแค่ไหน และเห็นตรงกันบ่อยแค่ไหน
+Change only a part	เปลี่ยนแค่บางส่วน
+Change the length and the frames in each second.	ลองเปลี่ยนความยาวและจำนวนเฟรมต่อวินาที
+Change the length of the walks and how many there are.	ลองเปลี่ยนความยาวของการเดินและจำนวนครั้ง
+Change the number of things, and how many are picked for a closer look.	ลองเปลี่ยนจำนวนสินค้า และจำนวนที่เลือกมาดูให้ละเอียด
+Change the size of the model and the bits. How many cards does it take?	ลองเปลี่ยนขนาดโมเดลและจำนวนบิต ต้องใช้การ์ดกี่ใบ
+Change the size of the picture and the number of steps.	ลองเปลี่ยนขนาดภาพและจำนวนขั้น
+Change the size of the pieces and how much they overlap. Does one piece hold the whole answer?	ลองเปลี่ยนขนาดชิ้นและส่วนที่ซ้อนทับกัน มีชิ้นไหนที่มีคำตอบครบหรือไม่
+Change the strength. Then switch the mask on.	ลองเปลี่ยนความแรง แล้วเปิดมาสก์
+Change the tries and the share that is right. When is there nothing to learn?	ลองเปลี่ยนจำนวนการลองและสัดส่วนที่ถูก เมื่อไรจะไม่มีอะไรให้เรียนรู้
+Check the exercise	ตรวจแบบฝึกหัด
+Choose a question and a number. Then let the model make a mistake in the form.	เลือกคำถามและตัวเลข แล้วให้โมเดลกรอกแบบฟอร์มผิด
+Choose a question and see which pages point the same way.	เลือกคำถาม แล้วดูว่าหน้าไหนชี้ไปทางเดียวกัน
+Choose a question. Then decide how much each of the two lists counts.	เลือกคำถาม แล้วกำหนดว่าแต่ละรายการมีน้ำหนักเท่าไร
+Choose a row and change its price. Then put it back.	เลือกแถวแล้วเปลี่ยนราคาของมัน จากนั้นเปลี่ยนกลับ
+Choose a text and go through the steps.	เลือกข้อความ แล้วไปทีละขั้น
+Choose a way	เลือกทาง
+Choose an error. Find its line and see how it is repaired.	เลือกข้อผิดพลาดหนึ่งแบบ หาบรรทัดของมัน แล้วดูวิธีแก้
+Choose how far to count, then go through the loop step by step.	เลือกว่าจะนับถึงเท่าไร แล้วเดินผ่านลูปทีละขั้น
+Choose how many days to look back. Which two help most?	เลือกว่าจะมองย้อนกลับไปกี่วัน สองค่าไหนช่วยได้มากที่สุด
+Choose how many pages are brought, and how many are kept.	เลือกว่าจะนำมากี่หน้า และเก็บไว้กี่หน้า
+Choose the first value, and how many times 1 is added.	เลือกค่าแรก และจำนวนครั้งที่บวก 1
+Choose the kind of number and the size of one step.	เลือกชนิดของตัวเลขและขนาดของหนึ่งก้าว
+Choose the number. See what each line shows.	เลือกตัวเลข แล้วดูว่าแต่ละบรรทัดแสดงอะไร
+Choose the reward and give the robot more time.	เลือกรางวัล แล้วให้เวลาหุ่นยนต์มากขึ้น
+Choose what goes in, and how many times the function is used.	เลือกสิ่งที่ใส่เข้าไป และจำนวนครั้งที่ใช้ฟังก์ชัน
+Choose what the model guessed, and read it slice by slice.	เลือกสิ่งที่โมเดลเดา แล้วอ่านทีละช่วง
+Choose what the model wrote and count the mistakes.	เลือกสิ่งที่โมเดลเขียน แล้วนับข้อผิดพลาด
+Clean a text	ทำความสะอาดข้อความ
+Clearer orders, a better model	คำสั่งชัดขึ้น โมเดลดีขึ้น
+Click an atom and change the rounds.	คลิกอะตอม แล้วเปลี่ยนจำนวนรอบ
+Click the words to add them to the text. Then choose which one to look up.	คลิกคำเพื่อเพิ่มลงในข้อความ แล้วเลือกคำที่จะค้น
+Click two people. Which pair fits best?	คลิกสองคน คู่ไหนเข้ากันที่สุด
+Clicks	คลิก
+Clicks ÷ (clicks + the weight of the crowd).	จำนวนคลิก ÷ (จำนวนคลิก + น้ำหนักของคนหมู่มาก)
+Code lab	แล็บเขียนโค้ด
+Colours cost nothing extra.	สีเพิ่มขึ้นก็ไม่เสียอะไรเพิ่ม
+Command or Ctrl with Enter runs it too	กด Command หรือ Ctrl พร้อม Enter ก็รันได้เช่นกัน
+Compare with < for smaller, > for bigger and == for equal. The answer is always True or False.	เปรียบเทียบด้วย < คือน้อยกว่า > คือมากกว่า และ == คือเท่ากับ คำตอบเป็น True หรือ False เสมอ
+Count all three and divide by the number of words that were said. This is the word error rate.	นับทั้งสามแบบแล้วหารด้วยจำนวนคำที่พูด นี่คืออัตราคำผิด
+Count each pair of neighbours. The most frequent one is joined first.	นับแต่ละคู่ที่อยู่ติดกัน คู่ที่พบบ่อยที่สุดถูกรวมก่อน
+Count how many words of the question a page shares. That is already a search, only not a good one.	นับว่าหน้านั้นมีคำของคำถามอยู่กี่คำ แค่นี้ก็เป็นการค้นหาแล้ว เพียงแต่ยังไม่ดีนัก
+Count the names among the nearest ones. The most frequent wins.	นับชื่อในกลุ่มที่ใกล้ที่สุด ชื่อที่พบบ่อยที่สุดชนะ
+Count the pages whose word list holds the word. Ask first whether the count is 0.	นับหน้าที่ลิสต์คำของมันมีคำนั้น ถามก่อนว่านับได้ 0 หรือไม่
+Count the pairs with zip(pieces, pieces[1:]). Then walk with a while loop: on a hit go two places on, otherwise one.	นับคู่ด้วย zip(pieces, pieces[1:]) แล้วเดินด้วยลูป while: ถ้าเจอให้ข้ามไปสองตำแหน่ง ถ้าไม่เจอให้ไปหนึ่งตำแหน่ง
+Count the words	นับคำ
+Count the words of a text	นับคำในข้อความ
+Count three things: said 1 and true 1, all it said 1, all that are truly 1.	นับสามอย่าง: บอก 1 และจริงเป็น 1, ทั้งหมดที่บอกว่า 1, ทั้งหมดที่จริงเป็น 1
+Cut the batch into more parts until it fits.	ตัดแบตช์เป็นส่วนย่อยมากขึ้นจนกว่าจะใส่ได้
+Cut the book into pieces	ตัดหนังสือเป็นชิ้นๆ
+Cutting does not change how loud it is.	การตัดไม่ได้เปลี่ยนความดัง
+Day of the cut	วันที่ตัด
+Day {}: the model is off by {}, last week by {}	วันที่ {}: โมเดลคลาดเคลื่อน {} สัปดาห์ก่อนคลาดเคลื่อน {}
+Days − the longest look back.	จำนวนวัน − การมองย้อนที่ไกลที่สุด
+Decide and repeat	ตัดสินใจและทำซ้ำ
+Delete files	ลบไฟล์
+Did it find it, did it use it?	หาเจอไหม แล้วใช้มันไหม
+Distance to {}: {}. But {} voices are inside the limit: it is too wide	ระยะห่างถึง {}: {} แต่มีเสียง {} เสียงอยู่ในขีดจำกัด: กว้างเกินไป
+Distance to {}: {}. Inside the limit: the same person	ระยะห่างถึง {}: {} อยู่ในขีดจำกัด: คนเดียวกัน
+Distance to {}: {}. Outside the limit: nobody we know	ระยะห่างถึง {}: {} อยู่นอกขีดจำกัด: ไม่ใช่คนที่เรารู้จัก
+Divide the side by 8, take it times itself, then × 4 layers.	หารด้านด้วย 8 คูณด้วยตัวมันเอง แล้ว × 4 ชั้น
+Do it for each	ทำกับทุกตัว
+Drag the new voice and set the limit. Who is let in?	ลากเสียงใหม่ แล้วตั้งขีดจำกัด ใครเข้าได้บ้าง
+Draw the lines first	วาดเส้นก่อน
+Drop both ideas	ทิ้งทั้งสองไอเดีย
+Each new piece starts size − overlap words later. Take the overlap off the text, then divide.	ชิ้นใหม่แต่ละชิ้นเริ่มถัดไปอีก (ขนาด − ส่วนที่ซ้อนทับ) คำ เอาส่วนที่ซ้อนทับออกจากข้อความ แล้วหาร
+Each row is one day: the weekday, how warm it was, whether there was an offer, the sales of yesterday and of a week ago. The last column is what to predict.	แต่ละแถวคือหนึ่งวัน มีวันในสัปดาห์ อุณหภูมิ มีโปรโมชันหรือไม่ ยอดขายเมื่อวานและเมื่อสัปดาห์ก่อน คอลัมน์สุดท้ายคือสิ่งที่ต้องทำนาย
+Each setting is trained once for every fold.	การตั้งค่าแต่ละแบบถูกฝึกหนึ่งครั้งต่อหนึ่งส่วนที่แบ่ง
+Each step is right {}% of the time. How often are {} steps in a row all right, in %?	แต่ละขั้นมีโอกาสถูก {}% โอกาสที่ {} ขั้นติดกันจะถูกทั้งหมดคือกี่ %
+Each value has a position, and counting starts at 0. So temps[0] is the first value. temps[-1] is the last.	แต่ละค่ามีตำแหน่ง และเริ่มนับจาก 0 ดังนั้น temps[0] คือค่าแรก ส่วน temps[-1] คือค่าสุดท้าย
+Eight animals are few. A heavy cat can still fool it.	แปดตัวนั้นน้อย แมวตัวหนักก็ยังหลอกมันได้
+Eight times as much	มากขึ้นแปดเท่า
+Even the owner is turned away	แม้แต่เจ้าของก็ถูกปฏิเสธ
+Every click says a little more. Step by step, the person's own taste counts more and the crowd counts less.	ทุกคลิกบอกเพิ่มขึ้นทีละนิด ทีละขั้น ความชอบของคนนั้นเองมีน้ำหนักมากขึ้น และของคนหมู่มากมีน้ำหนักน้อยลง
+Every different word gets its own column.	คำที่ต่างกันแต่ละคำมีคอลัมน์ของตัวเอง
+Every page is found and followed	ทุกหน้าถูกหาเจอและถูกทำตาม
+Every piece of text gets a place on a map of meaning. Texts about the same thing point the same way.	ข้อความทุกชิ้นมีที่อยู่บนแผนที่ความหมาย ข้อความที่พูดเรื่องเดียวกันชี้ไปทางเดียวกัน
+Every table into strips	ตัดทุกตารางเป็นแถบ
+Every token reads the whole model once: memory speed ÷ model size.	ทุกโทเค็นต้องอ่านโมเดลทั้งตัวหนึ่งครั้ง: ความเร็วหน่วยความจำ ÷ ขนาดโมเดล
+Every value of one knob meets every value of the others: multiply.	ทุกค่าของปุ่มปรับหนึ่งเจอกับทุกค่าของปุ่มอื่น: ให้คูณกัน
+Everyone gets errors, all the time. Read the red box: it names the line and says what to do.	ทุกคนเจอข้อผิดพลาดอยู่ตลอด อ่านกล่องสีแดง มันบอกบรรทัดและบอกว่าต้องทำอะไร
+Experts at work ÷ all experts.	ผู้เชี่ยวชาญที่ทำงาน ÷ ผู้เชี่ยวชาญทั้งหมด
+Faithful answers	คำตอบที่ซื่อตรง
+Few people look that far.	มีคนไม่มากที่มองไปไกลขนาดนั้น
+Fewer, better steps	ขั้นน้อยลงแต่ดีขึ้น
+Find the largest number in temps and its position. Store them in best and place. Write the loop yourself, without max.	หาตัวเลขที่มากที่สุดใน temps และตำแหน่งของมัน เก็บไว้ใน best และ place เขียนลูปเอง โดยไม่ใช้ max
+Find the right page	หาหน้าที่ถูกต้อง
+Find this person's two numbers, so that the known stars fit.	หาตัวเลขสองตัวของคนนี้ ให้ตรงกับดาวที่รู้อยู่
+First a list with math.exp(x) for every x, then its sum.	ก่อนอื่นสร้างลิสต์ของ math.exp(x) สำหรับทุก x แล้วหาผลรวมของมัน
+First count for each word what follows it, in a dict inside a dict. Then take the largest count.	ก่อนอื่นนับว่าแต่ละคำมีอะไรตามมา โดยใช้ดิกชันนารีซ้อนในดิกชันนารี แล้วเลือกตัวที่นับได้มากที่สุด
+First hit on place	ที่ตรงเรื่องแรกอยู่อันดับ
+First lines	บรรทัดแรกๆ
+First look back	มองย้อนครั้งแรก
+First number	ตัวเลขแรก
+First the text becomes sounds. The same letter can sound different in another word, so the model must know the word.	ก่อนอื่นข้อความกลายเป็นเสียง ตัวอักษรเดียวกันอาจออกเสียงต่างไปในอีกคำ โมเดลจึงต้องรู้จักคำนั้น
+First value	ค่าแรก
+First x = 5, then x = x + 2. What is in x now?	ตอนแรก x = 5 แล้ว x = x + 2 ตอนนี้ใน x มีอะไร
+Five people gave stars to five films. Many cells are empty, because nobody has seen everything.	ห้าคนให้ดาวกับภาพยนตร์ห้าเรื่อง หลายช่องว่างอยู่ เพราะไม่มีใครดูครบทุกเรื่อง
+Five small programs in Python, from one line to a word counter. Nothing to install.	โปรแกรม Python เล็กๆ ห้าโปรแกรม ตั้งแต่บรรทัดเดียวไปจนถึงตัวนับคำ ไม่ต้องติดตั้งอะไร
+Fizz and buzz	Fizz กับ buzz
+For a long job an agent makes a plan. It does one step, looks at the result, corrects it, and goes on.	สำหรับงานยาว เอเจนต์จะวางแผน มันทำหนึ่งขั้น ดูผล แก้ไข แล้วไปต่อ
+For each slice the computer works out how strong the low and the high tones are. One slice becomes one column of the sound picture.	ในแต่ละช่วง คอมพิวเตอร์คำนวณว่าเสียงต่ำและเสียงสูงดังแค่ไหน หนึ่งช่วงกลายเป็นหนึ่งคอลัมน์ในภาพของเสียง
+For that you must look at every value, in a list or in a dictionary.	ถ้าจะรู้ต้องดูทุกค่า ไม่ว่าจะเป็นลิสต์หรือดิกชันนารี
+For the mean of a column, add up its values and divide by the number of rows.	ถ้าจะหาค่าเฉลี่ยของคอลัมน์ ให้รวมค่าทั้งหมดแล้วหารด้วยจำนวนแถว
+Four errors come again and again. Each name tells you what to look for.	มีข้อผิดพลาดสี่แบบที่เจอซ้ำแล้วซ้ำอีก แต่ละชื่อบอกคุณว่าต้องหาอะไร
+Four machines hold the same model. The batch is shared out, and each machine works on its own part.	สี่เครื่องเก็บโมเดลเดียวกัน แบตช์ถูกแบ่งออก และแต่ละเครื่องทำส่วนของตัวเอง
+Fourteen days would work too.	สิบสี่วันก็ใช้ได้เหมือนกัน
+Frames in a second	เฟรมต่อวินาที
+Friday	วันศุกร์
+Friends in common ÷ all friends of the two, each counted once.	เพื่อนร่วมกัน ÷ เพื่อนทั้งหมดของทั้งสองคน โดยนับแต่ละคนครั้งเดียว
+Friends in common: {}. Friends in all: {}. They fit: {}	เพื่อนร่วมกัน: {} เพื่อนทั้งหมด: {} เข้ากัน: {}
+From an expert who has seen it	จากผู้เชี่ยวชาญที่ดูแล้ว
+From letters to a voice	จากตัวอักษรเป็นเสียงพูด
+From scores to chances	จากคะแนนเป็นโอกาส
+From sound to letters	จากเสียงเป็นตัวอักษร
+From the length of the film	จากความยาวของภาพยนตร์
+From the stars people gave	จากดาวที่ผู้คนให้
+Functions that belong to a text follow after a dot. strip() removes the space at both ends, lower() makes all letters small.	ฟังก์ชันของข้อความเขียนตามหลังจุด strip() ลบช่องว่างที่ปลายทั้งสองข้าง lower() ทำให้ทุกตัวอักษรเป็นตัวพิมพ์เล็ก
+Get the loss below 0.2	ทำให้ค่าสูญเสียต่ำกว่า 0.2
+Give a language model a sum and let it try several times. Each try thinks in its own way.	ให้โจทย์เลขกับโมเดลภาษาแล้วให้มันลองหลายครั้ง แต่ละครั้งคิดในแบบของตัวเอง
+Give both ways the same number of looks. Which one ends closer?	ให้ทั้งสองวิธีมองจำนวนครั้งเท่ากัน วิธีไหนจบใกล้เป้ากว่า
+Give each person two numbers, and each film two numbers. Multiply them in pairs and add up. That should give the stars.	ให้แต่ละคนมีตัวเลขสองตัว และภาพยนตร์แต่ละเรื่องมีตัวเลขสองตัว คูณกันเป็นคู่แล้วบวกรวม ผลที่ได้ควรเป็นจำนวนดาว
+Give rare words more weight	ให้น้ำหนักคำที่หายากมากขึ้น
+Give the agent only the keys that its job needs. A door without a key stays shut, whatever the page says.	ให้เอเจนต์เฉพาะกุญแจที่งานของมันต้องใช้ ประตูที่ไม่มีกุญแจก็ยังปิดอยู่ ไม่ว่าหน้านั้นจะเขียนว่าอะไร
+Give work a name	ตั้งชื่อให้งาน
+Go to a step of the run	ไปยังขั้นหนึ่งของการรัน
+Good cases ÷ all cases.	กรณีที่ต้องการ ÷ กรณีทั้งหมด
+Good on what it learned from, bad on new rows: it learned them by heart.	ทำได้ดีกับสิ่งที่เคยเรียน แต่แย่กับแถวใหม่: มันท่องจำมา
+Graphics cards cannot add 16 bits	เพราะการ์ดจอบวกเลข 16 บิตไม่ได้
+Guess from the nearest example	เดาจากตัวอย่างที่ใกล้ที่สุด
+Guess the length of the rhythm. When is the rest smallest?	ลองเดาความยาวของจังหวะ เมื่อไรส่วนที่เหลือจะน้อยที่สุด
+Guesses	สิ่งที่เดา
+Half the bits while training	ใช้บิตครึ่งเดียวขณะฝึก
+Height of the voice	ความสูงของเสียง
+Here are eight weeks of a small ice cream shop: how many cups it sold each day. It looks like a tangle.	นี่คือแปดสัปดาห์ของร้านไอศกรีมเล็กๆ แต่ละวันขายได้กี่ถ้วย ดูแล้วยุ่งเหยิง
+Hide a film that the person really chose, and let the model make its list. Is the film among the first five?	ซ่อนภาพยนตร์ที่คนนั้นเลือกจริงไว้หนึ่งเรื่อง แล้วให้โมเดลทำรายการของมัน ภาพยนตร์เรื่องนั้นอยู่ในห้าอันดับแรกหรือไม่
+Hiding is not the aim.	เป้าหมายไม่ใช่การซ่อน
+Hits on places {} and {}: NDCG {}	ที่ตรงอยู่อันดับ {} และ {}: NDCG {}
+Hours and minutes	ชั่วโมงและนาที
+How a model calls a tool	โมเดลเรียกเครื่องมืออย่างไร
+How alike are two meanings?	สองความหมายคล้ายกันแค่ไหน
+How big the number is	ตัวเลขมากแค่ไหน
+How do you choose test days for a forecast?	คุณเลือกวันทดสอบสำหรับการพยากรณ์อย่างไร
+How likely each move should be	แต่ละการกระทำควรมีโอกาสเท่าไร
+How long can I send it back?	ส่งคืนได้ภายในกี่วัน
+How many doublings?	เพิ่มเป็นสองเท่ากี่ครั้ง
+How many times + 1	จำนวนครั้งที่ + 1
+How many words are wrong?	ผิดกี่คำ
+How much is {} × 24?	{} × 24 เป็นเท่าไร
+How much noise is called the strength. A little keeps your shapes. A lot, and your picture is forgotten.	ปริมาณสัญญาณรบกวนเรียกว่าความแรง ใส่น้อย รูปทรงยังอยู่ ใส่มาก ภาพของคุณก็ถูกลืม
+How often it is used	จำนวนครั้งที่ใช้
+How the model uses the page	วิธีที่โมเดลใช้หน้านั้น
+How warm is {} °C in Fahrenheit?	{} °C เท่ากับกี่องศาฟาเรนไฮต์
+I cannot log in	ฉันเข้าสู่ระบบไม่ได้
+I read the error, correct the form and try again.	ฉันอ่านข้อผิดพลาด แก้แบบฟอร์ม แล้วลองใหม่
+I want my money again	ฉันอยากได้เงินคืน
+If nothing changes, the loop never ends. Then you stop the program yourself. On most computers the keys are Ctrl and C.	ถ้าไม่มีอะไรเปลี่ยน ลูปจะไม่มีวันจบ คุณต้องหยุดโปรแกรมเอง ในคอมพิวเตอร์ส่วนใหญ่กดปุ่ม Ctrl กับ C
+If the answer changes when a part is off, the part was used.	ถ้าคำตอบเปลี่ยนไปเมื่อปิดส่วนหนึ่ง แปลว่าส่วนนั้นถูกใช้
+If the word is in count, add 1. Otherwise begin with 1.	ถ้าคำอยู่ใน count แล้ว ให้บวก 1 ถ้ายังไม่อยู่ ให้เริ่มที่ 1
+In code, = does not mean equal. It means: work out the right side, then store it under the name on the left.	ในโค้ด = ไม่ได้แปลว่าเท่ากับ แต่แปลว่า คำนวณด้านขวาก่อน แล้วเก็บไว้ในชื่อทางซ้าย
+In the result	ในผลลัพธ์
+In the settings of the run	ในการตั้งค่าของรัน
+In training, a number usually takes 32 bits. With 16 bits it needs half the memory, and most sums run faster.	ในการฝึก ตัวเลขหนึ่งตัวมักใช้ 32 บิต ถ้าใช้ 16 บิต จะใช้หน่วยความจำครึ่งเดียว และการคำนวณส่วนใหญ่เร็วขึ้น
+Inputs × outputs, plus one bias for each output.	อินพุต × เอาต์พุต บวกไบแอสหนึ่งตัวต่อหนึ่งเอาต์พุต
+Inside the function this name gets a value only later. Give it a value first, or pass it in as an argument.	ภายในฟังก์ชัน ชื่อนี้ได้รับค่าทีหลัง ให้ค่ามันก่อน หรือส่งมันเข้ามาเป็นอาร์กิวเมนต์
+Is it a prime number?	เป็นจำนวนเฉพาะหรือไม่
+Is the list good?	รายการนี้ดีหรือไม่
+Is this review friendly? People must write the answers that a model learns from. So let two people judge the same 20 texts.	รีวิวนี้เป็นมิตรหรือไม่ คนต้องเป็นผู้เขียนคำตอบที่โมเดลใช้เรียน ดังนั้นให้สองคนตัดสินข้อความ 20 ชิ้นเดียวกัน
+It adds 1 to every number	บวก 1 ให้ทุกตัวเลข
+It adds 1 to the first number	บวก 1 ให้ตัวเลขแรก
+It already finds nearly every page.	มันหาเจอเกือบทุกหน้าอยู่แล้ว
+It becomes more likely, 5 is above zero	มีโอกาสมากขึ้น เพราะ 5 มากกว่าศูนย์
+It can only judge pages that it gets to read.	มันตัดสินได้เฉพาะหน้าที่มันได้อ่าน
+It compares what a model said with the truth. You will meet this number on every page about tests.	มันเทียบสิ่งที่โมเดลตอบกับคำตอบจริง คุณจะเจอตัวเลขนี้ในทุกหน้าที่เกี่ยวกับการทดสอบ
+It counts every word the same. But one lost word can turn the meaning around.	มันนับทุกคำเท่ากัน แต่คำที่หายไปคำเดียวอาจทำให้ความหมายกลับด้านได้
+It does not fit in one.	ใส่ในใบเดียวไม่ได้
+It fits. Passes before one step: {}	ใส่ได้แล้ว รอบก่อนก้าวหนึ่งก้าว: {}
+It follows what is rewarded.	มันทำตามสิ่งที่ได้รางวัล
+It has none yet.	มันยังไม่มีดาวเลย
+It is a goal. So this shot becomes a bit more likely next time. After a miss, nothing changes here.	เข้าประตู การยิงแบบนี้จึงมีโอกาสมากขึ้นเล็กน้อยในครั้งหน้า ถ้ายิงพลาด ที่นี่ไม่มีอะไรเปลี่ยน
+It is a good sign, but try new ones	เป็นสัญญาณที่ดี แต่ลองตัวใหม่ๆ ด้วย
+It is a smaller picture	เพราะภาพเล็กกว่า
+It is chance that you can repeat, if you know the seed.	มันเป็นความบังเอิญที่ทำซ้ำได้ ถ้าคุณรู้ซีด
+It is right for every animal	มันถูกกับสัตว์ทุกตัว
+It is right for everyone who is not ill: 100 − the share who are.	มันถูกกับทุกคนที่ไม่ได้ป่วย: 100 − สัดส่วนของคนที่ป่วย
+It is the rhythm that matters, not the amount.	สิ่งสำคัญคือจังหวะ ไม่ใช่จำนวน
+It is. Python itself wrote this message.	ติดตั้งแล้ว Python เองเป็นผู้เขียนข้อความนี้
+It may help a little, but it is not exact.	อาจช่วยได้นิดหน่อย แต่ไม่แม่นยำ
+It needs {} GB and does not fit	ต้องใช้ {} GB และใส่ไม่ได้
+It never goes past the number in the brackets.	มันไม่มีทางเลยตัวเลขในวงเล็บไป
+It never sees a map.	มันไม่เคยเห็นแผนที่
+It only knows moves and rewards.	มันรู้จักแค่การกระทำกับรางวัล
+It only writes text. A form is text too.	มันเขียนได้แค่ข้อความ แบบฟอร์มก็เป็นข้อความเช่นกัน
+It printed far too much, so it was stopped. Check when the loop ends.	โปรแกรมพิมพ์ออกมามากเกินไป จึงถูกหยุด ตรวจดูว่าลูปจบเมื่อไร
+It puts a 1 at the end	ใส่ 1 ต่อท้าย
+It ran and printed nothing. print(…) shows a value.	โปรแกรมรันแล้วแต่ไม่ได้พิมพ์อะไรออกมา ใช้ print(…) เพื่อแสดงค่า
+It ran for ten seconds without an end. Most often a while loop never becomes False: check that something in the loop changes what it asks about.	โปรแกรมรันไปสิบวินาทีแล้วยังไม่จบ ส่วนใหญ่เป็นเพราะเงื่อนไขของลูป while ไม่เคยกลายเป็น False ตรวจดูว่ามีอะไรในลูปที่เปลี่ยนสิ่งที่มันถามหรือไม่
+It still shows the way.	มันยังเป็นตัวบอกทางอยู่
+It takes {} cards, so it must be cut	ต้องใช้การ์ด {} ใบ จึงต้องตัดแบ่ง
+It would have shown big mistakes. It is only small.	ถ้ามีข้อผิดพลาดใหญ่ มันคงแสดงให้เห็นแล้ว มันแค่มีขนาดเล็ก
+It would only fail sooner.	มันก็แค่ล้มเหลวเร็วขึ้น
+Join each speck of noise to a picture with a straight line. The network learns which way the lines lead.	โยงสัญญาณรบกวนแต่ละจุดเข้ากับภาพด้วยเส้นตรง เครือข่ายเรียนรู้ว่าเส้นเหล่านั้นไปทางไหน
+Join equal neighbours first, then take out the blanks.	รวมตัวที่เหมือนกันและอยู่ติดกันก่อน แล้วเอาเครื่องหมายว่างออก
+Kappa takes this chance away: 0 is no better than chance, 1 is perfect. Is it low? Then write clearer rules and try again.	แคปปาตัดความบังเอิญนี้ออก 0 คือไม่ดีไปกว่าความบังเอิญ 1 คือสมบูรณ์แบบ ถ้าค่าต่ำ ให้เขียนกติกาให้ชัดขึ้นแล้วลองใหม่
+Keep a sum and a count for every city. Divide at the end.	เก็บผลรวมและจำนวนของแต่ละเมือง แล้วหารในตอนจบ
+Keep one of them in a third name before you write over it.	เก็บตัวหนึ่งไว้ในชื่อที่สามก่อนจะเขียนทับ
+Keep the long words	เก็บคำยาวไว้
+Keep the result in a name. Build the new inputs: result if x == "last", otherwise x.	เก็บผลลัพธ์ไว้ในชื่อหนึ่ง แล้วสร้างอินพุตใหม่: ใช้ผลลัพธ์นั้นถ้า x == "last" ไม่อย่างนั้นใช้ x
+Keep the values above the limit. Add them and divide by how many were kept.	เก็บค่าที่มากกว่าขีดจำกัด บวกกันแล้วหารด้วยจำนวนที่เก็บไว้
+Keys the agent does not get	กุญแจที่ไม่ให้เอเจนต์
+Kind of number	ชนิดของตัวเลข
+Learn the habit itself	เรียนรู้ตัวนิสัยเอง
+Learning by trying, in depth	เรียนรู้จากการลอง แบบเจาะลึก
+Length of a slice	ความยาวของช่วง
+Length was not rewarded.	ความยาวไม่ได้รับรางวัล
+Let a loop do the work	ให้ลูปทำงานแทน
+Let it answer from the page	ให้มันตอบจากหน้านั้น
+Let one result feed the next	ให้ผลลัพธ์หนึ่งส่งต่อไปยังขั้นถัดไป
+Let the clicks come in. When does the order change?	ให้คลิกทยอยเข้ามา ลำดับเปลี่ยนเมื่อไร
+Let the player shoot and watch the chances.	ให้ผู้เล่นยิง แล้วดูโอกาสที่เปลี่ยนไป
+Let the sketch count more or less, and change the words.	ลองให้ภาพร่างมีน้ำหนักมากขึ้นหรือน้อยลง แล้วเปลี่ยนคำด้วย
+Likes and links	ความชอบและการเชื่อมโยง
+Limit {}: {} of {} faults found, {} false alarms	ขีดจำกัด {}: พบความผิดปกติ {} จาก {} ครั้ง เตือนผิด {} ครั้ง
+Line {}	บรรทัดที่ {}
+Line {} runs next, inside {}.	บรรทัดที่ {} จะรันเป็นลำดับถัดไป ภายใน {}
+Line {} runs next.	บรรทัดที่ {} จะรันเป็นลำดับถัดไป
+Lists, texts and tables	ลิสต์ ข้อความ และตาราง
+Long and good are two different things.	ยาวกับดีเป็นคนละเรื่องกัน
+Long answers, good or not	คำตอบยาวๆ จะดีหรือไม่ก็ตาม
+Look again, more closely	มองอีกครั้งให้ละเอียดขึ้น
+Look at how many friends there are in all.	ดูว่ามีเพื่อนทั้งหมดกี่คน
+Look at the bakery's days	ดูข้อมูลแต่ละวันของร้านเบเกอรี
+Look for a seed that scores higher	หาซีดที่ได้คะแนนสูงกว่า
+Look it up by name	ค้นด้วยชื่อ
+Look it up, if it wrote a note	เปิดดูบันทึก ถ้ามันเขียนไว้
+Look up	ค้นหา
+Look up each key, then calculate with the values.	ค้นแต่ละคีย์ แล้วคำนวณด้วยค่าที่ได้
+Looks	จำนวนครั้งที่มอง
+Loss that jumps up and down means the steps are too big.	ค่าสูญเสียที่กระโดดขึ้นลงแปลว่าก้าวใหญ่เกินไป
+Low temperature: the likeliest token nearly always. High: more surprises.	อุณหภูมิต่ำ: ได้โทเค็นที่มีโอกาสมากที่สุดเกือบทุกครั้ง สูง: มีเรื่องให้แปลกใจมากขึ้น
+Lower the limit	ลดขีดจำกัดลง
+Lower the strength	ลดความแรงลง
+Make text small letters, take out the commas and dots, and cut it into words. Store the list in words.	ทำให้ text เป็นตัวพิมพ์เล็ก เอาจุลภาคและจุดออก แล้วตัดเป็นคำ เก็บลิสต์ไว้ใน words
+Make the job longer, and choose how many notes are written for each page.	ลองทำให้งานยาวขึ้น และเลือกว่าจะเขียนบันทึกกี่ข้อต่อหน้า
+Make the job longer, and choose how many slips the checks find.	ลองทำให้งานยาวขึ้น และเลือกว่าการตรวจจะเจอความพลาดมากแค่ไหน
+Make the number a text with str()	แปลงตัวเลขเป็นข้อความด้วย str()
+Make the picture bigger	ทำภาพให้ใหญ่ขึ้น
+Many models want a table with rows and columns. But numbers over time are only one long row.	โมเดลหลายตัวต้องการตารางที่มีแถวและคอลัมน์ แต่ตัวเลขตามเวลามีเพียงแถวยาวแถวเดียว
+Many things in a row	หลายค่าเรียงกัน
+Mask	มาสก์
+May I delete this?	ฉันลบสิ่งนี้ได้ไหม
+May I use your voice?	ฉันขอใช้เสียงของคุณได้ไหม
+Meaning counts	น้ำหนักของความหมาย
+Measure the simplest rule	วัดกฎที่ง่ายที่สุด
+Minutes	นาที
+Mistake	ข้อผิดพลาด
+More documents do not make the answers more faithful.	เอกสารที่มากขึ้นไม่ทำให้คำตอบซื่อตรงขึ้น
+More kinds of AI	AI ชนิดอื่นๆ
+More letters	ตัวอักษรมากขึ้น
+More machines do not make it forget.	เครื่องที่มากขึ้นไม่ทำให้มันลืม
+More steps mean more places to slip.	ขั้นมากขึ้นก็มีจุดให้พลาดมากขึ้น
+More time does not bring a page that is missing.	เวลาที่เพิ่มขึ้นไม่ทำให้หน้าที่ขาดไปปรากฏขึ้นมา
+Most of the time goes into talking	เวลาส่วนใหญ่หมดไปกับการสื่อสาร
+Most work needs several steps, and each one builds on the one before.	งานส่วนใหญ่ต้องใช้หลายขั้น และแต่ละขั้นต่อยอดจากขั้นก่อนหน้า
+Move the cut. Does the model always beat last week?	ลองเลื่อนจุดตัด โมเดลชนะสัปดาห์ก่อนเสมอหรือไม่
+Move the expectation. When are the pushes smallest?	ลองเลื่อนค่าที่คาดไว้ เมื่อไรแรงผลักจะน้อยที่สุด
+Move the limit and find the best score.	เลื่อนขีดจำกัด แล้วหาคะแนนที่ดีที่สุด
+Move the limit. Find all faults with few false alarms.	เลื่อนขีดจำกัด หาความผิดปกติให้ครบโดยเตือนผิดให้น้อย
+Move the limit. The filter and the mean follow.	เลื่อนขีดจำกัด ตัวกรองและค่าเฉลี่ยจะเปลี่ยนตาม
+Move the position, also below zero and past the end.	ลองเลื่อนตำแหน่ง ทั้งต่ำกว่าศูนย์และเลยท้ายลิสต์ไป
+Move the target. Then set the multiplier to 1.	เลื่อนเป้าหมาย แล้วตั้งตัวคูณเป็น 1
+Move the temperature and watch which line runs.	เลื่อนอุณหภูมิ แล้วดูว่าบรรทัดไหนรัน
+Move the two hits through the list.	ลองเลื่อนรายการที่ตรงทั้งสองไปตามอันดับ
+Multiply and add	คูณแล้วบวก
+Multiply by	คูณด้วย
+Multiply by the slope once for every layer.	คูณด้วยความชันหนึ่งครั้งต่อหนึ่งเลเยอร์
+Multiply each input by its weight, add them up, then add the bias.	คูณอินพุตแต่ละตัวด้วยน้ำหนักของมัน บวกทั้งหมด แล้วบวกไบแอส
+Multiply number by number, then add up.	คูณทีละตัว แล้วบวกรวม
+Multiply the chance of one step by itself, once for each step.	คูณโอกาสของหนึ่งขั้นด้วยตัวมันเอง หนึ่งครั้งต่อหนึ่งขั้น
+Multiply the lists number by number and add up.	คูณสองลิสต์ทีละตัวแล้วบวกรวม
+Multiply the numbers in pairs, then add up.	คูณตัวเลขเป็นคู่ๆ แล้วบวกรวม
+Multiply the possibilities of everything that was not noted.	คูณจำนวนความเป็นไปได้ของทุกอย่างที่ไม่ได้จดไว้
+Multiply the slopes along the way.	คูณความชันตลอดเส้นทาง
+Multiply the two shares: the page must be found, and then followed.	คูณสองสัดส่วนเข้าด้วยกัน: ต้องหาหน้าเจอก่อน แล้วต้องทำตามหน้านั้น
+Multiply two tables	คูณสองตาราง
+Multiply x by	คูณ x ด้วย
+My program	โปรแกรมของฉัน
+My screen stays black	หน้าจอของฉันดำตลอด
+NameError: unknown name. TypeError: kinds that do not fit. IndexError: no such position.	NameError: ชื่อที่ไม่รู้จัก TypeError: ชนิดที่เข้ากันไม่ได้ IndexError: ไม่มีตำแหน่งนั้น
+Nearest page: {}, fit {}	หน้าที่ใกล้ที่สุด: {} ความเข้ากัน {}
+Nearly all texts get the same answer	แทบทุกข้อความได้คำตอบเดียวกัน
+Neither of them	ไม่ใช่ทั้งสองแบบ
+Neurons × the share that stays.	จำนวนนิวรอน × สัดส่วนที่เหลืออยู่
+New chance	โอกาสใหม่
+New here	เพิ่งมาใหม่
+New weight = weight − step size × slope.	น้ำหนักใหม่ = น้ำหนัก − ขนาดก้าว × ความชัน
+News travels one bond in each round.	ข่าวเดินทางหนึ่งพันธะในแต่ละรอบ
+Next exercise	แบบฝึกหัดถัดไป
+No name holds a value yet.	ยังไม่มีชื่อใดเก็บค่า
+No piece holds the whole answer	ไม่มีชิ้นไหนมีคำตอบครบ
+No row is left, so there is no mean	ไม่เหลือแถวเลย จึงไม่มีค่าเฉลี่ย
+No word has to be the same. The question about a black screen finds the page about the display.	ไม่ต้องมีคำไหนเหมือนกันเลย คำถามเรื่องหน้าจอดำก็หาหน้าที่พูดถึงจอแสดงผลเจอ
+No, it never sees that page	ไม่ได้ มันไม่เคยเห็นหน้านั้น
+No, nothing came back	ไม่ได้ ไม่มีอะไรกลับมา
+No, the next round goes on from there.	ไม่ รอบถัดไปจะทำต่อจากตรงนั้น
+No, the simple guess is better	ไม่ การเดาแบบง่ายดีกว่า
+No, the word is missing	ไม่เจอ เพราะไม่มีคำนั้น
+Nobody has to watch it for that.	ไม่ต้องมีใครดูเพื่อสิ่งนั้น
+Nobody noted the data or the settings. There were {} versions of the data and {} settings. How many runs could it have been?	ไม่มีใครจดข้อมูลหรือการตั้งค่าไว้ มีข้อมูล {} เวอร์ชันและการตั้งค่า {} แบบ เป็นไปได้ทั้งหมดกี่รัน
+Nobody types these numbers in. Training moves them until the known stars fit. Then the empty cells can be filled too.	ไม่มีใครพิมพ์ตัวเลขเหล่านี้เข้าไป การฝึกขยับมันจนตรงกับดาวที่รู้อยู่ แล้วช่องว่างก็เติมได้ด้วย
+Nobody wants that. The saved file can use 16 bits.	ไม่มีใครต้องการแบบนั้น ไฟล์ที่บันทึกใช้ 16 บิตก็ได้
+Noise becomes a picture along a path. At every stop the network looks, and says which way to go.	สัญญาณรบกวนกลายเป็นภาพไปตามเส้นทาง ทุกครั้งที่หยุด เครือข่ายจะมองแล้วบอกว่าต้องไปทางไหน
+Not at all, it must wait	แนะนำไม่ได้ ต้องรอ
+Not at all, use one card	ไม่ต้องตัด ใช้การ์ดใบเดียว
+Not too far at once	อย่าไปไกลเกินไปในคราวเดียว
+Not yet.	ยังไม่ใช่
+Note four things for each run: the data, the settings, the version of the code, and the result.	จดสี่อย่างสำหรับแต่ละรัน: ข้อมูล การตั้งค่า เวอร์ชันของโค้ด และผลลัพธ์
+Notes for each page	บันทึกต่อหน้า
+Nothing can be divided by zero. Check the value under the line first.	ไม่มีอะไรหารด้วยศูนย์ได้ ตรวจดูตัวหารก่อน
+Nothing changed	ยังไม่มีอะไรเปลี่ยน
+Nothing has been read yet	ยังไม่ได้อ่านอะไรเลย
+Nothing in the loop asks about 10.	ไม่มีอะไรในลูปที่ถามถึง 10
+Nothing ran, so there are no steps.	ยังไม่มีอะไรรัน จึงไม่มีขั้นให้ดู
+Nothing, points are points	ไม่มีอะไร คะแนนก็คือคะแนน
+Now any model for tables can learn from it. The first week has no past to look at, so its rows are left out.	ทีนี้โมเดลสำหรับตารางตัวไหนก็เรียนรู้จากมันได้ สัปดาห์แรกไม่มีอดีตให้ดู จึงตัดแถวเหล่านั้นออก
+Now clean up. First join what repeats, then take out the blanks. What is left is the word.	ทีนี้มาจัดให้เรียบร้อย ก่อนอื่นรวมตัวที่ซ้ำกัน แล้วเอาเครื่องหมายว่างออก สิ่งที่เหลือคือคำ
+Now divide by four and take one step. It is the same step as with all 64 at once. It only took more passes.	ทีนี้หารด้วยสี่แล้วก้าวหนึ่งก้าว มันเป็นก้าวเดียวกับที่ใช้ทั้ง 64 พร้อมกัน แค่ใช้จำนวนรอบมากกว่า
+Now give every dot a place. Dots that meet on walks are pulled together, the others are pushed apart. Groups appear by themselves.	ทีนี้ให้ที่อยู่กับทุกจุด จุดที่เจอกันระหว่างเดินถูกดึงเข้าหากัน จุดอื่นถูกผลักออกจากกัน กลุ่มต่างๆ ก็ปรากฏขึ้นเอง
+Now measure the distance to a known voice. Closer than the limit means: the same person.	ทีนี้วัดระยะห่างไปถึงเสียงที่รู้จัก ถ้าใกล้กว่าขีดจำกัด แปลว่าเป็นคนเดียวกัน
+Now put it together. This function gets the weight of an animal and answers cat or dog, with one if.	ทีนี้นำทุกอย่างมารวมกัน ฟังก์ชันนี้รับน้ำหนักของสัตว์ แล้วตอบว่าแมวหรือหมา ด้วย if ตัวเดียว
+Nowhere, it is only chance	ไม่ต้องอยู่ที่ไหน มันแค่ความบังเอิญ
+Numbers and texts	ตัวเลขกับข้อความ
+Numbers behind AI	ตัวเลขเบื้องหลัง AI
+Numbers over time	ตัวเลขตามเวลา
+Numbers that came as text	ตัวเลขที่มาเป็นข้อความ
+Of the alarms, how many were real: real alarms ÷ all alarms.	จากการเตือนทั้งหมด เป็นของจริงกี่ครั้ง: การเตือนที่เป็นจริง ÷ การเตือนทั้งหมด
+Of the real cases, how many were found: found ÷ real cases.	จากกรณีจริงทั้งหมด หาเจอกี่กรณี: ที่หาเจอ ÷ กรณีจริง
+Off by about {} stars. Unseen films: {} and {}	คลาดเคลื่อนประมาณ {} ดาว ภาพยนตร์ที่ยังไม่ได้ดู: {} และ {}
+Off by {} with one look a step, by {} with two	คลาดเคลื่อน {} เมื่อมองก้าวละครั้ง และ {} เมื่อมองสองครั้ง
+Old chance × (1 + the limit).	โอกาสเดิม × (1 + ขีดจำกัด)
+Old values, gone	ค่าเดิม หายไปแล้ว
+On Monday a run reaches 91%. On Friday you want it again. But which of the many runs was it?	วันจันทร์มีรันหนึ่งได้ 91% วันศุกร์คุณอยากได้มันอีก แต่ในหลายๆ รัน มันคือรันไหน
+On a bent road, big steps miss the goal. On a straight road, even one long step arrives.	บนถนนโค้ง ก้าวใหญ่จะพลาดเป้า บนถนนตรง แม้ก้าวยาวก้าวเดียวก็ถึง
+On new days the model is off by {} on average. "Same as last week" is off by {}. Is the model worth its work?	ในวันใหม่ๆ โมเดลคลาดเคลื่อนเฉลี่ย {} ส่วน “เหมือนสัปดาห์ก่อน” คลาดเคลื่อน {} โมเดลนี้คุ้มค่าหรือไม่
+On rows kept apart in training	กับแถวที่แยกไว้ตอนฝึก
+Once, when the code is clean	ครั้งเดียว เมื่อโค้ดสะอาดแล้ว
+One = stores a value. Two == ask whether two values are the same.	= ตัวเดียวใช้เก็บค่า == สองตัวใช้ถามว่าสองค่าเหมือนกันหรือไม่
+One card is enough	การ์ดใบเดียวพอ
+One change at a time	เปลี่ยนทีละอย่าง
+One common way: the model looks at slice after slice and guesses a letter for each. A long sound gives the same letter many times.	วิธีที่ใช้กันบ่อยคือ โมเดลดูทีละช่วงแล้วเดาตัวอักษรให้แต่ละช่วง เสียงยาวจะได้ตัวอักษรเดิมหลายครั้ง
+One file is damaged	ไฟล์หนึ่งเสียหาย
+One line, {} numbers changed. The shape stays (2, 3).	บรรทัดเดียว ตัวเลขเปลี่ยน {} ตัว รูปทรงยังเป็น (2, 3)
+One lucky try can mislead. If the model turns everything over for it, its older skills are gone.	การลองที่โชคดีครั้งเดียวอาจชี้ทางผิด ถ้าโมเดลเปลี่ยนทุกอย่างเพราะมัน ทักษะเดิมก็หายไป
+One machine needs {} seconds for a step. Now {} machines share the work, and talking takes {} seconds. How long is a step?	เครื่องเดียวใช้ {} วินาทีต่อก้าว ตอนนี้ {} เครื่องแบ่งงานกัน และการสื่อสารใช้ {} วินาที หนึ่งก้าวใช้เวลาเท่าไร
+One of the values is None, which is nothing. Often a function is missing its return.	มีค่าหนึ่งเป็น None คือไม่มีอะไรเลย ส่วนใหญ่เป็นเพราะฟังก์ชันขาด return
+One of them may be good.	หนึ่งในนั้นอาจดีก็ได้
+One point may be luck.	หนึ่งคะแนนอาจเป็นแค่โชค
+One result feeds the next	ผลลัพธ์หนึ่งส่งต่อให้ขั้นถัดไป
+One round of grouping	จัดกลุ่มหนึ่งรอบ
+One run may just be lucky. Train with several seeds, and tell the mean and the spread.	การรันครั้งเดียวอาจแค่โชคดี ให้ฝึกด้วยหลายซีด แล้วบอกค่าเฉลี่ยและการกระจาย
+One run says nothing about the spread	รันเดียวไม่บอกอะไรเกี่ยวกับการกระจาย
+One score for every page. A word that every page has should not help any of them.	หนึ่งคะแนนต่อหนึ่งหน้า คำที่ทุกหน้ามีไม่ควรช่วยหน้าไหนเลย
+One step at a time	ทีละขั้น
+One step of a tokenizer	หนึ่งขั้นของตัวตัดโทเค็น
+One that can chat gives real answers. The small demo model works for the steps, but it cannot really talk.	โมเดลที่แชตได้จะให้คำตอบจริง โมเดลสาธิตตัวเล็กใช้ทำตามขั้นตอนได้ แต่พูดคุยจริงๆ ไม่ได้
+One way is by layers. Each card holds a few floors and hands its numbers to the next. That needs little talking.	วิธีหนึ่งคือแบ่งตามเลเยอร์ การ์ดแต่ละใบเก็บไม่กี่ชั้นแล้วส่งตัวเลขต่อให้ใบถัดไป วิธีนี้สื่อสารกันน้อย
+Only at the end is the code opened, once, and the big picture appears. Each step had 48 times fewer numbers to clean.	โค้ดจะถูกเปิดออกครั้งเดียวในตอนท้าย แล้วภาพใหญ่ก็ปรากฏ แต่ละขั้นมีตัวเลขให้ทำความสะอาดน้อยลง 48 เท่า
+Only if it is a number	ได้เฉพาะเมื่อเป็นตัวเลข
+Only if one example fits at a time.	จริงเฉพาะเมื่อใส่ได้ครั้งละหนึ่งตัวอย่าง
+Only if you ignore the places.	จริงเฉพาะเมื่อคุณไม่สนใจอันดับ
+Only if you train the model again	เจอเฉพาะเมื่อฝึกโมเดลใหม่
+Open a lesson's program	เปิดโปรแกรมของบทเรียน
+Open an exercise	เปิดแบบฝึกหัด
+Open any text model you have. If you have none, choose the small demo model on the Models page. It comes with the app. It is a toy: every part works, but what it writes makes no sense.	เปิดโมเดลข้อความตัวไหนก็ได้ที่คุณมี ถ้าไม่มี ให้เลือกโมเดลสาธิตตัวเล็กในหน้า “โมเดล” ซึ่งมาพร้อมแอป มันเป็นของเล่น ทุกส่วนทำงานได้ แต่สิ่งที่มันเขียนไม่มีความหมาย
+Or the page was found, but the answer says something else. Then the answer is not faithful to the page.	หรือหาหน้าเจอแล้ว แต่คำตอบพูดอีกอย่าง แบบนั้นคำตอบก็ไม่ซื่อตรงต่อหน้านั้น
+Our ears hear small steps between low tones, but not between high ones. So there are many narrow bands below and few wide ones above.	หูของเราได้ยินความต่างเล็กๆ ระหว่างเสียงต่ำ แต่ไม่ได้ยินระหว่างเสียงสูง ด้านล่างจึงมีแถบแคบๆ จำนวนมาก และด้านบนมีแถบกว้างไม่กี่แถบ
+Output = input + what the layer adds.	เอาต์พุต = อินพุต + สิ่งที่เลเยอร์เพิ่มเข้าไป
+Overlap ÷ the area both cover together.	ส่วนที่ซ้อนทับ ÷ พื้นที่ที่ทั้งสองครอบคลุมรวมกัน
+Pages brought	หน้าที่นำมา
+Pages kept	หน้าที่เก็บไว้
+Pages read	หน้าที่อ่านแล้ว
+Pages × thousandths of a second for each, divided by 1,000.	จำนวนหน้า × เวลาต่อหน้าเป็นหนึ่งในพันส่วนของวินาที หารด้วย 1,000
+Paint small, then enlarge	วาดเล็กก่อน แล้วค่อยขยาย
+Pay the bill	ชำระใบแจ้งหนี้
+People whose film was in the first five ÷ all people.	จำนวนคนที่ภาพยนตร์ของเขาอยู่ในห้าอันดับแรก ÷ จำนวนคนทั้งหมด
+People × the share that gets the new version.	จำนวนคน × สัดส่วนที่ได้เวอร์ชันใหม่
+People × tokens ÷ one million × price.	จำนวนคน × จำนวนโทเค็น ÷ หนึ่งล้าน × ราคา
+Perhaps, but a wanted change does the same.	อาจเป็นได้ แต่การแก้โดยตั้งใจก็ให้ผลแบบเดียวกัน
+Pick on the map first, then look	เลือกบนแผนที่ก่อน แล้วค่อยดู
+Pick the test days at random, and the model has already seen the days after them. In real life nobody has.	ถ้าสุ่มเลือกวันทดสอบ โมเดลก็เคยเห็นวันหลังจากนั้นแล้ว ในชีวิตจริงไม่มีใครเคยเห็น
+Picked for a closer look	จำนวนที่เลือกมาดูละเอียด
+Pictures that move	ภาพที่เคลื่อนไหว
+Piece {} holds the whole answer	ชิ้นที่ {} มีคำตอบครบ
+Pieces of any size can overlap.	ชิ้นขนาดไหนก็ซ้อนทับกันได้
+Places in the two lists: page A {} and {}, page B {} and {}, page C {} and {}. Which page wins after joining?	อันดับในสองรายการ: หน้า A {} และ {} หน้า B {} และ {} หน้า C {} และ {} หลังรวมกันแล้วหน้าไหนชนะ
+Position	ตำแหน่ง
+Position {} holds {}	ตำแหน่ง {} เก็บค่า {}
+Positions start at 0, and [-1] is the last value.	ตำแหน่งเริ่มที่ 0 และ [-1] คือค่าสุดท้าย
+Precision and recall	Precision และ recall
+Predict a number instead of a name, and be better than the simplest rule.	ทำนายตัวเลขแทนที่จะเป็นชื่อ และทำให้ดีกว่ากฎที่ง่ายที่สุด
+Predict the next word	ทำนายคำถัดไป
+Predict tomorrow's sales	ทำนายยอดขายวันพรุ่งนี้
+Press Run. What the program prints comes here.	กด “รัน” สิ่งที่โปรแกรมพิมพ์ออกมาจะแสดงที่นี่
+Price	ราคา
+Prices	ราคา
+Print five lines. The first has one #, the second two, and so on.	พิมพ์ห้าบรรทัด บรรทัดแรกมี # หนึ่งตัว บรรทัดที่สองมีสองตัว และเพิ่มไปเรื่อยๆ
+Print the numbers from 1 to 15. For multiples of 3 print fizz instead, for multiples of 5 buzz, and for both fizzbuzz.	พิมพ์ตัวเลขตั้งแต่ 1 ถึง 15 ถ้าเป็นพหุคูณของ 3 ให้พิมพ์ fizz แทน ถ้าเป็นพหุคูณของ 5 ให้พิมพ์ buzz และถ้าเป็นทั้งสองให้พิมพ์ fizzbuzz
+Print the word Hello, and on the next line the number 42.	พิมพ์คำว่า Hello แล้วพิมพ์ตัวเลข 42 ในบรรทัดถัดไป
+Printed so far	ที่พิมพ์ออกมาแล้ว
+Programs from the lessons	โปรแกรมจากบทเรียน
+Put both together: one score for every page, and the best one wins.	รวมทั้งสองเข้าด้วยกัน หนึ่งคะแนนต่อหนึ่งหน้า แล้วหน้าที่ดีที่สุดชนะ
+Put in a warm Saturday with an offer, then a cold Tuesday without one. Does the answer change the way you expect?	ใส่วันเสาร์ที่อากาศอุ่นและมีโปรโมชัน แล้วใส่วันอังคารที่หนาวและไม่มี คำตอบเปลี่ยนไปตามที่คุณคาดไว้หรือไม่
+Put the known numbers in order and take the middle one.	เรียงตัวเลขที่รู้ตามลำดับ แล้วเลือกตัวที่อยู่ตรงกลาง
+Put what was said above what was written. A word can be swapped, missing, or added.	วางสิ่งที่พูดไว้เหนือสิ่งที่เขียน คำอาจถูกเปลี่ยน ขาดหาย หรือเกินมา
+Python cannot read this line. Look for a missing bracket, quote or colon here or in the line above.	Python อ่านบรรทัดนี้ไม่ได้ ดูว่าบรรทัดนี้หรือบรรทัดบนขาดวงเล็บ เครื่องหมายคำพูด หรือโคลอนหรือไม่
+Python does not know this name. Check the spelling, or give it a value before this line. A text needs quotes.	Python ไม่รู้จักชื่อนี้ ตรวจตัวสะกด หรือให้ค่ามันก่อนถึงบรรทัดนี้ ถ้าเป็นข้อความต้องมีเครื่องหมายคำพูด
+Python from zero	Python จากศูนย์
+Python has this, but the Code lab does not. Everything in the lessons works without it.	Python มีสิ่งนี้ แต่แล็บเขียนโค้ดไม่มี ทุกอย่างในบทเรียนทำได้โดยไม่ต้องใช้มัน
+Python is a language for telling a computer what to do. The word print means: show this on the screen.	Python คือภาษาสำหรับบอกคอมพิวเตอร์ว่าต้องทำอะไร คำว่า print หมายความว่า แสดงสิ่งนี้บนหน้าจอ
+Python keeps numbers and texts apart. Between two numbers, + adds.	Python แยกตัวเลขกับข้อความออกจากกัน ระหว่างตัวเลขสองตัว + คือการบวก
+Python loop	ลูป Python
+Python reports an error	Python แจ้งข้อผิดพลาด
+Raise the limit a little	เพิ่มขีดจำกัดขึ้นเล็กน้อย
+Rank × (inputs + outputs).	อันดับ × (อินพุต + เอาต์พุต)
+Rare words count more	คำที่หายากมีน้ำหนักมากกว่า
+ReLU: below zero becomes zero, above zero stays.	ReLU: ต่ำกว่าศูนย์กลายเป็นศูนย์ สูงกว่าศูนย์คงเดิม
+Read mails	อ่านอีเมล
+Read the Code lab	อ่านแล็บเขียนโค้ด
+Read the last line first: it says what is wrong. Then look for the line number: it says where.	อ่านบรรทัดสุดท้ายก่อน มันบอกว่าผิดอะไร จากนั้นหาหมายเลขบรรทัด มันบอกว่าผิดตรงไหน
+Read the last line of the error and the line number. Each run shows the next mistake.	อ่านบรรทัดสุดท้ายของข้อผิดพลาดและหมายเลขบรรทัด การรันแต่ละครั้งจะแสดงจุดผิดถัดไป
+Read the red text	อ่านข้อความสีแดง
+Read the summary again	อ่านบทสรุปอีกครั้ง
+Remember it with more thinking	คิดให้มากขึ้นเพื่อนึกให้ออก
+Repair a broken program	แก้โปรแกรมที่พัง
+Repair a program	ซ่อมโปรแกรม
+Repair the display	ซ่อมจอแสดงผล
+Reset the password	ตั้งรหัสผ่านใหม่
+Reward now + how much the future counts × the best value from there.	รางวัลตอนนี้ + น้ำหนักของอนาคต × ค่าที่ดีที่สุดจากจุดนั้น
+Reward − what was expected. Below zero means: do it less.	รางวัล − ค่าที่คาดไว้ ต่ำกว่าศูนย์แปลว่า: ทำให้น้อยลง
+Rewards for thinking	รางวัลสำหรับการคิด
+Rhythm in days	จังหวะเป็นวัน
+Rhythm of {} days: the rest is {} cups a day	จังหวะ {} วัน: ส่วนที่เหลือคือ {} ถ้วยต่อวัน
+Right answers ÷ all answers × 100.	คำตอบที่ถูก ÷ คำตอบทั้งหมด × 100
+Right. 25 is equal to 25, not bigger.	ถูกต้อง 25 เท่ากับ 25 ไม่ได้มากกว่า
+Right. Nobody knows it today.	ถูกต้อง วันนี้ยังไม่มีใครรู้
+Right. The job does not need it, and it cannot be undone.	ถูกต้อง งานไม่จำเป็นต้องใช้ และย้อนกลับไม่ได้
+Right. The two words are used in the same way.	ถูกต้อง สองคำนี้ใช้ในแบบเดียวกัน
+Right. Then the first search must bring more, or search better.	ถูกต้อง แบบนั้นการค้นครั้งแรกต้องนำมามากขึ้น หรือค้นให้ดีขึ้น
+Right. x only grows, so it always stays above 0.	ถูกต้อง x มีแต่เพิ่มขึ้น จึงมากกว่า 0 เสมอ
+Room − everything already in it.	ที่ว่างทั้งหมด − ทุกอย่างที่อยู่ในนั้นแล้ว
+Round brackets call a function, and this is not one. For a place in a list use square brackets. Perhaps you used the name of a function for a value.	วงเล็บกลมใช้เรียกฟังก์ชัน แต่สิ่งนี้ไม่ใช่ฟังก์ชัน ถ้าต้องการตำแหน่งในลิสต์ให้ใช้วงเล็บเหลี่ยม หรือคุณอาจเอาชื่อฟังก์ชันไปตั้งเป็นชื่อของค่า
+Rounds done	รอบที่ทำแล้ว
+Rounds: {}. This atom knows of {} of the {} atoms	รอบ: {} อะตอมนี้รู้จัก {} จาก {} อะตอม
+Row of the first times column of the second.	แถวของตัวแรกคูณกับคอลัมน์ของตัวที่สอง
+Rows of records	ข้อมูลเป็นแถว
+Rows × the share. 20% is 0.2.	จำนวนแถว × สัดส่วน 20% คือ 0.2
+Rows ÷ batch size gives the steps of one round. Then × rounds.	จำนวนแถว ÷ ขนาดแบตช์ ได้จำนวนก้าวในหนึ่งรอบ แล้ว × จำนวนรอบ
+Run both with several seeds	รันทั้งคู่ด้วยหลายซีด
+Run the program	รันโปรแกรม
+Running…	กำลังรัน…
+Same group: {} apart. Different groups: {}	กลุ่มเดียวกัน: ห่างกัน {} ต่างกลุ่ม: {}
+Saturday	วันเสาร์
+Say hello	กล่าวสวัสดี
+Score a page	ให้คะแนนหน้า
+Search by meaning is weak with names and numbers. Part X-204 and part X-205 lie almost on the same place.	การค้นด้วยความหมายไม่ถนัดชื่อและตัวเลข ชิ้นส่วน X-204 กับ X-205 อยู่แทบจะที่เดียวกัน
+Second hit on place	ที่ตรงเรื่องที่สองอยู่อันดับ
+Second look back	มองย้อนครั้งที่สอง
+Second look: {} pages × {} seconds = {} seconds	การมองครั้งที่สอง: {} หน้า × {} วินาที = {} วินาที
+Second number	ตัวเลขที่สอง
+Seconds × frames in each second.	จำนวนวินาที × จำนวนเฟรมต่อวินาที
+Seconds × measurements in each second.	จำนวนวินาที × จำนวนครั้งที่วัดต่อวินาที
+Seeds	จำนวนซีด
+Send a parcel back	ส่งพัสดุคืน
+Send mails	ส่งอีเมล
+Set a limit	ตั้งขีดจำกัด
+Set a limit on its steps. And let it ask a person before anything that cannot be undone.	จำกัดจำนวนขั้นของมัน และให้มันถามคนก่อนทำสิ่งที่ย้อนกลับไม่ได้
+Set both values. Click a card to switch between number and text.	ตั้งค่าทั้งสอง คลิกการ์ดเพื่อสลับระหว่างตัวเลขกับข้อความ
+Set the limit, then push the new chance up.	ตั้งขีดจำกัด แล้วผลักโอกาสใหม่ขึ้นไป
+Set the two numbers. The whole array follows.	ตั้งค่าตัวเลขสองตัว ทั้งอาร์เรย์จะเปลี่ยนตาม
+Seven days hold each weekday once	เจ็ดวันมีแต่ละวันในสัปดาห์อยู่หนึ่งครั้ง
+Seven is enough to be sure	เจ็ดวันมากพอให้มั่นใจ
+Share right	สัดส่วนที่ถูก
+Shots	การยิง
+Side ÷ patch, times itself.	ด้าน ÷ แพตช์ แล้วคูณด้วยตัวมันเอง
+Side − filter + 1: the filter must fit inside.	ด้าน − ฟิลเตอร์ + 1: ฟิลเตอร์ต้องอยู่ภายในภาพทั้งหมด
+Size does not bring it back.	ขนาดไม่ได้ทำให้มันกลับมา
+Sketch	ภาพร่าง
+Slices read	ช่วงที่อ่านแล้ว
+Slips found	ความพลาดที่เจอ
+Slope × size, then add the start.	ความชัน × ขนาด แล้วบวกค่าเริ่มต้น
+Small models from nothing	โมเดลเล็กๆ จากศูนย์
+Small slips add up. If each step is right 95 times in 100, twenty steps all go right only 36 times in 100.	ความพลาดเล็กๆ สะสมกัน ถ้าแต่ละขั้นถูก 95 ครั้งใน 100 ยี่สิบขั้นจะถูกทั้งหมดเพียง 36 ครั้งใน 100
+So a second network guesses how many points will come. It is called the critic. What counts is points minus guess.	ดังนั้นเครือข่ายที่สองจึงเดาว่าจะได้กี่คะแนน มันเรียกว่าผู้วิจารณ์ สิ่งที่นับคือคะแนนลบด้วยค่าที่เดา
+So all frames are painted together. Each spot also looks at the same spot in the frames before and after.	ดังนั้นจึงวาดทุกเฟรมไปพร้อมกัน แต่ละจุดยังมองไปที่จุดเดียวกันในเฟรมก่อนและหลังด้วย
+So change one thing, measure, and put it back. Now each idea has its own number. One of them even did harm.	ดังนั้นเปลี่ยนหนึ่งอย่าง วัดผล แล้วเปลี่ยนกลับ ทีนี้แต่ละไอเดียก็มีตัวเลขของตัวเอง มีไอเดียหนึ่งที่ทำให้แย่ลงด้วยซ้ำ
+So check after each step. A slip found at once costs one step. A slip found at the end can cost the whole job.	ดังนั้นให้ตรวจหลังทุกขั้น ความพลาดที่เจอทันทีเสียแค่ขั้นเดียว ความพลาดที่เจอตอนจบอาจทำให้เสียทั้งงาน
+So compare the new chance with the old one. Once it has grown by a fifth, pushing further brings nothing more.	ดังนั้นให้เทียบโอกาสใหม่กับโอกาสเดิม เมื่อมันเพิ่มขึ้นหนึ่งในห้าแล้ว การผลักต่อก็ไม่ได้อะไรเพิ่ม
+So give a sketch too, or a map of near and far. A helper network reads it and guides every step.	ดังนั้นให้ภาพร่างไปด้วย หรือแผนที่บอกความใกล้ไกล เครือข่ายผู้ช่วยจะอ่านมันและนำทางทุกขั้น
+So it reads only the pages that were brought, and puts the best on top. Only those few go to the language model.	มันจึงอ่านเฉพาะหน้าที่ถูกนำมา แล้ววางหน้าที่ดีที่สุดไว้บนสุด มีเพียงไม่กี่หน้านั้นที่ส่งไปให้โมเดลภาษา
+So learn what is normal. Then measure how far each new value is from what was expected.	ดังนั้นให้เรียนรู้ว่าอะไรคือปกติ แล้ววัดว่าค่าใหม่แต่ละค่าห่างจากที่คาดไว้แค่ไหน
+So make a cut in time. Learn from all days before it, test on the days after it. Then move the cut and do it again.	ดังนั้นให้ตัดเส้นเวลา เรียนรู้จากทุกวันก่อนจุดตัด แล้วทดสอบกับวันหลังจุดตัด จากนั้นเลื่อนจุดตัดแล้วทำอีกครั้ง
+So measure both by themselves. A bad search and a careless answer need different cures.	ดังนั้นให้วัดสองอย่างแยกกัน การค้นที่ไม่ดีกับคำตอบที่สะเพร่าต้องแก้คนละวิธี
+So reward what you really want: a clean floor at the end. And always watch what the model does for its points.	ดังนั้นให้รางวัลกับสิ่งที่คุณต้องการจริงๆ คือพื้นที่สะอาดในตอนจบ และคอยดูเสมอว่าโมเดลทำอะไรเพื่อให้ได้คะแนน
+So run both and join the two lists. A page that stands high in both comes out on top.	ดังนั้นให้ใช้ทั้งสองแบบแล้วรวมสองรายการเข้าด้วยกัน หน้าที่อยู่สูงในทั้งสองรายการจะขึ้นมาบนสุด
+So take walks. From each dot, follow the lines by chance and note which dots you meet.	ดังนั้นออกเดินเล่น จากแต่ละจุด เดินตามเส้นแบบสุ่ม แล้วจดว่าเจอจุดไหนบ้าง
+So that a thing stays the same thing	เพื่อให้สิ่งหนึ่งยังคงเป็นสิ่งเดิม
+So the noise is taken away somewhere smaller: in the short code of an autoencoder.	ดังนั้นจึงกำจัดสัญญาณรบกวนในที่ที่เล็กกว่า คือในโค้ดสั้นๆ ของออโตเอนโคเดอร์
+So the pieces overlap a little. What is cut in one piece is whole in the next one.	ดังนั้นชิ้นต่างๆ จึงซ้อนทับกันเล็กน้อย ส่วนที่ถูกตัดในชิ้นหนึ่งจะอยู่ครบในชิ้นถัดไป
+So use two small networks: one for people, one for things. Both give a place on the same map. The places of the things are stored.	ดังนั้นให้ใช้เครือข่ายเล็กสองตัว ตัวหนึ่งสำหรับคน อีกตัวสำหรับสินค้า ทั้งสองให้ที่อยู่บนแผนที่เดียวกัน และที่อยู่ของสินค้าถูกเก็บไว้
+So write yesterday and last week next to today. Each day becomes one row: the past is the question, today is the answer.	ดังนั้นเขียนเมื่อวานและสัปดาห์ก่อนไว้ข้างวันนี้ แต่ละวันกลายเป็นหนึ่งแถว อดีตคือคำถาม วันนี้คือคำตอบ
+So x = x + 1 makes x one bigger. The new value takes the place of the old one.	ดังนั้น x = x + 1 ทำให้ x เพิ่มขึ้นหนึ่ง ค่าใหม่เข้ามาแทนที่ค่าเดิม
+Solution	เฉลย
+Something in them is different	มีบางอย่างข้างในต่างกัน
+Something inside the loop must change. Here x doubles in every round, until it is no longer below 20.	ต้องมีบางอย่างในลูปที่เปลี่ยนไป ที่นี่ x เพิ่มเป็นสองเท่าทุกรอบ จนกว่าจะไม่น้อยกว่า 20 แล้ว
+Something is not right	มีบางอย่างผิดปกติ
+Sound in slices	ตัดเสียงเป็นช่วงสั้นๆ
+Speech and sound	เสียงพูดและเสียง
+Speech changes all the time. So the sound is cut into short slices, often 25 thousandths of a second long, that overlap.	เสียงพูดเปลี่ยนไปตลอดเวลา จึงตัดเสียงเป็นช่วงสั้นๆ ที่ซ้อนทับกัน มักยาวช่วงละ 25 ในพันส่วนของวินาที
+Speed is the number of frames in a second.	ความเร็วคือจำนวนเฟรมในหนึ่งวินาที
+Spell the name as it was given	สะกดชื่อให้ตรงกับตอนที่ตั้งไว้
+Split into training and test	แบ่งเป็นชุดฝึกและชุดทดสอบ
+Square both, add, take the root.	ยกกำลังสองทั้งคู่ บวกกัน แล้วหารากที่สอง
+Square brackets need a list, a text or a dict in front of them.	หน้าวงเล็บเหลี่ยมต้องเป็นลิสต์ ข้อความ หรือดิกชันนารี
+Square each miss, then take the mean.	ยกกำลังสองค่าที่พลาดแต่ละค่า แล้วหาค่าเฉลี่ย
+Start again	เริ่มใหม่
+Start with 0. zip(a, b) gives the pairs.	เริ่มจาก 0 zip(a, b) ให้เป็นคู่ๆ
+Start with an empty list. len(w) counts the letters, append adds a word.	เริ่มจากลิสต์ว่าง len(w) นับตัวอักษร append เพิ่มคำ
+Start with the first value. Whenever a value is bigger, store it and its position.	เริ่มจากค่าแรก เมื่อไรที่เจอค่าที่มากกว่า ให้เก็บค่านั้นและตำแหน่งของมัน
+Start with what you do have: what most people like, what the person tells you, and what each film is about.	เริ่มจากสิ่งที่คุณมี: สิ่งที่คนส่วนใหญ่ชอบ สิ่งที่คนนั้นบอกคุณ และเนื้อเรื่องของภาพยนตร์แต่ละเรื่อง
+Step by step	ทีละขั้น
+Step to the next	ระยะถึงช่วงถัดไป
+Steps in a walk	จำนวนก้าวต่อการเดิน
+Steps × looks for each step × time for one look.	จำนวนขั้น × จำนวนครั้งที่มองต่อขั้น × เวลาต่อการมองหนึ่งครั้ง
+Stop in time	หยุดให้ทัน
+Stop when x reaches	หยุดเมื่อ x ถึง
+Store in mean a dict with the average temperature of every city.	เก็บดิกชันนารีที่มีอุณหภูมิเฉลี่ยของทุกเมืองไว้ใน mean
+Store it under the name	เก็บไว้ในชื่อ
+Store the sum 1 + 2 + 3 and so on up to 100 in total. Let a loop do it.	เก็บผลบวก 1 + 2 + 3 ไปเรื่อยๆ จนถึง 100 ไว้ใน total ให้ลูปเป็นคนทำ
+Storing them is easy. Finding the right words in them is not.	การเก็บนั้นง่าย การหาคำที่ใช่ในนั้นต่างหากที่ไม่ง่าย
+Strange sounds	เสียงแปลกๆ
+Strangers are taken for the owner	คนแปลกหน้าถูกนับว่าเป็นเจ้าของ
+Sunday	วันอาทิตย์
+Swap two values	สลับสองค่า
+Switch number and text	สลับตัวเลขกับข้อความ
+Switch on one idea at a time. Then find the best mix.	เปิดทีละไอเดีย แล้วหาส่วนผสมที่ดีที่สุด
+Switch the notes on and off. How much is left to guess?	ลองเปิดและปิดบันทึก ยังเหลือให้เดาอีกแค่ไหน
+Take a text apart	แยกข้อความเป็นส่วนๆ
+Take the mean of seven days, and move on day by day. The rhythm of the week disappears. What stays is the trend.	หาค่าเฉลี่ยของเจ็ดวัน แล้วเลื่อนไปทีละวัน จังหวะของสัปดาห์จะหายไป สิ่งที่เหลืออยู่คือแนวโน้ม
+Take the trend away and average all Mondays, all Tuesdays and so on. That is the season. What is left over is the rest.	เอาแนวโน้มออก แล้วเฉลี่ยวันจันทร์ทั้งหมด วันอังคารทั้งหมด ไปเรื่อยๆ นั่นคือฤดูกาล สิ่งที่ยังเหลือคือส่วนที่เหลือ
+Take tokens from the likeliest down until their chances reach the limit.	หยิบโทเค็นจากตัวที่มีโอกาสมากที่สุดลงมา จนโอกาสรวมถึงขีดจำกัด
+Talking	การสื่อสาร
+Talking takes time. With twice as many machines the work halves, but the talking does not. So the gain gets smaller and smaller.	การสื่อสารใช้เวลา ถ้ามีเครื่องเป็นสองเท่า งานจะลดลงครึ่งหนึ่ง แต่การสื่อสารไม่ลด ผลที่ได้จึงน้อยลงเรื่อยๆ
+Taste as two short lists	ความชอบเป็นรายการสั้นๆ สองรายการ
+Teach a line by itself	ให้เส้นตรงเรียนรู้เอง
+Test each change on its own	ทดสอบการเปลี่ยนแปลงทีละอย่างแยกกัน
+Test it as time runs	ทดสอบตามลำดับเวลา
+Text stands in quotes and is shown as it is. Numbers stand without quotes, and the computer can calculate with them.	ข้อความอยู่ในเครื่องหมายคำพูดและแสดงตามที่เขียน ตัวเลขไม่มีเครื่องหมายคำพูด และคอมพิวเตอร์นำไปคำนวณได้
+That follows the words harder, and words are vague about places.	แบบนั้นจะทำตามคำพูดเคร่งครัดขึ้น แต่คำพูดบอกตำแหน่งได้คลุมเครือ
+That happens when the limit is too tight.	แบบนั้นเกิดเมื่อขีดจำกัดแคบเกินไป
+That is a lot of work. Five seconds with 24 frames each are 120 pictures.	งานนี้หนักมาก ห้าวินาที วินาทีละ 24 เฟรม เท่ากับ 120 ภาพ
+That is a position. A list is made for it.	นั่นคือตำแหน่ง ลิสต์เหมาะกับงานนั้น
+That is a problem for a search by exact words.	นั่นเป็นปัญหาของการค้นด้วยคำที่ตรงกัน
+That is part of its job, and easy to undo.	นั่นเป็นส่วนหนึ่งของงาน และย้อนกลับได้ง่าย
+That is picking luck, not a better model.	นั่นคือการเลือกโชค ไม่ใช่โมเดลที่ดีกว่า
+That is the share of words that were right.	นั่นคือสัดส่วนของคำที่ถูก
+That is what append does with a list.	นั่นคือสิ่งที่ append ทำกับลิสต์
+That it should think longer	ว่าควรคิดให้นานขึ้น
+That needs numbers: 5 + 5, without quotes.	แบบนั้นต้องเป็นตัวเลข: 5 + 5 โดยไม่มีเครื่องหมายคำพูด
+That only makes the score look good.	แบบนั้นแค่ทำให้คะแนนดูดี
+That was the last one. Every exercise is solved.	นั่นคือข้อสุดท้าย ทำแบบฝึกหัดครบทุกข้อแล้ว
+That would be a batch of 64.	แบบนั้นจะเป็นแบตช์ละ 64
+That would be replace(" ", "").	แบบนั้นต้องใช้ replace(" ", "")
+That would be the slow way.	นั่นเป็นวิธีที่ช้า
+The Code lab has the modules math, random and statistics. For numpy and others, take your program to a Python on your computer.	แล็บเขียนโค้ดมีโมดูล math, random และ statistics ถ้าจะใช้ numpy หรือตัวอื่น ให้นำโปรแกรมไปรันใน Python บนคอมพิวเตอร์ของคุณ
+The alarm rings all day, and mostly for nothing. What do you do?	สัญญาณเตือนดังทั้งวัน และส่วนใหญ่ไม่มีอะไร คุณจะทำอย่างไร
+The answer drowns in other text	คำตอบจมหายไปในข้อความอื่น
+The answer is {}.	คำตอบคือ {}
+The batch has become too easy	แบตช์ง่ายเกินไปแล้ว
+The batch you want ÷ the examples that fit.	แบตช์ที่คุณอยากได้ ÷ จำนวนตัวอย่างที่ใส่ได้
+The big network looks at everything	เครือข่ายใหญ่ดูทุกอย่าง
+The blank keeps the two groups of o apart.	เครื่องหมายว่างแยก o สองกลุ่มออกจากกัน
+The calendar is known in advance.	ปฏิทินรู้ล่วงหน้าอยู่แล้ว
+The careful model needs {} thousandths of a second for a page. How many seconds does it need for {} pages?	โมเดลที่ละเอียดใช้เวลา {} ในพันส่วนของวินาทีต่อหน้า มันใช้กี่วินาทีสำหรับ {} หน้า
+The centre is the middle: add the numbers and divide by how many there are.	จุดศูนย์กลางคือตรงกลาง: บวกตัวเลขแล้วหารด้วยจำนวนตัว
+The colon after the question was missing	ขาดโคลอนหลังคำถาม
+The computer reads the lines from top to bottom, one at a time. Each print starts a new line on the screen.	คอมพิวเตอร์อ่านบรรทัดจากบนลงล่างทีละบรรทัด print แต่ละครั้งจะเริ่มบรรทัดใหม่บนหน้าจอ
+The critic expected 8 and the move brought 5. What happens?	ผู้วิจารณ์คาดไว้ 8 และการกระทำได้มา 5 จะเกิดอะไรขึ้น
+The data is the same	ข้อมูลเหมือนกัน
+The days after the ones it learned from	วันหลังจากวันที่มันเรียนรู้
+The days that are easiest to guess	วันที่เดาง่ายที่สุด
+The detail is not in there.	รายละเอียดนั้นไม่ได้อยู่ในนั้น
+The dict has no such key. Ask with "in" first, or use get().	ดิกชันนารีไม่มีคีย์นี้ ถามด้วย "in" ก่อน หรือใช้ get()
+The difference is what counts.	สิ่งที่นับคือผลต่าง
+The direction hardly changes on the way	เพราะทิศทางแทบไม่เปลี่ยนระหว่างทาง
+The drawing does not matter.	วาดอย่างไรไม่สำคัญ
+The error is about a name, not about a number.	ข้อผิดพลาดนี้เกี่ยวกับชื่อ ไม่ใช่ตัวเลข
+The examples are the same.	ตัวอย่างยังเหมือนเดิม
+The file is still called data.csv, but someone has corrected a price. Same name, other data.	ไฟล์ยังชื่อ data.csv เหมือนเดิม แต่มีคนแก้ราคาหนึ่งค่า ชื่อเดิม แต่ข้อมูลไม่เหมือนเดิม
+The file must be large	เพราะไฟล์ต้องใหญ่
+The film has as many frames as before.	ภาพยนตร์ยังมีจำนวนเฟรมเท่าเดิม
+The first search is fast but rough. It compares places on the map and brings back many pages at once.	การค้นครั้งแรกเร็วแต่หยาบ มันเทียบที่อยู่บนแผนที่ แล้วนำหลายหน้ากลับมาพร้อมกัน
+The function calls itself without an end. It needs a case where it simply returns.	ฟังก์ชันเรียกตัวเองไม่รู้จบ มันต้องมีกรณีที่คืนค่าออกมาเลย
+The function needs more values than it was given in the brackets.	ฟังก์ชันต้องการค่ามากกว่าที่ใส่ไว้ในวงเล็บ
+The function was given more values than it takes.	ฟังก์ชันได้รับค่ามากกว่าที่มันรับได้
+The guesses are sales without the last day, the truth is sales without the first day.	ค่าที่เดาคือ sales ที่ไม่มีวันสุดท้าย ค่าจริงคือ sales ที่ไม่มีวันแรก
+The guesses are: b, o, o, blank, o, k. Which word is it?	สิ่งที่เดาคือ b, o, o, ว่าง, o, k เป็นคำว่าอะไร
+The hidden film was in the first five for {} of {} people. Which share is that, from 0 to 1?	ภาพยนตร์ที่ซ่อนไว้อยู่ในห้าอันดับแรกสำหรับ {} จาก {} คน เป็นสัดส่วนเท่าไร จาก 0 ถึง 1
+The inner brackets first. What comes back goes into the function again.	ทำวงเล็บด้านในก่อน ค่าที่คืนมาจะเข้าฟังก์ชันอีกครั้ง
+The inner sizes must be equal; the outer ones remain.	ขนาดด้านในต้องเท่ากัน ขนาดด้านนอกจะเหลืออยู่
+The inputs are no longer like the ones it learned from: that is drift.	อินพุตไม่เหมือนกับที่มันเคยเรียนรู้อีกแล้ว: นั่นคือการเลื่อน (drift)
+The job can be done, and a trick opens no door	ทำงานได้ และกลลวงเปิดประตูไม่ได้สักบาน
+The job can be done, but {} of 3 doors are open to a trick	ทำงานได้ แต่ประตู {} จาก 3 บานเปิดให้กลลวง
+The job is to sum up your mails. Which keys does the agent really need?	งานคือสรุปอีเมลของคุณ เอเจนต์ต้องใช้กุญแจดอกไหนจริงๆ
+The key {} is not there. Python stops.	ไม่มีคีย์ {} Python หยุด
+The kind of value does not matter. It was never handed back.	ชนิดของค่าไม่เกี่ยว มันไม่เคยถูกส่งกลับมา
+The largest value	ค่าที่มากที่สุด
+The last line says: NameError: name 'prise' is not defined. What do you check first?	บรรทัดสุดท้ายเขียนว่า NameError: name 'prise' is not defined คุณตรวจอะไรก่อน
+The learned roads are not perfectly straight, but nearly. So a few steps can be enough.	ถนนที่เรียนรู้มาไม่ได้ตรงสนิท แต่ก็เกือบตรง ไม่กี่ก้าวจึงอาจเพียงพอ
+The line above ends with a colon, so the next line must begin four spaces further in.	บรรทัดบนจบด้วยเครื่องหมายโคลอน บรรทัดถัดไปจึงต้องเยื้องเข้าไปอีกสี่ช่องว่าง
+The list has no such place. The first is 0 and the last is its length minus 1.	ลิสต์ไม่มีตำแหน่งนี้ ตำแหน่งแรกคือ 0 และตำแหน่งสุดท้ายคือความยาวลบ 1
+The list is [5, 8, 2]. Which value is at position 1?	ลิสต์คือ [5, 8, 2] ค่าไหนอยู่ที่ตำแหน่ง 1
+The loop adds each number to the total, one after the other.	ลูปบวกตัวเลขแต่ละตัวเข้ากับผลรวม ทีละตัว
+The loop ends after {} rounds. x is {}	ลูปจบหลัง {} รอบ x คือ {}
+The machine hums at night	เครื่องส่งเสียงหึ่งๆ ตอนกลางคืน
+The map already knows both words.	แผนที่รู้จักทั้งสองคำอยู่แล้ว
+The mean adds everything up, so one wild number pulls it. Add and divide.	ค่าเฉลี่ยบวกทุกอย่างเข้าด้วยกัน ตัวเลขที่ผิดปกติตัวเดียวจึงดึงมันไปได้ บวกแล้วหาร
+The melody and the timing	ทำนองและจังหวะ
+The missing word counts too.	คำที่ขาดก็นับด้วย
+The model does not even know the length.	โมเดลไม่รู้แม้แต่ความยาว
+The model guessed {}, where - is the blank. Which word is it?	โมเดลเดาว่า {} โดย - คือเครื่องหมายว่าง เป็นคำว่าอะไร
+The model has forgotten something	โมเดลลืมอะไรบางอย่าง
+The model is finished then	โมเดลเสร็จสมบูรณ์แล้วตอนนั้น
+The model writes a name and some values. Your program finds the function and runs it.	โมเดลเขียนชื่อและค่าบางค่า โปรแกรมของคุณหาฟังก์ชันนั้นแล้วรัน
+The molecule stays as it is.	โมเลกุลยังเหมือนเดิม
+The move becomes less likely	การกระทำนั้นมีโอกาสน้อยลง
+The name after for is a variable. In every round it holds the next value of the list.	ชื่อที่ตามหลัง for คือตัวแปร ในแต่ละรอบมันเก็บค่าถัดไปของลิสต์
+The name of the weekday	ชื่อวันในสัปดาห์
+The names are never read.	ชื่อไม่เคยถูกอ่าน
+The network is not needed any more	เพราะไม่ต้องใช้เครือข่ายอีกแล้ว
+The new picture has nothing left of yours. What do you change?	ภาพใหม่ไม่เหลืออะไรจากภาพของคุณเลย คุณจะเปลี่ยนอะไร
+The number 3	ตัวเลข 3
+The number is written on the page, so it can be found.	ตัวเลขเขียนอยู่บนหน้า จึงหาเจอได้
+The number of colours in it	จำนวนสีในภาพ
+The number of documents	จำนวนเอกสาร
+The number of looks the network takes	จำนวนครั้งที่เครือข่ายต้องมอง
+The number of names on the left does not fit the number of values on the right.	จำนวนชื่อทางซ้ายไม่เท่ากับจำนวนค่าทางขวา
+The number of texts does not push kappa to 0.	จำนวนข้อความไม่ได้ดึงแคปปาลงไปที่ 0
+The number of words you write	จำนวนคำที่คุณเขียน
+The numbers or lists grew too large for the Code lab. Most often a loop runs too long.	ตัวเลขหรือลิสต์ใหญ่เกินกว่าที่แล็บเขียนโค้ดจะรับไหว ส่วนใหญ่เป็นเพราะลูปรันนานเกินไป
+The one with the hit on place 1	รายการที่ตรงอยู่อันดับ 1
+The one with the hit on place 5	รายการที่ตรงอยู่อันดับ 5
+The operation is for the whole array, not for one place.	การคำนวณนี้ทำกับทั้งอาร์เรย์ ไม่ใช่แค่ตำแหน่งเดียว
+The opposite: a long slice tells tones apart better.	ตรงกันข้าม ช่วงที่ยาวแยกระดับเสียงได้ดีกว่า
+The other 6 rows are not in the sum, so they do not count.	อีก 6 แถวไม่ได้อยู่ในผลรวม จึงไม่นับ
+The other way cuts every table into strips. All cards work on each layer together. They wait less, but need very fast cables.	อีกวิธีคือตัดทุกตารางเป็นแถบ การ์ดทุกใบทำแต่ละเลเยอร์ด้วยกัน รอน้อยกว่า แต่ต้องใช้สายที่เร็วมาก
+The page with the answer ({}) is in place {}	หน้าที่มีคำตอบ ({}) อยู่อันดับที่ {}
+The page with the highest score is read first.	หน้าที่คะแนนสูงสุดถูกอ่านก่อน
+The person who asks	คนที่ถาม
+The places stay. Only the limit moves.	ที่อยู่ยังเหมือนเดิม มีแต่ขีดจำกัดที่ขยับ
+The program around the model	โปรแกรมที่อยู่รอบโมเดล
+The program did not run anything. The error goes back to the model	โปรแกรมไม่ได้รันอะไรเลย ข้อผิดพลาดถูกส่งกลับไปให้โมเดล
+The program ran on, but only its first steps are shown here.	โปรแกรมรันต่อไปอีก แต่ที่นี่แสดงเฉพาะขั้นแรกๆ
+The program stops with an error. Repair that first.	โปรแกรมหยุดเพราะมีข้อผิดพลาด แก้ตรงนั้นก่อน
+The question is fine. Its answer is simply False.	คำถามไม่มีอะไรผิด แค่คำตอบของมันคือ False
+The question of the loop has two parts: x < goal and steps < 10.	คำถามของลูปมีสองส่วน: x < goal และ steps < 10
+The quotes make it text. Python does not calculate inside a text.	เครื่องหมายคำพูดทำให้มันเป็นข้อความ Python ไม่คำนวณภายในข้อความ
+The recipe is filled in, with sales as the column to predict. Press Start Training. A loss of 1 is no better than always saying the average, 0 is perfect.	สูตรกรอกไว้แล้ว โดยมี sales เป็นคอลัมน์ที่ต้องทำนาย กด “เริ่มการฝึก” ค่าสูญเสีย 1 ไม่ดีไปกว่าการตอบค่าเฉลี่ยเสมอ ส่วน 0 คือสมบูรณ์แบบ
+The result is what comes out. The seed goes in.	ผลลัพธ์คือสิ่งที่ออกมา ส่วนซีดคือสิ่งที่ใส่เข้าไป
+The result is written into the text. The model reads it and answers in a sentence.	ผลลัพธ์ถูกเขียนลงในข้อความ โมเดลอ่านแล้วตอบเป็นประโยค
+The right page is found for 95 of 100 questions, but only 60 answers are right. What do you work on?	หาหน้าที่ถูกเจอใน 95 จาก 100 คำถาม แต่มีเพียง 60 คำตอบที่ถูก คุณควรปรับปรุงอะไร
+The right page is found for {}% of the questions. {}% of those answers follow the page. How many % are right in the end?	หาหน้าที่ถูกเจอใน {}% ของคำถาม และ {}% ของคำตอบเหล่านั้นทำตามหน้า สุดท้ายถูกกี่ %
+The right page was not among the fifty that were brought. Can the second look save it?	หน้าที่ถูกต้องไม่ได้อยู่ในห้าสิบหน้าที่นำมา การมองครั้งที่สองช่วยได้หรือไม่
+The rule behind the data is y = 2x + 1, but the program does not know it. Finish the loop: move w and b a small step against their slopes. After 500 rounds w must be close to 2 and b close to 1.	กฎที่อยู่เบื้องหลังข้อมูลคือ y = 2x + 1 แต่โปรแกรมไม่รู้ เขียนลูปให้เสร็จ: ขยับ w และ b ทีละก้าวเล็กๆ สวนทางกับความชันของมัน หลัง 500 รอบ w ต้องใกล้ 2 และ b ใกล้ 1
+The rule same as a week ago reaches about 0.45 here. If you are not below 0.2, change one thing and train again: more epochs, or another learning rate.	กฎ “เหมือนสัปดาห์ก่อน” ได้ประมาณ 0.45 ที่นี่ ถ้าคุณยังไม่ต่ำกว่า 0.2 ให้เปลี่ยนหนึ่งอย่างแล้วฝึกใหม่ เช่น เพิ่มอีพ็อก หรือใช้อัตราการเรียนรู้ค่าอื่น
+The rules of football	กติกาฟุตบอล
+The sales of last week	ยอดขายของสัปดาห์ก่อน
+The same answers as before	คำตอบแบบเดิม
+The same code: it is the same data	รหัสเดียวกัน: เป็นข้อมูลชุดเดียวกัน
+The screen is for people. The program itself got nothing back.	หน้าจอมีไว้ให้คนดู ตัวโปรแกรมเองไม่ได้อะไรกลับมา
+The search	การค้นหา
+The search by meaning	การค้นด้วยความหมาย
+The search for exact words	การค้นด้วยคำที่ตรงกัน
+The second line stored a new value in x.	บรรทัดที่สองเก็บค่าใหม่ไว้ใน x แล้ว
+The sketch holds the places, the words fill them in. The same lines become a summer day or a winter night.	ภาพร่างกำหนดตำแหน่ง คำพูดเติมเนื้อหาลงไป เส้นชุดเดียวกันกลายเป็นวันฤดูร้อนหรือคืนฤดูหนาวก็ได้
+The slices are made much longer. What gets worse?	ช่วงถูกทำให้ยาวขึ้นมาก อะไรแย่ลง
+The slope of x² is 2 × x.	ความชันของ x² คือ 2 × x
+The smaller error wins. A model must beat the simple guess.	ความคลาดเคลื่อนที่น้อยกว่าชนะ โมเดลต้องชนะการเดาแบบง่าย
+The sound gets louder	เสียงดังขึ้น
+The spaces at the start of the lines do not fit together. Lines of one block begin at the same place.	ช่องว่างหน้าบรรทัดไม่ตรงกัน บรรทัดในบล็อกเดียวกันต้องเริ่มที่ตำแหน่งเดียวกัน
+The spelling of the name	ตัวสะกดของชื่อ
+The start would still be almost pure noise.	จุดเริ่มต้นก็ยังเป็นสัญญาณรบกวนเกือบล้วนๆ
+The straight road	ถนนที่ตรง
+The test was useless	การทดสอบไม่มีประโยชน์
+The text without spaces	ข้อความที่ไม่มีช่องว่าง
+The tones can no longer be told apart	แยกระดับเสียงออกจากกันไม่ได้อีก
+The tool ran and gave back: {}	เครื่องมือรันแล้วและคืนค่า: {}
+The top counts most, because people look there first. So a hit on place 1 is worth 1, and on place 3 only half.	อันดับบนสุดสำคัญที่สุด เพราะคนมองตรงนั้นก่อน ดังนั้นเมื่อเจอที่อันดับ 1 จะมีค่า 1 ส่วนที่อันดับ 3 มีค่าเพียงครึ่งเดียว
+The tries that were right are made more likely, the wrong ones less. After many rounds more tries come out right.	การลองที่ถูกจะมีโอกาสมากขึ้น ส่วนที่ผิดจะน้อยลง หลังหลายรอบ การลองที่ออกมาถูกก็มีมากขึ้น
+The true mean is about {}, give or take {}	ค่าเฉลี่ยจริงประมาณ {} บวกลบ {}
+The two kinds of value do not fit together here. type(x) shows which kind a value is.	ค่าสองชนิดนี้ใช้ด้วยกันตรงนี้ไม่ได้ type(x) บอกว่าค่าเป็นชนิดใด
+The two o side by side are joined into one.	o สองตัวที่อยู่ติดกันถูกรวมเป็นตัวเดียว
+The voices move closer together	เสียงต่างๆ ขยับเข้าใกล้กัน
+The width is shared equally between the heads.	ความกว้างถูกแบ่งเท่าๆ กันให้แต่ละเฮด
+The word "left" written three times	เขียนคำว่า “ซ้าย” สามครั้ง
+The word the is on every page and says nothing. A word that stands on one page only says a lot.	คำว่า the มีอยู่ทุกหน้าและไม่บอกอะไรเลย คำที่อยู่ในหน้าเดียวบอกได้มาก
+Then every real fault is missed.	แบบนั้นความผิดปกติจริงจะหลุดไปทั้งหมด
+Then it decides how long each sound lasts and how high the voice goes. This is the melody of speech.	แล้วมันก็ตัดสินว่าแต่ละเสียงยาวเท่าไร และเสียงสูงแค่ไหน นี่คือทำนองของการพูด
+Then it finds a trick. It tips out its bin and picks up the same dirt again. Many points, but the room never stays clean.	แล้วมันก็เจอลูกเล่น มันเทถังขยะออกแล้วเก็บขยะเดิมอีกครั้ง คะแนนสูง แต่ห้องไม่เคยสะอาดเลย
+Then it would ring even more.	แบบนั้นมันจะยิ่งดังกว่าเดิม
+Then kappa would be high.	ถ้าเป็นแบบนั้นแคปปาจะสูง
+Then nobody would ever find it.	แบบนั้นจะไม่มีใครหามันเจอเลย
+Then play again and take the next small step. This method is called PPO, and it has trained many chat models.	จากนั้นเล่นใหม่แล้วก้าวเล็กๆ ก้าวถัดไป วิธีนี้เรียกว่า PPO และใช้ฝึกโมเดลแชตมาแล้วมากมาย
+Then storing them would be useless.	ถ้าเป็นแบบนั้น เก็บไว้ก็ไม่มีประโยชน์
+Then take 16 four times, one after the other. Keep adding up the gradients, and do not move the weights yet.	ดังนั้นให้ทำทีละ 16 สี่ครั้งต่อกัน บวกเกรเดียนต์สะสมไปเรื่อยๆ และยังไม่ขยับน้ำหนัก
+Then test it. A loop goes through animals whose answer you know, and counts the right guesses.	แล้วทดสอบมัน ลูปจะไล่ดูสัตว์ที่คุณรู้คำตอบอยู่แล้ว และนับจำนวนที่ทายถูก
+Then the cable is needed in every layer.	แบบนั้นต้องใช้สายในทุกเลเยอร์
+Then the checksums would be equal.	ถ้าเป็นแบบนั้น เช็กซัมจะเท่ากัน
+Then the model knows days that come later.	แบบนั้นโมเดลจะรู้วันที่มาทีหลัง
+Then the pieces cannot overlap	แบบนั้นชิ้นต่างๆ จะซ้อนทับกันไม่ได้
+Then they talk. They take the mean of their gradients, and all make the same step. So the four copies stay equal.	แล้วพวกมันก็สื่อสารกัน หาค่าเฉลี่ยของเกรเดียนต์ แล้วทุกเครื่องก้าวก้าวเดียวกัน สำเนาทั้งสี่จึงเหมือนกันอยู่เสมอ
+Then you know even less.	แบบนั้นคุณยิ่งรู้น้อยลง
+There are two ways to spend 16 bits. One keeps more digits. The other, called bf16, keeps the range, so huge and tiny numbers still fit.	ใช้ 16 บิตได้สองแบบ แบบหนึ่งเก็บจำนวนหลักได้มากกว่า อีกแบบเรียกว่า bf16 รักษาช่วงไว้ ตัวเลขที่ใหญ่มากและเล็กมากจึงยังใส่ได้
+There is a closing bracket without its opening one, or of another kind.	มีวงเล็บปิดที่ไม่มีวงเล็บเปิดคู่กัน หรือเป็นคนละชนิด
+There is no position {}. Python stops.	ไม่มีตำแหน่ง {} Python หยุด
+There is no worse try to compare with.	ไม่มีการลองที่แย่กว่าให้เปรียบเทียบ
+There were too few texts	ข้อความน้อยเกินไป
+These are the rows that were thrown away.	นั่นคือจำนวนแถวที่ถูกทิ้งไป
+These two know each other already	สองคนนี้รู้จักกันอยู่แล้ว
+They agree	เห็นตรงกัน
+They agree on 16 of 20. That sounds good. But both say yes most of the time, so they would often agree by pure chance.	พวกเขาเห็นตรงกัน 16 จาก 20 ฟังดูดี แต่ทั้งคู่ตอบว่าใช่เป็นส่วนใหญ่ จึงมักตรงกันได้ด้วยความบังเอิญล้วนๆ
+They are equally good	ดีเท่ากัน
+They are known, so they are fine.	รู้ค่าอยู่แล้ว จึงใช้ได้
+They are small, but that is not the reason.	มันเล็กจริง แต่นั่นไม่ใช่เหตุผล
+They are smaller than a picture	เพราะเล็กกว่ารูปภาพ
+They can, and very fast.	มันทำได้ และเร็วมาก
+They change with every visitor	เพราะเปลี่ยนไปตามผู้เข้าชมทุกคน
+They copied from each other	พวกเขาลอกกัน
+They cost the same.	ใช้เท่ากัน
+They do not depend on who is asking	เพราะไม่ขึ้นอยู่กับว่าใครถาม
+They have similar names	ชื่อของมันคล้ายกัน
+They often meet on the same walks	มันเจอกันบ่อยในการเดินเดียวกัน
+They were drawn side by side	มันถูกวาดไว้ข้างกัน
+Things	สินค้า
+This idea alone: {}	ไอเดียนี้อย่างเดียว: {}
+This is a recorded run of a coding agent. Press Replay. Find the loop you wrote: the model asks, a tool answers, the model goes on.	นี่คือการทำงานของเอเจนต์เขียนโค้ดที่บันทึกไว้ กด “เล่นซ้ำ” แล้วหาลูปที่คุณเขียน: โมเดลขอ เครื่องมือตอบ โมเดลทำต่อ
+This is how a program counts words. A word it has seen goes up by one. A new word starts at 1.	โปรแกรมนับคำแบบนี้ คำที่เคยเห็นแล้วเพิ่มขึ้นหนึ่ง คำใหม่เริ่มที่ 1
+This is how every language model begins: which words are there, and how often?	โมเดลภาษาทุกตัวเริ่มต้นแบบนี้ มีคำอะไรบ้าง และบ่อยแค่ไหน
+This kind of value cannot be changed. Build a new one instead.	ค่าชนิดนี้แก้ไขไม่ได้ ให้สร้างค่าใหม่แทน
+This kind of value has no such command. Check the spelling, and which kind of value it is.	ค่าชนิดนี้ไม่มีคำสั่งนั้น ตรวจตัวสะกด และดูว่าค่าเป็นชนิดใด
+This line begins further in than the one above, for no reason. Take the spaces at its start away.	บรรทัดนี้เยื้องเข้าไปมากกว่าบรรทัดบนโดยไม่มีเหตุผล ลบช่องว่างหน้าบรรทัดออก
+This model needs 140 GB, and one card has 24 GB. No single card can hold it, so it must be cut.	โมเดลนี้ต้องใช้ 140 GB แต่การ์ดหนึ่งใบมี 24 GB ไม่มีการ์ดใบไหนใส่มันได้ จึงต้องตัดแบ่ง
+This program has three mistakes. Run it, read the error, repair one, and run it again.	โปรแกรมนี้มีข้อผิดพลาดสามจุด รันมัน อ่านข้อผิดพลาด แก้หนึ่งจุด แล้วรันอีกครั้ง
+This text is not a number, so it cannot become one.	ข้อความนี้ไม่ใช่ตัวเลข จึงแปลงเป็นตัวเลขไม่ได้
+Three loops: over the rows of a, the columns of b, and the numbers in between.	สามลูป: ไล่แถวของ a ไล่คอลัมน์ของ b และไล่ตัวเลขที่อยู่ระหว่างนั้น
+Thursday	วันพฤหัสบดี
+Tiny steps would be rounded away	เพราะก้าวเล็กจิ๋วจะถูกปัดเศษหายไป
+To delete photos for good	ลบรูปถ่ายอย่างถาวร
+To filter, go through the rows with for, and keep those where the answer to if is yes.	ถ้าจะกรอง ให้ไล่ดูแถวด้วย for แล้วเก็บแถวที่คำตอบของ if คือใช่
+To get one list, for any size and any order	เพื่อให้ได้รายการเดียว ไม่ว่าขนาดหรือลำดับจะเป็นอย่างไร
+To hide which atoms are in it	เพื่อซ่อนว่ามีอะตอมอะไรอยู่ข้างใน
+To it, all long numbers look much the same.	สำหรับมัน ตัวเลขยาวๆ ดูคล้ายกันหมด
+To make a new album	สร้างอัลบั้มใหม่
+To make the molecule heavier	เพื่อให้โมเลกุลหนักขึ้น
+To play faster	เพื่อให้เล่นเร็วขึ้น
+To search a long document, you first cut it into pieces. Then each piece can be found by itself.	ถ้าจะค้นในเอกสารยาว คุณต้องตัดมันเป็นชิ้นๆ ก่อน แล้วแต่ละชิ้นจึงถูกค้นเจอแยกกันได้
+To see the photos	ดูรูปถ่าย
+Together: {}. Which idea was it?	รวมกัน: {} เป็นเพราะไอเดียไหน
+Tomorrow is like today: that costs nothing. A model is worth its work only if it misses by less. Write the program that measures it.	พรุ่งนี้เหมือนวันนี้ กฎนี้ไม่เสียอะไรเลย โมเดลจะคุ้มค่าก็ต่อเมื่อมันพลาดน้อยกว่า เขียนโปรแกรมที่วัดสิ่งนี้
+Tomorrow's number of guests	จำนวนลูกค้าของวันพรุ่งนี้
+Too big for one	ใหญ่เกินกว่าการ์ดเดียว
+Train on the table	ฝึกด้วยตาราง
+Train the same model twice on the same data, and the scores differ. Chance picks the first weights and the order of the examples.	ฝึกโมเดลเดียวกันสองครั้งด้วยข้อมูลเดียวกัน คะแนนก็ยังต่างกัน ความบังเอิญเป็นตัวเลือกน้ำหนักเริ่มต้นและลำดับของตัวอย่าง
+Training loss falls, validation loss rises: stop earlier, add data or keep it simpler.	ค่าสูญเสียของการฝึกลดลง แต่ของการตรวจสอบเพิ่มขึ้น: หยุดให้เร็วขึ้น เพิ่มข้อมูล หรือทำโมเดลให้เรียบง่ายขึ้น
+Trend, season, rest	แนวโน้ม ฤดูกาล ส่วนที่เหลือ
+Tries	การลอง
+Tries × the share for exploring.	จำนวนครั้งที่ลอง × สัดส่วนที่ใช้สำรวจ
+Truth − guess so far. The next tree learns this.	ค่าจริง − ค่าที่เดาจนถึงตอนนี้ ต้นไม้ต้นถัดไปเรียนรู้สิ่งนี้
+Try every number from 2 to n − 1. As soon as one goes in, return False.	ลองทุกตัวเลขตั้งแต่ 2 ถึง n − 1 ทันทีที่มีตัวหนึ่งหารลงตัว ให้ return False
+Try other limits and count again. When the computer looks for the best limit itself, that is machine learning.	ลองขีดจำกัดอื่นแล้วนับใหม่ เมื่อคอมพิวเตอร์หาขีดจำกัดที่ดีที่สุดเอง นั่นคือการเรียนรู้ของเครื่อง
+Tuesday	วันอังคาร
+Two atoms are {} bonds apart. After how many rounds has one heard of the other?	สองอะตอมอยู่ห่างกัน {} พันธะ หลังกี่รอบอะตอมหนึ่งจึงได้ข่าวของอีกอะตอม
+Two empty lists. abs(p − a) <= abs(p − b) decides. Then sum ÷ len for each.	สองลิสต์ว่าง ใช้ abs(p − a) <= abs(p − b) เป็นตัวตัดสิน แล้วหา sum ÷ len ของแต่ละลิสต์
+Two equal choices are 1 bit, four are 2, eight are 3.	สองตัวเลือกที่โอกาสเท่ากันคือ 1 บิต สี่ตัวเลือกคือ 2 แปดตัวเลือกคือ 3
+Two files have the same name, but different checksums. What do you know?	สองไฟล์มีชื่อเดียวกันแต่เช็กซัมต่างกัน คุณรู้อะไร
+Two numbers: they are added. {}	ตัวเลขสองตัว: นำมาบวกกัน {}
+Two people agree on 90 of 100 texts, but kappa is close to 0. How can that be?	สองคนเห็นตรงกันใน 90 จาก 100 ข้อความ แต่แคปปาใกล้ 0 เป็นไปได้อย่างไร
+Two people each say yes to {}% of the texts, without reading them. How often do they agree, from 0 to 1?	สองคนตอบว่าใช่กับ {}% ของข้อความโดยไม่ได้อ่าน พวกเขาเห็นตรงกันบ่อยแค่ไหน จาก 0 ถึง 1
+Two people have {} friends in common. The first has {} more, the second {} more. How well do they fit, from 0 to 1?	สองคนมีเพื่อนร่วมกัน {} คน คนแรกมีเพิ่มอีก {} คน คนที่สองมีเพิ่มอีก {} คน เข้ากันแค่ไหน จาก 0 ถึง 1
+Two people, one answer	สองคน หนึ่งคำตอบ
+Two print lines. The word needs quotes, the number does not.	ใช้ print สองบรรทัด คำต้องมีเครื่องหมายคำพูด ตัวเลขไม่ต้อง
+Two texts fit together. Only a text and a number do not.	ข้อความสองข้อความเข้ากันได้ มีแต่ข้อความกับตัวเลขที่เข้ากันไม่ได้
+Two texts: they are joined. {}	ข้อความสองข้อความ: นำมาต่อกัน {}
+Two values have the positions 0 and 1	สองค่ามีตำแหน่ง 0 และ 1
+Two values stand side by side with nothing between them. Often a comma or a plus is missing.	มีสองค่าอยู่ติดกันโดยไม่มีอะไรคั่น ส่วนใหญ่ขาดเครื่องหมายจุลภาคหรือเครื่องหมายบวก
+Two ways of searching	สองวิธีในการค้นหา
+Type a sentence and press Go. You see every layer work until the next word is chosen.	พิมพ์ประโยคแล้วกด “ไป” คุณจะเห็นทุกเลเยอร์ทำงานจนกว่าคำถัดไปจะถูกเลือก
+Under Logical layers you see the parts in their order: first words become numbers, then layer after layer passes its result on, and at the end the next word is chosen. Click a layer to see where it lies in the file.	ใต้ “เลเยอร์เชิงตรรกะ” คุณจะเห็นส่วนต่างๆ ตามลำดับ ก่อนอื่นคำกลายเป็นตัวเลข แล้วแต่ละเลเยอร์ส่งผลต่อกันไป และตอนจบคำถัดไปถูกเลือก คลิกเลเยอร์เพื่อดูว่ามันอยู่ตรงไหนในไฟล์
+Until it is enough	จนกว่าจะพอ
+Use more seeds, and change how much the runs differ.	ลองใช้ซีดมากขึ้น และเปลี่ยนว่าแต่ละรันต่างกันแค่ไหน
+Use more steps	เพิ่มจำนวนขั้น
+Value {}	ค่า {}
+Value − expected, then divide by the usual spread.	ค่า − ค่าที่คาดไว้ แล้วหารด้วยการกระจายตามปกติ
+Votes for yes ÷ all votes.	คะแนนโหวตว่าใช่ ÷ คะแนนโหวตทั้งหมด
+Wait for the first token + tokens ÷ speed.	เวลารอโทเค็นแรก + จำนวนโทเค็น ÷ ความเร็ว
+Walks from each dot	จำนวนครั้งที่เดินจากแต่ละจุด
+Watch a real one	ดูของจริง
+Waves in a second × seconds.	จำนวนคลื่นต่อวินาที × จำนวนวินาที
+Wednesday	วันพุธ
+Weight of the crowd	น้ำหนักของคนหมู่มาก
+What brings two dots close together on the map?	อะไรทำให้สองจุดอยู่ใกล้กันบนแผนที่
+What does "red green blue".split() give?	"red green blue".split() ให้อะไร
+What does print("2 + 3") show?	print("2 + 3") แสดงอะไร
+What does print("5" + "5") show?	print("5" + "5") แสดงอะไร
+What does the cake cost?	เค้กราคาเท่าไร
+What does this player learn?	ผู้เล่นคนนี้เรียนรู้อะไร
+What does this show: {}	สิ่งนี้แสดงอะไร: {}
+What input() reads: one answer per line	สิ่งที่ input() อ่าน: บรรทัดละหนึ่งคำตอบ
+What is not in its text, it cannot see.	สิ่งที่ไม่อยู่ในข้อความของมัน มันมองไม่เห็น
+What is the last number that range(10) gives?	ตัวเลขสุดท้ายที่ range(10) ให้คือเท่าไร
+What is the third value?	ค่าที่สามคืออะไร
+What is wrong?	ผิดตรงไหน
+What makes a picture slow to paint?	อะไรทำให้การวาดภาพช้า
+What the agent remembers	เอเจนต์จำอะไรได้บ้าง
+What the model wrote	สิ่งที่โมเดลเขียน
+What the names hold at the end	ค่าที่แต่ละชื่อเก็บไว้ตอนจบ
+When Python cannot go on, it stops and shows an error. This happens to everyone, every day, and nothing is broken.	เมื่อ Python ไปต่อไม่ได้ มันจะหยุดและแสดงข้อผิดพลาด เรื่องนี้เกิดกับทุกคนทุกวัน และไม่มีอะไรพัง
+When an answer from your documents is wrong, there are two possible faults. Perhaps the right page was never found.	เมื่อคำตอบจากเอกสารของคุณผิด มีสาเหตุที่เป็นไปได้สองอย่าง บางทีอาจไม่เคยหาหน้าที่ถูกเจอ
+When does the full-size picture appear?	ภาพขนาดเต็มปรากฏเมื่อไร
+When it hears no new letter, it writes a blank. Two equal letters need a blank between them, or they become one.	เมื่อไม่ได้ยินตัวอักษรใหม่ มันจะเขียนเครื่องหมายว่าง ตัวอักษรเหมือนกันสองตัวต้องมีเครื่องหมายว่างคั่น ไม่อย่างนั้นจะรวมเป็นตัวเดียว
+When x is 10	เมื่อ x เป็น 10
+When you come in, only your own place is new. The nearest things are picked, and the big network sorts just those few.	เมื่อคุณเข้ามา มีแค่ที่อยู่ของคุณที่เป็นของใหม่ สินค้าที่ใกล้ที่สุดถูกเลือกออกมา แล้วเครือข่ายใหญ่ก็จัดลำดับเฉพาะไม่กี่ชิ้นนั้น
+Where do a film's two numbers come from?	ตัวเลขสองตัวของภาพยนตร์มาจากไหน
+Where does the seed belong?	ซีดควรอยู่ตรงไหน
+Whether Python is installed	ติดตั้ง Python แล้วหรือยัง
+Which data was it?	ข้อมูลชุดไหน
+Which day is it {} days after Monday?	อีก {} วันหลังวันจันทร์เป็นวันอะไร
+Which error does this give: {}	สิ่งนี้ให้ข้อผิดพลาดแบบไหน: {}
+Which number is the biggest?	ตัวเลขไหนมากที่สุด
+Which page answers?	หน้าไหนมีคำตอบ
+Which question is a dictionary made for?	ดิกชันนารีเหมาะกับคำถามไหน
+Which screws does X-204 need?	X-204 ใช้สกรูแบบไหน
+Which two people will meet next? To test a method, hide some lines that you know. A good method finds them again.	สองคนไหนจะรู้จักกันเป็นคู่ต่อไป ถ้าจะทดสอบวิธีหนึ่ง ให้ซ่อนเส้นที่คุณรู้อยู่แล้วบางเส้น วิธีที่ดีจะหามันเจออีกครั้ง
+Who runs the tool?	ใครเป็นผู้รันเครื่องมือ
+Who will meet next?	ใครจะรู้จักกันเป็นคู่ต่อไป
+Whose voice?	เสียงของใคร
+Why add up the atoms at the end?	ทำไมต้องบวกรวมอะตอมในตอนจบ
+Why are the weights also kept in 32 bits?	ทำไมจึงเก็บน้ำหนักแบบ 32 บิตไว้ด้วย
+Why can the places of the things be stored?	ทำไมจึงเก็บที่อยู่ของสินค้าไว้ได้
+Why do the frames look at each other?	ทำไมเฟรมต่างๆ จึงมองกันและกัน
+Why does a straight road need few steps?	ทำไมถนนตรงจึงใช้ก้าวน้อย
+Why not simply make every piece very big?	ทำไมไม่ทำทุกชิ้นให้ใหญ่มากๆ ไปเลย
+Why stop at a small change?	ทำไมต้องหยุดที่การเปลี่ยนแปลงเล็กๆ
+Why take the mean of exactly seven days?	ทำไมต้องเฉลี่ยเจ็ดวันพอดี
+Width × height × 3, because each colour pixel holds red, green and blue.	กว้าง × สูง × 3 เพราะพิกเซลสีแต่ละจุดเก็บสีแดง เขียว และน้ำเงิน
+With a few big steps you leave the bend and miss the goal. Many small steps stay close, but every look takes time.	ถ้าใช้ก้าวใหญ่ไม่กี่ก้าว คุณจะหลุดโค้งและพลาดเป้า ก้าวเล็กหลายก้าวจะเกาะเส้นทาง แต่การมองแต่ละครั้งใช้เวลา
+With a finished model, go the other way: take one part out and measure again. If the score does not fall, you do not need that part.	สำหรับโมเดลที่เสร็จแล้ว ให้ทำกลับกัน เอาส่วนหนึ่งออกแล้ววัดใหม่ ถ้าคะแนนไม่ลดลง คุณก็ไม่ต้องใช้ส่วนนั้น
+With a list you write a loop. With an array you write a * 3 once, and every number is multiplied.	ถ้าเป็นลิสต์ คุณต้องเขียนลูป ถ้าเป็นอาร์เรย์ คุณเขียน a * 3 ครั้งเดียว แล้วทุกตัวเลขก็ถูกคูณ
+With all four, anybody can repeat it. If one is missing, you have to guess again.	มีครบทั้งสี่ ใครก็ทำซ้ำได้ ถ้าขาดไปหนึ่ง คุณต้องเดาอีก
+With such a place, a machine can also speak in that voice. So never copy a voice without asking its owner.	เมื่อมีที่อยู่แบบนี้ เครื่องก็พูดด้วยเสียงนั้นได้เช่นกัน ดังนั้นอย่าลอกเสียงของใครโดยไม่ขออนุญาตเจ้าของ
+Without a critic it would.	ถ้าไม่มีผู้วิจารณ์ก็จะเป็นแบบนั้น
+Without it, it cannot sort them.	ถ้าไม่มีสิทธิ์นี้ มันก็จัดไม่ได้
+Without quotes: {}. With quotes: {}	ไม่มีเครื่องหมายคำพูด: {} มีเครื่องหมายคำพูด: {}
+Without reading the mails it cannot do its job	ถ้าอ่านอีเมลไม่ได้ มันก็ทำงานไม่ได้
+Words in a piece	จำนวนคำในหนึ่งชิ้น
+Words say well what is in a picture. They say badly where. The same words give a new layout each time.	คำพูดบอกได้ดีว่าในภาพมีอะไร แต่บอกได้ไม่ดีว่าอยู่ตรงไหน คำเดิมให้การจัดวางใหม่ทุกครั้ง
+Work like a professional	ทำงานอย่างมืออาชีพ
+Work out how many rows stay for training with int(). Then cut with rows[:k] and rows[k:].	คำนวณด้วย int() ว่าเหลือกี่แถวไว้ฝึก แล้วตัดด้วย rows[:k] และ rows[k:]
+Work out the right side	คำนวณด้านขวา
+Work out the right side, then store it in x. Go line by line.	คำนวณด้านขวา แล้วเก็บไว้ใน x ไปทีละบรรทัด
+Work shared by many	งานที่หลายเครื่องแบ่งกันทำ
+Work ÷ machines, plus the time for talking.	งาน ÷ จำนวนเครื่อง บวกเวลาที่ใช้สื่อสาร
+Write Python and run it here, with nothing to install	เขียนและรัน Python ได้ที่นี่ ไม่ต้องติดตั้งอะไร
+Write Python and run it here, with nothing to install.	เขียนและรัน Python ได้ที่นี่ ไม่ต้องติดตั้งอะไรเลย
+Write a function	เขียนฟังก์ชัน
+Write a function that judges a model	เขียนฟังก์ชันที่ตัดสินโมเดล
+Write a program	เขียนโปรแกรม
+Write accuracy(said, truth). It gives back the share of places where the two lists say the same.	เขียน accuracy(said, truth) ให้คืนค่าสัดส่วนของตำแหน่งที่สองลิสต์บอกตรงกัน
+Write attend(q, keys, values). Score every key with the dot product with q, turn the scores into shares with softmax, and give back the sum of values times shares.	เขียน attend(q, keys, values) ให้คะแนนทุกคีย์ด้วยผลคูณจุดกับ q เปลี่ยนคะแนนเป็นสัดส่วนด้วย softmax แล้วคืนค่าผลรวมของ values คูณสัดส่วน
+Write celsius(f). It gives back (f − 32) × 5 ÷ 9.	เขียน celsius(f) ให้คืนค่า (f − 32) × 5 ÷ 9
+Write cosine(a, b): the dot product of the two lists, divided by the length of a times the length of b. The length is the root of the sum of the squares.	เขียน cosine(a, b): ผลคูณจุดของสองลิสต์ หารด้วยความยาวของ a คูณความยาวของ b ความยาวคือรากที่สองของผลรวมของกำลังสอง
+Write dot(a, b). It multiplies the numbers at the same place and adds everything up. Every layer of a network does this.	เขียน dot(a, b) มันคูณตัวเลขที่อยู่ตำแหน่งเดียวกันแล้วบวกทั้งหมด ทุกเลเยอร์ของเครือข่ายทำแบบนี้
+Write down every run	จดทุกการรันไว้
+Write guess(x, rows). Each row is a pair of a number and a name. Give back the name whose number is closest to x.	เขียน guess(x, rows) แต่ละแถวเป็นคู่ของตัวเลขกับชื่อ ให้คืนชื่อที่ตัวเลขของมันใกล้ x ที่สุด
+Write in word: "above" when x is bigger than 0, "below" when it is smaller, and "zero" otherwise.	เขียนลงใน word: "above" เมื่อ x มากกว่า 0, "below" เมื่อน้อยกว่า และ "zero" ในกรณีอื่น
+Write is_prime(n). It gives back True when only 1 and n itself go into n. 1 is not a prime number.	เขียน is_prime(n) ให้คืนค่า True เมื่อมีเพียง 1 และ n เองที่หาร n ลงตัว 1 ไม่ใช่จำนวนเฉพาะ
+Write learn(text). It gives back a dict: for every word, the word that follows it most often. If two follow equally often, take the one that came first.	เขียน learn(text) ให้คืนค่าดิกชันนารี: สำหรับทุกคำ คือคำที่ตามหลังมันบ่อยที่สุด ถ้ามีสองคำที่ตามบ่อยเท่ากัน ให้เลือกคำที่มาก่อน
+Write matmul(a, b). The number in row i and column j is row i of a times column j of b, added up.	เขียน matmul(a, b) ตัวเลขในแถว i คอลัมน์ j คือแถว i ของ a คูณกับคอลัมน์ j ของ b แล้วบวกรวมกัน
+Write median(v). It puts the numbers in order and gives back the middle one. With an even count it gives the average of the two in the middle.	เขียน median(v) มันเรียงตัวเลขตามลำดับแล้วคืนค่าตัวที่อยู่ตรงกลาง ถ้ามีจำนวนเป็นเลขคู่ ให้คืนค่าเฉลี่ยของสองตัวตรงกลาง
+Write merge(pieces). Find the two neighbours that stand side by side most often, and join them everywhere. Give back the new list. If two pairs are equally frequent, take the one that came first.	เขียน merge(pieces) หาสองชิ้นที่อยู่ติดกันบ่อยที่สุด แล้วรวมมันทุกที่ที่เจอ ให้คืนลิสต์ใหม่ ถ้ามีสองคู่ที่บ่อยเท่ากัน ให้เลือกคู่ที่มาก่อน
+Write miss(guesses, truth): the average distance between the two lists. Then store in simple the miss of the rule tomorrow is like today, for the list sales.	เขียน miss(guesses, truth): ระยะห่างเฉลี่ยระหว่างสองลิสต์ แล้วเก็บค่าพลาดของกฎ “พรุ่งนี้เหมือนวันนี้” สำหรับลิสต์ sales ไว้ใน simple
+Write neuron(x, w, b): multiply the inputs by the weights, add everything up, add b, and give back 0 if the result is below 0.	เขียน neuron(x, w, b): คูณอินพุตด้วยน้ำหนัก บวกทั้งหมด บวก b แล้วคืนค่า 0 ถ้าผลลัพธ์น้อยกว่า 0
+Write run(plan). Each step of the plan is a pair: the name of a tool and its list of inputs. Where an input is the text last, put in the result of the step before. Give back the final result.	เขียน run(plan) แต่ละขั้นของแผนเป็นคู่: ชื่อเครื่องมือและลิสต์อินพุตของมัน ถ้าอินพุตเป็นข้อความ last ให้ใส่ผลลัพธ์ของขั้นก่อนหน้าแทน คืนค่าผลลัพธ์สุดท้าย
+Write scale(v). It gives back a new list where the smallest value has become 0, the largest 1, and the rest lies in between.	เขียน scale(v) ให้คืนค่าลิสต์ใหม่ที่ค่าน้อยที่สุดกลายเป็น 0 ค่ามากที่สุดกลายเป็น 1 และค่าที่เหลืออยู่ระหว่างนั้น
+Write score(question, page). It gives back how many different words of the question are also in the page. Capital letters do not count.	เขียน score(question, page) ให้คืนค่าว่ามีคำที่ต่างกันในคำถามกี่คำที่อยู่ในหน้าด้วย ไม่สนใจตัวพิมพ์ใหญ่เล็ก
+Write scores(said, truth) for lists of 0 and 1. It gives back two numbers: of all the ones it said, how many were right, and of all the true ones, how many it found.	เขียน scores(said, truth) สำหรับลิสต์ของ 0 และ 1 ให้คืนค่าตัวเลขสองตัว: จาก 1 ทั้งหมดที่มันบอก ถูกกี่ส่วน และจาก 1 จริงทั้งหมด มันหาเจอกี่ส่วน
+Write search(question, pages). It gives back the position of the page that fits best: add up the weights of the question's words that are on the page. If two are equal, take the first.	เขียน search(question, pages) ให้คืนตำแหน่งของหน้าที่เข้ากันที่สุด: รวมน้ำหนักของคำในคำถามที่อยู่ในหน้านั้น ถ้าสองหน้าเท่ากัน ให้เลือกหน้าแรก
+Write softmax(v). Take math.exp of every score and divide each by their sum. The results add up to 1.	เขียน softmax(v) หา math.exp ของทุกคะแนน แล้วหารแต่ละตัวด้วยผลรวม ผลลัพธ์รวมกันได้ 1
+Write split(rows, share). It gives back two lists: the first rows for training, and the last ones for the test. share is the part for the test, for example 0.25.	เขียน split(rows, share) ให้คืนค่าสองลิสต์: แถวแรกๆ สำหรับฝึก และแถวท้ายๆ สำหรับทดสอบ share คือสัดส่วนสำหรับทดสอบ เช่น 0.25
+Write step(points, a, b). Every point joins the closer one of the two centres a and b. Give back the two new centres: the average of each group. A tie goes to a.	เขียน step(points, a, b) ทุกจุดเข้ากลุ่มกับจุดศูนย์กลางที่ใกล้กว่า ระหว่าง a กับ b ให้คืนค่าจุดศูนย์กลางใหม่ทั้งสอง คือค่าเฉลี่ยของแต่ละกลุ่ม ถ้าห่างเท่ากันให้เป็นของ a
+Write the import line at the top of the program.	เขียนบรรทัด import ไว้บนสุดของโปรแกรม
+Write the key in square brackets and you get its value. The word in asks whether a key is there.	เขียนคีย์ในวงเล็บเหลี่ยม แล้วคุณจะได้ค่าของมัน คำว่า in ถามว่ามีคีย์นั้นหรือไม่
+Write the loop behind every AI agent yourself, then watch a real one at work.	เขียนลูปที่อยู่เบื้องหลังเอเจนต์ AI ทุกตัวด้วยตัวเอง แล้วดูเอเจนต์จริงทำงาน
+Write the name with a value in brackets, and the work is done with this value. return gives the result back.	เขียนชื่อพร้อมค่าในวงเล็บ แล้วงานก็จะทำกับค่านั้น return คืนผลลัพธ์กลับมา
+Write two lines, press Run to see what they print, then press Check.	เขียนสองบรรทัด กด “รัน” เพื่อดูว่าพิมพ์อะไรออกมา แล้วกด “ตรวจสอบ”
+Write weight(word, pages). It gives back math.log(number of pages ÷ number of pages with the word). A word that is on every page gets 0. A word on no page gets 0 too.	เขียน weight(word, pages) ให้คืนค่า math.log(จำนวนหน้า ÷ จำนวนหน้าที่มีคำนั้น) คำที่อยู่ในทุกหน้าได้ 0 คำที่ไม่อยู่ในหน้าไหนเลยก็ได้ 0 เช่นกัน
+Write your first programs	เขียนโปรแกรมแรกๆ ของคุณ
+Write your program here	เขียนโปรแกรมของคุณที่นี่
+Write: Answer only from this text. Paste the page you found, then ask. Ask also something that is not on the page: does it admit that?	เขียนว่า: ตอบจากข้อความนี้เท่านั้น วางหน้าที่คุณหาเจอ แล้วถาม ลองถามสิ่งที่ไม่มีในหน้านั้นด้วย มันยอมรับหรือไม่ว่าไม่มี
+X-204 makes a noise	X-204 มีเสียงดัง
+X-204: the parts	X-204: ชิ้นส่วน
+X-205: the parts	X-205: ชิ้นส่วน
+Yes, 25 is enough	รัน 25 ก็พอแล้ว
+Yes, if it gets more time	ได้ ถ้าให้เวลามันมากขึ้น
+Yes, it beats the simple guess	ใช่ มันชนะการเดาแบบง่าย
+Yes, it is on the screen	ได้ มันอยู่บนหน้าจอ
+Yes, it judges better	ได้ เพราะมันตัดสินได้ดีกว่า
+Yes, their places are close	เจอ ที่อยู่ของมันใกล้กัน
+Yes. 3 of 4 is much more than 3 of 30.	ใช่ 3 จาก 4 มากกว่า 3 จาก 30 มาก
+Yes. 4 × 8 is 32.	ใช่ 4 × 8 เท่ากับ 32
+Yes. 5 + 2 is worked out first, then stored in x.	ใช่ คำนวณ 5 + 2 ก่อน แล้วเก็บไว้ใน x
+Yes. A big piece is about many things, so it fits no question well.	ใช่ ชิ้นใหญ่พูดถึงหลายเรื่อง จึงไม่ตรงกับคำถามไหนเลย
+Yes. A faster cable helps more than another machine.	ใช่ สายที่เร็วขึ้นช่วยได้มากกว่าการเพิ่มอีกหนึ่งเครื่อง
+Yes. A sum does not care who comes first.	ใช่ ผลบวกไม่สนใจว่าใครมาก่อน
+Yes. A thousand tiny steps could add up to nothing.	ใช่ ก้าวเล็กจิ๋วหนึ่งพันก้าวอาจรวมกันแล้วไม่ได้อะไรเลย
+Yes. All that happens in one slice melts into one column.	ใช่ ทุกอย่างที่เกิดในช่วงเดียวกันหลอมรวมเป็นคอลัมน์เดียว
+Yes. All the steps before happen in the small code.	ใช่ ขั้นทั้งหมดก่อนหน้านั้นเกิดขึ้นในโค้ดเล็กๆ
+Yes. Both are texts, so they are joined.	ใช่ ทั้งสองเป็นข้อความ จึงถูกต่อกัน
+Yes. Compute them once, use them for everybody.	ใช่ คำนวณครั้งเดียว ใช้ได้กับทุกคน
+Yes. Equal length and equal height sound lifeless.	ใช่ ความยาวเท่ากันและความสูงเท่ากันฟังแล้วไร้ชีวิตชีวา
+Yes. Even one letter is enough.	ใช่ แค่ตัวอักษรเดียวก็พอ
+Yes. Far away now counts as the same person.	ใช่ ตอนนี้อยู่ไกลก็นับเป็นคนเดียวกัน
+Yes. Good samplers need fewer of them.	ใช่ ตัวสุ่มตัวอย่างที่ดีใช้จำนวนครั้งน้อยกว่า
+Yes. High and low days cancel out.	ใช่ วันที่ขายดีกับวันที่ขายไม่ดีหักล้างกัน
+Yes. It cuts at the spaces.	ใช่ มันตัดตรงช่องว่าง
+Yes. It is seen at once.	ใช่ มองเห็นได้ทันที
+Yes. It is shown to people who like similar films.	ใช่ มันถูกแสดงให้คนที่ชอบภาพยนตร์คล้ายกัน
+Yes. It starts at 0 and stops before 10. That makes ten numbers.	ใช่ มันเริ่มที่ 0 และหยุดก่อนถึง 10 รวมเป็นตัวเลขสิบตัว
+Yes. Less noise leaves more of your picture.	ใช่ สัญญาณรบกวนน้อยลง ภาพของคุณก็เหลืออยู่มากขึ้น
+Yes. Lines say where, much better than words.	ใช่ เส้นบอกตำแหน่งได้ดีกว่าคำพูดมาก
+Yes. Meeting often means belonging together.	ใช่ เจอกันบ่อยมักแปลว่าอยู่กลุ่มเดียวกัน
+Yes. More and different cases tell you more.	ใช่ กรณีที่มากขึ้นและต่างกันบอกคุณได้มากกว่า
+Yes. New tries will show if it was right.	ใช่ การลองครั้งใหม่จะบอกว่ามันถูกหรือไม่
+Yes. No try was better than the others.	ใช่ ไม่มีการลองครั้งไหนดีกว่าครั้งอื่น
+Yes. One short line, 1,000 additions.	ใช่ บรรทัดสั้นๆ บรรทัดเดียว บวก 1,000 ครั้ง
+Yes. Only return hands a value back to the program.	ใช่ มีแต่ return ที่ส่งค่ากลับให้โปรแกรม
+Yes. Only the kept rows are in the sum.	ใช่ ในผลรวมมีเฉพาะแถวที่เก็บไว้
+Yes. Only the numbers between two floors must travel.	ใช่ มีแค่ตัวเลขระหว่างสองชั้นที่ต้องเดินทาง
+Yes. Position 0 is 5, position 1 is 8.	ใช่ ตำแหน่ง 0 คือ 5 ตำแหน่ง 1 คือ 8
+Yes. Slips are put right before they are carried along.	ใช่ ความพลาดถูกแก้ก่อนจะถูกพาไปต่อ
+Yes. So one look is good for a long step.	ใช่ การมองครั้งเดียวจึงใช้ได้กับก้าวที่ยาว
+Yes. That is how it will be used.	ใช่ เพราะจะถูกใช้งานแบบนั้น
+Yes. That is what the notes are for.	ใช่ บันทึกมีไว้เพื่อสิ่งนี้
+Yes. That is why it can check the form first.	ใช่ มันจึงตรวจแบบฟอร์มก่อนได้
+Yes. The first two o join, the o after the blank is a new one.	ใช่ o สองตัวแรกรวมกัน ส่วน o หลังเครื่องหมายว่างเป็นตัวใหม่
+Yes. The name is the key, the price is its value.	ใช่ ชื่อคือคีย์ ราคาคือค่าของมัน
+Yes. The number must match sign by sign.	ใช่ ตัวเลขต้องตรงกันทีละตัว
+Yes. The page is there, the answer does not follow it.	ใช่ หน้ามีอยู่แล้ว แต่คำตอบไม่ทำตาม
+Yes. The red car stays red, and moves smoothly.	ใช่ รถสีแดงยังคงเป็นสีแดง และเคลื่อนที่อย่างลื่นไหล
+Yes. The variable is probably called price.	ใช่ ตัวแปรน่าจะชื่อ price
+Yes. Then agreeing is easy, even without reading.	ใช่ แบบนั้นเห็นตรงกันได้ง่าย แม้ไม่ได้อ่าน
+Yes. Then check that real faults are still found.	ใช่ แล้วตรวจดูว่ายังพบความผิดปกติจริงอยู่
+Yes. Then you see if the lead is bigger than the spread.	ใช่ แล้วคุณจะเห็นว่าส่วนที่นำอยู่มากกว่าการกระจายหรือไม่
+Yes. Then you see which one did it.	ใช่ แล้วคุณจะเห็นว่าอันไหนเป็นสาเหตุ
+Yes. These chances are called the policy.	ใช่ โอกาสเหล่านี้เรียกว่านโยบาย
+Yes. They are moved until the known stars fit.	ใช่ มันถูกขยับจนตรงกับดาวที่รู้อยู่
+Yes. What stands in quotes is shown as it is.	ใช่ สิ่งที่อยู่ในเครื่องหมายคำพูดจะแสดงตามที่เขียน
+Yes. Without it the run cannot be repeated exactly.	ใช่ ถ้าไม่มีมันก็ทำรันซ้ำให้เหมือนเดิมไม่ได้
+Yes. You get exactly what you pay for.	ใช่ คุณได้สิ่งที่คุณให้รางวัลพอดี
+Yes: 2 mistakes for 10 words.	ใช่: ผิด 2 จาก 10 คำ
+Yes: 5 − 8 = −3.	ใช่: 5 − 8 = −3
+Yesterday as a column	เมื่อวานเป็นคอลัมน์
+You ask about a "car". The page only says "vehicle". Will search by meaning find it?	คุณถามเรื่อง “รถ” แต่ในหน้านั้นเขียนแค่ “ยานพาหนะ” การค้นด้วยความหมายจะเจอหรือไม่
+You can repeat it, and check the result	คุณทำซ้ำได้ และตรวจผลได้
+You can repeat it, but not check if it is the same	คุณทำซ้ำได้ แต่ตรวจไม่ได้ว่าเหมือนกันหรือไม่
+You cannot compare the two	สองอย่างนี้เทียบกันไม่ได้
+You changed the data and the model size. The score fell. What do you do?	คุณเปลี่ยนทั้งข้อมูลและขนาดโมเดล แล้วคะแนนลดลง คุณจะทำอย่างไร
+You double the machines, but training is hardly faster. Why?	คุณเพิ่มเครื่องเป็นสองเท่า แต่การฝึกแทบไม่เร็วขึ้น เพราะอะไร
+You get 6 points. Is that good? If you expected 3, it is great. If you expected 9, it is not.	คุณได้ 6 คะแนน ดีหรือไม่ ถ้าคุณคาดไว้ 3 ก็ยอดเยี่ยม ถ้าคาดไว้ 9 ก็ไม่ดี
+You get what you pay for	ให้รางวัลอะไร ก็ได้สิ่งนั้น
+You have {} days and make two columns: {} days back and {} days back. How many full rows are there?	คุณมีข้อมูล {} วันและสร้างสองคอลัมน์ คือ {} วันก่อน และ {} วันก่อน มีแถวที่ครบกี่แถว
+You like your picture, but want an evening sky. So do not start from pure noise. Start from your picture with some noise on it.	คุณชอบภาพของคุณ แต่อยากได้ท้องฟ้ายามเย็น ถ้าอย่างนั้นอย่าเริ่มจากสัญญาณรบกวนล้วนๆ ให้เริ่มจากภาพของคุณที่ใส่สัญญาณรบกวนลงไปบ้าง
+You look for the invoice with the number 88-1207. Which search helps most?	คุณกำลังหาใบแจ้งหนี้เลขที่ 88-1207 การค้นแบบไหนช่วยได้มากที่สุด
+You may be asked for a yes, but you do not run it yourself.	คุณอาจถูกขอให้อนุญาต แต่คุณไม่ได้รันมันเอง
+You reward a chat model for long answers. What will you get?	คุณให้รางวัลโมเดลแชตเมื่อตอบยาว คุณจะได้อะไร
+You see less well when something happens	เห็นได้ไม่ชัดว่าสิ่งต่างๆ เกิดขึ้นเมื่อไร
+You set the limit very wide. What happens?	คุณตั้งขีดจำกัดกว้างมาก จะเกิดอะไรขึ้น
+You stopped it.	คุณหยุดโปรแกรมแล้ว
+You try three ideas at once, and the score goes up by 5. Which idea was it? You cannot know.	คุณลองสามไอเดียพร้อมกัน แล้วคะแนนขึ้น 5 เป็นเพราะไอเดียไหน คุณรู้ไม่ได้
+You want batches of 64 examples, because they give calm steps. But only 16 fit into the memory.	คุณอยากได้แบตช์ละ 64 ตัวอย่าง เพราะให้ก้าวที่นิ่ง แต่หน่วยความจำใส่ได้แค่ 16
+You want batches of {}. Only {} examples fit in the memory. How many passes are added up before one step?	คุณอยากได้แบตช์ละ {} แต่หน่วยความจำใส่ได้แค่ {} ตัวอย่าง ต้องบวกสะสมกี่รอบก่อนก้าวหนึ่งก้าว
+You want the house exactly on the left. What helps most?	คุณอยากให้บ้านอยู่ทางซ้ายพอดี อะไรช่วยได้มากที่สุด
+You want to guess tomorrow. Which column is not allowed?	คุณอยากทายวันพรุ่งนี้ คอลัมน์ไหนห้ามใช้
+You wrote dot and softmax before. values are plain numbers here.	คุณเคยเขียน dot และ softmax มาแล้ว values ที่นี่เป็นตัวเลขธรรมดา
+Your first line	บรรทัดแรกของคุณ
+Your machines are joined by a slow cable. How do you cut the model?	เครื่องของคุณเชื่อมกันด้วยสายที่ช้า คุณจะตัดโมเดลอย่างไร
+Your new idea scores 1 point more, with one seed each. What now?	ไอเดียใหม่ของคุณได้คะแนนมากกว่า 1 คะแนน โดยใช้ซีดเดียวทั้งคู่ ทำอย่างไรต่อ
+Your own functions	ฟังก์ชันของคุณเอง
+Your program is right for all 8 animals of your test. What does that tell you?	โปรแกรมของคุณถูกกับสัตว์ทั้ง 8 ตัวในการทดสอบ สิ่งนี้บอกอะไร
+Your program reads the form, checks it and runs the tool. The model itself runs nothing.	โปรแกรมของคุณอ่านแบบฟอร์ม ตรวจ แล้วรันเครื่องมือ ตัวโมเดลเองไม่ได้รันอะไรเลย
+Your question gets a place on the same map. The pieces that lie nearest are found.	คำถามของคุณก็มีที่อยู่บนแผนที่เดียวกัน ชิ้นที่อยู่ใกล้ที่สุดจะถูกค้นพบ
+a and b are texts. Store their average as a number in mean.	a และ b เป็นข้อความ เก็บค่าเฉลี่ยของทั้งสองเป็นตัวเลขไว้ใน mean
+a and b hold two numbers. Make them trade places. It must work for any numbers.	a และ b เก็บตัวเลขสองตัว ทำให้มันสลับที่กัน ต้องใช้ได้กับตัวเลขใดก็ได้
+a form, nothing more	แค่แบบฟอร์ม ไม่มีอะไรมากกว่านั้น
+a goal	เข้าประตู
+a house, a tree and the sun	บ้าน ต้นไม้ และดวงอาทิตย์
+a is a NumPy array with 1,000 numbers. What does a + 1 do?	a เป็นอาร์เรย์ NumPy ที่มีตัวเลข 1,000 ตัว a + 1 ทำอะไร
+a line it cannot read	บรรทัดที่มันอ่านไม่ได้
+a little room is left to work in	เหลือที่ไว้เล็กน้อยสำหรับทำงาน
+a look after each step	ดูหลังทุกขั้น
+a miss	ยิงพลาด
+a name it does not know	ชื่อที่มันไม่รู้จัก
+a position that is not there	ตำแหน่งที่ไม่มีอยู่
+a summer day	วันฤดูร้อน
+a winter night	คืนฤดูหนาว
+abs(x − number) is the distance. Remember the smallest one so far and its name.	abs(x − number) คือระยะห่าง จำตัวที่น้อยที่สุดเท่าที่เจอมาและชื่อของมันไว้
+adding up	บวกสะสม
+after one lucky try	หลังการลองที่โชคดีครั้งเดียว
+after place 5: nothing	หลังอันดับ 5: ไม่ได้อะไร
+after the second look	หลังการมองครั้งที่สอง
+all 64 at once	ทั้ง 64 พร้อมกัน
+all fields are filled in	กรอกครบทุกช่อง
+all talk in every layer	ทุกใบสื่อสารกันในทุกเลเยอร์
+almost the same place	แทบจะที่เดียวกัน
+an autumn evening	ยามเย็นฤดูใบไม้ร่วง
+and so on, for ever	และเป็นแบบนี้ไปเรื่อยๆ ไม่มีวันจบ
+append() puts one more value at the end. len() tells how many values there are.	append() เพิ่มค่าอีกหนึ่งค่าต่อท้าย len() บอกว่ามีกี่ค่า
+best order	ลำดับที่ดีที่สุด
+beyond chance	เกินกว่าความบังเอิญ
+bigger model	โมเดลใหญ่ขึ้น
+bok	bok
+book	book
+boook	boook
+both yes	ทั้งคู่ว่าใช่
+bread	ขนมปัง
+brought	นำมา
+by chance: {}	โดยบังเอิญ: {}
+cake	เค้ก
+cards of {} GB: {}	การ์ดขนาด {} GB: {}
+chance of right and wrong tries together	โอกาสของการลองที่ถูกและผิดรวมกัน
+chance of the best move, seven runs each	โอกาสของการกระทำที่ดีที่สุด แบบละเจ็ดรอบ
+checked first, then run	ตรวจก่อน แล้วจึงรัน
+clean floor	พื้นสะอาด
+cleans, then rests	ทำความสะอาด แล้วพัก
+cold	เย็น
+critic	ผู้วิจารณ์
+cups sold, day by day	จำนวนถ้วยที่ขายได้ ทีละวัน
+data	ข้อมูล
+def gives a name to a piece of work. The lines below it say what to do. Nothing runs yet.	def ตั้งชื่อให้งานชิ้นหนึ่ง บรรทัดด้านล่างบอกว่าต้องทำอะไร ตอนนี้ยังไม่มีอะไรรัน
+def, the name, the brackets, a colon. return gives the answer back.	def ชื่อ วงเล็บ แล้วโคลอน return ส่งคำตอบกลับมา
+delete your files	ลบไฟล์ของคุณ
+digits	จำนวนหลัก
+dirt	ขยะ
+distance from what was expected	ระยะห่างจากที่คาดไว้
+do it	ลงมือทำ
+dropout	dropout
+each mark: ten times longer	แต่ละขีด: นานขึ้นสิบเท่า
+each slice becomes one column	แต่ละช่วงกลายเป็นหนึ่งคอลัมน์
+elif asks the next question when the first answer was no. else takes everything that is left. Only one way runs.	elif ถามคำถามถัดไปเมื่อคำตอบแรกคือไม่ใช่ else รับทุกกรณีที่เหลือ มีเพียงทางเดียวที่รัน
+error: a field is empty	ข้อผิดพลาด: มีช่องที่ว่างอยู่
+error: no such tool	ข้อผิดพลาด: ไม่มีเครื่องมือนี้
+even steps for the ear	ระยะห่างเท่ากันสำหรับหู
+every hour, for three days	ทุกชั่วโมง เป็นเวลาสามวัน
+everything	ทั้งหมด
+exact words	คำที่ตรงกัน
+exactly one run fits	มีรันที่ตรงเพียงรันเดียว
+expected {}	คาดไว้ {}
+fallen off	หล่นไปแล้ว
+field missing	ขาดช่อง
+file of notes	ไฟล์บันทึก
+first look	มองครั้งแรก
+first search alone	การค้นครั้งแรกอย่างเดียว
+fit: {}	ความเข้ากัน: {}
+float() turns a text into a number. Add first, then divide.	float() เปลี่ยนข้อความเป็นตัวเลข บวกก่อน แล้วค่อยหาร
+for people	สำหรับคน
+for takes the values of a list one after another. The lines moved to the right run once for each value.	for หยิบค่าในลิสต์ทีละค่า บรรทัดที่เยื้องไปทางขวาจะรันหนึ่งครั้งต่อหนึ่งค่า
+for things	สำหรับสินค้า
+four passes, then ÷ 4	สี่รอบ แล้ว ÷ 4
+friends in common	เพื่อนร่วมกัน
+fruit	ผลไม้
+gold: the pages that really help	สีทอง: หน้าที่ช่วยได้จริง
+good	ดี
+hardly better than chance	แทบไม่ดีไปกว่าความบังเอิญ
+helper network	เครือข่ายผู้ช่วย
+how far off	ห่างแค่ไหน
+i % 3 == 0 means: 3 goes into i with nothing left. Ask about both first.	i % 3 == 0 หมายความว่า: 3 หาร i ลงตัวไม่เหลือเศษ ให้ถามกรณีที่เป็นทั้งสองก่อน
+if asks a question. The lines moved to the right below it belong to it. They run only when the answer is yes.	if ถามคำถาม บรรทัดที่เยื้องไปทางขวาด้านล่างเป็นของมัน และจะรันเฉพาะเมื่อคำตอบคือใช่
+if, elif and else. Every question ends with a colon.	if, elif และ else ทุกคำถามลงท้ายด้วยโคลอน
+in the code	ในโค้ด
+in the file of notes	ในไฟล์บันทึก
+in the log	ในบันทึก
+in the picture	ในภาพ
+input() waited for an answer and there was none. Write the answers in the box under the program, one per line.	input() รอคำตอบแต่ไม่มีคำตอบ เขียนคำตอบไว้ในช่องใต้โปรแกรม บรรทัดละหนึ่งคำตอบ
+int() makes a whole number from a text, and float() a number with a decimal point. str() makes a text from a number.	int() สร้างจำนวนเต็มจากข้อความ ส่วน float() สร้างตัวเลขที่มีจุดทศนิยม str() สร้างข้อความจากตัวเลข
+it could be any of {} runs	อาจเป็นรันไหนก็ได้ใน {} รัน
+it dissolves	มันละลาย
+keep it	เก็บไว้
+kinds that do not fit	ชนิดที่เข้ากันไม่ได้
+known stars	ดาวที่รู้อยู่
+last week	สัปดาห์ก่อน
+learn	เรียนรู้
+leave it out	ตัดออก
+left behind	ถูกทิ้งไว้
+len() would count them. split() gives the words themselves.	len() ต่างหากที่นับจำนวน split() ให้ตัวคำเอง
+letters	ตัวอักษร
+limit: {} steps	ขีดจำกัด: {} ขั้น
+long and short, up and down: the melody	ยาวและสั้น ขึ้นและลง: ทำนอง
+look	ดู
+looks	จำนวนครั้งที่มอง
+low tones left, high tones right	เสียงต่ำอยู่ซ้าย เสียงสูงอยู่ขวา
+lower(), then replace twice, then split().	lower() แล้ว replace สองครั้ง แล้ว split()
+machines	เครื่อง
+machines: {}	จำนวนเครื่อง: {}
+mask	มาสก์
+math.sqrt takes the root. Use one small function for the dot product three times.	math.sqrt หารากที่สอง ใช้ฟังก์ชันเล็กๆ สำหรับผลคูณจุดเพียงฟังก์ชันเดียวสามครั้ง
+max(0, value) cuts off everything below zero.	max(0, value) ตัดทุกอย่างที่ต่ำกว่าศูนย์ออก
+meaning	ความหมาย
+memory of one pass	หน่วยความจำต่อหนึ่งรอบ
+met on this walk	เจอในการเดินครั้งนี้
+milk	นม
+more data	ข้อมูลมากขึ้น
+more of this	ทำแบบนี้ให้มากขึ้น
+new chance ÷ old chance	โอกาสใหม่ ÷ โอกาสเดิม
+new picture	ภาพใหม่
+no word is the same	ไม่มีคำไหนเหมือนกัน
+none: it was trained here from random numbers	ไม่มี: มันถูกฝึกที่นี่โดยเริ่มจากตัวเลขสุ่ม
+not friendly	ไม่เป็นมิตร
+nothing changes	ไม่มีอะไรเปลี่ยน
+numbers in every step	จำนวนตัวเลขในทุกขั้น
+nuts	ถั่ว
+on the desk	บนโต๊ะ
+one batch	หนึ่งแบตช์
+one close look: {} ms, comparing two places: {} ms	ดูละเอียดหนึ่งครั้ง: {} ms เทียบที่อยู่สองแห่ง: {} ms
+one guess for each slice	เดาหนึ่งครั้งต่อหนึ่งช่วง
+one look	มองครั้งเดียว
+one look at the end	ดูครั้งเดียวตอนจบ
+one piece holds it all	ชิ้นเดียวมีครบทั้งหมด
+only the sky is new	ใหม่แค่ท้องฟ้า
+other friends	เพื่อนคนอื่น
+own taste	ความชอบของตัวเอง
+page followed	ทำตามหน้า
+page found	หาหน้าเจอ
+person {}	คนที่ {}
+print always shows what stands in its brackets.	print แสดงสิ่งที่อยู่ในวงเล็บของมันเสมอ
+print needs brackets around what it shows.	print ต้องมีวงเล็บครอบสิ่งที่จะแสดง
+print only shows a value on the screen. return hands it back, so the program can go on calculating with it.	print แค่แสดงค่าบนหน้าจอ return ส่งค่ากลับมา โปรแกรมจึงคำนวณต่อได้
+range stops just before the number in the brackets.	range หยุดก่อนถึงตัวเลขในวงเล็บพอดี
+range(1, 101) gives 1 to 100. Add each one to total.	range(1, 101) ให้ 1 ถึง 100 บวกแต่ละตัวเข้ากับ total
+range(4) gives 0, 1, 2, 3. Add them one after the other.	range(4) ให้ 0, 1, 2, 3 บวกทีละตัว
+range(5) gives the numbers 0, 1, 2, 3, 4. It stops before 5. Use it when you want to count.	range(5) ให้ตัวเลข 0, 1, 2, 3, 4 มันหยุดก่อนถึง 5 ใช้เมื่อคุณอยากนับ
+replace() swaps one piece for another. Step by step, a messy text becomes a clean list of words.	replace() สลับส่วนหนึ่งเป็นอีกส่วนหนึ่ง ทีละขั้น ข้อความที่รกก็กลายเป็นลิสต์ของคำที่เรียบร้อย
+rest	ส่วนที่เหลือ
+right in the end	ถูกในตอนจบ
+room for {}	มีที่สำหรับ {}
+round after round, a fifth more	รอบแล้วรอบเล่า เพิ่มทีละหนึ่งในห้า
+runs: {}	จำนวนรัน: {}
+said	ที่พูด
+same as last week	เหมือนสัปดาห์ก่อน
+same model, same data	โมเดลเดียวกัน ข้อมูลเดียวกัน
+second look	มองครั้งที่สอง
+seconds holds a length of time. Store the full minutes in minutes and what is left over in rest.	seconds เก็บช่วงเวลาหนึ่ง เก็บจำนวนนาทีเต็มไว้ใน minutes และส่วนที่เหลือไว้ใน rest
+send your mails to a stranger	ส่งอีเมลของคุณให้คนแปลกหน้า
+set(text.lower().split()) holds every word once. & gives what two sets share.	set(text.lower().split()) เก็บทุกคำไว้อย่างละหนึ่งครั้ง & ให้สิ่งที่สองเซตมีร่วมกัน
+share right	สัดส่วนที่ถูก
+sketch	ภาพร่าง
+sorted(v) gives a new list in order. len(v) // 2 is the middle position.	sorted(v) ให้ลิสต์ใหม่ที่เรียงแล้ว len(v) // 2 คือตำแหน่งตรงกลาง
+sounds	เสียง
+split() cuts a text into a list of words. join() makes one text from a list, with a sign of your choice between.	split() ตัดข้อความเป็นลิสต์ของคำ join() รวมลิสต์เป็นข้อความเดียว โดยคั่นด้วยเครื่องหมายที่คุณเลือก
+step {} of {}	ขั้นที่ {} จาก {}
+steps of the job	จำนวนขั้นของงาน
+swapped	ถูกเปลี่ยน
+t = {}. If t > {} it prints hot, elif t > {} it prints mild, else cold. What is printed?	t = {} ถ้า t > {} จะพิมพ์ hot, elif t > {} จะพิมพ์ mild ไม่อย่างนั้นพิมพ์ cold จะพิมพ์อะไรออกมา
+t is 25. The code asks: if t > 25. Does the line moved to the right below it run?	t คือ 25 โค้ดถามว่า if t > 25 บรรทัดที่เยื้องไปทางขวาด้านล่างจะรันหรือไม่
+talking	สื่อสาร
+the answer	คำตอบ
+the answer is cut	คำตอบถูกตัดขาด
+the blank keeps them apart	เครื่องหมายว่างคั่นมันไว้
+the crowd	คนหมู่มาก
+the film	ภาพยนตร์
+the first five	ห้าอันดับแรก
+the hidden film	ภาพยนตร์ที่ซ่อนไว้
+the mean	ค่าเฉลี่ย
+the meaning is the opposite	ความหมายตรงกันข้าม
+the meaning is the same	ความหมายเหมือนเดิม
+the middle way	ทางตรงกลาง
+the model writes	โมเดลเขียน
+the new person	คนใหม่
+the page that was found	หน้าที่หาเจอ
+the program	โปรแกรม
+the same map	แผนที่เดียวกัน
+the same spot, before and after	จุดเดียวกัน ก่อนและหลัง
+the step	ก้าว
+the summary	บทสรุป
+the wave: {} swings in all	คลื่น: แกว่งทั้งหมด {} ครั้ง
+the weight is	น้ำหนักที่ได้คือ
+the weight should be	น้ำหนักควรเป็น
+the whole text	ข้อความทั้งหมด
+they agree: {}	เห็นตรงกัน: {}
+this list	รายการนี้
+this tool exists	มีเครื่องมือนี้อยู่
+three moves, equal chances	สามการกระทำ โอกาสเท่ากัน
+tips out its bin	เทถังขยะออก
+today	วันนี้
+tones about {} Hz apart can be told apart	แยกเสียงที่ห่างกันประมาณ {} Hz ได้
+total = {}. What is total after this loop: {}	total = {} หลังลูปนี้ total เป็นเท่าไร: {}
+two looks	มองสองครั้ง
+up to {}	สูงสุด {}
+very good	ดีมาก
+w = w − rate × slope of w, and the same for b.	w = w − rate × ความชันของ w และทำแบบเดียวกันกับ b
+waits	รอ
+what a hidden order can do	คำสั่งที่ซ่อนอยู่ทำอะไรได้บ้าง
+what the push is worth	แรงผลักมีค่าเท่าไร
+while asks its question before every round. As long as the answer is yes, it goes round once more.	while ถามคำถามของมันก่อนทุกรอบ ตราบใดที่คำตอบคือใช่ มันก็วนอีกรอบ
+while thick < 1000. Double thick and add 1 to folds in every round.	while thick < 1000 ในทุกรอบ เพิ่ม thick เป็นสองเท่า และบวก 1 ให้ folds
+with a critic	มีผู้วิจารณ์
+with checks	มีการตรวจ
+with noise	ใส่สัญญาณรบกวน
+without a critic	ไม่มีผู้วิจารณ์
+without any	ไม่ใส่
+without checks	ไม่มีการตรวจ
+without {}	ไม่มี {}
+work	งาน
+write clearer rules	เขียนกติกาให้ชัดขึ้น
+write in your name	เขียนในนามของคุณ
+wrong name	ชื่อผิด
+x = {}. What is x after this loop: {}	x = {} หลังลูปนี้ x เป็นเท่าไร: {}
+x starts at 1. The loop runs while x > 0 and adds 1 to x each time. When does it end?	x เริ่มที่ 1 ลูปทำงานขณะที่ x > 0 และบวก 1 ให้ x ทุกครั้ง มันจะจบเมื่อไร
+x stays 1. The loop never ends.	x ยังเป็น 1 ลูปไม่มีวันจบ
+yesterday	เมื่อวาน
+your picture	ภาพของคุณ
+zip(said, truth) walks through both lists together. Count the hits and divide.	zip(said, truth) เดินผ่านทั้งสองลิสต์ไปพร้อมกัน นับตัวที่ตรงแล้วหาร
+{} GB, with room to work {} GB	{} GB รวมที่สำหรับทำงานเป็น {} GB
+{} What does this show: {}	{} สิ่งนี้แสดงอะไร: {}
+{} What is f(f({}))?	{} f(f({})) เป็นเท่าไร
+{} What is in x at the end?	{} ตอนจบใน x มีอะไร
+{} What is {}?	{} {} เป็นเท่าไร
+{} billion numbers change from 32 bits to 16 bits. How many gigabytes are saved?	ตัวเลข {} พันล้านตัวเปลี่ยนจาก 32 บิตเป็น 16 บิต ประหยัดได้กี่กิกะไบต์
+{} characters	{} ตัวอักขระ
+{} columns × 80 bands = {} numbers a second	{} คอลัมน์ × 80 แถบ = ตัวเลข {} ตัวต่อวินาที
+{} false alarms	เตือนผิด {} ครั้ง
+{} frames, {} numbers	{} เฟรม ตัวเลข {} ตัว
+{} gives {}, but it should give {}.	{} ให้ผลเป็น {} แต่ควรได้ {}
+{} goes in, {} comes out	{} เข้าไป {} ออกมา
+{} ms each	ช่วงละ {} ms
+{} ms long, about {} waves a second	ยาว {} ms ประมาณ {} คลื่นต่อวินาที
+{} of 4 moves are raised. Mean size of a push: {}	{} จาก 4 การกระทำถูกดันขึ้น ขนาดแรงผลักเฉลี่ย: {}
+{} of 4 useful pages kept, {} without the second look	เก็บหน้าที่มีประโยชน์ได้ {} จาก 4 หน้า ถ้าไม่มองครั้งที่สองได้ {}
+{} of 50 steps, every spot may change	{} จาก 50 ขั้น ทุกจุดเปลี่ยนได้
+{} of 50 steps, {} of your picture stays	{} จาก 50 ขั้น ภาพของคุณเหลืออยู่ {}
+{} of the picture agrees with the sketch	ภาพตรงกับภาพร่าง {}
+{} of the words found are the answer	{} ของคำที่ค้นเจอคือคำตอบ
+{} of {} details are left	เหลือรายละเอียด {} จาก {} ข้อ
+{} of {} details can still be found	ยังหารายละเอียดเจอ {} จาก {} ข้อ
+{} of {} faults found	พบความผิดปกติ {} จาก {} ครั้ง
+{} of {} right. No limit does better.	ถูก {} จาก {} ไม่มีขีดจำกัดไหนทำได้ดีกว่านี้
+{} of {} right: +{} for right, −{} for wrong	ถูก {} จาก {}: +{} สำหรับที่ถูก −{} สำหรับที่ผิด
+{} of {} right: nothing to learn	ถูก {} จาก {}: ไม่มีอะไรให้เรียนรู้
+{} of {} rows kept, mean {}	เก็บไว้ {} จาก {} แถว ค่าเฉลี่ย {}
+{} of {} signs are different	ต่างกัน {} จาก {} ตัวอักขระ
+{} own taste, {} the crowd	ความชอบของตัวเอง {} คนหมู่มาก {}
+{} pages are found but not followed: work on the answers first	หาเจอแต่ไม่ได้ทำตาม {} หน้า: ปรับปรุงคำตอบก่อน
+{} pages are not found: work on the search first	หาไม่เจอ {} หน้า: ปรับปรุงการค้นหาก่อน
+{} pages brought at once	นำมา {} หน้าพร้อมกัน
+{} pieces, {} words to store	{} ชิ้น ต้องเก็บ {} คำ
+{} rounds	{} รอบ
+{} rows left, the guess is off by {} cups	เหลือ {} แถว ค่าที่เดาคลาดเคลื่อน {} ถ้วย
+{} shared	ร่วมกัน {} คน
+{} shots	ยิง {} ครั้ง
+{} spreads	{} เท่าของการกระจาย
+{} stands {} times in a text of {} words	{} ปรากฏ {} ครั้งในข้อความที่มี {} คำ
+{} steps, {} of the way off at the end	{} ก้าว ตอนจบคลาดไป {} ของเส้นทาง
+{} steps: all right in {} of 100 jobs, with checks in {}	{} ขั้น: ถูกทั้งหมดใน {} จาก 100 งาน ถ้ามีการตรวจเป็น {}
+{} swapped, {} missing, {} added: word error rate {}	ถูกเปลี่ยน {} ขาด {} เกิน {}: อัตราคำผิด {}
+{} times as fast	เร็วเป็น {} เท่า
+{} times as fast. Talking takes {} of each step	เร็วเป็น {} เท่า การสื่อสารใช้ {} ของแต่ละก้าว
+{} times faster	เร็วขึ้น {} เท่า
+{} times the old chance, and it counts in full	{} เท่าของโอกาสเดิม และนับเต็ม
+{} times the old chance, but it counts as {}	{} เท่าของโอกาสเดิม แต่นับเป็น {}
+{} words were said. {} were swapped, {} are missing, {} were added. What is the word error rate in %?	พูดไป {} คำ ถูกเปลี่ยน {} คำ ขาด {} คำ เกินมา {} คำ อัตราคำผิดเป็นกี่ %
+{} × {} × {} = {} runs to try	{} × {} × {} = ต้องลอง {} รัน
+“{}”: with no blank between them, two l became one	“{}”: ไม่มีเครื่องหมายว่างคั่น l สองตัวจึงกลายเป็นตัวเดียว

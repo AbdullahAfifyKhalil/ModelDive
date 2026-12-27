@@ -18497,3 +18497,1475 @@ Truth inside the 80% band	Sanningen inom 80 %-bandet
 Turned to codes and back, little of the sound is left: what the coding got wrong is louder than the sound itself.	Omgjort till koder och tillbaka finns lite av ljudet kvar: kodningens fel är starkare än själva ljudet.
 Turned to codes and back, the sound is {} decibels louder than what the coding got wrong.	Omgjort till koder och tillbaka är ljudet {} decibel starkare än kodningens fel.
 Work per second, clip of {} s	Arbete per sekund, klipp på {} s
+"#" * 3 gives ###.	"#" * 3 ger ###.
+(Swapped + missing + added) ÷ words said.	(Utbytta + saknade + tillagda) ÷ sagda ord.
+(x − smallest) ÷ (largest − smallest) for every x.	(x − minsta) ÷ (största − minsta) för varje x.
++ joins a text only with a text. Turn the number into text with str(), or put a comma inside print.	+ sätter bara ihop en text med en text. Gör om talet till text med str(), eller sätt ett komma inuti print.
+// divides and drops the rest. % gives only the rest.	// delar och kastar resten. % ger bara resten.
+1,000 ÷ step gives the columns in a second. Times the bands.	1 000 ÷ steg ger kolumnerna per sekund. Gånger banden.
+10 words were said. One was swapped and one is missing. What is the word error rate?	10 ord sades. Ett byttes ut och ett saknas. Vad är ordfelsfrekvensen?
+2 (keys and values) × layers × width × tokens × bytes.	2 (nycklar och värden) × lager × bredd × tokens × byte.
+2 is at position 2, the last one.	2 har position 2, den sista.
+25 is not bigger than 25. For that you write >=, bigger or equal.	25 är inte större än 25. För det skriver man >=, större än eller lika med.
+32 passes	32 pass
+4 passes	4 pass
+5 is at position 0, because counting starts at 0.	5 har position 0, eftersom räkningen börjar på 0.
+600 days of a bakery: weekday, warmth, offer, the sales of yesterday and of a week ago, and the kilos sold. Train a network to predict a number	600 dagar på ett bageri: veckodag, värme, erbjudande, försäljningen i går och för en vecka sedan, och antalet sålda kilo. Träna ett nätverk att förutsäga ett tal
+7 billion weights	7 miljarder vikter
+70% yes from each	70 % ja från var och en
+8 examples fit. You want a batch of 32. How many passes come before one step?	8 exempel får plats. Du vill ha en batch på 32. Hur många pass kommer före ett steg?
+8 passes	8 pass
+A big batch on a small machine	En stor batch på en liten maskin
+A bracket was opened and never closed. Count the opening and closing brackets.	En parentes öppnades och stängdes aldrig. Räkna de öppnande och stängande parenteserna.
+A check after each step	En kontroll efter varje steg
+A check that the program itself makes was not true.	En kontroll som programmet själv gör stämde inte.
+A checksum works like a fingerprint. It reads the whole file and makes one short code out of it.	En kontrollsumma fungerar som ett fingeravtryck. Den läser hela filen och gör en kort kod av den.
+A cleaning robot gets a point for every bit of dirt it picks up. That sounds fair.	En städrobot får ett poäng för varje smutskorn den plockar upp. Det låter rättvist.
+A cleverer way looks twice for each step: here, and where the step would end. It goes the middle way.	Ett smartare sätt tittar två gånger i varje steg: här, och där steget skulle sluta. Det går riktningen mittemellan.
+A column holds {}. You keep the values above {}. What is their mean?	En kolumn innehåller {}. Du behåller värdena över {}. Vad är deras medelvärde?
+A computer's chance is a fixed list of numbers. The seed says where it begins. Same seed, same list.	En dators slump är en fast lista med tal. Fröet säger var den börjar. Samma frö, samma lista.
+A detail was left out of the summary, and the page is gone. What can the agent do?	En detalj kom inte med i sammanfattningen, och sidan är borta. Vad kan agenten göra?
+A dictionary keeps each value under a name instead of a position. This name is called the key.	En ordlista har varje värde under ett namn i stället för en position. Namnet kallas nyckeln.
+A faster model	En snabbare modell
+A few tries may have been luck	Några få försök kan ha varit tur
+A film came out today and nobody has clicked it. How can it still be suggested?	En film kom ut i dag och ingen har klickat på den. Hur kan den ändå föreslås?
+A film has {} frames in each second and lasts {} seconds. How many pictures must be painted?	En film har {} rutor per sekund och varar {} sekunder. Hur många bilder måste målas?
+A film is many pictures in a second, called frames. Painted one by one, each would be a little different, and the film would flicker.	En film är många bilder i sekunden, så kallade rutor. Målade en i taget skulle de bli lite olika, och filmen skulle flimra.
+A filter keeps 4 of 10 rows. You want the mean of the kept rows. What do you divide their sum by?	Ett filter behåller 4 av 10 rader. Du vill ha medelvärdet av de behållna raderna. Vad delar du deras summa med?
+A full painting takes {} steps. You start from your own picture with a strength of {}%. How many steps are run?	En hel målning tar {} steg. Du börjar från din egen bild med styrkan {} %. Hur många steg körs?
+A function shows its result with print, but has no return. Can the next line calculate with the result?	En funktion visar sitt resultat med print men har ingen return. Kan nästa rad räkna med resultatet?
+A good agent also writes notes into a file. The desk stays free, and it looks a note up when it needs it.	En bra agent skriver också anteckningar i en fil. Skrivbordet hålls fritt, och den slår upp en anteckning när den behövs.
+A graph only says who is joined to whom. Draw it this way or that way, it is the same graph. But a model wants numbers.	En graf säger bara vem som är kopplad till vem. Rita den si eller så, det är samma graf. Men en modell vill ha tal.
+A helper that never gives up can cost a lot of money. Yours stops after ten steps.	En hjälpare som aldrig ger upp kan kosta mycket pengar. Din stannar efter tio steg.
+A helper with tools	En hjälpare med verktyg
+A higher guidance	En starkare styrning
+A hundred additions in three lines. Look at Step by step to see the loop turn.	Hundra additioner på tre rader. Titta på Steg för steg för att se slingan snurra.
+A library is ready code that others wrote. NumPy is the library for arrays: many numbers of the same kind.	Ett bibliotek är färdig kod som andra har skrivit. NumPy är biblioteket för arrayer: många tal av samma sort.
+A limit decides when to call. If it is low, you get many false alarms. If it is high, you miss real faults.	En gräns avgör när det ska larmas. Är den låg får du många falska larm. Är den hög missar du riktiga fel.
+A line with if, for, while, def or else ends with a colon.	En rad med if, for, while, def eller else slutar med kolon.
+A list keeps many values in a row, under one name. It stands in square brackets, with commas between the values.	En lista har många värden i rad under ett enda namn. Den står inom hakparenteser, med komman mellan värdena.
+A list of three texts	En lista med tre texter
+A list of {} words	En lista med {} ord
+A long text is read once, that is quick.	En lång text läses en gång, det går fort.
+A longer mean would be wrong	Ett längre medelvärde vore fel
+A longer plan	En längre plan
+A loop needs a row of values, for example a list or range(5).	En slinga behöver en rad värden, till exempel en lista eller range(5).
+A loud robot is still a robot.	En högljudd robot är fortfarande en robot.
+A map of the goal	En karta över målet
+A mask marks the part that may change. Everything outside is taken from your own picture.	En mask markerar den del som får ändras. Allt utanför tas från din egen bild.
+A million things in a moment	En miljon saker på ett ögonblick
+A model can only write text. Your program must do the work. Write call(name, inputs): find the function in tools and give back what it returns for the list inputs. If there is no such tool, give back the text no such tool.	En modell kan bara skriva text. Ditt program måste göra arbetet. Skriv call(name, inputs): hitta funktionen i tools och ge tillbaka det den returnerar för listan inputs. Finns inget sådant verktyg ger du tillbaka texten no such tool.
+A model can turn a few seconds of speech into a place on a map. The same person lands close by every time.	En modell kan göra några sekunders tal till en plats på en karta. Samma person hamnar nära varje gång.
+A model cannot press a button. It writes a small form: the name of the tool, and what goes into its fields.	En modell kan inte trycka på en knapp. Den fyller i ett litet formulär: verktygets namn och vad som ska stå i dess fält.
+A molecule is a graph. The atoms are the dots, the bonds are the lines. This one is alcohol.	En molekyl är en graf. Atomerna är prickarna, bindningarna är linjerna. Den här är alkohol.
+A move brings {} points. The critic expected {}. How strongly, and in which direction, is the move pushed?	Ett drag ger {} poäng. Kritikern väntade sig {}. Hur hårt, och åt vilket håll, knuffas draget?
+A move has a chance of {}%. It may grow by {}% of itself in one round. Up to which chance, in %, does pushing still count?	Ett drag har sannolikheten {} %. Den får växa med {} % av sig själv på ett varv. Upp till vilken sannolikhet, i %, räknas knuffen?
+A name for a value	Ett namn på ett värde
+A name holds one value. The old one is gone.	Ett namn har ett värde. Det gamla är borta.
+A new person arrives. Their row in the table is empty, so there is nothing to learn from yet.	En ny person kommer. Raden i tabellen är tom, så det finns inget att lära av än.
+A new slice starts every {} thousandths of a second, and each has {} bands. How many numbers is that in a second?	En ny skiva börjar var {} tusendels sekund, och varje skiva har {} band. Hur många tal är det i sekunden?
+A number and a text do not fit together. Python stops.	Ett tal och en text passar inte ihop. Python stannar.
+A page can hide an order, and a model can fall for it. Plan for the day when that happens.	En sida kan gömma en order, och en modell kan gå på den. Planera för dagen då det händer.
+A person has made {} clicks. The crowd weighs as much as {} clicks. What is the share of the person's own taste, from 0 to 1?	En person har gjort {} klick. Mängden väger lika mycket som {} klick. Vilken andel har personens egen smak, från 0 till 1?
+A person has the numbers {} and {}. A film has {} and {}. How many stars does the model expect?	En person har talen {} och {}. En film har {} och {}. Hur många stjärnor väntar sig modellen?
+A picture is {} × {} pixels. Its code is 8 times smaller on each side and has 4 layers. How many numbers are in the code?	En bild är {} × {} pixlar. Koden är 8 gånger mindre på varje sida och har 4 lager. Hur många tal finns i koden?
+A picture of 512 × 512 pixels holds 786,432 numbers. To clean all of them at every step is slow.	En bild på 512 × 512 pixlar innehåller 786 432 tal. Att rensa alla i varje steg går långsamt.
+A place for every dot	En plats åt varje prick
+A place in a list or a text is a whole number.	En plats i en lista eller text är ett heltal.
+A player can shoot to the left, the middle or the right. At first all three are equally likely.	En spelare kan skjuta till vänster, i mitten eller till höger. Först är alla tre lika sannolika.
+A sampler takes {} steps. Looks in each step: {}. One look takes {} seconds. How many seconds is that?	En samplare tar {} steg. Tittar i varje steg: {}. En titt tar {} sekunder. Hur många sekunder blir det?
+A search for exact words finds X-204 at once. But it misses a page that says it in other words.	En sökning på exakta ord hittar X-204 direkt. Men den missar en sida som säger det med andra ord.
+A second model reads the question together with each page. That is slow, but it judges much better.	En andra modell läser frågan tillsammans med varje sida. Det är långsamt, men den bedömer mycket bättre.
+A sensor measures a machine every hour. Nobody can tell you in advance what a fault will look like.	En sensor mäter en maskin varje timme. Ingen kan säga i förväg hur ett fel kommer att se ut.
+A sensor shows {}. Expected was {}, and the usual spread is {}. How many spreads is it away?	En sensor visar {}. Det väntade var {}, och den vanliga spridningen är {}. Hur många spridningar bort är det?
+A sheet of paper is 1 thick. Each fold doubles that. Count in folds how many it takes to reach 1000 or more.	Ett pappersark är 1 tjockt. Varje vikning fördublar det. Räkna i folds hur många som behövs för att nå 1000 eller mer.
+A shop has a million things. If a big network looks at each of them for you, you wait for many minutes.	En butik har en miljon saker. Om ett stort nätverk tittar på var och en åt dig får du vänta i många minuter.
+A shop sold {} cups in one week. What is the trend in the middle of this week?	En butik sålde {} bägare under en vecka. Vilken är trenden mitt i den veckan?
+A simple clue is friends in common. Two people who share three friends may well meet one day.	En enkel ledtråd är gemensamma vänner. Två personer med tre gemensamma vänner kan mycket väl träffas en dag.
+A sketch with the house on the left	En skiss med huset till vänster
+A small program	Ett litet program
+A small program compares each result with the right one. Nobody has to read the tries.	Ett litet program jämför varje resultat med det rätta. Ingen behöver läsa försöken.
+A small search engine	En liten sökmotor
+A staircase	En trappa
+A summary makes room. But it is shorter, so details get lost.	En sammanfattning ger plats. Men den är kortare, så detaljer går förlorade.
+A table can be a list in which every row is a dictionary. The keys are the names of the columns.	En tabell kan vara en lista där varje rad är en ordlista. Nycklarna är kolumnernas namn.
+A text began with a quote and has no closing quote.	En text började med ett citattecken och saknar citattecken på slutet.
+A text has {} words. Pieces are {} words long and share {} words with the next one. How many pieces are there?	En text har {} ord. Bitarna är {} ord långa och delar {} ord med nästa. Hur många bitar blir det?
+A variable is a name for a value. The line x = 3 puts the 3 into a box called x.	En variabel är ett namn på ett värde. Raden x = 3 lägger 3 i en låda som heter x.
+A voice makes {} waves a second. How many waves are in a sound of {} seconds?	En röst gör {} vågor i sekunden. Hur många vågor finns i ett ljud på {} sekunder?
+A voice says every word right, but it sounds like a robot. What is missing?	En röst säger varje ord rätt men låter som en robot. Vad saknas?
+Above, below or zero	Över, under eller noll
+Add 1 ÷ (60 + place) for both lists. High in both beats first in only one.	Lägg ihop 1 ÷ (60 + plats) för båda listorna. Högt i båda slår först i bara en.
+Add a third change	Lägger till en tredje ändring
+Add machines. Then make the talking cheaper.	Lägg till maskiner. Gör sedan pratet billigare.
+Add the numbers from 1 to 100	Lägg ihop talen från 1 till 100
+Add the seven days and divide by 7.	Lägg ihop de sju dagarna och dela med 7.
+Add them up and divide by how many there are.	Lägg ihop dem och dela med hur många de är.
+Add up the hits and divide by the best possible order. One number is left, and 1 is perfect. It is called NDCG.	Lägg ihop träffarna och dela med den bästa möjliga ordningen. Ett tal blir kvar, och 1 är perfekt. Det kallas NDCG.
+Add {}	Lägg till {}
+After 1,000 steps of {}: {} instead of {}	Efter 1 000 steg på {}: {} i stället för {}
+After many shots a good habit has grown. The player never wrote down what each corner is worth.	Efter många skott har en god vana vuxit fram. Spelaren skrev aldrig ner vad varje hörn är värt.
+After one round	Efter ett varv
+After one round x is 2, and 2 is still bigger than 0.	Efter ett varv är x 2, och 2 är fortfarande större än 0.
+After {} minutes: {} points, {} of {} spots clean	Efter {} minuter: {} poäng, {} av {} ställen rena
+After {} of {} rounds, total is {}	Efter {} av {} varv är total {}
+After {} shots and {} goals: the right corner has {}	Efter {} skott och {} mål: högra hörnet har {}
+After {} slices: “{}”	Efter {} skivor: ”{}”
+Agents and your documents	Agenter och dina dokument
+All eight tries are right. What does the model learn from them?	Alla åtta försök är rätt. Vad lär sig modellen av dem?
+All numbers at once	Alla tal på en gång
+All steps × the strength.	Alla steg × styrkan.
+All the words are already there.	Alla ord finns redan där.
+Almost nothing	Nästan ingenting
+Always compare with a very simple guess: the same as last week. A model must beat that to be worth its work.	Jämför alltid med en mycket enkel gissning: samma som förra veckan. En modell måste slå den för att vara värd sitt arbete.
+Amount of luck	Mängden tur
+An agent makes few mistakes, but long jobs still fail. What helps most?	En agent gör få misstag, men långa jobb misslyckas ändå. Vad hjälper mest?
+An agent sees only what lies on its desk: the text it gets with each step. When the desk is full, old pages fall off.	En agent ser bara det som ligger på dess skrivbord: texten den får med varje steg. När skrivbordet är fullt faller gamla sidor av.
+An agent sorts your photos into albums. Which right should it not get?	En agent sorterar dina foton i album. Vilken rätt bör den inte få?
+An agent without a limit can run forever. Write agent(goal): begin with x = 0 and put step(x) into x again and again until x is at least goal, but at most 10 times. Give back x and how many steps it took.	En agent utan gräns kan köra för evigt. Skriv agent(goal): börja med x = 0 och lägg step(x) i x om och om igen tills x är minst goal, men högst 10 gånger. Ge tillbaka x och hur många steg det tog.
+An array knows its shape, here 2 rows and 3 columns. The work runs in fast machine code, much quicker than a Python loop.	En array känner till sin form, här 2 rader och 3 kolumner. Arbetet körs i snabb maskinkod, mycket fortare än en slinga i Python.
+An error	Ett fel
+Ana and Ben	Ana och Ben
+Ana and Ben share 3 of 4 friends. Ana and Cem share 3 of 30. Which two are more likely to meet?	Ana och Ben delar 3 av 4 vänner. Ana och Cem delar 3 av 30. Vilka två lär hellre känna varandra?
+Ana and Cem	Ana och Cem
+Another code, so other data: row {}	En annan kod, alltså annan data: rad {}
+Answer from your own pages	Svara från dina egna sidor
+Ask before every round. Stop as soon as the answer is False.	Fråga före varje varv. Stanna så fort svaret är False.
+Ask first whether name is in tools. tools[name](*inputs) hands over the list one by one.	Fråga först om name finns i tools. tools[name](*inputs) lämnar över listan ett värde i taget.
+Ask from the top. The first question with the answer True wins; else takes the rest.	Fråga uppifrån. Den första frågan med svaret True vinner; else tar resten.
+Ask it about a day	Fråga den om en dag
+Ask me before it acts	Fråga mig innan den gör något
+At every step	I varje steg
+At first each atom only knows itself. In each round it hears from its neighbours, so news travels one bond further.	Först känner varje atom bara till sig själv. I varje varv hör den från sina grannar, så nyheter går en bindning längre.
+At last all of this becomes a wave, and the loudspeaker can play it.	Till sist blir allt detta en våg, och högtalaren kan spela upp den.
+At random from the whole year	Slumpvis ur hela året
+At the end all atoms are added up to one short list. From this list the model guesses: does it dissolve in water?	På slutet läggs alla atomer ihop till en kort lista. Från den gissar modellen: löser den sig i vatten?
+At the start	I början
+At the start there is only noise.	I början finns bara brus.
+Atoms are dots too	Atomer är också prickar
+Attention by hand	Uppmärksamhet för hand
+Average for each city	Medelvärde för varje stad
+Beat yesterday	Slå gårdagen
+Before the first step	Före första steget
+Bend	Böj
+Bend the road, then change the number of steps.	Böj vägen, ändra sedan antalet steg.
+Better answers	Bättre svar
+Better search, better pieces	Bättre sökning, bättre bitar
+Better than expected	Bättre än väntat
+Better than expected: do it more. Worse: do it less. The learning gets much calmer.	Bättre än väntat: gör det oftare. Sämre: gör det mer sällan. Inlärningen blir mycket lugnare.
+Between texts, + joins. Between numbers, + adds. A text and a number do not fit together.	Mellan texter fogar + samman. Mellan tal lägger + ihop. En text och ett tal passar inte ihop.
+Between two texts, + joins them. So "3" + "4" becomes the text "34".	Mellan två texter fogar + samman dem. Därför blir "3" + "4" texten "34".
+Big changes need more memory	Stora ändringar kräver mer minne
+Big pieces cannot be stored	Stora bitar går inte att lagra
+Billions of numbers × bits ÷ 8 = gigabytes.	Miljarder tal × bitar ÷ 8 = gigabyte.
+Billions of parameters	Miljarder parametrar
+Billions of parameters × bits ÷ 8 = gigabytes.	Miljarder parametrar × bitar ÷ 8 = gigabyte.
+Billions of parameters × bytes for each = gigabytes.	Miljarder parametrar × byte för varje = gigabyte.
+Both 5 and 7	Både 5 och 7
+Both lists have one hit in the first five. Which list is better?	Båda listorna har en träff bland de fem första. Vilken lista är bäst?
+Both say yes	Båda säger ja
+Both the same, it is 3 each time	Båda lika, det är 3 varje gång
+Both yes by chance, plus both no by chance.	Båda ja av slump, plus båda nej av slump.
+Bread sales (table with numbers to predict)	Brödförsäljning (tabell med tal att förutsäga)
+Bright cells show which earlier words the model uses for each word. If the page says there is no attention, your model works in another way: open the small demo model to see it.	Ljusa celler visar vilka tidigare ord modellen använder för varje ord. Säger sidan att det inte finns någon uppmärksamhet fungerar din modell på ett annat sätt: öppna den lilla demomodellen för att se den.
+Bring mine back	Hämta tillbaka mitt
+Bring more pages, and make the answers more faithful. Where is the weak spot?	Hämta fler sidor och gör svaren trognare. Var är den svaga punkten?
+Bring numbers to the same size	Få talen till samma skala
+Build a helper that uses tools	Bygg en hjälpare som använder verktyg
+Build a small search in three programs, then let a model answer from the page it finds.	Bygg en liten sökning i tre program, och låt sedan en modell svara utifrån sidan den hittar.
+Build the dict count: each word is a key, and its value is how often the word comes.	Bygg ordlistan count: varje ord är en nyckel, och dess värde är hur ofta ordet förekommer.
+Build the list long with only those words that have more than four letters.	Bygg listan long med bara de ord som har fler än fyra bokstäver.
+But a cut can fall in the middle of the answer. Then no piece holds all of it.	Men ett snitt kan hamna mitt i svaret. Då har ingen bit hela svaret.
+But a tiny step can get lost when it is added to a big weight. So the weights are also kept in 32 bits, and the steps are added there.	Men ett pyttelitet steg kan försvinna när det läggs till en stor vikt. Därför sparas vikterna också i 32 bitar, och stegen läggs till där.
+But someone who knows everybody shares friends with all. So divide by the number of all friends that the two have.	Men den som känner alla har gemensamma vänner med alla. Dela därför med antalet vänner som de två har sammanlagt.
+By chance {}, in truth {}: kappa {}	Av slump {}, i verkligheten {}: kappa {}
+By its description	Genom sin beskrivning
+By its stars	Genom sina stjärnor
+By layers	Lagervis
+Call a tool by its name	Anropa ett verktyg med dess namn
+Care of the machine	Skötsel av maskinen
+Celebrate, it is better	Firar, den är bättre
+Cem knows so many people that 3 says little.	Cem känner så många att 3 säger lite.
+Change a single digit, and the code is a different one. Write it in your log, and you will always know which data it was.	Ändra en enda siffra och koden blir en annan. Skriv den i din logg, så vet du alltid vilken data det var.
+Change how fast and how high the voice speaks.	Ändra hur fort och hur högt i tonen rösten talar.
+Change how long a slice is, and how far it is to the next one.	Ändra hur lång en skiva är och hur långt det är till nästa.
+Change how often both say yes, and how often they agree.	Ändra hur ofta båda säger ja och hur ofta de är överens.
+Change only a part	Ändra bara en del
+Change the length and the frames in each second.	Ändra längden och antalet rutor per sekund.
+Change the length of the walks and how many there are.	Ändra promenadernas längd och hur många de är.
+Change the number of things, and how many are picked for a closer look.	Ändra antalet saker och hur många som plockas ut för en närmare titt.
+Change the size of the model and the bits. How many cards does it take?	Ändra modellens storlek och antalet bitar. Hur många kort krävs?
+Change the size of the picture and the number of steps.	Ändra bildens storlek och antalet steg.
+Change the size of the pieces and how much they overlap. Does one piece hold the whole answer?	Ändra bitarnas storlek och hur mycket de överlappar. Har en bit hela svaret?
+Change the strength. Then switch the mask on.	Ändra styrkan. Slå sedan på masken.
+Change the tries and the share that is right. When is there nothing to learn?	Ändra antalet försök och andelen rätt. När finns det inget att lära?
+Check the exercise	Kontrollera övningen
+Choose a question and a number. Then let the model make a mistake in the form.	Välj en fråga och ett tal. Låt sedan modellen göra ett misstag i formuläret.
+Choose a question and see which pages point the same way.	Välj en fråga och se vilka sidor som pekar åt samma håll.
+Choose a question. Then decide how much each of the two lists counts.	Välj en fråga. Bestäm sedan hur mycket var och en av de två listorna väger.
+Choose a row and change its price. Then put it back.	Välj en rad och ändra dess pris. Ställ sedan tillbaka det.
+Choose a text and go through the steps.	Välj en text och gå igenom stegen.
+Choose a way	Välj en väg
+Choose an error. Find its line and see how it is repaired.	Välj ett fel. Hitta dess rad och se hur det rättas.
+Choose how far to count, then go through the loop step by step.	Välj hur långt den ska räkna och gå sedan igenom slingan steg för steg.
+Choose how many days to look back. Which two help most?	Välj hur många dagar bakåt du tittar. Vilka två hjälper mest?
+Choose how many pages are brought, and how many are kept.	Välj hur många sidor som hämtas och hur många som behålls.
+Choose the first value, and how many times 1 is added.	Välj det första värdet och hur många gånger 1 läggs till.
+Choose the kind of number and the size of one step.	Välj sorts tal och storleken på ett steg.
+Choose the number. See what each line shows.	Välj talet. Se vad varje rad visar.
+Choose the reward and give the robot more time.	Välj belöning och ge roboten mer tid.
+Choose what goes in, and how many times the function is used.	Välj vad som går in, och hur många gånger funktionen används.
+Choose what the model guessed, and read it slice by slice.	Välj vad modellen gissade och läs det skiva för skiva.
+Choose what the model wrote and count the mistakes.	Välj vad modellen skrev och räkna felen.
+Clean a text	Städa en text
+Clearer orders, a better model	Tydligare instruktioner, en bättre modell
+Click an atom and change the rounds.	Klicka på en atom och ändra antalet varv.
+Click the words to add them to the text. Then choose which one to look up.	Klicka på orden för att lägga till dem i texten. Välj sedan vilket som ska slås upp.
+Click two people. Which pair fits best?	Klicka på två personer. Vilket par passar bäst?
+Clicks	Klick
+Clicks ÷ (clicks + the weight of the crowd).	Klick ÷ (klick + mängdens vikt).
+Code lab	Kodlabb
+Colours cost nothing extra.	Färger kostar inget extra.
+Command or Ctrl with Enter runs it too	Command eller Ctrl med Enter kör det också
+Compare with < for smaller, > for bigger and == for equal. The answer is always True or False.	Jämför med < för mindre, > för större och == för lika. Svaret är alltid True eller False.
+Count all three and divide by the number of words that were said. This is the word error rate.	Räkna alla tre och dela med antalet ord som sades. Det är ordfelsfrekvensen.
+Count each pair of neighbours. The most frequent one is joined first.	Räkna varje par av grannar. Det vanligaste slås ihop först.
+Count how many words of the question a page shares. That is already a search, only not a good one.	Räkna hur många av frågans ord som finns på en sida. Det är redan en sökning, bara ingen bra.
+Count the names among the nearest ones. The most frequent wins.	Räkna namnen bland de närmaste. Det vanligaste vinner.
+Count the pages whose word list holds the word. Ask first whether the count is 0.	Räkna sidorna vars lista med ord innehåller ordet. Fråga först om antalet är 0.
+Count the pairs with zip(pieces, pieces[1:]). Then walk with a while loop: on a hit go two places on, otherwise one.	Räkna paren med zip(pieces, pieces[1:]). Gå sedan med en while-slinga: två platser fram vid en träff, annars en.
+Count the words	Räkna orden
+Count the words of a text	Räkna orden i en text
+Count three things: said 1 and true 1, all it said 1, all that are truly 1.	Räkna tre saker: sagt 1 och sant 1, alla gånger den sa 1, alla som verkligen är 1.
+Cut the batch into more parts until it fits.	Dela batchen i fler delar tills den får plats.
+Cut the book into pieces	Skär boken i bitar
+Cutting does not change how loud it is.	Skärningen ändrar inte hur starkt det är.
+Day of the cut	Snittets dag
+Day {}: the model is off by {}, last week by {}	Dag {}: modellens fel är {}, förra veckans {}
+Days − the longest look back.	Dagar − den längsta titten bakåt.
+Decide and repeat	Bestäm och upprepa
+Delete files	Radera filer
+Did it find it, did it use it?	Hittade den, använde den?
+Distance to {}: {}. But {} voices are inside the limit: it is too wide	Avstånd till {}: {}. Men {} röster är innanför gränsen: den är för vid
+Distance to {}: {}. Inside the limit: the same person	Avstånd till {}: {}. Innanför gränsen: samma person
+Distance to {}: {}. Outside the limit: nobody we know	Avstånd till {}: {}. Utanför gränsen: ingen vi känner
+Divide the side by 8, take it times itself, then × 4 layers.	Dela sidan med 8, ta det gånger sig självt, sedan × 4 lager.
+Do it for each	Gör det för var och en
+Drag the new voice and set the limit. Who is let in?	Dra den nya rösten och ställ in gränsen. Vem släpps in?
+Draw the lines first	Rita linjerna först
+Drop both ideas	Släpper båda idéerna
+Each new piece starts size − overlap words later. Take the overlap off the text, then divide.	Varje ny bit börjar storlek − överlapp ord senare. Dra av överlappet från texten, dela sedan.
+Each row is one day: the weekday, how warm it was, whether there was an offer, the sales of yesterday and of a week ago. The last column is what to predict.	Varje rad är en dag: veckodagen, hur varmt det var, om det fanns ett erbjudande, försäljningen i går och för en vecka sedan. Den sista kolumnen är den som ska förutsägas.
+Each setting is trained once for every fold.	Varje inställning tränas en gång för varje del av datan.
+Each step is right {}% of the time. How often are {} steps in a row all right, in %?	Varje steg går rätt i {} % av fallen. Hur ofta går {} steg i rad alla rätt, i %?
+Each value has a position, and counting starts at 0. So temps[0] is the first value. temps[-1] is the last.	Varje värde har en position, och räkningen börjar på 0. Så temps[0] är det första värdet. temps[-1] är det sista.
+Eight animals are few. A heavy cat can still fool it.	Åtta djur är få. En tung katt kan fortfarande lura det.
+Eight times as much	Åtta gånger så mycket
+Even the owner is turned away	Till och med ägaren nekas
+Every click says a little more. Step by step, the person's own taste counts more and the crowd counts less.	Varje klick säger lite mer. Steg för steg väger personens egen smak tyngre och mängdens lättare.
+Every different word gets its own column.	Varje nytt ord får en egen kolumn.
+Every page is found and followed	Varje sida hittas och följs
+Every piece of text gets a place on a map of meaning. Texts about the same thing point the same way.	Varje textbit får en plats på en karta över betydelser. Texter om samma sak pekar åt samma håll.
+Every table into strips	Varje tabell i remsor
+Every token reads the whole model once: memory speed ÷ model size.	Varje token läser hela modellen en gång: minnets hastighet ÷ modellens storlek.
+Every value of one knob meets every value of the others: multiply.	Varje värde på en ratt möter varje värde på de andra: multiplicera.
+Everyone gets errors, all the time. Read the red box: it names the line and says what to do.	Alla får fel, hela tiden. Läs den röda rutan: den anger raden och säger vad du ska göra.
+Experts at work ÷ all experts.	Experter i arbete ÷ alla experter.
+Faithful answers	Trogna svar
+Few people look that far.	Få tittar så långt.
+Fewer, better steps	Färre men bättre steg
+Find the largest number in temps and its position. Store them in best and place. Write the loop yourself, without max.	Hitta det största talet i temps och dess position. Lagra dem i best och place. Skriv slingan själv, utan max.
+Find the right page	Hitta rätt sida
+Find this person's two numbers, so that the known stars fit.	Hitta den här personens två tal, så att de kända stjärnorna stämmer.
+First a list with math.exp(x) for every x, then its sum.	Först en lista med math.exp(x) för varje x, sedan dess summa.
+First count for each word what follows it, in a dict inside a dict. Then take the largest count.	Räkna först för varje ord vad som följer på det, i en ordlista inuti en ordlista. Ta sedan det största antalet.
+First hit on place	Första träffen på plats
+First lines	Första raderna
+First look back	Första titten bakåt
+First number	Första talet
+First the text becomes sounds. The same letter can sound different in another word, so the model must know the word.	Först blir texten ljud. Samma bokstav kan låta annorlunda i ett annat ord, så modellen måste känna till ordet.
+First value	Första värdet
+First x = 5, then x = x + 2. What is in x now?	Först x = 5, sedan x = x + 2. Vad finns i x nu?
+Five people gave stars to five films. Many cells are empty, because nobody has seen everything.	Fem personer gav stjärnor till fem filmer. Många rutor är tomma, för ingen har sett allt.
+Five small programs in Python, from one line to a word counter. Nothing to install.	Fem små program i Python, från en enda rad till en ordräknare. Inget att installera.
+Fizz and buzz	Fizz och buzz
+For a long job an agent makes a plan. It does one step, looks at the result, corrects it, and goes on.	För ett långt jobb gör en agent en plan. Den tar ett steg, tittar på resultatet, rättar det och går vidare.
+For each slice the computer works out how strong the low and the high tones are. One slice becomes one column of the sound picture.	För varje skiva räknar datorn ut hur starka de låga och höga tonerna är. En skiva blir en kolumn i ljudbilden.
+For that you must look at every value, in a list or in a dictionary.	Då måste du titta på varje värde, i en lista eller i en ordlista.
+For the mean of a column, add up its values and divide by the number of rows.	För en kolumns medelvärde lägger du ihop dess värden och delar med antalet rader.
+Four errors come again and again. Each name tells you what to look for.	Fyra fel kommer om och om igen. Varje namn talar om vad du ska leta efter.
+Four machines hold the same model. The batch is shared out, and each machine works on its own part.	Fyra maskiner har samma modell. Batchen delas upp, och varje maskin arbetar med sin egen del.
+Fourteen days would work too.	Fjorton dagar skulle också fungera.
+Frames in a second	Rutor per sekund
+Friday	Fredag
+Friends in common ÷ all friends of the two, each counted once.	Gemensamma vänner ÷ de tvås alla vänner, var och en räknad en gång.
+Friends in common: {}. Friends in all: {}. They fit: {}	Gemensamma vänner: {}. Vänner totalt: {}. Passning: {}
+From an expert who has seen it	Från en expert som har sett den
+From letters to a voice	Från bokstäver till röst
+From scores to chances	Från poäng till sannolikheter
+From sound to letters	Från ljud till bokstäver
+From the length of the film	Från filmens längd
+From the stars people gave	Från stjärnorna som folk gav
+Functions that belong to a text follow after a dot. strip() removes the space at both ends, lower() makes all letters small.	Funktioner som hör till en text skrivs efter en punkt. strip() tar bort tomrummet i båda ändar, lower() gör alla bokstäver små.
+Get the loss below 0.2	Få ner förlusten under 0.2
+Give a language model a sum and let it try several times. Each try thinks in its own way.	Ge en språkmodell ett räknetal och låt den försöka flera gånger. Varje försök tänker på sitt eget sätt.
+Give both ways the same number of looks. Which one ends closer?	Ge båda sätten lika många tittar. Vilket slutar närmast?
+Give each person two numbers, and each film two numbers. Multiply them in pairs and add up. That should give the stars.	Ge varje person två tal och varje film två tal. Multiplicera dem parvis och lägg ihop. Det bör ge stjärnorna.
+Give rare words more weight	Ge sällsynta ord mer vikt
+Give the agent only the keys that its job needs. A door without a key stays shut, whatever the page says.	Ge agenten bara de nycklar som jobbet kräver. En dörr utan nyckel förblir stängd, vad sidan än säger.
+Give work a name	Ge ett arbete ett namn
+Go to a step of the run	Gå till ett steg i körningen
+Good cases ÷ all cases.	Gynnsamma fall ÷ alla fall.
+Good on what it learned from, bad on new rows: it learned them by heart.	Bra på det den lärde sig av, dålig på nya rader: den lärde sig dem utantill.
+Graphics cards cannot add 16 bits	Grafikkort kan inte addera med 16 bitar
+Guess from the nearest example	Gissa utifrån det närmaste exemplet
+Guess the length of the rhythm. When is the rest smallest?	Gissa rytmens längd. När är resten minst?
+Guesses	Gissningar
+Half the bits while training	Halva antalet bitar under träningen
+Height of the voice	Röstens tonhöjd
+Here are eight weeks of a small ice cream shop: how many cups it sold each day. It looks like a tangle.	Här är åtta veckor från en liten glassbutik: hur många bägare den sålde varje dag. Det ser ut som ett trassel.
+Hide a film that the person really chose, and let the model make its list. Is the film among the first five?	Göm en film som personen verkligen valde och låt modellen göra sin lista. Är filmen bland de fem första?
+Hiding is not the aim.	Att dölja är inte syftet.
+Hits on places {} and {}: NDCG {}	Träffar på plats {} och {}: NDCG {}
+Hours and minutes	Timmar och minuter
+How a model calls a tool	Så anropar en modell ett verktyg
+How alike are two meanings?	Hur lika är två betydelser?
+How big the number is	Hur stort talet är
+How do you choose test days for a forecast?	Hur väljer du testdagar för en prognos?
+How likely each move should be	Hur sannolikt varje drag ska vara
+How long can I send it back?	Hur länge kan jag skicka tillbaka det?
+How many doublings?	Hur många fördubblingar?
+How many times + 1	Antal gånger + 1
+How many words are wrong?	Hur många ord är fel?
+How much is {} × 24?	Hur mycket är {} × 24?
+How much noise is called the strength. A little keeps your shapes. A lot, and your picture is forgotten.	Hur mycket brus det är kallas styrkan. Lite behåller dina former. Mycket, och din bild är glömd.
+How often it is used	Antal gånger den används
+How the model uses the page	Hur modellen använder sidan
+How warm is {} °C in Fahrenheit?	Hur varmt är {} °C i Fahrenheit?
+I cannot log in	Jag kan inte logga in
+I read the error, correct the form and try again.	Jag läser felet, rättar formuläret och försöker igen.
+I want my money again	Jag vill ha pengarna tillbaka
+If nothing changes, the loop never ends. Then you stop the program yourself. On most computers the keys are Ctrl and C.	Om inget ändras tar slingan aldrig slut. Då stoppar du programmet själv. På de flesta datorer är tangenterna Ctrl och C.
+If the answer changes when a part is off, the part was used.	Om svaret ändras när en del är avstängd användes den delen.
+If the word is in count, add 1. Otherwise begin with 1.	Finns ordet i count, lägg till 1. Börja annars med 1.
+In code, = does not mean equal. It means: work out the right side, then store it under the name on the left.	I kod betyder = inte ”är lika med”. Det betyder: räkna ut högersidan och lagra den sedan under namnet till vänster.
+In the result	I resultatet
+In the settings of the run	Bland körningens inställningar
+In training, a number usually takes 32 bits. With 16 bits it needs half the memory, and most sums run faster.	Vid träning tar ett tal oftast 32 bitar. Med 16 bitar behövs halva minnet, och de flesta beräkningar går fortare.
+Inputs × outputs, plus one bias for each output.	Indata × utdata, plus en bias för varje utdata.
+Inside the function this name gets a value only later. Give it a value first, or pass it in as an argument.	Inuti funktionen får det här namnet ett värde först senare. Ge det ett värde först, eller skicka in det som argument.
+Is it a prime number?	Är det ett primtal?
+Is the list good?	Är listan bra?
+Is this review friendly? People must write the answers that a model learns from. So let two people judge the same 20 texts.	Är den här recensionen vänlig? Människor måste skriva svaren som en modell lär sig av. Låt därför två personer bedöma samma 20 texter.
+It adds 1 to every number	Den lägger till 1 till varje tal
+It adds 1 to the first number	Den lägger till 1 till det första talet
+It already finds nearly every page.	Den hittar redan nästan varje sida.
+It becomes more likely, 5 is above zero	Det blir mer sannolikt, 5 är över noll
+It can only judge pages that it gets to read.	Den kan bara bedöma sidor som den får läsa.
+It compares what a model said with the truth. You will meet this number on every page about tests.	Den jämför det en modell sa med sanningen. Du möter det här talet på varje sida om tester.
+It counts every word the same. But one lost word can turn the meaning around.	Den räknar alla ord lika. Men ett enda förlorat ord kan vända på betydelsen.
+It does not fit in one.	Den får inte plats i ett.
+It fits. Passes before one step: {}	Det får plats. Pass före ett steg: {}
+It follows what is rewarded.	Den följer det som belönas.
+It has none yet.	Den har inga än.
+It is a goal. So this shot becomes a bit more likely next time. After a miss, nothing changes here.	Det blir mål. Därför blir det skottet lite mer sannolikt nästa gång. Efter en miss ändras ingenting här.
+It is a good sign, but try new ones	Det är ett gott tecken, men prova nya
+It is a smaller picture	Det är en mindre bild
+It is chance that you can repeat, if you know the seed.	Det är en slump som du kan upprepa, om du känner till fröet.
+It is right for every animal	Det har rätt för alla djur
+It is right for everyone who is not ill: 100 − the share who are.	Den har rätt för alla som inte är sjuka: 100 − andelen som är det.
+It is the rhythm that matters, not the amount.	Det är rytmen som räknas, inte mängden.
+It is. Python itself wrote this message.	Det är det. Python skrev själv det här meddelandet.
+It may help a little, but it is not exact.	Det kan hjälpa lite, men det är inte exakt.
+It needs {} GB and does not fit	Det behöver {} GB och får inte plats
+It never goes past the number in the brackets.	Den går aldrig förbi talet i parentesen.
+It never sees a map.	Den ser aldrig någon karta.
+It only knows moves and rewards.	Den känner bara till drag och belöningar.
+It only writes text. A form is text too.	Den skriver bara text. Ett formulär är också text.
+It printed far too much, so it was stopped. Check when the loop ends.	Det skrev ut alldeles för mycket, så det stoppades. Se efter när slingan tar slut.
+It puts a 1 at the end	Den sätter en 1:a på slutet
+It ran and printed nothing. print(…) shows a value.	Det kördes och skrev inte ut något. print(…) visar ett värde.
+It ran for ten seconds without an end. Most often a while loop never becomes False: check that something in the loop changes what it asks about.	Det körde i tio sekunder utan att ta slut. Oftast är det en while-slinga som aldrig blir False: se efter att något i slingan ändrar det den frågar om.
+It still shows the way.	Det visar fortfarande vägen.
+It takes {} cards, so it must be cut	Det krävs {} kort, så den måste delas
+It would have shown big mistakes. It is only small.	Det skulle ha visat stora misstag. Det är bara litet.
+It would only fail sooner.	Den skulle bara misslyckas tidigare.
+Join each speck of noise to a picture with a straight line. The network learns which way the lines lead.	Koppla varje brusprick till en bild med en rak linje. Nätverket lär sig vart linjerna leder.
+Join equal neighbours first, then take out the blanks.	Slå ihop lika grannar först, ta sedan bort tomtecknen.
+Kappa takes this chance away: 0 is no better than chance, 1 is perfect. Is it low? Then write clearer rules and try again.	Kappa tar bort slumpen: 0 är inte bättre än slumpen, 1 är perfekt. Är det lågt? Skriv då tydligare regler och försök igen.
+Keep a sum and a count for every city. Divide at the end.	Håll en summa och ett antal för varje stad. Dela på slutet.
+Keep one of them in a third name before you write over it.	Spara det ena i ett tredje namn innan du skriver över det.
+Keep the long words	Behåll de långa orden
+Keep the result in a name. Build the new inputs: result if x == "last", otherwise x.	Håll resultatet i ett namn. Bygg de nya indata: result om x == "last", annars x.
+Keep the values above the limit. Add them and divide by how many were kept.	Behåll värdena över gränsen. Lägg ihop dem och dela med hur många som behölls.
+Keys the agent does not get	Nycklar som agenten inte får
+Kind of number	Sorts tal
+Learn the habit itself	Lär in själva vanan
+Learning by trying, in depth	Lära genom att prova, på djupet
+Length of a slice	En skivas längd
+Length was not rewarded.	Längden belönades inte.
+Let a loop do the work	Låt en slinga göra jobbet
+Let it answer from the page	Låt den svara utifrån sidan
+Let one result feed the next	Låt ett resultat mata nästa
+Let the clicks come in. When does the order change?	Låt klicken komma in. När ändras ordningen?
+Let the player shoot and watch the chances.	Låt spelaren skjuta och följ sannolikheterna.
+Let the sketch count more or less, and change the words.	Låt skissen väga mer eller mindre, och ändra orden.
+Likes and links	Gillanden och länkar
+Limit {}: {} of {} faults found, {} false alarms	Gräns {}: {} av {} fel hittade, {} falska larm
+Line {}	Rad {}
+Line {} runs next, inside {}.	Rad {} körs härnäst, inuti {}.
+Line {} runs next.	Rad {} körs härnäst.
+Lists, texts and tables	Listor, texter och tabeller
+Long and good are two different things.	Långt och bra är två olika saker.
+Long answers, good or not	Långa svar, bra eller inte
+Look again, more closely	Titta igen, noggrannare
+Look at how many friends there are in all.	Se hur många vänner det finns totalt.
+Look at the bakery's days	Titta på bageriets dagar
+Look for a seed that scores higher	Letar efter ett frö med högre resultat
+Look it up by name	Slå upp med namn
+Look it up, if it wrote a note	Slå upp den, om den skrev en anteckning
+Look up	Slå upp
+Look up each key, then calculate with the values.	Slå upp varje nyckel och räkna sedan med värdena.
+Looks	Tittar
+Loss that jumps up and down means the steps are too big.	En förlust som hoppar upp och ner betyder att stegen är för stora.
+Low temperature: the likeliest token nearly always. High: more surprises.	Låg temperatur: nästan alltid den mest sannolika token. Hög: fler överraskningar.
+Lower the limit	Sänker gränsen
+Lower the strength	Sänker styrkan
+Make text small letters, take out the commas and dots, and cut it into words. Store the list in words.	Gör bokstäverna i text små, ta bort kommatecken och punkter och dela den i ord. Lagra listan i words.
+Make the job longer, and choose how many notes are written for each page.	Gör jobbet längre och välj hur många anteckningar som skrivs för varje sida.
+Make the job longer, and choose how many slips the checks find.	Gör jobbet längre och välj hur många missar kontrollerna hittar.
+Make the number a text with str()	Gör talet till en text med str()
+Make the picture bigger	Gör bilden större
+Many models want a table with rows and columns. But numbers over time are only one long row.	Många modeller vill ha en tabell med rader och kolumner. Men siffror över tid är bara en enda lång rad.
+Many things in a row	Många saker i rad
+Mask	Mask
+May I delete this?	Får jag radera det här?
+May I use your voice?	Får jag använda din röst?
+Meaning counts	Betydelsens vikt
+Measure the simplest rule	Mät den enklaste regeln
+Minutes	Minuter
+Mistake	Misstag
+More documents do not make the answers more faithful.	Fler dokument gör inte svaren trognare.
+More kinds of AI	Fler sorters AI
+More letters	Fler bokstäver
+More machines do not make it forget.	Fler maskiner får den inte att glömma.
+More steps mean more places to slip.	Fler steg ger fler ställen att missa på.
+More time does not bring a page that is missing.	Mer tid hämtar inte en sida som saknas.
+Most of the time goes into talking	Det mesta av tiden går åt till prat
+Most work needs several steps, and each one builds on the one before.	Det mesta arbetet kräver flera steg, och vart och ett bygger på det föregående.
+Move the cut. Does the model always beat last week?	Flytta snittet. Slår modellen alltid förra veckan?
+Move the expectation. When are the pushes smallest?	Flytta förväntningen. När är knuffarna minst?
+Move the limit and find the best score.	Flytta gränsen och hitta det bästa resultatet.
+Move the limit. Find all faults with few false alarms.	Flytta gränsen. Hitta alla fel med få falska larm.
+Move the limit. The filter and the mean follow.	Flytta gränsen. Filtret och medelvärdet följer med.
+Move the position, also below zero and past the end.	Flytta positionen, även under noll och förbi slutet.
+Move the target. Then set the multiplier to 1.	Flytta målet. Sätt sedan multiplikatorn till 1.
+Move the temperature and watch which line runs.	Flytta temperaturen och se vilken rad som körs.
+Move the two hits through the list.	Flytta de två träffarna genom listan.
+Multiply and add	Multiplicera och lägg ihop
+Multiply by	Multiplicera med
+Multiply by the slope once for every layer.	Multiplicera med lutningen en gång för varje lager.
+Multiply each input by its weight, add them up, then add the bias.	Multiplicera varje indata med dess vikt, lägg ihop dem och lägg sedan till bias.
+Multiply number by number, then add up.	Multiplicera tal för tal, lägg sedan ihop.
+Multiply the chance of one step by itself, once for each step.	Multiplicera ett stegs sannolikhet med sig själv, en gång för varje steg.
+Multiply the lists number by number and add up.	Multiplicera listorna tal för tal och lägg ihop.
+Multiply the numbers in pairs, then add up.	Multiplicera talen parvis, lägg sedan ihop.
+Multiply the possibilities of everything that was not noted.	Multiplicera möjligheterna för allt som inte antecknades.
+Multiply the slopes along the way.	Multiplicera lutningarna längs vägen.
+Multiply the two shares: the page must be found, and then followed.	Multiplicera de två andelarna: sidan måste hittas och sedan följas.
+Multiply two tables	Multiplicera två tabeller
+Multiply x by	Multiplicera x med
+My program	Mitt program
+My screen stays black	Min skärm förblir svart
+NameError: unknown name. TypeError: kinds that do not fit. IndexError: no such position.	NameError: okänt namn. TypeError: sorter som inte passar. IndexError: ingen sådan position.
+Nearest page: {}, fit {}	Närmaste sida: {}, passning {}
+Nearly all texts get the same answer	Nästan alla texter får samma svar
+Neither of them	Ingen av dem
+Neurons × the share that stays.	Neuroner × andelen som blir kvar.
+New chance	Ny sannolikhet
+New here	Ny här
+New weight = weight − step size × slope.	Ny vikt = vikt − stegstorlek × lutning.
+News travels one bond in each round.	Nyheter går en bindning i varje varv.
+Next exercise	Nästa övning
+No name holds a value yet.	Inget namn har något värde än.
+No piece holds the whole answer	Ingen bit har hela svaret
+No row is left, so there is no mean	Ingen rad är kvar, så det finns inget medelvärde
+No word has to be the same. The question about a black screen finds the page about the display.	Inget ord måste vara detsamma. Frågan om en svart skärm hittar sidan om displayen.
+No, it never sees that page	Nej, den ser aldrig den sidan
+No, nothing came back	Nej, inget kom tillbaka
+No, the next round goes on from there.	Nej, nästa varv fortsätter därifrån.
+No, the simple guess is better	Nej, den enkla gissningen är bättre
+No, the word is missing	Nej, ordet saknas
+Nobody has to watch it for that.	Ingen behöver titta på den för det.
+Nobody noted the data or the settings. There were {} versions of the data and {} settings. How many runs could it have been?	Ingen antecknade datan eller inställningarna. Det fanns {} versioner av datan och {} inställningar. Hur många körningar kunde det ha varit?
+Nobody types these numbers in. Training moves them until the known stars fit. Then the empty cells can be filled too.	Ingen skriver in de här talen. Träningen flyttar dem tills de kända stjärnorna stämmer. Då kan även de tomma rutorna fyllas i.
+Nobody wants that. The saved file can use 16 bits.	Det vill ingen. Den sparade filen kan använda 16 bitar.
+Noise becomes a picture along a path. At every stop the network looks, and says which way to go.	Brus blir till en bild längs en väg. Vid varje stopp tittar nätverket och säger åt vilket håll man ska gå.
+Not at all, it must wait	Inte alls, den får vänta
+Not at all, use one card	Inte alls, jag använder ett kort
+Not too far at once	Inte för långt på en gång
+Not yet.	Inte än.
+Note four things for each run: the data, the settings, the version of the code, and the result.	Anteckna fyra saker för varje körning: datan, inställningarna, kodens version och resultatet.
+Notes for each page	Anteckningar per sida
+Nothing can be divided by zero. Check the value under the line first.	Ingenting kan delas med noll. Kontrollera först värdet du delar med.
+Nothing changed	Ingenting ändrat
+Nothing has been read yet	Ingenting har lästs än
+Nothing in the loop asks about 10.	Inget i slingan frågar om 10.
+Nothing ran, so there are no steps.	Inget har körts, så det finns inga steg.
+Nothing, points are points	Ingenting, poäng är poäng
+Now any model for tables can learn from it. The first week has no past to look at, so its rows are left out.	Nu kan vilken tabellmodell som helst lära sig av det. Första veckan har inget förflutet att titta på, så dess rader utelämnas.
+Now clean up. First join what repeats, then take out the blanks. What is left is the word.	Städa nu upp. Slå först ihop det som upprepas, ta sedan bort tomtecknen. Det som blir kvar är ordet.
+Now divide by four and take one step. It is the same step as with all 64 at once. It only took more passes.	Dela nu med fyra och ta ett steg. Det är samma steg som med alla 64 på en gång. Det krävdes bara fler pass.
+Now give every dot a place. Dots that meet on walks are pulled together, the others are pushed apart. Groups appear by themselves.	Ge nu varje prick en plats. Prickar som möts på promenader dras ihop, de andra skjuts isär. Grupper uppstår av sig själva.
+Now measure the distance to a known voice. Closer than the limit means: the same person.	Mät nu avståndet till en känd röst. Närmare än gränsen betyder: samma person.
+Now put it together. This function gets the weight of an animal and answers cat or dog, with one if.	Nu sätter du ihop det. Den här funktionen får ett djurs vikt och svarar katt eller hund, med ett enda if.
+Nowhere, it is only chance	Ingenstans, det är bara slump
+Numbers and texts	Tal och texter
+Numbers behind AI	Talen bakom AI
+Numbers over time	Siffror över tid
+Numbers that came as text	Tal som kom som text
+Of the alarms, how many were real: real alarms ÷ all alarms.	Hur många av larmen var riktiga: riktiga larm ÷ alla larm.
+Of the real cases, how many were found: found ÷ real cases.	Hur många av de riktiga fallen hittades: hittade ÷ riktiga fall.
+Off by about {} stars. Unseen films: {} and {}	Fel med omkring {} stjärnor. Osedda filmer: {} och {}
+Off by {} with one look a step, by {} with two	Fel {} med en titt per steg, {} med två
+Old chance × (1 + the limit).	Gammal sannolikhet × (1 + gränsen).
+Old values, gone	Gamla värden, borta
+On Monday a run reaches 91%. On Friday you want it again. But which of the many runs was it?	På måndagen når en körning 91 %. På fredagen vill du ha den igen. Men vilken av de många körningarna var det?
+On a bent road, big steps miss the goal. On a straight road, even one long step arrives.	På en krokig väg missar stora steg målet. På en rak väg kommer även ett enda långt steg fram.
+On new days the model is off by {} on average. "Same as last week" is off by {}. Is the model worth its work?	På nya dagar är modellens fel {} i genomsnitt. Felet för ”samma som förra veckan” är {}. Är modellen värd sitt arbete?
+On rows kept apart in training	På rader som hölls undan vid träningen
+Once, when the code is clean	En gång, när koden är ren
+One = stores a value. Two == ask whether two values are the same.	Ett = lagrar ett värde. Två == frågar om två värden är lika.
+One card is enough	Ett kort räcker
+One change at a time	En ändring i taget
+One common way: the model looks at slice after slice and guesses a letter for each. A long sound gives the same letter many times.	Ett vanligt sätt: modellen tittar på skiva efter skiva och gissar en bokstav för varje. Ett långt ljud ger samma bokstav många gånger.
+One file is damaged	En fil är skadad
+One line, {} numbers changed. The shape stays (2, 3).	En rad, {} tal ändrade. Formen är fortfarande (2, 3).
+One lucky try can mislead. If the model turns everything over for it, its older skills are gone.	Ett lyckat försök kan vilseleda. Om modellen vänder upp och ner på allt för det är dess gamla färdigheter borta.
+One machine needs {} seconds for a step. Now {} machines share the work, and talking takes {} seconds. How long is a step?	En maskin behöver {} sekunder för ett steg. Nu delar {} maskiner på arbetet, och pratet tar {} sekunder. Hur långt är ett steg?
+One of the values is None, which is nothing. Often a function is missing its return.	Ett av värdena är None, alltså ingenting. Ofta saknar en funktion sin return.
+One of them may be good.	En av dem kan vara bra.
+One point may be luck.	En poäng kan vara tur.
+One result feeds the next	Ett resultat matar nästa
+One round of grouping	Ett varv av gruppering
+One run may just be lucky. Train with several seeds, and tell the mean and the spread.	En enda körning kan bara ha haft tur. Träna med flera frön och ange medelvärdet och spridningen.
+One run says nothing about the spread	En körning säger inget om spridningen
+One score for every page. A word that every page has should not help any of them.	Ett resultat för varje sida. Ett ord som alla sidor har ska inte hjälpa någon av dem.
+One step at a time	Ett steg i taget
+One step of a tokenizer	Ett steg av en tokeniserare
+One that can chat gives real answers. The small demo model works for the steps, but it cannot really talk.	En som kan chatta ger riktiga svar. Den lilla demomodellen räcker för stegen, men den kan inte prata på riktigt.
+One way is by layers. Each card holds a few floors and hands its numbers to the next. That needs little talking.	Ett sätt är lagervis. Varje kort har några våningar och skickar sina tal till nästa. Det kräver lite prat.
+Only at the end is the code opened, once, and the big picture appears. Each step had 48 times fewer numbers to clean.	Först på slutet öppnas koden, en enda gång, och den stora bilden syns. Varje steg hade 48 gånger färre tal att rensa.
+Only if it is a number	Bara om det är ett tal
+Only if one example fits at a time.	Bara om ett exempel i taget får plats.
+Only if you ignore the places.	Bara om du struntar i platserna.
+Only if you train the model again	Bara om du tränar om modellen
+Open a lesson's program	Öppna en lektions program
+Open an exercise	Öppna en övning
+Open any text model you have. If you have none, choose the small demo model on the Models page. It comes with the app. It is a toy: every part works, but what it writes makes no sense.	Öppna valfri textmodell som du har. Har du ingen väljer du den lilla demomodellen på sidan Modeller. Den följer med appen. Det är en leksak: varje del fungerar, men det den skriver är nonsens.
+Or the page was found, but the answer says something else. Then the answer is not faithful to the page.	Eller så hittades sidan, men svaret säger något annat. Då är svaret inte troget mot sidan.
+Our ears hear small steps between low tones, but not between high ones. So there are many narrow bands below and few wide ones above.	Våra öron hör små steg mellan låga toner, men inte mellan höga. Därför finns det många smala band nertill och få breda upptill.
+Output = input + what the layer adds.	Utdata = indata + det lagret lägger till.
+Overlap ÷ the area both cover together.	Överlapp ÷ ytan som båda täcker tillsammans.
+Pages brought	Hämtade sidor
+Pages kept	Behållna sidor
+Pages read	Lästa sidor
+Pages × thousandths of a second for each, divided by 1,000.	Sidor × tusendels sekunder för varje, delat med 1 000.
+Paint small, then enlarge	Måla smått, förstora sedan
+Pay the bill	Betala räkningen
+People whose film was in the first five ÷ all people.	Personer vars film var bland de fem första ÷ alla personer.
+People × the share that gets the new version.	Personer × andelen som får den nya versionen.
+People × tokens ÷ one million × price.	Personer × tokens ÷ en miljon × pris.
+Perhaps, but a wanted change does the same.	Kanske, men en avsiktlig ändring ger samma sak.
+Pick on the map first, then look	Välj på kartan först, titta sedan
+Pick the test days at random, and the model has already seen the days after them. In real life nobody has.	Väljer du testdagarna slumpvis har modellen redan sett dagarna efter dem. I verkligheten har ingen det.
+Picked for a closer look	Utvalda för en närmare titt
+Pictures that move	Bilder som rör sig
+Piece {} holds the whole answer	Bit {} har hela svaret
+Pieces of any size can overlap.	Bitar av vilken storlek som helst kan överlappa.
+Places in the two lists: page A {} and {}, page B {} and {}, page C {} and {}. Which page wins after joining?	Platser i de två listorna: sida A {} och {}, sida B {} och {}, sida C {} och {}. Vilken sida vinner efter sammanslagningen?
+Position	Position
+Position {} holds {}	Position {} innehåller {}
+Positions start at 0, and [-1] is the last value.	Positioner börjar på 0, och [-1] är det sista värdet.
+Precision and recall	Precision och täckning
+Predict a number instead of a name, and be better than the simplest rule.	Förutsäg ett tal i stället för ett namn, och var bättre än den enklaste regeln.
+Predict the next word	Förutsäg nästa ord
+Predict tomorrow's sales	Förutsäg morgondagens försäljning
+Press Run. What the program prints comes here.	Tryck på Kör. Det programmet skriver ut kommer hit.
+Price	Pris
+Prices	Priser
+Print five lines. The first has one #, the second two, and so on.	Skriv ut fem rader. Den första har ett #, den andra två och så vidare.
+Print the numbers from 1 to 15. For multiples of 3 print fizz instead, for multiples of 5 buzz, and for both fizzbuzz.	Skriv ut talen från 1 till 15. Skriv i stället fizz för multiplar av 3, buzz för multiplar av 5 och fizzbuzz för multiplar av båda.
+Print the word Hello, and on the next line the number 42.	Skriv ut ordet Hello, och på nästa rad talet 42.
+Printed so far	Utskrivet hittills
+Programs from the lessons	Program från lektionerna
+Put both together: one score for every page, and the best one wins.	Sätt ihop de båda: ett resultat för varje sida, och den bästa vinner.
+Put in a warm Saturday with an offer, then a cold Tuesday without one. Does the answer change the way you expect?	Mata in en varm lördag med erbjudande och sedan en kall tisdag utan. Ändras svaret så som du väntar dig?
+Put the known numbers in order and take the middle one.	Ställ de kända talen i ordning och ta det mittersta.
+Put what was said above what was written. A word can be swapped, missing, or added.	Ställ det som sades ovanför det som skrevs. Ett ord kan vara utbytt, saknas eller ha lagts till.
+Python cannot read this line. Look for a missing bracket, quote or colon here or in the line above.	Python kan inte läsa den här raden. Leta efter en parentes, ett citattecken eller ett kolon som saknas här eller på raden ovanför.
+Python does not know this name. Check the spelling, or give it a value before this line. A text needs quotes.	Python känner inte till det här namnet. Kontrollera stavningen, eller ge det ett värde före den här raden. En text behöver citattecken.
+Python from zero	Python från noll
+Python has this, but the Code lab does not. Everything in the lessons works without it.	Python har det här, men inte Kodlabbet. Allt i lektionerna fungerar utan det.
+Python is a language for telling a computer what to do. The word print means: show this on the screen.	Python är ett språk för att säga åt en dator vad den ska göra. Ordet print betyder: visa det här på skärmen.
+Python keeps numbers and texts apart. Between two numbers, + adds.	Python håller isär tal och texter. Mellan två tal lägger + ihop.
+Python loop	Python-slinga
+Python reports an error	Python rapporterar ett fel
+Raise the limit a little	Höjer gränsen lite
+Rank × (inputs + outputs).	Rang × (indata + utdata).
+Rare words count more	Sällsynta ord väger mer
+ReLU: below zero becomes zero, above zero stays.	ReLU: under noll blir noll, över noll förblir som det är.
+Read mails	Läsa mejl
+Read the Code lab	Läs Kodlabbet
+Read the last line first: it says what is wrong. Then look for the line number: it says where.	Läs sista raden först: den säger vad som är fel. Leta sedan efter radnumret: det säger var.
+Read the last line of the error and the line number. Each run shows the next mistake.	Läs felets sista rad och radnumret. Varje körning visar nästa fel.
+Read the red text	Läs den röda texten
+Read the summary again	Läsa sammanfattningen igen
+Remember it with more thinking	Komma ihåg den genom att tänka mer
+Repair a broken program	Laga ett trasigt program
+Repair a program	Laga ett program
+Repair the display	Laga displayen
+Reset the password	Återställ lösenordet
+Reward now + how much the future counts × the best value from there.	Belöning nu + hur mycket framtiden räknas × det bästa värdet därifrån.
+Reward − what was expected. Below zero means: do it less.	Belöning − det som väntades. Under noll betyder: gör det mer sällan.
+Rewards for thinking	Belöning för att tänka
+Rhythm in days	Rytm i dagar
+Rhythm of {} days: the rest is {} cups a day	Rytm på {} dagar: resten är {} bägare per dag
+Right answers ÷ all answers × 100.	Rätta svar ÷ alla svar × 100.
+Right. 25 is equal to 25, not bigger.	Rätt. 25 är lika med 25, inte större.
+Right. Nobody knows it today.	Rätt. Ingen vet det i dag.
+Right. The job does not need it, and it cannot be undone.	Rätt. Jobbet kräver det inte, och det går inte att ångra.
+Right. The two words are used in the same way.	Rätt. De två orden används på samma sätt.
+Right. Then the first search must bring more, or search better.	Rätt. Då måste den första sökningen hämta fler, eller söka bättre.
+Right. x only grows, so it always stays above 0.	Rätt. x bara växer, så det är alltid över 0.
+Room − everything already in it.	Utrymme − allt som redan finns i det.
+Round brackets call a function, and this is not one. For a place in a list use square brackets. Perhaps you used the name of a function for a value.	Runda parenteser anropar en funktion, och det här är ingen. För en plats i en lista används hakparenteser. Kanske har ett värde fått samma namn som en funktion.
+Rounds done	Gjorda varv
+Rounds: {}. This atom knows of {} of the {} atoms	Varv: {}. Den här atomen känner till {} av de {} atomerna
+Row of the first times column of the second.	Rad i den första gånger kolumn i den andra.
+Rows of records	Rader med uppgifter
+Rows × the share. 20% is 0.2.	Rader × andelen. 20 % är 0.2.
+Rows ÷ batch size gives the steps of one round. Then × rounds.	Rader ÷ batchstorlek ger stegen i ett varv. Sedan × varv.
+Run both with several seeds	Kör båda med flera frön
+Run the program	Kör programmet
+Running…	Kör…
+Same group: {} apart. Different groups: {}	Samma grupp: {} ifrån varandra. Olika grupper: {}
+Saturday	Lördag
+Say hello	Säg hej
+Score a page	Poängsätt en sida
+Search by meaning is weak with names and numbers. Part X-204 and part X-205 lie almost on the same place.	Sökning på betydelse är svag på namn och nummer. Del X-204 och del X-205 ligger nästan på samma plats.
+Second hit on place	Andra träffen på plats
+Second look back	Andra titten bakåt
+Second look: {} pages × {} seconds = {} seconds	Andra titten: {} sidor × {} sekunder = {} sekunder
+Second number	Andra talet
+Seconds × frames in each second.	Sekunder × rutor per sekund.
+Seconds × measurements in each second.	Sekunder × mätningar per sekund.
+Seeds	Frön
+Send a parcel back	Skicka tillbaka ett paket
+Send mails	Skicka mejl
+Set a limit	Sätt en gräns
+Set a limit on its steps. And let it ask a person before anything that cannot be undone.	Sätt en gräns för antalet steg. Och låt den fråga en människa före allt som inte går att ångra.
+Set both values. Click a card to switch between number and text.	Ställ in båda värdena. Klicka på ett kort för att växla mellan tal och text.
+Set the limit, then push the new chance up.	Ställ in gränsen och tryck sedan upp den nya sannolikheten.
+Set the two numbers. The whole array follows.	Ställ in de två talen. Hela arrayen följer med.
+Seven days hold each weekday once	Sju dagar innehåller varje veckodag en gång
+Seven is enough to be sure	Sju räcker för att vara säker
+Share right	Andel rätt
+Shots	Skott
+Side ÷ patch, times itself.	Sida ÷ patch, gånger sig självt.
+Side − filter + 1: the filter must fit inside.	Sida − filter + 1: filtret måste få plats inuti.
+Size does not bring it back.	Storleken hämtar inte tillbaka den.
+Sketch	Skiss
+Slices read	Lästa skivor
+Slips found	Hittade missar
+Slope × size, then add the start.	Lutning × storlek, lägg sedan till starten.
+Small models from nothing	Små modeller från grunden
+Small slips add up. If each step is right 95 times in 100, twenty steps all go right only 36 times in 100.	Små missar blir många. Om varje steg går rätt 95 gånger av 100 går alla tjugo steg rätt bara 36 gånger av 100.
+So a second network guesses how many points will come. It is called the critic. What counts is points minus guess.	Därför gissar ett andra nätverk hur många poäng som kommer. Det kallas kritikern. Det som räknas är poäng minus gissning.
+So all frames are painted together. Each spot also looks at the same spot in the frames before and after.	Därför målas alla rutor tillsammans. Varje ställe tittar också på samma ställe i rutorna före och efter.
+So change one thing, measure, and put it back. Now each idea has its own number. One of them even did harm.	Ändra därför en sak, mät och ställ tillbaka den. Nu har varje idé sitt eget tal. En av dem gjorde till och med skada.
+So check after each step. A slip found at once costs one step. A slip found at the end can cost the whole job.	Kontrollera därför efter varje steg. En miss som hittas direkt kostar ett steg. En miss som hittas på slutet kan kosta hela jobbet.
+So compare the new chance with the old one. Once it has grown by a fifth, pushing further brings nothing more.	Jämför därför den nya sannolikheten med den gamla. När den har vuxit med en femtedel ger det inget mer att knuffa vidare.
+So give a sketch too, or a map of near and far. A helper network reads it and guides every step.	Ge därför också en skiss, eller en karta över nära och långt borta. Ett hjälpnätverk läser den och styr varje steg.
+So it reads only the pages that were brought, and puts the best on top. Only those few go to the language model.	Därför läser den bara sidorna som hämtades och lägger de bästa överst. Bara de få går till språkmodellen.
+So learn what is normal. Then measure how far each new value is from what was expected.	Lär dig därför vad som är normalt. Mät sedan hur långt varje nytt värde är från det väntade.
+So make a cut in time. Learn from all days before it, test on the days after it. Then move the cut and do it again.	Gör därför ett snitt i tiden. Lär av alla dagar före det, testa på dagarna efter det. Flytta sedan snittet och gör om det.
+So measure both by themselves. A bad search and a careless answer need different cures.	Mät därför båda för sig. En dålig sökning och ett slarvigt svar behöver olika botemedel.
+So reward what you really want: a clean floor at the end. And always watch what the model does for its points.	Belöna därför det du verkligen vill ha: ett rent golv på slutet. Och titta alltid på vad modellen gör för sina poäng.
+So run both and join the two lists. A page that stands high in both comes out on top.	Kör därför båda och slå ihop de två listorna. En sida som står högt i båda hamnar överst.
+So take walks. From each dot, follow the lines by chance and note which dots you meet.	Ta därför promenader. Följ linjerna på måfå från varje prick och anteckna vilka prickar du möter.
+So that a thing stays the same thing	För att en sak ska förbli samma sak
+So the noise is taken away somewhere smaller: in the short code of an autoencoder.	Därför tas bruset bort på ett mindre ställe: i den korta koden från en autoencoder.
+So the pieces overlap a little. What is cut in one piece is whole in the next one.	Därför överlappar bitarna lite. Det som är avskuret i en bit är helt i nästa.
+So use two small networks: one for people, one for things. Both give a place on the same map. The places of the things are stored.	Använd därför två små nätverk: ett för människor, ett för saker. Båda ger en plats på samma karta. Sakernas platser lagras.
+So write yesterday and last week next to today. Each day becomes one row: the past is the question, today is the answer.	Skriv därför gårdagen och förra veckan bredvid i dag. Varje dag blir en rad: det förflutna är frågan, i dag är svaret.
+So x = x + 1 makes x one bigger. The new value takes the place of the old one.	Så x = x + 1 gör x ett större. Det nya värdet tar det gamlas plats.
+Solution	Lösning
+Something in them is different	Något i dem är olika
+Something inside the loop must change. Here x doubles in every round, until it is no longer below 20.	Något inuti slingan måste ändras. Här fördubblas x i varje varv, tills det inte längre är under 20.
+Something is not right	Något stämmer inte
+Sound in slices	Ljud i skivor
+Speech and sound	Tal och ljud
+Speech changes all the time. So the sound is cut into short slices, often 25 thousandths of a second long, that overlap.	Tal förändras hela tiden. Därför skärs ljudet i korta skivor, ofta 25 tusendels sekunder långa, som överlappar.
+Speed is the number of frames in a second.	Farten är antalet rutor per sekund.
+Spell the name as it was given	Stava namnet så som det gavs
+Split into training and test	Dela upp i träning och test
+Square both, add, take the root.	Kvadrera båda, lägg ihop, ta roten.
+Square brackets need a list, a text or a dict in front of them.	Hakparenteser behöver en lista, en text eller en ordlista framför sig.
+Square each miss, then take the mean.	Kvadrera varje miss och ta sedan medelvärdet.
+Start again	Börja om
+Start with 0. zip(a, b) gives the pairs.	Börja med 0. zip(a, b) ger paren.
+Start with an empty list. len(w) counts the letters, append adds a word.	Börja med en tom lista. len(w) räknar bokstäverna, append lägger till ett ord.
+Start with the first value. Whenever a value is bigger, store it and its position.	Börja med det första värdet. När ett värde är större lagrar du det och dess position.
+Start with what you do have: what most people like, what the person tells you, and what each film is about.	Börja med det du har: vad de flesta gillar, vad personen berättar för dig och vad varje film handlar om.
+Step by step	Steg för steg
+Step to the next	Steg till nästa
+Steps in a walk	Steg i en promenad
+Steps × looks for each step × time for one look.	Steg × tittar per steg × tiden för en titt.
+Stop in time	Stanna i tid
+Stop when x reaches	Stoppa när x når
+Store in mean a dict with the average temperature of every city.	Lagra i mean en ordlista med medeltemperaturen för varje stad.
+Store it under the name	Lagra det under namnet
+Store the sum 1 + 2 + 3 and so on up to 100 in total. Let a loop do it.	Lagra summan 1 + 2 + 3 och så vidare upp till 100 i total. Låt en slinga göra det.
+Storing them is easy. Finding the right words in them is not.	Att lagra dem är lätt. Att hitta rätt ord i dem är det inte.
+Strange sounds	Konstiga ljud
+Strangers are taken for the owner	Främlingar tas för ägaren
+Sunday	Söndag
+Swap two values	Byt plats på två värden
+Switch number and text	Växla mellan tal och text
+Switch on one idea at a time. Then find the best mix.	Slå på en idé i taget. Hitta sedan den bästa blandningen.
+Switch the notes on and off. How much is left to guess?	Slå på och av anteckningarna. Hur mycket återstår att gissa?
+Take a text apart	Ta isär en text
+Take the mean of seven days, and move on day by day. The rhythm of the week disappears. What stays is the trend.	Ta medelvärdet av sju dagar och flytta dig dag för dag. Veckans rytm försvinner. Det som blir kvar är trenden.
+Take the trend away and average all Mondays, all Tuesdays and so on. That is the season. What is left over is the rest.	Ta bort trenden och räkna medelvärdet av alla måndagar, alla tisdagar och så vidare. Det är säsongen. Det som blir över är resten.
+Take tokens from the likeliest down until their chances reach the limit.	Ta tokens från den mest sannolika och neråt tills deras sannolikheter når gränsen.
+Talking	Prat
+Talking takes time. With twice as many machines the work halves, but the talking does not. So the gain gets smaller and smaller.	Prat tar tid. Med dubbelt så många maskiner halveras arbetet, men inte pratet. Därför blir vinsten mindre och mindre.
+Taste as two short lists	Smak som två korta listor
+Teach a line by itself	Låt en linje lära sig själv
+Test each change on its own	Testar varje ändring för sig
+Test it as time runs	Testa så som tiden går
+Text stands in quotes and is shown as it is. Numbers stand without quotes, and the computer can calculate with them.	Text står inom citattecken och visas som den är. Tal står utan citattecken, och datorn kan räkna med dem.
+That follows the words harder, and words are vague about places.	Då följs orden hårdare, och ord är vaga om platser.
+That happens when the limit is too tight.	Det händer när gränsen är för snäv.
+That is a lot of work. Five seconds with 24 frames each are 120 pictures.	Det är mycket arbete. Fem sekunder med 24 rutor var är 120 bilder.
+That is a position. A list is made for it.	Det är en position. En lista är gjord för det.
+That is a problem for a search by exact words.	Det är ett problem för en sökning på exakta ord.
+That is part of its job, and easy to undo.	Det är en del av jobbet och lätt att ångra.
+That is picking luck, not a better model.	Då väljer du tur, inte en bättre modell.
+That is the share of words that were right.	Det är andelen ord som var rätt.
+That is what append does with a list.	Det är vad append gör med en lista.
+That it should think longer	Att den borde tänka längre
+That needs numbers: 5 + 5, without quotes.	Till det behövs tal: 5 + 5, utan citattecken.
+That only makes the score look good.	Det får bara resultatet att se bra ut.
+That was the last one. Every exercise is solved.	Det var den sista. Alla övningar är lösta.
+That would be a batch of 64.	Det vore en batch på 64.
+That would be replace(" ", "").	Det vore replace(" ", "").
+That would be the slow way.	Det vore det långsamma sättet.
+The Code lab has the modules math, random and statistics. For numpy and others, take your program to a Python on your computer.	Kodlabbet har modulerna math, random och statistics. För numpy och andra tar du programmet till ett Python på din dator.
+The alarm rings all day, and mostly for nothing. What do you do?	Larmet ringer hela dagen, och mest i onödan. Vad gör du?
+The answer drowns in other text	Svaret drunknar i annan text
+The answer is {}.	Svaret är {}.
+The batch has become too easy	Batchen har blivit för lätt
+The batch you want ÷ the examples that fit.	Batchen du vill ha ÷ exemplen som får plats.
+The big network looks at everything	Det stora nätverket tittar på allt
+The blank keeps the two groups of o apart.	Tomtecknet håller isär de två grupperna av o.
+The calendar is known in advance.	Kalendern är känd i förväg.
+The careful model needs {} thousandths of a second for a page. How many seconds does it need for {} pages?	Den noggranna modellen behöver {} tusendels sekunder för en sida. Hur många sekunder behöver den för {} sidor?
+The centre is the middle: add the numbers and divide by how many there are.	Mittpunkten är mitten: lägg ihop talen och dela med hur många de är.
+The colon after the question was missing	Kolonet efter frågan saknades
+The computer reads the lines from top to bottom, one at a time. Each print starts a new line on the screen.	Datorn läser raderna uppifrån och ner, en i taget. Varje print börjar en ny rad på skärmen.
+The critic expected 8 and the move brought 5. What happens?	Kritikern väntade sig 8 och draget gav 5. Vad händer?
+The data is the same	Datan är densamma
+The days after the ones it learned from	Dagarna efter dem den lärde sig av
+The days that are easiest to guess	De dagar som är lättast att gissa
+The detail is not in there.	Detaljen finns inte där.
+The dict has no such key. Ask with "in" first, or use get().	Ordlistan har ingen sådan nyckel. Fråga med ”in” först, eller använd get().
+The difference is what counts.	Det är skillnaden som räknas.
+The direction hardly changes on the way	Riktningen ändras knappt på vägen
+The drawing does not matter.	Ritningen spelar ingen roll.
+The error is about a name, not about a number.	Felet gäller ett namn, inte ett tal.
+The examples are the same.	Exemplen är desamma.
+The file is still called data.csv, but someone has corrected a price. Same name, other data.	Filen heter fortfarande data.csv, men någon har rättat ett pris. Samma namn, annan data.
+The file must be large	Filen måste vara stor
+The film has as many frames as before.	Filmen har lika många rutor som förut.
+The first search is fast but rough. It compares places on the map and brings back many pages at once.	Den första sökningen är snabb men grov. Den jämför platser på kartan och hämtar många sidor på en gång.
+The function calls itself without an end. It needs a case where it simply returns.	Funktionen anropar sig själv utan slut. Den behöver ett fall där den bara ger tillbaka ett svar.
+The function needs more values than it was given in the brackets.	Funktionen behöver fler värden än den fick i parentesen.
+The function was given more values than it takes.	Funktionen fick fler värden än den tar emot.
+The guesses are sales without the last day, the truth is sales without the first day.	Gissningarna är sales utan sista dagen, sanningen är sales utan första dagen.
+The guesses are: b, o, o, blank, o, k. Which word is it?	Gissningarna är: b, o, o, tomtecken, o, k. Vilket ord är det?
+The hidden film was in the first five for {} of {} people. Which share is that, from 0 to 1?	Den gömda filmen var bland de fem första för {} av {} personer. Vilken andel är det, från 0 till 1?
+The inner brackets first. What comes back goes into the function again.	De inre parenteserna först. Det som kommer tillbaka går in i funktionen igen.
+The inner sizes must be equal; the outer ones remain.	De inre måtten måste vara lika; de yttre blir kvar.
+The inputs are no longer like the ones it learned from: that is drift.	Indatan liknar inte längre den som modellen lärde sig av: det är drift.
+The job can be done, and a trick opens no door	Jobbet går att göra, och ett knep öppnar ingen dörr
+The job can be done, but {} of 3 doors are open to a trick	Jobbet går att göra, men {} av 3 dörrar är öppna för ett knep
+The job is to sum up your mails. Which keys does the agent really need?	Jobbet är att sammanfatta dina mejl. Vilka nycklar behöver agenten egentligen?
+The key {} is not there. Python stops.	Nyckeln {} finns inte. Python stannar.
+The kind of value does not matter. It was never handed back.	Värdets sort spelar ingen roll. Det lämnades aldrig tillbaka.
+The largest value	Det största värdet
+The last line says: NameError: name 'prise' is not defined. What do you check first?	Sista raden säger: NameError: name 'prise' is not defined. Vad kontrollerar du först?
+The learned roads are not perfectly straight, but nearly. So a few steps can be enough.	De inlärda vägarna är inte helt raka, men nästan. Därför kan några få steg räcka.
+The line above ends with a colon, so the next line must begin four spaces further in.	Raden ovanför slutar med kolon, så nästa rad måste börja fyra mellanslag längre in.
+The list has no such place. The first is 0 and the last is its length minus 1.	Listan har ingen sådan plats. Den första är 0 och den sista är längden minus 1.
+The list is [5, 8, 2]. Which value is at position 1?	Listan är [5, 8, 2]. Vilket värde har position 1?
+The loop adds each number to the total, one after the other.	Slingan lägger till varje tal till total, ett efter ett.
+The loop ends after {} rounds. x is {}	Slingan tar slut efter {} varv. x är {}
+The machine hums at night	Maskinen brummar på natten
+The map already knows both words.	Kartan känner redan till båda orden.
+The mean adds everything up, so one wild number pulls it. Add and divide.	Medelvärdet lägger ihop allt, så ett avvikande tal drar i det. Lägg ihop och dela.
+The melody and the timing	Melodin och rytmen
+The missing word counts too.	Ordet som saknas räknas också.
+The model does not even know the length.	Modellen känner inte ens till längden.
+The model guessed {}, where - is the blank. Which word is it?	Modellen gissade {}, där - är tomtecknet. Vilket ord är det?
+The model has forgotten something	Modellen har glömt något
+The model is finished then	Modellen är klar då
+The model writes a name and some values. Your program finds the function and runs it.	Modellen skriver ett namn och några värden. Ditt program hittar funktionen och kör den.
+The molecule stays as it is.	Molekylen förblir som den är.
+The move becomes less likely	Draget blir mindre sannolikt
+The name after for is a variable. In every round it holds the next value of the list.	Namnet efter for är en variabel. I varje varv har den listans nästa värde.
+The name of the weekday	Veckodagens namn
+The names are never read.	Namnen läses aldrig.
+The network is not needed any more	Nätverket behövs inte längre
+The new picture has nothing left of yours. What do you change?	Den nya bilden har inget kvar av din. Vad ändrar du?
+The number 3	Talet 3
+The number is written on the page, so it can be found.	Numret står på sidan, så det går att hitta.
+The number of colours in it	Antalet färger i den
+The number of documents	Antalet dokument
+The number of looks the network takes	Antalet tittar som nätverket gör
+The number of names on the left does not fit the number of values on the right.	Antalet namn till vänster stämmer inte med antalet värden till höger.
+The number of texts does not push kappa to 0.	Antalet texter trycker inte kappa mot 0.
+The number of words you write	Antalet ord du skriver
+The numbers or lists grew too large for the Code lab. Most often a loop runs too long.	Talen eller listorna blev för stora för Kodlabbet. Oftast är det en slinga som körs för länge.
+The one with the hit on place 1	Den med träffen på plats 1
+The one with the hit on place 5	Den med träffen på plats 5
+The operation is for the whole array, not for one place.	Operationen gäller hela arrayen, inte en plats.
+The opposite: a long slice tells tones apart better.	Tvärtom: en lång skiva skiljer toner åt bättre.
+The other 6 rows are not in the sum, so they do not count.	De andra 6 raderna finns inte i summan, så de räknas inte.
+The other way cuts every table into strips. All cards work on each layer together. They wait less, but need very fast cables.	Det andra sättet skär varje tabell i remsor. Alla kort arbetar tillsammans med varje lager. De väntar mindre, men behöver mycket snabba kablar.
+The page with the answer ({}) is in place {}	Sidan med svaret ({}) ligger på plats {}
+The page with the highest score is read first.	Sidan med högst resultat läses först.
+The person who asks	Personen som frågar
+The places stay. Only the limit moves.	Platserna är kvar. Bara gränsen flyttas.
+The program around the model	Programmet runt modellen
+The program did not run anything. The error goes back to the model	Programmet körde ingenting. Felet går tillbaka till modellen
+The program ran on, but only its first steps are shown here.	Programmet körde vidare, men bara dess första steg visas här.
+The program stops with an error. Repair that first.	Programmet stannar med ett fel. Rätta det först.
+The question is fine. Its answer is simply False.	Det är inget fel på frågan. Svaret är helt enkelt False.
+The question of the loop has two parts: x < goal and steps < 10.	Slingans fråga har två delar: x < goal och steps < 10.
+The quotes make it text. Python does not calculate inside a text.	Citattecknen gör det till text. Python räknar inte inuti en text.
+The recipe is filled in, with sales as the column to predict. Press Start Training. A loss of 1 is no better than always saying the average, 0 is perfect.	Receptet är ifyllt, med sales som kolumnen att förutsäga. Tryck på Starta träningen. En förlust på 1 är inte bättre än att alltid säga genomsnittet, 0 är perfekt.
+The result is what comes out. The seed goes in.	Resultatet är det som kommer ut. Fröet går in.
+The result is written into the text. The model reads it and answers in a sentence.	Resultatet skrivs in i texten. Modellen läser det och svarar med en mening.
+The right page is found for 95 of 100 questions, but only 60 answers are right. What do you work on?	Rätt sida hittas för 95 av 100 frågor, men bara 60 svar är rätt. Vad arbetar du med?
+The right page is found for {}% of the questions. {}% of those answers follow the page. How many % are right in the end?	Rätt sida hittas för {} % av frågorna. {} % av de svaren följer sidan. Hur många % är rätt till slut?
+The right page was not among the fifty that were brought. Can the second look save it?	Rätt sida fanns inte bland de femtio som hämtades. Kan den andra titten rädda den?
+The rule behind the data is y = 2x + 1, but the program does not know it. Finish the loop: move w and b a small step against their slopes. After 500 rounds w must be close to 2 and b close to 1.	Regeln bakom datan är y = 2x + 1, men programmet vet det inte. Gör klart slingan: flytta w och b ett litet steg mot sina lutningar. Efter 500 varv ska w vara nära 2 och b nära 1.
+The rule same as a week ago reaches about 0.45 here. If you are not below 0.2, change one thing and train again: more epochs, or another learning rate.	Regeln ”samma som för en vecka sedan” når omkring 0.45 här. Är du inte under 0.2 ändrar du en sak och tränar igen: fler epoker, eller en annan inlärningstakt.
+The rules of football	Fotbollens regler
+The sales of last week	Förra veckans försäljning
+The same answers as before	Samma svar som förut
+The same code: it is the same data	Samma kod: det är samma data
+The screen is for people. The program itself got nothing back.	Skärmen är till för människor. Själva programmet fick inget tillbaka.
+The search	Sökningen
+The search by meaning	Sökningen på betydelse
+The search for exact words	Sökningen på exakta ord
+The second line stored a new value in x.	Den andra raden lagrade ett nytt värde i x.
+The sketch holds the places, the words fill them in. The same lines become a summer day or a winter night.	Skissen håller platserna, orden fyller dem. Samma linjer blir en sommardag eller en vinternatt.
+The slices are made much longer. What gets worse?	Skivorna görs mycket längre. Vad blir sämre?
+The slope of x² is 2 × x.	Lutningen för x² är 2 × x.
+The smaller error wins. A model must beat the simple guess.	Det mindre felet vinner. En modell måste slå den enkla gissningen.
+The sound gets louder	Ljudet blir starkare
+The spaces at the start of the lines do not fit together. Lines of one block begin at the same place.	Mellanslagen i början av raderna passar inte ihop. Rader i samma block börjar på samma ställe.
+The spelling of the name	Hur namnet stavas
+The start would still be almost pure noise.	Starten vore fortfarande nästan rent brus.
+The straight road	Den raka vägen
+The test was useless	Testet var värdelöst
+The text without spaces	Texten utan mellanslag
+The tones can no longer be told apart	Tonerna går inte längre att skilja åt
+The tool ran and gave back: {}	Verktyget kördes och gav tillbaka: {}
+The top counts most, because people look there first. So a hit on place 1 is worth 1, and on place 3 only half.	Toppen räknas mest, eftersom folk tittar där först. En träff på plats 1 är därför värd 1, och på plats 3 bara hälften.
+The tries that were right are made more likely, the wrong ones less. After many rounds more tries come out right.	Försöken som blev rätt görs mer sannolika, de felaktiga mindre. Efter många varv blir fler försök rätt.
+The true mean is about {}, give or take {}	Det sanna medelvärdet är omkring {}, plus minus {}
+The two kinds of value do not fit together here. type(x) shows which kind a value is.	De två sorternas värden passar inte ihop här. type(x) visar vilken sort ett värde är.
+The two o side by side are joined into one.	De två o som står bredvid varandra slås ihop till ett.
+The voices move closer together	Rösterna flyttar närmare varandra
+The width is shared equally between the heads.	Bredden delas lika mellan huvudena.
+The word "left" written three times	Ordet ”vänster” skrivet tre gånger
+The word the is on every page and says nothing. A word that stands on one page only says a lot.	Ordet ”och” finns på varje sida och säger ingenting. Ett ord som bara står på en sida säger mycket.
+Then every real fault is missed.	Då missas varje riktigt fel.
+Then it decides how long each sound lasts and how high the voice goes. This is the melody of speech.	Sedan bestämmer den hur länge varje ljud varar och hur högt rösten går. Det är talets melodi.
+Then it finds a trick. It tips out its bin and picks up the same dirt again. Many points, but the room never stays clean.	Sedan hittar den ett knep. Den tömmer ut sin behållare och plockar upp samma smuts igen. Många poäng, men rummet förblir aldrig rent.
+Then it would ring even more.	Då skulle det ringa ännu mer.
+Then kappa would be high.	Då vore kappa högt.
+Then nobody would ever find it.	Då skulle ingen någonsin hitta den.
+Then play again and take the next small step. This method is called PPO, and it has trained many chat models.	Spela sedan igen och ta nästa lilla steg. Metoden heter PPO och har tränat många chattmodeller.
+Then storing them would be useless.	Då vore det meningslöst att lagra dem.
+Then take 16 four times, one after the other. Keep adding up the gradients, and do not move the weights yet.	Ta då 16 fyra gånger, efter varandra. Fortsätt lägga ihop gradienterna, och flytta inte vikterna än.
+Then test it. A loop goes through animals whose answer you know, and counts the right guesses.	Testa den sedan. En slinga går igenom djur vars svar du känner till och räknar de rätta gissningarna.
+Then the cable is needed in every layer.	Då behövs kabeln i varje lager.
+Then the checksums would be equal.	Då vore kontrollsummorna lika.
+Then the model knows days that come later.	Då känner modellen till dagar som kommer senare.
+Then the pieces cannot overlap	Då kan bitarna inte överlappa
+Then they talk. They take the mean of their gradients, and all make the same step. So the four copies stay equal.	Sedan pratar de. De tar medelvärdet av sina gradienter, och alla tar samma steg. Därför förblir de fyra kopiorna lika.
+Then you know even less.	Då vet du ännu mindre.
+There are two ways to spend 16 bits. One keeps more digits. The other, called bf16, keeps the range, so huge and tiny numbers still fit.	Det finns två sätt att använda 16 bitar. Det ena behåller fler siffror. Det andra, som kallas bf16, behåller omfånget, så att enorma och pyttesmå tal fortfarande får plats.
+There is a closing bracket without its opening one, or of another kind.	Det finns en stängande parentes utan sin öppnande, eller av en annan sort.
+There is no position {}. Python stops.	Det finns ingen position {}. Python stannar.
+There is no worse try to compare with.	Det finns inget sämre försök att jämföra med.
+There were too few texts	Det var för få texter
+These are the rows that were thrown away.	Det är raderna som slängdes.
+These two know each other already	De här två känner redan varandra
+They agree	De är överens
+They agree on 16 of 20. That sounds good. But both say yes most of the time, so they would often agree by pure chance.	De är överens om 16 av 20. Det låter bra. Men båda säger oftast ja, så de skulle ofta vara överens av ren slump.
+They are equally good	De är lika bra
+They are known, so they are fine.	Den är känd, så den går bra.
+They are small, but that is not the reason.	De är små, men det är inte skälet.
+They are smaller than a picture	De är mindre än en bild
+They can, and very fast.	Det kan de, och mycket fort.
+They change with every visitor	De ändras med varje besökare
+They copied from each other	De skrev av varandra
+They cost the same.	De kostar lika mycket.
+They do not depend on who is asking	De beror inte på vem som frågar
+They have similar names	De har liknande namn
+They often meet on the same walks	De möts ofta på samma promenader
+They were drawn side by side	De ritades bredvid varandra
+Things	Saker
+This idea alone: {}	Bara den här idén: {}
+This is a recorded run of a coding agent. Press Replay. Find the loop you wrote: the model asks, a tool answers, the model goes on.	Det här är en inspelad körning av en kodningsagent. Tryck på Spela igen. Hitta slingan du skrev: modellen ber, ett verktyg svarar, modellen går vidare.
+This is how a program counts words. A word it has seen goes up by one. A new word starts at 1.	Så räknar ett program ord. Ett ord som det har sett ökar med ett. Ett nytt ord börjar på 1.
+This is how every language model begins: which words are there, and how often?	Så börjar varje språkmodell: vilka ord finns, och hur ofta?
+This kind of value cannot be changed. Build a new one instead.	Den här sortens värde går inte att ändra. Bygg ett nytt i stället.
+This kind of value has no such command. Check the spelling, and which kind of value it is.	Den här sortens värde har inget sådant kommando. Kontrollera stavningen, och vilken sorts värde det är.
+This line begins further in than the one above, for no reason. Take the spaces at its start away.	Den här raden börjar längre in än den ovanför, utan anledning. Ta bort mellanslagen i början.
+This model needs 140 GB, and one card has 24 GB. No single card can hold it, so it must be cut.	Den här modellen behöver 140 GB, och ett kort har 24 GB. Inget kort klarar den ensamt, så den måste delas.
+This program has three mistakes. Run it, read the error, repair one, and run it again.	Det här programmet har tre fel. Kör det, läs felet, rätta ett och kör igen.
+This text is not a number, so it cannot become one.	Den här texten är inget tal, så den kan inte bli ett.
+Three loops: over the rows of a, the columns of b, and the numbers in between.	Tre slingor: över raderna i a, kolumnerna i b och talen däremellan.
+Thursday	Torsdag
+Tiny steps would be rounded away	Pyttesmå steg skulle avrundas bort
+To delete photos for good	Att radera foton för gott
+To filter, go through the rows with for, and keep those where the answer to if is yes.	För att filtrera går du igenom raderna med for och behåller dem där svaret på if är ja.
+To get one list, for any size and any order	För att få en lista, för alla storlekar och ordningar
+To hide which atoms are in it	För att dölja vilka atomer som finns i den
+To it, all long numbers look much the same.	För den ser alla långa nummer ungefär likadana ut.
+To make a new album	Att skapa ett nytt album
+To make the molecule heavier	För att göra molekylen tyngre
+To play faster	För att spelas fortare
+To search a long document, you first cut it into pieces. Then each piece can be found by itself.	För att söka i ett långt dokument skär du det först i bitar. Då kan varje bit hittas för sig.
+To see the photos	Att se fotona
+Together: {}. Which idea was it?	Tillsammans: {}. Vilken idé var det?
+Tomorrow is like today: that costs nothing. A model is worth its work only if it misses by less. Write the program that measures it.	I morgon blir som i dag: det kostar ingenting. En modell är värd sitt arbete bara om den missar med mindre. Skriv programmet som mäter det.
+Tomorrow's number of guests	Morgondagens antal gäster
+Too big for one	För stor för ett
+Train on the table	Träna på tabellen
+Train the same model twice on the same data, and the scores differ. Chance picks the first weights and the order of the examples.	Träna samma modell två gånger på samma data, så skiljer sig resultaten. Slumpen väljer de första vikterna och exemplens ordning.
+Training loss falls, validation loss rises: stop earlier, add data or keep it simpler.	Träningsförlusten sjunker, valideringsförlusten stiger: stoppa tidigare, lägg till data eller håll modellen enklare.
+Trend, season, rest	Trend, säsong, rest
+Tries	Försök
+Tries × the share for exploring.	Försök × andelen för utforskning.
+Truth − guess so far. The next tree learns this.	Sanningen − gissningen hittills. Nästa träd lär sig det här.
+Try every number from 2 to n − 1. As soon as one goes in, return False.	Prova varje tal från 2 till n − 1. Så fort ett går jämnt upp skriver du return False.
+Try other limits and count again. When the computer looks for the best limit itself, that is machine learning.	Prova andra gränser och räkna igen. När datorn själv letar efter den bästa gränsen är det maskininlärning.
+Tuesday	Tisdag
+Two atoms are {} bonds apart. After how many rounds has one heard of the other?	Två atomer är {} bindningar från varandra. Efter hur många varv har den ena hört om den andra?
+Two empty lists. abs(p − a) <= abs(p − b) decides. Then sum ÷ len for each.	Två tomma listor. abs(p − a) <= abs(p − b) avgör. Sedan summa ÷ len för var och en.
+Two equal choices are 1 bit, four are 2, eight are 3.	Två lika val är 1 bit, fyra är 2, åtta är 3.
+Two files have the same name, but different checksums. What do you know?	Två filer har samma namn men olika kontrollsummor. Vad vet du?
+Two numbers: they are added. {}	Två tal: de läggs ihop. {}
+Two people agree on 90 of 100 texts, but kappa is close to 0. How can that be?	Två personer är överens om 90 av 100 texter, men kappa är nära 0. Hur kan det vara så?
+Two people each say yes to {}% of the texts, without reading them. How often do they agree, from 0 to 1?	Två personer säger var och en ja till {} % av texterna, utan att läsa dem. Hur ofta är de överens, från 0 till 1?
+Two people have {} friends in common. The first has {} more, the second {} more. How well do they fit, from 0 to 1?	Två personer har {} gemensamma vänner. Den första har {} till, den andra {} till. Hur bra passar de, från 0 till 1?
+Two people, one answer	Två personer, ett svar
+Two print lines. The word needs quotes, the number does not.	Två rader med print. Ordet behöver citattecken, talet inte.
+Two texts fit together. Only a text and a number do not.	Två texter passar ihop. Det är bara en text och ett tal som inte gör det.
+Two texts: they are joined. {}	Två texter: de fogas samman. {}
+Two values have the positions 0 and 1	Två värden har positionerna 0 och 1
+Two values stand side by side with nothing between them. Often a comma or a plus is missing.	Två värden står bredvid varandra utan något emellan. Ofta saknas ett komma eller ett plus.
+Two ways of searching	Två sätt att söka
+Type a sentence and press Go. You see every layer work until the next word is chosen.	Skriv en mening och tryck på Kör. Du ser varje lager arbeta tills nästa ord är valt.
+Under Logical layers you see the parts in their order: first words become numbers, then layer after layer passes its result on, and at the end the next word is chosen. Click a layer to see where it lies in the file.	Under Logiska lager ser du delarna i ordning: först blir ord till tal, sedan skickar lager efter lager sitt resultat vidare, och på slutet väljs nästa ord. Klicka på ett lager för att se var det ligger i filen.
+Until it is enough	Tills det räcker
+Use more seeds, and change how much the runs differ.	Använd fler frön och ändra hur mycket körningarna skiljer sig.
+Use more steps	Använder fler steg
+Value {}	Värde {}
+Value − expected, then divide by the usual spread.	Värde − väntat, dela sedan med den vanliga spridningen.
+Votes for yes ÷ all votes.	Röster för ja ÷ alla röster.
+Wait for the first token + tokens ÷ speed.	Väntan på första token + tokens ÷ hastighet.
+Walks from each dot	Promenader från varje prick
+Watch a real one	Se en riktig
+Waves in a second × seconds.	Vågor i sekunden × sekunder.
+Wednesday	Onsdag
+Weight of the crowd	Mängdens vikt
+What brings two dots close together on the map?	Vad för två prickar nära varandra på kartan?
+What does "red green blue".split() give?	Vad ger "red green blue".split()?
+What does print("2 + 3") show?	Vad visar print("2 + 3")?
+What does print("5" + "5") show?	Vad visar print("5" + "5")?
+What does the cake cost?	Vad kostar kakan?
+What does this player learn?	Vad lär sig den här spelaren?
+What does this show: {}	Vad visar det här: {}
+What input() reads: one answer per line	Det input() läser: ett svar per rad
+What is not in its text, it cannot see.	Det som inte finns i dess text kan den inte se.
+What is the last number that range(10) gives?	Vilket är det sista talet som range(10) ger?
+What is the third value?	Vilket är det tredje värdet?
+What is wrong?	Vad är fel?
+What makes a picture slow to paint?	Vad gör en bild långsam att måla?
+What the agent remembers	Vad agenten minns
+What the model wrote	Vad modellen skrev
+What the names hold at the end	Vad namnen innehåller på slutet
+When Python cannot go on, it stops and shows an error. This happens to everyone, every day, and nothing is broken.	När Python inte kan fortsätta stannar det och visar ett fel. Det händer alla, varje dag, och inget är trasigt.
+When an answer from your documents is wrong, there are two possible faults. Perhaps the right page was never found.	När ett svar från dina dokument är fel finns det två möjliga fel. Kanske hittades aldrig rätt sida.
+When does the full-size picture appear?	När dyker bilden i full storlek upp?
+When it hears no new letter, it writes a blank. Two equal letters need a blank between them, or they become one.	När den inte hör någon ny bokstav skriver den ett tomtecken. Två lika bokstäver behöver ett tomtecken emellan, annars blir de en.
+When x is 10	När x är 10
+When you come in, only your own place is new. The nearest things are picked, and the big network sorts just those few.	När du kommer in är bara din egen plats ny. De närmaste sakerna plockas ut, och det stora nätverket sorterar bara de få.
+Where do a film's two numbers come from?	Var kommer en films två tal ifrån?
+Where does the seed belong?	Var hör fröet hemma?
+Whether Python is installed	Om Python är installerat
+Which data was it?	Vilken data var det?
+Which day is it {} days after Monday?	Vilken dag är det {} dagar efter måndag?
+Which error does this give: {}	Vilket fel ger det här: {}
+Which number is the biggest?	Vilket tal är störst?
+Which page answers?	Vilken sida svarar?
+Which question is a dictionary made for?	Vilken fråga är en ordlista gjord för?
+Which screws does X-204 need?	Vilka skruvar behöver X-204?
+Which two people will meet next? To test a method, hide some lines that you know. A good method finds them again.	Vilka två personer lär känna varandra härnäst? För att testa en metod gömmer du några linjer som du känner till. En bra metod hittar dem igen.
+Who runs the tool?	Vem kör verktyget?
+Who will meet next?	Vilka lär känna varandra härnäst?
+Whose voice?	Vems röst?
+Why add up the atoms at the end?	Varför lägga ihop atomerna på slutet?
+Why are the weights also kept in 32 bits?	Varför sparas vikterna också i 32 bitar?
+Why can the places of the things be stored?	Varför kan sakernas platser lagras?
+Why do the frames look at each other?	Varför tittar rutorna på varandra?
+Why does a straight road need few steps?	Varför behöver en rak väg få steg?
+Why not simply make every piece very big?	Varför inte bara göra varje bit väldigt stor?
+Why stop at a small change?	Varför stanna vid en liten ändring?
+Why take the mean of exactly seven days?	Varför medelvärdet av just sju dagar?
+Width × height × 3, because each colour pixel holds red, green and blue.	Bredd × höjd × 3, för varje färgpixel har rött, grönt och blått.
+With a few big steps you leave the bend and miss the goal. Many small steps stay close, but every look takes time.	Med några få stora steg hamnar du utanför kurvan och missar målet. Många små steg håller sig nära, men varje titt tar tid.
+With a finished model, go the other way: take one part out and measure again. If the score does not fall, you do not need that part.	Med en färdig modell går du åt andra hållet: ta bort en del och mät igen. Om resultatet inte sjunker behöver du inte den delen.
+With a list you write a loop. With an array you write a * 3 once, and every number is multiplied.	För en lista skriver du en slinga. För en array skriver du a * 3 en gång, och varje tal multipliceras.
+With all four, anybody can repeat it. If one is missing, you have to guess again.	Med alla fyra kan vem som helst upprepa den. Saknas en måste du gissa igen.
+With such a place, a machine can also speak in that voice. So never copy a voice without asking its owner.	Med en sådan plats kan en maskin också tala med den rösten. Kopiera därför aldrig en röst utan att fråga dess ägare.
+Without a critic it would.	Utan kritiker skulle det bli det.
+Without it, it cannot sort them.	Utan det kan den inte sortera dem.
+Without quotes: {}. With quotes: {}	Utan citattecken: {}. Med citattecken: {}
+Without reading the mails it cannot do its job	Utan att läsa mejlen kan den inte göra sitt jobb
+Words in a piece	Ord i en bit
+Words say well what is in a picture. They say badly where. The same words give a new layout each time.	Ord är bra på att säga vad som finns i en bild. De är dåliga på att säga var. Samma ord ger en ny komposition varje gång.
+Work like a professional	Arbeta som ett proffs
+Work out how many rows stay for training with int(). Then cut with rows[:k] and rows[k:].	Räkna ut hur många rader som blir kvar för träning med int(). Skär sedan med rows[:k] och rows[k:].
+Work out the right side	Räkna ut högersidan
+Work out the right side, then store it in x. Go line by line.	Räkna ut högersidan och lagra den sedan i x. Gå rad för rad.
+Work shared by many	Arbete delat av många
+Work ÷ machines, plus the time for talking.	Arbete ÷ maskiner, plus tiden för prat.
+Write Python and run it here, with nothing to install	Skriv Python och kör det här, utan att installera något
+Write Python and run it here, with nothing to install.	Skriv Python och kör det här, utan att installera något.
+Write a function	Skriv en funktion
+Write a function that judges a model	Skriv en funktion som bedömer en modell
+Write a program	Skriv ett program
+Write accuracy(said, truth). It gives back the share of places where the two lists say the same.	Skriv accuracy(said, truth). Den ger tillbaka andelen platser där de två listorna säger samma sak.
+Write attend(q, keys, values). Score every key with the dot product with q, turn the scores into shares with softmax, and give back the sum of values times shares.	Skriv attend(q, keys, values). Poängsätt varje nyckel med skalärprodukten med q, gör poängen till andelar med softmax och ge tillbaka summan av värden gånger andelar.
+Write celsius(f). It gives back (f − 32) × 5 ÷ 9.	Skriv celsius(f). Den ger tillbaka (f − 32) × 5 ÷ 9.
+Write cosine(a, b): the dot product of the two lists, divided by the length of a times the length of b. The length is the root of the sum of the squares.	Skriv cosine(a, b): de två listornas skalärprodukt, delad med längden av a gånger längden av b. Längden är roten ur summan av kvadraterna.
+Write dot(a, b). It multiplies the numbers at the same place and adds everything up. Every layer of a network does this.	Skriv dot(a, b). Den multiplicerar talen på samma plats och lägger ihop allt. Varje lager i ett nätverk gör det här.
+Write down every run	Skriv ner varje körning
+Write guess(x, rows). Each row is a pair of a number and a name. Give back the name whose number is closest to x.	Skriv guess(x, rows). Varje rad är ett par av ett tal och ett namn. Ge tillbaka namnet vars tal ligger närmast x.
+Write in word: "above" when x is bigger than 0, "below" when it is smaller, and "zero" otherwise.	Skriv i word: "above" när x är större än 0, "below" när det är mindre, och annars "zero".
+Write is_prime(n). It gives back True when only 1 and n itself go into n. 1 is not a prime number.	Skriv is_prime(n). Den ger tillbaka True när bara 1 och n självt går jämnt upp i n. 1 är inget primtal.
+Write learn(text). It gives back a dict: for every word, the word that follows it most often. If two follow equally often, take the one that came first.	Skriv learn(text). Den ger tillbaka en ordlista: för varje ord, det ord som oftast följer på det. Följer två lika ofta tar du det som kom först.
+Write matmul(a, b). The number in row i and column j is row i of a times column j of b, added up.	Skriv matmul(a, b). Talet på rad i och i kolumn j är rad i i a gånger kolumn j i b, hoplagt.
+Write median(v). It puts the numbers in order and gives back the middle one. With an even count it gives the average of the two in the middle.	Skriv median(v). Den ställer talen i ordning och ger tillbaka det mittersta. Vid ett jämnt antal ger den medelvärdet av de två i mitten.
+Write merge(pieces). Find the two neighbours that stand side by side most often, and join them everywhere. Give back the new list. If two pairs are equally frequent, take the one that came first.	Skriv merge(pieces). Hitta de två grannar som oftast står bredvid varandra och foga ihop dem överallt. Ge tillbaka den nya listan. Är två par lika vanliga tar du det som kom först.
+Write miss(guesses, truth): the average distance between the two lists. Then store in simple the miss of the rule tomorrow is like today, for the list sales.	Skriv miss(guesses, truth): det genomsnittliga avståndet mellan de två listorna. Lagra sedan i simple missen för regeln ”i morgon blir som i dag”, för listan sales.
+Write neuron(x, w, b): multiply the inputs by the weights, add everything up, add b, and give back 0 if the result is below 0.	Skriv neuron(x, w, b): multiplicera indata med vikterna, lägg ihop allt, lägg till b och ge tillbaka 0 om resultatet är under 0.
+Write run(plan). Each step of the plan is a pair: the name of a tool and its list of inputs. Where an input is the text last, put in the result of the step before. Give back the final result.	Skriv run(plan). Varje steg i planen är ett par: ett verktygs namn och listan med dess indata. Där en indata är texten last sätter du in resultatet från steget före. Ge tillbaka det sista resultatet.
+Write scale(v). It gives back a new list where the smallest value has become 0, the largest 1, and the rest lies in between.	Skriv scale(v). Den ger tillbaka en ny lista där det minsta värdet har blivit 0, det största 1 och resten ligger däremellan.
+Write score(question, page). It gives back how many different words of the question are also in the page. Capital letters do not count.	Skriv score(question, page). Den ger tillbaka hur många olika ord i frågan som också finns på sidan. Stora och små bokstäver räknas lika.
+Write scores(said, truth) for lists of 0 and 1. It gives back two numbers: of all the ones it said, how many were right, and of all the true ones, how many it found.	Skriv scores(said, truth) för listor med 0 och 1. Den ger tillbaka två tal: av alla ettor den sa, hur många som var rätt, och av alla sanna ettor, hur många den hittade.
+Write search(question, pages). It gives back the position of the page that fits best: add up the weights of the question's words that are on the page. If two are equal, take the first.	Skriv search(question, pages). Den ger tillbaka positionen för sidan som passar bäst: lägg ihop vikterna för de av frågans ord som finns på sidan. Är två lika tar du den första.
+Write softmax(v). Take math.exp of every score and divide each by their sum. The results add up to 1.	Skriv softmax(v). Ta math.exp av varje poäng och dela var och en med deras summa. Resultaten blir tillsammans 1.
+Write split(rows, share). It gives back two lists: the first rows for training, and the last ones for the test. share is the part for the test, for example 0.25.	Skriv split(rows, share). Den ger tillbaka två listor: de första raderna för träning och de sista för testet. share är testets andel, till exempel 0.25.
+Write step(points, a, b). Every point joins the closer one of the two centres a and b. Give back the two new centres: the average of each group. A tie goes to a.	Skriv step(points, a, b). Varje punkt hör till den närmaste av de två mittpunkterna a och b. Ge tillbaka de två nya mittpunkterna: varje grupps medelvärde. Vid lika avstånd går den till a.
+Write the import line at the top of the program.	Skriv raden med import överst i programmet.
+Write the key in square brackets and you get its value. The word in asks whether a key is there.	Skriv nyckeln inom hakparenteser så får du dess värde. Ordet in frågar om en nyckel finns.
+Write the loop behind every AI agent yourself, then watch a real one at work.	Skriv själv slingan bakom varje AI-agent, och se sedan en riktig i arbete.
+Write the name with a value in brackets, and the work is done with this value. return gives the result back.	Skriv namnet med ett värde i parentes, så görs arbetet med det värdet. return ger tillbaka resultatet.
+Write two lines, press Run to see what they print, then press Check.	Skriv två rader, tryck på Kör för att se vad de skriver ut och tryck sedan på Kontrollera.
+Write weight(word, pages). It gives back math.log(number of pages ÷ number of pages with the word). A word that is on every page gets 0. A word on no page gets 0 too.	Skriv weight(word, pages). Den ger tillbaka math.log(antal sidor ÷ antal sidor med ordet). Ett ord som finns på varje sida får 0. Ett ord som inte finns på någon sida får också 0.
+Write your first programs	Skriv dina första program
+Write your program here	Skriv ditt program här
+Write: Answer only from this text. Paste the page you found, then ask. Ask also something that is not on the page: does it admit that?	Skriv: Svara bara utifrån den här texten. Klistra in sidan du hittade och fråga sedan. Fråga också om något som inte står på sidan: erkänner den det?
+X-204 makes a noise	X-204 låter konstigt
+X-204: the parts	X-204: delarna
+X-205: the parts	X-205: delarna
+Yes, 25 is enough	Ja, 25 räcker
+Yes, if it gets more time	Ja, om den får mer tid
+Yes, it beats the simple guess	Ja, den slår den enkla gissningen
+Yes, it is on the screen	Ja, det står på skärmen
+Yes, it judges better	Ja, den bedömer bättre
+Yes, their places are close	Ja, deras platser ligger nära
+Yes. 3 of 4 is much more than 3 of 30.	Ja. 3 av 4 är mycket mer än 3 av 30.
+Yes. 4 × 8 is 32.	Ja. 4 × 8 är 32.
+Yes. 5 + 2 is worked out first, then stored in x.	Ja. 5 + 2 räknas ut först och lagras sedan i x.
+Yes. A big piece is about many things, so it fits no question well.	Ja. En stor bit handlar om många saker, så den passar ingen fråga bra.
+Yes. A faster cable helps more than another machine.	Ja. En snabbare kabel hjälper mer än ännu en maskin.
+Yes. A sum does not care who comes first.	Ja. En summa bryr sig inte om vem som kommer först.
+Yes. A thousand tiny steps could add up to nothing.	Ja. Tusen pyttesmå steg kunde bli till ingenting.
+Yes. All that happens in one slice melts into one column.	Ja. Allt som händer i en skiva smälter ihop till en kolumn.
+Yes. All the steps before happen in the small code.	Ja. Alla steg före det sker i den lilla koden.
+Yes. Both are texts, so they are joined.	Ja. Båda är texter, så de fogas samman.
+Yes. Compute them once, use them for everybody.	Ja. Räkna ut dem en gång, använd dem för alla.
+Yes. Equal length and equal height sound lifeless.	Ja. Lika längd och lika tonhöjd låter livlöst.
+Yes. Even one letter is enough.	Ja. Till och med en bokstav räcker.
+Yes. Far away now counts as the same person.	Ja. Även långt borta räknas nu som samma person.
+Yes. Good samplers need fewer of them.	Ja. Bra samplare behöver färre.
+Yes. High and low days cancel out.	Ja. Höga och låga dagar tar ut varandra.
+Yes. It cuts at the spaces.	Ja. Den delar vid mellanslagen.
+Yes. It is seen at once.	Ja. Den syns direkt.
+Yes. It is shown to people who like similar films.	Ja. Den visas för folk som gillar liknande filmer.
+Yes. It starts at 0 and stops before 10. That makes ten numbers.	Ja. Den börjar på 0 och stannar före 10. Det blir tio tal.
+Yes. Less noise leaves more of your picture.	Ja. Mindre brus lämnar mer av din bild.
+Yes. Lines say where, much better than words.	Ja. Linjer säger var, mycket bättre än ord.
+Yes. Meeting often means belonging together.	Ja. Att mötas ofta betyder ofta att man hör ihop.
+Yes. More and different cases tell you more.	Ja. Fler och andra fall säger dig mer.
+Yes. New tries will show if it was right.	Ja. Nya försök visar om det var rätt.
+Yes. No try was better than the others.	Ja. Inget försök var bättre än de andra.
+Yes. One short line, 1,000 additions.	Ja. En kort rad, 1 000 additioner.
+Yes. Only return hands a value back to the program.	Ja. Bara return lämnar ett värde tillbaka till programmet.
+Yes. Only the kept rows are in the sum.	Ja. Bara de behållna raderna finns i summan.
+Yes. Only the numbers between two floors must travel.	Ja. Bara talen mellan två våningar måste färdas.
+Yes. Position 0 is 5, position 1 is 8.	Ja. Position 0 är 5, position 1 är 8.
+Yes. Slips are put right before they are carried along.	Ja. Missar rättas innan de följer med vidare.
+Yes. So one look is good for a long step.	Ja. Därför räcker en titt för ett långt steg.
+Yes. That is how it will be used.	Ja. Det är så den kommer att användas.
+Yes. That is what the notes are for.	Ja. Det är det anteckningarna är till för.
+Yes. That is why it can check the form first.	Ja. Därför kan det kontrollera formuläret först.
+Yes. The first two o join, the o after the blank is a new one.	Ja. De första två o slås ihop, och o efter tomtecknet är ett nytt.
+Yes. The name is the key, the price is its value.	Ja. Namnet är nyckeln, priset är dess värde.
+Yes. The number must match sign by sign.	Ja. Numret måste stämma tecken för tecken.
+Yes. The page is there, the answer does not follow it.	Ja. Sidan finns där, men svaret följer den inte.
+Yes. The red car stays red, and moves smoothly.	Ja. Den röda bilen förblir röd och rör sig mjukt.
+Yes. The variable is probably called price.	Ja. Variabeln heter troligen price.
+Yes. Then agreeing is easy, even without reading.	Ja. Då är det lätt att vara överens, även utan att läsa.
+Yes. Then check that real faults are still found.	Ja. Kontrollera sedan att riktiga fel fortfarande hittas.
+Yes. Then you see if the lead is bigger than the spread.	Ja. Då ser du om försprånget är större än spridningen.
+Yes. Then you see which one did it.	Ja. Då ser du vilken som gjorde det.
+Yes. These chances are called the policy.	Ja. De sannolikheterna kallas policyn.
+Yes. They are moved until the known stars fit.	Ja. De flyttas tills de kända stjärnorna stämmer.
+Yes. What stands in quotes is shown as it is.	Ja. Det som står inom citattecken visas som det är.
+Yes. Without it the run cannot be repeated exactly.	Ja. Utan det går körningen inte att upprepa exakt.
+Yes. You get exactly what you pay for.	Ja. Du får precis det du betalar för.
+Yes: 2 mistakes for 10 words.	Ja: 2 fel på 10 ord.
+Yes: 5 − 8 = −3.	Ja: 5 − 8 = −3.
+Yesterday as a column	Gårdagen som kolumn
+You ask about a "car". The page only says "vehicle". Will search by meaning find it?	Du frågar om en ”bil”. Sidan säger bara ”fordon”. Hittar en sökning på betydelse den?
+You can repeat it, and check the result	Du kan upprepa den och kontrollera resultatet
+You can repeat it, but not check if it is the same	Du kan upprepa den, men inte kontrollera om den är densamma
+You cannot compare the two	De två går inte att jämföra
+You changed the data and the model size. The score fell. What do you do?	Du ändrade datan och modellens storlek. Resultatet sjönk. Vad gör du?
+You double the machines, but training is hardly faster. Why?	Du fördubblar antalet maskiner, men träningen går knappt fortare. Varför?
+You get 6 points. Is that good? If you expected 3, it is great. If you expected 9, it is not.	Du får 6 poäng. Är det bra? Väntade du dig 3 är det toppen. Väntade du dig 9 är det inte det.
+You get what you pay for	Du får det du betalar för
+You have {} days and make two columns: {} days back and {} days back. How many full rows are there?	Du har {} dagar och gör två kolumner: {} dagar bakåt och {} dagar bakåt. Hur många fullständiga rader finns det?
+You like your picture, but want an evening sky. So do not start from pure noise. Start from your picture with some noise on it.	Du gillar din bild men vill ha en kvällshimmel. Börja då inte från rent brus. Börja från din bild med lite brus på.
+You look for the invoice with the number 88-1207. Which search helps most?	Du letar efter fakturan med numret 88-1207. Vilken sökning hjälper mest?
+You may be asked for a yes, but you do not run it yourself.	Du kan bli ombedd att säga ja, men du kör det inte själv.
+You reward a chat model for long answers. What will you get?	Du belönar en chattmodell för långa svar. Vad får du?
+You see less well when something happens	Du ser sämre när något händer
+You set the limit very wide. What happens?	Du sätter gränsen väldigt vid. Vad händer?
+You stopped it.	Du stoppade det.
+You try three ideas at once, and the score goes up by 5. Which idea was it? You cannot know.	Du provar tre idéer på en gång och resultatet går upp med 5. Vilken idé var det? Det kan du inte veta.
+You want batches of 64 examples, because they give calm steps. But only 16 fit into the memory.	Du vill ha batchar på 64 exempel, för de ger lugna steg. Men bara 16 får plats i minnet.
+You want batches of {}. Only {} examples fit in the memory. How many passes are added up before one step?	Du vill ha batchar på {}. Bara {} exempel får plats i minnet. Hur många pass läggs ihop före ett steg?
+You want the house exactly on the left. What helps most?	Du vill ha huset exakt till vänster. Vad hjälper mest?
+You want to guess tomorrow. Which column is not allowed?	Du vill gissa morgondagen. Vilken kolumn är inte tillåten?
+You wrote dot and softmax before. values are plain numbers here.	Du har redan skrivit dot och softmax. values är vanliga tal här.
+Your first line	Din första rad
+Your machines are joined by a slow cable. How do you cut the model?	Dina maskiner är ihopkopplade med en långsam kabel. Hur delar du modellen?
+Your new idea scores 1 point more, with one seed each. What now?	Din nya idé ger 1 poäng mer, med ett frö var. Vad gör du nu?
+Your own functions	Egna funktioner
+Your program is right for all 8 animals of your test. What does that tell you?	Ditt program har rätt för alla 8 djur i ditt test. Vad säger det dig?
+Your program reads the form, checks it and runs the tool. The model itself runs nothing.	Ditt program läser formuläret, kontrollerar det och kör verktyget. Själva modellen kör ingenting.
+Your question gets a place on the same map. The pieces that lie nearest are found.	Din fråga får en plats på samma karta. De bitar som ligger närmast hittas.
+a and b are texts. Store their average as a number in mean.	a och b är texter. Lagra deras medelvärde som ett tal i mean.
+a and b hold two numbers. Make them trade places. It must work for any numbers.	a och b har två tal. Låt dem byta plats. Det måste fungera för alla tal.
+a form, nothing more	ett formulär, inget mer
+a goal	ett mål
+a house, a tree and the sun	ett hus, ett träd och solen
+a is a NumPy array with 1,000 numbers. What does a + 1 do?	a är en NumPy-array med 1 000 tal. Vad gör a + 1?
+a line it cannot read	en rad det inte kan läsa
+a little room is left to work in	lite plats lämnas att arbeta i
+a look after each step	en titt efter varje steg
+a miss	en miss
+a name it does not know	ett namn det inte känner till
+a position that is not there	en position som inte finns
+a summer day	en sommardag
+a winter night	en vinternatt
+abs(x − number) is the distance. Remember the smallest one so far and its name.	abs(x − tal) är avståndet. Kom ihåg det minsta hittills och dess namn.
+adding up	läggs ihop
+after one lucky try	efter ett lyckat försök
+after place 5: nothing	efter plats 5: ingenting
+after the second look	efter andra titten
+all 64 at once	alla 64 på en gång
+all fields are filled in	alla fält är ifyllda
+all talk in every layer	alla pratar i varje lager
+almost the same place	nästan samma plats
+an autumn evening	en höstkväll
+and so on, for ever	och så vidare, för evigt
+append() puts one more value at the end. len() tells how many values there are.	append() lägger till ett värde på slutet. len() säger hur många värden det finns.
+best order	bästa ordningen
+beyond chance	utöver slumpen
+bigger model	större modell
+bok	bok
+book	book
+boook	boook
+both yes	båda ja
+bread	bröd
+brought	hämtade
+by chance: {}	av slump: {}
+cake	kaka
+cards of {} GB: {}	kort på {} GB: {}
+chance of right and wrong tries together	sannolikhet för rätta och felaktiga försök tillsammans
+chance of the best move, seven runs each	sannolikhet för bästa draget, sju körningar var
+checked first, then run	kontrolleras först, körs sedan
+clean floor	rent golv
+cleans, then rests	städar, vilar sedan
+cold	kall
+critic	kritiker
+cups sold, day by day	sålda bägare, dag för dag
+data	data
+def gives a name to a piece of work. The lines below it say what to do. Nothing runs yet.	def ger ett namn åt en bit arbete. Raderna under säger vad som ska göras. Ännu körs ingenting.
+def, the name, the brackets, a colon. return gives the answer back.	def, namnet, parentesen, ett kolon. return ger svaret tillbaka.
+delete your files	radera dina filer
+digits	siffror
+dirt	smuts
+distance from what was expected	avstånd från det väntade
+do it	gör
+dropout	dropout
+each mark: ten times longer	varje streck: tio gånger längre tid
+each slice becomes one column	varje skiva blir en kolumn
+elif asks the next question when the first answer was no. else takes everything that is left. Only one way runs.	elif ställer nästa fråga när det första svaret var nej. else tar allt som är kvar. Bara en väg körs.
+error: a field is empty	fel: ett fält är tomt
+error: no such tool	fel: inget sådant verktyg
+even steps for the ear	jämna steg för örat
+every hour, for three days	varje timme, i tre dagar
+everything	allt
+exact words	exakta ord
+exactly one run fits	exakt en körning passar
+expected {}	väntat {}
+fallen off	fallit av
+field missing	fält saknas
+file of notes	anteckningsfil
+first look	första titten
+first search alone	bara första sökningen
+fit: {}	passning: {}
+float() turns a text into a number. Add first, then divide.	float() gör en text till ett tal. Lägg ihop först, dela sedan.
+for people	för människor
+for takes the values of a list one after another. The lines moved to the right run once for each value.	for tar värdena i en lista ett efter ett. Raderna som är flyttade åt höger körs en gång för varje värde.
+for things	för saker
+four passes, then ÷ 4	fyra pass, sedan ÷ 4
+friends in common	gemensamma vänner
+fruit	frukt
+gold: the pages that really help	guld: sidorna som verkligen hjälper
+good	bra
+hardly better than chance	knappt bättre än slumpen
+helper network	hjälpnätverk
+how far off	hur långt ifrån
+i % 3 == 0 means: 3 goes into i with nothing left. Ask about both first.	i % 3 == 0 betyder: 3 går jämnt upp i i. Fråga om båda först.
+if asks a question. The lines moved to the right below it belong to it. They run only when the answer is yes.	if ställer en fråga. Raderna under som är flyttade åt höger hör till den. De körs bara när svaret är ja.
+if, elif and else. Every question ends with a colon.	if, elif och else. Varje fråga slutar med kolon.
+in the code	i koden
+in the file of notes	i anteckningsfilen
+in the log	i loggen
+in the picture	i bilden
+input() waited for an answer and there was none. Write the answers in the box under the program, one per line.	input() väntade på ett svar och det fanns inget. Skriv svaren i rutan under programmet, ett per rad.
+int() makes a whole number from a text, and float() a number with a decimal point. str() makes a text from a number.	int() gör ett heltal av en text, och float() ett tal med decimalpunkt. str() gör en text av ett tal.
+it could be any of {} runs	det kan vara vilken som helst av {} körningar
+it dissolves	den löser sig
+keep it	behåll den
+kinds that do not fit	sorter som inte passar ihop
+known stars	kända stjärnor
+last week	förra veckan
+learn	lär
+leave it out	ta bort den
+left behind	kvarlämnade
+len() would count them. split() gives the words themselves.	len() skulle räkna dem. split() ger själva orden.
+letters	bokstäver
+limit: {} steps	gräns: {} steg
+long and short, up and down: the melody	långt och kort, upp och ner: melodin
+look	titt
+looks	tittar
+low tones left, high tones right	låga toner till vänster, höga till höger
+lower(), then replace twice, then split().	lower(), sedan replace två gånger, sedan split().
+machines	maskiner
+machines: {}	maskiner: {}
+mask	mask
+math.sqrt takes the root. Use one small function for the dot product three times.	math.sqrt tar roten. Använd en liten funktion för skalärprodukten tre gånger.
+max(0, value) cuts off everything below zero.	max(0, värde) skär bort allt under noll.
+meaning	betydelse
+memory of one pass	minne för ett pass
+met on this walk	möttes på den här promenaden
+milk	mjölk
+more data	mer data
+more of this	mer av det här
+new chance ÷ old chance	ny sannolikhet ÷ gammal sannolikhet
+new picture	ny bild
+no word is the same	inget ord är detsamma
+none: it was trained here from random numbers	ingen: den tränades här från slumptal
+not friendly	inte vänlig
+nothing changes	ingenting ändras
+numbers in every step	tal i varje steg
+nuts	nötter
+on the desk	på skrivbordet
+one batch	en batch
+one close look: {} ms, comparing two places: {} ms	en närmare titt: {} ms, jämföra två platser: {} ms
+one guess for each slice	en gissning för varje skiva
+one look	en titt
+one look at the end	en enda titt på slutet
+one piece holds it all	en bit har hela
+only the sky is new	bara himlen är ny
+other friends	andra vänner
+own taste	egen smak
+page followed	sidan följd
+page found	sidan hittad
+person {}	person {}
+print always shows what stands in its brackets.	print visar alltid det som står i dess parentes.
+print needs brackets around what it shows.	print behöver parenteser runt det som ska visas.
+print only shows a value on the screen. return hands it back, so the program can go on calculating with it.	print visar bara ett värde på skärmen. return lämnar tillbaka det, så att programmet kan räkna vidare med det.
+range stops just before the number in the brackets.	range stannar precis före talet i parentesen.
+range(1, 101) gives 1 to 100. Add each one to total.	range(1, 101) ger 1 till 100. Lägg till vart och ett till total.
+range(4) gives 0, 1, 2, 3. Add them one after the other.	range(4) ger 0, 1, 2, 3. Lägg till dem en efter en.
+range(5) gives the numbers 0, 1, 2, 3, 4. It stops before 5. Use it when you want to count.	range(5) ger talen 0, 1, 2, 3, 4. Den stannar före 5. Använd den när du vill räkna.
+replace() swaps one piece for another. Step by step, a messy text becomes a clean list of words.	replace() byter en bit mot en annan. Steg för steg blir en rörig text till en ren lista med ord.
+rest	rest
+right in the end	rätt till slut
+room for {}	plats för {}
+round after round, a fifth more	varv efter varv, en femtedel till
+runs: {}	körningar: {}
+said	sagt
+same as last week	samma som förra veckan
+same model, same data	samma modell, samma data
+second look	andra titten
+seconds holds a length of time. Store the full minutes in minutes and what is left over in rest.	seconds har en tidslängd. Lagra de hela minuterna i minutes och det som blir över i rest.
+send your mails to a stranger	skicka dina mejl till en främling
+set(text.lower().split()) holds every word once. & gives what two sets share.	set(text.lower().split()) har varje ord en gång. & ger det som två mängder har gemensamt.
+share right	andel rätt
+sketch	skiss
+sorted(v) gives a new list in order. len(v) // 2 is the middle position.	sorted(v) ger en ny lista i ordning. len(v) // 2 är mittpositionen.
+sounds	ljud
+split() cuts a text into a list of words. join() makes one text from a list, with a sign of your choice between.	split() delar en text till en lista med ord. join() gör en text av en lista, med valfritt tecken emellan.
+step {} of {}	steg {} av {}
+steps of the job	jobbets steg
+swapped	utbytt
+t = {}. If t > {} it prints hot, elif t > {} it prints mild, else cold. What is printed?	t = {}. Om t > {} skrivs hot ut, elif t > {} skrivs mild ut, annars cold. Vad skrivs ut?
+t is 25. The code asks: if t > 25. Does the line moved to the right below it run?	t är 25. Koden frågar: if t > 25. Körs raden under som är flyttad åt höger?
+talking	prat
+the answer	svaret
+the answer is cut	svaret är avskuret
+the blank keeps them apart	tomtecknet håller dem isär
+the crowd	mängden
+the film	filmen
+the first five	de fem första
+the hidden film	den gömda filmen
+the mean	medelvärdet
+the meaning is the opposite	betydelsen är den motsatta
+the meaning is the same	betydelsen är densamma
+the middle way	riktningen mittemellan
+the model writes	modellen skriver
+the new person	den nya personen
+the page that was found	sidan som hittades
+the program	programmet
+the same map	samma karta
+the same spot, before and after	samma ställe, före och efter
+the step	steget
+the summary	sammanfattningen
+the wave: {} swings in all	vågen: {} svängningar totalt
+the weight is	vikten är
+the weight should be	vikten borde vara
+the whole text	hela texten
+they agree: {}	de är överens: {}
+this list	den här listan
+this tool exists	verktyget finns
+three moves, equal chances	tre drag, lika chanser
+tips out its bin	tömmer ut sin behållare
+today	i dag
+tones about {} Hz apart can be told apart	toner med omkring {} Hz emellan går att skilja åt
+total = {}. What is total after this loop: {}	total = {}. Vad är total efter den här slingan: {}
+two looks	två tittar
+up to {}	upp till {}
+very good	mycket bra
+w = w − rate × slope of w, and the same for b.	w = w − rate × lutningen för w, och samma för b.
+waits	väntar
+what a hidden order can do	vad en gömd order kan göra
+what the push is worth	vad knuffen är värd
+while asks its question before every round. As long as the answer is yes, it goes round once more.	while ställer sin fråga före varje varv. Så länge svaret är ja går den ett varv till.
+while thick < 1000. Double thick and add 1 to folds in every round.	while thick < 1000. Fördubbla thick och lägg till 1 till folds i varje varv.
+with a critic	med kritiker
+with checks	med kontroller
+with noise	med brus
+without a critic	utan kritiker
+without any	utan
+without checks	utan kontroller
+without {}	utan {}
+work	arbete
+write clearer rules	skriv tydligare regler
+write in your name	skriva i ditt namn
+wrong name	fel namn
+x = {}. What is x after this loop: {}	x = {}. Vad är x efter den här slingan: {}
+x starts at 1. The loop runs while x > 0 and adds 1 to x each time. When does it end?	x börjar på 1. Slingan körs medan x > 0 och lägger till 1 till x varje gång. När tar den slut?
+x stays 1. The loop never ends.	x förblir 1. Slingan tar aldrig slut.
+yesterday	i går
+your picture	din bild
+zip(said, truth) walks through both lists together. Count the hits and divide.	zip(said, truth) går igenom båda listorna samtidigt. Räkna träffarna och dela.
+{} GB, with room to work {} GB	{} GB, med arbetsutrymme {} GB
+{} What does this show: {}	{} Vad visar det här: {}
+{} What is f(f({}))?	{} Vad är f(f({}))?
+{} What is in x at the end?	{} Vad finns i x på slutet?
+{} What is {}?	{} Vad är {}?
+{} billion numbers change from 32 bits to 16 bits. How many gigabytes are saved?	{} miljarder tal går från 32 bitar till 16 bitar. Hur många gigabyte sparas?
+{} characters	{} tecken
+{} columns × 80 bands = {} numbers a second	{} kolumner × 80 band = {} tal i sekunden
+{} false alarms	{} falska larm
+{} frames, {} numbers	{} rutor, {} tal
+{} gives {}, but it should give {}.	{} ger {}, men det ska ge {}.
+{} goes in, {} comes out	{} går in, {} kommer ut
+{} ms each	{} ms var
+{} ms long, about {} waves a second	{} ms lång, omkring {} vågor i sekunden
+{} of 4 moves are raised. Mean size of a push: {}	{} av 4 drag höjs. Knuffens medelstorlek: {}
+{} of 4 useful pages kept, {} without the second look	{} av 4 användbara sidor behållna, {} utan andra titten
+{} of 50 steps, every spot may change	{} av 50 steg, varje ställe får ändras
+{} of 50 steps, {} of your picture stays	{} av 50 steg, {} av din bild blir kvar
+{} of the picture agrees with the sketch	{} av bilden stämmer med skissen
+{} of the words found are the answer	{} av de hittade orden är svaret
+{} of {} details are left	{} av {} detaljer är kvar
+{} of {} details can still be found	{} av {} detaljer går fortfarande att hitta
+{} of {} faults found	{} av {} fel hittade
+{} of {} right. No limit does better.	{} av {} rätt. Ingen gräns är bättre.
+{} of {} right: +{} for right, −{} for wrong	{} av {} rätt: +{} för rätt, −{} för fel
+{} of {} right: nothing to learn	{} av {} rätt: inget att lära
+{} of {} rows kept, mean {}	{} av {} rader behållna, medelvärde {}
+{} of {} signs are different	{} av {} tecken skiljer sig
+{} own taste, {} the crowd	{} egen smak, {} mängden
+{} pages are found but not followed: work on the answers first	{} sidor hittas men följs inte: arbeta med svaren först
+{} pages are not found: work on the search first	{} sidor hittas inte: arbeta med sökningen först
+{} pages brought at once	{} sidor hämtade på en gång
+{} pieces, {} words to store	{} bitar, {} ord att lagra
+{} rounds	{} varv
+{} rows left, the guess is off by {} cups	{} rader kvar, gissningen är fel med {} bägare
+{} shared	{} gemensamma
+{} shots	{} skott
+{} spreads	{} spridningar
+{} stands {} times in a text of {} words	{} står {} gånger i en text med {} ord
+{} steps, {} of the way off at the end	{} steg, {} av vägen fel på slutet
+{} steps: all right in {} of 100 jobs, with checks in {}	{} steg: allt rätt i {} av 100 jobb, med kontroller i {}
+{} swapped, {} missing, {} added: word error rate {}	{} utbytta, {} saknas, {} tillagda: ordfelsfrekvens {}
+{} times as fast	{} gånger så snabbt
+{} times as fast. Talking takes {} of each step	{} gånger så snabbt. Pratet tar {} av varje steg
+{} times faster	{} gånger snabbare
+{} times the old chance, and it counts in full	{} gånger den gamla sannolikheten, och det räknas fullt ut
+{} times the old chance, but it counts as {}	{} gånger den gamla sannolikheten, men det räknas som {}
+{} words were said. {} were swapped, {} are missing, {} were added. What is the word error rate in %?	{} ord sades. {} byttes ut, {} saknas, {} lades till. Vad är ordfelsfrekvensen i %?
+{} × {} × {} = {} runs to try	{} × {} × {} = {} körningar att prova
+“{}”: with no blank between them, two l became one	”{}”: utan tomtecken emellan blev två l till ett

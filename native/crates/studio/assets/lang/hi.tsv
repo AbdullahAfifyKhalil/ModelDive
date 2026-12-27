@@ -18497,3 +18497,1475 @@ your machine and its electricity	आपकी मशीन और उसकी �
 “{}”: {} after its own prompt, {} after the other	“{}”: अपने प्रॉम्प्ट के बाद {}, दूसरे के बाद {}
 “{}”: {}%, place {}	“{}”: {}%, स्थान {}
 … and {} more	… और {} और
+"#" * 3 gives ###.	"#" * 3 से ### मिलता है।
+(Swapped + missing + added) ÷ words said.	(बदले + छूटे + जुड़े) ÷ बोले गए शब्द।
+(x − smallest) ÷ (largest − smallest) for every x.	हर x के लिए (x − सबसे छोटा) ÷ (सबसे बड़ा − सबसे छोटा)।
++ joins a text only with a text. Turn the number into text with str(), or put a comma inside print.	+ टेक्स्ट को केवल टेक्स्ट से जोड़ता है। संख्या को str() से टेक्स्ट बनाएँ, या print के अंदर कॉमा लगाएँ।
+// divides and drops the rest. % gives only the rest.	// भाग देता है और शेष छोड़ देता है। % केवल शेष देता है।
+1,000 ÷ step gives the columns in a second. Times the bands.	1,000 ÷ दूरी से एक सेकंड के कॉलम मिलते हैं। गुणा पट्टियाँ।
+10 words were said. One was swapped and one is missing. What is the word error rate?	10 शब्द बोले गए। एक बदल गया और एक छूट गया। शब्द त्रुटि दर क्या है?
+2 (keys and values) × layers × width × tokens × bytes.	2 (की और वैल्यू) × लेयर × चौड़ाई × टोकन × बाइट।
+2 is at position 2, the last one.	2 जगह 2 पर है, जो आखिरी है।
+25 is not bigger than 25. For that you write >=, bigger or equal.	25, 25 से बड़ा नहीं है। उसके लिए >= लिखते हैं, यानी बड़ा या बराबर।
+32 passes	32 पास
+4 passes	4 पास
+5 is at position 0, because counting starts at 0.	5 जगह 0 पर है, क्योंकि गिनती 0 से शुरू होती है।
+600 days of a bakery: weekday, warmth, offer, the sales of yesterday and of a week ago, and the kilos sold. Train a network to predict a number	एक बेकरी के 600 दिन: सप्ताह का दिन, गर्मी, छूट, कल और एक सप्ताह पहले की बिक्री, और बिके हुए किलो। नेटवर्क को एक संख्या का अनुमान लगाना सिखाएँ
+7 billion weights	7 अरब वेट
+70% yes from each	दोनों से 70% हाँ
+8 examples fit. You want a batch of 32. How many passes come before one step?	8 उदाहरण समाते हैं। आपको 32 का बैच चाहिए। एक कदम से पहले कितने पास होंगे?
+8 passes	8 पास
+A big batch on a small machine	छोटी मशीन पर बड़ा बैच
+A bracket was opened and never closed. Count the opening and closing brackets.	एक कोष्ठक खुला और कभी बंद नहीं हुआ। खुलने और बंद होने वाले कोष्ठक गिनें।
+A check after each step	हर कदम के बाद जाँच
+A check that the program itself makes was not true.	प्रोग्राम की अपनी एक जाँच सही नहीं निकली।
+A checksum works like a fingerprint. It reads the whole file and makes one short code out of it.	चेकसम उँगली के निशान की तरह काम करता है। वह पूरी फ़ाइल पढ़ता है और उससे एक छोटा कोड बनाता है।
+A cleaning robot gets a point for every bit of dirt it picks up. That sounds fair.	सफ़ाई करने वाले रोबोट को उठाई गई हर गंदगी के लिए एक अंक मिलता है। यह ठीक लगता है।
+A cleverer way looks twice for each step: here, and where the step would end. It goes the middle way.	एक चतुर तरीका हर चरण के लिए दो बार देखता है: यहाँ, और वहाँ जहाँ चरण खत्म होगा। फिर वह बीच का रास्ता लेता है।
+A column holds {}. You keep the values above {}. What is their mean?	एक कॉलम में {} हैं। आप {} से ऊपर के मान रखते हैं। उनका औसत क्या है?
+A computer's chance is a fixed list of numbers. The seed says where it begins. Same seed, same list.	कंप्यूटर का संयोग संख्याओं की एक तय सूची है। सीड बताता है कि वह कहाँ से शुरू होती है। वही सीड, वही सूची।
+A detail was left out of the summary, and the page is gone. What can the agent do?	एक बारीकी सारांश में छूट गई, और पन्ना अब नहीं है। एजेंट क्या कर सकता है?
+A dictionary keeps each value under a name instead of a position. This name is called the key.	डिक्शनरी हर मान को जगह के बजाय एक नाम के तहत रखती है। इस नाम को कुंजी कहते हैं।
+A faster model	ज़्यादा तेज़ मॉडल
+A few tries may have been luck	कुछ कोशिशें भाग्य भी हो सकती हैं
+A film came out today and nobody has clicked it. How can it still be suggested?	एक फ़िल्म आज आई और किसी ने उस पर क्लिक नहीं किया। उसका सुझाव फिर भी कैसे दिया जा सकता है?
+A film has {} frames in each second and lasts {} seconds. How many pictures must be painted?	एक फ़िल्म में हर सेकंड {} फ़्रेम हैं और वह {} सेकंड चलती है। कितनी तस्वीरें बनानी होंगी?
+A film is many pictures in a second, called frames. Painted one by one, each would be a little different, and the film would flicker.	फ़िल्म एक सेकंड में कई तस्वीरें होती है, जिन्हें फ़्रेम कहते हैं। एक-एक करके बनाएँ तो हर एक थोड़ी अलग होगी और फ़िल्म झिलमिलाएगी।
+A filter keeps 4 of 10 rows. You want the mean of the kept rows. What do you divide their sum by?	छँटाई में 10 में से 4 पंक्तियाँ बचती हैं। आपको बची पंक्तियों का औसत चाहिए। उनके योग को किससे भाग देंगे?
+A full painting takes {} steps. You start from your own picture with a strength of {}%. How many steps are run?	पूरी तस्वीर बनाने में {} चरण लगते हैं। आप अपनी तस्वीर से {}% तीव्रता के साथ शुरू करते हैं। कितने चरण चलते हैं?
+A function shows its result with print, but has no return. Can the next line calculate with the result?	एक फ़ंक्शन अपना नतीजा print से दिखाता है, पर उसमें return नहीं है। क्या अगली पंक्ति नतीजे से गणना कर सकती है?
+A good agent also writes notes into a file. The desk stays free, and it looks a note up when it needs it.	अच्छा एजेंट फ़ाइल में नोट भी लिखता है। मेज़ खाली रहती है, और ज़रूरत पड़ने पर वह नोट देख लेता है।
+A graph only says who is joined to whom. Draw it this way or that way, it is the same graph. But a model wants numbers.	ग्राफ़ केवल बताता है कि कौन किससे जुड़ा है। इसे ऐसे बनाएँ या वैसे, ग्राफ़ वही है। पर मॉडल को संख्याएँ चाहिए।
+A helper that never gives up can cost a lot of money. Yours stops after ten steps.	जो सहायक कभी हार न माने वह बहुत पैसा खर्च करा सकता है। आपका दस कदम के बाद रुक जाता है।
+A helper with tools	टूल वाला सहायक
+A higher guidance	ज़्यादा गाइडेंस
+A hundred additions in three lines. Look at Step by step to see the loop turn.	तीन पंक्तियों में सौ जोड़। लूप को घूमते देखने के लिए “कदम-दर-कदम” देखें।
+A library is ready code that others wrote. NumPy is the library for arrays: many numbers of the same kind.	लाइब्रेरी तैयार कोड है जो दूसरों ने लिखा है। NumPy ऐरे की लाइब्रेरी है: एक ही प्रकार की बहुत सारी संख्याएँ।
+A limit decides when to call. If it is low, you get many false alarms. If it is high, you miss real faults.	एक सीमा तय करती है कि कब चेतावनी देनी है। सीमा नीची हो तो कई झूठे अलार्म आते हैं। ऊँची हो तो असली खराबियाँ छूट जाती हैं।
+A line with if, for, while, def or else ends with a colon.	if, for, while, def या else वाली पंक्ति कोलन पर खत्म होती है।
+A list keeps many values in a row, under one name. It stands in square brackets, with commas between the values.	सूची एक ही नाम में कई मान कतार में रखती है। वह वर्गाकार कोष्ठक में होती है, और मानों के बीच कॉमा होते हैं।
+A list of three texts	तीन टेक्स्ट की सूची
+A list of {} words	{} शब्दों की सूची
+A long text is read once, that is quick.	लंबा टेक्स्ट एक ही बार पढ़ा जाता है, यह जल्दी होता है।
+A longer mean would be wrong	लंबा औसत गलत होता
+A longer plan	ज़्यादा लंबी योजना
+A loop needs a row of values, for example a list or range(5).	लूप को मानों की कतार चाहिए, जैसे सूची या range(5)।
+A loud robot is still a robot.	तेज़ आवाज़ वाला रोबोट भी रोबोट ही है।
+A map of the goal	गोल का नक्शा
+A mask marks the part that may change. Everything outside is taken from your own picture.	मास्क वह हिस्सा दिखाता है जो बदल सकता है। उसके बाहर सब कुछ आपकी अपनी तस्वीर से लिया जाता है।
+A million things in a moment	एक पल में दस लाख चीज़ें
+A model can only write text. Your program must do the work. Write call(name, inputs): find the function in tools and give back what it returns for the list inputs. If there is no such tool, give back the text no such tool.	मॉडल केवल टेक्स्ट लिख सकता है। काम आपके प्रोग्राम को करना है। call(name, inputs) लिखें: tools में फ़ंक्शन खोजें और सूची inputs के लिए वह जो देता है उसे वापस दें। अगर ऐसा टूल नहीं है, तो टेक्स्ट no such tool वापस दें।
+A model can turn a few seconds of speech into a place on a map. The same person lands close by every time.	मॉडल कुछ सेकंड की बोली को नक्शे पर एक जगह में बदल सकता है। वही व्यक्ति हर बार पास ही पहुँचता है।
+A model cannot press a button. It writes a small form: the name of the tool, and what goes into its fields.	मॉडल बटन नहीं दबा सकता। वह एक छोटा फ़ॉर्म लिखता है: टूल का नाम, और उसके खानों में क्या जाएगा।
+A molecule is a graph. The atoms are the dots, the bonds are the lines. This one is alcohol.	अणु एक ग्राफ़ है। परमाणु बिंदु हैं, बंध रेखाएँ हैं। यह वाला अल्कोहल है।
+A move brings {} points. The critic expected {}. How strongly, and in which direction, is the move pushed?	एक चाल से {} अंक मिलते हैं। क्रिटिक को {} की उम्मीद थी। चाल को कितने ज़ोर से और किस दिशा में धकेला जाता है?
+A move has a chance of {}%. It may grow by {}% of itself in one round. Up to which chance, in %, does pushing still count?	एक चाल की संभावना {}% है। एक दौर में वह अपने {}% जितनी बढ़ सकती है। किस संभावना तक, % में, धकेलना गिना जाता है?
+A name for a value	मान के लिए एक नाम
+A name holds one value. The old one is gone.	एक नाम में एक ही मान रहता है। पुराना चला गया।
+A new person arrives. Their row in the table is empty, so there is nothing to learn from yet.	एक नया व्यक्ति आता है। तालिका में उसकी पंक्ति खाली है, इसलिए अभी सीखने को कुछ नहीं है।
+A new slice starts every {} thousandths of a second, and each has {} bands. How many numbers is that in a second?	सेकंड के हर {} हज़ारवें हिस्से पर नया टुकड़ा शुरू होता है, और हर एक में {} पट्टियाँ हैं। एक सेकंड में यह कितनी संख्याएँ हुईं?
+A number and a text do not fit together. Python stops.	संख्या और टेक्स्ट आपस में मेल नहीं खाते। Python रुक जाता है।
+A page can hide an order, and a model can fall for it. Plan for the day when that happens.	किसी पृष्ठ में आदेश छिपा हो सकता है, और मॉडल उसके झाँसे में आ सकता है। उस दिन की तैयारी रखें जब ऐसा हो।
+A person has made {} clicks. The crowd weighs as much as {} clicks. What is the share of the person's own taste, from 0 to 1?	एक व्यक्ति ने {} क्लिक किए हैं। भीड़ का वज़न {} क्लिक जितना है। व्यक्ति की अपनी पसंद का हिस्सा कितना है, 0 से 1 तक?
+A person has the numbers {} and {}. A film has {} and {}. How many stars does the model expect?	एक व्यक्ति की संख्याएँ {} और {} हैं। एक फ़िल्म की {} और {} हैं। मॉडल कितने सितारों की उम्मीद करता है?
+A picture is {} × {} pixels. Its code is 8 times smaller on each side and has 4 layers. How many numbers are in the code?	एक तस्वीर {} × {} पिक्सेल की है। उसका कोड हर भुजा पर 8 गुना छोटा है और उसमें 4 लेयर हैं। कोड में कितनी संख्याएँ हैं?
+A picture of 512 × 512 pixels holds 786,432 numbers. To clean all of them at every step is slow.	512 × 512 पिक्सेल की तस्वीर में 786,432 संख्याएँ होती हैं। हर चरण पर इन सबको साफ़ करना धीमा है।
+A place for every dot	हर बिंदु के लिए एक जगह
+A place in a list or a text is a whole number.	सूची या टेक्स्ट में जगह एक पूर्ण संख्या होती है।
+A player can shoot to the left, the middle or the right. At first all three are equally likely.	एक खिलाड़ी बाएँ, बीच में या दाएँ शॉट मार सकता है। शुरू में तीनों की संभावना बराबर है।
+A sampler takes {} steps. Looks in each step: {}. One look takes {} seconds. How many seconds is that?	एक सैंपलर {} चरण लेता है। हर चरण में नज़रें: {}। एक नज़र में {} सेकंड लगते हैं। कुल कितने सेकंड हुए?
+A search for exact words finds X-204 at once. But it misses a page that says it in other words.	हूबहू शब्दों की खोज X-204 को तुरंत ढूँढ लेती है। पर वह ऐसा पृष्ठ छोड़ देती है जो वही बात दूसरे शब्दों में कहता है।
+A second model reads the question together with each page. That is slow, but it judges much better.	दूसरा मॉडल प्रश्न को हर पृष्ठ के साथ मिलाकर पढ़ता है। यह धीमा है, पर कहीं बेहतर परखता है।
+A sensor measures a machine every hour. Nobody can tell you in advance what a fault will look like.	एक सेंसर हर घंटे मशीन को मापता है। कोई पहले से नहीं बता सकता कि खराबी कैसी दिखेगी।
+A sensor shows {}. Expected was {}, and the usual spread is {}. How many spreads is it away?	सेंसर {} दिखाता है। अपेक्षित {} था, और सामान्य फैलाव {} है। वह कितने फैलाव दूर है?
+A sheet of paper is 1 thick. Each fold doubles that. Count in folds how many it takes to reach 1000 or more.	कागज़ की एक शीट की मोटाई 1 है। हर मोड़ उसे दोगुना करता है। folds में गिनें कि 1000 या उससे ज़्यादा तक पहुँचने में कितने मोड़ लगते हैं।
+A shop has a million things. If a big network looks at each of them for you, you wait for many minutes.	एक दुकान में दस लाख चीज़ें हैं। अगर बड़ा नेटवर्क आपके लिए हर एक को देखे, तो आप कई मिनट इंतज़ार करेंगे।
+A shop sold {} cups in one week. What is the trend in the middle of this week?	एक दुकान ने एक सप्ताह में {} कप बेचे। इस सप्ताह के बीच में प्रवृत्ति कितनी है?
+A simple clue is friends in common. Two people who share three friends may well meet one day.	एक सरल सुराग है साझा दोस्त। जिन दो लोगों के तीन साझा दोस्त हैं, वे किसी दिन मिल सकते हैं।
+A sketch with the house on the left	ऐसा रेखाचित्र जिसमें घर बाईं ओर हो
+A small program	एक छोटा प्रोग्राम
+A small program compares each result with the right one. Nobody has to read the tries.	एक छोटा प्रोग्राम हर नतीजे की तुलना सही नतीजे से करता है। किसी को कोशिशें पढ़नी नहीं पड़तीं।
+A small search engine	एक छोटा सर्च इंजन
+A staircase	सीढ़ी
+A summary makes room. But it is shorter, so details get lost.	सारांश जगह बनाता है। पर वह छोटा होता है, इसलिए बारीकियाँ खो जाती हैं।
+A table can be a list in which every row is a dictionary. The keys are the names of the columns.	तालिका एक ऐसी सूची हो सकती है जिसमें हर पंक्ति एक डिक्शनरी है। कुंजियाँ कॉलमों के नाम हैं।
+A text began with a quote and has no closing quote.	एक टेक्स्ट उद्धरण चिह्न से शुरू हुआ, पर उसका बंद करने वाला चिह्न नहीं है।
+A text has {} words. Pieces are {} words long and share {} words with the next one. How many pieces are there?	एक टेक्स्ट में {} शब्द हैं। टुकड़े {} शब्द लंबे हैं और अगले के साथ {} शब्द साझा करते हैं। कितने टुकड़े हैं?
+A variable is a name for a value. The line x = 3 puts the 3 into a box called x.	वेरिएबल किसी मान का नाम है। पंक्ति x = 3 संख्या 3 को x नाम के डिब्बे में रखती है।
+A voice makes {} waves a second. How many waves are in a sound of {} seconds?	एक आवाज़ प्रति सेकंड {} तरंगें बनाती है। {} सेकंड की ध्वनि में कितनी तरंगें हैं?
+A voice says every word right, but it sounds like a robot. What is missing?	आवाज़ हर शब्द सही बोलती है, पर रोबोट जैसी लगती है। क्या कमी है?
+Above, below or zero	ऊपर, नीचे या शून्य
+Add 1 ÷ (60 + place) for both lists. High in both beats first in only one.	दोनों सूचियों के लिए 1 ÷ (60 + स्थान) जोड़ें। दोनों में ऊपर होना केवल एक में पहले होने से बेहतर है।
+Add a third change	तीसरा बदलाव जोड़ना
+Add machines. Then make the talking cheaper.	मशीनें जोड़ें। फिर बातचीत को सस्ता करें।
+Add the numbers from 1 to 100	1 से 100 तक की संख्याएँ जोड़ें
+Add the seven days and divide by 7.	सातों दिन जोड़ें और 7 से भाग दें।
+Add them up and divide by how many there are.	उन्हें जोड़ें और उनकी गिनती से भाग दें।
+Add up the hits and divide by the best possible order. One number is left, and 1 is perfect. It is called NDCG.	सही फ़िल्मों के मूल्य जोड़ें और सबसे अच्छे संभव क्रम से भाग दें। एक संख्या बचती है, और 1 सर्वोत्तम है। इसे NDCG कहते हैं।
+Add {}	{} जोड़ें
+After 1,000 steps of {}: {} instead of {}	{1} के 1,000 कदमों के बाद: {3} के बजाय {2}
+After many shots a good habit has grown. The player never wrote down what each corner is worth.	कई शॉट के बाद एक अच्छी आदत बन जाती है। खिलाड़ी ने कभी नहीं लिखा कि किस कोने का क्या मूल्य है।
+After one round	एक चक्कर के बाद
+After one round x is 2, and 2 is still bigger than 0.	एक चक्कर के बाद x का मान 2 है, और 2 अब भी 0 से बड़ा है।
+After {} minutes: {} points, {} of {} spots clean	{1} मिनट बाद: {2} अंक, {4} में से {3} जगहें साफ़
+After {} of {} rounds, total is {}	{2} में से {1} चक्कर के बाद total {3} है
+After {} shots and {} goals: the right corner has {}	{} शॉट और {} गोल के बाद: दाएँ कोने के पास {}
+After {} slices: “{}”	{} टुकड़ों के बाद: “{}”
+Agents and your documents	एजेंट और आपके दस्तावेज़
+All eight tries are right. What does the model learn from them?	आठों कोशिशें सही हैं। मॉडल उनसे क्या सीखता है?
+All numbers at once	सभी संख्याएँ एक साथ
+All steps × the strength.	सभी चरण × तीव्रता।
+All the words are already there.	सभी शब्द पहले से मौजूद हैं।
+Almost nothing	लगभग कुछ नहीं
+Always compare with a very simple guess: the same as last week. A model must beat that to be worth its work.	हमेशा एक बहुत सरल अनुमान से तुलना करें: पिछले सप्ताह जैसा ही। मॉडल तभी काम का है जब वह इससे बेहतर हो।
+Amount of luck	भाग्य की मात्रा
+An agent makes few mistakes, but long jobs still fail. What helps most?	एजेंट कम गलतियाँ करता है, फिर भी लंबे काम विफल होते हैं। सबसे ज़्यादा मदद किससे मिलती है?
+An agent sees only what lies on its desk: the text it gets with each step. When the desk is full, old pages fall off.	एजेंट केवल वही देखता है जो उसकी मेज़ पर है: हर कदम पर मिलने वाला टेक्स्ट। मेज़ भर जाए तो पुराने पन्ने गिर जाते हैं।
+An agent sorts your photos into albums. Which right should it not get?	एजेंट आपकी फ़ोटो को एल्बमों में छाँटता है। उसे कौन-सा अधिकार नहीं मिलना चाहिए?
+An agent without a limit can run forever. Write agent(goal): begin with x = 0 and put step(x) into x again and again until x is at least goal, but at most 10 times. Give back x and how many steps it took.	बिना सीमा का एजेंट हमेशा चल सकता है। agent(goal) लिखें: x = 0 से शुरू करें और step(x) को बार-बार x में रखें जब तक x कम से कम goal न हो जाए, पर ज़्यादा से ज़्यादा 10 बार। x और लगे कदमों की संख्या वापस दें।
+An array knows its shape, here 2 rows and 3 columns. The work runs in fast machine code, much quicker than a Python loop.	ऐरे अपना आकार जानता है, यहाँ 2 पंक्तियाँ और 3 कॉलम। काम तेज़ मशीन कोड में चलता है, Python के लूप से कहीं जल्दी।
+An error	एक त्रुटि
+Ana and Ben	Ana और Ben
+Ana and Ben share 3 of 4 friends. Ana and Cem share 3 of 30. Which two are more likely to meet?	Ana और Ben के 4 में से 3 दोस्त साझा हैं। Ana और Cem के 30 में से 3। किन दो के मिलने की संभावना ज़्यादा है?
+Ana and Cem	Ana और Cem
+Another code, so other data: row {}	दूसरा कोड, यानी दूसरा डेटा: पंक्ति {}
+Answer from your own pages	अपने पृष्ठों से उत्तर दें
+Ask before every round. Stop as soon as the answer is False.	हर चक्कर से पहले पूछें। उत्तर False होते ही रुकें।
+Ask first whether name is in tools. tools[name](*inputs) hands over the list one by one.	पहले पूछें कि name tools में है या नहीं। tools[name](*inputs) सूची को एक-एक करके सौंपता है।
+Ask from the top. The first question with the answer True wins; else takes the rest.	ऊपर से पूछें। पहला प्रश्न जिसका उत्तर True हो वह जीतता है; else बाकी लेता है।
+Ask it about a day	उससे किसी दिन के बारे में पूछें
+Ask me before it acts	कुछ करने से पहले मुझसे पूछना
+At every step	हर चरण पर
+At first each atom only knows itself. In each round it hears from its neighbours, so news travels one bond further.	शुरू में हर परमाणु केवल खुद को जानता है। हर दौर में वह अपने पड़ोसियों से सुनता है, इसलिए खबर एक बंध आगे बढ़ती है।
+At last all of this becomes a wave, and the loudspeaker can play it.	अंत में यह सब एक तरंग बनता है, और स्पीकर उसे बजा सकता है।
+At random from the whole year	पूरे साल से बेतरतीब
+At the end all atoms are added up to one short list. From this list the model guesses: does it dissolve in water?	अंत में सभी परमाणु जुड़कर एक छोटी सूची बनते हैं। इस सूची से मॉडल अनुमान लगाता है: क्या यह पानी में घुलता है?
+At the start	शुरू में
+At the start there is only noise.	शुरू में केवल शोर होता है।
+Atoms are dots too	परमाणु भी बिंदु हैं
+Attention by hand	अटेंशन हाथ से
+Average for each city	हर शहर का औसत
+Beat yesterday	बीते कल को हराएँ
+Before the first step	पहले चरण से पहले
+Bend	मोड़
+Bend the road, then change the number of steps.	सड़क को मोड़ें, फिर चरणों की संख्या बदलें।
+Better answers	बेहतर उत्तर
+Better search, better pieces	बेहतर खोज, बेहतर टुकड़े
+Better than expected	उम्मीद से बेहतर
+Better than expected: do it more. Worse: do it less. The learning gets much calmer.	उम्मीद से बेहतर: इसे ज़्यादा करें। बदतर: कम करें। सीखना कहीं ज़्यादा स्थिर हो जाता है।
+Between texts, + joins. Between numbers, + adds. A text and a number do not fit together.	टेक्स्ट के बीच + साथ चिपकाता है। संख्याओं के बीच + योग करता है। टेक्स्ट और संख्या आपस में मेल नहीं खाते।
+Between two texts, + joins them. So "3" + "4" becomes the text "34".	दो टेक्स्ट के बीच + उन्हें साथ चिपका देता है। इसलिए "3" + "4" से टेक्स्ट "34" बनता है।
+Big changes need more memory	बड़े बदलावों को ज़्यादा मेमोरी चाहिए
+Big pieces cannot be stored	बड़े टुकड़े सहेजे नहीं जा सकते
+Billions of numbers × bits ÷ 8 = gigabytes.	अरबों संख्याएँ × बिट ÷ 8 = गीगाबाइट।
+Billions of parameters	अरबों पैरामीटर
+Billions of parameters × bits ÷ 8 = gigabytes.	अरबों पैरामीटर × बिट ÷ 8 = गीगाबाइट।
+Billions of parameters × bytes for each = gigabytes.	अरबों पैरामीटर × हर एक के बाइट = गीगाबाइट।
+Both 5 and 7	5 और 7 दोनों
+Both lists have one hit in the first five. Which list is better?	दोनों सूचियों में पहले पाँच में एक सही फ़िल्म है। कौन-सी सूची बेहतर है?
+Both say yes	दोनों हाँ कहते हैं
+Both the same, it is 3 each time	दोनों बराबर, हर बार 3 ही है
+Both yes by chance, plus both no by chance.	संयोग से दोनों हाँ, और संयोग से दोनों नहीं, दोनों का योग।
+Bread sales (table with numbers to predict)	ब्रेड की बिक्री (अनुमान लगाने वाली संख्याओं की तालिका)
+Bright cells show which earlier words the model uses for each word. If the page says there is no attention, your model works in another way: open the small demo model to see it.	चमकीले खाने दिखाते हैं कि मॉडल हर शब्द के लिए पहले के कौन-से शब्द काम में लेता है। अगर पृष्ठ कहे कि अटेंशन नहीं है, तो आपका मॉडल दूसरे ढंग से काम करता है: इसे देखने के लिए छोटा डेमो मॉडल खोलें।
+Bring mine back	मेरा प्रोग्राम वापस लाएँ
+Bring more pages, and make the answers more faithful. Where is the weak spot?	ज़्यादा पृष्ठ लाएँ, और उत्तरों को ज़्यादा वफ़ादार बनाएँ। कमज़ोर जगह कहाँ है?
+Bring numbers to the same size	संख्याओं को एक ही पैमाने पर लाएँ
+Build a helper that uses tools	टूल उपयोग करने वाला सहायक बनाएँ
+Build a small search in three programs, then let a model answer from the page it finds.	तीन प्रोग्रामों में एक छोटी खोज बनाएँ, फिर मॉडल को उसके ढूँढे हुए पृष्ठ से उत्तर देने दें।
+Build the dict count: each word is a key, and its value is how often the word comes.	डिक्शनरी count बनाएँ: हर शब्द एक कुंजी है, और उसका मान यह है कि शब्द कितनी बार आता है।
+Build the list long with only those words that have more than four letters.	सूची long केवल उन शब्दों से बनाएँ जिनमें चार से ज़्यादा अक्षर हैं।
+But a cut can fall in the middle of the answer. Then no piece holds all of it.	पर कट उत्तर के बीच में पड़ सकता है। तब किसी टुकड़े में पूरा उत्तर नहीं होता।
+But a tiny step can get lost when it is added to a big weight. So the weights are also kept in 32 bits, and the steps are added there.	पर बहुत छोटा कदम बड़े वेट में जोड़ने पर खो सकता है। इसलिए वेट 32 बिट में भी रखे जाते हैं, और कदम वहीं जोड़े जाते हैं।
+But someone who knows everybody shares friends with all. So divide by the number of all friends that the two have.	पर जो सबको जानता है उसके साझा दोस्त सबके साथ होते हैं। इसलिए दोनों के कुल दोस्तों की संख्या से भाग दें।
+By chance {}, in truth {}: kappa {}	संयोग से {}, असल में {}: कप्पा {}
+By its description	उसके विवरण से
+By its stars	उसके सितारों से
+By layers	लेयर के हिसाब से
+Call a tool by its name	टूल को उसके नाम से बुलाएँ
+Care of the machine	मशीन की देखभाल
+Celebrate, it is better	जश्न मनाएँ, वह बेहतर है
+Cem knows so many people that 3 says little.	Cem की इतने लोगों से जान-पहचान है कि 3 से कम ही पता चलता है।
+Change a single digit, and the code is a different one. Write it in your log, and you will always know which data it was.	एक अंक बदलें, और कोड दूसरा हो जाता है। उसे अपने लॉग में लिखें, तो हमेशा पता रहेगा कि वह कौन-सा डेटा था।
+Change how fast and how high the voice speaks.	बदलें कि आवाज़ कितनी तेज़ी से और कितने ऊँचे सुर में बोलती है।
+Change how long a slice is, and how far it is to the next one.	बदलें कि एक टुकड़ा कितना लंबा है, और अगला कितनी दूरी पर है।
+Change how often both say yes, and how often they agree.	बदलें कि दोनों कितनी बार हाँ कहते हैं, और कितनी बार सहमत होते हैं।
+Change only a part	केवल एक हिस्सा बदलें
+Change the length and the frames in each second.	लंबाई और हर सेकंड के फ़्रेम बदलें।
+Change the length of the walks and how many there are.	सैर की लंबाई और उनकी संख्या बदलें।
+Change the number of things, and how many are picked for a closer look.	चीज़ों की संख्या बदलें, और यह कि कितनी को ध्यान से देखने के लिए चुना जाए।
+Change the size of the model and the bits. How many cards does it take?	मॉडल का आकार और बिट बदलें। कितने कार्ड लगते हैं?
+Change the size of the picture and the number of steps.	तस्वीर का आकार और चरणों की संख्या बदलें।
+Change the size of the pieces and how much they overlap. Does one piece hold the whole answer?	टुकड़ों का आकार और उनका ओवरलैप बदलें। क्या किसी एक टुकड़े में पूरा उत्तर है?
+Change the strength. Then switch the mask on.	तीव्रता बदलें। फिर मास्क चालू करें।
+Change the tries and the share that is right. When is there nothing to learn?	कोशिशों की संख्या और सही का हिस्सा बदलें। सीखने को कुछ कब नहीं होता?
+Check the exercise	अभ्यास जाँचें
+Choose a question and a number. Then let the model make a mistake in the form.	एक प्रश्न और एक संख्या चुनें। फिर मॉडल को फ़ॉर्म में गलती करने दें।
+Choose a question and see which pages point the same way.	एक प्रश्न चुनें और देखें कि कौन-से पृष्ठ उसी दिशा में इशारा करते हैं।
+Choose a question. Then decide how much each of the two lists counts.	एक प्रश्न चुनें। फिर तय करें कि दोनों सूचियों में से हर एक का कितना वज़न है।
+Choose a row and change its price. Then put it back.	एक पंक्ति चुनें और उसकी कीमत बदलें। फिर उसे वापस पहले जैसा करें।
+Choose a text and go through the steps.	एक टेक्स्ट चुनें और चरणों से गुज़रें।
+Choose a way	रास्ता चुनें
+Choose an error. Find its line and see how it is repaired.	एक त्रुटि चुनें। उसकी पंक्ति ढूँढें और देखें कि वह कैसे ठीक होती है।
+Choose how far to count, then go through the loop step by step.	चुनें कि कहाँ तक गिनना है, फिर लूप से कदम-दर-कदम गुज़रें।
+Choose how many days to look back. Which two help most?	चुनें कि कितने दिन पीछे देखना है। कौन-से दो सबसे ज़्यादा मदद करते हैं?
+Choose how many pages are brought, and how many are kept.	चुनें कि कितने पृष्ठ लाए जाएँ, और कितने रखे जाएँ।
+Choose the first value, and how many times 1 is added.	पहला मान चुनें, और यह कि 1 कितनी बार जोड़ा जाए।
+Choose the kind of number and the size of one step.	संख्या का प्रकार और एक कदम का आकार चुनें।
+Choose the number. See what each line shows.	संख्या चुनें। देखें कि हर पंक्ति क्या दिखाती है।
+Choose the reward and give the robot more time.	इनाम चुनें और रोबोट को ज़्यादा समय दें।
+Choose what goes in, and how many times the function is used.	चुनें कि अंदर क्या जाता है, और फ़ंक्शन कितनी बार उपयोग होता है।
+Choose what the model guessed, and read it slice by slice.	चुनें कि मॉडल ने क्या अनुमान लगाया, और उसे टुकड़ा-दर-टुकड़ा पढ़ें।
+Choose what the model wrote and count the mistakes.	चुनें कि मॉडल ने क्या लिखा, और गलतियाँ गिनें।
+Clean a text	टेक्स्ट साफ़ करें
+Clearer orders, a better model	ज़्यादा साफ़ निर्देश, बेहतर मॉडल
+Click an atom and change the rounds.	एक परमाणु पर क्लिक करें और दौर बदलें।
+Click the words to add them to the text. Then choose which one to look up.	शब्दों पर क्लिक करके उन्हें टेक्स्ट में जोड़ें। फिर चुनें कि कौन-सा खोजना है।
+Click two people. Which pair fits best?	दो लोगों पर क्लिक करें। कौन-सी जोड़ी सबसे अच्छी बैठती है?
+Clicks	क्लिक
+Clicks ÷ (clicks + the weight of the crowd).	क्लिक ÷ (क्लिक + भीड़ का वज़न)।
+Code lab	कोड लैब
+Colours cost nothing extra.	रंगों का कोई अतिरिक्त खर्च नहीं।
+Command or Ctrl with Enter runs it too	Command या Ctrl के साथ Enter से भी चलता है
+Compare with < for smaller, > for bigger and == for equal. The answer is always True or False.	तुलना करें: छोटे के लिए <, बड़े के लिए > और बराबर के लिए ==। उत्तर हमेशा True या False होता है।
+Count all three and divide by the number of words that were said. This is the word error rate.	तीनों को गिनें और बोले गए शब्दों की संख्या से भाग दें। यही शब्द त्रुटि दर है।
+Count each pair of neighbours. The most frequent one is joined first.	पड़ोसियों की हर जोड़ी गिनें। सबसे ज़्यादा बार आने वाली पहले जुड़ती है।
+Count how many words of the question a page shares. That is already a search, only not a good one.	गिनें कि प्रश्न के कितने शब्द पृष्ठ में भी हैं। यह पहले से एक खोज है, बस अच्छी नहीं।
+Count the names among the nearest ones. The most frequent wins.	सबसे पास वालों में नाम गिनें। सबसे ज़्यादा बार आने वाला जीतता है।
+Count the pages whose word list holds the word. Ask first whether the count is 0.	वे पृष्ठ गिनें जिनकी शब्द-सूची में वह शब्द है। पहले पूछें कि गिनती 0 तो नहीं है।
+Count the pairs with zip(pieces, pieces[1:]). Then walk with a while loop: on a hit go two places on, otherwise one.	zip(pieces, pieces[1:]) से जोड़ियाँ गिनें। फिर while लूप से चलें: मेल मिले तो दो जगह आगे, वरना एक।
+Count the words	शब्द गिनें
+Count the words of a text	टेक्स्ट के शब्द गिनें
+Count three things: said 1 and true 1, all it said 1, all that are truly 1.	तीन चीज़ें गिनें: 1 कहा और सच में 1, जितनों को 1 कहा, जितने सच में 1 हैं।
+Cut the batch into more parts until it fits.	बैच को और हिस्सों में काटें जब तक वह समा न जाए।
+Cut the book into pieces	किताब को टुकड़ों में काटें
+Cutting does not change how loud it is.	काटने से आवाज़ की तेज़ी नहीं बदलती।
+Day of the cut	कट का दिन
+Day {}: the model is off by {}, last week by {}	दिन {}: मॉडल {} से चूकता है, पिछला सप्ताह {} से
+Days − the longest look back.	दिन − सबसे लंबी पीछे की नज़र।
+Decide and repeat	फ़ैसला करें और दोहराएँ
+Delete files	फ़ाइलें मिटाना
+Did it find it, did it use it?	क्या मिला, क्या उसका उपयोग हुआ?
+Distance to {}: {}. But {} voices are inside the limit: it is too wide	{} से दूरी: {}। पर {} आवाज़ें सीमा के अंदर हैं: सीमा बहुत चौड़ी है
+Distance to {}: {}. Inside the limit: the same person	{} से दूरी: {}। सीमा के अंदर: वही व्यक्ति
+Distance to {}: {}. Outside the limit: nobody we know	{} से दूरी: {}। सीमा के बाहर: कोई ऐसा नहीं जिसे हम जानते हैं
+Divide the side by 8, take it times itself, then × 4 layers.	भुजा को 8 से भाग दें, उसे उसी से गुणा करें, फिर × 4 लेयर।
+Do it for each	हर एक के लिए करें
+Drag the new voice and set the limit. Who is let in?	नई आवाज़ को खींचें और सीमा तय करें। किसे अंदर आने दिया जाता है?
+Draw the lines first	पहले रेखाएँ खींचें
+Drop both ideas	दोनों विचार छोड़ना
+Each new piece starts size − overlap words later. Take the overlap off the text, then divide.	हर नया टुकड़ा (आकार − ओवरलैप) शब्द बाद शुरू होता है। टेक्स्ट से ओवरलैप घटाएँ, फिर भाग दें।
+Each row is one day: the weekday, how warm it was, whether there was an offer, the sales of yesterday and of a week ago. The last column is what to predict.	हर पंक्ति एक दिन है: सप्ताह का दिन, कितनी गर्मी थी, छूट थी या नहीं, बीते कल और एक सप्ताह पहले की बिक्री। आखिरी कॉलम का अनुमान लगाना है।
+Each setting is trained once for every fold.	हर सेटिंग हर फ़ोल्ड के लिए एक बार प्रशिक्षित होती है।
+Each step is right {}% of the time. How often are {} steps in a row all right, in %?	हर कदम {}% बार सही होता है। लगातार {} कदम कितनी बार सब सही होते हैं, % में?
+Each value has a position, and counting starts at 0. So temps[0] is the first value. temps[-1] is the last.	हर मान की एक जगह होती है, और गिनती 0 से शुरू होती है। इसलिए temps[0] पहला मान है। temps[-1] आखिरी है।
+Eight animals are few. A heavy cat can still fool it.	आठ जानवर कम हैं। कोई भारी बिल्ली उसे अब भी धोखा दे सकती है।
+Eight times as much	आठ गुना ज़्यादा
+Even the owner is turned away	मालिक को भी लौटा दिया जाता है
+Every click says a little more. Step by step, the person's own taste counts more and the crowd counts less.	हर क्लिक थोड़ा और बताता है। कदम-दर-कदम, व्यक्ति की अपनी पसंद का वज़न बढ़ता है और भीड़ का घटता है।
+Every different word gets its own column.	हर अलग शब्द को अपना कॉलम मिलता है।
+Every page is found and followed	हर पृष्ठ मिलता है और उसका पालन होता है
+Every piece of text gets a place on a map of meaning. Texts about the same thing point the same way.	टेक्स्ट के हर टुकड़े को अर्थ के नक्शे पर एक जगह मिलती है। एक ही चीज़ के बारे में टेक्स्ट एक ही दिशा में इशारा करते हैं।
+Every table into strips	हर तालिका को पट्टियों में
+Every token reads the whole model once: memory speed ÷ model size.	हर टोकन पूरे मॉडल को एक बार पढ़ता है: मेमोरी की गति ÷ मॉडल का आकार।
+Every value of one knob meets every value of the others: multiply.	एक सेटिंग का हर मान दूसरी सेटिंगों के हर मान से मिलता है: गुणा करें।
+Everyone gets errors, all the time. Read the red box: it names the line and says what to do.	त्रुटियाँ सबको मिलती हैं, हर समय। लाल बॉक्स पढ़ें: वह पंक्ति बताता है और कहता है कि क्या करना है।
+Experts at work ÷ all experts.	काम कर रहे एक्सपर्ट ÷ सभी एक्सपर्ट।
+Faithful answers	वफ़ादार उत्तर
+Few people look that far.	इतनी दूर तक कम लोग देखते हैं।
+Fewer, better steps	कम पर बेहतर चरण
+Find the largest number in temps and its position. Store them in best and place. Write the loop yourself, without max.	temps में सबसे बड़ी संख्या और उसकी जगह खोजें। उन्हें best और place में रखें। लूप खुद लिखें, max के बिना।
+Find the right page	सही पृष्ठ ढूँढें
+Find this person's two numbers, so that the known stars fit.	इस व्यक्ति की दो संख्याएँ ऐसे खोजें कि मालूम सितारे मेल खाएँ।
+First a list with math.exp(x) for every x, then its sum.	पहले हर x के लिए math.exp(x) की सूची, फिर उसका योग।
+First count for each word what follows it, in a dict inside a dict. Then take the largest count.	पहले हर शब्द के लिए गिनें कि उसके बाद क्या आता है, डिक्शनरी के अंदर डिक्शनरी में। फिर सबसे बड़ी गिनती लें।
+First hit on place	पहली सही फ़िल्म का स्थान
+First lines	पहली पंक्तियाँ
+First look back	पहली नज़र पीछे
+First number	पहली संख्या
+First the text becomes sounds. The same letter can sound different in another word, so the model must know the word.	पहले टेक्स्ट ध्वनियों में बदलता है। वही अक्षर दूसरे शब्द में अलग सुनाई दे सकता है, इसलिए मॉडल को शब्द जानना ज़रूरी है।
+First value	पहला मान
+First x = 5, then x = x + 2. What is in x now?	पहले x = 5, फिर x = x + 2। अब x में क्या है?
+Five people gave stars to five films. Many cells are empty, because nobody has seen everything.	पाँच लोगों ने पाँच फ़िल्मों को सितारे दिए। कई खाने खाली हैं, क्योंकि सब कुछ किसी ने नहीं देखा।
+Five small programs in Python, from one line to a word counter. Nothing to install.	Python में पाँच छोटे प्रोग्राम, एक पंक्ति से लेकर शब्द गिनने वाले तक। कुछ इंस्टॉल नहीं करना है।
+Fizz and buzz	Fizz और buzz
+For a long job an agent makes a plan. It does one step, looks at the result, corrects it, and goes on.	लंबे काम के लिए एजेंट योजना बनाता है। वह एक कदम उठाता है, नतीजा देखता है, उसे सुधारता है और आगे बढ़ता है।
+For each slice the computer works out how strong the low and the high tones are. One slice becomes one column of the sound picture.	हर टुकड़े के लिए कंप्यूटर निकालता है कि नीचे और ऊँचे सुर कितने तेज़ हैं। एक टुकड़ा ध्वनि की तस्वीर का एक कॉलम बनता है।
+For that you must look at every value, in a list or in a dictionary.	उसके लिए हर मान देखना पड़ता है, चाहे सूची हो या डिक्शनरी।
+For the mean of a column, add up its values and divide by the number of rows.	कॉलम के औसत के लिए उसके मान जोड़ें और पंक्तियों की संख्या से भाग दें।
+Four errors come again and again. Each name tells you what to look for.	चार त्रुटियाँ बार-बार आती हैं। हर नाम बताता है कि क्या खोजना है।
+Four machines hold the same model. The batch is shared out, and each machine works on its own part.	चार मशीनों के पास एक ही मॉडल है। बैच बाँट दिया जाता है, और हर मशीन अपने हिस्से पर काम करती है।
+Fourteen days would work too.	चौदह दिन भी चलते।
+Frames in a second	हर सेकंड के फ़्रेम
+Friday	शुक्रवार
+Friends in common ÷ all friends of the two, each counted once.	साझा दोस्त ÷ दोनों के सभी दोस्त, हर एक को एक बार गिनकर।
+Friends in common: {}. Friends in all: {}. They fit: {}	साझा दोस्त: {}। कुल दोस्त: {}। मेल: {}
+From an expert who has seen it	किसी विशेषज्ञ से जिसने उसे देखा है
+From letters to a voice	अक्षरों से आवाज़ तक
+From scores to chances	स्कोर से संभावनाओं तक
+From sound to letters	ध्वनि से अक्षरों तक
+From the length of the film	फ़िल्म की लंबाई से
+From the stars people gave	लोगों के दिए सितारों से
+Functions that belong to a text follow after a dot. strip() removes the space at both ends, lower() makes all letters small.	जो फ़ंक्शन टेक्स्ट के अपने हैं, वे बिंदु के बाद आते हैं। strip() दोनों सिरों की खाली जगह हटाता है, lower() सभी अक्षर छोटे कर देता है।
+Get the loss below 0.2	लॉस को 0.2 से नीचे लाएँ
+Give a language model a sum and let it try several times. Each try thinks in its own way.	भाषा मॉडल को एक सवाल दें और उसे कई बार कोशिश करने दें। हर कोशिश अपने ढंग से सोचती है।
+Give both ways the same number of looks. Which one ends closer?	दोनों तरीकों को बराबर नज़रें दें। कौन ज़्यादा पास पहुँचता है?
+Give each person two numbers, and each film two numbers. Multiply them in pairs and add up. That should give the stars.	हर व्यक्ति को दो संख्याएँ दें, और हर फ़िल्म को दो संख्याएँ। उन्हें जोड़ियों में गुणा करके जोड़ें। नतीजा सितारों के बराबर होना चाहिए।
+Give rare words more weight	दुर्लभ शब्दों को ज़्यादा वज़न दें
+Give the agent only the keys that its job needs. A door without a key stays shut, whatever the page says.	एजेंट को केवल वही चाबियाँ दें जो उसके काम को चाहिए। बिना चाबी का दरवाज़ा बंद रहता है, पृष्ठ चाहे जो कहे।
+Give work a name	काम को नाम दें
+Go to a step of the run	रन के किसी चरण पर जाएँ
+Good cases ÷ all cases.	अच्छे मामले ÷ सभी मामले।
+Good on what it learned from, bad on new rows: it learned them by heart.	जिससे सीखा उस पर अच्छा, नई पंक्तियों पर खराब: उसने उन्हें रट लिया।
+Graphics cards cannot add 16 bits	ग्राफ़िक्स कार्ड 16 बिट में जोड़ नहीं सकते
+Guess from the nearest example	सबसे पास के उदाहरण से अनुमान लगाएँ
+Guess the length of the rhythm. When is the rest smallest?	लय की लंबाई का अनुमान लगाएँ। शेष कब सबसे छोटा होता है?
+Guesses	अनुमान
+Half the bits while training	प्रशिक्षण के समय आधे बिट
+Height of the voice	आवाज़ की ऊँचाई
+Here are eight weeks of a small ice cream shop: how many cups it sold each day. It looks like a tangle.	ये आइसक्रीम की एक छोटी दुकान के आठ सप्ताह हैं: हर दिन कितने कप बिके। यह उलझा हुआ दिखता है।
+Hide a film that the person really chose, and let the model make its list. Is the film among the first five?	एक ऐसी फ़िल्म छिपाएँ जिसे व्यक्ति ने सच में चुना था, और मॉडल को अपनी सूची बनाने दें। क्या फ़िल्म पहले पाँच में है?
+Hiding is not the aim.	छिपाना उद्देश्य नहीं है।
+Hits on places {} and {}: NDCG {}	सही फ़िल्में स्थान {} और {} पर: NDCG {}
+Hours and minutes	घंटे और मिनट
+How a model calls a tool	मॉडल टूल को कैसे बुलाता है
+How alike are two meanings?	दो अर्थ कितने मिलते-जुलते हैं?
+How big the number is	संख्या कितनी बड़ी है
+How do you choose test days for a forecast?	पूर्वानुमान के लिए परीक्षण के दिन कैसे चुनते हैं?
+How likely each move should be	हर चाल की संभावना कितनी होनी चाहिए
+How long can I send it back?	इसे कब तक वापस भेजा जा सकता है?
+How many doublings?	कितनी बार दोगुना?
+How many times + 1	कितनी बार + 1
+How many words are wrong?	कितने शब्द गलत हैं?
+How much is {} × 24?	{} × 24 कितना होता है?
+How much noise is called the strength. A little keeps your shapes. A lot, and your picture is forgotten.	शोर की मात्रा को तीव्रता कहते हैं। थोड़ा शोर आपकी आकृतियाँ बचाए रखता है। ज़्यादा हो तो आपकी तस्वीर भुला दी जाती है।
+How often it is used	कितनी बार उपयोग होता है
+How the model uses the page	मॉडल पृष्ठ का उपयोग कैसे करता है
+How warm is {} °C in Fahrenheit?	{} °C फ़ारेनहाइट में कितना होता है?
+I cannot log in	मेरा लॉग इन नहीं हो रहा
+I read the error, correct the form and try again.	त्रुटि पढ़कर, फ़ॉर्म सुधारकर फिर कोशिश की जाती है।
+I want my money again	मुझे मेरे पैसे वापस चाहिए
+If nothing changes, the loop never ends. Then you stop the program yourself. On most computers the keys are Ctrl and C.	अगर कुछ न बदले, तो लूप कभी खत्म नहीं होता। तब प्रोग्राम को आप खुद रोकते हैं। ज़्यादातर कंप्यूटरों पर इसके लिए Ctrl और C दबाते हैं।
+If the answer changes when a part is off, the part was used.	किसी हिस्से को बंद करने पर उत्तर बदले, तो वह हिस्सा उपयोग में था।
+If the word is in count, add 1. Otherwise begin with 1.	अगर शब्द count में है, तो 1 जोड़ें। वरना 1 से शुरू करें।
+In code, = does not mean equal. It means: work out the right side, then store it under the name on the left.	कोड में = का मतलब बराबर नहीं है। इसका मतलब है: दाईं ओर की गणना करो, फिर उसे बाईं ओर के नाम में रखो।
+In the result	नतीजे में
+In the settings of the run	रन की सेटिंग में
+In training, a number usually takes 32 bits. With 16 bits it needs half the memory, and most sums run faster.	प्रशिक्षण में एक संख्या आम तौर पर 32 बिट लेती है। 16 बिट में उसे आधी मेमोरी चाहिए, और ज़्यादातर गणनाएँ तेज़ चलती हैं।
+Inputs × outputs, plus one bias for each output.	इनपुट × आउटपुट, और हर आउटपुट के लिए एक बायस।
+Inside the function this name gets a value only later. Give it a value first, or pass it in as an argument.	फ़ंक्शन के अंदर इस नाम को मान बाद में मिलता है। पहले इसे मान दें, या इसे आर्गुमेंट के रूप में भेजें।
+Is it a prime number?	क्या यह अभाज्य संख्या है?
+Is the list good?	क्या सूची अच्छी है?
+Is this review friendly? People must write the answers that a model learns from. So let two people judge the same 20 texts.	क्या यह समीक्षा दोस्ताना है? जिन उत्तरों से मॉडल सीखता है, उन्हें लोगों को लिखना पड़ता है। इसलिए दो लोगों को वही 20 टेक्स्ट परखने दें।
+It adds 1 to every number	हर संख्या में 1 जोड़ता है
+It adds 1 to the first number	पहली संख्या में 1 जोड़ता है
+It already finds nearly every page.	वह पहले से लगभग हर पृष्ठ ढूँढ लेती है।
+It becomes more likely, 5 is above zero	उसकी संभावना बढ़ती है, 5 शून्य से ऊपर है
+It can only judge pages that it gets to read.	वह केवल वही पृष्ठ परख सकती है जो उसे पढ़ने को मिलते हैं।
+It compares what a model said with the truth. You will meet this number on every page about tests.	वह मॉडल की कही बात की तुलना सच से करता है। यह संख्या आपको परीक्षणों के हर पृष्ठ पर मिलेगी।
+It counts every word the same. But one lost word can turn the meaning around.	यह हर शब्द को बराबर गिनती है। पर एक खोया हुआ शब्द अर्थ को उलट सकता है।
+It does not fit in one.	वह एक में नहीं समाता।
+It fits. Passes before one step: {}	यह समाता है। एक कदम से पहले पास: {}
+It follows what is rewarded.	वह उसी के पीछे चलता है जिस पर इनाम मिलता है।
+It has none yet.	अभी उसके पास कोई सितारा नहीं है।
+It is a goal. So this shot becomes a bit more likely next time. After a miss, nothing changes here.	गोल हो गया। इसलिए अगली बार इस शॉट की संभावना थोड़ी बढ़ जाती है। चूकने पर यहाँ कुछ नहीं बदलता।
+It is a good sign, but try new ones	यह अच्छा संकेत है, पर नए जानवर आज़माएँ
+It is a smaller picture	तस्वीर छोटी है
+It is chance that you can repeat, if you know the seed.	यह ऐसा संयोग है जिसे आप दोहरा सकते हैं, अगर सीड पता हो।
+It is right for every animal	वह हर जानवर पर सही है
+It is right for everyone who is not ill: 100 − the share who are.	वह उन सबके लिए सही है जो बीमार नहीं हैं: 100 − बीमारों का हिस्सा।
+It is the rhythm that matters, not the amount.	बात लय की है, मात्रा की नहीं।
+It is. Python itself wrote this message.	इंस्टॉल है। यह संदेश खुद Python ने लिखा है।
+It may help a little, but it is not exact.	शायद थोड़ी मदद मिले, पर यह सटीक नहीं है।
+It needs {} GB and does not fit	इसे {} GB चाहिए और यह नहीं समाता
+It never goes past the number in the brackets.	वह कोष्ठक की संख्या से आगे कभी नहीं जाता।
+It never sees a map.	वह कभी कोई नक्शा नहीं देखता।
+It only knows moves and rewards.	वह केवल चालें और इनाम जानता है।
+It only writes text. A form is text too.	वह केवल टेक्स्ट लिखता है। फ़ॉर्म भी टेक्स्ट है।
+It printed far too much, so it was stopped. Check when the loop ends.	इसने बहुत ज़्यादा छापा, इसलिए इसे रोक दिया गया। देखें कि लूप कब खत्म होता है।
+It puts a 1 at the end	अंत में एक 1 रखता है
+It ran and printed nothing. print(…) shows a value.	प्रोग्राम चला और कुछ नहीं छापा। print(…) मान दिखाता है।
+It ran for ten seconds without an end. Most often a while loop never becomes False: check that something in the loop changes what it asks about.	यह दस सेकंड तक चला और खत्म नहीं हुआ। अक्सर while लूप कभी False नहीं होता: देखें कि लूप के अंदर कुछ उस बात को बदलता है जिसे वह पूछता है।
+It still shows the way.	रास्ता अब भी वही दिखाता है।
+It takes {} cards, so it must be cut	{} कार्ड लगते हैं, इसलिए उसे काटना पड़ता है
+It would have shown big mistakes. It is only small.	वह बड़ी गलतियाँ दिखा देता। वह बस छोटा है।
+It would only fail sooner.	वह बस जल्दी विफल होगा।
+Join each speck of noise to a picture with a straight line. The network learns which way the lines lead.	शोर के हर कण को सीधी रेखा से एक तस्वीर से जोड़ें। नेटवर्क सीखता है कि रेखाएँ किधर जाती हैं।
+Join equal neighbours first, then take out the blanks.	पहले बराबर पड़ोसियों को मिलाएँ, फिर रिक्त चिह्न निकालें।
+Kappa takes this chance away: 0 is no better than chance, 1 is perfect. Is it low? Then write clearer rules and try again.	कप्पा इस संयोग को हटा देता है: 0 संयोग से बेहतर नहीं, 1 सर्वोत्तम है। क्या वह कम है? तो ज़्यादा साफ़ नियम लिखें और फिर कोशिश करें।
+Keep a sum and a count for every city. Divide at the end.	हर शहर के लिए योग और गिनती रखें। अंत में भाग दें।
+Keep one of them in a third name before you write over it.	उनमें से एक पर नया मान लिखने से पहले उसे तीसरे नाम में रख लें।
+Keep the long words	लंबे शब्द रखें
+Keep the result in a name. Build the new inputs: result if x == "last", otherwise x.	नतीजे को एक नाम में रखें। नए इनपुट बनाएँ: result अगर x == "last", वरना x।
+Keep the values above the limit. Add them and divide by how many were kept.	सीमा से ऊपर के मान रखें। उन्हें जोड़ें और रखे गए मानों की गिनती से भाग दें।
+Keys the agent does not get	चाबियाँ जो एजेंट को नहीं मिलतीं
+Kind of number	संख्या का प्रकार
+Learn the habit itself	सीधे आदत सीखें
+Learning by trying, in depth	आज़माकर सीखना, गहराई से
+Length of a slice	टुकड़े की लंबाई
+Length was not rewarded.	लंबाई के लिए इनाम नहीं मिला।
+Let a loop do the work	लूप को काम करने दें
+Let it answer from the page	उसे पृष्ठ से उत्तर देने दें
+Let one result feed the next	एक नतीजे को अगले में जाने दें
+Let the clicks come in. When does the order change?	क्लिक आने दें। क्रम कब बदलता है?
+Let the player shoot and watch the chances.	खिलाड़ी को शॉट मारने दें और संभावनाएँ देखें।
+Let the sketch count more or less, and change the words.	रेखाचित्र का असर घटाएँ या बढ़ाएँ, और शब्द बदलें।
+Likes and links	पसंद और संबंध
+Limit {}: {} of {} faults found, {} false alarms	सीमा {1}: {3} में से {2} खराबियाँ मिलीं, {4} झूठे अलार्म
+Line {}	पंक्ति {}
+Line {} runs next, inside {}.	अब पंक्ति {} चलेगी, {} के अंदर।
+Line {} runs next.	अब पंक्ति {} चलेगी।
+Lists, texts and tables	सूचियाँ, टेक्स्ट और तालिकाएँ
+Long and good are two different things.	लंबा और अच्छा दो अलग बातें हैं।
+Long answers, good or not	लंबे उत्तर, अच्छे हों या नहीं
+Look again, more closely	फिर से देखें, ज़्यादा ध्यान से
+Look at how many friends there are in all.	देखें कि कुल कितने दोस्त हैं।
+Look at the bakery's days	बेकरी के दिन देखें
+Look for a seed that scores higher	ज़्यादा स्कोर वाला सीड खोजें
+Look it up by name	नाम से खोजें
+Look it up, if it wrote a note	उसे खोज सकता है, अगर नोट लिखा था
+Look up	खोजें
+Look up each key, then calculate with the values.	हर कुंजी खोजें, फिर मानों से गणना करें।
+Looks	नज़रें
+Loss that jumps up and down means the steps are too big.	लॉस ऊपर-नीचे उछले तो कदम बहुत बड़े हैं।
+Low temperature: the likeliest token nearly always. High: more surprises.	कम तापमान: लगभग हमेशा सबसे संभावित टोकन। ज़्यादा: ज़्यादा अचरज।
+Lower the limit	सीमा घटाना
+Lower the strength	तीव्रता घटाना
+Make text small letters, take out the commas and dots, and cut it into words. Store the list in words.	text को छोटे अक्षरों में बदलें, कॉमा और बिंदु निकालें, और उसे शब्दों में काटें। सूची को words में रखें।
+Make the job longer, and choose how many notes are written for each page.	काम को लंबा करें, और चुनें कि हर पन्ने के लिए कितने नोट लिखे जाएँ।
+Make the job longer, and choose how many slips the checks find.	काम को लंबा करें, और चुनें कि जाँच कितनी चूकें पकड़ती है।
+Make the number a text with str()	str() से संख्या को टेक्स्ट बनाएँ
+Make the picture bigger	तस्वीर बड़ी करना
+Many models want a table with rows and columns. But numbers over time are only one long row.	कई मॉडल पंक्तियों और कॉलमों वाली तालिका चाहते हैं। पर समय के साथ संख्याएँ बस एक लंबी कतार हैं।
+Many things in a row	एक कतार में कई चीज़ें
+Mask	मास्क
+May I delete this?	क्या इसे मिटा दिया जाए?
+May I use your voice?	क्या मैं आपकी आवाज़ का उपयोग करूँ?
+Meaning counts	अर्थ का वज़न
+Measure the simplest rule	सबसे सरल नियम को मापें
+Minutes	मिनट
+Mistake	गलती
+More documents do not make the answers more faithful.	ज़्यादा दस्तावेज़ उत्तरों को ज़्यादा वफ़ादार नहीं बनाते।
+More kinds of AI	AI के और प्रकार
+More letters	और अक्षर
+More machines do not make it forget.	ज़्यादा मशीनों से वह नहीं भूलता।
+More steps mean more places to slip.	ज़्यादा कदम यानी चूकने की ज़्यादा जगहें।
+More time does not bring a page that is missing.	ज़्यादा समय से गायब पृष्ठ नहीं आता।
+Most of the time goes into talking	ज़्यादातर समय बातचीत में जाता है
+Most work needs several steps, and each one builds on the one before.	ज़्यादातर काम में कई कदम चाहिए, और हर कदम पिछले पर टिका होता है।
+Move the cut. Does the model always beat last week?	कट को खिसकाएँ। क्या मॉडल हमेशा पिछले सप्ताह से बेहतर रहता है?
+Move the expectation. When are the pushes smallest?	उम्मीद को खिसकाएँ। धक्के कब सबसे छोटे होते हैं?
+Move the limit and find the best score.	सीमा को खिसकाएँ और सबसे अच्छा स्कोर खोजें।
+Move the limit. Find all faults with few false alarms.	सीमा को खिसकाएँ। कम झूठे अलार्म के साथ सभी खराबियाँ खोजें।
+Move the limit. The filter and the mean follow.	सीमा को खिसकाएँ। छँटाई और औसत साथ-साथ बदलते हैं।
+Move the position, also below zero and past the end.	जगह को खिसकाएँ, शून्य से नीचे और अंत के आगे भी।
+Move the target. Then set the multiplier to 1.	लक्ष्य को खिसकाएँ। फिर गुणक को 1 करें।
+Move the temperature and watch which line runs.	तापमान को खिसकाएँ और देखें कि कौन-सी पंक्ति चलती है।
+Move the two hits through the list.	दोनों सही फ़िल्मों को सूची में खिसकाएँ।
+Multiply and add	गुणा करें और जोड़ें
+Multiply by	गुणा करें
+Multiply by the slope once for every layer.	हर लेयर के लिए एक बार ढलान से गुणा करें।
+Multiply each input by its weight, add them up, then add the bias.	हर इनपुट को उसके वेट से गुणा करें, सब जोड़ें, फिर बायस जोड़ें।
+Multiply number by number, then add up.	संख्या-दर-संख्या गुणा करें, फिर योग करें।
+Multiply the chance of one step by itself, once for each step.	एक कदम की संभावना को खुद से गुणा करें, हर कदम के लिए एक बार।
+Multiply the lists number by number and add up.	सूचियों को संख्या-दर-संख्या गुणा करें और योग करें।
+Multiply the numbers in pairs, then add up.	संख्याओं को जोड़ियों में गुणा करें, फिर योग करें।
+Multiply the possibilities of everything that was not noted.	जो कुछ लिखा नहीं गया, उस सबकी संभावित संख्याओं को गुणा करें।
+Multiply the slopes along the way.	रास्ते की सभी ढलानों को गुणा करें।
+Multiply the two shares: the page must be found, and then followed.	दोनों हिस्सों को गुणा करें: पृष्ठ मिलना चाहिए, फिर उसका पालन होना चाहिए।
+Multiply two tables	दो तालिकाओं को गुणा करें
+Multiply x by	x को गुणा करें
+My program	मेरा प्रोग्राम
+My screen stays black	मेरी स्क्रीन काली रहती है
+NameError: unknown name. TypeError: kinds that do not fit. IndexError: no such position.	NameError: अनजान नाम। TypeError: प्रकार जो मेल नहीं खाते। IndexError: ऐसी कोई जगह नहीं।
+Nearest page: {}, fit {}	सबसे पास का पृष्ठ: {}, मेल {}
+Nearly all texts get the same answer	लगभग सभी टेक्स्ट को एक ही उत्तर मिलता है
+Neither of them	दोनों में से कोई नहीं
+Neurons × the share that stays.	न्यूरॉन × जो हिस्सा बचता है।
+New chance	नई संभावना
+New here	यहाँ नया
+New weight = weight − step size × slope.	नया वेट = वेट − कदम का आकार × ढलान।
+News travels one bond in each round.	खबर हर दौर में एक बंध चलती है।
+Next exercise	अगला अभ्यास
+No name holds a value yet.	अभी किसी नाम में कोई मान नहीं है।
+No piece holds the whole answer	किसी टुकड़े में पूरा उत्तर नहीं है
+No row is left, so there is no mean	कोई पंक्ति नहीं बची, इसलिए कोई औसत नहीं है
+No word has to be the same. The question about a black screen finds the page about the display.	कोई शब्द एक जैसा होना ज़रूरी नहीं। काली स्क्रीन का प्रश्न डिस्प्ले वाला पृष्ठ ढूँढ लेता है।
+No, it never sees that page	नहीं, वह उस पृष्ठ को कभी नहीं देखती
+No, nothing came back	नहीं, कुछ वापस नहीं आया
+No, the next round goes on from there.	नहीं, अगला दौर वहीं से आगे बढ़ता है।
+No, the simple guess is better	नहीं, सरल अनुमान बेहतर है
+No, the word is missing	नहीं, शब्द मौजूद नहीं है
+Nobody has to watch it for that.	इसके लिए किसी को उसे देखना नहीं पड़ता।
+Nobody noted the data or the settings. There were {} versions of the data and {} settings. How many runs could it have been?	किसी ने डेटा या सेटिंग नहीं लिखीं। डेटा के {} संस्करण और {} सेटिंग थीं। वह कितने रन में से कोई एक हो सकता था?
+Nobody types these numbers in. Training moves them until the known stars fit. Then the empty cells can be filled too.	ये संख्याएँ कोई टाइप नहीं करता। प्रशिक्षण उन्हें तब तक खिसकाता है जब तक मालूम सितारे मेल न खा जाएँ। तब खाली खाने भी भरे जा सकते हैं।
+Nobody wants that. The saved file can use 16 bits.	यह कोई नहीं चाहता। सहेजी गई फ़ाइल 16 बिट ले सकती है।
+Noise becomes a picture along a path. At every stop the network looks, and says which way to go.	शोर एक रास्ते पर चलते हुए तस्वीर बनता है। हर पड़ाव पर नेटवर्क देखता है और बताता है कि किधर जाना है।
+Not at all, it must wait	बिल्कुल नहीं, उसे इंतज़ार करना होगा
+Not at all, use one card	बिल्कुल नहीं, एक ही कार्ड लें
+Not too far at once	एक बार में बहुत दूर नहीं
+Not yet.	अभी नहीं।
+Note four things for each run: the data, the settings, the version of the code, and the result.	हर रन के लिए चार चीज़ें लिखें: डेटा, सेटिंग, कोड का संस्करण और नतीजा।
+Notes for each page	हर पन्ने के लिए नोट
+Nothing can be divided by zero. Check the value under the line first.	किसी चीज़ को शून्य से भाग नहीं दिया जा सकता। पहले वह मान देखें जिससे भाग दिया जा रहा है।
+Nothing changed	कुछ नहीं बदला
+Nothing has been read yet	अभी तक कुछ नहीं पढ़ा गया
+Nothing in the loop asks about 10.	लूप में कुछ भी 10 के बारे में नहीं पूछता।
+Nothing ran, so there are no steps.	कुछ नहीं चला, इसलिए कोई चरण नहीं है।
+Nothing, points are points	कुछ नहीं, अंक तो अंक हैं
+Now any model for tables can learn from it. The first week has no past to look at, so its rows are left out.	अब तालिकाओं का कोई भी मॉडल इससे सीख सकता है। पहले सप्ताह का कोई बीता समय नहीं है, इसलिए उसकी पंक्तियाँ छोड़ दी जाती हैं।
+Now clean up. First join what repeats, then take out the blanks. What is left is the word.	अब सफ़ाई करें। पहले दोहराए गए अक्षर मिलाएँ, फिर रिक्त चिह्न निकालें। जो बचता है वह शब्द है।
+Now divide by four and take one step. It is the same step as with all 64 at once. It only took more passes.	अब चार से भाग दें और एक कदम लें। यह वही कदम है जो सभी 64 के साथ एक बार में होता। बस पास ज़्यादा लगे।
+Now give every dot a place. Dots that meet on walks are pulled together, the others are pushed apart. Groups appear by themselves.	अब हर बिंदु को एक जगह दें। जो बिंदु सैर में मिलते हैं वे पास खींचे जाते हैं, बाकी दूर धकेले जाते हैं। समूह अपने आप उभर आते हैं।
+Now measure the distance to a known voice. Closer than the limit means: the same person.	अब किसी जानी-पहचानी आवाज़ से दूरी मापें। सीमा से पास होने का मतलब है: वही व्यक्ति।
+Now put it together. This function gets the weight of an animal and answers cat or dog, with one if.	अब सब साथ जोड़ें। यह फ़ंक्शन किसी जानवर का वज़न लेता है और एक if से cat या dog उत्तर देता है।
+Nowhere, it is only chance	कहीं नहीं, वह बस संयोग है
+Numbers and texts	संख्याएँ और टेक्स्ट
+Numbers behind AI	AI के पीछे की संख्याएँ
+Numbers over time	समय के साथ संख्याएँ
+Numbers that came as text	संख्याएँ जो टेक्स्ट बनकर आईं
+Of the alarms, how many were real: real alarms ÷ all alarms.	अलार्मों में से कितने असली थे: असली अलार्म ÷ सभी अलार्म।
+Of the real cases, how many were found: found ÷ real cases.	असली मामलों में से कितने मिले: मिले हुए ÷ असली मामले।
+Off by about {} stars. Unseen films: {} and {}	लगभग {} सितारों की चूक। अनदेखी फ़िल्में: {} और {}
+Off by {} with one look a step, by {} with two	हर चरण में एक नज़र से चूक {}, दो से {}
+Old chance × (1 + the limit).	पुरानी संभावना × (1 + सीमा)।
+Old values, gone	पुराने मान, चले गए
+On Monday a run reaches 91%. On Friday you want it again. But which of the many runs was it?	सोमवार को एक रन 91% तक पहुँचता है। शुक्रवार को आप उसे फिर चाहते हैं। पर कई रन में से वह कौन-सा था?
+On a bent road, big steps miss the goal. On a straight road, even one long step arrives.	मुड़ी सड़क पर बड़े चरण लक्ष्य चूक जाते हैं। सीधी सड़क पर एक लंबा चरण भी पहुँचा देता है।
+On new days the model is off by {} on average. "Same as last week" is off by {}. Is the model worth its work?	नए दिनों पर मॉडल औसतन {} से चूकता है। “पिछले सप्ताह जैसा ही” {} से चूकता है। क्या मॉडल काम का है?
+On rows kept apart in training	प्रशिक्षण में अलग रखी गई पंक्तियों पर
+Once, when the code is clean	एक बार, जब कोड साफ़ हो जाए
+One = stores a value. Two == ask whether two values are the same.	एक = मान को सहेजता है। दो == पूछते हैं कि दो मान बराबर हैं या नहीं।
+One card is enough	एक कार्ड काफ़ी है
+One change at a time	एक बार में एक बदलाव
+One common way: the model looks at slice after slice and guesses a letter for each. A long sound gives the same letter many times.	एक आम तरीका: मॉडल एक के बाद एक टुकड़ा देखता है और हर एक के लिए अक्षर का अनुमान लगाता है। लंबी ध्वनि वही अक्षर कई बार देती है।
+One file is damaged	एक फ़ाइल खराब है
+One line, {} numbers changed. The shape stays (2, 3).	एक पंक्ति, {} संख्याएँ बदलीं। आकार (2, 3) ही रहता है।
+One lucky try can mislead. If the model turns everything over for it, its older skills are gone.	एक भाग्यशाली कोशिश भटका सकती है। अगर मॉडल उसके लिए सब कुछ उलट दे, तो उसके पुराने कौशल चले जाते हैं।
+One machine needs {} seconds for a step. Now {} machines share the work, and talking takes {} seconds. How long is a step?	एक मशीन को एक कदम के लिए {} सेकंड चाहिए। अब {} मशीनें काम बाँटती हैं, और बातचीत में {} सेकंड लगते हैं। एक कदम कितना लंबा है?
+One of the values is None, which is nothing. Often a function is missing its return.	एक मान None है, यानी कुछ नहीं। अक्सर किसी फ़ंक्शन में return छूट जाता है।
+One of them may be good.	उनमें से एक अच्छा हो सकता है।
+One point may be luck.	एक अंक भाग्य हो सकता है।
+One result feeds the next	एक नतीजा अगले में जाता है
+One round of grouping	समूह बनाने का एक दौर
+One run may just be lucky. Train with several seeds, and tell the mean and the spread.	एक रन बस भाग्यशाली हो सकता है। कई सीड से प्रशिक्षित करें, और औसत और फैलाव बताएँ।
+One run says nothing about the spread	एक रन फैलाव के बारे में कुछ नहीं बताता
+One score for every page. A word that every page has should not help any of them.	हर पृष्ठ के लिए एक स्कोर। जो शब्द हर पृष्ठ पर है उससे किसी को मदद नहीं मिलनी चाहिए।
+One step at a time	एक बार में एक कदम
+One step of a tokenizer	टोकनाइज़र का एक चरण
+One that can chat gives real answers. The small demo model works for the steps, but it cannot really talk.	जो मॉडल बातचीत कर सकता है वह असली उत्तर देता है। छोटा डेमो मॉडल इन चरणों के लिए काफ़ी है, पर वह सच में बात नहीं कर सकता।
+One way is by layers. Each card holds a few floors and hands its numbers to the next. That needs little talking.	एक तरीका लेयर के हिसाब से है। हर कार्ड कुछ मंज़िलें रखता है और अपनी संख्याएँ अगले को सौंपता है। इसमें कम बातचीत चाहिए।
+Only at the end is the code opened, once, and the big picture appears. Each step had 48 times fewer numbers to clean.	कोड केवल अंत में, एक बार खोला जाता है, और बड़ी तस्वीर सामने आती है। हर चरण में साफ़ करने के लिए 48 गुना कम संख्याएँ थीं।
+Only if it is a number	केवल तब जब वह संख्या हो
+Only if one example fits at a time.	केवल तब जब एक बार में एक ही उदाहरण समाए।
+Only if you ignore the places.	केवल तब जब आप स्थानों को अनदेखा करें।
+Only if you train the model again	केवल तब जब मॉडल को फिर से प्रशिक्षित करें
+Open a lesson's program	किसी पाठ का प्रोग्राम खोलें
+Open an exercise	कोई अभ्यास खोलें
+Open any text model you have. If you have none, choose the small demo model on the Models page. It comes with the app. It is a toy: every part works, but what it writes makes no sense.	अपना कोई भी टेक्स्ट मॉडल खोलें। अगर कोई नहीं है, तो “मॉडल” पृष्ठ पर छोटा डेमो मॉडल चुनें। वह ऐप के साथ आता है। वह एक खिलौना है: हर हिस्सा काम करता है, पर वह जो लिखता है उसका कोई अर्थ नहीं होता।
+Or the page was found, but the answer says something else. Then the answer is not faithful to the page.	या पृष्ठ मिला, पर उत्तर कुछ और कहता है। तब उत्तर पृष्ठ के प्रति वफ़ादार नहीं है।
+Our ears hear small steps between low tones, but not between high ones. So there are many narrow bands below and few wide ones above.	हमारे कान नीचे सुरों के बीच छोटे अंतर सुनते हैं, पर ऊँचे सुरों के बीच नहीं। इसलिए नीचे कई संकरी पट्टियाँ हैं और ऊपर कुछ चौड़ी।
+Output = input + what the layer adds.	आउटपुट = इनपुट + जो लेयर जोड़ती है।
+Overlap ÷ the area both cover together.	ओवरलैप ÷ दोनों मिलकर जितना क्षेत्र ढकते हैं।
+Pages brought	लाए गए पृष्ठ
+Pages kept	रखे गए पृष्ठ
+Pages read	पढ़े गए पन्ने
+Pages × thousandths of a second for each, divided by 1,000.	पृष्ठ × हर एक के लिए सेकंड के हज़ारवें हिस्से, 1,000 से भाग देकर।
+Paint small, then enlarge	छोटा बनाएँ, फिर बड़ा करें
+Pay the bill	बिल चुकाना
+People whose film was in the first five ÷ all people.	जिन लोगों की फ़िल्म पहले पाँच में थी ÷ सभी लोग।
+People × the share that gets the new version.	लोग × जिस हिस्से को नया संस्करण मिलता है।
+People × tokens ÷ one million × price.	लोग × टोकन ÷ दस लाख × कीमत।
+Perhaps, but a wanted change does the same.	शायद, पर जान-बूझकर किया गया बदलाव भी यही करता है।
+Pick on the map first, then look	पहले नक्शे पर चुनें, फिर देखें
+Pick the test days at random, and the model has already seen the days after them. In real life nobody has.	परीक्षण के दिन बेतरतीब चुनें, तो मॉडल उनके बाद के दिन पहले ही देख चुका होता है। असल जीवन में यह किसी ने नहीं देखा होता।
+Picked for a closer look	ध्यान से देखने के लिए चुनी गईं
+Pictures that move	चलती तस्वीरें
+Piece {} holds the whole answer	टुकड़े {} में पूरा उत्तर है
+Pieces of any size can overlap.	किसी भी आकार के टुकड़े ओवरलैप कर सकते हैं।
+Places in the two lists: page A {} and {}, page B {} and {}, page C {} and {}. Which page wins after joining?	दोनों सूचियों में स्थान: पृष्ठ A {} और {}, पृष्ठ B {} और {}, पृष्ठ C {} और {}। मिलाने के बाद कौन-सा पृष्ठ जीतता है?
+Position	जगह
+Position {} holds {}	जगह {} पर {} है
+Positions start at 0, and [-1] is the last value.	जगहें 0 से शुरू होती हैं, और [-1] आखिरी मान है।
+Precision and recall	प्रिसिज़न और रिकॉल
+Predict a number instead of a name, and be better than the simplest rule.	नाम के बजाय संख्या का अनुमान लगाएँ, और सबसे सरल नियम से बेहतर बनें।
+Predict the next word	अगले शब्द का अनुमान लगाएँ
+Predict tomorrow's sales	आने वाले कल की बिक्री का अनुमान लगाएँ
+Press Run. What the program prints comes here.	“चलाएँ” दबाएँ। प्रोग्राम जो छापेगा वह यहाँ आएगा।
+Price	कीमत
+Prices	कीमतें
+Print five lines. The first has one #, the second two, and so on.	पाँच पंक्तियाँ छापें। पहली में एक #, दूसरी में दो, और इसी तरह आगे।
+Print the numbers from 1 to 15. For multiples of 3 print fizz instead, for multiples of 5 buzz, and for both fizzbuzz.	1 से 15 तक की संख्याएँ छापें। 3 के गुणजों की जगह fizz छापें, 5 के गुणजों की जगह buzz, और दोनों के गुणजों के लिए fizzbuzz।
+Print the word Hello, and on the next line the number 42.	Hello शब्द छापें, और अगली पंक्ति में संख्या 42।
+Printed so far	अब तक छपा हुआ
+Programs from the lessons	पाठों के प्रोग्राम
+Put both together: one score for every page, and the best one wins.	दोनों को साथ जोड़ें: हर पृष्ठ के लिए एक स्कोर, और सबसे अच्छा जीतता है।
+Put in a warm Saturday with an offer, then a cold Tuesday without one. Does the answer change the way you expect?	छूट वाला एक गर्म शनिवार डालें, फिर बिना छूट वाला एक ठंडा मंगलवार। क्या उत्तर वैसे बदलता है जैसे आपने सोचा था?
+Put the known numbers in order and take the middle one.	मालूम संख्याओं को क्रम में लगाएँ और बीच वाली लें।
+Put what was said above what was written. A word can be swapped, missing, or added.	जो बोला गया उसे लिखे हुए के ऊपर रखें। कोई शब्द बदला हुआ, छूटा हुआ या जोड़ा हुआ हो सकता है।
+Python cannot read this line. Look for a missing bracket, quote or colon here or in the line above.	Python यह पंक्ति नहीं पढ़ सकता। यहाँ या ऊपर की पंक्ति में छूटा हुआ कोष्ठक, उद्धरण चिह्न या कोलन खोजें।
+Python does not know this name. Check the spelling, or give it a value before this line. A text needs quotes.	Python यह नाम नहीं जानता। वर्तनी देखें, या इस पंक्ति से पहले इसे मान दें। टेक्स्ट को उद्धरण चिह्न चाहिए।
+Python from zero	Python शून्य से
+Python has this, but the Code lab does not. Everything in the lessons works without it.	Python में यह है, पर कोड लैब में नहीं। पाठों की हर चीज़ इसके बिना चलती है।
+Python is a language for telling a computer what to do. The word print means: show this on the screen.	Python कंप्यूटर को यह बताने की भाषा है कि क्या करना है। print शब्द का मतलब है: इसे स्क्रीन पर दिखाओ।
+Python keeps numbers and texts apart. Between two numbers, + adds.	Python संख्याओं और टेक्स्ट को अलग रखता है। दो संख्याओं के बीच + उनका योग करता है।
+Python loop	Python लूप
+Python reports an error	Python त्रुटि बताता है
+Raise the limit a little	सीमा थोड़ी बढ़ाना
+Rank × (inputs + outputs).	रैंक × (इनपुट + आउटपुट)।
+Rare words count more	दुर्लभ शब्दों का वज़न ज़्यादा
+ReLU: below zero becomes zero, above zero stays.	ReLU: शून्य से नीचे वाला शून्य बनता है, ऊपर वाला वैसा ही रहता है।
+Read mails	मेल पढ़ना
+Read the Code lab	कोड लैब पढ़ें
+Read the last line first: it says what is wrong. Then look for the line number: it says where.	पहले आखिरी पंक्ति पढ़ें: वह बताती है कि क्या गलत है। फिर पंक्ति की संख्या खोजें: वह बताती है कि कहाँ।
+Read the last line of the error and the line number. Each run shows the next mistake.	त्रुटि की आखिरी पंक्ति और पंक्ति की संख्या पढ़ें। हर रन अगली गलती दिखाता है।
+Read the red text	लाल टेक्स्ट पढ़ें
+Read the summary again	सारांश फिर से पढ़ सकता है
+Remember it with more thinking	ज़्यादा सोचकर उसे याद कर सकता है
+Repair a broken program	टूटा हुआ प्रोग्राम ठीक करें
+Repair a program	प्रोग्राम ठीक करें
+Repair the display	डिस्प्ले ठीक करना
+Reset the password	पासवर्ड रीसेट करना
+Reward now + how much the future counts × the best value from there.	अभी का इनाम + भविष्य का वज़न × वहाँ से सबसे अच्छा मान।
+Reward − what was expected. Below zero means: do it less.	इनाम − जितने की उम्मीद थी। शून्य से नीचे का मतलब: इसे कम करें।
+Rewards for thinking	सोचने का इनाम
+Rhythm in days	लय, दिनों में
+Rhythm of {} days: the rest is {} cups a day	{} दिन की लय: शेष {} कप प्रतिदिन है
+Right answers ÷ all answers × 100.	सही उत्तर ÷ सभी उत्तर × 100।
+Right. 25 is equal to 25, not bigger.	सही। 25, 25 के बराबर है, बड़ा नहीं।
+Right. Nobody knows it today.	सही। आज इसे कोई नहीं जानता।
+Right. The job does not need it, and it cannot be undone.	सही। काम को इसकी ज़रूरत नहीं, और इसे पलटा नहीं जा सकता।
+Right. The two words are used in the same way.	सही। दोनों शब्द एक ही तरह से उपयोग होते हैं।
+Right. Then the first search must bring more, or search better.	सही। तब पहली खोज को ज़्यादा लाना होगा, या बेहतर खोजना होगा।
+Right. x only grows, so it always stays above 0.	सही। x केवल बढ़ता है, इसलिए हमेशा 0 से ऊपर रहता है।
+Room − everything already in it.	जगह − जो कुछ उसमें पहले से है।
+Round brackets call a function, and this is not one. For a place in a list use square brackets. Perhaps you used the name of a function for a value.	गोल कोष्ठक फ़ंक्शन को बुलाते हैं, और यह फ़ंक्शन नहीं है। सूची में किसी जगह के लिए वर्गाकार कोष्ठक लगाएँ। शायद आपने किसी फ़ंक्शन का नाम किसी मान को दे दिया।
+Rounds done	पूरे हुए चक्कर
+Rounds: {}. This atom knows of {} of the {} atoms	दौर: {1}। यह परमाणु {3} में से {2} परमाणुओं को जानता है
+Row of the first times column of the second.	पहले की पंक्ति गुणा दूसरे का कॉलम।
+Rows of records	रिकॉर्ड की पंक्तियाँ
+Rows × the share. 20% is 0.2.	पंक्तियाँ × हिस्सा। 20% यानी 0.2।
+Rows ÷ batch size gives the steps of one round. Then × rounds.	पंक्तियाँ ÷ बैच का आकार से एक दौर के कदम मिलते हैं। फिर × दौर।
+Run both with several seeds	दोनों को कई सीड के साथ चलाएँ
+Run the program	प्रोग्राम चलाएँ
+Running…	चल रहा है…
+Same group: {} apart. Different groups: {}	एक ही समूह: दूरी {}। अलग समूह: {}
+Saturday	शनिवार
+Say hello	नमस्ते कहें
+Score a page	पृष्ठ को स्कोर दें
+Search by meaning is weak with names and numbers. Part X-204 and part X-205 lie almost on the same place.	अर्थ से खोज नामों और संख्याओं में कमज़ोर है। पुर्ज़ा X-204 और पुर्ज़ा X-205 लगभग एक ही जगह पर हैं।
+Second hit on place	दूसरी सही फ़िल्म का स्थान
+Second look back	दूसरी नज़र पीछे
+Second look: {} pages × {} seconds = {} seconds	दूसरी नज़र: {} पृष्ठ × {} सेकंड = {} सेकंड
+Second number	दूसरी संख्या
+Seconds × frames in each second.	सेकंड × हर सेकंड के फ़्रेम।
+Seconds × measurements in each second.	सेकंड × हर सेकंड के माप।
+Seeds	सीड
+Send a parcel back	पार्सल वापस भेजना
+Send mails	मेल भेजना
+Set a limit	सीमा तय करें
+Set a limit on its steps. And let it ask a person before anything that cannot be undone.	उसके कदमों की सीमा तय करें। और जो काम पलटा न जा सके, उससे पहले उसे किसी व्यक्ति से पूछने दें।
+Set both values. Click a card to switch between number and text.	दोनों मान तय करें। संख्या और टेक्स्ट के बीच बदलने के लिए कार्ड पर क्लिक करें।
+Set the limit, then push the new chance up.	सीमा तय करें, फिर नई संभावना को ऊपर धकेलें।
+Set the two numbers. The whole array follows.	दोनों संख्याएँ तय करें। पूरा ऐरे उनके साथ बदलता है।
+Seven days hold each weekday once	सात दिनों में सप्ताह का हर दिन एक बार आता है
+Seven is enough to be sure	पक्का होने के लिए सात काफ़ी हैं
+Share right	सही का हिस्सा
+Shots	शॉट
+Side ÷ patch, times itself.	भुजा ÷ पैच, उसे उसी से गुणा करें।
+Side − filter + 1: the filter must fit inside.	भुजा − फ़िल्टर + 1: फ़िल्टर पूरा अंदर समाना चाहिए।
+Size does not bring it back.	आकार उसे वापस नहीं लाता।
+Sketch	रेखाचित्र
+Slices read	पढ़े गए टुकड़े
+Slips found	पकड़ी गई चूकें
+Slope × size, then add the start.	ढलान × आकार, फिर शुरुआती मान जोड़ें।
+Small models from nothing	शून्य से छोटे मॉडल
+Small slips add up. If each step is right 95 times in 100, twenty steps all go right only 36 times in 100.	छोटी चूकें जुड़ती जाती हैं। हर कदम 100 में से 95 बार सही हो, तो बीसों कदम 100 में से केवल 36 बार सही होते हैं।
+So a second network guesses how many points will come. It is called the critic. What counts is points minus guess.	इसलिए दूसरा नेटवर्क अनुमान लगाता है कि कितने अंक आएँगे। उसे क्रिटिक कहते हैं। मायने अंक घटा अनुमान रखता है।
+So all frames are painted together. Each spot also looks at the same spot in the frames before and after.	इसलिए सभी फ़्रेम एक साथ बनाए जाते हैं। हर बिंदु पिछले और अगले फ़्रेमों में उसी बिंदु को भी देखता है।
+So change one thing, measure, and put it back. Now each idea has its own number. One of them even did harm.	इसलिए एक चीज़ बदलें, मापें, और उसे वापस पहले जैसा करें। अब हर विचार की अपनी संख्या है। उनमें से एक ने तो नुकसान भी किया।
+So check after each step. A slip found at once costs one step. A slip found at the end can cost the whole job.	इसलिए हर कदम के बाद जाँचें। तुरंत मिली चूक एक कदम का नुकसान करती है। अंत में मिली चूक पूरा काम बिगाड़ सकती है।
+So compare the new chance with the old one. Once it has grown by a fifth, pushing further brings nothing more.	इसलिए नई संभावना की तुलना पुरानी से करें। जब वह पाँचवाँ हिस्सा बढ़ जाए, तो और धकेलने से कुछ नहीं मिलता।
+So give a sketch too, or a map of near and far. A helper network reads it and guides every step.	इसलिए एक रेखाचित्र भी दें, या दूर और पास का नक्शा। एक सहायक नेटवर्क उसे पढ़ता है और हर चरण को राह दिखाता है।
+So it reads only the pages that were brought, and puts the best on top. Only those few go to the language model.	इसलिए वह केवल लाए गए पृष्ठ पढ़ता है और सबसे अच्छे ऊपर रखता है। भाषा मॉडल के पास केवल वही कुछ पृष्ठ जाते हैं।
+So learn what is normal. Then measure how far each new value is from what was expected.	इसलिए सीखें कि सामान्य क्या है। फिर मापें कि हर नया मान अपेक्षित मान से कितना दूर है।
+So make a cut in time. Learn from all days before it, test on the days after it. Then move the cut and do it again.	इसलिए समय में एक कट लगाएँ। उससे पहले के सभी दिनों से सीखें, उसके बाद के दिनों पर परखें। फिर कट को खिसकाएँ और दोबारा करें।
+So measure both by themselves. A bad search and a careless answer need different cures.	इसलिए दोनों को अलग-अलग मापें। खराब खोज और लापरवाह उत्तर के इलाज अलग हैं।
+So reward what you really want: a clean floor at the end. And always watch what the model does for its points.	इसलिए उसी का इनाम दें जो आप सच में चाहते हैं: अंत में साफ़ फ़र्श। और हमेशा देखें कि मॉडल अपने अंकों के लिए क्या करता है।
+So run both and join the two lists. A page that stands high in both comes out on top.	इसलिए दोनों चलाएँ और दोनों सूचियाँ मिला दें। जो पृष्ठ दोनों में ऊपर है वह सबसे ऊपर आता है।
+So take walks. From each dot, follow the lines by chance and note which dots you meet.	इसलिए सैर पर निकलें। हर बिंदु से रेखाओं पर बेतरतीब चलें और लिखें कि कौन-से बिंदु मिलते हैं।
+So that a thing stays the same thing	ताकि एक चीज़ वही चीज़ बनी रहे
+So the noise is taken away somewhere smaller: in the short code of an autoencoder.	इसलिए शोर किसी छोटी जगह हटाया जाता है: ऑटोएनकोडर के छोटे कोड में।
+So the pieces overlap a little. What is cut in one piece is whole in the next one.	इसलिए टुकड़े थोड़ा ओवरलैप करते हैं। जो एक टुकड़े में कटा है वह अगले में पूरा है।
+So use two small networks: one for people, one for things. Both give a place on the same map. The places of the things are stored.	इसलिए दो छोटे नेटवर्क लगाएँ: एक लोगों के लिए, एक चीज़ों के लिए। दोनों एक ही नक्शे पर जगह देते हैं। चीज़ों की जगहें सहेज ली जाती हैं।
+So write yesterday and last week next to today. Each day becomes one row: the past is the question, today is the answer.	इसलिए बीते कल और पिछले सप्ताह को आज के बगल में लिखें। हर दिन एक पंक्ति बन जाता है: बीता समय प्रश्न है, आज उत्तर है।
+So x = x + 1 makes x one bigger. The new value takes the place of the old one.	इसलिए x = x + 1 से x एक बढ़ जाता है। नया मान पुराने की जगह ले लेता है।
+Solution	हल
+Something in them is different	उनमें कुछ अलग है
+Something inside the loop must change. Here x doubles in every round, until it is no longer below 20.	लूप के अंदर कुछ बदलना ज़रूरी है। यहाँ x हर चक्कर में दोगुना होता है, जब तक वह 20 से कम है।
+Something is not right	कुछ ठीक नहीं है
+Sound in slices	टुकड़ों में ध्वनि
+Speech and sound	बोली और ध्वनि
+Speech changes all the time. So the sound is cut into short slices, often 25 thousandths of a second long, that overlap.	बोली हर समय बदलती रहती है। इसलिए ध्वनि को छोटे, ओवरलैप करते टुकड़ों में काटा जाता है, जो अक्सर सेकंड के 25 हज़ारवें हिस्से जितने लंबे होते हैं।
+Speed is the number of frames in a second.	गति एक सेकंड में फ़्रेमों की संख्या है।
+Spell the name as it was given	नाम वैसे ही लिखें जैसे दिया गया था
+Split into training and test	प्रशिक्षण और परीक्षण में बाँटें
+Square both, add, take the root.	दोनों का वर्ग करें, जोड़ें, वर्गमूल लें।
+Square brackets need a list, a text or a dict in front of them.	वर्गाकार कोष्ठक से पहले सूची, टेक्स्ट या डिक्शनरी होनी चाहिए।
+Square each miss, then take the mean.	हर चूक का वर्ग करें, फिर औसत लें।
+Start again	फिर से शुरू करें
+Start with 0. zip(a, b) gives the pairs.	0 से शुरू करें। zip(a, b) जोड़ियाँ देता है।
+Start with an empty list. len(w) counts the letters, append adds a word.	खाली सूची से शुरू करें। len(w) अक्षर गिनता है, append शब्द जोड़ता है।
+Start with the first value. Whenever a value is bigger, store it and its position.	पहले मान से शुरू करें। जब भी कोई मान बड़ा हो, उसे और उसकी जगह को रखें।
+Start with what you do have: what most people like, what the person tells you, and what each film is about.	जो आपके पास है उससे शुरू करें: ज़्यादातर लोगों को क्या पसंद है, व्यक्ति आपको क्या बताता है, और हर फ़िल्म किस बारे में है।
+Step by step	कदम-दर-कदम
+Step to the next	अगले तक की दूरी
+Steps in a walk	एक सैर के कदम
+Steps × looks for each step × time for one look.	चरण × हर चरण की नज़रें × एक नज़र का समय।
+Stop in time	समय पर रुकें
+Stop when x reaches	रुकें जब x पहुँचे
+Store in mean a dict with the average temperature of every city.	mean में हर शहर के औसत तापमान की डिक्शनरी रखें।
+Store it under the name	नाम में रखें
+Store the sum 1 + 2 + 3 and so on up to 100 in total. Let a loop do it.	1 + 2 + 3 और इसी तरह 100 तक का योग total में रखें। यह काम लूप को करने दें।
+Storing them is easy. Finding the right words in them is not.	उन्हें सहेजना आसान है। उनमें सही शब्द ढूँढना आसान नहीं।
+Strange sounds	अजीब आवाज़ें
+Strangers are taken for the owner	अजनबियों को मालिक समझ लिया जाता है
+Sunday	रविवार
+Swap two values	दो मान आपस में बदलें
+Switch number and text	संख्या और टेक्स्ट बदलें
+Switch on one idea at a time. Then find the best mix.	एक बार में एक विचार चालू करें। फिर सबसे अच्छा मेल खोजें।
+Switch the notes on and off. How much is left to guess?	नोट चालू और बंद करें। अनुमान लगाने को कितना बचता है?
+Take a text apart	टेक्स्ट को टुकड़ों में खोलें
+Take the mean of seven days, and move on day by day. The rhythm of the week disappears. What stays is the trend.	सात दिन का औसत लें और दिन-दर-दिन आगे बढ़ें। सप्ताह की लय गायब हो जाती है। जो बचता है वह प्रवृत्ति है।
+Take the trend away and average all Mondays, all Tuesdays and so on. That is the season. What is left over is the rest.	प्रवृत्ति हटा दें और सभी सोमवारों, सभी मंगलवारों आदि का औसत लें। यही मौसम है। जो बच जाए वह शेष है।
+Take tokens from the likeliest down until their chances reach the limit.	सबसे संभावित टोकन से नीचे की ओर लेते जाएँ जब तक उनकी संभावनाएँ सीमा तक न पहुँचें।
+Talking	बातचीत
+Talking takes time. With twice as many machines the work halves, but the talking does not. So the gain gets smaller and smaller.	बात करने में समय लगता है। दोगुनी मशीनों से काम आधा होता है, पर बातचीत नहीं। इसलिए लाभ घटता जाता है।
+Taste as two short lists	पसंद, दो छोटी सूचियों के रूप में
+Teach a line by itself	एक रेखा जो खुद सीखे
+Test each change on its own	हर बदलाव को अलग से परखना
+Test it as time runs	वैसे परखें जैसे समय चलता है
+Text stands in quotes and is shown as it is. Numbers stand without quotes, and the computer can calculate with them.	टेक्स्ट उद्धरण चिह्नों में होता है और जैसा है वैसा ही दिखाया जाता है। संख्याएँ बिना उद्धरण चिह्नों के होती हैं, और कंप्यूटर उनसे गणना कर सकता है।
+That follows the words harder, and words are vague about places.	उससे शब्दों का पालन सख्त होता है, और जगह के बारे में शब्द अस्पष्ट होते हैं।
+That happens when the limit is too tight.	ऐसा तब होता है जब सीमा बहुत तंग हो।
+That is a lot of work. Five seconds with 24 frames each are 120 pictures.	यह बहुत काम है। 24 फ़्रेम प्रति सेकंड से पाँच सेकंड 120 तस्वीरें होते हैं।
+That is a position. A list is made for it.	यह एक जगह है। इसके लिए सूची बनी है।
+That is a problem for a search by exact words.	यह हूबहू शब्दों वाली खोज की समस्या है।
+That is part of its job, and easy to undo.	यह उसके काम का हिस्सा है, और आसानी से पलटा जा सकता है।
+That is picking luck, not a better model.	यह भाग्य चुनना है, बेहतर मॉडल नहीं।
+That is the share of words that were right.	यह सही शब्दों का हिस्सा है।
+That is what append does with a list.	यह append सूची के साथ करता है।
+That it should think longer	कि उसे ज़्यादा देर सोचना चाहिए
+That needs numbers: 5 + 5, without quotes.	उसके लिए संख्याएँ चाहिए: 5 + 5, बिना उद्धरण चिह्नों के।
+That only makes the score look good.	इससे केवल स्कोर अच्छा दिखता है।
+That was the last one. Every exercise is solved.	यह आखिरी था। सभी अभ्यास हल हो गए।
+That would be a batch of 64.	वह 64 का बैच होता।
+That would be replace(" ", "").	वह replace(" ", "") होता।
+That would be the slow way.	वह धीमा तरीका होता।
+The Code lab has the modules math, random and statistics. For numpy and others, take your program to a Python on your computer.	कोड लैब में math, random और statistics मॉड्यूल हैं। numpy और दूसरों के लिए अपना प्रोग्राम अपने कंप्यूटर के Python में ले जाएँ।
+The alarm rings all day, and mostly for nothing. What do you do?	अलार्म दिन भर बजता है, और ज़्यादातर बेवजह। आप क्या करेंगे?
+The answer drowns in other text	उत्तर बाकी टेक्स्ट में डूब जाता है
+The answer is {}.	उत्तर {} है।
+The batch has become too easy	बैच बहुत आसान हो गया है
+The batch you want ÷ the examples that fit.	जो बैच आप चाहते हैं ÷ जितने उदाहरण समाते हैं।
+The big network looks at everything	बड़ा नेटवर्क सब कुछ देखता है
+The blank keeps the two groups of o apart.	रिक्त चिह्न o के दोनों समूहों को अलग रखता है।
+The calendar is known in advance.	कैलेंडर पहले से मालूम होता है।
+The careful model needs {} thousandths of a second for a page. How many seconds does it need for {} pages?	ध्यान से पढ़ने वाले मॉडल को एक पृष्ठ के लिए सेकंड के {} हज़ारवें हिस्से चाहिए। {} पृष्ठों के लिए उसे कितने सेकंड चाहिए?
+The centre is the middle: add the numbers and divide by how many there are.	केंद्र बीच है: संख्याएँ जोड़ें और उनकी गिनती से भाग दें।
+The colon after the question was missing	प्रश्न के बाद का कोलन छूट गया था
+The computer reads the lines from top to bottom, one at a time. Each print starts a new line on the screen.	कंप्यूटर पंक्तियों को ऊपर से नीचे, एक-एक करके पढ़ता है। हर print स्क्रीन पर नई पंक्ति शुरू करता है।
+The critic expected 8 and the move brought 5. What happens?	क्रिटिक को 8 की उम्मीद थी और चाल से 5 मिले। क्या होता है?
+The data is the same	डेटा एक ही है
+The days after the ones it learned from	उन दिनों के बाद के दिन जिनसे उसने सीखा
+The days that are easiest to guess	वे दिन जिनका अनुमान सबसे आसान है
+The detail is not in there.	बारीकी उसमें है ही नहीं।
+The dict has no such key. Ask with "in" first, or use get().	डिक्शनरी में ऐसी कोई कुंजी नहीं है। पहले "in" से पूछें, या get() का उपयोग करें।
+The difference is what counts.	मायने अंतर रखता है।
+The direction hardly changes on the way	रास्ते में दिशा लगभग नहीं बदलती
+The drawing does not matter.	चित्र कैसा बना है, यह मायने नहीं रखता।
+The error is about a name, not about a number.	त्रुटि एक नाम के बारे में है, संख्या के बारे में नहीं।
+The examples are the same.	उदाहरण वही हैं।
+The file is still called data.csv, but someone has corrected a price. Same name, other data.	फ़ाइल का नाम अब भी data.csv है, पर किसी ने एक कीमत सुधार दी है। वही नाम, दूसरा डेटा।
+The file must be large	फ़ाइल बड़ी होनी चाहिए
+The film has as many frames as before.	फ़िल्म में फ़्रेम उतने ही हैं जितने पहले थे।
+The first search is fast but rough. It compares places on the map and brings back many pages at once.	पहली खोज तेज़ पर मोटी-मोटी है। वह नक्शे पर जगहों की तुलना करती है और एक साथ कई पृष्ठ ले आती है।
+The function calls itself without an end. It needs a case where it simply returns.	फ़ंक्शन खुद को बिना अंत के बुलाता है। उसे ऐसी स्थिति चाहिए जिसमें वह बस लौट आए।
+The function needs more values than it was given in the brackets.	फ़ंक्शन को कोष्ठक में मिले मानों से ज़्यादा मान चाहिए।
+The function was given more values than it takes.	फ़ंक्शन को उतने से ज़्यादा मान दिए गए जितने वह लेता है।
+The guesses are sales without the last day, the truth is sales without the first day.	अनुमान हैं sales बिना आखिरी दिन के, सच है sales बिना पहले दिन के।
+The guesses are: b, o, o, blank, o, k. Which word is it?	अनुमान हैं: b, o, o, रिक्त, o, k। यह कौन-सा शब्द है?
+The hidden film was in the first five for {} of {} people. Which share is that, from 0 to 1?	छिपी हुई फ़िल्म {2} में से {1} लोगों के लिए पहले पाँच में थी। यह कितना हिस्सा है, 0 से 1 तक?
+The inner brackets first. What comes back goes into the function again.	पहले अंदर के कोष्ठक। जो वापस आता है वह फिर फ़ंक्शन में जाता है।
+The inner sizes must be equal; the outer ones remain.	अंदर के आकार बराबर होने चाहिए; बाहर वाले बचते हैं।
+The inputs are no longer like the ones it learned from: that is drift.	इनपुट अब वैसे नहीं हैं जिनसे उसने सीखा था: यही ड्रिफ़्ट है।
+The job can be done, and a trick opens no door	काम हो सकता है, और चाल से कोई दरवाज़ा नहीं खुलता
+The job can be done, but {} of 3 doors are open to a trick	काम हो सकता है, पर 3 में से {} दरवाज़े चाल के लिए खुले हैं
+The job is to sum up your mails. Which keys does the agent really need?	काम है आपके मेल का सारांश बनाना। एजेंट को सच में कौन-सी चाबियाँ चाहिए?
+The key {} is not there. Python stops.	कुंजी {} मौजूद नहीं है। Python रुक जाता है।
+The kind of value does not matter. It was never handed back.	मान का प्रकार मायने नहीं रखता। वह कभी वापस सौंपा ही नहीं गया।
+The largest value	सबसे बड़ा मान
+The last line says: NameError: name 'prise' is not defined. What do you check first?	आखिरी पंक्ति कहती है: NameError: name 'prise' is not defined. आप सबसे पहले क्या जाँचेंगे?
+The learned roads are not perfectly straight, but nearly. So a few steps can be enough.	सीखी हुई सड़कें पूरी तरह सीधी नहीं, पर लगभग सीधी होती हैं। इसलिए कुछ चरण काफ़ी हो सकते हैं।
+The line above ends with a colon, so the next line must begin four spaces further in.	ऊपर की पंक्ति कोलन पर खत्म होती है, इसलिए अगली पंक्ति चार खाली जगह अंदर से शुरू होनी चाहिए।
+The list has no such place. The first is 0 and the last is its length minus 1.	सूची में ऐसी कोई जगह नहीं है। पहली 0 है और आखिरी उसकी लंबाई घटा 1।
+The list is [5, 8, 2]. Which value is at position 1?	सूची [5, 8, 2] है। जगह 1 पर कौन-सा मान है?
+The loop adds each number to the total, one after the other.	लूप हर संख्या को एक के बाद एक योग में जोड़ता है।
+The loop ends after {} rounds. x is {}	लूप {} चक्कर के बाद खत्म होता है। x का मान {} है
+The machine hums at night	मशीन रात में गुनगुनाती है
+The map already knows both words.	नक्शा दोनों शब्द पहले से जानता है।
+The mean adds everything up, so one wild number pulls it. Add and divide.	औसत सब कुछ जोड़ता है, इसलिए एक बेतुकी संख्या उसे खींच लेती है। जोड़ें और भाग दें।
+The melody and the timing	धुन और समय
+The missing word counts too.	छूटा हुआ शब्द भी गिना जाता है।
+The model does not even know the length.	मॉडल को लंबाई पता ही नहीं है।
+The model guessed {}, where - is the blank. Which word is it?	मॉडल का अनुमान {} है, जहाँ - रिक्त चिह्न है। यह कौन-सा शब्द है?
+The model has forgotten something	मॉडल कुछ भूल गया है
+The model is finished then	तब मॉडल पूरा हो चुका होता है
+The model writes a name and some values. Your program finds the function and runs it.	मॉडल एक नाम और कुछ मान लिखता है। आपका प्रोग्राम फ़ंक्शन ढूँढता है और उसे चलाता है।
+The molecule stays as it is.	अणु जैसा है वैसा ही रहता है।
+The move becomes less likely	चाल की संभावना घटती है
+The name after for is a variable. In every round it holds the next value of the list.	for के बाद का नाम एक वेरिएबल है। हर चक्कर में उसमें सूची का अगला मान होता है।
+The name of the weekday	सप्ताह के दिन का नाम
+The names are never read.	नाम कभी पढ़े ही नहीं जाते।
+The network is not needed any more	नेटवर्क की अब ज़रूरत नहीं
+The new picture has nothing left of yours. What do you change?	नई तस्वीर में आपकी तस्वीर का कुछ नहीं बचा। आप क्या बदलेंगे?
+The number 3	संख्या 3
+The number is written on the page, so it can be found.	नंबर पृष्ठ पर लिखा है, इसलिए वह मिल सकता है।
+The number of colours in it	उसमें रंगों की संख्या
+The number of documents	दस्तावेज़ों की संख्या
+The number of looks the network takes	नेटवर्क की नज़रों की संख्या
+The number of names on the left does not fit the number of values on the right.	बाईं ओर के नामों की गिनती दाईं ओर के मानों की गिनती से मेल नहीं खाती।
+The number of texts does not push kappa to 0.	टेक्स्ट की संख्या कप्पा को 0 तक नहीं धकेलती।
+The number of words you write	आपके लिखे शब्दों की संख्या
+The numbers or lists grew too large for the Code lab. Most often a loop runs too long.	संख्याएँ या सूचियाँ कोड लैब के लिए बहुत बड़ी हो गईं। अक्सर कोई लूप बहुत देर तक चलता है।
+The one with the hit on place 1	जिसमें सही फ़िल्म स्थान 1 पर है
+The one with the hit on place 5	जिसमें सही फ़िल्म स्थान 5 पर है
+The operation is for the whole array, not for one place.	यह क्रिया पूरे ऐरे के लिए है, एक जगह के लिए नहीं।
+The opposite: a long slice tells tones apart better.	उल्टा: लंबा टुकड़ा सुरों में बेहतर फ़र्क करता है।
+The other 6 rows are not in the sum, so they do not count.	बाकी 6 पंक्तियाँ योग में नहीं हैं, इसलिए गिनी नहीं जातीं।
+The other way cuts every table into strips. All cards work on each layer together. They wait less, but need very fast cables.	दूसरा तरीका हर तालिका को पट्टियों में काटता है। सभी कार्ड हर लेयर पर साथ काम करते हैं। वे कम इंतज़ार करते हैं, पर बहुत तेज़ केबल चाहिए।
+The page with the answer ({}) is in place {}	उत्तर वाला पृष्ठ ({}) स्थान {} पर है
+The page with the highest score is read first.	सबसे ऊँचे स्कोर वाला पृष्ठ पहले पढ़ा जाता है।
+The person who asks	पूछने वाला व्यक्ति
+The places stay. Only the limit moves.	जगहें वही रहती हैं। केवल सीमा खिसकती है।
+The program around the model	मॉडल के चारों ओर का प्रोग्राम
+The program did not run anything. The error goes back to the model	प्रोग्राम ने कुछ नहीं चलाया। त्रुटि मॉडल के पास वापस जाती है
+The program ran on, but only its first steps are shown here.	प्रोग्राम आगे भी चला, पर यहाँ उसके केवल पहले चरण दिखाए गए हैं।
+The program stops with an error. Repair that first.	प्रोग्राम एक त्रुटि पर रुक जाता है। पहले उसे ठीक करें।
+The question is fine. Its answer is simply False.	प्रश्न ठीक है। उसका उत्तर बस False है।
+The question of the loop has two parts: x < goal and steps < 10.	लूप के प्रश्न के दो हिस्से हैं: x < goal और steps < 10।
+The quotes make it text. Python does not calculate inside a text.	उद्धरण चिह्न इसे टेक्स्ट बना देते हैं। Python टेक्स्ट के अंदर गणना नहीं करता।
+The recipe is filled in, with sales as the column to predict. Press Start Training. A loss of 1 is no better than always saying the average, 0 is perfect.	नुस्खा भरा हुआ है, और अनुमान वाला कॉलम sales है। “प्रशिक्षण शुरू करें” दबाएँ। 1 का लॉस हमेशा औसत कहने से बेहतर नहीं है, 0 सर्वोत्तम है।
+The result is what comes out. The seed goes in.	नतीजा वह है जो बाहर आता है। सीड अंदर जाता है।
+The result is written into the text. The model reads it and answers in a sentence.	नतीजा टेक्स्ट में लिख दिया जाता है। मॉडल उसे पढ़ता है और एक वाक्य में उत्तर देता है।
+The right page is found for 95 of 100 questions, but only 60 answers are right. What do you work on?	100 में से 95 प्रश्नों के लिए सही पृष्ठ मिलता है, पर केवल 60 उत्तर सही हैं। आप किस पर काम करेंगे?
+The right page is found for {}% of the questions. {}% of those answers follow the page. How many % are right in the end?	{}% प्रश्नों के लिए सही पृष्ठ मिलता है। उनमें से {}% उत्तर पृष्ठ के अनुसार होते हैं। अंत में कितने % सही हैं?
+The right page was not among the fifty that were brought. Can the second look save it?	सही पृष्ठ लाए गए पचास पृष्ठों में नहीं था। क्या दूसरी नज़र उसे बचा सकती है?
+The rule behind the data is y = 2x + 1, but the program does not know it. Finish the loop: move w and b a small step against their slopes. After 500 rounds w must be close to 2 and b close to 1.	डेटा के पीछे का नियम y = 2x + 1 है, पर प्रोग्राम उसे नहीं जानता। लूप पूरा करें: w और b को उनकी ढलानों के उलट एक छोटा कदम खिसकाएँ। 500 चक्कर के बाद w को 2 के पास और b को 1 के पास होना चाहिए।
+The rule same as a week ago reaches about 0.45 here. If you are not below 0.2, change one thing and train again: more epochs, or another learning rate.	“एक सप्ताह पहले जैसा” वाला नियम यहाँ लगभग 0.45 तक पहुँचता है। अगर आप 0.2 से नीचे नहीं हैं, तो एक चीज़ बदलें और फिर प्रशिक्षित करें: ज़्यादा एपॉक, या दूसरा लर्निंग रेट।
+The rules of football	फ़ुटबॉल के नियम
+The sales of last week	पिछले सप्ताह की बिक्री
+The same answers as before	पहले जैसे ही उत्तर
+The same code: it is the same data	वही कोड: यह वही डेटा है
+The screen is for people. The program itself got nothing back.	स्क्रीन लोगों के लिए है। प्रोग्राम को खुद कुछ वापस नहीं मिला।
+The search	खोज
+The search by meaning	अर्थ से खोज
+The search for exact words	हूबहू शब्दों की खोज
+The second line stored a new value in x.	दूसरी पंक्ति ने x में नया मान रखा।
+The sketch holds the places, the words fill them in. The same lines become a summer day or a winter night.	रेखाचित्र जगहें तय रखता है, शब्द उन्हें भरते हैं। वही रेखाएँ गर्मी का दिन या सर्दी की रात बन जाती हैं।
+The slices are made much longer. What gets worse?	टुकड़े बहुत लंबे कर दिए जाते हैं। क्या बिगड़ता है?
+The slope of x² is 2 × x.	x² की ढलान 2 × x है।
+The smaller error wins. A model must beat the simple guess.	छोटी चूक जीतती है। मॉडल को सरल अनुमान से बेहतर होना चाहिए।
+The sound gets louder	ध्वनि तेज़ हो जाती है
+The spaces at the start of the lines do not fit together. Lines of one block begin at the same place.	पंक्तियों के शुरू की खाली जगहें आपस में मेल नहीं खातीं। एक ब्लॉक की पंक्तियाँ एक ही जगह से शुरू होती हैं।
+The spelling of the name	नाम की वर्तनी
+The start would still be almost pure noise.	शुरुआत फिर भी लगभग शुद्ध शोर ही होगी।
+The straight road	सीधी सड़क
+The test was useless	परीक्षण बेकार था
+The text without spaces	बिना खाली जगह वाला टेक्स्ट
+The tones can no longer be told apart	सुरों में फ़र्क नहीं किया जा सकता
+The tool ran and gave back: {}	टूल चला और उसने वापस दिया: {}
+The top counts most, because people look there first. So a hit on place 1 is worth 1, and on place 3 only half.	ऊपर का वज़न सबसे ज़्यादा है, क्योंकि लोग पहले वहीं देखते हैं। इसलिए स्थान 1 पर सही फ़िल्म का मूल्य 1 है, और स्थान 3 पर केवल आधा।
+The tries that were right are made more likely, the wrong ones less. After many rounds more tries come out right.	सही कोशिशों की संभावना बढ़ाई जाती है, गलत की घटाई जाती है। कई दौर के बाद ज़्यादा कोशिशें सही निकलती हैं।
+The true mean is about {}, give or take {}	असली औसत लगभग {} है, {} कम या ज़्यादा
+The two kinds of value do not fit together here. type(x) shows which kind a value is.	यहाँ दोनों प्रकार के मान आपस में मेल नहीं खाते। type(x) बताता है कि मान किस प्रकार का है।
+The two o side by side are joined into one.	साथ-साथ वाले दो o मिलकर एक हो जाते हैं।
+The voices move closer together	आवाज़ें एक-दूसरे के पास आती हैं
+The width is shared equally between the heads.	चौड़ाई हेड में बराबर बाँटी जाती है।
+The word "left" written three times	“बाएँ” शब्द तीन बार लिखना
+The word the is on every page and says nothing. A word that stands on one page only says a lot.	the शब्द हर पृष्ठ पर है और कुछ नहीं बताता। जो शब्द केवल एक पृष्ठ पर है वह बहुत कुछ बताता है।
+Then every real fault is missed.	तब हर असली खराबी छूट जाएगी।
+Then it decides how long each sound lasts and how high the voice goes. This is the melody of speech.	फिर वह तय करता है कि हर ध्वनि कितनी देर रहे और आवाज़ कितनी ऊँची जाए। यही बोली की धुन है।
+Then it finds a trick. It tips out its bin and picks up the same dirt again. Many points, but the room never stays clean.	फिर उसे एक चाल मिल जाती है। वह अपना डिब्बा उलट देता है और वही गंदगी फिर उठाता है। अंक बहुत, पर कमरा कभी साफ़ नहीं रहता।
+Then it would ring even more.	तब वह और भी ज़्यादा बजेगा।
+Then kappa would be high.	तब कप्पा ऊँचा होता।
+Then nobody would ever find it.	तब उसे कभी कोई नहीं ढूँढ पाता।
+Then play again and take the next small step. This method is called PPO, and it has trained many chat models.	फिर दोबारा खेलें और अगला छोटा कदम लें। इस तरीके को PPO कहते हैं, और इसने कई चैट मॉडल को प्रशिक्षित किया है।
+Then storing them would be useless.	तब उन्हें सहेजना बेकार होता।
+Then take 16 four times, one after the other. Keep adding up the gradients, and do not move the weights yet.	तो 16 को चार बार लें, एक के बाद एक। ग्रेडिएंट जोड़ते जाएँ, और वेट अभी न खिसकाएँ।
+Then test it. A loop goes through animals whose answer you know, and counts the right guesses.	फिर इसे परखें। एक लूप उन जानवरों से गुज़रता है जिनका उत्तर आप जानते हैं, और सही अनुमान गिनता है।
+Then the cable is needed in every layer.	तब हर लेयर में केबल चाहिए।
+Then the checksums would be equal.	तब चेकसम बराबर होते।
+Then the model knows days that come later.	तब मॉडल बाद में आने वाले दिन जानता है।
+Then the pieces cannot overlap	तब टुकड़े ओवरलैप नहीं कर सकते
+Then they talk. They take the mean of their gradients, and all make the same step. So the four copies stay equal.	फिर वे बात करती हैं। वे अपने ग्रेडिएंट का औसत लेती हैं, और सभी एक ही कदम उठाती हैं। इसलिए चारों प्रतियाँ एक जैसी रहती हैं।
+Then you know even less.	तब आप और भी कम जानते हैं।
+There are two ways to spend 16 bits. One keeps more digits. The other, called bf16, keeps the range, so huge and tiny numbers still fit.	16 बिट खर्च करने के दो तरीके हैं। एक ज़्यादा अंक रखता है। दूसरा, जिसे bf16 कहते हैं, सीमा बनाए रखता है, ताकि बहुत बड़ी और बहुत छोटी संख्याएँ भी समाएँ।
+There is a closing bracket without its opening one, or of another kind.	एक बंद होने वाला कोष्ठक है जिसका खुलने वाला नहीं है, या वह दूसरे प्रकार का है।
+There is no position {}. Python stops.	जगह {} मौजूद नहीं है। Python रुक जाता है।
+There is no worse try to compare with.	तुलना के लिए कोई बदतर कोशिश नहीं है।
+There were too few texts	टेक्स्ट बहुत कम थे
+These are the rows that were thrown away.	ये वे पंक्तियाँ हैं जो हटा दी गईं।
+These two know each other already	ये दोनों पहले से एक-दूसरे को जानते हैं
+They agree	वे सहमत हैं
+They agree on 16 of 20. That sounds good. But both say yes most of the time, so they would often agree by pure chance.	वे 20 में से 16 पर सहमत हैं। यह अच्छा लगता है। पर दोनों ज़्यादातर हाँ कहते हैं, इसलिए वे महज़ संयोग से भी अक्सर सहमत होते।
+They are equally good	दोनों बराबर अच्छी हैं
+They are known, so they are fine.	यह मालूम है, इसलिए ठीक है।
+They are small, but that is not the reason.	वे छोटी हैं, पर कारण यह नहीं है।
+They are smaller than a picture	वे तस्वीर से छोटी हैं
+They can, and very fast.	वे जोड़ सकते हैं, और बहुत तेज़ी से।
+They change with every visitor	वे हर आने वाले के साथ बदलती हैं
+They copied from each other	उन्होंने एक-दूसरे की नकल की
+They cost the same.	उनका खर्च उतना ही है।
+They do not depend on who is asking	वे इस पर निर्भर नहीं कि कौन पूछ रहा है
+They have similar names	उनके नाम मिलते-जुलते हैं
+They often meet on the same walks	वे अक्सर एक ही सैर में मिलते हैं
+They were drawn side by side	वे साथ-साथ बनाए गए थे
+Things	चीज़ें
+This idea alone: {}	केवल यह विचार: {}
+This is a recorded run of a coding agent. Press Replay. Find the loop you wrote: the model asks, a tool answers, the model goes on.	यह कोड लिखने वाले एजेंट का रिकॉर्ड किया गया रन है। “फिर से चलाएँ” दबाएँ। अपना लिखा लूप ढूँढें: मॉडल पूछता है, टूल उत्तर देता है, मॉडल आगे बढ़ता है।
+This is how a program counts words. A word it has seen goes up by one. A new word starts at 1.	प्रोग्राम शब्द ऐसे ही गिनता है। देखा हुआ शब्द एक से बढ़ता है। नया शब्द 1 से शुरू होता है।
+This is how every language model begins: which words are there, and how often?	हर भाषा मॉडल ऐसे ही शुरू होता है: कौन-से शब्द हैं, और कितनी बार?
+This kind of value cannot be changed. Build a new one instead.	इस प्रकार का मान बदला नहीं जा सकता। इसके बजाय नया बनाएँ।
+This kind of value has no such command. Check the spelling, and which kind of value it is.	इस प्रकार के मान में ऐसा कोई कमांड नहीं है। वर्तनी और मान का प्रकार देखें।
+This line begins further in than the one above, for no reason. Take the spaces at its start away.	यह पंक्ति बिना कारण ऊपर वाली से ज़्यादा अंदर से शुरू होती है। इसके शुरू की खाली जगहें हटा दें।
+This model needs 140 GB, and one card has 24 GB. No single card can hold it, so it must be cut.	इस मॉडल को 140 GB चाहिए, और एक कार्ड में 24 GB हैं। कोई अकेला कार्ड उसे नहीं रख सकता, इसलिए उसे काटना पड़ता है।
+This program has three mistakes. Run it, read the error, repair one, and run it again.	इस प्रोग्राम में तीन गलतियाँ हैं। इसे चलाएँ, त्रुटि पढ़ें, एक ठीक करें, और फिर चलाएँ।
+This text is not a number, so it cannot become one.	यह टेक्स्ट संख्या नहीं है, इसलिए संख्या नहीं बन सकता।
+Three loops: over the rows of a, the columns of b, and the numbers in between.	तीन लूप: a की पंक्तियों पर, b के कॉलमों पर, और बीच की संख्याओं पर।
+Thursday	गुरुवार
+Tiny steps would be rounded away	बहुत छोटे कदम पूर्णांकन में मिट जाते
+To delete photos for good	फ़ोटो हमेशा के लिए मिटाने का
+To filter, go through the rows with for, and keep those where the answer to if is yes.	छाँटने के लिए for से पंक्तियों पर चलें, और वे रखें जिनमें if का उत्तर हाँ हो।
+To get one list, for any size and any order	एक ही सूची पाने के लिए, हर आकार और हर क्रम के लिए
+To hide which atoms are in it	यह छिपाने के लिए कि उसमें कौन-से परमाणु हैं
+To it, all long numbers look much the same.	उसके लिए सभी लंबी संख्याएँ लगभग एक जैसी दिखती हैं।
+To make a new album	नया एल्बम बनाने का
+To make the molecule heavier	अणु को भारी बनाने के लिए
+To play faster	ताकि फ़िल्म तेज़ चले
+To search a long document, you first cut it into pieces. Then each piece can be found by itself.	लंबे दस्तावेज़ में खोजने के लिए पहले उसे टुकड़ों में काटते हैं। तब हर टुकड़ा अलग से मिल सकता है।
+To see the photos	फ़ोटो देखने का
+Together: {}. Which idea was it?	साथ में: {}। वह कौन-सा विचार था?
+Tomorrow is like today: that costs nothing. A model is worth its work only if it misses by less. Write the program that measures it.	आने वाला कल आज जैसा है: इसका कोई खर्च नहीं। मॉडल तभी काम का है जब वह इससे कम चूके। वह प्रोग्राम लिखें जो इसे मापता है।
+Tomorrow's number of guests	आने वाले कल के मेहमानों की संख्या
+Too big for one	एक के लिए बहुत बड़ा
+Train on the table	तालिका पर प्रशिक्षित करें
+Train the same model twice on the same data, and the scores differ. Chance picks the first weights and the order of the examples.	एक ही मॉडल को एक ही डेटा पर दो बार प्रशिक्षित करें, तो स्कोर अलग आते हैं। पहले वेट और उदाहरणों का क्रम संयोग चुनता है।
+Training loss falls, validation loss rises: stop earlier, add data or keep it simpler.	प्रशिक्षण का लॉस घटता है, सत्यापन का लॉस बढ़ता है: पहले रुकें, डेटा जोड़ें या मॉडल सरल रखें।
+Trend, season, rest	प्रवृत्ति, मौसम, शेष
+Tries	कोशिशें
+Tries × the share for exploring.	कोशिशें × खोजबीन का हिस्सा।
+Truth − guess so far. The next tree learns this.	सच − अब तक का अनुमान। अगला ट्री यही सीखता है।
+Try every number from 2 to n − 1. As soon as one goes in, return False.	2 से n − 1 तक हर संख्या आज़माएँ। जैसे ही किसी से n पूरा बँट जाए, False वापस दें।
+Try other limits and count again. When the computer looks for the best limit itself, that is machine learning.	दूसरी सीमाएँ आज़माएँ और फिर गिनें। जब कंप्यूटर सबसे अच्छी सीमा खुद खोजता है, तो वह मशीन लर्निंग है।
+Tuesday	मंगलवार
+Two atoms are {} bonds apart. After how many rounds has one heard of the other?	दो परमाणु {} बंध दूर हैं। कितने दौर के बाद एक ने दूसरे के बारे में सुना होगा?
+Two empty lists. abs(p − a) <= abs(p − b) decides. Then sum ÷ len for each.	दो खाली सूचियाँ। abs(p − a) <= abs(p − b) फ़ैसला करता है। फिर हर एक के लिए योग ÷ len।
+Two equal choices are 1 bit, four are 2, eight are 3.	दो बराबर विकल्प 1 बिट हैं, चार 2 हैं, आठ 3 हैं।
+Two files have the same name, but different checksums. What do you know?	दो फ़ाइलों का नाम एक है, पर चेकसम अलग हैं। आप क्या जानते हैं?
+Two numbers: they are added. {}	दो संख्याएँ: उनका योग होता है। {}
+Two people agree on 90 of 100 texts, but kappa is close to 0. How can that be?	दो लोग 100 में से 90 टेक्स्ट पर सहमत हैं, पर कप्पा 0 के पास है। यह कैसे हो सकता है?
+Two people each say yes to {}% of the texts, without reading them. How often do they agree, from 0 to 1?	दो लोग बिना पढ़े {}% टेक्स्ट को हाँ कहते हैं। वे कितनी बार सहमत होते हैं, 0 से 1 तक?
+Two people have {} friends in common. The first has {} more, the second {} more. How well do they fit, from 0 to 1?	दो लोगों के {} साझा दोस्त हैं। पहले के {} और हैं, दूसरे के {} और। वे कितने मेल खाते हैं, 0 से 1 तक?
+Two people, one answer	दो लोग, एक उत्तर
+Two print lines. The word needs quotes, the number does not.	print की दो पंक्तियाँ। शब्द को उद्धरण चिह्न चाहिए, संख्या को नहीं।
+Two texts fit together. Only a text and a number do not.	दो टेक्स्ट आपस में मेल खाते हैं। केवल टेक्स्ट और संख्या मेल नहीं खाते।
+Two texts: they are joined. {}	दो टेक्स्ट: वे साथ चिपक जाते हैं। {}
+Two values have the positions 0 and 1	दो मानों की जगहें 0 और 1 होती हैं
+Two values stand side by side with nothing between them. Often a comma or a plus is missing.	दो मान साथ-साथ हैं और बीच में कुछ नहीं है। अक्सर कॉमा या जोड़ का चिह्न छूट जाता है।
+Two ways of searching	खोजने के दो तरीके
+Type a sentence and press Go. You see every layer work until the next word is chosen.	एक वाक्य लिखें और “चलाएँ” दबाएँ। अगला शब्द चुने जाने तक आपको हर लेयर काम करती दिखती है।
+Under Logical layers you see the parts in their order: first words become numbers, then layer after layer passes its result on, and at the end the next word is chosen. Click a layer to see where it lies in the file.	“तार्किक लेयर” में हिस्से अपने क्रम में दिखते हैं: पहले शब्द संख्याएँ बनते हैं, फिर एक के बाद एक लेयर अपना नतीजा आगे देती है, और अंत में अगला शब्द चुना जाता है। किसी लेयर पर क्लिक करके देखें कि वह फ़ाइल में कहाँ है।
+Until it is enough	जब तक काफ़ी न हो जाए
+Use more seeds, and change how much the runs differ.	ज़्यादा सीड लें, और बदलें कि रन एक-दूसरे से कितने अलग हैं।
+Use more steps	ज़्यादा चरण रखना
+Value {}	मान {}
+Value − expected, then divide by the usual spread.	मान − अपेक्षित, फिर सामान्य फैलाव से भाग दें।
+Votes for yes ÷ all votes.	हाँ के वोट ÷ सभी वोट।
+Wait for the first token + tokens ÷ speed.	पहले टोकन का इंतज़ार + टोकन ÷ गति।
+Walks from each dot	हर बिंदु से सैर
+Watch a real one	एक असली एजेंट देखें
+Waves in a second × seconds.	प्रति सेकंड तरंगें × सेकंड।
+Wednesday	बुधवार
+Weight of the crowd	भीड़ का वज़न
+What brings two dots close together on the map?	नक्शे पर दो बिंदुओं को पास क्या लाता है?
+What does "red green blue".split() give?	"red green blue".split() से क्या मिलता है?
+What does print("2 + 3") show?	print("2 + 3") क्या दिखाता है?
+What does print("5" + "5") show?	print("5" + "5") क्या दिखाता है?
+What does the cake cost?	केक की कीमत क्या है?
+What does this player learn?	यह खिलाड़ी क्या सीखता है?
+What does this show: {}	यह क्या दिखाता है: {}
+What input() reads: one answer per line	input() क्या पढ़ता है: हर पंक्ति में एक उत्तर
+What is not in its text, it cannot see.	जो उसके टेक्स्ट में नहीं है, उसे वह देख नहीं सकता।
+What is the last number that range(10) gives?	range(10) से मिलने वाली आखिरी संख्या कौन-सी है?
+What is the third value?	तीसरा मान क्या है?
+What is wrong?	क्या गलत है?
+What makes a picture slow to paint?	तस्वीर बनाना किससे धीमा होता है?
+What the agent remembers	एजेंट को क्या याद रहता है
+What the model wrote	मॉडल ने क्या लिखा
+What the names hold at the end	अंत में नामों में क्या है
+When Python cannot go on, it stops and shows an error. This happens to everyone, every day, and nothing is broken.	जब Python आगे नहीं बढ़ सकता, तो वह रुककर त्रुटि दिखाता है। यह सबके साथ, हर दिन होता है, और कुछ खराब नहीं हुआ है।
+When an answer from your documents is wrong, there are two possible faults. Perhaps the right page was never found.	जब आपके दस्तावेज़ों से मिला उत्तर गलत हो, तो दो गड़बड़ियाँ हो सकती हैं। शायद सही पृष्ठ कभी मिला ही नहीं।
+When does the full-size picture appear?	पूरे आकार की तस्वीर कब सामने आती है?
+When it hears no new letter, it writes a blank. Two equal letters need a blank between them, or they become one.	जब उसे नया अक्षर नहीं सुनाई देता, तो वह रिक्त चिह्न लिखता है। दो समान अक्षरों के बीच रिक्त चिह्न चाहिए, वरना वे एक हो जाते हैं।
+When x is 10	जब x का मान 10 हो
+When you come in, only your own place is new. The nearest things are picked, and the big network sorts just those few.	जब आप अंदर आते हैं, तो केवल आपकी अपनी जगह नई होती है। सबसे पास की चीज़ें चुनी जाती हैं, और बड़ा नेटवर्क बस उन्हीं कुछ को क्रम में लगाता है।
+Where do a film's two numbers come from?	फ़िल्म की दो संख्याएँ कहाँ से आती हैं?
+Where does the seed belong?	सीड कहाँ लिखा जाता है?
+Whether Python is installed	Python इंस्टॉल है या नहीं
+Which data was it?	वह कौन-सा डेटा था?
+Which day is it {} days after Monday?	सोमवार के {} दिन बाद कौन-सा दिन होता है?
+Which error does this give: {}	इससे कौन-सी त्रुटि आती है: {}
+Which number is the biggest?	सबसे बड़ी संख्या कौन-सी है?
+Which page answers?	कौन-सा पृष्ठ उत्तर देता है?
+Which question is a dictionary made for?	डिक्शनरी किस प्रश्न के लिए बनी है?
+Which screws does X-204 need?	X-204 को कौन-से पेंच चाहिए?
+Which two people will meet next? To test a method, hide some lines that you know. A good method finds them again.	अगली बार कौन-से दो लोग मिलेंगे? किसी तरीके को परखने के लिए कुछ रेखाएँ छिपा दें जो आप जानते हैं। अच्छा तरीका उन्हें फिर ढूँढ लेता है।
+Who runs the tool?	टूल कौन चलाता है?
+Who will meet next?	अगली बार कौन मिलेगा?
+Whose voice?	किसकी आवाज़?
+Why add up the atoms at the end?	अंत में परमाणुओं को क्यों जोड़ते हैं?
+Why are the weights also kept in 32 bits?	वेट 32 बिट में भी क्यों रखे जाते हैं?
+Why can the places of the things be stored?	चीज़ों की जगहें सहेजी क्यों जा सकती हैं?
+Why do the frames look at each other?	फ़्रेम एक-दूसरे को क्यों देखते हैं?
+Why does a straight road need few steps?	सीधी सड़क को कम चरण क्यों चाहिए?
+Why not simply make every piece very big?	हर टुकड़े को बस बहुत बड़ा क्यों न कर दें?
+Why stop at a small change?	छोटे बदलाव पर क्यों रुकें?
+Why take the mean of exactly seven days?	ठीक सात दिन का औसत ही क्यों?
+Width × height × 3, because each colour pixel holds red, green and blue.	चौड़ाई × ऊँचाई × 3, क्योंकि हर रंगीन पिक्सेल में लाल, हरा और नीला होता है।
+With a few big steps you leave the bend and miss the goal. Many small steps stay close, but every look takes time.	कुछ बड़े चरणों से आप मोड़ से हट जाते हैं और लक्ष्य चूक जाते हैं। कई छोटे चरण पास रहते हैं, पर हर नज़र में समय लगता है।
+With a finished model, go the other way: take one part out and measure again. If the score does not fall, you do not need that part.	तैयार मॉडल के साथ उल्टा करें: एक हिस्सा निकालें और फिर मापें। अगर स्कोर न गिरे, तो वह हिस्सा ज़रूरी नहीं है।
+With a list you write a loop. With an array you write a * 3 once, and every number is multiplied.	सूची के साथ आप लूप लिखते हैं। ऐरे के साथ आप एक बार a * 3 लिखते हैं, और हर संख्या गुणा हो जाती है।
+With all four, anybody can repeat it. If one is missing, you have to guess again.	चारों के साथ कोई भी उसे दोहरा सकता है। एक भी न हो, तो फिर अनुमान लगाना पड़ता है।
+With such a place, a machine can also speak in that voice. So never copy a voice without asking its owner.	ऐसी जगह से मशीन उस आवाज़ में बोल भी सकती है। इसलिए मालिक से पूछे बिना कभी किसी की आवाज़ की नकल न करें।
+Without a critic it would.	क्रिटिक के बिना ऐसा होता।
+Without it, it cannot sort them.	इसके बिना वह उन्हें छाँट नहीं सकता।
+Without quotes: {}. With quotes: {}	उद्धरण चिह्नों के बिना: {}। उद्धरण चिह्नों के साथ: {}
+Without reading the mails it cannot do its job	मेल पढ़े बिना वह अपना काम नहीं कर सकता
+Words in a piece	एक टुकड़े में शब्द
+Words say well what is in a picture. They say badly where. The same words give a new layout each time.	शब्द अच्छी तरह बताते हैं कि तस्वीर में क्या है। कहाँ है, यह ठीक से नहीं बताते। वही शब्द हर बार नई जमावट देते हैं।
+Work like a professional	पेशेवर की तरह काम करें
+Work out how many rows stay for training with int(). Then cut with rows[:k] and rows[k:].	int() से निकालें कि प्रशिक्षण के लिए कितनी पंक्तियाँ बचती हैं। फिर rows[:k] और rows[k:] से काटें।
+Work out the right side	दाईं ओर की गणना करें
+Work out the right side, then store it in x. Go line by line.	दाईं ओर की गणना करें, फिर उसे x में रखें। पंक्ति-दर-पंक्ति चलें।
+Work shared by many	कई में बँटा काम
+Work ÷ machines, plus the time for talking.	काम ÷ मशीनें, और बातचीत का समय जोड़ें।
+Write Python and run it here, with nothing to install	Python लिखें और यहीं चलाएँ, कुछ इंस्टॉल किए बिना
+Write Python and run it here, with nothing to install.	Python लिखें और यहीं चलाएँ, कुछ इंस्टॉल किए बिना।
+Write a function	फ़ंक्शन लिखें
+Write a function that judges a model	मॉडल को परखने वाला फ़ंक्शन लिखें
+Write a program	प्रोग्राम लिखें
+Write accuracy(said, truth). It gives back the share of places where the two lists say the same.	accuracy(said, truth) लिखें। वह उन जगहों का हिस्सा वापस देता है जहाँ दोनों सूचियाँ एक ही बात कहती हैं।
+Write attend(q, keys, values). Score every key with the dot product with q, turn the scores into shares with softmax, and give back the sum of values times shares.	attend(q, keys, values) लिखें। हर कुंजी को q के साथ डॉट प्रोडक्ट से स्कोर दें, softmax से स्कोर को हिस्सों में बदलें, और मान गुणा हिस्सों का योग वापस दें।
+Write celsius(f). It gives back (f − 32) × 5 ÷ 9.	celsius(f) लिखें। वह (f − 32) × 5 ÷ 9 वापस देता है।
+Write cosine(a, b): the dot product of the two lists, divided by the length of a times the length of b. The length is the root of the sum of the squares.	cosine(a, b) लिखें: दोनों सूचियों का डॉट प्रोडक्ट, भाग a की लंबाई गुणा b की लंबाई। लंबाई वर्गों के योग का वर्गमूल है।
+Write dot(a, b). It multiplies the numbers at the same place and adds everything up. Every layer of a network does this.	dot(a, b) लिखें। वह एक ही जगह की संख्याओं को गुणा करता है और सबको जोड़ता है। नेटवर्क की हर लेयर यही करती है।
+Write down every run	हर रन लिख लें
+Write guess(x, rows). Each row is a pair of a number and a name. Give back the name whose number is closest to x.	guess(x, rows) लिखें। हर पंक्ति एक संख्या और एक नाम की जोड़ी है। वह नाम वापस दें जिसकी संख्या x के सबसे पास है।
+Write in word: "above" when x is bigger than 0, "below" when it is smaller, and "zero" otherwise.	word में लिखें: "above" जब x 0 से बड़ा हो, "below" जब छोटा हो, और वरना "zero"।
+Write is_prime(n). It gives back True when only 1 and n itself go into n. 1 is not a prime number.	is_prime(n) लिखें। वह True वापस देता है जब n केवल 1 और खुद से पूरा बँटता है। 1 अभाज्य संख्या नहीं है।
+Write learn(text). It gives back a dict: for every word, the word that follows it most often. If two follow equally often, take the one that came first.	learn(text) लिखें। वह एक डिक्शनरी वापस देता है: हर शब्द के लिए वह शब्द जो उसके बाद सबसे ज़्यादा बार आता है। अगर दो बराबर बार आते हैं, तो पहले आया हुआ लें।
+Write matmul(a, b). The number in row i and column j is row i of a times column j of b, added up.	matmul(a, b) लिखें। पंक्ति i और कॉलम j की संख्या है a की पंक्ति i गुणा b का कॉलम j, सब जोड़कर।
+Write median(v). It puts the numbers in order and gives back the middle one. With an even count it gives the average of the two in the middle.	median(v) लिखें। वह संख्याओं को क्रम में लगाता है और बीच वाली वापस देता है। गिनती सम हो तो वह बीच की दोनों का औसत देता है।
+Write merge(pieces). Find the two neighbours that stand side by side most often, and join them everywhere. Give back the new list. If two pairs are equally frequent, take the one that came first.	merge(pieces) लिखें। वे दो पड़ोसी खोजें जो सबसे ज़्यादा बार साथ-साथ आते हैं, और उन्हें हर जगह जोड़ दें। नई सूची वापस दें। अगर दो जोड़ियाँ बराबर बार आती हैं, तो पहले आई हुई लें।
+Write miss(guesses, truth): the average distance between the two lists. Then store in simple the miss of the rule tomorrow is like today, for the list sales.	miss(guesses, truth) लिखें: दोनों सूचियों के बीच की औसत दूरी। फिर सूची sales के लिए “आने वाला कल आज जैसा है” वाले नियम की चूक simple में रखें।
+Write neuron(x, w, b): multiply the inputs by the weights, add everything up, add b, and give back 0 if the result is below 0.	neuron(x, w, b) लिखें: इनपुट को वेट से गुणा करें, सब जोड़ें, b जोड़ें, और नतीजा 0 से नीचे हो तो 0 वापस दें।
+Write run(plan). Each step of the plan is a pair: the name of a tool and its list of inputs. Where an input is the text last, put in the result of the step before. Give back the final result.	run(plan) लिखें। योजना का हर चरण एक जोड़ी है: टूल का नाम और उसके इनपुट की सूची। जहाँ इनपुट टेक्स्ट last हो, वहाँ पिछले चरण का नतीजा रखें। आखिरी नतीजा वापस दें।
+Write scale(v). It gives back a new list where the smallest value has become 0, the largest 1, and the rest lies in between.	scale(v) लिखें। वह एक नई सूची वापस देता है जिसमें सबसे छोटा मान 0 और सबसे बड़ा 1 बन गया है, और बाकी बीच में हैं।
+Write score(question, page). It gives back how many different words of the question are also in the page. Capital letters do not count.	score(question, page) लिखें। वह बताता है कि प्रश्न के कितने अलग-अलग शब्द पृष्ठ में भी हैं। बड़े और छोटे अक्षरों में फ़र्क न करें।
+Write scores(said, truth) for lists of 0 and 1. It gives back two numbers: of all the ones it said, how many were right, and of all the true ones, how many it found.	0 और 1 की सूचियों के लिए scores(said, truth) लिखें। वह दो संख्याएँ वापस देता है: जिन्हें उसने 1 कहा उनमें से कितने सही थे, और जो सच में 1 हैं उनमें से कितने उसने ढूँढे।
+Write search(question, pages). It gives back the position of the page that fits best: add up the weights of the question's words that are on the page. If two are equal, take the first.	search(question, pages) लिखें। वह सबसे अच्छे मेल वाले पृष्ठ की जगह वापस देता है: प्रश्न के जो शब्द पृष्ठ पर हैं उनके वज़न जोड़ें। अगर दो बराबर हों, तो पहला लें।
+Write softmax(v). Take math.exp of every score and divide each by their sum. The results add up to 1.	softmax(v) लिखें। हर स्कोर का math.exp लें और हर एक को उनके योग से भाग दें। नतीजों का योग 1 होता है।
+Write split(rows, share). It gives back two lists: the first rows for training, and the last ones for the test. share is the part for the test, for example 0.25.	split(rows, share) लिखें। वह दो सूचियाँ वापस देता है: पहली पंक्तियाँ प्रशिक्षण के लिए, और आखिरी वाली परीक्षण के लिए। share परीक्षण का हिस्सा है, जैसे 0.25।
+Write step(points, a, b). Every point joins the closer one of the two centres a and b. Give back the two new centres: the average of each group. A tie goes to a.	step(points, a, b) लिखें। हर बिंदु दो केंद्रों a और b में से पास वाले से जुड़ता है। दोनों नए केंद्र वापस दें: हर समूह का औसत। बराबरी होने पर बिंदु a को जाता है।
+Write the import line at the top of the program.	import वाली पंक्ति प्रोग्राम में सबसे ऊपर लिखें।
+Write the key in square brackets and you get its value. The word in asks whether a key is there.	वर्गाकार कोष्ठक में कुंजी लिखें और उसका मान मिल जाता है। in शब्द पूछता है कि कोई कुंजी मौजूद है या नहीं।
+Write the loop behind every AI agent yourself, then watch a real one at work.	हर AI एजेंट के पीछे का लूप खुद लिखें, फिर एक असली एजेंट को काम करते देखें।
+Write the name with a value in brackets, and the work is done with this value. return gives the result back.	नाम लिखें और कोष्ठक में मान दें, तो काम उसी मान के साथ होता है। return नतीजा वापस देता है।
+Write two lines, press Run to see what they print, then press Check.	दो पंक्तियाँ लिखें, वे क्या छापती हैं यह देखने के लिए “चलाएँ” दबाएँ, फिर “जाँचें” दबाएँ।
+Write weight(word, pages). It gives back math.log(number of pages ÷ number of pages with the word). A word that is on every page gets 0. A word on no page gets 0 too.	weight(word, pages) लिखें। वह math.log(पृष्ठों की संख्या ÷ शब्द वाले पृष्ठों की संख्या) वापस देता है। जो शब्द हर पृष्ठ पर है उसे 0 मिलता है। जो शब्द किसी पृष्ठ पर नहीं है उसे भी 0 मिलता है।
+Write your first programs	अपने पहले प्रोग्राम लिखें
+Write your program here	अपना प्रोग्राम यहाँ लिखें
+Write: Answer only from this text. Paste the page you found, then ask. Ask also something that is not on the page: does it admit that?	लिखें: केवल इस टेक्स्ट से उत्तर दो। मिला हुआ पृष्ठ चिपकाएँ, फिर पूछें। कुछ ऐसा भी पूछें जो पृष्ठ पर नहीं है: क्या वह यह मान लेता है?
+X-204 makes a noise	X-204 आवाज़ करता है
+X-204: the parts	X-204: पुर्ज़े
+X-205: the parts	X-205: पुर्ज़े
+Yes, 25 is enough	हाँ, 25 काफ़ी है
+Yes, if it gets more time	हाँ, अगर उसे ज़्यादा समय मिले
+Yes, it beats the simple guess	हाँ, यह सरल अनुमान से बेहतर है
+Yes, it is on the screen	हाँ, वह स्क्रीन पर है
+Yes, it judges better	हाँ, वह बेहतर परखती है
+Yes, their places are close	हाँ, उनकी जगहें पास-पास हैं
+Yes. 3 of 4 is much more than 3 of 30.	हाँ। 4 में से 3, 30 में से 3 से बहुत ज़्यादा है।
+Yes. 4 × 8 is 32.	हाँ। 4 × 8 बराबर 32 है।
+Yes. 5 + 2 is worked out first, then stored in x.	हाँ। पहले 5 + 2 की गणना होती है, फिर नतीजा x में रखा जाता है।
+Yes. A big piece is about many things, so it fits no question well.	हाँ। बड़ा टुकड़ा कई चीज़ों के बारे में होता है, इसलिए किसी प्रश्न से अच्छी तरह मेल नहीं खाता।
+Yes. A faster cable helps more than another machine.	हाँ। एक और मशीन से ज़्यादा मदद तेज़ केबल करती है।
+Yes. A sum does not care who comes first.	हाँ। योग को फ़र्क नहीं पड़ता कि पहले कौन आया।
+Yes. A thousand tiny steps could add up to nothing.	हाँ। हज़ार छोटे कदमों का योग भी शून्य हो सकता था।
+Yes. All that happens in one slice melts into one column.	हाँ। एक टुकड़े में जो कुछ होता है वह एक कॉलम में घुल जाता है।
+Yes. All the steps before happen in the small code.	हाँ। उससे पहले के सभी चरण छोटे कोड में होते हैं।
+Yes. Both are texts, so they are joined.	हाँ। दोनों टेक्स्ट हैं, इसलिए साथ चिपक जाते हैं।
+Yes. Compute them once, use them for everybody.	हाँ। एक बार गणना करें, सबके लिए उपयोग करें।
+Yes. Equal length and equal height sound lifeless.	हाँ। बराबर लंबाई और बराबर ऊँचाई बेजान लगती है।
+Yes. Even one letter is enough.	हाँ। एक अक्षर भी काफ़ी है।
+Yes. Far away now counts as the same person.	हाँ। अब दूर भी वही व्यक्ति गिना जाता है।
+Yes. Good samplers need fewer of them.	हाँ। अच्छे सैंपलर को कम नज़रें चाहिए।
+Yes. High and low days cancel out.	हाँ। ज़्यादा और कम वाले दिन एक-दूसरे को बराबर कर देते हैं।
+Yes. It cuts at the spaces.	हाँ। वह खाली जगहों पर काटता है।
+Yes. It is seen at once.	हाँ। वह तुरंत दिख जाती है।
+Yes. It is shown to people who like similar films.	हाँ। वह उन लोगों को दिखाई जाती है जिन्हें मिलती-जुलती फ़िल्में पसंद हैं।
+Yes. It starts at 0 and stops before 10. That makes ten numbers.	हाँ। वह 0 से शुरू होता है और 10 से पहले रुकता है। ये दस संख्याएँ हैं।
+Yes. Less noise leaves more of your picture.	हाँ। कम शोर आपकी तस्वीर का ज़्यादा हिस्सा छोड़ता है।
+Yes. Lines say where, much better than words.	हाँ। रेखाएँ जगह को शब्दों से कहीं बेहतर बताती हैं।
+Yes. Meeting often means belonging together.	हाँ। अक्सर मिलने का मतलब है साथ का होना।
+Yes. More and different cases tell you more.	हाँ। ज़्यादा और अलग-अलग मामले ज़्यादा बताते हैं।
+Yes. New tries will show if it was right.	हाँ। नई कोशिशें दिखाएँगी कि वह सही था या नहीं।
+Yes. No try was better than the others.	हाँ। कोई कोशिश दूसरों से बेहतर नहीं थी।
+Yes. One short line, 1,000 additions.	हाँ। एक छोटी पंक्ति, 1,000 जोड़।
+Yes. Only return hands a value back to the program.	हाँ। केवल return प्रोग्राम को मान वापस सौंपता है।
+Yes. Only the kept rows are in the sum.	हाँ। योग में केवल बची पंक्तियाँ हैं।
+Yes. Only the numbers between two floors must travel.	हाँ। केवल दो मंज़िलों के बीच की संख्याएँ भेजनी पड़ती हैं।
+Yes. Position 0 is 5, position 1 is 8.	हाँ। जगह 0 पर 5 है, जगह 1 पर 8 है।
+Yes. Slips are put right before they are carried along.	हाँ। चूकें आगे जाने से पहले ही ठीक हो जाती हैं।
+Yes. So one look is good for a long step.	हाँ। इसलिए एक नज़र लंबे चरण के लिए काफ़ी है।
+Yes. That is how it will be used.	हाँ। इसका उपयोग भी ऐसे ही होगा।
+Yes. That is what the notes are for.	हाँ। नोट इसीलिए होते हैं।
+Yes. That is why it can check the form first.	हाँ। इसीलिए वह पहले फ़ॉर्म जाँच सकता है।
+Yes. The first two o join, the o after the blank is a new one.	हाँ। पहले दो o मिल जाते हैं, रिक्त चिह्न के बाद का o नया है।
+Yes. The name is the key, the price is its value.	हाँ। नाम कुंजी है, कीमत उसका मान है।
+Yes. The number must match sign by sign.	हाँ। नंबर का हर चिह्न मेल खाना चाहिए।
+Yes. The page is there, the answer does not follow it.	हाँ। पृष्ठ मौजूद है, पर उत्तर उसके अनुसार नहीं है।
+Yes. The red car stays red, and moves smoothly.	हाँ। लाल गाड़ी लाल रहती है और सहजता से चलती है।
+Yes. The variable is probably called price.	हाँ। वेरिएबल का नाम शायद price है।
+Yes. Then agreeing is easy, even without reading.	हाँ। तब सहमत होना आसान है, बिना पढ़े भी।
+Yes. Then check that real faults are still found.	हाँ। फिर जाँचें कि असली खराबियाँ अब भी मिलती हैं।
+Yes. Then you see if the lead is bigger than the spread.	हाँ। तब दिखता है कि बढ़त फैलाव से बड़ी है या नहीं।
+Yes. Then you see which one did it.	हाँ। तब दिखता है कि किसकी वजह से ऐसा हुआ।
+Yes. These chances are called the policy.	हाँ। इन संभावनाओं को पॉलिसी कहते हैं।
+Yes. They are moved until the known stars fit.	हाँ। उन्हें तब तक खिसकाया जाता है जब तक मालूम सितारे मेल न खा जाएँ।
+Yes. What stands in quotes is shown as it is.	हाँ। उद्धरण चिह्नों में जो है वह वैसा ही दिखाया जाता है।
+Yes. Without it the run cannot be repeated exactly.	हाँ। उसके बिना रन को हूबहू दोहराया नहीं जा सकता।
+Yes. You get exactly what you pay for.	हाँ। आपको ठीक वही मिलता है जिसका इनाम आप देते हैं।
+Yes: 2 mistakes for 10 words.	हाँ: 10 शब्दों पर 2 गलतियाँ।
+Yes: 5 − 8 = −3.	हाँ: 5 − 8 = −3।
+Yesterday as a column	बीता कल एक कॉलम के रूप में
+You ask about a "car". The page only says "vehicle". Will search by meaning find it?	आप “कार” के बारे में पूछते हैं। पृष्ठ पर केवल “वाहन” लिखा है। क्या अर्थ से खोज उसे ढूँढ लेगी?
+You can repeat it, and check the result	आप उसे दोहरा सकते हैं, और नतीजा जाँच सकते हैं
+You can repeat it, but not check if it is the same	आप उसे दोहरा सकते हैं, पर यह नहीं जाँच सकते कि वह वही है
+You cannot compare the two	दोनों की तुलना नहीं हो सकती
+You changed the data and the model size. The score fell. What do you do?	आपने डेटा और मॉडल का आकार बदला। स्कोर गिर गया। आप क्या करेंगे?
+You double the machines, but training is hardly faster. Why?	आप मशीनें दोगुनी करते हैं, पर प्रशिक्षण मुश्किल से तेज़ होता है। क्यों?
+You get 6 points. Is that good? If you expected 3, it is great. If you expected 9, it is not.	आपको 6 अंक मिले। क्या यह अच्छा है? उम्मीद 3 की थी तो बहुत बढ़िया। उम्मीद 9 की थी तो नहीं।
+You get what you pay for	जिसका इनाम दें, वही मिलता है
+You have {} days and make two columns: {} days back and {} days back. How many full rows are there?	आपके पास {} दिन हैं और आप दो कॉलम बनाते हैं: {} दिन पीछे और {} दिन पीछे। कितनी पूरी पंक्तियाँ हैं?
+You like your picture, but want an evening sky. So do not start from pure noise. Start from your picture with some noise on it.	आपको अपनी तस्वीर पसंद है, पर शाम का आसमान चाहिए। तो शुद्ध शोर से शुरू न करें। अपनी तस्वीर पर थोड़ा शोर डालकर वहाँ से शुरू करें।
+You look for the invoice with the number 88-1207. Which search helps most?	आप 88-1207 नंबर वाला बिल खोज रहे हैं। कौन-सी खोज सबसे ज़्यादा मदद करती है?
+You may be asked for a yes, but you do not run it yourself.	आपसे हाँ माँगी जा सकती है, पर आप उसे खुद नहीं चलाते।
+You reward a chat model for long answers. What will you get?	आप चैट मॉडल को लंबे उत्तरों पर इनाम देते हैं। आपको क्या मिलेगा?
+You see less well when something happens	यह कम साफ़ दिखता है कि कुछ कब होता है
+You set the limit very wide. What happens?	आप सीमा बहुत चौड़ी रखते हैं। क्या होता है?
+You stopped it.	आपने इसे रोका।
+You try three ideas at once, and the score goes up by 5. Which idea was it? You cannot know.	आप तीन विचार एक साथ आज़माते हैं, और स्कोर 5 बढ़ जाता है। वह कौन-सा विचार था? आप जान नहीं सकते।
+You want batches of 64 examples, because they give calm steps. But only 16 fit into the memory.	आपको 64 उदाहरणों के बैच चाहिए, क्योंकि उनसे कदम स्थिर रहते हैं। पर मेमोरी में केवल 16 समाते हैं।
+You want batches of {}. Only {} examples fit in the memory. How many passes are added up before one step?	आपको {} के बैच चाहिए। मेमोरी में केवल {} उदाहरण समाते हैं। एक कदम से पहले कितने पास जोड़े जाते हैं?
+You want the house exactly on the left. What helps most?	आपको घर ठीक बाईं ओर चाहिए। सबसे ज़्यादा मदद किससे मिलती है?
+You want to guess tomorrow. Which column is not allowed?	आप आने वाले कल का अनुमान लगाना चाहते हैं। किस कॉलम की अनुमति नहीं है?
+You wrote dot and softmax before. values are plain numbers here.	dot और softmax आप पहले लिख चुके हैं। यहाँ values सादी संख्याएँ हैं।
+Your first line	आपकी पहली पंक्ति
+Your machines are joined by a slow cable. How do you cut the model?	आपकी मशीनें धीमी केबल से जुड़ी हैं। मॉडल को कैसे काटेंगे?
+Your new idea scores 1 point more, with one seed each. What now?	आपके नए विचार को 1 अंक ज़्यादा मिला, दोनों में एक-एक सीड के साथ। अब क्या?
+Your own functions	आपके अपने फ़ंक्शन
+Your program is right for all 8 animals of your test. What does that tell you?	आपका प्रोग्राम आपके परीक्षण के सभी 8 जानवरों पर सही है। इससे आपको क्या पता चलता है?
+Your program reads the form, checks it and runs the tool. The model itself runs nothing.	आपका प्रोग्राम फ़ॉर्म पढ़ता है, उसे जाँचता है और टूल चलाता है। मॉडल खुद कुछ नहीं चलाता।
+Your question gets a place on the same map. The pieces that lie nearest are found.	आपके प्रश्न को भी उसी नक्शे पर जगह मिलती है। सबसे पास के टुकड़े मिल जाते हैं।
+a and b are texts. Store their average as a number in mean.	a और b टेक्स्ट हैं। उनका औसत संख्या के रूप में mean में रखें।
+a and b hold two numbers. Make them trade places. It must work for any numbers.	a और b में दो संख्याएँ हैं। उनकी जगहें आपस में बदलें। यह हर संख्या के लिए काम करना चाहिए।
+a form, nothing more	एक फ़ॉर्म, और कुछ नहीं
+a goal	गोल
+a house, a tree and the sun	एक घर, एक पेड़ और सूरज
+a is a NumPy array with 1,000 numbers. What does a + 1 do?	a 1,000 संख्याओं वाला NumPy ऐरे है। a + 1 क्या करता है?
+a line it cannot read	पंक्ति जिसे वह पढ़ नहीं सकता
+a little room is left to work in	काम के लिए थोड़ी जगह बचती है
+a look after each step	हर कदम के बाद एक नज़र
+a miss	चूक
+a name it does not know	ऐसा नाम जिसे वह नहीं जानता
+a position that is not there	जगह जो मौजूद नहीं है
+a summer day	गर्मी का दिन
+a winter night	सर्दी की रात
+abs(x − number) is the distance. Remember the smallest one so far and its name.	abs(x − संख्या) दूरी है। अब तक की सबसे छोटी दूरी और उसका नाम याद रखें।
+adding up	जोड़ते जाना
+after one lucky try	एक भाग्यशाली कोशिश के बाद
+after place 5: nothing	स्थान 5 के बाद: कुछ नहीं
+after the second look	दूसरी नज़र के बाद
+all 64 at once	सभी 64 एक साथ
+all fields are filled in	सभी खाने भरे हैं
+all talk in every layer	हर लेयर में सब बात करते हैं
+almost the same place	लगभग वही जगह
+an autumn evening	पतझड़ की शाम
+and so on, for ever	और इसी तरह, हमेशा तक
+append() puts one more value at the end. len() tells how many values there are.	append() अंत में एक और मान रखता है। len() बताता है कि कितने मान हैं।
+best order	सबसे अच्छा क्रम
+beyond chance	संयोग से आगे
+bigger model	बड़ा मॉडल
+bok	bok
+book	book
+boook	boook
+both yes	दोनों हाँ
+bread	ब्रेड
+brought	लाए गए
+by chance: {}	संयोग से: {}
+cake	केक
+cards of {} GB: {}	{} GB वाले कार्ड: {}
+chance of right and wrong tries together	सही और गलत कोशिशों की संभावना एक साथ
+chance of the best move, seven runs each	सबसे अच्छी चाल की संभावना, हर एक के सात रन
+checked first, then run	पहले जाँचा गया, फिर चलाया गया
+clean floor	साफ़ फ़र्श
+cleans, then rests	साफ़ करता है, फिर आराम करता है
+cold	ठंडा
+critic	क्रिटिक
+cups sold, day by day	बिके हुए कप, दिन-दर-दिन
+data	डेटा
+def gives a name to a piece of work. The lines below it say what to do. Nothing runs yet.	def किसी काम को नाम देता है। उसके नीचे की पंक्तियाँ बताती हैं कि क्या करना है। अभी कुछ नहीं चलता।
+def, the name, the brackets, a colon. return gives the answer back.	def, नाम, कोष्ठक, कोलन। return उत्तर वापस देता है।
+delete your files	आपकी फ़ाइलें मिटाना
+digits	अंक
+dirt	गंदगी
+distance from what was expected	अपेक्षित मान से दूरी
+do it	करना
+dropout	dropout
+each mark: ten times longer	हर निशान: दस गुना ज़्यादा समय
+each slice becomes one column	हर टुकड़ा एक कॉलम बनता है
+elif asks the next question when the first answer was no. else takes everything that is left. Only one way runs.	पहला उत्तर नहीं हो तो elif अगला प्रश्न पूछता है। else बाकी सब ले लेता है। केवल एक रास्ता चलता है।
+error: a field is empty	त्रुटि: एक खाना खाली है
+error: no such tool	त्रुटि: ऐसा कोई टूल नहीं है
+even steps for the ear	कान के लिए बराबर अंतर
+every hour, for three days	हर घंटे, तीन दिन तक
+everything	सब कुछ
+exact words	हूबहू शब्द
+exactly one run fits	ठीक एक रन मेल खाता है
+expected {}	अपेक्षित {}
+fallen off	गिर गए
+field missing	खाना छूटा है
+file of notes	नोट की फ़ाइल
+first look	पहली नज़र
+first search alone	केवल पहली खोज
+fit: {}	मेल: {}
+float() turns a text into a number. Add first, then divide.	float() टेक्स्ट को संख्या बनाता है। पहले जोड़ें, फिर भाग दें।
+for people	लोगों के लिए
+for takes the values of a list one after another. The lines moved to the right run once for each value.	for सूची के मान एक के बाद एक लेता है। दाईं ओर खिसकी पंक्तियाँ हर मान के लिए एक बार चलती हैं।
+for things	चीज़ों के लिए
+four passes, then ÷ 4	चार पास, फिर ÷ 4
+friends in common	साझा दोस्त
+fruit	फल
+gold: the pages that really help	सुनहरे: वे पृष्ठ जो सच में मदद करते हैं
+good	अच्छा
+hardly better than chance	संयोग से मुश्किल से बेहतर
+helper network	सहायक नेटवर्क
+how far off	कितना चूका
+i % 3 == 0 means: 3 goes into i with nothing left. Ask about both first.	i % 3 == 0 का मतलब है: 3 से i पूरा बँट जाता है, कुछ नहीं बचता। पहले दोनों के बारे में पूछें।
+if asks a question. The lines moved to the right below it belong to it. They run only when the answer is yes.	if एक प्रश्न पूछता है। उसके नीचे दाईं ओर खिसकी पंक्तियाँ उसी की हैं। वे तभी चलती हैं जब उत्तर हाँ हो।
+if, elif and else. Every question ends with a colon.	if, elif और else। हर प्रश्न कोलन पर खत्म होता है।
+in the code	कोड में
+in the file of notes	नोट की फ़ाइल में
+in the log	लॉग में
+in the picture	तस्वीर में
+input() waited for an answer and there was none. Write the answers in the box under the program, one per line.	input() ने उत्तर का इंतज़ार किया पर कोई उत्तर नहीं था। उत्तर प्रोग्राम के नीचे वाले बॉक्स में लिखें, हर पंक्ति में एक।
+int() makes a whole number from a text, and float() a number with a decimal point. str() makes a text from a number.	int() टेक्स्ट से पूर्ण संख्या बनाता है, और float() दशमलव वाली संख्या। str() संख्या से टेक्स्ट बनाता है।
+it could be any of {} runs	वह {} रन में से कोई भी हो सकता है
+it dissolves	यह घुलता है
+keep it	इसे रखें
+kinds that do not fit	प्रकार जो मेल नहीं खाते
+known stars	मालूम सितारे
+last week	पिछला सप्ताह
+learn	सीखना
+leave it out	इसे छोड़ दें
+left behind	पीछे छूटे
+len() would count them. split() gives the words themselves.	len() उन्हें गिनता। split() खुद शब्द देता है।
+letters	अक्षर
+limit: {} steps	सीमा: {} कदम
+long and short, up and down: the melody	लंबा और छोटा, ऊपर और नीचे: धुन
+look	नज़र
+looks	नज़रें
+low tones left, high tones right	नीचे सुर बाईं ओर, ऊँचे सुर दाईं ओर
+lower(), then replace twice, then split().	lower(), फिर दो बार replace, फिर split()।
+machines	मशीनें
+machines: {}	मशीनें: {}
+mask	मास्क
+math.sqrt takes the root. Use one small function for the dot product three times.	math.sqrt वर्गमूल निकालता है। डॉट प्रोडक्ट के लिए एक छोटा फ़ंक्शन तीन बार उपयोग करें।
+max(0, value) cuts off everything below zero.	max(0, मान) शून्य से नीचे का सब कुछ काट देता है।
+meaning	अर्थ
+memory of one pass	एक पास की मेमोरी
+met on this walk	इस सैर में मिले
+milk	दूध
+more data	और डेटा
+more of this	इसे और ज़्यादा
+new chance ÷ old chance	नई संभावना ÷ पुरानी संभावना
+new picture	नई तस्वीर
+no word is the same	एक भी शब्द एक जैसा नहीं
+none: it was trained here from random numbers	कोई नहीं: इसे यहीं बेतरतीब संख्याओं से प्रशिक्षित किया गया
+not friendly	दोस्ताना नहीं
+nothing changes	कुछ नहीं बदलता
+numbers in every step	हर चरण में संख्याएँ
+nuts	मेवे
+on the desk	मेज़ पर
+one batch	एक बैच
+one close look: {} ms, comparing two places: {} ms	ध्यान से एक नज़र: {} ms, दो जगहों की तुलना: {} ms
+one guess for each slice	हर टुकड़े के लिए एक अनुमान
+one look	एक नज़र
+one look at the end	अंत में एक नज़र
+one piece holds it all	एक टुकड़े में सब है
+only the sky is new	केवल आसमान नया है
+other friends	दूसरे दोस्त
+own taste	अपनी पसंद
+page followed	पृष्ठ का पालन हुआ
+page found	पृष्ठ मिला
+person {}	व्यक्ति {}
+print always shows what stands in its brackets.	print हमेशा वही दिखाता है जो उसके कोष्ठक में है।
+print needs brackets around what it shows.	print जो दिखाता है उसके चारों ओर कोष्ठक चाहिए।
+print only shows a value on the screen. return hands it back, so the program can go on calculating with it.	print केवल स्क्रीन पर मान दिखाता है। return उसे वापस सौंपता है, ताकि प्रोग्राम उससे आगे गणना कर सके।
+range stops just before the number in the brackets.	range कोष्ठक की संख्या से ठीक पहले रुक जाता है।
+range(1, 101) gives 1 to 100. Add each one to total.	range(1, 101) से 1 से 100 मिलता है। हर एक को total में जोड़ें।
+range(4) gives 0, 1, 2, 3. Add them one after the other.	range(4) से 0, 1, 2, 3 मिलता है। उन्हें एक के बाद एक जोड़ें।
+range(5) gives the numbers 0, 1, 2, 3, 4. It stops before 5. Use it when you want to count.	range(5) से संख्याएँ 0, 1, 2, 3, 4 मिलती हैं। वह 5 से पहले रुक जाता है। जब गिनना हो तब इसका उपयोग करें।
+replace() swaps one piece for another. Step by step, a messy text becomes a clean list of words.	replace() एक टुकड़े को दूसरे से बदलता है। कदम-दर-कदम, बिखरा हुआ टेक्स्ट शब्दों की साफ़ सूची बन जाता है।
+rest	शेष
+right in the end	अंत में सही
+room for {}	{} के लिए जगह
+round after round, a fifth more	हर दौर में पाँचवाँ हिस्सा और
+runs: {}	रन: {}
+said	बोला गया
+same as last week	पिछले सप्ताह जैसा ही
+same model, same data	वही मॉडल, वही डेटा
+second look	दूसरी नज़र
+seconds holds a length of time. Store the full minutes in minutes and what is left over in rest.	seconds में समय की एक अवधि है। पूरे मिनट minutes में रखें और जो बचे उसे rest में।
+send your mails to a stranger	आपके मेल किसी अजनबी को भेजना
+set(text.lower().split()) holds every word once. & gives what two sets share.	set(text.lower().split()) में हर शब्द एक बार होता है। & वह देता है जो दो सेट में साझा है।
+share right	सही का हिस्सा
+sketch	रेखाचित्र
+sorted(v) gives a new list in order. len(v) // 2 is the middle position.	sorted(v) क्रम में लगी नई सूची देता है। len(v) // 2 बीच की जगह है।
+sounds	ध्वनियाँ
+split() cuts a text into a list of words. join() makes one text from a list, with a sign of your choice between.	split() टेक्स्ट को शब्दों की सूची में काटता है। join() सूची से एक टेक्स्ट बनाता है, बीच में आपकी पसंद का चिह्न लगाकर।
+step {} of {}	{2} में से चरण {1}
+steps of the job	काम के कदम
+swapped	बदले हुए
+t = {}. If t > {} it prints hot, elif t > {} it prints mild, else cold. What is printed?	t = {}। अगर t > {} है तो hot छपता है, वरना अगर t > {} है तो mild, नहीं तो cold। क्या छपता है?
+t is 25. The code asks: if t > 25. Does the line moved to the right below it run?	t का मान 25 है। कोड पूछता है: if t > 25। क्या उसके नीचे दाईं ओर खिसकी पंक्ति चलती है?
+talking	बातचीत
+the answer	उत्तर
+the answer is cut	उत्तर कट गया है
+the blank keeps them apart	रिक्त चिह्न उन्हें अलग रखता है
+the crowd	भीड़
+the film	फ़िल्म
+the first five	पहले पाँच
+the hidden film	छिपी हुई फ़िल्म
+the mean	औसत
+the meaning is the opposite	अर्थ उलटा है
+the meaning is the same	अर्थ वही है
+the middle way	बीच का रास्ता
+the model writes	मॉडल लिखता है
+the new person	नया व्यक्ति
+the page that was found	जो पृष्ठ मिला
+the program	प्रोग्राम
+the same map	वही नक्शा
+the same spot, before and after	वही बिंदु, पहले और बाद में
+the step	कदम
+the summary	सारांश
+the wave: {} swings in all	तरंग: कुल {} दोलन
+the weight is	वेट है
+the weight should be	वेट होना चाहिए
+the whole text	पूरा टेक्स्ट
+they agree: {}	वे सहमत हैं: {}
+this list	यह सूची
+this tool exists	यह टूल मौजूद है
+three moves, equal chances	तीन चालें, बराबर संभावनाएँ
+tips out its bin	डिब्बा उलट देता है
+today	आज
+tones about {} Hz apart can be told apart	लगभग {} Hz दूर के सुर अलग पहचाने जा सकते हैं
+total = {}. What is total after this loop: {}	total = {}। इस लूप के बाद total क्या है: {}
+two looks	दो नज़रें
+up to {}	{} तक
+very good	बहुत अच्छा
+w = w − rate × slope of w, and the same for b.	w = w − rate × w की ढलान, और b के लिए भी यही।
+waits	इंतज़ार करता है
+what a hidden order can do	छिपा हुआ आदेश क्या कर सकता है
+what the push is worth	धक्के का मूल्य
+while asks its question before every round. As long as the answer is yes, it goes round once more.	while हर चक्कर से पहले अपना प्रश्न पूछता है। जब तक उत्तर हाँ है, वह एक चक्कर और लगाता है।
+while thick < 1000. Double thick and add 1 to folds in every round.	while thick < 1000। हर चक्कर में thick को दोगुना करें और folds में 1 जोड़ें।
+with a critic	क्रिटिक के साथ
+with checks	जाँच के साथ
+with noise	शोर के साथ
+without a critic	क्रिटिक के बिना
+without any	बिना
+without checks	जाँच के बिना
+without {}	{} के बिना
+work	काम
+write clearer rules	ज़्यादा साफ़ नियम लिखें
+write in your name	आपके नाम से लिखना
+wrong name	गलत नाम
+x = {}. What is x after this loop: {}	x = {}। इस लूप के बाद x क्या है: {}
+x starts at 1. The loop runs while x > 0 and adds 1 to x each time. When does it end?	x की शुरुआत 1 से होती है। लूप तब तक चलता है जब तक x > 0 है, और हर बार x में 1 जोड़ता है। वह कब खत्म होता है?
+x stays 1. The loop never ends.	x 1 ही रहता है। लूप कभी खत्म नहीं होता।
+yesterday	बीता कल
+your picture	आपकी तस्वीर
+zip(said, truth) walks through both lists together. Count the hits and divide.	zip(said, truth) दोनों सूचियों पर साथ-साथ चलता है। मेल गिनें और भाग दें।
+{} GB, with room to work {} GB	{} GB, काम की जगह के साथ {} GB
+{} What does this show: {}	{} यह क्या दिखाता है: {}
+{} What is f(f({}))?	{} f(f({})) क्या है?
+{} What is in x at the end?	{} अंत में x में क्या है?
+{} What is {}?	{} {} क्या है?
+{} billion numbers change from 32 bits to 16 bits. How many gigabytes are saved?	{} अरब संख्याएँ 32 बिट से 16 बिट में बदलती हैं। कितने गीगाबाइट बचते हैं?
+{} characters	{} वर्ण
+{} columns × 80 bands = {} numbers a second	{} कॉलम × 80 पट्टियाँ = {} संख्याएँ प्रति सेकंड
+{} false alarms	{} झूठे अलार्म
+{} frames, {} numbers	{} फ़्रेम, {} संख्याएँ
+{} gives {}, but it should give {}.	{} से {} मिलता है, जबकि {} मिलना चाहिए।
+{} goes in, {} comes out	{} अंदर जाता है, {} बाहर आता है
+{} ms each	हर एक {} ms
+{} ms long, about {} waves a second	{} ms लंबी, लगभग {} तरंगें प्रति सेकंड
+{} of 4 moves are raised. Mean size of a push: {}	4 में से {} चालें बढ़ाई जाती हैं। धक्के का औसत आकार: {}
+{} of 4 useful pages kept, {} without the second look	4 में से {} काम के पृष्ठ रखे गए, दूसरी नज़र के बिना {}
+{} of 50 steps, every spot may change	50 में से {} चरण, हर बिंदु बदल सकता है
+{} of 50 steps, {} of your picture stays	50 में से {} चरण, आपकी तस्वीर का {} बचता है
+{} of the picture agrees with the sketch	तस्वीर का {} रेखाचित्र से मेल खाता है
+{} of the words found are the answer	मिले हुए शब्दों का {} उत्तर है
+{} of {} details are left	{2} में से {1} बारीकियाँ बची हैं
+{} of {} details can still be found	{2} में से {1} बारीकियाँ अब भी मिल सकती हैं
+{} of {} faults found	{2} में से {1} खराबियाँ मिलीं
+{} of {} right. No limit does better.	{2} में से {1} सही। कोई सीमा इससे बेहतर नहीं है।
+{} of {} right: +{} for right, −{} for wrong	{2} में से {1} सही: सही को +{3}, गलत को −{4}
+{} of {} right: nothing to learn	{2} में से {1} सही: सीखने को कुछ नहीं
+{} of {} rows kept, mean {}	{2} में से {1} पंक्तियाँ रखी गईं, औसत {3}
+{} of {} signs are different	{2} में से {1} चिह्न अलग हैं
+{} own taste, {} the crowd	{} अपनी पसंद, {} भीड़
+{} pages are found but not followed: work on the answers first	{} पृष्ठ मिलते हैं पर उनका पालन नहीं होता: पहले उत्तरों पर काम करें
+{} pages are not found: work on the search first	{} पृष्ठ नहीं मिलते: पहले खोज पर काम करें
+{} pages brought at once	एक साथ {} पृष्ठ लाए गए
+{} pieces, {} words to store	{} टुकड़े, {} शब्द सहेजने हैं
+{} rounds	{} चक्कर
+{} rows left, the guess is off by {} cups	{} पंक्तियाँ बचीं, अनुमान {} कप से चूकता है
+{} shared	{} साझा
+{} shots	{} शॉट
+{} spreads	{} फैलाव
+{} stands {} times in a text of {} words	{1} टेक्स्ट के {3} शब्दों में {2} बार आता है
+{} steps, {} of the way off at the end	{} चरण, अंत में रास्ते के {} जितनी चूक
+{} steps: all right in {} of 100 jobs, with checks in {}	{} कदम: 100 में से {} कामों में सब सही, जाँच के साथ {} में
+{} swapped, {} missing, {} added: word error rate {}	{} बदले, {} छूटे, {} जुड़े: शब्द त्रुटि दर {}
+{} times as fast	{} गुना तेज़
+{} times as fast. Talking takes {} of each step	{} गुना तेज़। हर कदम का {} बातचीत में जाता है
+{} times faster	{} गुना तेज़
+{} times the old chance, and it counts in full	पुरानी संभावना का {} गुना, और पूरा गिना जाता है
+{} times the old chance, but it counts as {}	पुरानी संभावना का {} गुना, पर गिना {} जाता है
+{} words were said. {} were swapped, {} are missing, {} were added. What is the word error rate in %?	{} शब्द बोले गए। {} बदल गए, {} छूट गए, {} जुड़ गए। शब्द त्रुटि दर % में कितनी है?
+{} × {} × {} = {} runs to try	{} × {} × {} = {} रन आज़माने होंगे
+“{}”: with no blank between them, two l became one	“{}”: बीच में रिक्त चिह्न न होने से दो l एक हो गए

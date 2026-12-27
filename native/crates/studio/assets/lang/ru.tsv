@@ -18497,3 +18497,1475 @@ Truth inside the 80% band	Истина внутри полосы 80%
 Turned to codes and back, little of the sound is left: what the coding got wrong is louder than the sound itself.	После превращения в коды и обратно от звука остаётся мало: ошибка кодирования громче самого звука.
 Turned to codes and back, the sound is {} decibels louder than what the coding got wrong.	После превращения в коды и обратно звук на {} децибел громче ошибки кодирования.
 Work per second, clip of {} s	Работа за секунду, отрывок {} с
+"#" * 3 gives ###.	"#" * 3 даёт ###.
+(Swapped + missing + added) ÷ words said.	(Заменено + пропущено + добавлено) ÷ сказанные слова.
+(x − smallest) ÷ (largest − smallest) for every x.	(x − наименьшее) ÷ (наибольшее − наименьшее) для каждого x.
++ joins a text only with a text. Turn the number into text with str(), or put a comma inside print.	+ соединяет текст только с текстом. Превратите число в текст с помощью str() или поставьте запятую внутри print.
+// divides and drops the rest. % gives only the rest.	// делит и отбрасывает остаток. % даёт только остаток.
+1,000 ÷ step gives the columns in a second. Times the bands.	1000 ÷ шаг даёт столбцы в секунду. Умножьте на число полос.
+10 words were said. One was swapped and one is missing. What is the word error rate?	Сказали 10 слов. Одно заменено, одно пропущено. Какова доля ошибок в словах?
+2 (keys and values) × layers × width × tokens × bytes.	2 (ключи и значения) × слои × ширина × токены × байты.
+2 is at position 2, the last one.	2 стоит на позиции 2, последней.
+25 is not bigger than 25. For that you write >=, bigger or equal.	25 не больше 25. Для этого пишут >=, больше или равно.
+32 passes	32 прохода
+4 passes	4 прохода
+5 is at position 0, because counting starts at 0.	5 стоит на позиции 0, потому что счёт начинается с 0.
+600 days of a bakery: weekday, warmth, offer, the sales of yesterday and of a week ago, and the kilos sold. Train a network to predict a number	600 дней пекарни: день недели, температура, акция, продажи вчера и неделю назад и сколько килограммов продано. Обучите сеть предсказывать число
+7 billion weights	7 миллиардов весов
+70% yes from each	у каждого 70% «да»
+8 examples fit. You want a batch of 32. How many passes come before one step?	Помещается 8 примеров. Вам нужен пакет из 32. Сколько проходов идёт до одного шага?
+8 passes	8 проходов
+A big batch on a small machine	Большой пакет на маленькой машине
+A bracket was opened and never closed. Count the opening and closing brackets.	Скобку открыли и не закрыли. Посчитайте открывающие и закрывающие скобки.
+A check after each step	Проверка после каждого шага
+A check that the program itself makes was not true.	Проверка, которую делает сама программа, не выполнилась.
+A checksum works like a fingerprint. It reads the whole file and makes one short code out of it.	Контрольная сумма работает как отпечаток пальца. Она читает весь файл и делает из него один короткий код.
+A cleaning robot gets a point for every bit of dirt it picks up. That sounds fair.	Робот-уборщик получает очко за каждую собранную соринку. Звучит справедливо.
+A cleverer way looks twice for each step: here, and where the step would end. It goes the middle way.	Есть способ умнее: на каждом шаге смотреть дважды, здесь и там, где шаг закончится. Идут по среднему направлению.
+A column holds {}. You keep the values above {}. What is their mean?	В столбце стоят {}. Вы оставляете значения больше {}. Каково их среднее?
+A computer's chance is a fixed list of numbers. The seed says where it begins. Same seed, same list.	Случайность компьютера это готовый список чисел. Сид говорит, откуда начать. Тот же сид, тот же список.
+A detail was left out of the summary, and the page is gone. What can the agent do?	Подробность не попала в краткое изложение, а страницы уже нет. Что может сделать агент?
+A dictionary keeps each value under a name instead of a position. This name is called the key.	Словарь хранит каждое значение под именем, а не под номером позиции. Это имя называют ключом.
+A faster model	Более быстрая модель
+A few tries may have been luck	Несколько попыток могли быть везением
+A film came out today and nobody has clicked it. How can it still be suggested?	Фильм вышел сегодня, и на него никто не нажал. Как его всё же предложить?
+A film has {} frames in each second and lasts {} seconds. How many pictures must be painted?	Кадров в секунду в фильме: {}, длина в секундах: {}. Сколько картинок нужно нарисовать?
+A film is many pictures in a second, called frames. Painted one by one, each would be a little different, and the film would flicker.	Фильм состоит из множества картинок в секунду, их называют кадрами. Если рисовать их по одной, каждая выйдет чуть другой, и фильм будет мерцать.
+A filter keeps 4 of 10 rows. You want the mean of the kept rows. What do you divide their sum by?	Фильтр оставил 4 строки из 10. Вам нужно среднее по оставшимся. На что делить их сумму?
+A full painting takes {} steps. You start from your own picture with a strength of {}%. How many steps are run?	Полное рисование занимает шагов: {}. Вы начинаете со своей картинки с силой {}%. Сколько шагов выполнится?
+A function shows its result with print, but has no return. Can the next line calculate with the result?	Функция показывает результат через print, но return в ней нет. Может ли следующая строка считать с этим результатом?
+A good agent also writes notes into a file. The desk stays free, and it looks a note up when it needs it.	Хороший агент ещё и пишет заметки в файл. Стол остаётся свободным, а нужную заметку он находит, когда она понадобится.
+A graph only says who is joined to whom. Draw it this way or that way, it is the same graph. But a model wants numbers.	Граф говорит только, кто с кем соединён. Рисуйте его так или иначе, граф тот же. Но модели нужны числа.
+A helper that never gives up can cost a lot of money. Yours stops after ten steps.	Помощник, который никогда не сдаётся, может обойтись очень дорого. Ваш остановится после десяти шагов.
+A helper with tools	Помощник с инструментами
+A higher guidance	Более сильное следование запросу
+A hundred additions in three lines. Look at Step by step to see the loop turn.	Сто сложений в трёх строках. Откройте «Шаг за шагом» и посмотрите, как крутится цикл.
+A library is ready code that others wrote. NumPy is the library for arrays: many numbers of the same kind.	Библиотека это готовый код, который написали другие. NumPy это библиотека для массивов: множества чисел одного вида.
+A limit decides when to call. If it is low, you get many false alarms. If it is high, you miss real faults.	Когда поднимать тревогу, решает порог. Если он низкий, будет много ложных тревог. Если высокий, вы пропустите настоящие неисправности.
+A line with if, for, while, def or else ends with a colon.	Строка с if, for, while, def или else заканчивается двоеточием.
+A list keeps many values in a row, under one name. It stands in square brackets, with commas between the values.	Список хранит много значений подряд под одним именем. Он стоит в квадратных скобках, значения разделены запятыми.
+A list of three texts	Список из трёх текстов
+A list of {} words	Список, слов: {}
+A long text is read once, that is quick.	Длинный текст читается один раз, это быстро.
+A longer mean would be wrong	Среднее за больший срок было бы ошибкой
+A longer plan	Более длинный план
+A loop needs a row of values, for example a list or range(5).	Циклу нужен ряд значений, например список или range(5).
+A loud robot is still a robot.	Громкий робот всё равно робот.
+A map of the goal	Карте ворот
+A mask marks the part that may change. Everything outside is taken from your own picture.	Маска отмечает часть, которую можно менять. Всё за её пределами берётся из вашей картинки.
+A million things in a moment	Миллион вещей за мгновение
+A model can only write text. Your program must do the work. Write call(name, inputs): find the function in tools and give back what it returns for the list inputs. If there is no such tool, give back the text no such tool.	Модель умеет только писать текст. Работу должна делать ваша программа. Напишите call(name, inputs): найдите функцию в tools и верните то, что она возвращает для списка inputs. Если такого инструмента нет, верните текст no such tool.
+A model can turn a few seconds of speech into a place on a map. The same person lands close by every time.	Модель может превратить несколько секунд речи в место на карте. Один и тот же человек каждый раз попадает рядом.
+A model cannot press a button. It writes a small form: the name of the tool, and what goes into its fields.	Модель не может нажать кнопку. Она заполняет маленький бланк: имя инструмента и что вписать в его поля.
+A molecule is a graph. The atoms are the dots, the bonds are the lines. This one is alcohol.	Молекула это граф. Атомы в нём точки, связи линии. Здесь показан спирт.
+A move brings {} points. The critic expected {}. How strongly, and in which direction, is the move pushed?	Ход приносит очков: {}. Критик ожидал {}. Насколько сильно и в какую сторону подтолкнут ход?
+A move has a chance of {}%. It may grow by {}% of itself in one round. Up to which chance, in %, does pushing still count?	Вероятность хода {}%. За один круг она может вырасти на {}% от себя самой. До какой вероятности, в %, толчок ещё засчитывается?
+A name for a value	Имя для значения
+A name holds one value. The old one is gone.	Имя хранит одно значение. Старого больше нет.
+A new person arrives. Their row in the table is empty, so there is nothing to learn from yet.	Приходит новый человек. Его строка в таблице пуста, учиться пока не на чем.
+A new slice starts every {} thousandths of a second, and each has {} bands. How many numbers is that in a second?	Новый ломтик начинается каждые {} тысячных секунды, полос в каждом: {}. Сколько это чисел в секунду?
+A number and a text do not fit together. Python stops.	Число и текст не сочетаются. Python останавливается.
+A page can hide an order, and a model can fall for it. Plan for the day when that happens.	На странице может прятаться приказ, и модель может ему поддаться. Готовьтесь ко дню, когда это случится.
+A person has made {} clicks. The crowd weighs as much as {} clicks. What is the share of the person's own taste, from 0 to 1?	Человек сделал кликов: {}. Толпа весит столько же, сколько клики в количестве {}. Какова доля собственного вкуса человека, от 0 до 1?
+A person has the numbers {} and {}. A film has {} and {}. How many stars does the model expect?	У человека числа {} и {}. У фильма {} и {}. Сколько звёзд ожидает модель?
+A picture is {} × {} pixels. Its code is 8 times smaller on each side and has 4 layers. How many numbers are in the code?	Картинка имеет размер {} × {} пикселей. Её код в 8 раз меньше по каждой стороне и имеет 4 слоя. Сколько чисел в коде?
+A picture of 512 × 512 pixels holds 786,432 numbers. To clean all of them at every step is slow.	Картинка 512 × 512 пикселей хранит 786 432 числа. Очищать их все на каждом шаге долго.
+A place for every dot	Место для каждой точки
+A place in a list or a text is a whole number.	Место в списке или тексте задаётся целым числом.
+A player can shoot to the left, the middle or the right. At first all three are equally likely.	Игрок может бить влево, в центр или вправо. Сначала все три варианта одинаково вероятны.
+A sampler takes {} steps. Looks in each step: {}. One look takes {} seconds. How many seconds is that?	Сэмплер делает шагов: {}. Взглядов на каждом шаге: {}. Один взгляд занимает секунд: {}. Сколько это секунд?
+A search for exact words finds X-204 at once. But it misses a page that says it in other words.	Поиск по точным словам сразу находит X-204. Но он пропускает страницу, где то же сказано другими словами.
+A second model reads the question together with each page. That is slow, but it judges much better.	Вторая модель читает вопрос вместе с каждой страницей. Это медленно, зато судит она намного лучше.
+A sensor measures a machine every hour. Nobody can tell you in advance what a fault will look like.	Датчик каждый час измеряет машину. Никто не может заранее сказать, как будет выглядеть неисправность.
+A sensor shows {}. Expected was {}, and the usual spread is {}. How many spreads is it away?	Датчик показывает {}. Ожидалось {}, обычный разброс равен {}. На сколько разбросов это отклоняется?
+A sheet of paper is 1 thick. Each fold doubles that. Count in folds how many it takes to reach 1000 or more.	Толщина листа бумаги 1. Каждое складывание её удваивает. Посчитайте в folds, сколько складываний нужно, чтобы получить 1000 или больше.
+A shop has a million things. If a big network looks at each of them for you, you wait for many minutes.	В магазине миллион вещей. Если большая сеть посмотрит для вас на каждую, вы прождёте много минут.
+A shop sold {} cups in one week. What is the trend in the middle of this week?	Магазин продавал в течение недели столько стаканчиков: {}. Чему равен тренд в середине этой недели?
+A simple clue is friends in common. Two people who share three friends may well meet one day.	Простая подсказка: общие друзья. Два человека с тремя общими друзьями вполне могут однажды познакомиться.
+A sketch with the house on the left	Набросок, где дом стоит слева
+A small program	Маленькая программа
+A small program compares each result with the right one. Nobody has to read the tries.	Маленькая программа сравнивает каждый результат с правильным. Читать попытки никому не нужно.
+A small search engine	Маленькая поисковая машина
+A staircase	Лестница
+A summary makes room. But it is shorter, so details get lost.	Краткое изложение освобождает место. Но оно короче, поэтому подробности теряются.
+A table can be a list in which every row is a dictionary. The keys are the names of the columns.	Таблица может быть списком, в котором каждая строка это словарь. Ключами служат названия столбцов.
+A text began with a quote and has no closing quote.	Текст начался с кавычки, но закрывающей кавычки нет.
+A text has {} words. Pieces are {} words long and share {} words with the next one. How many pieces are there?	Слов в тексте: {}. Длина куска в словах: {}, общих слов со следующим куском: {}. Сколько получится кусков?
+A variable is a name for a value. The line x = 3 puts the 3 into a box called x.	Переменная это имя для значения. Строка x = 3 кладёт 3 в коробку с именем x.
+A voice makes {} waves a second. How many waves are in a sound of {} seconds?	Голос создаёт волн в секунду: {}. Сколько волн в звуке длиной {} с?
+A voice says every word right, but it sounds like a robot. What is missing?	Голос произносит все слова верно, но звучит как робот. Чего не хватает?
+Above, below or zero	Больше, меньше или ноль
+Add 1 ÷ (60 + place) for both lists. High in both beats first in only one.	Сложите 1 ÷ (60 + место) для обоих списков. Высоко в обоих лучше, чем первое место только в одном.
+Add a third change	Добавлю третье изменение
+Add machines. Then make the talking cheaper.	Добавляйте машины. Потом сделайте переговоры дешевле.
+Add the numbers from 1 to 100	Сложите числа от 1 до 100
+Add the seven days and divide by 7.	Сложите семь дней и разделите на 7.
+Add them up and divide by how many there are.	Сложите их и разделите на их количество.
+Add up the hits and divide by the best possible order. One number is left, and 1 is perfect. It is called NDCG.	Сложите попадания и разделите на лучший возможный порядок. Остаётся одно число, и 1 значит идеально. Оно называется NDCG.
+Add {}	Прибавить {}
+After 1,000 steps of {}: {} instead of {}	После 1000 шагов по {}: {} вместо {}
+After many shots a good habit has grown. The player never wrote down what each corner is worth.	После многих ударов выросла хорошая привычка. Игрок нигде не записывал, чего стоит каждый угол.
+After one round	После одного круга
+After one round x is 2, and 2 is still bigger than 0.	После одного круга x равен 2, а 2 всё ещё больше 0.
+After {} minutes: {} points, {} of {} spots clean	Минут: {}, очков: {}, чистых мест: {} из {}
+After {} of {} rounds, total is {}	После {} из {} кругов total равно {}
+After {} shots and {} goals: the right corner has {}	Ударов: {}, голов: {}. У правого угла теперь {}
+After {} slices: “{}”	Прочитано ломтиков: {}. Получилось «{}»
+Agents and your documents	Агенты и ваши документы
+All eight tries are right. What does the model learn from them?	Все восемь попыток верны. Чему модель учится на них?
+All numbers at once	Все числа сразу
+All steps × the strength.	Все шаги × сила.
+All the words are already there.	Все слова уже на месте.
+Almost nothing	Почти ничему
+Always compare with a very simple guess: the same as last week. A model must beat that to be worth its work.	Всегда сравнивайте с очень простой догадкой: так же, как неделю назад. Модель стоит своих трудов, только если она лучше.
+Amount of luck	Доля везения
+An agent makes few mistakes, but long jobs still fail. What helps most?	Агент ошибается редко, но долгие задания всё равно срываются. Что поможет больше всего?
+An agent sees only what lies on its desk: the text it gets with each step. When the desk is full, old pages fall off.	Агент видит только то, что лежит у него на столе: текст, который он получает с каждым шагом. Когда стол полон, старые страницы падают.
+An agent sorts your photos into albums. Which right should it not get?	Агент раскладывает ваши фото по альбомам. Какого права ему давать не стоит?
+An agent without a limit can run forever. Write agent(goal): begin with x = 0 and put step(x) into x again and again until x is at least goal, but at most 10 times. Give back x and how many steps it took.	Агент без предела может работать вечно. Напишите agent(goal): начните с x = 0 и снова и снова кладите в x значение step(x), пока x не станет не меньше goal, но не больше 10 раз. Верните x и число сделанных шагов.
+An array knows its shape, here 2 rows and 3 columns. The work runs in fast machine code, much quicker than a Python loop.	Массив знает свою форму, здесь это 2 строки и 3 столбца. Работу делает быстрый машинный код, намного быстрее цикла на Python.
+An error	Ошибку
+Ana and Ben	Ана и Бен
+Ana and Ben share 3 of 4 friends. Ana and Cem share 3 of 30. Which two are more likely to meet?	У Аны и Бена 3 общих друга из 4. У Аны и Джема 3 из 30. Какие двое скорее познакомятся?
+Ana and Cem	Ана и Джем
+Another code, so other data: row {}	Код другой, значит, и данные другие: строка {}
+Answer from your own pages	Ответьте по своим страницам
+Ask before every round. Stop as soon as the answer is False.	Спрашивайте перед каждым кругом. Остановитесь, как только ответ станет False.
+Ask first whether name is in tools. tools[name](*inputs) hands over the list one by one.	Сначала спросите, есть ли name в tools. tools[name](*inputs) передаёт список по одному значению.
+Ask from the top. The first question with the answer True wins; else takes the rest.	Спрашивайте сверху вниз. Побеждает первый вопрос с ответом True, остальное берёт else.
+Ask it about a day	Спросите её о каком-нибудь дне
+Ask me before it acts	Спрашивать меня перед действием
+At every step	На каждом шаге
+At first each atom only knows itself. In each round it hears from its neighbours, so news travels one bond further.	Сначала каждый атом знает только себя. В каждом круге он слышит соседей, и новость проходит ещё на одну связь дальше.
+At last all of this becomes a wave, and the loudspeaker can play it.	Наконец всё это становится волной, и динамик может её проиграть.
+At random from the whole year	Случайно из всего года
+At the end all atoms are added up to one short list. From this list the model guesses: does it dissolve in water?	В конце все атомы складывают в один короткий список. По нему модель угадывает: растворится ли это в воде?
+At the start	В начале
+At the start there is only noise.	В начале есть только шум.
+Atoms are dots too	Атомы тоже точки
+Attention by hand	Внимание вручную
+Average for each city	Среднее для каждого города
+Beat yesterday	Обгоните вчерашний день
+Before the first step	До первого шага
+Bend	Изгиб
+Bend the road, then change the number of steps.	Изогните дорогу, потом измените число шагов.
+Better answers	Ответы получше
+Better search, better pieces	Лучше поиск, лучше куски
+Better than expected	Лучше, чем ожидалось
+Better than expected: do it more. Worse: do it less. The learning gets much calmer.	Лучше ожидаемого: делай чаще. Хуже: делай реже. Обучение идёт намного спокойнее.
+Between texts, + joins. Between numbers, + adds. A text and a number do not fit together.	Между текстами + соединяет. Между числами + складывает. Текст и число не сочетаются.
+Between two texts, + joins them. So "3" + "4" becomes the text "34".	Между двумя текстами + соединяет их. Поэтому "3" + "4" становится текстом "34".
+Big changes need more memory	Большим изменениям нужно больше памяти
+Big pieces cannot be stored	Большие куски нельзя хранить
+Billions of numbers × bits ÷ 8 = gigabytes.	Миллиарды чисел × биты ÷ 8 = гигабайты.
+Billions of parameters	Миллиарды параметров
+Billions of parameters × bits ÷ 8 = gigabytes.	Миллиарды параметров × биты ÷ 8 = гигабайты.
+Billions of parameters × bytes for each = gigabytes.	Миллиарды параметров × байты на каждый = гигабайты.
+Both 5 and 7	И 5, и 7
+Both lists have one hit in the first five. Which list is better?	В обоих списках одно попадание в первой пятёрке. Какой список лучше?
+Both say yes	Оба говорят «да»
+Both the same, it is 3 each time	Одинаково, ведь оба раза 3
+Both yes by chance, plus both no by chance.	Оба «да» случайно плюс оба «нет» случайно.
+Bread sales (table with numbers to predict)	Продажи хлеба (таблица с числами для предсказания)
+Bright cells show which earlier words the model uses for each word. If the page says there is no attention, your model works in another way: open the small demo model to see it.	Яркие клетки показывают, какие предыдущие слова модель использует для каждого слова. Если страница пишет, что внимания нет, ваша модель устроена иначе: откройте маленькую демо-модель, чтобы его увидеть.
+Bring mine back	Вернуть мой вариант
+Bring more pages, and make the answers more faithful. Where is the weak spot?	Приносите больше страниц и сделайте ответы вернее странице. Где слабое место?
+Bring numbers to the same size	Приведите числа к одному масштабу
+Build a helper that uses tools	Постройте помощника с инструментами
+Build a small search in three programs, then let a model answer from the page it finds.	Постройте маленький поиск из трёх программ, потом пусть модель ответит по странице, которую он нашёл.
+Build the dict count: each word is a key, and its value is how often the word comes.	Постройте словарь count: каждое слово служит ключом, а значение говорит, сколько раз оно встретилось.
+Build the list long with only those words that have more than four letters.	Постройте список long только из тех слов, в которых больше четырёх букв.
+But a cut can fall in the middle of the answer. Then no piece holds all of it.	Но разрез может пройти посреди ответа. Тогда ни в одном куске нет его целиком.
+But a tiny step can get lost when it is added to a big weight. So the weights are also kept in 32 bits, and the steps are added there.	Но крошечный шаг может потеряться, когда его прибавляют к большому весу. Поэтому веса хранят ещё и в 32 битах, и шаги прибавляют там.
+But someone who knows everybody shares friends with all. So divide by the number of all friends that the two have.	Но у того, кто знает всех, общие друзья есть с каждым. Поэтому разделите на число всех друзей этих двоих.
+By chance {}, in truth {}: kappa {}	Случайно {}, на деле {}: каппа {}
+By its description	По описанию
+By its stars	По его звёздам
+By layers	По слоям
+Call a tool by its name	Вызовите инструмент по имени
+Care of the machine	Уход за машиной
+Celebrate, it is better	Праздновать, она лучше
+Cem knows so many people that 3 says little.	Джем знает столько людей, что 3 мало о чём говорит.
+Change a single digit, and the code is a different one. Write it in your log, and you will always know which data it was.	Измените одну-единственную цифру, и код станет другим. Запишите его в журнал, и вы всегда будете знать, какие это были данные.
+Change how fast and how high the voice speaks.	Измените скорость и высоту голоса.
+Change how long a slice is, and how far it is to the next one.	Измените длину ломтика и расстояние до следующего.
+Change how often both say yes, and how often they agree.	Измените, как часто оба говорят «да» и как часто они согласны.
+Change only a part	Изменить только часть
+Change the length and the frames in each second.	Измените длину и число кадров в секунду.
+Change the length of the walks and how many there are.	Измените длину прогулок и их число.
+Change the number of things, and how many are picked for a closer look.	Измените число вещей и сколько из них отбирают для внимательного взгляда.
+Change the size of the model and the bits. How many cards does it take?	Измените размер модели и число битов. Сколько карт понадобится?
+Change the size of the picture and the number of steps.	Измените размер картинки и число шагов.
+Change the size of the pieces and how much they overlap. Does one piece hold the whole answer?	Измените размер кусков и их перекрытие. Есть ли кусок, в котором ответ помещается целиком?
+Change the strength. Then switch the mask on.	Измените силу. Потом включите маску.
+Change the tries and the share that is right. When is there nothing to learn?	Измените число попыток и долю верных. Когда учиться нечему?
+Check the exercise	Проверить упражнение
+Choose a question and a number. Then let the model make a mistake in the form.	Выберите вопрос и число. Потом дайте модели ошибиться в бланке.
+Choose a question and see which pages point the same way.	Выберите вопрос и посмотрите, какие страницы указывают в ту же сторону.
+Choose a question. Then decide how much each of the two lists counts.	Выберите вопрос. Потом решите, насколько важен каждый из двух списков.
+Choose a row and change its price. Then put it back.	Выберите строку и измените в ней цену. Потом верните прежнюю.
+Choose a text and go through the steps.	Выберите текст и пройдите по шагам.
+Choose a way	Выбрать путь
+Choose an error. Find its line and see how it is repaired.	Выберите ошибку. Найдите её строку и посмотрите, как её исправить.
+Choose how far to count, then go through the loop step by step.	Выберите, до какого числа считать, потом пройдите цикл шаг за шагом.
+Choose how many days to look back. Which two help most?	Выберите, на сколько дней смотреть назад. Какие два значения помогают больше всего?
+Choose how many pages are brought, and how many are kept.	Выберите, сколько страниц приносить и сколько оставлять.
+Choose the first value, and how many times 1 is added.	Выберите первое значение и сколько раз прибавляется 1.
+Choose the kind of number and the size of one step.	Выберите вид чисел и размер одного шага.
+Choose the number. See what each line shows.	Выберите число. Посмотрите, что показывает каждая строка.
+Choose the reward and give the robot more time.	Выберите награду и дайте роботу больше времени.
+Choose what goes in, and how many times the function is used.	Выберите, что входит в функцию и сколько раз её используют.
+Choose what the model guessed, and read it slice by slice.	Выберите, что угадала модель, и прочитайте ломтик за ломтиком.
+Choose what the model wrote and count the mistakes.	Выберите, что написала модель, и посчитайте ошибки.
+Clean a text	Очистите текст
+Clearer orders, a better model	Яснее указания, лучше модель
+Click an atom and change the rounds.	Нажмите на атом и измените число кругов.
+Click the words to add them to the text. Then choose which one to look up.	Нажимайте на слова, чтобы добавить их в текст. Потом выберите, какое искать.
+Click two people. Which pair fits best?	Нажмите на двух людей. Какая пара подходит лучше всего?
+Clicks	Клики
+Clicks ÷ (clicks + the weight of the crowd).	Клики ÷ (клики + вес толпы).
+Code lab	Лаборатория кода
+Colours cost nothing extra.	Цвета ничего дополнительно не стоят.
+Command or Ctrl with Enter runs it too	Command или Ctrl вместе с Enter тоже запускает
+Compare with < for smaller, > for bigger and == for equal. The answer is always True or False.	Сравнивайте с помощью < (меньше), > (больше) и == (равно). Ответ всегда True или False.
+Count all three and divide by the number of words that were said. This is the word error rate.	Посчитайте всё это и разделите на число сказанных слов. Это доля ошибок в словах.
+Count each pair of neighbours. The most frequent one is joined first.	Посчитайте каждую пару соседей. Самую частую соединяют первой.
+Count how many words of the question a page shares. That is already a search, only not a good one.	Посчитайте, сколько слов вопроса есть на странице. Это уже поиск, только не очень хороший.
+Count the names among the nearest ones. The most frequent wins.	Посчитайте имена среди ближайших. Побеждает самое частое.
+Count the pages whose word list holds the word. Ask first whether the count is 0.	Посчитайте страницы, в списке слов которых есть это слово. Сначала спросите, не равно ли количество 0.
+Count the pairs with zip(pieces, pieces[1:]). Then walk with a while loop: on a hit go two places on, otherwise one.	Посчитайте пары через zip(pieces, pieces[1:]). Потом идите циклом while: при совпадении на два места вперёд, иначе на одно.
+Count the words	Посчитайте слова
+Count the words of a text	Посчитайте слова в тексте
+Count three things: said 1 and true 1, all it said 1, all that are truly 1.	Посчитайте три вещи: где названа 1 и верна 1, где вообще названа 1 и где на самом деле 1.
+Cut the batch into more parts until it fits.	Делите пакет на всё больше частей, пока он не поместится.
+Cut the book into pieces	Разрежьте книгу на куски
+Cutting does not change how loud it is.	От нарезки громкость не меняется.
+Day of the cut	День разреза
+Day {}: the model is off by {}, last week by {}	День {}: модель ошибается на {}, прошлая неделя на {}
+Days − the longest look back.	Дни − самый дальний взгляд назад.
+Decide and repeat	Выбор и повторение
+Delete files	Удалять файлы
+Did it find it, did it use it?	Нашла ли, использовала ли?
+Distance to {}: {}. But {} voices are inside the limit: it is too wide	Расстояние до {}: {}. Но внутри порога голосов: {}. Он слишком широкий
+Distance to {}: {}. Inside the limit: the same person	Расстояние до {}: {}. Внутри порога: тот же человек
+Distance to {}: {}. Outside the limit: nobody we know	Расстояние до {}: {}. За порогом: никто из знакомых
+Divide the side by 8, take it times itself, then × 4 layers.	Разделите сторону на 8, умножьте на саму себя, потом × 4 слоя.
+Do it for each	Сделать для каждого
+Drag the new voice and set the limit. Who is let in?	Перетащите новый голос и задайте порог. Кого впустят?
+Draw the lines first	Сначала нарисуйте линии
+Drop both ideas	Откажусь от обеих идей
+Each new piece starts size − overlap words later. Take the overlap off the text, then divide.	Каждый новый кусок начинается дальше на размер − перекрытие слов. Вычтите перекрытие из текста, потом разделите.
+Each row is one day: the weekday, how warm it was, whether there was an offer, the sales of yesterday and of a week ago. The last column is what to predict.	Каждая строка это один день: день недели, насколько было тепло, была ли акция, продажи вчера и неделю назад. Последний столбец надо предсказать.
+Each setting is trained once for every fold.	Каждая настройка обучается по разу для каждой части.
+Each step is right {}% of the time. How often are {} steps in a row all right, in %?	Каждый шаг верен в {}% случаев. Как часто верны все шаги подряд, если их {}, в %?
+Each value has a position, and counting starts at 0. So temps[0] is the first value. temps[-1] is the last.	У каждого значения есть позиция, и счёт начинается с 0. Поэтому temps[0] это первое значение, а temps[-1] последнее.
+Eight animals are few. A heavy cat can still fool it.	Восемь животных это мало. Тяжёлая кошка всё ещё может её обмануть.
+Eight times as much	В восемь раз большему
+Even the owner is turned away	Не впустят даже владельца
+Every click says a little more. Step by step, the person's own taste counts more and the crowd counts less.	Каждый клик говорит чуть больше. Шаг за шагом собственный вкус человека значит больше, а толпа меньше.
+Every different word gets its own column.	Каждое новое слово получает свой столбец.
+Every page is found and followed	Каждая страница найдена, и каждый ответ ей следует
+Every piece of text gets a place on a map of meaning. Texts about the same thing point the same way.	Каждый кусок текста получает место на карте смысла. Тексты об одном и том же указывают в одну сторону.
+Every table into strips	Каждую таблицу на полосы
+Every token reads the whole model once: memory speed ÷ model size.	Каждый токен один раз читает всю модель: скорость памяти ÷ размер модели.
+Every value of one knob meets every value of the others: multiply.	Каждое значение одной ручки встречается с каждым значением других: умножайте.
+Everyone gets errors, all the time. Read the red box: it names the line and says what to do.	Ошибки бывают у всех и постоянно. Прочитайте красное поле: оно называет строку и говорит, что делать.
+Experts at work ÷ all experts.	Работающие эксперты ÷ все эксперты.
+Faithful answers	Верные странице ответы
+Few people look that far.	Так далеко смотрят немногие.
+Fewer, better steps	Меньше шагов, но лучше
+Find the largest number in temps and its position. Store them in best and place. Write the loop yourself, without max.	Найдите самое большое число в temps и его позицию. Сохраните их в best и place. Напишите цикл сами, без max.
+Find the right page	Найдите нужную страницу
+Find this person's two numbers, so that the known stars fit.	Найдите два числа этого человека, чтобы известные звёзды сошлись.
+First a list with math.exp(x) for every x, then its sum.	Сначала список с math.exp(x) для каждого x, потом его сумма.
+First count for each word what follows it, in a dict inside a dict. Then take the largest count.	Сначала посчитайте для каждого слова, что идёт за ним, в словаре внутри словаря. Потом возьмите самое большое количество.
+First hit on place	Первое попадание на месте
+First lines	Первые строки
+First look back	Первый взгляд назад
+First number	Первое число
+First the text becomes sounds. The same letter can sound different in another word, so the model must know the word.	Сначала текст становится звуками. Одна и та же буква может звучать в другом слове иначе, поэтому модель должна знать слово.
+First value	Первое значение
+First x = 5, then x = x + 2. What is in x now?	Сначала x = 5, потом x = x + 2. Что теперь в x?
+Five people gave stars to five films. Many cells are empty, because nobody has seen everything.	Пять человек поставили звёзды пяти фильмам. Многие клетки пусты, потому что никто не видел всего.
+Five small programs in Python, from one line to a word counter. Nothing to install.	Пять маленьких программ на Python, от одной строки до счётчика слов. Ничего не нужно устанавливать.
+Fizz and buzz	Fizz и buzz
+For a long job an agent makes a plan. It does one step, looks at the result, corrects it, and goes on.	Для долгой работы агент составляет план. Он делает один шаг, смотрит на результат, исправляет его и идёт дальше.
+For each slice the computer works out how strong the low and the high tones are. One slice becomes one column of the sound picture.	Для каждого ломтика компьютер вычисляет, насколько сильны низкие и высокие тона. Один ломтик становится одним столбцом звуковой картины.
+For that you must look at every value, in a list or in a dictionary.	Для этого надо посмотреть на каждое значение, хоть в списке, хоть в словаре.
+For the mean of a column, add up its values and divide by the number of rows.	Чтобы найти среднее по столбцу, сложите его значения и разделите на число строк.
+Four errors come again and again. Each name tells you what to look for.	Четыре ошибки встречаются снова и снова. Имя каждой подсказывает, что искать.
+Four machines hold the same model. The batch is shared out, and each machine works on its own part.	Четыре машины хранят одну и ту же модель. Пакет делят, и каждая машина работает над своей частью.
+Fourteen days would work too.	Четырнадцать дней тоже подошли бы.
+Frames in a second	Кадры в секунду
+Friday	Пятница
+Friends in common ÷ all friends of the two, each counted once.	Общие друзья ÷ все друзья обоих, каждый посчитан один раз.
+Friends in common: {}. Friends in all: {}. They fit: {}	Общих друзей: {}. Всего друзей: {}. Совпадение: {}
+From an expert who has seen it	От эксперта, который его видел
+From letters to a voice	От букв к голосу
+From scores to chances	От оценок к вероятностям
+From sound to letters	От звука к буквам
+From the length of the film	Из длины фильма
+From the stars people gave	Из звёзд, которые поставили люди
+Functions that belong to a text follow after a dot. strip() removes the space at both ends, lower() makes all letters small.	Функции, которые принадлежат тексту, пишут после точки. strip() убирает пробелы с обоих концов, lower() делает все буквы маленькими.
+Get the loss below 0.2	Опустите потери ниже 0.2
+Give a language model a sum and let it try several times. Each try thinks in its own way.	Дайте языковой модели пример и попросите решить его несколько раз. Каждая попытка рассуждает по-своему.
+Give both ways the same number of looks. Which one ends closer?	Дайте обоим способам одинаковое число взглядов. Какой закончит ближе к цели?
+Give each person two numbers, and each film two numbers. Multiply them in pairs and add up. That should give the stars.	Дайте каждому человеку два числа и каждому фильму два числа. Перемножьте их попарно и сложите. Должны получиться звёзды.
+Give rare words more weight	Дайте редким словам больше веса
+Give the agent only the keys that its job needs. A door without a key stays shut, whatever the page says.	Дайте агенту только те ключи, которые нужны для работы. Дверь без ключа останется закрытой, что бы ни говорила страница.
+Give work a name	Дайте работе имя
+Go to a step of the run	Перейти к шагу выполнения
+Good cases ÷ all cases.	Подходящие случаи ÷ все случаи.
+Good on what it learned from, bad on new rows: it learned them by heart.	Хороша на том, чему училась, и плоха на новых строках: она выучила их наизусть.
+Graphics cards cannot add 16 bits	Видеокарты не умеют складывать 16-битные числа
+Guess from the nearest example	Угадайте по ближайшему примеру
+Guess the length of the rhythm. When is the rest smallest?	Угадайте длину ритма. Когда остаток меньше всего?
+Guesses	Догадки
+Half the bits while training	Половина битов при обучении
+Height of the voice	Высота голоса
+Here are eight weeks of a small ice cream shop: how many cups it sold each day. It looks like a tangle.	Вот восемь недель маленького кафе-мороженого: сколько стаканчиков оно продавало каждый день. Похоже на путаницу.
+Hide a film that the person really chose, and let the model make its list. Is the film among the first five?	Спрячьте фильм, который человек действительно выбрал, и пусть модель составит свой список. Есть ли фильм в первой пятёрке?
+Hiding is not the aim.	Цель не в том, чтобы скрывать.
+Hits on places {} and {}: NDCG {}	Попадания на местах {} и {}: NDCG {}
+Hours and minutes	Часы и минуты
+How a model calls a tool	Как модель вызывает инструмент
+How alike are two meanings?	Насколько похожи два смысла?
+How big the number is	Насколько велико число
+How do you choose test days for a forecast?	Как выбирать дни для проверки прогноза?
+How likely each move should be	Насколько вероятным должен быть каждый ход
+How long can I send it back?	До какого срока это можно вернуть?
+How many doublings?	Сколько удвоений?
+How many times + 1	Сколько раз + 1
+How many words are wrong?	Сколько слов неверны?
+How much is {} × 24?	Сколько будет {} × 24?
+How much noise is called the strength. A little keeps your shapes. A lot, and your picture is forgotten.	Сколько шума добавить, задаёт сила. Если немного, формы сохранятся. Если много, картинка забудется.
+How often it is used	Сколько раз используется
+How the model uses the page	Над тем, как модель использует страницу
+How warm is {} °C in Fahrenheit?	Сколько будет {} °C по Фаренгейту?
+I cannot log in	Я не могу войти
+I read the error, correct the form and try again.	Я читаю ошибку, исправляю бланк и пробую снова.
+I want my money again	Хочу вернуть свои деньги
+If nothing changes, the loop never ends. Then you stop the program yourself. On most computers the keys are Ctrl and C.	Если ничего не меняется, цикл не кончится никогда. Тогда программу останавливают вручную. На большинстве компьютеров это клавиши Ctrl и C.
+If the answer changes when a part is off, the part was used.	Если ответ меняется, когда часть выключена, эта часть использовалась.
+If the word is in count, add 1. Otherwise begin with 1.	Если слово есть в count, прибавьте 1. Иначе начните с 1.
+In code, = does not mean equal. It means: work out the right side, then store it under the name on the left.	В коде знак = не значит «равно». Он значит: вычисли правую сторону, потом сохрани её под именем слева.
+In the result	К результату
+In the settings of the run	К настройкам запуска
+In training, a number usually takes 32 bits. With 16 bits it needs half the memory, and most sums run faster.	При обучении число обычно занимает 32 бита. С 16 битами нужно вдвое меньше памяти, и большинство вычислений идёт быстрее.
+Inputs × outputs, plus one bias for each output.	Входы × выходы, плюс одно смещение на каждый выход.
+Inside the function this name gets a value only later. Give it a value first, or pass it in as an argument.	Внутри функции это имя получает значение только позже. Сначала дайте ему значение или передайте его как аргумент.
+Is it a prime number?	Простое ли это число?
+Is the list good?	Хорош ли список?
+Is this review friendly? People must write the answers that a model learns from. So let two people judge the same 20 texts.	Дружелюбен ли этот отзыв? Ответы, на которых учится модель, должны написать люди. Поэтому пусть двое оценят одни и те же 20 текстов.
+It adds 1 to every number	Прибавляет 1 к каждому числу
+It adds 1 to the first number	Прибавляет 1 к первому числу
+It already finds nearly every page.	Он уже находит почти каждую страницу.
+It becomes more likely, 5 is above zero	Ход станет вероятнее, ведь 5 больше нуля
+It can only judge pages that it gets to read.	Он может судить только о страницах, которые ему дали прочитать.
+It compares what a model said with the truth. You will meet this number on every page about tests.	Она сравнивает ответы модели с правдой. Это число встретится вам на каждой странице о проверках.
+It counts every word the same. But one lost word can turn the meaning around.	Все слова считаются одинаково. Но одно потерянное слово может перевернуть смысл.
+It does not fit in one.	В одну она не помещается.
+It fits. Passes before one step: {}	Помещается. Проходов до одного шага: {}
+It follows what is rewarded.	Она следует за наградой.
+It has none yet.	Их у него ещё нет.
+It is a goal. So this shot becomes a bit more likely next time. After a miss, nothing changes here.	Гол. Значит, в следующий раз этот удар станет чуть вероятнее. После промаха здесь ничего не меняется.
+It is a good sign, but try new ones	Это хороший знак, но проверьте на новых
+It is a smaller picture	Картинка меньше
+It is chance that you can repeat, if you know the seed.	Эту случайность можно повторить, если знать сид.
+It is right for every animal	Она верна для любого животного
+It is right for everyone who is not ill: 100 − the share who are.	Она права для всех, кто не болен: 100 − доля больных.
+It is the rhythm that matters, not the amount.	Важен ритм, а не количество.
+It is. Python itself wrote this message.	Установлен. Это сообщение написал сам Python.
+It may help a little, but it is not exact.	Это может немного помочь, но точности не даст.
+It needs {} GB and does not fit	Нужно {} ГБ, это не помещается
+It never goes past the number in the brackets.	Он никогда не заходит дальше числа в скобках.
+It never sees a map.	Карты он никогда не видит.
+It only knows moves and rewards.	Он знает только ходы и награды.
+It only writes text. A form is text too.	Она только пишет текст. Бланк это тоже текст.
+It printed far too much, so it was stopped. Check when the loop ends.	Программа напечатала слишком много, поэтому её остановили. Проверьте, когда заканчивается цикл.
+It puts a 1 at the end	Ставит 1 в конец
+It ran and printed nothing. print(…) shows a value.	Программа выполнилась и ничего не напечатала. Значение показывает print(…).
+It ran for ten seconds without an end. Most often a while loop never becomes False: check that something in the loop changes what it asks about.	Программа работала десять секунд и не закончилась. Чаще всего дело в цикле while, который никогда не становится False: проверьте, что внутри цикла меняется то, о чём он спрашивает.
+It still shows the way.	Она по-прежнему показывает путь.
+It takes {} cards, so it must be cut	Нужно карт: {}, поэтому модель надо разрезать
+It would have shown big mistakes. It is only small.	Большие ошибки он бы показал. Он просто маленький.
+It would only fail sooner.	Она лишь раньше потерпит неудачу.
+Join each speck of noise to a picture with a straight line. The network learns which way the lines lead.	Соедините каждую точку шума с картинкой прямой линией. Сеть учится, куда ведут эти линии.
+Join equal neighbours first, then take out the blanks.	Сначала соедините одинаковых соседей, потом уберите пустые знаки.
+Kappa takes this chance away: 0 is no better than chance, 1 is perfect. Is it low? Then write clearer rules and try again.	Каппа убирает эту случайность: 0 не лучше случая, 1 идеально. Она низкая? Тогда напишите правила яснее и попробуйте снова.
+Keep a sum and a count for every city. Divide at the end.	Ведите для каждого города сумму и количество. Разделите в конце.
+Keep one of them in a third name before you write over it.	Сохраните одно из них под третьим именем, прежде чем записать поверх него другое.
+Keep the long words	Оставьте длинные слова
+Keep the result in a name. Build the new inputs: result if x == "last", otherwise x.	Храните результат под именем. Соберите новые входы: result, если x == "last", иначе x.
+Keep the values above the limit. Add them and divide by how many were kept.	Оставьте значения выше порога. Сложите их и разделите на число оставшихся.
+Keys the agent does not get	Ключи, которых агент не получает
+Kind of number	Вид числа
+Learn the habit itself	Учить саму привычку
+Learning by trying, in depth	Обучение на пробах, подробно
+Length of a slice	Длина ломтика
+Length was not rewarded.	За длину не награждали.
+Let a loop do the work	Поручите работу циклу
+Let it answer from the page	Пусть ответит по странице
+Let one result feed the next	Передайте один результат дальше
+Let the clicks come in. When does the order change?	Пусть клики приходят. Когда меняется порядок?
+Let the player shoot and watch the chances.	Пусть игрок бьёт, а вы следите за вероятностями.
+Let the sketch count more or less, and change the words.	Сделайте набросок более или менее важным и поменяйте слова.
+Likes and links	Лайки и связи
+Limit {}: {} of {} faults found, {} false alarms	Порог {}: найдено {} из {} неисправностей, ложных тревог: {}
+Line {}	Строка {}
+Line {} runs next, inside {}.	Следующей выполнится строка {}, внутри {}.
+Line {} runs next.	Следующей выполнится строка {}.
+Lists, texts and tables	Списки, тексты и таблицы
+Long and good are two different things.	Длинный и хороший не одно и то же.
+Long answers, good or not	Длинные ответы, хорошие или нет
+Look again, more closely	Посмотрите ещё раз, внимательнее
+Look at how many friends there are in all.	Посмотрите, сколько всего друзей.
+Look at the bakery's days	Посмотрите на дни пекарни
+Look for a seed that scores higher	Искать сид с оценкой повыше
+Look it up by name	Найти по имени
+Look it up, if it wrote a note	Найти её, если он сделал заметку
+Look up	Найти
+Look up each key, then calculate with the values.	Найдите каждый ключ, потом считайте с его значениями.
+Looks	Взгляды
+Loss that jumps up and down means the steps are too big.	Если потери скачут вверх и вниз, шаги слишком большие.
+Low temperature: the likeliest token nearly always. High: more surprises.	Низкая температура: почти всегда самый вероятный токен. Высокая: больше неожиданностей.
+Lower the limit	Опущу порог
+Lower the strength	Уменьшить силу
+Make text small letters, take out the commas and dots, and cut it into words. Store the list in words.	Сделайте буквы в text маленькими, уберите запятые и точки и разрежьте его на слова. Сохраните список в words.
+Make the job longer, and choose how many notes are written for each page.	Сделайте работу длиннее и выберите, сколько заметок писать к каждой странице.
+Make the job longer, and choose how many slips the checks find.	Сделайте работу длиннее и выберите, сколько промахов находят проверки.
+Make the number a text with str()	Сделайте из числа текст с помощью str()
+Make the picture bigger	Сделать картинку больше
+Many models want a table with rows and columns. But numbers over time are only one long row.	Многим моделям нужна таблица со строками и столбцами. А числа во времени идут одним длинным рядом.
+Many things in a row	Много вещей подряд
+Mask	Маска
+May I delete this?	Можно это удалить?
+May I use your voice?	Можно мне использовать ваш голос?
+Meaning counts	Важность смысла
+Measure the simplest rule	Измерьте самое простое правило
+Minutes	Минуты
+Mistake	Ошибка
+More documents do not make the answers more faithful.	От новых документов ответы не станут вернее странице.
+More kinds of AI	Другие виды ИИ
+More letters	Больше букв
+More machines do not make it forget.	От новых машин она ничего не забывает.
+More steps mean more places to slip.	Больше шагов, больше мест для промаха.
+More time does not bring a page that is missing.	Время не принесёт страницу, которой нет.
+Most of the time goes into talking	Больше всего времени уходит на переговоры
+Most work needs several steps, and each one builds on the one before.	Большей части работы нужно несколько шагов, и каждый опирается на предыдущий.
+Move the cut. Does the model always beat last week?	Сдвиньте разрез. Всегда ли модель лучше прошлой недели?
+Move the expectation. When are the pushes smallest?	Сдвиньте ожидание. Когда толчки меньше всего?
+Move the limit and find the best score.	Сдвигайте порог и найдите лучшую оценку.
+Move the limit. Find all faults with few false alarms.	Сдвиньте порог. Найдите все неисправности при малом числе ложных тревог.
+Move the limit. The filter and the mean follow.	Сдвиньте порог. Фильтр и среднее изменятся вслед за ним.
+Move the position, also below zero and past the end.	Двигайте позицию, в том числе ниже нуля и за конец.
+Move the target. Then set the multiplier to 1.	Сдвиньте цель. Потом поставьте множитель 1.
+Move the temperature and watch which line runs.	Меняйте температуру и смотрите, какая строка выполняется.
+Move the two hits through the list.	Двигайте два попадания по списку.
+Multiply and add	Умножьте и сложите
+Multiply by	Умножить на
+Multiply by the slope once for every layer.	Умножьте на наклон по одному разу для каждого слоя.
+Multiply each input by its weight, add them up, then add the bias.	Умножьте каждый вход на его вес, сложите их, потом прибавьте смещение.
+Multiply number by number, then add up.	Умножьте число на число, потом сложите.
+Multiply the chance of one step by itself, once for each step.	Умножьте вероятность одного шага на саму себя, по разу на каждый шаг.
+Multiply the lists number by number and add up.	Умножьте списки число на число и сложите.
+Multiply the numbers in pairs, then add up.	Перемножьте числа попарно, потом сложите.
+Multiply the possibilities of everything that was not noted.	Перемножьте варианты всего, что не записали.
+Multiply the slopes along the way.	Перемножьте наклоны по всему пути.
+Multiply the two shares: the page must be found, and then followed.	Перемножьте две доли: страницу надо найти, а потом ей следовать.
+Multiply two tables	Перемножьте две таблицы
+Multiply x by	Умножать x на
+My program	Моя программа
+My screen stays black	Мой экран остаётся чёрным
+NameError: unknown name. TypeError: kinds that do not fit. IndexError: no such position.	NameError: неизвестное имя. TypeError: виды не сочетаются. IndexError: нет такой позиции.
+Nearest page: {}, fit {}	Ближайшая страница: {}, совпадение {}
+Nearly all texts get the same answer	Почти все тексты получают один и тот же ответ
+Neither of them	Ни один из них
+Neurons × the share that stays.	Нейроны × доля, которая остаётся.
+New chance	Новая вероятность
+New here	Новый человек
+New weight = weight − step size × slope.	Новый вес = вес − размер шага × наклон.
+News travels one bond in each round.	За каждый круг новость проходит одну связь.
+Next exercise	Следующее упражнение
+No name holds a value yet.	Пока ни одно имя не хранит значения.
+No piece holds the whole answer	Ни один кусок не содержит весь ответ
+No row is left, so there is no mean	Строк не осталось, поэтому среднего нет
+No word has to be the same. The question about a black screen finds the page about the display.	Ни одно слово не обязано совпадать. Вопрос о чёрном экране находит страницу о дисплее.
+No, it never sees that page	Нет, он её не увидит
+No, nothing came back	Нет, ничего не вернулось
+No, the next round goes on from there.	Нет, следующий круг продолжит с этого места.
+No, the simple guess is better	Нет, простая догадка лучше
+No, the word is missing	Нет, такого слова там нет
+Nobody has to watch it for that.	Для этого никому не нужно его смотреть.
+Nobody noted the data or the settings. There were {} versions of the data and {} settings. How many runs could it have been?	Никто не записал ни данных, ни настроек. Версий данных было {}, вариантов настроек {}. Сколько запусков это могло быть?
+Nobody types these numbers in. Training moves them until the known stars fit. Then the empty cells can be filled too.	Эти числа никто не вписывает. Обучение сдвигает их, пока известные звёзды не сойдутся. Тогда можно заполнить и пустые клетки.
+Nobody wants that. The saved file can use 16 bits.	Этого никто не хочет. Сохранённому файлу хватает 16 бит.
+Noise becomes a picture along a path. At every stop the network looks, and says which way to go.	Шум становится картинкой, двигаясь по пути. На каждой остановке сеть смотрит и говорит, куда идти дальше.
+Not at all, it must wait	Никак, пусть подождёт
+Not at all, use one card	Никак, возьму одну карту
+Not too far at once	Не слишком далеко за один раз
+Not yet.	Пока не то.
+Note four things for each run: the data, the settings, the version of the code, and the result.	Записывайте о каждом запуске четыре вещи: данные, настройки, версию кода и результат.
+Notes for each page	Заметок к каждой странице
+Nothing can be divided by zero. Check the value under the line first.	На ноль делить нельзя. Сначала проверьте делитель.
+Nothing changed	Ничего не изменилось
+Nothing has been read yet	Пока ничего не прочитано
+Nothing in the loop asks about 10.	Ничто в цикле не спрашивает о 10.
+Nothing ran, so there are no steps.	Ничего не запускалось, поэтому шагов нет.
+Nothing, points are points	Ничего, очки есть очки
+Now any model for tables can learn from it. The first week has no past to look at, so its rows are left out.	Теперь на этом может учиться любая модель для таблиц. У первой недели нет прошлого, поэтому её строки пропускают.
+Now clean up. First join what repeats, then take out the blanks. What is left is the word.	Теперь наведите порядок. Сначала соедините повторы, потом уберите пустые знаки. Останется слово.
+Now divide by four and take one step. It is the same step as with all 64 at once. It only took more passes.	Теперь разделите на четыре и сделайте один шаг. Это тот же шаг, что и со всеми 64 сразу. Просто понадобилось больше проходов.
+Now give every dot a place. Dots that meet on walks are pulled together, the others are pushed apart. Groups appear by themselves.	Теперь дайте каждой точке место. Точки, которые встречаются на прогулках, притягиваются, остальные отталкиваются. Группы появляются сами.
+Now measure the distance to a known voice. Closer than the limit means: the same person.	Теперь измерьте расстояние до знакомого голоса. Ближе порога значит: тот же человек.
+Now put it together. This function gets the weight of an animal and answers cat or dog, with one if.	Теперь соберём всё вместе. Эта функция получает вес животного и отвечает «кошка» или «собака» с помощью одного if.
+Nowhere, it is only chance	Никуда, это просто случайность
+Numbers and texts	Числа и тексты
+Numbers behind AI	Числа, на которых стоит ИИ
+Numbers over time	Числа во времени
+Numbers that came as text	Числа, которые пришли текстом
+Of the alarms, how many were real: real alarms ÷ all alarms.	Сколько тревог были настоящими: настоящие тревоги ÷ все тревоги.
+Of the real cases, how many were found: found ÷ real cases.	Сколько настоящих случаев найдено: найденные ÷ настоящие случаи.
+Off by about {} stars. Unseen films: {} and {}	Ошибка около {} звезды. Фильмы, которых человек не видел: {} и {}
+Off by {} with one look a step, by {} with two	Ошибка {} при одном взгляде на шаг, {} при двух
+Old chance × (1 + the limit).	Старая вероятность × (1 + предел).
+Old values, gone	Старые значения, их больше нет
+On Monday a run reaches 91%. On Friday you want it again. But which of the many runs was it?	В понедельник запуск дал 91%. В пятницу он снова нужен. Но какой из множества запусков это был?
+On a bent road, big steps miss the goal. On a straight road, even one long step arrives.	На изогнутой дороге большие шаги уводят мимо цели. На прямой доходит даже один длинный шаг.
+On new days the model is off by {} on average. "Same as last week" is off by {}. Is the model worth its work?	На новых днях модель ошибается в среднем на {}. Догадка «как неделю назад» ошибается на {}. Стоит ли модель своих трудов?
+On rows kept apart in training	На строках, отложенных при обучении
+Once, when the code is clean	Один раз, когда код очищен
+One = stores a value. Two == ask whether two values are the same.	Один знак = сохраняет значение. Два знака == спрашивают, равны ли два значения.
+One card is enough	Хватит одной карты
+One change at a time	По одному изменению за раз
+One common way: the model looks at slice after slice and guesses a letter for each. A long sound gives the same letter many times.	Один частый способ: модель смотрит ломтик за ломтиком и для каждого угадывает букву. Долгий звук много раз даёт одну и ту же букву.
+One file is damaged	Один файл повреждён
+One line, {} numbers changed. The shape stays (2, 3).	Одна строка, изменено чисел: {}. Форма остаётся (2, 3).
+One lucky try can mislead. If the model turns everything over for it, its older skills are gone.	Одна удачная попытка может обмануть. Если модель ради неё всё перевернёт, прежние умения пропадут.
+One machine needs {} seconds for a step. Now {} machines share the work, and talking takes {} seconds. How long is a step?	Одной машине нужно на шаг {} с. Теперь работу делят машины, их {}, а переговоры занимают {} с. Сколько длится шаг?
+One of the values is None, which is nothing. Often a function is missing its return.	Одно из значений равно None, то есть «ничего». Часто в функции просто забыт return.
+One of them may be good.	Одна из них может быть хорошей.
+One point may be luck.	Один балл может быть везением.
+One result feeds the next	Один результат питает следующий
+One round of grouping	Один круг группировки
+One run may just be lucky. Train with several seeds, and tell the mean and the spread.	Одному запуску могло просто повезти. Обучите с несколькими сидами и назовите среднее и разброс.
+One run says nothing about the spread	Один запуск ничего не говорит о разбросе
+One score for every page. A word that every page has should not help any of them.	Одна оценка каждой странице. Слово, которое есть на всех страницах, не должно помогать ни одной.
+One step at a time	Шаг за шагом
+One step of a tokenizer	Один шаг токенизатора
+One that can chat gives real answers. The small demo model works for the steps, but it cannot really talk.	Модель, которая умеет вести чат, даёт настоящие ответы. Маленькой демо-модели хватает, чтобы пройти шаги, но говорить по-настоящему она не умеет.
+One way is by layers. Each card holds a few floors and hands its numbers to the next. That needs little talking.	Один способ: по слоям. Каждая карта держит несколько этажей и передаёт свои числа следующей. Переговоров нужно немного.
+Only at the end is the code opened, once, and the big picture appears. Each step had 48 times fewer numbers to clean.	Только в конце код один раз раскрывают, и появляется большая картинка. На каждом шаге приходилось очищать в 48 раз меньше чисел.
+Only if it is a number	Только если это число
+Only if one example fits at a time.	Только если за раз помещается один пример.
+Only if you ignore the places.	Только если не смотреть на места.
+Only if you train the model again	Только если обучить модель заново
+Open a lesson's program	Открыть программу из урока
+Open an exercise	Открыть упражнение
+Open any text model you have. If you have none, choose the small demo model on the Models page. It comes with the app. It is a toy: every part works, but what it writes makes no sense.	Откройте любую текстовую модель, которая у вас есть. Если её нет, выберите маленькую демо-модель на странице «Модели». Она идёт вместе с приложением. Это игрушка: все части работают, но то, что она пишет, не имеет смысла.
+Or the page was found, but the answer says something else. Then the answer is not faithful to the page.	Или страницу нашли, но ответ говорит другое. Тогда ответ не верен странице.
+Our ears hear small steps between low tones, but not between high ones. So there are many narrow bands below and few wide ones above.	Наши уши слышат маленькую разницу между низкими тонами, а между высокими нет. Поэтому внизу много узких полос, а вверху мало широких.
+Output = input + what the layer adds.	Выход = вход + то, что добавляет слой.
+Overlap ÷ the area both cover together.	Перекрытие ÷ площадь, которую оба покрывают вместе.
+Pages brought	Принесено страниц
+Pages kept	Оставлено страниц
+Pages read	Прочитано страниц
+Pages × thousandths of a second for each, divided by 1,000.	Страницы × тысячные секунды на каждую, делённые на 1000.
+Paint small, then enlarge	Рисуем маленькое, потом увеличиваем
+Pay the bill	Оплатить счёт
+People whose film was in the first five ÷ all people.	Люди, чей фильм был в первой пятёрке ÷ все люди.
+People × the share that gets the new version.	Люди × доля, которая получает новую версию.
+People × tokens ÷ one million × price.	Люди × токены ÷ один миллион × цена.
+Perhaps, but a wanted change does the same.	Возможно, но намеренная правка даёт то же самое.
+Pick on the map first, then look	Сначала отбор на карте, потом взгляд
+Pick the test days at random, and the model has already seen the days after them. In real life nobody has.	Если выбрать дни для теста случайно, модель уже видела дни после них. В жизни их никто не видел.
+Picked for a closer look	Отобрано для внимательного взгляда
+Pictures that move	Картинки, которые движутся
+Piece {} holds the whole answer	Кусок {} содержит весь ответ
+Pieces of any size can overlap.	Перекрываться могут куски любого размера.
+Places in the two lists: page A {} and {}, page B {} and {}, page C {} and {}. Which page wins after joining?	Места в двух списках: страница A {} и {}, страница B {} и {}, страница C {} и {}. Какая страница победит после объединения?
+Position	Позиция
+Position {} holds {}	На позиции {} стоит {}
+Positions start at 0, and [-1] is the last value.	Позиции начинаются с 0, а [-1] это последнее значение.
+Precision and recall	Точность и полнота
+Predict a number instead of a name, and be better than the simplest rule.	Предскажите число, а не название, и окажитесь лучше самого простого правила.
+Predict the next word	Предскажите следующее слово
+Predict tomorrow's sales	Предскажите завтрашние продажи
+Press Run. What the program prints comes here.	Нажмите «Запуск». Здесь появится то, что напечатает программа.
+Price	Цена
+Prices	Цены
+Print five lines. The first has one #, the second two, and so on.	Напечатайте пять строк. В первой один знак #, во второй два и так далее.
+Print the numbers from 1 to 15. For multiples of 3 print fizz instead, for multiples of 5 buzz, and for both fizzbuzz.	Напечатайте числа от 1 до 15. Вместо чисел, кратных 3, печатайте fizz, вместо кратных 5 печатайте buzz, а вместо кратных обоим fizzbuzz.
+Print the word Hello, and on the next line the number 42.	Напечатайте слово Hello, а на следующей строке число 42.
+Printed so far	Напечатано к этому моменту
+Programs from the lessons	Программы из уроков
+Put both together: one score for every page, and the best one wins.	Соедините то и другое: одна оценка каждой странице, и побеждает лучшая.
+Put in a warm Saturday with an offer, then a cold Tuesday without one. Does the answer change the way you expect?	Введите тёплую субботу с акцией, потом холодный вторник без неё. Меняется ли ответ так, как вы ожидаете?
+Put the known numbers in order and take the middle one.	Расставьте известные числа по порядку и возьмите среднее по месту.
+Put what was said above what was written. A word can be swapped, missing, or added.	Поставьте сказанное над написанным. Слово может быть заменено, пропущено или добавлено.
+Python cannot read this line. Look for a missing bracket, quote or colon here or in the line above.	Python не может прочитать эту строку. Поищите пропущенную скобку, кавычку или двоеточие здесь или строкой выше.
+Python does not know this name. Check the spelling, or give it a value before this line. A text needs quotes.	Python не знает этого имени. Проверьте написание или дайте ему значение выше этой строки. Тексту нужны кавычки.
+Python from zero	Python с нуля
+Python has this, but the Code lab does not. Everything in the lessons works without it.	В Python это есть, а в лаборатории кода нет. Всё, что есть в уроках, работает и без этого.
+Python is a language for telling a computer what to do. The word print means: show this on the screen.	Python это язык, на котором компьютеру говорят, что делать. Слово print значит: покажи это на экране.
+Python keeps numbers and texts apart. Between two numbers, + adds.	Python различает числа и тексты. Между двумя числами + складывает.
+Python loop	Цикл Python
+Python reports an error	Python сообщит об ошибке
+Raise the limit a little	Немного подниму порог
+Rank × (inputs + outputs).	Ранг × (входы + выходы).
+Rare words count more	Редкие слова важнее
+ReLU: below zero becomes zero, above zero stays.	ReLU: всё ниже нуля становится нулём, всё выше нуля остаётся.
+Read mails	Читать письма
+Read the Code lab	Прочитать лабораторию кода
+Read the last line first: it says what is wrong. Then look for the line number: it says where.	Сначала прочитайте последнюю строку: она говорит, что не так. Потом найдите номер строки: он говорит, где.
+Read the last line of the error and the line number. Each run shows the next mistake.	Прочитайте последнюю строку ошибки и номер строки. Каждый запуск показывает следующую ошибку.
+Read the red text	Читайте красный текст
+Read the summary again	Перечитать краткое изложение
+Remember it with more thinking	Вспомнить, подумав подольше
+Repair a broken program	Исправьте сломанную программу
+Repair a program	Исправьте программу
+Repair the display	Починить дисплей
+Reset the password	Сбросить пароль
+Reward now + how much the future counts × the best value from there.	Награда сейчас + насколько важно будущее × лучшее значение оттуда.
+Reward − what was expected. Below zero means: do it less.	Награда − то, чего ждали. Ниже нуля значит: делай реже.
+Rewards for thinking	Награды за размышления
+Rhythm in days	Ритм в днях
+Rhythm of {} days: the rest is {} cups a day	Ритм в днях: {}. Остаток: {} стаканчика в день
+Right answers ÷ all answers × 100.	Верные ответы ÷ все ответы × 100.
+Right. 25 is equal to 25, not bigger.	Верно. 25 равно 25, а не больше.
+Right. Nobody knows it today.	Верно. Сегодня его никто не знает.
+Right. The job does not need it, and it cannot be undone.	Верно. Для работы это не нужно, и отменить это нельзя.
+Right. The two words are used in the same way.	Верно. Эти два слова употребляются одинаково.
+Right. Then the first search must bring more, or search better.	Верно. Тогда первый поиск должен приносить больше или искать лучше.
+Right. x only grows, so it always stays above 0.	Верно. x только растёт и поэтому всегда больше 0.
+Room − everything already in it.	Место − всё, что в нём уже есть.
+Round brackets call a function, and this is not one. For a place in a list use square brackets. Perhaps you used the name of a function for a value.	Круглые скобки вызывают функцию, а это не функция. Для места в списке нужны квадратные скобки. Возможно, вы назвали значение именем функции.
+Rounds done	Кругов пройдено
+Rounds: {}. This atom knows of {} of the {} atoms	Кругов: {}. Этот атом знает атомов: {} из {}
+Row of the first times column of the second.	Строка первой на столбец второй.
+Rows of records	Строки с записями
+Rows × the share. 20% is 0.2.	Строки × доля. 20% это 0.2.
+Rows ÷ batch size gives the steps of one round. Then × rounds.	Строки ÷ размер пакета даёт шаги одной эпохи. Потом × эпохи.
+Run both with several seeds	Запустить обе с несколькими сидами
+Run the program	Запустить программу
+Running…	Выполняется…
+Same group: {} apart. Different groups: {}	Одна группа: расстояние {}. Разные группы: {}
+Saturday	Суббота
+Say hello	Поздоровайтесь
+Score a page	Оцените страницу
+Search by meaning is weak with names and numbers. Part X-204 and part X-205 lie almost on the same place.	Поиск по смыслу слаб с названиями и номерами. Деталь X-204 и деталь X-205 лежат почти в одном месте.
+Second hit on place	Второе попадание на месте
+Second look back	Второй взгляд назад
+Second look: {} pages × {} seconds = {} seconds	Второй взгляд: {} страниц × {} с = {} с
+Second number	Второе число
+Seconds × frames in each second.	Секунды × кадры в секунду.
+Seconds × measurements in each second.	Секунды × измерения в секунду.
+Seeds	Сиды
+Send a parcel back	Вернуть посылку
+Send mails	Отправлять письма
+Set a limit	Поставьте предел
+Set a limit on its steps. And let it ask a person before anything that cannot be undone.	Ограничьте число его шагов. И пусть он спрашивает человека перед всем, что нельзя отменить.
+Set both values. Click a card to switch between number and text.	Задайте оба значения. Нажмите на карточку, чтобы переключить число и текст.
+Set the limit, then push the new chance up.	Задайте предел, потом поднимайте новую вероятность.
+Set the two numbers. The whole array follows.	Задайте два числа. Весь массив изменится вслед за ними.
+Seven days hold each weekday once	В семи днях каждый день недели встречается один раз
+Seven is enough to be sure	Семи дней достаточно для уверенности
+Share right	Доля верных
+Shots	Удары
+Side ÷ patch, times itself.	Сторона ÷ патч, умноженное на само себя.
+Side − filter + 1: the filter must fit inside.	Сторона − фильтр + 1: фильтр должен помещаться внутри.
+Size does not bring it back.	Размер её не вернёт.
+Sketch	Набросок
+Slices read	Прочитано ломтиков
+Slips found	Найдено промахов
+Slope × size, then add the start.	Наклон × размер, потом прибавьте начало.
+Small models from nothing	Маленькие модели с нуля
+Small slips add up. If each step is right 95 times in 100, twenty steps all go right only 36 times in 100.	Мелкие промахи накапливаются. Если каждый шаг верен 95 раз из 100, все двадцать шагов удаются только 36 раз из 100.
+So a second network guesses how many points will come. It is called the critic. What counts is points minus guess.	Поэтому вторая сеть угадывает, сколько очков будет. Её называют критиком. Важна разница: очки минус догадка.
+So all frames are painted together. Each spot also looks at the same spot in the frames before and after.	Поэтому все кадры рисуют вместе. Каждое место смотрит ещё и на то же место в кадрах до и после.
+So change one thing, measure, and put it back. Now each idea has its own number. One of them even did harm.	Поэтому измените что-то одно, измерьте и верните назад. Теперь у каждой идеи своё число. Одна из них даже навредила.
+So check after each step. A slip found at once costs one step. A slip found at the end can cost the whole job.	Поэтому проверяйте после каждого шага. Промах, найденный сразу, стоит одного шага. Найденный в конце может стоить всей работы.
+So compare the new chance with the old one. Once it has grown by a fifth, pushing further brings nothing more.	Поэтому сравнивайте новую вероятность со старой. Когда она выросла на пятую часть, толкать дальше уже бесполезно.
+So give a sketch too, or a map of near and far. A helper network reads it and guides every step.	Поэтому дайте ещё и набросок или карту близкого и далёкого. Вспомогательная сеть читает её и направляет каждый шаг.
+So it reads only the pages that were brought, and puts the best on top. Only those few go to the language model.	Поэтому она читает только принесённые страницы и ставит лучшие наверх. Лишь эти немногие идут к языковой модели.
+So learn what is normal. Then measure how far each new value is from what was expected.	Поэтому изучите, что считается нормой. Потом измеряйте, насколько каждое новое значение далеко от ожидаемого.
+So make a cut in time. Learn from all days before it, test on the days after it. Then move the cut and do it again.	Поэтому разрежьте время. Учитесь на всех днях до разреза, проверяйте на днях после него. Потом сдвиньте разрез и повторите.
+So measure both by themselves. A bad search and a careless answer need different cures.	Поэтому измеряйте то и другое отдельно. Плохой поиск и небрежный ответ лечат по-разному.
+So reward what you really want: a clean floor at the end. And always watch what the model does for its points.	Поэтому награждайте за то, что вам нужно на самом деле: чистый пол в конце. И всегда смотрите, как модель зарабатывает очки.
+So run both and join the two lists. A page that stands high in both comes out on top.	Поэтому запустите оба и объедините два списка. Страница, которая высоко в обоих, окажется наверху.
+So take walks. From each dot, follow the lines by chance and note which dots you meet.	Поэтому отправляйтесь на прогулки. От каждой точки идите по линиям наугад и записывайте, какие точки встретились.
+So that a thing stays the same thing	Чтобы предмет оставался тем же предметом
+So the noise is taken away somewhere smaller: in the short code of an autoencoder.	Поэтому шум убирают в месте поменьше: в коротком коде автокодировщика.
+So the pieces overlap a little. What is cut in one piece is whole in the next one.	Поэтому куски немного перекрываются. Что разрезано в одном куске, цело в следующем.
+So use two small networks: one for people, one for things. Both give a place on the same map. The places of the things are stored.	Поэтому возьмите две маленькие сети: одну для людей, другую для вещей. Обе дают место на одной и той же карте. Места вещей сохраняют заранее.
+So write yesterday and last week next to today. Each day becomes one row: the past is the question, today is the answer.	Поэтому запишите рядом с сегодняшним днём вчерашний и такой же неделю назад. Каждый день становится строкой: прошлое задаёт вопрос, сегодня даёт ответ.
+So x = x + 1 makes x one bigger. The new value takes the place of the old one.	Поэтому x = x + 1 увеличивает x на один. Новое значение занимает место старого.
+Solution	Решение
+Something in them is different	Что-то в них отличается
+Something inside the loop must change. Here x doubles in every round, until it is no longer below 20.	Внутри цикла что-то должно меняться. Здесь x удваивается в каждом круге, пока не перестанет быть меньше 20.
+Something is not right	Что-то не так
+Sound in slices	Звук ломтиками
+Speech and sound	Речь и звук
+Speech changes all the time. So the sound is cut into short slices, often 25 thousandths of a second long, that overlap.	Речь всё время меняется. Поэтому звук режут на короткие ломтики, часто по 25 тысячных секунды, и они перекрываются.
+Speed is the number of frames in a second.	Скорость задаёт число кадров в секунду.
+Spell the name as it was given	Напишите имя так, как его задали
+Split into training and test	Разделите на обучение и тест
+Square both, add, take the root.	Возведите оба в квадрат, сложите, извлеките корень.
+Square brackets need a list, a text or a dict in front of them.	Перед квадратными скобками должен стоять список, текст или словарь.
+Square each miss, then take the mean.	Возведите каждый промах в квадрат, потом возьмите среднее.
+Start again	Начать заново
+Start with 0. zip(a, b) gives the pairs.	Начните с 0. zip(a, b) даёт пары.
+Start with an empty list. len(w) counts the letters, append adds a word.	Начните с пустого списка. len(w) считает буквы, append добавляет слово.
+Start with the first value. Whenever a value is bigger, store it and its position.	Начните с первого значения. Каждый раз, когда значение больше, сохраняйте его и его позицию.
+Start with what you do have: what most people like, what the person tells you, and what each film is about.	Начните с того, что есть: что нравится большинству, что человек сам о себе говорит и о чём каждый фильм.
+Step by step	Шаг за шагом
+Step to the next	Шаг до следующего
+Steps in a walk	Шагов в прогулке
+Steps × looks for each step × time for one look.	Шаги × взгляды на каждом шаге × время одного взгляда.
+Stop in time	Вовремя остановиться
+Stop when x reaches	Стоп, когда x достигнет
+Store in mean a dict with the average temperature of every city.	Сохраните в mean словарь со средней температурой каждого города.
+Store it under the name	Сохранить под именем
+Store the sum 1 + 2 + 3 and so on up to 100 in total. Let a loop do it.	Сохраните в total сумму 1 + 2 + 3 и так далее до 100. Пусть это сделает цикл.
+Storing them is easy. Finding the right words in them is not.	Хранить их легко. Трудно найти в них нужные слова.
+Strange sounds	Странные звуки
+Strangers are taken for the owner	Чужих примут за владельца
+Sunday	Воскресенье
+Swap two values	Поменяйте два значения местами
+Switch number and text	Переключить число и текст
+Switch on one idea at a time. Then find the best mix.	Включайте по одной идее. Потом найдите лучшее сочетание.
+Switch the notes on and off. How much is left to guess?	Включайте и выключайте заметки. Сколько остаётся угадывать?
+Take a text apart	Разобрать текст на части
+Take the mean of seven days, and move on day by day. The rhythm of the week disappears. What stays is the trend.	Возьмите среднее за семь дней и сдвигайтесь день за днём. Ритм недели исчезает. Остаётся тренд.
+Take the trend away and average all Mondays, all Tuesdays and so on. That is the season. What is left over is the rest.	Уберите тренд и усредните все понедельники, все вторники и так далее. Это сезон. Всё, что осталось, называют остатком.
+Take tokens from the likeliest down until their chances reach the limit.	Берите токены от самого вероятного вниз, пока их вероятности не дойдут до предела.
+Talking	Переговоры
+Talking takes time. With twice as many machines the work halves, but the talking does not. So the gain gets smaller and smaller.	Переговоры требуют времени. Если машин вдвое больше, работы на каждую вдвое меньше, а переговоров столько же. Поэтому выигрыш становится всё меньше.
+Taste as two short lists	Вкус как два коротких списка
+Teach a line by itself	Пусть прямая научится сама
+Test each change on its own	Проверю каждое изменение отдельно
+Test it as time runs	Проверяйте так, как идёт время
+Text stands in quotes and is shown as it is. Numbers stand without quotes, and the computer can calculate with them.	Текст стоит в кавычках и показывается как есть. Числа стоят без кавычек, и компьютер может с ними считать.
+That follows the words harder, and words are vague about places.	Тогда картинка строже следует словам, а слова говорят о местах расплывчато.
+That happens when the limit is too tight.	Так бывает, когда порог слишком узкий.
+That is a lot of work. Five seconds with 24 frames each are 120 pictures.	Это большая работа. Пять секунд по 24 кадра дают 120 картинок.
+That is a position. A list is made for it.	Это позиция. Для неё создан список.
+That is a problem for a search by exact words.	Это трудность для поиска по точным словам.
+That is part of its job, and easy to undo.	Это часть его работы, и это легко отменить.
+That is picking luck, not a better model.	Так выбирают везение, а не модель получше.
+That is the share of words that were right.	Это доля верных слов.
+That is what append does with a list.	Так со списком поступает append.
+That it should think longer	Что думать надо дольше
+That needs numbers: 5 + 5, without quotes.	Для этого нужны числа: 5 + 5, без кавычек.
+That only makes the score look good.	Так только оценка выглядит красивее.
+That was the last one. Every exercise is solved.	Это было последнее. Все упражнения решены.
+That would be a batch of 64.	Это был бы пакет из 64.
+That would be replace(" ", "").	Это сделал бы replace(" ", "").
+That would be the slow way.	Это был бы медленный путь.
+The Code lab has the modules math, random and statistics. For numpy and others, take your program to a Python on your computer.	В лаборатории кода есть модули math, random и statistics. Для numpy и других перенесите программу в Python на своём компьютере.
+The alarm rings all day, and mostly for nothing. What do you do?	Тревога звенит весь день и почти всегда зря. Что вы сделаете?
+The answer drowns in other text	Ответ тонет в другом тексте
+The answer is {}.	Ответ: {}.
+The batch has become too easy	Пакет стал слишком лёгким
+The batch you want ÷ the examples that fit.	Нужный пакет ÷ примеры, которые помещаются.
+The big network looks at everything	Большая сеть смотрит на всё
+The blank keeps the two groups of o apart.	Пустой знак разделяет две группы букв o.
+The calendar is known in advance.	Календарь известен заранее.
+The careful model needs {} thousandths of a second for a page. How many seconds does it need for {} pages?	Внимательной модели нужно {} тысячных секунды на страницу. Сколько секунд ей нужно на столько страниц: {}?
+The centre is the middle: add the numbers and divide by how many there are.	Центр это середина: сложите числа и разделите на их количество.
+The colon after the question was missing	Не хватало двоеточия после вопроса
+The computer reads the lines from top to bottom, one at a time. Each print starts a new line on the screen.	Компьютер читает строки сверху вниз, по одной. Каждый print начинает на экране новую строку.
+The critic expected 8 and the move brought 5. What happens?	Критик ждал 8, а ход принёс 5. Что произойдёт?
+The data is the same	Данные одинаковы
+The days after the ones it learned from	Дни после тех, на которых она училась
+The days that are easiest to guess	Дни, которые угадать легче всего
+The detail is not in there.	Этой подробности там нет.
+The dict has no such key. Ask with "in" first, or use get().	В словаре нет такого ключа. Сначала проверьте его через «in» или возьмите get().
+The difference is what counts.	Важна разница.
+The direction hardly changes on the way	Направление по дороге почти не меняется
+The drawing does not matter.	Рисунок не важен.
+The error is about a name, not about a number.	Ошибка говорит об имени, а не о числе.
+The examples are the same.	Примеры те же самые.
+The file is still called data.csv, but someone has corrected a price. Same name, other data.	Файл по-прежнему называется data.csv, но кто-то исправил в нём цену. Имя то же, данные другие.
+The file must be large	Файл должен быть большим
+The film has as many frames as before.	Кадров в фильме столько же, сколько и было.
+The first search is fast but rough. It compares places on the map and brings back many pages at once.	Первый поиск быстрый, но грубый. Он сравнивает места на карте и приносит сразу много страниц.
+The function calls itself without an end. It needs a case where it simply returns.	Функция вызывает себя без конца. Ей нужен случай, в котором она просто возвращает результат.
+The function needs more values than it was given in the brackets.	Функции нужно больше значений, чем ей передали в скобках.
+The function was given more values than it takes.	Функции передали больше значений, чем она принимает.
+The guesses are sales without the last day, the truth is sales without the first day.	Догадки это sales без последнего дня, правда это sales без первого дня.
+The guesses are: b, o, o, blank, o, k. Which word is it?	Модель угадала: b, o, o, пустой знак, o, k. Какое это слово?
+The hidden film was in the first five for {} of {} people. Which share is that, from 0 to 1?	Спрятанный фильм был в первой пятёрке у {} из {} человек. Какая это доля, от 0 до 1?
+The inner brackets first. What comes back goes into the function again.	Сначала внутренние скобки. То, что вернулось, снова идёт в функцию.
+The inner sizes must be equal; the outer ones remain.	Внутренние размеры должны быть равны, внешние остаются.
+The inputs are no longer like the ones it learned from: that is drift.	Входы больше не похожи на те, на которых она училась: это дрейф.
+The job can be done, and a trick opens no door	Работу выполнить можно, и уловка не откроет ни одной двери
+The job can be done, but {} of 3 doors are open to a trick	Работу выполнить можно, но для уловки открыто дверей: {} из 3
+The job is to sum up your mails. Which keys does the agent really need?	Задание: кратко пересказать ваши письма. Какие ключи действительно нужны агенту?
+The key {} is not there. Python stops.	Ключа {} здесь нет. Python останавливается.
+The kind of value does not matter. It was never handed back.	Вид значения не важен. Его никто не вернул.
+The largest value	Самое большое значение
+The last line says: NameError: name 'prise' is not defined. What do you check first?	Последняя строка говорит: NameError: name 'prise' is not defined. Что вы проверите первым?
+The learned roads are not perfectly straight, but nearly. So a few steps can be enough.	Выученные дороги не идеально прямые, но почти. Поэтому хватает нескольких шагов.
+The line above ends with a colon, so the next line must begin four spaces further in.	Строка выше заканчивается двоеточием, поэтому следующая должна начинаться на четыре пробела правее.
+The list has no such place. The first is 0 and the last is its length minus 1.	В списке нет такого места. Первое место имеет номер 0, последнее равно длине минус 1.
+The list is [5, 8, 2]. Which value is at position 1?	Дан список [5, 8, 2]. Какое значение на позиции 1?
+The loop adds each number to the total, one after the other.	Цикл прибавляет к total каждое число, одно за другим.
+The loop ends after {} rounds. x is {}	Цикл заканчивается, кругов: {}. x равен {}
+The machine hums at night	Машина гудит по ночам
+The map already knows both words.	Карта уже знает оба слова.
+The mean adds everything up, so one wild number pulls it. Add and divide.	Среднее складывает всё, поэтому его сдвигает одно необычное число. Сложите и разделите.
+The melody and the timing	Мелодии и ритма
+The missing word counts too.	Пропущенное слово тоже считается.
+The model does not even know the length.	Модель даже не знает его длину.
+The model guessed {}, where - is the blank. Which word is it?	Модель угадала {}, где - это пустой знак. Какое это слово?
+The model has forgotten something	Модель что-то забыла
+The model is finished then	Модель тогда готова
+The model writes a name and some values. Your program finds the function and runs it.	Модель пишет имя и несколько значений. Ваша программа находит функцию и запускает её.
+The molecule stays as it is.	Молекула остаётся такой же.
+The move becomes less likely	Ход станет менее вероятным
+The name after for is a variable. In every round it holds the next value of the list.	Имя после for это переменная. В каждом круге она хранит следующее значение списка.
+The name of the weekday	Название дня недели
+The names are never read.	Имена никто не читает.
+The network is not needed any more	Сеть больше не нужна
+The new picture has nothing left of yours. What do you change?	В новой картинке ничего не осталось от вашей. Что вы измените?
+The number 3	Число 3
+The number is written on the page, so it can be found.	Номер написан на странице, значит, его можно найти.
+The number of colours in it	Из-за числа цветов на ней
+The number of documents	Над числом документов
+The number of looks the network takes	Из-за числа взглядов сети
+The number of names on the left does not fit the number of values on the right.	Количество имён слева не совпадает с количеством значений справа.
+The number of texts does not push kappa to 0.	Число текстов не сдвигает каппу к 0.
+The number of words you write	Из-за числа слов в запросе
+The numbers or lists grew too large for the Code lab. Most often a loop runs too long.	Числа или списки стали слишком большими для лаборатории кода. Чаще всего цикл работает слишком долго.
+The one with the hit on place 1	Тот, где попадание на месте 1
+The one with the hit on place 5	Тот, где попадание на месте 5
+The operation is for the whole array, not for one place.	Действие относится ко всему массиву, а не к одному месту.
+The opposite: a long slice tells tones apart better.	Наоборот: длинный ломтик лучше различает тона.
+The other 6 rows are not in the sum, so they do not count.	Остальных 6 строк в сумме нет, поэтому они не считаются.
+The other way cuts every table into strips. All cards work on each layer together. They wait less, but need very fast cables.	Другой способ режет каждую таблицу на полосы. Все карты вместе работают над каждым слоем. Они меньше ждут, но им нужны очень быстрые кабели.
+The page with the answer ({}) is in place {}	Страница с ответом ({}) на месте {}
+The page with the highest score is read first.	Страницу с самой высокой оценкой читают первой.
+The person who asks	Человек, который спрашивает
+The places stay. Only the limit moves.	Места остаются прежними. Сдвигается только порог.
+The program around the model	Программа вокруг модели
+The program did not run anything. The error goes back to the model	Программа ничего не запустила. Ошибка возвращается к модели
+The program ran on, but only its first steps are shown here.	Программа работала и дальше, но здесь показаны только её первые шаги.
+The program stops with an error. Repair that first.	Программа останавливается с ошибкой. Сначала исправьте её.
+The question is fine. Its answer is simply False.	С вопросом всё в порядке. Просто ответ на него False.
+The question of the loop has two parts: x < goal and steps < 10.	Вопрос цикла состоит из двух частей: x < goal и steps < 10.
+The quotes make it text. Python does not calculate inside a text.	Из-за кавычек это текст. Внутри текста Python не считает.
+The recipe is filled in, with sales as the column to predict. Press Start Training. A loss of 1 is no better than always saying the average, 0 is perfect.	Рецепт уже заполнен, предсказывать нужно столбец sales. Нажмите «Начать обучение». Потери 1 не лучше, чем всегда называть среднее, 0 это идеал.
+The result is what comes out. The seed goes in.	Результат это то, что выходит. А сид подают на вход.
+The result is written into the text. The model reads it and answers in a sentence.	Результат вписывают в текст. Модель читает его и отвечает предложением.
+The right page is found for 95 of 100 questions, but only 60 answers are right. What do you work on?	Нужная страница находится для 95 вопросов из 100, но верных ответов только 60. Над чем вы будете работать?
+The right page is found for {}% of the questions. {}% of those answers follow the page. How many % are right in the end?	Нужная страница находится для {}% вопросов. {}% этих ответов следуют странице. Сколько % верны в итоге?
+The right page was not among the fifty that were brought. Can the second look save it?	Нужной страницы не было среди пятидесяти принесённых. Спасёт ли её второй взгляд?
+The rule behind the data is y = 2x + 1, but the program does not know it. Finish the loop: move w and b a small step against their slopes. After 500 rounds w must be close to 2 and b close to 1.	За данными стоит правило y = 2x + 1, но программа его не знает. Допишите цикл: сдвигайте w и b маленьким шагом против их наклонов. После 500 кругов w должно быть близко к 2, а b близко к 1.
+The rule same as a week ago reaches about 0.45 here. If you are not below 0.2, change one thing and train again: more epochs, or another learning rate.	Правило «как неделю назад» даёт здесь около 0.45. Если у вас не ниже 0.2, измените что-то одно и обучите снова: больше эпох или другую скорость обучения.
+The rules of football	Правилам футбола
+The sales of last week	Продажи прошлой недели
+The same answers as before	Такие же ответы, как раньше
+The same code: it is the same data	Код тот же: данные те же
+The screen is for people. The program itself got nothing back.	Экран для людей. Сама программа ничего не получила.
+The search	Над поиском
+The search by meaning	Поиск по смыслу
+The search for exact words	Поиск по точным словам
+The second line stored a new value in x.	Вторая строка сохранила в x новое значение.
+The sketch holds the places, the words fill them in. The same lines become a summer day or a winter night.	Набросок держит места, слова их заполняют. Из одних и тех же линий выходит летний день или зимняя ночь.
+The slices are made much longer. What gets worse?	Ломтики стали намного длиннее. Что ухудшится?
+The slope of x² is 2 × x.	Наклон x² равен 2 × x.
+The smaller error wins. A model must beat the simple guess.	Побеждает меньшая ошибка. Модель должна быть лучше простой догадки.
+The sound gets louder	Звук станет громче
+The spaces at the start of the lines do not fit together. Lines of one block begin at the same place.	Пробелы в начале строк не согласованы. Строки одного блока начинаются в одном месте.
+The spelling of the name	Как написано имя
+The start would still be almost pure noise.	Начало всё равно было бы почти чистым шумом.
+The straight road	Прямая дорога
+The test was useless	Тест был бесполезен
+The text without spaces	Текст без пробелов
+The tones can no longer be told apart	Тона больше нельзя различить
+The tool ran and gave back: {}	Инструмент сработал и вернул: {}
+The top counts most, because people look there first. So a hit on place 1 is worth 1, and on place 3 only half.	Верх важнее всего, потому что люди смотрят туда сначала. Поэтому попадание на месте 1 стоит 1, а на месте 3 только половину.
+The tries that were right are made more likely, the wrong ones less. After many rounds more tries come out right.	Верные попытки делают вероятнее, неверные менее вероятными. После многих кругов верных попыток становится больше.
+The true mean is about {}, give or take {}	Истинное среднее около {}, плюс-минус {}
+The two kinds of value do not fit together here. type(x) shows which kind a value is.	Эти два вида значений здесь не сочетаются. type(x) покажет, какого вида значение.
+The two o side by side are joined into one.	Две o, стоящие рядом, соединяются в одну.
+The voices move closer together	Голоса сдвинутся ближе друг к другу
+The width is shared equally between the heads.	Ширина делится поровну между головами.
+The word "left" written three times	Слово «слева», написанное три раза
+The word the is on every page and says nothing. A word that stands on one page only says a lot.	Слово «и» есть на каждой странице и ничего не говорит. Слово, которое есть только на одной странице, говорит о многом.
+Then every real fault is missed.	Тогда пропускается каждая настоящая неисправность.
+Then it decides how long each sound lasts and how high the voice goes. This is the melody of speech.	Потом она решает, сколько длится каждый звук и как высоко поднимается голос. Это мелодия речи.
+Then it finds a trick. It tips out its bin and picks up the same dirt again. Many points, but the room never stays clean.	Потом он находит уловку: высыпает мусор из контейнера и собирает его снова. Очков много, но комната никогда не остаётся чистой.
+Then it would ring even more.	Тогда она звенела бы ещё чаще.
+Then kappa would be high.	Тогда каппа была бы высокой.
+Then nobody would ever find it.	Тогда его никто никогда не найдёт.
+Then play again and take the next small step. This method is called PPO, and it has trained many chat models.	Потом сыграйте снова и сделайте следующий маленький шаг. Этот метод называется PPO, им обучили много чат-моделей.
+Then storing them would be useless.	Тогда хранить их было бы бесполезно.
+Then take 16 four times, one after the other. Keep adding up the gradients, and do not move the weights yet.	Тогда возьмите по 16 четыре раза подряд. Складывайте градиенты, а веса пока не трогайте.
+Then test it. A loop goes through animals whose answer you know, and counts the right guesses.	Потом проверьте её. Цикл идёт по животным, для которых ответ известен, и считает верные догадки.
+Then the cable is needed in every layer.	Тогда кабель нужен в каждом слое.
+Then the checksums would be equal.	Тогда контрольные суммы были бы равны.
+Then the model knows days that come later.	Тогда модель знает дни, которые наступят позже.
+Then the pieces cannot overlap	Тогда куски не могут перекрываться
+Then they talk. They take the mean of their gradients, and all make the same step. So the four copies stay equal.	Потом они переговариваются. Они берут среднее своих градиентов, и все делают одинаковый шаг. Поэтому четыре копии остаются равными.
+Then you know even less.	Тогда вы знаете ещё меньше.
+There are two ways to spend 16 bits. One keeps more digits. The other, called bf16, keeps the range, so huge and tiny numbers still fit.	Потратить 16 бит можно двумя способами. Один сохраняет больше цифр. Другой, он называется bf16, сохраняет диапазон, поэтому огромные и крошечные числа всё ещё помещаются.
+There is a closing bracket without its opening one, or of another kind.	Есть закрывающая скобка без открывающей или скобка другого вида.
+There is no position {}. Python stops.	Позиции {} нет. Python останавливается.
+There is no worse try to compare with.	Нет попытки похуже, с которой можно сравнить.
+There were too few texts	Текстов было слишком мало
+These are the rows that were thrown away.	Это строки, которые выбросили.
+These two know each other already	Эти двое уже знакомы
+They agree	Они согласны
+They agree on 16 of 20. That sounds good. But both say yes most of the time, so they would often agree by pure chance.	Они согласны в 16 из 20. Звучит хорошо. Но оба чаще всего говорят «да» и поэтому часто совпадали бы просто случайно.
+They are equally good	Они одинаково хороши
+They are known, so they are fine.	Они известны, значит, их можно брать.
+They are small, but that is not the reason.	Они маленькие, но причина не в этом.
+They are smaller than a picture	Они меньше картинки
+They can, and very fast.	Умеют, и очень быстро.
+They change with every visitor	Они меняются с каждым посетителем
+They copied from each other	Они списали друг у друга
+They cost the same.	Они стоят столько же.
+They do not depend on who is asking	Они не зависят от того, кто спрашивает
+They have similar names	У них похожие имена
+They often meet on the same walks	Они часто встречаются на одних прогулках
+They were drawn side by side	Их нарисовали рядом
+Things	Вещи
+This idea alone: {}	Только эта идея: {}
+This is a recorded run of a coding agent. Press Replay. Find the loop you wrote: the model asks, a tool answers, the model goes on.	Это записанный запуск агента, который пишет код. Нажмите «Повторить». Найдите цикл, который вы написали: модель просит, инструмент отвечает, модель идёт дальше.
+This is how a program counts words. A word it has seen goes up by one. A new word starts at 1.	Так программа считает слова. У знакомого слова число растёт на один. Новое слово начинает с 1.
+This is how every language model begins: which words are there, and how often?	С этого начинается любая языковая модель: какие слова есть и как часто они встречаются?
+This kind of value cannot be changed. Build a new one instead.	Значение такого вида нельзя изменить. Создайте вместо него новое.
+This kind of value has no such command. Check the spelling, and which kind of value it is.	У значения такого вида нет этой команды. Проверьте написание и вид значения.
+This line begins further in than the one above, for no reason. Take the spaces at its start away.	Эта строка без причины начинается правее предыдущей. Уберите пробелы в её начале.
+This model needs 140 GB, and one card has 24 GB. No single card can hold it, so it must be cut.	Этой модели нужно 140 ГБ, а у одной карты 24 ГБ. Ни одна карта её не вместит, поэтому модель надо разрезать.
+This program has three mistakes. Run it, read the error, repair one, and run it again.	В этой программе три ошибки. Запустите её, прочитайте ошибку, исправьте одну и запустите снова.
+This text is not a number, so it cannot become one.	Этот текст не число, поэтому превратить его в число нельзя.
+Three loops: over the rows of a, the columns of b, and the numbers in between.	Три цикла: по строкам a, по столбцам b и по числам внутри.
+Thursday	Четверг
+Tiny steps would be rounded away	Крошечные шаги пропали бы при округлении
+To delete photos for good	Удалять фото навсегда
+To filter, go through the rows with for, and keep those where the answer to if is yes.	Чтобы отфильтровать, пройдите по строкам с помощью for и оставьте те, где ответ на if «да».
+To get one list, for any size and any order	Чтобы получить один список при любом размере и порядке
+To hide which atoms are in it	Чтобы скрыть, какие в ней атомы
+To it, all long numbers look much the same.	Для него все длинные номера почти одинаковы.
+To make a new album	Создавать новый альбом
+To make the molecule heavier	Чтобы молекула стала тяжелее
+To play faster	Чтобы фильм шёл быстрее
+To search a long document, you first cut it into pieces. Then each piece can be found by itself.	Чтобы искать в длинном документе, его сначала режут на куски. Тогда каждый кусок можно найти отдельно.
+To see the photos	Видеть фото
+Together: {}. Which idea was it?	Вместе: {}. Какая идея помогла?
+Tomorrow is like today: that costs nothing. A model is worth its work only if it misses by less. Write the program that measures it.	Завтра будет как сегодня: это ничего не стоит. Модель оправдывает свой труд, только если ошибается меньше. Напишите программу, которая это измерит.
+Tomorrow's number of guests	Число завтрашних гостей
+Too big for one	Слишком велика для одной
+Train on the table	Обучите на таблице
+Train the same model twice on the same data, and the scores differ. Chance picks the first weights and the order of the examples.	Обучите одну и ту же модель дважды на одних данных, и оценки будут разными. Случай выбирает первые веса и порядок примеров.
+Training loss falls, validation loss rises: stop earlier, add data or keep it simpler.	Потери на обучении падают, на проверке растут: остановитесь раньше, добавьте данные или упростите модель.
+Trend, season, rest	Тренд, сезон, остаток
+Tries	Попытки
+Tries × the share for exploring.	Попытки × доля на исследование.
+Truth − guess so far. The next tree learns this.	Правда − догадка к этому моменту. Этому учится следующее дерево.
+Try every number from 2 to n − 1. As soon as one goes in, return False.	Проверьте каждое число от 2 до n − 1. Как только n на одно из них разделится, верните False.
+Try other limits and count again. When the computer looks for the best limit itself, that is machine learning.	Попробуйте другие пороги и посчитайте снова. Когда лучший порог ищет сам компьютер, это машинное обучение.
+Tuesday	Вторник
+Two atoms are {} bonds apart. After how many rounds has one heard of the other?	Расстояние между двумя атомами в связях: {}. Через сколько кругов один услышит о другом?
+Two empty lists. abs(p − a) <= abs(p − b) decides. Then sum ÷ len for each.	Два пустых списка. Решает abs(p − a) <= abs(p − b). Потом для каждого сумма ÷ len.
+Two equal choices are 1 bit, four are 2, eight are 3.	Два равных варианта это 1 бит, четыре это 2, восемь это 3.
+Two files have the same name, but different checksums. What do you know?	У двух файлов одинаковое имя, но разные контрольные суммы. Что вы знаете?
+Two numbers: they are added. {}	Два числа: они складываются. {}
+Two people agree on 90 of 100 texts, but kappa is close to 0. How can that be?	Два человека согласны в 90 из 100 текстов, но каппа близка к 0. Как это возможно?
+Two people each say yes to {}% of the texts, without reading them. How often do they agree, from 0 to 1?	Каждый из двух людей говорит «да» на {}% текстов, не читая их. Как часто они согласны, от 0 до 1?
+Two people have {} friends in common. The first has {} more, the second {} more. How well do they fit, from 0 to 1?	Общих друзей у двух людей: {}. У первого есть ещё {}, у второго ещё {}. Насколько они подходят друг другу, от 0 до 1?
+Two people, one answer	Два человека, один ответ
+Two print lines. The word needs quotes, the number does not.	Две строки с print. Слову нужны кавычки, числу нет.
+Two texts fit together. Only a text and a number do not.	Два текста сочетаются. Не сочетаются только текст и число.
+Two texts: they are joined. {}	Два текста: они соединяются. {}
+Two values have the positions 0 and 1	У двух значений позиции 0 и 1
+Two values stand side by side with nothing between them. Often a comma or a plus is missing.	Два значения стоят рядом, и между ними ничего нет. Часто не хватает запятой или плюса.
+Two ways of searching	Два способа искать
+Type a sentence and press Go. You see every layer work until the next word is chosen.	Напишите предложение и нажмите «Пуск». Вы увидите работу каждого слоя вплоть до выбора следующего слова.
+Under Logical layers you see the parts in their order: first words become numbers, then layer after layer passes its result on, and at the end the next word is chosen. Click a layer to see where it lies in the file.	В разделе «Логические слои» части стоят по порядку: сначала слова становятся числами, потом слой за слоем передаёт свой результат дальше, а в конце выбирается следующее слово. Нажмите на слой, чтобы увидеть, где он лежит в файле.
+Until it is enough	Пока не хватит
+Use more seeds, and change how much the runs differ.	Возьмите больше сидов и измените, насколько запуски отличаются.
+Use more steps	Взять больше шагов
+Value {}	Значение {}
+Value − expected, then divide by the usual spread.	Значение − ожидаемое, потом разделите на обычный разброс.
+Votes for yes ÷ all votes.	Голоса «да» ÷ все голоса.
+Wait for the first token + tokens ÷ speed.	Ожидание первого токена + токены ÷ скорость.
+Walks from each dot	Прогулок от каждой точки
+Watch a real one	Посмотрите на настоящего
+Waves in a second × seconds.	Волны в секунду × секунды.
+Wednesday	Среда
+Weight of the crowd	Вес толпы
+What brings two dots close together on the map?	Что сближает две точки на карте?
+What does "red green blue".split() give?	Что даст "red green blue".split()?
+What does print("2 + 3") show?	Что покажет print("2 + 3")?
+What does print("5" + "5") show?	Что покажет print("5" + "5")?
+What does the cake cost?	Сколько стоит торт?
+What does this player learn?	Чему учится этот игрок?
+What does this show: {}	Что это покажет: {}
+What input() reads: one answer per line	Что читает input(): по одному ответу в строке
+What is not in its text, it cannot see.	Чего нет в его тексте, того он не видит.
+What is the last number that range(10) gives?	Какое последнее число даёт range(10)?
+What is the third value?	Каким будет третье значение?
+What is wrong?	Что не так?
+What makes a picture slow to paint?	Из-за чего картинка рисуется медленно?
+What the agent remembers	Что помнит агент
+What the model wrote	Что написала модель
+What the names hold at the end	Что хранят имена в конце
+When Python cannot go on, it stops and shows an error. This happens to everyone, every day, and nothing is broken.	Когда Python не может продолжать, он останавливается и показывает ошибку. Это случается у всех и каждый день, ничего не сломалось.
+When an answer from your documents is wrong, there are two possible faults. Perhaps the right page was never found.	Когда ответ по вашим документам неверен, причин может быть две. Возможно, нужную страницу так и не нашли.
+When does the full-size picture appear?	Когда появляется картинка в полном размере?
+When it hears no new letter, it writes a blank. Two equal letters need a blank between them, or they become one.	Когда новой буквы не слышно, она пишет пустой знак. Двум одинаковым буквам нужен пустой знак между ними, иначе они станут одной.
+When x is 10	Когда x станет 10
+When you come in, only your own place is new. The nearest things are picked, and the big network sorts just those few.	Когда вы заходите, новым будет только ваше место. Выбирают ближайшие вещи, и большая сеть сортирует лишь эти немногие.
+Where do a film's two numbers come from?	Откуда берутся два числа фильма?
+Where does the seed belong?	Куда относится сид?
+Whether Python is installed	Установлен ли Python
+Which data was it?	Какие это были данные?
+Which day is it {} days after Monday?	Какой день наступит через {} дн. после понедельника?
+Which error does this give: {}	Какую ошибку это даст: {}
+Which number is the biggest?	Какое число самое большое?
+Which page answers?	Какая страница отвечает?
+Which question is a dictionary made for?	Для какого вопроса создан словарь?
+Which screws does X-204 need?	Какие винты нужны для X-204?
+Which two people will meet next? To test a method, hide some lines that you know. A good method finds them again.	Какие два человека познакомятся следующими? Чтобы проверить метод, спрячьте несколько известных линий. Хороший метод найдёт их снова.
+Who runs the tool?	Кто запускает инструмент?
+Who will meet next?	Кто познакомится следующим?
+Whose voice?	Чей это голос?
+Why add up the atoms at the end?	Зачем в конце складывать атомы?
+Why are the weights also kept in 32 bits?	Зачем веса хранят ещё и в 32 битах?
+Why can the places of the things be stored?	Почему места вещей можно сохранить заранее?
+Why do the frames look at each other?	Зачем кадры смотрят друг на друга?
+Why does a straight road need few steps?	Почему прямой дороге нужно мало шагов?
+Why not simply make every piece very big?	Почему бы не сделать каждый кусок очень большим?
+Why stop at a small change?	Зачем останавливаться на небольшом изменении?
+Why take the mean of exactly seven days?	Почему берут среднее именно за семь дней?
+Width × height × 3, because each colour pixel holds red, green and blue.	Ширина × высота × 3, потому что каждый цветной пиксель хранит красный, зелёный и синий.
+With a few big steps you leave the bend and miss the goal. Many small steps stay close, but every look takes time.	При нескольких больших шагах вы срезаете поворот и проходите мимо цели. Много маленьких шагов держатся пути, но каждый взгляд занимает время.
+With a finished model, go the other way: take one part out and measure again. If the score does not fall, you do not need that part.	С готовой моделью идите обратным путём: уберите одну часть и измерьте снова. Если оценка не упала, эта часть не нужна.
+With a list you write a loop. With an array you write a * 3 once, and every number is multiplied.	Для списка вы пишете цикл. Для массива один раз пишете a * 3, и умножается каждое число.
+With all four, anybody can repeat it. If one is missing, you have to guess again.	Если есть все четыре, повторить сможет любой. Если одной нет, придётся снова гадать.
+With such a place, a machine can also speak in that voice. So never copy a voice without asking its owner.	Имея такое место, машина может и говорить этим голосом. Поэтому никогда не копируйте голос, не спросив его владельца.
+Without a critic it would.	Без критика так и было бы.
+Without it, it cannot sort them.	Без этого он не сможет их разложить.
+Without quotes: {}. With quotes: {}	Без кавычек: {}. В кавычках: {}
+Without reading the mails it cannot do its job	Не читая писем, он не сможет выполнить работу
+Words in a piece	Слов в куске
+Words say well what is in a picture. They say badly where. The same words give a new layout each time.	Слова хорошо говорят, что есть на картинке, но плохо говорят, где. Одни и те же слова каждый раз дают новую композицию.
+Work like a professional	Работать как профессионал
+Work out how many rows stay for training with int(). Then cut with rows[:k] and rows[k:].	Вычислите с помощью int(), сколько строк остаётся для обучения. Потом разрежьте через rows[:k] и rows[k:].
+Work out the right side	Вычислить правую сторону
+Work out the right side, then store it in x. Go line by line.	Вычислите правую сторону, потом сохраните её в x. Идите строка за строкой.
+Work shared by many	Работа на многих
+Work ÷ machines, plus the time for talking.	Работа ÷ машины, плюс время на переговоры.
+Write Python and run it here, with nothing to install	Пишите на Python и запускайте прямо здесь, ничего не устанавливая
+Write Python and run it here, with nothing to install.	Пишите на Python и запускайте прямо здесь, ничего не устанавливая.
+Write a function	Напишите функцию
+Write a function that judges a model	Напишите функцию, которая оценивает модель
+Write a program	Написать программу
+Write accuracy(said, truth). It gives back the share of places where the two lists say the same.	Напишите accuracy(said, truth). Она возвращает долю мест, где в двух списках стоит одно и то же.
+Write attend(q, keys, values). Score every key with the dot product with q, turn the scores into shares with softmax, and give back the sum of values times shares.	Напишите attend(q, keys, values). Оцените каждый ключ скалярным произведением с q, превратите оценки в доли через softmax и верните сумму значений, умноженных на доли.
+Write celsius(f). It gives back (f − 32) × 5 ÷ 9.	Напишите celsius(f). Она возвращает (f − 32) × 5 ÷ 9.
+Write cosine(a, b): the dot product of the two lists, divided by the length of a times the length of b. The length is the root of the sum of the squares.	Напишите cosine(a, b): скалярное произведение двух списков, делённое на длину a, умноженную на длину b. Длина это корень из суммы квадратов.
+Write dot(a, b). It multiplies the numbers at the same place and adds everything up. Every layer of a network does this.	Напишите dot(a, b). Она умножает числа на одинаковых местах и всё складывает. Это делает каждый слой сети.
+Write down every run	Записывайте каждый запуск
+Write guess(x, rows). Each row is a pair of a number and a name. Give back the name whose number is closest to x.	Напишите guess(x, rows). Каждая строка это пара из числа и имени. Верните имя, число которого ближе всего к x.
+Write in word: "above" when x is bigger than 0, "below" when it is smaller, and "zero" otherwise.	Запишите в word: "above", если x больше 0, "below", если меньше, и "zero" в остальных случаях.
+Write is_prime(n). It gives back True when only 1 and n itself go into n. 1 is not a prime number.	Напишите is_prime(n). Она возвращает True, если n делится только на 1 и на само себя. 1 не простое число.
+Write learn(text). It gives back a dict: for every word, the word that follows it most often. If two follow equally often, take the one that came first.	Напишите learn(text). Она возвращает словарь: для каждого слова то слово, которое чаще всего идёт за ним. Если два встречаются одинаково часто, берите то, которое было раньше.
+Write matmul(a, b). The number in row i and column j is row i of a times column j of b, added up.	Напишите matmul(a, b). Число в строке i и столбце j это строка i из a, умноженная на столбец j из b, всё сложенное.
+Write median(v). It puts the numbers in order and gives back the middle one. With an even count it gives the average of the two in the middle.	Напишите median(v). Она расставляет числа по порядку и возвращает среднее по месту. Если чисел чётное количество, она возвращает среднее двух чисел посередине.
+Write merge(pieces). Find the two neighbours that stand side by side most often, and join them everywhere. Give back the new list. If two pairs are equally frequent, take the one that came first.	Напишите merge(pieces). Найдите двух соседей, которые чаще всего стоят рядом, и соедините их везде. Верните новый список. Если две пары одинаково часты, берите ту, которая была раньше.
+Write miss(guesses, truth): the average distance between the two lists. Then store in simple the miss of the rule tomorrow is like today, for the list sales.	Напишите miss(guesses, truth): среднее расстояние между двумя списками. Потом сохраните в simple ошибку правила «завтра будет как сегодня» для списка sales.
+Write neuron(x, w, b): multiply the inputs by the weights, add everything up, add b, and give back 0 if the result is below 0.	Напишите neuron(x, w, b): умножьте входы на веса, всё сложите, прибавьте b и верните 0, если результат ниже 0.
+Write run(plan). Each step of the plan is a pair: the name of a tool and its list of inputs. Where an input is the text last, put in the result of the step before. Give back the final result.	Напишите run(plan). Каждый шаг плана это пара: имя инструмента и список его входов. Если вход это текст last, подставьте результат предыдущего шага. Верните последний результат.
+Write scale(v). It gives back a new list where the smallest value has become 0, the largest 1, and the rest lies in between.	Напишите scale(v). Она возвращает новый список, в котором наименьшее значение стало 0, наибольшее 1, а остальные лежат между ними.
+Write score(question, page). It gives back how many different words of the question are also in the page. Capital letters do not count.	Напишите score(question, page). Она возвращает, сколько разных слов вопроса есть и на странице. Заглавные и строчные буквы не различаются.
+Write scores(said, truth) for lists of 0 and 1. It gives back two numbers: of all the ones it said, how many were right, and of all the true ones, how many it found.	Напишите scores(said, truth) для списков из 0 и 1. Она возвращает два числа: какая часть названных единиц верна и какую часть настоящих единиц она нашла.
+Write search(question, pages). It gives back the position of the page that fits best: add up the weights of the question's words that are on the page. If two are equal, take the first.	Напишите search(question, pages). Она возвращает позицию страницы, которая подходит лучше всего: сложите веса слов вопроса, которые есть на странице. Если две равны, берите первую.
+Write softmax(v). Take math.exp of every score and divide each by their sum. The results add up to 1.	Напишите softmax(v). Возьмите math.exp от каждой оценки и разделите каждый результат на их сумму. В сумме получится 1.
+Write split(rows, share). It gives back two lists: the first rows for training, and the last ones for the test. share is the part for the test, for example 0.25.	Напишите split(rows, share). Она возвращает два списка: первые строки для обучения и последние для теста. share это доля для теста, например 0.25.
+Write step(points, a, b). Every point joins the closer one of the two centres a and b. Give back the two new centres: the average of each group. A tie goes to a.	Напишите step(points, a, b). Каждая точка присоединяется к ближайшему из двух центров a и b. Верните два новых центра: среднее каждой группы. При равенстве точка идёт к a.
+Write the import line at the top of the program.	Напишите строку с import в самом начале программы.
+Write the key in square brackets and you get its value. The word in asks whether a key is there.	Напишите ключ в квадратных скобках и получите его значение. Слово in спрашивает, есть ли такой ключ.
+Write the loop behind every AI agent yourself, then watch a real one at work.	Напишите сами цикл, на котором держится каждый ИИ-агент, потом посмотрите на настоящий за работой.
+Write the name with a value in brackets, and the work is done with this value. return gives the result back.	Напишите имя и значение в скобках, и работа будет сделана с этим значением. return отдаёт результат обратно.
+Write two lines, press Run to see what they print, then press Check.	Напишите две строки, нажмите «Запуск», чтобы увидеть, что они печатают, потом нажмите «Проверить».
+Write weight(word, pages). It gives back math.log(number of pages ÷ number of pages with the word). A word that is on every page gets 0. A word on no page gets 0 too.	Напишите weight(word, pages). Она возвращает math.log(число страниц ÷ число страниц с этим словом). Слово, которое есть на каждой странице, получает 0. Слово, которого нет ни на одной, тоже получает 0.
+Write your first programs	Напишите свои первые программы
+Write your program here	Напишите программу здесь
+Write: Answer only from this text. Paste the page you found, then ask. Ask also something that is not on the page: does it admit that?	Напишите: «Отвечай только по этому тексту». Вставьте найденную страницу и задайте вопрос. Спросите и о том, чего на странице нет: признает ли она это?
+X-204 makes a noise	X-204 шумит
+X-204: the parts	X-204: детали
+X-205: the parts	X-205: детали
+Yes, 25 is enough	Да, 25 достаточно
+Yes, if it gets more time	Да, если дать ему больше времени
+Yes, it beats the simple guess	Да, она лучше простой догадки
+Yes, it is on the screen	Да, он же на экране
+Yes, it judges better	Да, он судит лучше
+Yes, their places are close	Да, их места рядом
+Yes. 3 of 4 is much more than 3 of 30.	Да. 3 из 4 намного больше, чем 3 из 30.
+Yes. 4 × 8 is 32.	Да. 4 × 8 будет 32.
+Yes. 5 + 2 is worked out first, then stored in x.	Да. Сначала вычисляется 5 + 2, потом результат сохраняется в x.
+Yes. A big piece is about many things, so it fits no question well.	Да. Большой кусок говорит о многом сразу, поэтому не подходит хорошо ни к одному вопросу.
+Yes. A faster cable helps more than another machine.	Да. Быстрый кабель поможет больше, чем ещё одна машина.
+Yes. A sum does not care who comes first.	Да. Сумме всё равно, кто идёт первым.
+Yes. A thousand tiny steps could add up to nothing.	Да. Тысяча крошечных шагов могла бы в сумме дать ничего.
+Yes. All that happens in one slice melts into one column.	Да. Всё, что происходит в одном ломтике, сливается в один столбец.
+Yes. All the steps before happen in the small code.	Да. Все шаги до этого проходят в маленьком коде.
+Yes. Both are texts, so they are joined.	Да. Оба значения тексты, поэтому они соединяются.
+Yes. Compute them once, use them for everybody.	Да. Вычислите один раз и используйте для всех.
+Yes. Equal length and equal height sound lifeless.	Да. Одинаковая длина и одинаковая высота звучат безжизненно.
+Yes. Even one letter is enough.	Да. Хватает даже одной буквы.
+Yes. Far away now counts as the same person.	Да. Теперь и далёкий голос считается тем же человеком.
+Yes. Good samplers need fewer of them.	Да. Хорошим сэмплерам их нужно меньше.
+Yes. High and low days cancel out.	Да. Высокие и низкие дни уравновешивают друг друга.
+Yes. It cuts at the spaces.	Да. Он режет по пробелам.
+Yes. It is seen at once.	Да. Его видно сразу.
+Yes. It is shown to people who like similar films.	Да. Его показывают тем, кому нравятся похожие фильмы.
+Yes. It starts at 0 and stops before 10. That makes ten numbers.	Да. Он начинает с 0 и останавливается перед 10. Получается десять чисел.
+Yes. Less noise leaves more of your picture.	Да. Чем меньше шума, тем больше остаётся от вашей картинки.
+Yes. Lines say where, much better than words.	Да. Линии говорят «где» намного лучше слов.
+Yes. Meeting often means belonging together.	Да. Кто часто встречается, тот часто и связан.
+Yes. More and different cases tell you more.	Да. Чем больше разных случаев, тем больше вы узнаете.
+Yes. New tries will show if it was right.	Да. Новые попытки покажут, было ли это верно.
+Yes. No try was better than the others.	Да. Ни одна попытка не была лучше других.
+Yes. One short line, 1,000 additions.	Да. Одна короткая строка, 1000 сложений.
+Yes. Only return hands a value back to the program.	Да. Только return возвращает значение программе.
+Yes. Only the kept rows are in the sum.	Да. В сумме только оставленные строки.
+Yes. Only the numbers between two floors must travel.	Да. Передавать нужно только числа между двумя этажами.
+Yes. Position 0 is 5, position 1 is 8.	Да. На позиции 0 стоит 5, на позиции 1 стоит 8.
+Yes. Slips are put right before they are carried along.	Да. Промахи исправляют раньше, чем они пойдут дальше.
+Yes. So one look is good for a long step.	Да. Поэтому одного взгляда хватает на длинный шаг.
+Yes. That is how it will be used.	Да. Именно так её и будут использовать.
+Yes. That is what the notes are for.	Да. Для этого заметки и нужны.
+Yes. That is why it can check the form first.	Да. Поэтому она может сначала проверить бланк.
+Yes. The first two o join, the o after the blank is a new one.	Да. Первые две o сливаются, а o после пустого знака новая.
+Yes. The name is the key, the price is its value.	Да. Название это ключ, цена это его значение.
+Yes. The number must match sign by sign.	Да. Номер должен совпасть знак в знак.
+Yes. The page is there, the answer does not follow it.	Да. Страница есть, а ответ ей не следует.
+Yes. The red car stays red, and moves smoothly.	Да. Красная машина остаётся красной и движется плавно.
+Yes. The variable is probably called price.	Да. Скорее всего, переменная называется price.
+Yes. Then agreeing is easy, even without reading.	Да. Тогда согласиться легко, даже не читая.
+Yes. Then check that real faults are still found.	Да. Потом проверьте, что настоящие неисправности всё ещё находятся.
+Yes. Then you see if the lead is bigger than the spread.	Да. Тогда видно, больше ли отрыв, чем разброс.
+Yes. Then you see which one did it.	Да. Тогда видно, какое из них виновато.
+Yes. These chances are called the policy.	Да. Эти вероятности называют политикой.
+Yes. They are moved until the known stars fit.	Да. Их сдвигают, пока известные звёзды не сойдутся.
+Yes. What stands in quotes is shown as it is.	Да. То, что стоит в кавычках, показывается как есть.
+Yes. Without it the run cannot be repeated exactly.	Да. Без него запуск нельзя повторить в точности.
+Yes. You get exactly what you pay for.	Да. Вы получаете ровно то, за что платите.
+Yes: 2 mistakes for 10 words.	Да: 2 ошибки на 10 слов.
+Yes: 5 − 8 = −3.	Да: 5 − 8 = −3.
+Yesterday as a column	Вчера как столбец
+You ask about a "car". The page only says "vehicle". Will search by meaning find it?	Вы спрашиваете про «машину». На странице есть только слово «автомобиль». Найдёт ли её поиск по смыслу?
+You can repeat it, and check the result	Можно повторить и проверить результат
+You can repeat it, but not check if it is the same	Повторить можно, но не проверить, то же ли это самое
+You cannot compare the two	Их нельзя сравнить
+You changed the data and the model size. The score fell. What do you do?	Вы изменили данные и размер модели. Оценка упала. Что вы сделаете?
+You double the machines, but training is hardly faster. Why?	Вы удвоили число машин, но обучение почти не ускорилось. Почему?
+You get 6 points. Is that good? If you expected 3, it is great. If you expected 9, it is not.	Вы получили 6 очков. Это хорошо? Если ждали 3, то отлично. Если ждали 9, то нет.
+You get what you pay for	Получаешь то, за что платишь
+You have {} days and make two columns: {} days back and {} days back. How many full rows are there?	Всего дней: {}. Вы делаете два столбца со сдвигом назад на {} и {} (в днях). Сколько получится полных строк?
+You like your picture, but want an evening sky. So do not start from pure noise. Start from your picture with some noise on it.	Картинка вам нравится, но хочется вечернего неба. Тогда начинайте не с чистого шума, а со своей картинки, добавив к ней немного шума.
+You look for the invoice with the number 88-1207. Which search helps most?	Вы ищете счёт с номером 88-1207. Какой поиск поможет лучше?
+You may be asked for a yes, but you do not run it yourself.	У вас могут спросить согласие, но сами вы его не запускаете.
+You reward a chat model for long answers. What will you get?	Вы награждаете чат-модель за длинные ответы. Что вы получите?
+You see less well when something happens	Хуже видно, когда что-то происходит
+You set the limit very wide. What happens?	Вы задали очень широкий порог. Что произойдёт?
+You stopped it.	Вы остановили программу.
+You try three ideas at once, and the score goes up by 5. Which idea was it? You cannot know.	Вы пробуете три идеи сразу, и оценка растёт на 5. Какая идея помогла? Узнать нельзя.
+You want batches of 64 examples, because they give calm steps. But only 16 fit into the memory.	Вы хотите пакеты по 64 примера, потому что с ними шаги спокойнее. Но в память помещаются только 16.
+You want batches of {}. Only {} examples fit in the memory. How many passes are added up before one step?	Вам нужны пакеты размером {}. В память помещается примеров: {}. Сколько проходов складывают до одного шага?
+You want the house exactly on the left. What helps most?	Дом должен стоять точно слева. Что поможет больше всего?
+You want to guess tomorrow. Which column is not allowed?	Вы хотите угадать завтрашний день. Какой столбец нельзя использовать?
+You wrote dot and softmax before. values are plain numbers here.	dot и softmax вы уже писали. values здесь обычные числа.
+Your first line	Ваша первая строка
+Your machines are joined by a slow cable. How do you cut the model?	Ваши машины соединены медленным кабелем. Как вы разрежете модель?
+Your new idea scores 1 point more, with one seed each. What now?	Новая идея дала на 1 балл больше, по одному сиду на каждую. Что дальше?
+Your own functions	Свои функции
+Your program is right for all 8 animals of your test. What does that tell you?	Программа верно ответила про всех 8 животных вашего теста. О чём это говорит?
+Your program reads the form, checks it and runs the tool. The model itself runs nothing.	Ваша программа читает бланк, проверяет его и запускает инструмент. Сама модель ничего не запускает.
+Your question gets a place on the same map. The pieces that lie nearest are found.	Ваш вопрос получает место на той же карте. Находятся куски, которые лежат ближе всего.
+a and b are texts. Store their average as a number in mean.	a и b это тексты. Сохраните их среднее как число в mean.
+a and b hold two numbers. Make them trade places. It must work for any numbers.	a и b хранят два числа. Поменяйте их местами. Это должно работать для любых чисел.
+a form, nothing more	бланк и ничего больше
+a goal	гол
+a house, a tree and the sun	дом, дерево и солнце
+a is a NumPy array with 1,000 numbers. What does a + 1 do?	a это массив NumPy из 1000 чисел. Что делает a + 1?
+a line it cannot read	строка, которую он не может прочитать
+a little room is left to work in	немного места остаётся для работы
+a look after each step	взгляд после каждого шага
+a miss	промах
+a name it does not know	имя, которого он не знает
+a position that is not there	позиция, которой нет
+a summer day	летний день
+a winter night	зимняя ночь
+abs(x − number) is the distance. Remember the smallest one so far and its name.	abs(x − число) это расстояние. Запоминайте наименьшее из найденных и его имя.
+adding up	накопление
+after one lucky try	после одной удачной попытки
+after place 5: nothing	после места 5: ничего
+after the second look	после второго взгляда
+all 64 at once	все 64 сразу
+all fields are filled in	все поля заполнены
+all talk in every layer	все переговариваются в каждом слое
+almost the same place	почти то же место
+an autumn evening	осенний вечер
+and so on, for ever	и так далее без конца
+append() puts one more value at the end. len() tells how many values there are.	append() добавляет ещё одно значение в конец. len() говорит, сколько всего значений.
+best order	лучший порядок
+beyond chance	сверх случайности
+bigger model	модель побольше
+bok	bok
+book	book
+boook	boook
+both yes	оба «да»
+bread	хлеб
+brought	принесены
+by chance: {}	случайно: {}
+cake	торт
+cards of {} GB: {}	карт по {} ГБ: {}
+chance of right and wrong tries together	вероятность верных и неверных попыток вместе
+chance of the best move, seven runs each	вероятность лучшего хода, по семь запусков
+checked first, then run	сначала проверка, потом запуск
+clean floor	чистый пол
+cleans, then rests	убирает, потом отдыхает
+cold	холодного
+critic	критик
+cups sold, day by day	продано стаканчиков по дням
+data	данные
+def gives a name to a piece of work. The lines below it say what to do. Nothing runs yet.	def даёт имя куску работы. Строки под ним говорят, что делать. Пока ничего не выполняется.
+def, the name, the brackets, a colon. return gives the answer back.	def, имя, скобки, двоеточие. return возвращает ответ.
+delete your files	удалить ваши файлы
+digits	цифры
+dirt	мусор
+distance from what was expected	расстояние до ожидаемого
+dropout	dropout
+each mark: ten times longer	каждая отметка: в десять раз дольше
+each slice becomes one column	каждый ломтик становится одним столбцом
+elif asks the next question when the first answer was no. else takes everything that is left. Only one way runs.	elif задаёт следующий вопрос, если первый ответ был «нет». else берёт всё, что осталось. Выполняется только один путь.
+error: a field is empty	ошибка: поле пустое
+error: no such tool	ошибка: такого инструмента нет
+even steps for the ear	равные шаги для уха
+every hour, for three days	каждый час, три дня подряд
+everything	всё
+exact words	точные слова
+exactly one run fits	подходит ровно один запуск
+expected {}	ожидалось {}
+fallen off	упало со стола
+field missing	нет поля
+file of notes	файл заметок
+first look	первый взгляд
+first search alone	только первый поиск
+fit: {}	совпадение: {}
+float() turns a text into a number. Add first, then divide.	float() превращает текст в число. Сначала сложите, потом разделите.
+for people	для людей
+for takes the values of a list one after another. The lines moved to the right run once for each value.	for берёт значения списка одно за другим. Сдвинутые вправо строки выполняются один раз для каждого значения.
+for things	для вещей
+four passes, then ÷ 4	четыре прохода, потом ÷ 4
+friends in common	общие друзья
+fruit	фруктов
+gold: the pages that really help	золотые: страницы, которые действительно помогают
+good	хорошо
+hardly better than chance	едва лучше случая
+helper network	вспомогательная сеть
+how far off	насколько мимо
+i % 3 == 0 means: 3 goes into i with nothing left. Ask about both first.	i % 3 == 0 значит: i делится на 3 без остатка. Сначала спросите про оба числа.
+if asks a question. The lines moved to the right below it belong to it. They run only when the answer is yes.	if задаёт вопрос. Строки под ним, сдвинутые вправо, относятся к нему. Они выполняются, только если ответ «да».
+if, elif and else. Every question ends with a colon.	if, elif и else. Каждый вопрос заканчивается двоеточием.
+in the code	в коде
+in the file of notes	в файле заметок
+in the log	в журнале
+in the picture	в картинке
+input() waited for an answer and there was none. Write the answers in the box under the program, one per line.	input() ждал ответа, а его не было. Напишите ответы в поле под программой, по одному в строке.
+int() makes a whole number from a text, and float() a number with a decimal point. str() makes a text from a number.	int() делает из текста целое число, а float() число с десятичной точкой. str() делает из числа текст.
+it could be any of {} runs	это мог быть любой из запусков, их {}
+it dissolves	растворяется
+keep it	оставить
+kinds that do not fit	виды, которые не сочетаются
+known stars	известные звёзды
+last week	прошлая неделя
+learn	учиться
+leave it out	убрать
+left behind	остались позади
+len() would count them. split() gives the words themselves.	Посчитал бы их len(). А split() даёт сами слова.
+letters	буквы
+limit: {} steps	предел, шагов: {}
+long and short, up and down: the melody	длиннее и короче, выше и ниже: мелодия
+look	взгляд
+looks	взгляды
+low tones left, high tones right	низкие тона слева, высокие справа
+lower(), then replace twice, then split().	lower(), потом два раза replace, потом split().
+machines	машины
+machines: {}	машин: {}
+mask	маска
+math.sqrt takes the root. Use one small function for the dot product three times.	math.sqrt извлекает корень. Используйте одну маленькую функцию скалярного произведения три раза.
+max(0, value) cuts off everything below zero.	max(0, значение) отсекает всё, что ниже нуля.
+meaning	смысл
+memory of one pass	память на один проход
+met on this walk	встретились на этой прогулке
+milk	молока
+more data	больше данных
+more of this	этого побольше
+new chance ÷ old chance	новая вероятность ÷ старая вероятность
+new picture	новая картинка
+no word is the same	ни одно слово не совпадает
+none: it was trained here from random numbers	нет: обучена здесь, начиная со случайных чисел
+not friendly	не дружелюбный
+nothing changes	ничего не меняется
+numbers in every step	чисел на каждом шаге
+nuts	орехов
+on the desk	на столе
+one batch	один пакет
+one close look: {} ms, comparing two places: {} ms	один внимательный взгляд: {} мс, сравнение двух мест: {} мс
+one guess for each slice	по одной догадке на ломтик
+one look	один взгляд
+one look at the end	один взгляд в конце
+one piece holds it all	один кусок вмещает его целиком
+only the sky is new	новое только небо
+other friends	другие друзья
+own taste	собственный вкус
+page followed	ответ ей следует
+page found	страница найдена
+person {}	человек {}
+print always shows what stands in its brackets.	print всегда показывает то, что стоит в его скобках.
+print needs brackets around what it shows.	Для print то, что он показывает, нужно взять в скобки.
+print only shows a value on the screen. return hands it back, so the program can go on calculating with it.	print только показывает значение на экране. return возвращает его, и программа может считать с ним дальше.
+range stops just before the number in the brackets.	range останавливается прямо перед числом в скобках.
+range(1, 101) gives 1 to 100. Add each one to total.	range(1, 101) даёт числа от 1 до 100. Прибавляйте каждое к total.
+range(4) gives 0, 1, 2, 3. Add them one after the other.	range(4) даёт 0, 1, 2, 3. Прибавляйте их по одному.
+range(5) gives the numbers 0, 1, 2, 3, 4. It stops before 5. Use it when you want to count.	range(5) даёт числа 0, 1, 2, 3, 4. Перед 5 он останавливается. Он нужен, когда вы хотите считать.
+replace() swaps one piece for another. Step by step, a messy text becomes a clean list of words.	replace() заменяет один кусок другим. Шаг за шагом неряшливый текст становится чистым списком слов.
+rest	остаток
+right in the end	верно в итоге
+room for {}	места на {}
+round after round, a fifth more	круг за кругом, каждый раз на пятую часть больше
+runs: {}	запусков: {}
+said	сказано
+same as last week	как неделю назад
+same model, same data	та же модель, те же данные
+second look	второй взгляд
+seconds holds a length of time. Store the full minutes in minutes and what is left over in rest.	seconds хранит промежуток времени. Сохраните полные минуты в minutes, а остаток в rest.
+send your mails to a stranger	отправить ваши письма чужому человеку
+set(text.lower().split()) holds every word once. & gives what two sets share.	set(text.lower().split()) хранит каждое слово один раз. & даёт то, что есть в обоих множествах.
+share right	доля верных
+sketch	набросок
+sorted(v) gives a new list in order. len(v) // 2 is the middle position.	sorted(v) даёт новый упорядоченный список. len(v) // 2 это позиция в середине.
+sounds	звуки
+split() cuts a text into a list of words. join() makes one text from a list, with a sign of your choice between.	split() режет текст на список слов. join() собирает из списка один текст и ставит между словами знак по вашему выбору.
+step {} of {}	шаг {} из {}
+steps of the job	шаги работы
+swapped	заменено
+t = {}. If t > {} it prints hot, elif t > {} it prints mild, else cold. What is printed?	t = {}. Если t > {}, печатается hot, elif t > {} печатается mild, иначе cold. Что напечатается?
+t is 25. The code asks: if t > 25. Does the line moved to the right below it run?	t равно 25. Код спрашивает: if t > 25. Выполнится ли сдвинутая вправо строка под ним?
+talking	переговоры
+the answer	ответ
+the answer is cut	ответ разрезан
+the blank keeps them apart	пустой знак разделяет их
+the crowd	толпа
+the film	фильм
+the first five	первая пятёрка
+the hidden film	спрятанный фильм
+the mean	среднее
+the meaning is the opposite	смысл противоположный
+the meaning is the same	смысл тот же
+the middle way	среднее направление
+the model writes	модель пишет
+the new person	новый человек
+the page that was found	найденная страница
+the program	программа
+the same map	одна и та же карта
+the same spot, before and after	то же место, до и после
+the step	шаг
+the summary	краткое изложение
+the wave: {} swings in all	волна: всего колебаний {}
+the weight is	вес на деле
+the weight should be	вес должен быть
+the whole text	весь текст
+they agree: {}	согласны: {}
+this list	этот список
+this tool exists	такой инструмент есть
+three moves, equal chances	три хода, равные шансы
+tips out its bin	высыпает контейнер
+today	сегодня
+tones about {} Hz apart can be told apart	различимы тона с разницей около {} Гц
+total = {}. What is total after this loop: {}	total = {}. Чему равно total после этого цикла: {}
+two looks	два взгляда
+up to {}	до {}
+very good	очень хорошо
+w = w − rate × slope of w, and the same for b.	w = w − rate × наклон для w, и так же для b.
+waits	ждёт
+what a hidden order can do	что может скрытый приказ
+what the push is worth	чего стоит толчок
+while asks its question before every round. As long as the answer is yes, it goes round once more.	while задаёт свой вопрос перед каждым кругом. Пока ответ «да», он делает ещё один круг.
+while thick < 1000. Double thick and add 1 to folds in every round.	while thick < 1000. В каждом круге удваивайте thick и прибавляйте 1 к folds.
+with a critic	с критиком
+with checks	с проверками
+with noise	с шумом
+without a critic	без критика
+without any	без
+without checks	без проверок
+without {}	без: {}
+work	работа
+write clearer rules	напишите правила яснее
+write in your name	писать от вашего имени
+wrong name	неверное имя
+x = {}. What is x after this loop: {}	x = {}. Чему равен x после этого цикла: {}
+x starts at 1. The loop runs while x > 0 and adds 1 to x each time. When does it end?	x начинает с 1. Цикл работает, пока x > 0, и каждый раз прибавляет к x 1. Когда он закончится?
+x stays 1. The loop never ends.	x остаётся равным 1. Цикл не закончится никогда.
+yesterday	вчера
+your picture	ваша картинка
+zip(said, truth) walks through both lists together. Count the hits and divide.	zip(said, truth) идёт по обоим спискам вместе. Посчитайте совпадения и разделите.
+{} GB, with room to work {} GB	{} ГБ, с местом для работы {} ГБ
+{} What does this show: {}	{} Что это покажет: {}
+{} What is f(f({}))?	{} Чему равно f(f({}))?
+{} What is in x at the end?	{} Что в x в конце?
+{} What is {}?	{} Чему равно {}?
+{} billion numbers change from 32 bits to 16 bits. How many gigabytes are saved?	{} млрд чисел переводят из 32 бит в 16 бит. Сколько гигабайт это экономит?
+{} characters	символов: {}
+{} columns × 80 bands = {} numbers a second	{} столбцов × 80 полос = {} чисел в секунду
+{} false alarms	ложных тревог: {}
+{} frames, {} numbers	Кадров: {}, чисел: {}
+{} gives {}, but it should give {}.	{} даёт {}, а должно давать {}.
+{} goes in, {} comes out	входит {}, выходит {}
+{} ms each	по {} мс
+{} ms long, about {} waves a second	Длина {} мс, около {} волн в секунду
+{} of 4 moves are raised. Mean size of a push: {}	Поднято ходов: {} из 4. Средняя сила толчка: {}
+{} of 4 useful pages kept, {} without the second look	Оставлено {} из 4 полезных страниц, без второго взгляда {}
+{} of 50 steps, every spot may change	{} из 50 шагов, меняться может любое место
+{} of 50 steps, {} of your picture stays	{} из 50 шагов, от вашей картинки остаётся {}
+{} of the picture agrees with the sketch	{} картинки совпадает с наброском
+{} of the words found are the answer	{} найденных слов относятся к ответу
+{} of {} details are left	Осталось подробностей: {} из {}
+{} of {} details can still be found	Можно найти подробностей: {} из {}
+{} of {} faults found	найдено неисправностей: {} из {}
+{} of {} right. No limit does better.	Верно {} из {}. Ни один порог не даёт лучше.
+{} of {} right: +{} for right, −{} for wrong	Верных {} из {}: +{} верным, −{} неверным
+{} of {} right: nothing to learn	Верных {} из {}: учиться нечему
+{} of {} rows kept, mean {}	Оставлено строк: {} из {}, среднее {}
+{} of {} signs are different	Отличается знаков: {} из {}
+{} own taste, {} the crowd	{} собственный вкус, {} толпа
+{} pages are found but not followed: work on the answers first	Найдено, но не использовано страниц: {}. Сначала займитесь ответами
+{} pages are not found: work on the search first	Не найдено страниц: {}. Сначала займитесь поиском
+{} pages brought at once	Принесено сразу страниц: {}
+{} pieces, {} words to store	Кусков: {}, слов для хранения: {}
+{} rounds	кругов: {}
+{} rows left, the guess is off by {} cups	Осталось строк: {}, ошибка догадки в стаканчиках: {}
+{} shared	общих: {}
+{} shots	ударов: {}
+{} spreads	разбросов: {}
+{} stands {} times in a text of {} words	{} встречается раз: {}, всего слов в тексте: {}
+{} steps, {} of the way off at the end	Шагов: {}, в конце отклонение {} пути
+{} steps: all right in {} of 100 jobs, with checks in {}	Шагов: {}. Всё верно в {} из 100 заданий, с проверками в {}
+{} swapped, {} missing, {} added: word error rate {}	Заменено {}, пропущено {}, добавлено {}: доля ошибок в словах {}
+{} times as fast	быстрее в {} раза
+{} times as fast. Talking takes {} of each step	Быстрее в {} раза. Переговоры занимают {} каждого шага
+{} times faster	быстрее в {} раза
+{} times the old chance, and it counts in full	В {} раза больше старой вероятности и засчитывается полностью
+{} times the old chance, but it counts as {}	В {} раза больше старой вероятности, но засчитывается как {}
+{} words were said. {} were swapped, {} are missing, {} were added. What is the word error rate in %?	Сказано слов: {}. Заменено {}, пропущено {}, добавлено {}. Какова доля ошибок в словах, в %?
+{} × {} × {} = {} runs to try	{} × {} × {} = {} запусков, которые надо пробовать
+“{}”: with no blank between them, two l became one	«{}»: без пустого знака между ними две l стали одной
+do it	сделать

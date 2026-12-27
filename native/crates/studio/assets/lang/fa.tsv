@@ -18497,3 +18497,1475 @@ your machine and its electricity	ماشین شما و برقش
 “{}”: {} after its own prompt, {} after the other	«{}»: {} پس از پرامپت خودش، {} پس از دیگری
 “{}”: {}%, place {}	«{}»: {}٪، جایگاه {}
 … and {} more	… و {} مورد دیگر
+"#" * 3 gives ###.	"#" * 3 می‌شود ###.
+(Swapped + missing + added) ÷ words said.	(عوض‌شده + جاافتاده + اضافه) ÷ کلمه‌های گفته‌شده.
+(x − smallest) ÷ (largest − smallest) for every x.	(x − کوچک‌ترین) ÷ (بزرگ‌ترین − کوچک‌ترین) برای هر x.
++ joins a text only with a text. Turn the number into text with str(), or put a comma inside print.	علامت + متن را فقط به متن می‌چسباند. عدد را با str() به متن تبدیل کنید، یا درون print ویرگول بگذارید.
+// divides and drops the rest. % gives only the rest.	// تقسیم می‌کند و باقی‌مانده را می‌اندازد. % فقط باقی‌مانده را می‌دهد.
+1,000 ÷ step gives the columns in a second. Times the bands.	1,000 ÷ فاصله، تعداد ستون در ثانیه را می‌دهد. ضرب در نوارها.
+10 words were said. One was swapped and one is missing. What is the word error rate?	10 کلمه گفته شد. یکی عوض شد و یکی جا افتاد. نرخ خطای کلمه چقدر است؟
+2 (keys and values) × layers × width × tokens × bytes.	2 (کلیدها و مقدارها) × لایه‌ها × پهنا × توکن‌ها × بایت‌ها.
+2 is at position 2, the last one.	2 در جایگاه 2 است، آخرین جایگاه.
+25 is not bigger than 25. For that you write >=, bigger or equal.	25 از 25 بزرگ‌تر نیست. برای آن >= می‌نویسید، بزرگ‌تر یا برابر.
+32 passes	32 گذر
+4 passes	4 گذر
+5 is at position 0, because counting starts at 0.	5 در جایگاه 0 است، چون شمارش از 0 شروع می‌شود.
+600 days of a bakery: weekday, warmth, offer, the sales of yesterday and of a week ago, and the kilos sold. Train a network to predict a number	600 روز از یک نانوایی: روز هفته، گرمای هوا، تخفیف، فروش دیروز و هفتهٔ پیش، و کیلوهای فروخته‌شده. شبکه‌ای آموزش دهید که یک عدد را پیش‌بینی کند
+7 billion weights	7 میلیارد وزن
+70% yes from each	70% بله از هر کدام
+8 examples fit. You want a batch of 32. How many passes come before one step?	8 نمونه جا می‌شود. دستهٔ 32تایی می‌خواهید. پیش از یک گام چند گذر لازم است؟
+8 passes	8 گذر
+A big batch on a small machine	دستهٔ بزرگ روی ماشین کوچک
+A bracket was opened and never closed. Count the opening and closing brackets.	پرانتز یا کروشه‌ای باز شده و بسته نشده است. بازها و بسته‌ها را بشمارید.
+A check after each step	بررسی پس از هر گام
+A check that the program itself makes was not true.	بررسی‌ای که خود برنامه انجام می‌دهد درست نبود.
+A checksum works like a fingerprint. It reads the whole file and makes one short code out of it.	مجموع کنترلی مثل اثر انگشت کار می‌کند. تمام فایل را می‌خواند و از آن یک کد کوتاه می‌سازد.
+A cleaning robot gets a point for every bit of dirt it picks up. That sounds fair.	ربات نظافتچی برای هر ذره کثیفی که جمع می‌کند یک امتیاز می‌گیرد. منصفانه به نظر می‌رسد.
+A cleverer way looks twice for each step: here, and where the step would end. It goes the middle way.	راهی هوشمندانه‌تر برای هر گام دو بار نگاه می‌کند: اینجا، و جایی که گام تمام می‌شود. بعد راه میانه را می‌رود.
+A column holds {}. You keep the values above {}. What is their mean?	ستونی {} را دارد. مقدارهای بالای {} را نگه می‌دارید. میانگینشان چیست؟
+A computer's chance is a fixed list of numbers. The seed says where it begins. Same seed, same list.	شانس رایانه فهرستی ثابت از عددهاست. بذر می‌گوید از کجا شروع شود. بذر یکسان، فهرست یکسان.
+A detail was left out of the summary, and the page is gone. What can the agent do?	نکته‌ای در خلاصه نیامده و صفحه هم رفته است. عامل چه می‌تواند بکند؟
+A dictionary keeps each value under a name instead of a position. This name is called the key.	دیکشنری هر مقدار را به‌جای جایگاه، زیر یک نام نگه می‌دارد. به این نام کلید می‌گویند.
+A faster model	مدلی سریع‌تر
+A few tries may have been luck	شاید چند تلاش از سر شانس بوده باشد
+A film came out today and nobody has clicked it. How can it still be suggested?	فیلمی امروز آمده و کسی روی آن کلیک نکرده. چگونه باز هم می‌شود پیشنهادش داد؟
+A film has {} frames in each second and lasts {} seconds. How many pictures must be painted?	فیلمی در هر ثانیه {} فریم دارد و {} ثانیه طول می‌کشد. چند تصویر باید کشیده شود؟
+A film is many pictures in a second, called frames. Painted one by one, each would be a little different, and the film would flicker.	فیلم یعنی تصویرهای زیاد در هر ثانیه، که به آن‌ها فریم می‌گویند. اگر یکی‌یکی کشیده شوند، هر کدام کمی فرق می‌کند و فیلم می‌لرزد.
+A filter keeps 4 of 10 rows. You want the mean of the kept rows. What do you divide their sum by?	فیلتری 4 سطر از 10 سطر را نگه می‌دارد. میانگین سطرهای مانده را می‌خواهید. جمعشان را بر چه تقسیم می‌کنید؟
+A full painting takes {} steps. You start from your own picture with a strength of {}%. How many steps are run?	کشیدن کامل {} گام دارد. از تصویر خودتان با شدت {}% شروع می‌کنید. چند گام اجرا می‌شود؟
+A function shows its result with print, but has no return. Can the next line calculate with the result?	تابعی نتیجه‌اش را با print نشان می‌دهد، اما return ندارد. آیا خط بعدی می‌تواند با نتیجه حساب کند؟
+A good agent also writes notes into a file. The desk stays free, and it looks a note up when it needs it.	عامل خوب یادداشت‌هایی هم در یک فایل می‌نویسد. میز خالی می‌ماند و هر وقت یادداشتی لازم شد سراغش می‌رود.
+A graph only says who is joined to whom. Draw it this way or that way, it is the same graph. But a model wants numbers.	گراف فقط می‌گوید چه کسی به چه کسی وصل است. این‌طور بکشید یا آن‌طور، همان گراف است. اما مدل عدد می‌خواهد.
+A helper that never gives up can cost a lot of money. Yours stops after ten steps.	دستیاری که هرگز دست نمی‌کشد می‌تواند پول زیادی خرج کند. مال شما پس از ده گام می‌ایستد.
+A helper with tools	دستیاری با ابزار
+A higher guidance	هدایت قوی‌تر
+A hundred additions in three lines. Look at Step by step to see the loop turn.	صد جمع در سه خط. در «گام به گام» چرخیدن حلقه را ببینید.
+A library is ready code that others wrote. NumPy is the library for arrays: many numbers of the same kind.	کتابخانه کد آماده‌ای است که دیگران نوشته‌اند. NumPy کتابخانهٔ آرایه‌هاست: عددهای زیاد از یک نوع.
+A limit decides when to call. If it is low, you get many false alarms. If it is high, you miss real faults.	یک حد تعیین می‌کند کی هشدار داده شود. اگر پایین باشد، هشدار الکی زیاد می‌شود. اگر بالا باشد، خرابی‌های واقعی از دست می‌روند.
+A line with if, for, while, def or else ends with a colon.	خطی که if، for، while، def یا else دارد با دونقطه تمام می‌شود.
+A list keeps many values in a row, under one name. It stands in square brackets, with commas between the values.	فهرست مقدارهای زیادی را در یک ردیف زیر یک نام نگه می‌دارد. درون کروشه می‌آید و بین مقدارها ویرگول است.
+A list of three texts	فهرستی از سه متن
+A list of {} words	فهرستی از {} کلمه
+A long text is read once, that is quick.	متن بلند یک بار خوانده می‌شود و این سریع است.
+A longer mean would be wrong	میانگین بلندتر غلط می‌شود
+A longer plan	نقشه‌ای بلندتر
+A loop needs a row of values, for example a list or range(5).	حلقه یک ردیف مقدار لازم دارد، مثلاً یک فهرست یا range(5).
+A loud robot is still a robot.	ربات بلندصدا باز هم ربات است.
+A map of the goal	نقشهٔ دروازه را
+A mask marks the part that may change. Everything outside is taken from your own picture.	ماسک بخشی را که اجازهٔ تغییر دارد مشخص می‌کند. هر چه بیرون آن است از تصویر خودتان گرفته می‌شود.
+A million things in a moment	یک میلیون کالا در یک لحظه
+A model can only write text. Your program must do the work. Write call(name, inputs): find the function in tools and give back what it returns for the list inputs. If there is no such tool, give back the text no such tool.	مدل فقط می‌تواند متن بنویسد. کار را باید برنامهٔ شما بکند. call(name, inputs) را بنویسید: تابع را در tools پیدا کنید و آنچه را برای فهرست inputs می‌دهد برگردانید. اگر چنین ابزاری نبود، متن no such tool را برگردانید.
+A model can turn a few seconds of speech into a place on a map. The same person lands close by every time.	مدل می‌تواند چند ثانیه گفتار را به جایی روی نقشه تبدیل کند. یک نفر هر بار نزدیک همان‌جا می‌افتد.
+A model cannot press a button. It writes a small form: the name of the tool, and what goes into its fields.	مدل نمی‌تواند دکمه‌ای را بزند. فرم کوچکی می‌نویسد: نام ابزار، و آنچه در خانه‌هایش می‌آید.
+A molecule is a graph. The atoms are the dots, the bonds are the lines. This one is alcohol.	مولکول یک گراف است. اتم‌ها نقطه‌ها هستند و پیوندها خط‌ها. این یکی الکل است.
+A move brings {} points. The critic expected {}. How strongly, and in which direction, is the move pushed?	حرکتی {} امتیاز می‌آورد. منتقد انتظار {} داشت. حرکت با چه قدرتی و به کدام سو رانده می‌شود؟
+A move has a chance of {}%. It may grow by {}% of itself in one round. Up to which chance, in %, does pushing still count?	احتمال حرکتی {}% است. در یک دور می‌تواند {}% از خودش رشد کند. تا چه احتمالی، به %، فشار هنوز به حساب می‌آید؟
+A name for a value	نامی برای یک مقدار
+A name holds one value. The old one is gone.	هر نام یک مقدار دارد. قبلی رفته است.
+A new person arrives. Their row in the table is empty, so there is nothing to learn from yet.	شخص تازه‌ای می‌رسد. سطرش در جدول خالی است، پس هنوز چیزی برای یادگیری نیست.
+A new slice starts every {} thousandths of a second, and each has {} bands. How many numbers is that in a second?	هر {} هزارم ثانیه برش تازه‌ای شروع می‌شود و هر کدام {} نوار دارد. در ثانیه چند عدد می‌شود؟
+A number and a text do not fit together. Python stops.	عدد و متن با هم جور نیستند. Python می‌ایستد.
+A page can hide an order, and a model can fall for it. Plan for the day when that happens.	صفحه‌ای می‌تواند دستوری را پنهان کند و مدلی می‌تواند فریبش را بخورد. برای روزی که این پیش می‌آید آماده باشید.
+A person has made {} clicks. The crowd weighs as much as {} clicks. What is the share of the person's own taste, from 0 to 1?	شخصی {} کلیک کرده است. وزن عموم برابر {} کلیک است. سهم سلیقهٔ خود شخص چقدر است، از 0 تا 1؟
+A person has the numbers {} and {}. A film has {} and {}. How many stars does the model expect?	شخصی عددهای {} و {} را دارد. فیلمی {} و {} را دارد. مدل انتظار چند ستاره دارد؟
+A picture is {} × {} pixels. Its code is 8 times smaller on each side and has 4 layers. How many numbers are in the code?	تصویری {} × {} پیکسل است. کدش در هر ضلع 8 برابر کوچک‌تر است و 4 لایه دارد. کد چند عدد دارد؟
+A picture of 512 × 512 pixels holds 786,432 numbers. To clean all of them at every step is slow.	تصویری 512 × 512 پیکسلی 786,432 عدد دارد. پاک کردن همهٔ آن‌ها در هر گام کند است.
+A place for every dot	جایی برای هر نقطه
+A place in a list or a text is a whole number.	جایگاه در فهرست یا متن، عددی صحیح است.
+A player can shoot to the left, the middle or the right. At first all three are equally likely.	بازیکنی می‌تواند به چپ، وسط یا راست شوت بزند. اول احتمال هر سه برابر است.
+A sampler takes {} steps. Looks in each step: {}. One look takes {} seconds. How many seconds is that?	نمونه‌برداری {} گام برمی‌دارد. تعداد نگاه در هر گام: {}. هر نگاه {} ثانیه طول می‌کشد. روی هم چند ثانیه می‌شود؟
+A search for exact words finds X-204 at once. But it misses a page that says it in other words.	جست‌وجوی کلمهٔ دقیق فوراً X-204 را پیدا می‌کند. اما صفحه‌ای را که با کلمه‌های دیگر گفته از دست می‌دهد.
+A second model reads the question together with each page. That is slow, but it judges much better.	مدل دومی پرسش را همراه هر صفحه می‌خواند. این کند است، اما خیلی بهتر داوری می‌کند.
+A sensor measures a machine every hour. Nobody can tell you in advance what a fault will look like.	حسگری هر ساعت دستگاهی را اندازه می‌گیرد. کسی نمی‌تواند از پیش بگوید خرابی چه شکلی خواهد داشت.
+A sensor shows {}. Expected was {}, and the usual spread is {}. How many spreads is it away?	حسگری {} را نشان می‌دهد. انتظار {} بود و پراکندگی معمول {} است. چند پراکندگی فاصله دارد؟
+A sheet of paper is 1 thick. Each fold doubles that. Count in folds how many it takes to reach 1000 or more.	ضخامت یک برگ کاغذ 1 است. هر تا کردن آن را دو برابر می‌کند. در folds بشمارید چند تا لازم است تا به 1000 یا بیشتر برسد.
+A shop has a million things. If a big network looks at each of them for you, you wait for many minutes.	فروشگاهی یک میلیون کالا دارد. اگر شبکه‌ای بزرگ برای شما به تک‌تکشان نگاه کند، دقیقه‌های زیادی منتظر می‌مانید.
+A shop sold {} cups in one week. What is the trend in the middle of this week?	مغازه‌ای در یک هفته {} لیوان فروخت. روند در وسط این هفته چقدر است؟
+A simple clue is friends in common. Two people who share three friends may well meet one day.	یک نشانهٔ ساده دوست مشترک است. دو نفر که سه دوست مشترک دارند شاید روزی آشنا شوند.
+A sketch with the house on the left	طرحی با خانه در سمت چپ
+A small program	یک برنامهٔ کوچک
+A small program compares each result with the right one. Nobody has to read the tries.	برنامه‌ای کوچک هر نتیجه را با نتیجهٔ درست مقایسه می‌کند. لازم نیست کسی تلاش‌ها را بخواند.
+A small search engine	یک موتور جست‌وجوی کوچک
+A staircase	یک پلکان
+A summary makes room. But it is shorter, so details get lost.	خلاصه جا باز می‌کند. اما کوتاه‌تر است، پس جزئیات گم می‌شوند.
+A table can be a list in which every row is a dictionary. The keys are the names of the columns.	جدول می‌تواند فهرستی باشد که هر سطرش یک دیکشنری است. کلیدها نام ستون‌ها هستند.
+A text began with a quote and has no closing quote.	متنی با علامت نقل‌قول شروع شده و علامت پایانی ندارد.
+A text has {} words. Pieces are {} words long and share {} words with the next one. How many pieces are there?	متنی {} کلمه دارد. تکه‌ها {} کلمه‌ای‌اند و {} کلمه با تکهٔ بعدی مشترک دارند. چند تکه هست؟
+A variable is a name for a value. The line x = 3 puts the 3 into a box called x.	متغیر نامی برای یک مقدار است. خط x = 3 عدد 3 را در جعبه‌ای به نام x می‌گذارد.
+A voice makes {} waves a second. How many waves are in a sound of {} seconds?	صدایی در ثانیه {} موج می‌سازد. در صدایی {} ثانیه‌ای چند موج هست؟
+A voice says every word right, but it sounds like a robot. What is missing?	صدایی همهٔ کلمه‌ها را درست می‌گوید، اما مثل ربات است. چه کم دارد؟
+Above, below or zero	بالای صفر، زیر صفر یا صفر
+Add 1 ÷ (60 + place) for both lists. High in both beats first in only one.	برای هر دو فهرست 1 ÷ (60 + جایگاه) را جمع کنید. بالا بودن در هر دو از اول بودن در فقط یکی بهتر است.
+Add a third change	تغییر سومی اضافه می‌کنم
+Add machines. Then make the talking cheaper.	ماشین اضافه کنید. بعد حرف زدن را ارزان‌تر کنید.
+Add the numbers from 1 to 100	عددهای 1 تا 100 را جمع کنید
+Add the seven days and divide by 7.	هفت روز را جمع کنید و بر 7 تقسیم کنید.
+Add them up and divide by how many there are.	جمعشان کنید و بر تعدادشان تقسیم کنید.
+Add up the hits and divide by the best possible order. One number is left, and 1 is perfect. It is called NDCG.	اصابت‌ها را جمع کنید و بر بهترین ترتیب ممکن تقسیم کنید. یک عدد می‌ماند و 1 یعنی بی‌نقص. نامش NDCG است.
+Add {}	افزودن {}
+After 1,000 steps of {}: {} instead of {}	پس از 1,000 گام {}: {} به‌جای {}
+After many shots a good habit has grown. The player never wrote down what each corner is worth.	پس از شوت‌های زیاد عادت خوبی شکل گرفته است. بازیکن هرگز ننوشته هر گوشه چقدر می‌ارزد.
+After one round	پس از یک دور
+After one round x is 2, and 2 is still bigger than 0.	پس از یک دور x برابر 2 است و 2 هنوز از 0 بزرگ‌تر است.
+After {} minutes: {} points, {} of {} spots clean	پس از {} دقیقه: {} امتیاز، {} از {} نقطه تمیز
+After {} of {} rounds, total is {}	پس از {} دور از {} دور، total برابر {} است
+After {} shots and {} goals: the right corner has {}	پس از {} شوت و {} گل: گوشهٔ راست {} دارد
+After {} slices: “{}”	پس از {} برش: «{}»
+Agents and your documents	عامل‌ها و سندهای شما
+All eight tries are right. What does the model learn from them?	هر هشت تلاش درست‌اند. مدل از آن‌ها چه یاد می‌گیرد؟
+All numbers at once	همهٔ عددها با هم
+All steps × the strength.	همهٔ گام‌ها × شدت.
+All the words are already there.	همهٔ کلمه‌ها همین حالا هستند.
+Almost nothing	تقریباً هیچ
+Always compare with a very simple guess: the same as last week. A model must beat that to be worth its work.	همیشه با حدسی خیلی ساده مقایسه کنید: همان هفتهٔ پیش. مدل باید از آن بهتر باشد تا به زحمتش بیرزد.
+Amount of luck	مقدار شانس
+An agent makes few mistakes, but long jobs still fail. What helps most?	عاملی کم اشتباه می‌کند، اما کارهای بلند باز هم شکست می‌خورند. چه چیزی بیشتر کمک می‌کند؟
+An agent sees only what lies on its desk: the text it gets with each step. When the desk is full, old pages fall off.	عامل فقط آنچه را روی میزش است می‌بیند: متنی که در هر گام می‌گیرد. وقتی میز پر شود، صفحه‌های قدیمی می‌افتند.
+An agent sorts your photos into albums. Which right should it not get?	عاملی عکس‌هایتان را در آلبوم‌ها مرتب می‌کند. کدام اجازه را نباید بگیرد؟
+An agent without a limit can run forever. Write agent(goal): begin with x = 0 and put step(x) into x again and again until x is at least goal, but at most 10 times. Give back x and how many steps it took.	عاملی بدون حد می‌تواند تا ابد کار کند. agent(goal) را بنویسید: با x = 0 شروع کنید و step(x) را بارها در x بگذارید تا x دست‌کم به goal برسد، اما حداکثر 10 بار. x و تعداد گام‌ها را برگردانید.
+An array knows its shape, here 2 rows and 3 columns. The work runs in fast machine code, much quicker than a Python loop.	آرایه شکل خودش را می‌داند، اینجا 2 سطر و 3 ستون. کار با کد ماشین سریع انجام می‌شود، خیلی تندتر از حلقهٔ Python.
+An error	یک خطا
+Ana and Ben	Ana و Ben
+Ana and Ben share 3 of 4 friends. Ana and Cem share 3 of 30. Which two are more likely to meet?	Ana و Ben از 4 دوست 3 تا مشترک دارند. Ana و Cem از 30 دوست 3 تا. کدام دو نفر احتمالاً زودتر آشنا می‌شوند؟
+Ana and Cem	Ana و Cem
+Another code, so other data: row {}	کد دیگر، پس دادهٔ دیگر: سطر {}
+Answer from your own pages	پاسخ از صفحه‌های خودتان
+Ask before every round. Stop as soon as the answer is False.	پیش از هر دور بپرسید. همین که پاسخ False شد بایستید.
+Ask first whether name is in tools. tools[name](*inputs) hands over the list one by one.	اول بپرسید name در tools هست یا نه. tools[name](*inputs) فهرست را یکی‌یکی تحویل می‌دهد.
+Ask from the top. The first question with the answer True wins; else takes the rest.	از بالا بپرسید. اولین پرسشی که پاسخش True باشد برنده است؛ else بقیه را می‌گیرد.
+Ask it about a day	دربارهٔ یک روز از آن بپرسید
+Ask me before it acts	پیش از اقدام از من بپرسد
+At every step	در هر گام
+At first each atom only knows itself. In each round it hears from its neighbours, so news travels one bond further.	اول هر اتم فقط خودش را می‌شناسد. در هر دور از همسایه‌هایش خبر می‌گیرد، پس خبر یک پیوند جلوتر می‌رود.
+At last all of this becomes a wave, and the loudspeaker can play it.	در پایان همهٔ این‌ها یک موج می‌شود و بلندگو می‌تواند آن را پخش کند.
+At random from the whole year	تصادفی از تمام سال
+At the end all atoms are added up to one short list. From this list the model guesses: does it dissolve in water?	در پایان همهٔ اتم‌ها در یک فهرست کوتاه جمع می‌شوند. مدل از روی این فهرست حدس می‌زند: در آب حل می‌شود؟
+At the start	در آغاز
+At the start there is only noise.	در آغاز فقط نویز هست.
+Atoms are dots too	اتم‌ها هم نقطه‌اند
+Attention by hand	توجه با دست
+Average for each city	میانگین هر شهر
+Beat yesterday	از دیروز بهتر باشید
+Before the first step	پیش از گام اول
+Bend	خمیدگی
+Bend the road, then change the number of steps.	راه را خم کنید، بعد تعداد گام‌ها را تغییر دهید.
+Better answers	پاسخ‌های بهتر
+Better search, better pieces	جست‌وجوی بهتر، تکه‌های بهتر
+Better than expected	بهتر از انتظار
+Better than expected: do it more. Worse: do it less. The learning gets much calmer.	بهتر از انتظار: بیشتر انجامش بده. بدتر: کمتر. یادگیری خیلی آرام‌تر می‌شود.
+Between texts, + joins. Between numbers, + adds. A text and a number do not fit together.	بین متن‌ها + می‌چسباند. بین عددها + جمع می‌کند. متن و عدد با هم جور نیستند.
+Between two texts, + joins them. So "3" + "4" becomes the text "34".	بین دو متن، + آن‌ها را به هم می‌چسباند. پس "3" + "4" متن "34" می‌شود.
+Big changes need more memory	تغییرهای بزرگ حافظهٔ بیشتری می‌خواهند
+Big pieces cannot be stored	تکه‌های بزرگ را نمی‌شود ذخیره کرد
+Billions of numbers × bits ÷ 8 = gigabytes.	میلیارد عدد × بیت ÷ 8 = گیگابایت.
+Billions of parameters	میلیارد پارامتر
+Billions of parameters × bits ÷ 8 = gigabytes.	میلیارد پارامتر × بیت ÷ 8 = گیگابایت.
+Billions of parameters × bytes for each = gigabytes.	میلیارد پارامتر × بایت برای هر کدام = گیگابایت.
+Both 5 and 7	هم 5 و هم 7
+Both lists have one hit in the first five. Which list is better?	هر دو فهرست یک اصابت در پنج‌تای اول دارند. کدام فهرست بهتر است؟
+Both say yes	هر دو می‌گویند بله
+Both the same, it is 3 each time	هر دو یکسان، هر بار 3 است
+Both yes by chance, plus both no by chance.	هر دو بله از سر شانس، به‌اضافهٔ هر دو نه از سر شانس.
+Bread sales (table with numbers to predict)	فروش نان (جدولی با عددهایی برای پیش‌بینی)
+Bright cells show which earlier words the model uses for each word. If the page says there is no attention, your model works in another way: open the small demo model to see it.	خانه‌های روشن نشان می‌دهند مدل برای هر کلمه از کدام کلمه‌های پیشین استفاده می‌کند. اگر صفحه بگوید توجهی وجود ندارد، مدل شما جور دیگری کار می‌کند: برای دیدنش مدل نمایشی کوچک را باز کنید.
+Bring mine back	برنامهٔ خودم را برگردان
+Bring more pages, and make the answers more faithful. Where is the weak spot?	صفحه‌های بیشتری بیاورید و پاسخ‌ها را وفادارتر کنید. نقطهٔ ضعف کجاست؟
+Bring numbers to the same size	عددها را هم‌اندازه کنید
+Build a helper that uses tools	دستیاری بسازید که از ابزار استفاده می‌کند
+Build a small search in three programs, then let a model answer from the page it finds.	در سه برنامه جست‌وجویی کوچک بسازید، بعد بگذارید مدلی از صفحهٔ پیداشده پاسخ دهد.
+Build the dict count: each word is a key, and its value is how often the word comes.	دیکشنری count را بسازید: هر کلمه یک کلید است و مقدارش تعداد دفعه‌هایی که آن کلمه می‌آید.
+Build the list long with only those words that have more than four letters.	فهرست long را فقط با کلمه‌هایی بسازید که بیش از چهار حرف دارند.
+But a cut can fall in the middle of the answer. Then no piece holds all of it.	اما برش ممکن است وسط پاسخ بیفتد. آن وقت هیچ تکه‌ای همهٔ آن را ندارد.
+But a tiny step can get lost when it is added to a big weight. So the weights are also kept in 32 bits, and the steps are added there.	اما گامی ریز وقتی به وزنی بزرگ اضافه شود ممکن است گم شود. پس وزن‌ها در 32 بیت هم نگه داشته می‌شوند و گام‌ها آنجا اضافه می‌شوند.
+But someone who knows everybody shares friends with all. So divide by the number of all friends that the two have.	اما کسی که همه را می‌شناسد با همه دوست مشترک دارد. پس بر تعداد همهٔ دوستان آن دو تقسیم کنید.
+By chance {}, in truth {}: kappa {}	از سر شانس {}، در واقع {}: کاپا {}
+By its description	از روی توضیحش
+By its stars	از روی ستاره‌هایش
+By layers	لایه به لایه
+Call a tool by its name	ابزاری را با نامش صدا بزنید
+Care of the machine	نگهداری از دستگاه
+Celebrate, it is better	جشن می‌گیرم، بهتر است
+Cem knows so many people that 3 says little.	Cem آن‌قدر آدم می‌شناسد که 3 چیز زیادی نمی‌گوید.
+Change a single digit, and the code is a different one. Write it in your log, and you will always know which data it was.	یک رقم را تغییر دهید و کد فرق می‌کند. آن را در گزارشتان بنویسید تا همیشه بدانید کدام داده بود.
+Change how fast and how high the voice speaks.	سرعت و زیری صدا را تغییر دهید.
+Change how long a slice is, and how far it is to the next one.	طول برش و فاصله تا برش بعدی را تغییر دهید.
+Change how often both say yes, and how often they agree.	تغییر دهید که هر دو چقدر بله می‌گویند و چقدر موافق‌اند.
+Change only a part	فقط بخشی را تغییر دهید
+Change the length and the frames in each second.	طول و تعداد فریم در ثانیه را تغییر دهید.
+Change the length of the walks and how many there are.	طول گشت‌ها و تعدادشان را تغییر دهید.
+Change the number of things, and how many are picked for a closer look.	تعداد کالاها و اینکه چندتا برای نگاه دقیق‌تر برداشته شود را تغییر دهید.
+Change the size of the model and the bits. How many cards does it take?	اندازهٔ مدل و بیت‌ها را تغییر دهید. چند کارت لازم است؟
+Change the size of the picture and the number of steps.	اندازهٔ تصویر و تعداد گام‌ها را تغییر دهید.
+Change the size of the pieces and how much they overlap. Does one piece hold the whole answer?	اندازهٔ تکه‌ها و مقدار همپوشانی را تغییر دهید. آیا یک تکه تمام پاسخ را دارد؟
+Change the strength. Then switch the mask on.	شدت را تغییر دهید. بعد ماسک را روشن کنید.
+Change the tries and the share that is right. When is there nothing to learn?	تعداد تلاش‌ها و سهم درست‌ها را تغییر دهید. کی چیزی برای یادگیری نیست؟
+Check the exercise	تمرین را بررسی کنید
+Choose a question and a number. Then let the model make a mistake in the form.	پرسشی و عددی را انتخاب کنید. بعد بگذارید مدل در فرم اشتباه کند.
+Choose a question and see which pages point the same way.	پرسشی را انتخاب کنید و ببینید کدام صفحه‌ها به همان سو اشاره می‌کنند.
+Choose a question. Then decide how much each of the two lists counts.	پرسشی را انتخاب کنید. بعد تعیین کنید هر یک از دو فهرست چقدر سهم دارد.
+Choose a row and change its price. Then put it back.	سطری را انتخاب کنید و قیمتش را تغییر دهید. بعد آن را برگردانید.
+Choose a text and go through the steps.	متنی را انتخاب کنید و گام‌ها را طی کنید.
+Choose a way	راهی را انتخاب کنید
+Choose an error. Find its line and see how it is repaired.	خطایی را انتخاب کنید. خطش را پیدا کنید و ببینید چگونه درست می‌شود.
+Choose how far to count, then go through the loop step by step.	انتخاب کنید تا کجا بشمارد، بعد حلقه را گام به گام طی کنید.
+Choose how many days to look back. Which two help most?	انتخاب کنید چند روز به عقب نگاه شود. کدام دو تا بیشتر کمک می‌کنند؟
+Choose how many pages are brought, and how many are kept.	انتخاب کنید چند صفحه آورده شود و چندتا نگه داشته شود.
+Choose the first value, and how many times 1 is added.	مقدار اول را انتخاب کنید، و اینکه چند بار 1 اضافه شود.
+Choose the kind of number and the size of one step.	نوع عدد و اندازهٔ یک گام را انتخاب کنید.
+Choose the number. See what each line shows.	عدد را انتخاب کنید. ببینید هر خط چه نشان می‌دهد.
+Choose the reward and give the robot more time.	پاداش را انتخاب کنید و به ربات وقت بیشتری بدهید.
+Choose what goes in, and how many times the function is used.	انتخاب کنید چه وارد شود و تابع چند بار استفاده شود.
+Choose what the model guessed, and read it slice by slice.	انتخاب کنید مدل چه حدس زده و آن را برش به برش بخوانید.
+Choose what the model wrote and count the mistakes.	انتخاب کنید مدل چه نوشته و اشتباه‌ها را بشمارید.
+Clean a text	متنی را تمیز کنید
+Clearer orders, a better model	دستورهای روشن‌تر، مدل بهتر
+Click an atom and change the rounds.	روی اتمی کلیک کنید و تعداد دورها را تغییر دهید.
+Click the words to add them to the text. Then choose which one to look up.	روی کلمه‌ها کلیک کنید تا به متن اضافه شوند. بعد انتخاب کنید کدام را پیدا کند.
+Click two people. Which pair fits best?	روی دو نفر کلیک کنید. کدام جفت از همه مناسب‌تر است؟
+Clicks	کلیک‌ها
+Clicks ÷ (clicks + the weight of the crowd).	کلیک‌ها ÷ (کلیک‌ها + وزن عموم).
+Code lab	آزمایشگاه کد
+Colours cost nothing extra.	رنگ هزینهٔ اضافه ندارد.
+Command or Ctrl with Enter runs it too	با Command یا Ctrl به‌همراه Enter هم اجرا می‌شود
+Compare with < for smaller, > for bigger and == for equal. The answer is always True or False.	با < برای کوچک‌تر، > برای بزرگ‌تر و == برای برابر مقایسه کنید. پاسخ همیشه True یا False است.
+Count all three and divide by the number of words that were said. This is the word error rate.	هر سه را بشمارید و بر تعداد کلمه‌های گفته‌شده تقسیم کنید. این نرخ خطای کلمه است.
+Count each pair of neighbours. The most frequent one is joined first.	هر جفت همسایه را بشمارید. پرتکرارترین اول یکی می‌شود.
+Count how many words of the question a page shares. That is already a search, only not a good one.	بشمارید صفحه چند کلمهٔ مشترک با پرسش دارد. همین هم جست‌وجوست، فقط جست‌وجوی خوبی نیست.
+Count the names among the nearest ones. The most frequent wins.	نام‌ها را میان نزدیک‌ترین‌ها بشمارید. پرتکرارترین برنده است.
+Count the pages whose word list holds the word. Ask first whether the count is 0.	صفحه‌هایی را بشمارید که فهرست کلمه‌هایشان این کلمه را دارد. اول بپرسید شمار 0 است یا نه.
+Count the pairs with zip(pieces, pieces[1:]). Then walk with a while loop: on a hit go two places on, otherwise one.	جفت‌ها را با zip(pieces, pieces[1:]) بشمارید. بعد با حلقهٔ while جلو بروید: در صورت اصابت دو جایگاه، وگرنه یکی.
+Count the words	کلمه‌ها را بشمارید
+Count the words of a text	کلمه‌های یک متن را بشمارید
+Count three things: said 1 and true 1, all it said 1, all that are truly 1.	سه چیز را بشمارید: گفته 1 و واقعاً 1، همهٔ آنچه 1 گفته، همهٔ آنچه واقعاً 1 است.
+Cut the batch into more parts until it fits.	دسته را به بخش‌های بیشتری ببُرید تا جا شود.
+Cut the book into pieces	کتاب را تکه‌تکه کنید
+Cutting does not change how loud it is.	بریدن، بلندی صدا را تغییر نمی‌دهد.
+Day of the cut	روز برش
+Day {}: the model is off by {}, last week by {}	روز {}: خطای مدل {}، خطای هفتهٔ پیش {}
+Days − the longest look back.	روزها − بلندترین نگاه به عقب.
+Decide and repeat	تصمیم و تکرار
+Delete files	حذف فایل‌ها
+Did it find it, did it use it?	پیدایش کرد؟ استفاده‌اش کرد؟
+Distance to {}: {}. But {} voices are inside the limit: it is too wide	فاصله تا {}: {}. اما {} صدا درون حد هستند: حد زیادی گشاد است
+Distance to {}: {}. Inside the limit: the same person	فاصله تا {}: {}. درون حد: همان شخص
+Distance to {}: {}. Outside the limit: nobody we know	فاصله تا {}: {}. بیرون حد: کسی که نمی‌شناسیم
+Divide the side by 8, take it times itself, then × 4 layers.	ضلع را بر 8 تقسیم کنید، در خودش ضرب کنید، بعد × 4 لایه.
+Do it for each	برای هر کدام انجام بده
+Drag the new voice and set the limit. Who is let in?	صدای تازه را بکشید و حد را تنظیم کنید. چه کسی راه داده می‌شود؟
+Draw the lines first	اول خط‌ها را بکشید
+Drop both ideas	هر دو ایده را کنار می‌گذارم
+Each new piece starts size − overlap words later. Take the overlap off the text, then divide.	هر تکهٔ تازه به اندازهٔ (اندازه − همپوشانی) کلمه جلوتر شروع می‌شود. همپوشانی را از متن کم کنید، بعد تقسیم کنید.
+Each row is one day: the weekday, how warm it was, whether there was an offer, the sales of yesterday and of a week ago. The last column is what to predict.	هر سطر یک روز است: روز هفته، گرمای هوا، بودن یا نبودن تخفیف، فروش دیروز و هفتهٔ پیش. ستون آخر همان است که باید پیش‌بینی شود.
+Each setting is trained once for every fold.	هر تنظیم برای هر بخشِ اعتبارسنجی یک بار آموزش می‌بیند.
+Each step is right {}% of the time. How often are {} steps in a row all right, in %?	هر گام {}% وقت‌ها درست است. هر چند وقت {} گام پشت سر هم همگی درست‌اند، به %؟
+Each value has a position, and counting starts at 0. So temps[0] is the first value. temps[-1] is the last.	هر مقدار جایگاهی دارد و شمارش از 0 شروع می‌شود. پس temps[0] مقدار اول است. temps[-1] آخری است.
+Eight animals are few. A heavy cat can still fool it.	هشت حیوان کم است. یک گربهٔ سنگین هنوز می‌تواند گولش بزند.
+Eight times as much	هشت برابر
+Even the owner is turned away	حتی صاحب صدا هم رد می‌شود
+Every click says a little more. Step by step, the person's own taste counts more and the crowd counts less.	هر کلیک کمی بیشتر می‌گوید. گام به گام سهم سلیقهٔ خود شخص بیشتر و سهم عموم کمتر می‌شود.
+Every different word gets its own column.	هر کلمهٔ متفاوت ستون خودش را می‌گیرد.
+Every page is found and followed	همهٔ صفحه‌ها پیدا و رعایت می‌شوند
+Every piece of text gets a place on a map of meaning. Texts about the same thing point the same way.	هر تکه متن جایی روی نقشهٔ معنا می‌گیرد. متن‌هایی دربارهٔ یک چیز به یک سو اشاره می‌کنند.
+Every table into strips	هر جدول به چند نوار
+Every token reads the whole model once: memory speed ÷ model size.	هر توکن یک بار تمام مدل را می‌خواند: سرعت حافظه ÷ اندازهٔ مدل.
+Every value of one knob meets every value of the others: multiply.	هر مقدار یک پیچ تنظیم با هر مقدار بقیه جفت می‌شود: ضرب کنید.
+Everyone gets errors, all the time. Read the red box: it names the line and says what to do.	همه مدام با خطا روبه‌رو می‌شوند. کادر قرمز را بخوانید: خط را نام می‌برد و می‌گوید چه کنید.
+Experts at work ÷ all experts.	متخصص‌های مشغول ÷ همهٔ متخصص‌ها.
+Faithful answers	پاسخ‌های وفادار
+Few people look that far.	کمتر کسی تا آنجا نگاه می‌کند.
+Fewer, better steps	گام‌های کمتر و بهتر
+Find the largest number in temps and its position. Store them in best and place. Write the loop yourself, without max.	بزرگ‌ترین عدد temps و جایگاهش را پیدا کنید. آن‌ها را در best و place ذخیره کنید. حلقه را خودتان بنویسید، بدون max.
+Find the right page	صفحهٔ درست را پیدا کنید
+Find this person's two numbers, so that the known stars fit.	دو عدد این شخص را پیدا کنید، طوری که ستاره‌های معلوم جور شوند.
+First a list with math.exp(x) for every x, then its sum.	اول فهرستی با math.exp(x) برای هر x، بعد جمع آن.
+First count for each word what follows it, in a dict inside a dict. Then take the largest count.	اول برای هر کلمه بشمارید چه پس از آن می‌آید، در دیکشنری‌ای درون دیکشنری. بعد بزرگ‌ترین شمار را بردارید.
+First hit on place	اصابت اول در جایگاه
+First lines	خط‌های اول
+First look back	نگاه اول به عقب
+First number	عدد اول
+First the text becomes sounds. The same letter can sound different in another word, so the model must know the word.	اول متن به آواها تبدیل می‌شود. یک حرف در کلمه‌ای دیگر می‌تواند جور دیگری خوانده شود، پس مدل باید کلمه را بشناسد.
+First value	مقدار اول
+First x = 5, then x = x + 2. What is in x now?	اول x = 5، بعد x = x + 2. حالا در x چیست؟
+Five people gave stars to five films. Many cells are empty, because nobody has seen everything.	پنج نفر به پنج فیلم ستاره دادند. خانه‌های زیادی خالی‌اند، چون کسی همه چیز را ندیده است.
+Five small programs in Python, from one line to a word counter. Nothing to install.	پنج برنامهٔ کوچک Python، از یک خط تا یک کلمه‌شمار. بدون نصب هیچ چیز.
+Fizz and buzz	Fizz و buzz
+For a long job an agent makes a plan. It does one step, looks at the result, corrects it, and goes on.	عامل برای کاری بلند نقشه می‌ریزد. یک گام برمی‌دارد، نتیجه را می‌بیند، درستش می‌کند و ادامه می‌دهد.
+For each slice the computer works out how strong the low and the high tones are. One slice becomes one column of the sound picture.	رایانه برای هر برش حساب می‌کند نغمه‌های بم و زیر چقدر قوی‌اند. هر برش یک ستون از تصویر صدا می‌شود.
+For that you must look at every value, in a list or in a dictionary.	برای آن باید همهٔ مقدارها را ببینید، چه در فهرست چه در دیکشنری.
+For the mean of a column, add up its values and divide by the number of rows.	برای میانگین یک ستون، مقدارهایش را جمع کنید و بر تعداد سطرها تقسیم کنید.
+Four errors come again and again. Each name tells you what to look for.	چهار خطا بارها و بارها پیش می‌آیند. نام هر کدام می‌گوید دنبال چه بگردید.
+Four machines hold the same model. The batch is shared out, and each machine works on its own part.	چهار ماشین یک مدل را دارند. دسته تقسیم می‌شود و هر ماشین روی بخش خودش کار می‌کند.
+Fourteen days would work too.	چهارده روز هم کار می‌کند.
+Frames in a second	فریم در ثانیه
+Friday	جمعه
+Friends in common ÷ all friends of the two, each counted once.	دوستان مشترک ÷ همهٔ دوستان آن دو، هر کدام یک بار شمرده شود.
+Friends in common: {}. Friends in all: {}. They fit: {}	دوستان مشترک: {}. همهٔ دوستان: {}. تناسب: {}
+From an expert who has seen it	از کارشناسی که آن را دیده
+From letters to a voice	از حرف‌ها به صدای انسان
+From scores to chances	از امتیاز به احتمال
+From sound to letters	از صدا به حرف‌ها
+From the length of the film	از طول فیلم
+From the stars people gave	از ستاره‌هایی که مردم داده‌اند
+Functions that belong to a text follow after a dot. strip() removes the space at both ends, lower() makes all letters small.	تابع‌هایی که مال متن‌اند پس از نقطه می‌آیند. strip() فاصله‌های دو سر را برمی‌دارد و lower() همهٔ حرف‌ها را کوچک می‌کند.
+Get the loss below 0.2	اتلاف را به زیر 0.2 برسانید
+Give a language model a sum and let it try several times. Each try thinks in its own way.	به یک مدل زبانی یک مسئلهٔ حساب بدهید و بگذارید چند بار تلاش کند. هر تلاش به شیوهٔ خودش فکر می‌کند.
+Give both ways the same number of looks. Which one ends closer?	به هر دو راه تعداد نگاه برابر بدهید. کدام نزدیک‌تر تمام می‌شود؟
+Give each person two numbers, and each film two numbers. Multiply them in pairs and add up. That should give the stars.	به هر نفر دو عدد و به هر فیلم دو عدد بدهید. جفت‌جفت ضرب کنید و جمع بزنید. باید ستاره‌ها به دست بیاید.
+Give rare words more weight	به کلمه‌های کمیاب وزن بیشتری بدهید
+Give the agent only the keys that its job needs. A door without a key stays shut, whatever the page says.	فقط کلیدهایی را به عامل بدهید که کارش لازم دارد. دری که کلیدش نیست بسته می‌ماند، صفحه هر چه می‌خواهد بگوید.
+Give work a name	به کار نامی بدهید
+Go to a step of the run	به یکی از گام‌های اجرا بروید
+Good cases ÷ all cases.	موردهای خوب ÷ همهٔ موردها.
+Good on what it learned from, bad on new rows: it learned them by heart.	روی آنچه یاد گرفته خوب، روی سطرهای تازه بد: آن‌ها را از بر کرده است.
+Graphics cards cannot add 16 bits	کارت گرافیک نمی‌تواند 16 بیتی جمع کند
+Guess from the nearest example	حدس از روی نزدیک‌ترین نمونه
+Guess the length of the rhythm. When is the rest smallest?	طول ضرباهنگ را حدس بزنید. باقی‌مانده کی کمترین است؟
+Guesses	حدس‌ها
+Half the bits while training	نصف بیت‌ها هنگام آموزش
+Height of the voice	زیری صدا
+Here are eight weeks of a small ice cream shop: how many cups it sold each day. It looks like a tangle.	این هشت هفته از یک بستنی‌فروشی کوچک است: هر روز چند لیوان فروخته. درهم‌وبرهم به نظر می‌رسد.
+Hide a film that the person really chose, and let the model make its list. Is the film among the first five?	فیلمی را که شخص واقعاً انتخاب کرده پنهان کنید و بگذارید مدل فهرستش را بسازد. آیا فیلم در پنج‌تای اول است؟
+Hiding is not the aim.	هدف پنهان کردن نیست.
+Hits on places {} and {}: NDCG {}	اصابت در جایگاه‌های {} و {}: NDCG {}
+Hours and minutes	ساعت و دقیقه
+How a model calls a tool	مدل چگونه ابزاری را صدا می‌زند
+How alike are two meanings?	دو معنا چقدر شبیه‌اند؟
+How big the number is	بزرگی عدد را
+How do you choose test days for a forecast?	روزهای آزمون یک پیش‌بینی را چگونه انتخاب می‌کنید؟
+How likely each move should be	احتمال هر حرکت را
+How long can I send it back?	تا کی می‌توانم پسش بفرستم؟
+How many doublings?	چند بار دو برابر؟
+How many times + 1	چند بار + 1
+How many words are wrong?	چند کلمه غلط است؟
+How much is {} × 24?	{} × 24 چند می‌شود؟
+How much noise is called the strength. A little keeps your shapes. A lot, and your picture is forgotten.	به مقدار نویز شدت می‌گویند. کم باشد، شکل‌هایتان می‌ماند. زیاد باشد، تصویرتان فراموش می‌شود.
+How often it is used	چند بار استفاده می‌شود
+How the model uses the page	شیوهٔ استفادهٔ مدل از صفحه
+How warm is {} °C in Fahrenheit?	{} °C به فارنهایت چند درجه است؟
+I cannot log in	نمی‌توانم وارد شوم
+I read the error, correct the form and try again.	خطا را می‌خوانم، فرم را درست می‌کنم و دوباره امتحان می‌کنم.
+I want my money again	پولم را پس می‌خواهم
+If nothing changes, the loop never ends. Then you stop the program yourself. On most computers the keys are Ctrl and C.	اگر چیزی تغییر نکند، حلقه هرگز تمام نمی‌شود. آن وقت خودتان برنامه را متوقف می‌کنید. در بیشتر رایانه‌ها با کلیدهای Ctrl و C.
+If the answer changes when a part is off, the part was used.	اگر با خاموش شدن بخشی پاسخ تغییر کند، از آن بخش استفاده شده بود.
+If the word is in count, add 1. Otherwise begin with 1.	اگر کلمه در count هست، 1 اضافه کنید. وگرنه با 1 شروع کنید.
+In code, = does not mean equal. It means: work out the right side, then store it under the name on the left.	در کد، = به معنی برابر نیست. یعنی: سمت راست را حساب کن، بعد زیر نام سمت چپ ذخیره کن.
+In the result	در نتیجه
+In the settings of the run	در تنظیمات اجرا
+In training, a number usually takes 32 bits. With 16 bits it needs half the memory, and most sums run faster.	در آموزش هر عدد معمولاً 32 بیت می‌گیرد. با 16 بیت نصف حافظه را می‌خواهد و بیشتر حساب‌ها سریع‌تر می‌شوند.
+Inputs × outputs, plus one bias for each output.	ورودی‌ها × خروجی‌ها، به‌اضافهٔ یک بایاس برای هر خروجی.
+Inside the function this name gets a value only later. Give it a value first, or pass it in as an argument.	درون تابع، این نام تازه بعداً مقدار می‌گیرد. اول به آن مقدار بدهید، یا آن را به‌عنوان آرگومان بفرستید.
+Is it a prime number?	آیا عدد اول است؟
+Is the list good?	آیا فهرست خوب است؟
+Is this review friendly? People must write the answers that a model learns from. So let two people judge the same 20 texts.	آیا این نظر دوستانه است؟ پاسخ‌هایی را که مدل از آن‌ها یاد می‌گیرد باید آدم‌ها بنویسند. پس بگذارید دو نفر دربارهٔ همان 20 متن داوری کنند.
+It adds 1 to every number	به هر عدد 1 اضافه می‌کند
+It adds 1 to the first number	به عدد اول 1 اضافه می‌کند
+It already finds nearly every page.	همین حالا تقریباً همهٔ صفحه‌ها را پیدا می‌کند.
+It becomes more likely, 5 is above zero	محتمل‌تر می‌شود، 5 بالای صفر است
+It can only judge pages that it gets to read.	فقط دربارهٔ صفحه‌هایی می‌تواند داوری کند که برای خواندن می‌گیرد.
+It compares what a model said with the truth. You will meet this number on every page about tests.	آنچه را مدل گفته با حقیقت مقایسه می‌کند. این عدد را در هر صفحه‌ای دربارهٔ آزمون‌ها می‌بینید.
+It counts every word the same. But one lost word can turn the meaning around.	همهٔ کلمه‌ها را یکسان می‌شمارد. اما یک کلمهٔ گم‌شده می‌تواند معنی را وارونه کند.
+It does not fit in one.	در یکی جا نمی‌شود.
+It fits. Passes before one step: {}	جا می‌شود. گذرها پیش از یک گام: {}
+It follows what is rewarded.	مدل دنبال چیزی می‌رود که پاداش دارد.
+It has none yet.	هنوز ستاره‌ای ندارد.
+It is a goal. So this shot becomes a bit more likely next time. After a miss, nothing changes here.	گل می‌شود. پس این شوت دفعهٔ بعد کمی محتمل‌تر می‌شود. پس از یک شوت ناموفق، اینجا چیزی تغییر نمی‌کند.
+It is a good sign, but try new ones	نشانهٔ خوبی است، اما نمونه‌های تازه را امتحان کنید
+It is a smaller picture	تصویر کوچک‌تر است
+It is chance that you can repeat, if you know the seed.	شانسی است که اگر بذر را بدانید می‌توانید تکرارش کنید.
+It is right for every animal	برای همهٔ حیوان‌ها درست است
+It is right for everyone who is not ill: 100 − the share who are.	برای هر کس که بیمار نیست درست است: 100 − سهم بیماران.
+It is the rhythm that matters, not the amount.	ضرباهنگ مهم است، نه مقدار.
+It is. Python itself wrote this message.	نصب است. خود Python این پیام را نوشته.
+It may help a little, but it is not exact.	شاید کمی کمک کند، اما دقیق نیست.
+It needs {} GB and does not fit	{} GB لازم دارد و جا نمی‌شود
+It never goes past the number in the brackets.	هرگز از عدد درون پرانتز جلوتر نمی‌رود.
+It never sees a map.	هرگز نقشه‌ای نمی‌بیند.
+It only knows moves and rewards.	فقط حرکت‌ها و پاداش‌ها را می‌شناسد.
+It only writes text. A form is text too.	مدل فقط متن می‌نویسد. فرم هم متن است.
+It printed far too much, so it was stopped. Check when the loop ends.	بیش از حد چاپ کرد و متوقف شد. ببینید حلقه کی تمام می‌شود.
+It puts a 1 at the end	یک 1 به آخر اضافه می‌کند
+It ran and printed nothing. print(…) shows a value.	اجرا شد و چیزی چاپ نکرد. print(…) یک مقدار را نشان می‌دهد.
+It ran for ten seconds without an end. Most often a while loop never becomes False: check that something in the loop changes what it asks about.	ده ثانیه بی‌پایان اجرا شد. بیشتر وقت‌ها شرط یک حلقهٔ while هرگز False نمی‌شود: ببینید چیزی درون حلقه، آنچه را می‌پرسد تغییر می‌دهد یا نه.
+It still shows the way.	شبکه همچنان راه را نشان می‌دهد.
+It takes {} cards, so it must be cut	{} کارت لازم دارد، پس باید بریده شود
+It would have shown big mistakes. It is only small.	اشتباه‌های بزرگ را نشان می‌داد. فقط کوچک است.
+It would only fail sooner.	فقط زودتر شکست می‌خورد.
+Join each speck of noise to a picture with a straight line. The network learns which way the lines lead.	هر ذرهٔ نویز را با خطی راست به یک تصویر وصل کنید. شبکه یاد می‌گیرد خط‌ها به کدام سو می‌روند.
+Join equal neighbours first, then take out the blanks.	اول همسایه‌های یکسان را یکی کنید، بعد جاهای خالی را بردارید.
+Kappa takes this chance away: 0 is no better than chance, 1 is perfect. Is it low? Then write clearer rules and try again.	کاپا این شانس را کم می‌کند: 0 بهتر از شانس نیست و 1 بی‌نقص است. پایین است؟ پس قاعده‌های روشن‌تری بنویسید و دوباره امتحان کنید.
+Keep a sum and a count for every city. Divide at the end.	برای هر شهر یک جمع و یک شمار نگه دارید. در پایان تقسیم کنید.
+Keep one of them in a third name before you write over it.	پیش از آنکه روی یکی بنویسید، آن را زیر نام سومی نگه دارید.
+Keep the long words	کلمه‌های بلند را نگه دارید
+Keep the result in a name. Build the new inputs: result if x == "last", otherwise x.	نتیجه را زیر یک نام نگه دارید. ورودی‌های تازه را بسازید: اگر x == "last" بود result، وگرنه x.
+Keep the values above the limit. Add them and divide by how many were kept.	مقدارهای بالای حد را نگه دارید. جمعشان کنید و بر تعداد مانده‌ها تقسیم کنید.
+Keys the agent does not get	کلیدهایی که عامل نمی‌گیرد
+Kind of number	نوع عدد
+Learn the habit itself	خود عادت را یاد بگیرید
+Learning by trying, in depth	یادگیری با آزمون‌وخطا، عمیق‌تر
+Length of a slice	طول برش
+Length was not rewarded.	به طول پاداشی داده نشد.
+Let a loop do the work	بگذارید حلقه کار را انجام دهد
+Let it answer from the page	بگذارید از روی صفحه پاسخ دهد
+Let one result feed the next	بگذارید یک نتیجه به بعدی برسد
+Let the clicks come in. When does the order change?	بگذارید کلیک‌ها بیایند. ترتیب کی عوض می‌شود؟
+Let the player shoot and watch the chances.	بگذارید بازیکن شوت بزند و احتمال‌ها را تماشا کنید.
+Let the sketch count more or less, and change the words.	سهم طرح را کم یا زیاد کنید و کلمه‌ها را تغییر دهید.
+Likes and links	پسندها و پیوندها
+Limit {}: {} of {} faults found, {} false alarms	حد {}: {} از {} خرابی پیدا شد، {} هشدار الکی
+Line {}	خط {}
+Line {} runs next, inside {}.	بعد خط {} اجرا می‌شود، درون {}.
+Line {} runs next.	بعد خط {} اجرا می‌شود.
+Lists, texts and tables	فهرست‌ها، متن‌ها و جدول‌ها
+Long and good are two different things.	بلند و خوب دو چیز متفاوت‌اند.
+Long answers, good or not	پاسخ‌های بلند، خوب یا بد
+Look again, more closely	دوباره و دقیق‌تر نگاه کنید
+Look at how many friends there are in all.	ببینید روی هم چند دوست هست.
+Look at the bakery's days	به روزهای نانوایی نگاه کنید
+Look for a seed that scores higher	دنبال بذری با امتیاز بالاتر می‌گردم
+Look it up by name	با نام پیدایش کنید
+Look it up, if it wrote a note	اگر یادداشت نوشته، سراغ آن برود
+Look up	پیدا کردن
+Look up each key, then calculate with the values.	هر کلید را پیدا کنید، بعد با مقدارها حساب کنید.
+Looks	نگاه‌ها
+Loss that jumps up and down means the steps are too big.	اتلافی که بالا و پایین می‌پرد یعنی گام‌ها زیادی بزرگ‌اند.
+Low temperature: the likeliest token nearly always. High: more surprises.	دمای پایین: تقریباً همیشه محتمل‌ترین توکن. بالا: غافلگیری بیشتر.
+Lower the limit	حد را پایین می‌آورم
+Lower the strength	شدت را کم می‌کنم
+Make text small letters, take out the commas and dots, and cut it into words. Store the list in words.	حرف‌های text را کوچک کنید، ویرگول‌ها و نقطه‌ها را بردارید و به کلمه‌ها ببُرید. فهرست را در words ذخیره کنید.
+Make the job longer, and choose how many notes are written for each page.	کار را بلندتر کنید و انتخاب کنید برای هر صفحه چند یادداشت نوشته شود.
+Make the job longer, and choose how many slips the checks find.	کار را بلندتر کنید و انتخاب کنید بررسی‌ها چه سهمی از لغزش‌ها را پیدا کنند.
+Make the number a text with str()	عدد را با str() به متن تبدیل کنید
+Make the picture bigger	تصویر را بزرگ‌تر می‌کنم
+Many models want a table with rows and columns. But numbers over time are only one long row.	خیلی از مدل‌ها جدولی با سطر و ستون می‌خواهند. اما عددها در گذر زمان فقط یک ردیف بلندند.
+Many things in a row	چیزهای زیاد در یک ردیف
+Mask	ماسک
+May I delete this?	اجازه هست این را حذف کنم؟
+May I use your voice?	اجازه هست از صدایتان استفاده کنم؟
+Meaning counts	سهم معنا
+Measure the simplest rule	ساده‌ترین قاعده را بسنجید
+Minutes	دقیقه
+Mistake	اشتباه
+More documents do not make the answers more faithful.	سند بیشتر پاسخ‌ها را وفادارتر نمی‌کند.
+More kinds of AI	انواع دیگر هوش مصنوعی
+More letters	حرف‌های بیشتر
+More machines do not make it forget.	ماشین بیشتر باعث فراموشی نمی‌شود.
+More steps mean more places to slip.	گام بیشتر یعنی جای بیشتر برای لغزیدن.
+More time does not bring a page that is missing.	وقت بیشتر صفحه‌ای را که نیست نمی‌آورد.
+Most of the time goes into talking	بیشتر وقت صرف حرف زدن می‌شود
+Most work needs several steps, and each one builds on the one before.	بیشتر کارها چند گام می‌خواهند و هر گام روی گام پیش ساخته می‌شود.
+Move the cut. Does the model always beat last week?	برش را جابه‌جا کنید. آیا مدل همیشه از هفتهٔ پیش بهتر است؟
+Move the expectation. When are the pushes smallest?	انتظار را جابه‌جا کنید. فشارها کی کمترین‌اند؟
+Move the limit and find the best score.	حد را جابه‌جا کنید و بهترین امتیاز را پیدا کنید.
+Move the limit. Find all faults with few false alarms.	حد را جابه‌جا کنید. همهٔ خرابی‌ها را با هشدار الکیِ کم پیدا کنید.
+Move the limit. The filter and the mean follow.	حد را جابه‌جا کنید. فیلتر و میانگین دنبالش می‌آیند.
+Move the position, also below zero and past the end.	جایگاه را جابه‌جا کنید، زیر صفر و بعد از پایان هم.
+Move the target. Then set the multiplier to 1.	هدف را جابه‌جا کنید. بعد ضریب را روی 1 بگذارید.
+Move the temperature and watch which line runs.	دما را جابه‌جا کنید و ببینید کدام خط اجرا می‌شود.
+Move the two hits through the list.	دو اصابت را در فهرست جابه‌جا کنید.
+Multiply and add	ضرب و جمع
+Multiply by	ضرب در
+Multiply by the slope once for every layer.	برای هر لایه یک بار در شیب ضرب کنید.
+Multiply each input by its weight, add them up, then add the bias.	هر ورودی را در وزنش ضرب کنید، جمع بزنید، بعد بایاس را اضافه کنید.
+Multiply number by number, then add up.	عدد به عدد ضرب کنید، بعد جمع بزنید.
+Multiply the chance of one step by itself, once for each step.	احتمال یک گام را در خودش ضرب کنید، برای هر گام یک بار.
+Multiply the lists number by number and add up.	فهرست‌ها را عدد به عدد ضرب کنید و جمع بزنید.
+Multiply the numbers in pairs, then add up.	عددها را جفت‌جفت ضرب کنید، بعد جمع بزنید.
+Multiply the possibilities of everything that was not noted.	تعداد حالت‌های هر چه را یادداشت نشده در هم ضرب کنید.
+Multiply the slopes along the way.	شیب‌ها را در طول مسیر در هم ضرب کنید.
+Multiply the two shares: the page must be found, and then followed.	دو سهم را در هم ضرب کنید: صفحه باید پیدا شود و بعد رعایت شود.
+Multiply two tables	دو جدول را در هم ضرب کنید
+Multiply x by	ضرب x در
+My program	برنامهٔ من
+My screen stays black	صفحهٔ نمایشم سیاه می‌ماند
+NameError: unknown name. TypeError: kinds that do not fit. IndexError: no such position.	NameError: نام ناشناخته. TypeError: نوع‌هایی که جور نیستند. IndexError: چنین جایگاهی نیست.
+Nearest page: {}, fit {}	نزدیک‌ترین صفحه: {}، تناسب {}
+Nearly all texts get the same answer	تقریباً همهٔ متن‌ها یک پاسخ می‌گیرند
+Neither of them	هیچ‌کدام
+Neurons × the share that stays.	نورون‌ها × سهمی که می‌ماند.
+New chance	احتمال تازه
+New here	تازه‌وارد
+New weight = weight − step size × slope.	وزن تازه = وزن − اندازهٔ گام × شیب.
+News travels one bond in each round.	خبر در هر دور یک پیوند جلو می‌رود.
+Next exercise	تمرین بعدی
+No name holds a value yet.	هنوز هیچ نامی مقداری ندارد.
+No piece holds the whole answer	هیچ تکه‌ای تمام پاسخ را ندارد
+No row is left, so there is no mean	سطری نمانده، پس میانگینی هم نیست
+No word has to be the same. The question about a black screen finds the page about the display.	لازم نیست هیچ کلمه‌ای یکی باشد. پرسش دربارهٔ صفحهٔ سیاه، صفحهٔ مربوط به نمایشگر را پیدا می‌کند.
+No, it never sees that page	نه، هرگز آن صفحه را نمی‌بیند
+No, nothing came back	نه، چیزی برنگشت
+No, the next round goes on from there.	نه، دور بعد از همان‌جا ادامه می‌دهد.
+No, the simple guess is better	نه، حدس ساده بهتر است
+No, the word is missing	نه، آن کلمه نیست
+Nobody has to watch it for that.	لازم نیست کسی برای این کار آن را ببیند.
+Nobody noted the data or the settings. There were {} versions of the data and {} settings. How many runs could it have been?	کسی داده و تنظیمات را یادداشت نکرد. {} نسخه از داده و {} تنظیم بود. چند اجرا ممکن است بوده باشد؟
+Nobody types these numbers in. Training moves them until the known stars fit. Then the empty cells can be filled too.	این عددها را کسی وارد نمی‌کند. آموزش آن‌ها را جابه‌جا می‌کند تا ستاره‌های معلوم جور شوند. آن وقت خانه‌های خالی را هم می‌شود پر کرد.
+Nobody wants that. The saved file can use 16 bits.	کسی این را نمی‌خواهد. فایل ذخیره‌شده می‌تواند 16 بیتی باشد.
+Noise becomes a picture along a path. At every stop the network looks, and says which way to go.	نویز در طول یک مسیر به تصویر تبدیل می‌شود. در هر ایستگاه شبکه نگاه می‌کند و می‌گوید از کدام سو بروید.
+Not at all, it must wait	نمی‌شود، باید صبر کند
+Not at all, use one card	نمی‌برم، یک کارت کافی است
+Not too far at once	یکباره زیاد دور نشوید
+Not yet.	هنوز نه.
+Note four things for each run: the data, the settings, the version of the code, and the result.	برای هر اجرا چهار چیز را یادداشت کنید: داده، تنظیمات، نسخهٔ کد و نتیجه.
+Notes for each page	یادداشت برای هر صفحه
+Nothing can be divided by zero. Check the value under the line first.	هیچ چیز را نمی‌شود بر صفر تقسیم کرد. اول مقدار مخرج را بررسی کنید.
+Nothing changed	چیزی تغییر نکرد
+Nothing has been read yet	هنوز چیزی خوانده نشده
+Nothing in the loop asks about 10.	هیچ چیز در حلقه دربارهٔ 10 نمی‌پرسد.
+Nothing ran, so there are no steps.	چیزی اجرا نشد، پس گامی هم نیست.
+Nothing, points are points	هیچ، امتیاز امتیاز است
+Now any model for tables can learn from it. The first week has no past to look at, so its rows are left out.	حالا هر مدل جدولی می‌تواند از آن یاد بگیرد. هفتهٔ اول گذشته‌ای ندارد، پس سطرهایش کنار گذاشته می‌شوند.
+Now clean up. First join what repeats, then take out the blanks. What is left is the word.	حالا مرتب کنید. اول تکراری‌ها را یکی کنید، بعد جاهای خالی را بردارید. آنچه می‌ماند کلمه است.
+Now divide by four and take one step. It is the same step as with all 64 at once. It only took more passes.	حالا بر چهار تقسیم کنید و یک گام بردارید. همان گامی است که با هر 64 تا با هم می‌شد. فقط گذرهای بیشتری خواست.
+Now give every dot a place. Dots that meet on walks are pulled together, the others are pushed apart. Groups appear by themselves.	حالا به هر نقطه جایی بدهید. نقطه‌هایی که در گشت‌ها به هم می‌رسند به سوی هم کشیده می‌شوند و بقیه دور می‌شوند. گروه‌ها خودبه‌خود پدیدار می‌شوند.
+Now measure the distance to a known voice. Closer than the limit means: the same person.	حالا فاصله تا صدایی آشنا را بسنجید. نزدیک‌تر از حد یعنی: همان شخص.
+Now put it together. This function gets the weight of an animal and answers cat or dog, with one if.	حالا همه را کنار هم بگذارید. این تابع وزن حیوانی را می‌گیرد و با یک if پاسخ cat یا dog می‌دهد.
+Nowhere, it is only chance	هیچ‌جا، فقط شانس است
+Numbers and texts	عددها و متن‌ها
+Numbers behind AI	عددهای پشت هوش مصنوعی
+Numbers over time	عددها در گذر زمان
+Numbers that came as text	عددهایی که متن بودند
+Of the alarms, how many were real: real alarms ÷ all alarms.	از هشدارها چند تا واقعی بود: هشدارهای واقعی ÷ همهٔ هشدارها.
+Of the real cases, how many were found: found ÷ real cases.	از موردهای واقعی چند تا پیدا شد: پیداشده ÷ موردهای واقعی.
+Off by about {} stars. Unseen films: {} and {}	خطا حدود {} ستاره. فیلم‌های ندیده: {} و {}
+Off by {} with one look a step, by {} with two	خطا با یک نگاه در هر گام {}، با دو نگاه {}
+Old chance × (1 + the limit).	احتمال قبلی × (1 + حد).
+Old values, gone	مقدارهای قبلی، رفته
+On Monday a run reaches 91%. On Friday you want it again. But which of the many runs was it?	دوشنبه یک اجرا به 91% می‌رسد. جمعه دوباره آن را می‌خواهید. اما از آن همه اجرا کدام بود؟
+On a bent road, big steps miss the goal. On a straight road, even one long step arrives.	در راه خمیده، گام‌های بزرگ به هدف نمی‌رسند. در راه راست، حتی یک گام بلند هم می‌رسد.
+On new days the model is off by {} on average. "Same as last week" is off by {}. Is the model worth its work?	در روزهای تازه مدل به‌طور میانگین {} خطا دارد. «مثل هفتهٔ پیش» {} خطا دارد. آیا مدل به زحمتش می‌ارزد؟
+On rows kept apart in training	روی سطرهایی که در آموزش کنار گذاشته شدند
+Once, when the code is clean	یک بار، وقتی کد پاک شده است
+One = stores a value. Two == ask whether two values are the same.	یک = مقداری را ذخیره می‌کند. دو == می‌پرسد دو مقدار برابرند یا نه.
+One card is enough	یک کارت کافی است
+One change at a time	هر بار یک تغییر
+One common way: the model looks at slice after slice and guesses a letter for each. A long sound gives the same letter many times.	یک راه رایج: مدل برش‌ها را یکی‌یکی نگاه می‌کند و برای هر کدام حرفی حدس می‌زند. صدای کشیده یک حرف را بارها می‌دهد.
+One file is damaged	یکی از فایل‌ها خراب است
+One line, {} numbers changed. The shape stays (2, 3).	یک خط، {} عدد تغییر کرد. شکل همان (2, 3) می‌ماند.
+One lucky try can mislead. If the model turns everything over for it, its older skills are gone.	یک بار شانس می‌تواند گمراه کند. اگر مدل به‌خاطرش همه چیز را زیرورو کند، مهارت‌های قبلی‌اش از بین می‌روند.
+One machine needs {} seconds for a step. Now {} machines share the work, and talking takes {} seconds. How long is a step?	یک ماشین برای هر گام {} ثانیه لازم دارد. حالا {} ماشین کار را تقسیم می‌کنند و حرف زدن {} ثانیه می‌گیرد. هر گام چقدر طول می‌کشد؟
+One of the values is None, which is nothing. Often a function is missing its return.	یکی از مقدارها None است، یعنی هیچ. بیشتر وقت‌ها تابعی return ندارد.
+One of them may be good.	شاید یکی از آن‌ها خوب باشد.
+One point may be luck.	یک امتیاز شاید شانس باشد.
+One result feeds the next	یک نتیجه به بعدی می‌رسد
+One round of grouping	یک دور گروه‌بندی
+One run may just be lucky. Train with several seeds, and tell the mean and the spread.	یک اجرا شاید فقط خوش‌شانس بوده باشد. با چند بذر آموزش دهید و میانگین و پراکندگی را بگویید.
+One run says nothing about the spread	یک اجرا چیزی دربارهٔ پراکندگی نمی‌گوید
+One score for every page. A word that every page has should not help any of them.	یک امتیاز برای هر صفحه. کلمه‌ای که در همهٔ صفحه‌ها هست نباید به هیچ‌کدام کمک کند.
+One step at a time	هر بار یک گام
+One step of a tokenizer	یک گام از توکن‌ساز
+One that can chat gives real answers. The small demo model works for the steps, but it cannot really talk.	مدلی که گفت‌وگو بلد است پاسخ واقعی می‌دهد. مدل نمایشی کوچک برای گام‌ها کار می‌کند، اما واقعاً نمی‌تواند حرف بزند.
+One way is by layers. Each card holds a few floors and hands its numbers to the next. That needs little talking.	یک راه، لایه به لایه است. هر کارت چند طبقه را نگه می‌دارد و عددهایش را به بعدی می‌دهد. این حرف زدن کمی می‌خواهد.
+Only at the end is the code opened, once, and the big picture appears. Each step had 48 times fewer numbers to clean.	فقط در پایان، کد یک بار باز می‌شود و تصویر بزرگ پدیدار می‌شود. هر گام 48 برابر عدد کمتری برای پاک کردن داشت.
+Only if it is a number	فقط اگر عدد باشد
+Only if one example fits at a time.	فقط اگر هر بار یک نمونه جا شود.
+Only if you ignore the places.	فقط اگر جایگاه‌ها را نادیده بگیرید.
+Only if you train the model again	فقط اگر مدل را دوباره آموزش دهید
+Open a lesson's program	برنامهٔ یک درس را باز کنید
+Open an exercise	تمرینی را باز کنید
+Open any text model you have. If you have none, choose the small demo model on the Models page. It comes with the app. It is a toy: every part works, but what it writes makes no sense.	هر مدل متنی را که دارید باز کنید. اگر ندارید، مدل نمایشی کوچک را در صفحهٔ «مدل‌ها» انتخاب کنید. همراه برنامه می‌آید. اسباب‌بازی است: همهٔ بخش‌هایش کار می‌کنند، اما آنچه می‌نویسد معنایی ندارد.
+Or the page was found, but the answer says something else. Then the answer is not faithful to the page.	یا صفحه پیدا شده، اما پاسخ چیز دیگری می‌گوید. آن وقت پاسخ به صفحه وفادار نیست.
+Our ears hear small steps between low tones, but not between high ones. So there are many narrow bands below and few wide ones above.	گوش ما فاصله‌های کوچک را میان نغمه‌های بم می‌شنود، اما میان نغمه‌های زیر نه. پس پایین نوارهای باریک زیادی هست و بالا چند نوار پهن.
+Output = input + what the layer adds.	خروجی = ورودی + آنچه لایه اضافه می‌کند.
+Overlap ÷ the area both cover together.	همپوشانی ÷ مساحتی که هر دو با هم می‌پوشانند.
+Pages brought	صفحه‌های آورده‌شده
+Pages kept	صفحه‌های نگه‌داشته‌شده
+Pages read	صفحه‌های خوانده‌شده
+Pages × thousandths of a second for each, divided by 1,000.	صفحه‌ها × هزارم ثانیه برای هر کدام، تقسیم بر 1,000.
+Paint small, then enlarge	کوچک بکشید، بعد بزرگ کنید
+Pay the bill	پرداخت صورت‌حساب
+People whose film was in the first five ÷ all people.	کسانی که فیلمشان در پنج‌تای اول بود ÷ همهٔ افراد.
+People × the share that gets the new version.	افراد × سهمی که نسخهٔ تازه را می‌گیرند.
+People × tokens ÷ one million × price.	افراد × توکن‌ها ÷ یک میلیون × قیمت.
+Perhaps, but a wanted change does the same.	شاید، اما تغییر عمدی هم همین کار را می‌کند.
+Pick on the map first, then look	اول انتخاب روی نقشه، بعد نگاه
+Pick the test days at random, and the model has already seen the days after them. In real life nobody has.	اگر روزهای آزمون را تصادفی انتخاب کنید، مدل روزهای بعد از آن‌ها را دیده است. در زندگی واقعی کسی ندیده است.
+Picked for a closer look	برداشته‌شده برای نگاه دقیق‌تر
+Pictures that move	تصویرهایی که حرکت می‌کنند
+Piece {} holds the whole answer	تکهٔ {} تمام پاسخ را دارد
+Pieces of any size can overlap.	تکه‌ها با هر اندازه‌ای می‌توانند همپوشانی داشته باشند.
+Places in the two lists: page A {} and {}, page B {} and {}, page C {} and {}. Which page wins after joining?	جایگاه‌ها در دو فهرست: صفحهٔ A {} و {}، صفحهٔ B {} و {}، صفحهٔ C {} و {}. پس از یکی کردن کدام صفحه برنده است؟
+Position	جایگاه
+Position {} holds {}	جایگاه {} مقدار {} را دارد
+Positions start at 0, and [-1] is the last value.	جایگاه‌ها از 0 شروع می‌شوند و [-1] آخرین مقدار است.
+Precision and recall	صحت و بازیابی
+Predict a number instead of a name, and be better than the simplest rule.	به‌جای نام یک عدد پیش‌بینی کنید و از ساده‌ترین قاعده بهتر باشید.
+Predict the next word	کلمهٔ بعدی را پیش‌بینی کنید
+Predict tomorrow's sales	فروش فردا را پیش‌بینی کنید
+Press Run. What the program prints comes here.	«اجرا» را بزنید. آنچه برنامه چاپ می‌کند اینجا می‌آید.
+Price	قیمت
+Prices	قیمت‌ها
+Print five lines. The first has one #, the second two, and so on.	پنج خط چاپ کنید. اولی یک # دارد، دومی دو تا، و همین‌طور ادامه.
+Print the numbers from 1 to 15. For multiples of 3 print fizz instead, for multiples of 5 buzz, and for both fizzbuzz.	عددهای 1 تا 15 را چاپ کنید. به‌جای مضرب‌های 3 بنویسید fizz، به‌جای مضرب‌های 5 buzz، و برای مضرب هر دو fizzbuzz.
+Print the word Hello, and on the next line the number 42.	کلمهٔ Hello را چاپ کنید و در خط بعدی عدد 42 را.
+Printed so far	چاپ‌شده تا اینجا
+Programs from the lessons	برنامه‌های درس‌ها
+Put both together: one score for every page, and the best one wins.	هر دو را کنار هم بگذارید: یک امتیاز برای هر صفحه، و بهترین برنده است.
+Put in a warm Saturday with an offer, then a cold Tuesday without one. Does the answer change the way you expect?	یک شنبهٔ گرم با تخفیف وارد کنید، بعد یک سه‌شنبهٔ سرد بدون تخفیف. پاسخ همان‌طور که انتظار دارید تغییر می‌کند؟
+Put the known numbers in order and take the middle one.	عددهای معلوم را مرتب کنید و وسطی را بردارید.
+Put what was said above what was written. A word can be swapped, missing, or added.	آنچه را گفته شده بالای آنچه نوشته شده بگذارید. کلمه‌ای می‌تواند عوض شده، جاافتاده یا اضافه باشد.
+Python cannot read this line. Look for a missing bracket, quote or colon here or in the line above.	Python نمی‌تواند این خط را بخواند. اینجا یا در خط بالا دنبال پرانتز، علامت نقل‌قول یا دونقطهٔ جاافتاده بگردید.
+Python does not know this name. Check the spelling, or give it a value before this line. A text needs quotes.	Python این نام را نمی‌شناسد. املایش را ببینید، یا پیش از این خط به آن مقدار بدهید. متن علامت نقل‌قول می‌خواهد.
+Python from zero	Python از صفر
+Python has this, but the Code lab does not. Everything in the lessons works without it.	Python این را دارد، اما آزمایشگاه کد ندارد. همهٔ درس‌ها بدون آن کار می‌کنند.
+Python is a language for telling a computer what to do. The word print means: show this on the screen.	Python زبانی است برای گفتن اینکه رایانه چه کند. کلمهٔ print یعنی: این را روی صفحه نشان بده.
+Python keeps numbers and texts apart. Between two numbers, + adds.	Python عدد و متن را از هم جدا نگه می‌دارد. بین دو عدد، + جمع می‌کند.
+Python loop	حلقهٔ Python
+Python reports an error	Python خطا می‌دهد
+Raise the limit a little	حد را کمی بالا می‌برم
+Rank × (inputs + outputs).	رتبه × (ورودی‌ها + خروجی‌ها).
+Rare words count more	کلمه‌های کمیاب سهم بیشتری دارند
+ReLU: below zero becomes zero, above zero stays.	ReLU: زیر صفر، صفر می‌شود و بالای صفر می‌ماند.
+Read mails	خواندن ایمیل‌ها
+Read the Code lab	آزمایشگاه کد را بخوانید
+Read the last line first: it says what is wrong. Then look for the line number: it says where.	اول خط آخر را بخوانید: می‌گوید چه چیزی غلط است. بعد شمارهٔ خط را پیدا کنید: می‌گوید کجا.
+Read the last line of the error and the line number. Each run shows the next mistake.	خط آخر خطا و شمارهٔ خط را بخوانید. هر اجرا اشتباه بعدی را نشان می‌دهد.
+Read the red text	متن قرمز را بخوانید
+Read the summary again	خلاصه را دوباره بخواند
+Remember it with more thinking	با فکر بیشتر به یاد بیاورد
+Repair a broken program	برنامه‌ای خراب را درست کنید
+Repair a program	برنامه‌ای را درست کنید
+Repair the display	تعمیر نمایشگر
+Reset the password	بازنشانی گذرواژه
+Reward now + how much the future counts × the best value from there.	پاداش اکنون + سهم آینده × بهترین مقدار از آنجا.
+Reward − what was expected. Below zero means: do it less.	پاداش − انتظار. زیر صفر یعنی: کمتر انجامش بده.
+Rewards for thinking	پاداش برای فکر کردن
+Rhythm in days	ضرباهنگ به روز
+Rhythm of {} days: the rest is {} cups a day	ضرباهنگ {} روزه: باقی‌مانده {} لیوان در روز است
+Right answers ÷ all answers × 100.	پاسخ‌های درست ÷ همهٔ پاسخ‌ها × 100.
+Right. 25 is equal to 25, not bigger.	درست است. 25 با 25 برابر است، نه بزرگ‌تر.
+Right. Nobody knows it today.	درست است. امروز کسی آن را نمی‌داند.
+Right. The job does not need it, and it cannot be undone.	درست است. کار به آن نیاز ندارد و برگشت‌پذیر نیست.
+Right. The two words are used in the same way.	درست است. این دو کلمه به یک شکل به کار می‌روند.
+Right. Then the first search must bring more, or search better.	درست است. پس جست‌وجوی اول باید بیشتر بیاورد یا بهتر بگردد.
+Right. x only grows, so it always stays above 0.	درست است. x فقط بزرگ می‌شود، پس همیشه بالای 0 می‌ماند.
+Room − everything already in it.	جا − هر چه از قبل در آن است.
+Round brackets call a function, and this is not one. For a place in a list use square brackets. Perhaps you used the name of a function for a value.	پرانتز تابع را صدا می‌زند و این تابع نیست. برای جایی در فهرست از کروشه استفاده کنید. شاید نام یک تابع را روی مقداری گذاشته‌اید.
+Rounds done	دورهای انجام‌شده
+Rounds: {}. This atom knows of {} of the {} atoms	دورها: {}. این اتم {} تا از {} اتم را می‌شناسد
+Row of the first times column of the second.	سطر اولی ضرب در ستون دومی.
+Rows of records	سطرهایی از رکوردها
+Rows × the share. 20% is 0.2.	سطرها × سهم. 20% یعنی 0.2.
+Rows ÷ batch size gives the steps of one round. Then × rounds.	سطرها ÷ اندازهٔ دسته، گام‌های یک دور را می‌دهد. بعد × دورها.
+Run both with several seeds	هر دو را با چند بذر اجرا می‌کنم
+Run the program	برنامه را اجرا کنید
+Running…	در حال اجرا…
+Same group: {} apart. Different groups: {}	یک گروه: فاصله {}. گروه‌های متفاوت: {}
+Saturday	شنبه
+Say hello	سلام کنید
+Score a page	به صفحه‌ای امتیاز بدهید
+Search by meaning is weak with names and numbers. Part X-204 and part X-205 lie almost on the same place.	جست‌وجوی معنایی در نام‌ها و عددها ضعیف است. قطعهٔ X-204 و قطعهٔ X-205 تقریباً در یک جا هستند.
+Second hit on place	اصابت دوم در جایگاه
+Second look back	نگاه دوم به عقب
+Second look: {} pages × {} seconds = {} seconds	نگاه دوم: {} صفحه × {} ثانیه = {} ثانیه
+Second number	عدد دوم
+Seconds × frames in each second.	ثانیه × فریم در هر ثانیه.
+Seconds × measurements in each second.	ثانیه × اندازه‌گیری در هر ثانیه.
+Seeds	بذرها
+Send a parcel back	پس فرستادن بسته
+Send mails	فرستادن ایمیل
+Set a limit	حدی بگذارید
+Set a limit on its steps. And let it ask a person before anything that cannot be undone.	برای گام‌هایش حدی بگذارید. و بگذارید پیش از هر کاری که برگشت‌پذیر نیست از یک انسان بپرسد.
+Set both values. Click a card to switch between number and text.	هر دو مقدار را تنظیم کنید. روی کارت کلیک کنید تا بین عدد و متن جابه‌جا شود.
+Set the limit, then push the new chance up.	حد را تنظیم کنید، بعد احتمال تازه را بالا ببرید.
+Set the two numbers. The whole array follows.	دو عدد را تنظیم کنید. تمام آرایه دنبالشان می‌آید.
+Seven days hold each weekday once	هفت روز هر روز هفته را یک بار دارد
+Seven is enough to be sure	هفت برای مطمئن شدن کافی است
+Share right	سهم درست‌ها
+Shots	شوت‌ها
+Side ÷ patch, times itself.	ضلع ÷ وصله، ضرب در خودش.
+Side − filter + 1: the filter must fit inside.	ضلع − فیلتر + 1: فیلتر باید درون آن جا شود.
+Size does not bring it back.	اندازه آن را برنمی‌گرداند.
+Sketch	طرح
+Slices read	برش‌های خوانده‌شده
+Slips found	لغزش‌های پیداشده
+Slope × size, then add the start.	شیب × اندازه، بعد مقدار آغاز را اضافه کنید.
+Small models from nothing	مدل‌های کوچک از هیچ
+Small slips add up. If each step is right 95 times in 100, twenty steps all go right only 36 times in 100.	لغزش‌های کوچک جمع می‌شوند. اگر هر گام 95 بار از 100 بار درست باشد، بیست گام فقط 36 بار از 100 بار همگی درست‌اند.
+So a second network guesses how many points will come. It is called the critic. What counts is points minus guess.	پس شبکهٔ دومی حدس می‌زند چند امتیاز خواهد آمد. به آن منتقد می‌گویند. آنچه مهم است امتیاز منهای حدس است.
+So all frames are painted together. Each spot also looks at the same spot in the frames before and after.	پس همهٔ فریم‌ها با هم کشیده می‌شوند. هر نقطه به همان نقطه در فریم‌های پیش و پس هم نگاه می‌کند.
+So change one thing, measure, and put it back. Now each idea has its own number. One of them even did harm.	پس یک چیز را تغییر دهید، بسنجید و برگردانید. حالا هر ایده عدد خودش را دارد. یکی از آن‌ها حتی ضرر زده.
+So check after each step. A slip found at once costs one step. A slip found at the end can cost the whole job.	پس بعد از هر گام بررسی کنید. لغزشی که فوراً پیدا شود یک گام هزینه دارد. لغزشی که در پایان پیدا شود می‌تواند تمام کار را از بین ببرد.
+So compare the new chance with the old one. Once it has grown by a fifth, pushing further brings nothing more.	پس احتمال تازه را با قبلی مقایسه کنید. وقتی یک‌پنجم بیشتر شد، فشار بیشتر دیگر سودی ندارد.
+So give a sketch too, or a map of near and far. A helper network reads it and guides every step.	پس یک طرح هم بدهید، یا نقشه‌ای از دور و نزدیک. یک شبکهٔ کمکی آن را می‌خواند و هر گام را هدایت می‌کند.
+So it reads only the pages that were brought, and puts the best on top. Only those few go to the language model.	پس فقط صفحه‌های آورده‌شده را می‌خواند و بهترین‌ها را بالا می‌گذارد. فقط همان چندتا به مدل زبانی می‌رسند.
+So learn what is normal. Then measure how far each new value is from what was expected.	پس یاد بگیرید چه چیزی عادی است. بعد بسنجید هر مقدار تازه چقدر از انتظار دور است.
+So make a cut in time. Learn from all days before it, test on the days after it. Then move the cut and do it again.	پس زمان را از جایی ببُرید. از همهٔ روزهای پیش از آن یاد بگیرید و روی روزهای پس از آن آزمون کنید. بعد برش را جابه‌جا کنید و تکرار کنید.
+So measure both by themselves. A bad search and a careless answer need different cures.	پس هر کدام را جداگانه بسنجید. جست‌وجوی بد و پاسخ بی‌دقت درمان‌های متفاوتی می‌خواهند.
+So reward what you really want: a clean floor at the end. And always watch what the model does for its points.	پس به چیزی پاداش بدهید که واقعاً می‌خواهید: کف تمیز در پایان. و همیشه ببینید مدل برای امتیازهایش چه می‌کند.
+So run both and join the two lists. A page that stands high in both comes out on top.	پس هر دو را اجرا کنید و دو فهرست را یکی کنید. صفحه‌ای که در هر دو بالا باشد، بالا می‌آید.
+So take walks. From each dot, follow the lines by chance and note which dots you meet.	پس گشت بزنید. از هر نقطه، خط‌ها را تصادفی دنبال کنید و یادداشت کنید به کدام نقطه‌ها می‌رسید.
+So that a thing stays the same thing	تا هر چیز همان چیز بماند
+So the noise is taken away somewhere smaller: in the short code of an autoencoder.	پس نویز در جایی کوچک‌تر برداشته می‌شود: در کد کوتاه یک خودرمزگذار.
+So the pieces overlap a little. What is cut in one piece is whole in the next one.	پس تکه‌ها کمی همپوشانی دارند. آنچه در یک تکه بریده شده، در بعدی کامل است.
+So use two small networks: one for people, one for things. Both give a place on the same map. The places of the things are stored.	پس از دو شبکهٔ کوچک استفاده کنید: یکی برای آدم‌ها، یکی برای کالاها. هر دو جایی روی یک نقشه می‌دهند. جای کالاها ذخیره می‌شود.
+So write yesterday and last week next to today. Each day becomes one row: the past is the question, today is the answer.	پس دیروز و هفتهٔ پیش را کنار امروز بنویسید. هر روز یک سطر می‌شود: گذشته پرسش است و امروز پاسخ.
+So x = x + 1 makes x one bigger. The new value takes the place of the old one.	پس x = x + 1 یکی به x اضافه می‌کند. مقدار تازه جای قبلی را می‌گیرد.
+Solution	راه‌حل
+Something in them is different	چیزی در آن‌ها فرق دارد
+Something inside the loop must change. Here x doubles in every round, until it is no longer below 20.	چیزی درون حلقه باید تغییر کند. اینجا x در هر دور دو برابر می‌شود تا دیگر کمتر از 20 نباشد.
+Something is not right	چیزی درست نیست
+Sound in slices	صدا در برش‌ها
+Speech and sound	گفتار و صدا
+Speech changes all the time. So the sound is cut into short slices, often 25 thousandths of a second long, that overlap.	گفتار مدام تغییر می‌کند. پس صدا به برش‌های کوتاهی تقسیم می‌شود، اغلب 25 هزارم ثانیه، که همپوشانی دارند.
+Speed is the number of frames in a second.	سرعت یعنی تعداد فریم در ثانیه.
+Spell the name as it was given	نام را همان‌طور بنویسید که داده شده بود
+Split into training and test	تقسیم به آموزش و آزمون
+Square both, add, take the root.	هر دو را مربع کنید، جمع کنید، ریشه بگیرید.
+Square brackets need a list, a text or a dict in front of them.	کروشه باید پس از یک فهرست، متن یا دیکشنری بیاید.
+Square each miss, then take the mean.	هر خطا را مربع کنید، بعد میانگین بگیرید.
+Start again	شروع دوباره
+Start with 0. zip(a, b) gives the pairs.	با 0 شروع کنید. zip(a, b) جفت‌ها را می‌دهد.
+Start with an empty list. len(w) counts the letters, append adds a word.	با فهرستی خالی شروع کنید. len(w) حرف‌ها را می‌شمارد و append کلمه‌ای اضافه می‌کند.
+Start with the first value. Whenever a value is bigger, store it and its position.	با مقدار اول شروع کنید. هر وقت مقداری بزرگ‌تر بود، آن و جایگاهش را ذخیره کنید.
+Start with what you do have: what most people like, what the person tells you, and what each film is about.	با آنچه دارید شروع کنید: آنچه بیشتر مردم دوست دارند، آنچه خود شخص می‌گوید، و اینکه هر فیلم دربارهٔ چیست.
+Step by step	گام به گام
+Step to the next	فاصله تا بعدی
+Steps in a walk	گام در هر گشت
+Steps × looks for each step × time for one look.	گام‌ها × نگاه‌های هر گام × زمان یک نگاه.
+Stop in time	به‌موقع بایستید
+Stop when x reaches	توقف وقتی x برسد به
+Store in mean a dict with the average temperature of every city.	در mean یک دیکشنری با میانگین دمای هر شهر ذخیره کنید.
+Store it under the name	زیر آن نام ذخیره کن
+Store the sum 1 + 2 + 3 and so on up to 100 in total. Let a loop do it.	جمع 1 + 2 + 3 و همین‌طور تا 100 را در total ذخیره کنید. بگذارید حلقه این کار را بکند.
+Storing them is easy. Finding the right words in them is not.	ذخیره کردنشان آسان است. پیدا کردن کلمه‌های درست در آن‌ها نه.
+Strange sounds	صداهای عجیب
+Strangers are taken for the owner	غریبه‌ها به جای صاحب صدا گرفته می‌شوند
+Sunday	یکشنبه
+Swap two values	جای دو مقدار را عوض کنید
+Switch number and text	تعویض عدد و متن
+Switch on one idea at a time. Then find the best mix.	هر بار یک ایده را روشن کنید. بعد بهترین ترکیب را پیدا کنید.
+Switch the notes on and off. How much is left to guess?	یادداشت‌ها را روشن و خاموش کنید. چقدر برای حدس زدن می‌ماند؟
+Take a text apart	متنی را از هم باز کنید
+Take the mean of seven days, and move on day by day. The rhythm of the week disappears. What stays is the trend.	میانگین هفت روز را بگیرید و روزبه‌روز جلو بروید. ضرباهنگ هفته ناپدید می‌شود. آنچه می‌ماند روند است.
+Take the trend away and average all Mondays, all Tuesdays and so on. That is the season. What is left over is the rest.	روند را کم کنید و میانگین همهٔ دوشنبه‌ها، همهٔ سه‌شنبه‌ها و بقیه را بگیرید. این فصل است. آنچه اضافه می‌آید باقی‌مانده است.
+Take tokens from the likeliest down until their chances reach the limit.	توکن‌ها را از محتمل‌ترین به پایین بردارید تا احتمال‌هایشان به حد برسد.
+Talking	حرف زدن
+Talking takes time. With twice as many machines the work halves, but the talking does not. So the gain gets smaller and smaller.	حرف زدن وقت می‌گیرد. با دو برابر ماشین، کار نصف می‌شود، اما حرف زدن نه. پس سود هر بار کمتر می‌شود.
+Taste as two short lists	سلیقه به شکل دو فهرست کوتاه
+Teach a line by itself	خطی که خودش یاد می‌گیرد
+Test each change on its own	هر تغییر را جداگانه می‌آزمایم
+Test it as time runs	همان‌طور آزمون کنید که زمان می‌گذرد
+Text stands in quotes and is shown as it is. Numbers stand without quotes, and the computer can calculate with them.	متن درون علامت نقل‌قول می‌آید و همان‌طور که هست نشان داده می‌شود. عددها بدون علامت نقل‌قول‌اند و رایانه می‌تواند با آن‌ها حساب کند.
+That follows the words harder, and words are vague about places.	این سخت‌گیرانه‌تر از کلمه‌ها پیروی می‌کند، و کلمه‌ها دربارهٔ جا مبهم‌اند.
+That happens when the limit is too tight.	این وقتی پیش می‌آید که حد خیلی تنگ باشد.
+That is a lot of work. Five seconds with 24 frames each are 120 pictures.	این کار زیادی است. پنج ثانیه با 24 فریم در هر ثانیه، 120 تصویر می‌شود.
+That is a position. A list is made for it.	این یک جایگاه است. فهرست برای آن ساخته شده.
+That is a problem for a search by exact words.	این مشکل جست‌وجوی کلمهٔ دقیق است.
+That is part of its job, and easy to undo.	این بخشی از کارش است و به‌راحتی برمی‌گردد.
+That is picking luck, not a better model.	این انتخاب شانس است، نه مدلی بهتر.
+That is the share of words that were right.	این سهم کلمه‌های درست است.
+That is what append does with a list.	این کاری است که append با فهرست می‌کند.
+That it should think longer	اینکه باید طولانی‌تر فکر کند
+That needs numbers: 5 + 5, without quotes.	آن عدد می‌خواهد: 5 + 5، بدون علامت نقل‌قول.
+That only makes the score look good.	این فقط امتیاز را خوب نشان می‌دهد.
+That was the last one. Every exercise is solved.	این آخری بود. همهٔ تمرین‌ها حل شده‌اند.
+That would be a batch of 64.	آن دستهٔ 64تایی می‌شد.
+That would be replace(" ", "").	آن می‌شد replace(" ", "").
+That would be the slow way.	این همان راه کند است.
+The Code lab has the modules math, random and statistics. For numpy and others, take your program to a Python on your computer.	آزمایشگاه کد ماژول‌های math، random و statistics را دارد. برای numpy و بقیه، برنامه را به Python روی رایانهٔ خودتان ببرید.
+The alarm rings all day, and mostly for nothing. What do you do?	هشدار تمام روز صدا می‌کند و بیشترش بی‌دلیل است. چه می‌کنید؟
+The answer drowns in other text	پاسخ در متن‌های دیگر گم می‌شود
+The answer is {}.	پاسخ {} است.
+The batch has become too easy	دسته زیادی آسان شده
+The batch you want ÷ the examples that fit.	دسته‌ای که می‌خواهید ÷ نمونه‌هایی که جا می‌شوند.
+The big network looks at everything	شبکهٔ بزرگ به همه چیز نگاه می‌کند
+The blank keeps the two groups of o apart.	جای خالی دو گروه o را از هم جدا نگه می‌دارد.
+The calendar is known in advance.	تقویم از پیش معلوم است.
+The careful model needs {} thousandths of a second for a page. How many seconds does it need for {} pages?	مدل دقیق برای هر صفحه {} هزارم ثانیه لازم دارد. برای {} صفحه چند ثانیه لازم دارد؟
+The centre is the middle: add the numbers and divide by how many there are.	مرکز همان وسط است: عددها را جمع کنید و بر تعدادشان تقسیم کنید.
+The colon after the question was missing	دونقطهٔ پس از پرسش جا افتاده بود
+The computer reads the lines from top to bottom, one at a time. Each print starts a new line on the screen.	رایانه خط‌ها را از بالا به پایین، یکی‌یکی می‌خواند. هر print خط تازه‌ای روی صفحه شروع می‌کند.
+The critic expected 8 and the move brought 5. What happens?	منتقد انتظار 8 داشت و حرکت 5 آورد. چه می‌شود؟
+The data is the same	داده‌ها یکی است
+The days after the ones it learned from	روزهای پس از آن‌هایی که از آن‌ها یاد گرفته
+The days that are easiest to guess	روزهایی که حدس زدنشان آسان‌تر است
+The detail is not in there.	آن نکته در آن نیست.
+The dict has no such key. Ask with "in" first, or use get().	دیکشنری چنین کلیدی ندارد. اول با "in" بپرسید، یا از get() استفاده کنید.
+The difference is what counts.	آنچه مهم است تفاوت است.
+The direction hardly changes on the way	جهت در طول راه تقریباً تغییر نمی‌کند
+The drawing does not matter.	شکل کشیدن مهم نیست.
+The error is about a name, not about a number.	خطا دربارهٔ یک نام است، نه یک عدد.
+The examples are the same.	نمونه‌ها همان‌ها هستند.
+The file is still called data.csv, but someone has corrected a price. Same name, other data.	نام فایل هنوز data.csv است، اما کسی قیمتی را اصلاح کرده. همان نام، دادهٔ دیگر.
+The file must be large	فایل باید بزرگ باشد
+The film has as many frames as before.	تعداد فریم‌های فیلم همان است که بود.
+The first search is fast but rough. It compares places on the map and brings back many pages at once.	جست‌وجوی اول سریع اما تقریبی است. جاها را روی نقشه مقایسه می‌کند و صفحه‌های زیادی را یکجا می‌آورد.
+The function calls itself without an end. It needs a case where it simply returns.	تابع بی‌پایان خودش را صدا می‌زند. حالتی لازم دارد که در آن فقط برگردد.
+The function needs more values than it was given in the brackets.	تابع بیشتر از آنچه در پرانتز گرفته مقدار لازم دارد.
+The function was given more values than it takes.	به تابع بیشتر از آنچه می‌پذیرد مقدار داده شده است.
+The guesses are sales without the last day, the truth is sales without the first day.	حدس‌ها sales بدون روز آخرند و حقیقت sales بدون روز اول.
+The guesses are: b, o, o, blank, o, k. Which word is it?	حدس‌ها این‌هاست: b، o، o، جای خالی، o، k. کدام کلمه است؟
+The hidden film was in the first five for {} of {} people. Which share is that, from 0 to 1?	فیلم پنهان برای {} نفر از {} نفر در پنج‌تای اول بود. این چه سهمی است، از 0 تا 1؟
+The inner brackets first. What comes back goes into the function again.	اول پرانتز درونی. آنچه برمی‌گردد دوباره وارد تابع می‌شود.
+The inner sizes must be equal; the outer ones remain.	اندازه‌های درونی باید برابر باشند؛ بیرونی‌ها می‌مانند.
+The inputs are no longer like the ones it learned from: that is drift.	ورودی‌ها دیگر شبیه آن‌هایی نیستند که از آن‌ها یاد گرفته: این رانش است.
+The job can be done, and a trick opens no door	کار انجام می‌شود و حقه هیچ دری را باز نمی‌کند
+The job can be done, but {} of 3 doors are open to a trick	کار انجام می‌شود، اما {} در از 3 در به روی حقه باز است
+The job is to sum up your mails. Which keys does the agent really need?	کار، خلاصه کردن ایمیل‌های شماست. عامل واقعاً به کدام کلیدها نیاز دارد؟
+The key {} is not there. Python stops.	کلید {} وجود ندارد. Python می‌ایستد.
+The kind of value does not matter. It was never handed back.	نوع مقدار مهم نیست. اصلاً پس داده نشد.
+The largest value	بزرگ‌ترین مقدار
+The last line says: NameError: name 'prise' is not defined. What do you check first?	خط آخر می‌گوید: NameError: name 'prise' is not defined. اول چه را بررسی می‌کنید؟
+The learned roads are not perfectly straight, but nearly. So a few steps can be enough.	راه‌های یادگرفته‌شده کاملاً راست نیستند، اما تقریباً هستند. پس چند گام می‌تواند کافی باشد.
+The line above ends with a colon, so the next line must begin four spaces further in.	خط بالا با دونقطه تمام می‌شود، پس خط بعدی باید چهار فاصله جلوتر شروع شود.
+The list has no such place. The first is 0 and the last is its length minus 1.	فهرست چنین جایگاهی ندارد. اولی 0 است و آخری طول فهرست منهای 1.
+The list is [5, 8, 2]. Which value is at position 1?	فهرست [5, 8, 2] است. کدام مقدار در جایگاه 1 است؟
+The loop adds each number to the total, one after the other.	حلقه عددها را یکی پس از دیگری به جمع اضافه می‌کند.
+The loop ends after {} rounds. x is {}	حلقه پس از {} دور تمام می‌شود. x برابر {} است
+The machine hums at night	دستگاه شب‌ها وزوز می‌کند
+The map already knows both words.	نقشه از قبل هر دو کلمه را می‌شناسد.
+The mean adds everything up, so one wild number pulls it. Add and divide.	میانگین همه چیز را جمع می‌کند، پس یک عدد پرت آن را می‌کشد. جمع کنید و تقسیم کنید.
+The melody and the timing	آهنگ و زمان‌بندی
+The missing word counts too.	کلمهٔ جاافتاده هم حساب می‌شود.
+The model does not even know the length.	مدل حتی طول آن را نمی‌داند.
+The model guessed {}, where - is the blank. Which word is it?	مدل {} را حدس زد، که در آن - جای خالی است. کدام کلمه است؟
+The model has forgotten something	مدل چیزی را فراموش کرده
+The model is finished then	آن وقت مدل تمام شده است
+The model writes a name and some values. Your program finds the function and runs it.	مدل یک نام و چند مقدار می‌نویسد. برنامهٔ شما تابع را پیدا و اجرا می‌کند.
+The molecule stays as it is.	مولکول همان می‌ماند که هست.
+The move becomes less likely	احتمال آن حرکت کمتر می‌شود
+The name after for is a variable. In every round it holds the next value of the list.	نام پس از for یک متغیر است. در هر دور مقدار بعدی فهرست را دارد.
+The name of the weekday	نام روز هفته
+The names are never read.	نام‌ها هرگز خوانده نمی‌شوند.
+The network is not needed any more	دیگر به شبکه نیازی نیست
+The new picture has nothing left of yours. What do you change?	در تصویر تازه چیزی از تصویر شما نمانده است. چه چیزی را تغییر می‌دهید؟
+The number 3	عدد 3
+The number is written on the page, so it can be found.	عدد روی صفحه نوشته شده، پس می‌شود پیدایش کرد.
+The number of colours in it	تعداد رنگ‌های آن
+The number of documents	تعداد سندها
+The number of looks the network takes	تعداد نگاه‌های شبکه
+The number of names on the left does not fit the number of values on the right.	تعداد نام‌های سمت چپ با تعداد مقدارهای سمت راست نمی‌خواند.
+The number of texts does not push kappa to 0.	تعداد متن‌ها کاپا را به 0 نمی‌رساند.
+The number of words you write	تعداد کلمه‌هایی که می‌نویسید
+The numbers or lists grew too large for the Code lab. Most often a loop runs too long.	عددها یا فهرست‌ها برای آزمایشگاه کد زیادی بزرگ شدند. بیشتر وقت‌ها حلقه‌ای زیادی اجرا می‌شود.
+The one with the hit on place 1	آنکه اصابتش در جایگاه 1 است
+The one with the hit on place 5	آنکه اصابتش در جایگاه 5 است
+The operation is for the whole array, not for one place.	عمل برای تمام آرایه است، نه برای یک جا.
+The opposite: a long slice tells tones apart better.	برعکس: برش بلند نغمه‌ها را بهتر از هم جدا می‌کند.
+The other 6 rows are not in the sum, so they do not count.	6 سطر دیگر در جمع نیستند، پس به حساب نمی‌آیند.
+The other way cuts every table into strips. All cards work on each layer together. They wait less, but need very fast cables.	راه دیگر هر جدول را به نوارهایی می‌برد. همهٔ کارت‌ها با هم روی هر لایه کار می‌کنند. کمتر منتظر می‌مانند، اما کابل‌های خیلی سریع می‌خواهند.
+The page with the answer ({}) is in place {}	صفحهٔ دارای پاسخ ({}) در جایگاه {} است
+The page with the highest score is read first.	صفحه‌ای که بالاترین امتیاز را دارد اول خوانده می‌شود.
+The person who asks	کسی که می‌پرسد
+The places stay. Only the limit moves.	جاها ثابت می‌مانند. فقط حد جابه‌جا می‌شود.
+The program around the model	برنامهٔ دور مدل
+The program did not run anything. The error goes back to the model	برنامه چیزی اجرا نکرد. خطا به مدل برمی‌گردد
+The program ran on, but only its first steps are shown here.	برنامه ادامه یافت، اما فقط گام‌های اولش اینجا نشان داده می‌شود.
+The program stops with an error. Repair that first.	برنامه با خطا متوقف می‌شود. اول آن را درست کنید.
+The question is fine. Its answer is simply False.	پرسش ایرادی ندارد. پاسخش فقط False است.
+The question of the loop has two parts: x < goal and steps < 10.	پرسش حلقه دو بخش دارد: x < goal و steps < 10.
+The quotes make it text. Python does not calculate inside a text.	علامت نقل‌قول آن را متن می‌کند. Python درون متن حساب نمی‌کند.
+The recipe is filled in, with sales as the column to predict. Press Start Training. A loss of 1 is no better than always saying the average, 0 is perfect.	دستور پر شده و sales ستونی است که باید پیش‌بینی شود. «شروع آموزش» را بزنید. اتلاف 1 بهتر از همیشه میانگین گفتن نیست و 0 بی‌نقص است.
+The result is what comes out. The seed goes in.	نتیجه چیزی است که بیرون می‌آید. بذر وارد می‌شود.
+The result is written into the text. The model reads it and answers in a sentence.	نتیجه در متن نوشته می‌شود. مدل آن را می‌خواند و با یک جمله پاسخ می‌دهد.
+The right page is found for 95 of 100 questions, but only 60 answers are right. What do you work on?	صفحهٔ درست برای 95 پرسش از 100 پیدا می‌شود، اما فقط 60 پاسخ درست است. روی چه کار می‌کنید؟
+The right page is found for {}% of the questions. {}% of those answers follow the page. How many % are right in the end?	صفحهٔ درست برای {}% پرسش‌ها پیدا می‌شود. {}% آن پاسخ‌ها از صفحه پیروی می‌کنند. در پایان چند % درست‌اند؟
+The right page was not among the fifty that were brought. Can the second look save it?	صفحهٔ درست میان پنجاه صفحهٔ آورده‌شده نبود. آیا نگاه دوم می‌تواند نجاتش دهد؟
+The rule behind the data is y = 2x + 1, but the program does not know it. Finish the loop: move w and b a small step against their slopes. After 500 rounds w must be close to 2 and b close to 1.	قاعدهٔ پشت داده y = 2x + 1 است، اما برنامه آن را نمی‌داند. حلقه را کامل کنید: w و b را گامی کوچک خلاف شیبشان جابه‌جا کنید. پس از 500 دور w باید نزدیک 2 و b نزدیک 1 باشد.
+The rule same as a week ago reaches about 0.45 here. If you are not below 0.2, change one thing and train again: more epochs, or another learning rate.	قاعدهٔ «مثل هفتهٔ پیش» اینجا به حدود 0.45 می‌رسد. اگر زیر 0.2 نیستید، یک چیز را تغییر دهید و دوباره آموزش دهید: دوره‌های بیشتر، یا نرخ یادگیری دیگر.
+The rules of football	قواعد فوتبال را
+The sales of last week	فروش هفتهٔ پیش
+The same answers as before	همان پاسخ‌های قبلی
+The same code: it is the same data	همان کد: همان داده است
+The screen is for people. The program itself got nothing back.	صفحه برای آدم‌هاست. خود برنامه چیزی پس نگرفت.
+The search	جست‌وجو
+The search by meaning	جست‌وجوی معنایی
+The search for exact words	جست‌وجوی کلمهٔ دقیق
+The second line stored a new value in x.	خط دوم مقدار تازه‌ای در x ذخیره کرد.
+The sketch holds the places, the words fill them in. The same lines become a summer day or a winter night.	طرح جای چیزها را نگه می‌دارد و کلمه‌ها آن را پر می‌کنند. همان خط‌ها یک روز تابستانی یا یک شب زمستانی می‌شوند.
+The slices are made much longer. What gets worse?	برش‌ها خیلی بلندتر می‌شوند. چه چیزی بدتر می‌شود؟
+The slope of x² is 2 × x.	شیب x² برابر 2 × x است.
+The smaller error wins. A model must beat the simple guess.	خطای کوچک‌تر برنده است. مدل باید از حدس ساده بهتر باشد.
+The sound gets louder	صدا بلندتر می‌شود
+The spaces at the start of the lines do not fit together. Lines of one block begin at the same place.	فاصله‌های اول خط‌ها با هم جور نیستند. خط‌های یک بلوک از یک جا شروع می‌شوند.
+The spelling of the name	املای نام را
+The start would still be almost pure noise.	شروع باز هم تقریباً نویز خالص است.
+The straight road	راه راست
+The test was useless	آزمون بی‌فایده بود
+The text without spaces	متن بدون فاصله
+The tones can no longer be told apart	نغمه‌ها دیگر از هم تشخیص داده نمی‌شوند
+The tool ran and gave back: {}	ابزار اجرا شد و این را پس داد: {}
+The top counts most, because people look there first. So a hit on place 1 is worth 1, and on place 3 only half.	بالای فهرست بیشترین سهم را دارد، چون مردم اول آنجا را نگاه می‌کنند. پس اصابت در جایگاه 1 ارزش 1 دارد و در جایگاه 3 فقط نصف.
+The tries that were right are made more likely, the wrong ones less. After many rounds more tries come out right.	تلاش‌های درست محتمل‌تر می‌شوند و غلط‌ها کمتر. پس از دورهای زیاد، تلاش‌های بیشتری درست از آب درمی‌آیند.
+The true mean is about {}, give or take {}	میانگین واقعی حدود {} است، {} کمتر یا بیشتر
+The two kinds of value do not fit together here. type(x) shows which kind a value is.	این دو نوع مقدار اینجا با هم جور نیستند. type(x) نوع مقدار را نشان می‌دهد.
+The two o side by side are joined into one.	دو o کنار هم یکی می‌شوند.
+The voices move closer together	صداها به هم نزدیک‌تر می‌شوند
+The width is shared equally between the heads.	پهنا به‌تساوی میان سرها تقسیم می‌شود.
+The word "left" written three times	سه بار نوشتن کلمهٔ «چپ»
+The word the is on every page and says nothing. A word that stands on one page only says a lot.	کلمهٔ the در همهٔ صفحه‌ها هست و چیزی نمی‌گوید. کلمه‌ای که فقط در یک صفحه آمده خیلی چیزها می‌گوید.
+Then every real fault is missed.	آن وقت همهٔ خرابی‌های واقعی از دست می‌روند.
+Then it decides how long each sound lasts and how high the voice goes. This is the melody of speech.	بعد تعیین می‌کند هر آوا چقدر طول بکشد و صدا چقدر زیر شود. این آهنگ گفتار است.
+Then it finds a trick. It tips out its bin and picks up the same dirt again. Many points, but the room never stays clean.	بعد حقه‌ای پیدا می‌کند. مخزنش را خالی می‌کند و همان کثیفی را دوباره جمع می‌کند. امتیاز زیاد، اما اتاق هرگز تمیز نمی‌ماند.
+Then it would ring even more.	آن وقت بیشتر هم صدا می‌کند.
+Then kappa would be high.	آن وقت کاپا بالا می‌شد.
+Then nobody would ever find it.	آن وقت هیچ‌کس هرگز پیدایش نمی‌کرد.
+Then play again and take the next small step. This method is called PPO, and it has trained many chat models.	بعد دوباره بازی کنید و گام کوچک بعدی را بردارید. نام این روش PPO است و مدل‌های گفت‌وگوی زیادی را آموزش داده است.
+Then storing them would be useless.	آن وقت ذخیره کردنشان بی‌فایده بود.
+Then take 16 four times, one after the other. Keep adding up the gradients, and do not move the weights yet.	پس چهار بار 16 تا بردارید، یکی پس از دیگری. گرادیان‌ها را مدام جمع کنید و وزن‌ها را هنوز جابه‌جا نکنید.
+Then test it. A loop goes through animals whose answer you know, and counts the right guesses.	بعد آن را بیازمایید. حلقه‌ای از روی حیوان‌هایی می‌گذرد که پاسخشان را می‌دانید و حدس‌های درست را می‌شمارد.
+Then the cable is needed in every layer.	آن وقت کابل در هر لایه لازم است.
+Then the checksums would be equal.	آن وقت مجموع‌های کنترلی برابر بودند.
+Then the model knows days that come later.	آن وقت مدل روزهای بعدتر را هم می‌شناسد.
+Then the pieces cannot overlap	آن وقت تکه‌ها نمی‌توانند همپوشانی داشته باشند
+Then they talk. They take the mean of their gradients, and all make the same step. So the four copies stay equal.	بعد با هم حرف می‌زنند. میانگین گرادیان‌هایشان را می‌گیرند و همه یک گام یکسان برمی‌دارند. پس چهار نسخه برابر می‌مانند.
+Then you know even less.	آن وقت کمتر هم می‌دانید.
+There are two ways to spend 16 bits. One keeps more digits. The other, called bf16, keeps the range, so huge and tiny numbers still fit.	16 بیت را دو جور می‌شود خرج کرد. یکی رقم‌های بیشتری نگه می‌دارد. دیگری، به نام bf16، بازه را نگه می‌دارد، پس عددهای خیلی بزرگ و خیلی ریز هنوز جا می‌شوند.
+There is a closing bracket without its opening one, or of another kind.	یک نشانهٔ بسته هست که جفت بازش نیست یا از نوع دیگری است.
+There is no position {}. Python stops.	جایگاه {} وجود ندارد. Python می‌ایستد.
+There is no worse try to compare with.	تلاش بدتری نیست که با آن مقایسه شود.
+There were too few texts	متن‌ها خیلی کم بودند
+These are the rows that were thrown away.	این‌ها سطرهایی‌اند که کنار گذاشته شدند.
+These two know each other already	این دو از قبل همدیگر را می‌شناسند
+They agree	موافق‌اند
+They agree on 16 of 20. That sounds good. But both say yes most of the time, so they would often agree by pure chance.	در 16 متن از 20 موافق‌اند. خوب به نظر می‌رسد. اما هر دو بیشتر وقت‌ها بله می‌گویند، پس اغلب از سر شانس هم موافق می‌شدند.
+They are equally good	هر دو به یک اندازه خوب‌اند
+They are known, so they are fine.	معلوم است، پس اشکالی ندارد.
+They are small, but that is not the reason.	کوچک‌اند، اما دلیلش این نیست.
+They are smaller than a picture	از یک تصویر کوچک‌ترند
+They can, and very fast.	می‌تواند، و خیلی سریع.
+They change with every visitor	با هر بازدیدکننده تغییر می‌کنند
+They copied from each other	از روی هم نوشته‌اند
+They cost the same.	هزینه‌شان یکی است.
+They do not depend on who is asking	به اینکه چه کسی می‌پرسد بستگی ندارند
+They have similar names	نام‌های شبیه هم دارند
+They often meet on the same walks	اغلب در گشت‌های یکسان به هم می‌رسند
+They were drawn side by side	کنار هم کشیده شده بودند
+Things	کالاها
+This idea alone: {}	این ایده به‌تنهایی: {}
+This is a recorded run of a coding agent. Press Replay. Find the loop you wrote: the model asks, a tool answers, the model goes on.	این اجرای ضبط‌شدهٔ یک عامل برنامه‌نویس است. «پخش دوباره» را بزنید. حلقه‌ای را که نوشتید پیدا کنید: مدل می‌پرسد، ابزاری پاسخ می‌دهد، مدل ادامه می‌دهد.
+This is how a program counts words. A word it has seen goes up by one. A new word starts at 1.	برنامه این‌طور کلمه‌ها را می‌شمارد. کلمه‌ای که قبلاً دیده یکی بالا می‌رود. کلمهٔ تازه از 1 شروع می‌شود.
+This is how every language model begins: which words are there, and how often?	هر مدل زبانی از همین‌جا شروع می‌کند: چه کلمه‌هایی هست و چند بار؟
+This kind of value cannot be changed. Build a new one instead.	این نوع مقدار را نمی‌شود تغییر داد. به‌جایش یکی تازه بسازید.
+This kind of value has no such command. Check the spelling, and which kind of value it is.	این نوع مقدار چنین دستوری ندارد. املا و نوع مقدار را ببینید.
+This line begins further in than the one above, for no reason. Take the spaces at its start away.	این خط بی‌دلیل جلوتر از خط بالا شروع می‌شود. فاصله‌های اولش را پاک کنید.
+This model needs 140 GB, and one card has 24 GB. No single card can hold it, so it must be cut.	این مدل 140 GB می‌خواهد و یک کارت 24 GB دارد. هیچ کارتی تنهایی جا ندارد، پس باید بریده شود.
+This program has three mistakes. Run it, read the error, repair one, and run it again.	این برنامه سه اشتباه دارد. اجرایش کنید، خطا را بخوانید، یکی را درست کنید و دوباره اجرا کنید.
+This text is not a number, so it cannot become one.	این متن عدد نیست، پس به عدد تبدیل نمی‌شود.
+Three loops: over the rows of a, the columns of b, and the numbers in between.	سه حلقه: روی سطرهای a، روی ستون‌های b، و روی عددهای میانشان.
+Thursday	پنجشنبه
+Tiny steps would be rounded away	گام‌های ریز در گرد کردن از بین می‌روند
+To delete photos for good	حذف همیشگی عکس‌ها
+To filter, go through the rows with for, and keep those where the answer to if is yes.	برای فیلتر کردن، با for سطرها را طی کنید و آن‌هایی را نگه دارید که پاسخ if برایشان بله است.
+To get one list, for any size and any order	تا برای هر اندازه و هر ترتیبی یک فهرست داشته باشیم
+To hide which atoms are in it	تا معلوم نباشد چه اتم‌هایی در آن است
+To it, all long numbers look much the same.	برای آن همهٔ عددهای بلند تقریباً یک‌جورند.
+To make a new album	ساختن آلبوم تازه
+To make the molecule heavier	تا مولکول سنگین‌تر شود
+To play faster	تا تندتر پخش شود
+To search a long document, you first cut it into pieces. Then each piece can be found by itself.	برای جست‌وجو در سندی بلند، اول آن را به تکه‌هایی می‌برید. بعد هر تکه را می‌شود جداگانه پیدا کرد.
+To see the photos	دیدن عکس‌ها
+Together: {}. Which idea was it?	با هم: {}. کدام ایده بود؟
+Tomorrow is like today: that costs nothing. A model is worth its work only if it misses by less. Write the program that measures it.	فردا مثل امروز است: این هزینه‌ای ندارد. مدل فقط وقتی به زحمتش می‌ارزد که خطایش کمتر باشد. برنامه‌ای بنویسید که این را بسنجد.
+Tomorrow's number of guests	تعداد مهمان‌های فردا
+Too big for one	بزرگ‌تر از یک کارت
+Train on the table	روی جدول آموزش دهید
+Train the same model twice on the same data, and the scores differ. Chance picks the first weights and the order of the examples.	یک مدل را دو بار روی همان داده آموزش دهید و امتیازها فرق می‌کنند. وزن‌های اول و ترتیب نمونه‌ها را شانس انتخاب می‌کند.
+Training loss falls, validation loss rises: stop earlier, add data or keep it simpler.	اتلاف آموزش پایین می‌آید و اتلاف اعتبارسنجی بالا می‌رود: زودتر بایستید، داده اضافه کنید یا ساده‌ترش کنید.
+Trend, season, rest	روند، فصل، باقی‌مانده
+Tries	تلاش‌ها
+Tries × the share for exploring.	تلاش‌ها × سهم کاوش.
+Truth − guess so far. The next tree learns this.	حقیقت − حدس تا اینجا. درخت بعدی این را یاد می‌گیرد.
+Try every number from 2 to n − 1. As soon as one goes in, return False.	همهٔ عددها از 2 تا n − 1 را امتحان کنید. همین که n بر یکی بخش‌پذیر بود، False برگردانید.
+Try other limits and count again. When the computer looks for the best limit itself, that is machine learning.	حدهای دیگری را امتحان کنید و دوباره بشمارید. وقتی رایانه خودش دنبال بهترین حد بگردد، این یادگیری ماشین است.
+Tuesday	سه‌شنبه
+Two atoms are {} bonds apart. After how many rounds has one heard of the other?	دو اتم {} پیوند از هم فاصله دارند. پس از چند دور یکی از دیگری خبردار شده است؟
+Two empty lists. abs(p − a) <= abs(p − b) decides. Then sum ÷ len for each.	دو فهرست خالی. abs(p − a) <= abs(p − b) تعیین می‌کند. بعد برای هر کدام جمع ÷ len.
+Two equal choices are 1 bit, four are 2, eight are 3.	دو انتخاب برابر 1 بیت است، چهار تا 2 بیت، هشت تا 3 بیت.
+Two files have the same name, but different checksums. What do you know?	دو فایل یک نام دارند، اما مجموع کنترلی‌شان فرق می‌کند. چه می‌دانید؟
+Two numbers: they are added. {}	دو عدد: جمع می‌شوند. {}
+Two people agree on 90 of 100 texts, but kappa is close to 0. How can that be?	دو نفر در 90 متن از 100 موافق‌اند، اما کاپا نزدیک 0 است. چطور ممکن است؟
+Two people each say yes to {}% of the texts, without reading them. How often do they agree, from 0 to 1?	هر یک از دو نفر به {}% متن‌ها بدون خواندن بله می‌گوید. چقدر موافق‌اند، از 0 تا 1؟
+Two people have {} friends in common. The first has {} more, the second {} more. How well do they fit, from 0 to 1?	دو نفر {} دوست مشترک دارند. اولی {} دوست دیگر دارد و دومی {} دوست دیگر. چقدر به هم می‌خورند، از 0 تا 1؟
+Two people, one answer	دو نفر، یک پاسخ
+Two print lines. The word needs quotes, the number does not.	دو خط print. کلمه علامت نقل‌قول می‌خواهد، عدد نه.
+Two texts fit together. Only a text and a number do not.	دو متن با هم جورند. فقط متن و عدد جور نیستند.
+Two texts: they are joined. {}	دو متن: به هم می‌چسبند. {}
+Two values have the positions 0 and 1	دو مقدار جایگاه‌های 0 و 1 را دارند
+Two values stand side by side with nothing between them. Often a comma or a plus is missing.	دو مقدار کنار هم‌اند و چیزی میانشان نیست. بیشتر وقت‌ها یک ویرگول یا علامت جمع کم است.
+Two ways of searching	دو راه برای جست‌وجو
+Type a sentence and press Go. You see every layer work until the next word is chosen.	جمله‌ای بنویسید و «برو» را بزنید. کار همهٔ لایه‌ها را می‌بینید تا کلمهٔ بعدی انتخاب شود.
+Under Logical layers you see the parts in their order: first words become numbers, then layer after layer passes its result on, and at the end the next word is chosen. Click a layer to see where it lies in the file.	زیر «لایه‌های منطقی» بخش‌ها را به ترتیب می‌بینید: اول کلمه‌ها عدد می‌شوند، بعد لایه پس از لایه نتیجه‌اش را رد می‌کند، و در پایان کلمهٔ بعدی انتخاب می‌شود. روی لایه‌ای کلیک کنید تا ببینید کجای فایل است.
+Until it is enough	تا وقتی کافی شود
+Use more seeds, and change how much the runs differ.	بذرهای بیشتری به کار ببرید و مقدار تفاوت اجراها را تغییر دهید.
+Use more steps	گام‌های بیشتری می‌گذارم
+Value {}	مقدار {}
+Value − expected, then divide by the usual spread.	مقدار − انتظار، بعد تقسیم بر پراکندگی معمول.
+Votes for yes ÷ all votes.	رأی‌های بله ÷ همهٔ رأی‌ها.
+Wait for the first token + tokens ÷ speed.	انتظار برای توکن اول + توکن‌ها ÷ سرعت.
+Walks from each dot	گشت از هر نقطه
+Watch a real one	یک نمونهٔ واقعی را تماشا کنید
+Waves in a second × seconds.	موج در ثانیه × ثانیه.
+Wednesday	چهارشنبه
+Weight of the crowd	وزن عموم
+What brings two dots close together on the map?	چه چیزی دو نقطه را روی نقشه نزدیک هم می‌آورد؟
+What does "red green blue".split() give?	"red green blue".split() چه می‌دهد؟
+What does print("2 + 3") show?	print("2 + 3") چه نشان می‌دهد؟
+What does print("5" + "5") show?	print("5" + "5") چه نشان می‌دهد؟
+What does the cake cost?	قیمت کیک چقدر است؟
+What does this player learn?	این بازیکن چه یاد می‌گیرد؟
+What does this show: {}	این چه نشان می‌دهد: {}
+What input() reads: one answer per line	آنچه input() می‌خواند: هر پاسخ در یک خط
+What is not in its text, it cannot see.	آنچه در متنش نیست، نمی‌تواند ببیند.
+What is the last number that range(10) gives?	آخرین عددی که range(10) می‌دهد چیست؟
+What is the third value?	مقدار سوم چیست؟
+What is wrong?	چه چیزی غلط است؟
+What makes a picture slow to paint?	چه چیزی کشیدن تصویر را کند می‌کند؟
+What the agent remembers	عامل چه به یاد دارد
+What the model wrote	آنچه مدل نوشت
+What the names hold at the end	نام‌ها در پایان چه دارند
+When Python cannot go on, it stops and shows an error. This happens to everyone, every day, and nothing is broken.	وقتی Python نتواند ادامه دهد، می‌ایستد و خطایی نشان می‌دهد. این هر روز برای همه پیش می‌آید و چیزی خراب نشده است.
+When an answer from your documents is wrong, there are two possible faults. Perhaps the right page was never found.	وقتی پاسخی از سندهایتان غلط است، دو ایراد ممکن است. شاید صفحهٔ درست هرگز پیدا نشده.
+When does the full-size picture appear?	تصویر با اندازهٔ کامل کی پدیدار می‌شود؟
+When it hears no new letter, it writes a blank. Two equal letters need a blank between them, or they become one.	وقتی حرف تازه‌ای نمی‌شنود، جای خالی می‌نویسد. دو حرف یکسان باید بینشان جای خالی باشد، وگرنه یکی می‌شوند.
+When x is 10	وقتی x برابر 10 شود
+When you come in, only your own place is new. The nearest things are picked, and the big network sorts just those few.	وقتی وارد می‌شوید فقط جای خودتان تازه است. نزدیک‌ترین کالاها برداشته می‌شوند و شبکهٔ بزرگ فقط همان چندتا را مرتب می‌کند.
+Where do a film's two numbers come from?	دو عدد یک فیلم از کجا می‌آید؟
+Where does the seed belong?	جای بذر کجاست؟
+Whether Python is installed	نصب بودن Python را
+Which data was it?	کدام داده بود؟
+Which day is it {} days after Monday?	{} روز پس از دوشنبه چه روزی است؟
+Which error does this give: {}	این کدام خطا را می‌دهد: {}
+Which number is the biggest?	کدام عدد از همه بزرگ‌تر است؟
+Which page answers?	کدام صفحه پاسخ می‌دهد؟
+Which question is a dictionary made for?	دیکشنری برای کدام پرسش ساخته شده است؟
+Which screws does X-204 need?	X-204 چه پیچ‌هایی لازم دارد؟
+Which two people will meet next? To test a method, hide some lines that you know. A good method finds them again.	کدام دو نفر بعداً با هم آشنا می‌شوند؟ برای آزمودن یک روش، چند خط را که می‌دانید پنهان کنید. روش خوب دوباره پیدایشان می‌کند.
+Who runs the tool?	چه کسی ابزار را اجرا می‌کند؟
+Who will meet next?	بعدی چه کسانی آشنا می‌شوند؟
+Whose voice?	صدای چه کسی؟
+Why add up the atoms at the end?	چرا در پایان اتم‌ها را جمع می‌کنیم؟
+Why are the weights also kept in 32 bits?	چرا وزن‌ها در 32 بیت هم نگه داشته می‌شوند؟
+Why can the places of the things be stored?	چرا می‌شود جای کالاها را ذخیره کرد؟
+Why do the frames look at each other?	چرا فریم‌ها به هم نگاه می‌کنند؟
+Why does a straight road need few steps?	چرا راه راست به گام‌های کمی نیاز دارد؟
+Why not simply make every piece very big?	چرا هر تکه را خیلی بزرگ نکنیم؟
+Why stop at a small change?	چرا با تغییری کوچک دست نگه داریم؟
+Why take the mean of exactly seven days?	چرا میانگین دقیقاً هفت روز را می‌گیریم؟
+Width × height × 3, because each colour pixel holds red, green and blue.	پهنا × بلندی × 3، چون هر پیکسل رنگی قرمز، سبز و آبی دارد.
+With a few big steps you leave the bend and miss the goal. Many small steps stay close, but every look takes time.	با چند گام بزرگ از پیچ بیرون می‌زنید و به هدف نمی‌رسید. گام‌های کوچکِ زیاد نزدیک می‌مانند، اما هر نگاه وقت می‌گیرد.
+With a finished model, go the other way: take one part out and measure again. If the score does not fall, you do not need that part.	با مدل تمام‌شده، برعکس بروید: یک بخش را بردارید و دوباره بسنجید. اگر امتیاز پایین نیاید، به آن بخش نیازی ندارید.
+With a list you write a loop. With an array you write a * 3 once, and every number is multiplied.	با فهرست حلقه می‌نویسید. با آرایه یک بار a * 3 می‌نویسید و همهٔ عددها ضرب می‌شوند.
+With all four, anybody can repeat it. If one is missing, you have to guess again.	با هر چهار تا، هر کسی می‌تواند تکرارش کند. اگر یکی نباشد، باید دوباره حدس بزنید.
+With such a place, a machine can also speak in that voice. So never copy a voice without asking its owner.	با چنین جایی، ماشین می‌تواند با آن صدا حرف هم بزند. پس هرگز صدایی را بی‌اجازهٔ صاحبش کپی نکنید.
+Without a critic it would.	بدون منتقد همین می‌شد.
+Without it, it cannot sort them.	بدون آن نمی‌تواند مرتبشان کند.
+Without quotes: {}. With quotes: {}	بدون علامت نقل‌قول: {}. با علامت نقل‌قول: {}
+Without reading the mails it cannot do its job	بدون خواندن ایمیل‌ها نمی‌تواند کارش را بکند
+Words in a piece	کلمه در هر تکه
+Words say well what is in a picture. They say badly where. The same words give a new layout each time.	کلمه‌ها خوب می‌گویند چه چیزی در تصویر است، اما بد می‌گویند کجاست. همان کلمه‌ها هر بار چیدمان تازه‌ای می‌دهند.
+Work like a professional	مثل حرفه‌ای‌ها کار کنید
+Work out how many rows stay for training with int(). Then cut with rows[:k] and rows[k:].	با int() حساب کنید چند سطر برای آموزش می‌ماند. بعد با rows[:k] و rows[k:] ببُرید.
+Work out the right side	سمت راست را حساب کن
+Work out the right side, then store it in x. Go line by line.	سمت راست را حساب کنید، بعد در x ذخیره کنید. خط به خط جلو بروید.
+Work shared by many	کار تقسیم‌شده میان چند ماشین
+Work ÷ machines, plus the time for talking.	کار ÷ ماشین‌ها، به‌اضافهٔ زمان حرف زدن.
+Write Python and run it here, with nothing to install	Python بنویسید و همین‌جا اجرا کنید، بدون نصب هیچ چیز
+Write Python and run it here, with nothing to install.	Python بنویسید و همین‌جا اجرا کنید، بدون نصب هیچ چیز.
+Write a function	تابعی بنویسید
+Write a function that judges a model	تابعی بنویسید که مدلی را داوری کند
+Write a program	برنامه‌ای بنویسید
+Write accuracy(said, truth). It gives back the share of places where the two lists say the same.	accuracy(said, truth) را بنویسید. سهم جاهایی را برمی‌گرداند که دو فهرست یک چیز می‌گویند.
+Write attend(q, keys, values). Score every key with the dot product with q, turn the scores into shares with softmax, and give back the sum of values times shares.	attend(q, keys, values) را بنویسید. به هر کلید با ضرب داخلی با q امتیاز بدهید، امتیازها را با softmax به سهم تبدیل کنید، و جمع مقدارها ضرب در سهم‌ها را برگردانید.
+Write celsius(f). It gives back (f − 32) × 5 ÷ 9.	celsius(f) را بنویسید. (f − 32) × 5 ÷ 9 را برمی‌گرداند.
+Write cosine(a, b): the dot product of the two lists, divided by the length of a times the length of b. The length is the root of the sum of the squares.	cosine(a, b) را بنویسید: ضرب داخلی دو فهرست، تقسیم بر طول a ضرب در طول b. طول، ریشهٔ جمع مربع‌هاست.
+Write dot(a, b). It multiplies the numbers at the same place and adds everything up. Every layer of a network does this.	dot(a, b) را بنویسید. عددهای هم‌جایگاه را در هم ضرب و همه را جمع می‌کند. هر لایهٔ شبکه همین کار را می‌کند.
+Write down every run	هر اجرا را یادداشت کنید
+Write guess(x, rows). Each row is a pair of a number and a name. Give back the name whose number is closest to x.	guess(x, rows) را بنویسید. هر سطر جفتی از یک عدد و یک نام است. نامی را برگردانید که عددش به x نزدیک‌تر است.
+Write in word: "above" when x is bigger than 0, "below" when it is smaller, and "zero" otherwise.	در word بنویسید: "above" وقتی x از 0 بزرگ‌تر است، "below" وقتی کوچک‌تر است، و وگرنه "zero".
+Write is_prime(n). It gives back True when only 1 and n itself go into n. 1 is not a prime number.	is_prime(n) را بنویسید. وقتی n فقط بر 1 و خودش بخش‌پذیر باشد True برمی‌گرداند. 1 عدد اول نیست.
+Write learn(text). It gives back a dict: for every word, the word that follows it most often. If two follow equally often, take the one that came first.	learn(text) را بنویسید. یک دیکشنری برمی‌گرداند: برای هر کلمه، کلمه‌ای که بیش از همه پس از آن می‌آید. اگر دو تا مساوی بودند، آن را بردارید که اول آمده.
+Write matmul(a, b). The number in row i and column j is row i of a times column j of b, added up.	matmul(a, b) را بنویسید. عدد سطر i و ستون j، حاصل سطر i از a ضرب در ستون j از b است که جمع شده باشد.
+Write median(v). It puts the numbers in order and gives back the middle one. With an even count it gives the average of the two in the middle.	median(v) را بنویسید. عددها را مرتب می‌کند و وسطی را برمی‌گرداند. اگر تعدادشان زوج باشد، میانگین دو عدد وسط را می‌دهد.
+Write merge(pieces). Find the two neighbours that stand side by side most often, and join them everywhere. Give back the new list. If two pairs are equally frequent, take the one that came first.	merge(pieces) را بنویسید. دو همسایه‌ای را پیدا کنید که بیش از همه کنار هم می‌آیند و همه‌جا یکی‌شان کنید. فهرست تازه را برگردانید. اگر دو جفت به یک اندازه تکرار شده‌اند، آن را بردارید که اول آمده.
+Write miss(guesses, truth): the average distance between the two lists. Then store in simple the miss of the rule tomorrow is like today, for the list sales.	miss(guesses, truth) را بنویسید: میانگین فاصلهٔ دو فهرست. بعد خطای قاعدهٔ «فردا مثل امروز است» را برای فهرست sales در simple ذخیره کنید.
+Write neuron(x, w, b): multiply the inputs by the weights, add everything up, add b, and give back 0 if the result is below 0.	neuron(x, w, b) را بنویسید: ورودی‌ها را در وزن‌ها ضرب کنید، همه را جمع کنید، b را اضافه کنید، و اگر نتیجه زیر 0 بود 0 برگردانید.
+Write run(plan). Each step of the plan is a pair: the name of a tool and its list of inputs. Where an input is the text last, put in the result of the step before. Give back the final result.	run(plan) را بنویسید. هر گام نقشه یک جفت است: نام یک ابزار و فهرست ورودی‌هایش. هر جا ورودی متن last بود، نتیجهٔ گام پیش را بگذارید. نتیجهٔ پایانی را برگردانید.
+Write scale(v). It gives back a new list where the smallest value has become 0, the largest 1, and the rest lies in between.	scale(v) را بنویسید. فهرست تازه‌ای برمی‌گرداند که در آن کوچک‌ترین مقدار 0 شده، بزرگ‌ترین 1، و بقیه میان این دو هستند.
+Write score(question, page). It gives back how many different words of the question are also in the page. Capital letters do not count.	score(question, page) را بنویسید. برمی‌گرداند چند کلمهٔ متفاوت پرسش در صفحه هم هست. بزرگ و کوچک بودن حرف‌ها مهم نیست.
+Write scores(said, truth) for lists of 0 and 1. It gives back two numbers: of all the ones it said, how many were right, and of all the true ones, how many it found.	scores(said, truth) را برای فهرست‌هایی از 0 و 1 بنویسید. دو عدد برمی‌گرداند: از همهٔ 1هایی که گفته چند تا درست بوده، و از همهٔ 1های واقعی چند تا را پیدا کرده است.
+Write search(question, pages). It gives back the position of the page that fits best: add up the weights of the question's words that are on the page. If two are equal, take the first.	search(question, pages) را بنویسید. جایگاه مناسب‌ترین صفحه را برمی‌گرداند: وزن کلمه‌های پرسش را که در صفحه هستند جمع کنید. اگر دو تا مساوی بودند، اولی را بردارید.
+Write softmax(v). Take math.exp of every score and divide each by their sum. The results add up to 1.	softmax(v) را بنویسید. math.exp هر امتیاز را بگیرید و هر کدام را بر جمعشان تقسیم کنید. جمع نتیجه‌ها 1 می‌شود.
+Write split(rows, share). It gives back two lists: the first rows for training, and the last ones for the test. share is the part for the test, for example 0.25.	split(rows, share) را بنویسید. دو فهرست برمی‌گرداند: سطرهای اول برای آموزش و سطرهای آخر برای آزمون. share سهم آزمون است، مثلاً 0.25.
+Write step(points, a, b). Every point joins the closer one of the two centres a and b. Give back the two new centres: the average of each group. A tie goes to a.	step(points, a, b) را بنویسید. هر نقطه به مرکز نزدیک‌تر از میان a و b می‌پیوندد. دو مرکز تازه را برگردانید: میانگین هر گروه. در حالت مساوی، نقطه به a می‌رسد.
+Write the import line at the top of the program.	خط import را بالای برنامه بنویسید.
+Write the key in square brackets and you get its value. The word in asks whether a key is there.	کلید را در کروشه بنویسید تا مقدارش را بگیرید. کلمهٔ in می‌پرسد کلیدی هست یا نه.
+Write the loop behind every AI agent yourself, then watch a real one at work.	حلقهٔ پشت هر عامل هوش مصنوعی را خودتان بنویسید، بعد یک عامل واقعی را هنگام کار تماشا کنید.
+Write the name with a value in brackets, and the work is done with this value. return gives the result back.	نام را با مقداری در پرانتز بنویسید تا کار با آن مقدار انجام شود. return نتیجه را برمی‌گرداند.
+Write two lines, press Run to see what they print, then press Check.	دو خط بنویسید، «اجرا» را بزنید تا ببینید چه چاپ می‌کنند، بعد «بررسی» را بزنید.
+Write weight(word, pages). It gives back math.log(number of pages ÷ number of pages with the word). A word that is on every page gets 0. A word on no page gets 0 too.	weight(word, pages) را بنویسید. math.log(تعداد صفحه‌ها ÷ تعداد صفحه‌های دارای کلمه) را برمی‌گرداند. کلمه‌ای که در همهٔ صفحه‌هاست 0 می‌گیرد. کلمه‌ای که در هیچ صفحه‌ای نیست هم 0 می‌گیرد.
+Write your first programs	اولین برنامه‌هایتان را بنویسید
+Write your program here	برنامه‌تان را اینجا بنویسید
+Write: Answer only from this text. Paste the page you found, then ask. Ask also something that is not on the page: does it admit that?	بنویسید: فقط از روی این متن پاسخ بده. صفحه‌ای را که پیدا کردید بچسبانید، بعد بپرسید. چیزی هم بپرسید که در صفحه نیست: آیا به آن اعتراف می‌کند؟
+X-204 makes a noise	X-204 صدا می‌دهد
+X-204: the parts	X-204: قطعه‌ها
+X-205: the parts	X-205: قطعه‌ها
+Yes, 25 is enough	بله، 25 کافی است
+Yes, if it gets more time	بله، اگر وقت بیشتری داشته باشد
+Yes, it beats the simple guess	بله، از حدس ساده بهتر است
+Yes, it is on the screen	بله، روی صفحه هست
+Yes, it judges better	بله، بهتر داوری می‌کند
+Yes, their places are close	بله، جایشان نزدیک هم است
+Yes. 3 of 4 is much more than 3 of 30.	بله. 3 از 4 خیلی بیشتر از 3 از 30 است.
+Yes. 4 × 8 is 32.	بله. 4 × 8 می‌شود 32.
+Yes. 5 + 2 is worked out first, then stored in x.	بله. اول 5 + 2 حساب می‌شود، بعد در x ذخیره می‌شود.
+Yes. A big piece is about many things, so it fits no question well.	بله. تکهٔ بزرگ دربارهٔ چیزهای زیادی است، پس به هیچ پرسشی خوب نمی‌خورد.
+Yes. A faster cable helps more than another machine.	بله. کابل سریع‌تر بیشتر از یک ماشین دیگر کمک می‌کند.
+Yes. A sum does not care who comes first.	بله. برای جمع مهم نیست چه کسی اول بیاید.
+Yes. A thousand tiny steps could add up to nothing.	بله. هزار گام ریز ممکن بود روی هم هیچ شود.
+Yes. All that happens in one slice melts into one column.	بله. هر چه در یک برش رخ دهد در یک ستون حل می‌شود.
+Yes. All the steps before happen in the small code.	بله. همهٔ گام‌های پیش از آن در کد کوچک انجام می‌شوند.
+Yes. Both are texts, so they are joined.	بله. هر دو متن‌اند، پس به هم می‌چسبند.
+Yes. Compute them once, use them for everybody.	بله. یک بار حسابشان کنید و برای همه به کار ببرید.
+Yes. Equal length and equal height sound lifeless.	بله. طول یکسان و زیری یکسان بی‌جان به گوش می‌رسد.
+Yes. Even one letter is enough.	بله. حتی یک حرف کافی است.
+Yes. Far away now counts as the same person.	بله. حالا دور هم همان شخص حساب می‌شود.
+Yes. Good samplers need fewer of them.	بله. نمونه‌بردارهای خوب نگاه کمتری لازم دارند.
+Yes. High and low days cancel out.	بله. روزهای پرفروش و کم‌فروش یکدیگر را خنثی می‌کنند.
+Yes. It cuts at the spaces.	بله. از جای فاصله‌ها می‌برد.
+Yes. It is seen at once.	بله. فوراً دیده می‌شود.
+Yes. It is shown to people who like similar films.	بله. به کسانی نشان داده می‌شود که فیلم‌های مشابه را دوست دارند.
+Yes. It starts at 0 and stops before 10. That makes ten numbers.	بله. از 0 شروع می‌شود و پیش از 10 می‌ایستد. می‌شود ده عدد.
+Yes. Less noise leaves more of your picture.	بله. نویز کمتر، بخش بیشتری از تصویرتان را نگه می‌دارد.
+Yes. Lines say where, much better than words.	بله. خط‌ها جا را خیلی بهتر از کلمه‌ها می‌گویند.
+Yes. Meeting often means belonging together.	بله. زیاد به هم رسیدن اغلب یعنی به هم تعلق داشتن.
+Yes. More and different cases tell you more.	بله. نمونه‌های بیشتر و متفاوت‌تر چیز بیشتری می‌گویند.
+Yes. New tries will show if it was right.	بله. تلاش‌های تازه نشان می‌دهند درست بود یا نه.
+Yes. No try was better than the others.	بله. هیچ تلاشی از بقیه بهتر نبود.
+Yes. One short line, 1,000 additions.	بله. یک خط کوتاه، 1,000 جمع.
+Yes. Only return hands a value back to the program.	بله. فقط return مقداری را به برنامه پس می‌دهد.
+Yes. Only the kept rows are in the sum.	بله. فقط سطرهای مانده در جمع هستند.
+Yes. Only the numbers between two floors must travel.	بله. فقط عددهای میان دو طبقه باید جابه‌جا شوند.
+Yes. Position 0 is 5, position 1 is 8.	بله. جایگاه 0 مقدار 5 است و جایگاه 1 مقدار 8.
+Yes. Slips are put right before they are carried along.	بله. لغزش‌ها پیش از آنکه به گام‌های بعدی برسند درست می‌شوند.
+Yes. So one look is good for a long step.	بله. پس یک نگاه برای گامی بلند کافی است.
+Yes. That is how it will be used.	بله. در عمل هم همین‌طور استفاده می‌شود.
+Yes. That is what the notes are for.	بله. یادداشت‌ها برای همین‌اند.
+Yes. That is why it can check the form first.	بله. برای همین می‌تواند اول فرم را بررسی کند.
+Yes. The first two o join, the o after the blank is a new one.	بله. دو o اول یکی می‌شوند و o پس از جای خالی حرف تازه‌ای است.
+Yes. The name is the key, the price is its value.	بله. نام کلید است و قیمت مقدار آن.
+Yes. The number must match sign by sign.	بله. عدد باید نشانه‌به‌نشانه یکی باشد.
+Yes. The page is there, the answer does not follow it.	بله. صفحه هست، پاسخ از آن پیروی نمی‌کند.
+Yes. The red car stays red, and moves smoothly.	بله. ماشین قرمز، قرمز می‌ماند و نرم حرکت می‌کند.
+Yes. The variable is probably called price.	بله. نام متغیر احتمالاً price است.
+Yes. Then agreeing is easy, even without reading.	بله. آن وقت موافق بودن آسان است، حتی بدون خواندن.
+Yes. Then check that real faults are still found.	بله. بعد ببینید خرابی‌های واقعی هنوز پیدا می‌شوند یا نه.
+Yes. Then you see if the lead is bigger than the spread.	بله. آن وقت می‌بینید برتری از پراکندگی بزرگ‌تر است یا نه.
+Yes. Then you see which one did it.	بله. آن وقت می‌بینید کار کدام بود.
+Yes. These chances are called the policy.	بله. به این احتمال‌ها سیاست می‌گویند.
+Yes. They are moved until the known stars fit.	بله. جابه‌جا می‌شوند تا ستاره‌های معلوم جور شوند.
+Yes. What stands in quotes is shown as it is.	بله. آنچه درون علامت نقل‌قول است همان‌طور که هست نشان داده می‌شود.
+Yes. Without it the run cannot be repeated exactly.	بله. بدون آن اجرا را نمی‌شود دقیقاً تکرار کرد.
+Yes. You get exactly what you pay for.	بله. دقیقاً همان را می‌گیرید که پاداشش را می‌دهید.
+Yes: 2 mistakes for 10 words.	بله: 2 اشتباه در 10 کلمه.
+Yes: 5 − 8 = −3.	بله: 5 − 8 = −3.
+Yesterday as a column	دیروز به‌عنوان یک ستون
+You ask about a "car". The page only says "vehicle". Will search by meaning find it?	دربارهٔ «ماشین» می‌پرسید. در صفحه فقط «خودرو» آمده. آیا جست‌وجوی معنایی آن را پیدا می‌کند؟
+You can repeat it, and check the result	می‌توانید تکرارش کنید و نتیجه را بررسی کنید
+You can repeat it, but not check if it is the same	می‌توانید تکرارش کنید، اما نمی‌توانید ببینید همان است یا نه
+You cannot compare the two	این دو را نمی‌شود مقایسه کرد
+You changed the data and the model size. The score fell. What do you do?	داده و اندازهٔ مدل را تغییر دادید. امتیاز پایین آمد. چه می‌کنید؟
+You double the machines, but training is hardly faster. Why?	ماشین‌ها را دو برابر می‌کنید، اما آموزش تقریباً سریع‌تر نمی‌شود. چرا؟
+You get 6 points. Is that good? If you expected 3, it is great. If you expected 9, it is not.	6 امتیاز می‌گیرید. خوب است؟ اگر انتظار 3 داشتید، عالی است. اگر انتظار 9 داشتید، نه.
+You get what you pay for	همان را می‌گیرید که پاداشش را می‌دهید
+You have {} days and make two columns: {} days back and {} days back. How many full rows are there?	{} روز دارید و دو ستون می‌سازید: {} روز قبل و {} روز قبل. چند سطر کامل هست؟
+You like your picture, but want an evening sky. So do not start from pure noise. Start from your picture with some noise on it.	تصویرتان را دوست دارید، اما آسمان غروب می‌خواهید. پس از نویز خالص شروع نکنید. از تصویر خودتان با کمی نویز روی آن شروع کنید.
+You look for the invoice with the number 88-1207. Which search helps most?	دنبال فاکتور شمارهٔ 88-1207 می‌گردید. کدام جست‌وجو بیشتر کمک می‌کند؟
+You may be asked for a yes, but you do not run it yourself.	شاید از شما اجازه بخواهند، اما خودتان آن را اجرا نمی‌کنید.
+You reward a chat model for long answers. What will you get?	به مدل گفت‌وگو برای پاسخ‌های بلند پاداش می‌دهید. چه به دست می‌آورید؟
+You see less well when something happens	کمتر معلوم است هر چیز کی رخ می‌دهد
+You set the limit very wide. What happens?	حد را خیلی گشاد می‌گیرید. چه می‌شود؟
+You stopped it.	شما متوقفش کردید.
+You try three ideas at once, and the score goes up by 5. Which idea was it? You cannot know.	سه ایده را با هم امتحان می‌کنید و امتیاز 5 تا بالا می‌رود. کدام ایده بود؟ نمی‌توانید بدانید.
+You want batches of 64 examples, because they give calm steps. But only 16 fit into the memory.	دسته‌های 64 نمونه‌ای می‌خواهید، چون گام‌های آرامی می‌دهند. اما فقط 16 تا در حافظه جا می‌شود.
+You want batches of {}. Only {} examples fit in the memory. How many passes are added up before one step?	دسته‌های {}تایی می‌خواهید. فقط {} نمونه در حافظه جا می‌شود. پیش از یک گام چند گذر جمع می‌شود؟
+You want the house exactly on the left. What helps most?	خانه را دقیقاً در سمت چپ می‌خواهید. چه چیزی بیشتر کمک می‌کند؟
+You want to guess tomorrow. Which column is not allowed?	می‌خواهید فردا را حدس بزنید. کدام ستون مجاز نیست؟
+You wrote dot and softmax before. values are plain numbers here.	dot و softmax را قبلاً نوشته‌اید. values اینجا عددهای ساده‌اند.
+Your first line	اولین خط شما
+Your machines are joined by a slow cable. How do you cut the model?	ماشین‌هایتان با کابلی کند به هم وصل‌اند. مدل را چگونه می‌برید؟
+Your new idea scores 1 point more, with one seed each. What now?	ایدهٔ تازه‌تان 1 امتیاز بیشتر می‌گیرد، هر کدام با یک بذر. حالا چه؟
+Your own functions	تابع‌های خودتان
+Your program is right for all 8 animals of your test. What does that tell you?	برنامهٔ شما برای هر 8 حیوان آزمون درست می‌گوید. این چه به شما می‌گوید؟
+Your program reads the form, checks it and runs the tool. The model itself runs nothing.	برنامهٔ شما فرم را می‌خواند، بررسی می‌کند و ابزار را اجرا می‌کند. خود مدل چیزی اجرا نمی‌کند.
+Your question gets a place on the same map. The pieces that lie nearest are found.	پرسش شما هم جایی روی همان نقشه می‌گیرد. تکه‌هایی که از همه نزدیک‌ترند پیدا می‌شوند.
+a and b are texts. Store their average as a number in mean.	a و b متن‌اند. میانگینشان را به شکل عدد در mean ذخیره کنید.
+a and b hold two numbers. Make them trade places. It must work for any numbers.	a و b دو عدد دارند. جایشان را با هم عوض کنید. باید برای هر عددی کار کند.
+a form, nothing more	یک فرم، نه بیشتر
+a goal	گل
+a house, a tree and the sun	خانه، درخت و خورشید
+a is a NumPy array with 1,000 numbers. What does a + 1 do?	a یک آرایهٔ NumPy با 1,000 عدد است. a + 1 چه می‌کند؟
+a line it cannot read	خطی که نمی‌تواند بخواند
+a little room is left to work in	کمی جا برای کار می‌ماند
+a look after each step	یک نگاه پس از هر گام
+a miss	شوت ناموفق
+a name it does not know	نامی که نمی‌شناسد
+a position that is not there	جایگاهی که وجود ندارد
+a summer day	یک روز تابستانی
+a winter night	یک شب زمستانی
+abs(x − number) is the distance. Remember the smallest one so far and its name.	abs(x − عدد) فاصله است. کوچک‌ترین فاصله تا اینجا و نامش را به خاطر بسپارید.
+adding up	جمع کردن
+after one lucky try	پس از یک تلاش خوش‌شانس
+after place 5: nothing	پس از جایگاه 5: هیچ
+after the second look	پس از نگاه دوم
+all 64 at once	هر 64 تا با هم
+all fields are filled in	همهٔ خانه‌ها پر شده‌اند
+all talk in every layer	همه در هر لایه حرف می‌زنند
+almost the same place	تقریباً یک جا
+an autumn evening	یک غروب پاییزی
+and so on, for ever	و همین‌طور تا ابد
+append() puts one more value at the end. len() tells how many values there are.	append() یک مقدار دیگر به آخر اضافه می‌کند. len() می‌گوید چند مقدار هست.
+best order	بهترین ترتیب
+beyond chance	فراتر از شانس
+bigger model	مدل بزرگ‌تر
+bok	bok
+book	book
+boook	boook
+both yes	هر دو بله
+bread	نان
+brought	آورده‌شده
+by chance: {}	از سر شانس: {}
+cake	کیک
+cards of {} GB: {}	کارت‌های {} GB: {}
+chance of right and wrong tries together	مجموع احتمال تلاش‌های درست و غلط
+chance of the best move, seven runs each	احتمال بهترین حرکت، هر کدام هفت اجرا
+checked first, then run	اول بررسی، بعد اجرا
+clean floor	کف تمیز
+cleans, then rests	تمیز می‌کند، بعد استراحت می‌کند
+cold	سرد
+critic	منتقد
+cups sold, day by day	لیوان‌های فروخته‌شده، روزبه‌روز
+data	داده
+def gives a name to a piece of work. The lines below it say what to do. Nothing runs yet.	def به بخشی از کار نام می‌دهد. خط‌های زیرش می‌گویند چه باید کرد. هنوز چیزی اجرا نمی‌شود.
+def, the name, the brackets, a colon. return gives the answer back.	def، نام، پرانتز، دونقطه. return پاسخ را پس می‌دهد.
+delete your files	فایل‌هایتان را حذف کند
+digits	رقم‌ها
+dirt	کثیفی
+distance from what was expected	فاصله از انتظار
+dropout	dropout
+each mark: ten times longer	هر نشانه: ده برابر طولانی‌تر
+each slice becomes one column	هر برش یک ستون می‌شود
+elif asks the next question when the first answer was no. else takes everything that is left. Only one way runs.	elif وقتی پاسخ اول نه بود پرسش بعدی را می‌پرسد. else هر چه را مانده می‌گیرد. فقط یک راه اجرا می‌شود.
+error: a field is empty	خطا: خانه‌ای خالی است
+error: no such tool	خطا: چنین ابزاری نیست
+even steps for the ear	گام‌هایی یکسان برای گوش
+every hour, for three days	هر ساعت، سه روز
+everything	همه چیز
+exact words	کلمهٔ دقیق
+exactly one run fits	دقیقاً یک اجرا می‌خورد
+expected {}	انتظار {}
+fallen off	افتاده
+field missing	خانهٔ جاافتاده
+file of notes	فایل یادداشت‌ها
+first look	نگاه اول
+first search alone	جست‌وجوی اول به‌تنهایی
+fit: {}	تناسب: {}
+float() turns a text into a number. Add first, then divide.	float() متن را به عدد تبدیل می‌کند. اول جمع کنید، بعد تقسیم.
+for people	برای آدم‌ها
+for takes the values of a list one after another. The lines moved to the right run once for each value.	for مقدارهای فهرست را یکی پس از دیگری برمی‌دارد. خط‌های جابه‌جاشده به راست برای هر مقدار یک بار اجرا می‌شوند.
+for things	برای کالاها
+four passes, then ÷ 4	چهار گذر، بعد ÷ 4
+friends in common	دوستان مشترک
+fruit	میوه
+gold: the pages that really help	طلایی: صفحه‌هایی که واقعاً کمک می‌کنند
+good	خوب
+hardly better than chance	تقریباً بهتر از شانس نیست
+helper network	شبکهٔ کمکی
+how far off	چقدر دور
+i % 3 == 0 means: 3 goes into i with nothing left. Ask about both first.	i % 3 == 0 یعنی: i بر 3 بخش‌پذیر است و چیزی نمی‌ماند. اول دربارهٔ هر دو بپرسید.
+if asks a question. The lines moved to the right below it belong to it. They run only when the answer is yes.	if پرسشی می‌پرسد. خط‌های زیر آن که به راست جابه‌جا شده‌اند متعلق به آن‌اند. فقط وقتی پاسخ بله باشد اجرا می‌شوند.
+if, elif and else. Every question ends with a colon.	if، elif و else. هر پرسش با دونقطه تمام می‌شود.
+in the code	در کد
+in the file of notes	در فایل یادداشت‌ها
+in the log	در گزارش
+in the picture	در تصویر
+input() waited for an answer and there was none. Write the answers in the box under the program, one per line.	input() منتظر پاسخ بود و پاسخی نبود. پاسخ‌ها را در کادر زیر برنامه بنویسید، هر کدام در یک خط.
+int() makes a whole number from a text, and float() a number with a decimal point. str() makes a text from a number.	int() از متن عدد صحیح می‌سازد و float() عدد اعشاری. str() از عدد متن می‌سازد.
+it could be any of {} runs	می‌تواند هر یک از {} اجرا باشد
+it dissolves	حل می‌شود
+keep it	نگهش دارید
+kinds that do not fit	نوع‌هایی که جور نیستند
+known stars	ستاره‌های معلوم
+last week	هفتهٔ پیش
+learn	یادگیری
+leave it out	کنارش بگذارید
+left behind	جامانده
+len() would count them. split() gives the words themselves.	آن‌ها را len() می‌شمرد. split() خود کلمه‌ها را می‌دهد.
+letters	حرف‌ها
+limit: {} steps	حد: {} گام
+long and short, up and down: the melody	بلند و کوتاه، بالا و پایین: آهنگ
+look	نگاه
+looks	نگاه‌ها
+low tones left, high tones right	نغمه‌های بم چپ، نغمه‌های زیر راست
+lower(), then replace twice, then split().	lower()، بعد دو بار replace، بعد split().
+machines	ماشین‌ها
+machines: {}	ماشین‌ها: {}
+mask	ماسک
+math.sqrt takes the root. Use one small function for the dot product three times.	math.sqrt ریشه می‌گیرد. یک تابع کوچک برای ضرب داخلی را سه بار به کار ببرید.
+max(0, value) cuts off everything below zero.	max(0, مقدار) هر چه زیر صفر است را می‌بُرد.
+meaning	معنا
+memory of one pass	حافظهٔ یک گذر
+met on this walk	دیده‌شده در این گشت
+milk	شیر
+more data	دادهٔ بیشتر
+more of this	بیشتر از این
+new chance ÷ old chance	احتمال تازه ÷ احتمال قبلی
+new picture	تصویر تازه
+no word is the same	هیچ کلمه‌ای یکی نیست
+none: it was trained here from random numbers	هیچ: همین‌جا از عددهای تصادفی آموزش دیده
+not friendly	غیردوستانه
+nothing changes	چیزی تغییر نمی‌کند
+numbers in every step	عددها در هر گام
+nuts	آجیل
+on the desk	روی میز
+one batch	یک دسته
+one close look: {} ms, comparing two places: {} ms	یک نگاه دقیق: {} ms، مقایسهٔ دو جا: {} ms
+one guess for each slice	یک حدس برای هر برش
+one look	یک نگاه
+one look at the end	یک نگاه در پایان
+one piece holds it all	یک تکه همه را دارد
+only the sky is new	فقط آسمان تازه است
+other friends	دوستان دیگر
+own taste	سلیقهٔ خودش
+page followed	صفحه رعایت شد
+page found	صفحه پیدا شد
+person {}	شخص {}
+print always shows what stands in its brackets.	print همیشه آنچه را در پرانتزش هست نشان می‌دهد.
+print needs brackets around what it shows.	print دور چیزی که نشان می‌دهد پرانتز می‌خواهد.
+print only shows a value on the screen. return hands it back, so the program can go on calculating with it.	print فقط مقداری را روی صفحه نشان می‌دهد. return آن را پس می‌دهد، تا برنامه بتواند با آن به حساب ادامه دهد.
+range stops just before the number in the brackets.	range درست پیش از عدد درون پرانتز می‌ایستد.
+range(1, 101) gives 1 to 100. Add each one to total.	range(1, 101) از 1 تا 100 را می‌دهد. هر کدام را به total اضافه کنید.
+range(4) gives 0, 1, 2, 3. Add them one after the other.	range(4) می‌دهد 0، 1، 2، 3. یکی‌یکی جمعشان کنید.
+range(5) gives the numbers 0, 1, 2, 3, 4. It stops before 5. Use it when you want to count.	range(5) عددهای 0، 1، 2، 3، 4 را می‌دهد. پیش از 5 می‌ایستد. وقتی می‌خواهید بشمارید از آن استفاده کنید.
+replace() swaps one piece for another. Step by step, a messy text becomes a clean list of words.	replace() تکه‌ای را با تکهٔ دیگر عوض می‌کند. گام به گام، متنی نامرتب به فهرستی تمیز از کلمه‌ها تبدیل می‌شود.
+rest	باقی‌مانده
+right in the end	درست در پایان
+room for {}	جا برای {}
+round after round, a fifth more	دور به دور، هر بار یک‌پنجم بیشتر
+runs: {}	اجراها: {}
+said	گفته‌شده
+same as last week	مثل هفتهٔ پیش
+same model, same data	همان مدل، همان داده
+second look	نگاه دوم
+seconds holds a length of time. Store the full minutes in minutes and what is left over in rest.	seconds مدت زمانی را دارد. دقیقه‌های کامل را در minutes و آنچه می‌ماند را در rest ذخیره کنید.
+send your mails to a stranger	ایمیل‌هایتان را برای غریبه بفرستد
+set(text.lower().split()) holds every word once. & gives what two sets share.	set(text.lower().split()) هر کلمه را یک بار دارد. & مشترک دو مجموعه را می‌دهد.
+share right	سهم درست‌ها
+sketch	طرح
+sorted(v) gives a new list in order. len(v) // 2 is the middle position.	sorted(v) فهرست مرتب تازه‌ای می‌دهد. len(v) // 2 جایگاه وسط است.
+sounds	آواها
+split() cuts a text into a list of words. join() makes one text from a list, with a sign of your choice between.	split() متن را به فهرستی از کلمه‌ها می‌برد. join() از فهرست یک متن می‌سازد، با نشانه‌ای که خودتان بینشان می‌گذارید.
+step {} of {}	گام {} از {}
+steps of the job	گام‌های کار
+swapped	عوض‌شده
+t = {}. If t > {} it prints hot, elif t > {} it prints mild, else cold. What is printed?	t = {}. اگر t > {} باشد hot چاپ می‌کند، وگرنه اگر t > {} باشد mild، وگرنه cold. چه چاپ می‌شود؟
+t is 25. The code asks: if t > 25. Does the line moved to the right below it run?	t برابر 25 است. کد می‌پرسد: if t > 25. آیا خط زیر آن که به راست جابه‌جا شده اجرا می‌شود؟
+talking	حرف زدن
+the answer	پاسخ
+the answer is cut	پاسخ بریده شده
+the blank keeps them apart	جای خالی آن‌ها را جدا نگه می‌دارد
+the crowd	عموم
+the film	فیلم
+the first five	پنج‌تای اول
+the hidden film	فیلم پنهان
+the mean	میانگین
+the meaning is the opposite	معنی برعکس است
+the meaning is the same	معنی همان است
+the middle way	راه میانه
+the model writes	مدل می‌نویسد
+the new person	شخص تازه
+the page that was found	صفحهٔ پیداشده
+the program	برنامه
+the same map	همان نقشه
+the same spot, before and after	همان نقطه، پیش و پس
+the step	گام
+the summary	خلاصه
+the wave: {} swings in all	موج: روی هم {} نوسان
+the weight is	وزن این است
+the weight should be	وزن باید این باشد
+the whole text	تمام متن
+they agree: {}	موافق‌اند: {}
+this list	این فهرست
+this tool exists	این ابزار وجود دارد
+three moves, equal chances	سه حرکت، احتمال برابر
+tips out its bin	مخزنش را خالی می‌کند
+today	امروز
+tones about {} Hz apart can be told apart	نغمه‌هایی با فاصلهٔ حدود {} Hz از هم تشخیص داده می‌شوند
+total = {}. What is total after this loop: {}	total = {}. مقدار total پس از این حلقه چیست: {}
+two looks	دو نگاه
+up to {}	تا {}
+very good	خیلی خوب
+w = w − rate × slope of w, and the same for b.	w = w − rate × شیب w، و برای b هم همین‌طور.
+waits	منتظر می‌ماند
+what a hidden order can do	یک دستور پنهان چه می‌تواند بکند
+what the push is worth	ارزش فشار
+while asks its question before every round. As long as the answer is yes, it goes round once more.	while پیش از هر دور پرسشش را می‌پرسد. تا وقتی پاسخ بله است، یک دور دیگر می‌رود.
+while thick < 1000. Double thick and add 1 to folds in every round.	while thick < 1000. در هر دور thick را دو برابر کنید و 1 به folds اضافه کنید.
+with a critic	با منتقد
+with checks	با بررسی
+with noise	با نویز
+without a critic	بدون منتقد
+without any	بدون
+without checks	بدون بررسی
+without {}	بدون {}
+work	کار
+write clearer rules	قاعده‌های روشن‌تری بنویسید
+write in your name	به نام شما بنویسد
+wrong name	نام اشتباه
+x = {}. What is x after this loop: {}	x = {}. مقدار x پس از این حلقه چیست: {}
+x starts at 1. The loop runs while x > 0 and adds 1 to x each time. When does it end?	x از 1 شروع می‌شود. حلقه تا وقتی x > 0 است اجرا می‌شود و هر بار 1 به x اضافه می‌کند. کی تمام می‌شود؟
+x stays 1. The loop never ends.	x همان 1 می‌ماند. حلقه هرگز تمام نمی‌شود.
+yesterday	دیروز
+your picture	تصویر شما
+zip(said, truth) walks through both lists together. Count the hits and divide.	zip(said, truth) هر دو فهرست را با هم طی می‌کند. اصابت‌ها را بشمارید و تقسیم کنید.
+{} GB, with room to work {} GB	{} GB، با جای کار {} GB
+{} What does this show: {}	{} این چه نشان می‌دهد: {}
+{} What is f(f({}))?	{} مقدار f(f({})) چیست؟
+{} What is in x at the end?	{} در پایان در x چیست؟
+{} What is {}?	{} مقدار {} چیست؟
+{} billion numbers change from 32 bits to 16 bits. How many gigabytes are saved?	{} میلیارد عدد از 32 بیت به 16 بیت می‌رود. چند گیگابایت صرفه‌جویی می‌شود؟
+{} characters	{} نویسه
+{} columns × 80 bands = {} numbers a second	{} ستون × 80 نوار = {} عدد در ثانیه
+{} false alarms	{} هشدار الکی
+{} frames, {} numbers	{} فریم، {} عدد
+{} gives {}, but it should give {}.	{} نتیجهٔ {} می‌دهد، اما باید {} بدهد.
+{} goes in, {} comes out	{} وارد می‌شود، {} بیرون می‌آید
+{} ms each	هر کدام {} ms
+{} ms long, about {} waves a second	{} ms طول، حدود {} موج در ثانیه
+{} of 4 moves are raised. Mean size of a push: {}	{} از 4 حرکت بالا می‌رود. اندازهٔ میانگین فشار: {}
+{} of 4 useful pages kept, {} without the second look	{} از 4 صفحهٔ مفید ماند، بدون نگاه دوم {}
+{} of 50 steps, every spot may change	{} از 50 گام، هر نقطه ممکن است تغییر کند
+{} of 50 steps, {} of your picture stays	{} از 50 گام، {} از تصویرتان می‌ماند
+{} of the picture agrees with the sketch	{} از تصویر با طرح می‌خواند
+{} of the words found are the answer	{} از کلمه‌های پیداشده پاسخ است
+{} of {} details are left	{} از {} نکته مانده است
+{} of {} details can still be found	{} از {} نکته هنوز پیدا می‌شود
+{} of {} faults found	{} از {} خرابی پیدا شد
+{} of {} right. No limit does better.	{} از {} درست. هیچ حدی بهتر نیست.
+{} of {} right: +{} for right, −{} for wrong	{} از {} درست: +{} برای درست، −{} برای غلط
+{} of {} right: nothing to learn	{} از {} درست: چیزی برای یادگیری نیست
+{} of {} rows kept, mean {}	{} از {} سطر ماند، میانگین {}
+{} of {} signs are different	{} از {} نشانه فرق دارد
+{} own taste, {} the crowd	{} سلیقهٔ خودش، {} عموم
+{} pages are found but not followed: work on the answers first	{} صفحه پیدا می‌شود اما رعایت نمی‌شود: اول روی پاسخ‌ها کار کنید
+{} pages are not found: work on the search first	{} صفحه پیدا نمی‌شود: اول روی جست‌وجو کار کنید
+{} pages brought at once	{} صفحه یکجا آورده شد
+{} pieces, {} words to store	{} تکه، {} کلمه برای ذخیره
+{} rounds	{} دور
+{} rows left, the guess is off by {} cups	{} سطر مانده، حدس {} لیوان خطا دارد
+{} shared	{} مشترک
+{} shots	{} شوت
+{} spreads	{} پراکندگی
+{} stands {} times in a text of {} words	{} در متن {} بار آمده است، از {} کلمه
+{} steps, {} of the way off at the end	{} گام، در پایان {} از راه دور است
+{} steps: all right in {} of 100 jobs, with checks in {}	{} گام: در {} کار از 100 کار همه درست، با بررسی در {}
+{} swapped, {} missing, {} added: word error rate {}	{} عوض‌شده، {} جاافتاده، {} اضافه: نرخ خطای کلمه {}
+{} times as fast	{} برابر سریع‌تر
+{} times as fast. Talking takes {} of each step	{} برابر سریع‌تر. حرف زدن {} از هر گام را می‌گیرد
+{} times faster	{} برابر سریع‌تر
+{} times the old chance, and it counts in full	{} برابر احتمال قبلی، و کامل حساب می‌شود
+{} times the old chance, but it counts as {}	{} برابر احتمال قبلی، اما {} حساب می‌شود
+{} words were said. {} were swapped, {} are missing, {} were added. What is the word error rate in %?	{} کلمه گفته شد. {} عوض شد، {} جا افتاد، {} اضافه شد. نرخ خطای کلمه چند % است؟
+{} × {} × {} = {} runs to try	{} × {} × {} = {} اجرا برای امتحان
+“{}”: with no blank between them, two l became one	«{}»: بدون جای خالی میانشان، دو l یکی شد
+do it	انجام

@@ -409,6 +409,92 @@ enum Atom {
     Isolate(Vec<Run>),
 }
 
+/// Code and sums inside a right-to-left sentence keep their own order: `print("a")`, `[5, 8, 2]`
+/// and `3 + 4` are read from left to right in every language, but the plain rules put their
+/// brackets and signs on the wrong side. Returns the text with each of them isolated.
+pub fn isolate_code(s: &str) -> String {
+    let mut out = String::with_capacity(s.len() + 6);
+    let mut span = String::new();
+    let mut depth = 0usize;
+    for c in s.chars() {
+        // What is isolated already stays as it is.
+        depth = match c {
+            '\u{2066}'..='\u{2068}' => depth + 1,
+            '\u{2069}' => depth.saturating_sub(1),
+            _ => depth,
+        };
+        if depth > 0 || base_dir(c) == Dir::R || is_bidi_control(c) || matches!(c, '،' | '؛' | '؟' | '\n') {
+            settle(&span, &mut out);
+            span.clear();
+            out.push(c);
+        } else {
+            span.push(c);
+        }
+    }
+    settle(&span, &mut out);
+    out
+}
+
+/// Cut a stretch without right-to-left letters at its sentence marks, and isolate the pieces that
+/// are code.
+fn settle(span: &str, out: &mut String) {
+    let text: Vec<char> = span.chars().collect();
+    let (mut from, mut depth, mut quoted) = (0, 0usize, false);
+    let mut pieces = Vec::new();
+    for (i, &c) in text.iter().enumerate() {
+        match c {
+            '"' => quoted = !quoted,
+            '(' | '[' | '{' if !quoted => depth += 1,
+            ')' | ']' | '}' if !quoted => depth = depth.saturating_sub(1),
+            '.' | ',' | ':' | ';' if depth == 0 && !quoted && text.get(i + 1).is_none_or(|n| *n == ' ') => {
+                pieces.push(from..i);
+                from = i;
+            }
+            _ => {}
+        }
+    }
+    pieces.push(from..text.len());
+    for piece in pieces {
+        let (mut a, mut b) = (piece.start, piece.end);
+        // Marks at the edges belong to the sentence, unless their partner is inside.
+        loop {
+            let inner = &text[a..b];
+            let count = |c: char| inner.iter().filter(|q| **q == c).count();
+            let alone = |c: char| match c {
+                '(' | ')' => count('(') != count(')'),
+                '[' | ']' => count('[') != count(']'),
+                '{' | '}' => count('{') != count('}'),
+                '"' => count('"') % 2 == 1,
+                // The hyphen that joins a prefix to a foreign word.
+                '-' => inner.get(1).is_some_and(|n| n.is_alphabetic()),
+                _ => matches!(c, ' ' | '.' | ',' | ':' | ';' | '«' | '»'),
+            };
+            match inner {
+                [first, ..] if alone(*first) => a += 1,
+                [.., last] if alone(*last) => b -= 1,
+                _ => break,
+            }
+        }
+        let code = &text[a..b];
+        // Of a sum with open places it is known to be one when it has a sign of arithmetic and no words.
+        let slots = code.contains(&'{') && (code.iter().any(|c| c.is_alphabetic()) || !code.iter().any(|c| matches!(c, '+' | '−' | '×' | '÷')));
+        let list = matches!((code.first(), code.last()), (Some('['), Some(']'))) && code.len() > 2;
+        let call = code.windows(2).any(|w| (w[0].is_ascii_alphanumeric() || w[0] == '_') && matches!(w[1], '(' | '['));
+        let sum = !slots && code.windows(3).enumerate().any(|(i, w)| i > 0 && i + 3 < code.len() && w[0] == ' ' && w[2] == ' ' && matches!(w[1], '=' | '+' | '-' | '−' | '*' | '×' | '÷' | '/' | '<' | '>'));
+        out.extend(&text[piece.start..a]);
+        // `3-D`, `5-fold`: a number tied to a word.
+        let tied = code.windows(3).any(|w| w[0].is_ascii_digit() && w[1] == '-' && w[2].is_ascii_alphabetic());
+        if list || call || sum || tied {
+            out.push('\u{2066}');
+            out.extend(code);
+            out.push('\u{2069}');
+        } else {
+            out.extend(code);
+        }
+        out.extend(&text[b..piece.end]);
+    }
+}
+
 /// Resolve a slice of `(byte_index, char)` into visually ordered directional runs.
 fn order_runs(tagged: &[(usize, char)], forced_dir: Option<Dir>) -> Vec<Run> {
     // Split out top-level Unicode bidi isolates (`LRI` 2066, `RLI` 2067, `FSI` 2068 … `PDI` 2069)
@@ -506,6 +592,17 @@ fn order_runs(tagged: &[(usize, char)], forced_dir: Option<Dir>) -> Vec<Run> {
             *d = resolved;
         }
         k = end;
+    }
+
+    // UAX #9 W7: a number after left-to-right text (or at the start of a left-to-right line) is
+    // part of it, so `[5, 8, 2]` stays in order.
+    let mut strong = paragraph;
+    for d in &mut dirs {
+        match *d {
+            Dir::L | Dir::R => strong = *d,
+            Dir::EN if strong == Dir::L => *d = Dir::L,
+            _ => {}
+        }
     }
 
     // UAX #9 N0: Paired bracket resolution (`()`, `[]`, `{}`, `«»`, `‹›`).
@@ -794,6 +891,31 @@ mod tests {
         // Persian Extended Arabic-Indic digits stay LTR too.
         let fa: String = visual("مقدار ۱۲۳٫۴۵").into_iter().collect();
         assert!(fa.starts_with("۱۲۳٫۴۵ "), "got: {fa:?}");
+    }
+
+    #[test]
+    fn code_and_sums_keep_their_order_in_a_right_to_left_sentence() {
+        for (text, code) in [
+            ("ماذا يعرض print(\"2 + 3\")؟", "print(\"2 + 3\")"),
+            ("ماذا يعطي \"red green blue\".split()؟", "\"red green blue\".split()"),
+            ("القائمة هي [5, 8, 2]. أي قيمة في الموضع 1؟", "[5, 8, 2]"),
+            ("نعم، وfloat() يصنع عددًا", "float()"),
+            ("لذا temps[-1] هي الأخيرة", "temps[-1]"),
+            ("يُحسب 5 + 2 أولًا (كما في 3 × 4)", "5 + 2"),
+            ("يُحسب 5 + 2 أولًا (كما في 3 × 4)", "3 × 4"),
+            ("{} × {} × {} = {} تشغيل للتجربة", "{} × {} × {} = {}"),
+            ("عالم 3-D", "3-D"),
+            ("השורה x = x + 1 מוסיפה", "x = x + 1"),
+        ] {
+            let v: String = visual(&isolate_code(text)).into_iter().collect();
+            assert!(v.contains(code), "{text}: {v}");
+            let count = text.chars().filter(|c| *c == ' ' || c.is_ascii()).count();
+            assert_eq!(v.chars().filter(|c| *c == ' ' || c.is_ascii()).count(), count, "{text}: {v}");
+        }
+        // Words and plain numbers are left to the usual rules.
+        for plain in ["ملف model.gguf، حجمه 5 GB.", "الخطوة {} من {}", "الفرق {} = {}", "نموذج (GPT-2) و3 - شيء"] {
+            assert_eq!(isolate_code(plain), plain);
+        }
     }
 
     #[test]

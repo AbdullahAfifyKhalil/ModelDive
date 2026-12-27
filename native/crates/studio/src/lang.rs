@@ -176,7 +176,7 @@ fn table_for(idx: usize) -> Option<&'static HashMap<String, String>> {
         keys.iter()
             .zip(vals)
             .filter(|(_, v)| !v.is_empty())
-            .map(|(k, v)| (k.clone(), v))
+            .map(|(k, v)| (k.clone(), if LANGUAGES[idx].rtl { modeldive_ui::shape::isolate_code(&v) } else { v }))
             .collect()
     }))
 }

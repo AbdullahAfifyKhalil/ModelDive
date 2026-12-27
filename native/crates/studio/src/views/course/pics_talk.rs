@@ -657,7 +657,7 @@ fn planning(s: &mut Stage) {
             let q = at(turn - i as f32 * 0.009);
             s.dot(q.0, q.1, 6.0 - i as f32 * 0.35, dim(GOLD, 0.5 - i as f32 * 0.034));
         }
-        for (i, (w, col)) in [(mark("plan"), BLUE), (mark("act"), ORANGE), (mark("look"), TEAL), (mark("correct"), PINK)].iter().enumerate() {
+        for (i, (w, col)) in [(mark("plan"), BLUE), (mark("do it"), ORANGE), (mark("look"), TEAL), (mark("correct"), PINK)].iter().enumerate() {
             let q = at(i as f32 / 4.0);
             let near = 1.0 - ((turn * 4.0 - i as f32 + 2.0).rem_euclid(4.0) - 2.0).abs().min(1.0);
             s.fill(q.0 - 54.0, q.1 - 14.0, 108.0, 28.0, 8.0, c(PANEL));

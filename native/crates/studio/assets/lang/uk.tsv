@@ -18497,3 +18497,1475 @@ Truth inside the 80% band	Істина всередині смуги 80%
 Turned to codes and back, little of the sound is left: what the coding got wrong is louder than the sound itself.	Після перетворення на коди й назад від звуку лишається мало: помилка кодування гучніша за сам звук.
 Turned to codes and back, the sound is {} decibels louder than what the coding got wrong.	Після перетворення на коди й назад звук на {} децибел гучніший за помилку кодування.
 Work per second, clip of {} s	Робота за секунду, уривок {} с
+"#" * 3 gives ###.	"#" * 3 дає ###.
+(Swapped + missing + added) ÷ words said.	(Замінено + пропущено + додано) ÷ сказані слова.
+(x − smallest) ÷ (largest − smallest) for every x.	(x − найменше) ÷ (найбільше − найменше) для кожного x.
++ joins a text only with a text. Turn the number into text with str(), or put a comma inside print.	+ з'єднує текст лише з текстом. Перетворіть число на текст за допомогою str() або поставте кому всередині print.
+// divides and drops the rest. % gives only the rest.	// ділить і відкидає залишок. % дає лише залишок.
+1,000 ÷ step gives the columns in a second. Times the bands.	1000 ÷ крок дає стовпці за секунду. Помножте на кількість смуг.
+10 words were said. One was swapped and one is missing. What is the word error rate?	Сказали 10 слів. Одне замінено, одне пропущено. Яка частка помилок у словах?
+2 (keys and values) × layers × width × tokens × bytes.	2 (ключі та значення) × шари × ширина × токени × байти.
+2 is at position 2, the last one.	2 стоїть на позиції 2, останній.
+25 is not bigger than 25. For that you write >=, bigger or equal.	25 не більше за 25. Для цього пишуть >=, більше або дорівнює.
+32 passes	32 проходи
+4 passes	4 проходи
+5 is at position 0, because counting starts at 0.	5 стоїть на позиції 0, бо лічба починається з 0.
+600 days of a bakery: weekday, warmth, offer, the sales of yesterday and of a week ago, and the kilos sold. Train a network to predict a number	600 днів пекарні: день тижня, температура, акція, продаж учора й тиждень тому та скільки кілограмів продано. Навчіть мережу передбачати число
+7 billion weights	7 мільярдів ваг
+70% yes from each	у кожного 70% «так»
+8 examples fit. You want a batch of 32. How many passes come before one step?	Уміщується 8 прикладів. Вам потрібен пакет із 32. Скільки проходів іде до одного кроку?
+8 passes	8 проходів
+A big batch on a small machine	Великий пакет на малій машині
+A bracket was opened and never closed. Count the opening and closing brackets.	Дужку відкрито й не закрито. Порахуйте дужки, що відкривають і закривають.
+A check after each step	Перевірка після кожного кроку
+A check that the program itself makes was not true.	Перевірка, яку робить сама програма, не справдилася.
+A checksum works like a fingerprint. It reads the whole file and makes one short code out of it.	Контрольна сума працює як відбиток пальця. Вона читає весь файл і робить із нього один короткий код.
+A cleaning robot gets a point for every bit of dirt it picks up. That sounds fair.	Робот-прибиральник отримує очко за кожну зібрану порошинку. Звучить справедливо.
+A cleverer way looks twice for each step: here, and where the step would end. It goes the middle way.	Є розумніший спосіб: на кожному кроці дивитися двічі, тут і там, де крок закінчиться. Далі йдуть середнім напрямком.
+A column holds {}. You keep the values above {}. What is their mean?	У стовпці стоять {}. Ви залишаєте значення, більші за {}. Яке їхнє середнє?
+A computer's chance is a fixed list of numbers. The seed says where it begins. Same seed, same list.	Випадковість комп'ютера це готовий список чисел. Сід каже, звідки почати. Той самий сід, той самий список.
+A detail was left out of the summary, and the page is gone. What can the agent do?	Подробиця не потрапила до стислого викладу, а сторінки вже немає. Що може зробити агент?
+A dictionary keeps each value under a name instead of a position. This name is called the key.	Словник зберігає кожне значення під іменем, а не під номером позиції. Це ім'я називають ключем.
+A faster model	Швидша модель
+A few tries may have been luck	Кілька спроб могли бути везінням
+A film came out today and nobody has clicked it. How can it still be suggested?	Фільм вийшов сьогодні, і на нього ніхто не натиснув. Як його все ж запропонувати?
+A film has {} frames in each second and lasts {} seconds. How many pictures must be painted?	Кадрів за секунду у фільмі: {}, тривалість у секундах: {}. Скільки зображень треба намалювати?
+A film is many pictures in a second, called frames. Painted one by one, each would be a little different, and the film would flicker.	Фільм складається з багатьох зображень на секунду, їх називають кадрами. Якщо малювати їх по одному, кожне вийде трохи іншим, і фільм миготітиме.
+A filter keeps 4 of 10 rows. You want the mean of the kept rows. What do you divide their sum by?	Фільтр залишив 4 рядки з 10. Вам потрібне середнє за залишеними. На що ділити їхню суму?
+A full painting takes {} steps. You start from your own picture with a strength of {}%. How many steps are run?	Повне малювання займає кроків: {}. Ви починаєте зі свого зображення із силою {}%. Скільки кроків виконається?
+A function shows its result with print, but has no return. Can the next line calculate with the result?	Функція показує результат через print, але return у ній немає. Чи може наступний рядок рахувати з цим результатом?
+A good agent also writes notes into a file. The desk stays free, and it looks a note up when it needs it.	Добрий агент іще й пише нотатки у файл. Стіл лишається вільним, а потрібну нотатку він знаходить, коли вона знадобиться.
+A graph only says who is joined to whom. Draw it this way or that way, it is the same graph. But a model wants numbers.	Граф каже лише, хто з ким з'єднаний. Малюйте його так чи інакше, граф той самий. Але моделі потрібні числа.
+A helper that never gives up can cost a lot of money. Yours stops after ten steps.	Помічник, який ніколи не здається, може коштувати дуже дорого. Ваш зупиниться після десяти кроків.
+A helper with tools	Помічник з інструментами
+A higher guidance	Сильніше дотримання запиту
+A hundred additions in three lines. Look at Step by step to see the loop turn.	Сто додавань у трьох рядках. Відкрийте «Крок за кроком» і подивіться, як крутиться цикл.
+A library is ready code that others wrote. NumPy is the library for arrays: many numbers of the same kind.	Бібліотека це готовий код, який написали інші. NumPy це бібліотека для масивів: багатьох чисел одного виду.
+A limit decides when to call. If it is low, you get many false alarms. If it is high, you miss real faults.	Коли здіймати тривогу, вирішує поріг. Якщо він низький, буде багато хибних тривог. Якщо високий, ви пропустите справжні несправності.
+A line with if, for, while, def or else ends with a colon.	Рядок з if, for, while, def або else закінчується двокрапкою.
+A list keeps many values in a row, under one name. It stands in square brackets, with commas between the values.	Список зберігає багато значень поспіль під одним іменем. Він стоїть у квадратних дужках, значення розділено комами.
+A list of three texts	Список із трьох текстів
+A list of {} words	Список, слів: {}
+A long text is read once, that is quick.	Довгий текст читається один раз, це швидко.
+A longer mean would be wrong	Середнє за довший час було б помилкою
+A longer plan	Довший план
+A loop needs a row of values, for example a list or range(5).	Циклу потрібен ряд значень, наприклад список або range(5).
+A loud robot is still a robot.	Гучний робот усе одно робот.
+A map of the goal	Карти воріт
+A mask marks the part that may change. Everything outside is taken from your own picture.	Маска позначає частину, яку можна змінювати. Усе поза нею береться з вашого зображення.
+A million things in a moment	Мільйон речей за мить
+A model can only write text. Your program must do the work. Write call(name, inputs): find the function in tools and give back what it returns for the list inputs. If there is no such tool, give back the text no such tool.	Модель уміє лише писати текст. Роботу має робити ваша програма. Напишіть call(name, inputs): знайдіть функцію в tools і поверніть те, що вона повертає для списку inputs. Якщо такого інструмента немає, поверніть текст no such tool.
+A model can turn a few seconds of speech into a place on a map. The same person lands close by every time.	Модель може перетворити кілька секунд мовлення на місце на карті. Та сама людина щоразу потрапляє поруч.
+A model cannot press a button. It writes a small form: the name of the tool, and what goes into its fields.	Модель не може натиснути кнопку. Вона заповнює маленький бланк: ім'я інструмента і що вписати в його поля.
+A molecule is a graph. The atoms are the dots, the bonds are the lines. This one is alcohol.	Молекула це граф. Атоми в ньому точки, зв'язки лінії. Тут показано спирт.
+A move brings {} points. The critic expected {}. How strongly, and in which direction, is the move pushed?	Хід приносить очок: {}. Критик очікував {}. Наскільки сильно й у який бік підштовхнуть хід?
+A move has a chance of {}%. It may grow by {}% of itself in one round. Up to which chance, in %, does pushing still count?	Імовірність ходу {}%. За одне коло вона може зрости на {}% від самої себе. До якої ймовірності, у %, поштовх іще зараховується?
+A name for a value	Ім'я для значення
+A name holds one value. The old one is gone.	Ім'я зберігає одне значення. Старого більше немає.
+A new person arrives. Their row in the table is empty, so there is nothing to learn from yet.	Приходить нова людина. Її рядок у таблиці порожній, вчитися поки що немає на чому.
+A new slice starts every {} thousandths of a second, and each has {} bands. How many numbers is that in a second?	Нова скибочка починається кожні {} тисячних секунди, смуг у кожній: {}. Скільки це чисел за секунду?
+A number and a text do not fit together. Python stops.	Число й текст не поєднуються. Python зупиняється.
+A page can hide an order, and a model can fall for it. Plan for the day when that happens.	На сторінці може ховатися наказ, і модель може йому піддатися. Готуйтеся до дня, коли це станеться.
+A person has made {} clicks. The crowd weighs as much as {} clicks. What is the share of the person's own taste, from 0 to 1?	Людина зробила кліків: {}. Натовп важить стільки ж, скільки кліки в кількості {}. Яка частка власного смаку людини, від 0 до 1?
+A person has the numbers {} and {}. A film has {} and {}. How many stars does the model expect?	Людина має числа {} і {}. Фільм має {} і {}. Скільки зірок очікує модель?
+A picture is {} × {} pixels. Its code is 8 times smaller on each side and has 4 layers. How many numbers are in the code?	Зображення має розмір {} × {} пікселів. Його код у 8 разів менший з кожного боку й має 4 шари. Скільки чисел у коді?
+A picture of 512 × 512 pixels holds 786,432 numbers. To clean all of them at every step is slow.	Зображення 512 × 512 пікселів зберігає 786 432 числа. Очищати їх усі на кожному кроці довго.
+A place for every dot	Місце для кожної точки
+A place in a list or a text is a whole number.	Місце в списку чи тексті задається цілим числом.
+A player can shoot to the left, the middle or the right. At first all three are equally likely.	Гравець може бити вліво, у центр або вправо. Спершу всі три варіанти однаково ймовірні.
+A sampler takes {} steps. Looks in each step: {}. One look takes {} seconds. How many seconds is that?	Семплер робить кроків: {}. Поглядів на кожному кроці: {}. Один погляд триває секунд: {}. Скільки це секунд?
+A search for exact words finds X-204 at once. But it misses a page that says it in other words.	Пошук за точними словами одразу знаходить X-204. Але він пропускає сторінку, де те саме сказано іншими словами.
+A second model reads the question together with each page. That is slow, but it judges much better.	Друга модель читає питання разом із кожною сторінкою. Це повільно, зате судить вона набагато краще.
+A sensor measures a machine every hour. Nobody can tell you in advance what a fault will look like.	Датчик щогодини вимірює машину. Ніхто не може заздалегідь сказати, який вигляд матиме несправність.
+A sensor shows {}. Expected was {}, and the usual spread is {}. How many spreads is it away?	Датчик показує {}. Очікувалося {}, звичайний розкид дорівнює {}. На скільки розкидів це відхиляється?
+A sheet of paper is 1 thick. Each fold doubles that. Count in folds how many it takes to reach 1000 or more.	Товщина аркуша паперу 1. Кожне складання її подвоює. Порахуйте в folds, скільки складань треба, щоб отримати 1000 або більше.
+A shop has a million things. If a big network looks at each of them for you, you wait for many minutes.	У крамниці мільйон речей. Якщо велика мережа подивиться для вас на кожну, ви чекатимете багато хвилин.
+A shop sold {} cups in one week. What is the trend in the middle of this week?	Крамниця продавала протягом тижня стільки стаканчиків: {}. Чому дорівнює тренд посередині цього тижня?
+A simple clue is friends in common. Two people who share three friends may well meet one day.	Проста підказка: спільні друзі. Двоє людей із трьома спільними друзями цілком можуть колись познайомитися.
+A sketch with the house on the left	Ескіз, де дім стоїть ліворуч
+A small program	Маленька програма
+A small program compares each result with the right one. Nobody has to read the tries.	Маленька програма порівнює кожен результат із правильним. Читати спроби нікому не потрібно.
+A small search engine	Маленька пошукова машина
+A staircase	Сходи
+A summary makes room. But it is shorter, so details get lost.	Стислий виклад звільняє місце. Але він коротший, тому подробиці губляться.
+A table can be a list in which every row is a dictionary. The keys are the names of the columns.	Таблиця може бути списком, у якому кожен рядок це словник. Ключами є назви стовпців.
+A text began with a quote and has no closing quote.	Текст почався з лапок, але наприкінці лапок немає.
+A text has {} words. Pieces are {} words long and share {} words with the next one. How many pieces are there?	Слів у тексті: {}. Довжина шматка у словах: {}, спільних слів із наступним шматком: {}. Скільки вийде шматків?
+A variable is a name for a value. The line x = 3 puts the 3 into a box called x.	Змінна це ім'я для значення. Рядок x = 3 кладе 3 у коробку з іменем x.
+A voice makes {} waves a second. How many waves are in a sound of {} seconds?	Голос створює хвиль за секунду: {}. Скільки хвиль у звуці довжиною {} с?
+A voice says every word right, but it sounds like a robot. What is missing?	Голос вимовляє всі слова правильно, але звучить як робот. Чого бракує?
+Above, below or zero	Більше, менше або нуль
+Add 1 ÷ (60 + place) for both lists. High in both beats first in only one.	Додайте 1 ÷ (60 + місце) для обох списків. Високо в обох краще, ніж перше місце лише в одному.
+Add a third change	Додам третю зміну
+Add machines. Then make the talking cheaper.	Додавайте машини. Потім зробіть перемовини дешевшими.
+Add the numbers from 1 to 100	Додайте числа від 1 до 100
+Add the seven days and divide by 7.	Додайте сім днів і поділіть на 7.
+Add them up and divide by how many there are.	Додайте їх і поділіть на їхню кількість.
+Add up the hits and divide by the best possible order. One number is left, and 1 is perfect. It is called NDCG.	Додайте влучання й поділіть на найкращий можливий порядок. Лишається одне число, і 1 означає ідеально. Воно називається NDCG.
+Add {}	Додати {}
+After 1,000 steps of {}: {} instead of {}	Після 1000 кроків по {}: {} замість {}
+After many shots a good habit has grown. The player never wrote down what each corner is worth.	Після багатьох ударів виросла добра звичка. Гравець ніде не записував, чого вартий кожен кут.
+After one round	Після одного кола
+After one round x is 2, and 2 is still bigger than 0.	Після одного кола x дорівнює 2, а 2 усе ще більше за 0.
+After {} minutes: {} points, {} of {} spots clean	Хвилин: {}, очок: {}, чистих місць: {} з {}
+After {} of {} rounds, total is {}	Після {} з {} кіл total дорівнює {}
+After {} shots and {} goals: the right corner has {}	Ударів: {}, голів: {}. Правий кут тепер має {}
+After {} slices: “{}”	Прочитано скибочок: {}. Вийшло «{}»
+Agents and your documents	Агенти й ваші документи
+All eight tries are right. What does the model learn from them?	Усі вісім спроб правильні. Чого модель учиться з них?
+All numbers at once	Усі числа одразу
+All steps × the strength.	Усі кроки × сила.
+All the words are already there.	Усі слова вже на місці.
+Almost nothing	Майже нічого
+Always compare with a very simple guess: the same as last week. A model must beat that to be worth its work.	Завжди порівнюйте з дуже простим здогадом: так само, як тиждень тому. Модель варта праці, лише якщо вона краща.
+Amount of luck	Частка везіння
+An agent makes few mistakes, but long jobs still fail. What helps most?	Агент помиляється рідко, але довгі завдання все одно зриваються. Що допоможе найбільше?
+An agent sees only what lies on its desk: the text it gets with each step. When the desk is full, old pages fall off.	Агент бачить лише те, що лежить у нього на столі: текст, який він отримує з кожним кроком. Коли стіл повний, старі сторінки падають.
+An agent sorts your photos into albums. Which right should it not get?	Агент розкладає ваші фото по альбомах. Якого права йому давати не варто?
+An agent without a limit can run forever. Write agent(goal): begin with x = 0 and put step(x) into x again and again until x is at least goal, but at most 10 times. Give back x and how many steps it took.	Агент без межі може працювати вічно. Напишіть agent(goal): почніть з x = 0 і знову й знову кладіть у x значення step(x), доки x не стане щонайменше goal, але не більше 10 разів. Поверніть x і кількість зроблених кроків.
+An array knows its shape, here 2 rows and 3 columns. The work runs in fast machine code, much quicker than a Python loop.	Масив знає свою форму, тут це 2 рядки й 3 стовпці. Роботу робить швидкий машинний код, набагато швидший за цикл на Python.
+An error	Помилку
+Ana and Ben	Ана й Бен
+Ana and Ben share 3 of 4 friends. Ana and Cem share 3 of 30. Which two are more likely to meet?	Ана й Бен мають 3 спільних друзів із 4. Ана й Джем мають 3 із 30. Які двоє швидше познайомляться?
+Ana and Cem	Ана й Джем
+Another code, so other data: row {}	Код інший, отже, і дані інші: рядок {}
+Answer from your own pages	Відповідайте за своїми сторінками
+Ask before every round. Stop as soon as the answer is False.	Питайте перед кожним колом. Зупиніться, щойно відповідь стане False.
+Ask first whether name is in tools. tools[name](*inputs) hands over the list one by one.	Спершу спитайте, чи є name у tools. tools[name](*inputs) передає список по одному значенню.
+Ask from the top. The first question with the answer True wins; else takes the rest.	Питайте згори вниз. Перемагає перше питання з відповіддю True, решту бере else.
+Ask it about a day	Спитайте її про якийсь день
+Ask me before it acts	Питати мене перед дією
+At every step	На кожному кроці
+At first each atom only knows itself. In each round it hears from its neighbours, so news travels one bond further.	Спершу кожен атом знає лише себе. У кожному колі він чує сусідів, і новина проходить ще на один зв'язок далі.
+At last all of this becomes a wave, and the loudspeaker can play it.	Нарешті все це стає хвилею, і динамік може її відтворити.
+At random from the whole year	Випадково з усього року
+At the end all atoms are added up to one short list. From this list the model guesses: does it dissolve in water?	Наприкінці всі атоми додають в один короткий список. За ним модель вгадує: чи розчиниться це у воді?
+At the start	На початку
+At the start there is only noise.	На початку є лише шум.
+Atoms are dots too	Атоми теж точки
+Attention by hand	Увага вручну
+Average for each city	Середнє для кожного міста
+Beat yesterday	Переможіть учорашній день
+Before the first step	До першого кроку
+Bend	Вигин
+Bend the road, then change the number of steps.	Вигніть дорогу, потім змініть кількість кроків.
+Better answers	Кращі відповіді
+Better search, better pieces	Кращий пошук, кращі шматки
+Better than expected	Краще, ніж очікувалося
+Better than expected: do it more. Worse: do it less. The learning gets much calmer.	Краще за очікуване: роби частіше. Гірше: роби рідше. Навчання йде набагато спокійніше.
+Between texts, + joins. Between numbers, + adds. A text and a number do not fit together.	Між текстами + з'єднує. Між числами + додає. Текст і число не поєднуються.
+Between two texts, + joins them. So "3" + "4" becomes the text "34".	Між двома текстами + з'єднує їх. Тому "3" + "4" стає текстом "34".
+Big changes need more memory	Великі зміни потребують більше пам'яті
+Big pieces cannot be stored	Великі шматки не можна зберігати
+Billions of numbers × bits ÷ 8 = gigabytes.	Мільярди чисел × біти ÷ 8 = гігабайти.
+Billions of parameters	Мільярди параметрів
+Billions of parameters × bits ÷ 8 = gigabytes.	Мільярди параметрів × біти ÷ 8 = гігабайти.
+Billions of parameters × bytes for each = gigabytes.	Мільярди параметрів × байти на кожен = гігабайти.
+Both 5 and 7	І 5, і 7
+Both lists have one hit in the first five. Which list is better?	В обох списках одне влучання в першій п'ятірці. Який список кращий?
+Both say yes	Обоє кажуть «так»
+Both the same, it is 3 each time	Однаково, адже обидва рази 3
+Both yes by chance, plus both no by chance.	Обидва «так» випадково плюс обидва «ні» випадково.
+Bread sales (table with numbers to predict)	Продаж хліба (таблиця з числами для передбачення)
+Bright cells show which earlier words the model uses for each word. If the page says there is no attention, your model works in another way: open the small demo model to see it.	Яскраві клітинки показують, які попередні слова модель використовує для кожного слова. Якщо сторінка пише, що уваги немає, ваша модель побудована інакше: відкрийте маленьку демо-модель, щоб її побачити.
+Bring mine back	Повернути мій варіант
+Bring more pages, and make the answers more faithful. Where is the weak spot?	Приносьте більше сторінок і зробіть відповіді вірнішими сторінці. Де слабке місце?
+Bring numbers to the same size	Зведіть числа до одного масштабу
+Build a helper that uses tools	Побудуйте помічника з інструментами
+Build a small search in three programs, then let a model answer from the page it finds.	Побудуйте маленький пошук із трьох програм, потім нехай модель відповість за сторінкою, яку він знайшов.
+Build the dict count: each word is a key, and its value is how often the word comes.	Побудуйте словник count: кожне слово є ключем, а значення каже, скільки разів воно трапилося.
+Build the list long with only those words that have more than four letters.	Побудуйте список long лише з тих слів, у яких більше чотирьох літер.
+But a cut can fall in the middle of the answer. Then no piece holds all of it.	Але розріз може пройти посеред відповіді. Тоді в жодному шматку немає її цілком.
+But a tiny step can get lost when it is added to a big weight. So the weights are also kept in 32 bits, and the steps are added there.	Але крихітний крок може загубитися, коли його додають до великої ваги. Тому ваги зберігають іще й у 32 бітах, і кроки додають там.
+But someone who knows everybody shares friends with all. So divide by the number of all friends that the two have.	Але той, хто знає всіх, має спільних друзів з кожним. Тому поділіть на кількість усіх друзів цих двох.
+By chance {}, in truth {}: kappa {}	Випадково {}, насправді {}: каппа {}
+By its description	За описом
+By its stars	За його зірками
+By layers	За шарами
+Call a tool by its name	Викличте інструмент за іменем
+Care of the machine	Догляд за машиною
+Celebrate, it is better	Святкувати, вона краща
+Cem knows so many people that 3 says little.	Джем знає стільки людей, що 3 мало про що каже.
+Change a single digit, and the code is a different one. Write it in your log, and you will always know which data it was.	Змініть одну-єдину цифру, і код стане іншим. Запишіть його в журнал, і ви завжди знатимете, які це були дані.
+Change how fast and how high the voice speaks.	Змініть швидкість і висоту голосу.
+Change how long a slice is, and how far it is to the next one.	Змініть довжину скибочки й відстань до наступної.
+Change how often both say yes, and how often they agree.	Змініть, як часто обоє кажуть «так» і як часто вони згодні.
+Change only a part	Змінити лише частину
+Change the length and the frames in each second.	Змініть тривалість і кількість кадрів за секунду.
+Change the length of the walks and how many there are.	Змініть довжину прогулянок і їхню кількість.
+Change the number of things, and how many are picked for a closer look.	Змініть кількість речей і скільки з них відбирають для уважного погляду.
+Change the size of the model and the bits. How many cards does it take?	Змініть розмір моделі й кількість бітів. Скільки карт знадобиться?
+Change the size of the picture and the number of steps.	Змініть розмір зображення та кількість кроків.
+Change the size of the pieces and how much they overlap. Does one piece hold the whole answer?	Змініть розмір шматків і їхнє перекриття. Чи є шматок, у якому відповідь уміщується цілком?
+Change the strength. Then switch the mask on.	Змініть силу. Потім увімкніть маску.
+Change the tries and the share that is right. When is there nothing to learn?	Змініть кількість спроб і частку правильних. Коли вчитися нічого?
+Check the exercise	Перевірити вправу
+Choose a question and a number. Then let the model make a mistake in the form.	Виберіть питання й число. Потім дайте моделі помилитися в бланку.
+Choose a question and see which pages point the same way.	Виберіть питання й подивіться, які сторінки вказують у той самий бік.
+Choose a question. Then decide how much each of the two lists counts.	Виберіть питання. Потім вирішіть, наскільки важливий кожен із двох списків.
+Choose a row and change its price. Then put it back.	Виберіть рядок і змініть у ньому ціну. Потім поверніть попередню.
+Choose a text and go through the steps.	Виберіть текст і пройдіть кроками.
+Choose a way	Вибрати шлях
+Choose an error. Find its line and see how it is repaired.	Виберіть помилку. Знайдіть її рядок і подивіться, як її виправити.
+Choose how far to count, then go through the loop step by step.	Виберіть, до якого числа рахувати, потім пройдіть цикл крок за кроком.
+Choose how many days to look back. Which two help most?	Виберіть, на скільки днів дивитися назад. Які два значення допомагають найбільше?
+Choose how many pages are brought, and how many are kept.	Виберіть, скільки сторінок приносити й скільки залишати.
+Choose the first value, and how many times 1 is added.	Виберіть перше значення і скільки разів додається 1.
+Choose the kind of number and the size of one step.	Виберіть вид чисел і розмір одного кроку.
+Choose the number. See what each line shows.	Виберіть число. Подивіться, що показує кожен рядок.
+Choose the reward and give the robot more time.	Виберіть винагороду й дайте роботові більше часу.
+Choose what goes in, and how many times the function is used.	Виберіть, що входить у функцію і скільки разів її використовують.
+Choose what the model guessed, and read it slice by slice.	Виберіть, що вгадала модель, і прочитайте скибочку за скибочкою.
+Choose what the model wrote and count the mistakes.	Виберіть, що написала модель, і порахуйте помилки.
+Clean a text	Очистіть текст
+Clearer orders, a better model	Ясніші вказівки, краща модель
+Click an atom and change the rounds.	Натисніть на атом і змініть кількість кіл.
+Click the words to add them to the text. Then choose which one to look up.	Натискайте на слова, щоб додати їх у текст. Потім виберіть, яке шукати.
+Click two people. Which pair fits best?	Натисніть на двох людей. Яка пара підходить найкраще?
+Clicks	Кліки
+Clicks ÷ (clicks + the weight of the crowd).	Кліки ÷ (кліки + вага натовпу).
+Code lab	Лабораторія коду
+Colours cost nothing extra.	Кольори нічого додатково не коштують.
+Command or Ctrl with Enter runs it too	Command або Ctrl разом з Enter теж запускає
+Compare with < for smaller, > for bigger and == for equal. The answer is always True or False.	Порівнюйте за допомогою < (менше), > (більше) і == (дорівнює). Відповідь завжди True або False.
+Count all three and divide by the number of words that were said. This is the word error rate.	Порахуйте все це й поділіть на кількість сказаних слів. Це частка помилок у словах.
+Count each pair of neighbours. The most frequent one is joined first.	Порахуйте кожну пару сусідів. Найчастішу з'єднують першою.
+Count how many words of the question a page shares. That is already a search, only not a good one.	Порахуйте, скільки слів питання є на сторінці. Це вже пошук, тільки не дуже добрий.
+Count the names among the nearest ones. The most frequent wins.	Порахуйте імена серед найближчих. Перемагає найчастіше.
+Count the pages whose word list holds the word. Ask first whether the count is 0.	Порахуйте сторінки, у списку слів яких є це слово. Спершу спитайте, чи кількість не дорівнює 0.
+Count the pairs with zip(pieces, pieces[1:]). Then walk with a while loop: on a hit go two places on, otherwise one.	Порахуйте пари через zip(pieces, pieces[1:]). Потім ідіть циклом while: за збігу на два місця вперед, інакше на одне.
+Count the words	Порахуйте слова
+Count the words of a text	Порахуйте слова в тексті
+Count three things: said 1 and true 1, all it said 1, all that are truly 1.	Порахуйте три речі: де названо 1 і правильно 1, де взагалі названо 1 і де насправді 1.
+Cut the batch into more parts until it fits.	Діліть пакет на дедалі більше частин, доки він не вміститься.
+Cut the book into pieces	Розріжте книжку на шматки
+Cutting does not change how loud it is.	Від нарізання гучність не змінюється.
+Day of the cut	День розрізу
+Day {}: the model is off by {}, last week by {}	День {}: модель помиляється на {}, минулий тиждень на {}
+Days − the longest look back.	Дні − найдальший погляд назад.
+Decide and repeat	Вибір і повторення
+Delete files	Видаляти файли
+Did it find it, did it use it?	Чи знайшла, чи використала?
+Distance to {}: {}. But {} voices are inside the limit: it is too wide	Відстань до {}: {}. Але всередині порога голосів: {}. Він занадто широкий
+Distance to {}: {}. Inside the limit: the same person	Відстань до {}: {}. Усередині порога: та сама людина
+Distance to {}: {}. Outside the limit: nobody we know	Відстань до {}: {}. Поза порогом: ніхто зі знайомих
+Divide the side by 8, take it times itself, then × 4 layers.	Поділіть сторону на 8, помножте на саму себе, потім × 4 шари.
+Do it for each	Зробити для кожного
+Drag the new voice and set the limit. Who is let in?	Перетягніть новий голос і задайте поріг. Кого впустять?
+Draw the lines first	Спершу намалюйте лінії
+Drop both ideas	Відмовлюся від обох ідей
+Each new piece starts size − overlap words later. Take the overlap off the text, then divide.	Кожен новий шматок починається далі на розмір − перекриття слів. Відніміть перекриття від тексту, потім поділіть.
+Each row is one day: the weekday, how warm it was, whether there was an offer, the sales of yesterday and of a week ago. The last column is what to predict.	Кожен рядок це один день: день тижня, наскільки було тепло, чи була акція, продаж учора й тиждень тому. Останній стовпець треба передбачити.
+Each setting is trained once for every fold.	Кожне налаштування навчається по разу для кожної частини.
+Each step is right {}% of the time. How often are {} steps in a row all right, in %?	Кожен крок правильний у {}% випадків. Як часто правильні всі кроки поспіль, якщо їх {}, у %?
+Each value has a position, and counting starts at 0. So temps[0] is the first value. temps[-1] is the last.	Кожне значення має позицію, і лічба починається з 0. Тому temps[0] це перше значення, а temps[-1] останнє.
+Eight animals are few. A heavy cat can still fool it.	Вісім тварин це мало. Важка кішка все ще може її обдурити.
+Eight times as much	У вісім разів більше
+Even the owner is turned away	Не впустять навіть власника
+Every click says a little more. Step by step, the person's own taste counts more and the crowd counts less.	Кожен клік каже трохи більше. Крок за кроком власний смак людини важить більше, а натовп менше.
+Every different word gets its own column.	Кожне нове слово отримує свій стовпець.
+Every page is found and followed	Кожну сторінку знайдено, і кожна відповідь іде за нею
+Every piece of text gets a place on a map of meaning. Texts about the same thing point the same way.	Кожен шматок тексту отримує місце на карті змісту. Тексти про те саме вказують в один бік.
+Every table into strips	Кожну таблицю на смуги
+Every token reads the whole model once: memory speed ÷ model size.	Кожен токен один раз читає всю модель: швидкість пам'яті ÷ розмір моделі.
+Every value of one knob meets every value of the others: multiply.	Кожне значення однієї ручки зустрічається з кожним значенням інших: множте.
+Everyone gets errors, all the time. Read the red box: it names the line and says what to do.	Помилки бувають в усіх і постійно. Прочитайте червоне поле: воно називає рядок і каже, що робити.
+Experts at work ÷ all experts.	Експерти за роботою ÷ усі експерти.
+Faithful answers	Вірні сторінці відповіді
+Few people look that far.	Так далеко дивиться мало хто.
+Fewer, better steps	Менше кроків, але кращих
+Find the largest number in temps and its position. Store them in best and place. Write the loop yourself, without max.	Знайдіть найбільше число в temps і його позицію. Збережіть їх у best і place. Напишіть цикл самі, без max.
+Find the right page	Знайдіть потрібну сторінку
+Find this person's two numbers, so that the known stars fit.	Знайдіть два числа цієї людини, щоб відомі зірки зійшлися.
+First a list with math.exp(x) for every x, then its sum.	Спершу список із math.exp(x) для кожного x, потім його сума.
+First count for each word what follows it, in a dict inside a dict. Then take the largest count.	Спершу порахуйте для кожного слова, що йде за ним, у словнику всередині словника. Потім візьміть найбільшу кількість.
+First hit on place	Перше влучання на місці
+First lines	Перші рядки
+First look back	Перший погляд назад
+First number	Перше число
+First the text becomes sounds. The same letter can sound different in another word, so the model must know the word.	Спершу текст стає звуками. Та сама літера може звучати в іншому слові інакше, тому модель має знати слово.
+First value	Перше значення
+First x = 5, then x = x + 2. What is in x now?	Спершу x = 5, потім x = x + 2. Що тепер у x?
+Five people gave stars to five films. Many cells are empty, because nobody has seen everything.	П'ятеро людей поставили зірки п'ятьом фільмам. Багато клітинок порожні, бо ніхто не бачив усього.
+Five small programs in Python, from one line to a word counter. Nothing to install.	П'ять маленьких програм на Python, від одного рядка до лічильника слів. Нічого не треба встановлювати.
+Fizz and buzz	Fizz і buzz
+For a long job an agent makes a plan. It does one step, looks at the result, corrects it, and goes on.	Для довгої роботи агент складає план. Він робить один крок, дивиться на результат, виправляє його і йде далі.
+For each slice the computer works out how strong the low and the high tones are. One slice becomes one column of the sound picture.	Для кожної скибочки комп'ютер обчислює, наскільки сильні низькі й високі тони. Одна скибочка стає одним стовпцем звукової картини.
+For that you must look at every value, in a list or in a dictionary.	Для цього треба подивитися на кожне значення, хоч у списку, хоч у словнику.
+For the mean of a column, add up its values and divide by the number of rows.	Щоб знайти середнє за стовпцем, додайте його значення й поділіть на кількість рядків.
+Four errors come again and again. Each name tells you what to look for.	Чотири помилки трапляються знову й знову. Назва кожної підказує, що шукати.
+Four machines hold the same model. The batch is shared out, and each machine works on its own part.	Чотири машини зберігають ту саму модель. Пакет ділять, і кожна машина працює над своєю частиною.
+Fourteen days would work too.	Чотирнадцять днів теж підійшли б.
+Frames in a second	Кадри за секунду
+Friday	П'ятниця
+Friends in common ÷ all friends of the two, each counted once.	Спільні друзі ÷ усі друзі обох, кожного пораховано один раз.
+Friends in common: {}. Friends in all: {}. They fit: {}	Спільних друзів: {}. Усього друзів: {}. Збіг: {}
+From an expert who has seen it	Від експерта, який його бачив
+From letters to a voice	Від літер до голосу
+From scores to chances	Від оцінок до ймовірностей
+From sound to letters	Від звуку до літер
+From the length of the film	З тривалості фільму
+From the stars people gave	Із зірок, які поставили люди
+Functions that belong to a text follow after a dot. strip() removes the space at both ends, lower() makes all letters small.	Функції, які належать тексту, пишуть після крапки. strip() прибирає пробіли з обох кінців, lower() робить усі літери малими.
+Get the loss below 0.2	Опустіть втрати нижче 0.2
+Give a language model a sum and let it try several times. Each try thinks in its own way.	Дайте мовній моделі приклад і дозвольте спробувати кілька разів. Кожна спроба міркує по-своєму.
+Give both ways the same number of looks. Which one ends closer?	Дайте обом способам однакову кількість поглядів. Який закінчить ближче до цілі?
+Give each person two numbers, and each film two numbers. Multiply them in pairs and add up. That should give the stars.	Дайте кожній людині два числа й кожному фільму два числа. Перемножте їх попарно й додайте. Мають вийти зірки.
+Give rare words more weight	Дайте рідкісним словам більше ваги
+Give the agent only the keys that its job needs. A door without a key stays shut, whatever the page says.	Дайте агентові лише ті ключі, які потрібні для роботи. Двері без ключа лишаться зачиненими, хоч що каже сторінка.
+Give work a name	Дайте роботі ім'я
+Go to a step of the run	Перейти до кроку виконання
+Good cases ÷ all cases.	Сприятливі випадки ÷ усі випадки.
+Good on what it learned from, bad on new rows: it learned them by heart.	Добра на тому, чого вчилася, і погана на нових рядках: вона вивчила їх напам'ять.
+Graphics cards cannot add 16 bits	Відеокарти не вміють додавати 16-бітні числа
+Guess from the nearest example	Вгадайте за найближчим прикладом
+Guess the length of the rhythm. When is the rest smallest?	Вгадайте довжину ритму. Коли залишок найменший?
+Guesses	Здогади
+Half the bits while training	Половина бітів під час навчання
+Height of the voice	Висота голосу
+Here are eight weeks of a small ice cream shop: how many cups it sold each day. It looks like a tangle.	Ось вісім тижнів маленької крамниці морозива: скільки стаканчиків вона продавала щодня. Схоже на плутанину.
+Hide a film that the person really chose, and let the model make its list. Is the film among the first five?	Сховайте фільм, який людина справді вибрала, і нехай модель складе свій список. Чи є фільм у першій п'ятірці?
+Hiding is not the aim.	Мета не в тому, щоб приховувати.
+Hits on places {} and {}: NDCG {}	Влучання на місцях {} і {}: NDCG {}
+Hours and minutes	Години й хвилини
+How a model calls a tool	Як модель викликає інструмент
+How alike are two meanings?	Наскільки схожі два значення?
+How big the number is	Наскільки велике число
+How do you choose test days for a forecast?	Як вибирати дні для перевірки прогнозу?
+How likely each move should be	Наскільки ймовірним має бути кожен хід
+How long can I send it back?	До якого часу це можна повернути?
+How many doublings?	Скільки подвоєнь?
+How many times + 1	Скільки разів + 1
+How many words are wrong?	Скільки слів неправильні?
+How much is {} × 24?	Скільки буде {} × 24?
+How much noise is called the strength. A little keeps your shapes. A lot, and your picture is forgotten.	Скільки шуму додати, визначає сила. Якщо трохи, форми збережуться. Якщо багато, зображення забудеться.
+How often it is used	Скільки разів використано
+How the model uses the page	Над тим, як модель використовує сторінку
+How warm is {} °C in Fahrenheit?	Скільки буде {} °C за Фаренгейтом?
+I cannot log in	Я не можу ввійти
+I read the error, correct the form and try again.	Я читаю помилку, виправляю бланк і пробую знову.
+I want my money again	Хочу повернути свої гроші
+If nothing changes, the loop never ends. Then you stop the program yourself. On most computers the keys are Ctrl and C.	Якщо нічого не змінюється, цикл не закінчиться ніколи. Тоді програму зупиняють вручну. На більшості комп'ютерів це клавіші Ctrl і C.
+If the answer changes when a part is off, the part was used.	Якщо відповідь змінюється, коли частину вимкнено, ця частина використовувалася.
+If the word is in count, add 1. Otherwise begin with 1.	Якщо слово є в count, додайте 1. Інакше почніть з 1.
+In code, = does not mean equal. It means: work out the right side, then store it under the name on the left.	У коді знак = не означає «дорівнює». Він означає: обчисли праву частину, потім збережи її під іменем ліворуч.
+In the result	До результату
+In the settings of the run	До налаштувань запуску
+In training, a number usually takes 32 bits. With 16 bits it needs half the memory, and most sums run faster.	Під час навчання число зазвичай займає 32 біти. З 16 бітами треба вдвічі менше пам'яті, і більшість обчислень іде швидше.
+Inputs × outputs, plus one bias for each output.	Входи × виходи, плюс один зсув на кожен вихід.
+Inside the function this name gets a value only later. Give it a value first, or pass it in as an argument.	Усередині функції це ім'я отримує значення лише пізніше. Спершу дайте йому значення або передайте його як аргумент.
+Is it a prime number?	Чи це просте число?
+Is the list good?	Чи добрий список?
+Is this review friendly? People must write the answers that a model learns from. So let two people judge the same 20 texts.	Чи приязний цей відгук? Відповіді, на яких учиться модель, мають написати люди. Тому нехай двоє оцінять ті самі 20 текстів.
+It adds 1 to every number	Додає 1 до кожного числа
+It adds 1 to the first number	Додає 1 до першого числа
+It already finds nearly every page.	Він уже знаходить майже кожну сторінку.
+It becomes more likely, 5 is above zero	Хід стане ймовірнішим, адже 5 більше за нуль
+It can only judge pages that it gets to read.	Він може судити лише про сторінки, які йому дали прочитати.
+It compares what a model said with the truth. You will meet this number on every page about tests.	Вона порівнює відповіді моделі з правдою. Це число ви зустрінете на кожній сторінці про перевірки.
+It counts every word the same. But one lost word can turn the meaning around.	Усі слова рахуються однаково. Але одне втрачене слово може перевернути зміст.
+It does not fit in one.	В одну вона не вміщується.
+It fits. Passes before one step: {}	Уміщується. Проходів до одного кроку: {}
+It follows what is rewarded.	Вона йде за винагородою.
+It has none yet.	Їх у нього ще немає.
+It is a goal. So this shot becomes a bit more likely next time. After a miss, nothing changes here.	Гол. Отже, наступного разу цей удар стане трохи ймовірнішим. Після промаху тут нічого не змінюється.
+It is a good sign, but try new ones	Це добрий знак, але перевірте на нових
+It is a smaller picture	Зображення менше
+It is chance that you can repeat, if you know the seed.	Цю випадковість можна повторити, якщо знати сід.
+It is right for every animal	Вона правильна для будь-якої тварини
+It is right for everyone who is not ill: 100 − the share who are.	Вона права для всіх, хто не хворий: 100 − частка хворих.
+It is the rhythm that matters, not the amount.	Важливий ритм, а не кількість.
+It is. Python itself wrote this message.	Встановлено. Це повідомлення написав сам Python.
+It may help a little, but it is not exact.	Це може трохи допомогти, але точності не дасть.
+It needs {} GB and does not fit	Треба {} ГБ, це не вміщується
+It never goes past the number in the brackets.	Він ніколи не заходить далі числа в дужках.
+It never sees a map.	Карти він ніколи не бачить.
+It only knows moves and rewards.	Він знає лише ходи й винагороди.
+It only writes text. A form is text too.	Вона лише пише текст. Бланк це теж текст.
+It printed far too much, so it was stopped. Check when the loop ends.	Програма надрукувала забагато, тому її зупинено. Перевірте, коли закінчується цикл.
+It puts a 1 at the end	Ставить 1 у кінець
+It ran and printed nothing. print(…) shows a value.	Програма виконалась і нічого не надрукувала. Значення показує print(…).
+It ran for ten seconds without an end. Most often a while loop never becomes False: check that something in the loop changes what it asks about.	Програма працювала десять секунд і не закінчилася. Найчастіше річ у циклі while, який ніколи не стає False: перевірте, чи змінюється в циклі те, про що він питає.
+It still shows the way.	Вона й далі показує шлях.
+It takes {} cards, so it must be cut	Треба карт: {}, тому модель доведеться розрізати
+It would have shown big mistakes. It is only small.	Великі помилки він би показав. Він просто маленький.
+It would only fail sooner.	Вона лише раніше зазнала б невдачі.
+Join each speck of noise to a picture with a straight line. The network learns which way the lines lead.	З'єднайте кожну цятку шуму із зображенням прямою лінією. Мережа вчиться, куди ведуть ці лінії.
+Join equal neighbours first, then take out the blanks.	Спершу з'єднайте однакових сусідів, потім приберіть порожні знаки.
+Kappa takes this chance away: 0 is no better than chance, 1 is perfect. Is it low? Then write clearer rules and try again.	Каппа прибирає цю випадковість: 0 не краще за випадок, 1 ідеально. Вона низька? Тоді напишіть правила ясніше й спробуйте знову.
+Keep a sum and a count for every city. Divide at the end.	Ведіть для кожного міста суму й кількість. Поділіть наприкінці.
+Keep one of them in a third name before you write over it.	Збережіть одне з них під третім іменем, перш ніж записати поверх нього інше.
+Keep the long words	Залиште довгі слова
+Keep the result in a name. Build the new inputs: result if x == "last", otherwise x.	Зберігайте результат під іменем. Складіть нові входи: result, якщо x == "last", інакше x.
+Keep the values above the limit. Add them and divide by how many were kept.	Залиште значення, вищі за поріг. Додайте їх і поділіть на кількість залишених.
+Keys the agent does not get	Ключі, яких агент не отримує
+Kind of number	Вид числа
+Learn the habit itself	Вчити саму звичку
+Learning by trying, in depth	Навчання на спробах, докладно
+Length of a slice	Довжина скибочки
+Length was not rewarded.	За довжину не винагороджували.
+Let a loop do the work	Доручіть роботу циклу
+Let it answer from the page	Нехай відповість за сторінкою
+Let one result feed the next	Передайте один результат далі
+Let the clicks come in. When does the order change?	Нехай кліки надходять. Коли змінюється порядок?
+Let the player shoot and watch the chances.	Нехай гравець б'є, а ви стежте за ймовірностями.
+Let the sketch count more or less, and change the words.	Зробіть ескіз більш або менш важливим і змініть слова.
+Likes and links	Вподобання та зв'язки
+Limit {}: {} of {} faults found, {} false alarms	Поріг {}: знайдено {} з {} несправностей, хибних тривог: {}
+Line {}	Рядок {}
+Line {} runs next, inside {}.	Наступним виконається рядок {}, усередині {}.
+Line {} runs next.	Наступним виконається рядок {}.
+Lists, texts and tables	Списки, тексти й таблиці
+Long and good are two different things.	Довге й добре не одне й те саме.
+Long answers, good or not	Довгі відповіді, добрі чи ні
+Look again, more closely	Подивіться ще раз, уважніше
+Look at how many friends there are in all.	Подивіться, скільки всього друзів.
+Look at the bakery's days	Подивіться на дні пекарні
+Look for a seed that scores higher	Шукати сід із вищою оцінкою
+Look it up by name	Знайти за іменем
+Look it up, if it wrote a note	Знайти її, якщо він зробив нотатку
+Look up	Знайти
+Look up each key, then calculate with the values.	Знайдіть кожен ключ, потім рахуйте з його значеннями.
+Looks	Погляди
+Loss that jumps up and down means the steps are too big.	Якщо втрати стрибають угору й униз, кроки завеликі.
+Low temperature: the likeliest token nearly always. High: more surprises.	Низька температура: майже завжди найімовірніший токен. Висока: більше несподіванок.
+Lower the limit	Опущу поріг
+Lower the strength	Зменшити силу
+Make text small letters, take out the commas and dots, and cut it into words. Store the list in words.	Зробіть літери в text малими, приберіть коми й крапки та розріжте його на слова. Збережіть список у words.
+Make the job longer, and choose how many notes are written for each page.	Зробіть роботу довшою і виберіть, скільки нотаток писати до кожної сторінки.
+Make the job longer, and choose how many slips the checks find.	Зробіть роботу довшою і виберіть, скільки огріхів знаходять перевірки.
+Make the number a text with str()	Зробіть із числа текст за допомогою str()
+Make the picture bigger	Зробити зображення більшим
+Many models want a table with rows and columns. But numbers over time are only one long row.	Багатьом моделям потрібна таблиця з рядками й стовпцями. А числа в часі йдуть одним довгим рядом.
+Many things in a row	Багато речей поспіль
+Mask	Маска
+May I delete this?	Можна це видалити?
+May I use your voice?	Чи можна мені використати ваш голос?
+Meaning counts	Важливість змісту
+Measure the simplest rule	Виміряйте найпростіше правило
+Minutes	Хвилини
+Mistake	Помилка
+More documents do not make the answers more faithful.	Від нових документів відповіді не стануть вірнішими сторінці.
+More kinds of AI	Інші види ШІ
+More letters	Більше літер
+More machines do not make it forget.	Від нових машин вона нічого не забуває.
+More steps mean more places to slip.	Більше кроків, більше місць для огріху.
+More time does not bring a page that is missing.	Час не принесе сторінку, якої немає.
+Most of the time goes into talking	Найбільше часу йде на перемовини
+Most work needs several steps, and each one builds on the one before.	Більшість роботи потребує кількох кроків, і кожен спирається на попередній.
+Move the cut. Does the model always beat last week?	Пересуньте розріз. Чи завжди модель краща за минулий тиждень?
+Move the expectation. When are the pushes smallest?	Пересуньте очікування. Коли поштовхи найменші?
+Move the limit and find the best score.	Рухайте поріг і знайдіть найкращу оцінку.
+Move the limit. Find all faults with few false alarms.	Пересуньте поріг. Знайдіть усі несправності за малої кількості хибних тривог.
+Move the limit. The filter and the mean follow.	Пересуньте поріг. Фільтр і середнє зміняться слідом.
+Move the position, also below zero and past the end.	Рухайте позицію, також нижче нуля й за кінець.
+Move the target. Then set the multiplier to 1.	Пересуньте ціль. Потім поставте множник 1.
+Move the temperature and watch which line runs.	Змінюйте температуру й дивіться, який рядок виконується.
+Move the two hits through the list.	Рухайте два влучання списком.
+Multiply and add	Помножте й додайте
+Multiply by	Помножити на
+Multiply by the slope once for every layer.	Помножте на нахил по одному разу для кожного шару.
+Multiply each input by its weight, add them up, then add the bias.	Помножте кожен вхід на його вагу, додайте їх, потім додайте зсув.
+Multiply number by number, then add up.	Помножте число на число, потім додайте.
+Multiply the chance of one step by itself, once for each step.	Множте ймовірність одного кроку на саму себе, по разу на кожен крок.
+Multiply the lists number by number and add up.	Помножте списки число на число й додайте.
+Multiply the numbers in pairs, then add up.	Перемножте числа попарно, потім додайте.
+Multiply the possibilities of everything that was not noted.	Перемножте варіанти всього, чого не записали.
+Multiply the slopes along the way.	Перемножте нахили вздовж шляху.
+Multiply the two shares: the page must be found, and then followed.	Перемножте дві частки: сторінку треба знайти, а потім іти за нею.
+Multiply two tables	Перемножте дві таблиці
+Multiply x by	Множити x на
+My program	Моя програма
+My screen stays black	Мій екран лишається чорним
+NameError: unknown name. TypeError: kinds that do not fit. IndexError: no such position.	NameError: невідоме ім'я. TypeError: види не поєднуються. IndexError: немає такої позиції.
+Nearest page: {}, fit {}	Найближча сторінка: {}, збіг {}
+Nearly all texts get the same answer	Майже всі тексти отримують ту саму відповідь
+Neither of them	Жоден із них
+Neurons × the share that stays.	Нейрони × частка, яка лишається.
+New chance	Нова ймовірність
+New here	Нова людина
+New weight = weight − step size × slope.	Нова вага = вага − розмір кроку × нахил.
+News travels one bond in each round.	За кожне коло новина проходить один зв'язок.
+Next exercise	Наступна вправа
+No name holds a value yet.	Поки що жодне ім'я не зберігає значення.
+No piece holds the whole answer	Жоден шматок не містить усієї відповіді
+No row is left, so there is no mean	Рядків не лишилося, тому середнього немає
+No word has to be the same. The question about a black screen finds the page about the display.	Жодне слово не мусить збігатися. Питання про чорний екран знаходить сторінку про дисплей.
+No, it never sees that page	Ні, він її не побачить
+No, nothing came back	Ні, нічого не повернулося
+No, the next round goes on from there.	Ні, наступне коло продовжить із цього місця.
+No, the simple guess is better	Ні, простий здогад кращий
+No, the word is missing	Ні, такого слова там немає
+Nobody has to watch it for that.	Для цього нікому не треба його дивитися.
+Nobody noted the data or the settings. There were {} versions of the data and {} settings. How many runs could it have been?	Ніхто не записав ні даних, ні налаштувань. Версій даних було {}, варіантів налаштувань {}. Скільки запусків це могло бути?
+Nobody types these numbers in. Training moves them until the known stars fit. Then the empty cells can be filled too.	Ці числа ніхто не вписує. Навчання рухає їх, доки відомі зірки не зійдуться. Тоді можна заповнити й порожні клітинки.
+Nobody wants that. The saved file can use 16 bits.	Цього ніхто не хоче. Збереженому файлу досить 16 бітів.
+Noise becomes a picture along a path. At every stop the network looks, and says which way to go.	Шум стає зображенням, рухаючись шляхом. На кожній зупинці мережа дивиться й каже, куди йти далі.
+Not at all, it must wait	Ніяк, нехай почекає
+Not at all, use one card	Ніяк, візьму одну карту
+Not too far at once	Не надто далеко за один раз
+Not yet.	Ще не те.
+Note four things for each run: the data, the settings, the version of the code, and the result.	Записуйте про кожен запуск чотири речі: дані, налаштування, версію коду й результат.
+Notes for each page	Нотаток до кожної сторінки
+Nothing can be divided by zero. Check the value under the line first.	На нуль ділити не можна. Спершу перевірте дільник.
+Nothing changed	Нічого не змінилося
+Nothing has been read yet	Ще нічого не прочитано
+Nothing in the loop asks about 10.	Ніщо в циклі не питає про 10.
+Nothing ran, so there are no steps.	Нічого не запускалося, тому кроків немає.
+Nothing, points are points	Нічого, очки є очки
+Now any model for tables can learn from it. The first week has no past to look at, so its rows are left out.	Тепер на цьому може вчитися будь-яка модель для таблиць. Перший тиждень не має минулого, тому його рядки пропускають.
+Now clean up. First join what repeats, then take out the blanks. What is left is the word.	Тепер наведіть лад. Спершу з'єднайте повтори, потім приберіть порожні знаки. Лишиться слово.
+Now divide by four and take one step. It is the same step as with all 64 at once. It only took more passes.	Тепер поділіть на чотири й зробіть один крок. Це той самий крок, що й з усіма 64 одразу. Просто знадобилося більше проходів.
+Now give every dot a place. Dots that meet on walks are pulled together, the others are pushed apart. Groups appear by themselves.	Тепер дайте кожній точці місце. Точки, які зустрічаються на прогулянках, притягуються, інші відштовхуються. Групи з'являються самі.
+Now measure the distance to a known voice. Closer than the limit means: the same person.	Тепер виміряйте відстань до знайомого голосу. Ближче за поріг означає: та сама людина.
+Now put it together. This function gets the weight of an animal and answers cat or dog, with one if.	Тепер складемо все разом. Ця функція отримує вагу тварини й відповідає «кішка» або «собака» за допомогою одного if.
+Nowhere, it is only chance	Нікуди, це просто випадковість
+Numbers and texts	Числа й тексти
+Numbers behind AI	Числа, на яких стоїть ШІ
+Numbers over time	Числа в часі
+Numbers that came as text	Числа, що прийшли текстом
+Of the alarms, how many were real: real alarms ÷ all alarms.	Скільки тривог були справжніми: справжні тривоги ÷ усі тривоги.
+Of the real cases, how many were found: found ÷ real cases.	Скільки справжніх випадків знайдено: знайдені ÷ справжні випадки.
+Off by about {} stars. Unseen films: {} and {}	Помилка близько {} зірки. Фільми, яких людина не бачила: {} і {}
+Off by {} with one look a step, by {} with two	Помилка {} за одного погляду на крок, {} за двох
+Old chance × (1 + the limit).	Стара ймовірність × (1 + межа).
+Old values, gone	Старі значення, їх уже немає
+On Monday a run reaches 91%. On Friday you want it again. But which of the many runs was it?	У понеділок запуск дав 91%. У п'ятницю він знову потрібен. Але котрий із багатьох запусків це був?
+On a bent road, big steps miss the goal. On a straight road, even one long step arrives.	На вигнутій дорозі великі кроки минають ціль. На прямій доходить навіть один довгий крок.
+On new days the model is off by {} on average. "Same as last week" is off by {}. Is the model worth its work?	На нових днях модель помиляється в середньому на {}. Здогад «як тиждень тому» помиляється на {}. Чи варта модель праці?
+On rows kept apart in training	На рядках, відкладених під час навчання
+Once, when the code is clean	Один раз, коли код очищено
+One = stores a value. Two == ask whether two values are the same.	Один знак = зберігає значення. Два знаки == питають, чи однакові два значення.
+One card is enough	Вистачить однієї карти
+One change at a time	По одній зміні за раз
+One common way: the model looks at slice after slice and guesses a letter for each. A long sound gives the same letter many times.	Один поширений спосіб: модель дивиться скибочку за скибочкою і для кожної вгадує літеру. Довгий звук багато разів дає ту саму літеру.
+One file is damaged	Один файл пошкоджено
+One line, {} numbers changed. The shape stays (2, 3).	Один рядок, змінено чисел: {}. Форма лишається (2, 3).
+One lucky try can mislead. If the model turns everything over for it, its older skills are gone.	Одна вдала спроба може ввести в оману. Якщо модель заради неї все переверне, колишні вміння пропадуть.
+One machine needs {} seconds for a step. Now {} machines share the work, and talking takes {} seconds. How long is a step?	Одній машині треба на крок {} с. Тепер роботу ділять машини, їх {}, а перемовини забирають {} с. Скільки триває крок?
+One of the values is None, which is nothing. Often a function is missing its return.	Одне зі значень дорівнює None, тобто «нічого». Часто у функції просто забули return.
+One of them may be good.	Одна з них може бути доброю.
+One point may be luck.	Один бал може бути везінням.
+One result feeds the next	Один результат живить наступний
+One round of grouping	Одне коло групування
+One run may just be lucky. Train with several seeds, and tell the mean and the spread.	Одному запуску могло просто пощастити. Навчіть із кількома сідами й назвіть середнє та розкид.
+One run says nothing about the spread	Один запуск нічого не каже про розкид
+One score for every page. A word that every page has should not help any of them.	Одна оцінка кожній сторінці. Слово, яке є на всіх сторінках, не має допомагати жодній.
+One step at a time	По одному кроку
+One step of a tokenizer	Один крок токенізатора
+One that can chat gives real answers. The small demo model works for the steps, but it cannot really talk.	Модель, яка вміє вести чат, дає справжні відповіді. Маленької демо-моделі досить, щоб пройти кроки, але говорити по-справжньому вона не вміє.
+One way is by layers. Each card holds a few floors and hands its numbers to the next. That needs little talking.	Один спосіб: за шарами. Кожна карта тримає кілька поверхів і передає свої числа наступній. Перемовин треба небагато.
+Only at the end is the code opened, once, and the big picture appears. Each step had 48 times fewer numbers to clean.	Лише наприкінці код один раз розкривають, і з'являється велике зображення. На кожному кроці доводилося очищати в 48 разів менше чисел.
+Only if it is a number	Лише якщо це число
+Only if one example fits at a time.	Лише якщо за раз уміщується один приклад.
+Only if you ignore the places.	Лише якщо не зважати на місця.
+Only if you train the model again	Лише якщо навчити модель заново
+Open a lesson's program	Відкрити програму з уроку
+Open an exercise	Відкрити вправу
+Open any text model you have. If you have none, choose the small demo model on the Models page. It comes with the app. It is a toy: every part works, but what it writes makes no sense.	Відкрийте будь-яку текстову модель, яку маєте. Якщо її немає, виберіть маленьку демо-модель на сторінці «Моделі». Вона йде разом із застосунком. Це іграшка: усі частини працюють, але те, що вона пише, не має сенсу.
+Or the page was found, but the answer says something else. Then the answer is not faithful to the page.	Або сторінку знайшли, але відповідь каже інше. Тоді відповідь не вірна сторінці.
+Our ears hear small steps between low tones, but not between high ones. So there are many narrow bands below and few wide ones above.	Наші вуха чують малу різницю між низькими тонами, а між високими ні. Тому внизу багато вузьких смуг, а вгорі мало широких.
+Output = input + what the layer adds.	Вихід = вхід + те, що додає шар.
+Overlap ÷ the area both cover together.	Перекриття ÷ площа, яку обидва покривають разом.
+Pages brought	Принесено сторінок
+Pages kept	Залишено сторінок
+Pages read	Прочитано сторінок
+Pages × thousandths of a second for each, divided by 1,000.	Сторінки × тисячні секунди на кожну, поділені на 1000.
+Paint small, then enlarge	Малюємо маленьке, потім збільшуємо
+Pay the bill	Оплатити рахунок
+People whose film was in the first five ÷ all people.	Люди, чий фільм був у першій п'ятірці ÷ усі люди.
+People × the share that gets the new version.	Люди × частка, яка отримує нову версію.
+People × tokens ÷ one million × price.	Люди × токени ÷ один мільйон × ціна.
+Perhaps, but a wanted change does the same.	Можливо, але навмисна правка дає те саме.
+Pick on the map first, then look	Спершу відбір на карті, потім погляд
+Pick the test days at random, and the model has already seen the days after them. In real life nobody has.	Якщо вибрати дні для тесту випадково, модель уже бачила дні після них. У житті їх ніхто не бачив.
+Picked for a closer look	Відібрано для уважного погляду
+Pictures that move	Зображення, що рухаються
+Piece {} holds the whole answer	Шматок {} містить усю відповідь
+Pieces of any size can overlap.	Перекриватися можуть шматки будь-якого розміру.
+Places in the two lists: page A {} and {}, page B {} and {}, page C {} and {}. Which page wins after joining?	Місця у двох списках: сторінка A {} і {}, сторінка B {} і {}, сторінка C {} і {}. Яка сторінка переможе після об'єднання?
+Position	Позиція
+Position {} holds {}	На позиції {} стоїть {}
+Positions start at 0, and [-1] is the last value.	Позиції починаються з 0, а [-1] це останнє значення.
+Precision and recall	Влучність і повнота
+Predict a number instead of a name, and be better than the simplest rule.	Передбачте число, а не назву, і будьте кращими за найпростіше правило.
+Predict the next word	Передбачте наступне слово
+Predict tomorrow's sales	Передбачте завтрашній продаж
+Press Run. What the program prints comes here.	Натисніть «Запуск». Тут з'явиться те, що надрукує програма.
+Price	Ціна
+Prices	Ціни
+Print five lines. The first has one #, the second two, and so on.	Надрукуйте п'ять рядків. У першому один знак #, у другому два і так далі.
+Print the numbers from 1 to 15. For multiples of 3 print fizz instead, for multiples of 5 buzz, and for both fizzbuzz.	Надрукуйте числа від 1 до 15. Замість чисел, кратних 3, друкуйте fizz, замість кратних 5 друкуйте buzz, а замість кратних обом fizzbuzz.
+Print the word Hello, and on the next line the number 42.	Надрукуйте слово Hello, а в наступному рядку число 42.
+Printed so far	Надруковано досі
+Programs from the lessons	Програми з уроків
+Put both together: one score for every page, and the best one wins.	Поєднайте те й друге: одна оцінка кожній сторінці, і перемагає найкраща.
+Put in a warm Saturday with an offer, then a cold Tuesday without one. Does the answer change the way you expect?	Введіть теплу суботу з акцією, потім холодний вівторок без неї. Чи змінюється відповідь так, як ви очікуєте?
+Put the known numbers in order and take the middle one.	Поставте відомі числа за порядком і візьміть середнє за місцем.
+Put what was said above what was written. A word can be swapped, missing, or added.	Поставте сказане над написаним. Слово може бути замінене, пропущене або додане.
+Python cannot read this line. Look for a missing bracket, quote or colon here or in the line above.	Python не може прочитати цей рядок. Пошукайте пропущену дужку, лапки або двокрапку тут чи рядком вище.
+Python does not know this name. Check the spelling, or give it a value before this line. A text needs quotes.	Python не знає цього імені. Перевірте написання або дайте йому значення вище цього рядка. Текст потребує лапок.
+Python from zero	Python з нуля
+Python has this, but the Code lab does not. Everything in the lessons works without it.	У Python це є, а в лабораторії коду немає. Усе, що є в уроках, працює й без цього.
+Python is a language for telling a computer what to do. The word print means: show this on the screen.	Python це мова, якою комп'ютеру кажуть, що робити. Слово print означає: покажи це на екрані.
+Python keeps numbers and texts apart. Between two numbers, + adds.	Python розрізняє числа й тексти. Між двома числами + додає.
+Python loop	Цикл Python
+Python reports an error	Python повідомить про помилку
+Raise the limit a little	Трохи підніму поріг
+Rank × (inputs + outputs).	Ранг × (входи + виходи).
+Rare words count more	Рідкісні слова важливіші
+ReLU: below zero becomes zero, above zero stays.	ReLU: усе нижче нуля стає нулем, усе вище нуля лишається.
+Read mails	Читати листи
+Read the Code lab	Прочитати лабораторію коду
+Read the last line first: it says what is wrong. Then look for the line number: it says where.	Спершу прочитайте останній рядок: він каже, що не так. Потім знайдіть номер рядка: він каже, де.
+Read the last line of the error and the line number. Each run shows the next mistake.	Прочитайте останній рядок помилки й номер рядка. Кожен запуск показує наступну помилку.
+Read the red text	Читайте червоний текст
+Read the summary again	Перечитати стислий виклад
+Remember it with more thinking	Згадати, подумавши довше
+Repair a broken program	Виправте зламану програму
+Repair a program	Виправте програму
+Repair the display	Полагодити дисплей
+Reset the password	Скинути пароль
+Reward now + how much the future counts × the best value from there.	Винагорода зараз + наскільки важливе майбутнє × найкраще значення звідти.
+Reward − what was expected. Below zero means: do it less.	Винагорода − те, чого чекали. Нижче нуля означає: роби рідше.
+Rewards for thinking	Винагороди за міркування
+Rhythm in days	Ритм у днях
+Rhythm of {} days: the rest is {} cups a day	Ритм у днях: {}. Залишок: {} стаканчика на день
+Right answers ÷ all answers × 100.	Правильні відповіді ÷ усі відповіді × 100.
+Right. 25 is equal to 25, not bigger.	Правильно. 25 дорівнює 25, а не більше.
+Right. Nobody knows it today.	Правильно. Сьогодні її ніхто не знає.
+Right. The job does not need it, and it cannot be undone.	Правильно. Для роботи це не потрібно, і скасувати це не можна.
+Right. The two words are used in the same way.	Правильно. Ці два слова вживаються однаково.
+Right. Then the first search must bring more, or search better.	Правильно. Тоді перший пошук має приносити більше або шукати краще.
+Right. x only grows, so it always stays above 0.	Правильно. x лише зростає і тому завжди більший за 0.
+Room − everything already in it.	Місце − усе, що в ньому вже є.
+Round brackets call a function, and this is not one. For a place in a list use square brackets. Perhaps you used the name of a function for a value.	Круглі дужки викликають функцію, а це не функція. Для місця в списку потрібні квадратні дужки. Можливо, ви назвали значення іменем функції.
+Rounds done	Кіл пройдено
+Rounds: {}. This atom knows of {} of the {} atoms	Кіл: {}. Цей атом знає атомів: {} з {}
+Row of the first times column of the second.	Рядок першої на стовпець другої.
+Rows of records	Рядки із записами
+Rows × the share. 20% is 0.2.	Рядки × частка. 20% це 0.2.
+Rows ÷ batch size gives the steps of one round. Then × rounds.	Рядки ÷ розмір пакета дає кроки однієї епохи. Потім × епохи.
+Run both with several seeds	Запустити обидві з кількома сідами
+Run the program	Запустити програму
+Running…	Виконується…
+Same group: {} apart. Different groups: {}	Одна група: відстань {}. Різні групи: {}
+Saturday	Субота
+Say hello	Привітайтеся
+Score a page	Оцініть сторінку
+Search by meaning is weak with names and numbers. Part X-204 and part X-205 lie almost on the same place.	Пошук за змістом слабкий з назвами й номерами. Деталь X-204 і деталь X-205 лежать майже в одному місці.
+Second hit on place	Друге влучання на місці
+Second look back	Другий погляд назад
+Second look: {} pages × {} seconds = {} seconds	Другий погляд: {} сторінок × {} с = {} с
+Second number	Друге число
+Seconds × frames in each second.	Секунди × кадри за секунду.
+Seconds × measurements in each second.	Секунди × вимірювання за секунду.
+Seeds	Сіди
+Send a parcel back	Повернути посилку
+Send mails	Надсилати листи
+Set a limit	Поставте межу
+Set a limit on its steps. And let it ask a person before anything that cannot be undone.	Обмежте кількість його кроків. І нехай він питає людину перед усім, що не можна скасувати.
+Set both values. Click a card to switch between number and text.	Задайте обидва значення. Натисніть на картку, щоб перемкнути число й текст.
+Set the limit, then push the new chance up.	Задайте межу, потім піднімайте нову ймовірність.
+Set the two numbers. The whole array follows.	Задайте два числа. Увесь масив зміниться слідом.
+Seven days hold each weekday once	У семи днях кожен день тижня трапляється один раз
+Seven is enough to be sure	Семи днів досить для певності
+Share right	Частка правильних
+Shots	Удари
+Side ÷ patch, times itself.	Сторона ÷ патч, помножене на саме себе.
+Side − filter + 1: the filter must fit inside.	Сторона − фільтр + 1: фільтр має вміщатися всередині.
+Size does not bring it back.	Розмір його не поверне.
+Sketch	Ескіз
+Slices read	Прочитано скибочок
+Slips found	Знайдено огріхів
+Slope × size, then add the start.	Нахил × розмір, потім додайте початок.
+Small models from nothing	Маленькі моделі з нуля
+Small slips add up. If each step is right 95 times in 100, twenty steps all go right only 36 times in 100.	Дрібні огріхи накопичуються. Якщо кожен крок правильний 95 разів зі 100, усі двадцять кроків удаються лише 36 разів зі 100.
+So a second network guesses how many points will come. It is called the critic. What counts is points minus guess.	Тому друга мережа вгадує, скільки очок буде. Її називають критиком. Важлива різниця: очки мінус здогад.
+So all frames are painted together. Each spot also looks at the same spot in the frames before and after.	Тому всі кадри малюють разом. Кожне місце дивиться ще й на те саме місце в кадрах до і після.
+So change one thing, measure, and put it back. Now each idea has its own number. One of them even did harm.	Тому змініть щось одне, виміряйте й поверніть назад. Тепер кожна ідея має своє число. Одна з них навіть нашкодила.
+So check after each step. A slip found at once costs one step. A slip found at the end can cost the whole job.	Тому перевіряйте після кожного кроку. Огріх, знайдений одразу, коштує одного кроку. Знайдений наприкінці може коштувати всієї роботи.
+So compare the new chance with the old one. Once it has grown by a fifth, pushing further brings nothing more.	Тому порівнюйте нову ймовірність зі старою. Коли вона зросла на п'яту частину, штовхати далі вже марно.
+So give a sketch too, or a map of near and far. A helper network reads it and guides every step.	Тому дайте ще й ескіз або карту близького й далекого. Допоміжна мережа читає її й скеровує кожен крок.
+So it reads only the pages that were brought, and puts the best on top. Only those few go to the language model.	Тому вона читає лише принесені сторінки й ставить найкращі вгору. Тільки ці кілька йдуть до мовної моделі.
+So learn what is normal. Then measure how far each new value is from what was expected.	Тому вивчіть, що є нормою. Потім вимірюйте, наскільки кожне нове значення далеке від очікуваного.
+So make a cut in time. Learn from all days before it, test on the days after it. Then move the cut and do it again.	Тому розріжте час. Навчайтеся на всіх днях до розрізу, перевіряйте на днях після нього. Потім пересуньте розріз і повторіть.
+So measure both by themselves. A bad search and a careless answer need different cures.	Тому вимірюйте те й друге окремо. Поганий пошук і недбалу відповідь лікують по-різному.
+So reward what you really want: a clean floor at the end. And always watch what the model does for its points.	Тому винагороджуйте за те, чого справді хочете: чисту підлогу наприкінці. І завжди дивіться, як модель заробляє очки.
+So run both and join the two lists. A page that stands high in both comes out on top.	Тому запустіть обидва й об'єднайте два списки. Сторінка, яка високо в обох, опиниться вгорі.
+So take walks. From each dot, follow the lines by chance and note which dots you meet.	Тому вирушайте на прогулянки. Від кожної точки йдіть лініями навмання й записуйте, які точки зустрілися.
+So that a thing stays the same thing	Щоб річ лишалася тією самою річчю
+So the noise is taken away somewhere smaller: in the short code of an autoencoder.	Тому шум прибирають у меншому місці: у короткому коді автокодувальника.
+So the pieces overlap a little. What is cut in one piece is whole in the next one.	Тому шматки трохи перекриваються. Що розрізано в одному шматку, ціле в наступному.
+So use two small networks: one for people, one for things. Both give a place on the same map. The places of the things are stored.	Тому візьміть дві маленькі мережі: одну для людей, другу для речей. Обидві дають місце на тій самій карті. Місця речей зберігають заздалегідь.
+So write yesterday and last week next to today. Each day becomes one row: the past is the question, today is the answer.	Тому запишіть поруч із сьогоднішнім днем учорашній і такий самий тиждень тому. Кожен день стає рядком: минуле ставить питання, сьогодні дає відповідь.
+So x = x + 1 makes x one bigger. The new value takes the place of the old one.	Тому x = x + 1 збільшує x на один. Нове значення займає місце старого.
+Solution	Розв'язок
+Something in them is different	Щось у них відрізняється
+Something inside the loop must change. Here x doubles in every round, until it is no longer below 20.	Усередині циклу щось має змінюватися. Тут x подвоюється в кожному колі, доки не перестане бути меншим за 20.
+Something is not right	Щось не так
+Sound in slices	Звук скибочками
+Speech and sound	Мовлення та звук
+Speech changes all the time. So the sound is cut into short slices, often 25 thousandths of a second long, that overlap.	Мовлення весь час змінюється. Тому звук ріжуть на короткі скибочки, часто по 25 тисячних секунди, і вони перекриваються.
+Speed is the number of frames in a second.	Швидкість визначає кількість кадрів за секунду.
+Spell the name as it was given	Напишіть ім'я так, як його задали
+Split into training and test	Розділіть на навчання й тест
+Square both, add, take the root.	Піднесіть обидва до квадрата, додайте, добудьте корінь.
+Square brackets need a list, a text or a dict in front of them.	Перед квадратними дужками має стояти список, текст або словник.
+Square each miss, then take the mean.	Піднесіть кожен промах до квадрата, потім візьміть середнє.
+Start again	Почати знову
+Start with 0. zip(a, b) gives the pairs.	Почніть з 0. zip(a, b) дає пари.
+Start with an empty list. len(w) counts the letters, append adds a word.	Почніть з порожнього списку. len(w) рахує літери, append додає слово.
+Start with the first value. Whenever a value is bigger, store it and its position.	Почніть з першого значення. Щоразу, коли значення більше, зберігайте його та його позицію.
+Start with what you do have: what most people like, what the person tells you, and what each film is about.	Почніть з того, що є: що подобається більшості, що людина сама про себе каже і про що кожен фільм.
+Step by step	Крок за кроком
+Step to the next	Крок до наступної
+Steps in a walk	Кроків у прогулянці
+Steps × looks for each step × time for one look.	Кроки × погляди на кожному кроці × час одного погляду.
+Stop in time	Вчасно зупинитися
+Stop when x reaches	Стоп, коли x досягне
+Store in mean a dict with the average temperature of every city.	Збережіть у mean словник із середньою температурою кожного міста.
+Store it under the name	Зберегти під іменем
+Store the sum 1 + 2 + 3 and so on up to 100 in total. Let a loop do it.	Збережіть у total суму 1 + 2 + 3 і так далі до 100. Нехай це зробить цикл.
+Storing them is easy. Finding the right words in them is not.	Зберігати їх легко. Важко знайти в них потрібні слова.
+Strange sounds	Дивні звуки
+Strangers are taken for the owner	Чужих приймуть за власника
+Sunday	Неділя
+Swap two values	Поміняйте два значення місцями
+Switch number and text	Перемкнути число й текст
+Switch on one idea at a time. Then find the best mix.	Вмикайте по одній ідеї. Потім знайдіть найкраще поєднання.
+Switch the notes on and off. How much is left to guess?	Вмикайте й вимикайте нотатки. Скільки лишається вгадувати?
+Take a text apart	Розібрати текст на частини
+Take the mean of seven days, and move on day by day. The rhythm of the week disappears. What stays is the trend.	Візьміть середнє за сім днів і рухайтеся день за днем. Ритм тижня зникає. Лишається тренд.
+Take the trend away and average all Mondays, all Tuesdays and so on. That is the season. What is left over is the rest.	Приберіть тренд і усередніть усі понеділки, усі вівторки й так далі. Це сезон. Те, що лишилося, називають залишком.
+Take tokens from the likeliest down until their chances reach the limit.	Беріть токени від найімовірнішого вниз, доки їхні ймовірності не дійдуть до межі.
+Talking	Перемовини
+Talking takes time. With twice as many machines the work halves, but the talking does not. So the gain gets smaller and smaller.	Перемовини забирають час. Якщо машин удвічі більше, роботи на кожну вдвічі менше, а перемовин стільки ж. Тому виграш стає дедалі меншим.
+Taste as two short lists	Смак як два короткі списки
+Teach a line by itself	Нехай пряма навчиться сама
+Test each change on its own	Перевірю кожну зміну окремо
+Test it as time runs	Перевіряйте так, як іде час
+Text stands in quotes and is shown as it is. Numbers stand without quotes, and the computer can calculate with them.	Текст стоїть у лапках і показується як є. Числа стоять без лапок, і комп'ютер може з ними рахувати.
+That follows the words harder, and words are vague about places.	Тоді зображення суворіше йде за словами, а слова кажуть про місця розпливчасто.
+That happens when the limit is too tight.	Так буває, коли поріг занадто вузький.
+That is a lot of work. Five seconds with 24 frames each are 120 pictures.	Це велика робота. П'ять секунд по 24 кадри дають 120 зображень.
+That is a position. A list is made for it.	Це позиція. Для неї створено список.
+That is a problem for a search by exact words.	Це складність для пошуку за точними словами.
+That is part of its job, and easy to undo.	Це частина його роботи, і це легко скасувати.
+That is picking luck, not a better model.	Так вибирають везіння, а не кращу модель.
+That is the share of words that were right.	Це частка правильних слів.
+That is what append does with a list.	Так зі списком робить append.
+That it should think longer	Що думати треба довше
+That needs numbers: 5 + 5, without quotes.	Для цього потрібні числа: 5 + 5, без лапок.
+That only makes the score look good.	Так лише оцінка виглядає гарніше.
+That was the last one. Every exercise is solved.	Це була остання. Усі вправи розв'язано.
+That would be a batch of 64.	Це був би пакет із 64.
+That would be replace(" ", "").	Це зробив би replace(" ", "").
+That would be the slow way.	Це був би повільний шлях.
+The Code lab has the modules math, random and statistics. For numpy and others, take your program to a Python on your computer.	У лабораторії коду є модулі math, random і statistics. Для numpy та інших перенесіть програму в Python на своєму комп'ютері.
+The alarm rings all day, and mostly for nothing. What do you do?	Тривога дзвонить цілий день і майже завжди марно. Що ви зробите?
+The answer drowns in other text	Відповідь тоне в іншому тексті
+The answer is {}.	Відповідь: {}.
+The batch has become too easy	Пакет став занадто легким
+The batch you want ÷ the examples that fit.	Потрібний пакет ÷ приклади, які вміщуються.
+The big network looks at everything	Велика мережа дивиться на все
+The blank keeps the two groups of o apart.	Порожній знак розділяє дві групи літер o.
+The calendar is known in advance.	Календар відомий заздалегідь.
+The careful model needs {} thousandths of a second for a page. How many seconds does it need for {} pages?	Уважній моделі треба {} тисячних секунди на сторінку. Скільки секунд їй треба на стільки сторінок: {}?
+The centre is the middle: add the numbers and divide by how many there are.	Центр це середина: додайте числа й поділіть на їхню кількість.
+The colon after the question was missing	Бракувало двокрапки після питання
+The computer reads the lines from top to bottom, one at a time. Each print starts a new line on the screen.	Комп'ютер читає рядки згори вниз, по одному. Кожен print починає на екрані новий рядок.
+The critic expected 8 and the move brought 5. What happens?	Критик чекав 8, а хід приніс 5. Що станеться?
+The data is the same	Дані однакові
+The days after the ones it learned from	Дні після тих, на яких вона вчилася
+The days that are easiest to guess	Дні, які вгадати найлегше
+The detail is not in there.	Цієї подробиці там немає.
+The dict has no such key. Ask with "in" first, or use get().	У словнику немає такого ключа. Спершу перевірте його через «in» або візьміть get().
+The difference is what counts.	Важлива різниця.
+The direction hardly changes on the way	Напрямок дорогою майже не змінюється
+The drawing does not matter.	Малюнок не важливий.
+The error is about a name, not about a number.	Помилка каже про ім'я, а не про число.
+The examples are the same.	Приклади ті самі.
+The file is still called data.csv, but someone has corrected a price. Same name, other data.	Файл і далі називається data.csv, але хтось виправив у ньому ціну. Ім'я те саме, дані інші.
+The file must be large	Файл має бути великим
+The film has as many frames as before.	Кадрів у фільмі стільки ж, скільки й було.
+The first search is fast but rough. It compares places on the map and brings back many pages at once.	Перший пошук швидкий, але грубий. Він порівнює місця на карті й приносить одразу багато сторінок.
+The function calls itself without an end. It needs a case where it simply returns.	Функція викликає себе без кінця. Їй потрібен випадок, у якому вона просто повертає результат.
+The function needs more values than it was given in the brackets.	Функції потрібно більше значень, ніж їй передали в дужках.
+The function was given more values than it takes.	Функції передали більше значень, ніж вона приймає.
+The guesses are sales without the last day, the truth is sales without the first day.	Здогади це sales без останнього дня, правда це sales без першого дня.
+The guesses are: b, o, o, blank, o, k. Which word is it?	Модель вгадала: b, o, o, порожній знак, o, k. Яке це слово?
+The hidden film was in the first five for {} of {} people. Which share is that, from 0 to 1?	Схований фільм був у першій п'ятірці в {} з {} людей. Яка це частка, від 0 до 1?
+The inner brackets first. What comes back goes into the function again.	Спершу внутрішні дужки. Те, що повернулося, знову йде у функцію.
+The inner sizes must be equal; the outer ones remain.	Внутрішні розміри мають бути рівні, зовнішні лишаються.
+The inputs are no longer like the ones it learned from: that is drift.	Входи більше не схожі на ті, на яких вона вчилася: це дрейф.
+The job can be done, and a trick opens no door	Роботу виконати можна, і хитрощі не відчинять жодних дверей
+The job can be done, but {} of 3 doors are open to a trick	Роботу виконати можна, але для хитрощів відчинено дверей: {} з 3
+The job is to sum up your mails. Which keys does the agent really need?	Завдання: стисло переказати ваші листи. Які ключі справді потрібні агентові?
+The key {} is not there. Python stops.	Ключа {} тут немає. Python зупиняється.
+The kind of value does not matter. It was never handed back.	Вид значення не важливий. Його ніхто не повернув.
+The largest value	Найбільше значення
+The last line says: NameError: name 'prise' is not defined. What do you check first?	Останній рядок каже: NameError: name 'prise' is not defined. Що ви перевірите спершу?
+The learned roads are not perfectly straight, but nearly. So a few steps can be enough.	Вивчені дороги не ідеально прямі, але майже. Тому може вистачити кількох кроків.
+The line above ends with a colon, so the next line must begin four spaces further in.	Рядок вище закінчується двокрапкою, тому наступний має починатися на чотири пробіли правіше.
+The list has no such place. The first is 0 and the last is its length minus 1.	У списку немає такого місця. Перше місце має номер 0, останнє дорівнює довжині мінус 1.
+The list is [5, 8, 2]. Which value is at position 1?	Дано список [5, 8, 2]. Яке значення на позиції 1?
+The loop adds each number to the total, one after the other.	Цикл додає до total кожне число, одне за одним.
+The loop ends after {} rounds. x is {}	Цикл закінчується, кіл: {}. x дорівнює {}
+The machine hums at night	Машина гуде вночі
+The map already knows both words.	Карта вже знає обидва слова.
+The mean adds everything up, so one wild number pulls it. Add and divide.	Середнє додає все, тому його зсуває одне незвичайне число. Додайте й поділіть.
+The melody and the timing	Мелодії та ритму
+The missing word counts too.	Пропущене слово теж рахується.
+The model does not even know the length.	Модель навіть не знає його тривалості.
+The model guessed {}, where - is the blank. Which word is it?	Модель вгадала {}, де - це порожній знак. Яке це слово?
+The model has forgotten something	Модель щось забула
+The model is finished then	Модель тоді готова
+The model writes a name and some values. Your program finds the function and runs it.	Модель пише ім'я і кілька значень. Ваша програма знаходить функцію й запускає її.
+The molecule stays as it is.	Молекула лишається такою самою.
+The move becomes less likely	Хід стане менш імовірним
+The name after for is a variable. In every round it holds the next value of the list.	Ім'я після for це змінна. У кожному колі вона зберігає наступне значення списку.
+The name of the weekday	Назва дня тижня
+The names are never read.	Імена ніхто не читає.
+The network is not needed any more	Мережа більше не потрібна
+The new picture has nothing left of yours. What do you change?	У новому зображенні нічого не лишилося від вашого. Що ви зміните?
+The number 3	Число 3
+The number is written on the page, so it can be found.	Номер написано на сторінці, тож його можна знайти.
+The number of colours in it	Через кількість кольорів на ньому
+The number of documents	Над кількістю документів
+The number of looks the network takes	Через кількість поглядів мережі
+The number of names on the left does not fit the number of values on the right.	Кількість імен ліворуч не збігається з кількістю значень праворуч.
+The number of texts does not push kappa to 0.	Кількість текстів не штовхає каппу до 0.
+The number of words you write	Через кількість слів у запиті
+The numbers or lists grew too large for the Code lab. Most often a loop runs too long.	Числа або списки стали завеликими для лабораторії коду. Найчастіше цикл працює занадто довго.
+The one with the hit on place 1	Той, де влучання на місці 1
+The one with the hit on place 5	Той, де влучання на місці 5
+The operation is for the whole array, not for one place.	Дія стосується всього масиву, а не одного місця.
+The opposite: a long slice tells tones apart better.	Навпаки: довга скибочка краще розрізняє тони.
+The other 6 rows are not in the sum, so they do not count.	Решти 6 рядків у сумі немає, тому вони не рахуються.
+The other way cuts every table into strips. All cards work on each layer together. They wait less, but need very fast cables.	Другий спосіб ріже кожну таблицю на смуги. Усі карти разом працюють над кожним шаром. Вони менше чекають, але потребують дуже швидких кабелів.
+The page with the answer ({}) is in place {}	Сторінка з відповіддю ({}) на місці {}
+The page with the highest score is read first.	Сторінку з найвищою оцінкою читають першою.
+The person who asks	Людина, яка питає
+The places stay. Only the limit moves.	Місця лишаються ті самі. Рухається лише поріг.
+The program around the model	Програма навколо моделі
+The program did not run anything. The error goes back to the model	Програма нічого не запустила. Помилка повертається до моделі
+The program ran on, but only its first steps are shown here.	Програма працювала й далі, але тут показано лише її перші кроки.
+The program stops with an error. Repair that first.	Програма зупиняється з помилкою. Спершу виправте її.
+The question is fine. Its answer is simply False.	З питанням усе гаразд. Просто відповідь на нього False.
+The question of the loop has two parts: x < goal and steps < 10.	Питання циклу складається з двох частин: x < goal і steps < 10.
+The quotes make it text. Python does not calculate inside a text.	Через лапки це текст. Усередині тексту Python не рахує.
+The recipe is filled in, with sales as the column to predict. Press Start Training. A loss of 1 is no better than always saying the average, 0 is perfect.	Рецепт уже заповнено, передбачати треба стовпець sales. Натисніть «Почати навчання». Втрати 1 не кращі, ніж завжди називати середнє, 0 це ідеал.
+The result is what comes out. The seed goes in.	Результат це те, що виходить. А сід подають на вхід.
+The result is written into the text. The model reads it and answers in a sentence.	Результат вписують у текст. Модель читає його й відповідає реченням.
+The right page is found for 95 of 100 questions, but only 60 answers are right. What do you work on?	Потрібна сторінка знаходиться для 95 питань зі 100, але правильних відповідей лише 60. Над чим ви працюватимете?
+The right page is found for {}% of the questions. {}% of those answers follow the page. How many % are right in the end?	Потрібна сторінка знаходиться для {}% питань. {}% цих відповідей ідуть за сторінкою. Скільки % правильні врешті?
+The right page was not among the fifty that were brought. Can the second look save it?	Потрібної сторінки не було серед п'ятдесяти принесених. Чи врятує її другий погляд?
+The rule behind the data is y = 2x + 1, but the program does not know it. Finish the loop: move w and b a small step against their slopes. After 500 rounds w must be close to 2 and b close to 1.	За даними стоїть правило y = 2x + 1, але програма його не знає. Допишіть цикл: рухайте w і b маленьким кроком проти їхніх нахилів. Після 500 кіл w має бути близько до 2, а b близько до 1.
+The rule same as a week ago reaches about 0.45 here. If you are not below 0.2, change one thing and train again: more epochs, or another learning rate.	Правило «як тиждень тому» дає тут близько 0.45. Якщо у вас не нижче 0.2, змініть щось одне й навчіть знову: більше епох або іншу швидкість навчання.
+The rules of football	Правил футболу
+The sales of last week	Продаж минулого тижня
+The same answers as before	Такі самі відповіді, як раніше
+The same code: it is the same data	Код той самий: дані ті самі
+The screen is for people. The program itself got nothing back.	Екран для людей. Сама програма нічого не отримала.
+The search	Над пошуком
+The search by meaning	Пошук за змістом
+The search for exact words	Пошук за точними словами
+The second line stored a new value in x.	Другий рядок зберіг у x нове значення.
+The sketch holds the places, the words fill them in. The same lines become a summer day or a winter night.	Ескіз тримає місця, слова їх заповнюють. З тих самих ліній виходить літній день або зимова ніч.
+The slices are made much longer. What gets worse?	Скибочки стали набагато довшими. Що погіршиться?
+The slope of x² is 2 × x.	Нахил x² дорівнює 2 × x.
+The smaller error wins. A model must beat the simple guess.	Перемагає менша помилка. Модель має бути кращою за простий здогад.
+The sound gets louder	Звук стане гучнішим
+The spaces at the start of the lines do not fit together. Lines of one block begin at the same place.	Пробіли на початку рядків не узгоджені. Рядки одного блоку починаються в одному місці.
+The spelling of the name	Як написано ім'я
+The start would still be almost pure noise.	Початок однаково був би майже чистим шумом.
+The straight road	Пряма дорога
+The test was useless	Тест був марний
+The text without spaces	Текст без пробілів
+The tones can no longer be told apart	Тони більше не можна розрізнити
+The tool ran and gave back: {}	Інструмент спрацював і повернув: {}
+The top counts most, because people look there first. So a hit on place 1 is worth 1, and on place 3 only half.	Верх найважливіший, бо люди дивляться туди спершу. Тому влучання на місці 1 варте 1, а на місці 3 лише половину.
+The tries that were right are made more likely, the wrong ones less. After many rounds more tries come out right.	Правильні спроби роблять імовірнішими, неправильні менш імовірними. Після багатьох кіл правильних спроб стає більше.
+The true mean is about {}, give or take {}	Справжнє середнє близько {}, плюс-мінус {}
+The two kinds of value do not fit together here. type(x) shows which kind a value is.	Ці два види значень тут не поєднуються. type(x) покаже, якого виду значення.
+The two o side by side are joined into one.	Дві o, що стоять поруч, з'єднуються в одну.
+The voices move closer together	Голоси зсунуться ближче один до одного
+The width is shared equally between the heads.	Ширина ділиться порівну між головами.
+The word "left" written three times	Слово «ліворуч», написане тричі
+The word the is on every page and says nothing. A word that stands on one page only says a lot.	Слово «і» є на кожній сторінці й нічого не каже. Слово, яке є лише на одній сторінці, каже багато.
+Then every real fault is missed.	Тоді кожну справжню несправність буде пропущено.
+Then it decides how long each sound lasts and how high the voice goes. This is the melody of speech.	Потім вона вирішує, скільки триває кожен звук і як високо підноситься голос. Це мелодія мовлення.
+Then it finds a trick. It tips out its bin and picks up the same dirt again. Many points, but the room never stays clean.	Потім він знаходить хитрість: висипає сміття з контейнера й збирає його знову. Очок багато, але кімната ніколи не лишається чистою.
+Then it would ring even more.	Тоді вона дзвонила б ще частіше.
+Then kappa would be high.	Тоді каппа була б високою.
+Then nobody would ever find it.	Тоді його ніхто ніколи не знайде.
+Then play again and take the next small step. This method is called PPO, and it has trained many chat models.	Потім зіграйте знову й зробіть наступний маленький крок. Цей метод називається PPO, ним навчили багато чат-моделей.
+Then storing them would be useless.	Тоді зберігати їх було б марно.
+Then take 16 four times, one after the other. Keep adding up the gradients, and do not move the weights yet.	Тоді візьміть по 16 чотири рази поспіль. Додавайте градієнти, а ваги поки не чіпайте.
+Then test it. A loop goes through animals whose answer you know, and counts the right guesses.	Потім перевірте її. Цикл іде по тваринах, для яких відповідь відома, і рахує правильні здогади.
+Then the cable is needed in every layer.	Тоді кабель потрібен у кожному шарі.
+Then the checksums would be equal.	Тоді контрольні суми були б рівні.
+Then the model knows days that come later.	Тоді модель знає дні, які настануть пізніше.
+Then the pieces cannot overlap	Тоді шматки не можуть перекриватися
+Then they talk. They take the mean of their gradients, and all make the same step. So the four copies stay equal.	Потім вони перемовляються. Вони беруть середнє своїх градієнтів, і всі роблять однаковий крок. Тому чотири копії лишаються рівними.
+Then you know even less.	Тоді ви знаєте ще менше.
+There are two ways to spend 16 bits. One keeps more digits. The other, called bf16, keeps the range, so huge and tiny numbers still fit.	Витратити 16 бітів можна двома способами. Один зберігає більше цифр. Другий, він називається bf16, зберігає діапазон, тому величезні й крихітні числа все ще вміщуються.
+There is a closing bracket without its opening one, or of another kind.	Є дужка, що закриває, без тієї, що відкриває, або дужка іншого виду.
+There is no position {}. Python stops.	Позиції {} немає. Python зупиняється.
+There is no worse try to compare with.	Немає гіршої спроби, з якою можна порівняти.
+There were too few texts	Текстів було замало
+These are the rows that were thrown away.	Це рядки, які викинули.
+These two know each other already	Ці двоє вже знайомі
+They agree	Вони згодні
+They agree on 16 of 20. That sounds good. But both say yes most of the time, so they would often agree by pure chance.	Вони згодні в 16 із 20. Звучить добре. Але обоє здебільшого кажуть «так» і тому часто збігалися б просто випадково.
+They are equally good	Вони однаково добрі
+They are known, so they are fine.	Він відомий, тож його можна брати.
+They are small, but that is not the reason.	Вони малі, але причина не в цьому.
+They are smaller than a picture	Вони менші за зображення
+They can, and very fast.	Уміють, і дуже швидко.
+They change with every visitor	Вони змінюються з кожним відвідувачем
+They copied from each other	Вони списали одне в одного
+They cost the same.	Вони коштують стільки ж.
+They do not depend on who is asking	Вони не залежать від того, хто питає
+They have similar names	У них схожі імена
+They often meet on the same walks	Вони часто зустрічаються на тих самих прогулянках
+They were drawn side by side	Їх намалювали поруч
+Things	Речі
+This idea alone: {}	Лише ця ідея: {}
+This is a recorded run of a coding agent. Press Replay. Find the loop you wrote: the model asks, a tool answers, the model goes on.	Це записаний запуск агента, який пише код. Натисніть «Повторити». Знайдіть цикл, який ви написали: модель просить, інструмент відповідає, модель іде далі.
+This is how a program counts words. A word it has seen goes up by one. A new word starts at 1.	Так програма рахує слова. У знайомого слова число зростає на один. Нове слово починає з 1.
+This is how every language model begins: which words are there, and how often?	Із цього починається кожна мовна модель: які слова є і як часто вони трапляються?
+This kind of value cannot be changed. Build a new one instead.	Значення такого виду не можна змінити. Створіть замість нього нове.
+This kind of value has no such command. Check the spelling, and which kind of value it is.	Значення такого виду не має цієї команди. Перевірте написання та вид значення.
+This line begins further in than the one above, for no reason. Take the spaces at its start away.	Цей рядок без причини починається правіше за попередній. Приберіть пробіли на його початку.
+This model needs 140 GB, and one card has 24 GB. No single card can hold it, so it must be cut.	Цій моделі треба 140 ГБ, а одна карта має 24 ГБ. Жодна карта її не вмістить, тому модель треба розрізати.
+This program has three mistakes. Run it, read the error, repair one, and run it again.	У цій програмі три помилки. Запустіть її, прочитайте помилку, виправте одну й запустіть знову.
+This text is not a number, so it cannot become one.	Цей текст не є числом, тому стати числом він не може.
+Three loops: over the rows of a, the columns of b, and the numbers in between.	Три цикли: за рядками a, за стовпцями b і за числами всередині.
+Thursday	Четвер
+Tiny steps would be rounded away	Крихітні кроки пропали б при округленні
+To delete photos for good	Видаляти фото назавжди
+To filter, go through the rows with for, and keep those where the answer to if is yes.	Щоб відфільтрувати, пройдіть рядками за допомогою for і залиште ті, де відповідь на if «так».
+To get one list, for any size and any order	Щоб отримати один список за будь-якого розміру й порядку
+To hide which atoms are in it	Щоб приховати, які в ній атоми
+To it, all long numbers look much the same.	Для нього всі довгі номери майже однакові.
+To make a new album	Створювати новий альбом
+To make the molecule heavier	Щоб молекула стала важчою
+To play faster	Щоб фільм ішов швидше
+To search a long document, you first cut it into pieces. Then each piece can be found by itself.	Щоб шукати в довгому документі, його спершу ріжуть на шматки. Тоді кожен шматок можна знайти окремо.
+To see the photos	Бачити фото
+Together: {}. Which idea was it?	Разом: {}. Яка ідея допомогла?
+Tomorrow is like today: that costs nothing. A model is worth its work only if it misses by less. Write the program that measures it.	Завтра буде як сьогодні: це нічого не коштує. Модель варта праці, лише якщо помиляється менше. Напишіть програму, яка це виміряє.
+Tomorrow's number of guests	Кількість завтрашніх гостей
+Too big for one	Завелика для однієї
+Train on the table	Навчіть на таблиці
+Train the same model twice on the same data, and the scores differ. Chance picks the first weights and the order of the examples.	Навчіть ту саму модель двічі на тих самих даних, і оцінки будуть різні. Випадок вибирає перші ваги й порядок прикладів.
+Training loss falls, validation loss rises: stop earlier, add data or keep it simpler.	Втрати на навчанні падають, на перевірці зростають: зупиніться раніше, додайте дані або спростіть модель.
+Trend, season, rest	Тренд, сезон, залишок
+Tries	Спроби
+Tries × the share for exploring.	Спроби × частка на дослідження.
+Truth − guess so far. The next tree learns this.	Правда − здогад до цього моменту. Цього вчиться наступне дерево.
+Try every number from 2 to n − 1. As soon as one goes in, return False.	Перевірте кожне число від 2 до n − 1. Щойно n на якесь із них поділиться, поверніть False.
+Try other limits and count again. When the computer looks for the best limit itself, that is machine learning.	Спробуйте інші пороги й порахуйте знову. Коли найкращий поріг шукає сам комп'ютер, це машинне навчання.
+Tuesday	Вівторок
+Two atoms are {} bonds apart. After how many rounds has one heard of the other?	Відстань між двома атомами у зв'язках: {}. Через скільки кіл один почує про другого?
+Two empty lists. abs(p − a) <= abs(p − b) decides. Then sum ÷ len for each.	Два порожні списки. Вирішує abs(p − a) <= abs(p − b). Потім для кожного сума ÷ len.
+Two equal choices are 1 bit, four are 2, eight are 3.	Два рівні варіанти це 1 біт, чотири це 2, вісім це 3.
+Two files have the same name, but different checksums. What do you know?	Два файли мають однакове ім'я, але різні контрольні суми. Що ви знаєте?
+Two numbers: they are added. {}	Два числа: вони додаються. {}
+Two people agree on 90 of 100 texts, but kappa is close to 0. How can that be?	Двоє людей згодні в 90 зі 100 текстів, але каппа близька до 0. Як це можливо?
+Two people each say yes to {}% of the texts, without reading them. How often do they agree, from 0 to 1?	Кожен із двох людей каже «так» на {}% текстів, не читаючи їх. Як часто вони згодні, від 0 до 1?
+Two people have {} friends in common. The first has {} more, the second {} more. How well do they fit, from 0 to 1?	Спільних друзів у двох людей: {}. Перший має ще {}, другий ще {}. Наскільки вони підходять одне одному, від 0 до 1?
+Two people, one answer	Двоє людей, одна відповідь
+Two print lines. The word needs quotes, the number does not.	Два рядки з print. Слово потребує лапок, число ні.
+Two texts fit together. Only a text and a number do not.	Два тексти поєднуються. Не поєднуються лише текст і число.
+Two texts: they are joined. {}	Два тексти: вони з'єднуються. {}
+Two values have the positions 0 and 1	Два значення мають позиції 0 і 1
+Two values stand side by side with nothing between them. Often a comma or a plus is missing.	Два значення стоять поруч, і між ними нічого немає. Часто бракує коми або плюса.
+Two ways of searching	Два способи шукати
+Type a sentence and press Go. You see every layer work until the next word is chosen.	Напишіть речення й натисніть «Пуск». Ви побачите роботу кожного шару аж до вибору наступного слова.
+Under Logical layers you see the parts in their order: first words become numbers, then layer after layer passes its result on, and at the end the next word is chosen. Click a layer to see where it lies in the file.	У розділі «Логічні шари» частини стоять за порядком: спершу слова стають числами, потім шар за шаром передає свій результат далі, а наприкінці вибирається наступне слово. Натисніть на шар, щоб побачити, де він лежить у файлі.
+Until it is enough	Поки не досить
+Use more seeds, and change how much the runs differ.	Візьміть більше сідів і змініть, наскільки запуски відрізняються.
+Use more steps	Взяти більше кроків
+Value {}	Значення {}
+Value − expected, then divide by the usual spread.	Значення − очікуване, потім поділіть на звичайний розкид.
+Votes for yes ÷ all votes.	Голоси «так» ÷ усі голоси.
+Wait for the first token + tokens ÷ speed.	Очікування першого токена + токени ÷ швидкість.
+Walks from each dot	Прогулянок від кожної точки
+Watch a real one	Подивіться на справжнього
+Waves in a second × seconds.	Хвилі за секунду × секунди.
+Wednesday	Середа
+Weight of the crowd	Вага натовпу
+What brings two dots close together on the map?	Що зближує дві точки на карті?
+What does "red green blue".split() give?	Що дасть "red green blue".split()?
+What does print("2 + 3") show?	Що покаже print("2 + 3")?
+What does print("5" + "5") show?	Що покаже print("5" + "5")?
+What does the cake cost?	Скільки коштує торт?
+What does this player learn?	Чого вчиться цей гравець?
+What does this show: {}	Що це покаже: {}
+What input() reads: one answer per line	Що читає input(): по одній відповіді в рядку
+What is not in its text, it cannot see.	Чого немає в його тексті, того він не бачить.
+What is the last number that range(10) gives?	Яке останнє число дає range(10)?
+What is the third value?	Яке третє значення?
+What is wrong?	Що не так?
+What makes a picture slow to paint?	Через що зображення малюється повільно?
+What the agent remembers	Що пам'ятає агент
+What the model wrote	Що написала модель
+What the names hold at the end	Що зберігають імена наприкінці
+When Python cannot go on, it stops and shows an error. This happens to everyone, every day, and nothing is broken.	Коли Python не може продовжити, він зупиняється й показує помилку. Таке трапляється в усіх і щодня, нічого не зламалося.
+When an answer from your documents is wrong, there are two possible faults. Perhaps the right page was never found.	Коли відповідь за вашими документами неправильна, причин може бути дві. Можливо, потрібну сторінку так і не знайшли.
+When does the full-size picture appear?	Коли з'являється зображення в повному розмірі?
+When it hears no new letter, it writes a blank. Two equal letters need a blank between them, or they become one.	Коли нової літери не чути, вона пише порожній знак. Двом однаковим літерам потрібен порожній знак між ними, інакше вони стануть однією.
+When x is 10	Коли x стане 10
+When you come in, only your own place is new. The nearest things are picked, and the big network sorts just those few.	Коли ви заходите, новим є лише ваше місце. Вибирають найближчі речі, і велика мережа сортує тільки ці кілька.
+Where do a film's two numbers come from?	Звідки беруться два числа фільму?
+Where does the seed belong?	Куди належить сід?
+Whether Python is installed	Чи встановлено Python
+Which data was it?	Які це були дані?
+Which day is it {} days after Monday?	Який день настане через {} дн. після понеділка?
+Which error does this give: {}	Яку помилку це дасть: {}
+Which number is the biggest?	Яке число найбільше?
+Which page answers?	Яка сторінка відповідає?
+Which question is a dictionary made for?	Для якого питання створено словник?
+Which screws does X-204 need?	Які гвинти потрібні для X-204?
+Which two people will meet next? To test a method, hide some lines that you know. A good method finds them again.	Які двоє людей познайомляться наступними? Щоб перевірити метод, сховайте кілька відомих ліній. Добрий метод знайде їх знову.
+Who runs the tool?	Хто запускає інструмент?
+Who will meet next?	Хто познайомиться наступним?
+Whose voice?	Чий це голос?
+Why add up the atoms at the end?	Навіщо наприкінці додавати атоми?
+Why are the weights also kept in 32 bits?	Навіщо ваги зберігають іще й у 32 бітах?
+Why can the places of the things be stored?	Чому місця речей можна зберегти заздалегідь?
+Why do the frames look at each other?	Навіщо кадри дивляться один на одного?
+Why does a straight road need few steps?	Чому прямій дорозі треба мало кроків?
+Why not simply make every piece very big?	Чому б не зробити кожен шматок дуже великим?
+Why stop at a small change?	Навіщо зупинятися на невеликій зміні?
+Why take the mean of exactly seven days?	Чому беруть середнє саме за сім днів?
+Width × height × 3, because each colour pixel holds red, green and blue.	Ширина × висота × 3, бо кожен кольоровий піксель зберігає червоний, зелений і синій.
+With a few big steps you leave the bend and miss the goal. Many small steps stay close, but every look takes time.	За кількох великих кроків ви зрізаєте поворот і минаєте ціль. Багато маленьких кроків тримаються шляху, але кожен погляд забирає час.
+With a finished model, go the other way: take one part out and measure again. If the score does not fall, you do not need that part.	З готовою моделлю йдіть зворотним шляхом: приберіть одну частину й виміряйте знову. Якщо оцінка не впала, ця частина не потрібна.
+With a list you write a loop. With an array you write a * 3 once, and every number is multiplied.	Для списку ви пишете цикл. Для масиву один раз пишете a * 3, і множиться кожне число.
+With all four, anybody can repeat it. If one is missing, you have to guess again.	Якщо є всі чотири, повторити зможе будь-хто. Якщо однієї немає, доведеться знову вгадувати.
+With such a place, a machine can also speak in that voice. So never copy a voice without asking its owner.	Маючи таке місце, машина може й говорити цим голосом. Тому ніколи не копіюйте голос, не спитавши його власника.
+Without a critic it would.	Без критика так і було б.
+Without it, it cannot sort them.	Без цього він не зможе їх розкласти.
+Without quotes: {}. With quotes: {}	Без лапок: {}. У лапках: {}
+Without reading the mails it cannot do its job	Не читаючи листів, він не зможе виконати роботу
+Words in a piece	Слів у шматку
+Words say well what is in a picture. They say badly where. The same words give a new layout each time.	Слова добре кажуть, що є на зображенні, але погано кажуть, де. Ті самі слова щоразу дають нову композицію.
+Work like a professional	Працювати як професіонал
+Work out how many rows stay for training with int(). Then cut with rows[:k] and rows[k:].	Обчисліть за допомогою int(), скільки рядків лишається для навчання. Потім розріжте через rows[:k] і rows[k:].
+Work out the right side	Обчислити праву частину
+Work out the right side, then store it in x. Go line by line.	Обчисліть праву частину, потім збережіть її в x. Ідіть рядок за рядком.
+Work shared by many	Робота на багатьох
+Work ÷ machines, plus the time for talking.	Робота ÷ машини, плюс час на перемовини.
+Write Python and run it here, with nothing to install	Пишіть на Python і запускайте просто тут, нічого не встановлюючи
+Write Python and run it here, with nothing to install.	Пишіть на Python і запускайте просто тут, нічого не встановлюючи.
+Write a function	Напишіть функцію
+Write a function that judges a model	Напишіть функцію, яка оцінює модель
+Write a program	Написати програму
+Write accuracy(said, truth). It gives back the share of places where the two lists say the same.	Напишіть accuracy(said, truth). Вона повертає частку місць, де у двох списках стоїть те саме.
+Write attend(q, keys, values). Score every key with the dot product with q, turn the scores into shares with softmax, and give back the sum of values times shares.	Напишіть attend(q, keys, values). Оцініть кожен ключ скалярним добутком із q, перетворіть оцінки на частки через softmax і поверніть суму значень, помножених на частки.
+Write celsius(f). It gives back (f − 32) × 5 ÷ 9.	Напишіть celsius(f). Вона повертає (f − 32) × 5 ÷ 9.
+Write cosine(a, b): the dot product of the two lists, divided by the length of a times the length of b. The length is the root of the sum of the squares.	Напишіть cosine(a, b): скалярний добуток двох списків, поділений на довжину a, помножену на довжину b. Довжина це корінь із суми квадратів.
+Write dot(a, b). It multiplies the numbers at the same place and adds everything up. Every layer of a network does this.	Напишіть dot(a, b). Вона множить числа на однакових місцях і все додає. Це робить кожен шар мережі.
+Write down every run	Записуйте кожен запуск
+Write guess(x, rows). Each row is a pair of a number and a name. Give back the name whose number is closest to x.	Напишіть guess(x, rows). Кожен рядок це пара з числа та імені. Поверніть ім'я, число якого найближче до x.
+Write in word: "above" when x is bigger than 0, "below" when it is smaller, and "zero" otherwise.	Запишіть у word: "above", якщо x більше за 0, "below", якщо менше, і "zero" в інших випадках.
+Write is_prime(n). It gives back True when only 1 and n itself go into n. 1 is not a prime number.	Напишіть is_prime(n). Вона повертає True, якщо n ділиться лише на 1 і на саме себе. 1 не просте число.
+Write learn(text). It gives back a dict: for every word, the word that follows it most often. If two follow equally often, take the one that came first.	Напишіть learn(text). Вона повертає словник: для кожного слова те слово, яке найчастіше йде за ним. Якщо два трапляються однаково часто, беріть те, що було раніше.
+Write matmul(a, b). The number in row i and column j is row i of a times column j of b, added up.	Напишіть matmul(a, b). Число в рядку i та стовпці j це рядок i з a, помножений на стовпець j з b, усе додане.
+Write median(v). It puts the numbers in order and gives back the middle one. With an even count it gives the average of the two in the middle.	Напишіть median(v). Вона ставить числа за порядком і повертає середнє за місцем. Якщо чисел парна кількість, вона повертає середнє двох чисел посередині.
+Write merge(pieces). Find the two neighbours that stand side by side most often, and join them everywhere. Give back the new list. If two pairs are equally frequent, take the one that came first.	Напишіть merge(pieces). Знайдіть двох сусідів, які найчастіше стоять поруч, і з'єднайте їх усюди. Поверніть новий список. Якщо дві пари однаково часті, беріть ту, що була раніше.
+Write miss(guesses, truth): the average distance between the two lists. Then store in simple the miss of the rule tomorrow is like today, for the list sales.	Напишіть miss(guesses, truth): середню відстань між двома списками. Потім збережіть у simple помилку правила «завтра буде як сьогодні» для списку sales.
+Write neuron(x, w, b): multiply the inputs by the weights, add everything up, add b, and give back 0 if the result is below 0.	Напишіть neuron(x, w, b): помножте входи на ваги, усе додайте, додайте b і поверніть 0, якщо результат нижчий за 0.
+Write run(plan). Each step of the plan is a pair: the name of a tool and its list of inputs. Where an input is the text last, put in the result of the step before. Give back the final result.	Напишіть run(plan). Кожен крок плану це пара: ім'я інструмента та список його входів. Якщо вхід це текст last, підставте результат попереднього кроку. Поверніть останній результат.
+Write scale(v). It gives back a new list where the smallest value has become 0, the largest 1, and the rest lies in between.	Напишіть scale(v). Вона повертає новий список, у якому найменше значення стало 0, найбільше 1, а решта лежить між ними.
+Write score(question, page). It gives back how many different words of the question are also in the page. Capital letters do not count.	Напишіть score(question, page). Вона повертає, скільки різних слів питання є і на сторінці. Великі й малі літери не розрізняються.
+Write scores(said, truth) for lists of 0 and 1. It gives back two numbers: of all the ones it said, how many were right, and of all the true ones, how many it found.	Напишіть scores(said, truth) для списків із 0 і 1. Вона повертає два числа: яка частка названих одиниць правильна і яку частку справжніх одиниць вона знайшла.
+Write search(question, pages). It gives back the position of the page that fits best: add up the weights of the question's words that are on the page. If two are equal, take the first.	Напишіть search(question, pages). Вона повертає позицію сторінки, яка підходить найкраще: додайте ваги слів питання, які є на сторінці. Якщо дві рівні, беріть першу.
+Write softmax(v). Take math.exp of every score and divide each by their sum. The results add up to 1.	Напишіть softmax(v). Візьміть math.exp від кожної оцінки й поділіть кожен результат на їхню суму. У сумі вийде 1.
+Write split(rows, share). It gives back two lists: the first rows for training, and the last ones for the test. share is the part for the test, for example 0.25.	Напишіть split(rows, share). Вона повертає два списки: перші рядки для навчання та останні для тесту. share це частка для тесту, наприклад 0.25.
+Write step(points, a, b). Every point joins the closer one of the two centres a and b. Give back the two new centres: the average of each group. A tie goes to a.	Напишіть step(points, a, b). Кожна точка приєднується до ближчого з двох центрів a і b. Поверніть два нові центри: середнє кожної групи. За рівності точка йде до a.
+Write the import line at the top of the program.	Напишіть рядок з import на самому початку програми.
+Write the key in square brackets and you get its value. The word in asks whether a key is there.	Напишіть ключ у квадратних дужках і отримаєте його значення. Слово in питає, чи є такий ключ.
+Write the loop behind every AI agent yourself, then watch a real one at work.	Напишіть самі цикл, на якому тримається кожен ШІ-агент, потім подивіться на справжнього за роботою.
+Write the name with a value in brackets, and the work is done with this value. return gives the result back.	Напишіть ім'я і значення в дужках, і роботу буде зроблено з цим значенням. return віддає результат назад.
+Write two lines, press Run to see what they print, then press Check.	Напишіть два рядки, натисніть «Запуск», щоб побачити, що вони друкують, потім натисніть «Перевірити».
+Write weight(word, pages). It gives back math.log(number of pages ÷ number of pages with the word). A word that is on every page gets 0. A word on no page gets 0 too.	Напишіть weight(word, pages). Вона повертає math.log(кількість сторінок ÷ кількість сторінок із цим словом). Слово, яке є на кожній сторінці, отримує 0. Слово, якого немає на жодній, теж отримує 0.
+Write your first programs	Напишіть свої перші програми
+Write your program here	Напишіть програму тут
+Write: Answer only from this text. Paste the page you found, then ask. Ask also something that is not on the page: does it admit that?	Напишіть: «Відповідай лише за цим текстом». Вставте знайдену сторінку й поставте питання. Спитайте й про те, чого на сторінці немає: чи визнає вона це?
+X-204 makes a noise	X-204 шумить
+X-204: the parts	X-204: деталі
+X-205: the parts	X-205: деталі
+Yes, 25 is enough	Так, 25 досить
+Yes, if it gets more time	Так, якщо дати йому більше часу
+Yes, it beats the simple guess	Так, вона краща за простий здогад
+Yes, it is on the screen	Так, він же на екрані
+Yes, it judges better	Так, він судить краще
+Yes, their places are close	Так, їхні місця поруч
+Yes. 3 of 4 is much more than 3 of 30.	Так. 3 із 4 набагато більше, ніж 3 із 30.
+Yes. 4 × 8 is 32.	Так. 4 × 8 буде 32.
+Yes. 5 + 2 is worked out first, then stored in x.	Так. Спершу обчислюється 5 + 2, потім результат зберігається в x.
+Yes. A big piece is about many things, so it fits no question well.	Так. Великий шматок каже про багато речей, тому не підходить добре до жодного питання.
+Yes. A faster cable helps more than another machine.	Так. Швидший кабель допоможе більше, ніж ще одна машина.
+Yes. A sum does not care who comes first.	Так. Сумі байдуже, хто йде першим.
+Yes. A thousand tiny steps could add up to nothing.	Так. Тисяча крихітних кроків могла б у сумі дати ніщо.
+Yes. All that happens in one slice melts into one column.	Так. Усе, що відбувається в одній скибочці, зливається в один стовпець.
+Yes. All the steps before happen in the small code.	Так. Усі кроки до цього відбуваються в маленькому коді.
+Yes. Both are texts, so they are joined.	Так. Обидва значення тексти, тому вони з'єднуються.
+Yes. Compute them once, use them for everybody.	Так. Обчисліть один раз і використовуйте для всіх.
+Yes. Equal length and equal height sound lifeless.	Так. Однакова довжина й однакова висота звучать мертво.
+Yes. Even one letter is enough.	Так. Досить навіть однієї літери.
+Yes. Far away now counts as the same person.	Так. Тепер і далекий голос вважається тією самою людиною.
+Yes. Good samplers need fewer of them.	Так. Добрим семплерам їх потрібно менше.
+Yes. High and low days cancel out.	Так. Високі й низькі дні врівноважують одне одного.
+Yes. It cuts at the spaces.	Так. Він ріже за пробілами.
+Yes. It is seen at once.	Так. Його видно одразу.
+Yes. It is shown to people who like similar films.	Так. Його показують тим, кому подобаються схожі фільми.
+Yes. It starts at 0 and stops before 10. That makes ten numbers.	Так. Він починає з 0 і зупиняється перед 10. Виходить десять чисел.
+Yes. Less noise leaves more of your picture.	Так. Що менше шуму, то більше лишається від вашого зображення.
+Yes. Lines say where, much better than words.	Так. Лінії кажуть «де» набагато краще за слова.
+Yes. Meeting often means belonging together.	Так. Хто часто зустрічається, той часто й пов'язаний.
+Yes. More and different cases tell you more.	Так. Що більше різних випадків, то більше ви дізнаєтеся.
+Yes. New tries will show if it was right.	Так. Нові спроби покажуть, чи було це правильно.
+Yes. No try was better than the others.	Так. Жодна спроба не була кращою за інші.
+Yes. One short line, 1,000 additions.	Так. Один короткий рядок, 1000 додавань.
+Yes. Only return hands a value back to the program.	Так. Лише return повертає значення програмі.
+Yes. Only the kept rows are in the sum.	Так. У сумі лише залишені рядки.
+Yes. Only the numbers between two floors must travel.	Так. Передавати треба лише числа між двома поверхами.
+Yes. Position 0 is 5, position 1 is 8.	Так. На позиції 0 стоїть 5, на позиції 1 стоїть 8.
+Yes. Slips are put right before they are carried along.	Так. Огріхи виправляють раніше, ніж вони підуть далі.
+Yes. So one look is good for a long step.	Так. Тому одного погляду вистачає на довгий крок.
+Yes. That is how it will be used.	Так. Саме так її й використовуватимуть.
+Yes. That is what the notes are for.	Так. Для цього нотатки й потрібні.
+Yes. That is why it can check the form first.	Так. Тому вона може спершу перевірити бланк.
+Yes. The first two o join, the o after the blank is a new one.	Так. Перші дві o зливаються, а o після порожнього знака нова.
+Yes. The name is the key, the price is its value.	Так. Назва це ключ, ціна це його значення.
+Yes. The number must match sign by sign.	Так. Номер має збігтися знак у знак.
+Yes. The page is there, the answer does not follow it.	Так. Сторінка є, а відповідь не йде за нею.
+Yes. The red car stays red, and moves smoothly.	Так. Червона машина лишається червоною і рухається плавно.
+Yes. The variable is probably called price.	Так. Найімовірніше, змінна називається price.
+Yes. Then agreeing is easy, even without reading.	Так. Тоді погодитися легко, навіть не читаючи.
+Yes. Then check that real faults are still found.	Так. Потім перевірте, чи справжні несправності й далі знаходяться.
+Yes. Then you see if the lead is bigger than the spread.	Так. Тоді видно, чи відрив більший за розкид.
+Yes. Then you see which one did it.	Так. Тоді видно, яка з них винна.
+Yes. These chances are called the policy.	Так. Ці ймовірності називають політикою.
+Yes. They are moved until the known stars fit.	Так. Їх рухають, доки відомі зірки не зійдуться.
+Yes. What stands in quotes is shown as it is.	Так. Те, що стоїть у лапках, показується як є.
+Yes. Without it the run cannot be repeated exactly.	Так. Без нього запуск не можна повторити точно.
+Yes. You get exactly what you pay for.	Так. Ви отримуєте саме те, за що платите.
+Yes: 2 mistakes for 10 words.	Так: 2 помилки на 10 слів.
+Yes: 5 − 8 = −3.	Так: 5 − 8 = −3.
+Yesterday as a column	Учора як стовпець
+You ask about a "car". The page only says "vehicle". Will search by meaning find it?	Ви питаєте про «машину». На сторінці є лише слово «автомобіль». Чи знайде її пошук за змістом?
+You can repeat it, and check the result	Можна повторити й перевірити результат
+You can repeat it, but not check if it is the same	Повторити можна, але не перевірити, чи це те саме
+You cannot compare the two	Їх не можна порівняти
+You changed the data and the model size. The score fell. What do you do?	Ви змінили дані й розмір моделі. Оцінка впала. Що ви зробите?
+You double the machines, but training is hardly faster. Why?	Ви подвоїли кількість машин, але навчання майже не пришвидшилося. Чому?
+You get 6 points. Is that good? If you expected 3, it is great. If you expected 9, it is not.	Ви отримали 6 очок. Це добре? Якщо чекали 3, то чудово. Якщо чекали 9, то ні.
+You get what you pay for	Отримуєш те, за що платиш
+You have {} days and make two columns: {} days back and {} days back. How many full rows are there?	Усього днів: {}. Ви робите два стовпці зі зсувом назад на {} і {} (у днях). Скільки вийде повних рядків?
+You like your picture, but want an evening sky. So do not start from pure noise. Start from your picture with some noise on it.	Зображення вам подобається, але хочеться вечірнього неба. Тоді починайте не з чистого шуму, а зі свого зображення, додавши до нього трохи шуму.
+You look for the invoice with the number 88-1207. Which search helps most?	Ви шукаєте рахунок з номером 88-1207. Який пошук допоможе найбільше?
+You may be asked for a yes, but you do not run it yourself.	У вас можуть спитати згоду, але самі ви його не запускаєте.
+You reward a chat model for long answers. What will you get?	Ви винагороджуєте чат-модель за довгі відповіді. Що ви отримаєте?
+You see less well when something happens	Гірше видно, коли щось відбувається
+You set the limit very wide. What happens?	Ви задали дуже широкий поріг. Що станеться?
+You stopped it.	Ви зупинили програму.
+You try three ideas at once, and the score goes up by 5. Which idea was it? You cannot know.	Ви пробуєте три ідеї одразу, і оцінка зростає на 5. Яка ідея допомогла? Дізнатися не можна.
+You want batches of 64 examples, because they give calm steps. But only 16 fit into the memory.	Ви хочете пакети по 64 приклади, бо з ними кроки спокійніші. Але в пам'ять уміщується лише 16.
+You want batches of {}. Only {} examples fit in the memory. How many passes are added up before one step?	Вам потрібні пакети розміром {}. У пам'ять уміщується прикладів: {}. Скільки проходів додають до одного кроку?
+You want the house exactly on the left. What helps most?	Дім має стояти точно ліворуч. Що допоможе найбільше?
+You want to guess tomorrow. Which column is not allowed?	Ви хочете вгадати завтрашній день. Який стовпець не можна брати?
+You wrote dot and softmax before. values are plain numbers here.	dot і softmax ви вже писали. values тут звичайні числа.
+Your first line	Ваш перший рядок
+Your machines are joined by a slow cable. How do you cut the model?	Ваші машини з'єднані повільним кабелем. Як ви розріжете модель?
+Your new idea scores 1 point more, with one seed each. What now?	Нова ідея дала на 1 бал більше, по одному сіду на кожну. Що далі?
+Your own functions	Власні функції
+Your program is right for all 8 animals of your test. What does that tell you?	Програма правильно відповіла про всіх 8 тварин вашого тесту. Про що це каже?
+Your program reads the form, checks it and runs the tool. The model itself runs nothing.	Ваша програма читає бланк, перевіряє його й запускає інструмент. Сама модель нічого не запускає.
+Your question gets a place on the same map. The pieces that lie nearest are found.	Ваше питання отримує місце на тій самій карті. Знаходяться шматки, які лежать найближче.
+a and b are texts. Store their average as a number in mean.	a і b це тексти. Збережіть їхнє середнє як число в mean.
+a and b hold two numbers. Make them trade places. It must work for any numbers.	a і b зберігають два числа. Поміняйте їх місцями. Це має працювати для будь-яких чисел.
+a form, nothing more	бланк і нічого більше
+a goal	гол
+a house, a tree and the sun	дім, дерево і сонце
+a is a NumPy array with 1,000 numbers. What does a + 1 do?	a це масив NumPy з 1000 чисел. Що робить a + 1?
+a line it cannot read	рядок, який він не може прочитати
+a little room is left to work in	трохи місця лишається для роботи
+a look after each step	погляд після кожного кроку
+a miss	промах
+a name it does not know	ім'я, якого він не знає
+a position that is not there	позиція, якої немає
+a summer day	літній день
+a winter night	зимова ніч
+abs(x − number) is the distance. Remember the smallest one so far and its name.	abs(x − число) це відстань. Запам'ятовуйте найменшу зі знайдених і її ім'я.
+adding up	накопичення
+after one lucky try	після однієї вдалої спроби
+after place 5: nothing	після місця 5: нічого
+after the second look	після другого погляду
+all 64 at once	усі 64 одразу
+all fields are filled in	усі поля заповнено
+all talk in every layer	усі перемовляються в кожному шарі
+almost the same place	майже те саме місце
+an autumn evening	осінній вечір
+and so on, for ever	і так далі без кінця
+append() puts one more value at the end. len() tells how many values there are.	append() додає ще одне значення в кінець. len() каже, скільки всього значень.
+best order	найкращий порядок
+beyond chance	понад випадковість
+bigger model	більша модель
+bok	bok
+book	book
+boook	boook
+both yes	обоє «так»
+bread	хліб
+brought	принесені
+by chance: {}	випадково: {}
+cake	торт
+cards of {} GB: {}	карт по {} ГБ: {}
+chance of right and wrong tries together	імовірність правильних і неправильних спроб разом
+chance of the best move, seven runs each	імовірність найкращого ходу, по сім запусків
+checked first, then run	спершу перевірка, потім запуск
+clean floor	чиста підлога
+cleans, then rests	прибирає, потім відпочиває
+cold	холодного
+critic	критик
+cups sold, day by day	продано стаканчиків за днями
+data	дані
+def gives a name to a piece of work. The lines below it say what to do. Nothing runs yet.	def дає ім'я частині роботи. Рядки під ним кажуть, що робити. Поки що нічого не виконується.
+def, the name, the brackets, a colon. return gives the answer back.	def, ім'я, дужки, двокрапка. return повертає відповідь.
+delete your files	видалити ваші файли
+digits	цифри
+dirt	сміття
+distance from what was expected	відстань до очікуваного
+dropout	dropout
+each mark: ten times longer	кожна позначка: удесятеро довше
+each slice becomes one column	кожна скибочка стає одним стовпцем
+elif asks the next question when the first answer was no. else takes everything that is left. Only one way runs.	elif ставить наступне питання, якщо перша відповідь була «ні». else бере все, що лишилося. Виконується лише один шлях.
+error: a field is empty	помилка: поле порожнє
+error: no such tool	помилка: такого інструмента немає
+even steps for the ear	рівні кроки для вуха
+every hour, for three days	щогодини, три дні поспіль
+everything	усе
+exact words	точні слова
+exactly one run fits	підходить рівно один запуск
+expected {}	очікувалося {}
+fallen off	упало зі столу
+field missing	немає поля
+file of notes	файл нотаток
+first look	перший погляд
+first search alone	лише перший пошук
+fit: {}	збіг: {}
+float() turns a text into a number. Add first, then divide.	float() перетворює текст на число. Спершу додайте, потім поділіть.
+for people	для людей
+for takes the values of a list one after another. The lines moved to the right run once for each value.	for бере значення списку одне за одним. Зсунуті вправо рядки виконуються один раз для кожного значення.
+for things	для речей
+four passes, then ÷ 4	чотири проходи, потім ÷ 4
+friends in common	спільні друзі
+fruit	фруктів
+gold: the pages that really help	золоті: сторінки, які справді допомагають
+good	добре
+hardly better than chance	ледь краще за випадок
+helper network	допоміжна мережа
+how far off	наскільки повз
+i % 3 == 0 means: 3 goes into i with nothing left. Ask about both first.	i % 3 == 0 означає: i ділиться на 3 без залишку. Спершу спитайте про обидва числа.
+if asks a question. The lines moved to the right below it belong to it. They run only when the answer is yes.	if ставить питання. Рядки під ним, зсунуті вправо, належать до нього. Вони виконуються, лише якщо відповідь «так».
+if, elif and else. Every question ends with a colon.	if, elif і else. Кожне питання закінчується двокрапкою.
+in the code	у коді
+in the file of notes	у файлі нотаток
+in the log	у журналі
+in the picture	у зображенні
+input() waited for an answer and there was none. Write the answers in the box under the program, one per line.	input() чекав на відповідь, а її не було. Напишіть відповіді в поле під програмою, по одній у рядку.
+int() makes a whole number from a text, and float() a number with a decimal point. str() makes a text from a number.	int() робить із тексту ціле число, а float() число з десятковою крапкою. str() робить із числа текст.
+it could be any of {} runs	це міг бути будь-який із запусків, їх {}
+it dissolves	розчиняється
+keep it	залишити
+kinds that do not fit	види, які не поєднуються
+known stars	відомі зірки
+last week	минулий тиждень
+learn	вчитися
+leave it out	прибрати
+left behind	лишилися позаду
+len() would count them. split() gives the words themselves.	Порахував би їх len(). А split() дає самі слова.
+letters	літери
+limit: {} steps	межа, кроків: {}
+long and short, up and down: the melody	довше й коротше, вище й нижче: мелодія
+look	погляд
+looks	погляди
+low tones left, high tones right	низькі тони ліворуч, високі праворуч
+lower(), then replace twice, then split().	lower(), потім двічі replace, потім split().
+machines	машини
+machines: {}	машин: {}
+mask	маска
+math.sqrt takes the root. Use one small function for the dot product three times.	math.sqrt добуває корінь. Використайте одну маленьку функцію скалярного добутку тричі.
+max(0, value) cuts off everything below zero.	max(0, значення) відтинає все, що нижче нуля.
+meaning	зміст
+memory of one pass	пам'ять на один прохід
+met on this walk	зустрілися на цій прогулянці
+milk	молока
+more data	більше даних
+more of this	цього побільше
+new chance ÷ old chance	нова ймовірність ÷ стара ймовірність
+new picture	нове зображення
+no word is the same	жодне слово не збігається
+none: it was trained here from random numbers	немає: навчена тут, починаючи з випадкових чисел
+not friendly	не приязний
+nothing changes	нічого не змінюється
+numbers in every step	чисел на кожному кроці
+nuts	горіхів
+on the desk	на столі
+one batch	один пакет
+one close look: {} ms, comparing two places: {} ms	один уважний погляд: {} мс, порівняння двох місць: {} мс
+one guess for each slice	по одному здогаду на скибочку
+one look	один погляд
+one look at the end	один погляд наприкінці
+one piece holds it all	один шматок уміщує її цілком
+only the sky is new	нове лише небо
+other friends	інші друзі
+own taste	власний смак
+page followed	відповідь іде за нею
+page found	сторінку знайдено
+person {}	людина {}
+print always shows what stands in its brackets.	print завжди показує те, що стоїть у його дужках.
+print needs brackets around what it shows.	Для print те, що він показує, треба взяти в дужки.
+print only shows a value on the screen. return hands it back, so the program can go on calculating with it.	print лише показує значення на екрані. return повертає його, і програма може рахувати з ним далі.
+range stops just before the number in the brackets.	range зупиняється просто перед числом у дужках.
+range(1, 101) gives 1 to 100. Add each one to total.	range(1, 101) дає числа від 1 до 100. Додавайте кожне до total.
+range(4) gives 0, 1, 2, 3. Add them one after the other.	range(4) дає 0, 1, 2, 3. Додавайте їх по одному.
+range(5) gives the numbers 0, 1, 2, 3, 4. It stops before 5. Use it when you want to count.	range(5) дає числа 0, 1, 2, 3, 4. Перед 5 він зупиняється. Він потрібен, коли ви хочете рахувати.
+replace() swaps one piece for another. Step by step, a messy text becomes a clean list of words.	replace() замінює один шматок іншим. Крок за кроком неохайний текст стає чистим списком слів.
+rest	залишок
+right in the end	правильно врешті
+room for {}	місця на {}
+round after round, a fifth more	коло за колом, щоразу на п'яту частину більше
+runs: {}	запусків: {}
+said	сказано
+same as last week	як тиждень тому
+same model, same data	та сама модель, ті самі дані
+second look	другий погляд
+seconds holds a length of time. Store the full minutes in minutes and what is left over in rest.	seconds зберігає проміжок часу. Збережіть повні хвилини в minutes, а залишок у rest.
+send your mails to a stranger	надіслати ваші листи чужій людині
+set(text.lower().split()) holds every word once. & gives what two sets share.	set(text.lower().split()) зберігає кожне слово один раз. & дає те, що є в обох множинах.
+share right	частка правильних
+sketch	ескіз
+sorted(v) gives a new list in order. len(v) // 2 is the middle position.	sorted(v) дає новий упорядкований список. len(v) // 2 це позиція посередині.
+sounds	звуки
+split() cuts a text into a list of words. join() makes one text from a list, with a sign of your choice between.	split() ріже текст на список слів. join() складає зі списку один текст і ставить між словами знак на ваш вибір.
+step {} of {}	крок {} з {}
+steps of the job	кроки роботи
+swapped	замінено
+t = {}. If t > {} it prints hot, elif t > {} it prints mild, else cold. What is printed?	t = {}. Якщо t > {}, друкується hot, elif t > {} друкується mild, інакше cold. Що надрукується?
+t is 25. The code asks: if t > 25. Does the line moved to the right below it run?	t дорівнює 25. Код питає: if t > 25. Чи виконається зсунутий вправо рядок під ним?
+talking	перемовини
+the answer	відповідь
+the answer is cut	відповідь розрізано
+the blank keeps them apart	порожній знак розділяє їх
+the crowd	натовп
+the film	фільм
+the first five	перша п'ятірка
+the hidden film	схований фільм
+the mean	середнє
+the meaning is the opposite	зміст протилежний
+the meaning is the same	зміст той самий
+the middle way	середній напрямок
+the model writes	модель пише
+the new person	нова людина
+the page that was found	знайдена сторінка
+the program	програма
+the same map	та сама карта
+the same spot, before and after	те саме місце, до і після
+the step	крок
+the summary	стислий виклад
+the wave: {} swings in all	хвиля: усього коливань {}
+the weight is	вага насправді
+the weight should be	вага має бути
+the whole text	увесь текст
+they agree: {}	згодні: {}
+this list	цей список
+this tool exists	такий інструмент є
+three moves, equal chances	три ходи, рівні шанси
+tips out its bin	висипає контейнер
+today	сьогодні
+tones about {} Hz apart can be told apart	розрізняються тони з різницею близько {} Гц
+total = {}. What is total after this loop: {}	total = {}. Чому дорівнює total після цього циклу: {}
+two looks	два погляди
+up to {}	до {}
+very good	дуже добре
+w = w − rate × slope of w, and the same for b.	w = w − rate × нахил для w, і так само для b.
+waits	чекає
+what a hidden order can do	що може прихований наказ
+what the push is worth	чого вартий поштовх
+while asks its question before every round. As long as the answer is yes, it goes round once more.	while ставить своє питання перед кожним колом. Поки відповідь «так», він робить іще одне коло.
+while thick < 1000. Double thick and add 1 to folds in every round.	while thick < 1000. У кожному колі подвоюйте thick і додавайте 1 до folds.
+with a critic	з критиком
+with checks	з перевірками
+with noise	із шумом
+without a critic	без критика
+without any	без
+without checks	без перевірок
+without {}	без: {}
+work	робота
+write clearer rules	напишіть правила ясніше
+write in your name	писати від вашого імені
+wrong name	неправильне ім'я
+x = {}. What is x after this loop: {}	x = {}. Чому дорівнює x після цього циклу: {}
+x starts at 1. The loop runs while x > 0 and adds 1 to x each time. When does it end?	x починає з 1. Цикл працює, поки x > 0, і щоразу додає до x 1. Коли він закінчиться?
+x stays 1. The loop never ends.	x лишається рівним 1. Цикл не закінчиться ніколи.
+yesterday	учора
+your picture	ваше зображення
+zip(said, truth) walks through both lists together. Count the hits and divide.	zip(said, truth) іде обома списками разом. Порахуйте збіги й поділіть.
+{} GB, with room to work {} GB	{} ГБ, з місцем для роботи {} ГБ
+{} What does this show: {}	{} Що це покаже: {}
+{} What is f(f({}))?	{} Чому дорівнює f(f({}))?
+{} What is in x at the end?	{} Що в x наприкінці?
+{} What is {}?	{} Чому дорівнює {}?
+{} billion numbers change from 32 bits to 16 bits. How many gigabytes are saved?	{} млрд чисел переводять із 32 бітів у 16 бітів. Скільки гігабайтів це заощаджує?
+{} characters	символів: {}
+{} columns × 80 bands = {} numbers a second	{} стовпців × 80 смуг = {} чисел за секунду
+{} false alarms	хибних тривог: {}
+{} frames, {} numbers	Кадрів: {}, чисел: {}
+{} gives {}, but it should give {}.	{} дає {}, а має давати {}.
+{} goes in, {} comes out	входить {}, виходить {}
+{} ms each	по {} мс
+{} ms long, about {} waves a second	Довжина {} мс, близько {} хвиль за секунду
+{} of 4 moves are raised. Mean size of a push: {}	Піднято ходів: {} з 4. Середня сила поштовху: {}
+{} of 4 useful pages kept, {} without the second look	Залишено {} з 4 корисних сторінок, без другого погляду {}
+{} of 50 steps, every spot may change	{} з 50 кроків, змінитися може будь-яке місце
+{} of 50 steps, {} of your picture stays	{} з 50 кроків, від вашого зображення лишається {}
+{} of the picture agrees with the sketch	{} зображення збігається з ескізом
+{} of the words found are the answer	{} знайдених слів належать до відповіді
+{} of {} details are left	Лишилося подробиць: {} з {}
+{} of {} details can still be found	Можна знайти подробиць: {} з {}
+{} of {} faults found	знайдено несправностей: {} з {}
+{} of {} right. No limit does better.	Правильно {} з {}. Жоден поріг не дає кращого.
+{} of {} right: +{} for right, −{} for wrong	Правильних {} з {}: +{} правильним, −{} неправильним
+{} of {} right: nothing to learn	Правильних {} з {}: вчитися нічого
+{} of {} rows kept, mean {}	Залишено рядків: {} з {}, середнє {}
+{} of {} signs are different	Відрізняється знаків: {} з {}
+{} own taste, {} the crowd	{} власний смак, {} натовп
+{} pages are found but not followed: work on the answers first	Знайдено, але не використано сторінок: {}. Спершу попрацюйте над відповідями
+{} pages are not found: work on the search first	Не знайдено сторінок: {}. Спершу попрацюйте над пошуком
+{} pages brought at once	Принесено одразу сторінок: {}
+{} pieces, {} words to store	Шматків: {}, слів для зберігання: {}
+{} rounds	кіл: {}
+{} rows left, the guess is off by {} cups	Лишилося рядків: {}, помилка здогаду в стаканчиках: {}
+{} shared	спільних: {}
+{} shots	ударів: {}
+{} spreads	розкидів: {}
+{} stands {} times in a text of {} words	{} трапляється разів: {}, усього слів у тексті: {}
+{} steps, {} of the way off at the end	Кроків: {}, наприкінці відхилення {} шляху
+{} steps: all right in {} of 100 jobs, with checks in {}	Кроків: {}. Усе правильно в {} зі 100 завдань, з перевірками в {}
+{} swapped, {} missing, {} added: word error rate {}	Замінено {}, пропущено {}, додано {}: частка помилок у словах {}
+{} times as fast	швидше в {} раза
+{} times as fast. Talking takes {} of each step	Швидше в {} раза. Перемовини забирають {} кожного кроку
+{} times faster	швидше в {} раза
+{} times the old chance, and it counts in full	У {} раза більше за стару ймовірність і зараховується повністю
+{} times the old chance, but it counts as {}	У {} раза більше за стару ймовірність, але зараховується як {}
+{} words were said. {} were swapped, {} are missing, {} were added. What is the word error rate in %?	Сказано слів: {}. Замінено {}, пропущено {}, додано {}. Яка частка помилок у словах, у %?
+{} × {} × {} = {} runs to try	{} × {} × {} = {} запусків, які треба пробувати
+“{}”: with no blank between them, two l became one	«{}»: без порожнього знака між ними дві l стали однією
+do it	зробити

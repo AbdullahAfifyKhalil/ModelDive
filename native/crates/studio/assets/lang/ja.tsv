@@ -18497,3 +18497,1475 @@ your machine and its electricity	自分のマシンと電気代
 “{}”: {} after its own prompt, {} after the other	「{}」：自分のプロンプトの後は {}、もう一方の後は {}
 “{}”: {}%, place {}	「{}」：{}%、{} 位
 … and {} more	… ほか {} 個
+"#" * 3 gives ###.	"#" * 3 は ### になります。
+(Swapped + missing + added) ÷ words said.	(置き換え + 抜け + 余分) ÷ 話された語数。
+(x − smallest) ÷ (largest − smallest) for every x.	すべての x について (x − 最小) ÷ (最大 − 最小) です。
++ joins a text only with a text. Turn the number into text with str(), or put a comma inside print.	+ で文字列につなげるのは文字列だけです。str() で数値を文字列にするか、print の中でコンマを使ってください。
+// divides and drops the rest. % gives only the rest.	// は割って余りを捨てます。% は余りだけを返します。
+1,000 ÷ step gives the columns in a second. Times the bands.	1,000 ÷ 間隔が、1秒あたりの列の数です。それに帯域の数を掛けます。
+10 words were said. One was swapped and one is missing. What is the word error rate?	10 語が話されました。1語が置き換わり、1語が抜けました。単語誤り率はいくつですか？
+2 (keys and values) × layers × width × tokens × bytes.	2（キーと値）× 層 × 幅 × トークン × バイト。
+2 is at position 2, the last one.	2 は位置 2、つまり最後の値です。
+25 is not bigger than 25. For that you write >=, bigger or equal.	25 は 25 より大きくありません。そうしたいなら、「以上」を表す >= を書きます。
+32 passes	32 回
+4 passes	4 回
+5 is at position 0, because counting starts at 0.	0 から数えるので、5 は位置 0 です。
+600 days of a bakery: weekday, warmth, offer, the sales of yesterday and of a week ago, and the kilos sold. Train a network to predict a number	パン屋の600日分：曜日、気温、特売の有無、前日と1週間前の売上、そして売れた量（kg）。数値を予測するネットワークを学習させます
+7 billion weights	70億個の重み
+70% yes from each	それぞれ 70% が「はい」
+8 examples fit. You want a batch of 32. How many passes come before one step?	メモリに入るのは 8 例です。32 例のバッチにしたいとき、1ステップの前に何回通しますか？
+8 passes	8 回
+A big batch on a small machine	小さなマシンで大きなバッチ
+A bracket was opened and never closed. Count the opening and closing brackets.	開いたかっこが閉じられていません。開くかっこと閉じるかっこを数えてください。
+A check after each step	ステップごとの確認
+A check that the program itself makes was not true.	プログラム自身が行う確認が成り立ちませんでした。
+A checksum works like a fingerprint. It reads the whole file and makes one short code out of it.	チェックサムは指紋のようなものです。ファイル全体を読み、そこから短いコードを1つ作ります。
+A cleaning robot gets a point for every bit of dirt it picks up. That sounds fair.	掃除ロボットは、ごみを1つ拾うたびに1点もらえます。公平に聞こえます。
+A cleverer way looks twice for each step: here, and where the step would end. It goes the middle way.	もっと賢い方法は、1ステップにつき2回見ます。今の場所と、そのステップで着く先です。そして、その中間の向きに進みます。
+A column holds {}. You keep the values above {}. What is their mean?	ある列に {} が入っています。{} より大きい値を残します。その平均はいくつですか？
+A computer's chance is a fixed list of numbers. The seed says where it begins. Same seed, same list.	コンピューターの偶然は、決まった数の並びです。シードは、どこから始めるかを示します。シードが同じなら、並びも同じです。
+A detail was left out of the summary, and the page is gone. What can the agent do?	ある細かい点が要約から抜け、そのページももうありません。エージェントには何ができますか？
+A dictionary keeps each value under a name instead of a position. This name is called the key.	辞書は、位置の代わりに名前をつけて値をしまいます。この名前をキーと呼びます。
+A faster model	もっと速いモデル
+A few tries may have been luck	数回の試行は、まぐれだったかもしれないから
+A film came out today and nobody has clicked it. How can it still be suggested?	今日公開の映画で、まだ誰もクリックしていません。それでもおすすめするには、どうしますか？
+A film has {} frames in each second and lasts {} seconds. How many pictures must be painted?	動画は1秒に {} フレームで、長さは {} 秒です。画像を何枚描く必要がありますか？
+A film is many pictures in a second, called frames. Painted one by one, each would be a little different, and the film would flicker.	動画は、1秒の間に並ぶたくさんの画像で、その1枚をフレームと呼びます。1枚ずつ描くと、それぞれが少しずつ違い、動画がちらつきます。
+A filter keeps 4 of 10 rows. You want the mean of the kept rows. What do you divide their sum by?	絞り込みで 10 行のうち 4 行が残りました。残った行の平均を出すには、合計を何で割りますか？
+A full painting takes {} steps. You start from your own picture with a strength of {}%. How many steps are run?	最初から描くと {} ステップです。自分の画像から、強さ {}% で始めます。何ステップ実行しますか？
+A function shows its result with print, but has no return. Can the next line calculate with the result?	ある関数は print で結果を表示しますが、return がありません。次の行は、その結果を使って計算できますか？
+A good agent also writes notes into a file. The desk stays free, and it looks a note up when it needs it.	よいエージェントは、ファイルにメモも書きます。机は空いたままで、必要になったらメモを調べます。
+A graph only says who is joined to whom. Draw it this way or that way, it is the same graph. But a model wants numbers.	グラフが示すのは、誰と誰がつながっているかだけです。どう描いても同じグラフです。でも、モデルには数が必要です。
+A helper that never gives up can cost a lot of money. Yours stops after ten steps.	決してあきらめないアシスタントは、大きな出費になりかねません。あなたのものは 10 ステップで止まります。
+A helper with tools	ツールを使うアシスタント
+A higher guidance	ガイダンスを強くする
+A hundred additions in three lines. Look at Step by step to see the loop turn.	100 回の足し算がたった3行です。「一歩ずつ見る」で、ループが回るようすを見てみましょう。
+A library is ready code that others wrote. NumPy is the library for arrays: many numbers of the same kind.	ライブラリとは、ほかの人が書いた、すぐ使えるコードです。NumPy は配列のためのライブラリで、配列とは同じ種類の数をたくさん並べたものです。
+A limit decides when to call. If it is low, you get many false alarms. If it is high, you miss real faults.	しきい値が、いつ知らせるかを決めます。低いと誤報が増え、高いと本当の故障を見逃します。
+A line with if, for, while, def or else ends with a colon.	if、for、while、def、else の行はコロンで終わります。
+A list keeps many values in a row, under one name. It stands in square brackets, with commas between the values.	リストは、1つの名前でたくさんの値を順に持ちます。角かっこで囲み、値の間をコンマで区切ります。
+A list of three texts	3つの文字列のリスト
+A list of {} words	{} 語のリスト
+A long text is read once, that is quick.	長い文章も読むのは1回だけなので、すぐ終わります。
+A longer mean would be wrong	もっと長い平均だと間違いになるから
+A longer plan	もっと長い計画
+A loop needs a row of values, for example a list or range(5).	ループには値の並びが必要です。たとえばリストや range(5) です。
+A loud robot is still a robot.	声の大きなロボットも、やはりロボットです。
+A map of the goal	ゴールの地図
+A mask marks the part that may change. Everything outside is taken from your own picture.	マスクは、変えてよい部分を示します。その外側はすべて、自分の画像からそのまま使います。
+A million things in a moment	100万の商品を一瞬で
+A model can only write text. Your program must do the work. Write call(name, inputs): find the function in tools and give back what it returns for the list inputs. If there is no such tool, give back the text no such tool.	モデルは文章を書くことしかできません。作業はあなたのプログラムが行います。call(name, inputs) を書いてください。tools から関数を見つけ、リスト inputs を渡したときの戻り値を返します。そのツールがなければ、文字列 no such tool を返します。
+A model can turn a few seconds of speech into a place on a map. The same person lands close by every time.	モデルは、数秒の話し声を地図の上の場所に変えられます。同じ人なら、毎回近くに来ます。
+A model cannot press a button. It writes a small form: the name of the tool, and what goes into its fields.	モデルはボタンを押せません。小さな書式を書くだけです。ツールの名前と、各欄に入れる内容です。
+A molecule is a graph. The atoms are the dots, the bonds are the lines. This one is alcohol.	分子はグラフです。原子が点で、結合が線です。これはアルコールです。
+A move brings {} points. The critic expected {}. How strongly, and in which direction, is the move pushed?	ある動きで {} 点入りました。クリティックの予想は {} 点です。この動きはどちらの向きに、どれだけ押されますか？
+A move has a chance of {}%. It may grow by {}% of itself in one round. Up to which chance, in %, does pushing still count?	ある動きの確率は {}% です。1回につき、自分自身の {}% まで増やせます。押す効果があるのは何 % までですか？
+A name for a value	値に名前をつける
+A name holds one value. The old one is gone.	1つの名前が持つ値は1つです。前の値はもうありません。
+A new person arrives. Their row in the table is empty, so there is nothing to learn from yet.	新しい人が来ました。表のその人の行は空なので、まだ学べるものがありません。
+A new slice starts every {} thousandths of a second, and each has {} bands. How many numbers is that in a second?	新しいスライスは 1000 分の {} 秒ごとに始まり、それぞれに {} 個の帯域があります。1秒あたりの数は何個ですか？
+A number and a text do not fit together. Python stops.	数値と文字列は組み合わせられません。Python が止まります。
+A page can hide an order, and a model can fall for it. Plan for the day when that happens.	ページには命令が隠されていることがあり、モデルがそれにだまされることもあります。それが起きる日に備えましょう。
+A person has made {} clicks. The crowd weighs as much as {} clicks. What is the share of the person's own taste, from 0 to 1?	ある人が {} 回クリックしました。みんなの好みには、クリック {} 回分の重みがあります。本人の好みの割合は、0 から 1 でいくつですか？
+A person has the numbers {} and {}. A film has {} and {}. How many stars does the model expect?	ある人の数は {} と {} です。ある映画の数は {} と {} です。モデルが予想する星はいくつですか？
+A picture is {} × {} pixels. Its code is 8 times smaller on each side and has 4 layers. How many numbers are in the code?	画像は {} × {} ピクセルです。コードは各辺が8分の1で、4層あります。コードには数がいくつありますか？
+A picture of 512 × 512 pixels holds 786,432 numbers. To clean all of them at every step is slow.	512 × 512 ピクセルの画像には 786,432 個の数があります。ステップごとに全部をきれいにするのは時間がかかります。
+A place for every dot	すべての点に場所を
+A place in a list or a text is a whole number.	リストや文字列の位置は整数で指定します。
+A player can shoot to the left, the middle or the right. At first all three are equally likely.	選手は左、真ん中、右のどこかにシュートできます。最初は3つとも同じ確率です。
+A sampler takes {} steps. Looks in each step: {}. One look takes {} seconds. How many seconds is that?	サンプラーは {} ステップ進みます。1ステップに見る回数は {} 回、1回見るのに {} 秒かかります。全部で何秒ですか？
+A search for exact words finds X-204 at once. But it misses a page that says it in other words.	言葉の一致による検索なら、X-204 がすぐに見つかります。でも、別の言い方で書かれたページは見逃します。
+A second model reads the question together with each page. That is slow, but it judges much better.	2つ目のモデルは、質問と各ページを一緒に読みます。時間はかかりますが、判断はずっと正確です。
+A sensor measures a machine every hour. Nobody can tell you in advance what a fault will look like.	センサーが機械を1時間ごとに測ります。故障がどんな形で現れるかは、誰も前もって教えられません。
+A sensor shows {}. Expected was {}, and the usual spread is {}. How many spreads is it away?	センサーの値は {} です。予想は {}、ふだんのばらつきは {} です。ばらつきの何倍離れていますか？
+A sheet of paper is 1 thick. Each fold doubles that. Count in folds how many it takes to reach 1000 or more.	紙の厚さは 1 です。折るたびに2倍になります。1000 以上になるまで何回折るかを folds で数えてください。
+A shop has a million things. If a big network looks at each of them for you, you wait for many minutes.	ある店には商品が100万点あります。大きなネットワークが1点ずつあなたのために調べると、何分も待つことになります。
+A shop sold {} cups in one week. What is the trend in the middle of this week?	ある店は1週間に {} カップ売りました。この週の真ん中のトレンドはいくつですか？
+A simple clue is friends in common. Two people who share three friends may well meet one day.	簡単な手がかりは、共通の友だちです。共通の友だちが3人いる2人は、いつか知り合うかもしれません。
+A sketch with the house on the left	左に家がある下絵
+A small program	小さなプログラム
+A small program compares each result with the right one. Nobody has to read the tries.	小さなプログラムが、それぞれの結果を正解と比べます。人が試行を読む必要はありません。
+A small search engine	小さな検索エンジン
+A staircase	階段
+A summary makes room. But it is shorter, so details get lost.	要約すれば場所が空きます。でも短くなるので、細かいことが失われます。
+A table can be a list in which every row is a dictionary. The keys are the names of the columns.	表は、各行が辞書になったリストで表せます。キーは列の名前です。
+A text began with a quote and has no closing quote.	引用符で始まった文字列に、閉じる引用符がありません。
+A text has {} words. Pieces are {} words long and share {} words with the next one. How many pieces are there?	文章は {} 語です。断片の長さは {} 語で、次の断片と {} 語重なります。断片はいくつありますか？
+A variable is a name for a value. The line x = 3 puts the 3 into a box called x.	変数とは、値につけた名前です。x = 3 という行は、x という箱に 3 を入れます。
+A voice makes {} waves a second. How many waves are in a sound of {} seconds?	ある声は1秒に {} 個の波を作ります。{} 秒の音には波がいくつありますか？
+A voice says every word right, but it sounds like a robot. What is missing?	どの単語も正しく読んでいるのに、ロボットのように聞こえます。何が足りませんか？
+Above, below or zero	ゼロより上か、下か、ゼロか
+Add 1 ÷ (60 + place) for both lists. High in both beats first in only one.	両方のリストについて 1 ÷ (60 + 順位) を足します。両方で上位のほうが、片方だけで1位になるより強くなります。
+Add a third change	3つ目の変更を加える
+Add machines. Then make the talking cheaper.	マシンを増やしてみましょう。次に、通信にかかる時間を減らしてください。
+Add the numbers from 1 to 100	1 から 100 までの数を足す
+Add the seven days and divide by 7.	7日分を足して 7 で割ります。
+Add them up and divide by how many there are.	すべて足して、その個数で割ります。
+Add up the hits and divide by the best possible order. One number is left, and 1 is perfect. It is called NDCG.	当たりの値を足し、いちばんよい並び順の値で割ります。残るのは1つの数で、1 なら完璧です。これを NDCG と呼びます。
+Add {}	{} を足す
+After 1,000 steps of {}: {} instead of {}	1,000 ステップ後（1ステップ {}）：{}（本来は {}）
+After many shots a good habit has grown. The player never wrote down what each corner is worth.	何度もシュートするうちに、よい習慣が育ちます。選手は、各コーナーにどれだけ価値があるかを一度も書き留めていません。
+After one round	1周したあと
+After one round x is 2, and 2 is still bigger than 0.	1周したあとの x は 2 で、2 はまだ 0 より大きいです。
+After {} minutes: {} points, {} of {} spots clean	{} 分後：{} 点、{} / {} か所がきれい
+After {} of {} rounds, total is {}	{} / {} 周のあと、total は {}
+After {} shots and {} goals: the right corner has {}	シュート {} 本、ゴール {} 本のあと：右コーナーの確率は {}
+After {} slices: “{}”	{} スライス読んだところ：「{}」
+Agents and your documents	エージェントと自分の文書
+All eight tries are right. What does the model learn from them?	8回の試行がすべて正解でした。モデルはそこから何を学びますか？
+All numbers at once	すべての数を一度に
+All steps × the strength.	全ステップ数 × 強さ。
+All the words are already there.	単語はもうすべてそろっています。
+Almost nothing	ほとんど何も学ばない
+Always compare with a very simple guess: the same as last week. A model must beat that to be worth its work.	必ず、とても単純な予測と比べてください。「先週と同じ」です。これに勝てなければ、モデルを使う意味がありません。
+Amount of luck	運の大きさ
+An agent makes few mistakes, but long jobs still fail. What helps most?	エージェントはほとんど間違えませんが、長い仕事ではまだ失敗します。いちばん役立つのは何ですか？
+An agent sees only what lies on its desk: the text it gets with each step. When the desk is full, old pages fall off.	エージェントに見えるのは机の上にあるもの、つまり各ステップで渡される文章だけです。机がいっぱいになると、古いページが落ちていきます。
+An agent sorts your photos into albums. Which right should it not get?	エージェントが写真をアルバムに整理します。与えるべきでない権限はどれですか？
+An agent without a limit can run forever. Write agent(goal): begin with x = 0 and put step(x) into x again and again until x is at least goal, but at most 10 times. Give back x and how many steps it took.	上限のないエージェントは、いつまでも動き続けかねません。agent(goal) を書いてください。x = 0 から始め、x が goal 以上になるまで、step(x) を x に入れることをくり返します。ただし、多くても 10 回までです。x と、かかったステップ数を返します。
+An array knows its shape, here 2 rows and 3 columns. The work runs in fast machine code, much quicker than a Python loop.	配列は自分の形を知っています。ここでは 2 行 3 列です。計算は高速な機械語で動き、Python のループよりずっと速く終わります。
+An error	エラー
+Ana and Ben	Ana と Ben
+Ana and Ben share 3 of 4 friends. Ana and Cem share 3 of 30. Which two are more likely to meet?	Ana と Ben は友だち 4 人のうち 3 人が共通です。Ana と Cem は 30 人のうち 3 人が共通です。知り合いそうなのはどちらの組ですか？
+Ana and Cem	Ana と Cem
+Another code, so other data: row {}	コードが違うので、データも違います：{} 行目
+Answer from your own pages	自分のページから答える
+Ask before every round. Stop as soon as the answer is False.	毎回、始める前に尋ねます。答えが False になったら、すぐに止まります。
+Ask first whether name is in tools. tools[name](*inputs) hands over the list one by one.	先に、name が tools にあるかを尋ねます。tools[name](*inputs) は、リストの値を1つずつ渡します。
+Ask from the top. The first question with the answer True wins; else takes the rest.	上から順に尋ねます。答えが True になる最初の質問が選ばれ、else は残りを受け持ちます。
+Ask it about a day	ある1日について尋ねる
+Ask me before it acts	実行する前に尋ねる
+At every step	毎ステップ
+At first each atom only knows itself. In each round it hears from its neighbours, so news travels one bond further.	最初、どの原子も自分のことしか知りません。1回ごとに隣の原子から話を聞くので、知らせは結合1つ分ずつ遠くへ伝わります。
+At last all of this becomes a wave, and the loudspeaker can play it.	最後にすべてが波になり、スピーカーで鳴らせます。
+At random from the whole year	1年全体から無作為に
+At the end all atoms are added up to one short list. From this list the model guesses: does it dissolve in water?	最後に、すべての原子を足し合わせて、1つの短いリストにします。このリストからモデルが推測します。水に溶けるでしょうか？
+At the start	はじめ
+At the start there is only noise.	最初にあるのはノイズだけです。
+Atoms are dots too	原子も点
+Attention by hand	手で書くアテンション
+Average for each city	都市ごとの平均
+Beat yesterday	昨日に勝つ
+Before the first step	最初のステップの前
+Bend	曲がり
+Bend the road, then change the number of steps.	道を曲げてから、ステップ数を変えてみましょう。
+Better answers	よりよい回答
+Better search, better pieces	よりよい検索、よりよい断片
+Better than expected	予想よりよいか
+Better than expected: do it more. Worse: do it less. The learning gets much calmer.	予想よりよければ増やし、悪ければ減らします。学習がずっと落ち着きます。
+Between texts, + joins. Between numbers, + adds. A text and a number do not fit together.	文字列どうしなら + はつなげます。数値どうしなら + は足し算です。文字列と数値は組み合わせられません。
+Between two texts, + joins them. So "3" + "4" becomes the text "34".	文字列どうしなら、+ はつなげます。だから "3" + "4" は文字列 "34" になります。
+Big changes need more memory	大きな変化にはメモリが多く必要だから
+Big pieces cannot be stored	大きな断片は保存できないから
+Billions of numbers × bits ÷ 8 = gigabytes.	10億個単位の数 × ビット数 ÷ 8 = GB。
+Billions of parameters	パラメータ数（10億）
+Billions of parameters × bits ÷ 8 = gigabytes.	10億個単位のパラメータ数 × ビット数 ÷ 8 = GB。
+Billions of parameters × bytes for each = gigabytes.	10億個単位のパラメータ数 × 1つあたりのバイト数 = GB。
+Both 5 and 7	5 と 7 の両方
+Both lists have one hit in the first five. Which list is better?	どちらのリストにも、上位5つに当たりが1つあります。どちらがよいですか？
+Both say yes	両方が「はい」と答える
+Both the same, it is 3 each time	どちらも同じ、3 人ずつだから
+Both yes by chance, plus both no by chance.	偶然どちらも「はい」になる確率と、偶然どちらも「いいえ」になる確率を足します。
+Bread sales (table with numbers to predict)	パンの売上（数値を予測する表）
+Bright cells show which earlier words the model uses for each word. If the page says there is no attention, your model works in another way: open the small demo model to see it.	明るいマスは、モデルがそれぞれの言葉について、前のどの言葉を使っているかを示します。アテンションがないと表示されたら、そのモデルは別の方法で動いています。小さなデモモデルを開くと見られます。
+Bring mine back	自分のものに戻す
+Bring more pages, and make the answers more faithful. Where is the weak spot?	ページを多く持ってきて、回答をもっと忠実にしてみましょう。弱点はどこですか？
+Bring numbers to the same size	数を同じ範囲にそろえる
+Build a helper that uses tools	ツールを使うアシスタントを作る
+Build a small search in three programs, then let a model answer from the page it finds.	3つのプログラムで小さな検索を作り、見つけたページからモデルに答えさせます。
+Build the dict count: each word is a key, and its value is how often the word comes.	辞書 count を作ってください。各単語がキーで、その値は単語の出てくる回数です。
+Build the list long with only those words that have more than four letters.	5文字以上の単語だけのリスト long を作ってください。
+But a cut can fall in the middle of the answer. Then no piece holds all of it.	でも、答えの真ん中で切れてしまうことがあります。すると、答えの全体を含む断片がなくなります。
+But a tiny step can get lost when it is added to a big weight. So the weights are also kept in 32 bits, and the steps are added there.	でも、大きな重みにごく小さなステップを足すと、消えてしまうことがあります。そこで、重みを 32 ビットでも持っておき、ステップはそちらに足します。
+But someone who knows everybody shares friends with all. So divide by the number of all friends that the two have.	でも、みんなと知り合いの人は、誰とでも共通の友だちがいます。だから、2人の友だち全員の数で割ります。
+By chance {}, in truth {}: kappa {}	偶然では {}、実際は {}：カッパ {}
+By its description	説明文をもとにする
+By its stars	星の数をもとにする
+By layers	層で分ける
+Call a tool by its name	名前でツールを呼び出す
+Care of the machine	機械の手入れ
+Celebrate, it is better	お祝いする、よくなったから
+Cem knows so many people that 3 says little.	Cem は知り合いがとても多いので、3 人ではほとんど何もわかりません。
+Change a single digit, and the code is a different one. Write it in your log, and you will always know which data it was.	数字を1つ変えるだけで、コードは別のものになります。ログに書いておけば、どのデータだったかがいつでもわかります。
+Change how fast and how high the voice speaks.	声の速さと高さを変えてみましょう。
+Change how long a slice is, and how far it is to the next one.	スライスの長さと、次のスライスまでの間隔を変えてみましょう。
+Change how often both say yes, and how often they agree.	2人が「はい」と答える割合と、一致する割合を変えてみましょう。
+Change only a part	一部だけを変える
+Change the length and the frames in each second.	長さと、1秒あたりのフレーム数を変えてみましょう。
+Change the length of the walks and how many there are.	散歩の長さと回数を変えてみましょう。
+Change the number of things, and how many are picked for a closer look.	商品の数と、詳しく見るために選び出す数を変えてみましょう。
+Change the size of the model and the bits. How many cards does it take?	モデルの大きさとビット数を変えてみましょう。カードは何枚必要ですか？
+Change the size of the picture and the number of steps.	画像の大きさとステップ数を変えてみましょう。
+Change the size of the pieces and how much they overlap. Does one piece hold the whole answer?	断片の大きさと重なりの量を変えてみましょう。答えの全体を含む断片はありますか？
+Change the strength. Then switch the mask on.	強さを変えてみましょう。次にマスクをオンにしてください。
+Change the tries and the share that is right. When is there nothing to learn?	試行の数と正解の割合を変えてみましょう。学ぶことがなくなるのはいつですか？
+Check the exercise	練習の答えを確認する
+Choose a question and a number. Then let the model make a mistake in the form.	質問と数を選んでください。それから、モデルに書式を間違えさせてみましょう。
+Choose a question and see which pages point the same way.	質問を選んで、どのページが同じ方向を向いているか見てみましょう。
+Choose a question. Then decide how much each of the two lists counts.	質問を選んでください。それから、2つのリストをそれぞれどれだけ重く見るかを決めます。
+Choose a row and change its price. Then put it back.	行を選んで価格を変えてみましょう。それから元に戻してください。
+Choose a text and go through the steps.	文章を選び、ステップを進めてみましょう。
+Choose a way	道を選ぶ
+Choose an error. Find its line and see how it is repaired.	エラーを選んでください。その行を見つけて、どう直すか見てみましょう。
+Choose how far to count, then go through the loop step by step.	どこまで数えるかを選び、ループを1歩ずつ進めてみましょう。
+Choose how many days to look back. Which two help most?	何日さかのぼるかを選んでください。いちばん役立つ2つはどれですか？
+Choose how many pages are brought, and how many are kept.	持ってくるページ数と、残すページ数を選んでください。
+Choose the first value, and how many times 1 is added.	最初の値と、1 を何回足すかを選んでください。
+Choose the kind of number and the size of one step.	数の種類と、1ステップの大きさを選んでください。
+Choose the number. See what each line shows.	数を選んでください。各行が何を表示するか見てみましょう。
+Choose the reward and give the robot more time.	報酬を選んで、ロボットにもっと時間を与えてみましょう。
+Choose what goes in, and how many times the function is used.	何を入れるかと、関数を何回使うかを選んでください。
+Choose what the model guessed, and read it slice by slice.	モデルの推測を選び、スライスを1つずつ読んでみましょう。
+Choose what the model wrote and count the mistakes.	モデルが書いたものを選び、間違いを数えてみましょう。
+Clean a text	文章を整える
+Clearer orders, a better model	より明確な指示、よりよいモデル
+Click an atom and change the rounds.	原子をクリックして、回数を変えてみましょう。
+Click the words to add them to the text. Then choose which one to look up.	単語をクリックして文章に加えてください。それから、調べる単語を選びます。
+Click two people. Which pair fits best?	2人をクリックしてください。いちばん合う組はどれですか？
+Clicks	クリック数
+Clicks ÷ (clicks + the weight of the crowd).	クリック数 ÷ (クリック数 + みんなの重み)。
+Code lab	コードラボ
+Colours cost nothing extra.	色が増えても手間は増えません。
+Command or Ctrl with Enter runs it too	Command または Ctrl と Enter でも実行できます
+Compare with < for smaller, > for bigger and == for equal. The answer is always True or False.	比べるときは、小さいなら <、大きいなら >、等しいなら == を使います。答えは必ず True か False です。
+Count all three and divide by the number of words that were said. This is the word error rate.	3種類をすべて数え、話された単語の数で割ります。これが単語誤り率です。
+Count each pair of neighbours. The most frequent one is joined first.	隣り合う組をすべて数えます。いちばん多い組を最初につなげます。
+Count how many words of the question a page shares. That is already a search, only not a good one.	質問の単語がページにいくつあるかを数えます。これだけでもう検索ですが、まだよい検索ではありません。
+Count the names among the nearest ones. The most frequent wins.	いちばん近いものの中で名前を数えます。いちばん多い名前が勝ちです。
+Count the pages whose word list holds the word. Ask first whether the count is 0.	単語のリストにその単語があるページを数えます。先に、その数が 0 かどうかを尋ねます。
+Count the pairs with zip(pieces, pieces[1:]). Then walk with a while loop: on a hit go two places on, otherwise one.	zip(pieces, pieces[1:]) で組を数えます。それから while ループで進みます。当たりなら位置を2つ、それ以外は1つ進めます。
+Count the words	単語を数える
+Count the words of a text	文章の単語を数える
+Count three things: said 1 and true 1, all it said 1, all that are truly 1.	3つを数えます。1 と答えて本当に 1 だったもの、1 と答えたものすべて、本当に 1 のものすべてです。
+Cut the batch into more parts until it fits.	収まるまで、バッチをさらに小さく分けてください。
+Cut the book into pieces	本を小さく切り分ける
+Cutting does not change how loud it is.	切り分けても、音の大きさは変わりません。
+Day of the cut	区切りの日
+Day {}: the model is off by {}, last week by {}	{} 日目：モデルの誤差は {}、先週の誤差は {}
+Days − the longest look back.	日数 − いちばん遠いさかのぼり。
+Decide and repeat	判断とくり返し
+Delete files	ファイルを削除する
+Did it find it, did it use it?	見つけたか、使ったか
+Distance to {}: {}. But {} voices are inside the limit: it is too wide	{} までの距離：{}。でも、しきい値の中に声が {} つあります。広すぎます
+Distance to {}: {}. Inside the limit: the same person	{} までの距離：{}。しきい値の中：同じ人です
+Distance to {}: {}. Outside the limit: nobody we know	{} までの距離：{}。しきい値の外：知っている人ではありません
+Divide the side by 8, take it times itself, then × 4 layers.	辺を 8 で割り、それ自身を掛け、最後に × 4 層です。
+Do it for each	1つずつ全部に行う
+Drag the new voice and set the limit. Who is let in?	新しい声をドラッグし、しきい値を決めてください。中に入れるのは誰ですか？
+Draw the lines first	先に線を描く
+Drop both ideas	両方のアイデアをやめる
+Each new piece starts size − overlap words later. Take the overlap off the text, then divide.	新しい断片は、前の断片から「長さ − 重なり」語だけ後ろで始まります。文章の語数から重なりを引いて、割ります。
+Each row is one day: the weekday, how warm it was, whether there was an offer, the sales of yesterday and of a week ago. The last column is what to predict.	1行が1日です。曜日、気温、特売の有無、前日と1週間前の売上が並びます。最後の列が予測するものです。
+Each setting is trained once for every fold.	どの設定も、分割ごとに1回ずつ学習させます。
+Each step is right {}% of the time. How often are {} steps in a row all right, in %?	各ステップは {}% の確率で正しく行われます。{} ステップ続けてすべて正しい確率は何 % ですか？
+Each value has a position, and counting starts at 0. So temps[0] is the first value. temps[-1] is the last.	どの値にも位置があり、0 から数えます。だから temps[0] が最初の値、temps[-1] が最後の値です。
+Eight animals are few. A heavy cat can still fool it.	8 匹では少なすぎます。重い猫がいれば、まだだまされるかもしれません。
+Eight times as much	8倍多くのこと
+Even the owner is turned away	本人まで断られる
+Every click says a little more. Step by step, the person's own taste counts more and the crowd counts less.	クリックのたびに、少しずつわかってきます。だんだん本人の好みの重みが増し、みんなの好みの重みは減ります。
+Every different word gets its own column.	違う単語には、それぞれ専用の列があります。
+Every page is found and followed	すべてのページが見つかり、回答も従っています
+Every piece of text gets a place on a map of meaning. Texts about the same thing point the same way.	どの文章も、意味の地図の上に場所を持ちます。同じことを書いた文章は、同じ方向を向きます。
+Every table into strips	すべての表を帯状に切る
+Every token reads the whole model once: memory speed ÷ model size.	トークンごとにモデル全体を1回読みます：メモリの速度 ÷ モデルの大きさ。
+Every value of one knob meets every value of the others: multiply.	1つのつまみのどの値も、ほかのつまみのすべての値と組み合わせます。だから掛け算です。
+Everyone gets errors, all the time. Read the red box: it names the line and says what to do.	エラーは誰にでも、いつでも起こります。赤い枠を読んでください。どの行かと、どうすればよいかが書いてあります。
+Experts at work ÷ all experts.	働いているエキスパート ÷ すべてのエキスパート。
+Faithful answers	忠実な回答
+Few people look that far.	そこまで見る人はほとんどいません。
+Fewer, better steps	少なくて、よいステップ
+Find the largest number in temps and its position. Store them in best and place. Write the loop yourself, without max.	temps の中でいちばん大きい数とその位置を見つけ、best と place に入れてください。max を使わず、自分でループを書きます。
+Find the right page	正しいページを見つける
+Find this person's two numbers, so that the known stars fit.	わかっている星に合うように、この人の2つの数を見つけてください。
+First a list with math.exp(x) for every x, then its sum.	まず、すべての x の math.exp(x) のリストを作り、次にその合計を出します。
+First count for each word what follows it, in a dict inside a dict. Then take the largest count.	まず、各単語のあとに何が来るかを、辞書の中の辞書で数えます。それから、いちばん多いものを選びます。
+First hit on place	1つ目の当たりの順位
+First lines	はじめの数行
+First look back	1つ目のさかのぼり
+First number	1つ目の数
+First the text becomes sounds. The same letter can sound different in another word, so the model must know the word.	まず、文章を音に変えます。同じ文字でも単語によって音が変わるので、モデルはその単語を知っていなければなりません。
+First value	最初の値
+First x = 5, then x = x + 2. What is in x now?	まず x = 5、次に x = x + 2 です。今の x の中身は何ですか？
+Five people gave stars to five films. Many cells are empty, because nobody has seen everything.	5人が5本の映画に星をつけました。全部を見た人はいないので、空欄がたくさんあります。
+Five small programs in Python, from one line to a word counter. Nothing to install.	Python の小さなプログラムを5つ。1行から始めて、単語を数えるプログラムまで進みます。インストールは不要です。
+Fizz and buzz	fizz と buzz
+For a long job an agent makes a plan. It does one step, looks at the result, corrects it, and goes on.	長い仕事では、エージェントは計画を立てます。1ステップ進め、結果を見て、直してから先へ進みます。
+For each slice the computer works out how strong the low and the high tones are. One slice becomes one column of the sound picture.	スライスごとに、低い音と高い音がそれぞれどれだけ強いかをコンピューターが計算します。1つのスライスが、音の図の1列になります。
+For that you must look at every value, in a list or in a dictionary.	それには、リストでも辞書でも、すべての値を見る必要があります。
+For the mean of a column, add up its values and divide by the number of rows.	列の平均を出すには、値を合計して、行の数で割ります。
+Four errors come again and again. Each name tells you what to look for.	何度も出てくるエラーが4つあります。どの名前も、何を探せばよいかを教えてくれます。
+Four machines hold the same model. The batch is shared out, and each machine works on its own part.	4台のマシンが同じモデルを持ちます。バッチを分け合い、それぞれが自分の分を処理します。
+Fourteen days would work too.	14日間でもうまくいきます。
+Frames in a second	1秒あたりのフレーム数
+Friday	金曜日
+Friends in common ÷ all friends of the two, each counted once.	共通の友だち ÷ 2人の友だち全員。同じ人は1回だけ数えます。
+Friends in common: {}. Friends in all: {}. They fit: {}	共通の友だち：{}。友だちの合計：{}。相性：{}
+From an expert who has seen it	見たことのある専門家から
+From letters to a voice	文字から声へ
+From scores to chances	点数から確率へ
+From sound to letters	音から文字へ
+From the length of the film	映画の長さから
+From the stars people gave	人々がつけた星から
+Functions that belong to a text follow after a dot. strip() removes the space at both ends, lower() makes all letters small.	文字列に属する関数は、点のあとに書きます。strip() は両端の空白を取り除き、lower() はすべての文字を小文字にします。
+Get the loss below 0.2	損失を 0.2 より下げる
+Give a language model a sum and let it try several times. Each try thinks in its own way.	言語モデルに計算問題を出し、何度か解かせます。試行ごとに考え方が違います。
+Give both ways the same number of looks. Which one ends closer?	両方の方法で見る回数を同じにしてください。ゴールの近くで終わるのはどちらですか？
+Give each person two numbers, and each film two numbers. Multiply them in pairs and add up. That should give the stars.	1人ひとりに数を2つ、映画にも1本ごとに数を2つ与えます。組ごとに掛けて足すと、星の数になるはずです。
+Give rare words more weight	珍しい単語を重くする
+Give the agent only the keys that its job needs. A door without a key stays shut, whatever the page says.	エージェントには、仕事に必要な鍵だけを渡します。鍵のない扉は、ページに何が書いてあっても閉じたままです。
+Give work a name	作業に名前をつける
+Go to a step of the run	実行中のあるステップへ移動する
+Good cases ÷ all cases.	当てはまる場合 ÷ すべての場合。
+Good on what it learned from, bad on new rows: it learned them by heart.	学んだデータではよく、新しい行では悪い。つまり、丸暗記したのです。
+Graphics cards cannot add 16 bits	グラフィックカードは 16 ビットの足し算ができないから
+Guess from the nearest example	いちばん近い例から推測する
+Guess the length of the rhythm. When is the rest smallest?	リズムの長さを当ててみましょう。残りがいちばん小さくなるのはいつですか？
+Guesses	推測
+Half the bits while training	学習中はビット数を半分に
+Height of the voice	声の高さ
+Here are eight weeks of a small ice cream shop: how many cups it sold each day. It looks like a tangle.	これは小さなアイスクリーム店の8週間の記録で、毎日何カップ売れたかを示します。ごちゃごちゃに見えます。
+Hide a film that the person really chose, and let the model make its list. Is the film among the first five?	本人が実際に選んだ映画を1本隠し、モデルにリストを作らせます。その映画は上位5本に入っていますか？
+Hiding is not the aim.	隠すことが目的ではありません。
+Hits on places {} and {}: NDCG {}	当たりは {} 位と {} 位：NDCG {}
+Hours and minutes	時間と分
+How a model calls a tool	モデルがツールを呼び出すしくみ
+How alike are two meanings?	2つの意味はどれくらい似ている？
+How big the number is	数がどれくらい大きいか
+How do you choose test days for a forecast?	予測のテストに使う日は、どう選びますか？
+How likely each move should be	それぞれの動きをどれくらいの確率で選ぶか
+How long can I send it back?	返品できる期間は？
+How many doublings?	何回2倍にする？
+How many times + 1	1 を足す回数
+How many words are wrong?	何語まちがえた？
+How much is {} × 24?	{} × 24 はいくつ？
+How much noise is called the strength. A little keeps your shapes. A lot, and your picture is forgotten.	ノイズの量を強さと呼びます。少しなら形が残ります。多いと、元の画像は忘れられます。
+How often it is used	使う回数
+How the model uses the page	モデルのページの使い方
+How warm is {} °C in Fahrenheit?	{} °C は華氏で何度？
+I cannot log in	ログインできない
+I read the error, correct the form and try again.	エラーを読み、書式を直して、もう一度試します。
+I want my money again	お金を返してほしい
+If nothing changes, the loop never ends. Then you stop the program yourself. On most computers the keys are Ctrl and C.	何も変わらないと、ループは終わりません。そのときは自分でプログラムを止めます。たいていのコンピューターでは Ctrl と C のキーです。
+If the answer changes when a part is off, the part was used.	ある部品を切ると答えが変わるなら、その部品は使われていました。
+If the word is in count, add 1. Otherwise begin with 1.	単語が count にあれば 1 を足します。なければ 1 から始めます。
+In code, = does not mean equal. It means: work out the right side, then store it under the name on the left.	コードでは、= は「等しい」という意味ではありません。右側を計算してから、左側の名前にしまうという意味です。
+In the result	結果の中
+In the settings of the run	実行の設定の中
+In training, a number usually takes 32 bits. With 16 bits it needs half the memory, and most sums run faster.	学習では、1つの数にふつう 32 ビットを使います。16 ビットならメモリは半分で済み、ほとんどの計算が速くなります。
+Inputs × outputs, plus one bias for each output.	入力 × 出力。それに、出力1つにつきバイアスを1つ足します。
+Inside the function this name gets a value only later. Give it a value first, or pass it in as an argument.	関数の中で、この名前に値が入るのはもっと後です。先に値を入れるか、引数として渡してください。
+Is it a prime number?	素数かどうか
+Is the list good?	このリストはよいか？
+Is this review friendly? People must write the answers that a model learns from. So let two people judge the same 20 texts.	このレビューは好意的でしょうか？ モデルが学ぶ答えは、人が書かなければなりません。そこで、同じ 20 の文章を2人に判定してもらいます。
+It adds 1 to every number	すべての数に 1 を足す
+It adds 1 to the first number	最初の数に 1 を足す
+It already finds nearly every page.	もうほとんどのページが見つかっています。
+It becomes more likely, 5 is above zero	5 はゼロより大きいので、選ばれやすくなる
+It can only judge pages that it gets to read.	判断できるのは、読む機会のあったページだけです。
+It compares what a model said with the truth. You will meet this number on every page about tests.	モデルの答えを正解と比べます。この数は、テストに関するどのページにも出てきます。
+It counts every word the same. But one lost word can turn the meaning around.	どの単語も同じ重さで数えます。でも、1語抜けただけで意味が逆になることもあります。
+It does not fit in one.	1枚には収まりません。
+It fits. Passes before one step: {}	収まります。1ステップの前に通す回数：{}
+It follows what is rewarded.	モデルは、報酬の出るほうへ動きます。
+It has none yet.	まだ星がありません。
+It is a goal. So this shot becomes a bit more likely next time. After a miss, nothing changes here.	ゴールが決まりました。すると次は、このシュートが少し選ばれやすくなります。外れたときは、ここでは何も変わりません。
+It is a good sign, but try new ones	よい兆しだが、新しい例も試す
+It is a smaller picture	画像が小さいから
+It is chance that you can repeat, if you know the seed.	シードがわかれば、再現できる偶然です。
+It is right for every animal	どの動物でも正しい
+It is right for everyone who is not ill: 100 − the share who are.	病気でない人については、全員正しくなります。100 − 病気の人の割合（%）です。
+It is the rhythm that matters, not the amount.	大事なのは量ではなく、リズムです。
+It is. Python itself wrote this message.	されています。このメッセージは Python 自身が書きました。
+It may help a little, but it is not exact.	少しは役立つかもしれませんが、正確ではありません。
+It needs {} GB and does not fit	{} GB 必要なので、収まりません
+It never goes past the number in the brackets.	かっこの中の数を越えることはありません。
+It never sees a map.	地図を見ることはありません。
+It only knows moves and rewards.	知っているのは、動きと報酬だけです。
+It only writes text. A form is text too.	モデルは文章を書くだけです。書式も文章です。
+It printed far too much, so it was stopped. Check when the loop ends.	表示が多すぎたため、止めました。ループがいつ終わるか確かめてください。
+It puts a 1 at the end	最後に 1 を加える
+It ran and printed nothing. print(…) shows a value.	実行できましたが、何も表示されませんでした。print(…) で値を表示できます。
+It ran for ten seconds without an end. Most often a while loop never becomes False: check that something in the loop changes what it asks about.	10秒動かしても終わりませんでした。多くの場合、while ループの条件がいつまでも False になりません。ループの中で、条件に関わる値が変わっているか確かめてください。
+It still shows the way.	今も道を示すのはネットワークです。
+It takes {} cards, so it must be cut	カードが {} 枚必要なので、切り分けなければなりません
+It would have shown big mistakes. It is only small.	大きな間違いがあれば見つかったはずです。ただ規模が小さいだけです。
+It would only fail sooner.	失敗するのが早くなるだけです。
+Join each speck of noise to a picture with a straight line. The network learns which way the lines lead.	ノイズの粒を1つずつ、まっすぐな線で画像と結びます。ネットワークは、線がどちらへ向かうかを学びます。
+Join equal neighbours first, then take out the blanks.	まず隣り合う同じ文字をまとめ、次に空白記号を取り除きます。
+Kappa takes this chance away: 0 is no better than chance, 1 is perfect. Is it low? Then write clearer rules and try again.	カッパはこの偶然を取り除きます。0 は偶然と同じ、1 は完全な一致です。低いですか？ それなら、もっと明確なルールを書いて、もう一度試しましょう。
+Keep a sum and a count for every city. Divide at the end.	都市ごとに合計と個数を持っておきます。最後に割ります。
+Keep one of them in a third name before you write over it.	上書きする前に、片方を3つ目の名前に取っておきましょう。
+Keep the long words	長い単語を残す
+Keep the result in a name. Build the new inputs: result if x == "last", otherwise x.	結果を1つの名前に入れておきます。新しい入力を作りましょう。x == "last" なら結果、そうでなければ x です。
+Keep the values above the limit. Add them and divide by how many were kept.	しきい値より大きい値を残します。それを足して、残った個数で割ります。
+Keys the agent does not get	エージェントに渡さない鍵
+Kind of number	数の種類
+Learn the habit itself	習慣そのものを学ぶ
+Learning by trying, in depth	試しながら学ぶ、もっと深く
+Length of a slice	スライスの長さ
+Length was not rewarded.	長さに報酬は出ていません。
+Let a loop do the work	ループに仕事をさせる
+Let it answer from the page	ページから答えさせる
+Let one result feed the next	結果を次へ渡す
+Let the clicks come in. When does the order change?	クリックを増やしていきましょう。順番が変わるのはいつですか？
+Let the player shoot and watch the chances.	選手にシュートさせて、確率の変化を見てみましょう。
+Let the sketch count more or less, and change the words.	下絵の影響を強めたり弱めたりして、言葉も変えてみましょう。
+Likes and links	好みとつながり
+Limit {}: {} of {} faults found, {} false alarms	しきい値 {}：故障 {} / {} 件を発見、誤報 {} 件
+Line {}	{} 行目
+Line {} runs next, inside {}.	次に {} 行目を実行します（{} の中）。
+Line {} runs next.	次に {} 行目を実行します。
+Lists, texts and tables	リスト、文字列、表
+Long and good are two different things.	長いことと、よいことは別です。
+Long answers, good or not	よくても悪くても、長い回答
+Look again, more closely	もう一度、もっとよく見る
+Look at how many friends there are in all.	友だちが全部で何人いるかを見てください。
+Look at the bakery's days	パン屋の毎日を見る
+Look for a seed that scores higher	もっと高いスコアの出るシードを探す
+Look it up by name	名前で調べる
+Look it up, if it wrote a note	メモを書いてあれば、それを調べる
+Look up	調べる
+Look up each key, then calculate with the values.	各キーの値を調べてから、その値で計算します。
+Looks	見る回数
+Loss that jumps up and down means the steps are too big.	損失が上下に跳ねるなら、ステップが大きすぎます。
+Low temperature: the likeliest token nearly always. High: more surprises.	温度が低い：ほぼいつも、いちばん確率の高いトークン。高い：意外なものが増えます。
+Lower the limit	しきい値を下げる
+Lower the strength	強さを下げる
+Make text small letters, take out the commas and dots, and cut it into words. Store the list in words.	text を小文字にし、コンマとピリオドを取り除いて、単語に切り分けてください。そのリストを words に入れます。
+Make the job longer, and choose how many notes are written for each page.	仕事を長くして、1ページごとに書くメモの数を選んでください。
+Make the job longer, and choose how many slips the checks find.	仕事を長くして、確認で見つかるミスの割合を選んでください。
+Make the number a text with str()	str() で数値を文字列にする
+Make the picture bigger	画像を大きくする
+Many models want a table with rows and columns. But numbers over time are only one long row.	多くのモデルは、行と列のある表を必要とします。でも、時間とともに変わる数は、長い1行でしかありません。
+Many things in a row	たくさんの値を並べる
+Mask	マスク
+May I delete this?	これを削除してもいいですか？
+May I use your voice?	あなたの声を使ってもいいですか？
+Meaning counts	意味の重み
+Measure the simplest rule	いちばん単純なルールを測る
+Minutes	分
+Mistake	ミス
+More documents do not make the answers more faithful.	文書を増やしても、回答は忠実になりません。
+More kinds of AI	いろいろな種類の AI
+More letters	もっと多くの文字
+More machines do not make it forget.	マシンが増えても、忘れることはありません。
+More steps mean more places to slip.	ステップが増えると、ミスの起きる場所も増えます。
+More time does not bring a page that is missing.	時間をかけても、ないページは出てきません。
+Most of the time goes into talking	時間のほとんどが通信に使われるから
+Most work needs several steps, and each one builds on the one before.	たいていの仕事には複数のステップが必要で、それぞれが前のステップをもとに進みます。
+Move the cut. Does the model always beat last week?	区切りを動かしてみましょう。モデルはいつも先週に勝ちますか？
+Move the expectation. When are the pushes smallest?	予想を動かしてみましょう。押す力がいちばん小さくなるのはいつですか？
+Move the limit and find the best score.	しきい値を動かして、いちばんよいスコアを見つけてください。
+Move the limit. Find all faults with few false alarms.	しきい値を動かして、誤報を抑えながらすべての故障を見つけてください。
+Move the limit. The filter and the mean follow.	しきい値を動かしてみましょう。絞り込みと平均がそれに合わせて変わります。
+Move the position, also below zero and past the end.	位置を動かしてみましょう。ゼロより小さい位置や、終わりを越えた位置も試してください。
+Move the target. Then set the multiplier to 1.	目標を動かしてみましょう。次に、掛ける数を 1 にしてください。
+Move the temperature and watch which line runs.	気温を動かして、どの行が動くか見てみましょう。
+Move the two hits through the list.	2つの当たりをリストの中で動かしてみましょう。
+Multiply and add	掛けて足す
+Multiply by	掛ける数
+Multiply by the slope once for every layer.	層ごとに1回ずつ、傾きを掛けます。
+Multiply each input by its weight, add them up, then add the bias.	どの入力にも重みを掛け、それらを足し、最後にバイアスを足します。
+Multiply number by number, then add up.	数を1つずつ掛けて、足し合わせます。
+Multiply the chance of one step by itself, once for each step.	1ステップの確率を、ステップの数だけ掛け合わせます。
+Multiply the lists number by number and add up.	2つのリストの数を順に掛け、足し合わせます。
+Multiply the numbers in pairs, then add up.	数を組ごとに掛けて、足し合わせます。
+Multiply the possibilities of everything that was not noted.	記録されなかったものすべてについて、可能性の数を掛け合わせます。
+Multiply the slopes along the way.	途中の傾きをすべて掛け合わせます。
+Multiply the two shares: the page must be found, and then followed.	2つの割合を掛けます。まずページが見つかり、次に回答がそれに従わなければなりません。
+Multiply two tables	2つの表を掛ける
+Multiply x by	x に掛ける数
+My program	自分のプログラム
+My screen stays black	画面が真っ黒のまま
+NameError: unknown name. TypeError: kinds that do not fit. IndexError: no such position.	NameError：知らない名前。TypeError：組み合わせられない種類。IndexError：存在しない位置。
+Nearest page: {}, fit {}	いちばん近いページ：{}、適合度 {}
+Nearly all texts get the same answer	ほとんどすべての文章が同じ答えになるから
+Neither of them	どちらも役に立たない
+Neurons × the share that stays.	ニューロンの数 × 残る割合。
+New chance	新しい確率
+New here	はじめての人
+New weight = weight − step size × slope.	新しい重み = 重み − ステップの大きさ × 傾き。
+News travels one bond in each round.	知らせは、1回ごとに結合1つ分進みます。
+Next exercise	次の練習
+No name holds a value yet.	まだどの名前も値を持っていません。
+No piece holds the whole answer	答えの全体が入っている断片はありません
+No row is left, so there is no mean	行が残っていないので、平均はありません
+No word has to be the same. The question about a black screen finds the page about the display.	同じ単語が1つもなくてもかまいません。真っ黒な画面についての質問から、ディスプレイのページが見つかります。
+No, it never sees that page	いいえ、そのページを見ることがないから
+No, nothing came back	いいえ、何も返ってきていない
+No, the next round goes on from there.	いいえ、次の回はそこから続きます。
+No, the simple guess is better	いいえ、単純な予測のほうが優れています
+No, the word is missing	いいえ、その言葉がないから
+Nobody has to watch it for that.	そのために誰かが見る必要はありません。
+Nobody noted the data or the settings. There were {} versions of the data and {} settings. How many runs could it have been?	誰もデータと設定を記録していませんでした。データは {} 種類、設定は {} 種類ありました。どの実行だったか、可能性は何通りありますか？
+Nobody types these numbers in. Training moves them until the known stars fit. Then the empty cells can be filled too.	この数は誰かが入力するものではありません。わかっている星に合うまで、学習が数を動かします。そうすれば空欄も埋められます。
+Nobody wants that. The saved file can use 16 bits.	そんなことは誰も望みません。保存するファイルは 16 ビットでかまいません。
+Noise becomes a picture along a path. At every stop the network looks, and says which way to go.	ノイズは道をたどって画像になります。止まるたびにネットワークが見て、どちらへ進むかを告げます。
+Not at all, it must wait	できない、待つしかない
+Not at all, use one card	分けずに、カード1枚を使う
+Not too far at once	一度に行きすぎない
+Not yet.	まだ違います。
+Note four things for each run: the data, the settings, the version of the code, and the result.	実行ごとに4つを記録します。データ、設定、コードのバージョン、結果です。
+Notes for each page	1ページあたりのメモ
+Nothing can be divided by zero. Check the value under the line first.	ゼロで割ることはできません。まず割る数を確かめてください。
+Nothing changed	何も変えていません
+Nothing has been read yet	まだ何も読んでいません
+Nothing in the loop asks about 10.	ループの中に、10 について尋ねるところはありません。
+Nothing ran, so there are no steps.	何も実行されていないので、ステップはありません。
+Nothing, points are points	何も起きない、点は点だから
+Now any model for tables can learn from it. The first week has no past to look at, so its rows are left out.	これで、表を扱うどのモデルでも学べます。最初の週にはさかのぼる過去がないので、その行は除きます。
+Now clean up. First join what repeats, then take out the blanks. What is left is the word.	では整理しましょう。まず、くり返しをまとめ、次に空白記号を取り除きます。残ったものが単語です。
+Now divide by four and take one step. It is the same step as with all 64 at once. It only took more passes.	そして 4 で割り、1ステップ進みます。64 例を一度に使ったときと同じステップです。通す回数が増えただけです。
+Now give every dot a place. Dots that meet on walks are pulled together, the others are pushed apart. Groups appear by themselves.	次に、すべての点に場所を与えます。散歩で出会う点は引き寄せ合い、ほかの点は押し離されます。グループが自然に現れます。
+Now measure the distance to a known voice. Closer than the limit means: the same person.	次に、知っている声までの距離を測ります。しきい値より近ければ、同じ人だと判断します。
+Now put it together. This function gets the weight of an animal and answers cat or dog, with one if.	ここまでをまとめましょう。この関数は動物の体重を受け取り、if を1つ使って、猫か犬かを答えます。
+Nowhere, it is only chance	どこにも書かない、ただの偶然だから
+Numbers and texts	数値と文字列
+Numbers behind AI	AI を支える数
+Numbers over time	時間とともに変わる数
+Numbers that came as text	文字列で届いた数
+Of the alarms, how many were real: real alarms ÷ all alarms.	警報のうち本物はいくつか：本物の警報 ÷ すべての警報。
+Of the real cases, how many were found: found ÷ real cases.	本物のうち見つかったのはいくつか：見つかった数 ÷ 本物の数。
+Off by about {} stars. Unseen films: {} and {}	誤差は星 約 {} 個。まだ見ていない映画：{} と {}
+Off by {} with one look a step, by {} with two	1ステップに1回見ると誤差 {}、2回見ると {}
+Old chance × (1 + the limit).	前の確率 × (1 + 上限)。
+Old values, gone	前の値（もうない）
+On Monday a run reaches 91%. On Friday you want it again. But which of the many runs was it?	月曜日の実行で 91% に達しました。金曜日にもう一度使いたくなりました。でも、たくさんの実行のうち、どれだったでしょう？
+On a bent road, big steps miss the goal. On a straight road, even one long step arrives.	曲がった道では、大きなステップだとゴールを逃します。まっすぐな道なら、長い1ステップでも着きます。
+On new days the model is off by {} on average. "Same as last week" is off by {}. Is the model worth its work?	新しい日に対するモデルの誤差は平均 {} です。「先週と同じ」の誤差は {} です。このモデルを使う意味はありますか？
+On rows kept apart in training	学習に使わず取り分けた行での結果
+Once, when the code is clean	コードがきれいになったら、1回だけ
+One = stores a value. Two == ask whether two values are the same.	= が1つなら値を入れます。== と2つなら、2つの値が同じかどうかを尋ねます。
+One card is enough	カード1枚で足ります
+One change at a time	変えるのは一度に1つ
+One common way: the model looks at slice after slice and guesses a letter for each. A long sound gives the same letter many times.	よくある方法では、モデルがスライスを順に見て、それぞれに1文字を推測します。長い音では同じ文字が何度も出ます。
+One file is damaged	片方のファイルが壊れている
+One line, {} numbers changed. The shape stays (2, 3).	1行で {} 個の数が変わりました。形は (2, 3) のままです。
+One lucky try can mislead. If the model turns everything over for it, its older skills are gone.	一度のまぐれに惑わされることがあります。そのためにモデルがすべてを変えてしまうと、前からの能力が失われます。
+One machine needs {} seconds for a step. Now {} machines share the work, and talking takes {} seconds. How long is a step?	1台のマシンでは1ステップに {} 秒かかります。今は {} 台で作業を分け合い、通信に {} 秒かかります。1ステップは何秒ですか？
+One of the values is None, which is nothing. Often a function is missing its return.	値の1つが None、つまり「何もない」です。たいていは関数に return が抜けています。
+One of them may be good.	どちらかはよいものかもしれません。
+One point may be luck.	1点は運かもしれません。
+One result feeds the next	結果を次のステップへ渡す
+One round of grouping	グループ分けを1回
+One run may just be lucky. Train with several seeds, and tell the mean and the spread.	1回の実行は、ただ運がよかっただけかもしれません。複数のシードで学習させ、平均とばらつきを伝えましょう。
+One run says nothing about the spread	1回の実行では、ばらつきは何もわかりません
+One score for every page. A word that every page has should not help any of them.	ページごとに点数を1つつけます。すべてのページにある単語は、どのページにも有利になってはいけません。
+One step at a time	1歩ずつ進む
+One step of a tokenizer	トークナイザーの1ステップ
+One that can chat gives real answers. The small demo model works for the steps, but it cannot really talk.	会話できるモデルなら、きちんとした答えが返ります。小さなデモモデルでも手順は試せますが、本当の会話はできません。
+One way is by layers. Each card holds a few floors and hands its numbers to the next. That needs little talking.	1つの方法は、層で分けることです。それぞれのカードがいくつかの階を受け持ち、数を次のカードに渡します。通信は少しで済みます。
+Only at the end is the code opened, once, and the big picture appears. Each step had 48 times fewer numbers to clean.	最後に1回だけコードを開くと、大きな画像が現れます。各ステップできれいにする数は 48 分の 1 で済みました。
+Only if it is a number	数値の場合だけ
+Only if one example fits at a time.	一度に1例しか入らない場合だけです。
+Only if you ignore the places.	順位を無視すれば、そうなります。
+Only if you train the model again	モデルをもう一度学習させた場合だけ
+Open a lesson's program	レッスンのプログラムを開く
+Open an exercise	練習を開く
+Open any text model you have. If you have none, choose the small demo model on the Models page. It comes with the app. It is a toy: every part works, but what it writes makes no sense.	手持ちのテキストモデルなら何でも開けます。なければ、「モデル」ページの小さなデモモデルを選びましょう。アプリに付いています。これはおもちゃです。どの部品も動きますが、書く文章に意味はありません。
+Or the page was found, but the answer says something else. Then the answer is not faithful to the page.	あるいは、ページは見つかったのに、回答が別のことを言っています。その回答は、ページに忠実ではありません。
+Our ears hear small steps between low tones, but not between high ones. So there are many narrow bands below and few wide ones above.	人の耳は、低い音どうしの小さな差は聞き分けますが、高い音どうしでは聞き分けられません。だから、下には狭い帯域がたくさん、上には広い帯域が少しあります。
+Output = input + what the layer adds.	出力 = 入力 + その層が加えるもの。
+Overlap ÷ the area both cover together.	重なり ÷ 両方を合わせて覆う面積。
+Pages brought	持ってくるページ
+Pages kept	残すページ
+Pages read	読んだページ
+Pages × thousandths of a second for each, divided by 1,000.	ページ数 × 1ページあたりの 1000 分の何秒か。それを 1,000 で割ります。
+Paint small, then enlarge	小さく描いて、あとで拡大
+Pay the bill	請求書を支払う
+People whose film was in the first five ÷ all people.	映画が上位5本に入った人数 ÷ 全員の人数。
+People × the share that gets the new version.	人数 × 新しいバージョンを受け取る割合。
+People × tokens ÷ one million × price.	人数 × トークン数 ÷ 100万 × 価格。
+Perhaps, but a wanted change does the same.	そうかもしれませんが、意図した変更でも同じことが起こります。
+Pick on the map first, then look	まず地図で選び、それから見る
+Pick the test days at random, and the model has already seen the days after them. In real life nobody has.	テストの日を無作為に選ぶと、モデルはその後の日々をすでに見ていることになります。現実には、誰も見ていません。
+Picked for a closer look	詳しく見るために選ぶ数
+Pictures that move	動く画像
+Piece {} holds the whole answer	断片 {} に答えの全体が入っています
+Pieces of any size can overlap.	どんな大きさの断片でも重ねられます。
+Places in the two lists: page A {} and {}, page B {} and {}, page C {} and {}. Which page wins after joining?	2つのリストでの順位：ページ A は {} と {}、ページ B は {} と {}、ページ C は {} と {}。合わせると、どのページが勝ちますか？
+Position	位置
+Position {} holds {}	位置 {} の値は {}
+Positions start at 0, and [-1] is the last value.	位置は 0 から始まり、[-1] が最後の値です。
+Precision and recall	適合率と再現率
+Predict a number instead of a name, and be better than the simplest rule.	名前ではなく数値を予測し、いちばん単純なルールに勝ちましょう。
+Predict the next word	次の単語を予測する
+Predict tomorrow's sales	明日の売上を予測する
+Press Run. What the program prints comes here.	「実行」を押してください。プログラムが表示する内容がここに出ます。
+Price	価格
+Prices	価格
+Print five lines. The first has one #, the second two, and so on.	5行表示してください。1行目は # が1つ、2行目は2つ、というように続きます。
+Print the numbers from 1 to 15. For multiples of 3 print fizz instead, for multiples of 5 buzz, and for both fizzbuzz.	1 から 15 までの数を表示してください。ただし 3 の倍数は fizz、5 の倍数は buzz、両方の倍数は fizzbuzz と表示します。
+Print the word Hello, and on the next line the number 42.	Hello という単語を表示し、次の行に数 42 を表示してください。
+Printed so far	これまでの表示
+Programs from the lessons	レッスンのプログラム
+Put both together: one score for every page, and the best one wins.	2つを合わせます。ページごとに点を1つつけ、いちばん高いページが勝ちです。
+Put in a warm Saturday with an offer, then a cold Tuesday without one. Does the answer change the way you expect?	特売のある暖かい土曜日を入れ、次に特売のない寒い火曜日を入れてみましょう。答えは予想どおりに変わりますか？
+Put the known numbers in order and take the middle one.	わかっている数を順に並べ、真ん中の数を取ります。
+Put what was said above what was written. A word can be swapped, missing, or added.	話された言葉を、書き取られた言葉の上に置きます。単語は、置き換わる、抜ける、余分に入る、のどれかになります。
+Python cannot read this line. Look for a missing bracket, quote or colon here or in the line above.	Python はこの行を読めません。この行か上の行で、かっこ、引用符、コロンが抜けていないか探してください。
+Python does not know this name. Check the spelling, or give it a value before this line. A text needs quotes.	Python はこの名前を知りません。つづりを確かめるか、この行より前で値を入れてください。文字列には引用符が必要です。
+Python from zero	ゼロからの Python
+Python has this, but the Code lab does not. Everything in the lessons works without it.	Python にはある機能ですが、コードラボにはありません。レッスンの内容はすべて、これがなくても動きます。
+Python is a language for telling a computer what to do. The word print means: show this on the screen.	Python は、コンピューターに何をするかを伝える言語です。print という語は「これを画面に表示して」という意味です。
+Python keeps numbers and texts apart. Between two numbers, + adds.	Python は数値と文字列をはっきり区別します。数値どうしなら、+ は足し算です。
+Python loop	Python のループ
+Python reports an error	Python がエラーを出す
+Raise the limit a little	しきい値を少し上げる
+Rank × (inputs + outputs).	ランク ×（入力 + 出力）。
+Rare words count more	珍しい単語ほど重い
+ReLU: below zero becomes zero, above zero stays.	ReLU：ゼロより小さければゼロになり、ゼロより大きければそのままです。
+Read mails	メールを読む
+Read the Code lab	コードラボを読み取る
+Read the last line first: it says what is wrong. Then look for the line number: it says where.	最初に最後の行を読みます。何がおかしいかが書いてあります。次に行番号を探します。どこがおかしいかがわかります。
+Read the last line of the error and the line number. Each run shows the next mistake.	エラーの最後の行と行番号を読みましょう。実行するたびに、次の間違いが見つかります。
+Read the red text	赤い文字を読む
+Read the summary again	要約をもう一度読む
+Remember it with more thinking	もっとよく考えて思い出す
+Repair a broken program	壊れたプログラムを直す
+Repair a program	プログラムを直す
+Repair the display	ディスプレイを修理する
+Reset the password	パスワードを再設定する
+Reward now + how much the future counts × the best value from there.	今の報酬 + 未来の重み × そこからの最良の価値。
+Reward − what was expected. Below zero means: do it less.	報酬 − 予想。ゼロより小さければ、それを減らすという意味です。
+Rewards for thinking	考えることへの報酬
+Rhythm in days	リズムの日数
+Rhythm of {} days: the rest is {} cups a day	{} 日のリズム：残りは1日あたり {} カップ
+Right answers ÷ all answers × 100.	正しい回答 ÷ すべての回答 × 100。
+Right. 25 is equal to 25, not bigger.	正解です。25 は 25 と等しいだけで、大きくはありません。
+Right. Nobody knows it today.	正解です。今日の時点では誰も知りません。
+Right. The job does not need it, and it cannot be undone.	正解です。仕事に必要なく、取り消すこともできません。
+Right. The two words are used in the same way.	正解です。この2つの言葉は同じように使われます。
+Right. Then the first search must bring more, or search better.	正解です。それなら、最初の検索でもっと多く持ってくるか、もっとうまく探す必要があります。
+Right. x only grows, so it always stays above 0.	正解です。x は増えるだけなので、いつまでも 0 より大きいままです。
+Room − everything already in it.	全体の容量 − すでに入っているものすべて。
+Round brackets call a function, and this is not one. For a place in a list use square brackets. Perhaps you used the name of a function for a value.	丸かっこは関数を呼び出しますが、これは関数ではありません。リストの位置には角かっこを使います。関数の名前を値に使ってしまったのかもしれません。
+Rounds done	終わった周
+Rounds: {}. This atom knows of {} of the {} atoms	回数：{}。この原子が知っているのは {} / {} 個の原子
+Row of the first times column of the second.	1つ目の表の行 × 2つ目の表の列。
+Rows of records	記録を行に並べる
+Rows × the share. 20% is 0.2.	行数 × 割合。20% は 0.2 です。
+Rows ÷ batch size gives the steps of one round. Then × rounds.	行数 ÷ バッチサイズが、1周のステップ数です。それに周の数を掛けます。
+Run both with several seeds	両方を複数のシードで実行する
+Run the program	プログラムを実行する
+Running…	実行中…
+Same group: {} apart. Different groups: {}	同じグループ：距離 {}。違うグループ：{}
+Saturday	土曜日
+Say hello	あいさつをする
+Score a page	ページに点をつける
+Search by meaning is weak with names and numbers. Part X-204 and part X-205 lie almost on the same place.	意味による検索は、名前や番号が苦手です。部品 X-204 と部品 X-205 は、ほとんど同じ場所にあります。
+Second hit on place	2つ目の当たりの順位
+Second look back	2つ目のさかのぼり
+Second look: {} pages × {} seconds = {} seconds	もう一度見る：{} ページ × {} 秒 = {} 秒
+Second number	2つ目の数
+Seconds × frames in each second.	秒数 × 1秒あたりのフレーム数。
+Seconds × measurements in each second.	秒数 × 1秒あたりの測定回数。
+Seeds	シードの数
+Send a parcel back	荷物を返送する
+Send mails	メールを送る
+Set a limit	上限を決める
+Set a limit on its steps. And let it ask a person before anything that cannot be undone.	ステップ数に上限を決めましょう。そして、取り消せないことをする前には、必ず人に尋ねさせます。
+Set both values. Click a card to switch between number and text.	2つの値を決めてください。カードをクリックすると、数値と文字列が切り替わります。
+Set the limit, then push the new chance up.	上限を決めてから、新しい確率を押し上げてみましょう。
+Set the two numbers. The whole array follows.	2つの数を決めてください。配列全体がそれに合わせて変わります。
+Seven days hold each weekday once	7日間には、どの曜日も1回ずつ入るから
+Seven is enough to be sure	7日あれば十分に確かだから
+Share right	正解の割合
+Shots	シュート数
+Side ÷ patch, times itself.	辺 ÷ パッチの辺。それ自身を掛けます。
+Side − filter + 1: the filter must fit inside.	辺 − フィルター + 1：フィルターは中に収まらなければなりません。
+Size does not bring it back.	大きさを変えても戻ってきません。
+Sketch	下絵
+Slices read	読んだスライス
+Slips found	見つかるミス
+Slope × size, then add the start.	傾き × 大きさ。それに始まりの値を足します。
+Small models from nothing	ゼロから作る小さなモデル
+Small slips add up. If each step is right 95 times in 100, twenty steps all go right only 36 times in 100.	小さなミスは積み重なります。各ステップが 100 回中 95 回正しくても、20 ステップすべてがうまくいくのは 100 回中 36 回だけです。
+So a second network guesses how many points will come. It is called the critic. What counts is points minus guess.	そこで、もう1つのネットワークが何点入るかを予想します。これをクリティックと呼びます。大事なのは、得点から予想を引いた値です。
+So all frames are painted together. Each spot also looks at the same spot in the frames before and after.	そこで、全部のフレームをまとめて描きます。それぞれの場所は、前後のフレームの同じ場所も見ます。
+So change one thing, measure, and put it back. Now each idea has its own number. One of them even did harm.	だから、1つ変えて、測り、元に戻します。これで、アイデアごとに数が出ます。1つは、むしろ悪くしていました。
+So check after each step. A slip found at once costs one step. A slip found at the end can cost the whole job.	だから、ステップごとに確認しましょう。すぐに見つかったミスの損失は1ステップです。最後に見つかったミスは、仕事全体を台なしにしかねません。
+So compare the new chance with the old one. Once it has grown by a fifth, pushing further brings nothing more.	そこで、新しい確率を前の確率と比べます。5分の1増えたら、それ以上押しても何も得られません。
+So give a sketch too, or a map of near and far. A helper network reads it and guides every step.	そこで、下絵や、遠近を示す地図も渡します。補助のネットワークがそれを読み、すべてのステップを導きます。
+So it reads only the pages that were brought, and puts the best on top. Only those few go to the language model.	そこで、持ってきたページだけを読み、いちばんよいものを上に置きます。言語モデルに渡るのは、その数ページだけです。
+So learn what is normal. Then measure how far each new value is from what was expected.	そこで、正常な状態を学びます。そして、新しい値が予想からどれだけ離れているかを測ります。
+So make a cut in time. Learn from all days before it, test on the days after it. Then move the cut and do it again.	そこで、時間に区切りを入れます。区切りより前の日で学び、後の日でテストします。それから区切りをずらして、もう一度行います。
+So measure both by themselves. A bad search and a careless answer need different cures.	だから、2つを別々に測りましょう。検索の悪さと回答の雑さとでは、直し方が違います。
+So reward what you really want: a clean floor at the end. And always watch what the model does for its points.	だから、本当に欲しいもの、つまり最後に床がきれいであることに報酬を出しましょう。そして、モデルが点を取るために何をしているかを、いつも見ていてください。
+So run both and join the two lists. A page that stands high in both comes out on top.	そこで両方を実行し、2つのリストを合わせます。両方で上位にあるページが、いちばん上に来ます。
+So take walks. From each dot, follow the lines by chance and note which dots you meet.	そこで散歩をします。それぞれの点から線を気まぐれにたどり、どの点に出会うかを記録します。
+So that a thing stays the same thing	同じものが同じものであり続けるため
+So the noise is taken away somewhere smaller: in the short code of an autoencoder.	そこで、ノイズはもっと小さい場所で取り除きます。オートエンコーダが作る短いコードの中です。
+So the pieces overlap a little. What is cut in one piece is whole in the next one.	そこで、断片を少し重ねます。ある断片で切れたところも、次の断片ではつながっています。
+So use two small networks: one for people, one for things. Both give a place on the same map. The places of the things are stored.	そこで、小さなネットワークを2つ使います。1つは人用、もう1つは商品用です。どちらも同じ地図の上の場所を出し、商品の場所は保存しておきます。
+So write yesterday and last week next to today. Each day becomes one row: the past is the question, today is the answer.	そこで、昨日と先週の値を今日の隣に書きます。1日が1行になり、過去が問題、今日が答えです。
+So x = x + 1 makes x one bigger. The new value takes the place of the old one.	だから x = x + 1 で、x は1つ大きくなります。新しい値が前の値と入れ替わります。
+Solution	解答例
+Something in them is different	中身のどこかが違う
+Something inside the loop must change. Here x doubles in every round, until it is no longer below 20.	ループの中で何かが変わらなければなりません。ここでは x が1周ごとに2倍になり、20 より小さくなくなるまで続きます。
+Something is not right	何かがおかしい
+Sound in slices	音を薄く切り分ける
+Speech and sound	音声と音
+Speech changes all the time. So the sound is cut into short slices, often 25 thousandths of a second long, that overlap.	話し声はたえず変わります。そこで音を、少しずつ重なる短いスライスに切り分けます。長さはよく 1000 分の 25 秒にします。
+Speed is the number of frames in a second.	速さは1秒あたりのフレーム数で決まります。
+Spell the name as it was given	最初につけたとおりに名前をつづる
+Split into training and test	学習用とテスト用に分ける
+Square both, add, take the root.	両方を2乗し、足して、平方根をとります。
+Square brackets need a list, a text or a dict in front of them.	角かっこの前には、リスト、文字列、辞書のどれかが必要です。
+Square each miss, then take the mean.	それぞれの誤差を2乗し、その平均をとります。
+Start again	最初からやり直す
+Start with 0. zip(a, b) gives the pairs.	0 から始めます。zip(a, b) が組を出します。
+Start with an empty list. len(w) counts the letters, append adds a word.	空のリストから始めます。len(w) は文字数を数え、append は単語を加えます。
+Start with the first value. Whenever a value is bigger, store it and its position.	最初の値から始めます。もっと大きい値があるたびに、その値と位置を入れ直します。
+Start with what you do have: what most people like, what the person tells you, and what each film is about.	今あるものから始めます。多くの人が好きなもの、本人が教えてくれること、それぞれの映画の内容です。
+Step by step	一歩ずつ見る
+Step to the next	次までの間隔
+Steps in a walk	1回の散歩の歩数
+Steps × looks for each step × time for one look.	ステップ数 × 1ステップに見る回数 × 1回にかかる時間。
+Stop in time	手遅れになる前に止める
+Stop when x reaches	x がこの値になったら止める
+Store in mean a dict with the average temperature of every city.	各都市の平均気温を持つ辞書を mean に入れてください。
+Store it under the name	名前にしまう
+Store the sum 1 + 2 + 3 and so on up to 100 in total. Let a loop do it.	1 + 2 + 3 と続けて 100 までの合計を total に入れてください。ループにさせましょう。
+Storing them is easy. Finding the right words in them is not.	保存は簡単です。難しいのは、その中から必要な言葉を見つけることです。
+Strange sounds	おかしな音
+Strangers are taken for the owner	他人が本人だと思われる
+Sunday	日曜日
+Swap two values	2つの値を入れ替える
+Switch number and text	数値と文字列を切り替える
+Switch on one idea at a time. Then find the best mix.	アイデアを1つずつオンにしてみましょう。それから、いちばんよい組み合わせを見つけてください。
+Switch the notes on and off. How much is left to guess?	記録をオンにしたりオフにしたりしてみましょう。推測するものはどれだけ残りますか？
+Take a text apart	文字列を分解する
+Take the mean of seven days, and move on day by day. The rhythm of the week disappears. What stays is the trend.	7日間の平均をとり、1日ずつずらしていきます。1週間のリズムが消え、残るのがトレンドです。
+Take the trend away and average all Mondays, all Tuesdays and so on. That is the season. What is left over is the rest.	トレンドを引いてから、月曜日どうし、火曜日どうしというように平均します。それが季節性です。それでも余ったものが残りです。
+Take tokens from the likeliest down until their chances reach the limit.	確率の高いトークンから順に、確率の合計がしきい値に届くまで取ります。
+Talking	通信
+Talking takes time. With twice as many machines the work halves, but the talking does not. So the gain gets smaller and smaller.	通信には時間がかかります。マシンを2倍にすると作業時間は半分になりますが、通信時間は減りません。だから、効果はだんだん小さくなります。
+Taste as two short lists	好みを2つの短いリストで
+Teach a line by itself	直線に自分で学ばせる
+Test each change on its own	それぞれの変更を別々に試す
+Test it as time runs	時間の流れどおりに試す
+Text stands in quotes and is shown as it is. Numbers stand without quotes, and the computer can calculate with them.	文字列は引用符で囲み、そのまま表示されます。数値には引用符を付けず、コンピューターが計算に使えます。
+That follows the words harder, and words are vague about places.	言葉により強く従いますが、言葉では場所があいまいです。
+That happens when the limit is too tight.	それは、しきい値が厳しすぎるときに起こります。
+That is a lot of work. Five seconds with 24 frames each are 120 pictures.	これはたいへんな作業です。1秒 24 フレームで5秒なら、画像は 120 枚です。
+That is a position. A list is made for it.	それは位置です。そのためにあるのがリストです。
+That is a problem for a search by exact words.	それは、言葉の一致で探す検索の弱点です。
+That is part of its job, and easy to undo.	仕事の一部で、簡単に取り消せます。
+That is picking luck, not a better model.	それは運を選んでいるだけで、よりよいモデルではありません。
+That is the share of words that were right.	それは正しかった単語の割合です。
+That is what append does with a list.	それは、リストに対して append がすることです。
+That it should think longer	もっと長く考えるべきだということ
+That needs numbers: 5 + 5, without quotes.	それには数値が必要です。引用符なしで 5 + 5 と書きます。
+That only makes the score look good.	スコアがよく見えるだけです。
+That was the last one. Every exercise is solved.	これが最後でした。すべての練習が解けました。
+That would be a batch of 64.	それは 64 例のバッチになります。
+That would be replace(" ", "").	それは replace(" ", "") です。
+That would be the slow way.	それは遅いほうのやり方です。
+The Code lab has the modules math, random and statistics. For numpy and others, take your program to a Python on your computer.	コードラボで使えるモジュールは math、random、statistics です。numpy などを使うには、プログラムをパソコンの Python で実行してください。
+The alarm rings all day, and mostly for nothing. What do you do?	警報が一日中鳴り、そのほとんどが空振りです。どうしますか？
+The answer drowns in other text	答えがほかの文章に埋もれるから
+The answer is {}.	答えは {} です。
+The batch has become too easy	バッチが簡単になりすぎたから
+The batch you want ÷ the examples that fit.	使いたいバッチ ÷ メモリに入る例の数。
+The big network looks at everything	大きなネットワークがすべてを見る
+The blank keeps the two groups of o apart.	空白記号が、o の2つのまとまりを分けています。
+The calendar is known in advance.	カレンダーは前もってわかります。
+The careful model needs {} thousandths of a second for a page. How many seconds does it need for {} pages?	慎重なモデルは1ページに 1000 分の {} 秒かかります。{} ページでは何秒かかりますか？
+The centre is the middle: add the numbers and divide by how many there are.	中心とは真ん中のことです。数を足して、その個数で割ります。
+The colon after the question was missing	質問のあとのコロンが抜けていた
+The computer reads the lines from top to bottom, one at a time. Each print starts a new line on the screen.	コンピューターは、行を上から下へ1行ずつ読みます。print のたびに、画面で新しい行が始まります。
+The critic expected 8 and the move brought 5. What happens?	クリティックは 8 を予想し、その動きで 5 が入りました。どうなりますか？
+The data is the same	データは同じ
+The days after the ones it learned from	学んだ日より後の日
+The days that are easiest to guess	いちばん予測しやすい日
+The detail is not in there.	その細かい点は要約に入っていません。
+The dict has no such key. Ask with "in" first, or use get().	辞書にそのキーはありません。先に "in" で尋ねるか、get() を使ってください。
+The difference is what counts.	大事なのは差です。
+The direction hardly changes on the way	進む間、向きがほとんど変わらないから
+The drawing does not matter.	どう描くかは関係ありません。
+The error is about a name, not about a number.	これは数ではなく、名前についてのエラーです。
+The examples are the same.	例は同じままです。
+The file is still called data.csv, but someone has corrected a price. Same name, other data.	ファイル名は今も data.csv ですが、誰かが価格を1つ直しました。名前は同じでも、データは別です。
+The file must be large	ファイルを大きくする必要があるから
+The film has as many frames as before.	フレームの数は前と同じです。
+The first search is fast but rough. It compares places on the map and brings back many pages at once.	最初の検索は速いけれど大まかです。地図の上の場所を比べて、一度に多くのページを持ってきます。
+The function calls itself without an end. It needs a case where it simply returns.	この関数は自分自身を終わりなく呼び出しています。そのまま値を返して終わる場合が必要です。
+The function needs more values than it was given in the brackets.	この関数には、かっこの中で渡したより多くの値が必要です。
+The function was given more values than it takes.	この関数が受け取れるより多くの値を渡しています。
+The guesses are sales without the last day, the truth is sales without the first day.	予測は最後の日を除いた sales、正解は最初の日を除いた sales です。
+The guesses are: b, o, o, blank, o, k. Which word is it?	推測は b、o、o、空白記号、o、k です。どの単語になりますか？
+The hidden film was in the first five for {} of {} people. Which share is that, from 0 to 1?	隠した映画が上位5本に入ったのは {} 人で、全部で {} 人です。その割合は、0 から 1 でいくつですか？
+The inner brackets first. What comes back goes into the function again.	内側のかっこが先です。返ってきた値を、もう一度関数に入れます。
+The inner sizes must be equal; the outer ones remain.	内側の大きさは等しくなければなりません。外側の大きさが残ります。
+The inputs are no longer like the ones it learned from: that is drift.	入力が、学んだときのものと違ってきています。これがドリフトです。
+The job can be done, and a trick opens no door	仕事ができ、だましの手口ではどの扉も開きません
+The job can be done, but {} of 3 doors are open to a trick	仕事はできますが、3 つの扉のうち {} つがだましの手口に対して開いています
+The job is to sum up your mails. Which keys does the agent really need?	仕事はメールの要約です。エージェントに本当に必要な鍵はどれですか？
+The key {} is not there. Python stops.	キー {} はありません。Python が止まります。
+The kind of value does not matter. It was never handed back.	値の種類は関係ありません。そもそも返されていません。
+The largest value	いちばん大きい値
+The last line says: NameError: name 'prise' is not defined. What do you check first?	最後の行に NameError: name 'prise' is not defined とあります。最初に何を確かめますか？
+The learned roads are not perfectly straight, but nearly. So a few steps can be enough.	学んだ道は完全にまっすぐではありませんが、ほぼまっすぐです。だから数ステップで足りることがあります。
+The line above ends with a colon, so the next line must begin four spaces further in.	上の行がコロンで終わっているので、次の行は空白4つ分だけ右から始めます。
+The list has no such place. The first is 0 and the last is its length minus 1.	リストにその位置はありません。最初は 0、最後は長さから 1 を引いた数です。
+The list is [5, 8, 2]. Which value is at position 1?	リストは [5, 8, 2] です。位置 1 の値はどれですか？
+The loop adds each number to the total, one after the other.	ループは、数を1つずつ順番に合計へ足します。
+The loop ends after {} rounds. x is {}	ループは {} 周で終わります。x は {}
+The machine hums at night	夜になると機械がうなる
+The map already knows both words.	地図はもう両方の言葉を知っています。
+The mean adds everything up, so one wild number pulls it. Add and divide.	平均はすべてを足すので、極端な数が1つあると引っぱられます。足してから割りましょう。
+The melody and the timing	メロディーとタイミング
+The missing word counts too.	抜けた単語も数えます。
+The model does not even know the length.	モデルは映画の長さすら知りません。
+The model guessed {}, where - is the blank. Which word is it?	モデルの推測は {} で、- は空白記号です。どの単語になりますか？
+The model has forgotten something	モデルが何かを忘れたから
+The model is finished then	そこでモデルが完成するから
+The model writes a name and some values. Your program finds the function and runs it.	モデルが名前といくつかの値を書きます。あなたのプログラムがその関数を見つけて実行します。
+The molecule stays as it is.	分子はそのままです。
+The move becomes less likely	その動きは選ばれにくくなる
+The name after for is a variable. In every round it holds the next value of the list.	for のあとの名前は変数です。1周ごとに、リストの次の値が入ります。
+The name of the weekday	曜日の名前
+The names are never read.	名前は一度も読まれません。
+The network is not needed any more	ネットワークがもう要らないから
+The new picture has nothing left of yours. What do you change?	新しい画像に、元の画像の面影がまったくありません。何を変えますか？
+The number 3	3 という数
+The number is written on the page, so it can be found.	番号はページに書いてあるので、見つけられます。
+The number of colours in it	画像の色の数
+The number of documents	文書の数
+The number of looks the network takes	ネットワークが見る回数
+The number of names on the left does not fit the number of values on the right.	左側の名前の数と、右側の値の数が合いません。
+The number of texts does not push kappa to 0.	文章の数がカッパを 0 に近づけることはありません。
+The number of words you write	書いた言葉の数
+The numbers or lists grew too large for the Code lab. Most often a loop runs too long.	数値やリストが、コードラボには大きくなりすぎました。多くの場合、ループが長く回りすぎています。
+The one with the hit on place 1	当たりが1位にあるほう
+The one with the hit on place 5	当たりが5位にあるほう
+The operation is for the whole array, not for one place.	この計算は1か所ではなく、配列全体に対して行われます。
+The opposite: a long slice tells tones apart better.	逆です。長いスライスのほうが、音の高さをよく区別できます。
+The other 6 rows are not in the sum, so they do not count.	ほかの 6 行は合計に入っていないので、数えません。
+The other way cuts every table into strips. All cards work on each layer together. They wait less, but need very fast cables.	もう1つの方法は、すべての表を帯状に切ることです。全カードがどの層も一緒に処理します。待ち時間は減りますが、とても速いケーブルが必要です。
+The page with the answer ({}) is in place {}	答えのあるページ（{}）は {} 位です
+The page with the highest score is read first.	点数がいちばん高いページが最初に読まれます。
+The person who asks	質問した人
+The places stay. Only the limit moves.	場所はそのままです。動くのはしきい値だけです。
+The program around the model	モデルを取り巻くプログラム
+The program did not run anything. The error goes back to the model	プログラムは何も実行しませんでした。エラーはモデルに戻されます
+The program ran on, but only its first steps are shown here.	プログラムはこの先も動きましたが、ここには最初のステップだけを表示しています。
+The program stops with an error. Repair that first.	プログラムがエラーで止まりました。まずそれを直しましょう。
+The question is fine. Its answer is simply False.	質問に問題はありません。答えが False になるだけです。
+The question of the loop has two parts: x < goal and steps < 10.	ループの質問は2つの部分からなります。x < goal と steps < 10 です。
+The quotes make it text. Python does not calculate inside a text.	引用符があるので文字列です。Python は文字列の中では計算しません。
+The recipe is filled in, with sales as the column to predict. Press Start Training. A loss of 1 is no better than always saying the average, 0 is perfect.	レシピは入力済みで、予測する列は sales です。「学習を開始」を押してください。損失が 1 なら、いつも平均を答えるのと変わりません。0 なら完璧です。
+The result is what comes out. The seed goes in.	結果は出てくるもの、シードは入れるものです。
+The result is written into the text. The model reads it and answers in a sentence.	結果は文章の中に書き込まれます。モデルはそれを読み、文で答えます。
+The right page is found for 95 of 100 questions, but only 60 answers are right. What do you work on?	100 問中 95 問で正しいページが見つかりますが、正しい回答は 60 だけです。どこを改善しますか？
+The right page is found for {}% of the questions. {}% of those answers follow the page. How many % are right in the end?	質問の {}% で正しいページが見つかります。そのうち {}% の回答がページに従います。最終的に正しいのは何 % ですか？
+The right page was not among the fifty that were brought. Can the second look save it?	正しいページは、持ってきた50ページの中にありませんでした。もう一度見れば救えますか？
+The rule behind the data is y = 2x + 1, but the program does not know it. Finish the loop: move w and b a small step against their slopes. After 500 rounds w must be close to 2 and b close to 1.	データの裏にある規則は y = 2x + 1 ですが、プログラムは知りません。ループを完成させてください。w と b を、それぞれの傾きと逆向きに小さく動かします。500 回後に、w は 2 に、b は 1 に近くなければなりません。
+The rule same as a week ago reaches about 0.45 here. If you are not below 0.2, change one thing and train again: more epochs, or another learning rate.	「1週間前と同じ」というルールは、ここでは約 0.45 です。0.2 を下回らなければ、1つだけ変えてもう一度学習させましょう。エポックを増やすか、別の学習率にします。
+The rules of football	サッカーのルール
+The sales of last week	先週の売上
+The same answers as before	前と同じ回答
+The same code: it is the same data	コードが同じ：同じデータです
+The screen is for people. The program itself got nothing back.	画面は人が見るためのものです。プログラム自身は何も受け取っていません。
+The search	検索
+The search by meaning	意味による検索
+The search for exact words	言葉の一致による検索
+The second line stored a new value in x.	2行目で、x に新しい値が入りました。
+The sketch holds the places, the words fill them in. The same lines become a summer day or a winter night.	下絵が場所を決め、言葉が中身を埋めます。同じ線が、夏の昼にも冬の夜にもなります。
+The slices are made much longer. What gets worse?	スライスをずっと長くしました。何が悪くなりますか？
+The slope of x² is 2 × x.	x² の傾きは 2 × x です。
+The smaller error wins. A model must beat the simple guess.	誤差の小さいほうが勝ちです。モデルは単純な予測に勝たなければなりません。
+The sound gets louder	音が大きくなる
+The spaces at the start of the lines do not fit together. Lines of one block begin at the same place.	行頭の空白がそろっていません。同じブロックの行は同じ位置から始めます。
+The spelling of the name	名前のつづり
+The start would still be almost pure noise.	始まりは、やはりほぼ純粋なノイズのままです。
+The straight road	まっすぐな道
+The test was useless	テストは無意味だった
+The text without spaces	空白のない文字列
+The tones can no longer be told apart	音の高さを区別できなくなる
+The tool ran and gave back: {}	ツールが実行され、返ってきた値：{}
+The top counts most, because people look there first. So a hit on place 1 is worth 1, and on place 3 only half.	人はまず上を見るので、いちばん上が最も大事です。だから、1位の当たりは 1、3位の当たりは半分だけの価値です。
+The tries that were right are made more likely, the wrong ones less. After many rounds more tries come out right.	正解した試行は出やすく、間違えた試行は出にくくします。何度もくり返すうちに、正解する試行が増えていきます。
+The true mean is about {}, give or take {}	本当の平均はおよそ {}、誤差は ±{}
+The two kinds of value do not fit together here. type(x) shows which kind a value is.	この2種類の値は、ここでは組み合わせられません。type(x) で値の種類がわかります。
+The two o side by side are joined into one.	隣り合った2つの o は1つにまとまります。
+The voices move closer together	声どうしが近づく
+The width is shared equally between the heads.	幅はヘッドの間で等しく分けられます。
+The word "left" written three times	「左」という言葉を3回書く
+The word the is on every page and says nothing. A word that stands on one page only says a lot.	the という単語はどのページにもあり、何も教えてくれません。1つのページにしかない単語は、多くを教えてくれます。
+Then every real fault is missed.	それでは本当の故障をすべて見逃します。
+Then it decides how long each sound lasts and how high the voice goes. This is the melody of speech.	次に、それぞれの音の長さと声の高さを決めます。これが話し方のメロディーです。
+Then it finds a trick. It tips out its bin and picks up the same dirt again. Many points, but the room never stays clean.	ところが、ロボットは抜け道を見つけます。ごみ箱をひっくり返し、同じごみをまた拾うのです。点数は高いのに、部屋はいつまでもきれいになりません。
+Then it would ring even more.	それではもっと鳴ってしまいます。
+Then kappa would be high.	それなら、カッパは高くなります。
+Then nobody would ever find it.	それでは、いつまでも誰にも見つけてもらえません。
+Then play again and take the next small step. This method is called PPO, and it has trained many chat models.	それからまた試して、次の小さな一歩を進めます。この方法は PPO と呼ばれ、多くのチャットモデルの学習に使われてきました。
+Then storing them would be useless.	それなら、保存しても役に立ちません。
+Then take 16 four times, one after the other. Keep adding up the gradients, and do not move the weights yet.	それなら、16 例を4回、順番に処理します。勾配を足し続け、重みはまだ動かしません。
+Then test it. A loop goes through animals whose answer you know, and counts the right guesses.	次にテストします。ループが、答えのわかっている動物を順に見て、当たった数を数えます。
+Then the cable is needed in every layer.	それでは、すべての層でケーブルが必要になります。
+Then the checksums would be equal.	それなら、チェックサムも等しくなります。
+Then the model knows days that come later.	それだと、モデルが後の日を知ってしまいます。
+Then the pieces cannot overlap	断片を重ねられなくなるから
+Then they talk. They take the mean of their gradients, and all make the same step. So the four copies stay equal.	それから通信します。勾配の平均をとり、全員が同じステップを進みます。だから、4つのコピーは等しいままです。
+Then you know even less.	それでは、ますますわからなくなります。
+There are two ways to spend 16 bits. One keeps more digits. The other, called bf16, keeps the range, so huge and tiny numbers still fit.	16 ビットの使い方は2通りあります。1つは桁を多く残します。bf16 と呼ばれるもう1つは範囲を残すので、とても大きな数もとても小さな数も収まります。
+There is a closing bracket without its opening one, or of another kind.	閉じるかっこに対応する開くかっこがないか、種類が違います。
+There is no position {}. Python stops.	位置 {} はありません。Python が止まります。
+There is no worse try to compare with.	比べる相手になる、より悪い試行がありません。
+There were too few texts	文章が少なすぎたから
+These are the rows that were thrown away.	それは取り除かれた行の数です。
+These two know each other already	この2人はもう知り合いです
+They agree	一致する割合
+They agree on 16 of 20. That sounds good. But both say yes most of the time, so they would often agree by pure chance.	2人は 20 のうち 16 で一致しました。よさそうに聞こえます。でも、どちらもほとんど「はい」と答えるなら、まったくの偶然でもよく一致します。
+They are equally good	どちらも同じ
+They are known, so they are fine.	わかっている値なので、問題ありません。
+They are small, but that is not the reason.	確かに小さいですが、それは理由ではありません。
+They are smaller than a picture	画像より小さいから
+They can, and very fast.	できますし、とても高速です。
+They change with every visitor	訪れる人ごとに変わるから
+They copied from each other	互いに答えを写したから
+They cost the same.	かかる手間は同じです。
+They do not depend on who is asking	誰が尋ねるかに左右されないから
+They have similar names	名前が似ていること
+They often meet on the same walks	同じ散歩でよく出会うこと
+They were drawn side by side	隣どうしに描かれていたこと
+Things	商品
+This idea alone: {}	このアイデアだけ：{}
+This is a recorded run of a coding agent. Press Replay. Find the loop you wrote: the model asks, a tool answers, the model goes on.	これはコーディングエージェントの実行記録です。「再生」を押してください。自分で書いたループを探しましょう。モデルが頼み、ツールが答え、モデルが先へ進みます。
+This is how a program counts words. A word it has seen goes up by one. A new word starts at 1.	プログラムはこうして単語を数えます。見たことのある単語は1つ増やし、新しい単語は 1 から始めます。
+This is how every language model begins: which words are there, and how often?	どの言語モデルもここから始まります。どんな単語があり、何回出てくるでしょうか？
+This kind of value cannot be changed. Build a new one instead.	この種類の値は変更できません。代わりに新しく作ってください。
+This kind of value has no such command. Check the spelling, and which kind of value it is.	この種類の値に、その命令はありません。つづりと、値の種類を確かめてください。
+This line begins further in than the one above, for no reason. Take the spaces at its start away.	この行は、理由もなく上の行より右から始まっています。行頭の空白を消してください。
+This model needs 140 GB, and one card has 24 GB. No single card can hold it, so it must be cut.	このモデルには 140 GB 必要ですが、カード1枚は 24 GB です。1枚に収まるカードはないので、切り分けなければなりません。
+This program has three mistakes. Run it, read the error, repair one, and run it again.	このプログラムには間違いが3つあります。実行し、エラーを読み、1つ直して、もう一度実行してください。
+This text is not a number, so it cannot become one.	この文字列は数字ではないので、数値にできません。
+Three loops: over the rows of a, the columns of b, and the numbers in between.	ループは3つです。a の行、b の列、そしてその間の数を順に進みます。
+Thursday	木曜日
+Tiny steps would be rounded away	ごく小さなステップが丸められて消えるから
+To delete photos for good	写真を完全に削除する
+To filter, go through the rows with for, and keep those where the answer to if is yes.	絞り込むには、for で行を順に見て、if の答えが「はい」になる行を残します。
+To get one list, for any size and any order	どんな大きさや順番でも、1つのリストにするため
+To hide which atoms are in it	どの原子が入っているかを隠すため
+To it, all long numbers look much the same.	この検索には、長い番号はどれも同じように見えます。
+To make a new album	新しいアルバムを作る
+To make the molecule heavier	分子を重くするため
+To play faster	速く再生するため
+To search a long document, you first cut it into pieces. Then each piece can be found by itself.	長い文書を検索するには、まず小さな断片に切り分けます。そうすれば、断片を1つずつ見つけられます。
+To see the photos	写真を見る
+Together: {}. Which idea was it?	合わせて：{}。どのアイデアのおかげでしょう？
+Tomorrow is like today: that costs nothing. A model is worth its work only if it misses by less. Write the program that measures it.	明日は今日と同じ。これなら手間はゼロです。それより誤差が小さくなければ、モデルを使う意味はありません。それを測るプログラムを書いてください。
+Tomorrow's number of guests	明日の来客数
+Too big for one	1枚には大きすぎる
+Train on the table	表で学習させる
+Train the same model twice on the same data, and the scores differ. Chance picks the first weights and the order of the examples.	同じモデルを同じデータで2回学習させても、スコアは変わります。最初の重みと例の順番が、偶然で決まるからです。
+Training loss falls, validation loss rises: stop earlier, add data or keep it simpler.	学習の損失は下がり、検証の損失は上がる。早めに止めるか、データを増やすか、モデルを単純にしましょう。
+Trend, season, rest	トレンド、季節性、残り
+Tries	試行の数
+Tries × the share for exploring.	試行の数 × 探索の割合。
+Truth − guess so far. The next tree learns this.	正解 − これまでの推測。次の木はこれを学びます。
+Try every number from 2 to n − 1. As soon as one goes in, return False.	2 から n − 1 までのすべての数を試します。1つでも割り切れたら、すぐに False を返します。
+Try other limits and count again. When the computer looks for the best limit itself, that is machine learning.	ほかのしきい値も試して、もう一度数えてみましょう。いちばんよいしきい値をコンピューターが自分で探すなら、それが機械学習です。
+Tuesday	火曜日
+Two atoms are {} bonds apart. After how many rounds has one heard of the other?	2つの原子は結合 {} 個分離れています。片方の知らせがもう片方に届くのは何回目のあとですか？
+Two empty lists. abs(p − a) <= abs(p − b) decides. Then sum ÷ len for each.	空のリストを2つ用意します。abs(p − a) <= abs(p − b) で決めます。それから、それぞれ sum ÷ len です。
+Two equal choices are 1 bit, four are 2, eight are 3.	同じ確率の選択肢が2つなら 1 ビット、4つなら 2、8つなら 3 です。
+Two files have the same name, but different checksums. What do you know?	2つのファイルは名前が同じですが、チェックサムが違います。何がわかりますか？
+Two numbers: they are added. {}	数値どうし：足し算します。{}
+Two people agree on 90 of 100 texts, but kappa is close to 0. How can that be?	2人は 100 の文章のうち 90 で一致しましたが、カッパは 0 に近い値です。なぜでしょうか？
+Two people each say yes to {}% of the texts, without reading them. How often do they agree, from 0 to 1?	2人が文章を読まずに、それぞれ {}% に「はい」と答えます。どれくらいの割合で一致しますか（0 から 1）？
+Two people have {} friends in common. The first has {} more, the second {} more. How well do they fit, from 0 to 1?	2人には共通の友だちが {} 人います。1人目にはほかに {} 人、2人目にはほかに {} 人います。2人はどれくらい合いますか（0 から 1）？
+Two people, one answer	2人で1つの答え
+Two print lines. The word needs quotes, the number does not.	print の行が2つです。単語には引用符が必要で、数には要りません。
+Two texts fit together. Only a text and a number do not.	文字列どうしは組み合わせられます。組み合わせられないのは、文字列と数値です。
+Two texts: they are joined. {}	文字列どうし：つなげます。{}
+Two values have the positions 0 and 1	2つの値の位置は 0 と 1
+Two values stand side by side with nothing between them. Often a comma or a plus is missing.	2つの値が、間に何もないまま並んでいます。たいていはコンマか + が抜けています。
+Two ways of searching	2つの検索方法
+Type a sentence and press Go. You see every layer work until the next word is chosen.	文を入力して「実行」を押してください。次の言葉が選ばれるまで、すべての層が働くようすが見えます。
+Under Logical layers you see the parts in their order: first words become numbers, then layer after layer passes its result on, and at the end the next word is chosen. Click a layer to see where it lies in the file.	「論理層」には、部品が順番に並んでいます。まず言葉が数になり、次に層から層へ結果が渡され、最後に次の言葉が選ばれます。層をクリックすると、ファイルのどこにあるかがわかります。
+Until it is enough	十分になるまで
+Use more seeds, and change how much the runs differ.	シードを増やし、実行ごとの差の大きさを変えてみましょう。
+Use more steps	ステップを増やす
+Value {}	値 {}
+Value − expected, then divide by the usual spread.	値 − 予想。それをふだんのばらつきで割ります。
+Votes for yes ÷ all votes.	「はい」の票 ÷ すべての票。
+Wait for the first token + tokens ÷ speed.	最初のトークンまでの待ち時間 + トークン数 ÷ 速度。
+Walks from each dot	各点からの散歩の回数
+Watch a real one	本物を見る
+Waves in a second × seconds.	1秒あたりの波の数 × 秒数。
+Wednesday	水曜日
+Weight of the crowd	みんなの重み
+What brings two dots close together on the map?	地図の上で2つの点を近づけるのは何ですか？
+What does "red green blue".split() give?	"red green blue".split() の結果は何ですか？
+What does print("2 + 3") show?	print("2 + 3") は何を表示しますか？
+What does print("5" + "5") show?	print("5" + "5") は何を表示しますか？
+What does the cake cost?	ケーキはいくら？
+What does this player learn?	この選手は何を学びますか？
+What does this show: {}	これは何を表示しますか：{}
+What input() reads: one answer per line	input() が読む内容：1行に1つの答え
+What is not in its text, it cannot see.	渡された文章にないものは見えません。
+What is the last number that range(10) gives?	range(10) が出す最後の数は何ですか？
+What is the third value?	3番目の値は何？
+What is wrong?	何がおかしい？
+What makes a picture slow to paint?	画像を描くのに時間がかかる原因は何ですか？
+What the agent remembers	エージェントが覚えていること
+What the model wrote	モデルが書いたもの
+What the names hold at the end	終了時に各名前が持つ値
+When Python cannot go on, it stops and shows an error. This happens to everyone, every day, and nothing is broken.	Python は先へ進めなくなると、止まってエラーを表示します。誰にでも毎日起こることで、何も壊れていません。
+When an answer from your documents is wrong, there are two possible faults. Perhaps the right page was never found.	自分の文書からの回答が間違っているとき、原因は2つ考えられます。正しいページが見つからなかったのかもしれません。
+When does the full-size picture appear?	元の大きさの画像はいつ現れますか？
+When it hears no new letter, it writes a blank. Two equal letters need a blank between them, or they become one.	新しい文字が聞こえないときは、空白記号を書きます。同じ文字が2つ続く場合は、間に空白記号がないと1つにまとまってしまいます。
+When x is 10	x が 10 のとき
+When you come in, only your own place is new. The nearest things are picked, and the big network sorts just those few.	あなたが来たとき、新しく計算するのはあなたの場所だけです。いちばん近い商品を選び出し、大きなネットワークはその少数だけを並べ替えます。
+Where do a film's two numbers come from?	映画の2つの数はどこから来ますか？
+Where does the seed belong?	シードはどこに書きますか？
+Whether Python is installed	Python がインストールされているか
+Which data was it?	どのデータだった？
+Which day is it {} days after Monday?	月曜日の {} 日後は何曜日？
+Which error does this give: {}	これはどのエラーになりますか：{}
+Which number is the biggest?	いちばん大きい数はどれ？
+Which page answers?	どのページが答えになる？
+Which question is a dictionary made for?	辞書が得意な質問はどれですか？
+Which screws does X-204 need?	X-204 に必要なねじは？
+Which two people will meet next? To test a method, hide some lines that you know. A good method finds them again.	次に知り合うのはどの2人でしょう？ 方法を試すには、わかっている線をいくつか隠します。よい方法なら、それを見つけ出します。
+Who runs the tool?	ツールを実行するのは誰ですか？
+Who will meet next?	次に出会うのは誰？
+Whose voice?	誰の声？
+Why add up the atoms at the end?	最後に原子を足し合わせるのはなぜですか？
+Why are the weights also kept in 32 bits?	重みを 32 ビットでも持っておくのはなぜですか？
+Why can the places of the things be stored?	商品の場所を保存しておけるのはなぜですか？
+Why do the frames look at each other?	なぜフレームどうしが互いを見るのですか？
+Why does a straight road need few steps?	まっすぐな道だと、なぜ少ないステップで済むのですか？
+Why not simply make every piece very big?	なぜ、すべての断片をとても大きくしないのですか？
+Why stop at a small change?	なぜ小さな変化で止めるのですか？
+Why take the mean of exactly seven days?	なぜ、ちょうど7日間の平均をとるのですか？
+Width × height × 3, because each colour pixel holds red, green and blue.	幅 × 高さ × 3。カラーの1ピクセルには赤、緑、青があるからです。
+With a few big steps you leave the bend and miss the goal. Many small steps stay close, but every look takes time.	大きなステップを数回だけだと、カーブから外れてゴールを逃します。小さなステップをたくさん踏めば道に沿えますが、見るたびに時間がかかります。
+With a finished model, go the other way: take one part out and measure again. If the score does not fall, you do not need that part.	完成したモデルなら、逆の方向に進みます。部品を1つ外して、もう一度測ります。スコアが下がらなければ、その部品は要りません。
+With a list you write a loop. With an array you write a * 3 once, and every number is multiplied.	リストではループを書きます。配列なら a * 3 と1回書くだけで、すべての数が掛け算されます。
+With all four, anybody can repeat it. If one is missing, you have to guess again.	4つそろっていれば、誰でも再現できます。1つでも欠けると、また推測することになります。
+With such a place, a machine can also speak in that voice. So never copy a voice without asking its owner.	こうした場所があれば、機械がその声で話すこともできます。だから、本人にたずねずに声をコピーしてはいけません。
+Without a critic it would.	クリティックがなければ、そうなります。
+Without it, it cannot sort them.	これがないと整理できません。
+Without quotes: {}. With quotes: {}	引用符なし：{}。引用符あり：{}
+Without reading the mails it cannot do its job	メールを読めなければ、仕事ができません
+Words in a piece	断片の語数
+Words say well what is in a picture. They say badly where. The same words give a new layout each time.	言葉は、画像に何があるかを伝えるのは得意ですが、どこにあるかは苦手です。同じ言葉でも、毎回ちがう配置になります。
+Work like a professional	プロのように働く
+Work out how many rows stay for training with int(). Then cut with rows[:k] and rows[k:].	学習用に残る行数を int() で計算します。それから rows[:k] と rows[k:] で切り分けます。
+Work out the right side	右側を計算する
+Work out the right side, then store it in x. Go line by line.	右側を計算してから x にしまいます。1行ずつ進めましょう。
+Work shared by many	みんなで分ける仕事
+Work ÷ machines, plus the time for talking.	作業時間 ÷ マシンの数。それに通信の時間を足します。
+Write Python and run it here, with nothing to install	ここで Python を書いて実行できます。インストールは不要です
+Write Python and run it here, with nothing to install.	ここで Python を書いて実行できます。インストールは不要です。
+Write a function	関数を書く
+Write a function that judges a model	モデルを評価する関数を書く
+Write a program	プログラムを書く
+Write accuracy(said, truth). It gives back the share of places where the two lists say the same.	accuracy(said, truth) を書いてください。2つのリストの値が同じになっている位置の割合を返します。
+Write attend(q, keys, values). Score every key with the dot product with q, turn the scores into shares with softmax, and give back the sum of values times shares.	attend(q, keys, values) を書いてください。q との内積ですべてのキーに点数をつけ、softmax で点数を割合に変え、values に割合を掛けた合計を返します。
+Write celsius(f). It gives back (f − 32) × 5 ÷ 9.	celsius(f) を書いてください。(f − 32) × 5 ÷ 9 を返します。
+Write cosine(a, b): the dot product of the two lists, divided by the length of a times the length of b. The length is the root of the sum of the squares.	cosine(a, b) を書いてください。2つのリストの内積を、a の長さと b の長さを掛けたもので割ります。長さは、2乗の合計の平方根です。
+Write dot(a, b). It multiplies the numbers at the same place and adds everything up. Every layer of a network does this.	dot(a, b) を書いてください。同じ位置の数どうしを掛けて、すべて足します。ネットワークのどの層もこれを行います。
+Write down every run	すべての実行を書き留める
+Write guess(x, rows). Each row is a pair of a number and a name. Give back the name whose number is closest to x.	guess(x, rows) を書いてください。各行は、数と名前の組です。数が x にいちばん近い名前を返します。
+Write in word: "above" when x is bigger than 0, "below" when it is smaller, and "zero" otherwise.	word に入れてください。x が 0 より大きければ "above"、小さければ "below"、それ以外は "zero" です。
+Write is_prime(n). It gives back True when only 1 and n itself go into n. 1 is not a prime number.	is_prime(n) を書いてください。n を割り切るのが 1 と n 自身だけなら True を返します。1 は素数ではありません。
+Write learn(text). It gives back a dict: for every word, the word that follows it most often. If two follow equally often, take the one that came first.	learn(text) を書いてください。辞書を返します。すべての単語について、そのあとにいちばんよく来る単語です。2つが同じ回数なら、先に出てきたほうを選びます。
+Write matmul(a, b). The number in row i and column j is row i of a times column j of b, added up.	matmul(a, b) を書いてください。i 行 j 列の数は、a の i 行と b の j 列を掛けて足したものです。
+Write median(v). It puts the numbers in order and gives back the middle one. With an even count it gives the average of the two in the middle.	median(v) を書いてください。数を順に並べ、真ん中の数を返します。個数が偶数なら、真ん中の2つの平均を返します。
+Write merge(pieces). Find the two neighbours that stand side by side most often, and join them everywhere. Give back the new list. If two pairs are equally frequent, take the one that came first.	merge(pieces) を書いてください。隣どうしに並ぶことがいちばん多い2つを見つけ、すべての場所でつなげます。新しいリストを返します。2組が同じ回数なら、先に出てきたほうを選びます。
+Write miss(guesses, truth): the average distance between the two lists. Then store in simple the miss of the rule tomorrow is like today, for the list sales.	miss(guesses, truth) を書いてください。2つのリストの平均の距離です。それから、リスト sales について、「明日は今日と同じ」というルールの誤差を simple に入れてください。
+Write neuron(x, w, b): multiply the inputs by the weights, add everything up, add b, and give back 0 if the result is below 0.	neuron(x, w, b) を書いてください。入力に重みを掛け、すべて足し、b を足します。結果が 0 より小さければ 0 を返します。
+Write run(plan). Each step of the plan is a pair: the name of a tool and its list of inputs. Where an input is the text last, put in the result of the step before. Give back the final result.	run(plan) を書いてください。計画の各ステップは、ツールの名前と入力のリストの組です。入力が文字列 last のところには、前のステップの結果を入れます。最後の結果を返してください。
+Write scale(v). It gives back a new list where the smallest value has become 0, the largest 1, and the rest lies in between.	scale(v) を書いてください。いちばん小さい値が 0、いちばん大きい値が 1、残りがその間になった新しいリストを返します。
+Write score(question, page). It gives back how many different words of the question are also in the page. Capital letters do not count.	score(question, page) を書いてください。質問に含まれる違う単語のうち、ページにもあるものの数を返します。大文字と小文字は区別しません。
+Write scores(said, truth) for lists of 0 and 1. It gives back two numbers: of all the ones it said, how many were right, and of all the true ones, how many it found.	0 と 1 のリストに対して scores(said, truth) を書いてください。2つの数を返します。1 と答えたもののうち正しかった割合と、本当に 1 のもののうち見つけた割合です。
+Write search(question, pages). It gives back the position of the page that fits best: add up the weights of the question's words that are on the page. If two are equal, take the first.	search(question, pages) を書いてください。いちばん合うページの位置を返します。質問の単語のうち、そのページにあるものの重みを足します。同点なら最初のものを選びます。
+Write softmax(v). Take math.exp of every score and divide each by their sum. The results add up to 1.	softmax(v) を書いてください。すべての点数の math.exp をとり、それぞれを合計で割ります。結果を足すと 1 になります。
+Write split(rows, share). It gives back two lists: the first rows for training, and the last ones for the test. share is the part for the test, for example 0.25.	split(rows, share) を書いてください。2つのリストを返します。最初のほうの行は学習用、最後のほうの行はテスト用です。share はテスト用の割合で、たとえば 0.25 です。
+Write step(points, a, b). Every point joins the closer one of the two centres a and b. Give back the two new centres: the average of each group. A tie goes to a.	step(points, a, b) を書いてください。どの点も、2つの中心 a と b のうち近いほうに入ります。新しい2つの中心、つまり各グループの平均を返します。同じ距離なら a に入れます。
+Write the import line at the top of the program.	import の行はプログラムのいちばん上に書いてください。
+Write the key in square brackets and you get its value. The word in asks whether a key is there.	角かっこの中にキーを書くと、その値が得られます。in という語は、キーがあるかどうかを尋ねます。
+Write the loop behind every AI agent yourself, then watch a real one at work.	どの AI エージェントの中にもあるループを自分で書き、それから本物が働くようすを見てみましょう。
+Write the name with a value in brackets, and the work is done with this value. return gives the result back.	名前と、かっこに入れた値を書くと、その値で作業が行われます。return が結果を返します。
+Write two lines, press Run to see what they print, then press Check.	2行書き、「実行」を押して何が表示されるかを見てから、「確認」を押してください。
+Write weight(word, pages). It gives back math.log(number of pages ÷ number of pages with the word). A word that is on every page gets 0. A word on no page gets 0 too.	weight(word, pages) を書いてください。math.log(ページの数 ÷ その単語を含むページの数) を返します。すべてのページにある単語は 0 です。どのページにもない単語も 0 です。
+Write your first programs	はじめてのプログラムを書く
+Write your program here	ここにプログラムを書いてください
+Write: Answer only from this text. Paste the page you found, then ask. Ask also something that is not on the page: does it admit that?	「この文章だけをもとに答えて」と書きます。見つけたページを貼り付けて、質問してください。ページに書かれていないことも尋ねましょう。わからないと認めるでしょうか？
+X-204 makes a noise	X-204 から異音がする
+X-204: the parts	X-204：部品
+X-205: the parts	X-205：部品
+Yes, 25 is enough	はい、25 で足りる
+Yes, if it gets more time	はい、もっと時間があれば
+Yes, it beats the simple guess	はい、単純な予測に勝っています
+Yes, it is on the screen	はい、画面に出ているから
+Yes, it judges better	はい、判断がより正確だから
+Yes, their places are close	はい、場所が近いから
+Yes. 3 of 4 is much more than 3 of 30.	はい。4 人中 3 人は、30 人中 3 人よりずっと大きな割合です。
+Yes. 4 × 8 is 32.	はい。4 × 8 は 32 です。
+Yes. 5 + 2 is worked out first, then stored in x.	はい。先に 5 + 2 を計算し、それから x にしまいます。
+Yes. A big piece is about many things, so it fits no question well.	はい。大きな断片にはいろいろな話題が入るので、どの質問にもぴったり合いません。
+Yes. A faster cable helps more than another machine.	はい。マシンをもう1台増やすより、速いケーブルのほうが役立ちます。
+Yes. A sum does not care who comes first.	はい。足し算では、誰が先に来ても同じです。
+Yes. A thousand tiny steps could add up to nothing.	はい。ごく小さなステップを 1,000 回足しても、何も変わらないことがあります。
+Yes. All that happens in one slice melts into one column.	はい。1つのスライスの中で起きたことは、すべて1列に溶け合います。
+Yes. All the steps before happen in the small code.	はい。それまでのステップはすべて、小さなコードの中で進みます。
+Yes. Both are texts, so they are joined.	はい。どちらも文字列なので、つながります。
+Yes. Compute them once, use them for everybody.	はい。一度計算すれば、全員に使えます。
+Yes. Equal length and equal height sound lifeless.	はい。長さも高さも同じだと、生き生きと聞こえません。
+Yes. Even one letter is enough.	はい。1文字違うだけで十分です。
+Yes. Far away now counts as the same person.	はい。遠く離れていても、同じ人とみなされます。
+Yes. Good samplers need fewer of them.	はい。よいサンプラーほど少ない回数で済みます。
+Yes. High and low days cancel out.	はい。売れる日と売れない日が打ち消し合います。
+Yes. It cuts at the spaces.	はい。空白のところで切り分けます。
+Yes. It is seen at once.	はい。すぐに目に入ります。
+Yes. It is shown to people who like similar films.	はい。似た映画が好きな人に表示します。
+Yes. It starts at 0 and stops before 10. That makes ten numbers.	はい。0 から始まり、10 の手前で止まります。全部で10個の数です。
+Yes. Less noise leaves more of your picture.	はい。ノイズが少ないほど、元の画像が多く残ります。
+Yes. Lines say where, much better than words.	はい。場所を伝えるなら、言葉より線のほうがずっと確かです。
+Yes. Meeting often means belonging together.	はい。よく出会うなら、たいてい同じ仲間です。
+Yes. More and different cases tell you more.	はい。いろいろな例を増やすほど、多くのことがわかります。
+Yes. New tries will show if it was right.	はい。正しかったかどうかは、新しい試行でわかります。
+Yes. No try was better than the others.	はい。どの試行も、ほかよりよくはありませんでした。
+Yes. One short line, 1,000 additions.	はい。短い1行で、1,000 回の足し算です。
+Yes. Only return hands a value back to the program.	はい。値をプログラムに返すのは return だけです。
+Yes. Only the kept rows are in the sum.	はい。合計に入っているのは、残った行だけです。
+Yes. Only the numbers between two floors must travel.	はい。運ぶのは、階と階の間の数だけです。
+Yes. Position 0 is 5, position 1 is 8.	はい。位置 0 が 5、位置 1 が 8 です。
+Yes. Slips are put right before they are carried along.	はい。ミスが先へ持ち越される前に直せます。
+Yes. So one look is good for a long step.	はい。だから1回見れば、長いステップにも使えます。
+Yes. That is how it will be used.	はい。実際にもそのように使われます。
+Yes. That is what the notes are for.	はい。メモはそのためにあります。
+Yes. That is why it can check the form first.	はい。だから、先に書式を確かめられます。
+Yes. The first two o join, the o after the blank is a new one.	はい。最初の2つの o はまとまり、空白記号のあとの o は新しい文字です。
+Yes. The name is the key, the price is its value.	はい。名前がキーで、値段がその値です。
+Yes. The number must match sign by sign.	はい。番号は1文字ずつ一致しなければなりません。
+Yes. The page is there, the answer does not follow it.	はい。ページはあるのに、回答がそれに従っていません。
+Yes. The red car stays red, and moves smoothly.	はい。赤い車は赤いまま、なめらかに動きます。
+Yes. The variable is probably called price.	はい。その変数の名前は、おそらく price です。
+Yes. Then agreeing is easy, even without reading.	はい。それなら、読まなくても簡単に一致します。
+Yes. Then check that real faults are still found.	はい。そのうえで、本当の故障がまだ見つかるか確かめます。
+Yes. Then you see if the lead is bigger than the spread.	はい。差がばらつきより大きいかどうかがわかります。
+Yes. Then you see which one did it.	はい。どちらが原因かがわかります。
+Yes. These chances are called the policy.	はい。この確率のことを方策と呼びます。
+Yes. They are moved until the known stars fit.	はい。わかっている星に合うまで動かされます。
+Yes. What stands in quotes is shown as it is.	はい。引用符の中身はそのまま表示されます。
+Yes. Without it the run cannot be repeated exactly.	はい。これがないと、その実行を正確には再現できません。
+Yes. You get exactly what you pay for.	はい。報酬を出したとおりのものが返ってきます。
+Yes: 2 mistakes for 10 words.	はい。10 語に対して間違いが 2 つです。
+Yes: 5 − 8 = −3.	はい。5 − 8 = −3 です。
+Yesterday as a column	昨日を列にする
+You ask about a "car". The page only says "vehicle". Will search by meaning find it?	「車」について質問します。ページには「自動車」としか書いてありません。意味による検索で見つかりますか？
+You can repeat it, and check the result	再現でき、結果も確かめられます
+You can repeat it, but not check if it is the same	再現はできますが、同じかどうかは確かめられません
+You cannot compare the two	この2つは比べられません
+You changed the data and the model size. The score fell. What do you do?	データとモデルの大きさを変えたら、スコアが下がりました。どうしますか？
+You double the machines, but training is hardly faster. Why?	マシンを2倍にしたのに、学習はほとんど速くなりません。なぜですか？
+You get 6 points. Is that good? If you expected 3, it is great. If you expected 9, it is not.	6点を取りました。よい結果でしょうか？ 3点を予想していたなら上出来です。9点を予想していたなら、そうではありません。
+You get what you pay for	報酬を出したとおりのものが返ってくる
+You have {} days and make two columns: {} days back and {} days back. How many full rows are there?	{} 日分のデータから2つの列を作ります。{} 日前と {} 日前です。すべて埋まった行はいくつありますか？
+You like your picture, but want an evening sky. So do not start from pure noise. Start from your picture with some noise on it.	画像は気に入っているけれど、空を夕焼けにしたい。それなら、純粋なノイズからではなく、自分の画像に少しノイズをのせたところから始めます。
+You look for the invoice with the number 88-1207. Which search helps most?	番号 88-1207 の請求書を探しています。いちばん役立つ検索はどれですか？
+You may be asked for a yes, but you do not run it yourself.	許可を求められることはありますが、自分で実行するわけではありません。
+You reward a chat model for long answers. What will you get?	チャットモデルに、長い回答への報酬を出します。何が返ってきますか？
+You see less well when something happens	何かが起きた時刻がわかりにくくなる
+You set the limit very wide. What happens?	しきい値をとても広くしました。どうなりますか？
+You stopped it.	あなたが止めました。
+You try three ideas at once, and the score goes up by 5. Which idea was it? You cannot know.	3つのアイデアを同時に試すと、スコアが 5 上がりました。どのアイデアのおかげでしょう？ 知ることはできません。
+You want batches of 64 examples, because they give calm steps. But only 16 fit into the memory.	ステップが安定するので、64 例のバッチを使いたいとします。でも、メモリに入るのは 16 例だけです。
+You want batches of {}. Only {} examples fit in the memory. How many passes are added up before one step?	{} 例のバッチにしたいのですが、メモリには {} 例しか入りません。1ステップの前に何回分を足し合わせますか？
+You want the house exactly on the left. What helps most?	家をちょうど左に置きたいとします。いちばん役立つのは何ですか？
+You want to guess tomorrow. Which column is not allowed?	明日を予測したいとします。使ってはいけない列はどれですか？
+You wrote dot and softmax before. values are plain numbers here.	dot と softmax は前に書きました。ここでの values はただの数です。
+Your first line	はじめの1行
+Your machines are joined by a slow cable. How do you cut the model?	マシンどうしは遅いケーブルでつながっています。モデルをどう分けますか？
+Your new idea scores 1 point more, with one seed each. What now?	新しいアイデアのスコアが1点高くなりました。どちらもシードは1つだけです。次はどうしますか？
+Your own functions	自分で作る関数
+Your program is right for all 8 animals of your test. What does that tell you?	あなたのプログラムは、テストした 8 匹すべてで正解でした。これは何を意味しますか？
+Your program reads the form, checks it and runs the tool. The model itself runs nothing.	あなたのプログラムが書式を読み、確かめて、ツールを実行します。モデル自身は何も実行しません。
+Your question gets a place on the same map. The pieces that lie nearest are found.	質問も同じ地図の上に場所を持ちます。そのいちばん近くにある断片が見つかります。
+a and b are texts. Store their average as a number in mean.	a と b は文字列です。その平均を数値として mean に入れてください。
+a and b hold two numbers. Make them trade places. It must work for any numbers.	a と b は2つの数を持っています。中身を入れ替えてください。どんな数でも動かなければなりません。
+a form, nothing more	ただの書式で、それだけ
+a goal	ゴール
+a house, a tree and the sun	家と木と太陽
+a is a NumPy array with 1,000 numbers. What does a + 1 do?	a は 1,000 個の数を持つ NumPy 配列です。a + 1 は何をしますか？
+a line it cannot read	読めない行
+a little room is left to work in	作業用に少し余裕を残しています
+a look after each step	ステップごとに確認
+a miss	外れ
+a name it does not know	知らない名前
+a position that is not there	存在しない位置
+a summer day	夏の昼
+a winter night	冬の夜
+abs(x − number) is the distance. Remember the smallest one so far and its name.	abs(x − 数) が距離です。これまででいちばん小さい距離と、その名前を覚えておきます。
+adding up	足し合わせる
+after one lucky try	一度のまぐれのあと
+after place 5: nothing	5位より下：0点
+after the second look	もう一度見たあと
+all 64 at once	64 例を一度に
+all fields are filled in	すべての欄が埋まっている
+all talk in every layer	すべての層で全員が通信
+almost the same place	ほとんど同じ場所
+an autumn evening	秋の夕方
+and so on, for ever	こうして、いつまでも続く
+append() puts one more value at the end. len() tells how many values there are.	append() は最後に値を1つ加えます。len() は値がいくつあるかを教えます。
+best order	いちばんよい順番
+beyond chance	偶然を超えた分
+bigger model	モデルを大きくする
+bok	bok
+book	book
+boook	boook
+both yes	両方「はい」
+bread	パン
+brought	取得した
+by chance: {}	偶然の一致：{}
+cake	ケーキ
+cards of {} GB: {}	{} GB のカード：{}
+chance of right and wrong tries together	正解と不正解の試行を合わせた確率
+chance of the best move, seven runs each	いちばんよい動きの確率、それぞれ7回実行
+checked first, then run	先に確かめてから実行
+clean floor	きれいな床
+cleans, then rests	掃除して、休む
+cold	冷たい
+critic	クリティック
+cups sold, day by day	毎日の売れたカップ数
+data	データ
+def gives a name to a piece of work. The lines below it say what to do. Nothing runs yet.	def は、ひとまとまりの作業に名前をつけます。その下の行が、何をするかを表します。まだ何も動きません。
+def, the name, the brackets, a colon. return gives the answer back.	def、名前、かっこ、コロンです。return が答えを返します。
+delete your files	あなたのファイルを削除する
+digits	桁
+dirt	ごみ
+distance from what was expected	予想からの距離
+dropout	ドロップアウト
+each mark: ten times longer	1目盛り：時間は10倍
+each slice becomes one column	1つのスライスが1列になる
+elif asks the next question when the first answer was no. else takes everything that is left. Only one way runs.	elif は、最初の答えが「いいえ」のとき、次の質問をします。else は残りすべてを受け持ちます。動く道は1つだけです。
+error: a field is empty	エラー：空の欄があります
+error: no such tool	エラー：そのツールはありません
+even steps for the ear	耳には等しい間隔
+every hour, for three days	1時間ごと、3日間
+everything	すべて
+exact words	言葉の一致
+exactly one run fits	当てはまる実行は、ちょうど1つ
+expected {}	予想 {}
+fallen off	落ちたもの
+field missing	欄が抜けている
+file of notes	メモのファイル
+first look	1回目に見る
+first search alone	最初の検索だけ
+fit: {}	適合度：{}
+float() turns a text into a number. Add first, then divide.	float() は文字列を数値に変えます。先に足して、それから割ります。
+for people	人用
+for takes the values of a list one after another. The lines moved to the right run once for each value.	for は、リストの値を順番に取り出します。右にずらした行は、値ごとに1回ずつ動きます。
+for things	商品用
+four passes, then ÷ 4	4回通してから ÷ 4
+friends in common	共通の友だち
+fruit	果物
+gold: the pages that really help	金色：本当に役立つページ
+good	よい
+hardly better than chance	偶然とほとんど変わらない
+helper network	補助のネットワーク
+how far off	ずれの大きさ
+i % 3 == 0 means: 3 goes into i with nothing left. Ask about both first.	i % 3 == 0 は、i が 3 で割り切れるという意味です。先に両方の場合を尋ねましょう。
+if asks a question. The lines moved to the right below it belong to it. They run only when the answer is yes.	if は質問をします。その下で右にずらした行が if に属し、答えが「はい」のときだけ動きます。
+if, elif and else. Every question ends with a colon.	if、elif、else を使います。どの質問もコロンで終わります。
+in the code	コードの中
+in the file of notes	メモのファイルの中
+in the log	ログの中
+in the picture	画像の中
+input() waited for an answer and there was none. Write the answers in the box under the program, one per line.	input() が答えを待ちましたが、答えがありませんでした。プログラムの下の欄に、1行に1つずつ答えを書いてください。
+int() makes a whole number from a text, and float() a number with a decimal point. str() makes a text from a number.	int() は文字列から整数を、float() は小数点のある数を作ります。str() は数値から文字列を作ります。
+it could be any of {} runs	{} 通りの実行のどれでもありえます
+it dissolves	水に溶ける
+keep it	残す
+kinds that do not fit	組み合わせられない種類
+known stars	わかっている星
+last week	先週
+learn	学ぶ
+leave it out	外す
+left behind	取り残された
+len() would count them. split() gives the words themselves.	数えるのは len() です。split() は単語そのものを返します。
+letters	文字
+limit: {} steps	上限：{} ステップ
+long and short, up and down: the melody	長短と上がり下がり：これがメロディー
+look	見る
+looks	見る回数
+low tones left, high tones right	左が低い音、右が高い音
+lower(), then replace twice, then split().	lower()、次に replace を2回、それから split() です。
+machines	マシン
+machines: {}	マシン数：{}
+mask	マスク
+math.sqrt takes the root. Use one small function for the dot product three times.	math.sqrt が平方根を出します。内積の小さな関数を1つ書き、3回使いましょう。
+max(0, value) cuts off everything below zero.	max(0, 値) は、ゼロより小さい部分をすべて切り捨てます。
+meaning	意味
+memory of one pass	1回分のメモリ
+met on this walk	この散歩で出会った点
+milk	牛乳
+more data	データを増やす
+more of this	これを増やす
+new chance ÷ old chance	新しい確率 ÷ 前の確率
+new picture	新しい画像
+no word is the same	同じ単語は1つもない
+none: it was trained here from random numbers	なし：ここで、ランダムな数から学習しました
+not friendly	好意的でない
+nothing changes	何も変わらない
+numbers in every step	1ステップあたりの数の個数
+nuts	ナッツ
+on the desk	机の上
+one batch	1つのバッチ
+one close look: {} ms, comparing two places: {} ms	詳しく見る1回：{} ミリ秒、2つの場所の比較：{} ミリ秒
+one guess for each slice	スライスごとに推測を1つ
+one look	1回見る
+one look at the end	最後に一度だけ確認
+one piece holds it all	1つの断片に全部入っている
+only the sky is new	空だけが新しい
+other friends	ほかの友だち
+own taste	本人の好み
+page followed	ページに従った
+page found	ページを発見
+person {}	人 {}
+print always shows what stands in its brackets.	print は、かっこの中身を必ず表示します。
+print needs brackets around what it shows.	print で表示するものは、かっこで囲みます。
+print only shows a value on the screen. return hands it back, so the program can go on calculating with it.	print は値を画面に表示するだけです。return は値を返すので、プログラムはその値で計算を続けられます。
+range stops just before the number in the brackets.	range は、かっこの中の数のちょうど手前で止まります。
+range(1, 101) gives 1 to 100. Add each one to total.	range(1, 101) は 1 から 100 までを出します。1つずつ total に足してください。
+range(4) gives 0, 1, 2, 3. Add them one after the other.	range(4) は 0, 1, 2, 3 を出します。順番に足していきましょう。
+range(5) gives the numbers 0, 1, 2, 3, 4. It stops before 5. Use it when you want to count.	range(5) は 0, 1, 2, 3, 4 という数を出し、5 の手前で止まります。数え上げたいときに使います。
+replace() swaps one piece for another. Step by step, a messy text becomes a clean list of words.	replace() は一部を別のものに置き換えます。1歩ずつ、乱れた文章が整った単語のリストになります。
+rest	残り
+right in the end	最終的に正解
+room for {}	{} 例まで入る
+round after round, a fifth more	回を重ねるごとに5分の1ずつ増加
+runs: {}	実行回数：{}
+said	話された言葉
+same as last week	先週と同じ
+same model, same data	同じモデル、同じデータ
+second look	2回目に見る
+seconds holds a length of time. Store the full minutes in minutes and what is left over in rest.	seconds には時間の長さが入っています。ちょうど何分かを minutes に、余りを rest に入れてください。
+send your mails to a stranger	あなたのメールを他人に送る
+set(text.lower().split()) holds every word once. & gives what two sets share.	set(text.lower().split()) は、どの単語も1回だけ持ちます。& は、2つの集合に共通するものを返します。
+share right	正解の割合
+sketch	下絵
+sorted(v) gives a new list in order. len(v) // 2 is the middle position.	sorted(v) は、順に並べた新しいリストを返します。len(v) // 2 が真ん中の位置です。
+sounds	音
+split() cuts a text into a list of words. join() makes one text from a list, with a sign of your choice between.	split() は文字列を単語のリストに切り分けます。join() はリストから1つの文字列を作り、間に好きな記号を入れます。
+step {} of {}	ステップ {} / {}
+steps of the job	仕事のステップ数
+swapped	置き換え
+t = {}. If t > {} it prints hot, elif t > {} it prints mild, else cold. What is printed?	t = {}。t > {} なら hot、elif t > {} なら mild、それ以外なら cold を表示します。何が表示されますか？
+t is 25. The code asks: if t > 25. Does the line moved to the right below it run?	t は 25 です。コードは if t > 25 と尋ねます。その下で右にずらした行は動きますか？
+talking	通信
+the answer	答え
+the answer is cut	答えが切れている
+the blank keeps them apart	空白記号が2つを分ける
+the crowd	みんな
+the film	映画
+the first five	上位5つ
+the hidden film	隠した映画
+the mean	平均
+the meaning is the opposite	意味は正反対
+the meaning is the same	意味は同じ
+the middle way	中間の向き
+the model writes	モデルが書くもの
+the new person	新しい人
+the page that was found	見つかったページ
+the program	プログラム
+the same map	同じ地図
+the same spot, before and after	前後のフレームの同じ場所
+the step	ステップ
+the summary	要約
+the wave: {} swings in all	波：全部で {} 回の振れ
+the weight is	実際の重み
+the weight should be	あるべき重み
+the whole text	文章全体
+they agree: {}	実際の一致：{}
+this list	このリスト
+this tool exists	このツールはある
+three moves, equal chances	3つの動き、同じ確率
+tips out its bin	ごみ箱をひっくり返す
+today	今日
+tones about {} Hz apart can be told apart	約 {} Hz 離れた音を区別できます
+total = {}. What is total after this loop: {}	total = {}。このループのあと、total はいくつですか：{}
+two looks	2回見る
+up to {}	最大 {}
+very good	とてもよい
+w = w − rate × slope of w, and the same for b.	w = w − rate × w の傾き。b も同じです。
+waits	待つ
+what a hidden order can do	隠された命令にできること
+what the push is worth	押す効果
+while asks its question before every round. As long as the answer is yes, it goes round once more.	while は、1周ごとに始める前に質問をします。答えが「はい」である限り、もう1周します。
+while thick < 1000. Double thick and add 1 to folds in every round.	while thick < 1000 です。1周ごとに thick を2倍にし、folds に 1 を足します。
+with a critic	クリティックあり
+with checks	確認あり
+with noise	ノイズ入り
+without a critic	クリティックなし
+without any	除外は
+without checks	確認なし
+without {}	{} なし
+work	作業
+write clearer rules	もっと明確なルールを書く
+write in your name	あなたの名前で書く
+wrong name	間違った名前
+x = {}. What is x after this loop: {}	x = {}。このループのあと、x はいくつですか：{}
+x starts at 1. The loop runs while x > 0 and adds 1 to x each time. When does it end?	x は 1 から始まります。ループは x > 0 の間動き、毎回 x に 1 を足します。いつ終わりますか？
+x stays 1. The loop never ends.	x は 1 のままです。ループは終わりません。
+yesterday	昨日
+your picture	元の画像
+zip(said, truth) walks through both lists together. Count the hits and divide.	zip(said, truth) は、両方のリストを一緒に進みます。当たりを数えて割ります。
+{} GB, with room to work {} GB	{} GB、作業用の余裕を含めて {} GB
+{} What does this show: {}	{} これは何を表示しますか：{}
+{} What is f(f({}))?	{} f(f({})) はいくつですか？
+{} What is in x at the end?	{} 最後の x の中身は何ですか？
+{} What is {}?	{} {} はいくつですか？
+{} billion numbers change from 32 bits to 16 bits. How many gigabytes are saved?	{} × 10億個の数を 32 ビットから 16 ビットに変えます。何 GB 節約できますか？
+{} characters	{} 文字
+{} columns × 80 bands = {} numbers a second	{} 列 × 80 帯域 = 1秒あたり {} 個の数
+{} false alarms	誤報 {} 件
+{} frames, {} numbers	{} フレーム、数は {} 個
+{} gives {}, but it should give {}.	{} は {} になりましたが、正しくは {} です。
+{} goes in, {} comes out	{} が入り、{} が出る
+{} ms each	それぞれ {} ミリ秒
+{} ms long, about {} waves a second	長さ {} ミリ秒、1秒に約 {} 個の波
+{} of 4 moves are raised. Mean size of a push: {}	4つの動きのうち {} つを引き上げ。押す力の平均：{}
+{} of 4 useful pages kept, {} without the second look	役立つ 4 ページのうち {} ページを保持、もう一度見ない場合は {} ページ
+{} of 50 steps, every spot may change	50 ステップ中 {}、どの場所も変わりえます
+{} of 50 steps, {} of your picture stays	50 ステップ中 {}、元の画像は {} 残ります
+{} of the picture agrees with the sketch	画像と下絵の一致：{}
+{} of the words found are the answer	見つかった言葉のうち、答えは {}
+{} of {} details are left	{} / {} 個の細かい点が残っています
+{} of {} details can still be found	{} / {} 個の細かい点がまだ見つかります
+{} of {} faults found	故障 {} / {} 件を発見
+{} of {} right. No limit does better.	{} / {} 正解。これよりよいしきい値はありません。
+{} of {} right: +{} for right, −{} for wrong	{} / {} 正解：正解に +{}、不正解に −{}
+{} of {} right: nothing to learn	{} / {} 正解：学ぶことがありません
+{} of {} rows kept, mean {}	{} / {} 行を残しました。平均 {}
+{} of {} signs are different	{} / {} 文字が違います
+{} own taste, {} the crowd	本人の好み {}、みんな {}
+{} pages are found but not followed: work on the answers first	{} ページは見つかったのに従っていません：まず回答を改善しましょう
+{} pages are not found: work on the search first	{} ページが見つかっていません：まず検索を改善しましょう
+{} pages brought at once	一度に {} ページを取得
+{} pieces, {} words to store	断片 {} 個、保存する語数は {}
+{} rounds	{} 周
+{} rows left, the guess is off by {} cups	残った行は {}、予測の誤差は {} カップ
+{} shared	共通 {}
+{} shots	シュート {} 本
+{} spreads	ばらつきの {} 倍
+{} stands {} times in a text of {} words	{} は {} 回出てきます（全 {} 語）
+{} steps, {} of the way off at the end	{} ステップで、最後のずれは道のりの {}
+{} steps: all right in {} of 100 jobs, with checks in {}	{} ステップ：すべて正しいのは 100 件中 {} 件、確認ありなら {} 件
+{} swapped, {} missing, {} added: word error rate {}	置き換え {}、抜け {}、余分 {}：単語誤り率 {}
+{} times as fast	{} 倍の速さ
+{} times as fast. Talking takes {} of each step	{} 倍の速さ。通信が各ステップの {} を占めます
+{} times faster	{} 倍速い
+{} times the old chance, and it counts in full	前の確率の {} 倍で、そのまま数えます
+{} times the old chance, but it counts as {}	前の確率の {} 倍ですが、{} 倍として数えます
+{} words were said. {} were swapped, {} are missing, {} were added. What is the word error rate in %?	{} 語が話されました。{} 語が置き換わり、{} 語が抜け、{} 語が余分に入りました。単語誤り率は何 % ですか？
+{} × {} × {} = {} runs to try	{} × {} × {} = 試す実行は {} 通り
+“{}”: with no blank between them, two l became one	「{}」：間に空白記号がないので、2つの l が1つになりました
+do it	実行

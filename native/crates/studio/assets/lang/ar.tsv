@@ -18497,3 +18497,1475 @@ your machine and its electricity	جهازك وكهرباؤه
 “{}”: {} after its own prompt, {} after the other	«{}»: {} بعد موجّهه، {} بعد الآخر
 “{}”: {}%, place {}	«{}»: {}%، المرتبة {}
 … and {} more	… و{} أخرى
+"#" * 3 gives ###.	"#" * 3 يعطي ###.
+(Swapped + missing + added) ÷ words said.	(المستبدلة + الناقصة + المضافة) ÷ الكلمات التي قيلت.
+(x − smallest) ÷ (largest − smallest) for every x.	(x − الأصغر) ÷ (الأكبر − الأصغر) لكل x.
++ joins a text only with a text. Turn the number into text with str(), or put a comma inside print.	علامة + تصل نصًا بنص فقط. حوّل الرقم إلى نص باستخدام str()، أو ضع فاصلة داخل print.
+// divides and drops the rest. % gives only the rest.	// يقسم ويُسقط الباقي. و% يعطي الباقي وحده.
+1,000 ÷ step gives the columns in a second. Times the bands.	1,000 ÷ المسافة بين الشرائح تعطي الأعمدة في الثانية. ثم × النطاقات.
+10 words were said. One was swapped and one is missing. What is the word error rate?	قيلت 10 كلمات. استُبدلت واحدة ونقصت واحدة. ما معدل خطأ الكلمات؟
+2 (keys and values) × layers × width × tokens × bytes.	2 (المفاتيح والقيم) × الطبقات × العرض × الرموز × البايتات.
+2 is at position 2, the last one.	2 في الموضع 2، وهو الأخير.
+25 is not bigger than 25. For that you write >=, bigger or equal.	25 ليست أكبر من 25. لذلك تكتب >=، أي أكبر أو يساوي.
+32 passes	32 تمريرة
+4 passes	4 تمريرات
+5 is at position 0, because counting starts at 0.	5 في الموضع 0، لأن العدّ يبدأ من 0.
+600 days of a bakery: weekday, warmth, offer, the sales of yesterday and of a week ago, and the kilos sold. Train a network to predict a number	600 يوم من عمل مخبز: يوم الأسبوع، ودرجة الدفء، والعرض، ومبيعات الأمس ومبيعات ما قبل أسبوع، والكيلوغرامات المبيعة. درّب شبكة على التنبؤ برقم
+7 billion weights	7 مليارات وزن
+70% yes from each	70% نعم من كل منهما
+8 examples fit. You want a batch of 32. How many passes come before one step?	تتسع الذاكرة لـ 8 أمثلة. تريد دفعة من 32. كم تمريرة تسبق خطوة واحدة؟
+8 passes	8 تمريرات
+A big batch on a small machine	دفعة كبيرة على آلة صغيرة
+A bracket was opened and never closed. Count the opening and closing brackets.	فُتح قوس ولم يُغلق. عُدّ أقواس الفتح وأقواس الإغلاق.
+A check after each step	فحص بعد كل خطوة
+A check that the program itself makes was not true.	فحص يجريه البرنامج نفسه لم يتحقق.
+A checksum works like a fingerprint. It reads the whole file and makes one short code out of it.	يعمل المجموع الاختباري مثل بصمة الإصبع. يقرأ الملف كله ويصنع منه رمزًا قصيرًا واحدًا.
+A cleaning robot gets a point for every bit of dirt it picks up. That sounds fair.	يحصل روبوت تنظيف على نقطة عن كل قطعة وسخ يلتقطها. يبدو هذا عادلًا.
+A cleverer way looks twice for each step: here, and where the step would end. It goes the middle way.	هناك طريقة أذكى تنظر مرتين في كل خطوة: هنا، وحيث ستنتهي الخطوة. ثم تسلك الطريق الأوسط.
+A column holds {}. You keep the values above {}. What is their mean?	في عمود القيم {}. تُبقي القيم الأكبر من {}. ما متوسطها؟
+A computer's chance is a fixed list of numbers. The seed says where it begins. Same seed, same list.	صدفة الحاسوب قائمة ثابتة من الأرقام. والبذرة تحدد أين تبدأ. البذرة نفسها تعطي القائمة نفسها.
+A detail was left out of the summary, and the page is gone. What can the agent do?	سقط تفصيل من الملخص، والصفحة لم تعد موجودة. ماذا يستطيع الوكيل أن يفعل؟
+A dictionary keeps each value under a name instead of a position. This name is called the key.	يحفظ القاموس كل قيمة تحت اسم بدلًا من موضع. ويسمى هذا الاسم المفتاح.
+A faster model	نموذج أسرع
+A few tries may have been luck	لأن بضع محاولات قد تكون حظًا
+A film came out today and nobody has clicked it. How can it still be suggested?	صدر فيلم اليوم ولم ينقره أحد. كيف يمكن اقتراحه مع ذلك؟
+A film has {} frames in each second and lasts {} seconds. How many pictures must be painted?	في كل ثانية من الفيلم عدد من الإطارات هو {}، ومدته بالثواني {}. كم صورة يجب رسمها؟
+A film is many pictures in a second, called frames. Painted one by one, each would be a little different, and the film would flicker.	الفيلم صور كثيرة في الثانية تسمى إطارات. لو رُسم كل إطار وحده لاختلف قليلًا عن غيره، ولارتعش الفيلم.
+A filter keeps 4 of 10 rows. You want the mean of the kept rows. What do you divide their sum by?	أبقت التصفية 4 صفوف من 10. تريد متوسط الصفوف الباقية. على ماذا تقسم مجموعها؟
+A full painting takes {} steps. You start from your own picture with a strength of {}%. How many steps are run?	عدد خطوات الرسم الكامل: {}. تبدأ من صورتك بشدة {}%. كم خطوة تُنفَّذ؟
+A function shows its result with print, but has no return. Can the next line calculate with the result?	تعرض دالة نتيجتها باستخدام print، لكن ليس فيها return. هل يستطيع السطر التالي أن يحسب بالنتيجة؟
+A good agent also writes notes into a file. The desk stays free, and it looks a note up when it needs it.	الوكيل الجيد يكتب أيضًا ملاحظات في ملف. يبقى المكتب خاليًا، ويراجع الملاحظة عندما يحتاج إليها.
+A graph only says who is joined to whom. Draw it this way or that way, it is the same graph. But a model wants numbers.	يقول الرسم البياني فقط من يتصل بمن. ارسمه هكذا أو هكذا، يبقى الرسم نفسه. لكن النموذج يريد أرقامًا.
+A helper that never gives up can cost a lot of money. Yours stops after ten steps.	المساعد الذي لا يستسلم أبدًا قد يكلّف مالًا كثيرًا. أما مساعدك فيتوقف بعد عشر خطوات.
+A helper with tools	مساعد لديه أدوات
+A higher guidance	توجيه أقوى
+A hundred additions in three lines. Look at Step by step to see the loop turn.	مئة عملية جمع في ثلاثة سطور. انظر إلى «خطوة بخطوة» لترى الحلقة تدور.
+A library is ready code that others wrote. NumPy is the library for arrays: many numbers of the same kind.	المكتبة شفرة جاهزة كتبها آخرون. وNumPy هي مكتبة المصفوفات: أرقام كثيرة من النوع نفسه.
+A limit decides when to call. If it is low, you get many false alarms. If it is high, you miss real faults.	يقرر حدٌّ متى يُطلق الإنذار. إن كان منخفضًا كثرت الإنذارات الكاذبة. وإن كان مرتفعًا فاتتك أعطال حقيقية.
+A line with if, for, while, def or else ends with a colon.	السطر الذي فيه if أو for أو while أو def أو else ينتهي بنقطتين.
+A list keeps many values in a row, under one name. It stands in square brackets, with commas between the values.	تحفظ القائمة قيمًا كثيرة في صف تحت اسم واحد. تُكتب بين قوسين مربعين، وبين القيم فواصل.
+A list of three texts	قائمة من ثلاثة نصوص
+A list of {} words	قائمة عدد كلماتها {}
+A long text is read once, that is quick.	النص الطويل يُقرأ مرة واحدة، وهذا سريع.
+A longer mean would be wrong	لأن متوسطًا أطول سيكون خاطئًا
+A longer plan	خطة أطول
+A loop needs a row of values, for example a list or range(5).	تحتاج الحلقة إلى سلسلة من القيم، مثل قائمة أو range(5).
+A loud robot is still a robot.	الروبوت العالي الصوت يبقى روبوتًا.
+A map of the goal	خريطة للمرمى
+A mask marks the part that may change. Everything outside is taken from your own picture.	يحدد القناع الجزء المسموح بتغييره. وكل ما هو خارجه يؤخذ من صورتك أنت.
+A million things in a moment	مليون منتج في لحظة
+A model can only write text. Your program must do the work. Write call(name, inputs): find the function in tools and give back what it returns for the list inputs. If there is no such tool, give back the text no such tool.	لا يستطيع النموذج إلا كتابة نص. وعلى برنامجك أن يقوم بالعمل. اكتب call(name, inputs): اعثر على الدالة في tools وأعد ما ترجعه للقائمة inputs. إذا لم توجد أداة كهذه، فأعد النص no such tool.
+A model can turn a few seconds of speech into a place on a map. The same person lands close by every time.	يستطيع النموذج أن يحوّل بضع ثوانٍ من الكلام إلى مكان على خريطة. ويقع الشخص نفسه في مكان قريب كل مرة.
+A model cannot press a button. It writes a small form: the name of the tool, and what goes into its fields.	لا يستطيع النموذج أن يضغط زرًا. بل يكتب استمارة صغيرة: اسم الأداة، وما يوضع في خاناتها.
+A molecule is a graph. The atoms are the dots, the bonds are the lines. This one is alcohol.	الجزيء رسم بياني. الذرات هي النقاط، والروابط هي الخطوط. وهذا جزيء الكحول.
+A move brings {} points. The critic expected {}. How strongly, and in which direction, is the move pushed?	نقاط الحركة: {}. ما توقعه الناقد: {}. بأي قوة وفي أي اتجاه تُدفع الحركة؟
+A move has a chance of {}%. It may grow by {}% of itself in one round. Up to which chance, in %, does pushing still count?	احتمال حركة هو {}%. يجوز أن يزيد بنسبة {}% من نفسه في الجولة الواحدة. حتى أي احتمال، بالنسبة المئوية، يبقى للدفع أثر؟
+A name for a value	اسم لقيمة
+A name holds one value. The old one is gone.	يحمل الاسم قيمة واحدة. والقديمة ذهبت.
+A new person arrives. Their row in the table is empty, so there is nothing to learn from yet.	يصل شخص جديد. صفّه في الجدول فارغ، فلا شيء يُتعلَّم منه بعد.
+A new slice starts every {} thousandths of a second, and each has {} bands. How many numbers is that in a second?	تبدأ شريحة جديدة كل {} جزء من ألف من الثانية، وعدد النطاقات في كل منها {}. كم رقمًا في الثانية؟
+A number and a text do not fit together. Python stops.	الرقم والنص لا يتوافقان. يتوقف Python.
+A page can hide an order, and a model can fall for it. Plan for the day when that happens.	قد تخفي صفحة أمرًا، وقد ينخدع به نموذج. استعد لليوم الذي يحدث فيه ذلك.
+A person has made {} clicks. The crowd weighs as much as {} clicks. What is the share of the person's own taste, from 0 to 1?	عدد نقرات شخص: {}. ووزن الجمهور يعادل عددًا من النقرات هو {}. ما نصيب ذوق الشخص نفسه، من 0 إلى 1؟
+A person has the numbers {} and {}. A film has {} and {}. How many stars does the model expect?	رقما شخص هما {} و{}. ورقما فيلم هما {} و{}. كم نجمة يتوقع النموذج؟
+A picture is {} × {} pixels. Its code is 8 times smaller on each side and has 4 layers. How many numbers are in the code?	صورة حجمها {} × {} بكسل. شفرتها أصغر 8 مرات في كل ضلع ولها 4 طبقات. كم رقمًا في الشفرة؟
+A picture of 512 × 512 pixels holds 786,432 numbers. To clean all of them at every step is slow.	صورة من 512 × 512 بكسل تحتوي على 786,432 رقمًا. تنظيفها كلها في كل خطوة بطيء.
+A place for every dot	مكان لكل نقطة
+A place in a list or a text is a whole number.	الموضع في القائمة أو النص عدد صحيح.
+A player can shoot to the left, the middle or the right. At first all three are equally likely.	يستطيع لاعب أن يسدد يسارًا أو في الوسط أو يمينًا. في البداية الثلاثة متساوية الاحتمال.
+A sampler takes {} steps. Looks in each step: {}. One look takes {} seconds. How many seconds is that?	عدد خطوات المُعايِن: {}. النظرات في كل خطوة: {}. مدة النظرة الواحدة بالثواني: {}. كم ثانية يستغرق ذلك؟
+A search for exact words finds X-204 at once. But it misses a page that says it in other words.	البحث بالكلمات المطابقة يجد X-204 فورًا. لكن تفوته صفحة تقول الشيء نفسه بكلمات أخرى.
+A second model reads the question together with each page. That is slow, but it judges much better.	يقرأ نموذج ثانٍ السؤال مع كل صفحة معًا. هذا بطيء، لكن حكمه أفضل بكثير.
+A sensor measures a machine every hour. Nobody can tell you in advance what a fault will look like.	يقيس مستشعر آلة كل ساعة. لا أحد يستطيع أن يخبرك مسبقًا كيف سيبدو العطل.
+A sensor shows {}. Expected was {}, and the usual spread is {}. How many spreads is it away?	يعرض مستشعر القيمة {}. كان المتوقع {}، والانتشار المعتاد {}. كم انتشارًا تبعد القيمة؟
+A sheet of paper is 1 thick. Each fold doubles that. Count in folds how many it takes to reach 1000 or more.	سُمك ورقة هو 1. وكل طيّة تضاعفه. عُدّ في folds كم طيّة يلزم لبلوغ 1000 أو أكثر.
+A shop has a million things. If a big network looks at each of them for you, you wait for many minutes.	في متجر مليون منتج. إذا نظرت شبكة كبيرة إلى كل منها من أجلك، انتظرت دقائق كثيرة.
+A shop sold {} cups in one week. What is the trend in the middle of this week?	عدد الأكواب التي باعها متجر في أسبوع: {}. ما الاتجاه في منتصف هذا الأسبوع؟
+A simple clue is friends in common. Two people who share three friends may well meet one day.	دليل بسيط هو الأصدقاء المشتركون. شخصان لهما ثلاثة أصدقاء مشتركين قد يلتقيان يومًا.
+A sketch with the house on the left	رسم تخطيطي فيه البيت على اليسار
+A small program	برنامج صغير
+A small program compares each result with the right one. Nobody has to read the tries.	يقارن برنامج صغير كل نتيجة بالنتيجة الصحيحة. لا حاجة إلى أن يقرأ أحد المحاولات.
+A small search engine	محرك بحث صغير
+A staircase	درَج
+A summary makes room. But it is shorter, so details get lost.	الملخص يوفّر مكانًا. لكنه أقصر، فتضيع التفاصيل.
+A table can be a list in which every row is a dictionary. The keys are the names of the columns.	يمكن أن يكون الجدول قائمة كل صف فيها قاموس. والمفاتيح هي أسماء الأعمدة.
+A text began with a quote and has no closing quote.	بدأ نص بعلامة اقتباس ولا توجد علامة تغلقه.
+A text has {} words. Pieces are {} words long and share {} words with the next one. How many pieces are there?	عدد كلمات نص: {}. طول القطعة بالكلمات {}، وتشترك مع التالية في عدد من الكلمات هو {}. كم قطعة توجد؟
+A variable is a name for a value. The line x = 3 puts the 3 into a box called x.	المتغيّر اسم لقيمة. السطر x = 3 يضع 3 في صندوق اسمه x.
+A voice makes {} waves a second. How many waves are in a sound of {} seconds?	يصدر صوت {} موجة في الثانية. كم موجة في صوت مدته بالثواني {}؟
+A voice says every word right, but it sounds like a robot. What is missing?	ينطق صوت كل كلمة نطقًا صحيحًا، لكنه يبدو كالروبوت. ما الذي ينقصه؟
+Above, below or zero	فوق الصفر أو تحته أو صفر
+Add 1 ÷ (60 + place) for both lists. High in both beats first in only one.	أضف 1 ÷ (60 + المرتبة) لكلتا القائمتين. التقدم في كلتيهما يغلب المرتبة الأولى في واحدة فقط.
+Add a third change	أضيف تغييرًا ثالثًا
+Add machines. Then make the talking cheaper.	أضف آلات. ثم اجعل التحادث أرخص.
+Add the numbers from 1 to 100	اجمع الأرقام من 1 إلى 100
+Add the seven days and divide by 7.	اجمع الأيام السبعة واقسم على 7.
+Add them up and divide by how many there are.	اجمعها واقسم على عددها.
+Add up the hits and divide by the best possible order. One number is left, and 1 is perfect. It is called NDCG.	اجمع الإصابات واقسم على أفضل ترتيب ممكن. يبقى رقم واحد، و1 يعني الكمال. يسمى هذا NDCG.
+Add {}	أضف {}
+After 1,000 steps of {}: {} instead of {}	بعد 1,000 خطوة مقدارها {}: {} بدلًا من {}
+After many shots a good habit has grown. The player never wrote down what each corner is worth.	بعد تسديدات كثيرة تنشأ عادة جيدة. لم يسجل اللاعب قط قيمة كل زاوية.
+After one round	بعد دورة واحدة
+After one round x is 2, and 2 is still bigger than 0.	بعد دورة واحدة يكون x هو 2، و2 ما زال أكبر من 0.
+After {} minutes: {} points, {} of {} spots clean	بعد {} دقيقة: النقاط {}، والبقع النظيفة {} من {}
+After {} of {} rounds, total is {}	بعد {} من {} دورات، total هو {}
+After {} shots and {} goals: the right corner has {}	بعد {} تسديدة و{} هدف: نصيب الزاوية اليمنى {}
+After {} slices: “{}”	بعد {} شرائح: «{}»
+Agents and your documents	الوكلاء ومستنداتك
+All eight tries are right. What does the model learn from them?	المحاولات الثماني كلها صحيحة. ماذا يتعلم النموذج منها؟
+All numbers at once	كل الأرقام دفعة واحدة
+All steps × the strength.	كل الخطوات × الشدة.
+All the words are already there.	كل الكلمات موجودة أصلًا.
+Almost nothing	لا شيء تقريبًا
+Always compare with a very simple guess: the same as last week. A model must beat that to be worth its work.	قارن دائمًا بتخمين بسيط جدًا: مثل الأسبوع الماضي. على النموذج أن يتفوق عليه ليستحق عناءه.
+Amount of luck	مقدار الحظ
+An agent makes few mistakes, but long jobs still fail. What helps most?	يخطئ وكيل قليلًا، لكن الأعمال الطويلة ما زالت تفشل. ما الذي يساعد أكثر؟
+An agent sees only what lies on its desk: the text it gets with each step. When the desk is full, old pages fall off.	لا يرى الوكيل إلا ما على مكتبه: النص الذي يصله مع كل خطوة. وحين يمتلئ المكتب تسقط الصفحات القديمة.
+An agent sorts your photos into albums. Which right should it not get?	يرتب وكيل صورك في ألبومات. أي صلاحية يجب ألا يحصل عليها؟
+An agent without a limit can run forever. Write agent(goal): begin with x = 0 and put step(x) into x again and again until x is at least goal, but at most 10 times. Give back x and how many steps it took.	قد يعمل وكيل بلا حد إلى الأبد. اكتب agent(goal): ابدأ بـ x = 0 وضع step(x) في x مرة بعد مرة حتى يبلغ x قيمة goal على الأقل، لكن 10 مرات على الأكثر. أعد x وعدد الخطوات التي استغرقها.
+An array knows its shape, here 2 rows and 3 columns. The work runs in fast machine code, much quicker than a Python loop.	تعرف المصفوفة شكلها، وهو هنا صفّان و3 أعمدة. يجري العمل بشفرة آلة سريعة، أسرع بكثير من حلقة Python.
+An error	خطأ
+Ana and Ben	Ana وBen
+Ana and Ben share 3 of 4 friends. Ana and Cem share 3 of 30. Which two are more likely to meet?	بين Ana وBen 3 أصدقاء مشتركين من 4. وبين Ana وCem 3 من 30. أي اثنين أرجح أن يلتقيا؟
+Ana and Cem	Ana وCem
+Another code, so other data: row {}	رمز آخر، إذن بيانات أخرى: الصف {}
+Answer from your own pages	إجابة من صفحاتك أنت
+Ask before every round. Stop as soon as the answer is False.	اسأل قبل كل دورة. وتوقف حالما تكون الإجابة False.
+Ask first whether name is in tools. tools[name](*inputs) hands over the list one by one.	اسأل أولًا هل name موجود في tools. وtools[name](*inputs) تسلّم عناصر القائمة واحدًا واحدًا.
+Ask from the top. The first question with the answer True wins; else takes the rest.	اسأل من الأعلى. يفوز أول سؤال إجابته True، وelse تأخذ الباقي.
+Ask it about a day	اسأله عن يوم
+Ask me before it acts	اسألني قبل أن يتصرف
+At every step	في كل خطوة
+At first each atom only knows itself. In each round it hears from its neighbours, so news travels one bond further.	في البداية لا تعرف كل ذرة إلا نفسها. وفي كل جولة تسمع من جاراتها، فتنتقل الأخبار رابطة أخرى.
+At last all of this becomes a wave, and the loudspeaker can play it.	وأخيرًا يصبح كل ذلك موجة تستطيع السماعة تشغيلها.
+At random from the whole year	عشوائيًا من السنة كلها
+At the end all atoms are added up to one short list. From this list the model guesses: does it dissolve in water?	في النهاية تُجمع كل الذرات في قائمة قصيرة واحدة. ومنها يخمّن النموذج: هل يذوب في الماء؟
+At the start	في البداية
+At the start there is only noise.	في البداية لا يوجد إلا الضجيج.
+Atoms are dots too	الذرات نقاط أيضًا
+Attention by hand	الانتباه يدويًا
+Average for each city	المتوسط لكل مدينة
+Beat yesterday	تفوّق على الأمس
+Before the first step	قبل الخطوة الأولى
+Bend	الانحناء
+Bend the road, then change the number of steps.	احنِ الطريق، ثم غيّر عدد الخطوات.
+Better answers	إجابات أفضل
+Better search, better pieces	بحث أفضل، قطع أفضل
+Better than expected	أفضل من المتوقع
+Better than expected: do it more. Worse: do it less. The learning gets much calmer.	أفضل من المتوقع: أكثِر منه. أسوأ: قلّل منه. فيصبح التعلم أهدأ بكثير.
+Between texts, + joins. Between numbers, + adds. A text and a number do not fit together.	بين النصوص، علامة + تصل. وبين الأرقام، علامة + تجمع. والنص والرقم لا يتوافقان.
+Between two texts, + joins them. So "3" + "4" becomes the text "34".	وبين نصين، علامة + تصلهما. فيصبح "3" + "4" النص "34".
+Big changes need more memory	لأن التغييرات الكبيرة تحتاج إلى ذاكرة أكبر
+Big pieces cannot be stored	لا يمكن تخزين القطع الكبيرة
+Billions of numbers × bits ÷ 8 = gigabytes.	مليارات الأرقام × البتات ÷ 8 = غيغابايت.
+Billions of parameters	المعاملات بالمليارات
+Billions of parameters × bits ÷ 8 = gigabytes.	مليارات المعاملات × البتات ÷ 8 = غيغابايت.
+Billions of parameters × bytes for each = gigabytes.	مليارات المعاملات × البايتات لكل منها = غيغابايت.
+Both 5 and 7	5 و7 معًا
+Both lists have one hit in the first five. Which list is better?	في كل من القائمتين إصابة واحدة بين الخمسة الأوائل. أي القائمتين أفضل؟
+Both say yes	كلاهما يقول نعم
+Both the same, it is 3 each time	كلاهما سواء، العدد 3 في كل مرة
+Both yes by chance, plus both no by chance.	كلاهما نعم بالصدفة، زائد كلاهما لا بالصدفة.
+Bread sales (table with numbers to predict)	مبيعات الخبز (جدول بأرقام للتنبؤ بها)
+Bright cells show which earlier words the model uses for each word. If the page says there is no attention, your model works in another way: open the small demo model to see it.	تُظهر الخلايا المضيئة أي الكلمات السابقة يستخدمها النموذج لكل كلمة. إذا قالت الصفحة إنه لا يوجد انتباه، فنموذجك يعمل بطريقة أخرى: افتح النموذج التجريبي الصغير لتراه.
+Bring mine back	استعد برنامجي
+Bring more pages, and make the answers more faithful. Where is the weak spot?	اجلب صفحات أكثر، واجعل الإجابات أكثر أمانة. أين نقطة الضعف؟
+Bring numbers to the same size	اجعل الأرقام بالمقياس نفسه
+Build a helper that uses tools	ابنِ مساعدًا يستخدم الأدوات
+Build a small search in three programs, then let a model answer from the page it finds.	ابنِ بحثًا صغيرًا في ثلاثة برامج، ثم دع نموذجًا يجيب من الصفحة التي يعثر عليها.
+Build the dict count: each word is a key, and its value is how often the word comes.	ابنِ القاموس count: كل كلمة مفتاح، وقيمتها عدد مرات ورودها.
+Build the list long with only those words that have more than four letters.	ابنِ القائمة long من الكلمات التي تزيد على أربعة أحرف فقط.
+But a cut can fall in the middle of the answer. Then no piece holds all of it.	لكن القطع قد يقع في وسط الإجابة. عندها لا تحتوي أي قطعة عليها كاملة.
+But a tiny step can get lost when it is added to a big weight. So the weights are also kept in 32 bits, and the steps are added there.	لكن خطوة ضئيلة قد تضيع عند إضافتها إلى وزن كبير. لذا تُحفظ الأوزان أيضًا في 32 بت، وتُضاف الخطوات هناك.
+But someone who knows everybody shares friends with all. So divide by the number of all friends that the two have.	لكن من يعرف الجميع له أصدقاء مشتركون مع الكل. لذا اقسم على عدد كل أصدقاء الاثنين.
+By chance {}, in truth {}: kappa {}	بالصدفة {}، وفي الواقع {}: كابا {}
+By its description	من خلال وصفه
+By its stars	من خلال نجومه
+By layers	حسب الطبقات
+Call a tool by its name	استدعِ أداة باسمها
+Care of the machine	العناية بالآلة
+Celebrate, it is better	أحتفل، فهي أفضل
+Cem knows so many people that 3 says little.	يعرف Cem أشخاصًا كثيرين حتى إن 3 لا تعني الكثير.
+Change a single digit, and the code is a different one. Write it in your log, and you will always know which data it was.	غيّر رقمًا واحدًا فيصبح الرمز مختلفًا. اكتبه في سجلك، وستعرف دائمًا أي بيانات كانت.
+Change how fast and how high the voice speaks.	غيّر سرعة الكلام وعلو النبرة.
+Change how long a slice is, and how far it is to the next one.	غيّر طول الشريحة، والمسافة إلى الشريحة التالية.
+Change how often both say yes, and how often they agree.	غيّر كم مرة يقول كلاهما نعم، وكم مرة يتفقان.
+Change only a part	غيّر جزءًا فقط
+Change the length and the frames in each second.	غيّر الطول وعدد الإطارات في الثانية.
+Change the length of the walks and how many there are.	غيّر طول الجولات وعددها.
+Change the number of things, and how many are picked for a closer look.	غيّر عدد المنتجات، وكم منها يُختار لنظرة أدق.
+Change the size of the model and the bits. How many cards does it take?	غيّر حجم النموذج وعدد البتات. كم بطاقة يحتاج؟
+Change the size of the picture and the number of steps.	غيّر حجم الصورة وعدد الخطوات.
+Change the size of the pieces and how much they overlap. Does one piece hold the whole answer?	غيّر حجم القطع ومقدار تداخلها. هل تحتوي قطعة واحدة على الإجابة كاملة؟
+Change the strength. Then switch the mask on.	غيّر الشدة. ثم فعّل القناع.
+Change the tries and the share that is right. When is there nothing to learn?	غيّر عدد المحاولات ونسبة الصحيح منها. متى لا يبقى ما يُتعلَّم؟
+Check the exercise	افحص التمرين
+Choose a question and a number. Then let the model make a mistake in the form.	اختر سؤالًا ورقمًا. ثم دع النموذج يخطئ في الاستمارة.
+Choose a question and see which pages point the same way.	اختر سؤالًا وانظر أي الصفحات تشير إلى الاتجاه نفسه.
+Choose a question. Then decide how much each of the two lists counts.	اختر سؤالًا. ثم قرر وزن كل من القائمتين.
+Choose a row and change its price. Then put it back.	اختر صفًا وغيّر سعره. ثم أعده كما كان.
+Choose a text and go through the steps.	اختر نصًا وتتبّع الخطوات.
+Choose a way	اختر طريقًا
+Choose an error. Find its line and see how it is repaired.	اختر خطأ. اعثر على سطره وانظر كيف يُصلَح.
+Choose how far to count, then go through the loop step by step.	اختر إلى أي رقم تعدّ، ثم تتبّع الحلقة خطوة بخطوة.
+Choose how many days to look back. Which two help most?	اختر كم يومًا تنظر إلى الوراء. أي اثنين يساعدان أكثر؟
+Choose how many pages are brought, and how many are kept.	اختر كم صفحة تُجلب وكم صفحة تُستبقى.
+Choose the first value, and how many times 1 is added.	اختر القيمة الأولى، وكم مرة يُضاف 1.
+Choose the kind of number and the size of one step.	اختر نوع الرقم وحجم الخطوة الواحدة.
+Choose the number. See what each line shows.	اختر الرقم. وانظر ماذا يعرض كل سطر.
+Choose the reward and give the robot more time.	اختر المكافأة وأعطِ الروبوت وقتًا أطول.
+Choose what goes in, and how many times the function is used.	اختر ما يدخل، وكم مرة تُستخدم الدالة.
+Choose what the model guessed, and read it slice by slice.	اختر ما خمّنه النموذج، واقرأه شريحة بعد شريحة.
+Choose what the model wrote and count the mistakes.	اختر ما كتبه النموذج وعُدّ الأخطاء.
+Clean a text	نظّف نصًا
+Clearer orders, a better model	أوامر أوضح، نموذج أفضل
+Click an atom and change the rounds.	انقر ذرة وغيّر عدد الجولات.
+Click the words to add them to the text. Then choose which one to look up.	انقر الكلمات لإضافتها إلى النص. ثم اختر أيها تبحث عنها.
+Click two people. Which pair fits best?	انقر شخصين. أي زوج هو الأنسب؟
+Clicks	النقرات
+Clicks ÷ (clicks + the weight of the crowd).	النقرات ÷ (النقرات + وزن الجمهور).
+Code lab	مختبر البرمجة
+Colours cost nothing extra.	الألوان لا تكلّف شيئًا إضافيًا.
+Command or Ctrl with Enter runs it too	يمكن تشغيله أيضًا بمفتاح Command أو Ctrl مع Enter
+Compare with < for smaller, > for bigger and == for equal. The answer is always True or False.	قارن باستخدام < للأصغر و> للأكبر و== للمساواة. الإجابة دائمًا True أو False.
+Count all three and divide by the number of words that were said. This is the word error rate.	عُدّ الأنواع الثلاثة واقسم على عدد الكلمات التي قيلت. هذا هو معدل خطأ الكلمات.
+Count each pair of neighbours. The most frequent one is joined first.	عُدّ كل زوج من المتجاورات. الأكثر تكرارًا يُدمج أولًا.
+Count how many words of the question a page shares. That is already a search, only not a good one.	عُدّ كم كلمة من السؤال توجد في الصفحة. هذا بحث بالفعل، لكنه ليس جيدًا.
+Count the names among the nearest ones. The most frequent wins.	عُدّ الأسماء بين الأقرب. الأكثر تكرارًا يفوز.
+Count the pages whose word list holds the word. Ask first whether the count is 0.	عُدّ الصفحات التي تضم قائمة كلماتها هذه الكلمة. واسأل أولًا هل العدد 0.
+Count the pairs with zip(pieces, pieces[1:]). Then walk with a while loop: on a hit go two places on, otherwise one.	عُدّ الأزواج باستخدام zip(pieces, pieces[1:]). ثم امشِ بحلقة while: عند الإصابة تقدّم موضعين، وإلا فموضعًا واحدًا.
+Count the words	عُدّ الكلمات
+Count the words of a text	عُدّ كلمات نص
+Count three things: said 1 and true 1, all it said 1, all that are truly 1.	عُدّ ثلاثة أشياء: ما قيل عنه 1 وهو 1 حقًا، وكل ما قيل عنه 1، وكل ما هو 1 حقًا.
+Cut the batch into more parts until it fits.	قسّم الدفعة إلى أجزاء أكثر حتى تتسع لها الذاكرة.
+Cut the book into pieces	قطّع الكتاب إلى قطع
+Cutting does not change how loud it is.	التقطيع لا يغيّر علو الصوت.
+Day of the cut	يوم القطع
+Day {}: the model is off by {}, last week by {}	اليوم {}: يخطئ النموذج بمقدار {}، والأسبوع الماضي بمقدار {}
+Days − the longest look back.	الأيام − أطول نظرة إلى الوراء.
+Decide and repeat	القرار والتكرار
+Delete files	حذف الملفات
+Did it find it, did it use it?	هل وجدها، وهل استخدمها؟
+Distance to {}: {}. But {} voices are inside the limit: it is too wide	المسافة إلى {}: {}. لكن عدد الأصوات داخل الحد {}: إنه واسع أكثر من اللازم
+Distance to {}: {}. Inside the limit: the same person	المسافة إلى {}: {}. داخل الحد: الشخص نفسه
+Distance to {}: {}. Outside the limit: nobody we know	المسافة إلى {}: {}. خارج الحد: لا أحد نعرفه
+Divide the side by 8, take it times itself, then × 4 layers.	اقسم الضلع على 8، واضربه في نفسه، ثم × 4 طبقات.
+Do it for each	افعلها لكل واحد
+Drag the new voice and set the limit. Who is let in?	اسحب الصوت الجديد واضبط الحد. مَن يُسمح له بالدخول؟
+Draw the lines first	ارسم الخطوط أولًا
+Drop both ideas	أتخلى عن الفكرتين
+Each new piece starts size − overlap words later. Take the overlap off the text, then divide.	تبدأ كل قطعة جديدة بعد عدد من الكلمات هو الحجم − التداخل. اطرح التداخل من النص، ثم اقسم.
+Each row is one day: the weekday, how warm it was, whether there was an offer, the sales of yesterday and of a week ago. The last column is what to predict.	كل صف يوم واحد: يوم الأسبوع، وكم كان دافئًا، وهل كان هناك عرض، ومبيعات الأمس وما قبل أسبوع. والعمود الأخير هو المطلوب التنبؤ به.
+Each setting is trained once for every fold.	كل إعداد يُدرَّب مرة واحدة لكل طيّة.
+Each step is right {}% of the time. How often are {} steps in a row all right, in %?	تصح كل خطوة في {}% من المرات. إذا كان عدد الخطوات المتتالية {}، فكم مرة تصح كلها، بالنسبة المئوية؟
+Each value has a position, and counting starts at 0. So temps[0] is the first value. temps[-1] is the last.	لكل قيمة موضع، والعدّ يبدأ من 0. لذا temps[0] هي القيمة الأولى. وtemps[-1] هي الأخيرة.
+Eight animals are few. A heavy cat can still fool it.	ثمانية حيوانات عدد قليل. قد تخدعه قطة ثقيلة.
+Eight times as much	ثمانية أضعاف
+Even the owner is turned away	حتى صاحب الصوت يُرفض
+Every click says a little more. Step by step, the person's own taste counts more and the crowd counts less.	كل نقرة تقول المزيد. وخطوة بخطوة يزداد وزن ذوق الشخص ويقل وزن الجمهور.
+Every different word gets its own column.	كل كلمة مختلفة تحصل على عمودها الخاص.
+Every page is found and followed	يُعثر على كل صفحة وتُتبع
+Every piece of text gets a place on a map of meaning. Texts about the same thing point the same way.	تحصل كل قطعة نص على مكان في خريطة للمعاني. النصوص التي تتناول الشيء نفسه تشير إلى الاتجاه نفسه.
+Every table into strips	كل جدول إلى شرائط
+Every token reads the whole model once: memory speed ÷ model size.	كل رمز يقرأ النموذج كله مرة واحدة: سرعة الذاكرة ÷ حجم النموذج.
+Every value of one knob meets every value of the others: multiply.	كل قيمة من مقبض تلتقي بكل قيمة من المقابض الأخرى: اضرب.
+Everyone gets errors, all the time. Read the red box: it names the line and says what to do.	تصادف الأخطاء الجميع، طوال الوقت. اقرأ المربع الأحمر: يحدد السطر ويقول ما يجب فعله.
+Experts at work ÷ all experts.	الخبراء العاملون ÷ كل الخبراء.
+Faithful answers	الإجابات الأمينة
+Few people look that far.	قليلون ينظرون إلى هذا البعد.
+Fewer, better steps	خطوات أقل وأفضل
+Find the largest number in temps and its position. Store them in best and place. Write the loop yourself, without max.	اعثر على أكبر رقم في temps وعلى موضعه. خزّنهما في best وplace. اكتب الحلقة بنفسك، دون max.
+Find the right page	اعثر على الصفحة الصحيحة
+Find this person's two numbers, so that the known stars fit.	اعثر على رقمي هذا الشخص بحيث تتوافق النجوم المعروفة.
+First a list with math.exp(x) for every x, then its sum.	أولًا قائمة فيها math.exp(x) لكل x، ثم مجموعها.
+First count for each word what follows it, in a dict inside a dict. Then take the largest count.	عُدّ أولًا لكل كلمة ما يليها، في قاموس داخل قاموس. ثم خذ أكبر عدد.
+First hit on place	الإصابة الأولى في المرتبة
+First lines	السطور الأولى
+First look back	النظرة الأولى إلى الوراء
+First number	الرقم الأول
+First the text becomes sounds. The same letter can sound different in another word, so the model must know the word.	أولًا يتحول النص إلى أصوات. قد يُنطق الحرف نفسه بشكل مختلف في كلمة أخرى، لذا يجب أن يعرف النموذج الكلمة.
+First value	القيمة الأولى
+First x = 5, then x = x + 2. What is in x now?	أولًا x = 5، ثم x = x + 2. ماذا في x الآن؟
+Five people gave stars to five films. Many cells are empty, because nobody has seen everything.	منح خمسة أشخاص نجومًا لخمسة أفلام. خانات كثيرة فارغة، لأن أحدًا لم يشاهد كل شيء.
+Five small programs in Python, from one line to a word counter. Nothing to install.	خمسة برامج صغيرة بلغة Python، من سطر واحد إلى عدّاد كلمات. دون تثبيت أي شيء.
+Fizz and buzz	Fizz وbuzz
+For a long job an agent makes a plan. It does one step, looks at the result, corrects it, and goes on.	للعمل الطويل يضع الوكيل خطة. ينفذ خطوة، وينظر إلى النتيجة، ويصححها، ثم يتابع.
+For each slice the computer works out how strong the low and the high tones are. One slice becomes one column of the sound picture.	لكل شريحة يحسب الحاسوب قوة النغمات المنخفضة والعالية. وتصبح الشريحة الواحدة عمودًا واحدًا في صورة الصوت.
+For that you must look at every value, in a list or in a dictionary.	لذلك عليك أن تنظر إلى كل قيمة، في قائمة أو في قاموس.
+For the mean of a column, add up its values and divide by the number of rows.	لحساب متوسط عمود، اجمع قيمه واقسم على عدد الصفوف.
+Four errors come again and again. Each name tells you what to look for.	أربعة أخطاء تتكرر دائمًا. واسم كل منها يخبرك عمّ تبحث.
+Four machines hold the same model. The batch is shared out, and each machine works on its own part.	أربع آلات تحمل النموذج نفسه. تُوزَّع الدفعة، وتعمل كل آلة على جزئها.
+Fourteen days would work too.	أربعة عشر يومًا تصلح أيضًا.
+Frames in a second	الإطارات في الثانية
+Friday	الجمعة
+Friends in common ÷ all friends of the two, each counted once.	الأصدقاء المشتركون ÷ كل أصدقاء الاثنين، ويُحسب كل منهم مرة واحدة.
+Friends in common: {}. Friends in all: {}. They fit: {}	الأصدقاء المشتركون: {}. كل الأصدقاء: {}. الملاءمة: {}
+From an expert who has seen it	من خبير شاهده
+From letters to a voice	من الحروف إلى صوت بشري
+From scores to chances	من الدرجات إلى الاحتمالات
+From sound to letters	من الصوت إلى الحروف
+From the length of the film	من طول الفيلم
+From the stars people gave	من النجوم التي منحها الناس
+Functions that belong to a text follow after a dot. strip() removes the space at both ends, lower() makes all letters small.	الدوال التابعة لنص تأتي بعد نقطة. strip() يزيل المسافات من الطرفين، وlower() يجعل كل الحروف صغيرة.
+Get the loss below 0.2	أنزل الخسارة إلى أقل من 0.2
+Give a language model a sum and let it try several times. Each try thinks in its own way.	أعطِ نموذجًا لغويًا مسألة حسابية ودعه يحاول عدة مرات. كل محاولة تفكر بطريقتها.
+Give both ways the same number of looks. Which one ends closer?	أعطِ الطريقتين العدد نفسه من النظرات. أيهما تنتهي أقرب؟
+Give each person two numbers, and each film two numbers. Multiply them in pairs and add up. That should give the stars.	أعطِ كل شخص رقمين، وكل فيلم رقمين. اضربهما زوجًا زوجًا ثم اجمع. يجب أن تنتج النجوم.
+Give rare words more weight	أعطِ الكلمات النادرة وزنًا أكبر
+Give the agent only the keys that its job needs. A door without a key stays shut, whatever the page says.	أعطِ الوكيل المفاتيح التي يحتاج إليها عمله فقط. الباب بلا مفتاح يبقى مغلقًا، مهما قالت الصفحة.
+Give work a name	أعطِ العمل اسمًا
+Go to a step of the run	انتقل إلى خطوة من التشغيل
+Good cases ÷ all cases.	الحالات الجيدة ÷ كل الحالات.
+Good on what it learned from, bad on new rows: it learned them by heart.	جيد فيما تعلّم منه، سيئ في الصفوف الجديدة: لقد حفظها عن ظهر قلب.
+Graphics cards cannot add 16 bits	لأن بطاقات الرسوم لا تستطيع جمع أرقام 16 بت
+Guess from the nearest example	خمّن من أقرب مثال
+Guess the length of the rhythm. When is the rest smallest?	خمّن طول الإيقاع. متى يكون الباقي أصغر ما يمكن؟
+Guesses	التخمينات
+Half the bits while training	نصف البتات أثناء التدريب
+Height of the voice	علو النبرة
+Here are eight weeks of a small ice cream shop: how many cups it sold each day. It looks like a tangle.	هذه ثمانية أسابيع من متجر مثلجات صغير: كم كوبًا باع كل يوم. تبدو متشابكة.
+Hide a film that the person really chose, and let the model make its list. Is the film among the first five?	أخفِ فيلمًا اختاره الشخص فعلًا، ودع النموذج يضع قائمته. هل الفيلم بين الخمسة الأوائل؟
+Hiding is not the aim.	الإخفاء ليس هو الهدف.
+Hits on places {} and {}: NDCG {}	الإصابتان في المرتبتين {} و{}: NDCG {}
+Hours and minutes	ساعات ودقائق
+How a model calls a tool	كيف يستدعي النموذج أداة
+How alike are two meanings?	ما مدى تشابه معنيين؟
+How big the number is	مدى كبر الرقم
+How do you choose test days for a forecast?	كيف تختار أيام الاختبار لتوقّع؟
+How likely each move should be	مدى احتمال كل حركة
+How long can I send it back?	حتى متى يمكنني إرجاعه؟
+How many doublings?	كم مرة نضاعف؟
+How many times + 1	كم مرة + 1
+How many words are wrong?	كم كلمة خاطئة؟
+How much is {} × 24?	كم يساوي {} × 24؟
+How much noise is called the strength. A little keeps your shapes. A lot, and your picture is forgotten.	مقدار الضجيج يسمى الشدة. القليل منه يحفظ أشكالك. والكثير يجعل صورتك تُنسى.
+How often it is used	كم مرة تُستخدم
+How the model uses the page	كيفية استخدام النموذج للصفحة
+How warm is {} °C in Fahrenheit?	كم تساوي {} °C بالفهرنهايت؟
+I cannot log in	لا أستطيع تسجيل الدخول
+I read the error, correct the form and try again.	أقرأ الخطأ وأصحح الاستمارة وأحاول من جديد.
+I want my money again	أريد استرداد نقودي
+If nothing changes, the loop never ends. Then you stop the program yourself. On most computers the keys are Ctrl and C.	إذا لم يتغير شيء فلن تنتهي الحلقة أبدًا. عندها توقف البرنامج بنفسك. في معظم الحواسيب المفتاحان هما Ctrl وC.
+If the answer changes when a part is off, the part was used.	إذا تغيرت الإجابة عند إيقاف جزء، فقد كان الجزء مستخدمًا.
+If the word is in count, add 1. Otherwise begin with 1.	إذا كانت الكلمة في count فأضف 1. وإلا فابدأ بـ 1.
+In code, = does not mean equal. It means: work out the right side, then store it under the name on the left.	في الشفرة البرمجية لا تعني = التساوي. بل تعني: احسب الجانب الأيمن، ثم خزّنه تحت الاسم الذي في الأيسر.
+In the result	إلى النتيجة
+In the settings of the run	إلى إعدادات التشغيل
+In training, a number usually takes 32 bits. With 16 bits it needs half the memory, and most sums run faster.	في التدريب يشغل الرقم عادة 32 بت. وبـ 16 بت يحتاج إلى نصف الذاكرة، وتعمل معظم الحسابات أسرع.
+Inputs × outputs, plus one bias for each output.	المدخلات × المخرجات، زائد انحياز واحد لكل مخرج.
+Inside the function this name gets a value only later. Give it a value first, or pass it in as an argument.	داخل الدالة لا يأخذ هذا الاسم قيمة إلا لاحقًا. أعطه قيمة أولًا، أو مرّره كوسيط.
+Is it a prime number?	هل هو عدد أولي؟
+Is the list good?	هل القائمة جيدة؟
+Is this review friendly? People must write the answers that a model learns from. So let two people judge the same 20 texts.	هل هذه المراجعة ودية؟ يجب أن يكتب الناس الإجابات التي يتعلم منها النموذج. لذا دع شخصين يحكمان على النصوص العشرين نفسها.
+It adds 1 to every number	يضيف 1 إلى كل رقم
+It adds 1 to the first number	يضيف 1 إلى الرقم الأول
+It already finds nearly every page.	هو يجد كل الصفحات تقريبًا بالفعل.
+It becomes more likely, 5 is above zero	تصبح أرجح، لأن 5 أكبر من الصفر
+It can only judge pages that it gets to read.	لا تستطيع الحكم إلا على الصفحات التي تصل إليها.
+It compares what a model said with the truth. You will meet this number on every page about tests.	تقارن ما قاله نموذج بالحقيقة. ستصادف هذا الرقم في كل صفحة عن الاختبارات.
+It counts every word the same. But one lost word can turn the meaning around.	هو يحسب كل كلمة بالقدر نفسه. لكن كلمة واحدة ضائعة قد تقلب المعنى.
+It does not fit in one.	لا تتسع له بطاقة واحدة.
+It fits. Passes before one step: {}	تتسع الذاكرة. التمريرات قبل خطوة واحدة: {}
+It follows what is rewarded.	هو يتبع ما يُكافأ عليه.
+It has none yet.	ليست له نجوم بعد.
+It is a goal. So this shot becomes a bit more likely next time. After a miss, nothing changes here.	سجّل هدفًا. إذن تصبح هذه التسديدة أرجح قليلًا في المرة القادمة. وبعد الإخفاق لا يتغير شيء هنا.
+It is a good sign, but try new ones	أنها علامة جيدة، لكن جرّب حيوانات جديدة
+It is a smaller picture	لأن الصورة أصغر
+It is chance that you can repeat, if you know the seed.	هي صدفة يمكنك تكرارها إذا عرفت البذرة.
+It is right for every animal	أنه يصيب مع كل حيوان
+It is right for everyone who is not ill: 100 − the share who are.	يصيب مع كل من ليس مريضًا: 100 − نسبة المرضى.
+It is the rhythm that matters, not the amount.	المهم هو الإيقاع، لا الكمية.
+It is. Python itself wrote this message.	هو مثبَّت. فهو نفسه من كتب هذه الرسالة.
+It may help a little, but it is not exact.	قد يساعد ذلك قليلًا، لكنه غير دقيق.
+It needs {} GB and does not fit	يحتاج إلى {} GB ولا تتسع له الذاكرة
+It never goes past the number in the brackets.	لا يتجاوز أبدًا الرقم الذي بين القوسين.
+It never sees a map.	هو لا يرى خريطة أبدًا.
+It only knows moves and rewards.	لا يعرف إلا الحركات والمكافآت.
+It only writes text. A form is text too.	هو يكتب نصًا فقط. والاستمارة نص أيضًا.
+It printed far too much, so it was stopped. Check when the loop ends.	طبع أكثر بكثير مما ينبغي فأُوقف. تحقق متى تنتهي الحلقة.
+It puts a 1 at the end	يضع 1 في النهاية
+It ran and printed nothing. print(…) shows a value.	عمل البرنامج ولم يطبع شيئًا. print(…) يُظهر قيمة.
+It ran for ten seconds without an end. Most often a while loop never becomes False: check that something in the loop changes what it asks about.	عمل عشر ثوانٍ دون نهاية. في الغالب لا يصبح شرط حلقة while يومًا False: تأكد أن شيئًا داخل الحلقة يغيّر ما تسأل عنه.
+It still shows the way.	ما زالت هي التي تدل على الطريق.
+It takes {} cards, so it must be cut	عدد البطاقات اللازمة {}، فيجب تقطيعه
+It would have shown big mistakes. It is only small.	كان سيكشف الأخطاء الكبيرة. هو صغير فحسب.
+It would only fail sooner.	سيفشل أبكر فحسب.
+Join each speck of noise to a picture with a straight line. The network learns which way the lines lead.	صِل كل ذرّة ضجيج بصورة بخط مستقيم. تتعلم الشبكة إلى أين تتجه الخطوط.
+Join equal neighbours first, then take out the blanks.	ادمج المتجاورات المتماثلة أولًا، ثم احذف الفراغات.
+Kappa takes this chance away: 0 is no better than chance, 1 is perfect. Is it low? Then write clearer rules and try again.	تطرح كابا هذه الصدفة: 0 ليست أفضل من الصدفة، و1 كمال. هل هي منخفضة؟ اكتب إذن قواعد أوضح وحاول من جديد.
+Keep a sum and a count for every city. Divide at the end.	احتفظ بمجموع وعدد لكل مدينة. واقسم في النهاية.
+Keep one of them in a third name before you write over it.	احفظ أحدهما تحت اسم ثالث قبل أن تكتب فوقه.
+Keep the long words	احتفظ بالكلمات الطويلة
+Keep the result in a name. Build the new inputs: result if x == "last", otherwise x.	احفظ النتيجة تحت اسم. ابنِ المدخلات الجديدة: result إذا كان x == "last"، وإلا فـ x.
+Keep the values above the limit. Add them and divide by how many were kept.	أبقِ القيم التي فوق الحد. اجمعها واقسم على عدد ما بقي.
+Keys the agent does not get	مفاتيح لا يحصل عليها الوكيل
+Kind of number	نوع الرقم
+Learn the habit itself	تعلّم العادة نفسها
+Learning by trying, in depth	التعلم بالتجربة، بعمق
+Length of a slice	طول الشريحة
+Length was not rewarded.	الطول لم يُكافأ.
+Let a loop do the work	دع حلقة تقوم بالعمل
+Let it answer from the page	دعه يجيب من الصفحة
+Let one result feed the next	اجعل نتيجة تغذّي التالية
+Let the clicks come in. When does the order change?	دع النقرات تأتي. متى يتغير الترتيب؟
+Let the player shoot and watch the chances.	دع اللاعب يسدد وراقب الاحتمالات.
+Let the sketch count more or less, and change the words.	اجعل للتخطيط وزنًا أكبر أو أقل، وغيّر الكلمات.
+Likes and links	الإعجابات والروابط
+Limit {}: {} of {} faults found, {} false alarms	الحد {}: اكتُشف {} من {} أعطال، والإنذارات الكاذبة {}
+Line {}	السطر {}
+Line {} runs next, inside {}.	السطر {} هو التالي، داخل {}.
+Line {} runs next.	السطر {} هو التالي.
+Lists, texts and tables	القوائم والنصوص والجداول
+Long and good are two different things.	الطول والجودة أمران مختلفان.
+Long answers, good or not	إجابات طويلة، جيدة كانت أم لا
+Look again, more closely	انظر ثانيةً عن قرب
+Look at how many friends there are in all.	انظر كم صديقًا يوجد في المجموع.
+Look at the bakery's days	انظر إلى أيام المخبز
+Look for a seed that scores higher	أبحث عن بذرة بنتيجة أعلى
+Look it up by name	ابحث عنها بالاسم
+Look it up, if it wrote a note	يراجعه، إن كان قد كتب ملاحظة
+Look up	ابحث عن
+Look up each key, then calculate with the values.	ابحث عن كل مفتاح، ثم احسب بالقيم.
+Looks	النظرات
+Loss that jumps up and down means the steps are too big.	الخسارة التي تقفز صعودًا وهبوطًا تعني أن الخطوات كبيرة جدًا.
+Low temperature: the likeliest token nearly always. High: more surprises.	درجة حرارة منخفضة: الرمز الأرجح دائمًا تقريبًا. مرتفعة: مفاجآت أكثر.
+Lower the limit	أخفض الحد
+Lower the strength	أخفض الشدة
+Make text small letters, take out the commas and dots, and cut it into words. Store the list in words.	اجعل حروف text صغيرة، واحذف الفواصل والنقاط، وقطّعه إلى كلمات. خزّن القائمة في words.
+Make the job longer, and choose how many notes are written for each page.	أطِل العمل، واختر كم ملاحظة تُكتب عن كل صفحة.
+Make the job longer, and choose how many slips the checks find.	أطِل العمل، واختر كم هفوة تكتشفها عمليات الفحص.
+Make the number a text with str()	حوّل الرقم إلى نص باستخدام str()
+Make the picture bigger	أكبّر الصورة
+Many models want a table with rows and columns. But numbers over time are only one long row.	تريد نماذج كثيرة جدولًا بصفوف وأعمدة. لكن الأرقام عبر الزمن ليست إلا صفًا طويلًا واحدًا.
+Many things in a row	أشياء كثيرة في صف
+Mask	القناع
+May I delete this?	هل يمكنني حذف هذا؟
+May I use your voice?	هل يمكنني استخدام صوتك؟
+Meaning counts	وزن المعنى
+Measure the simplest rule	قِس أبسط قاعدة
+Minutes	الدقائق
+Mistake	خطأ
+More documents do not make the answers more faithful.	مستندات أكثر لا تجعل الإجابات أكثر أمانة.
+More kinds of AI	أنواع أخرى من الذكاء الاصطناعي
+More letters	المزيد من الحروف
+More machines do not make it forget.	المزيد من الآلات لا يجعله ينسى.
+More steps mean more places to slip.	خطوات أكثر تعني مواضع أكثر للخطأ.
+More time does not bring a page that is missing.	الوقت الإضافي لا يجلب صفحة غائبة.
+Most of the time goes into talking	لأن معظم الوقت يذهب في التحادث
+Most work needs several steps, and each one builds on the one before.	يحتاج معظم العمل إلى عدة خطوات، وكل واحدة تبني على ما قبلها.
+Move the cut. Does the model always beat last week?	حرّك نقطة القطع. هل يتفوق النموذج دائمًا على الأسبوع الماضي؟
+Move the expectation. When are the pushes smallest?	حرّك التوقع. متى تكون الدفعات أصغر ما يمكن؟
+Move the limit and find the best score.	حرّك الحد واعثر على أفضل نتيجة.
+Move the limit. Find all faults with few false alarms.	حرّك الحد. اعثر على كل الأعطال مع قليل من الإنذارات الكاذبة.
+Move the limit. The filter and the mean follow.	حرّك الحد. وتتبعه التصفية والمتوسط.
+Move the position, also below zero and past the end.	حرّك الموضع، إلى ما دون الصفر وإلى ما بعد النهاية أيضًا.
+Move the target. Then set the multiplier to 1.	حرّك الهدف. ثم اضبط المضاعِف على 1.
+Move the temperature and watch which line runs.	حرّك درجة الحرارة وراقب أي سطر يعمل.
+Move the two hits through the list.	حرّك الإصابتين عبر القائمة.
+Multiply and add	اضرب واجمع
+Multiply by	اضرب في
+Multiply by the slope once for every layer.	اضرب في الميل مرة لكل طبقة.
+Multiply each input by its weight, add them up, then add the bias.	اضرب كل مدخل في وزنه، واجمعها، ثم أضف الانحياز.
+Multiply number by number, then add up.	اضرب رقمًا برقم، ثم اجمع.
+Multiply the chance of one step by itself, once for each step.	اضرب احتمال الخطوة الواحدة في نفسه، مرة لكل خطوة.
+Multiply the lists number by number and add up.	اضرب القائمتين رقمًا برقم ثم اجمع.
+Multiply the numbers in pairs, then add up.	اضرب الأرقام زوجًا زوجًا، ثم اجمع.
+Multiply the possibilities of everything that was not noted.	اضرب احتمالات كل ما لم يُدوَّن.
+Multiply the slopes along the way.	اضرب الميول على طول الطريق.
+Multiply the two shares: the page must be found, and then followed.	اضرب النسبتين: يجب أن يُعثر على الصفحة، ثم أن تُتبع.
+Multiply two tables	اضرب جدولين
+Multiply x by	اضرب x في
+My program	برنامجي
+My screen stays black	شاشتي تبقى سوداء
+NameError: unknown name. TypeError: kinds that do not fit. IndexError: no such position.	NameError: اسم غير معروف. TypeError: أنواع لا تتوافق. IndexError: لا يوجد موضع كهذا.
+Nearest page: {}, fit {}	أقرب صفحة: {}، الملاءمة {}
+Nearly all texts get the same answer	تحصل كل النصوص تقريبًا على الإجابة نفسها
+Neither of them	لا هذا ولا ذاك
+Neurons × the share that stays.	العصبونات × النسبة التي تبقى.
+New chance	الاحتمال الجديد
+New here	جديد هنا
+New weight = weight − step size × slope.	الوزن الجديد = الوزن − حجم الخطوة × الميل.
+News travels one bond in each round.	تنتقل الأخبار رابطة واحدة في كل جولة.
+Next exercise	التمرين التالي
+No name holds a value yet.	لا يحمل أي اسم قيمة بعد.
+No piece holds the whole answer	لا توجد قطعة تحتوي على الإجابة كاملة
+No row is left, so there is no mean	لم يبقَ أي صف، فلا يوجد متوسط
+No word has to be the same. The question about a black screen finds the page about the display.	لا حاجة إلى تطابق أي كلمة. السؤال عن شاشة سوداء يجد الصفحة التي تتحدث عن وحدة العرض.
+No, it never sees that page	لا، فهي لا ترى تلك الصفحة أبدًا
+No, nothing came back	لا، لم يعد شيء
+No, the next round goes on from there.	لا، الجولة التالية تواصل من هناك.
+No, the simple guess is better	لا، التخمين البسيط أفضل
+No, the word is missing	لا، فالكلمة غير موجودة
+Nobody has to watch it for that.	لا حاجة إلى أن يشاهده أحد لذلك.
+Nobody noted the data or the settings. There were {} versions of the data and {} settings. How many runs could it have been?	لم يدوّن أحد البيانات ولا الإعدادات. عدد إصدارات البيانات: {}، وعدد الإعدادات: {}. كم تشغيلًا يمكن أن يكون؟
+Nobody types these numbers in. Training moves them until the known stars fit. Then the empty cells can be filled too.	لا أحد يكتب هذه الأرقام. يحركها التدريب حتى تتوافق النجوم المعروفة. وعندها يمكن ملء الخانات الفارغة أيضًا.
+Nobody wants that. The saved file can use 16 bits.	لا أحد يريد ذلك. يمكن أن يستخدم الملف المحفوظ 16 بت.
+Noise becomes a picture along a path. At every stop the network looks, and says which way to go.	يتحول الضجيج إلى صورة عبر مسار. عند كل محطة تنظر الشبكة وتقول إلى أين نتجه.
+Not at all, it must wait	لا يمكن، عليه أن ينتظر
+Not at all, use one card	لا أقطّعه، أستخدم بطاقة واحدة
+Not too far at once	لا تبتعد كثيرًا دفعة واحدة
+Not yet.	ليس بعد.
+Note four things for each run: the data, the settings, the version of the code, and the result.	دوّن أربعة أشياء لكل تشغيل: البيانات، والإعدادات، وإصدار الشفرة، والنتيجة.
+Notes for each page	ملاحظات لكل صفحة
+Nothing can be divided by zero. Check the value under the line first.	لا يمكن القسمة على صفر. تحقق أولًا من القيمة التي تقسم عليها.
+Nothing changed	لم يتغير شيء
+Nothing has been read yet	لم يُقرأ شيء بعد
+Nothing in the loop asks about 10.	لا شيء في الحلقة يسأل عن 10.
+Nothing ran, so there are no steps.	لم يعمل شيء، فلا توجد خطوات.
+Nothing, points are points	لا شيء، النقاط نقاط
+Now any model for tables can learn from it. The first week has no past to look at, so its rows are left out.	الآن يستطيع أي نموذج للجداول أن يتعلم منه. ليس للأسبوع الأول ماضٍ ننظر إليه، فتُحذف صفوفه.
+Now clean up. First join what repeats, then take out the blanks. What is left is the word.	والآن نظّف. ادمج أولًا ما يتكرر، ثم احذف الفراغات. وما يبقى هو الكلمة.
+Now divide by four and take one step. It is the same step as with all 64 at once. It only took more passes.	الآن اقسم على أربعة واخطُ خطوة واحدة. هي الخطوة نفسها كما لو أخذت 64 معًا. لكنها احتاجت إلى تمريرات أكثر.
+Now give every dot a place. Dots that meet on walks are pulled together, the others are pushed apart. Groups appear by themselves.	ثم أعطِ كل نقطة مكانًا. النقاط التي تلتقي في الجولات تُجذب معًا، وغيرها يُبعد. فتظهر المجموعات من تلقاء نفسها.
+Now measure the distance to a known voice. Closer than the limit means: the same person.	الآن قِس المسافة إلى صوت معروف. إذا كانت أقصر من الحد فهو الشخص نفسه.
+Now put it together. This function gets the weight of an animal and answers cat or dog, with one if.	اجمع الآن كل ذلك. تأخذ هذه الدالة وزن حيوان وتجيب cat أو dog، باستخدام if واحدة.
+Nowhere, it is only chance	لا مكان لها، هي مجرد صدفة
+Numbers and texts	الأرقام والنصوص
+Numbers behind AI	الأرقام وراء الذكاء الاصطناعي
+Numbers over time	أرقام عبر الزمن
+Numbers that came as text	أرقام وصلت كنص
+Of the alarms, how many were real: real alarms ÷ all alarms.	كم من الإنذارات كان حقيقيًا: الإنذارات الحقيقية ÷ كل الإنذارات.
+Of the real cases, how many were found: found ÷ real cases.	كم من الحالات الحقيقية اكتُشف: المكتشفة ÷ الحالات الحقيقية.
+Off by about {} stars. Unseen films: {} and {}	الخطأ نحو {} نجمة. الأفلام غير المشاهَدة: {} و{}
+Off by {} with one look a step, by {} with two	الخطأ {} مع نظرة واحدة في الخطوة، و{} مع نظرتين
+Old chance × (1 + the limit).	الاحتمال القديم × (1 + الحد).
+Old values, gone	قيم قديمة ذهبت
+On Monday a run reaches 91%. On Friday you want it again. But which of the many runs was it?	يوم الاثنين يبلغ تشغيل 91%. ويوم الجمعة تريده من جديد. لكن أي التشغيلات الكثيرة كان؟
+On a bent road, big steps miss the goal. On a straight road, even one long step arrives.	في الطريق المنحني تخطئ الخطوات الكبيرة الهدف. وفي الطريق المستقيم تصل حتى خطوة طويلة واحدة.
+On new days the model is off by {} on average. "Same as last week" is off by {}. Is the model worth its work?	في الأيام الجديدة يخطئ النموذج بمقدار {} في المتوسط. ويخطئ «مثل الأسبوع الماضي» بمقدار {}. هل يستحق النموذج عناءه؟
+On rows kept apart in training	على صفوف استُبعدت من التدريب
+Once, when the code is clean	مرة واحدة، حين تصبح الشفرة نظيفة
+One = stores a value. Two == ask whether two values are the same.	علامة = واحدة تخزّن قيمة. وعلامتان == تسألان هل القيمتان متساويتان.
+One card is enough	تكفي بطاقة واحدة
+One change at a time	تغيير واحد في كل مرة
+One common way: the model looks at slice after slice and guesses a letter for each. A long sound gives the same letter many times.	إحدى الطرق الشائعة: ينظر النموذج إلى الشرائح واحدة بعد أخرى ويخمّن حرفًا لكل منها. الصوت الطويل يعطي الحرف نفسه مرات كثيرة.
+One file is damaged	أحد الملفين تالف
+One line, {} numbers changed. The shape stays (2, 3).	سطر واحد، وعدد الأرقام التي تغيّرت {}. يبقى الشكل (2, 3).
+One lucky try can mislead. If the model turns everything over for it, its older skills are gone.	قد تضلل محاولة محظوظة واحدة. إذا قلب النموذج كل شيء من أجلها ضاعت مهاراته السابقة.
+One machine needs {} seconds for a step. Now {} machines share the work, and talking takes {} seconds. How long is a step?	تحتاج آلة واحدة إلى {} ثانية لكل خطوة. الآن عدد الآلات التي تتقاسم العمل {}، ويستغرق التحادث {} ثانية. كم تدوم الخطوة؟
+One of the values is None, which is nothing. Often a function is missing its return.	إحدى القيم هي None، أي لا شيء. غالبًا تنقص دالةً ما كلمةُ return.
+One of them may be good.	قد تكون إحداهما جيدة.
+One point may be luck.	قد تكون نقطة واحدة مجرد حظ.
+One result feeds the next	نتيجة تغذّي التالية
+One round of grouping	جولة واحدة من التجميع
+One run may just be lucky. Train with several seeds, and tell the mean and the spread.	قد يكون تشغيل واحد مجرد حظ. درّب ببذور عدة، واذكر المتوسط والانتشار.
+One run says nothing about the spread	تشغيل واحد لا يقول شيئًا عن الانتشار
+One score for every page. A word that every page has should not help any of them.	درجة واحدة لكل صفحة. والكلمة الموجودة في كل الصفحات ينبغي ألا تفيد أيًّا منها.
+One step at a time	خطوة واحدة في كل مرة
+One step of a tokenizer	خطوة واحدة من مرمِّز النصوص
+One that can chat gives real answers. The small demo model works for the steps, but it cannot really talk.	النموذج القادر على المحادثة يعطي إجابات حقيقية. النموذج التجريبي الصغير يكفي لتنفيذ الخطوات، لكنه لا يستطيع أن يتحدث فعلًا.
+One way is by layers. Each card holds a few floors and hands its numbers to the next. That needs little talking.	إحدى الطرق هي التقطيع حسب الطبقات. تحمل كل بطاقة بضعة طوابق وتسلّم أرقامها إلى التالية. وهذا يحتاج إلى تحادث قليل.
+Only at the end is the code opened, once, and the big picture appears. Each step had 48 times fewer numbers to clean.	في النهاية فقط تُفتح الشفرة، مرة واحدة، وتظهر الصورة الكبيرة. كانت الأرقام التي تُنظَّف في كل خطوة أقل 48 مرة.
+Only if it is a number	فقط إذا كانت رقمًا
+Only if one example fits at a time.	فقط إذا كانت الذاكرة تتسع لمثال واحد في كل مرة.
+Only if you ignore the places.	فقط إذا تجاهلت المراتب.
+Only if you train the model again	فقط إذا درّبت النموذج من جديد
+Open a lesson's program	افتح برنامج أحد الدروس
+Open an exercise	افتح تمرينًا
+Open any text model you have. If you have none, choose the small demo model on the Models page. It comes with the app. It is a toy: every part works, but what it writes makes no sense.	افتح أي نموذج نصوص لديك. إن لم يكن لديك واحد، فاختر النموذج التجريبي الصغير من صفحة «النماذج». يأتي مع التطبيق. هو لعبة: كل جزء فيه يعمل، لكن ما يكتبه لا معنى له.
+Or the page was found, but the answer says something else. Then the answer is not faithful to the page.	أو عُثر على الصفحة، لكن الإجابة تقول شيئًا آخر. عندها لا تكون الإجابة أمينة للصفحة.
+Our ears hear small steps between low tones, but not between high ones. So there are many narrow bands below and few wide ones above.	تسمع آذاننا الفروق الصغيرة بين النغمات المنخفضة، لا بين العالية. لذا توجد نطاقات ضيقة كثيرة في الأسفل ونطاقات عريضة قليلة في الأعلى.
+Output = input + what the layer adds.	المخرج = المدخل + ما تضيفه الطبقة.
+Overlap ÷ the area both cover together.	التداخل ÷ المساحة التي يغطيانها معًا.
+Pages brought	الصفحات المجلوبة
+Pages kept	الصفحات المستبقاة
+Pages read	الصفحات المقروءة
+Pages × thousandths of a second for each, divided by 1,000.	الصفحات × أجزاء الألف من الثانية لكل منها، مقسومة على 1,000.
+Paint small, then enlarge	ارسم صغيرًا ثم كبّر
+Pay the bill	دفع الفاتورة
+People whose film was in the first five ÷ all people.	الأشخاص الذين كان فيلمهم بين الخمسة الأوائل ÷ كل الأشخاص.
+People × the share that gets the new version.	الأشخاص × النسبة التي تحصل على الإصدار الجديد.
+People × tokens ÷ one million × price.	الأشخاص × الرموز ÷ مليون × السعر.
+Perhaps, but a wanted change does the same.	ربما، لكن تغييرًا مقصودًا يفعل الشيء نفسه.
+Pick on the map first, then look	الاختيار على الخريطة أولًا، ثم النظر
+Pick the test days at random, and the model has already seen the days after them. In real life nobody has.	اختر أيام الاختبار عشوائيًا، فيكون النموذج قد رأى الأيام التي بعدها. في الواقع لم يرها أحد.
+Picked for a closer look	المختارة لنظرة أدق
+Pictures that move	صور تتحرك
+Piece {} holds the whole answer	القطعة {} تحتوي على الإجابة كاملة
+Pieces of any size can overlap.	يمكن للقطع أن تتداخل مهما كان حجمها.
+Places in the two lists: page A {} and {}, page B {} and {}, page C {} and {}. Which page wins after joining?	المراتب في القائمتين: الصفحة A {} و{}، والصفحة B {} و{}، والصفحة C {} و{}. أي صفحة تفوز بعد الدمج؟
+Position	الموضع
+Position {} holds {}	الموضع {} فيه {}
+Positions start at 0, and [-1] is the last value.	تبدأ المواضع من 0، و[-1] هي القيمة الأخيرة.
+Precision and recall	الإحكام والاستدعاء
+Predict a number instead of a name, and be better than the simplest rule.	تنبأ برقم بدلًا من اسم، وكن أفضل من أبسط قاعدة.
+Predict the next word	تنبأ بالكلمة التالية
+Predict tomorrow's sales	تنبأ بمبيعات الغد
+Press Run. What the program prints comes here.	اضغط «تشغيل». ما يطبعه البرنامج يظهر هنا.
+Price	السعر
+Prices	الأسعار
+Print five lines. The first has one #, the second two, and so on.	اطبع خمسة سطور. في الأول # واحدة، وفي الثاني اثنتان، وهكذا.
+Print the numbers from 1 to 15. For multiples of 3 print fizz instead, for multiples of 5 buzz, and for both fizzbuzz.	اطبع الأرقام من 1 إلى 15. لمضاعفات 3 اطبع fizz بدلًا منها، ولمضاعفات 5 اطبع buzz، ولمضاعفات كليهما fizzbuzz.
+Print the word Hello, and on the next line the number 42.	اطبع الكلمة Hello، وفي السطر التالي الرقم 42.
+Printed so far	ما طُبع حتى الآن
+Programs from the lessons	برامج من الدروس
+Put both together: one score for every page, and the best one wins.	اجمع الاثنين معًا: درجة واحدة لكل صفحة، والأفضل تفوز.
+Put in a warm Saturday with an offer, then a cold Tuesday without one. Does the answer change the way you expect?	أدخل يوم سبت دافئًا مع عرض، ثم يوم ثلاثاء باردًا دون عرض. هل تتغير الإجابة كما تتوقع؟
+Put the known numbers in order and take the middle one.	رتّب الأرقام المعروفة وخذ الأوسط.
+Put what was said above what was written. A word can be swapped, missing, or added.	ضع ما قيل فوق ما كُتب. قد تكون الكلمة مستبدلة أو ناقصة أو مضافة.
+Python cannot read this line. Look for a missing bracket, quote or colon here or in the line above.	لا يستطيع Python قراءة هذا السطر. ابحث هنا أو في السطر السابق عن قوس أو علامة اقتباس أو نقطتين ناقصة.
+Python does not know this name. Check the spelling, or give it a value before this line. A text needs quotes.	لا يعرف Python هذا الاسم. راجع كتابته، أو أعطه قيمة قبل هذا السطر. النص يحتاج إلى علامتي اقتباس.
+Python from zero	Python من الصفر
+Python has this, but the Code lab does not. Everything in the lessons works without it.	هذا موجود في Python، لكنه غير موجود في مختبر البرمجة. كل ما في الدروس يعمل بدونه.
+Python is a language for telling a computer what to do. The word print means: show this on the screen.	Python لغة تخبر بها الحاسوب بما يفعله. كلمة print تعني: اعرض هذا على الشاشة.
+Python keeps numbers and texts apart. Between two numbers, + adds.	يفرّق Python بين الأرقام والنصوص. بين رقمين، علامة + تجمع.
+Python loop	حلقة Python
+Python reports an error	يبلّغ Python عن خطأ
+Raise the limit a little	أرفع الحد قليلًا
+Rank × (inputs + outputs).	الرتبة × (المدخلات + المخرجات).
+Rare words count more	الكلمات النادرة لها وزن أكبر
+ReLU: below zero becomes zero, above zero stays.	ReLU: ما تحت الصفر يصبح صفرًا، وما فوقه يبقى.
+Read mails	قراءة البريد
+Read the Code lab	اقرأ مختبر البرمجة
+Read the last line first: it says what is wrong. Then look for the line number: it says where.	اقرأ السطر الأخير أولًا: يقول ما الخطأ. ثم ابحث عن رقم السطر: يقول أين هو.
+Read the last line of the error and the line number. Each run shows the next mistake.	اقرأ السطر الأخير من الخطأ ورقم السطر. كل تشغيل يُظهر الخطأ التالي.
+Read the red text	اقرأ النص الأحمر
+Read the summary again	يقرأ الملخص من جديد
+Remember it with more thinking	يتذكره بمزيد من التفكير
+Repair a broken program	أصلح برنامجًا معطلًا
+Repair a program	أصلح برنامجًا
+Repair the display	إصلاح وحدة العرض
+Reset the password	إعادة ضبط كلمة المرور
+Reward now + how much the future counts × the best value from there.	المكافأة الآن + وزن المستقبل × أفضل قيمة من هناك.
+Reward − what was expected. Below zero means: do it less.	المكافأة − ما كان متوقعًا. وما دون الصفر يعني: قلّل منه.
+Rewards for thinking	مكافآت على التفكير
+Rhythm in days	الإيقاع بالأيام
+Rhythm of {} days: the rest is {} cups a day	إيقاع بطول {} يوم: الباقي {} كوب في اليوم
+Right answers ÷ all answers × 100.	الإجابات الصحيحة ÷ كل الإجابات × 100.
+Right. 25 is equal to 25, not bigger.	صحيح. 25 تساوي 25، وليست أكبر منها.
+Right. Nobody knows it today.	صحيح. لا أحد يعرفه اليوم.
+Right. The job does not need it, and it cannot be undone.	صحيح. لا يحتاج إليها العمل، ولا يمكن التراجع عنها.
+Right. The two words are used in the same way.	صحيح. تُستخدم الكلمتان بالطريقة نفسها.
+Right. Then the first search must bring more, or search better.	صحيح. عندها يجب أن يجلب البحث الأول صفحات أكثر، أو يبحث بشكل أفضل.
+Right. x only grows, so it always stays above 0.	صحيح. x يكبر فقط، فيبقى دائمًا فوق 0.
+Room − everything already in it.	المتسع − كل ما فيه بالفعل.
+Round brackets call a function, and this is not one. For a place in a list use square brackets. Perhaps you used the name of a function for a value.	الأقواس المستديرة تستدعي دالة، وهذه ليست دالة. لموضع في قائمة استخدم الأقواس المربعة. ربما استخدمت اسم دالة لتسمية قيمة.
+Rounds done	الدورات المنجزة
+Rounds: {}. This atom knows of {} of the {} atoms	الجولات: {}. تعرف هذه الذرة {} من {} ذرات
+Row of the first times column of the second.	صف الأول في عمود الثاني.
+Rows of records	صفوف من السجلات
+Rows × the share. 20% is 0.2.	الصفوف × النسبة. 20% تساوي 0.2.
+Rows ÷ batch size gives the steps of one round. Then × rounds.	الصفوف ÷ حجم الدفعة تعطي خطوات الدورة الواحدة. ثم × الدورات.
+Run both with several seeds	أشغّل الاثنتين ببذور عدة
+Run the program	شغّل البرنامج
+Running…	قيد التشغيل…
+Same group: {} apart. Different groups: {}	المجموعة نفسها: المسافة {}. مجموعات مختلفة: {}
+Saturday	السبت
+Say hello	قل مرحبًا
+Score a page	أعطِ صفحة درجة
+Search by meaning is weak with names and numbers. Part X-204 and part X-205 lie almost on the same place.	البحث بالمعنى ضعيف مع الأسماء والأرقام. القطعة X-204 والقطعة X-205 تقعان في المكان نفسه تقريبًا.
+Second hit on place	الإصابة الثانية في المرتبة
+Second look back	النظرة الثانية إلى الوراء
+Second look: {} pages × {} seconds = {} seconds	النظرة الثانية: {} صفحة × {} ثانية = {} ثانية
+Second number	الرقم الثاني
+Seconds × frames in each second.	الثواني × الإطارات في كل ثانية.
+Seconds × measurements in each second.	الثواني × القياسات في كل ثانية.
+Seeds	البذور
+Send a parcel back	إرجاع طرد
+Send mails	إرسال البريد
+Set a limit	ضع حدًا
+Set a limit on its steps. And let it ask a person before anything that cannot be undone.	ضع حدًا لخطواته. ودعه يسأل إنسانًا قبل أي شيء لا يمكن التراجع عنه.
+Set both values. Click a card to switch between number and text.	اضبط القيمتين. انقر بطاقة للتبديل بين رقم ونص.
+Set the limit, then push the new chance up.	اضبط الحد، ثم ادفع الاحتمال الجديد إلى أعلى.
+Set the two numbers. The whole array follows.	اضبط الرقمين. وتتبعهما المصفوفة كلها.
+Seven days hold each weekday once	لأن سبعة أيام تضم كل يوم من الأسبوع مرة
+Seven is enough to be sure	لأن سبعة تكفي للتأكد
+Share right	نسبة الصحيح
+Shots	التسديدات
+Side ÷ patch, times itself.	الضلع ÷ الرقعة، مضروبًا في نفسه.
+Side − filter + 1: the filter must fit inside.	الضلع − المرشح + 1: يجب أن يقع المرشح كاملًا في الداخل.
+Size does not bring it back.	الحجم لا يعيدها.
+Sketch	التخطيط
+Slices read	الشرائح المقروءة
+Slips found	الهفوات المكتشفة
+Slope × size, then add the start.	الميل × الحجم، ثم أضف البداية.
+Small models from nothing	نماذج صغيرة من الصفر
+Small slips add up. If each step is right 95 times in 100, twenty steps all go right only 36 times in 100.	الهفوات الصغيرة تتراكم. إذا صحّت كل خطوة 95 مرة من 100، فإن عشرين خطوة تصح كلها 36 مرة فقط من 100.
+So a second network guesses how many points will come. It is called the critic. What counts is points minus guess.	لذا تخمّن شبكة ثانية كم نقطة ستأتي. تسمى الناقد. والمهم هو النقاط ناقص التخمين.
+So all frames are painted together. Each spot also looks at the same spot in the frames before and after.	لذلك تُرسم كل الإطارات معًا. وكل بقعة تنظر أيضًا إلى البقعة نفسها في الإطارات السابقة واللاحقة.
+So change one thing, measure, and put it back. Now each idea has its own number. One of them even did harm.	لذا غيّر شيئًا واحدًا، وقِس، ثم أعده. الآن لكل فكرة رقمها. بل إن إحداها أضرّت.
+So check after each step. A slip found at once costs one step. A slip found at the end can cost the whole job.	لذا افحص بعد كل خطوة. الهفوة التي تُكتشف فورًا تكلّف خطوة واحدة. والتي تُكتشف في النهاية قد تكلّف العمل كله.
+So compare the new chance with the old one. Once it has grown by a fifth, pushing further brings nothing more.	لذا قارن الاحتمال الجديد بالقديم. متى زاد بمقدار الخُمس، لم يعد الدفع الإضافي يجلب شيئًا.
+So give a sketch too, or a map of near and far. A helper network reads it and guides every step.	لذا أعطِ رسمًا تخطيطيًا أيضًا، أو خريطة للقريب والبعيد. تقرؤه شبكة مساعدة وتوجّه كل خطوة.
+So it reads only the pages that were brought, and puts the best on top. Only those few go to the language model.	لذا لا يقرأ إلا الصفحات التي جُلبت، ويضع أفضلها في الأعلى. وهذه القلة وحدها تذهب إلى النموذج اللغوي.
+So learn what is normal. Then measure how far each new value is from what was expected.	فتعلّم ما هو طبيعي. ثم قِس مدى بُعد كل قيمة جديدة عمّا كان متوقعًا.
+So make a cut in time. Learn from all days before it, test on the days after it. Then move the cut and do it again.	لذا اقطع الزمن عند نقطة. تعلّم من كل الأيام التي قبلها، واختبر على الأيام التي بعدها. ثم انقل نقطة القطع وأعد ذلك.
+So measure both by themselves. A bad search and a careless answer need different cures.	لذا قِس كلًّا منهما وحده. البحث السيئ والإجابة المهملة يحتاجان إلى علاجين مختلفين.
+So reward what you really want: a clean floor at the end. And always watch what the model does for its points.	لذا كافئ ما تريده حقًا: أرضية نظيفة في النهاية. وراقب دائمًا ما يفعله النموذج ليكسب نقاطه.
+So run both and join the two lists. A page that stands high in both comes out on top.	لذا شغّل الاثنين وادمج القائمتين. الصفحة المتقدمة في كلتيهما تأتي في الأعلى.
+So take walks. From each dot, follow the lines by chance and note which dots you meet.	لذا تجوّل. من كل نقطة اتبع الخطوط عشوائيًا وسجّل النقاط التي تلتقيها.
+So that a thing stays the same thing	ليبقى الشيء هو الشيء نفسه
+So the noise is taken away somewhere smaller: in the short code of an autoencoder.	لذلك يُزال الضجيج في مكان أصغر: في الشفرة القصيرة لمرمِّز ذاتي.
+So the pieces overlap a little. What is cut in one piece is whole in the next one.	لذلك تتداخل القطع قليلًا. ما قُطع في قطعة يكون كاملًا في التي تليها.
+So use two small networks: one for people, one for things. Both give a place on the same map. The places of the things are stored.	لذا استخدم شبكتين صغيرتين: واحدة للأشخاص وواحدة للمنتجات. تعطي كلتاهما مكانًا على الخريطة نفسها. وتُخزَّن أماكن المنتجات.
+So write yesterday and last week next to today. Each day becomes one row: the past is the question, today is the answer.	فاكتب الأمس والأسبوع الماضي بجانب اليوم. يصبح كل يوم صفًا: الماضي هو السؤال، واليوم هو الإجابة.
+So x = x + 1 makes x one bigger. The new value takes the place of the old one.	لذا فإن x = x + 1 يزيد x بواحد. وتحل القيمة الجديدة محل القديمة.
+Solution	الحل
+Something in them is different	شيء ما فيهما مختلف
+Something inside the loop must change. Here x doubles in every round, until it is no longer below 20.	يجب أن يتغير شيء داخل الحلقة. هنا يتضاعف x في كل دورة، حتى لا يعود أصغر من 20.
+Something is not right	هناك شيء غير سليم
+Sound in slices	الصوت في شرائح
+Speech and sound	الكلام والصوت
+Speech changes all the time. So the sound is cut into short slices, often 25 thousandths of a second long, that overlap.	يتغير الكلام طوال الوقت. لذا يُقطَّع الصوت إلى شرائح قصيرة متداخلة، طولها غالبًا 25 جزءًا من ألف من الثانية.
+Speed is the number of frames in a second.	السرعة هي عدد الإطارات في الثانية.
+Spell the name as it was given	اكتب الاسم كما أُعطي
+Split into training and test	قسّم إلى تدريب واختبار
+Square both, add, take the root.	ربّع كليهما، واجمع، وخذ الجذر.
+Square brackets need a list, a text or a dict in front of them.	تحتاج الأقواس المربعة إلى قائمة أو نص أو قاموس قبلها.
+Square each miss, then take the mean.	ربّع كل خطأ، ثم خذ المتوسط.
+Start again	ابدأ من جديد
+Start with 0. zip(a, b) gives the pairs.	ابدأ بـ 0. zip(a, b) يعطي الأزواج.
+Start with an empty list. len(w) counts the letters, append adds a word.	ابدأ بقائمة فارغة. len(w) يعدّ الأحرف، وappend يضيف كلمة.
+Start with the first value. Whenever a value is bigger, store it and its position.	ابدأ بالقيمة الأولى. وكلما كانت قيمة أكبر، خزّنها مع موضعها.
+Start with what you do have: what most people like, what the person tells you, and what each film is about.	ابدأ بما لديك: ما يعجب معظم الناس، وما يخبرك به الشخص، وموضوع كل فيلم.
+Step by step	خطوة بخطوة
+Step to the next	المسافة إلى التالية
+Steps in a walk	الخطوات في الجولة
+Steps × looks for each step × time for one look.	الخطوات × النظرات في كل خطوة × زمن النظرة الواحدة.
+Stop in time	توقف في الوقت المناسب
+Stop when x reaches	توقف حين يبلغ x
+Store in mean a dict with the average temperature of every city.	خزّن في mean قاموسًا فيه متوسط درجة الحرارة لكل مدينة.
+Store it under the name	خزّنه تحت الاسم
+Store the sum 1 + 2 + 3 and so on up to 100 in total. Let a loop do it.	خزّن المجموع 1 + 2 + 3 وهكذا حتى 100 في total. دع حلقة تقوم بذلك.
+Storing them is easy. Finding the right words in them is not.	تخزينها سهل. أما العثور على الكلمات المناسبة فيها فليس سهلًا.
+Strange sounds	أصوات غريبة
+Strangers are taken for the owner	يُحسب الغرباء صاحبَ الصوت
+Sunday	الأحد
+Swap two values	بدّل بين قيمتين
+Switch number and text	بدّل بين رقم ونص
+Switch on one idea at a time. Then find the best mix.	فعّل فكرة واحدة في كل مرة. ثم اعثر على أفضل مزيج.
+Switch the notes on and off. How much is left to guess?	فعّل الملاحظات وعطّلها. كم يبقى للتخمين؟
+Take a text apart	فكّك نصًا
+Take the mean of seven days, and move on day by day. The rhythm of the week disappears. What stays is the trend.	خذ متوسط سبعة أيام، وتقدّم يومًا بعد يوم. يختفي إيقاع الأسبوع. وما يبقى هو الاتجاه.
+Take the trend away and average all Mondays, all Tuesdays and so on. That is the season. What is left over is the rest.	اطرح الاتجاه، ثم احسب متوسط كل أيام الاثنين، وكل أيام الثلاثاء، وهكذا. هذا هو الموسم. وما يتبقى هو الباقي.
+Take tokens from the likeliest down until their chances reach the limit.	خذ الرموز من الأرجح نزولًا حتى تبلغ احتمالاتها الحد.
+Talking	التحادث
+Talking takes time. With twice as many machines the work halves, but the talking does not. So the gain gets smaller and smaller.	التحادث يستغرق وقتًا. مع ضعف عدد الآلات ينقسم العمل إلى النصف، لكن التحادث لا ينقص. فيصغر المكسب أكثر فأكثر.
+Taste as two short lists	الذوق كقائمتين قصيرتين
+Teach a line by itself	علّم خطًا أن يجد نفسه
+Test each change on its own	أختبر كل تغيير وحده
+Test it as time runs	اختبر كما يسير الزمن
+Text stands in quotes and is shown as it is. Numbers stand without quotes, and the computer can calculate with them.	يوضع النص بين علامتي اقتباس ويُعرض كما هو. وتُكتب الأرقام دون علامات اقتباس، ويستطيع الحاسوب أن يحسب بها.
+That follows the words harder, and words are vague about places.	هذا يتبع الكلمات بصرامة أكبر، والكلمات غامضة في وصف الأماكن.
+That happens when the limit is too tight.	يحدث هذا عندما يكون الحد ضيقًا جدًا.
+That is a lot of work. Five seconds with 24 frames each are 120 pictures.	هذا عمل كثير. خمس ثوانٍ في كل منها 24 إطارًا تساوي 120 صورة.
+That is a position. A list is made for it.	هذا موضع. والقائمة هي المصنوعة له.
+That is a problem for a search by exact words.	هذه مشكلة البحث بالكلمات المطابقة.
+That is part of its job, and easy to undo.	هذا جزء من عمله، والتراجع عنه سهل.
+That is picking luck, not a better model.	هذا اختيار للحظ، لا نموذج أفضل.
+That is the share of words that were right.	هذه نسبة الكلمات الصحيحة.
+That is what append does with a list.	هذا ما يفعله append مع القائمة.
+That it should think longer	أن عليه أن يفكر مدة أطول
+That needs numbers: 5 + 5, without quotes.	ذلك يحتاج إلى أرقام: 5 + 5، دون علامات اقتباس.
+That only makes the score look good.	هذا يجمّل النتيجة فقط.
+That was the last one. Every exercise is solved.	كان هذا آخر تمرين. حُلّت كل التمارين.
+That would be a batch of 64.	تلك تكون دفعة من 64.
+That would be replace(" ", "").	ذلك يكون replace(" ", "").
+That would be the slow way.	هذه هي الطريقة البطيئة.
+The Code lab has the modules math, random and statistics. For numpy and others, take your program to a Python on your computer.	في مختبر البرمجة الوحدات math وrandom وstatistics. أما numpy وغيرها فانقل برنامجك إلى Python على حاسوبك.
+The alarm rings all day, and mostly for nothing. What do you do?	يرن الإنذار طوال اليوم، ومعظمه بلا سبب. ماذا تفعل؟
+The answer drowns in other text	تغرق الإجابة في نص آخر
+The answer is {}.	الإجابة هي {}.
+The batch has become too easy	لأن الدفعة صارت سهلة جدًا
+The batch you want ÷ the examples that fit.	الدفعة التي تريدها ÷ الأمثلة التي تتسع لها الذاكرة.
+The big network looks at everything	الشبكة الكبيرة تنظر إلى كل شيء
+The blank keeps the two groups of o apart.	الفراغ يُبقي مجموعتي o منفصلتين.
+The calendar is known in advance.	التقويم معروف مسبقًا.
+The careful model needs {} thousandths of a second for a page. How many seconds does it need for {} pages?	يحتاج النموذج المتأني إلى {} جزء من ألف من الثانية لكل صفحة. كم ثانية يحتاج إذا كان عدد الصفحات {}؟
+The centre is the middle: add the numbers and divide by how many there are.	المركز هو الوسط: اجمع الأرقام واقسم على عددها.
+The colon after the question was missing	كانت النقطتان بعد السؤال ناقصتين
+The computer reads the lines from top to bottom, one at a time. Each print starts a new line on the screen.	يقرأ الحاسوب السطور من الأعلى إلى الأسفل، واحدًا تلو الآخر. وكل print تبدأ سطرًا جديدًا على الشاشة.
+The critic expected 8 and the move brought 5. What happens?	توقع الناقد 8 وجلبت الحركة 5. ماذا يحدث؟
+The data is the same	البيانات هي نفسها
+The days after the ones it learned from	الأيام التي تلي ما تعلّم منه
+The days that are easiest to guess	الأيام الأسهل في التخمين
+The detail is not in there.	التفصيل ليس فيه.
+The dict has no such key. Ask with "in" first, or use get().	لا يوجد هذا المفتاح في القاموس. اسأل أولًا باستخدام "in"، أو استخدم get().
+The difference is what counts.	الفرق هو المهم.
+The direction hardly changes on the way	لأن الاتجاه لا يكاد يتغير على الطريق
+The drawing does not matter.	الرسم لا يهم.
+The error is about a name, not about a number.	الخطأ يخص اسمًا، لا رقمًا.
+The examples are the same.	الأمثلة هي نفسها.
+The file is still called data.csv, but someone has corrected a price. Same name, other data.	ما زال الملف اسمه data.csv، لكن شخصًا ما صحّح سعرًا. الاسم نفسه، وبيانات أخرى.
+The file must be large	لأن الملف يجب أن يكون كبيرًا
+The film has as many frames as before.	عدد إطارات الفيلم كما كان.
+The first search is fast but rough. It compares places on the map and brings back many pages at once.	البحث الأول سريع لكنه تقريبي. يقارن الأماكن على الخريطة ويجلب صفحات كثيرة دفعة واحدة.
+The function calls itself without an end. It needs a case where it simply returns.	تستدعي الدالة نفسها بلا نهاية. تحتاج إلى حالة تعيد فيها قيمة وحسب.
+The function needs more values than it was given in the brackets.	تحتاج الدالة إلى قيم أكثر مما أُعطيت بين القوسين.
+The function was given more values than it takes.	أُعطيت الدالة قيمًا أكثر مما تقبل.
+The guesses are sales without the last day, the truth is sales without the first day.	التخمينات هي sales دون اليوم الأخير، والحقيقة هي sales دون اليوم الأول.
+The guesses are: b, o, o, blank, o, k. Which word is it?	التخمينات هي: b، o، o، فراغ، o، k. أي كلمة هذه؟
+The hidden film was in the first five for {} of {} people. Which share is that, from 0 to 1?	كان الفيلم المخفي بين الخمسة الأوائل لدى {} من {} شخص. ما هذه النسبة، من 0 إلى 1؟
+The inner brackets first. What comes back goes into the function again.	الأقواس الداخلية أولًا. وما يعود يدخل في الدالة من جديد.
+The inner sizes must be equal; the outer ones remain.	يجب أن يتساوى البعدان الداخليان؛ ويبقى البعدان الخارجيان.
+The inputs are no longer like the ones it learned from: that is drift.	لم تعد المدخلات تشبه ما تعلّم منه: هذا هو الانجراف.
+The job can be done, and a trick opens no door	يمكن إنجاز العمل، ولا تفتح الحيلة أي باب
+The job can be done, but {} of 3 doors are open to a trick	يمكن إنجاز العمل، لكن {} من 3 أبواب مفتوحة أمام الحيلة
+The job is to sum up your mails. Which keys does the agent really need?	المهمة هي تلخيص رسائل بريدك. أي مفاتيح يحتاج إليها الوكيل حقًا؟
+The key {} is not there. Python stops.	المفتاح {} غير موجود. يتوقف Python.
+The kind of value does not matter. It was never handed back.	نوع القيمة لا يهم. فهي لم تُعَد أصلًا.
+The largest value	أكبر قيمة
+The last line says: NameError: name 'prise' is not defined. What do you check first?	يقول السطر الأخير: NameError: name 'prise' is not defined. ما أول ما تتحقق منه؟
+The learned roads are not perfectly straight, but nearly. So a few steps can be enough.	الطرق المتعلَّمة ليست مستقيمة تمامًا، لكنها تكاد تكون كذلك. لذا قد تكفي خطوات قليلة.
+The line above ends with a colon, so the next line must begin four spaces further in.	السطر السابق ينتهي بنقطتين، لذا يجب أن يبدأ السطر التالي بأربع مسافات إضافية.
+The list has no such place. The first is 0 and the last is its length minus 1.	لا يوجد هذا الموضع في القائمة. أولها 0 وآخرها طولها ناقص 1.
+The list is [5, 8, 2]. Which value is at position 1?	القائمة هي [5, 8, 2]. أي قيمة في الموضع 1؟
+The loop adds each number to the total, one after the other.	تضيف الحلقة كل رقم إلى المجموع، واحدًا بعد آخر.
+The loop ends after {} rounds. x is {}	عدد الدورات حتى انتهاء الحلقة: {}. x هو {}
+The machine hums at night	الآلة تطنّ ليلًا
+The map already knows both words.	الخريطة تعرف الكلمتين من قبل.
+The mean adds everything up, so one wild number pulls it. Add and divide.	المتوسط يجمع كل شيء، فيجذبه رقم شاذ واحد. اجمع واقسم.
+The melody and the timing	اللحن والتوقيت
+The missing word counts too.	الكلمة الناقصة تُحسب أيضًا.
+The model does not even know the length.	النموذج لا يعرف طوله أصلًا.
+The model guessed {}, where - is the blank. Which word is it?	خمّن النموذج {}، حيث - هو الفراغ. أي كلمة هذه؟
+The model has forgotten something	لأن النموذج نسي شيئًا
+The model is finished then	لأن النموذج يكون قد اكتمل
+The model writes a name and some values. Your program finds the function and runs it.	يكتب النموذج اسمًا وبعض القيم. ويعثر برنامجك على الدالة ويشغّلها.
+The molecule stays as it is.	الجزيء يبقى كما هو.
+The move becomes less likely	تصبح الحركة أقل احتمالًا
+The name after for is a variable. In every round it holds the next value of the list.	الاسم بعد for متغيّر. في كل دورة يحمل القيمة التالية من القائمة.
+The name of the weekday	اسم يوم الأسبوع
+The names are never read.	الأسماء لا تُقرأ أبدًا.
+The network is not needed any more	لأن الشبكة لم تعد لازمة
+The new picture has nothing left of yours. What do you change?	لم يبقَ في الصورة الجديدة شيء من صورتك. ماذا تغيّر؟
+The number 3	الرقم 3
+The number is written on the page, so it can be found.	الرقم مكتوب في الصفحة، فيمكن العثور عليه.
+The number of colours in it	عدد الألوان فيها
+The number of documents	عدد المستندات
+The number of looks the network takes	عدد النظرات التي تلقيها الشبكة
+The number of names on the left does not fit the number of values on the right.	عدد الأسماء على اليسار لا يطابق عدد القيم على اليمين.
+The number of texts does not push kappa to 0.	عدد النصوص لا يدفع كابا نحو 0.
+The number of words you write	عدد الكلمات التي تكتبها
+The numbers or lists grew too large for the Code lab. Most often a loop runs too long.	كبرت الأرقام أو القوائم أكثر مما يتحمله مختبر البرمجة. غالبًا تعمل حلقة مدة أطول من اللازم.
+The one with the hit on place 1	التي إصابتها في المرتبة 1
+The one with the hit on place 5	التي إصابتها في المرتبة 5
+The operation is for the whole array, not for one place.	العملية للمصفوفة كلها، لا لموضع واحد.
+The opposite: a long slice tells tones apart better.	العكس: الشريحة الطويلة تميّز النغمات أفضل.
+The other 6 rows are not in the sum, so they do not count.	الصفوف الستة الأخرى ليست في المجموع، فلا تُحسب.
+The other way cuts every table into strips. All cards work on each layer together. They wait less, but need very fast cables.	والطريقة الأخرى تقطع كل جدول إلى شرائط. تعمل كل البطاقات معًا على كل طبقة. تنتظر أقل، لكنها تحتاج إلى كابلات سريعة جدًا.
+The page with the answer ({}) is in place {}	الصفحة التي فيها الإجابة ({}) في المرتبة {}
+The page with the highest score is read first.	الصفحة ذات أعلى درجة تُقرأ أولًا.
+The person who asks	الشخص الذي يسأل
+The places stay. Only the limit moves.	الأماكن ثابتة. الحد وحده يتحرك.
+The program around the model	البرنامج المحيط بالنموذج
+The program did not run anything. The error goes back to the model	لم يشغّل البرنامج شيئًا. يعود الخطأ إلى النموذج
+The program ran on, but only its first steps are shown here.	استمر البرنامج في العمل، لكن خطواته الأولى فقط معروضة هنا.
+The program stops with an error. Repair that first.	يتوقف البرنامج بسبب خطأ. أصلحه أولًا.
+The question is fine. Its answer is simply False.	السؤال سليم. إجابته ببساطة False.
+The question of the loop has two parts: x < goal and steps < 10.	سؤال الحلقة له جزآن: x < goal وsteps < 10.
+The quotes make it text. Python does not calculate inside a text.	علامتا الاقتباس تجعلانه نصًا. لا يحسب Python داخل النص.
+The recipe is filled in, with sales as the column to predict. Press Start Training. A loss of 1 is no better than always saying the average, 0 is perfect.	الوصفة معبّأة، وsales هو العمود المطلوب التنبؤ به. اضغط «ابدأ التدريب». خسارة 1 ليست أفضل من قول المتوسط دائمًا، و0 تعني الكمال.
+The result is what comes out. The seed goes in.	النتيجة هي ما يخرج. أما البذرة فتدخل.
+The result is written into the text. The model reads it and answers in a sentence.	تُكتب النتيجة في النص. فيقرؤها النموذج ويجيب بجملة.
+The right page is found for 95 of 100 questions, but only 60 answers are right. What do you work on?	يُعثر على الصفحة الصحيحة في 95 سؤالًا من 100، لكن 60 إجابة فقط صحيحة. على ماذا تعمل؟
+The right page is found for {}% of the questions. {}% of those answers follow the page. How many % are right in the end?	يُعثر على الصفحة الصحيحة في {}% من الأسئلة. و{}% من تلك الإجابات تتبع الصفحة. كم % تكون صحيحة في النهاية؟
+The right page was not among the fifty that were brought. Can the second look save it?	لم تكن الصفحة الصحيحة بين الخمسين التي جُلبت. هل تنقذها النظرة الثانية؟
+The rule behind the data is y = 2x + 1, but the program does not know it. Finish the loop: move w and b a small step against their slopes. After 500 rounds w must be close to 2 and b close to 1.	القاعدة وراء البيانات هي y = 2x + 1، لكن البرنامج لا يعرفها. أكمل الحلقة: حرّك w وb خطوة صغيرة عكس ميليهما. بعد 500 دورة يجب أن يكون w قريبًا من 2 وb قريبًا من 1.
+The rule same as a week ago reaches about 0.45 here. If you are not below 0.2, change one thing and train again: more epochs, or another learning rate.	تبلغ قاعدة «مثل ما قبل أسبوع» نحو 0.45 هنا. إن لم تنزل عن 0.2 فغيّر شيئًا واحدًا ودرّب من جديد: حقب أكثر، أو معدل تعلم آخر.
+The rules of football	قواعد كرة القدم
+The sales of last week	مبيعات الأسبوع الماضي
+The same answers as before	الإجابات نفسها كما كانت
+The same code: it is the same data	الرمز نفسه: إنها البيانات نفسها
+The screen is for people. The program itself got nothing back.	الشاشة للناس. أما البرنامج نفسه فلم يستلم شيئًا.
+The search	البحث
+The search by meaning	البحث بالمعنى
+The search for exact words	البحث بالكلمات المطابقة
+The second line stored a new value in x.	السطر الثاني خزّن قيمة جديدة في x.
+The sketch holds the places, the words fill them in. The same lines become a summer day or a winter night.	يحدد التخطيط الأماكن، وتملؤها الكلمات. الخطوط نفسها تصبح يومًا صيفيًا أو ليلة شتاء.
+The slices are made much longer. What gets worse?	جُعلت الشرائح أطول بكثير. ما الذي يسوء؟
+The slope of x² is 2 × x.	ميل x² هو 2 × x.
+The smaller error wins. A model must beat the simple guess.	الخطأ الأصغر يفوز. على النموذج أن يتفوق على التخمين البسيط.
+The sound gets louder	يصبح الصوت أعلى
+The spaces at the start of the lines do not fit together. Lines of one block begin at the same place.	المسافات في أوائل السطور غير متوافقة. سطور الكتلة الواحدة تبدأ من الموضع نفسه.
+The spelling of the name	كتابة الاسم
+The start would still be almost pure noise.	ستبقى البداية ضجيجًا شبه خالص.
+The straight road	الطريق المستقيم
+The test was useless	أن الاختبار كان بلا فائدة
+The text without spaces	النص دون مسافات
+The tones can no longer be told apart	لا يعود التمييز بين النغمات ممكنًا
+The tool ran and gave back: {}	عملت الأداة وأعادت: {}
+The top counts most, because people look there first. So a hit on place 1 is worth 1, and on place 3 only half.	الأعلى له الوزن الأكبر، لأن الناس ينظرون إليه أولًا. فالإصابة في المرتبة 1 تساوي 1، وفي المرتبة 3 النصف فقط.
+The tries that were right are made more likely, the wrong ones less. After many rounds more tries come out right.	المحاولات الصحيحة تصبح أرجح، والخاطئة أقل احتمالًا. بعد جولات كثيرة تصيب محاولات أكثر.
+The true mean is about {}, give or take {}	المتوسط الحقيقي نحو {}، زائد أو ناقص {}
+The two kinds of value do not fit together here. type(x) shows which kind a value is.	نوعا القيمتين لا يتوافقان هنا. type(x) يبيّن نوع القيمة.
+The two o side by side are joined into one.	حرفا o المتجاوران يندمجان في واحد.
+The voices move closer together	تقترب الأصوات بعضها من بعض
+The width is shared equally between the heads.	يُقسَّم العرض بالتساوي بين الرؤوس.
+The word "left" written three times	كتابة كلمة «يسار» ثلاث مرات
+The word the is on every page and says nothing. A word that stands on one page only says a lot.	الكلمة the موجودة في كل صفحة ولا تقول شيئًا. أما الكلمة التي ترد في صفحة واحدة فقط فتقول الكثير.
+Then every real fault is missed.	عندها يفوتك كل عطل حقيقي.
+Then it decides how long each sound lasts and how high the voice goes. This is the melody of speech.	ثم يقرر كم يدوم كل صوت وإلى أي علو ترتفع النبرة. هذا هو لحن الكلام.
+Then it finds a trick. It tips out its bin and picks up the same dirt again. Many points, but the room never stays clean.	ثم يكتشف حيلة. يفرغ حاويته ويلتقط الوسخ نفسه من جديد. نقاط كثيرة، لكن الغرفة لا تبقى نظيفة أبدًا.
+Then it would ring even more.	عندها سيرن أكثر.
+Then kappa would be high.	عندها تكون كابا مرتفعة.
+Then nobody would ever find it.	عندها لن يعثر عليه أحد أبدًا.
+Then play again and take the next small step. This method is called PPO, and it has trained many chat models.	ثم العب من جديد واخطُ الخطوة الصغيرة التالية. تسمى هذه الطريقة PPO، وقد درّبت كثيرًا من نماذج المحادثة.
+Then storing them would be useless.	عندها لن يفيد تخزينها.
+Then take 16 four times, one after the other. Keep adding up the gradients, and do not move the weights yet.	إذن خذ 16 أربع مرات، مرة بعد أخرى. واصل جمع التدرجات، ولا تحرّك الأوزان بعد.
+Then test it. A loop goes through animals whose answer you know, and counts the right guesses.	ثم اختبرها. تمر حلقة على حيوانات تعرف إجاباتها، وتعدّ التخمينات الصحيحة.
+Then the cable is needed in every layer.	عندها يُحتاج إلى الكابل في كل طبقة.
+Then the checksums would be equal.	عندها يتساوى المجموعان الاختباريان.
+Then the model knows days that come later.	عندها يعرف النموذج أيامًا تأتي لاحقًا.
+Then the pieces cannot overlap	لأن القطع لن تستطيع التداخل
+Then they talk. They take the mean of their gradients, and all make the same step. So the four copies stay equal.	ثم تتحادث. تأخذ متوسط تدرجاتها، وتخطو كلها الخطوة نفسها. فتبقى النسخ الأربع متساوية.
+Then you know even less.	عندها تعرف أقل من قبل.
+There are two ways to spend 16 bits. One keeps more digits. The other, called bf16, keeps the range, so huge and tiny numbers still fit.	هناك طريقتان لإنفاق 16 بت. الأولى تحفظ منازل أكثر. والأخرى، واسمها bf16، تحفظ المدى، فتتسع للأرقام الهائلة والضئيلة.
+There is a closing bracket without its opening one, or of another kind.	يوجد قوس إغلاق بلا قوس فتح يقابله، أو من نوع آخر.
+There is no position {}. Python stops.	لا يوجد موضع {}. يتوقف Python.
+There is no worse try to compare with.	لا توجد محاولة أسوأ للمقارنة بها.
+There were too few texts	كانت النصوص قليلة جدًا
+These are the rows that were thrown away.	هذه هي الصفوف التي استُبعدت.
+These two know each other already	هذان يعرف أحدهما الآخر من قبل
+They agree	يتفقان
+They agree on 16 of 20. That sounds good. But both say yes most of the time, so they would often agree by pure chance.	يتفقان في 16 من 20. يبدو هذا جيدًا. لكن كليهما يقول نعم في معظم الأحيان، فكثيرًا ما يتفقان بمحض الصدفة.
+They are equally good	هما متساويتان في الجودة
+They are known, so they are fine.	هي معروفة، فلا مشكلة فيها.
+They are small, but that is not the reason.	هي صغيرة، لكن ليس هذا هو السبب.
+They are smaller than a picture	لأنها أصغر من صورة
+They can, and very fast.	بل تستطيع، وبسرعة كبيرة.
+They change with every visitor	لأنها تتغير مع كل زائر
+They copied from each other	نقل أحدهما عن الآخر
+They cost the same.	كلفتها هي نفسها.
+They do not depend on who is asking	لأنها لا تعتمد على من يسأل
+They have similar names	أن اسميهما متشابهان
+They often meet on the same walks	أنهما تلتقيان كثيرًا في الجولات نفسها
+They were drawn side by side	أنهما رُسمتا جنبًا إلى جنب
+Things	المنتجات
+This idea alone: {}	هذه الفكرة وحدها: {}
+This is a recorded run of a coding agent. Press Replay. Find the loop you wrote: the model asks, a tool answers, the model goes on.	هذا تشغيل مسجَّل لوكيل برمجة. اضغط «إعادة التشغيل». اعثر على الحلقة التي كتبتها: النموذج يسأل، وأداة تجيب، ثم يتابع النموذج.
+This is how a program counts words. A word it has seen goes up by one. A new word starts at 1.	هكذا يعدّ البرنامج الكلمات. الكلمة التي رآها يزيد عددها واحدًا. والكلمة الجديدة تبدأ من 1.
+This is how every language model begins: which words are there, and how often?	هكذا يبدأ كل نموذج لغوي: ما الكلمات الموجودة، وكم مرة؟
+This kind of value cannot be changed. Build a new one instead.	لا يمكن تغيير هذا النوع من القيم. أنشئ قيمة جديدة بدلًا منه.
+This kind of value has no such command. Check the spelling, and which kind of value it is.	ليس لهذا النوع من القيم أمر كهذا. راجع الكتابة ونوع القيمة.
+This line begins further in than the one above, for no reason. Take the spaces at its start away.	يبدأ هذا السطر بمسافات أكثر من السطر السابق بلا سبب. احذف المسافات من أوله.
+This model needs 140 GB, and one card has 24 GB. No single card can hold it, so it must be cut.	يحتاج هذا النموذج إلى 140 GB، وفي البطاقة الواحدة 24 GB. لا تستطيع بطاقة وحدها أن تحمله، فيجب تقطيعه.
+This program has three mistakes. Run it, read the error, repair one, and run it again.	في هذا البرنامج ثلاثة أخطاء. شغّله، واقرأ الخطأ، وأصلح واحدًا، ثم شغّله من جديد.
+This text is not a number, so it cannot become one.	هذا النص ليس رقمًا، فلا يمكن تحويله إلى رقم.
+Three loops: over the rows of a, the columns of b, and the numbers in between.	ثلاث حلقات: على صفوف a، وعلى أعمدة b، وعلى الأرقام بينهما.
+Thursday	الخميس
+Tiny steps would be rounded away	لأن الخطوات الضئيلة ستضيع في التقريب
+To delete photos for good	حذف الصور نهائيًا
+To filter, go through the rows with for, and keep those where the answer to if is yes.	للتصفية، مُرّ على الصفوف باستخدام for، واحتفظ بما تكون إجابة if فيه نعم.
+To get one list, for any size and any order	للحصول على قائمة واحدة، لأي حجم وأي ترتيب
+To hide which atoms are in it	لإخفاء الذرات الموجودة فيه
+To it, all long numbers look much the same.	كل الأرقام الطويلة تبدو له متشابهة تقريبًا.
+To make a new album	إنشاء ألبوم جديد
+To make the molecule heavier	لجعل الجزيء أثقل
+To play faster	ليعمل الفيلم أسرع
+To search a long document, you first cut it into pieces. Then each piece can be found by itself.	للبحث في مستند طويل تقطّعه أولًا إلى قطع. عندها يمكن العثور على كل قطعة وحدها.
+To see the photos	رؤية الصور
+Together: {}. Which idea was it?	معًا: {}. أي فكرة كانت السبب؟
+Tomorrow is like today: that costs nothing. A model is worth its work only if it misses by less. Write the program that measures it.	الغد مثل اليوم: هذا لا يكلّف شيئًا. لا يستحق النموذج عناءه إلا إذا كان خطؤه أقل. اكتب البرنامج الذي يقيس ذلك.
+Tomorrow's number of guests	عدد ضيوف الغد
+Too big for one	أكبر من أن تحمله بطاقة واحدة
+Train on the table	درّب على الجدول
+Train the same model twice on the same data, and the scores differ. Chance picks the first weights and the order of the examples.	درّب النموذج نفسه مرتين على البيانات نفسها، تختلف النتيجتان. الصدفة تختار الأوزان الأولى وترتيب الأمثلة.
+Training loss falls, validation loss rises: stop earlier, add data or keep it simpler.	خسارة التدريب تنخفض وخسارة التحقق ترتفع: توقف أبكر، أو أضف بيانات، أو بسّط النموذج.
+Trend, season, rest	الاتجاه والموسم والباقي
+Tries	المحاولات
+Tries × the share for exploring.	المحاولات × نسبة الاستكشاف.
+Truth − guess so far. The next tree learns this.	الحقيقة − التخمين حتى الآن. هذا ما تتعلمه الشجرة التالية.
+Try every number from 2 to n − 1. As soon as one goes in, return False.	جرّب كل رقم من 2 إلى n − 1. وحالما يقسمه أحدها دون باقٍ، أعد False.
+Try other limits and count again. When the computer looks for the best limit itself, that is machine learning.	جرّب حدودًا أخرى وعُدّ من جديد. حين يبحث الحاسوب بنفسه عن أفضل حد، فهذا هو تعلم الآلة.
+Tuesday	الثلاثاء
+Two atoms are {} bonds apart. After how many rounds has one heard of the other?	عدد الروابط بين ذرتين: {}. بعد كم جولة تكون إحداهما قد سمعت عن الأخرى؟
+Two empty lists. abs(p − a) <= abs(p − b) decides. Then sum ÷ len for each.	قائمتان فارغتان. abs(p − a) <= abs(p − b) تقرر. ثم المجموع ÷ len لكل منهما.
+Two equal choices are 1 bit, four are 2, eight are 3.	خياران متساويان هما 1 بت، وأربعة هي 2، وثمانية هي 3.
+Two files have the same name, but different checksums. What do you know?	لملفين الاسم نفسه، لكن مجموعيهما الاختباريين مختلفان. ماذا تعرف؟
+Two numbers: they are added. {}	رقمان: يُجمعان. {}
+Two people agree on 90 of 100 texts, but kappa is close to 0. How can that be?	يتفق شخصان في 90 من 100 نص، لكن كابا قريبة من 0. كيف ذلك؟
+Two people each say yes to {}% of the texts, without reading them. How often do they agree, from 0 to 1?	يقول كل من شخصين نعم عن {}% من النصوص دون قراءتها. كم مرة يتفقان، من 0 إلى 1؟
+Two people have {} friends in common. The first has {} more, the second {} more. How well do they fit, from 0 to 1?	عدد الأصدقاء المشتركين بين شخصين: {}. للأول أصدقاء آخرون عددهم {}، وللثاني {}. ما مدى ملاءمتهما، من 0 إلى 1؟
+Two people, one answer	شخصان، إجابة واحدة
+Two print lines. The word needs quotes, the number does not.	سطرا print. الكلمة تحتاج إلى علامتي اقتباس، والرقم لا يحتاج.
+Two texts fit together. Only a text and a number do not.	النصان يتوافقان. ما لا يتوافق هو نص مع رقم.
+Two texts: they are joined. {}	نصان: يوصلان. {}
+Two values have the positions 0 and 1	للقيمتين الموضعان 0 و1
+Two values stand side by side with nothing between them. Often a comma or a plus is missing.	قيمتان متجاورتان ولا شيء بينهما. غالبًا تنقص فاصلة أو علامة جمع.
+Two ways of searching	طريقتان للبحث
+Type a sentence and press Go. You see every layer work until the next word is chosen.	اكتب جملة واضغط «ابدأ». ترى كل طبقة تعمل حتى تُختار الكلمة التالية.
+Under Logical layers you see the parts in their order: first words become numbers, then layer after layer passes its result on, and at the end the next word is chosen. Click a layer to see where it lies in the file.	تحت «الطبقات المنطقية» ترى الأجزاء بترتيبها: أولًا تصبح الكلمات أرقامًا، ثم تمرر كل طبقة نتيجتها إلى التالية، وفي النهاية تُختار الكلمة التالية. انقر طبقة لترى أين تقع في الملف.
+Until it is enough	حتى يكفي
+Use more seeds, and change how much the runs differ.	استخدم بذورًا أكثر، وغيّر مقدار اختلاف التشغيلات.
+Use more steps	أستخدم خطوات أكثر
+Value {}	القيمة {}
+Value − expected, then divide by the usual spread.	القيمة − المتوقع، ثم اقسم على الانتشار المعتاد.
+Votes for yes ÷ all votes.	أصوات نعم ÷ كل الأصوات.
+Wait for the first token + tokens ÷ speed.	انتظار الرمز الأول + الرموز ÷ السرعة.
+Walks from each dot	الجولات من كل نقطة
+Watch a real one	شاهد وكيلًا حقيقيًا
+Waves in a second × seconds.	الموجات في الثانية × الثواني.
+Wednesday	الأربعاء
+Weight of the crowd	وزن الجمهور
+What brings two dots close together on the map?	ما الذي يقرّب نقطتين إحداهما من الأخرى على الخريطة؟
+What does "red green blue".split() give?	ماذا يعطي "red green blue".split()؟
+What does print("2 + 3") show?	ماذا يعرض print("2 + 3")؟
+What does print("5" + "5") show?	ماذا يعرض print("5" + "5")؟
+What does the cake cost?	كم ثمن الكعكة؟
+What does this player learn?	ماذا يتعلم هذا اللاعب؟
+What does this show: {}	ماذا يعرض هذا: {}
+What input() reads: one answer per line	ما يقرؤه input(): إجابة واحدة في كل سطر
+What is not in its text, it cannot see.	ما ليس في نصه لا يستطيع أن يراه.
+What is the last number that range(10) gives?	ما آخر رقم يعطيه range(10)؟
+What is the third value?	ما القيمة الثالثة؟
+What is wrong?	ما الخطأ؟
+What makes a picture slow to paint?	ما الذي يجعل رسم الصورة بطيئًا؟
+What the agent remembers	ما يتذكره الوكيل
+What the model wrote	ما كتبه النموذج
+What the names hold at the end	ما تحمله الأسماء في النهاية
+When Python cannot go on, it stops and shows an error. This happens to everyone, every day, and nothing is broken.	عندما لا يستطيع Python المتابعة يتوقف ويعرض خطأ. يحدث هذا للجميع كل يوم، ولم ينكسر شيء.
+When an answer from your documents is wrong, there are two possible faults. Perhaps the right page was never found.	حين تكون إجابة من مستنداتك خاطئة، فهناك سببان ممكنان. ربما لم يُعثر على الصفحة الصحيحة أصلًا.
+When does the full-size picture appear?	متى تظهر الصورة بحجمها الكامل؟
+When it hears no new letter, it writes a blank. Two equal letters need a blank between them, or they become one.	حين لا يسمع حرفًا جديدًا يكتب فراغًا. والحرفان المتماثلان يحتاجان إلى فراغ بينهما، وإلا صارا حرفًا واحدًا.
+When x is 10	عندما يصبح x هو 10
+When you come in, only your own place is new. The nearest things are picked, and the big network sorts just those few.	حين تدخل، يكون مكانك وحده جديدًا. تُختار أقرب المنتجات، وترتب الشبكة الكبيرة هذه القلة فقط.
+Where do a film's two numbers come from?	من أين يأتي رقما الفيلم؟
+Where does the seed belong?	إلى أين تنتمي البذرة؟
+Whether Python is installed	هل Python مثبَّت
+Which data was it?	أي بيانات كانت؟
+Which day is it {} days after Monday?	أي يوم يكون بعد الاثنين بعدد من الأيام هو {}؟
+Which error does this give: {}	أي خطأ يعطيه هذا: {}
+Which number is the biggest?	ما أكبر رقم؟
+Which page answers?	أي صفحة تجيب؟
+Which question is a dictionary made for?	لأي سؤال صُنع القاموس؟
+Which screws does X-204 need?	ما البراغي التي يحتاجها X-204؟
+Which two people will meet next? To test a method, hide some lines that you know. A good method finds them again.	أي شخصين سيلتقيان تاليًا؟ لاختبار طريقة ما، أخفِ بعض الخطوط التي تعرفها. الطريقة الجيدة تعثر عليها من جديد.
+Who runs the tool?	من يشغّل الأداة؟
+Who will meet next?	مَن سيلتقي تاليًا؟
+Whose voice?	صوت مَن؟
+Why add up the atoms at the end?	لماذا نجمع الذرات في النهاية؟
+Why are the weights also kept in 32 bits?	لماذا تُحفظ الأوزان أيضًا في 32 بت؟
+Why can the places of the things be stored?	لماذا يمكن تخزين أماكن المنتجات؟
+Why do the frames look at each other?	لماذا تنظر الإطارات بعضها إلى بعض؟
+Why does a straight road need few steps?	لماذا يحتاج الطريق المستقيم إلى خطوات قليلة؟
+Why not simply make every piece very big?	لماذا لا نجعل كل قطعة كبيرة جدًا وحسب؟
+Why stop at a small change?	لماذا نتوقف عند تغيير صغير؟
+Why take the mean of exactly seven days?	لماذا نأخذ متوسط سبعة أيام بالضبط؟
+Width × height × 3, because each colour pixel holds red, green and blue.	العرض × الارتفاع × 3، لأن كل بكسل ملوّن يحمل الأحمر والأخضر والأزرق.
+With a few big steps you leave the bend and miss the goal. Many small steps stay close, but every look takes time.	مع خطوات قليلة كبيرة تخرج عن المنعطف وتخطئ الهدف. الخطوات الصغيرة الكثيرة تبقى قريبة، لكن كل نظرة تستغرق وقتًا.
+With a finished model, go the other way: take one part out and measure again. If the score does not fall, you do not need that part.	مع نموذج مكتمل اسلك الاتجاه المعاكس: انزع جزءًا وقِس من جديد. إن لم تنخفض النتيجة فأنت لا تحتاج إلى ذلك الجزء.
+With a list you write a loop. With an array you write a * 3 once, and every number is multiplied.	مع القائمة تكتب حلقة. ومع المصفوفة تكتب a * 3 مرة واحدة، فيُضرب كل رقم.
+With all four, anybody can repeat it. If one is missing, you have to guess again.	بهذه الأربعة يستطيع أي شخص إعادته. وإذا نقص أحدها عليك أن تخمّن من جديد.
+With such a place, a machine can also speak in that voice. So never copy a voice without asking its owner.	بمثل هذا المكان تستطيع الآلة أيضًا أن تتكلم بذلك الصوت. لذا لا تنسخ صوتًا أبدًا دون إذن صاحبه.
+Without a critic it would.	هذا ما كان سيحدث دون ناقد.
+Without it, it cannot sort them.	بدونها لا يستطيع ترتيبها.
+Without quotes: {}. With quotes: {}	دون علامات اقتباس: {}. ومع علامات اقتباس: {}
+Without reading the mails it cannot do its job	دون قراءة البريد لا يستطيع أداء عمله
+Words in a piece	الكلمات في القطعة
+Words say well what is in a picture. They say badly where. The same words give a new layout each time.	تجيد الكلمات وصف ما في الصورة، ولا تجيد وصف مكانه. الكلمات نفسها تعطي ترتيبًا جديدًا في كل مرة.
+Work like a professional	اعمل كالمحترفين
+Work out how many rows stay for training with int(). Then cut with rows[:k] and rows[k:].	احسب كم صفًا يبقى للتدريب باستخدام int(). ثم اقطع باستخدام rows[:k] وrows[k:].
+Work out the right side	احسب الجانب الأيمن
+Work out the right side, then store it in x. Go line by line.	احسب الجانب الأيمن ثم خزّنه في x. تقدّم سطرًا سطرًا.
+Work shared by many	عمل يتقاسمه كثيرون
+Work ÷ machines, plus the time for talking.	العمل ÷ الآلات، زائد وقت التحادث.
+Write Python and run it here, with nothing to install	اكتب Python وشغّله هنا، دون تثبيت أي شيء
+Write Python and run it here, with nothing to install.	اكتب Python وشغّله هنا، دون تثبيت أي شيء.
+Write a function	اكتب دالة
+Write a function that judges a model	اكتب دالة تحكم على نموذج
+Write a program	اكتب برنامجًا
+Write accuracy(said, truth). It gives back the share of places where the two lists say the same.	اكتب accuracy(said, truth). تعيد نسبة المواضع التي تتفق فيها القائمتان.
+Write attend(q, keys, values). Score every key with the dot product with q, turn the scores into shares with softmax, and give back the sum of values times shares.	اكتب attend(q, keys, values). احسب درجة كل مفتاح بالجداء النقطي مع q، وحوّل الدرجات إلى حصص باستخدام softmax، وأعد مجموع القيم مضروبة في الحصص.
+Write celsius(f). It gives back (f − 32) × 5 ÷ 9.	اكتب celsius(f). تعيد (f − 32) × 5 ÷ 9.
+Write cosine(a, b): the dot product of the two lists, divided by the length of a times the length of b. The length is the root of the sum of the squares.	اكتب cosine(a, b): الجداء النقطي للقائمتين، مقسومًا على طول a في طول b. والطول هو جذر مجموع المربعات.
+Write dot(a, b). It multiplies the numbers at the same place and adds everything up. Every layer of a network does this.	اكتب dot(a, b). تضرب الأرقام التي في الموضع نفسه وتجمع كل شيء. كل طبقة في الشبكة تفعل هذا.
+Write down every run	دوّن كل تشغيل
+Write guess(x, rows). Each row is a pair of a number and a name. Give back the name whose number is closest to x.	اكتب guess(x, rows). كل صف زوج من رقم واسم. أعد الاسم الذي رقمه الأقرب إلى x.
+Write in word: "above" when x is bigger than 0, "below" when it is smaller, and "zero" otherwise.	اكتب في word: "above" إذا كان x أكبر من 0، و"below" إذا كان أصغر، و"zero" في غير ذلك.
+Write is_prime(n). It gives back True when only 1 and n itself go into n. 1 is not a prime number.	اكتب is_prime(n). تعيد True عندما لا يقبل n القسمة إلا على 1 وعلى نفسه. 1 ليس عددًا أوليًا.
+Write learn(text). It gives back a dict: for every word, the word that follows it most often. If two follow equally often, take the one that came first.	اكتب learn(text). تعيد قاموسًا: لكل كلمة، الكلمة التي تليها أكثر من غيرها. إذا تساوت كلمتان، فخذ التي جاءت أولًا.
+Write matmul(a, b). The number in row i and column j is row i of a times column j of b, added up.	اكتب matmul(a, b). الرقم في الصف i والعمود j هو الصف i من a في العمود j من b، مجموعًا.
+Write median(v). It puts the numbers in order and gives back the middle one. With an even count it gives the average of the two in the middle.	اكتب median(v). ترتّب الأرقام وتعيد الأوسط منها. وإذا كان عددها زوجيًا تعيد متوسط الرقمين الأوسطين.
+Write merge(pieces). Find the two neighbours that stand side by side most often, and join them everywhere. Give back the new list. If two pairs are equally frequent, take the one that came first.	اكتب merge(pieces). اعثر على الجارين اللذين يتجاوران أكثر من غيرهما، وادمجهما في كل مكان. أعد القائمة الجديدة. إذا تساوى زوجان، فخذ الذي جاء أولًا.
+Write miss(guesses, truth): the average distance between the two lists. Then store in simple the miss of the rule tomorrow is like today, for the list sales.	اكتب miss(guesses, truth): متوسط المسافة بين القائمتين. ثم خزّن في simple خطأ قاعدة «الغد مثل اليوم» للقائمة sales.
+Write neuron(x, w, b): multiply the inputs by the weights, add everything up, add b, and give back 0 if the result is below 0.	اكتب neuron(x, w, b): اضرب المدخلات في الأوزان، واجمع كل شيء، وأضف b، وأعد 0 إذا كانت النتيجة أقل من 0.
+Write run(plan). Each step of the plan is a pair: the name of a tool and its list of inputs. Where an input is the text last, put in the result of the step before. Give back the final result.	اكتب run(plan). كل خطوة في الخطة زوج: اسم أداة وقائمة مدخلاتها. وحيث يكون المدخل هو النص last، ضع نتيجة الخطوة السابقة. أعد النتيجة النهائية.
+Write scale(v). It gives back a new list where the smallest value has become 0, the largest 1, and the rest lies in between.	اكتب scale(v). تعيد قائمة جديدة أصبحت فيها أصغر قيمة 0 وأكبرها 1، والباقي بينهما.
+Write score(question, page). It gives back how many different words of the question are also in the page. Capital letters do not count.	اكتب score(question, page). تعيد كم كلمة مختلفة من السؤال موجودة أيضًا في الصفحة. ولا فرق بين الأحرف الكبيرة والصغيرة.
+Write scores(said, truth) for lists of 0 and 1. It gives back two numbers: of all the ones it said, how many were right, and of all the true ones, how many it found.	اكتب scores(said, truth) لقوائم من 0 و1. تعيد رقمين: كم كان صحيحًا من كل ما قالت عنه 1، وكم وجدت من كل ما هو 1 حقًا.
+Write search(question, pages). It gives back the position of the page that fits best: add up the weights of the question's words that are on the page. If two are equal, take the first.	اكتب search(question, pages). تعيد موضع الصفحة الأنسب: اجمع أوزان كلمات السؤال الموجودة في الصفحة. إذا تساوت صفحتان فخذ الأولى.
+Write softmax(v). Take math.exp of every score and divide each by their sum. The results add up to 1.	اكتب softmax(v). خذ math.exp لكل درجة واقسم كلًّا منها على مجموعها. مجموع النتائج 1.
+Write split(rows, share). It gives back two lists: the first rows for training, and the last ones for the test. share is the part for the test, for example 0.25.	اكتب split(rows, share). تعيد قائمتين: الصفوف الأولى للتدريب، والأخيرة للاختبار. share هو نصيب الاختبار، مثل 0.25.
+Write step(points, a, b). Every point joins the closer one of the two centres a and b. Give back the two new centres: the average of each group. A tie goes to a.	اكتب step(points, a, b). تنضم كل نقطة إلى الأقرب من المركزين a وb. أعد المركزين الجديدين: متوسط كل مجموعة. وعند التعادل تذهب النقطة إلى a.
+Write the import line at the top of the program.	اكتب سطر import في أعلى البرنامج.
+Write the key in square brackets and you get its value. The word in asks whether a key is there.	اكتب المفتاح بين قوسين مربعين فتحصل على قيمته. وكلمة in تسأل هل المفتاح موجود.
+Write the loop behind every AI agent yourself, then watch a real one at work.	اكتب بنفسك الحلقة التي تقف وراء كل وكيل ذكاء اصطناعي، ثم شاهد وكيلًا حقيقيًا وهو يعمل.
+Write the name with a value in brackets, and the work is done with this value. return gives the result back.	اكتب الاسم مع قيمة بين قوسين، فيُنفَّذ العمل بهذه القيمة. وreturn تعيد النتيجة.
+Write two lines, press Run to see what they print, then press Check.	اكتب سطرين، واضغط «تشغيل» لترى ما يطبعانه، ثم اضغط «فحص».
+Write weight(word, pages). It gives back math.log(number of pages ÷ number of pages with the word). A word that is on every page gets 0. A word on no page gets 0 too.	اكتب weight(word, pages). تعيد math.log(عدد الصفحات ÷ عدد الصفحات التي فيها الكلمة). الكلمة الموجودة في كل صفحة تحصل على 0. والكلمة غير الموجودة في أي صفحة تحصل على 0 أيضًا.
+Write your first programs	اكتب أولى برامجك
+Write your program here	اكتب برنامجك هنا
+Write: Answer only from this text. Paste the page you found, then ask. Ask also something that is not on the page: does it admit that?	اكتب: أجب من هذا النص فقط. الصق الصفحة التي عثرت عليها، ثم اسأل. واسأل أيضًا عن شيء ليس في الصفحة: هل يعترف بذلك؟
+X-204 makes a noise	X-204 يُصدر ضجة
+X-204: the parts	X-204: القطع
+X-205: the parts	X-205: القطع
+Yes, 25 is enough	نعم، 25 تكفي
+Yes, if it gets more time	نعم، إذا حصلت على وقت أطول
+Yes, it beats the simple guess	نعم، يتفوق على التخمين البسيط
+Yes, it is on the screen	نعم، فهي على الشاشة
+Yes, it judges better	نعم، فحكمها أفضل
+Yes, their places are close	نعم، فمكاناهما متقاربان
+Yes. 3 of 4 is much more than 3 of 30.	نعم. 3 من 4 أكثر بكثير من 3 من 30.
+Yes. 4 × 8 is 32.	نعم. 4 × 8 تساوي 32.
+Yes. 5 + 2 is worked out first, then stored in x.	نعم. يُحسب 5 + 2 أولًا، ثم يُخزَّن في x.
+Yes. A big piece is about many things, so it fits no question well.	نعم. القطعة الكبيرة تتناول أشياء كثيرة، فلا تناسب أي سؤال جيدًا.
+Yes. A faster cable helps more than another machine.	نعم. كابل أسرع يفيد أكثر من آلة أخرى.
+Yes. A sum does not care who comes first.	نعم. المجموع لا يهمه من يأتي أولًا.
+Yes. A thousand tiny steps could add up to nothing.	نعم. قد يكون مجموع ألف خطوة ضئيلة لا شيء.
+Yes. All that happens in one slice melts into one column.	نعم. كل ما يحدث في شريحة واحدة يذوب في عمود واحد.
+Yes. All the steps before happen in the small code.	نعم. كل الخطوات السابقة تجري في الشفرة الصغيرة.
+Yes. Both are texts, so they are joined.	نعم. كلاهما نص، فيوصلان معًا.
+Yes. Compute them once, use them for everybody.	نعم. احسبها مرة واحدة واستخدمها للجميع.
+Yes. Equal length and equal height sound lifeless.	نعم. تساوي الطول وتساوي النبرة يجعلان الصوت بلا حياة.
+Yes. Even one letter is enough.	نعم. يكفي حتى حرف واحد.
+Yes. Far away now counts as the same person.	نعم. حتى البعيد يُعدّ الآن الشخص نفسه.
+Yes. Good samplers need fewer of them.	نعم. المُعايِنات الجيدة تحتاج إلى عدد أقل منها.
+Yes. High and low days cancel out.	نعم. الأيام المرتفعة والمنخفضة يلغي بعضها بعضًا.
+Yes. It cuts at the spaces.	نعم. يقطع عند المسافات.
+Yes. It is seen at once.	نعم. تُرى فورًا.
+Yes. It is shown to people who like similar films.	نعم. يُعرض على من تعجبهم أفلام مشابهة.
+Yes. It starts at 0 and stops before 10. That makes ten numbers.	نعم. يبدأ من 0 ويتوقف قبل 10. وهذه عشرة أرقام.
+Yes. Less noise leaves more of your picture.	نعم. ضجيج أقل يُبقي أكثر من صورتك.
+Yes. Lines say where, much better than words.	نعم. الخطوط تحدد المكان أفضل كثيرًا من الكلمات.
+Yes. Meeting often means belonging together.	نعم. كثرة اللقاء تعني غالبًا الانتماء معًا.
+Yes. More and different cases tell you more.	نعم. الحالات الأكثر والأكثر تنوعًا تخبرك بالمزيد.
+Yes. New tries will show if it was right.	نعم. ستبيّن المحاولات الجديدة هل كان ذلك صوابًا.
+Yes. No try was better than the others.	نعم. لم تكن أي محاولة أفضل من غيرها.
+Yes. One short line, 1,000 additions.	نعم. سطر قصير واحد، و1,000 عملية جمع.
+Yes. Only return hands a value back to the program.	نعم. return وحدها تعيد قيمة إلى البرنامج.
+Yes. Only the kept rows are in the sum.	نعم. الصفوف الباقية وحدها في المجموع.
+Yes. Only the numbers between two floors must travel.	نعم. لا ينتقل إلا الأرقام التي بين طابقين.
+Yes. Position 0 is 5, position 1 is 8.	نعم. الموضع 0 فيه 5، والموضع 1 فيه 8.
+Yes. Slips are put right before they are carried along.	نعم. تُصحَّح الهفوات قبل أن تنتقل إلى ما بعدها.
+Yes. So one look is good for a long step.	نعم. لذا تكفي نظرة واحدة لخطوة طويلة.
+Yes. That is how it will be used.	نعم. هكذا سيُستخدم فعلًا.
+Yes. That is what the notes are for.	نعم. لهذا وُجدت الملاحظات.
+Yes. That is why it can check the form first.	نعم. لهذا يستطيع أن يفحص الاستمارة أولًا.
+Yes. The first two o join, the o after the blank is a new one.	نعم. يندمج أول حرفي o، وحرف o الذي بعد الفراغ حرف جديد.
+Yes. The name is the key, the price is its value.	نعم. الاسم هو المفتاح، والثمن قيمته.
+Yes. The number must match sign by sign.	نعم. يجب أن يتطابق الرقم رمزًا برمز.
+Yes. The page is there, the answer does not follow it.	نعم. الصفحة موجودة، لكن الإجابة لا تتبعها.
+Yes. The red car stays red, and moves smoothly.	نعم. تبقى السيارة الحمراء حمراء وتتحرك بسلاسة.
+Yes. The variable is probably called price.	نعم. على الأرجح اسم المتغيّر هو price.
+Yes. Then agreeing is easy, even without reading.	نعم. عندها يكون الاتفاق سهلًا، حتى دون قراءة.
+Yes. Then check that real faults are still found.	نعم. ثم تأكد أن الأعطال الحقيقية ما زالت تُكتشف.
+Yes. Then you see if the lead is bigger than the spread.	نعم. عندها ترى هل الفارق أكبر من الانتشار.
+Yes. Then you see which one did it.	نعم. عندها ترى أيهما كان السبب.
+Yes. These chances are called the policy.	نعم. تسمى هذه الاحتمالات السياسة.
+Yes. They are moved until the known stars fit.	نعم. يُحرَّكان حتى تتوافق النجوم المعروفة.
+Yes. What stands in quotes is shown as it is.	نعم. ما بين علامتي الاقتباس يُعرض كما هو.
+Yes. Without it the run cannot be repeated exactly.	نعم. بدونها لا يمكن إعادة التشغيل بدقة.
+Yes. You get exactly what you pay for.	نعم. تحصل بالضبط على ما تكافئ عليه.
+Yes: 2 mistakes for 10 words.	نعم: خطآن في 10 كلمات.
+Yes: 5 − 8 = −3.	نعم: 5 − 8 = −3.
+Yesterday as a column	الأمس كعمود
+You ask about a "car". The page only says "vehicle". Will search by meaning find it?	تسأل عن «سيارة». والصفحة لا تقول إلا «مركبة». هل يجدها البحث بالمعنى؟
+You can repeat it, and check the result	يمكنك إعادته والتحقق من النتيجة
+You can repeat it, but not check if it is the same	يمكنك إعادته، لكن لا يمكنك التحقق من أنه هو نفسه
+You cannot compare the two	لا يمكن المقارنة بينهما
+You changed the data and the model size. The score fell. What do you do?	غيّرت البيانات وحجم النموذج. فانخفضت النتيجة. ماذا تفعل؟
+You double the machines, but training is hardly faster. Why?	تضاعف عدد الآلات، لكن التدريب لا يكاد يسرع. لماذا؟
+You get 6 points. Is that good? If you expected 3, it is great. If you expected 9, it is not.	حصلت على 6 نقاط. هل هذا جيد؟ إن توقعت 3 فهو رائع. وإن توقعت 9 فلا.
+You get what you pay for	تحصل على ما تكافئ عليه
+You have {} days and make two columns: {} days back and {} days back. How many full rows are there?	عدد الأيام لديك: {}. تنشئ عمودين، ينظران إلى الوراء بعدد الأيام {} و{}. كم صفًا كاملًا يوجد؟
+You like your picture, but want an evening sky. So do not start from pure noise. Start from your picture with some noise on it.	تعجبك صورتك، لكنك تريد سماء مساء. فلا تبدأ من ضجيج خالص. ابدأ من صورتك وعليها بعض الضجيج.
+You look for the invoice with the number 88-1207. Which search helps most?	تبحث عن الفاتورة ذات الرقم 88-1207. أي بحث يساعد أكثر؟
+You may be asked for a yes, but you do not run it yourself.	قد يُطلب منك أن توافق، لكنك لا تشغّلها بنفسك.
+You reward a chat model for long answers. What will you get?	تكافئ نموذج محادثة على الإجابات الطويلة. علامَ ستحصل؟
+You see less well when something happens	يصعب أن ترى متى يحدث شيء ما
+You set the limit very wide. What happens?	جعلت الحد واسعًا جدًا. ماذا يحدث؟
+You stopped it.	أنت أوقفته.
+You try three ideas at once, and the score goes up by 5. Which idea was it? You cannot know.	تجرّب ثلاث أفكار معًا فترتفع النتيجة بمقدار 5. أي فكرة كانت السبب؟ لا يمكنك أن تعرف.
+You want batches of 64 examples, because they give calm steps. But only 16 fit into the memory.	تريد دفعات من 64 مثالًا لأنها تعطي خطوات هادئة. لكن الذاكرة لا تتسع إلا لـ 16.
+You want batches of {}. Only {} examples fit in the memory. How many passes are added up before one step?	تريد دفعات حجمها {}. ولا تتسع الذاكرة إلا لعدد من الأمثلة هو {}. كم تمريرة تُجمع قبل خطوة واحدة؟
+You want the house exactly on the left. What helps most?	تريد البيت في اليسار تمامًا. ما الذي يساعد أكثر؟
+You want to guess tomorrow. Which column is not allowed?	تريد تخمين الغد. أي عمود غير مسموح به؟
+You wrote dot and softmax before. values are plain numbers here.	كتبت dot وsoftmax من قبل. والقيم values هنا أرقام عادية.
+Your first line	سطرك الأول
+Your machines are joined by a slow cable. How do you cut the model?	آلاتك موصولة بكابل بطيء. كيف تقطّع النموذج؟
+Your new idea scores 1 point more, with one seed each. What now?	فكرتك الجديدة أعلى بنقطة واحدة، ببذرة واحدة لكل منهما. ماذا الآن؟
+Your own functions	دوالّك الخاصة
+Your program is right for all 8 animals of your test. What does that tell you?	أصاب برنامجك في الحيوانات الثمانية كلها في اختبارك. ماذا يخبرك ذلك؟
+Your program reads the form, checks it and runs the tool. The model itself runs nothing.	يقرأ برنامجك الاستمارة ويفحصها ويشغّل الأداة. النموذج نفسه لا يشغّل شيئًا.
+Your question gets a place on the same map. The pieces that lie nearest are found.	ويحصل سؤالك على مكان في الخريطة نفسها. فيُعثر على القطع الأقرب إليه.
+a and b are texts. Store their average as a number in mean.	a وb نصان. خزّن متوسطهما رقمًا في mean.
+a and b hold two numbers. Make them trade places. It must work for any numbers.	يحمل a وb رقمين. اجعلهما يتبادلان المكان. يجب أن ينجح ذلك مع أي رقمين.
+a form, nothing more	استمارة لا أكثر
+a goal	هدف
+a house, a tree and the sun	بيت وشجرة والشمس
+a is a NumPy array with 1,000 numbers. What does a + 1 do?	a مصفوفة NumPy فيها 1,000 رقم. ماذا يفعل a + 1؟
+a line it cannot read	سطر لا يستطيع قراءته
+a little room is left to work in	تبقى مساحة صغيرة للعمل
+a look after each step	نظرة بعد كل خطوة
+a miss	إخفاق
+a name it does not know	اسم لا يعرفه
+a position that is not there	موضع غير موجود
+a summer day	يوم صيفي
+a winter night	ليلة شتاء
+abs(x − number) is the distance. Remember the smallest one so far and its name.	abs(x − الرقم) هي المسافة. تذكّر أصغرها حتى الآن واسمها.
+adding up	يُجمع
+after one lucky try	بعد محاولة محظوظة واحدة
+after place 5: nothing	بعد المرتبة 5: لا شيء
+after the second look	بعد النظرة الثانية
+all 64 at once	كل الـ 64 معًا
+all fields are filled in	كل الخانات مملوءة
+all talk in every layer	تتحادث كلها في كل طبقة
+almost the same place	المكان نفسه تقريبًا
+an autumn evening	مساء خريفي
+and so on, for ever	وهكذا بلا نهاية
+append() puts one more value at the end. len() tells how many values there are.	append() يضيف قيمة أخرى في النهاية. وlen() يخبر كم قيمة يوجد.
+best order	أفضل ترتيب
+beyond chance	ما يتجاوز الصدفة
+bigger model	نموذج أكبر
+bok	bok
+book	book
+boook	boook
+both yes	كلاهما نعم
+bread	خبز
+brought	جُلبت
+by chance: {}	بالصدفة: {}
+cake	كعكة
+cards of {} GB: {}	بطاقات سعتها {} GB: {}
+chance of right and wrong tries together	مجموع احتمال المحاولات الصحيحة والخاطئة
+chance of the best move, seven runs each	احتمال أفضل حركة، سبعة تشغيلات لكل منهما
+checked first, then run	يُفحص أولًا ثم يُشغَّل
+clean floor	أرضية نظيفة
+cleans, then rests	ينظف ثم يستريح
+cold	بارد
+critic	الناقد
+cups sold, day by day	الأكواب المبيعة، يومًا بعد يوم
+data	البيانات
+def gives a name to a piece of work. The lines below it say what to do. Nothing runs yet.	def تعطي اسمًا لقطعة من العمل. والسطور تحتها تقول ما يجب فعله. لا شيء يعمل بعد.
+def, the name, the brackets, a colon. return gives the answer back.	def، ثم الاسم، ثم القوسان، ثم نقطتان. وreturn تعيد الإجابة.
+delete your files	حذف ملفاتك
+digits	المنازل
+dirt	وسخ
+distance from what was expected	البعد عن المتوقع
+dropout	dropout
+each mark: ten times longer	كل علامة: أطول بعشر مرات
+each slice becomes one column	تصبح كل شريحة عمودًا واحدًا
+elif asks the next question when the first answer was no. else takes everything that is left. Only one way runs.	elif تطرح السؤال التالي إذا كانت الإجابة الأولى لا. وelse تأخذ كل ما بقي. لا يعمل إلا طريق واحد.
+error: a field is empty	خطأ: خانة فارغة
+error: no such tool	خطأ: لا توجد أداة كهذه
+even steps for the ear	خطوات متساوية للأذن
+every hour, for three days	كل ساعة، على مدى ثلاثة أيام
+everything	كل شيء
+exact words	الكلمات المطابقة
+exactly one run fits	تشغيل واحد فقط يطابق
+expected {}	المتوقع {}
+fallen off	سقطت
+field missing	خانة ناقصة
+file of notes	ملف الملاحظات
+first look	النظرة الأولى
+first search alone	البحث الأول وحده
+fit: {}	الملاءمة: {}
+float() turns a text into a number. Add first, then divide.	float() يحوّل النص إلى رقم. اجمع أولًا، ثم اقسم.
+for people	للأشخاص
+for takes the values of a list one after another. The lines moved to the right run once for each value.	for تأخذ قيم القائمة واحدة بعد أخرى. والسطور المزاحة إلى اليمين تعمل مرة لكل قيمة.
+for things	للمنتجات
+four passes, then ÷ 4	أربع تمريرات، ثم ÷ 4
+friends in common	الأصدقاء المشتركون
+fruit	فاكهة
+gold: the pages that really help	الذهبي: الصفحات التي تفيد حقًا
+good	جيد
+hardly better than chance	بالكاد أفضل من الصدفة
+helper network	شبكة مساعدة
+how far off	مقدار البعد
+i % 3 == 0 means: 3 goes into i with nothing left. Ask about both first.	i % 3 == 0 تعني: يقبل i القسمة على 3 دون باقٍ. اسأل عن كليهما أولًا.
+if asks a question. The lines moved to the right below it belong to it. They run only when the answer is yes.	if تطرح سؤالًا. السطور المزاحة إلى اليمين تحتها تتبعها. ولا تعمل إلا إذا كانت الإجابة نعم.
+if, elif and else. Every question ends with a colon.	if وelif وelse. كل سؤال ينتهي بنقطتين.
+in the code	في الشفرة
+in the file of notes	في ملف الملاحظات
+in the log	في السجل
+in the picture	في الصورة
+input() waited for an answer and there was none. Write the answers in the box under the program, one per line.	انتظر input() إجابة ولم يجدها. اكتب الإجابات في المربع أسفل البرنامج، واحدة في كل سطر.
+int() makes a whole number from a text, and float() a number with a decimal point. str() makes a text from a number.	int() يصنع عددًا صحيحًا من نص، وfloat() عددًا بفاصلة عشرية. وstr() يصنع نصًا من رقم.
+it could be any of {} runs	قد يكون أيًّا من {} تشغيل
+it dissolves	يذوب
+keep it	أبقِه
+kinds that do not fit	أنواع لا تتوافق
+known stars	النجوم المعروفة
+last week	الأسبوع الماضي
+learn	تعلّم
+leave it out	استغنِ عنه
+left behind	تُركت
+len() would count them. split() gives the words themselves.	len() هي التي تعدّها. أما split() فيعطي الكلمات نفسها.
+letters	الحروف
+limit: {} steps	حد الخطوات: {}
+long and short, up and down: the melody	طويل وقصير، صعود وهبوط: اللحن
+look	نظرة
+looks	النظرات
+low tones left, high tones right	النغمات المنخفضة يسارًا والعالية يمينًا
+lower(), then replace twice, then split().	lower()، ثم replace مرتين، ثم split().
+machines	الآلات
+machines: {}	الآلات: {}
+mask	القناع
+math.sqrt takes the root. Use one small function for the dot product three times.	math.sqrt يأخذ الجذر. استخدم دالة صغيرة واحدة للجداء النقطي ثلاث مرات.
+max(0, value) cuts off everything below zero.	max(0, القيمة) يقطع كل ما هو تحت الصفر.
+meaning	المعنى
+memory of one pass	ذاكرة تمريرة واحدة
+met on this walk	التُقيت في هذه الجولة
+milk	حليب
+more data	بيانات أكثر
+more of this	مزيد من هذا
+new chance ÷ old chance	الاحتمال الجديد ÷ الاحتمال القديم
+new picture	الصورة الجديدة
+no word is the same	لا كلمة متطابقة
+none: it was trained here from random numbers	لا شيء: دُرّب هنا انطلاقًا من أرقام عشوائية
+not friendly	غير ودية
+nothing changes	لا يتغير شيء
+numbers in every step	الأرقام في كل خطوة
+nuts	مكسرات
+on the desk	على المكتب
+one batch	دفعة واحدة
+one close look: {} ms, comparing two places: {} ms	نظرة دقيقة واحدة: {} ms، مقارنة مكانين: {} ms
+one guess for each slice	تخمين واحد لكل شريحة
+one look	نظرة واحدة
+one look at the end	نظرة واحدة في النهاية
+one piece holds it all	قطعة واحدة تحتويها كلها
+only the sky is new	السماء وحدها جديدة
+other friends	أصدقاء آخرون
+own taste	ذوقه الخاص
+page followed	اتُّبعت الصفحة
+page found	عُثر على الصفحة
+person {}	الشخص {}
+print always shows what stands in its brackets.	يعرض print دائمًا ما بين قوسيه.
+print needs brackets around what it shows.	يحتاج print إلى أقواس حول ما يعرضه.
+print only shows a value on the screen. return hands it back, so the program can go on calculating with it.	print يعرض قيمة على الشاشة فقط. أما return فتعيدها، فيستطيع البرنامج أن يواصل الحساب بها.
+range stops just before the number in the brackets.	يتوقف range قبل الرقم الذي بين القوسين مباشرة.
+range(1, 101) gives 1 to 100. Add each one to total.	range(1, 101) يعطي من 1 إلى 100. أضف كلًّا منها إلى total.
+range(4) gives 0, 1, 2, 3. Add them one after the other.	range(4) يعطي 0، 1، 2، 3. اجمعها واحدًا بعد آخر.
+range(5) gives the numbers 0, 1, 2, 3, 4. It stops before 5. Use it when you want to count.	range(5) يعطي الأرقام 0، 1، 2، 3، 4. ويتوقف قبل 5. استخدمه حين تريد العدّ.
+replace() swaps one piece for another. Step by step, a messy text becomes a clean list of words.	replace() يستبدل قطعة بأخرى. وخطوة بخطوة يتحول نص فوضوي إلى قائمة كلمات نظيفة.
+rest	الباقي
+right in the end	صحيحة في النهاية
+room for {}	متسع لـ {}
+round after round, a fifth more	جولة بعد جولة، زيادة بمقدار الخُمس
+runs: {}	التشغيلات: {}
+said	ما قيل
+same as last week	مثل الأسبوع الماضي
+same model, same data	النموذج نفسه، البيانات نفسها
+second look	النظرة الثانية
+seconds holds a length of time. Store the full minutes in minutes and what is left over in rest.	يحمل seconds مدة زمنية. خزّن الدقائق الكاملة في minutes وما يتبقى في rest.
+send your mails to a stranger	إرسال بريدك إلى غريب
+set(text.lower().split()) holds every word once. & gives what two sets share.	set(text.lower().split()) تحمل كل كلمة مرة واحدة. و& تعطي ما تشترك فيه مجموعتان.
+share right	نسبة الصحيح
+sketch	التخطيط
+sorted(v) gives a new list in order. len(v) // 2 is the middle position.	sorted(v) يعطي قائمة جديدة مرتبة. وlen(v) // 2 هو الموضع الأوسط.
+sounds	الأصوات
+split() cuts a text into a list of words. join() makes one text from a list, with a sign of your choice between.	split() يقطع النص إلى قائمة كلمات. وjoin() يصنع نصًا واحدًا من قائمة، وبين عناصرها علامة تختارها.
+step {} of {}	الخطوة {} من {}
+steps of the job	خطوات العمل
+swapped	مستبدلة
+t = {}. If t > {} it prints hot, elif t > {} it prints mild, else cold. What is printed?	t = {}. إذا كان t > {} يطبع hot، وإلا إذا كان t > {} يطبع mild، وإلا cold. ماذا يُطبع؟
+t is 25. The code asks: if t > 25. Does the line moved to the right below it run?	t تساوي 25. تسأل الشفرة: if t > 25. هل يعمل السطر المزاح إلى اليمين تحتها؟
+talking	التحادث
+the answer	الإجابة
+the answer is cut	قُطعت الإجابة
+the blank keeps them apart	الفراغ يُبقيها منفصلة
+the crowd	الجمهور
+the film	الفيلم
+the first five	الخمسة الأوائل
+the hidden film	الفيلم المخفي
+the mean	المتوسط
+the meaning is the opposite	المعنى هو العكس
+the meaning is the same	المعنى هو نفسه
+the middle way	الطريق الأوسط
+the model writes	النموذج يكتب
+the new person	الشخص الجديد
+the page that was found	الصفحة التي عُثر عليها
+the program	البرنامج
+the same map	الخريطة نفسها
+the same spot, before and after	البقعة نفسها، قبل وبعد
+the step	الخطوة
+the summary	الملخص
+the wave: {} swings in all	الموجة: {} ذبذبة في المجموع
+the weight is	الوزن الفعلي
+the weight should be	الوزن المطلوب
+the whole text	النص كله
+they agree: {}	يتفقان: {}
+this list	هذه القائمة
+this tool exists	هذه الأداة موجودة
+three moves, equal chances	ثلاث حركات باحتمالات متساوية
+tips out its bin	يفرغ حاويته
+today	اليوم
+tones about {} Hz apart can be told apart	يمكن التمييز بين نغمات يفصل بينها نحو {} Hz
+total = {}. What is total after this loop: {}	total = {}. ما قيمة total بعد هذه الحلقة: {}
+two looks	نظرتان
+up to {}	حتى {}
+very good	جيد جدًا
+w = w − rate × slope of w, and the same for b.	w = w − rate × ميل w، والأمر نفسه مع b.
+waits	تنتظر
+what a hidden order can do	ما يستطيع أمر مخفي فعله
+what the push is worth	قيمة الدفعة
+while asks its question before every round. As long as the answer is yes, it goes round once more.	while تطرح سؤالها قبل كل دورة. وما دامت الإجابة نعم، تدور مرة أخرى.
+while thick < 1000. Double thick and add 1 to folds in every round.	while thick < 1000. ضاعف thick وأضف 1 إلى folds في كل دورة.
+with a critic	مع ناقد
+with checks	مع الفحص
+with noise	مع ضجيج
+without a critic	دون ناقد
+without any	بلا أي
+without checks	دون فحص
+without {}	دون {}
+work	العمل
+write clearer rules	اكتب قواعد أوضح
+write in your name	الكتابة باسمك
+wrong name	اسم خاطئ
+x = {}. What is x after this loop: {}	x = {}. ما قيمة x بعد هذه الحلقة: {}
+x starts at 1. The loop runs while x > 0 and adds 1 to x each time. When does it end?	يبدأ x من 1. تعمل الحلقة ما دام x > 0 وتضيف 1 إلى x في كل مرة. متى تنتهي؟
+x stays 1. The loop never ends.	يبقى x هو 1. لا تنتهي الحلقة أبدًا.
+yesterday	الأمس
+your picture	صورتك
+zip(said, truth) walks through both lists together. Count the hits and divide.	zip(said, truth) يمر على القائمتين معًا. عُدّ الإصابات واقسم.
+{} GB, with room to work {} GB	{} GB، ومع مساحة للعمل {} GB
+{} What does this show: {}	{} ماذا يعرض هذا: {}
+{} What is f(f({}))?	{} ما قيمة f(f({}))؟
+{} What is in x at the end?	{} ماذا في x في النهاية؟
+{} What is {}?	{} ما قيمة {}؟
+{} billion numbers change from 32 bits to 16 bits. How many gigabytes are saved?	يتحول {} مليار رقم من 32 بت إلى 16 بت. كم غيغابايت يُوفَّر؟
+{} characters	عدد الأحرف: {}
+{} columns × 80 bands = {} numbers a second	{} عمود × 80 نطاقًا = {} رقم في الثانية
+{} false alarms	إنذارات كاذبة: {}
+{} frames, {} numbers	الإطارات: {}، الأرقام: {}
+{} gives {}, but it should give {}.	{} يعطي {}، لكن المطلوب أن يعطي {}.
+{} goes in, {} comes out	يدخل {}، ويخرج {}
+{} ms each	كل منها {} ms
+{} ms long, about {} waves a second	الطول {} ms، ونحو {} موجة في الثانية
+{} of 4 moves are raised. Mean size of a push: {}	رُفعت {} من 4 حركات. متوسط حجم الدفعة: {}
+{} of 4 useful pages kept, {} without the second look	استُبقي {} من 4 صفحات مفيدة، و{} دون النظرة الثانية
+{} of 50 steps, every spot may change	{} من 50 خطوة، يجوز أن تتغير كل بقعة
+{} of 50 steps, {} of your picture stays	{} من 50 خطوة، يبقى {} من صورتك
+{} of the picture agrees with the sketch	{} من الصورة يوافق التخطيط
+{} of the words found are the answer	{} من الكلمات التي عُثر عليها هي الإجابة
+{} of {} details are left	بقي {} من {} تفصيل
+{} of {} details can still be found	ما زال يمكن العثور على {} من {} تفصيل
+{} of {} faults found	اكتُشف {} من {} أعطال
+{} of {} right. No limit does better.	{} من {} صحيحة. لا يوجد حد أفضل.
+{} of {} right: +{} for right, −{} for wrong	{} من {} صحيحة: +{} للصحيح، −{} للخاطئ
+{} of {} right: nothing to learn	{} من {} صحيحة: لا شيء يُتعلَّم
+{} of {} rows kept, mean {}	بقي {} من {} صفوف، والمتوسط {}
+{} of {} signs are different	{} من {} علامة مختلفة
+{} own taste, {} the crowd	{} ذوقه الخاص، {} الجمهور
+{} pages are found but not followed: work on the answers first	صفحات يُعثر عليها ولا تُتبع: {}. اعمل على الإجابات أولًا
+{} pages are not found: work on the search first	صفحات لا يُعثر عليها: {}. اعمل على البحث أولًا
+{} pages brought at once	{} صفحة جُلبت دفعة واحدة
+{} pieces, {} words to store	القطع: {}، والكلمات المطلوب تخزينها: {}
+{} rounds	الدورات: {}
+{} rows left, the guess is off by {} cups	الصفوف المتبقية: {}، ويخطئ التخمين بمقدار {} كوب
+{} shared	{} مشترك
+{} shots	التسديدات: {}
+{} spreads	{} انتشار
+{} stands {} times in a text of {} words	{} ترد بعدد المرات {} في نص عدد كلماته {}
+{} steps, {} of the way off at the end	الخطوات: {}، والبعد عن الهدف في النهاية {} من الطريق
+{} steps: all right in {} of 100 jobs, with checks in {}	الخطوات {}: تصح كلها في {} من 100 عمل، ومع الفحص في {}
+{} swapped, {} missing, {} added: word error rate {}	المستبدلة {}، والناقصة {}، والمضافة {}: معدل خطأ الكلمات {}
+{} times as fast	أسرع {} مرة
+{} times as fast. Talking takes {} of each step	أسرع {} مرة. يأخذ التحادث {} من كل خطوة
+{} times faster	أسرع {} مرة
+{} times the old chance, and it counts in full	{} ضعف الاحتمال القديم، ويُحسب كاملًا
+{} times the old chance, but it counts as {}	{} ضعف الاحتمال القديم، لكنه يُحسب {}
+{} words were said. {} were swapped, {} are missing, {} were added. What is the word error rate in %?	عدد الكلمات التي قيلت: {}. المستبدلة: {}، والناقصة: {}، والمضافة: {}. ما معدل خطأ الكلمات بالنسبة المئوية؟
+{} × {} × {} = {} runs to try	{} × {} × {} = {} تشغيل للتجربة
+“{}”: with no blank between them, two l became one	«{}»: دون فراغ بينهما، صار حرفا l حرفًا واحدًا
+do it	تنفيذ

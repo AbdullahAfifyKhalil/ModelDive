@@ -18497,3 +18497,1475 @@ your machine and its electricity	tu máquina y su electricidad
 “{}”: {} after its own prompt, {} after the other	«{}»: {} tras su propio prompt, {} tras el otro
 “{}”: {}%, place {}	«{}»: {} %, puesto {}
 … and {} more	… y {} más
+"#" * 3 gives ###.	"#" * 3 da ###.
+(Swapped + missing + added) ÷ words said.	(Cambiadas + faltan + sobran) ÷ palabras dichas.
+(x − smallest) ÷ (largest − smallest) for every x.	(x − el más pequeño) ÷ (el más grande − el más pequeño) para cada x.
++ joins a text only with a text. Turn the number into text with str(), or put a comma inside print.	+ une un texto solo con otro texto. Convierte el número en texto con str() o pon una coma dentro de print.
+// divides and drops the rest. % gives only the rest.	// divide y descarta el resto. % da solo el resto.
+1,000 ÷ step gives the columns in a second. Times the bands.	1000 ÷ distancia da las columnas por segundo. Por las bandas.
+10 words were said. One was swapped and one is missing. What is the word error rate?	Se dijeron 10 palabras. Una se cambió y otra falta. ¿Cuál es la tasa de error de palabras?
+2 (keys and values) × layers × width × tokens × bytes.	2 (claves y valores) × capas × ancho × tokens × bytes.
+2 is at position 2, the last one.	El 2 está en la posición 2, la última.
+25 is not bigger than 25. For that you write >=, bigger or equal.	25 no es mayor que 25. Para eso se escribe >=, mayor o igual.
+32 passes	32 pasadas
+4 passes	4 pasadas
+5 is at position 0, because counting starts at 0.	El 5 está en la posición 0, porque se empieza a contar en 0.
+600 days of a bakery: weekday, warmth, offer, the sales of yesterday and of a week ago, and the kilos sold. Train a network to predict a number	600 días de una panadería: día de la semana, temperatura, oferta, las ventas de ayer y de hace una semana, y los kilos vendidos. Entrena una red para predecir un número
+7 billion weights	7 mil millones de pesos
+70% yes from each	70% de síes en cada una
+8 examples fit. You want a batch of 32. How many passes come before one step?	Caben 8 ejemplos. Quieres un lote de 32. ¿Cuántas pasadas van antes de un paso?
+8 passes	8 pasadas
+A big batch on a small machine	Un lote grande en una máquina pequeña
+A bracket was opened and never closed. Count the opening and closing brackets.	Se abrió un paréntesis y nunca se cerró. Cuenta los que abren y los que cierran.
+A check after each step	Una comprobación después de cada paso
+A check that the program itself makes was not true.	Una comprobación que hace el propio programa no se cumplió.
+A checksum works like a fingerprint. It reads the whole file and makes one short code out of it.	Una suma de verificación funciona como una huella dactilar. Lee el archivo entero y hace con él un código corto.
+A cleaning robot gets a point for every bit of dirt it picks up. That sounds fair.	Un robot de limpieza gana un punto por cada poco de suciedad que recoge. Parece justo.
+A cleverer way looks twice for each step: here, and where the step would end. It goes the middle way.	Una manera más lista mira dos veces en cada paso: aquí y donde terminaría el paso. Luego toma el camino intermedio.
+A column holds {}. You keep the values above {}. What is their mean?	Una columna contiene {}. Te quedas con los valores mayores que {}. ¿Cuál es su media?
+A computer's chance is a fixed list of numbers. The seed says where it begins. Same seed, same list.	El azar de un ordenador es una lista fija de números. La semilla dice dónde empieza. Misma semilla, misma lista.
+A detail was left out of the summary, and the page is gone. What can the agent do?	Un detalle no entró en el resumen y la página ya no está. ¿Qué puede hacer el agente?
+A dictionary keeps each value under a name instead of a position. This name is called the key.	Un diccionario guarda cada valor con un nombre en lugar de una posición. Ese nombre se llama clave.
+A faster model	Un modelo más rápido
+A few tries may have been luck	Unos pocos intentos pueden haber sido suerte
+A film came out today and nobody has clicked it. How can it still be suggested?	Una película salió hoy y nadie ha hecho clic en ella. ¿Cómo se puede sugerir de todos modos?
+A film has {} frames in each second and lasts {} seconds. How many pictures must be painted?	Una película tiene {} fotogramas por segundo y dura {} segundos. ¿Cuántas imágenes hay que pintar?
+A film is many pictures in a second, called frames. Painted one by one, each would be a little different, and the film would flicker.	Una película son muchas imágenes por segundo, llamadas fotogramas. Pintadas de una en una, cada una saldría un poco distinta y la película parpadearía.
+A filter keeps 4 of 10 rows. You want the mean of the kept rows. What do you divide their sum by?	Un filtro conserva 4 de 10 filas. Quieres la media de las filas conservadas. ¿Entre cuánto divides su suma?
+A full painting takes {} steps. You start from your own picture with a strength of {}%. How many steps are run?	Un dibujo completo necesita {} pasos. Empiezas con tu propia imagen y una intensidad del {}%. ¿Cuántos pasos se ejecutan?
+A function shows its result with print, but has no return. Can the next line calculate with the result?	Una función muestra su resultado con print, pero no tiene return. ¿Puede la línea siguiente calcular con el resultado?
+A good agent also writes notes into a file. The desk stays free, and it looks a note up when it needs it.	Un buen agente también escribe notas en un archivo. La mesa queda libre, y él busca una nota cuando la necesita.
+A graph only says who is joined to whom. Draw it this way or that way, it is the same graph. But a model wants numbers.	Un grafo solo dice quién está unido a quién. Lo dibujes como lo dibujes, es el mismo grafo. Pero un modelo quiere números.
+A helper that never gives up can cost a lot of money. Yours stops after ten steps.	Un ayudante que nunca se rinde puede costar mucho dinero. El tuyo se detiene tras diez pasos.
+A helper with tools	Un ayudante con herramientas
+A higher guidance	Una guía más alta
+A hundred additions in three lines. Look at Step by step to see the loop turn.	Cien sumas en tres líneas. Mira Paso a paso para ver girar el bucle.
+A library is ready code that others wrote. NumPy is the library for arrays: many numbers of the same kind.	Una biblioteca es código ya hecho que escribieron otros. NumPy es la biblioteca para arrays: muchos números del mismo tipo.
+A limit decides when to call. If it is low, you get many false alarms. If it is high, you miss real faults.	Un límite decide cuándo avisar. Si es bajo, tienes muchas falsas alarmas. Si es alto, se te escapan averías reales.
+A line with if, for, while, def or else ends with a colon.	Una línea con if, for, while, def o else termina en dos puntos.
+A list keeps many values in a row, under one name. It stands in square brackets, with commas between the values.	Una lista guarda muchos valores en fila con un solo nombre. Va entre corchetes, con comas entre los valores.
+A list of three texts	Una lista de tres textos
+A list of {} words	Una lista de {} palabras
+A long text is read once, that is quick.	Un texto largo se lee una sola vez, eso es rápido.
+A longer mean would be wrong	Una media más larga estaría mal
+A longer plan	Un plan más largo
+A loop needs a row of values, for example a list or range(5).	Un bucle necesita una fila de valores, por ejemplo una lista o range(5).
+A loud robot is still a robot.	Un robot a todo volumen sigue siendo un robot.
+A map of the goal	Un mapa de la portería
+A mask marks the part that may change. Everything outside is taken from your own picture.	Una máscara marca la parte que puede cambiar. Todo lo de fuera se toma de tu propia imagen.
+A million things in a moment	Un millón de cosas en un momento
+A model can only write text. Your program must do the work. Write call(name, inputs): find the function in tools and give back what it returns for the list inputs. If there is no such tool, give back the text no such tool.	Un modelo solo puede escribir texto. Tu programa debe hacer el trabajo. Escribe call(name, inputs): busca la función en tools y devuelve lo que ella devuelve para la lista inputs. Si no existe esa herramienta, devuelve el texto no such tool.
+A model can turn a few seconds of speech into a place on a map. The same person lands close by every time.	Un modelo puede convertir unos segundos de habla en un lugar en un mapa. La misma persona cae cerca todas las veces.
+A model cannot press a button. It writes a small form: the name of the tool, and what goes into its fields.	Un modelo no puede pulsar un botón. Escribe un pequeño formulario: el nombre de la herramienta y lo que va en sus campos.
+A molecule is a graph. The atoms are the dots, the bonds are the lines. This one is alcohol.	Una molécula es un grafo. Los átomos son los puntos y los enlaces son las líneas. Esta es el alcohol.
+A move brings {} points. The critic expected {}. How strongly, and in which direction, is the move pushed?	Una jugada trae {} puntos. El crítico esperaba {}. ¿Con qué fuerza y en qué dirección se empuja la jugada?
+A move has a chance of {}%. It may grow by {}% of itself in one round. Up to which chance, in %, does pushing still count?	Una jugada tiene una probabilidad del {}%. En una ronda puede crecer un {}% de sí misma. ¿Hasta qué probabilidad, en %, sigue contando empujar?
+A name for a value	Un nombre para un valor
+A name holds one value. The old one is gone.	Un nombre guarda un solo valor. El antiguo ya no está.
+A new person arrives. Their row in the table is empty, so there is nothing to learn from yet.	Llega una persona nueva. Su fila en la tabla está vacía, así que todavía no hay nada de lo que aprender.
+A new slice starts every {} thousandths of a second, and each has {} bands. How many numbers is that in a second?	Una rodaja nueva empieza cada {} milésimas de segundo, y cada una tiene {} bandas. ¿Cuántos números son por segundo?
+A number and a text do not fit together. Python stops.	Un número y un texto no encajan. Python se detiene.
+A page can hide an order, and a model can fall for it. Plan for the day when that happens.	Una página puede esconder una orden, y un modelo puede caer en la trampa. Prepárate para el día en que ocurra.
+A person has made {} clicks. The crowd weighs as much as {} clicks. What is the share of the person's own taste, from 0 to 1?	Una persona ha hecho {} clics. La mayoría pesa tanto como {} clics. ¿Qué parte tiene el gusto propio de la persona, de 0 a 1?
+A person has the numbers {} and {}. A film has {} and {}. How many stars does the model expect?	Una persona tiene los números {} y {}. Una película tiene {} y {}. ¿Cuántas estrellas espera el modelo?
+A picture is {} × {} pixels. Its code is 8 times smaller on each side and has 4 layers. How many numbers are in the code?	Una imagen tiene {} × {} píxeles. Su código es 8 veces más pequeño en cada lado y tiene 4 capas. ¿Cuántos números hay en el código?
+A picture of 512 × 512 pixels holds 786,432 numbers. To clean all of them at every step is slow.	Una imagen de 512 × 512 píxeles contiene 786.432 números. Limpiarlos todos en cada paso es lento.
+A place for every dot	Un lugar para cada punto
+A place in a list or a text is a whole number.	Un lugar en una lista o en un texto es un número entero.
+A player can shoot to the left, the middle or the right. At first all three are equally likely.	Una jugadora puede tirar a la izquierda, al centro o a la derecha. Al principio las tres opciones son igual de probables.
+A sampler takes {} steps. Looks in each step: {}. One look takes {} seconds. How many seconds is that?	Un muestreador da {} pasos. Miradas en cada paso: {}. Una mirada tarda {} segundos. ¿Cuántos segundos son en total?
+A search for exact words finds X-204 at once. But it misses a page that says it in other words.	Una búsqueda por palabras exactas encuentra X-204 al instante. Pero se le escapa una página que lo diga con otras palabras.
+A second model reads the question together with each page. That is slow, but it judges much better.	Un segundo modelo lee la pregunta junto con cada página. Es lento, pero juzga mucho mejor.
+A sensor measures a machine every hour. Nobody can tell you in advance what a fault will look like.	Un sensor mide una máquina cada hora. Nadie puede decirte de antemano qué aspecto tendrá una avería.
+A sensor shows {}. Expected was {}, and the usual spread is {}. How many spreads is it away?	Un sensor marca {}. Se esperaba {}, y la dispersión habitual es {}. ¿A cuántas dispersiones está?
+A sheet of paper is 1 thick. Each fold doubles that. Count in folds how many it takes to reach 1000 or more.	Una hoja de papel tiene un grosor de 1. Cada pliegue lo duplica. Cuenta en folds cuántos hacen falta para llegar a 1000 o más.
+A shop has a million things. If a big network looks at each of them for you, you wait for many minutes.	Una tienda tiene un millón de cosas. Si una red grande mira cada una de ellas para ti, esperas muchos minutos.
+A shop sold {} cups in one week. What is the trend in the middle of this week?	Una tienda vendió {} tarrinas en una semana. ¿Cuál es la tendencia a mitad de esa semana?
+A simple clue is friends in common. Two people who share three friends may well meet one day.	Una pista sencilla son los amigos en común. Dos personas que comparten tres amigos bien pueden conocerse algún día.
+A sketch with the house on the left	Un boceto con la casa a la izquierda
+A small program	Un programa pequeño
+A small program compares each result with the right one. Nobody has to read the tries.	Un programa pequeño compara cada resultado con el correcto. Nadie tiene que leer los intentos.
+A small search engine	Un pequeño buscador
+A staircase	Una escalera
+A summary makes room. But it is shorter, so details get lost.	Un resumen hace sitio. Pero es más corto, así que se pierden detalles.
+A table can be a list in which every row is a dictionary. The keys are the names of the columns.	Una tabla puede ser una lista en la que cada fila es un diccionario. Las claves son los nombres de las columnas.
+A text began with a quote and has no closing quote.	Un texto empezó con una comilla y no tiene comilla de cierre.
+A text has {} words. Pieces are {} words long and share {} words with the next one. How many pieces are there?	Un texto tiene {} palabras. Los trozos tienen {} palabras y comparten {} palabras con el siguiente. ¿Cuántos trozos hay?
+A variable is a name for a value. The line x = 3 puts the 3 into a box called x.	Una variable es un nombre para un valor. La línea x = 3 mete el 3 en una caja llamada x.
+A voice makes {} waves a second. How many waves are in a sound of {} seconds?	Una voz hace {} ondas por segundo. ¿Cuántas ondas hay en un sonido de {} segundos?
+A voice says every word right, but it sounds like a robot. What is missing?	Una voz dice bien todas las palabras, pero suena como un robot. ¿Qué falta?
+Above, below or zero	Por encima, por debajo o cero
+Add 1 ÷ (60 + place) for both lists. High in both beats first in only one.	Suma 1 ÷ (60 + puesto) de las dos listas. Estar arriba en ambas gana a ser primera en solo una.
+Add a third change	Añadir un tercer cambio
+Add machines. Then make the talking cheaper.	Añade máquinas. Luego haz que hablar cueste menos.
+Add the numbers from 1 to 100	Suma los números del 1 al 100
+Add the seven days and divide by 7.	Suma los siete días y divide entre 7.
+Add them up and divide by how many there are.	Súmalos y divide entre cuántos hay.
+Add up the hits and divide by the best possible order. One number is left, and 1 is perfect. It is called NDCG.	Suma los aciertos y divide entre el mejor orden posible. Queda un solo número, y 1 es perfecto. Se llama NDCG.
+Add {}	Añadir {}
+After 1,000 steps of {}: {} instead of {}	Tras 1000 pasos de {}: {} en lugar de {}
+After many shots a good habit has grown. The player never wrote down what each corner is worth.	Después de muchos tiros ha crecido un buen hábito. La jugadora nunca anotó cuánto vale cada esquina.
+After one round	Después de una vuelta
+After one round x is 2, and 2 is still bigger than 0.	Después de una vuelta x es 2, y 2 sigue siendo mayor que 0.
+After {} minutes: {} points, {} of {} spots clean	Tras {} minutos: {} puntos, {} de {} zonas limpias
+After {} of {} rounds, total is {}	Tras {} de {} vueltas, total es {}
+After {} shots and {} goals: the right corner has {}	Tras {} tiros y {} goles: la esquina derecha tiene {}
+After {} slices: “{}”	Tras {} rodajas: «{}»
+Agents and your documents	Agentes y tus documentos
+All eight tries are right. What does the model learn from them?	Los ocho intentos son correctos. ¿Qué aprende el modelo de ellos?
+All numbers at once	Todos los números a la vez
+All steps × the strength.	Todos los pasos × la intensidad.
+All the words are already there.	Todas las palabras ya están ahí.
+Almost nothing	Casi nada
+Always compare with a very simple guess: the same as last week. A model must beat that to be worth its work.	Compara siempre con una predicción muy simple: lo mismo que la semana pasada. Un modelo debe superarla para merecer su trabajo.
+Amount of luck	Cantidad de suerte
+An agent makes few mistakes, but long jobs still fail. What helps most?	Un agente comete pocos errores, pero los trabajos largos siguen fallando. ¿Qué ayuda más?
+An agent sees only what lies on its desk: the text it gets with each step. When the desk is full, old pages fall off.	Un agente solo ve lo que hay en su mesa: el texto que recibe en cada paso. Cuando la mesa está llena, las páginas viejas se caen.
+An agent sorts your photos into albums. Which right should it not get?	Un agente ordena tus fotos en álbumes. ¿Qué permiso no debería tener?
+An agent without a limit can run forever. Write agent(goal): begin with x = 0 and put step(x) into x again and again until x is at least goal, but at most 10 times. Give back x and how many steps it took.	Un agente sin límite puede seguir para siempre. Escribe agent(goal): empieza con x = 0 y guarda step(x) en x una y otra vez hasta que x sea al menos goal, pero como mucho 10 veces. Devuelve x y cuántos pasos hicieron falta.
+An array knows its shape, here 2 rows and 3 columns. The work runs in fast machine code, much quicker than a Python loop.	Un array conoce su forma, aquí 2 filas y 3 columnas. El trabajo se hace en código máquina rápido, mucho más deprisa que un bucle de Python.
+An error	Un error
+Ana and Ben	Ana y Ben
+Ana and Ben share 3 of 4 friends. Ana and Cem share 3 of 30. Which two are more likely to meet?	Ana y Ben comparten 3 de 4 amigos. Ana y Cem comparten 3 de 30. ¿Qué dos es más probable que se conozcan?
+Ana and Cem	Ana y Cem
+Another code, so other data: row {}	Otro código, así que otros datos: fila {}
+Answer from your own pages	Responder con tus propias páginas
+Ask before every round. Stop as soon as the answer is False.	Pregunta antes de cada vuelta. Para en cuanto la respuesta sea False.
+Ask first whether name is in tools. tools[name](*inputs) hands over the list one by one.	Pregunta antes si name está en tools. tools[name](*inputs) entrega la lista valor por valor.
+Ask from the top. The first question with the answer True wins; else takes the rest.	Pregunta desde arriba. Gana la primera pregunta cuya respuesta es True; else se queda con el resto.
+Ask it about a day	Pregúntale por un día
+Ask me before it acts	Preguntarme antes de actuar
+At every step	En cada paso
+At first each atom only knows itself. In each round it hears from its neighbours, so news travels one bond further.	Al principio cada átomo solo se conoce a sí mismo. En cada ronda oye a sus vecinos, así que las noticias avanzan un enlace más.
+At last all of this becomes a wave, and the loudspeaker can play it.	Al final todo esto se convierte en una onda, y el altavoz puede reproducirla.
+At random from the whole year	Al azar de todo el año
+At the end all atoms are added up to one short list. From this list the model guesses: does it dissolve in water?	Al final todos los átomos se suman en una sola lista corta. Con esta lista el modelo adivina: ¿se disuelve en agua?
+At the start	Al principio
+At the start there is only noise.	Al principio solo hay ruido.
+Atoms are dots too	Los átomos también son puntos
+Attention by hand	Atención a mano
+Average for each city	Media de cada ciudad
+Beat yesterday	Supera a ayer
+Before the first step	Antes del primer paso
+Bend	Curva
+Bend the road, then change the number of steps.	Curva el camino y luego cambia el número de pasos.
+Better answers	Mejores respuestas
+Better search, better pieces	Mejor búsqueda, mejores trozos
+Better than expected	Mejor de lo esperado
+Better than expected: do it more. Worse: do it less. The learning gets much calmer.	Mejor de lo esperado: hazlo más. Peor: hazlo menos. El aprendizaje se vuelve mucho más tranquilo.
+Between texts, + joins. Between numbers, + adds. A text and a number do not fit together.	Entre textos, + une. Entre números, + suma. Un texto y un número no encajan.
+Between two texts, + joins them. So "3" + "4" becomes the text "34".	Entre dos textos, + los une. Así, "3" + "4" se convierte en el texto "34".
+Big changes need more memory	Los cambios grandes necesitan más memoria
+Big pieces cannot be stored	Los trozos grandes no se pueden guardar
+Billions of numbers × bits ÷ 8 = gigabytes.	Miles de millones de números × bits ÷ 8 = gigabytes.
+Billions of parameters	Miles de millones de parámetros
+Billions of parameters × bits ÷ 8 = gigabytes.	Miles de millones de parámetros × bits ÷ 8 = gigabytes.
+Billions of parameters × bytes for each = gigabytes.	Miles de millones de parámetros × bytes por parámetro = gigabytes.
+Both 5 and 7	Tanto 5 como 7
+Both lists have one hit in the first five. Which list is better?	Las dos listas tienen un acierto entre los cinco primeros. ¿Cuál es mejor?
+Both say yes	Las dos dicen sí
+Both the same, it is 3 each time	Las dos igual, son 3 en ambos casos
+Both yes by chance, plus both no by chance.	Ambas sí por azar, más ambas no por azar.
+Bread sales (table with numbers to predict)	Ventas de pan (tabla con números que predecir)
+Bright cells show which earlier words the model uses for each word. If the page says there is no attention, your model works in another way: open the small demo model to see it.	Las casillas claras muestran qué palabras anteriores usa el modelo para cada palabra. Si la página dice que no hay atención, tu modelo funciona de otra manera: abre el pequeño modelo de demostración para verla.
+Bring mine back	Recuperar el mío
+Bring more pages, and make the answers more faithful. Where is the weak spot?	Trae más páginas y haz las respuestas más fieles. ¿Dónde está el punto débil?
+Bring numbers to the same size	Lleva los números al mismo tamaño
+Build a helper that uses tools	Construye un ayudante que usa herramientas
+Build a small search in three programs, then let a model answer from the page it finds.	Construye una pequeña búsqueda en tres programas y luego deja que un modelo responda con la página que encuentra.
+Build the dict count: each word is a key, and its value is how often the word comes.	Construye el dict count: cada palabra es una clave, y su valor es cuántas veces aparece.
+Build the list long with only those words that have more than four letters.	Construye la lista long solo con las palabras que tienen más de cuatro letras.
+But a cut can fall in the middle of the answer. Then no piece holds all of it.	Pero un corte puede caer en mitad de la respuesta. Entonces ningún trozo la contiene entera.
+But a tiny step can get lost when it is added to a big weight. So the weights are also kept in 32 bits, and the steps are added there.	Pero un paso diminuto puede perderse al sumarlo a un peso grande. Por eso los pesos se guardan también en 32 bits, y los pasos se suman ahí.
+But someone who knows everybody shares friends with all. So divide by the number of all friends that the two have.	Pero quien conoce a todo el mundo comparte amigos con todos. Así que divide entre el número de todos los amigos que tienen los dos.
+By chance {}, in truth {}: kappa {}	Por azar {}, en realidad {}: kappa {}
+By its description	Por su descripción
+By its stars	Por sus estrellas
+By layers	Por capas
+Call a tool by its name	Llama a una herramienta por su nombre
+Care of the machine	Cuidado de la máquina
+Celebrate, it is better	Celebrarlo, es mejor
+Cem knows so many people that 3 says little.	Cem conoce a tanta gente que 3 dice poco.
+Change a single digit, and the code is a different one. Write it in your log, and you will always know which data it was.	Cambia una sola cifra y el código es otro. Anótalo en tu registro y siempre sabrás qué datos eran.
+Change how fast and how high the voice speaks.	Cambia lo rápida y lo aguda que es la voz.
+Change how long a slice is, and how far it is to the next one.	Cambia lo larga que es una rodaja y la distancia hasta la siguiente.
+Change how often both say yes, and how often they agree.	Cambia con qué frecuencia dicen sí las dos y con qué frecuencia coinciden.
+Change only a part	Cambiar solo una parte
+Change the length and the frames in each second.	Cambia la duración y los fotogramas por segundo.
+Change the length of the walks and how many there are.	Cambia la longitud de los paseos y cuántos hay.
+Change the number of things, and how many are picked for a closer look.	Cambia el número de cosas y cuántas se eligen para mirarlas de cerca.
+Change the size of the model and the bits. How many cards does it take?	Cambia el tamaño del modelo y los bits. ¿Cuántas tarjetas hacen falta?
+Change the size of the picture and the number of steps.	Cambia el tamaño de la imagen y el número de pasos.
+Change the size of the pieces and how much they overlap. Does one piece hold the whole answer?	Cambia el tamaño de los trozos y cuánto se solapan. ¿Hay un trozo que contenga la respuesta entera?
+Change the strength. Then switch the mask on.	Cambia la intensidad. Luego activa la máscara.
+Change the tries and the share that is right. When is there nothing to learn?	Cambia el número de intentos y la parte correcta. ¿Cuándo no hay nada que aprender?
+Check the exercise	Comprobar el ejercicio
+Choose a question and a number. Then let the model make a mistake in the form.	Elige una pregunta y un número. Luego haz que el modelo cometa un error en el formulario.
+Choose a question and see which pages point the same way.	Elige una pregunta y mira qué páginas apuntan en la misma dirección.
+Choose a question. Then decide how much each of the two lists counts.	Elige una pregunta. Luego decide cuánto cuenta cada una de las dos listas.
+Choose a row and change its price. Then put it back.	Elige una fila y cambia su precio. Luego déjalo como estaba.
+Choose a text and go through the steps.	Elige un texto y recorre los pasos.
+Choose a way	Elige un camino
+Choose an error. Find its line and see how it is repaired.	Elige un error. Encuentra su línea y mira cómo se arregla.
+Choose how far to count, then go through the loop step by step.	Elige hasta dónde contar y recorre el bucle paso a paso.
+Choose how many days to look back. Which two help most?	Elige cuántos días mirar hacia atrás. ¿Qué dos ayudan más?
+Choose how many pages are brought, and how many are kept.	Elige cuántas páginas se traen y cuántas se conservan.
+Choose the first value, and how many times 1 is added.	Elige el primer valor y cuántas veces se suma 1.
+Choose the kind of number and the size of one step.	Elige el tipo de número y el tamaño de un paso.
+Choose the number. See what each line shows.	Elige el número. Mira qué muestra cada línea.
+Choose the reward and give the robot more time.	Elige la recompensa y dale más tiempo al robot.
+Choose what goes in, and how many times the function is used.	Elige lo que entra y cuántas veces se usa la función.
+Choose what the model guessed, and read it slice by slice.	Elige lo que adivinó el modelo y léelo rodaja a rodaja.
+Choose what the model wrote and count the mistakes.	Elige lo que escribió el modelo y cuenta los errores.
+Clean a text	Limpia un texto
+Clearer orders, a better model	Órdenes más claras, un modelo mejor
+Click an atom and change the rounds.	Haz clic en un átomo y cambia las rondas.
+Click the words to add them to the text. Then choose which one to look up.	Haz clic en las palabras para añadirlas al texto. Luego elige cuál buscar.
+Click two people. Which pair fits best?	Haz clic en dos personas. ¿Qué pareja encaja mejor?
+Clicks	Clics
+Clicks ÷ (clicks + the weight of the crowd).	Clics ÷ (clics + el peso de la mayoría).
+Code lab	Laboratorio de código
+Colours cost nothing extra.	Los colores no cuestan nada más.
+Command or Ctrl with Enter runs it too	Comando o Ctrl con Intro también lo ejecuta
+Compare with < for smaller, > for bigger and == for equal. The answer is always True or False.	Compara con < para menor, > para mayor y == para igual. La respuesta siempre es True o False.
+Count all three and divide by the number of words that were said. This is the word error rate.	Cuenta los tres casos y divide entre el número de palabras que se dijeron. Esta es la tasa de error de palabras.
+Count each pair of neighbours. The most frequent one is joined first.	Cuenta cada pareja de vecinos. La más frecuente se une primero.
+Count how many words of the question a page shares. That is already a search, only not a good one.	Cuenta cuántas palabras de la pregunta tiene una página. Eso ya es una búsqueda, aunque no muy buena.
+Count the names among the nearest ones. The most frequent wins.	Cuenta los nombres entre los más cercanos. Gana el más frecuente.
+Count the pages whose word list holds the word. Ask first whether the count is 0.	Cuenta las páginas cuya lista de palabras contiene la palabra. Pregunta antes si la cuenta es 0.
+Count the pairs with zip(pieces, pieces[1:]). Then walk with a while loop: on a hit go two places on, otherwise one.	Cuenta las parejas con zip(pieces, pieces[1:]). Luego recorre con un bucle while: si aciertas, avanza dos lugares; si no, uno.
+Count the words	Cuenta las palabras
+Count the words of a text	Cuenta las palabras de un texto
+Count three things: said 1 and true 1, all it said 1, all that are truly 1.	Cuenta tres cosas: dijo 1 y era 1, todos los que dijo 1, todos los que de verdad son 1.
+Cut the batch into more parts until it fits.	Divide el lote en más partes hasta que quepa.
+Cut the book into pieces	Corta el libro en trozos
+Cutting does not change how loud it is.	Cortar no cambia el volumen.
+Day of the cut	Día del corte
+Day {}: the model is off by {}, last week by {}	Día {}: el modelo falla por {}, la semana pasada por {}
+Days − the longest look back.	Días − la mirada atrás más larga.
+Decide and repeat	Decidir y repetir
+Delete files	Borrar archivos
+Did it find it, did it use it?	¿La encontró? ¿La usó?
+Distance to {}: {}. But {} voices are inside the limit: it is too wide	Distancia a {}: {}. Pero hay {} voces dentro del límite: es demasiado amplio
+Distance to {}: {}. Inside the limit: the same person	Distancia a {}: {}. Dentro del límite: la misma persona
+Distance to {}: {}. Outside the limit: nobody we know	Distancia a {}: {}. Fuera del límite: nadie conocido
+Divide the side by 8, take it times itself, then × 4 layers.	Divide el lado entre 8, multiplícalo por sí mismo y luego × 4 capas.
+Do it for each	Hazlo con cada uno
+Drag the new voice and set the limit. Who is let in?	Arrastra la voz nueva y fija el límite. ¿A quién se deja entrar?
+Draw the lines first	Dibuja primero las líneas
+Drop both ideas	Descartar las dos ideas
+Each new piece starts size − overlap words later. Take the overlap off the text, then divide.	Cada trozo nuevo empieza tamaño − solape palabras más adelante. Resta el solape al texto y luego divide.
+Each row is one day: the weekday, how warm it was, whether there was an offer, the sales of yesterday and of a week ago. The last column is what to predict.	Cada fila es un día: el día de la semana, la temperatura, si había una oferta, las ventas de ayer y de hace una semana. La última columna es lo que hay que predecir.
+Each setting is trained once for every fold.	Cada ajuste se entrena una vez por cada partición.
+Each step is right {}% of the time. How often are {} steps in a row all right, in %?	Cada paso sale bien el {}% de las veces. ¿Con qué frecuencia salen bien {} pasos seguidos, en %?
+Each value has a position, and counting starts at 0. So temps[0] is the first value. temps[-1] is the last.	Cada valor tiene una posición, y se empieza a contar en 0. Así, temps[0] es el primer valor y temps[-1] es el último.
+Eight animals are few. A heavy cat can still fool it.	Ocho animales son pocos. Un gato gordo todavía puede engañarlo.
+Eight times as much	Ocho veces más
+Even the owner is turned away	Se rechaza hasta al dueño
+Every click says a little more. Step by step, the person's own taste counts more and the crowd counts less.	Cada clic dice un poco más. Paso a paso, el gusto propio de la persona cuenta más y la mayoría cuenta menos.
+Every different word gets its own column.	Cada palabra distinta recibe su propia columna.
+Every page is found and followed	Todas las páginas se encuentran y se siguen
+Every piece of text gets a place on a map of meaning. Texts about the same thing point the same way.	Cada trozo de texto recibe un lugar en un mapa de significados. Los textos sobre lo mismo apuntan en la misma dirección.
+Every table into strips	Cada tabla en tiras
+Every token reads the whole model once: memory speed ÷ model size.	Cada token lee el modelo entero una vez: velocidad de la memoria ÷ tamaño del modelo.
+Every value of one knob meets every value of the others: multiply.	Cada valor de un mando se cruza con cada valor de los demás: multiplica.
+Everyone gets errors, all the time. Read the red box: it names the line and says what to do.	A todo el mundo le salen errores, todo el tiempo. Lee el cuadro rojo: nombra la línea y dice qué hacer.
+Experts at work ÷ all experts.	Expertos que trabajan ÷ todos los expertos.
+Faithful answers	Respuestas fieles
+Few people look that far.	Poca gente mira tan abajo.
+Fewer, better steps	Menos pasos, pero mejores
+Find the largest number in temps and its position. Store them in best and place. Write the loop yourself, without max.	Encuentra el número más grande de temps y su posición. Guárdalos en best y place. Escribe tú el bucle, sin max.
+Find the right page	Encuentra la página correcta
+Find this person's two numbers, so that the known stars fit.	Encuentra los dos números de esta persona para que encajen las estrellas conocidas.
+First a list with math.exp(x) for every x, then its sum.	Primero una lista con math.exp(x) para cada x, luego su suma.
+First count for each word what follows it, in a dict inside a dict. Then take the largest count.	Primero cuenta qué sigue a cada palabra, en un dict dentro de un dict. Luego toma la cuenta más alta.
+First hit on place	Primer acierto en el puesto
+First lines	Primeras líneas
+First look back	Primera mirada atrás
+First number	Primer número
+First the text becomes sounds. The same letter can sound different in another word, so the model must know the word.	Primero el texto se convierte en sonidos. La misma letra puede sonar distinta en otra palabra, así que el modelo debe conocer la palabra.
+First value	Primer valor
+First x = 5, then x = x + 2. What is in x now?	Primero x = 5, luego x = x + 2. ¿Qué hay ahora en x?
+Five people gave stars to five films. Many cells are empty, because nobody has seen everything.	Cinco personas dieron estrellas a cinco películas. Muchas casillas están vacías, porque nadie lo ha visto todo.
+Five small programs in Python, from one line to a word counter. Nothing to install.	Cinco programas pequeños en Python, desde una línea hasta un contador de palabras. Nada que instalar.
+Fizz and buzz	Fizz y buzz
+For a long job an agent makes a plan. It does one step, looks at the result, corrects it, and goes on.	Para un trabajo largo, un agente hace un plan. Da un paso, mira el resultado, lo corrige y sigue.
+For each slice the computer works out how strong the low and the high tones are. One slice becomes one column of the sound picture.	Para cada rodaja el ordenador calcula la fuerza de los tonos graves y agudos. Una rodaja se convierte en una columna de la imagen del sonido.
+For that you must look at every value, in a list or in a dictionary.	Para eso hay que mirar todos los valores, en una lista o en un diccionario.
+For the mean of a column, add up its values and divide by the number of rows.	Para la media de una columna, suma sus valores y divide entre el número de filas.
+Four errors come again and again. Each name tells you what to look for.	Hay cuatro errores que se repiten una y otra vez. Cada nombre te dice qué buscar.
+Four machines hold the same model. The batch is shared out, and each machine works on its own part.	Cuatro máquinas tienen el mismo modelo. El lote se reparte y cada máquina trabaja en su propia parte.
+Fourteen days would work too.	Catorce días también servirían.
+Frames in a second	Fotogramas por segundo
+Friday	viernes
+Friends in common ÷ all friends of the two, each counted once.	Amigos en común ÷ todos los amigos de las dos, cada uno contado una vez.
+Friends in common: {}. Friends in all: {}. They fit: {}	Amigos en común: {}. Amigos en total: {}. Encajan: {}
+From an expert who has seen it	De un experto que la ha visto
+From letters to a voice	De las letras a una voz
+From scores to chances	De puntuaciones a probabilidades
+From sound to letters	Del sonido a las letras
+From the length of the film	De la duración de la película
+From the stars people gave	De las estrellas que dio la gente
+Functions that belong to a text follow after a dot. strip() removes the space at both ends, lower() makes all letters small.	Las funciones que pertenecen a un texto van detrás de un punto. strip() quita el espacio de los dos extremos, lower() pone todas las letras en minúscula.
+Get the loss below 0.2	Baja la pérdida de 0,2
+Give a language model a sum and let it try several times. Each try thinks in its own way.	Dale una cuenta a un modelo de lenguaje y deja que lo intente varias veces. Cada intento piensa a su manera.
+Give both ways the same number of looks. Which one ends closer?	Da a las dos maneras el mismo número de miradas. ¿Cuál termina más cerca?
+Give each person two numbers, and each film two numbers. Multiply them in pairs and add up. That should give the stars.	Da a cada persona dos números y a cada película dos números. Multiplícalos por parejas y suma. Eso debería dar las estrellas.
+Give rare words more weight	Da más peso a las palabras raras
+Give the agent only the keys that its job needs. A door without a key stays shut, whatever the page says.	Dale al agente solo las llaves que necesita su trabajo. Una puerta sin llave sigue cerrada, diga lo que diga la página.
+Give work a name	Dale un nombre a un trabajo
+Go to a step of the run	Ir a un paso de la ejecución
+Good cases ÷ all cases.	Casos favorables ÷ todos los casos.
+Good on what it learned from, bad on new rows: it learned them by heart.	Bien con lo que aprendió, mal con filas nuevas: se lo aprendió de memoria.
+Graphics cards cannot add 16 bits	Las tarjetas gráficas no saben sumar con 16 bits
+Guess from the nearest example	Adivina con el ejemplo más cercano
+Guess the length of the rhythm. When is the rest smallest?	Adivina la duración del ritmo. ¿Cuándo es más pequeño el resto?
+Guesses	Letras adivinadas
+Half the bits while training	La mitad de los bits al entrenar
+Height of the voice	Altura de la voz
+Here are eight weeks of a small ice cream shop: how many cups it sold each day. It looks like a tangle.	Aquí tienes ocho semanas de una pequeña heladería: cuántas tarrinas vendió cada día. Parece un enredo.
+Hide a film that the person really chose, and let the model make its list. Is the film among the first five?	Esconde una película que la persona eligió de verdad y deja que el modelo haga su lista. ¿Está entre las cinco primeras?
+Hiding is not the aim.	Ocultar no es el objetivo.
+Hits on places {} and {}: NDCG {}	Aciertos en los puestos {} y {}: NDCG {}
+Hours and minutes	Horas y minutos
+How a model calls a tool	Cómo llama un modelo a una herramienta
+How alike are two meanings?	¿Cuánto se parecen dos significados?
+How big the number is	Lo grande que es el número
+How do you choose test days for a forecast?	¿Cómo eliges los días de prueba para un pronóstico?
+How likely each move should be	Lo probable que debe ser cada jugada
+How long can I send it back?	¿Hasta cuándo puedo devolverlo?
+How many doublings?	¿Cuántas veces se duplica?
+How many times + 1	Cuántas veces + 1
+How many words are wrong?	¿Cuántas palabras están mal?
+How much is {} × 24?	¿Cuánto es {} × 24?
+How much noise is called the strength. A little keeps your shapes. A lot, and your picture is forgotten.	La cantidad de ruido se llama intensidad. Con poco se conservan tus formas. Con mucho, tu imagen queda olvidada.
+How often it is used	Cuántas veces se usa
+How the model uses the page	En cómo usa el modelo la página
+How warm is {} °C in Fahrenheit?	¿Cuántos grados Fahrenheit son {} °C?
+I cannot log in	No puedo iniciar sesión
+I read the error, correct the form and try again.	Leo el error, corrijo el formulario y lo intento otra vez.
+I want my money again	Quiero que me devuelvan el dinero
+If nothing changes, the loop never ends. Then you stop the program yourself. On most computers the keys are Ctrl and C.	Si nada cambia, el bucle no termina nunca. Entonces detienes tú el programa. En la mayoría de los ordenadores las teclas son Ctrl y C.
+If the answer changes when a part is off, the part was used.	Si la respuesta cambia cuando se apaga una parte, esa parte se usaba.
+If the word is in count, add 1. Otherwise begin with 1.	Si la palabra está en count, suma 1. Si no, empieza con 1.
+In code, = does not mean equal. It means: work out the right side, then store it under the name on the left.	En el código, = no significa igual. Significa: calcula el lado derecho y guárdalo con el nombre de la izquierda.
+In the result	En el resultado
+In the settings of the run	En los ajustes de la ejecución
+In training, a number usually takes 32 bits. With 16 bits it needs half the memory, and most sums run faster.	En el entrenamiento, un número suele ocupar 32 bits. Con 16 bits necesita la mitad de memoria, y casi todos los cálculos van más rápido.
+Inputs × outputs, plus one bias for each output.	Entradas × salidas, más un sesgo por cada salida.
+Inside the function this name gets a value only later. Give it a value first, or pass it in as an argument.	Dentro de la función, este nombre recibe un valor más tarde. Dale antes un valor o pásalo como argumento.
+Is it a prime number?	¿Es un número primo?
+Is the list good?	¿Es buena la lista?
+Is this review friendly? People must write the answers that a model learns from. So let two people judge the same 20 texts.	¿Es amable esta reseña? Las respuestas de las que aprende un modelo las tienen que escribir personas. Así que deja que dos personas juzguen los mismos 20 textos.
+It adds 1 to every number	Suma 1 a todos los números
+It adds 1 to the first number	Suma 1 al primer número
+It already finds nearly every page.	Ya encuentra casi todas las páginas.
+It becomes more likely, 5 is above zero	Se vuelve más probable, 5 está por encima de cero
+It can only judge pages that it gets to read.	Solo puede juzgar las páginas que llega a leer.
+It compares what a model said with the truth. You will meet this number on every page about tests.	Compara lo que dijo un modelo con la verdad. Encontrarás este número en todas las páginas sobre pruebas.
+It counts every word the same. But one lost word can turn the meaning around.	Cuenta igual todas las palabras. Pero una sola palabra perdida puede darle la vuelta al sentido.
+It does not fit in one.	No cabe en una sola.
+It fits. Passes before one step: {}	Cabe. Pasadas antes de un paso: {}
+It follows what is rewarded.	Hace caso a lo que se recompensa.
+It has none yet.	Todavía no tiene ninguna.
+It is a goal. So this shot becomes a bit more likely next time. After a miss, nothing changes here.	Es gol. Así que ese tiro será un poco más probable la próxima vez. Tras un fallo, aquí no cambia nada.
+It is a good sign, but try new ones	Es buena señal, pero prueba con otros
+It is a smaller picture	Es una imagen más pequeña
+It is chance that you can repeat, if you know the seed.	Es un azar que puedes repetir si conoces la semilla.
+It is right for every animal	Acierta con cualquier animal
+It is right for everyone who is not ill: 100 − the share who are.	Acierta con todos los que no están enfermos: 100 − la parte que lo está.
+It is the rhythm that matters, not the amount.	Lo que importa es el ritmo, no la cantidad.
+It is. Python itself wrote this message.	Lo está. El propio Python escribió este mensaje.
+It may help a little, but it is not exact.	Puede ayudar un poco, pero no es exacto.
+It needs {} GB and does not fit	Necesita {} GB y no cabe
+It never goes past the number in the brackets.	Nunca pasa del número entre paréntesis.
+It never sees a map.	Nunca ve un mapa.
+It only knows moves and rewards.	Solo conoce jugadas y recompensas.
+It only writes text. A form is text too.	Solo escribe texto. Un formulario también es texto.
+It printed far too much, so it was stopped. Check when the loop ends.	Imprimió demasiado, así que se detuvo. Comprueba cuándo termina el bucle.
+It puts a 1 at the end	Pone un 1 al final
+It ran and printed nothing. print(…) shows a value.	Se ejecutó y no imprimió nada. print(…) muestra un valor.
+It ran for ten seconds without an end. Most often a while loop never becomes False: check that something in the loop changes what it asks about.	Estuvo diez segundos en marcha sin llegar al final. Casi siempre es un bucle while que nunca llega a False: comprueba que algo dentro del bucle cambie aquello por lo que pregunta.
+It still shows the way.	Sigue indicando el camino.
+It takes {} cards, so it must be cut	Hacen falta {} tarjetas, así que hay que cortarlo
+It would have shown big mistakes. It is only small.	Habría mostrado errores grandes. Solo es pequeña.
+It would only fail sooner.	Solo fallaría antes.
+Join each speck of noise to a picture with a straight line. The network learns which way the lines lead.	Une cada mota de ruido con una imagen mediante una línea recta. La red aprende hacia dónde llevan las líneas.
+Join equal neighbours first, then take out the blanks.	Primero junta las vecinas iguales, luego quita los blancos.
+Kappa takes this chance away: 0 is no better than chance, 1 is perfect. Is it low? Then write clearer rules and try again.	Kappa descuenta ese azar: 0 no es mejor que el azar y 1 es perfecto. ¿Es bajo? Entonces escribe reglas más claras y prueba otra vez.
+Keep a sum and a count for every city. Divide at the end.	Lleva una suma y una cuenta por ciudad. Divide al final.
+Keep one of them in a third name before you write over it.	Guarda uno de ellos con un tercer nombre antes de escribir encima.
+Keep the long words	Quédate con las palabras largas
+Keep the result in a name. Build the new inputs: result if x == "last", otherwise x.	Guarda el resultado con un nombre. Construye las entradas nuevas: el resultado si x == "last", si no, x.
+Keep the values above the limit. Add them and divide by how many were kept.	Quédate con los valores por encima del límite. Súmalos y divide entre los que quedaron.
+Keys the agent does not get	Las llaves que el agente no recibe
+Kind of number	Tipo de número
+Learn the habit itself	Aprender el hábito mismo
+Learning by trying, in depth	Aprender probando, a fondo
+Length of a slice	Duración de una rodaja
+Length was not rewarded.	La duración no se recompensó.
+Let a loop do the work	Deja que un bucle haga el trabajo
+Let it answer from the page	Deja que responda con la página
+Let one result feed the next	Deja que un resultado alimente al siguiente
+Let the clicks come in. When does the order change?	Deja que lleguen los clics. ¿Cuándo cambia el orden?
+Let the player shoot and watch the chances.	Deja que la jugadora tire y observa las probabilidades.
+Let the sketch count more or less, and change the words.	Haz que el boceto cuente más o menos, y cambia las palabras.
+Likes and links	Gustos y conexiones
+Limit {}: {} of {} faults found, {} false alarms	Límite {}: {} de {} averías encontradas, {} falsas alarmas
+Line {}	Línea {}
+Line {} runs next, inside {}.	Ahora toca la línea {}, dentro de {}.
+Line {} runs next.	Ahora toca la línea {}.
+Lists, texts and tables	Listas, textos y tablas
+Long and good are two different things.	Largo y bueno son dos cosas distintas.
+Long answers, good or not	Respuestas largas, buenas o no
+Look again, more closely	Mira otra vez, más de cerca
+Look at how many friends there are in all.	Fíjate en cuántos amigos hay en total.
+Look at the bakery's days	Mira los días de la panadería
+Look for a seed that scores higher	Buscar una semilla con más puntuación
+Look it up by name	Búscalo por su nombre
+Look it up, if it wrote a note	Buscarlo, si escribió una nota
+Look up	Buscar
+Look up each key, then calculate with the values.	Busca cada clave y luego calcula con los valores.
+Looks	Miradas
+Loss that jumps up and down means the steps are too big.	Una pérdida que salta arriba y abajo significa que los pasos son demasiado grandes.
+Low temperature: the likeliest token nearly always. High: more surprises.	Temperatura baja: casi siempre el token más probable. Alta: más sorpresas.
+Lower the limit	Bajar el límite
+Lower the strength	Bajar la intensidad
+Make text small letters, take out the commas and dots, and cut it into words. Store the list in words.	Pon text en minúsculas, quita las comas y los puntos, y córtalo en palabras. Guarda la lista en words.
+Make the job longer, and choose how many notes are written for each page.	Alarga el trabajo y elige cuántas notas se escriben por página.
+Make the job longer, and choose how many slips the checks find.	Alarga el trabajo y elige cuántos fallos encuentran las comprobaciones.
+Make the number a text with str()	Convierte el número en texto con str()
+Make the picture bigger	Hacer la imagen más grande
+Many models want a table with rows and columns. But numbers over time are only one long row.	Muchos modelos quieren una tabla con filas y columnas. Pero los números en el tiempo son solo una fila larga.
+Many things in a row	Muchas cosas en fila
+Mask	Máscara
+May I delete this?	¿Puedo borrar esto?
+May I use your voice?	¿Puedo usar tu voz?
+Meaning counts	Peso del significado
+Measure the simplest rule	Mide la regla más simple
+Minutes	Minutos
+Mistake	Error
+More documents do not make the answers more faithful.	Más documentos no hacen las respuestas más fieles.
+More kinds of AI	Más tipos de IA
+More letters	Más letras
+More machines do not make it forget.	Tener más máquinas no le hace olvidar.
+More steps mean more places to slip.	Más pasos son más ocasiones de fallar.
+More time does not bring a page that is missing.	Más tiempo no trae una página que falta.
+Most of the time goes into talking	Casi todo el tiempo se va en hablar
+Most work needs several steps, and each one builds on the one before.	La mayoría de los trabajos necesitan varios pasos, y cada uno se apoya en el anterior.
+Move the cut. Does the model always beat last week?	Mueve el corte. ¿El modelo supera siempre a la semana pasada?
+Move the expectation. When are the pushes smallest?	Mueve lo esperado. ¿Cuándo son más pequeños los empujones?
+Move the limit and find the best score.	Mueve el límite y encuentra la mejor puntuación.
+Move the limit. Find all faults with few false alarms.	Mueve el límite. Encuentra todas las averías con pocas falsas alarmas.
+Move the limit. The filter and the mean follow.	Mueve el límite. El filtro y la media lo siguen.
+Move the position, also below zero and past the end.	Mueve la posición, también por debajo de cero y más allá del final.
+Move the target. Then set the multiplier to 1.	Mueve el objetivo. Luego pon el multiplicador en 1.
+Move the temperature and watch which line runs.	Mueve la temperatura y mira qué línea se ejecuta.
+Move the two hits through the list.	Mueve los dos aciertos por la lista.
+Multiply and add	Multiplicar y sumar
+Multiply by	Multiplicar por
+Multiply by the slope once for every layer.	Multiplica por la pendiente una vez por cada capa.
+Multiply each input by its weight, add them up, then add the bias.	Multiplica cada entrada por su peso, súmalo todo y luego suma el sesgo.
+Multiply number by number, then add up.	Multiplica número por número y luego suma.
+Multiply the chance of one step by itself, once for each step.	Multiplica la probabilidad de un paso por sí misma, una vez por cada paso.
+Multiply the lists number by number and add up.	Multiplica las listas número por número y suma.
+Multiply the numbers in pairs, then add up.	Multiplica los números por parejas y luego suma.
+Multiply the possibilities of everything that was not noted.	Multiplica las posibilidades de todo lo que no se apuntó.
+Multiply the slopes along the way.	Multiplica las pendientes a lo largo del camino.
+Multiply the two shares: the page must be found, and then followed.	Multiplica las dos partes: la página se tiene que encontrar y después seguir.
+Multiply two tables	Multiplica dos tablas
+Multiply x by	Multiplicar x por
+My program	Mi programa
+My screen stays black	Mi pantalla sigue negra
+NameError: unknown name. TypeError: kinds that do not fit. IndexError: no such position.	NameError: nombre desconocido. TypeError: tipos que no encajan. IndexError: esa posición no existe.
+Nearest page: {}, fit {}	Página más cercana: {}, afinidad {}
+Nearly all texts get the same answer	Casi todos los textos reciben la misma respuesta
+Neither of them	Ninguna de las dos
+Neurons × the share that stays.	Neuronas × la parte que se queda.
+New chance	Probabilidad nueva
+New here	Alguien nuevo
+New weight = weight − step size × slope.	Peso nuevo = peso − tamaño del paso × pendiente.
+News travels one bond in each round.	Las noticias avanzan un enlace en cada ronda.
+Next exercise	Siguiente ejercicio
+No name holds a value yet.	Ningún nombre guarda todavía un valor.
+No piece holds the whole answer	Ningún trozo contiene la respuesta entera
+No row is left, so there is no mean	No queda ninguna fila, así que no hay media
+No word has to be the same. The question about a black screen finds the page about the display.	No hace falta que coincida ninguna palabra. La pregunta sobre una pantalla negra encuentra la página sobre el monitor.
+No, it never sees that page	No, nunca ve esa página
+No, nothing came back	No, no volvió nada
+No, the next round goes on from there.	No, la siguiente ronda sigue desde ahí.
+No, the simple guess is better	No, la predicción simple es mejor
+No, the word is missing	No, falta la palabra
+Nobody has to watch it for that.	Para eso nadie tiene que verla.
+Nobody noted the data or the settings. There were {} versions of the data and {} settings. How many runs could it have been?	Nadie apuntó los datos ni los ajustes. Había {} versiones de los datos y {} ajustes. ¿Cuántas ejecuciones podrían haber sido?
+Nobody types these numbers in. Training moves them until the known stars fit. Then the empty cells can be filled too.	Nadie escribe estos números a mano. El entrenamiento los mueve hasta que encajan las estrellas conocidas. Entonces también se pueden rellenar las casillas vacías.
+Nobody wants that. The saved file can use 16 bits.	Nadie quiere eso. El archivo guardado puede usar 16 bits.
+Noise becomes a picture along a path. At every stop the network looks, and says which way to go.	El ruido se convierte en imagen a lo largo de un camino. En cada parada la red mira y dice hacia dónde seguir.
+Not at all, it must wait	De ninguna manera, tiene que esperar
+Not at all, use one card	De ninguna manera, usar una tarjeta
+Not too far at once	No demasiado de una vez
+Not yet.	Todavía no.
+Note four things for each run: the data, the settings, the version of the code, and the result.	Apunta cuatro cosas de cada ejecución: los datos, los ajustes, la versión del código y el resultado.
+Notes for each page	Notas por página
+Nothing can be divided by zero. Check the value under the line first.	Nada se puede dividir entre cero. Comprueba antes el valor de debajo de la raya.
+Nothing changed	No ha cambiado nada
+Nothing has been read yet	Todavía no se ha leído nada
+Nothing in the loop asks about 10.	Nada en el bucle pregunta por el 10.
+Nothing ran, so there are no steps.	No se ejecutó nada, así que no hay pasos.
+Nothing, points are points	Nada, los puntos son puntos
+Now any model for tables can learn from it. The first week has no past to look at, so its rows are left out.	Ahora cualquier modelo para tablas puede aprender de ahí. La primera semana no tiene un pasado que mirar, así que sus filas se omiten.
+Now clean up. First join what repeats, then take out the blanks. What is left is the word.	Ahora limpia. Primero junta lo que se repite y luego quita los blancos. Lo que queda es la palabra.
+Now divide by four and take one step. It is the same step as with all 64 at once. It only took more passes.	Ahora divide entre cuatro y da un paso. Es el mismo paso que con los 64 a la vez. Solo hicieron falta más pasadas.
+Now give every dot a place. Dots that meet on walks are pulled together, the others are pushed apart. Groups appear by themselves.	Ahora da un lugar a cada punto. Los puntos que coinciden en los paseos se acercan, los demás se separan. Los grupos aparecen solos.
+Now measure the distance to a known voice. Closer than the limit means: the same person.	Ahora mide la distancia a una voz conocida. Más cerca que el límite significa: la misma persona.
+Now put it together. This function gets the weight of an animal and answers cat or dog, with one if.	Ahora júntalo todo. Esta función recibe el peso de un animal y responde gato o perro, con un solo if.
+Nowhere, it is only chance	En ningún sitio, solo es azar
+Numbers and texts	Números y textos
+Numbers behind AI	Los números detrás de la IA
+Numbers over time	Números en el tiempo
+Numbers that came as text	Números que llegaron como texto
+Of the alarms, how many were real: real alarms ÷ all alarms.	De las alarmas, cuántas eran reales: alarmas reales ÷ todas las alarmas.
+Of the real cases, how many were found: found ÷ real cases.	De los casos reales, cuántos se encontraron: encontrados ÷ casos reales.
+Off by about {} stars. Unseen films: {} and {}	Falla por unas {} estrellas. Películas no vistas: {} y {}
+Off by {} with one look a step, by {} with two	Se desvía {} con una mirada por paso, {} con dos
+Old chance × (1 + the limit).	Probabilidad antigua × (1 + el límite).
+Old values, gone	Valores antiguos, ya no están
+On Monday a run reaches 91%. On Friday you want it again. But which of the many runs was it?	El lunes una ejecución llega al 91%. El viernes la quieres repetir. Pero ¿cuál de las muchas ejecuciones era?
+On a bent road, big steps miss the goal. On a straight road, even one long step arrives.	En un camino curvo, los pasos grandes no llegan a la meta. En uno recto, hasta un solo paso largo llega.
+On new days the model is off by {} on average. "Same as last week" is off by {}. Is the model worth its work?	En días nuevos el modelo falla por {} de media. «Lo mismo que la semana pasada» falla por {}. ¿Merece la pena el modelo?
+On rows kept apart in training	Con filas apartadas durante el entrenamiento
+Once, when the code is clean	Una vez, cuando el código está limpio
+One = stores a value. Two == ask whether two values are the same.	Un = guarda un valor. Dos == preguntan si dos valores son iguales.
+One card is enough	Basta con una tarjeta
+One change at a time	Un cambio cada vez
+One common way: the model looks at slice after slice and guesses a letter for each. A long sound gives the same letter many times.	Una manera común: el modelo mira rodaja tras rodaja y adivina una letra para cada una. Un sonido largo da la misma letra muchas veces.
+One file is damaged	Uno de los archivos está dañado
+One line, {} numbers changed. The shape stays (2, 3).	Una línea, {} números cambiados. La forma sigue siendo (2, 3).
+One lucky try can mislead. If the model turns everything over for it, its older skills are gone.	Un intento con suerte puede engañar. Si el modelo lo cambia todo por él, pierde lo que ya sabía hacer.
+One machine needs {} seconds for a step. Now {} machines share the work, and talking takes {} seconds. How long is a step?	Una máquina necesita {} segundos por paso. Ahora {} máquinas se reparten el trabajo, y hablar lleva {} segundos. ¿Cuánto dura un paso?
+One of the values is None, which is nothing. Often a function is missing its return.	Uno de los valores es None, es decir, nada. A menudo a una función le falta su return.
+One of them may be good.	Una de ellas puede ser buena.
+One point may be luck.	Un punto puede ser suerte.
+One result feeds the next	Un resultado alimenta al siguiente
+One round of grouping	Una ronda de agrupar
+One run may just be lucky. Train with several seeds, and tell the mean and the spread.	Una sola ejecución puede ser simplemente suerte. Entrena con varias semillas e indica la media y la dispersión.
+One run says nothing about the spread	Una sola ejecución no dice nada de la dispersión
+One score for every page. A word that every page has should not help any of them.	Una puntuación para cada página. Una palabra que tienen todas las páginas no debería ayudar a ninguna.
+One step at a time	Un paso cada vez
+One step of a tokenizer	Un paso de un tokenizador
+One that can chat gives real answers. The small demo model works for the steps, but it cannot really talk.	Uno que sepa chatear da respuestas de verdad. El pequeño modelo de demostración sirve para los pasos, pero no sabe conversar.
+One way is by layers. Each card holds a few floors and hands its numbers to the next. That needs little talking.	Una manera es por capas. Cada tarjeta guarda unos cuantos pisos y pasa sus números a la siguiente. Para eso hay que hablar poco.
+Only at the end is the code opened, once, and the big picture appears. Each step had 48 times fewer numbers to clean.	Solo al final se abre el código, una vez, y aparece la imagen grande. En cada paso hubo 48 veces menos números que limpiar.
+Only if it is a number	Solo si es un número
+Only if one example fits at a time.	Solo si cabe un ejemplo cada vez.
+Only if you ignore the places.	Solo si no tienes en cuenta los puestos.
+Only if you train the model again	Solo si vuelves a entrenar el modelo
+Open a lesson's program	Abrir el programa de una lección
+Open an exercise	Abrir un ejercicio
+Open any text model you have. If you have none, choose the small demo model on the Models page. It comes with the app. It is a toy: every part works, but what it writes makes no sense.	Abre cualquier modelo de texto que tengas. Si no tienes ninguno, elige el pequeño modelo de demostración en la página Modelos. Viene con la aplicación. Es un juguete: todas las partes funcionan, pero lo que escribe no tiene sentido.
+Or the page was found, but the answer says something else. Then the answer is not faithful to the page.	O se encontró la página, pero la respuesta dice otra cosa. Entonces la respuesta no es fiel a la página.
+Our ears hear small steps between low tones, but not between high ones. So there are many narrow bands below and few wide ones above.	Nuestros oídos distinguen pasos pequeños entre tonos graves, pero no entre agudos. Por eso hay muchas bandas estrechas abajo y pocas anchas arriba.
+Output = input + what the layer adds.	Salida = entrada + lo que añade la capa.
+Overlap ÷ the area both cover together.	Solape ÷ el área que cubren entre los dos.
+Pages brought	Páginas traídas
+Pages kept	Páginas conservadas
+Pages read	Páginas leídas
+Pages × thousandths of a second for each, divided by 1,000.	Páginas × milésimas de segundo por página, dividido entre 1000.
+Paint small, then enlarge	Pintar en pequeño y luego ampliar
+Pay the bill	Pagar la factura
+People whose film was in the first five ÷ all people.	Personas cuya película estaba entre las cinco primeras ÷ todas las personas.
+People × the share that gets the new version.	Personas × la parte que recibe la versión nueva.
+People × tokens ÷ one million × price.	Personas × tokens ÷ un millón × precio.
+Perhaps, but a wanted change does the same.	Quizá, pero un cambio intencionado hace lo mismo.
+Pick on the map first, then look	Elegir primero en el mapa, luego mirar
+Pick the test days at random, and the model has already seen the days after them. In real life nobody has.	Si eliges los días de prueba al azar, el modelo ya ha visto los días que vienen después. En la vida real nadie los ha visto.
+Picked for a closer look	Elegidas para mirar de cerca
+Pictures that move	Imágenes que se mueven
+Piece {} holds the whole answer	El trozo {} contiene la respuesta entera
+Pieces of any size can overlap.	Pueden solaparse trozos de cualquier tamaño.
+Places in the two lists: page A {} and {}, page B {} and {}, page C {} and {}. Which page wins after joining?	Puestos en las dos listas: página A {} y {}, página B {} y {}, página C {} y {}. ¿Qué página gana al juntarlas?
+Position	Posición
+Position {} holds {}	La posición {} contiene {}
+Positions start at 0, and [-1] is the last value.	Las posiciones empiezan en 0, y [-1] es el último valor.
+Precision and recall	Precisión y exhaustividad
+Predict a number instead of a name, and be better than the simplest rule.	Predice un número en lugar de un nombre, y hazlo mejor que la regla más simple.
+Predict the next word	Predice la siguiente palabra
+Predict tomorrow's sales	Predice las ventas de mañana
+Press Run. What the program prints comes here.	Pulsa Ejecutar. Aquí aparece lo que imprime el programa.
+Price	Precio
+Prices	Precios
+Print five lines. The first has one #, the second two, and so on.	Imprime cinco líneas. La primera tiene un #, la segunda dos, y así sucesivamente.
+Print the numbers from 1 to 15. For multiples of 3 print fizz instead, for multiples of 5 buzz, and for both fizzbuzz.	Imprime los números del 1 al 15. En lugar de los múltiplos de 3 imprime fizz, en lugar de los de 5 buzz, y para los de ambos fizzbuzz.
+Print the word Hello, and on the next line the number 42.	Imprime la palabra Hello y, en la línea siguiente, el número 42.
+Printed so far	Impreso hasta ahora
+Programs from the lessons	Programas de las lecciones
+Put both together: one score for every page, and the best one wins.	Junta las dos cosas: una puntuación para cada página, y gana la mejor.
+Put in a warm Saturday with an offer, then a cold Tuesday without one. Does the answer change the way you expect?	Pon un sábado cálido con oferta y luego un martes frío sin ella. ¿Cambia la respuesta como esperas?
+Put the known numbers in order and take the middle one.	Ordena los números conocidos y toma el del medio.
+Put what was said above what was written. A word can be swapped, missing, or added.	Pon lo que se dijo encima de lo que se escribió. Una palabra puede estar cambiada, faltar o sobrar.
+Python cannot read this line. Look for a missing bracket, quote or colon here or in the line above.	Python no puede leer esta línea. Busca un paréntesis, una comilla o dos puntos que falten aquí o en la línea de arriba.
+Python does not know this name. Check the spelling, or give it a value before this line. A text needs quotes.	Python no conoce este nombre. Revisa cómo está escrito o dale un valor antes de esta línea. Un texto necesita comillas.
+Python from zero	Python desde cero
+Python has this, but the Code lab does not. Everything in the lessons works without it.	Python tiene esto, pero el Laboratorio de código no. Todo lo de las lecciones funciona sin ello.
+Python is a language for telling a computer what to do. The word print means: show this on the screen.	Python es un lenguaje para decirle a un ordenador lo que debe hacer. La palabra print significa: muestra esto en la pantalla.
+Python keeps numbers and texts apart. Between two numbers, + adds.	Python distingue los números de los textos. Entre dos números, + suma.
+Python loop	Bucle de Python
+Python reports an error	Python avisa de un error
+Raise the limit a little	Subir un poco el límite
+Rank × (inputs + outputs).	Rango × (entradas + salidas).
+Rare words count more	Las palabras raras cuentan más
+ReLU: below zero becomes zero, above zero stays.	ReLU: lo que está por debajo de cero pasa a cero, lo de encima se queda.
+Read mails	Leer correos
+Read the Code lab	Leer el Laboratorio de código
+Read the last line first: it says what is wrong. Then look for the line number: it says where.	Lee primero la última línea: dice qué está mal. Luego busca el número de línea: dice dónde.
+Read the last line of the error and the line number. Each run shows the next mistake.	Lee la última línea del error y el número de línea. Cada ejecución muestra el siguiente error.
+Read the red text	Lee el texto rojo
+Read the summary again	Leer otra vez el resumen
+Remember it with more thinking	Recordarlo pensando más
+Repair a broken program	Arregla un programa roto
+Repair a program	Arregla un programa
+Repair the display	Reparar el monitor
+Reset the password	Restablecer la contraseña
+Reward now + how much the future counts × the best value from there.	Recompensa ahora + cuánto cuenta el futuro × el mejor valor desde ahí.
+Reward − what was expected. Below zero means: do it less.	Recompensa − lo que se esperaba. Por debajo de cero significa: hazlo menos.
+Rewards for thinking	Recompensas por pensar
+Rhythm in days	Ritmo en días
+Rhythm of {} days: the rest is {} cups a day	Ritmo de {} días: el resto es de {} tarrinas al día
+Right answers ÷ all answers × 100.	Respuestas correctas ÷ todas las respuestas × 100.
+Right. 25 is equal to 25, not bigger.	Exacto. 25 es igual a 25, no mayor.
+Right. Nobody knows it today.	Exacto. Hoy nadie lo sabe.
+Right. The job does not need it, and it cannot be undone.	Exacto. El trabajo no lo necesita y no se puede deshacer.
+Right. The two words are used in the same way.	Exacto. Las dos palabras se usan de la misma manera.
+Right. Then the first search must bring more, or search better.	Exacto. Entonces la primera búsqueda debe traer más o buscar mejor.
+Right. x only grows, so it always stays above 0.	Exacto. x solo crece, así que siempre queda por encima de 0.
+Room − everything already in it.	Espacio − todo lo que ya hay dentro.
+Round brackets call a function, and this is not one. For a place in a list use square brackets. Perhaps you used the name of a function for a value.	Los paréntesis llaman a una función, y esto no lo es. Para un lugar de una lista usa corchetes. Quizá usaste el nombre de una función para un valor.
+Rounds done	Vueltas hechas
+Rounds: {}. This atom knows of {} of the {} atoms	Rondas: {}. Este átomo sabe de {} de los {} átomos
+Row of the first times column of the second.	Fila de la primera por columna de la segunda.
+Rows of records	Filas de registros
+Rows × the share. 20% is 0.2.	Filas × la parte. 20% es 0,2.
+Rows ÷ batch size gives the steps of one round. Then × rounds.	Filas ÷ tamaño del lote da los pasos de una ronda. Luego × rondas.
+Run both with several seeds	Ejecutar las dos con varias semillas
+Run the program	Ejecutar el programa
+Running…	Ejecutando…
+Same group: {} apart. Different groups: {}	Mismo grupo: a {} de distancia. Grupos distintos: {}
+Saturday	sábado
+Say hello	Saluda
+Score a page	Puntúa una página
+Search by meaning is weak with names and numbers. Part X-204 and part X-205 lie almost on the same place.	La búsqueda por significado es floja con nombres y números. La pieza X-204 y la pieza X-205 están casi en el mismo lugar.
+Second hit on place	Segundo acierto en el puesto
+Second look back	Segunda mirada atrás
+Second look: {} pages × {} seconds = {} seconds	Segunda mirada: {} páginas × {} segundos = {} segundos
+Second number	Segundo número
+Seconds × frames in each second.	Segundos × fotogramas por segundo.
+Seconds × measurements in each second.	Segundos × mediciones por segundo.
+Seeds	Semillas
+Send a parcel back	Devolver un paquete
+Send mails	Enviar correos
+Set a limit	Pon un límite
+Set a limit on its steps. And let it ask a person before anything that cannot be undone.	Pon un límite a sus pasos. Y haz que pregunte a una persona antes de cualquier cosa que no se pueda deshacer.
+Set both values. Click a card to switch between number and text.	Ajusta los dos valores. Haz clic en una tarjeta para cambiar entre número y texto.
+Set the limit, then push the new chance up.	Fija el límite y luego empuja hacia arriba la probabilidad nueva.
+Set the two numbers. The whole array follows.	Ajusta los dos números. El array entero los sigue.
+Seven days hold each weekday once	Siete días contienen cada día de la semana una vez
+Seven is enough to be sure	Siete bastan para estar seguro
+Share right	Parte correcta
+Shots	Tiros
+Side ÷ patch, times itself.	Lado ÷ parche, multiplicado por sí mismo.
+Side − filter + 1: the filter must fit inside.	Lado − filtro + 1: el filtro tiene que caber dentro.
+Size does not bring it back.	El tamaño no la trae de vuelta.
+Sketch	Boceto
+Slices read	Rodajas leídas
+Slips found	Fallos encontrados
+Slope × size, then add the start.	Pendiente × tamaño, luego suma el inicio.
+Small models from nothing	Modelos pequeños desde cero
+Small slips add up. If each step is right 95 times in 100, twenty steps all go right only 36 times in 100.	Los pequeños fallos se acumulan. Si cada paso sale bien 95 veces de 100, veinte pasos salen todos bien solo 36 veces de 100.
+So a second network guesses how many points will come. It is called the critic. What counts is points minus guess.	Por eso una segunda red adivina cuántos puntos vendrán. Se llama crítico. Lo que cuenta es puntos menos predicción.
+So all frames are painted together. Each spot also looks at the same spot in the frames before and after.	Por eso todos los fotogramas se pintan juntos. Cada punto mira también el mismo punto en los fotogramas de antes y de después.
+So change one thing, measure, and put it back. Now each idea has its own number. One of them even did harm.	Así que cambia una cosa, mide y vuelve a dejarla como estaba. Ahora cada idea tiene su propio número. Una de ellas incluso perjudicó.
+So check after each step. A slip found at once costs one step. A slip found at the end can cost the whole job.	Así que comprueba después de cada paso. Un fallo hallado enseguida cuesta un paso. Uno hallado al final puede costar todo el trabajo.
+So compare the new chance with the old one. Once it has grown by a fifth, pushing further brings nothing more.	Así que compara la probabilidad nueva con la antigua. Cuando ha crecido una quinta parte, seguir empujando ya no aporta nada.
+So give a sketch too, or a map of near and far. A helper network reads it and guides every step.	Así que da también un boceto, o un mapa de lo cercano y lo lejano. Una red auxiliar lo lee y guía cada paso.
+So it reads only the pages that were brought, and puts the best on top. Only those few go to the language model.	Por eso solo lee las páginas que se trajeron y pone las mejores arriba. Solo esas pocas pasan al modelo de lenguaje.
+So learn what is normal. Then measure how far each new value is from what was expected.	Así que aprende lo que es normal. Luego mide lo lejos que está cada valor nuevo de lo que se esperaba.
+So make a cut in time. Learn from all days before it, test on the days after it. Then move the cut and do it again.	Así que haz un corte en el tiempo. Aprende de todos los días anteriores y prueba con los posteriores. Luego mueve el corte y hazlo otra vez.
+So measure both by themselves. A bad search and a careless answer need different cures.	Así que mide las dos cosas por separado. Una mala búsqueda y una respuesta descuidada necesitan remedios distintos.
+So reward what you really want: a clean floor at the end. And always watch what the model does for its points.	Así que recompensa lo que quieres de verdad: un suelo limpio al final. Y vigila siempre qué hace el modelo para conseguir sus puntos.
+So run both and join the two lists. A page that stands high in both comes out on top.	Así que haz las dos y junta las dos listas. Una página que está arriba en ambas queda la primera.
+So take walks. From each dot, follow the lines by chance and note which dots you meet.	Así que da paseos. Desde cada punto, sigue las líneas al azar y apunta qué puntos encuentras.
+So that a thing stays the same thing	Para que una cosa siga siendo la misma
+So the noise is taken away somewhere smaller: in the short code of an autoencoder.	Por eso el ruido se quita en un lugar más pequeño: en el código corto de un autoencoder.
+So the pieces overlap a little. What is cut in one piece is whole in the next one.	Por eso los trozos se solapan un poco. Lo que está cortado en un trozo está entero en el siguiente.
+So use two small networks: one for people, one for things. Both give a place on the same map. The places of the things are stored.	Así que usa dos redes pequeñas: una para personas y otra para cosas. Las dos dan un lugar en el mismo mapa. Los lugares de las cosas se guardan.
+So write yesterday and last week next to today. Each day becomes one row: the past is the question, today is the answer.	Así que escribe ayer y la semana pasada junto a hoy. Cada día se convierte en una fila: el pasado es la pregunta y hoy es la respuesta.
+So x = x + 1 makes x one bigger. The new value takes the place of the old one.	Así, x = x + 1 hace que x crezca en uno. El valor nuevo ocupa el lugar del antiguo.
+Solution	Solución
+Something in them is different	Algo en ellos es distinto
+Something inside the loop must change. Here x doubles in every round, until it is no longer below 20.	Algo dentro del bucle debe cambiar. Aquí x se duplica en cada vuelta, hasta que ya no está por debajo de 20.
+Something is not right	Algo no va bien
+Sound in slices	El sonido en rodajas
+Speech and sound	Voz y sonido
+Speech changes all the time. So the sound is cut into short slices, often 25 thousandths of a second long, that overlap.	El habla cambia todo el tiempo. Por eso el sonido se corta en rodajas cortas, a menudo de 25 milésimas de segundo, que se solapan.
+Speed is the number of frames in a second.	La velocidad es el número de fotogramas por segundo.
+Spell the name as it was given	Escribe el nombre tal como se definió
+Split into training and test	Separa entrenamiento y prueba
+Square both, add, take the root.	Eleva los dos al cuadrado, suma y saca la raíz.
+Square brackets need a list, a text or a dict in front of them.	Los corchetes necesitan delante una lista, un texto o un dict.
+Square each miss, then take the mean.	Eleva cada fallo al cuadrado y luego haz la media.
+Start again	Empezar de nuevo
+Start with 0. zip(a, b) gives the pairs.	Empieza con 0. zip(a, b) da las parejas.
+Start with an empty list. len(w) counts the letters, append adds a word.	Empieza con una lista vacía. len(w) cuenta las letras, append añade una palabra.
+Start with the first value. Whenever a value is bigger, store it and its position.	Empieza con el primer valor. Cada vez que un valor sea mayor, guárdalo junto con su posición.
+Start with what you do have: what most people like, what the person tells you, and what each film is about.	Empieza con lo que sí tienes: lo que gusta a la mayoría, lo que te cuenta la persona y de qué trata cada película.
+Step by step	Paso a paso
+Step to the next	Distancia a la siguiente
+Steps in a walk	Pasos de un paseo
+Steps × looks for each step × time for one look.	Pasos × miradas por paso × tiempo de una mirada.
+Stop in time	Parar a tiempo
+Stop when x reaches	Parar cuando x llegue a
+Store in mean a dict with the average temperature of every city.	Guarda en mean un dict con la temperatura media de cada ciudad.
+Store it under the name	Guárdalo con el nombre
+Store the sum 1 + 2 + 3 and so on up to 100 in total. Let a loop do it.	Guarda en total la suma 1 + 2 + 3 y así hasta 100. Deja que lo haga un bucle.
+Storing them is easy. Finding the right words in them is not.	Guardarlos es fácil. Encontrar en ellos las palabras correctas, no.
+Strange sounds	Ruidos extraños
+Strangers are taken for the owner	Se toma a extraños por el dueño
+Sunday	domingo
+Swap two values	Intercambia dos valores
+Switch number and text	Cambiar entre número y texto
+Switch on one idea at a time. Then find the best mix.	Activa una idea cada vez. Luego encuentra la mejor mezcla.
+Switch the notes on and off. How much is left to guess?	Activa y desactiva las notas. ¿Cuánto queda por adivinar?
+Take a text apart	Desmonta un texto
+Take the mean of seven days, and move on day by day. The rhythm of the week disappears. What stays is the trend.	Toma la media de siete días y avanza día a día. El ritmo de la semana desaparece. Lo que queda es la tendencia.
+Take the trend away and average all Mondays, all Tuesdays and so on. That is the season. What is left over is the rest.	Quita la tendencia y haz la media de todos los lunes, de todos los martes, etc. Eso es la temporada. Lo que sobra es el resto.
+Take tokens from the likeliest down until their chances reach the limit.	Toma tokens desde el más probable hacia abajo hasta que sus probabilidades lleguen al límite.
+Talking	Hablar
+Talking takes time. With twice as many machines the work halves, but the talking does not. So the gain gets smaller and smaller.	Hablar lleva tiempo. Con el doble de máquinas el trabajo se reduce a la mitad, pero lo que tardan en hablar no. Así que la ganancia es cada vez menor.
+Taste as two short lists	El gusto en dos listas cortas
+Teach a line by itself	Haz que una recta aprenda sola
+Test each change on its own	Probar cada cambio por separado
+Test it as time runs	Pruébalo tal como pasa el tiempo
+Text stands in quotes and is shown as it is. Numbers stand without quotes, and the computer can calculate with them.	El texto va entre comillas y se muestra tal cual. Los números van sin comillas, y el ordenador puede calcular con ellos.
+That follows the words harder, and words are vague about places.	Eso sigue las palabras con más fuerza, y las palabras son vagas con los lugares.
+That happens when the limit is too tight.	Eso pasa cuando el límite es demasiado estrecho.
+That is a lot of work. Five seconds with 24 frames each are 120 pictures.	Eso es mucho trabajo. Cinco segundos con 24 fotogramas cada uno son 120 imágenes.
+That is a position. A list is made for it.	Eso es una posición. Para eso está la lista.
+That is a problem for a search by exact words.	Ese es un problema de la búsqueda por palabras exactas.
+That is part of its job, and easy to undo.	Es parte de su trabajo y se deshace fácilmente.
+That is picking luck, not a better model.	Eso es elegir la suerte, no un modelo mejor.
+That is the share of words that were right.	Esa es la parte de palabras correctas.
+That is what append does with a list.	Eso es lo que hace append con una lista.
+That it should think longer	Que debe pensar más tiempo
+That needs numbers: 5 + 5, without quotes.	Para eso hacen falta números: 5 + 5, sin comillas.
+That only makes the score look good.	Eso solo hace que la puntuación parezca buena.
+That was the last one. Every exercise is solved.	Ese era el último. Todos los ejercicios están resueltos.
+That would be a batch of 64.	Eso sería un lote de 64.
+That would be replace(" ", "").	Eso sería replace(" ", "").
+That would be the slow way.	Ese sería el camino lento.
+The Code lab has the modules math, random and statistics. For numpy and others, take your program to a Python on your computer.	El Laboratorio de código tiene los módulos math, random y statistics. Para numpy y otros, lleva tu programa a un Python en tu ordenador.
+The alarm rings all day, and mostly for nothing. What do you do?	La alarma suena todo el día, y casi siempre por nada. ¿Qué haces?
+The answer drowns in other text	La respuesta se ahoga entre otro texto
+The answer is {}.	La respuesta es {}.
+The batch has become too easy	El lote se ha vuelto demasiado fácil
+The batch you want ÷ the examples that fit.	El lote que quieres ÷ los ejemplos que caben.
+The big network looks at everything	La red grande lo mira todo
+The blank keeps the two groups of o apart.	El blanco mantiene separados los dos grupos de o.
+The calendar is known in advance.	El calendario se conoce de antemano.
+The careful model needs {} thousandths of a second for a page. How many seconds does it need for {} pages?	El modelo cuidadoso necesita {} milésimas de segundo por página. ¿Cuántos segundos necesita para {} páginas?
+The centre is the middle: add the numbers and divide by how many there are.	El centro es el medio: suma los números y divide entre cuántos hay.
+The colon after the question was missing	Faltaban los dos puntos después de la pregunta
+The computer reads the lines from top to bottom, one at a time. Each print starts a new line on the screen.	El ordenador lee las líneas de arriba abajo, una a una. Cada print empieza una línea nueva en la pantalla.
+The critic expected 8 and the move brought 5. What happens?	El crítico esperaba 8 y la jugada trajo 5. ¿Qué pasa?
+The data is the same	Los datos son los mismos
+The days after the ones it learned from	Los días posteriores a aquellos de los que aprendió
+The days that are easiest to guess	Los días más fáciles de adivinar
+The detail is not in there.	El detalle no está ahí.
+The dict has no such key. Ask with "in" first, or use get().	El dict no tiene esa clave. Pregunta antes con «in» o usa get().
+The difference is what counts.	Lo que cuenta es la diferencia.
+The direction hardly changes on the way	La dirección apenas cambia por el camino
+The drawing does not matter.	El dibujo no importa.
+The error is about a name, not about a number.	El error habla de un nombre, no de un número.
+The examples are the same.	Los ejemplos son los mismos.
+The file is still called data.csv, but someone has corrected a price. Same name, other data.	El archivo se sigue llamando data.csv, pero alguien ha corregido un precio. El mismo nombre, otros datos.
+The file must be large	El archivo tiene que ser grande
+The film has as many frames as before.	La película tiene tantos fotogramas como antes.
+The first search is fast but rough. It compares places on the map and brings back many pages at once.	La primera búsqueda es rápida pero tosca. Compara lugares en el mapa y trae muchas páginas de una vez.
+The function calls itself without an end. It needs a case where it simply returns.	La función se llama a sí misma sin fin. Necesita un caso en el que simplemente devuelva algo.
+The function needs more values than it was given in the brackets.	La función necesita más valores de los que recibió entre los paréntesis.
+The function was given more values than it takes.	La función recibió más valores de los que admite.
+The guesses are sales without the last day, the truth is sales without the first day.	Las predicciones son sales sin el último día, la verdad es sales sin el primer día.
+The guesses are: b, o, o, blank, o, k. Which word is it?	Las letras adivinadas son: b, o, o, blanco, o, k. ¿Qué palabra es?
+The hidden film was in the first five for {} of {} people. Which share is that, from 0 to 1?	La película escondida estaba entre las cinco primeras para {} de {} personas. ¿Qué parte es, de 0 a 1?
+The inner brackets first. What comes back goes into the function again.	Primero los paréntesis de dentro. Lo que vuelve entra otra vez en la función.
+The inner sizes must be equal; the outer ones remain.	Los tamaños de dentro deben ser iguales; quedan los de fuera.
+The inputs are no longer like the ones it learned from: that is drift.	Las entradas ya no se parecen a aquellas de las que aprendió: eso es la deriva.
+The job can be done, and a trick opens no door	El trabajo se puede hacer, y un truco no abre ninguna puerta
+The job can be done, but {} of 3 doors are open to a trick	El trabajo se puede hacer, pero {} de 3 puertas están abiertas a un truco
+The job is to sum up your mails. Which keys does the agent really need?	El trabajo es resumir tus correos. ¿Qué llaves necesita de verdad el agente?
+The key {} is not there. Python stops.	La clave {} no está. Python se detiene.
+The kind of value does not matter. It was never handed back.	El tipo de valor no importa. Nunca se devolvió.
+The largest value	El valor más grande
+The last line says: NameError: name 'prise' is not defined. What do you check first?	La última línea dice: NameError: name 'prise' is not defined. ¿Qué compruebas primero?
+The learned roads are not perfectly straight, but nearly. So a few steps can be enough.	Los caminos aprendidos no son del todo rectos, pero casi. Por eso pueden bastar unos pocos pasos.
+The line above ends with a colon, so the next line must begin four spaces further in.	La línea de arriba termina en dos puntos, así que la siguiente debe empezar cuatro espacios más adentro.
+The list has no such place. The first is 0 and the last is its length minus 1.	La lista no tiene ese lugar. El primero es 0 y el último es su longitud menos 1.
+The list is [5, 8, 2]. Which value is at position 1?	La lista es [5, 8, 2]. ¿Qué valor está en la posición 1?
+The loop adds each number to the total, one after the other.	El bucle suma cada número al total, uno tras otro.
+The loop ends after {} rounds. x is {}	El bucle termina tras {} vueltas. x es {}
+The machine hums at night	La máquina zumba por la noche
+The map already knows both words.	El mapa ya conoce las dos palabras.
+The mean adds everything up, so one wild number pulls it. Add and divide.	La media lo suma todo, así que un número disparatado tira de ella. Suma y divide.
+The melody and the timing	La melodía y el ritmo
+The missing word counts too.	La palabra que falta también cuenta.
+The model does not even know the length.	El modelo ni siquiera conoce la duración.
+The model guessed {}, where - is the blank. Which word is it?	El modelo adivinó {}, donde - es el blanco. ¿Qué palabra es?
+The model has forgotten something	El modelo ha olvidado algo
+The model is finished then	El modelo ya está terminado entonces
+The model writes a name and some values. Your program finds the function and runs it.	El modelo escribe un nombre y algunos valores. Tu programa busca la función y la ejecuta.
+The molecule stays as it is.	La molécula se queda como está.
+The move becomes less likely	La jugada se vuelve menos probable
+The name after for is a variable. In every round it holds the next value of the list.	El nombre después de for es una variable. En cada vuelta guarda el siguiente valor de la lista.
+The name of the weekday	El nombre del día de la semana
+The names are never read.	Los nombres nunca se leen.
+The network is not needed any more	La red ya no hace falta
+The new picture has nothing left of yours. What do you change?	En la imagen nueva no queda nada de la tuya. ¿Qué cambias?
+The number 3	El número 3
+The number is written on the page, so it can be found.	El número está escrito en la página, así que se puede encontrar.
+The number of colours in it	El número de colores que tiene
+The number of documents	En el número de documentos
+The number of looks the network takes	El número de veces que mira la red
+The number of names on the left does not fit the number of values on the right.	La cantidad de nombres a la izquierda no coincide con la cantidad de valores a la derecha.
+The number of texts does not push kappa to 0.	El número de textos no lleva kappa a 0.
+The number of words you write	El número de palabras que escribes
+The numbers or lists grew too large for the Code lab. Most often a loop runs too long.	Los números o las listas crecieron demasiado para el Laboratorio de código. Casi siempre es un bucle que dura demasiado.
+The one with the hit on place 1	La que tiene el acierto en el puesto 1
+The one with the hit on place 5	La que tiene el acierto en el puesto 5
+The operation is for the whole array, not for one place.	La operación vale para todo el array, no para un solo lugar.
+The opposite: a long slice tells tones apart better.	Al contrario: una rodaja larga distingue mejor los tonos.
+The other 6 rows are not in the sum, so they do not count.	Las otras 6 filas no están en la suma, así que no cuentan.
+The other way cuts every table into strips. All cards work on each layer together. They wait less, but need very fast cables.	La otra manera corta cada tabla en tiras. Todas las tarjetas trabajan juntas en cada capa. Esperan menos, pero necesitan cables muy rápidos.
+The page with the answer ({}) is in place {}	La página con la respuesta ({}) está en el puesto {}
+The page with the highest score is read first.	La página con la puntuación más alta se lee primero.
+The person who asks	La persona que pregunta
+The places stay. Only the limit moves.	Los lugares no cambian. Solo se mueve el límite.
+The program around the model	El programa que rodea al modelo
+The program did not run anything. The error goes back to the model	El programa no ejecutó nada. El error vuelve al modelo
+The program ran on, but only its first steps are shown here.	El programa siguió, pero aquí solo se muestran sus primeros pasos.
+The program stops with an error. Repair that first.	El programa se detiene con un error. Arregla eso primero.
+The question is fine. Its answer is simply False.	La pregunta está bien. Su respuesta es simplemente False.
+The question of the loop has two parts: x < goal and steps < 10.	La pregunta del bucle tiene dos partes: x < goal y steps < 10.
+The quotes make it text. Python does not calculate inside a text.	Las comillas lo convierten en texto. Python no calcula dentro de un texto.
+The recipe is filled in, with sales as the column to predict. Press Start Training. A loss of 1 is no better than always saying the average, 0 is perfect.	La receta ya está rellena, con las ventas como columna que predecir. Pulsa Iniciar el entrenamiento. Una pérdida de 1 no es mejor que decir siempre la media, 0 es perfecto.
+The result is what comes out. The seed goes in.	El resultado es lo que sale. La semilla es lo que entra.
+The result is written into the text. The model reads it and answers in a sentence.	El resultado se escribe en el texto. El modelo lo lee y responde con una frase.
+The right page is found for 95 of 100 questions, but only 60 answers are right. What do you work on?	La página correcta se encuentra en 95 de 100 preguntas, pero solo 60 respuestas son correctas. ¿En qué trabajas?
+The right page is found for {}% of the questions. {}% of those answers follow the page. How many % are right in the end?	La página correcta se encuentra en el {}% de las preguntas. El {}% de esas respuestas sigue la página. ¿Qué % es correcto al final?
+The right page was not among the fifty that were brought. Can the second look save it?	La página correcta no estaba entre las cincuenta que se trajeron. ¿Puede salvarla la segunda mirada?
+The rule behind the data is y = 2x + 1, but the program does not know it. Finish the loop: move w and b a small step against their slopes. After 500 rounds w must be close to 2 and b close to 1.	La regla detrás de los datos es y = 2x + 1, pero el programa no la conoce. Termina el bucle: mueve w y b un paso pequeño en contra de sus pendientes. Tras 500 vueltas, w debe estar cerca de 2 y b cerca de 1.
+The rule same as a week ago reaches about 0.45 here. If you are not below 0.2, change one thing and train again: more epochs, or another learning rate.	La regla «igual que hace una semana» llega aquí a cerca de 0,45. Si no estás por debajo de 0,2, cambia una cosa y entrena otra vez: más épocas u otra tasa de aprendizaje.
+The rules of football	Las reglas del fútbol
+The sales of last week	Las ventas de la semana pasada
+The same answers as before	Las mismas respuestas que antes
+The same code: it is the same data	El mismo código: son los mismos datos
+The screen is for people. The program itself got nothing back.	La pantalla es para las personas. El programa mismo no recibió nada.
+The search	En la búsqueda
+The search by meaning	La búsqueda por significado
+The search for exact words	La búsqueda por palabras exactas
+The second line stored a new value in x.	La segunda línea guardó un valor nuevo en x.
+The sketch holds the places, the words fill them in. The same lines become a summer day or a winter night.	El boceto fija los lugares y las palabras los rellenan. Las mismas líneas se convierten en un día de verano o en una noche de invierno.
+The slices are made much longer. What gets worse?	Las rodajas se hacen mucho más largas. ¿Qué empeora?
+The slope of x² is 2 × x.	La pendiente de x² es 2 × x.
+The smaller error wins. A model must beat the simple guess.	Gana el error más pequeño. Un modelo debe superar la predicción simple.
+The sound gets louder	El sonido se oye más fuerte
+The spaces at the start of the lines do not fit together. Lines of one block begin at the same place.	Los espacios al principio de las líneas no encajan entre sí. Las líneas de un mismo bloque empiezan a la misma altura.
+The spelling of the name	Cómo está escrito el nombre
+The start would still be almost pure noise.	El comienzo seguiría siendo casi puro ruido.
+The straight road	El camino recto
+The test was useless	La prueba no sirvió de nada
+The text without spaces	El texto sin espacios
+The tones can no longer be told apart	Ya no se pueden distinguir los tonos
+The tool ran and gave back: {}	La herramienta se ejecutó y devolvió: {}
+The top counts most, because people look there first. So a hit on place 1 is worth 1, and on place 3 only half.	Lo de arriba cuenta más, porque la gente mira ahí primero. Así, un acierto en el puesto 1 vale 1, y en el puesto 3 solo la mitad.
+The tries that were right are made more likely, the wrong ones less. After many rounds more tries come out right.	Los intentos correctos se hacen más probables y los incorrectos menos. Tras muchas rondas, más intentos salen bien.
+The true mean is about {}, give or take {}	La media real es de unos {}, con un margen de {}
+The two kinds of value do not fit together here. type(x) shows which kind a value is.	Los dos tipos de valor no encajan aquí. type(x) muestra de qué tipo es un valor.
+The two o side by side are joined into one.	Las dos o que están juntas se unen en una.
+The voices move closer together	Las voces se acercan entre sí
+The width is shared equally between the heads.	El ancho se reparte por igual entre las cabezas.
+The word "left" written three times	La palabra «izquierda» escrita tres veces
+The word the is on every page and says nothing. A word that stands on one page only says a lot.	La palabra «el» está en todas las páginas y no dice nada. Una palabra que está en una sola página dice mucho.
+Then every real fault is missed.	Entonces se escapan todas las averías reales.
+Then it decides how long each sound lasts and how high the voice goes. This is the melody of speech.	Luego decide cuánto dura cada sonido y lo alta que sube la voz. Esta es la melodía del habla.
+Then it finds a trick. It tips out its bin and picks up the same dirt again. Many points, but the room never stays clean.	Entonces descubre un truco. Vacía su depósito en el suelo y recoge otra vez la misma suciedad. Muchos puntos, pero la habitación nunca queda limpia.
+Then it would ring even more.	Entonces sonaría todavía más.
+Then kappa would be high.	Entonces kappa sería alto.
+Then nobody would ever find it.	Entonces nadie la encontraría nunca.
+Then play again and take the next small step. This method is called PPO, and it has trained many chat models.	Luego juega otra vez y da el siguiente paso pequeño. Este método se llama PPO y ha entrenado muchos modelos de chat.
+Then storing them would be useless.	Entonces no serviría de nada guardarlos.
+Then take 16 four times, one after the other. Keep adding up the gradients, and do not move the weights yet.	Entonces toma 16 cuatro veces, una tras otra. Ve sumando los gradientes y no muevas todavía los pesos.
+Then test it. A loop goes through animals whose answer you know, and counts the right guesses.	Luego pruébala. Un bucle recorre animales cuya respuesta conoces y cuenta los aciertos.
+Then the cable is needed in every layer.	Entonces el cable hace falta en todas las capas.
+Then the checksums would be equal.	Entonces las sumas de verificación serían iguales.
+Then the model knows days that come later.	Entonces el modelo conoce días que vienen después.
+Then the pieces cannot overlap	Entonces los trozos no pueden solaparse
+Then they talk. They take the mean of their gradients, and all make the same step. So the four copies stay equal.	Luego hablan. Hacen la media de sus gradientes y todas dan el mismo paso. Así las cuatro copias siguen iguales.
+Then you know even less.	Entonces sabes todavía menos.
+There are two ways to spend 16 bits. One keeps more digits. The other, called bf16, keeps the range, so huge and tiny numbers still fit.	Hay dos maneras de gastar 16 bits. Una conserva más cifras. La otra, llamada bf16, conserva el alcance, así que siguen cabiendo números enormes y diminutos.
+There is a closing bracket without its opening one, or of another kind.	Hay un paréntesis de cierre sin el de apertura, o de otro tipo.
+There is no position {}. Python stops.	No existe la posición {}. Python se detiene.
+There is no worse try to compare with.	No hay un intento peor con el que comparar.
+There were too few texts	Había muy pocos textos
+These are the rows that were thrown away.	Esas son las filas que se descartaron.
+These two know each other already	Estas dos ya se conocen
+They agree	Coinciden
+They agree on 16 of 20. That sounds good. But both say yes most of the time, so they would often agree by pure chance.	Coinciden en 16 de 20. Suena bien. Pero las dos dicen sí casi siempre, así que a menudo coincidirían por puro azar.
+They are equally good	Son igual de buenas
+They are known, so they are fine.	Se conocen, así que sirven.
+They are small, but that is not the reason.	Son pequeños, pero esa no es la razón.
+They are smaller than a picture	Ocupan menos que una imagen
+They can, and very fast.	Sí saben, y muy rápido.
+They change with every visitor	Cambian con cada visitante
+They copied from each other	Se copiaron la una a la otra
+They cost the same.	Cuestan lo mismo.
+They do not depend on who is asking	No dependen de quién pregunta
+They have similar names	Tienen nombres parecidos
+They often meet on the same walks	Coinciden a menudo en los mismos paseos
+They were drawn side by side	Se dibujaron uno al lado del otro
+Things	Cosas
+This idea alone: {}	Esta idea sola: {}
+This is a recorded run of a coding agent. Press Replay. Find the loop you wrote: the model asks, a tool answers, the model goes on.	Esta es la grabación de un agente de programación. Pulsa Repetir. Encuentra el bucle que escribiste: el modelo pide, una herramienta responde, el modelo sigue.
+This is how a program counts words. A word it has seen goes up by one. A new word starts at 1.	Así cuenta palabras un programa. Una palabra ya vista sube en uno. Una palabra nueva empieza en 1.
+This is how every language model begins: which words are there, and how often?	Así empieza todo modelo de lenguaje: ¿qué palabras hay y con qué frecuencia?
+This kind of value cannot be changed. Build a new one instead.	Este tipo de valor no se puede cambiar. Construye uno nuevo.
+This kind of value has no such command. Check the spelling, and which kind of value it is.	Este tipo de valor no tiene esa orden. Revisa cómo está escrita y de qué tipo es el valor.
+This line begins further in than the one above, for no reason. Take the spaces at its start away.	Esta línea empieza más adentro que la de arriba sin motivo. Quita los espacios del principio.
+This model needs 140 GB, and one card has 24 GB. No single card can hold it, so it must be cut.	Este modelo necesita 140 GB y una tarjeta tiene 24 GB. Ninguna tarjeta puede con él sola, así que hay que cortarlo.
+This program has three mistakes. Run it, read the error, repair one, and run it again.	Este programa tiene tres errores. Ejecútalo, lee el error, arregla uno y ejecútalo otra vez.
+This text is not a number, so it cannot become one.	Este texto no es un número, así que no puede convertirse en uno.
+Three loops: over the rows of a, the columns of b, and the numbers in between.	Tres bucles: por las filas de a, por las columnas de b y por los números de en medio.
+Thursday	jueves
+Tiny steps would be rounded away	Los pasos diminutos se perderían al redondear
+To delete photos for good	Borrar fotos para siempre
+To filter, go through the rows with for, and keep those where the answer to if is yes.	Para filtrar, recorre las filas con for y quédate con aquellas en las que la respuesta a if es sí.
+To get one list, for any size and any order	Para tener una sola lista, con cualquier tamaño y en cualquier orden
+To hide which atoms are in it	Para ocultar qué átomos contiene
+To it, all long numbers look much the same.	Para ella, todos los números largos se parecen mucho.
+To make a new album	Crear un álbum nuevo
+To make the molecule heavier	Para que la molécula pese más
+To play faster	Para ir más rápido
+To search a long document, you first cut it into pieces. Then each piece can be found by itself.	Para buscar en un documento largo, primero lo cortas en trozos. Así cada trozo se puede encontrar por separado.
+To see the photos	Ver las fotos
+Together: {}. Which idea was it?	Juntas: {}. ¿Qué idea fue?
+Tomorrow is like today: that costs nothing. A model is worth its work only if it misses by less. Write the program that measures it.	Mañana es como hoy: eso no cuesta nada. Un modelo solo merece su trabajo si falla por menos. Escribe el programa que lo mide.
+Tomorrow's number of guests	El número de clientes de mañana
+Too big for one	Demasiado grande para una
+Train on the table	Entrena con la tabla
+Train the same model twice on the same data, and the scores differ. Chance picks the first weights and the order of the examples.	Entrena el mismo modelo dos veces con los mismos datos y las puntuaciones serán distintas. El azar elige los primeros pesos y el orden de los ejemplos.
+Training loss falls, validation loss rises: stop earlier, add data or keep it simpler.	La pérdida de entrenamiento baja y la de validación sube: para antes, añade datos o hazlo más simple.
+Trend, season, rest	Tendencia, temporada, resto
+Tries	Intentos
+Tries × the share for exploring.	Intentos × la parte para explorar.
+Truth − guess so far. The next tree learns this.	Verdad − predicción hasta ahora. El siguiente árbol aprende esto.
+Try every number from 2 to n − 1. As soon as one goes in, return False.	Prueba todos los números de 2 a n − 1. En cuanto uno lo divida, devuelve False.
+Try other limits and count again. When the computer looks for the best limit itself, that is machine learning.	Prueba otros límites y cuenta de nuevo. Cuando el ordenador busca por sí mismo el mejor límite, eso es aprendizaje automático.
+Tuesday	martes
+Two atoms are {} bonds apart. After how many rounds has one heard of the other?	Dos átomos están a {} enlaces de distancia. ¿Tras cuántas rondas ha oído uno del otro?
+Two empty lists. abs(p − a) <= abs(p − b) decides. Then sum ÷ len for each.	Dos listas vacías. abs(p − a) <= abs(p − b) decide. Luego suma ÷ len para cada una.
+Two equal choices are 1 bit, four are 2, eight are 3.	Dos opciones iguales son 1 bit, cuatro son 2, ocho son 3.
+Two files have the same name, but different checksums. What do you know?	Dos archivos tienen el mismo nombre, pero sumas de verificación distintas. ¿Qué sabes?
+Two numbers: they are added. {}	Dos números: se suman. {}
+Two people agree on 90 of 100 texts, but kappa is close to 0. How can that be?	Dos personas coinciden en 90 de 100 textos, pero kappa está cerca de 0. ¿Cómo puede ser?
+Two people each say yes to {}% of the texts, without reading them. How often do they agree, from 0 to 1?	Dos personas dicen sí cada una al {}% de los textos, sin leerlos. ¿Con qué frecuencia coinciden, de 0 a 1?
+Two people have {} friends in common. The first has {} more, the second {} more. How well do they fit, from 0 to 1?	Dos personas tienen {} amigos en común. La primera tiene {} más y la segunda {} más. ¿Cuánto encajan, de 0 a 1?
+Two people, one answer	Dos personas, una respuesta
+Two print lines. The word needs quotes, the number does not.	Dos líneas con print. La palabra necesita comillas, el número no.
+Two texts fit together. Only a text and a number do not.	Dos textos encajan. Lo que no encaja es un texto con un número.
+Two texts: they are joined. {}	Dos textos: se unen. {}
+Two values have the positions 0 and 1	Dos valores tienen las posiciones 0 y 1
+Two values stand side by side with nothing between them. Often a comma or a plus is missing.	Hay dos valores seguidos sin nada entre ellos. A menudo falta una coma o un más.
+Two ways of searching	Dos maneras de buscar
+Type a sentence and press Go. You see every layer work until the next word is chosen.	Escribe una frase y pulsa Iniciar. Ves trabajar a cada capa hasta que se elige la siguiente palabra.
+Under Logical layers you see the parts in their order: first words become numbers, then layer after layer passes its result on, and at the end the next word is chosen. Click a layer to see where it lies in the file.	En Capas lógicas ves las partes en su orden: primero las palabras se convierten en números, luego capa tras capa pasa su resultado, y al final se elige la siguiente palabra. Haz clic en una capa para ver dónde está en el archivo.
+Until it is enough	Hasta que sea suficiente
+Use more seeds, and change how much the runs differ.	Usa más semillas y cambia cuánto difieren las ejecuciones.
+Use more steps	Usar más pasos
+Value {}	Valor {}
+Value − expected, then divide by the usual spread.	Valor − esperado, y luego divide entre la dispersión habitual.
+Votes for yes ÷ all votes.	Votos por el sí ÷ todos los votos.
+Wait for the first token + tokens ÷ speed.	Espera del primer token + tokens ÷ velocidad.
+Walks from each dot	Paseos desde cada punto
+Watch a real one	Observa uno de verdad
+Waves in a second × seconds.	Ondas por segundo × segundos.
+Wednesday	miércoles
+Weight of the crowd	Peso de la mayoría
+What brings two dots close together on the map?	¿Qué acerca dos puntos en el mapa?
+What does "red green blue".split() give?	¿Qué da "red green blue".split()?
+What does print("2 + 3") show?	¿Qué muestra print("2 + 3")?
+What does print("5" + "5") show?	¿Qué muestra print("5" + "5")?
+What does the cake cost?	¿Cuánto cuesta la tarta?
+What does this player learn?	¿Qué aprende esta jugadora?
+What does this show: {}	¿Qué muestra esto?: {}
+What input() reads: one answer per line	Lo que lee input(): una respuesta por línea
+What is not in its text, it cannot see.	Lo que no está en su texto no lo puede ver.
+What is the last number that range(10) gives?	¿Cuál es el último número que da range(10)?
+What is the third value?	¿Cuál es el tercer valor?
+What is wrong?	¿Qué está mal?
+What makes a picture slow to paint?	¿Qué hace que una imagen tarde en pintarse?
+What the agent remembers	Lo que recuerda el agente
+What the model wrote	Lo que escribió el modelo
+What the names hold at the end	Lo que guardan los nombres al final
+When Python cannot go on, it stops and shows an error. This happens to everyone, every day, and nothing is broken.	Cuando Python no puede seguir, se detiene y muestra un error. Le pasa a todo el mundo, todos los días, y no se ha roto nada.
+When an answer from your documents is wrong, there are two possible faults. Perhaps the right page was never found.	Cuando una respuesta sacada de tus documentos está mal, hay dos fallos posibles. Quizá nunca se encontró la página correcta.
+When does the full-size picture appear?	¿Cuándo aparece la imagen a tamaño completo?
+When it hears no new letter, it writes a blank. Two equal letters need a blank between them, or they become one.	Cuando no oye una letra nueva, escribe un blanco. Dos letras iguales necesitan un blanco entre ellas, o se convierten en una.
+When x is 10	Cuando x es 10
+When you come in, only your own place is new. The nearest things are picked, and the big network sorts just those few.	Cuando entras, solo tu propio lugar es nuevo. Se eligen las cosas más cercanas, y la red grande ordena solo esas pocas.
+Where do a film's two numbers come from?	¿De dónde salen los dos números de una película?
+Where does the seed belong?	¿Dónde va la semilla?
+Whether Python is installed	Si Python está instalado
+Which data was it?	¿Qué datos eran?
+Which day is it {} days after Monday?	¿Qué día es {} días después del lunes?
+Which error does this give: {}	¿Qué error da esto?: {}
+Which number is the biggest?	¿Qué número es el mayor?
+Which page answers?	¿Qué página responde?
+Which question is a dictionary made for?	¿Para qué pregunta está hecho un diccionario?
+Which screws does X-204 need?	¿Qué tornillos necesita la X-204?
+Which two people will meet next? To test a method, hide some lines that you know. A good method finds them again.	¿Qué dos personas serán las próximas en conocerse? Para probar un método, esconde algunas líneas que conoces. Un buen método las vuelve a encontrar.
+Who runs the tool?	¿Quién ejecuta la herramienta?
+Who will meet next?	¿Quiénes se conocerán ahora?
+Whose voice?	¿De quién es la voz?
+Why add up the atoms at the end?	¿Por qué sumar los átomos al final?
+Why are the weights also kept in 32 bits?	¿Por qué se guardan los pesos también en 32 bits?
+Why can the places of the things be stored?	¿Por qué se pueden guardar los lugares de las cosas?
+Why do the frames look at each other?	¿Por qué se miran los fotogramas unos a otros?
+Why does a straight road need few steps?	¿Por qué un camino recto necesita pocos pasos?
+Why not simply make every piece very big?	¿Por qué no hacer simplemente muy grandes todos los trozos?
+Why stop at a small change?	¿Por qué parar en un cambio pequeño?
+Why take the mean of exactly seven days?	¿Por qué tomar la media de exactamente siete días?
+Width × height × 3, because each colour pixel holds red, green and blue.	Ancho × alto × 3, porque cada píxel de color contiene rojo, verde y azul.
+With a few big steps you leave the bend and miss the goal. Many small steps stay close, but every look takes time.	Con pocos pasos grandes te sales de la curva y no llegas a la meta. Con muchos pasos pequeños te mantienes cerca, pero cada mirada lleva tiempo.
+With a finished model, go the other way: take one part out and measure again. If the score does not fall, you do not need that part.	Con un modelo terminado, hazlo al revés: quita una parte y mide otra vez. Si la puntuación no baja, no necesitas esa parte.
+With a list you write a loop. With an array you write a * 3 once, and every number is multiplied.	Con una lista escribes un bucle. Con un array escribes una sola vez a * 3, y todos los números se multiplican.
+With all four, anybody can repeat it. If one is missing, you have to guess again.	Con las cuatro, cualquiera puede repetirla. Si falta una, hay que volver a adivinar.
+With such a place, a machine can also speak in that voice. So never copy a voice without asking its owner.	Con ese lugar, una máquina también puede hablar con esa voz. Así que nunca copies una voz sin preguntar a su dueño.
+Without a critic it would.	Sin crítico sería así.
+Without it, it cannot sort them.	Sin él no puede ordenarlas.
+Without quotes: {}. With quotes: {}	Sin comillas: {}. Con comillas: {}
+Without reading the mails it cannot do its job	Sin leer los correos no puede hacer su trabajo
+Words in a piece	Palabras por trozo
+Words say well what is in a picture. They say badly where. The same words give a new layout each time.	Las palabras dicen bien qué hay en una imagen, pero dicen mal dónde. Las mismas palabras dan cada vez una composición distinta.
+Work like a professional	Trabajar como un profesional
+Work out how many rows stay for training with int(). Then cut with rows[:k] and rows[k:].	Calcula con int() cuántas filas quedan para el entrenamiento. Luego corta con rows[:k] y rows[k:].
+Work out the right side	Calcula el lado derecho
+Work out the right side, then store it in x. Go line by line.	Calcula el lado derecho y luego guárdalo en x. Ve línea por línea.
+Work shared by many	Trabajo repartido entre muchas
+Work ÷ machines, plus the time for talking.	Trabajo ÷ máquinas, más el tiempo de hablar.
+Write Python and run it here, with nothing to install	Escribe Python y ejecútalo aquí, sin instalar nada
+Write Python and run it here, with nothing to install.	Escribe Python y ejecútalo aquí, sin instalar nada.
+Write a function	Escribe una función
+Write a function that judges a model	Escribe una función que juzgue un modelo
+Write a program	Escribir un programa
+Write accuracy(said, truth). It gives back the share of places where the two lists say the same.	Escribe accuracy(said, truth). Devuelve la parte de lugares en los que las dos listas dicen lo mismo.
+Write attend(q, keys, values). Score every key with the dot product with q, turn the scores into shares with softmax, and give back the sum of values times shares.	Escribe attend(q, keys, values). Puntúa cada clave con el producto escalar con q, convierte las puntuaciones en partes con softmax y devuelve la suma de los valores por las partes.
+Write celsius(f). It gives back (f − 32) × 5 ÷ 9.	Escribe celsius(f). Devuelve (f − 32) × 5 ÷ 9.
+Write cosine(a, b): the dot product of the two lists, divided by the length of a times the length of b. The length is the root of the sum of the squares.	Escribe cosine(a, b): el producto escalar de las dos listas, dividido entre la longitud de a por la longitud de b. La longitud es la raíz de la suma de los cuadrados.
+Write dot(a, b). It multiplies the numbers at the same place and adds everything up. Every layer of a network does this.	Escribe dot(a, b). Multiplica los números que están en el mismo lugar y lo suma todo. Todas las capas de una red hacen esto.
+Write down every run	Anota cada ejecución
+Write guess(x, rows). Each row is a pair of a number and a name. Give back the name whose number is closest to x.	Escribe guess(x, rows). Cada fila es una pareja de un número y un nombre. Devuelve el nombre cuyo número está más cerca de x.
+Write in word: "above" when x is bigger than 0, "below" when it is smaller, and "zero" otherwise.	Escribe en word: "above" si x es mayor que 0, "below" si es menor y "zero" en otro caso.
+Write is_prime(n). It gives back True when only 1 and n itself go into n. 1 is not a prime number.	Escribe is_prime(n). Devuelve True cuando a n solo lo dividen 1 y el propio n. El 1 no es un número primo.
+Write learn(text). It gives back a dict: for every word, the word that follows it most often. If two follow equally often, take the one that came first.	Escribe learn(text). Devuelve un dict: para cada palabra, la que la sigue más a menudo. Si dos la siguen con la misma frecuencia, toma la que apareció primero.
+Write matmul(a, b). The number in row i and column j is row i of a times column j of b, added up.	Escribe matmul(a, b). El número de la fila i y la columna j es la fila i de a por la columna j de b, todo sumado.
+Write median(v). It puts the numbers in order and gives back the middle one. With an even count it gives the average of the two in the middle.	Escribe median(v). Ordena los números y devuelve el del medio. Si la cantidad es par, da la media de los dos del medio.
+Write merge(pieces). Find the two neighbours that stand side by side most often, and join them everywhere. Give back the new list. If two pairs are equally frequent, take the one that came first.	Escribe merge(pieces). Busca los dos vecinos que más a menudo están juntos y únelos en todas partes. Devuelve la lista nueva. Si dos parejas son igual de frecuentes, toma la que apareció primero.
+Write miss(guesses, truth): the average distance between the two lists. Then store in simple the miss of the rule tomorrow is like today, for the list sales.	Escribe miss(guesses, truth): la distancia media entre las dos listas. Luego guarda en simple el fallo de la regla «mañana es como hoy» para la lista sales.
+Write neuron(x, w, b): multiply the inputs by the weights, add everything up, add b, and give back 0 if the result is below 0.	Escribe neuron(x, w, b): multiplica las entradas por los pesos, súmalo todo, suma b y devuelve 0 si el resultado está por debajo de 0.
+Write run(plan). Each step of the plan is a pair: the name of a tool and its list of inputs. Where an input is the text last, put in the result of the step before. Give back the final result.	Escribe run(plan). Cada paso del plan es una pareja: el nombre de una herramienta y su lista de entradas. Donde una entrada sea el texto last, pon el resultado del paso anterior. Devuelve el resultado final.
+Write scale(v). It gives back a new list where the smallest value has become 0, the largest 1, and the rest lies in between.	Escribe scale(v). Devuelve una lista nueva en la que el valor más pequeño se ha convertido en 0, el más grande en 1 y el resto queda en medio.
+Write score(question, page). It gives back how many different words of the question are also in the page. Capital letters do not count.	Escribe score(question, page). Devuelve cuántas palabras distintas de la pregunta están también en la página. Las mayúsculas no cuentan.
+Write scores(said, truth) for lists of 0 and 1. It gives back two numbers: of all the ones it said, how many were right, and of all the true ones, how many it found.	Escribe scores(said, truth) para listas de 0 y 1. Devuelve dos números: de todos los 1 que dijo, cuántos eran correctos, y de todos los 1 verdaderos, cuántos encontró.
+Write search(question, pages). It gives back the position of the page that fits best: add up the weights of the question's words that are on the page. If two are equal, take the first.	Escribe search(question, pages). Devuelve la posición de la página que mejor encaja: suma los pesos de las palabras de la pregunta que están en la página. Si dos empatan, toma la primera.
+Write softmax(v). Take math.exp of every score and divide each by their sum. The results add up to 1.	Escribe softmax(v). Toma math.exp de cada puntuación y divide cada una entre la suma de todas. Los resultados suman 1.
+Write split(rows, share). It gives back two lists: the first rows for training, and the last ones for the test. share is the part for the test, for example 0.25.	Escribe split(rows, share). Devuelve dos listas: las primeras filas para el entrenamiento y las últimas para la prueba. share es la parte para la prueba, por ejemplo 0.25.
+Write step(points, a, b). Every point joins the closer one of the two centres a and b. Give back the two new centres: the average of each group. A tie goes to a.	Escribe step(points, a, b). Cada punto se une al más cercano de los dos centros a y b. Devuelve los dos centros nuevos: la media de cada grupo. Un empate va para a.
+Write the import line at the top of the program.	Escribe la línea import al principio del programa.
+Write the key in square brackets and you get its value. The word in asks whether a key is there.	Escribe la clave entre corchetes y obtienes su valor. La palabra in pregunta si una clave está ahí.
+Write the loop behind every AI agent yourself, then watch a real one at work.	Escribe tú mismo el bucle que hay detrás de todo agente de IA y luego mira trabajar a uno de verdad.
+Write the name with a value in brackets, and the work is done with this value. return gives the result back.	Escribe el nombre con un valor entre paréntesis y el trabajo se hace con ese valor. return devuelve el resultado.
+Write two lines, press Run to see what they print, then press Check.	Escribe dos líneas, pulsa Ejecutar para ver qué imprimen y luego pulsa Comprobar.
+Write weight(word, pages). It gives back math.log(number of pages ÷ number of pages with the word). A word that is on every page gets 0. A word on no page gets 0 too.	Escribe weight(word, pages). Devuelve math.log(número de páginas ÷ número de páginas con la palabra). Una palabra que está en todas las páginas recibe 0. Una que no está en ninguna también recibe 0.
+Write your first programs	Escribe tus primeros programas
+Write your program here	Escribe aquí tu programa
+Write: Answer only from this text. Paste the page you found, then ask. Ask also something that is not on the page: does it admit that?	Escribe: Responde solo con este texto. Pega la página que encontraste y luego pregunta. Pregunta también algo que no esté en la página: ¿lo reconoce?
+X-204 makes a noise	La X-204 hace ruido
+X-204: the parts	X-204: las piezas
+X-205: the parts	X-205: las piezas
+Yes, 25 is enough	Sí, 25 basta
+Yes, if it gets more time	Sí, si se le da más tiempo
+Yes, it beats the simple guess	Sí, supera la predicción simple
+Yes, it is on the screen	Sí, está en la pantalla
+Yes, it judges better	Sí, juzga mejor
+Yes, their places are close	Sí, sus lugares están cerca
+Yes. 3 of 4 is much more than 3 of 30.	Sí. 3 de 4 es mucho más que 3 de 30.
+Yes. 4 × 8 is 32.	Sí. 4 × 8 son 32.
+Yes. 5 + 2 is worked out first, then stored in x.	Sí. Primero se calcula 5 + 2 y luego se guarda en x.
+Yes. A big piece is about many things, so it fits no question well.	Sí. Un trozo grande trata de muchas cosas, así que no encaja bien con ninguna pregunta.
+Yes. A faster cable helps more than another machine.	Sí. Un cable más rápido ayuda más que otra máquina.
+Yes. A sum does not care who comes first.	Sí. A una suma no le importa quién va primero.
+Yes. A thousand tiny steps could add up to nothing.	Sí. Mil pasos diminutos podrían sumar nada.
+Yes. All that happens in one slice melts into one column.	Sí. Todo lo que ocurre en una rodaja se funde en una sola columna.
+Yes. All the steps before happen in the small code.	Sí. Todos los pasos anteriores ocurren en el código pequeño.
+Yes. Both are texts, so they are joined.	Sí. Los dos son textos, así que se unen.
+Yes. Compute them once, use them for everybody.	Sí. Se calculan una vez y sirven para todos.
+Yes. Equal length and equal height sound lifeless.	Sí. Con la misma duración y la misma altura suena sin vida.
+Yes. Even one letter is enough.	Sí. Basta con una sola letra.
+Yes. Far away now counts as the same person.	Sí. Ahora también lo lejano cuenta como la misma persona.
+Yes. Good samplers need fewer of them.	Sí. Los buenos muestreadores necesitan menos.
+Yes. High and low days cancel out.	Sí. Los días altos y los bajos se compensan.
+Yes. It cuts at the spaces.	Sí. Corta en los espacios.
+Yes. It is seen at once.	Sí. Se ve enseguida.
+Yes. It is shown to people who like similar films.	Sí. Se muestra a personas a las que les gustan películas parecidas.
+Yes. It starts at 0 and stops before 10. That makes ten numbers.	Sí. Empieza en 0 y se detiene antes de 10. Eso hace diez números.
+Yes. Less noise leaves more of your picture.	Sí. Con menos ruido queda más de tu imagen.
+Yes. Lines say where, much better than words.	Sí. Las líneas dicen dónde mucho mejor que las palabras.
+Yes. Meeting often means belonging together.	Sí. Coincidir a menudo suele significar que van juntos.
+Yes. More and different cases tell you more.	Sí. Más casos y más variados te dicen más.
+Yes. New tries will show if it was right.	Sí. Nuevos intentos mostrarán si era correcto.
+Yes. No try was better than the others.	Sí. Ningún intento fue mejor que los demás.
+Yes. One short line, 1,000 additions.	Sí. Una línea corta, 1000 sumas.
+Yes. Only return hands a value back to the program.	Sí. Solo return le devuelve un valor al programa.
+Yes. Only the kept rows are in the sum.	Sí. En la suma solo están las filas conservadas.
+Yes. Only the numbers between two floors must travel.	Sí. Solo tienen que viajar los números entre dos pisos.
+Yes. Position 0 is 5, position 1 is 8.	Sí. La posición 0 es 5, la posición 1 es 8.
+Yes. Slips are put right before they are carried along.	Sí. Los fallos se corrigen antes de arrastrarlos.
+Yes. So one look is good for a long step.	Sí. Por eso una mirada sirve para un paso largo.
+Yes. That is how it will be used.	Sí. Así es como se usará.
+Yes. That is what the notes are for.	Sí. Para eso están las notas.
+Yes. That is why it can check the form first.	Sí. Por eso puede comprobar antes el formulario.
+Yes. The first two o join, the o after the blank is a new one.	Sí. Las dos primeras o se juntan, la o de después del blanco es nueva.
+Yes. The name is the key, the price is its value.	Sí. El nombre es la clave y el precio es su valor.
+Yes. The number must match sign by sign.	Sí. El número debe coincidir signo por signo.
+Yes. The page is there, the answer does not follow it.	Sí. La página está ahí, pero la respuesta no la sigue.
+Yes. The red car stays red, and moves smoothly.	Sí. El coche rojo sigue siendo rojo y se mueve con suavidad.
+Yes. The variable is probably called price.	Sí. Seguramente la variable se llama price.
+Yes. Then agreeing is easy, even without reading.	Sí. Entonces es fácil coincidir, incluso sin leer.
+Yes. Then check that real faults are still found.	Sí. Después comprueba que se siguen encontrando las averías reales.
+Yes. Then you see if the lead is bigger than the spread.	Sí. Entonces ves si la ventaja es mayor que la dispersión.
+Yes. Then you see which one did it.	Sí. Entonces ves cuál fue.
+Yes. These chances are called the policy.	Sí. Estas probabilidades se llaman política.
+Yes. They are moved until the known stars fit.	Sí. Se mueven hasta que encajan las estrellas conocidas.
+Yes. What stands in quotes is shown as it is.	Sí. Lo que está entre comillas se muestra tal cual.
+Yes. Without it the run cannot be repeated exactly.	Sí. Sin ella la ejecución no se puede repetir con exactitud.
+Yes. You get exactly what you pay for.	Sí. Recibes exactamente lo que pagas.
+Yes: 2 mistakes for 10 words.	Sí: 2 errores en 10 palabras.
+Yes: 5 − 8 = −3.	Sí: 5 − 8 = −3.
+Yesterday as a column	Ayer como columna
+You ask about a "car". The page only says "vehicle". Will search by meaning find it?	Preguntas por un «coche». La página solo dice «vehículo». ¿Lo encontrará la búsqueda por significado?
+You can repeat it, and check the result	Puedes repetirla y comprobar el resultado
+You can repeat it, but not check if it is the same	Puedes repetirla, pero no comprobar si es igual
+You cannot compare the two	No se pueden comparar
+You changed the data and the model size. The score fell. What do you do?	Cambiaste los datos y el tamaño del modelo. La puntuación bajó. ¿Qué haces?
+You double the machines, but training is hardly faster. Why?	Duplicas las máquinas, pero el entrenamiento apenas va más rápido. ¿Por qué?
+You get 6 points. Is that good? If you expected 3, it is great. If you expected 9, it is not.	Consigues 6 puntos. ¿Está bien? Si esperabas 3, es estupendo. Si esperabas 9, no.
+You get what you pay for	Recibes lo que pagas
+You have {} days and make two columns: {} days back and {} days back. How many full rows are there?	Tienes {} días y haces dos columnas: {} días atrás y {} días atrás. ¿Cuántas filas completas hay?
+You like your picture, but want an evening sky. So do not start from pure noise. Start from your picture with some noise on it.	Te gusta tu imagen, pero quieres un cielo de atardecer. Entonces no empieces con puro ruido. Empieza con tu imagen y algo de ruido encima.
+You look for the invoice with the number 88-1207. Which search helps most?	Buscas la factura con el número 88-1207. ¿Qué búsqueda ayuda más?
+You may be asked for a yes, but you do not run it yourself.	Puede que te pidan un sí, pero no la ejecutas tú.
+You reward a chat model for long answers. What will you get?	Recompensas a un modelo de chat por las respuestas largas. ¿Qué obtendrás?
+You see less well when something happens	Se ve peor cuándo ocurre algo
+You set the limit very wide. What happens?	Pones el límite muy amplio. ¿Qué pasa?
+You stopped it.	Lo has detenido.
+You try three ideas at once, and the score goes up by 5. Which idea was it? You cannot know.	Pruebas tres ideas a la vez y la puntuación sube 5. ¿Qué idea fue? No puedes saberlo.
+You want batches of 64 examples, because they give calm steps. But only 16 fit into the memory.	Quieres lotes de 64 ejemplos, porque dan pasos tranquilos. Pero en la memoria solo caben 16.
+You want batches of {}. Only {} examples fit in the memory. How many passes are added up before one step?	Quieres lotes de {}. En la memoria solo caben {} ejemplos. ¿Cuántas pasadas se suman antes de un paso?
+You want the house exactly on the left. What helps most?	Quieres la casa exactamente a la izquierda. ¿Qué ayuda más?
+You want to guess tomorrow. Which column is not allowed?	Quieres adivinar el día de mañana. ¿Qué columna no está permitida?
+You wrote dot and softmax before. values are plain numbers here.	Ya escribiste antes dot y softmax. Aquí values son simples números.
+Your first line	Tu primera línea
+Your machines are joined by a slow cable. How do you cut the model?	Tus máquinas están unidas por un cable lento. ¿Cómo cortas el modelo?
+Your new idea scores 1 point more, with one seed each. What now?	Tu nueva idea consigue 1 punto más, con una semilla en cada caso. ¿Y ahora?
+Your own functions	Tus propias funciones
+Your program is right for all 8 animals of your test. What does that tell you?	Tu programa acierta con los 8 animales de tu prueba. ¿Qué te dice eso?
+Your program reads the form, checks it and runs the tool. The model itself runs nothing.	Tu programa lee el formulario, lo comprueba y ejecuta la herramienta. El modelo mismo no ejecuta nada.
+Your question gets a place on the same map. The pieces that lie nearest are found.	Tu pregunta recibe un lugar en el mismo mapa. Se encuentran los trozos que están más cerca.
+a and b are texts. Store their average as a number in mean.	a y b son textos. Guarda su media como número en mean.
+a and b hold two numbers. Make them trade places. It must work for any numbers.	a y b guardan dos números. Haz que cambien de sitio. Debe funcionar con cualquier número.
+a form, nothing more	un formulario, nada más
+a goal	un gol
+a house, a tree and the sun	una casa, un árbol y el sol
+a is a NumPy array with 1,000 numbers. What does a + 1 do?	a es un array de NumPy con 1000 números. ¿Qué hace a + 1?
+a line it cannot read	una línea que no puede leer
+a little room is left to work in	se deja un poco de sitio para trabajar
+a look after each step	una mirada después de cada paso
+a miss	un fallo
+a name it does not know	un nombre que no conoce
+a position that is not there	una posición que no existe
+a summer day	un día de verano
+a winter night	una noche de invierno
+abs(x − number) is the distance. Remember the smallest one so far and its name.	abs(x − número) es la distancia. Recuerda la más pequeña hasta ahora y su nombre.
+adding up	sumando
+after one lucky try	tras un intento con suerte
+after place 5: nothing	después del puesto 5: nada
+after the second look	tras la segunda mirada
+all 64 at once	los 64 a la vez
+all fields are filled in	todos los campos están rellenos
+all talk in every layer	todas hablan en cada capa
+almost the same place	casi el mismo lugar
+an autumn evening	una tarde de otoño
+and so on, for ever	y así, para siempre
+append() puts one more value at the end. len() tells how many values there are.	append() añade un valor más al final. len() dice cuántos valores hay.
+best order	mejor orden
+beyond chance	más allá del azar
+bigger model	modelo más grande
+bok	bok
+book	book
+boook	boook
+both yes	ambas sí
+bread	pan
+brought	traída
+by chance: {}	por azar: {}
+cake	tarta
+cards of {} GB: {}	tarjetas de {} GB: {}
+chance of right and wrong tries together	probabilidad de los intentos correctos e incorrectos juntos
+chance of the best move, seven runs each	probabilidad de la mejor jugada, siete ejecuciones de cada
+checked first, then run	primero se comprueba, luego se ejecuta
+clean floor	suelo limpio
+cleans, then rests	limpia y luego descansa
+cold	fría
+critic	crítico
+cups sold, day by day	tarrinas vendidas, día a día
+data	datos
+def gives a name to a piece of work. The lines below it say what to do. Nothing runs yet.	def le da un nombre a un trabajo. Las líneas de debajo dicen qué hay que hacer. Todavía no se ejecuta nada.
+def, the name, the brackets, a colon. return gives the answer back.	def, el nombre, los paréntesis, dos puntos. return devuelve la respuesta.
+delete your files	borrar tus archivos
+digits	cifras
+dirt	suciedad
+distance from what was expected	distancia a lo esperado
+dropout	dropout
+each mark: ten times longer	cada marca: diez veces más tiempo
+each slice becomes one column	cada rodaja se convierte en una columna
+elif asks the next question when the first answer was no. else takes everything that is left. Only one way runs.	elif hace la siguiente pregunta cuando la primera respuesta fue no. else se queda con todo lo demás. Solo se ejecuta un camino.
+error: a field is empty	error: un campo está vacío
+error: no such tool	error: no existe esa herramienta
+even steps for the ear	pasos iguales para el oído
+every hour, for three days	cada hora, durante tres días
+everything	todo
+exact words	palabras exactas
+exactly one run fits	encaja exactamente una ejecución
+expected {}	se esperaba {}
+fallen off	se cayeron
+field missing	falta un campo
+file of notes	archivo de notas
+first look	primera mirada
+first search alone	solo la primera búsqueda
+fit: {}	afinidad: {}
+float() turns a text into a number. Add first, then divide.	float() convierte un texto en un número. Primero suma, luego divide.
+for people	para personas
+for takes the values of a list one after another. The lines moved to the right run once for each value.	for toma los valores de una lista uno tras otro. Las líneas desplazadas a la derecha se ejecutan una vez por cada valor.
+for things	para cosas
+four passes, then ÷ 4	cuatro pasadas, luego ÷ 4
+friends in common	amigos en común
+fruit	fruta
+gold: the pages that really help	dorado: las páginas que ayudan de verdad
+good	bien
+hardly better than chance	apenas mejor que el azar
+helper network	red auxiliar
+how far off	cuánto se desvía
+i % 3 == 0 means: 3 goes into i with nothing left. Ask about both first.	i % 3 == 0 significa: i se divide entre 3 y no sobra nada. Pregunta primero por ambos.
+if asks a question. The lines moved to the right below it belong to it. They run only when the answer is yes.	if hace una pregunta. Las líneas de debajo desplazadas a la derecha le pertenecen. Solo se ejecutan si la respuesta es sí.
+if, elif and else. Every question ends with a colon.	if, elif y else. Cada pregunta termina en dos puntos.
+in the code	en el código
+in the file of notes	en el archivo de notas
+in the log	en el registro
+in the picture	en la imagen
+input() waited for an answer and there was none. Write the answers in the box under the program, one per line.	input() esperaba una respuesta y no había ninguna. Escribe las respuestas en el cuadro de debajo del programa, una por línea.
+int() makes a whole number from a text, and float() a number with a decimal point. str() makes a text from a number.	int() hace de un texto un número entero, y float() un número con decimales. str() hace de un número un texto.
+it could be any of {} runs	podría ser cualquiera de {} ejecuciones
+it dissolves	se disuelve
+keep it	conservarla
+kinds that do not fit	tipos que no encajan
+known stars	estrellas conocidas
+last week	semana pasada
+learn	aprender
+leave it out	quitarla
+left behind	se queda atrás
+len() would count them. split() gives the words themselves.	len() las contaría. split() da las palabras mismas.
+letters	letras
+limit: {} steps	límite: {} pasos
+long and short, up and down: the melody	largo y corto, arriba y abajo: la melodía
+look	mirar
+looks	miradas
+low tones left, high tones right	tonos graves a la izquierda, agudos a la derecha
+lower(), then replace twice, then split().	lower(), luego replace dos veces, luego split().
+machines	máquinas
+machines: {}	máquinas: {}
+mask	máscara
+math.sqrt takes the root. Use one small function for the dot product three times.	math.sqrt calcula la raíz. Usa tres veces una misma función pequeña para el producto escalar.
+max(0, value) cuts off everything below zero.	max(0, valor) corta todo lo que está por debajo de cero.
+meaning	significado
+memory of one pass	memoria de una pasada
+met on this walk	encontrado en este paseo
+milk	leche
+more data	más datos
+more of this	más de esto
+new chance ÷ old chance	probabilidad nueva ÷ antigua
+new picture	imagen nueva
+no word is the same	no coincide ninguna palabra
+none: it was trained here from random numbers	ninguno: se entrenó aquí desde números al azar
+not friendly	no amable
+nothing changes	no cambia nada
+numbers in every step	números en cada paso
+nuts	nueces
+on the desk	en la mesa
+one batch	un lote
+one close look: {} ms, comparing two places: {} ms	una mirada de cerca: {} ms, comparar dos lugares: {} ms
+one guess for each slice	una letra por cada rodaja
+one look	una mirada
+one look at the end	una mirada al final
+one piece holds it all	un trozo la contiene entera
+only the sky is new	solo el cielo es nuevo
+other friends	otros amigos
+own taste	gusto propio
+page followed	página seguida
+page found	página encontrada
+person {}	persona {}
+print always shows what stands in its brackets.	print siempre muestra lo que hay entre sus paréntesis.
+print needs brackets around what it shows.	print necesita paréntesis alrededor de lo que muestra.
+print only shows a value on the screen. return hands it back, so the program can go on calculating with it.	print solo muestra un valor en la pantalla. return lo devuelve, para que el programa pueda seguir calculando con él.
+range stops just before the number in the brackets.	range se detiene justo antes del número entre paréntesis.
+range(1, 101) gives 1 to 100. Add each one to total.	range(1, 101) da del 1 al 100. Suma cada uno a total.
+range(4) gives 0, 1, 2, 3. Add them one after the other.	range(4) da 0, 1, 2, 3. Súmalos uno tras otro.
+range(5) gives the numbers 0, 1, 2, 3, 4. It stops before 5. Use it when you want to count.	range(5) da los números 0, 1, 2, 3, 4. Se detiene antes del 5. Úsalo cuando quieras contar.
+replace() swaps one piece for another. Step by step, a messy text becomes a clean list of words.	replace() cambia un trozo por otro. Paso a paso, un texto desordenado se convierte en una lista limpia de palabras.
+rest	resto
+right in the end	correctas al final
+room for {}	sitio para {}
+round after round, a fifth more	ronda tras ronda, una quinta parte más
+runs: {}	ejecuciones: {}
+said	dicho
+same as last week	igual que la semana pasada
+same model, same data	mismo modelo, mismos datos
+second look	segunda mirada
+seconds holds a length of time. Store the full minutes in minutes and what is left over in rest.	seconds guarda una duración. Guarda los minutos completos en minutes y lo que sobra en rest.
+send your mails to a stranger	enviar tus correos a un extraño
+set(text.lower().split()) holds every word once. & gives what two sets share.	set(text.lower().split()) contiene cada palabra una vez. & da lo que comparten dos conjuntos.
+share right	parte correcta
+sketch	boceto
+sorted(v) gives a new list in order. len(v) // 2 is the middle position.	sorted(v) da una lista nueva ordenada. len(v) // 2 es la posición del medio.
+sounds	sonidos
+split() cuts a text into a list of words. join() makes one text from a list, with a sign of your choice between.	split() corta un texto en una lista de palabras. join() hace un solo texto de una lista, con el signo que elijas entre medias.
+step {} of {}	paso {} de {}
+steps of the job	pasos del trabajo
+swapped	cambiada
+t = {}. If t > {} it prints hot, elif t > {} it prints mild, else cold. What is printed?	t = {}. Si t > {} imprime hot; si no, si t > {} imprime mild; si no, cold. ¿Qué se imprime?
+t is 25. The code asks: if t > 25. Does the line moved to the right below it run?	t es 25. El código pregunta: if t > 25. ¿Se ejecuta la línea de debajo desplazada a la derecha?
+talking	hablar
+the answer	la respuesta
+the answer is cut	la respuesta está cortada
+the blank keeps them apart	el blanco las mantiene separadas
+the crowd	la mayoría
+the film	la película
+the first five	las cinco primeras
+the hidden film	la película escondida
+the mean	la media
+the meaning is the opposite	el sentido es el contrario
+the meaning is the same	el sentido es el mismo
+the middle way	el camino intermedio
+the model writes	el modelo escribe
+the new person	la persona nueva
+the page that was found	la página encontrada
+the program	el programa
+the same map	el mismo mapa
+the same spot, before and after	el mismo punto, antes y después
+the step	el paso
+the summary	el resumen
+the wave: {} swings in all	la onda: {} oscilaciones en total
+the weight is	el peso es
+the weight should be	el peso debería ser
+the whole text	el texto entero
+they agree: {}	coinciden: {}
+this list	esta lista
+this tool exists	esta herramienta existe
+three moves, equal chances	tres jugadas, la misma probabilidad
+tips out its bin	vacía su depósito en el suelo
+today	hoy
+tones about {} Hz apart can be told apart	se distinguen tonos separados unos {} Hz
+total = {}. What is total after this loop: {}	total = {}. ¿Cuánto vale total después de este bucle?: {}
+two looks	dos miradas
+up to {}	hasta {}
+very good	muy bien
+w = w − rate × slope of w, and the same for b.	w = w − rate × pendiente de w, y lo mismo para b.
+waits	espera
+what a hidden order can do	lo que puede hacer una orden oculta
+what the push is worth	lo que vale el empujón
+while asks its question before every round. As long as the answer is yes, it goes round once more.	while hace su pregunta antes de cada vuelta. Mientras la respuesta sea sí, da otra vuelta.
+while thick < 1000. Double thick and add 1 to folds in every round.	while thick < 1000. En cada vuelta duplica thick y suma 1 a folds.
+with a critic	con crítico
+with checks	con comprobaciones
+with noise	con ruido
+without a critic	sin crítico
+without any	sin
+without checks	sin comprobaciones
+without {}	sin {}
+work	trabajo
+write clearer rules	escribe reglas más claras
+write in your name	escribir en tu nombre
+wrong name	nombre incorrecto
+x = {}. What is x after this loop: {}	x = {}. ¿Cuánto vale x después de este bucle?: {}
+x starts at 1. The loop runs while x > 0 and adds 1 to x each time. When does it end?	x empieza en 1. El bucle sigue mientras x > 0 y suma 1 a x cada vez. ¿Cuándo termina?
+x stays 1. The loop never ends.	x sigue en 1. El bucle no termina nunca.
+yesterday	ayer
+your picture	tu imagen
+zip(said, truth) walks through both lists together. Count the hits and divide.	zip(said, truth) recorre las dos listas a la vez. Cuenta los aciertos y divide.
+{} GB, with room to work {} GB	{} GB, con sitio para trabajar {} GB
+{} What does this show: {}	{} ¿Qué muestra esto?: {}
+{} What is f(f({}))?	{} ¿Cuánto es f(f({}))?
+{} What is in x at the end?	{} ¿Qué hay en x al final?
+{} What is {}?	{} ¿Cuánto es {}?
+{} billion numbers change from 32 bits to 16 bits. How many gigabytes are saved?	{} mil millones de números pasan de 32 bits a 16 bits. ¿Cuántos gigabytes se ahorran?
+{} characters	{} caracteres
+{} columns × 80 bands = {} numbers a second	{} columnas × 80 bandas = {} números por segundo
+{} false alarms	{} falsas alarmas
+{} frames, {} numbers	{} fotogramas, {} números
+{} gives {}, but it should give {}.	{} da {}, pero debería dar {}.
+{} goes in, {} comes out	Entra {}, sale {}
+{} ms each	{} ms cada una
+{} ms long, about {} waves a second	dura {} ms, unas {} ondas por segundo
+{} of 4 moves are raised. Mean size of a push: {}	{} de 4 jugadas suben. Tamaño medio de un empujón: {}
+{} of 4 useful pages kept, {} without the second look	{} de 4 páginas útiles conservadas, {} sin la segunda mirada
+{} of 50 steps, every spot may change	{} de 50 pasos, cualquier punto puede cambiar
+{} of 50 steps, {} of your picture stays	{} de 50 pasos, queda {} de tu imagen
+{} of the picture agrees with the sketch	{} de la imagen coincide con el boceto
+{} of the words found are the answer	{} de las palabras encontradas son la respuesta
+{} of {} details are left	quedan {} de {} detalles
+{} of {} details can still be found	{} de {} detalles todavía se pueden encontrar
+{} of {} faults found	{} de {} averías encontradas
+{} of {} right. No limit does better.	{} de {} correctos. Ningún límite lo hace mejor.
+{} of {} right: +{} for right, −{} for wrong	{} de {} correctos: +{} por acierto, −{} por error
+{} of {} right: nothing to learn	{} de {} correctos: nada que aprender
+{} of {} rows kept, mean {}	{} de {} filas conservadas, media {}
+{} of {} signs are different	{} de {} signos son distintos
+{} own taste, {} the crowd	{} gusto propio, {} la mayoría
+{} pages are found but not followed: work on the answers first	{} páginas se encuentran pero no se siguen: trabaja primero en las respuestas
+{} pages are not found: work on the search first	{} páginas no se encuentran: trabaja primero en la búsqueda
+{} pages brought at once	{} páginas traídas de una vez
+{} pieces, {} words to store	{} trozos, {} palabras que guardar
+{} rounds	{} vueltas
+{} rows left, the guess is off by {} cups	Quedan {} filas, la predicción falla por {} tarrinas
+{} shared	{} en común
+{} shots	{} tiros
+{} spreads	{} dispersiones
+{} stands {} times in a text of {} words	{} aparece {} veces en un texto de {} palabras
+{} steps, {} of the way off at the end	{} pasos, al final se desvía {} del camino
+{} steps: all right in {} of 100 jobs, with checks in {}	{} pasos: todo bien en {} de 100 trabajos, con comprobaciones en {}
+{} swapped, {} missing, {} added: word error rate {}	{} cambiadas, {} que faltan, {} que sobran: tasa de error de palabras {}
+{} times as fast	{} veces más rápido
+{} times as fast. Talking takes {} of each step	{} veces más rápido. Hablar ocupa {} de cada paso
+{} times faster	{} veces más rápido
+{} times the old chance, and it counts in full	{} veces la probabilidad antigua, y cuenta entera
+{} times the old chance, but it counts as {}	{} veces la probabilidad antigua, pero cuenta como {}
+{} words were said. {} were swapped, {} are missing, {} were added. What is the word error rate in %?	Se dijeron {} palabras. Cambiadas: {}, faltan: {}, sobran: {}. ¿Cuál es la tasa de error de palabras en %?
+{} × {} × {} = {} runs to try	{} × {} × {} = {} ejecuciones que probar
+“{}”: with no blank between them, two l became one	«{}»: sin un blanco entre ellas, dos l se convirtieron en una
+do it	hacer

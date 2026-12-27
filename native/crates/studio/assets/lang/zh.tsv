@@ -18497,3 +18497,1475 @@ your machine and its electricity	你的机器和它的电费
 “{}”: {} after its own prompt, {} after the other	“{}”：在自己的提示词之后为 {}，在另一个之后为 {}
 “{}”: {}%, place {}	“{}”：{}%，第 {} 名
 … and {} more	… 以及另外 {} 个
+"#" * 3 gives ###.	"#" * 3 得到 ###。
+(Swapped + missing + added) ÷ words said.	(换掉 + 漏掉 + 多出) ÷ 说出的词数。
+(x − smallest) ÷ (largest − smallest) for every x.	对每个 x 计算 (x − 最小值) ÷ (最大值 − 最小值)。
++ joins a text only with a text. Turn the number into text with str(), or put a comma inside print.	+ 只能把文本和文本连起来。用 str() 把数字变成文本，或者在 print 里用逗号隔开。
+// divides and drops the rest. % gives only the rest.	// 做除法并舍去余数。% 只给出余数。
+1,000 ÷ step gives the columns in a second. Times the bands.	1,000 ÷ 步距得到每秒的列数。再乘以频带数。
+10 words were said. One was swapped and one is missing. What is the word error rate?	说了 10 个词。一个被换掉，一个漏掉了。词错误率是多少？
+2 (keys and values) × layers × width × tokens × bytes.	2（键和值）× 层数 × 宽度 × 词元数 × 字节数。
+2 is at position 2, the last one.	2 在位置 2，是最后一个。
+25 is not bigger than 25. For that you write >=, bigger or equal.	25 并不大于 25。要那样就得写 >=，即大于或等于。
+32 passes	32 遍
+4 passes	4 遍
+5 is at position 0, because counting starts at 0.	5 在位置 0，因为从 0 开始数。
+600 days of a bakery: weekday, warmth, offer, the sales of yesterday and of a week ago, and the kilos sold. Train a network to predict a number	一家面包店的 600 天：星期几、气温、有无优惠、昨天和一周前的销量，以及卖出的公斤数。训练一个网络来预测数字
+7 billion weights	70 亿个权重
+70% yes from each	两人各有 70% 回答“是”
+8 examples fit. You want a batch of 32. How many passes come before one step?	装得下 8 个样本。你想要每批 32 个。走一步之前要跑多少遍？
+8 passes	8 遍
+A big batch on a small machine	小机器上的大批次
+A bracket was opened and never closed. Count the opening and closing brackets.	有一个括号打开了却没有关上。数一数左括号和右括号。
+A check after each step	每一步之后都检查
+A check that the program itself makes was not true.	程序自己做的一项检查没有成立。
+A checksum works like a fingerprint. It reads the whole file and makes one short code out of it.	校验和就像指纹。它读取整个文件，生成一个短短的代码。
+A cleaning robot gets a point for every bit of dirt it picks up. That sounds fair.	清洁机器人每捡起一点垃圾就得一分。听起来很公平。
+A cleverer way looks twice for each step: here, and where the step would end. It goes the middle way.	更聪明的办法是每一步看两眼：一眼看这里，一眼看这一步会走到的地方，然后取中间的方向。
+A column holds {}. You keep the values above {}. What is their mean?	一列里有 {}。你留下大于 {} 的值。它们的平均值是多少？
+A computer's chance is a fixed list of numbers. The seed says where it begins. Same seed, same list.	计算机的随机其实是一串固定的数字。种子决定从哪里开始。种子相同，数字就相同。
+A detail was left out of the summary, and the page is gone. What can the agent do?	有个细节没有写进摘要，那一页也已经不在了。智能体能怎么办？
+A dictionary keeps each value under a name instead of a position. This name is called the key.	字典把每个值存在一个名字下，而不是一个位置上。这个名字叫作键。
+A faster model	更快的模型
+A few tries may have been luck	几次尝试可能只是运气
+A film came out today and nobody has clicked it. How can it still be suggested?	一部影片今天刚上映，还没有人点击过。怎样才能推荐它？
+A film has {} frames in each second and lasts {} seconds. How many pictures must be painted?	一段影片每秒 {} 帧，长 {} 秒。一共要画多少张图片？
+A film is many pictures in a second, called frames. Painted one by one, each would be a little different, and the film would flicker.	影片是一秒钟里的许多张图片，叫作帧。如果一张一张分开画，每张都会有一点不同，影片就会闪烁。
+A filter keeps 4 of 10 rows. You want the mean of the kept rows. What do you divide their sum by?	筛选后，10 行里留下 4 行。你想求留下的行的平均值。总和要除以几？
+A full painting takes {} steps. You start from your own picture with a strength of {}%. How many steps are run?	完整画一张图需要 {} 步。你从自己的图片开始，强度为 {}%。要运行多少步？
+A function shows its result with print, but has no return. Can the next line calculate with the result?	一个函数用 print 显示结果，但没有 return。下一行能用这个结果来计算吗？
+A good agent also writes notes into a file. The desk stays free, and it looks a note up when it needs it.	好的智能体还会把笔记写进文件。书桌保持空闲，需要时再去查笔记。
+A graph only says who is joined to whom. Draw it this way or that way, it is the same graph. But a model wants numbers.	图只说明谁和谁相连。这样画也好，那样画也好，都是同一张图。但模型需要数字。
+A helper that never gives up can cost a lot of money. Yours stops after ten steps.	从不放弃的助手可能会花掉很多钱。你的助手在十步之后停下。
+A helper with tools	会用工具的助手
+A higher guidance	更高的引导强度
+A hundred additions in three lines. Look at Step by step to see the loop turn.	三行代码完成一百次加法。看看“逐步查看”，观察循环怎样一轮轮运行。
+A library is ready code that others wrote. NumPy is the library for arrays: many numbers of the same kind.	库是别人写好的现成代码。NumPy 是处理数组的库：数组就是许多同一种类的数字。
+A limit decides when to call. If it is low, you get many false alarms. If it is high, you miss real faults.	由一个界限决定什么时候报警。界限低，误报就多。界限高，就会漏掉真正的故障。
+A line with if, for, while, def or else ends with a colon.	带有 if、for、while、def 或 else 的行要以冒号结尾。
+A list keeps many values in a row, under one name. It stands in square brackets, with commas between the values.	列表在一个名字下存放一排值。它写在方括号里，值与值之间用逗号隔开。
+A list of three texts	一个包含三段文本的列表
+A list of {} words	一个有 {} 个单词的列表
+A long text is read once, that is quick.	长文本只读一次，很快。
+A longer mean would be wrong	取更长的平均就错了
+A longer plan	更长的计划
+A loop needs a row of values, for example a list or range(5).	循环需要一串值，例如一个列表或 range(5)。
+A loud robot is still a robot.	声音大的机器人仍然是机器人。
+A map of the goal	一张球门的地图
+A mask marks the part that may change. Everything outside is taken from your own picture.	蒙版标出可以改动的部分。蒙版外的一切都取自你自己的图片。
+A million things in a moment	一瞬间处理一百万件商品
+A model can only write text. Your program must do the work. Write call(name, inputs): find the function in tools and give back what it returns for the list inputs. If there is no such tool, give back the text no such tool.	模型只会写文本，活儿得由你的程序来干。写出 call(name, inputs)：在 tools 里找到函数，返回它对列表 inputs 给出的结果。如果没有这个工具，就返回文本 no such tool。
+A model can turn a few seconds of speech into a place on a map. The same person lands close by every time.	模型可以把几秒钟的语音变成地图上的一个位置。同一个人每次都落在附近。
+A model cannot press a button. It writes a small form: the name of the tool, and what goes into its fields.	模型不会按按钮。它写一张小表单：工具的名字，以及各个字段要填的内容。
+A molecule is a graph. The atoms are the dots, the bonds are the lines. This one is alcohol.	分子就是一张图。原子是点，化学键是线。这个是酒精。
+A move brings {} points. The critic expected {}. How strongly, and in which direction, is the move pushed?	一个动作带来 {} 分。评论家预期 {} 分。这个动作会被往哪个方向推，推多大？
+A move has a chance of {}%. It may grow by {}% of itself in one round. Up to which chance, in %, does pushing still count?	一个动作的概率是 {}%。每一轮它最多可以增长自身的 {}%。推到百分之多少为止还算数？
+A name for a value	给值起个名字
+A name holds one value. The old one is gone.	一个名字只存一个值。旧值已经没了。
+A new person arrives. Their row in the table is empty, so there is nothing to learn from yet.	来了一个新用户。表格里对应的那一行是空的，所以还没有东西可学。
+A new slice starts every {} thousandths of a second, and each has {} bands. How many numbers is that in a second?	每隔千分之 {} 秒开始新的一片，每片有 {} 个频带。每秒是多少个数字？
+A number and a text do not fit together. Python stops.	数字和文本不能放在一起。Python 停下了。
+A page can hide an order, and a model can fall for it. Plan for the day when that happens.	页面里可能藏着一条命令，而模型可能上当。要为发生这种事的那一天做好准备。
+A person has made {} clicks. The crowd weighs as much as {} clicks. What is the share of the person's own taste, from 0 to 1?	一个人点击了 {} 次。大众的分量相当于 {} 次点击。个人口味占多大比例（0 到 1）？
+A person has the numbers {} and {}. A film has {} and {}. How many stars does the model expect?	一个人的数字是 {} 和 {}。一部影片的数字是 {} 和 {}。模型预期会打几颗星？
+A picture is {} × {} pixels. Its code is 8 times smaller on each side and has 4 layers. How many numbers are in the code?	一张图片有 {} × {} 像素。它的编码每边小 8 倍，有 4 层。编码里有多少个数字？
+A picture of 512 × 512 pixels holds 786,432 numbers. To clean all of them at every step is slow.	一张 512 × 512 像素的图片包含 786,432 个数字。每一步都把它们全部清理一遍，很慢。
+A place for every dot	每个点都有一个位置
+A place in a list or a text is a whole number.	列表或文本里的位置是整数。
+A player can shoot to the left, the middle or the right. At first all three are equally likely.	一名球员可以射向左边、中间或右边。一开始三种选择的可能性一样大。
+A sampler takes {} steps. Looks in each step: {}. One look takes {} seconds. How many seconds is that?	采样器走 {} 步。每一步看的次数：{}。看一次需要 {} 秒。一共是多少秒？
+A search for exact words finds X-204 at once. But it misses a page that says it in other words.	按原词搜索能马上找到 X-204。但如果页面换了说法，它就会漏掉。
+A second model reads the question together with each page. That is slow, but it judges much better.	第二个模型把问题和每个页面放在一起读。这很慢，但判断要准得多。
+A sensor measures a machine every hour. Nobody can tell you in advance what a fault will look like.	传感器每小时测量一台机器。没有人能提前告诉你故障会是什么样子。
+A sensor shows {}. Expected was {}, and the usual spread is {}. How many spreads is it away?	传感器显示 {}。预期是 {}，平时的离散程度是 {}。它偏离了几倍离散程度？
+A sheet of paper is 1 thick. Each fold doubles that. Count in folds how many it takes to reach 1000 or more.	一张纸的厚度是 1。每对折一次，厚度翻倍。在 folds 里数出要折多少次才能达到 1000 或更多。
+A shop has a million things. If a big network looks at each of them for you, you wait for many minutes.	一家商店有一百万件商品。如果让一个大网络为你逐件查看，你得等上好几分钟。
+A shop sold {} cups in one week. What is the trend in the middle of this week?	一家店一周卖出 {} 杯。这一周正中间的趋势值是多少？
+A simple clue is friends in common. Two people who share three friends may well meet one day.	一个简单的线索是共同的朋友。有三个共同朋友的两个人，很可能有一天会相识。
+A sketch with the house on the left	一张房子在左边的草图
+A small program	一个小程序
+A small program compares each result with the right one. Nobody has to read the tries.	一个小程序把每个结果和正确答案比较。不需要有人去读这些尝试。
+A small search engine	一个小搜索引擎
+A staircase	楼梯
+A summary makes room. But it is shorter, so details get lost.	摘要能腾出地方。但它更短，所以会丢掉细节。
+A table can be a list in which every row is a dictionary. The keys are the names of the columns.	表格可以是一个列表，其中每一行是一个字典。键就是各列的名称。
+A text began with a quote and has no closing quote.	有一段文本以引号开头，却没有结尾的引号。
+A text has {} words. Pieces are {} words long and share {} words with the next one. How many pieces are there?	一段文本有 {} 个词。每段长 {} 个词，并和下一段共用 {} 个词。一共有多少段？
+A variable is a name for a value. The line x = 3 puts the 3 into a box called x.	变量是一个值的名字。x = 3 这一行把 3 放进一个叫 x 的盒子里。
+A voice makes {} waves a second. How many waves are in a sound of {} seconds?	一个声音每秒产生 {} 个波。{} 秒的声音里有多少个波？
+A voice says every word right, but it sounds like a robot. What is missing?	一个声音把每个词都念对了，听起来却像机器人。缺了什么？
+Above, below or zero	大于、小于还是等于零
+Add 1 ÷ (60 + place) for both lists. High in both beats first in only one.	对两份列表都加上 1 ÷ (60 + 名次)。在两份里都靠前，胜过只在一份里排第一。
+Add a third change	再加第三项改动
+Add machines. Then make the talking cheaper.	增加机器。然后让通信的开销变小。
+Add the numbers from 1 to 100	把 1 到 100 的数字加起来
+Add the seven days and divide by 7.	把七天加起来，再除以 7。
+Add them up and divide by how many there are.	把它们加起来，再除以个数。
+Add up the hits and divide by the best possible order. One number is left, and 1 is perfect. It is called NDCG.	把命中的分值加起来，再除以最理想的排序的分值。最后剩下一个数字，1 表示完美。它叫作 NDCG。
+Add {}	加 {}
+After 1,000 steps of {}: {} instead of {}	每步 {}，走 1,000 步后：得到 {}，而不是 {}
+After many shots a good habit has grown. The player never wrote down what each corner is worth.	射了很多次之后，就养成了好习惯。球员从来没有记下每个角落值多少。
+After one round	一轮之后
+After one round x is 2, and 2 is still bigger than 0.	一轮之后 x 是 2，而 2 仍然大于 0。
+After {} minutes: {} points, {} of {} spots clean	{} 分钟后：{} 分，{} / {} 处干净
+After {} of {} rounds, total is {}	{} / {} 轮之后，total 是 {}
+After {} shots and {} goals: the right corner has {}	射门 {} 次、进球 {} 个之后：右角的概率为 {}
+After {} slices: “{}”	{} 片之后：“{}”
+Agents and your documents	智能体与你的文档
+All eight tries are right. What does the model learn from them?	八次尝试都对了。模型从中学到什么？
+All numbers at once	一次处理所有数字
+All steps × the strength.	总步数 × 强度。
+All the words are already there.	所有的词都已经在了。
+Almost nothing	几乎什么都没学到
+Always compare with a very simple guess: the same as last week. A model must beat that to be worth its work.	始终要和一个非常简单的猜测比较：和上周一样。模型必须胜过它，才值得去做。
+Amount of luck	运气的大小
+An agent makes few mistakes, but long jobs still fail. What helps most?	智能体很少犯错，但长任务还是会失败。什么最有帮助？
+An agent sees only what lies on its desk: the text it gets with each step. When the desk is full, old pages fall off.	智能体只能看到书桌上的东西：每一步给它的文本。书桌满了，旧的页面就会掉下去。
+An agent sorts your photos into albums. Which right should it not get?	智能体把你的照片分到各个相册里。哪种权限不该给它？
+An agent without a limit can run forever. Write agent(goal): begin with x = 0 and put step(x) into x again and again until x is at least goal, but at most 10 times. Give back x and how many steps it took.	没有上限的智能体可能永远运行下去。写出 agent(goal)：从 x = 0 开始，不断把 step(x) 存进 x，直到 x 至少达到 goal，但最多 10 次。返回 x 和用了多少步。
+An array knows its shape, here 2 rows and 3 columns. The work runs in fast machine code, much quicker than a Python loop.	数组知道自己的形状，这里是 2 行 3 列。计算用快速的机器码完成，比 Python 循环快得多。
+An error	一个错误
+Ana and Ben	Ana 和 Ben
+Ana and Ben share 3 of 4 friends. Ana and Cem share 3 of 30. Which two are more likely to meet?	Ana 和 Ben 的 4 个朋友里有 3 个是共同的。Ana 和 Cem 的 30 个里有 3 个。哪两个人更可能相识？
+Ana and Cem	Ana 和 Cem
+Another code, so other data: row {}	代码不同，所以数据不同：第 {} 行
+Answer from your own pages	根据你自己的页面回答
+Ask before every round. Stop as soon as the answer is False.	每一轮之前都要问。答案一变成 False 就停下。
+Ask first whether name is in tools. tools[name](*inputs) hands over the list one by one.	先问 name 在不在 tools 里。tools[name](*inputs) 会把列表里的值逐个传进去。
+Ask from the top. The first question with the answer True wins; else takes the rest.	从上往下问。第一个答案为 True 的问题胜出，else 接住其余情况。
+Ask it about a day	问它某一天的情况
+Ask me before it acts	行动前先问我
+At every step	每一步都出现
+At first each atom only knows itself. In each round it hears from its neighbours, so news travels one bond further.	一开始每个原子只知道自己。每一轮它都会听到邻居的消息，所以消息每轮多传过一个键。
+At last all of this becomes a wave, and the loudspeaker can play it.	最后这一切变成一条声波，扬声器就能播放了。
+At random from the whole year	从全年随机挑选
+At the end all atoms are added up to one short list. From this list the model guesses: does it dissolve in water?	最后把所有原子加成一份短列表。模型根据这份列表来猜：它能溶于水吗？
+At the start	在开头
+At the start there is only noise.	一开始只有噪声。
+Atoms are dots too	原子也是点
+Attention by hand	手写注意力
+Average for each city	每个城市的平均值
+Beat yesterday	胜过昨天
+Before the first step	在第一步之前
+Bend	弯曲程度
+Bend the road, then change the number of steps.	把路弄弯，然后改变步数。
+Better answers	更好的回答
+Better search, better pieces	更好的搜索，更好的分段
+Better than expected	比预期更好
+Better than expected: do it more. Worse: do it less. The learning gets much calmer.	比预期好：多做。比预期差：少做。学习会平稳得多。
+Between texts, + joins. Between numbers, + adds. A text and a number do not fit together.	在文本之间，+ 是连接。在数字之间，+ 是相加。文本和数字不能放在一起。
+Between two texts, + joins them. So "3" + "4" becomes the text "34".	在两段文本之间，+ 是连接。所以 "3" + "4" 会变成文本 "34"。
+Big changes need more memory	大改动需要更多内存
+Big pieces cannot be stored	大段没法存储
+Billions of numbers × bits ÷ 8 = gigabytes.	十亿个数字 × 位数 ÷ 8 = GB。
+Billions of parameters	参数量（十亿）
+Billions of parameters × bits ÷ 8 = gigabytes.	十亿个参数 × 位数 ÷ 8 = GB。
+Billions of parameters × bytes for each = gigabytes.	十亿个参数 × 每个的字节数 = GB。
+Both 5 and 7	5 和 7 都在
+Both lists have one hit in the first five. Which list is better?	两份列表的前五名里都有一个命中。哪一份更好？
+Both say yes	两人都回答“是”
+Both the same, it is 3 each time	都一样，每次都是 3 个
+Both yes by chance, plus both no by chance.	碰巧都回答“是”，加上碰巧都回答“否”。
+Bread sales (table with numbers to predict)	面包销量（要预测数字的表格）
+Bright cells show which earlier words the model uses for each word. If the page says there is no attention, your model works in another way: open the small demo model to see it.	明亮的格子表示模型在处理每个词时用到了前面的哪些词。如果页面说没有注意力，说明你的模型用的是另一种方式：打开小型演示模型就能看到。
+Bring mine back	恢复我写的
+Bring more pages, and make the answers more faithful. Where is the weak spot?	带回更多页面，让回答更忠实。薄弱环节在哪里？
+Bring numbers to the same size	把数字变到同样的范围
+Build a helper that uses tools	搭建一个会用工具的助手
+Build a small search in three programs, then let a model answer from the page it finds.	用三个程序搭建一个小搜索，再让模型根据找到的页面来回答。
+Build the dict count: each word is a key, and its value is how often the word comes.	建一个字典 count：每个单词是一个键，它的值是这个单词出现的次数。
+Build the list long with only those words that have more than four letters.	建一个列表 long，只放超过四个字母的单词。
+But a cut can fall in the middle of the answer. Then no piece holds all of it.	但切口可能正好落在答案中间。那就没有哪一段包含完整的答案。
+But a tiny step can get lost when it is added to a big weight. So the weights are also kept in 32 bits, and the steps are added there.	但把极小的一步加到很大的权重上时，这一步可能会丢失。所以权重还会用 32 位另存一份，每一步都加在那里。
+But someone who knows everybody shares friends with all. So divide by the number of all friends that the two have.	但认识所有人的人，和谁都有共同的朋友。所以要除以两人所有朋友的总数。
+By chance {}, in truth {}: kappa {}	碰巧 {}，实际 {}：kappa {}
+By its description	根据它的简介
+By its stars	根据它的星数
+By layers	按层切
+Call a tool by its name	按名字调用工具
+Care of the machine	机器的保养
+Celebrate, it is better	庆祝吧，它更好
+Cem knows so many people that 3 says little.	Cem 认识的人太多，3 个说明不了什么。
+Change a single digit, and the code is a different one. Write it in your log, and you will always know which data it was.	只改动一个数字，代码就会不同。把它写进日志，你就永远知道用的是哪份数据。
+Change how fast and how high the voice speaks.	改变说话的速度和音高。
+Change how long a slice is, and how far it is to the next one.	改变每一片的长度，以及到下一片的距离。
+Change how often both say yes, and how often they agree.	改变两人都回答“是”的频率，以及他们意见一致的频率。
+Change only a part	只改一部分
+Change the length and the frames in each second.	改变时长和每秒的帧数。
+Change the length of the walks and how many there are.	改变散步的长度和次数。
+Change the number of things, and how many are picked for a closer look.	改变商品的数量，以及挑出多少件来细看。
+Change the size of the model and the bits. How many cards does it take?	改变模型的大小和位数。需要多少张卡？
+Change the size of the picture and the number of steps.	改变图片的大小和步数。
+Change the size of the pieces and how much they overlap. Does one piece hold the whole answer?	改变每段的大小和重叠的多少。有没有哪一段包含完整的答案？
+Change the strength. Then switch the mask on.	改变强度。然后打开蒙版。
+Change the tries and the share that is right. When is there nothing to learn?	改变尝试次数和做对的比例。什么时候没有东西可学？
+Check the exercise	检查练习
+Choose a question and a number. Then let the model make a mistake in the form.	选择一个问题和一个数字。然后让模型在表单里犯个错误。
+Choose a question and see which pages point the same way.	选择一个问题，看看哪些页面指向同一个方向。
+Choose a question. Then decide how much each of the two lists counts.	选择一个问题。然后决定两份列表各占多少分量。
+Choose a row and change its price. Then put it back.	选择一行并改变它的价格。然后再改回来。
+Choose a text and go through the steps.	选择一段文本，然后逐步查看。
+Choose a way	选一条路
+Choose an error. Find its line and see how it is repaired.	选择一个错误。找到它所在的行，看看怎么改好。
+Choose how far to count, then go through the loop step by step.	选择数到多少，然后一步一步走完循环。
+Choose how many days to look back. Which two help most?	选择往回看多少天。哪两个最有帮助？
+Choose how many pages are brought, and how many are kept.	选择带回多少页，留下多少页。
+Choose the first value, and how many times 1 is added.	选择第一个值，以及加 1 的次数。
+Choose the kind of number and the size of one step.	选择数字的种类和一步的大小。
+Choose the number. See what each line shows.	选择数字。看看每一行显示什么。
+Choose the reward and give the robot more time.	选择奖励方式，再给机器人更多时间。
+Choose what goes in, and how many times the function is used.	选择放进去什么，以及使用这个函数多少次。
+Choose what the model guessed, and read it slice by slice.	选择模型猜的内容，然后一片一片地读。
+Choose what the model wrote and count the mistakes.	选择模型写下的内容，数一数错误。
+Clean a text	整理文本
+Clearer orders, a better model	更清楚的指令，更好的模型
+Click an atom and change the rounds.	点击一个原子，再改变轮数。
+Click the words to add them to the text. Then choose which one to look up.	点击单词，把它们加到文本里。然后选择要查哪一个。
+Click two people. Which pair fits best?	点击两个人。哪一对最匹配？
+Clicks	点击次数
+Clicks ÷ (clicks + the weight of the crowd).	点击次数 ÷ (点击次数 + 大众的分量)。
+Code lab	代码实验室
+Colours cost nothing extra.	颜色不会增加任何开销。
+Command or Ctrl with Enter runs it too	按 Command 或 Ctrl 加 Enter 也能运行
+Compare with < for smaller, > for bigger and == for equal. The answer is always True or False.	比较时，< 表示小于，> 表示大于，== 表示等于。答案总是 True 或 False。
+Count all three and divide by the number of words that were said. This is the word error rate.	把这三种都数出来，除以说出的词数。这就是词错误率。
+Count each pair of neighbours. The most frequent one is joined first.	数出每一对相邻的片段。出现最多的一对最先合并。
+Count how many words of the question a page shares. That is already a search, only not a good one.	数一数页面里有多少个词和问题相同。这已经是搜索了，只是还不够好。
+Count the names among the nearest ones. The most frequent wins.	数一数最近的那些里各个名称出现的次数。最多的胜出。
+Count the pages whose word list holds the word. Ask first whether the count is 0.	数出单词列表里包含这个词的页面。先问一问这个数是不是 0。
+Count the pairs with zip(pieces, pieces[1:]). Then walk with a while loop: on a hit go two places on, otherwise one.	用 zip(pieces, pieces[1:]) 数出各对。然后用 while 循环往前走：命中时前进两位，否则前进一位。
+Count the words	数单词
+Count the words of a text	数一数文本里的单词
+Count three things: said 1 and true 1, all it said 1, all that are truly 1.	数三样东西：说是 1 而且真的是 1 的，所有说是 1 的，所有真正是 1 的。
+Cut the batch into more parts until it fits.	把批次分成更多份，直到装得下。
+Cut the book into pieces	把书切成小段
+Cutting does not change how loud it is.	切片不会改变音量。
+Day of the cut	切口所在的日子
+Day {}: the model is off by {}, last week by {}	第 {} 天：模型误差 {}，上周误差 {}
+Days − the longest look back.	天数 − 最远往回看的天数。
+Decide and repeat	判断与重复
+Delete files	删除文件
+Did it find it, did it use it?	找到了吗，用上了吗？
+Distance to {}: {}. But {} voices are inside the limit: it is too wide	到 {} 的距离：{}。但界限内有 {} 个声音：界限太宽了
+Distance to {}: {}. Inside the limit: the same person	到 {} 的距离：{}。在界限内：是同一个人
+Distance to {}: {}. Outside the limit: nobody we know	到 {} 的距离：{}。在界限外：不是我们认识的人
+Divide the side by 8, take it times itself, then × 4 layers.	把边长除以 8，再乘以它自己，然后 × 4 层。
+Do it for each	对每一个都做一遍
+Drag the new voice and set the limit. Who is let in?	拖动新的声音，再设置界限。谁会被放进来？
+Draw the lines first	先画线条
+Drop both ideas	两个想法都放弃
+Each new piece starts size − overlap words later. Take the overlap off the text, then divide.	每个新的段都往后移“段长 − 重叠”个词。先从文本长度里减去重叠，再相除。
+Each row is one day: the weekday, how warm it was, whether there was an offer, the sales of yesterday and of a week ago. The last column is what to predict.	每一行是一天：星期几、气温、有没有优惠、昨天和一周前的销量。最后一列是要预测的内容。
+Each setting is trained once for every fold.	每种设置在每一折上都要训练一次。
+Each step is right {}% of the time. How often are {} steps in a row all right, in %?	每一步有 {}% 的概率正确。连续 {} 步全部正确的概率是百分之多少？
+Each value has a position, and counting starts at 0. So temps[0] is the first value. temps[-1] is the last.	每个值都有一个位置，从 0 开始数。所以 temps[0] 是第一个值，temps[-1] 是最后一个。
+Eight animals are few. A heavy cat can still fool it.	八只动物太少了。一只很重的猫仍然可能骗过它。
+Eight times as much	学到八倍的东西
+Even the owner is turned away	连本人也会被拒之门外
+Every click says a little more. Step by step, the person's own taste counts more and the crowd counts less.	每次点击都多透露一点。渐渐地，个人口味的分量越来越重，大众的分量越来越轻。
+Every different word gets its own column.	每个不同的词都有自己的一列。
+Every page is found and followed	每个页面都找到了，也都照着回答了
+Every piece of text gets a place on a map of meaning. Texts about the same thing point the same way.	每段文字在意义地图上都有一个位置。讲同一件事的文字指向同一个方向。
+Every table into strips	把每张表格切成长条
+Every token reads the whole model once: memory speed ÷ model size.	每个词元都要把整个模型读一遍：内存速度 ÷ 模型大小。
+Every value of one knob meets every value of the others: multiply.	一个旋钮的每个值都要和其他旋钮的每个值搭配：相乘。
+Everyone gets errors, all the time. Read the red box: it names the line and says what to do.	每个人都会不断遇到错误。读一读红色的框：它会指出是哪一行，并告诉你怎么做。
+Experts at work ÷ all experts.	工作的专家 ÷ 所有专家。
+Faithful answers	忠实的回答
+Few people look that far.	很少有人会看到那么后面。
+Fewer, better steps	步数更少，走得更好
+Find the largest number in temps and its position. Store them in best and place. Write the loop yourself, without max.	找出 temps 里最大的数字和它的位置，存进 best 和 place。自己写循环，不要用 max。
+Find the right page	找到正确的页面
+Find this person's two numbers, so that the known stars fit.	找出这个人的两个数字，让已知的星数对得上。
+First a list with math.exp(x) for every x, then its sum.	先建一个列表，对每个 x 取 math.exp(x)，再求它的总和。
+First count for each word what follows it, in a dict inside a dict. Then take the largest count.	先用字典里的字典，数出每个词后面跟着什么。然后取次数最多的。
+First hit on place	第一个命中的名次
+First lines	最初几行
+First look back	第一次往回看
+First number	第一个数字
+First the text becomes sounds. The same letter can sound different in another word, so the model must know the word.	首先把文本变成音。同一个字母在另一个单词里读音可能不同，所以模型必须认识这个单词。
+First value	第一个值
+First x = 5, then x = x + 2. What is in x now?	先是 x = 5，然后 x = x + 2。现在 x 里是什么？
+Five people gave stars to five films. Many cells are empty, because nobody has seen everything.	五个人给五部影片打了星。很多格子是空的，因为没有人什么都看过。
+Five small programs in Python, from one line to a word counter. Nothing to install.	五个 Python 小程序，从一行代码到单词计数器。无需安装任何东西。
+Fizz and buzz	fizz 和 buzz
+For a long job an agent makes a plan. It does one step, looks at the result, corrects it, and goes on.	遇到长任务，智能体会先做计划。它做一步，看看结果，改正错误，再继续。
+For each slice the computer works out how strong the low and the high tones are. One slice becomes one column of the sound picture.	对每一片，计算机都会算出低音和高音各有多强。一片变成声音图里的一列。
+For that you must look at every value, in a list or in a dictionary.	那样就得查看每一个值，用列表还是字典都一样。
+For the mean of a column, add up its values and divide by the number of rows.	要求一列的平均值，把它的值加起来，再除以行数。
+Four errors come again and again. Each name tells you what to look for.	有四种错误会反复出现。每一种的名字都告诉你该找什么。
+Four machines hold the same model. The batch is shared out, and each machine works on its own part.	四台机器都装着同一个模型。批次被分开，每台机器处理自己的那一份。
+Fourteen days would work too.	取十四天也可以。
+Frames in a second	每秒帧数
+Friday	星期五
+Friends in common ÷ all friends of the two, each counted once.	共同的朋友 ÷ 两人的所有朋友，每个朋友只算一次。
+Friends in common: {}. Friends in all: {}. They fit: {}	共同的朋友：{}。所有朋友：{}。匹配度：{}
+From an expert who has seen it	来自看过影片的专家
+From letters to a voice	从字母到嗓音
+From scores to chances	从分数到概率
+From sound to letters	从声音到字母
+From the length of the film	来自影片的长度
+From the stars people gave	来自人们打的星
+Functions that belong to a text follow after a dot. strip() removes the space at both ends, lower() makes all letters small.	属于文本的函数写在一个点后面。strip() 去掉两端的空格，lower() 把所有字母变成小写。
+Get the loss below 0.2	把损失降到 0.2 以下
+Give a language model a sum and let it try several times. Each try thinks in its own way.	给语言模型一道算术题，让它试好几次。每次尝试都有自己的思路。
+Give both ways the same number of looks. Which one ends closer?	让两种方法看的次数相同。哪一种最后离目标更近？
+Give each person two numbers, and each film two numbers. Multiply them in pairs and add up. That should give the stars.	给每个人两个数字，也给每部影片两个数字。两两相乘再加起来，结果应该就是星数。
+Give rare words more weight	给少见的词更大的权重
+Give the agent only the keys that its job needs. A door without a key stays shut, whatever the page says.	只给智能体完成任务所需的钥匙。没有钥匙的门始终关着，不管页面上写了什么。
+Give work a name	给一段工作起名字
+Go to a step of the run	跳到运行中的某一步
+Good cases ÷ all cases.	符合的情况 ÷ 所有情况。
+Good on what it learned from, bad on new rows: it learned them by heart.	学过的数据上很好，新的行上很差：它是死记硬背的。
+Graphics cards cannot add 16 bits	显卡不会加 16 位的数
+Guess from the nearest example	根据最近的例子来猜
+Guess the length of the rhythm. When is the rest smallest?	猜一猜节奏的长度。剩余什么时候最小？
+Guesses	猜测
+Half the bits while training	训练时只用一半的位数
+Height of the voice	声音的高低
+Here are eight weeks of a small ice cream shop: how many cups it sold each day. It looks like a tangle.	这是一家小冰淇淋店八周的数据：每天卖出多少杯。看上去乱成一团。
+Hide a film that the person really chose, and let the model make its list. Is the film among the first five?	把一个人真正选过的一部影片藏起来，让模型列出它的列表。这部影片在前五名里吗？
+Hiding is not the aim.	目的不是隐藏。
+Hits on places {} and {}: NDCG {}	命中在第 {} 和第 {} 位：NDCG {}
+Hours and minutes	小时和分钟
+How a model calls a tool	模型怎样调用工具
+How alike are two meanings?	两个意义有多相似？
+How big the number is	数字有多大
+How do you choose test days for a forecast?	做预测时，怎样选择测试日？
+How likely each move should be	每个动作该有多大的可能性
+How long can I send it back?	多长时间内可以退货？
+How many doublings?	要翻倍多少次？
+How many times + 1	加 1 的次数
+How many words are wrong?	有多少词是错的？
+How much is {} × 24?	{} × 24 等于多少？
+How much noise is called the strength. A little keeps your shapes. A lot, and your picture is forgotten.	加多少噪声叫作强度。加一点，形状会保留下来。加很多，你的图片就被忘掉了。
+How often it is used	使用的次数
+How the model uses the page	模型如何使用页面
+How warm is {} °C in Fahrenheit?	{} °C 是多少华氏度？
+I cannot log in	我登录不了
+I read the error, correct the form and try again.	我读了错误信息，改正表单，再试一次。
+I want my money again	我想把钱要回来
+If nothing changes, the loop never ends. Then you stop the program yourself. On most computers the keys are Ctrl and C.	如果什么都不变，循环就永远不会结束。那时你要自己停止程序。在大多数电脑上，按键是 Ctrl 和 C。
+If the answer changes when a part is off, the part was used.	如果关掉某个部分后答案变了，就说明用到了这个部分。
+If the word is in count, add 1. Otherwise begin with 1.	如果单词已经在 count 里，就加 1。否则从 1 开始。
+In code, = does not mean equal. It means: work out the right side, then store it under the name on the left.	在代码里，= 的意思不是相等，而是：先算出右边，再存到左边的名字里。
+In the result	记在结果里
+In the settings of the run	记在运行的设置里
+In training, a number usually takes 32 bits. With 16 bits it needs half the memory, and most sums run faster.	训练时，一个数字通常占 32 位。用 16 位就只需要一半内存，而且大多数计算会更快。
+Inputs × outputs, plus one bias for each output.	输入数 × 输出数，再为每个输出加一个偏置。
+Inside the function this name gets a value only later. Give it a value first, or pass it in as an argument.	在函数里，这个名字要到后面才有值。先给它一个值，或者把它作为参数传进来。
+Is it a prime number?	它是质数吗？
+Is the list good?	这份列表好吗？
+Is this review friendly? People must write the answers that a model learns from. So let two people judge the same 20 texts.	这条评价友好吗？模型用来学习的答案必须由人来写。所以让两个人判断同样的 20 段文本。
+It adds 1 to every number	给每个数字加 1
+It adds 1 to the first number	给第一个数字加 1
+It already finds nearly every page.	它已经能找到几乎所有页面了。
+It becomes more likely, 5 is above zero	它的可能性变大，因为 5 大于零
+It can only judge pages that it gets to read.	它只能判断它读到的页面。
+It compares what a model said with the truth. You will meet this number on every page about tests.	它把模型说的和真实答案比较。在每个关于测试的页面上，你都会遇到这个数字。
+It counts every word the same. But one lost word can turn the meaning around.	它把每个词看得一样重。可是漏掉一个词，意思就可能完全反过来。
+It does not fit in one.	一张卡装不下。
+It fits. Passes before one step: {}	装得下。走一步之前的遍数：{}
+It follows what is rewarded.	奖励什么，它就跟着做什么。
+It has none yet.	它还没有星数。
+It is a goal. So this shot becomes a bit more likely next time. After a miss, nothing changes here.	球进了。所以下次这样射的可能性会大一点。射偏之后，这里什么都不变。
+It is a good sign, but try new ones	这是个好兆头，但还要试新的
+It is a smaller picture	因为图片更小
+It is chance that you can repeat, if you know the seed.	只要知道种子，这种随机就可以重复。
+It is right for every animal	它对所有动物都是对的
+It is right for everyone who is not ill: 100 − the share who are.	它对所有没有生病的人都是对的：100 − 患病者的百分比。
+It is the rhythm that matters, not the amount.	重要的是节奏，不是数量。
+It is. Python itself wrote this message.	已经安装了。这条消息就是 Python 自己写的。
+It may help a little, but it is not exact.	也许有点帮助，但不精确。
+It needs {} GB and does not fit	它需要 {} GB，装不下
+It never goes past the number in the brackets.	它绝不会超过括号里的数字。
+It never sees a map.	它从来没有见过地图。
+It only knows moves and rewards.	它只知道动作和奖励。
+It only writes text. A form is text too.	它只会写文本。表单也是文本。
+It printed far too much, so it was stopped. Check when the loop ends.	打印的内容实在太多，所以被停下了。检查一下循环什么时候结束。
+It puts a 1 at the end	在末尾放一个 1
+It ran and printed nothing. print(…) shows a value.	程序运行了，但什么也没打印。用 print(…) 可以显示一个值。
+It ran for ten seconds without an end. Most often a while loop never becomes False: check that something in the loop changes what it asks about.	程序运行了十秒还没结束。最常见的原因是 while 循环的条件一直不变成 False：检查循环里是否有什么会改变它所问的内容。
+It still shows the way.	还是要靠它来指路。
+It takes {} cards, so it must be cut	它需要 {} 张卡，所以必须切开
+It would have shown big mistakes. It is only small.	如果有大错误，它会显示出来。它只是规模小。
+It would only fail sooner.	它只会失败得更快。
+Join each speck of noise to a picture with a straight line. The network learns which way the lines lead.	用直线把每一粒噪声和一张图片连起来。网络学习这些线通向哪里。
+Join equal neighbours first, then take out the blanks.	先合并相邻的相同字母，再去掉空白。
+Kappa takes this chance away: 0 is no better than chance, 1 is perfect. Is it low? Then write clearer rules and try again.	Kappa 会去掉这种碰巧：0 表示不比碰巧好，1 表示完美。数值低吗？那就写出更清楚的规则，再试一次。
+Keep a sum and a count for every city. Divide at the end.	为每个城市记录一个总和与一个个数。最后再相除。
+Keep one of them in a third name before you write over it.	在覆盖其中一个之前，先把它存到第三个名字里。
+Keep the long words	留下长的单词
+Keep the result in a name. Build the new inputs: result if x == "last", otherwise x.	把结果存在一个名字里。建立新的输入：如果 x == "last" 就用结果，否则用 x。
+Keep the values above the limit. Add them and divide by how many were kept.	留下大于界限的值。把它们加起来，再除以留下的个数。
+Keys the agent does not get	不交给智能体的钥匙
+Kind of number	数字的种类
+Learn the habit itself	直接学习习惯
+Learning by trying, in depth	深入：在尝试中学习
+Length of a slice	每片的长度
+Length was not rewarded.	长度并没有得到奖励。
+Let a loop do the work	让循环来干活
+Let it answer from the page	让它根据页面回答
+Let one result feed the next	让一个结果进入下一步
+Let the clicks come in. When does the order change?	让点击一个个进来。顺序什么时候改变？
+Let the player shoot and watch the chances.	让球员射门，观察各个概率。
+Let the sketch count more or less, and change the words.	让草图的影响变大或变小，再换一换文字。
+Likes and links	喜好与连接
+Limit {}: {} of {} faults found, {} false alarms	界限 {}：找到 {} / {} 个故障，{} 次误报
+Line {}	第 {} 行
+Line {} runs next, inside {}.	接下来运行第 {} 行，在 {} 里面。
+Line {} runs next.	接下来运行第 {} 行。
+Lists, texts and tables	列表、文本和表格
+Long and good are two different things.	长和好是两回事。
+Long answers, good or not	长回答，不管好不好
+Look again, more closely	再看一遍，看得更仔细
+Look at how many friends there are in all.	看看一共有多少个朋友。
+Look at the bakery's days	看看面包店的每一天
+Look for a seed that scores higher	找一个分数更高的种子
+Look it up by name	按名字查找
+Look it up, if it wrote a note	如果写过笔记，就去查
+Look up	查找
+Look up each key, then calculate with the values.	查出每个键的值，再用这些值来计算。
+Looks	看的次数
+Loss that jumps up and down means the steps are too big.	损失忽上忽下，说明步子太大了。
+Low temperature: the likeliest token nearly always. High: more surprises.	低温度：几乎总是最可能的词元。高温度：更多惊喜。
+Lower the limit	把界限调低
+Lower the strength	降低强度
+Make text small letters, take out the commas and dots, and cut it into words. Store the list in words.	把 text 变成小写，去掉逗号和句点，再切成单词。把列表存进 words。
+Make the job longer, and choose how many notes are written for each page.	把任务变长，再选择每一页写多少条笔记。
+Make the job longer, and choose how many slips the checks find.	把任务变长，再选择检查能发现多少失误。
+Make the number a text with str()	用 str() 把数字变成文本
+Make the picture bigger	把图片放大
+Many models want a table with rows and columns. But numbers over time are only one long row.	很多模型需要有行有列的表格。可是随时间变化的数字只有长长的一行。
+Many things in a row	一排很多个值
+Mask	蒙版
+May I delete this?	我可以删除这个吗？
+May I use your voice?	我可以使用你的声音吗？
+Meaning counts	意义的分量
+Measure the simplest rule	测量最简单的规则
+Minutes	分钟
+Mistake	错误
+More documents do not make the answers more faithful.	文档更多，回答也不会更忠实。
+More kinds of AI	更多种类的 AI
+More letters	更多字母
+More machines do not make it forget.	机器更多并不会让它忘记。
+More steps mean more places to slip.	步骤越多，出错的地方就越多。
+More time does not bring a page that is missing.	再多的时间也变不出缺少的页面。
+Most of the time goes into talking	大部分时间都花在通信上
+Most work needs several steps, and each one builds on the one before.	大多数工作需要好几步，每一步都建立在前一步之上。
+Move the cut. Does the model always beat last week?	移动切口。模型总能胜过上周吗？
+Move the expectation. When are the pushes smallest?	移动预期值。什么时候推动最小？
+Move the limit and find the best score.	移动界限，找出最高的分数。
+Move the limit. Find all faults with few false alarms.	移动界限。找出所有故障，同时尽量少误报。
+Move the limit. The filter and the mean follow.	移动界限。筛选结果和平均值会跟着变。
+Move the position, also below zero and past the end.	移动位置，也试试小于零和超出末尾的位置。
+Move the target. Then set the multiplier to 1.	移动目标。然后把乘数设为 1。
+Move the temperature and watch which line runs.	移动温度，看看哪一行会运行。
+Move the two hits through the list.	在列表里移动这两个命中项。
+Multiply and add	相乘再相加
+Multiply by	乘以
+Multiply by the slope once for every layer.	每一层都乘一次斜率。
+Multiply each input by its weight, add them up, then add the bias.	把每个输入乘以它的权重，加起来，再加上偏置。
+Multiply number by number, then add up.	逐个数字相乘，然后加起来。
+Multiply the chance of one step by itself, once for each step.	把一步的概率自己乘自己，每一步乘一次。
+Multiply the lists number by number and add up.	把两个列表的数字逐个相乘，再加起来。
+Multiply the numbers in pairs, then add up.	把数字两两相乘，再加起来。
+Multiply the possibilities of everything that was not noted.	把所有没有记下的东西的可能数相乘。
+Multiply the slopes along the way.	把沿途的斜率相乘。
+Multiply the two shares: the page must be found, and then followed.	把两个比例相乘：页面必须先被找到，然后被照着回答。
+Multiply two tables	两张表格相乘
+Multiply x by	x 乘以
+My program	我的程序
+My screen stays black	我的屏幕一直是黑的
+NameError: unknown name. TypeError: kinds that do not fit. IndexError: no such position.	NameError：名字未知。TypeError：种类对不上。IndexError：没有这个位置。
+Nearest page: {}, fit {}	最近的页面：{}，匹配度 {}
+Nearly all texts get the same answer	几乎所有文本的答案都一样
+Neither of them	两种都不行
+Neurons × the share that stays.	神经元数 × 保留的比例。
+New chance	新概率
+New here	初来乍到
+New weight = weight − step size × slope.	新权重 = 权重 − 步长 × 斜率。
+News travels one bond in each round.	消息每一轮传过一个键。
+Next exercise	下一个练习
+No name holds a value yet.	还没有哪个名字存了值。
+No piece holds the whole answer	没有哪一段包含完整的答案
+No row is left, so there is no mean	没有剩下任何行，所以没有平均值
+No word has to be the same. The question about a black screen finds the page about the display.	不需要有任何相同的词。关于黑屏的问题也能找到讲显示器的那一页。
+No, it never sees that page	不能，它根本看不到那一页
+No, nothing came back	不能，什么都没有交回来
+No, the next round goes on from there.	不，下一轮会从那里继续。
+No, the simple guess is better	不，简单的猜测更好
+No, the word is missing	不能，缺了那个词
+Nobody has to watch it for that.	不需要有人为此去看影片。
+Nobody noted the data or the settings. There were {} versions of the data and {} settings. How many runs could it have been?	没有人记下数据和设置。当时有 {} 个版本的数据和 {} 种设置。可能是多少种运行中的一种？
+Nobody types these numbers in. Training moves them until the known stars fit. Then the empty cells can be filled too.	这些数字不是人填进去的。训练会不断调整它们，直到与已知的星数相符。这样空格子也能填上了。
+Nobody wants that. The saved file can use 16 bits.	没有人想要那样。保存的文件可以用 16 位。
+Noise becomes a picture along a path. At every stop the network looks, and says which way to go.	噪声沿着一条路径变成图片。每停一次，网络就看一眼，说出该往哪个方向走。
+Not at all, it must wait	没法推荐，只能等
+Not at all, use one card	不切，只用一张卡
+Not too far at once	一次不要走太远
+Not yet.	还不对。
+Note four things for each run: the data, the settings, the version of the code, and the result.	每次运行都记下四样东西：数据、设置、代码的版本和结果。
+Notes for each page	每页的笔记数
+Nothing can be divided by zero. Check the value under the line first.	任何数都不能除以零。先检查一下除数。
+Nothing changed	什么都没改
+Nothing has been read yet	还什么都没有读
+Nothing in the loop asks about 10.	循环里没有任何地方问到 10。
+Nothing ran, so there are no steps.	什么都没运行，所以没有步骤。
+Nothing, points are points	什么都不会发生，分数就是分数
+Now any model for tables can learn from it. The first week has no past to look at, so its rows are left out.	现在任何处理表格的模型都能从中学习。第一周没有更早的数据可看，所以那几行要去掉。
+Now clean up. First join what repeats, then take out the blanks. What is left is the word.	现在来整理。先把重复的合并，再去掉空白。剩下的就是单词。
+Now divide by four and take one step. It is the same step as with all 64 at once. It only took more passes.	现在除以四，走一步。这一步和一次用全部 64 个样本完全一样，只是多跑了几遍。
+Now give every dot a place. Dots that meet on walks are pulled together, the others are pushed apart. Groups appear by themselves.	现在给每个点一个位置。散步时相遇的点互相拉近，其他的互相推开。分组会自己出现。
+Now measure the distance to a known voice. Closer than the limit means: the same person.	现在测量它到一个已知声音的距离。比界限更近，就表示是同一个人。
+Now put it together. This function gets the weight of an animal and answers cat or dog, with one if.	现在把学过的合在一起。这个函数接收一只动物的体重，用一个 if 回答是猫还是狗。
+Nowhere, it is only chance	哪里都不用记，它只是随机
+Numbers and texts	数字和文本
+Numbers behind AI	AI 背后的数字
+Numbers over time	随时间变化的数字
+Numbers that came as text	以文本形式出现的数字
+Of the alarms, how many were real: real alarms ÷ all alarms.	警报里有多少是真的：真警报 ÷ 所有警报。
+Of the real cases, how many were found: found ÷ real cases.	真实情况里找到了多少：找到的 ÷ 真实情况总数。
+Off by about {} stars. Unseen films: {} and {}	误差约 {} 颗星。没看过的影片：{} 和 {}
+Off by {} with one look a step, by {} with two	每步看一次误差为 {}，看两次误差为 {}
+Old chance × (1 + the limit).	旧概率 × (1 + 界限)。
+Old values, gone	旧值，已经没了
+On Monday a run reaches 91%. On Friday you want it again. But which of the many runs was it?	星期一有一次运行达到了 91%。到了星期五你想再来一次。可是那么多次运行，究竟是哪一次？
+On a bent road, big steps miss the goal. On a straight road, even one long step arrives.	在弯路上，大步会错过目标。在直路上，哪怕只走一大步也能到达。
+On new days the model is off by {} on average. "Same as last week" is off by {}. Is the model worth its work?	在新的日子里，模型平均误差是 {}。“和上周一样”的误差是 {}。这个模型值得做吗？
+On rows kept apart in training	在训练时留出的行上
+Once, when the code is clean	编码清理干净后，出现一次
+One = stores a value. Two == ask whether two values are the same.	一个 = 用来存值。两个 == 用来问两个值是否相同。
+One card is enough	一张卡就够了
+One change at a time	一次只改一样
+One common way: the model looks at slice after slice and guesses a letter for each. A long sound gives the same letter many times.	一种常见的做法：模型一片一片地看，给每片猜一个字母。一个长音会多次给出同一个字母。
+One file is damaged	有一个文件损坏了
+One line, {} numbers changed. The shape stays (2, 3).	一行代码，改变了 {} 个数字。形状仍是 (2, 3)。
+One lucky try can mislead. If the model turns everything over for it, its older skills are gone.	一次碰巧的成功可能误导人。如果模型为它把一切都推翻，原来的本领就没了。
+One machine needs {} seconds for a step. Now {} machines share the work, and talking takes {} seconds. How long is a step?	一台机器走一步需要 {} 秒。现在 {} 台机器分担工作，通信需要 {} 秒。一步要多久？
+One of the values is None, which is nothing. Often a function is missing its return.	其中一个值是 None，也就是什么都没有。通常是某个函数漏了 return。
+One of them may be good.	其中一个可能是好的。
+One point may be luck.	1 分可能只是运气。
+One result feeds the next	一个结果进入下一步
+One round of grouping	一轮分组
+One run may just be lucky. Train with several seeds, and tell the mean and the spread.	一次运行可能只是运气好。用几个种子来训练，再报告平均值和离散程度。
+One run says nothing about the spread	只运行一次，看不出离散程度
+One score for every page. A word that every page has should not help any of them.	每个页面一个分数。每一页都有的词不应该帮到任何一页。
+One step at a time	一步一步来
+One step of a tokenizer	分词器的一步
+One that can chat gives real answers. The small demo model works for the steps, but it cannot really talk.	能聊天的模型会给出真正的回答。小型演示模型可以用来走完这些步骤，但它不会真正对话。
+One way is by layers. Each card holds a few floors and hands its numbers to the next. That needs little talking.	一种办法是按层切。每张卡装几层楼，再把数字交给下一张。这样需要的通信很少。
+Only at the end is the code opened, once, and the big picture appears. Each step had 48 times fewer numbers to clean.	只有到最后才把编码展开一次，大图就出现了。这样每一步要清理的数字少了 48 倍。
+Only if it is a number	只有它是数字时才能
+Only if one example fits at a time.	只有一次只装得下一个样本时才是这样。
+Only if you ignore the places.	除非你不管名次。
+Only if you train the model again	只有重新训练模型才行
+Open a lesson's program	打开课程里的程序
+Open an exercise	打开一个练习
+Open any text model you have. If you have none, choose the small demo model on the Models page. It comes with the app. It is a toy: every part works, but what it writes makes no sense.	打开你手上的任意一个文本模型。如果没有，就在“模型”页面选择小型演示模型，它随应用附带。它只是个玩具：每个部分都能工作，但写出来的内容没有意义。
+Or the page was found, but the answer says something else. Then the answer is not faithful to the page.	或者找到了页面，回答说的却是别的内容。那么这个回答就没有忠实于页面。
+Our ears hear small steps between low tones, but not between high ones. So there are many narrow bands below and few wide ones above.	我们的耳朵能听出低音之间的细小差别，却听不出高音之间的。所以下面有许多窄的频带，上面只有少数宽的频带。
+Output = input + what the layer adds.	输出 = 输入 + 这一层增加的内容。
+Overlap ÷ the area both cover together.	重叠部分 ÷ 两者合起来覆盖的面积。
+Pages brought	带回的页数
+Pages kept	留下的页数
+Pages read	已读的页数
+Pages × thousandths of a second for each, divided by 1,000.	页数 × 每页的千分之几秒，再除以 1,000。
+Paint small, then enlarge	先画小，再放大
+Pay the bill	支付账单
+People whose film was in the first five ÷ all people.	影片进了前五名的人数 ÷ 总人数。
+People × the share that gets the new version.	人数 × 使用新版本的比例。
+People × tokens ÷ one million × price.	人数 × 词元数 ÷ 一百万 × 价格。
+Perhaps, but a wanted change does the same.	有可能，但有意的修改也会这样。
+Pick on the map first, then look	先在地图上挑选，再细看
+Pick the test days at random, and the model has already seen the days after them. In real life nobody has.	如果随机挑选测试日，模型就已经见过这些日子之后的日子了。在现实中没有人见过。
+Picked for a closer look	选出来细看的数量
+Pictures that move	会动的图片
+Piece {} holds the whole answer	第 {} 段包含完整的答案
+Pieces of any size can overlap.	任何大小的段都可以重叠。
+Places in the two lists: page A {} and {}, page B {} and {}, page C {} and {}. Which page wins after joining?	在两份列表中的名次：页面 A 是 {} 和 {}，页面 B 是 {} 和 {}，页面 C 是 {} 和 {}。合并后哪个页面胜出？
+Position	位置
+Position {} holds {}	位置 {} 上是 {}
+Positions start at 0, and [-1] is the last value.	位置从 0 开始，[-1] 是最后一个值。
+Precision and recall	精确率与召回率
+Predict a number instead of a name, and be better than the simplest rule.	预测的是数字而不是名称，而且要胜过最简单的规则。
+Predict the next word	预测下一个词
+Predict tomorrow's sales	预测明天的销量
+Press Run. What the program prints comes here.	按“运行”。程序打印的内容会显示在这里。
+Price	价格
+Prices	价格
+Print five lines. The first has one #, the second two, and so on.	打印五行。第一行一个 #，第二行两个，依此类推。
+Print the numbers from 1 to 15. For multiples of 3 print fizz instead, for multiples of 5 buzz, and for both fizzbuzz.	打印从 1 到 15 的数字。遇到 3 的倍数改为打印 fizz，遇到 5 的倍数打印 buzz，两者都是就打印 fizzbuzz。
+Print the word Hello, and on the next line the number 42.	打印单词 Hello，并在下一行打印数字 42。
+Printed so far	到目前为止打印的内容
+Programs from the lessons	课程里的程序
+Put both together: one score for every page, and the best one wins.	把两者合在一起：每个页面一个分数，分数最高的胜出。
+Put in a warm Saturday with an offer, then a cold Tuesday without one. Does the answer change the way you expect?	输入一个有优惠的温暖星期六，再输入一个没有优惠的寒冷星期二。答案的变化符合你的预期吗？
+Put the known numbers in order and take the middle one.	把已知的数字按大小排好，取中间的那个。
+Put what was said above what was written. A word can be swapped, missing, or added.	把说的话放在写下的话上面。一个词可能被换掉、漏掉或多出来。
+Python cannot read this line. Look for a missing bracket, quote or colon here or in the line above.	Python 读不懂这一行。看看这一行或上一行是否少了括号、引号或冒号。
+Python does not know this name. Check the spelling, or give it a value before this line. A text needs quotes.	Python 不认识这个名字。检查拼写，或者在这一行之前给它一个值。文本需要加引号。
+Python from zero	从零学 Python
+Python has this, but the Code lab does not. Everything in the lessons works without it.	Python 有这个功能，但代码实验室没有。课程里的所有内容都用不到它。
+Python is a language for telling a computer what to do. The word print means: show this on the screen.	Python 是一种告诉计算机该做什么的语言。print 这个词的意思是：把它显示在屏幕上。
+Python keeps numbers and texts apart. Between two numbers, + adds.	Python 把数字和文本分得很清楚。在两个数字之间，+ 是相加。
+Python loop	Python 循环
+Python reports an error	Python 会报错
+Raise the limit a little	把界限调高一点
+Rank × (inputs + outputs).	秩 ×（输入数 + 输出数）。
+Rare words count more	少见的词更重要
+ReLU: below zero becomes zero, above zero stays.	ReLU：小于零变成零，大于零保持不变。
+Read mails	阅读邮件
+Read the Code lab	读取代码实验室
+Read the last line first: it says what is wrong. Then look for the line number: it says where.	先读最后一行：它说明哪里不对。然后找行号：它说明在什么位置。
+Read the last line of the error and the line number. Each run shows the next mistake.	读错误信息的最后一行和行号。每次运行都会显示下一个错误。
+Read the red text	读一读红色的文字
+Read the summary again	再读一遍摘要
+Remember it with more thinking	多想一想，把它回忆起来
+Repair a broken program	修好一个出错的程序
+Repair a program	修好一个程序
+Repair the display	修理显示器
+Reset the password	重设密码
+Reward now + how much the future counts × the best value from there.	现在的奖励 + 未来的分量 × 从那里出发的最佳价值。
+Reward − what was expected. Below zero means: do it less.	奖励 − 预期。小于零表示：少做。
+Rewards for thinking	奖励思考
+Rhythm in days	节奏的天数
+Rhythm of {} days: the rest is {} cups a day	节奏为 {} 天：剩余是每天 {} 杯
+Right answers ÷ all answers × 100.	正确的回答数 ÷ 所有回答数 × 100。
+Right. 25 is equal to 25, not bigger.	没错。25 等于 25，并不更大。
+Right. Nobody knows it today.	没错。今天还没有人知道它。
+Right. The job does not need it, and it cannot be undone.	没错。这个任务用不到它，而且无法撤销。
+Right. The two words are used in the same way.	没错。这两个词的用法相同。
+Right. Then the first search must bring more, or search better.	没错。那就得让第一次搜索带回更多，或者搜得更准。
+Right. x only grows, so it always stays above 0.	没错。x 只会增大，所以始终大于 0。
+Room − everything already in it.	总空间 − 已经放在里面的所有内容。
+Round brackets call a function, and this is not one. For a place in a list use square brackets. Perhaps you used the name of a function for a value.	圆括号用来调用函数，而这个不是函数。要取列表里的某个位置，请用方括号。也可能是你把函数的名字拿去存了一个值。
+Rounds done	已完成的轮数
+Rounds: {}. This atom knows of {} of the {} atoms	轮数：{}。这个原子知道 {} / {} 个原子
+Row of the first times column of the second.	第一张表的行乘以第二张表的列。
+Rows of records	一行一行的记录
+Rows × the share. 20% is 0.2.	行数 × 比例。20% 就是 0.2。
+Rows ÷ batch size gives the steps of one round. Then × rounds.	行数 ÷ 批大小得到一轮的步数。然后 × 轮数。
+Run both with several seeds	两边都用几个种子运行
+Run the program	运行程序
+Running…	正在运行…
+Same group: {} apart. Different groups: {}	同一组：相距 {}。不同组：{}
+Saturday	星期六
+Say hello	打个招呼
+Score a page	给页面打分
+Search by meaning is weak with names and numbers. Part X-204 and part X-205 lie almost on the same place.	按意义搜索不擅长名称和数字。零件 X-204 和零件 X-205 几乎在同一个位置。
+Second hit on place	第二个命中的名次
+Second look back	第二次往回看
+Second look: {} pages × {} seconds = {} seconds	再看一遍：{} 页 × {} 秒 = {} 秒
+Second number	第二个数字
+Seconds × frames in each second.	秒数 × 每秒的帧数。
+Seconds × measurements in each second.	秒数 × 每秒测量的次数。
+Seeds	种子数
+Send a parcel back	退回包裹
+Send mails	发送邮件
+Set a limit	设一个上限
+Set a limit on its steps. And let it ask a person before anything that cannot be undone.	给它的步数设一个上限。凡是无法撤销的事，都让它先问人。
+Set both values. Click a card to switch between number and text.	设置两个值。点击卡片可以在数字和文本之间切换。
+Set the limit, then push the new chance up.	设置界限，然后把新概率往上推。
+Set the two numbers. The whole array follows.	设置这两个数字。整个数组会跟着变。
+Seven days hold each weekday once	七天里每个星期几恰好出现一次
+Seven is enough to be sure	七天足够让人放心了
+Share right	做对的比例
+Shots	射门次数
+Side ÷ patch, times itself.	边长 ÷ 图块边长，再乘以它自己。
+Side − filter + 1: the filter must fit inside.	边长 − 滤波器 + 1：滤波器必须放得进去。
+Size does not bring it back.	改变大小并不能把它找回来。
+Sketch	草图
+Slices read	已读的片数
+Slips found	发现的失误
+Slope × size, then add the start.	斜率 × 大小，再加上起始值。
+Small models from nothing	从零搭建小模型
+Small slips add up. If each step is right 95 times in 100, twenty steps all go right only 36 times in 100.	小失误会累积。如果每一步 100 次里对 95 次，那么二十步全部正确的情况，100 次里只有 36 次。
+So a second network guesses how many points will come. It is called the critic. What counts is points minus guess.	所以用第二个网络来猜会得多少分。它叫作评论家。真正算数的是得分减去猜测。
+So all frames are painted together. Each spot also looks at the same spot in the frames before and after.	所以所有帧要一起画。每个位置还会去看前后几帧里的同一个位置。
+So change one thing, measure, and put it back. Now each idea has its own number. One of them even did harm.	所以只改一样，测量，再改回来。现在每个想法都有自己的数字。其中一个甚至有害。
+So check after each step. A slip found at once costs one step. A slip found at the end can cost the whole job.	所以每一步之后都要检查。马上发现的失误只损失一步，到最后才发现的失误可能毁掉整个任务。
+So compare the new chance with the old one. Once it has grown by a fifth, pushing further brings nothing more.	所以把新概率和旧概率比较。一旦增长了五分之一，再往上推就没有任何好处了。
+So give a sketch too, or a map of near and far. A helper network reads it and guides every step.	所以再给一张草图，或者一张远近图。一个辅助网络会读取它，并引导每一步。
+So it reads only the pages that were brought, and puts the best on top. Only those few go to the language model.	所以它只读带回来的页面，并把最好的排在最前面。只有这几页会交给语言模型。
+So learn what is normal. Then measure how far each new value is from what was expected.	所以先学会什么是正常的。然后测量每个新值和预期相差多远。
+So make a cut in time. Learn from all days before it, test on the days after it. Then move the cut and do it again.	所以在时间上切一刀。用切口之前的所有日子学习，用之后的日子测试。然后移动切口，再做一次。
+So measure both by themselves. A bad search and a careless answer need different cures.	所以两者要分开测量。搜索不好和回答马虎，需要不同的办法来解决。
+So reward what you really want: a clean floor at the end. And always watch what the model does for its points.	所以要奖励你真正想要的：最后地板是干净的。并且始终留意模型为了得分在做什么。
+So run both and join the two lists. A page that stands high in both comes out on top.	所以两种都用，再把两份列表合并。在两份里都排得靠前的页面会排到最上面。
+So take walks. From each dot, follow the lines by chance and note which dots you meet.	所以去散步。从每个点出发，随机沿着线走，记下遇到了哪些点。
+So that a thing stays the same thing	为了让同一个东西保持不变
+So the noise is taken away somewhere smaller: in the short code of an autoencoder.	所以去噪在一个更小的地方进行：自编码器的短编码里。
+So the pieces overlap a little. What is cut in one piece is whole in the next one.	所以各段之间要有一点重叠。在这一段里被切断的内容，在下一段里是完整的。
+So use two small networks: one for people, one for things. Both give a place on the same map. The places of the things are stored.	所以用两个小网络：一个看人，一个看商品。两者都给出同一张地图上的位置。商品的位置会存起来。
+So write yesterday and last week next to today. Each day becomes one row: the past is the question, today is the answer.	所以把昨天和上周写在今天旁边。每一天变成一行：过去是题目，今天是答案。
+So x = x + 1 makes x one bigger. The new value takes the place of the old one.	所以 x = x + 1 让 x 增加一。新值取代了旧值。
+Solution	参考答案
+Something in them is different	里面有些内容不同
+Something inside the loop must change. Here x doubles in every round, until it is no longer below 20.	循环里必须有东西发生变化。这里 x 每一轮翻倍，直到它不再小于 20。
+Something is not right	有点不对劲
+Sound in slices	把声音切成片
+Speech and sound	语音与声音
+Speech changes all the time. So the sound is cut into short slices, often 25 thousandths of a second long, that overlap.	语音时刻都在变化。所以要把声音切成互相重叠的短片，每片通常长千分之 25 秒。
+Speed is the number of frames in a second.	速度取决于每秒的帧数。
+Spell the name as it was given	按当初起的名字来拼写
+Split into training and test	分成训练和测试
+Square both, add, take the root.	把两者平方，相加，再开平方根。
+Square brackets need a list, a text or a dict in front of them.	方括号前面必须是列表、文本或字典。
+Square each miss, then take the mean.	把每个误差平方，再取平均值。
+Start again	重新开始
+Start with 0. zip(a, b) gives the pairs.	从 0 开始。zip(a, b) 给出一对一对的数字。
+Start with an empty list. len(w) counts the letters, append adds a word.	从一个空列表开始。len(w) 数字母的个数，append 加入一个单词。
+Start with the first value. Whenever a value is bigger, store it and its position.	从第一个值开始。只要有一个值更大，就把它和它的位置存下来。
+Start with what you do have: what most people like, what the person tells you, and what each film is about.	从你已有的信息开始：大多数人喜欢什么，这个人告诉了你什么，以及每部影片讲的是什么。
+Step by step	逐步查看
+Step to the next	到下一片的距离
+Steps in a walk	每次散步的步数
+Steps × looks for each step × time for one look.	步数 × 每步看的次数 × 看一次的时间。
+Stop in time	及时停下
+Stop when x reaches	x 达到多少时停止
+Store in mean a dict with the average temperature of every city.	在 mean 里存一个字典，内容是每个城市的平均温度。
+Store it under the name	存到这个名字里
+Store the sum 1 + 2 + 3 and so on up to 100 in total. Let a loop do it.	把 1 + 2 + 3 一直加到 100 的总和存进 total。让循环来做。
+Storing them is easy. Finding the right words in them is not.	存储很容易。要在里面找到合适的内容就不容易了。
+Strange sounds	奇怪的声音
+Strangers are taken for the owner	陌生人会被当成本人
+Sunday	星期日
+Swap two values	交换两个值
+Switch number and text	切换数字和文本
+Switch on one idea at a time. Then find the best mix.	每次只打开一个想法。然后找出最好的组合。
+Switch the notes on and off. How much is left to guess?	打开和关闭各项记录。还剩多少要猜？
+Take a text apart	把文本拆开
+Take the mean of seven days, and move on day by day. The rhythm of the week disappears. What stays is the trend.	取七天的平均，再一天一天往后移。一周的节奏消失了，留下来的就是趋势。
+Take the trend away and average all Mondays, all Tuesdays and so on. That is the season. What is left over is the rest.	去掉趋势，再把所有星期一平均，所有星期二平均，依此类推，得到的就是季节。剩下的部分就是剩余。
+Take tokens from the likeliest down until their chances reach the limit.	从最可能的词元开始往下取，直到它们的概率之和达到界限。
+Talking	通信
+Talking takes time. With twice as many machines the work halves, but the talking does not. So the gain gets smaller and smaller.	通信需要时间。机器增加一倍，工作时间减半，通信时间却不会。所以好处越来越小。
+Taste as two short lists	用两份短列表表示口味
+Teach a line by itself	让直线自己学会
+Test each change on its own	把每项改动单独测试
+Test it as time runs	按时间的顺序来测试
+Text stands in quotes and is shown as it is. Numbers stand without quotes, and the computer can calculate with them.	文本写在引号里，会原样显示。数字不加引号，计算机可以用它们来计算。
+That follows the words harder, and words are vague about places.	那会更严格地照文字来，可是文字说不清位置。
+That happens when the limit is too tight.	那是界限太紧时才会发生的。
+That is a lot of work. Five seconds with 24 frames each are 120 pictures.	这个工作量很大。五秒钟，每秒 24 帧，就是 120 张图片。
+That is a position. A list is made for it.	那是一个位置。列表才是为此准备的。
+That is a problem for a search by exact words.	那是按原词搜索才会有的问题。
+That is part of its job, and easy to undo.	这是它工作的一部分，而且很容易撤销。
+That is picking luck, not a better model.	那是在挑运气，不是更好的模型。
+That is the share of words that were right.	那是正确的词所占的比例。
+That is what append does with a list.	那是 append 对列表做的事。
+That it should think longer	学到应该思考得更久
+That needs numbers: 5 + 5, without quotes.	那需要数字：5 + 5，不加引号。
+That only makes the score look good.	那只会让分数显得好看。
+That was the last one. Every exercise is solved.	这是最后一题。所有练习都完成了。
+That would be a batch of 64.	那是每批 64 个。
+That would be replace(" ", "").	那是 replace(" ", "")。
+That would be the slow way.	那就是慢的做法了。
+The Code lab has the modules math, random and statistics. For numpy and others, take your program to a Python on your computer.	代码实验室里有 math、random 和 statistics 模块。要用 numpy 等其他模块，请把程序拿到你电脑上的 Python 里运行。
+The alarm rings all day, and mostly for nothing. What do you do?	警报响了一整天，而且大多没有事。你怎么做？
+The answer drowns in other text	答案会淹没在其他文字里
+The answer is {}.	答案是 {}。
+The batch has become too easy	批次变得太简单了
+The batch you want ÷ the examples that fit.	想要的批次 ÷ 装得下的样本数。
+The big network looks at everything	大网络查看所有商品
+The blank keeps the two groups of o apart.	空白把两组 o 分开了。
+The calendar is known in advance.	日历是提前就知道的。
+The careful model needs {} thousandths of a second for a page. How many seconds does it need for {} pages?	仔细的模型读一页需要千分之 {} 秒。它读 {} 页需要多少秒？
+The centre is the middle: add the numbers and divide by how many there are.	中心就是中间：把数字加起来，再除以个数。
+The colon after the question was missing	问题后面少了冒号
+The computer reads the lines from top to bottom, one at a time. Each print starts a new line on the screen.	计算机从上到下一行一行地读。每个 print 都会在屏幕上另起一行。
+The critic expected 8 and the move brought 5. What happens?	评论家预期 8 分，这个动作带来了 5 分。会发生什么？
+The data is the same	数据是相同的
+The days after the ones it learned from	选学习用的日子之后的那些天
+The days that are easiest to guess	选最容易猜的日子
+The detail is not in there.	那个细节不在里面。
+The dict has no such key. Ask with "in" first, or use get().	字典里没有这个键。先用 "in" 问一问，或者用 get()。
+The difference is what counts.	算数的是差值。
+The direction hardly changes on the way	因为一路上方向几乎不变
+The drawing does not matter.	怎么画并不重要。
+The error is about a name, not about a number.	这个错误说的是名字，不是数字。
+The examples are the same.	样本还是那些样本。
+The file is still called data.csv, but someone has corrected a price. Same name, other data.	文件仍然叫 data.csv，但有人改正了一个价格。名字相同，数据不同。
+The file must be large	文件必须很大
+The film has as many frames as before.	影片的帧数和之前一样多。
+The first search is fast but rough. It compares places on the map and brings back many pages at once.	第一次搜索很快但很粗略。它比较地图上的位置，一次带回许多页面。
+The function calls itself without an end. It needs a case where it simply returns.	这个函数不停地调用自己。它需要一种能直接返回的情况。
+The function needs more values than it was given in the brackets.	这个函数需要的值比括号里给它的多。
+The function was given more values than it takes.	给这个函数的值比它能接收的多。
+The guesses are sales without the last day, the truth is sales without the first day.	猜测是去掉最后一天的 sales，真实值是去掉第一天的 sales。
+The guesses are: b, o, o, blank, o, k. Which word is it?	猜测是：b、o、o、空白、o、k。这是哪个单词？
+The hidden film was in the first five for {} of {} people. Which share is that, from 0 to 1?	藏起来的影片在 {} 人那里进了前五名，总共 {} 人。比例是多少（0 到 1）？
+The inner brackets first. What comes back goes into the function again.	先算里面的括号。返回的结果再放进函数一次。
+The inner sizes must be equal; the outer ones remain.	里面的两个大小必须相等，外面的两个保留下来。
+The inputs are no longer like the ones it learned from: that is drift.	输入不再像它学习时见过的那样：这就是漂移。
+The job can be done, and a trick opens no door	任务可以完成，而且骗局打不开任何一扇门
+The job can be done, but {} of 3 doors are open to a trick	任务可以完成，但 3 扇门中有 {} 扇会被骗局打开
+The job is to sum up your mails. Which keys does the agent really need?	任务是总结你的邮件。智能体真正需要哪些钥匙？
+The key {} is not there. Python stops.	没有 {} 这个键。Python 停下了。
+The kind of value does not matter. It was never handed back.	是哪种值都没有关系。它根本没有被交回来。
+The largest value	最大的值
+The last line says: NameError: name 'prise' is not defined. What do you check first?	最后一行写着：NameError: name 'prise' is not defined。你先检查什么？
+The learned roads are not perfectly straight, but nearly. So a few steps can be enough.	学到的路并不完全笔直，但差不多。所以几步就可能够了。
+The line above ends with a colon, so the next line must begin four spaces further in.	上一行以冒号结尾，所以下一行开头要多缩进四个空格。
+The list has no such place. The first is 0 and the last is its length minus 1.	列表里没有这个位置。第一个是 0，最后一个是长度减 1。
+The list is [5, 8, 2]. Which value is at position 1?	列表是 [5, 8, 2]。位置 1 上是哪个值？
+The loop adds each number to the total, one after the other.	循环把每个数字一个接一个地加到总和上。
+The loop ends after {} rounds. x is {}	循环在 {} 轮后结束。x 是 {}
+The machine hums at night	机器夜里嗡嗡响
+The map already knows both words.	地图已经认识这两个词了。
+The mean adds everything up, so one wild number pulls it. Add and divide.	平均值会把所有数字加起来，所以一个离谱的数字就能拉偏它。相加再相除。
+The melody and the timing	旋律和节奏
+The missing word counts too.	漏掉的词也要算。
+The model does not even know the length.	模型连影片有多长都不知道。
+The model guessed {}, where - is the blank. Which word is it?	模型猜的是 {}，其中 - 是空白。这是哪个单词？
+The model has forgotten something	模型忘掉了一些东西
+The model is finished then	那时模型就完成了
+The model writes a name and some values. Your program finds the function and runs it.	模型写出一个名字和几个值。你的程序找到对应的函数并运行它。
+The molecule stays as it is.	分子还是原来的样子。
+The move becomes less likely	这个动作的可能性变小
+The name after for is a variable. In every round it holds the next value of the list.	for 后面的名字是一个变量。每一轮它都存着列表里的下一个值。
+The name of the weekday	星期几的名称
+The names are never read.	名字从来不会被读取。
+The network is not needed any more	因为不再需要网络了
+The new picture has nothing left of yours. What do you change?	新图片里完全看不到你原图的影子。你该改什么？
+The number 3	数字 3
+The number is written on the page, so it can be found.	编号就写在页面上，所以能找到。
+The number of colours in it	图里颜色的数量
+The number of documents	文档的数量
+The number of looks the network takes	网络要看的次数
+The number of names on the left does not fit the number of values on the right.	左边名字的个数和右边值的个数对不上。
+The number of texts does not push kappa to 0.	文本的数量不会把 kappa 拉到 0。
+The number of words you write	你写的字数
+The numbers or lists grew too large for the Code lab. Most often a loop runs too long.	数字或列表变得太大，代码实验室装不下了。最常见的原因是循环运行得太久。
+The one with the hit on place 1	命中在第 1 位的那份
+The one with the hit on place 5	命中在第 5 位的那份
+The operation is for the whole array, not for one place.	这个运算针对整个数组，而不是某一个位置。
+The opposite: a long slice tells tones apart better.	正好相反：片越长，音高分得越清楚。
+The other 6 rows are not in the sum, so they do not count.	另外 6 行不在总和里，所以不算。
+The other way cuts every table into strips. All cards work on each layer together. They wait less, but need very fast cables.	另一种办法是把每张表格切成长条。所有卡一起处理每一层。它们等待得更少，但需要非常快的线缆。
+The page with the answer ({}) is in place {}	包含答案的页面（{}）排在第 {} 位
+The page with the highest score is read first.	分数最高的页面最先读。
+The person who asks	提问的人
+The places stay. Only the limit moves.	位置不变，只有界限在动。
+The program around the model	模型外面的程序
+The program did not run anything. The error goes back to the model	程序什么都没有运行。错误会交回给模型
+The program ran on, but only its first steps are shown here.	程序还继续运行了，但这里只显示最开始的步骤。
+The program stops with an error. Repair that first.	程序出错停下了。先把错误改好。
+The question is fine. Its answer is simply False.	这个问题没有错。它的答案就是 False。
+The question of the loop has two parts: x < goal and steps < 10.	循环的问题有两个部分：x < goal 和 steps < 10。
+The quotes make it text. Python does not calculate inside a text.	引号让它成为文本。Python 不会计算文本里的内容。
+The recipe is filled in, with sales as the column to predict. Press Start Training. A loss of 1 is no better than always saying the average, 0 is perfect.	配方已经填好，要预测的列是 sales。按“开始训练”。损失为 1 表示不比总是回答平均值更好，0 表示完美。
+The result is what comes out. The seed goes in.	结果是出来的东西，种子是放进去的东西。
+The result is written into the text. The model reads it and answers in a sentence.	结果会写进文本里。模型读到它，再用一句话回答。
+The right page is found for 95 of 100 questions, but only 60 answers are right. What do you work on?	100 个问题中有 95 个找到了正确的页面，但只有 60 个回答是对的。你该改进什么？
+The right page is found for {}% of the questions. {}% of those answers follow the page. How many % are right in the end?	{}% 的问题找到了正确的页面。其中 {}% 的回答照着页面来。最后有百分之多少是正确的？
+The right page was not among the fifty that were brought. Can the second look save it?	正确的页面不在带回来的五十页里。再看一遍能挽救吗？
+The rule behind the data is y = 2x + 1, but the program does not know it. Finish the loop: move w and b a small step against their slopes. After 500 rounds w must be close to 2 and b close to 1.	数据背后的规则是 y = 2x + 1，但程序不知道。完成这个循环：让 w 和 b 朝着各自斜率的反方向走一小步。500 轮之后，w 必须接近 2，b 接近 1。
+The rule same as a week ago reaches about 0.45 here. If you are not below 0.2, change one thing and train again: more epochs, or another learning rate.	在这里，“和一周前一样”这条规则大约能达到 0.45。如果你没有降到 0.2 以下，就改动一样再训练一次：增加轮数，或者换一个学习率。
+The rules of football	足球的规则
+The sales of last week	上周的销量
+The same answers as before	和以前一样的回答
+The same code: it is the same data	代码相同：是同一份数据
+The screen is for people. The program itself got nothing back.	屏幕是给人看的。程序自己什么都没有拿到。
+The search	搜索
+The search by meaning	按意义搜索
+The search for exact words	按原词搜索
+The second line stored a new value in x.	第二行在 x 里存了一个新值。
+The sketch holds the places, the words fill them in. The same lines become a summer day or a winter night.	草图决定位置，文字填充内容。同样的线条可以变成夏日，也可以变成冬夜。
+The slices are made much longer. What gets worse?	把片切得长很多。什么会变差？
+The slope of x² is 2 × x.	x² 的斜率是 2 × x。
+The smaller error wins. A model must beat the simple guess.	误差小的胜出。模型必须胜过简单的猜测。
+The sound gets louder	声音会变大
+The spaces at the start of the lines do not fit together. Lines of one block begin at the same place.	各行开头的空格对不上。同一个代码块里的行要从同一个位置开始。
+The spelling of the name	名字的拼写
+The start would still be almost pure noise.	起点仍然几乎是纯噪声。
+The straight road	笔直的路
+The test was useless	这个测试没有用
+The text without spaces	去掉空格的文本
+The tones can no longer be told apart	再也分不清各个音高
+The tool ran and gave back: {}	工具运行了，返回：{}
+The top counts most, because people look there first. So a hit on place 1 is worth 1, and on place 3 only half.	最上面的最重要，因为人们先看那里。所以命中第 1 位值 1，命中第 3 位只值一半。
+The tries that were right are made more likely, the wrong ones less. After many rounds more tries come out right.	做对的尝试会变得更可能出现，做错的则更少出现。经过许多轮后，做对的尝试越来越多。
+The true mean is about {}, give or take {}	真正的平均值约为 {}，上下相差 {}
+The two kinds of value do not fit together here. type(x) shows which kind a value is.	这两种值在这里不能一起用。type(x) 会显示一个值是哪一种。
+The two o side by side are joined into one.	紧挨着的两个 o 会合并成一个。
+The voices move closer together	各个声音会彼此靠近
+The width is shared equally between the heads.	宽度平均分给各个头。
+The word "left" written three times	把“左边”这个词写三遍
+The word the is on every page and says nothing. A word that stands on one page only says a lot.	the 这个词每一页都有，说明不了什么。只在一页上出现的词却很能说明问题。
+Then every real fault is missed.	那样所有真正的故障都会漏掉。
+Then it decides how long each sound lasts and how high the voice goes. This is the melody of speech.	然后它决定每个音持续多久，声调有多高。这就是说话的旋律。
+Then it finds a trick. It tips out its bin and picks up the same dirt again. Many points, but the room never stays clean.	后来它发现了一个窍门：把垃圾桶倒出来，再捡一遍同样的垃圾。分数很高，房间却永远不干净。
+Then it would ring even more.	那样会响得更多。
+Then kappa would be high.	那样 kappa 会很高。
+Then nobody would ever find it.	那样就永远没有人会发现它。
+Then play again and take the next small step. This method is called PPO, and it has trained many chat models.	然后再试一轮，走下一小步。这种方法叫作 PPO，许多聊天模型就是用它训练的。
+Then storing them would be useless.	那样的话，存起来就没有用了。
+Then take 16 four times, one after the other. Keep adding up the gradients, and do not move the weights yet.	那就一个接一个地处理四次，每次 16 个。不断把梯度累加起来，先不要改动权重。
+Then test it. A loop goes through animals whose answer you know, and counts the right guesses.	然后测试它。循环会逐个检查你已经知道答案的动物，并数出猜对的次数。
+Then the cable is needed in every layer.	那样每一层都要用到线缆。
+Then the checksums would be equal.	那样校验和就会相同。
+Then the model knows days that come later.	那样模型就知道了后面的日子。
+Then the pieces cannot overlap	那样各段就不能重叠了
+Then they talk. They take the mean of their gradients, and all make the same step. So the four copies stay equal.	然后它们互相通信。它们取各自梯度的平均值，再一起走同样的一步。所以四份副本始终相同。
+Then you know even less.	那样你知道的就更少了。
+There are two ways to spend 16 bits. One keeps more digits. The other, called bf16, keeps the range, so huge and tiny numbers still fit.	16 位有两种用法。一种保留更多数字位。另一种叫 bf16，保留的是范围，所以极大和极小的数字都装得下。
+There is a closing bracket without its opening one, or of another kind.	有一个右括号没有对应的左括号，或者两边的种类不同。
+There is no position {}. Python stops.	没有位置 {}。Python 停下了。
+There is no worse try to compare with.	没有更差的尝试可以比较。
+There were too few texts	文本太少了
+These are the rows that were thrown away.	这些是被去掉的行。
+These two know each other already	这两个人已经认识了
+They agree	意见一致
+They agree on 16 of 20. That sounds good. But both say yes most of the time, so they would often agree by pure chance.	他们在 20 段里有 16 段意见一致。听起来不错。但两人大多数时候都回答“是”，所以纯靠碰巧也常常会一致。
+They are equally good	两份一样好
+They are known, so they are fine.	它是已知的，所以没问题。
+They are small, but that is not the reason.	它们确实很小，但这不是原因。
+They are smaller than a picture	它们比一张图片还小
+They can, and very fast.	它们会，而且非常快。
+They change with every visitor	它们会随每位访客而变
+They copied from each other	他们互相抄了答案
+They cost the same.	两者的开销一样。
+They do not depend on who is asking	它们不取决于是谁在问
+They have similar names	它们的名字相似
+They often meet on the same walks	它们经常出现在同一次散步里
+They were drawn side by side	它们画在一起
+Things	商品
+This idea alone: {}	只用这个想法：{}
+This is a recorded run of a coding agent. Press Replay. Find the loop you wrote: the model asks, a tool answers, the model goes on.	这是一个编程智能体的运行记录。按“重放”。找出你写过的那个循环：模型提出请求，工具回答，模型继续。
+This is how a program counts words. A word it has seen goes up by one. A new word starts at 1.	程序就是这样数单词的。见过的词加一，新词从 1 开始。
+This is how every language model begins: which words are there, and how often?	每个语言模型都是这样开始的：有哪些词，各出现多少次？
+This kind of value cannot be changed. Build a new one instead.	这种值不能修改。请新建一个来代替。
+This kind of value has no such command. Check the spelling, and which kind of value it is.	这种值没有这个命令。检查拼写，也看看这个值是哪一种。
+This line begins further in than the one above, for no reason. Take the spaces at its start away.	这一行比上一行缩进得更多，却没有理由。把开头的空格去掉。
+This model needs 140 GB, and one card has 24 GB. No single card can hold it, so it must be cut.	这个模型需要 140 GB，而一张卡只有 24 GB。没有哪张卡能单独装下它，所以必须切开。
+This program has three mistakes. Run it, read the error, repair one, and run it again.	这个程序有三个错误。运行它，读错误信息，改好一个，再运行一次。
+This text is not a number, so it cannot become one.	这段文本不是数字，所以不能变成数字。
+Three loops: over the rows of a, the columns of b, and the numbers in between.	三个循环：a 的各行，b 的各列，以及中间的各个数字。
+Thursday	星期四
+Tiny steps would be rounded away	极小的步会在舍入中消失
+To delete photos for good	永久删除照片
+To filter, go through the rows with for, and keep those where the answer to if is yes.	要筛选，就用 for 逐行查看，把 if 回答为“是”的行留下。
+To get one list, for any size and any order	为了得到一份列表，不管大小和顺序如何
+To hide which atoms are in it	为了隐藏里面有哪些原子
+To it, all long numbers look much the same.	在它看来，所有长数字都差不多。
+To make a new album	新建相册
+To make the molecule heavier	为了让分子更重
+To play faster	为了播放得更快
+To search a long document, you first cut it into pieces. Then each piece can be found by itself.	要在长文档里搜索，先把它切成小段。这样每一段都能单独被找到。
+To see the photos	查看照片
+Together: {}. Which idea was it?	合在一起：{}。是哪个想法起的作用？
+Tomorrow is like today: that costs nothing. A model is worth its work only if it misses by less. Write the program that measures it.	明天和今天一样：这不花任何代价。只有误差更小，模型才值得去做。写一个程序来测量它。
+Tomorrow's number of guests	明天的顾客人数
+Too big for one	一张卡装不下
+Train on the table	用这张表格训练
+Train the same model twice on the same data, and the scores differ. Chance picks the first weights and the order of the examples.	用同样的数据把同一个模型训练两次，分数会不一样。最初的权重和样本的顺序都由随机决定。
+Training loss falls, validation loss rises: stop earlier, add data or keep it simpler.	训练损失下降，验证损失上升：早点停止，增加数据，或者让模型更简单。
+Trend, season, rest	趋势、季节、剩余
+Tries	尝试次数
+Tries × the share for exploring.	尝试次数 × 探索的比例。
+Truth − guess so far. The next tree learns this.	真实值 − 目前的猜测。下一棵树学习的就是这个。
+Try every number from 2 to n − 1. As soon as one goes in, return False.	从 2 到 n − 1 逐个试。只要有一个能整除，就返回 False。
+Try other limits and count again. When the computer looks for the best limit itself, that is machine learning.	试试别的界限，再数一次。如果让计算机自己去找最好的界限，那就是机器学习。
+Tuesday	星期二
+Two atoms are {} bonds apart. After how many rounds has one heard of the other?	两个原子相隔 {} 个键。多少轮之后，一个会听到另一个的消息？
+Two empty lists. abs(p − a) <= abs(p − b) decides. Then sum ÷ len for each.	两个空列表。用 abs(p − a) <= abs(p − b) 来决定。然后对每组计算 sum ÷ len。
+Two equal choices are 1 bit, four are 2, eight are 3.	两个均等的选择是 1 比特，四个是 2，八个是 3。
+Two files have the same name, but different checksums. What do you know?	两个文件名字相同，校验和却不同。你能知道什么？
+Two numbers: they are added. {}	两个数字：相加。{}
+Two people agree on 90 of 100 texts, but kappa is close to 0. How can that be?	两个人在 100 段文本里有 90 段意见一致，kappa 却接近 0。这怎么可能？
+Two people each say yes to {}% of the texts, without reading them. How often do they agree, from 0 to 1?	两个人不读文本，各自对 {}% 的文本回答“是”。他们意见一致的频率是多少（0 到 1）？
+Two people have {} friends in common. The first has {} more, the second {} more. How well do they fit, from 0 to 1?	两个人有 {} 个共同的朋友。第一个人另外还有 {} 个，第二个人另外还有 {} 个。他们有多匹配（0 到 1）？
+Two people, one answer	两个人，一个答案
+Two print lines. The word needs quotes, the number does not.	两行 print。单词需要引号，数字不需要。
+Two texts fit together. Only a text and a number do not.	两段文本可以放在一起。只有文本和数字不行。
+Two texts: they are joined. {}	两段文本：连接。{}
+Two values have the positions 0 and 1	两个值的位置是 0 和 1
+Two values stand side by side with nothing between them. Often a comma or a plus is missing.	两个值紧挨着，中间什么都没有。通常是漏了逗号或加号。
+Two ways of searching	两种搜索方式
+Type a sentence and press Go. You see every layer work until the next word is chosen.	输入一句话，按“开始”。你会看到每一层都在工作，直到选出下一个词。
+Under Logical layers you see the parts in their order: first words become numbers, then layer after layer passes its result on, and at the end the next word is chosen. Click a layer to see where it lies in the file.	在“逻辑层”下面，你会按顺序看到各个部分：先把词变成数字，然后一层接一层传递结果，最后选出下一个词。点击某一层，就能看到它在文件里的位置。
+Until it is enough	直到足够为止
+Use more seeds, and change how much the runs differ.	使用更多种子，并改变各次运行之间的差别。
+Use more steps	增加步数
+Value {}	值 {}
+Value − expected, then divide by the usual spread.	值 − 预期，再除以平时的离散程度。
+Votes for yes ÷ all votes.	投“是”的票数 ÷ 总票数。
+Wait for the first token + tokens ÷ speed.	等待第一个词元的时间 + 词元数 ÷ 速度。
+Walks from each dot	每个点散步的次数
+Watch a real one	看一个真正的智能体
+Waves in a second × seconds.	每秒的波数 × 秒数。
+Wednesday	星期三
+Weight of the crowd	大众的分量
+What brings two dots close together on the map?	是什么让两个点在地图上靠近？
+What does "red green blue".split() give?	"red green blue".split() 会得到什么？
+What does print("2 + 3") show?	print("2 + 3") 会显示什么？
+What does print("5" + "5") show?	print("5" + "5") 会显示什么？
+What does the cake cost?	蛋糕多少钱？
+What does this player learn?	这名球员学到了什么？
+What does this show: {}	这会显示什么：{}
+What input() reads: one answer per line	input() 读取的内容：每行一个回答
+What is not in its text, it cannot see.	不在它文本里的内容，它看不到。
+What is the last number that range(10) gives?	range(10) 给出的最后一个数字是什么？
+What is the third value?	第三个值是什么？
+What is wrong?	哪里不对？
+What makes a picture slow to paint?	是什么让画一张图变慢？
+What the agent remembers	智能体记得什么
+What the model wrote	模型写下的内容
+What the names hold at the end	结束时各个名字里存的值
+When Python cannot go on, it stops and shows an error. This happens to everyone, every day, and nothing is broken.	Python 无法继续时，会停下来显示一个错误。每个人每天都会遇到，并没有弄坏任何东西。
+When an answer from your documents is wrong, there are two possible faults. Perhaps the right page was never found.	根据你的文档给出的回答出错时，可能有两种原因。也许根本没找到正确的页面。
+When does the full-size picture appear?	完整大小的图片什么时候出现？
+When it hears no new letter, it writes a blank. Two equal letters need a blank between them, or they become one.	没有听到新字母时，它就写一个空白。两个相同的字母之间需要有空白，否则会并成一个。
+When x is 10	当 x 是 10 时
+When you come in, only your own place is new. The nearest things are picked, and the big network sorts just those few.	你进来时，只有你自己的位置是新的。挑出离你最近的商品，大网络只给这几件排序。
+Where do a film's two numbers come from?	影片的两个数字是从哪里来的？
+Where does the seed belong?	种子应该记在哪里？
+Whether Python is installed	Python 有没有安装
+Which data was it?	用的是哪份数据？
+Which day is it {} days after Monday?	星期一之后第 {} 天是星期几？
+Which error does this give: {}	这会产生哪种错误：{}
+Which number is the biggest?	哪个数字最大？
+Which page answers?	哪个页面能回答？
+Which question is a dictionary made for?	字典适合回答哪个问题？
+Which screws does X-204 need?	X-204 需要哪种螺丝？
+Which two people will meet next? To test a method, hide some lines that you know. A good method finds them again.	接下来哪两个人会相识？要检验一种方法，就把一些你已知的连线藏起来。好的方法能把它们找回来。
+Who runs the tool?	是谁在运行工具？
+Who will meet next?	下一次谁会相识？
+Whose voice?	这是谁的声音？
+Why add up the atoms at the end?	为什么最后要把原子加起来？
+Why are the weights also kept in 32 bits?	为什么权重还要用 32 位另存一份？
+Why can the places of the things be stored?	为什么商品的位置可以存起来？
+Why do the frames look at each other?	为什么各帧要互相看？
+Why does a straight road need few steps?	为什么直路只需要几步？
+Why not simply make every piece very big?	为什么不干脆把每一段都切得很大？
+Why stop at a small change?	为什么只做小改动就停下？
+Why take the mean of exactly seven days?	为什么正好取七天的平均？
+Width × height × 3, because each colour pixel holds red, green and blue.	宽 × 高 × 3，因为每个彩色像素包含红、绿、蓝。
+With a few big steps you leave the bend and miss the goal. Many small steps stay close, but every look takes time.	只走几大步，就会偏离弯道，错过目标。走很多小步能贴着路，但每看一眼都要花时间。
+With a finished model, go the other way: take one part out and measure again. If the score does not fall, you do not need that part.	对于已经完成的模型，就反过来做：拿掉一个部分，再测一次。如果分数没有下降，你就不需要那个部分。
+With a list you write a loop. With an array you write a * 3 once, and every number is multiplied.	用列表时，你要写一个循环。用数组时，只写一次 a * 3，每个数字就都乘好了。
+With all four, anybody can repeat it. If one is missing, you have to guess again.	四样都有，谁都能重复它。缺了一样，你就又得猜。
+With such a place, a machine can also speak in that voice. So never copy a voice without asking its owner.	有了这样的位置，机器也能用那个声音说话。所以没有征得本人同意，绝不要复制别人的声音。
+Without a critic it would.	没有评论家的话，会是这样。
+Without it, it cannot sort them.	没有这个权限，它就无法分类。
+Without quotes: {}. With quotes: {}	不加引号：{}。加引号：{}
+Without reading the mails it cannot do its job	不读邮件，它就无法完成任务
+Words in a piece	每段的词数
+Words say well what is in a picture. They say badly where. The same words give a new layout each time.	文字很会说图里有什么，却不太会说在哪里。同样的文字每次都会给出新的布局。
+Work like a professional	像专业人士一样工作
+Work out how many rows stay for training with int(). Then cut with rows[:k] and rows[k:].	用 int() 算出有多少行留给训练。然后用 rows[:k] 和 rows[k:] 来切。
+Work out the right side	算出右边
+Work out the right side, then store it in x. Go line by line.	先算出右边，再存进 x。一行一行来。
+Work shared by many	多台机器分担工作
+Work ÷ machines, plus the time for talking.	工作时间 ÷ 机器数，再加上通信时间。
+Write Python and run it here, with nothing to install	在这里编写并运行 Python，无需安装任何东西
+Write Python and run it here, with nothing to install.	在这里编写并运行 Python，无需安装任何东西。
+Write a function	写一个函数
+Write a function that judges a model	写一个评判模型的函数
+Write a program	写一个程序
+Write accuracy(said, truth). It gives back the share of places where the two lists say the same.	写出 accuracy(said, truth)。它返回两个列表内容相同的位置所占的比例。
+Write attend(q, keys, values). Score every key with the dot product with q, turn the scores into shares with softmax, and give back the sum of values times shares.	写出 attend(q, keys, values)。用每个键与 q 的点积给它打分，用 softmax 把分数变成份额，返回 values 乘以份额的总和。
+Write celsius(f). It gives back (f − 32) × 5 ÷ 9.	写出 celsius(f)。它返回 (f − 32) × 5 ÷ 9。
+Write cosine(a, b): the dot product of the two lists, divided by the length of a times the length of b. The length is the root of the sum of the squares.	写出 cosine(a, b)：两个列表的点积，除以 a 的长度乘以 b 的长度。长度是平方和的平方根。
+Write dot(a, b). It multiplies the numbers at the same place and adds everything up. Every layer of a network does this.	写出 dot(a, b)。它把相同位置上的数字相乘，再全部加起来。网络的每一层都在做这件事。
+Write down every run	记下每一次运行
+Write guess(x, rows). Each row is a pair of a number and a name. Give back the name whose number is closest to x.	写出 guess(x, rows)。每一行是一个数字和一个名字组成的一对。返回数字最接近 x 的那个名字。
+Write in word: "above" when x is bigger than 0, "below" when it is smaller, and "zero" otherwise.	在 word 里存入：x 大于 0 时存 "above"，小于 0 时存 "below"，否则存 "zero"。
+Write is_prime(n). It gives back True when only 1 and n itself go into n. 1 is not a prime number.	写出 is_prime(n)。如果只有 1 和 n 自己能整除 n，它就返回 True。1 不是质数。
+Write learn(text). It gives back a dict: for every word, the word that follows it most often. If two follow equally often, take the one that came first.	写出 learn(text)。它返回一个字典：对每个词，给出最常跟在它后面的词。如果两个词出现得一样多，就取先出现的那个。
+Write matmul(a, b). The number in row i and column j is row i of a times column j of b, added up.	写出 matmul(a, b)。第 i 行第 j 列的数字，是 a 的第 i 行乘以 b 的第 j 列再加起来。
+Write median(v). It puts the numbers in order and gives back the middle one. With an even count it gives the average of the two in the middle.	写出 median(v)。它把数字按大小排好，返回中间的那个。如果个数是偶数，就返回中间两个的平均值。
+Write merge(pieces). Find the two neighbours that stand side by side most often, and join them everywhere. Give back the new list. If two pairs are equally frequent, take the one that came first.	写出 merge(pieces)。找出最常挨在一起的两个相邻片段，把它们在所有地方都连起来。返回新的列表。如果两对出现得一样多，就取先出现的那对。
+Write miss(guesses, truth): the average distance between the two lists. Then store in simple the miss of the rule tomorrow is like today, for the list sales.	写出 miss(guesses, truth)：两个列表之间的平均距离。然后对列表 sales，把“明天和今天一样”这条规则的误差存进 simple。
+Write neuron(x, w, b): multiply the inputs by the weights, add everything up, add b, and give back 0 if the result is below 0.	写出 neuron(x, w, b)：把输入乘以权重，全部加起来，再加上 b，如果结果小于 0 就返回 0。
+Write run(plan). Each step of the plan is a pair: the name of a tool and its list of inputs. Where an input is the text last, put in the result of the step before. Give back the final result.	写出 run(plan)。计划里的每一步是一对：工具的名字和它的输入列表。如果某个输入是文本 last，就换成上一步的结果。返回最后的结果。
+Write scale(v). It gives back a new list where the smallest value has become 0, the largest 1, and the rest lies in between.	写出 scale(v)。它返回一个新列表，其中最小的值变成 0，最大的变成 1，其余的在两者之间。
+Write score(question, page). It gives back how many different words of the question are also in the page. Capital letters do not count.	写出 score(question, page)。它返回问题里有多少个不同的词也出现在页面里。不区分大小写。
+Write scores(said, truth) for lists of 0 and 1. It gives back two numbers: of all the ones it said, how many were right, and of all the true ones, how many it found.	写出 scores(said, truth)，两个列表里都是 0 和 1。它返回两个数字：它说是 1 的里面有多少是对的，以及真正是 1 的里面它找到了多少。
+Write search(question, pages). It gives back the position of the page that fits best: add up the weights of the question's words that are on the page. If two are equal, take the first.	写出 search(question, pages)。它返回最匹配的页面的位置：把问题中出现在该页面上的词的权重加起来。如果两个相等，取第一个。
+Write softmax(v). Take math.exp of every score and divide each by their sum. The results add up to 1.	写出 softmax(v)。对每个分数取 math.exp，再除以它们的总和。结果加起来等于 1。
+Write split(rows, share). It gives back two lists: the first rows for training, and the last ones for the test. share is the part for the test, for example 0.25.	写出 split(rows, share)。它返回两个列表：前面的行用于训练，最后的行用于测试。share 是测试所占的比例，例如 0.25。
+Write step(points, a, b). Every point joins the closer one of the two centres a and b. Give back the two new centres: the average of each group. A tie goes to a.	写出 step(points, a, b)。每个点归入 a 和 b 两个中心里更近的那个。返回两个新的中心：每组的平均值。距离相同时归 a。
+Write the import line at the top of the program.	把 import 这一行写在程序的最上面。
+Write the key in square brackets and you get its value. The word in asks whether a key is there.	在方括号里写上键，就能得到它的值。in 这个词用来问某个键在不在。
+Write the loop behind every AI agent yourself, then watch a real one at work.	亲手写出每个 AI 智能体背后的循环，然后看一个真正的智能体怎样工作。
+Write the name with a value in brackets, and the work is done with this value. return gives the result back.	写出名字，并在括号里放一个值，就会用这个值来做这段工作。return 把结果交回来。
+Write two lines, press Run to see what they print, then press Check.	写两行代码，按“运行”看看打印了什么，然后按“检查”。
+Write weight(word, pages). It gives back math.log(number of pages ÷ number of pages with the word). A word that is on every page gets 0. A word on no page gets 0 too.	写出 weight(word, pages)。它返回 math.log(页面总数 ÷ 包含这个词的页面数)。每一页都有的词得 0，哪一页都没有的词也得 0。
+Write your first programs	写出你的第一批程序
+Write your program here	在这里写你的程序
+Write: Answer only from this text. Paste the page you found, then ask. Ask also something that is not on the page: does it admit that?	写上：只根据这段文本回答。粘贴你找到的页面，然后提问。再问一件页面上没有的事：它会承认不知道吗？
+X-204 makes a noise	X-204 发出噪音
+X-204: the parts	X-204：零件
+X-205: the parts	X-205：零件
+Yes, 25 is enough	会，25 就够了
+Yes, if it gets more time	能，只要给它更多时间
+Yes, it beats the simple guess	是的，它胜过简单的猜测
+Yes, it is on the screen	能，它就在屏幕上
+Yes, it judges better	能，它判断得更准
+Yes, their places are close	能，它们的位置很近
+Yes. 3 of 4 is much more than 3 of 30.	是的。4 个里有 3 个，比 30 个里有 3 个多得多。
+Yes. 4 × 8 is 32.	是的。4 × 8 等于 32。
+Yes. 5 + 2 is worked out first, then stored in x.	是的。先算出 5 + 2，再存进 x。
+Yes. A big piece is about many things, so it fits no question well.	是的。一个大段讲了很多事情，所以和哪个问题都不太匹配。
+Yes. A faster cable helps more than another machine.	是的。更快的线缆比再加一台机器更有用。
+Yes. A sum does not care who comes first.	是的。求和不在乎谁排在前面。
+Yes. A thousand tiny steps could add up to nothing.	是的。一千个极小的步加起来，可能还是什么都没有。
+Yes. All that happens in one slice melts into one column.	是的。一片里发生的一切都融进了同一列。
+Yes. All the steps before happen in the small code.	是的。之前的所有步骤都在小编码里进行。
+Yes. Both are texts, so they are joined.	是的。两个都是文本，所以会连在一起。
+Yes. Compute them once, use them for everybody.	是的。算一次，就能给所有人用。
+Yes. Equal length and equal height sound lifeless.	是的。长短一样、高低一样，听起来就没有生气。
+Yes. Even one letter is enough.	是的。哪怕差一个字母也足够。
+Yes. Far away now counts as the same person.	是的。现在离得很远也算是同一个人。
+Yes. Good samplers need fewer of them.	是的。好的采样器需要的次数更少。
+Yes. High and low days cancel out.	是的。高的日子和低的日子互相抵消。
+Yes. It cuts at the spaces.	是的。它在空格处切开。
+Yes. It is seen at once.	是的。一眼就能看到。
+Yes. It is shown to people who like similar films.	是的。它会显示给喜欢类似影片的人。
+Yes. It starts at 0 and stops before 10. That makes ten numbers.	是的。它从 0 开始，在 10 之前停下。一共是十个数字。
+Yes. Less noise leaves more of your picture.	是的。噪声少一些，你的图片就保留得多一些。
+Yes. Lines say where, much better than words.	是的。说明位置，线条比文字强得多。
+Yes. Meeting often means belonging together.	是的。经常相遇，往往意味着属于一起。
+Yes. More and different cases tell you more.	是的。更多不同的情况能告诉你更多。
+Yes. New tries will show if it was right.	是的。新的尝试会说明它对不对。
+Yes. No try was better than the others.	是的。没有哪次尝试比别的更好。
+Yes. One short line, 1,000 additions.	是的。短短一行，1,000 次加法。
+Yes. Only return hands a value back to the program.	是的。只有 return 才会把值交回给程序。
+Yes. Only the kept rows are in the sum.	是的。总和里只有留下的行。
+Yes. Only the numbers between two floors must travel.	是的。只有两层楼之间的数字需要传送。
+Yes. Position 0 is 5, position 1 is 8.	是的。位置 0 是 5，位置 1 是 8。
+Yes. Slips are put right before they are carried along.	是的。失误在带到后面之前就被改正了。
+Yes. So one look is good for a long step.	是的。所以看一眼就够走一大步。
+Yes. That is how it will be used.	是的。以后就是这样使用它的。
+Yes. That is what the notes are for.	是的。笔记就是为此准备的。
+Yes. That is why it can check the form first.	是的。所以它可以先检查表单。
+Yes. The first two o join, the o after the blank is a new one.	是的。前两个 o 合并，空白后面的 o 是新的一个。
+Yes. The name is the key, the price is its value.	是的。名称是键，价格是它的值。
+Yes. The number must match sign by sign.	是的。编号必须一个字符一个字符地对上。
+Yes. The page is there, the answer does not follow it.	是的。页面就在那里，回答却没有照着它来。
+Yes. The red car stays red, and moves smoothly.	是的。红色的车一直是红色，而且移动得很平滑。
+Yes. The variable is probably called price.	是的。这个变量多半叫 price。
+Yes. Then agreeing is easy, even without reading.	是的。那样不读也很容易一致。
+Yes. Then check that real faults are still found.	是的。然后检查真正的故障是否仍能被发现。
+Yes. Then you see if the lead is bigger than the spread.	是的。这样就能看出领先的幅度是否大于离散程度。
+Yes. Then you see which one did it.	是的。这样就能看出是哪一项造成的。
+Yes. These chances are called the policy.	是的。这些概率叫作策略。
+Yes. They are moved until the known stars fit.	是的。它们会一直调整，直到与已知的星数相符。
+Yes. What stands in quotes is shown as it is.	是的。引号里的内容会原样显示。
+Yes. Without it the run cannot be repeated exactly.	是的。没有它，就无法精确地重复这次运行。
+Yes. You get exactly what you pay for.	是的。你奖励什么，就恰好得到什么。
+Yes: 2 mistakes for 10 words.	是的：10 个词里有 2 个错误。
+Yes: 5 − 8 = −3.	是的：5 − 8 = −3。
+Yesterday as a column	把昨天变成一列
+You ask about a "car". The page only says "vehicle". Will search by meaning find it?	你问的是“汽车”，页面上只写了“车辆”。按意义搜索能找到它吗？
+You can repeat it, and check the result	你可以重复它，并核对结果
+You can repeat it, but not check if it is the same	你可以重复它，但无法核对是否相同
+You cannot compare the two	两者无法比较
+You changed the data and the model size. The score fell. What do you do?	你改了数据，也改了模型大小。分数下降了。你怎么做？
+You double the machines, but training is hardly faster. Why?	你把机器增加了一倍，训练却几乎没有变快。为什么？
+You get 6 points. Is that good? If you expected 3, it is great. If you expected 9, it is not.	你得了 6 分。这算好吗？如果你预期 3 分，那很棒。如果你预期 9 分，那就不好。
+You get what you pay for	奖励什么，就得到什么
+You have {} days and make two columns: {} days back and {} days back. How many full rows are there?	你有 {} 天的数据，要做两列：{} 天前和 {} 天前。有多少行是完整的？
+You like your picture, but want an evening sky. So do not start from pure noise. Start from your picture with some noise on it.	你喜欢自己的图片，但想换成傍晚的天空。那就不要从纯噪声开始，而是从加了一些噪声的原图开始。
+You look for the invoice with the number 88-1207. Which search helps most?	你在找编号为 88-1207 的发票。哪种搜索最有帮助？
+You may be asked for a yes, but you do not run it yourself.	可能会请你点头同意，但工具不是由你运行的。
+You reward a chat model for long answers. What will you get?	你因为回答长而奖励聊天模型。你会得到什么？
+You see less well when something happens	更难看出事情发生在什么时候
+You set the limit very wide. What happens?	你把界限设得很宽。会发生什么？
+You stopped it.	你停止了程序。
+You try three ideas at once, and the score goes up by 5. Which idea was it? You cannot know.	你同时试了三个想法，分数提高了 5。是哪个想法起的作用？你无法知道。
+You want batches of 64 examples, because they give calm steps. But only 16 fit into the memory.	你想要每批 64 个样本，因为这样每一步更平稳。但内存里只装得下 16 个。
+You want batches of {}. Only {} examples fit in the memory. How many passes are added up before one step?	你想要每批 {} 个。内存里只装得下 {} 个样本。走一步之前要累加多少遍？
+You want the house exactly on the left. What helps most?	你希望房子正好在左边。什么最有帮助？
+You want to guess tomorrow. Which column is not allowed?	你想猜明天的销量。哪一列不能用？
+You wrote dot and softmax before. values are plain numbers here.	dot 和 softmax 你之前已经写过了。这里的 values 只是普通数字。
+Your first line	你的第一行代码
+Your machines are joined by a slow cable. How do you cut the model?	你的机器之间用很慢的线缆相连。你怎么切模型？
+Your new idea scores 1 point more, with one seed each. What now?	你的新想法高了 1 分，两边各只用了一个种子。现在怎么办？
+Your own functions	你自己的函数
+Your program is right for all 8 animals of your test. What does that tell you?	你的程序在测试的 8 只动物上全都答对了。这说明什么？
+Your program reads the form, checks it and runs the tool. The model itself runs nothing.	你的程序读取表单，检查它，然后运行工具。模型自己什么都不运行。
+Your question gets a place on the same map. The pieces that lie nearest are found.	你的问题在同一张地图上也有一个位置。离它最近的段会被找出来。
+a and b are texts. Store their average as a number in mean.	a 和 b 是文本。把它们的平均值作为数字存进 mean。
+a and b hold two numbers. Make them trade places. It must work for any numbers.	a 和 b 存着两个数字。让它们互换位置。对任何数字都必须有效。
+a form, nothing more	只是一张表单，仅此而已
+a goal	进球
+a house, a tree and the sun	一座房子、一棵树和太阳
+a is a NumPy array with 1,000 numbers. What does a + 1 do?	a 是一个有 1,000 个数字的 NumPy 数组。a + 1 会做什么？
+a line it cannot read	它读不懂的一行
+a little room is left to work in	留出一点运行空间
+a look after each step	每一步之后都查看
+a miss	没进
+a name it does not know	它不认识的名字
+a position that is not there	不存在的位置
+a summer day	夏日
+a winter night	冬夜
+abs(x − number) is the distance. Remember the smallest one so far and its name.	abs(x − 数字) 是距离。记住到目前为止最小的距离和它的名字。
+adding up	累加
+after one lucky try	一次碰巧成功之后
+after place 5: nothing	第 5 名之后：没有价值
+after the second look	再看一遍之后
+all 64 at once	64 个一次处理
+all fields are filled in	所有字段都填好了
+all talk in every layer	每一层都要互相通信
+almost the same place	几乎在同一个位置
+an autumn evening	秋天的傍晚
+and so on, for ever	就这样一直下去，没有尽头
+append() puts one more value at the end. len() tells how many values there are.	append() 在末尾再加一个值。len() 告诉你一共有多少个值。
+best order	最理想的排序
+beyond chance	超出碰巧的部分
+bigger model	更大的模型
+bok	bok
+book	book
+boook	boook
+both yes	都回答“是”
+bread	面包
+brought	带回来的
+by chance: {}	碰巧一致：{}
+cake	蛋糕
+cards of {} GB: {}	{} GB 的卡：{}
+chance of right and wrong tries together	对的和错的尝试合在一起的概率
+chance of the best move, seven runs each	最佳动作的概率，各运行七次
+checked first, then run	先检查，再运行
+clean floor	干净的地板
+cleans, then rests	打扫，然后休息
+cold	冷
+critic	评论家
+cups sold, day by day	每天卖出的杯数
+data	数据
+def gives a name to a piece of work. The lines below it say what to do. Nothing runs yet.	def 给一段工作起一个名字。它下面的行说明要做什么。这时还什么都不会运行。
+def, the name, the brackets, a colon. return gives the answer back.	def、名字、括号、冒号。return 把答案交回来。
+delete your files	删除你的文件
+digits	数字位
+dirt	垃圾
+distance from what was expected	与预期的距离
+dropout	dropout
+each mark: ten times longer	每一格：时间长十倍
+each slice becomes one column	每一片变成一列
+elif asks the next question when the first answer was no. else takes everything that is left. Only one way runs.	如果第一个回答为“否”，elif 就问下一个问题。else 接住剩下的所有情况。只有一条路会运行。
+error: a field is empty	错误：有一个字段是空的
+error: no such tool	错误：没有这个工具
+even steps for the ear	对耳朵来说间隔均匀
+every hour, for three days	每小时一次，共三天
+everything	全部
+exact words	原词
+exactly one run fits	正好有一次运行符合
+expected {}	预期 {}
+fallen off	掉下去了
+field missing	缺少字段
+file of notes	笔记文件
+first look	第一次看
+first search alone	只用第一次搜索
+fit: {}	匹配度：{}
+float() turns a text into a number. Add first, then divide.	float() 把文本变成数字。先相加，再相除。
+for people	用于人
+for takes the values of a list one after another. The lines moved to the right run once for each value.	for 依次取出列表里的值。向右缩进的行会为每个值运行一次。
+for things	用于商品
+four passes, then ÷ 4	四遍，然后 ÷ 4
+friends in common	共同的朋友
+fruit	水果
+gold: the pages that really help	金色：真正有帮助的页面
+good	好
+hardly better than chance	几乎不比碰巧好
+helper network	辅助网络
+how far off	偏离多远
+i % 3 == 0 means: 3 goes into i with nothing left. Ask about both first.	i % 3 == 0 的意思是：i 除以 3 没有余数。先问两者都满足的情况。
+if asks a question. The lines moved to the right below it belong to it. They run only when the answer is yes.	if 提出一个问题。它下面向右缩进的行都属于它，只有回答为“是”时才会运行。
+if, elif and else. Every question ends with a colon.	if、elif 和 else。每个问题都以冒号结尾。
+in the code	在编码里
+in the file of notes	在笔记文件里
+in the log	日志里的
+in the picture	在图片里
+input() waited for an answer and there was none. Write the answers in the box under the program, one per line.	input() 在等一个回答，却没有等到。把回答写在程序下面的框里，每行一个。
+int() makes a whole number from a text, and float() a number with a decimal point. str() makes a text from a number.	int() 把文本变成整数，float() 把文本变成带小数点的数。str() 把数字变成文本。
+it could be any of {} runs	可能是 {} 次运行中的任何一次
+it dissolves	它会溶解
+keep it	保留
+kinds that do not fit	对不上的种类
+known stars	已知的星数
+last week	上周
+learn	学习
+leave it out	去掉
+left behind	没带回来的
+len() would count them. split() gives the words themselves.	len() 会数出它们的个数。split() 给出的是单词本身。
+letters	字母
+limit: {} steps	上限：{} 步
+long and short, up and down: the melody	长短起伏：这就是旋律
+look	查看
+looks	看的次数
+low tones left, high tones right	左边是低音，右边是高音
+lower(), then replace twice, then split().	先 lower()，再用两次 replace，然后 split()。
+machines	机器
+machines: {}	机器数：{}
+mask	蒙版
+math.sqrt takes the root. Use one small function for the dot product three times.	math.sqrt 用来开平方根。写一个计算点积的小函数，用它三次。
+max(0, value) cuts off everything below zero.	max(0, 值) 会切掉所有小于零的部分。
+meaning	意义
+memory of one pass	一遍所需的内存
+met on this walk	在这次散步中遇到的
+milk	牛奶
+more data	更多数据
+more of this	多这样做
+new chance ÷ old chance	新概率 ÷ 旧概率
+new picture	新图片
+no word is the same	没有一个词相同
+none: it was trained here from random numbers	无：它是在这里从随机数字开始训练的
+not friendly	不友好
+nothing changes	什么都不变
+numbers in every step	每一步的数字个数
+nuts	坚果
+on the desk	在书桌上
+one batch	一个批次
+one close look: {} ms, comparing two places: {} ms	细看一次：{} 毫秒，比较两个位置：{} 毫秒
+one guess for each slice	每片一个猜测
+one look	看一次
+one look at the end	最后查看一次
+one piece holds it all	有一段包含全部内容
+only the sky is new	只有天空是新的
+other friends	其他朋友
+own taste	个人口味
+page followed	照着页面回答
+page found	找到了页面
+person {}	人 {}
+print always shows what stands in its brackets.	print 总会显示括号里的内容。
+print needs brackets around what it shows.	print 要显示的内容必须放在括号里。
+print only shows a value on the screen. return hands it back, so the program can go on calculating with it.	print 只是把值显示在屏幕上。return 会把值交回来，程序就能继续用它计算。
+range stops just before the number in the brackets.	range 正好在括号里的数字之前停下。
+range(1, 101) gives 1 to 100. Add each one to total.	range(1, 101) 给出 1 到 100。把每个数加到 total 上。
+range(4) gives 0, 1, 2, 3. Add them one after the other.	range(4) 给出 0, 1, 2, 3。把它们一个接一个地加起来。
+range(5) gives the numbers 0, 1, 2, 3, 4. It stops before 5. Use it when you want to count.	range(5) 给出数字 0, 1, 2, 3, 4。它在 5 之前停下。想计数的时候就用它。
+replace() swaps one piece for another. Step by step, a messy text becomes a clean list of words.	replace() 把一段换成另一段。一步一步，杂乱的文本就变成了整齐的单词列表。
+rest	剩余
+right in the end	最后正确
+room for {}	可容纳 {}
+round after round, a fifth more	一轮又一轮，每轮多五分之一
+runs: {}	运行次数：{}
+said	说的话
+same as last week	和上周一样
+same model, same data	同样的模型，同样的数据
+second look	第二次看
+seconds holds a length of time. Store the full minutes in minutes and what is left over in rest.	seconds 存着一段时间的长度。把完整的分钟数存进 minutes，剩下的存进 rest。
+send your mails to a stranger	把你的邮件发给陌生人
+set(text.lower().split()) holds every word once. & gives what two sets share.	set(text.lower().split()) 让每个词只保留一次。& 给出两个集合共有的部分。
+share right	做对的比例
+sketch	草图
+sorted(v) gives a new list in order. len(v) // 2 is the middle position.	sorted(v) 给出一个排好序的新列表。len(v) // 2 是中间的位置。
+sounds	音
+split() cuts a text into a list of words. join() makes one text from a list, with a sign of your choice between.	split() 把文本切成一个单词列表。join() 把列表合成一段文本，中间用你选的符号隔开。
+step {} of {}	第 {} / {} 步
+steps of the job	任务的步数
+swapped	换掉
+t = {}. If t > {} it prints hot, elif t > {} it prints mild, else cold. What is printed?	t = {}。如果 t > {} 就打印 hot，elif t > {} 就打印 mild，否则打印 cold。会打印什么？
+t is 25. The code asks: if t > 25. Does the line moved to the right below it run?	t 是 25。代码问：if t > 25。它下面向右缩进的那一行会运行吗？
+talking	通信
+the answer	答案
+the answer is cut	答案被切断了
+the blank keeps them apart	空白把它们分开
+the crowd	大众
+the film	影片
+the first five	前五名
+the hidden film	藏起来的影片
+the mean	平均值
+the meaning is the opposite	意思正好相反
+the meaning is the same	意思相同
+the middle way	中间的方向
+the model writes	模型写的内容
+the new person	新用户
+the page that was found	找到的页面
+the program	程序
+the same map	同一张地图
+the same spot, before and after	前后帧的同一个位置
+the step	这一步
+the summary	摘要
+the wave: {} swings in all	声波：一共 {} 次振动
+the weight is	权重实际是
+the weight should be	权重应该是
+the whole text	整个文本
+they agree: {}	实际一致：{}
+this list	这份列表
+this tool exists	这个工具存在
+three moves, equal chances	三种动作，概率相同
+tips out its bin	把垃圾桶倒出来
+today	今天
+tones about {} Hz apart can be told apart	相差约 {} Hz 的音可以分清
+total = {}. What is total after this loop: {}	total = {}。这个循环之后 total 是多少：{}
+two looks	看两次
+up to {}	最多 {}
+very good	非常好
+w = w − rate × slope of w, and the same for b.	w = w − rate × w 的斜率，b 也一样。
+waits	等待
+what a hidden order can do	隐藏的命令能做什么
+what the push is worth	推动的价值
+while asks its question before every round. As long as the answer is yes, it goes round once more.	while 在每一轮之前都会提问。只要回答为“是”，它就再走一轮。
+while thick < 1000. Double thick and add 1 to folds in every round.	while thick < 1000。每一轮把 thick 翻倍，并给 folds 加 1。
+with a critic	有评论家
+with checks	有检查
+with noise	加了噪声
+without a critic	没有评论家
+without any	不加
+without checks	没有检查
+without {}	去掉 {}
+work	工作
+write clearer rules	写出更清楚的规则
+write in your name	用你的名义写信
+wrong name	名字错了
+x = {}. What is x after this loop: {}	x = {}。这个循环之后 x 是多少：{}
+x starts at 1. The loop runs while x > 0 and adds 1 to x each time. When does it end?	x 从 1 开始。循环在 x > 0 时运行，每次给 x 加 1。它什么时候结束？
+x stays 1. The loop never ends.	x 一直是 1。循环永远不会结束。
+yesterday	昨天
+your picture	你的图片
+zip(said, truth) walks through both lists together. Count the hits and divide.	zip(said, truth) 会同时走过两个列表。数出命中的次数，再相除。
+{} GB, with room to work {} GB	{} GB，加上运行空间共 {} GB
+{} What does this show: {}	{} 这会显示什么：{}
+{} What is f(f({}))?	{} f(f({})) 是多少？
+{} What is in x at the end?	{} 最后 x 里是什么？
+{} What is {}?	{} {} 是多少？
+{} billion numbers change from 32 bits to 16 bits. How many gigabytes are saved?	{} 十亿个数字从 32 位变成 16 位。能省下多少 GB？
+{} characters	{} 个字符
+{} columns × 80 bands = {} numbers a second	{} 列 × 80 个频带 = 每秒 {} 个数字
+{} false alarms	{} 次误报
+{} frames, {} numbers	{} 帧，{} 个数字
+{} gives {}, but it should give {}.	{} 得到 {}，但应该得到 {}。
+{} goes in, {} comes out	放进 {}，出来 {}
+{} ms each	每片 {} 毫秒
+{} ms long, about {} waves a second	长 {} 毫秒，每秒约 {} 个波
+{} of 4 moves are raised. Mean size of a push: {}	4 个动作中有 {} 个被提高。推动的平均大小：{}
+{} of 4 useful pages kept, {} without the second look	4 个有用的页面留下了 {} 个，不再看一遍则是 {} 个
+{} of 50 steps, every spot may change	50 步中的 {} 步，每个位置都可能改变
+{} of 50 steps, {} of your picture stays	50 步中的 {} 步，你的图片保留 {}
+{} of the picture agrees with the sketch	图片与草图的吻合度为 {}
+{} of the words found are the answer	找到的词里有 {} 是答案
+{} of {} details are left	还剩 {} / {} 个细节
+{} of {} details can still be found	{} / {} 个细节还能找到
+{} of {} faults found	找到 {} / {} 个故障
+{} of {} right. No limit does better.	{} / {} 正确。没有更好的界限了。
+{} of {} right: +{} for right, −{} for wrong	{} / {} 正确：对的 +{}，错的 −{}
+{} of {} right: nothing to learn	{} / {} 正确：没有东西可学
+{} of {} rows kept, mean {}	留下 {} / {} 行，平均值 {}
+{} of {} signs are different	{} / {} 个字符不同
+{} own taste, {} the crowd	个人口味 {}，大众 {}
+{} pages are found but not followed: work on the answers first	有 {} 个页面找到了却没照着回答：先改进回答
+{} pages are not found: work on the search first	有 {} 个页面没找到：先改进搜索
+{} pages brought at once	一次带回 {} 页
+{} pieces, {} words to store	{} 段，要存储 {} 个词
+{} rounds	{} 轮
+{} rows left, the guess is off by {} cups	剩下 {} 行，猜测误差为 {} 杯
+{} shared	{} 个共同
+{} shots	{} 次射门
+{} spreads	{} 倍离散程度
+{} stands {} times in a text of {} words	{} 出现了 {} 次，文本共 {} 个单词
+{} steps, {} of the way off at the end	{} 步，最后偏离全程的 {}
+{} steps: all right in {} of 100 jobs, with checks in {}	{} 步：100 次任务中有 {} 次全部正确，有检查时为 {} 次
+{} swapped, {} missing, {} added: word error rate {}	{} 个换掉，{} 个漏掉，{} 个多出：词错误率 {}
+{} times as fast	速度是 {} 倍
+{} times as fast. Talking takes {} of each step	速度是 {} 倍。通信占每一步的 {}
+{} times faster	快 {} 倍
+{} times the old chance, and it counts in full	是旧概率的 {} 倍，全部算数
+{} times the old chance, but it counts as {}	是旧概率的 {} 倍，但只按 {} 倍计算
+{} words were said. {} were swapped, {} are missing, {} were added. What is the word error rate in %?	说了 {} 个词。{} 个被换掉，{} 个漏掉，{} 个多出来。词错误率是百分之多少？
+{} × {} × {} = {} runs to try	{} × {} × {} = {} 次运行要试
+“{}”: with no blank between them, two l became one	“{}”：中间没有空白，两个 l 并成了一个
+do it	执行

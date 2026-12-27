@@ -606,7 +606,7 @@ impl CodeLab {
                 Verdict::Error => (tr("Not yet."), tr("The program stops with an error. Repair that first."), t.warning),
                 Verdict::Differs { what, got, want } => {
                     let cut = |s: &str| if s.is_empty() { tr("nothing") } else if s.chars().count() > 160 { format!("{}…", s.chars().take(160).collect::<String>()) } else { s.to_string() };
-                    (tr("Not yet."), trf("{} gives {}, but it should give {}.", &[&crate::util::ltr(what), &crate::util::ltr(&cut(got)), &crate::util::ltr(&cut(want))]), t.warning)
+                    (tr("Not yet."), trf("{} gives {}, but it should give {}.", &[&crate::util::ltr(what), &crate::util::ltr(cut(got)), &crate::util::ltr(cut(want))]), t.warning)
                 }
             };
             let th = if text.is_empty() { 0.0 } else { ui.paragraph_height(body.w - 24.0, &text, 12.5, Font::Regular) + 4.0 };
@@ -759,12 +759,15 @@ impl CodeLab {
         let s = if self.play.is_some() { tr("Pause") } else { tr("Play") };
         let bw = ui.button_width(&s).max(64.0);
         if ui.button(ui.at(row, 80.0, bw, row.y, 30.0), &s, ButtonKind::Normal) {
-            if self.play.take().is_none() {
-                if self.step + 1 >= k {
-                    self.step = 0;
+            self.play = match self.play.take() {
+                Some(_) => None,
+                None => {
+                    if self.step + 1 >= k {
+                        self.step = 0;
+                    }
+                    Some(Instant::now())
                 }
-                self.play = Some(Instant::now());
-            }
+            };
         }
         let count = trf("{} of {}", &[&(self.step + 1), &k]);
         let cw = ui.text_width(&count, 12.0, Font::Regular) + 8.0;

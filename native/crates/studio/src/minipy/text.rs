@@ -142,7 +142,7 @@ fn group(digits: &str, by: char, n: usize) -> String {
     let d: Vec<char> = digits.chars().collect();
     let mut s = String::new();
     for (i, c) in d.iter().enumerate() {
-        if i > 0 && (d.len() - i) % n == 0 {
+        if i > 0 && (d.len() - i).is_multiple_of(n) {
             s.push(by);
         }
         s.push(*c);

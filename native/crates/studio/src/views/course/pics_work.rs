@@ -175,7 +175,7 @@ fn star(s: &mut Stage, x: f32, y: f32, r: f32, full: bool, a: f32) {
         }
         s.dot(x, y, r * 0.42, dim(GOLD, a));
     }
-    round(s, x, y, 10, 1.3, if full { dim(GOLD, a) } else { white(0.3 * a) }, |u| if (u * 10.0).round() as usize % 2 == 0 { r } else { r * 0.45 });
+    round(s, x, y, 10, 1.3, if full { dim(GOLD, a) } else { white(0.3 * a) }, |u| if ((u * 10.0).round() as usize).is_multiple_of(2) { r } else { r * 0.45 });
 }
 /// A film: a small poster with a picture on it and no words.
 fn poster(s: &mut Stage, x: f32, y: f32, w: f32, h: f32, i: usize, a: f32) {

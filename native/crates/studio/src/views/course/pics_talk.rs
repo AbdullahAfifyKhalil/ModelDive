@@ -390,7 +390,7 @@ fn hybrid(s: &mut Stage) {
                 s.line((x0, row(i)), (lerp(x0, x1, k), lerp(row(i), row(to), k)), 1.2 + 3.0 * weight, dim(HUES[*p], if p == right { 0.95 } else { 0.4 }));
             }
             s.fill(x - 22.0, row(i) - 16.0, 44.0, 32.0, 7.0, dim(HUES[*p], (if p == right { 0.5 } else { 0.22 }) * a));
-            s.mono(x, row(i), 36.0, &["A", "B", "C", "D", "E"][*p].to_string(), 16.0, dim(INK, a));
+            s.mono(x, row(i), 36.0, ["A", "B", "C", "D", "E"][*p], 16.0, dim(INK, a));
         }
     }
     for (i, (p, score)) in v.iter().enumerate() {

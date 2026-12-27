@@ -190,7 +190,7 @@ impl Machine {
     }
     fn tick(&mut self) -> Res<()> {
         self.ran += 1;
-        if self.ran % 2048 == 0 {
+        if self.ran.is_multiple_of(2048) {
             if self.opts.stop.load(Ordering::Relaxed) {
                 return err(HALT, "stopped");
             }
@@ -844,7 +844,7 @@ impl Machine {
     pub fn iter(&mut self, v: &Val) -> Res<It> {
         Ok(match v {
             Val::List(l) => It::List(l.clone(), 0),
-            Val::Tuple(t) => It::Vals(t.to_vec().into_iter()),
+            Val::Tuple(t) => It::Vals(t.iter().cloned().collect::<Vec<_>>().into_iter()),
             Val::Str(s) => {
                 self.room(s.len() / 4)?;
                 It::Vals(s.chars().map(|c| Val::Str(c.encode_utf8(&mut [0; 4]).into())).collect::<Vec<_>>().into_iter())

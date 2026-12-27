@@ -62,10 +62,27 @@ fn headset_args(name: &str, args: Json) -> Json {
 }
 
 /// A call that names a file of this computer. The open model is `current: true`, others are chosen
-/// from lists: a path typed or restored by a headset is asked about in the window.
+/// from lists: a path typed or restored by a headset is asked about in the window. Many pages take
+/// a file where they take a text, so every text of a view's call is looked at, line by line.
 fn names_a_file(name: &str, args: &Json) -> bool {
-    let path = |k: &str| args.get(k).and_then(Json::as_str).is_some_and(|p| std::path::Path::new(p.trim()).exists());
-    name == "view.mindbreaker.try" && (path("input") || path("other")) || name == "view.models.add" && args.get("current").and_then(Json::as_bool) != Some(true)
+    fn file(p: &str) -> bool {
+        let slash = |c: char| c == '\\' || cfg!(windows) && c == '/';
+        // A share of another computer is not even looked up: asking for it would already reach out.
+        if p.trim_start().chars().take(2).filter(|c| slash(*c)).count() == 2 {
+            return true;
+        }
+        // A plain word may be the name of a folder here by chance; only a file could be read by it.
+        [p, p.trim()].iter().any(|p| if p.contains(['/', '\\']) { std::path::Path::new(p).exists() } else { std::path::Path::new(p).is_file() })
+    }
+    fn any(v: &Json) -> bool {
+        match v {
+            Json::Str(s) => file(s) || s.lines().any(file),
+            Json::Array(a) => a.iter().any(any),
+            Json::Object(o) => o.iter().any(|(_, v)| any(v)),
+            _ => false,
+        }
+    }
+    name.starts_with("view.") && any(args) || name == "view.models.add" && args.get("current").and_then(Json::as_bool) != Some(true)
 }
 
 /// View actions a paired headset may call without the window asking each time: running a model
@@ -1456,7 +1473,13 @@ mod tests {
         assert!(headset_args("view.live_network.run", obj! { "path" => "/etc/hosts" }).as_object().is_some_and(|o| o.is_empty()));
         assert!(headset_approved("model.reopen") && headset_approved("model.example") && !headset_approved("model.open") && !headset_approved("model.close"));
         assert!(headset_approved("view.mindbreaker.drop") && !headset_approved("view.mindbreaker.save") && !headset_approved("view.mindbreaker.teach") && !headset_approved("view.mindbreaker.graft"));
-        assert!(names_a_file("view.mindbreaker.try", &obj! { "input" => "/etc/hosts" }) && !names_a_file("view.mindbreaker.try", &obj! { "input" => "Why is the sky blue?" }));
+        let here = concat!(env!("CARGO_MANIFEST_DIR"), "/Cargo.toml");
+        assert!(names_a_file("view.mindbreaker.try", &obj! { "input" => here }) && !names_a_file("view.mindbreaker.try", &obj! { "input" => "Why is the sky blue?" }));
+        assert!(names_a_file("view.3_d_world.run", &obj! { "prompt" => here }) && !names_a_file("view.3_d_world.run", &obj! { "which" => 3 }));
+        assert!(names_a_file("view.mindbreaker.find", &obj! { "with" => format!("#1\n {here} "), "without" => "#2\n#3" }) && !names_a_file("view.mindbreaker.find", &obj! { "with" => "#1\n#3", "without" => "#2" }));
+        assert!(names_a_file("view.mindbreaker.find", &obj! { "with" => Json::Array(vec![Json::from(env!("CARGO_MANIFEST_DIR"))]) }));
+        assert!(!names_a_file("view.algorithms.tab", &obj! { "tab" => "src" }) && !names_a_file("view.live.run", &obj! { "prompt" => "// adds two numbers\n.\nfn add(" }));
+        assert!(names_a_file("view.live.run", &obj! { "file" => "\\\\other\\share\\a.wav" }));
         assert!(!headset_approved("view.datasets_3_d.export") && !headset_approved("view.bioinformatics.open"));
     }
 

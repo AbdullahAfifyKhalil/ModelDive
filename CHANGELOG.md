@@ -26,6 +26,7 @@ adheres to [Semantic Versioning](https://semver.org/).
 - **3-D world** opens for every kind now, not only for language models: a way from what the model reads, past a wall for each layer with the numbers it really handed on, to its answer. On the screen and in the headset.
 - **What it relies on** takes apart what a voice, a music model and a picture model are told: which words the sound or the picture rests on.
 - Split view chooses a companion page that fits the kind of the open model.
+- A headset can no longer give any page the name of a file on the computer: files are opened at the computer only.
 - The assistant and other AI tools now see voices and recommenders as kinds of their own; they were told these could not run.
 
 ### Every page shows you around

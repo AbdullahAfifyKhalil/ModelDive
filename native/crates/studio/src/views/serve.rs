@@ -110,6 +110,11 @@ pub(crate) fn open_external_url(url: &str) {
 /// Never leaks local Cargo build paths (`.../target/release/modeldive` or `.../target/debug/...`);
 /// uses the installed bundle path when running from `/Applications/ModelDive.app`, or `"modeldive"`.
 pub(crate) fn exe() -> String {
+    // Inside an AppImage the program's own path is gone when it closes; the image stays.
+    #[cfg(target_os = "linux")]
+    if let crate::updater::linux::Kind::AppImage(image) = crate::updater::linux::kind() {
+        return image.display().to_string();
+    }
     let Ok(p) = std::env::current_exe() else {
         return "modeldive".into();
     };

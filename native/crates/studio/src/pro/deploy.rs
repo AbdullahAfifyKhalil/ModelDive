@@ -164,15 +164,21 @@ pub struct Command {
     pub text: String,
 }
 
-/// A path or word for a command line of this system.
+/// A path or word for a command line of this system: PowerShell on Windows, else a Unix shell.
 fn quote(s: &str) -> String {
     if !s.is_empty() && s.chars().all(|c| c.is_ascii_alphanumeric() || "/._-:\\".contains(c)) && (cfg!(windows) || !s.contains('\\')) {
         s.to_string()
     } else if cfg!(windows) {
-        format!("\"{}\"", s.replace('"', "\\\""))
+        format!("'{}'", s.replace('\'', "''"))
     } else {
         format!("'{}'", s.replace('\'', "'\\''"))
     }
+}
+
+/// A program to start: PowerShell runs a quoted path only after `&`.
+fn program(s: &str) -> String {
+    let q = quote(s);
+    if cfg!(windows) && q.starts_with('\'') { format!("& {q}") } else { q }
 }
 
 /// The families `modeldive quantize` writes as GGUF.
@@ -185,7 +191,7 @@ pub fn commands(path: &std::path::Path, name: &str, kind: ModelKind, config: &Js
     if p.starts_with("hf://") || p.starts_with("kaggle://") {
         return Vec::new();
     }
-    let (exe, file) = (quote(exe), quote(&p));
+    let (exe, file) = (program(exe), quote(&p));
     let mut out = Vec::new();
     if rows {
         out.push(Command { title: mark("Predict for a table"), note: mark("Every row of the CSV file gets an answer, printed as JSON. The file's header names the columns."), text: format!("{exe} predict {file} rows.csv") });
@@ -201,7 +207,7 @@ pub fn commands(path: &std::path::Path, name: &str, kind: ModelKind, config: &Js
     out.push(Command {
         title: mark("2. Ask it from the command line"),
         note: mark("In another terminal, while the server runs."),
-        text: if cfg!(windows) { format!("curl.exe -s {url} -H \"Content-Type: application/json\" -d \"{}\"", body.to_compact().replace('"', "\\\"")) } else { format!("curl -s {url} \\\n  -H 'Content-Type: application/json' \\\n  -d {}", quote(&body.to_compact())) },
+        text: if cfg!(windows) { format!("(Invoke-RestMethod {url} -Method Post `\n  -ContentType application/json `\n  -Body {}).choices[0].message.content", quote(&body.to_compact())) } else { format!("curl -s {url} \\\n  -H 'Content-Type: application/json' \\\n  -d {}", quote(&body.to_compact())) },
     });
     out.push(Command {
         title: mark("3. Ask it from Python"),
@@ -227,7 +233,7 @@ pub fn commands(path: &std::path::Path, name: &str, kind: ModelKind, config: &Js
     let tag = file_word(name).to_ascii_lowercase();
     out.push(Command { title: mark("Run it with llama.cpp"), note: mark("If llama.cpp is installed: its own server, with a chat page at the address it prints."), text: format!("llama-server -m {g} --port 8080") });
     let modelfile = format!("FROM {}", gguf.to_string_lossy());
-    let text = if cfg!(windows) { format!("echo {modelfile}> Modelfile\nollama create {tag} -f Modelfile\nollama run {tag}") } else { format!("printf '%s\\n' {} > Modelfile\nollama create {tag} -f Modelfile\nollama run {tag}", quote(&modelfile)) };
+    let text = if cfg!(windows) { format!("Set-Content Modelfile {} -Encoding utf8\nollama create {tag} -f Modelfile\nollama run {tag}", quote(&modelfile)) } else { format!("printf '%s\\n' {} > Modelfile\nollama create {tag} -f Modelfile\nollama run {tag}", quote(&modelfile)) };
     out.push(Command { title: mark("Run it with Ollama"), note: mark("If Ollama is installed: a Modelfile that names the file, then the model under its own name."), text });
     out
 }
@@ -272,7 +278,7 @@ pub fn files(path: &std::path::Path, name: &str, kind: ModelKind, config: &Json,
             out.push(Command {
                 title: mark("Docker, with vLLM on an NVIDIA card"),
                 note: mark("For many users at once. The model's folder is lent to the container, not copied."),
-                text: format!("docker run --gpus all --ipc=host -p 8000:8000 \\\n  -v {}:/model:ro \\\n  vllm/vllm-openai:latest \\\n  --model /model --served-model-name {tag}", quote(&p)),
+                text: format!("docker run --gpus all --ipc=host -p 8000:8000 {next}\n  -v {}:/model:ro {next}\n  vllm/vllm-openai:latest {next}\n  --model /model --served-model-name {tag}", quote(&p), next = if cfg!(windows) { '`' } else { '\\' }),
             });
         }
     }

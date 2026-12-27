@@ -61,15 +61,25 @@ fn headset_args(name: &str, args: Json) -> Json {
     if name == "view.live_network.run" { Json::object() } else { args }
 }
 
+/// Whether a text that starts with two slashes names a share of another computer (`\\name\share`,
+/// on Windows also `//name/share`) or is only written like one, as a comment in code is (`// adds`).
+/// `None`: it does not start that way.
+fn other_computer(p: &str, windows: bool) -> Option<bool> {
+    let slash = |c: char| c == '\\' || windows && c == '/';
+    let p = p.trim_start();
+    let rest = p.strip_prefix(slash)?.strip_prefix(slash)?;
+    let name = rest.find(slash).map(|i| &rest[..i]);
+    Some(name.is_some_and(|n| !n.is_empty() && !n.contains(char::is_whitespace)))
+}
+
 /// A call that names a file of this computer. The open model is `current: true`, others are chosen
 /// from lists: a path typed or restored by a headset is asked about in the window. Many pages take
 /// a file where they take a text, so every text of a view's call is looked at, line by line.
 fn names_a_file(name: &str, args: &Json) -> bool {
     fn file(p: &str) -> bool {
-        let slash = |c: char| c == '\\' || cfg!(windows) && c == '/';
         // A share of another computer is not even looked up: asking for it would already reach out.
-        if p.trim_start().chars().take(2).filter(|c| slash(*c)).count() == 2 {
-            return true;
+        if let Some(share) = other_computer(p, cfg!(windows)) {
+            return share;
         }
         // A plain word may be the name of a folder here by chance; only a file could be read by it.
         [p, p.trim()].iter().any(|p| if p.contains(['/', '\\']) { std::path::Path::new(p).exists() } else { std::path::Path::new(p).is_file() })
@@ -1480,6 +1490,17 @@ mod tests {
         assert!(names_a_file("view.mindbreaker.find", &obj! { "with" => Json::Array(vec![Json::from(env!("CARGO_MANIFEST_DIR"))]) }));
         assert!(!names_a_file("view.algorithms.tab", &obj! { "tab" => "src" }) && !names_a_file("view.live.run", &obj! { "prompt" => "// adds two numbers\n.\nfn add(" }));
         assert!(names_a_file("view.live.run", &obj! { "file" => "\\\\other\\share\\a.wav" }));
+        for windows in [false, true] {
+            assert_eq!(other_computer(" \\\\other\\share\\a.wav", windows), Some(true));
+            assert_eq!(other_computer("\\\\ a new line in a formula", windows), Some(false));
+            assert_eq!(other_computer("C:\\a.wav", windows), None);
+            assert_eq!(other_computer("/etc/hosts", windows), None);
+        }
+        assert_eq!(other_computer("// adds two numbers\n.\nfn add(", true), Some(false));
+        assert_eq!(other_computer("//comment", true), Some(false));
+        assert_eq!(other_computer("//other/share/a.wav", true), Some(true));
+        assert_eq!(other_computer("//?/C:/a.wav", true), Some(true));
+        assert_eq!(other_computer("//etc/hosts", false), None);
         assert!(!headset_approved("view.datasets_3_d.export") && !headset_approved("view.bioinformatics.open"));
     }
 

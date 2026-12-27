@@ -20607,3 +20607,61 @@ a small chat model	מודל שיחה קטן
 flowers	פרחים
 keep only the first 12 layers	להשאיר רק את 12 השכבות הראשונות
 rose	ורד
+Brighter blocks tell the two groups of examples apart better.	בלוקים בהירים יותר מבדילים טוב יותר בין שתי קבוצות הדוגמאות.
+Checking that the written model answers the same	בודק שהמודל שנכתב עונה אותו דבר
+Clearest after layer {}: {} of {} examples sorted right.	הכי ברור אחרי שכבה {}: {} מתוך {} דוגמאות מוינו נכון.
+Drag to look around the way your input takes through this model: what it reads, every layer with its real numbers, and its answer.	גררו כדי להביט סביב בדרך שהקלט שלכם עובר במודל הזה: מה הוא קורא, כל שכבה עם המספרים האמיתיים שלה, והתשובה שלו.
+Each example is a file, or one of the model's own by its number: #3 is number 3 of what is counted under “{}”.	כל דוגמה היא קובץ, או אחת מאלה של המודל עצמו לפי המספר שלה: ‎#3 היא מספר 3 מתוך מה שנספר תחת „{}”.
+Each example is a file. The path of a folder stands for all the files in it.	כל דוגמה היא קובץ. נתיב של תיקייה מייצג את כל הקבצים שבה.
+Each example is a text.	כל דוגמה היא טקסט.
+Each example is one of the model's own, by its number: #3 is number 3 of what is counted under “{}”.	כל דוגמה היא אחת מאלה של המודל עצמו, לפי המספר שלה: ‎#3 היא מספר 3 מתוך מה שנספר תחת „{}”.
+Even / Odd digits	ספרות זוגיות / אי־זוגיות
+Every model becomes a world to walk through, from what it reads to its answer, on the screen or in a headset.	כל מודל הופך לעולם שמטיילים בו, ממה שהוא קורא ועד התשובה שלו, על המסך או במשקפיים.
+Examples with a behaviour and examples without it show where in the model it lives. Then take it out, or push it in.	דוגמאות עם התנהגות ודוגמאות בלעדיה מראות איפה במודל היא נמצאת. אחר כך הוציאו אותה, או חזקו אותה.
+Examples with it, one on each line	דוגמאות עם ההתנהגות, אחת בכל שורה
+Examples without it, one on each line	דוגמאות בלי ההתנהגות, אחת בכל שורה
+Give at least two examples with the behaviour and two without it, one on each line.	תנו לפחות שתי דוגמאות עם ההתנהגות ושתיים בלעדיה, אחת בכל שורה.
+How many layers it reaches	לכמה שכבות זה מגיע
+In this kind of model, taking a behaviour out can be tried but not written into the weights: each layer hands on more than it writes. Pushing can be written: push with a negative strength for the opposite.	במודל מהסוג הזה אפשר לנסות להוציא התנהגות, אבל אי אפשר לכתוב את זה למשקלים: כל שכבה מעבירה הלאה יותר ממה שהיא כותבת. חיזוק אפשר לכתוב: חזקו בעוצמה שלילית כדי לקבל את ההפך.
+Item {}	פריט {}
+Its answer	התשובה שלו
+Its answer: {}	התשובה שלו: {}
+Listening to every layer	מקשיב לכל השכבות
+My own examples	דוגמאות משלי
+New!	חדש!
+No clear direction: the best layer, {}, sorts {} of {} examples, and a coin sorts half.	אין כיוון ברור: השכבה הטובה ביותר, {}, ממיינת נכון {} מתוך {} דוגמאות, והטלת מטבע ממיינת חצי.
+Node {}	צומת {}
+Press Build the world: the model runs once, and what happened in it becomes a place to walk through.	לחצו על „בנה את העולם”: המודל רץ פעם אחת, ומה שקרה בו הופך למקום שמטיילים בו.
+Press Run	לחצו על „הרצה”
+Reading example {} of {}	קורא דוגמה {} מתוך {}
+Round / Straight digits	ספרות עגולות / ישרות
+Strongest: number {} ({}). Nearly silent: {}	החזק ביותר: מספר {} ({}). כמעט שקטים: {}
+Taught with {} examples. None could be kept back, so this is measured on what it was taught with.	המודל למד מ־{} דוגמאות. לא היה אפשר לשמור אף אחת בצד, ולכן זה נמדד על מה שהוא למד ממנו.
+The change is made inside the model while it answers. Saving writes it into the weights where they can hold it exactly, checks the written model, and says so when they cannot.	השינוי נעשה בתוך המודל בזמן שהוא עונה. השמירה כותבת אותו למשקלים במקום שבו הם יכולים להחזיק אותו במדויק, בודקת את המודל שנכתב, ואומרת לכם כשהם לא יכולים.
+The changed model is still waking up. Try again in a moment.	המודל ששונה עדיין מתעורר. נסו שוב בעוד רגע.
+The first examples / The next ones	הדוגמאות הראשונות / הבאות
+The layers of this model are named in their own way, so this change can be tried but not saved.	לשכבות של המודל הזה יש שמות משלהן, ולכן אפשר לנסות את השינוי הזה אבל אי אפשר לשמור אותו.
+The model does the same inside for both groups. Give examples that differ.	המודל עושה בפנים אותו דבר בשתי הקבוצות. תנו דוגמאות ששונות זו מזו.
+The picture it made	התמונה שהוא יצר
+The text it reads	הטקסט שהוא קורא
+This change could be tried, but the weights of this model have no place that does exactly the same, so it was not saved. Use Teach to put it into the weights.	היה אפשר לנסות את השינוי הזה, אבל במשקלים של המודל אין מקום שעושה בדיוק אותו דבר, ולכן הוא לא נשמר. השתמשו ב„לימוד” כדי להכניס אותו למשקלים.
+This change does nothing to the answer shown, so writing it cannot be checked. Make it stronger, or ask something else.	השינוי הזה לא משפיע על התשובה המוצגת, ולכן אי אפשר לבדוק את הכתיבה שלו. חזקו אותו, או שאלו משהו אחר.
+This model has no layers inside to listen to, so there is no place for a behaviour in it. Use Weights and Teach.	אין במודל הזה שכבות פנימיות שאפשר להקשיב להן, ולכן אין בו מקום להתנהגות. השתמשו ב„משקלים” וב„לימוד”.
+This model has no layers inside to walk through: it goes from its input to its answer in one step.	אין במודל הזה שכבות פנימיות לטייל ביניהן: הוא עובר מהקלט לתשובה בצעד אחד.
+This model is too large for the memory of this computer to hold it twice. Use Train, or a smaller one of its kind.	המודל הזה גדול מכדי שהזיכרון של המחשב הזה יחזיק אותו פעמיים. השתמשו ב„אימון”, או במודל קטן יותר מאותו סוג.
+This piece is turned down to nothing, so nothing written into it comes out. Turn it up first.	החלק הזה הונמך עד אפס, ולכן שום דבר שייכתב בו לא ייצא ממנו. קודם הגבירו אותו.
+Two waves / The other two	שני גלים / השניים האחרים
+Walk through any model in one 3-D place: what it reads, every layer with its real numbers, and its answer	טיילו בכל מודל במקום תלת־ממדי אחד: מה הוא קורא, כל שכבה עם המספרים האמיתיים שלה, והתשובה שלו
+Walk through the model: from what it reads, past a wall for every layer with the numbers it really handed on, to its answer.	טיילו בתוך המודל: ממה שהוא קורא, לאורך קיר לכל שכבה עם המספרים שהיא באמת העבירה הלאה, ועד התשובה שלו.
+What it reads	מה הוא קורא
+What was changed does not reach the answers of this kind of model: it computes them from other numbers in its file.	מה ששונה לא מגיע לתשובות של מודל מהסוג הזה: הוא מחשב אותן ממספרים אחרים בקובץ שלו.
+Words are left out one group at a time, and the model speaks or paints again each time. That takes a while: a picture is painted in four steps, and there are more runs when you choose more parts.	המילים מושמטות קבוצה אחר קבוצה, ובכל פעם המודל מדבר או מצייר מחדש. זה לוקח זמן: תמונה מצוירת בארבעה צעדים, וככל שבוחרים יותר חלקים יש יותר הרצות.
+Writing the behaviour into the weights	כותב את ההתנהגות למשקלים
+brightness (Hz)	בהירות (Hz)
+loudness	עוצמת הקול
+{} is already there and is not empty. Choose another name.	{} כבר קיים ואינו ריק. בחרו שם אחר.
+{} like the layer before it	{} דמיון לשכבה שלפניה
+{} of {} layers, one run in {} s	{} מתוך {} שכבות, הרצה אחת ב־{} ש׳
+{} seconds of sound	{} שניות של צליל
+{}: how strong it is at each of {} places of the input	{}: כמה הוא חזק בכל אחד מ־{} המקומות בקלט
+{}: {} features at {} places	{}: {} מאפיינים ב־{} מקומות

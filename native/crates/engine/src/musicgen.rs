@@ -314,6 +314,7 @@ impl MusicGen {
             f.iter_mut().for_each(|v| *v = self.act.apply(*v));
             let f = l.fc2.forward(&f, 1);
             h.iter_mut().zip(&f).for_each(|(p, v)| *p += v);
+            crate::inner::layer(li, &mut h, d);
         }
         self.final_norm.apply(&mut h, d);
         self.heads_out.iter().flat_map(|hd| hd.forward(&h, 1)).collect()

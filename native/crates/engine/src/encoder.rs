@@ -727,6 +727,7 @@ impl Encoder {
             up.iter_mut().for_each(|v| *v = act.apply(*v));
             nn::add(&mut h, &l.down.forward(&up, n));
             l.norm2.apply(&mut h, d);
+            crate::inner::layer(at, &mut h, d);
             if keep {
                 states.push(h.clone());
                 attention.push(probs);

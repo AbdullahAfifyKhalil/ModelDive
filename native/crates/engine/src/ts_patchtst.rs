@@ -238,6 +238,7 @@ impl PatchTst {
                     m.iter_mut().for_each(|v| *v = self.act.apply(*v));
                     l.ff2.forward(&m, tokens)
                 });
+                crate::inner::layer(li, h, d);
             }
         }
         let mut outs = Vec::with_capacity(self.channels);

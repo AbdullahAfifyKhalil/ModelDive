@@ -45,6 +45,7 @@ pub mod space3d_embed;
 pub mod space3d_layout;
 pub mod space3d_tok;
 pub mod world3d;
+pub mod world_any;
 pub mod creative6;
 pub mod convert;
 pub mod edit;

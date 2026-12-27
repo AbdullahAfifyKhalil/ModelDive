@@ -610,6 +610,7 @@ impl Vit {
             let started = std::time::Instant::now();
             let bias = if biases.is_empty() { None } else if self.shared_rel { Some(biases[0].as_slice()) } else { biases.get(l).map(Vec::as_slice) };
             let att = block.forward(&mut h, n, d, self.heads, bias, &[q]);
+            crate::inner::layer(l, &mut h, d);
             let mut heads = vec![0f32; self.heads * np];
             let mut to_prefix = vec![0f32; self.heads];
             for hd in 0..self.heads {

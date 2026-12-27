@@ -80,11 +80,19 @@ impl Dcgan {
     pub fn run(&self, x: Chw, trace: bool) -> (Chw, Vec<Stage>) {
         let mut x = x;
         let mut stages = Vec::new();
-        for (name, l) in &self.layers {
+        let mut at = 0;
+        for (i, (name, l)) in self.layers.iter().enumerate() {
             match l {
                 Layer::Conv(c) => x = c.forward(&x),
                 Layer::Norm { a, b } => x.affine(a, b),
-                Layer::Act(a) => a.apply(&mut x.data),
+                Layer::Act(a) => {
+                    a.apply(&mut x.data);
+                    if i + 1 < self.layers.len() {
+                        let n = x.c;
+                        crate::inner::planes(at, &mut x.data, n);
+                        at += 1;
+                    }
+                }
             }
             if trace {
                 stages.push(Stage { name: name.clone(), map: x.clone() });
@@ -477,6 +485,8 @@ impl StyleGan2 {
         let nz = |i: usize| noise.and_then(|n| n.get(i));
         let mut tr = SgTrace { w: lat(0).clone(), ..Default::default() };
         let mut out = self.styled(&self.conv1, &self.input, lat(0), nz(0));
+        let n = out.c;
+        crate::inner::planes(0, &mut out.data, n);
         let mut skip = self.rgb(&self.to_rgb1, &out, lat(1), None);
         if trace {
             tr.stages.push(Stage { name: "conv1 (4×4)".into(), map: out.clone() });
@@ -486,6 +496,8 @@ impl StyleGan2 {
         for (j, t) in self.to_rgbs.iter().enumerate() {
             out = self.styled(&self.convs[2 * j], &out, lat(i), nz(2 * j + 1));
             out = self.styled(&self.convs[2 * j + 1], &out, lat(i + 1), nz(2 * j + 2));
+            let n = out.c;
+            crate::inner::planes(j + 1, &mut out.data, n);
             skip = self.rgb(t, &out, lat(i + 2), Some(&skip));
             if trace {
                 tr.stages.push(Stage { name: format!("convs.{}–{} ({}×{})", 2 * j, 2 * j + 1, out.h, out.w), map: out.clone() });

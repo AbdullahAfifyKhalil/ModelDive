@@ -819,6 +819,7 @@ impl Whisper {
             let mut f = h.clone();
             layer.ffn_norm.apply(&mut f, d);
             nn::add(&mut h, &self.mlp(&layer.up, &layer.down, &f, n));
+            crate::inner::layer(l, &mut h, d);
             on_layer(l, &nn::row_norms(&h, d), started.elapsed().as_secs_f64());
         }
         self.encoder_norm.apply(&mut h, d);
@@ -886,6 +887,7 @@ impl Whisper {
             let mut f = h.clone();
             layer.ffn_norm.apply(&mut f, d);
             nn::add(&mut h, &self.mlp(&layer.up, &layer.down, &f, n));
+            crate::inner::layer(self.encoder.len() + l, &mut h, d);
             norms.push(nn::row_norms(&h[last * d..], d)[0]);
         }
         cache.len += n;

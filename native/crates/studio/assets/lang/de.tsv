@@ -5931,7 +5931,7 @@ Train probes at every layer	Probes auf jeder Schicht trainieren
 Waiting	Wartet
 What the files say against what was measured.	Was die Dateien sagen, gegen das Gemessene.
 What will it cost to run?	Was kostet der Betrieb?
-What you can do here	Was Sie hier tun können
+What you can do here	Was du hier tun kannst
 Where did this model come from?	Woher stammt dieses Modell?
 Where does it represent a concept?	Wo repräsentiert es ein Konzept?
 Words on this screen	Wörter auf diesem Bildschirm
@@ -20607,3 +20607,61 @@ a small chat model	ein kleines Chat-Modell
 flowers	Blumen
 keep only the first 12 layers	behalte nur die ersten 12 Schichten
 rose	Rose
+Brighter blocks tell the two groups of examples apart better.	Hellere Blöcke unterscheiden die beiden Gruppen von Beispielen besser.
+Checking that the written model answers the same	Es wird geprüft, ob das geschriebene Modell gleich antwortet
+Clearest after layer {}: {} of {} examples sorted right.	Am klarsten nach Schicht {}: {} von {} Beispielen richtig zugeordnet.
+Drag to look around the way your input takes through this model: what it reads, every layer with its real numbers, and its answer.	Zieh, um dich auf dem Weg umzusehen, den deine Eingabe durch dieses Modell nimmt: was es liest, jede Schicht mit ihren echten Zahlen und seine Antwort.
+Each example is a file, or one of the model's own by its number: #3 is number 3 of what is counted under “{}”.	Jedes Beispiel ist eine Datei oder eines der modelleigenen, angegeben mit seiner Nummer: #3 ist Nummer 3 von dem, was unter „{}“ gezählt wird.
+Each example is a file. The path of a folder stands for all the files in it.	Jedes Beispiel ist eine Datei. Der Pfad eines Ordners steht für alle Dateien darin.
+Each example is a text.	Jedes Beispiel ist ein Text.
+Each example is one of the model's own, by its number: #3 is number 3 of what is counted under “{}”.	Jedes Beispiel ist eines der modelleigenen, angegeben mit seiner Nummer: #3 ist Nummer 3 von dem, was unter „{}“ gezählt wird.
+Even / Odd digits	Gerade / Ungerade Ziffern
+Every model becomes a world to walk through, from what it reads to its answer, on the screen or in a headset.	Jedes Modell wird zu einer Welt, durch die du gehen kannst, von dem, was es liest, bis zu seiner Antwort, auf dem Bildschirm oder im Headset.
+Examples with a behaviour and examples without it show where in the model it lives. Then take it out, or push it in.	Beispiele mit einem Verhalten und Beispiele ohne es zeigen, wo im Modell es sitzt. Dann nimm es heraus oder verstärke es.
+Examples with it, one on each line	Beispiele mit dem Verhalten, eines pro Zeile
+Examples without it, one on each line	Beispiele ohne das Verhalten, eines pro Zeile
+Give at least two examples with the behaviour and two without it, one on each line.	Gib mindestens zwei Beispiele mit dem Verhalten und zwei ohne es, eines pro Zeile.
+How many layers it reaches	Wie viele Schichten es erreicht
+In this kind of model, taking a behaviour out can be tried but not written into the weights: each layer hands on more than it writes. Pushing can be written: push with a negative strength for the opposite.	Bei dieser Art von Modell lässt sich das Herausnehmen eines Verhaltens ausprobieren, aber nicht in die Gewichte schreiben: Jede Schicht gibt mehr weiter, als sie schreibt. Verstärken lässt sich schreiben: Nimm für das Gegenteil eine negative Stärke.
+Item {}	Element {}
+Its answer	Seine Antwort
+Its answer: {}	Seine Antwort: {}
+Listening to every layer	Jede Schicht wird abgehört
+My own examples	Meine eigenen Beispiele
+New!	Neu!
+No clear direction: the best layer, {}, sorts {} of {} examples, and a coin sorts half.	Keine klare Richtung: Die beste Schicht, {}, ordnet {} von {} Beispielen richtig zu, und eine Münze schafft die Hälfte.
+Node {}	Knoten {}
+Press Build the world: the model runs once, and what happened in it becomes a place to walk through.	Drücke „Welt bauen“: Das Modell läuft einmal, und was darin geschah, wird zu einem Ort, durch den du gehen kannst.
+Press Run	Drücke „Ausführen“
+Reading example {} of {}	Beispiel {} von {} wird gelesen
+Round / Straight digits	Runde / Eckige Ziffern
+Strongest: number {} ({}). Nearly silent: {}	Am stärksten: Nummer {} ({}). Fast still: {}
+Taught with {} examples. None could be kept back, so this is measured on what it was taught with.	Mit {} Beispielen unterrichtet. Keines konnte zurückgehalten werden, deshalb ist dies an den Beispielen gemessen, mit denen es unterrichtet wurde.
+The change is made inside the model while it answers. Saving writes it into the weights where they can hold it exactly, checks the written model, and says so when they cannot.	Die Änderung geschieht im Modell, während es antwortet. Beim Speichern wird sie in die Gewichte geschrieben, wo diese sie exakt aufnehmen können. Dann wird das geschriebene Modell geprüft, und du erfährst es, wenn es nicht geht.
+The changed model is still waking up. Try again in a moment.	Das geänderte Modell wacht noch auf. Versuch es gleich noch einmal.
+The first examples / The next ones	Die ersten Beispiele / Die nächsten
+The layers of this model are named in their own way, so this change can be tried but not saved.	Die Schichten dieses Modells sind auf eigene Art benannt, deshalb lässt sich diese Änderung ausprobieren, aber nicht speichern.
+The model does the same inside for both groups. Give examples that differ.	Das Modell tut innen bei beiden Gruppen dasselbe. Gib Beispiele, die sich unterscheiden.
+The picture it made	Das Bild, das es gemacht hat
+The text it reads	Der Text, den es liest
+This change could be tried, but the weights of this model have no place that does exactly the same, so it was not saved. Use Teach to put it into the weights.	Diese Änderung ließ sich ausprobieren, aber die Gewichte dieses Modells haben keine Stelle, die genau dasselbe tut, deshalb wurde sie nicht gespeichert. Nimm „Unterrichten“, um sie in die Gewichte zu bringen.
+This change does nothing to the answer shown, so writing it cannot be checked. Make it stronger, or ask something else.	Diese Änderung bewirkt nichts an der gezeigten Antwort, also lässt sich das Schreiben nicht prüfen. Mach sie stärker oder frag etwas anderes.
+This model has no layers inside to listen to, so there is no place for a behaviour in it. Use Weights and Teach.	Dieses Modell hat innen keine Schichten, in die man hineinhören kann, also gibt es darin keinen Platz für ein Verhalten. Nimm „Gewichte“ und „Unterrichten“.
+This model has no layers inside to walk through: it goes from its input to its answer in one step.	Dieses Modell hat innen keine Schichten, durch die man gehen kann: Es kommt in einem Schritt von der Eingabe zur Antwort.
+This model is too large for the memory of this computer to hold it twice. Use Train, or a smaller one of its kind.	Dieses Modell ist zu groß, um zweimal in den Speicher dieses Computers zu passen. Nimm „Trainieren“ oder ein kleineres Modell dieser Art.
+This piece is turned down to nothing, so nothing written into it comes out. Turn it up first.	Dieses Teil ist auf null heruntergedreht, deshalb kommt nichts heraus, was hineingeschrieben wird. Dreh es zuerst auf.
+Two waves / The other two	Zwei Wellen / Die anderen zwei
+Walk through any model in one 3-D place: what it reads, every layer with its real numbers, and its answer	Geh an einem einzigen 3-D-Ort durch jedes Modell: was es liest, jede Schicht mit ihren echten Zahlen und seine Antwort
+Walk through the model: from what it reads, past a wall for every layer with the numbers it really handed on, to its answer.	Geh durch das Modell: von dem, was es liest, vorbei an einer Wand für jede Schicht mit den Zahlen, die sie wirklich weitergegeben hat, bis zu seiner Antwort.
+What it reads	Was es liest
+What was changed does not reach the answers of this kind of model: it computes them from other numbers in its file.	Was geändert wurde, erreicht die Antworten dieser Art von Modell nicht: Es berechnet sie aus anderen Zahlen in seiner Datei.
+Words are left out one group at a time, and the model speaks or paints again each time. That takes a while: a picture is painted in four steps, and there are more runs when you choose more parts.	Wörter werden Gruppe für Gruppe weggelassen, und das Modell spricht oder malt jedes Mal neu. Das dauert eine Weile: Ein Bild wird in vier Schritten gemalt, und je mehr Teile du wählst, desto mehr Durchläufe gibt es.
+Writing the behaviour into the weights	Das Verhalten wird in die Gewichte geschrieben
+brightness (Hz)	Helligkeit (Hz)
+loudness	Lautstärke
+{} is already there and is not empty. Choose another name.	{} gibt es schon und ist nicht leer. Wähle einen anderen Namen.
+{} like the layer before it	{} wie die Schicht davor
+{} of {} layers, one run in {} s	{} von {} Schichten, ein Durchlauf in {} s
+{} seconds of sound	{} Sekunden Ton
+{}: how strong it is at each of {} places of the input	{}: wie stark es an jeder von {} Stellen der Eingabe ist
+{}: {} features at {} places	{}: {} Features an {} Stellen

@@ -936,7 +936,7 @@ impl Studio {
                         super::icons::draw_for_view(ui, row.name, ir, icon_col);
                         let show_star = hover || is_fav;
                         if row.name == NEWEST && !show_star && !on {
-                            let word = tr_s("New");
+                            let word = tr_s("New!");
                             let w = ui.text_width(word, 10.0, Font::Bold) + 12.0;
                             let pill = ui.at(item, item.w - w - 8.0, w, item.y + 6.0, 15.0);
                             ui.canvas.fill_round_rect(pill, 7.5, t.series.with_alpha(if t.dark { 0.26 } else { 0.14 }));

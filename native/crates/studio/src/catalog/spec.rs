@@ -182,10 +182,11 @@ pub fn array_of(items: Json, description: &str) -> Json {
 }
 
 /// The model kinds, by the slug the API uses.
-pub const KINDS: [(&str, ModelKind); 12] = [
+pub const KINDS: [(&str, ModelKind); 14] = [
     ("text-generation", ModelKind::TextGeneration),
     ("text-to-text", ModelKind::Translation),
     ("speech-to-text", ModelKind::SpeechToText),
+    ("text-to-speech", ModelKind::TextToSpeech),
     ("text-encoder", ModelKind::Encoder),
     ("vision", ModelKind::VisionEncoder),
     ("network", ModelKind::Network(modeldive_engine::graph::Family::Other)),
@@ -194,6 +195,7 @@ pub const KINDS: [(&str, ModelKind); 12] = [
     ("time-series", ModelKind::Forecaster),
     ("graph", ModelKind::Gnn),
     ("generative", ModelKind::Generative),
+    ("recommender", ModelKind::Recommender),
     ("not-runnable", ModelKind::Unknown),
 ];
 

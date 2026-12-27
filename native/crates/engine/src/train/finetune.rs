@@ -793,6 +793,7 @@ pub struct Recipe {
     pub beta: f32,
     pub gamma: f32,
     pub eval_every: usize,
+    pub eval_first: bool,
     pub sample_every: usize,
     pub sample_tokens: usize,
     pub save_every: usize,
@@ -842,6 +843,7 @@ impl Recipe {
             beta: f("beta", if method == "orpo" { 0.1 } else if method == "simpo" { 2.0 } else { 0.1 }),
             gamma: f("gamma", 0.5),
             eval_every: u("eval_every", 50),
+            eval_first: j.get("eval_first").and_then(Json::as_bool).unwrap_or(false),
             sample_every: u("sample_every", 0),
             sample_tokens: u("sample_tokens", 48),
             save_every: u("save_every", 0),
@@ -1112,6 +1114,11 @@ impl<'m> Tuner<'m> {
         if self.recipe.sample_every > 0 && !self.prompts.is_empty() {
             base_answers = self.answers(false)?;
             on(Event::Samples { step: self.step, texts: interleave(&self.prompts, &base_answers, &base_answers) });
+        }
+        // How it does before the first step, for whoever compares.
+        if self.recipe.eval_first && self.step == 0 && !val.is_empty() {
+            let (loss, rewards) = self.evaluate(val, 64)?;
+            on(Event::Eval { step: 0, loss, rewards });
         }
         // Skip examples consumed before a resume.
         let skip = self.step * per;

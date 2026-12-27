@@ -20607,3 +20607,61 @@ a small chat model	작은 채팅 모델
 flowers	꽃
 keep only the first 12 layers	처음 12개 층만 남겨 줘
 rose	장미
+Brighter blocks tell the two groups of examples apart better.	밝은 블록일수록 두 그룹의 예시를 더 잘 구별합니다.
+Checking that the written model answers the same	가중치에 쓴 모델이 똑같이 답하는지 확인하는 중
+Clearest after layer {}: {} of {} examples sorted right.	레이어 {} 뒤에서 가장 뚜렷합니다. 예시 {} / {}개를 맞게 나눴습니다.
+Drag to look around the way your input takes through this model: what it reads, every layer with its real numbers, and its answer.	드래그해서 입력이 이 모델을 지나가는 길을 둘러보세요. 모델이 읽는 것, 실제 숫자가 담긴 모든 레이어, 그리고 답이 있습니다.
+Each example is a file, or one of the model's own by its number: #3 is number 3 of what is counted under “{}”.	예시는 파일이거나, 모델이 가진 것의 번호입니다. #3은 “{}” 중 3번째입니다.
+Each example is a file. The path of a folder stands for all the files in it.	예시는 하나하나가 파일입니다. 폴더 경로를 적으면 그 안의 모든 파일을 뜻합니다.
+Each example is a text.	예시는 하나하나가 글입니다.
+Each example is one of the model's own, by its number: #3 is number 3 of what is counted under “{}”.	예시는 모델이 가진 것을 번호로 적습니다. #3은 “{}” 중 3번째입니다.
+Even / Odd digits	짝수 / 홀수
+Every model becomes a world to walk through, from what it reads to its answer, on the screen or in a headset.	모든 모델이 읽는 것부터 답까지 걸어서 지나갈 수 있는 월드가 됩니다. 화면에서도, 헤드셋에서도 볼 수 있습니다.
+Examples with a behaviour and examples without it show where in the model it lives. Then take it out, or push it in.	어떤 행동이 담긴 예시와 담기지 않은 예시를 주면 그 행동이 모델의 어디에 있는지 알 수 있습니다. 그런 다음 빼거나 밀어 넣으세요.
+Examples with it, one on each line	행동이 담긴 예시, 한 줄에 하나씩
+Examples without it, one on each line	행동이 없는 예시, 한 줄에 하나씩
+Give at least two examples with the behaviour and two without it, one on each line.	행동이 담긴 예시 두 개 이상과 담기지 않은 예시 두 개 이상을 한 줄에 하나씩 주세요.
+How many layers it reaches	몇 개의 레이어에 닿는지
+In this kind of model, taking a behaviour out can be tried but not written into the weights: each layer hands on more than it writes. Pushing can be written: push with a negative strength for the opposite.	이런 종류의 모델에서는 행동을 빼는 것을 시험해 볼 수는 있지만 가중치에 쓸 수는 없습니다. 각 레이어가 자신이 쓴 것보다 더 많은 것을 넘겨주기 때문입니다. 밀기는 쓸 수 있습니다. 반대 효과를 원하면 음수 강도로 미세요.
+Item {}	아이템 {}
+Its answer	모델의 답
+Its answer: {}	모델의 답: {}
+Listening to every layer	모든 레이어를 들어 보는 중
+My own examples	내 예시
+New!	새 기능!
+No clear direction: the best layer, {}, sorts {} of {} examples, and a coin sorts half.	뚜렷한 방향이 없습니다. 가장 좋은 레이어 {}이(가) 맞게 나눈 예시는 {} / {}개인데, 동전을 던져도 절반은 맞습니다.
+Node {}	노드 {}
+Press Build the world: the model runs once, and what happened in it becomes a place to walk through.	"월드 구축"을 누르세요. 모델이 한 번 실행되고, 그 안에서 일어난 일이 걸어 다닐 수 있는 곳이 됩니다.
+Press Run	"실행"을 누르세요
+Reading example {} of {}	예시 {} / {} 읽는 중
+Round / Straight digits	둥근 / 곧은 숫자
+Strongest: number {} ({}). Nearly silent: {}	가장 강함: {}번 ({}). 거의 조용함: {}
+Taught with {} examples. None could be kept back, so this is measured on what it was taught with.	예시 {}개로 가르쳤습니다. 따로 남겨 둘 예시가 없어서, 가르칠 때 쓴 예시로 측정한 결과입니다.
+The change is made inside the model while it answers. Saving writes it into the weights where they can hold it exactly, checks the written model, and says so when they cannot.	변경은 모델이 답하는 동안 모델 안에서 이루어집니다. 저장하면 가중치가 정확히 담을 수 있는 경우 가중치에 써 넣고, 그렇게 쓴 모델을 확인합니다. 담을 수 없으면 알려 줍니다.
+The changed model is still waking up. Try again in a moment.	바꾼 모델이 아직 깨어나는 중입니다. 잠시 후 다시 시도하세요.
+The first examples / The next ones	처음 예시 / 다음 예시
+The layers of this model are named in their own way, so this change can be tried but not saved.	이 모델의 레이어는 이름 붙이는 방식이 독특해서, 이 변경은 시험해 볼 수는 있지만 저장할 수는 없습니다.
+The model does the same inside for both groups. Give examples that differ.	두 그룹 모두에서 모델 안의 움직임이 같습니다. 서로 다른 예시를 주세요.
+The picture it made	모델이 만든 그림
+The text it reads	모델이 읽는 글
+This change could be tried, but the weights of this model have no place that does exactly the same, so it was not saved. Use Teach to put it into the weights.	이 변경을 시험해 볼 수는 있었지만, 이 모델의 가중치에는 정확히 같은 일을 하는 자리가 없어서 저장하지 않았습니다. 가중치에 넣으려면 "가르치기"를 사용하세요.
+This change does nothing to the answer shown, so writing it cannot be checked. Make it stronger, or ask something else.	이 변경은 지금 보이는 답에 아무 영향도 주지 않아서, 제대로 써졌는지 확인할 수 없습니다. 더 강하게 하거나 다른 것을 물어보세요.
+This model has no layers inside to listen to, so there is no place for a behaviour in it. Use Weights and Teach.	이 모델에는 안을 들어 볼 레이어가 없어서 행동이 자리할 곳이 없습니다. "가중치"와 "가르치기"를 사용하세요.
+This model has no layers inside to walk through: it goes from its input to its answer in one step.	이 모델에는 걸어서 지나갈 레이어가 없습니다. 입력에서 답까지 한 단계로 갑니다.
+This model is too large for the memory of this computer to hold it twice. Use Train, or a smaller one of its kind.	이 모델은 너무 커서 이 컴퓨터의 메모리에 두 벌을 올릴 수 없습니다. "학습"을 사용하거나 같은 종류의 더 작은 모델을 쓰세요.
+This piece is turned down to nothing, so nothing written into it comes out. Turn it up first.	이 조각은 0까지 낮춰져 있어서 무엇을 써 넣어도 나오지 않습니다. 먼저 높여 주세요.
+Two waves / The other two	두 파형 / 나머지 둘
+Walk through any model in one 3-D place: what it reads, every layer with its real numbers, and its answer	어떤 모델이든 하나의 3-D 공간에서 걸어서 지나가 보세요. 모델이 읽는 것, 실제 숫자가 담긴 모든 레이어, 그리고 답
+Walk through the model: from what it reads, past a wall for every layer with the numbers it really handed on, to its answer.	모델 안을 걸어 보세요. 모델이 읽는 것에서 출발해, 레이어마다 실제로 넘겨준 숫자가 있는 벽을 지나 답에 이릅니다.
+What it reads	모델이 읽는 것
+What was changed does not reach the answers of this kind of model: it computes them from other numbers in its file.	바꾼 부분이 이런 종류의 모델에서는 답에 닿지 않습니다. 답은 파일에 있는 다른 숫자로 계산됩니다.
+Words are left out one group at a time, and the model speaks or paints again each time. That takes a while: a picture is painted in four steps, and there are more runs when you choose more parts.	단어를 한 그룹씩 빼고, 그때마다 모델이 다시 말하거나 그립니다. 시간이 좀 걸립니다. 그림 하나를 네 단계로 그리고, 부분을 많이 고를수록 실행 횟수도 늘어납니다.
+Writing the behaviour into the weights	행동을 가중치에 쓰는 중
+brightness (Hz)	소리 밝기(Hz)
+loudness	소리 크기
+{} is already there and is not empty. Choose another name.	{}은(는) 이미 있고 비어 있지 않습니다. 다른 이름을 고르세요.
+{} like the layer before it	앞 레이어와 {} 비슷함
+{} of {} layers, one run in {} s	레이어 {} / {}개, 한 번 실행에 {}초
+{} seconds of sound	{}초 길이의 소리
+{}: how strong it is at each of {} places of the input	{}: 입력의 위치 {}곳에서 각각 얼마나 강한지
+{}: {} features at {} places	{}: 특징 {}개, 위치 {}곳

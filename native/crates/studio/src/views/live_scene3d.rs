@@ -309,6 +309,30 @@ fn norm(a: [f32; 3]) -> [f32; 3] {
     [a[0] / l, a[1] / l, a[2] / l]
 }
 
+/// Whether something solid stands between the eye and a part, so that its name would float on it.
+fn covered(sc: &Scene, pos: &[[f32; 3]], eye: [f32; 3], i: usize) -> bool {
+    let mut to = pos[i];
+    to[1] += sc.nodes[i].box_size.map_or(sc.nodes[i].size, |h| h[1]);
+    let d = sub(to, eye);
+    sc.nodes.iter().enumerate().any(|(j, n)| {
+        let Some(h) = n.box_size.filter(|h| j != i && h[0].max(h[1]).max(h[2]) > 0.15 && h[1] > 0.05) else { return false };
+        // The part of the line that is inside the box, between the eye (0) and just before the part (1).
+        let (mut a, mut b) = (0.0f32, 0.97f32);
+        for k in 0..3 {
+            let (lo, hi) = (pos[j][k] - h[k] - eye[k], pos[j][k] + h[k] - eye[k]);
+            if d[k].abs() < 1e-6 {
+                if lo > 0.0 || hi < 0.0 {
+                    return false;
+                }
+                continue;
+            }
+            let (p, q) = (lo / d[k], hi / d[k]);
+            (a, b) = (a.max(p.min(q)), b.min(p.max(q)));
+        }
+        a < b
+    })
+}
+
 /// A camera: eye, orthonormal basis and focal length in pixels.
 struct Cam {
     eye: [f32; 3],
@@ -1280,7 +1304,7 @@ impl Scene3d {
             if let Some((x, y, z)) = cam.at(pos[i]) {
                 if r.inset(-40.0).contains(x, y) {
                     // A floor seen from above lies behind everything that stands on it.
-                    let floor = n.box_size.is_some_and(|h| h[1] < 0.1 * h[0].min(h[2]) && h[0] * h[2] > 0.01) && cam.eye[1] > pos[i][1];
+                    let floor = n.cells.is_empty() && n.box_size.is_some_and(|h| h[1] < 0.1 * h[0].min(h[2]) && h[0] * h[2] > 0.01) && cam.eye[1] > pos[i][1];
                     let z = if floor { n.box_size.map_or(z, |h| z + (h[0] * h[0] + h[2] * h[2]).sqrt()) } else { z };
                     order.push((z, i, x, y));
                 }
@@ -1388,7 +1412,7 @@ impl Scene3d {
             }
         }
         if matches!(sc.style.as_str(), "world" | "table") {
-            let vis = |i: usize| self.visible(&sc.nodes[i], &hidden, iso.as_ref());
+            let vis = |i: usize| self.visible(&sc.nodes[i], &hidden, iso.as_ref()) && !(sc.family == "way" && covered(&sc, &pos, cam.eye, i));
             let kept = |id: &str| selected.contains(id) || pinned.contains(id);
             super::f3d_labels::draw(ui, r, controls, &sc, &pos, &vis, &|p| cam.at(p), self.hover.as_deref(), &kept);
         }

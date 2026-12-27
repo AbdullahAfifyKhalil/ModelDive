@@ -98,3 +98,10 @@ fn likeness_of_two_runs() {
     assert!((alike(&[1.0, 2.0, 3.0], &[2.0, 4.0, 6.0]) - 1.0).abs() < 1e-6);
     assert!((alike(&[1.0, 2.0, 3.0], &[3.0, 2.0, 1.0]) + 1.0).abs() < 1e-6);
 }
+
+#[test]
+fn a_voice_rests_on_its_words() {
+    let m = modeldive_engine::audio_model::open(&fix("runners13/vits")).unwrap();
+    let (r, w) = on_example("vits", Held::Voice(Arc::new(m)));
+    assert!(w.full > 0.99 && r.outputs.len() == 4);
+}

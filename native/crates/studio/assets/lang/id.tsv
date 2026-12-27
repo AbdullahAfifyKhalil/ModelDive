@@ -20607,3 +20607,61 @@ a small chat model	model obrolan kecil
 flowers	bunga
 keep only the first 12 layers	simpan hanya 12 lapisan pertama
 rose	mawar
+Brighter blocks tell the two groups of examples apart better.	Blok yang lebih terang lebih baik membedakan kedua kelompok contoh.
+Checking that the written model answers the same	Memeriksa apakah model yang ditulis menjawab sama
+Clearest after layer {}: {} of {} examples sorted right.	Paling jelas setelah layer {}: {} dari {} contoh dipilah dengan benar.
+Drag to look around the way your input takes through this model: what it reads, every layer with its real numbers, and its answer.	Seret untuk melihat-lihat jalan yang dilalui masukan Anda di dalam model ini: apa yang dibacanya, setiap layer dengan angka aslinya, dan jawabannya.
+Each example is a file, or one of the model's own by its number: #3 is number 3 of what is counted under “{}”.	Setiap contoh adalah sebuah berkas, atau salah satu contoh milik model yang disebut dengan nomornya: #3 adalah nomor 3 dari yang dihitung di bawah “{}”.
+Each example is a file. The path of a folder stands for all the files in it.	Setiap contoh adalah sebuah berkas. Jalur sebuah folder mewakili semua berkas di dalamnya.
+Each example is a text.	Setiap contoh adalah sebuah teks.
+Each example is one of the model's own, by its number: #3 is number 3 of what is counted under “{}”.	Setiap contoh adalah salah satu contoh milik model, disebut dengan nomornya: #3 adalah nomor 3 dari yang dihitung di bawah “{}”.
+Even / Odd digits	Digit genap / ganjil
+Every model becomes a world to walk through, from what it reads to its answer, on the screen or in a headset.	Setiap model menjadi dunia yang bisa dijelajahi, dari apa yang dibacanya sampai jawabannya, di layar atau di headset.
+Examples with a behaviour and examples without it show where in the model it lives. Then take it out, or push it in.	Contoh dengan suatu perilaku dan contoh tanpa perilaku itu menunjukkan letaknya di dalam model. Lalu hilangkan, atau dorong masuk.
+Examples with it, one on each line	Contoh dengan perilaku itu, satu per baris
+Examples without it, one on each line	Contoh tanpa perilaku itu, satu per baris
+Give at least two examples with the behaviour and two without it, one on each line.	Berikan setidaknya dua contoh dengan perilaku itu dan dua contoh tanpanya, satu per baris.
+How many layers it reaches	Berapa layer yang dijangkau
+In this kind of model, taking a behaviour out can be tried but not written into the weights: each layer hands on more than it writes. Pushing can be written: push with a negative strength for the opposite.	Pada model jenis ini, menghilangkan perilaku bisa dicoba tetapi tidak bisa ditulis ke dalam bobot: setiap layer meneruskan lebih banyak daripada yang ditulisnya. Dorongan bisa ditulis: dorong dengan kekuatan negatif untuk kebalikannya.
+Item {}	Item {}
+Its answer	Jawabannya
+Its answer: {}	Jawabannya: {}
+Listening to every layer	Mendengarkan setiap layer
+My own examples	Contoh saya sendiri
+New!	Baru!
+No clear direction: the best layer, {}, sorts {} of {} examples, and a coin sorts half.	Tidak ada arah yang jelas: layer terbaik, {}, memilah {} dari {} contoh dengan benar, padahal lemparan koin pun memilah separuhnya.
+Node {}	Simpul {}
+Press Build the world: the model runs once, and what happened in it becomes a place to walk through.	Tekan Bangun dunia: model berjalan sekali, dan apa yang terjadi di dalamnya menjadi tempat yang bisa dijelajahi.
+Press Run	Tekan Jalankan
+Reading example {} of {}	Membaca contoh {} dari {}
+Round / Straight digits	Digit bulat / lurus
+Strongest: number {} ({}). Nearly silent: {}	Terkuat: angka {} ({}). Hampir senyap: {}
+Taught with {} examples. None could be kept back, so this is measured on what it was taught with.	Diajari dengan {} contoh. Tidak ada yang bisa disisihkan, jadi ini diukur pada contoh yang dipakai untuk mengajarinya.
+The change is made inside the model while it answers. Saving writes it into the weights where they can hold it exactly, checks the written model, and says so when they cannot.	Perubahan dilakukan di dalam model saat model menjawab. Saat disimpan, perubahan ditulis ke dalam bobot di tempat yang bisa memuatnya dengan tepat, model hasilnya diperiksa, dan Anda diberi tahu jika bobot tidak bisa memuatnya.
+The changed model is still waking up. Try again in a moment.	Model yang diubah masih dibangunkan. Coba lagi sebentar lagi.
+The first examples / The next ones	Contoh-contoh pertama / Berikutnya
+The layers of this model are named in their own way, so this change can be tried but not saved.	Layer model ini dinamai dengan caranya sendiri, jadi perubahan ini bisa dicoba tetapi tidak bisa disimpan.
+The model does the same inside for both groups. Give examples that differ.	Di dalam model, yang terjadi sama saja untuk kedua kelompok. Berikan contoh yang berbeda.
+The picture it made	Gambar yang dibuatnya
+The text it reads	Teks yang dibacanya
+This change could be tried, but the weights of this model have no place that does exactly the same, so it was not saved. Use Teach to put it into the weights.	Perubahan ini bisa dicoba, tetapi bobot model ini tidak punya tempat yang melakukan hal yang persis sama, jadi tidak disimpan. Gunakan "Ajari" untuk memasukkannya ke dalam bobot.
+This change does nothing to the answer shown, so writing it cannot be checked. Make it stronger, or ask something else.	Perubahan ini tidak berpengaruh pada jawaban yang ditampilkan, jadi hasil penulisannya tidak bisa diperiksa. Buat lebih kuat, atau tanyakan hal lain.
+This model has no layers inside to listen to, so there is no place for a behaviour in it. Use Weights and Teach.	Model ini tidak punya layer di dalamnya untuk didengarkan, jadi tidak ada tempat bagi sebuah perilaku. Gunakan "Bobot" dan "Ajari".
+This model has no layers inside to walk through: it goes from its input to its answer in one step.	Model ini tidak punya layer di dalamnya untuk dijelajahi: dari masukan langsung ke jawaban dalam satu langkah.
+This model is too large for the memory of this computer to hold it twice. Use Train, or a smaller one of its kind.	Model ini terlalu besar untuk dimuat dua kali di memori komputer ini. Gunakan "Latih", atau model sejenis yang lebih kecil.
+This piece is turned down to nothing, so nothing written into it comes out. Turn it up first.	Bagian ini dipelankan sampai nol, jadi apa pun yang ditulis ke dalamnya tidak akan keluar. Keraskan dulu.
+Two waves / The other two	Dua gelombang / Dua lainnya
+Walk through any model in one 3-D place: what it reads, every layer with its real numbers, and its answer	Jelajahi model apa pun dalam satu tempat 3D: apa yang dibacanya, setiap layer dengan angka aslinya, dan jawabannya
+Walk through the model: from what it reads, past a wall for every layer with the numbers it really handed on, to its answer.	Jelajahi model: dari apa yang dibacanya, melewati satu dinding untuk setiap layer dengan angka yang benar-benar diteruskannya, sampai ke jawabannya.
+What it reads	Apa yang dibacanya
+What was changed does not reach the answers of this kind of model: it computes them from other numbers in its file.	Yang diubah tidak sampai ke jawaban model jenis ini: model menghitungnya dari angka lain di berkasnya.
+Words are left out one group at a time, and the model speaks or paints again each time. That takes a while: a picture is painted in four steps, and there are more runs when you choose more parts.	Kata-kata dihilangkan satu kelompok demi satu kelompok, dan setiap kali model berbicara atau melukis lagi. Ini perlu waktu: satu gambar dilukis dalam empat langkah, dan makin banyak bagian yang Anda pilih, makin banyak pula prosesnya.
+Writing the behaviour into the weights	Menulis perilaku ke dalam bobot
+brightness (Hz)	kecerahan (Hz)
+loudness	kenyaringan
+{} is already there and is not empty. Choose another name.	{} sudah ada dan tidak kosong. Pilih nama lain.
+{} like the layer before it	{} mirip dengan layer sebelumnya
+{} of {} layers, one run in {} s	{} dari {} layer, sekali jalan dalam {} dtk
+{} seconds of sound	{} detik suara
+{}: how strong it is at each of {} places of the input	{}: seberapa kuat di setiap posisi dari {} posisi masukan
+{}: {} features at {} places	{}: {} fitur di {} posisi

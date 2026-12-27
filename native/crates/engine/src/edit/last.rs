@@ -61,9 +61,25 @@ pub struct Taught {
     pub loss: Vec<f32>,
 }
 
-/// Every fifth example is kept back to judge by.
-fn held(i: usize) -> bool {
-    i % 5 == 4
+/// Which examples are kept back to judge by: every fifth, after mixing them up and taking the
+/// answers in turn, so that every answer is both taught and judged however the data is sorted.
+fn held(l: &Lesson) -> Vec<bool> {
+    let n = l.seen.len();
+    let mut order: Vec<usize> = (0..n).collect();
+    let mut rng = crate::train::params::Rng(7);
+    (1..n).rev().for_each(|i| order.swap(i, (rng.next_u64() % (i as u64 + 1)) as usize));
+    let mut back = vec![false; n];
+    if let Goal::Class(c) = &l.goal {
+        order.sort_by_key(|i| c[*i]);
+        let many = |k: usize| c.iter().filter(|x| **x == k).count() > 1;
+        order.iter().skip(4).step_by(5).filter(|i| many(c[**i])).for_each(|i| back[*i] = true);
+    } else {
+        order.iter().skip(4).step_by(5).for_each(|i| back[*i] = true);
+    }
+    if !back.iter().any(|b| *b) {
+        back[order[n - 1]] = true;
+    }
+    back
 }
 
 /// `w`: outputs × inputs.
@@ -82,6 +98,7 @@ pub fn teach(l: &Lesson, w: &[f32], b: &[f32], way: Way, on: &mut dyn FnMut(usiz
             bail!("The model has {outs} answers; answer {} is not one of them", k + 1);
         }
     }
+    let back = held(l);
     // Inputs of one size learn at one speed.
     let mean: Vec<f32> = (0..ins).map(|j| l.seen.iter().map(|s| s[j]).sum::<f32>() / n as f32).collect();
     let size: Vec<f32> = (0..ins).map(|j| (l.seen.iter().map(|s| (s[j] - mean[j]).powi(2)).sum::<f32>() / n as f32).sqrt().max(1e-3)).collect();
@@ -105,7 +122,7 @@ pub fn teach(l: &Lesson, w: &[f32], b: &[f32], way: Way, on: &mut dyn FnMut(usiz
         Goal::Class(_) => 1.0,
     };
     let judge = |v: &[f32]| -> f32 {
-        let kept: Vec<usize> = (0..n).filter(|i| held(*i)).collect();
+        let kept: Vec<usize> = (0..n).filter(|i| back[*i]).collect();
         kept.iter()
             .map(|&i| {
                 let y = out(v, &z[i]);
@@ -118,13 +135,13 @@ pub fn teach(l: &Lesson, w: &[f32], b: &[f32], way: Way, on: &mut dyn FnMut(usiz
             / kept.len().max(1) as f32
     };
     let before = judge(&v);
-    let taught = (0..n).filter(|i| !held(*i)).count();
+    let taught = (0..n).filter(|i| !back[*i]).count();
     let (mut m1, mut m2) = (vec![0f32; v.len()], vec![0f32; v.len()]);
     let mut loss = Vec::new();
     for step in 0..way.steps {
         let mut g = vec![0f32; v.len()];
         let mut total = 0f32;
-        for i in (0..n).filter(|i| !held(*i)) {
+        for i in (0..n).filter(|i| !back[*i]) {
             let mut y = out(&v, &z[i]);
             match &l.goal {
                 Goal::Class(c) => {
@@ -247,5 +264,19 @@ mod tests {
         let t = teach(&l, &[0.0, 0.0], &[0.0], Way::default(), &mut |_, _| true).unwrap();
         assert!(t.after < 0.1 * t.before && (t.weight[0] - 500.0).abs() < 60.0, "{t:?}");
         assert_eq!(turn(&turn(&[1., 2., 3., 4., 5., 6.], 2), 3), [1., 2., 3., 4., 5., 6.]);
+    }
+
+    #[test]
+    fn every_answer_is_taught_and_judged_however_the_data_is_sorted() {
+        for (classes, each) in [(5, 6), (10, 5), (3, 20)] {
+            for sorted in [true, false] {
+                let c: Vec<usize> = (0..classes * each).map(|i| if sorted { i / each } else { i % classes }).collect();
+                let back = held(&Lesson { seen: vec![vec![0.0]; c.len()], goal: Goal::Class(c.clone()) });
+                for k in 0..classes {
+                    let kept = c.iter().zip(&back).filter(|(x, b)| **x == k && **b).count();
+                    assert!(kept >= 1 && kept < each, "{classes} {sorted}: answer {k} kept {kept}");
+                }
+            }
+        }
     }
 }

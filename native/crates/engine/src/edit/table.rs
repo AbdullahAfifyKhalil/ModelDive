@@ -15,10 +15,15 @@ const LOOSE_MAX: usize = 48;
 
 /// Tensors whose output goes straight into the stream a block adds to: turning a block down turns
 /// these down, so that at 0 the block adds nothing.
-const WRITERS: [&str; 24] = [
+const WRITERS: [&str; 26] = [
+    "self_attn.dense", "fc_out",
     "o_proj", "down_proj", "c_proj", "dense_4h_to_h", "output.dense", "attention.dense", "fc2", "out_proj", "proj_out", "to_out.0", "linear2", "dense.linear", "mlp.dense2", "feed_forward.w_2", "layer.0.SelfAttention.o", "layer.1.EncDecAttention.o",
     "DenseReluDense.wo", "attn_output", "ffn_down", "attn.proj", "mlp.proj", "lin2", "out_lin", "ff.net.2",
 ];
+
+fn writes(rest: &str) -> bool {
+    WRITERS.iter().any(|w| rest.contains(w)) || rest.contains("experts.") && rest.contains(".w2")
+}
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Piece {
@@ -51,6 +56,8 @@ pub struct Piece {
 
 /// What the rest of a bias with a name of its own is called.
 const BIAS: &str = ".bias";
+/// Between the name of a list that goes with a block and what follows the number in it.
+const BESIDE: char = '\u{1}';
 
 impl Piece {
     /// Its tensors in `tensors`: (what follows the root, tensor).
@@ -65,6 +72,10 @@ impl Piece {
     pub fn full(&self, rest: &str) -> String {
         match &self.bias {
             Some(b) if rest == BIAS => b.clone(),
+            _ if rest.contains(BESIDE) => {
+                let (list, rest) = rest.split_once(BESIDE).unwrap_or(("", rest));
+                format!("{list}{}{rest}", self.block.index)
+            }
             _ => format!("{}{rest}", self.root),
         }
     }
@@ -101,6 +112,8 @@ pub enum Refused {
     Shapes,
     /// It cannot stand there.
     Nowhere,
+    /// It is turned down to nothing, so nothing written into it comes out.
+    Silent,
     Same,
 }
 
@@ -326,6 +339,8 @@ impl Table {
         let mut p = self.pieces[at].clone();
         p.id = self.next;
         p.seed = u64::from(p.id);
+        // The copy of a block that was taken out stands in the model.
+        p.off = false;
         self.next += 1;
         let id = p.id;
         self.pieces.insert(at + 1, p);
@@ -368,7 +383,8 @@ impl Table {
         if let Some((prefix, n, rest)) = numbered(now) {
             if let Some(s) = self.stacks.iter().position(|s| s.prefixes().any(|p| p == prefix)) {
                 if let Some(p) = self.blocks(s).nth(n) {
-                    return Some((p.id, rest.to_string()));
+                    let own = if self.stacks[s].prefix == prefix { rest.to_string() } else { format!("{prefix}{BESIDE}{rest}") };
+                    return Some((p.id, own));
                 }
             }
         }
@@ -376,6 +392,37 @@ impl Table {
             return Some((p.id, BIAS.to_string()));
         }
         self.pieces.iter().filter(|p| p.stack.is_none()).filter_map(|p| now.strip_prefix(p.root.as_str()).filter(|r| r.is_empty() || r.starts_with(['.', '/', '_'])).map(|r| (p, r))).max_by_key(|(p, _)| p.root.len()).map(|(p, r)| (p.id, r.to_string()))
+    }
+
+    /// A piece's tensors: one whose name fits two pieces (`head_dist.weight`: `head`, `head_dist`)
+    /// belongs to the one whose name says more of it.
+    pub fn tensors<'a>(&self, p: &Piece, all: &'a [TensorInfo]) -> Vec<(&'a str, &'a TensorInfo)> {
+        let mut v = p.tensors(all);
+        if p.stack.is_none() {
+            v.retain(|(_, t)| self.pieces.iter().filter(|q| q.stack.is_none() && starts(&t.name, &q.root)).all(|q| q.root.len() <= p.root.len()) || p.bias.as_deref() == Some(t.name.as_str()));
+        }
+        v
+    }
+
+    /// A change of one tensor of a piece, as it stands on the table: a piece turned down is turned
+    /// down after its numbers were changed, so what is written is what will come out.
+    pub fn fine(&mut self, id: u32, rest: &str, c: Change, all: &[TensorInfo]) -> Result<(), Refused> {
+        let Some(p) = self.get(id) else { return Err(Refused::Nowhere) };
+        let mine = self.tensors(p, all);
+        let turned = !mine.iter().any(|(r, _)| writes(r)) || writes(rest);
+        let k = if p.off { 0.0 } else if turned { p.level } else { 1.0 };
+        let c = match c {
+            _ if k == 1.0 => c,
+            Change::Set(_) | Change::Add(_) | Change::Low { .. } if k.abs() < 1e-3 => return Err(Refused::Silent),
+            Change::Set(v) => Change::Set(v.into_iter().map(|(i, x)| (i, x / k)).collect()),
+            Change::Add(v) => Change::Add(Arc::new(v.iter().map(|x| x / k).collect())),
+            Change::Low { a, b, r, scale } => Change::Low { a, b, r, scale: scale / k },
+            c => c,
+        };
+        if let Some(p) = self.get_mut(id) {
+            p.fine.entry(rest.to_string()).or_default().push(c);
+        }
+        Ok(())
     }
 
     /// Everything done on the table, as changes of the model's weights.
@@ -398,19 +445,21 @@ impl Table {
                 Some(d) => donors.get(d).map_or(own, |s| s.tensors()),
             };
             // Every list that goes with a block, under the number the block has now.
-            let roots: Vec<(String, String)> = match p.stack {
-                Some(s) => self.stacks[s].prefixes().map(|q| (format!("{q}{}", p.block.index), format!("{q}{}", now.get(&p.id).copied().unwrap_or(0)))).collect(),
-                None => vec![(p.root.clone(), p.root.clone())],
+            let roots: Vec<(String, String, &str)> = match p.stack {
+                Some(s) => self.stacks[s].prefixes().map(|q| (format!("{q}{}", p.block.index), format!("{q}{}", now.get(&p.id).copied().unwrap_or(0)), q)).collect(),
+                None => vec![(p.root.clone(), p.root.clone(), "")],
             };
             let level = if p.off { 0.0 } else { p.level };
-            for (was, is) in roots {
-                let all = if p.stack.is_some() { tensors_of(from, &was) } else { p.tensors(from) };
+            for (was, is, list) in roots {
+                let beside = p.stack.is_some_and(|s| self.stacks[s].prefix != list);
+                let key = |rest: &str| if beside { format!("{list}{BESIDE}{rest}") } else { rest.to_string() };
+                let all = if p.stack.is_some() { tensors_of(from, &was) } else { self.tensors(p, from) };
                 let parts: Vec<(&str, &TensorInfo)> = all.into_iter().filter(|(_, t)| floats(t)).collect();
-                let writers = parts.iter().any(|(r, _)| WRITERS.iter().any(|w| r.contains(w)));
+                let writers = parts.iter().any(|(r, _)| writes(r));
                 for (rest, t) in parts {
                     let mut c = Vec::new();
                     if let Some(w) = &p.wears {
-                        let name = self.pieces.iter().find(|q| q.root == *w).map_or_else(|| format!("{w}{rest}"), |q| q.full(rest));
+                        let name = self.pieces.iter().find(|q| q.root == *w).map_or_else(|| format!("{w}{rest}"), |q| q.full(&key(rest)));
                         c.push(Change::From { model: None, name });
                     }
                     if t.shape.len() > 1 {
@@ -421,8 +470,8 @@ impl Table {
                             c.push(Change::Noise { share: p.noise, seed: p.seed });
                         }
                     }
-                    c.extend(p.fine.get(rest).into_iter().flatten().cloned());
-                    if level != 1.0 && (!writers || WRITERS.iter().any(|w| rest.contains(w))) {
+                    c.extend(p.fine.get(&key(rest)).into_iter().flatten().cloned());
+                    if level != 1.0 && (!writers || writes(rest)) {
                         c.push(Change::Scale(level));
                     }
                     if !c.is_empty() {
@@ -518,5 +567,40 @@ mod tests {
         t.get_mut(id).unwrap().off = true;
         let e = t.edits(Path::new("x"), &m, &[]);
         assert_eq!(e.changes.keys().collect::<Vec<_>>(), ["onnx::Conv_33", "onnx::Conv_34"]);
+    }
+
+    #[test]
+    fn a_longer_name_a_level_and_a_list_beside_keep_their_own_changes() {
+        // `head` and `head_dist` are two layers.
+        let m = vec![TensorInfo::new("head.weight", vec![4, 4], "float32", 64), TensorInfo::new("head_dist.weight", vec![4, 4], "float32", 64)];
+        let mut t = Table::new(&m);
+        let id = t.pieces.iter().find(|p| p.root == "head").unwrap().id;
+        t.get_mut(id).unwrap().level = 0.5;
+        // What is written into a piece turned down to a half comes out as written.
+        t.fine(id, ".weight", Change::Set(vec![(0, 1.0)]), &m).unwrap();
+        let e = t.edits(Path::new("x"), &m, &[]);
+        assert_eq!(e.changes.keys().collect::<Vec<_>>(), ["head.weight"]);
+        assert_eq!(e.changes["head.weight"], [Change::Set(vec![(0, 2.0)]), Change::Scale(0.5)]);
+        t.get_mut(id).unwrap().off = true;
+        assert_eq!(t.fine(id, ".weight", Change::Set(vec![(0, 1.0)]), &m), Err(Refused::Silent));
+        // Two lists that go together: a change of one is not a change of the other.
+        let mut m = Vec::new();
+        for l in 0..3 {
+            m.push(TensorInfo::new(format!("attention_layers.{l}.weight"), vec![4, 4], "float32", 64));
+            m.push(TensorInfo::new(format!("attention_layernorms.{l}.weight"), vec![4], "float32", 16));
+        }
+        let mut t = Table::new(&m);
+        let (id, rest) = t.locate("attention_layernorms.1.weight").unwrap();
+        t.fine(id, &rest, Change::Scale(2.0), &m).unwrap();
+        assert_eq!(t.edits(Path::new("x"), &m, &[]).changes.keys().collect::<Vec<_>>(), ["attention_layernorms.1.weight"]);
+        assert_eq!(t.get(id).unwrap().full(&rest), "attention_layernorms.1.weight");
+    }
+
+    #[test]
+    fn what_a_block_writes_is_known_in_every_family() {
+        for w in [".self_attn.dense.weight", ".mlp.fc_out.weight", ".block_sparse_moe.experts.3.w2.weight", ".mlp.down_proj.weight"] {
+            assert!(writes(w), "{w}");
+        }
+        assert!(!writes(".mlp.w2.weight") && !writes(".self_attn.q_proj.weight"));
     }
 }

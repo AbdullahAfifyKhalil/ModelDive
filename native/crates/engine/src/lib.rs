@@ -36,6 +36,7 @@ pub mod gnn_load;
 pub mod gpu;
 pub mod graph;
 pub mod image;
+pub mod inner;
 pub mod inspect;
 pub mod interp;
 pub mod sae;

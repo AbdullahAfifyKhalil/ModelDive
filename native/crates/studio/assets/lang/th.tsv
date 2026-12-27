@@ -20607,3 +20607,61 @@ a small chat model	โมเดลแชตขนาดเล็ก
 flowers	ดอกไม้
 keep only the first 12 layers	เก็บไว้แค่ 12 เลเยอร์แรก
 rose	กุหลาบ
+Brighter blocks tell the two groups of examples apart better.	บล็อกที่สว่างกว่าแยกตัวอย่างสองกลุ่มได้ดีกว่า
+Checking that the written model answers the same	กำลังตรวจว่าโมเดลที่เขียนแล้วตอบเหมือนเดิม
+Clearest after layer {}: {} of {} examples sorted right.	ชัดที่สุดหลังเลเยอร์ {}: แยกถูก {} จาก {} ตัวอย่าง
+Drag to look around the way your input takes through this model: what it reads, every layer with its real numbers, and its answer.	ลากเพื่อมองไปรอบ ๆ เส้นทางที่อินพุตของคุณเดินผ่านโมเดลนี้: สิ่งที่มันอ่าน ทุกเลเยอร์พร้อมตัวเลขจริง และคำตอบของมัน
+Each example is a file, or one of the model's own by its number: #3 is number 3 of what is counted under “{}”.	แต่ละตัวอย่างคือไฟล์ หรือสิ่งที่โมเดลมีอยู่แล้วซึ่งระบุด้วยหมายเลข: #3 คือลำดับที่ 3 ของ “{}”
+Each example is a file. The path of a folder stands for all the files in it.	แต่ละตัวอย่างคือไฟล์หนึ่งไฟล์ ถ้าใส่พาธของโฟลเดอร์ จะหมายถึงทุกไฟล์ในนั้น
+Each example is a text.	แต่ละตัวอย่างคือข้อความหนึ่งข้อความ
+Each example is one of the model's own, by its number: #3 is number 3 of what is counted under “{}”.	แต่ละตัวอย่างคือสิ่งที่โมเดลมีอยู่แล้ว ระบุด้วยหมายเลข: #3 คือลำดับที่ 3 ของ “{}”
+Even / Odd digits	เลขคู่ / เลขคี่
+Every model becomes a world to walk through, from what it reads to its answer, on the screen or in a headset.	ทุกโมเดลกลายเป็นโลกที่เดินเข้าไปได้ ตั้งแต่สิ่งที่มันอ่านไปจนถึงคำตอบ บนหน้าจอหรือในเฮดเซ็ต
+Examples with a behaviour and examples without it show where in the model it lives. Then take it out, or push it in.	ตัวอย่างที่มีพฤติกรรมกับตัวอย่างที่ไม่มี จะบอกว่ามันอยู่ตรงไหนในโมเดล จากนั้นเอามันออก หรือผลักมันเข้าไป
+Examples with it, one on each line	ตัวอย่างที่มีพฤติกรรม บรรทัดละหนึ่งตัวอย่าง
+Examples without it, one on each line	ตัวอย่างที่ไม่มีพฤติกรรม บรรทัดละหนึ่งตัวอย่าง
+Give at least two examples with the behaviour and two without it, one on each line.	ให้ตัวอย่างที่มีพฤติกรรมอย่างน้อยสองตัวอย่าง และที่ไม่มีอีกสองตัวอย่าง บรรทัดละหนึ่งตัวอย่าง
+How many layers it reaches	ไปถึงกี่เลเยอร์
+In this kind of model, taking a behaviour out can be tried but not written into the weights: each layer hands on more than it writes. Pushing can be written: push with a negative strength for the opposite.	ในโมเดลชนิดนี้ ลองเอาพฤติกรรมออกได้ แต่เขียนลงในน้ำหนักไม่ได้ เพราะแต่ละเลเยอร์ส่งต่อมากกว่าที่มันเขียนเอง ส่วนการผลักนั้นเขียนได้: ถ้าต้องการผลตรงข้าม ให้ผลักด้วยความแรงติดลบ
+Item {}	รายการ {}
+Its answer	คำตอบของมัน
+Its answer: {}	คำตอบของมัน: {}
+Listening to every layer	กำลังฟังทุกเลเยอร์
+My own examples	ตัวอย่างของฉันเอง
+New!	ใหม่!
+No clear direction: the best layer, {}, sorts {} of {} examples, and a coin sorts half.	ไม่มีทิศทางที่ชัดเจน: เลเยอร์ที่ดีที่สุดคือ {} แยกถูก {} จาก {} ตัวอย่าง ส่วนการโยนเหรียญก็แยกถูกครึ่งหนึ่ง
+Node {}	โหนด {}
+Press Build the world: the model runs once, and what happened in it becomes a place to walk through.	กด "สร้างโลก": โมเดลจะรันหนึ่งครั้ง แล้วสิ่งที่เกิดขึ้นข้างในจะกลายเป็นสถานที่ให้เดินชม
+Press Run	กด "รัน"
+Reading example {} of {}	กำลังอ่านตัวอย่าง {} จาก {}
+Round / Straight digits	เลขทรงกลม / ทรงตรง
+Strongest: number {} ({}). Nearly silent: {}	แรงที่สุด: หมายเลข {} ({}) เกือบเงียบ: {}
+Taught with {} examples. None could be kept back, so this is measured on what it was taught with.	สอนด้วย {} ตัวอย่าง ไม่มีตัวอย่างเหลือพอให้กันไว้ จึงวัดผลกับตัวอย่างที่ใช้สอน
+The change is made inside the model while it answers. Saving writes it into the weights where they can hold it exactly, checks the written model, and says so when they cannot.	การเปลี่ยนเกิดขึ้นภายในโมเดลขณะที่มันตอบ เมื่อบันทึก การเปลี่ยนจะถูกเขียนลงในน้ำหนักถ้าน้ำหนักเก็บมันได้ตรงทุกอย่าง แล้วตรวจโมเดลที่เขียนแล้ว ถ้าเก็บไม่ได้ก็จะบอกให้รู้
+The changed model is still waking up. Try again in a moment.	โมเดลที่เปลี่ยนแล้วยังตื่นไม่เต็มที่ ลองอีกครั้งในอีกสักครู่
+The first examples / The next ones	ตัวอย่างแรก ๆ / ตัวอย่างถัดไป
+The layers of this model are named in their own way, so this change can be tried but not saved.	เลเยอร์ของโมเดลนี้ตั้งชื่อในแบบของมันเอง การเปลี่ยนนี้จึงลองได้แต่บันทึกไม่ได้
+The model does the same inside for both groups. Give examples that differ.	ข้างในโมเดลทำงานเหมือนกันกับทั้งสองกลุ่ม ให้ตัวอย่างที่ต่างกัน
+The picture it made	ภาพที่มันสร้าง
+The text it reads	ข้อความที่มันอ่าน
+This change could be tried, but the weights of this model have no place that does exactly the same, so it was not saved. Use Teach to put it into the weights.	การเปลี่ยนนี้ลองได้ แต่น้ำหนักของโมเดลนี้ไม่มีที่ที่ทำได้เหมือนกันทุกอย่าง จึงไม่ได้บันทึก ใช้ "สอน" เพื่อใส่มันลงในน้ำหนัก
+This change does nothing to the answer shown, so writing it cannot be checked. Make it stronger, or ask something else.	การเปลี่ยนนี้ไม่มีผลต่อคำตอบที่แสดงอยู่ จึงตรวจสอบการเขียนไม่ได้ ทำให้มันแรงขึ้น หรือถามอย่างอื่น
+This model has no layers inside to listen to, so there is no place for a behaviour in it. Use Weights and Teach.	โมเดลนี้ไม่มีเลเยอร์ข้างในให้ฟัง จึงไม่มีที่ให้พฤติกรรมอยู่ ใช้ "น้ำหนัก" และ "สอน" แทน
+This model has no layers inside to walk through: it goes from its input to its answer in one step.	โมเดลนี้ไม่มีเลเยอร์ข้างในให้เดินผ่าน มันไปจากอินพุตถึงคำตอบในขั้นเดียว
+This model is too large for the memory of this computer to hold it twice. Use Train, or a smaller one of its kind.	โมเดลนี้ใหญ่เกินกว่าที่หน่วยความจำของคอมพิวเตอร์เครื่องนี้จะเก็บได้สองชุด ใช้ "ฝึก" หรือใช้โมเดลชนิดเดียวกันที่เล็กกว่า
+This piece is turned down to nothing, so nothing written into it comes out. Turn it up first.	ชิ้นนี้ถูกหรี่ลงจนเป็นศูนย์ เขียนอะไรลงไปก็ไม่มีอะไรออกมา เร่งมันขึ้นก่อน
+Two waves / The other two	คลื่นสองแบบ / อีกสองแบบ
+Walk through any model in one 3-D place: what it reads, every layer with its real numbers, and its answer	เดินผ่านโมเดลใดก็ได้ในสถานที่ 3-D แห่งเดียว: สิ่งที่มันอ่าน ทุกเลเยอร์พร้อมตัวเลขจริง และคำตอบของมัน
+Walk through the model: from what it reads, past a wall for every layer with the numbers it really handed on, to its answer.	เดินผ่านโมเดล: เริ่มจากสิ่งที่มันอ่าน ผ่านกำแพงของแต่ละเลเยอร์ที่มีตัวเลขซึ่งเลเยอร์นั้นส่งต่อจริง ไปจนถึงคำตอบ
+What it reads	สิ่งที่มันอ่าน
+What was changed does not reach the answers of this kind of model: it computes them from other numbers in its file.	สิ่งที่เปลี่ยนไปไม่ถึงคำตอบของโมเดลชนิดนี้ เพราะมันคำนวณคำตอบจากตัวเลขอื่นในไฟล์
+Words are left out one group at a time, and the model speaks or paints again each time. That takes a while: a picture is painted in four steps, and there are more runs when you choose more parts.	คำจะถูกตัดออกทีละกลุ่ม และทุกครั้งโมเดลจะพูดหรือวาดใหม่ จึงใช้เวลาสักหน่อย: ภาพหนึ่งภาพวาดในสี่ขั้น และยิ่งเลือกหลายส่วนก็ยิ่งต้องรันหลายครั้ง
+Writing the behaviour into the weights	กำลังเขียนพฤติกรรมลงในน้ำหนัก
+brightness (Hz)	ความสว่างของเสียง (Hz)
+loudness	ความดัง
+{} is already there and is not empty. Choose another name.	มี {} อยู่แล้วและไม่ว่าง เลือกชื่ออื่น
+{} like the layer before it	เหมือนเลเยอร์ก่อนหน้า {}
+{} of {} layers, one run in {} s	{} จาก {} เลเยอร์ รันหนึ่งครั้งใน {} วินาที
+{} seconds of sound	เสียงยาว {} วินาที
+{}: how strong it is at each of {} places of the input	{}: ความแรงของมันที่แต่ละตำแหน่งจาก {} ตำแหน่งของอินพุต
+{}: {} features at {} places	{}: {} ฟีเจอร์ ที่ {} ตำแหน่ง

@@ -20607,3 +20607,61 @@ a small chat model	một mô hình chat nhỏ
 flowers	hoa
 keep only the first 12 layers	chỉ giữ 12 lớp đầu tiên
 rose	hoa hồng
+Brighter blocks tell the two groups of examples apart better.	Khối sáng hơn phân biệt hai nhóm ví dụ tốt hơn.
+Checking that the written model answers the same	Đang kiểm tra xem mô hình đã ghi có trả lời giống vậy không
+Clearest after layer {}: {} of {} examples sorted right.	Rõ nhất sau lớp {}: phân loại đúng {} trên {} ví dụ.
+Drag to look around the way your input takes through this model: what it reads, every layer with its real numbers, and its answer.	Kéo để nhìn quanh con đường mà đầu vào của bạn đi qua mô hình này: những gì nó đọc, từng lớp với các con số thật, và câu trả lời của nó.
+Each example is a file, or one of the model's own by its number: #3 is number 3 of what is counted under “{}”.	Mỗi ví dụ là một tệp, hoặc một mục có sẵn của mô hình, ghi bằng số: #3 là mục số 3 trong “{}”.
+Each example is a file. The path of a folder stands for all the files in it.	Mỗi ví dụ là một tệp. Đường dẫn của một thư mục đại diện cho mọi tệp trong đó.
+Each example is a text.	Mỗi ví dụ là một văn bản.
+Each example is one of the model's own, by its number: #3 is number 3 of what is counted under “{}”.	Mỗi ví dụ là một mục có sẵn của mô hình, ghi bằng số: #3 là mục số 3 trong “{}”.
+Even / Odd digits	Chữ số chẵn / lẻ
+Every model becomes a world to walk through, from what it reads to its answer, on the screen or in a headset.	Mọi mô hình đều trở thành một thế giới để bạn dạo bước, từ những gì nó đọc đến câu trả lời, trên màn hình hoặc trong kính.
+Examples with a behaviour and examples without it show where in the model it lives. Then take it out, or push it in.	Những ví dụ có một hành vi và những ví dụ không có nó cho thấy nó nằm ở đâu trong mô hình. Sau đó hãy bỏ nó đi, hoặc đẩy nó mạnh lên.
+Examples with it, one on each line	Ví dụ có hành vi, mỗi dòng một ví dụ
+Examples without it, one on each line	Ví dụ không có hành vi, mỗi dòng một ví dụ
+Give at least two examples with the behaviour and two without it, one on each line.	Hãy đưa ít nhất hai ví dụ có hành vi và hai ví dụ không có, mỗi dòng một ví dụ.
+How many layers it reaches	Tác động đến bao nhiêu lớp
+In this kind of model, taking a behaviour out can be tried but not written into the weights: each layer hands on more than it writes. Pushing can be written: push with a negative strength for the opposite.	Với loại mô hình này, có thể thử bỏ một hành vi nhưng không thể ghi việc đó vào trọng số: mỗi lớp chuyển tiếp nhiều hơn những gì nó ghi ra. Việc đẩy thì ghi được: hãy đẩy với cường độ âm để có tác dụng ngược lại.
+Item {}	Mục {}
+Its answer	Câu trả lời của nó
+Its answer: {}	Câu trả lời của nó: {}
+Listening to every layer	Đang lắng nghe từng lớp
+My own examples	Ví dụ của tôi
+New!	Mới!
+No clear direction: the best layer, {}, sorts {} of {} examples, and a coin sorts half.	Không có hướng rõ ràng: lớp tốt nhất, {}, phân loại đúng {} trên {} ví dụ, còn tung đồng xu thì đúng một nửa.
+Node {}	Nút {}
+Press Build the world: the model runs once, and what happened in it becomes a place to walk through.	Nhấn “Xây dựng thế giới”: mô hình chạy một lần, và những gì diễn ra bên trong trở thành một nơi để bạn dạo bước.
+Press Run	Nhấn “Chạy”
+Reading example {} of {}	Đang đọc ví dụ {} trên {}
+Round / Straight digits	Chữ số tròn / thẳng
+Strongest: number {} ({}). Nearly silent: {}	Mạnh nhất: số {} ({}). Gần như im lặng: {}
+Taught with {} examples. None could be kept back, so this is measured on what it was taught with.	Đã dạy bằng {} ví dụ. Không thể để riêng ví dụ nào, nên kết quả này được đo trên chính những ví dụ đã dùng để dạy.
+The change is made inside the model while it answers. Saving writes it into the weights where they can hold it exactly, checks the written model, and says so when they cannot.	Thay đổi được thực hiện bên trong mô hình khi nó trả lời. Khi lưu, thay đổi được ghi vào trọng số nếu trọng số có thể chứa nó một cách chính xác, rồi mô hình đã ghi được kiểm tra; nếu không thể, bạn sẽ được báo.
+The changed model is still waking up. Try again in a moment.	Mô hình đã đổi vẫn đang thức dậy. Hãy thử lại sau giây lát.
+The first examples / The next ones	Các ví dụ đầu / Các ví dụ tiếp theo
+The layers of this model are named in their own way, so this change can be tried but not saved.	Các lớp của mô hình này được đặt tên theo cách riêng, nên thay đổi này có thể thử nhưng không lưu được.
+The model does the same inside for both groups. Give examples that differ.	Bên trong, mô hình phản ứng giống hệt nhau với cả hai nhóm. Hãy đưa những ví dụ khác nhau.
+The picture it made	Bức hình nó tạo ra
+The text it reads	Văn bản nó đọc
+This change could be tried, but the weights of this model have no place that does exactly the same, so it was not saved. Use Teach to put it into the weights.	Thay đổi này thử được, nhưng trọng số của mô hình này không có chỗ nào làm đúng y như vậy, nên nó chưa được lưu. Hãy dùng “Dạy” để đưa nó vào trọng số.
+This change does nothing to the answer shown, so writing it cannot be checked. Make it stronger, or ask something else.	Thay đổi này không ảnh hưởng gì đến câu trả lời đang hiện, nên không thể kiểm tra việc ghi. Hãy tăng nó lên, hoặc hỏi điều khác.
+This model has no layers inside to listen to, so there is no place for a behaviour in it. Use Weights and Teach.	Mô hình này không có lớp nào bên trong để lắng nghe, nên không có chỗ cho một hành vi. Hãy dùng “Trọng số” và “Dạy”.
+This model has no layers inside to walk through: it goes from its input to its answer in one step.	Mô hình này không có lớp nào bên trong để đi qua: nó đi từ đầu vào đến câu trả lời trong một bước.
+This model is too large for the memory of this computer to hold it twice. Use Train, or a smaller one of its kind.	Mô hình này quá lớn, bộ nhớ của máy tính này không chứa nổi hai bản. Hãy dùng “Huấn luyện”, hoặc một mô hình nhỏ hơn cùng loại.
+This piece is turned down to nothing, so nothing written into it comes out. Turn it up first.	Mảnh này đã được vặn xuống bằng không, nên ghi gì vào cũng không có gì đi ra. Hãy vặn nó lên trước.
+Two waves / The other two	Hai dạng sóng / Hai dạng còn lại
+Walk through any model in one 3-D place: what it reads, every layer with its real numbers, and its answer	Dạo bước qua bất kỳ mô hình nào trong một không gian 3-D: những gì nó đọc, từng lớp với các con số thật, và câu trả lời của nó
+Walk through the model: from what it reads, past a wall for every layer with the numbers it really handed on, to its answer.	Dạo bước qua mô hình: từ những gì nó đọc, qua bức tường của từng lớp với các con số mà lớp đó thật sự chuyển tiếp, đến câu trả lời của nó.
+What it reads	Những gì nó đọc
+What was changed does not reach the answers of this kind of model: it computes them from other numbers in its file.	Phần đã đổi không ảnh hưởng đến câu trả lời của loại mô hình này: nó tính câu trả lời từ những con số khác trong tệp.
+Words are left out one group at a time, and the model speaks or paints again each time. That takes a while: a picture is painted in four steps, and there are more runs when you choose more parts.	Từng nhóm từ được bỏ ra, và mỗi lần như vậy mô hình lại nói hoặc vẽ lại. Việc này mất một lúc: mỗi bức hình được vẽ trong bốn bước, và càng chọn nhiều phần thì càng phải chạy nhiều lần.
+Writing the behaviour into the weights	Đang ghi hành vi vào trọng số
+brightness (Hz)	độ sáng (Hz)
+loudness	độ to
+{} is already there and is not empty. Choose another name.	{} đã có sẵn và không trống. Hãy chọn tên khác.
+{} like the layer before it	Giống lớp trước {}
+{} of {} layers, one run in {} s	{} trên {} lớp, một lần chạy mất {} giây
+{} seconds of sound	{} giây âm thanh
+{}: how strong it is at each of {} places of the input	{}: độ mạnh của nó tại từng vị trí trong {} vị trí của đầu vào
+{}: {} features at {} places	{}: {} đặc trưng tại {} vị trí

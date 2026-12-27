@@ -175,3 +175,36 @@ fn which_acts() {
         }
         std::fs::write(out, text).unwrap();
     }
+/// The two browsers of models cover the page like a window, and still show what to do in them.
+#[test]
+fn it_plays_in_the_model_browsers_and_keeps_away_from_work() {
+    let _env = super::super::tour::first_run_env(Some("0"));
+    for kaggle in [false, true] {
+        let mut studio = Studio::new(None);
+        studio.in_snapshot = true;
+        studio.guide.offscreen = true;
+        let mut state = UiState::default();
+        if kaggle { studio.kaggle.open = true } else { studio.hub.open = true }
+        frame(&mut studio, &mut state, Input { time: 1.0, ..Default::default() });
+        studio.show_guide();
+        let mut played = false;
+        for i in 0..200 {
+            frame(&mut studio, &mut state, Input { time: 1.0 + f64::from(i) * 0.05, ..Default::default() });
+            played |= studio.guide.playing();
+        }
+        assert!(played, "kaggle {kaggle}: {:?}", state.a11y_tree.iter().map(|n| (n.role, n.label.clone())).collect::<Vec<_>>());
+        assert_eq!(studio.guide.here, if kaggle { "Kaggle" } else { "Hugging Face" });
+    }
+    // Somebody already writing: it does not come, and the page is not counted as seen.
+    let mut studio = Studio::new(None);
+    studio.in_snapshot = true;
+    studio.guide.offscreen = true;
+    studio.select("Datasets");
+    let mut state = UiState::default();
+    for i in 0..200 {
+        let text = if i == 28 { "a".to_string() } else { String::new() };
+        frame(&mut studio, &mut state, Input { time: 1.0 + f64::from(i) * 0.05, mouse: (700.0, 500.0), down: i == 28, text, ..Default::default() });
+    }
+    assert!(!studio.guide.playing());
+    assert!(!studio.ctx.settings.guides_seen.iter().any(|v| v == "Datasets"));
+}

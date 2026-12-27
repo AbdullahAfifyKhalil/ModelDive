@@ -641,6 +641,7 @@ impl Speech {
                 layer.ffn_norm.apply(&mut x, d);
                 out.attention.push(probs);
             }
+            crate::inner::layer(i, &mut x, d);
             on_layer(i, &x);
         }
         // transformers lists the last layer's output before the final norm.

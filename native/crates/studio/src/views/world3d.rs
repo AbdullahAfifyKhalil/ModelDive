@@ -18,9 +18,12 @@ use modeldive_ui::{id, ButtonKind, Font, Ui};
 
 use super::f3d::{mix, rgb, scene_spec, Stage};
 use super::f3d_thought::{lens_column, Column};
+use super::mindbreaker::run as ask;
+use super::relies_input::Field;
 use super::world3d_rooms as rooms;
+use super::world_any as any;
 use super::{ActionSpec, View};
-use crate::jobs::Stream;
+use crate::jobs::{Job, Stream};
 use crate::lang::{mark, tr, trf};
 use crate::xr::scene::{Edge, Node, Pick, Scene};
 use crate::{Ctx, Engine};
@@ -232,15 +235,21 @@ pub struct World {
     focus_block: Option<usize>,
     checkpoints: Option<String>,
     live: rooms::Live,
+    /// The way through a model that is not a language model.
+    way: Option<Job<Arc<any::Way>>>,
+    text: String,
+    beside: String,
+    which: Option<usize>,
+    choosing: bool,
 }
 
 impl Default for World {
     fn default() -> Self {
-        World { prompt: "The capital of France is".into(), temp: 1.0, top_k: 40.0, top_p: 0.9, walk: None, stream: None, error: None, start_next: false, stage: Stage::with_nav(), region: None, go: None, run_view: None, bay_stream: None, rooms: rooms::RoomsData::default(), rooms_stream: None, rooms_rev: 0, rooms_next: false, focus_block: None, checkpoints: None, live: rooms::Live::default() }
+        World { prompt: "The capital of France is".into(), temp: 1.0, top_k: 40.0, top_p: 0.9, walk: None, stream: None, error: None, start_next: false, stage: Stage::with_nav(), region: None, go: None, run_view: None, bay_stream: None, rooms: rooms::RoomsData::default(), rooms_stream: None, rooms_rev: 0, rooms_next: false, focus_block: None, checkpoints: None, live: rooms::Live::default(), way: None, text: String::new(), beside: String::new(), which: None, choosing: false }
     }
 }
 
-fn portal(id: &str, p: [f32; 3], room: &str, c: [u8; 3]) -> Node {
+pub fn portal(id: &str, p: [f32; 3], room: &str, c: [u8; 3]) -> Node {
     let mut n = Node::cube(format!("portal:{id}"), "portal", p, [0.06, 0.09, 0.006], c).alpha(0.55).info(trf("Portal to {} (press go, or the world map)", &[&crate::lang::tr_dyn(room)]));
     n.label = crate::lang::tr_dyn(room);
     n
@@ -552,6 +561,139 @@ impl World {
     }
 }
 
+/// The open model is one of the kinds that are walked through by `world_any`.
+fn other(ctx: &Ctx) -> bool {
+    ctx.model.as_ref().is_some_and(|m| !matches!(m.kind, crate::ModelKind::TextGeneration | crate::ModelKind::Unknown))
+}
+
+impl World {
+    fn seen(&self) -> Option<&Arc<any::Way>> {
+        self.way.as_ref().and_then(|j| j.result.as_ref()).and_then(|r| r.as_ref().ok())
+    }
+
+    fn walk_way(&mut self, k: usize) {
+        let Some((e, to)) = self.seen().map(|w| any::stand(w, k)) else { return };
+        let d = [0, 1, 2].map(|i| f64::from(to[i] - e[i]));
+        let _ = self.stage.s3.op("walk", &obj! { "x" => f64::from(e[0]), "y" => f64::from(e[1]), "z" => f64::from(e[2]), "look_yaw" => d[0].atan2(d[2]), "look_pitch" => d[1].atan2(d[0].hypot(d[2])), "ids" => Json::Array(Vec::new()) });
+        self.region = Some(k);
+    }
+
+    /// The page for every model that is not a language model.
+    fn draw_way(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
+        use crate::components::act;
+        let t = ui.theme;
+        let body = super::header(ui, r, &tr("3-D world"), &tr("Walk through the model: from what it reads, past a wall for every layer with the numbers it really handed on, to its answer."));
+        let Some(m) = ctx.model.as_mut() else { return };
+        let b = match ask::body(m) {
+            ask::Got::Ready(b) => b,
+            ask::Got::Loading(k, s) => return super::working(ui, body, &s, k),
+            ask::Got::Failed(e) => return super::error(ui, body, &e),
+        };
+        if let Some(j) = self.way.as_mut() {
+            j.done();
+        }
+        let running = self.way.as_ref().filter(|j| j.result.is_none()).map(|j| j.progress.get());
+        let (field, second, counted) = any::fields(&b);
+        let mut run = std::mem::take(&mut self.start_next);
+        // A text to begin with, so that the first press shows something.
+        if field == Field::Text && self.text.is_empty() {
+            self.text = "The weather is nice today, and the children play outside.".into();
+        }
+        let (n, of) = self.seen().map_or((0, 0), |w| (w.reading.which, w.reading.choices));
+        let step = counted.filter(|_| of > 1);
+        let file = matches!(field, Field::Picture | Field::Sound | Field::Table);
+        let (go, choose) = (tr("Build the world"), tr("Choose…"));
+        let gw = super::button_width(ui, &go, 120.0);
+        let (sw, pw) = (if step.is_some() { 176.0 } else { 0.0 }, if file { ui.button_width(&choose) + 8.0 } else { 0.0 });
+        let (mut x, y) = (0.0, body.y);
+        if field != Field::None {
+            let all = (body.w - gw - sw - pw - 12.0).max(80.0);
+            let w = if second.is_some() { (all * 0.55).floor() } else { all };
+            let hint = if file { tr("A file (blank: the model's own example)") } else { tr("The text it reads") };
+            run |= act::text_field(ui, "build", id("world-text"), ui.at(body, 0.0, w, y, 30.0), &mut self.text, &hint);
+            if let Some(hint) = second {
+                run |= act::text_field(ui, "build", id("world-beside"), ui.at(body, w + 8.0, all - w - 8.0, y, 30.0), &mut self.beside, &tr(hint));
+            }
+            x = all + 8.0;
+            if file {
+                if act::button(ui, "build", ui.at(body, x, pw - 8.0, y, 30.0), &choose, ButtonKind::Normal) {
+                    self.choosing = true;
+                    modeldive_ui::request_open(false);
+                }
+                x += pw;
+            }
+        }
+        if let Some(name) = step {
+            let (prev, next) = if ui.state.rtl { ("›", "‹") } else { ("‹", "›") };
+            if act::button_enabled(ui, "build", ui.at(body, x, 28.0, y, 30.0), prev, ButtonKind::Normal, n > 0 && running.is_none()) {
+                (self.which, run) = (Some(n - 1), true);
+            }
+            ui.label_center(ui.at(body, x + 30.0, sw - 68.0, y, 30.0), &trf("{} {} of {}", &[&tr(name), &(n + 1), &of]), 12.0, Font::Medium, t.ink);
+            if act::button_enabled(ui, "build", ui.at(body, x + sw - 36.0, 28.0, y, 30.0), next, ButtonKind::Normal, n + 1 < of && running.is_none()) {
+                (self.which, run) = (Some(n + 1), true);
+            }
+        }
+        run |= act::button_enabled(ui, "build", ui.at(body, body.w - gw, gw, y, 30.0), &go, ButtonKind::Primary, running.is_none());
+        // The model's own example is walked through at once; a voice or a painter takes longer and waits.
+        let quick = matches!(&b, ask::Body::Any(h) if !h.slow());
+        run |= self.way.is_none() && (quick || std::env::var("MODELDIVE_AUTOSTART").is_ok_and(|v| v == "1"));
+        if run && running.is_none() {
+            let q = ask::Question { text: self.text.trim().into(), other: self.beside.trim().into(), which: self.which, long: 4 };
+            self.way = Some(Job::spawn_model(move |p| any::go(b, q, p)).named(&tr("3-D world")));
+            ui.state.animating = true;
+        }
+        let stage = Rect::new(body.x, y + 40.0, body.w, (body.bottom() - y - 40.0).max(120.0));
+        if let Some((k, s)) = running.clone().filter(|_| self.stage.s3.scene.is_none()) {
+            return super::working(ui, stage, &s, k);
+        }
+        if let Some(Err(e)) = self.way.as_ref().and_then(|j| j.result.as_ref()) {
+            return super::error(ui, ui.at(body, 0.0, body.w, stage.y, 80.0), e);
+        }
+        let Some(w) = self.seen().cloned() else {
+            if self.stage.s3.scene.is_none() {
+                super::empty(ui, stage, &tr("No world yet"), &tr("Press Build the world: the model runs once, and what happened in it becomes a place to walk through."));
+                return;
+            }
+            return self.stage.draw(ui, ctx, stage, &[], true);
+        };
+        let key = format!("way:{:p}:{}:{}", Arc::as_ptr(&w), t.dark, crate::lang::code());
+        if key != self.stage.s3.key {
+            let first = self.stage.s3.scene.is_none();
+            let doors: Vec<&'static str> = any::DOORS.iter().copied().filter(|d| ctx.views_here.contains(d)).collect();
+            self.stage.set(key, any::build(&w, t, &doors, SOURCE, tr("3-D world")), ui.input.time);
+            if first {
+                self.walk_way(0);
+            }
+        }
+        // The three stops over the stage, and in a line what went in and what came out.
+        let mw = 170.0f32.min(stage.w * 0.4);
+        let map: Vec<Rect> = (0..any::STOPS.len()).map(|k| Rect::new(stage.right() - mw - 8.0, stage.y + 8.0 + k as f32 * 26.0, mw, 23.0)).collect();
+        let out = w.reading.says.first().filter(|_| !w.reading.amount).map(|s| crate::util::ltr(format!("{} ({})", s.0, crate::util::percent(s.1.clamp(0.0, 1.0))))).or_else(|| (!w.reading.text.is_empty()).then(|| w.reading.text.clone()));
+        let mut line = trf("{} of {} layers, one run in {} s", &[&w.floors.len(), &w.layers, &format!("{:.2}", w.reading.seconds)]);
+        if let Some(o) = out {
+            line = format!("{} · {line}", trf("Its answer: {}", &[&super::f3d::short(&o, 60)]));
+        }
+        let lw = (ui.text_width(&line, 12.0, Font::Medium) + 22.0).min(stage.w - 16.0);
+        let lr = Rect::new(stage.x + 8.0, stage.bottom() - 26.0 - 58.0, lw, 24.0);
+        let mut overlay = map.clone();
+        overlay.push(lr);
+        overlay.extend(self.stage.draw_controls_rects(stage));
+        self.stage.draw(ui, ctx, stage, &overlay, running.is_some());
+        self.stage.draw_controls(ui, stage);
+        ui.canvas.fill_round_rect(lr, 6.0, t.surface.with_alpha(0.92));
+        ui.label(lr.pad(11.0, 0.0, 6.0, 0.0), &line, 12.0, Font::Medium, t.ink);
+        for (k, name) in any::STOPS.iter().enumerate() {
+            let on = self.region == Some(k);
+            ui.canvas.fill_round_rect(map[k], 5.0, if on { t.series.with_alpha(0.3) } else { t.surface.with_alpha(0.88) });
+            let label = crate::lang::tr_dyn(name);
+            ui.label(map[k].pad(8.0, 0.0, 4.0, 0.0), &format!("{} {label}", k + 1), 11.5, Font::Medium, t.ink);
+            if ui.clicked(map[k]) | ui.a11y_control(modeldive_ui::a11y::Role::Button, map[k], &label, on) {
+                self.walk_way(k);
+            }
+        }
+    }
+}
+
 impl View for World {
     fn name(&self) -> &'static str {
         mark("3-D world")
@@ -560,13 +702,24 @@ impl View for World {
         "Look inside"
     }
     fn hint(&self) -> &'static str {
-        mark("Walk the whole path of a prompt in one 3-D place: text, tokens, embeddings, layers, logits, sampler, output")
+        mark("Walk through any model in one 3-D place: what it reads, every layer with its real numbers, and its answer")
     }
-    fn applies(&self, kind: crate::ModelKind) -> bool {
-        matches!(kind, crate::ModelKind::TextGeneration | crate::ModelKind::Unknown)
+    fn applies(&self, _kind: crate::ModelKind) -> bool {
+        true
+    }
+    fn wants_path(&self) -> bool {
+        self.choosing
+    }
+    fn cancel_path(&mut self) {
+        self.choosing = false;
+    }
+    fn path_chosen(&mut self, _ctx: &mut Ctx, path: &str) {
+        self.choosing = false;
+        self.text = path.into();
+        self.start_next = true;
     }
     fn busy(&self) -> bool {
-        self.stream.is_some() || self.rooms_stream.is_some() || self.rooms_next
+        self.stream.is_some() || self.rooms_stream.is_some() || self.rooms_next || self.way.as_ref().is_some_and(|w| w.result.is_none())
     }
     fn undo_depth(&self) -> usize {
         self.stage.undo_depth()
@@ -602,8 +755,18 @@ impl View for World {
         self.rooms_next = false;
         self.focus_block = None;
         self.live = rooms::Live::default();
+        self.way = None;
+        (self.text, self.beside, self.which, self.choosing) = (String::new(), String::new(), None, false);
     }
-    fn context(&self, _ctx: &Ctx) -> String {
+    fn context(&self, ctx: &Ctx) -> String {
+        if other(ctx) {
+            let Some(w) = self.seen() else { return "3-D world: press Build the world to run the model once and walk from its input through every layer to its answer.".into() };
+            let mut s = format!("3-D world, one run of the model: {} → {} layers → answer {}\n", w.reading.note, w.layers, w.reading.to_json().to_compact());
+            if let Some(k) = self.region {
+                s += &format!("You are at {}.\n", any::STOPS.get(k).copied().unwrap_or(""));
+            }
+            return s + &self.stage.stats();
+        }
         let mut s = format!("3-D world for {:?}: regions {}. Sampler: temperature {:.2}, top-k {}, top-p {:.2}.\n", self.prompt, REGIONS.iter().map(|r| r.0).collect::<Vec<_>>().join(" → "), self.temp, self.top_k.round(), self.top_p);
         if let Some(w) = &self.walk {
             let p = sample_probs(&w.top.iter().map(|t| t.2).collect::<Vec<_>>(), self.temp, self.top_k.round() as usize, self.top_p);
@@ -632,7 +795,10 @@ impl View for World {
         }
         s + &self.stage.stats()
     }
-    fn data(&self, _ctx: &Ctx) -> Json {
+    fn data(&self, ctx: &Ctx) -> Json {
+        if other(ctx) {
+            return self.seen().map_or(Json::Null, |w| any::to_json(w));
+        }
         let Some(w) = &self.walk else { return Json::Null };
         let p = sample_probs(&w.top.iter().map(|t| t.2).collect::<Vec<_>>(), self.temp, self.top_k.round() as usize, self.top_p);
         obj! {
@@ -646,19 +812,25 @@ impl View for World {
     }
     fn actions(&self) -> Vec<ActionSpec> {
         vec![
-            ActionSpec::new("build", mark("Build the world"), "Run `prompt` and build the connected 3-D world from it: text, tokenization (merge trees), embedding rows, layer tower (residual norm, logit-lens guess), logit space (top 400), sampler landscape, output, and portals to the dedicated rooms.").str("prompt", "The prompt.").long(),
+            ActionSpec::new("build", mark("Build the world"), "Run the open model once and build the 3-D world from what happened. Language models: `prompt`, then text, tokenization, embedding rows, layer tower, logit space, sampler landscape, output. Every other kind: what it reads, a wall for every layer with the numbers it really handed on, and its answer.").str("prompt", "The prompt or text. For pictures, sound and tables: the path of a file (blank: the model's own example).").str("other", "A second input, for kinds that take one (descriptions to choose between, a text to compare with).").int("which", "Which of the model's own examples (0-based): digit, row, user, node, moment.").long(),
             ActionSpec::new("sample", mark("Set the sampling rules"), "Reshape the sampler landscape: softmax(logits / temperature), then top-k, then top-p.").num("temperature", "0.05–3.").int("top_k", "0 = off, else 1–400.").num("top_p", "0.05–1."),
             ActionSpec::new("run_room", mark("Run it now"), "An empty room (Training wing, Datasets cloud, Features and probes, Agent-lab network, Recordings): open the view that fills it and run it.").str("room", "Room name.").req(),
-            ActionSpec::new("go", mark("Go to a region or room"), "Walk to a region of the world (Text, Tokenization, Embedding, Layers, Logit space, Sampler landscape, Output), walk into a room inside the world (Weight rooms, Training wing, Datasets cloud, File building, Features and probes, Agent-lab network, Multi-model hall, Recordings), or open another view through its portal (a view name such as Model MRI).").str("to", "Region or view name.").req(),
+            ActionSpec::new("go", mark("Go to a region or room"), "Walk to a region of the world (Text, Tokenization, Embedding, Layers, Logit space, Sampler landscape, Output), walk into a room inside the world (Weight rooms, Training wing, Datasets cloud, File building, Features and probes, Agent-lab network, Multi-model hall, Recordings); of a model that is not a language model: What it reads, Layers, Its answer; or open another view through its portal (a view name such as Model MRI).").str("to", "Region or view name.").req(),
             ActionSpec::new("rooms", mark("Set up the rooms"), "Rebuild the rooms inside the world: `focus_block` picks the block the weight rooms show up close (singular values, neurons, raw weights); `checkpoints` is a training run folder for the training wing's checkpoint drift.").int("focus_block", "Block index (0-based).").path("checkpoints", "Run folder with checkpoint-N folders."),
             scene_spec("The world: find a part, focus / step in / step out / back, pin board, saved viewpoints, select, isolate, colour, walk inside, orbit, spin, stats."),
         ]
     }
-    fn act(&mut self, _ctx: &mut Ctx, action: &str, args: &Json) -> Option<String> {
+    fn act(&mut self, ctx: &mut Ctx, action: &str, args: &Json) -> Option<String> {
         match action {
             "build" => {
                 if let Some(p) = args.get("prompt").and_then(Json::as_str) {
-                    self.prompt = p.to_string();
+                    if other(ctx) { self.text = p.to_string() } else { self.prompt = p.to_string() }
+                }
+                if let Some(p) = args.get("other").and_then(Json::as_str) {
+                    self.beside = p.to_string();
+                }
+                if let Some(n) = args.get("which").and_then(Json::as_i64) {
+                    self.which = Some(n.max(0) as usize);
                 }
                 self.start_next = true;
                 Some("building the world".into())
@@ -677,6 +849,14 @@ impl View for World {
             }
             "go" => {
                 let to = args.get("to").and_then(Json::as_str).unwrap_or("").to_string();
+                if other(ctx) {
+                    if let Some(k) = any::STOPS.iter().position(|r| r.eq_ignore_ascii_case(&to) || crate::lang::tr_dyn(r).eq_ignore_ascii_case(&to)) {
+                        self.walk_way(k);
+                        return Some(format!("walked to {to}"));
+                    }
+                    self.go = Some(to.clone());
+                    return Some(format!("opening {to}"));
+                }
                 if let Some(k) = places().iter().position(|r| r.eq_ignore_ascii_case(&to) || crate::lang::tr_dyn(r).eq_ignore_ascii_case(&to)) {
                     self.walk_to(k);
                     return Some(format!("walked to {to}"));
@@ -697,6 +877,9 @@ impl View for World {
                 }
                 if let Some(p) = args.get("checkpoints").and_then(Json::as_str) {
                     self.checkpoints = Some(p.to_string());
+                }
+                if other(ctx) {
+                    return Some("error: these rooms belong to language models".into());
                 }
                 self.rooms_next = self.walk.is_some();
                 Some("rebuilding the rooms".into())
@@ -721,7 +904,8 @@ impl View for World {
             if let Some(algo_id) = v.strip_prefix("algo:").and_then(|s| s.split_once(':')).map(|(_, id)| id) {
                 ctx.go = Some(crate::workspace::Target { view: "Algorithms".into(), action: Some(("select".into(), obj! { "id" => algo_id })), ..Default::default() });
             } else {
-                ctx.go = Some(crate::workspace::Target { view: v, prompt: Some(self.prompt.clone()), ..Default::default() });
+                let prompt = (!other(ctx)).then(|| self.prompt.clone());
+                ctx.go = Some(crate::workspace::Target { view: v, prompt, ..Default::default() });
             }
         }
         // Double-click a "run it now" pad, room door, or portal to enter it.
@@ -740,6 +924,9 @@ impl View for World {
             // The room rebuilds from the new results when the user walks back (rooms reread).
             self.rooms_next = true;
             ctx.go = Some(crate::workspace::Target { view: v, prompt: Some(self.prompt.clone()), run: true, ..Default::default() });
+        }
+        if other(ctx) {
+            return self.draw_way(ui, ctx, r);
         }
         let t = ui.theme;
         let body = super::header(ui, r, &tr("3-D world"), &tr("Walk from tokens and embeddings up the layer tower into logit space and the live sampler landscape, with doors into weight, training, and dataset rooms."));

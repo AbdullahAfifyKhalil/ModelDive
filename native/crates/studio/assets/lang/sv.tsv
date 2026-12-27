@@ -20607,3 +20607,61 @@ a small chat model	en liten chattmodell
 flowers	blommor
 keep only the first 12 layers	behåll bara de första 12 lagren
 rose	ros
+Brighter blocks tell the two groups of examples apart better.	Ljusare block skiljer de två grupperna av exempel åt bättre.
+Checking that the written model answers the same	Kontrollerar att den skrivna modellen svarar likadant
+Clearest after layer {}: {} of {} examples sorted right.	Tydligast efter lager {}: {} av {} exempel rätt sorterade.
+Drag to look around the way your input takes through this model: what it reads, every layer with its real numbers, and its answer.	Dra för att se dig omkring längs vägen som din indata tar genom modellen: vad den läser, varje lager med sina riktiga tal, och dess svar.
+Each example is a file, or one of the model's own by its number: #3 is number 3 of what is counted under “{}”.	Varje exempel är en fil, eller ett av modellens egna angivet med sitt nummer: #3 är nummer 3 av det som räknas under ”{}”.
+Each example is a file. The path of a folder stands for all the files in it.	Varje exempel är en fil. Sökvägen till en mapp står för alla filer i den.
+Each example is a text.	Varje exempel är en text.
+Each example is one of the model's own, by its number: #3 is number 3 of what is counted under “{}”.	Varje exempel är ett av modellens egna, angivet med sitt nummer: #3 är nummer 3 av det som räknas under ”{}”.
+Even / Odd digits	Jämna / Udda siffror
+Every model becomes a world to walk through, from what it reads to its answer, on the screen or in a headset.	Varje modell blir en värld att gå igenom, från det den läser till dess svar, på skärmen eller i ett headset.
+Examples with a behaviour and examples without it show where in the model it lives. Then take it out, or push it in.	Exempel med ett beteende och exempel utan det visar var i modellen det sitter. Ta sedan ut det, eller tryck in det.
+Examples with it, one on each line	Exempel med det, ett på varje rad
+Examples without it, one on each line	Exempel utan det, ett på varje rad
+Give at least two examples with the behaviour and two without it, one on each line.	Ge minst två exempel med beteendet och två utan det, ett på varje rad.
+How many layers it reaches	Hur många lager det når
+In this kind of model, taking a behaviour out can be tried but not written into the weights: each layer hands on more than it writes. Pushing can be written: push with a negative strength for the opposite.	I den här sortens modell går det att prova att ta ut ett beteende, men inte att skriva in det i vikterna: varje lager lämnar vidare mer än det skriver. Att trycka in går att skriva: tryck med negativ styrka för motsatsen.
+Item {}	Objekt {}
+Its answer	Dess svar
+Its answer: {}	Dess svar: {}
+Listening to every layer	Lyssnar på varje lager
+My own examples	Mina egna exempel
+New!	Nytt!
+No clear direction: the best layer, {}, sorts {} of {} examples, and a coin sorts half.	Ingen tydlig riktning: det bästa lagret, {}, sorterar {} av {} exempel rätt, och en slantsingling klarar hälften.
+Node {}	Nod {}
+Press Build the world: the model runs once, and what happened in it becomes a place to walk through.	Tryck på Bygg världen: modellen körs en gång, och det som hände i den blir en plats att gå igenom.
+Press Run	Tryck på Kör
+Reading example {} of {}	Läser exempel {} av {}
+Round / Straight digits	Runda / Raka siffror
+Strongest: number {} ({}). Nearly silent: {}	Starkast: tal {} ({}). Nästan tysta: {}
+Taught with {} examples. None could be kept back, so this is measured on what it was taught with.	Undervisad med {} exempel. Inget kunde sparas undan, så detta är mätt på det den undervisades med.
+The change is made inside the model while it answers. Saving writes it into the weights where they can hold it exactly, checks the written model, and says so when they cannot.	Ändringen görs inne i modellen medan den svarar. När du sparar skrivs den in i vikterna där de kan återge den exakt, den skrivna modellen kontrolleras, och du får veta om det inte går.
+The changed model is still waking up. Try again in a moment.	Den ändrade modellen håller fortfarande på att vakna. Försök igen om ett ögonblick.
+The first examples / The next ones	De första exemplen / De följande
+The layers of this model are named in their own way, so this change can be tried but not saved.	Lagren i den här modellen är namngivna på sitt eget sätt, så ändringen går att prova men inte att spara.
+The model does the same inside for both groups. Give examples that differ.	Modellen gör samma sak inuti för båda grupperna. Ge exempel som skiljer sig åt.
+The picture it made	Bilden den gjorde
+The text it reads	Texten den läser
+This change could be tried, but the weights of this model have no place that does exactly the same, so it was not saved. Use Teach to put it into the weights.	Ändringen gick att prova, men modellens vikter har ingen plats som gör exakt samma sak, så den sparades inte. Använd Undervisa för att få in den i vikterna.
+This change does nothing to the answer shown, so writing it cannot be checked. Make it stronger, or ask something else.	Den här ändringen påverkar inte svaret som visas, så det går inte att kontrollera om den skrivs in rätt. Gör den starkare, eller fråga något annat.
+This model has no layers inside to listen to, so there is no place for a behaviour in it. Use Weights and Teach.	Den här modellen har inga lager inuti att lyssna på, så det finns ingen plats för ett beteende i den. Använd Vikter och Undervisa.
+This model has no layers inside to walk through: it goes from its input to its answer in one step.	Den här modellen har inga lager inuti att gå igenom: den går från indata till svar i ett enda steg.
+This model is too large for the memory of this computer to hold it twice. Use Train, or a smaller one of its kind.	Den här modellen är för stor för att rymmas två gånger i datorns minne. Använd Träna, eller en mindre av samma sort.
+This piece is turned down to nothing, so nothing written into it comes out. Turn it up first.	Den här biten är nedvriden till noll, så inget som skrivs i den kommer ut. Vrid upp den först.
+Two waves / The other two	Två vågor / De andra två
+Walk through any model in one 3-D place: what it reads, every layer with its real numbers, and its answer	Gå genom vilken modell som helst på en enda plats i 3D: vad den läser, varje lager med sina riktiga tal, och dess svar
+Walk through the model: from what it reads, past a wall for every layer with the numbers it really handed on, to its answer.	Gå genom modellen: från det den läser, förbi en vägg för varje lager med talen som det verkligen lämnade vidare, till dess svar.
+What it reads	Vad den läser
+What was changed does not reach the answers of this kind of model: it computes them from other numbers in its file.	Det som ändrades når inte svaren i den här sortens modell: den räknar ut dem från andra tal i sin fil.
+Words are left out one group at a time, and the model speaks or paints again each time. That takes a while: a picture is painted in four steps, and there are more runs when you choose more parts.	Ord utelämnas en grupp i taget, och modellen talar eller målar på nytt varje gång. Det tar en stund: en bild målas i fyra steg, och det blir fler körningar när du väljer fler delar.
+Writing the behaviour into the weights	Skriver in beteendet i vikterna
+brightness (Hz)	klang (Hz)
+loudness	ljudstyrka
+{} is already there and is not empty. Choose another name.	{} finns redan och är inte tom. Välj ett annat namn.
+{} like the layer before it	{} likt lagret före
+{} of {} layers, one run in {} s	{} av {} lager, en körning på {} s
+{} seconds of sound	{} sekunder ljud
+{}: how strong it is at each of {} places of the input	{}: hur starkt det är på var och en av indatans {} platser
+{}: {} features at {} places	{}: {} features på {} platser

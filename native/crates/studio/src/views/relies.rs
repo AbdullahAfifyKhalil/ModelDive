@@ -74,6 +74,8 @@ struct Pin {
 pub struct Relies {
     ask: Ask,
     made: Option<Ask>,
+    /// Run was pressed.
+    pressed: bool,
     tab: usize,
     shown: usize,
     care: usize,
@@ -103,6 +105,7 @@ impl Default for Relies {
         let mut v = Relies {
             ask: Ask { which: usize::MAX, ..Ask::default() },
             made: None,
+            pressed: false,
             tab: 0,
             shown: 0,
             care: 1,
@@ -526,6 +529,7 @@ impl View for Relies {
                     self.ask.which = v;
                 }
                 self.made = None;
+                self.pressed = true;
                 Some("measuring which parts of the input carry the answer".into())
             }
             "choose_file" => {
@@ -618,15 +622,12 @@ impl View for Relies {
 impl Relies {
     fn whole(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
         let body = header(ui, r, &tr("What it relies on"), &tr("Parts of the input are blanked and the model runs again. What it can do without says little; what it cannot do without carries the answer."));
-        if let Some(kind) = ctx.model.as_ref().map(|m| m.kind).filter(|k| !input::supports(*k)) {
-            let slow = matches!(kind, crate::ModelKind::ImageGeneration | crate::ModelKind::TextToSpeech);
-            let words = !slow && (ctx.views_here.is_empty() || ctx.views_here.contains(&"Attribution"));
+        if ctx.model.as_ref().is_some_and(|m| !input::supports(m.kind)) {
+            let words = ctx.views_here.is_empty() || ctx.views_here.contains(&"Attribution");
             let (body_text, go, view) = if words {
                 (tr("It takes apart pictures, table rows, series, sounds, graphs and texts that a model reads whole. For a language model, Attribution shows which words of the prompt, layers and heads the next word rests on."), tr("Open Attribution"), "Attribution")
-            } else if !slow {
-                (tr("It takes apart the input of models that read it whole, and it does not know how to run this one that way. Architecture shows how it is built."), tr("Open Architecture"), "Architecture")
             } else {
-                (tr("One run of this model takes too long to repeat it hundreds of times, so its input is not taken apart here. Architecture shows how it is built."), tr("Open Architecture"), "Architecture")
+                (tr("It takes apart the input of models that read it whole, and it does not know how to run this one that way. Architecture shows how it is built."), tr("Open Architecture"), "Architecture")
             };
             modeldive_ui::audit::bind("run");
             if crate::components::empty_button(ui, body, &tr("This page is for other kinds of model"), &body_text, &go) {
@@ -641,7 +642,13 @@ impl Relies {
         };
         let mut y = self.controls(ui, ctx, body, &model);
         let which = self.made.as_ref().is_some_and(|m| m.which != self.ask.which || m.cut != self.ask.cut);
+        // One run of a voice or a painter takes seconds to minutes: it waits to be asked.
+        if model.slow() && self.made.is_none() && !self.pressed && !std::env::var("MODELDIVE_AUTOSTART").is_ok_and(|v| v == "1") {
+            let r = Rect::new(body.x, y, body.w, (body.bottom() - y).max(80.0));
+            return super::empty(ui, r, &tr("Press Run"), &tr("Words are left out one group at a time, and the model speaks or paints again each time. That takes a while: a picture is painted in four steps, and there are more runs when you choose more parts."));
+        }
         if self.made.is_none() || which {
+            self.pressed = false;
             self.start(model);
         }
         if let Some(j) = self.prep.as_mut() {
@@ -765,6 +772,7 @@ impl Relies {
         }
         if run {
             self.made = None;
+            self.pressed = true;
         }
         y + 2.0
     }

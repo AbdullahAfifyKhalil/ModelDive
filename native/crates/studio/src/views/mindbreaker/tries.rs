@@ -14,8 +14,6 @@ use super::run::{self, Body, Got, Lessons, Question, Reading, Score};
 use crate::jobs::Progress;
 use crate::lang::{tr, trf};
 
-/// Beyond this a changed model is not opened again and again.
-const LARGE: u64 = 1_500_000_000;
 const MOST: usize = 60;
 
 /// One example: what is asked and what should come out.
@@ -101,6 +99,9 @@ fn gcd(a: usize, b: usize) -> usize {
 
 pub fn exam(b: &Body, data: &str) -> Result<Exam, String> {
     let given = !data.is_empty();
+    if !given && !matches!(b, Body::Any(Held::Policy(_) | Held::Rec(_) | Held::Gnn(_) | Held::Series(_))) {
+        return Err(tr("Choose the data to teach with first."));
+    }
     if given && !Path::new(data).exists() {
         return Err(trf("There is no file or folder {}", &[&data]));
     }
@@ -225,7 +226,7 @@ enum Half {
 
 impl Half {
     fn has(self, i: usize) -> bool {
-        (i % 5 == 4) == (self == Half::Judge)
+        (i % 5 == 3) == (self == Half::Judge)
     }
 }
 
@@ -342,8 +343,9 @@ pub fn teach(kind: ModelKind, b: &Body, edits: &Arc<Edits>, data: &str, tries: u
     if names.is_empty() {
         return Err(tr("This file holds no weights that can be changed."));
     }
-    if bytes > LARGE || kind == ModelKind::Unknown {
-        return Err(tr("This model is too large to be opened again for every try. Use Train, or a smaller one of its kind."));
+    // Weights nobody changed stay in their file; the changed ones are held next to the first model.
+    if bytes > crate::train_job::memory_budget() / 2 || kind == ModelKind::Unknown {
+        return Err(tr("This model is too large for the memory of this computer to hold it twice. Use Train, or a smaller one of its kind."));
     }
     p.set(0.0, tr("Seeing how it does now"));
     let (before, kept_back) = mark(b, &x, Half::Judge, p)?;

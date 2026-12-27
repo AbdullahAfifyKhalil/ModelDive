@@ -238,6 +238,7 @@ impl Weights {
                 a.o.forward(&mixed, n)
             });
             self.residual(&mut h, &layer.ffn.norm, |x| mlp(self, &layer.ffn, x, n));
+            crate::inner::layer(at, &mut h, d);
             attention.push(probs);
             norms.push(nn::row_norms(&h, d));
         }
@@ -350,6 +351,7 @@ impl Weights {
                 }
             }
             self.residual(&mut h, &layer.ffn.norm, |x| mlp(self, &layer.ffn, x, nb));
+            crate::inner::layer(self.encoder.layers.len() + l, &mut h, d);
             if let (Some(p), Some(b)) = (pr.as_mut(), probe) {
                 let row = &h[b * d..(b + 1) * d];
                 p.norms.push(nn::row_norms(row, d)[0]);

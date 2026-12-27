@@ -20607,3 +20607,61 @@ a small chat model	een klein chatmodel
 flowers	bloemen
 keep only the first 12 layers	houd alleen de eerste 12 lagen
 rose	roos
+Brighter blocks tell the two groups of examples apart better.	Lichtere blokken houden de twee groepen voorbeelden beter uit elkaar.
+Checking that the written model answers the same	Controleren of het geschreven model hetzelfde antwoordt
+Clearest after layer {}: {} of {} examples sorted right.	Het duidelijkst na laag {}: {} van de {} voorbeelden goed ingedeeld.
+Drag to look around the way your input takes through this model: what it reads, every layer with its real numbers, and its answer.	Sleep om rond te kijken langs de weg die je invoer door dit model aflegt: wat het leest, elke laag met haar echte getallen, en zijn antwoord.
+Each example is a file, or one of the model's own by its number: #3 is number 3 of what is counted under “{}”.	Elk voorbeeld is een bestand, of een van het model zelf met zijn nummer: #3 is nummer 3 van wat onder “{}” wordt geteld.
+Each example is a file. The path of a folder stands for all the files in it.	Elk voorbeeld is een bestand. Het pad van een map staat voor alle bestanden erin.
+Each example is a text.	Elk voorbeeld is een tekst.
+Each example is one of the model's own, by its number: #3 is number 3 of what is counted under “{}”.	Elk voorbeeld is er een van het model zelf, met zijn nummer: #3 is nummer 3 van wat onder “{}” wordt geteld.
+Even / Odd digits	Even / Oneven cijfers
+Every model becomes a world to walk through, from what it reads to its answer, on the screen or in a headset.	Elk model wordt een wereld om doorheen te lopen, van wat het leest tot zijn antwoord, op het scherm of met een headset.
+Examples with a behaviour and examples without it show where in the model it lives. Then take it out, or push it in.	Voorbeelden met een gedrag en voorbeelden zonder laten zien waar in het model het zit. Haal het er daarna uit, of duw het erin.
+Examples with it, one on each line	Voorbeelden met het gedrag, één per regel
+Examples without it, one on each line	Voorbeelden zonder het gedrag, één per regel
+Give at least two examples with the behaviour and two without it, one on each line.	Geef minstens twee voorbeelden met het gedrag en twee zonder, één per regel.
+How many layers it reaches	Hoeveel lagen het bereikt
+In this kind of model, taking a behaviour out can be tried but not written into the weights: each layer hands on more than it writes. Pushing can be written: push with a negative strength for the opposite.	Bij dit soort model kun je proberen een gedrag eruit te halen, maar dat niet in de gewichten schrijven: elke laag geeft meer door dan ze schrijft. Erin duwen kan wel worden geschreven: duw met een negatieve sterkte voor het tegenovergestelde.
+Item {}	Item {}
+Its answer	Zijn antwoord
+Its answer: {}	Zijn antwoord: {}
+Listening to every layer	Naar elke laag luisteren
+My own examples	Mijn eigen voorbeelden
+New!	Nieuw!
+No clear direction: the best layer, {}, sorts {} of {} examples, and a coin sorts half.	Geen duidelijke richting: de beste laag, {}, deelt {} van de {} voorbeelden goed in, en met een munt heb je de helft goed.
+Node {}	Knoop {}
+Press Build the world: the model runs once, and what happened in it becomes a place to walk through.	Druk op Wereld bouwen: het model draait één keer, en wat erin gebeurde wordt een plek om doorheen te lopen.
+Press Run	Druk op Uitvoeren
+Reading example {} of {}	Voorbeeld {} van {} lezen
+Round / Straight digits	Ronde / Rechte cijfers
+Strongest: number {} ({}). Nearly silent: {}	Sterkst: nummer {} ({}). Bijna stil: {}
+Taught with {} examples. None could be kept back, so this is measured on what it was taught with.	Les gehad met {} voorbeelden. Er kon er geen worden achtergehouden, dus dit is gemeten op de voorbeelden waarmee het les kreeg.
+The change is made inside the model while it answers. Saving writes it into the weights where they can hold it exactly, checks the written model, and says so when they cannot.	De wijziging gebeurt in het model terwijl het antwoordt. Bij het opslaan wordt ze in de gewichten geschreven waar die haar precies kunnen bevatten. Daarna wordt het geschreven model gecontroleerd, en je krijgt het te horen als het niet kan.
+The changed model is still waking up. Try again in a moment.	Het gewijzigde model wordt nog wakker. Probeer het zo nog eens.
+The first examples / The next ones	De eerste voorbeelden / De volgende
+The layers of this model are named in their own way, so this change can be tried but not saved.	De lagen van dit model hebben hun eigen soort namen, dus deze wijziging kun je proberen maar niet opslaan.
+The model does the same inside for both groups. Give examples that differ.	Het model doet vanbinnen hetzelfde voor beide groepen. Geef voorbeelden die van elkaar verschillen.
+The picture it made	De afbeelding die het heeft gemaakt
+The text it reads	De tekst die het leest
+This change could be tried, but the weights of this model have no place that does exactly the same, so it was not saved. Use Teach to put it into the weights.	Deze wijziging kon worden geprobeerd, maar de gewichten van dit model hebben geen plek die precies hetzelfde doet, dus ze is niet opgeslagen. Gebruik Lesgeven om haar in de gewichten te krijgen.
+This change does nothing to the answer shown, so writing it cannot be checked. Make it stronger, or ask something else.	Deze wijziging doet niets met het getoonde antwoord, dus het schrijven is niet te controleren. Maak haar sterker, of vraag iets anders.
+This model has no layers inside to listen to, so there is no place for a behaviour in it. Use Weights and Teach.	Dit model heeft vanbinnen geen lagen om naar te luisteren, dus er is geen plek voor een gedrag. Gebruik Gewichten en Lesgeven.
+This model has no layers inside to walk through: it goes from its input to its answer in one step.	Dit model heeft vanbinnen geen lagen om doorheen te lopen: het gaat in één stap van invoer naar antwoord.
+This model is too large for the memory of this computer to hold it twice. Use Train, or a smaller one of its kind.	Dit model is te groot om twee keer in het geheugen van deze computer te passen. Gebruik Trainen, of een kleiner model van dit soort.
+This piece is turned down to nothing, so nothing written into it comes out. Turn it up first.	Dit stuk staat helemaal op nul, dus van wat je erin schrijft komt niets naar buiten. Zet het eerst hoger.
+Two waves / The other two	Twee golven / De andere twee
+Walk through any model in one 3-D place: what it reads, every layer with its real numbers, and its answer	Loop door elk model op één plek in 3D: wat het leest, elke laag met haar echte getallen, en zijn antwoord
+Walk through the model: from what it reads, past a wall for every layer with the numbers it really handed on, to its answer.	Loop door het model: van wat het leest, langs een muur voor elke laag met de getallen die ze echt doorgaf, tot zijn antwoord.
+What it reads	Wat het leest
+What was changed does not reach the answers of this kind of model: it computes them from other numbers in its file.	Wat is gewijzigd, bereikt de antwoorden van dit soort model niet: het berekent ze uit andere getallen in zijn bestand.
+Words are left out one group at a time, and the model speaks or paints again each time. That takes a while: a picture is painted in four steps, and there are more runs when you choose more parts.	Woorden worden groep voor groep weggelaten, en het model spreekt of schildert elke keer opnieuw. Dat duurt even: een afbeelding wordt in vier stappen geschilderd, en hoe meer delen je kiest, hoe vaker het model draait.
+Writing the behaviour into the weights	Het gedrag in de gewichten schrijven
+brightness (Hz)	helderheid (Hz)
+loudness	luidheid
+{} is already there and is not empty. Choose another name.	{} bestaat al en is niet leeg. Kies een andere naam.
+{} like the layer before it	{} zoals de laag ervoor
+{} of {} layers, one run in {} s	{} van {} lagen, één keer gedraaid in {} s
+{} seconds of sound	{} seconden geluid
+{}: how strong it is at each of {} places of the input	{}: hoe sterk het is op elk van de {} plekken van de invoer
+{}: {} features at {} places	{}: {} features op {} plekken

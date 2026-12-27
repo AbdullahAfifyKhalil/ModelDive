@@ -346,6 +346,7 @@ impl Tst {
             } else {
                 l.ln2.apply(&mut h, d);
             }
+            crate::inner::layer(at, &mut h, d);
             if let Some((w, b, bn)) = &l.conv {
                 let mut y = circ_conv3(&h, d, w, d, Some(b));
                 bn.apply(&mut y);

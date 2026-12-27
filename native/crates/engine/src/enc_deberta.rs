@@ -236,6 +236,7 @@ impl Deberta {
             if let (Some(conv), Some(input)) = (&self.conv, input) {
                 self.conv(conv, &input, &mut h, n, d);
             }
+            crate::inner::layer(li, &mut h, d);
             if keep {
                 states.push(h.clone());
                 attention.push(probs);

@@ -20607,3 +20607,61 @@ a small chat model	ایک چھوٹا چیٹ ماڈل
 flowers	پھول
 keep only the first 12 layers	صرف پہلی 12 لیئرز رکھیں
 rose	گلاب
+Brighter blocks tell the two groups of examples apart better.	زیادہ روشن بلاک مثالوں کے دونوں گروہوں میں بہتر فرق کرتے ہیں۔
+Checking that the written model answers the same	جانچا جا رہا ہے کہ لکھا ہوا ماڈل وہی جواب دیتا ہے
+Clearest after layer {}: {} of {} examples sorted right.	سب سے واضح لیئر {1} کے بعد: {3} میں سے {2} مثالیں درست چھانٹی گئیں۔
+Drag to look around the way your input takes through this model: what it reads, every layer with its real numbers, and its answer.	گھسیٹ کر وہ راستہ دیکھیں جو آپ کا اِن پٹ اس ماڈل میں طے کرتا ہے: یہ کیا پڑھتا ہے، ہر لیئر اپنے اصل اعداد کے ساتھ، اور اس کا جواب۔
+Each example is a file, or one of the model's own by its number: #3 is number 3 of what is counted under “{}”.	ہر مثال ایک فائل ہے، یا ماڈل کی اپنی مثالوں میں سے ایک، اپنے نمبر سے: ‎#3 کا مطلب ہے “{}” کے تحت گنی گئی چیزوں میں نمبر 3۔
+Each example is a file. The path of a folder stands for all the files in it.	ہر مثال ایک فائل ہے۔ فولڈر کا راستہ دیں تو اس کی سب فائلیں شامل ہوتی ہیں۔
+Each example is a text.	ہر مثال ایک متن ہے۔
+Each example is one of the model's own, by its number: #3 is number 3 of what is counted under “{}”.	ہر مثال ماڈل کی اپنی مثالوں میں سے ایک ہے، اپنے نمبر سے: ‎#3 کا مطلب ہے “{}” کے تحت گنی گئی چیزوں میں نمبر 3۔
+Even / Odd digits	جفت / طاق ہندسے
+Every model becomes a world to walk through, from what it reads to its answer, on the screen or in a headset.	ہر ماڈل ایک دنیا بن جاتا ہے جس میں آپ چل پھر سکتے ہیں، جو یہ پڑھتا ہے وہاں سے اس کے جواب تک، اسکرین پر یا ہیڈسیٹ میں۔
+Examples with a behaviour and examples without it show where in the model it lives. Then take it out, or push it in.	کسی رویے والی مثالیں اور اس کے بغیر مثالیں دکھاتی ہیں کہ وہ ماڈل میں کہاں رہتا ہے۔ پھر اسے نکال دیں، یا اور مضبوط کریں۔
+Examples with it, one on each line	اس رویے والی مثالیں، ہر سطر میں ایک
+Examples without it, one on each line	اس رویے کے بغیر مثالیں، ہر سطر میں ایک
+Give at least two examples with the behaviour and two without it, one on each line.	کم از کم دو مثالیں اس رویے والی اور دو اس کے بغیر دیں، ہر سطر میں ایک۔
+How many layers it reaches	یہ کتنی لیئرز تک پہنچتا ہے
+In this kind of model, taking a behaviour out can be tried but not written into the weights: each layer hands on more than it writes. Pushing can be written: push with a negative strength for the opposite.	اس قسم کے ماڈل میں رویہ نکالنا آزمایا جا سکتا ہے مگر ویٹس میں لکھا نہیں جا سکتا: ہر لیئر جتنا لکھتی ہے اس سے زیادہ آگے دیتی ہے۔ مضبوط کرنا لکھا جا سکتا ہے: الٹ اثر کے لیے منفی شدت دیں۔
+Item {}	آئٹم {}
+Its answer	اس کا جواب
+Its answer: {}	اس کا جواب: {}
+Listening to every layer	ہر لیئر کو سنا جا رہا ہے
+My own examples	میری اپنی مثالیں
+New!	نیا!
+No clear direction: the best layer, {}, sorts {} of {} examples, and a coin sorts half.	کوئی واضح سمت نہیں: بہترین لیئر، {1}، {3} میں سے {2} مثالیں درست چھانٹتی ہے، اور سکہ اچھالنے سے آدھی چھنٹ جاتی ہیں۔
+Node {}	نوڈ {}
+Press Build the world: the model runs once, and what happened in it becomes a place to walk through.	دنیا بنائیں دبائیں: ماڈل ایک بار چلتا ہے، اور جو کچھ اس میں ہوا وہ ایک ایسی جگہ بن جاتا ہے جس میں آپ چل پھر سکیں۔
+Press Run	چلائیں دبائیں
+Reading example {} of {}	مثال {} / {} پڑھی جا رہی ہے
+Round / Straight digits	گول / سیدھے ہندسے
+Strongest: number {} ({}). Nearly silent: {}	سب سے مضبوط: نمبر {} ({})۔ تقریباً خاموش: {}
+Taught with {} examples. None could be kept back, so this is measured on what it was taught with.	{} مثالوں سے سکھایا گیا۔ کوئی مثال الگ نہیں رکھی جا سکی، اس لیے یہ انہی مثالوں پر ناپا گیا ہے جن سے سکھایا گیا۔
+The change is made inside the model while it answers. Saving writes it into the weights where they can hold it exactly, checks the written model, and says so when they cannot.	تبدیلی ماڈل کے اندر اس وقت ہوتی ہے جب وہ جواب دے رہا ہو۔ محفوظ کرنے پر یہ ویٹس میں لکھی جاتی ہے جہاں وہ اسے بالکل ٹھیک رکھ سکیں، لکھا ہوا ماڈل جانچا جاتا ہے، اور اگر وہ نہ رکھ سکیں تو آپ کو بتایا جاتا ہے۔
+The changed model is still waking up. Try again in a moment.	بدلا ہوا ماڈل ابھی جاگ رہا ہے۔ ایک لمحے بعد دوبارہ کوشش کریں۔
+The first examples / The next ones	پہلی مثالیں / اگلی مثالیں
+The layers of this model are named in their own way, so this change can be tried but not saved.	اس ماڈل کی لیئرز کے نام اپنے ہی انداز کے ہیں، اس لیے یہ تبدیلی آزمائی جا سکتی ہے مگر محفوظ نہیں ہو سکتی۔
+The model does the same inside for both groups. Give examples that differ.	ماڈل اندر سے دونوں گروہوں کے لیے ایک ہی کام کرتا ہے۔ ایسی مثالیں دیں جو مختلف ہوں۔
+The picture it made	جو تصویر اس نے بنائی
+The text it reads	جو متن یہ پڑھتا ہے
+This change could be tried, but the weights of this model have no place that does exactly the same, so it was not saved. Use Teach to put it into the weights.	یہ تبدیلی آزمائی جا سکی، مگر اس ماڈل کے ویٹس میں ایسی کوئی جگہ نہیں جو بالکل یہی کام کرے، اس لیے یہ محفوظ نہیں ہوئی۔ اسے ویٹس میں ڈالنے کے لیے “سکھائیں” استعمال کریں۔
+This change does nothing to the answer shown, so writing it cannot be checked. Make it stronger, or ask something else.	یہ تبدیلی دکھائے گئے جواب پر کوئی اثر نہیں ڈالتی، اس لیے اس کا لکھنا جانچا نہیں جا سکتا۔ اسے اور مضبوط کریں، یا کچھ اور پوچھیں۔
+This model has no layers inside to listen to, so there is no place for a behaviour in it. Use Weights and Teach.	اس ماڈل کے اندر ایسی لیئرز نہیں جنہیں سنا جا سکے، اس لیے اس میں کسی رویے کی جگہ نہیں۔ “ویٹس” اور “سکھائیں” استعمال کریں۔
+This model has no layers inside to walk through: it goes from its input to its answer in one step.	اس ماڈل کے اندر چلنے پھرنے کے لیے لیئرز نہیں: یہ اِن پٹ سے جواب تک ایک ہی قدم میں پہنچتا ہے۔
+This model is too large for the memory of this computer to hold it twice. Use Train, or a smaller one of its kind.	یہ ماڈل اتنا بڑا ہے کہ اس کمپیوٹر کی میموری میں دو بار نہیں سما سکتا۔ “تربیت” استعمال کریں، یا اسی قسم کا کوئی چھوٹا ماڈل۔
+This piece is turned down to nothing, so nothing written into it comes out. Turn it up first.	یہ ٹکڑا بالکل صفر تک کم کیا ہوا ہے، اس لیے اس میں لکھی گئی کوئی چیز باہر نہیں آتی۔ پہلے اسے بڑھائیں۔
+Two waves / The other two	دو لہریں / باقی دو
+Walk through any model in one 3-D place: what it reads, every layer with its real numbers, and its answer	کسی بھی ماڈل میں ایک ہی 3-D جگہ پر چلیں پھریں: یہ کیا پڑھتا ہے، ہر لیئر اپنے اصل اعداد کے ساتھ، اور اس کا جواب
+Walk through the model: from what it reads, past a wall for every layer with the numbers it really handed on, to its answer.	ماڈل میں چلیں: جو یہ پڑھتا ہے وہاں سے، ہر لیئر کی دیوار کے پاس سے جس پر وہ اعداد ہیں جو اس نے واقعی آگے دیے، اس کے جواب تک۔
+What it reads	یہ کیا پڑھتا ہے
+What was changed does not reach the answers of this kind of model: it computes them from other numbers in its file.	جو بدلا گیا وہ اس قسم کے ماڈل کے جوابوں تک نہیں پہنچتا: یہ انہیں اپنی فائل کے دوسرے اعداد سے نکالتا ہے۔
+Words are left out one group at a time, and the model speaks or paints again each time. That takes a while: a picture is painted in four steps, and there are more runs when you choose more parts.	الفاظ ایک ایک گروہ کر کے چھوڑے جاتے ہیں، اور ماڈل ہر بار نئے سرے سے بولتا یا تصویر بناتا ہے۔ اس میں کچھ وقت لگتا ہے: ایک تصویر چار مرحلوں میں بنتی ہے، اور جتنے زیادہ حصے چنیں، ماڈل اتنی ہی زیادہ بار چلتا ہے۔
+Writing the behaviour into the weights	رویہ ویٹس میں لکھا جا رہا ہے
+brightness (Hz)	آواز کی چمک (Hz)
+loudness	آواز کی بلندی
+{} is already there and is not empty. Choose another name.	{} پہلے سے موجود ہے اور خالی نہیں۔ کوئی اور نام چنیں۔
+{} like the layer before it	پچھلی لیئر سے {} مشابہ
+{} of {} layers, one run in {} s	{} / {} لیئرز، ایک بار چلنے میں {} s
+{} seconds of sound	{} سیکنڈ کی آواز
+{}: how strong it is at each of {} places of the input	{}: اِن پٹ کی {} جگہوں میں سے ہر ایک پر یہ کتنا مضبوط ہے
+{}: {} features at {} places	{}: {} فیچر، {} جگہوں پر

@@ -48,7 +48,15 @@
 
 ModelDive is the **zero-Python, offline-first native Rust studio for mechanistic interpretability, local GGUF/safetensors inspection, and live execution** — plus an integrated Bioinformatics, 3-D/WebXR, and 1,041-Algorithm workspace in one self-contained binary. Every format reader, numerical kernel, neural runtime (Accelerate AMX + NEON on Apple Silicon, with Metal MPS for long F32 batches), 2-D/3-D renderer, LaTeX math typesetter, OpenAI `/v1` server (including `/v1/embeddings` and `tools`), and MCP server lives in `native/` with **zero third-party Rust crates** and **zero telemetry**. *(Aside from the toggleable GitHub Releases update check, network access happens only on explicit user actions; OS networking/TLS uses macOS Secure Transport / `curl` / `openssl`, Linux `libssl` / `curl` / `openssl`, and Windows `curl.exe`.)*
 
-## What's new in v0.5.1
+## What's new in v0.6.0
+
+- **[Mindbreaker](#mindbreaker)**: take any model apart in 3-D, change it down to one number, see what changed, teach it with your data and save it.
+- **3-D world for every kind of model**: walk from what a model reads, past a wall for each layer with its real numbers, to its answer.
+- **What it relies on** explains voices, music and pictures too: which words they rest on.
+- **Every page shows you around** the first time you open it, on the real controls. **Show me** plays it again.
+- **Eight engines** on Home, each a press away.
+
+### New in v0.5.1
 
 - **A smooth headset**: lessons keep moving without a stop, and models and worlds open with far fewer lost frames, measured on a Meta Quest 3S.
 - **Windows**: a 64-bit installer that goes to `Program Files` and updates over 0.5.0, and Deploy commands that work in PowerShell.
@@ -56,7 +64,7 @@ ModelDive is the **zero-Python, offline-first native Rust studio for mechanistic
 
 ### New in v0.5.0
 
-- **A whole course, from zero to a model at work**: 238 short lessons in nine levels, with practice, a placement test and thirteen guided projects that check what you really made.
+- **A whole course, from zero to a model at work**: 235 short lessons in nine levels, with practice, a placement test and thirteen guided projects that check what you really made.
 - **Code lab**: learn Python inside the app. Write a program, run it, see every step, and have 40 exercises checked, with nothing to install.
 - **Data prep, training, tests, conversion and the local server** lead into each other, with practice data one press away.
 - **Every page was looked at again**: twenty were rebuilt in depth, and results say in words what they mean.
@@ -78,7 +86,7 @@ Everything that changed: [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Mindbreaker
 
-*New in the next version.* **Take any model apart, change it, and see what changed.** Open a model and it stands on a table in 3-D, in pieces you can hold.
+**Take any model apart, change it, and see what changed.** Open a model and it stands on a table in 3-D, in pieces you can hold.
 
 - **Drag and drop**: move a block, swap two, double one, take one out, or put in a block from another model. In a headset you do it with your hands.
 - **Everything can be changed**: a whole block, one tensor, a row, a column or a single number. Turn it up or down, add noise, prune it, or steer a behaviour you describe with your own examples.
@@ -99,7 +107,7 @@ Written in Rust for this app, with no third-party crates and no Python.
 | **Editing** | [Mindbreaker](#mindbreaker): move, silence or change any part of any model. |
 | **Converting** | Makes models smaller, changes their format, merges them and adds adapters. |
 | **Analysing** | Shows what an answer relies on, how healthy the weights are and how good the model is. |
-| **3-D** | Every model at work in 3-D, on the screen or in a headset. Language models become a world to walk through. |
+| **3-D** | Every model at work in 3-D, on the screen or in a headset. Every model becomes a world to walk through. |
 | **Pipelines** | Connects models, data and tools into one flow with blocks you drag. |
 
 ---

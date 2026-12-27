@@ -20607,3 +20607,61 @@ a small chat model	小型聊天模型
 flowers	花
 keep only the first 12 layers	只保留前 12 层
 rose	玫瑰
+Brighter blocks tell the two groups of examples apart better.	越亮的块，越能把两组示例区分开。
+Checking that the written model answers the same	正在检查写好的模型是否给出相同的回答
+Clearest after layer {}: {} of {} examples sorted right.	在第 {} 层之后最清晰：分对了 {} 个（共 {} 个示例）。
+Drag to look around the way your input takes through this model: what it reads, every layer with its real numbers, and its answer.	拖动即可环顾输入穿过这个模型的路：它读到什么，每一层和其中真实的数字，以及它的回答。
+Each example is a file, or one of the model's own by its number: #3 is number 3 of what is counted under “{}”.	每个示例是一个文件，或者模型自带的一个，用编号表示：#3 就是“{}”中的第 3 个。
+Each example is a file. The path of a folder stands for all the files in it.	每个示例是一个文件。填写文件夹的路径，就代表其中的所有文件。
+Each example is a text.	每个示例是一段文本。
+Each example is one of the model's own, by its number: #3 is number 3 of what is counted under “{}”.	每个示例都是模型自带的，用编号表示：#3 就是“{}”中的第 3 个。
+Even / Odd digits	偶数 / 奇数
+Every model becomes a world to walk through, from what it reads to its answer, on the screen or in a headset.	每个模型都会变成一个可以漫步其中的世界，从它读到的内容一直走到它的回答，在屏幕上或头显里都行。
+Examples with a behaviour and examples without it show where in the model it lives. Then take it out, or push it in.	带有某种行为的示例和不带的示例，能显示它在模型的什么位置。然后可以去掉它，或把它推进去。
+Examples with it, one on each line	带有它的示例，每行一个
+Examples without it, one on each line	没有它的示例，每行一个
+Give at least two examples with the behaviour and two without it, one on each line.	请至少给出两个带有这种行为的示例和两个没有的示例，每行一个。
+How many layers it reaches	它影响多少层
+In this kind of model, taking a behaviour out can be tried but not written into the weights: each layer hands on more than it writes. Pushing can be written: push with a negative strength for the opposite.	在这类模型中，去掉一种行为可以试，但不能写入权重：每一层传下去的比它自己写入的更多。推动则可以写入：想要相反的效果，就用负的强度来推。
+Item {}	物品 {}
+Its answer	它的回答
+Its answer: {}	它的回答：{}
+Listening to every layer	正在监听每一层
+My own examples	我自己的示例
+New!	新！
+No clear direction: the best layer, {}, sorts {} of {} examples, and a coin sorts half.	没有清晰的方向：最好的一层（第 {} 层）分对了 {} 个（共 {} 个示例），而抛硬币能分对一半。
+Node {}	节点 {}
+Press Build the world: the model runs once, and what happened in it becomes a place to walk through.	请按“构建世界”：模型会运行一次，其中发生的一切会变成一个可以漫步的地方。
+Press Run	请按“运行”
+Reading example {} of {}	正在读取示例 {} / {}
+Round / Straight digits	圆形 / 直线数字
+Strongest: number {} ({}). Nearly silent: {}	最强：第 {} 个（{}）。几乎沉默：{}
+Taught with {} examples. None could be kept back, so this is measured on what it was taught with.	用 {} 个示例教过。没有多余的示例可以留出，所以这是在教它用的示例上测得的。
+The change is made inside the model while it answers. Saving writes it into the weights where they can hold it exactly, checks the written model, and says so when they cannot.	改动是在模型回答时在其内部进行的。保存时，只要权重能精确地容纳这个改动，就会把它写进权重，并检查写好的模型；如果做不到，会告诉你。
+The changed model is still waking up. Try again in a moment.	改动后的模型还在唤醒中。请稍后再试。
+The first examples / The next ones	前面的示例 / 后面的示例
+The layers of this model are named in their own way, so this change can be tried but not saved.	这个模型的层有自己的一套命名方式，所以这个改动可以试，但不能保存。
+The model does the same inside for both groups. Give examples that differ.	模型对两组示例的内部反应完全相同。请给出有差别的示例。
+The picture it made	它画出的图片
+The text it reads	它读到的文本
+This change could be tried, but the weights of this model have no place that does exactly the same, so it was not saved. Use Teach to put it into the weights.	这个改动可以试，但这个模型的权重中没有能做到完全相同效果的位置，所以没有保存。请用“教学”把它写进权重。
+This change does nothing to the answer shown, so writing it cannot be checked. Make it stronger, or ask something else.	这个改动对显示的回答没有任何影响，所以无法检查写入是否正确。请加大强度，或换个问题。
+This model has no layers inside to listen to, so there is no place for a behaviour in it. Use Weights and Teach.	这个模型内部没有可以监听的层，所以没有地方容纳一种行为。请使用“权重”和“教学”。
+This model has no layers inside to walk through: it goes from its input to its answer in one step.	这个模型内部没有可以走过的层：它从输入到回答只有一步。
+This model is too large for the memory of this computer to hold it twice. Use Train, or a smaller one of its kind.	这个模型太大，这台电脑的内存装不下两份。请使用“训练”，或同类中较小的模型。
+This piece is turned down to nothing, so nothing written into it comes out. Turn it up first.	这个部件已被调到零，写进去的东西都出不来。请先把它调高。
+Two waves / The other two	两种波 / 另外两种
+Walk through any model in one 3-D place: what it reads, every layer with its real numbers, and its answer	在一个 3-D 空间里走过任何模型：它读到什么，每一层和其中真实的数字，以及它的回答
+Walk through the model: from what it reads, past a wall for every layer with the numbers it really handed on, to its answer.	走过这个模型：从它读到的内容出发，经过每一层的一面墙，墙上是这一层真正传下去的数字，最后来到它的回答。
+What it reads	它读到什么
+What was changed does not reach the answers of this kind of model: it computes them from other numbers in its file.	所做的改动影响不到这类模型的回答：它是用文件中的其他数字来计算回答的。
+Words are left out one group at a time, and the model speaks or paints again each time. That takes a while: a picture is painted in four steps, and there are more runs when you choose more parts.	每次遮去一组词，模型都会重新说一遍或画一遍。这需要一些时间：画一张图要四步，选的部分越多，运行次数也越多。
+Writing the behaviour into the weights	正在把行为写入权重
+brightness (Hz)	明亮度（Hz）
+loudness	响度
+{} is already there and is not empty. Choose another name.	{} 已经存在，而且不是空的。请换一个名称。
+{} like the layer before it	与上一层的相似度为 {}
+{} of {} layers, one run in {} s	{} / {} 层，运行一次用了 {} 秒
+{} seconds of sound	{} 秒的声音
+{}: how strong it is at each of {} places of the input	{}：它在输入的 {} 个位置上各有多强
+{}: {} features at {} places	{}：{} 个特征，{} 个位置

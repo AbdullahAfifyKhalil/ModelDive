@@ -5,7 +5,7 @@ All notable changes to ModelDive are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.6.0] - 2026-12-27
 
 ### Mindbreaker: take any model apart
 
@@ -17,7 +17,16 @@ adheres to [Semantic Versioning](https://semver.org/).
 - **Teach it with your data**, for every kind. What it learns is kept only if it does better on examples it was not taught.
 - **Save** a new model in the format of the old one, or a small `.mindbreaker` file with only the changes, which opens like a model.
 - **In the headset** you take the pieces in your hand: pull one away to take it out, hold it with two hands to make it louder, put it down somewhere else.
+- **Behaviour in every kind of model**: give examples with something and without it (texts, pictures, sounds, or the model's own examples by number). The app finds the layer where the two differ most, and you push it in or take it out. Saving writes it into the weights where they can hold it exactly, and checks the written model.
+- **Large models** answer to a change at once: weights nobody changed stay in their file, also those of full precision, and are shared by the model before and after.
 - **Three new lessons** and a new scene in the introduction film.
+
+### A world for every kind of model
+
+- **3-D world** opens for every kind now, not only for language models: a way from what the model reads, past a wall for each layer with the numbers it really handed on, to its answer. On the screen and in the headset.
+- **What it relies on** takes apart what a voice, a music model and a picture model are told: which words the sound or the picture rests on.
+- Split view chooses a companion page that fits the kind of the open model.
+- The assistant and other AI tools now see voices and recommenders as kinds of their own; they were told these could not run.
 
 ### Every page shows you around
 

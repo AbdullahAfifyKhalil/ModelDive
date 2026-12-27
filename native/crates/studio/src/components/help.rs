@@ -94,7 +94,7 @@ pub fn view_guide(title: &str, subtitle: &str) -> String {
             "### {what}\n{desc}\n### {how}\n1. Type a message and press `Enter` to chat locally with the open model.\n2. Click any generated token to jump straight to **Attention** or **Logit lens** for that step.\n> Runs 100% offline using ModelDive's built-in engine."
         ),
         "3-D world" => format!(
-            "### {what}\n{desc}\n### {how}\n1. Drag to orbit or use `W A S D` keys to fly through the neural tower.\n2. Click any room or layer slab to focus its live activations.\n3. Pair with **Headset** to walk inside the scene in WebXR VR."
+            "### {what}\n{desc}\n### {how}\n1. Give it an input: a prompt, a picture, a sound, a table row or whatever the open model reads. Its own example works too.\n2. Drag to orbit, scroll to walk in, and click a layer to see its numbers.\n3. Pair with **Headset** to walk inside the scene in WebXR VR."
         ),
         "Algorithms" => format!(
             "### {what}\n{desc}\n### {how}\n1. Search or filter **1,041** interactive algorithms by category.\n2. Press **Play** or scrub step by step to watch live swaps, paths, and code highlights.\n3. Switch to **Race** mode to compare empirical `O(n)` curves head to head."

@@ -367,7 +367,7 @@ Open one of the models of the ready catalogue (models.ready) with its example, r
 
 #### `app.film` — Play the introduction film
 
-Play the 99-second narrated film that shows what ModelDive is, over the whole window (Escape ends it).
+Play the narrated film that shows what ModelDive is, over the whole window (Escape ends it).
 
 *works with no model open*
 
@@ -1761,7 +1761,7 @@ The question, the evidence and the conclusion, as data. (View "Guided investigat
 
 Run a prompt in the Live view so the user can watch the model work, token by token (or step by step for diffusion and contrastive models). (View "Live": Watch the model think in real time: where each token lives, what it attends to, what every layer guesses.)
 
-*long-running (a job with progress)* For: text-generation, text-to-text, speech-to-text, vision, image-generation, rl-policy, time-series, graph, generative, not-runnable.
+*long-running (a job with progress)* For: text-generation, text-to-text, speech-to-text, text-to-speech, vision, image-generation, rl-policy, time-series, graph, generative, recommender, not-runnable.
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -1773,7 +1773,7 @@ Run a prompt in the Live view so the user can watch the model work, token by tok
 
 Language models in Live: the sampling temperature, how many layers' guesses (logit lens) to show — 0 off, 1 some, 2 every layer — how many MLP neurons to keep per token and layer (with raw K/V and direct logit attribution; 0 = off, bounded memory), and what the headset colours by. Applies to the next run. (View "Live": Watch the model think in real time: where each token lives, what it attends to, what every layer guesses.)
 
-** For: text-generation, text-to-text, speech-to-text, vision, image-generation, rl-policy, time-series, graph, generative, not-runnable.
+** For: text-generation, text-to-text, speech-to-text, text-to-speech, vision, image-generation, rl-policy, time-series, graph, generative, recommender, not-runnable.
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -1787,13 +1787,13 @@ Language models in Live: the sampling temperature, how many layers' guesses (log
 
 Stop the Live run in progress. (View "Live": Watch the model think in real time: where each token lives, what it attends to, what every layer guesses.)
 
-** For: text-generation, text-to-text, speech-to-text, vision, image-generation, rl-policy, time-series, graph, generative, not-runnable.
+** For: text-generation, text-to-text, speech-to-text, text-to-speech, vision, image-generation, rl-policy, time-series, graph, generative, recommender, not-runnable.
 
 #### `view.live.forecast` — Replay a forecast live
 
 Time-series forecasters: forecast the series (a CSV or the built-in example) and replay it step by step — the context window sweeping over the pieces, the fan growing, attention arcs. (View "Live": Watch the model think in real time: where each token lives, what it attends to, what every layer guesses.)
 
-** For: text-generation, text-to-text, speech-to-text, vision, image-generation, rl-policy, time-series, graph, generative, not-runnable.
+** For: text-generation, text-to-text, speech-to-text, text-to-speech, vision, image-generation, rl-policy, time-series, graph, generative, recommender, not-runnable.
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -1838,7 +1838,7 @@ Language models in Live: the simulated 4-bit (blocks of 32) round-trip error of 
 
 Live's Scene style (the real-data 3-D scene, also the headset's): op=select (rule like `kind=head layer>=3 layer<=5 label~attn`, or id; add=true extends), isolate, hide, show_all, pin, colour (by=scene|kind|value|layer), undo, redo, walk (first person; id or x,y,z), orbit (yaw, pitch, dist, id), reset, ablate / steer (scale) / patch (source) on the selection — these re-run the model and the scene morphs — and stats (measured frame time, parts drawn, click-to-feedback latency). (View "Live": Watch the model think in real time: where each token lives, what it attends to, what every layer guesses.)
 
-** For: text-generation, text-to-text, speech-to-text, vision, image-generation, rl-policy, time-series, graph, generative, not-runnable.
+** For: text-generation, text-to-text, speech-to-text, text-to-speech, vision, image-generation, rl-policy, time-series, graph, generative, recommender, not-runnable.
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -1860,7 +1860,7 @@ Live's Scene style (the real-data 3-D scene, also the headset's): op=select (rul
 
 RL policies: run one seeded episode in a built-in environment (CartPole-v1, MountainCar-v0, Pendulum-v1, Acrobot-v1, GridWorld-5x5) and replay it. (View "Live": Watch the model think in real time: where each token lives, what it attends to, what every layer guesses.)
 
-** For: text-generation, text-to-text, speech-to-text, vision, image-generation, rl-policy, time-series, graph, generative, not-runnable.
+** For: text-generation, text-to-text, speech-to-text, text-to-speech, vision, image-generation, rl-policy, time-series, graph, generative, recommender, not-runnable.
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -1871,7 +1871,7 @@ RL policies: run one seeded episode in a built-in environment (CartPole-v1, Moun
 
 Which picture Live shows: galaxy, 3d, text, layers, neurons, scene or equations for language models (conveyor for recurrent ones, cell for CellGemma); for every other kind of model, equations or its own picture (any other name). (View "Live": Watch the model think in real time: where each token lives, what it attends to, what every layer guesses.)
 
-** For: text-generation, text-to-text, speech-to-text, vision, image-generation, rl-policy, time-series, graph, generative, not-runnable.
+** For: text-generation, text-to-text, speech-to-text, text-to-speech, vision, image-generation, rl-policy, time-series, graph, generative, recommender, not-runnable.
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -1881,7 +1881,7 @@ Which picture Live shows: galaxy, 3d, text, layers, neurons, scene or equations 
 
 Live's Equations style: what is being calculated now as formulas with the run's real numbers, one card per operation. Choose the card (step: its number, id, next or back), the layer and head, the camera (zoom: pipeline, step or number), trace one result back to its terms (trace: its index), play or pause. Returns every card with its formula, values and the check against the engine. (View "Live": Watch the model think in real time: where each token lives, what it attends to, what every layer guesses.)
 
-** For: text-generation, text-to-text, speech-to-text, vision, image-generation, rl-policy, time-series, graph, generative, not-runnable.
+** For: text-generation, text-to-text, speech-to-text, text-to-speech, vision, image-generation, rl-policy, time-series, graph, generative, recommender, not-runnable.
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -2041,7 +2041,7 @@ The transcript, language and timed tokens, as data. (View "Listen": Transcribe a
 
 Synthesise speech from text with the open text-to-speech model (VITS / MMS-TTS, or SpeechT5 with a speaker x-vector). Zero noise by default, so the same text always gives the same sound. (View "Speak": Turn text into speech and see how the voice is made: durations, the decoder's input, the waveform and its spectrogram.)
 
-*long-running (a job with progress)*
+*long-running (a job with progress)* For: text-to-speech.
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -2056,11 +2056,13 @@ Synthesise speech from text with the open text-to-speech model (VITS / MMS-TTS, 
 
 Play (or stop) the last synthesis with the system player. (View "Speak": Turn text into speech and see how the voice is made: durations, the decoder's input, the waveform and its spectrogram.)
 
+** For: text-to-speech.
+
 #### `view.speak.save` — Save as WAV
 
 Write the last synthesis to a 16-bit WAV file. (View "Speak": Turn text into speech and see how the voice is made: durations, the decoder's input, the waveform and its spectrogram.)
 
-*writes a file*
+*writes a file* For: text-to-speech.
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -2070,13 +2072,13 @@ Write the last synthesis to a 16-bit WAV file. (View "Speak": Turn text into spe
 
 The last synthesis: ids, each character's time span and the audio length. (View "Speak": Turn text into speech and see how the voice is made: durations, the decoder's input, the waveform and its spectrogram.)
 
-*read-only*
+*read-only* For: text-to-speech.
 
 #### `view.speak.compose` — Compose music
 
 MusicGen: generate music from a text prompt (T5 text encoder, a decoder over EnCodec codebooks with the delay pattern, classifier-free guidance, top-k sampling). The token grid fills while it runs; then play or save it. (View "Speak": Turn text into speech and see how the voice is made: durations, the decoder's input, the waveform and its spectrogram.)
 
-*long-running (a job with progress)*
+*long-running (a job with progress)* For: text-to-speech.
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -2194,6 +2196,8 @@ The last run: accuracy, the selected node's prediction and neighbourhood. (View 
 
 Show the top items for a user id of the dataset (their history comes from the data). (View "Recommend": Run a recommender: top items for a user or a history, why they score, and the item map.)
 
+** For: recommender.
+
 | argument | type | required | description |
 |---|---|---|---|
 | `id` | integer | yes | User id. |
@@ -2202,6 +2206,8 @@ Show the top items for a user id of the dataset (their history comes from the da
 #### `view.recommend.history` — Recommend after a history
 
 Recommend after a typed item history: item ids or (parts of) titles, comma-separated, oldest first. (View "Recommend": Run a recommender: top items for a user or a history, why they score, and the item map.)
+
+** For: recommender.
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -2212,6 +2218,8 @@ Recommend after a typed item history: item ids or (parts of) titles, comma-separ
 
 Take one item's score apart (latent dimensions, fields, field pairs, cross layers, attention over the history). (View "Recommend": Run a recommender: top items for a user or a history, why they score, and the item map.)
 
+** For: recommender.
+
 | argument | type | required | description |
 |---|---|---|---|
 | `item` | integer |  | Item id (default: the best item). |
@@ -2219,6 +2227,8 @@ Take one item's score apart (latent dimensions, fields, field pairs, cross layer
 #### `view.recommend.select` — Select an item
 
 Select an item: its nearest items and its place on the map. (View "Recommend": Run a recommender: top items for a user or a history, why they score, and the item map.)
+
+** For: recommender.
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -2228,6 +2238,8 @@ Select an item: its nearest items and its place on the map. (View "Recommend": R
 
 Side panel: top (nearest items and history), explain, or map. (View "Recommend": Run a recommender: top items for a user or a history, why they score, and the item map.)
 
+** For: recommender.
+
 | argument | type | required | description |
 |---|---|---|---|
 | `tab` | string | yes | top \| explain \| map |
@@ -2235,6 +2247,8 @@ Side panel: top (nearest items and history), explain, or map. (View "Recommend":
 #### `view.recommend.colour` — Colour the item map
 
 Colour the item map by k-means cluster or first genre. (View "Recommend": Run a recommender: top items for a user or a history, why they score, and the item map.)
+
+** For: recommender.
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -2244,7 +2258,7 @@ Colour the item map by k-means cluster or first genre. (View "Recommend": Run a 
 
 The last answer: top items with scores, the explanation, the nearest items. (View "Recommend": Run a recommender: top items for a user or a history, why they score, and the item map.)
 
-*read-only*
+*read-only* For: recommender.
 
 #### `view.see.zeroshot` — Zero-shot labels
 
@@ -3139,19 +3153,19 @@ What the cells show: each layer's guess; the chance it gives the final answer (o
 
 #### `view.3_d_world.build` — Build the world
 
-Run `prompt` and build the connected 3-D world from it: text, tokenization (merge trees), embedding rows, layer tower (residual norm, logit-lens guess), logit space (top 400), sampler landscape, output, and portals to the dedicated rooms. (View "3-D world": Walk the whole path of a prompt in one 3-D place: text, tokens, embeddings, layers, logits, sampler, output.)
+Run the open model once and build the 3-D world from what happened. Language models: `prompt`, then text, tokenization, embedding rows, layer tower, logit space, sampler landscape, output. Every other kind: what it reads, a wall for every layer with the numbers it really handed on, and its answer. (View "3-D world": Walk through any model in one 3-D place: what it reads, every layer with its real numbers, and its answer.)
 
-*long-running (a job with progress)* For: text-generation, not-runnable.
+*long-running (a job with progress)*
 
 | argument | type | required | description |
 |---|---|---|---|
-| `prompt` | string |  | The prompt. |
+| `prompt` | string |  | The prompt or text. For pictures, sound and tables: the path of a file (blank: the model's own example). |
+| `other` | string |  | A second input, for kinds that take one (descriptions to choose between, a text to compare with). |
+| `which` | integer |  | Which of the model's own examples (0-based): digit, row, user, node, moment. |
 
 #### `view.3_d_world.sample` — Set the sampling rules
 
-Reshape the sampler landscape: softmax(logits / temperature), then top-k, then top-p. (View "3-D world": Walk the whole path of a prompt in one 3-D place: text, tokens, embeddings, layers, logits, sampler, output.)
-
-** For: text-generation, not-runnable.
+Reshape the sampler landscape: softmax(logits / temperature), then top-k, then top-p. (View "3-D world": Walk through any model in one 3-D place: what it reads, every layer with its real numbers, and its answer.)
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -3161,9 +3175,7 @@ Reshape the sampler landscape: softmax(logits / temperature), then top-k, then t
 
 #### `view.3_d_world.run_room` — Run it now
 
-An empty room (Training wing, Datasets cloud, Features and probes, Agent-lab network, Recordings): open the view that fills it and run it. (View "3-D world": Walk the whole path of a prompt in one 3-D place: text, tokens, embeddings, layers, logits, sampler, output.)
-
-** For: text-generation, not-runnable.
+An empty room (Training wing, Datasets cloud, Features and probes, Agent-lab network, Recordings): open the view that fills it and run it. (View "3-D world": Walk through any model in one 3-D place: what it reads, every layer with its real numbers, and its answer.)
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -3171,9 +3183,7 @@ An empty room (Training wing, Datasets cloud, Features and probes, Agent-lab net
 
 #### `view.3_d_world.go` — Go to a region or room
 
-Walk to a region of the world (Text, Tokenization, Embedding, Layers, Logit space, Sampler landscape, Output), walk into a room inside the world (Weight rooms, Training wing, Datasets cloud, File building, Features and probes, Agent-lab network, Multi-model hall, Recordings), or open another view through its portal (a view name such as Model MRI). (View "3-D world": Walk the whole path of a prompt in one 3-D place: text, tokens, embeddings, layers, logits, sampler, output.)
-
-** For: text-generation, not-runnable.
+Walk to a region of the world (Text, Tokenization, Embedding, Layers, Logit space, Sampler landscape, Output), walk into a room inside the world (Weight rooms, Training wing, Datasets cloud, File building, Features and probes, Agent-lab network, Multi-model hall, Recordings); of a model that is not a language model: What it reads, Layers, Its answer; or open another view through its portal (a view name such as Model MRI). (View "3-D world": Walk through any model in one 3-D place: what it reads, every layer with its real numbers, and its answer.)
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -3181,9 +3191,7 @@ Walk to a region of the world (Text, Tokenization, Embedding, Layers, Logit spac
 
 #### `view.3_d_world.rooms` — Set up the rooms
 
-Rebuild the rooms inside the world: `focus_block` picks the block the weight rooms show up close (singular values, neurons, raw weights); `checkpoints` is a training run folder for the training wing's checkpoint drift. (View "3-D world": Walk the whole path of a prompt in one 3-D place: text, tokens, embeddings, layers, logits, sampler, output.)
-
-** For: text-generation, not-runnable.
+Rebuild the rooms inside the world: `focus_block` picks the block the weight rooms show up close (singular values, neurons, raw weights); `checkpoints` is a training run folder for the training wing's checkpoint drift. (View "3-D world": Walk through any model in one 3-D place: what it reads, every layer with its real numbers, and its answer.)
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -3192,9 +3200,7 @@ Rebuild the rooms inside the world: `focus_block` picks the block the weight roo
 
 #### `view.3_d_world.scene` — Edit the 3-D scene
 
-The world: find a part, focus / step in / step out / back, pin board, saved viewpoints, select, isolate, colour, walk inside, orbit, spin, stats. (View "3-D world": Walk the whole path of a prompt in one 3-D place: text, tokens, embeddings, layers, logits, sampler, output.)
-
-** For: text-generation, not-runnable.
+The world: find a part, focus / step in / step out / back, pin board, saved viewpoints, select, isolate, colour, walk inside, orbit, spin, stats. (View "3-D world": Walk through any model in one 3-D place: what it reads, every layer with its real numbers, and its answer.)
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -3460,7 +3466,7 @@ Choose what the page shows. (View "Attribution": Why this word: which layers, he
 
 Cut the input into parts, blank them, run the model again and share the answer out over the parts (Shapley shares, exact up to 10 parts). Without an input the model's own example is used. (View "What it relies on": Which parts of the input and which layers carry the answer, and how steady it is.)
 
-*long-running (a job with progress)* For: text-to-text, speech-to-text, text-encoder, vision, network, rl-policy, time-series, graph, generative.
+*long-running (a job with progress)* For: text-to-text, speech-to-text, text-to-speech, text-encoder, vision, network, image-generation, rl-policy, time-series, graph, generative, recommender.
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -3472,7 +3478,7 @@ Cut the input into parts, blank them, run the model again and share the answer o
 
 Open the dialog to choose the input file. (View "What it relies on": Which parts of the input and which layers carry the answer, and how steady it is.)
 
-** For: text-to-text, speech-to-text, text-encoder, vision, network, rl-policy, time-series, graph, generative.
+** For: text-to-text, speech-to-text, text-to-speech, text-encoder, vision, network, image-generation, rl-policy, time-series, graph, generative, recommender.
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -3482,7 +3488,7 @@ Open the dialog to choose the input file. (View "What it relies on": Which parts
 
 Choose the output and which number of it is explained. (View "What it relies on": Which parts of the input and which layers carry the answer, and how steady it is.)
 
-*long-running (a job with progress)* For: text-to-text, speech-to-text, text-encoder, vision, network, rl-policy, time-series, graph, generative.
+*long-running (a job with progress)* For: text-to-text, speech-to-text, text-to-speech, text-encoder, vision, network, image-generation, rl-policy, time-series, graph, generative, recommender.
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -3493,7 +3499,7 @@ Choose the output and which number of it is explained. (View "What it relies on"
 
 Choose the number of parts, what stands in for a blanked part, and the way to cut. `data` lists what fits this model. (View "What it relies on": Which parts of the input and which layers carry the answer, and how steady it is.)
 
-*long-running (a job with progress)* For: text-to-text, speech-to-text, text-encoder, vision, network, rl-policy, time-series, graph, generative.
+*long-running (a job with progress)* For: text-to-text, speech-to-text, text-to-speech, text-encoder, vision, network, image-generation, rl-policy, time-series, graph, generative, recommender.
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -3505,7 +3511,7 @@ Choose the number of parts, what stands in for a blanked part, and the way to cu
 
 More orders of the parts give a smaller error and take longer. (View "What it relies on": Which parts of the input and which layers carry the answer, and how steady it is.)
 
-*long-running (a job with progress)* For: text-to-text, speech-to-text, text-encoder, vision, network, rl-policy, time-series, graph, generative.
+*long-running (a job with progress)* For: text-to-text, speech-to-text, text-to-speech, text-encoder, vision, network, image-generation, rl-policy, time-series, graph, generative, recommender.
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -3515,7 +3521,7 @@ More orders of the parts give a smaller error and take longer. (View "What it re
 
 Choose what the page shows; the measurement of that tab starts. `true` takes parts out in order of weight and compares with random orders; `steady` looks for the smallest change that turns the answer; `layers` leaves out one layer at a time. (View "What it relies on": Which parts of the input and which layers carry the answer, and how steady it is.)
 
-*long-running (a job with progress)* For: text-to-text, speech-to-text, text-encoder, vision, network, rl-policy, time-series, graph, generative.
+*long-running (a job with progress)* For: text-to-text, speech-to-text, text-to-speech, text-encoder, vision, network, image-generation, rl-policy, time-series, graph, generative, recommender.
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -3526,7 +3532,7 @@ Choose what the page shows; the measurement of that tab starts. `true` takes par
 
 Change the input more and more and count how often the answer changes. (View "What it relies on": Which parts of the input and which layers carry the answer, and how steady it is.)
 
-*long-running (a job with progress)* For: text-to-text, speech-to-text, text-encoder, vision, network, rl-policy, time-series, graph, generative.
+*long-running (a job with progress)* For: text-to-text, speech-to-text, text-to-speech, text-encoder, vision, network, image-generation, rl-policy, time-series, graph, generative, recommender.
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -3537,7 +3543,7 @@ Change the input more and more and count how often the answer changes. (View "Wh
 
 Leave a layer out by passing its input on, or by setting its output to zero. (View "What it relies on": Which parts of the input and which layers carry the answer, and how steady it is.)
 
-*long-running (a job with progress)* For: text-to-text, speech-to-text, text-encoder, vision, network, rl-policy, time-series, graph, generative.
+*long-running (a job with progress)* For: text-to-text, speech-to-text, text-to-speech, text-encoder, vision, network, image-generation, rl-policy, time-series, graph, generative, recommender.
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -3547,7 +3553,7 @@ Leave a layer out by passing its input on, or by setting its output to zero. (Vi
 
 Blank these parts together and run once. An empty list puts everything back. (View "What it relies on": Which parts of the input and which layers carry the answer, and how steady it is.)
 
-*long-running (a job with progress)* For: text-to-text, speech-to-text, text-encoder, vision, network, rl-policy, time-series, graph, generative.
+*long-running (a job with progress)* For: text-to-text, speech-to-text, text-to-speech, text-encoder, vision, network, image-generation, rl-policy, time-series, graph, generative, recommender.
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -3557,7 +3563,7 @@ Blank these parts together and run once. An empty list puts everything back. (Vi
 
 Keep this run to compare the next ones with; again to let it go. (View "What it relies on": Which parts of the input and which layers carry the answer, and how steady it is.)
 
-** For: text-to-text, speech-to-text, text-encoder, vision, network, rl-policy, time-series, graph, generative.
+** For: text-to-text, speech-to-text, text-to-speech, text-encoder, vision, network, image-generation, rl-policy, time-series, graph, generative, recommender.
 
 #### `view.heads.part` — Probe the encoder or the decoder (encoder–decoder models)
 
@@ -4523,7 +4529,7 @@ Change the numbers of one tensor: whole (`by`), some rows or columns times `by`,
 
 #### `view.mindbreaker.find` — Find a behaviour
 
-Language models: read texts that have a behaviour and texts that do not, and find where in the model the difference lives. (View "Mindbreaker": Take any model apart by hand: drag blocks, paint weights, change behaviours, teach it, and compare it with the original.)
+Read examples that have a behaviour and examples that do not, and find where in the model the difference lives. Works for every kind of model with layers. An example is what the model reads: a text, the path of a picture, sound or table, a folder of them, or #3 for the third of the model's own examples. (View "Mindbreaker": Take any model apart by hand: drag blocks, paint weights, change behaviours, teach it, and compare it with the original.)
 
 *long-running (a job with progress)*
 

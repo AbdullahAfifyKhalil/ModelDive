@@ -379,10 +379,16 @@ pub fn run_nodes(
             .collect::<Result<_>>()?;
         let refs: Vec<Option<&Tensor>> = ins.iter().map(|t| t.as_deref()).collect();
         let scope = Scope { values: &*values, weights, dtypes, parent, opset };
-        let (outs, trace) = eval_in(node, &refs, &scope).map_err(|e| if e.0.contains(&node.name) || e.0 == "Stopped" { e } else { Error::new(format!("{} ({}): {e}", node.name, node.op)) })?;
+        let (mut outs, trace) = eval_in(node, &refs, &scope).map_err(|e| if e.0.contains(&node.name) || e.0 == "Stopped" { e } else { Error::new(format!("{} ({}): {e}", node.name, node.op)) })?;
         let seconds = started.elapsed().as_secs_f64();
         drop(refs);
         drop(ins);
+        // Only the network's own steps count as layers, not the ones inside a loop or a branch.
+        if parent.is_none() && crate::inner::awake() && is_layer(&node.op) && node.inputs.iter().any(|i| weights.contains_key(i)) {
+            // A recurrent layer gives its last state beside all of them: the same state, changed alike.
+            let twice = matches!(node.op.as_str(), "LSTM" | "GRU" | "RNN") && crate::inner::turning();
+            outs.iter_mut().take(1 + usize::from(twice)).for_each(|t| hand_on(index, node, t));
+        }
         let mut first = None;
         for (name, t) in node.outputs.iter().zip(outs) {
             if name.is_empty() {
@@ -406,6 +412,19 @@ pub fn run_nodes(
         }
     }
     Ok(())
+}
+
+/// What a layer of the network hands on, through `inner`: convolutions keep their channels first.
+fn hand_on(index: usize, node: &Node, t: &mut Tensor) {
+    let s = t.shape.clone();
+    if node.op.contains("Conv") && s.len() >= 3 {
+        let one: usize = s[1..].iter().product();
+        if one > 0 {
+            t.data.chunks_mut(one).for_each(|b| crate::inner::planes(index, b, s[1]));
+        }
+    } else if let Some(&width) = s.last() {
+        crate::inner::layer(index, &mut t.data, width);
+    }
 }
 
 /// Run a subgraph on `feeds` (bound to its inputs in order) inside `parent`; its outputs in order.

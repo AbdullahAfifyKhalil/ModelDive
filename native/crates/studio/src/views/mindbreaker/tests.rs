@@ -101,6 +101,9 @@ fn blocks_change_places_leave_and_repeat() {
         let twice = [&all[..], &[0]].concat();
         println!("{name} {}×{}: swap {:?} | leave {:?} | repeat {:?}", s.prefix, s.blocks, run(own(&turned)), run(own(&all[1..])), run(own(&twice)));
         assert_eq!(run(own(&all)), Ok(false), "{name}: the same order is the same model");
+        for (what, order) in [("swap", own(&turned)), ("leave", own(&all[1..])), ("repeat", own(&twice))] {
+            assert_eq!(run(order), Ok(true), "{name}: {what}");
+        }
     }
 }
 
@@ -179,4 +182,182 @@ fn every_kind_can_be_taught() {
     std::fs::remove_dir_all(&dir).ok();
     println!("{}", taught.join("\n"));
     assert!(taught.len() >= 14, "{} kinds were taught", taught.len());
+}
+
+/// Two groups of examples a kind can read, from its own.
+fn groups(b: &super::run::Body, dir: &Path) -> (Vec<String>, Vec<String>) {
+    use super::texts;
+    if let Some(p) = texts::ready(b).first() {
+        return (texts::lines(p.1), texts::lines(p.2));
+    }
+    let super::run::Body::Any(h) = b else { unreachable!() };
+    let made = |k: usize| -> Vec<String> {
+        (0..2)
+            .map(|i| {
+                let seed = k * 2 + i;
+                let f = match input::fields(h).0 {
+                    input::Field::Picture => {
+                        let f = dir.join(format!("p{seed}.png"));
+                        let px: Vec<u8> = (0..64 * 64).flat_map(|q| if k == 0 { [250, (q % 64) as u8, seed as u8 * 9] } else { [(q / 64) as u8, 30, 200 + seed as u8] }).collect();
+                        std::fs::write(&f, modeldive_core::datatk::media::encode_png(&modeldive_core::datatk::media::Img { w: 64, h: 64, c: 3, px })).unwrap();
+                        f
+                    }
+                    input::Field::Sound => {
+                        let f = dir.join(format!("s{seed}.wav"));
+                        let w: Vec<f32> = (0..24_000).map(|t| (t as f32 * if k == 0 { 0.05 } else { 0.9 } * (1.0 + 0.1 * i as f32)).sin() * 0.4).collect();
+                        std::fs::write(&f, modeldive_engine::vits::wav_bytes(&w, 16_000)).unwrap();
+                        f
+                    }
+                    _ => {
+                        let f = dir.join(format!("t{seed}.csv"));
+                        let rows: String = (0..200).map(|t| { let v = if k == 0 { t as f32 * 0.1 } else { (t as f32 * 0.7 + i as f32).sin() }; format!("{v},{},{},{},{},{},{}\n", v + 1.0, v * 2.0, v - 1.0, v * 0.5, v + 0.3, v * 1.1) }).collect();
+                        std::fs::write(&f, "a,b,c,d,e,f,g\n".to_string() + &rows).unwrap();
+                        f
+                    }
+                };
+                f.to_string_lossy().into_owned()
+            })
+            .collect()
+    };
+    (made(0), made(1))
+}
+
+#[test]
+fn a_behaviour_is_found_changed_and_written_in_every_kind() {
+    use super::run::{self, Touch, Turned};
+    use crate::jobs::Progress;
+    use modeldive_engine::edit::room::{Cut, Tool};
+    let p = Progress::default();
+    let dir = std::env::temp_dir().join(format!("mindbreaker-find-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let (mut found, mut kept, mut bad) = (0, 0, Vec::new());
+    let voice: (&str, PathBuf, Opens) = ("vits", fix("runners13/vits"), |_| Err(String::new()));
+    for (name, path, _) in kinds().into_iter().chain([voice]) {
+        let plain = Arc::new(Edits { path: path.clone(), ..Default::default() });
+        let body = super::tries::wake(plain.clone(), &p).unwrap_or_else(|e| panic!("{name}: {e}"));
+        let (with, without) = groups(&body, &dir);
+        let f = match run::find(&body, &with, &without, &p) {
+            Ok(f) => f,
+            // Two tables of factors have nothing between the way in and the answer.
+            Err(e) if matches!(name, "rec_mf" | "rec_deepfm") => { println!("{name}: {e}"); continue }
+            Err(e) => { bad.push(format!("{name}: {e}")); continue }
+        };
+        found += 1;
+        let q = run::Question { long: 12, text: if name == "vits" { "hello".into() } else { String::new() }, ..Default::default() };
+        let ask = |t: &Touch| run::read(&body, &q, t, &None, &p, &|_| true).unwrap();
+        let was = ask(&Touch::default());
+        for (tool, strength) in [(Tool::Push, 3.0), (Tool::Remove, 1.0)] {
+            let cut = Cut { tool, strength, centre: f.best as f32, from: f.best, radius: 1.0, dirs: f.floors.iter().map(|x| x.dir.clone()).collect(), attention: true, mlp: true, ..Default::default() };
+            let touch = Touch::new(&cut, &f.taps);
+            let now = ask(&touch);
+            let moved = far(&was.numbers, &now.numbers) || was.text != now.text || was.sound != now.sound;
+            if !moved && tool == Tool::Push {
+                bad.push(format!("{name}: a push of 3 changes nothing"));
+            }
+            assert!(!far(&was.numbers, &ask(&Touch::default()).numbers), "{name}: the change stayed");
+            let out = dir.join(format!("{name}-{tool:?}")).join(path.file_name().unwrap());
+            let turned = Turned { touch, now: body.clone(), question: q.clone(), layers: f.taps.len() };
+            match run::keep(&plain, &cut, Some(&turned), &out, &p) {
+                Ok(j) => { kept += 1; println!("{name} {tool:?}: {} floors, best {}, moved {moved}, saved {}", f.floors.len(), f.best, j.get("copy").is_some_and(|c| *c == true.into())) }
+                Err(e) => println!("{name} {tool:?}: {} floors, best {}, moved {moved}, not saved: {e}", f.floors.len(), f.best),
+            }
+        }
+    }
+    std::fs::remove_dir_all(&dir).ok();
+    assert!(bad.is_empty(), "{bad:#?}");
+    assert!(found >= 14 && kept >= 8, "{found} found, {kept} written");
+}
+
+#[test]
+fn answers_are_compared_by_what_they_are() {
+    use super::run::Reading;
+    let amount = |v: f32| Reading { amount: true, says: vec![("y".into(), v)], numbers: vec![v], ..Default::default() };
+    assert!(amount(3.0).differs(&amount(900.0)) && !amount(3.0).differs(&amount(3.0)));
+    let sound = |k: f32| Reading { sound: Some(((0..100).map(|i| (i as f32).sin() * k).collect(), 16_000)), ..Default::default() };
+    assert!(sound(1.0).differs(&sound(2.0)) && !sound(1.0).differs(&sound(1.0)));
+}
+
+/// Lines and support vectors keep their numbers in the file twice: a change reaches the one that runs.
+#[test]
+fn classic_models_follow_their_changes() {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../core/tests/fixtures");
+    let mut done = 0;
+    for f in ["sk_linsvc_bin.pkl", "sk_linsvc.pkl", "sk_svc_bin.pkl", "sk_forest_reg.joblib", "xgb_reg.ubj"] {
+        let path = dir.join(f);
+        let src = modeldive_core::open(&path).unwrap();
+        let open = |p: &Path| modeldive_engine::graph::Network::open(p).map(Arc::new).map(Held::Net);
+        let plain = whole(&open(&path).unwrap());
+        for t in src.tensors().iter().filter(|t| t.dtype.contains("float") && t.numel() > 2) {
+            let mut ed = Edits { path: path.clone(), ..Default::default() };
+            ed.changes.insert(t.name.clone(), vec![Change::Scale(-2.0)]);
+            let ed = Arc::new(ed);
+            let moved = edited::with(Some(ed.clone()), || open(&path)).map(|h| far(&plain, &whole(&h))).unwrap();
+            println!("{f} {} {:?}: moved {moved}, read {}", t.name, t.shape, ed.used.load(Ordering::Relaxed));
+            // One row may stand on the same side of every threshold as before.
+            assert!(moved || t.name.contains("threshold"), "{f} {}", t.name);
+            done += usize::from(moved);
+        }
+    }
+    assert!(done >= 9, "{done}");
+}
+
+/// Every kind can be walked through: input, layers with their numbers, answer, and a way that joins them.
+#[test]
+fn every_kind_has_a_world() {
+    use crate::views::world_any as any;
+    use std::collections::HashSet;
+    let p = crate::jobs::Progress::default();
+    let th = modeldive_ui::Theme::dark();
+    let voice: (&str, PathBuf, Opens) = ("vits", fix("runners13/vits"), |_| Err(String::new()));
+    for (name, path, _) in kinds().into_iter().chain([voice]) {
+        let body = super::tries::wake(Arc::new(Edits { path: path.clone(), ..Default::default() }), &p).unwrap();
+        let q = super::run::Question { long: 4, text: if name == "vits" { "hello".into() } else { String::new() }, ..Default::default() };
+        let w = match any::walk(&body, &q, &p) {
+            Ok(w) => w,
+            Err(e) if matches!(name, "rec_mf" | "rec_deepfm") => { println!("{name}: {e}"); continue }
+            Err(e) => panic!("{name}: {e}"),
+        };
+        let s = any::build(&w, &th, &["Tensors"], "3-D world", "x".into());
+        let ids: HashSet<&str> = s.nodes.iter().map(|n| n.id.as_str()).collect();
+        println!("{name}: {} of {} layers, {} parts, {} bricks, {} links: {}", w.floors.len(), w.layers, s.nodes.len(), s.nodes.iter().map(|n| n.cells.len()).sum::<usize>(), s.edges.len(), w.floors.iter().map(|f| f.name.as_str()).take(6).collect::<Vec<_>>().join(", "));
+        assert_eq!(ids.len(), s.nodes.len(), "{name}: two parts of one name");
+        assert!(s.nodes.iter().any(|n| n.id.starts_with("in")) && s.nodes.iter().any(|n| n.id.starts_with("out")) && !w.floors.is_empty(), "{name}");
+        for e in &s.edges {
+            assert!(ids.contains(e.a.as_str()) && ids.contains(e.b.as_str()), "{name}: {} joins {} and {}", e.id, e.a, e.b);
+        }
+        for n in &s.nodes {
+            assert!(n.p.iter().chain(n.box_size.iter().flatten()).chain(n.cells.iter().flat_map(|c| c.d.iter().chain(&c.h))).all(|v| v.is_finite()), "{name}: {}", n.id);
+        }
+    }
+}
+
+/// How long it takes to wake a real model again, with one weight changed. `MODELDIVE_BIG` names it.
+#[test]
+#[ignore]
+fn waking_again_is_quick() {
+    let path = PathBuf::from(std::env::var("MODELDIVE_BIG").unwrap());
+    let p = crate::jobs::Progress::default();
+    let plain = Edits { path: path.clone(), ..Default::default() };
+    let src = modeldive_core::open(&path).unwrap();
+    let name = src.tensors().iter().filter(|t| t.shape.len() == 2).map(|t| t.name.clone()).nth(20).unwrap();
+    drop(src);
+    let mut held = Vec::new();
+    for i in 0..4 {
+        let t = std::time::Instant::now();
+        let e = if i == 0 { plain.clone() } else { Edits { changes: [(name.clone(), vec![modeldive_core::edited::Change::Scale(1.0 + i as f32 / 50.0)])].into(), ..plain.clone() } };
+        let opened = crate::opened::edited_now(Arc::new(e.clone()), &p).unwrap();
+        let a = t.elapsed();
+        drop(opened);
+        let t = std::time::Instant::now();
+        let b = super::tries::wake(Arc::new(e), &p).unwrap();
+        let w = t.elapsed();
+        let t = std::time::Instant::now();
+        let q = super::run::Question { long: 1, text: "The capital of France is".into(), ..Default::default() };
+        let r = super::run::read(&b, &q, &Default::default(), &None, &p, &|_| true).unwrap();
+        let first = t.elapsed();
+        let t = std::time::Instant::now();
+        super::run::read(&b, &q, &Default::default(), &None, &p, &|_| true).unwrap();
+        println!("{i}: opened in {a:.2?}, awake in {w:.2?}, first answer {first:.2?}, next {:.2?}: {:?}", t.elapsed(), r.text);
+        held.push(b);
+    }
 }

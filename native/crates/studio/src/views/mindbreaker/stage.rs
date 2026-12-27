@@ -136,9 +136,9 @@ impl Mindbreaker {
 
     /// What the heat shows: the behaviour's separation, else how far each piece moved, else size.
     pub(super) fn heat(&self, p: &Piece) -> f32 {
-        if let (Some(f), true) = (&self.found, p.stack == Some(0) && p.block.model.is_none()) {
+        if let (Some(f), Some(at)) = (&self.found, self.floor_of(p)) {
             let most = f.floors.iter().map(|x| x.fisher).fold(1e-6, f32::max);
-            return f.floors.get(p.block.index).map_or(0.0, |x| x.fisher / most);
+            return f.floors.get(at).map_or(0.0, |x| x.fisher / most);
         }
         if self.found.is_none() {
             if self.report.is_some() {
@@ -153,7 +153,7 @@ impl Mindbreaker {
 
     pub(super) fn heat_means(&self) -> String {
         match (&self.found, &self.report) {
-            (Some(_), _) => tr("Brighter blocks tell the two kinds of text apart better."),
+            (Some(_), _) => tr("Brighter blocks tell the two groups of examples apart better."),
             (None, Some(_)) => tr("Brighter pieces are further from the original."),
             _ => tr("Brighter pieces hold more weights."),
         }
@@ -164,7 +164,7 @@ impl Mindbreaker {
         let (mut nodes, mut edges) = (Vec::new(), Vec::new());
         let step = self.step(all);
         // The brush over the blocks, as light along the spine.
-        let brush = if self.cut.touches() && !self.cut.dirs.is_empty() { bell(self.table.blocks(0).count(), self.cut.centre, self.cut.radius) } else { Vec::new() };
+        let brush = if self.cut.touches() && !self.cut.dirs.is_empty() { bell(if self.in_row() { self.table.blocks(0).count() } else { self.cut.dirs.len() }, self.cut.centre, self.cut.radius) } else { Vec::new() };
         let agree = self.found.as_ref().map(|f| agreement(&self.cut.dirs, f.best)).unwrap_or_default();
         let long = self.found.as_ref().map(|f| f.floors.iter().map(|x| x.norm).fold(1e-6, f32::max)).unwrap_or(1.0);
         let lift = |a: &Place| -> f32 {
@@ -199,7 +199,7 @@ impl Mindbreaker {
                 info.push_str(&format!("\n{}", if p.stack.is_some() { tr("Taken out. Drag it back to put it in again.") } else { tr("Silenced. Drag it back to wake it.") }));
             }
             let layer = p.stack.map(|_| p.block.index);
-            let mut node = Node::cube(format!("p{}", p.id), "layer", [at[0], at[1] - built.down, at[2]], built.half, c).pick(Pick { layer, unit: Some(p.id as usize), ..Default::default() }).info(info).label(self.title(p));
+            let mut node = Node::cube(format!("p{}", p.id), "layer", [at[0], at[1] - built.down, at[2]], built.half, c).pick(Pick { layer, ..Default::default() }).info(info).label(self.title(p));
             node = node.alpha(if p.off { 0.28 } else if picked { 1.0 } else if see_through { 0.3 } else { 0.96 });
             node.cells = built.cells.iter().take(if self.look == 1 && !p.off { 1 } else { usize::MAX }).copied().collect();
             nodes.push(node);
@@ -232,8 +232,8 @@ impl Mindbreaker {
                 }
             }
             // Which way the behaviour points after this block, against the clearest one.
-            if self.look == 3 && p.stack == Some(0) && p.block.model.is_none() {
-                if let (Some(f), Some(d)) = (self.found.as_ref().and_then(|f| f.floors.get(p.block.index)), agree.get(p.block.index)) {
+            if let (3, Some(k)) = (self.look, self.floor_of(p)) {
+                if let (Some(f), Some(d)) = (self.found.as_ref().and_then(|f| f.floors.get(k)), agree.get(k)) {
                     let len = 0.12 + 0.6 * f.norm / long;
                     let turn = d.clamp(-1.0, 1.0).acos();
                     let tip = format!("v{}", p.id);
@@ -242,8 +242,9 @@ impl Mindbreaker {
                     edges.push(Edge::new(format!("ve{}", p.id), format!("p{}", p.id), tip, 0.8, shade));
                 }
             }
-            if p.stack == Some(0) {
-                if let Some(b) = brush.get(n).filter(|b| **b > 0.03) {
+            let lit = if self.in_row() { (p.stack == Some(0)).then_some(n) } else { self.floor_of(p) };
+            if let Some(at_brush) = lit {
+                if let Some(b) = brush.get(at_brush).filter(|b| **b > 0.03) {
                     nodes.push(Node::cube(format!("b{}", p.id), "marker", [at[0], at[1], a.half[2] + 0.012], [a.half[0] * b, half[1] * 0.55, 0.006], rgb(th.warning)).alpha(0.25 + 0.7 * b).info(trf("The brush covers {}% here", &[&format!("{:.0}", b * 100.0)])));
                 }
                 n += 1;

@@ -317,6 +317,57 @@ impl Edited {
     }
 }
 
+/// Whether the steps of a graph have lists of numbers of their own.
+fn holds_numbers(g: &Json) -> bool {
+    g.get("nodes").and_then(Json::as_array).into_iter().flatten().filter_map(|n| n.get("attrs")).any(|a| matches!(a, Json::Object(m) if m.iter().any(|(_, v)| v.get("values").unwrap_or(v).as_array().is_some_and(|v| v.iter().any(|x| matches!(x, Json::Float(_)))))))
+}
+
+/// Write `new` where the numbers `old` stand in the steps of a graph, as they are or turned round
+/// (a model of two classes has its line twice, once with every sign changed).
+fn renumber(g: &mut Json, old: &[f32], new: &[f32]) {
+    let n = old.len();
+    if n == 0 || old == new {
+        return;
+    }
+    let Json::Object(top) = g else { return };
+    let Some((_, Json::Array(nodes))) = top.iter_mut().find(|e| e.0 == "nodes") else { return };
+    for node in nodes {
+        let Json::Object(node) = node else { continue };
+        let Some((_, Json::Object(attrs))) = node.iter_mut().find(|e| e.0 == "attrs") else { continue };
+        for (_, v) in attrs.iter_mut() {
+            match v {
+                Json::Array(v) => rewrite(v, old, new),
+                // A constant: its shape beside its numbers.
+                Json::Object(c) => c.iter_mut().filter(|e| e.0 == "values").for_each(|(_, v)| {
+                    if let Json::Array(v) = v {
+                        rewrite(v, old, new);
+                    }
+                }),
+                _ => {}
+            }
+        }
+    }
+}
+
+fn rewrite(v: &mut [Json], old: &[f32], new: &[f32]) {
+    let n = old.len();
+    if v.len() < n || !v.iter().all(|x| matches!(x, Json::Float(_) | Json::Int(_))) || !v.iter().any(|x| matches!(x, Json::Float(_))) {
+        return;
+    }
+    let at: Vec<f32> = v.iter().map(|x| x.as_f64().unwrap_or(0.0) as f32).collect();
+    let mut i = 0;
+    // A single number is only sure to be this one where it stands in a list as short.
+    while i + n <= at.len() && (n > 2 || at.len() <= 2 * n) {
+        let sign = [1.0f32, -1.0].into_iter().find(|s| at[i..i + n].iter().zip(old).all(|(a, b)| *a == s * b));
+        if let Some(s) = sign {
+            v[i..i + n].iter_mut().zip(new).for_each(|(x, b)| *x = Json::Float(f64::from(s * b)));
+            i += n;
+        } else {
+            i += 1;
+        }
+    }
+}
+
 fn apply(x: &mut [f32], rows: usize, c: &Change, info: &TensorInfo) -> Result<()> {
     // A vector is one number per row: a bias stands beside the rows of its matrix.
     let rows = if info.shape.len() == 1 { x.len() } else { rows };
@@ -413,18 +464,42 @@ const COUNTS: [&str; 12] = ["num_hidden_layers", "n_layer", "n_layers", "num_lay
 /// Lists with one entry per layer.
 const LISTS: [&str; 4] = ["layer_types", "sliding_window_pattern_list", "no_rope_layers", "attention_layers"];
 
+/// Whether the part of a configuration under this name is about the blocks at `prefix`.
+fn concerns(key: &str, prefix: &str) -> bool {
+    let of = |s: &[&str]| s.iter().any(|x| prefix.contains(x));
+    let (sees, hears) = (of(&["vision", "visual", "image"]), of(&["audio", "speech"]));
+    match key {
+        "vision_config" => sees,
+        "audio_config" => hears,
+        "text_config" => !sees && !hears,
+        _ => true,
+    }
+}
+
 /// A configuration that says how many blocks there are now (and lists them in the new order).
-fn recount(j: &mut Json, prefix: &str, order: &[Block], was: usize) {
+/// `halves`: the model has an encoder and a decoder, each with blocks of its own.
+fn recount(j: &mut Json, prefix: &str, order: &[Block], was: usize, halves: bool) {
     let Json::Object(m) = j else { return };
-    let keys: Vec<String> = m.iter().map(|(k, _)| k.to_string()).collect();
+    let mut keys: Vec<String> = m.iter().map(|(k, _)| k.to_string()).collect();
+    // T5 says `num_layers` for its encoder, and for its decoder too unless `num_decoder_layers` is there.
+    if halves && keys.iter().any(|k| k == "num_layers") {
+        let decoder = prefix.contains("decoder");
+        if decoder || !keys.iter().any(|k| k == "num_decoder_layers") {
+            let own = j.get("num_decoder_layers").or(j.get("num_layers")).and_then(Json::as_i64).unwrap_or(was as i64);
+            j.insert("num_decoder_layers", if decoder { order.len() as i64 } else { own });
+        }
+        keys.retain(|k| k != "num_decoder_layers" && !(decoder && k == "num_layers"));
+    }
     for k in keys {
         let last = k.rsplit('.').next().unwrap_or(&k).to_string();
         let Some(v) = j.get(&k).cloned() else { continue };
         let side = |s: &str| last.contains(s) && !prefix.contains(s) && (prefix.contains("encoder") || prefix.contains("decoder"));
         match v {
+            // The part that sees and the part that reads count their own blocks.
+            Json::Object(_) if !concerns(&last, prefix) => {}
             Json::Object(_) => {
                 let mut inner = v;
-                recount(&mut inner, prefix, order, was);
+                recount(&mut inner, prefix, order, was, halves);
                 j.insert(k.as_str(), inner);
             }
             Json::Array(a) if LISTS.contains(&last.as_str()) && a.len() == was => {
@@ -440,17 +515,19 @@ impl Edits {
     /// A configuration as it reads after the blocks were arranged. `part`: the folder it stands in,
     /// for a model of several parts (`unet/`), whose blocks elsewhere do not concern it.
     pub fn recount(&self, own: &[TensorInfo], mut j: Json, part: &str) -> Json {
+        let all = stacks(own);
+        let halves = ["encoder", "decoder"].iter().all(|h| all.iter().any(|s| s.prefix.contains(h)));
         for (prefix, order) in self.order.iter().filter(|(p, _)| p.starts_with(part) && (part.is_empty() || !p[part.len()..].contains('/'))) {
-            let was = stacks(own).into_iter().find(|s| s.prefixes().any(|p| p == prefix)).map_or(0, |s| s.blocks);
+            let was = all.iter().find(|s| s.prefixes().any(|p| p == prefix)).map_or(0, |s| s.blocks);
             if was == 0 {
                 continue;
             }
             // A model of several parts keeps each part's configuration under its own name.
             match prefix.split_once('/').filter(|_| part.is_empty()) {
-                None => recount(&mut j, prefix, order, was),
+                None => recount(&mut j, prefix, order, was, halves),
                 Some((name, _)) => {
                     if let Some(mut c) = j.at(&["components", name]).cloned() {
-                        recount(&mut c, prefix, order, was);
+                        recount(&mut c, prefix, order, was, halves);
                         if let Some(mut all) = j.get("components").cloned() {
                             all.insert(name, c);
                             j.insert("components", all);
@@ -483,7 +560,17 @@ impl Source for Edited {
         self.inner.extras()
     }
     fn graph(&self) -> Option<Json> {
-        self.inner.graph()
+        let mut g = self.inner.graph()?;
+        // Classic models (lines, trees) keep their numbers in the graph itself.
+        for name in self.edits.changes.iter().filter(|(_, c)| !c.is_empty()).map(|c| c.0) {
+            let (Ok((s, n)), Some(c)) = (self.from(name), self.changed(name)) else { continue };
+            if !holds_numbers(&g) {
+                break;
+            }
+            let (Ok(old), Ok(new)) = (s.read(n), self.whole(name, c)) else { continue };
+            renumber(&mut g, &old.data, &new);
+        }
+        Some(g)
     }
     fn embedded_tokens(&self) -> Option<Vec<String>> {
         self.inner.embedded_tokens()
@@ -525,7 +612,15 @@ impl Source for Edited {
     }
     fn read_bytes(&self, name: &str, start: u64, count: u64) -> Result<Vec<u8>> {
         if self.changed(name).is_some() {
-            bail!("{name} was changed; read it as values");
+            // The changed values in the form the file has them.
+            let x = self.read_range(name, start, count)?;
+            return Ok(match self.info(name)?.dtype.as_str() {
+                "float32" => x.iter().flat_map(|v| v.to_le_bytes()).collect(),
+                "float64" => x.iter().flat_map(|v| f64::from(*v).to_le_bytes()).collect(),
+                "float16" => x.iter().flat_map(|v| crate::dtype::f32_to_f16(*v).to_le_bytes()).collect(),
+                "bfloat16" => x.iter().flat_map(|v| crate::dtype::f32_to_bf16(*v).to_le_bytes()).collect(),
+                _ => bail!("{name} was changed; read it as values"),
+            });
         }
         let (s, n) = self.from(name)?;
         s.read_bytes(n, start, count)
@@ -535,6 +630,31 @@ impl Source for Edited {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn t5_and_clip_count_only_the_blocks_that_changed() {
+        let two = |n: usize| (0..n).map(Block::own).collect::<Vec<_>>();
+        let parse = |s: &str| Json::parse(s).unwrap();
+        let count = |mut j: Json, p: &str, n: usize| {
+            recount(&mut j, p, &two(n), 2, true);
+            (j.get("num_layers").and_then(Json::as_i64), j.get("num_decoder_layers").and_then(Json::as_i64))
+        };
+        assert_eq!(count(parse(r#"{"num_layers":2}"#), "decoder.block.", 1), (Some(2), Some(1)));
+        assert_eq!(count(parse(r#"{"num_layers":2}"#), "encoder.block.", 3), (Some(3), Some(2)));
+        assert_eq!(count(parse(r#"{"num_layers":2,"num_decoder_layers":2}"#), "encoder.block.", 1), (Some(1), Some(2)));
+        let mut clip = parse(r#"{"text_config":{"num_hidden_layers":2},"vision_config":{"num_hidden_layers":2}}"#);
+        recount(&mut clip, "vision_model.encoder.layers.", &two(1), 2, false);
+        assert_eq!(clip.to_compact(), r#"{"text_config":{"num_hidden_layers":2},"vision_config":{"num_hidden_layers":1}}"#);
+    }
+
+    #[test]
+    fn numbers_in_a_graph_follow_the_changed_weights() {
+        let mut g = Json::parse(r#"{"nodes":[{"op":"LinearClassifier","attrs":{"coefficients":[-1.5,2.0,1.5,-2.0],"classes":[0,1]}}]}"#).unwrap();
+        assert!(holds_numbers(&g));
+        renumber(&mut g, &[1.5, -2.0], &[3.0, -4.0]);
+        let v: Vec<f64> = g.get("nodes").unwrap().as_array().unwrap()[0].at(&["attrs", "coefficients"]).unwrap().as_array().unwrap().iter().filter_map(Json::as_f64).collect();
+        assert_eq!(v, [-3.0, 4.0, 3.0, -4.0]);
+    }
 
     fn info(shape: &[u64]) -> TensorInfo {
         TensorInfo::new("w", shape.to_vec(), "float32", 0)
@@ -576,10 +696,10 @@ mod tests {
     #[test]
     fn a_configuration_counts_the_blocks_again() {
         let mut j = crate::obj! { "num_hidden_layers" => 3, "num_attention_heads" => 3, "layer_types" => Json::Array(vec![Json::from("a"), Json::from("b"), Json::from("c")]), "text" => crate::obj! { "n_layer" => 3 } };
-        recount(&mut j, "model.layers.", &[Block::own(2), Block::own(0)], 3);
+        recount(&mut j, "model.layers.", &[Block::own(2), Block::own(0)], 3, false);
         assert_eq!(j.to_compact(), r#"{"num_hidden_layers":2,"num_attention_heads":3,"layer_types":["c","a"],"text":{"n_layer":2}}"#);
         let mut j = crate::obj! { "encoder_layers" => 2, "decoder_layers" => 2 };
-        recount(&mut j, "model.encoder.layers.", &[Block::own(0)], 2);
+        recount(&mut j, "model.encoder.layers.", &[Block::own(0)], 2, false);
         assert_eq!(j.to_compact(), r#"{"encoder_layers":1,"decoder_layers":2}"#);
     }
 }

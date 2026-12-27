@@ -540,6 +540,7 @@ impl Swin {
                     let mut f = b.fc2.forward(&f, n);
                     b.norm2.apply(&mut f, c);
                     crate::nn::add(&mut x.data, &f);
+                    crate::inner::layer(at_block - 1, &mut x.data, c);
                     report(Report { h, w, heads: b.heads, maps, norms: norms(&x.data, c) });
                 } else {
                     let mut a = x.data.clone();
@@ -551,6 +552,7 @@ impl Swin {
                     let mut f = b.fc1.forward(&f, n);
                     f.iter_mut().for_each(|v| *v = b.act.apply(*v));
                     crate::nn::add(&mut x.data, &b.fc2.forward(&f, n));
+                    crate::inner::layer(at_block - 1, &mut x.data, c);
                     report(Report { h, w, heads: b.heads, maps, norms: norms(&x.data, c) });
                 }
             }

@@ -22,7 +22,6 @@ use modeldive_core::{obj, Json, Source, TensorInfo};
 use modeldive_engine::edit::room::{Cut, Tool};
 use modeldive_engine::edit::table::{Piece, Refused, Spot, Table};
 use modeldive_engine::kind::ModelKind;
-use modeldive_engine::model::Controls;
 use modeldive_ui::canvas::Rect;
 use modeldive_ui::Ui;
 
@@ -140,6 +139,10 @@ pub struct Mindbreaker {
     with: String,
     without: String,
     found: Option<Found>,
+    /// Which layer that was heard each piece is, for models whose layers are not one row of blocks.
+    homes: std::collections::HashMap<u32, usize>,
+    /// The examples were chosen for the kind of model that is open.
+    fitted: bool,
     finding: Option<Job<Found>>,
 
     // Teaching.
@@ -164,6 +167,7 @@ pub fn why(r: Refused) -> String {
     match r {
         Refused::LastOne => tr("A model needs at least one block here."),
         Refused::Shapes => tr("These two have other shapes, so one cannot take the place of the other."),
+        Refused::Silent => tr("This piece is turned down to nothing, so nothing written into it comes out. Turn it up first."),
         Refused::Nowhere => tr("It cannot stand there."),
         Refused::Same => tr("It is there already."),
     }
@@ -229,10 +233,52 @@ impl Mindbreaker {
         self.table.touched() || self.cut.touches()
     }
 
+    /// Whether what was heard is the first part's blocks in order, so that it follows them around.
+    fn in_row(&self) -> bool {
+        self.found.as_ref().is_none_or(|f| f.taps.is_empty() || f.owners.is_empty() && self.table.stacks.first().is_some_and(|s| s.blocks == f.taps.len()))
+    }
+
+    /// Which of the layers that were heard this piece is.
+    fn floor_of(&self, p: &Piece) -> Option<usize> {
+        if self.in_row() { (p.stack == Some(0) && p.block.model.is_none()).then_some(p.block.index) } else { self.homes.get(&p.id).copied() }
+    }
+
+    /// Where each layer that was heard stands on the table.
+    fn settle_homes(&mut self) {
+        self.homes.clear();
+        let Some(f) = self.found.clone() else { return };
+        for (k, name) in f.owners.iter().enumerate() {
+            if let Some((id, _)) = self.table.locate(name) {
+                self.homes.insert(id, k);
+            }
+        }
+        let all: usize = self.table.stacks.iter().map(|s| s.blocks).sum();
+        if f.owners.is_empty() && all == f.taps.len() {
+            let mut order: Vec<usize> = (0..self.table.stacks.len()).collect();
+            order.sort_by_key(|s| self.table.stacks[*s].prefix.contains("dec"));
+            let mut from = 0;
+            for s in order {
+                for p in self.table.pieces.iter().filter(|p| p.stack == Some(s) && p.block.model.is_none()) {
+                    self.homes.insert(p.id, from + p.block.index);
+                }
+                from += self.table.stacks[s].blocks;
+            }
+        }
+    }
+
+    /// What this brush does inside the model that is open.
+    fn touch(&self, cut: &Cut) -> run::Touch {
+        let guide = match &self.was_model {
+            Some(Body::Any(super::relies_input::Held::Policy(m))) => Some(m.clone()),
+            _ => None,
+        };
+        run::Touch { guide, ..run::Touch::new(cut, self.found.as_ref().map_or(&[], |f| f.taps.as_slice())) }
+    }
+
     /// The behaviour's brush for the blocks as they stand now.
     fn cut_now(&self) -> Cut {
         let mut c = self.cut.clone();
-        if c.dirs.is_empty() || self.table.stacks.is_empty() {
+        if c.dirs.is_empty() || self.table.stacks.is_empty() || !self.in_row() {
             return c;
         }
         let order = self.table.arrangement(0);
@@ -317,7 +363,7 @@ impl Mindbreaker {
     /// The tensors of a piece: (what follows its root, the tensor).
     fn tensors(&self, p: &Piece) -> Vec<(String, TensorInfo)> {
         let from = p.block.model.and_then(|d| self.donors.get(d)).map_or(&self.own[..], |s| s.tensors());
-        p.tensors(from).into_iter().filter(|(_, t)| t.readable && t.numel() > 0).map(|(r, t)| (r.to_string(), t.clone())).collect()
+        self.table.tensors(p, from).into_iter().filter(|(_, t)| t.readable && t.numel() > 0).map(|(r, t)| (r.to_string(), t.clone())).collect()
     }
 
     fn put(&mut self, id: u32, spot: Spot) -> Result<(), String> {
@@ -346,12 +392,21 @@ impl Mindbreaker {
         self.put(id, spot)
     }
 
+    /// The model a piece comes from: another one, or this one's tensors.
+    fn own_of(&self, id: u32) -> (Option<Arc<dyn Source>>, Vec<TensorInfo>) {
+        match self.table.get(id).and_then(|p| p.block.model).and_then(|d| self.donors.get(d)) {
+            Some(d) => (Some(d.clone()), Vec::new()),
+            None => (None, self.own.clone()),
+        }
+    }
+
     /// Add a change to one tensor of a piece.
     fn fine(&mut self, id: u32, rest: &str, c: Change, what: String) {
-        if let Some(p) = self.table.get_mut(id) {
-            p.fine.entry(rest.to_string()).or_default().push(c);
+        let own = self.own_of(id);
+        match self.table.fine(id, rest, c, own.0.as_deref().map_or(&own.1, |s| s.tensors())) {
+            Ok(()) => self.commit(what),
+            Err(e) => self.error = Some(why(e)),
         }
-        self.commit(what);
     }
 
     /// Where a new block of another model would go: before the chosen block.
@@ -385,30 +440,49 @@ impl Mindbreaker {
     }
 
     fn find(&mut self) {
-        let Some(Body::Text(e)) = self.was_model.clone() else {
+        let Some(b) = self.was_model.clone() else {
             self.error = Some(tr("The model is still waking up. Try again in a moment."));
             return;
         };
-        let (a, b) = (texts::lines(&self.with), texts::lines(&self.without));
-        self.finding = Some(Job::spawn_model(move |p| run::find(&e, &a, &b, p)).named(&tr("Looking for the behaviour")));
+        self.error = None;
+        let (x, y) = (texts::lines(&self.with), texts::lines(&self.without));
+        self.finding = Some(Job::spawn_model(move |p| run::find(&b, &x, &y, p)).named(&tr("Looking for the behaviour")));
+    }
+
+    /// The first examples offered are ones this kind of model can read.
+    fn fit_examples(&mut self) {
+        if self.fitted {
+            return;
+        }
+        let Some(b) = &self.was_model else { return };
+        self.fitted = true;
+        // Texts given by hand or by the assistant meanwhile stay.
+        if self.found.is_none() && self.finding.is_none() && self.with == texts::READY[0].1 {
+            if let Some(p) = texts::ready(b).first() {
+                (self.with, self.without) = (p.1.into(), p.2.into());
+            } else {
+                (self.with, self.without) = (String::new(), String::new());
+            }
+        }
     }
 
     fn teach(&mut self, ctx: &Ctx) {
         let (edits, data, steps) = (self.edits(), self.data.trim().to_string(), self.steps as usize);
-        self.taught = None;
+        (self.taught, self.error) = (None, None);
         let kind = ctx.model.as_ref().map_or(ModelKind::Unknown, |m| m.kind);
         let text = kind == ModelKind::TextGeneration;
         if text && data.is_empty() {
             self.error = Some(tr("Choose the data to teach with first."));
             return;
         }
-        let body = self.now_model(ctx).or(self.was_model.clone());
+        let body = self.now_model();
         let dir = out_dir().join(format!("taught-{}", stamp()));
         let job = Job::spawn_model(move |p| {
             if text {
                 return run::teach_text(&edits, &data, steps, &dir, p);
             }
-            let b = body.ok_or_else(|| tr("The model is still waking up. Try again in a moment."))?;
+            // It learns from where it stands now, not from the model as it was.
+            let b = body.map_or_else(|| tries::wake(edits.clone(), p), Ok)?;
             run::teach_last(kind, &b, &edits, &data, steps, p)
         })
         .named(&tr("Teaching the model"));
@@ -416,7 +490,7 @@ impl Mindbreaker {
     }
 
     /// The running changed model, when it is awake.
-    fn now_model(&mut self, _ctx: &Ctx) -> Option<Body> {
+    fn now_model(&mut self) -> Option<Body> {
         if !self.table.touched() {
             return self.was_model.clone();
         }
@@ -430,8 +504,14 @@ impl Mindbreaker {
         }
     }
 
-    fn measure(&mut self, ctx: &Ctx) {
-        let pair = run::Pair { was: self.was_model.clone(), now: self.now_model(ctx), edits: self.edits(), cut: self.cut_now().controls(), table: self.table.clone(), data: self.exam.clone() };
+    fn measure(&mut self) {
+        self.error = None;
+        if self.was_model.is_some() && self.now_model().is_none() {
+            self.ask_now = true;
+            self.error = Some(tr("The changed model is still waking up. Try again in a moment."));
+            return;
+        }
+        let pair = run::Pair { was: self.was_model.clone(), now: self.now_model(), edits: self.edits(), cut: self.touch(&self.cut_now()), table: self.table.clone(), data: self.exam.clone() };
         self.measuring = Some((self.rev, Job::spawn_model(move |p| run::measure(&pair, p)).named(&tr("Measuring both models"))));
     }
 
@@ -439,7 +519,18 @@ impl Mindbreaker {
     fn keep(&mut self, out: &Path, then: Option<&'static str>) {
         let (edits, cut, out) = (self.edits(), self.cut_now(), out.to_path_buf());
         self.saved = None;
-        self.saving = Some((then, Job::spawn(move |p| run::keep(&edits, &cut, &out, p)).named(&tr("Saving the changed model"))));
+        // In a model that is not a language model the written weights are checked against the try.
+        let turned = if self.found.as_ref().is_some_and(|f| !f.taps.is_empty()) && cut.touches() {
+            let Some(now) = self.now_model() else {
+                self.error = Some(tr("The model is still waking up. Try again in a moment."));
+                return;
+            };
+            let question = self.asked.clone().unwrap_or_else(|| Question { text: self.question.trim().to_string(), other: self.beside.trim().to_string(), which: self.which, long: self.long as usize });
+            Some(run::Turned { touch: self.touch(&cut), now, question, layers: cut.dirs.len() })
+        } else {
+            None
+        };
+        self.saving = Some((then, Job::spawn_model(move |p| run::keep(&edits, &cut, turned.as_ref(), &out, p)).named(&tr("Saving the changed model"))));
     }
 
     /// A name for the changed model beside the original's.
@@ -509,12 +600,20 @@ impl Mindbreaker {
             if let Some((_, j)) = self.changed.as_mut() {
                 match j.done() {
                     None => self.waiting = Some(j.progress.get()),
-                    Some(Err(e)) => self.error = Some(e.clone()),
+                    Some(Err(e)) => {
+                        self.error = Some(e.clone());
+                        self.now = None;
+                    }
                     Some(Ok(_)) => {
                         if let Some(Ok(m)) = j.result.as_mut() {
+                            let edits = m.edits.clone();
                             match run::body(m) {
                                 Got::Loading(k, s) => self.waiting = Some((k, s)),
                                 Got::Failed(e) => self.error = Some(e),
+                                // Weights were changed and the running model read none of them.
+                                Got::Ready(_) if edits.is_some_and(|e| e.order.is_empty() && e.donors.is_empty() && !e.changes.is_empty() && e.used.load(std::sync::atomic::Ordering::Relaxed) == 0) => {
+                                    self.error = Some(tr("What was changed does not reach the answers of this kind of model: it computes them from other numbers in its file."));
+                                }
                                 Got::Ready(_) => {}
                             }
                         }
@@ -525,16 +624,23 @@ impl Mindbreaker {
         for j in [self.was.as_mut().map(|w| &mut w.1), self.now.as_mut().map(|w| &mut w.1), self.other.as_mut().map(|w| &mut w.1)].into_iter().flatten() {
             j.done();
         }
-        self.ask(ctx, resting);
+        self.fit_examples();
+        self.ask(resting);
         // What was found in the texts.
         if let Some(r) = self.finding.as_mut().and_then(Job::done).cloned() {
             self.finding = None;
             match r {
                 Ok(f) => {
-                    self.cut.dirs = f.floors.iter().map(|f| f.dir.clone()).collect();
-                    self.cut.from = f.best;
-                    self.cut.centre = f.best as f32;
+                    // The old behaviour goes back to nothing first, as a step of its own.
+                    self.cut.strength = 0.0;
+                    self.commit(tr("Behaviour changed"));
+                    // Every step in time gets the new directions: none is about the old one any more.
+                    let dirs: Vec<Vec<f32>> = f.floors.iter().map(|f| f.dir.clone()).collect();
+                    for c in [&mut self.cut].into_iter().chain(self.last.iter_mut().chain(&mut self.done).chain(&mut self.undone).map(|s| &mut s.cut)) {
+                        (c.dirs, c.from, c.centre, c.strength) = (dirs.clone(), f.best, f.best as f32, 0.0);
+                    }
                     self.found = Some(f);
+                    self.settle_homes();
                     self.look = if self.look == 0 { 2 } else { self.look };
                     // The answers are read against the new behaviour.
                     (self.was, self.now, self.other) = (None, None, None);
@@ -548,8 +654,9 @@ impl Mindbreaker {
                 Ok(l) => {
                     for (name, c) in &l.changes {
                         if let Some((id, rest)) = table.locate(name) {
-                            if let Some(p) = self.table.get_mut(id) {
-                                p.fine.entry(rest).or_default().push(c.clone());
+                            let own = self.own_of(id);
+                            if let Err(e) = self.table.fine(id, &rest, c.clone(), own.0.as_deref().map_or(&own.1, |s| s.tensors())) {
+                                self.error = Some(why(e));
                             }
                         }
                     }
@@ -584,7 +691,7 @@ impl Mindbreaker {
     }
 
     /// Ask what is to be asked, of every model whose answer is not there yet.
-    fn ask(&mut self, ctx: &Ctx, resting: bool) {
+    fn ask(&mut self, resting: bool) {
         let Some(was) = self.was_model.clone() else { return };
         if self.ask_now {
             self.ask_now = false;
@@ -595,7 +702,7 @@ impl Mindbreaker {
             (Body::Text(e), Some(f)) => Some((e.clone(), f.scale.clone(), f.best)),
             _ => None,
         };
-        let go = |b: Body, c: Controls, k: usize, writing: &[Arc<Mutex<String>>; 3], name: String| {
+        let go = |b: Body, c: run::Touch, k: usize, writing: &[Arc<Mutex<String>>; 3], name: String| {
             let (q, reader, out) = (q.clone(), reader.clone(), writing[k].clone());
             if let Ok(mut o) = out.lock() {
                 o.clear();
@@ -611,7 +718,7 @@ impl Mindbreaker {
             .named(&name)
         };
         if self.was.as_ref().is_none_or(|w| w.0 != q) {
-            self.was = Some((q.clone(), go(was, Controls::default(), 0, &self.writing, tr("Asking the model as it was"))));
+            self.was = Some((q.clone(), go(was, run::Touch::default(), 0, &self.writing, tr("Asking the model as it was"))));
         }
         if !self.touched() {
             (self.now, self.other) = (None, None);
@@ -621,15 +728,15 @@ impl Mindbreaker {
             return;
         }
         let key = (self.rev, q.clone());
-        let Some(now) = self.now_model(ctx) else { return };
+        let Some(now) = self.now_model() else { return };
         if self.now.as_ref().is_none_or(|n| n.0 != key) {
-            self.now = Some((key.clone(), go(now.clone(), self.cut_now().controls(), 1, &self.writing, tr("Asking the changed model"))));
+            self.now = Some((key.clone(), go(now.clone(), self.touch(&self.cut_now()), 1, &self.writing, tr("Asking the changed model"))));
         }
-        let random = self.control && self.cut.strength != 0.0 && matches!(now, Body::Text(_));
+        let random = self.control && self.cut.strength != 0.0 && !self.cut.dirs.is_empty();
         if !random {
             self.other = None;
         } else if self.other.as_ref().is_none_or(|n| n.0 != key) {
-            self.other = Some((key, go(now, self.cut_now().at_random(11).controls(), 2, &self.writing, tr("Asking with a random push"))));
+            self.other = Some((key, go(now, self.touch(&self.cut_now().at_random(11)), 2, &self.writing, tr("Asking with a random push"))));
         }
     }
 
@@ -688,7 +795,13 @@ impl Mindbreaker {
                 let off = p.off;
                 self.chosen = Some(id);
                 if on("out").is_some_and(|o| o != off) {
-                    self.toggle(id)?;
+                    if let Err(e) = self.toggle(id) {
+                        // Refused as a whole: nothing of it stays.
+                        if let Some(l) = &self.last {
+                            self.table = l.table.clone();
+                        }
+                        return Err(e);
+                    }
                 }
                 let name = self.table.get(id).map(|p| self.title(p)).unwrap_or_default();
                 self.commit(trf("{} changed", &[&name]));
@@ -745,13 +858,20 @@ impl Mindbreaker {
                 let all = self.tensors(p);
                 let (rest, t) = all.iter().find(|(r, t)| *r == part || t.name == part || r.trim_start_matches('.') == part).ok_or_else(|| format!("choose a tensor: {}", all.iter().map(|(r, _)| r.trim_start_matches('.')).collect::<Vec<_>>().join(", ")))?.clone();
                 let (rows, cols) = shape(&t);
-                let by = num("by").unwrap_or(0.0);
-                let c = if let (Some(r), Some(v)) = (a.get("row").and_then(Json::as_i64), num("value")) {
-                    let at = r.max(0) as usize * cols + a.get("column").and_then(Json::as_i64).unwrap_or(0).max(0) as usize;
-                    if at >= rows * cols {
-                        return Err(format!("the tensor is {rows} × {cols}"));
+                let vector = t.shape.len() < 2;
+                let place = |k: &str| a.get(k).and_then(Json::as_i64);
+                let Some(by) = num("by").or(num("value")) else { return Err("say what to do: `by` (times this much), or `value` with `row` and `column`".into()) };
+                let c = if let (Some(v), Some(r)) = (num("value"), place("row").or(place("column").filter(|_| vector))) {
+                    let c = if vector { 0 } else { place("column").ok_or("give the `column` too")? };
+                    let (h, w) = if vector { (rows * cols, 1) } else { (rows, cols) };
+                    if r < 0 || c < 0 || r as usize >= h || c as usize >= w {
+                        return Err(format!("the tensor is {h} × {w}, counted from 0"));
                     }
-                    Change::Set(vec![(at, v)])
+                    Change::Set(vec![(r as usize * w + c as usize, v)])
+                } else if num("by").is_none() {
+                    return Err("a `value` needs a `row`".into());
+                } else if let (true, Some(r)) = (vector, word("rows").or(word("columns"))) {
+                    Change::Rows { rows: places(&r, rows * cols)?, by }
                 } else if let Some(r) = word("rows") {
                     Change::Rows { rows: places(&r, rows)?, by }
                 } else if let Some(c) = word("columns") {
@@ -760,13 +880,18 @@ impl Mindbreaker {
                     Change::Scale(by)
                 };
                 (self.chosen, self.part, self.tab) = (Some(id), rest.clone(), 1);
+                self.error = None;
                 self.fine(id, &rest, c, trf("{} changed", &[&t.name]));
-                Ok("changed".into())
+                self.error.clone().map_or(Ok("changed".into()), Err)
             }
             "find" => {
                 if let Some(i) = a.get("ready").and_then(Json::as_i64) {
-                    self.preset = (i.max(1) as usize - 1).min(texts::READY.len() - 1);
-                    (self.with, self.without) = (texts::READY[self.preset].1.into(), texts::READY[self.preset].2.into());
+                    let ready = self.was_model.as_ref().map_or(&texts::READY[..], texts::ready);
+                    if ready.is_empty() {
+                        return Err("this kind of model has no ready examples: give files in `with` and `without`".into());
+                    }
+                    self.preset = (i.max(1) as usize - 1).min(ready.len() - 1);
+                    (self.with, self.without) = (ready[self.preset].1.into(), ready[self.preset].2.into());
                 }
                 if let (Some(x), Some(y)) = (word("with"), word("without")) {
                     self.preset = texts::READY.len();
@@ -774,7 +899,7 @@ impl Mindbreaker {
                 }
                 self.tab = 2;
                 self.find();
-                Ok("reading the texts".into())
+                self.error.clone().map_or(Ok("reading the examples".into()), Err)
             }
             "behaviour" => {
                 if self.found.is_none() {
@@ -786,7 +911,7 @@ impl Mindbreaker {
                     _ => {}
                 }
                 if let Some(v) = num("strength") {
-                    self.cut.strength = v.clamp(-4.0, 4.0);
+                    self.cut.strength = if self.cut.tool == Tool::Push { v.clamp(-3.0, 3.0) } else { v.clamp(0.0, 2.0) };
                 }
                 if let Some(v) = num("centre") {
                     self.cut.centre = (v - 1.0).clamp(0.0, self.cut.dirs.len().max(1) as f32 - 1.0);
@@ -832,8 +957,8 @@ impl Mindbreaker {
                     self.exam = d;
                 }
                 self.tab = 4;
-                self.measure(ctx);
-                Ok("measuring both".into())
+                self.measure();
+                self.error.clone().map_or(Ok("measuring both".into()), Err)
             }
             "save" => {
                 let out = word("path").map(PathBuf::from).unwrap_or_else(|| out_dir().join(format!("kept-{}", stamp())).join(self.copy_name()));
@@ -841,6 +966,9 @@ impl Mindbreaker {
                     return Err(tr("Nothing is changed yet."));
                 }
                 if out.extension().is_some_and(|e| e == recipe::EXTENSION) {
+                    if self.cut.touches() {
+                        return Err(tr("A behaviour is changed too, and that lives in the weights only after saving. Save a copy and open it."));
+                    }
                     let j = modeldive_engine::edit::keep::save_recipe(&self.edits(), &out).map_err(|e| e.to_string())?;
                     self.saved = Some(j);
                 } else {
@@ -978,7 +1106,7 @@ impl View for Mindbreaker {
             s.push('\n');
         }
         if let Some(f) = &self.found {
-            s += &format!("Behaviour found in {} texts, clearest after block {}; strength {:.2}\n", f.texts, f.best + 1, self.cut.strength);
+            s += &format!("Behaviour found in {} examples, clearest after layer {}; strength {:.2}\n", f.texts, f.best + 1, self.cut.strength);
         }
         for (k, n) in [(0, "As it was"), (1, "As it is now"), (2, "Random push")] {
             if let Some(Ok(r)) = self.reading(k) {
@@ -1027,7 +1155,7 @@ impl View for Mindbreaker {
             A::new("double", mark("Double a block"), "Put a second copy of a block right after it.").any("piece", piece).req(),
             A::new("graft", mark("Bring a block from another model"), "Put a block of another model of the same shape into this one.").path("model", "The other model's file or folder (blank = the one already open for this).").int("block", "Which block of it, from 1.").any("before", "The block it goes before."),
             A::new("weights", mark("Change weights"), "Change the numbers of one tensor: whole (`by`), some rows or columns times `by`, or one number (`row`, `column`, `value`). Rows are units, channels or words.").any("piece", piece).req().str("tensor", "The tensor's name inside the piece.").req().str("rows", "Rows from 0, such as 0-15, 20.").str("columns", "Columns from 0.").num("by", "What they are multiplied by; 0 silences them.").int("row", "One number: its row, from 0.").int("column", "Its column, from 0.").num("value", "Its new value."),
-            A::new("find", mark("Find a behaviour"), "Language models: read texts that have a behaviour and texts that do not, and find where in the model the difference lives.").int("ready", "One of the ready behaviours, from 1: cheerful or gloomy, formal or casual, sure or careful, polite or rude, story or facts.").str("with", "Own texts with it, one on each line.").str("without", "Own texts without it, one on each line.").long(),
+            A::new("find", mark("Find a behaviour"), "Read examples that have a behaviour and examples that do not, and find where in the model the difference lives. Works for every kind of model with layers. An example is what the model reads: a text, the path of a picture, sound or table, a folder of them, or #3 for the third of the model's own examples.").int("ready", "One of the ready behaviours, from 1: cheerful or gloomy, formal or casual, sure or careful, polite or rude, story or facts.").str("with", "Own texts with it, one on each line.").str("without", "Own texts without it, one on each line.").long(),
             A::new("behaviour", mark("Take out or push a behaviour"), "Change the behaviour that was found: `remove` takes its direction out of what the blocks write, `push` adds it. The brush covers blocks around `centre`, as wide as `radius`.").choice("tool", "remove or push.", &["remove", "push"]).num("strength", "0 is nothing, 1 all of it.").num("centre", "The block in the middle of the brush, from 1.").num("radius", "How many blocks it reaches.").bool("attention", "Remove it from attention.").bool("mlp", "Remove it from the feed-forward part.").bool("keep_norm", "Keep the length of the weights as it was.").bool("control", "Also answer with a random direction of the same size."),
             A::new("try", mark("Ask both models"), "Give the same input to the model as it was and as it is now.").str("input", "A text, or a file for models that read pictures, sound or tables; blank is the model's own example.").str("other", "A second text for the models that read two: descriptions with commas, the text that holds the answer, or what to compare with.").int("which", "Which row, digit, node or moment of the example, from 1.").long(),
             A::new("teach", mark("Teach with data"), "Teach the model as it stands with data. Language models: texts or conversations. Every other kind: a table with what is asked and the answer in the last column, or a folder with one folder of pictures or sounds for each answer. Forecasters take a table of numbers over time; policies play their own game, recommenders and graph models use the data they came with, so theirs may be blank.").path("data", "The file or folder.").num("steps", "How long to teach.").long(),
@@ -1094,7 +1222,7 @@ impl View for Mindbreaker {
         let Some(Choosing::Save { file }) = self.choosing.take() else { return };
         let mut out = PathBuf::from(path);
         if file {
-            out.set_extension(recipe::EXTENSION);
+            out = modeldive_engine::edit::keep::recipe_path(&out);
             match modeldive_engine::edit::keep::save_recipe(&self.edits(), &out) {
                 Ok(j) => self.saved = Some(j),
                 Err(e) => self.error = Some(e.to_string()),

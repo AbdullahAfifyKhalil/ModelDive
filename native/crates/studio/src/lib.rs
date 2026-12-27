@@ -394,7 +394,11 @@ impl Studio {
             return;
         }
         let cur = self.current();
+        // Pages made of words say nothing about a model that reads something else.
+        let words = self.ctx.model.as_ref().is_none_or(|m| matches!(m.kind, ModelKind::TextGeneration | ModelKind::Unknown));
         let preferred = match cur {
+            "3-D world" | "Live" | "What it relies on" if !words => "Architecture",
+            _ if !words && self.ctx.model.is_some() && !matches!(cur, "Convert" | "Train" | "Bioinformatics") => "What it relies on",
             "Chat" | "Live" | "3-D world" => "Logit lens",
             "Logit lens" => "Attention",
             "Attention" => "Logit lens",

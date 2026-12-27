@@ -257,7 +257,7 @@ impl Esm {
         };
         let sc = 1.0 / (dh as f32).sqrt();
         let mut attn_all = Vec::with_capacity(self.blocks.len());
-        for b in &self.blocks {
+        for (li, b) in self.blocks.iter().enumerate() {
             let ln = layer_norm_batch(&x, n, h, &b.ln1, self.eps);
             let mut q = b.q.forward_batch(&ln, n);
             q.iter_mut().for_each(|v| *v *= sc);
@@ -318,6 +318,7 @@ impl Esm {
             for (dst, src) in x.iter_mut().zip(&dn) {
                 *dst += *src;
             }
+            crate::inner::layer(li, &mut x, h);
         }
         let hidden_flat = layer_norm_batch(&x, n, h, &self.ln_after, self.eps);
         let logits = match &self.lm {

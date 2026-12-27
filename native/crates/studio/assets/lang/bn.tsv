@@ -20607,3 +20607,61 @@ a small chat model	একটি ছোট চ্যাট মডেল
 flowers	ফুল
 keep only the first 12 layers	শুধু প্রথম 12টি লেয়ার রাখো
 rose	গোলাপ
+Brighter blocks tell the two groups of examples apart better.	বেশি উজ্জ্বল ব্লকগুলো উদাহরণের দুই দলকে ভালোভাবে আলাদা করতে পারে।
+Checking that the written model answers the same	লেখা মডেলটি একই উত্তর দেয় কি না যাচাই হচ্ছে
+Clearest after layer {}: {} of {} examples sorted right.	সবচেয়ে স্পষ্ট লেয়ার {1}-এর পরে: {3}টির মধ্যে {2}টি উদাহরণ ঠিকভাবে আলাদা হয়েছে।
+Drag to look around the way your input takes through this model: what it reads, every layer with its real numbers, and its answer.	টেনে চারপাশে দেখুন, আপনার ইনপুট এই মডেলের ভেতর দিয়ে কোন পথে যায়: এটি কী পড়ে, প্রতিটি লেয়ার তার আসল সংখ্যাসহ, আর এর উত্তর।
+Each example is a file, or one of the model's own by its number: #3 is number 3 of what is counted under “{}”.	প্রতিটি উদাহরণ একটি ফাইল, বা মডেলের নিজের উদাহরণগুলোর একটি, তার নম্বর দিয়ে: #3 মানে “{}”-এর নিচে যা গোনা হয়েছে তার 3 নম্বরটি।
+Each example is a file. The path of a folder stands for all the files in it.	প্রতিটি উদাহরণ একটি ফাইল। ফোল্ডারের পাথ দিলে তার ভেতরের সব ফাইল বোঝায়।
+Each example is a text.	প্রতিটি উদাহরণ একটি টেক্সট।
+Each example is one of the model's own, by its number: #3 is number 3 of what is counted under “{}”.	প্রতিটি উদাহরণ মডেলের নিজের উদাহরণগুলোর একটি, তার নম্বর দিয়ে: #3 মানে “{}”-এর নিচে যা গোনা হয়েছে তার 3 নম্বরটি।
+Even / Odd digits	জোড় / বিজোড় অঙ্ক
+Every model becomes a world to walk through, from what it reads to its answer, on the screen or in a headset.	প্রতিটি মডেল হয়ে ওঠে হেঁটে দেখার মতো একটি বিশ্ব, যা পড়ে সেখান থেকে তার উত্তর পর্যন্ত, স্ক্রিনে বা হেডসেটে।
+Examples with a behaviour and examples without it show where in the model it lives. Then take it out, or push it in.	কোনো আচরণ আছে এমন উদাহরণ আর নেই এমন উদাহরণ দেখায়, মডেলের কোথায় সেটি থাকে। তারপর সেটি সরিয়ে নিন, বা আরও জোরালো করুন।
+Examples with it, one on each line	আচরণটি আছে এমন উদাহরণ, প্রতি লাইনে একটি
+Examples without it, one on each line	আচরণটি নেই এমন উদাহরণ, প্রতি লাইনে একটি
+Give at least two examples with the behaviour and two without it, one on each line.	আচরণটি আছে এমন অন্তত দুটি আর নেই এমন দুটি উদাহরণ দিন, প্রতি লাইনে একটি।
+How many layers it reaches	কতগুলো লেয়ারে পৌঁছায়
+In this kind of model, taking a behaviour out can be tried but not written into the weights: each layer hands on more than it writes. Pushing can be written: push with a negative strength for the opposite.	এই ধরনের মডেলে কোনো আচরণ সরিয়ে নেওয়া পরখ করা যায়, কিন্তু ওয়েটে লেখা যায় না: প্রতিটি লেয়ার যতটা লেখে তার চেয়ে বেশি সামনে পাঠায়। জোরালো করা লেখা যায়: উল্টো ফল চাইলে ঋণাত্মক শক্তি দিন।
+Item {}	আইটেম {}
+Its answer	এর উত্তর
+Its answer: {}	এর উত্তর: {}
+Listening to every layer	প্রতিটি লেয়ার শোনা হচ্ছে
+My own examples	আমার নিজের উদাহরণ
+New!	নতুন!
+No clear direction: the best layer, {}, sorts {} of {} examples, and a coin sorts half.	স্পষ্ট কোনো দিক নেই: সেরা লেয়ার, {1}, {3}টির মধ্যে {2}টি উদাহরণ ঠিকভাবে আলাদা করে, আর মুদ্রা ছুড়লে অর্ধেক ঠিক হয়।
+Node {}	নোড {}
+Press Build the world: the model runs once, and what happened in it becomes a place to walk through.	বিশ্ব গড়ুন চাপুন: মডেলটি একবার চলে, আর তাতে যা ঘটল তা হেঁটে দেখার মতো একটি জায়গা হয়ে যায়।
+Press Run	চালান চাপুন
+Reading example {} of {}	উদাহরণ {} / {} পড়া হচ্ছে
+Round / Straight digits	গোল / সোজা অঙ্ক
+Strongest: number {} ({}). Nearly silent: {}	সবচেয়ে জোরালো: নম্বর {} ({})। প্রায় নীরব: {}
+Taught with {} examples. None could be kept back, so this is measured on what it was taught with.	{}টি উদাহরণ দিয়ে শেখানো হয়েছে। একটিও আলাদা রাখা যায়নি, তাই যা দিয়ে শেখানো হয়েছে তার ওপরেই এটি মাপা।
+The change is made inside the model while it answers. Saving writes it into the weights where they can hold it exactly, checks the written model, and says so when they cannot.	মডেল উত্তর দেওয়ার সময় তার ভেতরেই বদলটি করা হয়। সংরক্ষণ করলে বদলটি ওয়েটে লেখা হয়, যেখানে ওয়েট তা হুবহু ধরে রাখতে পারে, লেখা মডেলটি যাচাই করা হয়, আর না পারলে তা জানানো হয়।
+The changed model is still waking up. Try again in a moment.	বদলানো মডেলটি এখনও জাগছে। একটু পরে আবার চেষ্টা করুন।
+The first examples / The next ones	প্রথম উদাহরণগুলো / পরেরগুলো
+The layers of this model are named in their own way, so this change can be tried but not saved.	এই মডেলের লেয়ারগুলোর নাম তাদের নিজস্ব ধাঁচে, তাই এই বদল পরখ করা যায় কিন্তু সংরক্ষণ করা যায় না।
+The model does the same inside for both groups. Give examples that differ.	মডেলটি ভেতরে দুই দলের জন্যই একই কাজ করে। আলাদা রকমের উদাহরণ দিন।
+The picture it made	এর তৈরি ছবি
+The text it reads	যে টেক্সট এটি পড়ে
+This change could be tried, but the weights of this model have no place that does exactly the same, so it was not saved. Use Teach to put it into the weights.	এই বদল পরখ করা গেছে, কিন্তু এই মডেলের ওয়েটে এমন কোনো জায়গা নেই যা হুবহু একই কাজ করে, তাই এটি সংরক্ষণ করা হয়নি। এটি ওয়েটে বসাতে “শেখান” ব্যবহার করুন।
+This change does nothing to the answer shown, so writing it cannot be checked. Make it stronger, or ask something else.	দেখানো উত্তরে এই বদলের কোনো প্রভাব নেই, তাই এটি ঠিকমতো লেখা হলো কি না যাচাই করা যায় না। এটি আরও জোরালো করুন, বা অন্য কিছু জিজ্ঞেস করুন।
+This model has no layers inside to listen to, so there is no place for a behaviour in it. Use Weights and Teach.	এই মডেলের ভেতরে শোনার মতো কোনো লেয়ার নেই, তাই এতে কোনো আচরণের জায়গা নেই। “ওয়েট” ও “শেখান” ব্যবহার করুন।
+This model has no layers inside to walk through: it goes from its input to its answer in one step.	এই মডেলের ভেতরে হেঁটে দেখার মতো কোনো লেয়ার নেই: এটি এক ধাপেই ইনপুট থেকে উত্তরে পৌঁছায়।
+This model is too large for the memory of this computer to hold it twice. Use Train, or a smaller one of its kind.	মডেলটি এত বড় যে এই কম্পিউটারের মেমরিতে দুবার ধরে না। “প্রশিক্ষণ” ব্যবহার করুন, বা একই ধরনের ছোট একটি মডেল নিন।
+This piece is turned down to nothing, so nothing written into it comes out. Turn it up first.	এই টুকরোটি একেবারে শূন্যে নামানো, তাই এতে যা-ই লেখা হোক কিছুই বেরোয় না। আগে এটি বাড়ান।
+Two waves / The other two	দুটি তরঙ্গ / বাকি দুটি
+Walk through any model in one 3-D place: what it reads, every layer with its real numbers, and its answer	যেকোনো মডেলের ভেতর দিয়ে একটিই 3-D জায়গায় হাঁটুন: এটি কী পড়ে, প্রতিটি লেয়ার তার আসল সংখ্যাসহ, আর এর উত্তর
+Walk through the model: from what it reads, past a wall for every layer with the numbers it really handed on, to its answer.	মডেলের ভেতর দিয়ে হাঁটুন: যা পড়ে সেখান থেকে, প্রতিটি লেয়ারের দেয়াল পেরিয়ে, যেখানে আছে তার সত্যিই সামনে পাঠানো সংখ্যাগুলো, তার উত্তর পর্যন্ত।
+What it reads	এটি কী পড়ে
+What was changed does not reach the answers of this kind of model: it computes them from other numbers in its file.	যা বদলানো হয়েছে তা এই ধরনের মডেলের উত্তরে পৌঁছায় না: এটি নিজের ফাইলের অন্য সংখ্যা থেকে উত্তর হিসাব করে।
+Words are left out one group at a time, and the model speaks or paints again each time. That takes a while: a picture is painted in four steps, and there are more runs when you choose more parts.	একবারে এক দল করে শব্দ বাদ দেওয়া হয়, আর মডেল প্রতিবার নতুন করে কথা বলে বা ছবি আঁকে। এতে কিছুটা সময় লাগে: একটি ছবি চার ধাপে আঁকা হয়, আর যত বেশি অংশ বাছবেন, মডেল তত বেশিবার চলবে।
+Writing the behaviour into the weights	আচরণটি ওয়েটে লেখা হচ্ছে
+brightness (Hz)	শব্দের উজ্জ্বলতা (Hz)
+loudness	শব্দের জোর
+{} is already there and is not empty. Choose another name.	{} আগে থেকেই আছে এবং খালি নয়। অন্য নাম বেছে নিন।
+{} like the layer before it	আগের লেয়ারের সঙ্গে {} মিল
+{} of {} layers, one run in {} s	{} / {} লেয়ার, একবার চলতে {} s
+{} seconds of sound	{} সেকেন্ডের শব্দ
+{}: how strong it is at each of {} places of the input	{}: ইনপুটের {}টি জায়গার প্রতিটিতে এটি কতটা জোরালো
+{}: {} features at {} places	{}: {}টি ফিচার, {}টি জায়গায়

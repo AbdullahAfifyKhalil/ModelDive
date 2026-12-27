@@ -817,6 +817,132 @@ pub fn translation(m: Arc<crate::seq2seq::Seq2Seq>, text: &str, source: Option<&
     Ok(Subject { parts, outputs, unit: Unit::Words, tolerance: Vec::new(), noise: false, layers, run: Box::new(run), show: words_shown(names), drawn: None, raw: Vec::new(), plan })
 }
 
+// ------------------------------------------------------------------ what is made from a text
+
+pub type Say = Arc<dyn Fn(&str) -> Result<(Vec<f32>, u32)> + Send + Sync>;
+/// A text to a picture: red, green and blue bytes, its width and its height.
+pub type Paint = Arc<dyn Fn(&str) -> Result<(Vec<u8>, usize, usize)> + Send + Sync>;
+
+/// A text cut into groups of words, and what is left of it when some of them are gone.
+type Left = Arc<dyn Fn(&[bool]) -> String + Send + Sync>;
+
+fn phrases(text: &str, plan: &Plan) -> Result<(Vec<String>, Left)> {
+    let words: Vec<String> = text.split_whitespace().map(str::to_string).collect();
+    if words.is_empty() {
+        bail!("There is no text to take apart");
+    }
+    let names: Vec<String> = stretches(words.len(), plan.parts).into_iter().map(|(a, b)| words[a..b].join(" ")).collect();
+    let all = names.clone();
+    Ok((names, Arc::new(move |k: &[bool]| all.iter().zip(k).filter(|x| *x.1).map(|x| x.0.as_str()).collect::<Vec<_>>().join(" "))))
+}
+
+/// The colour of a sound over its time: 24 bands by 48 moments, so that two sounds of other
+/// lengths can stand side by side.
+fn profile(x: &[f32], rate: u32) -> Vec<f32> {
+    const BANDS: usize = 24;
+    const TIMES: usize = 48;
+    let x = if rate == 16_000 { x.to_vec() } else { crate::audio::resample(x, rate, 16_000) };
+    let mut out = vec![0f32; BANDS * TIMES];
+    let wide = 400usize;
+    for t in 0..TIMES {
+        let at = (x.len().saturating_sub(wide)) * t / (TIMES - 1);
+        for b in 0..BANDS {
+            // Bands as an ear spaces them, from 100 to 7000 Hz.
+            let f = 100.0 * 70f32.powf(b as f32 / (BANDS - 1) as f32);
+            let turn = 2.0 * std::f32::consts::PI * f / 16_000.0;
+            let (mut re, mut im) = (0f32, 0f32);
+            for (i, v) in x[at.min(x.len())..(at + wide).min(x.len())].iter().enumerate() {
+                let w = 0.5 - 0.5 * (2.0 * std::f32::consts::PI * i as f32 / wide as f32).cos();
+                re += v * w * (turn * i as f32).cos();
+                im += v * w * (turn * i as f32).sin();
+            }
+            out[t * BANDS + b] = (1.0 + 10.0 * (re * re + im * im).sqrt()).ln();
+        }
+    }
+    out
+}
+
+/// The words of a text against the sound that is made of it: how alike the sound stays, and how
+/// long, how loud and how bright it is.
+pub fn spoken(say: Say, text: &str, cut: &Cut) -> Result<Subject> {
+    let plan = Plan::settle(cut, 10, &[4, 6, 8, 10, 16, 24], &[Blank::Remove], &[]);
+    let (names, left) = phrases(text, &plan)?;
+    let parts = names.iter().enumerate().map(|(i, n)| Part { name: n.clone(), spot: Spot::Word(i) }).collect();
+    let (wave, rate) = say(text)?;
+    if wave.is_empty() {
+        bail!("The model made no sound of this text");
+    }
+    let whole = profile(&wave, rate);
+    let none = vec![0f32; whole.len()];
+    let raw = whole.clone();
+    let run = move |a: Ask| {
+        let now = match a {
+            Ask::Keep(k) if k.iter().all(|k| *k) => None,
+            Ask::Keep(k) => {
+                let t = left(k);
+                // Of no words nothing is said.
+                Some(if t.is_empty() { (Vec::new(), rate) } else { say(&t)? })
+            }
+            _ => None,
+        };
+        let (w, r) = now.as_ref().map_or((&wave[..], rate), |n| (&n.0[..], n.1));
+        let alike = if w.is_empty() { 0.0 } else { likeness(&profile(w, r), &whole, &none) };
+        let loud = (w.iter().map(|v| v * v).sum::<f32>() / w.len().max(1) as f32).sqrt();
+        let turns = w.windows(2).filter(|v| (v[0] < 0.0) != (v[1] < 0.0)).count();
+        let long = w.len() as f32 / r.max(1) as f32;
+        Ok(vec![alike, long, 100.0 * loud, if long > 0.0 { turns as f32 / 2.0 / long } else { 0.0 }])
+    };
+    let outputs = ["likeness", "seconds", "loudness", "brightness (Hz)"].map(String::from).to_vec();
+    Ok(Subject { parts, outputs, unit: Unit::Amount, tolerance: Vec::new(), noise: false, layers: Vec::new(), run: Box::new(run), show: words_shown(names), drawn: None, raw, plan })
+}
+
+/// The words of a description against the picture that is painted from it, begun from the same
+/// noise every time.
+pub fn painted(paint: Paint, text: &str, cut: &Cut) -> Result<Subject> {
+    let plan = Plan::settle(cut, 8, &[4, 6, 8, 10, 16, 24], &[Blank::Remove], &[]);
+    let (names, left) = phrases(text, &plan)?;
+    let parts: Vec<Part> = names.iter().enumerate().map(|(i, n)| Part { name: n.clone(), spot: Spot::Word(i) }).collect();
+    // A picture takes long: the last ones are kept, for whoever wants to see them.
+    type Kept = (String, Arc<(Vec<u8>, usize, usize)>);
+    let kept: Arc<std::sync::Mutex<Vec<Kept>>> = Arc::default();
+    let make: Arc<dyn Fn(&str) -> Result<Arc<(Vec<u8>, usize, usize)>> + Send + Sync> = Arc::new(move |t: &str| {
+        if let Some(p) = kept.lock().unwrap_or_else(|e| e.into_inner()).iter().find(|k| k.0 == t) {
+            return Ok(p.1.clone());
+        }
+        let p = Arc::new(paint(t)?);
+        let mut k = kept.lock().unwrap_or_else(|e| e.into_inner());
+        if k.len() >= 40 {
+            k.remove(0);
+        }
+        k.push((t.to_string(), p.clone()));
+        Ok(p)
+    });
+    let every = vec![true; parts.len()];
+    let whole = make(&left(&every))?;
+    let empty = make("")?;
+    let (w, h) = (whole.1, whole.2);
+    if w * h == 0 || whole.0.len() != empty.0.len() {
+        bail!("The model made no picture of this text");
+    }
+    let areas: Vec<Vec<usize>> = (0..5).map(|q| (0..w * h * 3).filter(|i| { let (y, x) = (i / 3 / w, i / 3 % w); q == 0 || (q - 1) / 2 == usize::from(y * 2 >= h) && (q - 1) % 2 == usize::from(x * 2 >= w) }).collect()).collect();
+    let raw = whole.0.iter().map(|v| f32::from(*v) / 255.0).collect();
+    let (make2, left2) = (make.clone(), left.clone());
+    let run = move |a: Ask| {
+        let now = match a {
+            Ask::Keep(k) => make(&left(k))?,
+            _ => whole.clone(),
+        };
+        let at = |p: &[u8], a: &[usize]| a.iter().map(|i| f32::from(p[*i]) / 255.0).collect::<Vec<f32>>();
+        Ok(areas.iter().map(|a| likeness(&at(&now.0, a), &at(&whole.0, a), &at(&empty.0, a))).collect())
+    };
+    let drawn = move |k: &[bool]| {
+        let p = make2(&left2(k)).ok()?;
+        Some(Picture { w: p.1, h: p.2, px: p.0.chunks_exact(3).map(|c| u32::from_le_bytes([c[0], c[1], c[2], 255])).collect() })
+    };
+    let outputs = ["likeness", "top left", "top right", "bottom left", "bottom right"].map(String::from).to_vec();
+    Ok(Subject { parts, outputs, unit: Unit::Amount, tolerance: Vec::new(), noise: false, layers: Vec::new(), run: Box::new(run), show: words_shown(names), drawn: Some(Box::new(drawn)), raw, plan })
+}
+
 // ------------------------------------------------------------------ generators
 
 /// The numbers a generator starts from, against the picture (or the point) it makes.
@@ -869,4 +995,42 @@ pub fn generator(m: Arc<crate::gen::Gen>, z: &[f32], psi: f32, temperature: f32,
         (!point).then(|| Picture { w: y.w, h: y.h, px: crate::gen::to_rgba(&y, m.range()) })
     };
     Ok(Subject { parts, outputs, unit: Unit::Amount, tolerance: Vec::new(), noise: true, layers: Vec::new(), run: Box::new(run), show: Box::new(move |k| Shown::Numbers(b3(k))), drawn: Some(Box::new(drawn)), raw, plan })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::rely::{Bench, Measure};
+
+    /// Each word is a tone of its own length, or paints a corner of its own.
+    #[test]
+    fn a_sound_and_a_picture_rest_on_their_words() {
+        let say: Say = Arc::new(|t| {
+            Ok((t.split_whitespace().flat_map(|w| { let f = 200.0 + 300.0 * w.len() as f32; (0..1600 * w.len()).map(move |i| 0.3 * (2.0 * std::f32::consts::PI * f * i as f32 / 16_000.0).sin()) }).collect(), 16_000))
+        });
+        let b = Bench::new(spoken(say, "a loooooong word", &Cut::default()).unwrap()).unwrap();
+        let whole = b.whole().unwrap();
+        assert!((whole[0] - 1.0).abs() < 1e-5 && (whole[1] - 1.4).abs() < 0.01, "{whole:?}");
+        let w = b.weigh(1, Measure::Score, 8, 1, &|_| {}).unwrap();
+        // The long word is nine fourteenths of the time.
+        assert!((w.share[1] - 0.9).abs() < 0.01, "{:?}", w.share);
+        let w = b.weigh(0, Measure::Score, 8, 1, &|_| {}).unwrap();
+        assert!(w.share[1] > w.share[0], "{:?}", w.share);
+
+        let paint: Paint = Arc::new(|t| {
+            let mut p = vec![20u8; 8 * 8 * 3];
+            for (word, x0, y0) in [("sun", 0, 0), ("sea", 4, 4)] {
+                if t.contains(word) {
+                    (0..16).for_each(|i| { let at = ((y0 + i / 4) * 8 + x0 + i % 4) * 3; p[at..at + 3].fill(240); });
+                }
+            }
+            Ok((p, 8, 8))
+        });
+        let b = Bench::new(painted(paint, "sun and sea", &Cut::default()).unwrap()).unwrap();
+        let top = b.weigh(1, Measure::Score, 8, 1, &|_| {}).unwrap();
+        assert!(top.share[0] > 0.99 && top.share[1].abs() < 1e-4 && top.share[2].abs() < 1e-4, "{:?}", top.share);
+        let all = b.weigh(0, Measure::Score, 8, 1, &|_| {}).unwrap();
+        assert!((all.share[0] - 0.5).abs() < 1e-3 && (all.share[2] - 0.5).abs() < 1e-3, "{:?}", all.share);
+        assert_eq!(b.subject.drawn.as_ref().unwrap()(&[true, true, false]).unwrap().px[0].to_le_bytes()[0], 240);
+    }
 }

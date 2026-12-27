@@ -20607,3 +20607,61 @@ a small chat model	小さなチャットモデル
 flowers	花
 keep only the first 12 layers	最初の 12 層だけ残す
 rose	バラ
+Brighter blocks tell the two groups of examples apart better.	明るいブロックほど、2つのグループの例をよく見分けます。
+Checking that the written model answers the same	書き込んだモデルが同じ答えを返すか確認中
+Clearest after layer {}: {} of {} examples sorted right.	層 {} の後が最もはっきりしています：{} / {} 個の例を正しく分けました。
+Drag to look around the way your input takes through this model: what it reads, every layer with its real numbers, and its answer.	ドラッグすると、入力がこのモデルを通っていく道を見回せます。読むもの、実際の数値が並ぶすべての層、そして答えです。
+Each example is a file, or one of the model's own by its number: #3 is number 3 of what is counted under “{}”.	例はファイルか、モデルが持っているものの番号です。#3 は「{}」の 3 番目です。
+Each example is a file. The path of a folder stands for all the files in it.	例は1つずつがファイルです。フォルダーのパスを書くと、その中のすべてのファイルを指します。
+Each example is a text.	例は1つずつがテキストです。
+Each example is one of the model's own, by its number: #3 is number 3 of what is counted under “{}”.	例はモデルが持っているものを番号で指定します。#3 は「{}」の 3 番目です。
+Even / Odd digits	偶数 / 奇数の数字
+Every model becomes a world to walk through, from what it reads to its answer, on the screen or in a headset.	どのモデルも、読むものから答えまで歩いて通れるワールドになります。画面でもヘッドセットでも見られます。
+Examples with a behaviour and examples without it show where in the model it lives. Then take it out, or push it in.	ある振る舞いを含む例と含まない例から、それがモデルのどこにあるかがわかります。その後、取り除くことも、押し込むこともできます。
+Examples with it, one on each line	振る舞いを含む例（1行に1つ）
+Examples without it, one on each line	振る舞いを含まない例（1行に1つ）
+Give at least two examples with the behaviour and two without it, one on each line.	その振る舞いを含む例と含まない例を、それぞれ2つ以上、1行に1つずつ渡してください。
+How many layers it reaches	いくつの層に届くか
+In this kind of model, taking a behaviour out can be tried but not written into the weights: each layer hands on more than it writes. Pushing can be written: push with a negative strength for the opposite.	この種類のモデルでは、振る舞いを取り除くことは試せますが、重みには書き込めません。各層が、自分で書いた以上のものを次へ渡すからです。押すほうは書き込めます。逆の効果がほしいときは、マイナスの強さで押してください。
+Item {}	アイテム {}
+Its answer	モデルの答え
+Its answer: {}	答え：{}
+Listening to every layer	すべての層の様子を聞いています
+My own examples	自分の例
+New!	新着！
+No clear direction: the best layer, {}, sorts {} of {} examples, and a coin sorts half.	はっきりした方向はありません。最も良い層 {} でも、正しく分けたのは {} / {} 個で、コイン投げでも半分は当たります。
+Node {}	ノード {}
+Press Build the world: the model runs once, and what happened in it becomes a place to walk through.	「ワールドを構築」を押してください。モデルが1回動き、その中で起きたことが歩いて回れる場所になります。
+Press Run	「実行」を押してください
+Reading example {} of {}	例 {} / {} を読み込み中
+Round / Straight digits	丸い / まっすぐな数字
+Strongest: number {} ({}). Nearly silent: {}	最も強い：{} 番（{}）。ほぼ無音：{}
+Taught with {} examples. None could be kept back, so this is measured on what it was taught with.	{} 個の例で教えました。取り分けられる例がなかったので、教えるのに使った例で測っています。
+The change is made inside the model while it answers. Saving writes it into the weights where they can hold it exactly, checks the written model, and says so when they cannot.	変更は、モデルが答えている間にその内部で行われます。保存すると、重みで正確に表せる場合は重みに書き込み、書き込んだモデルを確認します。表せない場合はそうお知らせします。
+The changed model is still waking up. Try again in a moment.	変更したモデルはまだ起動中です。少し待ってからもう一度試してください。
+The first examples / The next ones	最初の例 / 次の例
+The layers of this model are named in their own way, so this change can be tried but not saved.	このモデルの層には独自の名前が付いているため、この変更は試せますが保存はできません。
+The model does the same inside for both groups. Give examples that differ.	モデルの内部の働きは、どちらのグループでも同じです。違いのある例を渡してください。
+The picture it made	モデルが作った画像
+The text it reads	読むテキスト
+This change could be tried, but the weights of this model have no place that does exactly the same, so it was not saved. Use Teach to put it into the weights.	この変更は試せましたが、このモデルの重みにはまったく同じ働きをする場所がないため、保存しませんでした。重みに入れるには「教える」を使ってください。
+This change does nothing to the answer shown, so writing it cannot be checked. Make it stronger, or ask something else.	この変更は表示中の答えに何の影響も与えないので、書き込みを確認できません。もっと強くするか、別のことを聞いてください。
+This model has no layers inside to listen to, so there is no place for a behaviour in it. Use Weights and Teach.	このモデルには中の様子を聞ける層がないため、振る舞いを置く場所がありません。「重み」と「教える」を使ってください。
+This model has no layers inside to walk through: it goes from its input to its answer in one step.	このモデルには、中を歩いて通れる層がありません。入力から答えまで1ステップで進みます。
+This model is too large for the memory of this computer to hold it twice. Use Train, or a smaller one of its kind.	このモデルは大きすぎて、このコンピューターのメモリに2つ分は入りません。「学習」を使うか、同じ種類の小さなモデルを使ってください。
+This piece is turned down to nothing, so nothing written into it comes out. Turn it up first.	この部品はゼロまで絞られているので、何を書き込んでも出てきません。先に上げてください。
+Two waves / The other two	2つの波 / 残りの2つ
+Walk through any model in one 3-D place: what it reads, every layer with its real numbers, and its answer	どんなモデルも1つの 3-D 空間で歩いて通れます。読むもの、実際の数値が並ぶすべての層、そして答え
+Walk through the model: from what it reads, past a wall for every layer with the numbers it really handed on, to its answer.	モデルの中を歩いてみましょう。読むものから始まり、層ごとの壁に並ぶ実際に渡された数値の前を通って、答えまで進みます。
+What it reads	読むもの
+What was changed does not reach the answers of this kind of model: it computes them from other numbers in its file.	変更した部分は、この種類のモデルの答えには届きません。答えはファイル内の別の数値から計算されます。
+Words are left out one group at a time, and the model speaks or paints again each time. That takes a while: a picture is painted in four steps, and there are more runs when you choose more parts.	単語を1グループずつ抜き、そのたびにモデルがもう一度話すか描きます。これには時間がかかります。絵は4ステップで描かれ、選ぶ部分が多いほど実行回数も増えます。
+Writing the behaviour into the weights	振る舞いを重みに書き込み中
+brightness (Hz)	音の明るさ（Hz）
+loudness	音の大きさ
+{} is already there and is not empty. Choose another name.	{} はすでにあり、空ではありません。別の名前を選んでください。
+{} like the layer before it	前の層との類似度 {}
+{} of {} layers, one run in {} s	{} / {} 層、1回の実行に {} 秒
+{} seconds of sound	{} 秒の音声
+{}: how strong it is at each of {} places of the input	{}：入力の {} か所それぞれでの強さ
+{}: {} features at {} places	{}：特徴 {} 個、位置 {} か所

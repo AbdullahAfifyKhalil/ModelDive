@@ -103,8 +103,8 @@ pages! {
     ]
     "Health" => [
         "Report", Look, "The report says in words whether anything is wrong with the weights.";
-        "Spectra", Press, "Spectra compare how the layers use their weights.";
         "Largest|Mean size", Press, "See this for every layer. One that stands out deserves a look.";
+        "Spectra", Press, "Spectra compare how the layers use their weights.";
     ]
     "Trust" => [
         "Safety", Look, "Can the file run hidden code? The answer is here.";
@@ -148,8 +148,8 @@ pages! {
     "Start here" => [
         "Start|Go on", Press, "Start with the first lesson. Each one is short and has a moving picture.";
         "Find my level", Press, "Know some of it already? A few questions find your place.";
+        "Voice on|Voice off", Press, "Lessons can be read aloud. Turn the voice on or off here.";
         "Practice", Press, "Practice what you learned with short exercises.";
-        "Voice on", Press, "Lessons can be read aloud. Turn the voice on or off here.";
     ]
     "Code lab" => [
         "Say hello|@button2", Press, "Choose an exercise from this list.";
@@ -445,8 +445,8 @@ pages! {
     ]
     "Benchmark" => [
         "Run", Press, "Run a test, and see how good or fast the model is.";
-        "Compare", Press, "Compare with earlier runs and other models.";
-        "Questions", Press, "Read every question with the model's answer.";
+        "@tab=Compare", Press, "Compare with earlier runs and other models.";
+        "@tab=Questions", Press, "Read every question with the model's answer.";
     ]
     // ---- changing it ----
     "Franken-model" => [
@@ -463,7 +463,7 @@ pages! {
     "Model surgery" => [
         "What should change?|@field", Type(mark("keep only the first 12 layers")), "Say in your own words what should change.";
         "Plan with the assistant", Press, "The assistant makes a plan. Nothing happens until you agree.";
-        "Make a copy that takes less memory|@button3", Press, "Or take one of the ready ideas.";
+        "Make a copy that takes less memory|@button4", Press, "Or take one of the ready ideas.";
     ]
     "Convert" => [
         "Select a model file or folder…|@field", Drop, "Choose the model. The open one is taken by itself.";
@@ -483,7 +483,7 @@ pages! {
     ]
     "Canvas" => [
         "Search blocks|@field", Type(mark("train")), "Find the block you need.";
-        "@button9|@button5|@picture|@page", Carry(0.5, 0.3), "Drag blocks onto the canvas and connect them.";
+        "@item4|@item1|@picture|@page", Carry(0.5, 0.3), "Drag blocks onto the canvas and connect them.";
         "Run all", Press, "Run the whole flow, from left to right.";
     ]
     "Train" => [

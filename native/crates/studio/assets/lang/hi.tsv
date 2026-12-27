@@ -20607,3 +20607,61 @@ a small chat model	एक छोटा चैट मॉडल
 flowers	फूल
 keep only the first 12 layers	सिर्फ़ पहली 12 लेयर रखो
 rose	गुलाब
+Brighter blocks tell the two groups of examples apart better.	ज़्यादा चमकीले ब्लॉक उदाहरणों के दोनों समूहों में बेहतर फ़र्क करते हैं।
+Checking that the written model answers the same	जाँचा जा रहा है कि लिखा गया मॉडल वही जवाब देता है
+Clearest after layer {}: {} of {} examples sorted right.	सबसे साफ़ लेयर {1} के बाद: {3} में से {2} उदाहरण सही छाँटे गए।
+Drag to look around the way your input takes through this model: what it reads, every layer with its real numbers, and its answer.	खींचकर वह रास्ता देखें जो आपका इनपुट इस मॉडल में तय करता है: यह क्या पढ़ता है, हर लेयर अपनी असली संख्याओं के साथ, और इसका जवाब।
+Each example is a file, or one of the model's own by its number: #3 is number 3 of what is counted under “{}”.	हर उदाहरण एक फ़ाइल है, या मॉडल के अपने उदाहरणों में से एक, अपने नंबर से: #3 यानी “{}” के नीचे गिनी गई चीज़ों में नंबर 3।
+Each example is a file. The path of a folder stands for all the files in it.	हर उदाहरण एक फ़ाइल है। फ़ोल्डर का पाथ देने पर उसकी सारी फ़ाइलें ली जाती हैं।
+Each example is a text.	हर उदाहरण एक टेक्स्ट है।
+Each example is one of the model's own, by its number: #3 is number 3 of what is counted under “{}”.	हर उदाहरण मॉडल के अपने उदाहरणों में से एक है, अपने नंबर से: #3 यानी “{}” के नीचे गिनी गई चीज़ों में नंबर 3।
+Even / Odd digits	सम / विषम अंक
+Every model becomes a world to walk through, from what it reads to its answer, on the screen or in a headset.	हर मॉडल एक दुनिया बन जाता है जिसमें आप घूम सकते हैं, यह जो पढ़ता है वहाँ से इसके जवाब तक, स्क्रीन पर या हेडसेट में।
+Examples with a behaviour and examples without it show where in the model it lives. Then take it out, or push it in.	किसी व्यवहार वाले उदाहरण और उसके बिना वाले उदाहरण दिखाते हैं कि वह मॉडल में कहाँ रहता है। फिर उसे बाहर निकालें, या और मज़बूत करें।
+Examples with it, one on each line	इस व्यवहार वाले उदाहरण, हर पंक्ति में एक
+Examples without it, one on each line	इस व्यवहार के बिना उदाहरण, हर पंक्ति में एक
+Give at least two examples with the behaviour and two without it, one on each line.	कम से कम दो उदाहरण इस व्यवहार वाले और दो इसके बिना दें, हर पंक्ति में एक।
+How many layers it reaches	यह कितनी लेयर तक पहुँचता है
+In this kind of model, taking a behaviour out can be tried but not written into the weights: each layer hands on more than it writes. Pushing can be written: push with a negative strength for the opposite.	इस तरह के मॉडल में व्यवहार को बाहर निकालना आज़माया जा सकता है, पर वेट में लिखा नहीं जा सकता: हर लेयर जितना लिखती है उससे ज़्यादा आगे देती है। मज़बूत करना लिखा जा सकता है: उलटे असर के लिए ऋणात्मक तीव्रता दें।
+Item {}	आइटम {}
+Its answer	इसका जवाब
+Its answer: {}	इसका जवाब: {}
+Listening to every layer	हर लेयर को सुना जा रहा है
+My own examples	मेरे अपने उदाहरण
+New!	नया!
+No clear direction: the best layer, {}, sorts {} of {} examples, and a coin sorts half.	कोई साफ़ दिशा नहीं: सबसे अच्छी लेयर, {1}, {3} में से {2} उदाहरण सही छाँटती है, और सिक्का उछालने से आधे छँट जाते हैं।
+Node {}	नोड {}
+Press Build the world: the model runs once, and what happened in it becomes a place to walk through.	दुनिया बनाएँ दबाएँ: मॉडल एक बार चलता है, और उसमें जो हुआ वह घूमने की एक जगह बन जाता है।
+Press Run	चलाएँ दबाएँ
+Reading example {} of {}	उदाहरण {} / {} पढ़ा जा रहा है
+Round / Straight digits	गोल / सीधे अंक
+Strongest: number {} ({}). Nearly silent: {}	सबसे मज़बूत: नंबर {} ({})। लगभग चुप: {}
+Taught with {} examples. None could be kept back, so this is measured on what it was taught with.	{} उदाहरणों से सिखाया गया। कोई उदाहरण अलग नहीं रखा जा सका, इसलिए यह उन्हीं पर मापा गया है जिनसे सिखाया गया।
+The change is made inside the model while it answers. Saving writes it into the weights where they can hold it exactly, checks the written model, and says so when they cannot.	बदलाव मॉडल के अंदर तब होता है जब वह जवाब दे रहा होता है। सहेजने पर यह वेट में लिखा जाता है, जहाँ वे इसे ठीक-ठीक रख सकें, लिखे गए मॉडल की जाँच होती है, और अगर वे न रख सकें तो आपको बताया जाता है।
+The changed model is still waking up. Try again in a moment.	बदला हुआ मॉडल अभी जाग रहा है। थोड़ी देर में फिर कोशिश करें।
+The first examples / The next ones	पहले उदाहरण / अगले उदाहरण
+The layers of this model are named in their own way, so this change can be tried but not saved.	इस मॉडल की लेयर के नाम अपने ही ढंग के हैं, इसलिए यह बदलाव आज़माया जा सकता है पर सहेजा नहीं जा सकता।
+The model does the same inside for both groups. Give examples that differ.	मॉडल अंदर से दोनों समूहों के लिए एक ही काम करता है। ऐसे उदाहरण दें जो अलग हों।
+The picture it made	इसका बनाया चित्र
+The text it reads	यह जो टेक्स्ट पढ़ता है
+This change could be tried, but the weights of this model have no place that does exactly the same, so it was not saved. Use Teach to put it into the weights.	यह बदलाव आज़माया जा सका, पर इस मॉडल के वेट में ऐसी कोई जगह नहीं जो ठीक यही काम करे, इसलिए इसे सहेजा नहीं गया। इसे वेट में डालने के लिए “सिखाएँ” का उपयोग करें।
+This change does nothing to the answer shown, so writing it cannot be checked. Make it stronger, or ask something else.	इस बदलाव का दिखाए गए जवाब पर कोई असर नहीं है, इसलिए इसके लिखे जाने की जाँच नहीं हो सकती। इसे और मज़बूत करें, या कुछ और पूछें।
+This model has no layers inside to listen to, so there is no place for a behaviour in it. Use Weights and Teach.	इस मॉडल के अंदर ऐसी लेयर नहीं हैं जिन्हें सुना जा सके, इसलिए इसमें किसी व्यवहार की जगह नहीं है। “वेट” और “सिखाएँ” का उपयोग करें।
+This model has no layers inside to walk through: it goes from its input to its answer in one step.	इस मॉडल के अंदर घूमने के लिए लेयर नहीं हैं: यह इनपुट से जवाब तक एक ही कदम में पहुँचता है।
+This model is too large for the memory of this computer to hold it twice. Use Train, or a smaller one of its kind.	यह मॉडल इतना बड़ा है कि इस कंप्यूटर की मेमोरी में दो बार नहीं समा सकता। “प्रशिक्षण” का उपयोग करें, या इसी तरह का कोई छोटा मॉडल लें।
+This piece is turned down to nothing, so nothing written into it comes out. Turn it up first.	यह टुकड़ा बिल्कुल शून्य तक घटाया हुआ है, इसलिए इसमें लिखी कोई चीज़ बाहर नहीं आती। पहले इसे बढ़ाएँ।
+Two waves / The other two	दो तरंगें / बाकी दो
+Walk through any model in one 3-D place: what it reads, every layer with its real numbers, and its answer	किसी भी मॉडल में एक ही 3-D जगह पर घूमें: यह क्या पढ़ता है, हर लेयर अपनी असली संख्याओं के साथ, और इसका जवाब
+Walk through the model: from what it reads, past a wall for every layer with the numbers it really handed on, to its answer.	मॉडल में घूमें: यह जो पढ़ता है वहाँ से, हर लेयर की दीवार के पास से जिस पर वे संख्याएँ हैं जो उसने सच में आगे दीं, इसके जवाब तक।
+What it reads	यह क्या पढ़ता है
+What was changed does not reach the answers of this kind of model: it computes them from other numbers in its file.	जो बदला गया वह इस तरह के मॉडल के जवाबों तक नहीं पहुँचता: यह उन्हें अपनी फ़ाइल की दूसरी संख्याओं से निकालता है।
+Words are left out one group at a time, and the model speaks or paints again each time. That takes a while: a picture is painted in four steps, and there are more runs when you choose more parts.	शब्द एक-एक समूह करके छोड़े जाते हैं, और मॉडल हर बार फिर से बोलता या चित्र बनाता है। इसमें कुछ समय लगता है: एक चित्र चार चरणों में बनता है, और जितने ज़्यादा हिस्से चुनेंगे, मॉडल उतनी ही ज़्यादा बार चलेगा।
+Writing the behaviour into the weights	व्यवहार वेट में लिखा जा रहा है
+brightness (Hz)	आवाज़ की चमक (Hz)
+loudness	आवाज़ की तेज़ी
+{} is already there and is not empty. Choose another name.	{} पहले से मौजूद है और खाली नहीं है। कोई और नाम चुनें।
+{} like the layer before it	पिछली लेयर से {} मिलती-जुलती
+{} of {} layers, one run in {} s	{} / {} लेयर, एक बार चलने में {} s
+{} seconds of sound	{} सेकंड की आवाज़
+{}: how strong it is at each of {} places of the input	{}: इनपुट की {} जगहों में से हर एक पर यह कितना मज़बूत है
+{}: {} features at {} places	{}: {} फ़ीचर, {} जगहों पर

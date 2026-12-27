@@ -547,7 +547,7 @@ impl Vits {
         }
         let w = self.window;
         let qs = 1.0 / (hd as f32).sqrt();
-        for l in &self.layers {
+        for (li, l) in self.layers.iter().enumerate() {
             let q: Vec<f32> = l.q.forward(&x, n).iter().map(|v| v * qs).collect();
             let k = l.k.forward(&x, n);
             let v = l.v.forward(&x, n);
@@ -593,6 +593,7 @@ impl Vits {
             let f = l.ff2.run(&f, n);
             nn::add(&mut x, &f);
             l.norm2.apply(&mut x, d);
+            crate::inner::layer(li, &mut x, d);
         }
         let stats = self.project.forward(&x, n);
         (x, stats)

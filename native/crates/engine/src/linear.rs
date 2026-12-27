@@ -11,6 +11,8 @@ pub enum Store {
     Half(Vec<u16>, bool),
     /// 16-bit patterns read straight from the memory-mapped file.
     Mapped(modeldive_core::map::Mapped, bool),
+    /// f32 values read straight from the memory-mapped file.
+    Mapped32(modeldive_core::map::Mapped),
     /// llama.cpp blocks (Q4_K, Q8_0, ...), kept quantised and decoded a row at a time when used.
     Quant(Blocks, u32),
 }
@@ -65,6 +67,16 @@ fn decode_rows(data: &[u8], type_id: u32, row_bytes: usize, r: usize, n: usize, 
     modeldive_core::readers::quant::decode(type_id, &data[r * row_bytes..(r + n) * row_bytes], scratch);
     out[..scratch.len()].copy_from_slice(scratch);
 }
+
+fn as_f32(bytes: &[u8]) -> Option<&[f32]> {
+    // SAFETY: every pattern of four bytes is an f32; a file that is laid out unevenly is copied.
+    let (head, middle, tail) = unsafe { bytes.align_to::<f32>() };
+    (head.is_empty() && tail.is_empty() && cfg!(target_endian = "little")).then_some(middle)
+}
+
+/// Matrices of at least this many f32 values stay in their file; smaller ones are copied, so that
+/// a small model never holds on to it.
+const STAYS: u64 = 1 << 20;
 
 fn as_u16(bytes: &[u8]) -> Option<&[u16]> {
     // Safetensors data is laid out on even byte offsets, so this holds for every real file.
@@ -743,6 +755,7 @@ impl Linear {
         match &self.store {
             Store::F32(v) => View::F32(v),
             Store::Half(v, bf) => View::Half(v, *bf),
+            Store::Mapped32(m) => View::F32(as_f32(m.bytes()).expect("aligned when mapped")),
             Store::Mapped(m, bf) => View::Half(as_u16(m.bytes()).expect("aligned when mapped"), *bf),
             Store::Quant(b, t) => View::Quant(b.bytes(), *t, self.row_bytes(*t)),
         }
@@ -788,6 +801,22 @@ impl Linear {
         Some(Store::Mapped(part, bf16))
     }
 
+    /// f32 values: read straight from the file when they are many and lie there as they are, so
+    /// that a model opened again with one weight changed shares all the others. Windows does not
+    /// let a file be replaced while it is mapped, so there they are always copied.
+    fn full(source: &dyn Source, name: &str, start: u64, count: u64) -> Result<Store> {
+        let info = source.info(name)?;
+        if cfg!(unix) && count >= STAYS && info.dtype == "float32" && std::env::var_os("MODELDIVE_NO_MAP").is_none() {
+            if let Some(whole) = source.mapped(name).filter(|m| m.len as u64 == info.numel() * 4 && start + count <= info.numel()) {
+                let part = modeldive_core::map::Mapped { mapping: whole.mapping, offset: whole.offset + start as usize * 4, len: count as usize * 4 };
+                if as_f32(part.bytes()).is_some() {
+                    return Ok(Store::Mapped32(part));
+                }
+            }
+        }
+        Ok(Store::F32(source.read_range(name, start, count)?))
+    }
+
     /// The tensor `name` from a model, as a weight matrix (rows = outputs).
     pub fn load(source: &dyn Source, name: &str, bias: Option<&str>) -> Result<Linear> {
         let info = source.info(name)?;
@@ -811,7 +840,7 @@ impl Linear {
                     Store::Half(half, info.dtype == "bfloat16")
                 }
             },
-            _ => Store::F32(source.read_range(name, 0, rows * cols)?),
+            _ => Linear::full(source, name, 0, rows * cols)?,
         };
         let bias = match bias {
             Some(b) if source.info(b).is_ok() => Some(source.read_range(b, 0, rows)?),
@@ -900,8 +929,10 @@ impl Linear {
         } else if half {
             let bytes = source.read_bytes(name, start, rows * cols)?;
             Store::Half(bytes.chunks_exact(2).map(|c| u16::from_le_bytes([c[0], c[1]])).collect(), info.dtype == "bfloat16")
-        } else {
+        } else if transposed {
             Store::F32(source.read_range(name, start, rows * cols)?)
+        } else {
+            Linear::full(source, name, start, rows * cols)?
         };
         let (rows, cols) = (rows as usize, cols as usize);
         if !transposed {
@@ -919,7 +950,7 @@ impl Linear {
         store = match store {
             Store::F32(v) => Store::F32(turn(&v, rows, cols)),
             Store::Half(v, bf) => Store::Half(turn(&v, rows, cols), bf),
-            Store::Mapped(..) | Store::Quant(..) => unreachable!("transposed weights are copied"),
+            Store::Mapped(..) | Store::Mapped32(_) | Store::Quant(..) => unreachable!("transposed weights are copied"),
         };
         Ok(Linear { rows: cols, cols: rows, store, bias: None, tag, gpu: std::sync::OnceLock::new() })
     }
@@ -934,6 +965,10 @@ impl Linear {
             (Store::Mapped(m, bf), true) => {
                 let offset = m.offset + ranges[0].0 * cols * 2;
                 Store::Mapped(modeldive_core::map::Mapped { mapping: m.mapping.clone(), offset, len: rows * cols * 2 }, *bf)
+            }
+            (Store::Mapped32(m), true) => {
+                let offset = m.offset + ranges[0].0 * cols * 4;
+                Store::Mapped32(modeldive_core::map::Mapped { mapping: m.mapping.clone(), offset, len: rows * cols * 4 })
             }
             (Store::Quant(b, t), _) => {
                 let rb = self.row_bytes(*t);
@@ -994,7 +1029,7 @@ impl Linear {
     /// Bytes held in memory (mapped weights count nothing until read).
     pub fn resident(&self) -> usize {
         match &self.store {
-            Store::Mapped(..) | Store::Quant(Blocks::Mapped(_), _) => 0,
+            Store::Mapped(..) | Store::Mapped32(_) | Store::Quant(Blocks::Mapped(_), _) => 0,
             _ => self.bytes(),
         }
     }
@@ -1003,7 +1038,7 @@ impl Linear {
         match &self.store {
             Store::F32(v) => v.len() * 4,
             Store::Half(v, _) => v.len() * 2,
-            Store::Mapped(m, _) => m.len,
+            Store::Mapped(m, _) | Store::Mapped32(m) => m.len,
             Store::Quant(b, _) => b.bytes().len(),
         }
     }
@@ -1151,7 +1186,7 @@ impl Linear {
     fn weight_kind(&self) -> Option<crate::gpu::WeightKind> {
         use crate::gpu::WeightKind as K;
         let kind = match &self.store {
-            Store::F32(_) => K::F32,
+            Store::F32(_) | Store::Mapped32(_) => K::F32,
             Store::Half(_, true) | Store::Mapped(_, true) => K::BF16,
             Store::Half(_, false) | Store::Mapped(_, false) => K::F16,
             Store::Quant(_, t) => K::from_ggml(*t)?,
@@ -1419,5 +1454,28 @@ mod tests {
                 assert!((g - e).abs() <= 1e-3, "tokens={tokens} idx={i}: {g} vs {e}");
             }
         }
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn many_full_values_stay_in_their_file() {
+        let d = std::env::temp_dir().join(format!("linear-stays-{}", std::process::id()));
+        std::fs::create_dir_all(&d).unwrap();
+        let f = d.join("m.safetensors");
+        let v: Vec<f32> = (0..1025 * 1024).map(|i| ((i % 1000 * 919) % 1000) as f32 / 500.0 - 1.0).collect();
+        let head = format!("{{\"w\":{{\"dtype\":\"F32\",\"shape\":[1025,1024],\"data_offsets\":[0,{}]}}}}", v.len() * 4);
+        let head = format!("{head:<width$}", width = head.len().next_multiple_of(8));
+        let mut b = (head.len() as u64).to_le_bytes().to_vec();
+        b.extend(head.as_bytes());
+        b.extend(v.iter().flat_map(|x| x.to_le_bytes()));
+        std::fs::write(&f, b).unwrap();
+        let src = modeldive_core::open(&f).unwrap();
+        let (here, there) = (Linear::from_f32(1025, 1024, v), Linear::load(src.as_ref(), "w", None).unwrap());
+        assert_eq!((there.resident(), there.bytes()), (0, 1025 * 1024 * 4));
+        let x: Vec<f32> = (0..1024).map(|i| (i as f32).sin()).collect();
+        assert_eq!(here.forward(&x, 1), there.forward(&x, 1));
+        let part = there.select_rows(&[(3, 5)]);
+        assert_eq!((part.resident(), part.forward(&x, 1)), (0, here.select_rows(&[(3, 5)]).forward(&x, 1)));
+        std::fs::remove_dir_all(&d).ok();
     }
 }

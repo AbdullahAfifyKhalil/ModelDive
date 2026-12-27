@@ -20607,3 +20607,61 @@ a small chat model	küçük bir sohbet modeli
 flowers	çiçekler
 keep only the first 12 layers	yalnızca ilk 12 katmanı tut
 rose	gül
+Brighter blocks tell the two groups of examples apart better.	Daha parlak bloklar iki örnek grubunu daha iyi ayırt eder.
+Checking that the written model answers the same	Yazılan modelin aynı yanıtı verdiği denetleniyor
+Clearest after layer {}: {} of {} examples sorted right.	En belirgin olduğu yer katman {} sonrası: doğru ayrılan örnek {} / {}.
+Drag to look around the way your input takes through this model: what it reads, every layer with its real numbers, and its answer.	Girdinizin bu modelin içinde izlediği yola göz atmak için sürükleyin: ne okuduğu, gerçek sayılarıyla her katman ve yanıtı.
+Each example is a file, or one of the model's own by its number: #3 is number 3 of what is counted under “{}”.	Her örnek bir dosyadır ya da modelin numarasıyla verilen kendi örneklerinden biridir: #3, “{}” altında sayılanların 3 numaralısıdır.
+Each example is a file. The path of a folder stands for all the files in it.	Her örnek bir dosyadır. Bir klasörün yolu, içindeki bütün dosyalar yerine geçer.
+Each example is a text.	Her örnek bir metindir.
+Each example is one of the model's own, by its number: #3 is number 3 of what is counted under “{}”.	Her örnek, modelin kendi örneklerinden biridir ve numarasıyla verilir: #3, “{}” altında sayılanların 3 numaralısıdır.
+Even / Odd digits	Çift / Tek rakamlar
+Every model becomes a world to walk through, from what it reads to its answer, on the screen or in a headset.	Her model, okuduğundan yanıtına kadar içinde yürünebilen bir dünyaya dönüşür, ekranda ya da VR gözlüğünde.
+Examples with a behaviour and examples without it show where in the model it lives. Then take it out, or push it in.	Davranışı taşıyan ve taşımayan örnekler, onun modelin neresinde durduğunu gösterir. Sonra onu çıkarın ya da güçlendirin.
+Examples with it, one on each line	Davranışı taşıyan örnekler, her satırda bir tane
+Examples without it, one on each line	Davranışı taşımayan örnekler, her satırda bir tane
+Give at least two examples with the behaviour and two without it, one on each line.	Davranışı taşıyan en az iki, taşımayan en az iki örnek verin, her satırda bir tane.
+How many layers it reaches	Kaç katmana uzandığı
+In this kind of model, taking a behaviour out can be tried but not written into the weights: each layer hands on more than it writes. Pushing can be written: push with a negative strength for the opposite.	Bu tür modelde bir davranışı çıkarmak denenebilir ama ağırlıklara yazılamaz: her katman, kendi yazdığından fazlasını sonrakine aktarır. Güçlendirme yazılabilir: tersi için eksi bir güçle güçlendirin.
+Item {}	Öğe {}
+Its answer	Yanıtı
+Its answer: {}	Yanıtı: {}
+Listening to every layer	Her katman dinleniyor
+My own examples	Kendi örneklerim
+New!	Yeni!
+No clear direction: the best layer, {}, sorts {} of {} examples, and a coin sorts half.	Belirgin bir yön yok: en iyi katman, {}, doğru ayırdığı örnek {} / {}; yazı tura ise yarısını doğru ayırır.
+Node {}	Düğüm {}
+Press Build the world: the model runs once, and what happened in it becomes a place to walk through.	Dünyayı kur'a basın: model bir kez çalışır ve içinde olup bitenler, dolaşabileceğiniz bir yere dönüşür.
+Press Run	Çalıştır'a basın
+Reading example {} of {}	Örnek okunuyor: {} / {}
+Round / Straight digits	Yuvarlak / Düz rakamlar
+Strongest: number {} ({}). Nearly silent: {}	En güçlüsü: sayı {} ({}). Neredeyse sessiz: {}
+Taught with {} examples. None could be kept back, so this is measured on what it was taught with.	{} örnekle öğretildi. Hiçbiri denetim için ayrılamadı, bu yüzden sonuç modele öğretilen örneklerde ölçüldü.
+The change is made inside the model while it answers. Saving writes it into the weights where they can hold it exactly, checks the written model, and says so when they cannot.	Değişiklik, model yanıt verirken içinde yapılır. Kaydederken, ağırlıkların onu tam olarak taşıyabildiği yerlerde ağırlıklara yazılır, yazılan model denetlenir ve taşıyamadıkları durumda bu size söylenir.
+The changed model is still waking up. Try again in a moment.	Değiştirilen model hâlâ uyanıyor. Birazdan yeniden deneyin.
+The first examples / The next ones	İlk örnekler / Sonrakiler
+The layers of this model are named in their own way, so this change can be tried but not saved.	Bu modelin katmanları kendine özgü adlar taşıyor, bu yüzden bu değişiklik denenebilir ama kaydedilemez.
+The model does the same inside for both groups. Give examples that differ.	Model her iki grup için de içinde aynı şeyi yapıyor. Birbirinden farklı örnekler verin.
+The picture it made	Yaptığı resim
+The text it reads	Okuduğu metin
+This change could be tried, but the weights of this model have no place that does exactly the same, so it was not saved. Use Teach to put it into the weights.	Bu değişiklik denenebildi, ama bu modelin ağırlıklarında tam olarak aynısını yapan bir yer yok, bu yüzden kaydedilmedi. Onu ağırlıklara yerleştirmek için Öğret sekmesini kullanın.
+This change does nothing to the answer shown, so writing it cannot be checked. Make it stronger, or ask something else.	Bu değişiklik gösterilen yanıtı hiç etkilemiyor, bu yüzden yazıldığında denetlenemez. Onu güçlendirin ya da başka bir şey sorun.
+This model has no layers inside to listen to, so there is no place for a behaviour in it. Use Weights and Teach.	Bu modelin içinde dinlenecek katman yok, bu yüzden bir davranışın durabileceği yer de yok. Ağırlıklar ve Öğret sekmelerini kullanın.
+This model has no layers inside to walk through: it goes from its input to its answer in one step.	Bu modelin içinde dolaşılacak katman yok: girdisinden yanıtına tek adımda gider.
+This model is too large for the memory of this computer to hold it twice. Use Train, or a smaller one of its kind.	Bu model, bu bilgisayarın belleğine iki kez sığamayacak kadar büyük. Eğit'i ya da aynı türden daha küçük bir model kullanın.
+This piece is turned down to nothing, so nothing written into it comes out. Turn it up first.	Bu parça sıfıra kadar kısılmış, bu yüzden içine yazılan hiçbir şey dışarı çıkmaz. Önce onu güçlendirin.
+Two waves / The other two	İki dalga / Diğer ikisi
+Walk through any model in one 3-D place: what it reads, every layer with its real numbers, and its answer	Herhangi bir modelin içinde tek bir 3B mekânda yürüyün: ne okuduğu, gerçek sayılarıyla her katman ve yanıtı
+Walk through the model: from what it reads, past a wall for every layer with the numbers it really handed on, to its answer.	Modelin içinde yürüyün: okuduğu şeyden başlayıp her katmanın gerçekten aktardığı sayıları taşıyan duvarının önünden geçerek yanıtına varın.
+What it reads	Ne okuduğu
+What was changed does not reach the answers of this kind of model: it computes them from other numbers in its file.	Değiştirilen şey bu tür modelin yanıtlarına ulaşmıyor: model onları dosyasındaki başka sayılardan hesaplıyor.
+Words are left out one group at a time, and the model speaks or paints again each time. That takes a while: a picture is painted in four steps, and there are more runs when you choose more parts.	Sözcükler her seferinde bir grup olarak çıkarılır ve model her defasında yeniden konuşur ya da resim yapar. Bu biraz sürer: bir resim dört adımda yapılır ve daha çok parça seçerseniz çalıştırma sayısı da artar.
+Writing the behaviour into the weights	Davranış ağırlıklara yazılıyor
+brightness (Hz)	parlaklık (Hz)
+loudness	ses gürlüğü
+{} is already there and is not empty. Choose another name.	{} zaten var ve boş değil. Başka bir ad seçin.
+{} like the layer before it	Önceki katmana benzerliği: {}
+{} of {} layers, one run in {} s	Katman: {} / {}, bir çalıştırma {} sn
+{} seconds of sound	{} saniye ses
+{}: how strong it is at each of {} places of the input	{}: girdinin {} konumunun her birinde ne kadar güçlü olduğu
+{}: {} features at {} places	{}: {} özellik, {} konum

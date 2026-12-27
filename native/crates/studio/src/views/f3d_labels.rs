@@ -133,7 +133,13 @@ pub fn draw(ui: &mut Ui, r: Rect, avoid: &[Rect], sc: &Scene, pos: &[[f32; 3]], 
             continue;
         }
         let t = tier(n.kind);
-        let Some((x, y, z)) = at(pos[i]) else { continue };
+        // On the way through a model a name stands on top of its part and leaves the part to be seen.
+        let up = if sc.family == "way" { n.box_size.map_or(n.size, |h| h[1]) + 0.03 } else { 0.0 };
+        let Some((x, y, z)) = at([pos[i][0], pos[i][1] + up, pos[i][2]]) else { continue };
+        // The doors behind the answer are named when somebody comes near.
+        if sc.family == "way" && !hov && t > 0 && z > if n.kind == "portal" { 3.2 } else { 8.0 } {
+            continue;
+        }
         if (m == 0 && !few && z > reach(t)) || !r.contains(x, y) {
             continue;
         }

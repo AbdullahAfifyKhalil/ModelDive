@@ -20607,3 +20607,61 @@ a small chat model	um modelo de chat pequeno
 flowers	flores
 keep only the first 12 layers	mantenha só as 12 primeiras camadas
 rose	rosa
+Brighter blocks tell the two groups of examples apart better.	Blocos mais claros distinguem melhor os dois grupos de exemplos.
+Checking that the written model answers the same	Conferindo se o modelo escrito responde igual
+Clearest after layer {}: {} of {} examples sorted right.	Mais claro depois da camada {}: {} de {} exemplos separados certo.
+Drag to look around the way your input takes through this model: what it reads, every layer with its real numbers, and its answer.	Arraste para olhar em volta do caminho que a sua entrada faz por este modelo: o que ele lê, cada camada com os seus números reais e a resposta dele.
+Each example is a file, or one of the model's own by its number: #3 is number 3 of what is counted under “{}”.	Cada exemplo é um arquivo, ou um dos que já vêm com o modelo, pelo número: #3 é o número 3 do que é contado em “{}”.
+Each example is a file. The path of a folder stands for all the files in it.	Cada exemplo é um arquivo. O caminho de uma pasta vale por todos os arquivos dentro dela.
+Each example is a text.	Cada exemplo é um texto.
+Each example is one of the model's own, by its number: #3 is number 3 of what is counted under “{}”.	Cada exemplo é um dos que já vêm com o modelo, pelo número: #3 é o número 3 do que é contado em “{}”.
+Even / Odd digits	Dígitos pares / ímpares
+Every model becomes a world to walk through, from what it reads to its answer, on the screen or in a headset.	Cada modelo vira um mundo para percorrer, do que ele lê até a resposta, na tela ou com um headset.
+Examples with a behaviour and examples without it show where in the model it lives. Then take it out, or push it in.	Exemplos com um comportamento e exemplos sem ele mostram em que parte do modelo ele fica. Depois, retire-o ou empurre-o.
+Examples with it, one on each line	Exemplos com ele, um por linha
+Examples without it, one on each line	Exemplos sem ele, um por linha
+Give at least two examples with the behaviour and two without it, one on each line.	Dê pelo menos dois exemplos com o comportamento e dois sem ele, um por linha.
+How many layers it reaches	Quantas camadas ele alcança
+In this kind of model, taking a behaviour out can be tried but not written into the weights: each layer hands on more than it writes. Pushing can be written: push with a negative strength for the opposite.	Neste tipo de modelo, dá para experimentar retirar um comportamento, mas não para escrever isso nos pesos: cada camada passa adiante mais do que escreve. Empurrar pode ser escrito: para o contrário, empurre com uma intensidade negativa.
+Item {}	Item {}
+Its answer	A resposta dele
+Its answer: {}	A resposta dele: {}
+Listening to every layer	Escutando cada camada
+My own examples	Meus próprios exemplos
+New!	Novo!
+No clear direction: the best layer, {}, sorts {} of {} examples, and a coin sorts half.	Nenhuma direção clara: a melhor camada, {}, separa certo {} de {} exemplos, e uma moeda acerta metade.
+Node {}	Nó {}
+Press Build the world: the model runs once, and what happened in it becomes a place to walk through.	Pressione Construir o mundo: o modelo roda uma vez, e o que aconteceu nele vira um lugar para percorrer.
+Press Run	Pressione Executar
+Reading example {} of {}	Lendo o exemplo {} de {}
+Round / Straight digits	Dígitos redondos / retos
+Strongest: number {} ({}). Nearly silent: {}	Mais forte: número {} ({}). Quase calados: {}
+Taught with {} examples. None could be kept back, so this is measured on what it was taught with.	Ensinado com {} exemplos. Nenhum pôde ser reservado, então isto foi medido nos mesmos exemplos usados para ensinar.
+The change is made inside the model while it answers. Saving writes it into the weights where they can hold it exactly, checks the written model, and says so when they cannot.	A mudança é feita dentro do modelo enquanto ele responde. Ao salvar, ela é escrita nos pesos onde eles conseguem guardá-la com exatidão, o modelo escrito é conferido, e você é avisado quando não dá.
+The changed model is still waking up. Try again in a moment.	O modelo alterado ainda está acordando. Tente de novo daqui a pouco.
+The first examples / The next ones	Os primeiros exemplos / Os seguintes
+The layers of this model are named in their own way, so this change can be tried but not saved.	As camadas deste modelo têm nomes próprios, então esta mudança pode ser experimentada, mas não salva.
+The model does the same inside for both groups. Give examples that differ.	Por dentro, o modelo faz o mesmo com os dois grupos. Dê exemplos que sejam diferentes.
+The picture it made	A imagem que ele fez
+The text it reads	O texto que ele lê
+This change could be tried, but the weights of this model have no place that does exactly the same, so it was not saved. Use Teach to put it into the weights.	Esta mudança pôde ser experimentada, mas os pesos deste modelo não têm nenhum lugar que faça exatamente o mesmo, então ela não foi salva. Use Ensinar para colocá-la nos pesos.
+This change does nothing to the answer shown, so writing it cannot be checked. Make it stronger, or ask something else.	Esta mudança não faz nada com a resposta mostrada, então não dá para conferir se foi bem escrita. Deixe-a mais forte ou pergunte outra coisa.
+This model has no layers inside to listen to, so there is no place for a behaviour in it. Use Weights and Teach.	Este modelo não tem camadas internas para escutar, então não há lugar nele para um comportamento. Use Pesos e Ensinar.
+This model has no layers inside to walk through: it goes from its input to its answer in one step.	Este modelo não tem camadas internas para percorrer: ele vai da entrada à resposta em um só passo.
+This model is too large for the memory of this computer to hold it twice. Use Train, or a smaller one of its kind.	Este modelo é grande demais para caber duas vezes na memória deste computador. Use Treinar, ou um menor do mesmo tipo.
+This piece is turned down to nothing, so nothing written into it comes out. Turn it up first.	Esta peça está abaixada até zero, então nada do que for escrito nela sai. Aumente-a primeiro.
+Two waves / The other two	Duas ondas / As outras duas
+Walk through any model in one 3-D place: what it reads, every layer with its real numbers, and its answer	Percorra qualquer modelo em um só lugar em 3D: o que ele lê, cada camada com os seus números reais e a resposta dele
+Walk through the model: from what it reads, past a wall for every layer with the numbers it really handed on, to its answer.	Percorra o modelo: do que ele lê até a resposta, passando por uma parede para cada camada, com os números que ela realmente passou adiante.
+What it reads	O que ele lê
+What was changed does not reach the answers of this kind of model: it computes them from other numbers in its file.	O que foi alterado não chega às respostas deste tipo de modelo: ele as calcula a partir de outros números do arquivo.
+Words are left out one group at a time, and the model speaks or paints again each time. That takes a while: a picture is painted in four steps, and there are more runs when you choose more parts.	As palavras são deixadas de fora um grupo por vez, e o modelo fala ou pinta de novo a cada vez. Isso demora um pouco: uma imagem é pintada em quatro passos, e quanto mais partes você escolher, mais execuções há.
+Writing the behaviour into the weights	Escrevendo o comportamento nos pesos
+brightness (Hz)	brilho (Hz)
+loudness	volume
+{} is already there and is not empty. Choose another name.	{} já existe e não está vazio. Escolha outro nome.
+{} like the layer before it	{} igual à camada anterior
+{} of {} layers, one run in {} s	{} de {} camadas, uma execução em {} s
+{} seconds of sound	{} segundos de som
+{}: how strong it is at each of {} places of the input	{}: a intensidade em cada uma das {} posições da entrada
+{}: {} features at {} places	{}: {} features em {} posições

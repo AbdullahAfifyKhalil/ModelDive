@@ -325,10 +325,8 @@ impl Engine {
         };
         match self.view {
             "Live" => runs,
-            "3-D world" if !matches!(kind, K::TextGeneration | K::Unknown) => runs,
             "What it relies on" => match kind {
                 K::TextGeneration | K::Unknown => "Attribution",
-                K::TextToSpeech | K::ImageGeneration => "Benchmark",
                 _ => self.view,
             },
             v => v,
@@ -343,7 +341,7 @@ const ENGINES: [Engine; 8] = [
     Engine { title: mark("Editing models"), what: mark("Mindbreaker: move, silence or change any part of any model, and see what it does."), view: "Mindbreaker", model: true },
     Engine { title: mark("Converting models"), what: mark("Makes models smaller, changes their format, merges them and adds adapters."), view: "Convert", model: false },
     Engine { title: mark("Analysing models"), what: mark("Shows what an answer relies on, how healthy the weights are and how good the model is."), view: "What it relies on", model: true },
-    Engine { title: mark("Models in 3-D"), what: mark("Every model at work in 3-D, on the screen or in a headset. Language models become a world to walk through."), view: "3-D world", model: true },
+    Engine { title: mark("Models in 3-D"), what: mark("Every model becomes a world to walk through, from what it reads to its answer, on the screen or in a headset."), view: "3-D world", model: true },
     Engine { title: mark("Pipelines you draw"), what: mark("Connects models, data and tools into one flow with blocks you drag."), view: "Canvas", model: false },
 ];
 
@@ -380,7 +378,7 @@ fn mindbreaker_card(ui: &mut Ui, r: Rect, time: f32) -> bool {
     let title = tr("Mindbreaker");
     let tw = ui.text_width(&title, 18.0, Font::Bold);
     ui.label(ui.at(r, 18.0, text_w, r.y + 14.0, 24.0), &title, 18.0, Font::Bold, Color::WHITE);
-    let word = tr("New");
+    let word = tr("New!");
     let nw = ui.text_width(&word, 10.5, Font::Bold) + 14.0;
     let pill = ui.at(r, 28.0 + tw, nw, r.y + 18.0, 17.0);
     ui.canvas.fill_round_rect(pill, 8.5, Color::hex(0xEC4899));

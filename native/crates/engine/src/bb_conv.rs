@@ -437,6 +437,10 @@ impl ConvNet {
                     branch
                 }
             };
+            if !matches!(u, Unit::Down { .. }) {
+                let c = x.c;
+                crate::inner::layer(at_block - 1, &mut x.data, c);
+            }
             let maps = match at {
                 Some(a) => likeness(&x.data, x.c, cell(a, x.h, x.w)),
                 None => norms(&branch, x.c),

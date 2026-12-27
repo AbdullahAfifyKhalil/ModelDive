@@ -298,13 +298,17 @@
      layout(location=5) in vec3 iPrev; layout(location=6) in vec3 iPrevScale; layout(location=7) in float iNode;
      uniform mat4 uProj, uView, uModel; uniform int uHi, uSel; uniform float uMorph, uTime;
      uniform highp sampler2D uOffTex; vec4 offOf(float i) { int k = int(i + 0.5); return texelFetch(uOffTex, ivec2(k % 1024, k / 1024), 0); }
+     vec3 midOf(float i) { int k = int(i + 0.5); return texelFetch(uOffTex, ivec2(k % 1024, k / 1024 + textureSize(uOffTex, 0).y / 2), 0).xyz; }
      out vec3 vNor; out vec4 vCol; out float vGlow; out float vDist; out vec3 vWorld; out float vEmit; out float vLy;
      void main() {
        float m = uMorph * uMorph * (3.0 - 2.0 * uMorph);
        // Grab offsets and per-part scale live in a small texture (one texel per node), so
        // physics and resizing never rebuild the instance buffers.
        vec4 go = offOf(iNode);
-       vec3 off = mix(iPrev, iOff, m) + go.xyz, sc = mix(iPrevScale, iScale, m) * go.w;
+       vec3 at = mix(iPrev, iOff, m), sc = mix(iPrevScale, iScale, m) * go.w;
+       // What a part is built of grows with it, about the part's middle.
+       if (go.w != 1.0 && iNode > 0.5) { vec3 c = midOf(iNode); at = c + (at - c) * go.w; }
+       vec3 off = at + go.xyz;
        // Emissive parts (alpha > 1 encodes glow) breathe slowly.
        float glow = max(iCol.a - 1.0, 0.0);
        float pulse = 1.0 + glow * 0.06 * sin(uTime * 3.0 + off.x * 20.0 + off.y * 13.0);
@@ -533,16 +537,16 @@
   })();
   const morph = { prev: new Map(), start: 0 };
   // Per-node grab offset (xyz) and size factor (w) on the GPU: RGBA32F, 1024 texels per row,
-  // texel 0 = "no node" (ghosts, timeline). Rebuilt buffers carry node indices; physics,
+  // texel 0 = "no node" (ghosts, timeline). The second half holds the middles of resized parts. Rebuilt buffers carry node indices; physics,
   // two-hand stretch and wheel resizing only re-upload this texture (a few KB).
   const offs = { tex: gl.createTexture(), idx: new Map(), rows: 0, data: null, dirty: true };
   function uploadOffsets() {
     offs.dirty = false;
-    const n = offs.idx.size + 1, rows = Math.max(1, Math.ceil(n / 1024));
+    const n = offs.idx.size + 1, half = Math.max(1, Math.ceil(n / 1024)), rows = half * 2;
     if (!offs.data || offs.data.length !== rows * 4096) offs.data = new Float32Array(rows * 4096);
     const d = offs.data; d.fill(0); for (let i = 3; i < d.length; i += 4) d[i] = 1;
     for (const g of phys.values()) for (const id of g.ids) { const i = offs.idx.get(id); if (i) { d[i * 4] = g.x[0]; d[i * 4 + 1] = g.x[1]; d[i * 4 + 2] = g.x[2]; } }
-    for (const id in S.scale) { const i = offs.idx.get(id); if (i) d[i * 4 + 3] = S.scale[id]; }
+    for (const id in S.scale) { const i = offs.idx.get(id); if (i) { d[i * 4 + 3] = S.scale[id]; const m = S.nodes.get(id), at = half * 4096 + i * 4; if (m) { d[at] = m.p[0]; d[at + 1] = m.p[1]; d[at + 2] = m.p[2]; } } }
     gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, offs.tex);
     if (offs.rows !== rows) {
       offs.rows = rows;
@@ -1393,6 +1397,7 @@
     rebuildLabels();
     if (!quiet && S.style === 'points' && n.k === 'point' && n.t && n.t.unit != null) { send({ t: 'select', id: 'sel' + Date.now(), row: n.t.unit }); if (viewAction('focus')) viewCall('focus', { row: n.t.unit }); }
     else if (!quiet && n.t && Object.keys(n.t).length) send({ t: 'select', id: 'sel' + Date.now(), ...n.t });
+    if (!quiet && mbPiece(n) && viewAction('select')) mbDo('select', { piece: mbPiece(n) });
     panelsUi();
   }
 
@@ -2592,6 +2597,8 @@
   const TEAR = 0.35;      // metres in model space
   function groupOf(n) {
     const t = n.t || {};
+    const mine = mbPiece(n);
+    if (mine) return [...S.nodes.values()].filter((m) => mbPiece(m) === mine).map((m) => m.id);
     if (n.k === 'layer' && t.layer != null) return [...S.nodes.values()].filter((m) => m.t && m.t.layer === t.layer && m.t.token == null).map((m) => m.id);
     return [n.id];
   }
@@ -2599,19 +2606,26 @@
   // Mindbreaker: the model lies in pieces, and what a hand does to one is done to the model. The
   // computer says what letting go here would do, so the hand and the mouse follow one rule.
   const mbPiece = (n) => { const m = n && S.source === 'mindbreaker' && viewAction('drop') && /^[ps](\d+)/.exec(n.id); return m ? 'id:' + m[1] : null; };
+  // What the computer says about it: its answer in words, or what went wrong.
+  const mbSays = (r) => { const w = r && (r.message || r.text || r); return typeof w === 'string' ? w.replace(/^error:\s*/i, '') : ''; };
   function mbAsk(g) {
+    if (g.two) return;   // it is being stretched, not carried
     const now = performance.now(); if (g.asking || now - (g.asked || 0) < 160) return;
     g.asked = now; g.asking = true;
-    ask(viewAction('drop').name, { piece: mbPiece(g.node), x: g.x[0], y: g.x[1], z: g.x[2], ask: true }, (r) => { g.asking = false; const w = r && (r.text || r); if (typeof w === 'string' && w !== g.words && g.held) { g.words = w; haptic(g.src, 0.3); toast(w, 1800); } }, true);
+    ask(viewAction('drop').name, { piece: mbPiece(g.node), x: g.x[0], y: g.x[1], z: g.x[2], ask: true }, (r) => { g.asking = false; const w = mbSays(r); if (w && w !== g.words && g.held && !g.two) { g.words = w; haptic(g.src, 0.3); toast(w, 1800); } }, true);
   }
   function mbLetGo(g) {
-    const piece = mbPiece(g.node), k = S.scale[g.node.id];
-    for (const id of g.ids) delete S.scale[id];
+    if (g.done) return;   // both hands held this one: the first to let go has said it
+    g.done = true;
+    // Only what this hand did counts: a piece made larger from the menu before is not a gesture.
+    const piece = mbPiece(g.node), k = (S.scale[g.node.id] || 1) / (g.scale0 || 1), far = len(g.x) * place.scale;
+    for (const id of g.ids) { if (g.scale0 && g.scale0 !== 1) S.scale[id] = g.scale0; else delete S.scale[id]; }
     phys.delete('g:' + g.node.id); offs.dirty = true;
-    if (k && Math.abs(k - 1) > 0.08) { mbDo('piece', { piece, times: k }); haptic(g.src, 0.8); return; }
-    if (len(g.x) * place.scale < 0.04 && S.session) return;
+    if (g.two && g.span0 == null) return;   // the other hand only helped to stretch
+    if (Math.abs(k - 1) > 0.08 && (g.two || far < 0.15)) { mbDo('piece', { piece, times: k }); haptic(g.src, 0.8); return; }
+    if (g.two || (far < 0.04 && S.session)) return;
     haptic(g.src, 0.8);
-    ask(viewAction('drop').name, { piece, x: g.x[0], y: g.x[1], z: g.x[2] }, (r, err) => { const w = err || (r && (r.text || r)); if (typeof w === 'string') toast(w, 2200); }, true);
+    ask(viewAction('drop').name, { piece, x: g.x[0], y: g.x[1], z: g.x[2] }, (r, err) => { const w = err || mbSays(r); if (w) toast(w, 2200); }, true);
   }
   function mbDo(what, args) { const a = viewAction(what); if (a) ask(a.name, args, (r, err) => { if (err) toast(err); }); }
   const canPull = (n) => !!mbPiece(n) || !!n && !!n.t && n.t.layer != null && (n.k === 'head' && n.t.head != null || /^F/.test(n.id)) && !!viewAction('intervene') || dataPoint(n);
@@ -2642,6 +2656,7 @@
   function grabPart(n, src) {
     const key = 'g:' + n.id;
     const g = phys.get(key) || { ids: groupOf(n), x: [0, 0, 0], v: [0, 0, 0], node: n };
+    g.scale0 = S.scale[n.id] || 1; g.two = false; g.span0 = null; g.done = false;
     g.held = true; g.src = src; g.start = null; g.since = performance.now(); phys.set(key, g);
     haptic(src, 0.6);
     return g;
@@ -4679,7 +4694,7 @@
       // Two hands on parts: stretch = scale the (first) part's group.
       const [[sa], [sb]] = [...partGrabs];
       const pa = poseOf(sa.gripSpace || sa.targetRaySpace, frame), pb = poseOf(sb.gripSpace || sb.targetRaySpace, frame);
-      if (pa && pb) { const span = len(sub([pa.position.x, pa.position.y, pa.position.z], [pb.position.x, pb.position.y, pb.position.z])); const g = [...partGrabs.values()][0]; if (!g.span0) g.span0 = span; for (const id of g.ids) S.scale[id] = Math.max(0.2, Math.min(8, span / g.span0)); offs.dirty = true; }
+      if (pa && pb) { const span = len(sub([pa.position.x, pa.position.y, pa.position.z], [pb.position.x, pb.position.y, pb.position.z])); const g = [...partGrabs.values()][0]; for (const h of partGrabs.values()) h.two = true; if (!g.span0) g.span0 = span; for (const id of g.ids) S.scale[id] = Math.max(0.2, Math.min(8, (g.scale0 || 1) * span / g.span0)); offs.dirty = true; }
     }
     const now = [];
     for (const [src, g] of grabs) { const h = handAt(src, frame); if (h) now.push([src, g, h]); }
@@ -5832,7 +5847,7 @@
     if (hall.on) return 'hall';
     if (!S.nodes.size || S.style === 'points') return '';
     if (NAVES[S.style]) return S.style;
-    if (S.source === '3-D world') return 'world';
+    if (S.source === '3-D world' && S.family !== 'way') return 'world';
     if (S.source === 'Tokenization space') return 'tok';
     if (S.source === 'Embedding space') return 'emb';
     return 'room';

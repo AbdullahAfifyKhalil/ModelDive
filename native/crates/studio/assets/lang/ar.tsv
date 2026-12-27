@@ -20607,3 +20607,61 @@ a small chat model	نموذج محادثة صغير
 flowers	زهور
 keep only the first 12 layers	أبقِ أول 12 طبقة فقط
 rose	وردة
+Brighter blocks tell the two groups of examples apart better.	الكتل الأكثر سطوعًا تميّز بين مجموعتي الأمثلة أفضل.
+Checking that the written model answers the same	جارٍ التحقق من أن النموذج المكتوب يجيب الإجابة نفسها
+Clearest after layer {}: {} of {} examples sorted right.	الأوضح بعد الطبقة {}: فُرز {} من {} من الأمثلة فرزًا صحيحًا.
+Drag to look around the way your input takes through this model: what it reads, every layer with its real numbers, and its answer.	اسحب لتنظر حولك في الطريق الذي يسلكه مدخلك عبر هذا النموذج: ما يقرؤه، وكل طبقة بأرقامها الحقيقية، وإجابته.
+Each example is a file, or one of the model's own by its number: #3 is number 3 of what is counted under “{}”.	كل مثال ملف، أو واحد من أمثلة النموذج نفسه برقمه: ‎#3 هو رقم 3 مما هو معدود تحت «{}».
+Each example is a file. The path of a folder stands for all the files in it.	كل مثال ملف. ومسار المجلد يعني كل الملفات التي فيه.
+Each example is a text.	كل مثال نص.
+Each example is one of the model's own, by its number: #3 is number 3 of what is counted under “{}”.	كل مثال من أمثلة النموذج نفسه، برقمه: ‎#3 هو رقم 3 مما هو معدود تحت «{}».
+Even / Odd digits	أرقام زوجية / فردية
+Every model becomes a world to walk through, from what it reads to its answer, on the screen or in a headset.	كل نموذج يصبح عالمًا تتجول فيه، مما يقرؤه إلى إجابته، على الشاشة أو في النظارة.
+Examples with a behaviour and examples without it show where in the model it lives. Then take it out, or push it in.	أمثلة فيها سلوك ما وأمثلة تخلو منه تُظهر أين يسكن في النموذج. بعدها أزِله، أو قوِّه.
+Examples with it, one on each line	أمثلة فيها السلوك، واحد في كل سطر
+Examples without it, one on each line	أمثلة بلا السلوك، واحد في كل سطر
+Give at least two examples with the behaviour and two without it, one on each line.	أعطِ مثالين على الأقل فيهما السلوك ومثالين من دونه، واحدًا في كل سطر.
+How many layers it reaches	عدد الطبقات التي يصل إليها
+In this kind of model, taking a behaviour out can be tried but not written into the weights: each layer hands on more than it writes. Pushing can be written: push with a negative strength for the opposite.	في هذا النوع من النماذج يمكن تجربة إزالة سلوك لكن لا يمكن كتابتها في الأوزان: فكل طبقة تسلّم أكثر مما تكتب. أما التقوية فيمكن كتابتها: قوِّ بشدة سالبة لتحصل على العكس.
+Item {}	العنصر {}
+Its answer	إجابته
+Its answer: {}	إجابته: {}
+Listening to every layer	جارٍ الاستماع إلى كل الطبقات
+My own examples	أمثلتي الخاصة
+New!	جديد!
+No clear direction: the best layer, {}, sorts {} of {} examples, and a coin sorts half.	لا اتجاه واضح: أفضل طبقة، {}، تفرز {} من {} من الأمثلة، ورمي عملة يفرز نصفها.
+Node {}	العقدة {}
+Press Build the world: the model runs once, and what happened in it becomes a place to walk through.	اضغط «ابنِ العالم»: يعمل النموذج مرة واحدة، وما حدث فيه يصبح مكانًا تتجول فيه.
+Press Run	اضغط «تشغيل»
+Reading example {} of {}	جارٍ قراءة المثال {} من {}
+Round / Straight digits	أرقام مستديرة / مستقيمة
+Strongest: number {} ({}). Nearly silent: {}	الأقوى: رقم {} ({}). شبه صامتة: {}
+Taught with {} examples. None could be kept back, so this is measured on what it was taught with.	عدد الأمثلة التي تعلّم منها: {}. لم يمكن حجز أي منها، لذا قيس هذا على ما تعلّم منه.
+The change is made inside the model while it answers. Saving writes it into the weights where they can hold it exactly, checks the written model, and says so when they cannot.	يحدث التغيير داخل النموذج وهو يجيب. والحفظ يكتبه في الأوزان حيث يمكنها أن تحمله بدقة، ثم يفحص النموذج المكتوب، ويخبرك إن لم يمكنها ذلك.
+The changed model is still waking up. Try again in a moment.	ما زال النموذج المعدَّل يستيقظ. حاول مجددًا بعد لحظة.
+The first examples / The next ones	الأمثلة الأولى / التالية لها
+The layers of this model are named in their own way, so this change can be tried but not saved.	طبقات هذا النموذج مسمّاة بطريقتها الخاصة، لذا يمكن تجربة هذا التغيير لكن لا يمكن حفظه.
+The model does the same inside for both groups. Give examples that differ.	يفعل النموذج في داخله الشيء نفسه مع المجموعتين. أعطِ أمثلة مختلفة.
+The picture it made	الصورة التي صنعها
+The text it reads	النص الذي يقرؤه
+This change could be tried, but the weights of this model have no place that does exactly the same, so it was not saved. Use Teach to put it into the weights.	أمكنت تجربة هذا التغيير، لكن ليس في أوزان هذا النموذج موضع يفعل الشيء نفسه تمامًا، لذا لم يُحفظ. استخدم «التعليم» لتضعه في الأوزان.
+This change does nothing to the answer shown, so writing it cannot be checked. Make it stronger, or ask something else.	هذا التغيير لا يؤثر في الإجابة المعروضة، لذا لا يمكن التحقق من كتابته. اجعله أقوى، أو اسأل شيئًا آخر.
+This model has no layers inside to listen to, so there is no place for a behaviour in it. Use Weights and Teach.	ليس في داخل هذا النموذج طبقات نستمع إليها، فلا مكان فيه لسلوك. استخدم «الأوزان» و«التعليم».
+This model has no layers inside to walk through: it goes from its input to its answer in one step.	ليس في داخل هذا النموذج طبقات تتجول بينها: فهو ينتقل من مدخله إلى إجابته في خطوة واحدة.
+This model is too large for the memory of this computer to hold it twice. Use Train, or a smaller one of its kind.	هذا النموذج أكبر من أن تتسع له ذاكرة هذا الحاسوب مرتين. استخدم «التدريب»، أو نموذجًا أصغر من نوعه.
+This piece is turned down to nothing, so nothing written into it comes out. Turn it up first.	هذه القطعة مخفَّضة إلى الصفر، فلا يخرج منها شيء مما يُكتب فيها. ارفعها أولًا.
+Two waves / The other two	موجتان / الموجتان الأخريان
+Walk through any model in one 3-D place: what it reads, every layer with its real numbers, and its answer	تجوّل في أي نموذج في مكان واحد ثلاثي الأبعاد: ما يقرؤه، وكل طبقة بأرقامها الحقيقية، وإجابته
+Walk through the model: from what it reads, past a wall for every layer with the numbers it really handed on, to its answer.	تجوّل في النموذج: مما يقرؤه، مرورًا بجدار لكل طبقة عليه الأرقام التي سلّمتها فعلًا، إلى إجابته.
+What it reads	ما يقرؤه
+What was changed does not reach the answers of this kind of model: it computes them from other numbers in its file.	ما غُيِّر لا يصل إلى إجابات هذا النوع من النماذج: فهو يحسبها من أرقام أخرى في ملفه.
+Words are left out one group at a time, and the model speaks or paints again each time. That takes a while: a picture is painted in four steps, and there are more runs when you choose more parts.	تُحذف الكلمات مجموعة تلو الأخرى، ويتكلم النموذج أو يرسم من جديد كل مرة. يستغرق ذلك بعض الوقت: فالصورة تُرسم في أربع خطوات، ويزيد عدد التشغيلات كلما اخترت أجزاء أكثر.
+Writing the behaviour into the weights	جارٍ كتابة السلوك في الأوزان
+brightness (Hz)	السطوع (Hz)
+loudness	علوّ الصوت
+{} is already there and is not empty. Choose another name.	{} موجود بالفعل وليس فارغًا. اختر اسمًا آخر.
+{} like the layer before it	تشبه الطبقة التي قبلها بنسبة {}
+{} of {} layers, one run in {} s	{} من {} من الطبقات، تشغيل واحد في {} ث
+{} seconds of sound	مدة الصوت بالثواني: {}
+{}: how strong it is at each of {} places of the input	{}: مدى قوته في كل موضع من مواضع المدخل، وعددها {}
+{}: {} features at {} places	{}: عدد السمات {}، وعدد المواضع {}

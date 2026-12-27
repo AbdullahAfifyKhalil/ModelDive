@@ -63,6 +63,8 @@ pub struct Guide {
     /// Seconds into this act, and since the guide came in.
     t: f32,
     age: f32,
+    /// Seconds since the act's control was last there.
+    lost: f32,
     last: Option<f64>,
     /// Where the pointer and the light come from.
     from: (f32, f32),
@@ -118,6 +120,7 @@ impl Guide {
         }
         self.step = step;
         self.t = 0.0;
+        self.lost = 0.0;
         self.pressed = false;
     }
 }
@@ -157,6 +160,14 @@ fn find(act: &'static Act, nodes: &[Node], area: Rect) -> Option<Spot> {
     for name in act.on.split('|') {
         if name == "@page" {
             return Some(Spot { act, rect: Rect::new(area.x + area.w * 0.2, area.y + area.h * 0.3, area.w * 0.6, area.h * 0.45), id: None, role: None, at: 0.5 });
+        }
+        // `@tab=Questions`: the tab of that name, where other controls say the same word.
+        if let Some(name) = name.strip_prefix("@tab=") {
+            let want = tr_dyn(name).to_lowercase();
+            if let Some(n) = nodes.iter().filter(seen).find(|n| n.role == Role::Tab && n.label.to_lowercase() == want) {
+                return Some(spot(n));
+            }
+            continue;
         }
         if let Some(kind) = name.strip_prefix('@') {
             let word = kind.trim_end_matches(|c: char| c.is_ascii_digit());
@@ -217,7 +228,9 @@ impl Studio {
 
     /// Something else has the screen: the guide neither starts nor goes on.
     fn guide_waits(&self) -> bool {
-        self.modal_open() || self.film.active || self.pending_film || self.pending_first_run_tour || self.pending_first_run_onboarding || self.ctx.opening.is_some() || self.idea.is_open()
+        // The model browsers fill the page and have acts of their own.
+        let browsing = self.hub.open || self.kaggle.open;
+        (self.modal_open() && !browsing) || self.film.active || self.pending_film || self.pending_first_run_tour || self.pending_first_run_onboarding || self.ctx.opening.is_some() || self.idea.is_open()
     }
 
     /// Before the page draws: have the frame list its controls, for this frame only.
@@ -281,6 +294,18 @@ impl Studio {
                 ui.wake_in(CALM - stood + 0.02);
                 return;
             }
+            // Somebody is at work here, or an agent is: the guide stays away on this visit.
+            if !self.guide.asked && self.guide.freeze.is_none() {
+                let busy = ui.state.focus_is_text || !ui.input.text.is_empty() || ((ui.input.down || ui.input.pressed) && main.contains(ui.input.mouse.0, ui.input.mouse.1));
+                if busy {
+                    self.guide.given_up = true;
+                    return;
+                }
+                if self.api_active() {
+                    self.guide.since = now;
+                    return;
+                }
+            }
             let all = acts(page);
             let spots: Vec<Spot> = all.iter().filter_map(|a| find(a, &ui.state.a11y, main)).collect();
             // A page still filling (an engine loading) shows more of its controls soon.
@@ -303,6 +328,7 @@ impl Studio {
             g.step = 0;
             g.t = 0.0;
             g.age = 0.0;
+            g.lost = 0.0;
             g.pressed = false;
             g.asked = false;
             g.from = if main.contains(ui.input.mouse.0, ui.input.mouse.1) { ui.input.mouse } else { (main.x + main.w * 0.5, main.y + main.h * 0.62) };
@@ -351,6 +377,19 @@ impl Studio {
         if let Some(fresh) = find(self.guide.spots[step].act, &ui.state.a11y, main) {
             self.guide.spots[step].rect = fresh.rect;
             self.guide.spots[step].id = fresh.id;
+            self.guide.lost = 0.0;
+        } else if self.guide.freeze.is_none() {
+            // Its control is gone: nothing is shown over what stands there now.
+            self.guide.lost += dt.max(0.001);
+            ui.state.animating = true;
+            if self.guide.lost > 0.35 {
+                if step + 1 < self.guide.spots.len() {
+                    self.guide.go(step + 1);
+                } else {
+                    self.guide_stop(ui, true);
+                }
+                return;
+            }
         }
         let spot = self.guide.spots[step].clone();
         let at = self.guide.t;
@@ -464,9 +503,8 @@ impl Studio {
         let elsewhere = ui.input.pressed && !card.contains(mx, my);
         let typing = !ui.input.text.is_empty() && self.guide.age > 0.3;
         if elsewhere || typing {
-            // The person has taken over; a tab they press themselves stays.
-            let own_tab = elsewhere && spot.role == Some(Role::Tab) && (my - spot.rect.y - spot.rect.h / 2.0).abs() < spot.rect.h;
-            self.guide_stop(ui, !own_tab);
+            // The person has taken over: what they work on now stays in front of them.
+            self.guide_stop(ui, elsewhere && !typing && !main.contains(mx, my));
         } else if end {
             self.guide_stop(ui, true);
         } else if self.guide.freeze.is_none() && !still && at > long && !reading && self.guide.step == step {

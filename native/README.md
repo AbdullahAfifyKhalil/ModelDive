@@ -39,7 +39,7 @@ Windows, and Linux, works fully offline, and sends nothing anywhere unless you e
   experience, goal, workspace modules, appearance, language, and starting screen with live preview
   and rollback on Skip; app-wide **Simple** (calm beginner default with plain-English Beginner
   Guides and animated 5-step ML & AI Learning Path + 1-click offline Demo AI) vs. **Advanced**
-  (all 92 pro views) switch; 6-step interactive in-app **Spotlight Tour** across macOS, Windows,
+  (all 96 pro views) switch; 7-stop interactive in-app **Spotlight Tour** across macOS, Windows,
   and Linux (Wayland & X11); authentic vector Hugging Face & Kaggle icons and single-line scrollable
   strips.
 

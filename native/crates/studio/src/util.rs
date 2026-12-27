@@ -247,6 +247,11 @@ pub fn short_path(path: &str) -> String {
     format!("…{sep}{}", parts[parts.len() - 3..].join(&sep.to_string()))
 }
 
+/// A share as a whole number of hundredths.
+pub fn percent(v: f32) -> String {
+    format!("{:.0}%", v * 100.0)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

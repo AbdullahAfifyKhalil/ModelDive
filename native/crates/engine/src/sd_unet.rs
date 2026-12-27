@@ -336,6 +336,7 @@ impl Unet {
                 h = d.forward(&h)?;
                 skips.push(h.clone());
             }
+            crate::inner::layer(i, &mut h.data, h.c);
             probe(Stage::Down(i), None, Some(StageStat::of(&h)));
         }
         if let Some(r) = self.mid.resnets.first() {
@@ -351,6 +352,7 @@ impl Unet {
                 h = r.forward(&h, emb)?;
             }
         }
+        crate::inner::layer(self.down.len(), &mut h.data, h.c);
         probe(Stage::Mid, None, Some(StageStat::of(&h)));
         for (i, b) in self.up.iter().enumerate() {
             for (j, r) in b.resnets.iter().enumerate() {
@@ -370,6 +372,7 @@ impl Unet {
             if let Some(u) = &b.sample {
                 h = u.forward(&h.upsample2())?;
             }
+            crate::inner::layer(self.down.len() + 1 + i, &mut h.data, h.c);
             probe(Stage::Up(i), None, Some(StageStat::of(&h)));
         }
         let out = self.conv_out.forward(&self.norm_out.forward(&h, true))?;

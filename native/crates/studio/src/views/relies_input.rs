@@ -33,6 +33,17 @@ pub enum Held {
     Sound(AudioModel),
     Translator(Arc<modeldive_engine::seq2seq::Seq2Seq>),
     Maker(Arc<modeldive_engine::gen::Gen>),
+    /// A text to speech or music.
+    Voice(Arc<AudioModel>),
+    /// A text to a picture.
+    Painter(Arc<modeldive_engine::sd_pipe::Pipeline>),
+}
+
+impl Held {
+    /// One run takes so long that it is only started when somebody asks for it.
+    pub fn slow(&self) -> bool {
+        matches!(self, Held::Voice(_) | Held::Painter(_))
+    }
 }
 
 pub enum Got {
@@ -51,7 +62,7 @@ fn got<T>(r: Runner<T>, f: impl FnOnce(Arc<T>) -> Held) -> Got {
 
 pub fn supports(kind: ModelKind) -> bool {
     use ModelKind as K;
-    matches!(kind, K::Network(_) | K::VisionEncoder | K::Forecaster | K::Recommender | K::Gnn | K::Encoder | K::Policy | K::SpeechToText | K::Translation | K::Generative)
+    matches!(kind, K::Network(_) | K::VisionEncoder | K::Forecaster | K::Recommender | K::Gnn | K::Encoder | K::Policy | K::SpeechToText | K::Translation | K::Generative | K::TextToSpeech | K::ImageGeneration)
 }
 
 pub fn held(ctx: &mut Ctx) -> Got {
@@ -77,6 +88,8 @@ pub fn held_of(m: &mut crate::opened::Opened) -> Got {
         ModelKind::SpeechToText => got(m.listener(), |w| Held::Sound(AudioModel::Whisper(w))),
         ModelKind::Translation => got(m.translator(), Held::Translator),
         ModelKind::Generative => got(m.generative(), Held::Maker),
+        ModelKind::TextToSpeech => got(m.audio(), Held::Voice),
+        ModelKind::ImageGeneration => got(m.diffusion(&[]), Held::Painter),
         _ => Got::Failed(tr("This kind of model cannot be measured here.")),
     }
 }
@@ -91,6 +104,8 @@ pub struct Ask {
     /// Which row, digit, moment, node, user or starting point.
     pub which: usize,
     pub cut: Cut,
+    /// For policies: the moments of the game to choose from (empty: of a game this one plays).
+    pub moments: Arc<Vec<Vec<f32>>>,
 }
 
 /// Which field the input has, by kind.
@@ -121,7 +136,7 @@ pub fn fields(h: &Held) -> (Field, Option<&'static str>, Option<&'static str>) {
         Held::Text(e) => (Field::Text, matches!(e.task, Task::Answer | Task::Embed).then_some(if e.task == Task::Answer { mark("The text that holds the answer") } else { mark("Compare with (blank = itself)") }), None),
         Held::Policy(_) => (Field::None, None, Some(mark("Moment"))),
         Held::Sound(m) => (Field::Sound, matches!(m, AudioModel::Clap(_)).then_some(mark("Descriptions, with commas")), None),
-        Held::Translator(_) => (Field::Text, None, None),
+        Held::Translator(_) | Held::Voice(_) | Held::Painter(_) => (Field::Text, None, None),
         Held::Maker(_) => (Field::None, None, Some(mark("Starting point"))),
     }
 }
@@ -218,6 +233,14 @@ fn rows(net: &Network, input: &str, width: usize) -> Result<(Vec<Vec<f32>>, Stri
     let spread = net.weights.get("input.spread").filter(|m| m.data.len() == width).map_or_else(|| vec![1.0; width], |m| m.data.clone());
     let made = |seed: usize| (0..width).map(|i| middle[i] + spread[i] * ((i * 37 + seed * 53) % 19) as f32 / 9.0 - spread[i]).collect();
     Ok(((0..6).map(made).collect(), tr("Made-up rows. Give a table (CSV) for real ones")))
+}
+
+/// What a policy sees, moment by moment, in a game it plays.
+pub fn moments(m: &modeldive_engine::rl_policy::Policy) -> Result<Arc<Vec<Vec<f32>>>, String> {
+    Ok(Arc::new(match m.env {
+        Some(env) => modeldive_engine::rl_policy::episode(m, env, 3).map_err(e2s)?.into_iter().map(|f| f.obs).collect(),
+        None => (0..8).map(|s| signal(m.obs_dim, 1, 3, s)).collect(),
+    }))
 }
 
 /// Cut the input and run the model once on all of it and once on none.
@@ -360,10 +383,7 @@ pub fn prepare(h: &Held, ask: &Ask, p: &Progress) -> Result<Ready, String> {
             (more::encoder(m.clone(), &text, (!other.is_empty()).then_some(other.as_str()), cut).map_err(e2s)?, text)
         }
         Held::Policy(m) => {
-            let seen: Vec<Vec<f32>> = match m.env {
-                Some(env) => modeldive_engine::rl_policy::episode(m, env, 3).map_err(e2s)?.into_iter().map(|f| f.obs).collect(),
-                None => (0..8).map(|s| signal(m.obs_dim, 1, 3, s)).collect(),
-            };
+            let seen = if ask.moments.is_empty() { moments(m)? } else { ask.moments.clone() };
             if seen.is_empty() {
                 return Err(tr("The policy's episode is empty."));
             }
@@ -397,6 +417,21 @@ pub fn prepare(h: &Held, ask: &Ask, p: &Progress) -> Result<Ready, String> {
             let g = m.gen.clone().greedy(40);
             (more::translation(m.clone(), &full, None, &g, cut).map_err(e2s)?, text)
         }
+        Held::Voice(m) => {
+            let blank = if matches!(m.as_ref(), AudioModel::MusicGen(_)) { "a calm piano melody with soft drums" } else { "The boat came home before the storm." };
+            let text = if ask.input.trim().is_empty() { blank.to_string() } else { ask.input.trim().to_string() };
+            let m = m.clone();
+            (more::spoken(Arc::new(move |t| m.say(t, 2.0)), &text, cut).map_err(e2s)?, text)
+        }
+        Held::Painter(m) => {
+            let text = if ask.input.trim().is_empty() { "a red boat on a calm lake at sunset".to_string() } else { ask.input.trim().to_string() };
+            let (m, side) = (m.clone(), m.native_size().min(512));
+            let paint = move |t: &str| {
+                let req = modeldive_engine::sd_pipe::Request { prompt: t.into(), steps: 4, width: side, height: side, seed: 7, ..Default::default() };
+                m.generate(&req, &mut |_| {}, &mut |_, _| {}).map(|o| (o.rgb, o.width, o.height))
+            };
+            (more::painted(Arc::new(paint), &text, cut).map_err(e2s)?, text)
+        }
         Held::Maker(m) => {
             choices = 1000;
             which = if which == usize::MAX { 7 } else { which.min(999) };
@@ -427,7 +462,10 @@ fn ask_example(h: &Held) -> Option<&'static str> {
 }
 
 /// Names the engine gives, in the reader's language. Everything else is the model's own word.
-const NAMES: [&str; 32] = [
+const NAMES: [&str; 35] = [
+    mark("seconds"),
+    mark("loudness"),
+    mark("brightness (Hz)"),
     mark("likeness"),
     mark("mean"),
     mark("no"),

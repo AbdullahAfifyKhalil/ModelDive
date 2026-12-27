@@ -520,6 +520,7 @@ impl Rec {
                 let f = b.ff2.rows(&f, l);
                 x.iter_mut().zip(&f).for_each(|(v, a)| *v += a);
                 b.ln2.apply(&mut x);
+                crate::inner::layer(at, &mut x, d);
             }
         } else if let Body::SasRec { last, .. } = &self.body {
             for (at, b) in blocks.iter().enumerate() {
@@ -538,6 +539,7 @@ impl Rec {
                 f.iter_mut().for_each(|v| *v = v.max(0.0));
                 let f = b.ff2.rows(&f, l);
                 x.iter_mut().zip(&f).for_each(|(v, a)| *v += a);
+                crate::inner::layer(at, &mut x, d);
                 for (t, ok) in valid.iter().enumerate() {
                     if !ok {
                         x[t * d..(t + 1) * d].iter_mut().for_each(|v| *v = 0.0);

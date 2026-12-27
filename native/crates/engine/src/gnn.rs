@@ -563,6 +563,7 @@ impl Gnn {
             h = out;
             w = ow;
             rows = orows;
+            crate::inner::layer(i, &mut h, w);
             tr.layers.push(Layer { name, kind: s.kind(), rows, width: w, values: h.clone() });
         }
         Ok(tr)

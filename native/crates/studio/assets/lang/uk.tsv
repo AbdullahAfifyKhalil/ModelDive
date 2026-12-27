@@ -20607,3 +20607,61 @@ a small chat model	мала чат-модель
 flowers	квіти
 keep only the first 12 layers	залиш лише перші 12 шарів
 rose	троянда
+Brighter blocks tell the two groups of examples apart better.	Яскравіші блоки краще розрізняють дві групи прикладів.
+Checking that the written model answers the same	Перевірка, що записана модель відповідає так само
+Clearest after layer {}: {} of {} examples sorted right.	Найчіткіше після шару {}: правильно розділено {} з {} прикладів.
+Drag to look around the way your input takes through this model: what it reads, every layer with its real numbers, and its answer.	Потягніть мишею, щоб оглянути шлях ваших даних крізь цю модель: що вона читає, кожен шар із його справжніми числами та її відповідь.
+Each example is a file, or one of the model's own by its number: #3 is number 3 of what is counted under “{}”.	Кожен приклад задається файлом або номером одного з власних прикладів моделі: #3 означає номер 3 з того, що рахується в полі «{}».
+Each example is a file. The path of a folder stands for all the files in it.	Кожен приклад задається файлом. Шлях до папки означає всі файли в ній.
+Each example is a text.	Кожен приклад є текстом.
+Each example is one of the model's own, by its number: #3 is number 3 of what is counted under “{}”.	Кожен приклад узято з власних прикладів моделі й задано номером: #3 означає номер 3 з того, що рахується в полі «{}».
+Even / Odd digits	Парні / Непарні цифри
+Every model becomes a world to walk through, from what it reads to its answer, on the screen or in a headset.	Будь-яка модель стає світом, яким можна пройти від того, що вона читає, до її відповіді, на екрані або в гарнітурі.
+Examples with a behaviour and examples without it show where in the model it lives. Then take it out, or push it in.	Приклади з поведінкою і приклади без неї показують, де вона живе в моделі. Потім приберіть її або посильте.
+Examples with it, one on each line	Приклади з нею, по одному в рядку
+Examples without it, one on each line	Приклади без неї, по одному в рядку
+Give at least two examples with the behaviour and two without it, one on each line.	Дайте щонайменше два приклади з поведінкою і два без неї, по одному в рядку.
+How many layers it reaches	Скільки шарів вона охоплює
+In this kind of model, taking a behaviour out can be tried but not written into the weights: each layer hands on more than it writes. Pushing can be written: push with a negative strength for the opposite.	У моделі цього виду можна спробувати прибрати поведінку, але не можна записати це у ваги: кожен шар передає далі більше, ніж пише сам. Посилення записати можна: для протилежного ефекту посилюйте з від’ємною силою.
+Item {}	Елемент {}
+Its answer	Її відповідь
+Its answer: {}	Її відповідь: {}
+Listening to every layer	Слухаємо кожен шар
+My own examples	Мої власні приклади
+New!	Нове!
+No clear direction: the best layer, {}, sorts {} of {} examples, and a coin sorts half.	Чіткого напряму немає: найкращий шар, {}, правильно розділяє {} з {} прикладів, а монета вгадує половину.
+Node {}	Вузол {}
+Press Build the world: the model runs once, and what happened in it becomes a place to walk through.	Натисніть «Побудувати світ»: модель спрацює один раз, і все, що в ній сталося, стане місцем, яким можна ходити.
+Press Run	Натисніть «Запуск»
+Reading example {} of {}	Читання прикладу {} з {}
+Round / Straight digits	Круглі / Прямі цифри
+Strongest: number {} ({}). Nearly silent: {}	Найсильніше: число {} ({}). Майже мовчать: {}
+Taught with {} examples. None could be kept back, so this is measured on what it was taught with.	Прикладів для навчання: {}. Відкласти для перевірки не вдалося жодного, тому результат виміряно на тому, на чому модель навчали.
+The change is made inside the model while it answers. Saving writes it into the weights where they can hold it exactly, checks the written model, and says so when they cannot.	Зміна діє всередині моделі, поки та відповідає. Під час збереження її записують у ваги там, де вони можуть передати її точно, записану модель перевіряють, а якщо ваги цього не можуть, ви про це дізнаєтеся.
+The changed model is still waking up. Try again in a moment.	Змінена модель ще прокидається. Спробуйте за мить.
+The first examples / The next ones	Перші приклади / Наступні
+The layers of this model are named in their own way, so this change can be tried but not saved.	Шари цієї моделі названо по-своєму, тож цю зміну можна спробувати, але не можна зберегти.
+The model does the same inside for both groups. Give examples that differ.	Усередині моделі для обох груп відбувається те саме. Дайте приклади, які відрізняються.
+The picture it made	Зображення, яке вона створила
+The text it reads	Текст, який вона читає
+This change could be tried, but the weights of this model have no place that does exactly the same, so it was not saved. Use Teach to put it into the weights.	Цю зміну вдалося спробувати, але у вагах цієї моделі немає місця, яке робить точно те саме, тому її не збережено. Щоб внести її у ваги, скористайтеся вкладкою «Навчати».
+This change does nothing to the answer shown, so writing it cannot be checked. Make it stronger, or ask something else.	Ця зміна ніяк не впливає на показану відповідь, тож її запис неможливо перевірити. Зробіть її сильнішою або запитайте щось інше.
+This model has no layers inside to listen to, so there is no place for a behaviour in it. Use Weights and Teach.	У цій моделі немає внутрішніх шарів, які можна послухати, тож поведінці в ній ніде бути. Скористайтеся вкладками «Ваги» і «Навчати».
+This model has no layers inside to walk through: it goes from its input to its answer in one step.	У цій моделі немає внутрішніх шарів, якими можна пройти: вона переходить від входу до відповіді за один крок.
+This model is too large for the memory of this computer to hold it twice. Use Train, or a smaller one of its kind.	Ця модель завелика, щоб уміститися в пам’ять цього комп’ютера двічі. Використовуйте «Навчання» або меншу модель того самого виду.
+This piece is turned down to nothing, so nothing written into it comes out. Turn it up first.	Цю деталь послаблено до нуля, тож ніщо записане в неї не вийде назовні. Спершу посильте її.
+Two waves / The other two	Дві хвилі / Дві інші
+Walk through any model in one 3-D place: what it reads, every layer with its real numbers, and its answer	Пройдіть крізь будь-яку модель в одному 3D-просторі: що вона читає, кожен шар із його справжніми числами та її відповідь
+Walk through the model: from what it reads, past a wall for every layer with the numbers it really handed on, to its answer.	Пройдіть крізь модель: від того, що вона читає, повз стіну кожного шару з числами, які він справді передав далі, до її відповіді.
+What it reads	Що вона читає
+What was changed does not reach the answers of this kind of model: it computes them from other numbers in its file.	Те, що змінено, не доходить до відповідей моделі цього виду: вона обчислює їх з інших чисел у своєму файлі.
+Words are left out one group at a time, and the model speaks or paints again each time. That takes a while: a picture is painted in four steps, and there are more runs when you choose more parts.	Слова прибираються по одній групі за раз, і модель щоразу говорить або малює заново. Це триває певний час: зображення малюється за чотири кроки, а що більше частин ви виберете, то більше запусків.
+Writing the behaviour into the weights	Запис поведінки у ваги
+brightness (Hz)	яскравість (Гц)
+loudness	гучність
+{} is already there and is not empty. Choose another name.	{} уже існує і не порожнє. Виберіть іншу назву.
+{} like the layer before it	Схожість із попереднім шаром: {}
+{} of {} layers, one run in {} s	Шарів: {} з {}, один запуск за {} с
+{} seconds of sound	Секунд звуку: {}
+{}: how strong it is at each of {} places of the input	{}: наскільки він сильний у кожній з позицій входу (усього {})
+{}: {} features at {} places	{}: ознак: {}, позицій: {}

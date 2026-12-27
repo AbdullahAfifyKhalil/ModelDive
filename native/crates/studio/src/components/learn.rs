@@ -151,7 +151,7 @@ pub fn guide_for(view: &str, recurrent: bool) -> Option<ViewGuide> {
             open_glossary: true,
         },
         "3-D world" => ViewGuide {
-            summary: mark("Drag to orbit a 3-D model of the network's layers. Each glowing block is a real tensor inside the file."),
+            summary: mark("Drag to look around the way your input takes through this model: what it reads, every layer with its real numbers, and its answer."),
             next_view: Some(("Overview", mark("Back to Overview"))),
             open_glossary: false,
         },

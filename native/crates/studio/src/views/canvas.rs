@@ -802,6 +802,7 @@ impl Canvas {
                                 pick = Some(name.clone());
                             }
                         }
+                        ui.a11y_node(modeldive_ui::a11y::Node::new(modeldive_ui::id(&format!("canvas-palette-{name}")), modeldive_ui::a11y::Role::ListItem, title, row));
                         let (lead, rest) = ui.lead(row, 14.0);
                         ui.canvas.fill_circle(lead.x + 6.0, lead.y + 11.0, 3.0, t.palette[group_colour(g)]);
                         ui.label(rest, title, 12.0, Font::Regular, t.ink);

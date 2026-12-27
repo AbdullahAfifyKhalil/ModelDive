@@ -209,6 +209,7 @@ impl GluBody {
             up.iter_mut().zip(&gate).for_each(|(u, g)| *u *= self.gate.apply(*g));
             nn::add(&mut h, &l.down.forward(&up, n));
             l.norm2.apply(&mut h, d);
+            crate::inner::layer(at, &mut h, d);
             if keep {
                 states.push(h.clone());
                 attention.push(probs);

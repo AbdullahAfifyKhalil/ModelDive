@@ -453,7 +453,7 @@ impl SpeechT5 {
             }
         }
         let scale = (hd as f32).powf(-0.5);
-        for l in &self.enc {
+        for (li, l) in self.enc.iter().enumerate() {
             let mut q = l.attn.q.forward(&h, n);
             q.iter_mut().for_each(|v| *v *= scale);
             let (mixed, _) = attend(&q, n, &l.attn.k.forward(&h, n), &l.attn.v.forward(&h, n), n, self.heads, None, Some(&rel));
@@ -465,6 +465,7 @@ impl SpeechT5 {
             let f = l.ff2.forward(&f, n);
             h.iter_mut().zip(f).for_each(|(x, y)| *x += y);
             l.norm2.apply(&mut h, d);
+            crate::inner::layer(li, &mut h, d);
         }
         h
     }
@@ -553,6 +554,7 @@ impl SpeechT5 {
                 let f = l.ff2.forward(&f, 1);
                 h.iter_mut().zip(f).for_each(|(x, y)| *x += y);
                 l.norm3.apply(&mut h, d);
+                crate::inner::layer(self.enc.len() + li, &mut h, d);
             }
             alignment.extend(step_align);
             let spec = self.feat_out.forward(&h, 1);

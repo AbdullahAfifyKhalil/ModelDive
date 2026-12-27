@@ -300,6 +300,7 @@ impl Ast {
             let mut mid = l.up.forward(&y, n);
             mid.iter_mut().for_each(|v| *v = self.act.apply(*v));
             nn::add(&mut x, &l.down.forward(&mid, n));
+            crate::inner::layer(i, &mut x, d);
             let mut cls = vec![0f32; np];
             for head in 0..h {
                 for (j, c) in cls.iter_mut().enumerate() {

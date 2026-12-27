@@ -139,6 +139,9 @@ impl Mlp {
             if i + 1 < n + usize::from(act_last) && crate::rely::skipped(i) {
                 h.fill(0.0);
             }
+            if i + 1 < n + usize::from(act_last) {
+                crate::inner::layer(i, &mut h, l.out);
+            }
             trace.push(h.clone());
         }
         h

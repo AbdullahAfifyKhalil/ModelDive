@@ -494,6 +494,7 @@ impl Dit {
             crate::stop::check()?;
             let t0 = std::time::Instant::now();
             let m = self.joint_block(b, &mut img, ni, &mut txt, n_txt, &cond, None, false, maps);
+            crate::inner::layer(i, &mut img, self.inner);
             on_block(&BlockEvent { index: i, single: false, maps: m.as_deref(), img_mag: mag(&img), txt_mag: mag(&txt), seconds: t0.elapsed().as_secs_f32() });
         }
         let out = self.finish(&img, ni, &cond);
@@ -530,6 +531,7 @@ impl Dit {
             crate::stop::check()?;
             let t0 = std::time::Instant::now();
             let m = self.joint_block(b, &mut img, ni, &mut txt, n_txt, &cond, Some(&rope), true, maps);
+            crate::inner::layer(i, &mut img, self.inner);
             on_block(&BlockEvent { index: i, single: false, maps: m.as_deref(), img_mag: mag(&img), txt_mag: mag(&txt), seconds: t0.elapsed().as_secs_f32() });
         }
         let total = n_txt + ni;
@@ -539,6 +541,7 @@ impl Dit {
             crate::stop::check()?;
             let t0 = std::time::Instant::now();
             let m = self.single_block(b, &mut h, total, n_txt, &cond, &rope, maps);
+            crate::inner::layer(self.joint.len() + i, &mut h[n_txt * d..], d);
             let (tx, im) = h.split_at(n_txt * d);
             on_block(&BlockEvent { index: self.joint.len() + i, single: true, maps: m.as_deref(), img_mag: mag(im), txt_mag: mag(tx), seconds: t0.elapsed().as_secs_f32() });
         }

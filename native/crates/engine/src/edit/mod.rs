@@ -17,6 +17,7 @@
 //! previewed at runtime (controls and hot-swapped adapters on the same loaded model — exact for
 //! everything except neuron pruning and norm keeping) and then written to a copy by `apply`.
 
+pub mod bake;
 pub mod direction;
 pub mod eval;
 pub mod ops;

@@ -20607,3 +20607,61 @@ a small chat model	یک مدل گفتگوی کوچک
 flowers	گل‌ها
 keep only the first 12 layers	فقط 12 لایهٔ اول را نگه دار
 rose	رز
+Brighter blocks tell the two groups of examples apart better.	بلوک‌های روشن‌تر دو گروه نمونه را بهتر از هم تشخیص می‌دهند.
+Checking that the written model answers the same	در حال بررسی اینکه مدل نوشته‌شده همان پاسخ را می‌دهد
+Clearest after layer {}: {} of {} examples sorted right.	روشن‌ترین جا پس از لایه {}: {} از {} نمونه درست جدا شد.
+Drag to look around the way your input takes through this model: what it reads, every layer with its real numbers, and its answer.	بکشید تا راهی را که ورودی شما در این مدل می‌پیماید ببینید: آنچه می‌خواند، هر لایه با عددهای واقعی‌اش، و پاسخش.
+Each example is a file, or one of the model's own by its number: #3 is number 3 of what is counted under “{}”.	هر نمونه یک فایل است، یا یکی از نمونه‌های خود مدل با شماره‌اش: ‎#3 یعنی شمارهٔ ۳ از آنچه زیر «{}» شمرده شده است.
+Each example is a file. The path of a folder stands for all the files in it.	هر نمونه یک فایل است. مسیر یک پوشه یعنی همهٔ فایل‌های درون آن.
+Each example is a text.	هر نمونه یک متن است.
+Each example is one of the model's own, by its number: #3 is number 3 of what is counted under “{}”.	هر نمونه یکی از نمونه‌های خود مدل است، با شماره‌اش: ‎#3 یعنی شمارهٔ ۳ از آنچه زیر «{}» شمرده شده است.
+Even / Odd digits	رقم‌های زوج / فرد
+Every model becomes a world to walk through, from what it reads to its answer, on the screen or in a headset.	هر مدل جهانی می‌شود که در آن قدم می‌زنید، از آنچه می‌خواند تا پاسخش، روی صفحه یا در هدست.
+Examples with a behaviour and examples without it show where in the model it lives. Then take it out, or push it in.	نمونه‌های دارای یک رفتار و نمونه‌های بدون آن نشان می‌دهند این رفتار کجای مدل است. بعد آن را بیرون بیاورید، یا قوی‌ترش کنید.
+Examples with it, one on each line	نمونه‌های دارای آن، هر کدام در یک خط
+Examples without it, one on each line	نمونه‌های بدون آن، هر کدام در یک خط
+Give at least two examples with the behaviour and two without it, one on each line.	دست‌کم دو نمونه با این رفتار و دو نمونه بدون آن بدهید، هر کدام در یک خط.
+How many layers it reaches	به چند لایه می‌رسد
+In this kind of model, taking a behaviour out can be tried but not written into the weights: each layer hands on more than it writes. Pushing can be written: push with a negative strength for the opposite.	در این نوع مدل، بیرون آوردن یک رفتار را می‌شود امتحان کرد ولی نمی‌شود در وزن‌ها نوشت: هر لایه بیش از آنچه می‌نویسد تحویل می‌دهد. قوی‌تر کردن را می‌شود نوشت: برای اثر وارونه، شدت منفی بدهید.
+Item {}	مورد {}
+Its answer	پاسخش
+Its answer: {}	پاسخش: {}
+Listening to every layer	در حال گوش دادن به همهٔ لایه‌ها
+My own examples	نمونه‌های خودم
+New!	جدید!
+No clear direction: the best layer, {}, sorts {} of {} examples, and a coin sorts half.	جهت روشنی پیدا نشد: بهترین لایه، {}، {} از {} نمونه را درست جدا می‌کند، و شیر یا خط نیمی را.
+Node {}	گره {}
+Press Build the world: the model runs once, and what happened in it becomes a place to walk through.	ساختن جهان را بزنید: مدل یک بار اجرا می‌شود، و آنچه در آن رخ داد جایی می‌شود برای قدم زدن.
+Press Run	اجرا را بزنید
+Reading example {} of {}	در حال خواندن نمونهٔ {} از {}
+Round / Straight digits	رقم‌های گرد / راست
+Strongest: number {} ({}). Nearly silent: {}	قوی‌ترین: شمارهٔ {} ({}). تقریباً خاموش: {}
+Taught with {} examples. None could be kept back, so this is measured on what it was taught with.	با {} نمونه یاد گرفت. هیچ‌کدام را نمی‌شد کنار گذاشت، پس این با همان نمونه‌هایی سنجیده شده که از آن‌ها یاد گرفته است.
+The change is made inside the model while it answers. Saving writes it into the weights where they can hold it exactly, checks the written model, and says so when they cannot.	تغییر درون مدل و هنگام پاسخ دادن انجام می‌شود. ذخیره کردن، آن را در وزن‌ها می‌نویسد، هر جا که وزن‌ها بتوانند دقیقاً نگهش دارند، مدل نوشته‌شده را بررسی می‌کند، و اگر نتوانند به شما می‌گوید.
+The changed model is still waking up. Try again in a moment.	مدل تغییریافته هنوز دارد بیدار می‌شود. لحظه‌ای دیگر دوباره امتحان کنید.
+The first examples / The next ones	نمونه‌های اول / بعدی‌ها
+The layers of this model are named in their own way, so this change can be tried but not saved.	لایه‌های این مدل به شیوهٔ خودشان نام‌گذاری شده‌اند، پس این تغییر را می‌شود امتحان کرد ولی نمی‌شود ذخیره کرد.
+The model does the same inside for both groups. Give examples that differ.	مدل در درونش برای هر دو گروه یک کار می‌کند. نمونه‌هایی بدهید که با هم فرق داشته باشند.
+The picture it made	تصویری که ساخت
+The text it reads	متنی که می‌خواند
+This change could be tried, but the weights of this model have no place that does exactly the same, so it was not saved. Use Teach to put it into the weights.	این تغییر را می‌شد امتحان کرد، ولی وزن‌های این مدل جایی ندارند که دقیقاً همین کار را بکند، پس ذخیره نشد. برای نشاندن آن در وزن‌ها از «یاد دادن» استفاده کنید.
+This change does nothing to the answer shown, so writing it cannot be checked. Make it stronger, or ask something else.	این تغییر هیچ اثری بر پاسخ نشان‌داده‌شده ندارد، پس نمی‌شود نوشتنش را بررسی کرد. قوی‌ترش کنید، یا چیز دیگری بپرسید.
+This model has no layers inside to listen to, so there is no place for a behaviour in it. Use Weights and Teach.	این مدل در درونش لایه‌ای ندارد که بشود به آن گوش داد، پس جایی برای یک رفتار در آن نیست. از «وزن‌ها» و «یاد دادن» استفاده کنید.
+This model has no layers inside to walk through: it goes from its input to its answer in one step.	این مدل در درونش لایه‌ای برای قدم زدن ندارد: در یک گام از ورودی به پاسخ می‌رسد.
+This model is too large for the memory of this computer to hold it twice. Use Train, or a smaller one of its kind.	این مدل بزرگ‌تر از آن است که دو بار در حافظهٔ این رایانه جا شود. از «آموزش» استفاده کنید، یا از مدل کوچک‌تری از همین نوع.
+This piece is turned down to nothing, so nothing written into it comes out. Turn it up first.	این قطعه تا صفر کم شده است، پس هر چه در آن نوشته شود بیرون نمی‌آید. اول زیادش کنید.
+Two waves / The other two	دو موج / دو موج دیگر
+Walk through any model in one 3-D place: what it reads, every layer with its real numbers, and its answer	در هر مدلی در یک فضای سه‌بعدی قدم بزنید: آنچه می‌خواند، هر لایه با عددهای واقعی‌اش، و پاسخش
+Walk through the model: from what it reads, past a wall for every layer with the numbers it really handed on, to its answer.	در مدل قدم بزنید: از آنچه می‌خواند، از کنار دیواری برای هر لایه با عددهایی که واقعاً تحویل داده، تا پاسخش.
+What it reads	آنچه می‌خواند
+What was changed does not reach the answers of this kind of model: it computes them from other numbers in its file.	آنچه تغییر کرد به پاسخ‌های این نوع مدل نمی‌رسد: این مدل پاسخ‌ها را از عددهای دیگری در فایلش حساب می‌کند.
+Words are left out one group at a time, and the model speaks or paints again each time. That takes a while: a picture is painted in four steps, and there are more runs when you choose more parts.	کلمه‌ها گروه به گروه کنار گذاشته می‌شوند و مدل هر بار دوباره حرف می‌زند یا نقاشی می‌کند. این کمی طول می‌کشد: هر تصویر در چهار گام کشیده می‌شود، و هر چه بخش‌های بیشتری انتخاب کنید، اجراها بیشتر می‌شوند.
+Writing the behaviour into the weights	در حال نوشتن رفتار در وزن‌ها
+brightness (Hz)	روشنی صدا (Hz)
+loudness	بلندی صدا
+{} is already there and is not empty. Choose another name.	{} از قبل هست و خالی نیست. نام دیگری انتخاب کنید.
+{} like the layer before it	{} شبیه لایهٔ پیش از خود
+{} of {} layers, one run in {} s	{} از {} لایه، یک اجرا در {} ثانیه
+{} seconds of sound	{} ثانیه صدا
+{}: how strong it is at each of {} places of the input	{}: قدرتش در هر یک از {} جایگاه ورودی
+{}: {} features at {} places	{}: {} ویژگی در {} جایگاه

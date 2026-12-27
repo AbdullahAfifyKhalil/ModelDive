@@ -149,3 +149,28 @@ pub fn error_rate(reference: &str, hypothesis: &str, chars: bool) -> (usize, usi
     }
     (prev[h.len()], r.len())
 }
+
+impl AudioModel {
+    /// Whether it turns a text into sound.
+    pub fn speaks(&self) -> bool {
+        matches!(self, AudioModel::Vits(_) | AudioModel::SpeechT5(_) | AudioModel::MusicGen(_))
+    }
+
+    /// The sound it makes of a text, the same every time, and its rate. A voice speaks the whole
+    /// text; music lasts `seconds`.
+    pub fn say(&self, text: &str, seconds: f32) -> Result<(Vec<f32>, u32)> {
+        match self {
+            AudioModel::Vits(v) => v.synthesize(text, &v.deterministic(), |_| {}).map(|s| (s.waveform, s.sample_rate)),
+            AudioModel::SpeechT5(m) => {
+                let voice = m.default_speaker.clone().unwrap_or_else(|| vec![0.0; m.speaker_dim]);
+                m.synthesize(Ok(text), &voice, &Default::default(), |_, _| crate::stop::check().is_ok()).map(|s| (s.waveform, s.sample_rate))
+            }
+            AudioModel::MusicGen(m) => {
+                let steps = m.steps_for(seconds).min(m.max_positions.saturating_sub(1)).max(m.codebooks + 1);
+                let o = crate::musicgen::Options { steps, guidance: m.default_guidance, sample: true, top_k: m.default_top_k, temperature: m.default_temperature, seed: 7 };
+                m.generate(&m.tokenize(text), &o, |_| crate::stop::check().is_ok()).map(|g| (g.audio, g.sampling_rate))
+            }
+            _ => bail!("This model listens, it does not speak"),
+        }
+    }
+}

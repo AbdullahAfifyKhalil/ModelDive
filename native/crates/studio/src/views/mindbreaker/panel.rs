@@ -79,9 +79,7 @@ fn buttons(ui: &mut Ui, a: Rect, y: &mut f32, all: &[(&'static str, String, Butt
     hit
 }
 
-fn percent(v: f32) -> String {
-    format!("{:.0}%", v * 100.0)
-}
+use crate::util::percent;
 
 fn waiting<T>(ui: &mut Ui, a: Rect, y: f32, j: &Job<T>) -> f32 {
     let (k, m) = j.progress.get();
@@ -105,7 +103,8 @@ impl Mindbreaker {
         self.tick(ctx, !ui.input.down);
         let list_w = if body.w >= 1080.0 { 214.0 } else { 0.0 };
         let tools_w = if body.w >= 760.0 { (body.w * 0.29).clamp(270.0, 340.0) } else { 0.0 };
-        let (tools, rest) = if tools_w > 0.0 { ui.trail(body, tools_w) } else { (Rect::new(body.x, body.bottom() - body.h * 0.4, body.w, body.h * 0.4), Rect::new(body.x, body.y, body.w, body.h * 0.6 - 8.0)) };
+        let low = if body.h < 520.0 { 0.34 } else { 0.4 };
+        let (tools, rest) = if tools_w > 0.0 { ui.trail(body, tools_w) } else { (Rect::new(body.x, body.bottom() - body.h * low, body.w, body.h * low), Rect::new(body.x, body.y, body.w, body.h * (1.0 - low) - 8.0)) };
         let mut middle = rest;
         if list_w > 0.0 {
             let (l, m) = ui.lead(rest, list_w);
@@ -115,12 +114,17 @@ impl Mindbreaker {
         if tools_w > 0.0 {
             middle = if ui.state.rtl { middle.pad(12.0, 0.0, 0.0, 0.0) } else { middle.pad(0.0, 0.0, 12.0, 0.0) };
         }
-        let bar = self.toolbar(ui, ctx, middle);
+        let bar = self.toolbar(ui, middle);
         let stage_top = middle.y + bar;
-        let answers_h = (middle.h * 0.36).clamp(118.0, 280.0);
-        let stage = Rect::new(middle.x, stage_top, middle.w, (middle.h - bar - answers_h - 10.0).max(90.0));
-        self.draw_stage(ui, ctx, stage);
-        self.answers(ui, ctx, Rect::new(middle.x, stage.bottom() + 10.0, middle.w, (middle.bottom() - stage.bottom() - 10.0).max(60.0)));
+        // In a low window the stage gives way first, and nothing leaves its own part of the page.
+        let answers_h = (middle.h * 0.36).clamp(118.0, 280.0).min((middle.h - bar) * 0.62);
+        let stage = Rect::new(middle.x, stage_top, middle.w, (middle.h - bar - answers_h - 10.0).max(0.0));
+        if stage.h > 24.0 {
+            self.draw_stage(ui, ctx, stage);
+        }
+        ui.canvas.push_clip(Rect::new(middle.x, middle.y, middle.w, middle.h));
+        self.answers(ui, ctx, Rect::new(middle.x, stage.bottom() + 10.0, middle.w, (middle.bottom() - stage.bottom() - 10.0).max(0.0)));
+        ui.canvas.pop_clip();
 
         // Two rows when the words do not fit in one, so that no tool is out of sight.
         let one = crate::components::segmented_width(ui, &TABS) <= tools.w;
@@ -152,7 +156,7 @@ impl Mindbreaker {
             let end = match self.tab {
                 0 => self.tools_shape(ui, ctx, a),
                 1 => self.tools_weights(ui, a),
-                2 => self.tools_behaviour(ui, ctx, a),
+                2 => self.tools_behaviour(ui, a),
                 3 => self.tools_teach(ui, ctx, a),
                 4 => self.tools_measure(ui, ctx, a),
                 _ => self.tools_more(ui, ctx, a),
@@ -162,7 +166,7 @@ impl Mindbreaker {
     }
 
     /// How the model is drawn, how far apart, and back and forth in time.
-    fn toolbar(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) -> f32 {
+    fn toolbar(&mut self, ui: &mut Ui, r: Rect) -> f32 {
         let t = ui.theme.clone();
         let (undo, redo, all) = (tr("Undo"), tr("Redo"), tr("Put everything back"));
         let looks_w = crate::components::segmented_width(ui, &LOOKS).min(r.w);
@@ -208,7 +212,7 @@ impl Mindbreaker {
             ui.label(Rect::new(r.x, r.y + h, r.w, 16.0), &self.heat_means(), 11.5, Font::Regular, t.muted);
             h += 20.0;
         } else if self.look == 3 && self.found.is_none() {
-            let text = if self.text_model(ctx) { tr("Find a behaviour first (Behaviour, on the side): then arrows show which way it points after every block.") } else { tr("Arrows show behaviours, which only language models have.") };
+            let text = tr("Find a behaviour first (Behaviour, on the side): then arrows show which way it points after every block.");
             ui.label(Rect::new(r.x, r.y + h, r.w, 16.0), &text, 11.5, Font::Regular, t.muted);
             h += 20.0;
         }
@@ -835,25 +839,43 @@ impl Mindbreaker {
         if n > 1 && cols.is_multiple_of(n) { n } else { 0 }
     }
 
-    fn tools_behaviour(&mut self, ui: &mut Ui, ctx: &mut Ctx, a: Rect) -> f32 {
+    fn tools_behaviour(&mut self, ui: &mut Ui, a: Rect) -> f32 {
         let t = ui.theme.clone();
         let mut y = a.y;
-        if !self.text_model(ctx) {
-            return y + say(ui, a, y, &tr("Behaviours are found in language models that write. For this model, use Shape, Weights and Teach."), t.muted);
-        }
-        y += say(ui, a, y, &tr("Texts with a behaviour and texts without it show where in the model it lives. Then take it out, or push it in."), t.ink2);
-        let mut names: Vec<String> = texts::READY.iter().map(|p| tr(p.0)).collect();
-        names.push(tr("My own texts"));
+        let Some(body) = self.was_model.clone() else {
+            return y + say(ui, a, y, &tr("The model is still waking up. Try again in a moment."), t.muted);
+        };
+        let writes = matches!(body, Body::Text(_));
+        // What an example is for this kind of model.
+        let (reads, counted) = match &body {
+            Body::Any(h) => {
+                let f = input::fields(h);
+                (f.0, f.2)
+            }
+            _ => (Field::Text, None),
+        };
+        y += say(ui, a, y, &tr("Examples with a behaviour and examples without it show where in the model it lives. Then take it out, or push it in."), t.ink2);
+        let how = match (reads, counted) {
+            (Field::Text, _) => tr("Each example is a text."),
+            (Field::None, Some(what)) => trf("Each example is one of the model's own, by its number: #3 is number 3 of what is counted under “{}”.", &[&tr(what)]),
+            (_, Some(what)) => trf("Each example is a file, or one of the model's own by its number: #3 is number 3 of what is counted under “{}”.", &[&tr(what)]),
+            _ => tr("Each example is a file. The path of a folder stands for all the files in it."),
+        };
+        y += say(ui, a, y, &how, t.muted);
+        let ready = texts::ready(&body);
+        let mut names: Vec<String> = ready.iter().map(|p| tr(p.0)).collect();
+        names.push(tr("My own examples"));
+        self.preset = self.preset.min(ready.len());
         if let Some(i) = act::dropdown(ui, "find", id("mb-ready"), Rect::new(a.x, y, a.w, 28.0), &names, self.preset) {
             self.preset = i;
-            if let Some(p) = texts::READY.get(i) {
+            if let Some(p) = ready.get(i) {
                 (self.with, self.without) = (p.1.into(), p.2.into());
             } else {
                 (self.with, self.without) = (String::new(), String::new());
             }
         }
         y += 36.0;
-        for (k, name) in [(0, tr("Texts with it, one on each line")), (1, tr("Texts without it, one on each line"))] {
+        for (k, name) in [(0, tr("Examples with it, one on each line")), (1, tr("Examples without it, one on each line"))] {
             ui.label(Rect::new(a.x, y, a.w, 16.0), &name, 11.5, Font::Medium, t.ink2);
             let slot = if k == 0 { &mut self.with } else { &mut self.without };
             act::text_area(ui, "find", id("mb-texts") ^ (k + 1), Rect::new(a.x, y + 18.0, a.w, 74.0), slot, &name);
@@ -862,17 +884,14 @@ impl Mindbreaker {
         if let Some(j) = &self.finding {
             y += waiting(ui, a, y, j);
         } else if buttons(ui, a, &mut y, &[("find", if self.found.is_some() { tr("Find again") } else { tr("Find it") }, ButtonKind::Primary, true)]).is_some() {
-            if self.was_model.is_none() {
-                self.ask_now = true;
-            }
             self.find();
         }
         let Some(f) = self.found.clone() else { return y };
         let best = &f.floors[f.best];
-        let line = if best.correct * 4 < best.xy.len() * 3 { trf("No clear direction: the best block, {}, sorts {} of {} texts, and a coin sorts half.", &[&(f.best + 1), &best.correct, &best.xy.len()]) } else { trf("Clearest after block {}: {} of {} texts sorted right.", &[&(f.best + 1), &best.correct, &best.xy.len()]) };
+        let line = if best.correct * 4 < best.xy.len() * 3 { trf("No clear direction: the best layer, {}, sorts {} of {} examples, and a coin sorts half.", &[&(f.best + 1), &best.correct, &best.xy.len()]) } else { trf("Clearest after layer {}: {} of {} examples sorted right.", &[&(f.best + 1), &best.correct, &best.xy.len()]) };
         y += say(ui, a, y, &line, t.ink);
         let sep: Vec<f32> = f.floors.iter().map(|x| x.fisher).collect();
-        line_chart(ui, Rect::new(a.x, y, a.w, 92.0), &[Series { name: &tr("Separation"), values: &sep, color: t.series }], &|i| trf("Block {}", &[&(i + 1)]));
+        line_chart(ui, Rect::new(a.x, y, a.w, 92.0), &[Series { name: &tr("Separation"), values: &sep, color: t.series }], &|i| trf("Layer {}", &[&(i + 1)]));
         y += 100.0;
         let what = tr("Behaviour changed");
         modeldive_ui::audit::bind("behaviour");
@@ -889,10 +908,10 @@ impl Mindbreaker {
         let mut moved = dial(ui, "behaviour", "mb-strength", a, &mut y, &tr("Strength"), &shown, &mut self.cut.strength, lo, if push { 3.0 } else { 2.0 });
         let layers = self.cut.dirs.len().max(2);
         let mut centre = self.cut.centre + 1.0;
-        moved |= dial(ui, "behaviour", "mb-centre", a, &mut y, &tr("Middle of the brush"), &trf("block {}", &[&format!("{centre:.0}")]), &mut centre, 1.0, layers as f32);
+        moved |= dial(ui, "behaviour", "mb-centre", a, &mut y, &tr("Middle of the brush"), &trf("layer {}", &[&format!("{centre:.0}")]), &mut centre, 1.0, layers as f32);
         self.cut.centre = centre - 1.0;
-        moved |= dial(ui, "behaviour", "mb-radius", a, &mut y, &tr("How many blocks it reaches"), &format!("{:.1}", self.cut.radius), &mut self.cut.radius, 0.3, layers as f32);
-        if !push {
+        moved |= dial(ui, "behaviour", "mb-radius", a, &mut y, &tr("How many layers it reaches"), &format!("{:.1}", self.cut.radius), &mut self.cut.radius, 0.3, layers as f32);
+        if !push && writes {
             for (name, slot) in [(tr("From attention"), &mut self.cut.attention), (tr("From the feed-forward part"), &mut self.cut.mlp), (tr("Keep the length of the weights"), &mut self.cut.keep_norm)] {
                 moved |= act::checkbox(ui, "behaviour", Rect::new(a.x, y, a.w, 22.0), &name, slot);
                 y += 26.0;
@@ -905,6 +924,9 @@ impl Mindbreaker {
         y += 28.0;
         if moved {
             self.dirty = Some(what);
+        }
+        if !writes {
+            y += say(ui, a, y, &tr("The change is made inside the model while it answers. Saving writes it into the weights where they can hold it exactly, checks the written model, and says so when they cannot."), t.muted);
         }
         y + say(ui, a, y, &tr("If the random push changes the answer as much, it is the push and not the behaviour."), t.muted)
     }
@@ -981,7 +1003,7 @@ impl Mindbreaker {
                 y += say(ui, a, y, &tr("No change helped with examples it had not seen, so the model stays as it was."), t.warning);
             }
             y += say(ui, a, y, &digits(&line), t.ink);
-            y += say(ui, a, y, &trf("Taught with {} examples, judged by {}.", &[&l.taught, &l.kept_back]), t.muted);
+            y += say(ui, a, y, &if l.kept_back == 0 { trf("Taught with {} examples. None could be kept back, so this is measured on what it was taught with.", &[&l.taught]) } else { trf("Taught with {} examples, judged by {}.", &[&l.taught, &l.kept_back]) }, t.muted);
             if l.loss.len() > 1 {
                 line_chart(ui, Rect::new(a.x, y, a.w, 110.0), &[Series { name: &if matches!(l.score, Score::Close | Score::Points) { tr("Best so far") } else { tr("Loss") }, values: &l.loss, color: t.series }], &|i| trf("Step {}", &[&(i + 1)]));
                 y += 118.0;
@@ -1001,7 +1023,7 @@ impl Mindbreaker {
         } else {
             let ready = !self.table.touched() || self.changed.as_ref().is_some_and(|c| c.0 == self.weights_rev && matches!(c.1.result, Some(Ok(_)))) || self.was_model.is_none();
             if buttons(ui, a, &mut y, &[("measure", tr("Measure both"), ButtonKind::Primary, ready)]).is_some() {
-                self.measure(ctx);
+                self.measure();
             }
         }
         let Some((rev, r)) = &self.report else { return y };

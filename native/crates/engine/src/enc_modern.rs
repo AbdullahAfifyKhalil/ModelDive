@@ -136,6 +136,7 @@ impl Modern {
                 }
             }
             nn::add(&mut h, &l.wo.forward(&gated, n));
+            crate::inner::layer(at, &mut h, d);
             if keep {
                 states.push(h.clone());
                 attention.push(probs);

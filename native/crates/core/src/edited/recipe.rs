@@ -85,6 +85,10 @@ impl Edits {
             }
             own.file_name().map(|n| beside.join(n)).filter(|p| p.exists()).ok_or_else(|| Error::new(format!("The model these changes belong to is not there any more: {p}")))
         };
+        // One small file cannot belong to another, let alone to itself.
+        if j.get("model").and_then(Json::as_str).is_some_and(|m| Path::new(m).extension().is_some_and(|x| x == EXTENSION)) {
+            bail!("The model of a Mindbreaker file cannot be a Mindbreaker file");
+        }
         let mut e = Edits { path: find(j.get("model").and_then(Json::as_str).unwrap_or(""))?, ..Default::default() };
         if let Some(b) = j.get("after").filter(|b| !matches!(b, Json::Null)) {
             e.base = Some(Arc::new(Edits::from_json(b, beside)?));

@@ -1,7 +1,9 @@
-//! Behaviours to look for in a language model: texts that have it, and texts about the same
+//! Behaviours to look for in a model: texts that have it, and texts about the same
 //! things that do not. Everything found and changed comes from the difference between the two.
 
 use super::super::f3d_concept::{NEG, POS};
+use super::super::relies_input::{self as input, Field};
+use super::run::Body;
 use crate::lang::mark;
 
 /// (name, with it, without it).
@@ -68,6 +70,25 @@ Snow falls when water vapour freezes in cold clouds.
 A lantern is a portable light with a protective case.",
     ),
 ];
+
+/// Even digits against odd ones, which both shipped networks tell apart inside, and round ones (0, 6,
+/// 8, 9) against straight ones (1, 4, 7), which they do not: by their places among the ten.
+const DIGITS: [(&str, &str, &str); 2] = [(mark("Even / Odd digits"), "#1\n#3\n#5\n#7\n#9", "#2\n#4\n#6\n#8\n#10"), (mark("Round / Straight digits"), "#1\n#7\n#9\n#10", "#2\n#5\n#8")];
+const WAVES: [(&str, &str, &str); 1] = [(mark("Two waves / The other two"), "#1\n#2", "#3\n#4")];
+/// Kinds whose own examples are counted.
+const COUNTED: [(&str, &str, &str); 1] = [(mark("The first examples / The next ones"), "#1\n#2\n#3", "#4\n#5\n#6")];
+
+/// The behaviours offered for a kind of model: (name, with it, without it).
+pub fn ready(b: &Body) -> &'static [(&'static str, &'static str, &'static str)] {
+    let Body::Any(h) = b else { return &READY };
+    match input::fields(h) {
+        (_, _, Some("Digit")) => &DIGITS,
+        (Field::Text, ..) => &READY,
+        (_, _, Some("Wave")) => &WAVES,
+        (_, _, Some(_)) => &COUNTED,
+        _ => &[],
+    }
+}
 
 pub fn lines(s: &str) -> Vec<String> {
     s.lines().map(str::trim).filter(|l| !l.is_empty()).map(str::to_string).collect()

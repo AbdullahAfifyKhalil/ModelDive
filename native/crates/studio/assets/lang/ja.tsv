@@ -9793,8 +9793,8 @@ Score the fine-tuned adapter against your base model on held-out prompts.	テス
 Scrub to that layer and inspect which tokens the heads are actually attending to.	その層へ移動し、各ヘッドが実際にどのトークンへ注目しているか確認します。
 Search all views, workflows, and actions (⌘K)	全ビュー・ワークフロー・操作を検索 (⌘K)
 Self-contained report with charts, prompt, layer/head, runs & notes	グラフ・プロンプト・層/ヘッド・履歴・メモを含む単体レポート
-Show all 95 pro tools →	全 95 個のプロツールを表示 →
-Show all 95 pro views in the sidebar	サイドバーに全 95 個のプロビューを表示
+Show all 96 pro tools →	全 96 個のプロツールを表示 →
+Show all 96 pro views in the sidebar	サイドバーに全 96 個のプロビューを表示
 Shrink a model for my computer	この PC 向けにモデルを軽量化
 Simple	シンプル
 Software updates	ソフトウェアアップデート
@@ -9968,7 +9968,7 @@ votes	票
 25 Languages	25 言語
 3-D & VR	3-D & VR
 36 Formats	36 形式
-95 Views	95 ビュー
+96 Views	96 ビュー
 Activation patching needs non-empty prompts.	アクティベーションパッチには空でないプロンプトが必要です。
 Active RAM: {} MB	使用中 RAM: {} MB
 Algorithms (1,041)	アルゴリズム (1,041)
@@ -10068,7 +10068,7 @@ A blueprint of how data flows from input tokens through layers to the final next
 A model's identity card: how many parameters (weights) and stacked layers make up its brain.	モデルのプロフィール：いくつのパラメータ（重み）と層で脳が構成されているかを示します。
 AI reads numbers, not letters. Every coloured piece below is one token ID fed into the network.	AI は文字ではなく数字を読みます。下の色付きピースがネットワークに入るトークン ID です。
 Active workspace modules	有効なワークスペースモジュール
-All 95 views, full controls, and telemetry in the top and status bars.	全 95 ビュー、全コントロール、上部・ステータスバーの詳細計測を表示します。
+All 96 views, full controls, and telemetry in the top and status bars.	全 96 ビュー、全コントロール、上部・ステータスバーの詳細計測を表示します。
 AlphaFold 3-D Proteins, Genomics, Datasets, Datasets 3-D & Recordings	AlphaFold 3D タンパク質、ゲノミクス、データセット、3D データセット、録画
 Attention & Inside Layers	アテンションと内部層
 Back to Overview	概要に戻る
@@ -10210,7 +10210,7 @@ Show a calm plain-English explanation strip at the top of key views in Simple mo
 Show machine learning & AI algorithms	機械学習・AI アルゴリズムを表示
 Show plain-English beginner guides inside views	ビュー内にわかりやすい初心者ガイドを表示する
 Shrink, fine-tune & build	軽量化・微調整・構築
-Simple keeps everyday tools calm and focused; Advanced unlocks all 95 pro views and controls.	シンプルは基本ツールを静かに保ち、詳細は全 95 ビューとプロ設定を開放します。
+Simple keeps everyday tools calm and focused; Advanced unlocks all 96 pro views and controls.	シンプルは基本ツールを静かに保ち、詳細は全 96 ビューとプロ設定を開放します。
 Skip for now	今はスキップ
 Skip setup	セットアップをスキップ
 Skip this version	このバージョンをスキップ
@@ -10226,7 +10226,7 @@ Steady	標準
 Step through neural network equations at Beginner level with plain explanations.	初心者向けのやさしい解説でニューラルネットの数式を順に追います。
 Stream remote models straight from the Hugging Face Hub	Hugging Face Hub からリモートモデルを直接ストリーミング
 Style & pace	スタイルとペース
-Switch the whole app between Simple (calm, essential tools) and Advanced (all 95 pro views & controls)	アプリ全体をシンプル（静か・基本ツール）と詳細（全 95 ビューとプロ機能）で切替
+Switch the whole app between Simple (calm, essential tools) and Advanced (all 96 pro views & controls)	アプリ全体をシンプル（静か・基本ツール）と詳細（全 96 ビューとプロ機能）で切替
 Switch to Advanced layout	詳細レイアウトに切り替え
 Switch to Simple layout	シンプルレイアウトに切り替え
 Taking a course or self-studying — interactive visuals & intuition	授業や独学で学習中 — インタラクティブ可視化と直感的理解
@@ -10278,7 +10278,7 @@ Nice! Press ⌘K anytime to jump even faster	いいですね！いつでも ⌘K
 Open a model — or try the demo	モデルを開く — またはデモを試す
 Personalise ModelDive anytime	ModelDive をいつでもカスタマイズ
 Sidebar	サイドバー
-Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 95 pro views.	シンプルは日常ツールをすっきり保ちます。95 のプロ向けビューが必要ならいつでもアドバンスへ。
+Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 96 pro views.	シンプルは日常ツールをすっきり保ちます。96 のプロ向けビューが必要ならいつでもアドバンスへ。
 Simple or Advanced, anytime	シンプルとアドバンスをいつでも切替
 Stuck on a chart or term? Open Ask AI anytime — it sees your active view and explains it clearly.	グラフや用語で迷ったら Ask AI を開きましょう。表示中の画面を見てわかりやすく解説します。
 Switched live! Watch the sidebar update	リアルタイムに切替完了！サイドバーの変化を見てください
@@ -19969,3 +19969,641 @@ zip(said, truth) walks through both lists together. Count the hits and divide.	z
 {} × {} × {} = {} runs to try	{} × {} × {} = 試す実行は {} 通り
 “{}”: with no blank between them, two l became one	「{}」：間に空白記号がないので、2つの l が1つになりました
 do it	実行
+"{}" is not a number, and this model answers with a number.	「{}」は数ではありませんが、このモデルは数で答えます。
+"{}" is not one of the answers this model can give ({}…).	「{}」は、このモデルが出せる答えではありません（{}…）。
+0-15, 20 (blank: all)	0-15, 20（空欄：すべて）
+A behaviour is changed too, and that lives in the weights only after saving. Save a copy and open it.	振る舞いも変更されています。これは保存して初めて重みに入ります。コピーを保存して開いてください。
+A copy is a model like any other. A small .mindbreaker file only holds the changes and opens the model with them.	コピーは、ほかと同じ1つのモデルです。小さな .mindbreaker ファイルは変更だけを持ち、開くとモデルに変更が加わります。
+A file (blank: the model's own example)	ファイル（空欄：モデル付属の例）
+A list of changes	変更のリスト
+A model is a stack of blocks. Take one out, ask the same question again, and you see what it was good for.	モデルはブロックの積み重ねです。1つ取り出して同じ質問をもう一度すると、そのブロックが何の役に立っていたかがわかります。
+A model needs at least one block here.	モデルには、ここに少なくとも1つのブロックが必要です。
+A model with blocks of the same shape	同じ形状のブロックを持つモデル
+Also try a random push of the same size	同じ大きさのランダムな押しも試す
+Analysing models	モデルを分析する
+Any model works: open one, and it lies here in pieces.	どんなモデルでも使えます。開くと、部品に分かれてここに並びます。
+Arrows show behaviours, which only language models have.	矢印は振る舞いを示します。振る舞いがあるのは言語モデルだけです。
+As it is now	今の状態
+As it was	元の状態
+Ask for a change in words	変更を言葉で頼む
+Asking both about your data	あなたのデータについて両方に質問しています
+Asking the changed model	変更したモデルに質問中
+Asking the model as it was	元のモデルに質問中
+Asking with a random push	ランダムな押しを加えて質問中
+Attention heads (press to silence)	アテンションヘッド（押すと無効）
+Behaviour	振る舞い
+Behaviour changed	振る舞いを変更しました
+Behaviours are found in language models that write. For this model, use Shape, Weights and Teach.	振る舞いを見つけられるのは、文章を書く言語モデルです。このモデルでは「形状」「重み」「教える」を使ってください。
+Best so far	これまでの最良
+Block {} of another model	別のモデルのブロック {}
+Block {} of another model put in	別のモデルのブロック {} を入れました
+Blocks taken out: {}. Right answers: {}	取り出したブロック：{}。正解：{}
+Both answers	両方の答え
+Brighter blocks tell the two kinds of text apart better.	明るいブロックほど、2種類のテキストをよく見分けます。
+Brighter pieces are further from the original.	明るい部品ほど、元のモデルから離れています。
+Brighter pieces hold more weights.	明るい部品ほど、多くの重みを持っています。
+Bring a block from another model	別のモデルからブロックを持ってくる
+Build one model out of several	複数のモデルから1つを作る
+Change one thing at a time. After two changes at once, you cannot tell which one helped.	変えるのは一度に1つだけ。同時に2つ変えると、どちらが効いたのかわかりません。
+Change places with	場所を入れ替える相手
+Change the picture	表示を変える
+Change weights	重みを変える
+Changes: {}. The model file is still the same.	変更：{}。モデルファイルは元のままです。
+Cheerful / Gloomy	陽気 / 陰気
+Choose a folder of pictures that the made ones should be more like.	生成する画像を近づけたい画像のフォルダーを選んでください。
+Choose a graph with known answers first.	先に、答えがわかっているグラフを選んでください。
+Choose a piece	部品を選ぶ
+Choose the data to teach with first.	先に、教えるためのデータを選んでください。
+Clearest after block {}: {} of {} texts sorted right.	ブロック {} の後が最もはっきりしています：{} / {} 件のテキストを正しく分けました。
+Column {} changed	列 {} を変更しました
+Compare every weight with another model	すべての重みを別のモデルと比べる
+Connects models, data and tools into one flow with blocks you drag.	ドラッグできるブロックで、モデル、データ、ツールを1つの流れにつなぎます。
+Converting models	モデルを変換する
+Directions	方向
+Distance of its guesses	予測の隔たり
+Done again: {}	やり直しました：{}
+Double	2倍にする
+Double a block	ブロックを2倍にする
+Double it	2倍にする
+Double the column	この列を2倍にする
+Double the row	この行を2倍にする
+Drag over the numbers to paint them. Blue and red are the two signs, strong colours large numbers.	数の上をドラッグして塗ります。青と赤は正負の符号、濃い色は大きな数です。
+Drop here to double it	ここに落とすと2倍になります
+Drop here to take it out	ここに落とすと取り出します
+Each of these works on a copy with your changes, which then becomes the open model.	どれも変更を含むコピーに対して行われ、そのコピーが開いているモデルになります。
+Edit with recipes: remove, prune, teach a fact	レシピで編集：削除、枝刈り、事実を教える
+Editing models	モデルを編集する
+Eight engines, all our own	8つのエンジン、すべて自社製
+Every model at work in 3-D, on the screen or in a headset. Language models become a world to walk through.	どのモデルも、働く様子を画面やヘッドセットで 3D で見られます。言語モデルは歩き回れる世界になります。
+Everything else that can be done to a model.	モデルに対してできる、そのほかのすべて。
+Everything put back	すべて元に戻しました
+Explode	展開
+Find a behaviour	振る舞いを見つける
+Find a behaviour first (Behaviour, on the side): then arrows show which way it points after every block.	先に振る舞いを見つけてください（横の「振る舞い」）。すると、各ブロックの後でそれがどちらを向くかを矢印が示します。
+Find again	もう一度探す
+Find it	探す
+From column	開始列
+From nothing, by fine-tuning with LoRA, or by teaching any kind of model in Mindbreaker, with your own data.	ゼロから、LoRA での微調整で、または Mindbreaker でどんな種類のモデルにも教えて。自分のデータを使えます。
+From row	開始行
+From the feed-forward part	フィードフォワード部分から
+Give a folder of pictures. Small changes that make its own pictures more like them are kept.	画像のフォルダーを渡してください。モデルが作る画像をそれらに近づける小さな変更が残ります。
+Give a folder with one folder of pictures for each answer.	答えごとに画像フォルダーが1つずつ入ったフォルダーを渡してください。
+Give a table of numbers over time. It foresees stretches that are already known, and small changes that come closer are kept.	時間に沿った数の表を渡してください。すでに結果がわかっている区間を予測し、より近づく小さな変更が残ります。
+Give a table with the right answer in its last column, or a folder with one folder of pictures for each answer. The last layer learns from it; every fifth example is kept back to judge by.	最後の列に正解がある表か、答えごとに画像フォルダーが1つずつ入ったフォルダーを渡してください。最後の層がそこから学びます。例の5つに1つは評価用に取り分けます。
+Give a table with what is asked and the right answer in its last column, or a folder with one folder for each answer. Small changes that answer better are kept; every fifth example is kept back to judge by.	質問の内容があり最後の列に正解がある表か、答えごとにフォルダーが1つずつ入ったフォルダーを渡してください。よりよく答える小さな変更が残ります。例の5つに1つは評価用に取り分けます。
+Give a table: a description and a picture on each line. Small changes that paint closer to the pictures are kept. This takes long.	表を渡してください：各行に説明と画像。画像により近く描ける小さな変更が残ります。これには長い時間がかかります。
+Give a table: a text and a recording of it on each line. Small changes that sound closer to the recordings are kept.	表を渡してください：各行にテキストとその録音。録音により近く聞こえる小さな変更が残ります。
+Give at least four examples: a table with what is asked and the answer in its last column, a folder with one folder for each answer, or recordings with a text of the same name beside each.	例を4つ以上渡してください：質問の内容があり最後の列に答えがある表、答えごとにフォルダーが1つずつ入ったフォルダー、またはそれぞれの横に同じ名前のテキストがある録音。
+Give at least two texts with the behaviour and two without it, one on each line.	その振る舞いを含むテキストと含まないテキストを、それぞれ2つ以上、1行に1つずつ渡してください。
+Give texts, or questions with their answers. The model as it stands here learns from them, and what it learned becomes one more change you can undo.	テキスト、または質問と答えを渡してください。モデルはここにある今の状態からそれを学び、学んだことは取り消せる変更として1つ加わります。
+Go on with it	これで続ける
+Head {} silenced	ヘッド {} を無効にしました
+Heat	ヒート
+How close its answers are	答えの近さ
+How do you feel about rainy days?	雨の日をどう思いますか。
+How far each piece moved	各部品が動いた量
+How loud	強さの度合い
+How many blocks it reaches	届くブロックの数
+If the random push changes the answer as much, it is the push and not the behaviour.	ランダムな押しでも答えが同じくらい変わるなら、効いているのは押したことであり、振る舞いではありません。
+In games it had not played before, it gets {} points; before {}.	遊んだことのないゲームでは {} 点、以前は {} 点でした。
+It answers about a graph whose answers are known. Small changes that answer better are kept. Blank: the graph it was made for.	答えがわかっているグラフについて答えます。よりよく答える小さな変更が残ります。空欄：このモデルが作られた対象のグラフ。
+It answers with {} numbers: {}…	{} 個の数で答えます：{}…
+It cannot stand there.	そこには置けません。
+It guesses what its users chose last. Small changes that guess better are kept. No data is needed when its own is beside it.	ユーザーが最後に何を選んだかを推測します。よりよく当たる小さな変更が残ります。モデル自身のデータが横にあれば、データは要りません。
+It has grown	大きくなった
+It holds no numbers that can be read.	読み取れる数がありません。
+It is damaged	壊れた
+It is there already.	すでにそこにあります。
+It plays its own game again and again. Small changes that win more points are kept. No data is needed.	自分のゲームを何度も繰り返し遊びます。より多くの点を取れる小さな変更が残ります。データは要りません。
+Its error on what was kept back went from {} to {} (less is better).	取り分けたデータでの誤差は {} から {} になりました（小さいほど良い）。
+Its game is not built in.	このモデルのゲームは内蔵されていません。
+Keep it	残す
+Keep the length of the weights	重みの長さを保つ
+Keep the list to do the same again later. Or save a whole new model when you like the result.	リストを取っておけば、後で同じことをもう一度できます。結果が気に入ったら、新しいモデルとして丸ごと保存することもできます。
+Let a piece go	部品を放す
+Let go and it changes places with {}	放すと {} と場所が入れ替わります
+Let go to double {}	放すと {} を2倍にします
+Let go to put it at the end	放すと最後に置きます
+Let go to put it before {}	放すと {} の前に置きます
+Let go to put {} back	放すと {} を元に戻します
+Let go to silence {}	放すと {} を無効にします
+Let go to take {} out	放すと {} を取り出します
+Look at two things. Does it do the new job better? And can it still do what it could before?	見るのは2つです。新しい仕事はうまくなったか。そして、前にできたことが今もできるか。
+Looking for the behaviour	振る舞いを探しています
+Make it smaller, change its format, merge it or add a LoRA	小さくする、形式を変える、マージする、LoRA を追加する
+Make more changes. How big does the list get?	変更を増やしてみましょう。リストはどれだけ大きくなるでしょうか。
+Makes models smaller, changes their format, merges them and adds adapters.	モデルを小さくし、形式を変え、マージし、アダプターを追加します。
+Many at once	まとめて変更
+Measure both	両方を計測する
+Measuring both models	両方のモデルを計測中
+Meet Mindbreaker. Take any model apart, move a piece, and see at once how its answers change.	Mindbreaker の登場です。どんなモデルも分解し、部品を動かして、答えがどう変わるかをその場で見られます。
+Middle of the brush	ブラシの中心
+Mindbreaker	Mindbreaker
+Mindbreaker: move, silence or change any part of any model, and see what it does.	Mindbreaker：どんなモデルのどの部分も、動かし、無効にし、変更して、何が起きるかを見られます。
+ModelDive cannot run this kind of model, so changes are made without a try. They can still be saved.	ModelDive はこの種類のモデルを動かせないので、変更は試さずに行われます。保存はできます。
+Models in 3-D	3D で見るモデル
+Move a piece	部品を動かす
+My own texts	自分のテキスト
+No change helped with examples it had not seen, so the model stays as it was.	見たことのない例で役に立つ変更はなかったので、モデルは元のままです。
+No clear direction: the best block, {}, sorts {} of {} texts, and a coin sorts half.	はっきりした方向はありません。一番良いブロック {} でも、正しく分けたのは {} / {} 件で、コイン投げでも半分は当たります。
+No examples were found. Give a table with the answer in its last column, or a folder with one folder of pictures for each answer.	例が見つかりませんでした。最後の列に答えがある表か、答えごとに画像フォルダーが1つずつ入ったフォルダーを渡してください。
+No, never	いいえ、絶対にだめ
+Nothing is changed yet.	まだ何も変更されていません。
+Nothing is changed yet. Drag a block, or turn something in the tools on the side.	まだ何も変更されていません。ブロックをドラッグするか、横のツールで何かを調整してください。
+Nothing is changed yet. What you change can be kept here as a copy.	まだ何も変更されていません。変更したものは、ここでコピーとして残せます。
+Nothing to take apart	分解するものがありません
+Of them zero	そのうちゼロ
+Off by, on average	平均の誤差
+On examples it was not taught with, it is off by {} on average; before by {}.	教えていない例では、平均の誤差は {}、以前は {} でした。
+On examples it was not taught with, its answers are {} of the way to the right ones; before {}.	教えていない例では、答えは正解までの道のりの {} に達しています。以前は {} でした。
+On examples it was not taught with, {} are right; before {}.	教えていない例では、正解は {}、以前は {} でした。
+On this question. Others may need it.	この質問ではそうです。ほかの質問では必要かもしれません。
+Only the changes were saved, because a full copy is not possible: {}.	完全なコピーは作れないため、変更だけを保存しました：{}。
+Open a model first	先にモデルを開いてください
+Open the original again	元のモデルをもう一度開く
+Open the other model first.	先にもう1つのモデルを開いてください。
+Opening the other model	もう1つのモデルを開いています
+Opens every common model file, looks at any weight, and never runs code hidden in a file.	よく使われるモデルファイルをすべて開き、どの重みも見られます。ファイルに隠れたコードは決して実行しません。
+Own data to test with (may stay blank)	テスト用の自分のデータ（空欄でも可）
+Own text to test with (may stay blank)	テスト用の自分のテキスト（空欄でも可）
+Pipelines you draw	描いて作るパイプライン
+Points in its game	ゲームの得点
+Points {}° away from the clearest block; its length is {}	最もはっきりしたブロックから {}° ずれた向きで、長さは {} です
+Polite / Rude	丁寧 / 失礼
+Press Ask both.	「両方に聞く」を押してください。
+Push it	押す
+Put it in here	ここに入れる
+Random noise added	加えるランダムなノイズ
+Random push (to compare)	ランダムな押し（比較用）
+Reading models	モデルを読む
+Reading ordinary text with both	両方のモデルで普通のテキストを読んでいます
+Row {} changed	行 {} を変更しました
+Row {}, column {}	行 {}、列 {}
+Running models	モデルを動かす
+Same next word	次の単語の一致
+Save a copy…	コピーを保存…
+Save and more	保存とその他
+Save only the changes…	変更だけを保存…
+Save the changed model	変更したモデルを保存する
+Saved: {} ({})	保存しました：{}（{}）
+Saving the changed model	変更したモデルを保存中
+Seconds for the test	テストの秒数
+Seeing how far each part moved	各部分がどれだけ動いたかを調べています
+Seeing how it does now	今の出来を調べています
+Seeing your examples through the model	あなたの例をモデルに通しています
+Separation	分離度
+Set to	値を設定
+Shows what an answer relies on, how healthy the weights are and how good the model is.	答えが何に基づいているか、重みが健全か、モデルがどれだけ良いかを示します。
+Silence it	無効にする
+Silence the column	この列を無効にする
+Silence the row	この行を無効にする
+Silenced. Drag it back to wake it.	無効になっています。ドラッグして戻すと、また働きます。
+Smaller models are often made this way, after a careful test.	小さなモデルは、慎重にテストしたうえで、よくこの方法で作られます。
+Smallest weights set to zero	ゼロにする小さな重み
+Solid	ソリッド
+Some blocks are missed at once. Others are hardly missed, because their neighbours do a similar job.	なくなるとすぐ困るブロックもあれば、ほとんど困らないブロックもあります。隣のブロックが似た仕事をしているからです。
+Start with another model	別のモデルでやり直す
+Step {}	ステップ {}
+Step {} of {}, loss {}	ステップ {} / {}、損失 {}
+Story / Facts	物語 / 事実
+Strength of the change	変更の強さ
+Sure / Careful	自信あり / 慎重
+Take a model apart	モデルを分解する
+Take a model apart with your mouse. Drag its blocks, change its weights, find a habit and remove it, teach it with your data, and see both answers side by side.	マウスでモデルを分解します。ブロックをドラッグし、重みを変え、癖を見つけて取り除き、自分のデータで教え、2つの答えを並べて見られます。
+Take any model apart by hand: drag blocks, paint weights, change behaviours, teach it, and compare it with the original	どんなモデルも手で分解：ブロックをドラッグし、重みを塗り、振る舞いを変え、教えて、元のモデルと比べます
+Take blocks out. Which ones can the model do without?	ブロックを取り出してみましょう。モデルはどれがなくてもやっていけるでしょうか。
+Take it apart	分解してみる
+Take it out	取り出す
+Take out or push a behaviour	振る舞いを取り除く、または押す
+Taken out. Drag it back to put it in again.	取り出されています。ドラッグして戻すと、また入ります。
+Talk with it	モデルと話す
+Taught with your data	自分のデータで教えました
+Taught with {} examples, judged by {}.	{} 個の例で教え、{} 個で評価しました。
+Teach	教える
+Teach with data	データで教える
+Teaching the model	モデルに教えています
+Test it on many questions first	まず多くの質問で試す
+Text, pictures, sound, tables, graphs, forecasts, games and biology, on your processor or graphics card.	テキスト、画像、音、表、グラフ、予測、ゲーム、生物学を、お使いのプロセッサやグラフィックカードで動かします。
+Texts with a behaviour and texts without it show where in the model it lives. Then take it out, or push it in.	ある振る舞いを含むテキストと含まないテキストから、それがモデルのどこにあるかがわかります。その後、取り除くことも、押し込むこともできます。
+Texts with it, one on each line	振る舞いを含むテキスト（1行に1つ）
+Texts without it, one on each line	振る舞いを含まないテキスト（1行に1つ）
+The app follows the list while it reads the file. The file itself stays as it was.	アプリはファイルを読みながらリストに従います。ファイル自体は元のままです。
+The blocks of that model have other shapes, so they do not fit in this one.	そのモデルのブロックは形状が違うので、このモデルには合いません。
+The brush covers {}% here	ここではブラシが {}% かかっています
+The change is kept in a list of its own.	変更は専用のリストに保存されます。
+The choices of its users are not beside this model, so nothing can tell whether it recommends better.	ユーザーの選択の記録がこのモデルの横にないので、推薦が良くなったかどうかを判定できません。
+The data has {} different answers and the model can give {}.	データには {} 種類の答えがあり、モデルが出せるのは {} 種類です。
+The data: a file or a folder	データ：ファイルまたはフォルダー
+The file was only read, never written.	ファイルは読まれただけで、書き込まれてはいません。
+The game this policy plays is not built in, so nothing can tell whether it plays better.	このポリシーが遊ぶゲームは内蔵されていないので、うまくなったかどうかを判定できません。
+The model as it was and as it is now answer the same question	元のモデルと今のモデルが、同じ質問に答えます
+The model has changed since; measure again.	その後モデルが変更されました。もう一度計測してください。
+The model is still waking up. Try again in a moment.	モデルはまだ起動中です。少し待ってからもう一度試してください。
+The new job: {}. Old skills: {}	新しい仕事：{}。前からの能力：{}
+The new value, such as 0.5	新しい値（例：0.5）
+The open model already has changes in front of its file. New changes go on from them.	開いているモデルには、ファイルに重ねた変更がすでにあります。新しい変更はそこから続きます。
+The order counts too. In the middle of a big model two neighbours can often change places. The first and the last block cannot.	順番も大切です。大きなモデルの中ほどでは、隣どうしの2つを入れ替えても平気なことがよくあります。最初と最後のブロックはそうはいきません。
+The original file never changes	元のファイルは決して変わりません
+The table has no column with the answers.	表に答えの列がありません。
+Then there are three suspects.	それでは疑わしいものが3つになります。
+There are too few examples with an answer.	答えの付いた例が少なすぎます。
+There is no file or folder {}	{} というファイルやフォルダーはありません
+There is no text in this file.	このファイルにはテキストがありません。
+These columns to {}	これらの列を {} に
+These rows to {}	これらの行を {} に
+These two have other shapes, so one cannot take the place of the other.	この2つは形状が違うので、互いの代わりにはなれません。
+This block is taken out. Put it back to change its weights.	このブロックは取り出されています。重みを変えるには元に戻してください。
+This file holds no weights that can be changed.	このファイルには変更できる重みがありません。
+This kind of model has no way to be judged by data.	この種類のモデルは、データで評価する方法がありません。
+This model does not make pictures.	このモデルは画像を作りません。
+This model is too large to be opened again for every try. Use Train, or a smaller one of its kind.	このモデルは大きすぎて、試すたびに開き直すことができません。「学習」を使うか、同じ種類の小さなモデルを使ってください。
+This voice needs more than a text to speak. Save the changed model and open it in Speak to hear it.	この音声モデルが話すには、テキスト以外のものも必要です。変更したモデルを保存し、「話す」で開いて聞いてください。
+To change a model you do not need a second copy of it. A short list is enough: this part out, that part louder.	モデルを変えるのに、もう1つコピーを作る必要はありません。短いリストで足ります。この部分は外す、あの部分は強くする、というように。
+Too early. One of the changes may be good.	まだ早すぎます。どちらかの変更は良いものかもしれません。
+Too many numbers to show. Rows, columns and the whole can still be changed below.	数が多すぎて表示できません。行、列、全体は下で変更できます。
+Train or fine-tune with every setting	すべての設定を使って学習や微調整をする
+Training models	モデルを学習させる
+Try {} of {}, best so far {}	試行 {} / {}、これまでの最良 {}
+Turn a piece up, down or out	部品を強める、弱める、切る
+Turn round	反転する
+Turn the change up. Where is the best place to stop?	変更を強めてみましょう。どこで止めるのが一番良いでしょうか。
+Undo one, and measure again	1つ取り消して、もう一度測る
+Undone: {}	取り消しました：{}
+Use it in the whole app	アプリ全体で使う
+Use the example: {}	例を使う：{}
+Waiting its turn	順番待ち
+Waking the changed model	変更したモデルを起動中
+Weighing both models	両方のモデルの重みを調べています
+Weighs both models and lets both read ordinary text, or your own.	両方のモデルの重みを調べ、普通のテキストか自分のテキストを両方に読ませます。
+Weighs both models and shows how far each piece moved. With your own data it also says how good the answers are.	両方のモデルの重みを調べ、各部品がどれだけ動いたかを示します。自分のデータがあれば、答えがどれだけ良いかもわかります。
+What both models are asked	両方のモデルに聞くこと
+What was learned belongs to weights that this file names in its own way. Use Train for this model.	学んだ内容が属する重みに、このファイルは独自の名前を付けています。このモデルには「学習」を使ってください。
+Without block 5 the answer stays the same. May you delete the block?	ブロック 5 がなくても答えは同じです。このブロックを削除してもよいですか。
+Words it hesitates between	迷っている単語の数
+Write numbers from 0 to {}, such as 0-15, 20.	0 から {} までの数を、0-15, 20 のように入力してください。
+X-ray	X 線
+Yes, it is useless	はい、役に立っていない
+Yes. Now you see what each change does.	はい。これで、それぞれの変更が何をするかがわかります。
+Yes. One question is not enough.	はい。1つの質問では足りません。
+Yes. Take the change off the list and all is as before.	はい。その変更をリストから外せば、すべて元どおりです。
+You changed a model. Is it better now? Ask the old one and the new one the same questions.	モデルを変更しました。良くなったでしょうか。前のモデルと新しいモデルに同じ質問をしましょう。
+You made two changes, and the model got worse. What now?	2つ変更したら、モデルが悪くなりました。さて、どうしますか。
+You try a change and do not like it. What happened to your model file?	変更を試したものの、気に入りませんでした。モデルファイルはどうなりましたか。
+Your open model, in pieces. Drag a block to move it, away from the model to take it out, and see at once what the model says without it. Every change is a try: the original file never changes.	開いているモデルを部品に分けたものです。ブロックをドラッグすると動き、モデルから離すと取り出せます。それがないとモデルが何と言うかがすぐにわかります。変更はどれもお試しで、元のファイルは決して変わりません。
+another answer	別の答え
+block 1 a bit louder	ブロック 1 を少し強く
+block 2 at half	ブロック 2 を半分
+block 5 out	ブロック 5 なし
+block 7 twice	ブロック 7 を2回
+blocks 4 and 5 swapped	ブロック 4 と 5 を交換
+leans {} (1 with, -1 without)	傾き {}（1 はあり、-1 はなし）
+model file	モデルファイル
+noise in block 3	ブロック 3 にノイズ
+old skills	前からの能力
+out ↑ in ↓	出力 ↑ 入力 ↓
+the list: {} KB	リスト：{} KB
+the model that runs	動くモデル
+the new job	新しい仕事
+was	以前
+{} (changed)	{}（変更済み）
+{} alike	{} 一致
+{} as it was	{} を元の状態に戻しました
+{} changed	{} を変更しました
+{} changed places	{} の場所を入れ替えました
+{} doubled	{} を2倍にしました
+{} has no blocks named like these.	{} には、このような名前のブロックがありません。
+{} moved	{} を動かしました
+{} numbers painted	{} 個の数を塗りました
+{} taken out	{} を取り出しました
+{} words a second	毎秒 {} 語
+{} {} of {}	{} {} / {}
+{}: drag it along the model to move it, or away from it to take it out	{}：モデルに沿ってドラッグすると動き、離れる方へドラッグすると取り出せます
+3-D scene	3-D シーン
+Add questions of your own.	自分の質問を追加できます。
+Add the example to see how a plugin works.	例を追加して、プラグインの働きを見ましょう。
+Add two or more models here.	ここにモデルを二つ以上追加してください。
+After some rounds you see which one you really prefer.	何回か続けると、本当に好みなのはどちらかがわかります。
+And as a program you can copy.	コピーできるプログラムとしても見られます。
+And some that do not.	そうでない文章も入れましょう。
+Ask the model something.	モデルに何か聞いてみましょう。
+Ask the old and the new model the same question.	元のモデルと新しいモデルに同じ質問をしましょう。
+Ask what you like, and choose the better answer.	好きなことを聞いて、良いほうの答えを選んでください。
+Build a world out of what the model just did.	モデルが今したことから、ワールドを作ります。
+Build one model from all slices, and see whether it still makes sense.	全部のスライスからひとつのモデルを作り、まだ意味の通ることを言うか見ましょう。
+Can the file run hidden code? The answer is here.	このファイルは隠れたコードを動かせるでしょうか？答えはここです。
+Change its sizes, and see at once how big it gets.	サイズを変えると、どれだけ大きくなるかがすぐわかります。
+Change one word of the prompt.	プロンプトの単語をひとつ変えてください。
+Change the size, and see how much more work it takes.	サイズを変えて、手間がどれだけ増えるか見てみましょう。
+Check it: take a part out, and see whether the answer falls.	確かめましょう。一部を取り除いて、答えが崩れるか見ます。
+Check what the card says against the file itself.	カードに書いてあることを、ファイルそのものと照らし合わせます。
+Choose a kind of change.	変更の種類を選んでください。
+Choose a model file or a folder to keep an eye on.	見張っておきたいモデルのファイルかフォルダーを選んでください。
+Choose a neuron by its number, or leave it empty.	ニューロンを番号で選ぶか、空のままにしてください。
+Choose a pair, such as positive and negative.	肯定的と否定的など、組み合わせを選んでください。
+Choose a person, or write what somebody has liked so far.	人を選ぶか、誰かがこれまで気に入ったものを書いてください。
+Choose a question about the model.	モデルについての質問を選んでください。
+Choose a result to see what is in it, then open it.	結果を選んで中身を見てから、開きましょう。
+Choose a second model.	二つ目のモデルを選んでください。
+Choose a text, or write your own.	文章を選ぶか、自分で書いてください。
+Choose a training folder with several saved steps.	途中のステップがいくつか保存された学習フォルダーを選んでください。
+Choose an exercise from this list.	この一覧から練習を選んでください。
+Choose another model.	別のモデルを選んでください。
+Choose another voice or speed.	別の声や速さを選べます。
+Choose any page of the app.	アプリのどのページでも選べます。
+Choose how deep the explanations go.	説明の深さを選んでください。
+Choose how far it looks ahead.	どこまで先を見るか選んでください。
+Choose how hard to push.	どれだけ強く押すか選んでください。
+Choose one, and its numbers show beside the list.	ひとつ選ぶと、一覧の横に数値が出ます。
+Choose the data and the kind of model here.	データとモデルの種類をここで選んでください。
+Choose the kind of model, and see its size before you download it.	モデルの種類を選び、ダウンロードの前にサイズを確かめましょう。
+Choose the layer to look at.	見たい層を選んでください。
+Choose the model. The open one is taken by itself.	モデルを選んでください。開いているものは自動で選ばれます。
+Choose what to look for, such as the feeling of a text.	文章の気持ちなど、何を探すか選んでください。
+Choose what you need. This one is a good start for most computers.	必要なものを選んでください。ほとんどのパソコンには、これがおすすめです。
+Choose where the model will run. Here you see where it fits.	モデルを動かす場所を選んでください。どこなら収まるかがわかります。
+Choose which layers it takes.	どの層を取るか選んでください。
+Choose which weak points to test.	どの弱点をテストするか選んでください。
+Choose who the explanation is for.	誰に向けた説明かを選んでください。
+Choose your language. The app has 25.	言語を選んでください。25 の言語があります。
+Clean it with one press. Every step can be undone.	ひと押しで整理できます。どのステップも取り消せます。
+Click it to take a model apart	クリックするとモデルを分解します
+Colour the points by a column.	点を列ごとに色分けします。
+Colour the words by how sure the model was of each.	モデルがどれだけ自信を持っていたかで、単語に色をつけます。
+Come closer with these buttons, or by scrolling.	このボタンかスクロールで近づけます。
+Compare all your earlier trainings.	これまでの学習を全部比べられます。
+Compare two prompts on the same task.	同じ課題で二つのプロンプトを比べましょう。
+Compare two texts, such as one with a mistake and one without.	間違いのある文章とない文章など、二つを比べましょう。
+Compare with earlier runs and other models.	前の実行やほかのモデルと比べられます。
+Compare with other machines.	ほかの機械と比べましょう。
+Connect an AI assistant with this.	これで AI アシスタントをつなぎます。
+Connect the assistant here.	ここでアシスタントをつなぎます。
+Copy a line to try it in a terminal.	一行コピーして、ターミナルで試しましょう。
+Copy the commands that start it there.	そこで起動するためのコマンドをコピーします。
+Drag blocks onto the canvas and connect them.	ブロックをキャンバスにドラッグして、つなぎましょう。
+Drag the pieces of a model, change its weights, teach it with your data, and compare both answers. The original file never changes.	モデルの部品をドラッグし、重みを変え、自分のデータで教えて、両方の答えを比べられます。元のファイルは決して変わりません。
+Drop a file here, or write the name of a dataset.	ファイルをここにドロップするか、データセットの名前を書いてください。
+Drop a picture here, or use the example.	画像をここにドロップするか、例を使ってください。
+Drop a recording here, or use the example.	録音をここにドロップするか、例を使ってください。
+Drop a table of numbers over time here, or use the example.	時間とともに変わる数値の表をここにドロップするか、例を使ってください。
+Drop the logs of a training here.	学習のログをここにドロップしてください。
+Drop your own file here, or keep the example.	自分のファイルをここにドロップするか、例をそのまま使ってください。
+Every block is a part of your model. Drag one away to take it out, or to a new place.	ブロックはどれもモデルの部品です。外へドラッグすると取り除け、別の場所へも動かせます。
+Every dot is one thing, every line a link. Pull to look around, click a dot to choose it.	点はひとつのもの、線はつながりです。引っぱると見回せて、点をクリックすると選べます。
+Every number gives another picture. Press for the next one.	数字ごとに違う画像になります。押すと次の画像です。
+Every page shows you around	どのページも案内してくれます
+Every part of the model is a box. Click one to read what it does.	モデルの部品はそれぞれ箱になっています。クリックすると働きが読めます。
+Every place in this landscape is a slightly different model.	このランドスケープの場所は、どれも少しずつ違うモデルです。
+Every point is a word. Hold and pull to turn the cloud.	点のひとつひとつが単語です。押したまま引っぱると雲が回ります。
+Every point is one row. Pull to turn, click a point to read it.	点はそれぞれ一行です。引っぱると回り、点をクリックすると読めます。
+Every square is one attention head. The colours show what it is good at.	四角のひとつひとつがアテンションヘッドです。色は得意なことを示します。
+Every word you do not know is explained here with a picture.	知らない言葉は、ここで絵と一緒に説明しています。
+Everything the app can do has a name you can write here.	アプリでできることには全部名前があり、ここに書けます。
+Explain gravity in one sentence	重力を一文で説明して
+Fill an empty part with what is known about the model.	空いている部分を、モデルについてわかっていることで埋めます。
+Find a word among them.	その中から単語を探せます。
+Find empty, doubled and strange rows.	空の行、重複した行、おかしな行を見つけます。
+Find every model on this computer.	このパソコンにあるモデルを全部見つけます。
+Find out whether the test was already in the training data.	テストが学習データにもう入っていなかったか調べましょう。
+Find out which words and layers made the answer.	どの単語と層が答えを作ったか調べましょう。
+Find out why it chose one word and not another.	なぜ別の単語ではなくその単語を選んだのか調べましょう。
+Find rows whose label looks wrong.	ラベルが間違っていそうな行を見つけます。
+Find the block you need.	必要なブロックを探してください。
+Find the layer where the two part ways.	二つが分かれる層を見つけます。
+Find the layers that know it.	それを知っている層を見つけます。
+Find where in the model this idea lives.	この考えがモデルのどこにあるかを見つけます。
+Fly through the layers from the first to the last.	最初の層から最後の層まで飛んでいきます。
+Follow one word through all layers.	ひとつの単語を、すべての層で追いかけます。
+Gather the changes in a recipe.	変更をレシピにまとめます。
+Give a text the model may have learned by heart.	モデルが丸暗記していそうな文章を入れてください。
+Give texts that have something in common.	共通点のある文章をいくつか入れてください。
+Go from layer to layer: dots learn from the dots they are linked to.	層から層へ進みましょう。点は、つながっている点から学びます。
+Go step by step to see what each layer does.	一歩ずつ進めて、それぞれの層が何をするか見ましょう。
+Go through the layers and heads. Each one looks for something else.	層とヘッドを順に見ましょう。それぞれ違うものを探しています。
+Go through the picture one step at a time.	絵を一歩ずつ進めましょう。
+Go to another layer.	別の層へ移ります。
+Good morning! How are you?	おはよう！元気ですか？
+Got it	わかった
+Have it read aloud as it plays.	再生しながら読み上げてもらえます。
+Hello, world!	こんにちは、世界！
+Hold and pull to look around, scroll to walk in.	押したまま引っぱると見回せて、スクロールで中へ歩けます。
+Hold and pull to turn it, scroll to come closer.	押したまま引っぱると回り、スクロールで近づきます。
+Hold and pull to turn the model round.	押したまま引っぱると、モデルが回ります。
+I love this	これ、大好き
+It is kept with the model and the place you were at.	モデルと、そのとき見ていた場所と一緒に保存されます。
+Its wrong answers gather here, sorted by kind of mistake.	間違えた答えが、間違いの種類ごとにここに集まります。
+Keep it as a sound file.	音声ファイルとして保存できます。
+Know some of it already? A few questions find your place.	もう知っていることがありますか？いくつかの質問で、始める場所が見つかります。
+Knowing is not using. This checks whether it matters.	知っていることと使うことは別です。本当に効いているかをここで確かめます。
+Lay out the words as points in space.	単語を空間の点として並べます。
+Layer 3 looks strange	層 3 の様子がおかしい
+Leave out one expert after another, and see which ones the model needs.	エキスパートをひとつずつ外して、モデルに必要なものを見つけましょう。
+Lessons can be read aloud. Turn the voice on or off here.	レッスンは読み上げられます。声のオンとオフはここです。
+Let a model read a protein and say what a change would do.	モデルにタンパク質を読ませて、変化が何を起こすか答えてもらいましょう。
+Let the app find groups in it.	アプリにグループを見つけてもらいましょう。
+Let the model read many texts, and see what wakes each feature.	モデルにたくさんの文章を読ませて、それぞれの特徴が何で目を覚ますか見ましょう。
+Listen to the voice. It is made on your computer.	声を聞いてみましょう。あなたのパソコンで作られています。
+Listen to the weights as music.	重みを音楽として聴いてみましょう。
+Look for new kinds of models in other projects.	ほかのプロジェクトから新しい種類のモデルを探します。
+Look for private things it may give away.	うっかり漏らしそうな個人情報を探します。
+Look further around, or closer.	もっと遠くまで、または近くで見てみましょう。
+Look through every token the model knows.	モデルが知っているトークンを全部見られます。
+Look up any word here. Each has its own picture.	どんな言葉もここで調べられます。それぞれに絵があります。
+Low is careful, high is more surprising.	低いと慎重、高いと意外性が増えます。
+Measure how fast this computer really is.	このパソコンの本当の速さを測ります。
+Measure where the time goes, layer by layer.	どこに時間がかかっているか、層ごとに測ります。
+Mindbreaker takes a model apart, so you can change its pieces.	Mindbreaker はモデルを分解して、部品を変えられるようにします。
+Mindbreaker: take any model apart	Mindbreaker：どんなモデルも分解
+More creativity gives more surprising words.	創造性を上げると、意外な単語が増えます。
+Move over one to read its numbers.	マウスを重ねると数値が読めます。
+Never show these	もう表示しない
+Open a messy example, or a table of your own.	散らかった例か、自分の表を開いてください。
+Open an example of an agent at work.	エージェントが働いている例を開いてください。
+Open an example, or a file of your own.	例か、自分のファイルを開いてください。
+Open one to play it again, as it happened.	ひとつ開くと、起きたとおりにもう一度再生できます。
+Open one with a press.	ひと押しで開きます。
+Or ask a question of your own.	自分の質問をすることもできます。
+Or drop a model file anywhere on this window to open it.	モデルのファイルをこのウィンドウのどこかにドロップしても開けます。
+Or go through it line by line and watch every value.	一行ずつ進めて、値を全部見ることもできます。
+Or look for relatives among all your models.	自分の全モデルから親戚を探すこともできます。
+Or save it as a file.	ファイルに保存することもできます。
+Or see the same words on a flat map.	同じ単語を平らな地図で見ることもできます。
+Or take one of the ready ideas.	用意されたアイデアから選ぶこともできます。
+Or take one that comes with the app.	アプリに付いているものも使えます。
+Or teach a finished model something new with your own data.	完成したモデルに、自分のデータで新しいことを教えることもできます。
+Or test it here at once.	ここですぐテストすることもできます。
+Or try many words at once.	たくさんの単語を一度に試すこともできます。
+Or walk around inside it with a headset.	ヘッドセットで中を歩き回ることもできます。
+Other kinds of models are here to compare with yours.	ほかの種類のモデルもあるので、自分のモデルと比べられます。
+Pages no longer show what to do when you first open them. Settings brings it back.	ページを初めて開いても、できることの案内は出なくなります。設定で元に戻せます。
+Parts of one are put into the other, to find the part that decides.	片方の一部をもう片方に入れて、決め手になる部分を見つけます。
+Play it again and see every step it took.	もう一度再生して、たどったステップを全部見ましょう。
+Practice what you learned with short exercises.	学んだことを、短い練習で試しましょう。
+Press here to see the model at work, step by step.	ここを押すと、モデルの働きを一歩ずつ見られます。
+Pull the map to move it. Click a part to read what it does.	引っぱると地図が動きます。部品をクリックすると働きが読めます。
+Pull to move the plan, scroll to come closer.	引っぱると図が動き、スクロールで近づきます。
+Pull to turn it. Valleys are good models.	引っぱると回ります。谷にあるのが良いモデルです。
+Push the model toward a word, and see how its answer changes.	モデルをある単語のほうへ押して、答えがどう変わるか見てみましょう。
+Read a genome along its whole length.	ゲノムを端から端まで読みます。
+Read every question with the model's answer.	すべての質問を、モデルの答えと一緒に読めます。
+Read the answer with and without the push, side by side.	押したときと押さないときの答えを、並べて読みましょう。
+Reading a prompt and writing a word cost different work. Compare them.	プロンプトを読むのと単語を書くのとでは、手間が違います。比べてみましょう。
+Run a test, and see how good or fast the model is.	テストを実行して、モデルの良さや速さを見ましょう。
+Run it and see what it prints. Nothing on your computer can break.	実行して、何が出力されるか見てみましょう。パソコンの中のものは何も壊れません。
+Run it to see which texts mean nearly the same.	実行して、どの文章がほぼ同じ意味か見てみましょう。
+Run it, and read the answer below.	実行して、下の答えを読みましょう。
+Run it, and see the numbers go through every layer.	実行して、数値がすべての層を通る様子を見ましょう。
+Run the whole flow, from left to right.	全体の流れを左から右へ実行します。
+Save all of it as a report.	全部をレポートとして保存できます。
+Save the card, ready to publish.	カードを保存すれば、すぐ公開できます。
+Say in your own words what should change.	何を変えたいか、自分の言葉で伝えてください。
+Say what the picture should show.	どんな画像にしたいか書いてください。
+Scan every weight, slice by slice.	すべての重みを、スライスごとにスキャンします。
+Search Kaggle for models and data here.	Kaggle のモデルとデータはここで検索できます。
+Search more than a thousand algorithms.	千を超えるアルゴリズムを検索できます。
+See an example first.	まず例を見てみましょう。
+See how much each word helped.	それぞれの単語がどれだけ役立ったか見られます。
+See how much of it the model can say on its own.	モデルが自力でどこまで言えるか見られます。
+See how surprising each word is for the model. Lower is better.	それぞれの単語がモデルにとってどれだけ意外か見られます。低いほど良いです。
+See how the answer changes with it.	答えがどう変わるか見ましょう。
+See how the model changed while it learned.	学習しながらモデルがどう変わったか見られます。
+See it in charts.	グラフで見られます。
+See its curves, and what they say about it.	曲線と、そこから何がわかるかを見ましょう。
+See the important ones first.	大切なものから見ましょう。
+See the model's guess after every layer. Watch the answer come up.	層ごとにモデルの予想を見て、答えが浮かび上がる様子を見ましょう。
+See the most important things to do on this page, acted out	このページで大切な操作を、実演で見る
+See the result in another way.	結果を別の見方で見られます。
+See the same as a chance for each layer.	同じものを、層ごとの確率で見られます。
+See the sound as the model sees it.	モデルに見えている音を見てみましょう。
+See the weights as a picture instead of numbers.	重みを数値ではなく絵で見られます。
+See this for every layer. One that stands out deserves a look.	すべての層で見てみましょう。目立つ層は、よく見る価値があります。
+See what differs, from the shape down to every weight.	形から重みのひとつひとつまで、違いを見られます。
+See what each earlier choice did for the answer.	これまでの選択が、それぞれ答えにどう影響したか見られます。
+See what is in every column.	それぞれの列に何が入っているか見られます。
+See what the model costs with daily use.	毎日使うとモデルにいくらかかるか見られます。
+See what the model keeps in memory after every word.	単語ごとに、モデルが何をメモリに残すか見られます。
+See when it made up its mind about one word.	ある単語にいつ決めたのかがわかります。
+See where it was sure and still wrong.	自信があったのに間違えたところを見られます。
+See whether it stays the same when you ask again.	もう一度聞いても同じままか見てみましょう。
+See whether one was made from the other.	片方がもう片方から作られたのか見られます。
+See whether there is a newer version.	新しいバージョンがあるか見てみましょう。
+See whether your computer has room for this model.	このモデルがあなたのパソコンに収まるか見てみましょう。
+See which dots the model thinks are alike.	モデルがどの点を似ていると思っているか見られます。
+See which expert takes care of which word.	どのエキスパートがどの単語を受け持つか見られます。
+See which experts the model has, and how big each one is.	モデルにどんなエキスパートがいて、それぞれどれくらい大きいか見られます。
+See which languages need more tokens for the same words.	同じ言葉でも、どの言語がより多くのトークンを使うか見られます。
+See which parts of the model need the most memory.	モデルのどの部分がいちばんメモリを使うか見られます。
+See which parts of the picture it looked at.	画像のどの部分を見ていたかがわかります。
+See which parts work together to make the answer.	どの部分が協力して答えを作るか見られます。
+See which rows are hard for this model.	このモデルにとって難しい行がわかります。
+See which texts wake it, and what it does then.	どんな文章で目を覚まし、そのとき何をするか見られます。
+See which words each word looks back at.	それぞれの単語が、どの単語を振り返るか見られます。
+See which words it looked at for each word it wrote.	書いた単語ごとに、どの単語を見ていたかがわかります。
+Set your electricity price.	電気料金を設定してください。
+Show me	やって見せて
+Show me on first visit	初めて開いたときに案内する
+Show me what I can do on this page	このページでできることを見せて
+Show only the rows with a word in them.	ある単語を含む行だけを表示します。
+Show them all again	もう一度すべて見せる
+Show what to do the first time a page is opened	ページを初めて開いたとき、できることを見せる
+Simple shows the everyday pages, Advanced shows all.	「シンプル」は普段使うページを、「詳細」はすべてを表示します。
+Spectra compare how the layers use their weights.	スペクトルで、層ごとの重みの使い方を比べられます。
+Start again with nothing in its memory.	何も覚えていない状態からやり直します。
+Start from a known design.	よく知られた設計から始めましょう。
+Start here: a small model opens at once, without a download.	ここから始めましょう。小さなモデルが、ダウンロードなしですぐ開きます。
+Start with the first lesson. Each one is short and has a moving picture.	最初のレッスンから始めましょう。どれも短く、動く絵がついています。
+Start, and watch the mistakes get fewer.	始めて、間違いが減っていく様子を見ましょう。
+Still not clear? Ask in your own words.	まだよくわからない？自分の言葉で聞いてみましょう。
+Stop whenever you like, and go step by step.	いつでも止めて、一歩ずつ進められます。
+Switch the best ones off, and see how much worse the model gets.	優秀なヘッドを切って、モデルがどれだけ悪くなるか見ましょう。
+Take a slice of layers from a model.	モデルから層のスライスを取り出します。
+Take all your notes with you.	メモを全部持ち出せます。
+Take an example text, or your own.	例の文章か、自分の文章を使ってください。
+Take an example, or drop your own table.	例を使うか、自分の表をドロップしてください。
+Take an example: two questions that differ in one word.	例を使いましょう。一語だけ違う二つの質問です。
+Take it as LaTeX or Markdown.	LaTeX か Markdown で持ち出せます。
+Take the example quiz, or a file of your own questions.	例のクイズか、自分の質問のファイルを使ってください。
+Take the example, or a file with a model's answers.	例を使うか、モデルの答えが入ったファイルを使ってください。
+Teach a small helper that finds clearer features.	もっとはっきりした特徴を見つける、小さな助っ人を育てます。
+Teach it with your own data. The original file never changes.	自分のデータで教えましょう。元のファイルは決して変わりません。
+Test the agent on many tasks at once.	エージェントを一度にたくさんの課題でテストします。
+Test the model in Eval first.	まず「評価」でモデルをテストしてください。
+Test whether the explanation holds.	その説明が正しいかテストします。
+The app then does each step of the search, and shows what it found.	するとアプリが調べる手順をひとつずつ進め、見つけたことを見せます。
+The assistant makes a plan. Nothing happens until you agree.	アシスタントが計画を立てます。あなたが同意するまで何も起きません。
+The brighter a place, the more it decides. Click it for details.	明るい場所ほど、答えを左右します。クリックすると詳細が出ます。
+The capital of France is	フランスの首都は
+The cat sat because it was tired	猫は疲れていたので座った
+The cat sits on the mat	猫がマットの上に座っている
+The first time you open a page, a pointer acts out the most important things to do there.	ページを初めて開くと、ポインターがそこで大切な操作を実演します。
+The first time you open a page, a pointer acts out the most important things to do there. Press Show me at the top of a page to see them again.	ページを初めて開くと、ポインターがそこで大切な操作を実演します。もう一度見るには、ページの上にある「やって見せて」を押してください。
+The model answers again and again, each time with one part hidden.	モデルは何度も答えます。毎回、一部を隠して。
+The model answers every question, and you see its score.	モデルがすべての質問に答え、点数が出ます。
+The model gets tricky questions, and you see which ones it fails.	モデルに意地悪な質問が出され、どれに失敗するかがわかります。
+The model reads all of it first, then writes its answer.	モデルはまず全部読んでから、答えを書きます。
+The model reads it once. Then click a word to see what it did with it.	モデルが一度読みます。そのあと単語をクリックすると、それをどう扱ったかがわかります。
+The model says how the line goes on, and how sure it is.	線がこの先どう続くか、どれだけ自信があるかをモデルが答えます。
+The model says what it sees.	モデルが何が見えるかを答えます。
+The model says what they may like next.	次に気に入りそうなものをモデルが答えます。
+The model writes down what it hears.	モデルが聞こえたことを書き取ります。
+The model writes, and every layer's thoughts become a landscape.	モデルが書くと、それぞれの層の考えがランドスケープになります。
+The report says in words whether anything is wrong with the weights.	重みにおかしなところがないか、レポートが言葉で教えてくれます。
+The same in plain words.	同じことを、やさしい言葉で。
+The same steps as equations.	同じ手順を数式で見られます。
+The slowest parts come first.	いちばん遅い部分が最初に出ます。
+The spectrum shows how much of the matrix is really used.	スペクトルを見ると、行列が実際にどれだけ使われているかがわかります。
+The table is brown	そのテーブルは茶色い
+The way of marking is chosen for you. Change it here.	採点の方法は自動で選ばれます。ここで変えられます。
+Then open the address shown here in the headset, and walk into the model.	次に、ここに出ているアドレスをヘッドセットで開いて、モデルの中へ入りましょう。
+Then see how much of its quality it keeps.	次に、品質がどれだけ保たれるか見ましょう。
+Then test that it really answers.	そして、本当に答えるかテストしましょう。
+Then train it on this computer.	次に、このパソコンで学習させましょう。
+Then turn the idea up or down, and read the answer.	次に、その考えを強めたり弱めたりして、答えを読みましょう。
+Then write a changed copy. The original stays as it is.	そして、変更したコピーを書き出します。元のファイルはそのままです。
+There it is: drag a block and ask both	これです。ブロックをドラッグして、両方に聞いてみましょう
+These equations use your model's real sizes. Move over a sign to see what it means.	この数式は、あなたのモデルの実際のサイズを使っています。記号にマウスを重ねると意味がわかります。
+They answer side by side.	並んで答えます。
+This button always takes you to a good next page.	このボタンは、いつも次におすすめのページへ連れて行ってくれます。
+Tick this to follow a training while it runs.	ここにチェックを入れると、進行中の学習を追えます。
+Tick this to look at words it writes itself too.	ここにチェックを入れると、モデルが自分で書いた単語も見られます。
+To be, or not to be	生きるべきか、死ぬべきか
+Try them before anything is written.	何かを書き込む前に試しましょう。
+Turn a part up, down or off.	部品を強めたり、弱めたり、切ったりできます。
+Turn a protein in 3-D.	タンパク質を 3-D で回しましょう。
+Turn it on, and other programs on this computer can use the model.	オンにすると、このパソコンのほかのプログラムがモデルを使えます。
+Turn it on. Headset and computer must be on the same Wi-Fi.	オンにしてください。ヘッドセットとパソコンは同じ Wi-Fi につなぎます。
+Two minutes that show what the app can do.	アプリでできることがわかる 2 分間です。
+Two models answer without their names.	二つのモデルが名前を隠して答えます。
+Watch it run, step by step.	動く様子を一歩ずつ見ましょう。
+Watch it think: every word goes up through the layers.	考える様子を見ましょう。単語はどれも、層を上へのぼっていきます。
+Watch one picture turn slowly into another.	ある画像がゆっくり別の画像に変わる様子を見ましょう。
+Watch one real training step on your model. The file does not change.	あなたのモデルで、本物の学習を一ステップ見られます。ファイルは変わりません。
+Watch the picture come out of noise, step by step.	ノイズから画像が現れる様子を、一歩ずつ見ましょう。
+What you measured becomes the page of a paper.	測ったことが、論文の 1 ページになります。
+What you run is kept here.	実行したものはここに残ります。
+When it says 90% sure, is it right 9 times out of 10? This finds out.	90% の自信があると言うとき、10 回のうち 9 回は正しいでしょうか？ここで確かめられます。
+Whenever it changes, you see what changed in the weights.	変わるたびに、重みのどこが変わったかがわかります。
+Where the model comes from, and what you may do with it.	モデルの出どころと、何に使ってよいか。
+Write a message. Enter sends it.	メッセージを書いてください。Enter で送信します。
+Write a part of its name.	名前の一部を書いてください。
+Write a prompt that stops before the answer.	答えの手前で止まるプロンプトを書いてください。
+Write a prompt.	プロンプトを書いてください。
+Write a sentence.	文を書いてください。
+Write a task and a text, in one line.	やってほしいことと文章を、一行で書いてください。
+Write a text, and the model turns it into numbers that hold its meaning.	文章を書くと、モデルが意味を持った数値に変えます。
+Write a text. Each token becomes a block you can look at.	文章を書いてください。トークンがそれぞれ、眺められるブロックになります。
+Write a word to find it. Words near it mean nearly the same.	単語を書くと見つかります。近くにあるのは、ほぼ同じ意味の単語です。
+Write anything, and see how the model cuts it into tokens.	何でも書いて、モデルがどうトークンに切り分けるか見てみましょう。
+Write one question for all of them.	全員への質問をひとつ書いてください。
+Write or paste a text.	文章を書くか、貼り付けてください。
+Write part of a name to find a group of weights.	名前の一部を書くと、重みのまとまりが見つかります。
+Write the name of a part to fly there.	部品の名前を書くと、そこへ飛んでいきます。
+Write what it should say.	話してほしいことを書いてください。
+Write what you are looking for. Millions of models are here.	探しているものを書いてください。何百万ものモデルがあります。
+Write what you noticed.	気づいたことを書いてください。
+Write your program here.	プログラムはここに書きます。
+Your own plugins show here, and you decide what each may do.	自分のプラグインはここに出ます。それぞれに何を許すかは、あなたが決めます。
+a red fox in the snow	雪の中の赤いキツネ
+a small chat model	小さなチャットモデル
+flowers	花
+keep only the first 12 layers	最初の 12 層だけ残す
+rose	バラ

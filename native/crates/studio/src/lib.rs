@@ -124,6 +124,8 @@ pub struct Studio {
     pub kaggle: shell::kaggle::KaggleBrowser,
     /// Interactive App Tour with real-time motion graphics.
     pub tour: shell::tour::Tour,
+    /// What to do on a page, acted out the first time it is opened.
+    pub guide: shell::guide::Guide,
     /// The lesson behind what a view shows, over that view.
     pub idea: views::course::Sheet,
     /// Personalised 3-step onboarding pipeline (tunes layout, guides & starter workspace).
@@ -228,7 +230,7 @@ impl Studio {
         }
         let mut sidebar_state = shell::sidebar::SidebarState::default();
         sidebar_state.focus = initial_focus;
-        let studio = Studio { ctx, section: 0, views: views::all(), api: Some(catalog::owner::Owner::new()), headless: false, in_snapshot: false, snapshot_dark: None, forced_dark: None, server: None, server_error: None, api_token: None, view_origin: Default::default(), sidebar_scroll: modeldive_ui::id("sidebar"), assistant: assistant::Assistant::default(), saved, settings_dirty_at: None, saved_ws: workspace::Workspace::default(), ws_dirty_at: None, history, undo: undo_mgr, history_dirty_at: None, text_field_focused: false, suppress_undo_capture: false, sidebar_state, palette: Default::default(), jobs_open: false, topbar_overflow: false, results: Default::default(), hub: Default::default(), kaggle: Default::default(), tour: Default::default(), onboarding: Default::default(), pending_first_run_onboarding: false, pending_first_run_tour: false, intro: Default::default(), intro_warm_step: 0, port: Default::default(), welcome_zoo_stream: None, welcome_zoo: Vec::new(), welcome_zoo_started: false, showing_welcome, split_view: None, split_ratio: 0.50, split_dragging: false, split_dd_cache: None, workflow: Default::default(), report_job: None, close_warned_at: None, rec_inline: Default::default(), assistant_called: asked_open.is_some_and(|v| v != "0"), assistant_waits: false, film: Default::default(), pending_film: false, idea: Default::default(), using: None, xr: None };
+        let studio = Studio { ctx, section: 0, views: views::all(), api: Some(catalog::owner::Owner::new()), headless: false, in_snapshot: false, snapshot_dark: None, forced_dark: None, server: None, server_error: None, api_token: None, view_origin: Default::default(), sidebar_scroll: modeldive_ui::id("sidebar"), assistant: assistant::Assistant::default(), saved, settings_dirty_at: None, saved_ws: workspace::Workspace::default(), ws_dirty_at: None, history, undo: undo_mgr, history_dirty_at: None, text_field_focused: false, suppress_undo_capture: false, sidebar_state, palette: Default::default(), jobs_open: false, topbar_overflow: false, results: Default::default(), hub: Default::default(), kaggle: Default::default(), guide: Default::default(), tour: Default::default(), onboarding: Default::default(), pending_first_run_onboarding: false, pending_first_run_tour: false, intro: Default::default(), intro_warm_step: 0, port: Default::default(), welcome_zoo_stream: None, welcome_zoo: Vec::new(), welcome_zoo_started: false, showing_welcome, split_view: None, split_ratio: 0.50, split_dragging: false, split_dd_cache: None, workflow: Default::default(), report_job: None, close_warned_at: None, rec_inline: Default::default(), assistant_called: asked_open.is_some_and(|v| v != "0"), assistant_waits: false, film: Default::default(), pending_film: false, idea: Default::default(), using: None, xr: None };
         // MODELDIVE_HUB=words|owner/name: open the Hugging Face browser (snapshots and flows).
         let mut studio = studio;
         studio.ctx.api = studio.api_handle();
@@ -262,7 +264,14 @@ impl Studio {
                 studio.intro.play();
             }
         }
-        // MODELDIVE_TOUR=1 (and optional MODELDIVE_TOUR_STEP=0..7): open the interactive app tour.
+        // MODELDIVE_GUIDE=1 (and optional MODELDIVE_GUIDE_STEP=0..3, MODELDIVE_GUIDE_AT=seconds): hold a page's guide in a picture.
+        if std::env::var("MODELDIVE_GUIDE").as_deref() == Ok("1") {
+            let step = std::env::var("MODELDIVE_GUIDE_STEP").ok().and_then(|s| s.parse().ok()).unwrap_or(0);
+            let at = std::env::var("MODELDIVE_GUIDE_AT").ok().and_then(|s| s.parse().ok()).unwrap_or(2.0);
+            studio.guide.offscreen = true;
+            studio.guide.freeze = Some((step, at));
+        }
+        // MODELDIVE_TOUR=1 (and optional MODELDIVE_TOUR_STEP=0..6): open the interactive app tour.
         if std::env::var("MODELDIVE_TOUR").as_deref() == Ok("1") {
             let step = std::env::var("MODELDIVE_TOUR_STEP").ok().and_then(|s| s.parse().ok()).unwrap_or(0);
             studio.tour.show(step);
@@ -291,7 +300,7 @@ impl Studio {
         studio
     }
 
-    /// Switch the entire app between Simple (calm, default) and Advanced (all 95 pro views & controls).
+    /// Switch the entire app between Simple (calm, default) and Advanced (all 96 pro views & controls).
     pub fn set_advanced_layout(&mut self, advanced: bool) {
         self.ctx.settings.advanced_controls = advanced;
         self.sidebar_state.focus = if advanced {

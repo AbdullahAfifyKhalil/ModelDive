@@ -121,6 +121,7 @@ pub mod math_tex;
 pub mod live_t2t;
 pub mod look;
 pub mod look_inside;
+pub mod mindbreaker;
 pub mod model;
 pub mod model_pipe;
 pub mod run;
@@ -331,7 +332,7 @@ pub trait View {
 }
 
 /// Cached lightweight metadata for every registered view (computed once via `OnceLock`, never
-/// instantiating all 95 views per frame).
+/// instantiating all 96 views per frame).
 pub struct ViewMeta {
     pub name: &'static str,
     pub slug: String,
@@ -436,6 +437,7 @@ pub fn all() -> Vec<Box<dyn View>> {
         Box::new(f3d_land::Landscape::default()),
         Box::new(pro4::TrainingRuns::default()),
         Box::new(creative2::Franken::default()),
+        Box::new(mindbreaker::Mindbreaker::default()),
         Box::new(creative6::Surgery::default()),
         Box::new(bench::Benchmark::default()),
         Box::new(agentlab::AgentLab::default()),

@@ -27,13 +27,13 @@ use crate::{Ctx, Engine};
 
 const SOURCE: &str = "Concept search";
 
-const POS: &str = "What a wonderful, happy day this has been!
+pub const POS: &str = "What a wonderful, happy day this has been!
 I love this beautiful song, it makes me smile.
 The children laughed with joy at the party.
 We won the championship and everyone celebrated.
 This is the best meal I have ever had, delicious!
 She was thrilled and grateful for the lovely gift.";
-const NEG: &str = "What a terrible, miserable day this has been.
+pub const NEG: &str = "What a terrible, miserable day this has been.
 I hate this awful song, it makes me sad.
 The children cried in fear during the storm.
 We lost the final and everyone was heartbroken.

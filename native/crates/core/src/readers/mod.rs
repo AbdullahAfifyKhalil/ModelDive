@@ -349,6 +349,11 @@ const NO_MLX: [&str; 30] = ["llama2c", "ort", "executorch", "matlab", "equinox",
 
 /// Open a model file or folder with the reader that recognises it.
 pub fn open(path: &Path) -> Result<Box<dyn Source>> {
+    // Changes being tried on this model stand in front of its reader.
+    if let Some(e) = crate::edited::active() {
+        let source = crate::edited::with(None, || open(path))?;
+        return crate::edited::wrap(source, &e);
+    }
     // `hf://owner/repo`, a Hub URL or an https file: open its stub folder (weights stay remote).
     if let Some(remote) = crate::remote::hub::resolve(&path.to_string_lossy(), &|_, _| {}) {
         let stub = remote?;

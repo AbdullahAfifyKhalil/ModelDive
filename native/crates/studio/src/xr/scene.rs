@@ -36,6 +36,16 @@ impl Pick {
     }
 }
 
+/// A small box that belongs to a node: it moves, hides and is picked with it.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Cell {
+    /// Its centre, from the node's.
+    pub d: [f32; 3],
+    /// Half its size.
+    pub h: [f32; 3],
+    pub c: [u8; 3],
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct Node {
     pub id: String,
@@ -54,6 +64,8 @@ pub struct Node {
     /// is set (rows × cols, row-major). Kept to `MAX_VALUES`.
     pub values: Vec<f32>,
     pub grid: Option<[u16; 2]>,
+    /// What it is built of, on top of its own box.
+    pub cells: Vec<Cell>,
     /// Detail lines shown in the inspect panel (values, shapes, top-k), already translated.
     pub info: String,
 }
@@ -63,10 +75,10 @@ pub const MAX_VALUES: usize = 4096;
 
 impl Node {
     pub fn sphere(id: impl Into<String>, kind: &'static str, p: [f32; 3], size: f32, color: [u8; 3]) -> Node {
-        Node { id: id.into(), kind, p, size, box_size: None, color, alpha: 1.0, label: String::new(), pick: Pick::default(), values: Vec::new(), grid: None, info: String::new() }
+        Node { id: id.into(), kind, p, size, box_size: None, color, alpha: 1.0, label: String::new(), pick: Pick::default(), values: Vec::new(), grid: None, cells: Vec::new(), info: String::new() }
     }
     pub fn cube(id: impl Into<String>, kind: &'static str, p: [f32; 3], half: [f32; 3], color: [u8; 3]) -> Node {
-        Node { id: id.into(), kind, p, size: half[0].max(half[1]).max(half[2]), box_size: Some(half), color, alpha: 1.0, label: String::new(), pick: Pick::default(), values: Vec::new(), grid: None, info: String::new() }
+        Node { id: id.into(), kind, p, size: half[0].max(half[1]).max(half[2]), box_size: Some(half), color, alpha: 1.0, label: String::new(), pick: Pick::default(), values: Vec::new(), grid: None, cells: Vec::new(), info: String::new() }
     }
     pub fn label(mut self, l: impl Into<String>) -> Node {
         self.label = l.into();
@@ -122,6 +134,16 @@ impl Node {
         if let Some([r, c]) = self.grid {
             o.insert("g", Json::Array(vec![Json::from(r as i64), Json::from(c as i64)]));
         }
+        if !self.cells.is_empty() {
+            // Seven whole numbers a cell: centre and half size in tenths of a millimetre, colour.
+            let mm = |v: f32| Json::from((v * 1e4).round() as i64);
+            let mut v = Vec::with_capacity(self.cells.len() * 7);
+            for x in &self.cells {
+                v.extend(x.d.iter().chain(&x.h).map(|k| mm(*k)));
+                v.push(Json::from(i64::from(x.c[0]) << 16 | i64::from(x.c[1]) << 8 | i64::from(x.c[2])));
+            }
+            o.insert("x", Json::Array(v));
+        }
         if !self.info.is_empty() {
             o.insert("d", self.info.as_str());
         }
@@ -147,6 +169,11 @@ impl Node {
             pick: j.get("t").map(Pick::from_json).unwrap_or_default(),
             values: j.get("v").and_then(Json::as_array).unwrap_or(&[]).iter().take(MAX_VALUES).filter_map(Json::as_f64).map(|v| v as f32).collect(),
             grid: j.get("g").and_then(Json::as_array).and_then(|a| Some([a.first()?.as_i64()? as u16, a.get(1)?.as_i64()? as u16])),
+            cells: {
+                let v: Vec<i64> = j.get("x").and_then(Json::as_array).unwrap_or(&[]).iter().filter_map(Json::as_i64).collect();
+                let m = |k: i64| k as f32 / 1e4;
+                v.chunks_exact(7).map(|c| Cell { d: [m(c[0]), m(c[1]), m(c[2])], h: [m(c[3]), m(c[4]), m(c[5])], c: [(c[6] >> 16) as u8, (c[6] >> 8) as u8, c[6] as u8] }).collect()
+            },
             info: j.get("d").and_then(Json::as_str).unwrap_or("").to_string(),
         })
     }
@@ -154,7 +181,7 @@ impl Node {
     /// Same as drawn (positions to the millimetre): no update needed.
     fn same(&self, o: &Node) -> bool {
         // Nearly every node is exactly as it was: writing both out is only for the rest.
-        if self.id == o.id && self.kind == o.kind && self.p == o.p && self.size == o.size && self.box_size == o.box_size && self.color == o.color && self.alpha == o.alpha && self.label == o.label && self.pick == o.pick && self.grid == o.grid && self.info == o.info && self.values == o.values {
+        if self.id == o.id && self.kind == o.kind && self.p == o.p && self.size == o.size && self.box_size == o.box_size && self.color == o.color && self.alpha == o.alpha && self.label == o.label && self.pick == o.pick && self.grid == o.grid && self.info == o.info && self.values == o.values && self.cells == o.cells {
             return true;
         }
         self.to_json() == o.to_json()

@@ -32,6 +32,7 @@ pub enum Shot {
     Kinds,
     Equation,
     Change,
+    Break,
     Ask,
     Tools,
     Zero,
@@ -55,7 +56,7 @@ const fn line(shot: Shot, chapter: usize, lead: f32, tail: f32, min: f32, text: 
     Line { shot, chapter, text, lead, tail, min }
 }
 
-pub const LINES: [Line; 19] = [
+pub const LINES: [Line; 20] = [
     line(Shot::Talk, 0, 1.4, 0.3, 3.6, mark("People talk to AI every day.")),
     line(Shot::Question, 0, 0.4, 0.8, 3.6, mark("But what is really inside it?")),
     line(Shot::Unfold, 1, 0.6, 0.3, 4.2, mark("Open a model, and it unfolds, layer after layer.")),
@@ -68,6 +69,7 @@ pub const LINES: [Line; 19] = [
     line(Shot::Kinds, 4, 0.5, 0.6, 9.0, mark("Not only text. Pictures, sound, graphs, biology, and more than a thousand algorithms.")),
     line(Shot::Equation, 5, 0.6, 0.8, 7.4, mark("See the maths move. Real numbers go into the equation, and the answer comes out.")),
     line(Shot::Change, 6, 0.6, 0.7, 9.5, mark("Then change things. Compare two models, edit one, fine-tune it, make it smaller, and measure the result.")),
+    line(Shot::Break, 6, 0.6, 0.7, 8.4, mark("Meet Mindbreaker. Take any model apart, move a piece, and see at once how its answers change.")),
     line(Shot::Ask, 7, 0.5, 0.2, 3.0, mark("Need a hand? Ask the assistant.")),
     line(Shot::Tools, 7, 0.2, 0.7, 5.2, mark("It can use the app for you, with your own AI tool or key.")),
     line(Shot::Zero, 8, 0.5, 0.2, 3.0, mark("New to all of this? Start from zero.")),
@@ -91,6 +93,7 @@ pub fn headline(shot: Shot) -> Option<&'static str> {
         Shot::Kinds => mark("Not only text"),
         Shot::Equation => mark("Living equations"),
         Shot::Change => mark("Make it your own"),
+        Shot::Break => "Mindbreaker",
         Shot::Ask | Shot::Tools => mark("Ask, and it helps"),
         Shot::Zero | Shot::Lessons => mark("Start from zero"),
         Shot::Open | Shot::Yours => mark("Free and open source"),
@@ -216,7 +219,7 @@ mod tests {
     #[test]
     fn the_film_is_the_right_length_and_in_order() {
         let p = Plan::silent();
-        assert!((75.0..=108.0).contains(&p.total), "{} s", p.total);
+        assert!((75.0..=118.0).contains(&p.total), "{} s", p.total);
         assert_eq!(p.beats.len(), LINES.len());
         for w in p.beats.windows(2) {
             assert_eq!(w[0].end, w[1].start);
@@ -231,7 +234,7 @@ mod tests {
     #[test]
     fn a_later_voice_keeps_the_moment() {
         let a = Plan::silent();
-        let b = Plan::new(&[3.0; 19]);
+        let b = Plan::new(&[3.0; 20]);
         for i in 0..40 {
             let t = a.total * i as f32 / 40.0;
             assert_eq!(a.beat_at(t), b.beat_at(a.carry(t, &b) + 1e-3));

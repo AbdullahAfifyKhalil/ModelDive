@@ -72,6 +72,7 @@ pub const BEHIND: &[(&str, &[&str])] = &[
     ("Train", &["train-own", "stuck", "gradient-descent", "loss", "chain-rule"]),
     ("Training runs", &["stuck", "overfitting", "loss", "gradient-descent", "regularisation"]),
     ("Time machine", &["gradient-descent", "loss"]),
+    ("Mindbreaker", &["take-apart", "before-after", "change-list", "steering"]),
     ("Model surgery", &["eigen-svd", "rounding"]),
     ("Franken-model", &["merging", "eigen-svd", "vectors"]),
     ("Convert", &["quantising", "formats", "merging", "rounding", "distributions"]),

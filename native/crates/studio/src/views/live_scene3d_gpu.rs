@@ -34,7 +34,7 @@ pub struct GInst {
     pub size: f32,
     /// Position before the last rebuild (morph start).
     pub q: [f32; 3],
-    /// 0 sphere, 1 box, 2 panel.
+    /// 0 sphere, 1 box, 2 panel, 3 a cell of what a part is built of.
     pub kind: u32,
     pub h: [f32; 3],
     /// RGBA8, little endian.
@@ -400,6 +400,13 @@ static float3 box_shade(XV in, constant U& u, texture2d<float, access::read> atl
                 if (1.0 - p.y < abs(v)) c = u.div[v >= 0.0 ? 1 : 0].rgb;
             }
         }
+    }
+    if (in.kind == 3u) {
+        // A cell: lit from above, darker towards its foot, with a bright bevel.
+        bool top = in.n.y > 0.5;
+        c = base * (top ? 1.12 : 0.42 + 0.5 * max(dot(in.n, normalize(u.lightw.xyz)), 0.0) + 0.22 * in.uv.y);
+        float2 e = min(in.uv, 1.0 - in.uv) * in.ext * 2.0 * u.eye.w / in.z;
+        if (top && min(e.x, e.y) < 1.4) c = mix(c, float3(1.0), 0.22);
     }
     // Selection / hover outline on every face edge.
     if ((in.flags & 3u) != 0u) {

@@ -84,7 +84,7 @@ fn specs(views: &[ViewInfo]) -> Vec<App> {
         app(ActionSpec::new("learn.equations", "The running equations as a picture", "What the current view is calculating, as formulas with the run's real numbers: the card on stage as a PNG (base64), its number and how many there are. step chooses another card. For the headset; in the window use the view's own equations action.").str("step", "Card number from 1, id, next or back.").bool("on", "Switch the view to its Equations first.").num("at", "The moment of the card's animation, 0 to 1 (default: where the window is).").range(0.0, 1.0)),
         App { spec: ActionSpec::new("models.start", "Start a ready model", "Open one of the models of the ready catalogue (models.ready) with its example, read over the network from Hugging Face. Any other model: models.use.").str("repo", "owner/name, as models.ready lists it.").req().long(), needs_model: false, open_world: true, writes: false },
         app(ActionSpec::new("app.film", "Play the introduction film", "Play the 99-second narrated film that shows what ModelDive is, over the whole window (Escape ends it).")),
-        app(ActionSpec::new("app.tour", "Take the tour", "Start the guided tour of the window, or with setup=true the first-run setup (goal, language, look, and connecting an AI tool or key for the assistant).").bool("setup", "Open the setup instead of the tour.")),
+        app(ActionSpec::new("app.tour", "Take the tour", "Start the guided tour of the window; with page=true act out the most important things to do on the page in front (what a page shows by itself the first time it is opened); or with setup=true the first-run setup (goal, language, look, and connecting an AI tool or key for the assistant).").bool("page", "Show what can be done on the page in front instead of the tour.").bool("setup", "Open the setup instead of the tour.")),
         app(ActionSpec::new("app.theme", "Light or dark", "The app's theme: the choice (system, light or dark), the theme shown now, and its main colours. Pass appearance to change it; the window switches at once and the choice is kept.")
             .choice("appearance", "system, light or dark (leave out to only read).", &["system", "light", "dark"])),
         app(ActionSpec::new("settings.get", "Read settings", "The app's settings (appearance, threads, sampling defaults, language, API server…). Keys and tokens are never included.").read_only()),
@@ -585,8 +585,15 @@ pub fn call(st: &mut Studio, name: &str, args: &Json) -> Option<Result<Outcome, 
         }
         "app.tour" => {
             let setup = args.get("setup").and_then(Json::as_bool).unwrap_or(false);
-            if setup { crate::shell::onboarding::request_open() } else { crate::shell::tour::request_open() }
-            done(obj! { "opened" => if setup { "setup" } else { "tour" } })
+            let page = args.get("page").and_then(Json::as_bool).unwrap_or(false);
+            if setup {
+                crate::shell::onboarding::request_open()
+            } else if page {
+                crate::shell::guide::request()
+            } else {
+                crate::shell::tour::request_open()
+            }
+            done(obj! { "opened" => if setup { "setup" } else if page { "page" } else { "tour" } })
         }
         "models.ready" => {
             let ram = modeldive_ui::sys::memory_installed().unwrap_or(0);

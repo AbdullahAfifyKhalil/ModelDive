@@ -9793,8 +9793,8 @@ Score the fine-tuned adapter against your base model on held-out prompts.	Nilaik
 Scrub to that layer and inspect which tokens the heads are actually attending to.	Beralih ke lapisan itu dan lihat token mana yang benar-benar diberi perhatian oleh kepala.
 Search all views, workflows, and actions (⌘K)	Cari semua paparan, aliran kerja dan tindakan (⌘K)
 Self-contained report with charts, prompt, layer/head, runs & notes	Laporan serba lengkap dengan carta, gesaan, lapisan/kepala, larian & nota
-Show all 95 pro tools →	Tunjuk semua 95 alat pro →
-Show all 95 pro views in the sidebar	Tunjukkan semua 95 paparan pro dalam bar sisi
+Show all 96 pro tools →	Tunjuk semua 96 alat pro →
+Show all 96 pro views in the sidebar	Tunjukkan semua 96 paparan pro dalam bar sisi
 Shrink a model for my computer	Kecilkan model untuk komputer saya
 Simple	Ringkas
 Software updates	Kemas kini perisian
@@ -9968,7 +9968,7 @@ votes	undi
 25 Languages	25 bahasa
 3-D & VR	3-D & VR
 36 Formats	36 format
-95 Views	95 paparan
+96 Views	96 paparan
 Activation patching needs non-empty prompts.	Penampalan pengaktifan memerlukan prom yang tidak kosong.
 Active RAM: {} MB	RAM aktif: {} MB
 Algorithms (1,041)	Algoritma (1,041)
@@ -10068,7 +10068,7 @@ A blueprint of how data flows from input tokens through layers to the final next
 A model's identity card: how many parameters (weights) and stacked layers make up its brain.	Kad pengenalan model: berapa banyak parameter (pemberat) dan lapisan bertindih membentuk otaknya.
 AI reads numbers, not letters. Every coloured piece below is one token ID fed into the network.	AI membaca nombor, bukan huruf. Setiap potongan berwarna di bawah ialah satu ID token untuk rangkaian.
 Active workspace modules	Modul ruang kerja aktif
-All 95 views, full controls, and telemetry in the top and status bars.	Kesemua 95 paparan, kawalan penuh, dan telemetri pada bar atas dan bar status.
+All 96 views, full controls, and telemetry in the top and status bars.	Kesemua 96 paparan, kawalan penuh, dan telemetri pada bar atas dan bar status.
 AlphaFold 3-D Proteins, Genomics, Datasets, Datasets 3-D & Recordings	Protein 3D AlphaFold, Genomik, Set Data, Set Data 3D & Rakaman
 Attention & Inside Layers	Perhatian & Lapisan Dalaman
 Back to Overview	Kembali ke Ringkasan
@@ -10210,7 +10210,7 @@ Show a calm plain-English explanation strip at the top of key views in Simple mo
 Show machine learning & AI algorithms	Papar algoritma pembelajaran mesin & AI
 Show plain-English beginner guides inside views	Papar panduan pemula yang mudah di dalam paparan
 Shrink, fine-tune & build	Kecilkan, tala halus & bina
-Simple keeps everyday tools calm and focused; Advanced unlocks all 95 pro views and controls.	Mudah memastikan alat harian tenang; Lanjutan membuka kesemua 95 paparan dan kawalan pro.
+Simple keeps everyday tools calm and focused; Advanced unlocks all 96 pro views and controls.	Mudah memastikan alat harian tenang; Lanjutan membuka kesemua 96 paparan dan kawalan pro.
 Skip for now	Langkau buat masa ini
 Skip setup	Langkau persediaan
 Skip this version	Langkau versi ini
@@ -10226,7 +10226,7 @@ Steady	Stabil
 Step through neural network equations at Beginner level with plain explanations.	Ikuti persamaan rangkaian neural pada tahap Pemula dengan penerangan mudah.
 Stream remote models straight from the Hugging Face Hub	Strim model jauh terus dari Hugging Face Hub
 Style & pace	Gaya & rentak
-Switch the whole app between Simple (calm, essential tools) and Advanced (all 95 pro views & controls)	Tukar keseluruhan aplikasi antara Mudah (tenang, alat penting) dan Lanjutan (semua 95 paparan pro)
+Switch the whole app between Simple (calm, essential tools) and Advanced (all 96 pro views & controls)	Tukar keseluruhan aplikasi antara Mudah (tenang, alat penting) dan Lanjutan (semua 96 paparan pro)
 Switch to Advanced layout	Tukar ke susun atur Lanjutan
 Switch to Simple layout	Tukar ke susun atur Mudah
 Taking a course or self-studying — interactive visuals & intuition	Mengikuti kursus atau belajar sendiri — visual interaktif & intuisi
@@ -10278,7 +10278,7 @@ Nice! Press ⌘K anytime to jump even faster	Hebat! Tekan ⌘K bila-bila masa un
 Open a model — or try the demo	Buka model — atau cuba demo
 Personalise ModelDive anytime	Peribadikan ModelDive bila-bila masa
 Sidebar	Bar sisi
-Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 95 pro views.	Ringkas mengekalkan alatan harian tenang dan jelas. Tukar ke Lanjutan bila-bila masa untuk semua 95 paparan pro.
+Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 96 pro views.	Ringkas mengekalkan alatan harian tenang dan jelas. Tukar ke Lanjutan bila-bila masa untuk semua 96 paparan pro.
 Simple or Advanced, anytime	Ringkas atau Lanjutan, bila-bila masa
 Stuck on a chart or term? Open Ask AI anytime — it sees your active view and explains it clearly.	Keliru dengan carta atau istilah? Buka Ask AI bila-bila masa — ia melihat paparan aktif anda dan menerangkannya.
 Switched live! Watch the sidebar update	Ditukar secara langsung! Lihat bar sisi dikemas kini
@@ -19969,3 +19969,641 @@ zip(said, truth) walks through both lists together. Count the hits and divide.	z
 {} words were said. {} were swapped, {} are missing, {} were added. What is the word error rate in %?	{} perkataan disebut. {} ditukar, {} tertinggal, {} ditambah. Berapakah kadar ralat perkataan dalam %?
 {} × {} × {} = {} runs to try	{} × {} × {} = {} larian untuk dicuba
 “{}”: with no blank between them, two l became one	“{}”: tanpa tanda kosong di antaranya, dua l menjadi satu
+"{}" is not a number, and this model answers with a number.	"{}" bukan nombor, sedangkan model ini menjawab dengan nombor.
+"{}" is not one of the answers this model can give ({}…).	"{}" bukan salah satu jawapan yang boleh diberikan oleh model ini ({}…).
+0-15, 20 (blank: all)	0-15, 20 (kosong: semua)
+A behaviour is changed too, and that lives in the weights only after saving. Save a copy and open it.	Satu tingkah laku turut diubah, dan ia hanya masuk ke dalam pemberat selepas disimpan. Simpan salinan dan buka salinan itu.
+A copy is a model like any other. A small .mindbreaker file only holds the changes and opens the model with them.	Salinan ialah model seperti model lain. Fail .mindbreaker yang kecil hanya mengandungi perubahan dan membuka model dengan perubahan itu.
+A file (blank: the model's own example)	Fail (kosong: contoh model itu sendiri)
+A list of changes	Senarai perubahan
+A model is a stack of blocks. Take one out, ask the same question again, and you see what it was good for.	Model ialah timbunan blok. Keluarkan satu, tanya soalan yang sama lagi, dan anda nampak apa gunanya blok itu.
+A model needs at least one block here.	Model memerlukan sekurang-kurangnya satu blok di sini.
+A model with blocks of the same shape	Model dengan blok yang sama bentuk
+Also try a random push of the same size	Cuba juga tolakan rawak yang sama besar
+Analysing models	Menganalisis model
+Any model works: open one, and it lies here in pieces.	Mana-mana model boleh digunakan: buka satu, dan ia terletak di sini dalam kepingan.
+Arrows show behaviours, which only language models have.	Anak panah menunjukkan tingkah laku, yang hanya ada pada model bahasa.
+As it is now	Seperti sekarang
+As it was	Seperti asal
+Ask for a change in words	Minta perubahan dengan kata-kata
+Asking both about your data	Bertanya kepada kedua-duanya tentang data anda
+Asking the changed model	Bertanya kepada model yang diubah
+Asking the model as it was	Bertanya kepada model asal
+Asking with a random push	Bertanya dengan tolakan rawak
+Attention heads (press to silence)	Kepala perhatian (tekan untuk senyapkan)
+Behaviour	Tingkah laku
+Behaviour changed	Tingkah laku diubah
+Behaviours are found in language models that write. For this model, use Shape, Weights and Teach.	Tingkah laku dicari dalam model bahasa yang menulis. Untuk model ini, gunakan "Bentuk", "Pemberat" dan "Ajar".
+Best so far	Terbaik setakat ini
+Block {} of another model	Blok {} daripada model lain
+Block {} of another model put in	Blok {} daripada model lain dimasukkan
+Blocks taken out: {}. Right answers: {}	Blok yang dikeluarkan: {}. Jawapan betul: {}
+Both answers	Kedua-dua jawapan
+Brighter blocks tell the two kinds of text apart better.	Blok yang lebih terang lebih baik membezakan dua jenis teks itu.
+Brighter pieces are further from the original.	Bahagian yang lebih terang lebih jauh daripada yang asal.
+Brighter pieces hold more weights.	Bahagian yang lebih terang mengandungi lebih banyak pemberat.
+Bring a block from another model	Bawa blok daripada model lain
+Build one model out of several	Bina satu model daripada beberapa model
+Change one thing at a time. After two changes at once, you cannot tell which one helped.	Ubah satu perkara pada satu masa. Selepas dua perubahan serentak, anda tidak tahu yang mana membantu.
+Change places with	Tukar tempat dengan
+Change the picture	Ubah gambarnya
+Change weights	Ubah pemberat
+Changes: {}. The model file is still the same.	Perubahan: {}. Fail model masih sama.
+Cheerful / Gloomy	Ceria / Muram
+Choose a folder of pictures that the made ones should be more like.	Pilih folder gambar yang patut lebih diserupai oleh gambar yang dibuat.
+Choose a graph with known answers first.	Pilih graf yang jawapannya diketahui dahulu.
+Choose a piece	Pilih satu bahagian
+Choose the data to teach with first.	Pilih data untuk mengajarnya dahulu.
+Clearest after block {}: {} of {} texts sorted right.	Paling jelas selepas blok {}: {} daripada {} teks diasingkan dengan betul.
+Column {} changed	Lajur {} diubah
+Compare every weight with another model	Bandingkan setiap pemberat dengan model lain
+Connects models, data and tools into one flow with blocks you drag.	Menyambungkan model, data dan alat menjadi satu aliran dengan blok yang anda seret.
+Converting models	Menukar model
+Directions	Arah
+Distance of its guesses	Jarak tekaannya
+Done again: {}	Dibuat semula: {}
+Double	Gandakan
+Double a block	Gandakan satu blok
+Double it	Gandakan
+Double the column	Gandakan lajur
+Double the row	Gandakan baris
+Drag over the numbers to paint them. Blue and red are the two signs, strong colours large numbers.	Seret di atas nombor untuk mewarnakannya. Biru dan merah ialah dua tanda, warna pekat bermaksud nombor besar.
+Drop here to double it	Lepaskan di sini untuk menggandakannya
+Drop here to take it out	Lepaskan di sini untuk mengeluarkannya
+Each of these works on a copy with your changes, which then becomes the open model.	Setiap satu ini bekerja pada salinan dengan perubahan anda, yang kemudian menjadi model yang terbuka.
+Edit with recipes: remove, prune, teach a fact	Sunting dengan resipi: buang, cantas, ajar satu fakta
+Editing models	Menyunting model
+Eight engines, all our own	Lapan enjin, semuanya buatan kami sendiri
+Every model at work in 3-D, on the screen or in a headset. Language models become a world to walk through.	Setiap model yang sedang bekerja dalam 3D, pada skrin atau dalam set kepala. Model bahasa menjadi dunia yang boleh dijelajahi.
+Everything else that can be done to a model.	Semua perkara lain yang boleh dilakukan pada model.
+Everything put back	Semuanya telah diletakkan semula
+Explode	Leraikan
+Find a behaviour	Cari tingkah laku
+Find a behaviour first (Behaviour, on the side): then arrows show which way it points after every block.	Cari tingkah laku dahulu ("Tingkah laku", di sisi): kemudian anak panah menunjukkan arahnya selepas setiap blok.
+Find again	Cari semula
+Find it	Cari
+From column	Dari lajur
+From nothing, by fine-tuning with LoRA, or by teaching any kind of model in Mindbreaker, with your own data.	Dari kosong, dengan fine-tune menggunakan LoRA, atau dengan mengajar apa-apa jenis model dalam Mindbreaker, dengan data anda sendiri.
+From row	Dari baris
+From the feed-forward part	Daripada bahagian feed-forward
+Give a folder of pictures. Small changes that make its own pictures more like them are kept.	Berikan folder gambar. Perubahan kecil yang menjadikan gambar buatannya lebih serupa dengan gambar itu dikekalkan.
+Give a folder with one folder of pictures for each answer.	Berikan folder yang mengandungi satu folder gambar bagi setiap jawapan.
+Give a table of numbers over time. It foresees stretches that are already known, and small changes that come closer are kept.	Berikan jadual nombor mengikut masa. Ia meramalkan tempoh yang hasilnya sudah diketahui, dan perubahan kecil yang lebih hampir dikekalkan.
+Give a table with the right answer in its last column, or a folder with one folder of pictures for each answer. The last layer learns from it; every fifth example is kept back to judge by.	Berikan jadual dengan jawapan betul dalam lajur terakhir, atau folder yang mengandungi satu folder gambar bagi setiap jawapan. Lapisan terakhir belajar daripadanya; setiap contoh kelima diasingkan untuk menilai.
+Give a table with what is asked and the right answer in its last column, or a folder with one folder for each answer. Small changes that answer better are kept; every fifth example is kept back to judge by.	Berikan jadual dengan apa yang ditanya dan jawapan betul dalam lajur terakhir, atau folder yang mengandungi satu folder bagi setiap jawapan. Perubahan kecil yang menjawab dengan lebih baik dikekalkan; setiap contoh kelima diasingkan untuk menilai.
+Give a table: a description and a picture on each line. Small changes that paint closer to the pictures are kept. This takes long.	Berikan jadual: satu penerangan dan satu gambar pada setiap baris. Perubahan kecil yang melukis lebih hampir dengan gambar dikekalkan. Ini mengambil masa yang lama.
+Give a table: a text and a recording of it on each line. Small changes that sound closer to the recordings are kept.	Berikan jadual: satu teks dan rakamannya pada setiap baris. Perubahan kecil yang berbunyi lebih hampir dengan rakaman dikekalkan.
+Give at least four examples: a table with what is asked and the answer in its last column, a folder with one folder for each answer, or recordings with a text of the same name beside each.	Berikan sekurang-kurangnya empat contoh: jadual dengan apa yang ditanya dan jawapannya dalam lajur terakhir, folder yang mengandungi satu folder bagi setiap jawapan, atau rakaman dengan teks yang sama nama di sebelah setiap satu.
+Give at least two texts with the behaviour and two without it, one on each line.	Berikan sekurang-kurangnya dua teks dengan tingkah laku itu dan dua tanpanya, satu setiap baris.
+Give texts, or questions with their answers. The model as it stands here learns from them, and what it learned becomes one more change you can undo.	Berikan teks, atau soalan dengan jawapannya. Model dalam keadaannya di sini belajar daripadanya, dan apa yang dipelajari menjadi satu lagi perubahan yang boleh anda buat asal.
+Go on with it	Teruskan dengannya
+Head {} silenced	Kepala {} disenyapkan
+Heat	Haba
+How close its answers are	Sehampir mana jawapannya
+How do you feel about rainy days?	Apakah perasaan anda tentang hari hujan?
+How far each piece moved	Sejauh mana setiap bahagian beralih
+How loud	Sekuat mana
+How many blocks it reaches	Berapa blok yang dicapai
+If the random push changes the answer as much, it is the push and not the behaviour.	Jika tolakan rawak mengubah jawapan sama banyak, puncanya ialah tolakan itu dan bukan tingkah lakunya.
+In games it had not played before, it gets {} points; before {}.	Dalam permainan yang belum pernah dimainkannya, ia mendapat {} mata; sebelum ini {}.
+It answers about a graph whose answers are known. Small changes that answer better are kept. Blank: the graph it was made for.	Ia menjawab tentang graf yang jawapannya sudah diketahui. Perubahan kecil yang menjawab dengan lebih baik dikekalkan. Kosong: graf yang menjadi tujuan model ini dibuat.
+It answers with {} numbers: {}…	Ia menjawab dengan {} nombor: {}…
+It cannot stand there.	Ia tidak boleh diletakkan di situ.
+It guesses what its users chose last. Small changes that guess better are kept. No data is needed when its own is beside it.	Ia meneka pilihan terakhir penggunanya. Perubahan kecil yang meneka dengan lebih baik dikekalkan. Tiada data diperlukan apabila datanya sendiri ada di sebelahnya.
+It has grown	Fail itu membesar
+It holds no numbers that can be read.	Tiada nombor yang boleh dibaca di dalamnya.
+It is damaged	Fail itu rosak
+It is there already.	Ia sudah berada di situ.
+It plays its own game again and again. Small changes that win more points are kept. No data is needed.	Ia bermain permainannya sendiri berulang kali. Perubahan kecil yang meraih lebih banyak mata dikekalkan. Tiada data diperlukan.
+Its error on what was kept back went from {} to {} (less is better).	Ralatnya pada data yang diasingkan berubah daripada {} kepada {} (lebih kecil lebih baik).
+Its game is not built in.	Permainannya tidak terbina dalam aplikasi.
+Keep it	Kekalkan
+Keep the length of the weights	Kekalkan panjang pemberat
+Keep the list to do the same again later. Or save a whole new model when you like the result.	Simpan senarai itu untuk melakukan perkara yang sama lagi kemudian. Atau simpan sebuah model baharu yang lengkap apabila anda suka hasilnya.
+Let a piece go	Lepaskan satu bahagian
+Let go and it changes places with {}	Lepaskan dan ia bertukar tempat dengan {}
+Let go to double {}	Lepaskan untuk menggandakan {}
+Let go to put it at the end	Lepaskan untuk meletakkannya di hujung
+Let go to put it before {}	Lepaskan untuk meletakkannya sebelum {}
+Let go to put {} back	Lepaskan untuk meletakkan semula {}
+Let go to silence {}	Lepaskan untuk menyenyapkan {}
+Let go to take {} out	Lepaskan untuk mengeluarkan {}
+Look at two things. Does it do the new job better? And can it still do what it could before?	Lihat dua perkara. Adakah tugas baharu dibuat dengan lebih baik? Dan masih bolehkah ia melakukan apa yang dikuasainya dahulu?
+Looking for the behaviour	Mencari tingkah laku itu
+Make it smaller, change its format, merge it or add a LoRA	Kecilkan, tukar formatnya, gabungkan atau tambah LoRA
+Make more changes. How big does the list get?	Buat lebih banyak perubahan. Sebesar mana senarai itu nanti?
+Makes models smaller, changes their format, merges them and adds adapters.	Mengecilkan model, menukar formatnya, menggabungkannya dan menambah adapter.
+Many at once	Banyak sekali gus
+Measure both	Ukur kedua-duanya
+Measuring both models	Mengukur kedua-dua model
+Meet Mindbreaker. Take any model apart, move a piece, and see at once how its answers change.	Kenali Mindbreaker. Leraikan mana-mana model, alihkan satu bahagian, dan lihat serta-merta bagaimana jawapannya berubah.
+Middle of the brush	Tengah berus
+Mindbreaker	Mindbreaker
+Mindbreaker: move, silence or change any part of any model, and see what it does.	Mindbreaker: alihkan, senyapkan atau ubah mana-mana bahagian model, dan lihat kesannya.
+ModelDive cannot run this kind of model, so changes are made without a try. They can still be saved.	ModelDive tidak dapat menjalankan model jenis ini, jadi perubahan dibuat tanpa dicuba. Perubahan masih boleh disimpan.
+Models in 3-D	Model dalam 3D
+Move a piece	Alihkan satu bahagian
+My own texts	Teks saya sendiri
+No change helped with examples it had not seen, so the model stays as it was.	Tiada perubahan yang membantu pada contoh yang belum pernah dilihatnya, jadi model kekal seperti asal.
+No clear direction: the best block, {}, sorts {} of {} texts, and a coin sorts half.	Tiada arah yang jelas: blok terbaik, {}, mengasingkan {} daripada {} teks dengan betul, sedangkan lambungan syiling pun mengasingkan separuh.
+No examples were found. Give a table with the answer in its last column, or a folder with one folder of pictures for each answer.	Tiada contoh ditemui. Berikan jadual dengan jawapan dalam lajur terakhir, atau folder yang mengandungi satu folder gambar bagi setiap jawapan.
+No, never	Tidak, jangan sekali-kali
+Nothing is changed yet.	Belum ada yang diubah.
+Nothing is changed yet. Drag a block, or turn something in the tools on the side.	Belum ada yang diubah. Seret satu blok, atau laraskan sesuatu dalam alat di sisi.
+Nothing is changed yet. What you change can be kept here as a copy.	Belum ada yang diubah. Apa yang anda ubah boleh disimpan di sini sebagai salinan.
+Nothing to take apart	Tiada apa-apa untuk dileraikan
+Of them zero	Antaranya sifar
+Off by, on average	Purata tersasar
+On examples it was not taught with, it is off by {} on average; before by {}.	Pada contoh yang tidak diajarkan, ia tersasar {} secara purata; sebelum ini {}.
+On examples it was not taught with, its answers are {} of the way to the right ones; before {}.	Pada contoh yang tidak diajarkan, jawapannya sudah menempuh {} jalan ke jawapan yang betul; sebelum ini {}.
+On examples it was not taught with, {} are right; before {}.	Pada contoh yang tidak diajarkan, {} betul; sebelum ini {}.
+On this question. Others may need it.	Untuk soalan ini. Soalan lain mungkin memerlukannya.
+Only the changes were saved, because a full copy is not possible: {}.	Hanya perubahan yang disimpan, kerana salinan penuh tidak dapat dibuat: {}.
+Open a model first	Buka model dahulu
+Open the original again	Buka semula yang asal
+Open the other model first.	Buka model yang satu lagi dahulu.
+Opening the other model	Membuka model yang satu lagi
+Opens every common model file, looks at any weight, and never runs code hidden in a file.	Membuka semua fail model yang biasa, melihat mana-mana pemberat, dan tidak pernah menjalankan kod yang tersembunyi dalam fail.
+Own data to test with (may stay blank)	Data sendiri untuk menguji (boleh dibiarkan kosong)
+Own text to test with (may stay blank)	Teks sendiri untuk menguji (boleh dibiarkan kosong)
+Pipelines you draw	Saluran paip yang anda lukis
+Points in its game	Mata dalam permainannya
+Points {}° away from the clearest block; its length is {}	Menghala {}° dari blok yang paling jelas; panjangnya {}
+Polite / Rude	Sopan / Biadab
+Press Ask both.	Tekan "Tanya keduanya".
+Push it	Tolak
+Put it in here	Masukkan di sini
+Random noise added	Hingar rawak yang ditambah
+Random push (to compare)	Tolakan rawak (perbandingan)
+Reading models	Membaca model
+Reading ordinary text with both	Membaca teks biasa dengan kedua-duanya
+Row {} changed	Baris {} diubah
+Row {}, column {}	Baris {}, lajur {}
+Running models	Menjalankan model
+Same next word	Perkataan seterusnya sama
+Save a copy…	Simpan salinan…
+Save and more	Simpan & lain-lain
+Save only the changes…	Simpan perubahan sahaja…
+Save the changed model	Simpan model yang diubah
+Saved: {} ({})	Disimpan: {} ({})
+Saving the changed model	Menyimpan model yang diubah
+Seconds for the test	Saat untuk ujian
+Seeing how far each part moved	Melihat sejauh mana setiap bahagian beralih
+Seeing how it does now	Melihat prestasinya sekarang
+Seeing your examples through the model	Melalukan contoh anda melalui model
+Separation	Pemisahan
+Set to	Tetapkan kepada
+Shows what an answer relies on, how healthy the weights are and how good the model is.	Menunjukkan apa yang menjadi sandaran sesuatu jawapan, sejauh mana pemberatnya sihat dan sebaik mana modelnya.
+Silence it	Senyapkan
+Silence the column	Senyapkan lajur
+Silence the row	Senyapkan baris
+Silenced. Drag it back to wake it.	Disenyapkan. Seret kembali untuk membangunkannya.
+Smaller models are often made this way, after a careful test.	Model yang lebih kecil sering dibuat dengan cara ini, selepas ujian yang teliti.
+Smallest weights set to zero	Pemberat terkecil yang dijadikan sifar
+Solid	Padu
+Some blocks are missed at once. Others are hardly missed, because their neighbours do a similar job.	Sesetengah blok terus terasa kehilangannya. Yang lain hampir tidak terasa, kerana jirannya melakukan tugas yang serupa.
+Start with another model	Mulakan dengan model lain
+Step {}	Langkah {}
+Step {} of {}, loss {}	Langkah {} daripada {}, kerugian {}
+Story / Facts	Cerita / Fakta
+Strength of the change	Kekuatan perubahan
+Sure / Careful	Yakin / Berhati-hati
+Take a model apart	Leraikan sebuah model
+Take a model apart with your mouse. Drag its blocks, change its weights, find a habit and remove it, teach it with your data, and see both answers side by side.	Leraikan model dengan tetikus. Seret bloknya, ubah pemberatnya, cari satu tabiat dan buang, ajar dengan data anda, dan lihat kedua-dua jawapan sebelah-menyebelah.
+Take any model apart by hand: drag blocks, paint weights, change behaviours, teach it, and compare it with the original	Leraikan mana-mana model dengan tangan: seret blok, warnakan pemberat, ubah tingkah laku, ajar, dan bandingkan dengan yang asal
+Take blocks out. Which ones can the model do without?	Keluarkan beberapa blok. Yang mana tidak diperlukan oleh model?
+Take it apart	Cuba leraikan
+Take it out	Keluarkan
+Take out or push a behaviour	Buang atau tolak tingkah laku
+Taken out. Drag it back to put it in again.	Dikeluarkan. Seret kembali untuk memasukkannya semula.
+Talk with it	Berbual dengannya
+Taught with your data	Diajar dengan data anda
+Taught with {} examples, judged by {}.	Diajar dengan {} contoh, dinilai dengan {}.
+Teach	Ajar
+Teach with data	Ajar dengan data
+Teaching the model	Mengajar model
+Test it on many questions first	Uji dengan banyak soalan dahulu
+Text, pictures, sound, tables, graphs, forecasts, games and biology, on your processor or graphics card.	Teks, gambar, bunyi, jadual, graf, ramalan, permainan dan biologi, pada pemproses atau kad grafik anda.
+Texts with a behaviour and texts without it show where in the model it lives. Then take it out, or push it in.	Teks yang ada sesuatu tingkah laku dan teks yang tiada menunjukkan tempatnya dalam model. Kemudian buang, atau tolak ia masuk.
+Texts with it, one on each line	Teks dengan tingkah laku itu, satu setiap baris
+Texts without it, one on each line	Teks tanpa tingkah laku itu, satu setiap baris
+The app follows the list while it reads the file. The file itself stays as it was.	Aplikasi mengikut senarai itu semasa membaca fail. Fail itu sendiri kekal seperti asal.
+The blocks of that model have other shapes, so they do not fit in this one.	Blok model itu berbeza bentuk, jadi tidak padan dalam model ini.
+The brush covers {}% here	Berus meliputi {}% di sini
+The change is kept in a list of its own.	Perubahan disimpan dalam senarainya sendiri.
+The choices of its users are not beside this model, so nothing can tell whether it recommends better.	Pilihan penggunanya tiada di sebelah model ini, jadi tidak dapat diketahui sama ada cadangannya lebih baik.
+The data has {} different answers and the model can give {}.	Data mempunyai {} jawapan berbeza dan model boleh memberikan {}.
+The data: a file or a folder	Data: fail atau folder
+The file was only read, never written.	Fail itu hanya dibaca, tidak pernah ditulis.
+The game this policy plays is not built in, so nothing can tell whether it plays better.	Permainan yang dimainkan oleh polisi ini tidak terbina dalam aplikasi, jadi tidak dapat diketahui sama ada ia bermain dengan lebih baik.
+The model as it was and as it is now answer the same question	Model asal dan model sekarang menjawab soalan yang sama
+The model has changed since; measure again.	Model telah berubah sejak itu; ukur semula.
+The model is still waking up. Try again in a moment.	Model masih dibangunkan. Cuba lagi sebentar lagi.
+The new job: {}. Old skills: {}	Tugas baharu: {}. Kemahiran lama: {}
+The new value, such as 0.5	Nilai baharu, misalnya 0.5
+The open model already has changes in front of its file. New changes go on from them.	Model yang terbuka sudah mempunyai perubahan di atas failnya. Perubahan baharu bersambung dari situ.
+The order counts too. In the middle of a big model two neighbours can often change places. The first and the last block cannot.	Susunannya juga penting. Di tengah model yang besar, dua blok berjiran selalunya boleh bertukar tempat. Blok pertama dan terakhir tidak boleh.
+The original file never changes	Fail asal tidak pernah berubah
+The table has no column with the answers.	Jadual ini tiada lajur jawapan.
+Then there are three suspects.	Kalau begitu ada tiga suspek.
+There are too few examples with an answer.	Terlalu sedikit contoh yang ada jawapan.
+There is no file or folder {}	Tiada fail atau folder {}
+There is no text in this file.	Tiada teks dalam fail ini.
+These columns to {}	Lajur ini kepada {}
+These rows to {}	Baris ini kepada {}
+These two have other shapes, so one cannot take the place of the other.	Bentuk kedua-duanya berbeza, jadi satu tidak boleh menggantikan yang lain.
+This block is taken out. Put it back to change its weights.	Blok ini telah dikeluarkan. Letakkan semula untuk mengubah pemberatnya.
+This file holds no weights that can be changed.	Fail ini tidak mengandungi pemberat yang boleh diubah.
+This kind of model has no way to be judged by data.	Model jenis ini tidak dapat dinilai dengan data.
+This model does not make pictures.	Model ini tidak membuat gambar.
+This model is too large to be opened again for every try. Use Train, or a smaller one of its kind.	Model ini terlalu besar untuk dibuka semula bagi setiap percubaan. Gunakan "Latih", atau model sejenis yang lebih kecil.
+This voice needs more than a text to speak. Save the changed model and open it in Speak to hear it.	Model suara ini memerlukan lebih daripada teks untuk bercakap. Simpan model yang diubah dan buka dalam "Ucapkan" untuk mendengarnya.
+To change a model you do not need a second copy of it. A short list is enough: this part out, that part louder.	Untuk mengubah model, anda tidak memerlukan salinan kedua. Senarai pendek sudah cukup: bahagian ini keluar, bahagian itu lebih kuat.
+Too early. One of the changes may be good.	Terlalu awal. Salah satu perubahan itu mungkin baik.
+Too many numbers to show. Rows, columns and the whole can still be changed below.	Terlalu banyak nombor untuk ditunjukkan. Baris, lajur dan keseluruhannya masih boleh diubah di bawah.
+Train or fine-tune with every setting	Latih atau fine-tune dengan semua tetapan
+Training models	Melatih model
+Try {} of {}, best so far {}	Percubaan {} daripada {}, terbaik setakat ini {}
+Turn a piece up, down or out	Kuatkan, perlahankan atau matikan satu bahagian
+Turn round	Terbalikkan
+Turn the change up. Where is the best place to stop?	Kuatkan perubahan itu. Di manakah tempat terbaik untuk berhenti?
+Undo one, and measure again	Buat asal satu, dan ukur semula
+Undone: {}	Dibuat asal: {}
+Use it in the whole app	Gunakan dalam seluruh aplikasi
+Use the example: {}	Gunakan contoh: {}
+Waiting its turn	Menunggu giliran
+Waking the changed model	Membangunkan model yang diubah
+Weighing both models	Memeriksa pemberat kedua-dua model
+Weighs both models and lets both read ordinary text, or your own.	Memeriksa pemberat kedua-dua model dan membiarkan kedua-duanya membaca teks biasa, atau teks anda sendiri.
+Weighs both models and shows how far each piece moved. With your own data it also says how good the answers are.	Memeriksa pemberat kedua-dua model dan menunjukkan sejauh mana setiap bahagian beralih. Dengan data anda sendiri, ia juga menyatakan sebaik mana jawapannya.
+What both models are asked	Soalan untuk kedua-dua model
+What was learned belongs to weights that this file names in its own way. Use Train for this model.	Apa yang dipelajari ialah milik pemberat yang dinamakan dengan cara tersendiri oleh fail ini. Gunakan "Latih" untuk model ini.
+Without block 5 the answer stays the same. May you delete the block?	Tanpa blok 5 jawapannya tetap sama. Bolehkah anda memadamkan blok itu?
+Words it hesitates between	Perkataan yang membuatnya teragak-agak
+Write numbers from 0 to {}, such as 0-15, 20.	Tulis nombor dari 0 hingga {}, misalnya 0-15, 20.
+X-ray	Sinar-X
+Yes, it is useless	Ya, blok itu tidak berguna
+Yes. Now you see what each change does.	Ya. Sekarang anda nampak kesan setiap perubahan.
+Yes. One question is not enough.	Ya. Satu soalan tidak cukup.
+Yes. Take the change off the list and all is as before.	Ya. Keluarkan perubahan itu daripada senarai dan semuanya kembali seperti dahulu.
+You changed a model. Is it better now? Ask the old one and the new one the same questions.	Anda telah mengubah sebuah model. Adakah ia lebih baik sekarang? Tanya model lama dan model baharu soalan yang sama.
+You made two changes, and the model got worse. What now?	Anda membuat dua perubahan, dan model menjadi lebih teruk. Apa sekarang?
+You try a change and do not like it. What happened to your model file?	Anda mencuba satu perubahan dan tidak menyukainya. Apa yang berlaku pada fail model anda?
+Your open model, in pieces. Drag a block to move it, away from the model to take it out, and see at once what the model says without it. Every change is a try: the original file never changes.	Model anda yang terbuka, dalam kepingan. Seret blok untuk mengalihkannya, jauhkan daripada model untuk mengeluarkannya, dan lihat serta-merta apa kata model tanpanya. Setiap perubahan hanyalah percubaan: fail asal tidak pernah berubah.
+another answer	jawapan lain
+block 1 a bit louder	blok 1 kuat sedikit
+block 2 at half	blok 2 separuh
+block 5 out	blok 5 keluar
+block 7 twice	blok 7 dua kali
+blocks 4 and 5 swapped	blok 4 dan 5 ditukar
+leans {} (1 with, -1 without)	condong {} (1 dengan, -1 tanpa)
+model file	fail model
+noise in block 3	hingar di blok 3
+old skills	kemahiran lama
+out ↑ in ↓	keluar ↑ masuk ↓
+the list: {} KB	senarai itu: {} KB
+the model that runs	model yang berjalan
+the new job	tugas baharu
+was	asal
+{} (changed)	{} (diubah)
+{} alike	{} sama
+{} as it was	{} seperti asal
+{} changed	{} diubah
+{} changed places	{} bertukar tempat
+{} doubled	{} digandakan
+{} has no blocks named like these.	{} tiada blok yang dinamakan seperti ini.
+{} moved	{} dialihkan
+{} numbers painted	{} nombor diwarnakan
+{} taken out	{} dikeluarkan
+{} words a second	{} perkataan sesaat
+{} {} of {}	{} {} daripada {}
+{}: drag it along the model to move it, or away from it to take it out	{}: seret di sepanjang model untuk mengalihkannya, atau jauh daripadanya untuk mengeluarkannya
+3-D scene	Babak 3-D
+Add questions of your own.	Tambah soalan anda sendiri.
+Add the example to see how a plugin works.	Tambah contoh untuk melihat cara plugin berfungsi.
+Add two or more models here.	Tambah dua model atau lebih di sini.
+After some rounds you see which one you really prefer.	Selepas beberapa pusingan, anda tahu yang mana sebenarnya anda suka.
+And as a program you can copy.	Dan sebagai atur cara yang boleh anda salin.
+And some that do not.	Dan beberapa yang tiada.
+Ask the model something.	Tanya model sesuatu.
+Ask the old and the new model the same question.	Tanya model lama dan baharu soalan yang sama.
+Ask what you like, and choose the better answer.	Tanya apa-apa sahaja, dan pilih jawapan yang lebih baik.
+Build a world out of what the model just did.	Bina dunia daripada apa yang baru dibuat model.
+Build one model from all slices, and see whether it still makes sense.	Bina satu model daripada semua hirisan, dan lihat sama ada kata-katanya masih masuk akal.
+Can the file run hidden code? The answer is here.	Bolehkah fail ini menjalankan kod tersembunyi? Jawapannya di sini.
+Change its sizes, and see at once how big it gets.	Ubah saiznya, dan lihat serta-merta sebesar mana jadinya.
+Change one word of the prompt.	Ubah satu perkataan dalam prompt.
+Change the size, and see how much more work it takes.	Ubah saiznya, dan lihat berapa banyak lagi kerja yang diperlukan.
+Check it: take a part out, and see whether the answer falls.	Semak: keluarkan satu bahagian, dan lihat sama ada jawapannya runtuh.
+Check what the card says against the file itself.	Semak isi kad dengan fail itu sendiri.
+Choose a kind of change.	Pilih jenis perubahan.
+Choose a model file or a folder to keep an eye on.	Pilih fail model atau folder untuk dipantau.
+Choose a neuron by its number, or leave it empty.	Pilih neuron mengikut nombornya, atau biarkan kosong.
+Choose a pair, such as positive and negative.	Pilih satu pasangan, misalnya positif dan negatif.
+Choose a person, or write what somebody has liked so far.	Pilih seseorang, atau tulis apa yang disukai seseorang setakat ini.
+Choose a question about the model.	Pilih soalan tentang model.
+Choose a result to see what is in it, then open it.	Pilih satu hasil untuk melihat isinya, kemudian buka.
+Choose a second model.	Pilih model kedua.
+Choose a text, or write your own.	Pilih teks, atau tulis sendiri.
+Choose a training folder with several saved steps.	Pilih folder latihan yang ada beberapa langkah tersimpan.
+Choose an exercise from this list.	Pilih latihan daripada senarai ini.
+Choose another model.	Pilih model lain.
+Choose another voice or speed.	Pilih suara atau kelajuan lain.
+Choose any page of the app.	Pilih mana-mana halaman aplikasi.
+Choose how deep the explanations go.	Pilih sedalam mana penerangannya.
+Choose how far it looks ahead.	Pilih sejauh mana ia melihat ke hadapan.
+Choose how hard to push.	Pilih sekuat mana hendak menolak.
+Choose one, and its numbers show beside the list.	Pilih satu, dan nombornya muncul di sebelah senarai.
+Choose the data and the kind of model here.	Pilih data dan jenis model di sini.
+Choose the kind of model, and see its size before you download it.	Pilih jenis model, dan lihat saiznya sebelum memuat turun.
+Choose the layer to look at.	Pilih lapisan yang hendak dilihat.
+Choose the model. The open one is taken by itself.	Pilih model. Yang sedang dibuka dipilih dengan sendirinya.
+Choose what to look for, such as the feeling of a text.	Pilih apa yang hendak dicari, misalnya perasaan dalam teks.
+Choose what you need. This one is a good start for most computers.	Pilih apa yang anda perlukan. Yang ini permulaan yang baik untuk kebanyakan komputer.
+Choose where the model will run. Here you see where it fits.	Pilih tempat model akan berjalan. Di sini anda nampak di mana ia muat.
+Choose which layers it takes.	Pilih lapisan yang diambil.
+Choose which weak points to test.	Pilih titik lemah yang hendak diuji.
+Choose who the explanation is for.	Pilih untuk siapa penerangan ini.
+Choose your language. The app has 25.	Pilih bahasa anda. Aplikasi ini ada 25.
+Clean it with one press. Every step can be undone.	Bersihkan dengan sekali tekan. Setiap langkah boleh dibuat asal.
+Click it to take a model apart	Klik untuk meleraikan model
+Colour the points by a column.	Warnakan titik mengikut lajur.
+Colour the words by how sure the model was of each.	Warnakan perkataan mengikut keyakinan model terhadap setiap satu.
+Come closer with these buttons, or by scrolling.	Dekatkan dengan butang ini, atau dengan menatal.
+Compare all your earlier trainings.	Bandingkan semua latihan anda yang terdahulu.
+Compare two prompts on the same task.	Bandingkan dua prompt pada tugas yang sama.
+Compare two texts, such as one with a mistake and one without.	Bandingkan dua teks, misalnya satu ada kesilapan dan satu tiada.
+Compare with earlier runs and other models.	Bandingkan dengan larian terdahulu dan model lain.
+Compare with other machines.	Bandingkan dengan mesin lain.
+Connect an AI assistant with this.	Sambungkan pembantu AI dengan ini.
+Connect the assistant here.	Sambungkan pembantu di sini.
+Copy a line to try it in a terminal.	Salin satu baris untuk mencubanya dalam terminal.
+Copy the commands that start it there.	Salin perintah untuk memulakannya di sana.
+Drag blocks onto the canvas and connect them.	Seret blok ke kanvas dan sambungkan.
+Drag the pieces of a model, change its weights, teach it with your data, and compare both answers. The original file never changes.	Seret bahagian model, ubah pemberatnya, ajar dengan data anda, dan bandingkan kedua-dua jawapan. Fail asal tidak pernah berubah.
+Drop a file here, or write the name of a dataset.	Lepaskan fail di sini, atau tulis nama set data.
+Drop a picture here, or use the example.	Lepaskan gambar di sini, atau guna contohnya.
+Drop a recording here, or use the example.	Lepaskan rakaman di sini, atau guna contohnya.
+Drop a table of numbers over time here, or use the example.	Lepaskan jadual nombor mengikut masa di sini, atau guna contohnya.
+Drop the logs of a training here.	Lepaskan log latihan di sini.
+Drop your own file here, or keep the example.	Lepaskan fail anda di sini, atau guna sahaja contohnya.
+Every block is a part of your model. Drag one away to take it out, or to a new place.	Setiap blok ialah bahagian model anda. Seret keluar untuk membuangnya, atau ke tempat baharu.
+Every dot is one thing, every line a link. Pull to look around, click a dot to choose it.	Setiap titik ialah satu benda, setiap garisan ialah pautan. Tarik untuk melihat sekeliling, klik titik untuk memilihnya.
+Every number gives another picture. Press for the next one.	Setiap nombor memberi gambar lain. Tekan untuk yang seterusnya.
+Every page shows you around	Setiap halaman membawa anda berkeliling
+Every part of the model is a box. Click one to read what it does.	Setiap bahagian model ialah sebuah kotak. Klik satu untuk membaca tugasnya.
+Every place in this landscape is a slightly different model.	Setiap tempat dalam lanskap ini ialah model yang sedikit berbeza.
+Every point is a word. Hold and pull to turn the cloud.	Setiap titik ialah perkataan. Tahan dan tarik untuk memusingkan awan.
+Every point is one row. Pull to turn, click a point to read it.	Setiap titik ialah satu baris. Tarik untuk memusing, klik titik untuk membacanya.
+Every square is one attention head. The colours show what it is good at.	Setiap petak ialah satu kepala perhatian. Warna menunjukkan kepandaiannya.
+Every word you do not know is explained here with a picture.	Setiap perkataan yang anda tidak tahu diterangkan di sini dengan gambar.
+Everything the app can do has a name you can write here.	Semua yang boleh dibuat aplikasi ada nama yang boleh anda tulis di sini.
+Explain gravity in one sentence	Terangkan graviti dalam satu ayat
+Fill an empty part with what is known about the model.	Isi bahagian yang kosong dengan apa yang diketahui tentang model.
+Find a word among them.	Cari satu perkataan di antaranya.
+Find empty, doubled and strange rows.	Cari baris yang kosong, berganda dan pelik.
+Find every model on this computer.	Cari setiap model pada komputer ini.
+Find out whether the test was already in the training data.	Ketahui sama ada ujian itu sudah ada dalam data latihan.
+Find out which words and layers made the answer.	Ketahui perkataan dan lapisan mana yang membentuk jawapan.
+Find out why it chose one word and not another.	Ketahui sebab ia memilih satu perkataan dan bukan yang lain.
+Find rows whose label looks wrong.	Cari baris yang labelnya nampak salah.
+Find the block you need.	Cari blok yang anda perlukan.
+Find the layer where the two part ways.	Cari lapisan tempat kedua-duanya berpisah jalan.
+Find the layers that know it.	Cari lapisan yang mengetahuinya.
+Find where in the model this idea lives.	Cari di mana idea ini berada dalam model.
+Fly through the layers from the first to the last.	Terbang menembus lapisan, dari yang pertama hingga yang terakhir.
+Follow one word through all layers.	Ikut satu perkataan melalui semua lapisan.
+Gather the changes in a recipe.	Kumpulkan perubahan dalam satu resep.
+Give a text the model may have learned by heart.	Beri teks yang mungkin sudah dihafal model.
+Give texts that have something in common.	Beri teks yang ada persamaan.
+Go from layer to layer: dots learn from the dots they are linked to.	Pergi dari lapisan ke lapisan: titik belajar daripada titik yang terpaut dengannya.
+Go step by step to see what each layer does.	Pergi selangkah demi selangkah untuk melihat tugas setiap lapisan.
+Go through the layers and heads. Each one looks for something else.	Lalui lapisan dan kepala. Setiap satu mencari perkara yang berbeza.
+Go through the picture one step at a time.	Lalui gambar itu selangkah demi selangkah.
+Go to another layer.	Pergi ke lapisan lain.
+Good morning! How are you?	Selamat pagi! Apa khabar?
+Got it	Faham
+Have it read aloud as it plays.	Minta ia dibacakan semasa dimainkan.
+Hello, world!	Helo, dunia!
+Hold and pull to look around, scroll to walk in.	Tahan dan tarik untuk melihat sekeliling, tatal untuk berjalan masuk.
+Hold and pull to turn it, scroll to come closer.	Tahan dan tarik untuk memusingkannya, tatal untuk mendekat.
+Hold and pull to turn the model round.	Tahan dan tarik untuk memusingkan model.
+I love this	Saya sangat suka ini
+It is kept with the model and the place you were at.	Ia disimpan bersama model dan tempat anda berada ketika itu.
+Its wrong answers gather here, sorted by kind of mistake.	Jawapan salahnya terkumpul di sini, disusun mengikut jenis kesilapan.
+Keep it as a sound file.	Simpan sebagai fail bunyi.
+Know some of it already? A few questions find your place.	Sudah tahu sedikit? Beberapa soalan mencari tempat mula anda.
+Knowing is not using. This checks whether it matters.	Tahu tidak semestinya guna. Di sini disemak sama ada ia memberi kesan.
+Lay out the words as points in space.	Susun perkataan sebagai titik dalam ruang.
+Layer 3 looks strange	Lapisan 3 nampak pelik
+Leave out one expert after another, and see which ones the model needs.	Tinggalkan pakar satu demi satu, dan lihat yang mana diperlukan model.
+Lessons can be read aloud. Turn the voice on or off here.	Pelajaran boleh dibacakan. Hidupkan atau matikan suara di sini.
+Let a model read a protein and say what a change would do.	Biar model membaca protein dan memberitahu kesan sesuatu perubahan.
+Let the app find groups in it.	Biar aplikasi mencari kumpulan di dalamnya.
+Let the model read many texts, and see what wakes each feature.	Biar model membaca banyak teks, dan lihat apa yang membangunkan setiap ciri.
+Listen to the voice. It is made on your computer.	Dengar suaranya. Ia dibuat pada komputer anda.
+Listen to the weights as music.	Dengar pemberat sebagai muzik.
+Look for new kinds of models in other projects.	Cari jenis model baharu dalam projek lain.
+Look for private things it may give away.	Cari perkara peribadi yang mungkin dibocorkannya.
+Look further around, or closer.	Lihat lebih jauh di sekeliling, atau lebih dekat.
+Look through every token the model knows.	Teliti setiap token yang diketahui model.
+Look up any word here. Each has its own picture.	Cari mana-mana perkataan di sini. Setiap satu ada gambarnya sendiri.
+Low is careful, high is more surprising.	Rendah bermakna berhati-hati, tinggi lebih mengejutkan.
+Measure how fast this computer really is.	Ukur sepantas mana komputer ini sebenarnya.
+Measure where the time goes, layer by layer.	Ukur ke mana masa dihabiskan, lapisan demi lapisan.
+Mindbreaker takes a model apart, so you can change its pieces.	Mindbreaker meleraikan model, jadi anda boleh mengubah bahagiannya.
+Mindbreaker: take any model apart	Mindbreaker: leraikan mana-mana model
+More creativity gives more surprising words.	Lebih tinggi kreativiti, lebih mengejutkan perkataannya.
+Move over one to read its numbers.	Halakan penuding pada satu untuk membaca nombornya.
+Never show these	Jangan tunjuk lagi
+Open a messy example, or a table of your own.	Buka contoh yang bersepah, atau jadual anda sendiri.
+Open an example of an agent at work.	Buka contoh ejen yang sedang bekerja.
+Open an example, or a file of your own.	Buka contoh, atau fail anda sendiri.
+Open one to play it again, as it happened.	Buka satu untuk memainkannya semula, seperti yang berlaku.
+Open one with a press.	Buka dengan sekali tekan.
+Or ask a question of your own.	Atau tanya soalan anda sendiri.
+Or drop a model file anywhere on this window to open it.	Atau lepaskan fail model di mana-mana pada tetingkap ini untuk membukanya.
+Or go through it line by line and watch every value.	Atau lalui baris demi baris dan perhatikan setiap nilai.
+Or look for relatives among all your models.	Atau cari saudara antara semua model anda.
+Or save it as a file.	Atau simpan sebagai fail.
+Or see the same words on a flat map.	Atau lihat perkataan yang sama pada peta rata.
+Or take one of the ready ideas.	Atau ambil salah satu idea yang sudah siap.
+Or take one that comes with the app.	Atau guna yang disertakan dengan aplikasi.
+Or teach a finished model something new with your own data.	Atau ajar model yang sudah siap sesuatu yang baharu dengan data anda sendiri.
+Or test it here at once.	Atau uji terus di sini.
+Or try many words at once.	Atau cuba banyak perkataan sekali gus.
+Or walk around inside it with a headset.	Atau berjalan-jalan di dalamnya dengan set kepala.
+Other kinds of models are here to compare with yours.	Ada jenis model lain di sini untuk dibandingkan dengan model anda.
+Pages no longer show what to do when you first open them. Settings brings it back.	Halaman tidak lagi menunjukkan apa yang boleh dibuat apabila mula-mula dibuka. Hidupkan semula dalam Tetapan.
+Parts of one are put into the other, to find the part that decides.	Bahagian daripada yang satu dimasukkan ke dalam yang lain, untuk mencari bahagian yang menentukan.
+Play it again and see every step it took.	Mainkan semula dan lihat setiap langkah yang diambilnya.
+Practice what you learned with short exercises.	Amalkan apa yang anda pelajari dengan latihan pendek.
+Press here to see the model at work, step by step.	Tekan di sini untuk melihat model bekerja, langkah demi langkah.
+Pull the map to move it. Click a part to read what it does.	Tarik peta untuk mengalihkannya. Klik satu bahagian untuk membaca tugasnya.
+Pull to move the plan, scroll to come closer.	Tarik untuk mengalihkan pelan, tatal untuk mendekat.
+Pull to turn it. Valleys are good models.	Tarik untuk memusingkannya. Lembah ialah model yang baik.
+Push the model toward a word, and see how its answer changes.	Tolak model ke arah satu perkataan, dan lihat bagaimana jawapannya berubah.
+Read a genome along its whole length.	Baca genom di sepanjang panjangnya.
+Read every question with the model's answer.	Baca setiap soalan bersama jawapan model.
+Read the answer with and without the push, side by side.	Baca jawapan dengan dan tanpa tolakan, sebelah-menyebelah.
+Reading a prompt and writing a word cost different work. Compare them.	Membaca prompt dan menulis perkataan memerlukan kerja yang berbeza. Bandingkan.
+Run a test, and see how good or fast the model is.	Jalankan ujian, dan lihat sebaik atau sepantas mana model itu.
+Run it and see what it prints. Nothing on your computer can break.	Jalankan dan lihat apa yang dicetaknya. Tiada apa-apa pada komputer anda boleh rosak.
+Run it to see which texts mean nearly the same.	Jalankan untuk melihat teks mana yang hampir sama maksudnya.
+Run it, and read the answer below.	Jalankan, dan baca jawapannya di bawah.
+Run it, and see the numbers go through every layer.	Jalankan, dan lihat nombor melalui setiap lapisan.
+Run the whole flow, from left to right.	Jalankan seluruh aliran, dari kiri ke kanan.
+Save all of it as a report.	Simpan semuanya sebagai laporan.
+Save the card, ready to publish.	Simpan kad, sedia untuk diterbitkan.
+Say in your own words what should change.	Beritahu dengan kata-kata anda sendiri apa yang patut berubah.
+Say what the picture should show.	Beritahu apa yang patut ada dalam gambar.
+Scan every weight, slice by slice.	Imbas setiap pemberat, hirisan demi hirisan.
+Search Kaggle for models and data here.	Cari model dan data daripada Kaggle di sini.
+Search more than a thousand algorithms.	Cari antara lebih seribu algoritma.
+See an example first.	Lihat contoh dahulu.
+See how much each word helped.	Lihat sebanyak mana setiap perkataan membantu.
+See how much of it the model can say on its own.	Lihat sebanyak mana yang boleh disebut model sendiri.
+See how surprising each word is for the model. Lower is better.	Lihat betapa mengejutkan setiap perkataan bagi model. Lebih rendah lebih baik.
+See how the answer changes with it.	Lihat bagaimana jawapannya turut berubah.
+See how the model changed while it learned.	Lihat bagaimana model berubah semasa belajar.
+See it in charts.	Lihat dalam bentuk carta.
+See its curves, and what they say about it.	Lihat lengkungnya, dan apa yang diberitahunya tentang latihan itu.
+See the important ones first.	Lihat yang penting dahulu.
+See the model's guess after every layer. Watch the answer come up.	Lihat tekaan model selepas setiap lapisan. Perhatikan jawapannya muncul.
+See the most important things to do on this page, acted out	Lihat tunjuk cara perkara paling penting yang boleh dibuat di halaman ini
+See the result in another way.	Lihat hasilnya dengan cara lain.
+See the same as a chance for each layer.	Lihat perkara yang sama sebagai kebarangkalian bagi setiap lapisan.
+See the sound as the model sees it.	Lihat bunyi seperti yang dilihat model.
+See the weights as a picture instead of numbers.	Lihat pemberat sebagai gambar, bukan nombor.
+See this for every layer. One that stands out deserves a look.	Lihat ini untuk setiap lapisan. Yang menonjol patut diperiksa.
+See what differs, from the shape down to every weight.	Lihat apa yang berbeza, daripada bentuk hingga ke setiap pemberat.
+See what each earlier choice did for the answer.	Lihat kesan setiap pilihan terdahulu pada jawapannya.
+See what is in every column.	Lihat isi setiap lajur.
+See what the model costs with daily use.	Lihat kos model jika digunakan setiap hari.
+See what the model keeps in memory after every word.	Lihat apa yang disimpan model dalam memori selepas setiap perkataan.
+See when it made up its mind about one word.	Lihat bila ia membuat keputusan tentang satu perkataan.
+See where it was sure and still wrong.	Lihat di mana ia yakin tetapi tetap salah.
+See whether it stays the same when you ask again.	Lihat sama ada ia kekal sama apabila anda bertanya lagi.
+See whether one was made from the other.	Lihat sama ada yang satu dibuat daripada yang lain.
+See whether there is a newer version.	Lihat sama ada terdapat versi yang lebih baharu.
+See whether your computer has room for this model.	Lihat sama ada komputer anda ada ruang untuk model ini.
+See which dots the model thinks are alike.	Lihat titik mana yang serupa pada pandangan model.
+See which expert takes care of which word.	Lihat pakar mana yang menjaga perkataan mana.
+See which experts the model has, and how big each one is.	Lihat pakar yang ada pada model, dan sebesar mana setiap satu.
+See which languages need more tokens for the same words.	Lihat bahasa mana yang memerlukan lebih banyak token untuk perkataan yang sama.
+See which parts of the model need the most memory.	Lihat bahagian model yang paling banyak memerlukan memori.
+See which parts of the picture it looked at.	Lihat bahagian gambar yang diperhatikannya.
+See which parts work together to make the answer.	Lihat bahagian yang bekerjasama membentuk jawapan.
+See which rows are hard for this model.	Lihat baris yang sukar bagi model ini.
+See which texts wake it, and what it does then.	Lihat teks mana yang membangunkannya, dan apa yang dibuatnya ketika itu.
+See which words each word looks back at.	Lihat perkataan yang dipandang semula oleh setiap perkataan.
+See which words it looked at for each word it wrote.	Lihat perkataan yang diperhatikannya bagi setiap perkataan yang ditulisnya.
+Set your electricity price.	Tetapkan harga elektrik anda.
+Show me	Tunjukkan
+Show me on first visit	Tunjukkan pada kali pertama dibuka
+Show me what I can do on this page	Tunjukkan apa yang boleh saya buat di halaman ini
+Show only the rows with a word in them.	Tunjukkan hanya baris yang ada perkataan tertentu.
+Show them all again	Tunjukkan semuanya sekali lagi
+Show what to do the first time a page is opened	Tunjukkan apa yang boleh dibuat apabila halaman dibuka buat kali pertama
+Simple shows the everyday pages, Advanced shows all.	Ringkas menunjukkan halaman harian, Lanjutan menunjukkan semuanya.
+Spectra compare how the layers use their weights.	Spektrum membandingkan cara lapisan menggunakan pemberatnya.
+Start again with nothing in its memory.	Mula semula dengan ingatan kosong.
+Start from a known design.	Mula daripada reka bentuk yang dikenali.
+Start here: a small model opens at once, without a download.	Mula di sini: sebuah model kecil terus dibuka, tanpa muat turun.
+Start with the first lesson. Each one is short and has a moving picture.	Mulakan dengan pelajaran pertama. Setiap satu pendek dan ada gambar bergerak.
+Start, and watch the mistakes get fewer.	Mula, dan lihat kesilapannya makin berkurang.
+Still not clear? Ask in your own words.	Masih belum jelas? Tanya dengan kata-kata anda sendiri.
+Stop whenever you like, and go step by step.	Berhenti bila-bila masa, dan pergi selangkah demi selangkah.
+Switch the best ones off, and see how much worse the model gets.	Matikan yang terbaik, dan lihat seteruk mana model jadinya.
+Take a slice of layers from a model.	Ambil satu hirisan lapisan daripada model.
+Take all your notes with you.	Bawa semua nota anda.
+Take an example text, or your own.	Guna teks contoh, atau teks anda sendiri.
+Take an example, or drop your own table.	Guna contoh, atau lepaskan jadual anda sendiri.
+Take an example: two questions that differ in one word.	Guna satu contoh: dua soalan yang berbeza satu perkataan.
+Take it as LaTeX or Markdown.	Ambil sebagai LaTeX atau Markdown.
+Take the example quiz, or a file of your own questions.	Guna contoh kuiz, atau fail soalan anda sendiri.
+Take the example, or a file with a model's answers.	Guna contohnya, atau fail yang berisi jawapan model.
+Teach a small helper that finds clearer features.	Ajar pembantu kecil yang mencari ciri yang lebih jelas.
+Teach it with your own data. The original file never changes.	Ajar dengan data anda sendiri. Fail asal tidak pernah berubah.
+Test the agent on many tasks at once.	Uji ejen pada banyak tugas sekali gus.
+Test the model in Eval first.	Uji model dalam Penilaian dahulu.
+Test whether the explanation holds.	Uji sama ada penerangan itu boleh dipegang.
+The app then does each step of the search, and shows what it found.	Kemudian aplikasi membuat setiap langkah carian, dan menunjukkan apa yang ditemuinya.
+The assistant makes a plan. Nothing happens until you agree.	Pembantu membuat rancangan. Tiada apa-apa berlaku sehingga anda bersetuju.
+The brighter a place, the more it decides. Click it for details.	Lebih terang sesuatu tempat, lebih ia menentukan. Klik untuk butirannya.
+The capital of France is	Ibu negara Perancis ialah
+The cat sat because it was tired	Kucing itu duduk kerana ia letih
+The cat sits on the mat	Kucing itu duduk di atas tikar
+The first time you open a page, a pointer acts out the most important things to do there.	Kali pertama anda membuka sesuatu halaman, penuding menunjuk cara perkara paling penting yang boleh dibuat di situ.
+The first time you open a page, a pointer acts out the most important things to do there. Press Show me at the top of a page to see them again.	Kali pertama anda membuka sesuatu halaman, penuding menunjuk cara perkara paling penting yang boleh dibuat di situ. Tekan Tunjukkan di bahagian atas halaman untuk melihatnya lagi.
+The model answers again and again, each time with one part hidden.	Model menjawab berulang kali, setiap kali dengan satu bahagian disembunyikan.
+The model answers every question, and you see its score.	Model menjawab setiap soalan, dan anda melihat markahnya.
+The model gets tricky questions, and you see which ones it fails.	Model mendapat soalan yang memerangkap, dan anda nampak yang mana ia gagal.
+The model reads all of it first, then writes its answer.	Model membaca semuanya dahulu, kemudian menulis jawapannya.
+The model reads it once. Then click a word to see what it did with it.	Model membacanya sekali. Kemudian klik satu perkataan untuk melihat apa yang dibuatnya dengan perkataan itu.
+The model says how the line goes on, and how sure it is.	Model memberitahu bagaimana garisan itu bersambung, dan seyakin mana ia.
+The model says what it sees.	Model memberitahu apa yang dilihatnya.
+The model says what they may like next.	Model memberitahu apa yang mungkin mereka suka selepas ini.
+The model writes down what it hears.	Model menulis apa yang didengarnya.
+The model writes, and every layer's thoughts become a landscape.	Model menulis, dan fikiran setiap lapisan menjadi lanskap.
+The report says in words whether anything is wrong with the weights.	Laporan memberitahu dengan kata-kata sama ada apa-apa tidak kena pada pemberat.
+The same in plain words.	Perkara yang sama dengan kata-kata mudah.
+The same steps as equations.	Langkah yang sama sebagai persamaan.
+The slowest parts come first.	Bahagian paling perlahan muncul dahulu.
+The spectrum shows how much of the matrix is really used.	Spektrum menunjukkan berapa banyak matriks itu benar-benar digunakan.
+The table is brown	Meja itu berwarna coklat
+The way of marking is chosen for you. Change it here.	Cara pemarkahan sudah dipilih untuk anda. Ubah di sini.
+Then open the address shown here in the headset, and walk into the model.	Kemudian buka alamat yang ditunjukkan di sini dalam set kepala, dan masuk ke dalam model.
+Then see how much of its quality it keeps.	Kemudian lihat berapa banyak kualitinya yang kekal.
+Then test that it really answers.	Kemudian uji sama ada ia benar-benar menjawab.
+Then train it on this computer.	Kemudian latih pada komputer ini.
+Then turn the idea up or down, and read the answer.	Kemudian kuatkan atau perlahankan idea itu, dan baca jawapannya.
+Then write a changed copy. The original stays as it is.	Kemudian tulis salinan yang diubah. Yang asal kekal seperti sedia ada.
+There it is: drag a block and ask both	Ini dia: seret satu blok dan tanya keduanya
+These equations use your model's real sizes. Move over a sign to see what it means.	Persamaan ini menggunakan saiz sebenar model anda. Halakan penuding pada simbol untuk melihat maksudnya.
+They answer side by side.	Mereka menjawab sebelah-menyebelah.
+This button always takes you to a good next page.	Butang ini sentiasa membawa anda ke halaman seterusnya yang sesuai.
+Tick this to follow a training while it runs.	Tandakan ini untuk mengikuti latihan yang sedang berjalan.
+Tick this to look at words it writes itself too.	Tandakan ini untuk melihat juga perkataan yang ditulisnya sendiri.
+To be, or not to be	Hidup atau mati, itulah soalnya
+Try them before anything is written.	Cuba dahulu sebelum apa-apa ditulis.
+Turn a part up, down or off.	Kuatkan, perlahankan atau matikan satu bahagian.
+Turn a protein in 3-D.	Pusingkan protein dalam 3-D.
+Turn it on, and other programs on this computer can use the model.	Hidupkan, dan program lain pada komputer ini boleh menggunakan model.
+Turn it on. Headset and computer must be on the same Wi-Fi.	Hidupkan. Set kepala dan komputer mesti pada Wi-Fi yang sama.
+Two minutes that show what the app can do.	Dua minit yang menunjukkan kebolehan aplikasi ini.
+Two models answer without their names.	Dua model menjawab tanpa nama.
+Watch it run, step by step.	Lihat ia berjalan, langkah demi langkah.
+Watch it think: every word goes up through the layers.	Lihat ia berfikir: setiap perkataan naik melalui lapisan.
+Watch one picture turn slowly into another.	Lihat satu gambar bertukar perlahan-lahan menjadi gambar lain.
+Watch one real training step on your model. The file does not change.	Lihat satu langkah latihan sebenar pada model anda. Failnya tidak berubah.
+Watch the picture come out of noise, step by step.	Lihat gambar muncul daripada hingar, langkah demi langkah.
+What you measured becomes the page of a paper.	Apa yang anda ukur menjadi halaman sebuah kertas kajian.
+What you run is kept here.	Apa yang anda jalankan disimpan di sini.
+When it says 90% sure, is it right 9 times out of 10? This finds out.	Apabila ia kata 90% yakin, adakah ia betul 9 daripada 10 kali? Di sini anda akan tahu.
+Whenever it changes, you see what changed in the weights.	Setiap kali ia berubah, anda nampak apa yang berubah pada pemberat.
+Where the model comes from, and what you may do with it.	Dari mana model ini datang, dan apa yang boleh anda buat dengannya.
+Write a message. Enter sends it.	Tulis mesej. Enter menghantarnya.
+Write a part of its name.	Tulis sebahagian namanya.
+Write a prompt that stops before the answer.	Tulis prompt yang berhenti sebelum jawapannya.
+Write a prompt.	Tulis satu prompt.
+Write a sentence.	Tulis satu ayat.
+Write a task and a text, in one line.	Tulis tugas dan teks dalam satu baris.
+Write a text, and the model turns it into numbers that hold its meaning.	Tulis teks, dan model menukarnya menjadi nombor yang menyimpan maksudnya.
+Write a text. Each token becomes a block you can look at.	Tulis satu teks. Setiap token menjadi blok yang boleh anda lihat.
+Write a word to find it. Words near it mean nearly the same.	Tulis perkataan untuk mencarinya. Perkataan berdekatan hampir sama maksudnya.
+Write anything, and see how the model cuts it into tokens.	Tulis apa-apa sahaja, dan lihat cara model memotongnya menjadi token.
+Write one question for all of them.	Tulis satu soalan untuk kesemuanya.
+Write or paste a text.	Tulis atau tampal satu teks.
+Write part of a name to find a group of weights.	Tulis sebahagian nama untuk mencari sekumpulan pemberat.
+Write the name of a part to fly there.	Tulis nama satu bahagian untuk terbang ke sana.
+Write what it should say.	Tulis apa yang patut disebutnya.
+Write what you are looking for. Millions of models are here.	Tulis apa yang anda cari. Ada berjuta-juta model di sini.
+Write what you noticed.	Tulis apa yang anda perasan.
+Write your program here.	Tulis atur cara anda di sini.
+Your own plugins show here, and you decide what each may do.	Plugin anda sendiri muncul di sini, dan anda yang menentukan apa yang boleh dibuat setiap satu.
+a red fox in the snow	rubah merah di tengah salji
+a small chat model	model sembang kecil
+flowers	bunga
+keep only the first 12 layers	simpan 12 lapisan pertama sahaja
+rose	mawar

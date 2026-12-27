@@ -9793,8 +9793,8 @@ Score the fine-tuned adapter against your base model on held-out prompts.	Test i
 Scrub to that layer and inspect which tokens the heads are actually attending to.	O katmana gidin ve dikkat başlıklarının gerçekte hangi jetonlara odaklandığını inceleyin.
 Search all views, workflows, and actions (⌘K)	Tüm görünümleri, iş akışlarını ve eylemleri ara (⌘K)
 Self-contained report with charts, prompt, layer/head, runs & notes	Grafikler, istem, katman/başlık, çalıştırmalar ve notlarla bağımsız rapor
-Show all 95 pro tools →	Tüm 95 pro aracı göster →
-Show all 95 pro views in the sidebar	Kenar çubuğunda tüm 95 pro görünümü göster
+Show all 96 pro tools →	Tüm 96 pro aracı göster →
+Show all 96 pro views in the sidebar	Kenar çubuğunda tüm 96 pro görünümü göster
 Shrink a model for my computer	Bilgisayarım için bir modeli küçült
 Simple	Basit
 Software updates	Yazılım güncellemeleri
@@ -9968,7 +9968,7 @@ votes	oy
 25 Languages	25 dil
 3-D & VR	3-B ve VR
 36 Formats	36 biçim
-95 Views	95 görünüm
+96 Views	96 görünüm
 Activation patching needs non-empty prompts.	Aktivasyon yamama boş olmayan istemler gerektirir.
 Active RAM: {} MB	Etkin RAM: {} MB
 Algorithms (1,041)	Algoritmalar (1.041)
@@ -10068,7 +10068,7 @@ A blueprint of how data flows from input tokens through layers to the final next
 A model's identity card: how many parameters (weights) and stacked layers make up its brain.	Bir modelin kimlik kartı: beynini kaç parametre (ağırlık) ve üst üste katmanın oluşturduğu.
 AI reads numbers, not letters. Every coloured piece below is one token ID fed into the network.	Yapay zekâ harfleri değil sayıları okur. Aşağıdaki her renkli parça ağa giren bir belirteç kimliğidir.
 Active workspace modules	Etkin çalışma alanı modülleri
-All 95 views, full controls, and telemetry in the top and status bars.	Tüm 95 görünüm, eksiksiz kontroller ve üst ile durum çubuklarında telemetri.
+All 96 views, full controls, and telemetry in the top and status bars.	Tüm 96 görünüm, eksiksiz kontroller ve üst ile durum çubuklarında telemetri.
 AlphaFold 3-D Proteins, Genomics, Datasets, Datasets 3-D & Recordings	AlphaFold 3B Proteinler, Genomik, Veri Kümeleri, 3B Veri Kümeleri ve Kayıtlar
 Attention & Inside Layers	Dikkat ve İç Katmanlar
 Back to Overview	Genel Bakışa Dön
@@ -10210,7 +10210,7 @@ Show a calm plain-English explanation strip at the top of key views in Simple mo
 Show machine learning & AI algorithms	Makine öğrenmesi ve yapay zekâ algoritmalarını göster
 Show plain-English beginner guides inside views	Görünümler içinde sade başlangıç rehberlerini göster
 Shrink, fine-tune & build	Küçült, ince ayarla ve kur
-Simple keeps everyday tools calm and focused; Advanced unlocks all 95 pro views and controls.	Basit mod temel araçları sakin tutar; Gelişmiş mod tüm 95 profesyonel görünümü ve ayarı açar.
+Simple keeps everyday tools calm and focused; Advanced unlocks all 96 pro views and controls.	Basit mod temel araçları sakin tutar; Gelişmiş mod tüm 96 profesyonel görünümü ve ayarı açar.
 Skip for now	Şimdilik atla
 Skip setup	Kurulumu atla
 Skip this version	Bu sürümü atla
@@ -10226,7 +10226,7 @@ Steady	Dengeli
 Step through neural network equations at Beginner level with plain explanations.	Sade açıklamalarla Başlangıç düzeyinde sinir ağı denklemlerini adım adım inceleyin.
 Stream remote models straight from the Hugging Face Hub	Uzak modelleri doğrudan Hugging Face Hub'dan akışla açın
 Style & pace	Stil ve hız
-Switch the whole app between Simple (calm, essential tools) and Advanced (all 95 pro views & controls)	Tüm uygulamayı Basit (sakin, temel araçlar) ve Gelişmiş (tüm 95 pro görünüm ve kontrol) arasında değiştir
+Switch the whole app between Simple (calm, essential tools) and Advanced (all 96 pro views & controls)	Tüm uygulamayı Basit (sakin, temel araçlar) ve Gelişmiş (tüm 96 pro görünüm ve kontrol) arasında değiştir
 Switch to Advanced layout	Gelişmiş düzene geç
 Switch to Simple layout	Basit düzene geç
 Taking a course or self-studying — interactive visuals & intuition	Ders alıyor veya kendi kendine çalışıyor — etkileşimli görseller ve sezgi
@@ -10278,7 +10278,7 @@ Nice! Press ⌘K anytime to jump even faster	Harika! Daha hızlı geçmek için 
 Open a model — or try the demo	Bir model aç — veya demoyu dene
 Personalise ModelDive anytime	ModelDive'ı istediğin zaman kişiselleştir
 Sidebar	Kenar çubuğu
-Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 95 pro views.	Basit mod günlük araçları sade tutar. 95 profesyonel görünümün tümü için istediğin zaman Gelişmiş'e geç.
+Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 96 pro views.	Basit mod günlük araçları sade tutar. 96 profesyonel görünümün tümü için istediğin zaman Gelişmiş'e geç.
 Simple or Advanced, anytime	İstediğin zaman Basit veya Gelişmiş
 Stuck on a chart or term? Open Ask AI anytime — it sees your active view and explains it clearly.	Bir grafik veya terimde mi takıldın? Ask AI'ı aç — aktif ekranını görür ve açıkça anlatır.
 Switched live! Watch the sidebar update	Canlı değişti! Kenar çubuğunun güncellenmesini izle
@@ -19969,3 +19969,641 @@ zip(said, truth) walks through both lists together. Count the hits and divide.	z
 {} words were said. {} were swapped, {} are missing, {} were added. What is the word error rate in %?	{} kelime söylendi. {} değişti, {} eksik, {} eklendi. Kelime hata oranı % kaçtır?
 {} × {} × {} = {} runs to try	{} × {} × {} = denenecek {} çalıştırma
 “{}”: with no blank between them, two l became one	“{}”: aralarında boş işaret olmayınca iki l tek l oldu
+"{}" is not a number, and this model answers with a number.	“{}” bir sayı değil, oysa bu model sayıyla yanıt verir.
+"{}" is not one of the answers this model can give ({}…).	“{}”, bu modelin verebileceği yanıtlardan biri değil ({}…).
+0-15, 20 (blank: all)	0-15, 20 (boş: tümü)
+A behaviour is changed too, and that lives in the weights only after saving. Save a copy and open it.	Bir davranış da değişti; bu, ağırlıklara ancak kaydedince işlenir. Bir kopya kaydedip onu açın.
+A copy is a model like any other. A small .mindbreaker file only holds the changes and opens the model with them.	Kopya da diğerleri gibi bir modeldir. Küçük bir .mindbreaker dosyası yalnızca değişiklikleri tutar ve modeli onlarla açar.
+A file (blank: the model's own example)	Bir dosya (boş: modelin kendi örneği)
+A list of changes	Bir değişiklik listesi
+A model is a stack of blocks. Take one out, ask the same question again, and you see what it was good for.	Model bir blok yığınıdır. Birini çıkarın, aynı soruyu yeniden sorun; ne işe yaradığını görürsünüz.
+A model needs at least one block here.	Burada bir modele en az bir blok gerekir.
+A model with blocks of the same shape	Blokları aynı biçimde olan bir model
+Also try a random push of the same size	Aynı büyüklükte rastgele bir itme de dene
+Analysing models	Model inceleme
+Any model works: open one, and it lies here in pieces.	Her model olur: birini açın, burada parça parça durur.
+Arrows show behaviours, which only language models have.	Oklar davranışları gösterir; bunlar yalnızca dil modellerinde bulunur.
+As it is now	Şimdiki hâli
+As it was	Önceki hâli
+Ask for a change in words	Değişikliği sözle iste
+Asking both about your data	İkisine de verileriniz soruluyor
+Asking the changed model	Değiştirilen modele soruluyor
+Asking the model as it was	Modelin eski hâline soruluyor
+Asking with a random push	Rastgele bir itmeyle soruluyor
+Attention heads (press to silence)	Dikkat kafaları (susturmak için basın)
+Behaviour	Davranış
+Behaviour changed	Davranış değiştirildi
+Behaviours are found in language models that write. For this model, use Shape, Weights and Teach.	Davranışlar, yazı yazan dil modellerinde bulunur. Bu model için Biçim, Ağırlıklar ve Öğret sekmelerini kullanın.
+Best so far	Şimdiye kadarki en iyi
+Block {} of another model	Başka bir modelden blok {}
+Block {} of another model put in	Başka bir modelden blok {} yerleştirildi
+Blocks taken out: {}. Right answers: {}	Çıkarılan blok: {}. Doğru yanıt: {}
+Both answers	İki yanıt da
+Brighter blocks tell the two kinds of text apart better.	Daha parlak bloklar iki tür metni daha iyi ayırt eder.
+Brighter pieces are further from the original.	Daha parlak parçalar özgün hâlinden daha uzaktır.
+Brighter pieces hold more weights.	Daha parlak parçalarda daha çok ağırlık vardır.
+Bring a block from another model	Başka bir modelden blok getir
+Build one model out of several	Birkaç modelden tek model yap
+Change one thing at a time. After two changes at once, you cannot tell which one helped.	Her seferinde tek bir şeyi değiştirin. Aynı anda iki değişiklikten sonra hangisinin işe yaradığını bilemezsiniz.
+Change places with	Yer değiştireceği parça
+Change the picture	Görünümü değiştir
+Change weights	Ağırlıkları değiştir
+Changes: {}. The model file is still the same.	Değişiklik: {}. Model dosyası hâlâ aynı.
+Cheerful / Gloomy	Neşeli / Kasvetli
+Choose a folder of pictures that the made ones should be more like.	Üretilen resimlerin daha çok benzemesi gereken bir resim klasörü seçin.
+Choose a graph with known answers first.	Önce yanıtları bilinen bir graf seçin.
+Choose a piece	Bir parça seç
+Choose the data to teach with first.	Önce öğretmek için veri seçin.
+Clearest after block {}: {} of {} texts sorted right.	En belirgin olduğu yer blok {} sonrası: doğru ayrılan metin {} / {}.
+Column {} changed	Sütun {} değiştirildi
+Compare every weight with another model	Her ağırlığı başka bir modelle karşılaştır
+Connects models, data and tools into one flow with blocks you drag.	Modelleri, verileri ve araçları, sürüklediğiniz bloklarla tek bir akışta birleştirir.
+Converting models	Model dönüştürme
+Directions	Yönler
+Distance of its guesses	Tahminlerinin uzaklığı
+Done again: {}	Yinelendi: {}
+Double	İkiye katla
+Double a block	Bir bloğu ikiye katla
+Double it	İkiye katla
+Double the column	Sütunu ikiye katla
+Double the row	Satırı ikiye katla
+Drag over the numbers to paint them. Blue and red are the two signs, strong colours large numbers.	Boyamak için sayıların üzerinde sürükleyin. Mavi ve kırmızı iki işareti, güçlü renkler büyük sayıları gösterir.
+Drop here to double it	İkiye katlamak için buraya bırakın
+Drop here to take it out	Çıkarmak için buraya bırakın
+Each of these works on a copy with your changes, which then becomes the open model.	Bunların her biri, değişikliklerinizi içeren bir kopya üzerinde çalışır; sonra o kopya açık model olur.
+Edit with recipes: remove, prune, teach a fact	Tariflerle düzenle: kaldır, buda, bilgi öğret
+Editing models	Model düzenleme
+Eight engines, all our own	Sekiz motor, hepsi kendi yapımımız
+Every model at work in 3-D, on the screen or in a headset. Language models become a world to walk through.	Her model iş başında, 3B olarak, ekranda ya da VR gözlüğünde. Dil modelleri içinde dolaşılan bir dünyaya dönüşür.
+Everything else that can be done to a model.	Bir modelle yapılabilecek diğer her şey.
+Everything put back	Her şey yerine kondu
+Explode	Parçaları ayır
+Find a behaviour	Bir davranış bul
+Find a behaviour first (Behaviour, on the side): then arrows show which way it points after every block.	Önce bir davranış bulun (yandaki Davranış): sonra oklar her bloktan sonra hangi yönü gösterdiğini belirtir.
+Find again	Yeniden bul
+Find it	Bul
+From column	İlk sütun
+From nothing, by fine-tuning with LoRA, or by teaching any kind of model in Mindbreaker, with your own data.	Sıfırdan, LoRA ile ince ayar yaparak ya da Mindbreaker'da her tür modele öğreterek, kendi verilerinizle.
+From row	İlk satır
+From the feed-forward part	İleri besleme bölümünden
+Give a folder of pictures. Small changes that make its own pictures more like them are kept.	Bir resim klasörü verin. Modelin kendi resimlerini bunlara daha çok benzeten küçük değişiklikler tutulur.
+Give a folder with one folder of pictures for each answer.	Her yanıt için ayrı bir resim klasörü içeren bir klasör verin.
+Give a table of numbers over time. It foresees stretches that are already known, and small changes that come closer are kept.	Zaman içindeki sayılardan oluşan bir tablo verin. Model, sonucu zaten bilinen bölümleri tahmin eder ve daha çok yaklaştıran küçük değişiklikler tutulur.
+Give a table with the right answer in its last column, or a folder with one folder of pictures for each answer. The last layer learns from it; every fifth example is kept back to judge by.	Son sütununda doğru yanıt olan bir tablo ya da her yanıt için ayrı bir resim klasörü içeren bir klasör verin. Son katman bundan öğrenir; her beş örnekten biri değerlendirme için ayrılır.
+Give a table with what is asked and the right answer in its last column, or a folder with one folder for each answer. Small changes that answer better are kept; every fifth example is kept back to judge by.	Sorulanı ve son sütununda doğru yanıtı içeren bir tablo ya da her yanıt için ayrı bir klasör içeren bir klasör verin. Daha iyi yanıt verdiren küçük değişiklikler tutulur; her beş örnekten biri değerlendirme için ayrılır.
+Give a table: a description and a picture on each line. Small changes that paint closer to the pictures are kept. This takes long.	Bir tablo verin: her satırda bir açıklama ve bir resim. Çizimi resimlere daha çok yaklaştıran küçük değişiklikler tutulur. Bu uzun sürer.
+Give a table: a text and a recording of it on each line. Small changes that sound closer to the recordings are kept.	Bir tablo verin: her satırda bir metin ve onun ses kaydı. Sesi kayıtlara daha çok yaklaştıran küçük değişiklikler tutulur.
+Give at least four examples: a table with what is asked and the answer in its last column, a folder with one folder for each answer, or recordings with a text of the same name beside each.	En az dört örnek verin: sorulanı ve son sütununda yanıtı içeren bir tablo, her yanıt için ayrı bir klasör içeren bir klasör ya da her birinin yanında aynı adlı bir metin olan ses kayıtları.
+Give at least two texts with the behaviour and two without it, one on each line.	Davranışı taşıyan en az iki, taşımayan en az iki metin verin, her satırda bir tane.
+Give texts, or questions with their answers. The model as it stands here learns from them, and what it learned becomes one more change you can undo.	Metinler ya da yanıtlarıyla birlikte sorular verin. Model buradaki hâliyle bunlardan öğrenir; öğrendikleri de geri alabileceğiniz bir değişiklik daha olur.
+Go on with it	Onunla devam et
+Head {} silenced	Kafa {} susturuldu
+Heat	Isı
+How close its answers are	Yanıtlarının yakınlığı
+How do you feel about rainy days?	Yağmurlu günlerde ne hissedersiniz?
+How far each piece moved	Her parçanın ne kadar oynadığı
+How loud	Ne kadar güçlü
+How many blocks it reaches	Kaç bloğa uzandığı
+If the random push changes the answer as much, it is the push and not the behaviour.	Rastgele itme yanıtı aynı ölçüde değiştiriyorsa, bunu yapan davranış değil, itmenin kendisidir.
+In games it had not played before, it gets {} points; before {}.	Daha önce oynamadığı oyunlarda aldığı puan {}; önceden {}.
+It answers about a graph whose answers are known. Small changes that answer better are kept. Blank: the graph it was made for.	Yanıtları bilinen bir graf hakkında yanıt verir. Daha iyi yanıt verdiren küçük değişiklikler tutulur. Boş: yapıldığı graf.
+It answers with {} numbers: {}…	{} sayıyla yanıt veriyor: {}…
+It cannot stand there.	Oraya konamaz.
+It guesses what its users chose last. Small changes that guess better are kept. No data is needed when its own is beside it.	Kullanıcılarının son seçimini tahmin eder. Daha iyi tahmin ettiren küçük değişiklikler tutulur. Kendi verisi yanındaysa başka veri gerekmez.
+It has grown	Büyüdü
+It holds no numbers that can be read.	İçinde okunabilecek sayı yok.
+It is damaged	Bozuldu
+It is there already.	Zaten orada.
+It plays its own game again and again. Small changes that win more points are kept. No data is needed.	Kendi oyununu tekrar tekrar oynar. Daha çok puan kazandıran küçük değişiklikler tutulur. Veri gerekmez.
+Its error on what was kept back went from {} to {} (less is better).	Ayrılan örneklerdeki hatası: önce {}, şimdi {} (az olan daha iyi).
+Its game is not built in.	Oyunu yerleşik değil.
+Keep it	Sakla
+Keep the length of the weights	Ağırlıkların uzunluğunu koru
+Keep the list to do the same again later. Or save a whole new model when you like the result.	Aynısını sonra yeniden yapmak için listeyi saklayın. Ya da sonucu beğenince yepyeni bir model kaydedin.
+Let a piece go	Bir parçayı bırak
+Let go and it changes places with {}	Bırakınca şununla yer değiştirir: {}
+Let go to double {}	Bırakınca ikiye katlanır: {}
+Let go to put it at the end	Bırakınca en sona konur
+Let go to put it before {}	Bırakınca şunun önüne konur: {}
+Let go to put {} back	Bırakınca geri konur: {}
+Let go to silence {}	Bırakınca susturulur: {}
+Let go to take {} out	Bırakınca çıkarılır: {}
+Look at two things. Does it do the new job better? And can it still do what it could before?	İki şeye bakın. Yeni işi daha iyi yapıyor mu? Eskiden yapabildiklerini hâlâ yapabiliyor mu?
+Looking for the behaviour	Davranış aranıyor
+Make it smaller, change its format, merge it or add a LoRA	Küçült, biçimini değiştir, birleştir ya da LoRA ekle
+Make more changes. How big does the list get?	Daha çok değişiklik yapın. Liste ne kadar büyüyor?
+Makes models smaller, changes their format, merges them and adds adapters.	Modelleri küçültür, biçimlerini değiştirir, birleştirir ve bağdaştırıcı ekler.
+Many at once	Birçoğu birden
+Measure both	İkisini de ölç
+Measuring both models	İki model de ölçülüyor
+Meet Mindbreaker. Take any model apart, move a piece, and see at once how its answers change.	Mindbreaker ile tanışın. Herhangi bir modeli parçalarına ayırın, bir parçayı oynatın ve yanıtların nasıl değiştiğini hemen görün.
+Middle of the brush	Fırçanın ortası
+Mindbreaker	Mindbreaker
+Mindbreaker: move, silence or change any part of any model, and see what it does.	Mindbreaker: herhangi bir modelin herhangi bir parçasını taşıyın, susturun ya da değiştirin ve ne olduğunu görün.
+ModelDive cannot run this kind of model, so changes are made without a try. They can still be saved.	ModelDive bu tür modeli çalıştıramıyor, bu yüzden değişiklikler denenmeden yapılır. Yine de kaydedilebilirler.
+Models in 3-D	3B modeller
+Move a piece	Bir parçayı taşı
+My own texts	Kendi metinlerim
+No change helped with examples it had not seen, so the model stays as it was.	Hiçbir değişiklik görmediği örneklerde işe yaramadı, bu yüzden model olduğu gibi kalıyor.
+No clear direction: the best block, {}, sorts {} of {} texts, and a coin sorts half.	Belirgin bir yön yok: en iyi blok, {}, doğru ayırdığı metin {} / {}; yazı tura ise yarısını doğru ayırır.
+No examples were found. Give a table with the answer in its last column, or a folder with one folder of pictures for each answer.	Örnek bulunamadı. Son sütununda yanıt olan bir tablo ya da her yanıt için ayrı bir resim klasörü içeren bir klasör verin.
+No, never	Hayır, asla
+Nothing is changed yet.	Henüz hiçbir şey değişmedi.
+Nothing is changed yet. Drag a block, or turn something in the tools on the side.	Henüz hiçbir şey değişmedi. Bir bloğu sürükleyin ya da yandaki araçlarda bir ayarı değiştirin.
+Nothing is changed yet. What you change can be kept here as a copy.	Henüz hiçbir şey değişmedi. Değiştirdikleriniz burada kopya olarak saklanabilir.
+Nothing to take apart	Parçalarına ayrılacak bir şey yok
+Of them zero	Bunlardan sıfır olan
+Off by, on average	Ortalama sapma
+On examples it was not taught with, it is off by {} on average; before by {}.	Kendisine öğretilmeyen örneklerde ortalama hatası {}; önceden {}.
+On examples it was not taught with, its answers are {} of the way to the right ones; before {}.	Kendisine öğretilmeyen örneklerde yanıtlarının doğrulara giden yolda aldığı mesafe {}; önceden {}.
+On examples it was not taught with, {} are right; before {}.	Kendisine öğretilmeyen örneklerde doğru olanlar {}; önceden {}.
+On this question. Others may need it.	Bu soruda öyle. Başka sorularda gerekebilir.
+Only the changes were saved, because a full copy is not possible: {}.	Yalnızca değişiklikler kaydedildi, çünkü tam bir kopya mümkün değil: {}.
+Open a model first	Önce bir model açın
+Open the original again	Özgün modeli yeniden aç
+Open the other model first.	Önce diğer modeli açın.
+Opening the other model	Diğer model açılıyor
+Opens every common model file, looks at any weight, and never runs code hidden in a file.	Yaygın her model dosyasını açar, istediğiniz ağırlığı gösterir ve bir dosyada gizli kodu asla çalıştırmaz.
+Own data to test with (may stay blank)	Denemek için kendi veriniz (boş kalabilir)
+Own text to test with (may stay blank)	Denemek için kendi metniniz (boş kalabilir)
+Pipelines you draw	Çizdiğiniz işlem hatları
+Points in its game	Oyunundaki puanı
+Points {}° away from the clearest block; its length is {}	En belirgin bloktan {}° uzağı gösteriyor; uzunluğu {}
+Polite / Rude	Kibar / Kaba
+Press Ask both.	“İkisine de sor”a basın.
+Push it	İt
+Put it in here	Buraya yerleştir
+Random noise added	Rastgele gürültü eklendi
+Random push (to compare)	Rastgele itme (karşılaştırmak için)
+Reading models	Model okuma
+Reading ordinary text with both	İkisine de sıradan metin okutuluyor
+Row {} changed	Satır {} değiştirildi
+Row {}, column {}	Satır {}, sütun {}
+Running models	Model çalıştırma
+Same next word	Aynı sonraki sözcük
+Save a copy…	Bir kopya kaydet…
+Save and more	Kaydet ve dahası
+Save only the changes…	Yalnızca değişiklikleri kaydet…
+Save the changed model	Değiştirilen modeli kaydet
+Saved: {} ({})	Kaydedildi: {} ({})
+Saving the changed model	Değiştirilen model kaydediliyor
+Seconds for the test	Deneme süresi (saniye)
+Seeing how far each part moved	Her parçanın ne kadar oynadığına bakılıyor
+Seeing how it does now	Şu anki başarısına bakılıyor
+Seeing your examples through the model	Örneklerinize modelin gözünden bakılıyor
+Separation	Ayrışma
+Set to	Şuna ayarla
+Shows what an answer relies on, how healthy the weights are and how good the model is.	Bir yanıtın neye dayandığını, ağırlıkların ne kadar sağlıklı ve modelin ne kadar iyi olduğunu gösterir.
+Silence it	Sustur
+Silence the column	Sütunu sustur
+Silence the row	Satırı sustur
+Silenced. Drag it back to wake it.	Susturuldu. Uyandırmak için geri sürükleyin.
+Smaller models are often made this way, after a careful test.	Küçük modeller, dikkatli bir denemenin ardından çoğu zaman böyle yapılır.
+Smallest weights set to zero	En küçük ağırlıklar sıfırlandı
+Solid	Dolu
+Some blocks are missed at once. Others are hardly missed, because their neighbours do a similar job.	Bazı blokların eksikliği hemen belli olur. Bazılarınınki pek belli olmaz, çünkü komşuları benzer bir iş yapar.
+Start with another model	Başka bir modelle baştan başlamalı
+Step {}	Adım {}
+Step {} of {}, loss {}	Adım {} / {}, kayıp {}
+Story / Facts	Öykü / Bilgiler
+Strength of the change	Değişikliğin gücü
+Sure / Careful	Emin / Temkinli
+Take a model apart	Bir modeli parçalarına ayırın
+Take a model apart with your mouse. Drag its blocks, change its weights, find a habit and remove it, teach it with your data, and see both answers side by side.	Bir modeli farenizle parçalarına ayırın. Bloklarını sürükleyin, ağırlıklarını değiştirin, bir alışkanlığını bulup kaldırın, ona kendi verilerinizle öğretin ve iki yanıtı yan yana görün.
+Take any model apart by hand: drag blocks, paint weights, change behaviours, teach it, and compare it with the original	Herhangi bir modeli elle parçalarına ayırın: blokları sürükleyin, ağırlıkları boyayın, davranışları değiştirin, ona öğretin ve özgün hâliyle karşılaştırın
+Take blocks out. Which ones can the model do without?	Blokları çıkarın. Model hangileri olmadan da idare eder?
+Take it apart	Parçalarına ayırın
+Take it out	Çıkar
+Take out or push a behaviour	Bir davranışı çıkar ya da güçlendir
+Taken out. Drag it back to put it in again.	Çıkarıldı. Yeniden yerleştirmek için geri sürükleyin.
+Talk with it	Onunla konuş
+Taught with your data	Verilerinizle öğretildi
+Taught with {} examples, judged by {}.	{} örnekle öğretildi, {} örnekle değerlendirildi.
+Teach	Öğret
+Teach with data	Veriyle öğret
+Teaching the model	Modele öğretiliyor
+Test it on many questions first	Önce çok sayıda soruyla denemeli
+Text, pictures, sound, tables, graphs, forecasts, games and biology, on your processor or graphics card.	Metin, resim, ses, tablo, graf, tahmin, oyun ve biyoloji; işlemcinizde ya da ekran kartınızda.
+Texts with a behaviour and texts without it show where in the model it lives. Then take it out, or push it in.	Davranışı taşıyan ve taşımayan metinler, onun modelin neresinde durduğunu gösterir. Sonra onu çıkarın ya da güçlendirin.
+Texts with it, one on each line	Davranışı taşıyan metinler, her satırda bir tane
+Texts without it, one on each line	Davranışı taşımayan metinler, her satırda bir tane
+The app follows the list while it reads the file. The file itself stays as it was.	Uygulama dosyayı okurken listeyi uygular. Dosyanın kendisi olduğu gibi kalır.
+The blocks of that model have other shapes, so they do not fit in this one.	O modelin bloklarının biçimi farklı, bu yüzden buna uymuyorlar.
+The brush covers {}% here	Fırça burada %{} kaplıyor
+The change is kept in a list of its own.	Değişiklik ayrı bir listede tutulur.
+The choices of its users are not beside this model, so nothing can tell whether it recommends better.	Kullanıcılarının seçimleri bu modelin yanında değil, bu yüzden daha iyi önerip önermediği anlaşılamaz.
+The data has {} different answers and the model can give {}.	Verideki farklı yanıt sayısı {}, modelin verebileceği yanıt sayısı {}.
+The data: a file or a folder	Veri: bir dosya ya da klasör
+The file was only read, never written.	Dosya yalnızca okundu, üzerine hiç yazılmadı.
+The game this policy plays is not built in, so nothing can tell whether it plays better.	Bu politikanın oynadığı oyun yerleşik değil, bu yüzden daha iyi oynayıp oynamadığı anlaşılamaz.
+The model as it was and as it is now answer the same question	Modelin önceki ve şimdiki hâli aynı soruyu yanıtlar
+The model has changed since; measure again.	Model o zamandan beri değişti; yeniden ölçün.
+The model is still waking up. Try again in a moment.	Model hâlâ uyanıyor. Birazdan yeniden deneyin.
+The new job: {}. Old skills: {}	Yeni iş: {}. Eski beceriler: {}
+The new value, such as 0.5	Yeni değer, örneğin 0.5
+The open model already has changes in front of its file. New changes go on from them.	Açık modelin dosyasına zaten uygulanan değişiklikler var. Yeni değişiklikler onların üzerine eklenir.
+The order counts too. In the middle of a big model two neighbours can often change places. The first and the last block cannot.	Sıra da önemlidir. Büyük bir modelin ortasında iki komşu çoğu zaman yer değiştirebilir. İlk ve son blok değiştiremez.
+The original file never changes	Özgün dosya asla değişmez
+The table has no column with the answers.	Tabloda yanıtların olduğu bir sütun yok.
+Then there are three suspects.	O zaman şüpheli sayısı üçe çıkar.
+There are too few examples with an answer.	Yanıtı olan örnek sayısı çok az.
+There is no file or folder {}	Böyle bir dosya ya da klasör yok: {}
+There is no text in this file.	Bu dosyada metin yok.
+These columns to {}	Bu sütunların yeni değeri {}
+These rows to {}	Bu satırların yeni değeri {}
+These two have other shapes, so one cannot take the place of the other.	Bu ikisinin biçimleri farklı, bu yüzden biri ötekinin yerine geçemez.
+This block is taken out. Put it back to change its weights.	Bu blok çıkarıldı. Ağırlıklarını değiştirmek için geri koyun.
+This file holds no weights that can be changed.	Bu dosyada değiştirilebilecek ağırlık yok.
+This kind of model has no way to be judged by data.	Bu tür bir modeli veriyle değerlendirmenin yolu yok.
+This model does not make pictures.	Bu model resim üretmez.
+This model is too large to be opened again for every try. Use Train, or a smaller one of its kind.	Bu model her denemede yeniden açılamayacak kadar büyük. Eğit'i ya da aynı türden daha küçük bir model kullanın.
+This voice needs more than a text to speak. Save the changed model and open it in Speak to hear it.	Bu sesin konuşması için metinden fazlası gerekir. Duymak için değiştirilen modeli kaydedip Konuş'ta açın.
+To change a model you do not need a second copy of it. A short list is enough: this part out, that part louder.	Bir modeli değiştirmek için ikinci bir kopyasına gerek yoktur. Kısa bir liste yeter: şu parça dışarı, bu parça daha güçlü.
+Too early. One of the changes may be good.	Henüz erken. Değişikliklerden biri iyi olabilir.
+Too many numbers to show. Rows, columns and the whole can still be changed below.	Gösterilemeyecek kadar çok sayı var. Satırlar, sütunlar ve tümü yine de aşağıda değiştirilebilir.
+Train or fine-tune with every setting	Tüm ayarlarla eğit ya da ince ayar yap
+Training models	Model eğitme
+Try {} of {}, best so far {}	Deneme {} / {}, şimdiye kadarki en iyi {}
+Turn a piece up, down or out	Bir parçayı güçlendir, kıs ya da kapat
+Turn round	Ters çevir
+Turn the change up. Where is the best place to stop?	Değişikliği güçlendirin. Durmak için en iyi yer neresi?
+Undo one, and measure again	Birini geri alıp yeniden ölçmeli
+Undone: {}	Geri alındı: {}
+Use it in the whole app	Tüm uygulamada kullan
+Use the example: {}	Örneği kullan: {}
+Waiting its turn	Sırasını bekliyor
+Waking the changed model	Değiştirilen model uyandırılıyor
+Weighing both models	İki model de tartılıyor
+Weighs both models and lets both read ordinary text, or your own.	İki modeli de tartar ve ikisine de sıradan bir metin ya da sizinkini okutur.
+Weighs both models and shows how far each piece moved. With your own data it also says how good the answers are.	İki modeli de tartar ve her parçanın ne kadar oynadığını gösterir. Kendi verilerinizle, yanıtların ne kadar iyi olduğunu da söyler.
+What both models are asked	İki modele de sorulan
+What was learned belongs to weights that this file names in its own way. Use Train for this model.	Öğrenilenler, bu dosyanın kendine özgü biçimde adlandırdığı ağırlıklara ait. Bu model için Eğit'i kullanın.
+Without block 5 the answer stays the same. May you delete the block?	5. blok olmadan yanıt aynı kalıyor. Bloğu silebilir misiniz?
+Words it hesitates between	Arasında kararsız kaldığı sözcükler
+Write numbers from 0 to {}, such as 0-15, 20.	0 ile {} arasında sayılar yazın, örneğin 0-15, 20.
+X-ray	Röntgen
+Yes, it is useless	Evet, hiçbir işe yaramıyor
+Yes. Now you see what each change does.	Evet. Şimdi her değişikliğin ne yaptığını görürsünüz.
+Yes. One question is not enough.	Evet. Tek bir soru yetmez.
+Yes. Take the change off the list and all is as before.	Evet. Değişikliği listeden çıkarın, her şey eskisi gibi olur.
+You changed a model. Is it better now? Ask the old one and the new one the same questions.	Bir modeli değiştirdiniz. Şimdi daha mı iyi? Eskisine ve yenisine aynı soruları sorun.
+You made two changes, and the model got worse. What now?	İki değişiklik yaptınız ve model kötüleşti. Şimdi ne yapmalı?
+You try a change and do not like it. What happened to your model file?	Bir değişikliği denediniz ve beğenmediniz. Model dosyanıza ne oldu?
+Your open model, in pieces. Drag a block to move it, away from the model to take it out, and see at once what the model says without it. Every change is a try: the original file never changes.	Açık modeliniz, parça parça. Bir bloğu taşımak için sürükleyin, çıkarmak için modelden uzağa sürükleyin ve modelin onsuz ne dediğini hemen görün. Her değişiklik bir denemedir: özgün dosya asla değişmez.
+another answer	başka bir yanıt
+block 1 a bit louder	blok 1 biraz daha güçlü
+block 2 at half	blok 2 yarım güçte
+block 5 out	blok 5 dışarıda
+block 7 twice	blok 7 iki kez
+blocks 4 and 5 swapped	blok 4 ve 5 yer değişti
+leans {} (1 with, -1 without)	eğilimi {} (1 davranışlı, -1 davranışsız)
+model file	model dosyası
+noise in block 3	blok 3'te gürültü
+old skills	eski beceriler
+out ↑ in ↓	çıkış ↑ giriş ↓
+the list: {} KB	liste: {} KB
+the model that runs	çalışan model
+the new job	yeni iş
+was	önce
+{} (changed)	{} (değiştirildi)
+{} alike	{} benzer
+{} as it was	{} eski hâline döndü
+{} changed	{} değiştirildi
+{} changed places	{} yer değiştirdi
+{} doubled	{} ikiye katlandı
+{} has no blocks named like these.	{} içinde bu adları taşıyan blok yok.
+{} moved	{} taşındı
+{} numbers painted	{} sayı boyandı
+{} taken out	{} çıkarıldı
+{} words a second	saniyede {} sözcük
+{} {} of {}	{} {} / {}
+{}: drag it along the model to move it, or away from it to take it out	{}: taşımak için model boyunca, çıkarmak için modelden uzağa sürükleyin
+3-D scene	3B sahne
+Add questions of your own.	Kendi sorularınızı ekleyin.
+Add the example to see how a plugin works.	Bir eklentinin nasıl çalıştığını görmek için örneği ekleyin.
+Add two or more models here.	Buraya iki ya da daha fazla model ekleyin.
+After some rounds you see which one you really prefer.	Birkaç turdan sonra gerçekte hangisini yeğlediğinizi görürsünüz.
+And as a program you can copy.	Bir de kopyalayabileceğiniz bir program olarak.
+And some that do not.	Bir de olmayan birkaç tane.
+Ask the model something.	Modele bir şey sorun.
+Ask the old and the new model the same question.	Eski ve yeni modele aynı soruyu sorun.
+Ask what you like, and choose the better answer.	Ne isterseniz sorun ve daha iyi yanıtı seçin.
+Build a world out of what the model just did.	Modelin az önce yaptıklarından bir dünya kurun.
+Build one model from all slices, and see whether it still makes sense.	Tüm dilimlerden tek bir model kurun ve hâlâ anlamlı konuşup konuşmadığını görün.
+Can the file run hidden code? The answer is here.	Dosya gizli kod çalıştırabilir mi? Yanıtı burada.
+Change its sizes, and see at once how big it gets.	Boyutlarını değiştirin ve ne kadar büyüdüğünü hemen görün.
+Change one word of the prompt.	İstemin bir sözcüğünü değiştirin.
+Change the size, and see how much more work it takes.	Boyutu değiştirin ve ne kadar daha çok iş gerektiğini görün.
+Check it: take a part out, and see whether the answer falls.	Denetleyin: bir parçayı çıkarın ve yanıtın çöküp çökmediğini görün.
+Check what the card says against the file itself.	Kartın söylediklerini dosyanın kendisiyle karşılaştırın.
+Choose a kind of change.	Bir değişiklik türü seçin.
+Choose a model file or a folder to keep an eye on.	Gözünüzün üzerinde olmasını istediğiniz bir model dosyası ya da klasör seçin.
+Choose a neuron by its number, or leave it empty.	Numarasıyla bir nöron seçin ya da boş bırakın.
+Choose a pair, such as positive and negative.	Olumlu ve olumsuz gibi bir çift seçin.
+Choose a person, or write what somebody has liked so far.	Bir kişi seçin ya da birinin şimdiye dek neleri beğendiğini yazın.
+Choose a question about the model.	Model hakkında bir soru seçin.
+Choose a result to see what is in it, then open it.	İçinde ne olduğunu görmek için bir sonuç seçin, sonra açın.
+Choose a second model.	İkinci bir model seçin.
+Choose a text, or write your own.	Bir metin seçin ya da kendiniz yazın.
+Choose a training folder with several saved steps.	Birkaç kayıtlı adımı olan bir eğitim klasörü seçin.
+Choose an exercise from this list.	Bu listeden bir alıştırma seçin.
+Choose another model.	Başka bir model seçin.
+Choose another voice or speed.	Başka bir ses ya da hız seçin.
+Choose any page of the app.	Uygulamanın herhangi bir sayfasını seçin.
+Choose how deep the explanations go.	Açıklamaların ne kadar derine ineceğini seçin.
+Choose how far it looks ahead.	Ne kadar ileriye bakacağını seçin.
+Choose how hard to push.	Ne kadar güçlü itileceğini seçin.
+Choose one, and its numbers show beside the list.	Birini seçin, sayıları listenin yanında görünür.
+Choose the data and the kind of model here.	Verileri ve model türünü buradan seçin.
+Choose the kind of model, and see its size before you download it.	Model türünü seçin ve indirmeden önce boyutunu görün.
+Choose the layer to look at.	Bakmak istediğiniz katmanı seçin.
+Choose the model. The open one is taken by itself.	Modeli seçin. Açık olan kendiliğinden alınır.
+Choose what to look for, such as the feeling of a text.	Ne aranacağını seçin, örneğin bir metnin duygusu.
+Choose what you need. This one is a good start for most computers.	Neye ihtiyacınız olduğunu seçin. Bu, çoğu bilgisayar için iyi bir başlangıçtır.
+Choose where the model will run. Here you see where it fits.	Modelin nerede çalışacağını seçin. Nereye sığdığını burada görürsünüz.
+Choose which layers it takes.	Hangi katmanları alacağını seçin.
+Choose which weak points to test.	Hangi zayıf noktaların test edileceğini seçin.
+Choose who the explanation is for.	Açıklamanın kimin için olduğunu seçin.
+Choose your language. The app has 25.	Dilinizi seçin. Uygulamada 25 dil var.
+Clean it with one press. Every step can be undone.	Tek basışla temizleyin. Her adım geri alınabilir.
+Click it to take a model apart	Bir modeli parçalarına ayırmak için buna tıklayın
+Colour the points by a column.	Noktaları bir sütuna göre renklendirin.
+Colour the words by how sure the model was of each.	Sözcükleri, modelin her birinden ne kadar emin olduğuna göre renklendirin.
+Come closer with these buttons, or by scrolling.	Bu düğmelerle ya da tekerlekle yaklaşın.
+Compare all your earlier trainings.	Önceki bütün eğitimlerinizi karşılaştırın.
+Compare two prompts on the same task.	Aynı görevde iki istemi karşılaştırın.
+Compare two texts, such as one with a mistake and one without.	İki metni karşılaştırın; örneğin biri hatalı, biri hatasız.
+Compare with earlier runs and other models.	Önceki çalıştırmalarla ve diğer modellerle karşılaştırın.
+Compare with other machines.	Diğer makinelerle karşılaştırın.
+Connect an AI assistant with this.	Bununla bir yapay zekâ asistanı bağlayın.
+Connect the assistant here.	Asistanı buradan bağlayın.
+Copy a line to try it in a terminal.	Terminalde denemek için bir satır kopyalayın.
+Copy the commands that start it there.	Onu orada başlatan komutları kopyalayın.
+Drag blocks onto the canvas and connect them.	Blokları tuvale sürükleyin ve bağlayın.
+Drag the pieces of a model, change its weights, teach it with your data, and compare both answers. The original file never changes.	Modelin parçalarını sürükleyin, ağırlıklarını değiştirin, kendi verilerinizle ona öğretin ve iki yanıtı karşılaştırın. Özgün dosya hiç değişmez.
+Drop a file here, or write the name of a dataset.	Buraya bir dosya bırakın ya da bir veri kümesinin adını yazın.
+Drop a picture here, or use the example.	Buraya bir görsel bırakın ya da örneği kullanın.
+Drop a recording here, or use the example.	Buraya bir kayıt bırakın ya da örneği kullanın.
+Drop a table of numbers over time here, or use the example.	Zaman içindeki sayılardan oluşan bir tabloyu buraya bırakın ya da örneği kullanın.
+Drop the logs of a training here.	Bir eğitimin günlük dosyalarını buraya bırakın.
+Drop your own file here, or keep the example.	Kendi dosyanızı buraya bırakın ya da örnekle devam edin.
+Every block is a part of your model. Drag one away to take it out, or to a new place.	Her blok modelinizin bir parçasıdır. Çıkarmak için birini uzağa, taşımak için yeni bir yere sürükleyin.
+Every dot is one thing, every line a link. Pull to look around, click a dot to choose it.	Her nokta bir şey, her çizgi bir bağlantı. Çevreye bakmak için çekin, seçmek için bir noktaya tıklayın.
+Every number gives another picture. Press for the next one.	Her sayı başka bir görsel verir. Sonraki için basın.
+Every page shows you around	Her sayfa size kendini gezdirir
+Every part of the model is a box. Click one to read what it does.	Modelin her parçası bir kutu. Ne yaptığını okumak için birine tıklayın.
+Every place in this landscape is a slightly different model.	Bu manzaradaki her yer biraz farklı bir modeldir.
+Every point is a word. Hold and pull to turn the cloud.	Her nokta bir sözcük. Bulutu döndürmek için basılı tutup çekin.
+Every point is one row. Pull to turn, click a point to read it.	Her nokta bir satırdır. Döndürmek için çekin, okumak için bir noktaya tıklayın.
+Every square is one attention head. The colours show what it is good at.	Her kare bir attention başlığıdır. Renkler onun neyde iyi olduğunu gösterir.
+Every word you do not know is explained here with a picture.	Bilmediğiniz her sözcük burada resimle açıklanır.
+Everything the app can do has a name you can write here.	Uygulamanın yapabildiği her şeyin buraya yazabileceğiniz bir adı var.
+Explain gravity in one sentence	Yerçekimini tek cümleyle açıkla
+Fill an empty part with what is known about the model.	Boş bir bölümü model hakkında bilinenlerle doldurun.
+Find a word among them.	Aralarında bir sözcük bulun.
+Find empty, doubled and strange rows.	Boş, yinelenen ve tuhaf satırları bulun.
+Find every model on this computer.	Bu bilgisayardaki bütün modelleri bulun.
+Find out whether the test was already in the training data.	Testin zaten eğitim verilerinde olup olmadığını öğrenin.
+Find out which words and layers made the answer.	Yanıtı hangi sözcüklerin ve katmanların oluşturduğunu öğrenin.
+Find out why it chose one word and not another.	Neden başka bir sözcüğü değil de bunu seçtiğini öğrenin.
+Find rows whose label looks wrong.	Etiketi yanlış görünen satırları bulun.
+Find the block you need.	İhtiyacınız olan bloğu bulun.
+Find the layer where the two part ways.	İkisinin yollarının ayrıldığı katmanı bulun.
+Find the layers that know it.	Bunu bilen katmanları bulun.
+Find where in the model this idea lives.	Bu fikrin modelin neresinde yaşadığını bulun.
+Fly through the layers from the first to the last.	İlkinden sonuncusuna katmanların içinden uçun.
+Follow one word through all layers.	Bir sözcüğü bütün katmanlar boyunca izleyin.
+Gather the changes in a recipe.	Değişiklikleri bir tarifte toplayın.
+Give a text the model may have learned by heart.	Modelin ezberlemiş olabileceği bir metin verin.
+Give texts that have something in common.	Ortak bir yanı olan metinler verin.
+Go from layer to layer: dots learn from the dots they are linked to.	Katmandan katmana geçin: noktalar bağlı oldukları noktalardan öğrenir.
+Go step by step to see what each layer does.	Her katmanın ne yaptığını görmek için adım adım ilerleyin.
+Go through the layers and heads. Each one looks for something else.	Katmanları ve başlıkları gezin. Her biri başka bir şey arar.
+Go through the picture one step at a time.	Resimde adım adım ilerleyin.
+Go to another layer.	Başka bir katmana geçin.
+Good morning! How are you?	Günaydın! Nasılsınız?
+Got it	Anladım
+Have it read aloud as it plays.	Oynarken sesli okunsun.
+Hello, world!	Merhaba dünya!
+Hold and pull to look around, scroll to walk in.	Çevreye bakmak için basılı tutup çekin, içeri girmek için tekerleği kullanın.
+Hold and pull to turn it, scroll to come closer.	Döndürmek için basılı tutup çekin, yaklaşmak için tekerleği kullanın.
+Hold and pull to turn the model round.	Modeli döndürmek için basılı tutup çekin.
+I love this	Buna bayıldım
+It is kept with the model and the place you were at.	Modelle ve bulunduğunuz yerle birlikte saklanır.
+Its wrong answers gather here, sorted by kind of mistake.	Yanlış yanıtları burada, hata türüne göre sıralı olarak toplanır.
+Keep it as a sound file.	Ses dosyası olarak saklayın.
+Know some of it already? A few questions find your place.	Bir kısmını zaten biliyor musunuz? Birkaç soru yerinizi bulur.
+Knowing is not using. This checks whether it matters.	Bilmek kullanmak değildir. Bu, önemli olup olmadığını denetler.
+Lay out the words as points in space.	Sözcükleri uzayda noktalar olarak yerleştirin.
+Layer 3 looks strange	Katman 3 tuhaf görünüyor
+Leave out one expert after another, and see which ones the model needs.	Uzmanları birer birer dışarıda bırakın ve modelin hangilerine ihtiyacı olduğunu görün.
+Lessons can be read aloud. Turn the voice on or off here.	Dersler sesli okunabilir. Sesi buradan açıp kapatın.
+Let a model read a protein and say what a change would do.	Bir model proteini okusun ve bir değişikliğin ne yapacağını söylesin.
+Let the app find groups in it.	Uygulama içindeki grupları bulsun.
+Let the model read many texts, and see what wakes each feature.	Modele çok sayıda metin okutun ve her özelliği neyin uyandırdığını görün.
+Listen to the voice. It is made on your computer.	Sesi dinleyin. Bilgisayarınızda üretilir.
+Listen to the weights as music.	Ağırlıkları müzik olarak dinleyin.
+Look for new kinds of models in other projects.	Başka projelerde yeni model türleri arayın.
+Look for private things it may give away.	Ele verebileceği özel bilgileri arayın.
+Look further around, or closer.	Daha uzağa ya da daha yakına bakın.
+Look through every token the model knows.	Modelin bildiği bütün token'lara göz atın.
+Look up any word here. Each has its own picture.	Herhangi bir sözcüğe buradan bakın. Her birinin kendi resmi var.
+Low is careful, high is more surprising.	Düşük temkinlidir, yüksek daha şaşırtıcıdır.
+Measure how fast this computer really is.	Bu bilgisayarın gerçekte ne kadar hızlı olduğunu ölçün.
+Measure where the time goes, layer by layer.	Zamanın nereye gittiğini katman katman ölçün.
+Mindbreaker takes a model apart, so you can change its pieces.	Mindbreaker bir modeli parçalarına ayırır, siz de parçalarını değiştirebilirsiniz.
+Mindbreaker: take any model apart	Mindbreaker: istediğiniz modeli parçalarına ayırın
+More creativity gives more surprising words.	Daha çok yaratıcılık, daha şaşırtıcı sözcükler getirir.
+Move over one to read its numbers.	Sayılarını okumak için birinin üzerine gelin.
+Never show these	Bunları bir daha gösterme
+Open a messy example, or a table of your own.	Dağınık bir örnek ya da kendi tablonuzu açın.
+Open an example of an agent at work.	İş başındaki bir ajan örneği açın.
+Open an example, or a file of your own.	Bir örnek ya da kendi dosyanızı açın.
+Open one to play it again, as it happened.	Olduğu gibi yeniden oynatmak için birini açın.
+Open one with a press.	Birini tek basışla açın.
+Or ask a question of your own.	Ya da kendi sorunuzu sorun.
+Or drop a model file anywhere on this window to open it.	Ya da açmak için bir model dosyasını bu pencerede herhangi bir yere bırakın.
+Or go through it line by line and watch every value.	Ya da satır satır ilerleyip her değeri izleyin.
+Or look for relatives among all your models.	Ya da tüm modelleriniz arasında akraba arayın.
+Or save it as a file.	Ya da dosya olarak kaydedin.
+Or see the same words on a flat map.	Ya da aynı sözcükleri düz bir haritada görün.
+Or take one of the ready ideas.	Ya da hazır fikirlerden birini alın.
+Or take one that comes with the app.	Ya da uygulamayla gelen birini alın.
+Or teach a finished model something new with your own data.	Ya da hazır bir modele kendi verilerinizle yeni bir şey öğretin.
+Or test it here at once.	Ya da hemen burada test edin.
+Or try many words at once.	Ya da birçok sözcüğü aynı anda deneyin.
+Or walk around inside it with a headset.	Ya da VR gözlüğüyle içinde dolaşın.
+Other kinds of models are here to compare with yours.	Sizinkiyle karşılaştırmak için başka model türleri burada.
+Pages no longer show what to do when you first open them. Settings brings it back.	Sayfalar ilk açılışta ne yapılacağını artık göstermeyecek. Ayarlar'dan geri getirebilirsiniz.
+Parts of one are put into the other, to find the part that decides.	Belirleyici parçayı bulmak için birinin parçaları ötekine yerleştirilir.
+Play it again and see every step it took.	Yeniden oynatın ve attığı her adımı görün.
+Practice what you learned with short exercises.	Öğrendiklerinizi kısa alıştırmalarla pekiştirin.
+Press here to see the model at work, step by step.	Modeli adım adım iş başında görmek için buraya basın.
+Pull the map to move it. Click a part to read what it does.	Haritayı kaydırmak için çekin. Ne yaptığını okumak için bir parçaya tıklayın.
+Pull to move the plan, scroll to come closer.	Planı kaydırmak için çekin, yaklaşmak için tekerleği kullanın.
+Pull to turn it. Valleys are good models.	Döndürmek için çekin. Vadiler iyi modellerdir.
+Push the model toward a word, and see how its answer changes.	Modeli bir sözcüğe doğru itin ve yanıtının nasıl değiştiğini görün.
+Read a genome along its whole length.	Bir genomu baştan sona okuyun.
+Read every question with the model's answer.	Her soruyu modelin yanıtıyla birlikte okuyun.
+Read the answer with and without the push, side by side.	Yanıtı itmeyle ve itmeden, yan yana okuyun.
+Reading a prompt and writing a word cost different work. Compare them.	Bir istemi okumak ile bir sözcük yazmak farklı iş gerektirir. İkisini karşılaştırın.
+Run a test, and see how good or fast the model is.	Bir test çalıştırın ve modelin ne kadar iyi ya da hızlı olduğunu görün.
+Run it and see what it prints. Nothing on your computer can break.	Çalıştırın ve ne yazdırdığını görün. Bilgisayarınızda hiçbir şey bozulmaz.
+Run it to see which texts mean nearly the same.	Hangi metinlerin neredeyse aynı anlama geldiğini görmek için çalıştırın.
+Run it, and read the answer below.	Çalıştırın ve yanıtı aşağıda okuyun.
+Run it, and see the numbers go through every layer.	Çalıştırın ve sayıların her katmandan geçişini görün.
+Run the whole flow, from left to right.	Tüm akışı soldan sağa çalıştırın.
+Save all of it as a report.	Hepsini rapor olarak kaydedin.
+Save the card, ready to publish.	Kartı yayımlanmaya hazır olarak kaydedin.
+Say in your own words what should change.	Neyin değişmesi gerektiğini kendi sözlerinizle söyleyin.
+Say what the picture should show.	Görselin ne göstermesini istediğinizi söyleyin.
+Scan every weight, slice by slice.	Her ağırlığı dilim dilim tarayın.
+Search Kaggle for models and data here.	Kaggle'daki modelleri ve verileri burada arayın.
+Search more than a thousand algorithms.	Binden fazla algoritma arasında arama yapın.
+See an example first.	Önce bir örnek görün.
+See how much each word helped.	Her sözcüğün ne kadar yardım ettiğini görün.
+See how much of it the model can say on its own.	Modelin bunun ne kadarını kendi başına söyleyebildiğini görün.
+See how surprising each word is for the model. Lower is better.	Her sözcüğün model için ne kadar şaşırtıcı olduğunu görün. Düşük olan daha iyidir.
+See how the answer changes with it.	Yanıtın onunla nasıl değiştiğini görün.
+See how the model changed while it learned.	Modelin öğrenirken nasıl değiştiğini görün.
+See it in charts.	Grafiklerde görün.
+See its curves, and what they say about it.	Eğrilerini ve bunların eğitim hakkında ne söylediğini görün.
+See the important ones first.	Önce önemli olanları görün.
+See the model's guess after every layer. Watch the answer come up.	Modelin her katmandan sonraki tahminini görün. Yanıtın belirmesini izleyin.
+See the most important things to do on this page, acted out	Bu sayfada yapılacak en önemli şeyleri uygulamalı görün
+See the result in another way.	Sonucu başka bir biçimde görün.
+See the same as a chance for each layer.	Aynısını her katman için olasılık olarak görün.
+See the sound as the model sees it.	Sesi modelin gördüğü gibi görün.
+See the weights as a picture instead of numbers.	Ağırlıkları sayı yerine resim olarak görün.
+See this for every layer. One that stands out deserves a look.	Bunu her katman için görün. Göze çarpan biri varsa bakmaya değer.
+See what differs, from the shape down to every weight.	Şekilden tek tek ağırlıklara kadar neyin farklı olduğunu görün.
+See what each earlier choice did for the answer.	Önceki her seçimin yanıta ne kattığını görün.
+See what is in every column.	Her sütunda ne olduğunu görün.
+See what the model costs with daily use.	Modelin günlük kullanımda ne kadara mal olduğunu görün.
+See what the model keeps in memory after every word.	Modelin her sözcükten sonra bellekte ne tuttuğunu görün.
+See when it made up its mind about one word.	Bir sözcük hakkında ne zaman karar verdiğini görün.
+See where it was sure and still wrong.	Nerede emin olup yine de yanıldığını görün.
+See whether it stays the same when you ask again.	Yeniden sorduğunuzda aynı kalıp kalmadığını görün.
+See whether one was made from the other.	Birinin ötekinden yapılıp yapılmadığını görün.
+See whether there is a newer version.	Daha yeni bir sürüm olup olmadığına bakın.
+See whether your computer has room for this model.	Bilgisayarınızda bu model için yer olup olmadığını görün.
+See which dots the model thinks are alike.	Modelin hangi noktaları birbirine benzettiğini görün.
+See which expert takes care of which word.	Hangi uzmanın hangi sözcükle ilgilendiğini görün.
+See which experts the model has, and how big each one is.	Modelde hangi uzmanların olduğunu ve her birinin boyutunu görün.
+See which languages need more tokens for the same words.	Aynı sözler için hangi dillerin daha çok token istediğini görün.
+See which parts of the model need the most memory.	Modelin en çok bellek isteyen parçalarını görün.
+See which parts of the picture it looked at.	Görselin hangi bölümlerine baktığını görün.
+See which parts work together to make the answer.	Yanıtı oluşturmak için hangi parçaların birlikte çalıştığını görün.
+See which rows are hard for this model.	Hangi satırların bu model için zor olduğunu görün.
+See which texts wake it, and what it does then.	Hangi metinlerin onu uyandırdığını ve o zaman ne yaptığını görün.
+See which words each word looks back at.	Her sözcüğün geriye dönüp hangi sözcüklere baktığını görün.
+See which words it looked at for each word it wrote.	Yazdığı her sözcük için hangi sözcüklere baktığını görün.
+Set your electricity price.	Elektrik fiyatınızı girin.
+Show me	Göster
+Show me on first visit	İlk ziyarette göster
+Show me what I can do on this page	Bu sayfada neler yapabileceğimi göster
+Show only the rows with a word in them.	Yalnızca içinde belli bir sözcük geçen satırları gösterin.
+Show them all again	Hepsini yeniden göster
+Show what to do the first time a page is opened	Bir sayfa ilk açıldığında ne yapılacağını göster
+Simple shows the everyday pages, Advanced shows all.	Basit günlük sayfaları, Gelişmiş hepsini gösterir.
+Spectra compare how the layers use their weights.	Tayflar, katmanların ağırlıklarını nasıl kullandığını karşılaştırır.
+Start again with nothing in its memory.	Belleği boş olarak yeniden başlayın.
+Start from a known design.	Bilinen bir tasarımla başlayın.
+Start here: a small model opens at once, without a download.	Buradan başlayın: küçük bir model indirme olmadan hemen açılır.
+Start with the first lesson. Each one is short and has a moving picture.	İlk dersle başlayın. Her biri kısadır ve hareketli bir resmi vardır.
+Start, and watch the mistakes get fewer.	Başlatın ve hataların azalmasını izleyin.
+Still not clear? Ask in your own words.	Hâlâ açık değil mi? Kendi sözlerinizle sorun.
+Stop whenever you like, and go step by step.	İstediğiniz zaman durun ve adım adım ilerleyin.
+Switch the best ones off, and see how much worse the model gets.	En iyilerini kapatın ve modelin ne kadar kötüleştiğini görün.
+Take a slice of layers from a model.	Bir modelden bir katman dilimi alın.
+Take all your notes with you.	Bütün notlarınızı yanınıza alın.
+Take an example text, or your own.	Örnek bir metin ya da kendi metninizi alın.
+Take an example, or drop your own table.	Bir örnek alın ya da kendi tablonuzu bırakın.
+Take an example: two questions that differ in one word.	Bir örnek alın: tek sözcüğü farklı iki soru.
+Take it as LaTeX or Markdown.	LaTeX ya da Markdown olarak alın.
+Take the example quiz, or a file of your own questions.	Örnek testi ya da kendi sorularınızı içeren bir dosyayı alın.
+Take the example, or a file with a model's answers.	Örneği ya da bir modelin yanıtlarını içeren bir dosyayı alın.
+Teach a small helper that finds clearer features.	Daha belirgin özellikler bulan küçük bir yardımcı eğitin.
+Teach it with your own data. The original file never changes.	Ona kendi verilerinizle öğretin. Özgün dosya hiç değişmez.
+Test the agent on many tasks at once.	Ajanı birçok görevde aynı anda test edin.
+Test the model in Eval first.	Modeli önce Değerlendirme'de test edin.
+Test whether the explanation holds.	Açıklamanın geçerli olup olmadığını test edin.
+The app then does each step of the search, and shows what it found.	Uygulama aramanın her adımını yapar ve ne bulduğunu gösterir.
+The assistant makes a plan. Nothing happens until you agree.	Asistan bir plan yapar. Siz onaylayana kadar hiçbir şey olmaz.
+The brighter a place, the more it decides. Click it for details.	Bir yer ne kadar parlaksa o kadar belirleyicidir. Ayrıntılar için tıklayın.
+The capital of France is	Fransa'nın başkenti
+The cat sat because it was tired	Kedi oturdu çünkü yorgundu
+The cat sits on the mat	Kedi minderin üstünde oturuyor
+The first time you open a page, a pointer acts out the most important things to do there.	Bir sayfayı ilk açtığınızda bir imleç orada yapılacak en önemli şeyleri uygulayarak gösterir.
+The first time you open a page, a pointer acts out the most important things to do there. Press Show me at the top of a page to see them again.	Bir sayfayı ilk açtığınızda bir imleç orada yapılacak en önemli şeyleri uygulayarak gösterir. Yeniden görmek için sayfanın üstündeki Göster'e basın.
+The model answers again and again, each time with one part hidden.	Model her seferinde bir parça gizliyken tekrar tekrar yanıt verir.
+The model answers every question, and you see its score.	Model her soruyu yanıtlar, siz de puanını görürsünüz.
+The model gets tricky questions, and you see which ones it fails.	Model zorlu sorular alır, siz de hangilerinde takıldığını görürsünüz.
+The model reads all of it first, then writes its answer.	Model önce hepsini okur, sonra yanıtını yazar.
+The model reads it once. Then click a word to see what it did with it.	Model onu bir kez okur. Sonra bir sözcüğe tıklayıp onunla ne yaptığını görün.
+The model says how the line goes on, and how sure it is.	Model çizginin nasıl süreceğini ve ne kadar emin olduğunu söyler.
+The model says what it sees.	Model ne gördüğünü söyler.
+The model says what they may like next.	Model, sırada neyi beğenebileceğini söyler.
+The model writes down what it hears.	Model duyduğunu yazıya döker.
+The model writes, and every layer's thoughts become a landscape.	Model yazar, her katmanın düşünceleri bir manzaraya dönüşür.
+The report says in words whether anything is wrong with the weights.	Rapor, ağırlıklarda bir sorun olup olmadığını sözcüklerle söyler.
+The same in plain words.	Aynısı, sade sözlerle.
+The same steps as equations.	Aynı adımlar, denklem olarak.
+The slowest parts come first.	En yavaş parçalar önce gelir.
+The spectrum shows how much of the matrix is really used.	Spektrum, matrisin ne kadarının gerçekten kullanıldığını gösterir.
+The table is brown	Masa kahverengi
+The way of marking is chosen for you. Change it here.	Puanlama yöntemi sizin için seçildi. Buradan değiştirebilirsiniz.
+Then open the address shown here in the headset, and walk into the model.	Sonra burada gösterilen adresi gözlükte açın ve modelin içine girin.
+Then see how much of its quality it keeps.	Sonra kalitesinin ne kadarını koruduğunu görün.
+Then test that it really answers.	Sonra gerçekten yanıt verdiğini test edin.
+Then train it on this computer.	Sonra onu bu bilgisayarda eğitin.
+Then turn the idea up or down, and read the answer.	Sonra fikri açın ya da kısın ve yanıtı okuyun.
+Then write a changed copy. The original stays as it is.	Sonra değiştirilmiş bir kopya yazın. Özgün dosya olduğu gibi kalır.
+There it is: drag a block and ask both	İşte burada: bir bloğu sürükleyin ve ikisine de sorun
+These equations use your model's real sizes. Move over a sign to see what it means.	Bu denklemler modelinizin gerçek boyutlarını kullanır. Ne anlama geldiğini görmek için bir işaretin üzerine gelin.
+They answer side by side.	Yan yana yanıt verirler.
+This button always takes you to a good next page.	Bu düğme sizi her zaman iyi bir sonraki sayfaya götürür.
+Tick this to follow a training while it runs.	Süren bir eğitimi izlemek için bunu işaretleyin.
+Tick this to look at words it writes itself too.	Kendi yazdığı sözcüklere de bakmak için bunu işaretleyin.
+To be, or not to be	Olmak ya da olmamak
+Try them before anything is written.	Hiçbir şey yazılmadan önce onları deneyin.
+Turn a part up, down or off.	Bir parçayı açın, kısın ya da kapatın.
+Turn a protein in 3-D.	Bir proteini 3B olarak döndürün.
+Turn it on, and other programs on this computer can use the model.	Açın; bu bilgisayardaki diğer programlar modeli kullanabilsin.
+Turn it on. Headset and computer must be on the same Wi-Fi.	Açın. VR gözlüğü ve bilgisayar aynı Wi-Fi ağında olmalı.
+Two minutes that show what the app can do.	Uygulamanın neler yapabildiğini gösteren iki dakika.
+Two models answer without their names.	İki model adlarını söylemeden yanıt verir.
+Watch it run, step by step.	Çalışmasını adım adım izleyin.
+Watch it think: every word goes up through the layers.	Düşünmesini izleyin: her sözcük katmanlardan yukarı çıkar.
+Watch one picture turn slowly into another.	Bir görselin yavaşça başka birine dönüşmesini izleyin.
+Watch one real training step on your model. The file does not change.	Modelinizde gerçek bir eğitim adımını izleyin. Dosya değişmez.
+Watch the picture come out of noise, step by step.	Görselin gürültüden adım adım çıkışını izleyin.
+What you measured becomes the page of a paper.	Ölçtükleriniz bir makalenin sayfasına dönüşür.
+What you run is kept here.	Çalıştırdıklarınız burada saklanır.
+When it says 90% sure, is it right 9 times out of 10? This finds out.	%90 eminim dediğinde 10 seferin 9'unda haklı mı? Burada öğrenirsiniz.
+Whenever it changes, you see what changed in the weights.	Her değiştiğinde ağırlıklarda neyin değiştiğini görürsünüz.
+Where the model comes from, and what you may do with it.	Modelin nereden geldiği ve onunla neler yapabileceğiniz.
+Write a message. Enter sends it.	Bir mesaj yazın. Enter gönderir.
+Write a part of its name.	Adının bir kısmını yazın.
+Write a prompt that stops before the answer.	Yanıttan hemen önce duran bir istem yazın.
+Write a prompt.	Bir istem yazın.
+Write a sentence.	Bir cümle yazın.
+Write a task and a text, in one line.	Bir görev ve bir metni tek satırda yazın.
+Write a text, and the model turns it into numbers that hold its meaning.	Bir metin yazın, model onu anlamını taşıyan sayılara çevirsin.
+Write a text. Each token becomes a block you can look at.	Bir metin yazın. Her token, bakabileceğiniz bir bloğa dönüşür.
+Write a word to find it. Words near it mean nearly the same.	Bulmak için bir sözcük yazın. Yakınındaki sözcükler neredeyse aynı anlama gelir.
+Write anything, and see how the model cuts it into tokens.	Herhangi bir şey yazın ve modelin onu token'lara nasıl böldüğünü görün.
+Write one question for all of them.	Hepsi için tek bir soru yazın.
+Write or paste a text.	Bir metin yazın ya da yapıştırın.
+Write part of a name to find a group of weights.	Bir ağırlık grubunu bulmak için adının bir kısmını yazın.
+Write the name of a part to fly there.	Oraya uçmak için bir parçanın adını yazın.
+Write what it should say.	Ne söylemesini istediğinizi yazın.
+Write what you are looking for. Millions of models are here.	Ne aradığınızı yazın. Burada milyonlarca model var.
+Write what you noticed.	Fark ettiğiniz şeyi yazın.
+Write your program here.	Programınızı buraya yazın.
+Your own plugins show here, and you decide what each may do.	Kendi eklentileriniz burada görünür; her birinin ne yapabileceğine siz karar verirsiniz.
+a red fox in the snow	karda kırmızı bir tilki
+a small chat model	küçük bir sohbet modeli
+flowers	çiçekler
+keep only the first 12 layers	yalnızca ilk 12 katmanı tut
+rose	gül

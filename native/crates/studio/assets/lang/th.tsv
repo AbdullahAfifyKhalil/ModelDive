@@ -9793,8 +9793,8 @@ Score the fine-tuned adapter against your base model on held-out prompts.	ให
 Scrub to that layer and inspect which tokens the heads are actually attending to.	เลื่อนไปยังเลเยอร์นั้นแล้วตรวจว่าเฮดให้ความสนใจกับโทเค็นใดบ้าง
 Search all views, workflows, and actions (⌘K)	ค้นหาทุกมุมมอง เวิร์กโฟลว์ และคำสั่ง (⌘K)
 Self-contained report with charts, prompt, layer/head, runs & notes	รายงานสมบูรณ์ในไฟล์เดียวพร้อมกราฟ พรอมป์ต์ เลเยอร์/เฮด การรัน และบันทึก
-Show all 95 pro tools →	แสดงเครื่องมือโปรทั้งหมด 95 รายการ →
-Show all 95 pro views in the sidebar	แสดงมุมมองโปรทั้งหมด 95 รายการในแถบด้านข้าง
+Show all 96 pro tools →	แสดงเครื่องมือโปรทั้งหมด 96 รายการ →
+Show all 96 pro views in the sidebar	แสดงมุมมองโปรทั้งหมด 96 รายการในแถบด้านข้าง
 Shrink a model for my computer	ย่อขนาดโมเดลให้เหมาะกับเครื่องฉัน
 Simple	เรียบง่าย
 Software updates	อัปเดตซอฟต์แวร์
@@ -9968,7 +9968,7 @@ votes	โหวต
 25 Languages	25 ภาษา
 3-D & VR	3-D และ VR
 36 Formats	36 รูปแบบ
-95 Views	95 มุมมอง
+96 Views	96 มุมมอง
 Activation patching needs non-empty prompts.	การแพตช์แอ็กทิเวชันต้องใช้พรอมต์ที่ไม่ว่างเปล่า
 Active RAM: {} MB	RAM ที่ใช้งาน: {} MB
 Algorithms (1,041)	อัลกอริทึม (1,041)
@@ -10068,7 +10068,7 @@ A blueprint of how data flows from input tokens through layers to the final next
 A model's identity card: how many parameters (weights) and stacked layers make up its brain.	บัตรประจำตัวของโมเดล: จำนวนพารามิเตอร์ (ค่าน้ำหนัก) และจำนวนชั้นที่ประกอบเป็นสมองของมัน
 AI reads numbers, not letters. Every coloured piece below is one token ID fed into the network.	AI อ่านตัวเลข ไม่ใช่อักษร แต่ละชิ้นสีด้านล่างคือรหัสโทเค็นหนึ่งตัวที่ป้อนเข้าสู่เครือข่าย
 Active workspace modules	โมดูลพื้นที่ทำงานที่เปิดใช้งาน
-All 95 views, full controls, and telemetry in the top and status bars.	ครบทั้ง 95 มุมมอง การควบคุมเต็มรูปแบบ และข้อมูลระบบบนแถบด้านบนและแถบสถานะ
+All 96 views, full controls, and telemetry in the top and status bars.	ครบทั้ง 96 มุมมอง การควบคุมเต็มรูปแบบ และข้อมูลระบบบนแถบด้านบนและแถบสถานะ
 AlphaFold 3-D Proteins, Genomics, Datasets, Datasets 3-D & Recordings	โปรตีน 3 มิติ AlphaFold, จีโนมิกส์, ชุดข้อมูล, ชุดข้อมูล 3 มิติ และการบันทึก
 Attention & Inside Layers	Attention และชั้นภายใน
 Back to Overview	กลับไปที่ภาพรวม
@@ -10210,7 +10210,7 @@ Show a calm plain-English explanation strip at the top of key views in Simple mo
 Show machine learning & AI algorithms	แสดงอัลกอริทึมแมชชีนเลิร์นนิงและ AI
 Show plain-English beginner guides inside views	แสดงคู่มือผู้เริ่มต้นภาษาง่ายๆ ภายในมุมมองต่างๆ
 Shrink, fine-tune & build	ย่อขนาด ปรับแต่ง และสร้าง
-Simple keeps everyday tools calm and focused; Advanced unlocks all 95 pro views and controls.	โหมดง่ายเก็บเครื่องมือประจำวันให้สงบเรียบง่าย ส่วนขั้นสูงปลดล็อกทั้ง 95 มุมมองระดับโปร
+Simple keeps everyday tools calm and focused; Advanced unlocks all 96 pro views and controls.	โหมดง่ายเก็บเครื่องมือประจำวันให้สงบเรียบง่าย ส่วนขั้นสูงปลดล็อกทั้ง 96 มุมมองระดับโปร
 Skip for now	ข้ามไปก่อน
 Skip setup	ข้ามการตั้งค่า
 Skip this version	ข้ามเวอร์ชันนี้
@@ -10226,7 +10226,7 @@ Steady	ปานกลาง
 Step through neural network equations at Beginner level with plain explanations.	ไล่ดูสมการโครงข่ายประสาทในระดับผู้เริ่มต้นพร้อมคำอธิบายชัดเจน
 Stream remote models straight from the Hugging Face Hub	สตรีมโมเดลระยะไกลโดยตรงจาก Hugging Face Hub
 Style & pace	สไตล์และจังหวะ
-Switch the whole app between Simple (calm, essential tools) and Advanced (all 95 pro views & controls)	สลับทั้งแอปมาระหว่างโหมดง่าย (สงบ เครื่องมือหลัก) และขั้นสูง (ครบ 95 มุมมองระดับโปร)
+Switch the whole app between Simple (calm, essential tools) and Advanced (all 96 pro views & controls)	สลับทั้งแอปมาระหว่างโหมดง่าย (สงบ เครื่องมือหลัก) และขั้นสูง (ครบ 96 มุมมองระดับโปร)
 Switch to Advanced layout	สลับไปเลย์เอาต์ขั้นสูง
 Switch to Simple layout	สลับไปเลย์เอาต์แบบง่าย
 Taking a course or self-studying — interactive visuals & intuition	กำลังเรียนคอร์สหรือศึกษาด้วยตนเอง — ภาพโต้ตอบและความเข้าใจเชิงสัญชาตญาณ
@@ -10278,7 +10278,7 @@ Nice! Press ⌘K anytime to jump even faster	เยี่ยมเลย! กด
 Open a model — or try the demo	เปิดโมเดล — หรือทดลองเดโม
 Personalise ModelDive anytime	ปรับแต่ง ModelDive ได้ทุกเมื่อ
 Sidebar	แถบด้านข้าง
-Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 95 pro views.	โหมดเรียบง่ายช่วยให้เครื่องมือหลักชัดเจนไม่รกตา สลับเป็นขั้นสูงได้ทุกเมื่อเพื่อดูครบทั้ง 95 มุมมอง
+Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 96 pro views.	โหมดเรียบง่ายช่วยให้เครื่องมือหลักชัดเจนไม่รกตา สลับเป็นขั้นสูงได้ทุกเมื่อเพื่อดูครบทั้ง 96 มุมมอง
 Simple or Advanced, anytime	เรียบง่ายหรือขั้นสูง ได้ทุกเมื่อ
 Stuck on a chart or term? Open Ask AI anytime — it sees your active view and explains it clearly.	สงสัยกราฟหรือคำศัพท์ไหน? เปิด Ask AI ได้ตลอด — ระบบเห็นหน้าจอปัจจุบันของคุณและอธิบายให้เข้าใจง่าย
 Switched live! Watch the sidebar update	สลับแบบเรียลไทม์แล้ว! ดูแถบด้านข้างที่อัปเดต
@@ -19969,3 +19969,641 @@ zip(said, truth) walks through both lists together. Count the hits and divide.	z
 {} words were said. {} were swapped, {} are missing, {} were added. What is the word error rate in %?	พูดไป {} คำ ถูกเปลี่ยน {} คำ ขาด {} คำ เกินมา {} คำ อัตราคำผิดเป็นกี่ %
 {} × {} × {} = {} runs to try	{} × {} × {} = ต้องลอง {} รัน
 “{}”: with no blank between them, two l became one	“{}”: ไม่มีเครื่องหมายว่างคั่น l สองตัวจึงกลายเป็นตัวเดียว
+"{}" is not a number, and this model answers with a number.	"{}" ไม่ใช่ตัวเลข แต่โมเดลนี้ตอบเป็นตัวเลข
+"{}" is not one of the answers this model can give ({}…).	"{}" ไม่ใช่คำตอบที่โมเดลนี้ตอบได้ ({}…)
+0-15, 20 (blank: all)	0-15, 20 (เว้นว่าง: ทั้งหมด)
+A behaviour is changed too, and that lives in the weights only after saving. Save a copy and open it.	มีการเปลี่ยนพฤติกรรมด้วย ซึ่งจะอยู่ในน้ำหนักหลังบันทึกเท่านั้น บันทึกสำเนาแล้วเปิดสำเนานั้น
+A copy is a model like any other. A small .mindbreaker file only holds the changes and opens the model with them.	สำเนาเป็นโมเดลเหมือนโมเดลอื่น ๆ ส่วนไฟล์ .mindbreaker ขนาดเล็กเก็บเฉพาะการเปลี่ยนแปลง และเปิดโมเดลพร้อมการเปลี่ยนแปลงนั้น
+A file (blank: the model's own example)	ไฟล์ (เว้นว่าง: ตัวอย่างของโมเดลเอง)
+A list of changes	รายการการเปลี่ยนแปลง
+A model is a stack of blocks. Take one out, ask the same question again, and you see what it was good for.	โมเดลคือบล็อกที่ซ้อนกัน เอาออกหนึ่งบล็อก ถามคำถามเดิมอีกครั้ง แล้วจะเห็นว่าบล็อกนั้นมีไว้ทำอะไร
+A model needs at least one block here.	โมเดลต้องมีอย่างน้อยหนึ่งบล็อกตรงนี้
+A model with blocks of the same shape	โมเดลที่มีบล็อกรูปร่างเดียวกัน
+Also try a random push of the same size	ลองแรงผลักแบบสุ่มขนาดเท่ากันด้วย
+Analysing models	วิเคราะห์โมเดล
+Any model works: open one, and it lies here in pieces.	ใช้ได้กับทุกโมเดล: เปิดโมเดลหนึ่ง แล้วมันจะวางอยู่ตรงนี้เป็นชิ้น ๆ
+Arrows show behaviours, which only language models have.	ลูกศรแสดงพฤติกรรม ซึ่งมีเฉพาะในโมเดลภาษา
+As it is now	แบบตอนนี้
+As it was	แบบเดิม
+Ask for a change in words	ขอให้เปลี่ยนด้วยคำพูด
+Asking both about your data	กำลังถามทั้งคู่เกี่ยวกับข้อมูลของคุณ
+Asking the changed model	กำลังถามโมเดลที่เปลี่ยนแล้ว
+Asking the model as it was	กำลังถามโมเดลเดิม
+Asking with a random push	กำลังถามพร้อมแรงผลักแบบสุ่ม
+Attention heads (press to silence)	เฮดแอตเทนชัน (กดเพื่อปิดเสียง)
+Behaviour	พฤติกรรม
+Behaviour changed	เปลี่ยนพฤติกรรมแล้ว
+Behaviours are found in language models that write. For this model, use Shape, Weights and Teach.	พฤติกรรมหาได้ในโมเดลภาษาที่เขียนข้อความ สำหรับโมเดลนี้ ให้ใช้ "รูปร่าง" "น้ำหนัก" และ "สอน"
+Best so far	ดีที่สุดจนถึงตอนนี้
+Block {} of another model	บล็อก {} ของโมเดลอื่น
+Block {} of another model put in	ใส่บล็อก {} ของโมเดลอื่นแล้ว
+Blocks taken out: {}. Right answers: {}	บล็อกที่เอาออก: {} คำตอบที่ถูก: {}
+Both answers	คำตอบทั้งสอง
+Brighter blocks tell the two kinds of text apart better.	บล็อกที่สว่างกว่าแยกข้อความสองแบบได้ดีกว่า
+Brighter pieces are further from the original.	ชิ้นที่สว่างกว่าอยู่ห่างจากต้นฉบับมากกว่า
+Brighter pieces hold more weights.	ชิ้นที่สว่างกว่ามีน้ำหนักมากตัวกว่า
+Bring a block from another model	นำบล็อกมาจากโมเดลอื่น
+Build one model out of several	สร้างโมเดลเดียวจากหลายโมเดล
+Change one thing at a time. After two changes at once, you cannot tell which one helped.	เปลี่ยนทีละอย่าง ถ้าเปลี่ยนสองอย่างพร้อมกัน จะบอกไม่ได้ว่าอันไหนช่วย
+Change places with	สลับที่กับ
+Change the picture	เปลี่ยนภาพ
+Change weights	เปลี่ยนน้ำหนัก
+Changes: {}. The model file is still the same.	การเปลี่ยนแปลง: {} ไฟล์โมเดลยังเหมือนเดิม
+Cheerful / Gloomy	ร่าเริง / หม่นหมอง
+Choose a folder of pictures that the made ones should be more like.	เลือกโฟลเดอร์รูปภาพที่อยากให้รูปที่สร้างคล้ายมากขึ้น
+Choose a graph with known answers first.	เลือกกราฟที่รู้คำตอบแล้วก่อน
+Choose a piece	เลือกชิ้นส่วน
+Choose the data to teach with first.	เลือกข้อมูลที่จะใช้สอนก่อน
+Clearest after block {}: {} of {} texts sorted right.	ชัดที่สุดหลังบล็อก {}: แยกถูก {} จาก {} ข้อความ
+Column {} changed	เปลี่ยนคอลัมน์ {} แล้ว
+Compare every weight with another model	เปรียบเทียบน้ำหนักทุกตัวกับอีกโมเดล
+Connects models, data and tools into one flow with blocks you drag.	เชื่อมโมเดล ข้อมูล และเครื่องมือเป็นสายงานเดียวด้วยบล็อกที่ลากได้
+Converting models	แปลงโมเดล
+Directions	ทิศทาง
+Distance of its guesses	ความห่างของการทาย
+Done again: {}	ทำซ้ำแล้ว: {}
+Double	เพิ่มสองเท่า
+Double a block	เพิ่มบล็อกเป็นสองเท่า
+Double it	เพิ่มเป็นสองเท่า
+Double the column	เพิ่มคอลัมน์สองเท่า
+Double the row	เพิ่มแถวสองเท่า
+Drag over the numbers to paint them. Blue and red are the two signs, strong colours large numbers.	ลากบนตัวเลขเพื่อระบาย สีน้ำเงินกับสีแดงคือเครื่องหมายบวกลบ สีเข้มคือตัวเลขที่มีขนาดใหญ่
+Drop here to double it	วางที่นี่เพื่อเพิ่มเป็นสองเท่า
+Drop here to take it out	วางที่นี่เพื่อเอาออก
+Each of these works on a copy with your changes, which then becomes the open model.	แต่ละอย่างนี้ทำกับสำเนาที่มีการเปลี่ยนแปลงของคุณ แล้วสำเนานั้นจะกลายเป็นโมเดลที่เปิดอยู่
+Edit with recipes: remove, prune, teach a fact	แก้ไขด้วยสูตร: ลบออก ตัดแต่ง สอนข้อเท็จจริง
+Editing models	แก้ไขโมเดล
+Eight engines, all our own	เอนจินแปดตัว เราสร้างเองทั้งหมด
+Every model at work in 3-D, on the screen or in a headset. Language models become a world to walk through.	ดูทุกโมเดลทำงานแบบ 3 มิติ บนหน้าจอหรือในเฮดเซ็ต โมเดลภาษากลายเป็นโลกที่เดินเข้าไปได้
+Everything else that can be done to a model.	ทุกอย่างอื่นที่ทำกับโมเดลได้
+Everything put back	ใส่ทุกอย่างกลับคืนแล้ว
+Explode	กระจายชิ้นส่วน
+Find a behaviour	หาพฤติกรรม
+Find a behaviour first (Behaviour, on the side): then arrows show which way it points after every block.	หาพฤติกรรมก่อน ("พฤติกรรม" ที่ด้านข้าง) แล้วลูกศรจะแสดงว่ามันชี้ไปทางไหนหลังแต่ละบล็อก
+Find again	หาอีกครั้ง
+Find it	หา
+From column	จากคอลัมน์
+From nothing, by fine-tuning with LoRA, or by teaching any kind of model in Mindbreaker, with your own data.	เริ่มจากศูนย์ ปรับจูนด้วย LoRA หรือสอนโมเดลชนิดใดก็ได้ใน Mindbreaker ด้วยข้อมูลของคุณเอง
+From row	จากแถว
+From the feed-forward part	จากส่วนฟีดฟอร์เวิร์ด
+Give a folder of pictures. Small changes that make its own pictures more like them are kept.	ให้โฟลเดอร์รูปภาพ การเปลี่ยนเล็ก ๆ ที่ทำให้รูปที่มันสร้างคล้ายรูปเหล่านั้นมากขึ้นจะถูกเก็บไว้
+Give a folder with one folder of pictures for each answer.	ให้โฟลเดอร์ที่มีโฟลเดอร์รูปภาพหนึ่งโฟลเดอร์ต่อหนึ่งคำตอบ
+Give a table of numbers over time. It foresees stretches that are already known, and small changes that come closer are kept.	ให้ตารางตัวเลขตามเวลา มันพยากรณ์ช่วงที่รู้ผลอยู่แล้ว และการเปลี่ยนเล็ก ๆ ที่ใกล้เคียงขึ้นจะถูกเก็บไว้
+Give a table with the right answer in its last column, or a folder with one folder of pictures for each answer. The last layer learns from it; every fifth example is kept back to judge by.	ให้ตารางที่มีคำตอบที่ถูกในคอลัมน์สุดท้าย หรือโฟลเดอร์ที่มีโฟลเดอร์รูปภาพหนึ่งโฟลเดอร์ต่อหนึ่งคำตอบ ชั้นสุดท้ายจะเรียนจากมัน ตัวอย่างหนึ่งในทุกห้าตัวอย่างจะกันไว้ใช้ตัดสิน
+Give a table with what is asked and the right answer in its last column, or a folder with one folder for each answer. Small changes that answer better are kept; every fifth example is kept back to judge by.	ให้ตารางที่มีสิ่งที่ถามและคำตอบที่ถูกในคอลัมน์สุดท้าย หรือโฟลเดอร์ที่มีหนึ่งโฟลเดอร์ต่อหนึ่งคำตอบ การเปลี่ยนเล็ก ๆ ที่ตอบได้ดีขึ้นจะถูกเก็บไว้ ตัวอย่างหนึ่งในทุกห้าตัวอย่างจะกันไว้ใช้ตัดสิน
+Give a table: a description and a picture on each line. Small changes that paint closer to the pictures are kept. This takes long.	ให้ตาราง: แต่ละบรรทัดมีคำบรรยายและรูปภาพ การเปลี่ยนเล็ก ๆ ที่วาดได้ใกล้เคียงรูปมากขึ้นจะถูกเก็บไว้ ใช้เวลานาน
+Give a table: a text and a recording of it on each line. Small changes that sound closer to the recordings are kept.	ให้ตาราง: แต่ละบรรทัดมีข้อความและเสียงบันทึกของข้อความนั้น การเปลี่ยนเล็ก ๆ ที่เสียงใกล้เคียงเสียงบันทึกมากขึ้นจะถูกเก็บไว้
+Give at least four examples: a table with what is asked and the answer in its last column, a folder with one folder for each answer, or recordings with a text of the same name beside each.	ให้อย่างน้อยสี่ตัวอย่าง: ตารางที่มีสิ่งที่ถามและคำตอบในคอลัมน์สุดท้าย โฟลเดอร์ที่มีหนึ่งโฟลเดอร์ต่อหนึ่งคำตอบ หรือเสียงบันทึกที่มีไฟล์ข้อความชื่อเดียวกันอยู่ข้าง ๆ แต่ละไฟล์
+Give at least two texts with the behaviour and two without it, one on each line.	ให้ข้อความที่มีพฤติกรรมอย่างน้อยสองข้อความ และที่ไม่มีอีกสองข้อความ บรรทัดละหนึ่งข้อความ
+Give texts, or questions with their answers. The model as it stands here learns from them, and what it learned becomes one more change you can undo.	ให้ข้อความ หรือคำถามพร้อมคำตอบ โมเดลตามสภาพที่อยู่ตรงนี้จะเรียนจากมัน และสิ่งที่เรียนจะเป็นการเปลี่ยนอีกหนึ่งรายการที่คุณเลิกทำได้
+Go on with it	ทำต่อกับโมเดลนี้
+Head {} silenced	ปิดเสียงเฮด {} แล้ว
+Heat	ความร้อน
+How close its answers are	คำตอบใกล้เคียงแค่ไหน
+How do you feel about rainy days?	คุณรู้สึกอย่างไรกับวันฝนตก
+How far each piece moved	แต่ละชิ้นขยับไปไกลแค่ไหน
+How loud	ความดัง
+How many blocks it reaches	ไปถึงกี่บล็อก
+If the random push changes the answer as much, it is the push and not the behaviour.	ถ้าแรงผลักแบบสุ่มเปลี่ยนคำตอบได้พอ ๆ กัน แสดงว่าเป็นผลของแรงผลัก ไม่ใช่ของพฤติกรรม
+In games it had not played before, it gets {} points; before {}.	ในเกมที่ไม่เคยเล่นมาก่อน ได้ {} คะแนน ก่อนหน้านี้ {}
+It answers about a graph whose answers are known. Small changes that answer better are kept. Blank: the graph it was made for.	มันตอบเกี่ยวกับกราฟที่รู้คำตอบอยู่แล้ว การเปลี่ยนเล็ก ๆ ที่ตอบได้ดีขึ้นจะถูกเก็บไว้ เว้นว่าง: กราฟที่โมเดลนี้สร้างมาเพื่อมัน
+It answers with {} numbers: {}…	ตอบเป็นตัวเลข {} ตัว: {}…
+It cannot stand there.	วางตรงนั้นไม่ได้
+It guesses what its users chose last. Small changes that guess better are kept. No data is needed when its own is beside it.	มันทายว่าผู้ใช้เลือกอะไรเป็นอย่างสุดท้าย การเปลี่ยนเล็ก ๆ ที่ทายได้ดีขึ้นจะถูกเก็บไว้ ไม่ต้องให้ข้อมูลถ้ามีข้อมูลของมันเองอยู่ข้าง ๆ
+It has grown	ไฟล์ใหญ่ขึ้น
+It holds no numbers that can be read.	ไม่มีตัวเลขที่อ่านได้
+It is damaged	ไฟล์เสียหาย
+It is there already.	มันอยู่ตรงนั้นแล้ว
+It plays its own game again and again. Small changes that win more points are kept. No data is needed.	มันเล่นเกมของตัวเองซ้ำแล้วซ้ำเล่า การเปลี่ยนเล็ก ๆ ที่ได้คะแนนมากขึ้นจะถูกเก็บไว้ ไม่ต้องใช้ข้อมูล
+Its error on what was kept back went from {} to {} (less is better).	ความผิดพลาดกับข้อมูลที่กันไว้เปลี่ยนจาก {} เป็น {} (ยิ่งน้อยยิ่งดี)
+Its game is not built in.	เกมของโมเดลนี้ไม่มีในแอป
+Keep it	เก็บไว้
+Keep the length of the weights	คงความยาวของน้ำหนักไว้
+Keep the list to do the same again later. Or save a whole new model when you like the result.	เก็บรายการไว้เพื่อทำแบบเดิมอีกครั้งภายหลัง หรือบันทึกเป็นโมเดลใหม่ทั้งตัวเมื่อคุณชอบผลลัพธ์
+Let a piece go	ปล่อยชิ้นส่วน
+Let go and it changes places with {}	ปล่อยแล้วมันจะสลับที่กับ {}
+Let go to double {}	ปล่อยเพื่อเพิ่ม {} เป็นสองเท่า
+Let go to put it at the end	ปล่อยเพื่อวางไว้ท้ายสุด
+Let go to put it before {}	ปล่อยเพื่อวางไว้ก่อน {}
+Let go to put {} back	ปล่อยเพื่อใส่ {} กลับคืน
+Let go to silence {}	ปล่อยเพื่อปิดเสียง {}
+Let go to take {} out	ปล่อยเพื่อเอา {} ออก
+Look at two things. Does it do the new job better? And can it still do what it could before?	ดูสองเรื่อง งานใหม่ทำได้ดีขึ้นไหม และยังทำสิ่งที่เคยทำได้อยู่หรือเปล่า
+Looking for the behaviour	กำลังหาพฤติกรรม
+Make it smaller, change its format, merge it or add a LoRA	ทำให้เล็กลง เปลี่ยนรูปแบบไฟล์ รวม หรือเพิ่ม LoRA
+Make more changes. How big does the list get?	เปลี่ยนให้มากขึ้น รายการจะใหญ่แค่ไหน
+Makes models smaller, changes their format, merges them and adds adapters.	ทำให้โมเดลเล็กลง เปลี่ยนรูปแบบไฟล์ รวมโมเดล และเพิ่มอะแดปเตอร์
+Many at once	หลายตัวพร้อมกัน
+Measure both	วัดทั้งคู่
+Measuring both models	กำลังวัดทั้งสองโมเดล
+Meet Mindbreaker. Take any model apart, move a piece, and see at once how its answers change.	รู้จักกับ Mindbreaker แยกชิ้นส่วนโมเดลใดก็ได้ ย้ายชิ้นส่วน แล้วเห็นทันทีว่าคำตอบเปลี่ยนไปอย่างไร
+Middle of the brush	จุดกลางของแปรง
+Mindbreaker	Mindbreaker
+Mindbreaker: move, silence or change any part of any model, and see what it does.	Mindbreaker: ย้าย ปิดเสียง หรือเปลี่ยนส่วนใดก็ได้ของโมเดลใดก็ได้ แล้วดูว่าเกิดอะไรขึ้น
+ModelDive cannot run this kind of model, so changes are made without a try. They can still be saved.	ModelDive รันโมเดลชนิดนี้ไม่ได้ จึงเปลี่ยนโดยไม่ได้ทดลอง แต่ยังบันทึกได้
+Models in 3-D	โมเดลแบบ 3 มิติ
+Move a piece	ย้ายชิ้นส่วน
+My own texts	ข้อความของฉันเอง
+No change helped with examples it had not seen, so the model stays as it was.	ไม่มีการเปลี่ยนใดช่วยกับตัวอย่างที่ไม่เคยเห็น โมเดลจึงยังเหมือนเดิม
+No clear direction: the best block, {}, sorts {} of {} texts, and a coin sorts half.	ไม่มีทิศทางที่ชัดเจน: บล็อกที่ดีที่สุดคือ {} แยกถูก {} จาก {} ข้อความ ส่วนการโยนเหรียญก็แยกถูกครึ่งหนึ่ง
+No examples were found. Give a table with the answer in its last column, or a folder with one folder of pictures for each answer.	ไม่พบตัวอย่าง ให้ตารางที่มีคำตอบในคอลัมน์สุดท้าย หรือโฟลเดอร์ที่มีโฟลเดอร์รูปภาพหนึ่งโฟลเดอร์ต่อหนึ่งคำตอบ
+No, never	ไม่ได้เด็ดขาด
+Nothing is changed yet.	ยังไม่มีอะไรเปลี่ยน
+Nothing is changed yet. Drag a block, or turn something in the tools on the side.	ยังไม่มีอะไรเปลี่ยน ลากบล็อก หรือปรับอะไรสักอย่างในเครื่องมือด้านข้าง
+Nothing is changed yet. What you change can be kept here as a copy.	ยังไม่มีอะไรเปลี่ยน สิ่งที่คุณเปลี่ยนเก็บไว้เป็นสำเนาได้ที่นี่
+Nothing to take apart	ไม่มีอะไรให้แยก
+Of them zero	ในจำนวนนี้เป็นศูนย์
+Off by, on average	คลาดเคลื่อนเฉลี่ย
+On examples it was not taught with, it is off by {} on average; before by {}.	กับตัวอย่างที่ไม่ได้ใช้สอน คลาดเคลื่อนเฉลี่ย {} ก่อนหน้านี้ {}
+On examples it was not taught with, its answers are {} of the way to the right ones; before {}.	กับตัวอย่างที่ไม่ได้ใช้สอน คำตอบมาได้ {} ของระยะทางถึงคำตอบที่ถูก ก่อนหน้านี้ {}
+On examples it was not taught with, {} are right; before {}.	กับตัวอย่างที่ไม่ได้ใช้สอน ตอบถูก {} ก่อนหน้านี้ {}
+On this question. Others may need it.	สำหรับคำถามนี้เท่านั้น คำถามอื่นอาจต้องใช้มัน
+Only the changes were saved, because a full copy is not possible: {}.	บันทึกเฉพาะการเปลี่ยนแปลง เพราะทำสำเนาเต็มไม่ได้: {}
+Open a model first	เปิดโมเดลก่อน
+Open the original again	เปิดต้นฉบับอีกครั้ง
+Open the other model first.	เปิดอีกโมเดลก่อน
+Opening the other model	กำลังเปิดอีกโมเดล
+Opens every common model file, looks at any weight, and never runs code hidden in a file.	เปิดไฟล์โมเดลที่ใช้กันทั่วไปได้ทุกแบบ ดูน้ำหนักได้ทุกตัว และไม่รันโค้ดที่ซ่อนอยู่ในไฟล์เด็ดขาด
+Own data to test with (may stay blank)	ข้อมูลของคุณเองสำหรับทดสอบ (เว้นว่างได้)
+Own text to test with (may stay blank)	ข้อความของคุณเองสำหรับทดสอบ (เว้นว่างได้)
+Pipelines you draw	ไปป์ไลน์ที่คุณวาดเอง
+Points in its game	คะแนนในเกมของมัน
+Points {}° away from the clearest block; its length is {}	ชี้ห่างจากบล็อกที่ชัดที่สุด {}° ความยาวคือ {}
+Polite / Rude	สุภาพ / หยาบคาย
+Press Ask both.	กด "ถามทั้งคู่"
+Push it	ผลัก
+Put it in here	ใส่ตรงนี้
+Random noise added	สัญญาณรบกวนสุ่มที่เพิ่ม
+Random push (to compare)	แรงผลักแบบสุ่ม (ไว้เทียบ)
+Reading models	อ่านโมเดล
+Reading ordinary text with both	กำลังอ่านข้อความทั่วไปด้วยทั้งสองโมเดล
+Row {} changed	เปลี่ยนแถว {} แล้ว
+Row {}, column {}	แถว {} คอลัมน์ {}
+Running models	รันโมเดล
+Same next word	คำถัดไปตรงกัน
+Save a copy…	บันทึกสำเนา…
+Save and more	บันทึกและอื่น ๆ
+Save only the changes…	บันทึกเฉพาะการเปลี่ยนแปลง…
+Save the changed model	บันทึกโมเดลที่เปลี่ยนแล้ว
+Saved: {} ({})	บันทึกแล้ว: {} ({})
+Saving the changed model	กำลังบันทึกโมเดลที่เปลี่ยนแล้ว
+Seconds for the test	วินาทีที่ใช้ทดสอบ
+Seeing how far each part moved	กำลังดูว่าแต่ละส่วนขยับไปไกลแค่ไหน
+Seeing how it does now	กำลังดูว่าตอนนี้ทำได้ดีแค่ไหน
+Seeing your examples through the model	กำลังให้โมเดลดูตัวอย่างของคุณ
+Separation	ระดับการแยก
+Set to	ตั้งเป็น
+Shows what an answer relies on, how healthy the weights are and how good the model is.	แสดงว่าคำตอบอาศัยอะไร น้ำหนักสมบูรณ์ดีแค่ไหน และโมเดลเก่งแค่ไหน
+Silence it	ปิดเสียง
+Silence the column	ปิดเสียงคอลัมน์
+Silence the row	ปิดเสียงแถว
+Silenced. Drag it back to wake it.	ถูกปิดเสียงแล้ว ลากกลับมาเพื่อปลุก
+Smaller models are often made this way, after a careful test.	โมเดลที่เล็กลงมักสร้างด้วยวิธีนี้ หลังทดสอบอย่างรอบคอบ
+Smallest weights set to zero	น้ำหนักเล็กสุดที่ตั้งเป็นศูนย์
+Solid	ทึบ
+Some blocks are missed at once. Others are hardly missed, because their neighbours do a similar job.	บางบล็อกพอขาดไปก็เห็นผลทันที บางบล็อกแทบไม่มีผล เพราะบล็อกข้าง ๆ ทำงานคล้ายกัน
+Start with another model	เริ่มใหม่ด้วยโมเดลอื่น
+Step {}	ขั้น {}
+Step {} of {}, loss {}	ขั้น {} จาก {} ค่าสูญเสีย {}
+Story / Facts	เรื่องเล่า / ข้อเท็จจริง
+Strength of the change	ความแรงของการเปลี่ยน
+Sure / Careful	มั่นใจ / ระมัดระวัง
+Take a model apart	แยกชิ้นส่วนโมเดล
+Take a model apart with your mouse. Drag its blocks, change its weights, find a habit and remove it, teach it with your data, and see both answers side by side.	แยกชิ้นส่วนโมเดลด้วยเมาส์ ลากบล็อก เปลี่ยนน้ำหนัก หานิสัยแล้วเอาออก สอนด้วยข้อมูลของคุณ และดูคำตอบทั้งสองเทียบกัน
+Take any model apart by hand: drag blocks, paint weights, change behaviours, teach it, and compare it with the original	แยกชิ้นส่วนโมเดลใดก็ได้ด้วยมือ: ลากบล็อก ระบายน้ำหนัก เปลี่ยนพฤติกรรม สอน และเทียบกับต้นฉบับ
+Take blocks out. Which ones can the model do without?	ลองเอาบล็อกออก โมเดลอยู่ได้โดยไม่มีบล็อกไหนบ้าง
+Take it apart	แยกชิ้นส่วนดู
+Take it out	เอาออก
+Take out or push a behaviour	เอาพฤติกรรมออกหรือผลักพฤติกรรม
+Taken out. Drag it back to put it in again.	ถูกเอาออกแล้ว ลากกลับมาเพื่อใส่คืน
+Talk with it	คุยกับมัน
+Taught with your data	สอนด้วยข้อมูลของคุณแล้ว
+Taught with {} examples, judged by {}.	สอนด้วย {} ตัวอย่าง ตัดสินด้วย {} ตัวอย่าง
+Teach	สอน
+Teach with data	สอนด้วยข้อมูล
+Teaching the model	กำลังสอนโมเดล
+Test it on many questions first	ทดสอบกับหลายคำถามก่อน
+Text, pictures, sound, tables, graphs, forecasts, games and biology, on your processor or graphics card.	ข้อความ รูปภาพ เสียง ตาราง กราฟ การพยากรณ์ เกม และชีววิทยา บนโปรเซสเซอร์หรือการ์ดจอของคุณ
+Texts with a behaviour and texts without it show where in the model it lives. Then take it out, or push it in.	ข้อความที่มีพฤติกรรมกับข้อความที่ไม่มี จะบอกว่ามันอยู่ตรงไหนในโมเดล จากนั้นเอามันออก หรือผลักมันเข้าไป
+Texts with it, one on each line	ข้อความที่มีพฤติกรรม บรรทัดละหนึ่งข้อความ
+Texts without it, one on each line	ข้อความที่ไม่มีพฤติกรรม บรรทัดละหนึ่งข้อความ
+The app follows the list while it reads the file. The file itself stays as it was.	แอปทำตามรายการขณะอ่านไฟล์ ตัวไฟล์ยังเหมือนเดิม
+The blocks of that model have other shapes, so they do not fit in this one.	บล็อกของโมเดลนั้นมีรูปร่างต่างกัน จึงใส่ในโมเดลนี้ไม่ได้
+The brush covers {}% here	แปรงครอบคลุมตรงนี้ {}%
+The change is kept in a list of its own.	การเปลี่ยนแปลงเก็บไว้ในรายการแยกต่างหาก
+The choices of its users are not beside this model, so nothing can tell whether it recommends better.	ไม่มีข้อมูลตัวเลือกของผู้ใช้อยู่ข้างโมเดลนี้ จึงบอกไม่ได้ว่ามันแนะนำได้ดีขึ้นหรือไม่
+The data has {} different answers and the model can give {}.	ข้อมูลมีคำตอบต่างกัน {} แบบ แต่โมเดลตอบได้ {} แบบ
+The data: a file or a folder	ข้อมูล: ไฟล์หรือโฟลเดอร์
+The file was only read, never written.	ไฟล์ถูกอ่านเท่านั้น ไม่เคยถูกเขียนทับ
+The game this policy plays is not built in, so nothing can tell whether it plays better.	เกมที่นโยบายนี้เล่นไม่มีในแอป จึงบอกไม่ได้ว่ามันเล่นดีขึ้นหรือไม่
+The model as it was and as it is now answer the same question	โมเดลเดิมและโมเดลตอนนี้ตอบคำถามเดียวกัน
+The model has changed since; measure again.	โมเดลเปลี่ยนไปหลังจากนั้น วัดใหม่อีกครั้ง
+The model is still waking up. Try again in a moment.	โมเดลยังตื่นไม่เต็มที่ ลองอีกครั้งในอีกสักครู่
+The new job: {}. Old skills: {}	งานใหม่: {} ความสามารถเดิม: {}
+The new value, such as 0.5	ค่าใหม่ เช่น 0.5
+The open model already has changes in front of its file. New changes go on from them.	โมเดลที่เปิดอยู่มีการเปลี่ยนแปลงซ้อนบนไฟล์อยู่แล้ว การเปลี่ยนใหม่จะต่อจากนั้น
+The order counts too. In the middle of a big model two neighbours can often change places. The first and the last block cannot.	ลำดับก็สำคัญ ช่วงกลางของโมเดลใหญ่ บล็อกที่อยู่ติดกันมักสลับที่กันได้ แต่บล็อกแรกกับบล็อกสุดท้ายทำไม่ได้
+The original file never changes	ไฟล์ต้นฉบับไม่เคยเปลี่ยน
+The table has no column with the answers.	ตารางไม่มีคอลัมน์คำตอบ
+Then there are three suspects.	แบบนั้นจะมีผู้ต้องสงสัยสามราย
+There are too few examples with an answer.	มีตัวอย่างที่มีคำตอบน้อยเกินไป
+There is no file or folder {}	ไม่มีไฟล์หรือโฟลเดอร์ {}
+There is no text in this file.	ไฟล์นี้ไม่มีข้อความ
+These columns to {}	ปรับคอลัมน์เหล่านี้เป็น {}
+These rows to {}	ปรับแถวเหล่านี้เป็น {}
+These two have other shapes, so one cannot take the place of the other.	สองชิ้นนี้มีรูปร่างต่างกัน จึงแทนที่กันไม่ได้
+This block is taken out. Put it back to change its weights.	บล็อกนี้ถูกเอาออกแล้ว ใส่กลับคืนก่อนจึงจะเปลี่ยนน้ำหนักได้
+This file holds no weights that can be changed.	ไฟล์นี้ไม่มีน้ำหนักที่เปลี่ยนได้
+This kind of model has no way to be judged by data.	โมเดลชนิดนี้ไม่มีวิธีตัดสินด้วยข้อมูล
+This model does not make pictures.	โมเดลนี้ไม่ได้สร้างรูปภาพ
+This model is too large to be opened again for every try. Use Train, or a smaller one of its kind.	โมเดลนี้ใหญ่เกินกว่าจะเปิดใหม่ทุกครั้งที่ลอง ใช้ "ฝึก" หรือใช้โมเดลชนิดเดียวกันที่เล็กกว่า
+This voice needs more than a text to speak. Save the changed model and open it in Speak to hear it.	โมเดลเสียงนี้ต้องใช้มากกว่าข้อความจึงจะพูดได้ บันทึกโมเดลที่เปลี่ยนแล้วและเปิดใน "พูด" เพื่อฟัง
+To change a model you do not need a second copy of it. A short list is enough: this part out, that part louder.	การเปลี่ยนโมเดลไม่ต้องมีสำเนาอีกชุด แค่รายการสั้น ๆ ก็พอ: เอาส่วนนี้ออก ให้ส่วนนั้นแรงขึ้น
+Too early. One of the changes may be good.	เร็วเกินไป การเปลี่ยนอย่างใดอย่างหนึ่งอาจจะดีก็ได้
+Too many numbers to show. Rows, columns and the whole can still be changed below.	ตัวเลขมากเกินกว่าจะแสดง ยังเปลี่ยนแถว คอลัมน์ และทั้งหมดได้ด้านล่าง
+Train or fine-tune with every setting	ฝึกหรือปรับจูนด้วยการตั้งค่าทุกอย่าง
+Training models	ฝึกโมเดล
+Try {} of {}, best so far {}	ครั้งที่ {} จาก {} ดีที่สุดจนถึงตอนนี้ {}
+Turn a piece up, down or out	เร่ง หรี่ หรือปิดชิ้นส่วน
+Turn round	กลับด้าน
+Turn the change up. Where is the best place to stop?	เพิ่มความแรงของการเปลี่ยนแปลง ควรหยุดตรงไหนดีที่สุด
+Undo one, and measure again	เลิกทำหนึ่งอย่าง แล้ววัดใหม่
+Undone: {}	เลิกทำแล้ว: {}
+Use it in the whole app	ใช้ในทั้งแอป
+Use the example: {}	ใช้ตัวอย่าง: {}
+Waiting its turn	กำลังรอคิว
+Waking the changed model	กำลังปลุกโมเดลที่เปลี่ยนแล้ว
+Weighing both models	กำลังตรวจน้ำหนักของทั้งสองโมเดล
+Weighs both models and lets both read ordinary text, or your own.	ตรวจน้ำหนักของทั้งสองโมเดล แล้วให้ทั้งคู่อ่านข้อความทั่วไปหรือข้อความของคุณเอง
+Weighs both models and shows how far each piece moved. With your own data it also says how good the answers are.	ตรวจน้ำหนักของทั้งสองโมเดล และแสดงว่าแต่ละชิ้นขยับไปไกลแค่ไหน ถ้ามีข้อมูลของคุณเอง จะบอกด้วยว่าคำตอบดีแค่ไหน
+What both models are asked	สิ่งที่ถามทั้งสองโมเดล
+What was learned belongs to weights that this file names in its own way. Use Train for this model.	สิ่งที่เรียนรู้เป็นของน้ำหนักที่ไฟล์นี้ตั้งชื่อในแบบของตัวเอง ใช้ "ฝึก" สำหรับโมเดลนี้
+Without block 5 the answer stays the same. May you delete the block?	ไม่มีบล็อก 5 คำตอบก็ยังเหมือนเดิม ลบบล็อกนี้ได้ไหม
+Words it hesitates between	จำนวนคำที่ลังเล
+Write numbers from 0 to {}, such as 0-15, 20.	เขียนตัวเลขตั้งแต่ 0 ถึง {} เช่น 0-15, 20
+X-ray	เอกซเรย์
+Yes, it is useless	ได้ มันไม่มีประโยชน์
+Yes. Now you see what each change does.	ใช่ ทีนี้คุณจะเห็นว่าการเปลี่ยนแต่ละอย่างทำอะไร
+Yes. One question is not enough.	ใช่ คำถามเดียวไม่พอ
+Yes. Take the change off the list and all is as before.	ใช่ เอาการเปลี่ยนนั้นออกจากรายการ แล้วทุกอย่างก็เหมือนเดิม
+You changed a model. Is it better now? Ask the old one and the new one the same questions.	คุณเปลี่ยนโมเดลไปแล้ว ตอนนี้ดีขึ้นไหม ลองถามโมเดลเก่ากับโมเดลใหม่ด้วยคำถามเดียวกัน
+You made two changes, and the model got worse. What now?	คุณเปลี่ยนไปสองอย่าง แล้วโมเดลแย่ลง ทำอย่างไรต่อดี
+You try a change and do not like it. What happened to your model file?	คุณลองเปลี่ยนแล้วไม่ชอบ เกิดอะไรขึ้นกับไฟล์โมเดลของคุณ
+Your open model, in pieces. Drag a block to move it, away from the model to take it out, and see at once what the model says without it. Every change is a try: the original file never changes.	โมเดลที่คุณเปิดอยู่ แยกเป็นชิ้น ๆ ลากบล็อกเพื่อย้าย ลากออกห่างจากโมเดลเพื่อเอาออก แล้วเห็นทันทีว่าโมเดลตอบอะไรเมื่อไม่มีมัน ทุกการเปลี่ยนเป็นแค่การทดลอง ไฟล์ต้นฉบับไม่เคยเปลี่ยน
+another answer	คำตอบอื่น
+block 1 a bit louder	บล็อก 1 แรงขึ้นนิด
+block 2 at half	บล็อก 2 ครึ่งเดียว
+block 5 out	เอาบล็อก 5 ออก
+block 7 twice	บล็อก 7 สองรอบ
+blocks 4 and 5 swapped	สลับบล็อก 4 กับ 5
+leans {} (1 with, -1 without)	เอนไปทาง {} (1 คือมี, -1 คือไม่มี)
+model file	ไฟล์โมเดล
+noise in block 3	รบกวนบล็อก 3
+old skills	ความสามารถเดิม
+out ↑ in ↓	ออก ↑ เข้า ↓
+the list: {} KB	รายการ: {} KB
+the model that runs	โมเดลที่รันอยู่
+the new job	งานใหม่
+was	เดิม
+{} (changed)	{} (เปลี่ยนแล้ว)
+{} alike	เหมือนกัน {}
+{} as it was	{} กลับเป็นแบบเดิม
+{} changed	เปลี่ยน {} แล้ว
+{} changed places	{} สลับที่แล้ว
+{} doubled	เพิ่ม {} เป็นสองเท่าแล้ว
+{} has no blocks named like these.	{} ไม่มีบล็อกที่ตั้งชื่อแบบนี้
+{} moved	ย้าย {} แล้ว
+{} numbers painted	ระบายตัวเลขแล้ว {} ตัว
+{} taken out	เอา {} ออกแล้ว
+{} words a second	{} คำต่อวินาที
+{} {} of {}	{} {} จาก {}
+{}: drag it along the model to move it, or away from it to take it out	{}: ลากไปตามโมเดลเพื่อย้าย หรือลากออกห่างเพื่อเอาออก
+3-D scene	ฉาก 3 มิติ
+Add questions of your own.	เพิ่มคำถามของคุณเอง
+Add the example to see how a plugin works.	เพิ่มตัวอย่างเพื่อดูว่าปลั๊กอินทำงานอย่างไร
+Add two or more models here.	เพิ่มโมเดลสองตัวขึ้นไปที่นี่
+After some rounds you see which one you really prefer.	หลังจากไม่กี่รอบ คุณจะรู้ว่าจริง ๆ แล้วชอบตัวไหน
+And as a program you can copy.	และเป็นโปรแกรมที่คุณคัดลอกได้
+And some that do not.	และบางข้อความที่ไม่มี
+Ask the model something.	ถามอะไรโมเดลสักอย่าง
+Ask the old and the new model the same question.	ถามโมเดลเก่าและใหม่ด้วยคำถามเดียวกัน
+Ask what you like, and choose the better answer.	ถามอะไรก็ได้ แล้วเลือกคำตอบที่ดีกว่า
+Build a world out of what the model just did.	สร้างโลกจากสิ่งที่โมเดลเพิ่งทำ
+Build one model from all slices, and see whether it still makes sense.	สร้างโมเดลเดียวจากทุกช่วง แล้วดูว่ามันยังพูดรู้เรื่องไหม
+Can the file run hidden code? The answer is here.	ไฟล์นี้รันโค้ดที่ซ่อนอยู่ได้ไหม? คำตอบอยู่ตรงนี้
+Change its sizes, and see at once how big it gets.	เปลี่ยนขนาด แล้วเห็นทันทีว่ามันใหญ่แค่ไหน
+Change one word of the prompt.	เปลี่ยนหนึ่งคำในพรอมต์
+Change the size, and see how much more work it takes.	เปลี่ยนขนาด แล้วดูว่างานเพิ่มขึ้นแค่ไหน
+Check it: take a part out, and see whether the answer falls.	ลองตรวจดู เอาส่วนหนึ่งออก แล้วดูว่าคำตอบพังไหม
+Check what the card says against the file itself.	ตรวจสิ่งที่การ์ดบอกเทียบกับตัวไฟล์เอง
+Choose a kind of change.	เลือกชนิดของการเปลี่ยนแปลง
+Choose a model file or a folder to keep an eye on.	เลือกไฟล์หรือโฟลเดอร์โมเดลที่อยากเฝ้าดู
+Choose a neuron by its number, or leave it empty.	เลือกนิวรอนด้วยหมายเลข หรือเว้นว่างไว้
+Choose a pair, such as positive and negative.	เลือกหนึ่งคู่ เช่น บวกกับลบ
+Choose a person, or write what somebody has liked so far.	เลือกคนหนึ่งคน หรือเขียนสิ่งที่ใครสักคนชอบมาจนถึงตอนนี้
+Choose a question about the model.	เลือกคำถามเกี่ยวกับโมเดล
+Choose a result to see what is in it, then open it.	เลือกผลลัพธ์เพื่อดูว่าข้างในมีอะไร แล้วเปิดเลย
+Choose a second model.	เลือกโมเดลตัวที่สอง
+Choose a text, or write your own.	เลือกข้อความ หรือเขียนเอง
+Choose a training folder with several saved steps.	เลือกโฟลเดอร์การฝึกที่มีหลายขั้นบันทึกไว้
+Choose an exercise from this list.	เลือกแบบฝึกหัดจากรายการนี้
+Choose another model.	เลือกโมเดลอีกตัว
+Choose another voice or speed.	เลือกเสียงหรือความเร็วอื่น
+Choose any page of the app.	เลือกหน้าใดก็ได้ของแอป
+Choose how deep the explanations go.	เลือกว่าอยากได้คำอธิบายลึกแค่ไหน
+Choose how far it looks ahead.	เลือกว่าจะให้มองไปข้างหน้าไกลแค่ไหน
+Choose how hard to push.	เลือกว่าจะดันแรงแค่ไหน
+Choose one, and its numbers show beside the list.	เลือกมาหนึ่งกลุ่ม แล้วตัวเลขจะแสดงข้างรายการ
+Choose the data and the kind of model here.	เลือกข้อมูลและชนิดของโมเดลตรงนี้
+Choose the kind of model, and see its size before you download it.	เลือกชนิดของโมเดล แล้วดูขนาดก่อนดาวน์โหลด
+Choose the layer to look at.	เลือกเลเยอร์ที่จะดู
+Choose the model. The open one is taken by itself.	เลือกโมเดล ตัวที่เปิดอยู่จะถูกเลือกให้เอง
+Choose what to look for, such as the feeling of a text.	เลือกสิ่งที่จะหา เช่น ความรู้สึกของข้อความ
+Choose what you need. This one is a good start for most computers.	เลือกสิ่งที่คุณต้องการ ตัวนี้เป็นจุดเริ่มที่ดีสำหรับคอมพิวเตอร์ส่วนใหญ่
+Choose where the model will run. Here you see where it fits.	เลือกว่าจะรันโมเดลที่ไหน ตรงนี้บอกว่าที่ไหนใส่ได้พอดี
+Choose which layers it takes.	เลือกว่าจะหยิบเลเยอร์ไหน
+Choose which weak points to test.	เลือกจุดอ่อนที่จะทดสอบ
+Choose who the explanation is for.	เลือกว่าคำอธิบายนี้สำหรับใคร
+Choose your language. The app has 25.	เลือกภาษาของคุณ แอปนี้มี 25 ภาษา
+Clean it with one press. Every step can be undone.	ทำความสะอาดได้ในการกดครั้งเดียว ทุกขั้นเลิกทำได้
+Click it to take a model apart	คลิกเพื่อแยกชิ้นส่วนโมเดล
+Colour the points by a column.	ระบายสีจุดตามคอลัมน์
+Colour the words by how sure the model was of each.	ระบายสีคำตามความมั่นใจของโมเดลในแต่ละคำ
+Come closer with these buttons, or by scrolling.	เข้าใกล้ด้วยปุ่มเหล่านี้ หรือเลื่อนล้อเมาส์
+Compare all your earlier trainings.	เทียบการฝึกก่อนหน้านี้ทั้งหมดของคุณ
+Compare two prompts on the same task.	เทียบสองพรอมต์กับงานเดียวกัน
+Compare two texts, such as one with a mistake and one without.	เทียบสองข้อความ เช่น อันหนึ่งมีข้อผิดพลาด อีกอันไม่มี
+Compare with earlier runs and other models.	เทียบกับการรันก่อนหน้าและโมเดลอื่น
+Compare with other machines.	เทียบกับเครื่องอื่น
+Connect an AI assistant with this.	เชื่อมต่อผู้ช่วย AI ด้วยสิ่งนี้
+Connect the assistant here.	เชื่อมต่อผู้ช่วยที่นี่
+Copy a line to try it in a terminal.	คัดลอกหนึ่งบรรทัดไปลองในเทอร์มินัล
+Copy the commands that start it there.	คัดลอกคำสั่งที่ใช้เริ่มมันที่นั่น
+Drag blocks onto the canvas and connect them.	ลากบล็อกมาวางบนแคนวาสแล้วเชื่อมต่อกัน
+Drag the pieces of a model, change its weights, teach it with your data, and compare both answers. The original file never changes.	ลากชิ้นส่วนของโมเดล เปลี่ยนน้ำหนัก สอนด้วยข้อมูลของคุณ แล้วเทียบคำตอบทั้งสอง ไฟล์ต้นฉบับไม่เคยเปลี่ยน
+Drop a file here, or write the name of a dataset.	วางไฟล์ที่นี่ หรือเขียนชื่อชุดข้อมูล
+Drop a picture here, or use the example.	วางภาพที่นี่ หรือใช้ตัวอย่าง
+Drop a recording here, or use the example.	วางไฟล์เสียงที่นี่ หรือใช้ตัวอย่าง
+Drop a table of numbers over time here, or use the example.	วางตารางตัวเลขตามเวลาที่นี่ หรือใช้ตัวอย่าง
+Drop the logs of a training here.	วางไฟล์บันทึกของการฝึกที่นี่
+Drop your own file here, or keep the example.	วางไฟล์ของคุณที่นี่ หรือใช้ตัวอย่างต่อไป
+Every block is a part of your model. Drag one away to take it out, or to a new place.	ทุกบล็อกคือส่วนหนึ่งของโมเดลคุณ ลากออกไปเพื่อถอดออก หรือลากไปที่ใหม่
+Every dot is one thing, every line a link. Pull to look around, click a dot to choose it.	ทุกจุดคือสิ่งหนึ่ง ทุกเส้นคือความเชื่อมโยง ลากเพื่อดูรอบ ๆ คลิกจุดเพื่อเลือก
+Every number gives another picture. Press for the next one.	ทุกตัวเลขให้ภาพที่ต่างกัน กดเพื่อดูภาพถัดไป
+Every page shows you around	ทุกหน้าพาคุณชมเอง
+Every part of the model is a box. Click one to read what it does.	ทุกส่วนของโมเดลคือกล่อง คลิกกล่องเพื่ออ่านว่ามันทำอะไร
+Every place in this landscape is a slightly different model.	ทุกจุดในภูมิทัศน์นี้คือโมเดลที่ต่างกันเล็กน้อย
+Every point is a word. Hold and pull to turn the cloud.	ทุกจุดคือคำหนึ่งคำ กดค้างแล้วลากเพื่อหมุนกลุ่มจุด
+Every point is one row. Pull to turn, click a point to read it.	ทุกจุดคือหนึ่งแถว ลากเพื่อหมุน คลิกจุดเพื่ออ่าน
+Every square is one attention head. The colours show what it is good at.	ทุกช่องคือเฮดแอตเทนชันหนึ่งตัว สีบอกว่ามันเก่งเรื่องอะไร
+Every word you do not know is explained here with a picture.	คำไหนที่คุณไม่รู้จัก ที่นี่มีคำอธิบายพร้อมภาพ
+Everything the app can do has a name you can write here.	ทุกอย่างที่แอปทำได้มีชื่อที่คุณเขียนตรงนี้ได้
+Explain gravity in one sentence	อธิบายแรงโน้มถ่วงในประโยคเดียว
+Fill an empty part with what is known about the model.	เติมส่วนที่ว่างด้วยสิ่งที่รู้เกี่ยวกับโมเดล
+Find a word among them.	หาคำในนั้น
+Find empty, doubled and strange rows.	หาแถวที่ว่าง ซ้ำ และแปลก
+Find every model on this computer.	หาโมเดลทุกตัวในคอมพิวเตอร์นี้
+Find out whether the test was already in the training data.	หาว่าข้อสอบอยู่ในข้อมูลฝึกมาก่อนแล้วหรือไม่
+Find out which words and layers made the answer.	หาว่าคำไหนและเลเยอร์ไหนสร้างคำตอบ
+Find out why it chose one word and not another.	หาว่าทำไมมันเลือกคำนี้ ไม่ใช่คำอื่น
+Find rows whose label looks wrong.	หาแถวที่ป้ายกำกับดูไม่ถูกต้อง
+Find the block you need.	หาบล็อกที่คุณต้องการ
+Find the layer where the two part ways.	หาเลเยอร์ที่ทั้งสองเริ่มแยกทางกัน
+Find the layers that know it.	หาเลเยอร์ที่รู้เรื่องนี้
+Find where in the model this idea lives.	หาว่าแนวคิดนี้อยู่ตรงไหนในโมเดล
+Fly through the layers from the first to the last.	บินผ่านเลเยอร์ตั้งแต่ชั้นแรกถึงชั้นสุดท้าย
+Follow one word through all layers.	ตามคำหนึ่งคำผ่านทุกเลเยอร์
+Gather the changes in a recipe.	รวมการเปลี่ยนแปลงไว้ในสูตร
+Give a text the model may have learned by heart.	ใส่ข้อความที่โมเดลอาจท่องจำไว้
+Give texts that have something in common.	ใส่ข้อความที่มีบางอย่างเหมือนกัน
+Go from layer to layer: dots learn from the dots they are linked to.	ไปทีละเลเยอร์ จุดเรียนรู้จากจุดที่เชื่อมกับมัน
+Go step by step to see what each layer does.	ไปทีละขั้นเพื่อดูว่าแต่ละเลเยอร์ทำอะไร
+Go through the layers and heads. Each one looks for something else.	ไล่ดูเลเยอร์และเฮด แต่ละตัวมองหาสิ่งที่ต่างกัน
+Go through the picture one step at a time.	ดูภาพไปทีละขั้น
+Go to another layer.	ไปอีกเลเยอร์
+Good morning! How are you?	อรุณสวัสดิ์! สบายดีไหม?
+Got it	เข้าใจแล้ว
+Have it read aloud as it plays.	ให้อ่านออกเสียงไปด้วยขณะเล่น
+Hello, world!	สวัสดีชาวโลก!
+Hold and pull to look around, scroll to walk in.	กดค้างแล้วลากเพื่อดูรอบ ๆ เลื่อนล้อเมาส์เพื่อเดินเข้าไป
+Hold and pull to turn it, scroll to come closer.	กดค้างแล้วลากเพื่อหมุน เลื่อนล้อเมาส์เพื่อเข้าใกล้
+Hold and pull to turn the model round.	กดค้างแล้วลากเพื่อหมุนโมเดล
+I love this	ฉันชอบสิ่งนี้มาก
+It is kept with the model and the place you were at.	มันจะเก็บไว้พร้อมโมเดลและตำแหน่งที่คุณอยู่
+Its wrong answers gather here, sorted by kind of mistake.	คำตอบที่ผิดมารวมกันที่นี่ แยกตามชนิดของข้อผิดพลาด
+Keep it as a sound file.	เก็บเป็นไฟล์เสียง
+Know some of it already? A few questions find your place.	รู้มาบ้างแล้วใช่ไหม? ตอบไม่กี่คำถามเพื่อหาจุดเริ่มของคุณ
+Knowing is not using. This checks whether it matters.	รู้ไม่ได้แปลว่าใช้ ตรงนี้ตรวจว่ามันมีผลจริงไหม
+Lay out the words as points in space.	จัดวางคำเป็นจุดในที่ว่าง
+Layer 3 looks strange	เลเยอร์ 3 ดูแปลก ๆ
+Leave out one expert after another, and see which ones the model needs.	เอาผู้เชี่ยวชาญออกทีละตัว แล้วดูว่าโมเดลขาดตัวไหนไม่ได้
+Lessons can be read aloud. Turn the voice on or off here.	บทเรียนอ่านออกเสียงได้ เปิดหรือปิดเสียงตรงนี้
+Let a model read a protein and say what a change would do.	ให้โมเดลอ่านโปรตีน แล้วบอกว่าถ้าเปลี่ยนจะเกิดอะไรขึ้น
+Let the app find groups in it.	ให้แอปหากลุ่มในนั้น
+Let the model read many texts, and see what wakes each feature.	ให้โมเดลอ่านข้อความเยอะ ๆ แล้วดูว่าอะไรปลุกแต่ละฟีเจอร์
+Listen to the voice. It is made on your computer.	ฟังเสียง เสียงนี้สร้างบนคอมพิวเตอร์ของคุณ
+Listen to the weights as music.	ฟังน้ำหนักเป็นเสียงดนตรี
+Look for new kinds of models in other projects.	หาโมเดลชนิดใหม่ ๆ จากโปรเจกต์อื่น
+Look for private things it may give away.	หาข้อมูลส่วนตัวที่มันอาจเผยออกมา
+Look further around, or closer.	มองไกลออกไป หรือเข้าใกล้ขึ้น
+Look through every token the model knows.	ดูโทเค็นทุกตัวที่โมเดลรู้จัก
+Look up any word here. Each has its own picture.	ค้นหาคำไหนก็ได้ที่นี่ ทุกคำมีภาพของตัวเอง
+Low is careful, high is more surprising.	ต่ำคือระมัดระวัง สูงคือน่าแปลกใจกว่า
+Measure how fast this computer really is.	วัดว่าคอมพิวเตอร์นี้เร็วจริงแค่ไหน
+Measure where the time goes, layer by layer.	วัดว่าเวลาหมดไปกับอะไร ทีละเลเยอร์
+Mindbreaker takes a model apart, so you can change its pieces.	Mindbreaker แยกชิ้นส่วนโมเดล ให้คุณเปลี่ยนแต่ละชิ้นได้
+Mindbreaker: take any model apart	Mindbreaker: แยกชิ้นส่วนโมเดลใดก็ได้
+More creativity gives more surprising words.	ยิ่งความคิดสร้างสรรค์สูง คำยิ่งน่าแปลกใจ
+Move over one to read its numbers.	ชี้ที่ตัวใดตัวหนึ่งเพื่ออ่านตัวเลขของมัน
+Never show these	ไม่ต้องแสดงอีก
+Open a messy example, or a table of your own.	เปิดตัวอย่างที่รก ๆ หรือตารางของคุณเอง
+Open an example of an agent at work.	เปิดตัวอย่างเอเจนต์ที่กำลังทำงาน
+Open an example, or a file of your own.	เปิดตัวอย่าง หรือไฟล์ของคุณเอง
+Open one to play it again, as it happened.	เปิดรายการหนึ่งเพื่อเล่นซ้ำตามที่เกิดขึ้นจริง
+Open one with a press.	กดครั้งเดียวเพื่อเปิด
+Or ask a question of your own.	หรือถามคำถามของคุณเอง
+Or drop a model file anywhere on this window to open it.	หรือลากไฟล์โมเดลมาวางตรงไหนก็ได้ในหน้าต่างนี้เพื่อเปิด
+Or go through it line by line and watch every value.	หรือไล่ดูทีละบรรทัดและดูค่าทุกตัว
+Or look for relatives among all your models.	หรือหาญาติในบรรดาโมเดลทั้งหมดของคุณ
+Or save it as a file.	หรือบันทึกเป็นไฟล์
+Or see the same words on a flat map.	หรือดูคำเดียวกันบนแผนที่แบน
+Or take one of the ready ideas.	หรือเลือกไอเดียที่เตรียมไว้
+Or take one that comes with the app.	หรือใช้ตัวที่มากับแอป
+Or teach a finished model something new with your own data.	หรือสอนสิ่งใหม่ให้โมเดลสำเร็จรูปด้วยข้อมูลของคุณเอง
+Or test it here at once.	หรือทดสอบตรงนี้ได้ทันที
+Or try many words at once.	หรือลองหลายคำพร้อมกัน
+Or walk around inside it with a headset.	หรือสวมเฮดเซ็ตแล้วเดินดูข้างใน
+Other kinds of models are here to compare with yours.	ที่นี่มีโมเดลชนิดอื่นให้เทียบกับของคุณ
+Pages no longer show what to do when you first open them. Settings brings it back.	หน้าต่าง ๆ จะไม่แสดงวิธีใช้เมื่อเปิดครั้งแรกอีก เปิดกลับมาได้ในการตั้งค่า
+Parts of one are put into the other, to find the part that decides.	นำบางส่วนของอันหนึ่งไปใส่ในอีกอัน เพื่อหาส่วนที่ตัดสิน
+Play it again and see every step it took.	เล่นซ้ำแล้วดูทุกขั้นที่มันทำ
+Practice what you learned with short exercises.	ฝึกสิ่งที่เรียนมาด้วยแบบฝึกหัดสั้น ๆ
+Press here to see the model at work, step by step.	กดตรงนี้เพื่อดูโมเดลทำงานทีละขั้น
+Pull the map to move it. Click a part to read what it does.	ลากแผนที่เพื่อเลื่อน คลิกส่วนใดก็ได้เพื่ออ่านว่ามันทำอะไร
+Pull to move the plan, scroll to come closer.	ลากเพื่อเลื่อนผัง เลื่อนล้อเมาส์เพื่อเข้าใกล้
+Pull to turn it. Valleys are good models.	ลากเพื่อหมุน หุบเขาคือโมเดลที่ดี
+Push the model toward a word, and see how its answer changes.	ดันโมเดลไปหาคำหนึ่ง แล้วดูว่าคำตอบเปลี่ยนอย่างไร
+Read a genome along its whole length.	อ่านจีโนมตลอดทั้งสาย
+Read every question with the model's answer.	อ่านทุกคำถามพร้อมคำตอบของโมเดล
+Read the answer with and without the push, side by side.	อ่านคำตอบแบบดันและไม่ดันเคียงข้างกัน
+Reading a prompt and writing a word cost different work. Compare them.	การอ่านพรอมต์กับการเขียนคำใช้แรงไม่เท่ากัน ลองเทียบดู
+Run a test, and see how good or fast the model is.	รันการทดสอบ แล้วดูว่าโมเดลดีหรือเร็วแค่ไหน
+Run it and see what it prints. Nothing on your computer can break.	รันแล้วดูว่ามันพิมพ์อะไรออกมา ไม่มีอะไรในคอมพิวเตอร์ของคุณพังได้
+Run it to see which texts mean nearly the same.	รันเพื่อดูว่าข้อความไหนมีความหมายเกือบเหมือนกัน
+Run it, and read the answer below.	รันแล้วอ่านคำตอบด้านล่าง
+Run it, and see the numbers go through every layer.	รันแล้วดูตัวเลขวิ่งผ่านทุกเลเยอร์
+Run the whole flow, from left to right.	รันทั้งขั้นตอน จากซ้ายไปขวา
+Save all of it as a report.	บันทึกทั้งหมดนี้เป็นรายงาน
+Save the card, ready to publish.	บันทึกการ์ด พร้อมเผยแพร่
+Say in your own words what should change.	บอกด้วยคำพูดของคุณเองว่าอยากให้เปลี่ยนอะไร
+Say what the picture should show.	บอกว่าในภาพควรมีอะไร
+Scan every weight, slice by slice.	สแกนน้ำหนักทุกตัว ทีละชิ้น
+Search Kaggle for models and data here.	ค้นหาโมเดลและข้อมูลจาก Kaggle ได้ที่นี่
+Search more than a thousand algorithms.	ค้นหาอัลกอริทึมกว่าหนึ่งพันแบบ
+See an example first.	ดูตัวอย่างก่อน
+See how much each word helped.	ดูว่าแต่ละคำช่วยได้มากแค่ไหน
+See how much of it the model can say on its own.	ดูว่าโมเดลพูดเองได้มากแค่ไหน
+See how surprising each word is for the model. Lower is better.	ดูว่าแต่ละคำทำให้โมเดลแปลกใจแค่ไหน ยิ่งต่ำยิ่งดี
+See how the answer changes with it.	ดูว่าคำตอบเปลี่ยนตามอย่างไร
+See how the model changed while it learned.	ดูว่าโมเดลเปลี่ยนไปอย่างไรขณะเรียนรู้
+See it in charts.	ดูเป็นแผนภูมิ
+See its curves, and what they say about it.	ดูเส้นกราฟ และสิ่งที่มันบอกเกี่ยวกับการฝึก
+See the important ones first.	ดูตัวที่สำคัญก่อน
+See the model's guess after every layer. Watch the answer come up.	ดูสิ่งที่โมเดลเดาหลังแต่ละเลเยอร์ แล้วดูคำตอบค่อย ๆ ปรากฏ
+See the most important things to do on this page, acted out	ดูการสาธิตสิ่งสำคัญที่สุดที่ทำได้ในหน้านี้
+See the result in another way.	ดูผลลัพธ์ในอีกแบบ
+See the same as a chance for each layer.	ดูสิ่งเดียวกันเป็นความน่าจะเป็นของแต่ละเลเยอร์
+See the sound as the model sees it.	ดูเสียงแบบที่โมเดลเห็น
+See the weights as a picture instead of numbers.	ดูน้ำหนักเป็นภาพแทนตัวเลข
+See this for every layer. One that stands out deserves a look.	ดูแบบนี้ได้ทุกเลเยอร์ ตัวไหนโดดออกมาก็น่าดูให้ละเอียด
+See what differs, from the shape down to every weight.	ดูว่าอะไรต่างกัน ตั้งแต่รูปร่างไปจนถึงน้ำหนักทุกตัว
+See what each earlier choice did for the answer.	ดูว่าตัวเลือกก่อนหน้าแต่ละอย่างมีผลต่อคำตอบอย่างไร
+See what is in every column.	ดูว่าในแต่ละคอลัมน์มีอะไร
+See what the model costs with daily use.	ดูว่าโมเดลมีค่าใช้จ่ายเท่าไรเมื่อใช้ทุกวัน
+See what the model keeps in memory after every word.	ดูว่าโมเดลเก็บอะไรไว้ในหน่วยความจำหลังแต่ละคำ
+See when it made up its mind about one word.	ดูว่ามันตัดสินใจเรื่องคำหนึ่งตอนไหน
+See where it was sure and still wrong.	ดูว่าตรงไหนที่มันมั่นใจแต่ยังผิด
+See whether it stays the same when you ask again.	ดูว่ามันยังเหมือนเดิมไหมเมื่อถามอีกครั้ง
+See whether one was made from the other.	ดูว่าตัวหนึ่งสร้างมาจากอีกตัวหรือไม่
+See whether there is a newer version.	ดูว่ามีเวอร์ชันใหม่กว่าหรือไม่
+See whether your computer has room for this model.	ดูว่าคอมพิวเตอร์ของคุณมีที่พอสำหรับโมเดลนี้ไหม
+See which dots the model thinks are alike.	ดูว่าโมเดลคิดว่าจุดไหนคล้ายกัน
+See which expert takes care of which word.	ดูว่าผู้เชี่ยวชาญตัวไหนดูแลคำไหน
+See which experts the model has, and how big each one is.	ดูว่าโมเดลมีผู้เชี่ยวชาญตัวไหนบ้าง และแต่ละตัวใหญ่แค่ไหน
+See which languages need more tokens for the same words.	ดูว่าภาษาไหนใช้โทเค็นมากกว่าสำหรับคำเดียวกัน
+See which parts of the model need the most memory.	ดูว่าส่วนไหนของโมเดลใช้หน่วยความจำมากที่สุด
+See which parts of the picture it looked at.	ดูว่ามันมองส่วนไหนของภาพ
+See which parts work together to make the answer.	ดูว่าส่วนไหนทำงานร่วมกันเพื่อสร้างคำตอบ
+See which rows are hard for this model.	ดูว่าแถวไหนยากสำหรับโมเดลนี้
+See which texts wake it, and what it does then.	ดูว่าข้อความไหนปลุกมัน และตอนนั้นมันทำอะไร
+See which words each word looks back at.	ดูว่าแต่ละคำมองย้อนไปที่คำไหน
+See which words it looked at for each word it wrote.	ดูว่ามันมองคำไหนตอนเขียนแต่ละคำ
+Set your electricity price.	ตั้งค่าไฟของคุณ
+Show me	ทำให้ดู
+Show me on first visit	ทำให้ดูเมื่อเปิดครั้งแรก
+Show me what I can do on this page	ทำให้ดูหน่อยว่าหน้านี้ทำอะไรได้บ้าง
+Show only the rows with a word in them.	แสดงเฉพาะแถวที่มีคำที่ต้องการ
+Show them all again	แสดงทั้งหมดอีกครั้ง
+Show what to do the first time a page is opened	แสดงสิ่งที่ทำได้เมื่อเปิดหน้าครั้งแรก
+Simple shows the everyday pages, Advanced shows all.	“เรียบง่าย” แสดงหน้าที่ใช้ทุกวัน “ขั้นสูง” แสดงทั้งหมด
+Spectra compare how the layers use their weights.	สเปกตรัมเทียบว่าแต่ละเลเยอร์ใช้น้ำหนักอย่างไร
+Start again with nothing in its memory.	เริ่มใหม่โดยไม่มีอะไรในความจำ
+Start from a known design.	เริ่มจากแบบที่เป็นที่รู้จัก
+Start here: a small model opens at once, without a download.	เริ่มตรงนี้ โมเดลเล็ก ๆ เปิดได้ทันที ไม่ต้องดาวน์โหลด
+Start with the first lesson. Each one is short and has a moving picture.	เริ่มจากบทเรียนแรก แต่ละบทสั้นและมีภาพเคลื่อนไหว
+Start, and watch the mistakes get fewer.	เริ่มเลย แล้วดูข้อผิดพลาดค่อย ๆ ลดลง
+Still not clear? Ask in your own words.	ยังไม่ชัดใช่ไหม? ถามด้วยคำพูดของคุณเองได้เลย
+Stop whenever you like, and go step by step.	หยุดเมื่อไรก็ได้ แล้วไปทีละขั้น
+Switch the best ones off, and see how much worse the model gets.	ปิดตัวที่เก่งที่สุด แล้วดูว่าโมเดลแย่ลงแค่ไหน
+Take a slice of layers from a model.	หยิบเลเยอร์ช่วงหนึ่งจากโมเดล
+Take all your notes with you.	นำโน้ตทั้งหมดของคุณไปด้วย
+Take an example text, or your own.	ใช้ข้อความตัวอย่าง หรือของคุณเอง
+Take an example, or drop your own table.	ใช้ตัวอย่าง หรือวางตารางของคุณเอง
+Take an example: two questions that differ in one word.	ใช้ตัวอย่าง: สองคำถามที่ต่างกันแค่คำเดียว
+Take it as LaTeX or Markdown.	นำไปใช้เป็น LaTeX หรือ Markdown
+Take the example quiz, or a file of your own questions.	ใช้แบบทดสอบตัวอย่าง หรือไฟล์คำถามของคุณเอง
+Take the example, or a file with a model's answers.	ใช้ตัวอย่าง หรือไฟล์ที่มีคำตอบของโมเดล
+Teach a small helper that finds clearer features.	สอนตัวช่วยเล็ก ๆ ที่หาฟีเจอร์ได้ชัดขึ้น
+Teach it with your own data. The original file never changes.	สอนมันด้วยข้อมูลของคุณเอง ไฟล์ต้นฉบับไม่เคยเปลี่ยน
+Test the agent on many tasks at once.	ทดสอบเอเจนต์กับหลายงานพร้อมกัน
+Test the model in Eval first.	ทดสอบโมเดลในหน้าประเมินก่อน
+Test whether the explanation holds.	ทดสอบว่าคำอธิบายนั้นยังใช้ได้ไหม
+The app then does each step of the search, and shows what it found.	แล้วแอปจะค้นหาให้ทีละขั้น และแสดงสิ่งที่พบ
+The assistant makes a plan. Nothing happens until you agree.	ผู้ช่วยจะวางแผนให้ ไม่มีอะไรเกิดขึ้นจนกว่าคุณจะตกลง
+The brighter a place, the more it decides. Click it for details.	ยิ่งจุดไหนสว่าง ยิ่งมีผลตัดสินมาก คลิกเพื่อดูรายละเอียด
+The capital of France is	เมืองหลวงของฝรั่งเศสคือ
+The cat sat because it was tired	แมวนั่งลงเพราะมันเหนื่อย
+The cat sits on the mat	แมวนั่งอยู่บนเสื่อ
+The first time you open a page, a pointer acts out the most important things to do there.	ครั้งแรกที่เปิดหน้าใด ตัวชี้จะสาธิตสิ่งสำคัญที่สุดที่ทำได้ในหน้านั้น
+The first time you open a page, a pointer acts out the most important things to do there. Press Show me at the top of a page to see them again.	ครั้งแรกที่เปิดหน้าใด ตัวชี้จะสาธิตสิ่งสำคัญที่สุดที่ทำได้ในหน้านั้น กด “ทำให้ดู” ที่ด้านบนของหน้าเพื่อดูอีกครั้ง
+The model answers again and again, each time with one part hidden.	โมเดลตอบซ้ำไปเรื่อย ๆ แต่ละครั้งซ่อนไว้หนึ่งส่วน
+The model answers every question, and you see its score.	โมเดลตอบทุกคำถาม แล้วคุณจะเห็นคะแนนของมัน
+The model gets tricky questions, and you see which ones it fails.	โมเดลจะเจอคำถามหลอกล่อ แล้วคุณจะเห็นว่ามันพลาดข้อไหน
+The model reads all of it first, then writes its answer.	โมเดลอ่านทั้งหมดก่อน แล้วจึงเขียนคำตอบ
+The model reads it once. Then click a word to see what it did with it.	โมเดลอ่านหนึ่งรอบ จากนั้นคลิกคำเพื่อดูว่ามันทำอะไรกับคำนั้น
+The model says how the line goes on, and how sure it is.	โมเดลบอกว่าเส้นจะไปต่ออย่างไร และมั่นใจแค่ไหน
+The model says what it sees.	โมเดลบอกว่ามันเห็นอะไร
+The model says what they may like next.	โมเดลบอกว่าเขาอาจชอบอะไรต่อไป
+The model writes down what it hears.	โมเดลเขียนสิ่งที่มันได้ยิน
+The model writes, and every layer's thoughts become a landscape.	โมเดลเขียนไป ความคิดของแต่ละเลเยอร์ก็กลายเป็นภูมิทัศน์
+The report says in words whether anything is wrong with the weights.	รายงานบอกเป็นคำพูดว่าน้ำหนักมีอะไรผิดปกติไหม
+The same in plain words.	เรื่องเดียวกันด้วยคำง่าย ๆ
+The same steps as equations.	ขั้นตอนเดียวกันในรูปสมการ
+The slowest parts come first.	ส่วนที่ช้าที่สุดอยู่บนสุด
+The spectrum shows how much of the matrix is really used.	สเปกตรัมบอกว่าเมทริกซ์ถูกใช้จริงมากแค่ไหน
+The table is brown	โต๊ะตัวนี้สีน้ำตาล
+The way of marking is chosen for you. Change it here.	วิธีให้คะแนนถูกเลือกไว้ให้แล้ว เปลี่ยนได้ตรงนี้
+Then open the address shown here in the headset, and walk into the model.	แล้วเปิดที่อยู่ที่แสดงตรงนี้ในเฮดเซ็ต และเดินเข้าไปในโมเดล
+Then see how much of its quality it keeps.	แล้วดูว่ามันรักษาคุณภาพไว้ได้แค่ไหน
+Then test that it really answers.	แล้วทดสอบว่ามันตอบได้จริง
+Then train it on this computer.	แล้วฝึกมันบนคอมพิวเตอร์นี้
+Then turn the idea up or down, and read the answer.	แล้วเพิ่มหรือลดแนวคิดนั้น และอ่านคำตอบ
+Then write a changed copy. The original stays as it is.	แล้วเขียนสำเนาที่เปลี่ยนแล้ว ต้นฉบับยังคงเดิม
+There it is: drag a block and ask both	นี่ไง ลากบล็อกแล้วถามทั้งคู่
+These equations use your model's real sizes. Move over a sign to see what it means.	สมการเหล่านี้ใช้ขนาดจริงของโมเดลคุณ ชี้ที่สัญลักษณ์เพื่อดูความหมาย
+They answer side by side.	พวกมันจะตอบเคียงข้างกัน
+This button always takes you to a good next page.	ปุ่มนี้พาคุณไปหน้าถัดไปที่เหมาะเสมอ
+Tick this to follow a training while it runs.	ติ๊กตรงนี้เพื่อติดตามการฝึกขณะที่กำลังรัน
+Tick this to look at words it writes itself too.	ติ๊กตรงนี้เพื่อดูคำที่มันเขียนเองด้วย
+To be, or not to be	จะอยู่หรือจะตาย
+Try them before anything is written.	ลองก่อนที่จะเขียนอะไรลงไป
+Turn a part up, down or off.	เพิ่ม ลด หรือปิดส่วนใดส่วนหนึ่ง
+Turn a protein in 3-D.	หมุนโปรตีนแบบ 3 มิติ
+Turn it on, and other programs on this computer can use the model.	เปิดใช้ แล้วโปรแกรมอื่นในคอมพิวเตอร์นี้จะใช้โมเดลได้
+Turn it on. Headset and computer must be on the same Wi-Fi.	เปิดใช้ เฮดเซ็ตและคอมพิวเตอร์ต้องอยู่บน Wi-Fi เดียวกัน
+Two minutes that show what the app can do.	สองนาทีที่บอกว่าแอปทำอะไรได้บ้าง
+Two models answer without their names.	โมเดลสองตัวตอบโดยไม่บอกชื่อ
+Watch it run, step by step.	ดูมันทำงานทีละขั้น
+Watch it think: every word goes up through the layers.	ดูมันคิด ทุกคำเดินขึ้นไปทีละเลเยอร์
+Watch one picture turn slowly into another.	ดูภาพหนึ่งค่อย ๆ กลายเป็นอีกภาพ
+Watch one real training step on your model. The file does not change.	ดูการฝึกจริงหนึ่งขั้นบนโมเดลของคุณ ไฟล์จะไม่เปลี่ยน
+Watch the picture come out of noise, step by step.	ดูภาพค่อย ๆ โผล่จากสัญญาณรบกวนทีละขั้น
+What you measured becomes the page of a paper.	สิ่งที่คุณวัดจะกลายเป็นหน้าหนึ่งของบทความวิจัย
+What you run is kept here.	สิ่งที่คุณรันจะเก็บไว้ที่นี่
+When it says 90% sure, is it right 9 times out of 10? This finds out.	เมื่อมันบอกว่ามั่นใจ 90% มันถูก 9 ใน 10 ครั้งจริงไหม? ที่นี่หาคำตอบให้
+Whenever it changes, you see what changed in the weights.	ทุกครั้งที่มันเปลี่ยน คุณจะเห็นว่าน้ำหนักเปลี่ยนตรงไหน
+Where the model comes from, and what you may do with it.	โมเดลมาจากไหน และคุณทำอะไรกับมันได้บ้าง
+Write a message. Enter sends it.	เขียนข้อความ แล้วกด Enter เพื่อส่ง
+Write a part of its name.	เขียนชื่อบางส่วนของมัน
+Write a prompt that stops before the answer.	เขียนพรอมต์ที่หยุดก่อนถึงคำตอบ
+Write a prompt.	เขียนพรอมต์
+Write a sentence.	เขียนประโยคหนึ่งประโยค
+Write a task and a text, in one line.	เขียนงานและข้อความไว้ในบรรทัดเดียว
+Write a text, and the model turns it into numbers that hold its meaning.	เขียนข้อความ แล้วโมเดลจะแปลงเป็นตัวเลขที่เก็บความหมายไว้
+Write a text. Each token becomes a block you can look at.	เขียนข้อความ แต่ละโทเค็นจะกลายเป็นบล็อกที่คุณดูได้
+Write a word to find it. Words near it mean nearly the same.	เขียนคำเพื่อค้นหา คำที่อยู่ใกล้มีความหมายเกือบเหมือนกัน
+Write anything, and see how the model cuts it into tokens.	เขียนอะไรก็ได้ แล้วดูว่าโมเดลตัดเป็นโทเค็นอย่างไร
+Write one question for all of them.	เขียนคำถามเดียวให้ทุกตัว
+Write or paste a text.	เขียนหรือวางข้อความ
+Write part of a name to find a group of weights.	เขียนชื่อบางส่วนเพื่อหากลุ่มน้ำหนัก
+Write the name of a part to fly there.	เขียนชื่อของส่วนใดก็ได้เพื่อบินไปที่นั่น
+Write what it should say.	เขียนสิ่งที่อยากให้มันพูด
+Write what you are looking for. Millions of models are here.	เขียนสิ่งที่คุณกำลังหา ที่นี่มีโมเดลหลายล้านตัว
+Write what you noticed.	เขียนสิ่งที่คุณสังเกตเห็น
+Write your program here.	เขียนโปรแกรมของคุณตรงนี้
+Your own plugins show here, and you decide what each may do.	ปลั๊กอินของคุณแสดงที่นี่ และคุณเป็นคนกำหนดว่าแต่ละตัวทำอะไรได้
+a red fox in the snow	จิ้งจอกแดงกลางหิมะ
+a small chat model	โมเดลแชตขนาดเล็ก
+flowers	ดอกไม้
+keep only the first 12 layers	เก็บไว้แค่ 12 เลเยอร์แรก
+rose	กุหลาบ

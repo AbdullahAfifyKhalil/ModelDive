@@ -1,4 +1,4 @@
-//! Automated 95-view multi-resolution geometric layout & collision audit.
+//! Automated 96-view multi-resolution geometric layout & collision audit.
 //!
 //! Draws EVERY view in `Studio` (both without a model and with `tiny_lm` loaded) across:
 //! - Minimum window (`680×500`), including Welcome, Settings, About, and Ask AI slide-over drawer

@@ -184,7 +184,7 @@ fn launch_shell_footer_overlays_and_all_views_without_model() {
     let standalone: HashSet<&'static str> = st.standalone_view_names().into_iter().collect();
     assert!(standalone.len() >= 28, "expected >=28 standalone views, got {}", standalone.len());
     let all_names = st.view_names();
-    assert_eq!(all_names.len(), 95, "expected 95 views");
+    assert_eq!(all_names.len(), 96, "expected 96 views");
 
     for dark in [false, true] {
         st.force_theme(Some(dark));

@@ -9793,8 +9793,8 @@ Score the fine-tuned adapter against your base model on held-out prompts.	হে
 Scrub to that layer and inspect which tokens the heads are actually attending to.	সেই লেয়ারে যান এবং দেখুন হেডগুলো আসলে কোন টোকেনগুলোতে মনোযোগ দিচ্ছে।
 Search all views, workflows, and actions (⌘K)	সব ভিউ, ওয়ার্কফ্লো ও অ্যাকশন খুঁজুন (⌘K)
 Self-contained report with charts, prompt, layer/head, runs & notes	চার্ট, প্রম্পট, লেয়ার/হেড, রান ও নোটসহ স্বয়ংসম্পূর্ণ রিপোর্ট
-Show all 95 pro tools →	সব ৯৫টি প্রো টুল দেখুন →
-Show all 95 pro views in the sidebar	সাইডবারে সব ৯৫টি প্রো ভিউ দেখান
+Show all 96 pro tools →	সব ৯৬টি প্রো টুল দেখুন →
+Show all 96 pro views in the sidebar	সাইডবারে সব ৯৬টি প্রো ভিউ দেখান
 Shrink a model for my computer	আমার কম্পিউটারের জন্য মডেল ছোট করুন
 Simple	সহজ
 Software updates	সফটওয়্যার আপডেট
@@ -9968,7 +9968,7 @@ votes	ভোট
 25 Languages	25 ভাষা
 3-D & VR	3-D ও VR
 36 Formats	36 ফরম্যাট
-95 Views	95 ভিউ
+96 Views	96 ভিউ
 Activation patching needs non-empty prompts.	অ্যাক্টিভেশন প্যাচিংয়ের জন্য অ-খালি প্রম্পট প্রয়োজন।
 Active RAM: {} MB	সক্রিয় RAM: {} MB
 Algorithms (1,041)	অ্যালগরিদম (1,041)
@@ -10068,7 +10068,7 @@ A blueprint of how data flows from input tokens through layers to the final next
 A model's identity card: how many parameters (weights) and stacked layers make up its brain.	মডেলের পরিচয়পত্র: কতগুলো প্যারামিটার (ওয়েট) ও স্তর মিলে এর মস্তিষ্ক তৈরি করেছে।
 AI reads numbers, not letters. Every coloured piece below is one token ID fed into the network.	AI অক্ষর নয়, সংখ্যা পড়ে। নিচের প্রতিটি রঙিন অংশ নেটওয়ার্কে পাঠানো একটি টোকেন ID।
 Active workspace modules	সক্রিয় ওয়ার্কস্পেস মডিউল
-All 95 views, full controls, and telemetry in the top and status bars.	সব ৯৫টি ভিউ, সম্পূর্ণ নিয়ন্ত্রণ এবং শীর্ষ ও স্ট্যাটাস বারে টেলিমেট্রি।
+All 96 views, full controls, and telemetry in the top and status bars.	সব ৯৬টি ভিউ, সম্পূর্ণ নিয়ন্ত্রণ এবং শীর্ষ ও স্ট্যাটাস বারে টেলিমেট্রি।
 AlphaFold 3-D Proteins, Genomics, Datasets, Datasets 3-D & Recordings	AlphaFold 3-D প্রোটিন, জিনোমিক্স, ডেটাসেট, ডেটাসেট 3-D ও রেকর্ডিং
 Attention & Inside Layers	অ্যাটেনশন ও অভ্যন্তরীণ স্তর
 Back to Overview	সংক্ষিপ্তসারে ফিরুন
@@ -10210,7 +10210,7 @@ Show a calm plain-English explanation strip at the top of key views in Simple mo
 Show machine learning & AI algorithms	মেশিন লার্নিং ও AI অ্যালগরিদম দেখান
 Show plain-English beginner guides inside views	ভিউয়ের ভেতরে সহজ ভাষায় নতুনদের নির্দেশিকা দেখান
 Shrink, fine-tune & build	ছোট করুন, ফাইন-টিউন ও তৈরি করুন
-Simple keeps everyday tools calm and focused; Advanced unlocks all 95 pro views and controls.	সহজ মোড দৈনন্দিন টুল শান্ত রাখে; উন্নত সব ৯৫টি প্রো ভিউ ও নিয়ন্ত্রণ খুলে দেয়।
+Simple keeps everyday tools calm and focused; Advanced unlocks all 96 pro views and controls.	সহজ মোড দৈনন্দিন টুল শান্ত রাখে; উন্নত সব ৯৬টি প্রো ভিউ ও নিয়ন্ত্রণ খুলে দেয়।
 Skip for now	আপাতত এড়িয়ে যান
 Skip setup	সেটআপ এড়িয়ে যান
 Skip this version	এই সংস্করণটি এড়িয়ে যান
@@ -10226,7 +10226,7 @@ Steady	স্বাভাবিক
 Step through neural network equations at Beginner level with plain explanations.	সহজ ব্যাখ্যাসহ শিক্ষানবিশ পর্যায়ে নিউরাল নেটওয়ার্কের সমীকরণ ধাপে ধাপে দেখুন।
 Stream remote models straight from the Hugging Face Hub	সরাসরি Hugging Face Hub থেকে রিমোট মডেল স্ট্রিম করুন
 Style & pace	স্টাইল ও গতি
-Switch the whole app between Simple (calm, essential tools) and Advanced (all 95 pro views & controls)	পুরো অ্যাপকে সহজ (শান্ত, মূল টুল) এবং উন্নত (সব ৯৫টি প্রো ভিউ ও নিয়ন্ত্রণ)-এর মধ্যে পরিবর্তন করুন
+Switch the whole app between Simple (calm, essential tools) and Advanced (all 96 pro views & controls)	পুরো অ্যাপকে সহজ (শান্ত, মূল টুল) এবং উন্নত (সব ৯৬টি প্রো ভিউ ও নিয়ন্ত্রণ)-এর মধ্যে পরিবর্তন করুন
 Switch to Advanced layout	উন্নত লেআউটে যান
 Switch to Simple layout	সহজ লেআউটে যান
 Taking a course or self-studying — interactive visuals & intuition	কোর্স করছেন বা নিজে শিখছেন — ইন্টারঅ্যাক্টিভ ভিজ্যুয়াল ও সহজ অনুধাবন
@@ -10278,7 +10278,7 @@ Nice! Press ⌘K anytime to jump even faster	দারুণ! আরও দ্�
 Open a model — or try the demo	একটি মডেল খুলুন — অথবা ডেমো চেষ্টা করুন
 Personalise ModelDive anytime	যেকোনো সময় ModelDive সাজিয়ে নিন
 Sidebar	সাইডবার
-Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 95 pro views.	Simple দৈনন্দিন টুলগুলো শান্ত ও পরিষ্কার রাখে। সব ৯৫টি প্রো ভিউ চাইলে যেকোনো সময় Advanced-এ যান।
+Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 96 pro views.	Simple দৈনন্দিন টুলগুলো শান্ত ও পরিষ্কার রাখে। সব ৯৬টি প্রো ভিউ চাইলে যেকোনো সময় Advanced-এ যান।
 Simple or Advanced, anytime	যেকোনো সময় Simple বা Advanced
 Stuck on a chart or term? Open Ask AI anytime — it sees your active view and explains it clearly.	কোনো চার্ট বা শব্দ বুঝতে সমস্যা? যেকোনো সময় Ask AI খুলুন — এটি আপনার বর্তমান ভিউ দেখে স্পষ্টভাবে ব্যাখ্যা করে।
 Switched live! Watch the sidebar update	লাইভ পরিবর্তিত হয়েছে! সাইডবার আপডেট দেখুন
@@ -19969,3 +19969,641 @@ zip(said, truth) walks through both lists together. Count the hits and divide.	z
 {} words were said. {} were swapped, {} are missing, {} were added. What is the word error rate in %?	{}টি শব্দ বলা হয়েছে। {}টি বদলেছে, {}টি বাদ পড়েছে, {}টি বাড়তি এসেছে। শব্দ ভুলের হার %-এ কত?
 {} × {} × {} = {} runs to try	{} × {} × {} = {}টি রান চেষ্টা করতে হবে
 “{}”: with no blank between them, two l became one	“{}”: মাঝে ফাঁকা চিহ্ন না থাকায় দুটি l এক হয়ে গেছে
+"{}" is not a number, and this model answers with a number.	“{}” কোনো সংখ্যা নয়, আর এই মডেল সংখ্যায় উত্তর দেয়।
+"{}" is not one of the answers this model can give ({}…).	এই মডেল যেসব উত্তর দিতে পারে, “{}” তার মধ্যে নেই ({}…)।
+0-15, 20 (blank: all)	0-15, 20 (ফাঁকা: সব)
+A behaviour is changed too, and that lives in the weights only after saving. Save a copy and open it.	একটি আচরণও বদলানো হয়েছে, আর তা ওয়েটে ঢোকে কেবল সংরক্ষণের পরে। একটি কপি সংরক্ষণ করে সেটি খুলুন।
+A copy is a model like any other. A small .mindbreaker file only holds the changes and opens the model with them.	কপিও অন্য যেকোনো মডেলের মতোই একটি মডেল। ছোট একটি .mindbreaker ফাইলে শুধু পরিবর্তনগুলো থাকে, আর সেটি সেগুলোসহ মডেল খোলে।
+A file (blank: the model's own example)	একটি ফাইল (ফাঁকা: মডেলের নিজের উদাহরণ)
+A list of changes	পরিবর্তনের তালিকা
+A model is a stack of blocks. Take one out, ask the same question again, and you see what it was good for.	মডেল হলো ব্লকের স্তূপ। একটি সরান, একই প্রশ্ন আবার করুন, আর দেখবেন সেটি কী কাজে লাগত।
+A model needs at least one block here.	এখানে মডেলের অন্তত একটি ব্লক লাগবে।
+A model with blocks of the same shape	একই আকৃতির ব্লকের একটি মডেল
+Also try a random push of the same size	একই মাপের একটি এলোমেলো ঠেলাও দিয়ে দেখুন
+Analysing models	মডেল বিশ্লেষণ
+Any model works: open one, and it lies here in pieces.	যেকোনো মডেল চলবে: একটি খুলুন, আর সেটি এখানে টুকরো টুকরো হয়ে থাকবে।
+Arrows show behaviours, which only language models have.	তীর আচরণ দেখায়, যা কেবল ভাষা মডেলেরই থাকে।
+As it is now	এখন যেমন আছে
+As it was	আগে যেমন ছিল
+Ask for a change in words	কথায় পরিবর্তন চান
+Asking both about your data	আপনার ডেটা নিয়ে দুটিকেই জিজ্ঞেস করা হচ্ছে
+Asking the changed model	বদলানো মডেলকে জিজ্ঞেস করা হচ্ছে
+Asking the model as it was	আগের মডেলকে জিজ্ঞেস করা হচ্ছে
+Asking with a random push	এলোমেলো ঠেলা দিয়ে জিজ্ঞেস করা হচ্ছে
+Attention heads (press to silence)	অ্যাটেনশন হেড (চুপ করাতে চাপুন)
+Behaviour	আচরণ
+Behaviour changed	আচরণ বদলানো হয়েছে
+Behaviours are found in language models that write. For this model, use Shape, Weights and Teach.	আচরণ খুঁজে পাওয়া যায় লিখতে পারা ভাষা মডেলে। এই মডেলের জন্য আকৃতি, ওয়েট ও শেখান ব্যবহার করুন।
+Best so far	এ পর্যন্ত সেরা
+Block {} of another model	অন্য মডেলের ব্লক {}
+Block {} of another model put in	অন্য মডেলের ব্লক {} বসানো হয়েছে
+Blocks taken out: {}. Right answers: {}	সরানো ব্লক: {}। সঠিক উত্তর: {}
+Both answers	দুটি উত্তরই
+Brighter blocks tell the two kinds of text apart better.	উজ্জ্বলতর ব্লক দুই ধরনের লেখা আরও ভালো আলাদা করতে পারে।
+Brighter pieces are further from the original.	উজ্জ্বলতর টুকরো মূল থেকে বেশি দূরে।
+Brighter pieces hold more weights.	উজ্জ্বলতর টুকরোয় বেশি ওয়েট আছে।
+Bring a block from another model	অন্য মডেল থেকে ব্লক আনা
+Build one model out of several	কয়েকটি মডেল থেকে একটি মডেল বানান
+Change one thing at a time. After two changes at once, you cannot tell which one helped.	একবারে একটি জিনিস বদলান। একসাথে দুটি বদলালে বোঝা যায় না কোনটি কাজে দিয়েছে।
+Change places with	জায়গা বদল করুন, যার সাথে
+Change the picture	ছবি বদলানো
+Change weights	ওয়েট বদলানো
+Changes: {}. The model file is still the same.	পরিবর্তন: {}। মডেল ফাইল এখনও একই আছে।
+Cheerful / Gloomy	হাসিখুশি / বিষণ্ন
+Choose a folder of pictures that the made ones should be more like.	এমন ছবির একটি ফোল্ডার বেছে নিন, তৈরি ছবিগুলো যেগুলোর মতো হওয়া উচিত।
+Choose a graph with known answers first.	আগে এমন একটি গ্রাফ বেছে নিন যার উত্তর জানা।
+Choose a piece	একটি টুকরো বাছা
+Choose the data to teach with first.	আগে শেখানোর ডেটা বেছে নিন।
+Clearest after block {}: {} of {} texts sorted right.	সবচেয়ে স্পষ্ট ব্লক {}-এর পরে: {}টি লেখা ঠিকভাবে বাছা হয়েছে, মোট {}টির মধ্যে।
+Column {} changed	কলাম {} বদলানো হয়েছে
+Compare every weight with another model	প্রতিটি ওয়েট অন্য মডেলের সাথে তুলনা করুন
+Connects models, data and tools into one flow with blocks you drag.	টেনে বসানো ব্লক দিয়ে মডেল, ডেটা ও টুলকে এক প্রবাহে জোড়ে।
+Converting models	মডেল রূপান্তর
+Directions	দিক
+Distance of its guesses	অনুমানের দূরত্ব
+Done again: {}	আবার করা হয়েছে: {}
+Double	দ্বিগুণ
+Double a block	ব্লক দ্বিগুণ করা
+Double it	দ্বিগুণ করুন
+Double the column	কলাম দ্বিগুণ করুন
+Double the row	সারি দ্বিগুণ করুন
+Drag over the numbers to paint them. Blue and red are the two signs, strong colours large numbers.	রং করতে সংখ্যাগুলোর উপর টানুন। নীল ও লাল হলো দুটি চিহ্ন, গাঢ় রং মানে বড় সংখ্যা।
+Drop here to double it	দ্বিগুণ করতে এখানে ছাড়ুন
+Drop here to take it out	সরিয়ে নিতে এখানে ছাড়ুন
+Each of these works on a copy with your changes, which then becomes the open model.	এগুলোর প্রতিটি আপনার পরিবর্তনসহ একটি কপিতে কাজ করে, পরে সেটিই খোলা মডেল হয়ে যায়।
+Edit with recipes: remove, prune, teach a fact	রেসিপি দিয়ে সম্পাদনা করুন: সরান, ছাঁটুন, একটি তথ্য শেখান
+Editing models	মডেল সম্পাদনা
+Eight engines, all our own	আটটি ইঞ্জিন, সবই আমাদের নিজের
+Every model at work in 3-D, on the screen or in a headset. Language models become a world to walk through.	প্রতিটি মডেলের কাজ 3-D-তে, পর্দায় বা হেডসেটে। ভাষা মডেল হয়ে ওঠে হেঁটে বেড়ানোর এক জগৎ।
+Everything else that can be done to a model.	একটি মডেল দিয়ে আর যা যা করা যায়।
+Everything put back	সব আগের জায়গায় ফেরানো হয়েছে
+Explode	ছড়িয়ে দিন
+Find a behaviour	আচরণ খোঁজা
+Find a behaviour first (Behaviour, on the side): then arrows show which way it points after every block.	আগে একটি আচরণ খুঁজুন (আচরণ, পাশে): তখন তীর দেখাবে প্রতিটি ব্লকের পরে সেটি কোন দিকে যায়।
+Find again	আবার খুঁজুন
+Find it	খুঁজুন
+From column	কলাম থেকে
+From nothing, by fine-tuning with LoRA, or by teaching any kind of model in Mindbreaker, with your own data.	একদম শূন্য থেকে, LoRA দিয়ে ফাইন-টিউন করে, বা Mindbreaker-এ যেকোনো ধরনের মডেলকে শিখিয়ে, আপনার নিজের ডেটা দিয়ে।
+From row	সারি থেকে
+From the feed-forward part	ফিড-ফরোয়ার্ড অংশ থেকে
+Give a folder of pictures. Small changes that make its own pictures more like them are kept.	ছবির একটি ফোল্ডার দিন। যে ছোট পরিবর্তনে এর নিজের ছবিগুলো সেগুলোর মতো হয়, সেগুলো রাখা হয়।
+Give a folder with one folder of pictures for each answer.	এমন একটি ফোল্ডার দিন যাতে প্রতিটি উত্তরের জন্য ছবির একটি ফোল্ডার আছে।
+Give a table of numbers over time. It foresees stretches that are already known, and small changes that come closer are kept.	সময়ের সাথে বদলানো সংখ্যার একটি টেবিল দিন। এটি আগে থেকেই জানা অংশের পূর্বাভাস দেয়, আর যে ছোট পরিবর্তনে তা আরও কাছে আসে, সেগুলো রাখা হয়।
+Give a table with the right answer in its last column, or a folder with one folder of pictures for each answer. The last layer learns from it; every fifth example is kept back to judge by.	শেষ কলামে সঠিক উত্তরসহ একটি টেবিল দিন, বা এমন একটি ফোল্ডার যাতে প্রতিটি উত্তরের জন্য ছবির একটি ফোল্ডার আছে। শেষ লেয়ারটি তা থেকে শেখে; যাচাইয়ের জন্য প্রতি পঞ্চম উদাহরণ আলাদা রাখা হয়।
+Give a table with what is asked and the right answer in its last column, or a folder with one folder for each answer. Small changes that answer better are kept; every fifth example is kept back to judge by.	যা জিজ্ঞেস করা হয় এবং শেষ কলামে সঠিক উত্তরসহ একটি টেবিল দিন, বা এমন একটি ফোল্ডার যাতে প্রতিটি উত্তরের জন্য একটি ফোল্ডার আছে। যে ছোট পরিবর্তনে উত্তর ভালো হয়, সেগুলো রাখা হয়; যাচাইয়ের জন্য প্রতি পঞ্চম উদাহরণ আলাদা রাখা হয়।
+Give a table: a description and a picture on each line. Small changes that paint closer to the pictures are kept. This takes long.	একটি টেবিল দিন: প্রতি লাইনে একটি বর্ণনা ও একটি ছবি। যে ছোট পরিবর্তনে আঁকা ছবি সেগুলোর আরও কাছে যায়, সেগুলো রাখা হয়। এতে অনেক সময় লাগে।
+Give a table: a text and a recording of it on each line. Small changes that sound closer to the recordings are kept.	একটি টেবিল দিন: প্রতি লাইনে একটি লেখা ও তার রেকর্ডিং। যে ছোট পরিবর্তনে শব্দ রেকর্ডিংয়ের আরও কাছে যায়, সেগুলো রাখা হয়।
+Give at least four examples: a table with what is asked and the answer in its last column, a folder with one folder for each answer, or recordings with a text of the same name beside each.	অন্তত চারটি উদাহরণ দিন: যা জিজ্ঞেস করা হয় ও শেষ কলামে উত্তরসহ একটি টেবিল, প্রতিটি উত্তরের জন্য একটি ফোল্ডারসহ একটি ফোল্ডার, বা এমন রেকর্ডিং যার প্রতিটির পাশে একই নামের লেখা আছে।
+Give at least two texts with the behaviour and two without it, one on each line.	আচরণসহ অন্তত দুটি আর সেটি ছাড়া দুটি লেখা দিন, প্রতি লাইনে একটি।
+Give texts, or questions with their answers. The model as it stands here learns from them, and what it learned becomes one more change you can undo.	লেখা দিন, বা উত্তরসহ প্রশ্ন দিন। এখানে মডেলটি যেমন আছে তেমনই সেগুলো থেকে শেখে, আর যা শেখে তা আরেকটি পরিবর্তন হয়ে যায়, যা আপনি ফিরিয়ে নিতে পারেন।
+Go on with it	এটি নিয়ে এগিয়ে যান
+Head {} silenced	হেড {} চুপ করানো হয়েছে
+Heat	তাপ
+How close its answers are	উত্তরগুলো কতটা কাছাকাছি
+How do you feel about rainy days?	বৃষ্টির দিন আপনার কেমন লাগে?
+How far each piece moved	প্রতিটি টুকরো কতটা সরেছে
+How loud	কতটা জোরে
+How many blocks it reaches	কতগুলো ব্লকে পৌঁছায়
+If the random push changes the answer as much, it is the push and not the behaviour.	এলোমেলো ঠেলাতেও উত্তর একই রকম বদলালে, কারণ ঠেলাটি, আচরণ নয়।
+In games it had not played before, it gets {} points; before {}.	আগে না খেলা গেমে এটি {} পয়েন্ট পায়; আগে {}।
+It answers about a graph whose answers are known. Small changes that answer better are kept. Blank: the graph it was made for.	এটি এমন একটি গ্রাফ নিয়ে উত্তর দেয় যার উত্তর জানা। যে ছোট পরিবর্তনে উত্তর ভালো হয়, সেগুলো রাখা হয়। ফাঁকা: যে গ্রাফের জন্য এটি তৈরি।
+It answers with {} numbers: {}…	এটি {}টি সংখ্যা দিয়ে উত্তর দেয়: {}…
+It cannot stand there.	এটি সেখানে বসতে পারে না।
+It guesses what its users chose last. Small changes that guess better are kept. No data is needed when its own is beside it.	এর ব্যবহারকারীরা শেষে কী বেছেছিলেন, তা এটি অনুমান করে। যে ছোট পরিবর্তনে অনুমান ভালো হয়, সেগুলো রাখা হয়। নিজের ডেটা পাশে থাকলে আর ডেটা লাগে না।
+It has grown	বড় হয়ে গেছে
+It holds no numbers that can be read.	এতে পড়ার মতো কোনো সংখ্যা নেই।
+It is damaged	নষ্ট হয়ে গেছে
+It is there already.	এটি আগে থেকেই সেখানে আছে।
+It plays its own game again and again. Small changes that win more points are kept. No data is needed.	এটি নিজের গেম বারবার খেলে। যে ছোট পরিবর্তনে বেশি পয়েন্ট আসে, সেগুলো রাখা হয়। কোনো ডেটা লাগে না।
+Its error on what was kept back went from {} to {} (less is better).	আলাদা রাখা উদাহরণে এর ভুল {} থেকে {} হয়েছে (কম হলে ভালো)।
+Its game is not built in.	এর গেমটি অ্যাপে নেই।
+Keep it	রেখে দিন
+Keep the length of the weights	ওয়েটের দৈর্ঘ্য ঠিক রাখুন
+Keep the list to do the same again later. Or save a whole new model when you like the result.	পরে একই কাজ আবার করতে তালিকাটি রেখে দিন। অথবা ফল পছন্দ হলে পুরো নতুন একটি মডেল সংরক্ষণ করুন।
+Let a piece go	টুকরো ছেড়ে দেওয়া
+Let go and it changes places with {}	ছেড়ে দিলে {}-এর সাথে জায়গা বদল হবে
+Let go to double {}	ছেড়ে দিলে {} দ্বিগুণ হবে
+Let go to put it at the end	ছেড়ে দিলে শেষে বসবে
+Let go to put it before {}	ছেড়ে দিলে {}-এর আগে বসবে
+Let go to put {} back	ছেড়ে দিলে {} ফিরে আসবে
+Let go to silence {}	ছেড়ে দিলে {} চুপ হবে
+Let go to take {} out	ছেড়ে দিলে {} বাদ যাবে
+Look at two things. Does it do the new job better? And can it still do what it could before?	দুটি বিষয় দেখুন। নতুন কাজটি কি আরও ভালো করে? আর আগে যা পারত, তা কি এখনও পারে?
+Looking for the behaviour	আচরণটি খোঁজা হচ্ছে
+Make it smaller, change its format, merge it or add a LoRA	ছোট করুন, ফরম্যাট বদলান, মেলান বা LoRA যোগ করুন
+Make more changes. How big does the list get?	আরও পরিবর্তন করুন। তালিকা কত বড় হয়?
+Makes models smaller, changes their format, merges them and adds adapters.	মডেল ছোট করে, ফরম্যাট বদলায়, একসাথে মেলায় এবং অ্যাডাপ্টার যোগ করে।
+Many at once	একসাথে অনেকগুলো
+Measure both	দুটিই মাপা
+Measuring both models	দুটি মডেলই মাপা হচ্ছে
+Meet Mindbreaker. Take any model apart, move a piece, and see at once how its answers change.	Mindbreaker-এর সাথে পরিচিত হোন। যেকোনো মডেল খুলে আলাদা করুন, একটি টুকরো সরান, আর সাথে সাথেই দেখুন উত্তর কীভাবে বদলায়।
+Middle of the brush	ব্রাশের মাঝখান
+Mindbreaker	Mindbreaker
+Mindbreaker: move, silence or change any part of any model, and see what it does.	Mindbreaker: যেকোনো মডেলের যেকোনো অংশ সরান, চুপ করান বা বদলান, আর দেখুন কী হয়।
+ModelDive cannot run this kind of model, so changes are made without a try. They can still be saved.	ModelDive এই ধরনের মডেল চালাতে পারে না, তাই পরিবর্তনগুলো পরখ ছাড়াই করা হয়। তবু সেগুলো সংরক্ষণ করা যায়।
+Models in 3-D	3-D-তে মডেল
+Move a piece	টুকরো সরানো
+My own texts	আমার নিজের লেখা
+No change helped with examples it had not seen, so the model stays as it was.	না দেখা উদাহরণে কোনো পরিবর্তনই কাজে দেয়নি, তাই মডেলটি আগের মতোই আছে।
+No clear direction: the best block, {}, sorts {} of {} texts, and a coin sorts half.	স্পষ্ট কোনো দিক নেই: সেরা ব্লক, {}, ঠিকভাবে বাছে {}টি লেখা, মোট {}টির মধ্যে, আর মুদ্রা ছুড়লে অর্ধেক মেলে।
+No examples were found. Give a table with the answer in its last column, or a folder with one folder of pictures for each answer.	কোনো উদাহরণ পাওয়া যায়নি। শেষ কলামে উত্তরসহ একটি টেবিল দিন, বা এমন একটি ফোল্ডার যাতে প্রতিটি উত্তরের জন্য ছবির একটি ফোল্ডার আছে।
+No, never	না, কখনো না
+Nothing is changed yet.	এখনও কিছু বদলানো হয়নি।
+Nothing is changed yet. Drag a block, or turn something in the tools on the side.	এখনও কিছু বদলানো হয়নি। একটি ব্লক টানুন, বা পাশের টুলে কিছু ঘোরান।
+Nothing is changed yet. What you change can be kept here as a copy.	এখনও কিছু বদলানো হয়নি। আপনি যা বদলাবেন, তা এখানে কপি হিসেবে রাখা যাবে।
+Nothing to take apart	আলাদা করার কিছু নেই
+Of them zero	এর মধ্যে শূন্য
+Off by, on average	গড়ে ভুল
+On examples it was not taught with, it is off by {} on average; before by {}.	যে উদাহরণ দিয়ে শেখানো হয়নি, তাতে গড়ে {} ভুল হয়; আগে হতো {}।
+On examples it was not taught with, its answers are {} of the way to the right ones; before {}.	যে উদাহরণ দিয়ে শেখানো হয়নি, তাতে এর উত্তর সঠিক উত্তরের দিকে {} পথ এগিয়েছে; আগে {}।
+On examples it was not taught with, {} are right; before {}.	যে উদাহরণ দিয়ে শেখানো হয়নি, তার {} সঠিক; আগে {}।
+On this question. Others may need it.	এই প্রশ্নে। অন্য প্রশ্নে সেটি লাগতে পারে।
+Only the changes were saved, because a full copy is not possible: {}.	শুধু পরিবর্তনগুলো সংরক্ষিত হয়েছে, কারণ পুরো কপি সম্ভব নয়: {}।
+Open a model first	আগে একটি মডেল খুলুন
+Open the original again	মূলটি আবার খুলুন
+Open the other model first.	আগে অন্য মডেলটি খুলুন।
+Opening the other model	অন্য মডেলটি খোলা হচ্ছে
+Opens every common model file, looks at any weight, and never runs code hidden in a file.	প্রচলিত সব মডেল ফাইল খোলে, যেকোনো ওয়েট দেখায়, আর ফাইলে লুকানো কোড কখনো চালায় না।
+Own data to test with (may stay blank)	পরীক্ষার জন্য নিজের ডেটা (ফাঁকা রাখা যায়)
+Own text to test with (may stay blank)	পরীক্ষার জন্য নিজের লেখা (ফাঁকা রাখা যায়)
+Pipelines you draw	নিজের আঁকা পাইপলাইন
+Points in its game	নিজের গেমে পয়েন্ট
+Points {}° away from the clearest block; its length is {}	সবচেয়ে স্পষ্ট ব্লকের দিক থেকে {}° সরে আছে; দৈর্ঘ্য {}
+Polite / Rude	ভদ্র / অভদ্র
+Press Ask both.	“দুটিকেই জিজ্ঞেস করুন” চাপুন।
+Push it	ঠেলা দিন
+Put it in here	এখানে বসান
+Random noise added	এলোমেলো নয়েজ যোগ করা
+Random push (to compare)	এলোমেলো ঠেলা (তুলনার জন্য)
+Reading models	মডেল পড়া
+Reading ordinary text with both	দুটি দিয়েই সাধারণ লেখা পড়া হচ্ছে
+Row {} changed	সারি {} বদলানো হয়েছে
+Row {}, column {}	সারি {}, কলাম {}
+Running models	মডেল চালানো
+Same next word	পরের শব্দ একই
+Save a copy…	একটি কপি সংরক্ষণ করুন…
+Save and more	সংরক্ষণ ও আরও
+Save only the changes…	শুধু পরিবর্তন সংরক্ষণ করুন…
+Save the changed model	বদলানো মডেল সংরক্ষণ করা
+Saved: {} ({})	সংরক্ষিত: {} ({})
+Saving the changed model	বদলানো মডেল সংরক্ষণ করা হচ্ছে
+Seconds for the test	পরীক্ষার সেকেন্ড
+Seeing how far each part moved	প্রতিটি অংশ কতটা সরেছে দেখা হচ্ছে
+Seeing how it does now	এখন কেমন করছে দেখা হচ্ছে
+Seeing your examples through the model	আপনার উদাহরণগুলো মডেলের ভেতর দিয়ে দেখা হচ্ছে
+Separation	পৃথকতা
+Set to	মান দিন
+Shows what an answer relies on, how healthy the weights are and how good the model is.	উত্তর কিসের উপর নির্ভর করে, ওয়েটগুলো কতটা সুস্থ আর মডেলটি কতটা ভালো, তা দেখায়।
+Silence it	চুপ করান
+Silence the column	কলাম চুপ করান
+Silence the row	সারি চুপ করান
+Silenced. Drag it back to wake it.	চুপ করানো হয়েছে। জাগাতে টেনে ফিরিয়ে আনুন।
+Smaller models are often made this way, after a careful test.	ছোট মডেল প্রায়ই এভাবে বানানো হয়, সতর্ক পরীক্ষার পরে।
+Smallest weights set to zero	সবচেয়ে ছোট ওয়েটগুলো শূন্য করা
+Solid	নিরেট
+Some blocks are missed at once. Others are hardly missed, because their neighbours do a similar job.	কিছু ব্লকের অভাব সাথে সাথেই টের পাওয়া যায়। অন্যগুলোর প্রায় নয়, কারণ তাদের প্রতিবেশীরা কাছাকাছি কাজ করে।
+Start with another model	অন্য একটি মডেল দিয়ে শুরু করব
+Step {}	ধাপ {}
+Step {} of {}, loss {}	ধাপ {} / {}, লস {}
+Story / Facts	গল্প / তথ্য
+Strength of the change	পরিবর্তনের জোর
+Sure / Careful	নিশ্চিত / সতর্ক
+Take a model apart	একটি মডেল খুলে আলাদা করুন
+Take a model apart with your mouse. Drag its blocks, change its weights, find a habit and remove it, teach it with your data, and see both answers side by side.	মাউস দিয়ে মডেল খুলে আলাদা করুন। ব্লক টানুন, ওয়েট বদলান, কোনো অভ্যাস খুঁজে সরিয়ে দিন, নিজের ডেটা দিয়ে শেখান, আর দুটি উত্তর পাশাপাশি দেখুন।
+Take any model apart by hand: drag blocks, paint weights, change behaviours, teach it, and compare it with the original	যেকোনো মডেল হাতে খুলে আলাদা করুন: ব্লক টানুন, ওয়েট রং করুন, আচরণ বদলান, শেখান, আর মূলের সাথে তুলনা করুন
+Take blocks out. Which ones can the model do without?	ব্লক সরান। কোনগুলো ছাড়া মডেলটি চলতে পারে?
+Take it apart	খুলে আলাদা করুন
+Take it out	সরিয়ে নিন
+Take out or push a behaviour	আচরণ বাদ দেওয়া বা ঠেলা
+Taken out. Drag it back to put it in again.	সরানো হয়েছে। আবার বসাতে টেনে ফিরিয়ে আনুন।
+Talk with it	এর সাথে কথা বলুন
+Taught with your data	আপনার ডেটা দিয়ে শেখানো হয়েছে
+Taught with {} examples, judged by {}.	{}টি উদাহরণ দিয়ে শেখানো, {}টি দিয়ে যাচাই করা।
+Teach	শেখান
+Teach with data	ডেটা দিয়ে শেখানো
+Teaching the model	মডেলকে শেখানো হচ্ছে
+Test it on many questions first	আগে অনেক প্রশ্নে পরীক্ষা করব
+Text, pictures, sound, tables, graphs, forecasts, games and biology, on your processor or graphics card.	লেখা, ছবি, শব্দ, টেবিল, গ্রাফ, পূর্বাভাস, গেম ও জীববিজ্ঞান, আপনার প্রসেসর বা গ্রাফিক্স কার্ডে।
+Texts with a behaviour and texts without it show where in the model it lives. Then take it out, or push it in.	কোনো আচরণসহ লেখা আর সেটি ছাড়া লেখা দেখায় মডেলের কোথায় সেটি থাকে। তারপর সেটি বাদ দিন, বা বাড়িয়ে দিন।
+Texts with it, one on each line	আচরণসহ লেখা, প্রতি লাইনে একটি
+Texts without it, one on each line	আচরণ ছাড়া লেখা, প্রতি লাইনে একটি
+The app follows the list while it reads the file. The file itself stays as it was.	ফাইল পড়ার সময় অ্যাপটি তালিকা মেনে চলে। ফাইলটি নিজে আগের মতোই থাকে।
+The blocks of that model have other shapes, so they do not fit in this one.	ওই মডেলের ব্লকের আকৃতি আলাদা, তাই এটিতে বসে না।
+The brush covers {}% here	ব্রাশ এখানে {}% ঢাকে
+The change is kept in a list of its own.	পরিবর্তনটি তার নিজস্ব তালিকায় রাখা থাকে।
+The choices of its users are not beside this model, so nothing can tell whether it recommends better.	এর ব্যবহারকারীদের পছন্দের তালিকা মডেলের পাশে নেই, তাই এটি আরও ভালো সুপারিশ করে কি না বলা যায় না।
+The data has {} different answers and the model can give {}.	ডেটায় {}টি আলাদা উত্তর আছে, আর মডেলটি দিতে পারে {}টি।
+The data: a file or a folder	ডেটা: একটি ফাইল বা ফোল্ডার
+The file was only read, never written.	ফাইলটি শুধু পড়া হয়েছে, কখনো তাতে লেখা হয়নি।
+The game this policy plays is not built in, so nothing can tell whether it plays better.	এই পলিসি যে গেম খেলে তা অ্যাপে নেই, তাই এটি আরও ভালো খেলে কি না বলা যায় না।
+The model as it was and as it is now answer the same question	আগের মডেল আর এখনকার মডেল একই প্রশ্নের উত্তর দেয়
+The model has changed since; measure again.	এরপর মডেলটি বদলেছে; আবার মাপুন।
+The model is still waking up. Try again in a moment.	মডেলটি এখনও জাগছে। একটু পরে আবার চেষ্টা করুন।
+The new job: {}. Old skills: {}	নতুন কাজ: {}। পুরোনো দক্ষতা: {}
+The new value, such as 0.5	নতুন মান, যেমন 0.5
+The open model already has changes in front of its file. New changes go on from them.	খোলা মডেলের ফাইলের উপর আগে থেকেই পরিবর্তন আছে। নতুন পরিবর্তন সেখান থেকেই এগোয়।
+The order counts too. In the middle of a big model two neighbours can often change places. The first and the last block cannot.	ক্রমও গুরুত্বপূর্ণ। বড় মডেলের মাঝখানে দুই প্রতিবেশী প্রায়ই জায়গা বদল করতে পারে। প্রথম আর শেষ ব্লক পারে না।
+The original file never changes	মূল ফাইল কখনো বদলায় না
+The table has no column with the answers.	টেবিলে উত্তরের কোনো কলাম নেই।
+Then there are three suspects.	তাহলে সন্দেহের তালিকায় তিনটি হয়ে যাবে।
+There are too few examples with an answer.	উত্তরসহ উদাহরণ খুব কম।
+There is no file or folder {}	{} নামে কোনো ফাইল বা ফোল্ডার নেই
+There is no text in this file.	এই ফাইলে কোনো লেখা নেই।
+These columns to {}	এই কলামগুলো {}-এ
+These rows to {}	এই সারিগুলো {}-এ
+These two have other shapes, so one cannot take the place of the other.	এ দুটির আকৃতি আলাদা, তাই একটি অন্যটির জায়গা নিতে পারে না।
+This block is taken out. Put it back to change its weights.	এই ব্লকটি সরানো হয়েছে। এর ওয়েট বদলাতে আগে ফিরিয়ে আনুন।
+This file holds no weights that can be changed.	এই ফাইলে বদলানোর মতো কোনো ওয়েট নেই।
+This kind of model has no way to be judged by data.	এই ধরনের মডেলকে ডেটা দিয়ে যাচাই করার উপায় নেই।
+This model does not make pictures.	এই মডেল ছবি বানায় না।
+This model is too large to be opened again for every try. Use Train, or a smaller one of its kind.	প্রতিটি চেষ্টায় আবার খোলার পক্ষে এই মডেলটি খুব বড়। “প্রশিক্ষণ” ব্যবহার করুন, বা একই ধরনের ছোট একটি মডেল নিন।
+This voice needs more than a text to speak. Save the changed model and open it in Speak to hear it.	কথা বলতে এই কণ্ঠের শুধু লেখার চেয়ে বেশি কিছু লাগে। শুনতে বদলানো মডেলটি সংরক্ষণ করে “বলুন”-এ খুলুন।
+To change a model you do not need a second copy of it. A short list is enough: this part out, that part louder.	মডেল বদলাতে তার দ্বিতীয় কপি লাগে না। ছোট একটি তালিকাই যথেষ্ট: এই অংশ বাদ, ওই অংশ আরও জোরে।
+Too early. One of the changes may be good.	এখনই নয়। পরিবর্তন দুটির একটি হয়তো ভালো।
+Too many numbers to show. Rows, columns and the whole can still be changed below.	দেখানোর পক্ষে সংখ্যা অনেক বেশি। সারি, কলাম ও পুরোটা নিচে এখনও বদলানো যায়।
+Train or fine-tune with every setting	সব সেটিং দিয়ে প্রশিক্ষণ বা ফাইন-টিউন করুন
+Training models	মডেল প্রশিক্ষণ
+Try {} of {}, best so far {}	চেষ্টা {} / {}, এ পর্যন্ত সেরা {}
+Turn a piece up, down or out	টুকরো বাড়ানো, কমানো বা বন্ধ করা
+Turn round	উল্টে দিন
+Turn the change up. Where is the best place to stop?	পরিবর্তনটি বাড়ান। কোথায় থামা সবচেয়ে ভালো?
+Undo one, and measure again	একটি ফিরিয়ে নিয়ে আবার মাপব
+Undone: {}	ফেরানো হয়েছে: {}
+Use it in the whole app	পুরো অ্যাপে এটি ব্যবহার করা
+Use the example: {}	উদাহরণটি ব্যবহার করুন: {}
+Waiting its turn	পালার অপেক্ষায়
+Waking the changed model	বদলানো মডেলটি জাগানো হচ্ছে
+Weighing both models	দুটি মডেলই ওজন করা হচ্ছে
+Weighs both models and lets both read ordinary text, or your own.	দুটি মডেলকেই ওজন করে এবং দুটিকেই সাধারণ লেখা বা আপনার লেখা পড়তে দেয়।
+Weighs both models and shows how far each piece moved. With your own data it also says how good the answers are.	দুটি মডেলকেই ওজন করে এবং দেখায় প্রতিটি টুকরো কতটা সরেছে। আপনার নিজের ডেটা দিলে উত্তর কতটা ভালো তা-ও বলে।
+What both models are asked	দুটি মডেলকেই যা জিজ্ঞেস করা হয়
+What was learned belongs to weights that this file names in its own way. Use Train for this model.	যা শেখা হয়েছে তা এমন ওয়েটের, যেগুলোর নাম এই ফাইল নিজের মতো করে দেয়। এই মডেলের জন্য “প্রশিক্ষণ” ব্যবহার করুন।
+Without block 5 the answer stays the same. May you delete the block?	ব্লক 5 ছাড়া উত্তর একই থাকে। ব্লকটি কি মুছে ফেলা যায়?
+Words it hesitates between	যেসব শব্দের মধ্যে দ্বিধা করে
+Write numbers from 0 to {}, such as 0-15, 20.	0 থেকে {} পর্যন্ত সংখ্যা লিখুন, যেমন 0-15, 20।
+X-ray	এক্স-রে
+Yes, it is useless	হ্যাঁ, ওটা অকেজো
+Yes. Now you see what each change does.	হ্যাঁ। এখন দেখা যাবে কোন পরিবর্তন কী করে।
+Yes. One question is not enough.	হ্যাঁ। একটি প্রশ্ন যথেষ্ট নয়।
+Yes. Take the change off the list and all is as before.	হ্যাঁ। তালিকা থেকে পরিবর্তনটি বাদ দিলেই সব আগের মতো।
+You changed a model. Is it better now? Ask the old one and the new one the same questions.	আপনি একটি মডেল বদলেছেন। এখন কি সেটি আরও ভালো? পুরোনো আর নতুনটিকে একই প্রশ্ন করুন।
+You made two changes, and the model got worse. What now?	আপনি দুটি পরিবর্তন করলেন, আর মডেলটি খারাপ হয়ে গেল। এখন কী করবেন?
+You try a change and do not like it. What happened to your model file?	আপনি একটি পরিবর্তন করে দেখলেন, পছন্দ হলো না। আপনার মডেল ফাইলের কী হলো?
+Your open model, in pieces. Drag a block to move it, away from the model to take it out, and see at once what the model says without it. Every change is a try: the original file never changes.	আপনার খোলা মডেল, টুকরো টুকরো। সরাতে ব্লকটি টানুন, বাদ দিতে মডেল থেকে দূরে টানুন, আর সাথে সাথেই দেখুন সেটি ছাড়া মডেল কী বলে। প্রতিটি পরিবর্তন শুধু একটি চেষ্টা: মূল ফাইল কখনো বদলায় না।
+another answer	অন্য উত্তর
+block 1 a bit louder	ব্লক 1 একটু জোরে
+block 2 at half	ব্লক 2 অর্ধেক
+block 5 out	ব্লক 5 বাদ
+block 7 twice	ব্লক 7 দুবার
+blocks 4 and 5 swapped	ব্লক 4 ও 5 অদলবদল
+leans {} (1 with, -1 without)	ঝোঁক {} (1 আচরণসহ, -1 ছাড়া)
+model file	মডেল ফাইল
+noise in block 3	ব্লক 3-এ নয়েজ
+old skills	পুরোনো দক্ষতা
+out ↑ in ↓	আউটপুট ↑ ইনপুট ↓
+the list: {} KB	তালিকা: {} KB
+the model that runs	যে মডেলটি চলে
+the new job	নতুন কাজ
+was	আগে
+{} (changed)	{} (বদলানো)
+{} alike	{} মিল
+{} as it was	{} আগে যেমন ছিল
+{} changed	{} বদলানো হয়েছে
+{} changed places	{} জায়গা বদলেছে
+{} doubled	{} দ্বিগুণ করা হয়েছে
+{} has no blocks named like these.	{}-এ এমন নামের কোনো ব্লক নেই।
+{} moved	{} অন্য জায়গায় নেওয়া হয়েছে
+{} numbers painted	{}টি সংখ্যা রং করা হয়েছে
+{} taken out	{} সরানো হয়েছে
+{} words a second	সেকেন্ডে {}টি শব্দ
+{} {} of {}	{} {} / {}
+{}: drag it along the model to move it, or away from it to take it out	{}: জায়গা বদলাতে মডেল বরাবর টানুন, বাদ দিতে দূরে টানুন
+3-D scene	3-D দৃশ্য
+Add questions of your own.	নিজের প্রশ্ন যোগ করুন।
+Add the example to see how a plugin works.	প্লাগইন কীভাবে কাজ করে দেখতে উদাহরণটি যোগ করুন।
+Add two or more models here.	এখানে দুই বা তার বেশি মডেল যোগ করুন।
+After some rounds you see which one you really prefer.	কয়েক রাউন্ড পরে বুঝবেন আসলে কোনটি আপনার বেশি পছন্দ।
+And as a program you can copy.	আর একটি প্রোগ্রাম হিসেবে, যা আপনি কপি করতে পারেন।
+And some that do not.	আর এমন কিছু, যাদের সেই মিল নেই।
+Ask the model something.	মডেলকে কিছু জিজ্ঞাসা করুন।
+Ask the old and the new model the same question.	পুরোনো ও নতুন মডেলকে একই প্রশ্ন করুন।
+Ask what you like, and choose the better answer.	যা ইচ্ছা জিজ্ঞাসা করুন, আর ভালো উত্তরটি বাছুন।
+Build a world out of what the model just did.	মডেল এইমাত্র যা করল তা দিয়ে একটি জগৎ বানান।
+Build one model from all slices, and see whether it still makes sense.	সব অংশ দিয়ে একটি মডেল বানান, আর দেখুন এখনও তার কথার মানে হয় কি না।
+Can the file run hidden code? The answer is here.	ফাইলটি কি লুকানো কোড চালাতে পারে? উত্তর এখানে।
+Change its sizes, and see at once how big it gets.	এর মাপ বদলান, আর সঙ্গে সঙ্গে দেখুন কত বড় হয়।
+Change one word of the prompt.	প্রম্পটের একটি শব্দ বদলান।
+Change the size, and see how much more work it takes.	আকার বদলান, আর দেখুন কাজ কতটা বাড়ে।
+Check it: take a part out, and see whether the answer falls.	যাচাই করুন: একটি অংশ সরান, আর দেখুন উত্তর ভেঙে পড়ে কি না।
+Check what the card says against the file itself.	কার্ড যা বলে, তা ফাইলের সঙ্গে মিলিয়ে দেখুন।
+Choose a kind of change.	এক ধরনের পরিবর্তন বাছুন।
+Choose a model file or a folder to keep an eye on.	নজর রাখতে একটি মডেল ফাইল বা ফোল্ডার বাছুন।
+Choose a neuron by its number, or leave it empty.	নম্বর দিয়ে একটি নিউরন বাছুন, বা খালি রাখুন।
+Choose a pair, such as positive and negative.	একটি জোড়া বাছুন, যেমন ইতিবাচক ও নেতিবাচক।
+Choose a person, or write what somebody has liked so far.	একজন মানুষ বাছুন, বা কেউ এ পর্যন্ত কী পছন্দ করেছেন লিখুন।
+Choose a question about the model.	মডেল নিয়ে একটি প্রশ্ন বাছুন।
+Choose a result to see what is in it, then open it.	একটি ফল বেছে দেখুন তাতে কী আছে, তারপর খুলুন।
+Choose a second model.	দ্বিতীয় একটি মডেল বাছুন।
+Choose a text, or write your own.	একটি লেখা বাছুন, বা নিজেরটি লিখুন।
+Choose a training folder with several saved steps.	কয়েকটি সংরক্ষিত ধাপ আছে এমন একটি প্রশিক্ষণ ফোল্ডার বাছুন।
+Choose an exercise from this list.	এই তালিকা থেকে একটি অনুশীলন বাছুন।
+Choose another model.	অন্য একটি মডেল বাছুন।
+Choose another voice or speed.	অন্য কণ্ঠ বা গতি বাছুন।
+Choose any page of the app.	অ্যাপের যেকোনো পৃষ্ঠা বাছুন।
+Choose how deep the explanations go.	ব্যাখ্যা কতটা গভীরে যাবে বেছে নিন।
+Choose how far it looks ahead.	সে কত দূর সামনে দেখবে বেছে নিন।
+Choose how hard to push.	কত জোরে ঠেলবেন বেছে নিন।
+Choose one, and its numbers show beside the list.	একটি বাছুন, তার সংখ্যাগুলো তালিকার পাশে দেখা যাবে।
+Choose the data and the kind of model here.	ডেটা ও মডেলের ধরন এখানে বাছুন।
+Choose the kind of model, and see its size before you download it.	মডেলের ধরন বাছুন, আর ডাউনলোডের আগে আকার দেখে নিন।
+Choose the layer to look at.	যে লেয়ারটি দেখবেন তা বাছুন।
+Choose the model. The open one is taken by itself.	মডেল বাছুন। খোলা মডেলটি নিজে থেকেই নেওয়া হয়।
+Choose what to look for, such as the feeling of a text.	কী খুঁজবেন বাছুন, যেমন একটি লেখার অনুভূতি।
+Choose what you need. This one is a good start for most computers.	আপনার যা দরকার বাছুন। বেশির ভাগ কম্পিউটারের জন্য এটি ভালো শুরু।
+Choose where the model will run. Here you see where it fits.	মডেলটি কোথায় চলবে বেছে নিন। কোথায় জায়গা হবে এখানে দেখা যায়।
+Choose which layers it takes.	কোন লেয়ারগুলো নেবে বাছুন।
+Choose which weak points to test.	কোন দুর্বলতাগুলো পরীক্ষা করবেন বাছুন।
+Choose who the explanation is for.	ব্যাখ্যাটি কার জন্য, বেছে নিন।
+Choose your language. The app has 25.	আপনার ভাষা বাছুন। অ্যাপে 25টি আছে।
+Clean it with one press. Every step can be undone.	এক চাপে পরিষ্কার করুন। প্রতিটি ধাপ ফিরিয়ে নেওয়া যায়।
+Click it to take a model apart	একটি মডেল খুলে আলাদা করতে এতে ক্লিক করুন
+Colour the points by a column.	একটি কলাম অনুযায়ী বিন্দুগুলো রঙ করুন।
+Colour the words by how sure the model was of each.	মডেল কোন শব্দে কতটা নিশ্চিত ছিল, সেই অনুযায়ী শব্দ রঙ করুন।
+Come closer with these buttons, or by scrolling.	এই বোতামগুলো দিয়ে বা স্ক্রল করে কাছে আসুন।
+Compare all your earlier trainings.	আপনার আগের সব প্রশিক্ষণ তুলনা করুন।
+Compare two prompts on the same task.	একই কাজে দুটি প্রম্পট তুলনা করুন।
+Compare two texts, such as one with a mistake and one without.	দুটি লেখা তুলনা করুন, যেমন একটি ভুলসহ আর একটি ভুল ছাড়া।
+Compare with earlier runs and other models.	আগের রান ও অন্য মডেলের সঙ্গে তুলনা করুন।
+Compare with other machines.	অন্য মেশিনের সঙ্গে তুলনা করুন।
+Connect an AI assistant with this.	এটি দিয়ে একটি AI অ্যাসিস্ট্যান্ট যুক্ত করুন।
+Connect the assistant here.	অ্যাসিস্ট্যান্টকে এখানে যুক্ত করুন।
+Copy a line to try it in a terminal.	একটি লাইন কপি করে টার্মিনালে চেষ্টা করুন।
+Copy the commands that start it there.	যে কমান্ডগুলো সেখানে এটি চালু করে, সেগুলো কপি করুন।
+Drag blocks onto the canvas and connect them.	ব্লকগুলো ক্যানভাসে টেনে এনে যুক্ত করুন।
+Drag the pieces of a model, change its weights, teach it with your data, and compare both answers. The original file never changes.	মডেলের টুকরোগুলো টানুন, ওয়েট বদলান, নিজের ডেটা দিয়ে শেখান, আর দুটি উত্তর তুলনা করুন। মূল ফাইল কখনো বদলায় না।
+Drop a file here, or write the name of a dataset.	এখানে একটি ফাইল ছাড়ুন, বা একটি ডেটাসেটের নাম লিখুন।
+Drop a picture here, or use the example.	একটি ছবি এখানে ছাড়ুন, বা উদাহরণটি ব্যবহার করুন।
+Drop a recording here, or use the example.	একটি রেকর্ডিং এখানে ছাড়ুন, বা উদাহরণটি ব্যবহার করুন।
+Drop a table of numbers over time here, or use the example.	সময়ের সঙ্গে বদলানো সংখ্যার একটি টেবিল এখানে ছাড়ুন, বা উদাহরণটি ব্যবহার করুন।
+Drop the logs of a training here.	কোনো প্রশিক্ষণের লগ এখানে ছাড়ুন।
+Drop your own file here, or keep the example.	আপনার নিজের ফাইল এখানে ছাড়ুন, বা উদাহরণটিই রাখুন।
+Every block is a part of your model. Drag one away to take it out, or to a new place.	প্রতিটি ব্লক আপনার মডেলের একটি অংশ। বাদ দিতে একটিকে টেনে সরান, বা নতুন জায়গায় নিন।
+Every dot is one thing, every line a link. Pull to look around, click a dot to choose it.	প্রতিটি বিন্দু একটি জিনিস, প্রতিটি রেখা একটি সংযোগ। চারপাশ দেখতে টানুন, বাছতে বিন্দুতে ক্লিক করুন।
+Every number gives another picture. Press for the next one.	প্রতিটি সংখ্যা আলাদা ছবি দেয়। পরেরটির জন্য চাপুন।
+Every page shows you around	প্রতিটি পৃষ্ঠা নিজেই ঘুরিয়ে দেখায়
+Every part of the model is a box. Click one to read what it does.	মডেলের প্রতিটি অংশ একটি বাক্স। কোনোটিতে ক্লিক করে পড়ুন সেটি কী করে।
+Every place in this landscape is a slightly different model.	এই ল্যান্ডস্কেপের প্রতিটি জায়গা একটু আলাদা একটি মডেল।
+Every point is a word. Hold and pull to turn the cloud.	প্রতিটি বিন্দু একটি শব্দ। মেঘ ঘোরাতে চেপে ধরে টানুন।
+Every point is one row. Pull to turn, click a point to read it.	প্রতিটি বিন্দু একটি সারি। ঘোরাতে টানুন, পড়তে বিন্দুতে ক্লিক করুন।
+Every square is one attention head. The colours show what it is good at.	প্রতিটি বর্গ একটি অ্যাটেনশন হেড। সেটি কীসে ভালো, রঙে তা বোঝা যায়।
+Every word you do not know is explained here with a picture.	যে শব্দ জানেন না, তার প্রতিটি এখানে ছবি দিয়ে বোঝানো আছে।
+Everything the app can do has a name you can write here.	অ্যাপ যা যা পারে, সবকিছুর একটি নাম আছে, যা এখানে লিখতে পারেন।
+Explain gravity in one sentence	এক বাক্যে মহাকর্ষ বোঝাও
+Fill an empty part with what is known about the model.	মডেল সম্পর্কে যা জানা আছে তা দিয়ে একটি ফাঁকা অংশ পূরণ করুন।
+Find a word among them.	তাদের মধ্যে একটি শব্দ খুঁজুন।
+Find empty, doubled and strange rows.	খালি, দুবার থাকা ও অদ্ভুত সারি খুঁজুন।
+Find every model on this computer.	এই কম্পিউটারের সব মডেল খুঁজুন।
+Find out whether the test was already in the training data.	পরীক্ষাটি আগে থেকেই প্রশিক্ষণের ডেটায় ছিল কি না জেনে নিন।
+Find out which words and layers made the answer.	কোন শব্দ ও লেয়ার উত্তরটি তৈরি করেছে, জেনে নিন।
+Find out why it chose one word and not another.	সে কেন একটি শব্দ বাছল আর অন্যটি নয়, জেনে নিন।
+Find rows whose label looks wrong.	যে সারিগুলোর লেবেল ভুল মনে হয়, সেগুলো খুঁজুন।
+Find the block you need.	আপনার যে ব্লকটি দরকার তা খুঁজুন।
+Find the layer where the two part ways.	যে লেয়ারে দুটির পথ আলাদা হয়, সেটি খুঁজুন।
+Find the layers that know it.	যে লেয়ারগুলো তা জানে, সেগুলো খুঁজুন।
+Find where in the model this idea lives.	এই ধারণাটি মডেলের কোথায় থাকে, খুঁজে বের করুন।
+Fly through the layers from the first to the last.	প্রথম লেয়ার থেকে শেষ পর্যন্ত উড়ে যান।
+Follow one word through all layers.	একটি শব্দকে সব লেয়ারের ভেতর দিয়ে অনুসরণ করুন।
+Gather the changes in a recipe.	পরিবর্তনগুলো একটি রেসিপিতে জড়ো করুন।
+Give a text the model may have learned by heart.	এমন একটি লেখা দিন যা মডেলের মুখস্থ থাকতে পারে।
+Give texts that have something in common.	এমন কিছু লেখা দিন যাদের মধ্যে কোনো মিল আছে।
+Go from layer to layer: dots learn from the dots they are linked to.	এক লেয়ার থেকে আরেক লেয়ারে যান: বিন্দুরা তাদের সঙ্গে যুক্ত বিন্দু থেকে শেখে।
+Go step by step to see what each layer does.	ধাপে ধাপে এগিয়ে দেখুন প্রতিটি লেয়ার কী করে।
+Go through the layers and heads. Each one looks for something else.	লেয়ার ও হেডগুলো ঘুরে দেখুন। প্রতিটি আলাদা কিছু খোঁজে।
+Go through the picture one step at a time.	ছবিটি এক ধাপ করে এগিয়ে নিন।
+Go to another layer.	অন্য লেয়ারে যান।
+Good morning! How are you?	সুপ্রভাত! কেমন আছেন?
+Got it	বুঝেছি
+Have it read aloud as it plays.	চলার সময় পড়ে শোনাতে দিন।
+Hello, world!	হ্যালো, পৃথিবী!
+Hold and pull to look around, scroll to walk in.	চারপাশ দেখতে চেপে ধরে টানুন, ভেতরে যেতে স্ক্রল করুন।
+Hold and pull to turn it, scroll to come closer.	ঘোরাতে চেপে ধরে টানুন, কাছে আসতে স্ক্রল করুন।
+Hold and pull to turn the model round.	মডেল ঘোরাতে চেপে ধরে টানুন।
+I love this	এটা আমার খুব ভালো লাগে
+It is kept with the model and the place you were at.	এটি মডেল ও আপনি যেখানে ছিলেন সেই জায়গার সঙ্গে রাখা থাকে।
+Its wrong answers gather here, sorted by kind of mistake.	তার ভুল উত্তরগুলো এখানে জমা হয়, ভুলের ধরন অনুযায়ী সাজানো।
+Keep it as a sound file.	এটি একটি সাউন্ড ফাইল হিসেবে রাখুন।
+Know some of it already? A few questions find your place.	কিছুটা আগে থেকেই জানেন? কয়েকটি প্রশ্ন আপনার জায়গা খুঁজে দেবে।
+Knowing is not using. This checks whether it matters.	জানা মানেই ব্যবহার করা নয়। এতে কিছু আসে যায় কি না, এখানে যাচাই হয়।
+Lay out the words as points in space.	শব্দগুলোকে মহাশূন্যে বিন্দুর মতো ছড়িয়ে দিন।
+Layer 3 looks strange	লেয়ার 3 অদ্ভুত দেখাচ্ছে
+Leave out one expert after another, and see which ones the model needs.	একটির পর একটি বিশেষজ্ঞ বাদ দিন, আর দেখুন মডেলের কাকে দরকার।
+Lessons can be read aloud. Turn the voice on or off here.	পাঠগুলো পড়ে শোনানো যায়। এখানে কণ্ঠ চালু বা বন্ধ করুন।
+Let a model read a protein and say what a change would do.	একটি মডেলকে প্রোটিন পড়তে দিন, সে বলবে কোনো পরিবর্তন কী করবে।
+Let the app find groups in it.	অ্যাপকে এর মধ্যে দল খুঁজতে দিন।
+Let the model read many texts, and see what wakes each feature.	মডেলকে অনেক লেখা পড়তে দিন, আর দেখুন প্রতিটি ফিচারকে কী জাগায়।
+Listen to the voice. It is made on your computer.	কণ্ঠটি শুনুন। এটি আপনার কম্পিউটারেই তৈরি।
+Listen to the weights as music.	ওয়েটগুলো সংগীত হিসেবে শুনুন।
+Look for new kinds of models in other projects.	অন্য প্রকল্পে নতুন ধরনের মডেল খুঁজুন।
+Look for private things it may give away.	সে ফাঁস করতে পারে এমন ব্যক্তিগত তথ্য খুঁজুন।
+Look further around, or closer.	আরও দূরে দেখুন, বা কাছ থেকে।
+Look through every token the model knows.	মডেল যত টোকেন জানে, সব ঘুরে দেখুন।
+Look up any word here. Each has its own picture.	যেকোনো শব্দ এখানে খুঁজুন। প্রতিটির নিজের ছবি আছে।
+Low is careful, high is more surprising.	কম মানে সাবধানী, বেশি মানে আরও চমক।
+Measure how fast this computer really is.	এই কম্পিউটার আসলে কত দ্রুত, মাপুন।
+Measure where the time goes, layer by layer.	সময় কোথায় যায় মাপুন, লেয়ার ধরে ধরে।
+Mindbreaker takes a model apart, so you can change its pieces.	Mindbreaker মডেলকে খুলে আলাদা করে, যাতে আপনি তার টুকরোগুলো বদলাতে পারেন।
+Mindbreaker: take any model apart	Mindbreaker: যেকোনো মডেল খুলে আলাদা করুন
+More creativity gives more surprising words.	সৃজনশীলতা বাড়ালে আরও চমকে দেওয়া শব্দ আসে।
+Move over one to read its numbers.	কোনোটির উপর গিয়ে তার সংখ্যাগুলো পড়ুন।
+Never show these	এগুলো আর দেখাবেন না
+Open a messy example, or a table of your own.	একটি অগোছালো উদাহরণ খুলুন, বা নিজের টেবিল।
+Open an example of an agent at work.	কাজ করছে এমন একটি এজেন্টের উদাহরণ খুলুন।
+Open an example, or a file of your own.	একটি উদাহরণ খুলুন, বা নিজের একটি ফাইল।
+Open one to play it again, as it happened.	একটি খুলুন, যেমন ঘটেছিল ঠিক তেমনই আবার চলবে।
+Open one with a press.	এক চাপে একটি খুলুন।
+Or ask a question of your own.	অথবা নিজের একটি প্রশ্ন করুন।
+Or drop a model file anywhere on this window to open it.	অথবা একটি মডেল ফাইল এই উইন্ডোর যেকোনো জায়গায় ছেড়ে দিন, খুলে যাবে।
+Or go through it line by line and watch every value.	অথবা এক এক লাইন করে চালিয়ে প্রতিটি মান দেখুন।
+Or look for relatives among all your models.	অথবা আপনার সব মডেলের মধ্যে আত্মীয় খুঁজুন।
+Or save it as a file.	অথবা ফাইল হিসেবে সংরক্ষণ করুন।
+Or see the same words on a flat map.	অথবা একই শব্দগুলো একটি সমতল মানচিত্রে দেখুন।
+Or take one of the ready ideas.	অথবা তৈরি ভাবনাগুলোর একটি নিন।
+Or take one that comes with the app.	অথবা অ্যাপের সঙ্গে আসা একটি নিন।
+Or teach a finished model something new with your own data.	অথবা নিজের ডেটা দিয়ে একটি তৈরি মডেলকে নতুন কিছু শেখান।
+Or test it here at once.	অথবা এখানেই এখনই পরীক্ষা করুন।
+Or try many words at once.	অথবা একসঙ্গে অনেক শব্দ চেষ্টা করুন।
+Or walk around inside it with a headset.	অথবা হেডসেট পরে এর ভেতরে হাঁটুন।
+Other kinds of models are here to compare with yours.	আপনার মডেলের সঙ্গে তুলনা করতে এখানে অন্য ধরনের মডেল আছে।
+Pages no longer show what to do when you first open them. Settings brings it back.	পৃষ্ঠা প্রথমবার খুললে কী করতে হয় তা আর দেখানো হবে না। সেটিংস থেকে এটি ফিরিয়ে আনা যায়।
+Parts of one are put into the other, to find the part that decides.	একটির অংশ অন্যটিতে বসানো হয়, যাতে যে অংশ ঠিক করে দেয় সেটি পাওয়া যায়।
+Play it again and see every step it took.	আবার চালিয়ে তার প্রতিটি ধাপ দেখুন।
+Practice what you learned with short exercises.	যা শিখলেন তা ছোট ছোট অনুশীলনে ঝালিয়ে নিন।
+Press here to see the model at work, step by step.	মডেলকে ধাপে ধাপে কাজ করতে দেখতে এখানে চাপুন।
+Pull the map to move it. Click a part to read what it does.	মানচিত্র টেনে সরান। কোনো অংশে ক্লিক করে পড়ুন সেটি কী করে।
+Pull to move the plan, scroll to come closer.	নকশা সরাতে টানুন, কাছে আসতে স্ক্রল করুন।
+Pull to turn it. Valleys are good models.	ঘোরাতে টানুন। উপত্যকাগুলো ভালো মডেল।
+Push the model toward a word, and see how its answer changes.	মডেলকে একটি শব্দের দিকে ঠেলুন, আর দেখুন উত্তর কীভাবে বদলায়।
+Read a genome along its whole length.	একটি জিনোম তার পুরো দৈর্ঘ্য ধরে পড়ুন।
+Read every question with the model's answer.	মডেলের উত্তরসহ প্রতিটি প্রশ্ন পড়ুন।
+Read the answer with and without the push, side by side.	ঠেলা দিয়ে ও না দিয়ে, দুটি উত্তর পাশাপাশি পড়ুন।
+Reading a prompt and writing a word cost different work. Compare them.	প্রম্পট পড়া আর শব্দ লেখায় আলাদা রকম খাটনি। দুটি তুলনা করুন।
+Run a test, and see how good or fast the model is.	একটি পরীক্ষা চালান, আর দেখুন মডেল কতটা ভালো বা দ্রুত।
+Run it and see what it prints. Nothing on your computer can break.	চালান, আর দেখুন কী ছাপে। আপনার কম্পিউটারে কিছুই নষ্ট হতে পারে না।
+Run it to see which texts mean nearly the same.	চালিয়ে দেখুন কোন লেখাগুলোর মানে প্রায় একই।
+Run it, and read the answer below.	চালান, আর নিচে উত্তর পড়ুন।
+Run it, and see the numbers go through every layer.	চালান, আর দেখুন সংখ্যাগুলো প্রতিটি লেয়ারের ভেতর দিয়ে যাচ্ছে।
+Run the whole flow, from left to right.	পুরো ফ্লো চালান, বাঁ থেকে ডানে।
+Save all of it as a report.	সবটা একটি রিপোর্ট হিসেবে সংরক্ষণ করুন।
+Save the card, ready to publish.	কার্ডটি সংরক্ষণ করুন, প্রকাশের জন্য তৈরি।
+Say in your own words what should change.	কী বদলানো দরকার, নিজের ভাষায় বলুন।
+Say what the picture should show.	ছবিতে কী থাকবে বলুন।
+Scan every weight, slice by slice.	প্রতিটি ওয়েট স্লাইস ধরে ধরে দেখুন।
+Search Kaggle for models and data here.	এখানে Kaggle-এ মডেল ও ডেটা খুঁজুন।
+Search more than a thousand algorithms.	এক হাজারেরও বেশি অ্যালগরিদমে খুঁজুন।
+See an example first.	আগে একটি উদাহরণ দেখুন।
+See how much each word helped.	প্রতিটি শব্দ কতটা সাহায্য করেছে, দেখুন।
+See how much of it the model can say on its own.	মডেল নিজে থেকে এর কতটা বলতে পারে, দেখুন।
+See how surprising each word is for the model. Lower is better.	প্রতিটি শব্দ মডেলকে কতটা চমকে দেয় দেখুন। কম হলে ভালো।
+See how the answer changes with it.	তাতে উত্তর কীভাবে বদলায়, দেখুন।
+See how the model changed while it learned.	শেখার সময় মডেল কীভাবে বদলেছে, দেখুন।
+See it in charts.	চার্টে দেখুন।
+See its curves, and what they say about it.	এর বক্ররেখাগুলো দেখুন, আর সেগুলো কী বলে।
+See the important ones first.	জরুরিগুলো আগে দেখুন।
+See the model's guess after every layer. Watch the answer come up.	প্রতিটি লেয়ারের পরে মডেলের অনুমান দেখুন। উত্তরটি ফুটে উঠতে দেখুন।
+See the most important things to do on this page, acted out	এই পৃষ্ঠার সবচেয়ে জরুরি কাজগুলো করে দেখানো হবে, দেখুন
+See the result in another way.	ফলটি অন্যভাবে দেখুন।
+See the same as a chance for each layer.	একই জিনিস প্রতিটি লেয়ারের সম্ভাবনা হিসেবে দেখুন।
+See the sound as the model sees it.	মডেল যেভাবে দেখে, শব্দটি সেভাবে দেখুন।
+See the weights as a picture instead of numbers.	ওয়েটগুলো সংখ্যার বদলে ছবি হিসেবে দেখুন।
+See this for every layer. One that stands out deserves a look.	প্রতিটি লেয়ারের জন্য এটি দেখুন। যেটি আলাদা দেখায়, সেটি ভালো করে দেখা দরকার।
+See what differs, from the shape down to every weight.	কী আলাদা দেখুন, আকৃতি থেকে শুরু করে প্রতিটি ওয়েট পর্যন্ত।
+See what each earlier choice did for the answer.	আগের প্রতিটি পছন্দ উত্তরে কী প্রভাব ফেলেছে, দেখুন।
+See what is in every column.	প্রতিটি কলামে কী আছে দেখুন।
+See what the model costs with daily use.	রোজ ব্যবহার করলে মডেলের খরচ কত, দেখুন।
+See what the model keeps in memory after every word.	প্রতিটি শব্দের পরে মডেল স্মৃতিতে কী রাখে, দেখুন।
+See when it made up its mind about one word.	একটি শব্দ নিয়ে সে কখন মন স্থির করল, দেখুন।
+See where it was sure and still wrong.	কোথায় সে নিশ্চিত থেকেও ভুল করেছে, দেখুন।
+See whether it stays the same when you ask again.	আবার জিজ্ঞাসা করলে একই থাকে কি না দেখুন।
+See whether one was made from the other.	একটি অন্যটি থেকে তৈরি কি না দেখুন।
+See whether there is a newer version.	নতুন কোনো সংস্করণ আছে কি না দেখুন।
+See whether your computer has room for this model.	আপনার কম্পিউটারে এই মডেলের জায়গা আছে কি না দেখুন।
+See which dots the model thinks are alike.	মডেল কোন বিন্দুগুলোকে একই রকম ভাবে, দেখুন।
+See which expert takes care of which word.	কোন বিশেষজ্ঞ কোন শব্দ সামলায়, দেখুন।
+See which experts the model has, and how big each one is.	মডেলে কোন কোন বিশেষজ্ঞ আছে, আর প্রতিটি কত বড়, দেখুন।
+See which languages need more tokens for the same words.	দেখুন একই কথার জন্য কোন ভাষায় বেশি টোকেন লাগে।
+See which parts of the model need the most memory.	মডেলের কোন অংশে সবচেয়ে বেশি মেমরি লাগে, দেখুন।
+See which parts of the picture it looked at.	ছবির কোন অংশগুলোর দিকে সে তাকিয়েছে, দেখুন।
+See which parts work together to make the answer.	কোন অংশগুলো মিলে উত্তর তৈরি করে, দেখুন।
+See which rows are hard for this model.	কোন সারিগুলো এই মডেলের জন্য কঠিন, দেখুন।
+See which texts wake it, and what it does then.	কোন লেখাগুলো তাকে জাগায়, আর তখন সে কী করে, দেখুন।
+See which words each word looks back at.	প্রতিটি শব্দ পিছনের কোন শব্দগুলোর দিকে তাকায়, দেখুন।
+See which words it looked at for each word it wrote.	প্রতিটি শব্দ লিখতে সে কোন শব্দগুলোর দিকে তাকিয়েছে, দেখুন।
+Set your electricity price.	আপনার বিদ্যুতের দাম দিন।
+Show me	আমাকে দেখান
+Show me on first visit	প্রথমবার এলে আমাকে দেখান
+Show me what I can do on this page	এই পৃষ্ঠায় কী কী করতে পারি, আমাকে দেখান
+Show only the rows with a word in them.	শুধু যে সারিগুলোতে একটি শব্দ আছে সেগুলো দেখান।
+Show them all again	সবগুলো আবার দেখান
+Show what to do the first time a page is opened	পৃষ্ঠা প্রথমবার খুললে কী করা যায় দেখান
+Simple shows the everyday pages, Advanced shows all.	“সহজ” রোজকার পৃষ্ঠাগুলো দেখায়, “উন্নত” সব দেখায়।
+Spectra compare how the layers use their weights.	স্পেকট্রা তুলনা করে দেখায় লেয়ারগুলো তাদের ওয়েট কীভাবে ব্যবহার করে।
+Start again with nothing in its memory.	খালি স্মৃতি নিয়ে আবার শুরু করুন।
+Start from a known design.	চেনা একটি নকশা দিয়ে শুরু করুন।
+Start here: a small model opens at once, without a download.	এখান থেকে শুরু করুন: ডাউনলোড ছাড়াই একটি ছোট মডেল সঙ্গে সঙ্গে খোলে।
+Start with the first lesson. Each one is short and has a moving picture.	প্রথম পাঠ দিয়ে শুরু করুন। প্রতিটি পাঠ ছোট, আর তাতে একটি চলমান ছবি আছে।
+Start, and watch the mistakes get fewer.	শুরু করুন, আর ভুল কমতে দেখুন।
+Still not clear? Ask in your own words.	এখনও পরিষ্কার নয়? নিজের ভাষায় জিজ্ঞাসা করুন।
+Stop whenever you like, and go step by step.	যখন ইচ্ছা থামুন, আর ধাপে ধাপে এগোন।
+Switch the best ones off, and see how much worse the model gets.	সেরাগুলো বন্ধ করুন, আর দেখুন মডেল কতটা খারাপ হয়।
+Take a slice of layers from a model.	একটি মডেল থেকে লেয়ারের একটি অংশ নিন।
+Take all your notes with you.	আপনার সব নোট সঙ্গে নিয়ে যান।
+Take an example text, or your own.	একটি উদাহরণ লেখা নিন, বা নিজেরটি।
+Take an example, or drop your own table.	একটি উদাহরণ নিন, বা নিজের টেবিল ছাড়ুন।
+Take an example: two questions that differ in one word.	একটি উদাহরণ নিন: দুটি প্রশ্ন, যাদের একটি শব্দ আলাদা।
+Take it as LaTeX or Markdown.	এটি LaTeX বা Markdown হিসেবে নিন।
+Take the example quiz, or a file of your own questions.	উদাহরণ কুইজটি নিন, বা নিজের প্রশ্নের একটি ফাইল।
+Take the example, or a file with a model's answers.	উদাহরণটি নিন, বা মডেলের উত্তরসহ একটি ফাইল।
+Teach a small helper that finds clearer features.	একটি ছোট সহায়ককে শেখান, যে আরও স্পষ্ট ফিচার খুঁজে পায়।
+Teach it with your own data. The original file never changes.	নিজের ডেটা দিয়ে শেখান। মূল ফাইল কখনো বদলায় না।
+Test the agent on many tasks at once.	একসঙ্গে অনেক কাজে এজেন্টকে পরীক্ষা করুন।
+Test the model in Eval first.	আগে “মূল্যায়ন”-এ মডেলটি পরীক্ষা করুন।
+Test whether the explanation holds.	ব্যাখ্যাটি টেকে কি না পরীক্ষা করুন।
+The app then does each step of the search, and shows what it found.	তারপর অ্যাপ অনুসন্ধানের প্রতিটি ধাপ করে, আর কী পেল তা দেখায়।
+The assistant makes a plan. Nothing happens until you agree.	অ্যাসিস্ট্যান্ট একটি পরিকল্পনা করে। আপনি রাজি না হলে কিছুই হয় না।
+The brighter a place, the more it decides. Click it for details.	জায়গা যত উজ্জ্বল, উত্তর তত বেশি সে-ই ঠিক করে। বিস্তারিত দেখতে ক্লিক করুন।
+The capital of France is	ফ্রান্সের রাজধানী হলো
+The cat sat because it was tired	বিড়ালটি বসে পড়ল কারণ সে ক্লান্ত ছিল
+The cat sits on the mat	বিড়ালটি মাদুরের উপর বসে আছে
+The first time you open a page, a pointer acts out the most important things to do there.	কোনো পৃষ্ঠা প্রথমবার খুললে একটি পয়েন্টার সেখানকার সবচেয়ে জরুরি কাজগুলো করে দেখায়।
+The first time you open a page, a pointer acts out the most important things to do there. Press Show me at the top of a page to see them again.	কোনো পৃষ্ঠা প্রথমবার খুললে একটি পয়েন্টার সেখানকার সবচেয়ে জরুরি কাজগুলো করে দেখায়। আবার দেখতে পৃষ্ঠার উপরে “আমাকে দেখান” চাপুন।
+The model answers again and again, each time with one part hidden.	মডেল বারবার উত্তর দেয়, প্রতিবার একটি অংশ লুকিয়ে।
+The model answers every question, and you see its score.	মডেল প্রতিটি প্রশ্নের উত্তর দেয়, আর আপনি তার স্কোর দেখেন।
+The model gets tricky questions, and you see which ones it fails.	মডেলকে প্যাঁচালো প্রশ্ন করা হয়, আর আপনি দেখেন সে কোনগুলোতে ব্যর্থ হয়।
+The model reads all of it first, then writes its answer.	মডেল আগে সবটা পড়ে, তারপর উত্তর লেখে।
+The model reads it once. Then click a word to see what it did with it.	মডেল এটি একবার পড়ে। তারপর কোনো শব্দে ক্লিক করে দেখুন সে সেটি নিয়ে কী করেছে।
+The model says how the line goes on, and how sure it is.	মডেল বলে রেখাটি এরপর কেমন চলবে, আর সে কতটা নিশ্চিত।
+The model says what it sees.	মডেল কী দেখছে তা বলে।
+The model says what they may like next.	এরপর তাঁর কী ভালো লাগতে পারে, মডেল তা বলে।
+The model writes down what it hears.	মডেল যা শোনে তা লিখে ফেলে।
+The model writes, and every layer's thoughts become a landscape.	মডেল লেখে, আর প্রতিটি লেয়ারের ভাবনা একটি ল্যান্ডস্কেপ হয়ে ওঠে।
+The report says in words whether anything is wrong with the weights.	ওয়েটে কোনো সমস্যা আছে কি না, রিপোর্ট তা কথায় বলে দেয়।
+The same in plain words.	একই কথা সহজ ভাষায়।
+The same steps as equations.	একই ধাপগুলো সমীকরণ হিসেবে।
+The slowest parts come first.	সবচেয়ে ধীর অংশগুলো আগে আসে।
+The spectrum shows how much of the matrix is really used.	স্পেকট্রাম দেখায় ম্যাট্রিক্সের কতটা সত্যিই কাজে লাগে।
+The table is brown	টেবিলটি বাদামি
+The way of marking is chosen for you. Change it here.	নম্বর দেওয়ার পদ্ধতি আপনার জন্য বাছা আছে। এখানে বদলান।
+Then open the address shown here in the headset, and walk into the model.	তারপর এখানে দেখানো ঠিকানাটি হেডসেটে খুলুন, আর মডেলের ভেতরে ঢুকে পড়ুন।
+Then see how much of its quality it keeps.	তারপর দেখুন এর মান কতটা বজায় থাকে।
+Then test that it really answers.	তারপর পরীক্ষা করুন সত্যিই উত্তর দেয় কি না।
+Then train it on this computer.	তারপর এই কম্পিউটারেই প্রশিক্ষণ দিন।
+Then turn the idea up or down, and read the answer.	তারপর ধারণাটি বাড়ান বা কমান, আর উত্তরটি পড়ুন।
+Then write a changed copy. The original stays as it is.	তারপর বদলানো একটি কপি লিখুন। মূলটি যেমন ছিল তেমনই থাকে।
+There it is: drag a block and ask both	এই যে: একটি ব্লক টানুন আর দুটিকেই জিজ্ঞাসা করুন
+These equations use your model's real sizes. Move over a sign to see what it means.	এই সমীকরণগুলোতে আপনার মডেলের আসল আকার আছে। কোনো চিহ্নের উপর গিয়ে তার মানে দেখুন।
+They answer side by side.	তারা পাশাপাশি উত্তর দেয়।
+This button always takes you to a good next page.	এই বোতাম সবসময় আপনাকে পরের একটি ভালো পৃষ্ঠায় নিয়ে যায়।
+Tick this to follow a training while it runs.	চলমান প্রশিক্ষণ অনুসরণ করতে এখানে টিক দিন।
+Tick this to look at words it writes itself too.	মডেল নিজে যে শব্দ লেখে সেগুলোও দেখতে এখানে টিক দিন।
+To be, or not to be	হব, নাকি হব না
+Try them before anything is written.	কিছু লেখার আগে সেগুলো পরখ করুন।
+Turn a part up, down or off.	কোনো অংশ বাড়ান, কমান বা বন্ধ করুন।
+Turn a protein in 3-D.	একটি প্রোটিন 3-D-তে ঘোরান।
+Turn it on, and other programs on this computer can use the model.	চালু করুন, তাহলে এই কম্পিউটারের অন্য প্রোগ্রামও মডেলটি ব্যবহার করতে পারবে।
+Turn it on. Headset and computer must be on the same Wi-Fi.	চালু করুন। হেডসেট ও কম্পিউটার একই Wi-Fi-তে থাকতে হবে।
+Two minutes that show what the app can do.	অ্যাপ কী পারে তা দেখানো দুটি মিনিট।
+Two models answer without their names.	দুটি মডেল নাম না জানিয়ে উত্তর দেয়।
+Watch it run, step by step.	ধাপে ধাপে চলতে দেখুন।
+Watch it think: every word goes up through the layers.	তাকে ভাবতে দেখুন: প্রতিটি শব্দ লেয়ারগুলোর ভেতর দিয়ে উপরে ওঠে।
+Watch one picture turn slowly into another.	একটি ছবিকে ধীরে ধীরে আরেকটি হয়ে যেতে দেখুন।
+Watch one real training step on your model. The file does not change.	আপনার মডেলে প্রশিক্ষণের একটি আসল ধাপ দেখুন। ফাইল বদলায় না।
+Watch the picture come out of noise, step by step.	ধাপে ধাপে নয়েজ থেকে ছবিটি বেরিয়ে আসতে দেখুন।
+What you measured becomes the page of a paper.	আপনি যা মাপলেন, তা একটি গবেষণাপত্রের পৃষ্ঠা হয়ে যায়।
+What you run is kept here.	আপনি যা চালান তা এখানে থাকে।
+When it says 90% sure, is it right 9 times out of 10? This finds out.	যখন বলে 90% নিশ্চিত, তখন কি 10 বারে 9 বার ঠিক হয়? এখানে তা জানা যায়।
+Whenever it changes, you see what changed in the weights.	এটি যখনই বদলায়, ওয়েটে কী বদলাল তা দেখতে পাবেন।
+Where the model comes from, and what you may do with it.	মডেলটি কোথা থেকে এসেছে, আর এটি দিয়ে আপনি কী করতে পারেন।
+Write a message. Enter sends it.	একটি বার্তা লিখুন। Enter চাপলে চলে যাবে।
+Write a part of its name.	নামের একটু অংশ লিখুন।
+Write a prompt that stops before the answer.	এমন একটি প্রম্পট লিখুন যা উত্তরের আগে থেমে যায়।
+Write a prompt.	একটি প্রম্পট লিখুন।
+Write a sentence.	একটি বাক্য লিখুন।
+Write a task and a text, in one line.	এক লাইনে একটি কাজ ও একটি লেখা লিখুন।
+Write a text, and the model turns it into numbers that hold its meaning.	একটি লেখা লিখুন, মডেল তাকে এমন সংখ্যায় বদলায় যাতে তার মানে ধরা থাকে।
+Write a text. Each token becomes a block you can look at.	একটি লেখা লিখুন। প্রতিটি টোকেন একটি ব্লক হয়ে যায়, যা আপনি দেখতে পারেন।
+Write a word to find it. Words near it mean nearly the same.	একটি শব্দ লিখে খুঁজুন। কাছের শব্দগুলোর মানে প্রায় একই।
+Write anything, and see how the model cuts it into tokens.	যা খুশি লিখুন, আর দেখুন মডেল কীভাবে সেটি টোকেনে কাটে।
+Write one question for all of them.	সবার জন্য একটি প্রশ্ন লিখুন।
+Write or paste a text.	একটি লেখা লিখুন বা পেস্ট করুন।
+Write part of a name to find a group of weights.	একগুচ্ছ ওয়েট খুঁজতে নামের একটু অংশ লিখুন।
+Write the name of a part to fly there.	কোনো অংশের নাম লিখুন, উড়ে সেখানে যাবেন।
+Write what it should say.	সে কী বলবে লিখুন।
+Write what you are looking for. Millions of models are here.	কী খুঁজছেন লিখুন। এখানে লক্ষ লক্ষ মডেল আছে।
+Write what you noticed.	কী লক্ষ করলেন লিখুন।
+Write your program here.	আপনার প্রোগ্রাম এখানে লিখুন।
+Your own plugins show here, and you decide what each may do.	আপনার নিজের প্লাগইন এখানে দেখা যায়, আর কোনটি কী করতে পারবে আপনিই ঠিক করেন।
+a red fox in the snow	তুষারে একটি লাল শিয়াল
+a small chat model	একটি ছোট চ্যাট মডেল
+flowers	ফুল
+keep only the first 12 layers	শুধু প্রথম 12টি লেয়ার রাখো
+rose	গোলাপ

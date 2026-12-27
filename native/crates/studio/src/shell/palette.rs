@@ -89,6 +89,7 @@ pub enum Command {
     AskAi,
     AskView,
     Tour,
+    Guide,
     Onboarding,
     ToggleLayout,
     TryDemo,
@@ -179,6 +180,7 @@ impl Studio {
         out.push((Command::Import, format!("⇅ {}", tr(mark("Import…"))), shortcuts("⇧⌘I")));
         out.push((Command::Export, format!("⇅ {}", tr(mark("Export…"))), shortcuts("⇧⌘E")));
         out.push((Command::Tour, format!("▶ {}", tr(mark("Take the app tour"))), tr(mark("Tour"))));
+        out.push((Command::Guide, format!("▶ {}", tr(mark("Show me what I can do on this page"))), tr(mark("Tour"))));
         out.push((Command::ReplayIntro, format!("✦ {}", tr(mark("Replay launch intro"))), "ModelDive".into()));
         out.push((Command::Film, format!("▶ {}", tr(mark("Watch the introduction film"))), "ModelDive".into()));
         if self.history.can_back() {
@@ -225,6 +227,7 @@ impl Studio {
                     Command::AskAi => "Ask AI assistant chat",
                     Command::AskView => "Ask about this view assistant explain",
                     Command::Tour => "Take the app tour walkthrough guide features motion",
+                    Command::Guide => "Show me what I can do on this page help demo guide actions how",
                     Command::Onboarding => "Customise Personalise workspace modules onboarding setup beginner experience goal theme language wizard",
                     Command::ToggleLayout => "Switch Simple Advanced layout mode workspace controls",
                     Command::TryDemo => "Try Demo Model Instant offline beginner learn ai",
@@ -247,6 +250,7 @@ impl Studio {
                     | Command::Hub
                     | Command::Kaggle
                     | Command::Tour
+                    | Command::Guide
                     | Command::Onboarding
                     | Command::ToggleLayout
                     | Command::TryDemo
@@ -309,6 +313,7 @@ impl Studio {
             Command::AskAi => self.show_assistant(),
             Command::AskView => self.ask_about_view(),
             Command::Tour => self.open_tour(0),
+            Command::Guide => super::guide::request(),
             Command::Onboarding => self.open_onboarding(),
             Command::ToggleLayout => self.set_advanced_layout(!self.ctx.settings.advanced_controls),
             Command::TryDemo => self.open_demo_model(),
@@ -494,7 +499,7 @@ mod tool_tests {
             Command::Hub => "models.ready",
             Command::Kaggle => "kaggle.open",
             Command::AskAi | Command::AskView => "assistant.open",
-            Command::Tour | Command::Onboarding => "app.tour",
+            Command::Tour | Command::Guide | Command::Onboarding => "app.tour",
             Command::TryDemo => "model.example",
             Command::Film => "app.film",
             // The window's own: what the user undoes, looks up or replaces stays in their hands.

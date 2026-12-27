@@ -9793,8 +9793,8 @@ Score the fine-tuned adapter against your base model on held-out prompts.	टे
 Scrub to that layer and inspect which tokens the heads are actually attending to.	उस लेयर पर जाएँ और देखें कि अटेंशन हेड वास्तव में किन टोकन पर ध्यान दे रहे हैं।
 Search all views, workflows, and actions (⌘K)	सभी दृश्य, वर्कफ़्लो और क्रियाएँ खोजें (⌘K)
 Self-contained report with charts, prompt, layer/head, runs & notes	चार्ट, प्रॉम्प्ट, लेयर/हेड, रन और नोट्स के साथ स्वतंत्र रिपोर्ट
-Show all 95 pro tools →	सभी 95 प्रो टूल्स दिखाएँ →
-Show all 95 pro views in the sidebar	साइडबार में सभी 95 प्रो दृश्य दिखाएँ
+Show all 96 pro tools →	सभी 96 प्रो टूल्स दिखाएँ →
+Show all 96 pro views in the sidebar	साइडबार में सभी 96 प्रो दृश्य दिखाएँ
 Shrink a model for my computer	मेरे कंप्यूटर के लिए मॉडल छोटा करें
 Simple	सरल
 Software updates	सॉफ़्टवेयर अपडेट
@@ -9968,7 +9968,7 @@ votes	वोट
 25 Languages	25 भाषाएँ
 3-D & VR	3-D और VR
 36 Formats	36 फ़ॉर्मेट
-95 Views	95 व्यूज़
+96 Views	96 व्यूज़
 Activation patching needs non-empty prompts.	एक्टिवेशन पैचिंग के लिए गैर-रिक्त प्रॉम्प्ट आवश्यक हैं।
 Active RAM: {} MB	सक्रिय RAM: {} MB
 Algorithms (1,041)	एल्गोरिदम (1,041)
@@ -10068,7 +10068,7 @@ A blueprint of how data flows from input tokens through layers to the final next
 A model's identity card: how many parameters (weights) and stacked layers make up its brain.	मॉडल का परिचय पत्र: कितने पैरामीटर (वेट्स) और परतें मिलकर इसका दिमाग बनाती हैं।
 AI reads numbers, not letters. Every coloured piece below is one token ID fed into the network.	AI अक्षर नहीं, संख्याएँ पढ़ता है। नीचे हर रंगीन टुकड़ा नेटवर्क में जाने वाला एक टोकन ID है।
 Active workspace modules	सक्रिय वर्कस्पेस मॉड्यूल
-All 95 views, full controls, and telemetry in the top and status bars.	सभी 95 दृश्य, पूरे नियंत्रण, और शीर्ष व स्टेटस बार में टेलीमेट्री।
+All 96 views, full controls, and telemetry in the top and status bars.	सभी 96 दृश्य, पूरे नियंत्रण, और शीर्ष व स्टेटस बार में टेलीमेट्री।
 AlphaFold 3-D Proteins, Genomics, Datasets, Datasets 3-D & Recordings	AlphaFold 3-D प्रोटीन, जीनोमिक्स, डेटासेट, 3-D डेटासेट और रिकॉर्डिंग
 Attention & Inside Layers	अटेंशन और आंतरिक परतें
 Back to Overview	अवलोकन पर लौटें
@@ -10210,7 +10210,7 @@ Show a calm plain-English explanation strip at the top of key views in Simple mo
 Show machine learning & AI algorithms	मशीन लर्निंग और AI एल्गोरिदम दिखाएँ
 Show plain-English beginner guides inside views	दृश्यों के अंदर सरल शुरुआती गाइड दिखाएँ
 Shrink, fine-tune & build	छोटा करें, फाइन-ट्यून करें और बनाएँ
-Simple keeps everyday tools calm and focused; Advanced unlocks all 95 pro views and controls.	सरल मोड रोज़ के टूल शांत रखता है; उन्नत सभी 95 प्रो दृश्य और नियंत्रण खोलता है।
+Simple keeps everyday tools calm and focused; Advanced unlocks all 96 pro views and controls.	सरल मोड रोज़ के टूल शांत रखता है; उन्नत सभी 96 प्रो दृश्य और नियंत्रण खोलता है।
 Skip for now	अभी छोड़ें
 Skip setup	सेटअप छोड़ें
 Skip this version	यह संस्करण छोड़ें
@@ -10226,7 +10226,7 @@ Steady	संतुलित
 Step through neural network equations at Beginner level with plain explanations.	सरल व्याख्याओं के साथ शुरुआती स्तर पर न्यूरल नेटवर्क के समीकरण समझें।
 Stream remote models straight from the Hugging Face Hub	Hugging Face Hub से सीधे रिमोट मॉडल स्ट्रीम करें
 Style & pace	स्टाइल और गति
-Switch the whole app between Simple (calm, essential tools) and Advanced (all 95 pro views & controls)	पूरे ऐप को सरल (शांत, ज़रूरी टूल) और उन्नत (सभी 95 प्रो दृश्य और नियंत्रण) के बीच बदलें
+Switch the whole app between Simple (calm, essential tools) and Advanced (all 96 pro views & controls)	पूरे ऐप को सरल (शांत, ज़रूरी टूल) और उन्नत (सभी 96 प्रो दृश्य और नियंत्रण) के बीच बदलें
 Switch to Advanced layout	उन्नत लेआउट पर जाएँ
 Switch to Simple layout	सरल लेआउट पर जाएँ
 Taking a course or self-studying — interactive visuals & intuition	कोर्स कर रहे हैं या स्व-अध्ययन — इंटरैक्टिव दृश्य और सहज समझ
@@ -10278,7 +10278,7 @@ Nice! Press ⌘K anytime to jump even faster	बढ़िया! और ते�
 Open a model — or try the demo	एक मॉडल खोलें — या डेमो आज़माएँ
 Personalise ModelDive anytime	कभी भी ModelDive को अपने अनुसार ढालें
 Sidebar	साइडबार
-Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 95 pro views.	Simple रोज़मर्रा के टूल साफ और शांत रखता है। सभी 95 प्रो व्यू के लिए कभी भी Advanced पर स्विच करें।
+Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 96 pro views.	Simple रोज़मर्रा के टूल साफ और शांत रखता है। सभी 96 प्रो व्यू के लिए कभी भी Advanced पर स्विच करें।
 Simple or Advanced, anytime	कभी भी Simple या Advanced
 Stuck on a chart or term? Open Ask AI anytime — it sees your active view and explains it clearly.	किसी चार्ट या शब्द में अटक गए? कभी भी Ask AI खोलें — यह आपका सक्रिय व्यू देखकर सरल शब्दों में समझाता है।
 Switched live! Watch the sidebar update	लाइव बदल गया! साइडबार का अपडेट देखें
@@ -19969,3 +19969,641 @@ zip(said, truth) walks through both lists together. Count the hits and divide.	z
 {} words were said. {} were swapped, {} are missing, {} were added. What is the word error rate in %?	{} शब्द बोले गए। {} बदल गए, {} छूट गए, {} जुड़ गए। शब्द त्रुटि दर % में कितनी है?
 {} × {} × {} = {} runs to try	{} × {} × {} = {} रन आज़माने होंगे
 “{}”: with no blank between them, two l became one	“{}”: बीच में रिक्त चिह्न न होने से दो l एक हो गए
+"{}" is not a number, and this model answers with a number.	“{}” संख्या नहीं है, और यह मॉडल संख्या में जवाब देता है।
+"{}" is not one of the answers this model can give ({}…).	“{}” उन जवाबों में से नहीं है जो यह मॉडल दे सकता है ({}…)।
+0-15, 20 (blank: all)	0-15, 20 (ख़ाली: सभी)
+A behaviour is changed too, and that lives in the weights only after saving. Save a copy and open it.	एक व्यवहार भी बदला गया है, और वह सहेजने के बाद ही वेट में आता है। एक प्रति सहेजें और उसे खोलें।
+A copy is a model like any other. A small .mindbreaker file only holds the changes and opens the model with them.	प्रति भी किसी और मॉडल जैसा ही मॉडल है। एक छोटी .mindbreaker फ़ाइल में सिर्फ़ बदलाव होते हैं और वह मॉडल को उनके साथ खोलती है।
+A file (blank: the model's own example)	एक फ़ाइल (ख़ाली: मॉडल का अपना उदाहरण)
+A list of changes	बदलावों की सूची
+A model is a stack of blocks. Take one out, ask the same question again, and you see what it was good for.	मॉडल ब्लॉकों का ढेर है। एक निकालें, वही सवाल फिर पूछें, और आप देखेंगे कि वह किस काम का था।
+A model needs at least one block here.	यहाँ मॉडल को कम से कम एक ब्लॉक चाहिए।
+A model with blocks of the same shape	एक जैसी आकृति के ब्लॉकों वाला मॉडल
+Also try a random push of the same size	उतना ही बड़ा बेतरतीब धक्का भी आज़माएँ
+Analysing models	मॉडल का विश्लेषण
+Any model works: open one, and it lies here in pieces.	कोई भी मॉडल चलेगा: एक खोलें, और वह यहाँ टुकड़ों में रखा होगा।
+Arrows show behaviours, which only language models have.	तीर व्यवहार दिखाते हैं, जो सिर्फ़ भाषा मॉडलों में होते हैं।
+As it is now	जैसा अब है
+As it was	जैसा पहले था
+Ask for a change in words	शब्दों में बदलाव माँगें
+Asking both about your data	दोनों से आपके डेटा के बारे में पूछा जा रहा है
+Asking the changed model	बदले हुए मॉडल से पूछा जा रहा है
+Asking the model as it was	पहले वाले मॉडल से पूछा जा रहा है
+Asking with a random push	बेतरतीब धक्के के साथ पूछा जा रहा है
+Attention heads (press to silence)	अटेंशन हेड (चुप कराने के लिए दबाएँ)
+Behaviour	व्यवहार
+Behaviour changed	व्यवहार बदला गया
+Behaviours are found in language models that write. For this model, use Shape, Weights and Teach.	व्यवहार उन भाषा मॉडलों में मिलते हैं जो लिखते हैं। इस मॉडल के लिए आकृति, वेट और सिखाएँ का इस्तेमाल करें।
+Best so far	अब तक का सबसे अच्छा
+Block {} of another model	दूसरे मॉडल का ब्लॉक {}
+Block {} of another model put in	दूसरे मॉडल का ब्लॉक {} लगाया गया
+Blocks taken out: {}. Right answers: {}	निकाले गए ब्लॉक: {}। सही जवाब: {}
+Both answers	दोनों जवाब
+Brighter blocks tell the two kinds of text apart better.	ज़्यादा चमकीले ब्लॉक दोनों तरह के पाठों में बेहतर फ़र्क़ करते हैं।
+Brighter pieces are further from the original.	ज़्यादा चमकीले टुकड़े मूल से ज़्यादा दूर हैं।
+Brighter pieces hold more weights.	ज़्यादा चमकीले टुकड़ों में ज़्यादा वेट हैं।
+Bring a block from another model	दूसरे मॉडल से ब्लॉक लाना
+Build one model out of several	कई मॉडलों से एक मॉडल बनाएँ
+Change one thing at a time. After two changes at once, you cannot tell which one helped.	एक बार में एक ही चीज़ बदलें। दो बदलाव एक साथ करने पर पता नहीं चलता कि किससे फ़ायदा हुआ।
+Change places with	जगह बदलें, इसके साथ
+Change the picture	चित्र बदलना
+Change weights	वेट बदलना
+Changes: {}. The model file is still the same.	बदलाव: {}। मॉडल फ़ाइल अब भी वही है।
+Cheerful / Gloomy	ख़ुश / उदास
+Choose a folder of pictures that the made ones should be more like.	चित्रों का ऐसा फ़ोल्डर चुनें जिनके जैसे बनाए गए चित्र होने चाहिए।
+Choose a graph with known answers first.	पहले ऐसा ग्राफ़ चुनें जिसके जवाब पता हों।
+Choose a piece	टुकड़ा चुनना
+Choose the data to teach with first.	पहले सिखाने का डेटा चुनें।
+Clearest after block {}: {} of {} texts sorted right.	ब्लॉक {} के बाद सबसे साफ़: {} पाठ सही छाँटे गए, कुल {} में से।
+Column {} changed	कॉलम {} बदला गया
+Compare every weight with another model	हर वेट की दूसरे मॉडल से तुलना करें
+Connects models, data and tools into one flow with blocks you drag.	खींचकर रखे ब्लॉकों से मॉडल, डेटा और टूल को एक प्रवाह में जोड़ता है।
+Converting models	मॉडल बदलना
+Directions	दिशाएँ
+Distance of its guesses	इसके अनुमानों की दूरी
+Done again: {}	फिर से किया गया: {}
+Double	दोगुना करें
+Double a block	ब्लॉक दोगुना करना
+Double it	इसे दोगुना करें
+Double the column	कॉलम दोगुना करें
+Double the row	पंक्ति दोगुनी करें
+Drag over the numbers to paint them. Blue and red are the two signs, strong colours large numbers.	संख्याओं को रंगने के लिए उन पर खींचें। नीला और लाल दो चिह्न हैं, गहरे रंग बड़ी संख्याएँ।
+Drop here to double it	दोगुना करने के लिए यहाँ छोड़ें
+Drop here to take it out	निकालने के लिए यहाँ छोड़ें
+Each of these works on a copy with your changes, which then becomes the open model.	इनमें से हर एक आपके बदलावों वाली प्रति पर काम करता है, जो फिर खुला मॉडल बन जाती है।
+Edit with recipes: remove, prune, teach a fact	नुस्ख़ों से संपादन करें: हटाएँ, छाँटें, कोई तथ्य सिखाएँ
+Editing models	मॉडल का संपादन
+Eight engines, all our own	आठ इंजन, सभी हमारे अपने
+Every model at work in 3-D, on the screen or in a headset. Language models become a world to walk through.	हर मॉडल काम करते हुए 3-D में, स्क्रीन पर या हेडसेट में। भाषा मॉडल ऐसी दुनिया बन जाते हैं जिसमें आप चल-फिर सकते हैं।
+Everything else that can be done to a model.	बाकी सब कुछ जो एक मॉडल के साथ किया जा सकता है।
+Everything put back	सब कुछ वापस रख दिया गया
+Explode	टुकड़े फैलाएँ
+Find a behaviour	व्यवहार ढूँढना
+Find a behaviour first (Behaviour, on the side): then arrows show which way it points after every block.	पहले कोई व्यवहार ढूँढें (व्यवहार, बगल में): फिर तीर दिखाएँगे कि हर ब्लॉक के बाद वह किस ओर इशारा करता है।
+Find again	फिर से ढूँढें
+Find it	इसे ढूँढें
+From column	कॉलम से
+From nothing, by fine-tuning with LoRA, or by teaching any kind of model in Mindbreaker, with your own data.	बिल्कुल शुरू से, LoRA के साथ फ़ाइन-ट्यून करके, या Mindbreaker में किसी भी तरह के मॉडल को सिखाकर, आपके अपने डेटा से।
+From row	पंक्ति से
+From the feed-forward part	फ़ीड-फ़ॉरवर्ड हिस्से से
+Give a folder of pictures. Small changes that make its own pictures more like them are kept.	चित्रों का फ़ोल्डर दें। वे छोटे बदलाव रख लिए जाते हैं जो इसके अपने चित्रों को उनके जैसा बनाते हैं।
+Give a folder with one folder of pictures for each answer.	ऐसा फ़ोल्डर दें जिसमें हर जवाब के लिए चित्रों का एक फ़ोल्डर हो।
+Give a table of numbers over time. It foresees stretches that are already known, and small changes that come closer are kept.	समय के साथ बदलती संख्याओं की तालिका दें। यह उन हिस्सों का पूर्वानुमान लगाता है जो पहले से पता हैं, और ज़्यादा क़रीब आने वाले छोटे बदलाव रख लिए जाते हैं।
+Give a table with the right answer in its last column, or a folder with one folder of pictures for each answer. The last layer learns from it; every fifth example is kept back to judge by.	ऐसी तालिका दें जिसके आख़िरी कॉलम में सही जवाब हो, या ऐसा फ़ोल्डर जिसमें हर जवाब के लिए चित्रों का एक फ़ोल्डर हो। आख़िरी लेयर उससे सीखती है; हर पाँचवाँ उदाहरण परखने के लिए अलग रखा जाता है।
+Give a table with what is asked and the right answer in its last column, or a folder with one folder for each answer. Small changes that answer better are kept; every fifth example is kept back to judge by.	ऐसी तालिका दें जिसमें सवाल हो और आख़िरी कॉलम में सही जवाब, या ऐसा फ़ोल्डर जिसमें हर जवाब के लिए एक फ़ोल्डर हो। बेहतर जवाब देने वाले छोटे बदलाव रख लिए जाते हैं; हर पाँचवाँ उदाहरण परखने के लिए अलग रखा जाता है।
+Give a table: a description and a picture on each line. Small changes that paint closer to the pictures are kept. This takes long.	एक तालिका दें: हर पंक्ति में एक विवरण और एक चित्र। वे छोटे बदलाव रख लिए जाते हैं जिनसे बनाया गया चित्र उनके ज़्यादा क़रीब हो। इसमें काफ़ी समय लगता है।
+Give a table: a text and a recording of it on each line. Small changes that sound closer to the recordings are kept.	एक तालिका दें: हर पंक्ति में एक पाठ और उसकी रिकॉर्डिंग। वे छोटे बदलाव रख लिए जाते हैं जिनसे आवाज़ रिकॉर्डिंग के ज़्यादा क़रीब हो।
+Give at least four examples: a table with what is asked and the answer in its last column, a folder with one folder for each answer, or recordings with a text of the same name beside each.	कम से कम चार उदाहरण दें: ऐसी तालिका जिसमें सवाल हो और आख़िरी कॉलम में जवाब, ऐसा फ़ोल्डर जिसमें हर जवाब के लिए एक फ़ोल्डर हो, या ऐसी रिकॉर्डिंग जिनमें हर एक के साथ उसी नाम का पाठ हो।
+Give at least two texts with the behaviour and two without it, one on each line.	कम से कम दो पाठ व्यवहार वाले और दो उसके बिना दें, हर पंक्ति में एक।
+Give texts, or questions with their answers. The model as it stands here learns from them, and what it learned becomes one more change you can undo.	पाठ दें, या सवाल और उनके जवाब। मॉडल जैसा यहाँ है वैसा ही उनसे सीखता है, और जो सीखा वह एक और बदलाव बन जाता है जिसे आप वापस ले सकते हैं।
+Go on with it	इसके साथ आगे बढ़ें
+Head {} silenced	हेड {} चुप कराया गया
+Heat	ऊष्मा
+How close its answers are	इसके जवाब कितने क़रीब हैं
+How do you feel about rainy days?	बारिश के दिन आपको कैसे लगते हैं?
+How far each piece moved	हर टुकड़ा कितना हिला
+How loud	कितना तेज़
+How many blocks it reaches	यह कितने ब्लॉकों तक पहुँचता है
+If the random push changes the answer as much, it is the push and not the behaviour.	अगर बेतरतीब धक्का भी जवाब को उतना ही बदल दे, तो वजह धक्का है, व्यवहार नहीं।
+In games it had not played before, it gets {} points; before {}.	जो खेल इसने पहले नहीं खेले थे, उनमें इसे {} अंक मिलते हैं; पहले {}।
+It answers about a graph whose answers are known. Small changes that answer better are kept. Blank: the graph it was made for.	यह ऐसे ग्राफ़ के बारे में जवाब देता है जिसके जवाब पता हैं। बेहतर जवाब देने वाले छोटे बदलाव रख लिए जाते हैं। ख़ाली: वह ग्राफ़ जिसके लिए यह बना था।
+It answers with {} numbers: {}…	यह {} संख्याओं से जवाब देता है: {}…
+It cannot stand there.	यह वहाँ नहीं रखा जा सकता।
+It guesses what its users chose last. Small changes that guess better are kept. No data is needed when its own is beside it.	यह अनुमान लगाता है कि इसके उपयोगकर्ताओं ने आख़िर में क्या चुना। बेहतर अनुमान वाले छोटे बदलाव रख लिए जाते हैं। इसका अपना डेटा साथ में हो, तो और डेटा नहीं चाहिए।
+It has grown	वह बड़ी हो गई
+It holds no numbers that can be read.	इसमें पढ़ी जा सकने वाली संख्याएँ नहीं हैं।
+It is damaged	वह ख़राब हो गई
+It is there already.	यह पहले से वहीं है।
+It plays its own game again and again. Small changes that win more points are kept. No data is needed.	यह अपना खेल बार-बार खेलता है। ज़्यादा अंक जीतने वाले छोटे बदलाव रख लिए जाते हैं। डेटा की ज़रूरत नहीं।
+Its error on what was kept back went from {} to {} (less is better).	अलग रखे उदाहरणों पर इसकी त्रुटि {} से {} हो गई (कम बेहतर है)।
+Its game is not built in.	इसका खेल ऐप में नहीं है।
+Keep it	इसे रखें
+Keep the length of the weights	वेट की लंबाई बनाए रखें
+Keep the list to do the same again later. Or save a whole new model when you like the result.	बाद में यही काम दोहराने के लिए सूची रख लें। या नतीजा पसंद आए, तो पूरा नया मॉडल सहेज लें।
+Let a piece go	टुकड़ा छोड़ना
+Let go and it changes places with {}	छोड़ें तो इसकी जगह {} से बदल जाएगी
+Let go to double {}	छोड़ें तो {} दोगुना हो जाएगा
+Let go to put it at the end	छोड़ें तो यह आख़िर में लगेगा
+Let go to put it before {}	छोड़ें तो यह {} से पहले लगेगा
+Let go to put {} back	छोड़ें तो {} वापस आ जाएगा
+Let go to silence {}	छोड़ें तो {} चुप हो जाएगा
+Let go to take {} out	छोड़ें तो {} निकल जाएगा
+Look at two things. Does it do the new job better? And can it still do what it could before?	दो बातें देखें। क्या वह नया काम बेहतर करता है? और क्या वह अब भी वह सब कर सकता है जो पहले कर सकता था?
+Looking for the behaviour	व्यवहार ढूँढा जा रहा है
+Make it smaller, change its format, merge it or add a LoRA	छोटा करें, फ़ॉर्मैट बदलें, मिलाएँ या LoRA जोड़ें
+Make more changes. How big does the list get?	और बदलाव करें। सूची कितनी बड़ी होती है?
+Makes models smaller, changes their format, merges them and adds adapters.	मॉडल छोटे करता है, उनका फ़ॉर्मैट बदलता है, उन्हें मिलाता है और एडैप्टर जोड़ता है।
+Many at once	कई एक साथ
+Measure both	दोनों को मापना
+Measuring both models	दोनों मॉडल मापे जा रहे हैं
+Meet Mindbreaker. Take any model apart, move a piece, and see at once how its answers change.	Mindbreaker से मिलें। किसी भी मॉडल को खोलकर अलग करें, कोई टुकड़ा हिलाएँ, और तुरंत देखें कि उसके जवाब कैसे बदलते हैं।
+Middle of the brush	ब्रश का केंद्र
+Mindbreaker	Mindbreaker
+Mindbreaker: move, silence or change any part of any model, and see what it does.	Mindbreaker: किसी भी मॉडल का कोई भी हिस्सा हिलाएँ, चुप कराएँ या बदलें, और देखें कि क्या होता है।
+ModelDive cannot run this kind of model, so changes are made without a try. They can still be saved.	ModelDive इस तरह का मॉडल नहीं चला सकता, इसलिए बदलाव बिना आज़माए किए जाते हैं। उन्हें फिर भी सहेजा जा सकता है।
+Models in 3-D	3-D में मॉडल
+Move a piece	टुकड़ा हिलाना
+My own texts	मेरे अपने पाठ
+No change helped with examples it had not seen, so the model stays as it was.	अनदेखे उदाहरणों पर किसी बदलाव से फ़ायदा नहीं हुआ, इसलिए मॉडल जैसा था वैसा ही है।
+No clear direction: the best block, {}, sorts {} of {} texts, and a coin sorts half.	कोई साफ़ दिशा नहीं: सबसे अच्छा ब्लॉक, {}, {} पाठ सही छाँटता है, कुल {} में से, और सिक्का आधे।
+No examples were found. Give a table with the answer in its last column, or a folder with one folder of pictures for each answer.	कोई उदाहरण नहीं मिला। ऐसी तालिका दें जिसके आख़िरी कॉलम में जवाब हो, या ऐसा फ़ोल्डर जिसमें हर जवाब के लिए चित्रों का एक फ़ोल्डर हो।
+No, never	नहीं, कभी नहीं
+Nothing is changed yet.	अभी कुछ नहीं बदला है।
+Nothing is changed yet. Drag a block, or turn something in the tools on the side.	अभी कुछ नहीं बदला है। कोई ब्लॉक खींचें, या बगल के टूल में कुछ बदलें।
+Nothing is changed yet. What you change can be kept here as a copy.	अभी कुछ नहीं बदला है। आप जो बदलेंगे, उसे यहाँ प्रति के रूप में रखा जा सकता है।
+Nothing to take apart	अलग करने को कुछ नहीं
+Of them zero	इनमें से शून्य
+Off by, on average	औसत त्रुटि
+On examples it was not taught with, it is off by {} on average; before by {}.	जिन उदाहरणों से इसे नहीं सिखाया गया, उन पर औसत त्रुटि {} है; पहले {} थी।
+On examples it was not taught with, its answers are {} of the way to the right ones; before {}.	जिन उदाहरणों से इसे नहीं सिखाया गया, उन पर इसके जवाब सही जवाब तक का {} रास्ता तय करते हैं; पहले {}।
+On examples it was not taught with, {} are right; before {}.	जिन उदाहरणों से इसे नहीं सिखाया गया, उनमें {} सही हैं; पहले {}।
+On this question. Others may need it.	इस सवाल पर। दूसरे सवालों को इसकी ज़रूरत हो सकती है।
+Only the changes were saved, because a full copy is not possible: {}.	सिर्फ़ बदलाव सहेजे गए, क्योंकि पूरी प्रति संभव नहीं है: {}।
+Open a model first	पहले एक मॉडल खोलें
+Open the original again	मूल को फिर से खोलें
+Open the other model first.	पहले दूसरा मॉडल खोलें।
+Opening the other model	दूसरा मॉडल खुल रहा है
+Opens every common model file, looks at any weight, and never runs code hidden in a file.	हर आम मॉडल फ़ाइल खोलता है, कोई भी वेट दिखाता है, और फ़ाइल में छिपा कोड कभी नहीं चलाता।
+Own data to test with (may stay blank)	जाँच के लिए अपना डेटा (ख़ाली छोड़ सकते हैं)
+Own text to test with (may stay blank)	जाँच के लिए अपना पाठ (ख़ाली छोड़ सकते हैं)
+Pipelines you draw	आपकी बनाई पाइपलाइनें
+Points in its game	इसके खेल में अंक
+Points {}° away from the clearest block; its length is {}	सबसे साफ़ ब्लॉक की दिशा से {}° हटा हुआ है; इसकी लंबाई {} है
+Polite / Rude	विनम्र / रूखा
+Press Ask both.	“दोनों से पूछें” दबाएँ।
+Push it	इसे धक्का दें
+Put it in here	यहाँ लगाएँ
+Random noise added	बेतरतीब शोर जोड़ा गया
+Random push (to compare)	बेतरतीब धक्का (तुलना के लिए)
+Reading models	मॉडल पढ़ना
+Reading ordinary text with both	दोनों से सामान्य पाठ पढ़वाया जा रहा है
+Row {} changed	पंक्ति {} बदली गई
+Row {}, column {}	पंक्ति {}, कॉलम {}
+Running models	मॉडल चलाना
+Same next word	वही अगला शब्द
+Save a copy…	एक प्रति सहेजें…
+Save and more	सहेजें और अन्य
+Save only the changes…	सिर्फ़ बदलाव सहेजें…
+Save the changed model	बदला हुआ मॉडल सहेजना
+Saved: {} ({})	सहेजा गया: {} ({})
+Saving the changed model	बदला हुआ मॉडल सहेजा जा रहा है
+Seconds for the test	जाँच के सेकंड
+Seeing how far each part moved	देखा जा रहा है कि हर हिस्सा कितना हिला
+Seeing how it does now	देखा जा रहा है कि यह अब कैसा करता है
+Seeing your examples through the model	आपके उदाहरण मॉडल से गुज़ारे जा रहे हैं
+Separation	अलगाव
+Set to	मान रखें
+Shows what an answer relies on, how healthy the weights are and how good the model is.	दिखाता है कि जवाब किस पर टिका है, वेट कितने स्वस्थ हैं और मॉडल कितना अच्छा है।
+Silence it	इसे चुप कराएँ
+Silence the column	कॉलम चुप कराएँ
+Silence the row	पंक्ति चुप कराएँ
+Silenced. Drag it back to wake it.	चुप कराया गया। जगाने के लिए इसे वापस खींचें।
+Smaller models are often made this way, after a careful test.	छोटे मॉडल अक्सर इसी तरह बनाए जाते हैं, सावधानी से जाँचने के बाद।
+Smallest weights set to zero	सबसे छोटे वेट शून्य किए गए
+Solid	ठोस
+Some blocks are missed at once. Others are hardly missed, because their neighbours do a similar job.	कुछ ब्लॉकों की कमी तुरंत खलती है। कुछ की मुश्किल से, क्योंकि उनके पड़ोसी मिलता-जुलता काम करते हैं।
+Start with another model	किसी और मॉडल से शुरू करें
+Step {}	चरण {}
+Step {} of {}, loss {}	चरण {} / {}, लॉस {}
+Story / Facts	कहानी / तथ्य
+Strength of the change	बदलाव की ताक़त
+Sure / Careful	आश्वस्त / सतर्क
+Take a model apart	मॉडल को खोलकर अलग करें
+Take a model apart with your mouse. Drag its blocks, change its weights, find a habit and remove it, teach it with your data, and see both answers side by side.	माउस से मॉडल को खोलकर अलग करें। उसके ब्लॉक खींचें, उसके वेट बदलें, कोई आदत ढूँढकर हटाएँ, उसे अपने डेटा से सिखाएँ, और दोनों जवाब साथ-साथ देखें।
+Take any model apart by hand: drag blocks, paint weights, change behaviours, teach it, and compare it with the original	किसी भी मॉडल को हाथ से खोलकर अलग करें: ब्लॉक खींचें, वेट रंगें, व्यवहार बदलें, उसे सिखाएँ, और मूल से तुलना करें
+Take blocks out. Which ones can the model do without?	ब्लॉक निकालें। मॉडल किनके बिना काम चला सकता है?
+Take it apart	इसे खोलकर अलग करें
+Take it out	इसे निकालें
+Take out or push a behaviour	व्यवहार निकालना या उसे धक्का देना
+Taken out. Drag it back to put it in again.	निकाला गया। फिर से लगाने के लिए इसे वापस खींचें।
+Talk with it	इससे बात करें
+Taught with your data	आपके डेटा से सिखाया गया
+Taught with {} examples, judged by {}.	{} उदाहरणों से सिखाया गया, {} से परखा गया।
+Teach	सिखाएँ
+Teach with data	डेटा से सिखाना
+Teaching the model	मॉडल को सिखाया जा रहा है
+Test it on many questions first	पहले बहुत-से सवालों पर जाँचें
+Text, pictures, sound, tables, graphs, forecasts, games and biology, on your processor or graphics card.	पाठ, चित्र, आवाज़, तालिकाएँ, ग्राफ़, पूर्वानुमान, खेल और जीव विज्ञान, आपके प्रोसेसर या ग्राफ़िक्स कार्ड पर।
+Texts with a behaviour and texts without it show where in the model it lives. Then take it out, or push it in.	किसी व्यवहार वाले पाठ और उसके बिना वाले पाठ दिखाते हैं कि वह मॉडल में कहाँ रहता है। फिर उसे निकालें, या बढ़ाएँ।
+Texts with it, one on each line	व्यवहार वाले पाठ, हर पंक्ति में एक
+Texts without it, one on each line	उसके बिना वाले पाठ, हर पंक्ति में एक
+The app follows the list while it reads the file. The file itself stays as it was.	ऐप फ़ाइल पढ़ते समय सूची के हिसाब से चलता है। ख़ुद फ़ाइल जैसी थी वैसी ही रहती है।
+The blocks of that model have other shapes, so they do not fit in this one.	उस मॉडल के ब्लॉकों की आकृतियाँ अलग हैं, इसलिए वे इसमें नहीं बैठते।
+The brush covers {}% here	ब्रश यहाँ {}% ढकता है
+The change is kept in a list of its own.	बदलाव अपनी अलग सूची में रखा जाता है।
+The choices of its users are not beside this model, so nothing can tell whether it recommends better.	इस मॉडल के उपयोगकर्ताओं की पसंद इसके साथ मौजूद नहीं है, इसलिए नहीं बताया जा सकता कि इसके सुझाव बेहतर हैं या नहीं।
+The data has {} different answers and the model can give {}.	डेटा में {} अलग-अलग जवाब हैं और मॉडल {} दे सकता है।
+The data: a file or a folder	डेटा: एक फ़ाइल या फ़ोल्डर
+The file was only read, never written.	फ़ाइल सिर्फ़ पढ़ी गई, उसमें कभी कुछ लिखा नहीं गया।
+The game this policy plays is not built in, so nothing can tell whether it plays better.	यह पॉलिसी जो खेल खेलती है वह ऐप में नहीं है, इसलिए नहीं बताया जा सकता कि यह बेहतर खेलती है या नहीं।
+The model as it was and as it is now answer the same question	पहले वाला मॉडल और अब वाला मॉडल एक ही सवाल का जवाब देते हैं
+The model has changed since; measure again.	तब से मॉडल बदल चुका है; फिर से मापें।
+The model is still waking up. Try again in a moment.	मॉडल अभी जाग रहा है। थोड़ी देर में फिर कोशिश करें।
+The new job: {}. Old skills: {}	नया काम: {}। पुराने हुनर: {}
+The new value, such as 0.5	नया मान, जैसे 0.5
+The open model already has changes in front of its file. New changes go on from them.	खुले मॉडल की फ़ाइल पर पहले से बदलाव लगे हैं। नए बदलाव उन्हीं से आगे बढ़ते हैं।
+The order counts too. In the middle of a big model two neighbours can often change places. The first and the last block cannot.	क्रम भी मायने रखता है। बड़े मॉडल के बीच में दो पड़ोसी अक्सर जगह बदल सकते हैं। पहला और आख़िरी ब्लॉक नहीं बदल सकते।
+The original file never changes	मूल फ़ाइल कभी नहीं बदलती
+The table has no column with the answers.	तालिका में जवाबों का कोई कॉलम नहीं है।
+Then there are three suspects.	तब तो तीन संदिग्ध हो जाएँगे।
+There are too few examples with an answer.	जवाब वाले उदाहरण बहुत कम हैं।
+There is no file or folder {}	कोई फ़ाइल या फ़ोल्डर {} नहीं है
+There is no text in this file.	इस फ़ाइल में कोई पाठ नहीं है।
+These columns to {}	ये कॉलम {} पर
+These rows to {}	ये पंक्तियाँ {} पर
+These two have other shapes, so one cannot take the place of the other.	इन दोनों की आकृतियाँ अलग हैं, इसलिए एक दूसरे की जगह नहीं ले सकता।
+This block is taken out. Put it back to change its weights.	यह ब्लॉक निकाला जा चुका है। इसके वेट बदलने के लिए इसे वापस रखें।
+This file holds no weights that can be changed.	इस फ़ाइल में ऐसे वेट नहीं हैं जिन्हें बदला जा सके।
+This kind of model has no way to be judged by data.	इस तरह के मॉडल को डेटा से परखने का कोई तरीक़ा नहीं है।
+This model does not make pictures.	यह मॉडल चित्र नहीं बनाता।
+This model is too large to be opened again for every try. Use Train, or a smaller one of its kind.	यह मॉडल इतना बड़ा है कि हर आज़माइश के लिए दोबारा नहीं खोला जा सकता। “प्रशिक्षण” का इस्तेमाल करें, या इसी तरह का कोई छोटा मॉडल लें।
+This voice needs more than a text to speak. Save the changed model and open it in Speak to hear it.	इस आवाज़ को बोलने के लिए पाठ से ज़्यादा कुछ चाहिए। इसे सुनने के लिए बदला हुआ मॉडल सहेजें और “बोलें” में खोलें।
+To change a model you do not need a second copy of it. A short list is enough: this part out, that part louder.	मॉडल बदलने के लिए उसकी दूसरी प्रति नहीं चाहिए। एक छोटी सूची काफ़ी है: यह हिस्सा बाहर, वह हिस्सा और तेज़।
+Too early. One of the changes may be good.	अभी जल्दी है। हो सकता है एक बदलाव अच्छा हो।
+Too many numbers to show. Rows, columns and the whole can still be changed below.	संख्याएँ इतनी ज़्यादा हैं कि दिखाई नहीं जा सकतीं। पंक्तियाँ, कॉलम और पूरा हिस्सा नीचे अब भी बदला जा सकता है।
+Train or fine-tune with every setting	हर सेटिंग के साथ प्रशिक्षण या फ़ाइन-ट्यून करें
+Training models	मॉडल का प्रशिक्षण
+Try {} of {}, best so far {}	आज़माइश {} / {}, अब तक की सबसे अच्छी {}
+Turn a piece up, down or out	टुकड़े को बढ़ाना, घटाना या बंद करना
+Turn round	उलट दें
+Turn the change up. Where is the best place to stop?	बदलाव बढ़ाएँ। रुकने की सबसे अच्छी जगह कहाँ है?
+Undo one, and measure again	एक वापस लें और फिर से मापें
+Undone: {}	वापस लिया गया: {}
+Use it in the whole app	पूरे ऐप में इसका इस्तेमाल करना
+Use the example: {}	उदाहरण का इस्तेमाल करें: {}
+Waiting its turn	अपनी बारी का इंतज़ार
+Waking the changed model	बदला हुआ मॉडल जगाया जा रहा है
+Weighing both models	दोनों मॉडल तौले जा रहे हैं
+Weighs both models and lets both read ordinary text, or your own.	दोनों मॉडलों को तौलता है और दोनों से सामान्य पाठ या आपका पाठ पढ़वाता है।
+Weighs both models and shows how far each piece moved. With your own data it also says how good the answers are.	दोनों मॉडलों को तौलता है और दिखाता है कि हर टुकड़ा कितना हिला। आपके अपने डेटा के साथ यह भी बताता है कि जवाब कितने अच्छे हैं।
+What both models are asked	दोनों मॉडलों से क्या पूछा जाता है
+What was learned belongs to weights that this file names in its own way. Use Train for this model.	जो सीखा गया वह ऐसे वेट का है जिन्हें यह फ़ाइल अपने ही ढंग से नाम देती है। इस मॉडल के लिए “प्रशिक्षण” का इस्तेमाल करें।
+Without block 5 the answer stays the same. May you delete the block?	ब्लॉक 5 के बिना जवाब वही रहता है। क्या आप यह ब्लॉक मिटा सकते हैं?
+Words it hesitates between	शब्द जिनके बीच यह हिचकता है
+Write numbers from 0 to {}, such as 0-15, 20.	0 से {} तक की संख्याएँ लिखें, जैसे 0-15, 20।
+X-ray	एक्स-रे
+Yes, it is useless	हाँ, यह बेकार है
+Yes. Now you see what each change does.	हाँ। अब दिखता है कि हर बदलाव क्या करता है।
+Yes. One question is not enough.	हाँ। एक सवाल काफ़ी नहीं है।
+Yes. Take the change off the list and all is as before.	हाँ। बदलाव को सूची से हटा दें और सब पहले जैसा हो जाता है।
+You changed a model. Is it better now? Ask the old one and the new one the same questions.	आपने एक मॉडल बदला। क्या वह अब बेहतर है? पुराने और नए दोनों से वही सवाल पूछें।
+You made two changes, and the model got worse. What now?	आपने दो बदलाव किए और मॉडल बिगड़ गया। अब क्या?
+You try a change and do not like it. What happened to your model file?	आपने एक बदलाव आज़माया और पसंद नहीं आया। आपकी मॉडल फ़ाइल का क्या हुआ?
+Your open model, in pieces. Drag a block to move it, away from the model to take it out, and see at once what the model says without it. Every change is a try: the original file never changes.	आपका खुला मॉडल, टुकड़ों में। ब्लॉक को हिलाने के लिए खींचें, निकालने के लिए मॉडल से दूर ले जाएँ, और तुरंत देखें कि उसके बिना मॉडल क्या कहता है। हर बदलाव बस एक आज़माइश है: मूल फ़ाइल कभी नहीं बदलती।
+another answer	अलग जवाब
+block 1 a bit louder	ब्लॉक 1 थोड़ा तेज़
+block 2 at half	ब्लॉक 2 आधा
+block 5 out	ब्लॉक 5 बाहर
+block 7 twice	ब्लॉक 7 दो बार
+blocks 4 and 5 swapped	ब्लॉक 4 और 5 की अदला-बदली
+leans {} (1 with, -1 without)	झुकाव {} (1 व्यवहार के साथ, -1 उसके बिना)
+model file	मॉडल फ़ाइल
+noise in block 3	ब्लॉक 3 में शोर
+old skills	पुराने हुनर
+out ↑ in ↓	आउटपुट ↑ इनपुट ↓
+the list: {} KB	सूची: {} KB
+the model that runs	चलने वाला मॉडल
+the new job	नया काम
+was	पहले
+{} (changed)	{} (बदला हुआ)
+{} alike	{} समान
+{} as it was	{} जैसा पहले था
+{} changed	{} बदला गया
+{} changed places	{} ने जगह बदली
+{} doubled	{} दोगुना किया गया
+{} has no blocks named like these.	{} में ऐसे नाम वाले ब्लॉक नहीं हैं।
+{} moved	{} हिलाया गया
+{} numbers painted	{} संख्याएँ रंगी गईं
+{} taken out	{} निकाला गया
+{} words a second	{} शब्द प्रति सेकंड
+{} {} of {}	{} {} / {}
+{}: drag it along the model to move it, or away from it to take it out	{}: हिलाने के लिए मॉडल के साथ-साथ खींचें, निकालने के लिए उससे दूर
+3-D scene	3-D दृश्य
+Add questions of your own.	अपने सवाल जोड़ें।
+Add the example to see how a plugin works.	उदाहरण जोड़कर देखें कि प्लगइन कैसे काम करता है।
+Add two or more models here.	यहाँ दो या ज़्यादा मॉडल जोड़ें।
+After some rounds you see which one you really prefer.	कुछ दौर के बाद पता चलता है कि आपको सच में कौन-सा पसंद है।
+And as a program you can copy.	और एक प्रोग्राम के रूप में, जिसे आप कॉपी कर सकते हैं।
+And some that do not.	और कुछ ऐसे जिनमें वह न हो।
+Ask the model something.	मॉडल से कुछ पूछें।
+Ask the old and the new model the same question.	पुराने और नए मॉडल से एक ही सवाल पूछें।
+Ask what you like, and choose the better answer.	जो चाहें पूछें, और बेहतर जवाब चुनें।
+Build a world out of what the model just did.	मॉडल ने अभी जो किया, उससे एक दुनिया बनाएँ।
+Build one model from all slices, and see whether it still makes sense.	सभी खंडों से एक मॉडल बनाएँ, और देखें कि उसकी बातों का अब भी मतलब निकलता है या नहीं।
+Can the file run hidden code? The answer is here.	क्या फ़ाइल छिपा हुआ कोड चला सकती है? जवाब यहाँ है।
+Change its sizes, and see at once how big it gets.	उसके आकार बदलें, और तुरंत देखें कि वह कितना बड़ा होता है।
+Change one word of the prompt.	प्रॉम्प्ट का एक शब्द बदलें।
+Change the size, and see how much more work it takes.	आकार बदलें, और देखें कि काम कितना बढ़ता है।
+Check it: take a part out, and see whether the answer falls.	जाँचें: एक हिस्सा निकालें, और देखें कि जवाब गिरता है या नहीं।
+Check what the card says against the file itself.	कार्ड जो कहता है, उसे फ़ाइल से मिलाकर जाँचें।
+Choose a kind of change.	बदलाव का कोई प्रकार चुनें।
+Choose a model file or a folder to keep an eye on.	नज़र रखने के लिए कोई मॉडल फ़ाइल या फ़ोल्डर चुनें।
+Choose a neuron by its number, or leave it empty.	न्यूरॉन को उसके नंबर से चुनें, या ख़ाली छोड़ दें।
+Choose a pair, such as positive and negative.	कोई जोड़ी चुनें, जैसे सकारात्मक और नकारात्मक।
+Choose a person, or write what somebody has liked so far.	कोई व्यक्ति चुनें, या लिखें कि किसी को अब तक क्या पसंद आया।
+Choose a question about the model.	मॉडल के बारे में कोई सवाल चुनें।
+Choose a result to see what is in it, then open it.	कोई नतीजा चुनकर देखें कि उसमें क्या है, फिर उसे खोलें।
+Choose a second model.	दूसरा मॉडल चुनें।
+Choose a text, or write your own.	कोई टेक्स्ट चुनें, या अपना लिखें।
+Choose a training folder with several saved steps.	प्रशिक्षण का ऐसा फ़ोल्डर चुनें जिसमें कई सहेजे हुए कदम हों।
+Choose an exercise from this list.	इस सूची से कोई अभ्यास चुनें।
+Choose another model.	कोई और मॉडल चुनें।
+Choose another voice or speed.	कोई और आवाज़ या गति चुनें।
+Choose any page of the app.	ऐप का कोई भी पेज चुनें।
+Choose how deep the explanations go.	चुनें कि समझाना कितना गहरा हो।
+Choose how far it looks ahead.	चुनें कि वह कितना आगे देखे।
+Choose how hard to push.	चुनें कि कितने ज़ोर से धकेलना है।
+Choose one, and its numbers show beside the list.	एक चुनें, उसकी संख्याएँ सूची के बगल में दिखेंगी।
+Choose the data and the kind of model here.	डेटा और मॉडल का प्रकार यहाँ चुनें।
+Choose the kind of model, and see its size before you download it.	मॉडल का प्रकार चुनें, और डाउनलोड से पहले उसका आकार देखें।
+Choose the layer to look at.	वह लेयर चुनें जिसे देखना है।
+Choose the model. The open one is taken by itself.	मॉडल चुनें। खुला हुआ मॉडल अपने आप चुना जाता है।
+Choose what to look for, such as the feeling of a text.	चुनें कि क्या ढूँढना है, जैसे किसी टेक्स्ट की भावना।
+Choose what you need. This one is a good start for most computers.	जो चाहिए वह चुनें। ज़्यादातर कंप्यूटरों के लिए यह अच्छी शुरुआत है।
+Choose where the model will run. Here you see where it fits.	चुनें कि मॉडल कहाँ चलेगा। यहाँ दिखता है कि वह कहाँ समाएगा।
+Choose which layers it takes.	चुनें कि यह कौन-सी लेयर ले।
+Choose which weak points to test.	चुनें कि कौन-सी कमज़ोरियाँ परखनी हैं।
+Choose who the explanation is for.	चुनें कि यह किसे समझाना है।
+Choose your language. The app has 25.	अपनी भाषा चुनें। ऐप में 25 हैं।
+Clean it with one press. Every step can be undone.	एक बार दबाकर साफ़ करें। हर कदम वापस लिया जा सकता है।
+Click it to take a model apart	किसी मॉडल को खोलकर अलग करने के लिए इस पर क्लिक करें
+Colour the points by a column.	बिंदुओं को किसी कॉलम के हिसाब से रंगें।
+Colour the words by how sure the model was of each.	शब्दों को इस हिसाब से रंगें कि मॉडल को हर एक पर कितना भरोसा था।
+Come closer with these buttons, or by scrolling.	इन बटनों से या स्क्रॉल करके पास आएँ।
+Compare all your earlier trainings.	अपने सभी पिछले प्रशिक्षणों की तुलना करें।
+Compare two prompts on the same task.	एक ही काम पर दो प्रॉम्प्ट की तुलना करें।
+Compare two texts, such as one with a mistake and one without.	दो टेक्स्ट की तुलना करें, जैसे एक ग़लती वाला और एक बिना ग़लती का।
+Compare with earlier runs and other models.	पिछले रन और दूसरे मॉडलों से तुलना करें।
+Compare with other machines.	दूसरी मशीनों से तुलना करें।
+Connect an AI assistant with this.	इससे कोई AI असिस्टेंट जोड़ें।
+Connect the assistant here.	असिस्टेंट को यहाँ जोड़ें।
+Copy a line to try it in a terminal.	कोई लाइन कॉपी करके टर्मिनल में आज़माएँ।
+Copy the commands that start it there.	वे कमांड कॉपी करें जो उसे वहाँ चालू करते हैं।
+Drag blocks onto the canvas and connect them.	ब्लॉक कैनवास पर खींचें और उन्हें जोड़ें।
+Drag the pieces of a model, change its weights, teach it with your data, and compare both answers. The original file never changes.	मॉडल के टुकड़े खींचें, उसके वेट बदलें, उसे अपने डेटा से सिखाएँ, और दोनों जवाबों की तुलना करें। मूल फ़ाइल कभी नहीं बदलती।
+Drop a file here, or write the name of a dataset.	कोई फ़ाइल यहाँ छोड़ें, या किसी डेटासेट का नाम लिखें।
+Drop a picture here, or use the example.	कोई तस्वीर यहाँ छोड़ें, या उदाहरण इस्तेमाल करें।
+Drop a recording here, or use the example.	कोई रिकॉर्डिंग यहाँ छोड़ें, या उदाहरण इस्तेमाल करें।
+Drop a table of numbers over time here, or use the example.	समय के साथ बदलती संख्याओं की तालिका यहाँ छोड़ें, या उदाहरण इस्तेमाल करें।
+Drop the logs of a training here.	किसी प्रशिक्षण के लॉग यहाँ छोड़ें।
+Drop your own file here, or keep the example.	अपनी फ़ाइल यहाँ छोड़ें, या उदाहरण ही रहने दें।
+Every block is a part of your model. Drag one away to take it out, or to a new place.	हर ब्लॉक आपके मॉडल का एक हिस्सा है। निकालने के लिए उसे दूर खींचें, या नई जगह ले जाएँ।
+Every dot is one thing, every line a link. Pull to look around, click a dot to choose it.	हर बिंदु एक चीज़ है, हर रेखा एक संबंध। चारों ओर देखने के लिए खींचें, चुनने के लिए बिंदु पर क्लिक करें।
+Every number gives another picture. Press for the next one.	हर संख्या एक अलग तस्वीर देती है। अगली के लिए दबाएँ।
+Every page shows you around	हर पेज ख़ुद आपको सब दिखाता है
+Every part of the model is a box. Click one to read what it does.	मॉडल का हर हिस्सा एक बॉक्स है। किसी पर क्लिक करके पढ़ें कि वह क्या करता है।
+Every place in this landscape is a slightly different model.	इस लैंडस्केप की हर जगह एक थोड़ा अलग मॉडल है।
+Every point is a word. Hold and pull to turn the cloud.	हर बिंदु एक शब्द है। बादल घुमाने के लिए दबाकर खींचें।
+Every point is one row. Pull to turn, click a point to read it.	हर बिंदु एक पंक्ति है। घुमाने के लिए खींचें, पढ़ने के लिए बिंदु पर क्लिक करें।
+Every square is one attention head. The colours show what it is good at.	हर वर्ग एक अटेंशन हेड है। रंग बताते हैं कि वह किस काम में अच्छा है।
+Every word you do not know is explained here with a picture.	जो भी शब्द आप नहीं जानते, वह यहाँ तस्वीर के साथ समझाया गया है।
+Everything the app can do has a name you can write here.	ऐप जो कुछ कर सकता है, हर एक का नाम है जो आप यहाँ लिख सकते हैं।
+Explain gravity in one sentence	गुरुत्वाकर्षण को एक वाक्य में समझाओ
+Fill an empty part with what is known about the model.	किसी ख़ाली हिस्से को मॉडल के बारे में मालूम बातों से भरें।
+Find a word among them.	उनमें कोई शब्द ढूँढें।
+Find empty, doubled and strange rows.	ख़ाली, दोहरी और अजीब पंक्तियाँ ढूँढें।
+Find every model on this computer.	इस कंप्यूटर के सभी मॉडल ढूँढें।
+Find out whether the test was already in the training data.	पता करें कि टेस्ट पहले से प्रशिक्षण डेटा में तो नहीं था।
+Find out which words and layers made the answer.	पता करें कि किन शब्दों और लेयरों ने जवाब बनाया।
+Find out why it chose one word and not another.	पता करें कि उसने एक शब्द क्यों चुना और दूसरा क्यों नहीं।
+Find rows whose label looks wrong.	वे पंक्तियाँ ढूँढें जिनका लेबल ग़लत लगता है।
+Find the block you need.	वह ब्लॉक ढूँढें जो आपको चाहिए।
+Find the layer where the two part ways.	वह लेयर ढूँढें जहाँ दोनों के रास्ते अलग होते हैं।
+Find the layers that know it.	वे लेयर ढूँढें जो इसे जानती हैं।
+Find where in the model this idea lives.	ढूँढें कि यह विचार मॉडल में कहाँ रहता है।
+Fly through the layers from the first to the last.	पहली लेयर से आख़िरी तक उड़ते हुए जाएँ।
+Follow one word through all layers.	एक शब्द का सभी लेयरों में पीछा करें।
+Gather the changes in a recipe.	बदलावों को एक नुस्खे में जमा करें।
+Give a text the model may have learned by heart.	ऐसा टेक्स्ट दें जो शायद मॉडल को रटा हुआ हो।
+Give texts that have something in common.	ऐसे टेक्स्ट दें जिनमें कोई बात एक जैसी हो।
+Go from layer to layer: dots learn from the dots they are linked to.	एक लेयर से दूसरी पर जाएँ: बिंदु अपने से जुड़े बिंदुओं से सीखते हैं।
+Go step by step to see what each layer does.	कदम-दर-कदम चलकर देखें कि हर लेयर क्या करती है।
+Go through the layers and heads. Each one looks for something else.	लेयरों और हेड में घूमें। हर एक कुछ और ढूँढता है।
+Go through the picture one step at a time.	तस्वीर में एक-एक कदम आगे बढ़ें।
+Go to another layer.	किसी और लेयर पर जाएँ।
+Good morning! How are you?	सुप्रभात! आप कैसे हैं?
+Got it	ठीक है
+Have it read aloud as it plays.	चलते समय इसे बोलकर सुनें।
+Hello, world!	नमस्ते, दुनिया!
+Hold and pull to look around, scroll to walk in.	चारों ओर देखने के लिए दबाकर खींचें, अंदर जाने के लिए स्क्रॉल करें।
+Hold and pull to turn it, scroll to come closer.	घुमाने के लिए दबाकर खींचें, पास आने के लिए स्क्रॉल करें।
+Hold and pull to turn the model round.	मॉडल घुमाने के लिए दबाकर खींचें।
+I love this	मुझे यह बहुत पसंद है
+It is kept with the model and the place you were at.	यह मॉडल और उस जगह के साथ रखा जाता है जहाँ आप थे।
+Its wrong answers gather here, sorted by kind of mistake.	उसके ग़लत जवाब यहाँ जमा होते हैं, ग़लती के प्रकार के हिसाब से।
+Keep it as a sound file.	इसे साउंड फ़ाइल के रूप में रखें।
+Know some of it already? A few questions find your place.	कुछ पहले से जानते हैं? कुछ सवाल आपकी जगह ढूँढ देंगे।
+Knowing is not using. This checks whether it matters.	जानना और इस्तेमाल करना अलग हैं। यहाँ जाँच होती है कि इससे फ़र्क पड़ता है या नहीं।
+Lay out the words as points in space.	शब्दों को अंतरिक्ष में बिंदुओं की तरह फैलाएँ।
+Layer 3 looks strange	लेयर 3 अजीब लग रही है
+Leave out one expert after another, and see which ones the model needs.	एक-एक करके विशेषज्ञ हटाएँ, और देखें कि मॉडल को किनकी ज़रूरत है।
+Lessons can be read aloud. Turn the voice on or off here.	पाठ बोलकर सुनाए जा सकते हैं। आवाज़ यहाँ से चालू या बंद करें।
+Let a model read a protein and say what a change would do.	मॉडल को प्रोटीन पढ़ने दें, वह बताएगा कि कोई बदलाव क्या करेगा।
+Let the app find groups in it.	ऐप को इसमें समूह ढूँढने दें।
+Let the model read many texts, and see what wakes each feature.	मॉडल को बहुत-से टेक्स्ट पढ़ने दें, और देखें कि हर फ़ीचर को क्या जगाता है।
+Listen to the voice. It is made on your computer.	आवाज़ सुनें। यह आपके कंप्यूटर पर बनती है।
+Listen to the weights as music.	वेट को संगीत की तरह सुनें।
+Look for new kinds of models in other projects.	दूसरे प्रोजेक्ट में नए प्रकार के मॉडल ढूँढें।
+Look for private things it may give away.	वे निजी बातें ढूँढें जो यह बता सकता है।
+Look further around, or closer.	और दूर तक देखें, या पास से।
+Look through every token the model knows.	मॉडल जितने टोकन जानता है, सब देखें।
+Look up any word here. Each has its own picture.	कोई भी शब्द यहाँ ढूँढें। हर एक की अपनी तस्वीर है।
+Low is careful, high is more surprising.	कम यानी सावधान, ज़्यादा यानी चौंकाने वाला।
+Measure how fast this computer really is.	मापें कि यह कंप्यूटर असल में कितना तेज़ है।
+Measure where the time goes, layer by layer.	मापें कि समय कहाँ लगता है, लेयर-दर-लेयर।
+Mindbreaker takes a model apart, so you can change its pieces.	Mindbreaker मॉडल को खोलकर अलग करता है, ताकि आप उसके टुकड़े बदल सकें।
+Mindbreaker: take any model apart	Mindbreaker: किसी भी मॉडल को खोलकर अलग करें
+More creativity gives more surprising words.	ज़्यादा रचनात्मकता से ज़्यादा चौंकाने वाले शब्द आते हैं।
+Move over one to read its numbers.	किसी एक पर जाकर उसकी संख्याएँ पढ़ें।
+Never show these	इन्हें फिर कभी न दिखाएँ
+Open a messy example, or a table of your own.	कोई बिखरा हुआ उदाहरण खोलें, या अपनी तालिका।
+Open an example of an agent at work.	काम करते हुए एजेंट का कोई उदाहरण खोलें।
+Open an example, or a file of your own.	कोई उदाहरण खोलें, या अपनी फ़ाइल।
+Open one to play it again, as it happened.	कोई एक खोलें और उसे वैसे ही फिर चलाएँ जैसे हुआ था।
+Open one with a press.	एक बार दबाकर कोई भी खोलें।
+Or ask a question of your own.	या अपना कोई सवाल पूछें।
+Or drop a model file anywhere on this window to open it.	या मॉडल की फ़ाइल इस विंडो में कहीं भी छोड़ें, वह खुल जाएगी।
+Or go through it line by line and watch every value.	या एक-एक लाइन चलाएँ और हर मान देखें।
+Or look for relatives among all your models.	या अपने सभी मॉडलों में रिश्तेदार ढूँढें।
+Or save it as a file.	या इसे फ़ाइल के रूप में सहेजें।
+Or see the same words on a flat map.	या वही शब्द एक सपाट नक्शे पर देखें।
+Or take one of the ready ideas.	या तैयार सुझावों में से कोई लें।
+Or take one that comes with the app.	या ऐप के साथ आने वाला कोई मॉडल लें।
+Or teach a finished model something new with your own data.	या किसी तैयार मॉडल को अपने डेटा से कुछ नया सिखाएँ।
+Or test it here at once.	या इसे यहीं तुरंत परखें।
+Or try many words at once.	या एक साथ बहुत-से शब्द आज़माएँ।
+Or walk around inside it with a headset.	या हेडसेट पहनकर उसके अंदर घूमें।
+Other kinds of models are here to compare with yours.	अपने मॉडल से तुलना के लिए यहाँ दूसरे प्रकार के मॉडल हैं।
+Pages no longer show what to do when you first open them. Settings brings it back.	पेज पहली बार खुलने पर अब नहीं दिखाएँगे कि क्या करना है। सेटिंग्स से इसे वापस ला सकते हैं।
+Parts of one are put into the other, to find the part that decides.	एक के हिस्से दूसरे में रखे जाते हैं, ताकि फ़ैसला करने वाला हिस्सा मिले।
+Play it again and see every step it took.	उसे फिर से चलाएँ और उसका हर कदम देखें।
+Practice what you learned with short exercises.	जो सीखा, उसका छोटे अभ्यासों से अभ्यास करें।
+Press here to see the model at work, step by step.	मॉडल को कदम-दर-कदम काम करते देखने के लिए यहाँ दबाएँ।
+Pull the map to move it. Click a part to read what it does.	नक्शे को खींचकर खिसकाएँ। किसी हिस्से पर क्लिक करके पढ़ें कि वह क्या करता है।
+Pull to move the plan, scroll to come closer.	नक्शा खिसकाने के लिए खींचें, पास आने के लिए स्क्रॉल करें।
+Pull to turn it. Valleys are good models.	घुमाने के लिए खींचें। घाटियाँ अच्छे मॉडल हैं।
+Push the model toward a word, and see how its answer changes.	मॉडल को किसी शब्द की ओर धकेलें, और देखें कि जवाब कैसे बदलता है।
+Read a genome along its whole length.	जीनोम को उसकी पूरी लंबाई में पढ़ें।
+Read every question with the model's answer.	हर सवाल मॉडल के जवाब के साथ पढ़ें।
+Read the answer with and without the push, side by side.	धक्के के साथ और बिना, दोनों जवाब साथ-साथ पढ़ें।
+Reading a prompt and writing a word cost different work. Compare them.	प्रॉम्प्ट पढ़ने और शब्द लिखने में अलग-अलग मेहनत लगती है। उनकी तुलना करें।
+Run a test, and see how good or fast the model is.	कोई टेस्ट चलाएँ, और देखें कि मॉडल कितना अच्छा या तेज़ है।
+Run it and see what it prints. Nothing on your computer can break.	इसे चलाएँ और देखें कि यह क्या छापता है। आपके कंप्यूटर में कुछ ख़राब नहीं हो सकता।
+Run it to see which texts mean nearly the same.	इसे चलाकर देखें कि किन टेक्स्ट का मतलब लगभग एक है।
+Run it, and read the answer below.	इसे चलाएँ, और नीचे जवाब पढ़ें।
+Run it, and see the numbers go through every layer.	इसे चलाएँ, और संख्याओं को हर लेयर से गुज़रते देखें।
+Run the whole flow, from left to right.	पूरा फ़्लो चलाएँ, बाएँ से दाएँ।
+Save all of it as a report.	यह सब एक रिपोर्ट के रूप में सहेजें।
+Save the card, ready to publish.	कार्ड सहेजें, प्रकाशित करने के लिए तैयार।
+Say in your own words what should change.	अपने शब्दों में बताएँ कि क्या बदलना चाहिए।
+Say what the picture should show.	बताएँ कि तस्वीर में क्या दिखना चाहिए।
+Scan every weight, slice by slice.	हर वेट को स्लाइस-दर-स्लाइस देखें।
+Search Kaggle for models and data here.	यहाँ Kaggle पर मॉडल और डेटा खोजें।
+Search more than a thousand algorithms.	एक हज़ार से ज़्यादा एल्गोरिदम में खोजें।
+See an example first.	पहले एक उदाहरण देखें।
+See how much each word helped.	देखें कि हर शब्द ने कितनी मदद की।
+See how much of it the model can say on its own.	देखें कि मॉडल उसमें से कितना ख़ुद बोल सकता है।
+See how surprising each word is for the model. Lower is better.	देखें कि हर शब्द मॉडल को कितना चौंकाता है। कम बेहतर है।
+See how the answer changes with it.	देखें कि उससे जवाब कैसे बदलता है।
+See how the model changed while it learned.	देखें कि सीखते समय मॉडल कैसे बदला।
+See it in charts.	इसे चार्ट में देखें।
+See its curves, and what they say about it.	उसके वक्र देखें, और यह भी कि वे क्या बताते हैं।
+See the important ones first.	ज़रूरी वाले पहले देखें।
+See the model's guess after every layer. Watch the answer come up.	हर लेयर के बाद मॉडल का अनुमान देखें। जवाब को उभरते देखें।
+See the most important things to do on this page, acted out	इस पेज के सबसे ज़रूरी काम होते हुए देखें
+See the result in another way.	नतीजे को दूसरे तरीके से देखें।
+See the same as a chance for each layer.	यही चीज़ हर लेयर की संभावना के रूप में देखें।
+See the sound as the model sees it.	आवाज़ को वैसे देखें जैसे मॉडल देखता है।
+See the weights as a picture instead of numbers.	वेट को संख्याओं की जगह तस्वीर के रूप में देखें।
+See this for every layer. One that stands out deserves a look.	इसे हर लेयर के लिए देखें। जो सबसे अलग दिखे, उसे ज़रूर देखें।
+See what differs, from the shape down to every weight.	देखें कि क्या अलग है, आकृति से लेकर हर वेट तक।
+See what each earlier choice did for the answer.	देखें कि हर पिछली पसंद ने जवाब पर क्या असर डाला।
+See what is in every column.	देखें कि हर कॉलम में क्या है।
+See what the model costs with daily use.	देखें कि रोज़ के इस्तेमाल में मॉडल कितने का पड़ता है।
+See what the model keeps in memory after every word.	देखें कि हर शब्द के बाद मॉडल याददाश्त में क्या रखता है।
+See when it made up its mind about one word.	देखें कि उसने एक शब्द के बारे में कब फ़ैसला किया।
+See where it was sure and still wrong.	देखें कि कहाँ उसे भरोसा था और फिर भी वह ग़लत था।
+See whether it stays the same when you ask again.	देखें कि दोबारा पूछने पर यह वही रहती है या नहीं।
+See whether one was made from the other.	देखें कि कहीं एक दूसरे से तो नहीं बना।
+See whether there is a newer version.	देखें कि कोई नया संस्करण है या नहीं।
+See whether your computer has room for this model.	देखें कि आपके कंप्यूटर में इस मॉडल के लिए जगह है या नहीं।
+See which dots the model thinks are alike.	देखें कि मॉडल किन बिंदुओं को एक जैसा मानता है।
+See which expert takes care of which word.	देखें कि कौन-सा विशेषज्ञ किस शब्द को सँभालता है।
+See which experts the model has, and how big each one is.	देखें कि मॉडल में कौन-से विशेषज्ञ हैं, और हर एक कितना बड़ा है।
+See which languages need more tokens for the same words.	देखें कि उन्हीं शब्दों के लिए किन भाषाओं को ज़्यादा टोकन चाहिए।
+See which parts of the model need the most memory.	देखें कि मॉडल के किन हिस्सों को सबसे ज़्यादा मेमोरी चाहिए।
+See which parts of the picture it looked at.	देखें कि उसने तस्वीर के किन हिस्सों को देखा।
+See which parts work together to make the answer.	देखें कि कौन-से हिस्से मिलकर जवाब बनाते हैं।
+See which rows are hard for this model.	देखें कि इस मॉडल के लिए कौन-सी पंक्तियाँ कठिन हैं।
+See which texts wake it, and what it does then.	देखें कि कौन-से टेक्स्ट उसे जगाते हैं, और तब वह क्या करता है।
+See which words each word looks back at.	देखें कि हर शब्द पीछे किन शब्दों को देखता है।
+See which words it looked at for each word it wrote.	देखें कि हर शब्द लिखते समय उसने किन शब्दों को देखा।
+Set your electricity price.	अपनी बिजली की कीमत डालें।
+Show me	मुझे दिखाएँ
+Show me on first visit	पहली बार आने पर मुझे दिखाएँ
+Show me what I can do on this page	मुझे दिखाएँ कि इस पेज पर क्या-क्या हो सकता है
+Show only the rows with a word in them.	सिर्फ़ वे पंक्तियाँ दिखाएँ जिनमें कोई ख़ास शब्द हो।
+Show them all again	सभी फिर से दिखाएँ
+Show what to do the first time a page is opened	पेज पहली बार खुलने पर दिखाएँ कि क्या करना है
+Simple shows the everyday pages, Advanced shows all.	“सरल” रोज़ के पेज दिखाता है, “उन्नत” सभी।
+Spectra compare how the layers use their weights.	स्पेक्ट्रा तुलना करते हैं कि लेयर अपने वेट कैसे इस्तेमाल करती हैं।
+Start again with nothing in its memory.	ख़ाली याददाश्त के साथ फिर से शुरू करें।
+Start from a known design.	किसी जाने-माने डिज़ाइन से शुरू करें।
+Start here: a small model opens at once, without a download.	यहाँ से शुरू करें: एक छोटा मॉडल बिना डाउनलोड के तुरंत खुलता है।
+Start with the first lesson. Each one is short and has a moving picture.	पहले पाठ से शुरू करें। हर पाठ छोटा है और उसमें एक चलती तस्वीर है।
+Start, and watch the mistakes get fewer.	शुरू करें, और ग़लतियाँ घटती देखें।
+Still not clear? Ask in your own words.	अब भी साफ़ नहीं? अपने शब्दों में पूछें।
+Stop whenever you like, and go step by step.	जब चाहें रुकें, और कदम-दर-कदम चलें।
+Switch the best ones off, and see how much worse the model gets.	सबसे अच्छे हेड बंद करें, और देखें कि मॉडल कितना बिगड़ता है।
+Take a slice of layers from a model.	किसी मॉडल से लेयरों का एक खंड लें।
+Take all your notes with you.	अपने सभी नोट साथ ले जाएँ।
+Take an example text, or your own.	उदाहरण वाला टेक्स्ट लें, या अपना।
+Take an example, or drop your own table.	कोई उदाहरण लें, या अपनी तालिका छोड़ें।
+Take an example: two questions that differ in one word.	एक उदाहरण लें: दो सवाल जिनमें एक शब्द का फ़र्क है।
+Take it as LaTeX or Markdown.	इसे LaTeX या Markdown में लें।
+Take the example quiz, or a file of your own questions.	उदाहरण वाली क्विज़ लें, या अपने सवालों की फ़ाइल।
+Take the example, or a file with a model's answers.	उदाहरण लें, या मॉडल के जवाबों वाली फ़ाइल।
+Teach a small helper that finds clearer features.	एक छोटे सहायक को सिखाएँ जो ज़्यादा साफ़ फ़ीचर ढूँढता है।
+Teach it with your own data. The original file never changes.	इसे अपने डेटा से सिखाएँ। मूल फ़ाइल कभी नहीं बदलती।
+Test the agent on many tasks at once.	एजेंट को एक साथ कई कामों पर परखें।
+Test the model in Eval first.	पहले “मूल्यांकन” में मॉडल को परखें।
+Test whether the explanation holds.	परखें कि यह वजह टिकती है या नहीं।
+The app then does each step of the search, and shows what it found.	फिर ऐप खोज का हर कदम ख़ुद करता है, और दिखाता है कि क्या मिला।
+The assistant makes a plan. Nothing happens until you agree.	असिस्टेंट योजना बनाता है। आपकी हाँ तक कुछ नहीं होता।
+The brighter a place, the more it decides. Click it for details.	जगह जितनी चमकीली, फ़ैसले में उसका उतना बड़ा हाथ। ब्योरे के लिए उस पर क्लिक करें।
+The capital of France is	फ़्रांस की राजधानी है
+The cat sat because it was tired	बिल्ली बैठ गई क्योंकि वह थकी हुई थी
+The cat sits on the mat	बिल्ली चटाई पर बैठी है
+The first time you open a page, a pointer acts out the most important things to do there.	जब आप कोई पेज पहली बार खोलते हैं, तो एक पॉइंटर वहाँ के सबसे ज़रूरी काम करके दिखाता है।
+The first time you open a page, a pointer acts out the most important things to do there. Press Show me at the top of a page to see them again.	जब आप कोई पेज पहली बार खोलते हैं, तो एक पॉइंटर वहाँ के सबसे ज़रूरी काम करके दिखाता है। दोबारा देखने के लिए पेज के ऊपर “मुझे दिखाएँ” दबाएँ।
+The model answers again and again, each time with one part hidden.	मॉडल बार-बार जवाब देता है, हर बार एक हिस्सा छिपाकर।
+The model answers every question, and you see its score.	मॉडल हर सवाल का जवाब देता है, और आप उसका स्कोर देखते हैं।
+The model gets tricky questions, and you see which ones it fails.	मॉडल से पेचीदा सवाल पूछे जाते हैं, और आप देखते हैं कि वह किनमें चूकता है।
+The model reads all of it first, then writes its answer.	मॉडल पहले सब पढ़ता है, फिर अपना जवाब लिखता है।
+The model reads it once. Then click a word to see what it did with it.	मॉडल इसे एक बार पढ़ता है। फिर किसी शब्द पर क्लिक करके देखें कि उसके साथ क्या किया।
+The model says how the line goes on, and how sure it is.	मॉडल बताता है कि रेखा आगे कैसे जाएगी, और उसे कितना भरोसा है।
+The model says what it sees.	मॉडल बताता है कि उसे क्या दिखता है।
+The model says what they may like next.	मॉडल बताता है कि उन्हें आगे क्या पसंद आ सकता है।
+The model writes down what it hears.	मॉडल जो सुनता है, वह लिख देता है।
+The model writes, and every layer's thoughts become a landscape.	मॉडल लिखता है, और हर लेयर के विचार एक लैंडस्केप बन जाते हैं।
+The report says in words whether anything is wrong with the weights.	रिपोर्ट शब्दों में बताती है कि वेट में कोई गड़बड़ी है या नहीं।
+The same in plain words.	यही बात आसान शब्दों में।
+The same steps as equations.	वही कदम समीकरणों के रूप में।
+The slowest parts come first.	सबसे धीमे हिस्से पहले आते हैं।
+The spectrum shows how much of the matrix is really used.	स्पेक्ट्रम दिखाता है कि मैट्रिक्स का कितना हिस्सा सच में काम आता है।
+The table is brown	मेज़ भूरी है
+The way of marking is chosen for you. Change it here.	अंक देने का तरीका आपके लिए चुना हुआ है। उसे यहाँ बदलें।
+Then open the address shown here in the headset, and walk into the model.	फिर यहाँ दिखा पता हेडसेट में खोलें, और मॉडल के अंदर चले जाएँ।
+Then see how much of its quality it keeps.	फिर देखें कि उसकी कितनी गुणवत्ता बची रहती है।
+Then test that it really answers.	फिर जाँचें कि वह सच में जवाब देता है।
+Then train it on this computer.	फिर उसे इसी कंप्यूटर पर प्रशिक्षित करें।
+Then turn the idea up or down, and read the answer.	फिर उस विचार को बढ़ाएँ या घटाएँ, और जवाब पढ़ें।
+Then write a changed copy. The original stays as it is.	फिर बदली हुई कॉपी लिखें। मूल वैसा ही रहता है।
+There it is: drag a block and ask both	यह रहा: कोई ब्लॉक खींचें और दोनों से पूछें
+These equations use your model's real sizes. Move over a sign to see what it means.	इन समीकरणों में आपके मॉडल के असली आकार हैं। किसी चिह्न पर जाकर उसका मतलब देखें।
+They answer side by side.	वे साथ-साथ जवाब देते हैं।
+This button always takes you to a good next page.	यह बटन आपको हमेशा अगले अच्छे पेज पर ले जाता है।
+Tick this to follow a training while it runs.	चलते हुए प्रशिक्षण पर नज़र रखने के लिए इस पर निशान लगाएँ।
+Tick this to look at words it writes itself too.	जो शब्द यह ख़ुद लिखता है, उन्हें भी देखने के लिए इस पर निशान लगाएँ।
+To be, or not to be	होना या न होना
+Try them before anything is written.	कुछ भी लिखे जाने से पहले उन्हें आज़माएँ।
+Turn a part up, down or off.	किसी हिस्से को बढ़ाएँ, घटाएँ या बंद करें।
+Turn a protein in 3-D.	किसी प्रोटीन को 3-D में घुमाएँ।
+Turn it on, and other programs on this computer can use the model.	इसे चालू करें, फिर इस कंप्यूटर के दूसरे प्रोग्राम भी मॉडल इस्तेमाल कर सकते हैं।
+Turn it on. Headset and computer must be on the same Wi-Fi.	इसे चालू करें। हेडसेट और कंप्यूटर एक ही Wi-Fi पर होने चाहिए।
+Two minutes that show what the app can do.	दो मिनट जो दिखाते हैं कि ऐप क्या कर सकता है।
+Two models answer without their names.	दो मॉडल अपना नाम बताए बिना जवाब देते हैं।
+Watch it run, step by step.	इसे कदम-दर-कदम चलते देखें।
+Watch it think: every word goes up through the layers.	उसे सोचते देखें: हर शब्द लेयरों से होकर ऊपर जाता है।
+Watch one picture turn slowly into another.	एक तस्वीर को धीरे-धीरे दूसरी में बदलते देखें।
+Watch one real training step on your model. The file does not change.	अपने मॉडल पर प्रशिक्षण का एक असली कदम देखें। फ़ाइल नहीं बदलती।
+Watch the picture come out of noise, step by step.	तस्वीर को कदम-दर-कदम शोर से निकलते देखें।
+What you measured becomes the page of a paper.	आपने जो मापा, वह एक शोध-पत्र का पेज बन जाता है।
+What you run is kept here.	आप जो चलाते हैं, वह यहाँ रखा जाता है।
+When it says 90% sure, is it right 9 times out of 10? This finds out.	जब वह कहता है कि उसे 90% भरोसा है, तो क्या वह 10 में से 9 बार सही होता है? यहाँ पता चलता है।
+Whenever it changes, you see what changed in the weights.	जब भी यह बदलता है, आप देखते हैं कि वेट में क्या बदला।
+Where the model comes from, and what you may do with it.	मॉडल कहाँ से आया, और आप उसके साथ क्या कर सकते हैं।
+Write a message. Enter sends it.	संदेश लिखें। Enter उसे भेज देता है।
+Write a part of its name.	उसके नाम का एक हिस्सा लिखें।
+Write a prompt that stops before the answer.	ऐसा प्रॉम्प्ट लिखें जो जवाब से पहले रुक जाए।
+Write a prompt.	कोई प्रॉम्प्ट लिखें।
+Write a sentence.	एक वाक्य लिखें।
+Write a task and a text, in one line.	एक काम और एक टेक्स्ट, एक ही लाइन में लिखें।
+Write a text, and the model turns it into numbers that hold its meaning.	कोई टेक्स्ट लिखें, मॉडल उसे ऐसी संख्याओं में बदलता है जिनमें उसका मतलब होता है।
+Write a text. Each token becomes a block you can look at.	कोई टेक्स्ट लिखें। हर टोकन एक ब्लॉक बन जाता है जिसे आप देख सकते हैं।
+Write a word to find it. Words near it mean nearly the same.	कोई शब्द लिखकर उसे ढूँढें। उसके पास के शब्दों का मतलब लगभग वही है।
+Write anything, and see how the model cuts it into tokens.	कुछ भी लिखें, और देखें कि मॉडल उसे टोकन में कैसे काटता है।
+Write one question for all of them.	इन सबके लिए एक सवाल लिखें।
+Write or paste a text.	कोई टेक्स्ट लिखें या पेस्ट करें।
+Write part of a name to find a group of weights.	वेट का कोई समूह ढूँढने के लिए नाम का एक हिस्सा लिखें।
+Write the name of a part to fly there.	किसी हिस्से का नाम लिखें और उड़कर वहाँ पहुँचें।
+Write what it should say.	लिखें कि उसे क्या बोलना है।
+Write what you are looking for. Millions of models are here.	लिखें कि आप क्या ढूँढ रहे हैं। यहाँ लाखों मॉडल हैं।
+Write what you noticed.	जो आपने देखा, वह लिखें।
+Write your program here.	अपना प्रोग्राम यहाँ लिखें।
+Your own plugins show here, and you decide what each may do.	आपके अपने प्लगइन यहाँ दिखते हैं, और आप तय करते हैं कि हर एक क्या कर सकता है।
+a red fox in the snow	बर्फ़ में एक लाल लोमड़ी
+a small chat model	एक छोटा चैट मॉडल
+flowers	फूल
+keep only the first 12 layers	सिर्फ़ पहली 12 लेयर रखो
+rose	गुलाब

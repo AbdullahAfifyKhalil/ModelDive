@@ -5,6 +5,30 @@ All notable changes to ModelDive are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Mindbreaker: take any model apart
+
+- **A new page, Mindbreaker**: the open model stands on a table in 3-D, in pieces. Drag a block to move it, swap it, double it or take it out, or put in a block from another model. The file you opened never changes.
+- **Every piece is built from its real weights**, on the screen and in the headset: filters, attention and other matrices as raised cells (taller is stronger, the colour is the sign), biases and scales in a row at the front. They change as you change the model. X-ray gives every tensor a colour of its own.
+- **Everything can be changed**, down to one number: how loud a block is, a tensor, rows, columns, noise, pruning, or the direction of a behaviour described with your own examples.
+- **Every kind of model**: language, translation, speech, pictures, tables, graphs, forecasts, recommenders, game players and generators.
+- **Before and after**: both models answer the same question side by side, and are measured on the same data.
+- **Teach it with your data**, for every kind. What it learns is kept only if it does better on examples it was not taught.
+- **Save** a new model in the format of the old one, or a small `.mindbreaker` file with only the changes, which opens like a model.
+- **In the headset** you take the pieces in your hand: pull one away to take it out, hold it with two hands to make it louder, put it down somewhere else.
+- **Three new lessons** and a new scene in the introduction film.
+
+### Every page shows you around
+
+- **The first time you open a page**, a pointer shows its most important actions on the real controls: pressing, typing, moving a slider, dragging. Nothing is changed. A press anywhere ends it.
+- **Show me**, in the header of every page, plays it again. Settings has a switch, and a button to see them all again.
+- **The tour** has seven stops now, with Mindbreaker, and its pointer presses the control it talks about.
+
+### Home
+
+- **The eight engines** of the app have a card each. A card opens the page that fits the open model.
+
 ## [0.5.1] - 2026-12-27
 
 ### Fixed

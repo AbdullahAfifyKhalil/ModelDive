@@ -30,7 +30,7 @@ fn env_flag(val: Option<&std::ffi::OsStr>) -> bool {
 
 /// Whether `MODELDIVE_NO_GPU` disables GPU offload.
 /// Cached once via [`OnceLock`] so dispatch and [`backend_name`] always stay in sync.
-pub(crate) fn gpu_disabled() -> bool {
+pub fn gpu_disabled() -> bool {
     static DISABLED: OnceLock<bool> = OnceLock::new();
     *DISABLED.get_or_init(|| env_flag(std::env::var_os("MODELDIVE_NO_GPU").as_deref()))
 }

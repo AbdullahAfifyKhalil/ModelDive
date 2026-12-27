@@ -11,6 +11,7 @@ pub mod bio_index;
 pub mod bio_mzml;
 pub mod blob;
 pub mod codec;
+pub mod edited;
 pub mod datasets;
 pub mod datatk;
 pub mod dtype;

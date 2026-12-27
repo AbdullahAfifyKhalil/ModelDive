@@ -81,7 +81,7 @@ pub fn recommender(rec: Arc<Rec>, q: &Query, data: Option<Arc<RecData>>, cut: &C
     let outputs = fresh.iter().map(|i| data.as_ref().map_or_else(|| format!("#{}", ids[*i]), |d| d.title(ids[*i]))).collect();
     let pick = move |all: Vec<f32>| fresh.iter().map(|i| all[*i]).collect::<Vec<f32>>();
     let title = |i: usize| data.as_ref().map_or_else(|| format!("#{i}"), |d| d.title(i));
-    let subject = |parts, outputs, layers, run, show, noise, plan| Subject { parts, outputs, unit: Unit::Ranks, tolerance: Vec::new(), noise, layers, run, show, drawn: None, plan };
+    let subject = |parts, outputs, layers, run, show, noise, plan| Subject { parts, outputs, unit: Unit::Ranks, tolerance: Vec::new(), noise, layers, run, show, drawn: None, raw: Vec::new(), plan };
 
     if rec.arch.sequential() {
         let plan = Plan::settle(cut, 12, &[6, 8, 10, 12, 16, 24, 48], &[Blank::Remove], &[]);
@@ -355,7 +355,7 @@ pub fn graph(net: Arc<crate::gnn::Gnn>, all: &crate::gnn::Graph, focus: usize, c
         Shown::Graph { nodes, links, focus: (!whole_graph).then_some(focus) }
     };
     debug_assert!(g2.n > 0);
-    Ok(Subject { parts, outputs, unit, tolerance: Vec::new(), noise: true, layers, run: Box::new(run), show: Box::new(show), drawn: None, plan })
+    Ok(Subject { parts, outputs, unit, tolerance: Vec::new(), noise: true, layers, run: Box::new(run), show: Box::new(show), drawn: None, raw: Vec::new(), plan })
 }
 
 // ------------------------------------------------------------------ text encoders
@@ -433,6 +433,7 @@ pub fn encoder(m: Arc<Encoder>, text: &str, pair: Option<&str>, cut: &Cut) -> Re
     // What is read from the output, and at which token.
     type Read = Box<dyn Fn(&crate::encoder::Pass, &[Option<usize>]) -> Result<Vec<f32>> + Send + Sync>;
     let model = m.clone();
+    let raw = if m.task == Task::Embed && pair.is_none() { head.clone() } else { Vec::new() };
     let (outputs, unit, read): (Vec<String>, Unit, Read) = match m.task {
         Task::Classify => {
             let names: Vec<String> = (0..head.len()).map(|i| m.label(i)).collect();
@@ -515,7 +516,7 @@ pub fn encoder(m: Arc<Encoder>, text: &str, pair: Option<&str>, cut: &Cut) -> Re
         let p = if let Ask::Without(l) = a { skipping(l, go)? } else { go()? };
         read(&p, &place)
     };
-    Ok(Subject { parts, outputs, unit, tolerance: Vec::new(), noise: false, layers, run: Box::new(run), show: words_shown(names), drawn: None, plan })
+    Ok(Subject { parts, outputs, unit, tolerance: Vec::new(), noise: false, layers, run: Box::new(run), show: words_shown(names), drawn: None, raw, plan })
 }
 
 /// The tokens left of `e` when parts of it are out, cut as `encoder` cuts it.
@@ -619,7 +620,7 @@ pub fn policy(p: Arc<crate::rl_policy::Policy>, obs: &[f32], seen: &[Vec<f32>], 
         let d = if let Ask::Without(l) = a { skipping(l, || p.act(&v))? } else { p.act(&v)? };
         Ok(if value { vec![d.value.unwrap_or(f32::NAN)] } else if !d.probs.is_empty() { d.probs } else if !d.q.is_empty() { d.q } else { d.action })
     };
-    Ok(Subject { parts, outputs, unit, tolerance: Vec::new(), noise: true, layers, run: Box::new(run), show: Box::new(move |k| Shown::Numbers(shown(k))), drawn: None, plan })
+    Ok(Subject { parts, outputs, unit, tolerance: Vec::new(), noise: true, layers, run: Box::new(run), show: Box::new(move |k| Shown::Numbers(shown(k))), drawn: None, raw: Vec::new(), plan })
 }
 
 // ------------------------------------------------------------------ sound
@@ -656,6 +657,7 @@ pub fn sound(m: &AudioModel, samples: &[f32], language: Option<&str>, texts: &[S
         let v = of(a);
         if let Ask::Without(l) = a { skipping(l, || f(&v)) } else { f(&v) }
     };
+    let mut raw = Vec::new();
     let (outputs, unit, layers, run): (Vec<String>, Unit, usize, crate::rely::Run) = match m {
         AudioModel::Whisper(w) => {
             use crate::whisper::{log_mel, Options, Task, WINDOW_SAMPLES};
@@ -714,7 +716,10 @@ pub fn sound(m: &AudioModel, samples: &[f32], language: Option<&str>, texts: &[S
                     let names = (0..first.logits.len()).map(|i| s.labels().get(i).cloned().unwrap_or_else(|| i.to_string())).collect();
                     (names, Unit::Logits, layers, Box::new(move |a: Ask| hear(a, &|v| Ok(m.forward(v, &[], |_, _| {})?.logits), &of)))
                 }
-                _ => (vec!["likeness".into()], Unit::Amount, layers, Box::new(move |a: Ask| hear(a, &|v| Ok(vec![crate::encoder::cosine(&m.forward(v, &[], |_, _| {})?.pooled, &first.pooled)]), &of))),
+                _ => {
+                    raw = first.pooled.clone();
+                    (vec!["likeness".into()], Unit::Amount, layers, Box::new(move |a: Ask| hear(a, &|v| Ok(vec![crate::encoder::cosine(&m.forward(v, &[], |_, _| {})?.pooled, &first.pooled)]), &of)))
+                }
             }
         }
         AudioModel::Ast(t) => {
@@ -725,6 +730,7 @@ pub fn sound(m: &AudioModel, samples: &[f32], language: Option<&str>, texts: &[S
                 // Several sounds can be there at once, so the scores rank and do not share a whole.
                 (names, Unit::Ranks, layers, Box::new(move |a: Ask| hear(a, &|v| Ok(m.forward(v, |_| {})?.logits), &of)))
             } else {
+                raw = first.pooled.clone();
                 (vec!["likeness".into()], Unit::Amount, layers, Box::new(move |a: Ask| hear(a, &|v| Ok(vec![crate::encoder::cosine(&m.forward(v, |_| {})?.pooled, &first.pooled)]), &of)))
             }
         }
@@ -744,7 +750,7 @@ pub fn sound(m: &AudioModel, samples: &[f32], language: Option<&str>, texts: &[S
         }
         _ => bail!("This model makes sound, it does not listen"),
     };
-    Ok(Subject { parts, outputs, unit, tolerance: Vec::new(), noise: true, layers: layer_names(layers), run, show: Box::new(move |k| Shown::Series(shown(k), 1)), drawn: None, plan })
+    Ok(Subject { parts, outputs, unit, tolerance: Vec::new(), noise: true, layers: layer_names(layers), run, show: Box::new(move |k| Shown::Series(shown(k), 1)), drawn: None, raw, plan })
 }
 
 // ------------------------------------------------------------------ translation
@@ -808,7 +814,7 @@ pub fn translation(m: Arc<crate::seq2seq::Seq2Seq>, text: &str, source: Option<&
         let (l, d): (Vec<f32>, Vec<f32>) = written.iter().enumerate().map(|(t, id)| one_of(&rows[t * v..(t + 1) * v], *id as usize)).unzip();
         Ok([l, d].concat())
     };
-    Ok(Subject { parts, outputs, unit: Unit::Words, tolerance: Vec::new(), noise: false, layers, run: Box::new(run), show: words_shown(names), drawn: None, plan })
+    Ok(Subject { parts, outputs, unit: Unit::Words, tolerance: Vec::new(), noise: false, layers, run: Box::new(run), show: words_shown(names), drawn: None, raw: Vec::new(), plan })
 }
 
 // ------------------------------------------------------------------ generators
@@ -837,6 +843,7 @@ pub fn generator(m: Arc<crate::gen::Gen>, z: &[f32], psi: f32, temperature: f32,
     let whole = make(z)?;
     let empty = make(&blank(&vec![false; parts.len()]))?;
     let point = whole.h == 1 && whole.w <= 64;
+    let raw = whole.data.clone();
     let (c, h, w) = (whole.c, whole.h, whole.w);
     // The whole picture, then its four quarters.
     let cells = move |q: usize| -> Vec<usize> { (0..c * h * w).filter(|i| { let (y, x) = (i / w % h, i % w); q == 0 || (q - 1) / 2 == usize::from(y * 2 >= h) && (q - 1) % 2 == usize::from(x * 2 >= w) }).collect() };
@@ -861,5 +868,5 @@ pub fn generator(m: Arc<crate::gen::Gen>, z: &[f32], psi: f32, temperature: f32,
         let y = make2(&b2(k)).ok()?;
         (!point).then(|| Picture { w: y.w, h: y.h, px: crate::gen::to_rgba(&y, m.range()) })
     };
-    Ok(Subject { parts, outputs, unit: Unit::Amount, tolerance: Vec::new(), noise: true, layers: Vec::new(), run: Box::new(run), show: Box::new(move |k| Shown::Numbers(b3(k))), drawn: Some(Box::new(drawn)), plan })
+    Ok(Subject { parts, outputs, unit: Unit::Amount, tolerance: Vec::new(), noise: true, layers: Vec::new(), run: Box::new(run), show: Box::new(move |k| Shown::Numbers(b3(k))), drawn: Some(Box::new(drawn)), raw, plan })
 }

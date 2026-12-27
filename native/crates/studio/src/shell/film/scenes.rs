@@ -119,6 +119,7 @@ impl Show {
                 Shot::Tokens => Form::Sea,
                 Shot::World => Form::World,
                 Shot::Equation => Form::Stream,
+                Shot::Break => Form::Tower,
                 Shot::Ask => Form::Dust,
                 Shot::Zero => Form::Zero,
                 Shot::Lessons => Form::Stairs,
@@ -167,6 +168,7 @@ impl Show {
             Shot::Kinds => Cam::new(sway(0.3, 7.0), 0.08, 3.1),
             Shot::Equation => Cam::new(0.0, 0.0, 3.0),
             Shot::Change => Cam::new(sway(0.13, 6.5), 0.05, 3.05),
+            Shot::Break => Cam::new(0.32 + sway(0.12, 11.0), 0.24, 3.6),
             Shot::Ask | Shot::Tools => Cam::new(sway(0.2, 16.0), 0.05, 3.2),
             Shot::Zero => Cam::new(-0.35 + 0.16 * s, 0.06, 3.3 - 0.1 * s),
             Shot::Lessons => Cam::new(sway(0.08, 9.0), 0.04, 3.1),
@@ -200,6 +202,7 @@ impl Show {
         self.kinds(&mut set);
         self.equation(&mut set);
         self.change(&mut set);
+        self.broken(&mut set);
         self.window(&mut set);
         self.lessons(&mut set);
         self.home(&mut set);
@@ -798,6 +801,32 @@ impl Show {
                 let x = cx + side * u * 0.5;
                 set.ui.canvas.fill_circle(x - (w * 0.5 + 11.0) * set.flip, low, 4.5, c.with_alpha(a));
                 set.text(x, low, u * 0.8, &name, small, Font::Medium, pal.ink2.with_alpha(a));
+            }
+        }
+    }
+
+    /// What the model answers before a block changes its place, and after.
+    fn broken(&self, set: &mut Set) {
+        let (b0, b1) = self.beat(Shot::Break);
+        let a = shown(set.t, b0 + 0.9, b1 + 0.1, 0.4);
+        if a <= 0.01 {
+            return;
+        }
+        let (pal, u, (cx, cy)) = (set.pal, set.view.unit, set.view.center);
+        let small = (u * 0.075).clamp(12.0, 17.0);
+        let k = smooth(set.t, b0 + forms::ARRIVED, 0.7);
+        let w = (u * 0.62).min(set.stage.w * 0.2);
+        for (row, name, c, v) in [(-1.0, tr("Before"), pal.dust, [0.82, 0.3, 0.16]), (1.0, tr("After"), pal.teal, [lerp(0.82, 0.24, k), lerp(0.3, 0.74, k), lerp(0.16, 0.36, k)])] {
+            // One above the other, on the side the block does not go to.
+            let x = cx - set.flip * (set.stage.w * 0.5 - w * 0.72).min(u * 1.6);
+            let cy = cy + row * small * 4.4 + small * 1.6;
+            set.text(x, cy - small * 1.6, w * 1.4, &name, small, Font::Medium, pal.ink2.with_alpha(a));
+            for (i, v) in v.into_iter().enumerate() {
+                let bar = Rect::new(x - w * 0.5, cy + i as f32 * small * 1.7, w, small * 0.62);
+                set.ui.canvas.fill_round_rect(bar, bar.h * 0.5, pal.line.with_alpha(0.55 * a));
+                let long = w * v;
+                let fill = Rect::new(if set.flip < 0.0 { bar.right() - long } else { bar.x }, bar.y, long, bar.h);
+                set.ui.canvas.fill_round_rect(fill, bar.h * 0.5, c.with_alpha(a));
             }
         }
     }

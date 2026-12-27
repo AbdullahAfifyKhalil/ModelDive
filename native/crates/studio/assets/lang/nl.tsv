@@ -9793,8 +9793,8 @@ Score the fine-tuned adapter against your base model on held-out prompts.	Beoord
 Scrub to that layer and inspect which tokens the heads are actually attending to.	Ga naar die laag en bekijk op welke tokens de attention-koppen echt letten.
 Search all views, workflows, and actions (⌘K)	Doorzoek alle weergaven, workflows en acties (⌘K)
 Self-contained report with charts, prompt, layer/head, runs & notes	Zelfstandig rapport met grafieken, prompt, laag/kop, runs & notities
-Show all 95 pro tools →	Alle 95 pro-tools tonen →
-Show all 95 pro views in the sidebar	Alle 95 pro-weergaven in de zijbalk tonen
+Show all 96 pro tools →	Alle 96 pro-tools tonen →
+Show all 96 pro views in the sidebar	Alle 96 pro-weergaven in de zijbalk tonen
 Shrink a model for my computer	Een model verkleinen voor mijn computer
 Simple	Simpel
 Software updates	Software-updates
@@ -9968,7 +9968,7 @@ votes	stemmen
 25 Languages	25 talen
 3-D & VR	3-D & VR
 36 Formats	36 formaten
-95 Views	95 weergaven
+96 Views	96 weergaven
 Activation patching needs non-empty prompts.	Activeringspatching vereist niet-lege prompts.
 Active RAM: {} MB	Actief RAM: {} MB
 Algorithms (1,041)	Algoritmen (1.041)
@@ -10068,7 +10068,7 @@ A blueprint of how data flows from input tokens through layers to the final next
 A model's identity card: how many parameters (weights) and stacked layers make up its brain.	De identiteitskaart van een model: hoeveel parameters (gewichten) en lagen samen het brein vormen.
 AI reads numbers, not letters. Every coloured piece below is one token ID fed into the network.	AI leest getallen, geen letters. Elk gekleurd blokje hieronder is één token-ID voor het netwerk.
 Active workspace modules	Actieve werkruimtemodules
-All 95 views, full controls, and telemetry in the top and status bars.	Alle 95 weergaven, volledige bediening en telemetrie in de bovenste balk en statusbalk.
+All 96 views, full controls, and telemetry in the top and status bars.	Alle 96 weergaven, volledige bediening en telemetrie in de bovenste balk en statusbalk.
 AlphaFold 3-D Proteins, Genomics, Datasets, Datasets 3-D & Recordings	AlphaFold 3D-eiwitten, genomica, datasets, 3D-datasets & opnames
 Attention & Inside Layers	Aandacht & Binnenste Lagen
 Back to Overview	Terug naar Overzicht
@@ -10210,7 +10210,7 @@ Show a calm plain-English explanation strip at the top of key views in Simple mo
 Show machine learning & AI algorithms	Machine learning- en AI-algoritmen tonen
 Show plain-English beginner guides inside views	Toon duidelijke beginnersgidsen in weergaven
 Shrink, fine-tune & build	Verkleinen, fijnafstellen & bouwen
-Simple keeps everyday tools calm and focused; Advanced unlocks all 95 pro views and controls.	Eenvoudig houdt dagelijkse tools rustig; Geavanceerd opent alle 95 pro-weergaven en regelaars.
+Simple keeps everyday tools calm and focused; Advanced unlocks all 96 pro views and controls.	Eenvoudig houdt dagelijkse tools rustig; Geavanceerd opent alle 96 pro-weergaven en regelaars.
 Skip for now	Nu overslaan
 Skip setup	Instellen overslaan
 Skip this version	Deze versie overslaan
@@ -10226,7 +10226,7 @@ Steady	Gelijkmatig
 Step through neural network equations at Beginner level with plain explanations.	Loop neurale netwerkvergelijkingen door op Beginnersniveau met heldere uitleg.
 Stream remote models straight from the Hugging Face Hub	Stream externe modellen rechtstreeks vanaf Hugging Face Hub
 Style & pace	Stijl & tempo
-Switch the whole app between Simple (calm, essential tools) and Advanced (all 95 pro views & controls)	Schakel de hele app tussen Eenvoudig (rustig, kerntools) en Geavanceerd (alle 95 pro-weergaven)
+Switch the whole app between Simple (calm, essential tools) and Advanced (all 96 pro views & controls)	Schakel de hele app tussen Eenvoudig (rustig, kerntools) en Geavanceerd (alle 96 pro-weergaven)
 Switch to Advanced layout	Overschakelen naar Geavanceerde indeling
 Switch to Simple layout	Overschakelen naar Eenvoudige indeling
 Taking a course or self-studying — interactive visuals & intuition	Een cursus volgen of zelfstudie — interactieve visualisaties & intuïtie
@@ -10278,7 +10278,7 @@ Nice! Press ⌘K anytime to jump even faster	Top! Druk op elk moment op ⌘K om 
 Open a model — or try the demo	Open een model — of probeer de demo
 Personalise ModelDive anytime	Personaliseer ModelDive op elk moment
 Sidebar	Zijbalk
-Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 95 pro views.	Eenvoudig houdt dagelijkse tools rustig en overzichtelijk. Schakel naar Geavanceerd voor alle 95 pro-weergaven.
+Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 96 pro views.	Eenvoudig houdt dagelijkse tools rustig en overzichtelijk. Schakel naar Geavanceerd voor alle 96 pro-weergaven.
 Simple or Advanced, anytime	Eenvoudig of Geavanceerd, altijd
 Stuck on a chart or term? Open Ask AI anytime — it sees your active view and explains it clearly.	Loop je vast op een grafiek of term? Open Ask AI — hij ziet je scherm en legt het helder uit.
 Switched live! Watch the sidebar update	Live geschakeld! Kijk hoe de zijbalk verandert
@@ -19969,3 +19969,641 @@ zip(said, truth) walks through both lists together. Count the hits and divide.	z
 {} words were said. {} were swapped, {} are missing, {} were added. What is the word error rate in %?	Er zijn {} woorden gezegd. Verwisseld: {}, ontbrekend: {}, toegevoegd: {}. Wat is de woordfoutratio in %?
 {} × {} × {} = {} runs to try	{} × {} × {} = {} runs om te proberen
 “{}”: with no blank between them, two l became one	“{}”: zonder leeg teken ertussen werden twee l’en er één
+"{}" is not a number, and this model answers with a number.	“{}” is geen getal, en dit model antwoordt met een getal.
+"{}" is not one of the answers this model can give ({}…).	“{}” is geen van de antwoorden die dit model kan geven ({}…).
+0-15, 20 (blank: all)	0-15, 20 (leeg: alles)
+A behaviour is changed too, and that lives in the weights only after saving. Save a copy and open it.	Er is ook een gedrag gewijzigd, en dat zit pas na het opslaan in de gewichten. Sla een kopie op en open die.
+A copy is a model like any other. A small .mindbreaker file only holds the changes and opens the model with them.	Een kopie is een model als elk ander. Een klein .mindbreaker-bestand bevat alleen de wijzigingen en opent het model daarmee.
+A file (blank: the model's own example)	Een bestand (leeg: het eigen voorbeeld van het model)
+A list of changes	Een lijst met wijzigingen
+A model is a stack of blocks. Take one out, ask the same question again, and you see what it was good for.	Een model is een stapel blokken. Haal er een uit, stel dezelfde vraag opnieuw, en je ziet waar het goed voor was.
+A model needs at least one block here.	Een model heeft hier minstens één blok nodig.
+A model with blocks of the same shape	Een model met blokken van dezelfde vorm
+Also try a random push of the same size	Ook een willekeurige duw van dezelfde grootte proberen
+Analysing models	Modellen analyseren
+Any model works: open one, and it lies here in pieces.	Elk model werkt: open er een, en het ligt hier in stukken.
+Arrows show behaviours, which only language models have.	Pijlen tonen gedrag, en dat hebben alleen taalmodellen.
+As it is now	Zoals het nu is
+As it was	Zoals het was
+Ask for a change in words	In woorden om een wijziging vragen
+Asking both about your data	Beide vragen stellen over je data
+Asking the changed model	Vraag stellen aan het gewijzigde model
+Asking the model as it was	Vraag stellen aan het model zoals het was
+Asking with a random push	Vraag stellen met een willekeurige duw
+Attention heads (press to silence)	Attention-heads (druk om te dempen)
+Behaviour	Gedrag
+Behaviour changed	Gedrag gewijzigd
+Behaviours are found in language models that write. For this model, use Shape, Weights and Teach.	Gedrag vind je in taalmodellen die schrijven. Gebruik voor dit model Vorm, Gewichten en Lesgeven.
+Best so far	Tot nu toe het best
+Block {} of another model	Blok {} van een ander model
+Block {} of another model put in	Blok {} van een ander model erin gezet
+Blocks taken out: {}. Right answers: {}	Blokken eruit gehaald: {}. Goede antwoorden: {}
+Both answers	Beide antwoorden
+Brighter blocks tell the two kinds of text apart better.	Lichtere blokken houden de twee soorten tekst beter uit elkaar.
+Brighter pieces are further from the original.	Lichtere stukken staan verder van het origineel af.
+Brighter pieces hold more weights.	Lichtere stukken bevatten meer gewichten.
+Bring a block from another model	Een blok uit een ander model halen
+Build one model out of several	Uit meerdere modellen één bouwen
+Change one thing at a time. After two changes at once, you cannot tell which one helped.	Wijzig één ding tegelijk. Na twee wijzigingen tegelijk weet je niet welke heeft geholpen.
+Change places with	Van plaats wisselen met
+Change the picture	Het beeld wijzigen
+Change weights	Gewichten wijzigen
+Changes: {}. The model file is still the same.	Wijzigingen: {}. Het modelbestand is nog hetzelfde.
+Cheerful / Gloomy	Vrolijk / Somber
+Choose a folder of pictures that the made ones should be more like.	Kies een map met afbeeldingen waarop de gemaakte meer moeten lijken.
+Choose a graph with known answers first.	Kies eerst een graaf met bekende antwoorden.
+Choose a piece	Een stuk kiezen
+Choose the data to teach with first.	Kies eerst de data om mee les te geven.
+Clearest after block {}: {} of {} texts sorted right.	Het duidelijkst na blok {}: {} van {} teksten goed gesorteerd.
+Column {} changed	Kolom {} gewijzigd
+Compare every weight with another model	Elk gewicht met een ander model vergelijken
+Connects models, data and tools into one flow with blocks you drag.	Verbindt modellen, data en gereedschap tot één stroom, met blokken die je sleept.
+Converting models	Modellen omzetten
+Directions	Richtingen
+Distance of its guesses	Afstand van zijn gokken
+Done again: {}	Opnieuw gedaan: {}
+Double	Verdubbelen
+Double a block	Een blok verdubbelen
+Double it	Verdubbelen
+Double the column	De kolom verdubbelen
+Double the row	De rij verdubbelen
+Drag over the numbers to paint them. Blue and red are the two signs, strong colours large numbers.	Sleep over de getallen om ze te verven. Blauw en rood zijn de twee tekens, felle kleuren grote getallen.
+Drop here to double it	Laat hier los om het te verdubbelen
+Drop here to take it out	Laat hier los om het eruit te halen
+Each of these works on a copy with your changes, which then becomes the open model.	Elk hiervan werkt op een kopie met je wijzigingen, die daarna het geopende model wordt.
+Edit with recipes: remove, prune, teach a fact	Bewerken met recepten: verwijderen, snoeien, een feit leren
+Editing models	Modellen bewerken
+Eight engines, all our own	Acht engines, allemaal van onszelf
+Every model at work in 3-D, on the screen or in a headset. Language models become a world to walk through.	Elk model aan het werk in 3D, op het scherm of in een headset. Taalmodellen worden een wereld om doorheen te lopen.
+Everything else that can be done to a model.	Al het andere dat je met een model kunt doen.
+Everything put back	Alles teruggezet
+Explode	Uit elkaar trekken
+Find a behaviour	Een gedrag vinden
+Find a behaviour first (Behaviour, on the side): then arrows show which way it points after every block.	Zoek eerst een gedrag (Gedrag, aan de zijkant): dan laten pijlen zien welke kant het na elk blok op wijst.
+Find again	Opnieuw zoeken
+Find it	Zoeken
+From column	Vanaf kolom
+From nothing, by fine-tuning with LoRA, or by teaching any kind of model in Mindbreaker, with your own data.	Vanaf nul, door te fine-tunen met LoRA, of door welk soort model dan ook les te geven in Mindbreaker, met je eigen data.
+From row	Vanaf rij
+From the feed-forward part	Uit het feed-forwarddeel
+Give a folder of pictures. Small changes that make its own pictures more like them are kept.	Geef een map met afbeeldingen. Kleine wijzigingen waardoor zijn eigen afbeeldingen er meer op gaan lijken blijven.
+Give a folder with one folder of pictures for each answer.	Geef een map met voor elk antwoord een map met afbeeldingen.
+Give a table of numbers over time. It foresees stretches that are already known, and small changes that come closer are kept.	Geef een tabel met getallen in de tijd. Het voorspelt stukken die al bekend zijn, en kleine wijzigingen die dichterbij komen blijven.
+Give a table with the right answer in its last column, or a folder with one folder of pictures for each answer. The last layer learns from it; every fifth example is kept back to judge by.	Geef een tabel met het juiste antwoord in de laatste kolom, of een map met voor elk antwoord een map met afbeeldingen. De laatste laag leert ervan; elk vijfde voorbeeld wordt achtergehouden om mee te beoordelen.
+Give a table with what is asked and the right answer in its last column, or a folder with one folder for each answer. Small changes that answer better are kept; every fifth example is kept back to judge by.	Geef een tabel met wat er gevraagd wordt en het juiste antwoord in de laatste kolom, of een map met voor elk antwoord een map. Kleine wijzigingen die beter antwoorden blijven; elk vijfde voorbeeld wordt achtergehouden om mee te beoordelen.
+Give a table: a description and a picture on each line. Small changes that paint closer to the pictures are kept. This takes long.	Geef een tabel: op elke regel een beschrijving en een afbeelding. Kleine wijzigingen die dichter bij de afbeeldingen schilderen blijven. Dit duurt lang.
+Give a table: a text and a recording of it on each line. Small changes that sound closer to the recordings are kept.	Geef een tabel: op elke regel een tekst en een opname ervan. Kleine wijzigingen die dichter bij de opnamen klinken blijven.
+Give at least four examples: a table with what is asked and the answer in its last column, a folder with one folder for each answer, or recordings with a text of the same name beside each.	Geef minstens vier voorbeelden: een tabel met wat er gevraagd wordt en het antwoord in de laatste kolom, een map met voor elk antwoord een map, of opnamen met naast elke opname een tekst met dezelfde naam.
+Give at least two texts with the behaviour and two without it, one on each line.	Geef minstens twee teksten met het gedrag en twee zonder, één per regel.
+Give texts, or questions with their answers. The model as it stands here learns from them, and what it learned becomes one more change you can undo.	Geef teksten, of vragen met hun antwoorden. Het model zoals het hier staat leert ervan, en wat het leerde wordt een extra wijziging die je ongedaan kunt maken.
+Go on with it	Ermee verdergaan
+Head {} silenced	Head {} gedempt
+Heat	Warmte
+How close its answers are	Hoe dichtbij zijn antwoorden zijn
+How do you feel about rainy days?	Wat vind je van regenachtige dagen?
+How far each piece moved	Hoe ver elk stuk is verschoven
+How loud	Hoe luid
+How many blocks it reaches	Hoeveel blokken hij bereikt
+If the random push changes the answer as much, it is the push and not the behaviour.	Als de willekeurige duw het antwoord evenveel verandert, ligt het aan de duw en niet aan het gedrag.
+In games it had not played before, it gets {} points; before {}.	In partijen die het nog niet had gespeeld, haalt het {} punten; eerst {}.
+It answers about a graph whose answers are known. Small changes that answer better are kept. Blank: the graph it was made for.	Het geeft antwoord over een graaf waarvan de antwoorden bekend zijn. Kleine wijzigingen die beter antwoorden blijven. Leeg: de graaf waarvoor het gemaakt is.
+It answers with {} numbers: {}…	Het antwoordt met {} getallen: {}…
+It cannot stand there.	Daar kan het niet staan.
+It guesses what its users chose last. Small changes that guess better are kept. No data is needed when its own is beside it.	Het raadt wat zijn gebruikers het laatst kozen. Kleine wijzigingen die beter raden blijven. Er is geen data nodig als zijn eigen data ernaast staat.
+It has grown	Het is gegroeid
+It holds no numbers that can be read.	Er staan geen leesbare getallen in.
+It is damaged	Het is beschadigd
+It is there already.	Het staat er al.
+It plays its own game again and again. Small changes that win more points are kept. No data is needed.	Het speelt steeds opnieuw zijn eigen spel. Kleine wijzigingen die meer punten opleveren blijven. Er is geen data nodig.
+Its error on what was kept back went from {} to {} (less is better).	De fout op wat was achtergehouden ging van {} naar {} (minder is beter).
+Its game is not built in.	Zijn spel is niet ingebouwd.
+Keep it	Bewaren
+Keep the length of the weights	De lengte van de gewichten behouden
+Keep the list to do the same again later. Or save a whole new model when you like the result.	Bewaar de lijst om later hetzelfde nog eens te doen. Of sla een heel nieuw model op als het resultaat je bevalt.
+Let a piece go	Een stuk loslaten
+Let go and it changes places with {}	Laat los en het wisselt van plaats met {}
+Let go to double {}	Laat los om {} te verdubbelen
+Let go to put it at the end	Laat los om het aan het eind te zetten
+Let go to put it before {}	Laat los om het voor {} te zetten
+Let go to put {} back	Laat los om {} terug te zetten
+Let go to silence {}	Laat los om {} te dempen
+Let go to take {} out	Laat los om {} eruit te halen
+Look at two things. Does it do the new job better? And can it still do what it could before?	Let op twee dingen. Doet het de nieuwe taak beter? En kan het nog wat het eerst kon?
+Looking for the behaviour	Het gedrag zoeken
+Make it smaller, change its format, merge it or add a LoRA	Kleiner maken, het formaat wijzigen, samenvoegen of een LoRA toevoegen
+Make more changes. How big does the list get?	Doe meer wijzigingen. Hoe groot wordt de lijst?
+Makes models smaller, changes their format, merges them and adds adapters.	Maakt modellen kleiner, verandert hun formaat, voegt ze samen en voegt adapters toe.
+Many at once	Veel tegelijk
+Measure both	Beide meten
+Measuring both models	Beide modellen meten
+Meet Mindbreaker. Take any model apart, move a piece, and see at once how its answers change.	Maak kennis met Mindbreaker. Haal een model uit elkaar, verplaats een stuk en zie meteen hoe de antwoorden veranderen.
+Middle of the brush	Midden van de kwast
+Mindbreaker	Mindbreaker
+Mindbreaker: move, silence or change any part of any model, and see what it does.	Mindbreaker: verplaats, demp of wijzig elk deel van elk model, en zie wat het doet.
+ModelDive cannot run this kind of model, so changes are made without a try. They can still be saved.	ModelDive kan dit soort model niet draaien, dus wijzigingen worden zonder proef gedaan. Opslaan kan wel.
+Models in 3-D	Modellen in 3D
+Move a piece	Een stuk verplaatsen
+My own texts	Mijn eigen teksten
+No change helped with examples it had not seen, so the model stays as it was.	Geen enkele wijziging hielp bij voorbeelden die het niet had gezien, dus het model blijft zoals het was.
+No clear direction: the best block, {}, sorts {} of {} texts, and a coin sorts half.	Geen duidelijke richting: het beste blok, {}, sorteert {} van {} teksten goed, en een muntje gooien de helft.
+No examples were found. Give a table with the answer in its last column, or a folder with one folder of pictures for each answer.	Geen voorbeelden gevonden. Geef een tabel met het antwoord in de laatste kolom, of een map met voor elk antwoord een map met afbeeldingen.
+No, never	Nee, nooit
+Nothing is changed yet.	Er is nog niets gewijzigd.
+Nothing is changed yet. Drag a block, or turn something in the tools on the side.	Er is nog niets gewijzigd. Versleep een blok, of draai aan iets in het gereedschap aan de zijkant.
+Nothing is changed yet. What you change can be kept here as a copy.	Er is nog niets gewijzigd. Wat je wijzigt, kun je hier als kopie bewaren.
+Nothing to take apart	Niets om uit elkaar te halen
+Of them zero	Daarvan nul
+Off by, on average	Gemiddeld ernaast
+On examples it was not taught with, it is off by {} on average; before by {}.	Bij voorbeelden waarmee het geen les kreeg, zit het er gemiddeld {} naast; eerst {}.
+On examples it was not taught with, its answers are {} of the way to the right ones; before {}.	Bij voorbeelden waarmee het geen les kreeg, komen de antwoorden {} van de weg naar de juiste; eerst {}.
+On examples it was not taught with, {} are right; before {}.	Bij voorbeelden waarmee het geen les kreeg, is {} goed; eerst {}.
+On this question. Others may need it.	Bij deze vraag. Andere hebben het misschien nodig.
+Only the changes were saved, because a full copy is not possible: {}.	Alleen de wijzigingen zijn opgeslagen, omdat een volledige kopie niet mogelijk is: {}.
+Open a model first	Open eerst een model
+Open the original again	Het origineel weer openen
+Open the other model first.	Open eerst het andere model.
+Opening the other model	Het andere model openen
+Opens every common model file, looks at any weight, and never runs code hidden in a file.	Opent elk gangbaar modelbestand, laat elk gewicht zien en voert nooit code uit die in een bestand verstopt zit.
+Own data to test with (may stay blank)	Eigen data om mee te testen (mag leeg blijven)
+Own text to test with (may stay blank)	Eigen tekst om mee te testen (mag leeg blijven)
+Pipelines you draw	Pijplijnen die je tekent
+Points in its game	Punten in zijn spel
+Points {}° away from the clearest block; its length is {}	Wijst {}° weg van het duidelijkste blok; de lengte is {}
+Polite / Rude	Beleefd / Onbeleefd
+Press Ask both.	Druk op Vraag beide.
+Push it	Erin duwen
+Put it in here	Hier erin zetten
+Random noise added	Willekeurige ruis toegevoegd
+Random push (to compare)	Willekeurige duw (ter vergelijking)
+Reading models	Modellen lezen
+Reading ordinary text with both	Gewone tekst lezen met beide
+Row {} changed	Rij {} gewijzigd
+Row {}, column {}	Rij {}, kolom {}
+Running models	Modellen draaien
+Same next word	Zelfde volgende woord
+Save a copy…	Kopie opslaan…
+Save and more	Opslaan en meer
+Save only the changes…	Alleen de wijzigingen opslaan…
+Save the changed model	Het gewijzigde model opslaan
+Saved: {} ({})	Opgeslagen: {} ({})
+Saving the changed model	Het gewijzigde model opslaan
+Seconds for the test	Seconden voor de test
+Seeing how far each part moved	Kijken hoe ver elk deel is verschoven
+Seeing how it does now	Kijken hoe het het nu doet
+Seeing your examples through the model	Je voorbeelden door het model halen
+Separation	Scheiding
+Set to	Zetten op
+Shows what an answer relies on, how healthy the weights are and how good the model is.	Laat zien waarop een antwoord steunt, hoe gezond de gewichten zijn en hoe goed het model is.
+Silence it	Dempen
+Silence the column	De kolom dempen
+Silence the row	De rij dempen
+Silenced. Drag it back to wake it.	Gedempt. Sleep het terug om het te wekken.
+Smaller models are often made this way, after a careful test.	Kleinere modellen worden vaak zo gemaakt, na een zorgvuldige test.
+Smallest weights set to zero	Kleinste gewichten op nul gezet
+Solid	Massief
+Some blocks are missed at once. Others are hardly missed, because their neighbours do a similar job.	Sommige blokken mis je meteen. Andere mis je nauwelijks, omdat hun buren ongeveer hetzelfde werk doen.
+Start with another model	Begin met een ander model
+Step {}	Stap {}
+Step {} of {}, loss {}	Stap {} van {}, verlies {}
+Story / Facts	Verhaal / Feiten
+Strength of the change	Sterkte van de wijziging
+Sure / Careful	Zeker / Voorzichtig
+Take a model apart	Een model uit elkaar halen
+Take a model apart with your mouse. Drag its blocks, change its weights, find a habit and remove it, teach it with your data, and see both answers side by side.	Haal een model uit elkaar met je muis. Versleep de blokken, wijzig de gewichten, vind een gewoonte en verwijder die, geef het les met je data en zie beide antwoorden naast elkaar.
+Take any model apart by hand: drag blocks, paint weights, change behaviours, teach it, and compare it with the original	Haal elk model met de hand uit elkaar: versleep blokken, verf gewichten, wijzig gedrag, geef het les en vergelijk het met het origineel
+Take blocks out. Which ones can the model do without?	Haal blokken eruit. Zonder welke kan het model?
+Take it apart	Haal het uit elkaar
+Take it out	Eruit halen
+Take out or push a behaviour	Een gedrag eruit halen of erin duwen
+Taken out. Drag it back to put it in again.	Eruit gehaald. Sleep het terug om het er weer in te zetten.
+Talk with it	Ermee praten
+Taught with your data	Les gekregen met je data
+Taught with {} examples, judged by {}.	Les gekregen met {} voorbeelden, beoordeeld met {}.
+Teach	Lesgeven
+Teach with data	Lesgeven met data
+Teaching the model	Het model les geven
+Test it on many questions first	Test het eerst op veel vragen
+Text, pictures, sound, tables, graphs, forecasts, games and biology, on your processor or graphics card.	Tekst, afbeeldingen, geluid, tabellen, grafen, voorspellingen, spellen en biologie, op je processor of grafische kaart.
+Texts with a behaviour and texts without it show where in the model it lives. Then take it out, or push it in.	Teksten met een gedrag en teksten zonder laten zien waar in het model het zit. Haal het er dan uit, of duw het erin.
+Texts with it, one on each line	Teksten met het gedrag, één per regel
+Texts without it, one on each line	Teksten zonder het gedrag, één per regel
+The app follows the list while it reads the file. The file itself stays as it was.	De app volgt de lijst terwijl hij het bestand leest. Het bestand zelf blijft zoals het was.
+The blocks of that model have other shapes, so they do not fit in this one.	De blokken van dat model hebben een andere vorm, dus ze passen niet in dit model.
+The brush covers {}% here	De kwast dekt hier {}%
+The change is kept in a list of its own.	De wijziging staat in een eigen lijst.
+The choices of its users are not beside this model, so nothing can tell whether it recommends better.	De keuzes van zijn gebruikers staan niet naast dit model, dus niets kan zeggen of het beter aanbeveelt.
+The data has {} different answers and the model can give {}.	De data heeft {} verschillende antwoorden en het model kan er {} geven.
+The data: a file or a folder	De data: een bestand of een map
+The file was only read, never written.	Het bestand is alleen gelezen, nooit beschreven.
+The game this policy plays is not built in, so nothing can tell whether it plays better.	Het spel dat deze policy speelt is niet ingebouwd, dus niets kan zeggen of hij beter speelt.
+The model as it was and as it is now answer the same question	Het model zoals het was en zoals het nu is beantwoorden dezelfde vraag
+The model has changed since; measure again.	Het model is sindsdien gewijzigd; meet opnieuw.
+The model is still waking up. Try again in a moment.	Het model wordt nog wakker. Probeer het zo nog eens.
+The new job: {}. Old skills: {}	De nieuwe taak: {}. Oude vaardigheden: {}
+The new value, such as 0.5	De nieuwe waarde, zoals 0.5
+The open model already has changes in front of its file. New changes go on from them.	Het geopende model heeft al wijzigingen bovenop zijn bestand. Nieuwe wijzigingen gaan daarop verder.
+The order counts too. In the middle of a big model two neighbours can often change places. The first and the last block cannot.	De volgorde telt ook. In het midden van een groot model kunnen twee buren vaak van plaats wisselen. Het eerste en het laatste blok kunnen dat niet.
+The original file never changes	Het originele bestand verandert nooit
+The table has no column with the answers.	De tabel heeft geen kolom met de antwoorden.
+Then there are three suspects.	Dan zijn er drie verdachten.
+There are too few examples with an answer.	Er zijn te weinig voorbeelden met een antwoord.
+There is no file or folder {}	Er is geen bestand of map {}
+There is no text in this file.	Er staat geen tekst in dit bestand.
+These columns to {}	Deze kolommen naar {}
+These rows to {}	Deze rijen naar {}
+These two have other shapes, so one cannot take the place of the other.	Deze twee hebben een andere vorm, dus de ene kan de plaats van de andere niet innemen.
+This block is taken out. Put it back to change its weights.	Dit blok is eruit gehaald. Zet het terug om de gewichten te wijzigen.
+This file holds no weights that can be changed.	Dit bestand bevat geen gewichten die je kunt wijzigen.
+This kind of model has no way to be judged by data.	Dit soort model kan niet met data worden beoordeeld.
+This model does not make pictures.	Dit model maakt geen afbeeldingen.
+This model is too large to be opened again for every try. Use Train, or a smaller one of its kind.	Dit model is te groot om voor elke poging opnieuw te openen. Gebruik Trainen, of een kleiner model van dezelfde soort.
+This voice needs more than a text to speak. Save the changed model and open it in Speak to hear it.	Deze stem heeft meer nodig dan een tekst om te spreken. Sla het gewijzigde model op en open het in Spreken om het te horen.
+To change a model you do not need a second copy of it. A short list is enough: this part out, that part louder.	Om een model te wijzigen heb je geen tweede kopie nodig. Een korte lijst is genoeg: dit deel eruit, dat deel luider.
+Too early. One of the changes may be good.	Te vroeg. Een van de wijzigingen kan goed zijn.
+Too many numbers to show. Rows, columns and the whole can still be changed below.	Te veel getallen om te tonen. Rijen, kolommen en het geheel kun je hieronder nog wel wijzigen.
+Train or fine-tune with every setting	Trainen of fine-tunen met alle instellingen
+Training models	Modellen trainen
+Try {} of {}, best so far {}	Poging {} van {}, tot nu toe het best {}
+Turn a piece up, down or out	Een stuk harder of zachter zetten of eruit halen
+Turn round	Omkeren
+Turn the change up. Where is the best place to stop?	Draai de wijziging hoger. Waar kun je het best stoppen?
+Undo one, and measure again	Maak er één ongedaan en meet opnieuw
+Undone: {}	Ongedaan gemaakt: {}
+Use it in the whole app	In de hele app gebruiken
+Use the example: {}	Gebruik het voorbeeld: {}
+Waiting its turn	Wacht op zijn beurt
+Waking the changed model	Het gewijzigde model wordt gewekt
+Weighing both models	Beide modellen wegen
+Weighs both models and lets both read ordinary text, or your own.	Weegt beide modellen en laat beide gewone tekst lezen, of die van jou.
+Weighs both models and shows how far each piece moved. With your own data it also says how good the answers are.	Weegt beide modellen en laat zien hoe ver elk stuk is verschoven. Met je eigen data zegt het ook hoe goed de antwoorden zijn.
+What both models are asked	Wat beide modellen gevraagd wordt
+What was learned belongs to weights that this file names in its own way. Use Train for this model.	Wat er geleerd is, hoort bij gewichten die dit bestand op zijn eigen manier noemt. Gebruik Trainen voor dit model.
+Without block 5 the answer stays the same. May you delete the block?	Zonder blok 5 blijft het antwoord hetzelfde. Mag je het blok weggooien?
+Words it hesitates between	Woorden waartussen het twijfelt
+Write numbers from 0 to {}, such as 0-15, 20.	Schrijf getallen van 0 tot en met {}, zoals 0-15, 20.
+X-ray	Röntgen
+Yes, it is useless	Ja, het is nutteloos
+Yes. Now you see what each change does.	Ja. Nu zie je wat elke wijziging doet.
+Yes. One question is not enough.	Ja. Eén vraag is niet genoeg.
+Yes. Take the change off the list and all is as before.	Ja. Haal de wijziging van de lijst en alles is weer als eerst.
+You changed a model. Is it better now? Ask the old one and the new one the same questions.	Je hebt een model gewijzigd. Is het nu beter? Stel het oude en het nieuwe dezelfde vragen.
+You made two changes, and the model got worse. What now?	Je deed twee wijzigingen en het model werd slechter. Wat nu?
+You try a change and do not like it. What happened to your model file?	Je probeert een wijziging en die bevalt je niet. Wat is er met je modelbestand gebeurd?
+Your open model, in pieces. Drag a block to move it, away from the model to take it out, and see at once what the model says without it. Every change is a try: the original file never changes.	Je geopende model, in stukken. Versleep een blok om het te verplaatsen, of sleep het van het model weg om het eruit te halen, en zie meteen wat het model zonder dat blok zegt. Elke wijziging is een poging: het originele bestand verandert nooit.
+another answer	een ander antwoord
+block 1 a bit louder	blok 1 iets luider
+block 2 at half	blok 2 op half
+block 5 out	blok 5 eruit
+block 7 twice	blok 7 tweemaal
+blocks 4 and 5 swapped	blok 4 en 5 verwisseld
+leans {} (1 with, -1 without)	neigt naar {} (1 met, -1 zonder)
+model file	modelbestand
+noise in block 3	ruis in blok 3
+old skills	oude vaardigheden
+out ↑ in ↓	uit ↑ in ↓
+the list: {} KB	de lijst: {} KB
+the model that runs	het model dat draait
+the new job	de nieuwe taak
+was	was
+{} (changed)	{} (gewijzigd)
+{} alike	{} gelijk
+{} as it was	{} zoals het was
+{} changed	{} gewijzigd
+{} changed places	{} van plaats gewisseld
+{} doubled	{} verdubbeld
+{} has no blocks named like these.	{} heeft geen blokken met zulke namen.
+{} moved	{} verplaatst
+{} numbers painted	{} getallen geverfd
+{} taken out	{} eruit gehaald
+{} words a second	{} woorden per seconde
+{} {} of {}	{} {} van {}
+{}: drag it along the model to move it, or away from it to take it out	{}: sleep het langs het model om het te verplaatsen, of ervan weg om het eruit te halen
+3-D scene	3D-scène
+Add questions of your own.	Voeg eigen vragen toe.
+Add the example to see how a plugin works.	Voeg het voorbeeld toe om te zien hoe een plugin werkt.
+Add two or more models here.	Voeg hier twee of meer modellen toe.
+After some rounds you see which one you really prefer.	Na een paar rondes zie je welk model je echt liever hebt.
+And as a program you can copy.	En als programma dat je kunt kopiëren.
+And some that do not.	En een paar die dat niet hebben.
+Ask the model something.	Vraag het model iets.
+Ask the old and the new model the same question.	Stel het oude en het nieuwe model dezelfde vraag.
+Ask what you like, and choose the better answer.	Vraag wat je wilt, en kies het beste antwoord.
+Build a world out of what the model just did.	Bouw een wereld van wat het model net deed.
+Build one model from all slices, and see whether it still makes sense.	Bouw één model van alle reeksen, en zie of het nog iets zinnigs zegt.
+Can the file run hidden code? The answer is here.	Kan het bestand verborgen code uitvoeren? Hier staat het antwoord.
+Change its sizes, and see at once how big it gets.	Verander de maten, en zie meteen hoe groot het wordt.
+Change one word of the prompt.	Verander één woord van de prompt.
+Change the size, and see how much more work it takes.	Verander de grootte, en zie hoeveel meer werk het kost.
+Check it: take a part out, and see whether the answer falls.	Controleer het: haal een deel weg, en zie of het antwoord omvalt.
+Check what the card says against the file itself.	Controleer wat de kaart zegt aan de hand van het bestand zelf.
+Choose a kind of change.	Kies een soort verandering.
+Choose a model file or a folder to keep an eye on.	Kies een modelbestand of een map om in de gaten te houden.
+Choose a neuron by its number, or leave it empty.	Kies een neuron op nummer, of laat het leeg.
+Choose a pair, such as positive and negative.	Kies een paar, zoals positief en negatief.
+Choose a person, or write what somebody has liked so far.	Kies een persoon, of schrijf wat iemand tot nu toe leuk vond.
+Choose a question about the model.	Kies een vraag over het model.
+Choose a result to see what is in it, then open it.	Kies een resultaat om te zien wat erin zit, en open het dan.
+Choose a second model.	Kies een tweede model.
+Choose a text, or write your own.	Kies een tekst, of schrijf er zelf een.
+Choose a training folder with several saved steps.	Kies een trainingsmap met meerdere bewaarde stappen.
+Choose an exercise from this list.	Kies een opgave uit deze lijst.
+Choose another model.	Kies een ander model.
+Choose another voice or speed.	Kies een andere stem of snelheid.
+Choose any page of the app.	Kies een pagina van de app.
+Choose how deep the explanations go.	Kies hoe diep de uitleg gaat.
+Choose how far it looks ahead.	Kies hoe ver het vooruitkijkt.
+Choose how hard to push.	Kies hoe hard je duwt.
+Choose one, and its numbers show beside the list.	Kies er een, en de getallen verschijnen naast de lijst.
+Choose the data and the kind of model here.	Kies hier de data en het soort model.
+Choose the kind of model, and see its size before you download it.	Kies het soort model en zie hoe groot het is voordat je het downloadt.
+Choose the layer to look at.	Kies de laag die je wilt bekijken.
+Choose the model. The open one is taken by itself.	Kies het model. Het geopende model wordt vanzelf gekozen.
+Choose what to look for, such as the feeling of a text.	Kies waar je naar zoekt, zoals het gevoel van een tekst.
+Choose what you need. This one is a good start for most computers.	Kies wat je nodig hebt. Dit is voor de meeste computers een goed begin.
+Choose where the model will run. Here you see where it fits.	Kies waar het model gaat draaien. Hier zie je waar het past.
+Choose which layers it takes.	Kies welke lagen het zijn.
+Choose which weak points to test.	Kies welke zwakke plekken je test.
+Choose who the explanation is for.	Kies voor wie de uitleg is.
+Choose your language. The app has 25.	Kies je taal. De app heeft er 25.
+Clean it with one press. Every step can be undone.	Maak het schoon met één druk op de knop. Elke stap kan ongedaan worden gemaakt.
+Click it to take a model apart	Klik hierop om een model uit elkaar te halen
+Colour the points by a column.	Kleur de punten naar een kolom.
+Colour the words by how sure the model was of each.	Kleur de woorden naar hoe zeker het model van elk was.
+Come closer with these buttons, or by scrolling.	Kom dichterbij met deze knoppen, of door te scrollen.
+Compare all your earlier trainings.	Vergelijk al je eerdere trainingen.
+Compare two prompts on the same task.	Vergelijk twee prompts met dezelfde taak.
+Compare two texts, such as one with a mistake and one without.	Vergelijk twee teksten, bijvoorbeeld een met een fout en een zonder.
+Compare with earlier runs and other models.	Vergelijk met eerdere runs en andere modellen.
+Compare with other machines.	Vergelijk met andere machines.
+Connect an AI assistant with this.	Verbind hiermee een AI-assistent.
+Connect the assistant here.	Verbind hier de assistent.
+Copy a line to try it in a terminal.	Kopieer een regel om die in een terminal te proberen.
+Copy the commands that start it there.	Kopieer de opdrachten die het daar starten.
+Drag blocks onto the canvas and connect them.	Sleep blokken op het canvas en verbind ze.
+Drag the pieces of a model, change its weights, teach it with your data, and compare both answers. The original file never changes.	Sleep met de stukken van een model, verander de gewichten, leer het iets met jouw data en vergelijk beide antwoorden. Het originele bestand verandert nooit.
+Drop a file here, or write the name of a dataset.	Sleep een bestand hierheen, of schrijf de naam van een dataset.
+Drop a picture here, or use the example.	Sleep een afbeelding hierheen, of gebruik het voorbeeld.
+Drop a recording here, or use the example.	Sleep een opname hierheen, of gebruik het voorbeeld.
+Drop a table of numbers over time here, or use the example.	Sleep een tabel met getallen door de tijd hierheen, of gebruik het voorbeeld.
+Drop the logs of a training here.	Sleep de logs van een training hierheen.
+Drop your own file here, or keep the example.	Sleep je eigen bestand hierheen, of houd het voorbeeld.
+Every block is a part of your model. Drag one away to take it out, or to a new place.	Elk blok is een deel van je model. Sleep er een weg om het eruit te halen, of naar een nieuwe plek.
+Every dot is one thing, every line a link. Pull to look around, click a dot to choose it.	Elke stip is een ding, elke lijn een verbinding. Sleep om rond te kijken, klik op een stip om die te kiezen.
+Every number gives another picture. Press for the next one.	Elk getal geeft een andere afbeelding. Druk voor de volgende.
+Every page shows you around	Elke pagina leidt je rond
+Every part of the model is a box. Click one to read what it does.	Elk deel van het model is een vak. Klik er een aan om te lezen wat het doet.
+Every place in this landscape is a slightly different model.	Elke plek in dit landschap is een net iets ander model.
+Every point is a word. Hold and pull to turn the cloud.	Elk punt is een woord. Houd ingedrukt en sleep om de wolk te draaien.
+Every point is one row. Pull to turn, click a point to read it.	Elk punt is één rij. Sleep om te draaien, klik op een punt om het te lezen.
+Every square is one attention head. The colours show what it is good at.	Elk vierkantje is één attention-kop. De kleuren tonen waar die goed in is.
+Every word you do not know is explained here with a picture.	Elk woord dat je niet kent, wordt hier uitgelegd met een plaatje.
+Everything the app can do has a name you can write here.	Alles wat de app kan, heeft een naam die je hier kunt schrijven.
+Explain gravity in one sentence	Leg zwaartekracht uit in één zin
+Fill an empty part with what is known about the model.	Vul een leeg deel met wat er over het model bekend is.
+Find a word among them.	Zoek er een woord tussen.
+Find empty, doubled and strange rows.	Vind lege, dubbele en vreemde rijen.
+Find every model on this computer.	Vind elk model op deze computer.
+Find out whether the test was already in the training data.	Ontdek of de test al in de trainingsdata zat.
+Find out which words and layers made the answer.	Ontdek welke woorden en lagen het antwoord maakten.
+Find out why it chose one word and not another.	Ontdek waarom het dit woord koos en niet een ander.
+Find rows whose label looks wrong.	Vind rijen waarvan het label verkeerd lijkt.
+Find the block you need.	Zoek het blok dat je nodig hebt.
+Find the layer where the two part ways.	Vind de laag waar de twee uit elkaar gaan.
+Find the layers that know it.	Vind de lagen die het weten.
+Find where in the model this idea lives.	Vind waar in het model dit idee zit.
+Fly through the layers from the first to the last.	Vlieg door de lagen, van de eerste tot de laatste.
+Follow one word through all layers.	Volg één woord door alle lagen.
+Gather the changes in a recipe.	Verzamel de veranderingen in een recept.
+Give a text the model may have learned by heart.	Geef een tekst die het model misschien uit het hoofd kent.
+Give texts that have something in common.	Geef teksten die iets gemeen hebben.
+Go from layer to layer: dots learn from the dots they are linked to.	Ga van laag naar laag: stippen leren van de stippen waarmee ze verbonden zijn.
+Go step by step to see what each layer does.	Ga stap voor stap om te zien wat elke laag doet.
+Go through the layers and heads. Each one looks for something else.	Ga door de lagen en koppen. Elke kop zoekt iets anders.
+Go through the picture one step at a time.	Ga stap voor stap door het plaatje.
+Go to another layer.	Ga naar een andere laag.
+Good morning! How are you?	Goedemorgen! Hoe gaat het?
+Got it	Begrepen
+Have it read aloud as it plays.	Laat het voorlezen terwijl het speelt.
+Hello, world!	Hallo wereld!
+Hold and pull to look around, scroll to walk in.	Houd ingedrukt en sleep om rond te kijken, scroll om naar binnen te lopen.
+Hold and pull to turn it, scroll to come closer.	Houd ingedrukt en sleep om te draaien, scroll om dichterbij te komen.
+Hold and pull to turn the model round.	Houd ingedrukt en sleep om het model te draaien.
+I love this	Ik vind dit geweldig
+It is kept with the model and the place you were at.	Het wordt bewaard bij het model en de plek waar je was.
+Its wrong answers gather here, sorted by kind of mistake.	De foute antwoorden komen hier samen, gesorteerd op soort fout.
+Keep it as a sound file.	Bewaar het als geluidsbestand.
+Know some of it already? A few questions find your place.	Weet je er al iets van? Een paar vragen vinden jouw plek.
+Knowing is not using. This checks whether it matters.	Weten is nog niet gebruiken. Dit controleert of het ertoe doet.
+Lay out the words as points in space.	Leg de woorden als punten in de ruimte.
+Layer 3 looks strange	Laag 3 ziet er vreemd uit
+Leave out one expert after another, and see which ones the model needs.	Laat de experts een voor een weg, en zie welke het model nodig heeft.
+Lessons can be read aloud. Turn the voice on or off here.	Lessen kunnen worden voorgelezen. Zet de stem hier aan of uit.
+Let a model read a protein and say what a change would do.	Laat een model een eiwit lezen en zeggen wat een verandering zou doen.
+Let the app find groups in it.	Laat de app er groepen in vinden.
+Let the model read many texts, and see what wakes each feature.	Laat het model veel teksten lezen, en zie wat elk kenmerk wekt.
+Listen to the voice. It is made on your computer.	Luister naar de stem. Die wordt op je eigen computer gemaakt.
+Listen to the weights as music.	Luister naar de gewichten als muziek.
+Look for new kinds of models in other projects.	Zoek naar nieuwe soorten modellen in andere projecten.
+Look for private things it may give away.	Zoek naar privégegevens die het kan verklappen.
+Look further around, or closer.	Kijk verder rond, of van dichterbij.
+Look through every token the model knows.	Blader door alle tokens die het model kent.
+Look up any word here. Each has its own picture.	Zoek hier elk woord op. Elk heeft een eigen plaatje.
+Low is careful, high is more surprising.	Laag is voorzichtig, hoog is verrassender.
+Measure how fast this computer really is.	Meet hoe snel deze computer echt is.
+Measure where the time goes, layer by layer.	Meet waar de tijd heen gaat, laag voor laag.
+Mindbreaker takes a model apart, so you can change its pieces.	Mindbreaker haalt een model uit elkaar, zodat je de stukken kunt veranderen.
+Mindbreaker: take any model apart	Mindbreaker: haal elk model uit elkaar
+More creativity gives more surprising words.	Meer creativiteit geeft verrassendere woorden.
+Move over one to read its numbers.	Ga over een expert om de getallen te lezen.
+Never show these	Nooit meer tonen
+Open a messy example, or a table of your own.	Open een rommelig voorbeeld, of een eigen tabel.
+Open an example of an agent at work.	Open een voorbeeld van een agent aan het werk.
+Open an example, or a file of your own.	Open een voorbeeld, of een eigen bestand.
+Open one to play it again, as it happened.	Open er een om hem opnieuw af te spelen, zoals het ging.
+Open one with a press.	Open er een met één klik.
+Or ask a question of your own.	Of stel een eigen vraag.
+Or drop a model file anywhere on this window to open it.	Of sleep een modelbestand ergens op dit venster om het te openen.
+Or go through it line by line and watch every value.	Of ga er regel voor regel doorheen en volg elke waarde.
+Or look for relatives among all your models.	Of zoek familie tussen al je modellen.
+Or save it as a file.	Of bewaar het als bestand.
+Or see the same words on a flat map.	Of zie dezelfde woorden op een platte kaart.
+Or take one of the ready ideas.	Of neem een van de kant-en-klare ideeën.
+Or take one that comes with the app.	Of neem er een die bij de app zit.
+Or teach a finished model something new with your own data.	Of leer een bestaand model iets nieuws met je eigen data.
+Or test it here at once.	Of test het hier meteen.
+Or try many words at once.	Of probeer veel woorden tegelijk.
+Or walk around inside it with a headset.	Of loop erin rond met een headset.
+Other kinds of models are here to compare with yours.	Hier staan andere soorten modellen om met het jouwe te vergelijken.
+Pages no longer show what to do when you first open them. Settings brings it back.	Pagina's laten bij de eerste keer openen niet meer zien wat je kunt doen. Via Instellingen krijg je het terug.
+Parts of one are put into the other, to find the part that decides.	Delen van de ene worden in de andere gezet, om het deel te vinden dat beslist.
+Play it again and see every step it took.	Speel het opnieuw af en zie elke stap die hij zette.
+Practice what you learned with short exercises.	Oefen wat je leerde met korte opgaven.
+Press here to see the model at work, step by step.	Druk hier om het model stap voor stap aan het werk te zien.
+Pull the map to move it. Click a part to read what it does.	Sleep de kaart om hem te verschuiven. Klik op een deel om te lezen wat het doet.
+Pull to move the plan, scroll to come closer.	Sleep om het plan te verschuiven, scroll om dichterbij te komen.
+Pull to turn it. Valleys are good models.	Sleep om te draaien. Dalen zijn goede modellen.
+Push the model toward a word, and see how its answer changes.	Duw het model naar een woord toe, en zie hoe het antwoord verandert.
+Read a genome along its whole length.	Lees een genoom over de hele lengte.
+Read every question with the model's answer.	Lees elke vraag met het antwoord van het model.
+Read the answer with and without the push, side by side.	Lees het antwoord met en zonder duw, naast elkaar.
+Reading a prompt and writing a word cost different work. Compare them.	Een prompt lezen en een woord schrijven kosten ander werk. Vergelijk ze.
+Run a test, and see how good or fast the model is.	Doe een test, en zie hoe goed of snel het model is.
+Run it and see what it prints. Nothing on your computer can break.	Voer het uit en zie wat het print. Er kan niets kapot op je computer.
+Run it to see which texts mean nearly the same.	Voer het uit om te zien welke teksten bijna hetzelfde betekenen.
+Run it, and read the answer below.	Voer het uit, en lees het antwoord eronder.
+Run it, and see the numbers go through every layer.	Voer het uit, en zie de getallen door elke laag gaan.
+Run the whole flow, from left to right.	Voer de hele flow uit, van links naar rechts.
+Save all of it as a report.	Bewaar alles als rapport.
+Save the card, ready to publish.	Bewaar de kaart, klaar om te publiceren.
+Say in your own words what should change.	Zeg in je eigen woorden wat er moet veranderen.
+Say what the picture should show.	Zeg wat er op de afbeelding moet staan.
+Scan every weight, slice by slice.	Scan elk gewicht, plak voor plak.
+Search Kaggle for models and data here.	Zoek hier op Kaggle naar modellen en data.
+Search more than a thousand algorithms.	Doorzoek meer dan duizend algoritmen.
+See an example first.	Bekijk eerst een voorbeeld.
+See how much each word helped.	Zie hoeveel elk woord hielp.
+See how much of it the model can say on its own.	Zie hoeveel ervan het model zelf kan opzeggen.
+See how surprising each word is for the model. Lower is better.	Zie hoe verrassend elk woord is voor het model. Lager is beter.
+See how the answer changes with it.	Zie hoe het antwoord mee verandert.
+See how the model changed while it learned.	Zie hoe het model veranderde terwijl het leerde.
+See it in charts.	Bekijk het in grafieken.
+See its curves, and what they say about it.	Zie de curves, en wat ze over de training zeggen.
+See the important ones first.	Zie de belangrijke eerst.
+See the model's guess after every layer. Watch the answer come up.	Zie wat het model na elke laag denkt. Kijk hoe het antwoord bovenkomt.
+See the most important things to do on this page, acted out	Bekijk het belangrijkste van deze pagina, voorgedaan
+See the result in another way.	Bekijk het resultaat op een andere manier.
+See the same as a chance for each layer.	Zie hetzelfde als kans voor elke laag.
+See the sound as the model sees it.	Zie het geluid zoals het model het ziet.
+See the weights as a picture instead of numbers.	Bekijk de gewichten als plaatje in plaats van getallen.
+See this for every layer. One that stands out deserves a look.	Bekijk dit voor elke laag. Een laag die opvalt, verdient een blik.
+See what differs, from the shape down to every weight.	Zie wat er verschilt, van de vorm tot elk gewicht.
+See what each earlier choice did for the answer.	Zie wat elke eerdere keuze voor het antwoord deed.
+See what is in every column.	Zie wat er in elke kolom staat.
+See what the model costs with daily use.	Zie wat het model kost bij dagelijks gebruik.
+See what the model keeps in memory after every word.	Zie wat het model na elk woord in het geheugen houdt.
+See when it made up its mind about one word.	Zie wanneer het een woord definitief koos.
+See where it was sure and still wrong.	Zie waar het zeker was en toch fout zat.
+See whether it stays the same when you ask again.	Zie of die hetzelfde blijft als je het nog eens vraagt.
+See whether one was made from the other.	Zie of het ene van het andere is gemaakt.
+See whether there is a newer version.	Kijk of er een nieuwere versie is.
+See whether your computer has room for this model.	Zie of je computer ruimte heeft voor dit model.
+See which dots the model thinks are alike.	Zie welke stippen volgens het model op elkaar lijken.
+See which expert takes care of which word.	Zie welke expert voor welk woord zorgt.
+See which experts the model has, and how big each one is.	Zie welke experts het model heeft, en hoe groot elk is.
+See which languages need more tokens for the same words.	Zie welke talen meer tokens nodig hebben voor dezelfde woorden.
+See which parts of the model need the most memory.	Zie welke delen van het model het meeste geheugen nodig hebben.
+See which parts of the picture it looked at.	Zie naar welke delen van de afbeelding het keek.
+See which parts work together to make the answer.	Zie welke delen samenwerken om het antwoord te maken.
+See which rows are hard for this model.	Zie welke rijen moeilijk zijn voor dit model.
+See which texts wake it, and what it does then.	Zie welke teksten het wekken, en wat het dan doet.
+See which words each word looks back at.	Zie naar welke woorden elk woord terugkijkt.
+See which words it looked at for each word it wrote.	Zie naar welke woorden het keek bij elk woord dat het schreef.
+Set your electricity price.	Stel je stroomprijs in.
+Show me	Laat zien
+Show me on first visit	Voordoen bij het eerste bezoek
+Show me what I can do on this page	Laat zien wat ik op deze pagina kan doen
+Show only the rows with a word in them.	Toon alleen de rijen met een bepaald woord erin.
+Show them all again	Alles opnieuw tonen
+Show what to do the first time a page is opened	Laat zien wat je kunt doen als een pagina voor het eerst opent
+Simple shows the everyday pages, Advanced shows all.	Simpel toont de pagina's voor elke dag, Geavanceerd toont alles.
+Spectra compare how the layers use their weights.	Spectra vergelijken hoe de lagen hun gewichten gebruiken.
+Start again with nothing in its memory.	Begin opnieuw, met een leeg geheugen.
+Start from a known design.	Begin met een bekend ontwerp.
+Start here: a small model opens at once, without a download.	Begin hier: een klein model opent meteen, zonder download.
+Start with the first lesson. Each one is short and has a moving picture.	Begin met de eerste les. Elke les is kort en heeft een bewegend plaatje.
+Start, and watch the mistakes get fewer.	Start, en zie de fouten minder worden.
+Still not clear? Ask in your own words.	Nog niet duidelijk? Vraag het in je eigen woorden.
+Stop whenever you like, and go step by step.	Stop wanneer je wilt, en ga stap voor stap verder.
+Switch the best ones off, and see how much worse the model gets.	Zet de beste uit, en zie hoeveel slechter het model wordt.
+Take a slice of layers from a model.	Neem een reeks lagen uit een model.
+Take all your notes with you.	Neem al je notities mee.
+Take an example text, or your own.	Neem een voorbeeldtekst, of je eigen tekst.
+Take an example, or drop your own table.	Neem een voorbeeld, of sleep je eigen tabel hierheen.
+Take an example: two questions that differ in one word.	Neem een voorbeeld: twee vragen die één woord verschillen.
+Take it as LaTeX or Markdown.	Neem het mee als LaTeX of Markdown.
+Take the example quiz, or a file of your own questions.	Neem de voorbeeldquiz, of een bestand met je eigen vragen.
+Take the example, or a file with a model's answers.	Neem het voorbeeld, of een bestand met antwoorden van een model.
+Teach a small helper that finds clearer features.	Train een kleine helper die duidelijkere kenmerken vindt.
+Teach it with your own data. The original file never changes.	Leer het iets met je eigen data. Het originele bestand verandert nooit.
+Test the agent on many tasks at once.	Test de agent op veel taken tegelijk.
+Test the model in Eval first.	Test het model eerst in Evaluatie.
+Test whether the explanation holds.	Test of de uitleg klopt.
+The app then does each step of the search, and shows what it found.	De app doet dan elke stap van de zoektocht en laat zien wat er gevonden is.
+The assistant makes a plan. Nothing happens until you agree.	De assistent maakt een plan. Er gebeurt niets totdat jij akkoord bent.
+The brighter a place, the more it decides. Click it for details.	Hoe lichter een plek, hoe meer die beslist. Klik erop voor details.
+The capital of France is	De hoofdstad van Frankrijk is
+The cat sat because it was tired	De kat ging zitten omdat ze moe was
+The cat sits on the mat	De kat zit op de mat
+The first time you open a page, a pointer acts out the most important things to do there.	Als je een pagina voor het eerst opent, doet een aanwijzer het belangrijkste voor.
+The first time you open a page, a pointer acts out the most important things to do there. Press Show me at the top of a page to see them again.	Als je een pagina voor het eerst opent, doet een aanwijzer het belangrijkste voor. Druk bovenaan een pagina op Laat zien om het nog eens te zien.
+The model answers again and again, each time with one part hidden.	Het model antwoordt steeds opnieuw, elke keer met één deel verborgen.
+The model answers every question, and you see its score.	Het model beantwoordt elke vraag, en jij ziet de score.
+The model gets tricky questions, and you see which ones it fails.	Het model krijgt lastige vragen, en jij ziet waar het de fout in gaat.
+The model reads all of it first, then writes its answer.	Het model leest eerst alles en schrijft dan zijn antwoord.
+The model reads it once. Then click a word to see what it did with it.	Het model leest hem één keer. Klik daarna op een woord om te zien wat het ermee deed.
+The model says how the line goes on, and how sure it is.	Het model zegt hoe de lijn verdergaat, en hoe zeker het is.
+The model says what it sees.	Het model zegt wat het ziet.
+The model says what they may like next.	Het model zegt wat diegene hierna leuk kan vinden.
+The model writes down what it hears.	Het model schrijft op wat het hoort.
+The model writes, and every layer's thoughts become a landscape.	Het model schrijft, en de gedachten van elke laag worden een landschap.
+The report says in words whether anything is wrong with the weights.	Het rapport zegt in woorden of er iets mis is met de gewichten.
+The same in plain words.	Hetzelfde in gewone woorden.
+The same steps as equations.	Dezelfde stappen als vergelijkingen.
+The slowest parts come first.	De traagste delen staan bovenaan.
+The spectrum shows how much of the matrix is really used.	Het spectrum laat zien hoeveel van de matrix echt gebruikt wordt.
+The table is brown	De tafel is bruin
+The way of marking is chosen for you. Change it here.	De manier van nakijken is voor je gekozen. Verander die hier.
+Then open the address shown here in the headset, and walk into the model.	Open dan in de headset het adres dat hier staat, en loop het model in.
+Then see how much of its quality it keeps.	Zie daarna hoeveel van de kwaliteit bewaard blijft.
+Then test that it really answers.	Test daarna of het echt antwoordt.
+Then train it on this computer.	Train het daarna op deze computer.
+Then turn the idea up or down, and read the answer.	Zet het idee dan harder of zachter, en lees het antwoord.
+Then write a changed copy. The original stays as it is.	Schrijf dan een veranderde kopie. Het origineel blijft zoals het is.
+There it is: drag a block and ask both	Daar is het: versleep een blok en vraag het aan beide
+These equations use your model's real sizes. Move over a sign to see what it means.	Deze vergelijkingen gebruiken de echte maten van jouw model. Ga over een teken om te zien wat het betekent.
+They answer side by side.	Ze antwoorden naast elkaar.
+This button always takes you to a good next page.	Deze knop brengt je altijd naar een goede volgende pagina.
+Tick this to follow a training while it runs.	Vink dit aan om een training te volgen terwijl die loopt.
+Tick this to look at words it writes itself too.	Vink dit aan om ook woorden te bekijken die het zelf schrijft.
+To be, or not to be	Te zijn of niet te zijn
+Try them before anything is written.	Probeer ze voordat er iets wordt geschreven.
+Turn a part up, down or off.	Zet een deel harder, zachter of uit.
+Turn a protein in 3-D.	Draai een eiwit in 3D.
+Turn it on, and other programs on this computer can use the model.	Zet het aan, en andere programma's op deze computer kunnen het model gebruiken.
+Turn it on. Headset and computer must be on the same Wi-Fi.	Zet het aan. Headset en computer moeten op dezelfde wifi zitten.
+Two minutes that show what the app can do.	Twee minuten die laten zien wat de app kan.
+Two models answer without their names.	Twee modellen antwoorden zonder hun naam.
+Watch it run, step by step.	Zie het lopen, stap voor stap.
+Watch it think: every word goes up through the layers.	Zie het denken: elk woord gaat omhoog door de lagen.
+Watch one picture turn slowly into another.	Zie de ene afbeelding langzaam in de andere veranderen.
+Watch one real training step on your model. The file does not change.	Bekijk één echte trainingsstap op jouw model. Het bestand verandert niet.
+Watch the picture come out of noise, step by step.	Zie de afbeelding stap voor stap uit ruis ontstaan.
+What you measured becomes the page of a paper.	Wat je hebt gemeten, wordt een pagina van een paper.
+What you run is kept here.	Wat je uitvoert, wordt hier bewaard.
+When it says 90% sure, is it right 9 times out of 10? This finds out.	Als het 90% zeker is, heeft het dan 9 van de 10 keer gelijk? Hier kom je erachter.
+Whenever it changes, you see what changed in the weights.	Bij elke verandering zie je wat er in de gewichten anders is.
+Where the model comes from, and what you may do with it.	Waar het model vandaan komt, en wat je ermee mag doen.
+Write a message. Enter sends it.	Schrijf een bericht. Enter verstuurt het.
+Write a part of its name.	Schrijf een deel van de naam.
+Write a prompt that stops before the answer.	Schrijf een prompt die vlak voor het antwoord stopt.
+Write a prompt.	Schrijf een prompt.
+Write a sentence.	Schrijf een zin.
+Write a task and a text, in one line.	Schrijf een taak en een tekst, op één regel.
+Write a text, and the model turns it into numbers that hold its meaning.	Schrijf een tekst, en het model maakt er getallen van die de betekenis bevatten.
+Write a text. Each token becomes a block you can look at.	Schrijf een tekst. Elk token wordt een blok dat je kunt bekijken.
+Write a word to find it. Words near it mean nearly the same.	Schrijf een woord om het te vinden. Woorden in de buurt betekenen bijna hetzelfde.
+Write anything, and see how the model cuts it into tokens.	Schrijf iets, en zie hoe het model het in tokens knipt.
+Write one question for all of them.	Schrijf één vraag voor allemaal.
+Write or paste a text.	Schrijf of plak een tekst.
+Write part of a name to find a group of weights.	Schrijf een deel van een naam om een groep gewichten te vinden.
+Write the name of a part to fly there.	Schrijf de naam van een deel om erheen te vliegen.
+Write what it should say.	Schrijf wat het moet zeggen.
+Write what you are looking for. Millions of models are here.	Schrijf wat je zoekt. Hier zijn miljoenen modellen.
+Write what you noticed.	Schrijf op wat je opviel.
+Write your program here.	Schrijf hier je programma.
+Your own plugins show here, and you decide what each may do.	Je eigen plugins staan hier, en jij bepaalt wat elke mag.
+a red fox in the snow	een rode vos in de sneeuw
+a small chat model	een klein chatmodel
+flowers	bloemen
+keep only the first 12 layers	houd alleen de eerste 12 lagen
+rose	roos

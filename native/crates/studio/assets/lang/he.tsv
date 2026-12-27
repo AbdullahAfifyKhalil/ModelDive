@@ -9793,8 +9793,8 @@ Score the fine-tuned adapter against your base model on held-out prompts.	דרג
 Scrub to that layer and inspect which tokens the heads are actually attending to.	גרור לשכבה הזו ובדוק לאילו טוקנים ראשי הקשב באמת שמים לב.
 Search all views, workflows, and actions (⌘K)	חפש בכל התצוגות, התהליכים והפעולות (⌘K)
 Self-contained report with charts, prompt, layer/head, runs & notes	דוח עצמאי עם גרפים, הנחיה, שכבה/ראש, ריצות והערות
-Show all 95 pro tools →	הצג את כל 95 כלי המקצוענים →
-Show all 95 pro views in the sidebar	הצג את כל 95 תצוגות המקצוענים בסרגל הצד
+Show all 96 pro tools →	הצג את כל 96 כלי המקצוענים →
+Show all 96 pro views in the sidebar	הצג את כל 96 תצוגות המקצוענים בסרגל הצד
 Shrink a model for my computer	כווץ מודל עבור המחשב שלי
 Simple	פשוט
 Software updates	עדכוני תוכנה
@@ -9968,7 +9968,7 @@ votes	הצבעות
 25 Languages	25 שפות
 3-D & VR	תלת-ממד ו-VR
 36 Formats	36 פורמטים
-95 Views	95 תצוגות
+96 Views	96 תצוגות
 Activation patching needs non-empty prompts.	הטלאת אקטיבציות דורשת פרומפטים לא ריקים.
 Active RAM: {} MB	זיכרון פעיל: {} MB
 Algorithms (1,041)	אלגוריתמים (1,041)
@@ -10068,7 +10068,7 @@ A blueprint of how data flows from input tokens through layers to the final next
 A model's identity card: how many parameters (weights) and stacked layers make up its brain.	תעודת הזהות של המודל: כמה פרמטרים (משקלים) וכמה שכבות מרכיבים את מוחו.
 AI reads numbers, not letters. Every coloured piece below is one token ID fed into the network.	בינה מלאכותית קוראת מספרים, לא אותיות. כל פיסה צבעונית למטה היא מזהה טוקן אחד שנכנס לרשת.
 Active workspace modules	מודולי סביבת עבודה פעילים
-All 95 views, full controls, and telemetry in the top and status bars.	כל 95 התצוגות, שליטה מלאה וטלמטריה בסרגל העליון ובשורת המצב.
+All 96 views, full controls, and telemetry in the top and status bars.	כל 96 התצוגות, שליטה מלאה וטלמטריה בסרגל העליון ובשורת המצב.
 AlphaFold 3-D Proteins, Genomics, Datasets, Datasets 3-D & Recordings	חלבוני AlphaFold בתלת-ממד, גנומיקה, מערכי נתונים, נתונים בתלת-ממד והקלטות
 Attention & Inside Layers	קשב ושכבות פנימיות
 Back to Overview	חזרה לסקירה
@@ -10210,7 +10210,7 @@ Show a calm plain-English explanation strip at the top of key views in Simple mo
 Show machine learning & AI algorithms	הצג אלגוריתמי למידת מכונה ו-AI
 Show plain-English beginner guides inside views	הצג מדריכי מתחילים בשפה פשוטה בתוך תצוגות
 Shrink, fine-tune & build	לכווץ, לכוונן ולבנות
-Simple keeps everyday tools calm and focused; Advanced unlocks all 95 pro views and controls.	מצב פשוט שומר על הכלים היומיומיים רגועים; מתקדם פותח את כל 95 התצוגות והבקרים.
+Simple keeps everyday tools calm and focused; Advanced unlocks all 96 pro views and controls.	מצב פשוט שומר על הכלים היומיומיים רגועים; מתקדם פותח את כל 96 התצוגות והבקרים.
 Skip for now	דלג בינתיים
 Skip setup	דלג על הגדרה
 Skip this version	דלג על גרסה זו
@@ -10226,7 +10226,7 @@ Steady	יציב
 Step through neural network equations at Beginner level with plain explanations.	עבור שלב אחר שלב על משוואות רשת עצבית ברמת מתחילים עם הסברים ברורים.
 Stream remote models straight from the Hugging Face Hub	הזרם מודלים מרוחקים ישירות מ-Hugging Face Hub
 Style & pace	סגנון וקצב
-Switch the whole app between Simple (calm, essential tools) and Advanced (all 95 pro views & controls)	החלף את כל האפליקציה בין פשוט (רגוע, כלים חיוניים) למתקדם (כל 95 התצוגות והבקרים)
+Switch the whole app between Simple (calm, essential tools) and Advanced (all 96 pro views & controls)	החלף את כל האפליקציה בין פשוט (רגוע, כלים חיוניים) למתקדם (כל 96 התצוגות והבקרים)
 Switch to Advanced layout	עבור לפריסה מתקדמת
 Switch to Simple layout	עבור לפריסה פשוטה
 Taking a course or self-studying — interactive visuals & intuition	בקורס או בלימוד עצמי — המחשות אינטראקטיביות ואינטואיציה
@@ -10278,7 +10278,7 @@ Nice! Press ⌘K anytime to jump even faster	מעולה! לחץ ⌘K בכל עת
 Open a model — or try the demo	פתח מודל — או נסה את הדמו
 Personalise ModelDive anytime	התאם אישית את ModelDive בכל עת
 Sidebar	סרגל צד
-Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 95 pro views.	מצב פשוט שומר על הכלים היומיומיים נקיים וברורים. עבור למתקדם בכל עת לכל 95 התצוגות.
+Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 96 pro views.	מצב פשוט שומר על הכלים היומיומיים נקיים וברורים. עבור למתקדם בכל עת לכל 96 התצוגות.
 Simple or Advanced, anytime	פשוט או מתקדם, בכל עת
 Stuck on a chart or term? Open Ask AI anytime — it sees your active view and explains it clearly.	נתקעת בגרף או במונח? פתח את Ask AI בכל עת — הוא רואה את התצוגה הפעילה ומסביר בפשטות.
 Switched live! Watch the sidebar update	הוחלף בזמן אמת! שים לב לסרגל הצד שמתעדכן
@@ -19969,3 +19969,641 @@ zip(said, truth) walks through both lists together. Count the hits and divide.	z
 {} words were said. {} were swapped, {} are missing, {} were added. What is the word error rate in %?	נאמרו {} מילים. {} הוחלפו, {} חסרות, {} נוספו. מהו שיעור שגיאות המילים ב-%?
 {} × {} × {} = {} runs to try	{} × {} × {} = {} הרצות לנסות
 “{}”: with no blank between them, two l became one	„{}”: בלי סימן ריק ביניהן, שתי l נעשו לאחת
+"{}" is not a number, and this model answers with a number.	"{}" אינו מספר, והמודל הזה עונה במספר.
+"{}" is not one of the answers this model can give ({}…).	"{}" אינה אחת התשובות שהמודל הזה יכול לתת ({}…).
+0-15, 20 (blank: all)	0-15, 20 (ריק: הכול)
+A behaviour is changed too, and that lives in the weights only after saving. Save a copy and open it.	שונתה גם התנהגות, והיא נכנסת למשקלים רק אחרי שמירה. שמרו עותק ופתחו אותו.
+A copy is a model like any other. A small .mindbreaker file only holds the changes and opens the model with them.	עותק הוא מודל כמו כל מודל אחר. קובץ .mindbreaker קטן מכיל רק את השינויים ופותח את המודל איתם.
+A file (blank: the model's own example)	קובץ (ריק: הדוגמה של המודל עצמו)
+A list of changes	רשימת שינויים
+A model is a stack of blocks. Take one out, ask the same question again, and you see what it was good for.	מודל הוא ערימה של בלוקים. הוציאו אחד, שאלו שוב את אותה שאלה, ותראו למה הוא היה טוב.
+A model needs at least one block here.	המודל צריך כאן לפחות בלוק אחד.
+A model with blocks of the same shape	מודל עם בלוקים באותה צורה
+Also try a random push of the same size	לנסות גם דחיפה אקראית באותו גודל
+Analysing models	ניתוח מודלים
+Any model works: open one, and it lies here in pieces.	כל מודל מתאים: פתחו אחד, והוא יונח כאן בחלקים.
+Arrows show behaviours, which only language models have.	החיצים מראים התנהגויות, שיש רק למודלי שפה.
+As it is now	כפי שהוא עכשיו
+As it was	כפי שהיה
+Ask for a change in words	בקשו שינוי במילים
+Asking both about your data	שואל את שניהם על הנתונים שלכם
+Asking the changed model	שואל את המודל ששונה
+Asking the model as it was	שואל את המודל כפי שהיה
+Asking with a random push	שואל עם דחיפה אקראית
+Attention heads (press to silence)	ראשי קשב (לחצו להשתקה)
+Behaviour	התנהגות
+Behaviour changed	ההתנהגות שונתה
+Behaviours are found in language models that write. For this model, use Shape, Weights and Teach.	התנהגויות נמצאות במודלי שפה שכותבים. למודל הזה השתמשו בצורה, משקלים ולימוד.
+Best so far	הטוב ביותר עד כה
+Block {} of another model	בלוק {} של מודל אחר
+Block {} of another model put in	הוכנס בלוק {} ממודל אחר
+Blocks taken out: {}. Right answers: {}	בלוקים שהוצאו: {}. תשובות נכונות: {}
+Both answers	שתי התשובות
+Brighter blocks tell the two kinds of text apart better.	בלוקים בהירים יותר מבחינים טוב יותר בין שני סוגי הטקסטים.
+Brighter pieces are further from the original.	חלקים בהירים יותר רחוקים יותר מהמקור.
+Brighter pieces hold more weights.	חלקים בהירים יותר מכילים יותר משקלים.
+Bring a block from another model	הבאת בלוק ממודל אחר
+Build one model out of several	בנו מודל אחד מכמה מודלים
+Change one thing at a time. After two changes at once, you cannot tell which one helped.	שנו דבר אחד בכל פעם. אחרי שני שינויים בבת אחת אי אפשר לדעת מי מהם עזר.
+Change places with	החלפת מקום עם
+Change the picture	שינוי התמונה
+Change weights	שינוי משקלים
+Changes: {}. The model file is still the same.	שינויים: {}. קובץ המודל עדיין אותו קובץ.
+Cheerful / Gloomy	עליז / קודר
+Choose a folder of pictures that the made ones should be more like.	בחרו תיקייה של תמונות שהתמונות הנוצרות צריכות להידמות להן יותר.
+Choose a graph with known answers first.	בחרו קודם גרף עם תשובות ידועות.
+Choose a piece	בחירת חלק
+Choose the data to teach with first.	בחרו קודם את הנתונים ללימוד.
+Clearest after block {}: {} of {} texts sorted right.	הכי ברור אחרי בלוק {}: {} מתוך {} טקסטים מוינו נכון.
+Column {} changed	עמודה {} שונתה
+Compare every weight with another model	השוו כל משקל למודל אחר
+Connects models, data and tools into one flow with blocks you drag.	מחבר מודלים, נתונים וכלים לזרימה אחת בעזרת בלוקים שגוררים.
+Converting models	המרת מודלים
+Directions	כיוונים
+Distance of its guesses	המרחק בין הניחושים
+Done again: {}	בוצע שוב: {}
+Double	הכפלה
+Double a block	הכפלת בלוק
+Double it	להכפיל
+Double the column	הכפלת העמודה
+Double the row	הכפלת השורה
+Drag over the numbers to paint them. Blue and red are the two signs, strong colours large numbers.	גררו על המספרים כדי לצבוע אותם. כחול ואדום הם שני הסימנים, צבעים חזקים הם מספרים גדולים.
+Drop here to double it	שחררו כאן כדי להכפיל
+Drop here to take it out	שחררו כאן כדי להוציא
+Each of these works on a copy with your changes, which then becomes the open model.	כל אחד מאלה עובד על עותק עם השינויים שלכם, והעותק הופך אחר כך למודל הפתוח.
+Edit with recipes: remove, prune, teach a fact	ערכו עם מתכונים: הסרה, גיזום, לימוד עובדה
+Editing models	עריכת מודלים
+Eight engines, all our own	שמונה מנועים, כולם שלנו
+Every model at work in 3-D, on the screen or in a headset. Language models become a world to walk through.	כל מודל בפעולה בתלת-ממד, על המסך או במשקפיים. מודלי שפה הופכים לעולם שמטיילים בו.
+Everything else that can be done to a model.	כל שאר הדברים שאפשר לעשות במודל.
+Everything put back	הכול הוחזר למקומו
+Explode	פיזור החלקים
+Find a behaviour	מציאת התנהגות
+Find a behaviour first (Behaviour, on the side): then arrows show which way it points after every block.	מצאו קודם התנהגות (התנהגות, בצד): אז חיצים יראו לאן היא פונה אחרי כל בלוק.
+Find again	חיפוש חוזר
+Find it	חיפוש
+From column	מעמודה
+From nothing, by fine-tuning with LoRA, or by teaching any kind of model in Mindbreaker, with your own data.	מאפס, בכוונון עם LoRA, או בלימוד כל סוג של מודל ב-Mindbreaker, עם הנתונים שלכם.
+From row	משורה
+From the feed-forward part	מחלק ההזנה קדימה
+Give a folder of pictures. Small changes that make its own pictures more like them are kept.	תנו תיקייה של תמונות. שינויים קטנים שהופכים את התמונות שלו לדומות להן יותר נשמרים.
+Give a folder with one folder of pictures for each answer.	תנו תיקייה עם תיקיית תמונות לכל תשובה.
+Give a table of numbers over time. It foresees stretches that are already known, and small changes that come closer are kept.	תנו טבלה של מספרים לאורך זמן. הוא חוזה קטעים שכבר ידועים, ושינויים קטנים שמתקרבים יותר נשמרים.
+Give a table with the right answer in its last column, or a folder with one folder of pictures for each answer. The last layer learns from it; every fifth example is kept back to judge by.	תנו טבלה עם התשובה הנכונה בעמודה האחרונה, או תיקייה עם תיקיית תמונות לכל תשובה. השכבה האחרונה לומדת ממנה; כל דוגמה חמישית נשמרת בצד כדי לשפוט לפיה.
+Give a table with what is asked and the right answer in its last column, or a folder with one folder for each answer. Small changes that answer better are kept; every fifth example is kept back to judge by.	תנו טבלה עם מה ששואלים ועם התשובה הנכונה בעמודה האחרונה, או תיקייה עם תיקייה לכל תשובה. שינויים קטנים שעונים טוב יותר נשמרים; כל דוגמה חמישית נשמרת בצד כדי לשפוט לפיה.
+Give a table: a description and a picture on each line. Small changes that paint closer to the pictures are kept. This takes long.	תנו טבלה: בכל שורה תיאור ותמונה. שינויים קטנים שמציירים קרוב יותר לתמונות נשמרים. זה לוקח הרבה זמן.
+Give a table: a text and a recording of it on each line. Small changes that sound closer to the recordings are kept.	תנו טבלה: בכל שורה טקסט והקלטה שלו. שינויים קטנים שנשמעים קרוב יותר להקלטות נשמרים.
+Give at least four examples: a table with what is asked and the answer in its last column, a folder with one folder for each answer, or recordings with a text of the same name beside each.	תנו לפחות ארבע דוגמאות: טבלה עם מה ששואלים ועם התשובה בעמודה האחרונה, תיקייה עם תיקייה לכל תשובה, או הקלטות עם טקסט באותו שם ליד כל אחת.
+Give at least two texts with the behaviour and two without it, one on each line.	תנו לפחות שני טקסטים עם ההתנהגות ושניים בלעדיה, אחד בכל שורה.
+Give texts, or questions with their answers. The model as it stands here learns from them, and what it learned becomes one more change you can undo.	תנו טקסטים, או שאלות עם התשובות שלהן. המודל כפי שהוא כאן לומד מהם, ומה שלמד הופך לעוד שינוי שאפשר לבטל.
+Go on with it	להמשיך איתו
+Head {} silenced	ראש {} הושתק
+Heat	חום
+How close its answers are	כמה קרובות התשובות שלו
+How do you feel about rainy days?	איך אתם מרגישים לגבי ימים גשומים?
+How far each piece moved	כמה זז כל חלק
+How loud	כמה חזק
+How many blocks it reaches	לכמה בלוקים היא מגיעה
+If the random push changes the answer as much, it is the push and not the behaviour.	אם הדחיפה האקראית משנה את התשובה באותה מידה, הסיבה היא הדחיפה ולא ההתנהגות.
+In games it had not played before, it gets {} points; before {}.	במשחקים שלא שיחק קודם הוא מקבל {} נקודות; קודם {}.
+It answers about a graph whose answers are known. Small changes that answer better are kept. Blank: the graph it was made for.	הוא עונה על גרף שהתשובות עליו ידועות. שינויים קטנים שעונים טוב יותר נשמרים. ריק: הגרף שהוא נבנה בשבילו.
+It answers with {} numbers: {}…	הוא עונה ב-{} מספרים: {}…
+It cannot stand there.	הוא לא יכול לעמוד שם.
+It guesses what its users chose last. Small changes that guess better are kept. No data is needed when its own is beside it.	הוא מנחש מה המשתמשים שלו בחרו לאחרונה. שינויים קטנים שמנחשים טוב יותר נשמרים. לא צריך נתונים כשהנתונים שלו נמצאים לידו.
+It has grown	הוא גדל
+It holds no numbers that can be read.	אין בו מספרים שאפשר לקרוא.
+It is damaged	הוא ניזוק
+It is there already.	הוא כבר שם.
+It plays its own game again and again. Small changes that win more points are kept. No data is needed.	הוא משחק במשחק שלו שוב ושוב. שינויים קטנים שמביאים יותר נקודות נשמרים. לא צריך נתונים.
+Its error on what was kept back went from {} to {} (less is better).	השגיאה שלו על מה שנשמר בצד עברה מ-{} ל-{} (פחות זה טוב יותר).
+Its game is not built in.	המשחק שלו אינו מובנה.
+Keep it	לשמור אותו
+Keep the length of the weights	לשמור על אורך המשקלים
+Keep the list to do the same again later. Or save a whole new model when you like the result.	שמרו את הרשימה כדי לעשות את אותו הדבר שוב אחר כך. או שמרו מודל חדש שלם כשהתוצאה מוצאת חן בעיניכם.
+Let a piece go	שחרור חלק
+Let go and it changes places with {}	שחררו כדי להחליף מקום עם {}
+Let go to double {}	שחררו כדי להכפיל את {}
+Let go to put it at the end	שחררו כדי להניח בסוף
+Let go to put it before {}	שחררו כדי להניח לפני {}
+Let go to put {} back	שחררו כדי להחזיר את {}
+Let go to silence {}	שחררו כדי להשתיק את {}
+Let go to take {} out	שחררו כדי להוציא את {}
+Look at two things. Does it do the new job better? And can it still do what it could before?	הסתכלו על שני דברים. האם הוא עושה את המשימה החדשה טוב יותר? והאם הוא עדיין יודע מה שידע קודם?
+Looking for the behaviour	מחפש את ההתנהגות
+Make it smaller, change its format, merge it or add a LoRA	הקטינו אותו, שנו את הפורמט, מזגו אותו או הוסיפו LoRA
+Make more changes. How big does the list get?	עשו עוד שינויים. עד כמה הרשימה גדלה?
+Makes models smaller, changes their format, merges them and adds adapters.	מקטין מודלים, משנה את הפורמט שלהם, ממזג אותם ומוסיף מתאמים.
+Many at once	הרבה בבת אחת
+Measure both	מדידת שניהם
+Measuring both models	מודד את שני המודלים
+Meet Mindbreaker. Take any model apart, move a piece, and see at once how its answers change.	הכירו את Mindbreaker. פרקו כל מודל, הזיזו חלק, וראו מיד איך התשובות שלו משתנות.
+Middle of the brush	מרכז המברשת
+Mindbreaker	Mindbreaker
+Mindbreaker: move, silence or change any part of any model, and see what it does.	Mindbreaker: הזיזו, השתיקו או שנו כל חלק של כל מודל, וראו מה זה עושה.
+ModelDive cannot run this kind of model, so changes are made without a try. They can still be saved.	ModelDive לא יכול להריץ מודל מהסוג הזה, ולכן השינויים נעשים בלי ניסיון. עדיין אפשר לשמור אותם.
+Models in 3-D	מודלים בתלת-ממד
+Move a piece	הזזת חלק
+My own texts	טקסטים משלי
+No change helped with examples it had not seen, so the model stays as it was.	שום שינוי לא עזר בדוגמאות שלא ראה, ולכן המודל נשאר כפי שהיה.
+No clear direction: the best block, {}, sorts {} of {} texts, and a coin sorts half.	אין כיוון ברור: הבלוק הטוב ביותר, {}, ממיין נכון {} מתוך {} טקסטים, והטלת מטבע ממיינת חצי.
+No examples were found. Give a table with the answer in its last column, or a folder with one folder of pictures for each answer.	לא נמצאו דוגמאות. תנו טבלה עם התשובה בעמודה האחרונה, או תיקייה עם תיקיית תמונות לכל תשובה.
+No, never	לא, אף פעם
+Nothing is changed yet.	עוד לא השתנה דבר.
+Nothing is changed yet. Drag a block, or turn something in the tools on the side.	עוד לא השתנה דבר. גררו בלוק, או שנו משהו בכלים שבצד.
+Nothing is changed yet. What you change can be kept here as a copy.	עוד לא השתנה דבר. את מה שתשנו אפשר לשמור כאן כעותק.
+Nothing to take apart	אין מה לפרק
+Of them zero	מתוכם אפס
+Off by, on average	טעות ממוצעת
+On examples it was not taught with, it is off by {} on average; before by {}.	בדוגמאות שלא למד מהן הוא טועה בממוצע ב-{}; קודם ב-{}.
+On examples it was not taught with, its answers are {} of the way to the right ones; before {}.	בדוגמאות שלא למד מהן, התשובות שלו עברו {} מהדרך אל הנכונות; קודם {}.
+On examples it was not taught with, {} are right; before {}.	בדוגמאות שלא למד מהן, {} נכונות; קודם {}.
+On this question. Others may need it.	בשאלה הזאת. אולי שאלות אחרות צריכות אותו.
+Only the changes were saved, because a full copy is not possible: {}.	נשמרו רק השינויים, כי עותק מלא אינו אפשרי: {}.
+Open a model first	פתחו קודם מודל
+Open the original again	לפתוח שוב את המקור
+Open the other model first.	פתחו קודם את המודל האחר.
+Opening the other model	פותח את המודל האחר
+Opens every common model file, looks at any weight, and never runs code hidden in a file.	פותח כל קובץ מודל נפוץ, מציג כל משקל, ולעולם לא מריץ קוד שמוסתר בקובץ.
+Own data to test with (may stay blank)	נתונים משלכם לבדיקה (אפשר להשאיר ריק)
+Own text to test with (may stay blank)	טקסט משלכם לבדיקה (אפשר להשאיר ריק)
+Pipelines you draw	צינורות שאתם מציירים
+Points in its game	נקודות במשחק שלו
+Points {}° away from the clearest block; its length is {}	סוטה ב-{}° מהבלוק הברור ביותר; האורך הוא {}
+Polite / Rude	מנומס / גס
+Press Ask both.	לחצו "שאלו את שניהם".
+Push it	לדחוף
+Put it in here	להכניס כאן
+Random noise added	הוספת רעש אקראי
+Random push (to compare)	דחיפה אקראית (להשוואה)
+Reading models	קריאת מודלים
+Reading ordinary text with both	קורא טקסט רגיל עם שניהם
+Row {} changed	שורה {} שונתה
+Row {}, column {}	שורה {}, עמודה {}
+Running models	הרצת מודלים
+Same next word	אותה מילה הבאה
+Save a copy…	שמירת עותק…
+Save and more	שמירה ועוד
+Save only the changes…	שמירת השינויים בלבד…
+Save the changed model	שמירת המודל ששונה
+Saved: {} ({})	נשמר: {} ({})
+Saving the changed model	שומר את המודל ששונה
+Seconds for the test	שניות לבדיקה
+Seeing how far each part moved	בודק כמה זז כל חלק
+Seeing how it does now	בודק איך הוא מסתדר עכשיו
+Seeing your examples through the model	מעביר את הדוגמאות שלכם דרך המודל
+Separation	הפרדה
+Set to	קביעה לערך
+Shows what an answer relies on, how healthy the weights are and how good the model is.	מראה על מה תשובה נשענת, עד כמה המשקלים תקינים ועד כמה המודל טוב.
+Silence it	להשתיק
+Silence the column	השתקת העמודה
+Silence the row	השתקת השורה
+Silenced. Drag it back to wake it.	הושתק. גררו אותו בחזרה כדי להעיר אותו.
+Smaller models are often made this way, after a careful test.	מודלים קטנים יותר נוצרים לא פעם בדרך הזאת, אחרי בדיקה קפדנית.
+Smallest weights set to zero	איפוס המשקלים הקטנים ביותר
+Solid	אטום
+Some blocks are missed at once. Others are hardly missed, because their neighbours do a similar job.	בחסרונם של בלוקים מסוימים מרגישים מיד. בחסרונם של אחרים כמעט לא, כי השכנים שלהם עושים עבודה דומה.
+Start with another model	להתחיל עם מודל אחר
+Step {}	צעד {}
+Step {} of {}, loss {}	צעד {} מתוך {}, הפסד {}
+Story / Facts	סיפור / עובדות
+Strength of the change	עוצמת השינוי
+Sure / Careful	בטוח / זהיר
+Take a model apart	פרקו מודל
+Take a model apart with your mouse. Drag its blocks, change its weights, find a habit and remove it, teach it with your data, and see both answers side by side.	פרקו מודל עם העכבר. גררו את הבלוקים שלו, שנו את המשקלים, מצאו הרגל והסירו אותו, למדו אותו עם הנתונים שלכם, וראו את שתי התשובות זו לצד זו.
+Take any model apart by hand: drag blocks, paint weights, change behaviours, teach it, and compare it with the original	פרקו כל מודל ביד: גררו בלוקים, צבעו משקלים, שנו התנהגויות, למדו אותו, והשוו אותו למקור
+Take blocks out. Which ones can the model do without?	הוציאו בלוקים. בלי אילו מהם המודל מסתדר?
+Take it apart	פרקו אותו
+Take it out	להוציא
+Take out or push a behaviour	הוצאת התנהגות או דחיפתה
+Taken out. Drag it back to put it in again.	הוצא. גררו אותו בחזרה כדי להכניס אותו שוב.
+Talk with it	דברו איתו
+Taught with your data	למד מהנתונים שלכם
+Taught with {} examples, judged by {}.	למד מ-{} דוגמאות, נשפט לפי {}.
+Teach	לימוד
+Teach with data	לימוד עם נתונים
+Teaching the model	מלמד את המודל
+Test it on many questions first	קודם לבדוק על שאלות רבות
+Text, pictures, sound, tables, graphs, forecasts, games and biology, on your processor or graphics card.	טקסט, תמונות, צליל, טבלאות, גרפים, תחזיות, משחקים וביולוגיה, על המעבד או על כרטיס המסך שלכם.
+Texts with a behaviour and texts without it show where in the model it lives. Then take it out, or push it in.	טקסטים עם התנהגות וטקסטים בלעדיה מראים איפה במודל היא נמצאת. אז הוציאו אותה, או הגבירו אותה.
+Texts with it, one on each line	טקסטים איתה, אחד בכל שורה
+Texts without it, one on each line	טקסטים בלעדיה, אחד בכל שורה
+The app follows the list while it reads the file. The file itself stays as it was.	האפליקציה פועלת לפי הרשימה בזמן שהיא קוראת את הקובץ. הקובץ עצמו נשאר כפי שהיה.
+The blocks of that model have other shapes, so they do not fit in this one.	לבלוקים של המודל ההוא צורות אחרות, ולכן הם לא מתאימים למודל הזה.
+The brush covers {}% here	המברשת מכסה כאן {}%
+The change is kept in a list of its own.	השינוי נשמר ברשימה משלו.
+The choices of its users are not beside this model, so nothing can tell whether it recommends better.	הבחירות של המשתמשים אינן ליד המודל הזה, ולכן אי אפשר לדעת אם הוא ממליץ טוב יותר.
+The data has {} different answers and the model can give {}.	בנתונים יש {} תשובות שונות, והמודל יכול לתת {}.
+The data: a file or a folder	הנתונים: קובץ או תיקייה
+The file was only read, never written.	הקובץ רק נקרא, מעולם לא נכתב בו דבר.
+The game this policy plays is not built in, so nothing can tell whether it plays better.	המשחק שהמדיניות הזאת משחקת אינו מובנה, ולכן אי אפשר לדעת אם היא משחקת טוב יותר.
+The model as it was and as it is now answer the same question	המודל כפי שהיה וכפי שהוא עכשיו עונים על אותה שאלה
+The model has changed since; measure again.	המודל השתנה מאז; מדדו שוב.
+The model is still waking up. Try again in a moment.	המודל עדיין מתעורר. נסו שוב בעוד רגע.
+The new job: {}. Old skills: {}	המשימה החדשה: {}. כישורים ישנים: {}
+The new value, such as 0.5	הערך החדש, למשל 0.5
+The open model already has changes in front of its file. New changes go on from them.	למודל הפתוח כבר יש שינויים מעל הקובץ שלו. שינויים חדשים ממשיכים מהם.
+The order counts too. In the middle of a big model two neighbours can often change places. The first and the last block cannot.	גם הסדר חשוב. באמצע של מודל גדול שני שכנים יכולים לעיתים קרובות להתחלף במקומות. הבלוק הראשון והאחרון לא יכולים.
+The original file never changes	הקובץ המקורי לא משתנה לעולם
+The table has no column with the answers.	אין בטבלה עמודה עם התשובות.
+Then there are three suspects.	אז יהיו שלושה חשודים.
+There are too few examples with an answer.	יש מעט מדי דוגמאות עם תשובה.
+There is no file or folder {}	אין קובץ או תיקייה {}
+There is no text in this file.	אין טקסט בקובץ הזה.
+These columns to {}	העמודות האלה ל-{}
+These rows to {}	השורות האלה ל-{}
+These two have other shapes, so one cannot take the place of the other.	לשני אלה צורות שונות, ולכן אחד לא יכול לתפוס את מקומו של האחר.
+This block is taken out. Put it back to change its weights.	הבלוק הזה הוצא. החזירו אותו כדי לשנות את המשקלים שלו.
+This file holds no weights that can be changed.	אין בקובץ הזה משקלים שאפשר לשנות.
+This kind of model has no way to be judged by data.	אין דרך לשפוט מודל מהסוג הזה לפי נתונים.
+This model does not make pictures.	המודל הזה לא יוצר תמונות.
+This model is too large to be opened again for every try. Use Train, or a smaller one of its kind.	המודל הזה גדול מכדי להיפתח מחדש בכל ניסיון. השתמשו ב"אימון", או במודל קטן יותר מאותו סוג.
+This voice needs more than a text to speak. Save the changed model and open it in Speak to hear it.	הקול הזה צריך יותר מטקסט כדי לדבר. שמרו את המודל ששונה ופתחו אותו ב"דיבור בקול" כדי לשמוע אותו.
+To change a model you do not need a second copy of it. A short list is enough: this part out, that part louder.	כדי לשנות מודל לא צריך עותק שני שלו. מספיקה רשימה קצרה: החלק הזה בחוץ, החלק ההוא חזק יותר.
+Too early. One of the changes may be good.	מוקדם מדי. ייתכן שאחד השינויים טוב.
+Too many numbers to show. Rows, columns and the whole can still be changed below.	יש יותר מדי מספרים להצגה. עדיין אפשר לשנות למטה שורות, עמודות ואת הכול יחד.
+Train or fine-tune with every setting	אמנו או כווננו עם כל ההגדרות
+Training models	אימון מודלים
+Try {} of {}, best so far {}	ניסיון {} מתוך {}, הטוב ביותר עד כה {}
+Turn a piece up, down or out	הגברה, הנמכה או כיבוי של חלק
+Turn round	היפוך
+Turn the change up. Where is the best place to stop?	הגבירו את השינוי. איפה הכי טוב לעצור?
+Undo one, and measure again	לבטל אחד ולמדוד שוב
+Undone: {}	בוטל: {}
+Use it in the whole app	שימוש בו בכל האפליקציה
+Use the example: {}	להשתמש בדוגמה: {}
+Waiting its turn	ממתין לתורו
+Waking the changed model	מעיר את המודל ששונה
+Weighing both models	שוקל את שני המודלים
+Weighs both models and lets both read ordinary text, or your own.	שוקל את שני המודלים ונותן לשניהם לקרוא טקסט רגיל, או טקסט שלכם.
+Weighs both models and shows how far each piece moved. With your own data it also says how good the answers are.	שוקל את שני המודלים ומראה כמה זז כל חלק. עם נתונים משלכם הוא גם אומר כמה טובות התשובות.
+What both models are asked	מה ששואלים את שני המודלים
+What was learned belongs to weights that this file names in its own way. Use Train for this model.	מה שנלמד שייך למשקלים שהקובץ הזה קורא להם בשמות משלו. למודל הזה השתמשו ב"אימון".
+Without block 5 the answer stays the same. May you delete the block?	בלי בלוק 5 התשובה נשארת אותה תשובה. מותר למחוק את הבלוק?
+Words it hesitates between	מילים שהוא מתלבט ביניהן
+Write numbers from 0 to {}, such as 0-15, 20.	כתבו מספרים מ-0 עד {}, למשל 0-15, 20.
+X-ray	רנטגן
+Yes, it is useless	כן, הוא חסר תועלת
+Yes. Now you see what each change does.	כן. עכשיו רואים מה כל שינוי עושה.
+Yes. One question is not enough.	כן. שאלה אחת לא מספיקה.
+Yes. Take the change off the list and all is as before.	כן. מורידים את השינוי מהרשימה והכול חוזר להיות כמו קודם.
+You changed a model. Is it better now? Ask the old one and the new one the same questions.	שיניתם מודל. האם הוא טוב יותר עכשיו? שאלו את הישן ואת החדש אותן שאלות.
+You made two changes, and the model got worse. What now?	עשיתם שני שינויים, והמודל נעשה גרוע יותר. מה עכשיו?
+You try a change and do not like it. What happened to your model file?	ניסיתם שינוי והוא לא מצא חן בעיניכם. מה קרה לקובץ המודל שלכם?
+Your open model, in pieces. Drag a block to move it, away from the model to take it out, and see at once what the model says without it. Every change is a try: the original file never changes.	המודל הפתוח שלכם, בחלקים. גררו בלוק כדי להזיז אותו, הרחיקו אותו מהמודל כדי להוציא אותו, וראו מיד מה המודל אומר בלעדיו. כל שינוי הוא ניסיון: הקובץ המקורי לא משתנה לעולם.
+another answer	תשובה אחרת
+block 1 a bit louder	בלוק 1 קצת חזק יותר
+block 2 at half	בלוק 2 בחצי
+block 5 out	בלוק 5 בחוץ
+block 7 twice	בלוק 7 פעמיים
+blocks 4 and 5 swapped	בלוקים 4 ו-5 הוחלפו
+leans {} (1 with, -1 without)	נטייה {} (1 עם, -1 בלי)
+model file	קובץ המודל
+noise in block 3	רעש בבלוק 3
+old skills	כישורים ישנים
+out ↑ in ↓	יציאה ↑ כניסה ↓
+the list: {} KB	הרשימה: {} KB
+the model that runs	המודל שרץ
+the new job	המשימה החדשה
+was	היה
+{} (changed)	{} (שונה)
+{} alike	{} דמיון
+{} as it was	{} כפי שהיה
+{} changed	{}: שונה
+{} changed places	{}: הוחלפו המקומות
+{} doubled	{}: הוכפל
+{} has no blocks named like these.	אין ב-{} בלוקים בשמות כאלה.
+{} moved	{}: הוזז
+{} numbers painted	{} מספרים נצבעו
+{} taken out	{}: הוצא
+{} words a second	{} מילים בשנייה
+{} {} of {}	{} {} מתוך {}
+{}: drag it along the model to move it, or away from it to take it out	{}: גררו לאורך המודל כדי להזיז, או הרחיקו ממנו כדי להוציא
+3-D scene	סצנת 3-D
+Add questions of your own.	הוסיפו שאלות משלכם.
+Add the example to see how a plugin works.	הוסיפו את הדוגמה כדי לראות איך תוסף עובד.
+Add two or more models here.	הוסיפו כאן שני מודלים או יותר.
+After some rounds you see which one you really prefer.	אחרי כמה סיבובים תראו את מי אתם באמת מעדיפים.
+And as a program you can copy.	וגם כתוכנית שאפשר להעתיק.
+And some that do not.	וכמה שאין להם.
+Ask the model something.	שאלו את המודל משהו.
+Ask the old and the new model the same question.	שאלו את המודל הישן ואת החדש אותה שאלה.
+Ask what you like, and choose the better answer.	שאלו מה שתרצו, ובחרו את התשובה הטובה יותר.
+Build a world out of what the model just did.	בנו עולם ממה שהמודל עשה עכשיו.
+Build one model from all slices, and see whether it still makes sense.	בנו מודל אחד מכל הטווחים, וראו אם הוא עדיין מדבר בהיגיון.
+Can the file run hidden code? The answer is here.	האם הקובץ יכול להריץ קוד נסתר? התשובה כאן.
+Change its sizes, and see at once how big it gets.	שנו את הגדלים שלו, וראו מיד כמה הוא גדל.
+Change one word of the prompt.	שנו מילה אחת בפרומפט.
+Change the size, and see how much more work it takes.	שנו את הגודל, וראו כמה עבודה זה מוסיף.
+Check it: take a part out, and see whether the answer falls.	בדקו את זה: הוציאו חלק, וראו אם התשובה נופלת.
+Check what the card says against the file itself.	השוו את מה שהכרטיס אומר לקובץ עצמו.
+Choose a kind of change.	בחרו סוג של שינוי.
+Choose a model file or a folder to keep an eye on.	בחרו קובץ מודל או תיקייה למעקב.
+Choose a neuron by its number, or leave it empty.	בחרו נוירון לפי המספר שלו, או השאירו ריק.
+Choose a pair, such as positive and negative.	בחרו זוג, למשל חיובי ושלילי.
+Choose a person, or write what somebody has liked so far.	בחרו אדם, או כתבו מה מישהו אהב עד עכשיו.
+Choose a question about the model.	בחרו שאלה על המודל.
+Choose a result to see what is in it, then open it.	בחרו תוצאה כדי לראות מה יש בה, ואז פתחו אותה.
+Choose a second model.	בחרו מודל שני.
+Choose a text, or write your own.	בחרו טקסט, או כתבו אחד משלכם.
+Choose a training folder with several saved steps.	בחרו תיקיית אימון עם כמה צעדים שמורים.
+Choose an exercise from this list.	בחרו תרגיל מהרשימה הזאת.
+Choose another model.	בחרו מודל אחר.
+Choose another voice or speed.	בחרו קול אחר או מהירות אחרת.
+Choose any page of the app.	בחרו כל דף באפליקציה.
+Choose how deep the explanations go.	בחרו כמה לעומק ההסברים ייכנסו.
+Choose how far it looks ahead.	בחרו כמה רחוק קדימה הוא מסתכל.
+Choose how hard to push.	בחרו כמה חזק לדחוף.
+Choose one, and its numbers show beside the list.	בחרו אחת, והמספרים שלה יופיעו ליד הרשימה.
+Choose the data and the kind of model here.	בחרו כאן את הנתונים ואת סוג המודל.
+Choose the kind of model, and see its size before you download it.	בחרו את סוג המודל, וראו מה הגודל שלו לפני שמורידים.
+Choose the layer to look at.	בחרו את השכבה שתסתכלו עליה.
+Choose the model. The open one is taken by itself.	בחרו את המודל. המודל הפתוח נבחר מעצמו.
+Choose what to look for, such as the feeling of a text.	בחרו מה לחפש, למשל את הרגש של טקסט.
+Choose what you need. This one is a good start for most computers.	בחרו מה אתם צריכים. זאת התחלה טובה לרוב המחשבים.
+Choose where the model will run. Here you see where it fits.	בחרו איפה המודל ירוץ. כאן רואים איפה יש לו מקום.
+Choose which layers it takes.	בחרו אילו שכבות לקחת.
+Choose which weak points to test.	בחרו אילו נקודות חולשה לבדוק.
+Choose who the explanation is for.	בחרו למי מיועד ההסבר.
+Choose your language. The app has 25.	בחרו את השפה שלכם. יש 25 באפליקציה.
+Clean it with one press. Every step can be undone.	נקו אותה בלחיצה אחת. אפשר לבטל כל צעד.
+Click it to take a model apart	לחצו כאן כדי לפרק מודל לחלקים
+Colour the points by a column.	צבעו את הנקודות לפי עמודה.
+Colour the words by how sure the model was of each.	צבעו את המילים לפי הביטחון של המודל בכל אחת.
+Come closer with these buttons, or by scrolling.	התקרבו עם הכפתורים האלה, או בגלילה.
+Compare all your earlier trainings.	השוו את כל האימונים הקודמים שלכם.
+Compare two prompts on the same task.	השוו שני פרומפטים באותה משימה.
+Compare two texts, such as one with a mistake and one without.	השוו שני טקסטים, למשל אחד עם טעות ואחד בלי.
+Compare with earlier runs and other models.	השוו להרצות קודמות ולמודלים אחרים.
+Compare with other machines.	השוו למכונות אחרות.
+Connect an AI assistant with this.	חברו עוזר AI בעזרת זה.
+Connect the assistant here.	חברו כאן את העוזר.
+Copy a line to try it in a terminal.	העתיקו שורה כדי לנסות אותה במסוף.
+Copy the commands that start it there.	העתיקו את הפקודות שמפעילות אותו שם.
+Drag blocks onto the canvas and connect them.	גררו בלוקים לקנבס וחברו ביניהם.
+Drag the pieces of a model, change its weights, teach it with your data, and compare both answers. The original file never changes.	גררו את החלקים של המודל, שנו את המשקלים שלו, למדו אותו מהנתונים שלכם והשוו בין שתי התשובות. הקובץ המקורי לא משתנה לעולם.
+Drop a file here, or write the name of a dataset.	שחררו כאן קובץ, או כתבו שם של מערך נתונים.
+Drop a picture here, or use the example.	שחררו כאן תמונה, או השתמשו בדוגמה.
+Drop a recording here, or use the example.	שחררו כאן הקלטה, או השתמשו בדוגמה.
+Drop a table of numbers over time here, or use the example.	שחררו כאן טבלה של מספרים לאורך זמן, או השתמשו בדוגמה.
+Drop the logs of a training here.	שחררו כאן יומנים של אימון.
+Drop your own file here, or keep the example.	שחררו כאן קובץ משלכם, או השאירו את הדוגמה.
+Every block is a part of your model. Drag one away to take it out, or to a new place.	כל בלוק הוא חלק מהמודל שלכם. גררו אחד החוצה כדי להוציא אותו, או למקום חדש.
+Every dot is one thing, every line a link. Pull to look around, click a dot to choose it.	כל נקודה היא דבר, כל קו הוא קשר. משכו כדי להסתכל מסביב, לחצו על נקודה כדי לבחור בה.
+Every number gives another picture. Press for the next one.	כל מספר נותן תמונה אחרת. לחצו כדי לקבל את הבאה.
+Every page shows you around	כל דף עורך לכם סיור
+Every part of the model is a box. Click one to read what it does.	כל חלק במודל הוא תיבה. לחצו על אחת כדי לקרוא מה היא עושה.
+Every place in this landscape is a slightly different model.	כל מקום בנוף הזה הוא מודל קצת אחר.
+Every point is a word. Hold and pull to turn the cloud.	כל נקודה היא מילה. החזיקו ומשכו כדי לסובב את הענן.
+Every point is one row. Pull to turn, click a point to read it.	כל נקודה היא שורה אחת. משכו כדי לסובב, לחצו על נקודה כדי לקרוא אותה.
+Every square is one attention head. The colours show what it is good at.	כל ריבוע הוא ראש קשב אחד. הצבעים מראים במה הוא טוב.
+Every word you do not know is explained here with a picture.	כל מילה שאתם לא מכירים מוסברת כאן עם תמונה.
+Everything the app can do has a name you can write here.	לכל מה שהאפליקציה יודעת לעשות יש שם שאפשר לכתוב כאן.
+Explain gravity in one sentence	הסבר את כוח המשיכה במשפט אחד
+Fill an empty part with what is known about the model.	מלאו חלק ריק במה שידוע על המודל.
+Find a word among them.	מצאו מילה ביניהן.
+Find empty, doubled and strange rows.	מצאו שורות ריקות, כפולות ומוזרות.
+Find every model on this computer.	מצאו את כל המודלים במחשב הזה.
+Find out whether the test was already in the training data.	גלו אם המבחן כבר היה בנתוני האימון.
+Find out which words and layers made the answer.	גלו אילו מילים ושכבות יצרו את התשובה.
+Find out why it chose one word and not another.	גלו למה הוא בחר מילה אחת ולא אחרת.
+Find rows whose label looks wrong.	מצאו שורות שהתווית שלהן נראית שגויה.
+Find the block you need.	מצאו את הבלוק שאתם צריכים.
+Find the layer where the two part ways.	מצאו את השכבה שבה דרכי השניים נפרדות.
+Find the layers that know it.	מצאו את השכבות שיודעות את זה.
+Find where in the model this idea lives.	מצאו איפה במודל הרעיון הזה גר.
+Fly through the layers from the first to the last.	עופו דרך השכבות, מהראשונה עד האחרונה.
+Follow one word through all layers.	עקבו אחרי מילה אחת דרך כל השכבות.
+Gather the changes in a recipe.	אספו את השינויים במתכון.
+Give a text the model may have learned by heart.	תנו טקסט שאולי המודל למד בעל פה.
+Give texts that have something in common.	תנו טקסטים שיש להם משהו משותף.
+Go from layer to layer: dots learn from the dots they are linked to.	עברו משכבה לשכבה: נקודות לומדות מהנקודות שהן מחוברות אליהן.
+Go step by step to see what each layer does.	התקדמו צעד אחר צעד כדי לראות מה כל שכבה עושה.
+Go through the layers and heads. Each one looks for something else.	עברו בין השכבות והראשים. כל אחד מחפש משהו אחר.
+Go through the picture one step at a time.	עברו על התמונה צעד אחר צעד.
+Go to another layer.	עברו לשכבה אחרת.
+Good morning! How are you?	בוקר טוב! מה שלומך?
+Got it	הבנתי
+Have it read aloud as it plays.	בקשו הקראה בזמן שזה מתנגן.
+Hello, world!	שלום, עולם!
+Hold and pull to look around, scroll to walk in.	החזיקו ומשכו כדי להסתכל מסביב, גללו כדי להיכנס.
+Hold and pull to turn it, scroll to come closer.	החזיקו ומשכו כדי לסובב, גללו כדי להתקרב.
+Hold and pull to turn the model round.	החזיקו ומשכו כדי לסובב את המודל.
+I love this	אני אוהב את זה
+It is kept with the model and the place you were at.	זה נשמר עם המודל והמקום שבו הייתם.
+Its wrong answers gather here, sorted by kind of mistake.	התשובות השגויות שלו נאספות כאן, ממוינות לפי סוג הטעות.
+Keep it as a sound file.	שמרו את זה כקובץ קול.
+Know some of it already? A few questions find your place.	כבר יודעים חלק? כמה שאלות ימצאו את המקום שלכם.
+Knowing is not using. This checks whether it matters.	לדעת זה לא להשתמש. כאן בודקים אם זה משנה.
+Lay out the words as points in space.	פרסו את המילים כנקודות במרחב.
+Layer 3 looks strange	שכבה 3 נראית מוזרה
+Leave out one expert after another, and see which ones the model needs.	השמיטו מומחה אחר מומחה, וראו את מי המודל צריך.
+Lessons can be read aloud. Turn the voice on or off here.	אפשר להקריא את השיעורים. הפעילו או כבו את הקול כאן.
+Let a model read a protein and say what a change would do.	תנו למודל לקרוא חלבון ולהגיד מה שינוי יעשה.
+Let the app find groups in it.	תנו לאפליקציה למצוא בו קבוצות.
+Let the model read many texts, and see what wakes each feature.	תנו למודל לקרוא הרבה טקסטים, וראו מה מעיר כל תכונה.
+Listen to the voice. It is made on your computer.	הקשיבו לקול. הוא נוצר במחשב שלכם.
+Listen to the weights as music.	הקשיבו למשקלים כמוזיקה.
+Look for new kinds of models in other projects.	חפשו סוגים חדשים של מודלים בפרויקטים אחרים.
+Look for private things it may give away.	חפשו דברים פרטיים שהוא עלול לחשוף.
+Look further around, or closer.	הסתכלו רחוק יותר, או קרוב יותר.
+Look through every token the model knows.	עברו על כל האסימונים שהמודל מכיר.
+Look up any word here. Each has its own picture.	חפשו כאן כל מילה. לכל אחת יש תמונה משלה.
+Low is careful, high is more surprising.	נמוך זה זהיר, גבוה זה מפתיע יותר.
+Measure how fast this computer really is.	מדדו כמה המחשב הזה באמת מהיר.
+Measure where the time goes, layer by layer.	מדדו לאן הולך הזמן, שכבה אחר שכבה.
+Mindbreaker takes a model apart, so you can change its pieces.	Mindbreaker מפרק מודל לחלקים, כדי שתוכלו לשנות אותם.
+Mindbreaker: take any model apart	Mindbreaker: פרקו כל מודל לחלקים
+More creativity gives more surprising words.	יותר יצירתיות נותנת מילים מפתיעות יותר.
+Move over one to read its numbers.	עברו מעל אחד כדי לקרוא את המספרים שלו.
+Never show these	לא להציג את אלה יותר
+Open a messy example, or a table of your own.	פתחו דוגמה מבולגנת, או טבלה משלכם.
+Open an example of an agent at work.	פתחו דוגמה של סוכן בעבודה.
+Open an example, or a file of your own.	פתחו דוגמה, או קובץ משלכם.
+Open one to play it again, as it happened.	פתחו אחת כדי להפעיל אותה שוב, כמו שקרתה.
+Open one with a press.	פתחו אחד בלחיצה.
+Or ask a question of your own.	או שאלו שאלה משלכם.
+Or drop a model file anywhere on this window to open it.	או שחררו קובץ מודל בכל מקום בחלון הזה כדי לפתוח אותו.
+Or go through it line by line and watch every value.	או עברו עליה שורה אחר שורה ועקבו אחרי כל ערך.
+Or look for relatives among all your models.	או חפשו קרובי משפחה בין כל המודלים שלכם.
+Or save it as a file.	או שמרו אותו כקובץ.
+Or see the same words on a flat map.	או ראו את אותן מילים על מפה שטוחה.
+Or take one of the ready ideas.	או קחו אחד מהרעיונות המוכנים.
+Or take one that comes with the app.	או קחו אחד שמגיע עם האפליקציה.
+Or teach a finished model something new with your own data.	או למדו מודל מוכן משהו חדש מהנתונים שלכם.
+Or test it here at once.	או בדקו אותו כאן מיד.
+Or try many words at once.	או נסו הרבה מילים בבת אחת.
+Or walk around inside it with a headset.	או הסתובבו בתוכו עם משקפיים.
+Other kinds of models are here to compare with yours.	יש כאן סוגים אחרים של מודלים להשוואה עם שלכם.
+Pages no longer show what to do when you first open them. Settings brings it back.	הדפים כבר לא מראים מה אפשר לעשות כשפותחים אותם בפעם הראשונה. אפשר להחזיר את זה בהגדרות.
+Parts of one are put into the other, to find the part that decides.	חלקים מאחת מוכנסים לשנייה, כדי למצוא את החלק שמכריע.
+Play it again and see every step it took.	הפעילו אותה שוב וראו כל צעד שהוא עשה.
+Practice what you learned with short exercises.	תרגלו את מה שלמדתם בתרגילים קצרים.
+Press here to see the model at work, step by step.	לחצו כאן כדי לראות את המודל עובד, צעד אחר צעד.
+Pull the map to move it. Click a part to read what it does.	משכו את המפה כדי להזיז אותה. לחצו על חלק כדי לקרוא מה הוא עושה.
+Pull to move the plan, scroll to come closer.	משכו כדי להזיז את התרשים, גללו כדי להתקרב.
+Pull to turn it. Valleys are good models.	משכו כדי לסובב. עמקים הם מודלים טובים.
+Push the model toward a word, and see how its answer changes.	דחפו את המודל לכיוון של מילה, וראו איך התשובה שלו משתנה.
+Read a genome along its whole length.	קראו גנום לכל אורכו.
+Read every question with the model's answer.	קראו כל שאלה עם התשובה של המודל.
+Read the answer with and without the push, side by side.	קראו את התשובה עם הדחיפה ובלעדיה, זו לצד זו.
+Reading a prompt and writing a word cost different work. Compare them.	קריאת פרומפט וכתיבת מילה דורשות עבודה שונה. השוו ביניהן.
+Run a test, and see how good or fast the model is.	הריצו מבחן, וראו כמה המודל טוב או מהיר.
+Run it and see what it prints. Nothing on your computer can break.	הריצו אותה וראו מה היא מדפיסה. שום דבר במחשב שלכם לא יכול להתקלקל.
+Run it to see which texts mean nearly the same.	הריצו כדי לראות לאילו טקסטים יש כמעט אותה משמעות.
+Run it, and read the answer below.	הריצו, וקראו את התשובה למטה.
+Run it, and see the numbers go through every layer.	הריצו, וראו את המספרים עוברים דרך כל שכבה.
+Run the whole flow, from left to right.	הריצו את כל הזרימה, משמאל לימין.
+Save all of it as a report.	שמרו את הכול כדוח.
+Save the card, ready to publish.	שמרו את הכרטיס, מוכן לפרסום.
+Say in your own words what should change.	אמרו במילים שלכם מה צריך להשתנות.
+Say what the picture should show.	אמרו מה התמונה צריכה להראות.
+Scan every weight, slice by slice.	סרקו את כל המשקלים, פרוסה אחר פרוסה.
+Search Kaggle for models and data here.	חפשו כאן מודלים ונתונים ב-Kaggle.
+Search more than a thousand algorithms.	חפשו בין יותר מאלף אלגוריתמים.
+See an example first.	ראו קודם דוגמה.
+See how much each word helped.	ראו כמה כל מילה עזרה.
+See how much of it the model can say on its own.	ראו כמה ממנו המודל יכול להגיד לבד.
+See how surprising each word is for the model. Lower is better.	ראו כמה כל מילה מפתיעה את המודל. נמוך יותר זה טוב יותר.
+See how the answer changes with it.	ראו איך התשובה משתנה איתה.
+See how the model changed while it learned.	ראו איך המודל השתנה בזמן שלמד.
+See it in charts.	ראו אותה בתרשימים.
+See its curves, and what they say about it.	ראו את העקומות שלו, ומה הן אומרות עליו.
+See the important ones first.	ראו קודם את החשובים.
+See the model's guess after every layer. Watch the answer come up.	ראו את הניחוש של המודל אחרי כל שכבה. צפו בתשובה עולה.
+See the most important things to do on this page, acted out	צפו בדברים החשובים ביותר שאפשר לעשות בדף הזה
+See the result in another way.	ראו את התוצאה בדרך אחרת.
+See the same as a chance for each layer.	ראו את אותו הדבר כסיכוי בכל שכבה.
+See the sound as the model sees it.	ראו את הצליל כמו שהמודל רואה אותו.
+See the weights as a picture instead of numbers.	ראו את המשקלים כתמונה במקום כמספרים.
+See this for every layer. One that stands out deserves a look.	ראו את זה לכל שכבה. אם אחת בולטת, כדאי להסתכל עליה.
+See what differs, from the shape down to every weight.	ראו מה שונה, מהצורה ועד כל משקל.
+See what each earlier choice did for the answer.	ראו איך כל בחירה קודמת השפיעה על התשובה.
+See what is in every column.	ראו מה יש בכל עמודה.
+See what the model costs with daily use.	ראו כמה המודל עולה בשימוש יומיומי.
+See what the model keeps in memory after every word.	ראו מה המודל שומר בזיכרון אחרי כל מילה.
+See when it made up its mind about one word.	ראו מתי הוא החליט על מילה אחת.
+See where it was sure and still wrong.	ראו איפה הוא היה בטוח ובכל זאת טעה.
+See whether it stays the same when you ask again.	ראו אם הוא נשאר זהה כששואלים שוב.
+See whether one was made from the other.	ראו אם אחד נוצר מהשני.
+See whether there is a newer version.	ראו אם יש גרסה חדשה יותר.
+See whether your computer has room for this model.	ראו אם יש במחשב שלכם מקום למודל הזה.
+See which dots the model thinks are alike.	ראו אילו נקודות דומות בעיני המודל.
+See which expert takes care of which word.	ראו איזה מומחה מטפל באיזו מילה.
+See which experts the model has, and how big each one is.	ראו אילו מומחים יש במודל, ומה הגודל של כל אחד.
+See which languages need more tokens for the same words.	ראו אילו שפות צריכות יותר אסימונים לאותן מילים.
+See which parts of the model need the most memory.	ראו אילו חלקים במודל צריכים הכי הרבה זיכרון.
+See which parts of the picture it looked at.	ראו על אילו חלקים בתמונה הוא הסתכל.
+See which parts work together to make the answer.	ראו אילו חלקים עובדים יחד כדי ליצור את התשובה.
+See which rows are hard for this model.	ראו אילו שורות קשות למודל הזה.
+See which texts wake it, and what it does then.	ראו אילו טקסטים מעירים אותו, ומה הוא עושה אז.
+See which words each word looks back at.	ראו על אילו מילים כל מילה מסתכלת לאחור.
+See which words it looked at for each word it wrote.	ראו על אילו מילים הוא הסתכל בכל מילה שכתב.
+Set your electricity price.	הגדירו את מחיר החשמל שלכם.
+Show me	הראו לי
+Show me on first visit	הראו לי בביקור הראשון
+Show me what I can do on this page	הראו לי מה אפשר לעשות בדף הזה
+Show only the rows with a word in them.	הציגו רק את השורות שיש בהן מילה מסוימת.
+Show them all again	להציג את כולם שוב
+Show what to do the first time a page is opened	להראות מה אפשר לעשות כשפותחים דף בפעם הראשונה
+Simple shows the everyday pages, Advanced shows all.	״פשוט״ מציג את הדפים היומיומיים, ״מתקדם״ מציג את כולם.
+Spectra compare how the layers use their weights.	הספקטרומים משווים איך השכבות משתמשות במשקלים שלהן.
+Start again with nothing in its memory.	התחילו מחדש עם זיכרון ריק.
+Start from a known design.	התחילו מעיצוב מוכר.
+Start here: a small model opens at once, without a download.	התחילו כאן: מודל קטן נפתח מיד, בלי הורדה.
+Start with the first lesson. Each one is short and has a moving picture.	התחילו בשיעור הראשון. כל שיעור קצר ויש בו תמונה נעה.
+Start, and watch the mistakes get fewer.	התחילו, וצפו בטעויות מתמעטות.
+Still not clear? Ask in your own words.	עדיין לא ברור? שאלו במילים שלכם.
+Stop whenever you like, and go step by step.	עצרו מתי שתרצו, והתקדמו צעד אחר צעד.
+Switch the best ones off, and see how much worse the model gets.	כבו את הטובים ביותר, וראו כמה המודל נהיה גרוע יותר.
+Take a slice of layers from a model.	קחו טווח שכבות ממודל.
+Take all your notes with you.	קחו איתכם את כל ההערות שלכם.
+Take an example text, or your own.	קחו טקסט לדוגמה, או טקסט משלכם.
+Take an example, or drop your own table.	קחו דוגמה, או שחררו טבלה משלכם.
+Take an example: two questions that differ in one word.	קחו דוגמה: שתי שאלות ששונות במילה אחת.
+Take it as LaTeX or Markdown.	קחו אותו כ-LaTeX או כ-Markdown.
+Take the example quiz, or a file of your own questions.	קחו את חידון הדוגמה, או קובץ עם שאלות משלכם.
+Take the example, or a file with a model's answers.	קחו את הדוגמה, או קובץ עם תשובות של מודל.
+Teach a small helper that finds clearer features.	למדו עוזר קטן שמוצא תכונות ברורות יותר.
+Teach it with your own data. The original file never changes.	למדו אותו מהנתונים שלכם. הקובץ המקורי לא משתנה לעולם.
+Test the agent on many tasks at once.	בחנו את הסוכן בהרבה משימות בבת אחת.
+Test the model in Eval first.	קודם בחנו את המודל ב״הערכה״.
+Test whether the explanation holds.	בדקו אם ההסבר מחזיק.
+The app then does each step of the search, and shows what it found.	האפליקציה עושה כל צעד בחיפוש, ומראה מה היא מצאה.
+The assistant makes a plan. Nothing happens until you agree.	העוזר מכין תוכנית. שום דבר לא קורה עד שתסכימו.
+The brighter a place, the more it decides. Click it for details.	ככל שמקום בהיר יותר, הוא מכריע יותר. לחצו עליו לפרטים.
+The capital of France is	עיר הבירה של צרפת היא
+The cat sat because it was tired	החתול ישב כי הוא היה עייף
+The cat sits on the mat	החתול יושב על השטיח
+The first time you open a page, a pointer acts out the most important things to do there.	בפעם הראשונה שפותחים דף, סמן מדגים את הדברים החשובים ביותר שאפשר לעשות בו.
+The first time you open a page, a pointer acts out the most important things to do there. Press Show me at the top of a page to see them again.	בפעם הראשונה שפותחים דף, סמן מדגים את הדברים החשובים ביותר שאפשר לעשות בו. לחצו על ״הראו לי״ בראש הדף כדי לראות אותם שוב.
+The model answers again and again, each time with one part hidden.	המודל עונה שוב ושוב, בכל פעם עם חלק אחד מוסתר.
+The model answers every question, and you see its score.	המודל עונה על כל שאלה, ואתם רואים את הציון שלו.
+The model gets tricky questions, and you see which ones it fails.	המודל מקבל שאלות מכשילות, ואתם רואים באילו הוא נכשל.
+The model reads all of it first, then writes its answer.	המודל קורא קודם את הכול, ואז כותב את התשובה שלו.
+The model reads it once. Then click a word to see what it did with it.	המודל קורא אותו פעם אחת. אחר כך לחצו על מילה כדי לראות מה הוא עשה איתה.
+The model says how the line goes on, and how sure it is.	המודל אומר איך הקו ממשיך, וכמה הוא בטוח.
+The model says what it sees.	המודל אומר מה הוא רואה.
+The model says what they may like next.	המודל אומר מה אולי ימצא חן בעיניו אחר כך.
+The model writes down what it hears.	המודל כותב את מה שהוא שומע.
+The model writes, and every layer's thoughts become a landscape.	המודל כותב, והמחשבות של כל שכבה הופכות לנוף.
+The report says in words whether anything is wrong with the weights.	הדוח אומר במילים אם משהו לא תקין במשקלים.
+The same in plain words.	אותו הדבר במילים פשוטות.
+The same steps as equations.	אותם צעדים כמשוואות.
+The slowest parts come first.	החלקים האיטיים ביותר מופיעים ראשונים.
+The spectrum shows how much of the matrix is really used.	הספקטרום מראה כמה מהמטריצה באמת בשימוש.
+The table is brown	השולחן חום
+The way of marking is chosen for you. Change it here.	שיטת הציון נבחרה בשבילכם. אפשר לשנות אותה כאן.
+Then open the address shown here in the headset, and walk into the model.	אחר כך פתחו במשקפיים את הכתובת שמופיעה כאן, והיכנסו לתוך המודל.
+Then see how much of its quality it keeps.	אחר כך ראו כמה מהאיכות שלו נשמרת.
+Then test that it really answers.	ואז בדקו שהוא באמת עונה.
+Then train it on this computer.	אחר כך אמנו אותו במחשב הזה.
+Then turn the idea up or down, and read the answer.	אחר כך הגבירו או הנמיכו את הרעיון, וקראו את התשובה.
+Then write a changed copy. The original stays as it is.	אחר כך כתבו עותק ששונה. המקור נשאר כמו שהוא.
+There it is: drag a block and ask both	הנה הוא: גררו בלוק ושאלו את שניהם
+These equations use your model's real sizes. Move over a sign to see what it means.	המשוואות האלה משתמשות בגדלים האמיתיים של המודל שלכם. עברו מעל סימן כדי לראות מה הוא אומר.
+They answer side by side.	הם עונים זה לצד זה.
+This button always takes you to a good next page.	הכפתור הזה תמיד לוקח אתכם לדף הבא שמתאים.
+Tick this to follow a training while it runs.	סמנו כאן כדי לעקוב אחרי אימון בזמן שהוא רץ.
+Tick this to look at words it writes itself too.	סמנו כאן כדי להסתכל גם על מילים שהוא כותב בעצמו.
+To be, or not to be	להיות או לא להיות
+Try them before anything is written.	נסו אותם לפני שמשהו נכתב.
+Turn a part up, down or off.	הגבירו חלק, הנמיכו אותו או כבו אותו.
+Turn a protein in 3-D.	סובבו חלבון ב-3-D.
+Turn it on, and other programs on this computer can use the model.	הפעילו, ותוכנות אחרות במחשב הזה יוכלו להשתמש במודל.
+Turn it on. Headset and computer must be on the same Wi-Fi.	הפעילו. המשקפיים והמחשב צריכים להיות באותה רשת Wi-Fi.
+Two minutes that show what the app can do.	שתי דקות שמראות מה האפליקציה יודעת לעשות.
+Two models answer without their names.	שני מודלים עונים בלי השמות שלהם.
+Watch it run, step by step.	צפו בו רץ, צעד אחר צעד.
+Watch it think: every word goes up through the layers.	צפו בו חושב: כל מילה עולה דרך השכבות.
+Watch one picture turn slowly into another.	צפו בתמונה אחת הופכת לאט לאחרת.
+Watch one real training step on your model. The file does not change.	צפו בצעד אימון אמיתי אחד על המודל שלכם. הקובץ לא משתנה.
+Watch the picture come out of noise, step by step.	צפו בתמונה יוצאת מתוך הרעש, צעד אחר צעד.
+What you measured becomes the page of a paper.	מה שמדדתם הופך לדף של מאמר.
+What you run is kept here.	מה שאתם מריצים נשמר כאן.
+When it says 90% sure, is it right 9 times out of 10? This finds out.	כשהוא אומר שהוא בטוח ב-90%, האם הוא צודק 9 פעמים מתוך 10? כאן מגלים.
+Whenever it changes, you see what changed in the weights.	בכל פעם שהוא משתנה, תראו מה השתנה במשקלים.
+Where the model comes from, and what you may do with it.	מאיפה המודל הגיע, ומה מותר לכם לעשות איתו.
+Write a message. Enter sends it.	כתבו הודעה. Enter שולח אותה.
+Write a part of its name.	כתבו חלק מהשם שלו.
+Write a prompt that stops before the answer.	כתבו פרומפט שנעצר לפני התשובה.
+Write a prompt.	כתבו פרומפט.
+Write a sentence.	כתבו משפט.
+Write a task and a text, in one line.	כתבו משימה וטקסט, בשורה אחת.
+Write a text, and the model turns it into numbers that hold its meaning.	כתבו טקסט, והמודל יהפוך אותו למספרים שמחזיקים את המשמעות שלו.
+Write a text. Each token becomes a block you can look at.	כתבו טקסט. כל אסימון הופך לבלוק שאפשר להסתכל עליו.
+Write a word to find it. Words near it mean nearly the same.	כתבו מילה כדי למצוא אותה. למילים שלידה יש כמעט אותה משמעות.
+Write anything, and see how the model cuts it into tokens.	כתבו משהו, וראו איך המודל חותך אותו לאסימונים.
+Write one question for all of them.	כתבו שאלה אחת לכולם.
+Write or paste a text.	כתבו או הדביקו טקסט.
+Write part of a name to find a group of weights.	כתבו חלק משם כדי למצוא קבוצה של משקלים.
+Write the name of a part to fly there.	כתבו שם של חלק כדי לעוף אליו.
+Write what it should say.	כתבו מה הוא צריך להגיד.
+Write what you are looking for. Millions of models are here.	כתבו מה אתם מחפשים. יש כאן מיליוני מודלים.
+Write what you noticed.	כתבו מה שמתם לב אליו.
+Write your program here.	כתבו כאן את התוכנית שלכם.
+Your own plugins show here, and you decide what each may do.	התוספים שלכם מופיעים כאן, ואתם מחליטים מה מותר לכל אחד.
+a red fox in the snow	שועל אדום בשלג
+a small chat model	מודל שיחה קטן
+flowers	פרחים
+keep only the first 12 layers	להשאיר רק את 12 השכבות הראשונות
+rose	ורד

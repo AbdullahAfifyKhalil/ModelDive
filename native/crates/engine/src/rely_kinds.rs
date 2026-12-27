@@ -564,6 +564,7 @@ pub fn network(net: Arc<Network>, feed: &Feed, cut: &Cut) -> Result<Subject> {
     let found = network_layers(&net, &feed.feeds, cut.silence)?;
     let layers = found.iter().map(|&(i, skips)| LayerOf { name: net.nodes[i].name.clone(), skips }).collect();
     let (outputs, unit) = (read.names.clone(), read.unit);
+    let raw = read.like.as_ref().map(|l| l.0.clone()).unwrap_or_default();
     let run = move |a: Ask| {
         let feeds = fill(a);
         let outs = match a {
@@ -572,7 +573,7 @@ pub fn network(net: Arc<Network>, feed: &Feed, cut: &Cut) -> Result<Subject> {
         };
         read.read(&outs)
     };
-    Ok(Subject { parts, outputs, unit, tolerance: Vec::new(), noise, layers, run: Box::new(run), show, drawn: None, plan })
+    Ok(Subject { parts, outputs, unit, tolerance: Vec::new(), noise, layers, run: Box::new(run), show, drawn: None, raw, plan })
 }
 
 // ------------------------------------------------------------------ picture encoders
@@ -604,6 +605,7 @@ pub fn vit(vit: Arc<Vit>, image: &Image, cut: &Cut) -> Result<Subject> {
     let layers = can.iter().map(|l| LayerOf { name: (l + 1).to_string(), skips: true }).collect();
     let shown = canvas.clone();
     let parts = canvas.parts();
+    let raw = if classes > 1 { Vec::new() } else { whole.embeds.clone() };
     let run = move |a: Ask| {
         let v = canvas.of(a);
         let go = || vit.forward(&v, canvas.h, canvas.w, Focus::Class, |_| {});
@@ -613,7 +615,7 @@ pub fn vit(vit: Arc<Vit>, image: &Image, cut: &Cut) -> Result<Subject> {
         };
         Ok(if classes > 1 { o.logits } else { vec![cosine(&o.embeds, &whole.embeds)] })
     };
-    Ok(Subject { parts, outputs, unit, tolerance: Vec::new(), noise: true, layers, run: Box::new(run), show: Box::new(move |k| Shown::Picture(shown.show(k))), drawn: None, plan })
+    Ok(Subject { parts, outputs, unit, tolerance: Vec::new(), noise: true, layers, run: Box::new(run), show: Box::new(move |k| Shown::Picture(shown.show(k))), drawn: None, raw, plan })
 }
 
 /// A picture against a few descriptions (CLIP, SigLIP).
@@ -638,7 +640,7 @@ pub fn clip(clip: Arc<crate::clip::Clip>, image: &Image, texts: &[String], cut: 
         };
         Ok(read.iter().map(|t| clip.logit(&o.embeds, t)).collect())
     };
-    Ok(Subject { parts, outputs: texts.to_vec(), unit: Unit::Logits, tolerance: Vec::new(), noise: true, layers, run: Box::new(run), show: Box::new(move |k| Shown::Picture(shown.show(k))), drawn: None, plan })
+    Ok(Subject { parts, outputs: texts.to_vec(), unit: Unit::Logits, tolerance: Vec::new(), noise: true, layers, run: Box::new(run), show: Box::new(move |k| Shown::Picture(shown.show(k))), drawn: None, raw: Vec::new(), plan })
 }
 
 /// The picture side of a language model that reads pictures (Qwen-VL): how alike what it hands on stays.
@@ -654,10 +656,11 @@ pub fn vision(m: Arc<crate::vision::Vision>, image: &Image, cut: &Cut) -> Result
         Ok(m.encode_live(&Image { width, height, rgb }, crate::vision::Focus::Average, |_| {})?.merged)
     };
     let whole = see(&canvas.data)?;
+    let raw = whole.clone();
     let parts = canvas.parts();
     let (input, shown) = (canvas.clone(), canvas);
     let run = move |a: Ask| Ok(vec![cosine(&see(&input.of(a))?, &whole)]);
-    Ok(Subject { parts, outputs: vec!["likeness".into()], unit: Unit::Amount, tolerance: Vec::new(), noise: true, layers: Vec::new(), run: Box::new(run), show: Box::new(move |k| Shown::Picture(shown.show(k))), drawn: None, plan })
+    Ok(Subject { parts, outputs: vec!["likeness".into()], unit: Unit::Amount, tolerance: Vec::new(), noise: true, layers: Vec::new(), run: Box::new(run), show: Box::new(move |k| Shown::Picture(shown.show(k))), drawn: None, raw, plan })
 }
 
 // ------------------------------------------------------------------ forecasters
@@ -703,5 +706,5 @@ pub fn forecaster(f: Arc<crate::ts::Forecaster>, input: &crate::ts::Input, optio
     };
     let whole = run(Ask::Keep(&vec![true; parts.len()]))?;
     let outputs = std::iter::once("mean".to_string()).chain((1..whole.len()).map(|t| t.to_string())).collect();
-    Ok(Subject { parts, outputs, unit: Unit::Amount, tolerance: Vec::new(), noise: true, layers: layer_names(layers), run: Box::new(run), show: Box::new(move |k| Shown::Series(shown.compose(k), c)), drawn: None, plan })
+    Ok(Subject { parts, outputs, unit: Unit::Amount, tolerance: Vec::new(), noise: true, layers: layer_names(layers), run: Box::new(run), show: Box::new(move |k| Shown::Series(shown.compose(k), c)), drawn: None, raw: Vec::new(), plan })
 }

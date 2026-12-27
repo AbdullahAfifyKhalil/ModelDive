@@ -55,7 +55,14 @@ pub fn supports(kind: ModelKind) -> bool {
 }
 
 pub fn held(ctx: &mut Ctx) -> Got {
-    let Some(m) = ctx.model.as_mut() else { return Got::Failed(tr("Open a model first.")) };
+    match ctx.model.as_mut() {
+        Some(m) => held_of(m),
+        None => Got::Failed(tr("Open a model first.")),
+    }
+}
+
+/// The running model behind an opened one.
+pub fn held_of(m: &mut crate::opened::Opened) -> Got {
     match m.kind {
         ModelKind::Network(_) => got(m.network(), Held::Net),
         ModelKind::VisionEncoder if m.contrastive => got(m.clip(), Held::Clip),

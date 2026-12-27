@@ -28,6 +28,8 @@ pub const KIND_TITLES: [&str; 7] = [mark("Classic machine learning"), mark("Text
 pub struct Opened {
     pub path: PathBuf,
     pub source: Arc<dyn Source>,
+    /// Changes being tried on it (Mindbreaker): everything this model runs is loaded with them.
+    pub edits: Option<Arc<modeldive_core::edited::Edits>>,
     /// The same file as the engine sees it (GGUF names translated).
     pub runnable: Arc<dyn Source>,
     pub summary: Json,
@@ -114,11 +116,11 @@ impl Opened {
         if let Some(msg) = self.remote_gate() {
             return Runner::Failed(msg);
         }
-        let path = self.path.clone();
+        let (path, edits) = (self.path.clone(), self.edits.clone());
         let job = self.translator.get_or_insert_with(|| {
             Job::spawn(move |p| {
                 p.set(0.2, tr("Reading the translation model"));
-                modeldive_engine::seq2seq::open(&path).map(Arc::new).map_err(|e| e.to_string())
+                modeldive_core::edited::with(edits, || modeldive_engine::seq2seq::open(&path)).map(Arc::new).map_err(|e| e.to_string())
             })
             .named(&tr("Loading the translator"))
         });
@@ -130,11 +132,11 @@ impl Opened {
         if let Some(msg) = self.remote_gate() {
             return Runner::Failed(msg);
         }
-        let path = self.path.clone();
+        let (path, edits) = (self.path.clone(), self.edits.clone());
         let job = self.listener.get_or_insert_with(|| {
             Job::spawn(move |p| {
                 p.set(0.2, tr("Reading the speech model"));
-                modeldive_engine::whisper::open(&path).map(Arc::new).map_err(|e| e.to_string())
+                modeldive_core::edited::with(edits, || modeldive_engine::whisper::open(&path)).map(Arc::new).map_err(|e| e.to_string())
             })
             .named(&tr("Loading the speech model"))
         });
@@ -151,11 +153,11 @@ impl Opened {
         if let Some(msg) = self.remote_gate() {
             return Runner::Failed(msg);
         }
-        let path = self.path.clone();
+        let (path, edits) = (self.path.clone(), self.edits.clone());
         let job = self.audio.get_or_insert_with(|| {
             Job::spawn(move |p| {
                 p.set(0.2, tr("Reading the audio model"));
-                modeldive_engine::audio_model::open(&path).map(Arc::new).map_err(|e| e.to_string())
+                modeldive_core::edited::with(edits, || modeldive_engine::audio_model::open(&path)).map(Arc::new).map_err(|e| e.to_string())
             })
             .named(&tr("Loading the audio model"))
         });
@@ -167,11 +169,11 @@ impl Opened {
         if let Some(msg) = self.remote_gate() {
             return Runner::Failed(msg);
         }
-        let path = self.path.clone();
+        let (path, edits) = (self.path.clone(), self.edits.clone());
         let job = self.policy.get_or_insert_with(|| {
             Job::spawn(move |p| {
                 p.set(0.2, tr("Reading the policy"));
-                modeldive_engine::rl_policy::Policy::open(&path).map(Arc::new).map_err(|e| e.to_string())
+                modeldive_core::edited::with(edits, || modeldive_engine::rl_policy::Policy::open(&path)).map(Arc::new).map_err(|e| e.to_string())
             })
             .named(&tr("Loading the policy"))
         });
@@ -183,11 +185,11 @@ impl Opened {
         if let Some(msg) = self.remote_gate() {
             return Runner::Failed(msg);
         }
-        let path = self.path.clone();
+        let (path, edits) = (self.path.clone(), self.edits.clone());
         let job = self.gnn.get_or_insert_with(|| {
             Job::spawn(move |p| {
                 p.set(0.2, tr("Reading the graph network"));
-                modeldive_engine::gnn_load::open(&path).map(Arc::new).map_err(|e| e.to_string())
+                modeldive_core::edited::with(edits, || modeldive_engine::gnn_load::open(&path)).map(Arc::new).map_err(|e| e.to_string())
             })
             .named(&tr("Loading the graph network"))
         });
@@ -199,11 +201,11 @@ impl Opened {
         if let Some(msg) = self.remote_gate() {
             return Runner::Failed(msg);
         }
-        let path = self.path.clone();
+        let (path, edits) = (self.path.clone(), self.edits.clone());
         let job = self.rec.get_or_insert_with(|| {
             Job::spawn(move |p| {
                 p.set(0.2, tr("Reading the recommender"));
-                crate::views::rec_run::open(&path).map(Arc::new)
+                modeldive_core::edited::with(edits, || crate::views::rec_run::open(&path)).map(Arc::new)
             })
             .named(&tr("Loading the recommender"))
         });
@@ -215,11 +217,11 @@ impl Opened {
         if let Some(msg) = self.remote_gate() {
             return Runner::Failed(msg);
         }
-        let path = self.path.clone();
+        let (path, edits) = (self.path.clone(), self.edits.clone());
         let job = self.generative.get_or_insert_with(|| {
             Job::spawn(move |p| {
                 p.set(0.2, tr("Reading the generative model"));
-                modeldive_engine::gen::Gen::open(&path).map(Arc::new).map_err(|e| e.to_string())
+                modeldive_core::edited::with(edits, || modeldive_engine::gen::Gen::open(&path)).map(Arc::new).map_err(|e| e.to_string())
             })
             .named(&tr("Loading the generative model"))
         });
@@ -231,11 +233,11 @@ impl Opened {
         if let Some(msg) = self.remote_gate() {
             return Runner::Failed(msg);
         }
-        let path = self.path.clone();
+        let (path, edits) = (self.path.clone(), self.edits.clone());
         let job = self.forecaster.get_or_insert_with(|| {
             Job::spawn(move |p| {
                 p.set(0.2, tr("Reading the forecaster"));
-                modeldive_engine::ts::Forecaster::open(&path).map(Arc::new).map_err(|e| e.to_string())
+                modeldive_core::edited::with(edits, || modeldive_engine::ts::Forecaster::open(&path)).map(Arc::new).map_err(|e| e.to_string())
             })
             .named(&tr("Loading the forecaster"))
         });
@@ -247,11 +249,11 @@ impl Opened {
         if let Some(msg) = self.remote_gate() {
             return Runner::Failed(msg);
         }
-        let path = self.path.clone();
+        let (path, edits) = (self.path.clone(), self.edits.clone());
         let job = self.encoder.get_or_insert_with(|| {
             Job::spawn(move |p| {
                 p.set(0.2, tr("Reading the encoder"));
-                modeldive_engine::encoder::open(&path).map(Arc::new).map_err(|e| e.to_string())
+                modeldive_core::edited::with(edits, || modeldive_engine::encoder::open(&path)).map(Arc::new).map_err(|e| e.to_string())
             })
             .named(&tr("Loading the encoder"))
         });
@@ -263,11 +265,11 @@ impl Opened {
         if let Some(msg) = self.remote_gate() {
             return Runner::Failed(msg);
         }
-        let path = self.path.clone();
+        let (path, edits) = (self.path.clone(), self.edits.clone());
         let job = self.vision.get_or_insert_with(|| {
             Job::spawn(move |p| {
                 p.set(0.2, tr("Reading the vision encoder"));
-                modeldive_engine::vision::open(&path).map(Arc::new).map_err(|e| e.to_string())
+                modeldive_core::edited::with(edits, || modeldive_engine::vision::open(&path)).map(Arc::new).map_err(|e| e.to_string())
             })
             .named(&tr("Loading the vision encoder"))
         });
@@ -279,11 +281,11 @@ impl Opened {
         if let Some(msg) = self.remote_gate() {
             return Runner::Failed(msg);
         }
-        let path = self.path.clone();
+        let (path, edits) = (self.path.clone(), self.edits.clone());
         let job = self.vit.get_or_insert_with(|| {
             Job::spawn(move |p| {
                 p.set(0.2, tr("Reading the image model"));
-                modeldive_engine::vit::open(&path).map(Arc::new).map_err(|e| e.to_string())
+                modeldive_core::edited::with(edits, || modeldive_engine::vit::open(&path)).map(Arc::new).map_err(|e| e.to_string())
             })
             .named(&tr("Loading the image model"))
         });
@@ -295,11 +297,11 @@ impl Opened {
         if let Some(msg) = self.remote_gate() {
             return Runner::Failed(msg);
         }
-        let path = self.path.clone();
+        let (path, edits) = (self.path.clone(), self.edits.clone());
         let job = self.vlm.get_or_insert_with(|| {
             Job::spawn_model(move |p| {
                 p.set(0.2, tr("Reading the vision tower, connector and language model"));
-                modeldive_engine::vlm::open(&path).map(Arc::new).map_err(|e| e.to_string())
+                modeldive_core::edited::with(edits, || modeldive_engine::vlm::open(&path)).map(Arc::new).map_err(|e| e.to_string())
             })
             .named(&tr("Loading the vision-language model"))
         });
@@ -317,14 +319,14 @@ impl Opened {
             // Drop the old pipeline first: two UNets at once may not fit.
             self.diffusion = None;
         }
-        let path = self.path.clone();
+        let (path, edits) = (self.path.clone(), self.edits.clone());
         let list = loras.to_vec();
         let (_, job) = self.diffusion.get_or_insert_with(|| {
             let adapters: Vec<modeldive_engine::sd_lora::Adapter> = list.iter().map(|(f, s)| modeldive_engine::sd_lora::Adapter { path: f.into(), strength: *s }).collect();
             let job = Job::spawn_model(move |p| {
                 p.set(0.1, if adapters.is_empty() { tr("Loading the UNet, VAE and text encoder") } else { tr("Loading the pipeline and merging the LoRA weights") });
                 modeldive_engine::sd_pipe::set_available_memory(modeldive_ui::sys::memory_available().unwrap_or(0));
-                modeldive_engine::sd_pipe::Pipeline::open_with(&path, &adapters).map(Arc::new).map_err(|e| e.to_string())
+                modeldive_core::edited::with(edits, || modeldive_engine::sd_pipe::Pipeline::open_with(&path, &adapters)).map(Arc::new).map_err(|e| e.to_string())
             })
             .named(&tr("Loading the pipeline"));
             (list, job)
@@ -336,11 +338,11 @@ impl Opened {
         if let Some(msg) = self.remote_gate() {
             return Runner::Failed(msg);
         }
-        let path = self.path.clone();
+        let (path, edits) = (self.path.clone(), self.edits.clone());
         let job = self.clip.get_or_insert_with(|| {
             Job::spawn(move |p| {
                 p.set(0.2, tr("Reading the image and text towers"));
-                modeldive_engine::clip::open(&path).map(Arc::new).map_err(|e| e.to_string())
+                modeldive_core::edited::with(edits, || modeldive_engine::clip::open(&path)).map(Arc::new).map_err(|e| e.to_string())
             })
             .named(&tr("Loading the image–text model"))
         });
@@ -680,7 +682,26 @@ fn lone_model(dir: &Path) -> Option<PathBuf> {
     files.into_iter().find(|p| matches!(modeldive_engine::kind::detect(p).kind, ModelKind::Recommender | ModelKind::Gnn | ModelKind::Generative | ModelKind::Policy))
 }
 
+/// The same model with changes in front of its weights: every page runs it changed, and nothing
+/// is written.
+pub fn open_edited(edits: Arc<modeldive_core::edited::Edits>) -> Job<Opened> {
+    Job::spawn(move |p| edited_now(edits, p)).named(&tr("Waking the changed model"))
+}
+
+pub(crate) fn edited_now(edits: Arc<modeldive_core::edited::Edits>, p: &jobs::Progress) -> Result<Opened, String> {
+    let mut m = modeldive_core::edited::with(Some(edits.clone()), || open_now(edits.path.clone(), p))?;
+    m.edits = Some(edits);
+    let name = trf("{} (changed)", &[&m.name()]);
+    m.summary.insert("name", name);
+    Ok(m)
+}
+
 pub(crate) fn open_now(path: PathBuf, p: &jobs::Progress) -> Result<Opened, String> {
+    // Changes kept by Mindbreaker: the model they belong to, changed.
+    if path.extension().is_some_and(|e| e == modeldive_core::edited::recipe::EXTENSION) {
+        let e = modeldive_core::edited::Edits::load(&path).map_err(|e| e.to_string())?;
+        return edited_now(Arc::new(e), p);
+    }
     {
         // `hf://…`, a Hub URL or an https file: a stub folder whose weights stay on the server.
         let path = match modeldive_core::remote::hub::resolve(&path.to_string_lossy(), &|k, f| p.set(0.05 + 0.5 * k, trf("Fetching {}", &[&f]))) {
@@ -743,7 +764,7 @@ pub(crate) fn open_now(path: PathBuf, p: &jobs::Progress) -> Result<Opened, Stri
         let image_classifier = !vlm_model && !contrastive && detected.kind == ModelKind::VisionEncoder && modeldive_engine::vit::supports(&source.config());
         let cellgemma = modeldive_engine::bio_cellgemma::detect(&path, &source.config());
         let audio_kind = modeldive_engine::audio_model::detect(&path).filter(|k| *k != "whisper");
-        Ok(Opened { path, source, runnable, summary, tokens, engine: None, kind: detected.kind, kind_description: detected.description, memory_warning: None, translator: None, listener: None, audio: None, audio_kind, policy: None, forecaster: None, gnn: None, rec: None, generative: None, vision: None, vit: None, image_classifier, contrastive, clip: None, diffusion: None, encoder: None, network: None, remote, family, vlm_model, vlm: None, cellgemma })
+        Ok(Opened { path, edits: None, source, runnable, summary, tokens, engine: None, kind: detected.kind, kind_description: detected.description, memory_warning: None, translator: None, listener: None, audio: None, audio_kind, policy: None, forecaster: None, gnn: None, rec: None, generative: None, vision: None, vit: None, image_classifier, contrastive, clip: None, diffusion: None, encoder: None, network: None, remote, family, vlm_model, vlm: None, cellgemma })
     }
 }
 

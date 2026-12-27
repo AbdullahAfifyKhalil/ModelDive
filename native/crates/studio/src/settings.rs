@@ -696,6 +696,10 @@ pub struct Settings {
     pub tour_seen: bool,
     /// The introduction film was seen or skipped, so it does not play by itself again.
     pub film_seen: bool,
+    /// Show what to do on a page the first time it is opened (`shell::guide`).
+    pub page_guides: bool,
+    /// The pages that have already shown it.
+    pub guides_seen: Vec<String>,
     /// Width of the assistant panel, in points (dragged by its edge).
     pub assistant_width: usize,
     pub providers: Vec<Provider>,
@@ -786,6 +790,8 @@ impl Default for Settings {
             assistant_welcomed: false,
             tour_seen: false,
             film_seen: false,
+            page_guides: true,
+            guides_seen: Vec::new(),
             assistant_width: 400,
             providers,
             provider_key_ids,
@@ -1006,6 +1012,8 @@ impl Settings {
             assistant_welcomed: false,
             tour_seen: false,
             film_seen: false,
+            page_guides: true,
+            guides_seen: Vec::new(),
             assistant_width: 400,
             providers: Vec::new(),
             provider_key_ids: Vec::new(),
@@ -1295,6 +1303,8 @@ impl Settings {
         s.assistant_welcomed = get_bool("assistant_welcomed", s.assistant_welcomed);
         s.tour_seen = get_bool("tour_seen", s.tour_seen);
         s.film_seen = get_bool("film_seen", s.film_seen);
+        s.page_guides = get_bool("page_guides", true);
+        s.guides_seen = j.get("guides_seen").and_then(Json::as_array).unwrap_or(&[]).iter().filter_map(Json::as_str).filter(|v| v.len() <= 60).take(400).map(String::from).collect();
         s.assistant_width = get_usize("assistant_width", s.assistant_width).clamp(320, 760);
         s.keys_in_keychain = get_bool("keys_in_keychain", s.keys_in_keychain);
         s.assistant_tools = get_bool("assistant_tools", s.assistant_tools);
@@ -1580,6 +1590,8 @@ impl Settings {
         j.insert("assistant_welcomed", self.assistant_welcomed);
         j.insert("tour_seen", self.tour_seen);
         j.insert("film_seen", self.film_seen);
+        j.insert("page_guides", self.page_guides);
+        j.insert("guides_seen", self.guides_seen.clone());
         j.insert("assistant_width", self.assistant_width as i64);
         j.insert("keys_in_keychain", self.keys_in_keychain);
         j.insert("assistant_tools", self.assistant_tools);

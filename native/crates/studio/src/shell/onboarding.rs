@@ -882,7 +882,7 @@ fn draw_step_style(ui: &mut Ui, area: Rect, ob: &mut Onboarding, compact: bool) 
         let lbl_w = (r2.w - toggle_w - 34.0).max(80.0);
         ui.label(ui.at(r2, 14.0, lbl_w, r2.y + 10.0, 20.0), &tr("Workspace layout"), 13.5, Font::Bold, t.ink);
         let lay_desc = if ob.advanced {
-            tr("All 95 views, full controls, and telemetry in the top and status bars.")
+            tr("All 96 views, full controls, and telemetry in the top and status bars.")
         } else {
             tr("Calm, focused workspace with essential tools — zero distractions.")
         };

@@ -487,6 +487,9 @@ pub struct Projection {
     pub scale: f32,
     pub layers: Vec<usize>,
     pub embed: bool,
+    /// Leave one half of the layer as it is.
+    pub skip_attention: bool,
+    pub skip_feed_forward: bool,
 }
 
 impl Projection {
@@ -2528,7 +2531,7 @@ impl Model {
             if controls.silenced_attention.contains(&li) {
                 fill_usual(&mut attn, controls.usual_attention.as_ref().and_then(|u| u.get(li)), d);
             }
-            for p in controls.projections.iter().filter(|p| p.layers.contains(&li) && p.dir.len() == d) {
+            for p in controls.projections.iter().filter(|p| !p.skip_attention && p.layers.contains(&li) && p.dir.len() == d) {
                 p.apply(&mut attn);
             }
             if let Some(n) = &block.post_attn_norm {
@@ -2612,7 +2615,7 @@ impl Model {
             if controls.silenced_feed_forward.contains(&li) {
                 fill_usual(&mut ff, controls.usual_feed_forward.as_ref().and_then(|u| u.get(li)), d);
             }
-            for p in controls.projections.iter().filter(|p| p.layers.contains(&li) && p.dir.len() == d) {
+            for p in controls.projections.iter().filter(|p| !p.skip_feed_forward && p.layers.contains(&li) && p.dir.len() == d) {
                 p.apply(&mut ff);
             }
             if let Some(n) = &block.post_ff_norm {

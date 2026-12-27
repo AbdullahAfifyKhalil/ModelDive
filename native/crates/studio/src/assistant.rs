@@ -1000,6 +1000,7 @@ pub fn needs_yes(c: &crate::catalog::Capability) -> bool {
     let surgery = [
         "view.franken_model.build",
         "view.edit.apply",
+        "view.mindbreaker.save",
         "view.convert.lora",
         "view.convert.imatrix",
         "view.script_console.run",

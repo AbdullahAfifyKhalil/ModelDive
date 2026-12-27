@@ -169,3 +169,40 @@ fn rome_edit_on_the_tiny_model_moves_the_target() {
     assert!((pc - p1).abs() < 1e-4 * p1.max(1e-3), "copy {pc} vs preview {p1}");
     std::fs::remove_dir_all(&out).ok();
 }
+
+/// What the page tries on the loaded model is what the saved copy does.
+#[test]
+fn a_brushed_cut_does_the_same_in_the_copy_as_in_the_try() {
+    use modeldive_engine::edit::room::{Cut, Healthy, Tool};
+    let seqs = seqs(&cases());
+    let src = fixtures().join("model");
+    let loaded = eval::Loaded::load(&src).unwrap();
+    let (n, d) = (loaded.model.layers(), loaded.model.hidden);
+    let dirs: Vec<Vec<f32>> = (0..n).map(|l| (0..d).map(|i| ((i * 7 + l * 3) % 11) as f32 * 0.02 - 0.1).collect()).collect();
+    let base = Cut { dirs, from: n / 2, centre: 1.0, radius: 1.0, strength: 0.8, attention: true, mlp: true, ..Default::default() };
+    let healthy = Healthy::new(&loaded.model, seqs.clone()).unwrap();
+    let none = healthy.harm(&loaded.model, &Controls::default()).unwrap();
+    assert!(none.kl < 1e-9 && none.same == 1.0 && (none.perplexity - healthy.perplexity).abs() < 1e-6);
+    let cuts = [
+        ("both", base.clone()),
+        ("attention", Cut { mlp: false, ..base.clone() }),
+        ("mlp", Cut { attention: false, strength: 2.0, ..base.clone() }),
+        ("push", Cut { tool: Tool::Push, strength: 3.0, ..base.clone() }),
+        ("off", Cut { off: vec![0], ..base.clone() }),
+    ];
+    let plain = model_logits(&loaded.model, &seqs, &Controls::default());
+    let mut seen: Vec<Vec<f32>> = vec![plain];
+    for (name, cut) in cuts {
+        let tried = model_logits(&loaded.model, &seqs, &cut.controls());
+        assert!(seen.iter().all(|s| max_diff(s, &tried) > 1e-4), "{name}: changed nothing new");
+        let out = tmp(&format!("room-{name}"));
+        let r = edit::Resolved { steps: cut.steps(), reports: Vec::new() };
+        edit::apply(&src, &out, &r, &Json::object(), &|_, _| {}).unwrap();
+        let copy = eval::Loaded::load(&out).unwrap();
+        let diff = max_diff(&model_logits(&copy.model, &seqs, &Controls::default()), &tried);
+        assert!(diff < 1e-4, "{name}: the copy differs from the try by {diff}");
+        assert!(healthy.harm(&loaded.model, &cut.controls()).unwrap().kl > 0.0);
+        seen.push(tried);
+        std::fs::remove_dir_all(&out).ok();
+    }
+}

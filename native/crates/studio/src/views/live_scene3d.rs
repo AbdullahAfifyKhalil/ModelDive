@@ -153,6 +153,8 @@ pub struct Scene3d {
     pub first_person: bool,
     /// Double-click is handled by the owner (focus) instead of resetting the camera.
     pub double_focus: bool,
+    /// The page shows what is chosen itself: no card over the stage.
+    pub quiet: bool,
     eye: [f32; 3],
     look: (f32, f32),
     // Edits.
@@ -186,6 +188,8 @@ pub struct Scene3d {
     gpu_sig: u64,
     /// Nodes whose spring offset is non-zero in the GPU buffer.
     gpu_off: Vec<usize>,
+    /// For every cell instance after the nodes: the node it belongs to.
+    gpu_kids: Vec<u32>,
     gpu_px: Vec<u32>,
     pub gpu_ms: f32,
     /// Static rebuilds and flag rewrites so far (tests check drags do not rebuild).
@@ -235,6 +239,7 @@ impl Default for Scene3d {
             target: [0.0, 0.7, 0.0],
             first_person: false,
             double_focus: false,
+            quiet: false,
             eye: [0.0, 0.6, 2.2],
             look: (std::f32::consts::PI, 0.0),
             edit: Edit::default(),
@@ -260,6 +265,7 @@ impl Default for Scene3d {
             gpu_key: (0, "", false, 0),
             gpu_sig: 0,
             gpu_off: Vec::new(),
+            gpu_kids: Vec::new(),
             gpu_px: Vec::new(),
             gpu_ms: 0.0,
             gpu_uploads: (0, 0),
@@ -416,6 +422,11 @@ impl Scene3d {
         self.hover.as_deref()
     }
 
+    /// The parts clicked last (shift adds).
+    pub fn selected(&self) -> &[String] {
+        &self.edit.selected
+    }
+
     /// Parts pinned in the scene editor.
     pub fn pinned(&self) -> &[String] {
         &self.edit.pinned
@@ -441,8 +452,9 @@ impl Scene3d {
                 }
                 (0..3).map(|k| hi[k] - lo[k]).fold(0.2f32, f32::max)
             };
+            let filled = |s: &Scene| s.nodes.iter().map(|n| n.cells.len()).sum::<usize>();
             let (was, is) = (span(old), span(&s));
-            if !self.first_person && self.fitted == Some((self.target, self.dist)) && !(0.8..1.25).contains(&(is / was)) {
+            if !self.first_person && self.fitted == Some((self.target, self.dist)) && (!(0.8..1.25).contains(&(is / was)) || filled(&s) > 2 * filled(old)) {
                 self.frame_all(&s);
             }
         } else {
@@ -498,7 +510,8 @@ impl Scene3d {
             let mut behind = false;
             for n in &sc.nodes {
                 // A box counts with all its corners.
-                let h = n.box_size.unwrap_or([0.0; 3]);
+                let mut h = n.box_size.unwrap_or([0.0; 3]);
+                h[1] = n.cells.iter().map(|c| c.d[1] + c.h[1]).fold(h[1], f32::max);
                 for corner in 0..if n.box_size.is_some() { 8 } else { 1 } {
                     let s = [0, 1, 2].map(|k| if corner >> k & 1 == 1 { 1.0f32 } else { -1.0 });
                     match cam.at([n.p[0] + s[0] * h[0], n.p[1] + s[1] * h[1], n.p[2] + s[2] * h[2]]) {
@@ -1222,7 +1235,9 @@ impl Scene3d {
         // Background: theme page with a soft vertical wash (horizon).
         ui.canvas.fill_rect(r, page);
         // Horizon wash: one band (full-screen alpha passes are what the CPU canvas pays for).
-        ui.canvas.fill_rect(Rect::new(r.x, r.y + r.h * 0.45, r.w, r.h * 0.3), th.wash.with_alpha(0.25));
+        if !self.quiet {
+            ui.canvas.fill_rect(Rect::new(r.x, r.y + r.h * 0.45, r.w, r.h * 0.3), th.wash.with_alpha(0.25));
+        }
 
         // Ribbons first (behind the bodies they join): arcs as tapered polylines.
         for e in &sc.edges {
@@ -1286,6 +1301,18 @@ impl Scene3d {
                 // Panels take the theme's surface and show their real values in place.
                 let fill = if n.kind == "panel" { th.surface.mix(page, fog(z)) } else { base };
                 self.draw_box(ui, &cam, pos[i], h, fill, a, light, z, fog(z), page);
+                if !n.cells.is_empty() && h[0] * cam.focal / z > 14.0 {
+                    let mut cells: Vec<(f32, &crate::xr::scene::Cell)> = n.cells.iter().filter(|c| (c.d[1] > 0.0) == (cam.eye[1] > pos[i][1])).map(|c| {
+                        let v = sub([pos[i][0] + c.d[0], pos[i][1] + c.d[1], pos[i][2] + c.d[2]], cam.eye);
+                        // What the others stand on comes first.
+                        (if c.h[0] > h[0] * 0.9 { f32::MAX } else { dot(v, v) }, c)
+                    }).collect();
+                    cells.sort_by(|a, b| b.0.total_cmp(&a.0));
+                    for (_, c) in cells {
+                        let at = [pos[i][0] + c.d[0], pos[i][1] + c.d[1], pos[i][2] + c.d[2]];
+                        self.draw_box(ui, &cam, at, c.h, Color::rgb(c.c[0], c.c[1], c.c[2]).mix(page, fog(z)), a, light, z, fog(z), page);
+                    }
+                }
                 if n.kind == "panel" && !n.values.is_empty() {
                     let (w, hh) = (h[0] * cam.focal / z, h[1] * cam.focal / z);
                     if w > 6.0 && hh > 4.0 {
@@ -1336,7 +1363,7 @@ impl Scene3d {
                 }
                 self.picks.push((i, x, y, rad));
             }
-            if (pinned.contains(n.id.as_str()) || sel || (hov && !n.label.is_empty())) && !n.label.is_empty() && sc.style != "world" && super::f3d_labels::mode() != 2 {
+            if (pinned.contains(n.id.as_str()) || sel || (hov && !n.label.is_empty())) && !n.label.is_empty() && !matches!(sc.style.as_str(), "world" | "table") && super::f3d_labels::mode() != 2 {
                 let w = ui.text_width(&n.label, 10.0, Font::Medium) + 10.0;
                 let b = Rect::new(x + rad.max(4.0) + 4.0, y - 9.0, w, 18.0);
                 ui.canvas.fill_round_rect(b, 4.0, th.surface.with_alpha(0.9));
@@ -1360,13 +1387,13 @@ impl Scene3d {
                 }
             }
         }
-        if sc.style == "world" {
+        if matches!(sc.style.as_str(), "world" | "table") {
             let vis = |i: usize| self.visible(&sc.nodes[i], &hidden, iso.as_ref());
             let kept = |id: &str| selected.contains(id) || pinned.contains(id);
             super::f3d_labels::draw(ui, r, controls, &sc, &pos, &vis, &|p| cam.at(p), self.hover.as_deref(), &kept);
         }
         // Inspector for the first selected part; buttons are the same ops as the action.
-        let insp = self.edit.selected.first().and_then(|id| sc.nodes.iter().find(|n| n.id == *id)).cloned();
+        let insp = self.edit.selected.first().filter(|_| !self.quiet).and_then(|id| sc.nodes.iter().find(|n| n.id == *id)).cloned();
         let mut ctl: Vec<Rect> = controls.to_vec();
         if let Some(n) = insp {
             let pr = Rect::new(r.x + 10.0, r.y + 10.0, 270.0f32.min(r.w * 0.45), 210.0f32.min(r.h - 20.0));
@@ -1412,6 +1439,12 @@ impl Scene3d {
         // Each piece is drawn as its own run so a right-to-left language keeps the reading order
         // (Arabic words with Latin "WASD", numbers and "ms" in one string reorder badly).
         let count = trf("{} parts", &[&self.drawn]);
+        {
+            use modeldive_ui::a11y::{Node, Role};
+            let mut n = Node::new(modeldive_ui::id("scene-3d"), Role::Image, &tr("3-D scene"), r);
+            n.value = Some(count.clone());
+            ui.a11y_node(n);
+        }
         let parts = if self.first_person {
             [count, tr("drag to look around"), tr("W A S D to walk"), tr("F to go back outside")]
         } else {
@@ -1471,7 +1504,7 @@ impl Scene3d {
     fn gpu_frame(&mut self, ui: &mut Ui, r: Rect, sc: &Arc<Scene>, cam: &Cam, ease: f32, far: f32, light: [f32; 3], layers: usize, isolating: bool) -> bool {
         if !self.gpu_tried {
             self.gpu_tried = true;
-            self.gpu = SceneGpu::new();
+            self.gpu = if modeldive_engine::gpu::gpu_disabled() { None } else { SceneGpu::new() };
             if self.gpu.is_some() {
                 self.backend = Backend::Metal;
             }
@@ -1514,6 +1547,17 @@ impl Scene3d {
                 }
                 inst.push(g);
             }
+            // What parts are built of: boxes of their own that do what their part does.
+            self.gpu_kids.clear();
+            for (i, n) in sc.nodes.iter().enumerate().filter(|(_, n)| !n.cells.is_empty()) {
+                let was = inst[i].q;
+                for c in &n.cells {
+                    let at = |p: [f32; 3]| [p[0] + c.d[0], p[1] + c.d[1], p[2] + c.d[2]];
+                    boxes.push(inst.len() as u32);
+                    self.gpu_kids.push(i as u32);
+                    inst.push(GInst { p: at(n.p), q: at(was), size: c.h[1], kind: 3, h: c.h, color: pack_rgba(f32::from(c.c[0]) / 255.0, f32::from(c.c[1]) / 255.0, f32::from(c.c[2]) / 255.0, 1.0), alpha: n.alpha.clamp(0.0, 1.0), row: -1, grid: 0, nvals: 0 });
+                }
+            }
             if rows == 0 {
                 atlas.resize(ATLAS_W, 0.0);
             }
@@ -1548,7 +1592,7 @@ impl Scene3d {
             let iso: Option<HashSet<&str>> = self.edit.isolated.as_ref().map(|v| v.iter().map(String::as_str).collect());
             let selected: HashSet<&str> = self.edit.selected.iter().map(String::as_str).collect();
             let pinned: HashSet<&str> = self.edit.pinned.iter().map(String::as_str).collect();
-            let dim = !selected.is_empty() || isolating;
+            let dim = !selected.is_empty() && self.gpu_kids.is_empty() || isolating;
             for (k, n) in sc.nodes.iter().enumerate().take(d.len()) {
                 let id = n.id.as_str();
                 let sel = selected.contains(id);
@@ -1588,6 +1632,12 @@ impl Scene3d {
                 }
             }
         }
+        for (j, &k) in self.gpu_kids.iter().enumerate() {
+            let own = d[k as usize];
+            if let Some(x) = d.get_mut(sc.nodes.len() + j) {
+                *x = GDyn { off: own.off, flags: own.flags & !(F_SEL | F_HOVER) };
+            }
+        }
         let _: &[GDyn] = d;
         // Frame constants and the pixel box of `r`.
         let s = ui.canvas.scale;
@@ -1615,7 +1665,7 @@ impl Scene3d {
             page: c4(th.page),
             sel: c4(th.selection),
             surface: c4(th.surface),
-            wash: c4(th.wash),
+            wash: c4(if self.quiet { th.page } else { th.wash }),
             ramp,
             div: [c4(th.diverge[0]), c4(th.diverge[1])],
             // time, dim amount, (old halo bloom: off, the blur chain replaces it), opacity of
@@ -1813,7 +1863,7 @@ impl Scene3d {
             };
             self.picks.push((i, x, y, if rad < 1.6 { 3.0 } else { rad }));
             let id = n.id.as_str();
-            if !n.label.is_empty() && sc.style != "world" && super::f3d_labels::mode() != 2 && (pinned.contains(id) || selected.contains(id) || self.hover.as_deref() == Some(id)) {
+            if !n.label.is_empty() && !matches!(sc.style.as_str(), "world" | "table") && super::f3d_labels::mode() != 2 && (pinned.contains(id) || selected.contains(id) || self.hover.as_deref() == Some(id)) {
                 labels.push((i, x, y, rad));
             }
         }

@@ -35,6 +35,7 @@ enum Motif {
     Helix,
     Descent,
     Exchange,
+    Apart,
     Scan,
     Look,
     Sort,
@@ -55,6 +56,7 @@ fn motif(icon: Icon) -> Motif {
         Icon::Tokens | Icon::Chat | Icon::Book | Icon::Paper | Icon::Card | Icon::Note | Icon::Pencil => Motif::Tokens,
         Icon::Dna => Motif::Helix,
         Icon::Valley | Icon::Wheel => Motif::Descent,
+        Icon::Apart => Motif::Apart,
         Icon::Exchange | Icon::Splice | Icon::Split | Icon::Plugin | Icon::Link => Motif::Exchange,
         Icon::Pulse | Icon::Mri | Icon::Shield | Icon::ShieldAlert | Icon::Alert | Icon::Fingerprint | Icon::Lock => Motif::Scan,
         Icon::Eye | Icon::Lens | Icon::Search | Icon::Prism | Icon::Sparkle => Motif::Look,
@@ -320,6 +322,20 @@ fn draw(ui: &mut Ui, m: Motif, r: Rect, t: f32) {
                 cv.fill_round_rect(Rect::new(x1, y + lift * (i % 2 == 0) as u8 as f32, 60.0, 9.0), 3.0, b.with_alpha(0.55 + 0.1 * i as f32));
             }
         }
+        Motif::Apart => {
+            // A stack of blocks opens, one leaves, and comes back somewhere else.
+            let open = ease(Ease::InOutCubic, 0.5 - 0.5 * (t * 1.2).cos());
+            let w = 15.0;
+            for i in 0..7 {
+                let gap = lerp(1.5, 9.0, open);
+                let x = r.x + r.w / 2.0 + (i as f32 - 3.0) * (w * 0.62 + gap) - w / 2.0;
+                let out = i == 4;
+                let y = if out { lerp(9.0, 1.0, open) } else { 9.0 };
+                let slab = Rect::new(x, r.y + y, w, r.h - 18.0);
+                cv.fill_round_rect(slab, 3.5, if out { b.with_alpha(0.9) } else { a.with_alpha(0.28 + 0.08 * i as f32) });
+                cv.stroke_round_rect(slab, 3.5, 1.0, if out { b } else { a.with_alpha(0.75) });
+            }
+        }
         Motif::Scan => {
             let beat = |x: f32| {
                 let p = (x * 3.0).fract();
@@ -522,7 +538,7 @@ mod tests {
         use modeldive_ui::canvas::Canvas;
         use modeldive_ui::{Input, Text, Theme, UiState};
         let all = [
-            Motif::Network, Motif::Cells, Motif::Sound, Motif::Forecast, Motif::Bars, Motif::Clusters, Motif::Tokens, Motif::Helix, Motif::Descent, Motif::Exchange, Motif::Scan, Motif::Look, Motif::Sort, Motif::Signals, Motif::Arcs, Motif::Sum, Motif::Funnel, Motif::Loop,
+            Motif::Network, Motif::Cells, Motif::Sound, Motif::Forecast, Motif::Bars, Motif::Clusters, Motif::Tokens, Motif::Helix, Motif::Descent, Motif::Exchange, Motif::Apart, Motif::Scan, Motif::Look, Motif::Sort, Motif::Signals, Motif::Arcs, Motif::Sum, Motif::Funnel, Motif::Loop,
         ];
         for m in all {
             let frame = |t: f32, w: f32, h: f32| {

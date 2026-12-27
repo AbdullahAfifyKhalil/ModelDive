@@ -229,6 +229,7 @@ impl modeldive_ui::App for Studio {
             Browser,
             AssistantDrawer,
             CrashNotice,
+            Guide,
             SidebarFilter,
         }
         let has_confirm = self.ctx.confirm.as_ref().is_some_and(|c| !c.pending().is_empty());
@@ -262,6 +263,8 @@ impl modeldive_ui::App for Studio {
             EscTarget::AssistantDrawer
         } else if has_crash {
             EscTarget::CrashNotice
+        } else if self.guide.playing() {
+            EscTarget::Guide
         } else {
             EscTarget::SidebarFilter
         };
@@ -282,7 +285,8 @@ impl modeldive_ui::App for Studio {
         {
             Some(all)
         } else if blocked.is_none() {
-            sheet_rect
+            // The guide's card takes the clicks on it; the page beside it stays in reach.
+            sheet_rect.or(self.guide.card())
         } else {
             blocked
         };
@@ -309,6 +313,7 @@ impl modeldive_ui::App for Studio {
         } else if self.ctx.settings.advanced_controls && self.sidebar_state.focus == shell::sidebar::FocusMode::Simple {
             self.sidebar_state.focus = shell::sidebar::FocusMode::All;
         }
+        self.guide_before(ui);
         self.sidebar(ui, side, esc_target == EscTarget::SidebarFilter);
         let prev_a11y_skip = ui.state.a11y_skip;
         if assistant_drawer {
@@ -780,6 +785,7 @@ impl modeldive_ui::App for Studio {
             self.idea.draw(ui, &mut self.ctx, all, esc_target == EscTarget::Idea);
         }
         if !self.intro.active {
+            self.guide_frame(ui, if show_assistant && !assistant_drawer { view_main } else { main }, esc_target == EscTarget::Guide);
             self.onboarding_frame(ui, all, esc_target == EscTarget::Onboarding);
             self.tour_frame(ui, all, main, esc_target == EscTarget::Tour);
             self.update_modal_frame(ui, all, esc_target == EscTarget::Update);

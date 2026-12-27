@@ -9793,8 +9793,8 @@ Score the fine-tuned adapter against your base model on held-out prompts.	Оці
 Scrub to that layer and inspect which tokens the heads are actually attending to.	Перейдіть до цього шару й перевірте, на які токени насправді звертають увагу голови.
 Search all views, workflows, and actions (⌘K)	Пошук по всіх екранах, сценаріях і діях (⌘K)
 Self-contained report with charts, prompt, layer/head, runs & notes	Автономний звіт із графіками, запитом, шаром/головою, запусками та нотатками
-Show all 95 pro tools →	Показати всі 95 про-інструменти →
-Show all 95 pro views in the sidebar	Показати всі 95 професійні екрани на бічній панелі
+Show all 96 pro tools →	Показати всі 96 про-інструменти →
+Show all 96 pro views in the sidebar	Показати всі 96 професійні екрани на бічній панелі
 Shrink a model for my computer	Стиснути модель під мій комп'ютер
 Simple	Простий
 Software updates	Оновлення ПЗ
@@ -9968,7 +9968,7 @@ votes	голосів
 25 Languages	25 мов
 3-D & VR	3-D та VR
 36 Formats	36 форматів
-95 Views	95 подання
+96 Views	96 подання
 Activation patching needs non-empty prompts.	Патчинг активацій потребує непорожніх запитів.
 Active RAM: {} MB	Активна ОЗП: {} МБ
 Algorithms (1,041)	Алгоритми (1 041)
@@ -10068,7 +10068,7 @@ A blueprint of how data flows from input tokens through layers to the final next
 A model's identity card: how many parameters (weights) and stacked layers make up its brain.	Паспорт моделі: скільки параметрів (ваг) і шарів утворюють її нейромережу.
 AI reads numbers, not letters. Every coloured piece below is one token ID fed into the network.	ШІ читає числа, а не літери. Кожен кольоровий фрагмент нижче — це один ID токена для мережі.
 Active workspace modules	Активні модулі робочої області
-All 95 views, full controls, and telemetry in the top and status bars.	Усі 95 екрани, повні елементи керування й телеметрія у верхній панелі та рядку стану.
+All 96 views, full controls, and telemetry in the top and status bars.	Усі 96 екрани, повні елементи керування й телеметрія у верхній панелі та рядку стану.
 AlphaFold 3-D Proteins, Genomics, Datasets, Datasets 3-D & Recordings	3D-білки AlphaFold, геноміка, датасети, 3D-датасети та записи
 Attention & Inside Layers	Увага й внутрішні шари
 Back to Overview	Назад до Огляду
@@ -10210,7 +10210,7 @@ Show a calm plain-English explanation strip at the top of key views in Simple mo
 Show machine learning & AI algorithms	Показати алгоритми машинного навчання та ШІ
 Show plain-English beginner guides inside views	Показувати прості підказки для початківців усередині екранів
 Shrink, fine-tune & build	Стискати, донавчати й будувати
-Simple keeps everyday tools calm and focused; Advanced unlocks all 95 pro views and controls.	Простий режим лишає головне спокійним; Розширений відкриває всі 95 екрани та профі-інструменти.
+Simple keeps everyday tools calm and focused; Advanced unlocks all 96 pro views and controls.	Простий режим лишає головне спокійним; Розширений відкриває всі 96 екрани та профі-інструменти.
 Skip for now	Пропустити поки
 Skip setup	Пропустити налаштування
 Skip this version	Пропустити версію
@@ -10226,7 +10226,7 @@ Steady	Рівномірно
 Step through neural network equations at Beginner level with plain explanations.	Пройдіть рівняння нейромережі на рівні початківця з простими поясненнями.
 Stream remote models straight from the Hugging Face Hub	Транслюйте віддалені моделі безпосередньо з Hugging Face Hub
 Style & pace	Стиль і темп
-Switch the whole app between Simple (calm, essential tools) and Advanced (all 95 pro views & controls)	Перемкнути весь додаток між Простим (спокійні базові інструменти) і Розширеним (усі 95 екрани)
+Switch the whole app between Simple (calm, essential tools) and Advanced (all 96 pro views & controls)	Перемкнути весь додаток між Простим (спокійні базові інструменти) і Розширеним (усі 96 екрани)
 Switch to Advanced layout	Перейти до Розширеного макета
 Switch to Simple layout	Перейти до Простого макета
 Taking a course or self-studying — interactive visuals & intuition	Проходжу курс або вчуся самостійно — інтерактивна візуалізація й інтуїція
@@ -10278,7 +10278,7 @@ Nice! Press ⌘K anytime to jump even faster	Чудово! Натисніть �
 Open a model — or try the demo	Відкрийте модель — або спробуйте демо
 Personalise ModelDive anytime	Налаштовуйте ModelDive будь-коли
 Sidebar	Бічна панель
-Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 95 pro views.	Простий режим залишає головні інструменти чистими. Перемкніть на Розширений, щоб відкрити всі 95 екрани.
+Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 96 pro views.	Простий режим залишає головні інструменти чистими. Перемкніть на Розширений, щоб відкрити всі 96 екрани.
 Simple or Advanced, anytime	Простий або Розширений — будь-коли
 Stuck on a chart or term? Open Ask AI anytime — it sees your active view and explains it clearly.	Незрозумілий графік чи термін? Відкрийте Ask AI — він бачить активний екран і просто пояснить.
 Switched live! Watch the sidebar update	Перемкнуто наживо! Подивіться на оновлення бічної панелі
@@ -19969,3 +19969,641 @@ zip(said, truth) walks through both lists together. Count the hits and divide.	z
 {} × {} × {} = {} runs to try	{} × {} × {} = {} запусків, які треба пробувати
 “{}”: with no blank between them, two l became one	«{}»: без порожнього знака між ними дві l стали однією
 do it	зробити
+"{}" is not a number, and this model answers with a number.	«{}» не число, а ця модель відповідає числом.
+"{}" is not one of the answers this model can give ({}…).	«{}» не належить до відповідей, які може дати ця модель ({}…).
+0-15, 20 (blank: all)	0-15, 20 (порожньо: усі)
+A behaviour is changed too, and that lives in the weights only after saving. Save a copy and open it.	Змінено й поведінку, а до ваг вона потрапляє лише після збереження. Збережіть копію та відкрийте її.
+A copy is a model like any other. A small .mindbreaker file only holds the changes and opens the model with them.	Копія нічим не відрізняється від будь-якої іншої моделі. Маленький файл .mindbreaker містить лише зміни й відкриває модель разом із ними.
+A file (blank: the model's own example)	Файл (порожньо: власний приклад моделі)
+A list of changes	Список змін
+A model is a stack of blocks. Take one out, ask the same question again, and you see what it was good for.	Модель схожа на стос блоків. Вийміть один, поставте те саме запитання знову, і стане видно, для чого він був потрібен.
+A model needs at least one block here.	Тут моделі потрібен принаймні один блок.
+A model with blocks of the same shape	Модель із блоками тієї самої форми
+Also try a random push of the same size	Спробувати й випадковий поштовх тієї самої сили
+Analysing models	Аналіз моделей
+Any model works: open one, and it lies here in pieces.	Підійде будь-яка модель: відкрийте її, і вона лежатиме тут по частинах.
+Arrows show behaviours, which only language models have.	Стрілки показують поведінку, а її мають лише мовні моделі.
+As it is now	Як зараз
+As it was	Як було
+Ask for a change in words	Попросити про зміну словами
+Asking both about your data	Запитання до обох моделей за вашими даними
+Asking the changed model	Запитання до зміненої моделі
+Asking the model as it was	Запитання до попередньої моделі
+Asking with a random push	Запитання з випадковим поштовхом
+Attention heads (press to silence)	Голови уваги (натисніть, щоб заглушити)
+Behaviour	Поведінка
+Behaviour changed	Поведінку змінено
+Behaviours are found in language models that write. For this model, use Shape, Weights and Teach.	Поведінку шукають у мовних моделях, які пишуть текст. Для цієї моделі використовуйте «Форма», «Ваги» та «Навчати».
+Best so far	Найкраще досі
+Block {} of another model	Блок {} з іншої моделі
+Block {} of another model put in	Вставлено блок {} з іншої моделі
+Blocks taken out: {}. Right answers: {}	Вийнято блоків: {}. Правильних відповідей: {}
+Both answers	Обидві відповіді
+Brighter blocks tell the two kinds of text apart better.	Яскравіші блоки краще розрізняють два види текстів.
+Brighter pieces are further from the original.	Яскравіші деталі далі від оригіналу.
+Brighter pieces hold more weights.	Яскравіші деталі мають більше ваг.
+Bring a block from another model	Узяти блок з іншої моделі
+Build one model out of several	Скласти одну модель із кількох
+Change one thing at a time. After two changes at once, you cannot tell which one helped.	Змінюйте щось одне за раз. Після двох змін одразу не зрозуміти, котра з них допомогла.
+Change places with	Поміняти місцями з
+Change the picture	Змінити вигляд
+Change weights	Змінити ваги
+Changes: {}. The model file is still the same.	Змін: {}. Файл моделі той самий.
+Cheerful / Gloomy	Веселий / Похмурий
+Choose a folder of pictures that the made ones should be more like.	Виберіть папку із зображеннями, на які створені мають бути більше схожі.
+Choose a graph with known answers first.	Спочатку виберіть граф із відомими відповідями.
+Choose a piece	Вибрати деталь
+Choose the data to teach with first.	Спочатку виберіть дані для навчання.
+Clearest after block {}: {} of {} texts sorted right.	Найчіткіше після блока {}: правильно розділено {} з {} текстів.
+Column {} changed	Стовпець {} змінено
+Compare every weight with another model	Порівняти кожну вагу з іншою моделлю
+Connects models, data and tools into one flow with blocks you drag.	З’єднує моделі, дані та інструменти в один потік із блоків, які ви перетягуєте.
+Converting models	Перетворення моделей
+Directions	Напрями
+Distance of its guesses	Відстань між здогадами
+Done again: {}	Повторено: {}
+Double	Подвоїти
+Double a block	Подвоїти блок
+Double it	Подвоїти
+Double the column	Подвоїти стовпець
+Double the row	Подвоїти рядок
+Drag over the numbers to paint them. Blue and red are the two signs, strong colours large numbers.	Ведіть по числах, щоб зафарбувати їх. Синій і червоний позначають два знаки, яскраві кольори означають великі числа.
+Drop here to double it	Киньте сюди, щоб подвоїти
+Drop here to take it out	Киньте сюди, щоб вийняти
+Each of these works on a copy with your changes, which then becomes the open model.	Кожна з цих дій працює з копією, де є ваші зміни; потім вона стає відкритою моделлю.
+Edit with recipes: remove, prune, teach a fact	Правити за рецептами: прибрати, прорідити, навчити факту
+Editing models	Правка моделей
+Eight engines, all our own	Вісім рушіїв, усі наші власні
+Every model at work in 3-D, on the screen or in a headset. Language models become a world to walk through.	Будь-яка модель за роботою в 3D, на екрані або в гарнітурі. Мовні моделі стають світом, яким можна ходити.
+Everything else that can be done to a model.	Усе інше, що можна зробити з моделлю.
+Everything put back	Усе повернуто на місце
+Explode	Розсунути
+Find a behaviour	Знайти поведінку
+Find a behaviour first (Behaviour, on the side): then arrows show which way it points after every block.	Спочатку знайдіть поведінку («Поведінка», збоку): тоді стрілки покажуть, куди вона спрямована після кожного блока.
+Find again	Знайти знову
+Find it	Знайти
+From column	Від стовпця
+From nothing, by fine-tuning with LoRA, or by teaching any kind of model in Mindbreaker, with your own data.	З нуля, донавчанням із LoRA або навчанням моделі будь-якого виду в Mindbreaker, на ваших власних даних.
+From row	Від рядка
+From the feed-forward part	З повнозв’язної частини
+Give a folder of pictures. Small changes that make its own pictures more like them are kept.	Дайте папку із зображеннями. Лишаються невеликі зміни, з якими зображення моделі більше схожі на них.
+Give a folder with one folder of pictures for each answer.	Дайте папку, де для кожної відповіді є своя папка із зображеннями.
+Give a table of numbers over time. It foresees stretches that are already known, and small changes that come closer are kept.	Дайте таблицю чисел у часі. Модель передбачає вже відомі відрізки, і лишаються невеликі зміни, з якими прогноз точніший.
+Give a table with the right answer in its last column, or a folder with one folder of pictures for each answer. The last layer learns from it; every fifth example is kept back to judge by.	Дайте таблицю з правильною відповіддю в останньому стовпці або папку, де для кожної відповіді є своя папка із зображеннями. На цьому вчиться останній шар; кожен п’ятий приклад відкладається для оцінювання.
+Give a table with what is asked and the right answer in its last column, or a folder with one folder for each answer. Small changes that answer better are kept; every fifth example is kept back to judge by.	Дайте таблицю із запитанням і правильною відповіддю в останньому стовпці або папку, де для кожної відповіді є своя папка. Лишаються невеликі зміни, з якими відповіді кращі; кожен п’ятий приклад відкладається для оцінювання.
+Give a table: a description and a picture on each line. Small changes that paint closer to the pictures are kept. This takes long.	Дайте таблицю: у кожному рядку опис і зображення. Лишаються невеликі зміни, з якими малюнки ближчі до цих зображень. Це триває довго.
+Give a table: a text and a recording of it on each line. Small changes that sound closer to the recordings are kept.	Дайте таблицю: у кожному рядку текст і його запис. Лишаються невеликі зміни, з якими звучання ближче до записів.
+Give at least four examples: a table with what is asked and the answer in its last column, a folder with one folder for each answer, or recordings with a text of the same name beside each.	Дайте щонайменше чотири приклади: таблицю із запитанням і відповіддю в останньому стовпці, папку, де для кожної відповіді є своя папка, або записи, поруч із кожним з яких лежить текст із такою самою назвою.
+Give at least two texts with the behaviour and two without it, one on each line.	Дайте щонайменше два тексти з поведінкою і два без неї, по одному в рядку.
+Give texts, or questions with their answers. The model as it stands here learns from them, and what it learned becomes one more change you can undo.	Дайте тексти або запитання з відповідями. Модель у нинішньому вигляді вчиться на них, і вивчене стає ще однією зміною, яку можна скасувати.
+Go on with it	Продовжити з нею
+Head {} silenced	Голову {} заглушено
+Heat	Тепло
+How close its answers are	Наскільки близькі відповіді
+How do you feel about rainy days?	Що ви відчуваєте в дощові дні?
+How far each piece moved	Як далеко зсунулася кожна деталь
+How loud	Гучність
+How many blocks it reaches	Скільки блоків він охоплює
+If the random push changes the answer as much, it is the push and not the behaviour.	Якщо випадковий поштовх змінює відповідь так само сильно, річ у самому поштовху, а не в поведінці.
+In games it had not played before, it gets {} points; before {}.	В іграх, у які вона раніше не грала, набрано очок: {}; раніше {}.
+It answers about a graph whose answers are known. Small changes that answer better are kept. Blank: the graph it was made for.	Вона відповідає про граф із відомими відповідями. Лишаються невеликі зміни, з якими вона відповідає краще. Порожньо: граф, для якого її створено.
+It answers with {} numbers: {}…	Відповідає числами ({}): {}…
+It cannot stand there.	Сюди його поставити не можна.
+It guesses what its users chose last. Small changes that guess better are kept. No data is needed when its own is beside it.	Вона вгадує, що її користувачі вибрали останнім. Лишаються невеликі зміни, з якими вона вгадує краще. Дані не потрібні, якщо її власні лежать поруч.
+It has grown	Він виріс
+It holds no numbers that can be read.	Тут немає чисел, які можна прочитати.
+It is damaged	Він пошкоджений
+It is there already.	Він уже тут.
+It plays its own game again and again. Small changes that win more points are kept. No data is needed.	Вона знову й знову грає у свою гру. Лишаються невеликі зміни, які дають більше очок. Дані не потрібні.
+Its error on what was kept back went from {} to {} (less is better).	Похибка на відкладених прикладах змінилася з {} до {} (що менше, то краще).
+Its game is not built in.	Її гру не вбудовано.
+Keep it	Залишити
+Keep the length of the weights	Зберігати довжину ваг
+Keep the list to do the same again later. Or save a whole new model when you like the result.	Збережіть список, щоб згодом повторити те саме. Або збережіть цілу нову модель, коли результат вам сподобається.
+Let a piece go	Відпустити деталь
+Let go and it changes places with {}	Відпустіть, і він поміняється місцями з: {}
+Let go to double {}	Відпустіть, щоб подвоїти: {}
+Let go to put it at the end	Відпустіть, щоб поставити в кінець
+Let go to put it before {}	Відпустіть, щоб поставити перед: {}
+Let go to put {} back	Відпустіть, щоб повернути: {}
+Let go to silence {}	Відпустіть, щоб заглушити: {}
+Let go to take {} out	Відпустіть, щоб вийняти: {}
+Look at two things. Does it do the new job better? And can it still do what it could before?	Дивіться на дві речі. Чи краще вона виконує нове завдання? І чи вміє все, що вміла раніше?
+Looking for the behaviour	Пошук поведінки
+Make it smaller, change its format, merge it or add a LoRA	Зменшити, змінити формат, об’єднати або додати LoRA
+Make more changes. How big does the list get?	Зробіть ще зміни. Наскільки виросте список?
+Makes models smaller, changes their format, merges them and adds adapters.	Зменшує моделі, змінює їхній формат, об’єднує їх і додає адаптери.
+Many at once	Одразу багато
+Measure both	Виміряти обидві
+Measuring both models	Вимірювання обох моделей
+Meet Mindbreaker. Take any model apart, move a piece, and see at once how its answers change.	Знайомтеся: Mindbreaker. Розберіть будь-яку модель, пересуньте деталь і одразу побачите, як змінюються відповіді.
+Middle of the brush	Середина пензля
+Mindbreaker	Mindbreaker
+Mindbreaker: move, silence or change any part of any model, and see what it does.	Mindbreaker: пересуньте, заглушіть або змініть будь-яку частину будь-якої моделі й подивіться, що буде.
+ModelDive cannot run this kind of model, so changes are made without a try. They can still be saved.	ModelDive не вміє запускати моделі цього виду, тож зміни робляться без проби. Зберегти їх усе одно можна.
+Models in 3-D	Моделі в 3D
+Move a piece	Пересунути деталь
+My own texts	Мої власні тексти
+No change helped with examples it had not seen, so the model stays as it was.	Жодна зміна не допомогла на прикладах, яких вона не бачила, тож модель лишається такою, як була.
+No clear direction: the best block, {}, sorts {} of {} texts, and a coin sorts half.	Чіткого напряму немає: найкращий блок, {}, правильно розділяє {} з {} текстів, а монета вгадує половину.
+No examples were found. Give a table with the answer in its last column, or a folder with one folder of pictures for each answer.	Прикладів не знайдено. Дайте таблицю з відповіддю в останньому стовпці або папку, де для кожної відповіді є своя папка із зображеннями.
+No, never	Ні, ніколи
+Nothing is changed yet.	Поки нічого не змінено.
+Nothing is changed yet. Drag a block, or turn something in the tools on the side.	Поки нічого не змінено. Перетягніть блок або змініть щось в інструментах збоку.
+Nothing is changed yet. What you change can be kept here as a copy.	Поки нічого не змінено. Те, що ви зміните, можна зберегти тут як копію.
+Nothing to take apart	Нема чого розбирати
+Of them zero	З них нулів
+Off by, on average	Промах у середньому
+On examples it was not taught with, it is off by {} on average; before by {}.	На прикладах, на яких її не вчили, вона помиляється в середньому на {}; раніше на {}.
+On examples it was not taught with, its answers are {} of the way to the right ones; before {}.	На прикладах, на яких її не вчили, відповіді проходять {} шляху до правильних; раніше {}.
+On examples it was not taught with, {} are right; before {}.	На прикладах, на яких її не вчили, правильних {}; раніше {}.
+On this question. Others may need it.	На цьому запитанні. Іншим він може бути потрібен.
+Only the changes were saved, because a full copy is not possible: {}.	Збережено лише зміни, бо повна копія неможлива: {}.
+Open a model first	Спочатку відкрийте модель
+Open the original again	Знову відкрити оригінал
+Open the other model first.	Спочатку відкрийте іншу модель.
+Opening the other model	Відкриття іншої моделі
+Opens every common model file, looks at any weight, and never runs code hidden in a file.	Відкриває всі поширені файли моделей, показує будь-яку вагу й ніколи не запускає код, прихований у файлі.
+Own data to test with (may stay blank)	Власні дані для перевірки (можна не заповнювати)
+Own text to test with (may stay blank)	Власний текст для перевірки (можна не заповнювати)
+Pipelines you draw	Конвеєри, які ви малюєте
+Points in its game	Очки в її грі
+Points {}° away from the clearest block; its length is {}	Відхилення від найчіткішого блока: {}°; довжина: {}
+Polite / Rude	Ввічливий / Грубий
+Press Ask both.	Натисніть «Спитати обидві».
+Push it	Штовхнути
+Put it in here	Вставити сюди
+Random noise added	Додано випадковий шум
+Random push (to compare)	Випадковий поштовх (для порівняння)
+Reading models	Читання моделей
+Reading ordinary text with both	Обидві моделі читають звичайний текст
+Row {} changed	Рядок {} змінено
+Row {}, column {}	Рядок {}, стовпець {}
+Running models	Запуск моделей
+Same next word	Те саме наступне слово
+Save a copy…	Зберегти копію…
+Save and more	Зберегти та інше
+Save only the changes…	Зберегти лише зміни…
+Save the changed model	Зберегти змінену модель
+Saved: {} ({})	Збережено: {} ({})
+Saving the changed model	Збереження зміненої моделі
+Seconds for the test	Час перевірки, с
+Seeing how far each part moved	Перевірка, як далеко зсунулася кожна частина
+Seeing how it does now	Перевірка, як вона справляється зараз
+Seeing your examples through the model	Перегляд ваших прикладів очима моделі
+Separation	Розділення
+Set to	Задати
+Shows what an answer relies on, how healthy the weights are and how good the model is.	Показує, на що спирається відповідь, чи здорові ваги та наскільки добра модель.
+Silence it	Заглушити
+Silence the column	Заглушити стовпець
+Silence the row	Заглушити рядок
+Silenced. Drag it back to wake it.	Заглушено. Перетягніть назад, щоб розбудити.
+Smaller models are often made this way, after a careful test.	Менші моделі часто так і роблять, після ретельної перевірки.
+Smallest weights set to zero	Найменші ваги обнулено
+Solid	Суцільний
+Some blocks are missed at once. Others are hardly missed, because their neighbours do a similar job.	Брак одних блоків помітно одразу. Інших майже не бракує: їхні сусіди роблять схожу роботу.
+Start with another model	Почати з іншої моделі
+Step {}	Крок {}
+Step {} of {}, loss {}	Крок {} з {}, втрати {}
+Story / Facts	Оповідь / Факти
+Strength of the change	Сила зміни
+Sure / Careful	Упевнений / Обережний
+Take a model apart	Розберіть модель
+Take a model apart with your mouse. Drag its blocks, change its weights, find a habit and remove it, teach it with your data, and see both answers side by side.	Розберіть модель мишею. Перетягуйте блоки, змінюйте ваги, знайдіть звичку й приберіть її, навчайте модель на своїх даних і дивіться обидві відповіді поруч.
+Take any model apart by hand: drag blocks, paint weights, change behaviours, teach it, and compare it with the original	Розберіть будь-яку модель руками: перетягуйте блоки, зафарбовуйте ваги, змінюйте поведінку, навчайте її та порівнюйте з оригіналом
+Take blocks out. Which ones can the model do without?	Виймайте блоки. Без яких модель обійдеться?
+Take it apart	Розберіть її
+Take it out	Вийняти
+Take out or push a behaviour	Прибрати або посилити поведінку
+Taken out. Drag it back to put it in again.	Вийнято. Перетягніть назад, щоб вставити знову.
+Talk with it	Поговорити з нею
+Taught with your data	Навчено на ваших даних
+Taught with {} examples, judged by {}.	Прикладів для навчання: {}, для оцінювання: {}.
+Teach	Навчати
+Teach with data	Навчати на даних
+Teaching the model	Навчання моделі
+Test it on many questions first	Спершу перевірити на багатьох запитаннях
+Text, pictures, sound, tables, graphs, forecasts, games and biology, on your processor or graphics card.	Текст, зображення, звук, таблиці, графи, прогнози, ігри та біологія, на процесорі або відеокарті.
+Texts with a behaviour and texts without it show where in the model it lives. Then take it out, or push it in.	Тексти з поведінкою і тексти без неї показують, де вона живе в моделі. Потім приберіть її або посильте.
+Texts with it, one on each line	Тексти з нею, по одному в рядку
+Texts without it, one on each line	Тексти без неї, по одному в рядку
+The app follows the list while it reads the file. The file itself stays as it was.	Застосунок виконує список, поки читає файл. Сам файл лишається таким, як був.
+The blocks of that model have other shapes, so they do not fit in this one.	Блоки тієї моделі мають іншу форму, тож до цієї вони не підходять.
+The brush covers {}% here	Пензель покриває тут {}%
+The change is kept in a list of its own.	Зміна зберігається в окремому списку.
+The choices of its users are not beside this model, so nothing can tell whether it recommends better.	Поруч із моделлю немає вибору її користувачів, тож не можна дізнатися, чи рекомендує вона краще.
+The data has {} different answers and the model can give {}.	Різних відповідей у даних: {}, а модель може дати: {}.
+The data: a file or a folder	Дані: файл або папка
+The file was only read, never written.	Файл лише читали, у нього нічого не записували.
+The game this policy plays is not built in, so nothing can tell whether it plays better.	Гру, у яку грає ця політика, не вбудовано, тож не можна дізнатися, чи грає вона краще.
+The model as it was and as it is now answer the same question	Попередня й нинішня модель відповідають на те саме запитання
+The model has changed since; measure again.	Відтоді модель змінилася; виміряйте знову.
+The model is still waking up. Try again in a moment.	Модель ще прокидається. Спробуйте за мить.
+The new job: {}. Old skills: {}	Нове завдання: {}. Старі навички: {}
+The new value, such as 0.5	Нове значення, наприклад 0.5
+The open model already has changes in front of its file. New changes go on from them.	Відкрита модель уже має зміни поверх файлу. Нові додаються до них.
+The order counts too. In the middle of a big model two neighbours can often change places. The first and the last block cannot.	Порядок теж важливий. Усередині великої моделі двоє сусідів часто можуть помінятися місцями. Перший і останній блок не можуть.
+The original file never changes	Оригінальний файл ніколи не змінюється
+The table has no column with the answers.	У таблиці немає стовпця з відповідями.
+Then there are three suspects.	Тоді під підозрою будуть уже три зміни.
+There are too few examples with an answer.	Замало прикладів із відповіддю.
+There is no file or folder {}	Немає ні файлу, ні папки {}
+There is no text in this file.	У цьому файлі немає тексту.
+These columns to {}	Ці стовпці на {}
+These rows to {}	Ці рядки на {}
+These two have other shapes, so one cannot take the place of the other.	Ці два мають різну форму, тож один не може стати на місце іншого.
+This block is taken out. Put it back to change its weights.	Цей блок вийнято. Поверніть його на місце, щоб змінювати ваги.
+This file holds no weights that can be changed.	У цьому файлі немає ваг, які можна змінити.
+This kind of model has no way to be judged by data.	Модель цього виду не можна оцінити за даними.
+This model does not make pictures.	Ця модель не створює зображень.
+This model is too large to be opened again for every try. Use Train, or a smaller one of its kind.	Ця модель завелика, щоб відкривати її заново для кожної спроби. Використовуйте «Навчання» або меншу модель того самого виду.
+This voice needs more than a text to speak. Save the changed model and open it in Speak to hear it.	Цьому голосу для мовлення потрібен не лише текст. Збережіть змінену модель і відкрийте її в розділі «Говорити», щоб почути.
+To change a model you do not need a second copy of it. A short list is enough: this part out, that part louder.	Щоб змінити модель, друга копія не потрібна. Досить короткого списку: цю частину прибрати, ту зробити гучнішою.
+Too early. One of the changes may be good.	Зарано. Одна зі змін може бути вдалою.
+Too many numbers to show. Rows, columns and the whole can still be changed below.	Забагато чисел, щоб їх показати. Рядки, стовпці та все загалом і далі можна змінювати нижче.
+Train or fine-tune with every setting	Навчити або донавчити з усіма налаштуваннями
+Training models	Навчання моделей
+Try {} of {}, best so far {}	Спроба {} з {}, найкраще досі {}
+Turn a piece up, down or out	Посилити, послабити або вимкнути деталь
+Turn round	Обернути
+Turn the change up. Where is the best place to stop?	Посилюйте зміну. Де найкраще зупинитися?
+Undo one, and measure again	Скасувати одну й виміряти знову
+Undone: {}	Скасовано: {}
+Use it in the whole app	Використовувати її в усьому застосунку
+Use the example: {}	Узяти приклад: {}
+Waiting its turn	Чекає на свою чергу
+Waking the changed model	Пробудження зміненої моделі
+Weighing both models	Зважування обох моделей
+Weighs both models and lets both read ordinary text, or your own.	Зважує обидві моделі й дає їм прочитати звичайний текст або ваш.
+Weighs both models and shows how far each piece moved. With your own data it also says how good the answers are.	Зважує обидві моделі й показує, як далеко зсунулася кожна деталь. На ваших даних покаже й те, наскільки добрі відповіді.
+What both models are asked	Про що запитують обидві моделі
+What was learned belongs to weights that this file names in its own way. Use Train for this model.	Вивчене належить до ваг, які цей файл називає по-своєму. Для цієї моделі використовуйте «Навчання».
+Without block 5 the answer stays the same. May you delete the block?	Без блока 5 відповідь не змінюється. Чи можна видалити цей блок?
+Words it hesitates between	Слів, між якими вагається
+Write numbers from 0 to {}, such as 0-15, 20.	Введіть числа від 0 до {}, наприклад 0-15, 20.
+X-ray	Рентген
+Yes, it is useless	Так, він ні до чого
+Yes. Now you see what each change does.	Так. Тепер видно, що дає кожна зміна.
+Yes. One question is not enough.	Так. Одного запитання замало.
+Yes. Take the change off the list and all is as before.	Так. Приберіть зміну зі списку, і все буде як раніше.
+You changed a model. Is it better now? Ask the old one and the new one the same questions.	Ви змінили модель. Чи стала вона кращою? Поставте старій і новій ті самі запитання.
+You made two changes, and the model got worse. What now?	Ви зробили дві зміни, і модель стала гіршою. Що тепер?
+You try a change and do not like it. What happened to your model file?	Ви пробуєте зміну, і вона вам не подобається. Що сталося з файлом моделі?
+Your open model, in pieces. Drag a block to move it, away from the model to take it out, and see at once what the model says without it. Every change is a try: the original file never changes.	Ваша відкрита модель по частинах. Перетягніть блок, щоб пересунути його, або геть від моделі, щоб вийняти, і одразу побачите, що модель каже без нього. Кожна зміна лише проба: оригінальний файл ніколи не змінюється.
+another answer	інша відповідь
+block 1 a bit louder	блок 1 трохи гучніше
+block 2 at half	блок 2 упівсили
+block 5 out	без блока 5
+block 7 twice	блок 7 двічі
+blocks 4 and 5 swapped	блоки 4 і 5 навпаки
+leans {} (1 with, -1 without)	схиляється до {} (1 з поведінкою, -1 без)
+model file	файл моделі
+noise in block 3	шум у блоці 3
+old skills	старі навички
+out ↑ in ↓	вихід ↑ вхід ↓
+the list: {} KB	список: {} КБ
+the model that runs	модель, що працює
+the new job	нове завдання
+was	було
+{} (changed)	{} (змінена)
+{} alike	збігається {}
+{} as it was	Як було: {}
+{} changed	Змінено: {}
+{} changed places	Помінялися місцями: {}
+{} doubled	Подвоєно: {}
+{} has no blocks named like these.	У {} немає блоків із такими назвами.
+{} moved	Пересунуто: {}
+{} numbers painted	Зафарбовано чисел: {}
+{} taken out	Вийнято: {}
+{} words a second	{} слів за секунду
+{} {} of {}	{} {} з {}
+{}: drag it along the model to move it, or away from it to take it out	{}: тягніть уздовж моделі, щоб пересунути, або геть від неї, щоб вийняти
+3-D scene	3D-сцена
+Add questions of your own.	Додайте власні запитання.
+Add the example to see how a plugin works.	Додайте приклад, щоб побачити, як працює плагін.
+Add two or more models here.	Додайте сюди дві або більше моделей.
+After some rounds you see which one you really prefer.	За кілька раундів ви побачите, яка вам справді більше до вподоби.
+And as a program you can copy.	І як програма, яку можна скопіювати.
+And some that do not.	І кілька таких, що не мають.
+Ask the model something.	Запитайте щось у моделі.
+Ask the old and the new model the same question.	Поставте старій і новій моделі те саме запитання.
+Ask what you like, and choose the better answer.	Питайте що завгодно й вибирайте кращу відповідь.
+Build a world out of what the model just did.	Збудуйте світ із того, що модель щойно зробила.
+Build one model from all slices, and see whether it still makes sense.	Зберіть одну модель з усіх діапазонів і подивіться, чи вона ще каже щось путнє.
+Can the file run hidden code? The answer is here.	Чи може файл запустити прихований код? Відповідь тут.
+Change its sizes, and see at once how big it gets.	Змініть її розміри й одразу побачите, наскільки великою вона стане.
+Change one word of the prompt.	Змініть одне слово в запиті.
+Change the size, and see how much more work it takes.	Змініть розмір і подивіться, наскільки більше стане роботи.
+Check it: take a part out, and see whether the answer falls.	Перевірте: вийміть частину й подивіться, чи відповідь зміниться.
+Check what the card says against the file itself.	Звірте те, що каже картка, із самим файлом.
+Choose a kind of change.	Виберіть вид зміни.
+Choose a model file or a folder to keep an eye on.	Виберіть файл моделі або теку, за якими треба стежити.
+Choose a neuron by its number, or leave it empty.	Виберіть нейрон за номером або залиште поле порожнім.
+Choose a pair, such as positive and negative.	Виберіть пару, наприклад позитивне й негативне.
+Choose a person, or write what somebody has liked so far.	Виберіть людину або напишіть, що комусь досі подобалося.
+Choose a question about the model.	Виберіть запитання про модель.
+Choose a result to see what is in it, then open it.	Виберіть результат, щоб побачити, що в ньому, а тоді відкрийте.
+Choose a second model.	Виберіть другу модель.
+Choose a text, or write your own.	Виберіть текст або напишіть свій.
+Choose a training folder with several saved steps.	Виберіть теку навчання з кількома збереженими кроками.
+Choose an exercise from this list.	Виберіть вправу з цього списку.
+Choose another model.	Виберіть іншу модель.
+Choose another voice or speed.	Виберіть інший голос або швидкість.
+Choose any page of the app.	Виберіть будь-яку сторінку застосунку.
+Choose how deep the explanations go.	Виберіть, наскільки глибокими будуть пояснення.
+Choose how far it looks ahead.	Виберіть, як далеко вона заглядає вперед.
+Choose how hard to push.	Виберіть, наскільки сильно підштовхувати.
+Choose one, and its numbers show beside the list.	Виберіть одну, і її числа з’являться поруч зі списком.
+Choose the data and the kind of model here.	Виберіть тут дані й вид моделі.
+Choose the kind of model, and see its size before you download it.	Виберіть вид моделі й подивіться на її розмір, перш ніж завантажувати.
+Choose the layer to look at.	Виберіть шар, який хочете роздивитися.
+Choose the model. The open one is taken by itself.	Виберіть модель. Відкриту буде взято автоматично.
+Choose what to look for, such as the feeling of a text.	Виберіть, що шукати, наприклад настрій тексту.
+Choose what you need. This one is a good start for most computers.	Виберіть, що вам потрібно. Це добрий початок для більшості комп’ютерів.
+Choose where the model will run. Here you see where it fits.	Виберіть, де працюватиме модель. Тут видно, куди вона вміститься.
+Choose which layers it takes.	Виберіть, які шари він охоплює.
+Choose which weak points to test.	Виберіть, які слабкі місця перевірити.
+Choose who the explanation is for.	Виберіть, для кого це пояснення.
+Choose your language. The app has 25.	Виберіть свою мову. У застосунку їх 25.
+Clean it with one press. Every step can be undone.	Очистьте її одним натисканням. Кожен крок можна скасувати.
+Click it to take a model apart	Клацніть тут, щоб розібрати модель
+Colour the points by a column.	Розфарбуйте точки за стовпцем.
+Colour the words by how sure the model was of each.	Розфарбуйте слова за тим, наскільки модель була певна в кожному.
+Come closer with these buttons, or by scrolling.	Наближайтеся цими кнопками або прокручуванням.
+Compare all your earlier trainings.	Порівняйте всі свої попередні навчання.
+Compare two prompts on the same task.	Порівняйте два запити на тому самому завданні.
+Compare two texts, such as one with a mistake and one without.	Порівняйте два тексти, наприклад один з помилкою, а другий без.
+Compare with earlier runs and other models.	Порівняйте з попередніми запусками та іншими моделями.
+Compare with other machines.	Порівняйте з іншими комп’ютерами.
+Connect an AI assistant with this.	Під’єднайте цим ШІ-асистента.
+Connect the assistant here.	Під’єднайте асистента тут.
+Copy a line to try it in a terminal.	Скопіюйте рядок, щоб спробувати його в терміналі.
+Copy the commands that start it there.	Скопіюйте команди, які запустять її там.
+Drag blocks onto the canvas and connect them.	Перетягніть блоки на полотно й з’єднайте їх.
+Drag the pieces of a model, change its weights, teach it with your data, and compare both answers. The original file never changes.	Перетягуйте деталі моделі, змінюйте її ваги, навчайте її на своїх даних і порівнюйте обидві відповіді. Оригінальний файл ніколи не змінюється.
+Drop a file here, or write the name of a dataset.	Перетягніть сюди файл або напишіть назву набору даних.
+Drop a picture here, or use the example.	Перетягніть сюди зображення або візьміть приклад.
+Drop a recording here, or use the example.	Перетягніть сюди запис або візьміть приклад.
+Drop a table of numbers over time here, or use the example.	Перетягніть сюди таблицю чисел у часі або візьміть приклад.
+Drop the logs of a training here.	Перетягніть сюди журнали навчання.
+Drop your own file here, or keep the example.	Перетягніть сюди свій файл або залиште приклад.
+Every block is a part of your model. Drag one away to take it out, or to a new place.	Кожен блок є частиною вашої моделі. Відтягніть його, щоб вийняти, або перетягніть на нове місце.
+Every dot is one thing, every line a link. Pull to look around, click a dot to choose it.	Кожна точка позначає щось одне, кожна лінія показує зв’язок. Тягніть, щоб роззирнутися, клацніть точку, щоб вибрати її.
+Every number gives another picture. Press for the next one.	Кожне число дає інше зображення. Натисніть, щоб отримати наступне.
+Every page shows you around	Кожна сторінка проведе вас
+Every part of the model is a box. Click one to read what it does.	Кожну частину моделі показано прямокутником. Клацніть його, щоб прочитати, що він робить.
+Every place in this landscape is a slightly different model.	Кожне місце в цьому краєвиді відповідає трохи іншій моделі.
+Every point is a word. Hold and pull to turn the cloud.	Кожна точка позначає слово. Утримуйте й тягніть, щоб повернути хмару.
+Every point is one row. Pull to turn, click a point to read it.	Кожна точка позначає один рядок. Тягніть, щоб повернути, клацніть точку, щоб прочитати її.
+Every square is one attention head. The colours show what it is good at.	Кожен квадрат позначає одну голову уваги. Кольори показують, у чому вона вправна.
+Every word you do not know is explained here with a picture.	Кожне незнайоме слово пояснено тут із картинкою.
+Everything the app can do has a name you can write here.	Усе, що вміє застосунок, має назву, яку можна написати тут.
+Explain gravity in one sentence	Поясни гравітацію одним реченням
+Fill an empty part with what is known about the model.	Заповніть порожню частину тим, що відомо про модель.
+Find a word among them.	Знайдіть серед них слово.
+Find empty, doubled and strange rows.	Знайдіть порожні, подвоєні й дивні рядки.
+Find every model on this computer.	Знайдіть усі моделі на цьому комп’ютері.
+Find out whether the test was already in the training data.	З’ясуйте, чи тест уже був у навчальних даних.
+Find out which words and layers made the answer.	З’ясуйте, які слова й шари створили відповідь.
+Find out why it chose one word and not another.	З’ясуйте, чому вона вибрала одне слово, а не інше.
+Find rows whose label looks wrong.	Знайдіть рядки, мітка яких здається хибною.
+Find the block you need.	Знайдіть потрібний блок.
+Find the layer where the two part ways.	Знайдіть шар, де вони розходяться.
+Find the layers that know it.	Знайдіть шари, які це знають.
+Find where in the model this idea lives.	Знайдіть, де в моделі живе ця ідея.
+Fly through the layers from the first to the last.	Пролетіть крізь шари від першого до останнього.
+Follow one word through all layers.	Простежте за одним словом крізь усі шари.
+Gather the changes in a recipe.	Зберіть зміни в рецепт.
+Give a text the model may have learned by heart.	Дайте текст, який модель могла завчити напам’ять.
+Give texts that have something in common.	Дайте тексти, які мають щось спільне.
+Go from layer to layer: dots learn from the dots they are linked to.	Ідіть від шару до шару: точки вчаться в тих точок, з якими пов’язані.
+Go step by step to see what each layer does.	Ідіть крок за кроком, щоб побачити, що робить кожен шар.
+Go through the layers and heads. Each one looks for something else.	Пройдіться шарами й головами. Кожна шукає щось своє.
+Go through the picture one step at a time.	Проходьте картинку по одному кроку.
+Go to another layer.	Перейдіть до іншого шару.
+Good morning! How are you?	Доброго ранку! Як справи?
+Got it	Зрозуміло
+Have it read aloud as it plays.	Нехай вам читають уголос, поки вона рухається.
+Hello, world!	Привіт, світе!
+Hold and pull to look around, scroll to walk in.	Утримуйте й тягніть, щоб роззирнутися, прокручуйте, щоб зайти всередину.
+Hold and pull to turn it, scroll to come closer.	Утримуйте й тягніть, щоб повернути, прокручуйте, щоб наблизитися.
+Hold and pull to turn the model round.	Утримуйте й тягніть, щоб повернути модель.
+I love this	Мені це дуже подобається
+It is kept with the model and the place you were at.	Це зберігається разом із моделлю й місцем, де ви були.
+Its wrong answers gather here, sorted by kind of mistake.	Її хибні відповіді збираються тут, за видом помилки.
+Keep it as a sound file.	Збережіть її як звуковий файл.
+Know some of it already? A few questions find your place.	Уже дещо знаєте? Кілька запитань знайдуть ваше місце.
+Knowing is not using. This checks whether it matters.	Знати ще не означає використовувати. Тут перевіряється, чи це має значення.
+Lay out the words as points in space.	Розкладіть слова як точки в просторі.
+Layer 3 looks strange	Шар 3 має дивний вигляд
+Leave out one expert after another, and see which ones the model needs.	Прибирайте експертів по одному й дивіться, які потрібні моделі.
+Lessons can be read aloud. Turn the voice on or off here.	Уроки можна слухати вголос. Увімкніть або вимкніть голос тут.
+Let a model read a protein and say what a change would do.	Нехай модель прочитає білок і скаже, що зробила б зміна.
+Let the app find groups in it.	Нехай застосунок знайде в них групи.
+Let the model read many texts, and see what wakes each feature.	Дайте моделі прочитати багато текстів і подивіться, що будить кожну ознаку.
+Listen to the voice. It is made on your computer.	Послухайте голос. Він створюється на вашому комп’ютері.
+Listen to the weights as music.	Послухайте ваги як музику.
+Look for new kinds of models in other projects.	Шукайте нові види моделей в інших проєктах.
+Look for private things it may give away.	Пошукайте приватні дані, які вона може видати.
+Look further around, or closer.	Роззирніться ширше або ближче.
+Look through every token the model knows.	Перегляньте всі токени, які знає модель.
+Look up any word here. Each has its own picture.	Знайдіть тут будь-яке слово. Кожне має свою картинку.
+Low is careful, high is more surprising.	Низька обережна, висока дивує більше.
+Measure how fast this computer really is.	Виміряйте, наскільки швидкий цей комп’ютер насправді.
+Measure where the time goes, layer by layer.	Виміряйте, куди йде час, шар за шаром.
+Mindbreaker takes a model apart, so you can change its pieces.	Mindbreaker розбирає модель, щоб ви могли змінювати її деталі.
+Mindbreaker: take any model apart	Mindbreaker: розберіть будь-яку модель
+More creativity gives more surprising words.	Більше креативності дає несподіваніші слова.
+Move over one to read its numbers.	Наведіть на одного, щоб прочитати його числа.
+Never show these	Більше не показувати
+Open a messy example, or a table of your own.	Відкрийте безладний приклад або власну таблицю.
+Open an example of an agent at work.	Відкрийте приклад агента за роботою.
+Open an example, or a file of your own.	Відкрийте приклад або власний файл.
+Open one to play it again, as it happened.	Відкрийте запуск, щоб відтворити його знову, як усе було.
+Open one with a press.	Відкрийте модель одним натисканням.
+Or ask a question of your own.	Або поставте власне запитання.
+Or drop a model file anywhere on this window to open it.	Або перетягніть файл моделі будь-куди в це вікно, щоб відкрити його.
+Or go through it line by line and watch every value.	Або пройдіть її рядок за рядком і стежте за кожним значенням.
+Or look for relatives among all your models.	Або пошукайте родичів серед усіх ваших моделей.
+Or save it as a file.	Або збережіть як файл.
+Or see the same words on a flat map.	Або подивіться на ті самі слова на пласкій карті.
+Or take one of the ready ideas.	Або візьміть одну з готових ідей.
+Or take one that comes with the app.	Або візьміть ту, що йде разом із застосунком.
+Or teach a finished model something new with your own data.	Або навчіть готову модель чогось нового на власних даних.
+Or test it here at once.	Або перевірте одразу тут.
+Or try many words at once.	Або спробуйте багато слів одразу.
+Or walk around inside it with a headset.	Або походіть усередині неї з гарнітурою.
+Other kinds of models are here to compare with yours.	Тут є інші види моделей, щоб порівняти з вашою.
+Pages no longer show what to do when you first open them. Settings brings it back.	Сторінки більше не показуватимуть, що робити, коли ви відкриваєте їх уперше. Повернути це можна в налаштуваннях.
+Parts of one are put into the other, to find the part that decides.	Частини одного вставляють в інше, щоб знайти ту, яка вирішує.
+Play it again and see every step it took.	Відтворіть його знову й подивіться на кожен зроблений крок.
+Practice what you learned with short exercises.	Закріпіть вивчене короткими вправами.
+Press here to see the model at work, step by step.	Натисніть тут, щоб побачити модель у роботі, крок за кроком.
+Pull the map to move it. Click a part to read what it does.	Тягніть карту, щоб пересунути її. Клацніть частину, щоб прочитати, що вона робить.
+Pull to move the plan, scroll to come closer.	Тягніть, щоб пересунути план, прокручуйте, щоб наблизитися.
+Pull to turn it. Valleys are good models.	Тягніть, щоб повернути. У долинах лежать добрі моделі.
+Push the model toward a word, and see how its answer changes.	Підштовхніть модель до слова й подивіться, як зміниться її відповідь.
+Read a genome along its whole length.	Прочитайте геном уздовж усієї довжини.
+Read every question with the model's answer.	Прочитайте кожне запитання з відповіддю моделі.
+Read the answer with and without the push, side by side.	Прочитайте поруч відповіді з поштовхом і без нього.
+Reading a prompt and writing a word cost different work. Compare them.	Читання запиту й написання слова потребують різної роботи. Порівняйте їх.
+Run a test, and see how good or fast the model is.	Запустіть тест і подивіться, наскільки модель добра чи швидка.
+Run it and see what it prints. Nothing on your computer can break.	Запустіть її й подивіться, що вона виведе. На комп’ютері нічого не зламається.
+Run it to see which texts mean nearly the same.	Запустіть, щоб побачити, які тексти означають майже те саме.
+Run it, and read the answer below.	Запустіть і прочитайте відповідь нижче.
+Run it, and see the numbers go through every layer.	Запустіть і подивіться, як числа проходять крізь кожен шар.
+Run the whole flow, from left to right.	Запустіть увесь потік, зліва направо.
+Save all of it as a report.	Збережіть усе це як звіт.
+Save the card, ready to publish.	Збережіть картку, готову до публікації.
+Say in your own words what should change.	Скажіть своїми словами, що має змінитися.
+Say what the picture should show.	Скажіть, що має бути на зображенні.
+Scan every weight, slice by slice.	Проскануйте кожну вагу, зріз за зрізом.
+Search Kaggle for models and data here.	Шукайте тут моделі й дані на Kaggle.
+Search more than a thousand algorithms.	Шукайте серед понад тисячі алгоритмів.
+See an example first.	Спершу подивіться на приклад.
+See how much each word helped.	Подивіться, наскільки допомогло кожне слово.
+See how much of it the model can say on its own.	Подивіться, скільки з нього модель може сказати сама.
+See how surprising each word is for the model. Lower is better.	Подивіться, наскільки несподіване для моделі кожне слово. Що менше, то краще.
+See how the answer changes with it.	Подивіться, як разом із ним змінюється відповідь.
+See how the model changed while it learned.	Подивіться, як модель змінювалася, поки вчилася.
+See it in charts.	Подивіться на неї в графіках.
+See its curves, and what they say about it.	Подивіться на його криві й на те, що вони про нього кажуть.
+See the important ones first.	Спершу подивіться на важливі.
+See the model's guess after every layer. Watch the answer come up.	Подивіться, що припускає модель після кожного шару. Стежте, як з’являється відповідь.
+See the most important things to do on this page, acted out	Подивіться, як виконується найважливіше на цій сторінці
+See the result in another way.	Подивіться на результат інакше.
+See the same as a chance for each layer.	Подивіться на те саме як на ймовірність для кожного шару.
+See the sound as the model sees it.	Подивіться на звук так, як його бачить модель.
+See the weights as a picture instead of numbers.	Подивіться на ваги як на картинку замість чисел.
+See this for every layer. One that stands out deserves a look.	Подивіться на це для кожного шару. Той, що вирізняється, вартий уваги.
+See what differs, from the shape down to every weight.	Подивіться, чим вони різняться, від форми до кожної ваги.
+See what each earlier choice did for the answer.	Подивіться, як кожен попередній вибір вплинув на відповідь.
+See what is in every column.	Подивіться, що є в кожному стовпці.
+See what the model costs with daily use.	Подивіться, скільки коштує модель за щоденного використання.
+See what the model keeps in memory after every word.	Подивіться, що модель тримає в пам’яті після кожного слова.
+See when it made up its mind about one word.	Подивіться, коли вона визначилася з певним словом.
+See where it was sure and still wrong.	Подивіться, де вона була певна, але помилилася.
+See whether it stays the same when you ask again.	Подивіться, чи воно залишиться таким самим, якщо запитати ще раз.
+See whether one was made from the other.	Подивіться, чи одну з них зроблено з іншої.
+See whether there is a newer version.	Подивіться, чи є новіша версія.
+See whether your computer has room for this model.	Подивіться, чи вистачить вашому комп’ютеру місця для цієї моделі.
+See which dots the model thinks are alike.	Подивіться, які точки модель вважає схожими.
+See which expert takes care of which word.	Подивіться, який експерт опікується яким словом.
+See which experts the model has, and how big each one is.	Подивіться, які експерти є в моделі та який розмір у кожного.
+See which languages need more tokens for the same words.	Подивіться, яким мовам треба більше токенів для тих самих слів.
+See which parts of the model need the most memory.	Подивіться, які частини моделі потребують найбільше пам’яті.
+See which parts of the picture it looked at.	Подивіться, на які частини зображення вона дивилася.
+See which parts work together to make the answer.	Подивіться, які частини разом створюють відповідь.
+See which rows are hard for this model.	Подивіться, які рядки важкі для цієї моделі.
+See which texts wake it, and what it does then.	Подивіться, які тексти його будять і що він тоді робить.
+See which words each word looks back at.	Подивіться, на які слова озирається кожне слово.
+See which words it looked at for each word it wrote.	Подивіться, на які слова вона дивилася, коли писала кожне слово.
+Set your electricity price.	Вкажіть свою ціну на електроенергію.
+Show me	Покажіть мені
+Show me on first visit	Показувати під час першого відвідування
+Show me what I can do on this page	Покажіть, що я можу робити на цій сторінці
+Show only the rows with a word in them.	Покажіть лише рядки, у яких є певне слово.
+Show them all again	Показати все ще раз
+Show what to do the first time a page is opened	Показувати, що робити, коли сторінку відкрито вперше
+Simple shows the everyday pages, Advanced shows all.	«Простий» показує щоденні сторінки, «Розширений» показує всі.
+Spectra compare how the layers use their weights.	Спектри порівнюють, як шари використовують свої ваги.
+Start again with nothing in its memory.	Почніть знову з порожньою пам’яттю.
+Start from a known design.	Почніть з відомої конструкції.
+Start here: a small model opens at once, without a download.	Почніть тут: мала модель відкриється одразу, без завантаження.
+Start with the first lesson. Each one is short and has a moving picture.	Почніть із першого уроку. Кожен короткий і має рухому картинку.
+Start, and watch the mistakes get fewer.	Почніть і дивіться, як помилок стає менше.
+Still not clear? Ask in your own words.	Досі не зрозуміло? Запитайте своїми словами.
+Stop whenever you like, and go step by step.	Зупиняйтеся, коли захочете, і йдіть крок за кроком.
+Switch the best ones off, and see how much worse the model gets.	Вимкніть найкращі й подивіться, наскільки погіршиться модель.
+Take a slice of layers from a model.	Візьміть діапазон шарів з моделі.
+Take all your notes with you.	Заберіть усі свої нотатки із собою.
+Take an example text, or your own.	Візьміть приклад тексту або власний.
+Take an example, or drop your own table.	Візьміть приклад або перетягніть власну таблицю.
+Take an example: two questions that differ in one word.	Візьміть приклад: два запитання, що різняться одним словом.
+Take it as LaTeX or Markdown.	Візьміть її як LaTeX або Markdown.
+Take the example quiz, or a file of your own questions.	Візьміть приклад вікторини або файл із власними запитаннями.
+Take the example, or a file with a model's answers.	Візьміть приклад або файл із відповідями моделі.
+Teach a small helper that finds clearer features.	Навчіть маленького помічника, який знаходить чіткіші ознаки.
+Teach it with your own data. The original file never changes.	Навчіть її на власних даних. Оригінальний файл ніколи не змінюється.
+Test the agent on many tasks at once.	Перевірте агента на багатьох завданнях одразу.
+Test the model in Eval first.	Спершу перевірте модель в «Оцінюванні».
+Test whether the explanation holds.	Перевірте, чи пояснення витримує випробування.
+The app then does each step of the search, and shows what it found.	Далі застосунок сам виконає кожен крок пошуку й покаже, що знайшов.
+The assistant makes a plan. Nothing happens until you agree.	Асистент складає план. Нічого не станеться, доки ви не погодитеся.
+The brighter a place, the more it decides. Click it for details.	Що світліше місце, то більше воно вирішує. Клацніть його, щоб побачити подробиці.
+The capital of France is	Столицею Франції є
+The cat sat because it was tired	Кіт сів, бо він був утомлений
+The cat sits on the mat	Кіт сидить на килимку
+The first time you open a page, a pointer acts out the most important things to do there.	Коли ви вперше відкриваєте сторінку, вказівник показує найважливіше, що там можна зробити.
+The first time you open a page, a pointer acts out the most important things to do there. Press Show me at the top of a page to see them again.	Коли ви вперше відкриваєте сторінку, вказівник показує найважливіше, що там можна зробити. Натисніть «Покажіть мені» вгорі сторінки, щоб побачити це ще раз.
+The model answers again and again, each time with one part hidden.	Модель відповідає знову й знову, щоразу з однією прихованою частиною.
+The model answers every question, and you see its score.	Модель відповідає на кожне запитання, а ви бачите її оцінку.
+The model gets tricky questions, and you see which ones it fails.	Модель отримує каверзні запитання, а ви бачите, з якими вона не впоралася.
+The model reads all of it first, then writes its answer.	Модель спершу читає все, а потім пише відповідь.
+The model reads it once. Then click a word to see what it did with it.	Модель читає його один раз. Потім клацніть слово, щоб побачити, що вона з ним зробила.
+The model says how the line goes on, and how sure it is.	Модель каже, як лінія йтиме далі й наскільки вона в цьому певна.
+The model says what it sees.	Модель каже, що бачить.
+The model says what they may like next.	Модель каже, що може сподобатися їй далі.
+The model writes down what it hears.	Модель записує те, що чує.
+The model writes, and every layer's thoughts become a landscape.	Модель пише, а думки кожного шару стають краєвидом.
+The report says in words whether anything is wrong with the weights.	Звіт каже словами, чи щось не так із вагами.
+The same in plain words.	Те саме простими словами.
+The same steps as equations.	Ті самі кроки у вигляді рівнянь.
+The slowest parts come first.	Найповільніші частини йдуть першими.
+The spectrum shows how much of the matrix is really used.	Спектр показує, яка частина матриці справді використовується.
+The table is brown	Стіл коричневий
+The way of marking is chosen for you. Change it here.	Спосіб оцінювання вибрано за вас. Змінити його можна тут.
+Then open the address shown here in the headset, and walk into the model.	Потім відкрийте в гарнітурі адресу, показану тут, і зайдіть усередину моделі.
+Then see how much of its quality it keeps.	Потім подивіться, скільки якості вона зберегла.
+Then test that it really answers.	Потім перевірте, що вона справді відповідає.
+Then train it on this computer.	Потім навчіть її на цьому комп’ютері.
+Then turn the idea up or down, and read the answer.	Потім посильте або послабте ідею й прочитайте відповідь.
+Then write a changed copy. The original stays as it is.	Потім запишіть змінену копію. Оригінал залишиться як є.
+There it is: drag a block and ask both	Ось вона: перетягніть блок і запитайте обидві
+These equations use your model's real sizes. Move over a sign to see what it means.	Ці рівняння використовують справжні розміри вашої моделі. Наведіть на знак, щоб побачити, що він означає.
+They answer side by side.	Вони відповідають поруч.
+This button always takes you to a good next page.	Ця кнопка завжди веде на слушну наступну сторінку.
+Tick this to follow a training while it runs.	Поставте позначку, щоб стежити за навчанням, поки воно триває.
+Tick this to look at words it writes itself too.	Поставте позначку, щоб бачити й ті слова, які вона пише сама.
+To be, or not to be	Бути чи не бути
+Try them before anything is written.	Випробуйте їх, перш ніж щось буде записано.
+Turn a part up, down or off.	Посильте частину, послабте або вимкніть.
+Turn a protein in 3-D.	Поверніть білок у 3D.
+Turn it on, and other programs on this computer can use the model.	Увімкніть, і інші програми на цьому комп’ютері зможуть користуватися моделлю.
+Turn it on. Headset and computer must be on the same Wi-Fi.	Увімкніть. Гарнітура й комп’ютер мають бути в одній мережі Wi-Fi.
+Two minutes that show what the app can do.	Дві хвилини, які показують, що вміє застосунок.
+Two models answer without their names.	Дві моделі відповідають, не називаючи себе.
+Watch it run, step by step.	Дивіться, як він працює, крок за кроком.
+Watch it think: every word goes up through the layers.	Дивіться, як вона думає: кожне слово піднімається крізь шари.
+Watch one picture turn slowly into another.	Дивіться, як одне зображення повільно перетворюється на інше.
+Watch one real training step on your model. The file does not change.	Подивіться один справжній крок навчання на вашій моделі. Файл не змінюється.
+Watch the picture come out of noise, step by step.	Дивіться, як зображення крок за кроком виникає із шуму.
+What you measured becomes the page of a paper.	Те, що ви виміряли, стає сторінкою наукової статті.
+What you run is kept here.	Тут зберігається все, що ви запускаєте.
+When it says 90% sure, is it right 9 times out of 10? This finds out.	Коли вона певна на 90%, чи має вона рацію 9 разів із 10? Тут ви це з’ясуєте.
+Whenever it changes, you see what changed in the weights.	Щоразу, коли щось змінюється, ви бачите, що змінилося у вагах.
+Where the model comes from, and what you may do with it.	Звідки модель і що вам дозволено з нею робити.
+Write a message. Enter sends it.	Напишіть повідомлення. Enter надсилає його.
+Write a part of its name.	Напишіть частину назви.
+Write a prompt that stops before the answer.	Напишіть запит, який обривається перед відповіддю.
+Write a prompt.	Напишіть запит.
+Write a sentence.	Напишіть речення.
+Write a task and a text, in one line.	Напишіть завдання й текст одним рядком.
+Write a text, and the model turns it into numbers that hold its meaning.	Напишіть текст, і модель перетворить його на числа, що зберігають його зміст.
+Write a text. Each token becomes a block you can look at.	Напишіть текст. Кожен токен стане блоком, який можна роздивитися.
+Write a word to find it. Words near it mean nearly the same.	Напишіть слово, щоб знайти його. Слова поруч означають майже те саме.
+Write anything, and see how the model cuts it into tokens.	Напишіть будь-що й подивіться, як модель ділить це на токени.
+Write one question for all of them.	Напишіть одне запитання для всіх.
+Write or paste a text.	Напишіть або вставте текст.
+Write part of a name to find a group of weights.	Напишіть частину назви, щоб знайти групу ваг.
+Write the name of a part to fly there.	Напишіть назву частини, щоб полетіти до неї.
+Write what it should say.	Напишіть, що вона має сказати.
+Write what you are looking for. Millions of models are here.	Напишіть, що шукаєте. Тут мільйони моделей.
+Write what you noticed.	Напишіть, що ви помітили.
+Write your program here.	Напишіть свою програму тут.
+Your own plugins show here, and you decide what each may do.	Тут видно ваші власні плагіни, і ви вирішуєте, що кожному дозволено.
+a red fox in the snow	руда лисиця на снігу
+a small chat model	мала чат-модель
+flowers	квіти
+keep only the first 12 layers	залиш лише перші 12 шарів
+rose	троянда

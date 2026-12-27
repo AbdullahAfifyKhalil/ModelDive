@@ -751,27 +751,37 @@ impl Encoder {
         Some(m.decoder.forward(&t, tokens))
     }
 
+    /// What the last matrix of a classifier reads, for teaching it.
+    pub fn seen_by_last(&self, pass: &Pass) -> Option<Vec<f32>> {
+        let (Head::Classify { pool, dense, norm, .. }, Some(last)) = (&self.head, pass.states.last()) else { return None };
+        Some(self.before_last(last, pass.encoding.ids.len(), *pool, dense.as_ref(), norm.as_ref()))
+    }
+
+    fn before_last(&self, last: &[f32], n: usize, pool: Pool, dense: Option<&(Linear, Activation)>, norm: Option<&Norm>) -> Vec<f32> {
+        let d = self.hidden;
+        let mut first = match pool {
+            Pool::Mean => (0..d).map(|i| (0..n).map(|t| last[t * d + i]).sum::<f32>() / n as f32).collect(),
+            _ => last[..d].to_vec(),
+        };
+        if let Some((lin, a)) = dense {
+            first = lin.forward(&first, 1);
+            first.iter_mut().for_each(|v| *v = a.apply(*v));
+        }
+        if let Some(nm) = norm {
+            nm.apply(&mut first, d);
+        }
+        first
+    }
+
     /// The task head's raw output on the last layer: fill-mask n × vocab, classify labels,
     /// tag n × labels, answer n × 2 (start, end), embed the sentence vector.
     pub fn head_output(&self, pass: &Pass) -> Result<Vec<f32>> {
         let n = pass.encoding.ids.len();
         let Some(last) = pass.states.last() else { bail!("The pass kept no states") };
-        let d = self.hidden;
         Ok(match &self.head {
             Head::Mlm(_) => self.vocab_logits(last, n).unwrap_or_default(),
             Head::Classify { pool, dense, norm, out } => {
-                let mut first = match pool {
-                    Pool::Mean => (0..d).map(|i| (0..n).map(|t| last[t * d + i]).sum::<f32>() / n as f32).collect(),
-                    _ => last[..d].to_vec(),
-                };
-                if let Some((lin, a)) = dense {
-                    first = lin.forward(&first, 1);
-                    first.iter_mut().for_each(|v| *v = a.apply(*v));
-                }
-                if let Some(nm) = norm {
-                    nm.apply(&mut first, d);
-                }
-                out.forward(&first, 1)
+                out.forward(&self.before_last(last, n, *pool, dense.as_ref(), norm.as_ref()), 1)
             }
             Head::Tag(out) => out.forward(last, n),
             Head::Answer(out) => out.forward(last, n),

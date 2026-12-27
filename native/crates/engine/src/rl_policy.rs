@@ -287,7 +287,8 @@ impl Policy {
             return Err(Error::new(format!("Could not unpack policy.pth: {e}")));
         }
         let _cleanup = TempFile(tmp.clone());
-        let src = modeldive_core::open(&tmp)?;
+        // Changes being tried belong to the zip; its policy is read from a side file.
+        let src = modeldive_core::edited::here(modeldive_core::edited::with(None, || modeldive_core::open(&tmp))?)?;
         let algo = algo_from(&data, src.as_ref());
         let mut p = Policy::from_state_dict(src.as_ref(), data, algo, path)?;
         drop(src);

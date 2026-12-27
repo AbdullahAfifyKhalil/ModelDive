@@ -82,6 +82,9 @@ pub enum DirEdit {
     Scale { dir: Vec<f32>, scale: f32, layers: Vec<usize>, embed: bool, keep_norm: bool },
     /// Add `strength × vector` to the residual after `layer` (a constant; baked as a bias).
     Add { vector: Vec<f32>, strength: f32, layer: usize },
+    /// Rescale the component along `dir` by an own scale per layer, in what attention, the MLP or
+    /// both write.
+    Brush { dir: Vec<f32>, scales: Vec<(usize, f32)>, attention: bool, mlp: bool, keep_norm: bool },
 }
 
 impl DirEdit {
@@ -90,8 +93,12 @@ impl DirEdit {
         let mut c = Controls::default();
         for e in edits {
             match e {
-                DirEdit::Scale { dir, scale, layers, embed, .. } => c.projections.push(Projection { dir: unit(dir), scale: *scale, layers: layers.clone(), embed: *embed }),
+                DirEdit::Scale { dir, scale, layers, embed, .. } => c.projections.push(Projection { dir: unit(dir), scale: *scale, layers: layers.clone(), embed: *embed, ..Default::default() }),
                 DirEdit::Add { vector, strength, layer } => c.steering.push((*layer, vector.clone(), *strength)),
+                DirEdit::Brush { dir, scales, attention, mlp, .. } => {
+                    let u = unit(dir);
+                    c.projections.extend(scales.iter().map(|&(l, s)| Projection { dir: u.clone(), scale: s, layers: vec![l], embed: false, skip_attention: !attention, skip_feed_forward: !mlp }));
+                }
             }
         }
         c
@@ -99,6 +106,7 @@ impl DirEdit {
     pub fn describe(&self) -> Json {
         match self {
             DirEdit::Scale { scale, layers, embed, keep_norm, .. } => obj! { "kind" => "scale", "scale" => *scale, "layers" => layers.clone(), "embed" => *embed, "keep_norm" => *keep_norm },
+            DirEdit::Brush { scales, attention, mlp, keep_norm, .. } => obj! { "kind" => "brush", "scales" => Json::Array(scales.iter().map(|(l, s)| obj! { "layer" => *l, "scale" => *s }).collect()), "attention" => *attention, "mlp" => *mlp, "keep_norm" => *keep_norm },
             DirEdit::Add { strength, layer, vector } => obj! { "kind" => "add", "strength" => *strength, "layer" => *layer, "norm" => vector.iter().map(|v| v * v).sum::<f32>().sqrt() },
         }
     }
@@ -132,6 +140,18 @@ pub fn queue(plan: &mut Plan, e: &DirEdit) -> Result<()> {
                 let name = embed_name(plan).ok_or_else(|| modeldive_core::Error::new("No token embedding table found"))?;
                 untie(plan, &name)?;
                 plan.op(&name, Op::DirRows { dir: u, scale: *scale, keep_norm: *keep_norm })?;
+            }
+        }
+        DirEdit::Brush { dir, scales, attention, mlp, keep_norm } => {
+            let u = unit(dir);
+            for &(l, scale) in scales {
+                let ws: Vec<String> = writers(plan, l).into_iter().filter(|w| if w.contains("self_attn") { *attention } else { *mlp }).collect();
+                if ws.iter().filter(|w| w.ends_with(".weight")).count() < usize::from(*attention) + usize::from(*mlp) {
+                    bail!("Layer {l}: no attention output / MLP down projection under Hugging Face names");
+                }
+                for w in ws {
+                    plan.op(&w, Op::DirOut { dir: u.clone(), scale, keep_norm: *keep_norm && w.ends_with(".weight") })?;
+                }
             }
         }
         DirEdit::Add { vector, strength, layer } => {

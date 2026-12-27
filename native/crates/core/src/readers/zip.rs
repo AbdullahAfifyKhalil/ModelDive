@@ -196,6 +196,47 @@ impl Entry {
     }
 }
 
+/// Write the checksums of the stored entries again after their bytes were changed in place
+/// (`touched`: the changed ranges), and those of the zips inside them.
+pub fn reseal(zip: &mut [u8], touched: &[std::ops::Range<usize>]) -> Result<()> {
+    let entries = {
+        let blob = Blob::from_memory("zip", zip.to_vec());
+        let z = Zip::open(&blob)?;
+        z.entries.iter().map(|e| Ok((e.clone(), e.data_offset(&blob)? as usize))).collect::<Result<Vec<_>>>()?
+    };
+    let u32_at = |z: &[u8], at: usize| z.get(at..at + 4).map(|b| u32::from_le_bytes([b[0], b[1], b[2], b[3]]));
+    for (e, data) in entries {
+        let end = data + e.compressed as usize;
+        let inside: Vec<_> = touched.iter().filter(|r| r.start < end && r.end > data).map(|r| r.start.max(data) - data..r.end.min(end) - data).collect();
+        if inside.is_empty() {
+            continue;
+        }
+        if e.method != 0 || end > zip.len() {
+            bail!("{} is packed and cannot be changed in place", e.name);
+        }
+        if u32_at(zip, data) == Some(LOCAL) {
+            reseal(&mut zip[data..end], &inside)?;
+        }
+        let (old, new) = (e.crc.to_le_bytes(), crc32(&zip[data..end]).to_le_bytes());
+        let head = e.header_offset as usize;
+        // The checksum stands in the local header, or in a record after the data (flag 8), and in the directory.
+        if zip[head + 6] & 8 == 0 {
+            zip[head + 14..head + 18].copy_from_slice(&new);
+        } else {
+            let at = if u32_at(zip, end) == Some(0x0807_4b50) { end + 4 } else { end };
+            if zip.get(at..at + 4) == Some(&old) {
+                zip[at..at + 4].copy_from_slice(&new);
+            }
+        }
+        let name = e.name.as_bytes();
+        let central = CENTRAL.to_le_bytes();
+        let place = (0..zip.len().saturating_sub(46 + name.len())).rev().find(|&i| zip[i..i + 4] == central && zip[i + 16..i + 20] == old && zip[i + 46..i + 46 + name.len()] == *name);
+        let Some(i) = place else { bail!("{} is not in the zip's directory", e.name) };
+        zip[i + 16..i + 20].copy_from_slice(&new);
+    }
+    Ok(())
+}
+
 /// The CRC-32 used by zip, gzip and xz (reflected, polynomial 0xEDB88320).
 pub fn crc32(data: &[u8]) -> u32 {
     static T: std::sync::OnceLock<[u32; 256]> = std::sync::OnceLock::new();

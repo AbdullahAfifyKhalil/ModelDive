@@ -9793,8 +9793,8 @@ Score the fine-tuned adapter against your base model on held-out prompts.	Chấm
 Scrub to that layer and inspect which tokens the heads are actually attending to.	Chuyển đến lớp đó và kiểm tra các đầu chú ý đang tập trung vào token nào.
 Search all views, workflows, and actions (⌘K)	Tìm tất cả chế độ xem, quy trình và thao tác (⌘K)
 Self-contained report with charts, prompt, layer/head, runs & notes	Báo cáo độc lập gồm biểu đồ, prompt, lớp/đầu, kết quả chạy & ghi chú
-Show all 95 pro tools →	Hiển thị cả 95 công cụ chuyên sâu →
-Show all 95 pro views in the sidebar	Hiển thị tất cả 95 chế độ xem chuyên sâu ở thanh bên
+Show all 96 pro tools →	Hiển thị cả 96 công cụ chuyên sâu →
+Show all 96 pro views in the sidebar	Hiển thị tất cả 96 chế độ xem chuyên sâu ở thanh bên
 Shrink a model for my computer	Thu gọn mô hình cho máy tính của tôi
 Simple	Đơn giản
 Software updates	Cập nhật phần mềm
@@ -9968,7 +9968,7 @@ votes	lượt bình chọn
 25 Languages	25 ngôn ngữ
 3-D & VR	3-D & VR
 36 Formats	36 định dạng
-95 Views	95 chế độ xem
+96 Views	96 chế độ xem
 Activation patching needs non-empty prompts.	Vá kích hoạt yêu cầu lời nhắc không trống.
 Active RAM: {} MB	RAM đang dùng: {} MB
 Algorithms (1,041)	Thuật toán (1.041)
@@ -10068,7 +10068,7 @@ A blueprint of how data flows from input tokens through layers to the final next
 A model's identity card: how many parameters (weights) and stacked layers make up its brain.	Thẻ căn cước của mô hình: bao nhiêu tham số (trọng số) và số lớp xếp chồng tạo nên bộ não của nó.
 AI reads numbers, not letters. Every coloured piece below is one token ID fed into the network.	AI đọc số, không đọc chữ cái. Mỗi mảnh màu bên dưới là một mã token đưa vào mạng.
 Active workspace modules	Mô-đun không gian làm việc đang bật
-All 95 views, full controls, and telemetry in the top and status bars.	Toàn bộ 95 chế độ xem, đầy đủ điều khiển và số liệu đo ở thanh trên cùng và thanh trạng thái.
+All 96 views, full controls, and telemetry in the top and status bars.	Toàn bộ 96 chế độ xem, đầy đủ điều khiển và số liệu đo ở thanh trên cùng và thanh trạng thái.
 AlphaFold 3-D Proteins, Genomics, Datasets, Datasets 3-D & Recordings	Protein 3D AlphaFold, Hệ gen, Bộ dữ liệu, Dữ liệu 3D & Bản ghi
 Attention & Inside Layers	Attention & Các Lớp Bên Trong
 Back to Overview	Quay lại Tổng quan
@@ -10210,7 +10210,7 @@ Show a calm plain-English explanation strip at the top of key views in Simple mo
 Show machine learning & AI algorithms	Hiển thị thuật toán học máy & AI
 Show plain-English beginner guides inside views	Hiển thị hướng dẫn dễ hiểu cho người mới trong các chế độ xem
 Shrink, fine-tune & build	Thu gọn, tinh chỉnh & xây dựng
-Simple keeps everyday tools calm and focused; Advanced unlocks all 95 pro views and controls.	Đơn giản giữ công cụ hằng ngày gọn gàng; Nâng cao mở khóa toàn bộ 95 chế độ xem chuyên sâu.
+Simple keeps everyday tools calm and focused; Advanced unlocks all 96 pro views and controls.	Đơn giản giữ công cụ hằng ngày gọn gàng; Nâng cao mở khóa toàn bộ 96 chế độ xem chuyên sâu.
 Skip for now	Bỏ qua lúc này
 Skip setup	Bỏ qua thiết lập
 Skip this version	Bỏ qua phiên bản này
@@ -10226,7 +10226,7 @@ Steady	Ổn định
 Step through neural network equations at Beginner level with plain explanations.	Đi từng bước qua phương trình mạng nơ-ron ở mức Người mới với lời giải thích dễ hiểu.
 Stream remote models straight from the Hugging Face Hub	Truyền trực tuyến mô hình từ xa trực tiếp từ Hugging Face Hub
 Style & pace	Phong cách & nhịp độ
-Switch the whole app between Simple (calm, essential tools) and Advanced (all 95 pro views & controls)	Chuyển toàn ứng dụng giữa Đơn giản (gọn nhẹ, công cụ thiết yếu) và Nâng cao (toàn bộ 95 chế độ xem pro)
+Switch the whole app between Simple (calm, essential tools) and Advanced (all 96 pro views & controls)	Chuyển toàn ứng dụng giữa Đơn giản (gọn nhẹ, công cụ thiết yếu) và Nâng cao (toàn bộ 96 chế độ xem pro)
 Switch to Advanced layout	Chuyển sang bố cục Nâng cao
 Switch to Simple layout	Chuyển sang bố cục Đơn giản
 Taking a course or self-studying — interactive visuals & intuition	Đang theo học khóa học hoặc tự học — trực quan tương tác & trực giác
@@ -10278,7 +10278,7 @@ Nice! Press ⌘K anytime to jump even faster	Tuyệt! Nhấn ⌘K bất cứ lú
 Open a model — or try the demo	Mở mô hình — hoặc thử bản demo
 Personalise ModelDive anytime	Cá nhân hóa ModelDive bất cứ lúc nào
 Sidebar	Thanh bên
-Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 95 pro views.	Chế độ Đơn giản giữ công cụ thường dùng gọn gàng. Chuyển sang Nâng cao bất cứ lúc nào để mở đủ 95 màn hình.
+Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 96 pro views.	Chế độ Đơn giản giữ công cụ thường dùng gọn gàng. Chuyển sang Nâng cao bất cứ lúc nào để mở đủ 96 màn hình.
 Simple or Advanced, anytime	Đơn giản hoặc Nâng cao, bất cứ lúc nào
 Stuck on a chart or term? Open Ask AI anytime — it sees your active view and explains it clearly.	Chưa rõ biểu đồ hay thuật ngữ nào? Mở Ask AI bất cứ lúc nào — trợ lý thấy màn hình hiện tại và giải thích dễ hiểu.
 Switched live! Watch the sidebar update	Đã đổi trực tiếp! Hãy xem thanh bên cập nhật
@@ -19969,3 +19969,641 @@ zip(said, truth) walks through both lists together. Count the hits and divide.	z
 {} words were said. {} were swapped, {} are missing, {} were added. What is the word error rate in %?	Đã nói {} từ. {} từ bị thay, {} từ bị thiếu, {} từ bị thêm. Tỷ lệ lỗi từ là bao nhiêu %?
 {} × {} × {} = {} runs to try	{} × {} × {} = {} lần chạy phải thử
 “{}”: with no blank between them, two l became one	“{}”: không có ký hiệu trống ở giữa nên hai chữ l nhập thành một
+"{}" is not a number, and this model answers with a number.	“{}” không phải là số, mà mô hình này trả lời bằng số.
+"{}" is not one of the answers this model can give ({}…).	“{}” không nằm trong các câu trả lời mà mô hình này có thể đưa ra ({}…).
+0-15, 20 (blank: all)	0-15, 20 (để trống: tất cả)
+A behaviour is changed too, and that lives in the weights only after saving. Save a copy and open it.	Một hành vi cũng đã được đổi, và nó chỉ nằm trong trọng số sau khi lưu. Hãy lưu một bản sao rồi mở bản đó.
+A copy is a model like any other. A small .mindbreaker file only holds the changes and opens the model with them.	Bản sao cũng là một mô hình như mọi mô hình khác. Tệp .mindbreaker nhỏ chỉ chứa các thay đổi và mở mô hình cùng với chúng.
+A file (blank: the model's own example)	Một tệp (để trống: ví dụ của chính mô hình)
+A list of changes	Danh sách thay đổi
+A model is a stack of blocks. Take one out, ask the same question again, and you see what it was good for.	Mô hình là một chồng khối. Lấy ra một khối, hỏi lại cùng câu hỏi, và bạn thấy khối đó dùng để làm gì.
+A model needs at least one block here.	Ở đây mô hình cần ít nhất một khối.
+A model with blocks of the same shape	Mô hình có các khối cùng hình dạng
+Also try a random push of the same size	Thử thêm một cú đẩy ngẫu nhiên cùng độ lớn
+Analysing models	Phân tích mô hình
+Any model works: open one, and it lies here in pieces.	Mô hình nào cũng được: mở một mô hình và nó sẽ nằm đây thành từng mảnh.
+Arrows show behaviours, which only language models have.	Mũi tên cho thấy hành vi, thứ chỉ mô hình ngôn ngữ mới có.
+As it is now	Như bây giờ
+As it was	Như lúc trước
+Ask for a change in words	Yêu cầu thay đổi bằng lời
+Asking both about your data	Đang hỏi cả hai về dữ liệu của bạn
+Asking the changed model	Đang hỏi mô hình đã đổi
+Asking the model as it was	Đang hỏi mô hình lúc trước
+Asking with a random push	Đang hỏi với một cú đẩy ngẫu nhiên
+Attention heads (press to silence)	Các đầu chú ý (nhấn để tắt)
+Behaviour	Hành vi
+Behaviour changed	Đã đổi hành vi
+Behaviours are found in language models that write. For this model, use Shape, Weights and Teach.	Hành vi được tìm trong các mô hình ngôn ngữ biết viết. Với mô hình này, hãy dùng Hình dạng, Trọng số và Dạy.
+Best so far	Tốt nhất đến giờ
+Block {} of another model	Khối {} của mô hình khác
+Block {} of another model put in	Đã đặt vào khối {} của mô hình khác
+Blocks taken out: {}. Right answers: {}	Số khối đã lấy ra: {}. Câu trả lời đúng: {}
+Both answers	Cả hai câu trả lời
+Brighter blocks tell the two kinds of text apart better.	Khối càng sáng càng phân biệt tốt hai loại văn bản.
+Brighter pieces are further from the original.	Mảnh càng sáng càng xa bản gốc.
+Brighter pieces hold more weights.	Mảnh càng sáng càng chứa nhiều trọng số.
+Bring a block from another model	Mang một khối từ mô hình khác sang
+Build one model out of several	Dựng một mô hình từ nhiều mô hình
+Change one thing at a time. After two changes at once, you cannot tell which one helped.	Mỗi lần chỉ đổi một thứ. Đổi hai thứ cùng lúc thì bạn không biết cái nào đã giúp.
+Change places with	Đổi chỗ với
+Change the picture	Đổi cách hiển thị
+Change weights	Đổi trọng số
+Changes: {}. The model file is still the same.	Số thay đổi: {}. Tệp mô hình vẫn như cũ.
+Cheerful / Gloomy	Vui vẻ / U ám
+Choose a folder of pictures that the made ones should be more like.	Hãy chọn một thư mục ảnh mà các ảnh tạo ra nên giống hơn.
+Choose a graph with known answers first.	Hãy chọn một đồ thị đã biết đáp án trước.
+Choose a piece	Chọn một mảnh
+Choose the data to teach with first.	Hãy chọn dữ liệu để dạy trước.
+Clearest after block {}: {} of {} texts sorted right.	Rõ nhất sau khối {}: phân loại đúng {} trên {} văn bản.
+Column {} changed	Đã đổi cột {}
+Compare every weight with another model	So sánh từng trọng số với mô hình khác
+Connects models, data and tools into one flow with blocks you drag.	Nối mô hình, dữ liệu và công cụ thành một luồng bằng những khối bạn kéo thả.
+Converting models	Chuyển đổi mô hình
+Directions	Hướng
+Distance of its guesses	Khoảng cách giữa các dự đoán
+Done again: {}	Đã làm lại: {}
+Double	Nhân đôi
+Double a block	Nhân đôi một khối
+Double it	Nhân đôi
+Double the column	Nhân đôi cột
+Double the row	Nhân đôi hàng
+Drag over the numbers to paint them. Blue and red are the two signs, strong colours large numbers.	Kéo qua các con số để tô. Xanh và đỏ là hai dấu, màu đậm là số lớn.
+Drop here to double it	Thả vào đây để nhân đôi
+Drop here to take it out	Thả vào đây để lấy ra
+Each of these works on a copy with your changes, which then becomes the open model.	Mỗi mục này làm việc trên một bản sao có các thay đổi của bạn, rồi bản sao đó trở thành mô hình đang mở.
+Edit with recipes: remove, prune, teach a fact	Chỉnh sửa bằng công thức: bỏ đi, cắt tỉa, dạy một sự thật
+Editing models	Chỉnh sửa mô hình
+Eight engines, all our own	Tám bộ máy, tất cả do chúng tôi tự làm
+Every model at work in 3-D, on the screen or in a headset. Language models become a world to walk through.	Mọi mô hình đang làm việc trong 3D, trên màn hình hoặc trong kính. Mô hình ngôn ngữ trở thành một thế giới để bạn dạo bước.
+Everything else that can be done to a model.	Mọi việc khác có thể làm với một mô hình.
+Everything put back	Đã đặt mọi thứ về chỗ cũ
+Explode	Tách rời
+Find a behaviour	Tìm một hành vi
+Find a behaviour first (Behaviour, on the side): then arrows show which way it points after every block.	Trước hết hãy tìm một hành vi (Hành vi, ở bên cạnh): khi đó các mũi tên cho thấy nó chỉ về đâu sau mỗi khối.
+Find again	Tìm lại
+Find it	Tìm
+From column	Từ cột
+From nothing, by fine-tuning with LoRA, or by teaching any kind of model in Mindbreaker, with your own data.	Từ con số không, tinh chỉnh bằng LoRA, hoặc dạy bất kỳ loại mô hình nào trong Mindbreaker, với dữ liệu của chính bạn.
+From row	Từ hàng
+From the feed-forward part	Từ phần truyền thẳng
+Give a folder of pictures. Small changes that make its own pictures more like them are kept.	Hãy đưa một thư mục ảnh. Những thay đổi nhỏ khiến ảnh do nó tạo giống các ảnh đó hơn sẽ được giữ lại.
+Give a folder with one folder of pictures for each answer.	Hãy đưa một thư mục chứa một thư mục ảnh cho mỗi câu trả lời.
+Give a table of numbers over time. It foresees stretches that are already known, and small changes that come closer are kept.	Hãy đưa một bảng số theo thời gian. Nó dự báo những đoạn đã biết trước, và những thay đổi nhỏ giúp đoán sát hơn sẽ được giữ lại.
+Give a table with the right answer in its last column, or a folder with one folder of pictures for each answer. The last layer learns from it; every fifth example is kept back to judge by.	Hãy đưa một bảng có câu trả lời đúng ở cột cuối, hoặc một thư mục chứa một thư mục ảnh cho mỗi câu trả lời. Lớp cuối học từ đó; cứ năm ví dụ thì một ví dụ được để riêng để đánh giá.
+Give a table with what is asked and the right answer in its last column, or a folder with one folder for each answer. Small changes that answer better are kept; every fifth example is kept back to judge by.	Hãy đưa một bảng có điều được hỏi và câu trả lời đúng ở cột cuối, hoặc một thư mục chứa một thư mục cho mỗi câu trả lời. Những thay đổi nhỏ giúp trả lời tốt hơn sẽ được giữ lại; cứ năm ví dụ thì một ví dụ được để riêng để đánh giá.
+Give a table: a description and a picture on each line. Small changes that paint closer to the pictures are kept. This takes long.	Hãy đưa một bảng: mỗi dòng có một mô tả và một bức ảnh. Những thay đổi nhỏ vẽ sát bức ảnh hơn sẽ được giữ lại. Việc này mất nhiều thời gian.
+Give a table: a text and a recording of it on each line. Small changes that sound closer to the recordings are kept.	Hãy đưa một bảng: mỗi dòng có một văn bản và bản ghi âm của nó. Những thay đổi nhỏ nghe sát bản ghi âm hơn sẽ được giữ lại.
+Give at least four examples: a table with what is asked and the answer in its last column, a folder with one folder for each answer, or recordings with a text of the same name beside each.	Hãy đưa ít nhất bốn ví dụ: một bảng có điều được hỏi và câu trả lời ở cột cuối, một thư mục chứa một thư mục cho mỗi câu trả lời, hoặc các bản ghi âm có văn bản cùng tên bên cạnh từng bản.
+Give at least two texts with the behaviour and two without it, one on each line.	Hãy đưa ít nhất hai văn bản có hành vi và hai văn bản không có, mỗi dòng một văn bản.
+Give texts, or questions with their answers. The model as it stands here learns from them, and what it learned becomes one more change you can undo.	Hãy đưa văn bản, hoặc câu hỏi kèm câu trả lời. Mô hình như đang có ở đây sẽ học từ chúng, và điều nó học được trở thành một thay đổi nữa mà bạn có thể hoàn tác.
+Go on with it	Tiếp tục với nó
+Head {} silenced	Đã tắt head {}
+Heat	Nhiệt
+How close its answers are	Câu trả lời sát đến đâu
+How do you feel about rainy days?	Bạn cảm thấy thế nào về những ngày mưa?
+How far each piece moved	Mỗi mảnh đã xê dịch bao xa
+How loud	Mạnh đến đâu
+How many blocks it reaches	Cọ phủ bao nhiêu khối
+If the random push changes the answer as much, it is the push and not the behaviour.	Nếu cú đẩy ngẫu nhiên cũng làm câu trả lời đổi nhiều như vậy, thì nguyên nhân là cú đẩy chứ không phải hành vi.
+In games it had not played before, it gets {} points; before {}.	Trong những ván nó chưa từng chơi, nó được {} điểm; trước đó là {}.
+It answers about a graph whose answers are known. Small changes that answer better are kept. Blank: the graph it was made for.	Nó trả lời về một đồ thị đã biết đáp án. Những thay đổi nhỏ giúp trả lời tốt hơn sẽ được giữ lại. Để trống: đồ thị mà nó được làm ra để dùng.
+It answers with {} numbers: {}…	Nó trả lời bằng {} con số: {}…
+It cannot stand there.	Không đặt nó ở đó được.
+It guesses what its users chose last. Small changes that guess better are kept. No data is needed when its own is beside it.	Nó đoán lựa chọn gần nhất của người dùng. Những thay đổi nhỏ giúp đoán tốt hơn sẽ được giữ lại. Không cần dữ liệu khi dữ liệu của chính nó nằm bên cạnh.
+It has grown	Nó đã lớn lên
+It holds no numbers that can be read.	Nó không chứa con số nào đọc được.
+It is damaged	Nó bị hỏng
+It is there already.	Nó đã ở đó rồi.
+It plays its own game again and again. Small changes that win more points are kept. No data is needed.	Nó chơi trò chơi của mình hết lần này đến lần khác. Những thay đổi nhỏ giúp được nhiều điểm hơn sẽ được giữ lại. Không cần dữ liệu.
+Its error on what was kept back went from {} to {} (less is better).	Sai số trên phần để riêng đã đi từ {} đến {} (càng nhỏ càng tốt).
+Its game is not built in.	Trò chơi của nó không có sẵn trong ứng dụng.
+Keep it	Giữ lại
+Keep the length of the weights	Giữ nguyên độ dài của trọng số
+Keep the list to do the same again later. Or save a whole new model when you like the result.	Giữ danh sách để sau này làm lại y như vậy. Hoặc lưu hẳn một mô hình mới khi bạn ưng kết quả.
+Let a piece go	Thả một mảnh ra
+Let go and it changes places with {}	Thả tay và nó đổi chỗ với {}
+Let go to double {}	Thả tay để nhân đôi {}
+Let go to put it at the end	Thả tay để đặt nó ở cuối
+Let go to put it before {}	Thả tay để đặt nó trước {}
+Let go to put {} back	Thả tay để đặt lại {}
+Let go to silence {}	Thả tay để tắt {}
+Let go to take {} out	Thả tay để lấy {} ra
+Look at two things. Does it do the new job better? And can it still do what it could before?	Hãy nhìn hai điều. Nó có làm việc mới tốt hơn không? Và nó còn làm được những gì trước đây không?
+Looking for the behaviour	Đang tìm hành vi
+Make it smaller, change its format, merge it or add a LoRA	Làm nhỏ lại, đổi định dạng, gộp hoặc thêm LoRA
+Make more changes. How big does the list get?	Hãy làm thêm thay đổi. Danh sách lớn đến đâu?
+Makes models smaller, changes their format, merges them and adds adapters.	Làm mô hình nhỏ lại, đổi định dạng, gộp chúng và thêm bộ điều hợp.
+Many at once	Nhiều cùng lúc
+Measure both	Đo cả hai
+Measuring both models	Đang đo cả hai mô hình
+Meet Mindbreaker. Take any model apart, move a piece, and see at once how its answers change.	Làm quen với Mindbreaker. Tháo rời bất kỳ mô hình nào, di chuyển một mảnh và thấy ngay câu trả lời thay đổi ra sao.
+Middle of the brush	Tâm cọ
+Mindbreaker	Mindbreaker
+Mindbreaker: move, silence or change any part of any model, and see what it does.	Mindbreaker: di chuyển, tắt hoặc thay đổi bất kỳ phần nào của bất kỳ mô hình nào và xem điều gì xảy ra.
+ModelDive cannot run this kind of model, so changes are made without a try. They can still be saved.	ModelDive không chạy được loại mô hình này, nên các thay đổi được thực hiện mà không chạy thử. Bạn vẫn có thể lưu chúng.
+Models in 3-D	Mô hình trong 3D
+Move a piece	Di chuyển một mảnh
+My own texts	Văn bản của tôi
+No change helped with examples it had not seen, so the model stays as it was.	Không thay đổi nào giúp ích với những ví dụ nó chưa thấy, nên mô hình giữ nguyên như cũ.
+No clear direction: the best block, {}, sorts {} of {} texts, and a coin sorts half.	Không có hướng rõ ràng: khối tốt nhất, {}, phân loại đúng {} trên {} văn bản, còn tung đồng xu thì đúng một nửa.
+No examples were found. Give a table with the answer in its last column, or a folder with one folder of pictures for each answer.	Không tìm thấy ví dụ nào. Hãy đưa một bảng có câu trả lời ở cột cuối, hoặc một thư mục chứa một thư mục ảnh cho mỗi câu trả lời.
+No, never	Không, không bao giờ
+Nothing is changed yet.	Chưa có gì thay đổi.
+Nothing is changed yet. Drag a block, or turn something in the tools on the side.	Chưa có gì thay đổi. Hãy kéo một khối, hoặc chỉnh gì đó trong các công cụ bên cạnh.
+Nothing is changed yet. What you change can be kept here as a copy.	Chưa có gì thay đổi. Những gì bạn đổi có thể được giữ ở đây thành một bản sao.
+Nothing to take apart	Không có gì để tháo rời
+Of them zero	Trong đó bằng 0
+Off by, on average	Lệch trung bình
+On examples it was not taught with, it is off by {} on average; before by {}.	Trên những ví dụ nó không được dạy, nó lệch trung bình {}; trước đó là {}.
+On examples it was not taught with, its answers are {} of the way to the right ones; before {}.	Trên những ví dụ nó không được dạy, câu trả lời đi được {} quãng đường đến đáp án đúng; trước đó là {}.
+On examples it was not taught with, {} are right; before {}.	Trên những ví dụ nó không được dạy, {} là đúng; trước đó là {}.
+On this question. Others may need it.	Với câu hỏi này thôi. Câu khác có thể cần nó.
+Only the changes were saved, because a full copy is not possible: {}.	Chỉ lưu được các thay đổi, vì không thể tạo bản sao đầy đủ: {}.
+Open a model first	Hãy mở một mô hình trước
+Open the original again	Mở lại bản gốc
+Open the other model first.	Hãy mở mô hình kia trước.
+Opening the other model	Đang mở mô hình kia
+Opens every common model file, looks at any weight, and never runs code hidden in a file.	Mở mọi loại tệp mô hình thông dụng, xem được bất kỳ trọng số nào và không bao giờ chạy mã ẩn trong tệp.
+Own data to test with (may stay blank)	Dữ liệu riêng để kiểm tra (có thể để trống)
+Own text to test with (may stay blank)	Văn bản riêng để kiểm tra (có thể để trống)
+Pipelines you draw	Pipeline do bạn vẽ
+Points in its game	Điểm trong trò chơi của nó
+Points {}° away from the clearest block; its length is {}	Chỉ lệch {}° so với khối rõ nhất; độ dài là {}
+Polite / Rude	Lịch sự / Thô lỗ
+Press Ask both.	Nhấn “Hỏi cả hai”.
+Push it	Đẩy nó
+Put it in here	Đặt vào đây
+Random noise added	Đã thêm nhiễu ngẫu nhiên
+Random push (to compare)	Đẩy ngẫu nhiên (để so sánh)
+Reading models	Đọc mô hình
+Reading ordinary text with both	Đang cho cả hai đọc văn bản thông thường
+Row {} changed	Đã đổi hàng {}
+Row {}, column {}	Hàng {}, cột {}
+Running models	Chạy mô hình
+Same next word	Cùng từ tiếp theo
+Save a copy…	Lưu một bản sao…
+Save and more	Lưu và hơn nữa
+Save only the changes…	Chỉ lưu các thay đổi…
+Save the changed model	Lưu mô hình đã đổi
+Saved: {} ({})	Đã lưu: {} ({})
+Saving the changed model	Đang lưu mô hình đã đổi
+Seconds for the test	Số giây kiểm tra
+Seeing how far each part moved	Đang xem mỗi phần đã xê dịch bao xa
+Seeing how it does now	Đang xem hiện giờ nó làm tốt đến đâu
+Seeing your examples through the model	Đang xem các ví dụ của bạn qua mô hình
+Separation	Độ tách biệt
+Set to	Đặt thành
+Shows what an answer relies on, how healthy the weights are and how good the model is.	Cho thấy câu trả lời dựa vào đâu, trọng số có khỏe không và mô hình tốt đến mức nào.
+Silence it	Tắt đi
+Silence the column	Tắt cột
+Silence the row	Tắt hàng
+Silenced. Drag it back to wake it.	Đã tắt. Kéo trở lại để đánh thức.
+Smaller models are often made this way, after a careful test.	Mô hình nhỏ hơn thường được làm theo cách này, sau khi kiểm tra kỹ.
+Smallest weights set to zero	Đã đặt các trọng số nhỏ nhất về 0
+Solid	Đặc
+Some blocks are missed at once. Others are hardly missed, because their neighbours do a similar job.	Có khối vắng mặt là thấy thiếu ngay. Có khối gần như không ai nhận ra, vì các khối bên cạnh làm việc tương tự.
+Start with another model	Bắt đầu với mô hình khác
+Step {}	Bước {}
+Step {} of {}, loss {}	Bước {} trên {}, mất mát {}
+Story / Facts	Câu chuyện / Sự thật
+Strength of the change	Mức thay đổi
+Sure / Careful	Chắc chắn / Thận trọng
+Take a model apart	Tháo rời một mô hình
+Take a model apart with your mouse. Drag its blocks, change its weights, find a habit and remove it, teach it with your data, and see both answers side by side.	Tháo rời một mô hình bằng chuột. Kéo các khối, đổi trọng số, tìm một thói quen rồi bỏ nó đi, dạy mô hình bằng dữ liệu của bạn và xem hai câu trả lời cạnh nhau.
+Take any model apart by hand: drag blocks, paint weights, change behaviours, teach it, and compare it with the original	Tự tay tháo rời bất kỳ mô hình nào: kéo khối, tô trọng số, đổi hành vi, dạy nó và so sánh với bản gốc
+Take blocks out. Which ones can the model do without?	Lấy các khối ra. Mô hình có thể thiếu những khối nào?
+Take it apart	Tháo rời nó
+Take it out	Lấy ra
+Take out or push a behaviour	Bỏ hoặc đẩy mạnh một hành vi
+Taken out. Drag it back to put it in again.	Đã lấy ra. Kéo trở lại để đặt vào.
+Talk with it	Trò chuyện với nó
+Taught with your data	Đã dạy bằng dữ liệu của bạn
+Taught with {} examples, judged by {}.	Đã dạy bằng {} ví dụ, đánh giá bằng {}.
+Teach	Dạy
+Teach with data	Dạy bằng dữ liệu
+Teaching the model	Đang dạy mô hình
+Test it on many questions first	Thử với nhiều câu hỏi trước đã
+Text, pictures, sound, tables, graphs, forecasts, games and biology, on your processor or graphics card.	Văn bản, hình ảnh, âm thanh, bảng, đồ thị, dự báo, trò chơi và sinh học, trên bộ xử lý hoặc card đồ họa của bạn.
+Texts with a behaviour and texts without it show where in the model it lives. Then take it out, or push it in.	Những văn bản có một hành vi và những văn bản không có nó cho thấy nó nằm ở đâu trong mô hình. Sau đó hãy bỏ nó đi, hoặc đẩy nó mạnh lên.
+Texts with it, one on each line	Văn bản có hành vi, mỗi dòng một văn bản
+Texts without it, one on each line	Văn bản không có hành vi, mỗi dòng một văn bản
+The app follows the list while it reads the file. The file itself stays as it was.	Ứng dụng làm theo danh sách trong lúc đọc tệp. Bản thân tệp vẫn như cũ.
+The blocks of that model have other shapes, so they do not fit in this one.	Các khối của mô hình đó có hình dạng khác, nên không vừa với mô hình này.
+The brush covers {}% here	Cọ phủ {}% ở đây
+The change is kept in a list of its own.	Thay đổi được giữ trong một danh sách riêng.
+The choices of its users are not beside this model, so nothing can tell whether it recommends better.	Các lựa chọn của người dùng không nằm cạnh mô hình này, nên không có cách nào biết nó gợi ý có tốt hơn không.
+The data has {} different answers and the model can give {}.	Dữ liệu có {} câu trả lời khác nhau còn mô hình có thể đưa ra {}.
+The data: a file or a folder	Dữ liệu: một tệp hoặc một thư mục
+The file was only read, never written.	Tệp chỉ được đọc, không hề bị ghi vào.
+The game this policy plays is not built in, so nothing can tell whether it plays better.	Trò chơi mà chính sách này chơi không có sẵn trong ứng dụng, nên không có cách nào biết nó chơi có tốt hơn không.
+The model as it was and as it is now answer the same question	Mô hình lúc trước và mô hình bây giờ trả lời cùng một câu hỏi
+The model has changed since; measure again.	Mô hình đã thay đổi kể từ đó; hãy đo lại.
+The model is still waking up. Try again in a moment.	Mô hình vẫn đang thức dậy. Hãy thử lại sau giây lát.
+The new job: {}. Old skills: {}	Việc mới: {}. Kỹ năng cũ: {}
+The new value, such as 0.5	Giá trị mới, ví dụ 0.5
+The open model already has changes in front of its file. New changes go on from them.	Mô hình đang mở đã có sẵn thay đổi chồng lên tệp của nó. Thay đổi mới sẽ tiếp nối từ đó.
+The order counts too. In the middle of a big model two neighbours can often change places. The first and the last block cannot.	Thứ tự cũng quan trọng. Ở giữa một mô hình lớn, hai khối cạnh nhau thường đổi chỗ được. Khối đầu và khối cuối thì không.
+The original file never changes	Tệp gốc không bao giờ thay đổi
+The table has no column with the answers.	Bảng không có cột chứa câu trả lời.
+Then there are three suspects.	Khi đó sẽ có đến ba thay đổi đáng ngờ.
+There are too few examples with an answer.	Có quá ít ví dụ kèm câu trả lời.
+There is no file or folder {}	Không có tệp hay thư mục {}
+There is no text in this file.	Tệp này không có văn bản.
+These columns to {}	Đặt các cột này thành {}
+These rows to {}	Đặt các hàng này thành {}
+These two have other shapes, so one cannot take the place of the other.	Hai khối này có hình dạng khác nhau, nên khối này không thay chỗ khối kia được.
+This block is taken out. Put it back to change its weights.	Khối này đã được lấy ra. Hãy đặt lại để đổi trọng số của nó.
+This file holds no weights that can be changed.	Tệp này không chứa trọng số nào có thể đổi.
+This kind of model has no way to be judged by data.	Loại mô hình này không có cách nào để đánh giá bằng dữ liệu.
+This model does not make pictures.	Mô hình này không tạo ảnh.
+This model is too large to be opened again for every try. Use Train, or a smaller one of its kind.	Mô hình này quá lớn để mở lại cho mỗi lần thử. Hãy dùng Huấn luyện, hoặc một mô hình nhỏ hơn cùng loại.
+This voice needs more than a text to speak. Save the changed model and open it in Speak to hear it.	Giọng này cần nhiều hơn một văn bản để nói. Hãy lưu mô hình đã đổi và mở nó trong Nói để nghe.
+To change a model you do not need a second copy of it. A short list is enough: this part out, that part louder.	Để đổi một mô hình, bạn không cần bản sao thứ hai của nó. Một danh sách ngắn là đủ: bỏ phần này, tăng phần kia.
+Too early. One of the changes may be good.	Còn quá sớm. Một trong hai thay đổi có thể là tốt.
+Too many numbers to show. Rows, columns and the whole can still be changed below.	Quá nhiều con số để hiển thị. Bạn vẫn có thể đổi hàng, cột và toàn bộ ở bên dưới.
+Train or fine-tune with every setting	Huấn luyện hoặc tinh chỉnh với mọi thiết lập
+Training models	Huấn luyện mô hình
+Try {} of {}, best so far {}	Lần thử {} trên {}, tốt nhất đến giờ {}
+Turn a piece up, down or out	Tăng, giảm hoặc tắt một mảnh
+Turn round	Đảo dấu
+Turn the change up. Where is the best place to stop?	Tăng mức thay đổi lên. Dừng ở đâu là tốt nhất?
+Undo one, and measure again	Hoàn tác một cái rồi đo lại
+Undone: {}	Đã hoàn tác: {}
+Use it in the whole app	Dùng nó trong cả ứng dụng
+Use the example: {}	Dùng ví dụ: {}
+Waiting its turn	Đang chờ đến lượt
+Waking the changed model	Đang đánh thức mô hình đã đổi
+Weighing both models	Đang cân cả hai mô hình
+Weighs both models and lets both read ordinary text, or your own.	Cân cả hai mô hình và cho cả hai đọc văn bản thông thường, hoặc văn bản của bạn.
+Weighs both models and shows how far each piece moved. With your own data it also says how good the answers are.	Cân cả hai mô hình và cho thấy mỗi mảnh đã xê dịch bao xa. Với dữ liệu của bạn, nó còn cho biết câu trả lời tốt đến đâu.
+What both models are asked	Điều cả hai mô hình được hỏi
+What was learned belongs to weights that this file names in its own way. Use Train for this model.	Điều đã học thuộc về những trọng số mà tệp này đặt tên theo cách riêng. Hãy dùng Huấn luyện cho mô hình này.
+Without block 5 the answer stays the same. May you delete the block?	Không có khối 5, câu trả lời vẫn như cũ. Bạn xóa khối đó được không?
+Words it hesitates between	Số từ nó phân vân
+Write numbers from 0 to {}, such as 0-15, 20.	Viết các số từ 0 đến {}, ví dụ 0-15, 20.
+X-ray	X-quang
+Yes, it is useless	Được, nó vô dụng
+Yes. Now you see what each change does.	Đúng. Giờ bạn thấy mỗi thay đổi làm gì.
+Yes. One question is not enough.	Đúng. Một câu hỏi là chưa đủ.
+Yes. Take the change off the list and all is as before.	Đúng. Bỏ thay đổi khỏi danh sách là mọi thứ trở lại như trước.
+You changed a model. Is it better now? Ask the old one and the new one the same questions.	Bạn đã thay đổi một mô hình. Giờ nó có tốt hơn không? Hãy hỏi mô hình cũ và mới cùng những câu hỏi.
+You made two changes, and the model got worse. What now?	Bạn đã làm hai thay đổi và mô hình tệ đi. Giờ sao?
+You try a change and do not like it. What happened to your model file?	Bạn thử một thay đổi và không thích. Chuyện gì đã xảy ra với tệp mô hình?
+Your open model, in pieces. Drag a block to move it, away from the model to take it out, and see at once what the model says without it. Every change is a try: the original file never changes.	Mô hình đang mở của bạn, tách thành từng mảnh. Kéo một khối để di chuyển, kéo ra xa mô hình để lấy nó ra, và thấy ngay mô hình nói gì khi thiếu nó. Mọi thay đổi chỉ là thử: tệp gốc không bao giờ thay đổi.
+another answer	câu trả lời khác
+block 1 a bit louder	khối 1 mạnh hơn chút
+block 2 at half	khối 2 còn một nửa
+block 5 out	bỏ khối 5
+block 7 twice	khối 7 hai lần
+blocks 4 and 5 swapped	khối 4 và 5 đổi chỗ
+leans {} (1 with, -1 without)	nghiêng về {} (1 là có, -1 là không)
+model file	tệp mô hình
+noise in block 3	nhiễu ở khối 3
+old skills	kỹ năng cũ
+out ↑ in ↓	ra ↑ vào ↓
+the list: {} KB	danh sách: {} KB
+the model that runs	mô hình đang chạy
+the new job	việc mới
+was	trước
+{} (changed)	{} (đã đổi)
+{} alike	giống {}
+{} as it was	{} như lúc trước
+{} changed	Đã đổi {}
+{} changed places	Đã đổi chỗ {}
+{} doubled	Đã nhân đôi {}
+{} has no blocks named like these.	{} không có khối nào mang tên như thế.
+{} moved	Đã di chuyển {}
+{} numbers painted	Đã tô {} con số
+{} taken out	Đã lấy ra {}
+{} words a second	{} từ mỗi giây
+{} {} of {}	{} {} trên {}
+{}: drag it along the model to move it, or away from it to take it out	{}: kéo dọc theo mô hình để di chuyển, hoặc kéo ra xa để lấy ra
+3-D scene	Cảnh 3D
+Add questions of your own.	Thêm câu hỏi của riêng bạn.
+Add the example to see how a plugin works.	Thêm ví dụ để xem một plugin hoạt động ra sao.
+Add two or more models here.	Thêm hai mô hình trở lên vào đây.
+After some rounds you see which one you really prefer.	Sau vài vòng, bạn sẽ thấy mình thực sự thích mô hình nào hơn.
+And as a program you can copy.	Và dưới dạng chương trình bạn có thể sao chép.
+And some that do not.	Và vài văn bản không có điểm đó.
+Ask the model something.	Hỏi mô hình điều gì đó.
+Ask the old and the new model the same question.	Hỏi mô hình cũ và mô hình mới cùng một câu.
+Ask what you like, and choose the better answer.	Hỏi gì tùy bạn, và chọn câu trả lời hay hơn.
+Build a world out of what the model just did.	Dựng một thế giới từ những gì mô hình vừa làm.
+Build one model from all slices, and see whether it still makes sense.	Ghép mọi đoạn thành một mô hình, và xem nó còn nói có nghĩa không.
+Can the file run hidden code? The answer is here.	Tệp có thể chạy mã ẩn không? Câu trả lời ở đây.
+Change its sizes, and see at once how big it gets.	Đổi các kích thước, và thấy ngay nó lớn đến đâu.
+Change one word of the prompt.	Đổi một từ trong prompt.
+Change the size, and see how much more work it takes.	Đổi kích thước, và xem tốn thêm bao nhiêu công sức.
+Check it: take a part out, and see whether the answer falls.	Kiểm tra lại: bỏ một phần ra, và xem câu trả lời có đổ không.
+Check what the card says against the file itself.	Đối chiếu những gì thẻ nói với chính tệp đó.
+Choose a kind of change.	Chọn một kiểu thay đổi.
+Choose a model file or a folder to keep an eye on.	Chọn một tệp mô hình hoặc thư mục để theo dõi.
+Choose a neuron by its number, or leave it empty.	Chọn một nơ-ron theo số, hoặc để trống.
+Choose a pair, such as positive and negative.	Chọn một cặp, chẳng hạn tích cực và tiêu cực.
+Choose a person, or write what somebody has liked so far.	Chọn một người, hoặc viết những gì ai đó đã thích đến giờ.
+Choose a question about the model.	Chọn một câu hỏi về mô hình.
+Choose a result to see what is in it, then open it.	Chọn một kết quả để xem bên trong có gì, rồi mở nó.
+Choose a second model.	Chọn mô hình thứ hai.
+Choose a text, or write your own.	Chọn một văn bản, hoặc tự viết.
+Choose a training folder with several saved steps.	Chọn một thư mục huấn luyện có vài bước đã lưu.
+Choose an exercise from this list.	Chọn một bài tập trong danh sách này.
+Choose another model.	Chọn một mô hình khác.
+Choose another voice or speed.	Chọn giọng khác hoặc tốc độ khác.
+Choose any page of the app.	Chọn bất kỳ trang nào của ứng dụng.
+Choose how deep the explanations go.	Chọn mức độ sâu của phần giải thích.
+Choose how far it looks ahead.	Chọn nó nhìn trước bao xa.
+Choose how hard to push.	Chọn đẩy mạnh đến đâu.
+Choose one, and its numbers show beside the list.	Chọn một nhóm, các con số của nó hiện cạnh danh sách.
+Choose the data and the kind of model here.	Chọn dữ liệu và loại mô hình ở đây.
+Choose the kind of model, and see its size before you download it.	Chọn loại mô hình và xem kích thước trước khi tải xuống.
+Choose the layer to look at.	Chọn lớp bạn muốn xem.
+Choose the model. The open one is taken by itself.	Chọn mô hình. Mô hình đang mở được tự động lấy.
+Choose what to look for, such as the feeling of a text.	Chọn thứ cần tìm, chẳng hạn cảm xúc của một văn bản.
+Choose what you need. This one is a good start for most computers.	Chọn thứ bạn cần. Đây là khởi đầu tốt cho hầu hết máy tính.
+Choose where the model will run. Here you see where it fits.	Chọn nơi mô hình sẽ chạy. Ở đây bạn thấy nó vừa với chỗ nào.
+Choose which layers it takes.	Chọn những lớp cần lấy.
+Choose which weak points to test.	Chọn những điểm yếu cần kiểm tra.
+Choose who the explanation is for.	Chọn phần giải thích dành cho ai.
+Choose your language. The app has 25.	Chọn ngôn ngữ của bạn. Ứng dụng có 25 ngôn ngữ.
+Clean it with one press. Every step can be undone.	Làm sạch chỉ với một lần nhấn. Bước nào cũng hoàn tác được.
+Click it to take a model apart	Bấm vào đây để tháo rời một mô hình
+Colour the points by a column.	Tô màu các điểm theo một cột.
+Colour the words by how sure the model was of each.	Tô màu các từ theo mức chắc chắn của mô hình ở mỗi từ.
+Come closer with these buttons, or by scrolling.	Lại gần hơn bằng các nút này, hoặc bằng cách cuộn.
+Compare all your earlier trainings.	So sánh mọi lần huấn luyện trước đây của bạn.
+Compare two prompts on the same task.	So sánh hai prompt trên cùng một nhiệm vụ.
+Compare two texts, such as one with a mistake and one without.	So sánh hai văn bản, chẳng hạn một bản có lỗi và một bản không.
+Compare with earlier runs and other models.	So sánh với các lần chạy trước và các mô hình khác.
+Compare with other machines.	So sánh với các máy khác.
+Connect an AI assistant with this.	Kết nối một trợ lý AI bằng cái này.
+Connect the assistant here.	Kết nối trợ lý ở đây.
+Copy a line to try it in a terminal.	Sao chép một dòng để thử trong terminal.
+Copy the commands that start it there.	Sao chép các lệnh khởi động nó ở đó.
+Drag blocks onto the canvas and connect them.	Kéo các khối vào bảng vẽ và nối chúng lại.
+Drag the pieces of a model, change its weights, teach it with your data, and compare both answers. The original file never changes.	Kéo các mảnh của mô hình, đổi trọng số, dạy nó bằng dữ liệu của bạn rồi so sánh hai câu trả lời. Tệp gốc không bao giờ thay đổi.
+Drop a file here, or write the name of a dataset.	Thả một tệp vào đây, hoặc viết tên một tập dữ liệu.
+Drop a picture here, or use the example.	Thả một hình ảnh vào đây, hoặc dùng ví dụ.
+Drop a recording here, or use the example.	Thả bản ghi âm vào đây, hoặc dùng ví dụ.
+Drop a table of numbers over time here, or use the example.	Thả một bảng số liệu theo thời gian vào đây, hoặc dùng ví dụ.
+Drop the logs of a training here.	Thả nhật ký của một lần huấn luyện vào đây.
+Drop your own file here, or keep the example.	Thả tệp của bạn vào đây, hoặc giữ ví dụ.
+Every block is a part of your model. Drag one away to take it out, or to a new place.	Mỗi khối là một phần của mô hình bạn. Kéo một khối ra xa để bỏ nó, hoặc sang chỗ mới.
+Every dot is one thing, every line a link. Pull to look around, click a dot to choose it.	Mỗi chấm là một thứ, mỗi đường là một liên kết. Kéo để nhìn quanh, bấm vào một chấm để chọn.
+Every number gives another picture. Press for the next one.	Mỗi con số cho một hình khác. Nhấn để xem hình tiếp theo.
+Every page shows you around	Trang nào cũng dẫn bạn đi một vòng
+Every part of the model is a box. Click one to read what it does.	Mỗi phần của mô hình là một ô. Bấm vào một ô để đọc xem nó làm gì.
+Every place in this landscape is a slightly different model.	Mỗi chỗ trong phong cảnh này là một mô hình hơi khác một chút.
+Every point is a word. Hold and pull to turn the cloud.	Mỗi điểm là một từ. Giữ và kéo để xoay đám mây.
+Every point is one row. Pull to turn, click a point to read it.	Mỗi điểm là một hàng. Kéo để xoay, bấm vào một điểm để đọc.
+Every square is one attention head. The colours show what it is good at.	Mỗi ô vuông là một đầu chú ý. Màu sắc cho thấy nó giỏi việc gì.
+Every word you do not know is explained here with a picture.	Mọi từ bạn chưa biết đều được giải thích ở đây bằng hình.
+Everything the app can do has a name you can write here.	Mọi việc ứng dụng làm được đều có một cái tên bạn có thể viết ở đây.
+Explain gravity in one sentence	Giải thích trọng lực trong một câu
+Fill an empty part with what is known about the model.	Điền phần còn trống bằng những gì đã biết về mô hình.
+Find a word among them.	Tìm một từ trong số đó.
+Find empty, doubled and strange rows.	Tìm các hàng trống, trùng lặp và lạ.
+Find every model on this computer.	Tìm mọi mô hình trên máy tính này.
+Find out whether the test was already in the training data.	Tìm hiểu xem bài kiểm tra đã có sẵn trong dữ liệu huấn luyện chưa.
+Find out which words and layers made the answer.	Tìm ra những từ và lớp nào đã tạo nên câu trả lời.
+Find out why it chose one word and not another.	Tìm hiểu vì sao nó chọn từ này mà không phải từ khác.
+Find rows whose label looks wrong.	Tìm những hàng có nhãn trông không đúng.
+Find the block you need.	Tìm khối bạn cần.
+Find the layer where the two part ways.	Tìm lớp nơi hai bên rẽ hướng.
+Find the layers that know it.	Tìm những lớp biết điều đó.
+Find where in the model this idea lives.	Tìm xem ý này nằm ở đâu trong mô hình.
+Fly through the layers from the first to the last.	Bay qua các lớp, từ lớp đầu đến lớp cuối.
+Follow one word through all layers.	Theo một từ đi qua mọi lớp.
+Gather the changes in a recipe.	Gom các thay đổi vào một công thức.
+Give a text the model may have learned by heart.	Đưa vào một văn bản mà mô hình có thể đã học thuộc.
+Give texts that have something in common.	Đưa vào những văn bản có điểm chung.
+Go from layer to layer: dots learn from the dots they are linked to.	Đi từ lớp này sang lớp khác: các chấm học từ những chấm nối với chúng.
+Go step by step to see what each layer does.	Đi từng bước để xem mỗi lớp làm gì.
+Go through the layers and heads. Each one looks for something else.	Đi qua các lớp và các đầu. Mỗi đầu tìm một thứ khác.
+Go through the picture one step at a time.	Đi qua hình, từng bước một.
+Go to another layer.	Sang một lớp khác.
+Good morning! How are you?	Chào buổi sáng! Bạn khỏe không?
+Got it	Đã hiểu
+Have it read aloud as it plays.	Nghe đọc thành tiếng trong khi hình chạy.
+Hello, world!	Chào thế giới!
+Hold and pull to look around, scroll to walk in.	Giữ và kéo để nhìn quanh, cuộn để bước vào.
+Hold and pull to turn it, scroll to come closer.	Giữ và kéo để xoay, cuộn để lại gần hơn.
+Hold and pull to turn the model round.	Giữ và kéo để xoay mô hình.
+I love this	Tôi rất thích cái này
+It is kept with the model and the place you were at.	Nó được giữ cùng với mô hình và chỗ bạn đang xem.
+Its wrong answers gather here, sorted by kind of mistake.	Các câu trả lời sai của nó gom lại ở đây, xếp theo loại lỗi.
+Keep it as a sound file.	Giữ lại thành tệp âm thanh.
+Know some of it already? A few questions find your place.	Đã biết một ít rồi? Vài câu hỏi sẽ tìm ra chỗ của bạn.
+Knowing is not using. This checks whether it matters.	Biết chưa phải là dùng. Phần này kiểm tra xem nó có quan trọng không.
+Lay out the words as points in space.	Xếp các từ thành những điểm trong không gian.
+Layer 3 looks strange	Lớp 3 trông lạ
+Leave out one expert after another, and see which ones the model needs.	Bỏ lần lượt từng expert, và xem mô hình cần những expert nào.
+Lessons can be read aloud. Turn the voice on or off here.	Bài học có thể được đọc thành tiếng. Bật hoặc tắt giọng đọc ở đây.
+Let a model read a protein and say what a change would do.	Để mô hình đọc một protein và cho biết một thay đổi sẽ gây ra điều gì.
+Let the app find groups in it.	Để ứng dụng tìm các nhóm trong đó.
+Let the model read many texts, and see what wakes each feature.	Cho mô hình đọc nhiều văn bản, và xem điều gì đánh thức mỗi đặc trưng.
+Listen to the voice. It is made on your computer.	Nghe giọng nói. Nó được tạo ngay trên máy của bạn.
+Listen to the weights as music.	Nghe trọng số như nghe nhạc.
+Look for new kinds of models in other projects.	Tìm các loại mô hình mới trong những dự án khác.
+Look for private things it may give away.	Tìm những điều riêng tư mà nó có thể để lộ.
+Look further around, or closer.	Nhìn ra xa hơn, hoặc lại gần hơn.
+Look through every token the model knows.	Lướt qua mọi token mà mô hình biết.
+Look up any word here. Each has its own picture.	Tra bất kỳ từ nào ở đây. Mỗi từ có hình riêng.
+Low is careful, high is more surprising.	Thấp thì thận trọng, cao thì bất ngờ hơn.
+Measure how fast this computer really is.	Đo xem máy tính này thực sự nhanh đến đâu.
+Measure where the time goes, layer by layer.	Đo xem thời gian đi đâu, từng lớp một.
+Mindbreaker takes a model apart, so you can change its pieces.	Mindbreaker tháo rời mô hình để bạn thay đổi từng mảnh.
+Mindbreaker: take any model apart	Mindbreaker: tháo rời bất kỳ mô hình nào
+More creativity gives more surprising words.	Sáng tạo hơn thì từ ngữ bất ngờ hơn.
+Move over one to read its numbers.	Di chuột lên một expert để đọc các con số của nó.
+Never show these	Đừng hiện những thẻ này nữa
+Open a messy example, or a table of your own.	Mở một ví dụ lộn xộn, hoặc bảng của riêng bạn.
+Open an example of an agent at work.	Mở một ví dụ về tác tử đang làm việc.
+Open an example, or a file of your own.	Mở một ví dụ, hoặc tệp của riêng bạn.
+Open one to play it again, as it happened.	Mở một lần chạy để phát lại, đúng như đã diễn ra.
+Open one with a press.	Mở một mô hình chỉ với một lần nhấn.
+Or ask a question of your own.	Hoặc đặt câu hỏi của riêng bạn.
+Or drop a model file anywhere on this window to open it.	Hoặc thả tệp mô hình vào bất cứ đâu trong cửa sổ này để mở.
+Or go through it line by line and watch every value.	Hoặc đi qua từng dòng và theo dõi mọi giá trị.
+Or look for relatives among all your models.	Hoặc tìm họ hàng trong số tất cả mô hình của bạn.
+Or save it as a file.	Hoặc lưu thành tệp.
+Or see the same words on a flat map.	Hoặc xem chính các từ đó trên bản đồ phẳng.
+Or take one of the ready ideas.	Hoặc lấy một ý tưởng có sẵn.
+Or take one that comes with the app.	Hoặc lấy một mô hình có sẵn trong ứng dụng.
+Or teach a finished model something new with your own data.	Hoặc dạy một mô hình có sẵn điều mới bằng dữ liệu của bạn.
+Or test it here at once.	Hoặc thử ngay tại đây.
+Or try many words at once.	Hoặc thử nhiều từ cùng lúc.
+Or walk around inside it with a headset.	Hoặc đi dạo bên trong nó bằng kính.
+Other kinds of models are here to compare with yours.	Ở đây có các loại mô hình khác để so với của bạn.
+Pages no longer show what to do when you first open them. Settings brings it back.	Các trang sẽ không còn chỉ cách dùng khi bạn mở lần đầu. Vào Cài đặt để bật lại.
+Parts of one are put into the other, to find the part that decides.	Các phần của câu này được đặt vào câu kia, để tìm phần quyết định.
+Play it again and see every step it took.	Phát lại và xem từng bước nó đã làm.
+Practice what you learned with short exercises.	Luyện lại những gì đã học bằng các bài tập ngắn.
+Press here to see the model at work, step by step.	Nhấn vào đây để xem mô hình làm việc, từng bước một.
+Pull the map to move it. Click a part to read what it does.	Kéo bản đồ để di chuyển. Bấm vào một phần để đọc xem nó làm gì.
+Pull to move the plan, scroll to come closer.	Kéo để di chuyển sơ đồ, cuộn để lại gần hơn.
+Pull to turn it. Valleys are good models.	Kéo để xoay. Thung lũng là những mô hình tốt.
+Push the model toward a word, and see how its answer changes.	Đẩy mô hình về phía một từ, và xem câu trả lời thay đổi ra sao.
+Read a genome along its whole length.	Đọc một bộ gen theo suốt chiều dài của nó.
+Read every question with the model's answer.	Đọc từng câu hỏi cùng câu trả lời của mô hình.
+Read the answer with and without the push, side by side.	Đọc câu trả lời khi có và không có cú đẩy, cạnh nhau.
+Reading a prompt and writing a word cost different work. Compare them.	Đọc một prompt và viết một từ tốn công khác nhau. Hãy so sánh hai việc đó.
+Run a test, and see how good or fast the model is.	Chạy một bài kiểm tra, và xem mô hình tốt hay nhanh đến đâu.
+Run it and see what it prints. Nothing on your computer can break.	Chạy nó và xem nó in ra gì. Không có gì trên máy bạn bị hỏng được đâu.
+Run it to see which texts mean nearly the same.	Chạy để xem những văn bản nào có nghĩa gần giống nhau.
+Run it, and read the answer below.	Chạy nó, và đọc câu trả lời bên dưới.
+Run it, and see the numbers go through every layer.	Chạy nó, và xem các con số đi qua từng lớp.
+Run the whole flow, from left to right.	Chạy toàn bộ dòng chảy, từ trái sang phải.
+Save all of it as a report.	Lưu tất cả thành một báo cáo.
+Save the card, ready to publish.	Lưu thẻ, sẵn sàng để đăng.
+Say in your own words what should change.	Nói theo cách của bạn điều gì cần thay đổi.
+Say what the picture should show.	Nói xem hình nên có gì.
+Scan every weight, slice by slice.	Quét từng trọng số, hết lát này đến lát khác.
+Search Kaggle for models and data here.	Tìm mô hình và dữ liệu trên Kaggle ở đây.
+Search more than a thousand algorithms.	Tìm trong hơn một nghìn thuật toán.
+See an example first.	Xem một ví dụ trước.
+See how much each word helped.	Xem mỗi từ đã giúp được bao nhiêu.
+See how much of it the model can say on its own.	Xem mô hình tự nói lại được bao nhiêu.
+See how surprising each word is for the model. Lower is better.	Xem mỗi từ gây bất ngờ cho mô hình đến mức nào. Càng thấp càng tốt.
+See how the answer changes with it.	Xem câu trả lời thay đổi theo ra sao.
+See how the model changed while it learned.	Xem mô hình đã thay đổi ra sao trong khi học.
+See it in charts.	Xem nó trong biểu đồ.
+See its curves, and what they say about it.	Xem các đường cong của nó, và chúng nói gì về nó.
+See the important ones first.	Xem những cái quan trọng trước.
+See the model's guess after every layer. Watch the answer come up.	Xem mô hình đoán gì sau mỗi lớp. Theo dõi câu trả lời hiện dần lên.
+See the most important things to do on this page, acted out	Xem diễn lại những việc quan trọng nhất trên trang này
+See the result in another way.	Xem kết quả theo cách khác.
+See the same as a chance for each layer.	Xem điều đó dưới dạng xác suất ở mỗi lớp.
+See the sound as the model sees it.	Xem âm thanh theo cách mô hình nhìn thấy.
+See the weights as a picture instead of numbers.	Xem trọng số dưới dạng hình thay cho con số.
+See this for every layer. One that stands out deserves a look.	Xem điều này ở mọi lớp. Lớp nào nổi bật thì đáng để nhìn kỹ.
+See what differs, from the shape down to every weight.	Xem có gì khác, từ hình dạng cho đến từng trọng số.
+See what each earlier choice did for the answer.	Xem mỗi lựa chọn trước đó góp gì vào câu trả lời.
+See what is in every column.	Xem mỗi cột có gì.
+See what the model costs with daily use.	Xem mô hình tốn bao nhiêu nếu dùng hằng ngày.
+See what the model keeps in memory after every word.	Xem mô hình giữ gì trong bộ nhớ sau mỗi từ.
+See when it made up its mind about one word.	Xem nó quyết định về một từ vào lúc nào.
+See where it was sure and still wrong.	Xem chỗ nào nó chắc chắn mà vẫn sai.
+See whether it stays the same when you ask again.	Xem nó có giữ nguyên khi bạn hỏi lại không.
+See whether one was made from the other.	Xem mô hình này có được làm ra từ mô hình kia không.
+See whether there is a newer version.	Xem có phiên bản mới hơn không.
+See whether your computer has room for this model.	Xem máy bạn có đủ chỗ cho mô hình này không.
+See which dots the model thinks are alike.	Xem mô hình cho rằng những chấm nào giống nhau.
+See which expert takes care of which word.	Xem expert nào lo cho từ nào.
+See which experts the model has, and how big each one is.	Xem mô hình có những expert nào, và mỗi expert lớn cỡ nào.
+See which languages need more tokens for the same words.	Xem ngôn ngữ nào cần nhiều token hơn cho cùng những lời đó.
+See which parts of the model need the most memory.	Xem những phần nào của mô hình cần nhiều bộ nhớ nhất.
+See which parts of the picture it looked at.	Xem nó đã nhìn vào những phần nào của hình.
+See which parts work together to make the answer.	Xem những phần nào phối hợp để tạo ra câu trả lời.
+See which rows are hard for this model.	Xem những hàng nào khó với mô hình này.
+See which texts wake it, and what it does then.	Xem văn bản nào đánh thức nó, và khi đó nó làm gì.
+See which words each word looks back at.	Xem mỗi từ nhìn lại những từ nào.
+See which words it looked at for each word it wrote.	Xem nó đã nhìn vào những từ nào khi viết mỗi từ.
+Set your electricity price.	Đặt giá điện của bạn.
+Show me	Chỉ cho tôi
+Show me on first visit	Chỉ cho tôi ở lần mở đầu tiên
+Show me what I can do on this page	Chỉ cho tôi những gì có thể làm trên trang này
+Show only the rows with a word in them.	Chỉ hiện những hàng có chứa một từ nào đó.
+Show them all again	Hiện lại tất cả
+Show what to do the first time a page is opened	Chỉ những việc có thể làm khi một trang được mở lần đầu
+Simple shows the everyday pages, Advanced shows all.	Đơn giản hiện các trang dùng hằng ngày, Nâng cao hiện tất cả.
+Spectra compare how the layers use their weights.	Phổ giúp so sánh cách các lớp dùng trọng số của mình.
+Start again with nothing in its memory.	Bắt đầu lại với bộ nhớ trống.
+Start from a known design.	Bắt đầu từ một thiết kế quen thuộc.
+Start here: a small model opens at once, without a download.	Bắt đầu ở đây: một mô hình nhỏ mở ra ngay, không cần tải xuống.
+Start with the first lesson. Each one is short and has a moving picture.	Bắt đầu với bài học đầu tiên. Bài nào cũng ngắn và có hình động.
+Start, and watch the mistakes get fewer.	Bắt đầu, và xem lỗi ít dần đi.
+Still not clear? Ask in your own words.	Vẫn chưa rõ? Hãy hỏi theo cách của bạn.
+Stop whenever you like, and go step by step.	Dừng lại lúc nào tùy bạn, rồi đi từng bước.
+Switch the best ones off, and see how much worse the model gets.	Tắt những đầu giỏi nhất, và xem mô hình kém đi bao nhiêu.
+Take a slice of layers from a model.	Lấy một đoạn lớp từ một mô hình.
+Take all your notes with you.	Mang theo mọi ghi chú của bạn.
+Take an example text, or your own.	Lấy một văn bản mẫu, hoặc văn bản của bạn.
+Take an example, or drop your own table.	Lấy một ví dụ, hoặc thả bảng của bạn.
+Take an example: two questions that differ in one word.	Lấy một ví dụ: hai câu hỏi chỉ khác nhau một từ.
+Take it as LaTeX or Markdown.	Lấy nó dưới dạng LaTeX hoặc Markdown.
+Take the example quiz, or a file of your own questions.	Dùng bộ câu hỏi mẫu, hoặc một tệp câu hỏi của bạn.
+Take the example, or a file with a model's answers.	Dùng ví dụ, hoặc một tệp chứa câu trả lời của mô hình.
+Teach a small helper that finds clearer features.	Dạy một trợ thủ nhỏ biết tìm những đặc trưng rõ ràng hơn.
+Teach it with your own data. The original file never changes.	Dạy nó bằng dữ liệu của bạn. Tệp gốc không bao giờ thay đổi.
+Test the agent on many tasks at once.	Thử tác tử với nhiều nhiệm vụ cùng lúc.
+Test the model in Eval first.	Hãy kiểm tra mô hình trong Đánh giá trước.
+Test whether the explanation holds.	Kiểm tra xem lời giải thích có đứng vững không.
+The app then does each step of the search, and shows what it found.	Ứng dụng sẽ làm từng bước tìm kiếm và cho thấy nó tìm được gì.
+The assistant makes a plan. Nothing happens until you agree.	Trợ lý lập kế hoạch. Không có gì xảy ra cho đến khi bạn đồng ý.
+The brighter a place, the more it decides. Click it for details.	Chỗ nào càng sáng thì càng quyết định. Bấm vào để xem chi tiết.
+The capital of France is	Thủ đô của nước Pháp là
+The cat sat because it was tired	Con mèo ngồi xuống vì nó mệt
+The cat sits on the mat	Con mèo ngồi trên tấm thảm
+The first time you open a page, a pointer acts out the most important things to do there.	Lần đầu bạn mở một trang, một con trỏ sẽ làm mẫu những việc quan trọng nhất ở đó.
+The first time you open a page, a pointer acts out the most important things to do there. Press Show me at the top of a page to see them again.	Lần đầu bạn mở một trang, một con trỏ sẽ làm mẫu những việc quan trọng nhất ở đó. Nhấn “Chỉ cho tôi” ở đầu trang để xem lại.
+The model answers again and again, each time with one part hidden.	Mô hình trả lời hết lần này đến lần khác, mỗi lần giấu đi một phần.
+The model answers every question, and you see its score.	Mô hình trả lời mọi câu hỏi, và bạn thấy điểm của nó.
+The model gets tricky questions, and you see which ones it fails.	Mô hình nhận các câu hỏi hóc búa, và bạn thấy nó vấp ở câu nào.
+The model reads all of it first, then writes its answer.	Mô hình đọc hết trước, rồi mới viết câu trả lời.
+The model reads it once. Then click a word to see what it did with it.	Mô hình đọc nó một lần. Rồi bấm vào một từ để xem nó đã làm gì với từ đó.
+The model says how the line goes on, and how sure it is.	Mô hình cho biết đường này đi tiếp ra sao, và nó chắc đến mức nào.
+The model says what it sees.	Mô hình nói nó thấy gì.
+The model says what they may like next.	Mô hình cho biết họ có thể thích gì tiếp theo.
+The model writes down what it hears.	Mô hình viết ra những gì nó nghe được.
+The model writes, and every layer's thoughts become a landscape.	Mô hình viết, và suy nghĩ của mỗi lớp trở thành một phong cảnh.
+The report says in words whether anything is wrong with the weights.	Báo cáo nói bằng lời xem trọng số có gì bất ổn không.
+The same in plain words.	Cũng điều đó, bằng lời dễ hiểu.
+The same steps as equations.	Vẫn các bước đó, dưới dạng phương trình.
+The slowest parts come first.	Những phần chậm nhất đứng đầu.
+The spectrum shows how much of the matrix is really used.	Phổ cho thấy bao nhiêu phần của ma trận thực sự được dùng.
+The table is brown	Cái bàn màu nâu
+The way of marking is chosen for you. Change it here.	Cách chấm điểm đã được chọn sẵn cho bạn. Đổi ở đây.
+Then open the address shown here in the headset, and walk into the model.	Rồi mở địa chỉ hiện ở đây trong kính, và bước vào bên trong mô hình.
+Then see how much of its quality it keeps.	Rồi xem nó giữ lại được bao nhiêu chất lượng.
+Then test that it really answers.	Rồi kiểm tra xem nó có thực sự trả lời không.
+Then train it on this computer.	Rồi huấn luyện nó trên máy tính này.
+Then turn the idea up or down, and read the answer.	Rồi tăng hoặc giảm ý đó, và đọc câu trả lời.
+Then write a changed copy. The original stays as it is.	Rồi ghi một bản sao đã thay đổi. Bản gốc vẫn giữ nguyên.
+There it is: drag a block and ask both	Nó đây rồi: kéo một khối rồi hỏi cả hai
+These equations use your model's real sizes. Move over a sign to see what it means.	Các phương trình này dùng kích thước thật của mô hình bạn. Di chuột lên một ký hiệu để xem nghĩa của nó.
+They answer side by side.	Chúng trả lời cạnh nhau.
+This button always takes you to a good next page.	Nút này luôn đưa bạn đến một trang tiếp theo phù hợp.
+Tick this to follow a training while it runs.	Đánh dấu ô này để theo dõi một lần huấn luyện đang chạy.
+Tick this to look at words it writes itself too.	Đánh dấu ô này để xem cả những từ do chính nó viết.
+To be, or not to be	Tồn tại hay không tồn tại
+Try them before anything is written.	Thử chúng trước khi ghi bất cứ thứ gì.
+Turn a part up, down or off.	Tăng, giảm hoặc tắt một phần.
+Turn a protein in 3-D.	Xoay một protein trong 3D.
+Turn it on, and other programs on this computer can use the model.	Bật lên, và các chương trình khác trên máy này có thể dùng mô hình.
+Turn it on. Headset and computer must be on the same Wi-Fi.	Bật lên. Kính và máy tính phải dùng chung một mạng Wi-Fi.
+Two minutes that show what the app can do.	Hai phút cho thấy ứng dụng làm được gì.
+Two models answer without their names.	Hai mô hình trả lời mà không nêu tên.
+Watch it run, step by step.	Xem nó chạy, từng bước một.
+Watch it think: every word goes up through the layers.	Xem nó suy nghĩ: mỗi từ đi lên qua các lớp.
+Watch one picture turn slowly into another.	Xem một hình từ từ biến thành hình khác.
+Watch one real training step on your model. The file does not change.	Xem một bước huấn luyện thật trên mô hình của bạn. Tệp không thay đổi.
+Watch the picture come out of noise, step by step.	Xem hình hiện dần ra từ nhiễu, từng bước một.
+What you measured becomes the page of a paper.	Những gì bạn đo được trở thành một trang của bài báo khoa học.
+What you run is kept here.	Những gì bạn chạy được giữ ở đây.
+When it says 90% sure, is it right 9 times out of 10? This finds out.	Khi nó nói chắc 90%, nó có đúng 9 trên 10 lần không? Ở đây bạn sẽ biết.
+Whenever it changes, you see what changed in the weights.	Mỗi khi nó thay đổi, bạn thấy trọng số đã đổi những gì.
+Where the model comes from, and what you may do with it.	Mô hình đến từ đâu, và bạn được làm gì với nó.
+Write a message. Enter sends it.	Viết một tin nhắn. Nhấn Enter để gửi.
+Write a part of its name.	Viết một phần tên của nó.
+Write a prompt that stops before the answer.	Viết một prompt dừng ngay trước câu trả lời.
+Write a prompt.	Viết một prompt.
+Write a sentence.	Viết một câu.
+Write a task and a text, in one line.	Viết một nhiệm vụ và một đoạn văn bản, trên cùng một dòng.
+Write a text, and the model turns it into numbers that hold its meaning.	Viết một đoạn văn bản, mô hình sẽ biến nó thành những con số mang ý nghĩa của nó.
+Write a text. Each token becomes a block you can look at.	Viết một đoạn văn bản. Mỗi token thành một khối để bạn ngắm.
+Write a word to find it. Words near it mean nearly the same.	Viết một từ để tìm nó. Các từ ở gần có nghĩa gần giống nhau.
+Write anything, and see how the model cuts it into tokens.	Viết gì cũng được, rồi xem mô hình cắt nó thành token ra sao.
+Write one question for all of them.	Viết một câu hỏi cho tất cả.
+Write or paste a text.	Viết hoặc dán một đoạn văn bản.
+Write part of a name to find a group of weights.	Viết một phần tên để tìm một nhóm trọng số.
+Write the name of a part to fly there.	Viết tên một phần để bay đến đó.
+Write what it should say.	Viết điều nó nên nói.
+Write what you are looking for. Millions of models are here.	Viết thứ bạn đang tìm. Ở đây có hàng triệu mô hình.
+Write what you noticed.	Viết điều bạn nhận thấy.
+Write your program here.	Viết chương trình của bạn ở đây.
+Your own plugins show here, and you decide what each may do.	Plugin của bạn hiện ở đây, và bạn quyết định mỗi plugin được làm gì.
+a red fox in the snow	một con cáo đỏ trong tuyết
+a small chat model	một mô hình chat nhỏ
+flowers	hoa
+keep only the first 12 layers	chỉ giữ 12 lớp đầu tiên
+rose	hoa hồng

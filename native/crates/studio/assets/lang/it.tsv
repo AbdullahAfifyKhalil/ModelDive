@@ -9793,8 +9793,8 @@ Score the fine-tuned adapter against your base model on held-out prompts.	Valuta
 Scrub to that layer and inspect which tokens the heads are actually attending to.	Spostati su quel livello e osserva quali token stanno effettivamente osservando le teste.
 Search all views, workflows, and actions (⌘K)	Cerca tutte le viste, i flussi e le azioni (⌘K)
 Self-contained report with charts, prompt, layer/head, runs & notes	Report autonomo con grafici, prompt, livello/testa, esecuzioni e note
-Show all 95 pro tools →	Mostra tutti i 95 strumenti pro →
-Show all 95 pro views in the sidebar	Mostra tutte le 95 viste pro nella barra laterale
+Show all 96 pro tools →	Mostra tutti i 96 strumenti pro →
+Show all 96 pro views in the sidebar	Mostra tutte le 96 viste pro nella barra laterale
 Shrink a model for my computer	Riduci un modello per il mio computer
 Simple	Semplice
 Software updates	Aggiornamenti software
@@ -9968,7 +9968,7 @@ votes	voti
 25 Languages	25 lingue
 3-D & VR	3-D e VR
 36 Formats	36 formati
-95 Views	95 viste
+96 Views	96 viste
 Activation patching needs non-empty prompts.	Il patching delle attivazioni richiede prompt non vuoti.
 Active RAM: {} MB	RAM attiva: {} MB
 Algorithms (1,041)	Algoritmi (1.041)
@@ -10068,7 +10068,7 @@ A blueprint of how data flows from input tokens through layers to the final next
 A model's identity card: how many parameters (weights) and stacked layers make up its brain.	La carta d'identità del modello: quanti parametri (pesi) e strati impilati formano il suo cervello.
 AI reads numbers, not letters. Every coloured piece below is one token ID fed into the network.	L'IA legge numeri, non lettere. Ogni blocco colorato sotto è un ID di token inviato alla rete.
 Active workspace modules	Moduli dell’area di lavoro attivi
-All 95 views, full controls, and telemetry in the top and status bars.	Tutte le 95 viste, controlli completi e telemetria nella barra superiore e di stato.
+All 96 views, full controls, and telemetry in the top and status bars.	Tutte le 96 viste, controlli completi e telemetria nella barra superiore e di stato.
 AlphaFold 3-D Proteins, Genomics, Datasets, Datasets 3-D & Recordings	Proteine 3D AlphaFold, genomica, dataset, dataset 3D e registrazioni
 Attention & Inside Layers	Attenzione e Strati Interni
 Back to Overview	Torna alla Panoramica
@@ -10210,7 +10210,7 @@ Show a calm plain-English explanation strip at the top of key views in Simple mo
 Show machine learning & AI algorithms	Mostra algoritmi di machine learning e IA
 Show plain-English beginner guides inside views	Mostra guide chiare per principianti dentro le viste
 Shrink, fine-tune & build	Riduci, addestra e costruisci
-Simple keeps everyday tools calm and focused; Advanced unlocks all 95 pro views and controls.	Semplice mantiene calmi gli strumenti quotidiani; Avanzato sblocca tutte le 95 viste pro.
+Simple keeps everyday tools calm and focused; Advanced unlocks all 96 pro views and controls.	Semplice mantiene calmi gli strumenti quotidiani; Avanzato sblocca tutte le 96 viste pro.
 Skip for now	Salta per ora
 Skip setup	Salta configurazione
 Skip this version	Salta questa versione
@@ -10226,7 +10226,7 @@ Steady	Costante
 Step through neural network equations at Beginner level with plain explanations.	Segui le equazioni delle reti neurali al livello Principiante con spiegazioni chiare.
 Stream remote models straight from the Hugging Face Hub	Trasmetti modelli remoti direttamente da Hugging Face Hub
 Style & pace	Stile e ritmo
-Switch the whole app between Simple (calm, essential tools) and Advanced (all 95 pro views & controls)	Alterna l'intera app tra Semplice (calmo, strumenti essenziali) e Avanzato (tutte le 95 viste pro)
+Switch the whole app between Simple (calm, essential tools) and Advanced (all 96 pro views & controls)	Alterna l'intera app tra Semplice (calmo, strumenti essenziali) e Avanzato (tutte le 96 viste pro)
 Switch to Advanced layout	Passa al layout Avanzato
 Switch to Simple layout	Passa al layout Semplice
 Taking a course or self-studying — interactive visuals & intuition	Stai seguendo un corso o studiando da solo — visuali interattivi e intuizione
@@ -10278,7 +10278,7 @@ Nice! Press ⌘K anytime to jump even faster	Ottimo! Premi ⌘K in qualsiasi mom
 Open a model — or try the demo	Apri un modello — o prova la demo
 Personalise ModelDive anytime	Personalizza ModelDive quando vuoi
 Sidebar	Barra laterale
-Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 95 pro views.	Semplice mantiene puliti gli strumenti quotidiani. Passa ad Avanzato quando vuoi tutte le 95 viste pro.
+Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 96 pro views.	Semplice mantiene puliti gli strumenti quotidiani. Passa ad Avanzato quando vuoi tutte le 96 viste pro.
 Simple or Advanced, anytime	Semplice o Avanzato, in ogni momento
 Stuck on a chart or term? Open Ask AI anytime — it sees your active view and explains it clearly.	Dubbi su un grafico o un termine? Apri Ask AI quando vuoi: vede la vista attiva e te la spiega chiaramente.
 Switched live! Watch the sidebar update	Cambiato dal vivo! Guarda la barra laterale aggiornarsi
@@ -19969,3 +19969,641 @@ zip(said, truth) walks through both lists together. Count the hits and divide.	z
 {} words were said. {} were swapped, {} are missing, {} were added. What is the word error rate in %?	Sono state dette {} parole. Scambiate: {}, mancanti: {}, aggiunte: {}. Qual è il tasso di errore sulle parole in %?
 {} × {} × {} = {} runs to try	{} × {} × {} = {} esecuzioni da provare
 “{}”: with no blank between them, two l became one	«{}»: senza un vuoto in mezzo, due l sono diventate una
+"{}" is not a number, and this model answers with a number.	«{}» non è un numero, e questo modello risponde con un numero.
+"{}" is not one of the answers this model can give ({}…).	«{}» non è una delle risposte che questo modello può dare ({}…).
+0-15, 20 (blank: all)	0-15, 20 (vuoto: tutti)
+A behaviour is changed too, and that lives in the weights only after saving. Save a copy and open it.	È cambiato anche un comportamento, che entra nei pesi solo dopo il salvataggio. Salva una copia e aprila.
+A copy is a model like any other. A small .mindbreaker file only holds the changes and opens the model with them.	Una copia è un modello come tutti gli altri. Un piccolo file .mindbreaker contiene solo le modifiche e apre il modello con quelle.
+A file (blank: the model's own example)	Un file (vuoto: l’esempio del modello)
+A list of changes	Un elenco di modifiche
+A model is a stack of blocks. Take one out, ask the same question again, and you see what it was good for.	Un modello è una pila di blocchi. Togline uno, rifai la stessa domanda e vedi a che cosa serviva.
+A model needs at least one block here.	Qui un modello ha bisogno di almeno un blocco.
+A model with blocks of the same shape	Un modello con blocchi della stessa forma
+Also try a random push of the same size	Prova anche una spinta casuale della stessa misura
+Analysing models	Analizzare modelli
+Any model works: open one, and it lies here in pieces.	Va bene qualsiasi modello: aprine uno e lo trovi qui a pezzi.
+Arrows show behaviours, which only language models have.	Le frecce mostrano i comportamenti, che solo i modelli linguistici hanno.
+As it is now	Com’è adesso
+As it was	Com’era
+Ask for a change in words	Chiedi una modifica a parole
+Asking both about your data	Domande a entrambi sui tuoi dati
+Asking the changed model	Domanda al modello modificato
+Asking the model as it was	Domanda al modello com’era
+Asking with a random push	Domanda con una spinta casuale
+Attention heads (press to silence)	Teste di attenzione (premi per silenziare)
+Behaviour	Comportamento
+Behaviour changed	Comportamento modificato
+Behaviours are found in language models that write. For this model, use Shape, Weights and Teach.	I comportamenti si trovano nei modelli linguistici che scrivono. Per questo modello usa Forma, Pesi e Istruisci.
+Best so far	Il migliore finora
+Block {} of another model	Blocco {} di un altro modello
+Block {} of another model put in	Blocco {} di un altro modello inserito
+Blocks taken out: {}. Right answers: {}	Blocchi tolti: {}. Risposte giuste: {}
+Both answers	Le due risposte
+Brighter blocks tell the two kinds of text apart better.	I blocchi più luminosi distinguono meglio i due tipi di testo.
+Brighter pieces are further from the original.	I pezzi più luminosi sono più lontani dall’originale.
+Brighter pieces hold more weights.	I pezzi più luminosi contengono più pesi.
+Bring a block from another model	Porta un blocco da un altro modello
+Build one model out of several	Costruisci un modello da più modelli
+Change one thing at a time. After two changes at once, you cannot tell which one helped.	Cambia una cosa alla volta. Dopo due modifiche insieme non puoi dire quale ha aiutato.
+Change places with	Scambia di posto con
+Change the picture	Cambia la vista
+Change weights	Cambia i pesi
+Changes: {}. The model file is still the same.	Modifiche: {}. Il file del modello è sempre lo stesso.
+Cheerful / Gloomy	Allegro / Cupo
+Choose a folder of pictures that the made ones should be more like.	Scegli una cartella di immagini a cui quelle create dovrebbero somigliare di più.
+Choose a graph with known answers first.	Scegli prima un grafo con risposte note.
+Choose a piece	Scegli un pezzo
+Choose the data to teach with first.	Scegli prima i dati con cui istruirlo.
+Clearest after block {}: {} of {} texts sorted right.	Più chiaro dopo il blocco {}: {} testi su {} classificati bene.
+Column {} changed	Colonna {} modificata
+Compare every weight with another model	Confronta ogni peso con un altro modello
+Connects models, data and tools into one flow with blocks you drag.	Collega modelli, dati e strumenti in un unico flusso, con blocchi da trascinare.
+Converting models	Convertire modelli
+Directions	Direzioni
+Distance of its guesses	Distanza delle sue ipotesi
+Done again: {}	Ripetuto: {}
+Double	Raddoppia
+Double a block	Raddoppia un blocco
+Double it	Raddoppialo
+Double the column	Raddoppia la colonna
+Double the row	Raddoppia la riga
+Drag over the numbers to paint them. Blue and red are the two signs, strong colours large numbers.	Trascina sui numeri per dipingerli. Blu e rosso sono i due segni, i colori forti i numeri grandi.
+Drop here to double it	Lascialo qui per raddoppiarlo
+Drop here to take it out	Lascialo qui per toglierlo
+Each of these works on a copy with your changes, which then becomes the open model.	Ognuno di questi lavora su una copia con le tue modifiche, che poi diventa il modello aperto.
+Edit with recipes: remove, prune, teach a fact	Modifica con le ricette: rimuovi, sfoltisci, insegna un fatto
+Editing models	Modificare modelli
+Eight engines, all our own	Otto motori, tutti nostri
+Every model at work in 3-D, on the screen or in a headset. Language models become a world to walk through.	Ogni modello al lavoro in 3D, sullo schermo o in un visore. I modelli linguistici diventano un mondo da attraversare.
+Everything else that can be done to a model.	Tutto il resto che si può fare con un modello.
+Everything put back	Tutto rimesso a posto
+Explode	Esplodi
+Find a behaviour	Trova un comportamento
+Find a behaviour first (Behaviour, on the side): then arrows show which way it points after every block.	Trova prima un comportamento (Comportamento, di lato): poi le frecce mostrano dove punta dopo ogni blocco.
+Find again	Cerca di nuovo
+Find it	Trovalo
+From column	Dalla colonna
+From nothing, by fine-tuning with LoRA, or by teaching any kind of model in Mindbreaker, with your own data.	Da zero, con il fine-tuning LoRA, o istruendo qualsiasi tipo di modello in Mindbreaker, con i tuoi dati.
+From row	Dalla riga
+From the feed-forward part	Dalla parte feed-forward
+Give a folder of pictures. Small changes that make its own pictures more like them are kept.	Dai una cartella di immagini. Le piccole modifiche che rendono le sue immagini più simili a quelle restano.
+Give a folder with one folder of pictures for each answer.	Dai una cartella con una cartella di immagini per ogni risposta.
+Give a table of numbers over time. It foresees stretches that are already known, and small changes that come closer are kept.	Dai una tabella di numeri nel tempo. Prevede tratti già noti, e le piccole modifiche che si avvicinano di più restano.
+Give a table with the right answer in its last column, or a folder with one folder of pictures for each answer. The last layer learns from it; every fifth example is kept back to judge by.	Dai una tabella con la risposta giusta nell’ultima colonna, o una cartella con una cartella di immagini per ogni risposta. L’ultimo strato impara da lì; un esempio su cinque viene tenuto da parte per giudicare.
+Give a table with what is asked and the right answer in its last column, or a folder with one folder for each answer. Small changes that answer better are kept; every fifth example is kept back to judge by.	Dai una tabella con quello che si chiede e la risposta giusta nell’ultima colonna, o una cartella con una cartella per ogni risposta. Le piccole modifiche che rispondono meglio restano; un esempio su cinque viene tenuto da parte per giudicare.
+Give a table: a description and a picture on each line. Small changes that paint closer to the pictures are kept. This takes long.	Dai una tabella: su ogni riga una descrizione e un’immagine. Le piccole modifiche che dipingono più vicino alle immagini restano. Ci vuole molto tempo.
+Give a table: a text and a recording of it on each line. Small changes that sound closer to the recordings are kept.	Dai una tabella: su ogni riga un testo e una sua registrazione. Le piccole modifiche che suonano più vicine alle registrazioni restano.
+Give at least four examples: a table with what is asked and the answer in its last column, a folder with one folder for each answer, or recordings with a text of the same name beside each.	Dai almeno quattro esempi: una tabella con quello che si chiede e la risposta nell’ultima colonna, una cartella con una cartella per ogni risposta, o registrazioni con accanto a ciascuna un testo dello stesso nome.
+Give at least two texts with the behaviour and two without it, one on each line.	Dai almeno due testi con il comportamento e due senza, uno per riga.
+Give texts, or questions with their answers. The model as it stands here learns from them, and what it learned becomes one more change you can undo.	Dai dei testi, o delle domande con le risposte. Il modello così com’è qui impara da loro, e quello che ha imparato diventa un’altra modifica che puoi annullare.
+Go on with it	Continua con questo
+Head {} silenced	Testa {} silenziata
+Heat	Calore
+How close its answers are	Quanto sono vicine le sue risposte
+How do you feel about rainy days?	Che cosa pensi delle giornate di pioggia?
+How far each piece moved	Di quanto si è spostato ogni pezzo
+How loud	Quanto forte
+How many blocks it reaches	Quanti blocchi raggiunge
+If the random push changes the answer as much, it is the push and not the behaviour.	Se la spinta casuale cambia altrettanto la risposta, dipende dalla spinta e non dal comportamento.
+In games it had not played before, it gets {} points; before {}.	In partite che non aveva mai giocato ottiene {} punti; prima {}.
+It answers about a graph whose answers are known. Small changes that answer better are kept. Blank: the graph it was made for.	Risponde su un grafo di cui si conoscono le risposte. Le piccole modifiche che rispondono meglio restano. Vuoto: il grafo per cui è stato fatto.
+It answers with {} numbers: {}…	Risponde con {} numeri: {}…
+It cannot stand there.	Lì non può stare.
+It guesses what its users chose last. Small changes that guess better are kept. No data is needed when its own is beside it.	Indovina che cosa hanno scelto per ultimo i suoi utenti. Le piccole modifiche che indovinano meglio restano. Non servono dati quando i suoi sono accanto al modello.
+It has grown	È cresciuto
+It holds no numbers that can be read.	Non contiene numeri leggibili.
+It is damaged	È danneggiato
+It is there already.	È già lì.
+It plays its own game again and again. Small changes that win more points are kept. No data is needed.	Gioca al suo gioco ancora e ancora. Le piccole modifiche che fanno più punti restano. Non servono dati.
+Its error on what was kept back went from {} to {} (less is better).	Il suo errore su ciò che era tenuto da parte è passato da {} a {} (meno è meglio).
+Its game is not built in.	Il suo gioco non è incluso.
+Keep it	Tienilo
+Keep the length of the weights	Mantieni la lunghezza dei pesi
+Keep the list to do the same again later. Or save a whole new model when you like the result.	Conserva l’elenco per rifare la stessa cosa più tardi. Oppure salva un modello tutto nuovo quando il risultato ti piace.
+Let a piece go	Lascia un pezzo
+Let go and it changes places with {}	Lascia e si scambia di posto con {}
+Let go to double {}	Lascia per raddoppiare {}
+Let go to put it at the end	Lascia per metterlo alla fine
+Let go to put it before {}	Lascia per metterlo prima di {}
+Let go to put {} back	Lascia per rimettere {}
+Let go to silence {}	Lascia per silenziare {}
+Let go to take {} out	Lascia per togliere {}
+Look at two things. Does it do the new job better? And can it still do what it could before?	Guarda due cose. Fa meglio il nuovo compito? E sa ancora fare quello che sapeva prima?
+Looking for the behaviour	Ricerca del comportamento
+Make it smaller, change its format, merge it or add a LoRA	Rimpiccioliscilo, cambia formato, uniscilo o aggiungi una LoRA
+Make more changes. How big does the list get?	Fai altre modifiche. Quanto diventa grande l’elenco?
+Makes models smaller, changes their format, merges them and adds adapters.	Rende i modelli più piccoli, cambia il loro formato, li unisce e aggiunge adattatori.
+Many at once	Molti insieme
+Measure both	Misura entrambi
+Measuring both models	Misura dei due modelli
+Meet Mindbreaker. Take any model apart, move a piece, and see at once how its answers change.	Ecco Mindbreaker. Smonta qualsiasi modello, sposta un pezzo e guarda subito come cambiano le sue risposte.
+Middle of the brush	Centro del pennello
+Mindbreaker	Mindbreaker
+Mindbreaker: move, silence or change any part of any model, and see what it does.	Mindbreaker: sposta, silenzia o cambia qualsiasi parte di qualsiasi modello e guarda che effetto fa.
+ModelDive cannot run this kind of model, so changes are made without a try. They can still be saved.	ModelDive non può eseguire questo tipo di modello, quindi le modifiche si fanno senza prova. Si possono comunque salvare.
+Models in 3-D	Modelli in 3D
+Move a piece	Sposta un pezzo
+My own texts	I miei testi
+No change helped with examples it had not seen, so the model stays as it was.	Nessuna modifica ha aiutato con esempi che non aveva visto, quindi il modello resta com’era.
+No clear direction: the best block, {}, sorts {} of {} texts, and a coin sorts half.	Nessuna direzione chiara: il blocco migliore, {}, classifica bene {} testi su {}, e una moneta ne classifica bene metà.
+No examples were found. Give a table with the answer in its last column, or a folder with one folder of pictures for each answer.	Nessun esempio trovato. Dai una tabella con la risposta nell’ultima colonna, o una cartella con una cartella di immagini per ogni risposta.
+No, never	No, mai
+Nothing is changed yet.	Non è ancora cambiato niente.
+Nothing is changed yet. Drag a block, or turn something in the tools on the side.	Non è ancora cambiato niente. Trascina un blocco, o regola qualcosa negli strumenti di lato.
+Nothing is changed yet. What you change can be kept here as a copy.	Non è ancora cambiato niente. Quello che cambi si può conservare qui come copia.
+Nothing to take apart	Niente da smontare
+Of them zero	Di cui zero
+Off by, on average	Errore medio
+On examples it was not taught with, it is off by {} on average; before by {}.	Su esempi con cui non è stato istruito sbaglia in media di {}; prima di {}.
+On examples it was not taught with, its answers are {} of the way to the right ones; before {}.	Su esempi con cui non è stato istruito, le sue risposte fanno {} della strada verso quelle giuste; prima {}.
+On examples it was not taught with, {} are right; before {}.	Su esempi con cui non è stato istruito, {} sono giusti; prima {}.
+On this question. Others may need it.	Per questa domanda. Altre potrebbero averne bisogno.
+Only the changes were saved, because a full copy is not possible: {}.	Sono state salvate solo le modifiche, perché una copia completa non è possibile: {}.
+Open a model first	Apri prima un modello
+Open the original again	Riapri l’originale
+Open the other model first.	Apri prima l’altro modello.
+Opening the other model	Apertura dell’altro modello
+Opens every common model file, looks at any weight, and never runs code hidden in a file.	Apre tutti i formati di modello comuni, mostra ogni peso e non esegue mai codice nascosto in un file.
+Own data to test with (may stay blank)	Dati tuoi per la prova (può restare vuoto)
+Own text to test with (may stay blank)	Testo tuo per la prova (può restare vuoto)
+Pipelines you draw	Pipeline che disegni tu
+Points in its game	Punti nel suo gioco
+Points {}° away from the clearest block; its length is {}	Punta a {}° dal blocco più chiaro; la sua lunghezza è {}
+Polite / Rude	Gentile / Scortese
+Press Ask both.	Premi Chiedi a entrambi.
+Push it	Spingilo
+Put it in here	Mettilo qui
+Random noise added	Rumore casuale aggiunto
+Random push (to compare)	Spinta casuale (per confronto)
+Reading models	Leggere modelli
+Reading ordinary text with both	Lettura di un testo comune con entrambi
+Row {} changed	Riga {} modificata
+Row {}, column {}	Riga {}, colonna {}
+Running models	Eseguire modelli
+Same next word	Stessa parola successiva
+Save a copy…	Salva una copia…
+Save and more	Salva e altro
+Save only the changes…	Salva solo le modifiche…
+Save the changed model	Salva il modello modificato
+Saved: {} ({})	Salvato: {} ({})
+Saving the changed model	Salvataggio del modello modificato
+Seconds for the test	Secondi per la prova
+Seeing how far each part moved	Controllo di quanto si è spostata ogni parte
+Seeing how it does now	Controllo di come va adesso
+Seeing your examples through the model	Passaggio dei tuoi esempi nel modello
+Separation	Separazione
+Set to	Imposta a
+Shows what an answer relies on, how healthy the weights are and how good the model is.	Mostra su che cosa si basa una risposta, quanto sono sani i pesi e quanto è bravo il modello.
+Silence it	Silenzialo
+Silence the column	Silenzia la colonna
+Silence the row	Silenzia la riga
+Silenced. Drag it back to wake it.	Silenziato. Trascinalo indietro per risvegliarlo.
+Smaller models are often made this way, after a careful test.	I modelli più piccoli si fanno spesso così, dopo una prova accurata.
+Smallest weights set to zero	Pesi più piccoli messi a zero
+Solid	Solido
+Some blocks are missed at once. Others are hardly missed, because their neighbours do a similar job.	Di alcuni blocchi si sente subito la mancanza. Di altri quasi no, perché i loro vicini fanno un lavoro simile.
+Start with another model	Ricominciare con un altro modello
+Step {}	Passo {}
+Step {} of {}, loss {}	Passo {} di {}, loss {}
+Story / Facts	Storia / Fatti
+Strength of the change	Forza della modifica
+Sure / Careful	Sicuro / Prudente
+Take a model apart	Smonta un modello
+Take a model apart with your mouse. Drag its blocks, change its weights, find a habit and remove it, teach it with your data, and see both answers side by side.	Smonta un modello con il mouse. Trascina i suoi blocchi, cambia i suoi pesi, trova un’abitudine e toglila, istruiscilo con i tuoi dati e guarda le due risposte fianco a fianco.
+Take any model apart by hand: drag blocks, paint weights, change behaviours, teach it, and compare it with the original	Smonta a mano qualsiasi modello: trascina blocchi, dipingi pesi, cambia comportamenti, istruiscilo e confrontalo con l’originale
+Take blocks out. Which ones can the model do without?	Togli dei blocchi. Di quali può fare a meno il modello?
+Take it apart	Smontalo
+Take it out	Toglilo
+Take out or push a behaviour	Togli o spingi un comportamento
+Taken out. Drag it back to put it in again.	Tolto. Trascinalo indietro per rimetterlo.
+Talk with it	Parlaci
+Taught with your data	Istruito con i tuoi dati
+Taught with {} examples, judged by {}.	Istruito con {} esempi, giudicato su {}.
+Teach	Istruisci
+Teach with data	Istruisci con i dati
+Teaching the model	Istruzione del modello
+Test it on many questions first	Prima provarlo su molte domande
+Text, pictures, sound, tables, graphs, forecasts, games and biology, on your processor or graphics card.	Testo, immagini, suono, tabelle, grafi, previsioni, giochi e biologia, sul tuo processore o sulla tua scheda grafica.
+Texts with a behaviour and texts without it show where in the model it lives. Then take it out, or push it in.	Testi con un comportamento e testi senza mostrano dove si trova nel modello. Poi toglilo, o spingilo dentro.
+Texts with it, one on each line	Testi che ce l’hanno, uno per riga
+Texts without it, one on each line	Testi che non ce l’hanno, uno per riga
+The app follows the list while it reads the file. The file itself stays as it was.	L’app segue l’elenco mentre legge il file. Il file in sé resta com’era.
+The blocks of that model have other shapes, so they do not fit in this one.	I blocchi di quel modello hanno altre forme, quindi non entrano in questo.
+The brush covers {}% here	Qui il pennello copre il {}%
+The change is kept in a list of its own.	La modifica sta in un elenco a parte.
+The choices of its users are not beside this model, so nothing can tell whether it recommends better.	Le scelte dei suoi utenti non sono accanto a questo modello, quindi niente può dire se consiglia meglio.
+The data has {} different answers and the model can give {}.	I dati hanno {} risposte diverse e il modello può darne {}.
+The data: a file or a folder	I dati: un file o una cartella
+The file was only read, never written.	Il file è stato solo letto, mai scritto.
+The game this policy plays is not built in, so nothing can tell whether it plays better.	Il gioco a cui gioca questa policy non è incluso, quindi niente può dire se gioca meglio.
+The model as it was and as it is now answer the same question	Il modello com’era e com’è adesso rispondono alla stessa domanda
+The model has changed since; measure again.	Da allora il modello è cambiato; misura di nuovo.
+The model is still waking up. Try again in a moment.	Il modello si sta ancora svegliando. Riprova tra un momento.
+The new job: {}. Old skills: {}	Il nuovo compito: {}. Vecchie capacità: {}
+The new value, such as 0.5	Il nuovo valore, per esempio 0.5
+The open model already has changes in front of its file. New changes go on from them.	Il modello aperto ha già delle modifiche sopra il suo file. Quelle nuove partono da lì.
+The order counts too. In the middle of a big model two neighbours can often change places. The first and the last block cannot.	Conta anche l’ordine. In mezzo a un modello grande due vicini possono spesso scambiarsi di posto. Il primo e l’ultimo blocco no.
+The original file never changes	Il file originale non cambia mai
+The table has no column with the answers.	La tabella non ha una colonna con le risposte.
+Then there are three suspects.	Allora i sospetti sono tre.
+There are too few examples with an answer.	Ci sono troppo pochi esempi con una risposta.
+There is no file or folder {}	Non esiste un file o una cartella {}
+There is no text in this file.	In questo file non c’è testo.
+These columns to {}	Queste colonne a {}
+These rows to {}	Queste righe a {}
+These two have other shapes, so one cannot take the place of the other.	Questi due hanno forme diverse, quindi uno non può prendere il posto dell’altro.
+This block is taken out. Put it back to change its weights.	Questo blocco è stato tolto. Rimettilo per cambiarne i pesi.
+This file holds no weights that can be changed.	Questo file non contiene pesi che si possano cambiare.
+This kind of model has no way to be judged by data.	Questo tipo di modello non si può giudicare con dei dati.
+This model does not make pictures.	Questo modello non crea immagini.
+This model is too large to be opened again for every try. Use Train, or a smaller one of its kind.	Questo modello è troppo grande per essere riaperto a ogni prova. Usa Addestrare, o un modello più piccolo dello stesso tipo.
+This voice needs more than a text to speak. Save the changed model and open it in Speak to hear it.	A questa voce non basta un testo per parlare. Salva il modello modificato e aprilo in Parla per sentirla.
+To change a model you do not need a second copy of it. A short list is enough: this part out, that part louder.	Per modificare un modello non ti serve una seconda copia. Basta un breve elenco: questa parte via, quella più forte.
+Too early. One of the changes may be good.	Troppo presto. Una delle modifiche potrebbe essere buona.
+Too many numbers to show. Rows, columns and the whole can still be changed below.	Troppi numeri da mostrare. Righe, colonne e l’insieme si possono comunque cambiare qui sotto.
+Train or fine-tune with every setting	Addestra o fai il fine-tuning con tutte le impostazioni
+Training models	Addestrare modelli
+Try {} of {}, best so far {}	Prova {} di {}, la migliore finora {}
+Turn a piece up, down or out	Alza, abbassa o togli un pezzo
+Turn round	Inverti
+Turn the change up. Where is the best place to stop?	Alza la modifica. Qual è il punto migliore per fermarsi?
+Undo one, and measure again	Annullarne una e misurare di nuovo
+Undone: {}	Annullato: {}
+Use it in the whole app	Usalo in tutta l’app
+Use the example: {}	Usa l’esempio: {}
+Waiting its turn	Aspetta il suo turno
+Waking the changed model	Risveglio del modello modificato
+Weighing both models	Pesatura dei due modelli
+Weighs both models and lets both read ordinary text, or your own.	Pesa i due modelli e fa leggere a entrambi un testo comune, o il tuo.
+Weighs both models and shows how far each piece moved. With your own data it also says how good the answers are.	Pesa i due modelli e mostra di quanto si è spostato ogni pezzo. Con i tuoi dati dice anche quanto sono buone le risposte.
+What both models are asked	Che cosa si chiede ai due modelli
+What was learned belongs to weights that this file names in its own way. Use Train for this model.	Quello che ha imparato appartiene a pesi che questo file chiama a modo suo. Usa Addestrare per questo modello.
+Without block 5 the answer stays the same. May you delete the block?	Senza il blocco 5 la risposta resta la stessa. Puoi eliminare il blocco?
+Words it hesitates between	Parole tra cui esita
+Write numbers from 0 to {}, such as 0-15, 20.	Scrivi numeri da 0 a {}, per esempio 0-15, 20.
+X-ray	Raggi X
+Yes, it is useless	Sì, è inutile
+Yes. Now you see what each change does.	Sì. Ora vedi che cosa fa ogni modifica.
+Yes. One question is not enough.	Sì. Una sola domanda non basta.
+Yes. Take the change off the list and all is as before.	Sì. Togli la modifica dall’elenco e tutto torna come prima.
+You changed a model. Is it better now? Ask the old one and the new one the same questions.	Hai modificato un modello. È migliore adesso? Fai le stesse domande al vecchio e al nuovo.
+You made two changes, and the model got worse. What now?	Hai fatto due modifiche e il modello è peggiorato. E adesso?
+You try a change and do not like it. What happened to your model file?	Provi una modifica e non ti piace. Che cosa è successo al file del tuo modello?
+Your open model, in pieces. Drag a block to move it, away from the model to take it out, and see at once what the model says without it. Every change is a try: the original file never changes.	Il tuo modello aperto, a pezzi. Trascina un blocco per spostarlo, o lontano dal modello per toglierlo, e guarda subito che cosa dice il modello senza di esso. Ogni modifica è una prova: il file originale non cambia mai.
+another answer	un’altra risposta
+block 1 a bit louder	blocco 1 un po’ più forte
+block 2 at half	blocco 2 a metà
+block 5 out	blocco 5 via
+block 7 twice	blocco 7 due volte
+blocks 4 and 5 swapped	blocchi 4 e 5 scambiati
+leans {} (1 with, -1 without)	tende a {} (1 con, -1 senza)
+model file	file del modello
+noise in block 3	rumore nel blocco 3
+old skills	vecchie capacità
+out ↑ in ↓	uscita ↑ entrata ↓
+the list: {} KB	l’elenco: {} KB
+the model that runs	il modello in funzione
+the new job	il nuovo compito
+was	prima
+{} (changed)	{} (modificato)
+{} alike	{} di somiglianza
+{} as it was	{}: com’era
+{} changed	{}: modificato
+{} changed places	{}: posti scambiati
+{} doubled	{}: raddoppiato
+{} has no blocks named like these.	{} non ha blocchi con nomi come questi.
+{} moved	{}: spostato
+{} numbers painted	{} numeri dipinti
+{} taken out	{}: tolto
+{} words a second	{} parole al secondo
+{} {} of {}	{} {} di {}
+{}: drag it along the model to move it, or away from it to take it out	{}: trascinalo lungo il modello per spostarlo, o lontano per toglierlo
+3-D scene	Scena 3-D
+Add questions of your own.	Aggiungi domande tue.
+Add the example to see how a plugin works.	Aggiungi l’esempio per vedere come funziona un plugin.
+Add two or more models here.	Aggiungi qui due o più modelli.
+After some rounds you see which one you really prefer.	Dopo qualche turno vedi quale preferisci davvero.
+And as a program you can copy.	E come programma da copiare.
+And some that do not.	E altri che non ce l’hanno.
+Ask the model something.	Chiedi qualcosa al modello.
+Ask the old and the new model the same question.	Fai la stessa domanda al vecchio e al nuovo modello.
+Ask what you like, and choose the better answer.	Chiedi quello che vuoi e scegli la risposta migliore.
+Build a world out of what the model just did.	Costruisci un mondo da quello che il modello ha appena fatto.
+Build one model from all slices, and see whether it still makes sense.	Costruisci un modello con tutte le porzioni e guarda se ha ancora senso.
+Can the file run hidden code? The answer is here.	Il file può eseguire codice nascosto? La risposta è qui.
+Change its sizes, and see at once how big it gets.	Cambia le sue dimensioni e guarda subito quanto diventa grande.
+Change one word of the prompt.	Cambia una parola del prompt.
+Change the size, and see how much more work it takes.	Cambia la dimensione e guarda quanto lavoro in più serve.
+Check it: take a part out, and see whether the answer falls.	Verifica: togli una parte e guarda se la risposta crolla.
+Check what the card says against the file itself.	Confronta quello che dice la scheda con il file stesso.
+Choose a kind of change.	Scegli un tipo di modifica.
+Choose a model file or a folder to keep an eye on.	Scegli un file di modello o una cartella da tenere d’occhio.
+Choose a neuron by its number, or leave it empty.	Scegli un neurone dal suo numero o lascia vuoto.
+Choose a pair, such as positive and negative.	Scegli una coppia, come positivo e negativo.
+Choose a person, or write what somebody has liked so far.	Scegli una persona o scrivi che cosa è piaciuto finora a qualcuno.
+Choose a question about the model.	Scegli una domanda sul modello.
+Choose a result to see what is in it, then open it.	Scegli un risultato per vedere che cosa contiene, poi aprilo.
+Choose a second model.	Scegli un secondo modello.
+Choose a text, or write your own.	Scegli un testo o scrivi il tuo.
+Choose a training folder with several saved steps.	Scegli una cartella di addestramento con diversi passi salvati.
+Choose an exercise from this list.	Scegli un esercizio da questa lista.
+Choose another model.	Scegli un altro modello.
+Choose another voice or speed.	Scegli un’altra voce o velocità.
+Choose any page of the app.	Scegli una pagina qualsiasi dell’app.
+Choose how deep the explanations go.	Scegli quanto a fondo vanno le spiegazioni.
+Choose how far it looks ahead.	Scegli quanto guarda avanti.
+Choose how hard to push.	Scegli quanto forte spingere.
+Choose one, and its numbers show beside the list.	Scegline uno e i suoi numeri compaiono accanto alla lista.
+Choose the data and the kind of model here.	Scegli qui i dati e il tipo di modello.
+Choose the kind of model, and see its size before you download it.	Scegli il tipo di modello e guarda quanto è grande prima di scaricarlo.
+Choose the layer to look at.	Scegli lo strato da guardare.
+Choose the model. The open one is taken by itself.	Scegli il modello. Quello aperto viene preso da solo.
+Choose what to look for, such as the feeling of a text.	Scegli che cosa cercare, come il sentimento di un testo.
+Choose what you need. This one is a good start for most computers.	Scegli quello che ti serve. Questo è un buon inizio per quasi tutti i computer.
+Choose where the model will run. Here you see where it fits.	Scegli dove girerà il modello. Qui vedi dove ci sta.
+Choose which layers it takes.	Scegli quali strati prende.
+Choose which weak points to test.	Scegli quali punti deboli mettere alla prova.
+Choose who the explanation is for.	Scegli per chi è la spiegazione.
+Choose your language. The app has 25.	Scegli la tua lingua. L’app ne ha 25.
+Clean it with one press. Every step can be undone.	Puliscila con un clic. Ogni passo si può annullare.
+Click it to take a model apart	Fai clic qui per smontare un modello
+Colour the points by a column.	Colora i punti in base a una colonna.
+Colour the words by how sure the model was of each.	Colora le parole in base a quanto il modello era sicuro di ognuna.
+Come closer with these buttons, or by scrolling.	Avvicinati con questi pulsanti o scorrendo.
+Compare all your earlier trainings.	Confronta tutti i tuoi addestramenti precedenti.
+Compare two prompts on the same task.	Confronta due prompt sullo stesso compito.
+Compare two texts, such as one with a mistake and one without.	Confronta due testi, per esempio uno con un errore e uno senza.
+Compare with earlier runs and other models.	Confronta con le prove precedenti e con altri modelli.
+Compare with other machines.	Confronta con altre macchine.
+Connect an AI assistant with this.	Collega un assistente IA con questo.
+Connect the assistant here.	Collega qui l’assistente.
+Copy a line to try it in a terminal.	Copia una riga per provarlo in un terminale.
+Copy the commands that start it there.	Copia i comandi che lo avviano lì.
+Drag blocks onto the canvas and connect them.	Trascina i blocchi sulla tela e collegali.
+Drag the pieces of a model, change its weights, teach it with your data, and compare both answers. The original file never changes.	Trascina i pezzi di un modello, cambia i suoi pesi, istruiscilo con i tuoi dati e confronta le due risposte. Il file originale non cambia mai.
+Drop a file here, or write the name of a dataset.	Trascina qui un file o scrivi il nome di un dataset.
+Drop a picture here, or use the example.	Trascina qui un’immagine o usa l’esempio.
+Drop a recording here, or use the example.	Trascina qui una registrazione o usa l’esempio.
+Drop a table of numbers over time here, or use the example.	Trascina qui una tabella di numeri nel tempo o usa l’esempio.
+Drop the logs of a training here.	Trascina qui i log di un addestramento.
+Drop your own file here, or keep the example.	Trascina qui il tuo file o tieni l’esempio.
+Every block is a part of your model. Drag one away to take it out, or to a new place.	Ogni blocco è una parte del tuo modello. Trascinane uno via per toglierlo, o in un posto nuovo.
+Every dot is one thing, every line a link. Pull to look around, click a dot to choose it.	Ogni punto è una cosa, ogni linea un legame. Trascina per guardarti intorno, fai clic su un punto per sceglierlo.
+Every number gives another picture. Press for the next one.	Ogni numero dà un’altra immagine. Premi per la prossima.
+Every page shows you around	Ogni pagina ti fa da guida
+Every part of the model is a box. Click one to read what it does.	Ogni parte del modello è una scatola. Fai clic su una per leggere che cosa fa.
+Every place in this landscape is a slightly different model.	Ogni punto di questo paesaggio è un modello un po’ diverso.
+Every point is a word. Hold and pull to turn the cloud.	Ogni punto è una parola. Tieni premuto e trascina per girare la nuvola.
+Every point is one row. Pull to turn, click a point to read it.	Ogni punto è una riga. Trascina per girare, fai clic su un punto per leggerla.
+Every square is one attention head. The colours show what it is good at.	Ogni quadrato è una testa di attenzione. I colori mostrano in che cosa è brava.
+Every word you do not know is explained here with a picture.	Ogni parola che non conosci è spiegata qui con un’immagine.
+Everything the app can do has a name you can write here.	Tutto quello che l’app sa fare ha un nome che puoi scrivere qui.
+Explain gravity in one sentence	Spiega la gravità in una frase
+Fill an empty part with what is known about the model.	Riempi una parte vuota con quello che si sa del modello.
+Find a word among them.	Trova una parola tra queste.
+Find empty, doubled and strange rows.	Trova righe vuote, doppie e strane.
+Find every model on this computer.	Trova tutti i modelli su questo computer.
+Find out whether the test was already in the training data.	Scopri se il test era già nei dati di addestramento.
+Find out which words and layers made the answer.	Scopri quali parole e quali strati hanno fatto la risposta.
+Find out why it chose one word and not another.	Scopri perché ha scelto una parola e non un’altra.
+Find rows whose label looks wrong.	Trova le righe con un’etichetta che sembra sbagliata.
+Find the block you need.	Trova il blocco che ti serve.
+Find the layer where the two part ways.	Trova lo strato in cui i due si separano.
+Find the layers that know it.	Trova gli strati che lo sanno.
+Find where in the model this idea lives.	Trova dove vive questa idea nel modello.
+Fly through the layers from the first to the last.	Sorvola gli strati, dal primo all’ultimo.
+Follow one word through all layers.	Segui una parola attraverso tutti gli strati.
+Gather the changes in a recipe.	Raccogli le modifiche in una ricetta.
+Give a text the model may have learned by heart.	Dai un testo che il modello potrebbe aver imparato a memoria.
+Give texts that have something in common.	Dai testi che hanno qualcosa in comune.
+Go from layer to layer: dots learn from the dots they are linked to.	Vai di strato in strato: i punti imparano dai punti a cui sono legati.
+Go step by step to see what each layer does.	Vai passo dopo passo per vedere che cosa fa ogni strato.
+Go through the layers and heads. Each one looks for something else.	Passa per gli strati e le teste. Ognuna cerca qualcosa di diverso.
+Go through the picture one step at a time.	Segui l’immagine un passo alla volta.
+Go to another layer.	Vai a un altro strato.
+Good morning! How are you?	Buongiorno! Come stai?
+Got it	Ho capito
+Have it read aloud as it plays.	Fattela leggere ad alta voce mentre va avanti.
+Hello, world!	Ciao, mondo!
+Hold and pull to look around, scroll to walk in.	Tieni premuto e trascina per guardarti intorno, scorri per entrare.
+Hold and pull to turn it, scroll to come closer.	Tieni premuto e trascina per girarlo, scorri per avvicinarti.
+Hold and pull to turn the model round.	Tieni premuto e trascina per girare il modello.
+I love this	Adoro questa cosa
+It is kept with the model and the place you were at.	Viene conservato con il modello e il punto in cui eri.
+Its wrong answers gather here, sorted by kind of mistake.	Le sue risposte sbagliate si raccolgono qui, ordinate per tipo di errore.
+Keep it as a sound file.	Conservala come file audio.
+Know some of it already? A few questions find your place.	Ne sai già qualcosa? Poche domande trovano il tuo livello.
+Knowing is not using. This checks whether it matters.	Sapere non è usare. Questo controlla se conta davvero.
+Lay out the words as points in space.	Disponi le parole come punti nello spazio.
+Layer 3 looks strange	Lo strato 3 sembra strano
+Leave out one expert after another, and see which ones the model needs.	Escludi un esperto dopo l’altro e guarda di quali il modello ha bisogno.
+Lessons can be read aloud. Turn the voice on or off here.	Le lezioni si possono ascoltare ad alta voce. Attiva o spegni la voce qui.
+Let a model read a protein and say what a change would do.	Lascia che un modello legga una proteina e dica che cosa farebbe una modifica.
+Let the app find groups in it.	Lascia che l’app ci trovi dei gruppi.
+Let the model read many texts, and see what wakes each feature.	Fai leggere al modello molti testi e guarda che cosa sveglia ogni feature.
+Listen to the voice. It is made on your computer.	Ascolta la voce. È creata sul tuo computer.
+Listen to the weights as music.	Ascolta i pesi come musica.
+Look for new kinds of models in other projects.	Cerca nuovi tipi di modelli in altri progetti.
+Look for private things it may give away.	Cerca cose private che potrebbe rivelare.
+Look further around, or closer.	Guarda più lontano intorno, o più da vicino.
+Look through every token the model knows.	Sfoglia tutti i token che il modello conosce.
+Look up any word here. Each has its own picture.	Cerca qui qualsiasi parola. Ognuna ha la sua immagine.
+Low is careful, high is more surprising.	Bassa è prudente, alta è più sorprendente.
+Measure how fast this computer really is.	Misura quanto è veloce davvero questo computer.
+Measure where the time goes, layer by layer.	Misura dove va il tempo, strato per strato.
+Mindbreaker takes a model apart, so you can change its pieces.	Mindbreaker smonta un modello, così puoi cambiarne i pezzi.
+Mindbreaker: take any model apart	Mindbreaker: smonta qualsiasi modello
+More creativity gives more surprising words.	Più creatività dà parole più sorprendenti.
+Move over one to read its numbers.	Passa su uno per leggere i suoi numeri.
+Never show these	Non mostrare mai più
+Open a messy example, or a table of your own.	Apri un esempio in disordine o una tua tabella.
+Open an example of an agent at work.	Apri un esempio di agente al lavoro.
+Open an example, or a file of your own.	Apri un esempio o un tuo file.
+Open one to play it again, as it happened.	Aprine una per riprodurla di nuovo, proprio come è andata.
+Open one with a press.	Aprine uno con un clic.
+Or ask a question of your own.	Oppure fai una domanda tua.
+Or drop a model file anywhere on this window to open it.	Oppure trascina un file di modello in un punto qualsiasi di questa finestra per aprirlo.
+Or go through it line by line and watch every value.	Oppure seguilo riga per riga e osserva ogni valore.
+Or look for relatives among all your models.	Oppure cerca parenti tra tutti i tuoi modelli.
+Or save it as a file.	Oppure salvala come file.
+Or see the same words on a flat map.	Oppure guarda le stesse parole su una mappa piatta.
+Or take one of the ready ideas.	Oppure prendi una delle idee già pronte.
+Or take one that comes with the app.	Oppure prendine uno incluso nell’app.
+Or teach a finished model something new with your own data.	Oppure insegna qualcosa di nuovo a un modello finito con i tuoi dati.
+Or test it here at once.	Oppure provalo subito qui.
+Or try many words at once.	Oppure prova molte parole insieme.
+Or walk around inside it with a headset.	Oppure passeggiaci dentro con un visore.
+Other kinds of models are here to compare with yours.	Qui ci sono altri tipi di modelli da confrontare con il tuo.
+Pages no longer show what to do when you first open them. Settings brings it back.	Le pagine non mostrano più che cosa fare alla prima apertura. Puoi riattivarlo nelle Impostazioni.
+Parts of one are put into the other, to find the part that decides.	Parti dell’una vengono messe nell’altra, per trovare la parte che decide.
+Play it again and see every step it took.	Riproducilo di nuovo e guarda ogni passo che ha fatto.
+Practice what you learned with short exercises.	Metti in pratica quello che hai imparato con brevi esercizi.
+Press here to see the model at work, step by step.	Premi qui per vedere il modello al lavoro, passo dopo passo.
+Pull the map to move it. Click a part to read what it does.	Trascina la mappa per spostarla. Fai clic su una parte per leggere che cosa fa.
+Pull to move the plan, scroll to come closer.	Trascina per spostare la pianta, scorri per avvicinarti.
+Pull to turn it. Valleys are good models.	Trascina per girarlo. Le valli sono buoni modelli.
+Push the model toward a word, and see how its answer changes.	Spingi il modello verso una parola e guarda come cambia la sua risposta.
+Read a genome along its whole length.	Leggi un genoma per tutta la sua lunghezza.
+Read every question with the model's answer.	Leggi ogni domanda con la risposta del modello.
+Read the answer with and without the push, side by side.	Leggi la risposta con e senza la spinta, fianco a fianco.
+Reading a prompt and writing a word cost different work. Compare them.	Leggere un prompt e scrivere una parola costano un lavoro diverso. Confrontali.
+Run a test, and see how good or fast the model is.	Fai un test e guarda quanto è bravo o veloce il modello.
+Run it and see what it prints. Nothing on your computer can break.	Eseguilo e guarda che cosa stampa. Nulla sul tuo computer può rompersi.
+Run it to see which texts mean nearly the same.	Eseguilo per vedere quali testi significano quasi lo stesso.
+Run it, and read the answer below.	Eseguilo e leggi la risposta qui sotto.
+Run it, and see the numbers go through every layer.	Eseguilo e guarda i numeri attraversare ogni strato.
+Run the whole flow, from left to right.	Esegui tutto il flusso, da sinistra a destra.
+Save all of it as a report.	Salva tutto come rapporto.
+Save the card, ready to publish.	Salva la scheda, pronta da pubblicare.
+Say in your own words what should change.	Di’ con parole tue che cosa deve cambiare.
+Say what the picture should show.	Di’ che cosa deve mostrare l’immagine.
+Scan every weight, slice by slice.	Scansiona ogni peso, fetta per fetta.
+Search Kaggle for models and data here.	Cerca qui modelli e dati su Kaggle.
+Search more than a thousand algorithms.	Cerca tra più di mille algoritmi.
+See an example first.	Guarda prima un esempio.
+See how much each word helped.	Guarda quanto ha aiutato ogni parola.
+See how much of it the model can say on its own.	Guarda quanto ne sa dire il modello da solo.
+See how surprising each word is for the model. Lower is better.	Guarda quanto ogni parola sorprende il modello. Più basso è, meglio è.
+See how the answer changes with it.	Guarda come cambia la risposta insieme a lei.
+See how the model changed while it learned.	Guarda come è cambiato il modello mentre imparava.
+See it in charts.	Guardala nei grafici.
+See its curves, and what they say about it.	Guarda le sue curve e che cosa ne dicono.
+See the important ones first.	Guarda prima quelli importanti.
+See the model's guess after every layer. Watch the answer come up.	Guarda che cosa indovina il modello dopo ogni strato. Osserva la risposta emergere.
+See the most important things to do on this page, acted out	Guarda in azione le cose più importanti da fare in questa pagina
+See the result in another way.	Guarda il risultato in un altro modo.
+See the same as a chance for each layer.	Guarda la stessa cosa come probabilità per ogni strato.
+See the sound as the model sees it.	Guarda il suono come lo vede il modello.
+See the weights as a picture instead of numbers.	Guarda i pesi come immagine invece che come numeri.
+See this for every layer. One that stands out deserves a look.	Guardalo per ogni strato. Se uno spicca, merita un’occhiata.
+See what differs, from the shape down to every weight.	Guarda che cosa è diverso, dalla forma fino a ogni peso.
+See what each earlier choice did for the answer.	Guarda che cosa ha dato alla risposta ogni scelta precedente.
+See what is in every column.	Guarda che cosa c’è in ogni colonna.
+See what the model costs with daily use.	Guarda quanto costa il modello con l’uso di ogni giorno.
+See what the model keeps in memory after every word.	Guarda che cosa il modello tiene in memoria dopo ogni parola.
+See when it made up its mind about one word.	Guarda quando si è deciso su una parola.
+See where it was sure and still wrong.	Guarda dove era sicuro e ha sbagliato lo stesso.
+See whether it stays the same when you ask again.	Guarda se resta uguale quando chiedi di nuovo.
+See whether one was made from the other.	Guarda se uno è nato dall’altro.
+See whether there is a newer version.	Guarda se c’è una versione più nuova.
+See whether your computer has room for this model.	Guarda se il tuo computer ha posto per questo modello.
+See which dots the model thinks are alike.	Guarda quali punti si somigliano secondo il modello.
+See which expert takes care of which word.	Guarda quale esperto si occupa di quale parola.
+See which experts the model has, and how big each one is.	Guarda quali esperti ha il modello e quanto è grande ciascuno.
+See which languages need more tokens for the same words.	Guarda quali lingue hanno bisogno di più token per le stesse parole.
+See which parts of the model need the most memory.	Guarda quali parti del modello richiedono più memoria.
+See which parts of the picture it looked at.	Guarda quali parti dell’immagine ha osservato.
+See which parts work together to make the answer.	Guarda quali parti lavorano insieme per fare la risposta.
+See which rows are hard for this model.	Guarda quali righe sono difficili per questo modello.
+See which texts wake it, and what it does then.	Guarda quali testi lo svegliano e che cosa fa allora.
+See which words each word looks back at.	Guarda a quali parole si volta indietro ogni parola.
+See which words it looked at for each word it wrote.	Guarda quali parole ha osservato per ogni parola che ha scritto.
+Set your electricity price.	Imposta il prezzo della tua elettricità.
+Show me	Mostrami
+Show me on first visit	Mostra alla prima visita
+Show me what I can do on this page	Mostrami che cosa posso fare in questa pagina
+Show only the rows with a word in them.	Mostra solo le righe che contengono una parola.
+Show them all again	Mostra di nuovo tutto
+Show what to do the first time a page is opened	Mostra che cosa fare la prima volta che si apre una pagina
+Simple shows the everyday pages, Advanced shows all.	Semplice mostra le pagine di ogni giorno, Avanzate le mostra tutte.
+Spectra compare how the layers use their weights.	Gli spettri confrontano come gli strati usano i loro pesi.
+Start again with nothing in its memory.	Ricomincia senza nulla nella sua memoria.
+Start from a known design.	Parti da un’architettura conosciuta.
+Start here: a small model opens at once, without a download.	Comincia qui: un piccolo modello si apre subito, senza scaricare nulla.
+Start with the first lesson. Each one is short and has a moving picture.	Comincia dalla prima lezione. Sono tutte brevi e hanno un’immagine animata.
+Start, and watch the mistakes get fewer.	Avvia e guarda gli errori diminuire.
+Still not clear? Ask in your own words.	Non è ancora chiaro? Chiedi con parole tue.
+Stop whenever you like, and go step by step.	Ferma quando vuoi e vai passo dopo passo.
+Switch the best ones off, and see how much worse the model gets.	Spegni le migliori e guarda quanto peggiora il modello.
+Take a slice of layers from a model.	Prendi una porzione di strati da un modello.
+Take all your notes with you.	Porta con te tutte le tue note.
+Take an example text, or your own.	Prendi un testo di esempio o il tuo.
+Take an example, or drop your own table.	Prendi un esempio o trascina la tua tabella.
+Take an example: two questions that differ in one word.	Prendi un esempio: due domande che differiscono per una parola.
+Take it as LaTeX or Markdown.	Prendila come LaTeX o Markdown.
+Take the example quiz, or a file of your own questions.	Prendi il quiz di esempio o un file con le tue domande.
+Take the example, or a file with a model's answers.	Prendi l’esempio o un file con le risposte di un modello.
+Teach a small helper that finds clearer features.	Istruisci un piccolo aiutante che trova feature più chiare.
+Teach it with your own data. The original file never changes.	Istruiscilo con i tuoi dati. Il file originale non cambia mai.
+Test the agent on many tasks at once.	Prova l’agente su molti compiti insieme.
+Test the model in Eval first.	Prova prima il modello in Valutazione.
+Test whether the explanation holds.	Prova se la spiegazione regge.
+The app then does each step of the search, and shows what it found.	L’app fa poi ogni passo della ricerca e mostra che cosa ha trovato.
+The assistant makes a plan. Nothing happens until you agree.	L’assistente fa un piano. Non succede nulla finché non accetti.
+The brighter a place, the more it decides. Click it for details.	Più un punto è luminoso, più decide. Fai clic per i dettagli.
+The capital of France is	La capitale della Francia è
+The cat sat because it was tired	Il gatto si è seduto perché era stanco
+The cat sits on the mat	Il gatto è seduto sul tappeto
+The first time you open a page, a pointer acts out the most important things to do there.	La prima volta che apri una pagina, un puntatore ti mostra in azione le cose più importanti da fare lì.
+The first time you open a page, a pointer acts out the most important things to do there. Press Show me at the top of a page to see them again.	La prima volta che apri una pagina, un puntatore ti mostra in azione le cose più importanti da fare lì. Premi «Mostrami» in cima a una pagina per rivederle.
+The model answers again and again, each time with one part hidden.	Il modello risponde più e più volte, ogni volta con una parte nascosta.
+The model answers every question, and you see its score.	Il modello risponde a ogni domanda e vedi il suo punteggio.
+The model gets tricky questions, and you see which ones it fails.	Il modello riceve domande insidiose e vedi quali sbaglia.
+The model reads all of it first, then writes its answer.	Il modello prima legge tutto, poi scrive la sua risposta.
+The model reads it once. Then click a word to see what it did with it.	Il modello lo legge una volta. Poi fai clic su una parola per vedere che cosa ne ha fatto.
+The model says how the line goes on, and how sure it is.	Il modello dice come prosegue la linea e quanto è sicuro.
+The model says what it sees.	Il modello dice che cosa vede.
+The model says what they may like next.	Il modello dice che cosa potrebbe piacergli dopo.
+The model writes down what it hears.	Il modello scrive quello che sente.
+The model writes, and every layer's thoughts become a landscape.	Il modello scrive e i pensieri di ogni strato diventano un paesaggio.
+The report says in words whether anything is wrong with the weights.	Il rapporto dice a parole se c’è qualcosa che non va nei pesi.
+The same in plain words.	Lo stesso in parole semplici.
+The same steps as equations.	Gli stessi passi come equazioni.
+The slowest parts come first.	Le parti più lente vengono per prime.
+The spectrum shows how much of the matrix is really used.	Lo spettro mostra quanta parte della matrice si usa davvero.
+The table is brown	Il tavolo è marrone
+The way of marking is chosen for you. Change it here.	Il modo di dare i voti è già scelto per te. Cambialo qui.
+Then open the address shown here in the headset, and walk into the model.	Poi apri nel visore l’indirizzo mostrato qui ed entra nel modello.
+Then see how much of its quality it keeps.	Poi guarda quanta qualità conserva.
+Then test that it really answers.	Poi verifica che risponda davvero.
+Then train it on this computer.	Poi addestralo su questo computer.
+Then turn the idea up or down, and read the answer.	Poi alza o abbassa l’idea e leggi la risposta.
+Then write a changed copy. The original stays as it is.	Poi scrivi una copia modificata. L’originale resta com’è.
+There it is: drag a block and ask both	Eccolo: trascina un blocco e chiedi a entrambi
+These equations use your model's real sizes. Move over a sign to see what it means.	Queste equazioni usano le dimensioni vere del tuo modello. Passa su un segno per vedere che cosa significa.
+They answer side by side.	Rispondono fianco a fianco.
+This button always takes you to a good next page.	Questo pulsante ti porta sempre a una buona pagina successiva.
+Tick this to follow a training while it runs.	Spunta qui per seguire un addestramento mentre va avanti.
+Tick this to look at words it writes itself too.	Spunta qui per guardare anche le parole che scrive da solo.
+To be, or not to be	Essere o non essere
+Try them before anything is written.	Provale prima che venga scritto qualcosa.
+Turn a part up, down or off.	Alza una parte, abbassala o spegnila.
+Turn a protein in 3-D.	Gira una proteina in 3-D.
+Turn it on, and other programs on this computer can use the model.	Attivalo e gli altri programmi su questo computer potranno usare il modello.
+Turn it on. Headset and computer must be on the same Wi-Fi.	Attivalo. Visore e computer devono essere sulla stessa rete Wi-Fi.
+Two minutes that show what the app can do.	Due minuti che mostrano che cosa sa fare l’app.
+Two models answer without their names.	Due modelli rispondono senza dire il loro nome.
+Watch it run, step by step.	Guardalo funzionare, passo dopo passo.
+Watch it think: every word goes up through the layers.	Guardalo pensare: ogni parola sale attraverso gli strati.
+Watch one picture turn slowly into another.	Guarda un’immagine trasformarsi lentamente in un’altra.
+Watch one real training step on your model. The file does not change.	Guarda un vero passo di addestramento sul tuo modello. Il file non cambia.
+Watch the picture come out of noise, step by step.	Guarda l’immagine uscire dal rumore, passo dopo passo.
+What you measured becomes the page of a paper.	Quello che hai misurato diventa la pagina di un articolo.
+What you run is kept here.	Quello che esegui viene conservato qui.
+When it says 90% sure, is it right 9 times out of 10? This finds out.	Quando si dice sicuro al 90%, ha ragione 9 volte su 10? Qui lo scopri.
+Whenever it changes, you see what changed in the weights.	Ogni volta che cambia, vedi che cosa è cambiato nei pesi.
+Where the model comes from, and what you may do with it.	Da dove viene il modello e che cosa puoi farne.
+Write a message. Enter sends it.	Scrivi un messaggio. Invio lo spedisce.
+Write a part of its name.	Scrivi una parte del suo nome.
+Write a prompt that stops before the answer.	Scrivi un prompt che si ferma prima della risposta.
+Write a prompt.	Scrivi un prompt.
+Write a sentence.	Scrivi una frase.
+Write a task and a text, in one line.	Scrivi un compito e un testo, in una sola riga.
+Write a text, and the model turns it into numbers that hold its meaning.	Scrivi un testo e il modello lo trasforma in numeri che ne contengono il significato.
+Write a text. Each token becomes a block you can look at.	Scrivi un testo. Ogni token diventa un blocco che puoi guardare.
+Write a word to find it. Words near it mean nearly the same.	Scrivi una parola per trovarla. Le parole vicine significano quasi lo stesso.
+Write anything, and see how the model cuts it into tokens.	Scrivi qualsiasi cosa e guarda come il modello la taglia in token.
+Write one question for all of them.	Scrivi una domanda per tutti.
+Write or paste a text.	Scrivi o incolla un testo.
+Write part of a name to find a group of weights.	Scrivi parte di un nome per trovare un gruppo di pesi.
+Write the name of a part to fly there.	Scrivi il nome di una parte per volarci.
+Write what it should say.	Scrivi che cosa deve dire.
+Write what you are looking for. Millions of models are here.	Scrivi che cosa cerchi. Qui ci sono milioni di modelli.
+Write what you noticed.	Scrivi che cosa hai notato.
+Write your program here.	Scrivi qui il tuo programma.
+Your own plugins show here, and you decide what each may do.	I tuoi plugin compaiono qui, e decidi tu che cosa può fare ciascuno.
+a red fox in the snow	una volpe rossa nella neve
+a small chat model	un piccolo modello di chat
+flowers	fiori
+keep only the first 12 layers	tieni solo i primi 12 strati
+rose	rosa

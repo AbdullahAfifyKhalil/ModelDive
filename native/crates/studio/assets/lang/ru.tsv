@@ -9793,8 +9793,8 @@ Score the fine-tuned adapter against your base model on held-out prompts.	Оце
 Scrub to that layer and inspect which tokens the heads are actually attending to.	Перейдите к этому слою и проверьте, на какие токены реально смотрят головы внимания.
 Search all views, workflows, and actions (⌘K)	Поиск по всем экранам, сценариям и действиям (⌘K)
 Self-contained report with charts, prompt, layer/head, runs & notes	Автономный отчёт с графиками, промптом, слоем/головой, запусками и заметками
-Show all 95 pro tools →	Показать все 95 про-инструмента →
-Show all 95 pro views in the sidebar	Показать все 95 профессиональных экрана в боковой панели
+Show all 96 pro tools →	Показать все 96 про-инструмента →
+Show all 96 pro views in the sidebar	Показать все 96 профессиональных экрана в боковой панели
 Shrink a model for my computer	Сжать модель под мой компьютер
 Simple	Просто
 Software updates	Обновления ПО
@@ -9968,7 +9968,7 @@ votes	голосов
 25 Languages	25 языков
 3-D & VR	3-D и VR
 36 Formats	36 форматов
-95 Views	95 экрана
+96 Views	96 экрана
 Activation patching needs non-empty prompts.	Для патчинга активаций нужны непустые запросы.
 Active RAM: {} MB	Активная ОЗУ: {} МБ
 Algorithms (1,041)	Алгоритмы (1 041)
@@ -10068,7 +10068,7 @@ A blueprint of how data flows from input tokens through layers to the final next
 A model's identity card: how many parameters (weights) and stacked layers make up its brain.	Паспорт модели: сколько параметров (весов) и слоёв образуют её нейросеть.
 AI reads numbers, not letters. Every coloured piece below is one token ID fed into the network.	ИИ читает числа, а не буквы. Каждый цветной фрагмент ниже — один ID токена для сети.
 Active workspace modules	Активные модули рабочей области
-All 95 views, full controls, and telemetry in the top and status bars.	Все 95 экрана, полные настройки и телеметрия в верхней панели и строке состояния.
+All 96 views, full controls, and telemetry in the top and status bars.	Все 96 экрана, полные настройки и телеметрия в верхней панели и строке состояния.
 AlphaFold 3-D Proteins, Genomics, Datasets, Datasets 3-D & Recordings	3D-белки AlphaFold, геномика, датасеты, 3D-датасеты и записи
 Attention & Inside Layers	Внимание и Внутренние слои
 Back to Overview	Назад к Обзору
@@ -10210,7 +10210,7 @@ Show a calm plain-English explanation strip at the top of key views in Simple mo
 Show machine learning & AI algorithms	Показать алгоритмы машинного обучения и ИИ
 Show plain-English beginner guides inside views	Показывать простые подсказки для новичков внутри экранов
 Shrink, fine-tune & build	Сжимать, дообучать и строить
-Simple keeps everyday tools calm and focused; Advanced unlocks all 95 pro views and controls.	Простой режим оставляет главное без шума; Расширенный открывает все 95 экрана и профи-настройки.
+Simple keeps everyday tools calm and focused; Advanced unlocks all 96 pro views and controls.	Простой режим оставляет главное без шума; Расширенный открывает все 96 экрана и профи-настройки.
 Skip for now	Пропустить пока
 Skip setup	Пропустить настройку
 Skip this version	Пропустить версию
@@ -10226,7 +10226,7 @@ Steady	Ровно
 Step through neural network equations at Beginner level with plain explanations.	Пройдите уравнения нейросети на уровне новичка с ясными пояснениями.
 Stream remote models straight from the Hugging Face Hub	Загружайте удалённые модели потоково прямо из Hugging Face Hub
 Style & pace	Стиль и темп
-Switch the whole app between Simple (calm, essential tools) and Advanced (all 95 pro views & controls)	Переключить всё приложение между Простым (главные инструменты) и Расширенным (все 95 экрана)
+Switch the whole app between Simple (calm, essential tools) and Advanced (all 96 pro views & controls)	Переключить всё приложение между Простым (главные инструменты) и Расширенным (все 96 экрана)
 Switch to Advanced layout	Переключить на Расширенный режим
 Switch to Simple layout	Переключить на Простой режим
 Taking a course or self-studying — interactive visuals & intuition	Прохожу курс или учусь сам — наглядные схемы и интуиция
@@ -10278,7 +10278,7 @@ Nice! Press ⌘K anytime to jump even faster	Отлично! Нажмите ⌘K
 Open a model — or try the demo	Откройте модель — или попробуйте демо
 Personalise ModelDive anytime	Настраивайте ModelDive в любой момент
 Sidebar	Боковая панель
-Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 95 pro views.	Простой режим оставляет главные инструменты на виду. Переключитесь в Продвинутый ради всех 95 экранов.
+Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 96 pro views.	Простой режим оставляет главные инструменты на виду. Переключитесь в Продвинутый ради всех 96 экранов.
 Simple or Advanced, anytime	Простой или Продвинутый — в любой момент
 Stuck on a chart or term? Open Ask AI anytime — it sees your active view and explains it clearly.	Непонятен график или термин? Откройте Ask AI — он видит текущий экран и объяснит всё простыми словами.
 Switched live! Watch the sidebar update	Переключено на лету! Посмотрите на боковую панель
@@ -19969,3 +19969,641 @@ zip(said, truth) walks through both lists together. Count the hits and divide.	z
 {} × {} × {} = {} runs to try	{} × {} × {} = {} запусков, которые надо пробовать
 “{}”: with no blank between them, two l became one	«{}»: без пустого знака между ними две l стали одной
 do it	сделать
+"{}" is not a number, and this model answers with a number.	«{}» не число, а эта модель отвечает числом.
+"{}" is not one of the answers this model can give ({}…).	«{}» не входит в ответы, которые может дать эта модель ({}…).
+0-15, 20 (blank: all)	0-15, 20 (пусто: все)
+A behaviour is changed too, and that lives in the weights only after saving. Save a copy and open it.	Изменено и поведение, а в веса оно попадает только после сохранения. Сохраните копию и откройте её.
+A copy is a model like any other. A small .mindbreaker file only holds the changes and opens the model with them.	Копия ничем не отличается от любой другой модели. Маленький файл .mindbreaker хранит только изменения и открывает модель вместе с ними.
+A file (blank: the model's own example)	Файл (пусто: собственный пример модели)
+A list of changes	Список изменений
+A model is a stack of blocks. Take one out, ask the same question again, and you see what it was good for.	Модель похожа на стопку блоков. Выньте один, задайте тот же вопрос снова, и станет видно, для чего он был нужен.
+A model needs at least one block here.	Здесь модели нужен хотя бы один блок.
+A model with blocks of the same shape	Модель с блоками той же формы
+Also try a random push of the same size	Попробовать и случайный толчок той же силы
+Analysing models	Анализ моделей
+Any model works: open one, and it lies here in pieces.	Подойдёт любая модель: откройте её, и она будет лежать здесь по частям.
+Arrows show behaviours, which only language models have.	Стрелки показывают поведение, а оно есть только у языковых моделей.
+As it is now	Как сейчас
+As it was	Как было
+Ask for a change in words	Попросить об изменении словами
+Asking both about your data	Вопросы обеим моделям по вашим данным
+Asking the changed model	Вопрос изменённой модели
+Asking the model as it was	Вопрос прежней модели
+Asking with a random push	Вопрос со случайным толчком
+Attention heads (press to silence)	Головы внимания (нажмите, чтобы заглушить)
+Behaviour	Поведение
+Behaviour changed	Поведение изменено
+Behaviours are found in language models that write. For this model, use Shape, Weights and Teach.	Поведение ищут в языковых моделях, которые пишут текст. Для этой модели используйте «Форма», «Веса» и «Учить».
+Best so far	Лучшее на сейчас
+Block {} of another model	Блок {} из другой модели
+Block {} of another model put in	Вставлен блок {} из другой модели
+Blocks taken out: {}. Right answers: {}	Вынуто блоков: {}. Верных ответов: {}
+Both answers	Оба ответа
+Brighter blocks tell the two kinds of text apart better.	Более яркие блоки лучше различают два вида текстов.
+Brighter pieces are further from the original.	Более яркие детали дальше от исходных.
+Brighter pieces hold more weights.	В более ярких деталях больше весов.
+Bring a block from another model	Взять блок из другой модели
+Build one model out of several	Собрать одну модель из нескольких
+Change one thing at a time. After two changes at once, you cannot tell which one helped.	Меняйте что-то одно за раз. После двух изменений сразу не понять, какое из них помогло.
+Change places with	Поменять местами с
+Change the picture	Изменить вид
+Change weights	Изменить веса
+Changes: {}. The model file is still the same.	Изменений: {}. Файл модели всё тот же.
+Cheerful / Gloomy	Весёлый / Мрачный
+Choose a folder of pictures that the made ones should be more like.	Выберите папку с изображениями, на которые созданные должны быть больше похожи.
+Choose a graph with known answers first.	Сначала выберите граф с известными ответами.
+Choose a piece	Выбрать деталь
+Choose the data to teach with first.	Сначала выберите данные для обучения.
+Clearest after block {}: {} of {} texts sorted right.	Чётче всего после блока {}: верно разделено {} из {} текстов.
+Column {} changed	Столбец {} изменён
+Compare every weight with another model	Сравнить каждый вес с другой моделью
+Connects models, data and tools into one flow with blocks you drag.	Соединяет модели, данные и инструменты в один поток из блоков, которые вы перетаскиваете.
+Converting models	Преобразование моделей
+Directions	Направления
+Distance of its guesses	Расстояние между догадками
+Done again: {}	Повторено: {}
+Double	Удвоить
+Double a block	Удвоить блок
+Double it	Удвоить
+Double the column	Удвоить столбец
+Double the row	Удвоить строку
+Drag over the numbers to paint them. Blue and red are the two signs, strong colours large numbers.	Ведите по числам, чтобы закрасить их. Синий и красный обозначают два знака, яркие цвета означают большие числа.
+Drop here to double it	Бросьте сюда, чтобы удвоить
+Drop here to take it out	Бросьте сюда, чтобы вынуть
+Each of these works on a copy with your changes, which then becomes the open model.	Каждое из этих действий работает с копией, где есть ваши изменения; затем она становится открытой моделью.
+Edit with recipes: remove, prune, teach a fact	Править по рецептам: убрать, проредить, научить факту
+Editing models	Правка моделей
+Eight engines, all our own	Восемь движков, все наши собственные
+Every model at work in 3-D, on the screen or in a headset. Language models become a world to walk through.	Любая модель за работой в 3D, на экране или в гарнитуре. Языковые модели превращаются в мир, по которому можно ходить.
+Everything else that can be done to a model.	Всё остальное, что можно сделать с моделью.
+Everything put back	Всё возвращено на место
+Explode	Раздвинуть
+Find a behaviour	Найти поведение
+Find a behaviour first (Behaviour, on the side): then arrows show which way it points after every block.	Сначала найдите поведение («Поведение», сбоку): тогда стрелки покажут, куда оно направлено после каждого блока.
+Find again	Найти снова
+Find it	Найти
+From column	Со столбца
+From nothing, by fine-tuning with LoRA, or by teaching any kind of model in Mindbreaker, with your own data.	С нуля, дообучением с LoRA или обучением модели любого вида в Mindbreaker, на ваших собственных данных.
+From row	Со строки
+From the feed-forward part	Из полносвязной части
+Give a folder of pictures. Small changes that make its own pictures more like them are kept.	Дайте папку с изображениями. Остаются небольшие изменения, с которыми изображения модели больше похожи на них.
+Give a folder with one folder of pictures for each answer.	Дайте папку, где для каждого ответа есть своя папка с изображениями.
+Give a table of numbers over time. It foresees stretches that are already known, and small changes that come closer are kept.	Дайте таблицу чисел во времени. Модель предсказывает уже известные отрезки, и остаются небольшие изменения, с которыми прогноз точнее.
+Give a table with the right answer in its last column, or a folder with one folder of pictures for each answer. The last layer learns from it; every fifth example is kept back to judge by.	Дайте таблицу с верным ответом в последнем столбце или папку, где для каждого ответа есть своя папка с изображениями. На этом учится последний слой; каждый пятый пример откладывается для оценки.
+Give a table with what is asked and the right answer in its last column, or a folder with one folder for each answer. Small changes that answer better are kept; every fifth example is kept back to judge by.	Дайте таблицу с вопросом и верным ответом в последнем столбце или папку, где для каждого ответа есть своя папка. Остаются небольшие изменения, с которыми ответы лучше; каждый пятый пример откладывается для оценки.
+Give a table: a description and a picture on each line. Small changes that paint closer to the pictures are kept. This takes long.	Дайте таблицу: в каждой строке описание и изображение. Остаются небольшие изменения, с которыми рисунки ближе к этим изображениям. Это занимает много времени.
+Give a table: a text and a recording of it on each line. Small changes that sound closer to the recordings are kept.	Дайте таблицу: в каждой строке текст и его запись. Остаются небольшие изменения, с которыми звучание ближе к записям.
+Give at least four examples: a table with what is asked and the answer in its last column, a folder with one folder for each answer, or recordings with a text of the same name beside each.	Дайте не меньше четырёх примеров: таблицу с вопросом и ответом в последнем столбце, папку, где для каждого ответа есть своя папка, или записи, рядом с каждой из которых лежит текст с тем же именем.
+Give at least two texts with the behaviour and two without it, one on each line.	Дайте не меньше двух текстов с поведением и двух без него, по одному в строке.
+Give texts, or questions with their answers. The model as it stands here learns from them, and what it learned becomes one more change you can undo.	Дайте тексты или вопросы с ответами. Модель в нынешнем виде учится на них, и выученное становится ещё одним изменением, которое можно отменить.
+Go on with it	Продолжить с ней
+Head {} silenced	Голова {} заглушена
+Heat	Тепло
+How close its answers are	Насколько близки ответы
+How do you feel about rainy days?	Что вы чувствуете в дождливые дни?
+How far each piece moved	Как далеко сдвинулась каждая деталь
+How loud	Громкость
+How many blocks it reaches	Сколько блоков она охватывает
+If the random push changes the answer as much, it is the push and not the behaviour.	Если случайный толчок меняет ответ так же сильно, дело в самом толчке, а не в поведении.
+In games it had not played before, it gets {} points; before {}.	В играх, в которые она раньше не играла, набрано очков: {}; раньше {}.
+It answers about a graph whose answers are known. Small changes that answer better are kept. Blank: the graph it was made for.	Она отвечает о графе с известными ответами. Остаются небольшие изменения, с которыми она отвечает лучше. Пусто: граф, для которого она создана.
+It answers with {} numbers: {}…	Отвечает числами ({}): {}…
+It cannot stand there.	Сюда его поставить нельзя.
+It guesses what its users chose last. Small changes that guess better are kept. No data is needed when its own is beside it.	Она угадывает, что её пользователи выбрали последним. Остаются небольшие изменения, с которыми она угадывает лучше. Данные не нужны, если её собственные лежат рядом.
+It has grown	Он вырос
+It holds no numbers that can be read.	Здесь нет чисел, которые можно прочитать.
+It is damaged	Он повреждён
+It is there already.	Он уже здесь.
+It plays its own game again and again. Small changes that win more points are kept. No data is needed.	Она снова и снова играет в свою игру. Остаются небольшие изменения, которые приносят больше очков. Данные не нужны.
+Its error on what was kept back went from {} to {} (less is better).	Ошибка на отложенных примерах изменилась с {} до {} (чем меньше, тем лучше).
+Its game is not built in.	Её игра не встроена.
+Keep it	Оставить
+Keep the length of the weights	Сохранять длину весов
+Keep the list to do the same again later. Or save a whole new model when you like the result.	Сохраните список, чтобы позже повторить то же самое. Или сохраните целую новую модель, когда результат вам понравится.
+Let a piece go	Отпустить деталь
+Let go and it changes places with {}	Отпустите, и он поменяется местами с: {}
+Let go to double {}	Отпустите, чтобы удвоить: {}
+Let go to put it at the end	Отпустите, чтобы поставить в конец
+Let go to put it before {}	Отпустите, чтобы поставить перед: {}
+Let go to put {} back	Отпустите, чтобы вернуть: {}
+Let go to silence {}	Отпустите, чтобы заглушить: {}
+Let go to take {} out	Отпустите, чтобы вынуть: {}
+Look at two things. Does it do the new job better? And can it still do what it could before?	Смотрите на две вещи. Лучше ли она справляется с новой задачей? И умеет ли всё, что умела раньше?
+Looking for the behaviour	Поиск поведения
+Make it smaller, change its format, merge it or add a LoRA	Уменьшить, сменить формат, объединить или добавить LoRA
+Make more changes. How big does the list get?	Сделайте ещё изменения. Насколько вырастет список?
+Makes models smaller, changes their format, merges them and adds adapters.	Уменьшает модели, меняет их формат, объединяет их и добавляет адаптеры.
+Many at once	Сразу много
+Measure both	Измерить обе
+Measuring both models	Измерение обеих моделей
+Meet Mindbreaker. Take any model apart, move a piece, and see at once how its answers change.	Знакомьтесь: Mindbreaker. Разберите любую модель, передвиньте деталь и сразу увидите, как меняются ответы.
+Middle of the brush	Середина кисти
+Mindbreaker	Mindbreaker
+Mindbreaker: move, silence or change any part of any model, and see what it does.	Mindbreaker: передвиньте, заглушите или измените любую часть любой модели и посмотрите, что будет.
+ModelDive cannot run this kind of model, so changes are made without a try. They can still be saved.	ModelDive не умеет запускать модели этого вида, поэтому изменения делаются без пробы. Сохранить их всё равно можно.
+Models in 3-D	Модели в 3D
+Move a piece	Передвинуть деталь
+My own texts	Мои собственные тексты
+No change helped with examples it had not seen, so the model stays as it was.	Ни одно изменение не помогло на примерах, которых она не видела, поэтому модель остаётся прежней.
+No clear direction: the best block, {}, sorts {} of {} texts, and a coin sorts half.	Чёткого направления нет: лучший блок, {}, верно разделяет {} из {} текстов, а монета угадывает половину.
+No examples were found. Give a table with the answer in its last column, or a folder with one folder of pictures for each answer.	Примеры не найдены. Дайте таблицу с ответом в последнем столбце или папку, где для каждого ответа есть своя папка с изображениями.
+No, never	Нет, никогда
+Nothing is changed yet.	Пока ничего не изменено.
+Nothing is changed yet. Drag a block, or turn something in the tools on the side.	Пока ничего не изменено. Перетащите блок или поменяйте что-нибудь в инструментах сбоку.
+Nothing is changed yet. What you change can be kept here as a copy.	Пока ничего не изменено. То, что вы измените, можно сохранить здесь как копию.
+Nothing to take apart	Разбирать нечего
+Of them zero	Из них нулей
+Off by, on average	Промах в среднем
+On examples it was not taught with, it is off by {} on average; before by {}.	На примерах, на которых её не учили, она ошибается в среднем на {}; раньше на {}.
+On examples it was not taught with, its answers are {} of the way to the right ones; before {}.	На примерах, на которых её не учили, ответы проходят {} пути к верным; раньше {}.
+On examples it was not taught with, {} are right; before {}.	На примерах, на которых её не учили, верно {}; раньше {}.
+On this question. Others may need it.	На этом вопросе. Другим он может быть нужен.
+Only the changes were saved, because a full copy is not possible: {}.	Сохранены только изменения, потому что полная копия невозможна: {}.
+Open a model first	Сначала откройте модель
+Open the original again	Снова открыть исходную
+Open the other model first.	Сначала откройте другую модель.
+Opening the other model	Открытие другой модели
+Opens every common model file, looks at any weight, and never runs code hidden in a file.	Открывает все распространённые файлы моделей, показывает любой вес и никогда не запускает код, скрытый в файле.
+Own data to test with (may stay blank)	Свои данные для проверки (можно не заполнять)
+Own text to test with (may stay blank)	Свой текст для проверки (можно не заполнять)
+Pipelines you draw	Конвейеры, которые вы рисуете
+Points in its game	Очки в её игре
+Points {}° away from the clearest block; its length is {}	Отклонение от самого чёткого блока: {}°; длина: {}
+Polite / Rude	Вежливый / Грубый
+Press Ask both.	Нажмите «Спросить обе».
+Push it	Толкнуть
+Put it in here	Вставить сюда
+Random noise added	Добавлен случайный шум
+Random push (to compare)	Случайный толчок (для сравнения)
+Reading models	Чтение моделей
+Reading ordinary text with both	Обе модели читают обычный текст
+Row {} changed	Строка {} изменена
+Row {}, column {}	Строка {}, столбец {}
+Running models	Запуск моделей
+Same next word	То же следующее слово
+Save a copy…	Сохранить копию…
+Save and more	Сохранить и прочее
+Save only the changes…	Сохранить только изменения…
+Save the changed model	Сохранить изменённую модель
+Saved: {} ({})	Сохранено: {} ({})
+Saving the changed model	Сохранение изменённой модели
+Seconds for the test	Время проверки, с
+Seeing how far each part moved	Проверка, как далеко сдвинулась каждая часть
+Seeing how it does now	Проверка, как она справляется сейчас
+Seeing your examples through the model	Просмотр ваших примеров глазами модели
+Separation	Разделение
+Set to	Задать
+Shows what an answer relies on, how healthy the weights are and how good the model is.	Показывает, на что опирается ответ, здоровы ли веса и насколько хороша модель.
+Silence it	Заглушить
+Silence the column	Заглушить столбец
+Silence the row	Заглушить строку
+Silenced. Drag it back to wake it.	Заглушен. Перетащите обратно, чтобы разбудить.
+Smaller models are often made this way, after a careful test.	Модели поменьше часто так и делают, после тщательной проверки.
+Smallest weights set to zero	Наименьшие веса обнулены
+Solid	Сплошной
+Some blocks are missed at once. Others are hardly missed, because their neighbours do a similar job.	Нехватка одних блоков заметна сразу. Других почти не замечаешь: их соседи делают похожую работу.
+Start with another model	Начать с другой модели
+Step {}	Шаг {}
+Step {} of {}, loss {}	Шаг {} из {}, потери {}
+Story / Facts	Рассказ / Факты
+Strength of the change	Сила изменения
+Sure / Careful	Уверенный / Осторожный
+Take a model apart	Разберите модель
+Take a model apart with your mouse. Drag its blocks, change its weights, find a habit and remove it, teach it with your data, and see both answers side by side.	Разберите модель мышью. Перетаскивайте блоки, меняйте веса, найдите привычку и уберите её, учите модель на своих данных и смотрите оба ответа рядом.
+Take any model apart by hand: drag blocks, paint weights, change behaviours, teach it, and compare it with the original	Разберите любую модель руками: перетаскивайте блоки, закрашивайте веса, меняйте поведение, учите её и сравнивайте с исходной
+Take blocks out. Which ones can the model do without?	Вынимайте блоки. Без каких модель обойдётся?
+Take it apart	Разберите её
+Take it out	Вынуть
+Take out or push a behaviour	Убрать или усилить поведение
+Taken out. Drag it back to put it in again.	Вынут. Перетащите обратно, чтобы вставить снова.
+Talk with it	Поговорить с ней
+Taught with your data	Обучено на ваших данных
+Taught with {} examples, judged by {}.	Примеров для обучения: {}, для оценки: {}.
+Teach	Учить
+Teach with data	Учить на данных
+Teaching the model	Обучение модели
+Test it on many questions first	Сначала проверить на многих вопросах
+Text, pictures, sound, tables, graphs, forecasts, games and biology, on your processor or graphics card.	Текст, изображения, звук, таблицы, графы, прогнозы, игры и биология, на процессоре или видеокарте.
+Texts with a behaviour and texts without it show where in the model it lives. Then take it out, or push it in.	Тексты с поведением и тексты без него показывают, где оно живёт в модели. Потом уберите его или усильте.
+Texts with it, one on each line	Тексты с ним, по одному в строке
+Texts without it, one on each line	Тексты без него, по одному в строке
+The app follows the list while it reads the file. The file itself stays as it was.	Приложение следует списку, пока читает файл. Сам файл остаётся прежним.
+The blocks of that model have other shapes, so they do not fit in this one.	У блоков той модели другая форма, поэтому к этой они не подходят.
+The brush covers {}% here	Кисть покрывает здесь {}%
+The change is kept in a list of its own.	Изменение хранится в отдельном списке.
+The choices of its users are not beside this model, so nothing can tell whether it recommends better.	Рядом с моделью нет выбора её пользователей, поэтому нельзя узнать, стала ли она рекомендовать лучше.
+The data has {} different answers and the model can give {}.	Разных ответов в данных: {}, а модель может дать: {}.
+The data: a file or a folder	Данные: файл или папка
+The file was only read, never written.	Файл только читали, в него ничего не записывали.
+The game this policy plays is not built in, so nothing can tell whether it plays better.	Игра, в которую играет эта политика, не встроена, поэтому нельзя узнать, стала ли она играть лучше.
+The model as it was and as it is now answer the same question	Прежняя и нынешняя модель отвечают на один и тот же вопрос
+The model has changed since; measure again.	С тех пор модель изменилась; измерьте снова.
+The model is still waking up. Try again in a moment.	Модель ещё просыпается. Попробуйте через мгновение.
+The new job: {}. Old skills: {}	Новая задача: {}. Старые навыки: {}
+The new value, such as 0.5	Новое значение, например 0.5
+The open model already has changes in front of its file. New changes go on from them.	У открытой модели уже есть изменения поверх файла. Новые добавляются к ним.
+The order counts too. In the middle of a big model two neighbours can often change places. The first and the last block cannot.	Порядок тоже важен. В середине большой модели два соседа часто могут поменяться местами. Первый и последний блок не могут.
+The original file never changes	Исходный файл никогда не меняется
+The table has no column with the answers.	В таблице нет столбца с ответами.
+Then there are three suspects.	Тогда под подозрением будут уже три изменения.
+There are too few examples with an answer.	Слишком мало примеров с ответом.
+There is no file or folder {}	Нет ни файла, ни папки {}
+There is no text in this file.	В этом файле нет текста.
+These columns to {}	Эти столбцы на {}
+These rows to {}	Эти строки на {}
+These two have other shapes, so one cannot take the place of the other.	У этих двух разная форма, поэтому один не может занять место другого.
+This block is taken out. Put it back to change its weights.	Этот блок вынут. Верните его на место, чтобы менять веса.
+This file holds no weights that can be changed.	В этом файле нет весов, которые можно изменить.
+This kind of model has no way to be judged by data.	Модель этого вида нельзя оценить по данным.
+This model does not make pictures.	Эта модель не создаёт изображений.
+This model is too large to be opened again for every try. Use Train, or a smaller one of its kind.	Эта модель слишком велика, чтобы открывать её заново для каждой попытки. Используйте «Обучение» или модель поменьше того же вида.
+This voice needs more than a text to speak. Save the changed model and open it in Speak to hear it.	Этому голосу для речи нужен не только текст. Сохраните изменённую модель и откройте её в разделе «Говорить», чтобы услышать.
+To change a model you do not need a second copy of it. A short list is enough: this part out, that part louder.	Чтобы изменить модель, вторая копия не нужна. Хватит короткого списка: эту часть убрать, ту сделать громче.
+Too early. One of the changes may be good.	Слишком рано. Одно из изменений может быть удачным.
+Too many numbers to show. Rows, columns and the whole can still be changed below.	Слишком много чисел, чтобы их показать. Строки, столбцы и всё целиком по-прежнему можно менять ниже.
+Train or fine-tune with every setting	Обучить или дообучить со всеми настройками
+Training models	Обучение моделей
+Try {} of {}, best so far {}	Попытка {} из {}, лучшее на сейчас {}
+Turn a piece up, down or out	Усилить, ослабить или отключить деталь
+Turn round	Обратить
+Turn the change up. Where is the best place to stop?	Усиливайте изменение. Где лучше всего остановиться?
+Undo one, and measure again	Отменить одно и измерить снова
+Undone: {}	Отменено: {}
+Use it in the whole app	Использовать её во всём приложении
+Use the example: {}	Взять пример: {}
+Waiting its turn	Ждёт своей очереди
+Waking the changed model	Пробуждение изменённой модели
+Weighing both models	Взвешивание обеих моделей
+Weighs both models and lets both read ordinary text, or your own.	Взвешивает обе модели и даёт им прочитать обычный текст или ваш.
+Weighs both models and shows how far each piece moved. With your own data it also says how good the answers are.	Взвешивает обе модели и показывает, как далеко сдвинулась каждая деталь. На ваших данных покажет и то, насколько хороши ответы.
+What both models are asked	О чём спрашивают обе модели
+What was learned belongs to weights that this file names in its own way. Use Train for this model.	Выученное относится к весам, которые этот файл называет по-своему. Для этой модели используйте «Обучение».
+Without block 5 the answer stays the same. May you delete the block?	Без блока 5 ответ не меняется. Можно ли удалить этот блок?
+Words it hesitates between	Слов, между которыми колеблется
+Write numbers from 0 to {}, such as 0-15, 20.	Введите числа от 0 до {}, например 0-15, 20.
+X-ray	Рентген
+Yes, it is useless	Да, он бесполезен
+Yes. Now you see what each change does.	Да. Теперь видно, что даёт каждое изменение.
+Yes. One question is not enough.	Да. Одного вопроса мало.
+Yes. Take the change off the list and all is as before.	Да. Уберите изменение из списка, и всё будет как прежде.
+You changed a model. Is it better now? Ask the old one and the new one the same questions.	Вы изменили модель. Стала ли она лучше? Задайте старой и новой одни и те же вопросы.
+You made two changes, and the model got worse. What now?	Вы сделали два изменения, и модель стала хуже. Что теперь?
+You try a change and do not like it. What happened to your model file?	Вы пробуете изменение, и оно вам не нравится. Что стало с файлом модели?
+Your open model, in pieces. Drag a block to move it, away from the model to take it out, and see at once what the model says without it. Every change is a try: the original file never changes.	Ваша открытая модель по частям. Перетащите блок, чтобы передвинуть его, или прочь от модели, чтобы вынуть, и сразу увидите, что модель говорит без него. Любое изменение лишь проба: исходный файл никогда не меняется.
+another answer	другой ответ
+block 1 a bit louder	блок 1 чуть громче
+block 2 at half	блок 2 вполсилы
+block 5 out	без блока 5
+block 7 twice	блок 7 дважды
+blocks 4 and 5 swapped	блоки 4 и 5 местами
+leans {} (1 with, -1 without)	склоняется к {} (1 с поведением, -1 без)
+model file	файл модели
+noise in block 3	шум в блоке 3
+old skills	старые навыки
+out ↑ in ↓	выход ↑ вход ↓
+the list: {} KB	список: {} КБ
+the model that runs	работающая модель
+the new job	новая задача
+was	было
+{} (changed)	{} (изменённая)
+{} alike	совпадает {}
+{} as it was	Как было: {}
+{} changed	Изменено: {}
+{} changed places	Поменялись местами: {}
+{} doubled	Удвоено: {}
+{} has no blocks named like these.	В {} нет блоков с такими именами.
+{} moved	Передвинуто: {}
+{} numbers painted	Закрашено чисел: {}
+{} taken out	Вынуто: {}
+{} words a second	{} слов в секунду
+{} {} of {}	{} {} из {}
+{}: drag it along the model to move it, or away from it to take it out	{}: тащите вдоль модели, чтобы передвинуть, или прочь от неё, чтобы вынуть
+3-D scene	Сцена 3-D
+Add questions of your own.	Добавьте свои вопросы.
+Add the example to see how a plugin works.	Добавьте пример, чтобы увидеть, как работает плагин.
+Add two or more models here.	Добавьте сюда две модели или больше.
+After some rounds you see which one you really prefer.	Через несколько раундов вы увидите, какая вам правда нравится больше.
+And as a program you can copy.	И в виде программы, которую можно скопировать.
+And some that do not.	И несколько таких, где этого нет.
+Ask the model something.	Спросите модель о чём-нибудь.
+Ask the old and the new model the same question.	Задайте старой и новой модели один и тот же вопрос.
+Ask what you like, and choose the better answer.	Спросите что угодно и выберите лучший ответ.
+Build a world out of what the model just did.	Постройте мир из того, что модель только что сделала.
+Build one model from all slices, and see whether it still makes sense.	Соберите одну модель из всех диапазонов и посмотрите, есть ли в ней ещё смысл.
+Can the file run hidden code? The answer is here.	Может ли файл запустить скрытый код? Ответ здесь.
+Change its sizes, and see at once how big it gets.	Измените её размеры и сразу увидите, какой большой она станет.
+Change one word of the prompt.	Измените одно слово промпта.
+Change the size, and see how much more work it takes.	Измените размер и посмотрите, насколько больше станет работы.
+Check it: take a part out, and see whether the answer falls.	Проверьте: уберите часть и посмотрите, рухнет ли ответ.
+Check what the card says against the file itself.	Сверьте то, что говорит карточка, с самим файлом.
+Choose a kind of change.	Выберите вид изменения.
+Choose a model file or a folder to keep an eye on.	Выберите файл модели или папку, за которой нужно следить.
+Choose a neuron by its number, or leave it empty.	Выберите нейрон по номеру или оставьте поле пустым.
+Choose a pair, such as positive and negative.	Выберите пару, например положительное и отрицательное.
+Choose a person, or write what somebody has liked so far.	Выберите человека или напишите, что кому-то нравилось до сих пор.
+Choose a question about the model.	Выберите вопрос о модели.
+Choose a result to see what is in it, then open it.	Выберите результат, чтобы увидеть, что в нём, а потом откройте его.
+Choose a second model.	Выберите вторую модель.
+Choose a text, or write your own.	Выберите текст или напишите свой.
+Choose a training folder with several saved steps.	Выберите папку обучения с несколькими сохранёнными шагами.
+Choose an exercise from this list.	Выберите упражнение из этого списка.
+Choose another model.	Выберите другую модель.
+Choose another voice or speed.	Выберите другой голос или скорость.
+Choose any page of the app.	Выберите любую страницу приложения.
+Choose how deep the explanations go.	Выберите, насколько подробны объяснения.
+Choose how far it looks ahead.	Выберите, как далеко она смотрит вперёд.
+Choose how hard to push.	Выберите силу толчка.
+Choose one, and its numbers show beside the list.	Выберите одну, и её числа появятся рядом со списком.
+Choose the data and the kind of model here.	Выберите здесь данные и вид модели.
+Choose the kind of model, and see its size before you download it.	Выберите вид модели и посмотрите её размер до скачивания.
+Choose the layer to look at.	Выберите слой, на который хотите посмотреть.
+Choose the model. The open one is taken by itself.	Выберите модель. Открытая берётся сама.
+Choose what to look for, such as the feeling of a text.	Выберите, что искать, например настроение текста.
+Choose what you need. This one is a good start for most computers.	Выберите то, что вам нужно. Это хорошее начало для большинства компьютеров.
+Choose where the model will run. Here you see where it fits.	Выберите, где будет работать модель. Здесь видно, куда она помещается.
+Choose which layers it takes.	Выберите, какие слои он берёт.
+Choose which weak points to test.	Выберите, какие слабые места проверить.
+Choose who the explanation is for.	Выберите, для кого объяснение.
+Choose your language. The app has 25.	Выберите свой язык. В приложении их 25.
+Clean it with one press. Every step can be undone.	Очистите её одним нажатием. Любой шаг можно отменить.
+Click it to take a model apart	Нажмите, чтобы разобрать модель
+Colour the points by a column.	Раскрасьте точки по столбцу.
+Colour the words by how sure the model was of each.	Раскрасьте слова по тому, насколько модель была уверена в каждом.
+Come closer with these buttons, or by scrolling.	Подойдите ближе этими кнопками или прокруткой.
+Compare all your earlier trainings.	Сравните все свои прежние обучения.
+Compare two prompts on the same task.	Сравните два промпта на одной задаче.
+Compare two texts, such as one with a mistake and one without.	Сравните два текста, например с ошибкой и без неё.
+Compare with earlier runs and other models.	Сравните с прежними запусками и другими моделями.
+Compare with other machines.	Сравните с другими машинами.
+Connect an AI assistant with this.	Подключите так ИИ-ассистента.
+Connect the assistant here.	Подключите ассистента здесь.
+Copy a line to try it in a terminal.	Скопируйте строку, чтобы попробовать в терминале.
+Copy the commands that start it there.	Скопируйте команды, которые запустят её там.
+Drag blocks onto the canvas and connect them.	Перетащите блоки на холст и соедините их.
+Drag the pieces of a model, change its weights, teach it with your data, and compare both answers. The original file never changes.	Перетаскивайте части модели, меняйте её веса, учите её на своих данных и сравнивайте оба ответа. Исходный файл никогда не меняется.
+Drop a file here, or write the name of a dataset.	Перетащите сюда файл или напишите имя датасета.
+Drop a picture here, or use the example.	Перетащите сюда картинку или возьмите пример.
+Drop a recording here, or use the example.	Перетащите сюда запись или возьмите пример.
+Drop a table of numbers over time here, or use the example.	Перетащите сюда таблицу чисел по времени или возьмите пример.
+Drop the logs of a training here.	Перетащите сюда логи обучения.
+Drop your own file here, or keep the example.	Перетащите сюда свой файл или оставьте пример.
+Every block is a part of your model. Drag one away to take it out, or to a new place.	Каждый блок служит частью вашей модели. Перетащите его прочь, чтобы убрать, или на новое место.
+Every dot is one thing, every line a link. Pull to look around, click a dot to choose it.	Точками показаны предметы, линиями связи между ними. Тяните, чтобы осмотреться, нажмите на точку, чтобы выбрать её.
+Every number gives another picture. Press for the next one.	Каждое число даёт другую картинку. Нажмите, чтобы увидеть следующую.
+Every page shows you around	Каждая страница сама всё покажет
+Every part of the model is a box. Click one to read what it does.	Каждая часть модели показана коробкой. Нажмите на любую и прочитайте, что она делает.
+Every place in this landscape is a slightly different model.	В каждом месте этого ландшафта немного другая модель.
+Every point is a word. Hold and pull to turn the cloud.	За каждой точкой стоит слово. Удерживайте и тяните, чтобы повернуть облако.
+Every point is one row. Pull to turn, click a point to read it.	Каждая точка показывает одну строку. Тяните, чтобы повернуть, нажмите на точку, чтобы прочитать её.
+Every square is one attention head. The colours show what it is good at.	Каждый квадрат показывает одну голову внимания. Цвета показывают, что ей удаётся.
+Every word you do not know is explained here with a picture.	Каждое незнакомое слово объясняется здесь с картинкой.
+Everything the app can do has a name you can write here.	У всего, что умеет приложение, есть имя, которое можно написать здесь.
+Explain gravity in one sentence	Объясни гравитацию одним предложением
+Fill an empty part with what is known about the model.	Заполните пустую часть тем, что известно о модели.
+Find a word among them.	Найдите среди них слово.
+Find empty, doubled and strange rows.	Найдите пустые, повторные и странные строки.
+Find every model on this computer.	Найдите все модели на этом компьютере.
+Find out whether the test was already in the training data.	Узнайте, не было ли теста уже в данных обучения.
+Find out which words and layers made the answer.	Узнайте, какие слова и слои создали ответ.
+Find out why it chose one word and not another.	Узнайте, почему она выбрала одно слово, а не другое.
+Find rows whose label looks wrong.	Найдите строки, метка которых кажется неверной.
+Find the block you need.	Найдите нужный блок.
+Find the layer where the two part ways.	Найдите слой, где они расходятся.
+Find the layers that know it.	Найдите слои, которые это знают.
+Find where in the model this idea lives.	Найдите, где в модели живёт эта идея.
+Fly through the layers from the first to the last.	Пролетите через слои от первого до последнего.
+Follow one word through all layers.	Проследите одно слово через все слои.
+Gather the changes in a recipe.	Соберите изменения в рецепт.
+Give a text the model may have learned by heart.	Дайте текст, который модель могла выучить наизусть.
+Give texts that have something in common.	Дайте тексты, у которых есть что-то общее.
+Go from layer to layer: dots learn from the dots they are linked to.	Идите от слоя к слою: точки учатся у тех, с которыми связаны.
+Go step by step to see what each layer does.	Идите шаг за шагом, чтобы увидеть, что делает каждый слой.
+Go through the layers and heads. Each one looks for something else.	Пройдите по слоям и головам. Каждая ищет что-то своё.
+Go through the picture one step at a time.	Пройдите картинку по одному шагу.
+Go to another layer.	Перейдите к другому слою.
+Good morning! How are you?	Доброе утро! Как дела?
+Got it	Понятно
+Have it read aloud as it plays.	Пусть её читают вслух, пока она идёт.
+Hello, world!	Привет, мир!
+Hold and pull to look around, scroll to walk in.	Удерживайте и тяните, чтобы осмотреться, прокручивайте, чтобы войти.
+Hold and pull to turn it, scroll to come closer.	Удерживайте и тяните, чтобы повернуть, прокручивайте, чтобы подойти ближе.
+Hold and pull to turn the model round.	Удерживайте и тяните, чтобы повернуть модель.
+I love this	Мне это очень нравится
+It is kept with the model and the place you were at.	Это хранится вместе с моделью и местом, где вы были.
+Its wrong answers gather here, sorted by kind of mistake.	Её неверные ответы собираются здесь, по видам ошибок.
+Keep it as a sound file.	Сохраните её как звуковой файл.
+Know some of it already? A few questions find your place.	Уже что-то знаете? Несколько вопросов подскажут, откуда начать.
+Knowing is not using. This checks whether it matters.	Знать не значит использовать. Здесь проверяется, важно ли это.
+Lay out the words as points in space.	Разложите слова точками в пространстве.
+Layer 3 looks strange	Слой 3 выглядит странно
+Leave out one expert after another, and see which ones the model needs.	Убирайте экспертов одного за другим и смотрите, какие нужны модели.
+Lessons can be read aloud. Turn the voice on or off here.	Уроки можно слушать вслух. Включите или выключите голос здесь.
+Let a model read a protein and say what a change would do.	Пусть модель прочитает белок и скажет, что сделает изменение.
+Let the app find groups in it.	Пусть приложение найдёт в ней группы.
+Let the model read many texts, and see what wakes each feature.	Пусть модель прочитает много текстов, а вы увидите, что будит каждый признак.
+Listen to the voice. It is made on your computer.	Послушайте голос. Он создан на вашем компьютере.
+Listen to the weights as music.	Послушайте веса как музыку.
+Look for new kinds of models in other projects.	Ищите новые виды моделей в других проектах.
+Look for private things it may give away.	Поищите личное, что она может выдать.
+Look further around, or closer.	Посмотрите дальше вокруг или ближе.
+Look through every token the model knows.	Просмотрите все токены, которые знает модель.
+Look up any word here. Each has its own picture.	Найдите здесь любое слово. У каждого своя картинка.
+Low is careful, high is more surprising.	Низкая осторожна, высокая чаще удивляет.
+Measure how fast this computer really is.	Измерьте, насколько быстр этот компьютер на самом деле.
+Measure where the time goes, layer by layer.	Измерьте, куда уходит время, слой за слоем.
+Mindbreaker takes a model apart, so you can change its pieces.	Mindbreaker разбирает модель, чтобы вы могли менять её части.
+Mindbreaker: take any model apart	Mindbreaker: разберите любую модель
+More creativity gives more surprising words.	Чем больше креативности, тем неожиданнее слова.
+Move over one to read its numbers.	Наведите на любого, чтобы прочитать его числа.
+Never show these	Больше не показывать
+Open a messy example, or a table of your own.	Откройте неряшливый пример или свою таблицу.
+Open an example of an agent at work.	Откройте пример агента за работой.
+Open an example, or a file of your own.	Откройте пример или свой файл.
+Open one to play it again, as it happened.	Откройте любой запуск, чтобы воспроизвести его, как всё было.
+Open one with a press.	Откройте любую одним нажатием.
+Or ask a question of your own.	Или задайте свой вопрос.
+Or drop a model file anywhere on this window to open it.	Или перетащите файл модели в любое место этого окна, чтобы открыть его.
+Or go through it line by line and watch every value.	Или пройдите её строка за строкой, следя за каждым значением.
+Or look for relatives among all your models.	Или поищите родственников среди всех ваших моделей.
+Or save it as a file.	Или сохраните как файл.
+Or see the same words on a flat map.	Или посмотрите на те же слова на плоской карте.
+Or take one of the ready ideas.	Или возьмите одну из готовых идей.
+Or take one that comes with the app.	Или возьмите ту, что идёт с приложением.
+Or teach a finished model something new with your own data.	Или научите готовую модель чему-то новому на своих данных.
+Or test it here at once.	Или проверьте прямо здесь.
+Or try many words at once.	Или попробуйте сразу много слов.
+Or walk around inside it with a headset.	Или погуляйте внутри неё в гарнитуре.
+Other kinds of models are here to compare with yours.	Здесь есть модели других видов, чтобы сравнить с вашей.
+Pages no longer show what to do when you first open them. Settings brings it back.	Страницы больше не показывают, что делать, когда вы открываете их впервые. Вернуть это можно в настройках.
+Parts of one are put into the other, to find the part that decides.	Части одного вставляются в другой, чтобы найти ту, которая решает.
+Play it again and see every step it took.	Воспроизведите ещё раз и посмотрите каждый его шаг.
+Practice what you learned with short exercises.	Закрепите изученное короткими упражнениями.
+Press here to see the model at work, step by step.	Нажмите здесь, чтобы увидеть работу модели шаг за шагом.
+Pull the map to move it. Click a part to read what it does.	Тяните карту, чтобы двигать её. Нажмите на часть и прочитайте, что она делает.
+Pull to move the plan, scroll to come closer.	Тяните, чтобы двигать план, прокручивайте, чтобы подойти ближе.
+Pull to turn it. Valleys are good models.	Тяните, чтобы повернуть. В долинах хорошие модели.
+Push the model toward a word, and see how its answer changes.	Подтолкните модель к слову и посмотрите, как изменится её ответ.
+Read a genome along its whole length.	Прочитайте геном по всей длине.
+Read every question with the model's answer.	Прочитайте каждый вопрос с ответом модели.
+Read the answer with and without the push, side by side.	Прочитайте ответ с толчком и без него, рядом.
+Reading a prompt and writing a word cost different work. Compare them.	Чтение промпта и написание слова требуют разной работы. Сравните их.
+Run a test, and see how good or fast the model is.	Запустите тест и посмотрите, насколько модель хороша или быстра.
+Run it and see what it prints. Nothing on your computer can break.	Запустите её и посмотрите, что она выведет. На вашем компьютере ничего не сломается.
+Run it to see which texts mean nearly the same.	Запустите, чтобы увидеть, какие тексты значат почти одно и то же.
+Run it, and read the answer below.	Запустите и прочитайте ответ ниже.
+Run it, and see the numbers go through every layer.	Запустите и смотрите, как числа проходят через каждый слой.
+Run the whole flow, from left to right.	Запустите всю схему слева направо.
+Save all of it as a report.	Сохраните всё это как отчёт.
+Save the card, ready to publish.	Сохраните карточку, готовую к публикации.
+Say in your own words what should change.	Скажите своими словами, что должно измениться.
+Say what the picture should show.	Скажите, что должно быть на картинке.
+Scan every weight, slice by slice.	Просканируйте все веса, ломтик за ломтиком.
+Search Kaggle for models and data here.	Ищите здесь модели и данные на Kaggle.
+Search more than a thousand algorithms.	Ищите среди более чем тысячи алгоритмов.
+See an example first.	Сначала посмотрите пример.
+See how much each word helped.	Посмотрите, насколько помогло каждое слово.
+See how much of it the model can say on its own.	Посмотрите, сколько из него модель скажет сама.
+See how surprising each word is for the model. Lower is better.	Посмотрите, насколько каждое слово удивляет модель. Чем меньше, тем лучше.
+See how the answer changes with it.	Посмотрите, как вместе с ним меняется ответ.
+See how the model changed while it learned.	Посмотрите, как модель менялась, пока училась.
+See it in charts.	Посмотрите на неё в графиках.
+See its curves, and what they say about it.	Посмотрите на его кривые и на то, что они о нём говорят.
+See the important ones first.	Сначала посмотрите важные.
+See the model's guess after every layer. Watch the answer come up.	Посмотрите догадку модели после каждого слоя. Следите, как всплывает ответ.
+See the most important things to do on this page, acted out	Посмотреть в действии самое важное, что можно сделать на этой странице
+See the result in another way.	Посмотрите на результат по-другому.
+See the same as a chance for each layer.	Посмотрите то же самое как вероятность для каждого слоя.
+See the sound as the model sees it.	Посмотрите на звук так, как его видит модель.
+See the weights as a picture instead of numbers.	Посмотрите на веса как на картинку, а не на числа.
+See this for every layer. One that stands out deserves a look.	Посмотрите это для каждого слоя. Если какой-то выделяется, приглядитесь к нему.
+See what differs, from the shape down to every weight.	Посмотрите, что отличается, от формы до каждого веса.
+See what each earlier choice did for the answer.	Посмотрите, что дал ответу каждый прежний выбор.
+See what is in every column.	Посмотрите, что в каждом столбце.
+See what the model costs with daily use.	Посмотрите, сколько стоит модель при ежедневной работе.
+See what the model keeps in memory after every word.	Посмотрите, что модель держит в памяти после каждого слова.
+See when it made up its mind about one word.	Посмотрите, когда она определилась с одним словом.
+See where it was sure and still wrong.	Посмотрите, где она была уверена и всё же ошиблась.
+See whether it stays the same when you ask again.	Посмотрите, останется ли оно тем же, если спросить ещё раз.
+See whether one was made from the other.	Посмотрите, сделана ли одна из другой.
+See whether there is a newer version.	Посмотрите, нет ли версии новее.
+See whether your computer has room for this model.	Посмотрите, хватит ли вашему компьютеру места для этой модели.
+See which dots the model thinks are alike.	Посмотрите, какие точки модель считает похожими.
+See which expert takes care of which word.	Посмотрите, какой эксперт занимается каким словом.
+See which experts the model has, and how big each one is.	Посмотрите, какие эксперты есть у модели и какого они размера.
+See which languages need more tokens for the same words.	Посмотрите, каким языкам нужно больше токенов для тех же слов.
+See which parts of the model need the most memory.	Посмотрите, каким частям модели нужно больше всего памяти.
+See which parts of the picture it looked at.	Посмотрите, на какие части картинки она смотрела.
+See which parts work together to make the answer.	Посмотрите, какие части вместе создают ответ.
+See which rows are hard for this model.	Посмотрите, какие строки трудны для этой модели.
+See which texts wake it, and what it does then.	Посмотрите, какие тексты его будят и что он тогда делает.
+See which words each word looks back at.	Посмотрите, на какие слова оглядывается каждое слово.
+See which words it looked at for each word it wrote.	Посмотрите, на какие слова она смотрела, когда писала каждое своё.
+Set your electricity price.	Укажите свою цену электричества.
+Show me	Покажите мне
+Show me on first visit	Показывать при первом открытии
+Show me what I can do on this page	Покажите, что я могу сделать на этой странице
+Show only the rows with a word in them.	Покажите только строки с нужным словом.
+Show them all again	Показать всё заново
+Show what to do the first time a page is opened	Показывать, что делать, когда страница открыта впервые
+Simple shows the everyday pages, Advanced shows all.	«Просто» показывает повседневные страницы, «Расширенный» показывает все.
+Spectra compare how the layers use their weights.	Спектры сравнивают, как слои используют свои веса.
+Start again with nothing in its memory.	Начните заново, с пустой памятью.
+Start from a known design.	Начните с известной архитектуры.
+Start here: a small model opens at once, without a download.	Начните здесь: небольшая модель откроется сразу, без загрузки.
+Start with the first lesson. Each one is short and has a moving picture.	Начните с первого урока. Все они короткие, с движущейся картинкой.
+Start, and watch the mistakes get fewer.	Запустите и смотрите, как ошибок становится меньше.
+Still not clear? Ask in your own words.	Всё ещё непонятно? Спросите своими словами.
+Stop whenever you like, and go step by step.	Остановите когда угодно и идите шаг за шагом.
+Switch the best ones off, and see how much worse the model gets.	Выключите лучшие и посмотрите, насколько хуже станет модель.
+Take a slice of layers from a model.	Возьмите диапазон слоёв из модели.
+Take all your notes with you.	Заберите все свои заметки с собой.
+Take an example text, or your own.	Возьмите текст из примера или свой.
+Take an example, or drop your own table.	Возьмите пример или перетащите свою таблицу.
+Take an example: two questions that differ in one word.	Возьмите пример: два вопроса, которые отличаются одним словом.
+Take it as LaTeX or Markdown.	Возьмите её в LaTeX или Markdown.
+Take the example quiz, or a file of your own questions.	Возьмите готовую викторину или файл со своими вопросами.
+Take the example, or a file with a model's answers.	Возьмите пример или файл с ответами модели.
+Teach a small helper that finds clearer features.	Обучите маленького помощника, который находит более ясные признаки.
+Teach it with your own data. The original file never changes.	Учите её на своих данных. Исходный файл никогда не меняется.
+Test the agent on many tasks at once.	Проверьте агента сразу на многих задачах.
+Test the model in Eval first.	Сначала проверьте модель на странице «Оценка».
+Test whether the explanation holds.	Проверьте, выдержит ли объяснение.
+The app then does each step of the search, and shows what it found.	Приложение само пройдёт каждый шаг поиска и покажет, что нашло.
+The assistant makes a plan. Nothing happens until you agree.	Ассистент составит план. Ничего не произойдёт, пока вы не согласитесь.
+The brighter a place, the more it decides. Click it for details.	Чем ярче место, тем больше оно решает. Нажмите на него, чтобы узнать подробности.
+The capital of France is	Столица Франции называется
+The cat sat because it was tired	Кошка села, потому что она устала
+The cat sits on the mat	Кошка сидит на коврике
+The first time you open a page, a pointer acts out the most important things to do there.	Когда вы впервые открываете страницу, указатель показывает в действии самое важное, что на ней можно сделать.
+The first time you open a page, a pointer acts out the most important things to do there. Press Show me at the top of a page to see them again.	Когда вы впервые открываете страницу, указатель показывает в действии самое важное, что на ней можно сделать. Нажмите «Покажите мне» вверху страницы, чтобы посмотреть ещё раз.
+The model answers again and again, each time with one part hidden.	Модель отвечает снова и снова, каждый раз с одной скрытой частью.
+The model answers every question, and you see its score.	Модель отвечает на все вопросы, и вы видите её результат.
+The model gets tricky questions, and you see which ones it fails.	Модель получает каверзные вопросы, и вы видите, на каких она ошибается.
+The model reads all of it first, then writes its answer.	Модель сначала читает всё, а потом пишет ответ.
+The model reads it once. Then click a word to see what it did with it.	Модель прочитает его один раз. Потом нажмите на слово, чтобы увидеть, что она с ним сделала.
+The model says how the line goes on, and how sure it is.	Модель говорит, как линия пойдёт дальше и насколько она уверена.
+The model says what it sees.	Модель говорит, что она видит.
+The model says what they may like next.	Модель говорит, что может понравиться дальше.
+The model writes down what it hears.	Модель записывает то, что слышит.
+The model writes, and every layer's thoughts become a landscape.	Модель пишет, и мысли каждого слоя становятся ландшафтом.
+The report says in words whether anything is wrong with the weights.	Отчёт словами говорит, всё ли в порядке с весами.
+The same in plain words.	То же самое простыми словами.
+The same steps as equations.	Те же шаги в виде формул.
+The slowest parts come first.	Самые медленные части идут первыми.
+The spectrum shows how much of the matrix is really used.	Спектр показывает, какая часть матрицы действительно используется.
+The table is brown	Стол коричневый
+The way of marking is chosen for you. Change it here.	Способ оценки уже выбран за вас. Изменить его можно здесь.
+Then open the address shown here in the headset, and walk into the model.	Потом откройте в гарнитуре показанный здесь адрес и войдите в модель.
+Then see how much of its quality it keeps.	Потом посмотрите, сколько качества она сохранила.
+Then test that it really answers.	Потом проверьте, что она действительно отвечает.
+Then train it on this computer.	Потом обучите её на этом компьютере.
+Then turn the idea up or down, and read the answer.	Потом усильте или ослабьте идею и прочитайте ответ.
+Then write a changed copy. The original stays as it is.	Потом запишите изменённую копию. Оригинал останется как есть.
+There it is: drag a block and ask both	Вот она: перетащите блок и спросите обе
+These equations use your model's real sizes. Move over a sign to see what it means.	В этих формулах настоящие размеры вашей модели. Наведите на знак, чтобы узнать, что он значит.
+They answer side by side.	Они отвечают рядом друг с другом.
+This button always takes you to a good next page.	Эта кнопка всегда ведёт на подходящую следующую страницу.
+Tick this to follow a training while it runs.	Отметьте это, чтобы следить за обучением, пока оно идёт.
+Tick this to look at words it writes itself too.	Отметьте это, чтобы видеть и слова, которые она пишет сама.
+To be, or not to be	Быть или не быть
+Try them before anything is written.	Попробуйте их, пока ничего не записано.
+Turn a part up, down or off.	Усильте часть, ослабьте или выключите.
+Turn a protein in 3-D.	Поверните белок в 3-D.
+Turn it on, and other programs on this computer can use the model.	Включите, и другие программы на этом компьютере смогут использовать модель.
+Turn it on. Headset and computer must be on the same Wi-Fi.	Включите. Гарнитура и компьютер должны быть в одной сети Wi-Fi.
+Two minutes that show what the app can do.	Две минуты о том, что умеет приложение.
+Two models answer without their names.	Две модели отвечают, не называя себя.
+Watch it run, step by step.	Посмотрите, как он работает, шаг за шагом.
+Watch it think: every word goes up through the layers.	Смотрите, как она думает: каждое слово поднимается через слои.
+Watch one picture turn slowly into another.	Смотрите, как одна картинка медленно превращается в другую.
+Watch one real training step on your model. The file does not change.	Посмотрите настоящий шаг обучения на вашей модели. Файл не меняется.
+Watch the picture come out of noise, step by step.	Смотрите, как картинка появляется из шума, шаг за шагом.
+What you measured becomes the page of a paper.	Ваши измерения становятся страницей статьи.
+What you run is kept here.	Всё, что вы запускаете, хранится здесь.
+When it says 90% sure, is it right 9 times out of 10? This finds out.	Когда она уверена на 90 %, права ли она 9 раз из 10? Здесь это видно.
+Whenever it changes, you see what changed in the weights.	При каждом изменении вы увидите, что поменялось в весах.
+Where the model comes from, and what you may do with it.	Откуда взялась модель и что вам можно с ней делать.
+Write a message. Enter sends it.	Напишите сообщение. Enter его отправит.
+Write a part of its name.	Напишите часть её имени.
+Write a prompt that stops before the answer.	Напишите промпт, который обрывается перед ответом.
+Write a prompt.	Напишите промпт.
+Write a sentence.	Напишите предложение.
+Write a task and a text, in one line.	Напишите задание и текст одной строкой.
+Write a text, and the model turns it into numbers that hold its meaning.	Напишите текст, и модель превратит его в числа, которые хранят его смысл.
+Write a text. Each token becomes a block you can look at.	Напишите текст. Каждый токен станет блоком, который можно рассмотреть.
+Write a word to find it. Words near it mean nearly the same.	Напишите слово, чтобы найти его. Слова рядом значат почти то же самое.
+Write anything, and see how the model cuts it into tokens.	Напишите что угодно и посмотрите, как модель режет это на токены.
+Write one question for all of them.	Напишите один вопрос для всех.
+Write or paste a text.	Напишите или вставьте текст.
+Write part of a name to find a group of weights.	Напишите часть имени, чтобы найти группу весов.
+Write the name of a part to fly there.	Напишите название части, чтобы полететь к ней.
+Write what it should say.	Напишите, что она должна сказать.
+Write what you are looking for. Millions of models are here.	Напишите, что вы ищете. Здесь миллионы моделей.
+Write what you noticed.	Напишите, что вы заметили.
+Write your program here.	Напишите программу здесь.
+Your own plugins show here, and you decide what each may do.	Ваши плагины появляются здесь, и вы решаете, что можно каждому.
+a red fox in the snow	рыжая лиса на снегу
+a small chat model	небольшая чат-модель
+flowers	цветы
+keep only the first 12 layers	оставь только первые 12 слоёв
+rose	роза

@@ -14,6 +14,7 @@ use modeldive_ui::Ui;
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Icon {
     Home,
+    Apart,
     Settings,
     About,
     Grid,
@@ -136,6 +137,7 @@ pub fn for_view(name: &str) -> Icon {
         "State" => Icon::Loop,
         "Attribution" => Icon::Target,
         "What it relies on" => Icon::Bars,
+        "Mindbreaker" => Icon::Apart,
         "Patching" | "Model surgery" | "Franken-model" => Icon::Splice,
         "Steering" => Icon::Wheel,
         "Features" | "Probes" => Icon::Prism,
@@ -574,6 +576,12 @@ fn draw_vector(cv: &mut Canvas, icon: Icon, r: Rect, c: Color) {
             cv.stroke_circle(cx, cy, 5.2, 1.2, c);
             cv.stroke_circle(cx, cy, 2.4, 1.2, c);
             cv.fill_circle(cx, cy, 1.0, c);
+        }
+        Icon::Apart => {
+            // Three slabs of a stack, the middle one pulled out.
+            for (dx, dy) in [(-1.4, 2.6), (2.2, 6.0), (-1.4, 9.4)] {
+                cv.stroke_round_rect(Rect::new(x + 2.4 + dx, y + dy, w - 5.4, 2.4), 1.0, 1.15, c);
+            }
         }
         Icon::Splice => {
             // Precision surgical cross / patch.

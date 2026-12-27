@@ -157,7 +157,28 @@ pub fn draw(ui: &mut Ui, r: Rect, avoid: &[Rect], sc: &Scene, pos: &[[f32; 3]], 
         let w = ui.text_width(&text(i), fs, if t == 0 { Font::Bold } else { Font::Medium }) + 18.0;
         items.push((x, y, w, fs + 8.0, t as f32 * 100.0 + z));
     }
-    let spots = place(&items, r.inset(4.0), avoid);
+    let spots = if sc.style == "table" {
+        // Blocks on top of each other: every name beside its own block, on the side seen first, and
+        // none on top of another. A block in front never covers a name that way.
+        let mut taken: Vec<Rect> = Vec::new();
+        items
+            .iter()
+            .enumerate()
+            .map(|(k, &(x, y, w, h, _))| {
+                let (n, p) = (&sc.nodes[cand[k].0], pos[cand[k].0]);
+                let half = n.box_size.unwrap_or([n.size; 3]);
+                let edge = [(-1.0, -1.0), (-1.0, 1.0), (1.0, -1.0), (1.0, 1.0)]
+                    .iter()
+                    .filter_map(|(a, c)| at([p[0] + a * half[0], p[1], p[2] + c * half[2]]))
+                    .fold((x, y), |e, q| if q.0 < e.0 { (q.0, q.1) } else { e });
+                let b = Rect::new((edge.0 - w - 8.0).max(r.x + 4.0), edge.1 - h / 2.0, w, h);
+                let free = taken.iter().chain(avoid).all(|o| b.x >= o.right() || o.x >= b.right() || b.y >= o.bottom() || o.y >= b.bottom());
+                free.then(|| taken.push(b)).map(|()| (b, false))
+            })
+            .collect()
+    } else {
+        place(&items, r.inset(4.0), avoid)
+    };
     for (k, s) in spots.iter().enumerate() {
         let Some((b, moved)) = s else { continue };
         let (i, x, y, _, t, fs) = cand[k];

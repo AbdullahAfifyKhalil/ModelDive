@@ -135,6 +135,9 @@ pub fn view_guide(title: &str, subtitle: &str) -> String {
         "Edit" => format!(
             "### {what}\n{desc}\n### {how}\n1. Pick an edit operation (`Prune heads/neurons`, `Remove layers`, `Fact ROME`, `Steering/Direction`, `Freeze`) and click **Add to recipe**.\n2. Click **Preview** to measure before/after output shifts safely in memory.\n3. Click **Apply to a copy** to write a new edited checkpoint without modifying your original weights."
         ),
+        "Mindbreaker" => format!(
+            "### {what}\n{desc}\n### {how}\n1. The model lies in pieces. **Drag** a block to a new place, onto **Double**, or onto **Take out**; the scene and the list do the same.\n2. Type an input and press **Ask both**: the answer of the model as it was stands next to the answer of the changed one.\n3. **Shape** turns a piece up or down, **Weights** changes single numbers, rows and heads, **Behaviour** finds a habit and takes it out, **Teach** trains on your own data, **Measure** compares both models.\n4. **Save and more** keeps a copy, or uses the changed model in the whole app.\n> Every step can be undone, and the original file never changes."
+        ),
         "Model surgery" => format!(
             "### {what}\n{desc}\n### {how}\n1. Describe an edit goal in plain language (e.g. prune redundant heads or inject a fact edit) and click **Plan**.\n2. Review each proposed surgery step and its estimated parameter impact before running."
         ),

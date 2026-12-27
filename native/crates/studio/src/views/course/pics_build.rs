@@ -59,7 +59,22 @@ pub const LESSONS: &[Lesson] = &[
         forgetting, mark("Train longer. Then mix in old examples."), [6.0, 0.0, 0.0, 0.0],
         mark("After fine-tuning the new job works. What do you test next?"),
         [(mark("Nothing, it works"), mark("You would not notice what is gone.")), (mark("The new job once more"), mark("You know that already.")), (mark("The things it could do before"), mark("Yes. That is where the damage hides."))], 2, "Eval", true),
+    l("before-after", 19, mark("Before and after"),
+        &[mark("You changed a model. Is it better now? Ask the old one and the new one the same questions."), mark("Look at two things. Does it do the new job better? And can it still do what it could before?"), mark("Change one thing at a time. After two changes at once, you cannot tell which one helped.")],
+        before_after, mark("Turn the change up. Where is the best place to stop?"), [0.2, 0.0, 0.0, 0.0],
+        mark("You made two changes, and the model got worse. What now?"),
+        [(mark("Undo one, and measure again"), mark("Yes. Now you see what each change does.")), (mark("Add a third change"), mark("Then there are three suspects.")), (mark("Start with another model"), mark("Too early. One of the changes may be good."))], 0, "Mindbreaker", true),
+    l("change-list", 19, mark("A list of changes"),
+        &[mark("To change a model you do not need a second copy of it. A short list is enough: this part out, that part louder."), mark("The app follows the list while it reads the file. The file itself stays as it was."), mark("Keep the list to do the same again later. Or save a whole new model when you like the result.")],
+        change_list, mark("Make more changes. How big does the list get?"), [2.0, 0.0, 0.0, 0.0],
+        mark("You try a change and do not like it. What happened to your model file?"),
+        [(mark("It is damaged"), mark("The file was only read, never written.")), (mark("Nothing at all"), mark("Yes. Take the change off the list and all is as before.")), (mark("It has grown"), mark("The change is kept in a list of its own."))], 1, "Mindbreaker", true),
     // ---- 20 open the black box ----
+    l("take-apart", 20, mark("Take it apart"),
+        &[mark("A model is a stack of blocks. Take one out, ask the same question again, and you see what it was good for."), mark("Some blocks are missed at once. Others are hardly missed, because their neighbours do a similar job."), mark("The order counts too. In the middle of a big model two neighbours can often change places. The first and the last block cannot.")],
+        take_apart, mark("Take blocks out. Which ones can the model do without?"), [0.0, 0.0, 0.0, 0.0],
+        mark("Without block 5 the answer stays the same. May you delete the block?"),
+        [(mark("Yes, it is useless"), mark("On this question. Others may need it.")), (mark("Test it on many questions first"), mark("Yes. One question is not enough.")), (mark("No, never"), mark("Smaller models are often made this way, after a careful test."))], 1, "Mindbreaker", true),
     l("activations-live", 20, mark("Which neurons light up?"),
         &[mark("While a model reads, every neuron holds a number. A high number means: active now."), mark("Another word lights up other neurons. Similar words share many of them."), mark("A neuron that likes cats may like other things too. Look at many examples before you give it a name.")],
         activations, mark("Compare two words. How many neurons do they share?"), [0.0, 1.0, 0.0, 0.0],
@@ -1061,6 +1076,99 @@ fn machine_run(s: &mut Stage, off: usize) {
     s.fill(490.0, 220.0 - 180.0 * p, 120.0, 180.0 * p, 10.0, dim(if p > 0.5 { TEAL } else { PINK }, 0.8));
     s.mono(550.0, 130.0, 110.0, &pct(p), 28.0, c(INK));
     s.txt(550.0, 246.0, 170.0, &tr("right answer"), 14.5, c(MUTED));
+}
+
+/// How much each of eight blocks is missed, and how good the answers are without some of them
+/// (example numbers).
+const MISSED: [f32; 8] = [0.62, 0.22, 0.07, 0.05, 0.03, 0.08, 0.2, 0.58];
+fn left_of(off: usize) -> f32 {
+    // Several missing at once hurt more than each alone.
+    let lost: f32 = (0..8).filter(|i| off >> i & 1 == 1).map(|i| MISSED[i]).sum();
+    (0.96 * (1.0 - lost * (1.0 + 0.12 * off.count_ones().saturating_sub(1) as f32))).max(0.02)
+}
+fn take_apart(s: &mut Stage) {
+    let (x, w, h) = (96.0, 190.0, 24.0);
+    let y = |i: usize| 238.0 - i as f32 * 30.0;
+    let mut off = 0;
+    if s.hands {
+        off = bits(s.v[0], 8);
+        for i in 0..8 {
+            if s.click(x, y(i), w, h, &trf("Block {}", &[&(i + 1)])) {
+                off ^= 1 << i;
+            }
+        }
+        s.v[0] = off as f32;
+    } else if s.n < 2 {
+        let order = if s.n == 0 { [0usize, 7, 0, 7] } else { [2, 3, 4, 3] };
+        let step = (s.t / 1.9) as usize;
+        if step > 0 {
+            off = 1 << order[(step - 1) % 4];
+        }
+    }
+    // The last picture: two neighbours in the middle change places.
+    let swap = if s.n == 2 && !s.hands { s.on(1.6, 1.2) } else { 0.0 };
+    for i in 0..8 {
+        let gone = off >> i & 1 == 1;
+        let to = match i { 3 => lerp(y(3), y(4), swap), 4 => lerp(y(4), y(3), swap), _ => y(i) };
+        let side = if gone { 118.0 } else if i == 3 { (swap * std::f32::consts::PI).sin() * 46.0 } else { 0.0 };
+        s.cell(x + side, to, w, h, &trf("Block {}", &[&(i + 1)]), if gone { PINK } else if swap > 0.0 && (i == 3 || i == 4) { GOLD } else { TEAL }, if gone { 0.45 } else { 1.0 });
+    }
+    let good = if swap > 0.0 { lerp(0.96, 0.91, swap) } else { left_of(off) };
+    s.txt(520.0, 92.0, 200.0, &tr("Right answers"), 15.0, c(INK));
+    s.txt(520.0, 134.0, 200.0, &pct(good), 34.0, c(if good > 0.85 { TEAL } else if good > 0.6 { GOLD } else { PINK }));
+    s.fill(440.0, 168.0, 160.0, 12.0, 6.0, white(0.14));
+    s.fill(440.0, 168.0, 160.0 * good, 12.0, 6.0, c(if good > 0.85 { TEAL } else if good > 0.6 { GOLD } else { PINK }));
+    if s.hands {
+        s.result = trf("Blocks taken out: {}. Right answers: {}", &[&off.count_ones(), &pct(good)]);
+    }
+}
+
+/// The new job and the old skills, as a change is turned up (example numbers).
+fn turned_up(k: f32) -> (f32, f32) {
+    (0.35 + 0.56 * (1.0 - (-3.6 * k).exp()), 0.9 - 0.55 * k * k * k)
+}
+fn before_after(s: &mut Stage) {
+    let k = if s.hands { s.slider(0, 1, &tr("Strength of the change"), &pct(s.v[0]), 0.0, 1.0) } else { match s.n { 0 => 0.45 * s.on(1.0, 1.6), 1 => 0.5 + 0.48 * (s.t * 0.8).sin(), _ => 0.45 } };
+    let (old, new) = (turned_up(0.0), turned_up(k));
+    for (i, (name, a, b)) in [(tr("the new job"), old.0, new.0), (tr("old skills"), old.1, new.1)].iter().enumerate() {
+        let x = 116.0 + i as f32 * 250.0;
+        for (j, (v, col)) in [(*a, 0x9aa7b8), (*b, if i == 0 { TEAL } else if *b > 0.8 { GOLD } else { PINK })].iter().enumerate() {
+            let (bx, h) = (x + j as f32 * 84.0, 170.0 * v);
+            s.fill(bx, 214.0 - h, 62.0, h, 6.0, dim(*col, 0.9));
+            s.txt(bx + 31.0, 200.0 - h, 80.0, &pct(*v), 15.0, c(INK));
+            s.txt(bx + 31.0, 230.0, 82.0, &if j == 0 { tr("before") } else { tr("after") }, 13.5, white(0.7));
+        }
+        s.txt(x + 73.0, 260.0, 230.0, name, 16.0, c(INK));
+    }
+    if s.hands {
+        s.result = trf("The new job: {}. Old skills: {}", &[&pct(new.0), &pct(new.1)]);
+    }
+}
+
+fn change_list(s: &mut Stage) {
+    const DONE: [&str; 6] = [mark("block 5 out"), mark("block 2 at half"), mark("block 7 twice"), mark("noise in block 3"), mark("blocks 4 and 5 swapped"), mark("block 1 a bit louder")];
+    let n = if s.hands { s.pick(0, 1, &tr("Changes"), &n0(s.v[0]), 6) } else { match s.n { 0 => 1 + (s.t / 1.5) as usize, _ => 4 }.min(6) };
+    // The file, which stays as it is.
+    s.page(40.0, 60.0, 130.0, 160.0, BLUE, 1.0);
+    s.txt(105.0, 242.0, 170.0, &tr("model file"), 15.0, c(BLUE));
+    s.txt(105.0, 264.0, 170.0, "4 GB", 14.0, white(0.7));
+    // The list.
+    s.card(218.0, 34.0, 196.0, 196.0, GOLD, 1.0);
+    for (i, d) in DONE.iter().enumerate().take(n) {
+        s.txt(316.0, 58.0 + i as f32 * 29.0, 182.0, &tr(d), 14.0, c(INK));
+    }
+    s.txt(316.0, 250.0, 200.0, &trf("the list: {} KB", &[&n1(0.2 + 0.1 * n as f32)]), 15.0, c(GOLD));
+    // Read together, they are the model that runs.
+    let e = if s.hands { 1.0 } else { s.on(if s.n == 0 { 2.6 } else { 0.8 }, 1.0) };
+    s.arrow((178.0, 140.0), (212.0, 140.0), e, 2.6, white(0.55));
+    s.arrow((420.0, 140.0), (466.0, 140.0), e, 2.6, white(0.55));
+    for i in 0..6 {
+        s.fill(480.0, 196.0 - i as f32 * 25.0, 120.0, 20.0, 5.0, dim(if i < n { GOLD } else { TEAL }, 0.85 * e));
+    }
+    s.txt(540.0, 242.0, 180.0, &tr("the model that runs"), 15.0, dim(TEAL, e));
+    if s.hands {
+        s.result = trf("Changes: {}. The model file is still the same.", &[&n]);
+    }
 }
 
 fn ablation(s: &mut Stage) {

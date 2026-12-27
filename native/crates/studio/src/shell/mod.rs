@@ -14,6 +14,7 @@ pub mod ready_page;
 pub mod sidebar;
 mod statusbar;
 pub(crate) mod topbar;
+pub mod guide;
 pub mod tour;
 pub mod update_ui;
 pub(crate) mod welcome;

@@ -47,6 +47,8 @@ pub enum Form {
     Twin,
     Loss,
     Small,
+    /// The layers as blocks, one of which is taken out and put in again further up.
+    Tower,
     Score,
     Dust,
     Zero,
@@ -78,6 +80,23 @@ pub fn tint(pal: &Pal, w: f32) -> Color {
 
 pub const LAYER_GAP: f32 = 0.29;
 /// How far apart the layers stand `s` seconds after the box opens.
+/// The block that changes its place, and when it has arrived there.
+pub const MOVED: usize = 2;
+pub const ARRIVED: f32 = 4.6;
+/// Where a block stands `s` seconds after the tower was built: across and up.
+pub fn block(layer: usize, s: f32) -> [f32; 2] {
+    let go = |from: f32, long: f32| {
+        let k = ((s - from) / long).clamp(0.0, 1.0);
+        k * k * (3.0 - 2.0 * k)
+    };
+    let up = go(2.7, 0.9);
+    let (x, at) = match layer {
+        MOVED => (1.3 * (go(1.5, 0.9) - go(ARRIVED - 0.9, 0.9)), lerp(2.0, 5.0, up)),
+        3..=5 => (0.0, layer as f32 - up),
+        _ => (0.0, layer as f32),
+    };
+    [x, (3.0 - at) * 0.2]
+}
 pub fn gap(s: f32) -> f32 {
     let k = super::stage::smooth(s, 0.5, 2.4);
     lerp(0.1, LAYER_GAP, k)
@@ -203,6 +222,12 @@ pub fn dot(f: Form, i: usize, s: f32, amb: f32, flip: f32, pal: &Pal) -> Dot {
             let g = if f == Form::Layers { gap(s) } else { LAYER_GAP };
             let run = 1.0 - ((layer as f32 - looped(amb, 3.4) * 9.0 + 1.0).abs()).min(1.0);
             one([grid(col) * 0.86, (layer as f32 - 3.0) * g, grid(row) * 0.86], 0.85 + 0.6 * w.abs(), tint(pal, w), 0.6 + 0.3 * w.abs() + 0.3 * run)
+        }
+        Form::Tower => {
+            let [x, y] = block(layer, s);
+            let held = layer == MOVED;
+            let c = if held { pal.amber.mix(tint(pal, w), 0.25) } else { tint(pal, w) };
+            one([grid(col) * 0.62 + x * flip, y, grid(row) * 0.62], 0.85 + 0.5 * w.abs(), c, if held { 0.95 } else { 0.6 + 0.3 * w.abs() })
         }
         Form::Sea => {
             let (x, z) = ((i % 63) as f32 / 62.0 * 2.0 - 1.0, (i / 63) as f32 / 35.0 * 2.0 - 1.0);
@@ -417,7 +442,7 @@ mod tests {
     fn every_dot_of_every_form_has_a_place() {
         let pal = Pal::new(true);
         for f in [
-            Form::Bubble, Form::Box, Form::Layers, Form::Open, Form::Sea, Form::World, Form::Page, Form::Picture, Form::Sound, Form::Graph, Form::Helix, Form::Sort, Form::Stream, Form::Slab, Form::Twin, Form::Loss, Form::Small, Form::Score, Form::Dust, Form::Zero, Form::Stairs, Form::Laptop, Form::Logo,
+            Form::Bubble, Form::Box, Form::Layers, Form::Open, Form::Sea, Form::World, Form::Page, Form::Picture, Form::Sound, Form::Graph, Form::Helix, Form::Sort, Form::Stream, Form::Slab, Form::Twin, Form::Loss, Form::Small, Form::Tower, Form::Score, Form::Dust, Form::Zero, Form::Stairs, Form::Laptop, Form::Logo,
         ] {
             for s in [0.0, 0.7, 2.0, 9.0] {
                 for i in 0..N {

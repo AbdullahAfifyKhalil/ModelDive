@@ -135,14 +135,18 @@ fn dot(a: &[f32], b: &[f32]) -> f32 {
 }
 
 impl Scale {
+    /// Between the mean states of two groups of texts at one layer.
+    pub fn between(a: &[f32], b: &[f32]) -> Scale {
+        let diff: Vec<f32> = a.iter().zip(b).map(|(x, y)| x - y).collect();
+        let norm = dot(&diff, &diff).sqrt().max(1e-12);
+        let unit: Vec<f32> = diff.iter().map(|x| x / norm).collect();
+        let (pa, pb) = (dot(a, &unit), dot(b, &unit));
+        Scale { unit, middle: (pa + pb) / 2.0, half: ((pa - pb) / 2.0).max(1e-12) }
+    }
     pub fn new(model: &Model, layer: usize, towards: &[u32], away: &[u32]) -> Result<Scale> {
         // The first token is often a start mark whose state dwarfs the rest.
         let (a, b) = (mean_state(model, towards, layer, 1)?, mean_state(model, away, layer, 1)?);
-        let diff: Vec<f32> = a.iter().zip(&b).map(|(x, y)| x - y).collect();
-        let norm = dot(&diff, &diff).sqrt().max(1e-12);
-        let unit: Vec<f32> = diff.iter().map(|x| x / norm).collect();
-        let (pa, pb) = (dot(&a, &unit), dot(&b, &unit));
-        Ok(Scale { unit, middle: (pa + pb) / 2.0, half: ((pa - pb) / 2.0).max(1e-12) })
+        Ok(Scale::between(&a, &b))
     }
     /// Where the part of `ids` after `from` lies: +1 like the first example, −1 like the second.
     pub fn read(&self, model: &Model, layer: usize, ids: &[u32], from: usize) -> Result<f32> {

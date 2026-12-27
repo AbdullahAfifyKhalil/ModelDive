@@ -304,6 +304,106 @@ fn draw_lesson_motion(c: &mut Canvas, r: Rect, step_idx: usize, t: f32, accent: 
     c.pop_clip();
 }
 
+/// One of the engines the app is made of, and the page where it is at work.
+struct Engine {
+    title: &'static str,
+    what: &'static str,
+    view: &'static str,
+    /// The page needs an open model.
+    model: bool,
+}
+
+impl Engine {
+    /// Where this engine works for the model that is open: some have a page of their own per kind.
+    fn page(&self, kind: Option<crate::ModelKind>) -> &'static str {
+        use crate::ModelKind as K;
+        let Some(kind) = kind else { return self.view };
+        let runs = match kind {
+            K::Network(_) => "Live network",
+            K::Encoder => "Encode",
+            _ => "Live",
+        };
+        match self.view {
+            "Live" => runs,
+            "3-D world" if !matches!(kind, K::TextGeneration | K::Unknown) => runs,
+            "What it relies on" => match kind {
+                K::TextGeneration | K::Unknown => "Attribution",
+                K::TextToSpeech | K::ImageGeneration => "Benchmark",
+                _ => self.view,
+            },
+            v => v,
+        }
+    }
+}
+
+const ENGINES: [Engine; 8] = [
+    Engine { title: mark("Reading models"), what: mark("Opens every common model file, looks at any weight, and never runs code hidden in a file."), view: "Tensors", model: true },
+    Engine { title: mark("Running models"), what: mark("Text, pictures, sound, tables, graphs, forecasts, games and biology, on your processor or graphics card."), view: "Live", model: true },
+    Engine { title: mark("Training models"), what: mark("From nothing, by fine-tuning with LoRA, or by teaching any kind of model in Mindbreaker, with your own data."), view: "Train", model: false },
+    Engine { title: mark("Editing models"), what: mark("Mindbreaker: move, silence or change any part of any model, and see what it does."), view: "Mindbreaker", model: true },
+    Engine { title: mark("Converting models"), what: mark("Makes models smaller, changes their format, merges them and adds adapters."), view: "Convert", model: false },
+    Engine { title: mark("Analysing models"), what: mark("Shows what an answer relies on, how healthy the weights are and how good the model is."), view: "What it relies on", model: true },
+    Engine { title: mark("Models in 3-D"), what: mark("Every model at work in 3-D, on the screen or in a headset. Language models become a world to walk through."), view: "3-D world", model: true },
+    Engine { title: mark("Pipelines you draw"), what: mark("Connects models, data and tools into one flow with blocks you drag."), view: "Canvas", model: false },
+];
+
+const MINDBREAKER_H: f32 = 132.0;
+
+thread_local! {
+    static BANNER: std::cell::Cell<Option<Rect>> = const { std::cell::Cell::new(None) };
+}
+
+/// Where Home drew Mindbreaker's card (for the tour).
+pub fn banner_rect() -> Option<Rect> {
+    BANNER.with(|c| c.get())
+}
+
+/// The card of the page where a model is taken apart, with a stack of blocks that opens beside it.
+fn mindbreaker_card(ui: &mut Ui, r: Rect, time: f32) -> bool {
+    BANNER.with(|c| c.set(Some(r)));
+    let hov = ui.hover(r);
+    // Always dark, like the stage it opens.
+    ui.canvas.fill_round_rect(r, 14.0, Color::hex(0x10131F));
+    ui.canvas.stroke_round_rect(r, 14.0, 1.0, Color::hex(0xEC4899).with_alpha(if hov { 0.8 } else { 0.35 }));
+    let wide = r.w >= 560.0;
+    let art_w = if wide { (r.w * 0.38).min(330.0) } else { 0.0 };
+    if wide {
+        let art = ui.at(r, r.w - art_w - 8.0, art_w, r.y + 6.0, r.h - 12.0);
+        ui.canvas.push_clip(art);
+        crate::components::motion_previews::anim_apart(ui, art, time, Color::hex(0xEC4899));
+        ui.canvas.pop_clip();
+        if !ui.state.reduced_motion {
+            ui.state.next_wake = Some(ui.state.next_wake.map_or(0.05, |w| w.min(0.05)));
+        }
+    }
+    let text_w = (r.w - art_w - 44.0).max(60.0);
+    let title = tr("Mindbreaker");
+    let tw = ui.text_width(&title, 18.0, Font::Bold);
+    ui.label(ui.at(r, 18.0, text_w, r.y + 14.0, 24.0), &title, 18.0, Font::Bold, Color::WHITE);
+    let word = tr("New");
+    let nw = ui.text_width(&word, 10.5, Font::Bold) + 14.0;
+    let pill = ui.at(r, 28.0 + tw, nw, r.y + 18.0, 17.0);
+    ui.canvas.fill_round_rect(pill, 8.5, Color::hex(0xEC4899));
+    ui.label_center(pill, &word, 10.5, Font::Bold, Color::WHITE);
+    let text = tr("Take a model apart with your mouse. Drag its blocks, change its weights, find a habit and remove it, teach it with your data, and see both answers side by side.");
+    let lines = ui.text.wrap(&text, text_w, 12.0, Font::Regular, ui.canvas.scale);
+    for (i, line) in lines.iter().take(3).enumerate() {
+        ui.label(ui.at(r, 18.0, text_w, r.y + 42.0 + i as f32 * 17.0, 17.0), line, 12.0, Font::Regular, Color::hex(0xC3C8D8));
+    }
+    if lines.len() > 3 {
+        ui.tooltip(r, text);
+    }
+    let go = tr("Take a model apart");
+    let gw = (ui.text_width(&go, 12.0, Font::Bold) + 26.0).min(text_w);
+    let b = ui.at(r, 18.0, gw, r.bottom() - 34.0, 24.0);
+    ui.canvas.fill_round_rect(b, 7.0, if hov { Color::hex(0xF472B6) } else { Color::hex(0xEC4899) });
+    ui.label_center(b, &go, 12.0, Font::Bold, Color::WHITE);
+    if hov {
+        ui.set_cursor(Cursor::Hand);
+    }
+    ui.clicked(r) | ui.a11y_control(modeldive_ui::a11y::Role::Button, r, &go, false)
+}
+
 /// Pure-vector icon badge for each workflow card (zero font-glyph/emoji dependency across OSes),
 /// with gentle interactive micro-motion when hovered.
 fn draw_workflow_icon(c: &mut Canvas, r: Rect, wf_idx: usize, col: Color, t: f32, hovered: bool) {
@@ -1091,6 +1191,13 @@ impl Studio {
             );
             y += hero_h + 18.0;
 
+            // The newest thing the app can do: the open model (or a small one) in pieces.
+            let moment = if ui.state.reduced_motion || self.in_snapshot || ui.input.time <= 0.001 { 2.2 } else { ui.input.time as f32 };
+            if mindbreaker_card(ui, Rect::new(x0, y, col_w, MINDBREAKER_H), moment) {
+                act = Some(Act::Lesson("Mindbreaker", true));
+            }
+            y += MINDBREAKER_H + 18.0;
+
             // =========================================================================
             // 2. STEP-BY-STEP LEARNING PATH CARD — live animated motion graphics + icons
             // =========================================================================
@@ -1323,6 +1430,37 @@ impl Studio {
                 }
             }
             y += grid_r.h + 18.0;
+
+            // The engines the app is made of, each with the page where it works.
+            ui.label(ui.at(Rect::new(x0, y, col_w, 18.0), 0.0, col_w, y, 18.0), &tr("Eight engines, all our own").to_uppercase(), 11.0, Font::Bold, t.muted);
+            y += 22.0;
+            let e_cols = if col_w >= 720.0 { 4 } else if col_w >= 430.0 { 2 } else { 1 };
+            let ew = (col_w - wgap * (e_cols as f32 - 1.0)) / e_cols as f32;
+            let texts: Vec<Vec<String>> = ENGINES.iter().map(|e| ui.text.wrap(tr_s(e.what), (ew - 28.0).max(60.0), 11.5, Font::Regular, ui.canvas.scale)).collect();
+            let eh = 46.0 + texts.iter().map(Vec::len).max().unwrap_or(2) as f32 * 16.0 + 10.0;
+            for (i, e) in ENGINES.iter().enumerate() {
+                let (col, row) = (i % e_cols, i / e_cols);
+                let er = ui.at(Rect::new(x0, y, col_w, eh), col as f32 * (ew + wgap), ew, y + row as f32 * (eh + wgap), eh);
+                let accent = t.palette[i % t.palette.len()];
+                let hov = ui.hover(er);
+                ui.canvas.fill_round_rect(er, 12.0, if hov { accent.with_alpha(if t.dark { 0.14 } else { 0.07 }) } else { t.surface });
+                ui.canvas.stroke_round_rect(er, 12.0, 1.0, if hov { accent.with_alpha(0.6) } else { t.border });
+                let tile = ui.at(er, 12.0, 26.0, er.y + 11.0, 26.0);
+                ui.canvas.fill_round_rect(tile, 7.0, accent.with_alpha(if t.dark { 0.24 } else { 0.14 }));
+                super::icons::draw_for_view(ui, e.view, tile.inset(6.0), accent);
+                let title = tr_s(e.title);
+                ui.label(ui.at(er, 45.0, er.w - 55.0, er.y + 11.0, 26.0), title, 13.0, Font::Bold, if hov { accent } else { t.ink });
+                for (k, line) in texts[i].iter().enumerate() {
+                    ui.label(ui.at(er, 14.0, er.w - 28.0, er.y + 44.0 + k as f32 * 16.0, 16.0), line, 11.5, Font::Regular, t.ink2);
+                }
+                if hov {
+                    ui.set_cursor(Cursor::Hand);
+                }
+                if ui.clicked(er) | ui.a11y_control(modeldive_ui::a11y::Role::Button, er, title, false) {
+                    act = Some(Act::Lesson(e.page(self.ctx.model.as_ref().map(|m| m.kind)), e.model));
+                }
+            }
+            y += ENGINES.len().div_ceil(e_cols) as f32 * (eh + wgap) - wgap + 18.0;
 
             // =========================================================================
             // 4. READY LINKS & INSTANT DEMOS — strictly ONE horizontally scrollable line!
@@ -1680,6 +1818,27 @@ impl Studio {
             Some(Act::Zoo) => self.go(Target { view: "Model zoo".into(), ..Default::default() }),
             Some(Act::OpenRecent(raw)) => self.ctx.opening = Some(open(PathBuf::from(raw))),
             None => {}
+        }
+    }
+}
+
+#[cfg(test)]
+mod engine_tests {
+    use super::ENGINES;
+    use crate::ModelKind::{self, *};
+    use modeldive_engine::graph::Family;
+
+    #[test]
+    fn every_engine_has_a_page_for_every_kind_of_model() {
+        let all = crate::views::all();
+        let kinds: [ModelKind; 17] = [TextGeneration, Translation, SpeechToText, TextToSpeech, Encoder, VisionEncoder, ImageGeneration, Network(Family::Convolutional), Network(Family::Recurrent), Network(Family::Mlp), Network(Family::Autoencoder), Policy, Forecaster, Gnn, Generative, Recommender, Unknown];
+        for e in &ENGINES {
+            assert!(all.iter().any(|v| v.name() == e.view), "no page {}", e.view);
+            for k in kinds {
+                let page = e.page(Some(k));
+                let v = all.iter().find(|v| v.name() == page).unwrap_or_else(|| panic!("no page {page}"));
+                assert!(v.applies(k), "{}: {page} does not open {k:?}", e.title);
+            }
         }
     }
 }

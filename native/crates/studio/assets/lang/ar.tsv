@@ -9793,8 +9793,8 @@ Score the fine-tuned adapter against your base model on held-out prompts.	قيّ
 Scrub to that layer and inspect which tokens the heads are actually attending to.	انتقل إلى تلك الطبقة وافحص الرموز التي تركز عليها رؤوس الانتباه فعلياً.
 Search all views, workflows, and actions (⌘K)	ابحث في جميع الشاشات ومسارات العمل والإجراءات (⌘K)
 Self-contained report with charts, prompt, layer/head, runs & notes	تقرير مستقل يضم الرسوم والموجه والطبقة/الرأس والتشغيلات والملاحظات
-Show all 95 pro tools →	عرض جميع الأدوات الاحترافية (95) →
-Show all 95 pro views in the sidebar	عرض جميع الـ 95 شاشة احترافية في الشريط الجانبي
+Show all 96 pro tools →	عرض جميع الأدوات الاحترافية (96) →
+Show all 96 pro views in the sidebar	عرض جميع الـ 96 شاشة احترافية في الشريط الجانبي
 Shrink a model for my computer	تصغير نموذج ليناسب جهازي
 Simple	مبسّط
 Software updates	تحديثات البرنامج
@@ -9968,7 +9968,7 @@ votes	أصوات
 25 Languages	25 لغة
 3-D & VR	ثلاثي الأبعاد وVR
 36 Formats	36 صيغة
-95 Views	95 واجهة
+96 Views	96 واجهة
 Activation patching needs non-empty prompts.	يتطلب ترقيع التنشيطات مُدخلات غير فارغة.
 Active RAM: {} MB	الذاكرة النشطة: {} م.ب
 Algorithms (1,041)	الخوارزميات (1,041)
@@ -10068,7 +10068,7 @@ A blueprint of how data flows from input tokens through layers to the final next
 A model's identity card: how many parameters (weights) and stacked layers make up its brain.	بطاقة هوية النموذج: عدد المعاملات (الأوزان) والطبقات المتراصة التي تكوّن بنيته.
 AI reads numbers, not letters. Every coloured piece below is one token ID fed into the network.	يقرأ الذكاء الاصطناعي أرقامًا لا حروفًا. كل قطعة ملونة أدناه هي معرّف رمز واحد يدخل الشبكة.
 Active workspace modules	وحدات مساحة العمل النشطة
-All 95 views, full controls, and telemetry in the top and status bars.	جميع الواجهات الـ 95 مع كامل أدوات التحكم والقياسات في الشريطين العلوي والسفلي.
+All 96 views, full controls, and telemetry in the top and status bars.	جميع الواجهات الـ 96 مع كامل أدوات التحكم والقياسات في الشريطين العلوي والسفلي.
 AlphaFold 3-D Proteins, Genomics, Datasets, Datasets 3-D & Recordings	بروتينات AlphaFold ثلاثية الأبعاد، الجينوم، مجموعات البيانات ثلاثية الأبعاد والتسجيلات
 Attention & Inside Layers	الانتباه وداخل الطبقات
 Back to Overview	العودة إلى النظرة العامة
@@ -10210,7 +10210,7 @@ Show a calm plain-English explanation strip at the top of key views in Simple mo
 Show machine learning & AI algorithms	عرض خوارزميات تعلّم الآلة والذكاء الاصطناعي
 Show plain-English beginner guides inside views	إظهار أدلة المبتدئين المبسّطة داخل الواجهات
 Shrink, fine-tune & build	التصغير والضبط الدقيق والبناء
-Simple keeps everyday tools calm and focused; Advanced unlocks all 95 pro views and controls.	الوضع البسيط يُبقي الأدوات اليومية هادئة ومركّزة؛ المتقدم يفتح جميع الواجهات الـ 95 وأدوات المحترفين.
+Simple keeps everyday tools calm and focused; Advanced unlocks all 96 pro views and controls.	الوضع البسيط يُبقي الأدوات اليومية هادئة ومركّزة؛ المتقدم يفتح جميع الواجهات الـ 96 وأدوات المحترفين.
 Skip for now	تخطي الآن
 Skip setup	تخطي الإعداد
 Skip this version	تخطّي هذا الإصدار
@@ -10226,7 +10226,7 @@ Steady	متوازن
 Step through neural network equations at Beginner level with plain explanations.	تتبّع معادلات الشبكة العصبية بمستوى المبتدئين وبشروحات واضحة.
 Stream remote models straight from the Hugging Face Hub	بثّ النماذج البعيدة مباشرة من Hugging Face Hub
 Style & pace	المظهر والسرعة
-Switch the whole app between Simple (calm, essential tools) and Advanced (all 95 pro views & controls)	بدّل التطبيق بالكامل بين البسيط (هادئ بالأدوات الأساسية) والمتقدم (جميع الواجهات الـ 95 وأدوات المحترفين)
+Switch the whole app between Simple (calm, essential tools) and Advanced (all 96 pro views & controls)	بدّل التطبيق بالكامل بين البسيط (هادئ بالأدوات الأساسية) والمتقدم (جميع الواجهات الـ 96 وأدوات المحترفين)
 Switch to Advanced layout	التبديل إلى التخطيط المتقدم
 Switch to Simple layout	التبديل إلى التخطيط البسيط
 Taking a course or self-studying — interactive visuals & intuition	تدرس مقررًا أو تتعلّم ذاتيًا — مرئيات تفاعلية وحدس واضح
@@ -10278,7 +10278,7 @@ Nice! Press ⌘K anytime to jump even faster	رائع! اضغط ⌘K في أي �
 Open a model — or try the demo	افتح نموذجًا — أو جرّب النموذج التجريبي
 Personalise ModelDive anytime	خصّص ModelDive في أي وقت
 Sidebar	الشريط الجانبي
-Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 95 pro views.	الوضع المبسط يُبقي الأدوات اليومية هادئة وواضحة. بدّل للمتقدم متى أردت كل الـ 95 أداة احترافية.
+Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 96 pro views.	الوضع المبسط يُبقي الأدوات اليومية هادئة وواضحة. بدّل للمتقدم متى أردت كل الـ 96 أداة احترافية.
 Simple or Advanced, anytime	مبسط أو متقدم في أي وقت
 Stuck on a chart or term? Open Ask AI anytime — it sees your active view and explains it clearly.	احترت في رسم بياني أو مصطلح؟ افتح «اسأل الذكاء الاصطناعي» — يرى شاشتك الحالية ويشرحها ببساطة.
 Switched live! Watch the sidebar update	تم التبديل مباشرة! لاحظ تحديث الشريط الجانبي
@@ -19969,3 +19969,641 @@ zip(said, truth) walks through both lists together. Count the hits and divide.	z
 {} × {} × {} = {} runs to try	{} × {} × {} = {} تشغيل للتجربة
 “{}”: with no blank between them, two l became one	«{}»: دون فراغ بينهما، صار حرفا l حرفًا واحدًا
 do it	تنفيذ
+"{}" is not a number, and this model answers with a number.	«{}» ليس عددًا، وهذا النموذج يجيب بعدد.
+"{}" is not one of the answers this model can give ({}…).	«{}» ليس من الإجابات التي يستطيع هذا النموذج إعطاءها ({}…).
+0-15, 20 (blank: all)	0-15, 20 (فارغ: الكل)
+A behaviour is changed too, and that lives in the weights only after saving. Save a copy and open it.	تغيّر سلوك أيضًا، وهذا لا يدخل في الأوزان إلا بعد الحفظ. احفظ نسخة وافتحها.
+A copy is a model like any other. A small .mindbreaker file only holds the changes and opens the model with them.	النسخة نموذج كأي نموذج آخر. أما ملف .mindbreaker الصغير فلا يحوي إلا التغييرات ويفتح النموذج بها.
+A file (blank: the model's own example)	ملف (فارغ: مثال النموذج نفسه)
+A list of changes	قائمة تغييرات
+A model is a stack of blocks. Take one out, ask the same question again, and you see what it was good for.	النموذج كومة من الكتل. أزل واحدة، واطرح السؤال نفسه مرة أخرى، فترى ما كانت فائدتها.
+A model needs at least one block here.	يحتاج النموذج هنا إلى كتلة واحدة على الأقل.
+A model with blocks of the same shape	نموذج كتله بالشكل نفسه
+Also try a random push of the same size	جرّب أيضًا دفعة عشوائية بالحجم نفسه
+Analysing models	تحليل النماذج
+Any model works: open one, and it lies here in pieces.	يصلح أي نموذج: افتح واحدًا فتجده هنا مفكّكًا إلى قطع.
+Arrows show behaviours, which only language models have.	تُظهر الأسهم السلوكيات، وهي لا توجد إلا في النماذج اللغوية.
+As it is now	كما هو الآن
+As it was	كما كان
+Ask for a change in words	اطلب تغييرًا بالكلمات
+Asking both about your data	جارٍ سؤال النموذجين عن بياناتك
+Asking the changed model	جارٍ سؤال النموذج المعدَّل
+Asking the model as it was	جارٍ سؤال النموذج كما كان
+Asking with a random push	جارٍ السؤال مع دفعة عشوائية
+Attention heads (press to silence)	رؤوس الانتباه (اضغط للإسكات)
+Behaviour	السلوك
+Behaviour changed	تغيّر السلوك
+Behaviours are found in language models that write. For this model, use Shape, Weights and Teach.	يُعثر على السلوكيات في النماذج اللغوية التي تكتب. لهذا النموذج استخدم الشكل والأوزان والتعليم.
+Best so far	الأفضل حتى الآن
+Block {} of another model	الكتلة {} من نموذج آخر
+Block {} of another model put in	وُضعت الكتلة {} من نموذج آخر
+Blocks taken out: {}. Right answers: {}	الكتل المُزالة: {}. الإجابات الصحيحة: {}
+Both answers	الإجابتان
+Brighter blocks tell the two kinds of text apart better.	الكتل الأسطع تميّز بين نوعي النصوص أفضل.
+Brighter pieces are further from the original.	القطع الأسطع أبعد عن الأصل.
+Brighter pieces hold more weights.	القطع الأسطع تحوي أوزانًا أكثر.
+Bring a block from another model	جلب كتلة من نموذج آخر
+Build one model out of several	ابنِ نموذجًا واحدًا من عدة نماذج
+Change one thing at a time. After two changes at once, you cannot tell which one helped.	غيّر شيئًا واحدًا في كل مرة. فبعد تغييرين معًا لا يمكنك معرفة أيهما أفاد.
+Change places with	تبادل المكان مع
+Change the picture	تغيير الصورة
+Change weights	تغيير الأوزان
+Changes: {}. The model file is still the same.	التغييرات: {}. ملف النموذج ما زال كما هو.
+Cheerful / Gloomy	مرح / كئيب
+Choose a folder of pictures that the made ones should be more like.	اختر مجلد صور ينبغي أن تصبح الصور المولَّدة أشبه بها.
+Choose a graph with known answers first.	اختر أولًا رسمًا بيانيًا إجاباته معروفة.
+Choose a piece	اختيار قطعة
+Choose the data to teach with first.	اختر أولًا البيانات التي ستعلّم بها.
+Clearest after block {}: {} of {} texts sorted right.	الأوضح بعد الكتلة {}: صُنّف {} من {} نصوص تصنيفًا صحيحًا.
+Column {} changed	تغيّر العمود {}
+Compare every weight with another model	قارن كل وزن بنموذج آخر
+Connects models, data and tools into one flow with blocks you drag.	يصل النماذج والبيانات والأدوات في مسار واحد بكتل تسحبها.
+Converting models	تحويل النماذج
+Directions	الاتجاهات
+Distance of its guesses	المسافة بين تخميناتهما
+Done again: {}	أُعيد: {}
+Double	مضاعفة
+Double a block	مضاعفة كتلة
+Double it	ضاعِفها
+Double the column	مضاعفة العمود
+Double the row	مضاعفة الصف
+Drag over the numbers to paint them. Blue and red are the two signs, strong colours large numbers.	اسحب فوق الأعداد لتلوينها. الأزرق والأحمر هما الإشارتان، والألوان القوية أعداد كبيرة.
+Drop here to double it	أفلت هنا للمضاعفة
+Drop here to take it out	أفلت هنا للإزالة
+Each of these works on a copy with your changes, which then becomes the open model.	كل من هذه يعمل على نسخة فيها تغييراتك، ثم تصبح هي النموذج المفتوح.
+Edit with recipes: remove, prune, teach a fact	عدّله بالوصفات: أزل، قلّم، علّم معلومة
+Editing models	تعديل النماذج
+Eight engines, all our own	ثمانية محركات، كلها من صنعنا
+Every model at work in 3-D, on the screen or in a headset. Language models become a world to walk through.	كل نموذج أثناء عمله بأبعاد ثلاثة، على الشاشة أو في النظارة. وتصبح النماذج اللغوية عالمًا تتجوّل فيه.
+Everything else that can be done to a model.	كل ما يمكن فعله بنموذج غير ذلك.
+Everything put back	أُعيد كل شيء إلى مكانه
+Explode	تفريق القطع
+Find a behaviour	العثور على سلوك
+Find a behaviour first (Behaviour, on the side): then arrows show which way it points after every block.	اعثر على سلوك أولًا (السلوك، على الجانب): بعدها تُظهر الأسهم اتجاهه بعد كل كتلة.
+Find again	ابحث مجددًا
+Find it	اعثر عليه
+From column	من العمود
+From nothing, by fine-tuning with LoRA, or by teaching any kind of model in Mindbreaker, with your own data.	من الصفر، أو بالضبط الدقيق مع LoRA، أو بتعليم أي نوع من النماذج في Mindbreaker، وببياناتك أنت.
+From row	من الصف
+From the feed-forward part	من جزء التغذية الأمامية
+Give a folder of pictures. Small changes that make its own pictures more like them are kept.	أعطِ مجلد صور. تُحفظ التغييرات الصغيرة التي تجعل صوره أشبه بها.
+Give a folder with one folder of pictures for each answer.	أعطِ مجلدًا فيه مجلد صور لكل إجابة.
+Give a table of numbers over time. It foresees stretches that are already known, and small changes that come closer are kept.	أعطِ جدول أعداد عبر الزمن. يتنبأ بفترات معروفة مسبقًا، وتُحفظ التغييرات الصغيرة التي تقترب أكثر.
+Give a table with the right answer in its last column, or a folder with one folder of pictures for each answer. The last layer learns from it; every fifth example is kept back to judge by.	أعطِ جدولًا إجابته الصحيحة في العمود الأخير، أو مجلدًا فيه مجلد صور لكل إجابة. تتعلم منه الطبقة الأخيرة، ويُحتجز مثال من كل خمسة للحكم به.
+Give a table with what is asked and the right answer in its last column, or a folder with one folder for each answer. Small changes that answer better are kept; every fifth example is kept back to judge by.	أعطِ جدولًا فيه السؤال، والإجابة الصحيحة في العمود الأخير، أو مجلدًا فيه مجلد لكل إجابة. تُحفظ التغييرات الصغيرة التي تحسّن الإجابة، ويُحتجز مثال من كل خمسة للحكم به.
+Give a table: a description and a picture on each line. Small changes that paint closer to the pictures are kept. This takes long.	أعطِ جدولًا: في كل سطر وصف وصورة. تُحفظ التغييرات الصغيرة التي تجعل رسمه أقرب إلى الصور. يستغرق هذا وقتًا طويلًا.
+Give a table: a text and a recording of it on each line. Small changes that sound closer to the recordings are kept.	أعطِ جدولًا: في كل سطر نص وتسجيل له. تُحفظ التغييرات الصغيرة التي تجعل صوته أقرب إلى التسجيلات.
+Give at least four examples: a table with what is asked and the answer in its last column, a folder with one folder for each answer, or recordings with a text of the same name beside each.	أعطِ أربعة أمثلة على الأقل: جدولًا فيه السؤال، والإجابة في العمود الأخير، أو مجلدًا فيه مجلد لكل إجابة، أو تسجيلات بجانب كل منها نص بالاسم نفسه.
+Give at least two texts with the behaviour and two without it, one on each line.	أعطِ نصين على الأقل فيهما السلوك ونصين يخلوان منه، واحدًا في كل سطر.
+Give texts, or questions with their answers. The model as it stands here learns from them, and what it learned becomes one more change you can undo.	أعطِ نصوصًا، أو أسئلة مع إجاباتها. يتعلم منها النموذج كما هو هنا، ويصبح ما تعلّمه تغييرًا آخر يمكنك التراجع عنه.
+Go on with it	تابع العمل به
+Head {} silenced	أُسكت الرأس {}
+Heat	حرارة
+How close its answers are	مدى قرب إجاباته
+How do you feel about rainy days?	ما شعورك تجاه الأيام الممطرة؟
+How far each piece moved	كم تحركت كل قطعة
+How loud	مدى الشدة
+How many blocks it reaches	عدد الكتل التي تبلغها
+If the random push changes the answer as much, it is the push and not the behaviour.	إذا غيّرت الدفعة العشوائية الإجابة بالقدر نفسه، فالسبب هو الدفع لا السلوك.
+In games it had not played before, it gets {} points; before {}.	في ألعاب لم يلعبها من قبل، يحصل على {} نقطة؛ وقبل ذلك {}.
+It answers about a graph whose answers are known. Small changes that answer better are kept. Blank: the graph it was made for.	يجيب عن رسم بياني إجاباته معروفة. تُحفظ التغييرات الصغيرة التي تحسّن الإجابة. فارغ: الرسم البياني الذي صُنع له.
+It answers with {} numbers: {}…	يجيب بأعداد عددها {}: {}…
+It cannot stand there.	لا يمكن وضعها هناك.
+It guesses what its users chose last. Small changes that guess better are kept. No data is needed when its own is beside it.	يخمّن ما اختاره مستخدموه آخر مرة. تُحفظ التغييرات الصغيرة التي تحسّن التخمين. لا حاجة إلى بيانات إذا كانت بياناته بجانبه.
+It has grown	لقد كبر
+It holds no numbers that can be read.	لا تحوي أعدادًا يمكن قراءتها.
+It is damaged	لقد تلف
+It is there already.	إنها هناك بالفعل.
+It plays its own game again and again. Small changes that win more points are kept. No data is needed.	يلعب لعبته مرة بعد مرة. تُحفظ التغييرات الصغيرة التي تكسب نقاطًا أكثر. لا حاجة إلى بيانات.
+Its error on what was kept back went from {} to {} (less is better).	انتقل خطؤه في الأمثلة المحتجزة من {} إلى {} (الأقل أفضل).
+Its game is not built in.	لعبته غير مدمجة.
+Keep it	الاحتفاظ به
+Keep the length of the weights	الإبقاء على طول الأوزان
+Keep the list to do the same again later. Or save a whole new model when you like the result.	احتفظ بالقائمة لتكرر الأمر نفسه لاحقًا. أو احفظ نموذجًا جديدًا كاملًا حين تعجبك النتيجة.
+Let a piece go	إفلات قطعة
+Let go and it changes places with {}	أفلت فتتبادل المكان مع {}
+Let go to double {}	أفلت لمضاعفة {}
+Let go to put it at the end	أفلت لوضعها في النهاية
+Let go to put it before {}	أفلت لوضعها قبل {}
+Let go to put {} back	أفلت لإعادة {}
+Let go to silence {}	أفلت لإسكات {}
+Let go to take {} out	أفلت لإزالة {}
+Look at two things. Does it do the new job better? And can it still do what it could before?	انظر إلى أمرين. هل يؤدي المهمة الجديدة أفضل؟ وهل ما زال يستطيع ما كان يستطيعه من قبل؟
+Looking for the behaviour	جارٍ البحث عن السلوك
+Make it smaller, change its format, merge it or add a LoRA	صغّره أو غيّر صيغته أو ادمجه أو أضف LoRA
+Make more changes. How big does the list get?	أجرِ مزيدًا من التغييرات. كم يكبر حجم القائمة؟
+Makes models smaller, changes their format, merges them and adds adapters.	يصغّر النماذج، ويغيّر صيغتها، ويدمجها، ويضيف إليها المحوّلات.
+Many at once	عدة دفعة واحدة
+Measure both	قياس الاثنين
+Measuring both models	جارٍ قياس النموذجين
+Meet Mindbreaker. Take any model apart, move a piece, and see at once how its answers change.	تعرّف إلى Mindbreaker. فكّك أي نموذج، وحرّك قطعة منه، وشاهد فورًا كيف تتغير إجاباته.
+Middle of the brush	منتصف الفرشاة
+Mindbreaker	Mindbreaker
+Mindbreaker: move, silence or change any part of any model, and see what it does.	Mindbreaker: انقل أي جزء من أي نموذج أو أسكته أو غيّره، وشاهد أثر ذلك.
+ModelDive cannot run this kind of model, so changes are made without a try. They can still be saved.	لا يستطيع ModelDive تشغيل هذا النوع من النماذج، لذا تُجرى التغييرات دون تجربة. وما زال يمكن حفظها.
+Models in 3-D	النماذج بأبعاد ثلاثة
+Move a piece	نقل قطعة
+My own texts	نصوصي الخاصة
+No change helped with examples it had not seen, so the model stays as it was.	لم يفد أي تغيير في أمثلة لم يرها، فبقي النموذج كما كان.
+No clear direction: the best block, {}, sorts {} of {} texts, and a coin sorts half.	لا اتجاه واضحًا: أفضل كتلة، {}، تصنّف {} من {} نصوص تصنيفًا صحيحًا، ورمي عملة يصيب في النصف.
+No examples were found. Give a table with the answer in its last column, or a folder with one folder of pictures for each answer.	لم يُعثر على أمثلة. أعطِ جدولًا إجابته في العمود الأخير، أو مجلدًا فيه مجلد صور لكل إجابة.
+No, never	لا، أبدًا
+Nothing is changed yet.	لم يتغير شيء بعد.
+Nothing is changed yet. Drag a block, or turn something in the tools on the side.	لم يتغير شيء بعد. اسحب كتلة، أو عدّل شيئًا في الأدوات على الجانب.
+Nothing is changed yet. What you change can be kept here as a copy.	لم يتغير شيء بعد. ما تغيّره يمكن الاحتفاظ به هنا كنسخة.
+Nothing to take apart	لا شيء لتفكيكه
+Of them zero	منها أصفار
+Off by, on average	مقدار الخطأ في المتوسط
+On examples it was not taught with, it is off by {} on average; before by {}.	في أمثلة لم يُعلَّم بها، يخطئ بمقدار {} في المتوسط؛ وقبل ذلك بمقدار {}.
+On examples it was not taught with, its answers are {} of the way to the right ones; before {}.	في أمثلة لم يُعلَّم بها، قطعت إجاباته {} من الطريق إلى الصحيحة؛ وقبل ذلك {}.
+On examples it was not taught with, {} are right; before {}.	في أمثلة لم يُعلَّم بها، نسبة الصحيح {}؛ وقبل ذلك {}.
+On this question. Others may need it.	في هذا السؤال فقط. قد تحتاج إليها أسئلة أخرى.
+Only the changes were saved, because a full copy is not possible: {}.	حُفظت التغييرات فقط، لأن النسخة الكاملة غير ممكنة: {}.
+Open a model first	افتح نموذجًا أولًا
+Open the original again	افتح الأصل من جديد
+Open the other model first.	افتح النموذج الآخر أولًا.
+Opening the other model	جارٍ فتح النموذج الآخر
+Opens every common model file, looks at any weight, and never runs code hidden in a file.	يفتح كل ملفات النماذج الشائعة، ويعرض أي وزن فيها، ولا يشغّل أبدًا شيفرة مخبأة في ملف.
+Own data to test with (may stay blank)	بيانات خاصة للاختبار (يمكن تركها فارغة)
+Own text to test with (may stay blank)	نص خاص للاختبار (يمكن تركه فارغًا)
+Pipelines you draw	خطوط معالجة ترسمها
+Points in its game	النقاط في لعبته
+Points {}° away from the clearest block; its length is {}	يبتعد {}° عن اتجاه أوضح كتلة؛ وطوله {}
+Polite / Rude	مهذب / فظ
+Press Ask both.	اضغط «اسأل كليهما».
+Push it	ادفعه
+Put it in here	ضعها هنا
+Random noise added	إضافة ضوضاء عشوائية
+Random push (to compare)	دفعة عشوائية (للمقارنة)
+Reading models	قراءة النماذج
+Reading ordinary text with both	يقرأ النموذجان نصًا عاديًا
+Row {} changed	تغيّر الصف {}
+Row {}, column {}	الصف {}، العمود {}
+Running models	تشغيل النماذج
+Same next word	الكلمة التالية نفسها
+Save a copy…	حفظ نسخة…
+Save and more	الحفظ والمزيد
+Save only the changes…	حفظ التغييرات فقط…
+Save the changed model	حفظ النموذج المعدَّل
+Saved: {} ({})	حُفظ: {} ({})
+Saving the changed model	جارٍ حفظ النموذج المعدَّل
+Seconds for the test	ثواني الاختبار
+Seeing how far each part moved	جارٍ حساب كم تحرك كل جزء
+Seeing how it does now	جارٍ النظر في أدائه الآن
+Seeing your examples through the model	جارٍ تمرير أمثلتك عبر النموذج
+Separation	الفصل
+Set to	ضبط على
+Shows what an answer relies on, how healthy the weights are and how good the model is.	يبيّن ما تعتمد عليه الإجابة، ومدى سلامة الأوزان، ومدى جودة النموذج.
+Silence it	أسكِتها
+Silence the column	إسكات العمود
+Silence the row	إسكات الصف
+Silenced. Drag it back to wake it.	مُسكَتة. اسحبها عائدة لإيقاظها.
+Smaller models are often made this way, after a careful test.	كثيرًا ما تُصنع النماذج الأصغر بهذه الطريقة، بعد اختبار دقيق.
+Smallest weights set to zero	تصفير أصغر الأوزان
+Solid	مصمت
+Some blocks are missed at once. Others are hardly missed, because their neighbours do a similar job.	بعض الكتل يظهر غيابها فورًا. وبعضها يكاد لا يُفتقد، لأن جاراتها تؤدي عملًا مشابهًا.
+Start with another model	أبدأ بنموذج آخر
+Step {}	الخطوة {}
+Step {} of {}, loss {}	الخطوة {} من {}، الخسارة {}
+Story / Facts	قصة / حقائق
+Strength of the change	قوة التغيير
+Sure / Careful	واثق / حذر
+Take a model apart	فكّك نموذجًا
+Take a model apart with your mouse. Drag its blocks, change its weights, find a habit and remove it, teach it with your data, and see both answers side by side.	فكّك نموذجًا بالفأرة. اسحب كتله، وغيّر أوزانه، واعثر على عادة فيه وأزلها، وعلّمه ببياناتك، وشاهد الإجابتين جنبًا إلى جنب.
+Take any model apart by hand: drag blocks, paint weights, change behaviours, teach it, and compare it with the original	فكّك أي نموذج بيدك: اسحب الكتل، ولوّن الأوزان، وغيّر السلوكيات، وعلّمه، وقارنه بالأصل
+Take blocks out. Which ones can the model do without?	أزل كتلًا. أيّها يستطيع النموذج الاستغناء عنه؟
+Take it apart	فكّكه
+Take it out	أزِلها
+Take out or push a behaviour	إزالة سلوك أو دفعه
+Taken out. Drag it back to put it in again.	مُزالة. اسحبها عائدة لوضعها من جديد.
+Talk with it	تحدّث معه
+Taught with your data	عُلّم ببياناتك
+Taught with {} examples, judged by {}.	عُلّم بأمثلة عددها {}، وحُكم عليه بأمثلة عددها {}.
+Teach	التعليم
+Teach with data	التعليم بالبيانات
+Teaching the model	جارٍ تعليم النموذج
+Test it on many questions first	أختبر ذلك على أسئلة كثيرة أولًا
+Text, pictures, sound, tables, graphs, forecasts, games and biology, on your processor or graphics card.	نصوص وصور وصوت وجداول ورسوم بيانية وتنبؤات وألعاب وأحياء، على معالجك أو بطاقة الرسوم.
+Texts with a behaviour and texts without it show where in the model it lives. Then take it out, or push it in.	نصوص فيها السلوك ونصوص تخلو منه تُظهر موضعه في النموذج. بعدها أزله أو ادفعه.
+Texts with it, one on each line	نصوص فيها السلوك، واحد في كل سطر
+Texts without it, one on each line	نصوص تخلو منه، واحد في كل سطر
+The app follows the list while it reads the file. The file itself stays as it was.	يتبع التطبيق القائمة أثناء قراءة الملف. أما الملف نفسه فيبقى كما كان.
+The blocks of that model have other shapes, so they do not fit in this one.	لكتل ذلك النموذج أشكال أخرى، فلا تناسب هذا النموذج.
+The brush covers {}% here	تغطي الفرشاة {}% هنا
+The change is kept in a list of its own.	التغيير محفوظ في قائمة خاصة به.
+The choices of its users are not beside this model, so nothing can tell whether it recommends better.	اختيارات مستخدمي هذا النموذج ليست بجانبه، فلا شيء يمكنه معرفة إن كانت توصياته أفضل.
+The data has {} different answers and the model can give {}.	عدد الإجابات المختلفة في البيانات {}، وما يستطيع النموذج إعطاءه {}.
+The data: a file or a folder	البيانات: ملف أو مجلد
+The file was only read, never written.	الملف قُرئ فقط، ولم يُكتب فيه قط.
+The game this policy plays is not built in, so nothing can tell whether it plays better.	اللعبة التي تلعبها هذه السياسة غير مدمجة، فلا شيء يمكنه معرفة إن كانت تلعب أفضل.
+The model as it was and as it is now answer the same question	النموذج كما كان وكما هو الآن يجيبان عن السؤال نفسه
+The model has changed since; measure again.	تغيّر النموذج منذ ذلك الحين؛ قِس مجددًا.
+The model is still waking up. Try again in a moment.	ما زال النموذج يستيقظ. حاول مجددًا بعد لحظة.
+The new job: {}. Old skills: {}	المهمة الجديدة: {}. المهارات القديمة: {}
+The new value, such as 0.5	القيمة الجديدة، مثل 0.5
+The open model already has changes in front of its file. New changes go on from them.	للنموذج المفتوح تغييرات مطبّقة فوق ملفه بالفعل. التغييرات الجديدة تُبنى عليها.
+The order counts too. In the middle of a big model two neighbours can often change places. The first and the last block cannot.	الترتيب مهم أيضًا. في وسط نموذج كبير يمكن لكتلتين متجاورتين أن تتبادلا مكانيهما في الغالب. أما الأولى والأخيرة فلا.
+The original file never changes	الملف الأصلي لا يتغير أبدًا
+The table has no column with the answers.	لا يوجد في الجدول عمود للإجابات.
+Then there are three suspects.	عندها يصبح المشتبه بهم ثلاثة.
+There are too few examples with an answer.	الأمثلة التي لها إجابة قليلة جدًا.
+There is no file or folder {}	لا يوجد ملف أو مجلد {}
+There is no text in this file.	لا يوجد نص في هذا الملف.
+These columns to {}	هذه الأعمدة إلى {}
+These rows to {}	هذه الصفوف إلى {}
+These two have other shapes, so one cannot take the place of the other.	لهاتين القطعتين شكلان مختلفان، فلا يمكن لإحداهما أن تحل محل الأخرى.
+This block is taken out. Put it back to change its weights.	هذه الكتلة مُزالة. أعدها لتغيير أوزانها.
+This file holds no weights that can be changed.	لا يحوي هذا الملف أوزانًا يمكن تغييرها.
+This kind of model has no way to be judged by data.	لا توجد طريقة للحكم على هذا النوع من النماذج بالبيانات.
+This model does not make pictures.	لا يصنع هذا النموذج صورًا.
+This model is too large to be opened again for every try. Use Train, or a smaller one of its kind.	هذا النموذج أكبر من أن يُفتح من جديد في كل تجربة. استخدم «التدريب»، أو نموذجًا أصغر من نوعه.
+This voice needs more than a text to speak. Save the changed model and open it in Speak to hear it.	يحتاج هذا الصوت إلى أكثر من نص ليتكلم. احفظ النموذج المعدَّل وافتحه في «تحدّث» لتسمعه.
+To change a model you do not need a second copy of it. A short list is enough: this part out, that part louder.	لتغيير نموذج لا تحتاج إلى نسخة ثانية منه. تكفي قائمة قصيرة: هذا الجزء خارجًا، وذاك الجزء أعلى.
+Too early. One of the changes may be good.	ما زال الوقت مبكرًا. قد يكون أحد التغييرين جيدًا.
+Too many numbers to show. Rows, columns and the whole can still be changed below.	الأعداد أكثر من أن تُعرض. ما زال بإمكانك تغيير الصفوف والأعمدة والكل في الأسفل.
+Train or fine-tune with every setting	درّبه أو اضبطه ضبطًا دقيقًا بكل الإعدادات
+Training models	تدريب النماذج
+Try {} of {}, best so far {}	التجربة {} من {}، الأفضل حتى الآن {}
+Turn a piece up, down or out	رفع قطعة أو خفضها أو إطفاؤها
+Turn round	عكس الإشارة
+Turn the change up. Where is the best place to stop?	زِد قوة التغيير. ما أفضل موضع للتوقف؟
+Undo one, and measure again	أتراجع عن أحدهما وأقيس من جديد
+Undone: {}	تم التراجع: {}
+Use it in the whole app	استخدامه في التطبيق كله
+Use the example: {}	استخدم المثال: {}
+Waiting its turn	في انتظار دوره
+Waking the changed model	جارٍ إيقاظ النموذج المعدَّل
+Weighing both models	جارٍ وزن النموذجين
+Weighs both models and lets both read ordinary text, or your own.	يزن النموذجين ويجعلهما يقرآن نصًا عاديًا، أو نصك أنت.
+Weighs both models and shows how far each piece moved. With your own data it also says how good the answers are.	يزن النموذجين ويبيّن كم تحركت كل قطعة. ومع بياناتك يبيّن أيضًا مدى جودة الإجابات.
+What both models are asked	ما يُسأل عنه النموذجان
+What was learned belongs to weights that this file names in its own way. Use Train for this model.	ما تُعلِّم يخص أوزانًا يسميها هذا الملف بطريقته الخاصة. استخدم «التدريب» لهذا النموذج.
+Without block 5 the answer stays the same. May you delete the block?	من دون الكتلة 5 تبقى الإجابة نفسها. هل يجوز حذف الكتلة؟
+Words it hesitates between	الكلمات التي يتردد بينها
+Write numbers from 0 to {}, such as 0-15, 20.	اكتب أعدادًا من 0 إلى {}، مثل 0-15, 20.
+X-ray	أشعة سينية
+Yes, it is useless	نعم، فهي بلا فائدة
+Yes. Now you see what each change does.	نعم. الآن ترى ما يفعله كل تغيير.
+Yes. One question is not enough.	نعم. سؤال واحد لا يكفي.
+Yes. Take the change off the list and all is as before.	نعم. احذف التغيير من القائمة فيعود كل شيء كما كان.
+You changed a model. Is it better now? Ask the old one and the new one the same questions.	غيّرت نموذجًا. هل صار أفضل؟ اطرح على القديم والجديد الأسئلة نفسها.
+You made two changes, and the model got worse. What now?	أجريت تغييرين، فصار النموذج أسوأ. ماذا تفعل الآن؟
+You try a change and do not like it. What happened to your model file?	جرّبت تغييرًا ولم يعجبك. ماذا حدث لملف نموذجك؟
+Your open model, in pieces. Drag a block to move it, away from the model to take it out, and see at once what the model says without it. Every change is a try: the original file never changes.	نموذجك المفتوح، قطعًا. اسحب كتلة لنقلها، أو أبعدها عن النموذج لإزالتها، وشاهد فورًا ما يقوله النموذج من دونها. كل تغيير مجرد تجربة: الملف الأصلي لا يتغير أبدًا.
+another answer	إجابة أخرى
+block 1 a bit louder	الكتلة 1 أعلى قليلًا
+block 2 at half	الكتلة 2 بالنصف
+block 5 out	الكتلة 5 خارجًا
+block 7 twice	الكتلة 7 مرتين
+blocks 4 and 5 swapped	تبديل الكتلتين 4 و5
+leans {} (1 with, -1 without)	يميل {} (1 مع السلوك، -1 من دونه)
+model file	ملف النموذج
+noise in block 3	ضوضاء في الكتلة 3
+old skills	المهارات القديمة
+out ↑ in ↓	الخرج ↑ الدخل ↓
+the list: {} KB	القائمة: {} KB
+the model that runs	النموذج الذي يعمل
+the new job	المهمة الجديدة
+was	كان
+{} (changed)	{} (معدَّل)
+{} alike	تشابه {}
+{} as it was	{} كما كان
+{} changed	تغيّر: {}
+{} changed places	تبادل المكان: {}
+{} doubled	ضوعف: {}
+{} has no blocks named like these.	لا توجد في {} كتل بأسماء كهذه.
+{} moved	نُقل: {}
+{} numbers painted	الأعداد الملوّنة: {}
+{} taken out	أُزيل: {}
+{} words a second	{} كلمة في الثانية
+{} {} of {}	{} {} من {}
+{}: drag it along the model to move it, or away from it to take it out	{}: اسحب على طول النموذج للنقل، أو بعيدًا عنه للإزالة
+3-D scene	مشهد 3-D
+Add questions of your own.	أضف أسئلة من عندك.
+Add the example to see how a plugin works.	أضف المثال لترى كيف يعمل المكوّن الإضافي.
+Add two or more models here.	أضف نموذجين أو أكثر هنا.
+After some rounds you see which one you really prefer.	بعد بضع جولات ترى أيهما تفضّل حقًا.
+And as a program you can copy.	وعلى شكل برنامج يمكنك نسخه.
+And some that do not.	وبعض النصوص التي ليس فيها ذلك.
+Ask the model something.	اسأل النموذج شيئًا.
+Ask the old and the new model the same question.	اسأل النموذج القديم والجديد السؤال نفسه.
+Ask what you like, and choose the better answer.	اسأل ما تشاء، واختر الإجابة الأفضل.
+Build a world out of what the model just did.	ابنِ عالمًا مما فعله النموذج للتو.
+Build one model from all slices, and see whether it still makes sense.	ابنِ نموذجًا واحدًا من كل الشرائح، وانظر هل ما زال كلامه مفهومًا.
+Can the file run hidden code? The answer is here.	هل يمكن أن يشغّل الملف شيفرة خفية؟ الجواب هنا.
+Change its sizes, and see at once how big it gets.	غيّر أحجامه، وشاهد فورًا كم يكبر.
+Change one word of the prompt.	غيّر كلمة واحدة في الموجّه.
+Change the size, and see how much more work it takes.	غيّر الحجم، وشاهد كم يزيد العمل.
+Check it: take a part out, and see whether the answer falls.	تحقّق: أخرج جزءًا، وانظر هل تسقط الإجابة.
+Check what the card says against the file itself.	قارن ما تقوله البطاقة بالملف نفسه.
+Choose a kind of change.	اختر نوع التغيير.
+Choose a model file or a folder to keep an eye on.	اختر ملف نموذج أو مجلدًا لمراقبته.
+Choose a neuron by its number, or leave it empty.	اختر عصبونًا برقمه، أو اترك الحقل فارغًا.
+Choose a pair, such as positive and negative.	اختر زوجًا، مثل الإيجابي والسلبي.
+Choose a person, or write what somebody has liked so far.	اختر شخصًا، أو اكتب ما أعجب شخصًا ما حتى الآن.
+Choose a question about the model.	اختر سؤالًا عن النموذج.
+Choose a result to see what is in it, then open it.	اختر نتيجة لترى ما فيها، ثم افتحها.
+Choose a second model.	اختر نموذجًا ثانيًا.
+Choose a text, or write your own.	اختر نصًا، أو اكتب نصك.
+Choose a training folder with several saved steps.	اختر مجلد تدريب فيه عدة خطوات محفوظة.
+Choose an exercise from this list.	اختر تمرينًا من هذه القائمة.
+Choose another model.	اختر نموذجًا آخر.
+Choose another voice or speed.	اختر صوتًا آخر أو سرعة أخرى.
+Choose any page of the app.	اختر أي صفحة من التطبيق.
+Choose how deep the explanations go.	اختر مدى عمق الشرح.
+Choose how far it looks ahead.	اختر إلى أي مدى ينظر إلى الأمام.
+Choose how hard to push.	اختر قوة الدفع.
+Choose one, and its numbers show beside the list.	اختر واحدة، فتظهر أرقامها بجانب القائمة.
+Choose the data and the kind of model here.	اختر هنا البيانات ونوع النموذج.
+Choose the kind of model, and see its size before you download it.	اختر نوع النموذج، واعرف حجمه قبل تنزيله.
+Choose the layer to look at.	اختر الطبقة التي تريد النظر إليها.
+Choose the model. The open one is taken by itself.	اختر النموذج. النموذج المفتوح يُختار تلقائيًا.
+Choose what to look for, such as the feeling of a text.	اختر ما تبحث عنه، مثل الشعور في نص.
+Choose what you need. This one is a good start for most computers.	اختر ما تحتاج إليه. هذا بداية جيدة لمعظم الحواسيب.
+Choose where the model will run. Here you see where it fits.	اختر أين سيعمل النموذج. هنا ترى أين يتسع له المكان.
+Choose which layers it takes.	اختر الطبقات التي تأخذها.
+Choose which weak points to test.	اختر نقاط الضعف التي تريد اختبارها.
+Choose who the explanation is for.	اختر لمن الشرح.
+Choose your language. The app has 25.	اختر لغتك. في التطبيق 25 لغة.
+Clean it with one press. Every step can be undone.	نظّفه بضغطة واحدة. يمكن التراجع عن كل خطوة.
+Click it to take a model apart	انقره لتفكيك نموذج
+Colour the points by a column.	لوّن النقاط حسب عمود.
+Colour the words by how sure the model was of each.	لوّن الكلمات حسب ثقة النموذج في كل منها.
+Come closer with these buttons, or by scrolling.	اقترب بهذه الأزرار أو بالتمرير.
+Compare all your earlier trainings.	قارن كل تدريباتك السابقة.
+Compare two prompts on the same task.	قارن موجّهين في المهمة نفسها.
+Compare two texts, such as one with a mistake and one without.	قارن نصين، مثل نص فيه خطأ وآخر بلا خطأ.
+Compare with earlier runs and other models.	قارن بتشغيلات سابقة ونماذج أخرى.
+Compare with other machines.	قارن بأجهزة أخرى.
+Connect an AI assistant with this.	اربط مساعد ذكاء اصطناعي بهذا.
+Connect the assistant here.	اربط المساعد هنا.
+Copy a line to try it in a terminal.	انسخ سطرًا لتجربه في الطرفية.
+Copy the commands that start it there.	انسخ الأوامر التي تشغّله هناك.
+Drag blocks onto the canvas and connect them.	اسحب الكتل إلى اللوحة وصِل بينها.
+Drag the pieces of a model, change its weights, teach it with your data, and compare both answers. The original file never changes.	اسحب قطع النموذج، وغيّر أوزانه، وعلّمه ببياناتك، وقارن بين الإجابتين. الملف الأصلي لا يتغير أبدًا.
+Drop a file here, or write the name of a dataset.	أفلت ملفًا هنا، أو اكتب اسم مجموعة بيانات.
+Drop a picture here, or use the example.	أفلت صورة هنا، أو استخدم المثال.
+Drop a recording here, or use the example.	أفلت تسجيلًا هنا، أو استخدم المثال.
+Drop a table of numbers over time here, or use the example.	أفلت هنا جدول أرقام عبر الزمن، أو استخدم المثال.
+Drop the logs of a training here.	أفلت سجلات تدريب هنا.
+Drop your own file here, or keep the example.	أفلت ملفك هنا، أو أبقِ المثال.
+Every block is a part of your model. Drag one away to take it out, or to a new place.	كل كتلة جزء من نموذجك. اسحب واحدة بعيدًا لإزالتها، أو إلى مكان جديد.
+Every dot is one thing, every line a link. Pull to look around, click a dot to choose it.	كل نقطة شيء، وكل خط صلة. اسحب لتنظر حولك، وانقر نقطة لاختيارها.
+Every number gives another picture. Press for the next one.	كل رقم يعطي صورة أخرى. اضغط للصورة التالية.
+Every page shows you around	كل صفحة تعرّفك بنفسها
+Every part of the model is a box. Click one to read what it does.	كل جزء من النموذج صندوق. انقر أحدها لتقرأ ما يفعله.
+Every place in this landscape is a slightly different model.	كل موضع في هذا المشهد نموذج مختلف قليلًا.
+Every point is a word. Hold and pull to turn the cloud.	كل نقطة كلمة. اضغط واسحب لتدوير السحابة.
+Every point is one row. Pull to turn, click a point to read it.	كل نقطة صف واحد. اسحب للتدوير، وانقر نقطة لقراءتها.
+Every square is one attention head. The colours show what it is good at.	كل مربع رأس انتباه واحد. تبيّن الألوان ما يجيده.
+Every word you do not know is explained here with a picture.	كل كلمة لا تعرفها مشروحة هنا بصورة.
+Everything the app can do has a name you can write here.	لكل ما يستطيع التطبيق فعله اسم يمكنك كتابته هنا.
+Explain gravity in one sentence	اشرح الجاذبية في جملة واحدة
+Fill an empty part with what is known about the model.	املأ جزءًا فارغًا بما هو معروف عن النموذج.
+Find a word among them.	ابحث عن كلمة بينها.
+Find empty, doubled and strange rows.	اعثر على الصفوف الفارغة والمكررة والغريبة.
+Find every model on this computer.	اعثر على كل نموذج على هذا الحاسوب.
+Find out whether the test was already in the training data.	اعرف هل كان الاختبار موجودًا أصلًا في بيانات التدريب.
+Find out which words and layers made the answer.	اعرف أي الكلمات والطبقات صنعت الإجابة.
+Find out why it chose one word and not another.	اعرف لماذا اختار كلمة دون أخرى.
+Find rows whose label looks wrong.	اعثر على الصفوف التي تبدو تسميتها خاطئة.
+Find the block you need.	ابحث عن الكتلة التي تحتاج إليها.
+Find the layer where the two part ways.	اعثر على الطبقة التي يفترق عندها الاثنان.
+Find the layers that know it.	اعثر على الطبقات التي تعرفه.
+Find where in the model this idea lives.	اعرف أين تسكن هذه الفكرة في النموذج.
+Fly through the layers from the first to the last.	حلّق عبر الطبقات من الأولى إلى الأخيرة.
+Follow one word through all layers.	تتبّع كلمة واحدة عبر كل الطبقات.
+Gather the changes in a recipe.	اجمع التغييرات في وصفة.
+Give a text the model may have learned by heart.	أعطِ نصًا ربما حفظه النموذج عن ظهر قلب.
+Give texts that have something in common.	أعطِ نصوصًا بينها شيء مشترك.
+Go from layer to layer: dots learn from the dots they are linked to.	انتقل من طبقة إلى أخرى: تتعلم النقاط من النقاط المرتبطة بها.
+Go step by step to see what each layer does.	تقدّم خطوة خطوة لترى ما تفعله كل طبقة.
+Go through the layers and heads. Each one looks for something else.	تنقّل بين الطبقات والرؤوس. كل رأس يبحث عن شيء مختلف.
+Go through the picture one step at a time.	تقدّم في الصورة خطوة خطوة.
+Go to another layer.	انتقل إلى طبقة أخرى.
+Good morning! How are you?	صباح الخير! كيف حالك؟
+Got it	فهمت
+Have it read aloud as it plays.	استمع إلى الشرح أثناء العرض.
+Hello, world!	مرحبًا أيها العالم!
+Hold and pull to look around, scroll to walk in.	اضغط واسحب لتنظر حولك، ومرّر لتدخل.
+Hold and pull to turn it, scroll to come closer.	اضغط واسحب لتدويرها، ومرّر للاقتراب.
+Hold and pull to turn the model round.	اضغط واسحب لتدوير النموذج.
+I love this	أحب هذا
+It is kept with the model and the place you were at.	يُحفظ مع النموذج والمكان الذي كنت فيه.
+Its wrong answers gather here, sorted by kind of mistake.	تتجمع هنا إجاباته الخاطئة، مرتبة حسب نوع الخطأ.
+Keep it as a sound file.	احتفظ بها كملف صوتي.
+Know some of it already? A few questions find your place.	تعرف بعض هذا من قبل؟ بضعة أسئلة تحدد من أين تبدأ.
+Knowing is not using. This checks whether it matters.	المعرفة ليست استخدامًا. هنا تتحقق هل لها أثر.
+Lay out the words as points in space.	وزّع الكلمات نقاطًا في الفضاء.
+Layer 3 looks strange	الطبقة 3 تبدو غريبة
+Leave out one expert after another, and see which ones the model needs.	استبعد الخبراء واحدًا بعد آخر، واعرف من يحتاج إليهم النموذج.
+Lessons can be read aloud. Turn the voice on or off here.	يمكن قراءة الدروس بصوت مسموع. شغّل الصوت أو أوقفه من هنا.
+Let a model read a protein and say what a change would do.	دع نموذجًا يقرأ بروتينًا ويقول ما قد يفعله تغيير فيه.
+Let the app find groups in it.	دع التطبيق يجد المجموعات فيها.
+Let the model read many texts, and see what wakes each feature.	دع النموذج يقرأ نصوصًا كثيرة، وشاهد ما يوقظ كل سمة.
+Listen to the voice. It is made on your computer.	استمع إلى الصوت. إنه يُصنع على حاسوبك.
+Listen to the weights as music.	استمع إلى الأوزان كأنها موسيقى.
+Look for new kinds of models in other projects.	ابحث عن أنواع جديدة من النماذج في مشاريع أخرى.
+Look for private things it may give away.	ابحث عن أمور خاصة قد يفشيها.
+Look further around, or closer.	انظر إلى مدى أبعد، أو أقرب.
+Look through every token the model knows.	تصفّح كل رمز يعرفه النموذج.
+Look up any word here. Each has its own picture.	ابحث عن أي كلمة هنا. لكل كلمة صورتها.
+Low is careful, high is more surprising.	المنخفض حذر، والمرتفع أكثر مفاجأة.
+Measure how fast this computer really is.	قِس السرعة الحقيقية لهذا الحاسوب.
+Measure where the time goes, layer by layer.	قِس أين يذهب الوقت، طبقة بعد طبقة.
+Mindbreaker takes a model apart, so you can change its pieces.	يفكك Mindbreaker النموذج لتتمكن من تغيير قطعه.
+Mindbreaker: take any model apart	Mindbreaker: فكّك أي نموذج
+More creativity gives more surprising words.	مزيد من الإبداع يعطي كلمات أكثر مفاجأة.
+Move over one to read its numbers.	مرّ فوق أحدهم لتقرأ أرقامه.
+Never show these	لا تعرض هذه أبدًا
+Open a messy example, or a table of your own.	افتح مثالًا فوضويًا، أو جدولًا من عندك.
+Open an example of an agent at work.	افتح مثالًا لوكيل وهو يعمل.
+Open an example, or a file of your own.	افتح مثالًا، أو ملفًا من عندك.
+Open one to play it again, as it happened.	افتح واحدًا لتعيد عرضه كما حدث.
+Open one with a press.	افتح واحدًا بضغطة.
+Or ask a question of your own.	أو اطرح سؤالًا من عندك.
+Or drop a model file anywhere on this window to open it.	أو أفلت ملف نموذج في أي مكان من هذه النافذة لفتحه.
+Or go through it line by line and watch every value.	أو نفّذه سطرًا سطرًا وراقب كل قيمة.
+Or look for relatives among all your models.	أو ابحث عن الأقارب بين كل نماذجك.
+Or save it as a file.	أو احفظها كملف.
+Or see the same words on a flat map.	أو شاهد الكلمات نفسها على خريطة مسطحة.
+Or take one of the ready ideas.	أو خذ إحدى الأفكار الجاهزة.
+Or take one that comes with the app.	أو خذ واحدًا يأتي مع التطبيق.
+Or teach a finished model something new with your own data.	أو علّم نموذجًا جاهزًا شيئًا جديدًا ببياناتك.
+Or test it here at once.	أو اختبره هنا فورًا.
+Or try many words at once.	أو جرّب كلمات كثيرة دفعة واحدة.
+Or walk around inside it with a headset.	أو تجوّل داخله بالنظارة.
+Other kinds of models are here to compare with yours.	هنا أنواع أخرى من النماذج لتقارنها بنموذجك.
+Pages no longer show what to do when you first open them. Settings brings it back.	لن تعرض الصفحات بعد الآن ما يمكنك فعله عند فتحها أول مرة. يمكنك إعادة ذلك من الإعدادات.
+Parts of one are put into the other, to find the part that decides.	توضع أجزاء من أحدهما في الآخر، للعثور على الجزء الحاسم.
+Play it again and see every step it took.	أعد عرضه وشاهد كل خطوة قام بها.
+Practice what you learned with short exercises.	تدرّب على ما تعلمته بتمارين قصيرة.
+Press here to see the model at work, step by step.	اضغط هنا لترى النموذج وهو يعمل، خطوة بخطوة.
+Pull the map to move it. Click a part to read what it does.	اسحب الخريطة لتحريكها. انقر جزءًا لتقرأ ما يفعله.
+Pull to move the plan, scroll to come closer.	اسحب لتحريك المخطط، ومرّر للاقتراب.
+Pull to turn it. Valleys are good models.	اسحب لتدويره. الوديان نماذج جيدة.
+Push the model toward a word, and see how its answer changes.	ادفع النموذج نحو كلمة، وشاهد كيف تتغير إجابته.
+Read a genome along its whole length.	اقرأ جينومًا على طوله كله.
+Read every question with the model's answer.	اقرأ كل سؤال مع إجابة النموذج.
+Read the answer with and without the push, side by side.	اقرأ الإجابة مع الدفع وبدونه، جنبًا إلى جنب.
+Reading a prompt and writing a word cost different work. Compare them.	قراءة الموجّه وكتابة كلمة عملان مختلفان في الكلفة. قارن بينهما.
+Run a test, and see how good or fast the model is.	شغّل اختبارًا، واعرف مدى جودة النموذج أو سرعته.
+Run it and see what it prints. Nothing on your computer can break.	شغّله وشاهد ما يطبعه. لن يتضرر شيء في حاسوبك.
+Run it to see which texts mean nearly the same.	شغّله لترى أي النصوص متقاربة في المعنى.
+Run it, and read the answer below.	شغّله، واقرأ الإجابة في الأسفل.
+Run it, and see the numbers go through every layer.	شغّله، وشاهد الأرقام تمر عبر كل طبقة.
+Run the whole flow, from left to right.	شغّل المسار كله، من اليسار إلى اليمين.
+Save all of it as a report.	احفظ كل هذا في تقرير.
+Save the card, ready to publish.	احفظ البطاقة جاهزة للنشر.
+Say in your own words what should change.	قل بكلماتك ما الذي يجب أن يتغير.
+Say what the picture should show.	قل ما الذي يجب أن تُظهره الصورة.
+Scan every weight, slice by slice.	افحص كل الأوزان، شريحة بعد شريحة.
+Search Kaggle for models and data here.	ابحث هنا في Kaggle عن نماذج وبيانات.
+Search more than a thousand algorithms.	ابحث في أكثر من ألف خوارزمية.
+See an example first.	شاهد مثالًا أولًا.
+See how much each word helped.	شاهد كم ساعدت كل كلمة.
+See how much of it the model can say on its own.	شاهد كم يستطيع النموذج أن يقول منه وحده.
+See how surprising each word is for the model. Lower is better.	شاهد كم تفاجئ كل كلمة النموذج. الأقل أفضل.
+See how the answer changes with it.	شاهد كيف تتغير الإجابة معها.
+See how the model changed while it learned.	شاهد كيف تغيّر النموذج وهو يتعلم.
+See it in charts.	شاهده في مخططات.
+See its curves, and what they say about it.	شاهد منحنياته، وما تقوله عنه.
+See the important ones first.	شاهد المهم أولًا.
+See the model's guess after every layer. Watch the answer come up.	شاهد تخمين النموذج بعد كل طبقة. راقب الإجابة وهي تظهر.
+See the most important things to do on this page, acted out	شاهد أهم ما يمكنك فعله في هذه الصفحة خطوة بخطوة
+See the result in another way.	شاهد النتيجة بطريقة أخرى.
+See the same as a chance for each layer.	شاهد الشيء نفسه احتمالًا لكل طبقة.
+See the sound as the model sees it.	شاهد الصوت كما يراه النموذج.
+See the weights as a picture instead of numbers.	شاهد الأوزان صورةً بدل الأرقام.
+See this for every layer. One that stands out deserves a look.	شاهد هذا لكل طبقة. الطبقة المختلفة عن غيرها تستحق نظرة.
+See what differs, from the shape down to every weight.	شاهد ما يختلف، من الشكل حتى كل وزن.
+See what each earlier choice did for the answer.	شاهد كيف أثّر كل اختيار سابق في الإجابة.
+See what is in every column.	شاهد ما في كل عمود.
+See what the model costs with daily use.	اعرف كم يكلّف النموذج مع الاستخدام اليومي.
+See what the model keeps in memory after every word.	شاهد ما يحتفظ به النموذج في الذاكرة بعد كل كلمة.
+See when it made up its mind about one word.	شاهد متى حسم رأيه في كلمة واحدة.
+See where it was sure and still wrong.	شاهد أين كان واثقًا ومع ذلك أخطأ.
+See whether it stays the same when you ask again.	انظر هل يبقى كما هو حين تسأل مجددًا.
+See whether one was made from the other.	اعرف هل صُنع أحدهما من الآخر.
+See whether there is a newer version.	اعرف هل يوجد إصدار أحدث.
+See whether your computer has room for this model.	اعرف هل يتسع حاسوبك لهذا النموذج.
+See which dots the model thinks are alike.	شاهد أي النقاط يراها النموذج متشابهة.
+See which expert takes care of which word.	شاهد أي خبير يتولى أي كلمة.
+See which experts the model has, and how big each one is.	اعرف أي خبراء في النموذج، وحجم كل منهم.
+See which languages need more tokens for the same words.	اعرف أي اللغات تحتاج إلى رموز أكثر للكلمات نفسها.
+See which parts of the model need the most memory.	اعرف أي أجزاء النموذج تحتاج إلى أكبر قدر من الذاكرة.
+See which parts of the picture it looked at.	شاهد إلى أي أجزاء الصورة نظر.
+See which parts work together to make the answer.	شاهد أي الأجزاء تتعاون لصنع الإجابة.
+See which rows are hard for this model.	شاهد أي الصفوف صعبة على هذا النموذج.
+See which texts wake it, and what it does then.	شاهد أي النصوص توقظه، وماذا يفعل حينها.
+See which words each word looks back at.	شاهد إلى أي كلمات سابقة تنظر كل كلمة.
+See which words it looked at for each word it wrote.	شاهد إلى أي كلمات نظر عند كتابة كل كلمة.
+Set your electricity price.	حدّد سعر الكهرباء لديك.
+Show me	أرني
+Show me on first visit	أرني عند أول زيارة
+Show me what I can do on this page	أرني ما يمكنني فعله في هذه الصفحة
+Show only the rows with a word in them.	اعرض فقط الصفوف التي فيها كلمة معينة.
+Show them all again	عرضها كلها من جديد
+Show what to do the first time a page is opened	عرض ما يمكن فعله عند فتح صفحة أول مرة
+Simple shows the everyday pages, Advanced shows all.	«مبسّط» يعرض صفحات الاستخدام اليومي، و«متقدم» يعرضها كلها.
+Spectra compare how the layers use their weights.	تقارن الأطياف كيف تستخدم الطبقات أوزانها.
+Start again with nothing in its memory.	ابدأ من جديد بذاكرة فارغة.
+Start from a known design.	ابدأ من تصميم معروف.
+Start here: a small model opens at once, without a download.	ابدأ من هنا: يُفتح نموذج صغير فورًا دون تنزيل.
+Start with the first lesson. Each one is short and has a moving picture.	ابدأ بالدرس الأول. كل درس قصير وفيه صورة متحركة.
+Start, and watch the mistakes get fewer.	ابدأ، وشاهد الأخطاء تقل.
+Still not clear? Ask in your own words.	ما زال الأمر غير واضح؟ اسأل بكلماتك.
+Stop whenever you like, and go step by step.	توقّف متى شئت، وتقدّم خطوة خطوة.
+Switch the best ones off, and see how much worse the model gets.	أطفئ أفضلها، وشاهد كم يسوء النموذج.
+Take a slice of layers from a model.	خذ شريحة طبقات من نموذج.
+Take all your notes with you.	خذ كل ملاحظاتك معك.
+Take an example text, or your own.	خذ نصًا مثالًا، أو نصك.
+Take an example, or drop your own table.	خذ مثالًا، أو أفلت جدولك.
+Take an example: two questions that differ in one word.	خذ مثالًا: سؤالان يختلفان في كلمة واحدة.
+Take it as LaTeX or Markdown.	خذها بصيغة LaTeX أو Markdown.
+Take the example quiz, or a file of your own questions.	خذ الاختبار المثال، أو ملفًا بأسئلتك.
+Take the example, or a file with a model's answers.	خذ المثال، أو ملفًا فيه إجابات نموذج.
+Teach a small helper that finds clearer features.	علّم مساعدًا صغيرًا يجد سمات أوضح.
+Teach it with your own data. The original file never changes.	علّمه ببياناتك. الملف الأصلي لا يتغير أبدًا.
+Test the agent on many tasks at once.	اختبر الوكيل في مهام كثيرة دفعة واحدة.
+Test the model in Eval first.	اختبر النموذج في «التقييم» أولًا.
+Test whether the explanation holds.	اختبر هل يصمد التفسير.
+The app then does each step of the search, and shows what it found.	ثم ينفّذ التطبيق كل خطوة من البحث، ويعرض ما وجده.
+The assistant makes a plan. Nothing happens until you agree.	يضع المساعد خطة. لا يحدث شيء حتى توافق.
+The brighter a place, the more it decides. Click it for details.	كلما كان الموضع أسطع، كان أكثر حسمًا. انقره للتفاصيل.
+The capital of France is	عاصمة فرنسا هي
+The cat sat because it was tired	جلست القطة لأنها كانت متعبة
+The cat sits on the mat	القطة تجلس على السجادة
+The first time you open a page, a pointer acts out the most important things to do there.	عندما تفتح صفحة أول مرة، يريك مؤشر أهم ما يمكنك فعله فيها.
+The first time you open a page, a pointer acts out the most important things to do there. Press Show me at the top of a page to see them again.	عندما تفتح صفحة أول مرة، يريك مؤشر أهم ما يمكنك فعله فيها. اضغط «أرني» أعلى الصفحة لتشاهده مجددًا.
+The model answers again and again, each time with one part hidden.	يجيب النموذج مرة بعد مرة، وفي كل مرة جزء مخفي.
+The model answers every question, and you see its score.	يجيب النموذج عن كل سؤال، وترى نتيجته.
+The model gets tricky questions, and you see which ones it fails.	يتلقى النموذج أسئلة خادعة، وترى في أيها يخفق.
+The model reads all of it first, then writes its answer.	يقرأ النموذج كل شيء أولًا، ثم يكتب إجابته.
+The model reads it once. Then click a word to see what it did with it.	يقرؤه النموذج مرة واحدة. ثم انقر كلمة لترى ما فعله بها.
+The model says how the line goes on, and how sure it is.	يخبرك النموذج كيف يستمر الخط، ومدى ثقته بذلك.
+The model says what it sees.	يقول النموذج ما يراه.
+The model says what they may like next.	يقول النموذج ما قد يعجبه بعد ذلك.
+The model writes down what it hears.	يكتب النموذج ما يسمعه.
+The model writes, and every layer's thoughts become a landscape.	يكتب النموذج، وتصير أفكار كل طبقة منظرًا طبيعيًا.
+The report says in words whether anything is wrong with the weights.	يخبرك التقرير بالكلمات هل في الأوزان أي خلل.
+The same in plain words.	الشيء نفسه بكلمات بسيطة.
+The same steps as equations.	الخطوات نفسها على شكل معادلات.
+The slowest parts come first.	الأجزاء الأبطأ تأتي أولًا.
+The spectrum shows how much of the matrix is really used.	يبيّن الطيف كم يُستخدم فعلًا من المصفوفة.
+The table is brown	الطاولة بنية
+The way of marking is chosen for you. Change it here.	اختيرت لك طريقة التصحيح. غيّرها هنا.
+Then open the address shown here in the headset, and walk into the model.	ثم افتح في النظارة العنوان الظاهر هنا، وادخل إلى النموذج.
+Then see how much of its quality it keeps.	ثم اعرف كم يحتفظ من جودته.
+Then test that it really answers.	ثم اختبر أنه يجيب فعلًا.
+Then train it on this computer.	ثم درّبه على هذا الحاسوب.
+Then turn the idea up or down, and read the answer.	ثم ارفع الفكرة أو اخفضها، واقرأ الإجابة.
+Then write a changed copy. The original stays as it is.	ثم اكتب نسخة معدّلة. يبقى الأصل كما هو.
+There it is: drag a block and ask both	ها هو: اسحب كتلة واسأل النموذجين
+These equations use your model's real sizes. Move over a sign to see what it means.	تستخدم هذه المعادلات أحجام نموذجك الحقيقية. مرّ فوق أي رمز لترى معناه.
+They answer side by side.	تجيب جنبًا إلى جنب.
+This button always takes you to a good next page.	يأخذك هذا الزر دائمًا إلى صفحة مناسبة بعد هذه.
+Tick this to follow a training while it runs.	ضع علامة هنا لمتابعة التدريب وهو يعمل.
+Tick this to look at words it writes itself too.	ضع علامة هنا لتنظر أيضًا إلى الكلمات التي يكتبها بنفسه.
+To be, or not to be	أكون أو لا أكون
+Try them before anything is written.	جرّبها قبل كتابة أي شيء.
+Turn a part up, down or off.	ارفع جزءًا أو اخفضه أو أطفئه.
+Turn a protein in 3-D.	أدر بروتينًا بتقنية 3-D.
+Turn it on, and other programs on this computer can use the model.	شغّله، فتستطيع البرامج الأخرى على هذا الحاسوب استخدام النموذج.
+Turn it on. Headset and computer must be on the same Wi-Fi.	شغّله. يجب أن تكون النظارة والحاسوب على شبكة Wi-Fi نفسها.
+Two minutes that show what the app can do.	دقيقتان تريانك ما يستطيع التطبيق فعله.
+Two models answer without their names.	يجيب نموذجان دون ذكر اسميهما.
+Watch it run, step by step.	شاهدها تعمل خطوة بخطوة.
+Watch it think: every word goes up through the layers.	شاهده يفكر: كل كلمة تصعد عبر الطبقات.
+Watch one picture turn slowly into another.	شاهد صورة تتحول ببطء إلى أخرى.
+Watch one real training step on your model. The file does not change.	شاهد خطوة تدريب حقيقية على نموذجك. الملف لا يتغير.
+Watch the picture come out of noise, step by step.	شاهد الصورة تخرج من الضجيج، خطوة بخطوة.
+What you measured becomes the page of a paper.	يصير ما قسته صفحة من ورقة بحثية.
+What you run is kept here.	ما تشغّله يُحفظ هنا.
+When it says 90% sure, is it right 9 times out of 10? This finds out.	حين يقول إنه واثق بنسبة 90%، هل يصيب 9 مرات من 10؟ هنا تعرف.
+Whenever it changes, you see what changed in the weights.	كلما تغيّر، ترى ما الذي تغيّر في الأوزان.
+Where the model comes from, and what you may do with it.	من أين جاء النموذج، وما المسموح لك أن تفعله به.
+Write a message. Enter sends it.	اكتب رسالة. مفتاح Enter يرسلها.
+Write a part of its name.	اكتب جزءًا من اسمه.
+Write a prompt that stops before the answer.	اكتب موجّهًا يتوقف قبل الإجابة.
+Write a prompt.	اكتب موجّهًا.
+Write a sentence.	اكتب جملة.
+Write a task and a text, in one line.	اكتب مهمة ونصًا في سطر واحد.
+Write a text, and the model turns it into numbers that hold its meaning.	اكتب نصًا، فيحوّله النموذج إلى أرقام تحمل معناه.
+Write a text. Each token becomes a block you can look at.	اكتب نصًا. يصير كل رمز كتلة يمكنك النظر إليها.
+Write a word to find it. Words near it mean nearly the same.	اكتب كلمة لتجدها. الكلمات القريبة منها لها المعنى نفسه تقريبًا.
+Write anything, and see how the model cuts it into tokens.	اكتب أي شيء، وشاهد كيف يقطّعه النموذج إلى رموز.
+Write one question for all of them.	اكتب سؤالًا واحدًا لها جميعًا.
+Write or paste a text.	اكتب نصًا أو الصقه.
+Write part of a name to find a group of weights.	اكتب جزءًا من اسم لتجد مجموعة من الأوزان.
+Write the name of a part to fly there.	اكتب اسم جزء لتطير إليه.
+Write what it should say.	اكتب ما تريده أن يقول.
+Write what you are looking for. Millions of models are here.	اكتب ما تبحث عنه. هنا ملايين النماذج.
+Write what you noticed.	اكتب ما لاحظته.
+Write your program here.	اكتب برنامجك هنا.
+Your own plugins show here, and you decide what each may do.	تظهر هنا مكوّناتك الإضافية، وأنت تقرر ما يُسمح به لكل منها.
+a red fox in the snow	ثعلب أحمر في الثلج
+a small chat model	نموذج محادثة صغير
+flowers	زهور
+keep only the first 12 layers	أبقِ أول 12 طبقة فقط
+rose	وردة

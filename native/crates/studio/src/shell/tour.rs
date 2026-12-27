@@ -19,7 +19,7 @@ use crate::workspace::Target;
 use crate::Studio;
 
 /// Total number of interactive tour stops.
-pub const CHAPTERS: usize = 6;
+pub const CHAPTERS: usize = 7;
 
 thread_local! {
     static OPEN_REQUESTED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
@@ -42,13 +42,14 @@ enum Anchor {
     TopbarMode,
     SidebarNav,
     Workspace,
+    Mindbreaker,
     TopbarAsk,
     SidebarSettings,
 }
 
 /// Which side of the spotlight the floating coachmark popover attaches to.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Placement {
+pub(super) enum Placement {
     Below,
     Above,
     Right,
@@ -77,7 +78,7 @@ const STEPS: [StepMeta; CHAPTERS] = [
     StepMeta {
         location: mark("Top bar"),
         title: mark("Simple or Advanced, anytime"),
-        body: mark("Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 95 pro views."),
+        body: mark("Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 96 pro views."),
         try_prompt: mark("Try clicking Simple or Advanced above"),
         done_prompt: mark("Switched live! Watch the sidebar update"),
         anchor: Anchor::TopbarMode,
@@ -92,11 +93,19 @@ const STEPS: [StepMeta; CHAPTERS] = [
     },
     StepMeta {
         location: mark("Workspace"),
-        title: mark("Hands-on, live views"),
-        body: mark("Everything updates as you interact — click charts, step through lessons, or hover underlined terms."),
+        title: mark("Every page shows you around"),
+        body: mark("The first time you open a page, a pointer acts out the most important things to do there. Press Show me at the top of a page to see them again."),
         try_prompt: mark("Try switching between live views below"),
         done_prompt: mark("Every view reacts live as you explore"),
         anchor: Anchor::Workspace,
+    },
+    StepMeta {
+        location: mark("New"),
+        title: mark("Mindbreaker: take any model apart"),
+        body: mark("Drag the pieces of a model, change its weights, teach it with your data, and compare both answers. The original file never changes."),
+        try_prompt: mark("Click it to take a model apart"),
+        done_prompt: mark("There it is: drag a block and ask both"),
+        anchor: Anchor::Mindbreaker,
     },
     StepMeta {
         location: mark("Top bar"),
@@ -282,6 +291,10 @@ impl Studio {
                 let inset = if main.w > 200.0 && main.h > 160.0 { 10.0 } else { 4.0 };
                 main.inset(inset)
             }
+            Anchor::Mindbreaker => {
+                let card = super::welcome::banner_rect().filter(|r| self.is_welcome() && r.y >= main.y && r.bottom() <= main.bottom());
+                card.or_else(super::sidebar::new_page_rect).unwrap_or_else(|| main.inset(10.0))
+            }
             Anchor::TopbarAsk => super::topbar::ask_rect()
                 .or_else(super::topbar::more_rect)
                 .unwrap_or_else(|| Rect::new(all.right() - 200.0, all.y + 8.0, 86.0, 32.0)),
@@ -324,6 +337,11 @@ impl Studio {
             self.tour.baseline_view = self.current();
             self.tour.baseline_filter = self.sidebar_state.filter.clone();
             self.tour.baseline_assistant = self.ctx.settings.assistant_open;
+            // Mindbreaker's card is on Home while no model is open.
+            if step == 4 && self.ctx.model.is_none() {
+                self.go_home();
+                self.tour.baseline_view = self.current();
+            }
             // Step 3 (Workspace): show a live interactive view right away if the user is still on Home.
             if step == 3 && self.is_welcome() {
                 let target_view = if self.ctx.model.is_some() { "Overview" } else { "Tutorial" };
@@ -338,8 +356,9 @@ impl Studio {
             1 if self.ctx.settings.advanced_controls != self.tour.baseline_advanced => self.tour.completed[1] = true,
             2 if self.current() != self.tour.baseline_view || self.sidebar_state.filter != self.tour.baseline_filter => self.tour.completed[2] = true,
             3 if self.current() != self.tour.baseline_view => self.tour.completed[3] = true,
-            4 if self.ctx.settings.assistant_open || self.ctx.settings.assistant_open != self.tour.baseline_assistant => self.tour.completed[4] = true,
-            5 if self.current() == "Settings" => self.tour.completed[5] = true,
+            4 if self.current() == "Mindbreaker" || (self.ctx.model.is_some() && self.tour.baseline_view != self.current()) => self.tour.completed[4] = true,
+            5 if self.ctx.settings.assistant_open || self.ctx.settings.assistant_open != self.tour.baseline_assistant => self.tour.completed[5] = true,
+            6 if self.current() == "Settings" => self.tour.completed[6] = true,
             _ => {}
         }
         let step_done = self.tour.completed[step];
@@ -385,6 +404,21 @@ impl Studio {
         );
         ui.canvas.stroke_round_rect(halo, 12.0, 2.5, ring_col.with_alpha(0.32 + 0.25 * (1.0 - glow_k)));
         ui.canvas.stroke_round_rect(spot, 10.0, 2.0, ring_col.with_alpha(0.95));
+
+        // The tour's own pointer goes to the control and presses it, again and again, until it is tried.
+        if !step_done && meta.anchor != Anchor::Workspace {
+            let goal = (target_spot.x + target_spot.w * 0.5, target_spot.y + (target_spot.h * 0.5).min(60.0));
+            let time = if reduced { 0.0 } else { self.tour.elapsed };
+            let way = if reduced { 1.0 } else { ease(Ease::InOutCubic, (time / 0.9).min(1.0)) };
+            let from = self.tour.prev_spot.map_or((all.x + all.w * 0.5, all.y + all.h * 0.6), |p| (p.x + p.w * 0.5, p.y + (p.h * 0.5).min(60.0)));
+            let at = (lerp(from.0, goal.0, way), lerp(from.1, goal.1, way));
+            let beat = ((time - 0.9).max(0.0) % 2.4) / 2.4;
+            if time > 0.9 && beat < 0.35 {
+                let k = beat / 0.35;
+                ui.canvas.stroke_circle(goal.0, goal.1, 5.0 + 24.0 * k, 2.2, t.series.with_alpha(0.75 * (1.0 - k)));
+            }
+            super::guide::pointer(ui.canvas, at, if time > 0.9 && beat < 0.08 { 1.05 } else { 1.25 }, 1.0);
+        }
 
         // ---- 3. Measure Dynamic Coachmark Card Height (airy typography, zero clipping) ----
         let card_w = (all.w - 24.0).clamp(248.0, 384.0);
@@ -691,6 +725,10 @@ impl Studio {
             self.tour.close();
             if !self.ctx.settings.tour_seen {
                 self.ctx.settings.tour_seen = true;
+                // The tour has just shown the Home page.
+                if !self.ctx.settings.guides_seen.iter().any(|g| g == "Home") {
+                    self.ctx.settings.guides_seen.push("Home".into());
+                }
                 self.ctx.settings.save();
                 self.saved = self.ctx.settings.clone();
             }
@@ -731,7 +769,7 @@ fn place_coachmark(
 
     let order: [Placement; 4] = match anchor {
         Anchor::TopbarOpen | Anchor::TopbarMode | Anchor::TopbarAsk => [Placement::Below, Placement::Above, Placement::Left, Placement::Right],
-        Anchor::SidebarNav | Anchor::SidebarSettings => {
+        Anchor::SidebarNav | Anchor::SidebarSettings | Anchor::Mindbreaker => {
             if rtl {
                 [Placement::Left, Placement::Below, Placement::Above, Placement::Right]
             } else {
@@ -792,7 +830,7 @@ fn place_coachmark(
 }
 
 /// Draw a crisp pure-vector triangular pointer beak connecting `card` directly to `spot`.
-fn draw_pointer_beak(c: &mut Canvas, card: Rect, spot: Rect, pl: Placement, fill: Color, border: Color) {
+pub(super) fn draw_pointer_beak(c: &mut Canvas, card: Rect, spot: Rect, pl: Placement, fill: Color, border: Color) {
     let s = 8.0f32;
     let margin = 24.0f32;
     match pl {

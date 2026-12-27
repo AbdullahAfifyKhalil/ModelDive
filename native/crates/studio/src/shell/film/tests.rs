@@ -121,7 +121,7 @@ fn a_voice_that_comes_late_joins_at_the_next_line() {
     let mut win = Window::new(680, 500, true);
     win.film.play();
     win.wait(1.0);
-    let plan = Plan::new(&[4.0; 19]);
+    let plan = Plan::new(&[4.0; 20]);
     win.film.late = Some(Box::new((Track { plan: plan.clone(), pcm: Default::default(), voice: narration::Voice::System, file: None }, None)));
     win.wait(1.0);
     assert!(win.film.late.is_some());

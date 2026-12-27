@@ -27,6 +27,7 @@ pub enum PreviewKind {
     AttentionHeads,
     MoeRouting,
     Patching,
+    Apart,
     Steering,
     Circuits,
     SaeFeatures,
@@ -228,6 +229,10 @@ pub fn guide_for(view_name: &str) -> ViewGuide {
             kind: PreviewKind::Overview,
             accent_hex: 0x6366F1,
         },
+        "Mindbreaker" => ViewGuide {
+            kind: PreviewKind::Apart,
+            accent_hex: 0xEC4899,
+        },
         "Model surgery" | "Edit" => ViewGuide {
             kind: PreviewKind::Patching,
             accent_hex: 0xEC4899,
@@ -311,6 +316,7 @@ pub fn draw_preview(ui: &mut Ui, r: Rect, kind: PreviewKind, accent: Color) {
         PreviewKind::Attribution => anim_attribution(ui, art, time, accent),
         PreviewKind::AttentionHeads => anim_attention_heads(ui, art, time, accent),
         PreviewKind::MoeRouting => anim_moe_routing(ui, art, time, accent),
+        PreviewKind::Apart => anim_apart(ui, art, time, accent),
         PreviewKind::Patching => anim_patching(ui, art, time, accent),
         PreviewKind::Steering => anim_steering(ui, art, time, accent),
         PreviewKind::Circuits => anim_circuits(ui, art, time, accent),
@@ -824,6 +830,32 @@ fn anim_moe_routing(ui: &mut Ui, r: Rect, t: f32, acc: Color) {
         ui.canvas.fill_round_rect(er, 4.0, if active { Color::hex(0x34D399).with_alpha(0.32) } else { Color::WHITE.with_alpha(0.08) });
         ui.label_center(er, &format!("E{}", i + 1), 9.5, Font::Mono, if active { Color::WHITE } else { Color::WHITE.with_alpha(0.45) });
     }
+}
+
+/// A stack of blocks lies open; one is lifted out and the answer below bends.
+pub(crate) fn anim_apart(ui: &mut Ui, r: Rect, t: f32, acc: Color) {
+    let n = 9usize;
+    let open = 0.5 - 0.5 * (t * 0.9).cos();
+    let step = (r.w - 40.0) / n as f32;
+    let (w, h) = (step * (0.86 - 0.34 * open), r.h * 0.5);
+    let taken = ((t * 0.9 / std::f32::consts::TAU) as usize * 3 + 4) % n;
+    let base = Color::hex(0x818CF8);
+    for i in 0..n {
+        let out = i == taken;
+        let x = r.x + 20.0 + (i as f32 + 0.5) * step - w / 2.0;
+        let slab = Rect::new(x, r.y + r.h * 0.16 - if out { open * r.h * 0.12 } else { 0.0 }, w, h);
+        let c = if out { acc } else { base };
+        ui.canvas.fill_round_rect(slab, 4.0, c.with_alpha(if out { 0.75 } else { 0.22 + 0.03 * i as f32 }));
+        ui.canvas.stroke_round_rect(slab, 4.0, 1.2, c.with_alpha(0.9));
+    }
+    let line = |k: f32| -> Vec<(f32, f32)> {
+        (0..=60)
+            .map(|i| i as f32 / 60.0)
+            .map(|u| (r.x + 20.0 + u * (r.w - 40.0), r.y + r.h * 0.84 - ((u * 9.0).sin() * 5.0 + k * ((u * 23.0).sin() * 6.0) * u)))
+            .collect()
+    };
+    ui.canvas.polyline(&line(0.0), 1.4, Color::WHITE.with_alpha(0.28));
+    ui.canvas.polyline(&line(open), 2.0, acc);
 }
 
 fn anim_patching(ui: &mut Ui, r: Rect, t: f32, acc: Color) {

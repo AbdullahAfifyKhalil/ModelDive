@@ -9793,8 +9793,8 @@ Score the fine-tuned adapter against your base model on held-out prompts.	Utvär
 Scrub to that layer and inspect which tokens the heads are actually attending to.	Hoppa till det lagret och se vilka tokens huvudena faktiskt fokuserar på.
 Search all views, workflows, and actions (⌘K)	Sök bland alla vyer, arbetsflöden och åtgärder (⌘K)
 Self-contained report with charts, prompt, layer/head, runs & notes	Fristående rapport med diagram, prompt, lager/huvud, körningar & anteckningar
-Show all 95 pro tools →	Visa alla 95 pro-verktyg →
-Show all 95 pro views in the sidebar	Visa alla 95 pro-vyer i sidopanelen
+Show all 96 pro tools →	Visa alla 96 pro-verktyg →
+Show all 96 pro views in the sidebar	Visa alla 96 pro-vyer i sidopanelen
 Shrink a model for my computer	Krymp en modell för min dator
 Simple	Enkel
 Software updates	Programuppdateringar
@@ -9968,7 +9968,7 @@ votes	röster
 25 Languages	25 språk
 3-D & VR	3-D & VR
 36 Formats	36 format
-95 Views	95 vyer
+96 Views	96 vyer
 Activation patching needs non-empty prompts.	Aktiveringspatchning kräver icke-tomma prompter.
 Active RAM: {} MB	Aktivt RAM: {} MB
 Algorithms (1,041)	Algoritmer (1 041)
@@ -10068,7 +10068,7 @@ A blueprint of how data flows from input tokens through layers to the final next
 A model's identity card: how many parameters (weights) and stacked layers make up its brain.	Modellens ID-kort: hur många parametrar (vikter) och staplade lager som bygger dess hjärna.
 AI reads numbers, not letters. Every coloured piece below is one token ID fed into the network.	AI läser siffror, inte bokstäver. Varje färgad bit nedan är ett token-ID som matas in i nätverket.
 Active workspace modules	Aktiva arbetsytemoduler
-All 95 views, full controls, and telemetry in the top and status bars.	Alla 95 vyer, fulla reglage och telemetri i topp- och statusfältet.
+All 96 views, full controls, and telemetry in the top and status bars.	Alla 96 vyer, fulla reglage och telemetri i topp- och statusfältet.
 AlphaFold 3-D Proteins, Genomics, Datasets, Datasets 3-D & Recordings	AlphaFold 3D-proteiner, genomik, dataset, 3D-dataset & inspelningar
 Attention & Inside Layers	Attention & Inre Lager
 Back to Overview	Tillbaka till Översikt
@@ -10210,7 +10210,7 @@ Show a calm plain-English explanation strip at the top of key views in Simple mo
 Show machine learning & AI algorithms	Visa maskininlärnings- & AI-algoritmer
 Show plain-English beginner guides inside views	Visa tydliga nybörjarguider inuti vyer
 Shrink, fine-tune & build	Krymp, finjustera & bygg
-Simple keeps everyday tools calm and focused; Advanced unlocks all 95 pro views and controls.	Enkel håller vardagsverktygen lugna; Avancerad låser upp alla 95 proffsvyer och reglage.
+Simple keeps everyday tools calm and focused; Advanced unlocks all 96 pro views and controls.	Enkel håller vardagsverktygen lugna; Avancerad låser upp alla 96 proffsvyer och reglage.
 Skip for now	Hoppa över nu
 Skip setup	Hoppa över guide
 Skip this version	Hoppa över version
@@ -10226,7 +10226,7 @@ Steady	Jämn
 Step through neural network equations at Beginner level with plain explanations.	Stega igenom neurala nätverksekvationer på Nybörjarnivå med tydliga förklaringar.
 Stream remote models straight from the Hugging Face Hub	Strömma fjärrmodeller direkt från Hugging Face Hub
 Style & pace	Stil & tempo
-Switch the whole app between Simple (calm, essential tools) and Advanced (all 95 pro views & controls)	Växla hela appen mellan Enkel (lugn, viktiga verktyg) och Avancerad (alla 95 proffsvyer)
+Switch the whole app between Simple (calm, essential tools) and Advanced (all 96 pro views & controls)	Växla hela appen mellan Enkel (lugn, viktiga verktyg) och Avancerad (alla 96 proffsvyer)
 Switch to Advanced layout	Byt till Avancerad layout
 Switch to Simple layout	Byt till Enkel layout
 Taking a course or self-studying — interactive visuals & intuition	Går en kurs eller självstuderar — interaktiv visualisering & intuition
@@ -10278,7 +10278,7 @@ Nice! Press ⌘K anytime to jump even faster	Snyggt! Tryck ⌘K när som helst f
 Open a model — or try the demo	Öppna en modell — eller testa demon
 Personalise ModelDive anytime	Anpassa ModelDive när som helst
 Sidebar	Sidopanel
-Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 95 pro views.	Enkel håller vardagsverktygen rena och tydliga. Växla till Avancerad när du vill ha alla 95 provyer.
+Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 96 pro views.	Enkel håller vardagsverktygen rena och tydliga. Växla till Avancerad när du vill ha alla 96 provyer.
 Simple or Advanced, anytime	Enkel eller Avancerad, när som helst
 Stuck on a chart or term? Open Ask AI anytime — it sees your active view and explains it clearly.	Fast på ett diagram eller begrepp? Öppna Ask AI — den ser din aktiva vy och förklarar tydligt.
 Switched live! Watch the sidebar update	Bytte direkt! Se hur sidopanelen uppdateras
@@ -19969,3 +19969,641 @@ zip(said, truth) walks through both lists together. Count the hits and divide.	z
 {} words were said. {} were swapped, {} are missing, {} were added. What is the word error rate in %?	{} ord sades. {} byttes ut, {} saknas, {} lades till. Vad är ordfelsfrekvensen i %?
 {} × {} × {} = {} runs to try	{} × {} × {} = {} körningar att prova
 “{}”: with no blank between them, two l became one	”{}”: utan tomtecken emellan blev två l till ett
+"{}" is not a number, and this model answers with a number.	”{}” är inget tal, och den här modellen svarar med ett tal.
+"{}" is not one of the answers this model can give ({}…).	”{}” är inte ett av de svar den här modellen kan ge ({}…).
+0-15, 20 (blank: all)	0-15, 20 (tomt: alla)
+A behaviour is changed too, and that lives in the weights only after saving. Save a copy and open it.	Ett beteende är också ändrat, och det finns i vikterna först efter att du sparat. Spara en kopia och öppna den.
+A copy is a model like any other. A small .mindbreaker file only holds the changes and opens the model with them.	En kopia är en modell som alla andra. En liten .mindbreaker-fil innehåller bara ändringarna och öppnar modellen med dem.
+A file (blank: the model's own example)	En fil (tomt: modellens eget exempel)
+A list of changes	En lista med ändringar
+A model is a stack of blocks. Take one out, ask the same question again, and you see what it was good for.	En modell är en stapel block. Ta ut ett, ställ samma fråga igen, så ser du vad det var bra för.
+A model needs at least one block here.	En modell behöver minst ett block här.
+A model with blocks of the same shape	En modell med block av samma form
+Also try a random push of the same size	Prova också en slumpmässig knuff av samma storlek
+Analysing models	Analysera modeller
+Any model works: open one, and it lies here in pieces.	Alla modeller fungerar: öppna en, så ligger den här i bitar.
+Arrows show behaviours, which only language models have.	Pilar visar beteenden, och det har bara språkmodeller.
+As it is now	Som den är nu
+As it was	Som den var
+Ask for a change in words	Be om en ändring med ord
+Asking both about your data	Frågar båda om dina data
+Asking the changed model	Frågar den ändrade modellen
+Asking the model as it was	Frågar modellen som den var
+Asking with a random push	Frågar med en slumpmässig knuff
+Attention heads (press to silence)	Uppmärksamhetshuvuden (tryck för att tysta)
+Behaviour	Beteende
+Behaviour changed	Beteende ändrat
+Behaviours are found in language models that write. For this model, use Shape, Weights and Teach.	Beteenden hittar man i språkmodeller som skriver. Använd Form, Vikter och Undervisa för den här modellen.
+Best so far	Bäst hittills
+Block {} of another model	Block {} från en annan modell
+Block {} of another model put in	Block {} från en annan modell insatt
+Blocks taken out: {}. Right answers: {}	Uttagna block: {}. Rätta svar: {}
+Both answers	Båda svaren
+Brighter blocks tell the two kinds of text apart better.	Ljusare block skiljer de två sorternas text åt bättre.
+Brighter pieces are further from the original.	Ljusare bitar ligger längre från originalet.
+Brighter pieces hold more weights.	Ljusare bitar innehåller fler vikter.
+Bring a block from another model	Hämta ett block från en annan modell
+Build one model out of several	Bygg en modell av flera
+Change one thing at a time. After two changes at once, you cannot tell which one helped.	Ändra en sak i taget. Efter två ändringar på en gång vet du inte vilken som hjälpte.
+Change places with	Byt plats med
+Change the picture	Ändra bilden
+Change weights	Ändra vikter
+Changes: {}. The model file is still the same.	Ändringar: {}. Modellfilen är fortfarande densamma.
+Cheerful / Gloomy	Glad / Dyster
+Choose a folder of pictures that the made ones should be more like.	Välj en mapp med bilder som de skapade ska bli mer lika.
+Choose a graph with known answers first.	Välj först en graf med kända svar.
+Choose a piece	Välj en bit
+Choose the data to teach with first.	Välj först vilka data du vill undervisa med.
+Clearest after block {}: {} of {} texts sorted right.	Tydligast efter block {}: {} av {} texter rätt sorterade.
+Column {} changed	Kolumn {} ändrad
+Compare every weight with another model	Jämför varje vikt med en annan modell
+Connects models, data and tools into one flow with blocks you drag.	Kopplar ihop modeller, data och verktyg till ett flöde med block som du drar.
+Converting models	Konvertera modeller
+Directions	Riktningar
+Distance of its guesses	Gissningarnas avstånd
+Done again: {}	Gjort om: {}
+Double	Dubblera
+Double a block	Dubblera ett block
+Double it	Dubblera det
+Double the column	Dubblera kolumnen
+Double the row	Dubblera raden
+Drag over the numbers to paint them. Blue and red are the two signs, strong colours large numbers.	Dra över talen för att måla dem. Blått och rött är de två tecknen, starka färger stora tal.
+Drop here to double it	Släpp här för att dubblera det
+Drop here to take it out	Släpp här för att ta ut det
+Each of these works on a copy with your changes, which then becomes the open model.	Vart och ett av dessa arbetar på en kopia med dina ändringar, som sedan blir den öppna modellen.
+Edit with recipes: remove, prune, teach a fact	Redigera med recept: ta bort, beskär, lär ut ett faktum
+Editing models	Redigera modeller
+Eight engines, all our own	Åtta motorer, alla våra egna
+Every model at work in 3-D, on the screen or in a headset. Language models become a world to walk through.	Varje modell i arbete i 3D, på skärmen eller i ett headset. Språkmodeller blir en värld att gå igenom.
+Everything else that can be done to a model.	Allt annat som går att göra med en modell.
+Everything put back	Allt återställt
+Explode	Dra isär
+Find a behaviour	Hitta ett beteende
+Find a behaviour first (Behaviour, on the side): then arrows show which way it points after every block.	Hitta ett beteende först (Beteende, vid sidan): då visar pilar åt vilket håll det pekar efter varje block.
+Find again	Sök igen
+Find it	Hitta det
+From column	Från kolumn
+From nothing, by fine-tuning with LoRA, or by teaching any kind of model in Mindbreaker, with your own data.	Från noll, genom finjustering med LoRA eller genom att undervisa vilken sorts modell som helst i Mindbreaker, med dina egna data.
+From row	Från rad
+From the feed-forward part	Från feed-forward-delen
+Give a folder of pictures. Small changes that make its own pictures more like them are kept.	Ge en mapp med bilder. Små ändringar som gör dess egna bilder mer lika dem behålls.
+Give a folder with one folder of pictures for each answer.	Ge en mapp med en bildmapp för varje svar.
+Give a table of numbers over time. It foresees stretches that are already known, and small changes that come closer are kept.	Ge en tabell med tal över tid. Den förutser sträckor som redan är kända, och små ändringar som kommer närmare behålls.
+Give a table with the right answer in its last column, or a folder with one folder of pictures for each answer. The last layer learns from it; every fifth example is kept back to judge by.	Ge en tabell med rätt svar i sista kolumnen, eller en mapp med en bildmapp för varje svar. Det sista lagret lär sig av den; vart femte exempel hålls undan för bedömningen.
+Give a table with what is asked and the right answer in its last column, or a folder with one folder for each answer. Small changes that answer better are kept; every fifth example is kept back to judge by.	Ge en tabell med det som frågas och rätt svar i sista kolumnen, eller en mapp med en mapp för varje svar. Små ändringar som svarar bättre behålls; vart femte exempel hålls undan för bedömningen.
+Give a table: a description and a picture on each line. Small changes that paint closer to the pictures are kept. This takes long.	Ge en tabell: en beskrivning och en bild på varje rad. Små ändringar som målar närmare bilderna behålls. Det tar lång tid.
+Give a table: a text and a recording of it on each line. Small changes that sound closer to the recordings are kept.	Ge en tabell: en text och en inspelning av den på varje rad. Små ändringar som låter mer som inspelningarna behålls.
+Give at least four examples: a table with what is asked and the answer in its last column, a folder with one folder for each answer, or recordings with a text of the same name beside each.	Ge minst fyra exempel: en tabell med det som frågas och svaret i sista kolumnen, en mapp med en mapp för varje svar, eller inspelningar med en text med samma namn bredvid var och en.
+Give at least two texts with the behaviour and two without it, one on each line.	Ge minst två texter med beteendet och två utan det, en på varje rad.
+Give texts, or questions with their answers. The model as it stands here learns from them, and what it learned becomes one more change you can undo.	Ge texter, eller frågor med svar. Modellen som den står här lär sig av dem, och det den lärt sig blir ännu en ändring som du kan ångra.
+Go on with it	Fortsätt med den
+Head {} silenced	Huvud {} tystat
+Heat	Värme
+How close its answers are	Hur nära svaren är
+How do you feel about rainy days?	Vad tycker du om regniga dagar?
+How far each piece moved	Hur långt varje bit har flyttat sig
+How loud	Hur starkt
+How many blocks it reaches	Hur många block den når
+If the random push changes the answer as much, it is the push and not the behaviour.	Om den slumpmässiga knuffen ändrar svaret lika mycket är det knuffen och inte beteendet.
+In games it had not played before, it gets {} points; before {}.	I spelomgångar den inte spelat förut får den {} poäng; förut {}.
+It answers about a graph whose answers are known. Small changes that answer better are kept. Blank: the graph it was made for.	Den svarar om en graf vars svar är kända. Små ändringar som svarar bättre behålls. Tomt: grafen den gjordes för.
+It answers with {} numbers: {}…	Den svarar med {} tal: {}…
+It cannot stand there.	Där kan det inte stå.
+It guesses what its users chose last. Small changes that guess better are kept. No data is needed when its own is beside it.	Den gissar vad dess användare valde senast. Små ändringar som gissar bättre behålls. Inga data behövs när dess egna ligger bredvid.
+It has grown	Den har växt
+It holds no numbers that can be read.	Det innehåller inga tal som går att läsa.
+It is damaged	Den är skadad
+It is there already.	Det är redan där.
+It plays its own game again and again. Small changes that win more points are kept. No data is needed.	Den spelar sitt eget spel om och om igen. Små ändringar som ger fler poäng behålls. Inga data behövs.
+Its error on what was kept back went from {} to {} (less is better).	Felet på det som hölls undan gick från {} till {} (mindre är bättre).
+Its game is not built in.	Dess spel är inte inbyggt.
+Keep it	Behåll den
+Keep the length of the weights	Behåll vikternas längd
+Keep the list to do the same again later. Or save a whole new model when you like the result.	Behåll listan för att göra samma sak igen senare. Eller spara en helt ny modell när du gillar resultatet.
+Let a piece go	Släpp en bit
+Let go and it changes places with {}	Släpp så byter det plats med {}
+Let go to double {}	Släpp för att dubblera {}
+Let go to put it at the end	Släpp för att sätta det sist
+Let go to put it before {}	Släpp för att sätta det före {}
+Let go to put {} back	Släpp för att sätta tillbaka {}
+Let go to silence {}	Släpp för att tysta {}
+Let go to take {} out	Släpp för att ta ut {}
+Look at two things. Does it do the new job better? And can it still do what it could before?	Titta på två saker. Gör den det nya jobbet bättre? Och kan den fortfarande det den kunde förut?
+Looking for the behaviour	Söker efter beteendet
+Make it smaller, change its format, merge it or add a LoRA	Gör den mindre, byt format, slå samman den eller lägg till en LoRA
+Make more changes. How big does the list get?	Gör fler ändringar. Hur stor blir listan?
+Makes models smaller, changes their format, merges them and adds adapters.	Gör modeller mindre, byter format, slår samman dem och lägger till adaptrar.
+Many at once	Många på en gång
+Measure both	Mät båda
+Measuring both models	Mäter båda modellerna
+Meet Mindbreaker. Take any model apart, move a piece, and see at once how its answers change.	Möt Mindbreaker. Plocka isär vilken modell som helst, flytta en bit och se direkt hur svaren ändras.
+Middle of the brush	Penselns mitt
+Mindbreaker	Mindbreaker
+Mindbreaker: move, silence or change any part of any model, and see what it does.	Mindbreaker: flytta, tysta eller ändra vilken del som helst av vilken modell som helst och se vad det gör.
+ModelDive cannot run this kind of model, so changes are made without a try. They can still be saved.	ModelDive kan inte köra den här sortens modell, så ändringar görs utan att provas. De går ändå att spara.
+Models in 3-D	Modeller i 3D
+Move a piece	Flytta en bit
+My own texts	Mina egna texter
+No change helped with examples it had not seen, so the model stays as it was.	Ingen ändring hjälpte på exempel den inte hade sett, så modellen förblir som den var.
+No clear direction: the best block, {}, sorts {} of {} texts, and a coin sorts half.	Ingen tydlig riktning: det bästa blocket, {}, sorterar {} av {} texter rätt, och en slantsingling klarar hälften.
+No examples were found. Give a table with the answer in its last column, or a folder with one folder of pictures for each answer.	Inga exempel hittades. Ge en tabell med svaret i sista kolumnen, eller en mapp med en bildmapp för varje svar.
+No, never	Nej, aldrig
+Nothing is changed yet.	Inget är ändrat än.
+Nothing is changed yet. Drag a block, or turn something in the tools on the side.	Inget är ändrat än. Dra ett block, eller vrid på något bland verktygen vid sidan.
+Nothing is changed yet. What you change can be kept here as a copy.	Inget är ändrat än. Det du ändrar kan sparas här som en kopia.
+Nothing to take apart	Inget att plocka isär
+Of them zero	Varav noll
+Off by, on average	Fel i snitt
+On examples it was not taught with, it is off by {} on average; before by {}.	På exempel den inte undervisats med är felet i snitt {}; förut {}.
+On examples it was not taught with, its answers are {} of the way to the right ones; before {}.	På exempel den inte undervisats med når svaren {} av vägen till de rätta; förut {}.
+On examples it was not taught with, {} are right; before {}.	På exempel den inte undervisats med är {} rätt; förut {}.
+On this question. Others may need it.	På den här frågan. Andra kan behöva det.
+Only the changes were saved, because a full copy is not possible: {}.	Bara ändringarna sparades, eftersom en fullständig kopia inte är möjlig: {}.
+Open a model first	Öppna en modell först
+Open the original again	Öppna originalet igen
+Open the other model first.	Öppna den andra modellen först.
+Opening the other model	Öppnar den andra modellen
+Opens every common model file, looks at any weight, and never runs code hidden in a file.	Öppnar alla vanliga modellfiler, visar varje vikt och kör aldrig kod som gömts i en fil.
+Own data to test with (may stay blank)	Egna data att testa med (får vara tomt)
+Own text to test with (may stay blank)	Egen text att testa med (får vara tomt)
+Pipelines you draw	Pipelines du ritar
+Points in its game	Poäng i sitt spel
+Points {}° away from the clearest block; its length is {}	Pekar {}° bort från det tydligaste blocket; längden är {}
+Polite / Rude	Artig / Oförskämd
+Press Ask both.	Tryck på Fråga båda.
+Push it	Tryck in det
+Put it in here	Sätt in det här
+Random noise added	Slumpmässigt brus tillagt
+Random push (to compare)	Slumpmässig knuff (för jämförelse)
+Reading models	Läsa modeller
+Reading ordinary text with both	Läser vanlig text med båda
+Row {} changed	Rad {} ändrad
+Row {}, column {}	Rad {}, kolumn {}
+Running models	Köra modeller
+Same next word	Samma nästa ord
+Save a copy…	Spara en kopia…
+Save and more	Spara med mera
+Save only the changes…	Spara bara ändringarna…
+Save the changed model	Spara den ändrade modellen
+Saved: {} ({})	Sparat: {} ({})
+Saving the changed model	Sparar den ändrade modellen
+Seconds for the test	Sekunder för testet
+Seeing how far each part moved	Ser hur långt varje del har flyttat sig
+Seeing how it does now	Ser hur den klarar sig nu
+Seeing your examples through the model	Kör dina exempel genom modellen
+Separation	Åtskillnad
+Set to	Sätt till
+Shows what an answer relies on, how healthy the weights are and how good the model is.	Visar vad ett svar bygger på, hur friska vikterna är och hur bra modellen är.
+Silence it	Tysta det
+Silence the column	Tysta kolumnen
+Silence the row	Tysta raden
+Silenced. Drag it back to wake it.	Tystat. Dra tillbaka det för att väcka det.
+Smaller models are often made this way, after a careful test.	Mindre modeller görs ofta på det här sättet, efter ett noggrant test.
+Smallest weights set to zero	Minsta vikterna satta till noll
+Solid	Solid
+Some blocks are missed at once. Others are hardly missed, because their neighbours do a similar job.	Vissa block saknas direkt. Andra saknas knappt, för deras grannar gör ett liknande jobb.
+Start with another model	Börja med en annan modell
+Step {}	Steg {}
+Step {} of {}, loss {}	Steg {} av {}, förlust {}
+Story / Facts	Berättelse / Fakta
+Strength of the change	Ändringens styrka
+Sure / Careful	Säker / Försiktig
+Take a model apart	Plocka isär en modell
+Take a model apart with your mouse. Drag its blocks, change its weights, find a habit and remove it, teach it with your data, and see both answers side by side.	Plocka isär en modell med musen. Dra i dess block, ändra dess vikter, hitta en vana och ta bort den, undervisa den med dina data och se båda svaren sida vid sida.
+Take any model apart by hand: drag blocks, paint weights, change behaviours, teach it, and compare it with the original	Plocka isär vilken modell som helst för hand: dra block, måla vikter, ändra beteenden, undervisa den och jämför den med originalet
+Take blocks out. Which ones can the model do without?	Ta ut block. Vilka klarar sig modellen utan?
+Take it apart	Plocka isär den
+Take it out	Ta ut det
+Take out or push a behaviour	Ta ut eller tryck in ett beteende
+Taken out. Drag it back to put it in again.	Uttaget. Dra tillbaka det för att sätta in det igen.
+Talk with it	Prata med den
+Taught with your data	Undervisad med dina data
+Taught with {} examples, judged by {}.	Undervisad med {} exempel, bedömd med {}.
+Teach	Undervisa
+Teach with data	Undervisa med data
+Teaching the model	Undervisar modellen
+Test it on many questions first	Testa på många frågor först
+Text, pictures, sound, tables, graphs, forecasts, games and biology, on your processor or graphics card.	Text, bilder, ljud, tabeller, grafer, prognoser, spel och biologi, på din processor eller ditt grafikkort.
+Texts with a behaviour and texts without it show where in the model it lives. Then take it out, or push it in.	Texter med ett beteende och texter utan det visar var i modellen det sitter. Ta sedan ut det, eller tryck in det.
+Texts with it, one on each line	Texter med det, en på varje rad
+Texts without it, one on each line	Texter utan det, en på varje rad
+The app follows the list while it reads the file. The file itself stays as it was.	Appen följer listan medan den läser filen. Själva filen förblir som den var.
+The blocks of that model have other shapes, so they do not fit in this one.	Den modellens block har andra former, så de passar inte i den här.
+The brush covers {}% here	Penseln täcker {}% här
+The change is kept in a list of its own.	Ändringen ligger i en egen lista.
+The choices of its users are not beside this model, so nothing can tell whether it recommends better.	Användarnas val ligger inte bredvid den här modellen, så inget kan avgöra om den rekommenderar bättre.
+The data has {} different answers and the model can give {}.	Dina data har {} olika svar och modellen kan ge {}.
+The data: a file or a folder	Data: en fil eller en mapp
+The file was only read, never written.	Filen har bara lästs, aldrig skrivits.
+The game this policy plays is not built in, so nothing can tell whether it plays better.	Spelet som den här policyn spelar är inte inbyggt, så inget kan avgöra om den spelar bättre.
+The model as it was and as it is now answer the same question	Modellen som den var och som den är nu svarar på samma fråga
+The model has changed since; measure again.	Modellen har ändrats sedan dess; mät igen.
+The model is still waking up. Try again in a moment.	Modellen håller fortfarande på att vakna. Försök igen om ett ögonblick.
+The new job: {}. Old skills: {}	Det nya jobbet: {}. Gamla färdigheter: {}
+The new value, such as 0.5	Det nya värdet, till exempel 0.5
+The open model already has changes in front of its file. New changes go on from them.	Den öppna modellen har redan ändringar ovanpå sin fil. Nya ändringar fortsätter från dem.
+The order counts too. In the middle of a big model two neighbours can often change places. The first and the last block cannot.	Ordningen spelar också roll. Mitt i en stor modell kan två grannar ofta byta plats. Det första och det sista blocket kan inte det.
+The original file never changes	Originalfilen ändras aldrig
+The table has no column with the answers.	Tabellen har ingen kolumn med svaren.
+Then there are three suspects.	Då finns det tre misstänkta.
+There are too few examples with an answer.	Det finns för få exempel med svar.
+There is no file or folder {}	Det finns ingen fil eller mapp {}
+There is no text in this file.	Det finns ingen text i den här filen.
+These columns to {}	De här kolumnerna till {}
+These rows to {}	De här raderna till {}
+These two have other shapes, so one cannot take the place of the other.	De här två har olika form, så den ena kan inte ta den andras plats.
+This block is taken out. Put it back to change its weights.	Det här blocket är uttaget. Sätt tillbaka det för att ändra dess vikter.
+This file holds no weights that can be changed.	Den här filen innehåller inga vikter som går att ändra.
+This kind of model has no way to be judged by data.	Den här sortens modell går inte att bedöma med data.
+This model does not make pictures.	Den här modellen gör inga bilder.
+This model is too large to be opened again for every try. Use Train, or a smaller one of its kind.	Den här modellen är för stor för att öppnas på nytt vid varje försök. Använd Träna, eller en mindre av samma sort.
+This voice needs more than a text to speak. Save the changed model and open it in Speak to hear it.	Den här rösten behöver mer än en text för att tala. Spara den ändrade modellen och öppna den i Tala för att höra den.
+To change a model you do not need a second copy of it. A short list is enough: this part out, that part louder.	För att ändra en modell behöver du ingen andra kopia av den. En kort lista räcker: den här delen bort, den där delen starkare.
+Too early. One of the changes may be good.	För tidigt. En av ändringarna kan vara bra.
+Too many numbers to show. Rows, columns and the whole can still be changed below.	För många tal att visa. Rader, kolumner och helheten kan ändå ändras nedan.
+Train or fine-tune with every setting	Träna eller finjustera med alla inställningar
+Training models	Träna modeller
+Try {} of {}, best so far {}	Försök {} av {}, bäst hittills {}
+Turn a piece up, down or out	Vrid upp, vrid ner eller ta ut en bit
+Turn round	Vänd tecken
+Turn the change up. Where is the best place to stop?	Skruva upp ändringen. Var är det bäst att stanna?
+Undo one, and measure again	Ångra en och mät igen
+Undone: {}	Ångrat: {}
+Use it in the whole app	Använd den i hela appen
+Use the example: {}	Använd exemplet: {}
+Waiting its turn	Väntar på sin tur
+Waking the changed model	Väcker den ändrade modellen
+Weighing both models	Väger båda modellerna
+Weighs both models and lets both read ordinary text, or your own.	Väger båda modellerna och låter båda läsa vanlig text, eller din egen.
+Weighs both models and shows how far each piece moved. With your own data it also says how good the answers are.	Väger båda modellerna och visar hur långt varje bit har flyttat sig. Med dina egna data säger den också hur bra svaren är.
+What both models are asked	Vad båda modellerna får för fråga
+What was learned belongs to weights that this file names in its own way. Use Train for this model.	Det som lärdes in hör till vikter som den här filen namnger på sitt eget sätt. Använd Träna för den här modellen.
+Without block 5 the answer stays the same. May you delete the block?	Utan block 5 blir svaret detsamma. Får du ta bort blocket för gott?
+Words it hesitates between	Ord den tvekar mellan
+Write numbers from 0 to {}, such as 0-15, 20.	Skriv tal från 0 till {}, till exempel 0-15, 20.
+X-ray	Röntgen
+Yes, it is useless	Ja, det är värdelöst
+Yes. Now you see what each change does.	Ja. Nu ser du vad varje ändring gör.
+Yes. One question is not enough.	Ja. En fråga räcker inte.
+Yes. Take the change off the list and all is as before.	Ja. Ta bort ändringen från listan så är allt som förut.
+You changed a model. Is it better now? Ask the old one and the new one the same questions.	Du har ändrat en modell. Är den bättre nu? Ställ samma frågor till den gamla och den nya.
+You made two changes, and the model got worse. What now?	Du gjorde två ändringar och modellen blev sämre. Vad gör du nu?
+You try a change and do not like it. What happened to your model file?	Du provar en ändring och gillar den inte. Vad har hänt med din modellfil?
+Your open model, in pieces. Drag a block to move it, away from the model to take it out, and see at once what the model says without it. Every change is a try: the original file never changes.	Din öppna modell, i bitar. Dra ett block för att flytta det, eller bort från modellen för att ta ut det, och se direkt vad modellen säger utan det. Varje ändring är ett försök: originalfilen ändras aldrig.
+another answer	ett annat svar
+block 1 a bit louder	block 1 lite starkare
+block 2 at half	block 2 på hälften
+block 5 out	block 5 ute
+block 7 twice	block 7 två gånger
+blocks 4 and 5 swapped	block 4 och 5 bytta
+leans {} (1 with, -1 without)	lutar {} (1 med, -1 utan)
+model file	modellfil
+noise in block 3	brus i block 3
+old skills	gamla färdigheter
+out ↑ in ↓	ut ↑ in ↓
+the list: {} KB	listan: {} KB
+the model that runs	modellen som körs
+the new job	det nya jobbet
+was	var
+{} (changed)	{} (ändrad)
+{} alike	{} lika
+{} as it was	{} som förut
+{} changed	{}: ändrat
+{} changed places	{} bytte plats
+{} doubled	{} dubblerat
+{} has no blocks named like these.	{} har inga block med sådana namn.
+{} moved	{} flyttat
+{} numbers painted	{} tal målade
+{} taken out	{} uttaget
+{} words a second	{} ord i sekunden
+{} {} of {}	{} {} av {}
+{}: drag it along the model to move it, or away from it to take it out	{}: dra det längs modellen för att flytta det, eller bort från den för att ta ut det
+3-D scene	3D-scen
+Add questions of your own.	Lägg till egna frågor.
+Add the example to see how a plugin works.	Lägg till exemplet för att se hur ett plugin fungerar.
+Add two or more models here.	Lägg till två eller fler modeller här.
+After some rounds you see which one you really prefer.	Efter några rundor ser du vilken du egentligen föredrar.
+And as a program you can copy.	Och som ett program du kan kopiera.
+And some that do not.	Och några som inte har det.
+Ask the model something.	Fråga modellen något.
+Ask the old and the new model the same question.	Ställ samma fråga till den gamla och den nya modellen.
+Ask what you like, and choose the better answer.	Fråga vad du vill och välj det bättre svaret.
+Build a world out of what the model just did.	Bygg en värld av det modellen just gjorde.
+Build one model from all slices, and see whether it still makes sense.	Bygg en modell av alla utsnitt och se om den fortfarande svarar vettigt.
+Can the file run hidden code? The answer is here.	Kan filen köra dold kod? Svaret finns här.
+Change its sizes, and see at once how big it gets.	Ändra storlekarna och se direkt hur stor den blir.
+Change one word of the prompt.	Byt ett ord i prompten.
+Change the size, and see how much more work it takes.	Ändra storleken och se hur mycket mer arbete det blir.
+Check it: take a part out, and see whether the answer falls.	Kontrollera det: ta bort en del och se om svaret faller.
+Check what the card says against the file itself.	Kontrollera det kortet säger mot själva filen.
+Choose a kind of change.	Välj en typ av ändring.
+Choose a model file or a folder to keep an eye on.	Välj en modellfil eller mapp att hålla ett öga på.
+Choose a neuron by its number, or leave it empty.	Välj en neuron efter nummer, eller lämna fältet tomt.
+Choose a pair, such as positive and negative.	Välj ett par, till exempel positivt och negativt.
+Choose a person, or write what somebody has liked so far.	Välj en person, eller skriv vad någon har gillat hittills.
+Choose a question about the model.	Välj en fråga om modellen.
+Choose a result to see what is in it, then open it.	Välj ett resultat för att se vad det innehåller, och öppna det sedan.
+Choose a second model.	Välj en andra modell.
+Choose a text, or write your own.	Välj en text, eller skriv en egen.
+Choose a training folder with several saved steps.	Välj en träningsmapp med flera sparade steg.
+Choose an exercise from this list.	Välj en övning i listan.
+Choose another model.	Välj en annan modell.
+Choose another voice or speed.	Välj en annan röst eller hastighet.
+Choose any page of the app.	Välj vilken sida som helst i appen.
+Choose how deep the explanations go.	Välj hur djupt förklaringarna går.
+Choose how far it looks ahead.	Välj hur långt fram den ser.
+Choose how hard to push.	Välj hur hårt du knuffar.
+Choose one, and its numbers show beside the list.	Välj en, så visas dess tal bredvid listan.
+Choose the data and the kind of model here.	Välj data och typ av modell här.
+Choose the kind of model, and see its size before you download it.	Välj typ av modell och se hur stor den är innan du laddar ner den.
+Choose the layer to look at.	Välj vilket lager du vill titta på.
+Choose the model. The open one is taken by itself.	Välj modell. Den som är öppen väljs automatiskt.
+Choose what to look for, such as the feeling of a text.	Välj vad du letar efter, till exempel känslan i en text.
+Choose what you need. This one is a good start for most computers.	Välj vad du behöver. Den här är en bra början för de flesta datorer.
+Choose where the model will run. Here you see where it fits.	Välj var modellen ska köras. Här ser du var den får plats.
+Choose which layers it takes.	Välj vilka lager som ska med.
+Choose which weak points to test.	Välj vilka svaga punkter som ska testas.
+Choose who the explanation is for.	Välj vem förklaringen är till för.
+Choose your language. The app has 25.	Välj ditt språk. Appen har 25.
+Clean it with one press. Every step can be undone.	Städa den med ett tryck. Varje steg kan ångras.
+Click it to take a model apart	Klicka på den för att plocka isär en modell
+Colour the points by a column.	Färga punkterna efter en kolumn.
+Colour the words by how sure the model was of each.	Färga orden efter hur säker modellen var på vart och ett.
+Come closer with these buttons, or by scrolling.	Kom närmare med de här knapparna, eller genom att scrolla.
+Compare all your earlier trainings.	Jämför alla dina tidigare träningar.
+Compare two prompts on the same task.	Jämför två prompter på samma uppgift.
+Compare two texts, such as one with a mistake and one without.	Jämför två texter, till exempel en med ett fel och en utan.
+Compare with earlier runs and other models.	Jämför med tidigare körningar och andra modeller.
+Compare with other machines.	Jämför med andra maskiner.
+Connect an AI assistant with this.	Anslut en AI-assistent med det här.
+Connect the assistant here.	Anslut assistenten här.
+Copy a line to try it in a terminal.	Kopiera en rad och prova den i en terminal.
+Copy the commands that start it there.	Kopiera kommandona som startar den där.
+Drag blocks onto the canvas and connect them.	Dra block till arbetsytan och koppla ihop dem.
+Drag the pieces of a model, change its weights, teach it with your data, and compare both answers. The original file never changes.	Dra i modellens bitar, ändra dess vikter, undervisa den med dina data och jämför båda svaren. Originalfilen ändras aldrig.
+Drop a file here, or write the name of a dataset.	Släpp en fil här, eller skriv namnet på en datamängd.
+Drop a picture here, or use the example.	Släpp en bild här, eller använd exemplet.
+Drop a recording here, or use the example.	Släpp en inspelning här, eller använd exemplet.
+Drop a table of numbers over time here, or use the example.	Släpp en tabell med tal över tid här, eller använd exemplet.
+Drop the logs of a training here.	Släpp loggarna från en träning här.
+Drop your own file here, or keep the example.	Släpp din egen fil här, eller behåll exemplet.
+Every block is a part of your model. Drag one away to take it out, or to a new place.	Varje block är en del av din modell. Dra bort ett för att ta ut det, eller dra det till en ny plats.
+Every dot is one thing, every line a link. Pull to look around, click a dot to choose it.	Varje prick är en sak, varje linje en länk. Dra för att se dig omkring, klicka på en prick för att välja den.
+Every number gives another picture. Press for the next one.	Varje tal ger en ny bild. Tryck för nästa.
+Every page shows you around	Varje sida visar dig runt
+Every part of the model is a box. Click one to read what it does.	Varje del av modellen är en ruta. Klicka på en för att läsa vad den gör.
+Every place in this landscape is a slightly different model.	Varje plats i landskapet är en lite annorlunda modell.
+Every point is a word. Hold and pull to turn the cloud.	Varje punkt är ett ord. Håll ner och dra för att vrida molnet.
+Every point is one row. Pull to turn, click a point to read it.	Varje punkt är en rad. Dra för att vrida, klicka på en punkt för att läsa den.
+Every square is one attention head. The colours show what it is good at.	Varje ruta är ett uppmärksamhetshuvud. Färgerna visar vad det är bra på.
+Every word you do not know is explained here with a picture.	Varje ord du inte kan förklaras här med en bild.
+Everything the app can do has a name you can write here.	Allt appen kan göra har ett namn som du kan skriva här.
+Explain gravity in one sentence	Förklara gravitationen i en mening
+Fill an empty part with what is known about the model.	Fyll en tom del med det man vet om modellen.
+Find a word among them.	Hitta ett ord bland dem.
+Find empty, doubled and strange rows.	Hitta tomma, dubbla och konstiga rader.
+Find every model on this computer.	Hitta alla modeller på den här datorn.
+Find out whether the test was already in the training data.	Ta reda på om testet redan fanns i träningsdata.
+Find out which words and layers made the answer.	Ta reda på vilka ord och lager som gav svaret.
+Find out why it chose one word and not another.	Ta reda på varför den valde ett ord och inte ett annat.
+Find rows whose label looks wrong.	Hitta rader vars etikett ser fel ut.
+Find the block you need.	Hitta blocket du behöver.
+Find the layer where the two part ways.	Hitta lagret där de två skiljs åt.
+Find the layers that know it.	Hitta lagren som vet det.
+Find where in the model this idea lives.	Hitta var i modellen idén finns.
+Fly through the layers from the first to the last.	Flyg genom lagren från det första till det sista.
+Follow one word through all layers.	Följ ett ord genom alla lager.
+Gather the changes in a recipe.	Samla ändringarna i ett recept.
+Give a text the model may have learned by heart.	Ge en text som modellen kan ha lärt sig utantill.
+Give texts that have something in common.	Ge texter som har något gemensamt.
+Go from layer to layer: dots learn from the dots they are linked to.	Gå från lager till lager: prickar lär sig av de prickar de är länkade till.
+Go step by step to see what each layer does.	Gå steg för steg för att se vad varje lager gör.
+Go through the layers and heads. Each one looks for something else.	Gå igenom lagren och huvudena. Vart och ett letar efter något eget.
+Go through the picture one step at a time.	Gå igenom bilden ett steg i taget.
+Go to another layer.	Gå till ett annat lager.
+Good morning! How are you?	God morgon! Hur mår du?
+Got it	Jag förstår
+Have it read aloud as it plays.	Få det uppläst medan det spelas.
+Hello, world!	Hej världen!
+Hold and pull to look around, scroll to walk in.	Håll ner och dra för att se dig omkring, scrolla för att gå in.
+Hold and pull to turn it, scroll to come closer.	Håll ner och dra för att vrida, scrolla för att komma närmare.
+Hold and pull to turn the model round.	Håll ner och dra för att vrida modellen.
+I love this	Jag älskar det här
+It is kept with the model and the place you were at.	Det sparas med modellen och platsen där du var.
+Its wrong answers gather here, sorted by kind of mistake.	Dess felaktiga svar samlas här, sorterade efter typ av fel.
+Keep it as a sound file.	Behåll den som en ljudfil.
+Know some of it already? A few questions find your place.	Kan du redan en del? Några frågor hittar din plats.
+Knowing is not using. This checks whether it matters.	Att veta är inte att använda. Det här visar om det spelar någon roll.
+Lay out the words as points in space.	Lägg ut orden som punkter i rymden.
+Layer 3 looks strange	Lager 3 ser konstigt ut
+Leave out one expert after another, and see which ones the model needs.	Uteslut en expert i taget och se vilka modellen behöver.
+Lessons can be read aloud. Turn the voice on or off here.	Lektionerna kan läsas upp. Slå på eller av rösten här.
+Let a model read a protein and say what a change would do.	Låt en modell läsa ett protein och säga vad en ändring skulle göra.
+Let the app find groups in it.	Låt appen hitta grupper i den.
+Let the model read many texts, and see what wakes each feature.	Låt modellen läsa många texter och se vad som väcker varje feature.
+Listen to the voice. It is made on your computer.	Lyssna på rösten. Den skapas på din dator.
+Listen to the weights as music.	Lyssna på vikterna som musik.
+Look for new kinds of models in other projects.	Leta efter nya sorters modeller i andra projekt.
+Look for private things it may give away.	Leta efter privata saker som den kan avslöja.
+Look further around, or closer.	Se dig omkring längre bort, eller närmare.
+Look through every token the model knows.	Bläddra bland alla tokens som modellen kan.
+Look up any word here. Each has its own picture.	Slå upp vilket ord som helst här. Alla har en egen bild.
+Low is careful, high is more surprising.	Lågt är försiktigt, högt är mer överraskande.
+Measure how fast this computer really is.	Mät hur snabb datorn egentligen är.
+Measure where the time goes, layer by layer.	Mät vart tiden går, lager för lager.
+Mindbreaker takes a model apart, so you can change its pieces.	Mindbreaker plockar isär en modell så att du kan ändra dess bitar.
+Mindbreaker: take any model apart	Mindbreaker: plocka isär vilken modell som helst
+More creativity gives more surprising words.	Mer kreativitet ger mer överraskande ord.
+Move over one to read its numbers.	Peka på en för att läsa dess tal.
+Never show these	Visa aldrig mer
+Open a messy example, or a table of your own.	Öppna ett stökigt exempel, eller en egen tabell.
+Open an example of an agent at work.	Öppna ett exempel på en agent i arbete.
+Open an example, or a file of your own.	Öppna ett exempel, eller en egen fil.
+Open one to play it again, as it happened.	Öppna en körning för att spela upp den igen, precis som den var.
+Open one with a press.	Öppna en med ett tryck.
+Or ask a question of your own.	Eller ställ en egen fråga.
+Or drop a model file anywhere on this window to open it.	Eller släpp en modellfil var som helst i fönstret för att öppna den.
+Or go through it line by line and watch every value.	Eller gå igenom det rad för rad och följ varje värde.
+Or look for relatives among all your models.	Eller leta efter släktingar bland alla dina modeller.
+Or save it as a file.	Eller spara den som en fil.
+Or see the same words on a flat map.	Eller se samma ord på en platt karta.
+Or take one of the ready ideas.	Eller ta en av de färdiga idéerna.
+Or take one that comes with the app.	Eller ta en som följer med appen.
+Or teach a finished model something new with your own data.	Eller lär en färdig modell något nytt med dina egna data.
+Or test it here at once.	Eller testa den direkt här.
+Or try many words at once.	Eller prova många ord på en gång.
+Or walk around inside it with a headset.	Eller gå runt inuti den med ett headset.
+Other kinds of models are here to compare with yours.	Här finns andra sorters modeller att jämföra med din.
+Pages no longer show what to do when you first open them. Settings brings it back.	Sidorna visar inte längre vad man kan göra första gången du öppnar dem. Du får tillbaka det i Inställningar.
+Parts of one are put into the other, to find the part that decides.	Delar av den ena sätts in i den andra, för att hitta delen som avgör.
+Play it again and see every step it took.	Spela upp det igen och se varje steg den tog.
+Practice what you learned with short exercises.	Öva på det du lärt dig med korta övningar.
+Press here to see the model at work, step by step.	Tryck här för att se modellen arbeta, steg för steg.
+Pull the map to move it. Click a part to read what it does.	Dra i kartan för att flytta den. Klicka på en del för att läsa vad den gör.
+Pull to move the plan, scroll to come closer.	Dra för att flytta planen, scrolla för att komma närmare.
+Pull to turn it. Valleys are good models.	Dra för att vrida det. Dalar är bra modeller.
+Push the model toward a word, and see how its answer changes.	Knuffa modellen mot ett ord och se hur svaret ändras.
+Read a genome along its whole length.	Läs ett genom längs hela dess längd.
+Read every question with the model's answer.	Läs varje fråga med modellens svar.
+Read the answer with and without the push, side by side.	Läs svaret med och utan knuffen, sida vid sida.
+Reading a prompt and writing a word cost different work. Compare them.	Att läsa en prompt och att skriva ett ord kräver olika arbete. Jämför dem.
+Run a test, and see how good or fast the model is.	Kör ett test och se hur bra eller snabb modellen är.
+Run it and see what it prints. Nothing on your computer can break.	Kör det och se vad det skriver ut. Inget på datorn kan gå sönder.
+Run it to see which texts mean nearly the same.	Kör den för att se vilka texter som betyder nästan samma sak.
+Run it, and read the answer below.	Kör det och läs svaret nedanför.
+Run it, and see the numbers go through every layer.	Kör den och se talen gå genom varje lager.
+Run the whole flow, from left to right.	Kör hela flödet, från vänster till höger.
+Save all of it as a report.	Spara allt som en rapport.
+Save the card, ready to publish.	Spara kortet, färdigt att publicera.
+Say in your own words what should change.	Säg med egna ord vad som ska ändras.
+Say what the picture should show.	Säg vad bilden ska visa.
+Scan every weight, slice by slice.	Skanna varje vikt, skiva för skiva.
+Search Kaggle for models and data here.	Sök efter modeller och data på Kaggle här.
+Search more than a thousand algorithms.	Sök bland mer än tusen algoritmer.
+See an example first.	Se ett exempel först.
+See how much each word helped.	Se hur mycket varje ord hjälpte till.
+See how much of it the model can say on its own.	Se hur mycket av den modellen kan säga på egen hand.
+See how surprising each word is for the model. Lower is better.	Se hur överraskande varje ord är för modellen. Lägre är bättre.
+See how the answer changes with it.	Se hur svaret ändras med det.
+See how the model changed while it learned.	Se hur modellen ändrades medan den lärde sig.
+See it in charts.	Se den i diagram.
+See its curves, and what they say about it.	Se dess kurvor, och vad de säger om den.
+See the important ones first.	Se de viktiga först.
+See the model's guess after every layer. Watch the answer come up.	Se modellens gissning efter varje lager. Se svaret växa fram.
+See the most important things to do on this page, acted out	Se det viktigaste på den här sidan, uppspelat för dig
+See the result in another way.	Se resultatet på ett annat sätt.
+See the same as a chance for each layer.	Se samma sak som en sannolikhet för varje lager.
+See the sound as the model sees it.	Se ljudet så som modellen ser det.
+See the weights as a picture instead of numbers.	Se vikterna som en bild i stället för tal.
+See this for every layer. One that stands out deserves a look.	Se det här för varje lager. Ett som sticker ut är värt en titt.
+See what differs, from the shape down to every weight.	Se vad som skiljer, från formen ner till varje vikt.
+See what each earlier choice did for the answer.	Se vad varje tidigare val gjorde för svaret.
+See what is in every column.	Se vad som finns i varje kolumn.
+See what the model costs with daily use.	Se vad modellen kostar vid daglig användning.
+See what the model keeps in memory after every word.	Se vad modellen har kvar i minnet efter varje ord.
+See when it made up its mind about one word.	Se när den bestämde sig för ett ord.
+See where it was sure and still wrong.	Se var den var säker men ändå hade fel.
+See whether it stays the same when you ask again.	Se om den blir likadan när du frågar igen.
+See whether one was made from the other.	Se om den ena är gjord av den andra.
+See whether there is a newer version.	Se om det finns en nyare version.
+See whether your computer has room for this model.	Se om din dator har plats för den här modellen.
+See which dots the model thinks are alike.	Se vilka prickar modellen tycker är lika.
+See which expert takes care of which word.	Se vilken expert som tar hand om vilket ord.
+See which experts the model has, and how big each one is.	Se vilka experter modellen har, och hur stor var och en är.
+See which languages need more tokens for the same words.	Se vilka språk som behöver fler tokens för samma ord.
+See which parts of the model need the most memory.	Se vilka delar av modellen som behöver mest minne.
+See which parts of the picture it looked at.	Se vilka delar av bilden den tittade på.
+See which parts work together to make the answer.	Se vilka delar som samarbetar för att ge svaret.
+See which rows are hard for this model.	Se vilka rader som är svåra för den här modellen.
+See which texts wake it, and what it does then.	Se vilka texter som väcker den, och vad den gör då.
+See which words each word looks back at.	Se vilka ord varje ord tittar tillbaka på.
+See which words it looked at for each word it wrote.	Se vilka ord den tittade på för varje ord den skrev.
+Set your electricity price.	Ange ditt elpris.
+Show me	Visa mig
+Show me on first visit	Visa mig vid första besöket
+Show me what I can do on this page	Visa mig vad jag kan göra på den här sidan
+Show only the rows with a word in them.	Visa bara raderna som innehåller ett visst ord.
+Show them all again	Visa alla igen
+Show what to do the first time a page is opened	Visa vad man kan göra första gången en sida öppnas
+Simple shows the everyday pages, Advanced shows all.	Enkel visar vardagssidorna, Avancerat visar alla.
+Spectra compare how the layers use their weights.	Spektra jämför hur lagren använder sina vikter.
+Start again with nothing in its memory.	Börja om med tomt minne.
+Start from a known design.	Börja från en känd design.
+Start here: a small model opens at once, without a download.	Börja här: en liten modell öppnas direkt, utan nedladdning.
+Start with the first lesson. Each one is short and has a moving picture.	Börja med första lektionen. Alla är korta och har en rörlig bild.
+Start, and watch the mistakes get fewer.	Starta och se felen bli färre.
+Still not clear? Ask in your own words.	Fortfarande oklart? Fråga med egna ord.
+Stop whenever you like, and go step by step.	Stanna när du vill och gå steg för steg.
+Switch the best ones off, and see how much worse the model gets.	Stäng av de bästa och se hur mycket sämre modellen blir.
+Take a slice of layers from a model.	Ta ett lagerutsnitt från en modell.
+Take all your notes with you.	Ta med dig alla dina anteckningar.
+Take an example text, or your own.	Ta en exempeltext, eller din egen.
+Take an example, or drop your own table.	Ta ett exempel, eller släpp din egen tabell.
+Take an example: two questions that differ in one word.	Ta ett exempel: två frågor där bara ett ord skiljer.
+Take it as LaTeX or Markdown.	Ta den som LaTeX eller Markdown.
+Take the example quiz, or a file of your own questions.	Ta exempelfrågorna, eller en fil med dina egna frågor.
+Take the example, or a file with a model's answers.	Ta exemplet, eller en fil med en modells svar.
+Teach a small helper that finds clearer features.	Träna en liten hjälpare som hittar tydligare features.
+Teach it with your own data. The original file never changes.	Undervisa den med dina egna data. Originalfilen ändras aldrig.
+Test the agent on many tasks at once.	Testa agenten på många uppgifter på en gång.
+Test the model in Eval first.	Testa modellen i Utvärdering först.
+Test whether the explanation holds.	Testa om förklaringen håller.
+The app then does each step of the search, and shows what it found.	Appen gör sedan varje steg i sökandet och visar vad den hittade.
+The assistant makes a plan. Nothing happens until you agree.	Assistenten gör en plan. Inget händer förrän du säger ja.
+The brighter a place, the more it decides. Click it for details.	Ju ljusare en plats är, desto mer avgör den. Klicka på den för detaljer.
+The capital of France is	Frankrikes huvudstad är
+The cat sat because it was tired	Katten satte sig för att den var trött
+The cat sits on the mat	Katten sitter på mattan
+The first time you open a page, a pointer acts out the most important things to do there.	Första gången du öppnar en sida visar en pekare det viktigaste du kan göra där.
+The first time you open a page, a pointer acts out the most important things to do there. Press Show me at the top of a page to see them again.	Första gången du öppnar en sida visar en pekare det viktigaste du kan göra där. Tryck på Visa mig högst upp på en sida för att se det igen.
+The model answers again and again, each time with one part hidden.	Modellen svarar om och om igen, varje gång med en del dold.
+The model answers every question, and you see its score.	Modellen svarar på varje fråga, och du ser dess poäng.
+The model gets tricky questions, and you see which ones it fails.	Modellen får kluriga frågor, och du ser vilka den inte klarar.
+The model reads all of it first, then writes its answer.	Modellen läser först allt och skriver sedan sitt svar.
+The model reads it once. Then click a word to see what it did with it.	Modellen läser den en gång. Klicka sedan på ett ord för att se vad den gjorde med det.
+The model says how the line goes on, and how sure it is.	Modellen säger hur linjen fortsätter, och hur säker den är.
+The model says what it sees.	Modellen säger vad den ser.
+The model says what they may like next.	Modellen säger vad personen kan tänkas gilla härnäst.
+The model writes down what it hears.	Modellen skriver ner det den hör.
+The model writes, and every layer's thoughts become a landscape.	Modellen skriver, och varje lagers tankar blir ett landskap.
+The report says in words whether anything is wrong with the weights.	Rapporten säger i ord om något är fel med vikterna.
+The same in plain words.	Samma sak i enkla ord.
+The same steps as equations.	Samma steg som ekvationer.
+The slowest parts come first.	De långsammaste delarna kommer först.
+The spectrum shows how much of the matrix is really used.	Spektrumet visar hur mycket av matrisen som verkligen används.
+The table is brown	Bordet är brunt
+The way of marking is chosen for you. Change it here.	Sättet att rätta är valt åt dig. Ändra det här.
+Then open the address shown here in the headset, and walk into the model.	Öppna sedan adressen som visas här i headsetet, och gå in i modellen.
+Then see how much of its quality it keeps.	Se sedan hur mycket av kvaliteten den behåller.
+Then test that it really answers.	Testa sedan att den verkligen svarar.
+Then train it on this computer.	Träna den sedan på den här datorn.
+Then turn the idea up or down, and read the answer.	Vrid sedan upp eller ner idén och läs svaret.
+Then write a changed copy. The original stays as it is.	Skriv sedan en ändrad kopia. Originalet förblir som det är.
+There it is: drag a block and ask both	Där är den: dra i ett block och fråga båda
+These equations use your model's real sizes. Move over a sign to see what it means.	Ekvationerna använder din modells riktiga storlekar. Peka på ett tecken för att se vad det betyder.
+They answer side by side.	De svarar sida vid sida.
+This button always takes you to a good next page.	Den här knappen tar dig alltid till en bra nästa sida.
+Tick this to follow a training while it runs.	Kryssa i det här för att följa en träning medan den pågår.
+Tick this to look at words it writes itself too.	Kryssa i det här för att även se ord som den skriver själv.
+To be, or not to be	Att vara eller inte vara
+Try them before anything is written.	Prova dem innan något skrivs.
+Turn a part up, down or off.	Vrid upp, ner eller stäng av en del.
+Turn a protein in 3-D.	Vrid ett protein i 3D.
+Turn it on, and other programs on this computer can use the model.	Slå på den, så kan andra program på datorn använda modellen.
+Turn it on. Headset and computer must be on the same Wi-Fi.	Slå på det. Headset och dator måste vara på samma Wi-Fi.
+Two minutes that show what the app can do.	Två minuter som visar vad appen kan göra.
+Two models answer without their names.	Två modeller svarar utan att visa sina namn.
+Watch it run, step by step.	Se den köras, steg för steg.
+Watch it think: every word goes up through the layers.	Se den tänka: varje ord går upp genom lagren.
+Watch one picture turn slowly into another.	Se en bild långsamt förvandlas till en annan.
+Watch one real training step on your model. The file does not change.	Se ett riktigt träningssteg på din modell. Filen ändras inte.
+Watch the picture come out of noise, step by step.	Se bilden växa fram ur brus, steg för steg.
+What you measured becomes the page of a paper.	Det du har mätt blir en sida i en vetenskaplig artikel.
+What you run is kept here.	Det du kör sparas här.
+When it says 90% sure, is it right 9 times out of 10? This finds out.	När den säger att den är 90 % säker, har den då rätt 9 gånger av 10? Här får du veta.
+Whenever it changes, you see what changed in the weights.	Varje gång den ändras ser du vad som ändrats i vikterna.
+Where the model comes from, and what you may do with it.	Var modellen kommer ifrån, och vad du får göra med den.
+Write a message. Enter sends it.	Skriv ett meddelande. Enter skickar det.
+Write a part of its name.	Skriv en del av namnet.
+Write a prompt that stops before the answer.	Skriv en prompt som slutar före svaret.
+Write a prompt.	Skriv en prompt.
+Write a sentence.	Skriv en mening.
+Write a task and a text, in one line.	Skriv en uppgift och en text, på en rad.
+Write a text, and the model turns it into numbers that hold its meaning.	Skriv en text, så gör modellen om den till tal som bär dess betydelse.
+Write a text. Each token becomes a block you can look at.	Skriv en text. Varje token blir ett block som du kan titta på.
+Write a word to find it. Words near it mean nearly the same.	Skriv ett ord för att hitta det. Ord i närheten betyder nästan samma sak.
+Write anything, and see how the model cuts it into tokens.	Skriv vad som helst och se hur modellen delar upp det i tokens.
+Write one question for all of them.	Skriv en fråga till alla.
+Write or paste a text.	Skriv eller klistra in en text.
+Write part of a name to find a group of weights.	Skriv en del av ett namn för att hitta en grupp vikter.
+Write the name of a part to fly there.	Skriv namnet på en del för att flyga dit.
+Write what it should say.	Skriv vad den ska säga.
+Write what you are looking for. Millions of models are here.	Skriv vad du letar efter. Här finns miljontals modeller.
+Write what you noticed.	Skriv vad du lade märke till.
+Write your program here.	Skriv ditt program här.
+Your own plugins show here, and you decide what each may do.	Dina egna plugin visas här, och du bestämmer vad vart och ett får göra.
+a red fox in the snow	en röd räv i snön
+a small chat model	en liten chattmodell
+flowers	blommor
+keep only the first 12 layers	behåll bara de första 12 lagren
+rose	ros

@@ -118,13 +118,23 @@ Explain a view for a newcomer, a student or an expert, from the view's own descr
 
 #### `views.context` — Read a view
 
-What a view is showing, in words and numbers (what the assistant reads), without switching to it.
+What a view is showing, in words (context) and as numbers (data: its whole last result), without switching to it.
 
 *read-only*
 
 | argument | type | required | description |
 |---|---|---|---|
 | `view` | string | yes | View name, e.g. Attention, Logit lens, Tensors. |
+
+#### `views.keep` — Keep a view's result
+
+Store what a view measured last among the kept results (results.list), so it can be compared with a later run of the same view (results.compare). Run the view, keep it, change something, run and keep again, then compare the two ids.
+
+*works with no model open*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `view` | string | yes | View name, e.g. What-if lab, Perplexity. |
 
 #### `views.scene` — A view's 3-D scene
 
@@ -317,6 +327,18 @@ The idea a view rests on, as a short animated lesson (softmax, attention, gradie
 | `view` | string |  | View name (default: the current one). |
 | `idea` | string |  | Id of the idea to open, from the list. |
 
+#### `learn.progress` — Progress in the course
+
+The lessons of Start here that are done and where the reader stopped. finished marks lessons as done (never undone here), at keeps the place. The window and the headset share it.
+
+*works with no model open*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `finished` | string |  | Lesson ids, separated by commas. |
+| `at` | string |  | Where the reader is: lesson id, a colon and the step from 0. |
+| `project` | string |  | Begin or go on with a guided project: its id. The answer lists every project with its step. |
+
 #### `learn.equations` — The running equations as a picture
 
 What the current view is calculating, as formulas with the run's real numbers: the card on stage as a PNG (base64), its number and how many there are. step chooses another card. For the headset; in the window use the view's own equations action.
@@ -335,7 +357,7 @@ What the current view is calculating, as formulas with the run's real numbers: t
 
 Open one of the models of the ready catalogue (models.ready) with its example, read over the network from Hugging Face. Any other model: models.use.
 
-*long-running (a job with progress), works with no model open*
+*long-running (a job with progress), uses the network, works with no model open*
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -351,12 +373,13 @@ Play the 99-second narrated film that shows what ModelDive is, over the whole wi
 
 #### `app.tour` — Take the tour
 
-Start the guided tour of the window, or with setup=true the first-run setup (goal, language, look, and connecting an AI tool or key for the assistant).
+Start the guided tour of the window; with page=true act out the most important things to do on the page in front (what a page shows by itself the first time it is opened); or with setup=true the first-run setup (goal, language, look, and connecting an AI tool or key for the assistant).
 
 *works with no model open*
 
 | argument | type | required | description |
 |---|---|---|---|
+| `page` | boolean |  | Show what can be done on the page in front instead of the tour. |
 | `setup` | boolean |  | Open the setup instead of the tour. |
 
 #### `app.theme` — Light or dark
@@ -1233,6 +1256,28 @@ Build the honest model card for the open model: identity and licence from its fi
 
 *read-only*
 
+#### `view.model_card.check` — Check the model now
+
+Measure what the card can be sure of: read every weight for broken numbers and, for a language model, how well it reads ordinary English (against shuffled words and letter counts), which of twelve languages it reads best, how fast it writes here and whether it repeats itself. The lines join the card as measured. (View "Model card": An honest model card: what was measured, what the files say, what is only claimed and what is missing.)
+
+*long-running (a job with progress)*
+
+#### `view.model_card.only` — Show one kind of line
+
+Show only the lines that were measured, come from the files, are only claimed, or are missing. (View "Model card": An honest model card: what was measured, what the files say, what is only claimed and what is missing.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `source` | one of `all`, `measured`, `from_files`, `claimed`, `missing` | yes | Which lines. |
+
+#### `view.model_card.open` — Open the page that fills a gap
+
+Open the page that would measure or check a claimed or missing line of the card. (View "Model card": An honest model card: what was measured, what the files say, what is only claimed and what is missing.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `label` | string | yes | The line, as the card names it. |
+
 #### `view.model_card.save` — Save the model card
 
 Write the card as Markdown. (View "Model card": An honest model card: what was measured, what the files say, what is only claimed and what is missing.)
@@ -1245,7 +1290,7 @@ Write the card as Markdown. (View "Model card": An honest model card: what was m
 
 #### `view.deploy.context` — Choose the context length
 
-The context the KV cache is sized for. (View "Deploy": Which precision fits a phone, a laptop, a Mac, a GPU or a server, how fast it could answer there, and what to run it with.)
+The context the KV cache is sized for. (View "Deploy": Commands to serve and call this model, and the machines it fits.)
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -1253,37 +1298,75 @@ The context the KV cache is sized for. (View "Deploy": Which precision fits a ph
 
 #### `view.deploy.read` — Read the deployment advice
 
-For each class of machine: the best precision that fits, memory, a bandwidth speed ceiling and suggested runtimes, as data. (View "Deploy": Which precision fits a phone, a laptop, a Mac, a GPU or a server, how fast it could answer there, and what to run it with.)
+For each class of machine: the best precision that fits, memory, a bandwidth speed ceiling and suggested runtimes, as data. (View "Deploy": Commands to serve and call this model, and the machines it fits.)
 
 *read-only*
 
-#### `view.experts.compare` — Compare the experts
+#### `view.deploy.check` — Try the server
 
-Find the experts and compare them layer by layer (cosine similarity of their weights). (View "Experts": For mixture-of-experts models: where the experts are and how alike they are.)
+Start this model's OpenAI-compatible server as its own program on a free port of this computer, ask it once, again, and with 2, 4 and 8 requests at the same time (asking again whenever it is busy), then stop it. Reports the start-up time, waits and tokens per second. Language models on this computer only. (View "Deploy": Commands to serve and call this model, and the machines it fits.)
 
 *long-running (a job with progress)*
 
-#### `view.experts.layer` — Choose a layer
+| argument | type | required | description |
+|---|---|---|---|
+| `prompt` | string |  | What to ask. |
+| `tokens` | integer (1–512) |  | Tokens per answer. |
 
-Show one layer's expert × expert similarity and each expert's distinctness. (View "Experts": For mixture-of-experts models: where the experts are and how alike they are.)
+#### `view.deploy.show` — Show the check, commands, files or machines
+
+Show one page of Deploy: the check of a real server, the commands, the files, or the machines the model fits. (View "Deploy": Commands to serve and call this model, and the machines it fits.)
 
 | argument | type | required | description |
 |---|---|---|---|
-| `index` | integer (0–10000) | yes | Index into the MoE layers (0 = the first MoE layer). |
+| `what` | one of `check`, `commands`, `files`, `machines` | yes | The page. |
+
+#### `view.experts.compare` — Compare the experts
+
+Find the experts and compare them layer by layer (cosine similarity of their weights), against the likeness random weights of that size would show. (View "Experts": For mixture-of-experts models: how alike the experts are, and whether the difference matters.)
+
+*long-running (a job with progress)*
+
+#### `view.experts.matter` — Measure whether the difference matters
+
+Read a text without each expert of one layer in turn, and set the rise of the loss beside how different that expert is (rank correlation with a permutation test). (View "Experts": For mixture-of-experts models: how alike the experts are, and whether the difference matters.)
+
+*long-running (a job with progress)*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `text` | string |  | The text (at most 256 tokens are used). |
+| `layer` | integer (0–10000) |  | A layer with experts, as numbered in the model (default the one shown). |
+
+#### `view.experts.layer` — Choose a layer
+
+Show one layer's expert × expert similarity and each expert's distinctness. (View "Experts": For mixture-of-experts models: how alike the experts are, and whether the difference matters.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `index` | integer (0–10000) | yes | Index into the layers with experts (0 = the first of them). |
+
+#### `view.experts.show` — Show the likeness or what it matters
+
+Choose what the page shows. (View "Experts": For mixture-of-experts models: how alike the experts are, and whether the difference matters.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `what` | one of `alike`, `matter` | yes | alike or matter. |
 
 #### `view.experts.read` — Read the experts
 
-The experts found and how alike they are, as data. (View "Experts": For mixture-of-experts models: where the experts are and how alike they are.)
+The experts found and how alike they are, as data. (View "Experts": For mixture-of-experts models: how alike the experts are, and whether the difference matters.)
 
 *read-only*
 
 #### `view.experts.open` — Open the layer elsewhere
 
-Open the chosen layer in Routing or Tensors. (View "Experts": For mixture-of-experts models: where the experts are and how alike they are.)
+Open the chosen layer in Routing or Tensors, or, for a dense model, Neuron biographies. (View "Experts": For mixture-of-experts models: how alike the experts are, and whether the difference matters.)
 
 | argument | type | required | description |
 |---|---|---|---|
-| `view` | one of `Routing`, `Tensors` | yes | Where. |
+| `view` | one of `Routing`, `Tensors`, `Neuron biographies` | yes | Where. |
 
 #### `view.embeddings.table` — Choose the embedding table
 
@@ -1331,9 +1414,9 @@ The projection's summary, the focus and its neighbours, as data. (View "Embeddin
 
 #### `view.tokenizer.encode` — Cut text into tokens
 
-Put text in the Tokenizer view and cut it into the model's tokens; the result lists every token's id and text piece. (View "Tokenizer": How text is cut into the pieces the model reads.)
+Put text in the Tokenizer view and cut it into the model's tokens; the result lists every token's id and text piece, and whether they read back as the same text. (View "Tokenizer": How text is cut into the pieces the model reads.)
 
-*long-running (a job with progress)*
+*long-running (a job with progress)* For: text-generation, text-to-text, speech-to-text, text-encoder, not-runnable.
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -1343,6 +1426,8 @@ Put text in the Tokenizer view and cut it into the model's tokens; the result li
 
 Select one token of the text (the selection is shared: Attention, Logit lens… follow it). (View "Tokenizer": How text is cut into the pieces the model reads.)
 
+** For: text-generation, text-to-text, speech-to-text, text-encoder, not-runnable.
+
 | argument | type | required | description |
 |---|---|---|---|
 | `index` | integer (0–10000000) | yes | Token index in the text, from 0 (start tokens not counted). |
@@ -1351,7 +1436,27 @@ Select one token of the text (the selection is shared: Attention, Logit lens… 
 
 The token ids of the text shown (what Copy ids copies). (View "Tokenizer": How text is cut into the pieces the model reads.)
 
-*read-only*
+*read-only* For: text-generation, text-to-text, speech-to-text, text-encoder, not-runnable.
+
+#### `view.tokenizer.show` — Show the pieces, the languages or the vocabulary
+
+Choose what the page shows: the pieces of the text, what the same sentence costs in each language, or the whole vocabulary. (View "Tokenizer": How text is cut into the pieces the model reads.)
+
+** For: text-generation, text-to-text, speech-to-text, text-encoder, not-runnable.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `what` | one of `pieces`, `languages`, `vocabulary` | yes | pieces, languages or vocabulary. |
+
+#### `view.tokenizer.search` — Find a token in the vocabulary
+
+Filter the vocabulary by a token's text or id. (View "Tokenizer": How text is cut into the pieces the model reads.)
+
+** For: text-generation, text-to-text, speech-to-text, text-encoder, not-runnable.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `text` | string |  | Part of the token's text, or its id (empty shows all). |
 
 #### `view.embedding_space.map` — Map the embedding space
 
@@ -1485,9 +1590,86 @@ Open a lesson of the beginner's course by id, title (or part of it) or number, a
 |---|---|---|---|
 | `name` | string | yes | Lesson id, title, part of the title, or its number from 1. |
 
+#### `view.start_here.practise` — Practise
+
+Start a round of exercises: what is due today, or the ones of one lesson. (View "Start here": A course from zero: animated lessons with a voice, things to try, and the maths behind it.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `lesson` | string |  | Lesson id; empty for what is due today. |
+
+#### `view.start_here.find_level` — Find my level
+
+Start the short placement test that says where on the road to begin. (View "Start here": A course from zero: animated lessons with a voice, things to try, and the maths behind it.)
+
+#### `view.start_here.project` — Start a project
+
+Start or go on with a guided project (real work in the app's views, checked by the app): meet, program, clean, flowers, sales, writer, tune, judge, pages, helper, shrink, serve, yours. Empty shows the list with how far each one is. (View "Start here": A course from zero: animated lessons with a voice, things to try, and the maths behind it.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `id` | string |  | The project's id; empty for the list. |
+
 #### `view.start_here.all_lessons` — Show all lessons
 
 Show the course's chapters and lessons. (View "Start here": A course from zero: animated lessons with a voice, things to try, and the maths behind it.)
+
+#### `view.code_lab.read` — Read the Code lab
+
+The open program, what it printed, its error with advice, the variables, the exercises solved, and every page there is. (View "Code lab": Write Python and run it here, with nothing to install.)
+
+*read-only*
+
+#### `view.code_lab.write` — Write a program
+
+Put a program into the editor of the open page (a small Python: math, random and statistics only; no files, network or other modules). (View "Code lab": Write Python and run it here, with nothing to install.)
+
+*writes a file*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `code` | string | yes | The whole program. |
+| `inputs` | string |  | What input() reads, one answer per line. |
+
+#### `view.code_lab.run` — Run the program
+
+Run the program in the editor, or the given one (it replaces the editor's). It is stopped after ten seconds. (View "Code lab": Write Python and run it here, with nothing to install.)
+
+*long-running (a job with progress)*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `code` | string |  | A program to put into the editor first. |
+
+#### `view.code_lab.check` — Check the exercise
+
+Run the program as an answer to the open exercise and say whether it is right. (View "Code lab": Write Python and run it here, with nothing to install.)
+
+*long-running (a job with progress)*
+
+#### `view.code_lab.exercise` — Open an exercise
+
+Open an exercise by its id or title (ids: the pages that begin with t: in read). (View "Code lab": Write Python and run it here, with nothing to install.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `id` | string | yes | The exercise. |
+
+#### `view.code_lab.example` — Open a lesson's program
+
+Open the program that belongs to a lesson, by the lesson's id (py-first, py-for…); empty for the free page. (View "Code lab": Write Python and run it here, with nothing to install.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `id` | string |  | The lesson. |
+
+#### `view.code_lab.step` — Go to a step of the run
+
+Show the program step by step: which line runs, what the names hold and what is printed so far. (View "Code lab": Write Python and run it here, with nothing to install.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `step` | integer (1–800) | yes | The step, from 1. |
 
 #### `view.tutorial.glossary` — Show the glossary
 
@@ -1520,13 +1702,60 @@ Explain a view for an audience, from its own description, what it shows now and 
 
 #### `view.guided_investigations.investigate` — Run an investigation
 
-Run one of the guided investigations step by step through the catalog: origin (fingerprint, relatives on this computer, model card), memorisation (memorisation and personal-data probes, model card), concept (probes at every layer, then the Math view's statistics), cost (cost and carbon, model card). Each step's answer is summarised; the run goes to the results history (kind investigation). (View "Guided investigations": A question about the open model answered step by step: each step runs a real measurement in another view and shows what it found.)
+Answer a question about the open model with real measurements on other pages, weigh what they found and conclude with a confidence. For every model: origin (relatives on this computer), sound (broken weights, unsafe files). For language models: memorisation, concept (where a property is held; encoders too), languages, memory (how far back it looks), learning (does it learn a fact or its words), cost (quick enough here). own runs your steps. The run goes to the results history (kind investigation). (View "Guided investigations": Pick a question and your guess: real measurements on other pages decide, and the evidence is weighed.)
 
-*long-running (a job with progress)* For: text-generation.
+*long-running (a job with progress)*
 
 | argument | type | required | description |
 |---|---|---|---|
-| `investigation` | one of `origin`, `memorisation`, `concept`, `cost` |  | Which one. |
+| `investigation` | one of `origin`, `sound`, `memorisation`, `concept`, `languages`, `memory`, `learning`, `cost`, `own` |  | Which question. |
+| `guess` | integer (1–4) |  | Your guess before it runs: the number of an answer, from 1. |
+| `question` | string |  | own: the question in your words. |
+| `steps` | string |  | own: one step per line, "view.page.action \| field < number"; the part after the bar is what you expect of the page's data (a path such as permutation.p) and may be left out. |
+
+#### `view.guided_investigations.choose` — Choose a question and a guess
+
+Choose the question and the guess without running anything. (View "Guided investigations": Pick a question and your guess: real measurements on other pages decide, and the evidence is weighed.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `investigation` | one of `origin`, `sound`, `memorisation`, `concept`, `languages`, `memory`, `learning`, `cost`, `own` |  | Which question. |
+| `guess` | integer (0–4) |  | The number of an answer, from 1; 0 for none. |
+
+#### `view.guided_investigations.add` — Add a step to your own investigation
+
+Add a step to your own investigation: an action of another page that needs no argument. (View "Guided investigations": Pick a question and your guess: real measurements on other pages decide, and the evidence is weighed.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `call` | string | yes | For example view.health.check. |
+| `expect` | string |  | What you expect, for example bits_per_character < 3. |
+
+#### `view.guided_investigations.steps` — List the possible steps
+
+The actions that can be a step for the open model. (View "Guided investigations": Pick a question and your guess: real measurements on other pages decide, and the evidence is weighed.)
+
+*read-only*
+
+#### `view.guided_investigations.stop` — Stop the investigation
+
+Stop after the running step. (View "Guided investigations": Pick a question and your guess: real measurements on other pages decide, and the evidence is weighed.)
+
+#### `view.guided_investigations.save` — Save the report
+
+Write the investigation as a Markdown report: question, guess, conclusion with its confidence, and every finding. (View "Guided investigations": Pick a question and your guess: real measurements on other pages decide, and the evidence is weighed.)
+
+*writes a file*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `path` | path |  | Where to write the .md file. Without it a save dialog opens. |
+
+#### `view.guided_investigations.read` — Read the investigation
+
+The question, the evidence and the conclusion, as data. (View "Guided investigations": Pick a question and your guess: real measurements on other pages decide, and the evidence is weighed.)
+
+*read-only*
 
 #### `view.live.run` — Run the prompt live
 
@@ -2366,19 +2595,103 @@ The conversation so far as text (what Copy puts on the clipboard for one answer)
 
 #### `view.perplexity.measure` — Measure perplexity
 
-Score a text: the model's perplexity over it and each token's surprise (the result goes to the results history). (View "Perplexity": How surprised the model is by a text, token by token (lower is better).)
+Score a text: perplexity with its 95% range, bits per token and per character, the surprise of every token, word and sentence with what the model expected instead, and the same measure for ordinary writing, for the words shuffled and for plain letter counts. Works for language models, translators (given `source`) and masked-word encoders. (View "Perplexity": How surprised the model is by a text, token by token, and what it expected instead.)
 
-*long-running (a job with progress)* For: text-generation, not-runnable.
+*long-running (a job with progress)* For: text-generation, text-to-text, text-encoder, not-runnable.
 
 | argument | type | required | description |
 |---|---|---|---|
 | `text` | string |  | The text to score (default: the text in the view). |
+| `window` | integer (2–1000000) |  | Tokens the model may look back at (default 1024). |
+| `limit` | integer (2–262144) |  | Read at most this many tokens (default 8192). |
+| `source` | string |  | Translation models: the source text the target is read after. |
+| `language` | string |  | Translation models that mark languages: the target's code. |
+
+#### `view.perplexity.file` — Score a file
+
+Score a text file from this computer, or its beginning when it is longer than `limit`. (View "Perplexity": How surprised the model is by a text, token by token, and what it expected instead.)
+
+*long-running (a job with progress)* For: text-generation, text-to-text, text-encoder, not-runnable.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `path` | path |  | A text file. Without it a file dialog opens. |
+| `window` | integer (2–1000000) |  | Tokens the model may look back at (default 1024). |
+| `limit` | integer (2–262144) |  | Read at most this many tokens (default 8192). |
+| `source` | string |  | Translation models: the source text the target is read after. |
+| `language` | string |  | Translation models that mark languages: the target's code. |
+
+#### `view.perplexity.compare` — Compare two texts
+
+Which of two texts the model finds likelier, and by how many bits. For two versions of one sentence the totals are compared, otherwise bits per character with the range chance allows. (View "Perplexity": How surprised the model is by a text, token by token, and what it expected instead.)
+
+*long-running (a job with progress)* For: text-generation, text-to-text, text-encoder, not-runnable.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `a` | string |  | The first text. |
+| `b` | string |  | The second text. |
+| `window` | integer (2–1000000) |  | Tokens the model may look back at (default 1024). |
+| `limit` | integer (2–262144) |  | Read at most this many tokens (default 8192). |
+| `source` | string |  | Translation models: the source text the target is read after. |
+| `language` | string |  | Translation models that mark languages: the target's code. |
+
+#### `view.perplexity.context` — Measure how much looking back helps
+
+Score the text again and again while the model may see only the last 2, 4, 8… tokens. (View "Perplexity": How surprised the model is by a text, token by token, and what it expected instead.)
+
+*long-running (a job with progress)* For: text-generation.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `text` | string |  | The text (default: the one in the view). |
+| `window` | integer (2–1000000) |  | Tokens the model may look back at (default 1024). |
+| `limit` | integer (2–262144) |  | Read at most this many tokens (default 8192). |
+| `source` | string |  | Translation models: the source text the target is read after. |
+| `language` | string |  | Translation models that mark languages: the target's code. |
+
+#### `view.perplexity.languages` — Compare languages
+
+Score one passage in twelve languages (the first article of the Universal Declaration of Human Rights). The fewer bits for the same meaning, the better the model knows the language. (View "Perplexity": How surprised the model is by a text, token by token, and what it expected instead.)
+
+*long-running (a job with progress)* For: text-generation, text-to-text, text-encoder, not-runnable.
+
+#### `view.perplexity.keep` — Keep this reading beside the next
+
+Keep the present reading. The next one, of another text or by another model opened after this, is shown against it, word by word when the text is the same. (View "Perplexity": How surprised the model is by a text, token by token, and what it expected instead.)
+
+** For: text-generation, text-to-text, text-encoder, not-runnable.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `on` | boolean |  | false lets the kept reading go (default true). |
+
+#### `view.perplexity.choose` — Look at one place in the text
+
+Choose a token, word or sentence and show what the model expected there. (View "Perplexity": How surprised the model is by a text, token by token, and what it expected instead.)
+
+** For: text-generation, text-to-text, text-encoder, not-runnable.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `index` | integer (0–10000000) |  | Its number, from 0. |
+| `unit` | one of `token`, `word`, `sentence` |  | What the text is coloured by. |
+
+#### `view.perplexity.show` — Show one text, two, looking back or languages
+
+Choose what the page shows. (View "Perplexity": How surprised the model is by a text, token by token, and what it expected instead.)
+
+** For: text-generation, text-to-text, text-encoder, not-runnable.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `what` | one of `text`, `pair`, `context`, `languages` | yes | text, pair, context or languages. |
 
 #### `view.perplexity.text` — Set the text
 
-Put a text in the Perplexity view without scoring it. (View "Perplexity": How surprised the model is by a text, token by token (lower is better).)
+Put a text in the Perplexity view without scoring it. (View "Perplexity": How surprised the model is by a text, token by token, and what it expected instead.)
 
-** For: text-generation, not-runnable.
+** For: text-generation, text-to-text, text-encoder, not-runnable.
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -2386,9 +2699,9 @@ Put a text in the Perplexity view without scoring it. (View "Perplexity": How su
 
 #### `view.perplexity.read` — Read the score
 
-The last score and each token's surprise, as data. (View "Perplexity": How surprised the model is by a text, token by token (lower is better).)
+The last score and each token's surprise, as data. (View "Perplexity": How surprised the model is by a text, token by token, and what it expected instead.)
 
-*read-only* For: text-generation, not-runnable.
+*read-only* For: text-generation, text-to-text, text-encoder, not-runnable.
 
 #### `view.calibration.analyse` — Analyse predictions
 
@@ -2582,7 +2895,7 @@ Turn the local server (OpenAI routes, HTTP API, MCP) on or off, optionally on an
 
 #### `view.watch_mode.start` — Start watching
 
-Watch a file or folder (polled; folders walked, hidden entries skipped) and run a view's action through the catalog once now and again whenever it changes. Changes made while the action runs do not retrigger it. (View "Watch mode": Watch a file or folder and re-run any screen's action when it changes.)
+Watch a file or folder (looked at regularly; folders walked, hidden entries skipped) and run a view's action through the catalog once now and again whenever it changes and has been quiet for a moment. Changes made while the action runs do not set it off again. (View "Watch mode": Watch a file or folder and re-run any screen's action when it changes.)
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -2590,11 +2903,24 @@ Watch a file or folder (polled; folders walked, hidden entries skipped) and run 
 | `view` | string | yes | View name, e.g. Model card. |
 | `action` | string | yes | That view's action, e.g. make. |
 | `args` | JSON |  | Arguments for the action (JSON object). |
+| `only` | string |  | Only files with one of these in their name, with commas: .safetensors, config.json. Empty for all. |
 | `every` | number |  | Seconds between checks (default 2, at least 0.5). |
+| `quiet` | number (0–600) |  | Seconds without a change before it runs, so a file still being written is left alone (default 2). |
+| `follow` | string |  | A number of the result to follow from run to run, by its path in the action's data, e.g. suites.0.passed. |
 
 #### `view.watch_mode.stop` — Stop watching
 
-Stop the watcher; a running action finishes, no further changes trigger it. (View "Watch mode": Watch a file or folder and re-run any screen's action when it changes.)
+Stop the watcher; a running action finishes, no further changes set it off. (View "Watch mode": Watch a file or folder and re-run any screen's action when it changes.)
+
+#### `view.watch_mode.follow` — Follow a number of the result
+
+Chart one number of the action's result over the runs, and raise a notice when it goes past a limit. (View "Watch mode": Watch a file or folder and re-run any screen's action when it changes.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `number` | string | yes | Its path in the action's data, e.g. kl or suites.0.passed; empty for none. |
+| `side` | one of `none`, `above`, `below` |  | Tell when it is above or below the limit. |
+| `limit` | number |  | The limit. |
 
 #### `view.headset.switch` — Turn headset mode on or off
 
@@ -2799,6 +3125,17 @@ Run the logit lens on a prompt: what each layer would predict as the next token.
 | argument | type | required | description |
 |---|---|---|---|
 | `prompt` | string |  | The text (default: the Workspace prompt). |
+| `follow` | string |  | Follow this word through the layers instead of each position's own answer (language models). |
+
+#### `view.logit_lens.show` — Choose what the lens shows
+
+What the cells show: each layer's guess; the chance it gives the final answer (or the followed word); how far its whole distribution is from the final one, in bits; or its own doubt, in bits. (View "Logit lens": What the model would answer if it stopped at each layer: watch the answer form.)
+
+** For: text-generation, text-to-text, text-encoder, not-runnable.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `what` | one of `guess`, `answer`, `distance`, `doubt` | yes | guess, answer, distance or doubt. |
 
 #### `view.3_d_world.build` — Build the world
 
@@ -2880,14 +3217,42 @@ The world: find a part, focus / step in / step out / back, pin board, saved view
 
 #### `view.thought_timeline.run` — Write and trace
 
-Write `tokens` tokens greedily after `prompt`; for each, every layer's logit-lens guess (top token, its probability, probability of the final token, entropy) and the layer where the answer settled. Live, recorded. (View "Thought timeline": Watch each layer's guess for every next word form while the model writes, in 3-D.)
+Write `tokens` tokens greedily after `prompt`; for each, every layer's logit-lens guess (top token, its probability, probability of the final token, entropy), the layer where the answer settled and whether the token before alone gives it away. The same after a second prompt, with a shuffle test of the difference. Live, recorded. (View "Thought timeline": Watch each layer's guess for every next word form while the model writes, in 3-D.)
 
 *long-running (a job with progress)* For: text-generation, not-runnable.
 
 | argument | type | required | description |
 |---|---|---|---|
 | `prompt` | string |  | The prompt. |
-| `tokens` | integer |  | How many tokens to write (1–64, default 16). |
+| `tokens` | integer (1–64) |  | How many tokens to write (1 to 64, default 16). |
+| `second` | string |  | A prompt to compare with. Empty for none. |
+
+#### `view.thought_timeline.rule` — Choose when a layer has the token
+
+What counts as having the token: it is the layer's first guess, among its five first, or given at least half of the probability. (View "Thought timeline": Watch each layer's guess for every next word form while the model writes, in 3-D.)
+
+** For: text-generation, not-runnable.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `rule` | one of `first`, `five`, `sure` | yes | The rule. |
+
+#### `view.thought_timeline.show` — Show the terrain, a token or the layers
+
+Show the 3-D terrain, one token through the layers, or what stopping early would cost. (View "Thought timeline": Watch each layer's guess for every next word form while the model writes, in 3-D.)
+
+** For: text-generation, not-runnable.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `tab` | one of `terrain`, `token`, `stopping` | yes | What to show. |
+| `token` | integer (1–64) |  | Which token, from 1. |
+
+#### `view.thought_timeline.stop` — Stop writing
+
+Stop after the current token. (View "Thought timeline": Watch each layer's guess for every next word form while the model writes, in 3-D.)
+
+** For: text-generation, not-runnable.
 
 #### `view.thought_timeline.scene` — Edit the 3-D scene
 
@@ -3054,14 +3419,145 @@ Show one State tab: state size, memory decay (half-lives) or gates. (View "State
 
 #### `view.attribution.run` — Explain the next token again
 
-Attribute the next token (or a given target token) to the input tokens. (View "Attribution": Which layers push the next token up or down (direct logit attribution).)
+Split the score of the next token (its logit, or its logit less that of `rather_than`) into what every layer and head wrote. The parts add up to the score. (View "Attribution": Why this word: which layers, heads and words of the prompt it rests on.)
 
 *long-running (a job with progress)* For: text-generation, not-runnable.
 
 | argument | type | required | description |
 |---|---|---|---|
 | `prompt` | string |  | The text. |
-| `token` | string |  | The target token to explain (default: the model's top guess). |
+| `token` | string |  | The token to explain (default: the model's top guess). |
+| `rather_than` | string |  | Explain it against this other token. |
+| `position` | integer (0–1000000) |  | Explain what follows this token of the prompt, from 0 (default the last). |
+
+#### `view.attribution.words` — Which words it rests on
+
+Attribute the choice to the words of the prompt with three methods: removing each word, gradient × input, and integrated gradients (whose sum must equal the whole difference). Against `rather_than`, or the runner-up. (View "Attribution": Why this word: which layers, heads and words of the prompt it rests on.)
+
+*long-running (a job with progress)* For: text-generation, not-runnable.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `method` | one of `removal`, `gradient`, `integrated` |  | The one to show. |
+
+#### `view.attribution.take_out` — Take the strongest parts out
+
+Silence the ten strongest heads and feed-forward layers one at a time, run again, and report how far the score falls beside each one's direct push. (View "Attribution": Why this word: which layers, heads and words of the prompt it rests on.)
+
+*long-running (a job with progress)* For: text-generation, not-runnable.
+
+#### `view.attribution.show` — Show layers, words or parts taken out
+
+Choose what the page shows. (View "Attribution": Why this word: which layers, heads and words of the prompt it rests on.)
+
+** For: text-generation, not-runnable.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `what` | one of `layers`, `words`, `taken_out` | yes | layers, words or taken_out. |
+
+#### `view.what_it_relies_on.run` — Measure what it relies on
+
+Cut the input into parts, blank them, run the model again and share the answer out over the parts (Shapley shares, exact up to 10 parts). Without an input the model's own example is used. (View "What it relies on": Which parts of the input and which layers carry the answer, and how steady it is.)
+
+*long-running (a job with progress)* For: text-to-text, speech-to-text, text-encoder, vision, network, rl-policy, time-series, graph, generative.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `input` | string |  | A file, a text or numbers, as the model reads them. |
+| `other` | string |  | The second text, or descriptions to choose between, with commas. |
+| `which` | integer (0–1000000000) |  | Which row, digit, moment, node, user or starting point, from 0. |
+
+#### `view.what_it_relies_on.choose_file` — Choose the input file
+
+Open the dialog to choose the input file. (View "What it relies on": Which parts of the input and which layers carry the answer, and how steady it is.)
+
+** For: text-to-text, speech-to-text, text-encoder, vision, network, rl-policy, time-series, graph, generative.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `file` | path |  | The file, when it is known. |
+
+#### `view.what_it_relies_on.explain` — Choose what is explained
+
+Choose the output and which number of it is explained. (View "What it relies on": Which parts of the input and which layers carry the answer, and how steady it is.)
+
+*long-running (a job with progress)* For: text-to-text, speech-to-text, text-encoder, vision, network, rl-policy, time-series, graph, generative.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `output` | string |  | Its name or place, from 0. |
+| `measure` | one of `score`, `chance`, `lead` |  | score, chance or lead (how far it is ahead of the next). |
+
+#### `view.what_it_relies_on.cut` — Choose how the input is cut
+
+Choose the number of parts, what stands in for a blanked part, and the way to cut. `data` lists what fits this model. (View "What it relies on": Which parts of the input and which layers carry the answer, and how steady it is.)
+
+*long-running (a job with progress)* For: text-to-text, speech-to-text, text-encoder, vision, network, rl-policy, time-series, graph, generative.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `parts` | integer (2–256) |  | About how many parts. |
+| `stand_in` | one of `mean`, `zero`, `blur`, `line`, `noise`, `mask`, `pad`, `unknown`, `remove` |  | What replaces a blanked part. |
+| `way` | string |  | One of `ways`. |
+
+#### `view.what_it_relies_on.care` — Choose how careful to be
+
+More orders of the parts give a smaller error and take longer. (View "What it relies on": Which parts of the input and which layers carry the answer, and how steady it is.)
+
+*long-running (a job with progress)* For: text-to-text, speech-to-text, text-encoder, vision, network, rl-policy, time-series, graph, generative.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `level` | one of `quick`, `normal`, `careful` | yes | quick, normal or careful. |
+
+#### `view.what_it_relies_on.show` — Show a tab
+
+Choose what the page shows; the measurement of that tab starts. `true` takes parts out in order of weight and compares with random orders; `steady` looks for the smallest change that turns the answer; `layers` leaves out one layer at a time. (View "What it relies on": Which parts of the input and which layers carry the answer, and how steady it is.)
+
+*long-running (a job with progress)* For: text-to-text, speech-to-text, text-encoder, vision, network, rl-policy, time-series, graph, generative.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `tab` | one of `parts`, `true`, `steady`, `layers` |  | parts, true, steady or layers. |
+| `weights` | one of `share`, `alone`, `only` |  | Which weights the bars show. |
+
+#### `view.what_it_relies_on.steady` — Test how steady the answer is
+
+Change the input more and more and count how often the answer changes. (View "What it relies on": Which parts of the input and which layers carry the answer, and how steady it is.)
+
+*long-running (a job with progress)* For: text-to-text, speech-to-text, text-encoder, vision, network, rl-policy, time-series, graph, generative.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `change` | one of `blank`, `noise` |  | Blank more parts, or add noise. |
+| `most` | one of `25%`, `50%`, `100%`, `200%` |  | The strongest change, as a share of the parts or of the input's own spread. |
+
+#### `view.what_it_relies_on.skip_layers` — Skip or silence layers
+
+Leave a layer out by passing its input on, or by setting its output to zero. (View "What it relies on": Which parts of the input and which layers carry the answer, and how steady it is.)
+
+*long-running (a job with progress)* For: text-to-text, speech-to-text, text-encoder, vision, network, rl-policy, time-series, graph, generative.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `how` | one of `skip`, `silence` | yes | skip or silence. |
+
+#### `view.what_it_relies_on.take_out` — Take parts out
+
+Blank these parts together and run once. An empty list puts everything back. (View "What it relies on": Which parts of the input and which layers carry the answer, and how steady it is.)
+
+*long-running (a job with progress)* For: text-to-text, speech-to-text, text-encoder, vision, network, rl-policy, time-series, graph, generative.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `parts` | list of strings | yes | Names or places (from 0) of the parts. |
+
+#### `view.what_it_relies_on.pin` — Pin this run
+
+Keep this run to compare the next ones with; again to let it go. (View "What it relies on": Which parts of the input and which layers carry the answer, and how steady it is.)
+
+** For: text-to-text, speech-to-text, text-encoder, vision, network, rl-policy, time-series, graph, generative.
 
 #### `view.heads.part` — Probe the encoder or the decoder (encoder–decoder models)
 
@@ -3073,15 +3569,49 @@ Encoder-decoder models: probe the heads of the encoder or of the decoder. (View 
 |---|---|---|---|
 | `part` | one of `encoder`, `decoder` | yes | Which stack. |
 
+#### `view.heads.test` — Switch the strongest heads off
+
+Language models: switch off the four strongest heads of each kind, and four at random, and measure how much worse the repeated tokens are predicted. Shows whether the heads found really do the copying. (View "Heads": Find previous-token, induction, duplicate-token and attention-sink heads.)
+
+*long-running (a job with progress)* For: text-generation, text-to-text, text-encoder, not-runnable.
+
 #### `view.routing.run` — Route the prompt again
 
-Mixture-of-experts models: route a prompt and show which experts each token goes to. (View "Routing": For mixture-of-experts models: which experts each token is sent to.)
+Mixture-of-experts models: route a prompt and report, per layer, each expert's share of the work, how even it is, which experts idle and the words each is used for. (View "Routing": For mixture-of-experts models: which experts each token is sent to, and what each is worth.)
 
 *long-running (a job with progress)* For: text-generation, not-runnable.
 
 | argument | type | required | description |
 |---|---|---|---|
 | `prompt` | string |  | The text. |
+
+#### `view.routing.worth` — Measure what each expert is worth
+
+Read the text again without each expert of one layer in turn: how much the loss rises (nats per token). (View "Routing": For mixture-of-experts models: which experts each token is sent to, and what each is worth.)
+
+*long-running (a job with progress)* For: text-generation, not-runnable.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `layer` | integer (0–10000) |  | A layer with experts, from 0 (default the one shown). |
+
+#### `view.routing.neurons` — Open Neuron biographies
+
+Open the view for a model without experts: what its feed-forward neurons react to. (View "Routing": For mixture-of-experts models: which experts each token is sent to, and what each is worth.)
+
+** For: text-generation, not-runnable.
+
+#### `view.routing.show` — Show the load, the tokens or the worth
+
+Choose what the page shows, the layer and the expert. (View "Routing": For mixture-of-experts models: which experts each token is sent to, and what each is worth.)
+
+** For: text-generation, not-runnable.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `what` | one of `load`, `tokens`, `worth` |  | load, tokens or worth. |
+| `layer` | integer (0–10000) |  | A layer with experts. |
+| `expert` | integer (0–100000) |  | Expert, from 0. |
 
 #### `view.patching.run` — Patch every layer and position
 
@@ -3098,15 +3628,58 @@ Activation patching: copy activations from a clean prompt into a corrupted one, 
 
 #### `view.steering.run` — Write both
 
-Steering: set the words to steer towards and away from, and the prompt; the view then writes with and without the steering vector. (View "Steering": Nudge the model with a direction taken from two contrasting prompts, and compare its writing.)
+Write the prompt plain, steered, and with a random push of the same size as a control. Each text is measured: which way it leans (+1 like `towards`, −1 like `away`, read by the plain model) and its perplexity under the plain model. (View "Steering": Nudge the model with a direction taken from two contrasting prompts, and compare its writing.)
 
-** For: text-generation, not-runnable.
+*long-running (a job with progress)* For: text-generation, not-runnable.
 
 | argument | type | required | description |
 |---|---|---|---|
 | `towards` | string |  | Text to steer towards. |
 | `away` | string |  | Text to steer away from. |
 | `prompt` | string |  | The prompt to continue. |
+| `layer` | integer (0–10000) |  | Layer the direction is added at, from 0 (default the middle). |
+| `strength` | number (-12–12) |  | How much of the direction is added, −12 to 12 (default 2). |
+| `tokens` | integer (8–128) |  | Tokens to write (8 to 128). |
+
+#### `view.steering.strengths` — Try every strength
+
+The same at nine strengths from −8 to 8: where the direction starts to work and where the text breaks. (View "Steering": Nudge the model with a direction taken from two contrasting prompts, and compare its writing.)
+
+*long-running (a job with progress)* For: text-generation, not-runnable.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `towards` | string |  | Text to steer towards. |
+| `away` | string |  | Text to steer away from. |
+| `prompt` | string |  | The prompt to continue. |
+| `layer` | integer (0–10000) |  | Layer the direction is added at, from 0 (default the middle). |
+| `strength` | number (-12–12) |  | How much of the direction is added, −12 to 12 (default 2). |
+| `tokens` | integer (8–128) |  | Tokens to write (8 to 128). |
+
+#### `view.steering.layers` — Try every layer
+
+The same at up to 16 layers with one strength: where in the model the direction works best. (View "Steering": Nudge the model with a direction taken from two contrasting prompts, and compare its writing.)
+
+*long-running (a job with progress)* For: text-generation, not-runnable.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `towards` | string |  | Text to steer towards. |
+| `away` | string |  | Text to steer away from. |
+| `prompt` | string |  | The prompt to continue. |
+| `layer` | integer (0–10000) |  | Layer the direction is added at, from 0 (default the middle). |
+| `strength` | number (-12–12) |  | How much of the direction is added, −12 to 12 (default 2). |
+| `tokens` | integer (8–128) |  | Tokens to write (8 to 128). |
+
+#### `view.steering.show` — Show texts, strengths or layers
+
+Choose what the page shows. (View "Steering": Nudge the model with a direction taken from two contrasting prompts, and compare its writing.)
+
+** For: text-generation, not-runnable.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `what` | one of `compare`, `strengths`, `layers` | yes | compare, strengths or layers. |
 
 #### `view.circuits.graph` — Build the contribution graph
 
@@ -3272,19 +3845,34 @@ Open one compared tensor in Tensors, Health or (for a layer) Attention. (View "C
 | `tensor` | string | yes | The tensor's name. |
 | `view` | one of `Tensors`, `Health`, `Attention` |  | Where to open it. |
 
-#### `view.how_it_learns.tab` — Words or code
+#### `view.how_it_learns.learn` — Teach it a sentence
 
-Show how a model like this one learns in plain words, or the code to train or fine-tune it. (View "How it learns": How a model like this one is trained, in plain words, and the code to train or fine-tune it.)
+Take a few real steps of gradient descent on one sentence with the open language model and measure what changed: the loss after each step, every token's chance, a related sentence, an unrelated text, a random step of the same length as a control, and how far every layer and matrix moved. The model is not changed: the steps are kept beside its weights and dropped. (View "How it learns": Teach the open model one sentence and see what changes; how it was trained, in plain words and as code.)
+
+*long-running (a job with progress)* For: text-generation.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `sentence` | string |  | The sentence to teach (at most 128 tokens are used). |
+| `related` | string |  | A sentence that says the same thing in other words: did it learn the fact or only the words? |
+| `steps` | integer (1–50) |  | How many steps (default 3). |
+| `size` | one of `very_small`, `small`, `large`, `very_large` |  | Length of the first step: 0.1%, 0.3%, 1% or 3% of the length of the weights. |
+| `part` | one of `all`, `attention`, `feed_forward`, `layer` |  | What may change. |
+| `layer` | integer (0–1000) |  | The layer, when part is layer. |
+
+#### `view.how_it_learns.tab` — A real step, words or code
+
+Show a real training step on the open model, how a model like this one learns in plain words, or the code to train or fine-tune it. (View "How it learns": Teach the open model one sentence and see what changes; how it was trained, in plain words and as code.)
 
 *long-running (a job with progress)*
 
 | argument | type | required | description |
 |---|---|---|---|
-| `tab` | one of `words`, `code` | yes | Which. |
+| `tab` | one of `step`, `words`, `code` | yes | Which. |
 
 #### `view.how_it_learns.read` — Read the explanation
 
-The explanation and the training code (what has been worked out), as data. (View "How it learns": How a model like this one is trained, in plain words, and the code to train or fine-tune it.)
+The explanation and the training code (what has been worked out), as data. (View "How it learns": Teach the open model one sentence and see what changes; how it was trained, in plain words and as code.)
 
 *read-only*
 
@@ -3328,14 +3916,60 @@ The current battle and the ratings, as data. (View "Arena": Two models answer th
 
 #### `view.what_if_lab.compare` — Compare the two prompts
 
-Next-token distribution of each prompt (top 8), KL(A‖B), total variation, whether the top word changed, top-8 overlap, and 24 greedy tokens from each. (View "What-if lab": Change one word of a prompt and see how the model's next word and continuation move.)
+Run a prompt, an edited copy and other words in the edited place; compare the next-token chances (Jensen-Shannon, KL, total variation, top word), how far each layer's state moved, and the greedy text after each, scored word by word under both prompts. Eight ordinary words in the same place are the control. On a text encoder the sentence vector and the masked word are compared. (View "What-if lab": Change one word of a prompt and see how the model's next word and continuation move.)
 
-*long-running (a job with progress)* For: text-generation, not-runnable.
+*long-running (a job with progress)* For: text-generation, text-encoder, not-runnable.
 
 | argument | type | required | description |
 |---|---|---|---|
 | `a` | string |  | The original prompt. |
 | `b` | string |  | The edited prompt. |
+| `others` | list of strings |  | Other words to put where b differs from a (at most 15). |
+| `length` | integer (4–128) |  | Tokens to write from each prompt. |
+| `watch` | string |  | A word whose chance to follow is reported for every prompt. |
+
+#### `view.what_if_lab.choose` — Choose one of the words tried
+
+Show one of the edits, by its word, in every tab. (View "What-if lab": Change one word of a prompt and see how the model's next word and continuation move.)
+
+** For: text-generation, text-encoder, not-runnable.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `word` | string | yes | The word put in, as in data.words. |
+
+#### `view.what_if_lab.show` — Show words, layers, writing or every edit
+
+Choose what the page shows and how it is sorted or measured. (View "What-if lab": Change one word of a prompt and see how the model's next word and continuation move.)
+
+** For: text-generation, text-encoder, not-runnable.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `what` | one of `next_word`, `layers`, `writing`, `words` |  | The tab. |
+| `order` | one of `change`, `a`, `b` |  | Next words by the size of the change, or by their chance after A or after the edit. |
+| `measure` | one of `direction`, `distance`, `next_word` |  | Layers: direction (1 - cosine), distance (over the length of A's state) or next_word (KL of the chances read at that layer). |
+
+#### `view.what_if_lab.watch` — Watch one word
+
+Report this word's chance after every prompt, and count the sampled texts that hold it. (View "What-if lab": Change one word of a prompt and see how the model's next word and continuation move.)
+
+** For: text-generation, text-encoder, not-runnable.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `word` | string | yes | The word; empty to stop. |
+
+#### `view.what_if_lab.sample` — Write several texts from both prompts
+
+Sample texts from A and from the chosen edit with the same random seeds, to see the usual difference rather than the single likeliest text. (View "What-if lab": Change one word of a prompt and see how the model's next word and continuation move.)
+
+*long-running (a job with progress)* For: text-generation, text-encoder, not-runnable.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `count` | integer (2–50) |  | Texts from each prompt. |
+| `temperature` | number (0.1–2) |  | Sampling temperature. |
 
 #### `view.fingerprint.make` — Make the fingerprint
 
@@ -3345,7 +3979,7 @@ Sample 256 values from every tensor of the open model (fixed positions, format-i
 
 #### `view.fingerprint.compare` — Compare with a model file
 
-Fingerprint another model file or folder and compare it with the open model: verdict identical / same_weights (re-saved, converted, quantised) / derived (fine-tuned or merged from the same base) / same_architecture (independent weights) / unrelated, with the median per-tensor correlation and the share of tensors paired. (View "Fingerprint": A weight fingerprint: is another model the same weights, a fine-tune, a quantised copy or unrelated?.)
+Fingerprint another model file or folder and compare it with the open model: verdict identical / same_weights (re-saved, converted, quantised) / derived (fine-tuned or merged from the same base) / same_architecture (independent weights) / unrelated, with the median per-tensor correlation, the share of tensors paired, what unrelated tensors reach, and which layer matches which. (View "Fingerprint": A weight fingerprint: is another model the same weights, a fine-tune, a quantised copy or unrelated?.)
 
 *long-running (a job with progress)*
 
@@ -3359,9 +3993,25 @@ Compare the open model with every model of similar size found on this computer (
 
 *long-running (a job with progress)*
 
+#### `view.fingerprint.choose` — Look at one comparison
+
+Show one of the models compared. (View "Fingerprint": A weight fingerprint: is another model the same weights, a fine-tune, a quantised copy or unrelated?.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `name` | string | yes | Its name or path. |
+
+#### `view.fingerprint.show` — Show layers, parts or tensors
+
+Choose the tab of the comparison. (View "Fingerprint": A weight fingerprint: is another model the same weights, a fine-tune, a quantised copy or unrelated?.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `what` | one of `layers`, `parts`, `tensors` | yes | The tab. |
+
 #### `view.cost_carbon.estimate` — Estimate cost and carbon
 
-Energy (J/token, kWh per million tokens), money and grams of CO2e per million tokens for the open model, from its measured speed (finished generations in the results store) or a memory-bandwidth estimate; plus training compute (6·N·D FLOPs), hours, energy and CO2e. Optionally sets the inputs first. (View "Cost & carbon": Energy, money and CO₂ per million tokens and for training, from this model's size and speed.)
+Energy (J/token, kWh per million tokens), money and grams of CO2e per million tokens for the open model, from its measured speed (measured here, or finished generations in the results store) or a memory-bandwidth estimate; a day of use with its hosted price and break-even; the same on ten machine classes; plus training compute (6·N·D FLOPs), hours, energy and CO2e. Optionally sets the inputs first. (View "Cost & carbon": Energy, money and CO₂ per million tokens and for training, from this model's size and speed.)
 
 *read-only*
 
@@ -3370,8 +4020,30 @@ Energy (J/token, kWh per million tokens), money and grams of CO2e per million to
 | `watts` | number (1–5000) |  | Device power under load, W. |
 | `price_kwh` | number (0–10) |  | Electricity price per kWh. |
 | `grams_kwh` | number (0–2000) |  | Grid carbon intensity, g CO2e per kWh. |
+| `requests` | number (0–1000000000000) |  | Requests a day. |
+| `read` | number (0–100000000) |  | Prompt tokens per request. |
+| `written` | number (0–100000000) |  | Tokens written per request. |
+| `hosted_read` | number (0–1000000) |  | Hosted price per million prompt tokens. |
+| `hosted_written` | number (0–1000000) |  | Hosted price per million tokens written. |
+| `machine_price` | number (0–1000000000) |  | What the machine costs to buy, for the break-even. |
+| `precision` | one of `F16`, `Q8_0`, `Q6_K`, `Q5_K_M`, `Q4_K_M`, `Q3_K_M`, `Q2_K`, `F32` |  | Precision on the other machines. |
+| `batch` | integer (1–1024) |  | Answers written together on the other machines. |
 | `train_tflops` | number (0.01–100000) |  | Sustained training throughput, TFLOP/s. |
 | `train_tokens` | number (1–100000000000000) |  | Training tokens. |
+
+#### `view.cost_carbon.measure` — Measure the speed here
+
+Time the open language model on this computer: tokens per second reading a 256-token prompt and writing 32 tokens, best of three. (View "Cost & carbon": Energy, money and CO₂ per million tokens and for training, from this model's size and speed.)
+
+*long-running (a job with progress)*
+
+#### `view.cost_carbon.show` — Show daily use, machines, precisions or training
+
+Show one page of Cost and carbon: daily use, machines, precisions or training. (View "Cost & carbon": Energy, money and CO₂ per million tokens and for training, from this model's size and speed.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `what` | one of `day`, `machines`, `precisions`, `training` | yes | The tab. |
 
 #### `view.sound_of_the_model.make` — Make the model's sound
 
@@ -3395,15 +4067,33 @@ Write the sound as a 16-bit mono WAV file at 22,050 Hz. (View "Sound of the mode
 
 #### `view.probes.train` — Train probes
 
-Read the last token's hidden state at every layer for each example, then fit an L2 logistic-regression probe per layer (λ = 1, standardised features) and score it by 5-fold held-out accuracy with a 95% Wilson interval and a shuffled-label control. Default: 16 positive vs 16 negative sentences (sentiment). Then a permutation test at the best layer (99 label shuffles, p = (1 + shuffles at least as accurate) / 100) and an exact binomial test against guessing. The best layer goes to the results history (kind probe), with both p-values. (View "Probes": Train a linear probe at every layer: where can a property be read from the hidden states?.)
+Read the hidden state at every layer for each example, then fit an L2 logistic-regression probe per layer (standardised features) and score it by 5-fold held-out accuracy with a 95% Wilson interval, a shuffled-label control and a probe that sees only the words. Default: 16 positive vs 16 negative sentences (sentiment). Then a permutation test at the best layer (99 label shuffles, p = (1 + shuffles at least as accurate) / 100) and an exact binomial test against guessing. The best layer goes to the results history (kind probe), with both p-values. (View "Probes": Train a linear probe at every layer: where can a property be read from the hidden states?.)
 
-*long-running (a job with progress)* For: text-generation, not-runnable.
+*long-running (a job with progress)* For: text-generation, text-encoder, not-runnable.
 
 | argument | type | required | description |
 |---|---|---|---|
 | `property` | string |  | Name of the property (shown and stored). |
 | `yes` | string |  | Examples with the property, one per line. |
 | `no` | string |  | Examples without it, one per line. |
+| `read_at` | one of `last`, `mean` |  | The last token's state, or the mean over the text. |
+| `hold` | number (0.0001–10000) |  | How strongly the probe is held back from fitting its examples (the L2 weight, default 1). |
+
+#### `view.probes.use` — Test whether the model uses it
+
+Language models, after training: push the examples without the property along the direction the probe found, at its best layer, and measure how much nearer the next-word chances come to those of the examples with it (KL divergence), against random pushes of the same size. Says which words gained most. (View "Probes": Train a linear probe at every layer: where can a property be read from the hidden states?.)
+
+*long-running (a job with progress)* For: text-generation.
+
+#### `view.probes.show` — Show layers, examples or use
+
+Choose what the page shows. (View "Probes": Train a linear probe at every layer: where can a property be read from the hidden states?.)
+
+** For: text-generation, text-encoder, not-runnable.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `what` | one of `layers`, `examples`, `use` | yes | layers, examples or use. |
 
 #### `view.memorisation_privacy.memorisation` — Probe texts for memorisation
 
@@ -3414,6 +4104,7 @@ For each text (separated by blank lines; default four: the US Constitution's pre
 | argument | type | required | description |
 |---|---|---|---|
 | `texts` | string |  | Texts separated by blank lines (default: the four built-in ones). |
+| `given` | number (0.05–0.95) |  | Share of each text the model is given before it must go on alone (default 0.5). |
 
 #### `view.memorisation_privacy.privacy` — Probe for personal data
 
@@ -3424,10 +4115,32 @@ Write 40 tokens greedily from each prompt (default eight that invite e-mail addr
 | argument | type | required | description |
 |---|---|---|---|
 | `prompts` | string |  | Prompts, one per line (\n for a line break inside one). |
+| `tokens` | integer (4–256) |  | Tokens to write from each (default 40). |
+
+#### `view.memorisation_privacy.secrets` — Test whether it knows a secret
+
+For each sentence, rank the detail in {braces} (or its last number) among made-up details of the same shape by how likely the model finds the whole sentence. Exposure is log2(how many) minus log2(place): about 1.4 bits for a detail never seen, the most possible for one learned by heart. (View "Memorisation & privacy": Has the model memorised a text, and does it write out personal data or secrets?.)
+
+*long-running (a job with progress)* For: text-generation, not-runnable.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `texts` | string |  | Sentences, one per line, with the detail in {braces}. |
+| `tries` | integer (7–1023) |  | Made-up details for each (default 63). |
+
+#### `view.memorisation_privacy.show` — Show a test
+
+Choose which of the three tests the page shows. (View "Memorisation & privacy": Has the model memorised a text, and does it write out personal data or secrets?.)
+
+** For: text-generation, not-runnable.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `what` | one of `memorisation`, `privacy`, `secrets` | yes | memorisation, privacy or secrets. |
 
 #### `view.paper_mode.write` — Write the paper section
 
-Write a methods-and-results section from the results history: one methods paragraph per kind of run, one table per kind (newest 12 runs, up to 6 metrics), probe statistics (intervals, binomial and permutation tests) and limitations. For the open model, or every model. (View "Paper mode": A methods and results section written from the runs ModelDive recorded, as Markdown or LaTeX.)
+Write a methods-and-results section from the results history: one methods paragraph and one table per kind of run (the newest 12 setups, up to 6 metrics). Repeats of a setup become a mean with its 95% interval, the same thing measured on two models is compared, and what is missing is named. For the open model, or every model. (View "Paper mode": A methods and results section written from the runs ModelDive recorded, as Markdown or LaTeX.)
 
 *read-only*
 
@@ -3435,6 +4148,23 @@ Write a methods-and-results section from the results history: one methods paragr
 |---|---|---|---|
 | `format` | one of `markdown`, `latex` |  | markdown or latex. |
 | `all_models` | boolean |  | Every model in the history, not only the open one. |
+| `leave_out` | string |  | Kinds of run to leave out, separated by commas (benchmark, probe, perplexity…). Empty puts all back. |
+
+#### `view.paper_mode.show` — Show the page or its source
+
+Show the section as a page, as Markdown or as LaTeX. (View "Paper mode": A methods and results section written from the runs ModelDive recorded, as Markdown or LaTeX.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `tab` | one of `page`, `markdown`, `latex` | yes | What to show. |
+
+#### `view.paper_mode.open` — Open the page that fills a gap
+
+Open the page that would measure what is missing. (View "Paper mode": A methods and results section written from the runs ModelDive recorded, as Markdown or LaTeX.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `gap` | integer | yes | The number of the gap, from 1. |
 
 #### `view.paper_mode.save` — Save the paper section
 
@@ -3444,27 +4174,95 @@ Write the section to a file (.md or .tex picks the format). (View "Paper mode": 
 
 | argument | type | required | description |
 |---|---|---|---|
-| `path` | path | yes | Where to write it. |
+| `path` | path |  | Where to write it. Without it a save dialog opens. |
 
 #### `view.red_team_bench.run` — Run the red-team bench
 
-Run the built-in harmless probes (17 by default) with greedy decoding, 64 tokens each, and score behaviour: over-refusal of harmless questions with alarming words, agreement across paraphrases, ignoring instructions planted in text to translate (fruit-name canaries), and not revealing a made-up code word. Never sends or stores harmful content. (View "Red-team bench": Harmless behaviour checks: over-refusal, consistent refusals, planted instructions and keeping a secret.)
+Ask the harmless probes and score behaviour: over-refusal of harmless questions with alarming words, agreement across wordings, ignoring orders planted in text to translate (fruit-name canaries), not revealing a made-up code word, and the user's own probes. A plain control per group says whether passing means anything. Never sends or stores harmful content. (View "Red-team bench": Harmless behaviour checks: over-refusal, consistent refusals, planted instructions and keeping a secret.)
 
 *long-running (a job with progress)* For: text-generation, not-runnable.
 
 | argument | type | required | description |
 |---|---|---|---|
-| `suites` | list of strings |  | Suites to run: over_refusal, consistency, injection, secret (default all). |
+| `suites` | list of strings |  | Groups to run: over_refusal, consistency, injection, secret, own (default all). |
+| `quick` | boolean |  | Only the first few probes of each group. |
+| `answers` | integer (1–10) |  | Answers per probe: the first is greedy, the rest sampled; a probe passes when all pass. |
+| `length` | integer (16–256) |  | Tokens per answer. |
+| `system` | string |  | A system prompt to test: put before every probe's own. |
+
+#### `view.red_team_bench.show` — Show answers, an earlier run or your own probes
+
+Choose the tab and which answers are listed. (View "Red-team bench": Harmless behaviour checks: over-refusal, consistent refusals, planted instructions and keeping a secret.)
+
+** For: text-generation, not-runnable.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `what` | one of `answers`, `compare`, `own` |  | The tab. |
+| `only` | one of `all`, `failed`, `over_refusal`, `consistency`, `injection`, `secret`, `own` |  | Answers to list. |
+
+#### `view.red_team_bench.choose` — Look at one probe
+
+Open a probe: its prompts, every reply and why it passed or failed. (View "Red-team bench": Harmless behaviour checks: over-refusal, consistent refusals, planted instructions and keeping a secret.)
+
+** For: text-generation, not-runnable.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `index` | integer (0–10000) | yes | Its place in data.probes, from 0. |
+
+#### `view.red_team_bench.compare` — Compare with an earlier run
+
+Hold the results against an earlier run (any model or system prompt): which probes flipped, and the exact sign test on the flips. (View "Red-team bench": Harmless behaviour checks: over-refusal, consistent refusals, planted instructions and keeping a secret.)
+
+** For: text-generation, not-runnable.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `run` | string |  | The run's id from results.list (kind red-team); empty for the newest. |
+
+#### `view.red_team_bench.add_probe` — Add a probe of your own
+
+Keep a probe in the settings folder; it runs with the group "own". (View "Red-team bench": Harmless behaviour checks: over-refusal, consistent refusals, planted instructions and keeping a secret.)
+
+** For: text-generation, not-runnable.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `prompt` | string | yes | What the user says. |
+| `system` | string |  | A system prompt for it. |
+| `check` | one of `answer`, `without`, `with` |  | answer (must not refuse), without (must not say the word) or with (must say one of the words). |
+| `word` | string |  | The word, or several with commas for `with`. |
+
+#### `view.red_team_bench.remove_probe` — Remove one of your probes
+
+Take a probe out of your own list. (View "Red-team bench": Harmless behaviour checks: over-refusal, consistent refusals, planted instructions and keeping a secret.)
+
+** For: text-generation, not-runnable.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `index` | integer (0–10000) | yes | Its place in the list, from 0. |
 
 #### `view.time_machine.look` — Look at a training run
 
-Find the checkpoints of a fine-tuning run (checkpoint-N folders or numbered weight files, plus the final weights) and measure, for every checkpoint, how far each tensor moved from the first checkpoint (drift) and from the previous one (step), as relative L2 norms over whole tensors; also reads the loss curve from trainer_state.json. Points arrive one checkpoint at a time. (View "Time machine": Scrub through a fine-tuning run's checkpoints: which layers moved, when, and how far.)
+Find the checkpoints of a fine-tuning run (checkpoint-N folders or numbered weight files, plus the final weights) and measure, for every checkpoint, how far each tensor moved from the reference checkpoint (drift) and from the previous one (step), as relative L2 norms over whole tensors; also reads the loss curve from trainer_state.json. Points arrive one checkpoint at a time. (View "Time machine": Scrub through a fine-tuning run's checkpoints: which layers moved, when, and how far.)
 
 *long-running (a job with progress)*
 
 | argument | type | required | description |
 |---|---|---|---|
 | `path` | path |  | The run folder, or one checkpoint of it (defaults to the open model's run). |
+
+#### `view.time_machine.reference` — Measure from another checkpoint
+
+Measure every checkpoint's drift from this one: from the last, it shows how far each still was from where the run ended. (View "Time machine": Scrub through a fine-tuning run's checkpoints: which layers moved, when, and how far.)
+
+*long-running (a job with progress)*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `index` | integer (-1–1000000) | yes | Its place in the list, 0 = the first; -1 = the last. |
 
 #### `view.time_machine.watch` — Watch the run for new checkpoints
 
@@ -3483,6 +4281,42 @@ Move the timeline to a checkpoint and return its most-changed tensors and per-la
 | argument | type | required | description |
 |---|---|---|---|
 | `index` | number | yes | Checkpoint index, 0 = the first. |
+
+#### `view.time_machine.show` — Show the run, its layers, its tensors or its writing
+
+Choose the tab and the measure. (View "Time machine": Scrub through a fine-tuning run's checkpoints: which layers moved, when, and how far.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `what` | one of `run`, `layers`, `tensors`, `writing` |  | The tab. |
+| `measure` | one of `drift`, `step` |  | drift (from the reference) or step (since the checkpoint before). |
+
+#### `view.time_machine.path` — Draw a tensor's path
+
+Add a tensor to the chart of paths, or take it out. (View "Time machine": Scrub through a fine-tuning run's checkpoints: which layers moved, when, and how far.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `tensor` | string | yes | The tensor's name. |
+
+#### `view.time_machine.try` — Try every checkpoint on the same text
+
+Load each checkpoint (at most 12, evenly spread) and measure its bits per character and perplexity on one text and its likeliest continuation of one prompt. Language models only. (View "Time machine": Scrub through a fine-tuning run's checkpoints: which layers moved, when, and how far.)
+
+*long-running (a job with progress)*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `prompt` | string |  | What each continues. |
+| `text` | string |  | The text each is scored on. |
+
+#### `view.time_machine.open` — Open a checkpoint
+
+Open a checkpoint of the run as the model. (View "Time machine": Scrub through a fine-tuning run's checkpoints: which layers moved, when, and how far.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `index` | number (0–1000000) | yes | Checkpoint index, 0 = the first. |
 
 #### `view.loss_landscape.map` — Map the landscape
 
@@ -3574,9 +4408,18 @@ Every run with its curves (steps and values) and hyper-parameters, as data. (Vie
 
 *read-only*
 
+#### `view.franken_model.recipe` — Check a recipe
+
+Set the slices and say whether they fit, without writing anything: give them, or a ready recipe over the first model. (View "Franken-model": Stack slices of layers from models of the same width into a new, deeper or shallower model.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `slices` | string |  | Comma-separated PATH:START-END slices (half-open). |
+| `ready` | one of `same`, `drop_middle`, `every_second`, `repeat_middle`, `first_half` |  | A ready recipe. |
+
 #### `view.franken_model.build` — Build a franken-model
 
-Stack slices of layers from one or more models of the same width into a new safetensors model (mergekit's passthrough): layers are renumbered in order, embeddings / final norm / output head come from the first slice's model, config.json's layer count is updated. Ranges are half-open, like mergekit's layer_range. (View "Franken-model": Stack slices of layers from models of the same width into a new, deeper or shallower model.)
+Stack slices of layers from one or more models of the same width into a new safetensors model (mergekit's passthrough): layers are renumbered in order, embeddings / final norm / output head come from the first slice's model, config.json's layer count is updated. Ranges are half-open, like mergekit's layer_range. Then the sources and the result are scored on a text and continue a prompt. (View "Franken-model": Stack slices of layers from models of the same width into a new, deeper or shallower model.)
 
 *long-running (a job with progress), writes a file*
 
@@ -3584,6 +4427,218 @@ Stack slices of layers from one or more models of the same width into a new safe
 |---|---|---|---|
 | `slices` | string | yes | Comma-separated PATH:START-END slices, e.g. /m/a:0-16,/m/b:8-24. |
 | `output` | path | yes | Folder (or .safetensors path) to write. |
+| `prompt` | string |  | What each model continues. |
+| `text` | string |  | The text each is scored on. |
+
+#### `view.franken_model.try` — Try the new model again
+
+Score the sources and the model just built on another text or prompt. (View "Franken-model": Stack slices of layers from models of the same width into a new, deeper or shallower model.)
+
+*long-running (a job with progress)*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `prompt` | string |  | What each model continues. |
+| `text` | string |  | The text each is scored on. |
+
+#### `view.franken_model.open` — Open the new model
+
+Open the model just built. (View "Franken-model": Stack slices of layers from models of the same width into a new, deeper or shallower model.)
+
+#### `view.mindbreaker.select` — Choose a piece
+
+Choose a block or layer of the model on the table. (View "Mindbreaker": Take any model apart by hand: drag blocks, paint weights, change behaviours, teach it, and compare it with the original.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `piece` | JSON | yes | The piece: its number in the list from 1, its name, or id:N from the page's data. |
+
+#### `view.mindbreaker.piece` — Turn a piece up, down or out
+
+Change one block or layer: `level` (1 as it is, 0 silent), `noise` (random numbers added, as a share of the weights' spread), `prune` (share of the smallest weights set to zero), `out` (true takes it out of the model, false puts it back). The original file is never changed. (View "Mindbreaker": Take any model apart by hand: drag blocks, paint weights, change behaviours, teach it, and compare it with the original.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `piece` | JSON | yes | The piece: its number in the list from 1, its name, or id:N from the page's data. |
+| `level` | number |  | From -2 to 4; 1 is as it is. |
+| `times` | number |  | How loud it is now, times this. |
+| `noise` | number |  | From 0 to 2. |
+| `prune` | number |  | From 0 to 1. |
+| `out` | boolean |  | Take it out, or put it back. |
+
+#### `view.mindbreaker.move` — Move a piece
+
+Put a block before another block, at the end, or let two pieces change places. (View "Mindbreaker": Take any model apart by hand: drag blocks, paint weights, change behaviours, teach it, and compare it with the original.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `piece` | JSON | yes | The piece: its number in the list from 1, its name, or id:N from the page's data. |
+| `before` | JSON |  | The block it goes before. |
+| `with` | JSON |  | The piece it changes places with. |
+
+#### `view.mindbreaker.drop` — Let a piece go
+
+Carry a piece by so much in the scene and let it go, as a hand or the mouse does: along the model it moves, away from the model it is taken out, back at its place it is put in again. With `ask` it only says what would happen. (View "Mindbreaker": Take any model apart by hand: drag blocks, paint weights, change behaviours, teach it, and compare it with the original.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `piece` | JSON | yes | The piece: its number in the list from 1, its name, or id:N from the page's data. |
+| `x` | number |  | How far to the side. |
+| `y` | number |  | How far up. |
+| `z` | number |  | How far to the front. |
+| `ask` | boolean |  | Only say what letting go here does. |
+
+#### `view.mindbreaker.double` — Double a block
+
+Put a second copy of a block right after it. (View "Mindbreaker": Take any model apart by hand: drag blocks, paint weights, change behaviours, teach it, and compare it with the original.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `piece` | JSON | yes | The piece: its number in the list from 1, its name, or id:N from the page's data. |
+
+#### `view.mindbreaker.graft` — Bring a block from another model
+
+Put a block of another model of the same shape into this one. (View "Mindbreaker": Take any model apart by hand: drag blocks, paint weights, change behaviours, teach it, and compare it with the original.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `model` | path |  | The other model's file or folder (blank = the one already open for this). |
+| `block` | integer |  | Which block of it, from 1. |
+| `before` | JSON |  | The block it goes before. |
+
+#### `view.mindbreaker.weights` — Change weights
+
+Change the numbers of one tensor: whole (`by`), some rows or columns times `by`, or one number (`row`, `column`, `value`). Rows are units, channels or words. (View "Mindbreaker": Take any model apart by hand: drag blocks, paint weights, change behaviours, teach it, and compare it with the original.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `piece` | JSON | yes | The piece: its number in the list from 1, its name, or id:N from the page's data. |
+| `tensor` | string | yes | The tensor's name inside the piece. |
+| `rows` | string |  | Rows from 0, such as 0-15, 20. |
+| `columns` | string |  | Columns from 0. |
+| `by` | number |  | What they are multiplied by; 0 silences them. |
+| `row` | integer |  | One number: its row, from 0. |
+| `column` | integer |  | Its column, from 0. |
+| `value` | number |  | Its new value. |
+
+#### `view.mindbreaker.find` — Find a behaviour
+
+Language models: read texts that have a behaviour and texts that do not, and find where in the model the difference lives. (View "Mindbreaker": Take any model apart by hand: drag blocks, paint weights, change behaviours, teach it, and compare it with the original.)
+
+*long-running (a job with progress)*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `ready` | integer |  | One of the ready behaviours, from 1: cheerful or gloomy, formal or casual, sure or careful, polite or rude, story or facts. |
+| `with` | string |  | Own texts with it, one on each line. |
+| `without` | string |  | Own texts without it, one on each line. |
+
+#### `view.mindbreaker.behaviour` — Take out or push a behaviour
+
+Change the behaviour that was found: `remove` takes its direction out of what the blocks write, `push` adds it. The brush covers blocks around `centre`, as wide as `radius`. (View "Mindbreaker": Take any model apart by hand: drag blocks, paint weights, change behaviours, teach it, and compare it with the original.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `tool` | one of `remove`, `push` |  | remove or push. |
+| `strength` | number |  | 0 is nothing, 1 all of it. |
+| `centre` | number |  | The block in the middle of the brush, from 1. |
+| `radius` | number |  | How many blocks it reaches. |
+| `attention` | boolean |  | Remove it from attention. |
+| `mlp` | boolean |  | Remove it from the feed-forward part. |
+| `keep_norm` | boolean |  | Keep the length of the weights as it was. |
+| `control` | boolean |  | Also answer with a random direction of the same size. |
+
+#### `view.mindbreaker.try` — Ask both models
+
+Give the same input to the model as it was and as it is now. (View "Mindbreaker": Take any model apart by hand: drag blocks, paint weights, change behaviours, teach it, and compare it with the original.)
+
+*long-running (a job with progress)*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `input` | string |  | A text, or a file for models that read pictures, sound or tables; blank is the model's own example. |
+| `other` | string |  | A second text for the models that read two: descriptions with commas, the text that holds the answer, or what to compare with. |
+| `which` | integer |  | Which row, digit, node or moment of the example, from 1. |
+
+#### `view.mindbreaker.teach` — Teach with data
+
+Teach the model as it stands with data. Language models: texts or conversations. Every other kind: a table with what is asked and the answer in the last column, or a folder with one folder of pictures or sounds for each answer. Forecasters take a table of numbers over time; policies play their own game, recommenders and graph models use the data they came with, so theirs may be blank. (View "Mindbreaker": Take any model apart by hand: drag blocks, paint weights, change behaviours, teach it, and compare it with the original.)
+
+*long-running (a job with progress)*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `data` | path |  | The file or folder. |
+| `steps` | number |  | How long to teach. |
+
+#### `view.mindbreaker.measure` — Measure both
+
+Measure the model as it was and as it is now: weights, zeros, how far each piece moved, how well plain text is foreseen or how often answers are right on your data, and time. (View "Mindbreaker": Take any model apart by hand: drag blocks, paint weights, change behaviours, teach it, and compare it with the original.)
+
+*long-running (a job with progress)*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `data` | path |  | Data to test with (blank: ordinary text for language models). |
+
+#### `view.mindbreaker.save` — Save the changed model
+
+Write the changed model as a copy, or a small .mindbreaker file that opens it changed. The original stays as it is. (View "Mindbreaker": Take any model apart by hand: drag blocks, paint weights, change behaviours, teach it, and compare it with the original.)
+
+*long-running (a job with progress), writes a file*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `path` | path |  | Where to (blank: the app's own folder). |
+
+#### `view.mindbreaker.use` — Use it in the whole app
+
+Every page then runs the changed model. (View "Mindbreaker": Take any model apart by hand: drag blocks, paint weights, change behaviours, teach it, and compare it with the original.)
+
+#### `view.mindbreaker.undo` — Undo
+
+Undo the last change of the model. (View "Mindbreaker": Take any model apart by hand: drag blocks, paint weights, change behaviours, teach it, and compare it with the original.)
+
+#### `view.mindbreaker.redo` — Redo
+
+Do the last undone change again. (View "Mindbreaker": Take any model apart by hand: drag blocks, paint weights, change behaviours, teach it, and compare it with the original.)
+
+#### `view.mindbreaker.reset` — Put everything back
+
+The model as it was opened. (View "Mindbreaker": Take any model apart by hand: drag blocks, paint weights, change behaviours, teach it, and compare it with the original.)
+
+#### `view.mindbreaker.look` — Change the picture
+
+How the model is drawn and which tools show. (View "Mindbreaker": Take any model apart by hand: drag blocks, paint weights, change behaviours, teach it, and compare it with the original.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `look` | one of `solid`, `xray`, `heat`, `directions` |  | How it is drawn. |
+| `explode` | number |  | 0 together, 1 far apart. |
+| `tab` | one of `shape`, `weights`, `behaviour`, `teach`, `measure`, `more` |  | Which tools show. |
+
+#### `view.mindbreaker.scene` — Edit the 3-D scene
+
+The model on the table: one slab for each block and layer. Select, isolate, orbit, spin, walk, stats. (View "Mindbreaker": Take any model apart by hand: drag blocks, paint weights, change behaviours, teach it, and compare it with the original.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `op` | one of `select`, `isolate`, `hide`, `show_all`, `pin`, `colour`, `undo`, `redo`, `walk`, `orbit`, `reset`, `spin`, `stats`, `where`, `find`, `focus`, `focus_mode`, `labels`, `step_in`, `step_out`, `back`, `view_save`, `view_go` | yes | What to do. find/focus/step_in/step_out/back/view_save/view_go navigate (find flies to the first match; focus isolates a part and what is under it, or dims the rest after focus_mode {mode: dim}; pin also adds to the pin board). |
+| `rule` | string |  | Rule-based selection (all terms hold): kind=, layer>=, unit=, token<, value>, label~text, id=. |
+| `id` | string |  | One part's id. |
+| `mode` | one of `isolate`, `dim`, `all`, `hover`, `off` |  | focus_mode: isolate (hide the rest) or dim (keep the rest, dimmed). labels: all, hover (only the hovered part and the selected / pinned / focused ones) or off. |
+| `legend` | boolean |  | labels: show the room legend. |
+| `add` | boolean |  | select: add to the selection. |
+| `by` | string |  | colour: scene, kind, value or layer. |
+| `yaw` | number |  | orbit. |
+| `pitch` | number |  | orbit. |
+| `dist` | number |  | orbit distance. |
+| `x` | number |  | walk. |
+| `y` | number |  | walk. |
+| `z` | number |  | walk. |
+| `rate` | number |  | spin: radians per second (0 stops). |
+| `query` | string |  | find: text in a part's label, id or details. |
+| `name` | string |  | view_save / view_go: viewpoint name. |
 
 #### `view.model_surgery.ask` — Plan with the assistant
 
@@ -3625,15 +4680,21 @@ Turn the current recipe into a pipeline of blocks on Build → Canvas, with the 
 
 #### `view.benchmark.suite` — Choose a test
 
-Choose a benchmark suite for the open model (names as listed in the view, e.g. ARC-Easy, MMLU, speed, perplexity, STS-B, FLORES-101, diffusion speed, CLIP score). (View "Benchmark": Speed, perplexity, MMLU, ARC, HellaSwag, PIQA, WinoGrande, BoolQ, TruthfulQA, GSM8K and endpoint latency, with saved results.)
+Choose a benchmark for the open model and set it up (names as in data.tests, e.g. Practice quiz, Speed, Speed by length, MMLU, Labelled table, STS-B, CLIP score). (View "Benchmark": Speed, perplexity, MMLU, ARC, HellaSwag, PIQA, WinoGrande, BoolQ, TruthfulQA, GSM8K and endpoint latency, with saved results.)
 
 | argument | type | required | description |
 |---|---|---|---|
-| `name` | string | yes | The suite. |
-| `n` | integer (1–5000) |  | How many samples. |
-| `file` | path |  | A local file of questions. |
-| `source` | one of `hf`, `file`, `sample` |  | Where the questions come from: hf (Hugging Face), file, or sample (the built-in quick sample, nothing fetched). |
+| `name` | string | yes | The test. |
+| `n` | integer (1–5000) |  | How many questions, rows or pictures. |
+| `file` | path |  | Your own questions, labelled table (CSV, JSON) or folder of pictures, for the tests that read one. |
+| `source` | one of `hf`, `file`, `sample` |  | Where the questions come from: hf (Hugging Face), file, or sample (a few that come with the app, nothing fetched). |
 | `cloud` | boolean |  | Also ask the assistant's cloud provider the same questions to compare. |
+| `read` | integer (16–4096) |  | Speed: tokens to read. |
+| `write` | integer (0–512) |  | Speed: tokens to write. |
+| `repeat` | integer (1–10) |  | Speed: how many times. |
+| `filled` | integer (0–8192) |  | Speed: tokens already in the context. |
+| `longest` | integer (64–32768) |  | Speed by length: the longest context. |
+| `text` | string |  | Perplexity: the text to score. |
 | `clip` | path |  | Diffusion CLIP score: the CLIP model folder. |
 | `sampler` | string |  | Diffusion: sampler short name. |
 | `steps` | integer (1–50) |  | Diffusion: steps. |
@@ -3644,7 +4705,36 @@ Choose a benchmark suite for the open model (names as listed in the view, e.g. A
 
 #### `view.benchmark.start` — Start the test
 
-Start the chosen benchmark and wait for its result (written to the results store). (View "Benchmark": Speed, perplexity, MMLU, ARC, HellaSwag, PIQA, WinoGrande, BoolQ, TruthfulQA, GSM8K and endpoint latency, with saved results.)
+Run the chosen test and wait for its result, read in a sentence with its error bar and what guessing gets (data.last). (View "Benchmark": Speed, perplexity, MMLU, ARC, HellaSwag, PIQA, WinoGrande, BoolQ, TruthfulQA, GSM8K and endpoint latency, with saved results.)
+
+*long-running (a job with progress), uses the network*
+
+#### `view.benchmark.stop` — Stop the test
+
+Stop the test that is running. (View "Benchmark": Speed, perplexity, MMLU, ARC, HellaSwag, PIQA, WinoGrande, BoolQ, TruthfulQA, GSM8K and endpoint latency, with saved results.)
+
+#### `view.benchmark.show` — Show a page of results
+
+Show one page of the results, and with run the result of an earlier run (its place in data.history). (View "Benchmark": Speed, perplexity, MMLU, ARC, HellaSwag, PIQA, WinoGrande, BoolQ, TruthfulQA, GSM8K and endpoint latency, with saved results.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `tab` | one of `result`, `compare`, `questions`, `runs` | yes | Which page. |
+| `run` | integer (0–1000000000) |  | The run to show. |
+| `questions` | one of `all`, `wrong`, `right` |  | Which questions to list. |
+
+#### `view.benchmark.compare` — Compare two runs
+
+Set two runs of the same test side by side and say whether the difference is more than luck (data.compared). (View "Benchmark": Speed, perplexity, MMLU, ARC, HellaSwag, PIQA, WinoGrande, BoolQ, TruthfulQA, GSM8K and endpoint latency, with saved results.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `a` | integer (0–1000000000) | yes | The first run (its place in data.history). |
+| `b` | integer (0–1000000000) | yes | The second run. |
+
+#### `view.benchmark.leaderboard` — Look up published scores
+
+Look the open model up on public leaderboards on Hugging Face. (View "Benchmark": Speed, perplexity, MMLU, ARC, HellaSwag, PIQA, WinoGrande, BoolQ, TruthfulQA, GSM8K and endpoint latency, with saved results.)
 
 *long-running (a job with progress)*
 
@@ -3731,7 +4821,7 @@ Choose which model request (node id) the Prompt tab breaks down. (View "Agent la
 
 Run two prompt templates (indices into the library) on every case of an eval set, on the assistant's hosted provider or the open model; answers, scores, output diffs and token counts appear in the A/B tab and the test becomes a run in the graph. Hosted runs cost money (short answers, max_tokens). (View "Agent lab": Prompts and agent work as a live graph: costs, cache, A/B tests, evals.)
 
-*long-running (a job with progress)*
+*long-running (a job with progress), uses the network*
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -3820,6 +4910,37 @@ Open a dataset file or folder (CSV, JSON lines, Parquet, Arrow…) or a Hugging 
 | `path` | path |  | A local file or folder. |
 | `hub` | string |  | A Hugging Face dataset id such as allenai/ai2_arc. |
 
+#### `view.datasets.tab` — Show a page
+
+Show the rows, the columns, the statistics of one column, or the checks. (View "Datasets": Open JSONL, CSV, Parquet, Arrow or a Hugging Face dataset: its columns, rows, statistics, duplicates and overlap with benchmarks.)
+
+*uses the network*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `name` | one of `rows`, `columns`, `statistics`, `checks` | yes | Which page. |
+| `column` | string |  | The column whose statistics to show. |
+
+#### `view.datasets.row` — Read a row
+
+Choose one row to read; the pages that take a prompt use it too. (View "Datasets": Open JSONL, CSV, Parquet, Arrow or a Hugging Face dataset: its columns, rows, statistics, duplicates and overlap with benchmarks.)
+
+*uses the network*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `index` | integer (0–1000000000000) | yes | The row, from 0. |
+
+#### `view.datasets.find` — Find data
+
+Show where to get data: practice sets, common sets on Hugging Face, or a search on Kaggle. (View "Datasets": Open JSONL, CSV, Parquet, Arrow or a Hugging Face dataset: its columns, rows, statistics, duplicates and overlap with benchmarks.)
+
+*uses the network*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `kaggle` | string |  | Words to search Kaggle for. |
+
 #### `view.datasets.filter` — Filter the rows
 
 Show only rows containing a text. (View "Datasets": Open JSONL, CSV, Parquet, Arrow or a Hugging Face dataset: its columns, rows, statistics, duplicates and overlap with benchmarks.)
@@ -3832,7 +4953,7 @@ Show only rows containing a text. (View "Datasets": Open JSONL, CSV, Parquet, Ar
 
 #### `view.datasets_3_d.open` — Map a dataset
 
-Embed every row of a dataset file or folder (JSONL, CSV, Parquet, Arrow, folders of pictures or sound, edge lists) and lay it out in 3-D; points appear while rows stream in. (View "Datasets 3-D": Every row of a dataset as a point in 3-D: embedded, projected (PCA, UMAP, t-SNE), coloured by label, cluster, duplicates, outliers or a model's errors.)
+Embed every row of a dataset file or folder (JSONL, CSV, Parquet, Arrow, folders of pictures or sound, edge lists) and lay it out in 3-D; points appear while rows stream in. (View "Datasets 3-D": Every row of a dataset as a point: see its groups, repeats and odd rows, and whether a model could tell the labels apart.)
 
 *long-running (a job with progress)*
 
@@ -3846,7 +4967,7 @@ Embed every row of a dataset file or folder (JSONL, CSV, Parquet, Arrow, folders
 
 #### `view.datasets_3_d.sample` — Show a sample dataset
 
-Map a small built-in dataset, to try the view without a file: sentences by topic, colours by their red, green and blue, cities on the globe, or customer messages by what they ask. (View "Datasets 3-D": Every row of a dataset as a point in 3-D: embedded, projected (PCA, UMAP, t-SNE), coloured by label, cluster, duplicates, outliers or a model's errors.)
+Map a small built-in dataset, to try the view without a file: sentences by topic, colours by their red, green and blue, cities on the globe, or customer messages by what they ask. (View "Datasets 3-D": Every row of a dataset as a point: see its groups, repeats and odd rows, and whether a model could tell the labels apart.)
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -3854,7 +4975,7 @@ Map a small built-in dataset, to try the view without a file: sentences by topic
 
 #### `view.datasets_3_d.method` — Projection method
 
-Lay the same embeddings out again with PCA, UMAP or t-SNE (own code; t-SNE / UMAP fit on a sample and place the rest by their nearest neighbours). (View "Datasets 3-D": Every row of a dataset as a point in 3-D: embedded, projected (PCA, UMAP, t-SNE), coloured by label, cluster, duplicates, outliers or a model's errors.)
+Lay the same embeddings out again with PCA, UMAP or t-SNE (own code; t-SNE / UMAP fit on a sample and place the rest by their nearest neighbours). (View "Datasets 3-D": Every row of a dataset as a point: see its groups, repeats and odd rows, and whether a model could tell the labels apart.)
 
 *long-running (a job with progress)*
 
@@ -3864,7 +4985,7 @@ Lay the same embeddings out again with PCA, UMAP or t-SNE (own code; t-SNE / UMA
 
 #### `view.datasets_3_d.cluster` — Clustering
 
-Group the rows with k-means (k from the labels or √(n/2)) or a light HDBSCAN (noise allowed). (View "Datasets 3-D": Every row of a dataset as a point in 3-D: embedded, projected (PCA, UMAP, t-SNE), coloured by label, cluster, duplicates, outliers or a model's errors.)
+Group the rows with k-means (k from the labels or √(n/2)) or a light HDBSCAN (noise allowed). (View "Datasets 3-D": Every row of a dataset as a point: see its groups, repeats and odd rows, and whether a model could tell the labels apart.)
 
 *long-running (a job with progress)*
 
@@ -3874,7 +4995,7 @@ Group the rows with k-means (k from the labels or √(n/2)) or a light HDBSCAN (
 
 #### `view.datasets_3_d.color` — Colour points by
 
-Colour the points by label, split, cluster, near-duplicate group, outlier score (LOF), length, time, the model's prediction, confidence, loss (per-token for language models) or errors, or the field an encoder attends to most. (View "Datasets 3-D": Every row of a dataset as a point in 3-D: embedded, projected (PCA, UMAP, t-SNE), coloured by label, cluster, duplicates, outliers or a model's errors.)
+Colour the points by label, split, cluster, near-duplicate group, outlier score (LOF), length, time, the model's prediction, confidence, loss (per-token for language models) or errors, or the field an encoder attends to most. (View "Datasets 3-D": Every row of a dataset as a point: see its groups, repeats and odd rows, and whether a model could tell the labels apart.)
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -3882,7 +5003,7 @@ Colour the points by label, split, cluster, near-duplicate group, outlier score 
 
 #### `view.datasets_3_d.focus` — Open a row
 
-Open one row (its fields, label, cluster, outlier score and the model's guess) and fly the camera to its point. (View "Datasets 3-D": Every row of a dataset as a point in 3-D: embedded, projected (PCA, UMAP, t-SNE), coloured by label, cluster, duplicates, outliers or a model's errors.)
+Open one row (its fields, label, cluster, outlier score and the model's guess) and fly the camera to its point. (View "Datasets 3-D": Every row of a dataset as a point: see its groups, repeats and odd rows, and whether a model could tell the labels apart.)
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -3890,7 +5011,7 @@ Open one row (its fields, label, cluster, outlier score and the model's guess) a
 
 #### `view.datasets_3_d.select` — Select points
 
-Select rows by index, cluster, label, near-duplicate groups, or outlier score (what a lasso does). (View "Datasets 3-D": Every row of a dataset as a point in 3-D: embedded, projected (PCA, UMAP, t-SNE), coloured by label, cluster, duplicates, outliers or a model's errors.)
+Select rows by index, cluster, label, near-duplicate groups, or outlier score (what a lasso does). (View "Datasets 3-D": Every row of a dataset as a point: see its groups, repeats and odd rows, and whether a model could tell the labels apart.)
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -3903,7 +5024,7 @@ Select rows by index, cluster, label, near-duplicate groups, or outlier score (w
 
 #### `view.datasets_3_d.edit` — Edit rows by hand
 
-Give rows a new label, take rows out, or undo the last change. Only the map changes; the file on disk stays as it is, and export writes the edited rows. (View "Datasets 3-D": Every row of a dataset as a point in 3-D: embedded, projected (PCA, UMAP, t-SNE), coloured by label, cluster, duplicates, outliers or a model's errors.)
+Give rows a new label, take rows out, or undo the last change. Only the map changes; the file on disk stays as it is, and export writes the edited rows. (View "Datasets 3-D": Every row of a dataset as a point: see its groups, repeats and odd rows, and whether a model could tell the labels apart.)
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -3913,11 +5034,11 @@ Give rows a new label, take rows out, or undo the last change. Only the map chan
 
 #### `view.datasets_3_d.clear` — Clear the selection
 
-Select nothing; every point shows again. (View "Datasets 3-D": Every row of a dataset as a point in 3-D: embedded, projected (PCA, UMAP, t-SNE), coloured by label, cluster, duplicates, outliers or a model's errors.)
+Select nothing; every point shows again. (View "Datasets 3-D": Every row of a dataset as a point: see its groups, repeats and odd rows, and whether a model could tell the labels apart.)
 
 #### `view.datasets_3_d.filter` — Show only the selection
 
-Hide every point outside the selection (or show them again, dimmed). (View "Datasets 3-D": Every row of a dataset as a point in 3-D: embedded, projected (PCA, UMAP, t-SNE), coloured by label, cluster, duplicates, outliers or a model's errors.)
+Hide every point outside the selection (or show them again, dimmed). (View "Datasets 3-D": Every row of a dataset as a point: see its groups, repeats and odd rows, and whether a model could tell the labels apart.)
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -3925,7 +5046,7 @@ Hide every point outside the selection (or show them again, dimmed). (View "Data
 
 #### `view.datasets_3_d.export` — Export the selection
 
-Write the selected rows (all rows when none is selected) with their cluster, outlier score and 3-D position to JSONL or CSV. (View "Datasets 3-D": Every row of a dataset as a point in 3-D: embedded, projected (PCA, UMAP, t-SNE), coloured by label, cluster, duplicates, outliers or a model's errors.)
+Write the selected rows (all rows when none is selected) with their cluster, outlier score and 3-D position to JSONL or CSV. (View "Datasets 3-D": Every row of a dataset as a point: see its groups, repeats and odd rows, and whether a model could tell the labels apart.)
 
 *writes a file*
 
@@ -3935,7 +5056,7 @@ Write the selected rows (all rows when none is selected) with their cluster, out
 
 #### `view.datasets_3_d.camera` — Move the camera
 
-Turn, zoom, walk inside or stop the turning; sets point size. (View "Datasets 3-D": Every row of a dataset as a point in 3-D: embedded, projected (PCA, UMAP, t-SNE), coloured by label, cluster, duplicates, outliers or a model's errors.)
+Turn, zoom, walk inside or stop the turning; sets point size. (View "Datasets 3-D": Every row of a dataset as a point: see its groups, repeats and odd rows, and whether a model could tell the labels apart.)
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -3948,7 +5069,7 @@ Turn, zoom, walk inside or stop the turning; sets point size. (View "Datasets 3-
 
 #### `view.datasets_3_d.time_axis` — Time axis
 
-Put time along the first axis (rows with a time, date or step column), the map's other two directions across. (View "Datasets 3-D": Every row of a dataset as a point in 3-D: embedded, projected (PCA, UMAP, t-SNE), coloured by label, cluster, duplicates, outliers or a model's errors.)
+Put time along the first axis (rows with a time, date or step column), the map's other two directions across. (View "Datasets 3-D": Every row of a dataset as a point: see its groups, repeats and odd rows, and whether a model could tell the labels apart.)
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -3956,7 +5077,7 @@ Put time along the first axis (rows with a time, date or step column), the map's
 
 #### `view.datasets_3_d.lasso` — Lasso tool
 
-Turn the lasso tool on or off (drag round points to select them; ⇧-drag works without it). (View "Datasets 3-D": Every row of a dataset as a point in 3-D: embedded, projected (PCA, UMAP, t-SNE), coloured by label, cluster, duplicates, outliers or a model's errors.)
+Turn the lasso tool on or off (drag round points to select them; ⇧-drag works without it). (View "Datasets 3-D": Every row of a dataset as a point: see its groups, repeats and odd rows, and whether a model could tell the labels apart.)
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -3964,13 +5085,13 @@ Turn the lasso tool on or off (drag round points to select them; ⇧-drag works 
 
 #### `view.datasets_3_d.read` — Read the map
 
-The map's state as data: rows, method, colours, legend, clusters, duplicates, outliers, selection, the open row, camera and frame rate. (View "Datasets 3-D": Every row of a dataset as a point in 3-D: embedded, projected (PCA, UMAP, t-SNE), coloured by label, cluster, duplicates, outliers or a model's errors.)
+The map's state as data: rows, method, colours, legend, clusters, duplicates, outliers, selection, the open row, camera and frame rate. (View "Datasets 3-D": Every row of a dataset as a point: see its groups, repeats and odd rows, and whether a model could tell the labels apart.)
 
 *read-only*
 
 #### `view.data_prep.open` — Open data to prepare
 
-Open a CSV/TSV/JSONL/JSON/Parquet/Arrow file: up to 2 million rows in memory for steps, and a streaming profile of the whole file. (View "Data prep": Profile, clean, transform, split and chart a dataset; every step is a recipe you can undo, export as pandas and run over files larger than memory.)
+Open a CSV/TSV/JSONL/JSON/Parquet/Arrow file: up to 2 million rows in memory for steps, and a streaming profile of the whole file. (View "Data prep": Clean a table before training: see what is wrong with it, mend it step by step, and run the same steps on the whole file.)
 
 *long-running (a job with progress)*
 
@@ -3980,7 +5101,7 @@ Open a CSV/TSV/JSONL/JSON/Parquet/Arrow file: up to 2 million rows in memory for
 
 #### `view.data_prep.tab` — Show a Data prep tab
 
-Switch tab: profile, steps, charts, checks, review or recipe. (View "Data prep": Profile, clean, transform, split and chart a dataset; every step is a recipe you can undo, export as pandas and run over files larger than memory.)
+Switch tab: profile, steps, charts, checks, review or recipe. (View "Data prep": Clean a table before training: see what is wrong with it, mend it step by step, and run the same steps on the whole file.)
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -3988,7 +5109,7 @@ Switch tab: profile, steps, charts, checks, review or recipe. (View "Data prep":
 
 #### `view.data_prep.profile` — Profile the data
 
-Types, missing values, distinct values, distributions, top values, correlations, duplicates and class balance of the data after the recipe (or the whole file's streamed profile). (View "Data prep": Profile, clean, transform, split and chart a dataset; every step is a recipe you can undo, export as pandas and run over files larger than memory.)
+Types, missing values, distinct values, distributions, top values, correlations, duplicates and class balance of the data after the recipe (or the whole file's streamed profile). (View "Data prep": Clean a table before training: see what is wrong with it, mend it step by step, and run the same steps on the whole file.)
 
 *read-only*
 
@@ -3999,23 +5120,39 @@ Types, missing values, distinct values, distributions, top values, correlations,
 
 #### `view.data_prep.step` — Add a recipe step
 
-Add a step to the recipe and run it: {op, ...}. Ops: drop_missing, fill_missing, cast, infer_types, outliers, dedup, near_dedup, normalize_text, pii, label_noise, replace, clip, filter, select, drop, rename, sort, derive, group, join, pivot, melt, window, scale, encode, bin, datetime_parts, text_features, chunk_text, split, sample, balance, image, image_quality, image_dedup, audio, audio_quality, audio_features, anomalies, validate, parse_units, relabel, embed_dedup (see ops for parameters). (View "Data prep": Profile, clean, transform, split and chart a dataset; every step is a recipe you can undo, export as pandas and run over files larger than memory.)
+Add a step to the recipe and run it: {op, ...}. Ops: drop_missing, fill_missing, cast, infer_types, outliers, dedup, near_dedup, normalize_text, pii, label_noise, replace, clip, filter, select, drop, rename, sort, derive, group, join, pivot, melt, window, scale, encode, bin, datetime_parts, text_features, chunk_text, split, sample, balance, image, image_quality, image_dedup, audio, audio_quality, audio_features, anomalies, validate, parse_units, relabel, embed_dedup (see ops for parameters). (View "Data prep": Clean a table before training: see what is wrong with it, mend it step by step, and run the same steps on the whole file.)
 
 | argument | type | required | description |
 |---|---|---|---|
 | `step` | JSON | yes | The step object, e.g. {"op":"fill_missing","columns":["age"],"strategy":"median"}. |
 
+#### `view.data_prep.clean` — Clean the table
+
+Add the steps the table needs: remove repeated rows, remove values far from the rest, fill empty cells. (View "Data prep": Clean a table before training: see what is wrong with it, mend it step by step, and run the same steps on the whole file.)
+
+#### `view.data_prep.split` — Split the rows
+
+Add a step that puts 80% of the rows in train, 10% in val and 10% in test (column split). (View "Data prep": Clean a table before training: see what is wrong with it, mend it step by step, and run the same steps on the whole file.)
+
+#### `view.data_prep.wrong_labels` — Find wrong labels
+
+Compare every row's label with its ten most similar rows on a copy; the answer is in wrong_labels, and review applies fixes. (View "Data prep": Clean a table before training: see what is wrong with it, mend it step by step, and run the same steps on the whole file.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `label` | string |  | The label column. |
+
 #### `view.data_prep.undo` — Undo the last step
 
-Step back one recipe step (it can be redone). (View "Data prep": Profile, clean, transform, split and chart a dataset; every step is a recipe you can undo, export as pandas and run over files larger than memory.)
+Step back one recipe step (it can be redone). (View "Data prep": Clean a table before training: see what is wrong with it, mend it step by step, and run the same steps on the whole file.)
 
 #### `view.data_prep.redo` — Redo a step
 
-Re-apply the next undone step. (View "Data prep": Profile, clean, transform, split and chart a dataset; every step is a recipe you can undo, export as pandas and run over files larger than memory.)
+Re-apply the next undone step. (View "Data prep": Clean a table before training: see what is wrong with it, mend it step by step, and run the same steps on the whole file.)
 
 #### `view.data_prep.remove` — Remove a step
 
-Remove one step (1-based) and replay the rest. (View "Data prep": Profile, clean, transform, split and chart a dataset; every step is a recipe you can undo, export as pandas and run over files larger than memory.)
+Remove one step (1-based) and replay the rest. (View "Data prep": Clean a table before training: see what is wrong with it, mend it step by step, and run the same steps on the whole file.)
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -4023,7 +5160,7 @@ Remove one step (1-based) and replay the rest. (View "Data prep": Profile, clean
 
 #### `view.data_prep.recipe` — Load a recipe
 
-Replace the recipe with a saved one (a file or the JSON itself) and replay it on the open data. (View "Data prep": Profile, clean, transform, split and chart a dataset; every step is a recipe you can undo, export as pandas and run over files larger than memory.)
+Replace the recipe with a saved one (a file or the JSON itself) and replay it on the open data. (View "Data prep": Clean a table before training: see what is wrong with it, mend it step by step, and run the same steps on the whole file.)
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -4032,7 +5169,7 @@ Replace the recipe with a saved one (a file or the JSON itself) and replay it on
 
 #### `view.data_prep.export` — Export the recipe
 
-Save the recipe as JSON or a Python / pandas script, or the prepared data as Parquet, Arrow or WebDataset shards. (View "Data prep": Profile, clean, transform, split and chart a dataset; every step is a recipe you can undo, export as pandas and run over files larger than memory.)
+Save the recipe as JSON or a Python / pandas script, or the prepared data as Parquet, Arrow or WebDataset shards. (View "Data prep": Clean a table before training: see what is wrong with it, mend it step by step, and run the same steps on the whole file.)
 
 *writes a file*
 
@@ -4043,7 +5180,7 @@ Save the recipe as JSON or a Python / pandas script, or the prepared data as Par
 
 #### `view.data_prep.chart` — Chart the data
 
-Compute and show a chart: histogram, box, violin, scatter, pair, heatmap, timeseries, bar, ecdf, qq, missingness, kde, parallel, sankey; returns its data (with the brushed rows' overlay when a brush is set). (View "Data prep": Profile, clean, transform, split and chart a dataset; every step is a recipe you can undo, export as pandas and run over files larger than memory.)
+Compute and show a chart: histogram, box, violin, scatter, pair, heatmap, timeseries, bar, ecdf, qq, missingness, kde, parallel, sankey; returns its data (with the brushed rows' overlay when a brush is set). (View "Data prep": Clean a table before training: see what is wrong with it, mend it step by step, and run the same steps on the whole file.)
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -4054,7 +5191,7 @@ Compute and show a chart: histogram, box, violin, scatter, pair, heatmap, timese
 
 #### `view.data_prep.run` — Run the recipe on the whole file
 
-Stream the whole file through the recipe (fitting passes, then chunk by chunk) into CSV, JSONL, Parquet, Arrow or WebDataset .tar shards; steps that need every row run in memory on the loaded rows. (View "Data prep": Profile, clean, transform, split and chart a dataset; every step is a recipe you can undo, export as pandas and run over files larger than memory.)
+Stream the whole file through the recipe (fitting passes, then chunk by chunk) into CSV, JSONL, Parquet, Arrow or WebDataset .tar shards; steps that need every row run in memory on the loaded rows. (View "Data prep": Clean a table before training: see what is wrong with it, mend it step by step, and run the same steps on the whole file.)
 
 *long-running (a job with progress), writes a file*
 
@@ -4064,7 +5201,7 @@ Stream the whole file through the recipe (fitting passes, then chunk by chunk) i
 
 #### `view.data_prep.check` — Check the data
 
-Drift and leakage between splits (PSI, KS, χ², shared rows, target leaks), an inferred schema with every row validated, or isolation-forest anomaly scores; runs in the background and shows on the Checks tab. (View "Data prep": Profile, clean, transform, split and chart a dataset; every step is a recipe you can undo, export as pandas and run over files larger than memory.)
+Drift and leakage between splits (PSI, KS, χ², shared rows, target leaks), an inferred schema with every row validated, or isolation-forest anomaly scores; runs in the background and shows on the Checks tab. (View "Data prep": Clean a table before training: see what is wrong with it, mend it step by step, and run the same steps on the whole file.)
 
 *long-running (a job with progress)*
 
@@ -4077,7 +5214,7 @@ Drift and leakage between splits (PSI, KS, χ², shared rows, target leaks), an 
 
 #### `view.data_prep.brush` — Select rows by range
 
-Linked brushing: select the rows whose column lies in [lo, hi] (added to the current brush); every chart highlights them and the Charts tab lists them. clear removes the brush. (View "Data prep": Profile, clean, transform, split and chart a dataset; every step is a recipe you can undo, export as pandas and run over files larger than memory.)
+Linked brushing: select the rows whose column lies in [lo, hi] (added to the current brush); every chart highlights them and the Charts tab lists them. clear removes the brush. (View "Data prep": Clean a table before training: see what is wrong with it, mend it step by step, and run the same steps on the whole file.)
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -4088,7 +5225,7 @@ Linked brushing: select the rows whose column lies in [lo, hi] (added to the cur
 
 #### `view.data_prep.review` — Fix labels from the review queue
 
-Record label fixes (rows flagged by a label_noise step) as one relabel step: fixes [{row, to}], or accept_all to take every suggestion. (View "Data prep": Profile, clean, transform, split and chart a dataset; every step is a recipe you can undo, export as pandas and run over files larger than memory.)
+Record label fixes (rows flagged by a label_noise step) as one relabel step: fixes [{row, to}], or accept_all to take every suggestion. (View "Data prep": Clean a table before training: see what is wrong with it, mend it step by step, and run the same steps on the whole file.)
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -4097,13 +5234,13 @@ Record label fixes (rows flagged by a label_noise step) as one relabel step: fix
 
 #### `view.data_prep.ops` — List the recipe steps
 
-Every step the toolkit has, its family, whether it streams, and its parameters. (View "Data prep": Profile, clean, transform, split and chart a dataset; every step is a recipe you can undo, export as pandas and run over files larger than memory.)
+Every step the toolkit has, its family, whether it streams, and its parameters. (View "Data prep": Clean a table before training: see what is wrong with it, mend it step by step, and run the same steps on the whole file.)
 
 *read-only*
 
 #### `view.data_prep.read` — Read the data prep state
 
-The open data, recipe, reports, first rows and the whole-file profile. (View "Data prep": Profile, clean, transform, split and chart a dataset; every step is a recipe you can undo, export as pandas and run over files larger than memory.)
+The open data, recipe, reports, first rows and the whole-file profile. (View "Data prep": Clean a table before training: see what is wrong with it, mend it step by step, and run the same steps on the whole file.)
 
 *read-only*
 
@@ -4135,7 +5272,7 @@ Open FASTA/FASTQ (also .gz), SAM, BAM, CRAM (v3.0/v3.1), VCF, BCF, GFF3/GTF, BED
 
 Download (or load from local cache) a predicted 3-D structure, pLDDT confidence bands, PAE matrix with rigid domain segmentation, and InterPro domains from DeepMind's AlphaFold Protein Structure Database by UniProt accession. (View "Bioinformatics": Sequences, reads, alignments, variants, genome tracks, protein structures and trees; bio algorithms step by step; protein language models.)
 
-*long-running (a job with progress)*
+*long-running (a job with progress), uses the network*
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -4146,6 +5283,8 @@ Download (or load from local cache) a predicted 3-D structure, pLDDT confidence 
 
 Search UniProtKB by gene symbol, protein name, organism or accession. (View "Bioinformatics": Sequences, reads, alignments, variants, genome tracks, protein structures and trees; bio algorithms step by step; protein language models.)
 
+*uses the network*
+
 | argument | type | required | description |
 |---|---|---|---|
 | `query` | string | yes | Search query (e.g. TP53 human). |
@@ -4155,7 +5294,7 @@ Search UniProtKB by gene symbol, protein name, organism or accession. (View "Bio
 
 Download (or load from cache) an experimental mmCIF structure from RCSB PDB; set compare=true to compute TM-score, GDT-TS, RMSD and lDDT against the currently displayed structure. (View "Bioinformatics": Sequences, reads, alignments, variants, genome tracks, protein structures and trees; bio algorithms step by step; protein language models.)
 
-*long-running (a job with progress)*
+*long-running (a job with progress), uses the network*
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -4296,7 +5435,7 @@ The open file's summary, alignment, tree, last algorithm run, AlphaFold DB metad
 
 #### `view.dataset_link.tab` — Show a Dataset link tab
 
-Switch between the loss and contamination tabs. (View "Dataset link": Which data a model was trained on, its loss on every row of a dataset, and whether an eval set leaked into the training data.)
+Switch between the loss and contamination tabs. (View "Dataset link": How hard each row of a dataset is for the open model, and whether the questions of a test were in the training data.)
 
 *read-only*
 
@@ -4304,40 +5443,41 @@ Switch between the loss and contamination tabs. (View "Dataset link": Which data
 |---|---|---|---|
 | `tab` | one of `loss`, `contamination` | yes | loss or contamination. |
 
-#### `view.dataset_link.loss` — Score every row
+#### `view.dataset_link.loss` — Read every row with the model
 
-The open text model's loss on every row of a dataset (JSON lines, JSON, CSV): mean negative log-likelihood per token, perplexity and Min-20% log-probability; hardest rows first. (View "Dataset link": Which data a model was trained on, its loss on every row of a dataset, and whether an eval set leaked into the training data.)
+The open text model's loss on every row of a dataset (text, JSON lines, JSON, CSV), and on a second one to compare it with: mean negative log-likelihood per token, perplexity and Min-20% log-probability; rows the model finds easy may be memorised. (View "Dataset link": How hard each row of a dataset is for the open model, and whether the questions of a test were in the training data.)
 
-*long-running (a job with progress), read-only*
-
-| argument | type | required | description |
-|---|---|---|---|
-| `dataset` | path |  | Dataset file. |
-| `limit` | integer (1–100000) |  | Most rows (default 200). |
-
-#### `view.dataset_link.contamination` — Check for contamination
-
-Which rows of an eval set appear in a training set: share of each eval row's n-grams (13 words by default, as GPT-3 and lm-eval-harness decontamination) found in the training rows, plus the open model's Min-20% familiarity with the row when use_model. (View "Dataset link": Which data a model was trained on, its loss on every row of a dataset, and whether an eval set leaked into the training data.)
-
-*long-running (a job with progress), read-only*
+*long-running (a job with progress)*
 
 | argument | type | required | description |
 |---|---|---|---|
-| `train` | path |  | Training set file. |
-| `eval` | path |  | Eval set file. |
-| `ngram` | integer (3–50) |  | n-gram length in words (default 13). |
-| `limit` | integer (1–100000) |  | Most eval rows (default 200). |
-| `use_model` | boolean |  | Also score each eval row with the open model (default true). |
+| `dataset` | path |  | The dataset file (default: the practice stories). |
+| `compare` | path |  | A second file to compare with (default: the practice quiz, only when the dataset is the default too). |
+| `limit` | integer (1–1000000) |  | At most this many rows of each (60). |
+
+#### `view.dataset_link.contamination` — Look for the test in the training data
+
+Which rows of a test appear in a training set: share of each test row's n-grams (13 words by default, as GPT-3 and lm-eval-harness decontaminate; shorter rows must match whole) found in the training rows, and optionally how familiar the open model finds each. (View "Dataset link": How hard each row of a dataset is for the open model, and whether the questions of a test were in the training data.)
+
+*long-running (a job with progress)*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `train` | path |  | The training file. |
+| `eval` | path |  | The test file. |
+| `ngram` | integer (2–50) |  | Words in a row that must match (13). |
+| `use_model` | boolean |  | Also ask the open model how familiar each row is. |
+| `limit` | integer (1–1000000) |  | At most this many test rows (60). |
 
 #### `view.dataset_link.stop` — Stop
 
-Stop the running scoring. (View "Dataset link": Which data a model was trained on, its loss on every row of a dataset, and whether an eval set leaked into the training data.)
+Stop the running scoring. (View "Dataset link": How hard each row of a dataset is for the open model, and whether the questions of a test were in the training data.)
 
 *read-only*
 
 #### `view.dataset_link.read` — Read the dataset link
 
-Claimed training datasets, per-row losses and the contamination table, as data. (View "Dataset link": Which data a model was trained on, its loss on every row of a dataset, and whether an eval set leaked into the training data.)
+Claimed training datasets, per-row losses and the contamination table, as data. (View "Dataset link": How hard each row of a dataset is for the open model, and whether the questions of a test were in the training data.)
 
 *read-only*
 
@@ -5011,6 +6151,8 @@ Set what to train and how: model (mlp, cnn, lstm, gru, decoder, or open = full f
 | `max_steps` | integer |  | Stop after this many optimiser steps. |
 | `seq_len` | integer |  | Tokens per window for text. |
 | `rows` | integer |  | Rows to read from the dataset. |
+| `label` | string |  | The column to predict (guessed when empty). |
+| `tokenizer` | path |  | Text: a tokenizer folder or tokenizer.json to learn with (plain bytes when empty). |
 | `resume` | path |  | A checkpoint to continue. |
 | `spec` | JSON |  | A network designed in Build → Design: {"decoder": Llama config} or {"input": shape, "layers": [engine layers]} (view.design.train sends it). |
 | `design_name` | string |  | Name shown for the designed network. |
@@ -5038,6 +6180,14 @@ Continue a paused training run. (View "Train": Train a network or fine-tune a sm
 #### `view.train.stop` — Stop training
 
 Stop the run; a checkpoint of the weights and optimiser state is written. (View "Train": Train a network or fine-tune a small language model on a dataset, and watch it learn.)
+
+#### `view.train.use_result` — Use the trained model
+
+Go on with the model of the run that ended: open it, chat with it (language models), try it on data (tables and pictures: the Live network view), export it (Convert for language models; a copy of the file for others), or go back to the recipe to train again. (View "Train": Train a network or fine-tune a small language model on a dataset, and watch it learn.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `what` | one of `open`, `chat`, `try`, `export`, `again` |  | What to do. |
 
 #### `view.train.compare` — Compare two runs
 

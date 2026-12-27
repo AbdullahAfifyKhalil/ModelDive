@@ -114,6 +114,7 @@
   const mix3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
   function paletteColor(n, c) {
     const P = pal(), t = n.t || {};
+    if (S.style === 'table' && n.k === 'layer') return calm(c);   // Mindbreaker: a piece's colour says which one it is, or how much it matters
     if (n.k === 'layer' && !hall.on && t.layer != null && t.layer === S.state.layer) return P.sel;
     if (n.k === 'layer') { const L = layerCountCached(); const f = L > 1 ? (t.layer || 0) / (L - 1) : 0; return f < 0.5 ? mix3(P.layer[0], P.layer[1], f * 2) : mix3(P.layer[1], P.layer[2], f * 2 - 1); }
     if (n.k === 'head') { if (S.colourBy === 'dla') return c; const ro = roleOf(n); if (ro >= 0 && S.colourBy === 'default') { const rc = ROLE[ro][1], k = 0.55 + 0.45 * (n.v[0] || 0); return S.lightTheme ? rc.map((x) => x * 0.72 * k) : rc.map((x) => x * k); } const v = n.v && n.v.length ? n.v[0] : 0; return mix3(P.head[0], P.head[1], hall.on ? v * v : Math.sqrt(v)); }
@@ -972,6 +973,7 @@
       // (alpha above 1 = emissive strength).
       // Inside, the halls' walls are glass you see through; outside they are frosted volumes.
       if (n.ring) a = (n.t && n.t.layer === S.state.layer) ? 1.45 : inside.on ? 0.22 : S.lightTheme ? 0.85 : 0.4;
+      else if (n.k === 'layer' && S.style === 'table') a = Math.min(a, 0.97);
       else if (n.k === 'layer') a = Math.min(a, inside.on ? 0.1 : S.lightTheme ? 0.78 : 0.5);
       else if (n.k === 'head' && n.v && n.v.length) a = hall.on ? (n.v[0] > 0.9 ? 1.12 : 1) : 1 + n.v[0] * 1.5;
       else if (hall.on && n.k === 'token') a = 1.08;
@@ -991,6 +993,16 @@
       const flat = eyeAt && n.b && !n.ring && Math.max(...sc) < 0.05 * Math.hypot(n.p[0] - eyeAt[0], n.p[1] - eyeAt[1], n.p[2] - eyeAt[2]);
       (n.ring ? rg : pillar ? pl : gem ? gm : flat ? bf : n.b ? bx : far === 2 ? sf : far ? sn : sp).push(...n.p, ...sc, ...c, a, ...pr, n.ghost ? 0 : idx.get(n.id) || 0);
       ids.get(n.ring ? rings : pillar ? pillars : gem ? gems : flat ? farBoxes : n.b ? boxes : far === 2 ? farSpheres : far ? nearSpheres : spheres).push(n.id);
+      // What a part is built of (seven numbers a cell, see Node.cells): boxes under its own id, so they move, hide and are picked with it.
+      if (n.x) {
+        const o = n.ghost ? 0 : idx.get(n.id) || 0, was = morph.prev.get(n.id) || n.p, list = ids.get(farBoxes), q = n.x;
+        for (let i = 0; i + 6 < q.length; i += 7) {
+          if (i % 2100 === 2093) yield;
+          const dx = q[i] / 1e4, dy = q[i + 1] / 1e4, dz = q[i + 2] / 1e4, hx = q[i + 3] / 1e4, hy = q[i + 4] / 1e4, hz = q[i + 5] / 1e4, k = q[i + 6];
+          bf.push(n.p[0] + dx, n.p[1] + dy, n.p[2] + dz, hx, hy, hz, (k >> 16 & 255) / 255, (k >> 8 & 255) / 255, (k & 255) / 255, n.ghost ? 0.3 : a < 0.5 ? a : 1, was[0] + dx, was[1] + dy, was[2] + dz, hx, hy, hz, o);
+          list.push(n.id);
+        }
+      }
     }
     const tl = timelineBar();
     if (tl) {
@@ -1929,6 +1941,15 @@
         body.push([() => { intervene({ layer: l, head: t.head, part: 'head' }); return T('Take out'); }, '⊘ ' + T('Take out'), can, off]);
         body.push([() => { intervene({ part: 'head_scale', layer: l, head: t.head, scale: 0.5 }); return '×0.5'; }, '×0.5', can, T('Half as strong')]);
         body.push([() => { intervene({ part: 'head_scale', layer: l, head: t.head, scale: 2 }); return '×2'; }, '×2', can, T('Twice as strong')]);
+      } else if (mbPiece(n)) {
+        const piece = mbPiece(n), out = n.a != null && n.a < 0.29;
+        body.push([() => { close(); mbDo('piece', { piece, out: !out }); return T(out ? 'Put it back' : 'Take out'); }, (out ? '↺ ' : '⊘ ') + T(out ? 'Put it back' : 'Take out'), true, T('The original file never changes')]);
+        body.push([() => { mbDo('piece', { piece, times: 0.5 }); return '×0.5'; }, '×0.5', !out, T('Half as strong')]);
+        body.push([() => { mbDo('piece', { piece, times: 2 }); return '×2'; }, '×2', !out, T('Twice as strong')]);
+        if (l != null) body.push([() => { mbDo('double', { piece }); return T('Double it'); }, '⧉ ' + T('Double it'), !out]);
+        body.push([() => { close(); mbDo('try', {}); return T('Ask both'); }, '▶ ' + T('Ask both'), true, T('The model as it was and as it is now answer the same question')]);
+        body.push([() => { mbDo('undo', {}); return T('Undo'); }, '↶ ' + T('Undo'), true, T('Bring back the last change')]);
+        body.push([() => { mbDo('redo', {}); return T('Redo'); }, '↷ ' + T('Redo'), true]);
       } else if (dataPoint(n)) {
         body.push([() => { close(); editRows('drop', [t.unit]); return T('Take out'); }, '⊘ ' + T('Take out'), true, T('Leave this row out; the file is not touched')]);
         body.push([() => { editRows('undo', []); return T('Undo'); }, '↶ ' + T('Undo'), true, T('Bring back the last change')]);
@@ -2575,7 +2596,25 @@
     return [n.id];
   }
   // Parts that can be taken out by pulling (a head, a layer's MLP); everything else you hold is the model.
-  const canPull = (n) => !!n && !!n.t && n.t.layer != null && (n.k === 'head' && n.t.head != null || /^F/.test(n.id)) && !!viewAction('intervene') || dataPoint(n);
+  // Mindbreaker: the model lies in pieces, and what a hand does to one is done to the model. The
+  // computer says what letting go here would do, so the hand and the mouse follow one rule.
+  const mbPiece = (n) => { const m = n && S.source === 'mindbreaker' && viewAction('drop') && /^[ps](\d+)/.exec(n.id); return m ? 'id:' + m[1] : null; };
+  function mbAsk(g) {
+    const now = performance.now(); if (g.asking || now - (g.asked || 0) < 160) return;
+    g.asked = now; g.asking = true;
+    ask(viewAction('drop').name, { piece: mbPiece(g.node), x: g.x[0], y: g.x[1], z: g.x[2], ask: true }, (r) => { g.asking = false; const w = r && (r.text || r); if (typeof w === 'string' && w !== g.words && g.held) { g.words = w; haptic(g.src, 0.3); toast(w, 1800); } }, true);
+  }
+  function mbLetGo(g) {
+    const piece = mbPiece(g.node), k = S.scale[g.node.id];
+    for (const id of g.ids) delete S.scale[id];
+    phys.delete('g:' + g.node.id); offs.dirty = true;
+    if (k && Math.abs(k - 1) > 0.08) { mbDo('piece', { piece, times: k }); haptic(g.src, 0.8); return; }
+    if (len(g.x) * place.scale < 0.04 && S.session) return;
+    haptic(g.src, 0.8);
+    ask(viewAction('drop').name, { piece, x: g.x[0], y: g.x[1], z: g.x[2] }, (r, err) => { const w = err || (r && (r.text || r)); if (typeof w === 'string') toast(w, 2200); }, true);
+  }
+  function mbDo(what, args) { const a = viewAction(what); if (a) ask(a.name, args, (r, err) => { if (err) toast(err); }); }
+  const canPull = (n) => !!mbPiece(n) || !!n && !!n.t && n.t.layer != null && (n.k === 'head' && n.t.head != null || /^F/.test(n.id)) && !!viewAction('intervene') || dataPoint(n);
   // Data by hand: hold a point and drop it on a label's swatch (or among points of another
   // label) to relabel its row, or on the red swatch to take the row out.
   const dataPoint = (n) => !!n && n.k === 'point' && S.family === 'dataset' && n.t && n.t.unit != null && !!viewAction('edit');
@@ -2617,6 +2656,7 @@
     g.held = false;
     if (embRelease(g)) return;
     if (dataPoint(g.node)) { dropPoint(g); return; }
+    if (mbPiece(g.node)) { mbLetGo(g); return; }
     const d = len(g.x);
     const n = g.node, t = n.t || {};
     // In a headset the pull is measured in the room (a hand's width and a half), at any size.
@@ -4621,7 +4661,7 @@
       else if (len(sub(at, hit.at0)) > 0.045 && performance.now() - hit.t0 > 160) {
         // Two hands hold the model. One moves you, unless it holds a part you chose before (or, among
         // the parts, any): the model fills the view, and moving must not tear pieces off it.
-        if (selecting.size + grabs.size < 2 && hit.node && canPull(hit.node) && (inside.on || S.selected === hit.node.id || dataPoint(hit.node)) && (!dive.on || hit.t * place.scale < 1.2)) { const g = grabPart(hit.node, src); g.reach = hit.t * place.scale; partGrabs.set(src, g); }
+        if (selecting.size + grabs.size < 2 && hit.node && canPull(hit.node) && (inside.on || S.selected === hit.node.id || dataPoint(hit.node) || mbPiece(hit.node)) && (!dive.on || hit.t * place.scale < 1.2)) { const g = grabPart(hit.node, src); g.reach = hit.t * place.scale; partGrabs.set(src, g); }
         else { selecting.delete(src); startGrab(src, frame, true); }
       }
     }
@@ -4632,6 +4672,7 @@
       const ray = g.reach > 0.12 && rayOf(src, frame);
       g.ray = ray || rayOf(src, frame);
       if (dataPoint(g.node)) { const o = dropTarget(g), id = o && o.c !== g.node.c ? o.id : null; if (id !== g.over) { g.over = id; if (id) { haptic(src, 0.4); toast('→ ' + swatchName(o), 1500); } } }
+      if (mbPiece(g.node)) mbAsk(g);
       holdPart(g, M.point(inv, ray ? [0, 1, 2].map((k) => ray.o[k] + ray.d[k] * g.reach) : [p.position.x, p.position.y, p.position.z]));
     }
     if (partGrabs.size === 2) {
@@ -4936,6 +4977,8 @@
     if (src.hand && frame.getJointPose) {
       if (S.mode === 'immersive-ar') return;   // your own hands are in view
       const J = []; for (const n of JOINTS) { const j = src.hand.get(n), p = j && frame.getJointPose(j, S.refSpace); if (!p) return; J.push({ m: p.transform.matrix, r: p.radius || 0.008 }); }
+      // A headset that lost the hands may put them where the head is: nothing is drawn over the eyes.
+      { const h = S.lastHeadPose, w = J[0].m; if (h && Math.hypot(w[12] - h.p[0], w[13] - h.p[1], w[14] - h.p[2]) < 0.12) return; }
       const key = src.handedness, sk = loadModel('hand-' + (key === 'left' ? 'left' : 'right')); if (!sk) return;
       const at = (i) => col3(J[i].m, 3), pinch = Math.max(0, Math.min(1, 1 - (len(sub(at(4), at(9))) - 0.018) / 0.035)), b = new Float32Array(25 * 16);
       J.forEach((j, i) => b.set(M.mul(j.m, sk.inv[i]), i * 16)); bodies.push({ skin: sk, bones: b, pinch, hand: 1 });
@@ -5152,7 +5195,7 @@
   // At the headset's 30× "inside" scale the ring is 30 m across and a floor is ~3.4 m high.
 
   const TAU = Math.PI * 2;
-  const ROOMS = ['Live', 'Live network', 'Probes', 'Concept search', 'Neuron biographies', 'Model MRI', 'Thought timeline', 'Loss landscape', 'Time machine', 'Train', 'How it learns', 'Datasets 3-D', 'Data prep', 'Edit', 'Convert', 'Compare', 'Calibration', 'Benchmark', 'Fingerprint', 'Memorisation & privacy', 'See', 'Listen', 'Recordings'];
+  const ROOMS = ['Live', 'Live network', 'Probes', 'Concept search', 'Neuron biographies', 'Model MRI', 'Thought timeline', 'Loss landscape', 'Time machine', 'Train', 'How it learns', 'Datasets 3-D', 'Data prep', 'Mindbreaker', 'Edit', 'Convert', 'Compare', 'Calibration', 'Benchmark', 'Fingerprint', 'Memorisation & privacy', 'See', 'Listen', 'Recordings'];
   const hall = { on: false, R: 1, step: 0.11, y0: 0.12, layers: 0, top: 3, ang: new Map(), stage: -1, stageAng: 0, waveAt: -1e9, lastKey: '', wall: false, flat: store.get('modeldive.flat') === '1', fitKey: '', flow: true };
   hall.Y = (s) => hall.y0 + s * hall.step;
   const hallP = (a, r, y) => [r * Math.cos(a), y, r * Math.sin(a)];
@@ -6031,7 +6074,7 @@
   const WINGS = [
     ['Path of a prompt', SPINE],
     ['Inside the model', ['Model MRI', 'Neuron biographies', 'Concept search', 'Probes', 'Live network', 'See', 'Listen', 'Math', 'Agent lab']],
-    ['Weights and the file', ['Tensors', 'Convert', 'Edit', 'Compare', 'Calibration', 'Fingerprint']],
+    ['Weights and the file', ['Mindbreaker', 'Tensors', 'Convert', 'Edit', 'Compare', 'Calibration', 'Fingerprint']],
     ['Training', ['Train', 'How it learns', 'Loss landscape', 'Time machine']],
     ['Data', ['Datasets 3-D', 'Data prep', 'Memorisation & privacy']],
     ['Runs', ['Recordings', 'Benchmark', 'Models']],

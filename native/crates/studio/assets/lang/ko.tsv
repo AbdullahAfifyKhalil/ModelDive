@@ -9793,8 +9793,8 @@ Score the fine-tuned adapter against your base model on held-out prompts.	테스
 Scrub to that layer and inspect which tokens the heads are actually attending to.	해당 레이어로 이동해 각 헤드가 실제로 어떤 토큰에 주목하는지 확인하세요.
 Search all views, workflows, and actions (⌘K)	모든 뷰, 워크플로 및 작업 검색 (⌘K)
 Self-contained report with charts, prompt, layer/head, runs & notes	차트, 프롬프트, 레이어/헤드, 실행 기록 및 메모가 포함된 단독 보고서
-Show all 95 pro tools →	95개 전문가 도구 모두 보기 →
-Show all 95 pro views in the sidebar	사이드바에 95개 전문가 뷰 모두 표시
+Show all 96 pro tools →	96개 전문가 도구 모두 보기 →
+Show all 96 pro views in the sidebar	사이드바에 96개 전문가 뷰 모두 표시
 Shrink a model for my computer	내 컴퓨터에 맞게 모델 축소
 Simple	간편
 Software updates	소프트웨어 업데이트
@@ -9968,7 +9968,7 @@ votes	투표
 25 Languages	25개 언어
 3-D & VR	3-D 및 VR
 36 Formats	36개 포맷
-95 Views	95개 뷰
+96 Views	96개 뷰
 Activation patching needs non-empty prompts.	활성화 패칭에는 비어 있지 않은 프롬프트가 필요합니다.
 Active RAM: {} MB	활성 RAM: {} MB
 Algorithms (1,041)	알고리즘 (1,041)
@@ -10068,7 +10068,7 @@ A blueprint of how data flows from input tokens through layers to the final next
 A model's identity card: how many parameters (weights) and stacked layers make up its brain.	모델의 신분증: 몇 개의 파라미터(가중치)와 쌓인 층이 뇌를 이루는지 보여줍니다.
 AI reads numbers, not letters. Every coloured piece below is one token ID fed into the network.	AI는 글자가 아니라 숫자를 읽습니다. 아래 색깔 조각 하나하나가 네트워크에 들어가는 토큰 ID입니다.
 Active workspace modules	활성 작업 공간 모듈
-All 95 views, full controls, and telemetry in the top and status bars.	95개 전체 뷰, 모든 전문가 제어판 및 상단·상태 표시줄 텔레메트리를 표시합니다.
+All 96 views, full controls, and telemetry in the top and status bars.	96개 전체 뷰, 모든 전문가 제어판 및 상단·상태 표시줄 텔레메트리를 표시합니다.
 AlphaFold 3-D Proteins, Genomics, Datasets, Datasets 3-D & Recordings	AlphaFold 3D 단백질, 유전체학, 데이터셋, 3D 데이터셋 및 녹화
 Attention & Inside Layers	어텐션과 내부 층
 Back to Overview	개요로 돌아가기
@@ -10210,7 +10210,7 @@ Show a calm plain-English explanation strip at the top of key views in Simple mo
 Show machine learning & AI algorithms	머신러닝 및 AI 알고리즘 보기
 Show plain-English beginner guides inside views	화면 안에 쉬운 초보자 가이드 표시
 Shrink, fine-tune & build	경량화, 파인튜닝 및 구축
-Simple keeps everyday tools calm and focused; Advanced unlocks all 95 pro views and controls.	간편은 핵심 도구를 깔끔하게 유지하고, 고급은 95개 전체 전문가 뷰와 설정을 엽니다.
+Simple keeps everyday tools calm and focused; Advanced unlocks all 96 pro views and controls.	간편은 핵심 도구를 깔끔하게 유지하고, 고급은 96개 전체 전문가 뷰와 설정을 엽니다.
 Skip for now	지금은 건너뛰기
 Skip setup	설정 건너뛰기
 Skip this version	이 버전 건너뛰기
@@ -10226,7 +10226,7 @@ Steady	보통
 Step through neural network equations at Beginner level with plain explanations.	쉬운 설명과 함께 초보자 수준으로 신경망 수식을 단계별로 살펴봅니다.
 Stream remote models straight from the Hugging Face Hub	Hugging Face Hub에서 원격 모델을 바로 스트리밍
 Style & pace	스타일 및 속도
-Switch the whole app between Simple (calm, essential tools) and Advanced (all 95 pro views & controls)	앱 전체를 간편(차분한 핵심 도구)과 고급(95개 전체 전문가 뷰 및 제어) 사이에서 전환
+Switch the whole app between Simple (calm, essential tools) and Advanced (all 96 pro views & controls)	앱 전체를 간편(차분한 핵심 도구)과 고급(96개 전체 전문가 뷰 및 제어) 사이에서 전환
 Switch to Advanced layout	고급 레이아웃으로 전환
 Switch to Simple layout	간편 레이아웃으로 전환
 Taking a course or self-studying — interactive visuals & intuition	수업 수강 또는 독학 중 — 인터랙티브 시각화와 직관
@@ -10278,7 +10278,7 @@ Nice! Press ⌘K anytime to jump even faster	좋아요! 언제든 ⌘K로 더 �
 Open a model — or try the demo	모델 열기 — 또는 데모 체험
 Personalise ModelDive anytime	언제든 ModelDive 맞춤 설정
 Sidebar	사이드바
-Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 95 pro views.	간편 모드는 핵심 도구를 깔끔하게 유지합니다. 95개 전체 전문 화면이 필요하면 언제든 고급으로 전환하세요.
+Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 96 pro views.	간편 모드는 핵심 도구를 깔끔하게 유지합니다. 96개 전체 전문 화면이 필요하면 언제든 고급으로 전환하세요.
 Simple or Advanced, anytime	언제든 간편 또는 고급 모드
 Stuck on a chart or term? Open Ask AI anytime — it sees your active view and explains it clearly.	차트나 용어가 헷갈릴 때 Ask AI를 여세요 — 현재 화면을 보고 쉽게 설명해 줍니다.
 Switched live! Watch the sidebar update	실시간 전환 완료! 사이드바가 바뀌는 걸 확인하세요
@@ -19969,3 +19969,641 @@ zip(said, truth) walks through both lists together. Count the hits and divide.	z
 {} words were said. {} were swapped, {} are missing, {} were added. What is the word error rate in %?	낱말 {}개를 말했습니다. {}개가 바뀌고, {}개가 빠지고, {}개가 더해졌습니다. 단어 오류율은 몇 %인가요?
 {} × {} × {} = {} runs to try	{} × {} × {} = 해 볼 실행 {}가지
 “{}”: with no blank between them, two l became one	“{}”: 사이에 빈칸 기호가 없어서 l 두 개가 하나가 되었습니다
+"{}" is not a number, and this model answers with a number.	"{}"은(는) 숫자가 아닌데, 이 모델은 숫자로 답합니다.
+"{}" is not one of the answers this model can give ({}…).	"{}"은(는) 이 모델이 낼 수 있는 답이 아닙니다({}…).
+0-15, 20 (blank: all)	0-15, 20 (비워 두면 전체)
+A behaviour is changed too, and that lives in the weights only after saving. Save a copy and open it.	행동도 바뀌었는데, 이는 저장한 뒤에야 가중치에 들어갑니다. 사본을 저장해서 여세요.
+A copy is a model like any other. A small .mindbreaker file only holds the changes and opens the model with them.	사본은 다른 모델과 똑같은 하나의 모델입니다. 작은 .mindbreaker 파일은 변경만 담고 있다가, 열 때 모델에 적용합니다.
+A file (blank: the model's own example)	파일 (비워 두면 모델 자체 예시)
+A list of changes	변경 목록
+A model is a stack of blocks. Take one out, ask the same question again, and you see what it was good for.	모델은 블록을 쌓은 것입니다. 하나를 빼고 같은 질문을 다시 하면 그 블록이 무슨 일을 했는지 보입니다.
+A model needs at least one block here.	모델에는 여기에 블록이 적어도 하나 필요합니다.
+A model with blocks of the same shape	같은 모양의 블록을 가진 모델
+Also try a random push of the same size	같은 크기의 무작위 밀기도 해 보기
+Analysing models	모델 분석
+Any model works: open one, and it lies here in pieces.	어떤 모델이든 됩니다. 하나를 열면 조각으로 나뉘어 여기에 놓입니다.
+Arrows show behaviours, which only language models have.	화살표는 행동을 보여 주며, 행동은 언어 모델에만 있습니다.
+As it is now	지금 모습
+As it was	원래 모습
+Ask for a change in words	바꾸고 싶은 것을 말로 부탁하기
+Asking both about your data	내 데이터에 대해 두 모델에 묻는 중
+Asking the changed model	바꾼 모델에 묻는 중
+Asking the model as it was	원래 모델에 묻는 중
+Asking with a random push	무작위로 밀면서 묻는 중
+Attention heads (press to silence)	어텐션 헤드 (누르면 꺼짐)
+Behaviour	행동
+Behaviour changed	행동 변경됨
+Behaviours are found in language models that write. For this model, use Shape, Weights and Teach.	행동은 글을 쓰는 언어 모델에서 찾을 수 있습니다. 이 모델에는 "모양", "가중치", "가르치기"를 사용하세요.
+Best so far	지금까지 최고
+Block {} of another model	다른 모델의 블록 {}
+Block {} of another model put in	다른 모델의 블록 {} 넣음
+Blocks taken out: {}. Right answers: {}	뺀 블록: {}. 정답: {}
+Both answers	두 답
+Brighter blocks tell the two kinds of text apart better.	밝은 블록일수록 두 종류의 글을 더 잘 구별합니다.
+Brighter pieces are further from the original.	밝은 조각일수록 원본에서 더 멀리 있습니다.
+Brighter pieces hold more weights.	밝은 조각일수록 가중치가 더 많습니다.
+Bring a block from another model	다른 모델에서 블록 가져오기
+Build one model out of several	여러 모델로 하나의 모델 만들기
+Change one thing at a time. After two changes at once, you cannot tell which one helped.	한 번에 하나만 바꾸세요. 두 가지를 한꺼번에 바꾸면 어느 쪽이 도움이 되었는지 알 수 없습니다.
+Change places with	자리를 바꿀 상대
+Change the picture	그림 바꾸기
+Change weights	가중치 바꾸기
+Changes: {}. The model file is still the same.	변경: {}. 모델 파일은 여전히 그대로입니다.
+Cheerful / Gloomy	쾌활함 / 우울함
+Choose a folder of pictures that the made ones should be more like.	만드는 그림이 닮아야 할 그림이 든 폴더를 고르세요.
+Choose a graph with known answers first.	먼저 답이 알려진 그래프를 고르세요.
+Choose a piece	조각 고르기
+Choose the data to teach with first.	먼저 가르칠 데이터를 고르세요.
+Clearest after block {}: {} of {} texts sorted right.	블록 {} 뒤에서 가장 뚜렷합니다. 글 {} / {}개를 맞게 나눴습니다.
+Column {} changed	열 {} 변경됨
+Compare every weight with another model	모든 가중치를 다른 모델과 비교하기
+Connects models, data and tools into one flow with blocks you drag.	드래그하는 블록으로 모델, 데이터, 도구를 하나의 흐름으로 연결합니다.
+Converting models	모델 변환
+Directions	방향
+Distance of its guesses	추측의 차이
+Done again: {}	다시 실행됨: {}
+Double	두 배로
+Double a block	블록 두 배로 하기
+Double it	두 배로 하기
+Double the column	열 두 배로
+Double the row	행 두 배로
+Drag over the numbers to paint them. Blue and red are the two signs, strong colours large numbers.	숫자 위를 드래그해 칠하세요. 파랑과 빨강은 양수와 음수를, 진한 색은 큰 숫자를 뜻합니다.
+Drop here to double it	여기에 놓으면 두 배가 됩니다
+Drop here to take it out	여기에 놓으면 빠집니다
+Each of these works on a copy with your changes, which then becomes the open model.	아래 작업은 모두 변경이 담긴 사본에서 이루어지고, 그 사본이 열린 모델이 됩니다.
+Edit with recipes: remove, prune, teach a fact	레시피로 편집: 제거, 가지치기, 사실 가르치기
+Editing models	모델 편집
+Eight engines, all our own	여덟 개의 엔진, 모두 직접 개발
+Every model at work in 3-D, on the screen or in a headset. Language models become a world to walk through.	모든 모델이 일하는 모습을 화면이나 헤드셋에서 3D로 봅니다. 언어 모델은 걸어 다닐 수 있는 세계가 됩니다.
+Everything else that can be done to a model.	모델로 할 수 있는 그 밖의 모든 것.
+Everything put back	모두 원래대로 되돌림
+Explode	펼치기
+Find a behaviour	행동 찾기
+Find a behaviour first (Behaviour, on the side): then arrows show which way it points after every block.	먼저 행동을 찾으세요(옆의 "행동"). 그러면 각 블록 뒤에서 행동이 어느 쪽을 가리키는지 화살표가 보여 줍니다.
+Find again	다시 찾기
+Find it	찾기
+From column	시작 열
+From nothing, by fine-tuning with LoRA, or by teaching any kind of model in Mindbreaker, with your own data.	처음부터, LoRA 미세 조정으로, 또는 Mindbreaker에서 어떤 종류의 모델이든 가르치며, 내 데이터로 학습합니다.
+From row	시작 행
+From the feed-forward part	피드포워드 부분에서
+Give a folder of pictures. Small changes that make its own pictures more like them are kept.	그림 폴더를 주세요. 모델이 만드는 그림을 그 그림들과 더 비슷하게 하는 작은 변경이 남습니다.
+Give a folder with one folder of pictures for each answer.	답마다 그림 폴더가 하나씩 든 폴더를 주세요.
+Give a table of numbers over time. It foresees stretches that are already known, and small changes that come closer are kept.	시간에 따른 숫자 표를 주세요. 이미 결과를 아는 구간을 예측하며, 더 가까워지는 작은 변경이 남습니다.
+Give a table with the right answer in its last column, or a folder with one folder of pictures for each answer. The last layer learns from it; every fifth example is kept back to judge by.	마지막 열에 정답이 있는 표나, 답마다 그림 폴더가 하나씩 든 폴더를 주세요. 마지막 층이 여기서 배웁니다. 예시 다섯 개 중 하나는 평가용으로 남겨 둡니다.
+Give a table with what is asked and the right answer in its last column, or a folder with one folder for each answer. Small changes that answer better are kept; every fifth example is kept back to judge by.	묻는 내용이 있고 마지막 열에 정답이 있는 표나, 답마다 폴더가 하나씩 든 폴더를 주세요. 더 잘 답하는 작은 변경이 남습니다. 예시 다섯 개 중 하나는 평가용으로 남겨 둡니다.
+Give a table: a description and a picture on each line. Small changes that paint closer to the pictures are kept. This takes long.	표를 주세요. 각 줄에 설명과 그림을 넣습니다. 그림에 더 가깝게 그리는 작은 변경이 남습니다. 시간이 오래 걸립니다.
+Give a table: a text and a recording of it on each line. Small changes that sound closer to the recordings are kept.	표를 주세요. 각 줄에 글과 그 녹음을 넣습니다. 녹음에 더 가깝게 들리는 작은 변경이 남습니다.
+Give at least four examples: a table with what is asked and the answer in its last column, a folder with one folder for each answer, or recordings with a text of the same name beside each.	예시를 네 개 이상 주세요. 묻는 내용이 있고 마지막 열에 답이 있는 표, 답마다 폴더가 하나씩 든 폴더, 또는 각각 옆에 같은 이름의 글이 있는 녹음이면 됩니다.
+Give at least two texts with the behaviour and two without it, one on each line.	행동이 담긴 글 두 개 이상과 담기지 않은 글 두 개 이상을 한 줄에 하나씩 주세요.
+Give texts, or questions with their answers. The model as it stands here learns from them, and what it learned becomes one more change you can undo.	글을 주거나 질문과 답을 주세요. 모델은 지금 여기 있는 상태에서 배우고, 배운 내용은 되돌릴 수 있는 변경 하나로 더해집니다.
+Go on with it	이 모델로 계속하기
+Head {} silenced	헤드 {} 꺼짐
+Heat	히트
+How close its answers are	답이 가까운 정도
+How do you feel about rainy days?	비 오는 날을 어떻게 생각하세요?
+How far each piece moved	각 조각이 움직인 정도
+How loud	세기
+How many blocks it reaches	영향을 주는 블록 수
+If the random push changes the answer as much, it is the push and not the behaviour.	무작위로 밀어도 답이 그만큼 바뀐다면, 행동이 아니라 미는 힘 때문입니다.
+In games it had not played before, it gets {} points; before {}.	해 본 적 없는 게임에서 {}점을 얻습니다. 전에는 {}점이었습니다.
+It answers about a graph whose answers are known. Small changes that answer better are kept. Blank: the graph it was made for.	답이 알려진 그래프에 대해 답합니다. 더 잘 답하는 작은 변경이 남습니다. 비워 두면 이 모델이 만들어진 대상 그래프를 씁니다.
+It answers with {} numbers: {}…	숫자 {}개로 답합니다: {}…
+It cannot stand there.	거기에는 놓을 수 없습니다.
+It guesses what its users chose last. Small changes that guess better are kept. No data is needed when its own is beside it.	사용자들이 마지막에 무엇을 골랐는지 추측합니다. 더 잘 맞히는 작은 변경이 남습니다. 자체 데이터가 옆에 있으면 데이터는 필요 없습니다.
+It has grown	커졌다
+It holds no numbers that can be read.	읽을 수 있는 숫자가 없습니다.
+It is damaged	손상되었다
+It is there already.	이미 거기에 있습니다.
+It plays its own game again and again. Small changes that win more points are kept. No data is needed.	자기 게임을 거듭해서 합니다. 점수를 더 따는 작은 변경이 남습니다. 데이터는 필요 없습니다.
+Its error on what was kept back went from {} to {} (less is better).	남겨 둔 데이터에서의 오차가 {}에서 {}(으)로 바뀌었습니다(작을수록 좋음).
+Its game is not built in.	이 모델의 게임은 내장되어 있지 않습니다.
+Keep it	간직하기
+Keep the length of the weights	가중치의 길이 유지
+Keep the list to do the same again later. Or save a whole new model when you like the result.	목록을 보관하면 나중에 똑같이 다시 할 수 있습니다. 결과가 마음에 들면 새 모델로 통째로 저장해도 됩니다.
+Let a piece go	조각 놓기
+Let go and it changes places with {}	놓으면 {}와(과) 자리를 바꿉니다
+Let go to double {}	놓으면 {}을(를) 두 배로 합니다
+Let go to put it at the end	놓으면 맨 끝에 들어갑니다
+Let go to put it before {}	놓으면 {} 앞에 들어갑니다
+Let go to put {} back	놓으면 {}을(를) 다시 넣습니다
+Let go to silence {}	놓으면 {}을(를) 끕니다
+Let go to take {} out	놓으면 {}을(를) 뺍니다
+Look at two things. Does it do the new job better? And can it still do what it could before?	두 가지를 보세요. 새 일을 더 잘하나요? 그리고 전에 하던 것도 여전히 할 수 있나요?
+Looking for the behaviour	행동을 찾는 중
+Make it smaller, change its format, merge it or add a LoRA	더 작게 만들기, 형식 바꾸기, 병합하기, LoRA 추가하기
+Make more changes. How big does the list get?	변경을 더 해 보세요. 목록은 얼마나 커질까요?
+Makes models smaller, changes their format, merges them and adds adapters.	모델을 더 작게 만들고, 형식을 바꾸고, 병합하고, 어댑터를 추가합니다.
+Many at once	한꺼번에 여러 개
+Measure both	둘 다 측정
+Measuring both models	두 모델을 측정하는 중
+Meet Mindbreaker. Take any model apart, move a piece, and see at once how its answers change.	Mindbreaker를 만나 보세요. 어떤 모델이든 분해하고 조각을 옮기면서 답이 어떻게 달라지는지 바로 볼 수 있습니다.
+Middle of the brush	브러시의 중심
+Mindbreaker	Mindbreaker
+Mindbreaker: move, silence or change any part of any model, and see what it does.	Mindbreaker: 어떤 모델의 어느 부분이든 옮기거나 끄거나 바꾸고, 어떻게 되는지 봅니다.
+ModelDive cannot run this kind of model, so changes are made without a try. They can still be saved.	ModelDive는 이런 종류의 모델을 실행할 수 없어서, 시험해 보지 않고 변경합니다. 그래도 저장할 수 있습니다.
+Models in 3-D	3D로 보는 모델
+Move a piece	조각 옮기기
+My own texts	내 글
+No change helped with examples it had not seen, so the model stays as it was.	처음 보는 예시에서 도움이 된 변경이 없어서 모델은 그대로입니다.
+No clear direction: the best block, {}, sorts {} of {} texts, and a coin sorts half.	뚜렷한 방향이 없습니다. 가장 좋은 블록 {}이(가) 맞게 나눈 글은 {} / {}개인데, 동전을 던져도 절반은 맞습니다.
+No examples were found. Give a table with the answer in its last column, or a folder with one folder of pictures for each answer.	예시를 찾지 못했습니다. 마지막 열에 답이 있는 표나, 답마다 그림 폴더가 하나씩 든 폴더를 주세요.
+No, never	아니요, 절대 안 된다
+Nothing is changed yet.	아직 바뀐 것이 없습니다.
+Nothing is changed yet. Drag a block, or turn something in the tools on the side.	아직 바뀐 것이 없습니다. 블록을 드래그하거나 옆의 도구에서 무언가를 조절해 보세요.
+Nothing is changed yet. What you change can be kept here as a copy.	아직 바뀐 것이 없습니다. 바꾼 것은 여기에서 사본으로 간직할 수 있습니다.
+Nothing to take apart	분해할 것이 없습니다
+Of them zero	그중 0인 것
+Off by, on average	평균 오차
+On examples it was not taught with, it is off by {} on average; before by {}.	가르치지 않은 예시에서 평균 오차는 {}, 전에는 {}였습니다.
+On examples it was not taught with, its answers are {} of the way to the right ones; before {}.	가르치지 않은 예시에서 답이 정답까지 가는 길의 {}만큼 왔습니다. 전에는 {}였습니다.
+On examples it was not taught with, {} are right; before {}.	가르치지 않은 예시에서 정답은 {}, 전에는 {}였습니다.
+On this question. Others may need it.	이 질문에서는 그렇습니다. 다른 질문에는 필요할 수 있어요.
+Only the changes were saved, because a full copy is not possible: {}.	전체 사본을 만들 수 없어 변경만 저장했습니다: {}.
+Open a model first	먼저 모델을 여세요
+Open the original again	원본 다시 열기
+Open the other model first.	먼저 다른 모델을 여세요.
+Opening the other model	다른 모델을 여는 중
+Opens every common model file, looks at any weight, and never runs code hidden in a file.	널리 쓰이는 모델 파일을 모두 열고 어떤 가중치든 보여 줍니다. 파일에 숨은 코드는 절대 실행하지 않습니다.
+Own data to test with (may stay blank)	시험할 내 데이터 (비워 두어도 됨)
+Own text to test with (may stay blank)	시험할 내 글 (비워 두어도 됨)
+Pipelines you draw	그려서 만드는 파이프라인
+Points in its game	게임 점수
+Points {}° away from the clearest block; its length is {}	가장 뚜렷한 블록과 {}° 어긋나 있고, 길이는 {}입니다
+Polite / Rude	공손함 / 무례함
+Press Ask both.	"둘 다 묻기"를 누르세요.
+Push it	밀기
+Put it in here	여기에 넣기
+Random noise added	더한 무작위 노이즈
+Random push (to compare)	무작위 밀기 (비교용)
+Reading models	모델 읽기
+Reading ordinary text with both	두 모델로 평범한 글을 읽는 중
+Row {} changed	행 {} 변경됨
+Row {}, column {}	행 {}, 열 {}
+Running models	모델 실행
+Same next word	다음 단어 일치
+Save a copy…	사본 저장…
+Save and more	저장 및 기타
+Save only the changes…	변경만 저장…
+Save the changed model	바꾼 모델 저장
+Saved: {} ({})	저장됨: {} ({})
+Saving the changed model	바꾼 모델을 저장하는 중
+Seconds for the test	시험에 걸린 초
+Seeing how far each part moved	각 부분이 얼마나 움직였는지 보는 중
+Seeing how it does now	지금 얼마나 잘하는지 보는 중
+Seeing your examples through the model	예시를 모델에 통과시키는 중
+Separation	구분 정도
+Set to	값 지정
+Shows what an answer relies on, how healthy the weights are and how good the model is.	답이 무엇에 기대는지, 가중치가 얼마나 건강한지, 모델이 얼마나 좋은지 보여 줍니다.
+Silence it	끄기
+Silence the column	열 끄기
+Silence the row	행 끄기
+Silenced. Drag it back to wake it.	꺼져 있습니다. 다시 끌어오면 깨어납니다.
+Smaller models are often made this way, after a careful test.	작은 모델은 꼼꼼한 시험을 거쳐 이런 식으로 만들 때가 많습니다.
+Smallest weights set to zero	0으로 만들 가장 작은 가중치
+Solid	솔리드
+Some blocks are missed at once. Others are hardly missed, because their neighbours do a similar job.	빠지면 바로 티가 나는 블록이 있습니다. 거의 티가 나지 않는 블록도 있는데, 이웃 블록이 비슷한 일을 하기 때문입니다.
+Start with another model	다른 모델로 시작한다
+Step {}	{}단계
+Step {} of {}, loss {}	{}단계 / {}, 손실 {}
+Story / Facts	이야기 / 사실
+Strength of the change	변경의 강도
+Sure / Careful	확신 / 신중
+Take a model apart	모델 분해하기
+Take a model apart with your mouse. Drag its blocks, change its weights, find a habit and remove it, teach it with your data, and see both answers side by side.	마우스로 모델을 분해하세요. 블록을 드래그하고, 가중치를 바꾸고, 습관을 찾아 없애고, 내 데이터로 가르치고, 두 답을 나란히 볼 수 있습니다.
+Take any model apart by hand: drag blocks, paint weights, change behaviours, teach it, and compare it with the original	어떤 모델이든 손으로 분해하기: 블록을 드래그하고, 가중치를 칠하고, 행동을 바꾸고, 가르치고, 원본과 비교합니다
+Take blocks out. Which ones can the model do without?	블록을 빼 보세요. 모델은 어떤 블록 없이도 괜찮을까요?
+Take it apart	분해해 보기
+Take it out	빼기
+Take out or push a behaviour	행동을 빼거나 밀기
+Taken out. Drag it back to put it in again.	빠져 있습니다. 다시 끌어오면 들어갑니다.
+Talk with it	모델과 대화하기
+Taught with your data	내 데이터로 가르침
+Taught with {} examples, judged by {}.	예시 {}개로 가르치고 {}개로 평가했습니다.
+Teach	가르치기
+Teach with data	데이터로 가르치기
+Teaching the model	모델을 가르치는 중
+Test it on many questions first	먼저 많은 질문으로 시험한다
+Text, pictures, sound, tables, graphs, forecasts, games and biology, on your processor or graphics card.	텍스트, 그림, 소리, 표, 그래프, 예측, 게임, 생물학까지, 내 프로세서나 그래픽 카드에서 실행합니다.
+Texts with a behaviour and texts without it show where in the model it lives. Then take it out, or push it in.	어떤 행동이 담긴 글과 담기지 않은 글을 주면 그 행동이 모델의 어디에 있는지 알 수 있습니다. 그런 다음 빼거나 밀어 넣으세요.
+Texts with it, one on each line	행동이 담긴 글, 한 줄에 하나씩
+Texts without it, one on each line	행동이 없는 글, 한 줄에 하나씩
+The app follows the list while it reads the file. The file itself stays as it was.	앱은 파일을 읽으면서 목록을 따릅니다. 파일 자체는 그대로입니다.
+The blocks of that model have other shapes, so they do not fit in this one.	그 모델의 블록은 모양이 달라서 이 모델에 맞지 않습니다.
+The brush covers {}% here	브러시가 여기를 {}% 덮습니다
+The change is kept in a list of its own.	변경은 따로 있는 목록에 보관됩니다.
+The choices of its users are not beside this model, so nothing can tell whether it recommends better.	사용자들이 고른 기록이 이 모델 옆에 없어, 추천이 더 나아졌는지 판단할 수 없습니다.
+The data has {} different answers and the model can give {}.	데이터에는 서로 다른 답이 {}가지 있고, 모델이 낼 수 있는 답은 {}가지입니다.
+The data: a file or a folder	데이터: 파일 또는 폴더
+The file was only read, never written.	파일은 읽기만 했을 뿐, 쓴 적이 없습니다.
+The game this policy plays is not built in, so nothing can tell whether it plays better.	이 정책이 하는 게임이 내장되어 있지 않아, 더 잘하게 되었는지 판단할 수 없습니다.
+The model as it was and as it is now answer the same question	원래 모델과 지금 모델이 같은 질문에 답합니다
+The model has changed since; measure again.	그 뒤로 모델이 바뀌었습니다. 다시 측정하세요.
+The model is still waking up. Try again in a moment.	모델이 아직 깨어나는 중입니다. 잠시 후 다시 시도하세요.
+The new job: {}. Old skills: {}	새 일: {}. 기존 능력: {}
+The new value, such as 0.5	새 값 (예: 0.5)
+The open model already has changes in front of its file. New changes go on from them.	열린 모델에는 파일 위에 얹은 변경이 이미 있습니다. 새 변경은 거기서 이어집니다.
+The order counts too. In the middle of a big model two neighbours can often change places. The first and the last block cannot.	순서도 중요합니다. 큰 모델의 가운데에서는 이웃한 두 블록이 자리를 바꿔도 괜찮을 때가 많습니다. 첫 블록과 마지막 블록은 그럴 수 없습니다.
+The original file never changes	원본 파일은 절대 바뀌지 않습니다
+The table has no column with the answers.	표에 답이 있는 열이 없습니다.
+Then there are three suspects.	그러면 의심할 것이 셋이 됩니다.
+There are too few examples with an answer.	답이 있는 예시가 너무 적습니다.
+There is no file or folder {}	{} 파일이나 폴더가 없습니다
+There is no text in this file.	이 파일에는 글이 없습니다.
+These columns to {}	이 열들을 {}로
+These rows to {}	이 행들을 {}로
+These two have other shapes, so one cannot take the place of the other.	이 둘은 모양이 달라서 서로를 대신할 수 없습니다.
+This block is taken out. Put it back to change its weights.	이 블록은 빠져 있습니다. 가중치를 바꾸려면 다시 넣으세요.
+This file holds no weights that can be changed.	이 파일에는 바꿀 수 있는 가중치가 없습니다.
+This kind of model has no way to be judged by data.	이런 종류의 모델은 데이터로 평가할 방법이 없습니다.
+This model does not make pictures.	이 모델은 그림을 만들지 않습니다.
+This model is too large to be opened again for every try. Use Train, or a smaller one of its kind.	이 모델은 너무 커서 시도할 때마다 다시 열 수 없습니다. "학습"을 사용하거나 같은 종류의 더 작은 모델을 쓰세요.
+This voice needs more than a text to speak. Save the changed model and open it in Speak to hear it.	이 음성 모델이 말하려면 글만으로는 부족합니다. 바꾼 모델을 저장하고 "말하기"에서 열어 들어 보세요.
+To change a model you do not need a second copy of it. A short list is enough: this part out, that part louder.	모델을 바꾸는 데 사본이 하나 더 필요하지는 않습니다. 짧은 목록이면 충분합니다. 이 부분은 빼고, 저 부분은 더 세게.
+Too early. One of the changes may be good.	너무 이릅니다. 변경 중 하나는 좋은 것일 수도 있어요.
+Too many numbers to show. Rows, columns and the whole can still be changed below.	숫자가 너무 많아 보여 줄 수 없습니다. 행, 열, 전체는 아래에서 바꿀 수 있습니다.
+Train or fine-tune with every setting	모든 설정으로 학습 또는 미세 조정하기
+Training models	모델 학습
+Try {} of {}, best so far {}	시도 {} / {}, 지금까지 최고 {}
+Turn a piece up, down or out	조각을 키우거나 줄이거나 끄기
+Turn round	뒤집기
+Turn the change up. Where is the best place to stop?	변경을 더 세게 해 보세요. 어디서 멈추는 것이 가장 좋을까요?
+Undo one, and measure again	하나를 되돌리고 다시 측정한다
+Undone: {}	실행 취소됨: {}
+Use it in the whole app	앱 전체에서 사용
+Use the example: {}	예시 사용: {}
+Waiting its turn	차례를 기다리는 중
+Waking the changed model	바꾼 모델을 깨우는 중
+Weighing both models	두 모델의 가중치를 살피는 중
+Weighs both models and lets both read ordinary text, or your own.	두 모델의 가중치를 살피고, 두 모델에게 평범한 글이나 내 글을 읽게 합니다.
+Weighs both models and shows how far each piece moved. With your own data it also says how good the answers are.	두 모델의 가중치를 살피고 각 조각이 얼마나 움직였는지 보여 줍니다. 내 데이터가 있으면 답이 얼마나 좋은지도 알려 줍니다.
+What both models are asked	두 모델에 묻는 내용
+What was learned belongs to weights that this file names in its own way. Use Train for this model.	배운 내용이 들어갈 가중치에 이 파일은 고유한 이름을 붙였습니다. 이 모델에는 "학습"을 사용하세요.
+Without block 5 the answer stays the same. May you delete the block?	블록 5가 없어도 답이 똑같습니다. 이 블록을 지워도 될까요?
+Words it hesitates between	망설이는 단어 수
+Write numbers from 0 to {}, such as 0-15, 20.	0부터 {}까지의 숫자를 0-15, 20처럼 쓰세요.
+X-ray	엑스레이
+Yes, it is useless	네, 쓸모없다
+Yes. Now you see what each change does.	맞아요. 이제 각 변경이 무엇을 하는지 보입니다.
+Yes. One question is not enough.	맞아요. 질문 하나로는 부족합니다.
+Yes. Take the change off the list and all is as before.	맞아요. 목록에서 그 변경을 빼면 모두 전과 같습니다.
+You changed a model. Is it better now? Ask the old one and the new one the same questions.	모델을 바꿨습니다. 이제 더 나아졌을까요? 이전 모델과 새 모델에 같은 질문을 해 보세요.
+You made two changes, and the model got worse. What now?	두 가지를 바꿨더니 모델이 나빠졌습니다. 이제 어떻게 할까요?
+You try a change and do not like it. What happened to your model file?	변경을 하나 해 봤는데 마음에 들지 않습니다. 모델 파일은 어떻게 되었을까요?
+Your open model, in pieces. Drag a block to move it, away from the model to take it out, and see at once what the model says without it. Every change is a try: the original file never changes.	열린 모델을 조각으로 나눈 모습입니다. 블록을 드래그하면 옮겨지고, 모델에서 멀리 끌면 빠집니다. 그 블록이 없을 때 모델이 뭐라고 하는지 바로 볼 수 있습니다. 모든 변경은 시험일 뿐, 원본 파일은 절대 바뀌지 않습니다.
+another answer	다른 답
+block 1 a bit louder	블록 1 조금 세게
+block 2 at half	블록 2 절반
+block 5 out	블록 5 빼기
+block 7 twice	블록 7 두 번
+blocks 4 and 5 swapped	블록 4와 5 교환
+leans {} (1 with, -1 without)	기울기 {} (1은 있음, -1은 없음)
+model file	모델 파일
+noise in block 3	블록 3에 노이즈
+old skills	기존 능력
+out ↑ in ↓	출력 ↑ 입력 ↓
+the list: {} KB	목록: {} KB
+the model that runs	실행되는 모델
+the new job	새 일
+was	이전
+{} (changed)	{} (변경됨)
+{} alike	{} 일치
+{} as it was	{} 원래대로
+{} changed	{} 변경됨
+{} changed places	{} 자리 바꿈
+{} doubled	{} 두 배로 함
+{} has no blocks named like these.	{}에는 이런 이름의 블록이 없습니다.
+{} moved	{} 옮김
+{} numbers painted	숫자 {}개를 칠함
+{} taken out	{} 뺌
+{} words a second	초당 {}단어
+{} {} of {}	{} {} / {}
+{}: drag it along the model to move it, or away from it to take it out	{}: 모델을 따라 드래그하면 옮겨지고, 모델에서 멀리 끌면 빠집니다
+3-D scene	3-D 장면
+Add questions of your own.	내 질문을 추가하세요.
+Add the example to see how a plugin works.	예시를 추가해 플러그인이 어떻게 움직이는지 보세요.
+Add two or more models here.	여기에 모델을 두 개 이상 추가하세요.
+After some rounds you see which one you really prefer.	몇 번 하고 나면 정말 더 마음에 드는 쪽을 알게 됩니다.
+And as a program you can copy.	복사할 수 있는 프로그램으로도 볼 수 있습니다.
+And some that do not.	그렇지 않은 글도 넣으세요.
+Ask the model something.	모델에게 무언가 물어보세요.
+Ask the old and the new model the same question.	이전 모델과 새 모델에게 같은 질문을 하세요.
+Ask what you like, and choose the better answer.	마음대로 묻고, 더 나은 답을 고르세요.
+Build a world out of what the model just did.	모델이 방금 한 일로 월드를 만드세요.
+Build one model from all slices, and see whether it still makes sense.	모든 조각으로 모델 하나를 만들고, 여전히 말이 되는지 보세요.
+Can the file run hidden code? The answer is here.	이 파일이 숨은 코드를 실행할 수 있을까요? 답은 여기 있습니다.
+Change its sizes, and see at once how big it gets.	크기를 바꾸면 얼마나 커지는지 바로 보입니다.
+Change one word of the prompt.	프롬프트에서 한 단어를 바꾸세요.
+Change the size, and see how much more work it takes.	크기를 바꾸고, 일이 얼마나 늘어나는지 보세요.
+Check it: take a part out, and see whether the answer falls.	확인해 보세요. 한 부분을 빼고 답이 무너지는지 봅니다.
+Check what the card says against the file itself.	카드에 적힌 내용을 파일 자체와 맞춰 보세요.
+Choose a kind of change.	변경 종류를 고르세요.
+Choose a model file or a folder to keep an eye on.	지켜볼 모델 파일이나 폴더를 고르세요.
+Choose a neuron by its number, or leave it empty.	뉴런을 번호로 고르거나 비워 두세요.
+Choose a pair, such as positive and negative.	긍정과 부정처럼 짝을 고르세요.
+Choose a person, or write what somebody has liked so far.	사람을 고르거나, 누군가가 지금까지 좋아한 것을 쓰세요.
+Choose a question about the model.	모델에 대한 질문을 고르세요.
+Choose a result to see what is in it, then open it.	결과를 골라 안에 무엇이 있는지 본 다음 여세요.
+Choose a second model.	두 번째 모델을 고르세요.
+Choose a text, or write your own.	글을 고르거나 직접 쓰세요.
+Choose a training folder with several saved steps.	저장된 단계가 여러 개 있는 학습 폴더를 고르세요.
+Choose an exercise from this list.	이 목록에서 연습을 고르세요.
+Choose another model.	다른 모델을 고르세요.
+Choose another voice or speed.	다른 목소리나 속도를 고르세요.
+Choose any page of the app.	앱의 어느 페이지든 고르세요.
+Choose how deep the explanations go.	설명을 얼마나 깊이 볼지 고르세요.
+Choose how far it looks ahead.	얼마나 앞까지 볼지 고르세요.
+Choose how hard to push.	얼마나 세게 밀지 고르세요.
+Choose one, and its numbers show beside the list.	하나를 고르면 목록 옆에 숫자가 나옵니다.
+Choose the data and the kind of model here.	데이터와 모델 종류를 여기서 고르세요.
+Choose the kind of model, and see its size before you download it.	모델 종류를 고르고, 다운로드하기 전에 크기를 확인하세요.
+Choose the layer to look at.	살펴볼 층을 고르세요.
+Choose the model. The open one is taken by itself.	모델을 고르세요. 열려 있는 모델은 저절로 선택됩니다.
+Choose what to look for, such as the feeling of a text.	글에 담긴 감정처럼, 무엇을 찾을지 고르세요.
+Choose what you need. This one is a good start for most computers.	필요한 것을 고르세요. 대부분의 컴퓨터에는 이것으로 시작하면 좋습니다.
+Choose where the model will run. Here you see where it fits.	모델을 어디서 돌릴지 고르세요. 어디에 들어가는지 여기 나옵니다.
+Choose which layers it takes.	어느 층을 가져올지 고르세요.
+Choose which weak points to test.	어떤 약점을 테스트할지 고르세요.
+Choose who the explanation is for.	누구를 위한 설명인지 고르세요.
+Choose your language. The app has 25.	언어를 고르세요. 앱에는 25개가 있습니다.
+Clean it with one press. Every step can be undone.	한 번 눌러 정리하세요. 모든 단계는 되돌릴 수 있습니다.
+Click it to take a model apart	클릭하면 모델을 분해합니다
+Colour the points by a column.	열을 기준으로 점에 색을 입히세요.
+Colour the words by how sure the model was of each.	모델이 얼마나 확신했는지에 따라 단어에 색을 입힙니다.
+Come closer with these buttons, or by scrolling.	이 버튼이나 스크롤로 가까이 가세요.
+Compare all your earlier trainings.	이전 학습을 모두 비교하세요.
+Compare two prompts on the same task.	같은 과제로 두 프롬프트를 비교하세요.
+Compare two texts, such as one with a mistake and one without.	실수가 있는 글과 없는 글처럼 두 글을 비교하세요.
+Compare with earlier runs and other models.	이전 실행이나 다른 모델과 비교하세요.
+Compare with other machines.	다른 기계와 비교하세요.
+Connect an AI assistant with this.	이것으로 AI 어시스턴트를 연결하세요.
+Connect the assistant here.	여기서 어시스턴트를 연결하세요.
+Copy a line to try it in a terminal.	한 줄을 복사해 터미널에서 해 보세요.
+Copy the commands that start it there.	그곳에서 시작하는 명령을 복사하세요.
+Drag blocks onto the canvas and connect them.	블록을 캔버스로 끌어다 놓고 연결하세요.
+Drag the pieces of a model, change its weights, teach it with your data, and compare both answers. The original file never changes.	모델의 조각을 끌고, 가중치를 바꾸고, 내 데이터로 가르치고, 두 답을 비교해 보세요. 원본 파일은 절대 바뀌지 않습니다.
+Drop a file here, or write the name of a dataset.	파일을 여기에 놓거나 데이터셋 이름을 쓰세요.
+Drop a picture here, or use the example.	그림을 여기에 놓거나 예시를 쓰세요.
+Drop a recording here, or use the example.	녹음을 여기에 놓거나 예시를 쓰세요.
+Drop a table of numbers over time here, or use the example.	시간에 따른 숫자 표를 여기에 놓거나 예시를 쓰세요.
+Drop the logs of a training here.	학습 로그를 여기에 놓으세요.
+Drop your own file here, or keep the example.	내 파일을 여기에 놓거나, 예시를 그대로 쓰세요.
+Every block is a part of your model. Drag one away to take it out, or to a new place.	블록 하나하나가 모델의 부분입니다. 밖으로 끌면 빠지고, 새 자리로 옮길 수도 있습니다.
+Every dot is one thing, every line a link. Pull to look around, click a dot to choose it.	점은 하나의 대상, 선은 연결입니다. 끌어서 둘러보고, 점을 클릭해 고르세요.
+Every number gives another picture. Press for the next one.	숫자마다 다른 그림이 나옵니다. 누르면 다음 그림입니다.
+Every page shows you around	모든 페이지가 직접 안내합니다
+Every part of the model is a box. Click one to read what it does.	모델의 모든 부분이 상자입니다. 클릭하면 무슨 일을 하는지 읽을 수 있습니다.
+Every place in this landscape is a slightly different model.	이 지형의 모든 자리는 조금씩 다른 모델입니다.
+Every point is a word. Hold and pull to turn the cloud.	점 하나가 단어 하나입니다. 누른 채 끌면 구름이 돌아갑니다.
+Every point is one row. Pull to turn, click a point to read it.	점 하나가 행 하나입니다. 끌어서 돌리고, 점을 클릭해 읽으세요.
+Every square is one attention head. The colours show what it is good at.	네모 하나가 어텐션 헤드 하나입니다. 색은 무엇을 잘하는지 보여 줍니다.
+Every word you do not know is explained here with a picture.	모르는 말은 여기서 그림과 함께 설명합니다.
+Everything the app can do has a name you can write here.	앱이 할 수 있는 모든 일에는 여기에 쓸 수 있는 이름이 있습니다.
+Explain gravity in one sentence	중력을 한 문장으로 설명해 줘
+Fill an empty part with what is known about the model.	빈 부분을 모델에 대해 알려진 내용으로 채우세요.
+Find a word among them.	그 안에서 단어를 찾으세요.
+Find empty, doubled and strange rows.	비어 있거나 겹치거나 이상한 행을 찾으세요.
+Find every model on this computer.	이 컴퓨터에 있는 모든 모델을 찾으세요.
+Find out whether the test was already in the training data.	테스트가 이미 학습 데이터에 있었는지 알아보세요.
+Find out which words and layers made the answer.	어떤 단어와 층이 답을 만들었는지 알아보세요.
+Find out why it chose one word and not another.	왜 다른 단어가 아니라 그 단어를 골랐는지 알아보세요.
+Find rows whose label looks wrong.	레이블이 잘못돼 보이는 행을 찾으세요.
+Find the block you need.	필요한 블록을 찾으세요.
+Find the layer where the two part ways.	둘이 갈라지는 층을 찾으세요.
+Find the layers that know it.	그것을 아는 층을 찾으세요.
+Find where in the model this idea lives.	이 개념이 모델의 어디에 있는지 찾으세요.
+Fly through the layers from the first to the last.	첫 층부터 마지막 층까지 날아가 보세요.
+Follow one word through all layers.	한 단어를 모든 층에서 따라가 보세요.
+Gather the changes in a recipe.	변경을 레시피에 모으세요.
+Give a text the model may have learned by heart.	모델이 통째로 외웠을 만한 글을 넣으세요.
+Give texts that have something in common.	공통점이 있는 글을 몇 개 넣으세요.
+Go from layer to layer: dots learn from the dots they are linked to.	층에서 층으로 가 보세요. 점은 연결된 점에게서 배웁니다.
+Go step by step to see what each layer does.	한 단계씩 가며 각 층이 하는 일을 보세요.
+Go through the layers and heads. Each one looks for something else.	층과 헤드를 하나씩 살펴보세요. 저마다 다른 것을 찾습니다.
+Go through the picture one step at a time.	그림을 한 번에 한 단계씩 살펴보세요.
+Go to another layer.	다른 층으로 가세요.
+Good morning! How are you?	좋은 아침이에요! 잘 지내세요?
+Got it	알겠어요
+Have it read aloud as it plays.	재생하는 동안 소리 내어 읽게 하세요.
+Hello, world!	안녕, 세상아!
+Hold and pull to look around, scroll to walk in.	누른 채 끌어 둘러보고, 스크롤해서 걸어 들어가세요.
+Hold and pull to turn it, scroll to come closer.	누른 채 끌면 돌아가고, 스크롤하면 가까워집니다.
+Hold and pull to turn the model round.	누른 채 끌면 모델이 돌아갑니다.
+I love this	이거 정말 좋아요
+It is kept with the model and the place you were at.	모델과 그때 있던 자리와 함께 보관됩니다.
+Its wrong answers gather here, sorted by kind of mistake.	틀린 답이 실수 종류별로 여기에 모입니다.
+Keep it as a sound file.	소리 파일로 간직하세요.
+Know some of it already? A few questions find your place.	이미 좀 아시나요? 질문 몇 개로 시작할 곳을 찾아 드립니다.
+Knowing is not using. This checks whether it matters.	아는 것과 쓰는 것은 다릅니다. 정말 영향을 주는지 여기서 확인합니다.
+Lay out the words as points in space.	단어를 공간 속 점으로 펼치세요.
+Layer 3 looks strange	층 3이 이상해 보인다
+Leave out one expert after another, and see which ones the model needs.	전문가를 하나씩 빼면서 모델에 필요한 것이 누구인지 보세요.
+Lessons can be read aloud. Turn the voice on or off here.	레슨을 소리 내어 읽어 줍니다. 음성은 여기서 켜고 끄세요.
+Let a model read a protein and say what a change would do.	모델에게 단백질을 읽히고, 변화가 무엇을 일으킬지 들어 보세요.
+Let the app find groups in it.	앱이 그 안에서 그룹을 찾게 하세요.
+Let the model read many texts, and see what wakes each feature.	모델에게 많은 글을 읽히고, 무엇이 각 특징을 깨우는지 보세요.
+Listen to the voice. It is made on your computer.	목소리를 들어 보세요. 내 컴퓨터에서 만들어집니다.
+Listen to the weights as music.	가중치를 음악으로 들어 보세요.
+Look for new kinds of models in other projects.	다른 프로젝트에서 새로운 종류의 모델을 찾아보세요.
+Look for private things it may give away.	모델이 흘릴 수 있는 개인 정보를 찾아보세요.
+Look further around, or closer.	더 멀리 둘러보거나 더 가까이 보세요.
+Look through every token the model knows.	모델이 아는 모든 토큰을 살펴보세요.
+Look up any word here. Each has its own picture.	어떤 말이든 여기서 찾아보세요. 저마다 그림이 있습니다.
+Low is careful, high is more surprising.	낮으면 신중하고, 높으면 더 뜻밖입니다.
+Measure how fast this computer really is.	이 컴퓨터가 실제로 얼마나 빠른지 재 보세요.
+Measure where the time goes, layer by layer.	시간이 어디에 드는지 층마다 재 보세요.
+Mindbreaker takes a model apart, so you can change its pieces.	Mindbreaker는 모델을 분해해서 조각을 바꿀 수 있게 해 줍니다.
+Mindbreaker: take any model apart	Mindbreaker: 어떤 모델이든 분해하기
+More creativity gives more surprising words.	창의성을 높이면 더 뜻밖의 단어가 나옵니다.
+Move over one to read its numbers.	하나에 마우스를 올리면 숫자를 읽을 수 있습니다.
+Never show these	다시 보지 않기
+Open a messy example, or a table of your own.	지저분한 예시나 내 표를 여세요.
+Open an example of an agent at work.	에이전트가 일하는 예시를 여세요.
+Open an example, or a file of your own.	예시나 내 파일을 여세요.
+Open one to play it again, as it happened.	하나를 열면 그때 그대로 다시 재생됩니다.
+Open one with a press.	한 번 눌러 여세요.
+Or ask a question of your own.	직접 질문해도 됩니다.
+Or drop a model file anywhere on this window to open it.	모델 파일을 이 창 아무 데나 놓아도 열립니다.
+Or go through it line by line and watch every value.	한 줄씩 따라가며 모든 값을 볼 수도 있습니다.
+Or look for relatives among all your models.	내 모든 모델 가운데서 친척을 찾아볼 수도 있습니다.
+Or save it as a file.	파일로 저장해도 됩니다.
+Or see the same words on a flat map.	같은 단어를 평면 지도에서 볼 수도 있습니다.
+Or take one of the ready ideas.	준비된 아이디어 중에서 골라도 됩니다.
+Or take one that comes with the app.	앱에 들어 있는 모델을 써도 됩니다.
+Or teach a finished model something new with your own data.	완성된 모델에게 내 데이터로 새로운 것을 가르쳐도 됩니다.
+Or test it here at once.	여기서 바로 테스트해도 됩니다.
+Or try many words at once.	한 번에 여러 단어를 시험해도 됩니다.
+Or walk around inside it with a headset.	헤드셋을 쓰고 안을 걸어 다닐 수도 있습니다.
+Other kinds of models are here to compare with yours.	다른 종류의 모델도 있으니 내 모델과 비교해 보세요.
+Pages no longer show what to do when you first open them. Settings brings it back.	이제 페이지를 처음 열어도 무엇을 할 수 있는지 보여 주지 않습니다. 설정에서 다시 켤 수 있습니다.
+Parts of one are put into the other, to find the part that decides.	한쪽의 부분을 다른 쪽에 넣어, 답을 결정하는 부분을 찾습니다.
+Play it again and see every step it took.	다시 재생해서 거친 단계를 모두 보세요.
+Practice what you learned with short exercises.	배운 것을 짧은 연습으로 익히세요.
+Press here to see the model at work, step by step.	여기를 누르면 모델이 일하는 모습을 한 단계씩 볼 수 있습니다.
+Pull the map to move it. Click a part to read what it does.	지도를 끌어 움직이세요. 부분을 클릭하면 무슨 일을 하는지 나옵니다.
+Pull to move the plan, scroll to come closer.	끌면 도면이 움직이고, 스크롤하면 가까워집니다.
+Pull to turn it. Valleys are good models.	끌어서 돌리세요. 골짜기가 좋은 모델입니다.
+Push the model toward a word, and see how its answer changes.	모델을 어떤 단어 쪽으로 밀고, 답이 어떻게 바뀌는지 보세요.
+Read a genome along its whole length.	유전체를 처음부터 끝까지 읽으세요.
+Read every question with the model's answer.	모든 질문을 모델의 답과 함께 읽어 보세요.
+Read the answer with and without the push, side by side.	밀었을 때와 밀지 않았을 때의 답을 나란히 읽어 보세요.
+Reading a prompt and writing a word cost different work. Compare them.	프롬프트를 읽는 일과 단어를 쓰는 일은 드는 품이 다릅니다. 비교해 보세요.
+Run a test, and see how good or fast the model is.	테스트를 돌려 모델이 얼마나 좋거나 빠른지 보세요.
+Run it and see what it prints. Nothing on your computer can break.	실행해서 무엇이 출력되는지 보세요. 컴퓨터에서 망가지는 것은 없습니다.
+Run it to see which texts mean nearly the same.	실행해서 어떤 글의 뜻이 거의 같은지 보세요.
+Run it, and read the answer below.	실행하고 아래에서 답을 읽으세요.
+Run it, and see the numbers go through every layer.	실행하고, 숫자가 모든 층을 지나가는 것을 보세요.
+Run the whole flow, from left to right.	전체 흐름을 왼쪽에서 오른쪽으로 실행하세요.
+Save all of it as a report.	전부 보고서로 저장하세요.
+Save the card, ready to publish.	카드를 저장하면 바로 공개할 수 있습니다.
+Say in your own words what should change.	무엇을 바꾸고 싶은지 편한 말로 말해 주세요.
+Say what the picture should show.	그림에 무엇이 나와야 하는지 말해 주세요.
+Scan every weight, slice by slice.	모든 가중치를 한 단면씩 스캔하세요.
+Search Kaggle for models and data here.	Kaggle의 모델과 데이터는 여기서 검색하세요.
+Search more than a thousand algorithms.	천 개가 넘는 알고리즘을 검색하세요.
+See an example first.	먼저 예시를 보세요.
+See how much each word helped.	단어마다 얼마나 도움이 되었는지 보세요.
+See how much of it the model can say on its own.	모델이 혼자서 얼마나 말할 수 있는지 보세요.
+See how surprising each word is for the model. Lower is better.	단어마다 모델에게 얼마나 뜻밖인지 보세요. 낮을수록 좋습니다.
+See how the answer changes with it.	답이 어떻게 따라 바뀌는지 보세요.
+See how the model changed while it learned.	배우는 동안 모델이 어떻게 바뀌었는지 보세요.
+See it in charts.	차트로 보세요.
+See its curves, and what they say about it.	곡선과 그것이 말해 주는 것을 보세요.
+See the important ones first.	중요한 것부터 보세요.
+See the model's guess after every layer. Watch the answer come up.	층마다 모델의 추측을 보세요. 답이 떠오르는 모습이 보입니다.
+See the most important things to do on this page, acted out	이 페이지에서 가장 중요한 것들을 시범으로 보기
+See the result in another way.	결과를 다른 방식으로 보세요.
+See the same as a chance for each layer.	같은 것을 층별 확률로 보세요.
+See the sound as the model sees it.	모델이 보는 소리를 보세요.
+See the weights as a picture instead of numbers.	가중치를 숫자 대신 그림으로 보세요.
+See this for every layer. One that stands out deserves a look.	모든 층에서 확인하세요. 눈에 띄는 층은 살펴볼 만합니다.
+See what differs, from the shape down to every weight.	모양부터 가중치 하나하나까지 무엇이 다른지 보세요.
+See what each earlier choice did for the answer.	앞선 선택 하나하나가 답에 어떤 영향을 주었는지 보세요.
+See what is in every column.	열마다 무엇이 들어 있는지 보세요.
+See what the model costs with daily use.	매일 쓰면 모델에 비용이 얼마나 드는지 보세요.
+See what the model keeps in memory after every word.	단어마다 모델이 메모리에 무엇을 남기는지 보세요.
+See when it made up its mind about one word.	한 단어를 언제 결정했는지 보세요.
+See where it was sure and still wrong.	확신했는데도 틀린 곳을 보세요.
+See whether it stays the same when you ask again.	다시 물어도 그대로인지 보세요.
+See whether one was made from the other.	하나가 다른 하나로 만들어졌는지 보세요.
+See whether there is a newer version.	더 새로운 버전이 있는지 보세요.
+See whether your computer has room for this model.	내 컴퓨터에 이 모델이 들어갈 자리가 있는지 보세요.
+See which dots the model thinks are alike.	모델이 어떤 점들을 비슷하게 여기는지 보세요.
+See which expert takes care of which word.	어떤 전문가가 어떤 단어를 맡는지 보세요.
+See which experts the model has, and how big each one is.	모델에 어떤 전문가가 있고 각각 얼마나 큰지 보세요.
+See which languages need more tokens for the same words.	같은 말에 토큰이 더 많이 드는 언어를 보세요.
+See which parts of the model need the most memory.	모델의 어느 부분이 메모리를 가장 많이 쓰는지 보세요.
+See which parts of the picture it looked at.	그림의 어느 부분을 보았는지 확인하세요.
+See which parts work together to make the answer.	어떤 부분들이 함께 답을 만드는지 보세요.
+See which rows are hard for this model.	이 모델에게 어려운 행을 보세요.
+See which texts wake it, and what it does then.	어떤 글이 이 뉴런을 깨우고, 그때 무엇을 하는지 보세요.
+See which words each word looks back at.	단어마다 어떤 단어를 돌아보는지 확인하세요.
+See which words it looked at for each word it wrote.	단어를 쓸 때마다 어떤 단어를 보았는지 확인하세요.
+Set your electricity price.	전기 요금을 정하세요.
+Show me	보여 주기
+Show me on first visit	처음 열 때 보여 주기
+Show me what I can do on this page	이 페이지에서 할 수 있는 것 보여 주기
+Show only the rows with a word in them.	어떤 단어가 들어 있는 행만 표시하세요.
+Show them all again	모두 다시 보여 주기
+Show what to do the first time a page is opened	페이지를 처음 열 때 할 수 있는 것을 보여 줍니다
+Simple shows the everyday pages, Advanced shows all.	‘간편’은 자주 쓰는 페이지를, ‘고급’은 모두를 보여 줍니다.
+Spectra compare how the layers use their weights.	스펙트럼으로 층마다 가중치를 어떻게 쓰는지 비교합니다.
+Start again with nothing in its memory.	기억을 비우고 다시 시작하세요.
+Start from a known design.	잘 알려진 설계에서 시작하세요.
+Start here: a small model opens at once, without a download.	여기서 시작하세요. 작은 모델이 다운로드 없이 바로 열립니다.
+Start with the first lesson. Each one is short and has a moving picture.	첫 레슨부터 시작하세요. 모두 짧고, 움직이는 그림이 있습니다.
+Start, and watch the mistakes get fewer.	시작하고, 실수가 줄어드는 것을 지켜보세요.
+Still not clear? Ask in your own words.	아직 잘 모르겠나요? 편한 말로 물어보세요.
+Stop whenever you like, and go step by step.	언제든 멈추고 한 단계씩 가 보세요.
+Switch the best ones off, and see how much worse the model gets.	가장 좋은 헤드들을 끄고, 모델이 얼마나 나빠지는지 보세요.
+Take a slice of layers from a model.	모델에서 층 한 조각을 가져오세요.
+Take all your notes with you.	내 메모를 모두 가져가세요.
+Take an example text, or your own.	예시 글이나 내 글을 쓰세요.
+Take an example, or drop your own table.	예시를 쓰거나 내 표를 놓으세요.
+Take an example: two questions that differ in one word.	예시를 쓰세요. 한 단어만 다른 두 질문입니다.
+Take it as LaTeX or Markdown.	LaTeX이나 Markdown으로 가져가세요.
+Take the example quiz, or a file of your own questions.	예시 퀴즈나 내 질문 파일을 쓰세요.
+Take the example, or a file with a model's answers.	예시를 쓰거나, 모델의 답이 담긴 파일을 쓰세요.
+Teach a small helper that finds clearer features.	더 또렷한 특징을 찾는 작은 도우미를 가르치세요.
+Teach it with your own data. The original file never changes.	내 데이터로 가르치세요. 원본 파일은 절대 바뀌지 않습니다.
+Test the agent on many tasks at once.	한 번에 여러 과제로 에이전트를 테스트하세요.
+Test the model in Eval first.	먼저 ‘평가’에서 모델을 테스트하세요.
+Test whether the explanation holds.	설명이 맞는지 테스트하세요.
+The app then does each step of the search, and shows what it found.	그러면 앱이 한 단계씩 찾아보고 알아낸 것을 보여 줍니다.
+The assistant makes a plan. Nothing happens until you agree.	어시스턴트가 계획을 세웁니다. 동의하기 전에는 아무 일도 일어나지 않습니다.
+The brighter a place, the more it decides. Click it for details.	밝은 곳일수록 결정에 큰 몫을 합니다. 클릭하면 자세히 나옵니다.
+The capital of France is	프랑스의 수도는
+The cat sat because it was tired	고양이는 피곤해서 앉았다
+The cat sits on the mat	고양이가 매트 위에 앉아 있다
+The first time you open a page, a pointer acts out the most important things to do there.	페이지를 처음 열면 포인터가 그곳에서 가장 중요한 것들을 시범으로 보여 줍니다.
+The first time you open a page, a pointer acts out the most important things to do there. Press Show me at the top of a page to see them again.	페이지를 처음 열면 포인터가 그곳에서 가장 중요한 것들을 시범으로 보여 줍니다. 다시 보려면 페이지 위쪽의 ‘보여 주기’를 누르세요.
+The model answers again and again, each time with one part hidden.	모델이 매번 한 부분을 가린 채 거듭 답합니다.
+The model answers every question, and you see its score.	모델이 모든 질문에 답하고, 점수가 나옵니다.
+The model gets tricky questions, and you see which ones it fails.	모델이 까다로운 질문을 받고, 어디서 실패하는지 보입니다.
+The model reads all of it first, then writes its answer.	모델은 먼저 전부 읽고, 그다음 답을 씁니다.
+The model reads it once. Then click a word to see what it did with it.	모델이 한 번 읽습니다. 그다음 단어를 클릭하면 그 단어로 무엇을 했는지 보입니다.
+The model says how the line goes on, and how sure it is.	모델이 선이 어떻게 이어질지, 얼마나 확신하는지 말해 줍니다.
+The model says what it sees.	모델이 무엇이 보이는지 말합니다.
+The model says what they may like next.	다음에 무엇을 좋아할지 모델이 말해 줍니다.
+The model writes down what it hears.	모델이 들리는 것을 받아 적습니다.
+The model writes, and every layer's thoughts become a landscape.	모델이 글을 쓰면 층마다의 생각이 지형이 됩니다.
+The report says in words whether anything is wrong with the weights.	가중치에 문제가 있는지 보고서가 말로 알려 줍니다.
+The same in plain words.	같은 내용을 쉬운 말로 봅니다.
+The same steps as equations.	같은 단계를 수식으로 봅니다.
+The slowest parts come first.	가장 느린 부분이 맨 앞에 나옵니다.
+The spectrum shows how much of the matrix is really used.	스펙트럼은 행렬이 실제로 얼마나 쓰이는지 보여 줍니다.
+The table is brown	탁자는 갈색이다
+The way of marking is chosen for you. Change it here.	채점 방식은 알아서 골라 줍니다. 여기서 바꾸세요.
+Then open the address shown here in the headset, and walk into the model.	그런 다음 여기 나온 주소를 헤드셋에서 열고 모델 안으로 걸어 들어가세요.
+Then see how much of its quality it keeps.	그런 다음 품질이 얼마나 유지되는지 보세요.
+Then test that it really answers.	그런 다음 정말 답하는지 테스트하세요.
+Then train it on this computer.	그런 다음 이 컴퓨터에서 학습시키세요.
+Then turn the idea up or down, and read the answer.	그런 다음 그 개념을 키우거나 줄이고 답을 읽어 보세요.
+Then write a changed copy. The original stays as it is.	그런 다음 바뀐 사본을 만드세요. 원본은 그대로 남습니다.
+There it is: drag a block and ask both	여기 있어요. 블록을 끌어 보고 둘 다에게 물어보세요
+These equations use your model's real sizes. Move over a sign to see what it means.	이 수식은 내 모델의 실제 크기를 씁니다. 기호에 마우스를 올리면 뜻이 나옵니다.
+They answer side by side.	나란히 답합니다.
+This button always takes you to a good next page.	이 버튼은 언제나 다음에 보기 좋은 페이지로 데려다줍니다.
+Tick this to follow a training while it runs.	여기에 체크하면 진행 중인 학습을 따라갑니다.
+Tick this to look at words it writes itself too.	여기에 체크하면 모델이 직접 쓴 단어도 볼 수 있습니다.
+To be, or not to be	사느냐 죽느냐
+Try them before anything is written.	무언가 기록되기 전에 먼저 시험해 보세요.
+Turn a part up, down or off.	부분을 키우거나 줄이거나 끄세요.
+Turn a protein in 3-D.	단백질을 3-D로 돌려 보세요.
+Turn it on, and other programs on this computer can use the model.	켜면 이 컴퓨터의 다른 프로그램도 모델을 쓸 수 있습니다.
+Turn it on. Headset and computer must be on the same Wi-Fi.	켜세요. 헤드셋과 컴퓨터가 같은 Wi-Fi에 있어야 합니다.
+Two minutes that show what the app can do.	앱이 할 수 있는 일을 보여 주는 2분입니다.
+Two models answer without their names.	두 모델이 이름을 숨기고 답합니다.
+Watch it run, step by step.	한 단계씩 돌아가는 모습을 보세요.
+Watch it think: every word goes up through the layers.	생각하는 모습을 보세요. 단어마다 층을 거쳐 올라갑니다.
+Watch one picture turn slowly into another.	한 그림이 천천히 다른 그림으로 바뀌는 것을 보세요.
+Watch one real training step on your model. The file does not change.	내 모델에서 진짜 학습 한 단계를 보세요. 파일은 바뀌지 않습니다.
+Watch the picture come out of noise, step by step.	노이즈에서 그림이 나타나는 모습을 한 단계씩 보세요.
+What you measured becomes the page of a paper.	잰 결과가 논문의 한 페이지가 됩니다.
+What you run is kept here.	실행한 것은 여기에 보관됩니다.
+When it says 90% sure, is it right 9 times out of 10? This finds out.	90% 확신한다고 할 때, 정말 10번 중 9번 맞을까요? 여기서 알아봅니다.
+Whenever it changes, you see what changed in the weights.	바뀔 때마다 가중치에서 무엇이 달라졌는지 보입니다.
+Where the model comes from, and what you may do with it.	모델이 어디서 왔고, 무엇에 써도 되는지 보세요.
+Write a message. Enter sends it.	메시지를 쓰세요. Enter로 보냅니다.
+Write a part of its name.	이름의 일부를 쓰세요.
+Write a prompt that stops before the answer.	답 바로 앞에서 멈추는 프롬프트를 쓰세요.
+Write a prompt.	프롬프트를 쓰세요.
+Write a sentence.	문장을 쓰세요.
+Write a task and a text, in one line.	할 일과 글을 한 줄에 쓰세요.
+Write a text, and the model turns it into numbers that hold its meaning.	글을 쓰면 모델이 그 뜻을 담은 숫자로 바꿉니다.
+Write a text. Each token becomes a block you can look at.	글을 적어 보세요. 토큰마다 살펴볼 수 있는 블록이 됩니다.
+Write a word to find it. Words near it mean nearly the same.	단어를 적으면 찾아 줍니다. 가까운 단어는 뜻이 거의 같습니다.
+Write anything, and see how the model cuts it into tokens.	아무거나 적고, 모델이 어떻게 토큰으로 자르는지 보세요.
+Write one question for all of them.	모두에게 물을 질문 하나를 쓰세요.
+Write or paste a text.	글을 쓰거나 붙여 넣으세요.
+Write part of a name to find a group of weights.	이름의 일부를 적으면 가중치 묶음을 찾습니다.
+Write the name of a part to fly there.	부분의 이름을 쓰면 그곳으로 날아갑니다.
+Write what it should say.	무엇을 말하게 할지 쓰세요.
+Write what you are looking for. Millions of models are here.	찾는 것을 적어 보세요. 모델이 수백만 개 있습니다.
+Write what you noticed.	알아챈 것을 적으세요.
+Write your program here.	프로그램은 여기에 쓰세요.
+Your own plugins show here, and you decide what each may do.	내 플러그인이 여기 나오고, 각각 무엇을 해도 되는지는 직접 정합니다.
+a red fox in the snow	눈 속의 붉은 여우
+a small chat model	작은 채팅 모델
+flowers	꽃
+keep only the first 12 layers	처음 12개 층만 남겨 줘
+rose	장미

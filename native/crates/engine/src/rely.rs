@@ -242,6 +242,9 @@ pub struct Subject {
     pub show: Show,
     /// The picture the model makes, for the kinds that make one.
     pub drawn: Option<Drawn>,
+    /// The model's own numbers on the whole input, where the output is only how alike they stay:
+    /// two models are compared by these.
+    pub raw: Vec<f32>,
     pub plan: Plan,
 }
 
@@ -786,7 +789,7 @@ mod tests {
             }),
             show: Box::new(|_| Shown::Numbers(Vec::new())),
             drawn: None,
-            plan: Plan::default(),
+            raw: Vec::new(), plan: Plan::default(),
         })
         .unwrap()
     }

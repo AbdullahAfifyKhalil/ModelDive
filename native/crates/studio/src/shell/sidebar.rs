@@ -94,7 +94,10 @@ pub fn display_name(canonical: &str) -> &str {
     }
 }
 
-/// Workspace focus preset shown at the top of the sidebar so users can narrow 95 views to a calm
+/// The page that carries a small "New" in the list.
+const NEWEST: &str = "Mindbreaker";
+
+/// Workspace focus preset shown at the top of the sidebar so users can narrow 96 views to a calm
 /// task-focused workspace or return to All views in one click.
 #[derive(Clone, Copy, PartialEq, Eq, Default)]
 pub enum FocusMode {
@@ -120,7 +123,7 @@ impl FocusMode {
             FocusMode::Simple => mark("Calm starter workspace with the essential everyday tools"),
             FocusMode::Interp => mark("Look inside the model: logit lens, attention, circuits, patching, steering, and features"),
             FocusMode::Bio => mark("Bioinformatics, 3-D proteins, datasets, and interactive algorithms"),
-            FocusMode::All => mark("Show all 95 pro views in the sidebar"),
+            FocusMode::All => mark("Show all 96 pro views in the sidebar"),
         }
     }
     fn matches(self, name: &str, model_kind: Option<crate::ModelKind>, goal: UserGoal, modules_mask: u8) -> bool {
@@ -130,8 +133,8 @@ impl FocusMode {
             FocusMode::Simple => {
                 let has = |m: WorkspaceModule| (modules_mask & m.bit()) != 0;
                 let customised = modules_mask != 0b0001_1111;
-                // Always keep Overview accessible when a model is open.
-                if model_kind.is_some() && name == "Overview" {
+                // What a model is, and what can be done to it, whenever one is open.
+                if model_kind.is_some() && matches!(name, "Overview" | NEWEST) {
                     return true;
                 }
                 // Core Simple views, strictly filtered by the user's active workspace modules.
@@ -143,7 +146,7 @@ impl FocusMode {
                             name,
                             "Overview" | "Architecture map" | "Math" | "Tokenizer" | "Attention" | "Logit lens" | "3-D world"
                         ))
-                    || (has(WorkspaceModule::Build) && matches!(name, "Convert" | "Design" | "Train"))
+                    || (has(WorkspaceModule::Build) && matches!(name, NEWEST | "Convert" | "Design" | "Train"))
                     || (has(WorkspaceModule::Bio) && matches!(name, "Datasets" | "Bioinformatics"));
                 if in_core {
                     return true;
@@ -209,6 +212,7 @@ impl FocusMode {
                     | "Model MRI"
                     | "Architecture map"
                     | "What-if lab"
+                    | "Mindbreaker"
                     | "Probes"
                     | "State"
                     | "Routing"
@@ -513,6 +517,7 @@ impl Studio {
         let nav_h = (footer_r.y - r.y).min(360.0).max(filter_r.h);
         SIDEBAR_NAV.with(|c| c.set(Some(Rect::new(r.x + 4.0, r.y + 4.0, (r.w - 8.0).max(20.0), (nav_h - 6.0).max(40.0)))));
         SIDEBAR_SETTINGS.with(|c| c.set(None));
+        NEW_PAGE.with(|c| c.set(None));
 
         // Filter row: text box + inline clear × when searching + collapse/expand all micro button.
         let inner_f = filter_r.pad(10.0, 9.0, 10.0, 9.0);
@@ -891,6 +896,9 @@ impl Studio {
                     let item_vis = item.bottom() >= vis_top && item.y <= vis_bot;
                     let star_r = ui.at(item, item.w - 24.0, 20.0, item.y + 3.5, 20.0);
                     let star_hov = item_vis && ui.hover(star_r);
+                    if row.name == NEWEST && item.y >= vis_top && item.bottom() <= vis_bot {
+                        NEW_PAGE.with(|c| c.set(Some(item)));
+                    }
                     if item_vis {
                         let is_cursor = cursor_name == Some(row.name);
                         let hover = ui.hover(item);
@@ -927,6 +935,13 @@ impl Studio {
                         let ir = ui.at(item, 11.0, 14.0, item.y + (item.h - 14.0) / 2.0, 14.0);
                         super::icons::draw_for_view(ui, row.name, ir, icon_col);
                         let show_star = hover || is_fav;
+                        if row.name == NEWEST && !show_star && !on {
+                            let word = tr_s("New");
+                            let w = ui.text_width(word, 10.0, Font::Bold) + 12.0;
+                            let pill = ui.at(item, item.w - w - 8.0, w, item.y + 6.0, 15.0);
+                            ui.canvas.fill_round_rect(pill, 7.5, t.series.with_alpha(if t.dark { 0.26 } else { 0.14 }));
+                            ui.label_center(pill, word, 10.0, Font::Bold, t.series_strong);
+                        }
                         let right_pad = if show_star { 56.0 } else { 38.0 };
                         let lr = ui.at(item, 32.0, (item.w - right_pad).max(20.0), item.y, item.h);
                         ui.canvas.push_clip(lr);
@@ -1017,7 +1032,7 @@ impl Studio {
             if is_simple_mode && !searching {
                 y += 10.0;
                 let all_r = Rect::new(area.x + 12.0, y, area.w - 24.0, 28.0);
-                let raw_all = tr_s("Show all 95 pro tools →");
+                let raw_all = tr_s("Show all 96 pro tools →");
                 let all_lbl = if ui.state.rtl { raw_all.replace('→', "←") } else { raw_all.to_string() };
                 if ui.button(all_r, &all_lbl, ButtonKind::Ghost) {
                     show_all_clicked = true;
@@ -1129,12 +1144,18 @@ impl Studio {
 
 thread_local! {
     static SIDEBAR_NAV: std::cell::Cell<Option<Rect>> = const { std::cell::Cell::new(None) };
+    static NEW_PAGE: std::cell::Cell<Option<Rect>> = const { std::cell::Cell::new(None) };
     static SIDEBAR_SETTINGS: std::cell::Cell<Option<Rect>> = const { std::cell::Cell::new(None) };
 }
 
 /// Where the sidebar drew its filter box and top navigation section (for the interactive tour spotlight).
 pub fn nav_rect() -> Option<Rect> {
     SIDEBAR_NAV.with(|c| c.get())
+}
+
+/// Where the sidebar drew the newest page (for the tour), when it is in sight.
+pub fn new_page_rect() -> Option<Rect> {
+    NEW_PAGE.with(|c| c.get())
 }
 
 /// Where the sidebar drew its pinned Settings button (for the interactive tour spotlight).

@@ -40,7 +40,7 @@
 [![Languages](https://img.shields.io/badge/Languages-25%20(inc.%20Native%20RTL)-teal.svg)](#internationalisation--accessibility)
 [![Sponsor this developer](https://img.shields.io/badge/Sponsor%20This%20Developer-%E2%9D%A4%20GitHub%20Sponsors-ea4aaa?logo=githubsponsors&logoColor=white)](SPONSORS.md)
 
-[Download App](https://github.com/AbdullahAfifyKhalil/ModelDive/releases/latest) · [Website](https://afify.co/modeldive) · [Quick Start](#quick-start) · [Screenshots](#screenshots) · [Live Everywhere](#live-everywhere) · [Features](#features) · [Architecture](#architecture) · [Documentation](docs/README.md) · [About Us](#about-us) · [Sponsor](#sponsor-this-developer)
+[Download App](https://github.com/AbdullahAfifyKhalil/ModelDive/releases/latest) · [Website](https://afify.co/modeldive) · [Quick Start](#quick-start) · [Screenshots](#screenshots) · [Mindbreaker](#mindbreaker) · [Live Everywhere](#live-everywhere) · [Features](#features) · [Architecture](#architecture) · [Documentation](docs/README.md) · [About Us](#about-us) · [Sponsor](#sponsor-this-developer)
 
 </div>
 
@@ -56,7 +56,7 @@ ModelDive is the **zero-Python, offline-first native Rust studio for mechanistic
 
 ### New in v0.5.0
 
-- **A whole course, from zero to a model at work**: 235 short lessons in nine levels, with practice, a placement test and thirteen guided projects that check what you really made.
+- **A whole course, from zero to a model at work**: 238 short lessons in nine levels, with practice, a placement test and thirteen guided projects that check what you really made.
 - **Code lab**: learn Python inside the app. Write a program, run it, see every step, and have 40 exercises checked, with nothing to install.
 - **Data prep, training, tests, conversion and the local server** lead into each other, with practice data one press away.
 - **Every page was looked at again**: twenty were rebuilt in depth, and results say in words what they mean.
@@ -73,6 +73,34 @@ ModelDive is the **zero-Python, offline-first native Rust studio for mechanistic
 - **One-press updates** on macOS, Windows and Linux.
 
 Everything that changed: [`CHANGELOG.md`](CHANGELOG.md).
+
+---
+
+## Mindbreaker
+
+*New in the next version.* **Take any model apart, change it, and see what changed.** Open a model and it stands on a table in 3-D, in pieces you can hold.
+
+- **Drag and drop**: move a block, swap two, double one, take one out, or put in a block from another model. In a headset you do it with your hands.
+- **Everything can be changed**: a whole block, one tensor, a row, a column or a single number. Turn it up or down, add noise, prune it, or steer a behaviour you describe with your own examples.
+- **Every kind of model**: text, pictures, sound, tables, graphs, forecasts, recommenders and game players, not only language models.
+- **Before and after, side by side**: both models answer the same question, and are measured on the same data: score, how far the answers moved, and which pieces changed.
+- **Teach it with your data**: a few examples are enough to start. What it learns is kept only if it does better on examples it was not taught.
+- **Your file never changes**: changes stay in memory until you save a new model, or a small recipe that makes the same changes again.
+
+## Eight engines, all our own
+
+Written in Rust for this app, with no third-party crates and no Python.
+
+| Engine | What it does |
+| :--- | :--- |
+| **Reading** | Opens every common model file, looks at any weight, and never runs code hidden in a file. |
+| **Running** | Text, pictures, sound, tables, graphs, forecasts, games and biology, on your processor or graphics card. |
+| **Training** | From nothing, by fine-tuning with LoRA, or by teaching any kind of model in Mindbreaker, with your own data. |
+| **Editing** | [Mindbreaker](#mindbreaker): move, silence or change any part of any model. |
+| **Converting** | Makes models smaller, changes their format, merges them and adds adapters. |
+| **Analysing** | Shows what an answer relies on, how healthy the weights are and how good the model is. |
+| **3-D** | Every model at work in 3-D, on the screen or in a headset. Language models become a world to walk through. |
+| **Pipelines** | Connects models, data and tools into one flow with blocks you drag. |
 
 ---
 
@@ -108,7 +136,7 @@ Everything that changed: [`CHANGELOG.md`](CHANGELOG.md).
 ModelDive isn't a static weight viewer — **every major workflow runs live, streams as it computes, stays synchronised on one shared clock, and can be scrubbed, replayed, or recorded.**
 
 > [!IMPORTANT]
-> **One Shared Clock Across All 95 Views:** Scrub a token, attention step, or training epoch once and every open panel updates in lockstep via [`Workspace::clock`](native/crates/studio/src/workspace.rs). Record any session or 3-D camera flight straight to **H.264 MP4**, **GIF**, or a self-contained offline **HTML replay**.
+> **One Shared Clock Across All 96 Views:** Scrub a token, attention step, or training epoch once and every open panel updates in lockstep via [`Workspace::clock`](native/crates/studio/src/workspace.rs). Record any session or 3-D camera flight straight to **H.264 MP4**, **GIF**, or a self-contained offline **HTML replay**.
 
 | Live Workflow | What You Watch & Control in Real Time |
 | :--- | :--- |
@@ -148,7 +176,7 @@ CI tests every change on Linux and compiles it for macOS and Windows; pull reque
 
 ### Start Here: AI From Zero
 
-- **A course for someone who has never heard of a token:** 235 short animated, narrated lessons in nine levels, each with something to move by hand and one question at the end, and a button that shows the same thing in the app for real. A placement test finds your level.
+- **A course for someone who has never heard of a token:** 238 short animated, narrated lessons in nine levels, each with something to move by hand and one question at the end, and a button that shows the same thing in the app for real. A placement test finds your level.
 - **Practice that corrects itself:** exercises with fresh numbers every time, and what you missed comes back later.
 - **Python, from the first line:** fourteen lessons and the **Code lab**, a page where you write Python and run it with nothing to install. 40 exercises are checked for you, errors are explained in plain words, and *Step by step* shows what every line did.
 - **Thirteen guided projects with the real tools:** write your first programs, clean data, predict sales, answer from your own pages, give a model a tool, train, build a small language model from nothing, fine-tune, test, shrink, serve it to other programs, and finish with your own data. The app checks each step from what you really made.
@@ -174,16 +202,17 @@ Every format parser, math kernel, neural runner, 2-D/3-D renderer, LaTeX typeset
 
 ### Onboarding, Simple vs. Advanced & Spotlight Tour
 
-ModelDive is built to welcome newcomers learning ML & AI from scratch while keeping all 95 pro interpretability and engineering tools one click away:
+ModelDive is built to welcome newcomers learning ML & AI from scratch while keeping all 96 pro interpretability and engineering tools one click away:
 
 | Personalised 5-Step Onboarding Wizard (Light) | Interactive In-App Spotlight Tour (Dark) |
 | :---: | :---: |
 | ![Personalised Onboarding Wizard](docs/screenshots/onboarding_light.jpg) | ![Interactive Spotlight Tour](docs/screenshots/tour_spotlight_dark.jpg) |
 
 - **5-Step Personalised Onboarding Wizard** — Connects your AI (a tool you already have, an API key, or a local server) and tunes your experience level, primary goal, active workspace modules, theme, language, and starting screen with live preview and instant rollback on Skip *(re-open anytime via **Personalise** on Home or **Settings**)*.
-- **App-Wide `Simple | Advanced` Layout** — Starts in a calm, distraction-free **Simple** mode by default with plain-English **Beginner Guides** across views; flip the single top-bar **`Simple | Advanced`** switch *(or `⇧⌘A`)* anytime to reveal all 95 pro views and controls across the whole app.
+- **App-Wide `Simple | Advanced` Layout** — Starts in a calm, distraction-free **Simple** mode by default with plain-English **Beginner Guides** across views; flip the single top-bar **`Simple | Advanced`** switch *(or `⇧⌘A`)* anytime to reveal all 96 pro views and controls across the whole app.
 - **Animated ML & AI Learning Path + Instant Offline Demo** — Home opens with a 5-step visual curriculum (**Neural Networks → Tokens → Live Predictions → Attention → Interactive Course & 1,041+ Algorithms**) with live pure-vector motion-graphic previews, a 1-click `<1 MB` offline Demo AI, authentic vector **Hugging Face** and **Kaggle** icons, color-coded Goal cards, and clean single-line horizontally scrollable strips.
-- **6-Step Interactive In-App Spotlight Tour** — Works reliably across macOS, Windows, and Linux (Wayland & X11): dims the window around a live, clickable spotlight cutout on real UI landmarks (`Open…`, `Simple | Advanced`, `Sidebar`, `Workspace`, `Ask AI`, `Settings`) with live completion checkmarks, pointer beaks, and full RTL mirroring.
+- **7-Step Interactive In-App Spotlight Tour** — Works reliably across macOS, Windows, and Linux (Wayland & X11): dims the window around a live, clickable spotlight cutout on real UI landmarks (`Open…`, `Simple | Advanced`, `Sidebar`, `Workspace`, `Mindbreaker`, `Ask AI`, `Settings`) with live completion checkmarks, pointer beaks, and full RTL mirroring.
+- **Every page shows you around** — The first time you open a page, a pointer acts out its two to four most important actions in front of you: it presses, types, slides and drags on the real controls, with one plain sentence each. Nothing on the page is changed. A press anywhere ends it, **Show me** in the page header plays it again, and Settings turns it off.
 - **Vector Icons & Hoverable Markdown `ⓘ` Popovers** — Every sidebar tool carries a crisp vector icon, and hovering **`ⓘ`** beside any view header opens structured guides with headings, code chips, and step-by-step workflows.
 
 ---
@@ -535,7 +564,7 @@ ModelDive's native workspace is composed of **six clean, zero-dependency Rust cr
 ```mermaid
 flowchart TB
     CLI["cli — Single modeldive binary (GUI · Serve · MCP · CLI)"]
-    STUDIO["studio — 95 Views · Simple/Advanced · 3-D/WebXR · 1,041+ Algos · 550+ Capabilities · 25 Languages"]
+    STUDIO["studio — 96 Views · Simple/Advanced · 3-D/WebXR · 1,041+ Algos · 550+ Capabilities · 25 Languages"]
     UI["ui — 2-D/3-D Renderer · LaTeX Math · RTL Layout · Native OS FFI"]
     ENGINE["engine — 13 Runners · Tokenizers · LoRA/DPO · Quantisation · Interp Hooks"]
     ANALYSIS["analysis — Streaming Stats · SVD/Spectral · PCA / t-SNE / UMAP · Metrics"]
@@ -560,7 +589,7 @@ flowchart TB
 | **`analysis`** | `native/crates/analysis` | Streaming statistics, spectral/SVD decomposition, linear algebra, PCA / t-SNE / UMAP projections, calibration & evaluation metrics |
 | **`engine`** | `native/crates/engine` | Inference runners (13 model kinds), tokenizers, native training & LoRA/QLoRA/DPO/SimPO/ORPO fine-tuning, GGUF/GPTQ/AWQ/HQQ/EXL2/QuIP# quantisation, merging, and interpretability hooks |
 | **`ui`** | `native/crates/ui` | Zero-dependency 2-D/3-D software + GPU renderer, LaTeX math typesetter, OS window/font/accessibility FFI, Light/Dark themes, native RTL layout engine |
-| **`studio`** | `native/crates/studio` | 95 live views, Simple/Advanced layout, 5-step Onboarding Wizard, interactive Spotlight Tour, animated Learning Path, GitHub Releases updater, 1,041+ algorithms, 3-D World & WebXR server, HTTP/OpenAI + MCP server, 25 language tables |
+| **`studio`** | `native/crates/studio` | 96 live views, Simple/Advanced layout, 5-step Onboarding Wizard, interactive Spotlight Tour, animated Learning Path, GitHub Releases updater, 1,041+ algorithms, 3-D World & WebXR server, HTTP/OpenAI + MCP server, 25 language tables |
 | **`cli`** | `native/crates/cli` | Single `modeldive` executable powering desktop launch, headless inspection, `serve`, `mcp`, `bio`, `quantize`, `finetune`, and `snapshot` |
 
 <details>
@@ -576,7 +605,7 @@ ModelDive/
 │   │   ├── analysis/   # Stats, spectral/SVD, projections, metrics
 │   │   ├── engine/     # Inference, training, quantisation, merging, interp hooks
 │   │   ├── ui/         # Renderer, LaTeX math, OS FFI, themes, RTL
-│   │   ├── studio/     # 95 views, Tour, 3-D/WebXR, algorithms, API/MCP, 25 languages
+│   │   ├── studio/     # 96 views, Tour, 3-D/WebXR, algorithms, API/MCP, 25 languages
 │   │   └── cli/        # Unified `modeldive` binary
 │   ├── packaging/      # macOS .app/.dmg, Windows .zip/.msi, Linux .deb/AppImage
 │   └── ARCHITECTURE.md # Contributor crate map and extension guides

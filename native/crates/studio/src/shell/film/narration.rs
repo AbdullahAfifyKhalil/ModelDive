@@ -23,7 +23,7 @@ use crate::lang::tr;
 include!(concat!(env!("OUT_DIR"), "/film_voice.rs"));
 
 /// Raised when the sound itself changes, so that old files in the cache are not used.
-const VERSION: u32 = 2;
+const VERSION: u32 = 3;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Voice {

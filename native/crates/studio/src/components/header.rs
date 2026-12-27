@@ -83,7 +83,8 @@ pub fn ask_chip(ui: &mut Ui, r: Rect) -> Rect {
     match CURRENT_VIEW.with(|c| c.get()) {
         Some(v) => {
             let rest = super::why::chip(ui, rest, v);
-            super::results::chip(ui, rest, v)
+            let rest = super::results::chip(ui, rest, v);
+            crate::shell::guide::chip(ui, rest, v)
         }
         None => rest,
     }
@@ -118,23 +119,27 @@ pub fn header_bound(ui: &mut Ui, r: Rect, title: &str, subtitle: &str, actions: 
     // "Ask AI" first, at the trailing edge.
     let rest = ask_chip(ui, Rect::new(r.x, r.y - 2.0, r.w, 28.0));
     let mut used = r.w - rest.w;
-    for (i, a) in actions.iter().enumerate() {
-        let w = ui.button_width(a).max(88.0);
-        let b = ui.at(r, r.w - used - w, w, r.y - 2.0, 28.0);
+    let widths: Vec<f32> = actions.iter().map(|a| ui.button_width(a).max(88.0)).collect();
+    let mut press = |ui: &mut Ui, i: usize, b: Rect| {
         if let Some(name) = binds.get(i) {
             modeldive_ui::audit::bind(name);
         }
-        if ui.button(b, a, ButtonKind::Ghost) {
+        if ui.button(b, &actions[i], ButtonKind::Ghost) {
             clicked = Some(i);
         }
-        used += w + 6.0;
-    }
+    };
     // The page's icon leads the title, and a small moving picture of what the page does sits at
     // the trailing side where there is room for it. Dialogs drawn over a page have neither.
     let page = CURRENT_VIEW.with(|c| c.get()).filter(|_| !DIALOG.with(|c| c.get()));
     let lead = if page.is_some() && r.w >= 420.0 { super::emblem::TILE + 12.0 } else { 0.0 };
     let moving = page.is_some() && r.w >= 760.0 && r.h >= 480.0;
     let title_w = ui.text_width(title, 20.5, Font::Bold);
+    // Beside the title while there is room for both; else on a line of their own below it.
+    let beside = lead + title_w * 0.69 + 26.0 + used + widths.iter().map(|w| w + 6.0).sum::<f32>() <= r.w;
+    for (i, w) in widths.iter().enumerate().filter(|_| beside) {
+        press(ui, i, ui.at(r, r.w - used - w, *w, r.y - 2.0, 28.0));
+        used += w + 6.0;
+    }
     let max_title_w = (r.w - used - 26.0 - lead).max(80.0);
     // A long name in a small window is written smaller before it is cut.
     let size = if title_w > max_title_w { (20.5 * max_title_w / title_w - 0.1).max(14.0) } else { 20.5 };
@@ -156,6 +161,17 @@ pub fn header_bound(ui: &mut Ui, r: Rect, title: &str, subtitle: &str, actions: 
             super::emblem::strip(ui, ui.at(r, r.w - super::emblem::STRIP_W, super::emblem::STRIP_W, r.y + 30.0, super::emblem::STRIP_H), name);
             h = h.max(super::emblem::STRIP_H - 4.0);
         }
+    }
+    if !beside {
+        let (mut x, mut y) = (0.0, r.y + 38.0 + h);
+        for (i, w) in widths.iter().enumerate() {
+            if x > 0.0 && x + w > r.w {
+                (x, y) = (0.0, y + 32.0);
+            }
+            press(ui, i, ui.at(r, x, w.min(r.w), y, 28.0));
+            x += w + 6.0;
+        }
+        h = y + 28.0 - r.y - 34.0;
     }
     let div_y = r.y + 34.0 + h + 8.0;
     ui.canvas.fill_rect(Rect::new(r.x, div_y, r.w, 1.0), t.border.with_alpha(0.5));

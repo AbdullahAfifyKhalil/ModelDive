@@ -14,7 +14,9 @@ fn told(o: &Outcome) -> String {
 #[test]
 fn programs_print_what_python_prints() {
     let mut n = 0;
-    let mut rest = include_str!("golden.txt");
+    // A Windows checkout may have its own line ends.
+    let golden = include_str!("golden.txt").replace("\r\n", "\n");
+    let mut rest = golden.as_str();
     while let Some(r) = rest.strip_prefix("===== ") {
         let (name, r) = r.split_once('\n').unwrap();
         let (src, r) = r.split_once("\n===== out\n").unwrap();

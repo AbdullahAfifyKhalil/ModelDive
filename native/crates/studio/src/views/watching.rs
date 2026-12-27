@@ -49,7 +49,7 @@ pub fn listing(path: &Path, only: &str) -> Option<Listing> {
                     stack.push(e.path());
                 }
             } else if want.is_empty() || want.iter().any(|w| name.to_lowercase().contains(w.as_str())) {
-                let rel = e.path().strip_prefix(path).map(|p| p.display().to_string()).unwrap_or(name);
+                let rel = e.path().strip_prefix(path).map(|p| p.display().to_string().replace(std::path::MAIN_SEPARATOR, "/")).unwrap_or(name);
                 out.insert(rel, (m.len(), stamp(&m)));
             }
             if out.len() >= 20_000 {

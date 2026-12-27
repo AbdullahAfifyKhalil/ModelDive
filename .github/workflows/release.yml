@@ -83,7 +83,7 @@ jobs:
           RUSTFLAGS: "-D warnings"
         run: |
           mkdir -p .work/ci-settings
-          cargo test --release --workspace
+          cargo test --release --workspace --no-fail-fast
           cargo clippy --release --workspace --all-targets -- -D warnings
 
   macos:

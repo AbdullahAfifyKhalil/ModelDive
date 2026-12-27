@@ -58,7 +58,7 @@ fn forecasters_and_policies() {
 fn recommenders_and_graphs() {
     for m in ["rec_mf", "rec_sasrec", "rec_deepfm"] {
         let dir = fix("runners18").join(m);
-        let p = std::fs::read_dir(&dir).unwrap().flatten().map(|e| e.path()).find(|p| super::super::rec_run::open(p).is_ok()).unwrap_or(dir);
+        let p = std::fs::read_dir(&dir).unwrap().flatten().map(|e| e.path()).find(|p| p.extension().is_none_or(|e| e != "onnx") && super::super::rec_run::open(p).is_ok()).unwrap_or(dir);
         on_example(m, Held::Rec(Arc::new(super::super::rec_run::open(&p).unwrap())));
     }
     for m in ["karate_gcn.pt", "mutag_gin.pt"] {

@@ -1,2 +1,7 @@
 # Signed release files, checked byte for byte by the updater tests.
 native/crates/studio/tests/fixtures/release-*/* -text
+
+# Built into the app: the same bytes on every system.
+native/crates/studio/assets/practice/* text eol=lf
+native/crates/studio/assets/lang/*.tsv text eol=lf
+native/crates/studio/src/minipy/golden.txt text eol=lf

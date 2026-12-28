@@ -300,7 +300,7 @@ fn gguf(l: &mut Layout, blob: &Blob) -> Result<()> {
     let fi = l.files.len();
     let mut ranges = Vec::new();
     for (name, dtype, shape, off) in infos {
-        let numel: u64 = shape.iter().product();
+        let numel = crate::readers::common::product(&shape);
         let len = bytes_of(&dtype, numel);
         let start = data_start + off;
         let mut r = Region::new(start, len.min(blob.len().saturating_sub(start)), Kind::Tensor, name.clone(), format!("{dtype} {shape:?}"));
@@ -599,8 +599,8 @@ fn onnx(l: &mut Layout, blob: &Blob) -> Result<()> {
                 i
             }
         };
-        let numel: u64 = shape.iter().product();
-        let len = if len == 0 { plain_size(&dtype).unwrap_or(0) * numel } else { len };
+        let numel = crate::readers::common::product(&shape);
+        let len = if len == 0 { plain_size(&dtype).unwrap_or(0).saturating_mul(numel) } else { len };
         let mut r = Region::new(off, len, Kind::Tensor, tensor.clone(), format!("{dtype} {shape:?}"));
         r.tensor = Some(tensor.clone());
         l.files[fx].regions.push(r);

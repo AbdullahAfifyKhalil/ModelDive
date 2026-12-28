@@ -59,8 +59,8 @@ pub fn matches(path: &Path) -> bool {
     let Ok(b) = Blob::open(path) else { return false };
     let Ok(head) = b.read(0, (b.len() as usize).min(256)) else { return false };
     let Some(h) = header(&head) else { return false };
-    let total: u64 = layout(&h).iter().map(|(_, s)| s.iter().product::<u64>() * 4).sum();
-    h.start + total == b.len()
+    let total: u64 = layout(&h).iter().map(|(_, s)| crate::readers::common::product(s).saturating_mul(4)).fold(0, u64::saturating_add);
+    h.start.saturating_add(total) == b.len()
 }
 
 pub fn open(path: &Path) -> Result<PlainSource> {
@@ -69,9 +69,9 @@ pub fn open(path: &Path) -> Result<PlainSource> {
     let Some(h) = header(&head) else { bail!("{} is not a llama2.c checkpoint", src.blob.name()) };
     let mut at = h.start;
     for (name, shape) in layout(&h) {
-        let n: u64 = shape.iter().product();
+        let n = crate::readers::common::product(&shape);
         src.add(name, shape, Enc::Plain(Storage::F32), at);
-        at += n * 4;
+        at = at.saturating_add(n.saturating_mul(4));
     }
     if at != src.blob.len() {
         bail!("{}: its size does not match a llama2.c header", src.blob.name());

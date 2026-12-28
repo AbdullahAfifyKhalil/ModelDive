@@ -268,7 +268,7 @@ pub fn open(path: &Path) -> Result<PlainSource> {
         match (storage(dt), t.bytes(4)) {
             (Some(s), Some(raw)) => {
                 let at = raw.as_ptr() as usize - buf.as_ptr() as usize;
-                if raw.len() as u64 != shape.iter().product::<u64>() * s.size() as u64 {
+                if raw.len() as u64 != crate::readers::common::product(&shape).saturating_mul(s.size() as u64) {
                     bail!("{name}: initializer {tname} has {} bytes for shape {shape:?}", raw.len());
                 }
                 src.add(tname, shape, Enc::Plain(s), at as u64);

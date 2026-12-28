@@ -939,7 +939,7 @@ fn parse_xnnpack_delegate(
                     src.add_note(tname, dims_u64, dname, 0, "XNNPACK packed quantized constant");
                 }
                 (_, None) => {
-                    let numel: u64 = dims_u64.iter().product();
+                    let numel = crate::readers::common::product(&dims_u64);
                     src.add_note(tname, dims_u64, dname, numel, "XNNPACK constant buffer offset missing");
                 }
             }
@@ -1774,7 +1774,7 @@ pub fn open(path: &Path) -> Result<PlainSource> {
             } else {
                 buffers.get(idx).and_then(|b| b.bytes(0)).map(|s| at_of(s) as u64)
             };
-            let numel: u64 = shape.iter().product();
+            let numel = crate::readers::common::product(&shape);
             match (st, offset) {
                 (Some(s), Some(off)) => {
                     let dims_order: Vec<i32> = t.bytes(3).map(|b| b.iter().map(|&x| x as i32).collect()).unwrap_or_default();

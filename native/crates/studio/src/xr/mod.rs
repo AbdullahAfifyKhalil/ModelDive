@@ -411,7 +411,9 @@ pub fn fallback_scene(ctx: &crate::Ctx, view: &str) -> scene::Scene {
         return scene::Scene { source: view.into(), style: "empty".into(), title: crate::lang::tr("No model open"), ..Default::default() };
     };
     // Round eight: the views that are about the file itself show it as a building.
-    if matches!(view, "Tensors" | "Overview" | "Architecture" | "Health") && !m.source.tensors().is_empty() {
+    // So does every page of a model that is no stack of equal layers, until its own scene is there.
+    let stack = matches!(m.kind, crate::ModelKind::TextGeneration | crate::ModelKind::Unknown);
+    if (matches!(view, "Tensors" | "Overview" | "Architecture" | "Health") || !stack) && !m.source.tensors().is_empty() {
         let ts: Vec<halls::FileTensor> = m.source.tensors().iter().map(|t| halls::FileTensor { name: t.name.clone(), shape: t.shape.clone(), dtype: t.dtype.clone(), bytes: t.nbytes }).collect();
         return halls::file_building(view, &m.name(), &ts, ctx.ws.layer);
     }

@@ -23,8 +23,9 @@ pub fn sibling_config(path: &Path) -> Json {
     path.parent().map_or_else(Json::object, |dir| read_json(&dir.join("config.json")))
 }
 
+/// How many values a shape holds. A damaged file can claim more than fits: then the most there is.
 pub fn product(shape: &[u64]) -> u64 {
-    shape.iter().product()
+    shape.iter().fold(1, |a, &d| a.saturating_mul(d))
 }
 
 /// Read a tensor stored as plain contiguous values at `offset` in a blob.

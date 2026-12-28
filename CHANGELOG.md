@@ -5,6 +5,22 @@ All notable changes to ModelDive are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### The 3-D world in a headset
+
+- In VR you stand at the entrance of the world, at your own size, also when it was open already. Language models begin at the text.
+- **Press the path, or the bare floor, to walk there.** Hands and gaze (Apple Vision Pro) have no stick; now they can walk too.
+- What the model reads and the strength of each layer hang beside and over the way: nothing stands in front of whoever walks. The best answer is always named.
+- Run in the headset builds the world of voices and painters, which are not run unasked.
+- While a world is not ready, other kinds of model show their own tensors, not a tower of layers they do not have.
+- The dots of a graph fill the frame at the entrance; some were out of sight.
+- Pairing: a digit pressed twice is typed twice, and no longer zooms the page. Apple Vision Pro is named as itself, not as a Mac.
+
+### Fixed
+
+- A damaged file whose tensors claim an impossible size is refused; in some formats it could stop the reader.
+
 ## [0.6.0] - 2026-12-27
 
 ### Mindbreaker: take any model apart

@@ -121,7 +121,7 @@ pub fn wrap(source: Box<dyn Source>) -> Box<dyn Source> {
             Some((bits, group)) => {
                 let mut shape = info.shape.clone();
                 *shape.last_mut().unwrap() = groups * group;
-                let numel: u64 = shape.iter().product();
+                let numel = crate::readers::common::product(&shape);
                 let overhead = (scales.nbytes + biases.nbytes) as f64 * 8.0 / numel.max(1) as f64;
                 let mut decoded = TensorInfo::new(&info.name, shape, format!("MLX_Q{bits}"), info.nbytes);
                 decoded.readable = info.readable;

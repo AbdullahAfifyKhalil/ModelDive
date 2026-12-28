@@ -114,7 +114,7 @@
   const mix3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
   function paletteColor(n, c) {
     const P = pal(), t = n.t || {};
-    if (S.style === 'table' && n.k === 'layer') return calm(c);   // Mindbreaker: a piece's colour says which one it is, or how much it matters
+    if ((S.style === 'table' || S.family === 'way') && n.k === 'layer') return calm(c);   // Mindbreaker: a piece's colour says which one it is, or how much it matters; in the world, how strong it is
     if (n.k === 'layer' && !hall.on && t.layer != null && t.layer === S.state.layer) return P.sel;
     if (n.k === 'layer') { const L = layerCountCached(); const f = L > 1 ? (t.layer || 0) / (L - 1) : 0; return f < 0.5 ? mix3(P.layer[0], P.layer[1], f * 2) : mix3(P.layer[1], P.layer[2], f * 2 - 1); }
     if (n.k === 'head') { if (S.colourBy === 'dla') return c; const ro = roleOf(n); if (ro >= 0 && S.colourBy === 'default') { const rc = ROLE[ro][1], k = 0.55 + 0.45 * (n.v[0] || 0); return S.lightTheme ? rc.map((x) => x * 0.72 * k) : rc.map((x) => x * k); } const v = n.v && n.v.length ? n.v[0] : 0; return mix3(P.head[0], P.head[1], hall.on ? v * v : Math.sqrt(v)); }
@@ -977,7 +977,7 @@
       // (alpha above 1 = emissive strength).
       // Inside, the halls' walls are glass you see through; outside they are frosted volumes.
       if (n.ring) a = (n.t && n.t.layer === S.state.layer) ? 1.45 : inside.on ? 0.22 : S.lightTheme ? 0.85 : 0.4;
-      else if (n.k === 'layer' && S.style === 'table') a = Math.min(a, 0.97);
+      else if (n.k === 'layer' && (S.style === 'table' || S.family === 'way')) a = Math.min(a, 0.97);
       else if (n.k === 'layer') a = Math.min(a, inside.on ? 0.1 : S.lightTheme ? 0.78 : 0.5);
       else if (n.k === 'head' && n.v && n.v.length) a = hall.on ? (n.v[0] > 0.9 ? 1.12 : 1) : 1 + n.v[0] * 1.5;
       else if (hall.on && n.k === 'token') a = 1.08;
@@ -1090,8 +1090,11 @@
     if (lm !== 'off') { add(S.nodes.get(S.selected), 0); add(S.nodes.get(S.hover), 0); if (S.cloudSel) { want.push(S.cloudSel); tiers.set(S.cloudSel, 0); } }
     if (lm === 'hover') { for (const id of focus.pins) add(S.nodes.get(id), 0); for (const f of focus.stack) add(S.nodes.get(f.id), 0); }
     const eye = S.headModel || [0, 0, 2];
-    const vis = lm === 'all' ? [...S.nodes.values()].filter((n) => n.l && visible(n)) : [];
+    // The doors at the end of the way say where they lead once you are near them.
+    const way = S.family === 'way', vis = lm === 'all' ? [...S.nodes.values()].filter((n) => n.l && visible(n) && !(way && n.k === 'portal' && len(sub(n.p, eye)) > 1.9)) : [];
     vis.sort((a, b) => len(sub(a.p, eye)) - len(sub(b.p, eye)));
+    if (S.style === 'world' && lm === 'all') for (const n of S.nodes.values()) if ((n.k === 'text' || n.k === 'token') && n.l && len(sub(n.p, eye)) < 1.3) add(n, 1);   // the words beside you, before the doors far off
+    if (way && lm === 'all') add(S.nodes.get('out0'), 1);   // what the model said, before all else
     for (const k of ['portal', 'layer', 'label', 'map', 'terrain', 'block']) for (const n of vis) if (n.k === k) add(n, 1);
     for (const n of vis) if (n.k === 'panel' && !(hall.on && n.id.startsWith('LT'))) add(n, 1);
     if (S.nodes.has('r0') && !S.nodes.has('r150')) for (const n of vis) if (n.k === 'point') add(n, 2);   // few enough rows to be read
@@ -1128,7 +1131,7 @@
     const inst = [], placed = [], leads = [], lc = S.lightTheme ? [0.15, 0.2, 0.25, 0.6] : [0.35, 0.78, 1.0, 0.55];
     const invM = S.session ? M.invert(model) : null;
     const eyeM = invM ? M.point(invM, e) : null;
-    const maxLabels = S.session ? 6 : 14;
+    const maxLabels = S.session ? (S.style === 'world' ? 9 : 6) : 14;
     for (const L of lab.list) {
       if (placed.length >= maxLabels * 4 && L.tier > 0) continue;
       const n = L.n; if (!n.p) continue;
@@ -2245,7 +2248,9 @@
 
   function deviceName() {
     const ua = navigator.userAgent;
-    const known = [[/Quest 3S/i, 'Meta Quest 3S'], [/Quest 3/i, 'Meta Quest 3'], [/Quest Pro/i, 'Meta Quest Pro'], [/Quest 2/i, 'Meta Quest 2'], [/OculusBrowser|Quest/i, 'Meta Quest'], [/Pico/i, 'Pico'], [/Vive|Wave/i, 'HTC VIVE'], [/Magic ?Leap/i, 'Magic Leap'], [/visionOS|Apple Vision/i, 'Apple Vision Pro'], [/Android XR|Moohan/i, 'Android XR'], [/iPhone/i, 'iPhone'], [/iPad/i, 'iPad'], [/Android/i, 'Android'], [/Mac OS X/i, 'Mac browser'], [/Windows/i, 'Windows browser'], [/Linux/i, 'Linux browser']];
+    // Apple Vision Pro says it is a Mac; a Mac has no touch and its Safari no headset.
+    const vision = navigator.xr && navigator.maxTouchPoints > 0 && /Macintosh/.test(ua) && /Safari/.test(ua) && !/Chrome|Chromium|Edg/.test(ua);
+    const known = [[vision ? /./ : /visionOS|Apple Vision/i, 'Apple Vision Pro'], [/Quest 3S/i, 'Meta Quest 3S'], [/Quest 3/i, 'Meta Quest 3'], [/Quest Pro/i, 'Meta Quest Pro'], [/Quest 2/i, 'Meta Quest 2'], [/OculusBrowser|Quest/i, 'Meta Quest'], [/Pico/i, 'Pico'], [/Vive|Wave/i, 'HTC VIVE'], [/Magic ?Leap/i, 'Magic Leap'], [/Android XR|Moohan/i, 'Android XR'], [/iPhone/i, 'iPhone'], [/iPad/i, 'iPad'], [/Android/i, 'Android'], [/Mac OS X/i, 'Mac browser'], [/Windows/i, 'Windows browser'], [/Linux/i, 'Linux browser']];
     for (const [re, name] of known) if (re.test(ua)) return name;
     return 'Browser';
   }
@@ -2436,8 +2441,11 @@
     hallLayout();
     const rk = S.source + '|' + S.family + '|' + S.style;
     if (S.mode === '2d' && !hall.on && rk !== room.fitKey) { room.fitKey = rk; inside.on = false; fit(); if (world.arrive) { room.kind = roomKind(); roomWalk(null); } }
+    // A voice or a painter is not run unasked: say which button builds its world.
+    if (S.session && S.source === '3-D world' && S.style !== 'world' && rk !== world.key) setTimeout(() => { if (S.session && !inLobby() && S.source === '3-D world' && S.style !== 'world' && !S.state.busy) toast(T('Build the world') + ': ↻ ' + T('Run'), 9000); }, 2500);
     // In a headset: through a portal you arrive standing in the next room.
-    if (S.session && rk !== world.key && world.arrive && !hall.on) { room.kind = roomKind(); if (room.kind) roomWalk(null); }
+    // The 3-D world is a way to walk: one stands at its entrance (on a table, in passthrough).
+    if (S.session && rk !== world.key && (world.arrive || (S.mode === 'immersive-vr' && S.style === 'world')) && !hall.on) { room.kind = roomKind(); if (room.kind) roomWalk(null); }
     if (rk !== world.key) { world.key = rk; world.arrive = false; S.selected = null; S.hover = null; $('info').hidden = true; }
   }
 
@@ -3461,8 +3469,16 @@
     const path = st.filter((n) => n.t.token === tok).sort((a, b) => a.p[1] - b.p[1]).map((n) => n.p);
     inside.on = true; inside.ride = { path, t: 0 };
   }
+  // Pressing the path walks there: so hands and gaze, which have no stick, can walk too.
+  function walkTo(at) { const h = S.lastHeadPose; if (!h || ar.lockMe) return; inside.ride = { walk: at, v: 0, far: Math.hypot(at[0] - h.p[0], at[2] - h.p[2]) }; }
   function rideStep(dt) {
     const r = inside.ride; if (!r) return;
+    if (r.walk) {   // to the place you pressed on the path, at a walking pace, gently at both ends
+      const h = S.lastHeadPose, d = h && [r.walk[0] - h.p[0], 0, r.walk[2] - h.p[2]], far = d ? len(d) : 0;
+      if (!S.session || far < 0.03) { inside.ride = null; return; }
+      r.v = Math.min(r.v + dt * 5, 1.8 + r.far * 0.25, 0.15 + far * 3); const k = Math.min(1, r.v * dt / far);
+      rigMove([d[0] * k, 0, d[2] * k]); if (comfort.on) comfort.k = Math.min(0.4, comfort.k + dt * 4); S.dirty = true; return;
+    }
     r.t = Math.min(r.path.length - 1, r.t + dt * 1.6);
     const i = Math.floor(r.t), f = r.t - i, a = r.path[i], b = r.path[Math.min(i + 1, r.path.length - 1)];
     const p = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
@@ -3711,7 +3727,7 @@
       S.baseSpace = await session.requestReferenceSpace('local-floor').catch(() => session.requestReferenceSpace('local').then((s) => s.getOffsetReferenceSpace(new XRRigidTransform({ x: 0, y: -1.6, z: 0 }))));   // no floor known: it is a standing eye's height below
       S.refSpace = S.baseSpace;
       S.session = session; S.mode = mode;
-      inside.on = false; dive.on = false; inside.ride = null; S.spin = false; lobby.on = store.get('modeldive.lobby') !== '0'; if (!lobby.on) setTimeout(liveFirst, 700);
+      inside.on = false; dive.on = false; inside.ride = null; S.spin = false; lobby.on = store.get('modeldive.lobby') !== '0'; if (!lobby.on) { setTimeout(liveFirst, 700); setTimeout(() => { if (!lobby.on) walkIn(); }, 700); }
       vcon.pose = null; menuPose = null; rig.pos = [0, 0, 0]; rig.yaw = 0; S.lastHeadPose = null; blinkNow();
       // 72 Hz is what a headset page can hold; the lens edges get fewer pixels.
       try { const r = [...(session.supportedFrameRates || [])]; if (r.includes(72) && session.updateTargetFrameRate) session.updateTargetFrameRate(72).catch(() => {}); } catch (_) {}
@@ -4111,6 +4127,8 @@
   const worldOf = (v) => (v === 'Live network' ? 'Live' : PLACES.some((x) => x[0] === v) ? v : null), viewOf = (w) => (w === 'Live' ? modelView() : w), isHere = (w) => worldOf(S.state.view) === w;
   const inLobby = () => !!S.session && lobby.on;
   const placeDir = (v) => { const q = PLACES.find((x) => x[0] === worldOf(v)); if (!q) return null; const a = q[2] * Math.PI / 180; return [Math.sin(a), 0, -Math.cos(a)]; };
+  // The 3-D world is a way to walk: in VR one stands at its entrance, also when it was open already.
+  function walkIn() { if (S.session && S.mode === 'immersive-vr' && S.style === 'world' && !inside.on && !hall.on) { room.kind = roomKind(); if (room.kind) roomWalk(null); } }
   function goPlace(v) {
     if (inside.on) popOut();
     lobby.on = false; S.menuOpen = false; S.play = true; dock.c = null; dock.key = ''; blinkNow();
@@ -4473,7 +4491,7 @@
   // Run what is here, again, on the computer.
   function runHere() {
     const v = S.state.view; S.play = true;
-    if (v === 'Algorithms') onComputer('view.algorithms.run', { play: false }, v); else if (v === 'Bioinformatics') onComputer('view.bioinformatics.run', {}, v); else if (v === 'Datasets 3-D') onComputer([...S.nodes.values()].some((n) => n.k === 'point') ? 'view.datasets_3_d.cluster' : 'view.datasets_3_d.sample', S.nodes.has('r0') ? { method: 'kmeans' } : {}, v); else if (S.state.busy) call('view.live.stop', {}); else if (S.nodes.has('cellgemma_core')) onComputer('view.live.cell', {}, v); else if (v === 'Live network' || !hall.on && S.nodes.size) { liveFirst(0, true); } else runLiveInVR();
+    if (v === 'Algorithms') onComputer('view.algorithms.run', { play: false }, v); else if (v === 'Bioinformatics') onComputer('view.bioinformatics.run', {}, v); else if (v === '3-D world' && viewAction('build')) onComputer('view.3_d_world.build', {}, v); else if (v === 'Datasets 3-D') onComputer([...S.nodes.values()].some((n) => n.k === 'point') ? 'view.datasets_3_d.cluster' : 'view.datasets_3_d.sample', S.nodes.has('r0') ? { method: 'kmeans' } : {}, v); else if (S.state.busy) call('view.live.stop', {}); else if (S.nodes.has('cellgemma_core')) onComputer('view.live.cell', {}, v); else if (v === 'Live network' || !hall.on && S.nodes.size) { liveFirst(0, true); } else runLiveInVR();
   }
   // What is on now, in one line: the thing, what kind it is, and what it is doing.
   function nowLine() {
@@ -4598,7 +4616,7 @@
       if (S.menuOpen && boardOn()) return;   // a hand that slips beside a lesson does not end it
       if (S.menuOpen) { S.menuOpen = false; S.vtab = 'quick'; S.menuDirty = true; S.lastEmpty = 0; return; }   // beside the menu: it closes
       if (now - (S.lastEmpty || 0) < 450 && S.lastHand === hand && !grabs.size) { toggleMenu(); S.lastEmpty = 0; return; }
-      S.lastEmpty = now; S.lastHand = hand;
+      S.lastEmpty = now; S.lastHand = hand; S.tap = ray && { src: e.inputSource, t: now, ray };
       startGrab(e.inputSource, e.frame, true);
       // Held still for half a second: the eight quick things, around the hand.
       const at = !inLobby() && pinchPoint(e.inputSource, e.frame); S.hold = at ? { src: e.inputSource, at, t: now } : null;
@@ -4620,9 +4638,16 @@
     const hit = selecting.get(e.inputSource);
     selecting.delete(e.inputSource);
     grabs.delete(e.inputSource);
+    // In the 3-D world a short press on the bare floor walks there too (a long one takes hold).
+    const tap = S.tap; S.tap = null;
+    if (tap && tap.src === e.inputSource && !hit && performance.now() - tap.t < 320 && inside.on && !dive.on && room.kind === 'world' && S.style === 'world' && !S.menuOpen) {
+      const y = tap.ray.d[1], far = y < -0.05 ? (place.pos[1] - tap.ray.o[1]) / y : 0;
+      if (far > 0 && far < 9) walkTo([0, 1, 2].map((k) => tap.ray.o[k] + tap.ray.d[k] * far));
+    }
     // A button answers when it is let go: a pinch that moved away was a pull, not a press.
     if (hit && hit.dock != null) { dockPress(hit.dock, e.inputSource); return; }
     if (hit && hit.place) { haptic(e.inputSource, 0.5); goPlace(hit.place); return; }
+    if (hit && hit.node && hit.node.id === 'path' && S.family === 'way' && inside.on) { const ray = rayOf(e.inputSource, e.frame); if (ray) { S.menuOpen = false; const at = [0, 1, 2].map((k) => ray.o[k] + ray.d[k] * hit.t * place.scale), c = place.pos[0]; at[0] = Math.max(c - 0.3, Math.min(c + 0.3, at[0])); walkTo(at); } return; }
     if (hit && hit.timeline == null) {
       choose(hit);
       const n = hit.node, ray = n && !portalOf(n) && !/^(cloud|star)$/.test(n.k) && rayOf(e.inputSource, e.frame);
@@ -4793,6 +4818,7 @@
       if (moving || up) dive.v = dive.v.map((v, i) => v + ((h.look[i] * -walk[1] + side[i] * walk[0] + (i === 1 ? up : 0)) * 4 - v) * Math.min(1, k));
       comfort.k = Math.max(comfort.k, comfort.on ? Math.min(0.45, len(dive.v) / 10) : 0);
     } else if (h && moving && !ar.lockMe) {
+      if (inside.ride && inside.ride.walk) inside.ride = null;
       // Towards the model when it is in front of you, else where you look; sideways goes round it.
       const m = toModel(), ahead = !inside.on && m && dot(m.dir, h.fw) > 0.35, v = 1.8 * dt;
       if (ahead) { closer(-walk[1] * v, m); if (walk[0] && !dive.on) rigOrbit(walk[0] * dt * 1.1, toModel()); }
@@ -5080,7 +5106,8 @@
       if (S.menuOpen) { placeMenu(frame); pokeMenu(frame); }
       vconPlace(frame); dockPlace(dt); dockPoke(frame);
       if (S.frameNo % 90 === 0 && S.connected && placesOn()) askExhibits();
-      if (!S.helped && S.inputs && S.frameNo > 200 && !inLobby()) { S.helped = true; if (!store.get('modeldive.helped')) toast(T(/controllers/.test(S.inputs) ? 'Left stick: closer and around it. A and B: down and up. Grips: move and resize it. X: go inside' : 'One hand: turn around it, come closer, go up and down. Two hands: move it and resize it'), 9000); store.set('modeldive.helped', '1'); }
+      if (S.family === 'way' && inside.on && S.frameNo > 200) { if (!store.get('modeldive.walked')) { store.set('modeldive.walked', '1'); toast(T('Press the path to walk there. The left stick walks too.'), 9000); } }
+      else if (!S.helped && S.inputs && S.frameNo > 200 && !inLobby()) { S.helped = true; if (!store.get('modeldive.helped')) toast(T(/controllers/.test(S.inputs) ? 'Left stick: closer and around it. A and B: down and up. Grips: move and resize it. X: go inside' : 'One hand: turn around it, come closer, go up and down. Two hands: move it and resize it'), 9000); store.set('modeldive.helped', '1'); }
       let dockHover = -1, placeHover = null;
       for (const src of session.inputSources) {
         const ray = rayOf(src, frame);
@@ -5847,7 +5874,7 @@
     if (hall.on) return 'hall';
     if (!S.nodes.size || S.style === 'points') return '';
     if (NAVES[S.style]) return S.style;
-    if (S.source === '3-D world' && S.family !== 'way') return 'world';
+    if (S.source === '3-D world' && S.style === 'world') return 'world';
     if (S.source === 'Tokenization space') return 'tok';
     if (S.source === 'Embedding space') return 'emb';
     return 'room';
@@ -5886,7 +5913,8 @@
       p = [0, 0, b.hi[2] + 0.3]; if (n) floor = n.p[1] - eye * 0.6;
     } else if (k === 'world') {
       // The walk runs down −z along x = 0; a region's sign stands beside it.
-      p = [0, 0, n ? n.p[2] + 0.85 : b.hi[2] + 0.5];
+      if (!n && S.family !== 'way') n = S.nodes.get('sign:Text');   // rooms stand on every side of this one: it begins at the text
+      p = [0, 0, n ? n.p[2] + 0.85 : b.hi[2] + (S.family === 'way' ? 0.95 : 0.5)];
     } else if (n) {
       p = [n.p[0], 0, n.p[2] + 2.2 / sc];
     } else p = [(b.lo[0] + b.hi[0]) / 2, 0, b.hi[2] + 1.5 / sc];
@@ -6098,8 +6126,9 @@
   const roomsHere = () => { const have = new Set(S.state.views || []); return WINGS.map(([w, list]) => [w, list.filter((v) => have.has(v))]).filter((x) => x[1].length); };
   const roomLabel = (v) => { const st = S.state, i = (st.views || []).indexOf(v); return (i >= 0 && st.view_labels && st.view_labels[i]) || T(v); };
   function openRoom(view) {
-    if (!view || view === S.state.view) return;
+    if (!view) return;
     if (inLobby()) { lobby.on = false; dock.c = null; dock.key = ''; }
+    if (view === S.state.view) { walkIn(); return; }
     world.arrive = inside.on; S.feedbackFrom = performance.now(); S.going = { view, until: performance.now() + 4000 };
     send({ t: 'open', id: 'room' + Date.now(), view });
     toast('→ ' + roomLabel(view), 1500);
@@ -6686,6 +6715,9 @@
       add(null, T('A bay per block of the model’s equations; every plate on the walls is one equation (its formula is its label, the tensors it names are in its details); the lit plate is the one the Math view shows. Pedestals in the aisle: a block walked on a real input — the first values of every stage, green when they match the engine’s own, red when they do not.'));
     } else if (kind === 'agents') {
       add(null, T('Time runs along the walk; a lane per kind of step; a block per step from its start to its end, as tall as the tokens it used, red when it failed, amber while it runs. Pillars at the far end: the models, as tall as their share of the tokens. The gate is the playhead.'));
+    } else if (kind === 'world' && S.family === 'way') {
+      add(null, T('Walk through the model: from what it reads, past a wall for every layer with the numbers it really handed on, to its answer.'));
+      add(null, T('Sizes, heights and colours are the values the app measured for this view; point at a part to read them.'));
     } else if (kind === 'world') {
       add(null, T('One prompt, start to end: its text, tokens, embedding rows, the layers, the top logits, the distribution after the sampling rules (pillar height = probability), the output. Glass panes are portals.'));
     } else add(null, T('Sizes, heights and colours are the values the app measured for this view; point at a part to read them.'));

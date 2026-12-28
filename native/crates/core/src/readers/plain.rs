@@ -56,7 +56,7 @@ impl PlainSource {
 
     /// Add a tensor of plain values; marked unreadable if it runs past the end of the file.
     pub fn add(&mut self, name: String, shape: Vec<u64>, enc: Enc, offset: u64) {
-        let numel: u64 = shape.iter().product();
+        let numel = crate::readers::common::product(&shape);
         let (nbytes, dtype) = match enc {
             Enc::Plain(s) | Enc::PlainBe(s) => (numel.saturating_mul(s.size() as u64), s.name().to_string()),
             Enc::Ggml(t) | Enc::GgmlLegacy(t) => {

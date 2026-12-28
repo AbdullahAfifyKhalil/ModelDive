@@ -52,6 +52,8 @@
     -webkit-font-smoothing: antialiased;
   }
   :root[data-theme="light"] html, :root[data-theme="light"] body { background: var(--bg); }
+  /* Two quick presses (a digit twice in the pairing code) are two presses, not a zoom. */
+  html, button, input, select, label, dialog { touch-action: manipulation; }
   canvas#gl { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; }
 
   /* Floating Spatial Top Pill — ultra-clean, Quest-ergonomic */

@@ -325,6 +325,21 @@ fn every_kind_has_a_world() {
         for e in &s.edges {
             assert!(ids.contains(e.a.as_str()) && ids.contains(e.b.as_str()), "{name}: {} joins {} and {}", e.id, e.a, e.b);
         }
+        // A number's column is as high as the number says, not as where it stands.
+        if let Some(modeldive_engine::rely::Shown::Numbers(v)) = &w.shown {
+            let top = v.iter().fold(1e-9f32, |m, x| m.max(x.abs()));
+            for (i, x) in v.iter().take(40).enumerate() {
+                let lit = s.nodes.iter().find(|n| n.id == format!("in{i}")).unwrap().cells.len();
+                assert!((lit as f32 - x.abs() / top * 12.0).abs() <= 1.0, "{name}: number {i} is {x} of {top}, {lit} bricks are lit");
+            }
+        }
+        for n in s.nodes.iter().filter(|n| n.id.starts_with("in")) {
+            assert!(n.p[0].abs() < 1.3 && (0.0..2.3).contains(&n.p[1]), "{name}: {} is out of sight at {:?}", n.id, n.p);
+        }
+        // Whoever walks (scale 4, a head at 1.6 m) meets nothing on the way between the layers.
+        for n in s.nodes.iter().filter(|n| n.id.starts_with('L')) {
+            assert!(n.p[1] > 0.55 || n.p[0].abs() > 0.3, "{name}: {} stands on the way", n.id);
+        }
         for n in &s.nodes {
             assert!(n.p.iter().chain(n.box_size.iter().flatten()).chain(n.cells.iter().flat_map(|c| c.d.iter().chain(&c.h))).all(|v| v.is_finite()), "{name}: {}", n.id);
         }

@@ -124,8 +124,8 @@ impl CTranslate2Source {
                 let items = h.u32()? as u64;
                 (storage_of_size(size).ok_or_else(|| Error::new(format!("{name}: {variable} has unknown item size {size}")))?, items * size as u64)
             };
-            let numel: u64 = shape.iter().product();
-            if numel * storage.size() as u64 != nbytes || h.pos + nbytes > len {
+            let numel = crate::readers::common::product(&shape);
+            if numel.saturating_mul(storage.size() as u64) != nbytes || h.pos + nbytes > len {
                 bail!("{name}: variable {variable} has {nbytes} bytes for shape {shape:?}");
             }
             // Rank-0 variables are settings (an activation number, a flag): also shown as metadata.

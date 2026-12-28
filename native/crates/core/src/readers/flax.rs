@@ -746,7 +746,7 @@ fn decode_zarr_array(
     }
     let fill_val = meta.get("fill_value").and_then(Json::as_f64).unwrap_or(0.0) as f32;
     let esize = storage.size();
-    let chunk_numel: u64 = chunks.iter().product();
+    let chunk_numel = crate::readers::common::product(&chunks);
     let chunk_bytes = (chunk_numel as usize).checked_mul(esize).ok_or_else(|| Error::new("Zarr chunk size overflow"))?;
     let nbytes = numel.saturating_mul(esize as u64);
     let mut out = vec![fill_val; numel as usize];
@@ -845,7 +845,7 @@ pub fn open_eqx(path: &Path) -> Result<PlainSource> {
     while at < len && i < 1_000_000 {
         let head = src.blob.read(at, (len - at).min(65_536 + 12) as usize)?;
         let h = super::npz::parse_npy_header(&head)?;
-        let numel: u64 = h.shape.iter().product();
+        let numel = crate::readers::common::product(&h.shape);
         let start = at + h.len as u64;
         let name = format!("leaf_{i}");
         let size = match h.storage {

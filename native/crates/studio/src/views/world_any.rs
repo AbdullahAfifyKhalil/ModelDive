@@ -27,6 +27,10 @@ const WALLS: usize = 48;
 /// The way between two walls of one side, and where the first stands.
 const STEP: f32 = 0.86;
 const START: f32 = -1.7;
+/// How high the entrance is: what is wider than the way hangs over it, and one walks in under it.
+const GATE: f32 = 0.6;
+/// How high each layer's strength hangs over the way, like a lamp: whoever walks passes under it.
+const OVER: f32 = 0.64;
 
 /// One layer as it was during the run.
 pub struct Floor {
@@ -246,17 +250,15 @@ pub fn stand(w: &Way, stop: usize) -> ([f32; 3], [f32; 3]) {
     }
 }
 
-/// A standing gauge: bricks on top of each other, as many of them lit as the share `v` of the
-/// highest one.
+/// A standing gauge: bricks on a rod, as many of them as the share `v` of the highest one.
 fn gauge(id: String, kind: &'static str, p: [f32; 2], half: f32, high: f32, v: f32, lit: [u8; 3], back: [u8; 3]) -> Node {
     const BRICKS: usize = 12;
     let step = high / BRICKS as f32;
     let on = ((v.abs().clamp(0.0, 1.0) * BRICKS as f32).round() as usize).max(usize::from(v != 0.0));
-    let mut n = Node::cube(id, kind, [p[0], high / 2.0 + 0.02, p[1]], [half * 0.5, high / 2.0, half * 0.5], back);
-    n.cells = (0..BRICKS).map(|k| {
-        let here = k < on;
-        let r = if here { half } else { half * 0.72 };
-        Cell { d: [0.0, (k as f32 + 0.5) * step - high / 2.0, 0.0], h: [r, step * 0.4, r], c: if here { [0, 1, 2].map(|i| (f32::from(lit[i]) * (0.62 + 0.38 * (k + 1) as f32 / on as f32)) as u8) } else { back } }
+    let mut n = Node::cube(id, kind, [p[0], high / 2.0 + 0.02, p[1]], [half * 0.16, high / 2.0, half * 0.16], back);
+    n.cells = (0..on).map(|k| {
+        let c = [0, 1, 2].map(|i| (f32::from(lit[i]) * (0.62 + 0.38 * (k + 1) as f32 / on as f32)) as u8);
+        Cell { d: [0.0, (k as f32 + 0.5) * step - high / 2.0, 0.0], h: [half, step * 0.4, half], c }
     }).collect();
     n
 }
@@ -268,7 +270,7 @@ fn paving(to: f32, th: &Theme) -> Node {
     let n = ((long / 0.24) as usize).clamp(4, 120);
     let step = long / n as f32;
     let mut p = Node::cube("path", "path", [0.0, -0.012, (from + to) / 2.0], [wide + 0.02, 0.004, long / 2.0], mix(th.axis, th.page, 0.75));
-    p.cells = (0..n).map(|k| Cell { d: [0.0, 0.006, long / 2.0 - (k as f32 + 0.5) * step], h: [wide, 0.004, step * 0.44], c: mix(th.series, th.page, 0.9 - 0.25 * k as f32 / n as f32) }).collect();
+    p.cells = (0..n).map(|k| Cell { d: [0.0, 0.006, long / 2.0 - (k as f32 + 0.5) * step], h: [wide, 0.004, step * 0.44], c: mix(th.series, th.page, 0.5 - 0.3 * k as f32 / n as f32) }).collect();
     p
 }
 
@@ -280,44 +282,58 @@ pub fn build(w: &Way, th: &Theme, doors: &[&'static str], source: &str, title: S
     // ---- what it reads ----
     let mut inlets: Vec<String> = Vec::new();
     match &w.shown {
+        // Beside the way, so that whoever comes in sees the picture and all that stands behind it.
         Some(Shown::Picture(p)) => {
-            nodes.push(mosaic("in", "input", [0.0, 0.38, 0.0], 0.66, p, back).info(w.reading.note.clone()));
+            nodes.push(mosaic("in", "input", [-0.66, 0.42, 0.0], 0.66, p, back).info(w.reading.note.clone()));
             inlets.push("in".into());
         }
         Some(Shown::Series(v, channels)) => {
             let c = (*channels).max(1);
+            // All of it over the entrance: the line goes under its middle as well.
+            let tall = (0.6 / c.min(6) as f32).min(0.36);
             for ch in 0..c.min(6) {
                 let one: Vec<f32> = v.iter().skip(ch).step_by(c).copied().collect();
                 let id = format!("in{ch}");
-                nodes.push(bars(&id, "input", [0.0, 0.25 + ch as f32 * 0.26, 0.0], 1.7, 0.4 / c.min(6) as f32 + 0.1, &one, th).info(w.reading.note.clone()));
+                nodes.push(bars(&id, "input", [0.0, GATE + (ch as f32 + 0.5) * tall, 0.0], 1.7, tall, &one, th).info(w.reading.note.clone()));
                 inlets.push(id);
             }
         }
         Some(Shown::Numbers(v)) => {
             let m = top(v);
             let n = v.len().min(40);
-            for (i, x) in v.iter().take(n).enumerate() {
+            for (i, value) in v.iter().take(n).enumerate() {
                 let name = w.names.get(i).cloned().unwrap_or_else(|| trf("Number {}", &[&(i + 1)]));
-                let step = (1.7 / n as f32).min(0.3);
-                let mut b = gauge(format!("in{i}"), "input", [(i as f32 - (n as f32 - 1.0) / 2.0) * step, 0.0], (step * 0.36).min(0.07), 0.55, x / m, rgb(th.diverging(x / m)), back).info(format!("{name}: {}", crate::util::ltr(format!("{x:.3}"))));
+                // Half of them on each side of the way.
+                let step = (1.4 / n as f32).min(0.26);
+                let x = (i as f32 - (n as f32 - 1.0) / 2.0) * step;
+                let x = if n == 1 { -0.4 } else { x + 0.24 * if 2 * i < n { -1.0 } else { 1.0 } };
+                let mut b = gauge(format!("in{i}"), "input", [x, 0.0], (step * 0.36).min(0.07), 0.55, value / m, rgb(th.diverging(value / m)), back).info(format!("{name}: {}", crate::util::ltr(format!("{value:.3}"))));
                 if n <= 12 {
-                    b.label = format!("{} · {}", short(&name, 18), crate::util::ltr(if x.abs() < 0.095 { format!("{x:.3}") } else { format!("{x:.2}") }));
+                    b.label = format!("{} · {}", short(&name, 18), crate::util::ltr(if value.abs() < 0.095 { format!("{value:.3}") } else { format!("{value:.2}") }));
                 }
                 nodes.push(b);
                 inlets.push(format!("in{i}"));
             }
         }
-        Some(Shown::Words(v)) => words(&mut nodes, &mut inlets, "in", "text", 0.0, v, th),
+        Some(Shown::Words(v)) => words(&mut nodes, &mut inlets, "in", "text", [GATE, 0.0], v, th),
         Some(Shown::Items(v)) => {
             let v: Vec<String> = v.iter().map(|i| trf("Item {}", &[i])).collect();
-            words(&mut nodes, &mut inlets, "in", "text", 0.0, &v, th);
+            words(&mut nodes, &mut inlets, "in", "text", [GATE, 0.0], &v, th);
         }
         Some(Shown::Graph { nodes: near, links, focus }) => {
-            let at = |i: usize| w.places.get(i).copied().unwrap_or([0.5, 0.5]);
+            // The dots shown fill the frame over the entrance, whatever units their places are in.
+            let raw = |i: usize| w.places.get(i).copied().unwrap_or([0.5, 0.5]);
+            let (mut lo, mut hi) = ([f32::MAX; 2], [f32::MIN; 2]);
+            for q in near.iter().map(|i| raw(*i)) {
+                for k in 0..2 {
+                    (lo[k], hi[k]) = (lo[k].min(q[k]), hi[k].max(q[k]));
+                }
+            }
+            let at = |i: usize| [0, 1].map(|k| if hi[k] - lo[k] > 1e-6 { (raw(i)[k] - lo[k]) / (hi[k] - lo[k]) } else { 0.5 });
             for (k, i) in near.iter().enumerate() {
                 let q = at(*i);
                 let here = *focus == Some(*i);
-                let mut s = Node::sphere(format!("in{i}"), "input", [(q[0] - 0.5) * 1.7, 0.12 + 0.85 * (1.0 - q[1]), 0.0], if here { 0.045 } else { 0.022 }, if here { rgb(th.selection) } else { rgb(th.palette[k % 4]) });
+                let mut s = Node::sphere(format!("in{i}"), "input", [(q[0] - 0.5) * 1.7, GATE + 0.7 * (1.0 - q[1]), 0.0], if here { 0.045 } else { 0.022 }, if here { rgb(th.selection) } else { rgb(th.palette[k % 4]) });
                 s.info = w.node_names.get(*i).cloned().unwrap_or_else(|| trf("Node {}", &[i]));
                 if here {
                     s.label = s.info.clone();
@@ -345,7 +361,7 @@ pub fn build(w: &Way, th: &Theme, doors: &[&'static str], source: &str, title: S
         nodes.push(wall(f, k, side, z, th).label(format!("{} · {}", k + 1, f.name)).info(info.clone()));
         // The way through the middle: a bead as large as what flows there.
         let size = 0.022 + 0.05 * (loud[k] / most).sqrt();
-        nodes.push(Node::sphere(format!("L{k}"), "layer", [0.0, 0.34, z], size, rgb(th.sequential(0.25 + 0.7 * loud[k] / most))).pick(Pick { layer: Some(k), ..Default::default() }).info(info));
+        nodes.push(Node::sphere(format!("L{k}"), "layer", [0.0, OVER, z], size, rgb(th.sequential(0.25 + 0.7 * loud[k] / most))).pick(Pick { layer: Some(k), ..Default::default() }).info(info));
         edges.push(Edge::new(format!("w{k}"), format!("L{k}"), format!("W{k}"), 0.18, rgb(th.muted)).arc(0.04));
         if k > 0 {
             edges.push(Edge::new(format!("LL{k}"), format!("L{}", k - 1), format!("L{k}"), 0.35 + 0.65 * loud[k] / most, rgb(th.series)));
@@ -377,7 +393,7 @@ pub fn build(w: &Way, th: &Theme, doors: &[&'static str], source: &str, title: S
         outlets.push("out".into());
     } else if !r.text.is_empty() {
         let v: Vec<String> = r.text.split_whitespace().take(40).map(str::to_string).collect();
-        words(&mut nodes, &mut outlets, "out", "output", ze, &v, th);
+        words(&mut nodes, &mut outlets, "out", "output", [0.12, ze], &v, th);
     } else if !r.says.is_empty() && !r.amount {
         // The best answers on steps, the highest in the middle.
         let m = r.says.iter().map(|s| s.1.abs()).fold(1e-9, f32::max);
@@ -386,7 +402,7 @@ pub fn build(w: &Way, th: &Theme, doors: &[&'static str], source: &str, title: S
             let x = (order.iter().position(|o| *o == i).unwrap_or(i) as f32 - 2.0) * 0.36;
             let c = if i == 0 { rgb(th.selection) } else { mix(th.series, th.page, 0.15 * i as f32) };
             let value = if (0.0..=1.0).contains(v) { percent(*v) } else { crate::util::ltr(format!("{v:.2}")) };
-            nodes.push(gauge(format!("out{i}"), "output", [x, ze], 0.1, 0.75, v / m, c, back).label(format!("{} · {value}", short(name, 22))).info(format!("{name}: {value}")));
+            nodes.push(gauge(format!("out{i}"), "output", [x, ze], 0.1, 0.56, v / m, c, back).label(format!("{} · {value}", short(name, 22))).info(format!("{name}: {value}")));
             outlets.push(format!("out{i}"));
         }
     } else {
@@ -412,8 +428,8 @@ pub fn build(w: &Way, th: &Theme, doors: &[&'static str], source: &str, title: S
     Scene { source: source.into(), style: "world".into(), title, family: "way".into(), nodes, edges, timeline: None }
 }
 
-/// Words as tiles in rows, read from the left.
-fn words(nodes: &mut Vec<Node>, ids: &mut Vec<String>, id: &str, kind: &'static str, z: f32, v: &[String], th: &Theme) {
+/// Words as tiles in rows, read from the left; `at`: the height of the lowest row, and how far in.
+fn words(nodes: &mut Vec<Node>, ids: &mut Vec<String>, id: &str, kind: &'static str, at: [f32; 2], v: &[String], th: &Theme) {
     let per = 8usize;
     let shown = v.len().min(64);
     let rows = shown.div_ceil(per).max(1);
@@ -421,10 +437,10 @@ fn words(nodes: &mut Vec<Node>, ids: &mut Vec<String>, id: &str, kind: &'static 
         let (r, c) = (i / per, i % per);
         let here = if r + 1 == rows { shown - r * per } else { per };
         let x = (c as f32 - (here as f32 - 1.0) / 2.0) * 0.22;
-        let y = 0.12 + (rows - 1 - r) as f32 * 0.13;
+        let y = at[0] + (rows - 1 - r) as f32 * 0.13;
         let n = format!("{id}{i}");
         let c = rgb(th.palette[(i * 5 + 1) % 8.min(th.palette.len())]);
-        let mut tile = Node::cube(n.clone(), kind, [x, y, z], [0.1, 0.045, 0.01], mix(th.palette[(i * 5 + 1) % 8.min(th.palette.len())], th.page, 0.45));
+        let mut tile = Node::cube(n.clone(), kind, [x, y, at[1]], [0.1, 0.045, 0.01], mix(th.palette[(i * 5 + 1) % 8.min(th.palette.len())], th.page, 0.45));
         // One brick for every letter.
         let letters = word.trim().chars().count().clamp(1, 16);
         let step = 0.184 / letters as f32;

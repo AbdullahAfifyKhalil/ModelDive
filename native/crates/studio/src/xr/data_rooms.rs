@@ -14,8 +14,11 @@
 //! tokens, the playhead as a gate. The view publishes how many wires a run has, not the wires
 //! themselves, so steps are joined in time order within a lane only.
 
+use std::sync::Arc;
+
 use modeldive_core::Json;
 
+use super::facade::Weight;
 use super::scene::{Edge, Node, Pick, Scene};
 use crate::lang::{tr, tr_dyn, trf};
 
@@ -54,9 +57,9 @@ pub fn plain(tex: &str) -> String {
 }
 
 /// The room for a view's published data, when it has one.
-pub fn room(view: &str, model: &str, data: &Json) -> Option<Scene> {
+pub fn room(view: &str, model: &str, data: &Json, weights: &dyn Fn(&str) -> Option<Arc<Weight>>) -> Option<Scene> {
     match view {
-        "Math" => math(model, data),
+        "Math" => math(model, data, weights),
         "Agent lab" => agents(data),
         _ => None,
     }
@@ -65,7 +68,7 @@ pub fn room(view: &str, model: &str, data: &Json) -> Option<Scene> {
 pub const MATH_BLOCKS: usize = 96;
 pub const MATH_EQUATIONS: usize = 12;
 
-pub fn math(model: &str, data: &Json) -> Option<Scene> {
+pub fn math(model: &str, data: &Json, weights: &dyn Fn(&str) -> Option<Arc<Weight>>) -> Option<Scene> {
     let d = data.get("derivation")?;
     let blocks = d.get("blocks").and_then(Json::as_array)?;
     if blocks.is_empty() {
@@ -77,6 +80,7 @@ pub fn math(model: &str, data: &Json) -> Option<Scene> {
     let mut edges = Vec::new();
     let bay = 0.9f32;
     let count = blocks.len().min(MATH_BLOCKS);
+    let plates: usize = blocks.iter().take(count).map(|b| b.get("equations").and_then(Json::as_array).map_or(0, |e| e.len().min(MATH_EQUATIONS))).sum();
     nodes.push(Node::sphere("entry", "label", [0.0, 1.5, 0.6], 0.03, [150, 190, 255]).label(clip(&text(d, "title"), 60)).info(format!("{} · {}", model, text(d, "family"))));
     for (bi, b) in blocks.iter().take(count).enumerate() {
         let z = -(bi as f32) * bay;
@@ -99,7 +103,12 @@ pub fn math(model: &str, data: &Json) -> Option<Scene> {
             let side = if ei % 2 == 0 { -1.0 } else { 1.0 };
             let row = (ei / 2) as f32;
             let on = lit && text(e, "id") == shown_eq;
-            let tensors: Vec<String> = e.get("tensors").and_then(Json::as_array).map(|a| a.iter().filter_map(|t| t.as_str().map(str::to_string)).collect()).unwrap_or_default();
+            let mut tensors: Vec<String> = Vec::new();
+            for t in e.get("symbols").and_then(Json::as_array).unwrap_or(&[]).iter().filter_map(|s| s.get("tensor").and_then(Json::as_str)) {
+                if !tensors.iter().any(|x| x == t) {
+                    tensors.push(t.to_string());
+                }
+            }
             let mut info = vec![text(e, "title"), text(e, "latex")];
             if !tensors.is_empty() {
                 info.push(format!("{}: {}", tr("tensors"), tensors.join(", ")));
@@ -108,13 +117,15 @@ pub fn math(model: &str, data: &Json) -> Option<Scene> {
             if !p.is_empty() {
                 info.push(p);
             }
-            nodes.push(
-                Node::cube(format!("Q{bi}.{ei}"), "equation", [side * 1.0, 0.5 + row * 0.42, z], [0.012, 0.17, bay * 0.4], if on { [255, 220, 120] } else { [120, 150, 210] })
-                    .label(clip(&plain(&text(e, "latex")), 44))
-                    .pick(Pick { layer, unit: Some(ei), ..Default::default() })
-                    .alpha(if on { 1.0 } else { 0.8 })
-                    .info(info.join(" · ")),
-            );
+            let half = [0.012, 0.17, bay * 0.4];
+            let mut plate = Node::cube(format!("Q{bi}.{ei}"), "equation", [side * 1.0, 0.5 + row * 0.42, z], half, if on { [255, 220, 120] } else { [120, 150, 210] })
+                .label(clip(&plain(&text(e, "latex")), 44))
+                .pick(Pick { layer, unit: Some(ei), ..Default::default() })
+                .alpha(if on { 1.0 } else { 0.8 })
+                .info(info.join(" · "));
+            // On the plate: the weights the equation multiplies by.
+            plate.cells = super::facade::plate(half, plate.color, (super::facade::ALL / plates.max(1)).clamp(24, 160), &tensors.iter().filter_map(|t| weights(t)).collect::<Vec<_>>());
+            nodes.push(plate);
         }
     }
     // The walk on a real input: a pedestal per stage with its first values.
@@ -164,7 +175,7 @@ fn kind_colour(state: &str, lane: usize) -> [u8; 3] {
 }
 
 pub fn agents(data: &Json) -> Option<Scene> {
-    let steps = data.get("nodes").and_then(Json::as_array)?;
+    let steps = data.get("nodes").and_then(Json::as_array).filter(|s| !s.is_empty())?;
     let duration = num(data, "duration").max(1e-6) as f32;
     let playhead = num(data, "playhead") as f32;
     let length = 6.0f32;
@@ -219,7 +230,10 @@ pub fn agents(data: &Json) -> Option<Scene> {
             );
         }
     }
-    nodes.push(Node::cube("NOW", "marker", [0.0, 0.4, zt(playhead)], [1.0, 0.4, 0.004], [255, 176, 64]).alpha(0.35).label(format!("{playhead:.1} s")).info(format!("{} · {} ${:.4} · {} {}", tr("playhead"), tr("cost"), num(data, "cost_usd"), num(data, "wires") as u64, tr("wires"))));
+    // The gate you walk through: a frame, not a pane in front of what comes after it.
+    let mut now = Node::cube("NOW", "marker", [0.0, 0.8, zt(playhead)], [1.0, 0.006, 0.006], [255, 176, 64]).label(format!("{playhead:.1} s")).info(format!("{} · {} ${:.4} · {} {}", tr("playhead"), tr("cost"), num(data, "cost_usd"), num(data, "wires") as u64, tr("wires")));
+    now.cells = [-1.0f32, 1.0].map(|x| super::scene::Cell { d: [x, -0.4, 0.0], h: [0.006, 0.4, 0.006], c: [255, 176, 64] }).to_vec();
+    nodes.push(now);
     if let Some(log) = data.get("log").and_then(Json::as_array) {
         let lines: Vec<String> = log.iter().rev().take(6).rev().filter_map(|l| l.as_str().map(|s| clip(s, 90))).collect();
         if !lines.is_empty() {
@@ -238,20 +252,23 @@ mod tests {
     fn math_room_has_a_bay_per_block_and_a_plate_per_equation() {
         let data = Json::parse(
             r#"{"derivation":{"title":"Tiny","family":"llama","blocks":[
-                {"layer":0,"title":"Attention","equations":[{"id":"q","title":"Queries","latex":"q = W_Q x","tensors":["l0.q"],"paradigm":"attention"},{"id":"a","title":"Weights","latex":"a = softmax(qk)","tensors":[]}]},
-                {"layer":1,"title":"MLP","equations":[{"id":"m","title":"MLP","latex":"y = W_d act(W_u x)","tensors":["l1.up","l1.down"]}]}]},
+                {"layer":0,"title":"Attention","equations":[{"id":"q","title":"Queries","latex":"q = W_Q x","symbols":[{"id":"w","tensor":"l0.q"},{"id":"x","tensor":null}],"paradigm":"attention"},{"id":"a","title":"Weights","latex":"a = softmax(qk)"}]},
+                {"layer":1,"title":"MLP","equations":[{"id":"m","title":"MLP","latex":"y = W_d act(W_u x)","symbols":[{"tensor":"l1.up"},{"tensor":"l1.down"},{"tensor":"l1.up"}]}]}]},
               "scene":{"layer":0,"equation":"a","latex":"a = softmax(qk)","tensors":[]},
               "walk":{"layer":1,"token":2,"stages":[{"id":"x","latex":"x","width":4,"values":[1,-2,0.5,0],"engine_max_abs_diff":1e-6},{"id":"y","latex":"y","width":4,"values":[0.1,0.2],"engine_max_abs_diff":0.5}],"max_err":0.5},
               "whole":{"params":1000,"active_params":900}}"#,
         )
         .unwrap();
-        let s = math("tiny", &data).unwrap();
+        let s = math("tiny", &data, &|t| (t == "l1.up").then(|| Arc::new(Weight { rows: 2, cols: 2, v: vec![1.0, -0.5, 0.2, 0.0], filter: None }))).unwrap();
         assert_eq!(s.style, "formulas");
         assert_eq!(s.nodes.iter().filter(|n| n.kind == "stage").count(), 2);
         assert_eq!(s.nodes.iter().filter(|n| n.kind == "equation").count(), 3);
         let lit = s.nodes.iter().find(|n| n.id == "Q0.1").unwrap();
         assert_eq!(lit.color, [255, 220, 120], "the equation on show is lit");
         assert_eq!(lit.label, "a = softmax(qk)");
+        // The plate of an equation with weights is built of them.
+        let mlp = s.nodes.iter().find(|n| n.id == "Q1.0").unwrap();
+        assert!(mlp.cells.len() == 4 + 2 * 4 && mlp.info.contains("l1.up, l1.down") && lit.cells.len() == 4, "{} {}", mlp.cells.len(), mlp.info);
         assert_eq!(plain("h \\leftarrow h + W_O\\,[o_1]"), "h ← h + W_O [o_1]");
         assert_eq!(plain("y = \\frac{x}{\\sqrt{d}}"), "y = (x)/(√(d))");
         // The walk stands in the bay of its layer; the stage that disagrees with the engine is red.
@@ -260,7 +277,7 @@ mod tests {
         assert_eq!(k0.values, vec![1.0, -2.0, 0.5, 0.0]);
         assert!((k0.p[2] + 0.9).abs() < 1e-5 && k1.color == [255, 110, 90] && k0.color == [120, 220, 160]);
         assert!(s.nodes.iter().any(|n| n.id == "P.whole" && n.info.contains("1.000e3")));
-        assert!(math("tiny", &Json::object()).is_none());
+        assert!(math("tiny", &Json::object(), &|_| None).is_none());
     }
 
     #[test]
@@ -287,5 +304,7 @@ mod tests {
         assert_eq!(s.edges.len(), 1, "joined in time order within a lane");
         assert!(s.nodes.iter().any(|n| n.id == "K0" && n.values == vec![1.0]));
         assert!(agents(&Json::object()).is_none());
+        // Nothing has run yet: no empty hall with a gate in it.
+        assert!(agents(&Json::parse(r#"{"nodes":[],"duration":0}"#).unwrap()).is_none());
     }
 }

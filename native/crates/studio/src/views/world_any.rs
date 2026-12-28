@@ -208,10 +208,11 @@ fn wall(f: &Floor, k: usize, side: f32, z: f32, th: &Theme) -> Node {
     let pitch = (0.72 / cols as f32).min(0.5 / rows as f32).min(0.09);
     let (w, h) = (cols as f32 * pitch, rows as f32 * pitch);
     let mut n = Node::cube(format!("W{k}"), "layer", [side * 0.62, h / 2.0 + 0.09, z], [0.01, h / 2.0 + 0.02, w / 2.0 + 0.02], mix(th.axis, th.page, 0.35)).pick(Pick { layer: Some(k), ..Default::default() });
-    n.cells = v.iter().enumerate().map(|(i, x)| {
+    // On both faces: whoever comes round it finds the same numbers, not a bare board.
+    n.cells = [1.0f32, -1.0].iter().flat_map(|face| v.iter().enumerate().map(move |(i, x)| (*face, i, x))).map(|(face, i, x)| {
         let (r, c) = (i / cols, i % cols);
         let deep = 0.003 + 0.045 * x.abs() / m;
-        Cell { d: [-side * (0.01 + deep), ((rows as f32 - 1.0) / 2.0 - r as f32) * pitch, (c as f32 - (cols as f32 - 1.0) / 2.0) * pitch], h: [deep, pitch * 0.42, pitch * 0.42], c: rgb(th.diverging(x / m)) }
+        Cell { d: [-side * face * (0.01 + deep), ((rows as f32 - 1.0) / 2.0 - r as f32) * pitch, (c as f32 - (cols as f32 - 1.0) / 2.0) * pitch], h: [deep, pitch * 0.42, pitch * 0.42], c: rgb(th.diverging(x / m)) }
     }).collect();
     n.values = v;
     n

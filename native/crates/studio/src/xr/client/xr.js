@@ -112,6 +112,10 @@
     return palCache;
   }
   const mix3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+  // The world comes in the app's own colours. When the app is light and this page is dark, its
+  // pale boards and paths would glare: they take the dark page's shade. Colours stay as they are.
+  const glares = (n) => S.family === 'way' && !S.lightTheme && S.state.dark === false && n.id !== 'in';
+  const shaded = (c) => { const hi = Math.max(...c), lo = Math.min(...c); return lo > 0.6 && hi - lo < 0.14 ? c.map((x) => 0.98 - 0.88 * x) : c; };
   function paletteColor(n, c) {
     const P = pal(), t = n.t || {};
     if ((S.style === 'table' || S.family === 'way') && n.k === 'layer') return calm(c);   // Mindbreaker: a piece's colour says which one it is, or how much it matters; in the world, how strong it is
@@ -120,7 +124,8 @@
     if (n.k === 'head') { if (S.colourBy === 'dla') return c; const ro = roleOf(n); if (ro >= 0 && S.colourBy === 'default') { const rc = ROLE[ro][1], k = 0.55 + 0.45 * (n.v[0] || 0); return S.lightTheme ? rc.map((x) => x * 0.72 * k) : rc.map((x) => x * k); } const v = n.v && n.v.length ? n.v[0] : 0; return mix3(P.head[0], P.head[1], hall.on ? v * v : Math.sqrt(v)); }
     if (n.k === 'token') return n.c === '#96beff' ? P.prompt : P.token;
     if (n.k === 'kv') return P.kv;
-    if (n.k === 'block') return P.block;
+    if (n.k === 'equation' && n.x) return S.lightTheme ? [0.9, 0.92, 0.95] : [0.07, 0.1, 0.16];   // a board; its frame has the colour
+    if (n.k === 'block') return n.x ? c : P.block;   // built of its own weights: a dark wall behind them
     if (S.lightTheme && n.k === 'stream') return c.map((x) => x * 0.75);
     return c;
   }
@@ -970,14 +975,15 @@
       // and nearly vanished in the dark theme) and glow a little.
       const row = S.style === 'points' && (n.k === 'point' || /^(lg\d+|bin\d)$/.test(n.id));
       if (rich.kind && richHides(n)) continue;
-      let c = row ? calm(hex(n.c)) : rich.kind === 'algorithm' && n.k === 'unit' ? richColour(n) : rich.kind === 'molecule' ? calm(hex(n.c)) : paletteColor(n, hex(n.c));
+      const pale = glares(n); let c = row ? calm(hex(n.c)) : rich.kind === 'algorithm' && n.k === 'unit' ? richColour(n) : rich.kind === 'molecule' ? calm(hex(n.c)) : paletteColor(n, hex(n.c));
+      if (pale || (n.id === 'in' && glares({}))) c = shaded(c);
       if (S.multi.has(n.id) || (row && S.selected === n.id)) c = pal().sel;
       let a = n.ghost ? 0.35 : n.a === undefined ? 1 : n.a;
       // Layers are translucent volumes; heads, tokens and the stream glow with their real value
       // (alpha above 1 = emissive strength).
       // Inside, the halls' walls are glass you see through; outside they are frosted volumes.
       if (n.ring) a = (n.t && n.t.layer === S.state.layer) ? 1.45 : inside.on ? 0.22 : S.lightTheme ? 0.85 : 0.4;
-      else if (n.k === 'layer' && (S.style === 'table' || S.family === 'way')) a = Math.min(a, 0.97);
+      else if (n.k === 'layer' && (n.x || S.style === 'table' || S.family === 'way')) a = Math.min(a, 0.97);
       else if (n.k === 'layer') a = Math.min(a, inside.on ? 0.1 : S.lightTheme ? 0.78 : 0.5);
       else if (n.k === 'head' && n.v && n.v.length) a = hall.on ? (n.v[0] > 0.9 ? 1.12 : 1) : 1 + n.v[0] * 1.5;
       else if (hall.on && n.k === 'token') a = 1.08;
@@ -1003,7 +1009,8 @@
         for (let i = 0; i + 6 < q.length; i += 7) {
           if (i % 2100 === 2093) yield;
           const dx = q[i] / 1e4, dy = q[i + 1] / 1e4, dz = q[i + 2] / 1e4, hx = q[i + 3] / 1e4, hy = q[i + 4] / 1e4, hz = q[i + 5] / 1e4, k = q[i + 6];
-          bf.push(n.p[0] + dx, n.p[1] + dy, n.p[2] + dz, hx, hy, hz, (k >> 16 & 255) / 255, (k >> 8 & 255) / 255, (k & 255) / 255, n.ghost ? 0.3 : a < 0.5 ? a : 1, was[0] + dx, was[1] + dy, was[2] + dz, hx, hy, hz, o);
+          const kc = [(k >> 16 & 255) / 255, (k >> 8 & 255) / 255, (k & 255) / 255];
+          bf.push(n.p[0] + dx, n.p[1] + dy, n.p[2] + dz, hx, hy, hz, ...(pale ? shaded(kc) : kc), n.ghost ? 0.3 : a < 0.5 && !n.portal ? a : 1, was[0] + dx, was[1] + dy, was[2] + dz, hx, hy, hz, o);
           list.push(n.id);
         }
       }
@@ -6144,9 +6151,15 @@
     for (const [, list] of wings) add(list[0]);
     return out.slice(0, 8);
   }
+  // A door is a frame round a pane, not a slab: two posts, a lintel, a sill and a lit inner edge.
+  function doorFrame([w, h, d]) {
+    const t = w * 0.09, k = 0x9fb4d8, lit = 0xe8f0ff, at = (...v) => [...v.map((x) => Math.round(x * 1e4)), k], edge = (...v) => [...v.map((x) => Math.round(x * 1e4)), lit];
+    return [...at(-w, 0, 0, t, h + t, d * 2.2), ...at(w, 0, 0, t, h + t, d * 2.2), ...at(0, h, 0, w, t, d * 2.2), ...at(0, -h, 0, w, t * 0.5, d * 3),
+      ...edge(-w + t * 1.2, 0, d, t * 0.14, h, d), ...edge(w - t * 1.2, 0, d, t * 0.14, h, d), ...edge(0, h - t * 1.2, d, w - t, t * 0.14, d)];
+  }
   function portalsLayout() {
     const kind = roomKind();
-    if (!kind || kind === 'world' || !S.connected || S.portalsOff || (S.session && (!inside.on || dive.on))) return;
+    if (!kind || kind === 'world' || !S.connected || S.portalsOff || dive.on || !inside.on) return;   // seen from outside they are slabs in front of the model
     const targets = portalTargets(); if (!targets.length) return;
     const P = pal(), hx = (c) => '#' + c.map((x) => Math.round(Math.max(0, Math.min(1, x)) * 255).toString(16).padStart(2, '0')).join('');
     const col = hx(P.kv || [0.3, 0.78, 0.66]), spine = hx(P.sel || [1, 0.8, 0.35]);
@@ -6162,7 +6175,7 @@
         b = [0.3 / sc, 0.8 / sc, 0.012 / sc];
         p = [s.p[0] + side * (1.3 + 0.85 * k) / sc, s.p[1] + b[1], s.p[2] + (2.2 + 0.4 * k) / sc];
       }
-      S.nodes.set('~portal:' + v, { id: '~portal:' + v, k: 'portal', p, b, s: b[1], c: SPINE.includes(v) ? spine : col, a: 0.22, l: '⇨ ' + roomLabel(v), d: T('Portal') + ' → ' + roomLabel(v), portal: v, local: true });
+      S.nodes.set('~portal:' + v, { id: '~portal:' + v, k: 'portal', p, b, s: b[1], c: SPINE.includes(v) ? spine : col, a: 0.22, l: '⇨ ' + roomLabel(v), d: T('Portal') + ' → ' + roomLabel(v), portal: v, local: true, x: doorFrame(b) });
     });
   }
   function portalOf(n) { return n.portal || (n.k === 'portal' && /^portal:/.test(n.id) ? n.id.replace(/^portal:(wing:)?/, '') : null); }

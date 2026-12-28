@@ -15,6 +15,7 @@
 
 pub mod circuits;
 pub mod data_rooms;
+pub mod facade;
 pub mod families;
 pub mod halls;
 pub mod net_scene;
@@ -102,6 +103,8 @@ pub struct XrCtx {
     pub cmds: Vec<Cmd>,
     pub info: Option<Arc<Info>>,
     pub error: Option<String>,
+    /// The weights on the fronts of the file's building.
+    pub reading: facade::Reading,
 }
 
 /// A snapshot of the running headset mode for the Headset view and its `data()`.
@@ -335,6 +338,8 @@ pub fn state_json(ctx: &crate::Ctx, view: &str) -> Json {
         "view" => view,
         // The app's appearance (0 system, 1 light, 2 dark): the page follows it.
         "appearance" => ctx.settings.appearance,
+        // Which of the two palettes the app's own scenes are coloured with now.
+        "dark" => modeldive_ui::scene::shown_dark(),
         // Text on parts in 3-D: all / hover / off (`xr::labels`; the desktop reads the same).
         "labels" => labels::name(),
         // The app's palettes (`app.theme`), so the page styles itself from the same colours.
@@ -410,12 +415,11 @@ pub fn fallback_scene(ctx: &crate::Ctx, view: &str) -> scene::Scene {
     let Some(m) = ctx.model.as_ref() else {
         return scene::Scene { source: view.into(), style: "empty".into(), title: crate::lang::tr("No model open"), ..Default::default() };
     };
-    // Round eight: the views that are about the file itself show it as a building.
-    // So does every page of a model that is no stack of equal layers, until its own scene is there.
-    let stack = matches!(m.kind, crate::ModelKind::TextGeneration | crate::ModelKind::Unknown);
-    if (matches!(view, "Tensors" | "Overview" | "Architecture" | "Health") || !stack) && !m.source.tensors().is_empty() {
+    // Every page without a scene of its own shows the model itself: its file as a building whose
+    // fronts are its weights.
+    if !m.source.tensors().is_empty() {
         let ts: Vec<halls::FileTensor> = m.source.tensors().iter().map(|t| halls::FileTensor { name: t.name.clone(), shape: t.shape.clone(), dtype: t.dtype.clone(), bytes: t.nbytes }).collect();
-        return halls::file_building(view, &m.name(), &ts, ctx.ws.layer);
+        return halls::file_building(view, &m.name(), &ts, ctx.ws.layer, &ctx.xr.reading.of(&m.source));
     }
     let d = text_dims(m.source.as_ref());
     let mut s = scene::layer_tower(view, &m.name(), d.layers, ctx.ws.layer, d.heads);
@@ -553,7 +557,7 @@ impl crate::Studio {
             let mut scene = self
                 .views
                 .get(self.section)
-                .and_then(|v| v.scene(&self.ctx).or_else(|| data_rooms::room(view, &self.ctx.model.as_ref().map(|m| m.name()).unwrap_or_default(), &v.data(&self.ctx))))
+                .and_then(|v| v.scene(&self.ctx).or_else(|| data_rooms::room(view, &self.ctx.model.as_ref().map(|m| m.name()).unwrap_or_default(), &v.data(&self.ctx), &|t| self.ctx.model.as_ref().and_then(|m| self.ctx.xr.reading.of(&m.source).get(t).cloned()))))
                 .unwrap_or_else(|| fallback_scene(&self.ctx, view));
             // Every extra model session as a live tower beside the open model (`sessions`).
             scene.nodes.extend(self.ctx.sessions.xr_nodes());

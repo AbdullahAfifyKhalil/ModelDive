@@ -47,7 +47,7 @@ pub struct Inside {
 }
 
 /// `n` of the values, evenly spread: single weights, as they are.
-fn some(v: &[f32], n: usize) -> Vec<f32> {
+pub(crate) fn some(v: &[f32], n: usize) -> Vec<f32> {
     let n = n.min(v.len()).max(1);
     (0..n).map(|i| v[i * v.len() / n]).collect()
 }
@@ -70,7 +70,7 @@ fn rows_of(src: &dyn Source, t: &TensorInfo, rows: usize, one: usize, n: usize, 
     Some(v)
 }
 
-fn sample(src: &dyn Source, t: &TensorInfo) -> Option<Sample> {
+pub(crate) fn sample(src: &dyn Source, t: &TensorInfo) -> Option<Sample> {
     let dims: Vec<usize> = t.shape.iter().map(|d| *d as usize).filter(|d| *d != 1).collect();
     let mut s = match dims.as_slice() {
         [] => Sample { rows: 1, cols: 1, v: rows_of(src, t, 1, 1, 1, 1)?, filter: None },

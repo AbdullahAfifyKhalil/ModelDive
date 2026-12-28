@@ -13,7 +13,9 @@ adheres to [Semantic Versioning](https://semver.org/).
 - **Press the path, or the bare floor, to walk there.** Hands and gaze (Apple Vision Pro) have no stick; now they can walk too.
 - What the model reads and the strength of each layer hang beside and over the way: nothing stands in front of whoever walks. The best answer is always named.
 - Run in the headset builds the world of voices and painters, which are not run unasked.
-- While a world is not ready, other kinds of model show their own tensors, not a tower of layers they do not have.
+- **No more plain boxes.** Every page without a scene of its own shows the model as a building made of its real weights: further out is stronger, the colour is the sign. A model without equal layers has a storey for each part, in order, for every kind of model.
+- The plates of the equations carry the weights they multiply by, walls show their numbers on both faces, doors are frames instead of slabs, and an agent page without a run no longer shows an empty gate.
+- Pale boards of a light app no longer glare in the dark headset page.
 - The dots of a graph fill the frame at the entrance; some were out of sight.
 - Pairing: a digit pressed twice is typed twice, and no longer zooms the page. Apple Vision Pro is named as itself, not as a Mac.
 

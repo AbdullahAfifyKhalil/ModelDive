@@ -672,26 +672,29 @@ pub fn layer_of(name: &str) -> Option<usize> {
 }
 
 fn bytes_text(b: u64) -> String {
-    if b >= 1 << 30 { format!("{:.2} GB", b as f64 / (1u64 << 30) as f64) } else if b >= 1 << 20 { format!("{:.1} MB", b as f64 / (1u64 << 20) as f64) } else { format!("{:.0} KB", b as f64 / 1024.0) }
+    if b >= 1 << 30 { format!("{:.2} GB", b as f64 / (1u64 << 30) as f64) } else if b >= 1 << 20 { format!("{:.1} MB", b as f64 / (1u64 << 20) as f64) } else if b >= 1 << 10 { format!("{:.0} KB", b as f64 / 1024.0) } else { format!("{b} B") }
 }
 
 /// Rooms drawn (the smallest tensors beyond this are left out; the title says how many).
 pub const BUILDING_ROOMS: usize = 3000;
 
 /// The file as a building: a storey per layer (the ground floor holds what belongs to no
-/// layer: embeddings, the head, norms), a room per tensor whose floor area is its share of the
-/// bytes, coloured by how it is stored (float16, Q4_K, …). Nothing is read but the file's table
-/// of contents, so the building is there the moment the model is open.
-pub fn file_building(source: &str, model: &str, tensors: &[FileTensor], chosen: Option<usize>) -> Scene {
+/// layer: embeddings, the head, norms), or per part when the model has no equal layers. A room
+/// per tensor, as wide as its share of the storey's bytes, with a stripe that tells how it is
+/// stored (float16, Q4_K, …). The table of contents is enough for the building to stand; its
+/// fronts are the model's own weights (`facade`), as they are read.
+pub fn file_building(source: &str, model: &str, tensors: &[FileTensor], chosen: Option<usize>, weights: &super::facade::Weights) -> Scene {
+    use super::facade::{Front, FLOOR};
     let total: u64 = tensors.iter().map(|t| t.bytes).sum();
     let mut order: Vec<usize> = (0..tensors.len()).collect();
     order.sort_by(|a, b| tensors[*b].bytes.cmp(&tensors[*a].bytes));
     order.truncate(BUILDING_ROOMS);
     let layers = tensors.iter().filter_map(|t| layer_of(&t.name)).max().map_or(0, |m| m + 1).min(super::families::MAX_LAYERS);
-    // Storey 0 = the lobby; storey l + 1 = layer l.
-    let mut floors: Vec<Vec<usize>> = vec![Vec::new(); layers + 1];
+    // Storey 0 = the lobby; storey l + 1 = layer l. Without layers: a storey per part, in order.
+    let parts = if layers == 0 { parts_of(tensors) } else { Vec::new() };
+    let mut floors: Vec<Vec<usize>> = vec![Vec::new(); if layers == 0 { parts.len().max(1) } else { layers + 1 }];
     for i in order {
-        let f = layer_of(&tensors[i].name).filter(|l| *l < layers).map_or(0, |l| l + 1);
+        let f = if layers == 0 { parts.iter().position(|p| p.1.contains(&i)).unwrap_or(0) } else { layer_of(&tensors[i].name).filter(|l| *l < layers).map_or(0, |l| l + 1) };
         floors[f].push(i);
     }
     let mut kinds: Vec<(String, u64)> = Vec::new();
@@ -702,37 +705,59 @@ pub fn file_building(source: &str, model: &str, tensors: &[FileTensor], chosen: 
         }
     }
     kinds.sort_by_key(|k| std::cmp::Reverse(k.1));
-    let dy = (2.2 / floors.len() as f32).clamp(0.05, 0.22);
+    let dy = (2.2 / floors.len() as f32).clamp(0.05, 0.26);
     let biggest = floors.iter().map(|f| f.iter().map(|i| tensors[*i].bytes).sum::<u64>()).max().unwrap_or(1).max(1) as f32;
     let mut nodes = Vec::new();
     let mut edges = Vec::new();
     let mut per_floor = Vec::new();
+    let mut below = String::new();
+    // The shaft that joins the storeys stands left of the widest one.
+    let shaft = -0.6 - 0.09;
+    let budget = (super::facade::ALL / floors.len()).max(120);
     for (f, list) in floors.iter().enumerate() {
         let y = 0.06 + f as f32 * dy;
         let bytes: u64 = list.iter().map(|i| tensors[*i].bytes).sum();
         per_floor.push(bytes as f32);
-        let lit = f > 0 && chosen == Some(f - 1);
-        let name = if f == 0 { tr("lobby") } else { format!("L{}", f - 1) };
-        let pick = if f == 0 { Pick::default() } else { Pick { layer: Some(f - 1), ..Default::default() } };
-        // The slab is as wide as the storey is heavy beside the heaviest one.
-        let w = 0.25 + 0.75 * (bytes as f32 / biggest).sqrt();
-        nodes.push(Node::cube(if f == 0 { "lobby".to_string() } else { format!("L{}", f - 1) }, "layer", [0.0, y - dy * 0.42, 0.0], [w * 0.62, dy * 0.03, 0.2], if lit { [255, 176, 64] } else { tint(f as f32 / floors.len() as f32) }).label(format!("{name} · {}", bytes_text(bytes))).pick(pick.clone()).alpha(0.35).info(format!("{} {} · {} · {:.1}%", list.len(), tr("tensors"), bytes_text(bytes), bytes as f64 / total.max(1) as f64 * 100.0)));
-        if f > 0 {
-            edges.push(Edge::new(format!("lift{f}"), if f == 1 { "lobby".to_string() } else { format!("L{}", f - 2) }, format!("L{}", f - 1), 0.3, [140, 150, 170]));
+        let layer = if layers == 0 { None } else { f.checked_sub(1) };
+        let lit = layer.is_some() && chosen == layer;
+        let (id, name) = match (layer, parts.get(f)) {
+            (Some(l), _) => (format!("L{l}"), format!("L{l}")),
+            (None, Some(p)) => (format!("G{f}"), p.0.clone()),
+            _ => ("lobby".to_string(), tr("lobby")),
+        };
+        let pick = Pick { layer, ..Default::default() };
+        // A storey is as wide as it is heavy beside the heaviest one.
+        let w = (0.25 + 0.75 * (bytes as f32 / biggest).sqrt()) * 1.2;
+        let c = if lit { [255, 176, 64] } else { tint(f as f32 / floors.len() as f32) };
+        // The plate at the shaft carries the name; the slab the rooms stand on belongs to it.
+        let mut plate = Node::cube(id.clone(), "layer", [shaft, y, 0.0], [0.035, dy * 0.3, 0.05], c).label(format!("{name} · {}", bytes_text(bytes))).pick(pick.clone()).info(format!("{} {} · {} · {:.1}%", list.len(), tr("tensors"), bytes_text(bytes), bytes as f64 / total.max(1) as f64 * 100.0));
+        // From the shaft to the end of its last room.
+        let (from, to) = (shaft - 0.035, w * 0.5 + 0.02);
+        let slab = [(to - from) * 0.5, dy * 0.03, DEEP + 0.022];
+        let at = (from + to) * 0.5 - shaft;
+        plate.cells.push(super::scene::Cell { d: [at, -dy * 0.42, 0.0], h: slab, c: std::array::from_fn(|k| (u16::from(FLOOR[k]) + u16::from(c[k]) * u16::from(if lit { 3u8 } else { 1 }) / 4).min(255) as u8) });
+        plate.cells.push(super::scene::Cell { d: [at, -dy * 0.42, slab[2]], h: [slab[0], dy * 0.016, 0.0015], c });
+        nodes.push(plate);
+        if !below.is_empty() {
+            edges.push(Edge::new(format!("lift{f}"), below, id.clone(), 0.3, [140, 150, 170]));
         }
-        // Rooms side by side, largest first; each one's floor area is its share of this storey.
-        let mut x = -w * 0.6;
+        below = id;
+        // Rooms side by side, largest first.
+        let mut x = -w * 0.5;
         for i in list {
             let t = &tensors[*i];
             let share = (t.bytes as f32 / bytes.max(1) as f32).max(0.0);
-            let rw = (w * 1.2 * share).max(0.004);
+            let rw = (w * share).max(0.004);
             let k = kinds.iter().position(|k| k.0 == t.dtype).unwrap_or(0);
             let short: String = t.name.rsplit(['.', '/']).take(2).collect::<Vec<_>>().into_iter().rev().collect::<Vec<_>>().join(".");
-            let mut room = Node::cube(format!("T{i}"), "block", [x + rw / 2.0, y, 0.0], [rw * 0.46, dy * 0.34, 0.06 + 0.12 * share.sqrt()], tint(k as f32 / kinds.len().max(1) as f32)).pick(pick.clone()).info(format!("{} · {:?} · {} · {}", t.name, t.shape, t.dtype, bytes_text(t.bytes)));
+            let half = [rw * 0.47, dy * 0.34, DEEP];
+            let mut room = Node::cube(format!("T{i}"), "block", [x + rw / 2.0, y, 0.0], half, FLOOR).pick(pick.clone()).info(format!("{} · {:?} · {} · {}", t.name, t.shape, t.dtype, bytes_text(t.bytes)));
             if rw > 0.05 {
                 room = room.label(short.chars().take(22).collect::<String>());
             }
             room.values = vec![t.bytes as f32 / total.max(1) as f32];
+            let top = f + 1 == floors.len() || dy > 0.12;
+            room.cells = Front { half, stripe: tint(k as f32 / kinds.len().max(1) as f32), budget: ((budget as f32 * rw / w) as usize).max(4), top }.cells(weights.get(&t.name).map(|s| s.as_ref()));
             nodes.push(room);
             x += rw;
         }
@@ -742,6 +767,39 @@ pub fn file_building(source: &str, model: &str, tensors: &[FileTensor], chosen: 
     let left = tensors.len().saturating_sub(BUILDING_ROOMS);
     let more = if left > 0 { format!(" · +{left}") } else { String::new() };
     Scene { source: source.into(), style: "building".into(), title: format!("{model} — {} {} · {}{more}", tensors.len(), tr("tensors"), bytes_text(total)), family: "file".into(), nodes, edges, timeline: None }
+}
+
+/// Half the depth of a room.
+const DEEP: f32 = 0.1;
+/// Storeys of a model without equal layers, at most.
+const PARTS: usize = 40;
+
+/// The parts of a model without equal layers, in the order of the file: what stands before the
+/// last dot of its tensors' names. Too many parts are taken together by what they begin with.
+fn parts_of(tensors: &[FileTensor]) -> Vec<(String, Vec<usize>)> {
+    let deepest = tensors.iter().map(|t| t.name.split(['.', '/']).count()).max().unwrap_or(1);
+    let mut out = Vec::new();
+    for keep in (1..deepest.max(2)).rev() {
+        out = Vec::<(String, Vec<usize>)>::new();
+        let mut at = std::collections::HashMap::new();
+        for (i, t) in tensors.iter().enumerate() {
+            let p: Vec<&str> = t.name.split(['.', '/']).filter(|p| !p.is_empty()).collect();
+            let name = p[..p.len().saturating_sub(1).clamp(p.len().min(1), keep)].join(".");
+            let k = *at.entry(name.clone()).or_insert_with(|| {
+                out.push((name, Vec::new()));
+                out.len() - 1
+            });
+            out[k].1.push(i);
+        }
+        if out.len() <= PARTS {
+            break;
+        }
+    }
+    if out.len() > PARTS {
+        let rest: Vec<usize> = out.drain(PARTS - 1..).flat_map(|p| p.1).collect();
+        out.push((format!("+{}", rest.len()), rest));
+    }
+    out
 }
 
 #[cfg(test)]
@@ -878,7 +936,7 @@ mod tests {
         let t = |n: &str, b: u64, d: &str| FileTensor { name: n.into(), shape: vec![b, 1], dtype: d.into(), bytes: b };
         let ts = vec![t("model.embed_tokens.weight", 4000, "F16"), t("model.layers.0.attn.q_proj.weight", 3000, "Q4_K"), t("model.layers.0.mlp.up.weight", 1000, "Q4_K"), t("model.layers.1.attn.q_proj.weight", 2000, "Q4_K")];
         assert_eq!((layer_of("model.layers.12.x"), layer_of("blk.3.attn"), layer_of("lm_head.weight")), (Some(12), Some(3), None));
-        let s = file_building("Tensors", "m", &ts, Some(1));
+        let s = file_building("Tensors", "m", &ts, Some(1), &Default::default());
         assert_eq!((s.family.as_str(), s.style.as_str()), ("file", "building"));
         assert_eq!(s.nodes.iter().filter(|n| n.kind == "layer").count(), 3, "lobby + two layers");
         assert_eq!(s.nodes.iter().filter(|n| n.kind == "block").count(), 4);
@@ -889,5 +947,25 @@ mod tests {
         let p = s.nodes.iter().find(|n| n.id == "P.classes").unwrap();
         assert!(p.info.starts_with("Q4_K 60.0%") && p.values == vec![0.6, 0.4], "{} {:?}", p.info, p.values);
         assert_eq!(s.nodes.iter().find(|n| n.id == "L1").unwrap().color, [255, 176, 64]);
+    }
+
+    #[test]
+    fn every_room_shows_its_own_weights() {
+        let src = modeldive_core::open(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("assets/examples/cnn_digits.onnx")).unwrap();
+        let ts: Vec<FileTensor> = src.tensors().iter().map(|t| FileTensor { name: t.name.clone(), shape: t.shape.clone(), dtype: t.dtype.clone(), bytes: t.nbytes }).collect();
+        let weights = src.tensors().iter().filter_map(|t| Some((t.name.clone(), std::sync::Arc::new(crate::views::mindbreaker::inside::sample(src.as_ref(), t)?)))).collect();
+        let s = file_building("Overview", "m", &ts, None, &weights);
+        let floors = s.nodes.iter().filter(|n| n.kind == "layer").count();
+        assert!(floors > 3, "a model without equal layers has a storey per part, not one for all: {floors}");
+        for n in s.nodes.iter().filter(|n| n.kind == "block") {
+            assert!(n.cells.len() > 3, "{} is a plain box", n.info);
+            // The cells stand on the room, not in the air beside it.
+            let b = n.box_size.unwrap();
+            assert!(n.cells.iter().all(|c| c.d[0].abs() <= b[0] + 1e-3 && c.d[1].abs() <= b[1] + 0.04 && c.d[2].abs() <= b[2] + 0.04), "{}", n.info);
+        }
+        let all: usize = s.nodes.iter().map(|n| n.cells.len()).sum();
+        assert!(all < 4 * super::super::facade::ALL, "{all} cells");
+        // Before a weight is read it stands already.
+        assert_eq!(file_building("Overview", "m", &ts, None, &Default::default()).nodes.len(), s.nodes.len());
     }
 }

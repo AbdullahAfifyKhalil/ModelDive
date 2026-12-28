@@ -4,7 +4,7 @@
 //! in; the model is taught with data. After every change the same question goes to the model as it
 //! was and as it is now, and both are measured. The file of the model is never written to.
 
-mod inside;
+pub(crate) mod inside;
 mod panel;
 mod tries;
 pub mod run;

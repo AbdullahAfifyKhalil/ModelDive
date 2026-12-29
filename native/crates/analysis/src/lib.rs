@@ -7,6 +7,7 @@ pub mod bio2;
 pub mod bio3;
 pub mod bio4;
 pub mod bio5;
+pub mod life;
 pub mod ann;
 pub mod codegen;
 pub mod cost;

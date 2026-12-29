@@ -58,30 +58,42 @@ pub struct Step {
     pub spans: Vec<(usize, usize, &'static str)>,
     /// Real numbers the step produced (copies, energy, lattice coordinates…).
     pub nums: Vec<f64>,
+    /// The step's picture, for the processes that draw their own (see `life`).
+    pub sketch: Vec<crate::life::Shape>,
+    /// A chart of the step for the page.
+    pub chart: Option<crate::life::Chart>,
 }
 
 impl Step {
-    fn new(stage: &'static str, note: impl Into<String>) -> Step {
+    pub fn new(stage: &'static str, note: impl Into<String>) -> Step {
         Step { stage, note: note.into(), ..Default::default() }
     }
-    fn at(mut self, k: usize) -> Step {
+    pub fn at(mut self, k: usize) -> Step {
         self.at = k;
         self
     }
-    fn a(mut self, s: impl Into<String>) -> Step {
+    pub fn a(mut self, s: impl Into<String>) -> Step {
         self.a = s.into();
         self
     }
-    fn b(mut self, s: impl Into<String>) -> Step {
+    pub fn b(mut self, s: impl Into<String>) -> Step {
         self.b = s.into();
         self
     }
-    fn span(mut self, from: usize, to: usize, what: &'static str) -> Step {
+    pub fn span(mut self, from: usize, to: usize, what: &'static str) -> Step {
         self.spans.push((from, to, what));
         self
     }
-    fn nums(mut self, v: Vec<f64>) -> Step {
+    pub fn nums(mut self, v: Vec<f64>) -> Step {
         self.nums = v;
+        self
+    }
+    pub fn sketch(mut self, v: Vec<crate::life::Shape>) -> Step {
+        self.sketch = v;
+        self
+    }
+    pub fn chart(mut self, c: crate::life::Chart) -> Step {
+        self.chart = Some(c);
         self
     }
 }

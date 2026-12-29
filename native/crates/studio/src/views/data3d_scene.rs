@@ -31,6 +31,8 @@ const ISLANDS: usize = 12;
 const CARD: [f32; 3] = [0.088, 0.05, 0.004];
 const PLAIN: [u8; 3] = [120, 140, 165];
 const RED: [u8; 3] = [235, 90, 80];
+/// How much higher a row stands for each metre it is further back: each is read over the one in front.
+const RISE: f32 = 0.6;
 /// Bars of numbers, one colour a column.
 const BARS: [[u8; 3]; 6] = [[96, 170, 255], [255, 178, 84], [95, 214, 168], [214, 140, 255], [255, 128, 140], [232, 222, 120]];
 
@@ -355,7 +357,7 @@ fn about(s: &Shared, look: &Look, n: usize, cols: &Columns, groups: &[Group], ki
     };
     let mut t: Vec<String> = look.known.iter().map(|k| k.1.clone()).collect();
     t.push(trf("{} rows. One row is {}.", &[&n, &what]));
-    if s.total > n && s.done {
+    if s.total > s.rows.len() && s.done {
         t.push(trf("The whole set has {} rows; a part of them is here.", &[&s.total]));
     }
     let mut names: Vec<String> = cols.names.iter().take(8).cloned().collect();
@@ -409,10 +411,10 @@ fn how(s: &Shared, look: &Look, cols: &Columns, groups: &[Group], kind: Kind, ti
                 Method::Tsne => "t-SNE",
             };
             if !s.embedder.is_empty() {
-                t.push(trf("Likeness is measured by: {}. Placed by {}.", &[&tr_dyn(&s.embedder), &by]));
+                t.push(trf("Likeness is measured by: {}. Placed by {}.", &[&tr_dyn(s.embedder.split(": ").next().unwrap_or_default()), &by]));
             }
         }
-        if groups.iter().any(|g| !g.typical.is_empty()) {
+        if !look.table && groups.iter().any(|g| !g.typical.is_empty()) {
             t.push(tr("The larger cards are the most typical rows of their group."));
         }
         if groups.iter().any(|g| !g.odd.is_empty()) {
@@ -440,7 +442,7 @@ struct Place {
 
 /// Pushes cards apart until each can be read (wider than deep), keeping them on their island.
 fn unstack(at: &mut [([f32; 2], f32)], bounds: impl Fn([f32; 2]) -> [f32; 2]) {
-    let (w, d) = (CARD[0] * 2.25, CARD[0] * 1.25);
+    let (w, d) = (CARD[0] * 2.25, CARD[0] * 1.75);
     for _ in 0..60 {
         for a in 0..at.len() {
             for b in a + 1..at.len() {
@@ -486,8 +488,11 @@ pub fn scene(s: &Shared, look: &Look) -> Option<Scene> {
     let (top, back, right) = (out.top, out.back, out.right);
     let mut nodes = out.nodes;
     let kind_now = if sorted.is_some() { Kind::Column } else { kind };
-    for (mut b, x) in [(about(s, look, n - look.taken_out.min(n), &cols, &named, kind), -0.6), (how(s, look, &cols, &named, kind_now, tiles), 0.6)] {
-        b.p = [x, top + 0.36, back - 0.05];
+    for (mut b, x) in [(about(s, look, n - look.taken_out.min(n), &cols, &named, kind), -0.6f32), (how(s, look, &cols, &named, kind_now, tiles), 0.6)] {
+        // Over the islands, larger where these reach further; beside a table, which is as high as you.
+        let k = if look.table { 1.0 } else { (right * 1.3).clamp(1.2, 2.0) };
+        b.box_size = b.box_size.map(|h| [h[0] * k, h[1] * k, h[2]]);
+        b.p = if look.table { [x.signum() * (right + 0.66) + if x > 0.0 { 0.3 } else { 0.0 }, (top - 0.3).max(0.3), 0.0] } else { [x * k, top + 0.08 + 0.28 * k, back - 0.05] };
         nodes.push(b);
     }
     // Where a card is dropped to take its row out; `bin1` when the signs are labels, so a card
@@ -647,7 +652,7 @@ impl Out<'_> {
             .map(|(&k, (cards, _))| {
                 let g = &named[k];
                 let mid = [0, 1].map(|c| median(&mut g.rows.iter().map(|i| pos[*i][c]).collect()));
-                let r = (0.09 + 0.095 * (cards.len() as f32).sqrt()) * if tiles { 1.0 + 0.35 * (g.rows.len() as f32 / most).sqrt() } else { 1.0 };
+                let r = (0.10 + 0.108 * (cards.len() as f32).sqrt()) * if tiles { 1.0 + 0.35 * (g.rows.len() as f32 / most).sqrt() } else { 1.0 };
                 ([mid[0] * 0.9, -mid[1] * 0.9], r.max(0.2))
             })
             .collect();
@@ -704,7 +709,7 @@ impl Out<'_> {
             let mut high = 0f32;
             for (&row, &([x, z], size)) in cards.iter().zip(&at) {
                 // Rows further back stand higher, as in a theatre.
-                let stem = 0.085 * size + (r - z) * 0.42;
+                let stem = 0.085 * size + (r - z) * RISE;
                 high = high.max(stem + CARD[1] * size);
                 self.put(&Place { row, p: [cx + x, floor + stem, cz - mid + z], stem, size, tile: false });
             }
@@ -783,13 +788,10 @@ impl Out<'_> {
         let at = |i: usize| [self.look.pos[i][0] * 0.75, 0.95 + self.look.pos[i][1] * 0.75, self.look.pos[i][2] * 0.75];
         let small = if n > 2000 { 0.007 } else if n > 200 { 0.012 } else { 0.018 };
         let mut nodes = Vec::with_capacity(rank.len());
-        let mut tall = vec![([0f32; 3], f32::NEG_INFINITY, 0f32); self.named.len()];
+        let mut high = 0f32;
         for (k, &i) in rank.iter().enumerate() {
             let (p, g) = (at(i), self.of[i] as usize);
-            let t = &mut tall[g];
-            (0..3).for_each(|c| t.0[c] += p[c]);
-            t.1 = t.1.max(p[1]);
-            t.2 += 1.0;
+            high = high.max(p[1]);
             let links = degree(i);
             let mut nd = Node::sphere(format!("r{i}"), "point", p, small * (1.0 + 1.6 * (links / most).sqrt()), self.color(i)).pick(Pick { unit: Some(i), ..Default::default() }).info(format!("{}\n{}", line(&self.s.rows[i], None, 120), self.named[g].name));
             if k < 40 || self.picked(i) {
@@ -800,9 +802,14 @@ impl Out<'_> {
         self.nodes = nodes;
         let named = self.named;
         self.nodes.push(Node::cube("isl0", "island", [0.0, 0.0, 0.0], [0.95, 0.01, 0.95], PLAIN).label(trf("{} rows", &[&n])));
-        for (g, (sum, hi, count)) in named.iter().zip(tall) {
-            if count > 0.0 {
-                self.sign(g, [sum[0] / count, hi + 0.1, sum[2] / count], (0.05 + 0.0135 * (g.name.chars().count() + 5) as f32).clamp(0.12, 0.35));
+        // Its groups run through each other: their signs stand in rows above, as a key.
+        let wide = |g: &Group| (0.05 + 0.0135 * (g.name.chars().count() + 5) as f32).clamp(0.12, 0.35);
+        for (k, line) in named.chunks(4).enumerate() {
+            let mut x = -line.iter().map(|g| wide(g) * 2.0 + 0.04).sum::<f32>() / 2.0;
+            for g in line {
+                x += wide(g) + 0.02;
+                self.sign(g, [x, high + 0.12 + 0.09 * (named.len().div_ceil(4) - 1 - k) as f32, 0.0], wide(g));
+                x += wide(g) + 0.02;
             }
         }
         self.top = self.top.max(1.8);

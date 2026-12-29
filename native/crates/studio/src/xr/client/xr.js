@@ -2695,7 +2695,7 @@
       if (pts.length) {
         const c = [0, 1, 2].map((i) => pts.reduce((s, n) => s + n.p[i], 0) / pts.length);
         let e = 0.1; for (const n of pts) e = Math.max(e, len(sub(n.p, c)));
-        orbit.target = c; orbit.dist = Math.max(0.6, e * 2.6);
+        orbit.target = c; orbit.dist = Math.max(0.6, e * 2.6); if (rich.kind === 'data') { orbit.target = [0, c[1] + 0.25, c[2]]; orbit.dist = Math.max(e * 2.2, 3.4); }
       }
     }
   }
@@ -3232,7 +3232,7 @@
   function placeFront() {
     const h = S.lastHeadPose; if (!h) { S.needPlace = true; return; }
     S.needPlace = false;
-    const b = modelBox(), sc = Math.min(1.55 / Math.max(0.05, b.hi - b.lo), (S.nodes.has('ca0') ? 1.0 : /^algorithm/.test(S.family || '') ? 1.05 : S.family === 'network' ? 1.5 : rich.kind === 'data' ? 1.6 : 0.85) / b.r, 4), dist = (S.family === 'network' ? 0.95 : 1.35) + b.r * sc;
+    const b = modelBox(), sc = Math.min(1.55 / Math.max(0.05, b.hi - b.lo), (S.nodes.has('ca0') ? 1.0 : /^algorithm/.test(S.family || '') ? 1.05 : S.family === 'network' ? 1.5 : rich.kind === 'data' ? 1.6 : 0.85) / b.r, 4), dist = (S.family === 'network' ? 0.95 : rich.kind === 'data' ? 0.8 : 1.35) + b.r * sc;
     const low = Math.max(0.12, h.p[1] - 0.2 - (b.hi - b.lo) * sc / 2);
     place.scale = Math.max(0.05, sc); place.yaw = Math.atan2(-h.fw[0], -h.fw[2]) + longSide();
     const c = turned((b.c || [0, 0, 0]).map((v) => v * place.scale), place.yaw);
@@ -3318,7 +3318,7 @@
   // Datasets: what is written on the cards, the signs and the two boards, all in one picture, and
   // laid on them from both sides. Written again only when the words change; it follows a card that
   // moves or is held.
-  const written = (n) => n.k === 'island' || n.k === 'point' && !!n.b || n.id === 'about' || n.id === 'how' || !!n.b && /^(lg\d+|col\d+|rest)$/.test(n.id);
+  const written = (n) => n.k === 'island' || n.k === 'point' && !!n.b && !!n.l || n.id === 'about' || n.id === 'how' || !!n.b && /^(lg\d+|col\d+|rest)$/.test(n.id);
   const pages = { key: '', at: -1, tex: null, cv: null, list: [], was: new Map(), n: 0, vao: null, b: null, held: false };
   const pageProg = compile(
     `layout(location=0) in vec3 aPos; layout(location=1) in vec2 aUv; uniform mat4 uProj, uView, uModel; out vec2 vUv; void main() { vUv = aUv; gl_Position = uProj * uView * uModel * vec4(aPos, 1.0); }`,
@@ -3345,7 +3345,7 @@
       const { n, x, y } = e, [w, h] = e.z; c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip();
       if (n.k === 'panel') {
         c.fillStyle = paper; c.fillRect(x, y, w, h); c.fillStyle = n.id === 'about' ? '#5fd6a8' : '#7db4ff'; c.fillRect(x, y, w, 8);
-        pageWords(c, n.l, x + 32, y + 28, w - 64, 60, 48, 26, '700', ink); pageWords(c, n.d || '', x + 32, y + 98, w - 64, h - 116, 34, 17, '500', soft);
+        pageWords(c, n.l, x + 32, y + 28, w - 64, 60, 48, 26, '700', ink); pageWords(c, n.d || '', x + 32, y + 98, w - 64, h - 116, 42, 17, '500', soft);
       } else if (n.k === 'label') {
         const k = calm(hex(n.c)), pale = k[0] * 0.3 + k[1] * 0.59 + k[2] * 0.11 > 0.5; c.fillStyle = css(k); c.fillRect(x, y, w, h); pageWords(c, n.l, x + 14, y + 10, w - 28, 40, 34, 12, '700', pale ? '#0b1220' : '#ffffff');
       } else {
@@ -3398,8 +3398,8 @@
     }
     if (rich.kind !== 'data' || S.mode === '2d' || inside.on) return;
     const n = S.nodes.get(S.hover) || S.nodes.get(S.selected); if (!n || !n.d || n.k === 'panel' || !(n.k === 'point' || written(n))) return;
-    const b = modelBox(), c = b.c || [0, 0, 0], L = String(n.d).split('\n'), [head, text] = n.k === 'point' ? [L[1] || '', [L[0], ...L.slice(2)].join('  —  ')] : [n.l, L.join('  —  ')];
-    drawTag(proj, view, 'data', head, text.length > 190 ? text.slice(0, 189) + '…' : text, n.c, [c[0], b.lo - 0.1 / place.scale, c[2] + b.r * 0.9], 0.062);
+    const board = S.nodes.get('about'), b = modelBox(), c = b.c || [0, 0, 0], L = String(n.d).split('\n'), [head, text] = n.k === 'point' ? [L[1] || '', [L[0], ...L.slice(2)].join('  —  ')] : [n.l, L.join('  —  ')];
+    drawTag(proj, view, 'data', head, text.length > 190 ? text.slice(0, 189) + '…' : text, n.c, [c[0], (board ? board.p[1] + board.b[1] : b.hi) + 0.14, board ? board.p[2] : c[2]], 0.095);
   }
   function drawInOut(proj, view) {
     if (!hall.on || S.mode === '2d' || S.session && !inside.on || (dive.on || S.session) && S.menuOpen) return;   // outside, in a headset, the card says it
@@ -4375,7 +4375,7 @@
     if (rich.kind === 'graph') return [[[...new Set([...S.nodes.values()].filter((n) => /^n\d+$/.test(n.id) && n.c !== '#ff4646').map((n) => css(calm(hex(n.c)))))].slice(0, 5).join('|'), T('Same colour: same group')], [css(calm(hex('#ff4646'))), T('Wrong answer')], ['#ffffff', T('The signal on its way')]];
     if (rich.kind === 'molecule') return [[TIDE.map(css).join('|'), T('From the start of the chain to its end')], ['#909090', T('Carbon')], [css(calm(hex('#ff3030'))), T('Oxygen')], [css(calm(hex('#3a62ff'))), T('Nitrogen')], ['#ffd479', T('The strongest contacts')], ['#8fc4e8,#e8d9a0', T('The ground: what changing each amino acid does')]];
     if (rich.kind === 'algorithm') return [[css(TIDE[0]), T('Small value')], [css(TIDE[4]), T('Large value')], [css(hotColour()), T('Being worked on now')]];
-    if (rich.kind === 'data') return [['#5fd6a8,#ffb454,#ff8fb1', T('Same colour: same group')], ...(S.nodes.has('isl0') ? [['#9fb4ff', T('Near means alike')]] : []), ['#eb5a50', T('Red corner: unlike its group')]];
+    if (rich.kind === 'data') return null;   // its signs and boards say it
     if (hall.on) return [['#96beff', T('Your words')], ['#ffd479', T('The words the model writes')], ['#59b8ff,#b88fff', T('Brighter: working harder here')]];
     return null;
   }

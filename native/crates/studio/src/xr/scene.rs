@@ -457,6 +457,16 @@ fn intern(k: &str) -> &'static str {
         "vocab" => "vocab",
         "lens" => "lens",
         "settle" => "settle",
+        // The processes of life (the Bioinformatics view's Life tab).
+        "base" => "base",
+        "backbone" => "backbone",
+        "enzyme" => "enzyme",
+        "ribosome" => "ribosome",
+        "trna" => "trna",
+        "amino" => "amino",
+        "lariat" => "lariat",
+        "band" => "band",
+        "copy" => "copy",
         _ => "star",
     }
 }

@@ -155,6 +155,7 @@ pub mod profiler;
 #[cfg(feature = "bio")]
 pub mod bio;
 pub mod bio_genome;
+pub mod bio_life;
 pub mod bio_mol3d;
 
 use modeldive_ui::canvas::Rect;

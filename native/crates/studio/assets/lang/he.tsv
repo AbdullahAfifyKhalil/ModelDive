@@ -20963,3 +20963,64 @@ Life	תהליכי החיים
 {} s per step	{} שנ׳ לצעד
 {} nodes · {} edges	צמתים: {} · קשתות: {}
 {} bands	פסים: {}
+A cell copies its DNA: helicase opens the two strands and each one is copied into a new partner.	התא מעתיק את ה-DNA שלו: ההליקאז פותח את שני הגדילים, ולכל אחד מהם נבנה גדיל משלים חדש.
+A few known binding sites become a weight matrix and a logo, and the matrix is slid along both strands to find more.	מכמה אתרי קישור ידועים נוצרים מטריצת משקלים ולוגו, והמטריצה מוחלקת לאורך שני הגדילים כדי למצוא עוד אתרים.
+A gene is read into messenger RNA, the working copy the cell translates.	הגן נקרא ונכתב כ-RNA שליח, עותק העבודה שהתא מתרגם.
+A guide RNA leads Cas9 to one place with an NGG tag next to it, Cas9 cuts, and the cell repairs the break.	RNA מנחה מוביל את Cas9 למקום אחד שלידו הסימן NGG, ‏Cas9 חותך, והתא מתקן את השבר.
+A machine reads DNA by building its partner strand one glowing base at a time, and says how sure it is of every letter.	מכונה קוראת DNA בכך שהיא בונה את הגדיל המשלים שלו, בסיס זוהר אחד בכל פעם, ואומרת עד כמה היא בטוחה בכל אות.
+A piece of DNA is copied again and again in a tube: heat separates, primers stick, the enzyme extends.	מקטע DNA מועתק שוב ושוב במבחנה: החום מפריד, התחלים נצמדים, האנזים מאריך.
+A sequence is looked up in a database: short exact words find candidates, the matches are extended, scored, and judged against chance.	מחפשים רצף במסד נתונים: מילים קצרות וזהות מוצאות מועמדים, ההתאמות מוארכות, מקבלות ציון ונבחנות מול המקריות.
+At base	בבסיס
+Cycles	מחזורים
+DNA can be read in six frames; a long stretch from a start codon to a stop codon is a candidate gene.	אפשר לקרוא DNA בשש מסגרות; קטע ארוך מקודון התחלה עד קודון עצירה הוא מועמד להיות גן.
+DNA repair	תיקון DNA
+Damage at base	נזק בבסיס
+Database search (BLAST-style)	חיפוש במסד נתונים (בסגנון BLAST)
+Differential expression	ביטוי גנים דיפרנציאלי
+Enzyme kinetics	קינטיקה של אנזימים
+Enzymes cut the DNA where they recognise their own short word; the pieces are sorted by length on a gel.	אנזימים חותכים את ה-DNA במקום שבו הם מזהים את המילה הקצרה שלהם; המקטעים ממוינים לפי אורך על ג׳ל.
+Error (%)	שגיאה (%)
+Evolution in a population	אבולוציה באוכלוסייה
+Generations	דורות
+Genes	גנים
+Genome assembly	הרכבת גנום
+How fast an enzyme turns substrate into product: the Michaelis–Menten curve, the time course, and what an inhibitor does to both.	באיזו מהירות אנזים הופך סובסטרט לתוצר: עקומת מיכאליס–מנטן, המהלך בזמן, ומה מעכב עושה לשניהם.
+In the cell	בתא
+In the lab	במעבדה
+Inhibitor (mM)	מעכב (mM)
+Km (mM)	Km (mM)
+Motif and sequence logo	מוטיב ולוגו רצף
+One changed letter starts in a few copies of a population; chance and selection decide, generation by generation, whether it takes over or disappears.	אות אחת שהשתנתה מתחילה בכמה עותקים באוכלוסייה; המקריות והברירה קובעות, דור אחר דור, אם היא תשתלט או תיעלם.
+One letter of the DNA is changed, added or removed, and both proteins are translated to see what it did.	אות אחת ב-DNA מוחלפת, נוספת או נמחקת, ושני החלבונים מתורגמים כדי לראות מה זה עשה.
+Population	אוכלוסייה
+Primer length	אורך התחל
+RNA is read back into DNA: a primer binds, reverse transcriptase writes a DNA strand, the RNA is removed and the second strand is made.	RNA נקרא בחזרה ל-DNA: תחל (פריימר) נקשר, רוורס טרנסקריפטאז כותב גדיל DNA, ה-RNA מוסר ונבנה הגדיל השני.
+Reading frames and genes	מסגרות קריאה וגנים
+Reads are counted per gene in treated and untreated samples, and statistics decide which genes really changed.	סופרים את הקריאות לכל גן בדגימות שטופלו ובדגימות שלא טופלו, והסטטיסטיקה קובעת אילו גנים באמת השתנו.
+Reads from a sample are laid on a reference, piled up, and the places where the sample truly differs are told apart from reading errors.	הקריאות של דגימה מונחות על רצף ייחוס ונערמות, והמקומות שבהם הדגימה באמת שונה מופרדים משגיאות קריאה.
+Repair template	תבנית לתיקון
+Reverse transcription	שעתוק הפוך
+Second sequence	רצף שני
+Selection	ברירה
+Sequencing by synthesis	ריצוף באמצעות סינתזה
+Short reads are cut into overlapping words, the words are chained into a graph, and one walk through it spells the sequence back.	קריאות קצרות נחתכות למילים חופפות, המילים משורשרות לגרף, ומסלול אחד בו כותב את הרצף מחדש.
+Shortest frame	המסגרת הקצרה ביותר
+Smallest loop	הלולאה הקטנה ביותר
+Substrate (mM)	סובסטרט (mM)
+The RNA copy folds back on itself: a table finds the largest set of base pairs, and the stems and loops they make.	עותק ה-RNA מתקפל על עצמו: טבלה מוצאת את הקבוצה הגדולה ביותר של זוגות בסיסים, ואת הגבעולים והלולאות שהם יוצרים.
+The finished chain collapses so that its water-fearing parts hide inside, shown here on a simple grid.	השרשרת הגמורה מתכווצת כך שהחלקים דוחי המים שלה מסתתרים בפנים, ומוצגת כאן על רשת פשוטה.
+The letters this step works on.	האותיות שהשלב הזה עובד עליהן.
+The raw RNA copy is cut: the introns come out, the exons are joined, and the ends are capped.	עותק ה-RNA הגולמי נחתך: האינטרונים יוצאים, האקסונים מתחברים, והקצוות מקבלים הגנה.
+The ribosome reads the messenger RNA three letters at a time and builds a chain of amino acids.	הריבוזום קורא את ה-RNA השליח שלוש אותיות בכל פעם ובונה שרשרת של חומצות אמינו.
+Three ways a cell mends its DNA: a wrong letter after copying, a damaged base, and a break through both strands.	שלוש דרכים שבהן תא מתקן את ה-DNA שלו: אות שגויה אחרי ההעתקה, בסיס פגום, ושבר בשני הגדילים.
+Threshold	סף
+True change (log2)	שינוי אמיתי (log2)
+Two sequences are lined up letter by letter so that as much as possible agrees, with a table that tries every way.	מיישרים שני רצפים אות מול אות כך שכמה שיותר יתאים, בעזרת טבלה שמנסה כל דרך.
+Variant calling	זיהוי וריאנטים
+With the data	עם הנתונים
+Word length	אורך המילה
+Word length k	אורך המילה k
+{} must be a number from {} to {}	{} צריך להיות מספר בין {} ל-{}
+{} takes at most {} letters of A, C, G and T	{} יכול להכיל עד {} אותיות מתוך A, ‏C, ‏G ו-T
+Show this page flat	הצגת העמוד שטוח
+Show this page in space	הצגת העמוד במרחב

@@ -20964,3 +20964,64 @@ Life	Quá trình sống
 {} s per step	{} giây mỗi bước
 {} nodes · {} edges	{} nút · {} cạnh
 {} bands	{} dải
+A cell copies its DNA: helicase opens the two strands and each one is copied into a new partner.	Tế bào sao chép DNA của mình: helicase mở hai mạch, rồi mỗi mạch được dùng để tổng hợp một mạch bổ sung mới.
+A few known binding sites become a weight matrix and a logo, and the matrix is slid along both strands to find more.	Từ vài vị trí gắn đã biết, ta lập ma trận trọng số và logo, rồi trượt ma trận dọc cả hai mạch để tìm thêm.
+A gene is read into messenger RNA, the working copy the cell translates.	Gen được phiên mã thành RNA thông tin, bản sao làm việc mà tế bào dùng để dịch mã.
+A guide RNA leads Cas9 to one place with an NGG tag next to it, Cas9 cuts, and the cell repairs the break.	RNA dẫn đường đưa Cas9 đến một nơi có đoạn NGG ngay cạnh, Cas9 cắt, rồi tế bào sửa chỗ đứt.
+A machine reads DNA by building its partner strand one glowing base at a time, and says how sure it is of every letter.	Máy đọc DNA bằng cách tổng hợp mạch bổ sung, mỗi lần thêm một base phát sáng, và cho biết độ chắc chắn của từng chữ cái.
+A piece of DNA is copied again and again in a tube: heat separates, primers stick, the enzyme extends.	Một đoạn DNA được sao chép nhiều lần trong ống nghiệm: nhiệt tách hai mạch, mồi bám vào, enzyme kéo dài.
+A sequence is looked up in a database: short exact words find candidates, the matches are extended, scored, and judged against chance.	Tra một trình tự trong cơ sở dữ liệu: các từ ngắn khớp chính xác tìm ra ứng viên, rồi đoạn khớp được mở rộng, chấm điểm và so với ngẫu nhiên.
+At base	Tại base
+Cycles	Số chu kỳ
+DNA can be read in six frames; a long stretch from a start codon to a stop codon is a candidate gene.	DNA có thể đọc theo sáu khung; một đoạn dài từ codon mở đầu đến codon kết thúc là một gen ứng viên.
+DNA repair	Sửa chữa DNA
+Damage at base	Hỏng tại base
+Database search (BLAST-style)	Tìm trong cơ sở dữ liệu (kiểu BLAST)
+Differential expression	Biểu hiện khác biệt
+Enzyme kinetics	Động học enzyme
+Enzymes cut the DNA where they recognise their own short word; the pieces are sorted by length on a gel.	Enzyme cắt DNA ở nơi chúng nhận ra trình tự ngắn của riêng mình; các đoạn được phân tách theo độ dài trên gel.
+Error (%)	Lỗi (%)
+Evolution in a population	Tiến hóa trong quần thể
+Generations	Số thế hệ
+Genes	Số gen
+Genome assembly	Lắp ráp bộ gen
+How fast an enzyme turns substrate into product: the Michaelis–Menten curve, the time course, and what an inhibitor does to both.	Enzyme biến cơ chất thành sản phẩm nhanh đến đâu: đường cong Michaelis–Menten, diễn biến theo thời gian và tác động của chất ức chế lên cả hai.
+In the cell	Trong tế bào
+In the lab	Trong phòng thí nghiệm
+Inhibitor (mM)	Chất ức chế (mM)
+Km (mM)	Km (mM)
+Motif and sequence logo	Motif và logo trình tự
+One changed letter starts in a few copies of a population; chance and selection decide, generation by generation, whether it takes over or disappears.	Một chữ cái bị thay đổi ban đầu chỉ có ở vài bản sao trong quần thể; qua từng thế hệ, ngẫu nhiên và chọn lọc quyết định nó lan khắp hay biến mất.
+One letter of the DNA is changed, added or removed, and both proteins are translated to see what it did.	Một chữ cái của DNA bị thay, thêm hoặc bớt; cả hai protein đều được dịch mã để xem thay đổi đó gây ra điều gì.
+Population	Cỡ quần thể
+Primer length	Độ dài mồi
+RNA is read back into DNA: a primer binds, reverse transcriptase writes a DNA strand, the RNA is removed and the second strand is made.	RNA được phiên mã ngược thành DNA: mồi bám vào, enzyme phiên mã ngược tổng hợp một mạch DNA, RNA bị loại bỏ và mạch thứ hai được tạo ra.
+Reading frames and genes	Khung đọc và gen
+Reads are counted per gene in treated and untreated samples, and statistics decide which genes really changed.	Đếm số đoạn đọc của từng gen ở mẫu có xử lý và mẫu không xử lý, rồi dùng thống kê để biết gen nào thực sự thay đổi.
+Reads from a sample are laid on a reference, piled up, and the places where the sample truly differs are told apart from reading errors.	Các đoạn đọc của mẫu được xếp chồng lên trình tự tham chiếu, rồi phân biệt chỗ mẫu thực sự khác với lỗi đọc.
+Repair template	Khuôn sửa chữa
+Reverse transcription	Phiên mã ngược
+Second sequence	Trình tự thứ hai
+Selection	Chọn lọc
+Sequencing by synthesis	Giải trình tự bằng tổng hợp
+Short reads are cut into overlapping words, the words are chained into a graph, and one walk through it spells the sequence back.	Các đoạn đọc ngắn được cắt thành những từ gối lên nhau, các từ nối thành đồ thị, và một đường đi qua đồ thị ghép lại được trình tự.
+Shortest frame	Khung ngắn nhất
+Smallest loop	Vòng nhỏ nhất
+Substrate (mM)	Cơ chất (mM)
+The RNA copy folds back on itself: a table finds the largest set of base pairs, and the stems and loops they make.	Bản sao RNA tự gập lại: một bảng tìm ra tập cặp base lớn nhất, cùng các thân và vòng mà chúng tạo thành.
+The finished chain collapses so that its water-fearing parts hide inside, shown here on a simple grid.	Chuỗi hoàn chỉnh cuộn lại để giấu các phần kị nước vào trong; ở đây minh họa trên một lưới đơn giản.
+The letters this step works on.	Các chữ cái mà bước này xử lý.
+The raw RNA copy is cut: the introns come out, the exons are joined, and the ends are capped.	Bản sao RNA thô được cắt nối: intron bị loại, các exon được nối lại, hai đầu được gắn phần bảo vệ.
+The ribosome reads the messenger RNA three letters at a time and builds a chain of amino acids.	Ribosome đọc RNA thông tin mỗi lần ba chữ cái và tạo ra một chuỗi axit amin.
+Three ways a cell mends its DNA: a wrong letter after copying, a damaged base, and a break through both strands.	Ba cách tế bào sửa DNA: chữ cái sai sau khi sao chép, base bị hỏng và chỗ đứt cả hai mạch.
+Threshold	Ngưỡng
+True change (log2)	Thay đổi thực (log2)
+Two sequences are lined up letter by letter so that as much as possible agrees, with a table that tries every way.	Hai trình tự được gióng từng chữ cái để trùng nhau nhiều nhất có thể, nhờ một bảng xét mọi cách gióng.
+Variant calling	Gọi biến thể
+With the data	Với dữ liệu
+Word length	Độ dài từ
+Word length k	Độ dài từ k
+{} must be a number from {} to {}	{} phải là một số từ {} đến {}
+{} takes at most {} letters of A, C, G and T	{} nhận tối đa {} chữ cái A, C, G và T
+Show this page flat	Xem trang này dạng phẳng
+Show this page in space	Xem trang này trong không gian

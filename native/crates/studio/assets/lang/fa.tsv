@@ -20966,3 +20966,64 @@ Life	فرایندهای حیات
 {} s per step	{} ثانیه در هر گام
 {} nodes · {} edges	{} گره · {} یال
 {} bands	{} باند
+A cell copies its DNA: helicase opens the two strands and each one is copied into a new partner.	سلول DNA خود را کپی می‌کند: هلیکاز دو رشته را باز می‌کند و از روی هر کدام یک رشتهٔ مکمل تازه ساخته می‌شود.
+A few known binding sites become a weight matrix and a logo, and the matrix is slid along both strands to find more.	از چند جایگاه اتصال شناخته‌شده یک ماتریس وزن و یک لوگو ساخته می‌شود و ماتریس روی هر دو رشته می‌لغزد تا جایگاه‌های دیگر را پیدا کند.
+A gene is read into messenger RNA, the working copy the cell translates.	از روی ژن، RNA پیک نوشته می‌شود؛ همان نسخهٔ کاری که سلول ترجمه‌اش می‌کند.
+A guide RNA leads Cas9 to one place with an NGG tag next to it, Cas9 cuts, and the cell repairs the break.	یک RNA راهنما Cas9 را به جایی می‌برد که کنارش نشانهٔ NGG هست؛ Cas9 می‌بُرد و سلول شکستگی را ترمیم می‌کند.
+A machine reads DNA by building its partner strand one glowing base at a time, and says how sure it is of every letter.	دستگاه با ساختن رشتهٔ مکمل، یک باز درخشان در هر نوبت، DNA را می‌خواند و می‌گوید از هر حرف چقدر مطمئن است.
+A piece of DNA is copied again and again in a tube: heat separates, primers stick, the enzyme extends.	یک قطعهٔ DNA در لوله بارها کپی می‌شود: گرما رشته‌ها را جدا می‌کند، آغازگرها می‌چسبند و آنزیم ادامه‌شان می‌دهد.
+A sequence is looked up in a database: short exact words find candidates, the matches are extended, scored, and judged against chance.	یک توالی در پایگاه داده جست‌وجو می‌شود: کلمه‌های کوتاهِ کاملاً یکسان نامزدها را پیدا می‌کنند، تطابق‌ها گسترش می‌یابند، امتیاز می‌گیرند و با شانس سنجیده می‌شوند.
+At base	در باز
+Cycles	چرخه‌ها
+DNA can be read in six frames; a long stretch from a start codon to a stop codon is a candidate gene.	DNA را می‌توان در شش چارچوب خواند؛ یک بخش بلند از کدون آغاز تا کدون پایان، نامزدِ ژن بودن است.
+DNA repair	ترمیم DNA
+Damage at base	آسیب در باز
+Database search (BLAST-style)	جست‌وجو در پایگاه داده (به سبک BLAST)
+Differential expression	بیان افتراقی ژن
+Enzyme kinetics	سینتیک آنزیم
+Enzymes cut the DNA where they recognise their own short word; the pieces are sorted by length on a gel.	آنزیم‌ها DNA را هر جا که کلمهٔ کوتاه ویژهٔ خود را بشناسند می‌بُرند؛ قطعه‌ها روی ژل بر اساس طول مرتب می‌شوند.
+Error (%)	خطا (٪)
+Evolution in a population	تکامل در یک جمعیت
+Generations	نسل‌ها
+Genes	ژن‌ها
+Genome assembly	سرهم‌بندی ژنوم
+How fast an enzyme turns substrate into product: the Michaelis–Menten curve, the time course, and what an inhibitor does to both.	آنزیم با چه سرعتی سوبسترا را به فراورده تبدیل می‌کند: منحنی میکائلیس–منتن، روند زمانی، و اثر مهارکننده بر هر دو.
+In the cell	در سلول
+In the lab	در آزمایشگاه
+Inhibitor (mM)	مهارکننده (mM)
+Km (mM)	Km (mM)
+Motif and sequence logo	موتیف و لوگوی توالی
+One changed letter starts in a few copies of a population; chance and selection decide, generation by generation, whether it takes over or disappears.	یک حرف تغییریافته در چند نسخه از جمعیت آغاز می‌شود؛ شانس و انتخاب، نسل به نسل، تعیین می‌کنند که فراگیر شود یا از میان برود.
+One letter of the DNA is changed, added or removed, and both proteins are translated to see what it did.	یک حرف از DNA عوض، اضافه یا حذف می‌شود و هر دو پروتئین ترجمه می‌شوند تا اثرش دیده شود.
+Population	جمعیت
+Primer length	طول آغازگر
+RNA is read back into DNA: a primer binds, reverse transcriptase writes a DNA strand, the RNA is removed and the second strand is made.	RNA به DNA برگردانده می‌شود: یک آغازگر می‌چسبد، آنزیم رونویسی معکوس یک رشتهٔ DNA می‌نویسد، RNA برداشته می‌شود و رشتهٔ دوم ساخته می‌شود.
+Reading frames and genes	چارچوب‌های خواندن و ژن‌ها
+Reads are counted per gene in treated and untreated samples, and statistics decide which genes really changed.	خوانش‌های هر ژن در نمونه‌های تیمارشده و تیمارنشده شمرده می‌شوند و آمار مشخص می‌کند کدام ژن‌ها واقعاً تغییر کرده‌اند.
+Reads from a sample are laid on a reference, piled up, and the places where the sample truly differs are told apart from reading errors.	خوانش‌های یک نمونه روی مرجع چیده و روی هم انباشته می‌شوند و جاهایی که نمونه واقعاً فرق دارد از خطاهای خوانش جدا می‌شوند.
+Repair template	الگوی ترمیم
+Reverse transcription	رونویسی معکوس
+Second sequence	توالی دوم
+Selection	انتخاب
+Sequencing by synthesis	توالی‌یابی با سنتز
+Short reads are cut into overlapping words, the words are chained into a graph, and one walk through it spells the sequence back.	خوانش‌های کوتاه به کلمه‌های هم‌پوشان بریده می‌شوند، کلمه‌ها در یک گراف به هم وصل می‌شوند و یک مسیر در آن، توالی را دوباره می‌نویسد.
+Shortest frame	کوتاه‌ترین چارچوب
+Smallest loop	کوچک‌ترین حلقه
+Substrate (mM)	سوبسترا (mM)
+The RNA copy folds back on itself: a table finds the largest set of base pairs, and the stems and loops they make.	نسخهٔ RNA روی خودش تا می‌خورد: یک جدول بزرگ‌ترین مجموعهٔ جفت‌بازها و ساقه‌ها و حلقه‌هایی را که می‌سازند پیدا می‌کند.
+The finished chain collapses so that its water-fearing parts hide inside, shown here on a simple grid.	زنجیرهٔ کامل‌شده جمع می‌شود تا بخش‌های آب‌گریزش درون آن پنهان شوند؛ اینجا روی یک شبکهٔ ساده نشان داده شده است.
+The letters this step works on.	حرف‌هایی که این مرحله رویشان کار می‌کند.
+The raw RNA copy is cut: the introns come out, the exons are joined, and the ends are capped.	نسخهٔ خام RNA بریده می‌شود: اینترون‌ها بیرون می‌آیند، اگزون‌ها به هم وصل می‌شوند و دو سر آن محافظت می‌شود.
+The ribosome reads the messenger RNA three letters at a time and builds a chain of amino acids.	ریبوزوم RNA پیک را سه حرف سه حرف می‌خواند و زنجیره‌ای از آمینواسیدها می‌سازد.
+Three ways a cell mends its DNA: a wrong letter after copying, a damaged base, and a break through both strands.	سه راه سلول برای ترمیم DNA: حرفی نادرست پس از کپی، بازی آسیب‌دیده، و شکستی در هر دو رشته.
+Threshold	آستانه
+True change (log2)	تغییر واقعی (log2)
+Two sequences are lined up letter by letter so that as much as possible agrees, with a table that tries every way.	دو توالی حرف به حرف کنار هم چیده می‌شوند تا بیشترین همخوانی به دست آید، با جدولی که همهٔ راه‌ها را می‌آزماید.
+Variant calling	شناسایی واریانت
+With the data	با داده‌ها
+Word length	طول کلمه
+Word length k	طول کلمه k
+{} must be a number from {} to {}	{} باید عددی از {} تا {} باشد
+{} takes at most {} letters of A, C, G and T	{} حداکثر {} حرف از A، C، G و T می‌پذیرد
+Show this page flat	نمایش تخت این صفحه
+Show this page in space	نمایش این صفحه در فضا

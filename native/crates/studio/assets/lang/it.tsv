@@ -20964,3 +20964,64 @@ Life	Processi della vita
 {} s per step	{} s per passo
 {} nodes · {} edges	{} nodi · {} archi
 {} bands	{} bande
+A cell copies its DNA: helicase opens the two strands and each one is copied into a new partner.	Una cellula copia il suo DNA: l’elicasi apre i due filamenti e ciascuno viene copiato in un nuovo compagno.
+A few known binding sites become a weight matrix and a logo, and the matrix is slid along both strands to find more.	Alcuni siti di legame noti diventano una matrice di pesi e un logo, e la matrice scorre lungo i due filamenti per trovarne altri.
+A gene is read into messenger RNA, the working copy the cell translates.	Un gene viene trascritto in RNA messaggero, la copia di lavoro che la cellula traduce.
+A guide RNA leads Cas9 to one place with an NGG tag next to it, Cas9 cuts, and the cell repairs the break.	Un RNA guida porta Cas9 in un punto con accanto una sequenza NGG, Cas9 taglia e la cellula ripara la rottura.
+A machine reads DNA by building its partner strand one glowing base at a time, and says how sure it is of every letter.	Una macchina legge il DNA costruendone il filamento compagno, una base luminosa alla volta, e dice quanto è sicura di ogni lettera.
+A piece of DNA is copied again and again in a tube: heat separates, primers stick, the enzyme extends.	Un pezzo di DNA viene copiato più e più volte in una provetta: il calore separa i filamenti, i primer si attaccano, l’enzima li allunga.
+A sequence is looked up in a database: short exact words find candidates, the matches are extended, scored, and judged against chance.	Una sequenza viene cercata in un database: brevi parole esatte trovano le candidate, poi le corrispondenze vengono estese, valutate e confrontate con il caso.
+At base	Alla base
+Cycles	Cicli
+DNA can be read in six frames; a long stretch from a start codon to a stop codon is a candidate gene.	Il DNA si può leggere in sei cornici; un lungo tratto tra un codone di inizio e uno di stop è un possibile gene.
+DNA repair	Riparazione del DNA
+Damage at base	Danno alla base
+Database search (BLAST-style)	Ricerca in database (stile BLAST)
+Differential expression	Espressione differenziale
+Enzyme kinetics	Cinetica enzimatica
+Enzymes cut the DNA where they recognise their own short word; the pieces are sorted by length on a gel.	Gli enzimi tagliano il DNA dove riconoscono la propria parola breve, e i pezzi vengono separati per lunghezza su un gel.
+Error (%)	Errore (%)
+Evolution in a population	Evoluzione in una popolazione
+Generations	Generazioni
+Genes	Geni
+Genome assembly	Assemblaggio del genoma
+How fast an enzyme turns substrate into product: the Michaelis–Menten curve, the time course, and what an inhibitor does to both.	Quanto velocemente un enzima trasforma il substrato in prodotto: la curva di Michaelis–Menten, l’andamento nel tempo e l’effetto di un inibitore su entrambi.
+In the cell	Nella cellula
+In the lab	In laboratorio
+Inhibitor (mM)	Inibitore (mM)
+Km (mM)	Km (mM)
+Motif and sequence logo	Motivo e logo di sequenza
+One changed letter starts in a few copies of a population; chance and selection decide, generation by generation, whether it takes over or disappears.	Una lettera cambiata parte in poche copie di una popolazione; il caso e la selezione decidono, generazione dopo generazione, se si impone o scompare.
+One letter of the DNA is changed, added or removed, and both proteins are translated to see what it did.	Una lettera del DNA viene cambiata, aggiunta o tolta, e si traducono entrambe le proteine per vedere l’effetto.
+Population	Popolazione
+Primer length	Lunghezza del primer
+RNA is read back into DNA: a primer binds, reverse transcriptase writes a DNA strand, the RNA is removed and the second strand is made.	L’RNA viene riportato in DNA: un primer si attacca, la trascrittasi inversa scrive un filamento di DNA, l’RNA viene rimosso e si forma il secondo filamento.
+Reading frames and genes	Cornici di lettura e geni
+Reads are counted per gene in treated and untreated samples, and statistics decide which genes really changed.	Le letture vengono contate per ogni gene in campioni trattati e non trattati, e la statistica decide quali geni sono cambiati davvero.
+Reads from a sample are laid on a reference, piled up, and the places where the sample truly differs are told apart from reading errors.	Le letture di un campione vengono disposte e impilate su un riferimento, e le differenze vere vengono distinte dagli errori di lettura.
+Repair template	Stampo di riparazione
+Reverse transcription	Trascrizione inversa
+Second sequence	Seconda sequenza
+Selection	Selezione
+Sequencing by synthesis	Sequenziamento per sintesi
+Short reads are cut into overlapping words, the words are chained into a graph, and one walk through it spells the sequence back.	Le letture corte vengono tagliate in parole sovrapposte, le parole concatenate in un grafo, e un percorso nel grafo restituisce la sequenza.
+Shortest frame	Cornice più corta
+Smallest loop	Ansa più piccola
+Substrate (mM)	Substrato (mM)
+The RNA copy folds back on itself: a table finds the largest set of base pairs, and the stems and loops they make.	La copia di RNA si ripiega su sé stessa: una tabella trova il maggior numero di coppie di basi, con gli steli e le anse che formano.
+The finished chain collapses so that its water-fearing parts hide inside, shown here on a simple grid.	La catena finita si compatta per nascondere all’interno le parti che temono l’acqua, qui su una griglia semplice.
+The letters this step works on.	Le lettere su cui lavora questo passaggio.
+The raw RNA copy is cut: the introns come out, the exons are joined, and the ends are capped.	La copia grezza di RNA viene tagliata: gli introni escono, gli esoni vengono uniti e le estremità protette.
+The ribosome reads the messenger RNA three letters at a time and builds a chain of amino acids.	Il ribosoma legge l’RNA messaggero tre lettere alla volta e costruisce una catena di amminoacidi.
+Three ways a cell mends its DNA: a wrong letter after copying, a damaged base, and a break through both strands.	Tre modi in cui una cellula ripara il suo DNA: una lettera sbagliata dopo la copia, una base danneggiata e una rottura di entrambi i filamenti.
+Threshold	Soglia
+True change (log2)	Variazione reale (log2)
+Two sequences are lined up letter by letter so that as much as possible agrees, with a table that tries every way.	Due sequenze vengono allineate lettera per lettera in modo che coincidano il più possibile, con una tabella che prova tutte le strade.
+Variant calling	Ricerca di varianti
+With the data	Con i dati
+Word length	Lunghezza della parola
+Word length k	Lunghezza della parola k
+{} must be a number from {} to {}	{} deve essere un numero da {} a {}
+{} takes at most {} letters of A, C, G and T	{} accetta al massimo {} lettere A, C, G e T
+Show this page flat	Mostra questa pagina in piano
+Show this page in space	Mostra questa pagina nello spazio

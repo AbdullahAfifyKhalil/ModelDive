@@ -972,6 +972,12 @@ impl Scene3d {
             let up = cross(right, fwd);
             return Cam { eye: self.eye, right, up, fwd, focal, cx, cy };
         }
+        // Flat (the app's 2-D switch): straight on from so far away that depth no longer shows.
+        if crate::dims::flat() {
+            let far = 60.0;
+            let eye = [self.target[0], self.target[1], self.target[2] + self.dist * far];
+            return Cam { eye, right: [1.0, 0.0, 0.0], up: [0.0, 1.0, 0.0], fwd: [0.0, 0.0, -1.0], focal: focal * far, cx, cy };
+        }
         let (y, p) = (self.yaw, self.pitch);
         let eye = [self.target[0] + self.dist * p.cos() * y.sin(), self.target[1] + self.dist * p.sin(), self.target[2] + self.dist * p.cos() * y.cos()];
         let fwd = norm(sub(self.target, eye));
@@ -1189,6 +1195,7 @@ impl Scene3d {
 
     /// Draw the scene in `r`. `controls` are overlay rects the pointer does not steer through.
     pub fn draw(&mut self, ui: &mut Ui, r: Rect, controls: &[Rect], dt: f32) {
+        crate::dims::note_stage();
         let t0 = Instant::now();
         let resized = (self.last_rect.w - r.w).abs() > 1.0 || (self.last_rect.h - r.h).abs() > 1.0;
         self.last_rect = r;

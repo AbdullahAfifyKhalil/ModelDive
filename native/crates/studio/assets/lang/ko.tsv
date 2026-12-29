@@ -20963,3 +20963,64 @@ Life	생명 과정
 {} s per step	단계당 {}초
 {} nodes · {} edges	노드 {}개 · 간선 {}개
 {} bands	대역 {}개
+A cell copies its DNA: helicase opens the two strands and each one is copied into a new partner.	세포가 DNA를 복제합니다. 헬리케이스가 두 가닥을 열고, 각 가닥마다 새로운 짝 가닥이 만들어집니다.
+A few known binding sites become a weight matrix and a logo, and the matrix is slid along both strands to find more.	이미 알려진 결합 부위 몇 개로 가중치 행렬과 로고를 만들고, 행렬을 두 가닥을 따라 움직이며 새 부위를 찾습니다.
+A gene is read into messenger RNA, the working copy the cell translates.	유전자가 전령 RNA로 전사됩니다. 세포가 번역에 쓰는 작업용 사본입니다.
+A guide RNA leads Cas9 to one place with an NGG tag next to it, Cas9 cuts, and the cell repairs the break.	가이드 RNA가 옆에 NGG 표지가 있는 한 곳으로 Cas9을 이끌고, Cas9이 자르면 세포가 끊어진 곳을 수선합니다.
+A machine reads DNA by building its partner strand one glowing base at a time, and says how sure it is of every letter.	장비가 빛나는 염기를 하나씩 붙여 짝 가닥을 만들면서 DNA를 읽고, 글자마다 얼마나 확실한지 알려 줍니다.
+A piece of DNA is copied again and again in a tube: heat separates, primers stick, the enzyme extends.	DNA 조각을 시험관에서 거듭 복제합니다. 열로 가닥이 떨어지고, 프라이머가 붙고, 효소가 가닥을 늘립니다.
+A sequence is looked up in a database: short exact words find candidates, the matches are extended, scored, and judged against chance.	서열을 데이터베이스에서 찾습니다. 정확히 일치하는 짧은 단어로 후보를 찾고, 일치 구간을 늘려 점수를 매긴 뒤 우연인지 판단합니다.
+At base	염기 위치
+Cycles	사이클 수
+DNA can be read in six frames; a long stretch from a start codon to a stop codon is a candidate gene.	DNA는 여섯 가지 틀로 읽을 수 있습니다. 개시 코돈부터 종결 코돈까지 길게 이어진 구간은 유전자 후보입니다.
+DNA repair	DNA 수선
+Damage at base	손상된 염기 위치
+Database search (BLAST-style)	데이터베이스 검색 (BLAST 방식)
+Differential expression	차등 발현
+Enzyme kinetics	효소 반응 속도론
+Enzymes cut the DNA where they recognise their own short word; the pieces are sorted by length on a gel.	제한 효소는 저마다 정해진 짧은 서열을 알아보고 DNA를 자릅니다. 조각은 젤 전기 영동으로 길이에 따라 나눕니다.
+Error (%)	오류율 (%)
+Evolution in a population	집단에서의 진화
+Generations	세대 수
+Genes	유전자 수
+Genome assembly	유전체 조립
+How fast an enzyme turns substrate into product: the Michaelis–Menten curve, the time course, and what an inhibitor does to both.	효소가 기질을 생성물로 얼마나 빨리 바꾸는지 봅니다. 미카엘리스-멘텐 곡선과 시간에 따른 변화, 그리고 저해제가 둘에 미치는 영향입니다.
+In the cell	세포에서
+In the lab	실험실에서
+Inhibitor (mM)	저해제 (mM)
+Km (mM)	Km (mM)
+Motif and sequence logo	모티프와 서열 로고
+One changed letter starts in a few copies of a population; chance and selection decide, generation by generation, whether it takes over or disappears.	바뀐 글자 하나가 집단의 몇몇 사본에서 시작됩니다. 널리 퍼질지 사라질지는 세대마다 우연과 선택이 정합니다.
+One letter of the DNA is changed, added or removed, and both proteins are translated to see what it did.	DNA의 글자 하나를 바꾸거나 더하거나 빼고, 전후의 단백질을 모두 번역해 어떤 영향이 있는지 봅니다.
+Population	집단 크기
+Primer length	프라이머 길이
+RNA is read back into DNA: a primer binds, reverse transcriptase writes a DNA strand, the RNA is removed and the second strand is made.	RNA를 DNA로 되돌려 씁니다. 프라이머가 붙고, 역전사 효소가 DNA 가닥을 만들고, RNA가 제거된 뒤 둘째 가닥이 만들어집니다.
+Reading frames and genes	해독틀과 유전자
+Reads are counted per gene in treated and untreated samples, and statistics decide which genes really changed.	처리한 시료와 처리하지 않은 시료에서 유전자마다 리드를 세고, 정말로 달라진 유전자를 통계로 가려냅니다.
+Reads from a sample are laid on a reference, piled up, and the places where the sample truly differs are told apart from reading errors.	시료의 리드를 참조 서열 위에 쌓아 놓고, 시료가 정말 다른 곳과 읽기 오류를 구별합니다.
+Repair template	수선 주형
+Reverse transcription	역전사
+Second sequence	둘째 서열
+Selection	선택
+Sequencing by synthesis	합성하며 읽는 염기 서열 분석
+Short reads are cut into overlapping words, the words are chained into a graph, and one walk through it spells the sequence back.	짧은 리드를 서로 겹치는 단어로 자르고 단어를 이어 그래프로 만듭니다. 그래프를 한 번 따라가면 원래 서열이 되살아납니다.
+Shortest frame	최소 해독틀 길이
+Smallest loop	최소 고리 크기
+Substrate (mM)	기질 (mM)
+The RNA copy folds back on itself: a table finds the largest set of base pairs, and the stems and loops they make.	RNA 사본은 스스로 접힙니다. 표를 이용해 염기쌍이 가장 많아지는 조합을 찾고, 이때 생기는 줄기와 고리를 보여 줍니다.
+The finished chain collapses so that its water-fearing parts hide inside, shown here on a simple grid.	완성된 사슬은 물을 싫어하는 부분을 안쪽에 숨기며 뭉칩니다. 여기서는 간단한 격자 위에서 보여 줍니다.
+The letters this step works on.	이 단계에서 다루는 글자입니다.
+The raw RNA copy is cut: the introns come out, the exons are joined, and the ends are capped.	갓 만들어진 RNA 사본을 다듬습니다. 인트론이 빠지고, 엑손이 이어지고, 양 끝에 보호 구조가 붙습니다.
+The ribosome reads the messenger RNA three letters at a time and builds a chain of amino acids.	리보솜이 전령 RNA를 세 글자씩 읽어 아미노산 사슬을 만듭니다.
+Three ways a cell mends its DNA: a wrong letter after copying, a damaged base, and a break through both strands.	세포가 DNA를 고치는 세 가지 방법입니다. 복제 뒤에 남은 틀린 글자, 손상된 염기, 두 가닥이 모두 끊어진 곳을 고칩니다.
+Threshold	임곗값
+True change (log2)	실제 변화 (log2)
+Two sequences are lined up letter by letter so that as much as possible agrees, with a table that tries every way.	두 서열을 한 글자씩 맞춰 최대한 많이 일치하게 합니다. 가능한 모든 방법을 표로 따져 봅니다.
+Variant calling	변이 검출
+With the data	데이터로
+Word length	단어 길이
+Word length k	단어 길이 k
+{} must be a number from {} to {}	{}: {}부터 {}까지의 숫자여야 합니다
+{} takes at most {} letters of A, C, G and T	{}: A, C, G, T 글자를 최대 {}개까지 쓸 수 있습니다
+Show this page flat	이 페이지를 평면으로 보기
+Show this page in space	이 페이지를 입체로 보기

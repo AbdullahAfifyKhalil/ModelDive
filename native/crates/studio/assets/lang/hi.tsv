@@ -20963,3 +20963,64 @@ Life	जीवन की प्रक्रियाएँ
 {} s per step	{} से. प्रति चरण
 {} nodes · {} edges	{} नोड · {} किनारे
 {} bands	{} बैंड
+A cell copies its DNA: helicase opens the two strands and each one is copied into a new partner.	कोशिका अपने DNA की कॉपी बनाती है: हेलिकेज़ दोनों स्ट्रैंड खोलता है और हर एक का नया जोड़ीदार स्ट्रैंड बनता है।
+A few known binding sites become a weight matrix and a logo, and the matrix is slid along both strands to find more.	कुछ ज्ञात बाइंडिंग साइटों से एक वेट मैट्रिक्स और एक लोगो बनता है, फिर और साइटें ढूँढने के लिए मैट्रिक्स को दोनों स्ट्रैंड पर सरकाया जाता है।
+A gene is read into messenger RNA, the working copy the cell translates.	जीन को पढ़कर मैसेंजर RNA लिखा जाता है, यानी वह काम की कॉपी जिसका कोशिका अनुवाद करती है।
+A guide RNA leads Cas9 to one place with an NGG tag next to it, Cas9 cuts, and the cell repairs the break.	गाइड RNA, Cas9 को ऐसी एक जगह ले जाता है जिसके बगल में NGG का निशान हो, Cas9 काटता है, और कोशिका कटाव की मरम्मत करती है।
+A machine reads DNA by building its partner strand one glowing base at a time, and says how sure it is of every letter.	मशीन DNA का जोड़ीदार स्ट्रैंड एक-एक चमकते बेस से बनाकर उसे पढ़ती है, और बताती है कि हर अक्षर पर उसे कितना भरोसा है।
+A piece of DNA is copied again and again in a tube: heat separates, primers stick, the enzyme extends.	DNA के एक टुकड़े की ट्यूब में बार-बार कॉपी बनती है: गर्मी स्ट्रैंड अलग करती है, प्राइमर चिपकते हैं, एंज़ाइम उन्हें आगे बढ़ाता है।
+A sequence is looked up in a database: short exact words find candidates, the matches are extended, scored, and judged against chance.	एक अनुक्रम को डेटाबेस में खोजा जाता है: छोटे, हूबहू मिलते शब्द उम्मीदवार ढूँढते हैं, फिर मेल को बढ़ाया, स्कोर किया और संयोग से परखा जाता है।
+At base	बेस संख्या
+Cycles	चक्र
+DNA can be read in six frames; a long stretch from a start codon to a stop codon is a candidate gene.	DNA को छह फ़्रेम में पढ़ा जा सकता है; स्टार्ट कोडॉन से स्टॉप कोडॉन तक का लंबा हिस्सा संभावित जीन होता है।
+DNA repair	DNA की मरम्मत
+Damage at base	क्षति का बेस
+Database search (BLAST-style)	डेटाबेस खोज (BLAST-शैली)
+Differential expression	जीन अभिव्यक्ति में अंतर
+Enzyme kinetics	एंज़ाइम गतिकी
+Enzymes cut the DNA where they recognise their own short word; the pieces are sorted by length on a gel.	एंज़ाइम DNA को वहाँ काटते हैं जहाँ वे अपना छोटा शब्द पहचानते हैं; टुकड़े जेल पर लंबाई के हिसाब से अलग होते हैं।
+Error (%)	त्रुटि (%)
+Evolution in a population	आबादी में विकास
+Generations	पीढ़ियाँ
+Genes	जीन
+Genome assembly	जीनोम असेंबली
+How fast an enzyme turns substrate into product: the Michaelis–Menten curve, the time course, and what an inhibitor does to both.	एंज़ाइम कितनी तेज़ी से सब्सट्रेट को उत्पाद में बदलता है: माइकेलिस–मेंटेन वक्र, समय के साथ बदलाव, और दोनों पर अवरोधक का असर।
+In the cell	कोशिका में
+In the lab	लैब में
+Inhibitor (mM)	अवरोधक (mM)
+Km (mM)	Km (mM)
+Motif and sequence logo	मोटिफ़ और अनुक्रम लोगो
+One changed letter starts in a few copies of a population; chance and selection decide, generation by generation, whether it takes over or disappears.	एक बदला हुआ अक्षर आबादी की कुछ कॉपियों में शुरू होता है; संयोग और चयन पीढ़ी दर पीढ़ी तय करते हैं कि वह छा जाएगा या मिट जाएगा।
+One letter of the DNA is changed, added or removed, and both proteins are translated to see what it did.	DNA का एक अक्षर बदला, जोड़ा या हटाया जाता है, और दोनों प्रोटीन का अनुवाद करके देखा जाता है कि इससे क्या हुआ।
+Population	आबादी
+Primer length	प्राइमर की लंबाई
+RNA is read back into DNA: a primer binds, reverse transcriptase writes a DNA strand, the RNA is removed and the second strand is made.	RNA को पढ़कर वापस DNA लिखा जाता है: एक प्राइमर जुड़ता है, रिवर्स ट्रांसक्रिप्टेज़ DNA स्ट्रैंड लिखता है, RNA हटा दिया जाता है और दूसरा स्ट्रैंड बनता है।
+Reading frames and genes	रीडिंग फ़्रेम और जीन
+Reads are counted per gene in treated and untreated samples, and statistics decide which genes really changed.	उपचारित और अनुपचारित नमूनों में हर जीन के रीड्स गिने जाते हैं, और सांख्यिकी बताती है कि कौन से जीन सच में बदले।
+Reads from a sample are laid on a reference, piled up, and the places where the sample truly differs are told apart from reading errors.	नमूने के रीड्स संदर्भ पर रखकर एक के ऊपर एक जमाए जाते हैं, और जहाँ नमूना सच में अलग है उसे पढ़ने की ग़लतियों से अलग पहचाना जाता है।
+Repair template	मरम्मत का टेम्पलेट
+Reverse transcription	रिवर्स ट्रांसक्रिप्शन
+Second sequence	दूसरा अनुक्रम
+Selection	चयन
+Sequencing by synthesis	संश्लेषण से सीक्वेंसिंग
+Short reads are cut into overlapping words, the words are chained into a graph, and one walk through it spells the sequence back.	छोटे रीड्स को एक-दूसरे पर चढ़ते शब्दों में काटा जाता है, शब्दों को ग्राफ़ में जोड़ा जाता है, और उसमें से एक रास्ता अनुक्रम को फिर से लिख देता है।
+Shortest frame	सबसे छोटा फ़्रेम
+Smallest loop	सबसे छोटा लूप
+Substrate (mM)	सब्सट्रेट (mM)
+The RNA copy folds back on itself: a table finds the largest set of base pairs, and the stems and loops they make.	RNA कॉपी अपने ऊपर ही मुड़ जाती है: एक तालिका बेस जोड़ों का सबसे बड़ा समूह और उनसे बनने वाले स्टेम और लूप ढूँढती है।
+The finished chain collapses so that its water-fearing parts hide inside, shown here on a simple grid.	तैयार शृंखला सिमट जाती है ताकि पानी से दूर भागने वाले हिस्से अंदर छिप जाएँ, यहाँ एक सरल ग्रिड पर दिखाया गया है।
+The letters this step works on.	वे अक्षर जिन पर यह चरण काम करता है।
+The raw RNA copy is cut: the introns come out, the exons are joined, and the ends are capped.	कच्ची RNA कॉपी काटी जाती है: इंट्रॉन निकल जाते हैं, एक्सॉन जुड़ जाते हैं, और सिरों को सुरक्षित किया जाता है।
+The ribosome reads the messenger RNA three letters at a time and builds a chain of amino acids.	राइबोसोम मैसेंजर RNA को तीन-तीन अक्षर करके पढ़ता है और अमीनो अम्लों की शृंखला बनाता है।
+Three ways a cell mends its DNA: a wrong letter after copying, a damaged base, and a break through both strands.	कोशिका अपने DNA की मरम्मत तीन तरह से करती है: कॉपी के बाद ग़लत अक्षर, क्षतिग्रस्त बेस, और दोनों स्ट्रैंड का टूटना।
+Threshold	सीमा
+True change (log2)	असली बदलाव (log2)
+Two sequences are lined up letter by letter so that as much as possible agrees, with a table that tries every way.	दो अनुक्रम को अक्षर-दर-अक्षर मिलाकर रखा जाता है ताकि ज़्यादा से ज़्यादा मेल हो, एक ऐसी तालिका से जो हर तरीका आज़माती है।
+Variant calling	वेरिएंट कॉलिंग
+With the data	डेटा के साथ
+Word length	शब्द की लंबाई
+Word length k	शब्द की लंबाई k
+{} must be a number from {} to {}	{} का मान {} से {} तक की संख्या होना चाहिए
+{} takes at most {} letters of A, C, G and T	{} में A, C, G और T के ज़्यादा से ज़्यादा {} अक्षर आ सकते हैं
+Show this page flat	यह पेज सपाट दिखाएँ
+Show this page in space	यह पेज 3D में दिखाएँ

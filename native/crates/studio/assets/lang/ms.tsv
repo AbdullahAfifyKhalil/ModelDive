@@ -20963,3 +20963,64 @@ Life	Proses kehidupan
 {} s per step	{} saat setiap langkah
 {} nodes · {} edges	{} nod · {} sisi
 {} bands	{} jalur
+A cell copies its DNA: helicase opens the two strands and each one is copied into a new partner.	Sel menyalin DNAnya: helikase membuka dua bebenang dan setiap satu menjadi acuan bagi bebenang pasangan yang baharu.
+A few known binding sites become a weight matrix and a logo, and the matrix is slid along both strands to find more.	Beberapa tapak pengikatan yang diketahui dijadikan matriks pemberat dan logo, lalu matriks itu digerakkan sepanjang kedua-dua bebenang untuk mencari tapak lain.
+A gene is read into messenger RNA, the working copy the cell translates.	Gen ditranskripsikan menjadi RNA pengutus, iaitu salinan kerja yang diterjemahkan oleh sel.
+A guide RNA leads Cas9 to one place with an NGG tag next to it, Cas9 cuts, and the cell repairs the break.	RNA pemandu membawa Cas9 ke satu tempat yang ada NGG di sebelahnya, Cas9 memotong, dan sel membaiki putusnya.
+A machine reads DNA by building its partner strand one glowing base at a time, and says how sure it is of every letter.	Mesin membaca DNA dengan membina bebenang pasangannya, satu bes bercahaya demi satu, dan menyatakan tahap keyakinannya bagi setiap huruf.
+A piece of DNA is copied again and again in a tube: heat separates, primers stick, the enzyme extends.	Serpihan DNA disalin berulang kali dalam tiub: haba memisahkan bebenang, primer melekat, enzim memanjangkannya.
+A sequence is looked up in a database: short exact words find candidates, the matches are extended, scored, and judged against chance.	Jujukan dicari dalam pangkalan data: perkataan pendek yang tepat sama menemukan calon, padanan dipanjangkan, diberi skor dan dibandingkan dengan kebetulan.
+At base	Pada bes
+Cycles	Bilangan kitaran
+DNA can be read in six frames; a long stretch from a start codon to a stop codon is a candidate gene.	DNA boleh dibaca dalam enam rangka; bahagian panjang dari kodon mula hingga kodon henti ialah calon gen.
+DNA repair	Pembaikan DNA
+Damage at base	Rosak pada bes
+Database search (BLAST-style)	Carian pangkalan data (gaya BLAST)
+Differential expression	Pengekspresan berbeza
+Enzyme kinetics	Kinetik enzim
+Enzymes cut the DNA where they recognise their own short word; the pieces are sorted by length on a gel.	Enzim memotong DNA di tempat ia mengecam jujukan pendeknya sendiri; serpihan diasingkan mengikut panjang pada gel.
+Error (%)	Ralat (%)
+Evolution in a population	Evolusi dalam populasi
+Generations	Bilangan generasi
+Genes	Bilangan gen
+Genome assembly	Pemasangan genom
+How fast an enzyme turns substrate into product: the Michaelis–Menten curve, the time course, and what an inhibitor does to both.	Kepantasan enzim menukar substrat kepada hasil: lengkung Michaelis–Menten, perubahan mengikut masa, dan kesan perencat pada kedua-duanya.
+In the cell	Dalam sel
+In the lab	Dalam makmal
+Inhibitor (mM)	Perencat (mM)
+Km (mM)	Km (mM)
+Motif and sequence logo	Motif dan logo jujukan
+One changed letter starts in a few copies of a population; chance and selection decide, generation by generation, whether it takes over or disappears.	Satu huruf yang berubah bermula dalam beberapa salinan sahaja dalam populasi; kebetulan dan pemilihan menentukan, generasi demi generasi, sama ada ia merebak atau lenyap.
+One letter of the DNA is changed, added or removed, and both proteins are translated to see what it did.	Satu huruf DNA ditukar, ditambah atau dibuang, dan kedua-dua protein diterjemahkan untuk melihat kesannya.
+Population	Saiz populasi
+Primer length	Panjang primer
+RNA is read back into DNA: a primer binds, reverse transcriptase writes a DNA strand, the RNA is removed and the second strand is made.	RNA ditukar semula kepada DNA: primer melekat, transkriptase berbalik membina bebenang DNA, RNA dibuang dan bebenang kedua dibina.
+Reading frames and genes	Rangka bacaan dan gen
+Reads are counted per gene in treated and untreated samples, and statistics decide which genes really changed.	Bacaan dikira bagi setiap gen dalam sampel yang dirawat dan tidak dirawat, dan statistik menentukan gen yang benar-benar berubah.
+Reads from a sample are laid on a reference, piled up, and the places where the sample truly differs are told apart from reading errors.	Bacaan daripada sampel disusun bertindan pada jujukan rujukan, lalu tempat yang benar-benar berbeza diasingkan daripada ralat bacaan.
+Repair template	Templat pembaikan
+Reverse transcription	Transkripsi berbalik
+Second sequence	Jujukan kedua
+Selection	Pemilihan
+Sequencing by synthesis	Penjujukan melalui sintesis
+Short reads are cut into overlapping words, the words are chained into a graph, and one walk through it spells the sequence back.	Bacaan pendek dipotong menjadi perkataan yang bertindih, perkataan dirangkai menjadi graf, dan satu laluan melaluinya mengeja semula jujukan asal.
+Shortest frame	Rangka terpendek
+Smallest loop	Gelung terkecil
+Substrate (mM)	Substrat (mM)
+The RNA copy folds back on itself: a table finds the largest set of base pairs, and the stems and loops they make.	Salinan RNA melipat ke atas dirinya sendiri: satu jadual mencari set pasangan bes yang terbesar, serta batang dan gelung yang terbentuk.
+The finished chain collapses so that its water-fearing parts hide inside, shown here on a simple grid.	Rantai yang siap mengecut supaya bahagian yang tidak suka air tersembunyi di dalam, ditunjukkan di sini pada grid ringkas.
+The letters this step works on.	Huruf yang digunakan dalam langkah ini.
+The raw RNA copy is cut: the introns come out, the exons are joined, and the ends are capped.	Salinan RNA mentah dipotong: intron dikeluarkan, ekson dicantumkan, dan kedua-dua hujungnya diberi pelindung.
+The ribosome reads the messenger RNA three letters at a time and builds a chain of amino acids.	Ribosom membaca RNA pengutus tiga huruf pada satu masa dan membina rantai asid amino.
+Three ways a cell mends its DNA: a wrong letter after copying, a damaged base, and a break through both strands.	Tiga cara sel membaiki DNAnya: huruf yang salah selepas penyalinan, bes yang rosak, dan putus pada kedua-dua bebenang.
+Threshold	Ambang
+True change (log2)	Perubahan sebenar (log2)
+Two sequences are lined up letter by letter so that as much as possible agrees, with a table that tries every way.	Dua jujukan dijajarkan huruf demi huruf supaya sebanyak mungkin sepadan, dengan jadual yang mencuba setiap cara.
+Variant calling	Pengesanan varian
+With the data	Dengan data
+Word length	Panjang perkataan
+Word length k	Panjang perkataan k
+{} must be a number from {} to {}	{} mestilah nombor dari {} hingga {}
+{} takes at most {} letters of A, C, G and T	{} menerima paling banyak {} huruf A, C, G dan T
+Show this page flat	Tunjukkan halaman ini rata
+Show this page in space	Tunjukkan halaman ini dalam ruang

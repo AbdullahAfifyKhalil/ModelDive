@@ -20964,3 +20964,64 @@ Life	Levensprocessen
 {} s per step	{} s per stap
 {} nodes · {} edges	{} knopen · {} verbindingen
 {} bands	{} banden
+A cell copies its DNA: helicase opens the two strands and each one is copied into a new partner.	Een cel kopieert haar DNA: helicase opent de twee strengen en bij elke streng wordt een nieuwe partner gemaakt.
+A few known binding sites become a weight matrix and a logo, and the matrix is slid along both strands to find more.	Een paar bekende bindingsplaatsen worden een gewichtenmatrix en een logo, en de matrix schuift langs beide strengen om er meer te vinden.
+A gene is read into messenger RNA, the working copy the cell translates.	Een gen wordt overgeschreven naar boodschapper-RNA, de werkkopie die de cel vertaalt.
+A guide RNA leads Cas9 to one place with an NGG tag next to it, Cas9 cuts, and the cell repairs the break.	Een gids-RNA brengt Cas9 naar een plek met NGG ernaast, Cas9 knipt en de cel repareert de breuk.
+A machine reads DNA by building its partner strand one glowing base at a time, and says how sure it is of every letter.	Een machine leest DNA door de partnerstreng op te bouwen, één lichtgevende base per keer, en zegt hoe zeker ze is van elke letter.
+A piece of DNA is copied again and again in a tube: heat separates, primers stick, the enzyme extends.	Een stuk DNA wordt in een buisje steeds opnieuw gekopieerd: hitte scheidt de strengen, primers hechten, het enzym verlengt.
+A sequence is looked up in a database: short exact words find candidates, the matches are extended, scored, and judged against chance.	Een sequentie wordt opgezocht in een database: korte exacte woorden vinden kandidaten, de treffers worden verlengd, gescoord en met het toeval vergeleken.
+At base	Bij base
+Cycles	Cycli
+DNA can be read in six frames; a long stretch from a start codon to a stop codon is a candidate gene.	DNA kan in zes leesramen worden gelezen; een lang stuk van een startcodon tot een stopcodon is een mogelijk gen.
+DNA repair	DNA-herstel
+Damage at base	Schade bij base
+Database search (BLAST-style)	Zoeken in database (BLAST-stijl)
+Differential expression	Differentiële expressie
+Enzyme kinetics	Enzymkinetiek
+Enzymes cut the DNA where they recognise their own short word; the pieces are sorted by length on a gel.	Enzymen knippen het DNA waar ze hun eigen korte woord herkennen; de stukken worden op lengte gesorteerd in een gel.
+Error (%)	Fout (%)
+Evolution in a population	Evolutie in een populatie
+Generations	Generaties
+Genes	Genen
+Genome assembly	Genoomassemblage
+How fast an enzyme turns substrate into product: the Michaelis–Menten curve, the time course, and what an inhibitor does to both.	Hoe snel een enzym substraat in product omzet: de Michaelis-Menten-curve, het verloop in de tijd en wat een remmer met beide doet.
+In the cell	In de cel
+In the lab	In het lab
+Inhibitor (mM)	Remmer (mM)
+Km (mM)	Km (mM)
+Motif and sequence logo	Motief en sequentielogo
+One changed letter starts in a few copies of a population; chance and selection decide, generation by generation, whether it takes over or disappears.	Eén veranderde letter begint in een paar kopieën van een populatie; toeval en selectie bepalen generatie na generatie of hij het overneemt of verdwijnt.
+One letter of the DNA is changed, added or removed, and both proteins are translated to see what it did.	Eén letter van het DNA wordt veranderd, toegevoegd of weggehaald, en beide eiwitten worden vertaald om te zien wat het effect is.
+Population	Populatie
+Primer length	Primerlengte
+RNA is read back into DNA: a primer binds, reverse transcriptase writes a DNA strand, the RNA is removed and the second strand is made.	RNA wordt teruggeschreven naar DNA: een primer hecht, reverse transcriptase schrijft een DNA-streng, het RNA wordt verwijderd en de tweede streng wordt gemaakt.
+Reading frames and genes	Leesramen en genen
+Reads are counted per gene in treated and untreated samples, and statistics decide which genes really changed.	Reads worden per gen geteld in behandelde en onbehandelde monsters, en statistiek bepaalt welke genen echt zijn veranderd.
+Reads from a sample are laid on a reference, piled up, and the places where the sample truly differs are told apart from reading errors.	Reads van een monster worden op een referentie gelegd en gestapeld, en echte verschillen worden onderscheiden van leesfouten.
+Repair template	Herstelsjabloon
+Reverse transcription	Reverse transcriptie
+Second sequence	Tweede sequentie
+Selection	Selectie
+Sequencing by synthesis	Sequencing door synthese
+Short reads are cut into overlapping words, the words are chained into a graph, and one walk through it spells the sequence back.	Korte reads worden in overlappende woorden geknipt, de woorden worden tot een graaf geregen, en één wandeling erdoor geeft de sequentie terug.
+Shortest frame	Kortste leesraam
+Smallest loop	Kleinste lus
+Substrate (mM)	Substraat (mM)
+The RNA copy folds back on itself: a table finds the largest set of base pairs, and the stems and loops they make.	De RNA-kopie vouwt op zichzelf terug: een tabel vindt de grootste verzameling baseparen, en de stelen en lussen die ze vormen.
+The finished chain collapses so that its water-fearing parts hide inside, shown here on a simple grid.	De voltooide keten trekt samen zodat de waterafstotende delen binnenin zitten, hier getoond op een eenvoudig rooster.
+The letters this step works on.	De letters waarmee deze stap werkt.
+The raw RNA copy is cut: the introns come out, the exons are joined, and the ends are capped.	De ruwe RNA-kopie wordt geknipt: de introns gaan eruit, de exons worden verbonden en de uiteinden beschermd.
+The ribosome reads the messenger RNA three letters at a time and builds a chain of amino acids.	Het ribosoom leest het boodschapper-RNA per drie letters en bouwt een keten van aminozuren.
+Three ways a cell mends its DNA: a wrong letter after copying, a damaged base, and a break through both strands.	Drie manieren waarop een cel haar DNA herstelt: een verkeerde letter na het kopiëren, een beschadigde base en een breuk door beide strengen.
+Threshold	Drempel
+True change (log2)	Echte verandering (log2)
+Two sequences are lined up letter by letter so that as much as possible agrees, with a table that tries every way.	Twee sequenties worden letter voor letter uitgelijnd zodat zo veel mogelijk overeenkomt, met een tabel die elke manier probeert.
+Variant calling	Varianten opsporen
+With the data	Met de data
+Word length	Woordlengte
+Word length k	Woordlengte k
+{} must be a number from {} to {}	{} moet een getal van {} tot {} zijn
+{} takes at most {} letters of A, C, G and T	{} mag hoogstens {} letters A, C, G en T bevatten
+Show this page flat	Deze pagina plat tonen
+Show this page in space	Deze pagina ruimtelijk tonen

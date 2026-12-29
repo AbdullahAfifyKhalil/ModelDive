@@ -27,6 +27,7 @@ pub mod crash;
 pub mod components;
 pub mod demo_model;
 pub mod design;
+pub mod dims;
 pub mod foundations;
 pub mod glossary;
 pub mod glossary_forms;
@@ -81,6 +82,8 @@ use jobs::Job;
 
 pub struct Studio {
     pub ctx: Ctx,
+    /// Each page flat or in space (the top bar's switch).
+    pub(crate) dims: dims::Dims,
     pub section: usize,
     pub(crate) views: Vec<Box<dyn views::View>>,
     /// The capability catalog's owner side: API, MCP and assistant calls arrive here.
@@ -230,7 +233,8 @@ impl Studio {
         }
         let mut sidebar_state = shell::sidebar::SidebarState::default();
         sidebar_state.focus = initial_focus;
-        let studio = Studio { ctx, section: 0, views: views::all(), api: Some(catalog::owner::Owner::new()), headless: false, in_snapshot: false, snapshot_dark: None, forced_dark: None, server: None, server_error: None, api_token: None, view_origin: Default::default(), sidebar_scroll: modeldive_ui::id("sidebar"), assistant: assistant::Assistant::default(), saved, settings_dirty_at: None, saved_ws: workspace::Workspace::default(), ws_dirty_at: None, history, undo: undo_mgr, history_dirty_at: None, text_field_focused: false, suppress_undo_capture: false, sidebar_state, palette: Default::default(), jobs_open: false, topbar_overflow: false, results: Default::default(), hub: Default::default(), kaggle: Default::default(), guide: Default::default(), tour: Default::default(), onboarding: Default::default(), pending_first_run_onboarding: false, pending_first_run_tour: false, intro: Default::default(), intro_warm_step: 0, port: Default::default(), welcome_zoo_stream: None, welcome_zoo: Vec::new(), welcome_zoo_started: false, showing_welcome, split_view: None, split_ratio: 0.50, split_dragging: false, split_dd_cache: None, workflow: Default::default(), report_job: None, close_warned_at: None, rec_inline: Default::default(), assistant_called: asked_open.is_some_and(|v| v != "0"), assistant_waits: false, film: Default::default(), pending_film: false, idea: Default::default(), using: None, xr: None };
+        let studio = Studio {
+            dims: dims::Dims::default(), ctx, section: 0, views: views::all(), api: Some(catalog::owner::Owner::new()), headless: false, in_snapshot: false, snapshot_dark: None, forced_dark: None, server: None, server_error: None, api_token: None, view_origin: Default::default(), sidebar_scroll: modeldive_ui::id("sidebar"), assistant: assistant::Assistant::default(), saved, settings_dirty_at: None, saved_ws: workspace::Workspace::default(), ws_dirty_at: None, history, undo: undo_mgr, history_dirty_at: None, text_field_focused: false, suppress_undo_capture: false, sidebar_state, palette: Default::default(), jobs_open: false, topbar_overflow: false, results: Default::default(), hub: Default::default(), kaggle: Default::default(), guide: Default::default(), tour: Default::default(), onboarding: Default::default(), pending_first_run_onboarding: false, pending_first_run_tour: false, intro: Default::default(), intro_warm_step: 0, port: Default::default(), welcome_zoo_stream: None, welcome_zoo: Vec::new(), welcome_zoo_started: false, showing_welcome, split_view: None, split_ratio: 0.50, split_dragging: false, split_dd_cache: None, workflow: Default::default(), report_job: None, close_warned_at: None, rec_inline: Default::default(), assistant_called: asked_open.is_some_and(|v| v != "0"), assistant_waits: false, film: Default::default(), pending_film: false, idea: Default::default(), using: None, xr: None };
         // MODELDIVE_HUB=words|owner/name: open the Hugging Face browser (snapshots and flows).
         let mut studio = studio;
         studio.ctx.api = studio.api_handle();

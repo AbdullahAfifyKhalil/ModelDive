@@ -20964,3 +20964,64 @@ Life	জীবনের প্রক্রিয়া
 {} s per step	প্রতি ধাপে {} সে.
 {} nodes · {} edges	{}টি নোড · {}টি প্রান্ত
 {} bands	{}টি ব্যান্ড
+A cell copies its DNA: helicase opens the two strands and each one is copied into a new partner.	কোষ তার DNA কপি করে: হেলিকেজ দুটি স্ট্র্যান্ড খুলে দেয়, আর প্রতিটির জন্য একটি নতুন জোড়া স্ট্র্যান্ড তৈরি হয়।
+A few known binding sites become a weight matrix and a logo, and the matrix is slid along both strands to find more.	কয়েকটি জানা বাইন্ডিং সাইট থেকে একটি ওয়েট ম্যাট্রিক্স ও একটি লোগো তৈরি হয়, তারপর আরও সাইট খুঁজতে ম্যাট্রিক্সটি দুই স্ট্র্যান্ড বরাবর সরানো হয়।
+A gene is read into messenger RNA, the working copy the cell translates.	জিন পড়ে মেসেঞ্জার RNA লেখা হয়, অর্থাৎ কাজের সেই কপি যা কোষ অনুবাদ করে।
+A guide RNA leads Cas9 to one place with an NGG tag next to it, Cas9 cuts, and the cell repairs the break.	গাইড RNA Cas9-কে এমন এক জায়গায় নিয়ে যায় যার পাশে NGG চিহ্ন আছে, Cas9 কাটে, আর কোষ কাটা জায়গা মেরামত করে।
+A machine reads DNA by building its partner strand one glowing base at a time, and says how sure it is of every letter.	যন্ত্র DNA-র জোড়া স্ট্র্যান্ডটি একটি একটি জ্বলজ্বলে বেস দিয়ে বানিয়ে DNA পড়ে, আর প্রতিটি অক্ষর নিয়ে কতটা নিশ্চিত তা জানায়।
+A piece of DNA is copied again and again in a tube: heat separates, primers stick, the enzyme extends.	টিউবে DNA-র একটি টুকরো বারবার কপি হয়: তাপ স্ট্র্যান্ড আলাদা করে, প্রাইমার জোড়া লাগে, এনজাইম তা বাড়িয়ে নেয়।
+A sequence is looked up in a database: short exact words find candidates, the matches are extended, scored, and judged against chance.	ডেটাবেসে একটি সিকোয়েন্স খোঁজা হয়: হুবহু মেলা ছোট শব্দ প্রার্থী খুঁজে দেয়, মিলগুলো বাড়ানো হয়, স্কোর পায়, আর দৈবের সঙ্গে তুলনা করে বিচার করা হয়।
+At base	বেস নম্বর
+Cycles	চক্র
+DNA can be read in six frames; a long stretch from a start codon to a stop codon is a candidate gene.	DNA ছয়টি ফ্রেমে পড়া যায়; স্টার্ট কোডন থেকে স্টপ কোডন পর্যন্ত লম্বা অংশ একটি সম্ভাব্য জিন।
+DNA repair	DNA মেরামত
+Damage at base	ক্ষতির বেস
+Database search (BLAST-style)	ডেটাবেস অনুসন্ধান (BLAST-ধাঁচের)
+Differential expression	জিন প্রকাশের পার্থক্য
+Enzyme kinetics	এনজাইম গতিবিদ্যা
+Enzymes cut the DNA where they recognise their own short word; the pieces are sorted by length on a gel.	এনজাইম যেখানে নিজের ছোট শব্দটি চিনতে পারে সেখানে DNA কাটে; টুকরোগুলো জেলে দৈর্ঘ্য অনুযায়ী আলাদা হয়।
+Error (%)	ত্রুটি (%)
+Evolution in a population	জনগোষ্ঠীতে বিবর্তন
+Generations	প্রজন্ম
+Genes	জিন
+Genome assembly	জিনোম অ্যাসেম্বলি
+How fast an enzyme turns substrate into product: the Michaelis–Menten curve, the time course, and what an inhibitor does to both.	এনজাইম কত দ্রুত সাবস্ট্রেটকে উৎপাদে বদলায়: মাইকেলিস–মেন্টেন বক্ররেখা, সময়ের সঙ্গে পরিবর্তন, আর দুটির ওপর ইনহিবিটরের প্রভাব।
+In the cell	কোষে
+In the lab	ল্যাবে
+Inhibitor (mM)	ইনহিবিটর (mM)
+Km (mM)	Km (mM)
+Motif and sequence logo	মোটিফ ও সিকোয়েন্স লোগো
+One changed letter starts in a few copies of a population; chance and selection decide, generation by generation, whether it takes over or disappears.	একটি বদলে যাওয়া অক্ষর জনগোষ্ঠীর অল্প কয়েকটি কপিতে শুরু হয়; দৈব আর নির্বাচন প্রজন্মের পর প্রজন্ম ধরে ঠিক করে সেটি ছড়িয়ে পড়বে, না হারিয়ে যাবে।
+One letter of the DNA is changed, added or removed, and both proteins are translated to see what it did.	DNA-র একটি অক্ষর বদলানো, যোগ করা বা বাদ দেওয়া হয়, তারপর কী হলো দেখতে দুটি প্রোটিনই অনুবাদ করা হয়।
+Population	জনগোষ্ঠী
+Primer length	প্রাইমারের দৈর্ঘ্য
+RNA is read back into DNA: a primer binds, reverse transcriptase writes a DNA strand, the RNA is removed and the second strand is made.	RNA পড়ে আবার DNA লেখা হয়: একটি প্রাইমার জোড়া লাগে, রিভার্স ট্রান্সক্রিপ্টেজ একটি DNA স্ট্র্যান্ড লেখে, RNA সরিয়ে ফেলা হয় আর দ্বিতীয় স্ট্র্যান্ড তৈরি হয়।
+Reading frames and genes	রিডিং ফ্রেম ও জিন
+Reads are counted per gene in treated and untreated samples, and statistics decide which genes really changed.	চিকিৎসা দেওয়া ও না-দেওয়া নমুনায় প্রতিটি জিনের রিড গোনা হয়, আর কোন জিন সত্যিই বদলেছে তা পরিসংখ্যান ঠিক করে।
+Reads from a sample are laid on a reference, piled up, and the places where the sample truly differs are told apart from reading errors.	নমুনার রিডগুলো রেফারেন্সের ওপর বসিয়ে স্তূপ করা হয়, আর নমুনা যেখানে সত্যিই আলাদা সেই জায়গাগুলো পড়ার ভুল থেকে আলাদা করা হয়।
+Repair template	মেরামতের টেমপ্লেট
+Reverse transcription	রিভার্স ট্রান্সক্রিপশন
+Second sequence	দ্বিতীয় সিকোয়েন্স
+Selection	নির্বাচন
+Sequencing by synthesis	সংশ্লেষণভিত্তিক সিকোয়েন্সিং
+Short reads are cut into overlapping words, the words are chained into a graph, and one walk through it spells the sequence back.	ছোট রিডগুলো পরস্পরের ওপর চড়া শব্দে কাটা হয়, শব্দগুলো জুড়ে একটি গ্রাফ হয়, আর তার ভেতর দিয়ে একটি পথ সিকোয়েন্সটি আবার লিখে দেয়।
+Shortest frame	সবচেয়ে ছোট ফ্রেম
+Smallest loop	সবচেয়ে ছোট লুপ
+Substrate (mM)	সাবস্ট্রেট (mM)
+The RNA copy folds back on itself: a table finds the largest set of base pairs, and the stems and loops they make.	RNA কপি নিজের ওপরই ভাঁজ হয়: একটি টেবিল সবচেয়ে বেশি বেস জোড়ার সেট আর সেগুলোর তৈরি স্টেম ও লুপ খুঁজে বের করে।
+The finished chain collapses so that its water-fearing parts hide inside, shown here on a simple grid.	তৈরি শৃঙ্খল গুটিয়ে যায়, যাতে তার জলবিমুখ অংশগুলো ভেতরে লুকিয়ে থাকে; এখানে একটি সরল গ্রিডে দেখানো হয়েছে।
+The letters this step works on.	এই ধাপ যে অক্ষরগুলো নিয়ে কাজ করে।
+The raw RNA copy is cut: the introns come out, the exons are joined, and the ends are capped.	কাঁচা RNA কপি কাটা হয়: ইনট্রন বেরিয়ে যায়, এক্সন জোড়া লাগে, আর দুই প্রান্ত সুরক্ষিত করা হয়।
+The ribosome reads the messenger RNA three letters at a time and builds a chain of amino acids.	রাইবোজোম মেসেঞ্জার RNA একবারে তিনটি অক্ষর করে পড়ে আর অ্যামিনো অ্যাসিডের শৃঙ্খল তৈরি করে।
+Three ways a cell mends its DNA: a wrong letter after copying, a damaged base, and a break through both strands.	কোষ তিনভাবে তার DNA মেরামত করে: কপির পরে ভুল অক্ষর, ক্ষতিগ্রস্ত বেস, আর দুই স্ট্র্যান্ড জুড়ে ভাঙন।
+Threshold	সীমা
+True change (log2)	প্রকৃত পরিবর্তন (log2)
+Two sequences are lined up letter by letter so that as much as possible agrees, with a table that tries every way.	দুটি সিকোয়েন্স অক্ষরে অক্ষরে পাশাপাশি সাজানো হয় যাতে যত বেশি সম্ভব মেলে, এমন একটি টেবিল দিয়ে যা সব উপায় যাচাই করে।
+Variant calling	ভ্যারিয়েন্ট কলিং
+With the data	ডেটা নিয়ে
+Word length	শব্দের দৈর্ঘ্য
+Word length k	শব্দের দৈর্ঘ্য k
+{} must be a number from {} to {}	{} অবশ্যই {} থেকে {} পর্যন্ত একটি সংখ্যা হতে হবে
+{} takes at most {} letters of A, C, G and T	{}-এ A, C, G ও T-এর সর্বোচ্চ {}টি অক্ষর দেওয়া যায়
+Show this page flat	এই পাতা সমতলে দেখান
+Show this page in space	এই পাতা ত্রিমাত্রিক দেখান

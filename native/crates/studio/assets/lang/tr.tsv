@@ -20964,3 +20964,64 @@ Life	Yaşam süreçleri
 {} s per step	adım başına {} sn
 {} nodes · {} edges	{} düğüm · {} kenar
 {} bands	{} bant
+A cell copies its DNA: helicase opens the two strands and each one is copied into a new partner.	Hücre DNA'sını kopyalar: helikaz iki ipliği açar ve her birinin karşısına yeni bir eş iplik yazılır.
+A few known binding sites become a weight matrix and a logo, and the matrix is slid along both strands to find more.	Bilinen birkaç bağlanma bölgesinden bir ağırlık matrisi ve bir logo çıkarılır; matris, yenilerini bulmak için iki iplik boyunca kaydırılır.
+A gene is read into messenger RNA, the working copy the cell translates.	Gen okunur ve mesajcı RNA yazılır; hücrenin proteine çevirdiği çalışma kopyası budur.
+A guide RNA leads Cas9 to one place with an NGG tag next to it, Cas9 cuts, and the cell repairs the break.	Kılavuz RNA, Cas9'u yanında NGG işareti olan tek bir yere götürür; Cas9 keser, hücre kırığı onarır.
+A machine reads DNA by building its partner strand one glowing base at a time, and says how sure it is of every letter.	Makine, DNA'nın eş ipliğini her seferinde bir parlayan baz ekleyerek kurar, böylece onu okur ve her harften ne kadar emin olduğunu söyler.
+A piece of DNA is copied again and again in a tube: heat separates, primers stick, the enzyme extends.	Bir DNA parçası tüpte tekrar tekrar kopyalanır: ısı iplikleri ayırır, primerler yapışır, enzim uzatır.
+A sequence is looked up in a database: short exact words find candidates, the matches are extended, scored, and judged against chance.	Bir dizi veritabanında aranır: birebir eşleşen kısa sözcükler adayları bulur, eşleşmeler uzatılır, puanlanır ve şansla karşılaştırılır.
+At base	Baz konumu
+Cycles	Döngü sayısı
+DNA can be read in six frames; a long stretch from a start codon to a stop codon is a candidate gene.	DNA altı çerçevede okunabilir; başlangıç kodonundan durdurma kodonuna uzanan uzun bir bölüm aday bir gendir.
+DNA repair	DNA onarımı
+Damage at base	Hasarlı baz
+Database search (BLAST-style)	Veritabanı araması (BLAST tarzı)
+Differential expression	Diferansiyel gen ifadesi
+Enzyme kinetics	Enzim kinetiği
+Enzymes cut the DNA where they recognise their own short word; the pieces are sorted by length on a gel.	Enzimler DNA'yı kendi kısa sözcüklerini tanıdıkları yerden keser; parçalar jelde uzunluklarına göre ayrılır.
+Error (%)	Hata (%)
+Evolution in a population	Popülasyonda evrim
+Generations	Nesil sayısı
+Genes	Genler
+Genome assembly	Genom birleştirme
+How fast an enzyme turns substrate into product: the Michaelis–Menten curve, the time course, and what an inhibitor does to both.	Bir enzim substratı ürüne ne kadar hızlı çevirir: Michaelis–Menten eğrisi, zaman içindeki gidişat ve inhibitörün ikisine etkisi.
+In the cell	Hücrede
+In the lab	Laboratuvarda
+Inhibitor (mM)	İnhibitör (mM)
+Km (mM)	Km (mM)
+Motif and sequence logo	Motif ve dizi logosu
+One changed letter starts in a few copies of a population; chance and selection decide, generation by generation, whether it takes over or disappears.	Değişmiş tek bir harf popülasyonun birkaç kopyasında başlar; yaygınlaşacağına mı yoksa kaybolacağına mı nesilden nesile şans ve seçilim karar verir.
+One letter of the DNA is changed, added or removed, and both proteins are translated to see what it did.	DNA'nın bir harfi değiştirilir, eklenir ya da silinir; ne olduğunu görmek için iki protein de çevrilir.
+Population	Popülasyon
+Primer length	Primer uzunluğu
+RNA is read back into DNA: a primer binds, reverse transcriptase writes a DNA strand, the RNA is removed and the second strand is made.	RNA geriye, DNA'ya okunur: bir primer bağlanır, ters transkriptaz bir DNA ipliği yazar, RNA uzaklaştırılır ve ikinci iplik yapılır.
+Reading frames and genes	Okuma çerçeveleri ve genler
+Reads are counted per gene in treated and untreated samples, and statistics decide which genes really changed.	İşlem görmüş ve görmemiş örneklerde her genin okumaları sayılır; hangi genlerin gerçekten değiştiğine istatistik karar verir.
+Reads from a sample are laid on a reference, piled up, and the places where the sample truly differs are told apart from reading errors.	Bir örneğin okumaları referansa yerleştirilip üst üste yığılır; örneğin gerçekten farklı olduğu yerler okuma hatalarından ayırt edilir.
+Repair template	Onarım kalıbı
+Reverse transcription	Ters transkripsiyon
+Second sequence	İkinci dizi
+Selection	Seçilim
+Sequencing by synthesis	Sentezleyerek dizileme
+Short reads are cut into overlapping words, the words are chained into a graph, and one walk through it spells the sequence back.	Kısa okumalar örtüşen sözcüklere kesilir, sözcükler bir çizgede birbirine bağlanır ve çizgedeki tek bir yürüyüş diziyi yeniden yazar.
+Shortest frame	En kısa çerçeve
+Smallest loop	En küçük ilmek
+Substrate (mM)	Substrat (mM)
+The RNA copy folds back on itself: a table finds the largest set of base pairs, and the stems and loops they make.	RNA kopyası kendi üzerine katlanır: bir tablo, en büyük baz çifti kümesini ve bunların oluşturduğu gövde ve ilmekleri bulur.
+The finished chain collapses so that its water-fearing parts hide inside, shown here on a simple grid.	Biten zincir, sudan kaçan bölümleri içeride saklanacak şekilde toplanır; burada basit bir ızgara üzerinde gösterilir.
+The letters this step works on.	Bu adımın üzerinde çalıştığı harfler.
+The raw RNA copy is cut: the introns come out, the exons are joined, and the ends are capped.	Ham RNA kopyası kesilir: intronlar çıkarılır, ekzonlar birleştirilir ve uçlar korumaya alınır.
+The ribosome reads the messenger RNA three letters at a time and builds a chain of amino acids.	Ribozom mesajcı RNA'yı üçer harf okur ve bir amino asit zinciri kurar.
+Three ways a cell mends its DNA: a wrong letter after copying, a damaged base, and a break through both strands.	Hücrenin DNA'sını onarmasının üç yolu: kopyalamadan sonra kalan yanlış harf, hasarlı baz ve iki ipliği birden kesen kırık.
+Threshold	Eşik
+True change (log2)	Gerçek değişim (log2)
+Two sequences are lined up letter by letter so that as much as possible agrees, with a table that tries every way.	İki dizi, olabildiğince çok yer uyuşsun diye harf harf hizalanır; bunu her yolu deneyen bir tablo yapar.
+Variant calling	Varyant çağırma
+With the data	Verilerle
+Word length	Sözcük uzunluğu
+Word length k	Sözcük uzunluğu k
+{} must be a number from {} to {}	{}, {} ile {} arasında bir sayı olmalı
+{} takes at most {} letters of A, C, G and T	{} en fazla {} harf alır (A, C, G ve T)
+Show this page flat	Bu sayfayı düz göster
+Show this page in space	Bu sayfayı uzayda göster

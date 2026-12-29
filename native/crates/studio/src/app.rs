@@ -475,9 +475,35 @@ impl modeldive_ui::App for Studio {
                 if clipped && before.is_none() {
                     ui.blocked = Some(strip);
                 }
+                // Flat or in space (the top bar's switch): a page with a stage of its own is looked
+                // at straight on; a flat page is shown as the scene it gives a headset.
+                let (native3, want3) = (self.dims.native(name), self.dims.choice(name));
+                let in_space = !native3 && want3 == Some(true);
+                crate::dims::set_flat(native3 && want3 == Some(false));
+                crate::dims::take_stage();
                 let draw_res = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                    jobs::with_origin(origin, || v.draw(ui, &mut self.ctx, pane_content));
+                    if in_space {
+                        let stage = self.dims.stage.get_or_insert_with(views::f3d::Stage::with_nav);
+                        // The page's scene, taken again once a second so that a live page stays live.
+                        let key = format!("{name}|{}", ui.input.time as u64);
+                        if stage.needs_key(&key) {
+                            let model = self.ctx.model.as_ref().map(|m| m.name()).unwrap_or_default();
+                            let weights = |t: &str| self.ctx.model.as_ref().and_then(|m| self.ctx.xr.reading.of(&m.source).get(t).cloned());
+                            let scene = v.scene(&self.ctx).or_else(|| crate::xr::data_rooms::room(name, &model, &v.data(&self.ctx), &weights)).unwrap_or_else(|| crate::xr::fallback_scene(&self.ctx, name));
+                            stage.set(key, scene, ui.input.time);
+                        }
+                        let ctl = stage.draw_controls_rects(pane_content);
+                        stage.draw(ui, &mut self.ctx, pane_content, &ctl, false);
+                        stage.draw_controls(ui, pane_content);
+                        ui.state.animating = true;
+                    } else {
+                        jobs::with_origin(origin, || v.draw(ui, &mut self.ctx, pane_content));
+                    }
                 }));
+                crate::dims::set_flat(false);
+                if !in_space {
+                    self.dims.set_native(name, crate::dims::take_stage());
+                }
                 if draw_res.is_err() {
                     let msg = format!("View \"{name}\" encountered an internal error and recovered.");
                     let Ui { canvas, text, .. } = ui;

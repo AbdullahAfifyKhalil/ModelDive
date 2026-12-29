@@ -20963,3 +20963,64 @@ Life	กระบวนการของชีวิต
 {} s per step	{} วินาทีต่อขั้น
 {} nodes · {} edges	{} โหนด · {} เส้นเชื่อม
 {} bands	{} แถบ
+A cell copies its DNA: helicase opens the two strands and each one is copied into a new partner.	เซลล์คัดลอก DNA ของตัวเอง: เฮลิเคสเปิดสองสายออกจากกัน แล้วแต่ละสายเป็นแม่แบบสร้างสายคู่ใหม่
+A few known binding sites become a weight matrix and a logo, and the matrix is slid along both strands to find more.	นำตำแหน่งจับที่รู้จักไม่กี่แห่งมาสร้างเมทริกซ์น้ำหนักและโลโก้ แล้วเลื่อนเมทริกซ์ไปตามทั้งสองสายเพื่อหาตำแหน่งเพิ่ม
+A gene is read into messenger RNA, the working copy the cell translates.	ยีนถูกถอดรหัสเป็น mRNA ซึ่งเป็นสำเนาใช้งานที่เซลล์นำไปแปลรหัส
+A guide RNA leads Cas9 to one place with an NGG tag next to it, Cas9 cuts, and the cell repairs the break.	RNA นำทางพา Cas9 ไปยังจุดหนึ่งที่มี NGG อยู่ติดกัน Cas9 ตัด แล้วเซลล์ซ่อมรอยขาด
+A machine reads DNA by building its partner strand one glowing base at a time, and says how sure it is of every letter.	เครื่องอ่าน DNA ด้วยการสร้างสายคู่โดยเติมเบสเรืองแสงทีละตัว และบอกว่ามั่นใจในแต่ละตัวอักษรแค่ไหน
+A piece of DNA is copied again and again in a tube: heat separates, primers stick, the enzyme extends.	ชิ้น DNA ถูกคัดลอกซ้ำๆ ในหลอดทดลอง: ความร้อนแยกสาย ไพรเมอร์เกาะ เอนไซม์ต่อสายให้ยาวขึ้น
+A sequence is looked up in a database: short exact words find candidates, the matches are extended, scored, and judged against chance.	ค้นลำดับในฐานข้อมูล: คำสั้นๆ ที่ตรงกันพอดีช่วยหาตัวเลือก จากนั้นขยายส่วนที่ตรงกัน ให้คะแนน แล้วตัดสินว่าเป็นเรื่องบังเอิญหรือไม่
+At base	ที่เบส
+Cycles	จำนวนรอบ
+DNA can be read in six frames; a long stretch from a start codon to a stop codon is a candidate gene.	DNA อ่านได้หกกรอบ ช่วงยาวจากโคดอนเริ่มต้นถึงโคดอนหยุดอาจเป็นยีน
+DNA repair	การซ่อมแซม DNA
+Damage at base	เสียหายที่เบส
+Database search (BLAST-style)	การค้นฐานข้อมูล (แบบ BLAST)
+Differential expression	การแสดงออกของยีนที่ต่างกัน
+Enzyme kinetics	จลนพลศาสตร์ของเอนไซม์
+Enzymes cut the DNA where they recognise their own short word; the pieces are sorted by length on a gel.	เอนไซม์ตัด DNA ตรงที่จำลำดับสั้นๆ ของตัวเองได้ แล้วแยกชิ้นส่วนตามความยาวบนเจล
+Error (%)	ข้อผิดพลาด (%)
+Evolution in a population	วิวัฒนาการในประชากร
+Generations	จำนวนรุ่น
+Genes	จำนวนยีน
+Genome assembly	การประกอบจีโนม
+How fast an enzyme turns substrate into product: the Michaelis–Menten curve, the time course, and what an inhibitor does to both.	เอนไซม์เปลี่ยนสับสเตรตเป็นผลิตภัณฑ์ได้เร็วแค่ไหน: กราฟมิคาเอลิส–เมนเทน การเปลี่ยนแปลงตามเวลา และผลของตัวยับยั้งต่อทั้งสองอย่าง
+In the cell	ในเซลล์
+In the lab	ในห้องแล็บ
+Inhibitor (mM)	ตัวยับยั้ง (mM)
+Km (mM)	Km (mM)
+Motif and sequence logo	โมทีฟและโลโก้ลำดับ
+One changed letter starts in a few copies of a population; chance and selection decide, generation by generation, whether it takes over or disappears.	ตัวอักษรที่เปลี่ยนไปหนึ่งตัวเริ่มจากไม่กี่สำเนาในประชากร ความบังเอิญและการคัดเลือกตัดสินทีละรุ่นว่ามันจะแพร่ไปทั้งหมดหรือหายไป
+One letter of the DNA is changed, added or removed, and both proteins are translated to see what it did.	เปลี่ยน เติม หรือตัดตัวอักษรของ DNA หนึ่งตัว แล้วแปลรหัสโปรตีนทั้งก่อนและหลังเพื่อดูว่าเกิดผลอะไร
+Population	ขนาดประชากร
+Primer length	ความยาวไพรเมอร์
+RNA is read back into DNA: a primer binds, reverse transcriptase writes a DNA strand, the RNA is removed and the second strand is made.	RNA ถูกถอดรหัสกลับเป็น DNA: ไพรเมอร์เกาะ เอนไซม์รีเวิร์สทรานสคริปเทสสร้างสาย DNA จากนั้น RNA ถูกกำจัดและสร้างสายที่สอง
+Reading frames and genes	กรอบการอ่านและยีน
+Reads are counted per gene in treated and untreated samples, and statistics decide which genes really changed.	นับรีดของแต่ละยีนในตัวอย่างที่ผ่านและไม่ผ่านการทดลอง แล้วใช้สถิติตัดสินว่ายีนใดเปลี่ยนไปจริง
+Reads from a sample are laid on a reference, piled up, and the places where the sample truly differs are told apart from reading errors.	วางรีดของตัวอย่างซ้อนกันบนลำดับอ้างอิง แล้วแยกจุดที่ตัวอย่างต่างจริงออกจากความผิดพลาดในการอ่าน
+Repair template	แม่แบบสำหรับซ่อม
+Reverse transcription	การถอดรหัสย้อนกลับ
+Second sequence	ลำดับที่สอง
+Selection	การคัดเลือก
+Sequencing by synthesis	การหาลำดับเบสด้วยการสังเคราะห์
+Short reads are cut into overlapping words, the words are chained into a graph, and one walk through it spells the sequence back.	ตัดรีดสั้นๆ เป็นคำที่ซ้อนเหลื่อมกัน ต่อคำเป็นกราฟ แล้วเดินผ่านกราฟหนึ่งเส้นทางก็ได้ลำดับเดิมกลับมา
+Shortest frame	กรอบสั้นที่สุด
+Smallest loop	ลูปเล็กที่สุด
+Substrate (mM)	สับสเตรต (mM)
+The RNA copy folds back on itself: a table finds the largest set of base pairs, and the stems and loops they make.	สำเนา RNA พับทบตัวเอง: ใช้ตารางหาชุดคู่เบสที่มากที่สุด พร้อมก้านและลูปที่เกิดขึ้น
+The finished chain collapses so that its water-fearing parts hide inside, shown here on a simple grid.	สายที่เสร็จแล้วยุบตัวเพื่อซ่อนส่วนที่ไม่ชอบน้ำไว้ด้านใน แสดงที่นี่บนตารางอย่างง่าย
+The letters this step works on.	ตัวอักษรที่ใช้ในขั้นนี้
+The raw RNA copy is cut: the introns come out, the exons are joined, and the ends are capped.	สำเนา RNA ดิบถูกตัดต่อ: อินทรอนถูกตัดออก เอกซอนถูกต่อเข้าด้วยกัน และปลายทั้งสองได้รับส่วนป้องกัน
+The ribosome reads the messenger RNA three letters at a time and builds a chain of amino acids.	ไรโบโซมอ่าน mRNA ครั้งละสามตัวอักษรและสร้างสายกรดอะมิโน
+Three ways a cell mends its DNA: a wrong letter after copying, a damaged base, and a break through both strands.	สามวิธีที่เซลล์ซ่อม DNA: ตัวอักษรผิดหลังการคัดลอก เบสที่เสียหาย และรอยขาดทั้งสองสาย
+Threshold	เกณฑ์
+True change (log2)	การเปลี่ยนแปลงจริง (log2)
+Two sequences are lined up letter by letter so that as much as possible agrees, with a table that tries every way.	จัดสองลำดับให้ตรงกันทีละตัวอักษรเพื่อให้เหมือนกันมากที่สุด โดยใช้ตารางที่ลองทุกวิธี
+Variant calling	การเรียกแวเรียนต์
+With the data	กับข้อมูล
+Word length	ความยาวคำ
+Word length k	ความยาวคำ k
+{} must be a number from {} to {}	{} ต้องเป็นตัวเลขตั้งแต่ {} ถึง {}
+{} takes at most {} letters of A, C, G and T	{} รับตัวอักษร A, C, G และ T ได้ไม่เกิน {} ตัว
+Show this page flat	แสดงหน้านี้แบบแบน
+Show this page in space	แสดงหน้านี้แบบสามมิติ

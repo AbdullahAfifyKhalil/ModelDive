@@ -20963,3 +20963,64 @@ Life	生命の営み
 {} s per step	1ステップ {} 秒
 {} nodes · {} edges	ノード {} · エッジ {}
 {} bands	{} バンド
+A cell copies its DNA: helicase opens the two strands and each one is copied into a new partner.	細胞が DNA を複製します。ヘリカーゼが 2 本の鎖を開き、それぞれに新しい相手の鎖が作られます。
+A few known binding sites become a weight matrix and a logo, and the matrix is slid along both strands to find more.	既知の結合部位をいくつか集めて重み行列とロゴを作り、行列を両方の鎖に沿って動かして新たな部位を探します。
+A gene is read into messenger RNA, the working copy the cell translates.	遺伝子がメッセンジャー RNA に転写されます。細胞が翻訳に使う写しです。
+A guide RNA leads Cas9 to one place with an NGG tag next to it, Cas9 cuts, and the cell repairs the break.	ガイド RNA が、隣に NGG の目印がある 1 か所へ Cas9 を導きます。Cas9 が切断し、細胞が切れ目を修復します。
+A machine reads DNA by building its partner strand one glowing base at a time, and says how sure it is of every letter.	装置が光る塩基を 1 つずつ加えて相手の鎖を合成しながら DNA を読み取り、各文字の確かさも示します。
+A piece of DNA is copied again and again in a tube: heat separates, primers stick, the enzyme extends.	DNA の断片を試験管の中で何度も複製します。熱で鎖が離れ、プライマーが結合し、酵素が伸ばします。
+A sequence is looked up in a database: short exact words find candidates, the matches are extended, scored, and judged against chance.	配列をデータベースで調べます。短い完全一致で候補を見つけ、一致を伸ばして採点し、偶然かどうかを判定します。
+At base	塩基の位置
+Cycles	サイクル数
+DNA can be read in six frames; a long stretch from a start codon to a stop codon is a candidate gene.	DNA には 6 通りの読み枠があります。開始コドンから終止コドンまで長く続く区間は、遺伝子の候補です。
+DNA repair	DNA 修復
+Damage at base	損傷する塩基の位置
+Database search (BLAST-style)	データベース検索（BLAST 型）
+Differential expression	発現変動解析
+Enzyme kinetics	酵素反応速度論
+Enzymes cut the DNA where they recognise their own short word; the pieces are sorted by length on a gel.	制限酵素は決まった短い配列を見つけて DNA を切ります。断片はゲル電気泳動で長さごとに分けます。
+Error (%)	エラー率（%）
+Evolution in a population	集団の中の進化
+Generations	世代数
+Genes	遺伝子数
+Genome assembly	ゲノムアセンブリ
+How fast an enzyme turns substrate into product: the Michaelis–Menten curve, the time course, and what an inhibitor does to both.	酵素が基質を生成物に変える速さを見ます。ミカエリス・メンテン曲線と時間変化、そして阻害剤が両方に与える影響です。
+In the cell	細胞の中で
+In the lab	実験室で
+Inhibitor (mM)	阻害剤（mM）
+Km (mM)	Km（mM）
+Motif and sequence logo	モチーフと配列ロゴ
+One changed letter starts in a few copies of a population; chance and selection decide, generation by generation, whether it takes over or disappears.	1 文字の変異は、集団のわずかなコピーから始まります。広まるか消えるかは、偶然と選択が世代ごとに決めていきます。
+One letter of the DNA is changed, added or removed, and both proteins are translated to see what it did.	DNA の 1 文字を変え、加え、または除き、元のタンパク質と変異後のタンパク質を翻訳して影響を比べます。
+Population	集団の大きさ
+Primer length	プライマーの長さ
+RNA is read back into DNA: a primer binds, reverse transcriptase writes a DNA strand, the RNA is removed and the second strand is made.	RNA から DNA を作ります。プライマーが結合し、逆転写酵素が DNA 鎖を合成し、RNA が除かれて 2 本目の鎖が作られます。
+Reading frames and genes	読み枠と遺伝子
+Reads are counted per gene in treated and untreated samples, and statistics decide which genes really changed.	処理した試料としていない試料で遺伝子ごとにリードを数え、本当に変化した遺伝子を統計で判定します。
+Reads from a sample are laid on a reference, piled up, and the places where the sample truly differs are told apart from reading errors.	試料のリードを参照配列に並べて積み重ね、本当に違う場所と読み取りエラーを見分けます。
+Repair template	修復用の鋳型
+Reverse transcription	逆転写
+Second sequence	2 本目の配列
+Selection	選択の強さ
+Sequencing by synthesis	合成しながらの配列決定
+Short reads are cut into overlapping words, the words are chained into a graph, and one walk through it spells the sequence back.	短いリードを重なり合う短い語に切り、語をつないでグラフにします。グラフを 1 回たどると、元の配列が復元されます。
+Shortest frame	最短の読み枠
+Smallest loop	最小のループ
+Substrate (mM)	基質（mM）
+The RNA copy folds back on itself: a table finds the largest set of base pairs, and the stems and loops they make.	RNA の写しは自分自身と折り重なります。表を使って塩基対が最も多くなる組み合わせを探し、できるステムとループを示します。
+The finished chain collapses so that its water-fearing parts hide inside, shown here on a simple grid.	完成した鎖は、水を嫌う部分を内側に隠すように縮まります。ここでは簡単な格子の上で示します。
+The letters this step works on.	この手順で使う文字です。
+The raw RNA copy is cut: the introns come out, the exons are joined, and the ends are capped.	できたばかりの RNA から余分な部分を切り取ります。イントロンが除かれ、エキソンがつながり、両端が保護されます。
+The ribosome reads the messenger RNA three letters at a time and builds a chain of amino acids.	リボソームがメッセンジャー RNA を 3 文字ずつ読み、アミノ酸の鎖を作ります。
+Three ways a cell mends its DNA: a wrong letter after copying, a damaged base, and a break through both strands.	細胞が DNA を直す 3 つの方法です。複製で残った誤った文字、損傷した塩基、2 本の鎖の切断に対応します。
+Threshold	しきい値
+True change (log2)	真の変化（log2）
+Two sequences are lined up letter by letter so that as much as possible agrees, with a table that tries every way.	2 つの配列を 1 文字ずつ並べ、できるだけ多く一致させます。あらゆる並べ方を表で調べます。
+Variant calling	変異検出
+With the data	データで
+Word length	語の長さ
+Word length k	語の長さ k
+{} must be a number from {} to {}	{}は {} から {} までの数にしてください
+{} takes at most {} letters of A, C, G and T	{}に使えるのは A、C、G、T の文字で最大 {} 文字です
+Show this page flat	このページを平面で表示
+Show this page in space	このページを立体で表示

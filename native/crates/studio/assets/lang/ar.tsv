@@ -20966,3 +20966,64 @@ Life	عمليات الحياة
 {} s per step	{} ث لكل خطوة
 {} nodes · {} edges	العقد: {} · الحواف: {}
 {} bands	عدد النطاقات: {}
+A cell copies its DNA: helicase opens the two strands and each one is copied into a new partner.	تنسخ الخلية حمضها DNA: يفتح الهيليكاز الشريطين، ويُنسخ كل منهما إلى شريط متمم جديد.
+A few known binding sites become a weight matrix and a logo, and the matrix is slid along both strands to find more.	من بضعة مواقع ارتباط معروفة تُبنى مصفوفة أوزان وشعار، ثم تُمرَّر المصفوفة على الشريطين لإيجاد مواقع أخرى.
+A gene is read into messenger RNA, the working copy the cell translates.	يُقرأ الجين ليُكتب منه RNA الرسول، وهو نسخة العمل التي تترجمها الخلية.
+A guide RNA leads Cas9 to one place with an NGG tag next to it, Cas9 cuts, and the cell repairs the break.	يقود RNA الدليل Cas9 إلى موضع واحد بجواره علامة NGG، فيقطع Cas9، ثم تُصلح الخلية الكسر.
+A machine reads DNA by building its partner strand one glowing base at a time, and says how sure it is of every letter.	يقرأ الجهاز DNA ببناء شريطه المتمم قاعدةً مضيئة بعد أخرى، ويذكر مدى ثقته بكل حرف.
+A piece of DNA is copied again and again in a tube: heat separates, primers stick, the enzyme extends.	تُنسخ قطعة DNA مرارًا في أنبوب: الحرارة تفصل الشريطين، والبادئات تلتصق، والإنزيم يُكمل النسخ.
+A sequence is looked up in a database: short exact words find candidates, the matches are extended, scored, and judged against chance.	يُبحث عن تسلسل في قاعدة بيانات: كلمات قصيرة متطابقة تمامًا تدل على المرشحين، ثم تُمدَّد المطابقات وتُقيَّم وتُقارن بما قد تصنعه الصدفة.
+At base	عند القاعدة
+Cycles	الدورات
+DNA can be read in six frames; a long stretch from a start codon to a stop codon is a candidate gene.	يمكن قراءة DNA في ستة إطارات، وكل امتداد طويل من كودون بدء إلى كودون توقف هو جين محتمل.
+DNA repair	إصلاح DNA
+Damage at base	التلف عند القاعدة
+Database search (BLAST-style)	البحث في قاعدة بيانات (بأسلوب BLAST)
+Differential expression	التعبير الجيني التفاضلي
+Enzyme kinetics	حركية الإنزيمات
+Enzymes cut the DNA where they recognise their own short word; the pieces are sorted by length on a gel.	تقطع الإنزيمات DNA حيث تتعرف على كلمتها القصيرة الخاصة، ثم تُرتَّب القطع حسب الطول على هلام.
+Error (%)	الخطأ (%)
+Evolution in a population	التطور في جماعة أحيائية
+Generations	الأجيال
+Genes	الجينات
+Genome assembly	تجميع الجينوم
+How fast an enzyme turns substrate into product: the Michaelis–Menten curve, the time course, and what an inhibitor does to both.	ما سرعة تحويل الإنزيم للركيزة إلى ناتج: منحنى ميكايليس–مينتن، والمسار الزمني، وأثر المثبط في كليهما.
+In the cell	في الخلية
+In the lab	في المختبر
+Inhibitor (mM)	المثبط (mM)
+Km (mM)	Km (mM)
+Motif and sequence logo	النمط وشعار التسلسل
+One changed letter starts in a few copies of a population; chance and selection decide, generation by generation, whether it takes over or disappears.	يبدأ حرف متغيّر واحد في نسخ قليلة داخل الجماعة، ثم تقرر الصدفة والانتقاء، جيلًا بعد جيل، هل يسود أم يختفي.
+One letter of the DNA is changed, added or removed, and both proteins are translated to see what it did.	يُغيَّر حرف واحد من DNA أو يُضاف أو يُحذف، ثم يُترجم البروتينان لرؤية ما أحدثه ذلك.
+Population	حجم الجماعة
+Primer length	طول البادئ
+RNA is read back into DNA: a primer binds, reverse transcriptase writes a DNA strand, the RNA is removed and the second strand is made.	يُقرأ RNA عكسيًا إلى DNA: يرتبط بادئ، ويكتب إنزيم النسخ العكسي شريط DNA، ثم يُزال RNA ويُصنع الشريط الثاني.
+Reading frames and genes	إطارات القراءة والجينات
+Reads are counted per gene in treated and untreated samples, and statistics decide which genes really changed.	تُعدّ القراءات لكل جين في عينات معالَجة وأخرى غير معالَجة، ويحدد الإحصاء أي الجينات تغيّر حقًا.
+Reads from a sample are laid on a reference, piled up, and the places where the sample truly differs are told apart from reading errors.	تُوضع قراءات العينة على مرجع وتُكدَّس، ثم تُميَّز المواضع التي تختلف فيها العينة حقًا من أخطاء القراءة.
+Repair template	قالب الإصلاح
+Reverse transcription	النسخ العكسي
+Second sequence	التسلسل الثاني
+Selection	الانتقاء
+Sequencing by synthesis	التسلسل بالتخليق
+Short reads are cut into overlapping words, the words are chained into a graph, and one walk through it spells the sequence back.	تُقطَّع القراءات القصيرة إلى كلمات متداخلة، وتُربط الكلمات في رسم بياني، ومسار واحد عبره يعيد كتابة التسلسل.
+Shortest frame	أقصر إطار
+Smallest loop	أصغر حلقة
+Substrate (mM)	الركيزة (mM)
+The RNA copy folds back on itself: a table finds the largest set of base pairs, and the stems and loops they make.	تنطوي نسخة RNA على نفسها: يجد جدول أكبر مجموعة من أزواج القواعد، وما تكوّنه من سيقان وحلقات.
+The finished chain collapses so that its water-fearing parts hide inside, shown here on a simple grid.	تنكمش السلسلة المكتملة فتختبئ أجزاؤها الكارهة للماء في الداخل، وتظهر هنا على شبكة بسيطة.
+The letters this step works on.	الحروف التي تعمل عليها هذه الخطوة.
+The raw RNA copy is cut: the introns come out, the exons are joined, and the ends are capped.	تُقصّ نسخة RNA الخام: تُزال الإنترونات، وتُوصل الإكسونات، ويُحمى الطرفان.
+The ribosome reads the messenger RNA three letters at a time and builds a chain of amino acids.	يقرأ الريبوسوم RNA الرسول ثلاثة حروف في كل مرة، ويبني سلسلة من الأحماض الأمينية.
+Three ways a cell mends its DNA: a wrong letter after copying, a damaged base, and a break through both strands.	ثلاث طرق تُصلح بها الخلية حمضها DNA: حرف خاطئ بعد النسخ، وقاعدة تالفة، وكسر في الشريطين معًا.
+Threshold	العتبة
+True change (log2)	التغيّر الحقيقي (log2)
+Two sequences are lined up letter by letter so that as much as possible agrees, with a table that tries every way.	يُصفّ تسلسلان حرفًا مقابل حرف ليتطابق أكبر قدر ممكن، بجدول يجرّب كل الطرق.
+Variant calling	استدعاء المتغيرات
+With the data	مع البيانات
+Word length	طول الكلمة
+Word length k	طول الكلمة k
+{} must be a number from {} to {}	يجب أن تكون قيمة {} رقمًا من {} إلى {}
+{} takes at most {} letters of A, C, G and T	الحد الأقصى في {} هو {} من الحروف A وC وG وT
+Show this page flat	عرض هذه الصفحة مسطّحة
+Show this page in space	عرض هذه الصفحة مجسّمة

@@ -20963,3 +20963,64 @@ Life	زندگی کے عمل
 {} s per step	{} سیکنڈ فی قدم
 {} nodes · {} edges	نوڈز: {} · کنارے: {}
 {} bands	بینڈز: {}
+A cell copies its DNA: helicase opens the two strands and each one is copied into a new partner.	خلیہ اپنے DNA کی کاپی بناتا ہے: ہیلیکیز دونوں اسٹرینڈ کھولتا ہے اور ہر ایک کا نیا جوڑی دار اسٹرینڈ بنتا ہے۔
+A few known binding sites become a weight matrix and a logo, and the matrix is slid along both strands to find more.	چند معلوم بائنڈنگ سائٹس سے ایک وزن میٹرکس اور ایک لوگو بنتا ہے، پھر مزید سائٹس ڈھونڈنے کے لیے میٹرکس کو دونوں اسٹرینڈز پر سرکایا جاتا ہے۔
+A gene is read into messenger RNA, the working copy the cell translates.	جین پڑھ کر میسنجر RNA لکھا جاتا ہے، یعنی وہ کام کی کاپی جس کا خلیہ ترجمہ کرتا ہے۔
+A guide RNA leads Cas9 to one place with an NGG tag next to it, Cas9 cuts, and the cell repairs the break.	گائیڈ RNA، Cas9 کو ایک ایسی جگہ لے جاتا ہے جس کے ساتھ NGG کا نشان ہو، Cas9 کاٹتا ہے، اور خلیہ کٹاؤ کی مرمت کرتا ہے۔
+A machine reads DNA by building its partner strand one glowing base at a time, and says how sure it is of every letter.	مشین DNA کو اس کا جوڑی دار اسٹرینڈ ایک ایک چمکتے بیس سے بنا کر پڑھتی ہے، اور بتاتی ہے کہ اسے ہر حرف پر کتنا یقین ہے۔
+A piece of DNA is copied again and again in a tube: heat separates, primers stick, the enzyme extends.	DNA کے ایک ٹکڑے کی ٹیوب میں بار بار کاپی بنتی ہے: حرارت اسٹرینڈ الگ کرتی ہے، پرائمر چپکتے ہیں، اینزائم انہیں آگے بڑھاتا ہے۔
+A sequence is looked up in a database: short exact words find candidates, the matches are extended, scored, and judged against chance.	ایک تسلسل ڈیٹابیس میں تلاش کیا جاتا ہے: چھوٹے ہو بہو الفاظ امیدوار ڈھونڈتے ہیں، پھر مماثلتوں کو بڑھایا، اسکور کیا اور اتفاق سے پرکھا جاتا ہے۔
+At base	بیس نمبر
+Cycles	چکر
+DNA can be read in six frames; a long stretch from a start codon to a stop codon is a candidate gene.	DNA چھ فریموں میں پڑھا جا سکتا ہے؛ اسٹارٹ کوڈون سے اسٹاپ کوڈون تک کا لمبا حصہ ممکنہ جین ہوتا ہے۔
+DNA repair	DNA کی مرمت
+Damage at base	خرابی کا بیس
+Database search (BLAST-style)	ڈیٹابیس تلاش (BLAST طرز)
+Differential expression	جین اظہار کا فرق
+Enzyme kinetics	اینزائم کائنیٹکس
+Enzymes cut the DNA where they recognise their own short word; the pieces are sorted by length on a gel.	اینزائم DNA کو وہاں کاٹتے ہیں جہاں وہ اپنا مختصر لفظ پہچانتے ہیں؛ ٹکڑے جیل پر لمبائی کے حساب سے الگ ہوتے ہیں۔
+Error (%)	غلطی (%)
+Evolution in a population	آبادی میں ارتقا
+Generations	نسلیں
+Genes	جینز
+Genome assembly	جینوم اسمبلی
+How fast an enzyme turns substrate into product: the Michaelis–Menten curve, the time course, and what an inhibitor does to both.	اینزائم کتنی تیزی سے سبسٹریٹ کو پروڈکٹ میں بدلتا ہے: مائیکیلس–مینٹن منحنی، وقت کے ساتھ تبدیلی، اور دونوں پر انہیبیٹر کا اثر۔
+In the cell	خلیے میں
+In the lab	لیب میں
+Inhibitor (mM)	انہیبیٹر (mM)
+Km (mM)	Km (mM)
+Motif and sequence logo	موٹف اور تسلسل لوگو
+One changed letter starts in a few copies of a population; chance and selection decide, generation by generation, whether it takes over or disappears.	ایک بدلا ہوا حرف آبادی کی چند کاپیوں میں شروع ہوتا ہے؛ اتفاق اور انتخاب نسل در نسل طے کرتے ہیں کہ وہ چھا جائے گا یا مٹ جائے گا۔
+One letter of the DNA is changed, added or removed, and both proteins are translated to see what it did.	DNA کا ایک حرف بدلا، بڑھایا یا ہٹایا جاتا ہے، پھر دونوں پروٹین ترجمہ کر کے دیکھا جاتا ہے کہ اس سے کیا ہوا۔
+Population	آبادی
+Primer length	پرائمر کی لمبائی
+RNA is read back into DNA: a primer binds, reverse transcriptase writes a DNA strand, the RNA is removed and the second strand is made.	RNA کو پڑھ کر واپس DNA لکھا جاتا ہے: ایک پرائمر جڑتا ہے، ریورس ٹرانسکرپٹیز DNA اسٹرینڈ لکھتا ہے، RNA ہٹا دیا جاتا ہے اور دوسرا اسٹرینڈ بنتا ہے۔
+Reading frames and genes	ریڈنگ فریم اور جینز
+Reads are counted per gene in treated and untreated samples, and statistics decide which genes really changed.	علاج شدہ اور غیر علاج شدہ نمونوں میں ہر جین کے ریڈز گنے جاتے ہیں، اور شماریات بتاتی ہے کہ کون سے جینز واقعی بدلے۔
+Reads from a sample are laid on a reference, piled up, and the places where the sample truly differs are told apart from reading errors.	نمونے کے ریڈز حوالے پر رکھ کر تہہ بہ تہہ جمائے جاتے ہیں، اور جہاں نمونہ واقعی مختلف ہے اسے پڑھنے کی غلطیوں سے الگ کیا جاتا ہے۔
+Repair template	مرمت کا سانچہ
+Reverse transcription	ریورس ٹرانسکرپشن
+Second sequence	دوسرا تسلسل
+Selection	انتخاب
+Sequencing by synthesis	ترکیب سے سیکوئنسنگ
+Short reads are cut into overlapping words, the words are chained into a graph, and one walk through it spells the sequence back.	چھوٹے ریڈز ایک دوسرے پر چڑھے الفاظ میں کاٹے جاتے ہیں، الفاظ ایک گراف میں جڑتے ہیں، اور اس میں سے ایک راستہ تسلسل دوبارہ لکھ دیتا ہے۔
+Shortest frame	سب سے چھوٹا فریم
+Smallest loop	سب سے چھوٹا حلقہ
+Substrate (mM)	سبسٹریٹ (mM)
+The RNA copy folds back on itself: a table finds the largest set of base pairs, and the stems and loops they make.	RNA کاپی خود پر تہہ ہو جاتی ہے: ایک جدول بیس جوڑوں کا سب سے بڑا مجموعہ اور ان سے بننے والے تنے اور حلقے ڈھونڈتا ہے۔
+The finished chain collapses so that its water-fearing parts hide inside, shown here on a simple grid.	تیار زنجیر سکڑ جاتی ہے تاکہ اس کے پانی سے بھاگنے والے حصے اندر چھپ جائیں، یہاں ایک سادہ گرڈ پر دکھایا گیا ہے۔
+The letters this step works on.	وہ حروف جن پر یہ مرحلہ کام کرتا ہے۔
+The raw RNA copy is cut: the introns come out, the exons are joined, and the ends are capped.	خام RNA کاپی کاٹی جاتی ہے: انٹرون نکل جاتے ہیں، ایکسون جڑ جاتے ہیں، اور سروں کو محفوظ کر دیا جاتا ہے۔
+The ribosome reads the messenger RNA three letters at a time and builds a chain of amino acids.	رائبوسوم میسنجر RNA کو تین تین حروف کر کے پڑھتا ہے اور امینو ایسڈز کی زنجیر بناتا ہے۔
+Three ways a cell mends its DNA: a wrong letter after copying, a damaged base, and a break through both strands.	خلیہ اپنے DNA کی تین طرح سے مرمت کرتا ہے: کاپی کے بعد غلط حرف، خراب بیس، اور دونوں اسٹرینڈز کا ٹوٹنا۔
+Threshold	حد
+True change (log2)	اصل تبدیلی (log2)
+Two sequences are lined up letter by letter so that as much as possible agrees, with a table that tries every way.	دو تسلسل حرف بہ حرف سیدھ میں رکھے جاتے ہیں تاکہ زیادہ سے زیادہ ملیں، ایک جدول کے ذریعے جو ہر طریقہ آزماتا ہے۔
+Variant calling	ویریئنٹ کالنگ
+With the data	ڈیٹا کے ساتھ
+Word length	لفظ کی لمبائی
+Word length k	لفظ کی لمبائی k
+{} must be a number from {} to {}	{} کی قدر {} سے {} تک کا عدد ہونی چاہیے
+{} takes at most {} letters of A, C, G and T	{} میں A، C، G اور T کے زیادہ سے زیادہ {} حروف آ سکتے ہیں
+Show this page flat	یہ صفحہ سپاٹ دکھائیں
+Show this page in space	یہ صفحہ سہ جہتی دکھائیں

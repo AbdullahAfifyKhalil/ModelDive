@@ -20964,3 +20964,64 @@ Life	Livets processer
 {} s per step	{} s per steg
 {} nodes · {} edges	{} noder · {} kanter
 {} bands	{} band
+A cell copies its DNA: helicase opens the two strands and each one is copied into a new partner.	En cell kopierar sitt DNA: helikas öppnar de två strängarna och till var och en byggs en ny partner.
+A few known binding sites become a weight matrix and a logo, and the matrix is slid along both strands to find more.	Några kända bindningsställen blir en viktmatris och en logotyp, och matrisen glider längs båda strängarna för att hitta fler.
+A gene is read into messenger RNA, the working copy the cell translates.	En gen skrivs av till budbärar-RNA, arbetskopian som cellen översätter.
+A guide RNA leads Cas9 to one place with an NGG tag next to it, Cas9 cuts, and the cell repairs the break.	Ett guide-RNA leder Cas9 till en plats med NGG intill, Cas9 klipper och cellen lagar brottet.
+A machine reads DNA by building its partner strand one glowing base at a time, and says how sure it is of every letter.	En maskin läser DNA genom att bygga partnersträngen, en lysande bas i taget, och talar om hur säker den är på varje bokstav.
+A piece of DNA is copied again and again in a tube: heat separates, primers stick, the enzyme extends.	En bit DNA kopieras om och om igen i ett rör: värmen skiljer strängarna åt, primrar fäster och enzymet förlänger.
+A sequence is looked up in a database: short exact words find candidates, the matches are extended, scored, and judged against chance.	En sekvens söks i en databas: korta exakta ord hittar kandidater, och träffarna förlängs, poängsätts och jämförs med slumpen.
+At base	Vid bas
+Cycles	Cykler
+DNA can be read in six frames; a long stretch from a start codon to a stop codon is a candidate gene.	DNA kan läsas i sex läsramar; en lång sträcka från ett startkodon till ett stoppkodon är en möjlig gen.
+DNA repair	DNA-reparation
+Damage at base	Skada vid bas
+Database search (BLAST-style)	Databassökning (BLAST-stil)
+Differential expression	Differentiellt genuttryck
+Enzyme kinetics	Enzymkinetik
+Enzymes cut the DNA where they recognise their own short word; the pieces are sorted by length on a gel.	Enzymer klyver DNA där de känner igen sitt eget korta ord, och bitarna sorteras efter längd i en gel.
+Error (%)	Fel (%)
+Evolution in a population	Evolution i en population
+Generations	Generationer
+Genes	Gener
+Genome assembly	Genomassemblering
+How fast an enzyme turns substrate into product: the Michaelis–Menten curve, the time course, and what an inhibitor does to both.	Hur snabbt ett enzym gör substrat till produkt: Michaelis–Menten-kurvan, förloppet över tid och vad en hämmare gör med båda.
+In the cell	I cellen
+In the lab	I labbet
+Inhibitor (mM)	Hämmare (mM)
+Km (mM)	Km (mM)
+Motif and sequence logo	Motiv och sekvenslogotyp
+One changed letter starts in a few copies of a population; chance and selection decide, generation by generation, whether it takes over or disappears.	En ändrad bokstav börjar i några få kopior i en population; slumpen och urvalet avgör, generation för generation, om den tar över eller försvinner.
+One letter of the DNA is changed, added or removed, and both proteins are translated to see what it did.	En bokstav i DNA:t ändras, läggs till eller tas bort, och båda proteinerna översätts för att visa vad det gjorde.
+Population	Population
+Primer length	Primerlängd
+RNA is read back into DNA: a primer binds, reverse transcriptase writes a DNA strand, the RNA is removed and the second strand is made.	RNA skrivs tillbaka till DNA: en primer fäster, omvänt transkriptas skriver en DNA-sträng, RNA:t tas bort och den andra strängen byggs.
+Reading frames and genes	Läsramar och gener
+Reads are counted per gene in treated and untreated samples, and statistics decide which genes really changed.	Läsningar räknas per gen i behandlade och obehandlade prover, och statistiken avgör vilka gener som verkligen har ändrats.
+Reads from a sample are laid on a reference, piled up, and the places where the sample truly differs are told apart from reading errors.	Läsningar från ett prov läggs och staplas på en referens, och verkliga skillnader skiljs från läsfel.
+Repair template	Reparationsmall
+Reverse transcription	Omvänd transkription
+Second sequence	Andra sekvensen
+Selection	Urval
+Sequencing by synthesis	Sekvensering genom syntes
+Short reads are cut into overlapping words, the words are chained into a graph, and one walk through it spells the sequence back.	Korta läsningar delas i överlappande ord, orden kedjas ihop till en graf, och en vandring genom den ger tillbaka sekvensen.
+Shortest frame	Kortaste läsram
+Smallest loop	Minsta loop
+Substrate (mM)	Substrat (mM)
+The RNA copy folds back on itself: a table finds the largest set of base pairs, and the stems and loops they make.	RNA-kopian veckar sig mot sig själv: en tabell hittar den största mängden baspar, och de stammar och loopar som de bildar.
+The finished chain collapses so that its water-fearing parts hide inside, shown here on a simple grid.	Den färdiga kedjan drar ihop sig så att delarna som skyr vatten göms inuti, här på ett enkelt rutnät.
+The letters this step works on.	Bokstäverna som det här steget arbetar med.
+The raw RNA copy is cut: the introns come out, the exons are joined, and the ends are capped.	Den råa RNA-kopian klipps: intronen tas bort, exonen fogas ihop och ändarna skyddas.
+The ribosome reads the messenger RNA three letters at a time and builds a chain of amino acids.	Ribosomen läser budbärar-RNA:t tre bokstäver i taget och bygger en kedja av aminosyror.
+Three ways a cell mends its DNA: a wrong letter after copying, a damaged base, and a break through both strands.	Tre sätt för en cell att laga sitt DNA: en felaktig bokstav efter kopieringen, en skadad bas och ett brott genom båda strängarna.
+Threshold	Tröskel
+True change (log2)	Verklig förändring (log2)
+Two sequences are lined up letter by letter so that as much as possible agrees, with a table that tries every way.	Två sekvenser linjeras bokstav för bokstav så att så mycket som möjligt stämmer, med en tabell som prövar alla sätt.
+Variant calling	Variantdetektering
+With the data	Med data
+Word length	Ordlängd
+Word length k	Ordlängd k
+{} must be a number from {} to {}	{} måste vara ett tal från {} till {}
+{} takes at most {} letters of A, C, G and T	{} får ha högst {} bokstäver av A, C, G och T
+Show this page flat	Visa sidan platt
+Show this page in space	Visa sidan i rymden

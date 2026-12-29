@@ -20963,3 +20963,64 @@ Life	生命过程
 {} s per step	每步 {} 秒
 {} nodes · {} edges	{} 个节点 · {} 条边
 {} bands	{} 个频带
+A cell copies its DNA: helicase opens the two strands and each one is copied into a new partner.	细胞复制自己的 DNA：解旋酶打开双链，每条链都合成出一条新的互补链。
+A few known binding sites become a weight matrix and a logo, and the matrix is slid along both strands to find more.	把几个已知的结合位点整理成权重矩阵和序列标识图，再让矩阵沿两条链滑动，寻找更多位点。
+A gene is read into messenger RNA, the working copy the cell translates.	基因被转录成信使 RNA，也就是细胞用来翻译的工作拷贝。
+A guide RNA leads Cas9 to one place with an NGG tag next to it, Cas9 cuts, and the cell repairs the break.	向导 RNA 把 Cas9 带到旁边有 NGG 标记的一处位置，Cas9 切断 DNA，再由细胞修复断口。
+A machine reads DNA by building its partner strand one glowing base at a time, and says how sure it is of every letter.	测序仪逐个加入发光的碱基来合成互补链，借此读出 DNA，并给出每个字母的可信度。
+A piece of DNA is copied again and again in a tube: heat separates, primers stick, the enzyme extends.	一段 DNA 在试管里反复复制：加热使双链分开，引物结合，酶把链延伸。
+A sequence is looked up in a database: short exact words find candidates, the matches are extended, scored, and judged against chance.	在数据库中查找一条序列：先用短的精确匹配找出候选，再延伸、打分，并判断是否只是巧合。
+At base	碱基位置
+Cycles	循环次数
+DNA can be read in six frames; a long stretch from a start codon to a stop codon is a candidate gene.	DNA 有六种读法，也就是六个阅读框；从起始密码子到终止密码子的一长段就是候选基因。
+DNA repair	DNA 修复
+Damage at base	损伤的碱基位置
+Database search (BLAST-style)	数据库搜索（BLAST 式）
+Differential expression	差异表达
+Enzyme kinetics	酶动力学
+Enzymes cut the DNA where they recognise their own short word; the pieces are sorted by length on a gel.	限制酶在识别出自己的短序列处切断 DNA，再用凝胶电泳按长度分开片段。
+Error (%)	错误率（%）
+Evolution in a population	群体中的进化
+Generations	世代数
+Genes	基因数
+Genome assembly	基因组组装
+How fast an enzyme turns substrate into product: the Michaelis–Menten curve, the time course, and what an inhibitor does to both.	酶把底物变成产物有多快：米氏曲线、随时间的变化，以及抑制剂对两者的影响。
+In the cell	在细胞里
+In the lab	在实验室里
+Inhibitor (mM)	抑制剂（mM）
+Km (mM)	Km（mM）
+Motif and sequence logo	基序与序列标识图
+One changed letter starts in a few copies of a population; chance and selection decide, generation by generation, whether it takes over or disappears.	一个字母的变异最初只出现在群体的少数拷贝中；它最终固定还是消失，由随机漂变和选择一代代决定。
+One letter of the DNA is changed, added or removed, and both proteins are translated to see what it did.	改变、插入或删除 DNA 的一个字母，再把前后两种蛋白质都翻译出来，看看有什么影响。
+Population	群体大小
+Primer length	引物长度
+RNA is read back into DNA: a primer binds, reverse transcriptase writes a DNA strand, the RNA is removed and the second strand is made.	RNA 被反转录成 DNA：引物结合，逆转录酶合成一条 DNA 链，RNA 被去除，再合成第二条链。
+Reading frames and genes	阅读框与基因
+Reads are counted per gene in treated and untreated samples, and statistics decide which genes really changed.	分别统计处理组和未处理组中每个基因的读段数，再用统计方法判断哪些基因真的变了。
+Reads from a sample are laid on a reference, piled up, and the places where the sample truly differs are told apart from reading errors.	把样本的读段比对到参考序列上并堆叠起来，把真正的差异与测序错误区分开。
+Repair template	修复模板
+Reverse transcription	逆转录
+Second sequence	第二条序列
+Selection	选择强度
+Sequencing by synthesis	边合成边测序
+Short reads are cut into overlapping words, the words are chained into a graph, and one walk through it spells the sequence back.	把短读段切成相互重叠的短词，连成一张图，沿图走一遍就能拼回原来的序列。
+Shortest frame	最短阅读框
+Smallest loop	最小环长
+Substrate (mM)	底物（mM）
+The RNA copy folds back on itself: a table finds the largest set of base pairs, and the stems and loops they make.	RNA 拷贝会自己折叠回来：用一张表找出最多的碱基配对，以及由此形成的茎和环。
+The finished chain collapses so that its water-fearing parts hide inside, shown here on a simple grid.	合成好的肽链折叠收缩，把疏水的部分藏到内部；这里用简单的网格来演示。
+The letters this step works on.	这一步处理的字母。
+The raw RNA copy is cut: the introns come out, the exons are joined, and the ends are capped.	原始 RNA 拷贝经过剪切：内含子被去除，外显子连接起来，两端加上保护结构。
+The ribosome reads the messenger RNA three letters at a time and builds a chain of amino acids.	核糖体每次读取信使 RNA 的三个字母，合成一条氨基酸链。
+Three ways a cell mends its DNA: a wrong letter after copying, a damaged base, and a break through both strands.	细胞修复 DNA 的三种方式：复制后留下的错误字母、受损的碱基，以及双链断裂。
+Threshold	阈值
+True change (log2)	真实变化（log2）
+Two sequences are lined up letter by letter so that as much as possible agrees, with a table that tries every way.	把两条序列逐个字母对齐，使一致之处尽可能多；所用的表格会考察所有对齐方式。
+Variant calling	变异检测
+With the data	在数据里
+Word length	词长
+Word length k	词长 k
+{} must be a number from {} to {}	{}必须是 {} 到 {} 之间的数字
+{} takes at most {} letters of A, C, G and T	{}最多接受 {} 个字母（A、C、G、T）
+Show this page flat	以平面显示此页
+Show this page in space	以立体显示此页

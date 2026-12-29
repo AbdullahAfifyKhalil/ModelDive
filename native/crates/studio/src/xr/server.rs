@@ -133,7 +133,7 @@ pub fn headset_approved(name: &str) -> bool {
                 // Data, molecules and algorithms worked by hand. Nothing here takes a file path;
                 // an edited dataset stays in memory until it is exported at the computer.
                 || match view {
-                    "datasets_3_d" => matches!(a, "sample" | "edit" | "select" | "clear" | "filter" | "color" | "cluster" | "method" | "time_axis"),
+                    "datasets_3_d" => matches!(a, "sample" | "edit" | "select" | "clear" | "filter" | "color" | "cluster" | "method" | "time_axis" | "arrange"),
                     "bioinformatics" => matches!(a, "show" | "step" | "tab" | "align" | "algorithm" | "structure" | "replay" | "brush" | "genome"),
                     "live" => a == "cell",
                     // The model in pieces: tried in memory, never written. Teaching, saving,

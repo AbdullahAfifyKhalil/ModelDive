@@ -910,7 +910,7 @@ mod tests {
         assert_eq!(s.edges.iter().filter(|e| e.id.starts_with('u')).count(), 10);
         assert_eq!(s.edges.iter().filter(|e| e.id.starts_with('e')).count(), 4);
         assert_eq!(s.nodes.iter().find(|x| x.id == "n1").unwrap().color, [255, 70, 70], "node 1 is wrong: red");
-        assert!(s.nodes.iter().find(|x| x.id == "n4.1").unwrap().p[1] > s.nodes.iter().find(|x| x.id == "n4.0").unwrap().p[1]);
+        assert!(s.nodes.iter().find(|x| x.id == "n4.1").unwrap().p[0] > s.nodes.iter().find(|x| x.id == "n4.0").unwrap().p[0]);
         assert!(s.title.contains("3/4") && s.title.contains("1 "), "{}", s.title);
         assert_eq!(s.nodes.iter().find(|x| x.id == "P.classes").unwrap().values, vec![2.0, 3.0]);
     }

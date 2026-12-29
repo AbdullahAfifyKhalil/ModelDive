@@ -1099,7 +1099,7 @@ impl Studio {
 
     /// What each view contributes to the capability catalog.
     pub fn view_infos(&self) -> Vec<catalog::ViewInfo> {
-        self.views.iter().map(|v| catalog::ViewInfo { name: v.name(), hint: v.hint(), kinds: catalog::view_kinds(v.as_ref()), actions: v.actions() }).collect()
+        self.views.iter().map(|v| catalog::ViewInfo { name: v.name(), hint: v.hint(), kinds: catalog::view_kinds(v.as_ref()), without_model: v.works_without_model(), actions: v.actions() }).collect()
     }
 
     /// The capability catalog as it stands (every capability, whatever is open).

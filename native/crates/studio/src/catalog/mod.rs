@@ -130,6 +130,8 @@ pub struct ViewInfo {
     pub name: &'static str,
     pub hint: &'static str,
     pub kinds: Vec<&'static str>,
+    /// The page is useful with no model open (`View::works_without_model`), and so are its actions.
+    pub without_model: bool,
     pub actions: Vec<ActionSpec>,
 }
 
@@ -165,8 +167,8 @@ pub fn build(views: &[ViewInfo]) -> Vec<Capability> {
                     || (v.name == "Agent lab" && a.name == "ab_run")
                     || (v.name == "Benchmark" && a.name == "start"),
                 writes,
-                // The Architecture map's examples and live watching, headset mode and Upstream need no model.
-                needs_model: !(v.name == "Headset" || v.name == "Models" || v.name == "Upstream" || (v.name == "Architecture map" && !matches!(a.name, "model" | "open_tensor" | "open_layer"))),
+                // The Architecture map's examples and live watching need none, the open model's parts do.
+                needs_model: !v.without_model || (v.name == "Architecture map" && matches!(a.name, "model" | "open_tensor" | "open_layer")),
                 kinds,
                 view: Some((v.name, a.name)),
             });
@@ -178,7 +180,7 @@ pub fn build(views: &[ViewInfo]) -> Vec<Capability> {
 /// The catalog of a fresh app (every view's actions and the app-level capabilities).
 pub fn standard() -> Vec<Capability> {
     let views = crate::views::all();
-    let infos: Vec<ViewInfo> = views.iter().map(|v| ViewInfo { name: v.name(), hint: v.hint(), kinds: view_kinds(v.as_ref()), actions: v.actions() }).collect();
+    let infos: Vec<ViewInfo> = views.iter().map(|v| ViewInfo { name: v.name(), hint: v.hint(), kinds: view_kinds(v.as_ref()), without_model: v.works_without_model(), actions: v.actions() }).collect();
     build(&infos)
 }
 

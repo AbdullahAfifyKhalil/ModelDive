@@ -93,6 +93,8 @@ pub struct Life {
     pub template: String,
     /// The settings of the processes, as far as they were changed.
     params: life::Params,
+    /// The group whose processes are listed, when it is not the one of the process shown.
+    group: Option<life::Group>,
     /// Walking through the steps by itself, since when, and how fast (0 slow, 2 fast).
     playing: bool,
     played_at: f64,
@@ -113,6 +115,7 @@ impl Default for Life {
             mut_base: None,
             template: String::new(),
             params: life::Params::default(),
+            group: None,
             playing: false,
             played_at: 0.0,
             pace: 1,
@@ -134,9 +137,6 @@ impl Life {
     }
     fn name(&self) -> String {
         tr_dyn(self.of().name())
-    }
-    fn about(&self) -> String {
-        tr_dyn(self.of().about())
     }
 
     /// Run the chosen process on the sequence again (and keep the step inside it).
@@ -162,6 +162,7 @@ impl Life {
     /// Choose a process; its own example sequence is loaded when nothing has been typed for it.
     pub fn choose(&mut self, k: usize, fresh: bool) {
         self.process = k.min(life::ALL.len() - 1);
+        self.group = None;
         self.step = 0;
         if fresh {
             self.dna = self.of().example().to_string();
@@ -264,39 +265,69 @@ impl Life {
         Ok(self.data().to_compact())
     }
 
-    /// The flat page.
+    /// The page: the moving picture first. A card with a small moving sign for every process,
+    /// one row of settings, the 3-D stage with one short sentence under it, and a player's bar.
     pub fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
         let t = ui.theme.clone();
-        // The processes, in their three groups, as pills.
+        let now = ui.input.time;
         let mut y = r.y;
-        let mut chosen: Option<usize> = None;
+        // The three groups, then the processes of the open one as cards.
+        let open = self.group.unwrap_or(self.of().group());
+        let mut x = 0.0f32;
         for g in life::Group::ALL {
             let head = tr_dyn(g.name());
-            let hw = ui.text_width(&head, 11.0, Font::Bold) + 10.0;
-            ui.label(ui.at(r, 0.0, hw, y + 6.0, 16.0), &head, 11.0, Font::Bold, t.muted);
-            let mut x = hw;
-            for (k, p) in life::ALL.iter().enumerate().filter(|(_, p)| p.group() == g) {
-                let l = tr_dyn(p.name());
-                let w = ui.button_width(&l).min(r.w);
-                if x + w > r.w {
-                    x = hw;
-                    y += 28.0;
-                }
-                if ui.button(ui.at(r, x, w, y, 26.0), &l, if k == self.process { ButtonKind::Primary } else { ButtonKind::Ghost }) {
-                    chosen = Some(k);
-                }
-                x += w + 5.0;
+            let w = ui.text_width(&head, 12.0, Font::Bold) + 22.0;
+            let b = ui.at(r, x, w, y + 4.0, 28.0);
+            let on = g == open;
+            if on {
+                ui.canvas.fill_round_rect(b, 14.0, t.ink.with_alpha(0.9));
+            } else if ui.hover(b) {
+                ui.canvas.fill_round_rect(b, 14.0, t.wash);
+                ui.set_cursor(modeldive_ui::Cursor::Hand);
             }
-            y += 30.0;
+            ui.label_center(b, &head, 12.0, Font::Bold, if on { t.page } else { t.ink2 });
+            if ui.clicked(b) | ui.a11y_control(modeldive_ui::a11y::Role::Tab, b, &head, on) {
+                self.group = Some(g);
+            }
+            x += w + 4.0;
+        }
+        x += 12.0;
+        let mut chosen: Option<usize> = None;
+        for (k, p) in life::ALL.iter().enumerate().filter(|(_, p)| p.group() == open) {
+            let l = tr_dyn(p.name());
+            let w = (ui.text_width(&l, 12.5, Font::Medium) + 52.0).min(r.w);
+            if x + w > r.w {
+                x = 0.0;
+                y += 42.0;
+            }
+            let b = ui.at(r, x, w, y, 36.0);
+            let (on, hover) = (k == self.process, ui.hover(b));
+            let tint = sign_color(p.key());
+            ui.canvas.fill_round_rect(b, 10.0, if on { tint.with_alpha(0.16) } else { t.surface });
+            ui.canvas.stroke_round_rect(b, 10.0, if on { 1.6 } else { 1.0 }, if on { tint } else { t.border.with_alpha(if hover { 1.0 } else { 0.6 }) });
+            // Its sign moves when it is the one shown or pointed at; the others stand still.
+            sign(ui, ui.at(b, 8.0, 26.0, b.y + 5.0, 26.0), p.key(), if on || hover { now as f32 } else { 0.6 }, tint);
+            ui.label(ui.at(b, 40.0, w - 46.0, b.y, b.h), &l, 12.5, Font::Medium, if on { t.ink } else { t.ink2 });
+            if hover {
+                ui.set_cursor(modeldive_ui::Cursor::Hand);
+                ui.tooltip(b, tr_dyn(p.about()));
+                ui.state.animating = true;
+            }
+            if ui.clicked(b) | ui.a11y_control(modeldive_ui::a11y::Role::Button, b, &l, false) {
+                chosen = Some(k);
+            }
+            x += w + 6.0;
         }
         if let Some(k) = chosen {
             self.choose(k, true);
+            // It starts to play by itself: a process is something that happens.
+            self.playing = true;
+            self.played_at = now;
         }
-        y -= 30.0;
-        y += 34.0;
-        // The sequence itself: it can be edited here.
+        y += 44.0;
+        // One row: the letters, the example, and the settings of this process as sliders.
         let mut seq = self.dna.clone();
-        let fw = (r.w * 0.52).clamp(180.0, 520.0);
+        let fw = (r.w * 0.34).clamp(170.0, 420.0);
         let entered = ui.text_field(id("bio-life-dna"), ui.at(r, 0.0, fw, y, 30.0), &mut seq, &tr("DNA letters (A, C, G, T)"));
         if seq != self.dna {
             self.dna = seq;
@@ -311,7 +342,7 @@ impl Life {
             self.step = 0;
             self.compute();
         }
-        let mut bx = fw + ew + 16.0;
+        let mut bx = fw + ew + 18.0;
         if self.key() == "mutation" {
             for (k, m) in bio5::MUTATIONS.iter().enumerate() {
                 let l = tr(match *m {
@@ -327,55 +358,45 @@ impl Life {
                 bx += w + 5.0;
             }
             let pl = trf("At base {}", &[&self.mut_pos]);
-            let pw = ui.button_width(&pl) + 4.0;
-            if bx + pw + 60.0 <= r.w {
-                ui.label(ui.at(r, bx, pw, y + 8.0, 20.0), &pl, 12.0, Font::Medium, t.ink2);
-                bx += pw;
-                for (lbl, d) in [("−", -1i64), ("+", 1)] {
-                    let w = 26.0;
-                    if ui.button(ui.at(r, bx, w, y + 2.0, 26.0), lbl, ButtonKind::Ghost) {
-                        self.mut_pos = (self.mut_pos as i64 + d).clamp(1, self.dna.len() as i64) as usize;
-                        self.compute();
-                    }
-                    bx += w + 4.0;
+            let pw = ui.text_width(&pl, 12.0, Font::Medium) + 8.0;
+            if bx + pw + 110.0 <= r.w {
+                ui.label(ui.at(r, bx, pw, y + 6.0, 20.0), &pl, 12.0, Font::Medium, t.ink2);
+                let mut v = self.mut_pos as f32;
+                ui.slider(id("bio-life-pos"), ui.at(r, bx + pw, 100.0, y + 4.0, 22.0), &mut v, 1.0, self.dna.len().max(2) as f32);
+                if v.round() as usize != self.mut_pos {
+                    self.mut_pos = (v.round() as usize).clamp(1, self.dna.len().max(1));
+                    self.compute();
                 }
             }
-        }
-        if self.key() != "mutation" {
+        } else {
             let mut changed = false;
-            for prm in self.of().params() {
+            for (n, prm) in self.of().params().iter().enumerate() {
                 match prm.kind {
                     ParamKind::Number { min, max, whole, .. } => {
                         let v = self.params.number(self.of(), prm.name);
                         let shown = if whole { format!("{v:.0}") } else { format!("{v:.2}") };
                         let l = format!("{} {}", tr_dyn(prm.label), crate::lang::digits(&shown));
-                        let w = ui.text_width(&l, 12.0, Font::Medium) + 10.0;
-                        if bx + w + 60.0 > r.w {
-                            bx = 0.0;
-                            y += 32.0;
+                        let w = ui.text_width(&l, 12.0, Font::Medium) + 8.0;
+                        if bx + w + 96.0 > r.w {
+                            continue;
                         }
-                        ui.label(ui.at(r, bx, w, y + 8.0, 20.0), &l, 12.0, Font::Medium, t.ink2);
-                        bx += w;
-                        // Twenty presses from one end to the other; whole numbers go one by one where that is fewer.
-                        let d = if whole { ((max - min) / 20.0).round().max(1.0) } else { (max - min) / 20.0 };
-                        for (lbl, sign) in [("−", -1.0), ("+", 1.0)] {
-                            let b = ui.at(r, bx, 26.0, y + 2.0, 26.0);
-                            if ui.button(b, lbl, ButtonKind::Ghost) {
-                                self.params.set_number(prm.name, (v + sign * d).clamp(min, max));
-                                changed = true;
-                            }
-                            bx += 30.0;
+                        ui.label(ui.at(r, bx, w, y + 6.0, 20.0), &l, 12.0, Font::Medium, t.ink2);
+                        let mut f = v as f32;
+                        ui.slider(modeldive_ui::id2("bio-life-set", n), ui.at(r, bx + w, 88.0, y + 4.0, 22.0), &mut f, min as f32, max as f32);
+                        let f = if whole { f.round() } else { f };
+                        if (f as f64 - v).abs() > 1e-6 {
+                            self.params.set_number(prm.name, (f as f64).clamp(min, max));
+                            changed = true;
                         }
-                        bx += 8.0;
+                        bx += w + 100.0;
                     }
                     ParamKind::Letters { max } => {
-                        if bx + 200.0 > r.w {
-                            bx = 0.0;
-                            y += 32.0;
+                        let w = (r.w - bx).min(300.0);
+                        if w < 150.0 {
+                            continue;
                         }
                         let mut text = self.params.letters(self.of(), prm.name);
                         let before = text.clone();
-                        let w = (r.w - bx).clamp(160.0, 320.0);
                         ui.text_field(id(prm.name), ui.at(r, bx, w, y, 30.0), &mut text, &tr_dyn(prm.label));
                         if text != before {
                             let clean: String = bio5::clean_dna(&text).chars().take(max).collect();
@@ -394,115 +415,66 @@ impl Life {
             }
         }
         y += 38.0;
-        // The steps.
+        // The stage: everything else is the picture.
         let n = self.steps();
-        let back = tr("Previous");
-        let fwd = tr("Next");
-        let (bw, nw) = (ui.button_width(&back), ui.button_width(&fwd));
-        if ui.button(ui.at(r, 0.0, bw, y, 28.0), &back, ButtonKind::Ghost) && self.step > 0 {
-            self.step -= 1;
-        }
-        if ui.button(ui.at(r, bw + 6.0, nw, y, 28.0), &fwd, ButtonKind::Normal) {
-            self.go(self.step + 1);
-        }
-        // Walk through by itself, at one of three speeds.
-        let play = tr(if self.playing { mark("Pause") } else { mark("Play") });
-        let pw = ui.button_width(&play);
-        if ui.button(ui.at(r, bw + nw + 12.0, pw, y, 28.0), &play, if self.playing { ButtonKind::Primary } else { ButtonKind::Normal }) {
-            self.playing = !self.playing;
-            self.played_at = ui.input.time;
-            if self.playing && self.step + 1 >= n {
-                self.step = 0;
-            }
-        }
-        let pace = tr([mark("Slow"), mark("Normal"), mark("Fast")][self.pace.min(2)]);
-        let cw = ui.button_width(&pace);
-        if ui.button(ui.at(r, bw + nw + pw + 18.0, cw, y, 28.0), &pace, ButtonKind::Ghost) {
-            self.pace = (self.pace + 1) % 3;
-        }
-        if self.playing {
-            if ui.input.time - self.played_at > [3.2, 1.6, 0.7][self.pace.min(2)] {
-                self.played_at = ui.input.time;
-                if self.step + 1 < n {
-                    self.step += 1;
-                } else {
-                    self.playing = false;
-                }
-            }
-            ui.state.animating = true;
-        }
-        let counter = trf("Step {} of {}", &[&(self.step + 1), &n]);
-        let cx = bw + nw + pw + cw + 30.0;
-        ui.label(ui.at(r, cx, 130.0, y + 7.0, 18.0), &counter, 12.0, Font::Bold, t.ink);
-        // The steps as a rail: press anywhere on it to go there.
-        if r.w - cx - 140.0 > 80.0 && n > 1 {
-            let mut at = self.step as f32;
-            ui.slider(id("bio-life-step"), ui.at(r, cx + 136.0, (r.w - cx - 140.0).min(360.0), y + 3.0, 22.0), &mut at, 0.0, (n - 1) as f32);
-            if at.round() as usize != self.step {
-                self.step = (at.round() as usize).min(n - 1);
-                self.playing = false;
-            }
-        }
-        y += 34.0;
-        // What this step is, in plain words: the title first, so nobody is lost.
-        let head = Rect::new(r.x, y, r.w, 52.0);
-        ui.canvas.fill_round_rect(head, 8.0, t.surface);
-        ui.canvas.stroke_round_rect(head, 8.0, 1.0, t.border.with_alpha(0.8));
-        ui.label(Rect::new(head.x + 10.0, head.y + 5.0, head.w - 20.0, 16.0), &format!("{} · {}", self.name(), self.at().stage), 12.5, Font::Bold, t.ink);
-        ui.paragraph(Rect::new(head.x + 10.0, head.y + 23.0, head.w - 20.0, 26.0), &self.at().note, 12.0, Font::Regular, t.ink2);
-        y += 58.0;
-        ui.paragraph(Rect::new(r.x, y, r.w, 18.0), &self.about(), 11.5, Font::Regular, t.muted);
-        y += 22.0;
-        // The results, as plain lines.
-        let mut facts: Vec<String> = Vec::new();
-        if let Json::Object(o) = &self.run.out {
-            for (k, v) in o.iter().take(5) {
-                let text = match v {
-                    Json::Str(s) => super::f3d::short(s, 72),
-                    other => super::f3d::short(&other.to_compact(), 72),
-                };
-                facts.push(format!("{}: {text}", k.replace('_', " ")));
-            }
-        }
-        for (i, f) in facts.iter().enumerate() {
-            if y + 16.0 > r.bottom() - 220.0 {
-                break;
-            }
-            ui.label(Rect::new(r.x, y + i as f32 * 16.0, r.w, 15.0), f, 11.0, Font::Mono, t.ink2);
-        }
-        y += facts.len().min(5) as f32 * 16.0 + 8.0;
-        // The 3-D scene of this step.
-        let mut area = Rect::new(r.x, y, r.w, (r.bottom() - y).max(140.0));
-        // A chart of the step stands beside the picture, at the trailing side.
-        if let Some(c) = self.at().chart.clone().filter(|_| area.w > 560.0) {
-            let cw = (area.w * 0.36).min(380.0);
-            let plot = ui.at(area, area.w - cw, cw, area.y, area.h.min(300.0));
-            area = ui.at(area, 0.0, area.w - cw - 10.0, area.y, area.h);
-            chart(ui, plot, &c);
-        }
+        let bar_h = 40.0;
+        let area = Rect::new(r.x, y, r.w, (r.bottom() - y - bar_h - 4.0).max(160.0));
         let key = format!("life|{}|{}|{}|{}|{:?}", self.key(), self.step, self.dna.len(), self.dna, self.params);
         if self.stage.needs_key(&key) {
             if let Some(mut sc) = self.scene() {
-                // On the page the title and the step's words already stand above the picture.
+                // On the page the name and the step's words stand on the picture themselves.
                 sc.nodes.retain(|n| n.id != "P.life");
-                self.stage.set(key, sc, ui.input.time);
-                // Face on: a helix read across the page, not seen from the corner.
-                let _ = self.stage.op(&obj! { "op" => "orbit", "yaw" => 0.0, "pitch" => 0.12 });
+                let first = self.stage.s3.scene.is_none();
+                self.stage.set(key, sc, now);
+                if first {
+                    // Face on: a helix read across the page, not seen from the corner.
+                    let _ = self.stage.op(&obj! { "op" => "orbit", "yaw" => 0.0, "pitch" => 0.12 });
+                }
             }
         }
-        let ctl = self.stage.draw_controls_rects(area);
+        // What lies on the picture: the chart of the step, at the trailing top corner.
+        let plot = self.at().chart.clone().filter(|_| area.w > 620.0 && area.h > 300.0).map(|c| {
+            let (cw, ch) = ((area.w * 0.3).clamp(240.0, 340.0), (area.h * 0.42).clamp(170.0, 230.0));
+            (ui.at(area, area.w - cw - 10.0, cw, area.y + 10.0, ch), c)
+        });
+        let note = self.at().note.clone();
+        let say = one_sentence(&note);
+        let cap_w = (area.w - 40.0).min(760.0);
+        let scale = ui.canvas.scale;
+        let lines = ui.text.wrap(&say, cap_w - 28.0, 13.5, Font::Medium, scale);
+        let cap_h = 16.0 + 19.0 * lines.len().min(3) as f32;
+        let cap = Rect::new(area.x + (area.w - cap_w) / 2.0, area.bottom() - cap_h - 38.0, cap_w, cap_h);
+        let mut covered = vec![cap];
+        covered.extend(plot.iter().map(|p| p.0));
         let (mx, my) = ui.input.mouse;
-        let on_ctl = ctl.iter().any(|c| c.contains(mx, my));
-        if ui.input.pressed && ui.hover(area) && !on_ctl {
+        let on_cover = covered.iter().any(|c| c.contains(mx, my));
+        if ui.input.pressed && ui.hover(area) && !on_cover {
             self.stage_down = Some((mx, my));
         }
-        self.stage.draw(ui, ctx, area, &ctl, false);
-        self.stage.draw_controls(ui, area);
+        self.stage.draw(ui, ctx, area, &covered, false);
+        if let Some((p, c)) = &plot {
+            chart(ui, *p, c);
+        }
+        // Which process and where in it, small, at the leading top corner.
+        let tag = format!("{} · {}", self.name(), trf("Step {} of {}", &[&(self.step + 1), &n]));
+        let tw = ui.text_width(&tag, 11.5, Font::Bold) + 20.0;
+        let chip = ui.at(area, 10.0, tw, area.y + 10.0, 24.0);
+        ui.canvas.fill_round_rect(chip, 12.0, t.surface.with_alpha(0.92));
+        ui.label_center(chip, &tag, 11.5, Font::Bold, t.ink);
+        // One sentence of what happens now, like the line under a film; the rest on hover.
+        ui.canvas.fill_round_rect(cap, 10.0, t.surface.with_alpha(0.94));
+        ui.canvas.stroke_round_rect(cap, 10.0, 1.0, t.border.with_alpha(0.7));
+        for (i, line) in lines.iter().take(3).enumerate() {
+            ui.label_center(Rect::new(cap.x + 14.0, cap.y + 8.0 + 19.0 * i as f32, cap.w - 28.0, 18.0), line, 13.5, Font::Medium, t.ink);
+        }
+        if say.len() < note.len() {
+            ui.tooltip(cap, note.clone());
+        }
         if ui.input.released {
             if let Some((px, py)) = self.stage_down.take() {
-                if (mx - px).abs() + (my - py).abs() < 6.0 && ui.hover(area) && !on_ctl {
+                if (mx - px).abs() + (my - py).abs() < 6.0 && ui.hover(area) && !on_cover {
                     if let Some(hid) = self.stage.s3.hovered() {
-                        // Pressing a part says what it is, in the line under the picture.
+                        // Pressing a part says what it is.
                         if let Some(nd) = self.stage.s3.scene.as_ref().and_then(|sc| sc.nodes.iter().find(|x| x.id == hid)) {
                             let msg = if nd.info.is_empty() { nd.label.clone() } else { nd.info.clone() };
                             if !msg.is_empty() {
@@ -512,6 +484,48 @@ impl Life {
                     }
                 }
             }
+        }
+        // The player's bar.
+        use crate::components::playback::{transport, Event, Transport};
+        let speeds: Vec<String> = [mark("Slow"), mark("Normal"), mark("Fast")].iter().map(|s| tr(s)).collect();
+        let tip = |i: usize| self.run.steps.get(i).map(|s| one_sentence(&s.note)).unwrap_or_default();
+        let bar = Transport { playing: self.playing, position: self.step as f32, len: n.saturating_sub(1).max(1), speeds: &speeds, speed: self.pace.min(2), start: true, ticks: None, segments: None, tip: Some(&tip), count: format!("{} / {}", crate::lang::digits(&(self.step + 1).to_string()), crate::lang::digits(&n.to_string())), extra_w: 0.0, ink: t.ink, accent: sign_color(self.key()) };
+        let (events, _) = transport(ui, Rect::new(r.x, area.bottom() + 4.0, r.w, bar_h), id("bio-life-bar"), &bar);
+        for e in events {
+            match e {
+                Event::Start => self.step = 0,
+                Event::Back => {
+                    self.playing = false;
+                    self.step = self.step.saturating_sub(1);
+                }
+                Event::Next => {
+                    self.playing = false;
+                    self.go(self.step + 1);
+                }
+                Event::Toggle => {
+                    self.playing = !self.playing;
+                    self.played_at = now;
+                    if self.playing && self.step + 1 >= n {
+                        self.step = 0;
+                    }
+                }
+                Event::Speed(k) => self.pace = k.min(2),
+                Event::Seek(p) => {
+                    self.playing = false;
+                    self.go(p.round().max(0.0) as usize);
+                }
+            }
+        }
+        if self.playing {
+            if now - self.played_at > [4.2, 2.4, 1.1][self.pace.min(2)] {
+                self.played_at = now;
+                if self.step + 1 < n {
+                    self.step += 1;
+                } else {
+                    self.playing = false;
+                }
+            }
+            ui.state.animating = true;
         }
     }
 
@@ -1056,6 +1070,83 @@ fn span_note(what: &str) -> String {
         "okazaki" => tr("One Okazaki fragment."),
         "changed" => tr("The letter that was changed."),
         _ => String::new(),
+    }
+}
+
+/// The first sentence of a step's words: what stands under the picture.
+fn one_sentence(note: &str) -> String {
+    let mut end = note.len();
+    for (i, _) in note.match_indices(". ") {
+        // Not after a number or a short word such as "No." or "e.g.".
+        if i >= 28 && !note[..i].ends_with(|c: char| c.is_ascii_digit()) {
+            end = i + 1;
+            break;
+        }
+    }
+    super::f3d::short(&note[..end], 190)
+}
+
+/// The colour of a process's card and sign.
+fn sign_color(key: &str) -> modeldive_ui::Color {
+    let c = match life::find(key).map(|p| p.group()) {
+        Some(life::Group::Cell) => 0x10b981,
+        Some(life::Group::Lab) => 0xf59e0b,
+        _ => 0x6366f1,
+    };
+    modeldive_ui::Color::hex(c)
+}
+
+/// The small moving sign of a process: what it looks like, in a few strokes. `time` moves it.
+fn sign(ui: &mut Ui, r: Rect, key: &str, time: f32, c: modeldive_ui::Color) {
+    let (cx, cy, h) = (r.x + r.w / 2.0, r.y + r.h / 2.0, r.h / 2.0 - 2.0);
+    let soft = c.with_alpha(0.45);
+    match key {
+        // Dots that come and go, row by row: reads, clusters, a population, a table of counts.
+        "sequencing" | "evolution" | "expression" | "variants" | "assembly" => {
+            for k in 0..9 {
+                let (i, j) = ((k % 3) as f32 - 1.0, (k / 3) as f32 - 1.0);
+                let a = 0.35 + 0.65 * (0.5 + 0.5 * (time * 2.2 + k as f32 * 1.7).sin());
+                ui.canvas.fill_circle(cx + i * 7.0, cy + j * 7.0, 2.6, c.with_alpha(a));
+            }
+        }
+        // A curve that rises and levels off, with a point running along it.
+        "kinetics" | "motif" | "orfs" | "search" => {
+            let f = |u: f32| cy + h - 2.0 * h * (u * 3.0 / (0.6 + u * 3.0)) * 0.8;
+            let pts: Vec<(f32, f32)> = (0..=12).map(|k| (r.x + 2.0 + (r.w - 4.0) * k as f32 / 12.0, f(k as f32 / 12.0))).collect();
+            ui.canvas.polyline(&pts, 1.8, soft);
+            let u = (time * 0.45).fract();
+            ui.canvas.fill_circle(r.x + 2.0 + (r.w - 4.0) * u, f(u), 3.2, c);
+        }
+        // A chain that bends: a protein folding, an RNA making a hairpin.
+        "folding" | "rna_fold" | "translation" => {
+            let bend = 0.5 + 0.5 * (time * 1.3).sin();
+            let pts: Vec<(f32, f32)> = (0..7).map(|k| { let u = k as f32 / 6.0 - 0.5; let a = u * (1.0 + 3.6 * bend); (cx + a.sin() * h * 0.95, cy + h * 0.7 - (a.cos()) * h * 0.9 * (0.4 + 0.6 * bend) + h * 0.1) }).collect();
+            ui.canvas.polyline(&pts, 1.6, soft);
+            for p in &pts {
+                ui.canvas.fill_circle(p.0, p.1, 2.4, c);
+            }
+        }
+        // A tube whose bubbles rise: the bench.
+        "pcr" | "digest" | "crispr" => {
+            ui.canvas.stroke_round_rect(Rect::new(cx - 5.0, r.y + 2.0, 10.0, r.h - 4.0), 5.0, 1.5, soft);
+            for k in 0..3 {
+                let u = (time * 0.5 + k as f32 * 0.37).fract();
+                ui.canvas.fill_circle(cx + (k as f32 - 1.0) * 2.0, r.bottom() - 5.0 - u * (r.h - 10.0), 1.8, c.with_alpha(1.0 - u * 0.7));
+            }
+        }
+        // Everything else is the double helix, turning.
+        _ => {
+            for k in 0..7 {
+                let u = k as f32 / 6.0;
+                let a = u * 5.2 + time * 2.0;
+                let x = r.x + 2.0 + (r.w - 4.0) * u;
+                let (y1, y2) = (cy + a.sin() * h * 0.8, cy - a.sin() * h * 0.8);
+                ui.canvas.line(x, y1, x, y2, 1.0, soft);
+                let front = a.cos() > 0.0;
+                ui.canvas.fill_circle(x, y1, if front { 2.4 } else { 1.7 }, c);
+                ui.canvas.fill_circle(x, y2, if front { 1.7 } else { 2.4 }, soft);
+            }
+        }
     }
 }
 

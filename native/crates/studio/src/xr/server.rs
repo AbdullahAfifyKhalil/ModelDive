@@ -436,7 +436,7 @@ fn page_strings() -> Json {
     // The live processes of Bioinformatics, from their registry: the page lists what is there.
     s.insert("life:keys", modeldive_analysis::life::keys().join(","));
     for p in modeldive_analysis::life::ALL {
-        s.insert(&format!("life:{}", p.key()), crate::lang::tr_dyn(p.name()));
+        s.insert(format!("life:{}", p.key()), crate::lang::tr_dyn(p.name()));
     }
     // The ready catalogue's own words (the page asks for the list in English).
     for (purpose, e) in crate::ready::entries() {

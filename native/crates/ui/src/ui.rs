@@ -1063,7 +1063,7 @@ impl<'a> Ui<'a> {
             // A longer word than the button was made for (another language) is drawn a little
             // smaller and closer to the edges before any of it is cut.
             let natural = self.text_width(s, 13.0, font);
-            let (pad, size) = if natural <= r.w - 16.0 { (8.0, 13.0) } else { (4.0, (13.0 * (r.w - 8.5) / natural).clamp(10.5, 13.0)) };
+            let (pad, size) = if natural <= r.w - 16.0 { (8.0, 13.0) } else { (4.0, (13.0 * (r.w - 8.5) / natural).clamp(9.5, 13.0)) };
             if size < 13.0 && self.text_width(s, size, font) > r.w - 8.0 {
                 crate::audit::cut(s);
             }

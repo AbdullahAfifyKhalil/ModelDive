@@ -56,8 +56,8 @@ const HEADSET_VIEWS: &[&str] = &[
 ];
 
 /// The arguments a headset's call keeps. A network is run from the headset on its built-in
-/// example, on a drawing made there or on a digit chosen there: that action also takes a file,
-/// and a headset never names files.
+/// example, on a drawing made there, on a digit chosen there or on words typed there: that action
+/// also takes a file, and a headset never names files, so words that could be one are left out.
 fn headset_args(name: &str, args: Json) -> Json {
     if name != "view.live_network.run" {
         return args;
@@ -68,6 +68,10 @@ fn headset_args(name: &str, args: Json) -> Json {
     }
     if let Some(k) = args.get("digit").and_then(Json::as_i64).filter(|k| (0..=9).contains(k)) {
         kept.insert("digit", k);
+    }
+    let words = |t: &&str| !t.trim().is_empty() && t.len() <= 600 && !t.contains(['/', '\\', ':']) && !t.contains(char::is_control) && !std::path::Path::new(t.trim()).exists();
+    if let Some(t) = args.get("text").and_then(Json::as_str).filter(words) {
+        kept.insert("text", t);
     }
     kept
 }
@@ -116,7 +120,9 @@ pub fn headset_approved(name: &str) -> bool {
         (Some("model"), Some("reopen" | "example"), None, None) => true,
         // One of the app's own checked models, by its name in that list (never another address).
         (Some("models"), Some("start"), None, None) => true,
-        (Some("learn"), Some("equations" | "progress"), None, None) => true,
+        // Asking the assistant from inside: it is the user's own, set up in the window, and what it
+        // wants to change or write is still asked about there.
+        (Some("learn"), Some("equations" | "progress" | "ask"), None, None) => true,
         (Some("view"), Some("models"), Some(a), None) => matches!(a, "add" | "run" | "pause" | "stop" | "unload" | "place" | "status"),
         // The second row is round eight: what the rooms' consoles turn while you stand in them
         // (the text being tokenized, the sampling rules, the patch a picture is asked from, a
@@ -182,7 +188,7 @@ pub const PAGE_STRINGS: &[&str] = &[
     mark("The app said no"), mark("Could not start"), mark("This browser has no WebGL 2"), mark("This page is not a secure context: headsets need HTTPS (or the USB cable link) for VR."),
     mark("layer"), mark("head"), mark("token"), mark("unit"),
     // Working on a part in the headset.
-    mark("Take out"), mark("Put it back"), mark("What changed"), mark("Clusters"), mark("Biology"), mark("Choose"), mark("AI models"), mark("Answer"), mark("Home"), mark("Speed"), mark("The picture, drawn again"), mark("What the colours mean"), mark("Above zero: the brighter, the stronger"), mark("Below zero"), mark("The signal on its way"), mark("The most likely answer"), mark("Same colour: same group"), mark("Wrong answer"), mark("From the start of the chain to its end"), mark("Carbon"), mark("Oxygen"), mark("Nitrogen"), mark("The strongest contacts"), mark("The ground: what changing each amino acid does"), mark("Small value"), mark("Large value"), mark("Being worked on now"), mark("Near means alike"), mark("Your words"), mark("The words the model writes"), mark("Brighter: working harder here"), mark("Each one listens to its neighbours"), mark("What goes in"), mark("Go in"), mark("Go deeper"), mark("Keep going to enter"), mark("This is as deep as it goes"), mark("Pick a world and go in"), mark("Different kinds of models: see how each one thinks"), mark("Watch each step as it happens"), mark("Every row is a point you can hold"), mark("Proteins, atom by atom"), mark("On this computer"), mark("Write your own words for the model"), mark("Next word here"), mark("Copies from the word just before"), mark("Resting: it looks at the first word when it has nothing to do"), mark("Looks at the word itself"), mark("Continues a pattern seen earlier"), mark("Finds the same word earlier in the text"), mark("Fixes on one particular word"), mark("Spreads its attention over many words"), mark("What the model has learned: each height is the size of its weights"), mark("Turns each word into numbers the model can work with"), mark("The numbers flowing through here, one point each"), mark("One amino acid of the chain"), mark("Point where to go and push the stick, or pinch and push your hand"), mark("Looks back at earlier words and brings over what it needs"), mark("Rewrites each word with what the model has learned"), mark("One step of the model: every word passes through it"), mark("A word on its way up through the layers"), mark("Switch it off and see how the answer changes"), mark("Half as strong"), mark("Double it"), mark("Ask both"), mark("Redo"), mark("The original file never changes"), mark("The model as it was and as it is now answer the same question"), mark("Twice as strong"), mark("Undo what you did to this part"), mark("Undo every change"), mark("Stand inside this layer"), mark("Leave this row out; the file is not touched"), mark("Bring back the last change"), mark("Sentences"), mark("Colours"), mark("Cities"), mark("Messages"), mark("Previous"), mark("Human Insulin"), mark("GFP Fluorophore"), mark("Hemoglobin Beta"), mark("p53 Tumor Suppressor"), mark("MLP neuron"), mark("Each dot is one row. Near means alike; the colour is its label"), mark("ModelDive was updated: leave VR and enter again"), mark("Protein model"), mark("Stop"), mark("Recent models"), mark("Back"), mark("Next"), mark("Run the protein model"), mark("Projection method"), mark("Clustering"), mark("Show a sample dataset"), mark("Running on the computer…"), mark("Algorithms"), mark("Datasets"),
+    mark("Take out"), mark("Put it back"), mark("What changed"), mark("Clusters"), mark("Bioinformatics"), mark("Choose"), mark("AI models"), mark("Answer"), mark("Home"), mark("Speed"), mark("The picture, drawn again"), mark("What the colours mean"), mark("Above zero: the brighter, the stronger"), mark("Below zero"), mark("The signal on its way"), mark("The most likely answer"), mark("Same colour: same group"), mark("Wrong answer"), mark("From the start of the chain to its end"), mark("Carbon"), mark("Oxygen"), mark("Nitrogen"), mark("The strongest contacts"), mark("The ground: what changing each amino acid does"), mark("Small value"), mark("Large value"), mark("Being worked on now"), mark("Near means alike"), mark("Your words"), mark("The words the model writes"), mark("Brighter: working harder here"), mark("Each one listens to its neighbours"), mark("What goes in"), mark("Go in"), mark("Go deeper"), mark("Keep going to enter"), mark("This is as deep as it goes"), mark("Pick a world and go in"), mark("Different kinds of models: see how each one thinks"), mark("Watch each step as it happens"), mark("Every row is a point you can hold"), mark("Proteins, atom by atom"), mark("On this computer"), mark("Write your own words for the model"), mark("Next word here"), mark("Copies from the word just before"), mark("Resting: it looks at the first word when it has nothing to do"), mark("Looks at the word itself"), mark("Continues a pattern seen earlier"), mark("Finds the same word earlier in the text"), mark("Fixes on one particular word"), mark("Spreads its attention over many words"), mark("What the model has learned: each height is the size of its weights"), mark("Turns each word into numbers the model can work with"), mark("The numbers flowing through here, one point each"), mark("One amino acid of the chain"), mark("Point where to go and push the stick, or pinch and push your hand"), mark("Looks back at earlier words and brings over what it needs"), mark("Rewrites each word with what the model has learned"), mark("One step of the model: every word passes through it"), mark("A word on its way up through the layers"), mark("Switch it off and see how the answer changes"), mark("Half as strong"), mark("Double it"), mark("Ask both"), mark("Redo"), mark("The original file never changes"), mark("The model as it was and as it is now answer the same question"), mark("Twice as strong"), mark("Undo what you did to this part"), mark("Undo every change"), mark("Stand inside this layer"), mark("Leave this row out; the file is not touched"), mark("Bring back the last change"), mark("Sentences"), mark("Colours"), mark("Cities"), mark("Messages"), mark("Previous"), mark("Human Insulin"), mark("GFP Fluorophore"), mark("Hemoglobin Beta"), mark("p53 Tumor Suppressor"), mark("MLP neuron"), mark("Each dot is one row. Near means alike; the colour is its label"), mark("ModelDive was updated: leave VR and enter again"), mark("Protein model"), mark("Stop"), mark("Recent models"), mark("Back"), mark("Next"), mark("Run the protein model"), mark("Projection method"), mark("Clustering"), mark("Show a sample dataset"), mark("Running on the computer…"), mark("Algorithms"), mark("Datasets"),
     mark("One hand: turn around it, come closer, go up and down. Two hands: move it and resize it"),
     mark("Left stick: closer and around it. A and B: down and up. Grips: move and resize it. X: go inside"), mark("Dive"), mark("Grab and pull to swim; let go to glide"),
     mark("Wi-Fi"), mark("Ethernet"), mark("Thunderbolt Bridge"), mark("Direct cable"), mark("USB cable"), mark("This computer"), mark("Network"),
@@ -1468,6 +1474,10 @@ fn inbound(m: &Json, s: &Shared, caller: &Caller, me: u64, origin: &str, outbox:
                     Ok(v) => {
                         let mut j = v.json.clone();
                         j.remove("context");
+                        // The picture of a page that has no 3-D scene of its own, to read inside.
+                        if let (Some(png), "snapshot.view") = (&v.png, name.as_str()) {
+                            j.insert("png", modeldive_analysis::scan::base64(png));
+                        }
                         obj! { "t" => "result", "id" => id, "ok" => true, "name" => name.as_str(), "result" => j }
                     }
                     Err(e) => obj! { "t" => "result", "id" => id, "ok" => false, "name" => name.as_str(), "error" => e.to_json() },
@@ -1499,6 +1509,10 @@ mod tests {
         assert!(headset_approved("view.datasets_3_d.edit") && headset_approved("view.bioinformatics.algorithm"));
         assert!(headset_args("view.live_network.run", obj! { "path" => "/etc/hosts" }).as_object().is_some_and(|o| o.is_empty()));
         assert!(headset_args("view.live_network.run", obj! { "drawing" => "/etc/hosts", "digit" => 12 }).as_object().is_some_and(|o| o.is_empty()));
+        for t in ["/etc/hosts", "..\\secret", "C:notes", "src", "Cargo.toml", " Cargo.toml ", ""] {
+            assert!(headset_args("view.live_network.run", obj! { "text" => t }).as_object().is_some_and(|o| o.is_empty()), "{t}");
+        }
+        assert_eq!(headset_args("view.live_network.run", obj! { "text" => "what a day!" }).get("text").and_then(Json::as_str), Some("what a day!"));
         let kept = headset_args("view.live_network.run", obj! { "drawing" => "0099", "digit" => 7, "path" => "/etc/hosts" });
         assert_eq!((kept.get("drawing").and_then(Json::as_str), kept.get("digit").and_then(Json::as_i64), kept.get("path").is_none()), (Some("0099"), Some(7), true));
         assert!(headset_approved("model.reopen") && headset_approved("model.example") && !headset_approved("model.open") && !headset_approved("model.close"));

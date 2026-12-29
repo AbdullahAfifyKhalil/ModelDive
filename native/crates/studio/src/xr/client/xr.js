@@ -821,11 +821,13 @@
   // What is shown: filters, isolate, collapse, level of detail.
 
   function visible(n) {
+    if (tok.on) return false;   // four steps one can read stand in its place
     if (n.hid || S.hidden.has(n.id) || (n.s === 0 && n.id.startsWith('HUD.')) || n.id === 'IMG.g' || n.id === 'IMG.b') return false;
     if (S.session && n.id === 'legend' && n.k === 'panel') return false;   // four counts: the swatches and names say them
     if ((hall.on || (room.kind && room.kind !== 'room')) && !(S.session && inside.on) && !hall.wall && n.k === 'panel' && n.id.charCodeAt(0) === 80 && n.id.charCodeAt(1) === 46) return false;
     if (S.kinds[n.k] === false) return false;
     if (S.isolate && !S.isolate.has(n.id) && n.id.charCodeAt(0) !== 126) return false;
+    if (S.isolate && S.session && hall.on && focus.stack.length && n.id.charCodeAt(0) === 126 && (n.k === 'kvtrunk' || n.k === 'sink' || n.k === 'mark' && n.id.slice(3) !== focus.stack[focus.stack.length - 1].id.slice(1))) return false;   // what belongs to the other parts
     const t = n.t || {};
     const child = n.k === 'head' || n.k === 'expert' || n.k === 'kv';
     if (child && t.layer != null && S.collapsed.has(t.layer)) return false;
@@ -1342,14 +1344,16 @@
   function pick(origin, dir) {
     if (inLobby()) return null;
     const inv = M.invert(modelMatrix());
-    const o = M.point(inv, origin);
+    const from = M.point(inv, origin);
     const d = M.dir(inv, dir);
     const dl = len(d);
     const dn = [d[0] / dl, d[1] / dl, d[2] / dl];
     let best = null, bestT = Infinity, solidOne = null, solidT = Infinity, close = null, closeBy = AIM, closeT = 0;
     const minR = 0.02 / modelScale();
-    const all = shownParts(), ball = all.ball, [ox, oy, oz] = o, [dx, dy, dz] = dn;
+    const all = shownParts(), ball = all.ball, [dx, dy, dz] = dn, moved = new Map();
+    for (const g of phys.values()) if (len(g.x) > 1e-4) for (const id of g.ids) moved.set(id, sub(from, g.x));
     for (let i = 0, j = 0; i < all.n.length; i++, j += 4) {
+      const o = moved.size && moved.get(all.n[i].id) || from, [ox, oy, oz] = o;
       const ex = ball[j] - ox, ey = ball[j + 1] - oy, ez = ball[j + 2] - oz, r0 = Math.max(ball[j + 3], minR) * 1.001 + 1e-4, on = ex * dx + ey * dy + ez * dz;
       off = ex * ex + ey * ey + ez * ez - on * on;
       if (on < -r0) continue;
@@ -1396,9 +1400,9 @@
     if (best && /^(atom|attention|surface|mutation)$/.test(best.k) && S.nodes.has('ca0')) best = residueOf(best);
     const tl = timelineBar();
     if (tl && Math.abs(dn[2]) > 1e-6) {
-      const t = (tl.z - o[2]) / dn[2];
+      const t = (tl.z - from[2]) / dn[2];
       if (t > 0 && t < bestT) {
-        const x = o[0] + dn[0] * t, y = o[1] + dn[1] * t;
+        const x = from[0] + dn[0] * t, y = from[1] + dn[1] * t;
         if (x >= tl.x0 - 0.02 && x <= tl.x1 + 0.02 && Math.abs(y - tl.y) < 0.04) return { timeline: Math.round(Math.min(1, Math.max(0, (x - tl.x0) / (tl.x1 - tl.x0))) * (S.timeline.count - 1)), t };
       }
     }
@@ -1601,7 +1605,7 @@
     if (menu.length) {
       const q = menu[0];
       const nowM = performance.now();
-      const menuAnimating = !!(S.pendingCalls > 0 || (S.state && S.state.busy) || !S.connected || (S.menuFlash && nowM - S.menuFlash.at < 480) || shelfOn()); boardTick();
+      const menuAnimating = !!(S.pendingCalls > 0 || (S.state && S.state.busy) || !S.connected || (S.menuFlash && nowM - S.menuFlash.at < 480) || shelfOn() || cardsOn() || S.vtab === 'ask'); boardTick();
       if (menuAnimating && nowM - (S.lastMenuPaint || 0) > 55) S.menuDirty = true;
       gl.uniformMatrix4fv(quadProg.u.uModel, false, M.ident());
       gl.uniform1i(quadProg.u.uBill, 0);
@@ -1678,6 +1682,7 @@
     return a || null;
   }
   function runPrompt(text) {
+    if (S.session && S.source === 'Tokenization space') { S.menuOpen = false; S.vtab = 'quick'; S.play = true; tokSay(text); return; }
     const a = promptAction();
     S.lastPrompt = text; S.play = true;
     if (S.session && S.menuOpen) { S.menuOpen = false; S.vtab = 'quick'; }   // to see it happen
@@ -1960,6 +1965,7 @@
   }
   // How the open model takes its input, and the page to change it on.
   function inputKind() {
+    if (S.source === 'Tokenization space') return 'keys';
     if (S.state.view === 'Live' && promptAction()) return S.family === 'vlm' ? 'draw' : 'keys';
     if (!netView() || !viewAction('run')) return null; const n = S.nodes.get('I0'); if (S.nodes.has('I1') || n && !n.v) return 'keys'; if (!n || !n.g) return 'draw';
     return n.g[0] >= 8 && n.g[1] >= 8 ? 'draw' : n.g[0] === 1 && n.v.length <= 64 ? 'nums' : null;
@@ -2013,9 +2019,10 @@
     if (!code) return;
     picks.list = {}; learn.key = ''; dock.key = ''; labels.key = ''; S.labelsDirty = true; S.menuDirty = true; S.dirty = true; panelsUi();
   }
+  const menuTabs = () => [...(S.session && !inLobby() ? [['tab:home', '⌂ ' + T('Home')]] : []), ['tab:quick', '☰ ' + T('Menu')], ['tab:rooms', '◎ ' + T('World map')], ['tab:ask', '✦ ' + T('Ask')], ['tab:keys', '⌨ ' + T('Keyboard')], ['tab:tools', '⚒ ' + T('Tools')]];
   function menuItems() {
     const tab = S.vtab || 'quick';
-    const items = tab === 'part' ? [] : [['tab:quick', T('Quick')], ['tab:keys', T('Keyboard')], ['tab:rooms', T('World map')], ['tab:tools', T('Tools')]]; if (tab !== 'part' && S.session && !inLobby()) items.unshift(['tab:home', '⟵ ' + T('Home')]);
+    const items = tab === 'part' ? [] : menuTabs();
     const body = [];
     if (tab === 'quick') {
       const liveBusy = !!(S.state && S.state.busy);
@@ -2149,7 +2156,7 @@
     // Words that mix Arabic with numbers and Latin names keep their order.
     c.direction = document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr'; c.textAlign = 'left'; c.textBaseline = 'middle';
     menuButtons = [];
-    const board = S.vtab === 'learn' || S.vtab === 'maths', shelf = board || shelfOn(), { items, body, tab } = shelf ? { items: [], body: [], tab: 'pick' } : menuItems(); if (shelf) { if (board) paintBoard(c, W, H, rr); else paintShelf(c, W, H, rr); }
+    const own = S.vtab === 'ask' ? paintAsk : S.vtab === 'page' ? paintPage : cardsOn() ? paintCards : null, board = S.vtab === 'learn' || S.vtab === 'maths', shelf = !!own || board || shelfOn(), { items, body, tab } = shelf ? { items: [], body: [], tab: 'pick' } : menuItems(); if (own) own(c, W, H, rr); else if (board) paintBoard(c, W, H, rr); else if (shelf) paintShelf(c, W, H, rr);
     const tabGap = 8, tabW = Math.floor((W - 40 - (items.length - 1) * tabGap) / items.length);
     items.forEach(([id, l], i) => {
       const x = 20 + i * (tabW + tabGap), r = [x, 20, tabW, 64];
@@ -2251,9 +2258,9 @@
     else if (k === 'back') S.typed = S.typed.slice(0, -1);
     else if (k === 'shift') S.shift = !S.shift;
     else if (k === 'clear') S.typed = '';
-    else if (k === 'run') { if (S.typed.trim()) runPrompt(S.typed.trim()); }
+    else if (k === 'run') { if (S.vtab === 'ask') askNow(S.typed); else if (S.typed.trim()) runPrompt(S.typed.trim()); }
     else { S.typed += S.shift ? k.toUpperCase() : k; S.shift = false; }
-    S.menuDirty = true;
+    if (S.vtab === 'ask' && k !== 'run') asking.typed = S.typed; S.menuDirty = true;
   }
   function paintKeyboard(c, W, H) {
     const rr = (x, y, w, h, r) => { c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, h, r); else c.rect(x, y, w, h); };
@@ -2285,7 +2292,7 @@
       const x = 20 + all.slice(0, i).reduce((a, b) => a + b[2] + 6, 0), r = [x, y, w, kh];
       drawKey(r, l, k === 'run', () => typeKey(k));
     });
-    PRESETS.slice(0, 4).forEach((p, i) => {
+    if (S.vtab !== 'ask') (netView() ? ['what a wonderful day', 'the cat sat on the mat', 'good morning', 'I do not like this'] : S.source === 'Tokenization space' ? ['unbelievable tokenization', 'مرحبا بالعالم', 'x = 3.14159', 'The cat sat on the mat'] : PRESETS).slice(0, 4).forEach((p, i) => {
       const r = [20 + (i % 2) * 496, y + kh + 10 + Math.floor(i / 2) * 52, 488, 44];
       drawKey(r, '▶ ' + p.slice(0, 34), false, () => { S.typed = p; runPrompt(p); return T('Starting the live run…'); });
     });
@@ -2338,7 +2345,7 @@
     try {
       if (m.id === 'tab:home') homeAsk();
       else if (m.id) {
-        S.vtab = m.id.slice(4);
+        S.vtab = m.id.slice(4); cards.page = 0; if (S.vtab === 'ask') openAsk();
         const tab = menuItems().items.find((x) => x[0] === m.id);
         S.menuStatus = { text: tab ? tab[1] : S.vtab, at: now };
       } else if (m.f) {
@@ -2372,7 +2379,7 @@
   // or the trigger on an empty spot of it), the next one opens in the same place.
   const menuAt = { part: null, menu: null }, menuKind = () => (S.vtab === 'part' ? 'part' : 'menu');
   let menuDrag = null; const swipe = { src: null, x: 0, at: 0 };
-  function shelfPage(d) { const list = (picks.ready ? picks.list.ready : picks.list.models) || [], pages = Math.max(1, Math.ceil(list.length / 9)); picks.page = Math.max(0, Math.min(pages - 1, picks.page + d)); S.menuDirty = true; }
+  function shelfPage(d) { if (cardsOn()) { cards.page = Math.max(0, Math.min(cards.pages - 1, cards.page + d)); S.menuDirty = true; return; } const list = (picks.ready ? picks.list.ready : picks.list.models) || [], pages = Math.max(1, Math.ceil(list.length / 9)); picks.page = Math.max(0, Math.min(pages - 1, picks.page + d)); S.menuDirty = true; }
   function putMenu(k, W2) {
     const h = S.lastHeadPose; if (!h) return; const f = turned(h.fw, -k.a), c = [h.p[0] + f[0] * k.d, h.p[1] + k.y, h.p[2] + f[2] * k.d];
     faceMenu(c, W2);
@@ -2383,14 +2390,15 @@
   }
   function dragMenu(src, hit) {
     if (S.vtab === 'draw' && hit.px != null) { ink.last = null; if (!ink.used) ink.v.fill(0); if (inkAt(hit.px, hit.py)) { ink.src = src; return true; } }
-    if (shelfOn() && S.menuOpen) { swipe.src = src; swipe.x = hit.px; return true; }
+    if ((shelfOn() || cardsOn()) && S.menuOpen) { swipe.src = src; swipe.x = hit.px; return true; }
     if (boardOn() || !menuPose) return false; menuDrag = { src, t: hit.t, off: sub(menuPose.c, hit.p) }; haptic(src, 0.3); return true; }
   function dragStep(frame) {
     const h = S.lastHeadPose; if (!h) return;
+    if (wb.drag) { const q = rayOf(wb.drag.src, frame); if (q && wb.pose && wb.pose.c) { const at = [0, 1, 2].map((i) => q.o[i] + q.d[i] * wb.drag.t + wb.drag.off[i]); wb.pose.c = at; wb.pose.f = norm([h.p[0] - at[0], 0, h.p[2] - at[2]]); } else wb.drag = null; }
     if (!S.menuOpen) { menuDrag = null; ink.src = null; swipe.src = null; return; }
     if (ink.src) { const q = rayOf(ink.src, frame), p = q && pickMenu(q.o, q.d); if (p) inkAt(p.px, p.py); return; }
     if (swipe.src) { const q = rayOf(swipe.src, frame), p = q && pickMenu(q.o, q.d); if (p && Math.abs(p.px - swipe.x) > 150) { shelfPage(p.px < swipe.x ? 1 : -1); swipe.x = p.px; } return; }
-    if (S.vtab === 'pick') for (const src of frame.session.inputSources) { const a = src.gamepad && src.gamepad.axes, x = a ? (Math.abs(a[2] || 0) > Math.abs(a[3] || 0) ? a[2] : a[3]) || 0 : 0, now = performance.now(); if (Math.abs(x) > 0.6 && now - swipe.at > 380) { swipe.at = now; if (shelfOn()) shelfPage(Math.sign(x)); else { picks.page = Math.max(0, picks.page + Math.sign(x)); S.menuDirty = true; } haptic(src, 0.3); } }
+    if (S.vtab === 'pick' || cardsOn()) for (const src of frame.session.inputSources) { const a = src.gamepad && src.gamepad.axes, x = a ? (Math.abs(a[2] || 0) > Math.abs(a[3] || 0) ? a[2] : a[3]) || 0 : 0, now = performance.now(); if (Math.abs(x) > 0.6 && now - swipe.at > 380) { swipe.at = now; if (shelfOn() || cardsOn()) shelfPage(Math.sign(x)); else { picks.page = Math.max(0, picks.page + Math.sign(x)); S.menuDirty = true; } haptic(src, 0.3); } }
     // Left far behind, it is no longer read; it only kept the console away.
     if (menuPose && !boardOn() && len(sub(menuPose.c, h.p)) > 3) { S.menuOpen = false; S.vtab = 'quick'; menuDrag = null; return; }
     const g = menuDrag, ray = g && rayOf(g.src, frame); if (!ray || !menuPose) return;
@@ -2399,6 +2407,7 @@
     menuAt[menuKind()] = { a: Math.atan2(d[0] * -h.fw[2] + d[2] * h.fw[0], d[0] * h.fw[0] + d[2] * h.fw[2]), y: d[1], d: far };
   }
   function dropMenu(src) {
+    if (wb.drag && wb.drag.src === src) { wb.drag = null; return true; }
     if (ink.src === src) { ink.src = null; ink.last = null; askInput({ drawing: [...ink.v].map((v) => Math.round(v * 9)).join('') }); return true; }
     if (swipe.src === src) { swipe.src = null; return true; }
     if (!menuDrag || menuDrag.src !== src) return false; menuDrag = null; return true; }
@@ -3228,7 +3237,7 @@
     let n = 0, xx = 0, zz = 0, xz = 0; for (let i = 0; S.nodes.has('ca' + (i + 4)); i++) { const d = sub(S.nodes.get('ca' + (i + 4)).p, S.nodes.get('ca' + i).p); n++; xx += d[0] * d[0]; zz += d[2] * d[2]; xz += d[0] * d[2]; }
     return n < 2 ? 0 : 0.5 * Math.atan2(2 * xz, xx - zz) + 0.45;
   }
-  function placeFront() {
+  function placeFront() { if (S.session && focus.stack.length && wb.pose && wb.pose.view === S.state.view) return;
     const h = S.lastHeadPose; if (!h) { S.needPlace = true; return; }
     S.needPlace = false;
     const b = modelBox(), sc = Math.min(1.55 / Math.max(0.05, b.hi - b.lo), (S.nodes.has('ca0') ? 1.0 : /^algorithm/.test(S.family || '') ? 1.05 : S.family === 'network' ? 1.5 : S.nodes.has('r0') ? 1.15 : 0.85) / b.r, 4), dist = (S.family === 'network' ? 0.95 : 1.35) + b.r * sc;
@@ -3314,6 +3323,57 @@
     if (rich.kind !== 'algorithm' || S.mode === '2d' || inside.on || !S.timeline || S.timeline.count < 2 || !/ — /.test(S.title || '')) return;
     const b = modelBox(), c = b.c || [0, 0, 0], [name, ...note] = S.title.split(' — '); drawTag(proj, view, 'step', name + '  ' + S.timeline.position + ' / ' + S.timeline.count, note.join(' — '), '#ffd479', [c[0], b.hi + 0.2 / place.scale, c[2]], 0.078);
   }
+  // How a text becomes numbers, as four steps going up and away from you: the letters; the letters
+  // joining pair by pair, in the order the tokenizer learned; the number of each piece; and the row
+  // of values that number picks. A column keeps its colour and its place on every step.
+  const tok = { on: false, text: '', data: null, asked: '', at: 0, step: 0, page: 0, rows: [], key: [], cables: new Map() };
+  const TOK_C = ['#7db4ff', '#ffb454', '#5fd6a8', '#ff8fb1', '#c4a2ff', '#ffd479', '#7de3ff', '#a3e635'], TOK_FIT = 25;
+  function tokSay(text) { tok.text = text; tok.data = null; tok.asked = ''; tok.page = 0; const a = viewAction('tokenize'); if (a) ask(a.name, { text }); }
+  function tokTick(dt) {
+    const want = !!S.session && S.mode !== '2d' && S.source === 'Tokenization space' && !inside.on && !inLobby() && !focus.stack.length && !!tok.data;
+    if (S.session && S.source === 'Tokenization space') { const text = tok.text || (tok.text = asked(S.lastPrompt || '') || 'The tokenizer splits unbelievable words'); if (tok.asked !== text && S.connected) { tok.asked = text; ask('spaces.tokenize', { text }, (r) => { if (r && r.words && tok.asked === text) { tok.data = r; tok.pages = tokPages(r); tok.page = 0; tok.step = 0; tok.at = 0; tok.key = []; } }); } }
+    if (want !== tok.on) { tok.on = want; if (want) { S.play = true; tok.step = 0; tok.at = 0; } S.dirty = true; near.key = ''; S.labelsDirty = true; tok.c = null; labels.key = ''; } if (!want || S.menuOpen) return;
+    const W = tok.pages[tok.page], most = Math.max(...W.map((w) => w.steps.length)), all = most + 5; if (S.play) tok.at += dt * S.speed; if (tok.at > 0.9) { tok.at = 0; if (++tok.step > all) { tok.step = 0; tok.page = (tok.page + 1) % tok.pages.length; } }
+    tok.most = most;
+  }
+  const tokPages = (r) => { const P = [[]]; let n = 0; for (const w of r.words) { const l = w.chars.length + 0.6; if (n && n + l > TOK_FIT) { P.push([]); n = 0; } P[P.length - 1].push(w); n += l; } return P; };
+  function drawTok(proj, view) {
+    const h = S.lastHeadPose; if (!tok.on || !h || S.menuOpen) return; const words = tok.pages[tok.page], n = words.reduce((a, w) => a + w.chars.length + 0.6, 0), u = Math.min(84, 1960 / n), x0 = (2048 - n * u) / 2;
+    if (!tok.c) { tok.c = [h.p[0] + h.fw[0] * 1.55, h.p[1], h.p[2] + h.fw[2] * 1.55]; tok.f = [...h.fw]; }
+    // Where every piece stands now, letter by letter.
+    const L = []; let x = x0; const T4 = [];
+    for (const w of words) {
+      let sym = w.chars.map((ch, i) => ({ a: i, b: i + 1, t: ch })); const k = Math.min(w.steps.length, tok.step); for (let i = 0; i < k; i++) { const q = w.steps[i], l = sym[q.at], r = sym[q.at + 1]; if (l && r) sym.splice(q.at, 2, { a: l.a, b: r.b, t: q.text, now: i === tok.step - 1 }); }
+      const X = (a, b) => (w.rtl ? [x + (w.chars.length - b) * u, (b - a) * u] : [x + a * u, (b - a) * u]); w.chars.forEach((ch, i) => L.push([...X(i, i + 1), ch])); let a = 0; const P = w.path.map((b, i) => { const q = [...X(a, b), w.first + i, a, b]; a = b; return q; }); T4.push(...P);
+      for (const q of sym) { const own = P.find((z) => z[3] <= q.a && z[4] >= q.b); L.push([...X(q.a, q.b), q.t, own ? own[2] : -1, q.now, 1]); } x += (w.chars.length + 0.6) * u;
+    }
+    const letters = L.filter((q) => q.length === 3), pieces = L.filter((q) => q.length > 3), ids = tok.step > tok.most, rows = tok.step > tok.most + 1, col = (k) => TOK_C[k % TOK_C.length], clean = (t) => String(t).replace(/␣/g, '␣').replace(/[₀-₉]/g, '');
+    const said = words.flatMap((w) => (tok.step >= 1 && w.steps[tok.step - 1] ? [w.steps[tok.step - 1]] : [])).sort((a, b) => a.rank - b.rank)[0];
+    const heads = [[T('Your text, letter by letter'), ''], [T('Letters that often stand together are joined'), ids ? T('Done: these are its pieces') : said ? '“' + said.text + '” · ' + T('pair number') + ' ' + (said.rank + 1).toLocaleString() : ''], [T('Every piece has a number in the vocabulary'), tok.data.vocab.toLocaleString() + ' ' + T('pieces in all')], [T('The number picks a row of values: that is what the model reads'), '']];
+    const f = tok.f, rt = [-f[2], 0, f[0]], W = 0.92, H = W * 300 / 2048, quad = (c, U, V, tex, a) => { gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1f(quadProg.u.uAlpha, a); gl.uniform3fv(quadProg.u.uC, c); gl.uniform3fv(quadProg.u.uU, U); gl.uniform3fv(quadProg.u.uV, V); gl.drawArrays(gl.TRIANGLES, 0, 6); };
+    const at = (i) => [tok.c[0] + f[0] * i * 0.07, tok.c[1] - 0.3 + i * 0.32, tok.c[2] + f[2] * i * 0.07];
+    gl.activeTexture(gl.TEXTURE0);
+    for (let i = 0; i < 4; i++) {
+      const key = [tok.asked, tok.page, i === 0 ? '' : i === 1 ? tok.step : i === 2 ? ids : rows, S.lang, S.nodes.size].join('|'); if (!tok.rows[i]) { const cv = document.createElement('canvas'); cv.width = 2048; cv.height = 300; tok.rows[i] = { cv, tex: gl.createTexture() }; } if (tok.key[i] === key) continue; tok.key[i] = key;
+      const c = tok.rows[i].cv.getContext('2d'); c.clearRect(0, 0, 2048, 300); c.textBaseline = 'middle'; c.fillStyle = 'rgba(12,20,38,0.90)'; c.beginPath(); c.roundRect(4, 4, 2040, 292, 34); c.fill(); c.strokeStyle = 'rgba(125,180,255,0.45)'; c.lineWidth = 4; c.stroke();
+      const rtl = document.documentElement.dir === 'rtl'; c.direction = rtl ? 'rtl' : 'ltr'; c.textAlign = rtl ? 'right' : 'left'; c.fillStyle = '#7de3ff'; c.font = '700 44px system-ui, sans-serif'; c.fillText((i + 1) + '   ' + heads[i][0], rtl ? 2006 : 42, 52, 1300); c.textAlign = rtl ? 'left' : 'right'; c.fillStyle = '#ffd479'; c.fillText(heads[i][1], rtl ? 42 : 2006, 52, 680); c.textAlign = 'center'; c.direction = 'ltr';
+      const block = (a, w, t, fill, lit, tall = 128) => { c.fillStyle = 'rgba(0,0,0,0.45)'; c.beginPath(); c.roundRect(a + 3, 106, w - 6, tall + 16, 14); c.fill(); c.fillStyle = fill; c.beginPath(); c.roundRect(a + 3, 100, w - 6, tall, 14); c.fill(); c.fillStyle = 'rgba(255,255,255,0.22)'; c.beginPath(); c.roundRect(a + 8, 104, w - 16, 12, 6); c.fill(); if (lit) { c.strokeStyle = '#ffffff'; c.lineWidth = 7; c.beginPath(); c.roundRect(a + 3, 100, w - 6, tall, 14); c.stroke(); } c.fillStyle = '#081222'; let z = 58; c.font = '700 ' + z + 'px system-ui, sans-serif'; const m = c.measureText(t).width; if (m > w - 16) { z = Math.max(20, z * (w - 16) / m); c.font = '700 ' + z + 'px system-ui, sans-serif'; } c.fillText(t, a + w / 2, 100 + tall / 2 + 4, w - 10); };
+      if (i === 0) for (let q = 0; q < letters.length; q++) { let [a, w, t] = letters[q]; while (q + 1 < letters.length && /[₂-₉]$/.test(letters[q + 1][2])) { q++; a = Math.min(a, letters[q][0]); w += letters[q][1]; } block(a, w, clean(t), '#c9d8ee'); }   // a letter kept as two or more bytes is one letter here
+      if (i === 1) for (const [a, w, t, k, now] of pieces) block(a, w, /[₁-₉]$/.test(t) ? t : clean(t), k >= 0 && (now || ids || t.length > 1) ? col(k) : '#8fa3bf', now);
+      if (i === 2) for (const [a, w, k] of T4) { if (ids) block(a, w, String((tok.data.tokens[k] || {}).id ?? ''), col(k)); else { c.strokeStyle = 'rgba(140,170,215,0.4)'; c.lineWidth = 3; c.setLineDash([10, 8]); c.beginPath(); c.roundRect(a + 5, 102, w - 10, 124, 14); c.stroke(); c.setLineDash([]); } }
+      if (i === 3) for (const [a, w, k] of T4) { const id = (tok.data.tokens[k] || {}).id, e = [...S.nodes.values()].find((q) => q.k === 'panel' && q.t && q.t.unit === id && q.v && q.v.length), v = e ? e.v : null, m = Math.max(2, Math.floor((w - 12) / 26)); for (let r = 0; r < 5; r++) for (let q = 0; q < m; q++) { const g = v ? v[(r * m + q) % v.length] : null; c.fillStyle = !rows || g == null ? 'rgba(140,170,215,0.16)' : 'rgb(' + spectrum(0.5 + Math.max(-0.5, Math.min(0.5, g * 0.5 / (tokMax(v) || 1)))).map((z) => Math.round(z * 255)).join(',') + ')'; c.beginPath(); c.roundRect(a + 6 + q * (w - 12) / m, 98 + r * 32, (w - 12) / m - 3, 28, 5); c.fill(); } c.fillStyle = col(k); c.fillRect(a + 6, 266, w - 12, 8); }
+      gl.bindTexture(gl.TEXTURE_2D, tok.rows[i].tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, tok.rows[i].cv); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    }
+    gl.useProgram(quadProg.p); gl.uniformMatrix4fv(quadProg.u.uProj, false, proj); gl.uniformMatrix4fv(quadProg.u.uView, false, view); gl.uniformMatrix4fv(quadProg.u.uModel, false, M.ident()); gl.uniform1f(quadProg.u.uScale, 1); gl.uniform1i(quadProg.u.uBill, 0); gl.uniform1i(quadProg.u.uTex, 0); gl.bindVertexArray(labels.vao); gl.disable(gl.CULL_FACE);
+    for (let i = 3; i >= 0; i--) {
+      const c = at(i), U = rt.map((v) => v * W), V = [0, H, 0]; gl.depthMask(false); quad(c, U, V, tok.rows[i].tex, 1); gl.depthMask(true); const on = i === 0 ? tok.step > 0 : i === 1 ? ids : rows; if (i > 2 || !on) continue;
+      // A band from each piece to its place on the next step.
+      const d = at(i + 1); for (const [a, w, k] of T4) { const e = ((a + w / 2) / 1024 - 1) * W, A = [c[0] + rt[0] * e, c[1] + H, c[2] + rt[2] * e], B = [d[0] + rt[0] * e, d[1] - H, d[2] + rt[2] * e], mid = A.map((v, q) => (v + B[q]) / 2), half = B.map((v, q) => (v - A[q]) / 2), g = w / 2048 * W * 0.42; quad(mid, rt.map((v) => v * g), half, tokSolid(col(k)), 0.55); }
+    }
+    gl.uniform1f(quadProg.u.uAlpha, 1);
+  }
+  const tokMax = (v) => { let m = 0; for (const x of v) m = Math.max(m, Math.abs(x)); return m; };
+  function tokSolid(c) { let t = tok.cables.get(c); if (!t) { t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([...hex(c).map((v) => Math.round(v * 255)), 255])); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); tok.cables.set(c, t); } return t; }
   // A row as people read it: its words, then its numbers; not the file's own notation.
   function rowText(d) {
     let o = null; try { o = JSON.parse(String(d)); } catch (_) { return String(d).split('\n')[0]; } if (!o || typeof o !== 'object') return String(o);
@@ -3562,7 +3622,7 @@
     const k = Math.min(1, dt * 2.6); fly.v = fly.v.map((v, i) => v + (want[i] - v) * k); if (len(fly.v) > 0.02) rigMove(fly.v.map((v) => v * dt)); if (turn) rigTurn(Math.max(-1.4, Math.min(1.4, turn)) * dt);
     comfort.k = Math.max(comfort.k, comfort.on ? Math.min(0.35, len(fly.v) / 16) : 0);
     // Round the outside as well as through it, but not out of sight of it.
-    const m = toModel(), span = hall.on ? 3 * place.scale : 3 * (dive.reach || 4.5); if (m && m.far > span) rigMove(m.dir.map((v) => v * (m.far - span)));
+    const m = toModel(), span = hall.on ? 3 * place.scale : 3 * (dive.reach || 4.5); if (m && m.far > span) { leftIt(); return; }
     const y = h.p[1] - place.pos[1], lo = hall.on ? (hall.Y(0) - 0.6) * place.scale : -3 * span, hi = hall.on ? (hall.top + 0.9) * place.scale : 3 * span; if (y < lo) rigMove([0, lo - y, 0]); else if (y > hi) rigMove([0, hi - y, 0]);
     if (hall.on) inside.layer = Math.max(0, Math.min(hall.layers - 1, Math.floor((y / place.scale - hall.y0) / hall.step)));
   }
@@ -3573,10 +3633,40 @@
   // Inside, always in view: which layer you are at, and the word the model would say there.
   const guide = { fw: null, l: -1, text: '', at: 0 };
   function drawGuide(proj, view) {
-    const h = S.lastHeadPose; if (!h || !dive.on || !hall.on || S.menuOpen || away.still < 0.6) { guide.fw = null; return; }
+    const h = S.lastHeadPose, now = performance.now(); if (!h || S.mode === '2d' || S.menuOpen || journey.on || away.still < 0.6 || !S.nodes.size || inLobby()) { guide.fw = null; return; }
+    if (focus.stack.length) return;   // the board of the part says it
+    if (!inside.on) { drawPlacard(proj, view); return; }
     guide.fw = guide.fw ? norm(guide.fw.map((v, i) => v + (h.fw[i] - v) * 0.05)) : [...h.fw];
-    const now = performance.now(); if (now - guide.at > 300) { guide.at = now; const n = S.nodes.get('L' + inside.layer), g = n && /guess “(.*?)” (\d+%)/.exec(n.d || ''); guide.l = inside.layer; guide.text = g ? T('Next word here') + ': “' + g[1].trim() + '”  ' + g[2] : T('One step of the model: every word passes through it'); }
-    drawTag(proj, view, 'guide', T('layer') + ' ' + guide.l + ' / ' + (hall.layers - 1), guide.text, '#7de3ff', [h.p[0] + guide.fw[0] * 1.6, h.p[1] + 0.46, h.p[2] + guide.fw[2] * 1.6], 0.062, true);
+    if (now - guide.at > 300) {
+      guide.at = now;
+      if (hall.on) { const n = S.nodes.get('L' + inside.layer), g = n && /guess “(.*?)” (\d+%)/.exec(n.d || ''); guide.head = T('layer') + ' ' + inside.layer + ' / ' + (hall.layers - 1); guide.text = g ? T('Next word here') + ': “' + g[1].trim() + '”  ' + g[2] : T('One step of the model: every word passes through it'); }
+      else { let best = null, low = 1e9; for (const n of shownParts().n) { if (!n.l && !n.d || n.k === 'label') continue; const w = M.point(modelMatrix(), n.p), d = sub(w, h.p), r = len(d); if (r > 5 || r < 0.05) continue; const v = r * (1 + 6 * (1 - dot(d, h.fw) / r)); if (v < low) { low = v; best = n; } } guide.head = placeSay()[0]; guide.text = best ? partTitle(best) + (plainly(best) ? ' · ' + plainly(best) : '') : placeSay()[1]; }
+    }
+    drawTag(proj, view, 'guide', guide.head, guide.text, '#7de3ff', [h.p[0] + guide.fw[0] * 1.6, h.p[1] + 0.46, h.p[2] + guide.fw[2] * 1.6], 0.062, true);
+  }
+  // The name of the place you are in, and what it shows, in a sentence.
+  function placeSay() {
+    const st = S.state, v = st.view || S.source, i = (st.views || []).indexOf(v), hint = (st.view_hints || [])[i] || '', live = worldOf(v) === 'Live';
+    return [live ? [st.kind, st.model_title || st.model].filter(Boolean).join(' · ') : roomLabel(v), live && st.about || hint];
+  }
+  const placard = { cv: null, tex: null, key: '', h: 1, at: null };
+  function drawPlacard(proj, view) {
+    if (journey.on || rich.kind === 'data' && S.nodes.has('about')) return;   // the data tells it itself
+    const [head, text] = placeSay(), h = S.lastHeadPose; if (!head) return; const key = head + '|' + text;
+    if (!placard.cv) { placard.cv = document.createElement('canvas'); placard.cv.width = 1024; placard.cv.height = 256; placard.tex = gl.createTexture(); }
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, placard.tex);
+    if (key !== placard.key) {
+      placard.key = key; const c = placard.cv.getContext('2d'), rtl = document.documentElement.dir === 'rtl'; c.clearRect(0, 0, 1024, 256); c.direction = rtl ? 'rtl' : 'ltr'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.font = '500 31px system-ui, sans-serif'; const L = ['']; for (const w of String(text).split(/\s+/)) { const k = L.length - 1; if (L[k] && c.measureText(L[k] + ' ' + w).width > 930) L.push(w); else L[k] = L[k] ? L[k] + ' ' + w : w; } if (L.length > 3) { L.length = 3; L[2] += ' …'; }
+      const rows = text ? L.length : 0, H = 84 + rows * 40; placard.h = H; c.fillStyle = 'rgba(10,18,34,0.86)'; c.beginPath(); c.roundRect(3, 256 - H + 3, 1018, H - 6, 26); c.fill(); c.strokeStyle = 'rgba(125,227,255,0.55)'; c.lineWidth = 3; c.stroke();
+      c.fillStyle = '#7de3ff'; c.font = '800 42px system-ui, sans-serif'; c.fillText(head, 512, 256 - H + 44, 960); c.fillStyle = '#e8f1ff'; c.font = '500 31px system-ui, sans-serif'; for (let i = 0; i < rows; i++) c.fillText(L[i], 512, 256 - H + 92 + i * 40, 970);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, placard.cv); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    }
+    // Over the model, no higher than one can read without bending the neck; always the same size to the eye.
+    const b = modelBox(), q = M.point(modelMatrix(), [b.c ? b.c[0] : 0, b.hi, b.c ? b.c[2] : 0]), d = [q[0] - h.p[0], 0, q[2] - h.p[2]], far = len(d), side = netOn() || hall.on, dir = turned(far > 0.3 ? d.map((v) => v / far) : h.fw, side ? 0.36 : 0), r = Math.max(1.3, Math.min(far, 3.2)), W = (side ? 0.21 : 0.27) * r, V = W * 0.25, over = rich.kind === 'algorithm' || netOn() ? 0.13 * r : tok.on ? 9 : 0.03 * r;
+    const y = (netOn() || hall.on ? h.p[1] + 0.4 * r : Math.max(h.p[1] + 0.12 * r, Math.min(h.p[1] + (tok.on ? 0.53 : 0.46) * r, h.p[1] + (q[1] - h.p[1]) * r / Math.max(r, far) + over))) + V, at = [h.p[0] + dir[0] * r, y, h.p[2] + dir[2] * r]; placard.at = placard.at && len(sub(at, placard.at)) < 1.5 ? placard.at.map((v, i) => v + (at[i] - v) * 0.12) : at; const c = placard.at, f = norm([h.p[0] - c[0], 0, h.p[2] - c[2]]);
+    gl.useProgram(quadProg.p); gl.uniformMatrix4fv(quadProg.u.uProj, false, proj); gl.uniformMatrix4fv(quadProg.u.uView, false, view); gl.uniformMatrix4fv(quadProg.u.uModel, false, M.ident()); gl.uniform1f(quadProg.u.uScale, 1); gl.uniform1i(quadProg.u.uBill, 0); gl.uniform1f(quadProg.u.uAlpha, 1); gl.uniform1i(quadProg.u.uTex, 0);
+    gl.uniform3fv(quadProg.u.uC, c); gl.uniform3fv(quadProg.u.uU, [f[2] * W, 0, -f[0] * W]); gl.uniform3fv(quadProg.u.uV, [0, V, 0]); gl.bindVertexArray(labels.vao); gl.depthMask(false); gl.drawArrays(gl.TRIANGLES, 0, 6); gl.depthMask(true);
   }
   function diveStep(frame, dt) {
     if (!dive.on) { fly.on = false; return; } if (dt <= 0) return;
@@ -3594,10 +3684,10 @@
     const sp = len(dive.v); if (sp > 7) dive.v = dive.v.map((v) => v * 7 / sp);
     if (sp > 0.01) rigMove(dive.v.map((v) => v * dt));
     // Do not lose the model: swim no further than a little outside it.
-    const h = S.lastHeadPose; if (h && !hall.on) { const m = toModel(); if (m && m.far > 1.9 * dive.reach && !grabs.size) { popOut('lost'); return; } }
+    const h = S.lastHeadPose; if (h && !hall.on) { const m = toModel(); if (m && m.far > 1.45 * dive.reach && !grabs.size) { leftIt(); return; } }
     if (h && hall.on) {
       const d = [h.p[0] - place.pos[0], 0, h.p[2] - place.pos[2]], far = len(d), max = 1.9 * place.scale, y = (h.p[1] - place.pos[1]) / place.scale, lo = hall.Y(0) - 0.35, hi = hall.top + 0.5;
-      if (far > 1.55 * place.scale && !grabs.size) { popOut('lost'); return; }
+      if (far > 1.3 * place.scale && !grabs.size) { leftIt(); return; }
       const fix = [far > max ? d[0] * (max / far - 1) : 0, y < lo ? (lo - y) * place.scale : y > hi ? (hi - y) * place.scale : 0, far > max ? d[2] * (max / far - 1) : 0]; if (len(fix) > 1e-4) rigMove(fix);
       inside.layer = Math.max(0, Math.min(hall.layers - 1, Math.floor((y - hall.y0) / hall.step)));
       if (inside.layer !== dive.layer) { dive.layer = inside.layer; for (const src of grabs.keys()) haptic(src, 0.15); }
@@ -4289,7 +4379,7 @@
   const netAt = () => Math.max(-1, Math.min(net.n, Math.floor(net.front + 0.15)));
   // What is happening at the place the signal has reached, with its number running up.
   function drawNetSay(proj, view) {
-    if (!netOn() || S.mode === '2d' || inside.on || S.menuOpen || !net.b || !net.stages.length || net.front < -0.95) return; const now = performance.now(), i = netAt(), b = net.b, c = b.c || [0, 0, 0], done = i >= net.n;
+    if (!netOn() || S.mode === '2d' || inside.on || S.menuOpen || journey.on || !net.b || !net.stages.length || net.front < -0.95) return; const now = performance.now(), i = netAt(), b = net.b, c = b.c || [0, 0, 0], done = i >= net.n;
     if (now - net.sayAt > 90 || net.sayI !== i) {
       net.sayAt = now; net.sayI = i; const t = Math.max(0, Math.min(1, (net.front + 0.15 - i) * 1.3)), up = t * t * (3 - 2 * t);
       if (i < 0) net.say = [T('What goes in'), net.words || '●']; else if (done) { const p = net.best && (net.best.v || [0])[0]; net.say = net.best ? [T('Answer'), String(net.best.l || '').replace(/\s*\d+%$/, '') + '   ' + Math.round(100 * p * up) + '%'] : S.state.kind && net.stages.some((s) => s.op === 'ConvTranspose') ? [T('Answer'), T('The picture, drawn again')] : ((r, z) => (r ? [T('Answer'), r[0].trim()] : [z.say, net.n + ' / ' + net.n + '   ' + (z.name || z.op)]))(/[^·(]*\d+\/\d+/.exec(S.title || ''), net.stages[net.n - 1]); } else { const s = net.stages[i]; net.say = [s.say, (i + 1) + ' / ' + net.n + '   ' + (s.name || s.op) + (s.top == null ? '' : '   ' + (s.top * up).toFixed(2))]; }
@@ -4312,7 +4402,7 @@
   }
   const keyCard = { cv: null, tex: null, key: '', h: 1 };
   function drawKey(proj, view) {
-    const h = S.lastHeadPose; if (!h || inLobby() || S.mode === '2d' || inside.on || S.menuOpen || !S.nodes.size) return; const rows = keyRows(); if (!rows) return;
+    const h = S.lastHeadPose; if (!h || inLobby() || S.mode === '2d' || inside.on || S.menuOpen || journey.on || focus.stack.length || !S.nodes.size) return; const rows = keyRows(); if (!rows) return;
     if (!keyCard.cv) { keyCard.cv = document.createElement('canvas'); keyCard.cv.width = 768; keyCard.cv.height = 512; keyCard.tex = gl.createTexture(); }
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, keyCard.tex); const key = JSON.stringify(rows);
     if (key !== keyCard.key) {
@@ -4332,7 +4422,7 @@
   // is still at work.
   const runCard = { cv: null, tex: null, key: '', at: 0 };
   function drawRun(proj, view) {
-    const h = S.lastHeadPose, m = !h || !hall.on && !netOn() || !S.session || inLobby() || inside.on || S.menuOpen || journey.on ? null : toModel(), N = netOn(); if (!m || !(N ? net.stages.length : hall.ang.size)) return;
+    const h = S.lastHeadPose, m = !h || !hall.on && !netOn() || !S.session || inLobby() || inside.on || S.menuOpen || journey.on || focus.stack.length ? null : toModel(), N = netOn(); if (!m || !(N ? net.stages.length : hall.ang.size)) return;
     if (!runCard.cv) { runCard.cv = document.createElement('canvas'); runCard.cv.width = 768; runCard.cv.height = 512; runCard.tex = gl.createTexture(); }
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, runCard.tex); const now = performance.now();
     if (!runCard.key || now - runCard.at > 200) {
@@ -4361,7 +4451,7 @@
   }
   // The entrance: four doors, each to a world of its own. Inside a world there is only that world;
   // Home brings you back to the doors.
-  const PLACES = [['Live', 'AI models', -48, '#7db4ff'], ['Algorithms', 'Algorithms', -16, '#ffb454'], ['Datasets 3-D', 'Datasets', 16, '#5fd6a8'], ['Bioinformatics', 'Biology', 48, '#ff8fb1']], AWAY = 3.4;
+  const PLACES = [['Live', 'AI models', -48, '#7db4ff'], ['Algorithms', 'Algorithms', -16, '#ffb454'], ['Datasets 3-D', 'Datasets', 16, '#5fd6a8'], ['Bioinformatics', 'Bioinformatics', 48, '#ff8fb1']], AWAY = 3.4;
   const exhibits = new Map(), asked3d = new Set(), lobby = { on: false };
   // Networks that are not language models have their live view under another name.
   const modelView = () => { const v = S.state.views || []; return v.includes('Live network') && !v.includes('Live') ? 'Live network' : 'Live'; };
@@ -4498,7 +4588,7 @@
   // Start here: the app's lessons, drawn by the app and shown on this board; the beam works the
   // sliders and the answers. The board also shows the running equations.
   const learn = { data: null, at: null, step: 0, t: 0, was: 0, play: true, hand: null, answer: -1, img: null, busy: false, page: 0, level: -1, chapter: -1, voice: null, said: '', last: 0, key: '', eq: { on: false, img: null, count: 0, step: 0, title: '' } }, PIC = [20, 98, 984, 600];
-  const boardOn = () => shelfOn() || S.vtab === 'learn' || S.vtab === 'maths';
+  const boardOn = () => shelfOn() || cardsOn() || S.vtab === 'learn' || S.vtab === 'maths' || S.vtab === 'ask' || S.vtab === 'page';
   function openBoard(tab) { S.vtab = tab; S.menuOpen = true; S.menuFixed = false; menuPose = null; S.menuDirty = true; }
   function shutBoard() { hush(); S.menuOpen = false; S.vtab = 'quick'; return ' '; }
   function openLearn() { fetchLessons(); syncLessons(); openBoard('learn'); if (learn.at) goStep(learn.step); else { learn.page = 0; learn.chapter = learn.level = -1; learn.project = null; } }
@@ -4611,11 +4701,24 @@
   function onComputer(name, args, view) { S.menuOpen = false; S.vtab = 'quick'; S.play = true; toast(T('Running on the computer…'), 2500); ask(name, args, (r, err) => { if (err) { toast(err, 5000); return; } if (view && S.state.view !== view) openRoom(view); }); }
   // The shelf of models: one card for each, with a small moving picture of what that kind of model
   // does, so it can be told from the others without reading.
+  const cardsOn = () => /^(quick|rooms|tools)$/.test(S.vtab || 'quick');
   const shelfOn = () => S.vtab === 'pick' && (worldOf(S.state.view) || 'Live') === 'Live';
-  const MOTIONS = { language: '#7db4ff', digits: '#ff7a59', autoencoder: '#c77dff', dense: '#38d6e8', text: '#ff8fb1', wave: '#5fd6a8', transformer: '#ffb454', graph: '#6ee7b7', molecule: '#fda4af', diffusion: '#e879f9', audio: '#34d399', embed: '#93c5fd', tree: '#a3e635', image: '#ff7a59' };
+  const MOTIONS = { language: '#7db4ff', digits: '#ff7a59', autoencoder: '#c77dff', dense: '#38d6e8', text: '#ff8fb1', wave: '#5fd6a8', transformer: '#ffb454', graph: '#6ee7b7', molecule: '#fda4af', diffusion: '#e879f9', audio: '#34d399', embed: '#93c5fd', tree: '#a3e635', image: '#ff7a59', experts: '#ffb454', code: '#7dd3fc', chat: '#8fd0ff', look: '#c4a2ff', map: '#c4a2ff', keys: '#9fb4ff', tools: '#fbbf24', enter: '#7de3ff', leave: '#7de3ff', fly: '#7de3ff', centre: '#7de3ff', journey: '#ffd479', alone: '#ff8fb1', maths: '#ffd479', lesson: '#5fd6a8', ask: '#c4a2ff', run: '#7de3a0', size: '#fbbf24', cut: '#ff7a7a', save: '#5fd6a8', eye: '#93c5fd', lock: '#fbbf24', helix: '#ff8fb1', bars: '#ffb454', cloud: '#5fd6a8', weights: '#e879f9', words: '#7db4ff' };
   function motionOf(m) {
     if (m.example) return MOTIONS[m.id] ? m.id : 'dense';
     const k = ((m.purpose || m.kind) + ' ' + m.name).toLowerCase(), has = (r) => r.test(k);
+    if (has(/\bmoe\b|mixtral|experts/)) return 'experts';
+    if (has(/write code|coder|starcoder|codellama/)) return 'code';
+    if (has(/aloud|music|sound|\bclap\b/)) return 'audio';
+    if (has(/match pictures|about a picture|vision-language|\bvl\b|vlm|llava|clip/)) return 'look';
+    if (has(/make a picture/)) return 'diffusion';
+    if (has(/the future|chronos|mamba|rwkv/)) return 'wave';
+    if (has(/a table/)) return 'tree';
+    if (has(/dna|nucleotide|rna\b/)) return 'helix';
+    if (has(/play a game/)) return 'run';
+    if (has(/understand a text|sentiment|emotion/)) return 'text';
+    if (has(/translate|shorten/)) return 'words';
+    if (has(/^chat|instruct|\bchat\b/)) return 'chat';
     return has(/diffus|flux|sdxl|stable/) ? 'diffusion' : has(/speech|audio|whisper|tts|voice/) ? 'audio' : has(/embed|bert|encoder|rerank/) ? 'embed' : has(/tree|forest|boost|xgb|lightgbm|linear|tabular/) ? 'tree' : has(/graph|gnn|gcn/) ? 'graph' : has(/protein|esm|molec|cell/) ? 'molecule' : has(/recurrent|lstm|gru|rnn/) ? 'wave' : has(/vision|image|picture|cnn|conv|yolo|vit|resnet/) ? 'image' : has(/language|text|gguf|llama|qwen|gemma|mistral|gpt|phi|causal|chat/) ? 'language' : 'dense';
   }
   // Drawn in a box 300 wide and 104 high; `t` in seconds. Each tells its story in about four seconds.
@@ -4671,8 +4774,140 @@
       const k = ease(t / 4 % 1 * 1.7); for (let i = 0; i < 27; i++) { const g = i % 3, a = i * 2.4, r = 6 + (i * 7 % 11) * 1.6, p = [24 + (i * 73 % 252), 12 + (i * 41 % 80)], q = [[60, 34], [150, 74], [240, 34]][g], z = [q[0] + r * Math.cos(a) * 1.4, q[1] + r * Math.sin(a)]; ball(p[0] + (z[0] - p[0]) * k, p[1] + (z[1] - p[1]) * k, 5, ['#ff8f5a', '#5fe3a1', '#6aa8ff'][g], k * 0.6); }
     } else if (id === 'tree') {
       const turn = Math.floor(t / 2.4), k = t / 2.4 % 1 * 3.6, X = (d, i) => 150 + (i - (2 ** d - 1) / 2) * (250 / 2 ** d), Y = (d) => 14 + d * 26, way = [0, (turn * 5 + 1) % 2, 0, 0]; way[2] = way[1] * 2 + (turn * 3 % 2); way[3] = way[2] * 2 + (turn >> 1) % 2; for (let d = 0; d < 3; d++) for (let i = 0; i < 2 ** d; i++) for (const s of [0, 1]) { const on = way[d] === i && way[d + 1] === i * 2 + s && k > d + 0.5; line([[X(d, i), Y(d)], [X(d + 1, i * 2 + s), Y(d + 1)]], on ? '#ffd166' : faint, on ? 4 : 2); } for (let d = 0; d < 4; d++) for (let i = 0; i < 2 ** d; i++) { const on = way[d] === i && k > d; ball(X(d, i), Y(d), d === 3 ? 7 : 8, on ? '#ffd166' : d === 3 ? (i % 3 ? '#a3e635' : '#38d6e8') : '#6b83a6', on ? 1 : 0); }
+    } else if (id === 'experts') {
+      // A word comes; two of the eight specialists are asked, the others rest.
+      const n = Math.floor(t / 1.6), k = ease(t / 1.6 % 1 * 1.8), on = [n * 3 % 8, (n * 5 + 2) % 8]; box(8, 38, 52, 28, 8, 'rgba(125,180,255,0.45)'); words(['sky', 'if', '7×8', 'oui'][n % 4], 34, 53, 18, ink);
+      for (let i = 0; i < 8; i++) { const X = 128 + (i % 4) * 44, Y = i < 4 ? 30 : 76, q = on.includes(i); line([[60, 52], [X - 16, Y]], q ? 'rgba(255,180,84,' + (0.2 + 0.8 * k) + ')' : 'rgba(140,170,215,0.13)', q ? 4 : 1.5); box(X - 15, Y - 15, 30, 30, 9, q && k > 0.5 ? col : 'rgba(120,160,220,0.22)'); }
+    } else if (id === 'code') {
+      const L = [['def ', 'sum', '(a, b):'], ['    ', 'return ', 'a + b'], ['print', '(sum(2, 3))', '']], C = ['#c4a2ff', '#7dd3fc', '#e8f1ff'], n = Math.floor(t * 9) % 46; let left = n; c.textAlign = 'left'; c.font = '600 19px ui-monospace, monospace'; L.forEach((r, i) => { let a = 22; r.forEach((w, j) => { const q = w.slice(0, Math.max(0, left)); left -= w.length; c.fillStyle = C[j]; c.fillText(q, a, 24 + i * 28); a += c.measureText(w).width; }); }); if (n > 36) { c.fillStyle = '#7de3a0'; c.fillText('→ 5', 236, 80); }
+    } else if (id === 'chat') {
+      const k = t / 3.6 % 1 * 1.3; box(12, 10, 150, 32, 14, 'rgba(125,180,255,0.35)'); box(28, 22, 104, 7, 3, ink); if (k > 0.3) { box(118, 56, 170, 36, 14, 'rgba(143,208,255,0.20)'); const e = Math.floor(cl((k - 0.35) * 1.6) * 6); for (let i = 0; i < e; i++) box(134 + i % 3 * 46, 65 + Math.floor(i / 3) * 12, 38, 7, 3, col); }
+    } else if (id === 'look' || id === 'eye') {
+      const k = t / 3.4 % 1, a = 60 + 180 * (0.5 - 0.5 * Math.cos(k * TAU)); ['#5fd6a8', '#ffb454', '#ff8fb1', '#7db4ff', '#c4a2ff'].forEach((f, i) => { const X = 36 + i * 57, g = cl(1 - Math.abs(a - X) / 34); ball(X, 52, 9 + 9 * g, f, g); }); c.strokeStyle = '#ffffff'; c.lineWidth = 4; c.beginPath(); c.arc(a, 52, 28, 0, TAU); c.stroke(); line([[a + 20, 72], [a + 36, 90]], '#ffffff', 6);
+    } else if (id === 'map') {
+      const P = [[40, 74], [94, 30], [150, 66], [208, 26], [262, 70]], k = t / 4 % 1 * 4.6; line(P, faint, 3); P.forEach((p, i) => { const g = cl(k - i + 0.6); ball(p[0], p[1], 9 + 3 * cl(1 - Math.abs(k - i)), g > 0.5 ? ['#7db4ff', '#ffb454', '#5fd6a8', '#ff8fb1', '#c4a2ff'][i] : '#5b7ba6', cl(1 - Math.abs(k - i))); }); const i = Math.min(3, Math.floor(k)), f = ease(k - i), a = P[i], b = P[i + 1]; ball(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f - 4, 5, '#ffffff', 1);
+    } else if (id === 'keys' || id === 'words') {
+      const W = 'hello world', n = Math.floor(t * 4) % 16; for (let r = 0; r < 2; r++) for (let i = 0; i < 10; i++) { const on = n < W.length && (W.charCodeAt(n) * 7) % 20 === r * 10 + i; box(24 + i * 26 + r * 6, 50 + r * 25, 21, 20, 4, on ? col : 'rgba(140,170,215,0.25)'); } c.textAlign = 'left'; words(W.slice(0, Math.min(n, W.length)) + '▏', 150, 26, 24, ink);
+    } else if (id === 'tools') {
+      for (let i = 0; i < 4; i++) { const v = 0.5 + 0.42 * Math.sin(t * (0.9 + i * 0.23) + i * 1.7), Y = 16 + i * 24; line([[34, Y], [266, Y]], faint, 5); line([[34, Y], [34 + 232 * v, Y]], col, 5); ball(34 + 232 * v, Y, 8, '#ffffff', 0); }
+    } else if (id === 'enter' || id === 'leave' || id === 'fly' || id === 'centre') {
+      const k = t / 2.6 % 1, D = id === 'leave' ? 1 - k : k; if (id === 'centre') { const f = ease(k * 1.6), a = 250 - 100 * f, b = 24 + 28 * f; line([[150, 14], [150, 90]], faint, 2); line([[104, 52], [196, 52]], faint, 2); box(a - 18, b - 18, 36, 36, 8, col); } else if (id === 'fly') { const P = []; for (let i = 0; i <= 40; i++) P.push([14 + i * 6.8, 52 - 30 * Math.sin(i / 40 * TAU * 1.3)]); line(P, faint, 3); for (let i = 0; i < 6; i++) ball(40 + i * 46, i % 2 ? 24 : 82, 6, 'rgba(125,180,255,0.55)', 0); const q = P[Math.floor(k * 39)], z = P[Math.floor(k * 39) + 1], h = Math.atan2(z[1] - q[1], z[0] - q[0]); c.save(); c.translate(q[0], q[1]); c.rotate(h); c.fillStyle = '#ffffff'; c.beginPath(); c.moveTo(16, 0); c.lineTo(-11, 9); c.lineTo(-6, 0); c.lineTo(-11, -9); c.fill(); c.restore(); } else for (let i = 0; i < 5; i++) { const z = (i + D) / 5, r = 6 + 62 * z * z * 1.5; c.globalAlpha = cl(1.3 - z); c.strokeStyle = col; c.lineWidth = 1.5 + 3 * z; c.beginPath(); c.roundRect(150 - r * 1.7, 52 - r, r * 3.4, r * 2, 8); c.stroke(); c.globalAlpha = 1; }
+    } else if (id === 'journey') {
+      const k = t / 1.3, f = Math.floor(k) % 5, g = ease(k % 1 * 2); for (let i = 0; i < 5; i++) { const on = i === f, h = on ? 24 + 12 * g : 20; box(30 + i * 52 - (h - 20) / 2 + 6, 46 - h, h, h * 2 - 4, 6, on ? col : 'rgba(140,170,215,0.28)'); if (i < 4) line([[60 + i * 52, 46], [82 + i * 52, 46]], faint, 2); } box(70, 88, 160, 7, 3, 'rgba(255,212,121,0.35)'); box(70, 88, 160 * (f + g) / 5, 7, 3, col);
+    } else if (id === 'alone') {
+      const f = Math.floor(t / 1.5) % 3, g = ease(t / 1.5 % 1 * 2.5); for (let i = 0; i < 21; i++) { const q = i % 3, X = 30 + (i % 7) * 40, Y = 20 + Math.floor(i / 7) * 32; c.globalAlpha = q === f ? 1 : 1 - 0.86 * g; ball(X, Y, 11, ['#ff8fb1', '#7db4ff', '#5fd6a8'][q], q === f ? g * 0.8 : 0); c.globalAlpha = 1; }
+    } else if (id === 'maths') {
+      const k = t / 4.4 % 1 * 4.4, L = ['2', '×', '0.7', '+', '1', '=', '2.4']; L.forEach((q, i) => { const g = cl(k * 1.9 - i * 0.9); if (g > 0) { c.globalAlpha = g; words(q, 34 + i * 39, 52 - 10 * (1 - ease(g)), i === 6 ? 36 : 30, i === 6 ? col : i % 2 ? '#a9bdd6' : ink); c.globalAlpha = 1; } });
+    } else if (id === 'lesson') {
+      const k = t / 4 % 1; box(52, 12, 196, 80, 10, 'rgba(95,214,168,0.16)'); const P = []; for (let i = 0; i <= 30 * Math.min(1, k * 1.4); i++) P.push([70 + i * 5.3, 74 - 48 * (1 - Math.exp(-i / 9))]); if (P.length > 1) line(P, col, 4); c.fillStyle = '#ffffff'; c.beginPath(); c.moveTo(22, 40); c.lineTo(40, 52); c.lineTo(22, 64); c.fill();
+    } else if (id === 'ask') {
+      const k = t / 3.4 % 1 * 1.3; ball(48, 52, 22, 'rgba(196,162,255,0.35)', 0.8); words('?', 48, 53, 32, '#ffffff'); if (k > 0.25) for (let i = 0; i < 3; i++) { const e = cl((k - 0.25) * 4 - i); if (e > 0) box(100, 24 + i * 23, (i === 2 ? 110 : 176) * e, 11, 5, i ? 'rgba(196,162,255,0.6)' : col); }
+    } else if (id === 'run') {
+      const k = t / 2.6 % 1 * 1.25; line([[30, 52], [270, 52]], faint, 4); [30, 90, 150, 210, 270].forEach((X, i) => ball(X, 52, 11, k * 4 >= i ? col : '#5b7ba6', cl(1 - Math.abs(k * 4 - i)))); ball(30 + 240 * cl(k), 52, 6, '#ffffff', 1);
+    } else if (id === 'size') {
+      const v = 0.5 - 0.5 * Math.cos(t * 1.7), r = 14 + 26 * v; box(150 - r, 52 - r, 2 * r, 2 * r, 8, col); for (const z of [-1, 1]) arrow(150 + z * (r + 8), 52, 150 + z * (r + 34), faint);
+    } else if (id === 'cut') {
+      const g = ease((t / 2.8 % 1 - 0.3) * 4), P = [60, 105, 150, 195, 240]; P.forEach((X, i) => { const m = i === 2; c.globalAlpha = m ? 1 - 0.75 * g : 1; box(X - 15, 37 - (m ? 26 * g : 0), 30, 30, 7, m ? col : 'rgba(125,180,255,0.6)'); c.globalAlpha = 1; });
+    } else if (id === 'save') {
+      const g = ease(t / 2.4 % 1 * 1.8); c.strokeStyle = faint; c.lineWidth = 4; c.beginPath(); c.moveTo(104, 62); c.lineTo(104, 90); c.lineTo(196, 90); c.lineTo(196, 62); c.stroke(); box(133, 8 + 44 * g, 34, 28, 6, col);
+    } else if (id === 'lock') {
+      const g = ease((t / 2.6 % 1) * 3); c.strokeStyle = '#ffffff'; c.lineWidth = 6; c.beginPath(); c.arc(150, 42 - 8 * (1 - g), 15, Math.PI, 0); c.stroke(); box(127, 44, 46, 38, 8, col); ball(150, 62, 5, '#081222', 0);
+    } else if (id === 'helix') {
+      for (let i = 0; i < 22; i++) { const X = 20 + i * 12.4, a = i * 0.5 + t * 1.6, y1 = 52 + 30 * Math.sin(a), y2 = 52 - 30 * Math.sin(a); line([[X, y1], [X, y2]], ['rgba(255,143,177,0.5)', 'rgba(125,180,255,0.5)', 'rgba(95,214,168,0.5)', 'rgba(255,212,121,0.5)'][i % 4], 3); ball(X, y1, 5, '#ff8fb1', 0); ball(X, y2, 5, '#7db4ff', 0); }
+    } else if (id === 'bars') {
+      const V = [5, 2, 7, 1, 6, 3, 4], n = Math.floor(t * 2.4) % 26; const A = [...V]; let s = 0; out: for (let i = 0; i < 6; i++) for (let j = 0; j < 6 - i; j++) { if (s++ >= n) break out; if (A[j] > A[j + 1]) [A[j], A[j + 1]] = [A[j + 1], A[j]]; } A.forEach((v, i) => box(38 + i * 33, 96 - v * 12, 26, v * 12, 5, heat(0.15 + v / 8.5)));
+    } else if (id === 'cloud') {
+      const k = ease(t / 4 % 1 * 1.8); for (let i = 0; i < 24; i++) { const g = i % 3, p = [20 + (i * 73 % 260), 12 + (i * 41 % 80)], q = [[62, 34], [152, 72], [242, 34]][g], X = p[0] + (q[0] - 26 + (i % 4) * 17 - p[0]) * k, Y = p[1] + (q[1] - 14 + Math.floor(i / 12) * 18 - p[1]) * k; box(X, Y, 13, 14, 3, ['#ff8fb1', '#ffb454', '#5fd6a8'][g]); }
+    } else if (id === 'weights') {
+      for (let r = 0; r < 5; r++) for (let q = 0; q < 14; q++) { const v = 0.5 + 0.5 * Math.sin(r * 2.1 + q * 1.3 + 1.4 * Math.sin(t * 0.8 + r + q * 0.4)); box(24 + q * 18.4, 8 + r * 18.4, 16, 16, 3, heat(v, 0.35 + 0.65 * v)); }
     }
     c.restore();
+  }
+  // Every choice of the menu: a small moving picture, its name and what it is for.
+  const cards = { page: 0, pages: 1 };
+  const ROOM_ART = { Live: 'transformer', 'Live network': 'dense', '3-D world': 'enter', 'Tokenization space': 'words', 'Embedding space': 'embed', 'Thought timeline': 'journey', 'Model MRI': 'look', 'Neuron biographies': 'alone', 'Concept search': 'eye', Probes: 'eye', See: 'image', Listen: 'audio', Math: 'maths', 'Agent lab': 'ask', Mindbreaker: 'cut', Tensors: 'weights', Convert: 'size', Edit: 'cut', Compare: 'alone', Calibration: 'bars', Fingerprint: 'weights', Train: 'lesson', 'How it learns': 'lesson', 'Loss landscape': 'lesson', 'Time machine': 'journey', 'Datasets 3-D': 'cloud', 'Data prep': 'cloud', 'Memorisation & privacy': 'lock', Recordings: 'save', Benchmark: 'bars', Models: 'transformer', Algorithms: 'bars', Bioinformatics: 'helix', Tokenizer: 'words', Embeddings: 'embed', Attention: 'transformer', Experts: 'experts', Chat: 'chat', Overview: 'eye' };
+  const TOOL_SAY = [
+    [/^(Undo|Redo)/, 'leave', 'Go one change back or forward'], [/^Isolate/, 'alone', 'Show only what is chosen'], [/^Hide/, 'alone', 'Put what is chosen out of sight'], [/^Show all/, 'eye', 'Bring everything back into sight'], [/^Expand/, 'size', 'Open or fold the parts of a layer'], [/^Detail/, 'eye', 'How much is drawn: less is faster'],
+    [/^Bookmark/, 'save', 'Remember this part to come back to it'], [/^Save layout/, 'save', 'Remember how things stand now'], [/^(Pin run|Compare off)/, 'look', 'Keep this run and see the next one beside it'], [/token/, 'words', 'One word back or on'], [/^Run again/, 'run', 'The same input once more'], [/^(Bigger|Smaller|Size)/, 'size', 'Change the size of what you see'], [/^Clear selection/, 'alone', 'Choose nothing'],
+    [/^Silence/, 'cut', 'Switch it off and see how the answer changes'], [/^Clear interventions/, 'leave', 'Undo every change'], [/^Colour/, 'weights', 'What the colours stand for'], [/^Gradient/, 'weights', 'Which parts the answer depended on most'], [/^(Head|Neuron) /, 'cut', 'Turn it up or down and run again'], [/^(Go inside|Layer)/, 'enter', 'Stand among the parts, one layer at a time'], [/^Ride/, 'journey', 'Travel with a word up through the layers'], [/^Overview/, 'leave', 'Step out and see the whole'],
+    [/^(Layout|Wall panels)/, 'map', 'Another way to arrange the model'], [/^Flow/, 'run', 'The light that runs along the lines'], [/^Place on/, 'centre', 'Put the model on your table or floor'], [/spin/, 'size', 'Let it turn slowly by itself'], [/^(Lock|Unlock)/, 'lock', 'Keep it fixed where it is'], [/^(Passthrough|Re-align|Forget)/, 'eye', 'How your own room and the model fit together'], [/(shelf|Shelf|link|Link)/, 'save', 'Keep models side by side and join their parts'], [/^(Seated|Comfort|Left-handed)/, 'tools', 'Make it comfortable for you'], [/^(Theme|Quality)/, 'tools', 'How it looks'],
+  ];
+  function cardList() {
+    const L = [], add = (id, name, say, f, on = true, lit = false) => L.push({ id, name, say, f, on: !!on, lit }), shut = (f) => () => { S.menuOpen = false; f(); };
+    if (S.vtab === 'rooms') {
+      const st = S.state, seen = new Set(), put = (v) => { if (seen.has(v) || !(st.views || []).includes(v)) return; seen.add(v); add(ROOM_ART[v] || 'eye', roomLabel(v), (st.view_hints || [])[st.views.indexOf(v)] || '', shut(() => openRoom(v)), true, v === st.view && !inLobby()); };
+      for (const v of ['3-D world', modelView(), 'Algorithms', 'Datasets 3-D', 'Bioinformatics', 'Mindbreaker', ...SPINE]) put(v); for (const [, list] of WINGS) list.forEach(put); return L;
+    }
+    if (S.vtab === 'tools') {
+      for (const [l, f, on] of commands().filter((x) => !/^(Theme|Quality|Left-handed)/.test(x[0])).sort((a, b) => (b[2] ? 1 : 0) - (a[2] ? 1 : 0))) { const q = TOOL_SAY.find((x) => x[0].test(l)) || [0, 'tools', '']; add(q[1], T(l.replace(/: .*/, '')) + (l.includes(': ') ? ': ' + T(l.split(': ')[1]) : ''), q[2] && T(q[2]), f, on); }
+      add('lock', T('Console') + ': ' + T(vcon.on ? 'on' : 'off'), T('A small board with the numbers of this place'), vconToggle); return L;
+    }
+    const lob = inLobby(), steps = !!stepper() || hall.on || netOn();
+    add('run', T('Run'), T('Let it work on what goes in, and watch'), shut(runHere), !lob, !!S.state.busy); add('keys', T('What goes in'), T('Change the words, the picture or the numbers it is given'), openInput, !lob); add('journey', T('Journey'), T('From part to part, each explained, with the rest in view'), shut(goJourney), !lob, journey.on);
+    add('map', T('World map'), T('Every place there is, and what each one shows'), () => { S.vtab = 'rooms'; cards.page = 0; }); add('ask', T('Ask'), T('Ask the assistant about what you see'), openAsk); add('alone', T('One part alone'), T('Only one kind of part, such as the experts'), openParts, !lob, !!S.isolate);
+    add('transformer', T('Choose'), T('Another model, dataset or method'), openPicks); add('maths', T('Equations'), T('The calculation itself, step by step'), openMaths, !lob && viewAction('equations')); add('lesson', T('Lessons'), T('Short lessons with moving pictures'), openLearn);
+    add('enter', T('Go in'), T('Stand among the parts; walk away from them to come out'), shut(goDive), !lob && !inside.on); add('leave', T('Step out'), T('See the whole from outside again'), shut(popOut), inside.on); add('fly', T('Dive'), T('Fly through it: point where to go and push the stick'), shut(goFly), !lob, flying());
+    add('centre', T('Recenter'), T('Everything in front of you again'), shut(recenterXR)); add('tools', T('Tools'), T('Hide, isolate, compare, resize, save'), () => { S.vtab = 'tools'; cards.page = 0; }); add('words', T('Language'), T('The language of everything you read here'), openLang);
+    add('eye', T('Labels') + ': ' + T(S.labelMode === 'off' ? 'off' : 'on'), T('The names written on the parts'), () => labelsSet(S.labelMode === 'off' ? 'all' : 'off'), !lob); add('lock', T('Lock model'), T('Keep it fixed where it is'), toggleLockModel, !lob, ar.lockModel); add('run', T('Pause'), T('Hold everything still, then let it go on'), togglePlay, steps, !S.play);
+    if (S.family === 'dataset' && viewAction('edit')) { add('leave', T('Undo'), T('Bring back the last change'), () => editRows('undo', [])); for (const [by, name] of [['label', 'Labels'], ['cluster', 'Clusters']]) add('cloud', T('Colour') + ': ' + T(name), T('Same colour: same group'), () => viewCall('color', { by })); }
+    add('leave', T('Exit VR / AR'), T('Take the headset off the model and go back to the page'), () => { if (S.session) S.session.end(); }, !!S.session); return L;
+  }
+  function topBar(c, W, rr, ink) {
+    const it = menuTabs(), w = (W - 40 - (it.length - 1) * 8) / it.length; c.textBaseline = 'middle'; c.textAlign = 'center';
+    it.forEach(([id, l], i) => { const r = [20 + i * (w + 8), 20, w, 62], on = (S.vtab || 'quick') === id.slice(4), hot = S.menuHover === menuButtons.length, sure = id === 'tab:home' && homeAt(); c.fillStyle = sure ? '#ffd479' : on ? '#38bdf8' : hot ? 'rgba(56,189,248,0.4)' : S.lightTheme ? '#e2e8f0' : 'rgba(120,170,235,0.18)'; rr(...r, 16); c.fill(); c.fillStyle = on || sure ? '#06101c' : ink; c.font = '700 25px system-ui, sans-serif'; c.fillText(l, r[0] + w / 2, 52, w - 16); menuButtons.push({ r, id }); }); c.textAlign = 'left';
+  }
+  function paintCards(c, W, H, rr) {
+    const ink = S.lightTheme ? '#0f172a' : '#f4f8ff', soft = S.lightTheme ? '#475569' : '#b7c9e0', t = performance.now() / 1000, L = cardList(), per = 9; cards.pages = Math.max(1, Math.ceil(L.length / per)); cards.page = Math.min(cards.page, cards.pages - 1); topBar(c, W, rr, ink);
+    c.fillStyle = soft; c.font = '500 23px system-ui, sans-serif'; c.fillText(homeAt() ? T('Press Home again to leave this place') : S.vtab === 'rooms' ? T('Every place there is, and what each one shows') : S.vtab === 'tools' ? T('What you can do with what is in front of you') : placeSay()[0] || T('Pick a world and go in'), 24, 108, cards.pages > 1 ? 740 : 976);
+    if (cards.pages > 1) { [['◀', -1, 790], ['▶', 1, 940]].forEach(([l, d, x]) => { const r = [x, 90, 64, 40], hot = S.menuHover === menuButtons.length; c.fillStyle = hot ? '#38bdf8' : 'rgba(120,170,235,0.28)'; rr(...r, 12); c.fill(); c.fillStyle = ink; c.textAlign = 'center'; c.font = '700 24px system-ui, sans-serif'; c.fillText(l, x + 32, 111); menuButtons.push({ r, f: () => { shelfPage(d); return ' '; }, label: l }); }); c.fillText((cards.page + 1) + ' / ' + cards.pages, 897, 111, 80); c.textAlign = 'left'; }
+    L.slice(cards.page * per, (cards.page + 1) * per).forEach((m, i) => {
+      const w = 320, h = 200, r = [20 + (i % 3) * 332, 140 + Math.floor(i / 3) * 206, w, h], hot = m.on && S.menuHover === menuButtons.length, col = MOTIONS[m.id] || '#7db4ff'; c.globalAlpha = m.on ? 1 : 0.4;
+      c.fillStyle = S.lightTheme ? (hot ? '#dbeafe' : '#ffffff') : hot ? 'rgba(52,88,140,0.98)' : 'rgba(36,54,88,0.96)'; rr(...r, 20); c.fill(); c.fillStyle = S.lightTheme ? '#e8eef7' : 'rgba(8,14,28,0.72)'; rr(r[0] + 8, r[1] + 8, w - 16, 92, 14); c.fill(); if (m.on) motion(c, m.id, r[0] + 26, r[1] + 11, w - 52, 86, t + i * 0.7); else motion(c, m.id, r[0] + 26, r[1] + 11, w - 52, 86, 1.2);
+      c.globalAlpha = m.on ? 1 : 0.4; c.strokeStyle = m.lit ? '#5fe3a1' : hot ? '#ffffff' : col; c.lineWidth = m.lit || hot ? 5 : 2.5; rr(...r, 20); c.stroke(); c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillStyle = ink; c.font = '700 26px system-ui, sans-serif'; c.fillText((m.lit ? '● ' : '') + m.name, r[0] + 16, r[1] + 122, w - 32);
+      c.fillStyle = soft; c.font = '500 19px system-ui, sans-serif'; const Q = ['']; for (const q of String(m.say || '').split(/\s+/)) { const z = Q[Q.length - 1]; if (z && c.measureText(z + ' ' + q).width > w - 32) Q.push(q); else Q[Q.length - 1] = z ? z + ' ' + q : q; } if (Q.length > 2) { Q.length = 2; Q[1] += ' …'; } Q.forEach((q, k) => c.fillText(q, r[0] + 16, r[1] + 150 + k * 25, w - 32)); c.globalAlpha = 1;
+      menuButtons.push({ r, f: m.on ? () => { m.f(); return ' '; } : null, label: m.name });
+    });
+  }
+  // The assistant, asked from inside: about the part you chose, or the place you stand in.
+  const asking = { turns: [], busy: false, err: '', wait: false, at: 0, from: 0, typed: '', look: '' };
+  function openAsk() { S.askKeys = false; openTab('ask'); }
+  function seenNow() {
+    const n = S.nodes.get(focus.stack.length ? focus.stack[focus.stack.length - 1].id : S.selected || S.cardOf), [a, b] = placeSay();
+    return [a + ': ' + b, inside.on && hall.on ? 'Standing inside layer ' + inside.layer : '', n ? 'Chosen part: ' + partTitle(n) + '. ' + (plainly(n) || '') + ' ' + String(n.d || '').slice(0, 500) : ''].filter(Boolean).join('\n');
+  }
+  function askNow(q) {
+    q = String(q || '').trim(); if (!q || asking.busy) return; asking.err = ''; asking.busy = true; asking.wait = false; asking.typed = ''; S.askKeys = false; asking.q = q; asking.a = ''; S.menuDirty = true;
+    ask('learn.ask', { question: q, seen: seenNow() }, (r, err) => { if (err) { asking.busy = false; asking.err = err; S.menuDirty = true; return; } asking.at = performance.now(); setTimeout(askLook, 600); });
+  }
+  function askLook() {
+    if (!asking.busy) return;
+    ask('assistant.state', {}, (r, err) => {
+      if (err || !r) { asking.busy = false; asking.err = err || ''; S.menuDirty = true; return; }
+      const turns = r.turns || []; let from = -1; turns.forEach((x, i) => { if (x.role === 'user') from = i; }); asking.a = turns.slice(from + 1).filter((x) => x.role === 'assistant' && x.text).map((x) => x.text).join('\n\n').replace(/[*_`#]+/g, '').trim();
+      asking.wait = (r.confirm || []).length > 0; asking.err = r.look === 'NeedsSetup' ? T('Set up the assistant once in the ModelDive window') : r.error || ''; asking.busy = !!r.busy || asking.wait; asking.page = 0; S.menuDirty = true; if (asking.busy && !(asking.err && !r.busy)) setTimeout(askLook, 700);
+    }, true);
+  }
+  function paintAsk(c, W, H, rr) {
+    const ink = S.lightTheme ? '#0f172a' : '#f4f8ff', soft = S.lightTheme ? '#475569' : '#b7c9e0', t = performance.now() / 1000; topBar(c, W, rr, ink);
+    const press = (r, text, f, main) => { const hot = S.menuHover === menuButtons.length; c.fillStyle = hot ? 'rgba(56,189,248,0.55)' : main ? '#7c5cd6' : S.lightTheme ? '#e2e8f0' : 'rgba(120,170,235,0.22)'; rr(...r, 16); c.fill(); c.fillStyle = main ? '#ffffff' : ink; c.font = '600 25px system-ui, sans-serif'; c.textAlign = 'center'; c.fillText(text, r[0] + r[2] / 2, r[1] + r[3] / 2 + 1, r[2] - 20); c.textAlign = 'left'; menuButtons.push({ r, f: () => { f(); return ' '; }, label: text }); };
+    if (S.askKeys) { S.typed = asking.typed; paintKeyboard(c, W, H); return; }
+    const n = S.nodes.get(focus.stack.length ? focus.stack[focus.stack.length - 1].id : S.selected || S.cardOf); c.fillStyle = soft; c.font = '500 24px system-ui, sans-serif'; c.fillText(T('About') + ': ' + (n ? partTitle(n) : placeSay()[0] || T('World map')), 24, 112, 976);
+    c.fillStyle = S.lightTheme ? '#eef3fa' : 'rgba(8,14,28,0.72)'; rr(20, 136, W - 40, 390, 20); c.fill();
+    if (!asking.q) { motion(c, 'ask', 332, 170, 360, 125, t); c.fillStyle = ink; c.font = '700 32px system-ui, sans-serif'; c.textAlign = 'center'; c.fillText(T('Ask the assistant about what you see'), 512, 350, 940); c.fillStyle = soft; c.font = '500 24px system-ui, sans-serif'; c.fillText(T('It knows the place you are in and the part you chose'), 512, 396, 940); c.textAlign = 'left'; } else {
+      c.fillStyle = '#c4a2ff'; c.font = '700 27px system-ui, sans-serif'; c.fillText(asking.q, 44, 168, W - 90); c.font = '500 26px system-ui, sans-serif'; const R = [], body = asking.err || asking.a || ''; for (const para of body.split('\n')) { let row = ''; for (const w of para.split(/\s+/)) { if (row && c.measureText(row + ' ' + w).width > W - 96) { R.push(row); row = w; } else row = row ? row + ' ' + w : w; } if (row) R.push(row); }
+      const per = 9, pages = Math.max(1, Math.ceil(R.length / per)); asking.page = Math.min(asking.page || 0, pages - 1); c.fillStyle = asking.err ? '#ff9d8a' : ink; R.slice(asking.page * per, asking.page * per + per).forEach((l, i) => c.fillText(l, 44, 212 + i * 34, W - 88));
+      if (asking.busy) { c.fillStyle = '#ffd479'; c.font = '600 24px system-ui, sans-serif'; c.fillText(asking.wait ? T('It asks for your OK in the ModelDive window') : T('Thinking') + '.'.repeat(1 + Math.floor(t * 2) % 3), 44, R.length ? 508 : 220, W - 90); }
+      if (pages > 1) { press([W - 260, 540, 70, 48], '◀', () => { asking.page = Math.max(0, asking.page - 1); }); press([W - 90, 540, 70, 48], '▶', () => { asking.page = Math.min(pages - 1, asking.page + 1); }); c.fillStyle = ink; c.textAlign = 'center'; c.fillText((asking.page + 1) + ' / ' + pages, W - 140, 565, 90); c.textAlign = 'left'; }
+    }
+    [T('What am I looking at?'), T('What does this part do?'), T('Why is the answer this one?'), T('Explain it as if I were new to this')].forEach((q, i) => press([20 + (i % 2) * 496, 600 + Math.floor(i / 2) * 56, 488, 48], q, () => askNow(q))); press([20, 712, 984, 44], '⌨ ' + T('Write your own question'), () => { S.askKeys = true; asking.typed = ''; }, true);
+  }
+  // A place that has no 3-D scene of its own shows its page as the window draws it, to read here.
+  const pageShot = { img: null, of: '', at: 0, busy: false };
+  function openPage() { openTab('page'); pageShot.img = null; pageShot.of = ''; }
+  function paintPage(c, W, H, rr) {
+    const ink = S.lightTheme ? '#0f172a' : '#f4f8ff', [head, text] = placeSay(), now = performance.now(); topBar(c, W, rr, ink); c.fillStyle = ink; c.font = '800 30px system-ui, sans-serif'; c.fillText(head, 24, 112, 380); c.font = '500 22px system-ui, sans-serif'; c.fillStyle = S.lightTheme ? '#475569' : '#b7c9e0'; c.fillText(text, 420, 112, 580);
+    if (!pageShot.busy && (pageShot.of !== S.state.view || now - pageShot.at > 2500)) { pageShot.busy = true; const v = S.state.view; ask('snapshot.view', { view: v, width: 1000, height: 610, theme: S.lightTheme ? 'light' : 'dark' }, (r, err) => { pageShot.busy = false; pageShot.at = performance.now(); pageShot.of = v; const b64 = r && (r.png || r.data || (r.image && r.image.data)); if (err || !b64) { pageShot.err = err || ''; S.menuDirty = true; return; } createImageBitmap(new Blob([Uint8Array.from(atob(b64), (q) => q.charCodeAt(0))], { type: 'image/png' })).then((im) => { if (pageShot.img && pageShot.img.close) pageShot.img.close(); pageShot.img = im; S.menuDirty = true; }).catch(() => {}); }, true); }
+    if (pageShot.img) c.drawImage(pageShot.img, 20, 140, W - 40, 600); else { c.fillStyle = ink; c.font = '600 28px system-ui, sans-serif'; c.fillText(pageShot.err || T('Loading…'), 26, 380, W - 60); }
   }
   // The shelf itself, on the menu's canvas.
   function paintShelf(c, W, H, rr) {
@@ -4736,6 +4971,7 @@
   }
   // What is on now, in one line: the thing, what kind it is, and what it is doing.
   function nowLine() {
+    if (homeAt() && !inLobby()) return [T('Press Home again to leave this place'), '', '#ffd479'];
     if (inLobby()) return [T('Pick a world and go in'), '', '#ffd479'];
     const t = String(S.title || '').split(' — '), w = worldOf(S.state.view), tl = S.timeline, at = tl && tl.count > 1 && stepper() ? tl.position + ' / ' + tl.count : '';
     const what = w === 'Live' ? [S.state.kind, S.state.model_title || S.state.model].filter(Boolean).join(' · ') : [T((PLACES.find((x) => x[0] === w) || [])[1] || S.state.view || ''), w === 'Algorithms' ? t[0] : w === 'Bioinformatics' ? (S.nodes.get('title') || {}).l || '' : String(S.source || '').split(/[\\/]/).pop()].filter((x, i, a) => x && a.indexOf(x) === i).join(' · ');
@@ -4788,7 +5024,7 @@
       const w = 960 / n; for (let i = 0; i < n; i++) { c.fillStyle = 'rgba(140,170,215,0.28)'; c.beginPath(); c.roundRect(32 + i * w, 184, w - 8, 12, 6); c.fill(); const k = i < journey.i ? 1 : i === journey.i ? part : 0; if (k > 0) { c.fillStyle = '#ffd479'; c.beginPath(); c.roundRect(32 + i * w, 184, Math.max(6, (w - 8) * k), 12, 6); c.fill(); } }
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, trip.cv); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     }
-    const p = [journey.spot[0], h.p[1] + 0.52, journey.spot[2]], f = norm([h.p[0] - p[0], 0, h.p[2] - p[2]]), W = 0.62;
+    const p = [journey.spot[0], h.p[1] + 0.62, journey.spot[2]], f = norm([h.p[0] - p[0], 0, h.p[2] - p[2]]), W = 0.62;
     gl.useProgram(quadProg.p); gl.uniformMatrix4fv(quadProg.u.uProj, false, proj); gl.uniformMatrix4fv(quadProg.u.uView, false, view); gl.uniformMatrix4fv(quadProg.u.uModel, false, M.ident()); gl.uniform1f(quadProg.u.uScale, 1); gl.uniform1i(quadProg.u.uBill, 0); gl.uniform1f(quadProg.u.uAlpha, 1); gl.uniform1i(quadProg.u.uTex, 0);
     gl.uniform3fv(quadProg.u.uC, p); gl.uniform3fv(quadProg.u.uU, [f[2] * W, 0, -f[0] * W]); gl.uniform3fv(quadProg.u.uV, [0, W * 220 / 1024, 0]); gl.bindVertexArray(labels.vao); gl.disable(gl.DEPTH_TEST); gl.drawArrays(gl.TRIANGLES, 0, 6); gl.enable(gl.DEPTH_TEST);
   }
@@ -4810,15 +5046,20 @@
   let homeWas = -1e9; const homeAt = () => performance.now() - homeWas < 3500;
   function homeAsk() { if (homeAt()) { homeWas = -1e9; goHome(); } else homeWas = performance.now(); dock.key = ''; S.menuDirty = true; }
   const dockRows = () => Math.max(1, Math.ceil(dockItems().length / 6));
+  // Four rows, always the same: where you are, how you move, what runs, what explains. A button
+  // never gives its place to another: lit while it is on, dim (no action) while it cannot be used.
   function dockItems() {
-    if (inLobby()) return [...PLACES.map(([v, name, , c]) => [T(name), () => goPlace(v), false, c]), ['✦ ' + T('Start here'), openLearn, false, '#ffd479'], ['⌖ ' + T('Recenter'), () => { blinkNow(); rigTo(0, 0, [0, 0, -1]); dock.c = null; }, false], ['☰ ' + T('Menu'), () => toggleMenu(), false], ['🌐 ' + T('Language'), openLang, false], ...(canBack() ? [['↩ ' + T('Back'), backToSpot, true, '#7de3a0']] : [])];
-    const steps = !!stepper() || hall.on || netOn(), it = [[homeAt() ? '⌂ ' + T('Press again to go home') : '⌂ ' + T('Home'), homeAsk, homeAt(), '#ffd479']];
-    it.push(['◀ ' + T('Previous'), () => turnPage(-1), false, '#9fb4ff'], ['☷ ' + T('Choose'), openPicks, false, '#9fb4ff'], [T('Next') + ' ▶', () => turnPage(1), false, '#9fb4ff']);
-    it.push([S.state.busy && S.state.view === 'Live' ? '■ ' + T('Stop') : '↻ ' + T('Run'), runHere, !!S.state.busy, '#7de3a0'], [S.play || !steps ? '❚❚ ' + T('Pause') : '▶ ' + T('Resume'), togglePlay, false, '#7de3a0']);
-    it.push(['− ' + T('Slower'), () => pace(-1), false], [T('Speed') + '  ' + S.speed + '×', () => { S.speed = 1; }, true], ['+ ' + T('Faster'), () => pace(1), false], ['✎ ' + T('What goes in'), openInput, false, '#96beff'], ['➶ ' + T('Journey'), goJourney, journey.on, '#ffd479'], ['◫ ' + T('One part alone'), openParts, !!S.isolate, '#ff8fb1']);
-    it.push([inside.on ? '≋ ' + T('Go deeper') : '≋ ' + T('Go in'), () => (inside.on ? goDeeper() : goDive()), dive.on && !fly.on, '#7de3ff'], canBack() ? ['↩ ' + T('Back'), backToSpot, true, '#7de3a0'] : ['⟵ ' + T('Step out'), () => (inside.on ? popOut() : homeAsk()), false], [flying() ? '■ ' + T('Stop') : '➤ ' + T('Dive'), goFly, flying(), '#7de3ff'], ['⌖ ' + T('Recenter'), () => recenterXR(), false], ['🌐 ' + T('Language'), openLang, false], ['☰ ' + T('Menu'), () => toggleMenu(), false]);
-    return it;
+    if (inLobby()) return [...PLACES.map(([v, name, , c]) => [T(name), () => goPlace(v), false, c, 1]), ['◎ ' + T('World map'), () => openTab('rooms'), false, '#c4a2ff', 1], ['✦ ' + T('Ask'), openAsk, false, '#c4a2ff', 1],
+      ['▷ ' + T('Start here'), openLearn, false, '#ffd479'], ['⌖ ' + T('Recenter'), () => { blinkNow(); rigTo(0, 0, [0, 0, -1]); dock.c = null; }, false], ['↩ ' + T('Back'), canBack() ? backToSpot : null, false, '#7de3a0'], ['🌐 ' + T('Language'), openLang, false], ['⚒ ' + T('Tools'), () => openTab('tools'), false], ['☰ ' + T('Menu'), () => toggleMenu(), false]];
+    const steps = !!stepper() || hall.on || netOn() || tok.on, busy = !!S.state.busy, eq = !!viewAction('equations'), out = inside.on || focus.stack.length > 0;
+    return [
+      ['⌂ ' + T('Home'), homeAsk, homeAt(), '#ffd479'], ['◀ ' + T('Previous'), () => turnPage(-1), false, '#9fb4ff'], ['☷ ' + T('Choose'), openPicks, false, '#9fb4ff', 1], [T('Next') + ' ▶', () => turnPage(1), false, '#9fb4ff'], ['◎ ' + T('World map'), () => openTab('rooms'), false, '#9fb4ff', 1], ['↩ ' + T('Back'), canBack() ? backToSpot : null, false, '#9fb4ff'],
+      ['≋ ' + T('Go in'), () => (inside.on ? goDeeper() : goDive()), dive.on && !fly.on, '#7de3ff', 1], ['⟵ ' + T('Step out'), out ? () => (inside.on ? popOut() : focusOut(true)) : null, false, '#7de3ff'], ['➤ ' + T('Dive'), goFly, flying(), '#7de3ff'], ['➶ ' + T('Journey'), goJourney, journey.on, '#ffd479', 1], ['◫ ' + T('One part alone'), openParts, !!S.isolate, '#ff8fb1'], ['⌖ ' + T('Recenter'), () => recenterXR(), false, '#7de3ff'],
+      ['↻ ' + T('Run'), busy && S.state.view === 'Live' ? () => call('view.live.stop', {}) : runHere, busy, '#7de3a0', 1], ['❚❚ ' + T('Pause'), steps ? togglePlay : null, !S.play, '#7de3a0'], ['− ' + T('Slower'), S.speed > SPEEDS[0] ? () => pace(-1) : null, false, '#7de3a0'], [T('Speed') + '  ' + S.speed + '×', () => { S.speed = 1; }, S.speed !== 1, '#7de3a0'], ['+ ' + T('Faster'), S.speed < SPEEDS[SPEEDS.length - 1] ? () => pace(1) : null, false, '#7de3a0'], ['✎ ' + T('What goes in'), openInput, false, '#96beff', 1],
+      ['✦ ' + T('Ask'), openAsk, false, '#c4a2ff', 1], ['∑ ' + T('Equations'), eq ? openMaths : null, false, '#c4a2ff'], ['▷ ' + T('Lessons'), openLearn, false, '#c4a2ff'], ['⚒ ' + T('Tools'), () => openTab('tools'), false, '#c4a2ff'], ['🌐 ' + T('Language'), openLang, false, '#c4a2ff'], ['☰ ' + T('Menu'), () => toggleMenu(), false, '#c4a2ff'],
+    ];
   }
+  function openTab(tab) { S.vtab = tab; cards.page = 0; S.menuOpen = true; S.menuFixed = false; menuPose = null; S.menuDirty = true; }
   // While you move, the console and the line above you are put away: following you, they covered
   // the way. They are back, in reach, as soon as you stand still.
   const away = { rig: null, still: 9, go: 0 };
@@ -4827,18 +5068,18 @@
     const went = away.rig ? len(sub(rig.pos, away.rig)) : 0; away.rig = [...rig.pos]; away.go = dt > 0 && went / dt > 0.25 ? away.go + 1 : 0;
     if (away.go > 2) { away.still = 0; dock.c = null; dock.hover = -1; dock.aims.clear(); } else away.still += dt;
     if (away.still < 0.6) return;
-    const D = 0.52, spot = (f) => [h.p[0] + f[0] * D, h.p[1] - 0.5, h.p[2] + f[2] * D];
-    if (dock.c) { const d = [dock.c[0] - h.p[0], 0, dock.c[2] - h.p[2]], l = len(d) || 1, lost = l > 0.95 || l < 0.2 || dot(d, h.fw) / l < 0.62 || Math.abs(dock.c[1] - h.p[1] + 0.5) > 0.3; dock.off = lost ? dock.off + dt : 0; if (dock.off < 0.35 && !dock.moving) return; dock.moving = true; }
+    const D = 0.62, spot = (f) => [h.p[0] + f[0] * D, h.p[1] - 0.56, h.p[2] + f[2] * D];
+    if (dock.c) { const d = [dock.c[0] - h.p[0], 0, dock.c[2] - h.p[2]], l = len(d) || 1, lost = l > 1.1 || l < 0.3 || dot(d, h.fw) / l < 0.62 || Math.abs(dock.c[1] - h.p[1] + 0.56) > 0.3; dock.off = lost ? dock.off + dt : 0; if (dock.off < 0.35 && !dock.moving) return; dock.moving = true; }
     const to = spot(h.fw), k = dock.c ? Math.min(1, dt * 9) : 1; dock.c = dock.c ? dock.c.map((x, i) => x + (to[i] - x) * k) : to;
     if (len(sub(dock.c, to)) < 0.02) dock.moving = false;
-    const f = norm([dock.c[0] - h.p[0], 0, dock.c[2] - h.p[2]]), W = 0.32, st = Math.sin(0.95), ct = Math.cos(0.95); dock.u = [-f[2] * W, 0, f[0] * W]; const R = W * (74 + 128 * dockRows()) / 1024; dock.v = [f[0] * st * R, ct * R, f[2] * st * R];
+    const f = norm([dock.c[0] - h.p[0], 0, dock.c[2] - h.p[2]]), W = 0.29, st = Math.sin(0.78), ct = Math.cos(0.78); dock.u = [-f[2] * W, 0, f[0] * W]; const R = W * (74 + 128 * dockRows()) / 1024; dock.v = [f[0] * st * R, ct * R, f[2] * st * R];
   }
   function dockPick(o, d) {
     if (S.menuOpen || !dock.c) return null; const n = cross(dock.u, dock.v), q = dot(n, d); if (Math.abs(q) < 1e-9) return null; const t = dot(n, sub(dock.c, o)) / q; if (t < 0) return null;
     const r = sub([0, 1, 2].map((i) => o[i] + d[i] * t), dock.c), a = dot(r, dock.u) / dot(dock.u, dock.u), b = dot(r, dock.v) / dot(dock.v, dock.v); if (Math.abs(a) > 1.04 || Math.abs(b) > 1.1) return null;
     return { dock: (() => { const y = (1 - b) / 2 * (74 + 128 * dockRows()) - 74; return y < 0 ? 99 : Math.min(5, Math.max(0, Math.floor((a + 1) * 3))) + 6 * Math.min(dockRows() - 1, Math.floor(y / 128)); })(), t };
   }
-  function dockPress(i, src) { const now = performance.now(), it = dockItems()[i]; if (!it || now - dock.at < 350) return; dock.at = now; dock.key = ''; if (src) haptic(src, 0.6); try { it[1](); } catch (e) { console.error('dock:', e); } }
+  function dockPress(i, src) { const now = performance.now(), it = dockItems()[i]; if (!it || now - dock.at < 350) return; dock.at = now; dock.key = ''; if (src) haptic(src, it[1] ? 0.6 : 0.15); if (!it[1]) return; try { it[1](); } catch (e) { console.error('dock:', e); } }
   function dockPoke(frame) {
     if (S.menuOpen || !dock.c || !frame.getJointPose) return;
     for (const src of frame.session.inputSources) {
@@ -4849,13 +5090,17 @@
     }
   }
   function drawDock(proj, view) {
-    if (S.menuOpen || !dock.c) return; const it = dockItems(), now = performance.now(), say = now - (dock.sayAt || 0) > 240 || !dock.say ? (dock.sayAt = now, dock.say = nowLine()) : dock.say, key = it.map((x) => x[0] + (x[2] ? 1 : 0)).join('|') + dock.hover + S.lightTheme + say.join('|'); gl.activeTexture(gl.TEXTURE0);
+    if (S.menuOpen || !dock.c) return; const it = dockItems(), now = performance.now(), say = now - (dock.sayAt || 0) > 240 || !dock.say ? (dock.sayAt = now, dock.say = nowLine()) : dock.say, key = it.map((x) => x[0] + (x[2] ? 1 : 0) + (x[1] ? 1 : 0)).join('|') + dock.hover + S.lightTheme + say.join('|'); gl.activeTexture(gl.TEXTURE0);
     if (key !== dock.key) {
       dock.key = key; if (!dock.cv) { dock.cv = document.createElement('canvas'); dock.cv.width = 1024; dock.tex = gl.createTexture(); }
       const DH = 74 + 128 * Math.ceil(it.length / 6); dock.cv.height = DH; const c = dock.cv.getContext('2d'); c.clearRect(0, 0, 1024, DH); c.textAlign = 'center'; c.textBaseline = 'middle'; c.direction = document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr';
       c.fillStyle = 'rgba(16,26,46,0.94)'; c.beginPath(); c.roundRect(0, 0, 1024, DH, 34); c.fill();
       c.font = '700 34px system-ui, sans-serif'; c.fillStyle = say[2]; c.textAlign = 'right'; const sw = say[1] ? c.measureText(say[1]).width + 30 : 0; c.fillText(say[1], 998, 40); c.textAlign = say[1] ? 'left' : 'center'; c.fillStyle = say[1] ? '#f2f7ff' : say[2]; c.fillText(say[0], say[1] ? 26 : 512, 40, 970 - sw); c.textAlign = 'center'; c.save(); c.translate(0, 74);
-      it.forEach(([t, , on, col], i) => { const x = (i % 6) * 170.6 + 4, y = 6 + Math.floor(i / 6) * 128, hot = i === dock.hover; c.fillStyle = hot ? 'rgba(56,120,190,0.96)' : on ? 'rgba(28,58,96,0.96)' : 'rgba(34,52,84,0.95)'; c.strokeStyle = col || 'rgba(120,150,190,0.55)'; c.lineWidth = on || hot ? 5 : 2.5; c.beginPath(); c.roundRect(x, y, 163, 116, 22); c.fill(); c.stroke(); c.fillStyle = '#f2f7ff'; c.font = '600 27px system-ui, sans-serif'; c.fillText(t, x + 81, y + 60, 150); });
+      it.forEach(([t, f, on, col, main], i) => {
+        const x = (i % 6) * 170.6 + 4, y = 6 + Math.floor(i / 6) * 128, hot = f && i === dock.hover; col = col || '#7890be';
+        c.globalAlpha = f ? 1 : 0.38; c.fillStyle = hot ? 'rgba(56,120,190,0.96)' : on ? col : 'rgba(34,52,84,0.95)'; c.beginPath(); c.roundRect(x, y, 163, 116, 22); c.fill(); if (main && !on && !hot) { c.globalAlpha = 0.3; c.fillStyle = col; c.fill(); c.globalAlpha = 1; }
+        c.strokeStyle = col; c.lineWidth = main || hot ? 5 : 2.5; c.stroke(); c.fillStyle = on && !hot ? '#081222' : '#f2f7ff'; c.font = (main || on ? '700' : '600') + ' 27px system-ui, sans-serif'; c.fillText(t, x + 81, y + 60, 150); c.globalAlpha = 1;
+      });
       c.restore();
       gl.bindTexture(gl.TEXTURE_2D, dock.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, dock.cv); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     }
@@ -4923,7 +5168,7 @@
     if (ar.align.mode === 'touch') { const p = touchPoint(e.inputSource, e.frame); if (p) alignPoint(p); return; }
     if (ar.placing) { placeAtReticle(e.inputSource, e.frame); return; }
     const wh = ray && wbPick(ray.o, ray.d);
-    if (wh) { if (wbPress(wh)) haptic(e.inputSource, 0.4); return; }
+    if (wh) { if (wbPress(wh)) haptic(e.inputSource, 0.4); else if (S.session && wb.pose && wb.pose.c) { wb.drag = { src: e.inputSource, t: wh.t, off: sub(wb.pose.c, [0, 1, 2].map((i) => ray.o[i] + ray.d[i] * wh.t)) }; haptic(e.inputSource, 0.3); } return; }
     const lit = lits.get(e.inputSource), hit = lit && lit.hit && performance.now() - lit.at < 120 ? lit.hit : ray && (pick(ray.o, ray.d) || pickPlace(ray.o, ray.d));
     if (!hit && S.menuOpen && S.vtab === 'part') { S.menuOpen = false; S.vtab = 'quick'; S.menuDirty = true; }
     if (hit) { hit.from = { t: performance.now(), d: ray && ray.d, at: roomAt(e.inputSource, e.frame) }; selecting.set(e.inputSource, hit); if (hit.timeline != null) choose(hit); if (hit.node) haptic(e.inputSource, 0.25); }
@@ -5105,9 +5350,8 @@
         else if (!st.turned && Math.abs(x) > 0.7 && Math.abs(x) > Math.abs(y)) { st.turned = true; blinkNow(); rigTurn(-Math.sign(x) * Math.PI / 6); }
         else if (Math.abs(x) < 0.4) st.turned = false;
         if (dive.on) { if (Math.abs(y) > 0.2 && Math.abs(y) > Math.abs(x) && !walk[1]) walk = [walk[0], y]; }   // swim where you look
-        else if (inside.on && layerCount() > 1) {
-          if (!st.tipped && Math.abs(y) > 0.7 && Math.abs(y) > Math.abs(x)) { st.tipped = true; elevator(y < 0 ? 1 : -1); } else if (Math.abs(y) < 0.4) st.tipped = false;
-        } else if (jump.src !== src && Math.abs(y) > 0.2 && Math.abs(y) > Math.abs(x)) {
+        else if (inside.on) { if (Math.abs(y) > 0.2 && Math.abs(y) > Math.abs(x) && !walk[1]) walk = [walk[0], y]; }   // forwards, and back out
+        else if (jump.src !== src && Math.abs(y) > 0.2 && Math.abs(y) > Math.abs(x)) {
           // Pointed at the floor, pushing forward aims a jump; pointed anywhere else, either stick
           // brings you closer and takes you away.
           const r = y < 0 && rayOf(src, frame), floor = r && r.d[1] < -0.25 && !pick(r.o, r.d); if (floor) { if (y < -0.7) jump.src = src; } else if (!walk[1]) walk = [walk[0], y];
@@ -5117,7 +5361,7 @@
         // One controller alone: its B, tapped, is the menu button; held, it goes up.
         const b5 = both && gp.buttons[5].pressed; if (b5 && !st.b5At) st.b5At = performance.now(); if (!b5 && st.b5At) { if (solo && performance.now() - st.b5At < 280) toggleMenu(); st.b5At = 0; }
         const lift = ar.lockMe ? 0 : both ? (b5 && !(solo && performance.now() - st.b5At < 280) ? 1 : 0) - (gp.buttons[4].pressed && menuAim(src) < 0 ? 1 : 0) : 0;
-        if (lift && dive.on) S.diveUp = lift; else if (lift && !inside.on) rise(lift * 1.1 * dt);
+        if (lift && dive.on) S.diveUp = lift; else if (lift && !inside.on) rise(lift * 1.1 * dt); else if (lift && !st.lifted && layerCount() > 1) elevator(lift); st.lifted = !!lift;
       }
       const ax = !!(gp.buttons[4] && gp.buttons[4].pressed);
       if (ax && !st.axWas) {
@@ -5143,18 +5387,21 @@
     comfort.k += ((comfort.on ? moving * 0.5 : 0) - comfort.k) * Math.min(1, dt * 8);
     if (h && dive.on) {
       const k = 5 * dt, side = [-h.fw[2], 0, h.fw[0]], up = S.diveUp || 0; S.diveUp = 0;
-      if (moving || up) dive.v = dive.v.map((v, i) => v + ((h.look[i] * -walk[1] + side[i] * walk[0] + (i === 1 ? up : 0)) * 4 - v) * Math.min(1, k));
+      if (moving || up) dive.v = dive.v.map((v, i) => v + ((h.look[i] * -walk[1] + side[i] * walk[0] + (i === 1 ? up : 0)) * Math.max(4, Math.min(6.5, 0.35 * place.scale)) - v) * Math.min(1, k));
       comfort.k = Math.max(comfort.k, comfort.on ? Math.min(0.45, len(dive.v) / 10) : 0);
     } else if (h && moving && !ar.lockMe) {
       if (inside.ride && inside.ride.walk) inside.ride = null;
       // Towards the model when it is in front of you, else where you look; sideways goes round it.
-      const m = toModel(), ahead = !inside.on && m && dot(m.dir, h.fw) > 0.35, v = 1.8 * dt;
+      const m = toModel(), ahead = !inside.on && m && dot(m.dir, h.fw) > 0.35, v = (inside.on ? Math.max(1.8, Math.min(6, 0.3 * place.scale)) : 1.8) * dt;
       if (ahead) { closer(-walk[1] * v, m); if (walk[0] && !dive.on) rigOrbit(walk[0] * dt * 1.1, toModel()); }
       else rigMove([(-h.fw[2] * walk[0] - h.fw[0] * walk[1]) * v, 0, (h.fw[0] * walk[0] - h.fw[2] * walk[1]) * v]);
     }
-    if (h && !inside.on && !ar.lockMe) stayNear(h);
+    if (h && !inside.on && !ar.lockMe) stayNear(h); if (h && inside.on && !dive.on) walkedOut(h);
     if (S.spin && !ar.lockModel && !grabs.size && !inside.on) place.yaw += 0.28 * dt;
   }
+  // Far enough from its middle, you are outside again: no button is needed to leave.
+  const leftIt = () => { popOut('lost'); toast(T('You are outside again'), 2500); };
+  function walkedOut(h) { if (hall.on && !(inside.ride && inside.ride.walk) && Math.hypot(h.p[0] - place.pos[0], h.p[2] - place.pos[2]) > 1.3 * place.scale) leftIt(); }
   // Where the model's middle is, from you: distance and direction along the floor.
   function toModel() {
     if (inLobby()) return null; const h = S.lastHeadPose; if (!h) return null; const b = modelBox(), k = turned((b.c || [0, 0, 0]).map((v) => v * place.scale), place.yaw), c = [place.pos[0] + k[0], 0, place.pos[2] + k[2]];
@@ -5433,7 +5680,7 @@
       S.frame = frame;
       let hover = null, menuHover = -1, menuCursor = null, menuHoverSrc = null;
       if (S.menuOpen) { placeMenu(frame); pokeMenu(frame); }
-      dragStep(frame); vconPlace(frame); dockPlace(dt); dockPoke(frame);
+      dragStep(frame); vconPlace(frame); tokTick(dt); dockPlace(dt); dockPoke(frame);
       if (S.frameNo % 20 === 0) tellChange();
       if (S.frameNo % 90 === 0 && S.connected && placesOn()) askExhibits();
       if (S.family === 'way' && inside.on && S.frameNo > 200) { if (!store.get('modeldive.walked')) { store.set('modeldive.walked', '1'); toast(T('Press the path to walk there. The left stick walks too.'), 9000); } }
@@ -5490,7 +5737,7 @@
         if (S.mode === 'immersive-ar') occludeWithDepth(frame, view);
         drawScene(view.projectionMatrix, view.transform.inverse.matrix, extraLines);
         drawPlaces(view.projectionMatrix, view.transform.inverse.matrix, now / 1000); drawGuide(view.projectionMatrix, view.transform.inverse.matrix);
-        if (!inLobby()) { drawInOut(view.projectionMatrix, view.transform.inverse.matrix); drawStep(view.projectionMatrix, view.transform.inverse.matrix); drawData(view.projectionMatrix, view.transform.inverse.matrix); drawNetSay(view.projectionMatrix, view.transform.inverse.matrix); drawKey(view.projectionMatrix, view.transform.inverse.matrix); drawRun(view.projectionMatrix, view.transform.inverse.matrix); drawJourney(view.projectionMatrix, view.transform.inverse.matrix); }
+        if (!inLobby()) { drawInOut(view.projectionMatrix, view.transform.inverse.matrix); drawStep(view.projectionMatrix, view.transform.inverse.matrix); drawData(view.projectionMatrix, view.transform.inverse.matrix); drawNetSay(view.projectionMatrix, view.transform.inverse.matrix); drawTok(view.projectionMatrix, view.transform.inverse.matrix); drawKey(view.projectionMatrix, view.transform.inverse.matrix); drawRun(view.projectionMatrix, view.transform.inverse.matrix); drawJourney(view.projectionMatrix, view.transform.inverse.matrix); }
         drawDock(view.projectionMatrix, view.transform.inverse.matrix);
         drawRadial(view.projectionMatrix, view.transform.inverse.matrix);
         drawNote(view.projectionMatrix, view.transform.inverse.matrix);
@@ -6080,6 +6327,7 @@
   function partTitle(n) {
     let m;
     if ((m = /^st(\d+)\.(\d+)$/.exec(n.id))) { const t = S.nodes.get('t' + m[1]); return T('token') + ' ' + m[1] + (t && t.l ? ' “' + t.l + '”' : '') + ' · ' + (+m[2] ? 'L' + (+m[2] - 1) : T('embedding')); }
+    if ((m = /^[CU](\d+)\.(\d+)$/.exec(n.id)) && netOn() && net.stages[+m[1]]) { const q = net.stages[+m[1]]; return (q.name || q.op) + ' · ' + (+m[2] + 1); }
     return n.l || (n.d ? n.d.split(' · ')[0] : n.id);
   }
 
@@ -6453,12 +6701,16 @@
   const roomsHere = () => { const have = new Set(S.state.views || []); return WINGS.map(([w, list]) => [w, list.filter((v) => have.has(v))]).filter((x) => x[1].length); };
   const roomLabel = (v) => { const st = S.state, i = (st.views || []).indexOf(v); return (i >= 0 && st.view_labels && st.view_labels[i]) || T(v); };
   function openRoom(view, still = false) {
-    if (!view) return; if (!still) S.trip = (S.trip || 0) + 1;
+    if (!view) return; if (!still) S.trip = (S.trip || 0) + 1; if (S.session) S.play = true;
     if (inLobby()) { lobby.on = false; dock.c = null; dock.key = ''; }
+    // A network's equations are those of its own run, worked out with its numbers.
+    if (view === 'Math' && modelView() === 'Live network') { const t = S.trip, go = (n) => { if (t !== S.trip || n > 30) return; if (S.state.view === 'Live network' && viewAction('equations')) openMaths(); else setTimeout(() => go(n + 1), 300); }; if (S.state.view !== 'Live network') openRoom('Live network', true); go(0); return; }
     if (view === S.state.view) { walkIn(); return; }
     world.arrive = inside.on; S.feedbackFrom = performance.now(); S.going = { view, until: performance.now() + 4000 };
     send({ t: 'open', id: 'room' + Date.now(), view });
     toast('→ ' + roomLabel(view), 1500);
+    // No 3-D scene comes for it: its page is shown, so that something is always there.
+    const trip = S.trip; setTimeout(() => { if (S.session && trip === S.trip && S.state.view === view && S.state.own_scene === false && !inLobby() && !S.menuOpen) openPage(); }, 2600);
   }
   // The rooms next door: the spine's neighbours, then the rest of this room's wing, then the
   // heads of the other wings (so every room is at most two portals from any other).
@@ -7142,16 +7394,20 @@
     if (!n) return;
     if (!keepStack || !focus.stack.length) focus.stack.push({ id: n.id, cam: camSave(), view: viewState() }); else focus.stack.push({ id: n.id, cam: camSave(), view: viewState() });
     choose({ node: n });
-    S.isolate = related(n); for (const id of S.nodes.keys()) if (id.charCodeAt(0) === 126) S.isolate.add(id);
+    S.isolate = netOn() ? new Set([n.id]) : S.session && n.k === 'head' ? new Set([n.id, 'L' + (n.t || {}).layer]) : related(n); for (const id of S.nodes.keys()) if (id.charCodeAt(0) === 126) S.isolate.add(id);
     if (n.k === 'neuron' || n.k === 'head') { const ly = S.nodes.get('L' + (n.t || {}).layer); if (ly) S.isolate.add(ly.id); }
     S.dirty = true; labels.key = '';
     const e = partExtent(n);
-    if (S.session) { const sc = Math.min(40, Math.max(1, 0.25 / e)); place.scale = sc; place.yaw = 0; place.pos = [-n.p[0] * sc, -n.p[1] * sc + 1.25, -n.p[2] * sc - 0.6]; }
+    if (S.session) {
+      // The part a good step away, below the eyes, and its board next to it: both seen at once.
+      const h = S.lastHeadPose || { p: [0, 1.6, 0], fw: [0, 0, -1] }, sc = Math.min(hall.on ? 9 : 40, Math.max(0.3, 0.26 / e)), rt = [-h.fw[2], 0, h.fw[0]], at = [0, 1, 2].map((i) => h.p[i] + h.fw[i] * 1.5 - rt[i] * 0.45); at[1] = h.p[1] - 0.2; if (inside.on) { inside.on = false; dive.on = false; fly.on = false; }
+      const c = turned(n.p.map((v) => v * sc), place.yaw); place.scale = sc; place.pos = sub(at, c); S.needPlace = false; const bp = [0, 1, 2].map((i) => h.p[i] + h.fw[i] * 1.2 + rt[i] * 0.46); bp[1] = h.p[1] - 0.12; wb.pose = { c: bp, view: S.state.view }; S.menuOpen = false;
+    }
     else { inside.on = false; flyTo(n.p, Math.max(0.16, e * 12)); orbit.pitch = 0.22; }
     circFocus(n); focusUi(); $('info').hidden = true;
   }
   function focusOut(all) {
-    if (!focus.stack.length) return false;
+    if (!focus.stack.length) return false; if (S.session) { S.isolate = null; S.only = null; }
     let f = focus.stack.pop(); if (all) while (focus.stack.length) f = focus.stack.pop();
     setViewState(f.view); camLoad(f.cam);
     const up = focus.stack[focus.stack.length - 1], un = up && S.nodes.get(up.id);
@@ -7282,7 +7538,7 @@
         if (circ.headKey !== key) return; if (!r || !r.qk) { if (err) toast(err); return; }
         circ.head = r;
         // The heads it composes with stay in view.
-        if (S.isolate) for (const way of ['reads', 'read_by']) for (const w of ['q', 'k', 'v']) for (const x of r[way][w].slice(0, 3)) S.isolate.add('H' + x.layer + '.' + x.head);
+        if (S.isolate && !S.session) for (const way of ['reads', 'read_by']) for (const w of ['q', 'k', 'v']) for (const x of r[way][w].slice(0, 3)) S.isolate.add('H' + x.layer + '.' + x.head);
         // Its own matrices take the place of the layer's weight terrain and channel discs.
         if (S.isolate) for (const m of S.nodes.values()) if (!m.local && (m.k === 'terrain' || m.k === 'field')) S.isolate.delete(m.id);
         S.dirty = true; labels.key = ''; focusUi();
@@ -7506,8 +7762,11 @@
     ['ctrl', 0, -0.47, 0.34, 0.085, 1024, 256, 0.75],
     ['pins', 0, -0.36, 0.34, 0.035, 1024, 106, 0.4],
   ];
-  function wbOn() { return wb.show || (S.session && S.mode !== '2d' && focus.stack.length > 0) || (S.session && wb.treeOpen); }
+  // In a headset there is one board, beside the part, and it stays where it stands.
+  const WBX = [['part', 0, 0, 0.36, 0.3, 1024, 860, 0]], wbSpecs = () => (S.session ? WBX : WB);
+  function wbOn() { return S.session ? S.mode !== '2d' && focus.stack.length > 0 && !inLobby() && !S.menuOpen : wb.show; }
   function wbAnchor(frame) {
+    if (S.session) { if (!wb.pose || !wb.pose.c || wb.pose.view !== S.state.view) { focus.stack.length = 0; S.isolate = null; S.dirty = true; wb.pose = null; } return; }
     if (S.session && frame) {
       const head = frame.getViewerPose(S.refSpace); if (!head) return;
       const hm = head.transform.matrix, hp = [hm[12], hm[13], hm[14]]; let fw = [-hm[8], 0, -hm[10]]; const fl = len(fw) || 1; fw = [fw[0] / fl, 0, fw[2] / fl];
@@ -7520,6 +7779,7 @@
     }
   }
   function wbQuad(spec) {
+    if (S.session) { const h = S.lastHeadPose, c = wb.pose.c, f = norm(h ? [h.p[0] - c[0], 0, h.p[2] - c[2]] : [0, 0, 1]); if (!wb.pose.f) wb.pose.f = f; const g = wb.pose.f; return { c, u: [g[2] * spec[3], 0, -g[0] * spec[3]], v: [0, spec[4], 0] }; }
     const [, yaw0, dy, hw, hh, , , tilt] = spec, a = wb.pose, yaw = yaw0 * (a.narrow || 1), k = a.k, D = 0.95, cy = Math.cos(yaw), sy = Math.sin(yaw), ct = Math.cos(tilt), st = Math.sin(tilt);
     const dir = [a.fw[0] * cy + a.rt[0] * sy, a.fw[1] * cy + a.rt[1] * sy, a.fw[2] * cy + a.rt[2] * sy], side = [a.rt[0] * cy - a.fw[0] * sy, a.rt[1] * cy - a.fw[1] * sy, a.rt[2] * cy - a.fw[2] * sy];
     const dist = tilt > 0.5 ? 0.7 : D;
@@ -7567,6 +7827,20 @@
       btns.push({ r: [bx, y, w, h], fn });
     };
     const title = (s) => { c.font = '600 26px system-ui, sans-serif'; c.fillStyle = mut; c.fillText(s, X(26), 34, W - 52); };
+    if (id === 'part') {
+      if (!n) return; const say = (text, font, col, y, lh, most) => { c.font = font; c.fillStyle = col; let row = '', k = 0; for (const q of String(text).split(/\s+/)) { if (row && c.measureText(row + ' ' + q).width > W - 60) { if (k + 1 >= most) { row += ' …'; break; } c.fillText(row, X(30), y + k++ * lh); row = q; } else row = row ? row + ' ' + q : q; } if (row) c.fillText(row, X(30), y + k++ * lh); return y + k * lh; };
+      c.font = '600 28px system-ui, sans-serif'; button(W - 92, 22, 70, 64, '✕', () => focusOut(true));
+      c.font = '800 42px system-ui, sans-serif'; c.fillStyle = ink; c.fillText(partTitle(n), X(30), 54, W - 150);
+      let y = say(plainly(n) || T('One part of what you were looking at, by itself'), '500 30px system-ui, sans-serif', light ? '#1d4ed8' : '#8fd0ff', 112, 38, 3) + 10;
+      const where = [t.layer != null ? T('layer') + ' ' + t.layer : '', t.head != null ? T('head') + ' ' + t.head : ''].filter(Boolean).join(' · '); if (where) y = say(where, '600 26px system-ui, sans-serif', mut, y, 34, 1);
+      if (n.v && n.v.length > 1 && n.k !== 'head') { paintChart(c, n, 30, y, W - 60, 200, false); c.textAlign = 'start'; c.textBaseline = 'middle'; y += 226; }
+      for (const l of [...String(n.d || '').split(/\n| · /), ...circLines(n)].map((x) => String(x).trim()).filter(Boolean).slice(0, 7)) { if (y > 540) break; y = say('· ' + l, '500 25px system-ui, sans-serif', ink, y, 32, 2) + 2; }
+      let kids = []; const L = (f) => [...S.nodes.values()].filter(f);
+      if (n.k === 'layer') kids = L((x) => x.t && x.t.layer === t.layer && (x.k === 'head' || (x.k === 'field' && /^F/.test(x.id)))); else if (n.k === 'head' || /^F\d/.test(n.id)) kids = L((x) => x.k === 'neuron' && !x.local && x.t && x.t.layer === t.layer);
+      if (kids.length) { c.font = '600 24px system-ui, sans-serif'; c.fillStyle = mut; c.fillText(T('Step in'), X(30), 604); const bw = (W - 60 - 40) / 6; c.font = '600 23px system-ui, sans-serif'; kids.slice(0, 12).forEach((k, i) => button(30 + (i % 6) * (bw + 8), 624 + Math.floor(i / 6) * 62, bw, 54, (k.l || k.id).replace(/^L\d+ /, '').split(' · ')[0].slice(0, 12), () => focusOnPart(k, true))); }
+      c.font = '700 27px system-ui, sans-serif'; const w3 = (W - 60 - 20) / 3; button(30, H - 104, w3, 80, '⟵ ' + T('Step out'), () => focusOut()); button(40 + w3, H - 104, w3, 80, '☰ ' + T('What can I do'), () => { const at = place.pos; openCard(n, wb.pose.c); }); button(50 + 2 * w3, H - 104, w3, 80, '✦ ' + T('Ask'), openAsk, 'primary');
+      return;
+    }
     if (id === 'crumbs') {
       c.font = '600 30px system-ui, sans-serif'; let x = 22;
       const crumbs = n ? focusCrumbs(n) : [[S.state.model || T('Overview'), null]];
@@ -7657,15 +7931,16 @@
     wbAnchor(frame); if (!wb.pose) return false;
     gl.uniformMatrix4fv(quadProg.u.uModel, false, M.ident()); gl.uniform1i(quadProg.u.uBill, 0); gl.uniform1f(quadProg.u.uAlpha, 0.97);
     gl.uniform1f(quadProg.u.uScale, 1);
-    if (!S.session) gl.disable(gl.DEPTH_TEST);
-    for (const spec of WB) { const p = wbPanel(spec); gl.bindTexture(gl.TEXTURE_2D, p.tex); gl.uniform3fv(quadProg.u.uC, p.q.c); gl.uniform3fv(quadProg.u.uU, p.q.u); gl.uniform3fv(quadProg.u.uV, p.q.v); gl.drawArrays(gl.TRIANGLES, 0, 6); }
-    if (!S.session) gl.enable(gl.DEPTH_TEST);
+    gl.disable(gl.DEPTH_TEST);
+    for (const spec of wbSpecs()) { const p = wbPanel(spec); gl.bindTexture(gl.TEXTURE_2D, p.tex); gl.uniform3fv(quadProg.u.uC, p.q.c); gl.uniform3fv(quadProg.u.uU, p.q.u); gl.uniform3fv(quadProg.u.uV, p.q.v); gl.drawArrays(gl.TRIANGLES, 0, 6); }
+    gl.enable(gl.DEPTH_TEST);
     gl.uniform1f(quadProg.u.uScale, modelScale());
     return true;
   }
   function wbPick(o, d) {
     if (!wbOn() || !wb.pose) return null; let best = null;
     for (const p of wb.panels.values()) {
+      if (S.session !== null && (p.id === 'part') !== !!S.session) continue;
       const q = p.q; if (!q) continue;
       const nrm = [q.u[1] * q.v[2] - q.u[2] * q.v[1], q.u[2] * q.v[0] - q.u[0] * q.v[2], q.u[0] * q.v[1] - q.u[1] * q.v[0]], den = dot(nrm, d); if (Math.abs(den) < 1e-12) continue;
       const tt = dot(nrm, sub(q.c, o)) / den; if (tt < 0 || (best && tt > best.t)) continue;

@@ -82,6 +82,7 @@ fn specs(views: &[ViewInfo]) -> Vec<App> {
         app(ActionSpec::new("learn.why", "The idea behind a view", "The idea a view rests on, as a short animated lesson (softmax, attention, gradient descent…). Without idea: the list. With one: opens it. From zero: the view Start here.").str("view", "View name (default: the current one).").str("idea", "Id of the idea to open, from the list.")),
         app(ActionSpec::new("learn.progress", "Progress in the course", "The lessons of Start here that are done and where the reader stopped. finished marks lessons as done (never undone here), at keeps the place. The window and the headset share it.").str("finished", "Lesson ids, separated by commas.").str("at", "Where the reader is: lesson id, a colon and the step from 0.").str("project", "Begin or go on with a guided project: its id. The answer lists every project with its step.")),
         app(ActionSpec::new("learn.equations", "The running equations as a picture", "What the current view is calculating, as formulas with the run's real numbers: the card on stage as a PNG (base64), its number and how many there are. step chooses another card. For the headset; in the window use the view's own equations action.").str("step", "Card number from 1, id, next or back.").bool("on", "Switch the view to its Equations first.").num("at", "The moment of the card's animation, 0 to 1 (default: where the window is).").range(0.0, 1.0)),
+        App { spec: ActionSpec::new("learn.ask", "Ask the assistant about what is shown", "Put a question to the window's assistant, with what the current view shows attached, and send it. For the headset, where one asks from inside; read the answer with assistant.state. What the assistant wants to change or write is still asked about in the window.").str("question", "The question.").req().str("seen", "What the person is looking at, in words (a part and its description)."), needs_model: false, open_world: true, writes: false },
         App { spec: ActionSpec::new("models.start", "Start a ready model", "Open one of the models of the ready catalogue (models.ready) with its example, read over the network from Hugging Face. Any other model: models.use.").str("repo", "owner/name, as models.ready lists it.").req().long(), needs_model: false, open_world: true, writes: false },
         app(ActionSpec::new("app.film", "Play the introduction film", "Play the narrated film that shows what ModelDive is, over the whole window (Escape ends it).")),
         app(ActionSpec::new("app.tour", "Take the tour", "Start the guided tour of the window; with page=true act out the most important things to do on the page in front (what a page shows by itself the first time it is opened); or with setup=true the first-run setup (goal, language, look, and connecting an AI tool or key for the assistant).").bool("page", "Show what can be done on the page in front instead of the tour.").bool("setup", "Open the setup instead of the tour.")),
@@ -543,6 +544,24 @@ pub fn call(st: &mut Studio, name: &str, args: &Json) -> Option<Result<Outcome, 
                 }
                 Some(idea) => Err(CallError::bad(format!("no idea called {idea}; call without one for the list"))),
             }
+        })(),
+        "learn.ask" => (|| {
+            let question = s(args, "question").unwrap_or_default().trim().chars().take(600).collect::<String>();
+            if question.is_empty() {
+                return Err(CallError::bad("the question is empty"));
+            }
+            st.show_assistant();
+            st.ask_about_view();
+            let mut attach = st.ctx.ask_draft.take().and_then(|d| d.1);
+            if let Some(seen) = s(args, "seen").filter(|t| !t.trim().is_empty()) {
+                let seen = format!("Seen from inside a headset now: {}", seen.chars().take(1200).collect::<String>());
+                attach = Some(match attach {
+                    Some((title, text)) => (title, format!("{seen}\n\n{text}")),
+                    None => (st.current().to_string(), seen),
+                });
+            }
+            st.assistant_send(&question, attach);
+            Ok(Outcome::Done(Value::json(st.assistant_state())))
         })(),
         "learn.progress" => {
             let finished = s(args, "finished").unwrap_or_default();

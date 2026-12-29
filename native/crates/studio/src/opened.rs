@@ -555,6 +555,8 @@ pub struct Ctx {
     pub go: Option<workspace::Target>,
     /// The views that apply to the open model (English names), for hand-offs to offer only those.
     pub views_here: Vec<&'static str>,
+    /// What each of those views is for, in a sentence (the headset says it beside the name).
+    pub hints_here: Vec<&'static str>,
     /// The capability catalog, for views that call it (Serve's "Try it").
     pub api: Option<catalog::owner::Handle>,
     /// The local server as the shell runs it (the Serve view shows it).
@@ -620,7 +622,7 @@ impl Ctx {
 
     /// A Ctx with nothing open (tests, and the start of the app).
     pub fn new(settings: settings::Settings, recent: Vec<String>) -> Ctx {
-        let mut ctx = Ctx { model: None, opening: None, recent, other: None, notice: None, notice_kind: None, settings, ask: None, ask_draft: None, ws: workspace::Workspace::default(), go: None, views_here: Vec::new(), api: None, server: None, server_error: None, clients: None, token_rotated: None, need_clients: false, confirm: None, new_token: None, pipeline_cache: Default::default(), to_canvas: None, xr: Default::default(), sessions: Default::default(), update: UpdateState::default(), hide: Hide::default(), eq: Default::default() };
+        let mut ctx = Ctx { model: None, opening: None, recent, other: None, notice: None, notice_kind: None, settings, ask: None, ask_draft: None, ws: workspace::Workspace::default(), go: None, views_here: Vec::new(), hints_here: Vec::new(), api: None, server: None, server_error: None, clients: None, token_rotated: None, need_clients: false, confirm: None, new_token: None, pipeline_cache: Default::default(), to_canvas: None, xr: Default::default(), sessions: Default::default(), update: UpdateState::default(), hide: Hide::default(), eq: Default::default() };
         // MODELDIVE_NOTICE=kind:text shows a notice from the first frame (snapshots of the kinds).
         if let Some((k, m)) = std::env::var("MODELDIVE_NOTICE").ok().as_deref().and_then(|v| v.split_once(':')) {
             let kind = match k {

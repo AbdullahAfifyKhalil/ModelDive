@@ -769,7 +769,10 @@ impl LiveNet {
         let input = match &self.shown {
             Shown::None => NetInput::default(),
             // A file without its word list names tokens by number; the letters typed say more.
-            Shown::Tokens(w) if w.iter().all(|t| t.starts_with('#')) && self.input.chars().count() == w.len() => NetInput { words: self.input.chars().map(String::from).collect(), ..Default::default() },
+            // A network of a fixed length reads only so many letters, or gets empty places after them.
+            Shown::Tokens(w) if !self.input.is_empty() && w.iter().all(|t| t.starts_with('#')) => {
+                NetInput { words: self.input.chars().map(String::from).chain(std::iter::repeat("·".into())).take(w.len()).collect(), ..Default::default() }
+            }
             Shown::Tokens(w) => NetInput { words: w.clone(), ..Default::default() },
             Shown::Picture { w, h, values, .. } => NetInput { rows: *h, cols: *w, values: values.data.iter().take(w * h).copied().collect(), ..Default::default() },
             Shown::Sequence { values, features } => NetInput { rows: *features, cols: values.len() / (*features).max(1), values: (0..*features).flat_map(|f| values.iter().skip(f).step_by((*features).max(1)).copied()).collect(), ..Default::default() },

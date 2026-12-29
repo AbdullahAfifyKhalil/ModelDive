@@ -1115,6 +1115,7 @@ impl Studio {
         self.ctx.opening = None;
         self.ctx.pipeline_cache.lock().unwrap_or_else(|e| e.into_inner()).clear();
         self.ctx.views_here.clear();
+        self.ctx.hints_here.clear();
         self.ctx.ws = workspace::Workspace::default();
         self.saved_ws = self.ctx.ws.clone();
         self.section = 0;
@@ -1543,7 +1544,7 @@ impl Studio {
                         let (kind, fam) = (m.kind, m.family.family);
                         self.ctx.ws = workspace::Workspace::load(&m.path);
                         self.saved_ws = self.ctx.ws.clone();
-                        self.ctx.views_here = self.views.iter().filter(|v| shell::sidebar::listed(v.as_ref(), kind, fam)).map(|v| v.name()).collect();
+                        (self.ctx.views_here, self.ctx.hints_here) = self.views.iter().filter(|v| shell::sidebar::listed(v.as_ref(), kind, fam)).map(|v| (v.name(), v.hint())).unzip();
                         if let Some(r) = m.remote.as_ref().filter(|r| modeldive_core::remote::hub::parse(&r.repo).is_some()) {
                             self.ctx.settings.hub_opened(&r.repo);
                         }

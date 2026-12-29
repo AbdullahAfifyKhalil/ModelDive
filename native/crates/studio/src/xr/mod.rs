@@ -358,6 +358,9 @@ pub fn state_json(ctx: &crate::Ctx, view: &str) -> Json {
         "token" => ws.token,
         "unit" => ws.unit,
         "views" => Json::Array(ctx.views_here.iter().map(|v| Json::from(*v)).collect()),
+        "view_hints" => Json::Array(ctx.hints_here.iter().map(|v| Json::from(crate::lang::tr_dyn(v))).collect()),
+        // What an example model does, in a sentence.
+        "about" => ctx.model.as_ref().and_then(|m| crate::examples::of(&m.path.display().to_string())).map(|e| crate::lang::tr_dyn(e.about)),
         "view_labels" => Json::Array(ctx.views_here.iter().map(|v| Json::from(crate::lang::tr_dyn(v))).collect()),
     }
 }
@@ -556,14 +559,17 @@ impl crate::Studio {
             let view = self.current();
             // A view with a scene of its own shows it; one that only publishes its data (Math,
             // Agent lab) gets the room laid out from that; the rest the file or the tower.
-            let mut scene = self
+            let own = self
                 .views
                 .get(self.section)
-                .and_then(|v| v.scene(&self.ctx).or_else(|| data_rooms::room(view, &self.ctx.model.as_ref().map(|m| m.name()).unwrap_or_default(), &v.data(&self.ctx), &|t| self.ctx.model.as_ref().and_then(|m| self.ctx.xr.reading.of(&m.source).get(t).cloned()))))
-                .unwrap_or_else(|| fallback_scene(&self.ctx, view));
+                .and_then(|v| v.scene(&self.ctx).or_else(|| data_rooms::room(view, &self.ctx.model.as_ref().map(|m| m.name()).unwrap_or_default(), &v.data(&self.ctx), &|t| self.ctx.model.as_ref().and_then(|m| self.ctx.xr.reading.of(&m.source).get(t).cloned()))));
+            let its_own = own.is_some();
+            let mut scene = own.unwrap_or_else(|| fallback_scene(&self.ctx, view));
             // Every extra model session as a live tower beside the open model (`sessions`).
             scene.nodes.extend(self.ctx.sessions.xr_nodes());
             let mut state = state_json(&self.ctx, view);
+            // Without a scene of its own the headset shows the page itself as well.
+            state.insert("own_scene", its_own);
             state.insert("models", Json::Array(self.ctx.sessions.list.iter().map(|s| s.to_json()).collect()));
             if let Some(v) = self.views.get(self.section) {
                 state.insert("actions", actions_json(v.as_ref()));

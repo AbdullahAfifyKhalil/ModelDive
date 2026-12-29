@@ -210,7 +210,8 @@ pub fn authorize(caller: &Caller, cap: &Capability, args: &Json, clients: Option
     let mut need = scopes::required_for(cap, args);
     // A paired headset holds no network scope, but may start the app's own checked models and
     // show its well-known proteins: both are picked from fixed lists, never by an address.
-    if matches!(cap.name.as_str(), "models.start" | "view.bioinformatics.show") && clients.is_some_and(|c| c.approved(&caller.id, crate::xr::server::PAIRED_MARK)) {
+    // It may also ask the user's own assistant a question; what that wants to do is still confirmed.
+    if matches!(cap.name.as_str(), "models.start" | "view.bioinformatics.show" | "learn.ask") && clients.is_some_and(|c| c.approved(&caller.id, crate::xr::server::PAIRED_MARK)) {
         need.retain(|s| *s != scopes::Scope::Network);
     }
     let miss = scopes::missing(&need, &caller.scopes);
@@ -337,7 +338,7 @@ mod tests {
             let who = Caller { id: c.id.clone(), name: c.name.clone(), scopes: c.scopes.clone(), trusted: false };
             authorize(&who, caps.iter().find(|k| k.name == n).unwrap(), &args, Some(&cs), None).is_ok()
         };
-        for (n, args) in [("models.start", obj! { "repo" => "a/b" }), ("view.bioinformatics.show", obj! { "name" => "p53" })] {
+        for (n, args) in [("models.start", obj! { "repo" => "a/b" }), ("view.bioinformatics.show", obj! { "name" => "p53" }), ("learn.ask", obj! { "question" => "why" })] {
             assert!(may(&headset, n, args.clone()) && !may(&other, n, args), "{n}");
         }
         assert!(!may(&headset, "models.download", obj! { "repo" => "a/b" }) && !may(&headset, "view.bioinformatics.pdb", obj! {}));

@@ -108,6 +108,12 @@ pub struct Shared {
     /// Outlier colour 0..1 (rank of the LOF) and the local outlier factor itself.
     pub outlier: Vec<f32>,
     pub lof: Vec<f32>,
+    /// The `near_k` rows most like each one, closest first (`near_k` per row), in the numbers the
+    /// map is made of.
+    pub near: Vec<u32>,
+    pub near_k: usize,
+    /// Rows that are pictures: a small copy (width, height, RGB) of the first `THUMBS`.
+    pub thumbs: Vec<Option<Thumb>>,
     /// The model's guess per row (label, confidence) and the loss on the row's own label.
     pub pred: Vec<Option<(String, f32)>>,
     pub loss: Vec<Option<f32>>,
@@ -118,6 +124,11 @@ pub struct Shared {
     pub seconds: f64,
     pub rows_per_second: f32,
 }
+
+pub type Thumb = (u16, u16, Vec<u8>);
+/// Pictures kept small, and the longer side of one.
+const THUMBS: usize = 5_000;
+const THUMB: usize = 24;
 
 pub type Handle = Arc<Mutex<Shared>>;
 
@@ -156,6 +167,7 @@ impl Worker {
                 s.loss = p.loss.clone();
                 s.fields = p.fields.clone();
                 s.edges = p.edges.clone();
+                s.thumbs = p.thumbs.clone();
                 s.modality = p.modality;
                 s.embedder = p.embedder.clone();
                 s.total = p.total;
@@ -471,7 +483,7 @@ fn lm_row(e: &crate::Engine, text: &str) -> Result<One, String> {
     let lastp = probs(n - 1);
     let (bi, bp) = lastp.iter().enumerate().fold((0, 0f32), |b, (i, x)| if *x > b.1 { (i, *x) } else { b });
     let guess = e.tokenizer.decode(&[bi as u32], true);
-    Ok(One { v: emb, pred: Some((format!("→ {}", guess.trim()), bp)), loss: Some((loss / (n - 1) as f64) as f32), fields: None })
+    Ok(One { v: emb, pred: Some((format!("→ {}", guess.trim()), bp)), loss: Some((loss / (n - 1) as f64) as f32), fields: None, thumb: None })
 }
 
 /// Encoders on rows with several fields: how much the summary token attends to each field
@@ -547,6 +559,13 @@ fn hashed_ngrams(text: &str) -> Vec<f32> {
     let n = v.iter().map(|x| x * x).sum::<f32>().sqrt().max(1e-12);
     v.iter_mut().for_each(|x| *x /= n);
     v
+}
+
+/// A small copy to look at, its proportions kept.
+fn small(img: &modeldive_engine::image::Image) -> Thumb {
+    let k = THUMB as f32 / img.width.max(img.height).max(1) as f32;
+    let (w, h) = (((img.width as f32 * k).round() as usize).clamp(1, THUMB), ((img.height as f32 * k).round() as usize).clamp(1, THUMB));
+    (w as u16, h as u16, img.resize(w, h).rgb.iter().map(|v| v.clamp(0.0, 255.0) as u8).collect())
 }
 
 fn thumbnail(img: &modeldive_engine::image::Image) -> Vec<f32> {
@@ -652,12 +671,14 @@ fn softmax_top(logits: &[f32], labels: &[String], truth: Option<&str>) -> (Optio
     (Some((name, bv / s)), loss)
 }
 
+#[derive(Default)]
 struct One {
     v: Vec<f32>,
     pred: Option<(String, f32)>,
     loss: Option<f32>,
     /// Attention share per field (encoders, rows with several fields).
     fields: Option<Vec<(String, f32)>>,
+    thumb: Option<Thumb>,
 }
 
 fn embed_one(e: &Embedder, m: Modality, row: &Json, column: Option<&str>, base: &Path, label: Option<&str>) -> Result<One, String> {
@@ -669,20 +690,20 @@ fn embed_one(e: &Embedder, m: Modality, row: &Json, column: Option<&str>, base: 
             let text: String = text.chars().take(2000).collect();
             let fields = field_attention(enc, row, label);
             if enc.labels.is_empty() || enc.task != modeldive_engine::encoder::Task::Classify {
-                return Ok(One { v: enc.embed(&text).map_err(|e| e.to_string())?, pred: None, loss: None, fields });
+                return Ok(One { v: enc.embed(&text).map_err(|e| e.to_string())?, pred: None, loss: None, fields, thumb: None });
             }
             let pass = enc.forward(&text, None, false).map_err(|e| e.to_string())?;
             let n = pass.encoding.ids.len();
             let v = enc.pool(pass.states.last().map_or(&[][..], Vec::as_slice), n);
             let logits = enc.head_output(&pass).unwrap_or_default();
             let (pred, loss) = softmax_top(&logits, &enc.labels, truth);
-            Ok(One { v, pred, loss, fields })
+            Ok(One { v, pred, loss, fields, thumb: None })
         }
         (Modality::Text, Embedder::Lm(lm)) => {
             let text: String = stats::main_text(row, column.unwrap_or("")).chars().take(2000).collect();
             lm_row(lm, &text)
         }
-        (Modality::Text, _) => Ok(One { v: hashed_ngrams(&stats::main_text(row, column.unwrap_or(""))), pred: None, loss: None, fields: None }),
+        (Modality::Text, _) => Ok(One { v: hashed_ngrams(&stats::main_text(row, column.unwrap_or(""))), pred: None, loss: None, fields: None, thumb: None }),
         (Modality::Image, _) => {
             let (f, temp) = media_file(&cell, base).ok_or("no picture in the row")?;
             let img = modeldive_engine::image::open(&f).map_err(|e| e.to_string());
@@ -690,14 +711,15 @@ fn embed_one(e: &Embedder, m: Modality, row: &Json, column: Option<&str>, base: 
                 let _ = std::fs::remove_file(&f);
             }
             let img = img?;
+            let thumb = Some(small(&img));
             match e {
                 Embedder::Image(vit) => {
                     let (_, out) = vit.classify(&img, modeldive_engine::vit::Focus::Class, |_| {}).map_err(|e| e.to_string())?;
                     let (pred, loss) = softmax_top(&out.logits, &vit.labels, truth);
                     let v = if out.pooled.is_empty() { out.features.clone() } else { out.pooled.clone() };
-                    Ok(One { v, pred, loss, fields: None })
+                    Ok(One { v, pred, loss, fields: None, thumb })
                 }
-                _ => Ok(One { v: thumbnail(&img), pred: None, loss: None, fields: None }),
+                _ => Ok(One { v: thumbnail(&img), pred: None, loss: None, fields: None, thumb }),
             }
         }
         (Modality::Audio, _) => {
@@ -718,9 +740,9 @@ fn embed_one(e: &Embedder, m: Modality, row: &Json, column: Option<&str>, base: 
                     let out = sp.forward(clip, &[], |_, _| {}).map_err(|e| e.to_string())?;
                     let (pred, loss) = if out.classes > 0 && out.logits.len() == out.classes { softmax_top(&out.logits, sp.labels(), truth) } else { (None, None) };
                     let v = if out.pooled.is_empty() { band_energies(clip) } else { out.pooled.clone() };
-                    Ok(One { v, pred, loss, fields: None })
+                    Ok(One { v, pred, loss, fields: None, thumb: None })
                 }
-                _ => Ok(One { v: band_energies(&samples), pred: None, loss: None, fields: None }),
+                _ => Ok(One { v: band_energies(&samples), pred: None, loss: None, fields: None, thumb: None }),
             }
         }
         _ => Err("tables are embedded together".into()),
@@ -910,6 +932,7 @@ fn run(plan: &Plan, sh: &Handle, stop: &AtomicBool) -> Result<(), String> {
             s.pred.clear();
             s.loss.clear();
             s.fields.clear();
+            s.thumbs.clear();
         }
         let mut x: Vec<f32> = Vec::new();
         let mut d = 0usize;
@@ -969,6 +992,9 @@ fn run(plan: &Plan, sh: &Handle, stop: &AtomicBool) -> Result<(), String> {
                 s.pred.push(one.pred);
                 s.loss.push(one.loss);
                 s.fields.push(one.fields);
+                if m == Modality::Image && s.thumbs.len() < THUMBS {
+                    s.thumbs.push(one.thumb);
+                }
             }
             at = end;
             let have = x.len() / d.max(1);
@@ -1062,7 +1088,7 @@ fn run(plan: &Plan, sh: &Handle, stop: &AtomicBool) -> Result<(), String> {
         return Ok(());
     }
     set(sh, "Near-duplicates and local outlier factors", 0.68);
-    let (dup, dup_groups, outlier, lof) = {
+    let (dup, dup_groups, outlier, lof, near, near_k) = {
         // Tables: every standardised column within 0.01 sd; embeddings: cosine ≥ 0.995.
         let rule = if m == Modality::Table { mf::DupRule::MaxAbs(0.01) } else { mf::DupRule::Cosine(0.995) };
         // Decoder hidden states share a few huge directions (every pair looks alike by cosine):
@@ -1081,7 +1107,9 @@ fn run(plan: &Plan, sh: &Handle, stop: &AtomicBool) -> Result<(), String> {
         let k = 20.min(n - 1);
         let (idx, dist) = mf::knn_auto(&work, n, wd, k);
         let lof = mf::lof(&idx, &dist, n, k);
-        (dup, groups, mf::ranks01(&lof), lof)
+        let few = k.min(5);
+        let near: Vec<u32> = (0..n).flat_map(|i| idx[i * k..i * k + few].to_vec()).collect();
+        (dup, groups, mf::ranks01(&lof), lof, near, few)
     };
     if let Ok(mut s) = sh.lock() {
         s.cluster = cluster;
@@ -1090,6 +1118,8 @@ fn run(plan: &Plan, sh: &Handle, stop: &AtomicBool) -> Result<(), String> {
         s.dup_groups = dup_groups;
         s.outlier = outlier;
         s.lof = lof;
+        s.near = near;
+        s.near_k = near_k;
     }
     // The chosen map, published while it forms.
     let method = plan.method;

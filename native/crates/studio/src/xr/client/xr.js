@@ -992,7 +992,7 @@
       else if (n.k === 'head' && n.v && n.v.length) a = hall.on ? (n.v[0] > 0.9 ? 1.12 : 1) : 1 + n.v[0] * 1.5;
       else if (hall.on && n.k === 'token') a = 1.08;
       else if (n.k === 'stream' || n.k === 'token' || n.k === 'expert') a = 1 + 0.6 * a;
-      else if (row) a = 1.25;
+      else if (row) a = rich.kind === 'data' ? 1 : 1.25;
       else if (rich.kind === 'algorithm' && n.k === 'unit') a = n.c !== rich.base ? 1.9 : 1.28;
       // On the light page nothing glows (glow adds toward white and washed the hall's centre out):
       // parts keep their own colour at full strength instead.
@@ -1102,7 +1102,7 @@
     if (lm === 'hover') { for (const id of focus.pins) add(S.nodes.get(id), 0); for (const f of focus.stack) add(S.nodes.get(f.id), 0); }
     const eye = S.headModel || [0, 0, 2];
     // The doors at the end of the way say where they lead once you are near them.
-    const way = S.family === 'way', vis = lm === 'all' ? [...S.nodes.values()].filter((n) => n.l && visible(n) && !(way && n.k === 'portal' && len(sub(n.p, eye)) > 1.9)) : [];
+    const way = S.family === 'way', vis = lm === 'all' ? [...S.nodes.values()].filter((n) => n.l && visible(n) && !(rich.kind === 'data' && written(n)) && !(way && n.k === 'portal' && len(sub(n.p, eye)) > 1.9)) : [];
     vis.sort((a, b) => len(sub(a.p, eye)) - len(sub(b.p, eye)));
     if (S.style === 'world' && lm === 'all') for (const n of S.nodes.values()) if ((n.k === 'text' || n.k === 'token') && n.l && len(sub(n.p, eye)) < 1.3) add(n, 1);   // the words beside you, before the doors far off
     if (way && lm === 'all') add(S.nodes.get('out0'), 1);   // what the model said, before all else
@@ -1296,7 +1296,7 @@
     drawThreads(proj, view, model, fog, eyeP, time);
     hallDraw(proj, view, model, time);
     if (!S.session) drawExtra(proj, view, extraLines);
-    drawPanels(proj, view, model);
+    drawPanels(proj, view, model); if (rich.kind === 'data') drawRows(proj, view, model);
     // In a headset hands and beams come after the panels, so the dot of a beam sits on the menu.
     if (S.session) { drawBodies(proj, view); drawExtra(proj, view, extraLines); }
     // Round nine: on the 2-D page the labels are drawn after the post effects (bloom, depth of
@@ -1545,7 +1545,7 @@
   function panelNodes() {
     const eye = S.headModel || [0, 0, 2];
     const out = [];
-    for (const n of S.nodes.values()) if (n.v && n.v.length && visible(n) && !(rich.kind === 'network') && (n.k === 'panel' || n.k === 'map' || (n.id === S.selected && n.v.length > 1 && n.k !== 'head'))) out.push(n);
+    for (const n of S.nodes.values()) if (n.v && n.v.length && visible(n) && !(rich.kind === 'network') && !(rich.kind === 'data' && written(n)) && (n.k === 'panel' || n.k === 'map' || (n.id === S.selected && n.v.length > 1 && n.k !== 'head'))) out.push(n);
     out.sort((a, b) => (b.id === S.selected) - (a.id === S.selected) || len(sub(a.p, eye)) - len(sub(b.p, eye)));
     return out.slice(0, MAX_PANELS);
   }
@@ -2027,7 +2027,8 @@
       body.push([() => { S.play = false; stepToken(-1); return '⏮ ' + T('token'); }, '⏮ ' + T(stepper() ? 'step' : 'token'), hall.on || !!stepper()]);
       body.push([() => { S.play = false; stepToken(1); return '⏭ ' + T('token'); }, '⏭ ' + T(stepper() ? 'step' : 'token'), hall.on || !!stepper()]);
       if (S.family === 'dataset' && viewAction('edit')) {
-        body.splice(2, 3, [() => { editRows('undo', []); return T('Undo'); }, '↶ ' + T('Undo'), true],
+        const table = !S.nodes.has('isl0'), turn = table ? T('Show as a map') : T('Show as a table');
+        body.splice(2, 3, [() => { editRows('undo', []); return T('Undo'); }, '↶ ' + T('Undo'), true], ...(viewAction('arrange') ? [[() => { viewCall('arrange', { how: table ? 'map' : 'table' }); return turn; }, (table ? '◎ ' : '▤ ') + turn, true]] : []),
           ...[['label', 'Labels'], ['cluster', 'Clusters']].map(([by, name]) => [() => { viewCall('color', { by }); return T(name); }, '◐ ' + T(name), true]));
       }
       body.push([() => { recenterXR(); return T('Recentered in front of you'); }, '⌖ ' + T('Recenter'), true]);
@@ -2168,7 +2169,7 @@
       // What it is, what it is for, and everything known about it, in lines you can read.
       const n = S.nodes.get(S.cardOf), t = (n && n.t) || {}, wrap = (text, font, col, x, y, w, lh, most) => { c.font = font; c.fillStyle = col; let row = '', k = 0; for (const q of String(text).split(/\s+/)) { if (row && c.measureText(row + ' ' + q).width > w) { if (k + 1 >= most) { row += ' …'; break; } c.fillText(row, x, y + k++ * lh); row = q; } else row = row ? row + ' ' + q : q; } if (row) c.fillText(row, x, y + k++ * lh); return y + k * lh; };
       const what = n ? plainly(n) : '';
-      const where = [t.layer != null ? T('layer') + ' ' + t.layer : '', t.head != null ? T('head') + ' ' + t.head : ''].filter(Boolean).join(' · '), facts = n ? String(n.d || '').split(/\n| · /).map((x) => x.trim()).filter((x) => x && x !== n.l && !/^(min|max|mean|σ|near zero|outlier|QK|OV|same token|hidden size|residual norm|KV cache)\b/.test(x) && x !== where && !partTitle(n).includes(x)) : [], ink = S.lightTheme ? '#0f172a' : '#f0f6fc', told = S.edits.length > 0 || S.nodes.has('P.compare'), chart = !told && n && n.v && n.v.length > 8 && n.k !== 'head';
+      const where = [t.layer != null ? T('layer') + ' ' + t.layer : '', t.head != null ? T('head') + ' ' + t.head : ''].filter(Boolean).join(' · '), facts = n ? String(n.d || '').split(/\n| · /).map((x) => x.trim()).filter((x) => x && x !== n.l && !/^(min|max|mean|σ|near zero|outlier|QK|OV|same token|hidden size|residual norm|KV cache)\b/.test(x) && x !== where && !partTitle(n).includes(x)) : [], ink = S.lightTheme ? '#0f172a' : '#f0f6fc', told = S.edits.length > 0 || S.nodes.has('P.compare'), chart = !told && n && n.v && n.v.length > 8 && n.k !== 'head' && rich.kind !== 'data';
       const tw = chart ? 620 : W - 56; let y = wrap(n ? (n.k === 'point' && n.d ? rowText(n.d) : partTitle(n)) : '', '700 38px system-ui, sans-serif', ink, 28, 44, tw, 44, 2); if (where && !partTitle(n).includes(where)) y = wrap(where, '600 24px system-ui, sans-serif', '#8ea3bd', 28, y - 4, tw, 30, 1);
       if (what) y = wrap(what, '500 27px system-ui, sans-serif', S.lightTheme ? '#1d4ed8' : '#8fd0ff', 28, y + 4, tw, 33, 2) + 4;
       if (n && n.k !== 'point' && !told) for (const f of facts.slice(0, 6)) { if (y > 262) break; c.fillStyle = '#5fd6a8'; c.beginPath(); c.arc(36, y + 1, 4.5, 0, TAU); c.fill(); y = wrap(f, '500 24px system-ui, sans-serif', S.lightTheme ? '#334155' : '#cdd8e6', 52, y, tw - 24, 29, 1); }
@@ -3231,7 +3232,7 @@
   function placeFront() {
     const h = S.lastHeadPose; if (!h) { S.needPlace = true; return; }
     S.needPlace = false;
-    const b = modelBox(), sc = Math.min(1.55 / Math.max(0.05, b.hi - b.lo), (S.nodes.has('ca0') ? 1.0 : /^algorithm/.test(S.family || '') ? 1.05 : S.family === 'network' ? 1.5 : S.nodes.has('r0') ? 1.15 : 0.85) / b.r, 4), dist = (S.family === 'network' ? 0.95 : 1.35) + b.r * sc;
+    const b = modelBox(), sc = Math.min(1.55 / Math.max(0.05, b.hi - b.lo), (S.nodes.has('ca0') ? 1.0 : /^algorithm/.test(S.family || '') ? 1.05 : S.family === 'network' ? 1.5 : rich.kind === 'data' ? 1.6 : 0.85) / b.r, 4), dist = (S.family === 'network' ? 0.95 : 1.35) + b.r * sc;
     const low = Math.max(0.12, h.p[1] - 0.2 - (b.hi - b.lo) * sc / 2);
     place.scale = Math.max(0.05, sc); place.yaw = Math.atan2(-h.fw[0], -h.fw[2]) + longSide();
     const c = turned((b.c || [0, 0, 0]).map((v) => v * place.scale), place.yaw);
@@ -3314,21 +3315,91 @@
     if (rich.kind !== 'algorithm' || S.mode === '2d' || inside.on || !S.timeline || S.timeline.count < 2 || !/ — /.test(S.title || '')) return;
     const b = modelBox(), c = b.c || [0, 0, 0], [name, ...note] = S.title.split(' — '); drawTag(proj, view, 'step', name + '  ' + S.timeline.position + ' / ' + S.timeline.count, note.join(' — '), '#ffd479', [c[0], b.hi + 0.2 / place.scale, c[2]], 0.078);
   }
+  // Datasets: what is written on the cards, the signs and the two boards, all in one picture, and
+  // laid on them from both sides. Written again only when the words change; it follows a card that
+  // moves or is held.
+  const written = (n) => n.k === 'island' || n.k === 'point' && !!n.b || n.id === 'about' || n.id === 'how' || !!n.b && /^(lg\d+|col\d+|rest)$/.test(n.id);
+  const pages = { key: '', at: -1, tex: null, cv: null, list: [], was: new Map(), n: 0, vao: null, b: null, held: false };
+  const pageProg = compile(
+    `layout(location=0) in vec3 aPos; layout(location=1) in vec2 aUv; uniform mat4 uProj, uView, uModel; out vec2 vUv; void main() { vUv = aUv; gl_Position = uProj * uView * uModel * vec4(aPos, 1.0); }`,
+    `in vec2 vUv; uniform sampler2D uTex; out vec4 o; void main() { o = texture(uTex, vUv); if (o.a < 0.02) discard; }`);
+  function pageWords(c, text, x, y, w, h, most, least, weight, ink) {
+    // The largest letters with which all of it fits; cut only when even the smallest do not do.
+    const rtl = /[\u0590-\u08ff]/.test(text), parts = String(text).split('\n'); let size = most, rows = [];
+    for (; ; size -= 1) {
+      c.font = weight + ' ' + size + 'px system-ui, sans-serif'; rows = [];
+      for (const p of parts) { let row = ''; for (const q of p.split(/\s+/)) { if (row && c.measureText(row + ' ' + q).width > w) { rows.push(row); row = q; } else row = row ? row + ' ' + q : q; } rows.push(row); }
+      if (size <= least || (rows.length + (parts.length - 1) * 0.3) * size * 1.22 <= h && rows.every((r) => c.measureText(r).width <= w)) break;
+    }
+    const fit = Math.max(1, Math.floor(h / (size * 1.22))); if (rows.length > fit) { rows.length = fit; rows[fit - 1] += ' …'; }
+    c.fillStyle = ink; c.textAlign = rtl ? 'right' : 'left'; c.direction = rtl ? 'rtl' : 'ltr'; c.textBaseline = 'top'; rows.forEach((r, i) => c.fillText(r, rtl ? x + w : x, y + i * size * 1.22, w)); return rows.length * size * 1.22;
+  }
+  function pagesPaint(list) {
+    const W = 2048, L = S.lightTheme, ink = L ? '#0f172a' : '#f2f6fc', soft = L ? '#334155' : '#c9d6e6', paper = L ? '#ffffff' : '#141c29';
+    // Shelves: things of one height side by side.
+    const size = (n) => (n.id === 'about' || n.id === 'how' ? [1020, 510] : n.k === 'point' ? (n.b[0] > 0.1 ? [252, 143] : [200, 114]) : [Math.min(1000, Math.round(52 * n.b[0] / n.b[1])), 52]);
+    const all = list.map((n) => ({ n, z: size(n) })).sort((a, b) => b.z[1] - a.z[1]); let x = 0, y = 0, row = 0;
+    for (const e of all) { if (x + e.z[0] > W) { x = 0; y += row + 4; row = 0; } e.x = x; e.y = y; x += e.z[0] + 4; row = Math.max(row, e.z[1]); }
+    const H = Math.min(4096, y + row + 2); pages.cv = pages.cv || document.createElement('canvas'); pages.cv.width = W; pages.cv.height = H; const c = pages.cv.getContext('2d');
+    for (const e of all) {
+      const { n, x, y } = e, [w, h] = e.z; c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip();
+      if (n.k === 'panel') {
+        c.fillStyle = paper; c.fillRect(x, y, w, h); c.fillStyle = n.id === 'about' ? '#5fd6a8' : '#7db4ff'; c.fillRect(x, y, w, 8);
+        pageWords(c, n.l, x + 32, y + 28, w - 64, 60, 48, 26, '700', ink); pageWords(c, n.d || '', x + 32, y + 98, w - 64, h - 116, 34, 17, '500', soft);
+      } else if (n.k === 'label') {
+        const k = calm(hex(n.c)), pale = k[0] * 0.3 + k[1] * 0.59 + k[2] * 0.11 > 0.5; c.fillStyle = css(k); c.fillRect(x, y, w, h); pageWords(c, n.l, x + 14, y + 10, w - 28, 40, 34, 12, '700', pale ? '#0b1220' : '#ffffff');
+      } else {
+        c.fillStyle = paper; c.fillRect(x, y, w, h); const bars = (n.x || []).length > 14 && !n.g; let left = 10;
+        if (n.g && n.v && n.g[1] % 3 === 0) {
+          const ph = n.g[0], pw = n.g[1] / 3, im = document.createElement('canvas'); im.width = pw; im.height = ph; const d = im.getContext('2d'), q = d.createImageData(pw, ph); for (let i = 0; i < pw * ph; i++) { for (let j = 0; j < 3; j++) q.data[i * 4 + j] = n.v[i * 3 + j] * 255; q.data[i * 4 + 3] = 255; } d.putImageData(q, 0, 0);
+          const k = Math.min((h - 8) / ph, (w - 8) * 0.62 / pw); c.imageSmoothingQuality = 'high'; c.drawImage(im, x + 4, y + (h - ph * k) / 2, pw * k, ph * k); left = pw * k + 12;
+        }
+        pageWords(c, n.l || '', x + left, y + 8, w - left - 8, bars ? h * 0.42 : h - 14, Math.round(h * 0.26), 11, '600', ink);
+      }
+      c.restore();
+    }
+    pages.tex = pages.tex || gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, pages.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, pages.cv); gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    pages.list = all.map((e) => ({ id: e.n.id, uv: [(e.x + 0.5) / W, (e.y + 0.5) / H, (e.x + e.z[0] - 0.5) / W, (e.y + e.z[1] - 0.5) / H] }));
+  }
+  function drawRows(proj, view, model) {
+    const now = performance.now(), t = Math.min(1, (now - morph.start) / 350), m = t * t * (3 - 2 * t), moving = t < 1 || phys.size > 0;
+    if (pages.at !== morph.start || pages.seen !== S.lightTheme) {
+      // The cards were laid out anew: from where each one is seen now to its new place.
+      const list = [...S.nodes.values()].filter((n) => n.k !== 'island' && written(n) && visible(n)), key = (S.lightTheme ? 'L' : 'D') + list.map((n) => n.id + n.l + (n.k === 'panel' ? n.d : '') + (n.k === 'label' ? n.c + n.b[0].toFixed(3) : n.b[0] > 0.1) + (n.g ? S.title + S.source : '')).join('|');
+      const from = pages.to || new Map(); pages.was = from; pages.to = new Map(list.map((n) => [n.id, [...n.p, ...n.b]])); pages.at = morph.start; pages.seen = S.lightTheme; pages.fresh = true;
+      if (key !== pages.key) { pages.key = key; pagesPaint(list); }
+    }
+    if (!pages.list.length) return;
+    if (!pages.vao) { pages.vao = gl.createVertexArray(); pages.b = gl.createBuffer(); gl.bindVertexArray(pages.vao); gl.bindBuffer(gl.ARRAY_BUFFER, pages.b); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 20, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 20, 12); }
+    if ((moving || pages.fresh) && pages.frame !== S.frameNo || pages.frame === undefined) {
+      const v = [];
+      for (const e of pages.list) {
+        const b = pages.to.get(e.id), n = S.nodes.get(e.id); if (!b || !n) continue; const a = pages.was.get(e.id) || b, q = b.map((x, i) => a[i] + (x - a[i]) * m), off = phys.size ? offsetOf(e.id) : null, k = S.scale[e.id] || 1, [u0, v0, u1, v1] = e.uv;
+        if (off) for (let i = 0; i < 3; i++) q[i] += off[i];
+        const board = n.k === 'panel', edge = board ? 1 : n.k === 'label' ? 1 : 0.94, w = q[3] * k * edge, h = q[4] * k * (board || n.k === 'label' ? 1 : 0.9);
+        for (const s of [1, -1]) { const z = q[2] + s * (q[5] * k + 0.0012), P = [[-s * w, h, u0, v0], [-s * w, -h, u0, v1], [s * w, -h, u1, v1], [s * w, h, u1, v0]]; for (const i of [0, 1, 2, 0, 2, 3]) v.push(q[0] + P[i][0], q[1] + P[i][1], z, P[i][2], P[i][3]); }
+      }
+      gl.bindBuffer(gl.ARRAY_BUFFER, pages.b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.DYNAMIC_DRAW); pages.n = v.length / 5; pages.frame = S.frameNo; pages.fresh = moving;
+    }
+    gl.useProgram(pageProg.p); for (const [k, v] of [['uProj', proj], ['uView', view], ['uModel', model]]) gl.uniformMatrix4fv(pageProg.u[k], false, v); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, pages.tex); gl.uniform1i(pageProg.u.uTex, 0); gl.bindVertexArray(pages.vao); gl.drawArrays(gl.TRIANGLES, 0, pages.n); gl.bindVertexArray(null);
+  }
   // A row as people read it: its words, then its numbers; not the file's own notation.
   function rowText(d) {
     let o = null; try { o = JSON.parse(String(d)); } catch (_) { return String(d).split('\n')[0]; } if (!o || typeof o !== 'object') return String(o);
     const e = Object.entries(o).filter(([k, v]) => v != null && typeof v !== 'object' && k[0] !== '_'), words = e.filter(([k, v]) => typeof v === 'string' && k !== 'label').map(([, v]) => v), nums = e.filter(([, v]) => typeof v === 'number').map(([k, v]) => k + ' ' + (Number.isInteger(v) ? v : v.toFixed(2)));
     return [...words, ...nums, ...(o.label != null ? [String(o.label)] : [])].join('  ·  ');
   }
-  // What a cloud of dots means, and the row you point at in full.
+  // The row, sign or island you point at, in full: what it says, its group, and why it is marked.
   function drawData(proj, view) {
     if (rich.kind === 'molecule' && S.mode !== '2d' && !inside.on) {
       const b = modelBox(), c = b.c || [0, 0, 0], p = rich.pick && S.nodes.get(rich.pick); const near = p ? touching(p) : [];
       const t = (S.nodes.get('title') || {}).l || S.title; drawTag(proj, view, 'mol', t, p ? p.l + (near.length ? '  ↔  ' + near.join(', ') : '') : ' ', '#ff8fb1', [c[0], b.hi + 0.17 / place.scale, c[2]], 0.062); return;
     }
     if (rich.kind !== 'data' || S.mode === '2d' || inside.on) return;
-    const n = S.nodes.get(S.hover) || S.nodes.get(S.selected), row = n && n.k === 'point' && n.d, b = modelBox(), c = b.c || [0, 0, 0], file = String(S.source || '').split(/[\\/]/).pop();
-    drawTag(proj, view, 'data', file, row ? rowText(n.d) : T('Each dot is one row. Near means alike; the colour is its label'), row ? n.c : '#5fd6a8', [c[0], b.hi + 0.17 / place.scale, c[2]], 0.062);
+    const n = S.nodes.get(S.hover) || S.nodes.get(S.selected); if (!n || !n.d || n.k === 'panel' || !(n.k === 'point' || written(n))) return;
+    const b = modelBox(), c = b.c || [0, 0, 0], L = String(n.d).split('\n'), [head, text] = n.k === 'point' ? [L[1] || '', [L[0], ...L.slice(2)].join('  —  ')] : [n.l, L.join('  —  ')];
+    drawTag(proj, view, 'data', head, text.length > 190 ? text.slice(0, 189) + '…' : text, n.c, [c[0], b.lo - 0.1 / place.scale, c[2] + b.r * 0.9], 0.062);
   }
   function drawInOut(proj, view) {
     if (!hall.on || S.mode === '2d' || S.session && !inside.on || (dive.on || S.session) && S.menuOpen) return;   // outside, in a headset, the card says it
@@ -3981,10 +4052,10 @@
   // A colour sent by the computer, brought to the same strength as the rest: its hue stays, so its meaning does.
   const calm = (c) => { const hi = Math.max(...c), lo = Math.min(...c), l = (hi + lo) / 2, d = hi - lo; if (d < 0.12) return c; const s = d / (1 - Math.abs(2 * l - 1) + 1e-6), l2 = Math.max(0.48, Math.min(0.62, l)), s2 = Math.max(0.75, Math.min(0.95, s)), d2 = s2 * (1 - Math.abs(2 * l2 - 1)); return c.map((v) => l2 + ((v - l) / d) * d2); };
   const aurora = spectrum;
-  function richKind(nodes, family) { return nodes.has('ca0') ? 'molecule' : nodes.has('cellgemma_core') ? 'cell' : /^algorithm/.test(family) ? 'algorithm' : family === 'dataset' && nodes.has('r0') ? 'data' : family === 'network' ? 'network' : family === 'graph' && nodes.has('n0') && nodes.size < 1500 ? 'graph' : ''; }
+  function richKind(nodes, family) { return nodes.has('ca0') ? 'molecule' : nodes.has('cellgemma_core') ? 'cell' : /^algorithm/.test(family) ? 'algorithm' : family === 'dataset' && nodes.has('about') ? 'data' : family === 'network' ? 'network' : family === 'graph' && nodes.has('n0') && nodes.size < 1500 ? 'graph' : ''; }
   // What the solid forms stand for is not drawn a second time as dots.
   function richHides(n) {
-    if (rich.kind === 'cell') return n.id === 'cellgemma_core';
+    if (rich.kind === 'cell') return n.id === 'cellgemma_core'; if (rich.kind === 'data') return n.k === 'island';
     if (rich.kind === 'network') return n.k !== 'label'; if (rich.kind === 'graph') return /^n\d/.test(n.id);
     if (rich.kind === 'molecule') return n.k === 'ribbon' || n.k === 'attention' || n.k === 'mutation' || (n.k === 'residue' && S.nodes.size > 0 && n.id !== rich.pick) || (n.k === 'point' && /^(scan|dp)\d/.test(n.id));
     return false;
@@ -4076,6 +4147,19 @@
       for (const q of [-1, 1]) { B.box([c[0], y - 0.012, c[2] + q * (z - 0.02)], [w, 0.012, 0.012], [0.25, 0.65, 1], 1.3); B.box([c[0] + q * (w - 0.02), y - 0.012, c[2]], [0.012, 0.012, z], [0.25, 0.65, 1], 1.3); }
       for (const e of S.edges.values()) if (e.id[0] !== '~') { const a = N.get(e.a), b = N.get(e.b); if (a && b) { const on = (e.w || 0) > 0.8; B.rod(a.p, b.p, on ? 0.035 : 0.016, on ? hex(e.c) : [0.24, 0.36, 0.55], on ? 1.1 : 0.12, 8); } }
       add(B.done());
+    } else if (rich.kind === 'data') {
+      // The floor of each group: a low drum with its colour round the edge, standing on the ground.
+      const I = [...N.values()].filter((n) => n.k === 'island' && visible(n)); add(cached('islands', (S.lightTheme ? 'L' : 'D') + I.map((n) => sig3(n) + n.b.join()).join('|'), () => {
+        const B = solid(), L = S.lightTheme, top = L ? [0.80, 0.84, 0.89] : [0.10, 0.14, 0.21], wall = L ? [0.68, 0.73, 0.80] : [0.06, 0.085, 0.13], low = Math.min(...I.map((n) => n.p[1] - n.b[1])) - 0.03;
+        for (const n of I) {
+          const [x, y, z] = n.p, h = y + n.b[1], c = calm(hex(n.c)); if (n.b[0] !== n.b[2]) { B.box([x, (h + low) / 2, z], [n.b[0], (h - low) / 2, n.b[2]], top, -1); for (const s of [-1, 1]) B.box([x, h, z + s * n.b[2]], [n.b[0], 0.004, 0.004], c, 0.1); continue; }
+          const m = 48, r = n.b[0], at = (q, k, e) => [x + q * Math.cos(k / m * TAU), e, z + q * Math.sin(k / m * TAU)];
+          for (let k = 0; k < m; k++) for (const [r0, y0, r1, y1, col, g] of [[0, h, r * 0.965, h, top, -1], [r * 0.965, h, r * 0.965, h + 0.004, c, 0.1], [r * 0.965, h + 0.004, r, h + 0.004, c, 0.1], [r, h + 0.004, r, h - 0.012, c, 0.1], [r, h - 0.012, r, low, wall, -1]]) {
+            const flat = y0 === y1, q = (j) => (flat ? [0, 1, 0] : [Math.cos(j / m * TAU), 0, Math.sin(j / m * TAU)]), P = [at(r0, k, y0), at(r0, k + 1, y0), at(r1, k + 1, y1), at(r1, k, y1)], K = [k, k + 1, k + 1, k]; for (const i of [0, 2, 1, 0, 3, 2]) B.point(P[i], q(K[i]), col, g);
+          }
+        }
+        return B.done();
+      }));
     }
     return out;
   }
@@ -4097,21 +4181,6 @@
       }
       return;
     }
-    // Data: a cloud where its rows are dense, threads between nearest rows, each group's name over it.
-    const pts = [...N.values()].filter((n) => n.k === 'point'), names = new Map(); for (const n of N.values()) if (/^lg\d+$/.test(n.id)) names.set(n.c, (n.l || '').replace(/ · \d+$/, ''));
-    const by = new Map(); for (const n of pts) { if (!by.has(n.c)) by.set(n.c, []); by.get(n.c).push(n); }
-    const rnd = (i) => { const x = Math.sin(i * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); }, gauss = (i) => Math.sqrt(-2 * Math.log(rnd(i) + 1e-9)) * Math.cos(TAU * rnd(i + 0.5)); let q = 0;
-    const mid = [0, 1, 2].map((x) => pts.reduce((a, n) => a + n.p[x], 0) / Math.max(1, pts.length)); let gi = 0;
-    if (by.size < 25) for (const [c, list] of by) {
-      const per = Math.max(2, Math.min(26, Math.floor(1800 / list.length))), P3 = new Float32Array(list.length * per * 3); let o = 0; for (const n of list) for (let k = 0; k < per; k++) for (let x = 0; x < 3; x++) P3[o++] = n.p[x] + gauss(++q) * 0.045;
-      const col = hex(c), m = [0, 1, 2].map((x) => list.reduce((a, n) => a + n.p[x], 0) / list.length); put({ id: '~cloud' + c, k: 'dots', p: m, pts: P3, fc: col, pa: 0.22, ps: 0.010, l: '' });
-      // Its name stands outside the cloud, on the group's own side, so names do not cover each other.
-      if (names.get(c) && list.length > 2) {
-        const d = [m[0] - mid[0], m[1] - mid[1], m[2] - mid[2]], l = len(d), u = l > 0.03 ? d.map((v) => v / l) : [Math.cos(gi * 2.4), Math.sin(gi * 2.4), 0], far = Math.max(...list.map((n) => (n.p[0] - mid[0]) * u[0] + (n.p[1] - mid[1]) * u[1] + (n.p[2] - mid[2]) * u[2]));
-        put({ id: '~name' + c, k: 'label', p: mid.map((v, x) => v + u[x] * (far + 0.12)), s: 0.004, c, l: names.get(c) }); gi++;
-      }
-    }
-    if (pts.length <= 1200) for (const n of pts) { let a = null, b = null, da = 1e9, db = 1e9; for (const m of pts) if (m !== n) { const d = (m.p[0] - n.p[0]) ** 2 + (m.p[1] - n.p[1]) ** 2 + (m.p[2] - n.p[2]) ** 2; if (d < da) { b = a; db = da; a = m; da = d; } else if (d < db) { b = m; db = d; } } for (const m of [a, b]) if (m) { const id = n.id < m.id ? '~nn' + n.id + m.id : '~nn' + m.id + n.id; if (!S.edges.has(id)) edge(id, n.id, m.id, 0.22, n.c === m.c ? n.c : '#8aa0c0', 0); } }
   }
   // ------------------------------------------------------------------------------------------
   // Networks as solid machines. Every plate, cell and bar is grown from the numbers the computer
@@ -4306,7 +4375,7 @@
     if (rich.kind === 'graph') return [[[...new Set([...S.nodes.values()].filter((n) => /^n\d+$/.test(n.id) && n.c !== '#ff4646').map((n) => css(calm(hex(n.c)))))].slice(0, 5).join('|'), T('Same colour: same group')], [css(calm(hex('#ff4646'))), T('Wrong answer')], ['#ffffff', T('The signal on its way')]];
     if (rich.kind === 'molecule') return [[TIDE.map(css).join('|'), T('From the start of the chain to its end')], ['#909090', T('Carbon')], [css(calm(hex('#ff3030'))), T('Oxygen')], [css(calm(hex('#3a62ff'))), T('Nitrogen')], ['#ffd479', T('The strongest contacts')], ['#8fc4e8,#e8d9a0', T('The ground: what changing each amino acid does')]];
     if (rich.kind === 'algorithm') return [[css(TIDE[0]), T('Small value')], [css(TIDE[4]), T('Large value')], [css(hotColour()), T('Being worked on now')]];
-    if (rich.kind === 'data') return [['#5fd6a8,#ffb454,#ff8fb1', T('Same colour: same group')], ['#9fb4ff', T('Near means alike')]];
+    if (rich.kind === 'data') return [['#5fd6a8,#ffb454,#ff8fb1', T('Same colour: same group')], ...(S.nodes.has('isl0') ? [['#9fb4ff', T('Near means alike')]] : []), ['#eb5a50', T('Red corner: unlike its group')]];
     if (hall.on) return [['#96beff', T('Your words')], ['#ffd479', T('The words the model writes')], ['#59b8ff,#b88fff', T('Brighter: working harder here')]];
     return null;
   }
@@ -4699,7 +4768,7 @@
       go('⌬ ' + T('Run the protein model'), () => onComputer('view.bioinformatics.run', {}, v)); go('⌬ ' + T('Protein model'), () => onComputer('view.bioinformatics.tab', { tab: 'structure' }, v));
       const a = viewAction('algorithm'), p = a && (a.params || []).find((x) => x.name === 'id'); for (const x of (p && (p.enum || p.choices)) || []) go(pretty(x), () => onComputer('view.bioinformatics.algorithm', { id: x }, v));
     } else if (v === 'Datasets 3-D') {
-      go('∷ ' + T('Show a sample dataset'), () => onComputer('view.datasets_3_d.sample', {}, v)); for (const m of ['pca', 'umap', 'tsne']) go(T('Projection method') + ': ' + m.toUpperCase(), () => onComputer('view.datasets_3_d.method', { method: m }, v)); for (const m of ['kmeans', 'hdbscan']) go(T('Clustering') + ': ' + m, () => onComputer('view.datasets_3_d.cluster', { method: m }, v)); for (const m of ['label', 'cluster', 'outlier', 'length']) go(T('Colour') + ': ' + pretty(m), () => onComputer('view.datasets_3_d.color', { by: m }, v));
+      go('∷ ' + T('Show a sample dataset'), () => onComputer('view.datasets_3_d.sample', {}, v)); for (const [how, name] of [['map', T('Show as a map')], ['table', T('Show as a table')]]) go(name, () => onComputer('view.datasets_3_d.arrange', { how }, v)); for (const m of ['pca', 'umap', 'tsne']) go(T('Projection method') + ': ' + m.toUpperCase(), () => onComputer('view.datasets_3_d.method', { method: m }, v)); for (const m of ['kmeans', 'hdbscan']) go(T('Clustering') + ': ' + m, () => onComputer('view.datasets_3_d.cluster', { method: m }, v)); for (const m of ['label', 'cluster', 'outlier', 'length']) go(T('Colour') + ': ' + pretty(m), () => onComputer('view.datasets_3_d.color', { by: m }, v));
     } else {
       // A cell model: which cells, and what is done to them.
       if (S.nodes.has('cellgemma_core')) for (const n of S.nodes.values()) if (n.k === 'context' || n.k === 'perturbation') { const a = viewAction('cell'), key = n.k === 'context' ? 'context' : 'kind', p = a && (a.params || []).find((x) => x.name === key), o = (p && (p.enum || p.choices)) || [], w = o[+n.id.split('_')[1]]; if (w) go('◉ ' + (n.l || pretty(w)), () => onComputer('view.live.cell', { [key]: w }, 'Live')); }
@@ -4732,7 +4801,7 @@
   // Run what is here, again, on the computer.
   function runHere() {
     const v = S.state.view; S.play = true;
-    if (v === 'Algorithms') onComputer('view.algorithms.run', { play: false }, v); else if (v === 'Bioinformatics') onComputer('view.bioinformatics.run', {}, v); else if (v === '3-D world' && viewAction('build')) onComputer('view.3_d_world.build', {}, v); else if (v === 'Datasets 3-D') onComputer([...S.nodes.values()].some((n) => n.k === 'point') ? 'view.datasets_3_d.cluster' : 'view.datasets_3_d.sample', S.nodes.has('r0') ? { method: 'kmeans' } : {}, v); else if (S.state.busy) call('view.live.stop', {}); else if (S.nodes.has('cellgemma_core')) onComputer('view.live.cell', {}, v); else if (v === 'Live network' || !hall.on && S.nodes.size) { liveFirst(0, true); } else runLiveInVR();
+    if (v === 'Algorithms') onComputer('view.algorithms.run', { play: false }, v); else if (v === 'Bioinformatics') onComputer('view.bioinformatics.run', {}, v); else if (v === '3-D world' && viewAction('build')) onComputer('view.3_d_world.build', {}, v); else if (v === 'Datasets 3-D') onComputer([...S.nodes.values()].some((n) => n.k === 'point') ? 'view.datasets_3_d.cluster' : 'view.datasets_3_d.sample', S.nodes.has('about') ? { method: 'kmeans' } : {}, v); else if (S.state.busy) call('view.live.stop', {}); else if (S.nodes.has('cellgemma_core')) onComputer('view.live.cell', {}, v); else if (v === 'Live network' || !hall.on && S.nodes.size) { liveFirst(0, true); } else runLiveInVR();
   }
   // What is on now, in one line: the thing, what kind it is, and what it is doing.
   function nowLine() {

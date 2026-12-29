@@ -52,6 +52,12 @@ pub struct Data3d {
     focus: Option<usize>,
     lasso: bool,
     time_axis: bool,
+    /// The headset's space: columns of cards instead of the map, sorted by this column (or group).
+    table: bool,
+    sort: Option<String>,
+    /// The last scene, and what it was made from.
+    #[allow(clippy::type_complexity)]
+    made: std::cell::RefCell<Option<(String, crate::xr::scene::Scene)>>,
     autostart: bool,
     limit: usize,
     /// Derived per-point drawing data, rebuilt when its inputs change.
@@ -100,6 +106,8 @@ struct Derived {
     state: Vec<u8>,
     pos: Vec<[f32; 3]>,
     legend: Vec<(String, Color, usize)>,
+    /// Each row's place in the legend, or -1.
+    cat: Vec<i32>,
     version: u64,
 }
 
@@ -136,6 +144,9 @@ impl Default for Data3d {
             focus: env("MODELDIVE_DATA3D_FOCUS").and_then(|s| s.parse().ok()),
             lasso: false,
             time_axis: env("MODELDIVE_DATA3D_TIME").is_some(),
+            table: false,
+            sort: None,
+            made: std::cell::RefCell::new(None),
             autostart: env("MODELDIVE_DATA3D").is_some(),
             limit: env("MODELDIVE_DATA3D_LIMIT").and_then(|s| s.parse().ok()).unwrap_or(super::data3d_embed::MAX_POINTS),
             derived: Derived::default(),
@@ -193,6 +204,7 @@ impl Data3d {
             self.dropped.clear();
             self.undo.clear();
             self.label_field = None;
+            self.sort = None;
             self.preview.clear();
             self.focus = self.focus.filter(|_| self.autostart);
         }
@@ -215,6 +227,8 @@ impl Data3d {
         }
         let by = COLOR_BY[self.color];
         let mut colors = Vec::with_capacity(n);
+        let mut placed: Vec<i32> = Vec::with_capacity(n);
+        let last = std::cell::Cell::new(-1i32);
         let mut legend: Vec<(String, Color, usize)> = Vec::new();
         let mut cats: HashMap<String, usize> = HashMap::new();
         let mut cat = |name: String, legend: &mut Vec<(String, Color, usize)>| -> Color {
@@ -228,6 +242,7 @@ impl Data3d {
                 }
             };
             legend[k].2 += 1;
+            last.set(k as i32);
             legend[k].1
         };
         let range = |v: &[f32]| v.iter().filter(|x| x.is_finite()).fold((f32::INFINITY, f32::NEG_INFINITY), |(a, b), &x| (a.min(x), b.max(x)));
@@ -272,7 +287,14 @@ impl Data3d {
                 },
             };
             colors.push(c);
+            placed.push(last.replace(-1));
         }
+        // The largest first; each row keeps its own entry.
+        let mut order: Vec<usize> = (0..legend.len()).collect();
+        order.sort_by_key(|k| std::cmp::Reverse(legend[*k].2));
+        let mut to = vec![0i32; order.len()];
+        order.iter().enumerate().for_each(|(new, old)| to[*old] = new as i32);
+        placed.iter_mut().filter(|k| **k >= 0).for_each(|k| *k = to[*k as usize]);
         legend.sort_by_key(|e| std::cmp::Reverse(e.2));
         if self.selected.len() != n {
             self.selected.resize(n, false);
@@ -293,7 +315,7 @@ impl Data3d {
                 }
             }
         }
-        self.derived = Derived { key, colors, state, pos, legend, version: key };
+        self.derived = Derived { key, colors, state, pos, legend, cat: placed, version: key };
     }
 
     /// Screen readers: the scene as an image with a summary, and the selected points (and the
@@ -322,6 +344,20 @@ impl Data3d {
                 self.focus = Some(i);
             }
         }
+    }
+
+    /// The app's own words for the set on the page, when it is one of its examples.
+    fn known(&self) -> Option<(String, String)> {
+        use super::data3d_scene::SAMPLE_WORDS;
+        let p = std::path::Path::new(&self.path);
+        let name = p.file_stem().and_then(|f| f.to_str()).unwrap_or(SAMPLE_KEYS[0]);
+        if self.path.is_empty() || p.parent() == Some(crate::settings::dir().join("samples").as_path()) {
+            return SAMPLE_WORDS.iter().find(|x| x.0 == name).map(|x| (tr_dyn(x.1), tr_dyn(x.2)));
+        }
+        if p.parent() == Some(crate::practice_data::dir().as_path()) {
+            return crate::practice_data::find(name).map(|x| (tr_dyn(x.title), tr_dyn(x.about)));
+        }
+        None
     }
 
     fn rows_selected(&self) -> Vec<usize> {
@@ -491,7 +527,7 @@ impl View for Data3d {
     }
     fn actions(&self) -> Vec<super::ActionSpec> {
         use super::ActionSpec as A;
-        let data = crate::catalog::spec::t("object", "path, phase, done, modality, embedder, dims, points, total, method, step, explained, neighbours_kept, label_agreement {nearest_has_same_label, by_chance}, color_by, legend [{name, count}], clusters, duplicate_groups, outliers_top [{row, score}], selected, focus {row, fields, label, cluster, outlier, prediction, confidence, loss}, camera, fps, lod.");
+        let data = crate::catalog::spec::t("object", "path, phase, done, modality, embedder, dims, points, total, method, step, explained, neighbours_kept, label_agreement {nearest_has_same_label, by_chance}, color_by, legend [{name, count}], clusters, duplicate_groups, outliers_top [{row, score}], selected, focus {row, fields, label, cluster, outlier, prediction, confidence, loss}, arrange, sort, camera, fps, lod.");
         vec![
             A::new("open", mark("Map a dataset"), "Embed every row of a dataset file or folder (JSONL, CSV, Parquet, Arrow, folders of pictures or sound, edge lists) and lay it out in 3-D; points appear while rows stream in.").path("path", "Dataset file or folder.").req().path("model", "Encoder to embed with (a sentence encoder for text, ViT/DeiT for pictures, wav2vec 2.0/HuBERT for sound); empty uses the open model when it fits, else own features.").str("column", "Column to embed (default: the picture, sound or longest text column).").choice("method", "Projection.", &["pca", "umap", "tsne"]).int("limit", "At most this many rows.").range(3.0, 1.0e6).long().returns("data", data.clone()),
             A::new("sample", mark("Show a sample dataset"), "Map a small built-in dataset, to try the view without a file: sentences by topic, colours by their red, green and blue, cities on the globe, or customer messages by what they ask.").choice("name", "Which one (default: sentences).", &SAMPLE_KEYS).returns("data", data.clone()),
@@ -506,6 +542,7 @@ impl View for Data3d {
             A::new("export", mark("Export the selection"), "Write the selected rows (all rows when none is selected) with their cluster, outlier score and 3-D position to JSONL or CSV.").path("path", "Output file (.jsonl or .csv).").req().returns("data", data.clone()),
             A::new("camera", mark("Move the camera"), "Turn, zoom, walk inside or stop the turning; sets point size.").num("yaw", "Turn (radians).").num("pitch", "Tilt (radians).").range(-1.45, 1.45).num("distance", "Distance from the centre.").range(0.15, 20.0).bool("walk", "Walk inside the cloud (first person).").bool("turning", "Turn by itself.").num("point_size", "Point size multiplier.").range(0.3, 4.0).returns("data", data.clone()),
             A::new("time_axis", mark("Time axis"), "Put time along the first axis (rows with a time, date or step column), the map's other two directions across.").bool("on", "Time along the first axis.").req().returns("data", data.clone()),
+            A::new("arrange", mark("Arrange the rows"), "How the rows stand in the headset: as a map (an island per group, rows that are alike close together) or as a table (columns of cards, one per group, or sorted by a column from low to high).").choice("how", "The arrangement.", &["map", "table"]).req().str("column", "Column to sort the table by (default: the groups shown by colour).").returns("data", data.clone()),
             A::new("lasso", mark("Lasso tool"), "Turn the lasso tool on or off (drag round points to select them; ⇧-drag works without it).").bool("on", "Lasso on.").req().returns("data", data.clone()),
             A::new("read", mark("Read the map"), "The map's state as data: rows, method, colours, legend, clusters, duplicates, outliers, selection, the open row, camera and frame rate.").read_only().returns("data", data),
         ]
@@ -633,6 +670,23 @@ impl View for Data3d {
                 self.time_axis = b("on")?;
                 Some(format!("time axis {}", self.time_axis))
             }
+            "arrange" => {
+                let table = match s("how")?.as_str() {
+                    "map" => false,
+                    "table" => true,
+                    _ => return Some("error: how: map or table".into()),
+                };
+                let column = s("column").filter(|c| !c.trim().is_empty());
+                if let Some(c) = &column {
+                    let found = self.worker.as_ref().and_then(|w| w.shared.lock().ok().map(|s| super::data3d_scene::has_column(&s.rows, c)));
+                    if found != Some(true) {
+                        return Some(format!("error: column: no row has “{c}”"));
+                    }
+                }
+                self.table = table;
+                self.sort = column.filter(|_| table);
+                Some(if table { "table".into() } else { "map".into() })
+            }
             "lasso" => {
                 self.lasso = b("on")?;
                 Some(format!("lasso {}", self.lasso))
@@ -693,6 +747,8 @@ impl View for Data3d {
             "edit_error" => self.edit_error.clone(),
             "taken_out" => self.dropped.len() as i64,
             "time_axis" => self.time_axis,
+            "arrange" => if self.table { "table" } else { "map" },
+            "sort" => self.sort.clone(),
             "focus" => focus,
             "camera" => self.cam.to_json(),
             "fps" => fps as f64,
@@ -707,27 +763,28 @@ impl View for Data3d {
     fn scene(&self, _ctx: &Ctx) -> Option<crate::xr::scene::Scene> {
         // While the rows are read and embedded: what is happening, not somebody else's scene.
         let forming = |text: String, part: f32| {
-            use crate::xr::scene::{Node, Pick, Scene};
+            use crate::xr::scene::{Node, Scene};
             // Nothing opened yet: what the first sample would look like.
             let first = if self.worker.is_none() { sample_rows(SAMPLES[0].1) } else { Vec::new() };
             let preview = if self.preview.is_empty() { &first } else { &self.preview };
             if !preview.is_empty() {
-                // The rows themselves on a ball, in their labels' colours: they move from here to
-                // their places on the map (the same ids).
+                // The rows themselves as cards in columns by label: they move from here to their
+                // places on the map (the same ids).
+                let mut s = super::data3d_embed::Shared { modality: Some(Modality::Text), total: preview.len(), ..Default::default() };
+                for (text, label) in preview {
+                    s.rows.push(obj! { "text" => text.as_str(), "label" => label.as_str() });
+                    s.labels.push(Some(label.clone()));
+                    s.lengths.push(text.chars().count() as f32);
+                }
                 let th = modeldive_ui::Theme::for_frame(true);
-                let mut cats: Vec<&str> = Vec::new();
-                let n = preview.len() as f32;
-                let nodes = preview.iter().enumerate().map(|(i, (text, label))| {
-                    let k = cats.iter().position(|c| *c == label).unwrap_or_else(|| {
-                        cats.push(label);
-                        cats.len() - 1
-                    });
-                    let y = 1.0 - 2.0 * (i as f32 + 0.5) / n;
-                    let (r, a) = ((1.0 - y * y).sqrt(), i as f32 * 2.399_963);
-                    let c = category(&th, k);
-                    Node::sphere(format!("r{i}"), "point", [0.55 * r * a.cos(), 1.2 + 0.55 * y, 0.55 * r * a.sin()], 0.014, [(c.r * 255.0) as u8, (c.g * 255.0) as u8, (c.b * 255.0) as u8]).label(text.clone()).info(text.clone()).pick(Pick { unit: Some(i), ..Default::default() })
-                });
-                return Scene { source: self.path.clone(), style: "points".into(), title: "Datasets 3-D".into(), family: "dataset".into(), nodes: nodes.collect(), ..Default::default() };
+                let palette: Vec<Color> = (0..24).map(|k| category(&th, k)).collect();
+                let n = preview.len();
+                let (pos, colors, state) = (vec![[0.0; 3]; n], vec![palette[0]; n], vec![stage::SHOWN; n]);
+                let path = if self.path.is_empty() { SAMPLE_KEYS[0].to_string() } else { self.path.clone() };
+                let look = super::data3d_scene::Look { pos: &pos, colors: &colors, state: &state, cat: &[], legend: &[], focus: None, path: &path, by: "label", color_by: tr("Label"), taken_out: 0, table: true, sort: None, time: false, known: self.known(), palette: &palette };
+                if let Some(made) = super::data3d_scene::scene(&s, &look) {
+                    return made;
+                }
             }
             let bar = Node::cube("forming_bar", "block", [-0.4 + 0.4 * part, 1.2, 0.0], [(0.4 * part).max(0.005), 0.012, 0.012], [95, 214, 168]);
             let rail = Node::cube("forming_rail", "block", [0.0, 1.2, 0.0], [0.41, 0.006, 0.006], [70, 90, 120]);
@@ -737,7 +794,36 @@ impl View for Data3d {
         if self.derived.pos.is_empty() {
             return w.shared.lock().ok().map(|s| forming(s.phase.clone(), s.fraction));
         }
-        super::data3d_scene::scene(self.worker.as_ref()?, &self.derived.pos, &self.derived.colors, &self.derived.state, self.focus, &self.path, tr_dyn(COLOR_NAMES[self.color]), &self.derived.legend, (COLOR_BY[self.color] == "label", self.dropped.len()))
+        let s = w.shared.lock().ok()?;
+        // Made again only when something it shows has changed.
+        let key = format!("{:p} {} {} {} {:?} {:?} {} {:?} {} {} {} {}", std::sync::Arc::as_ptr(&w.shared), self.derived.key, s.version, s.done, s.method_step, self.focus, self.table, self.sort, self.dropped.len(), s.lof.len(), s.rows.len(), crate::lang::code());
+        if let Some((_, made)) = self.made.borrow().as_ref().filter(|m| m.0 == key) {
+            return Some(made.clone());
+        }
+        let th = modeldive_ui::Theme::for_frame(true);
+        let palette: Vec<Color> = (0..24).map(|k| category(&th, k)).collect();
+        let d = &self.derived;
+        let look = super::data3d_scene::Look {
+            pos: &d.pos,
+            colors: &d.colors,
+            state: &d.state,
+            cat: &d.cat,
+            legend: &d.legend,
+            focus: self.focus,
+            path: &self.path,
+            by: COLOR_BY[self.color],
+            color_by: tr_dyn(COLOR_NAMES[self.color]),
+            taken_out: self.dropped.len(),
+            table: self.table,
+            sort: self.sort.as_deref(),
+            time: self.time_axis && s.times.iter().any(Option::is_some),
+            known: self.known(),
+            palette: &palette,
+        };
+        let made = super::data3d_scene::scene(&s, &look)?;
+        drop(s);
+        *self.made.borrow_mut() = Some((key, made.clone()));
+        Some(made)
     }
 
     fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
@@ -810,5 +896,14 @@ mod edit_tests {
         assert_eq!(d.worker.as_ref().unwrap().shared.lock().unwrap().labels[1].as_deref(), Some("odd"));
         assert_eq!(d.export(&out, false).unwrap(), 24);
         assert_eq!(std::fs::read_to_string(&d.path).unwrap(), before);
+    }
+
+    #[test]
+    fn a_real_map_knows_the_rows_most_like_each_one() {
+        let d = map();
+        let s = d.worker.as_ref().unwrap().shared.lock().unwrap();
+        assert_eq!((s.near_k, s.near.len()), (5, 24 * 5));
+        // Every row's nearest are other rows.
+        assert!((0..24).all(|i| s.near[i * 5..(i + 1) * 5].iter().all(|j| *j as usize != i && (*j as usize) < 24)));
     }
 }

@@ -69,7 +69,7 @@ Condition number	Wskaźnik uwarunkowania
 Connected ({} models), but “{}” is not among them.	Połączono (modeli: {}), ale nie ma wśród nich „{}”.
 Connected. {} models available.	Połączono. Dostępne modele: {}.
 Copy	Kopiuj
-Copy ids	Kopiuj identyfikatory
+Copy ids	Kopiuj ID
 Cores	Rdzenie
 Corrupted answer	Zaburzona odpowiedź
 Corrupted prompt (same number of tokens)	Zaburzony prompt (tyle samo tokenów)
@@ -9799,7 +9799,7 @@ Score the fine-tuned adapter against your base model on held-out prompts.	Porów
 Scrub to that layer and inspect which tokens the heads are actually attending to.	Przejdź do tej warstwy i sprawdź, na które tokeny głowice naprawdę zwracają uwagę.
 Search all views, workflows, and actions (⌘K)	Przeszukaj wszystkie widoki, scenariusze i akcje (⌘K)
 Self-contained report with charts, prompt, layer/head, runs & notes	Kompletny raport w jednym pliku: wykresy, prompt, warstwa/głowica, przebiegi i notatki
-Show all 96 pro tools →	Pokaż wszystkie 96 narzędzi pro →
+Show all 96 pro tools →	Wszystkie 96 narzędzi →
 Show all 96 pro views in the sidebar	Pokaż wszystkie 96 widoków pro na pasku bocznym
 Shrink a model for my computer	Zmniejsz model dla mojego komputera
 Simple	Prosty
@@ -11293,7 +11293,7 @@ vLLM / PyTorch	vLLM / PyTorch
 ✓ Fits	✓ Mieści się
 ✕ OOM	✕ Brak pamięci (OOM)
 ✕ Units disagree	✕ Niezgodne jednostki
-✦ Auto-Recommend	✦ Automatyczna rekomendacja
+✦ Auto-Recommend	✦ Zaproponuj
 ✦ Load Offline Demo (Protein & DNA)	✦ Wczytaj demo offline (białko i DNA)
 ✦ Recommend Best Design	✦ Zalecany najlepszy projekt
 Quick	Szybkie

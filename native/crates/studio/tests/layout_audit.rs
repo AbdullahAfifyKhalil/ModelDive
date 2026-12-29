@@ -102,9 +102,45 @@ fn check_frame(label: &str, w: f32, h: f32, tree: &[Node], issues: &mut Vec<Stri
     }
 }
 
+/// The language is one for the whole program: the tests that change it take turns.
+static LANGUAGE: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+/// Words are longer in some languages than in English: every page is drawn in every complete
+/// language, and nothing may leave the window or lie on its neighbour.
+#[test]
+fn every_page_fits_in_every_language() {
+    init_env();
+    let _turn = LANGUAGE.lock().unwrap_or_else(|e| e.into_inner());
+    let model = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/tiny_lm");
+    let mut st = Studio::new(Some(model.into()));
+    let started = Instant::now();
+    while !st.has_model() && started.elapsed() < Duration::from_secs(60) {
+        modeldive_ui::render_offscreen(&mut st, 1280.0, 820.0, 1.0, false, &[]);
+        std::thread::sleep(Duration::from_millis(40));
+    }
+    assert!(st.has_model(), "tiny_lm fixture must open");
+    let (names, mut state, mut issues) = (st.view_names(), UiState::default(), Vec::new());
+    let codes: Vec<&str> = modeldive_studio::lang::languages().iter().filter(|l| l.complete).map(|l| l.code).collect();
+    assert!(codes.len() >= 25, "{codes:?}");
+    modeldive_ui::audit::start();
+    for code in codes {
+        modeldive_studio::lang::set(code);
+        for n in &names {
+            st.select(n);
+            let _ = modeldive_ui::render_offscreen_with(&mut st, 1100.0, 720.0, 1.0, false, &[Input::default()], &mut state);
+            check_frame(&format!("{code}/{n}"), 1100.0, 720.0, &state.a11y_tree, &mut issues);
+            issues.extend(modeldive_ui::audit::take_cut().into_iter().map(|b| format!("{code}/{n}: the words of the button {b:?} are cut")));
+        }
+    }
+    modeldive_ui::audit::stop();
+    modeldive_studio::lang::set("en");
+    assert!(issues.is_empty(), "{} places do not fit:\n{}", issues.len(), issues.join("\n"));
+}
+
 #[test]
 fn audit_all_views_multi_resolution_and_rtl() {
     init_env();
+    let _turn = LANGUAGE.lock().unwrap_or_else(|e| e.into_inner());
     let model = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/tiny_lm");
     let mut st = Studio::new(Some(model.into()));
     let started = Instant::now();

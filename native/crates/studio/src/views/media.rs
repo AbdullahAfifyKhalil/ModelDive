@@ -43,24 +43,43 @@ pub(crate) fn fact(name: &str) -> String {
     if crate::lang::code() == "en" { name.to_uppercase() } else { tr_dyn(name) }
 }
 
+/// The facts of a strip, side by side from its left edge up to `end`: each a name and its value,
+/// read from the right in a right-to-left language.
+pub(crate) fn facts(ui: &mut Ui, strip: Rect, end: f32, items: &[(String, String)]) {
+    let mut x = strip.x + 12.0;
+    let mut shown = Vec::new();
+    for (k, v) in items {
+        let kw = ui.text_width(k, 9.5, Font::Mono);
+        let vw = ui.text_width(v, 10.5, Font::Mono);
+        // The last one may be cut short, not to nothing.
+        let fits = vw.min(end - x - kw - 10.0);
+        if fits < vw.min(24.0) {
+            break;
+        }
+        shown.push((k, v, kw, fits));
+        x += kw + fits + 22.0;
+    }
+    let rtl = crate::lang::rtl();
+    if rtl {
+        shown.reverse();
+    }
+    let mut x = strip.x + 12.0;
+    for (k, v, kw, vw) in shown {
+        let (kx, vx) = if rtl { (x + vw + 6.0, x) } else { (x, x + kw + 6.0) };
+        ui.label(Rect::new(kx, strip.y + 4.0, kw + 4.0, strip.h - 4.0), k, 9.5, Font::Mono, c(MUTED));
+        ui.label(Rect::new(vx, strip.y + 4.0, vw + 4.0, strip.h - 4.0), v, 10.5, Font::Mono, c(INK));
+        x += kw + vw + 22.0;
+    }
+}
+
 /// The dark stage with a title strip; returns the area inside.
 pub(crate) fn stage(ui: &mut Ui, r: Rect, items: &[(&str, String)], status: &str, live: bool) -> Rect {
     ui.canvas.fill_round_rect(r, 10.0, c(BG));
     let (strip, rest) = r.take_top(26.0);
-    let mut x = strip.x + 12.0;
     // The facts stop where the status begins.
     let end = strip.right() - 24.0 - ui.text_width(status, 10.5, Font::Mono);
-    for (k, v) in items {
-        let k = &fact(k);
-        let kw = ui.text_width(k, 9.5, Font::Mono);
-        let vw = ui.text_width(v, 10.5, Font::Mono).min(end - x - kw - 10.0);
-        if vw < 24.0 {
-            break;
-        }
-        ui.label(Rect::new(x, strip.y + 4.0, kw + 4.0, strip.h - 4.0), k, 9.5, Font::Mono, c(MUTED));
-        ui.label(Rect::new(x + kw + 6.0, strip.y + 4.0, vw + 4.0, strip.h - 4.0), v, 10.5, Font::Mono, c(INK));
-        x += kw + vw + 22.0;
-    }
+    let items: Vec<(String, String)> = items.iter().map(|(k, v)| (fact(k), v.clone())).collect();
+    facts(ui, strip, end, &items);
     ui.label_right(Rect::new(strip.x, strip.y + 4.0, strip.w - 12.0, strip.h - 4.0), status, 10.5, Font::Mono, c(if live { ORANGE } else { MUTED }));
     ui.canvas.fill_rect(Rect::new(strip.x + 8.0, strip.bottom(), strip.w - 16.0, 1.0), white(0.06));
     rest.inset(10.0)

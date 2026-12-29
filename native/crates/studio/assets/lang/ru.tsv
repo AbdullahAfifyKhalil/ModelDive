@@ -5837,7 +5837,7 @@ Nothing checked yet	Пока ничего не проверено
 Nothing run yet.	Пока ничего не запускалось.
 Open a run	Открыть прогон
 Open a text model first (its engine must be loaded).	Сначала откройте текстовую модель (её движок должен быть загружен).
-Open in Time machine	Открыть в «Машине времени»
+Open in Time machine	В «Машину времени»
 Open training logs	Открыть логи обучения
 Overlap	Пересечение
 Parity check	Проверка совпадения
@@ -9799,7 +9799,7 @@ Score the fine-tuned adapter against your base model on held-out prompts.	Сра
 Scrub to that layer and inspect which tokens the heads are actually attending to.	Перейдите к этому слою и посмотрите, на какие токены на самом деле обращают внимание головы.
 Search all views, workflows, and actions (⌘K)	Поиск по всем экранам, сценариям и действиям (⌘K)
 Self-contained report with charts, prompt, layer/head, runs & notes	Отчёт одним файлом: графики, промпт, слой/голова, запуски и заметки
-Show all 96 pro tools →	Показать все 96 профессиональных инструментов →
+Show all 96 pro tools →	Все 96 инструментов →
 Show all 96 pro views in the sidebar	Показать все 96 профессиональных экранов в боковой панели
 Shrink a model for my computer	Сжать модель под мой компьютер
 Simple	Простой

@@ -69,7 +69,7 @@ Condition number	Conditionnement
 Connected ({} models), but “{}” is not among them.	Connecté ({} modèles), mais « {} » n’en fait pas partie.
 Connected. {} models available.	Connecté. {} modèles disponibles.
 Copy	Copier
-Copy ids	Copier les identifiants
+Copy ids	Copier les ID
 Cores	Cœurs
 Corrupted answer	Réponse corrompue
 Corrupted prompt (same number of tokens)	Prompt corrompu (même nombre de tokens)
@@ -2427,7 +2427,7 @@ SOUND CLASSES	CLASSES DE SONS
 SPECTROGRAM · 128 bands, 10 ms frames	SPECTROGRAMME · 128 bandes, trames de 10 ms
 SPEECH	PAROLE
 Save WAV…	Enregistrer WAV…
-Save as WAV	Enregistrer en WAV
+Save as WAV	Exporter en WAV
 Sound classes needs a sound classifier (AST or a wav2vec 2.0 classifier).	Classes de sons nécessite un classifieur de sons (AST ou un classifieur wav2vec 2.0).
 Speak	Parler
 Speak the text	Dire le texte
@@ -4884,7 +4884,7 @@ Path of another model…	Chemin d’un autre modèle…
 Per million tokens	Par million de tokens
 Same architecture, independent weights	Même architecture, poids indépendants
 Same weights (re-saved, converted or quantised)	Mêmes poids (réenregistrés, convertis ou quantifiés)
-Scan again	Relancer la recherche
+Scan again	Réanalyser
 So far with this model	Jusqu’ici avec ce modèle
 Space taken by copies	Espace pris par les copies
 Speed estimated from memory bandwidth ({} GB/s, 60% used): run a generation to measure it.	Vitesse estimée d’après la bande passante mémoire ({} Go/s, 60 % utilisés) : lancez une génération pour la mesurer.
@@ -5143,7 +5143,7 @@ Save the sound as WAV	Enregistrer le son en WAV
 Every tensor becomes one note, in the order the file stores them. Wide tensors sound high, tensors with heavy tails sound brassy, big tensors sound loud. Two copies of one model sound the same; a fine-tune keeps the tune.	Chaque tenseur devient une note, dans l’ordre du fichier. Les tenseurs larges sonnent aigu, ceux à queues lourdes sonnent cuivré, les gros sonnent fort. Deux copies d’un modèle sonnent pareil ; un fine-tuning garde la mélodie.
 Open a model to hear it.	Ouvrez un modèle pour l’écouter.
 Save as… (path ending in .wav)	Enregistrer sous… (chemin finissant par .wav)
-Save WAV	Enregistrer en WAV
+Save WAV	Garder en WAV
 Notes	Notes
 Lowest note	Note la plus grave
 Highest note	Note la plus aiguë
@@ -11095,7 +11095,7 @@ Spot mislabeled training rows driving test-time errors	Repérez les lignes d’e
 Spot multilingual alignment and token geometry	Repérez l’alignement entre langues et la géométrie des tokens
 Spot split-word glitches that confuse arithmetic or spelling	Repérez les mots mal découpés qui troublent le calcul ou l’orthographe
 Standard	Standard
-Start Training →	Démarrer l’entraînement →
+Start Training →	Lancer l’entraînement →
 Start a Recipe Run →	Lancer une exécution de recette →
 Start an LLM Fine-tune →	Démarrer un fine-tuning LLM →
 Start any Recipe or Fine-tune run to stream real-time loss, layer gradients, dead-neuron bars, and sample generations.	Lancez une recette ou un fine-tuning pour suivre en direct la perte, les gradients par couche, les neurones morts et des exemples générés.

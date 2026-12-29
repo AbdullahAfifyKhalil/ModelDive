@@ -1060,7 +1060,14 @@ impl<'a> Ui<'a> {
                 self.canvas.fill_rect(Rect::new(r.x, r.y + r.h / 2.0 + 7.0, w, 1.0), fg.with_alpha(ht));
             }
         } else {
-            self.text.draw_in(self.canvas, s, r.pad(8.0, 0.0, 8.0, 0.0), 13.0, font, fg.with_alpha(alpha), 0.5);
+            // A longer word than the button was made for (another language) is drawn a little
+            // smaller and closer to the edges before any of it is cut.
+            let natural = self.text_width(s, 13.0, font);
+            let (pad, size) = if natural <= r.w - 16.0 { (8.0, 13.0) } else { (4.0, (13.0 * (r.w - 8.5) / natural).clamp(10.5, 13.0)) };
+            if size < 13.0 && self.text_width(s, size, font) > r.w - 8.0 {
+                crate::audit::cut(s);
+            }
+            self.text.draw_in(self.canvas, s, r.pad(pad, 0.0, pad, 0.0), size, font, fg.with_alpha(alpha), 0.5);
         }
         if hover {
             self.set_cursor(Cursor::Hand);

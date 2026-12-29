@@ -31,18 +31,8 @@ impl LiveView {
             status_w
         };
         let right_limit = r.right() - actions_w.max(status_w);
-        let mut x = r.x + 12.0;
-        for (k, v) in items {
-            let k = &super::super::media::fact(k);
-            let kw = ui.text_width(k, 9.5, Font::Mono);
-            let vw = ui.text_width(&v, 10.5, Font::Mono);
-            if x + kw + vw + 14.0 > right_limit {
-                break;
-            }
-            ui.label(Rect::new(x, r.y + 4.0, kw + 4.0, r.h - 4.0), k, 9.5, Font::Mono, c(MUTED));
-            ui.label(Rect::new(x + kw + 6.0, r.y + 4.0, vw + 4.0, r.h - 4.0), &v, 10.5, Font::Mono, c(INK));
-            x += kw + vw + 22.0;
-        }
+        let items = items.map(|(k, v)| (super::super::media::fact(k), v));
+        super::super::media::facts(ui, r, right_limit, &items);
         ui.label_right(Rect::new(r.x, r.y + 4.0, r.w - 12.0, r.h - 4.0), &status_s, 10.5, Font::Mono, c(if self.stream.is_some() { ORANGE } else { MUTED }));
         ui.canvas.fill_rect(Rect::new(r.x + 8.0, r.bottom(), r.w - 16.0, 1.0), white(0.06));
     }

@@ -958,7 +958,8 @@ impl View for Patching {
         } else {
             let btn_w = 110.0f32;
             let fields_w = (rest_body.w - btn_w - 12.0).max(160.0);
-            let row0 = ui.at(rest_body, 0.0, fields_w, rest_body.y, 34.0);
+            // Not mirrored here: `mirror` turns each half round the whole row.
+            let row0 = Rect::new(rest_body.x, rest_body.y, fields_w, 34.0);
             let halves: Vec<Rect> = row0.columns(2, 10.0).into_iter().map(mirror).collect();
             modeldive_ui::audit::bind("run");
             ui.text_field(id("patch-clean"), halves[0], &mut self.clean, &tr("Clean prompt"));

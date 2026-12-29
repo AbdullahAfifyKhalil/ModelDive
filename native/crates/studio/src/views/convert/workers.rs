@@ -432,14 +432,15 @@ impl Convert {
                         self.overrides.remove(i);
                         self.plan = None;
                     }
+                    let aw = ui.button_width(&tr("Add")).clamp(74.0, 110.0);
                     let mut pat = self.new_pattern.clone();
-                    act::text_field(ui, "override", 0xC0_05, Rect::new(inner.x, y, iw - 190.0, 30.0), &mut pat, "blk.*.ffn_down.weight");
+                    act::text_field(ui, "override", 0xC0_05, Rect::new(inner.x, y, iw - aw - 116.0, 30.0), &mut pat, "blk.*.ffn_down.weight");
                     self.new_pattern = pat;
                     let topts: Vec<String> = TYPES.iter().map(|p| p.to_string()).collect();
-                    if let Some(k) = act::dropdown(ui, "override", 0xC0_06, Rect::new(inner.x + iw - 182.0, y, 100.0, 30.0), &topts, self.new_type) {
+                    if let Some(k) = act::dropdown(ui, "override", 0xC0_06, Rect::new(inner.x + iw - aw - 108.0, y, 100.0, 30.0), &topts, self.new_type) {
                         self.new_type = k;
                     }
-                    if act::button_enabled(ui, "override", Rect::new(inner.x + iw - 74.0, y, 74.0, 30.0), &tr("Add"), ButtonKind::Normal, !self.new_pattern.trim().is_empty()) {
+                    if act::button_enabled(ui, "override", Rect::new(inner.x + iw - aw, y, aw, 30.0), &tr("Add"), ButtonKind::Normal, !self.new_pattern.trim().is_empty()) {
                         let p = self.new_pattern.trim().to_string();
                         self.set_override(&p, TYPES[self.new_type]);
                         self.new_pattern.clear();
@@ -930,13 +931,14 @@ impl Convert {
             self.mlx_overrides.remove(i);
             self.plan = None;
         }
+        let aw = ui.button_width(&tr("Add")).clamp(74.0, 110.0);
         let mut pat = self.new_pattern.clone();
-        act::text_field(ui, "mlx_options", 0xC0_44, Rect::new(inner.x, y, inner.w - 190.0, 30.0), &mut pat, "model.layers.*.mlp.down_proj");
+        act::text_field(ui, "mlx_options", 0xC0_44, Rect::new(inner.x, y, inner.w - aw - 116.0, 30.0), &mut pat, "model.layers.*.mlp.down_proj");
         self.new_pattern = pat;
-        if let Some(k) = act::dropdown(ui, "mlx_options", 0xC0_45, Rect::new(inner.right() - 182.0, y, 100.0, 30.0), &opt(&MLX_TYPES), self.new_mlx_type) {
+        if let Some(k) = act::dropdown(ui, "mlx_options", 0xC0_45, Rect::new(inner.right() - aw - 108.0, y, 100.0, 30.0), &opt(&MLX_TYPES), self.new_mlx_type) {
             self.new_mlx_type = k;
         }
-        if act::button_enabled(ui, "mlx_options", Rect::new(inner.right() - 74.0, y, 74.0, 30.0), &tr("Add"), ButtonKind::Normal, !self.new_pattern.trim().is_empty()) {
+        if act::button_enabled(ui, "mlx_options", Rect::new(inner.right() - aw, y, aw, 30.0), &tr("Add"), ButtonKind::Normal, !self.new_pattern.trim().is_empty()) {
             let p = self.new_pattern.trim().to_string();
             self.mlx_overrides.retain(|(q, _)| *q != p);
             self.mlx_overrides.push((p, MLX_TYPES[self.new_mlx_type].to_string()));

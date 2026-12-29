@@ -9799,7 +9799,7 @@ Score the fine-tuned adapter against your base model on held-out prompts.	Chấm
 Scrub to that layer and inspect which tokens the heads are actually attending to.	Tua đến lớp đó và xem các head thực sự chú ý tới token nào.
 Search all views, workflows, and actions (⌘K)	Tìm tất cả chế độ xem, quy trình và thao tác (⌘K)
 Self-contained report with charts, prompt, layer/head, runs & notes	Báo cáo độc lập gồm biểu đồ, prompt, lớp/head, lần chạy & ghi chú
-Show all 96 pro tools →	Hiển thị cả 96 công cụ chuyên sâu →
+Show all 96 pro tools →	Cả 96 công cụ chuyên sâu →
 Show all 96 pro views in the sidebar	Hiển thị tất cả 96 chế độ xem chuyên sâu ở thanh bên
 Shrink a model for my computer	Thu gọn mô hình cho máy tính của tôi
 Simple	Đơn giản
@@ -10588,7 +10588,7 @@ Experiment Ledger & Side-by-Side Comparator	Sổ cái Thử nghiệm & Trình so
 Experiment Ledger (pick up to 2)	Sổ cái Thử nghiệm (chọn tối đa 2)
 Expert utilization heatmap & dead-expert alerts	Bản đồ nhiệt mức dùng expert & cảnh báo expert chết
 Explore Cora, MUTAG, and custom graph checkpoints	Khám phá Cora, MUTAG và các checkpoint đồ thị tùy chỉnh
-Explore Model Zoo	Khám phá Bộ sưu tập mô hình
+Explore Model Zoo	Xem bộ sưu tập
 Explore a full spatial tower of embeddings, attention heads, MLPs, and live activation elevators — also in VR/AR.	Khám phá toàn bộ tháp không gian gồm embedding, attention head, MLP và thang máy kích hoạt trực tiếp — cả trong VR/AR.
 Explore how AI models compute — interactive formulas, step-by-step layer math, core concepts, and physics-informed networks.	Khám phá cách mô hình AI tính toán — công thức tương tác, toán học từng lớp, khái niệm cốt lõi và mạng tích hợp vật lý.
 Explore how fine-tuning updates weight subspaces, shifts token probabilities, and reshapes internal geometry step by step.	Khám phá cách tinh chỉnh cập nhật không gian con trọng số, dịch chuyển xác suất token và tái định hình hình học bên trong từng bước.

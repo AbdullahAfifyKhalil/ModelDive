@@ -17,6 +17,7 @@ thread_local! {
     static ON: Cell<bool> = const { Cell::new(false) };
     static LIST: RefCell<Vec<Control>> = const { RefCell::new(Vec::new()) };
     static NEXT: Cell<Option<&'static str>> = const { Cell::new(None) };
+    static CUT: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
     static IN_VIEW: Cell<bool> = const { Cell::new(false) };
 }
 
@@ -46,6 +47,18 @@ pub fn on() -> bool {
 /// The next control drawn does this action.
 pub fn bind(action: &'static str) {
     NEXT.with(|n| n.set(Some(action)));
+}
+
+/// The words of this button do not fit it, also a little smaller.
+pub fn cut(label: &str) {
+    if on() {
+        CUT.with(|l| l.borrow_mut().push(label.to_string()));
+    }
+}
+
+/// The buttons whose words were cut since the last call.
+pub fn take_cut() -> Vec<String> {
+    CUT.with(|l| std::mem::take(&mut *l.borrow_mut()))
 }
 
 /// A widget was drawn (widgets call this).

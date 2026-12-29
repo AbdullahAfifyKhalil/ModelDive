@@ -102,12 +102,13 @@ fn error_card(ui: &mut Ui, r: Rect, e: &str, retry: bool) -> bool {
 /// The page's "Ask AI" for the states that fill a view (loading, empty, error): at the trailing
 /// end of the first row, when the card leaves room for it.
 pub fn page_ask(ui: &mut Ui, r: Rect) {
-    page_ask_beside(ui, r, 380.0);
+    page_ask_beside(ui, r, 80.0);
 }
 
 /// `page_ask` beside a card `card` wide: left out where the two would touch.
 pub fn page_ask_beside(ui: &mut Ui, r: Rect, card: f32) {
-    if r.w > card + 120.0 && !super::header::ask_drawn() {
+    // "Explain this" brings the rest of the header's row with it (Show me, Results, Why).
+    if r.w > card + 420.0 && !super::header::ask_drawn() {
         super::header::ask_chip(ui, Rect::new(r.x, r.y, r.w, 28.0));
     }
 }

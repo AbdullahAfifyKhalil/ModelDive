@@ -9798,7 +9798,7 @@ Score the fine-tuned adapter against your base model on held-out prompts.	ให
 Scrub to that layer and inspect which tokens the heads are actually attending to.	เลื่อนไปยังเลเยอร์นั้นแล้วตรวจว่าเฮดให้ความสนใจกับโทเค็นใดบ้าง
 Search all views, workflows, and actions (⌘K)	ค้นหาทุกมุมมอง เวิร์กโฟลว์ และคำสั่ง (⌘K)
 Self-contained report with charts, prompt, layer/head, runs & notes	รายงานครบในไฟล์เดียว มีกราฟ พรอมต์ เลเยอร์/เฮด การรัน และโน้ต
-Show all 96 pro tools →	แสดงเครื่องมือระดับโปรทั้งหมด 96 รายการ →
+Show all 96 pro tools →	เครื่องมือโปรทั้ง 96 →
 Show all 96 pro views in the sidebar	แสดงมุมมองระดับโปรทั้ง 96 รายการในแถบด้านข้าง
 Shrink a model for my computer	ย่อขนาดโมเดลให้เหมาะกับเครื่องฉัน
 Simple	เรียบง่าย

@@ -9799,7 +9799,7 @@ Score the fine-tuned adapter against your base model on held-out prompts.	Avalie
 Scrub to that layer and inspect which tokens the heads are actually attending to.	Vá até essa camada e veja em quais tokens as cabeças realmente prestam atenção.
 Search all views, workflows, and actions (⌘K)	Pesquisar todas as vistas, fluxos e ações (⌘K)
 Self-contained report with charts, prompt, layer/head, runs & notes	Relatório completo em um só arquivo, com gráficos, prompt, camada/cabeça, execuções e notas
-Show all 96 pro tools →	Mostrar as 96 ferramentas pro →
+Show all 96 pro tools →	As 96 ferramentas pro →
 Show all 96 pro views in the sidebar	Mostrar as 96 vistas pro na barra lateral
 Shrink a model for my computer	Reduzir um modelo para meu computador
 Simple	Simples
@@ -10410,7 +10410,7 @@ Blend two or more models with Linear, SLERP, TIES or DARE	Combine dois ou mais m
 Branch prompts, tweak temperature, knock out layers, and compare counterfactual generations side by side.	Ramifique prompts, ajuste a temperatura, desligue camadas e compare lado a lado o que o modelo teria escrito.
 Break down prefill vs decode latency, memory bandwidth utilization, and per-layer compute hotspots on your hardware.	Veja em detalhe a latência de prefill e de decode, o uso da largura de banda da memória e as camadas que mais pesam no seu hardware.
 Browse Datasets view →	Explorar os datasets →
-Browse Input Model…	Escolher modelo de entrada…
+Browse Input Model…	Escolher modelo…
 Browse all registry building blocks	Explorar todos os blocos do registro
 Browse every tensor's shape, dtype & distribution	Explorar forma, dtype e distribuição de cada tensor
 Browse genomic reference tracks, aligned reads & variants	Explorar trilhas do genoma de referência, leituras alinhadas e variantes

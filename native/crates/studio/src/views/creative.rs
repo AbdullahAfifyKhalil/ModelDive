@@ -222,7 +222,9 @@ impl View for Zoo {
                     let b = ui.at(row, row.w * 0.86, 60.0, row.y + 7.0, 16.0);
                     ui.badge(b.x, b.y, &tr("copy"), t.warning);
                 }
-                if ui.button(ui.at(row, row.w - 64.0, 60.0, row.y + 3.0, 24.0), &tr("Open"), ButtonKind::Normal) {
+                let (label, room) = (tr("Open"), row.w * 0.14 - 8.0);
+                let bw = ui.button_width(&label).clamp(60.0, room.max(60.0));
+                if ui.button(ui.at(row, row.w - bw - 4.0, bw, row.y + 3.0, 24.0), &label, ButtonKind::Normal) {
                     open = Some(e.path.clone());
                 }
                 yy += 32.0;

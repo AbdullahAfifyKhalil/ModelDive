@@ -1,3 +1,9 @@
+#! name = Polski
+#! direction = ltr
+#! speech = pl-PL
+#! thousands = space
+#! order = 18
+#! status = complete
 # English	translation — one string per line, tab-separated (\n is a line break)
 % sure	% pewności
 + Add an endpoint	+ Dodaj endpoint

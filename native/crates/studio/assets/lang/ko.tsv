@@ -1,3 +1,8 @@
+#! name = 한국어
+#! direction = ltr
+#! speech = ko-KR
+#! order = 14
+#! status = complete
 # English	translation — one string per line, tab-separated (\n is a line break)
 % sure	% 확신
 + Add an endpoint	+ 엔드포인트 추가

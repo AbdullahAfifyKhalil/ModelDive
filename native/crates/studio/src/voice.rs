@@ -595,7 +595,9 @@ pub(crate) fn read_voices(code: &str) -> Vec<(String, String)> {
     }
     let Ok(out) = Command::new("say").args(["-v", "?"]).stdin(Stdio::null()).output() else { return Vec::new() };
     let text = String::from_utf8_lossy(&out.stdout);
-    let tag = crate::lang::LANGUAGES.iter().find(|l| l.code == code).map(|l| l.tag.replace('-', "_")).unwrap_or_default();
+    let tag = crate::lang::find(code).map(|l| l.tag.replace('-', "_")).unwrap_or_default();
+    // "pt-PT" is read by any Portuguese voice, best by one of that region.
+    let code = code.split('-').next().unwrap_or(code);
     let mut found: Vec<(i32, String, String)> = Vec::new();
     for line in text.lines() {
         let left = line.split('#').next().unwrap_or("").trim_end();

@@ -1,3 +1,9 @@
+#! name = Türkçe
+#! direction = ltr
+#! speech = tr-TR
+#! thousands = .
+#! order = 13
+#! status = complete
 # English	translation — one string per line, tab-separated (\n is a line break)
 % sure	% emin
 + Add an endpoint	+ Endpoint ekle

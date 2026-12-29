@@ -1,3 +1,9 @@
+#! name = Bahasa Indonesia
+#! direction = ltr
+#! speech = id-ID
+#! thousands = .
+#! order = 10
+#! status = complete
 # English	translation — one string per line, tab-separated (\n is a line break)
 % sure	% yakin
 + Add an endpoint	+ Tambah endpoint

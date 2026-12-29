@@ -7,6 +7,13 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Languages
+
+- **Add your language with one file.** `modeldive lang new sw --name "Kiswahili"` writes it with every English text, the ones seen most first. Translate, start ModelDive again, and it is in every list of languages; nothing has to be built. What is not translated yet is shown in English.
+- A file for a language that is there changes only the lines it has.
+- `modeldive lang check` finds mistakes and what is missing, `modeldive lang list` shows every language and how much of the app it covers. The guide is `docs/translating.md`.
+- With the Western digits setting on, the lessons in Persian write 151,936 with an ordinary comma too.
+
 ### The 3-D world in a headset
 
 - In VR you stand at the entrance of the world, at your own size, also when it was open already. Language models begin at the text.

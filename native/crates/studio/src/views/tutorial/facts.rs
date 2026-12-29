@@ -528,13 +528,8 @@ pub(super) fn n(v: i64) -> String {
 }
 
 pub(super) fn local_number(grouped: &str, code: &str) -> String {
-    let sep = match code {
-        "de" | "es" | "it" | "pt" | "nl" | "id" | "tr" | "vi" => ".",
-        "fr" | "ru" | "uk" | "pl" | "sv" => "\u{202F}",
-        "fa" => "٬",
-        _ => ",",
-    };
-    crate::lang::digits_for(&grouped.replace(',', sep), code)
+    let sep = crate::lang::thousands(code);
+    crate::lang::digits_for(&grouped.replace(',', sep.encode_utf8(&mut [0; 4])), code)
 }
 
 pub(super) const L_FILE: &str = mark("What this file is");

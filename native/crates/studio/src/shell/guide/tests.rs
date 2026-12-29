@@ -33,7 +33,7 @@ fn every_sentence_is_in_every_language() {
     }
     keys.sort();
     keys.dedup();
-    for (code, _) in crate::lang::VALS_LZ4 {
+    for code in crate::lang::complete().map(|l| l.code) {
         let gaps = crate::lang::missing(code, &keys);
         assert!(gaps.is_empty(), "{code} lacks {}, e.g. {:?}", gaps.len(), &gaps[..gaps.len().min(3)]);
     }

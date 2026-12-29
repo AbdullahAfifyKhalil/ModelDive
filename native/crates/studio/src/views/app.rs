@@ -331,10 +331,10 @@ impl View for Settings {
                     }
 
                     let c = row(ui, &mut y, form, &tr("Language"), &tr("The interface's language. Right-to-left languages mirror the layout."), 30.0);
-                    let names: Vec<String> = crate::lang::LANGUAGES.iter().map(|l| l.native.to_string()).collect();
-                    let cur = crate::lang::LANGUAGES.iter().position(|l| l.code == crate::lang::code()).unwrap_or(0);
+                    let names: Vec<String> = crate::lang::languages().iter().map(|l| l.native.to_string()).collect();
+                    let cur = crate::lang::languages().iter().position(|l| l.code == crate::lang::code()).unwrap_or(0);
                     if let Some(i) = ui.dropdown(id("set-lang"), trailing(ui, c, 256.0, 30.0), &names, cur) {
-                        s.language = crate::lang::LANGUAGES[i].code.to_string();
+                        s.language = crate::lang::languages()[i].code.to_string();
                         crate::lang::set(&s.language);
                     }
 

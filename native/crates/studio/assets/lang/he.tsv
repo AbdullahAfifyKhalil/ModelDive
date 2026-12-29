@@ -1,3 +1,8 @@
+#! name = עברית
+#! direction = rtl
+#! speech = he-IL
+#! order = 22
+#! status = complete
 # English	translation — one string per line, tab-separated (\n is a line break)
 % sure	% ביטחון
 + Add an endpoint	+ הוספת נקודת קצה

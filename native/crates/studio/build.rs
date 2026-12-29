@@ -1,49 +1,19 @@
-//! Build script for `modeldive-studio`: deduplicates the 11,280 English i18n keys across all 24
-//! `.tsv` tables and compresses the shared key table + each per-language value table with a
-//! clean-room, zero-dependency LZ4 block compressor. Cuts ~20 MB from every release binary while
-//! keeping all 25 languages embedded and lazily decompressed in ~1 ms on first use.
+//! Build script for `modeldive-studio`: finds the languages in `assets/lang` (every `<code>.tsv`
+//! there is one; nothing else lists them), checks the lines that describe them, deduplicates the
+//! English keys and compresses the shared key table + each language's values with a clean-room,
+//! zero-dependency LZ4 block compressor. The tables are decompressed in ~1 ms on first use.
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeSet, HashMap};
 use std::env;
+use std::fmt::Write as _;
 use std::fs;
 use std::path::Path;
 
-const CODES: [&str; 24] = [
-    "zh", "hi", "es", "ar", "fr", "bn", "pt", "ru", "ur", "id", "de", "ja",
-    "tr", "ko", "vi", "it", "fa", "pl", "uk", "nl", "th", "he", "sv", "ms",
-];
-
-fn unescape(s: &str) -> String {
-    if !s.contains('\\') {
-        return s.to_string();
-    }
-    let mut out = String::with_capacity(s.len());
-    let mut chars = s.chars();
-    while let Some(c) = chars.next() {
-        if c != '\\' {
-            out.push(c);
-            continue;
-        }
-        match chars.next() {
-            Some('n') => out.push('\n'),
-            Some('t') => out.push('\t'),
-            Some(other) => out.push(other),
-            None => out.push('\\'),
-        }
-    }
-    out
-}
-
-fn parse_tsv(text: &str) -> HashMap<String, String> {
-    text.lines()
-        .filter(|l| !l.starts_with("# ") && (!l.starts_with('#') || l.contains('\t')))
-        .filter_map(|l| {
-            let (k, v) = l.split_once('\t')?;
-            let v = v.trim_end_matches('\r');
-            (!v.trim().is_empty()).then(|| (unescape(k), unescape(v)))
-        })
-        .collect()
-}
+#[allow(dead_code)]
+#[path = "src/lang/file.rs"]
+mod file;
+#[path = "src/lang/scan.rs"]
+mod scan;
 
 /// Clean-room LZ4 block compressor with 4-byte little-endian uncompressed length header.
 fn lz4_compress(src: &[u8]) -> Vec<u8> {
@@ -149,44 +119,110 @@ fn film_voice(manifest_dir: &str, out_dir: &str) {
     fs::write(Path::new(out_dir).join("film_voice.rs"), format!("/// (language, number of the line, file)\npub static CLIPS: &[(&str, usize, &[u8])] = &[\n{rows}];\n")).unwrap();
 }
 
+/// Stop the build and say what to repair.
+fn refuse(path: &Path, line: usize, what: &str) -> ! {
+    eprintln!("\n{}:{line}: {what}\n(how a language file is written: docs/translating.md)\n", path.display());
+    std::process::exit(1);
+}
+
+struct Lang {
+    code: String,
+    header: file::Header,
+    strings: HashMap<String, String>,
+}
+
+/// Every language of the folder, in the order of the menus.
+fn languages(dir: &Path) -> Vec<Lang> {
+    println!("cargo:rerun-if-changed={}", dir.display());
+    let mut out = Vec::new();
+    for entry in fs::read_dir(dir).unwrap_or_else(|e| panic!("read {}: {e}", dir.display())).flatten() {
+        let path = entry.path();
+        if path.extension().is_none_or(|e| e != "tsv") {
+            continue;
+        }
+        println!("cargo:rerun-if-changed={}", path.display());
+        let code = path.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
+        if !file::valid_code(&code) || code == "en" {
+            refuse(&path, 1, "the file's name is the language's code, such as sw.tsv or pt-PT.tsv (English is in the code)");
+        }
+        let text = fs::read_to_string(&path).unwrap_or_else(|e| refuse(&path, 1, &e.to_string()));
+        if let Some(at) = text.find('\0') {
+            refuse(&path, text[..at].matches('\n').count() + 1, "this is not text (a zero byte)");
+        }
+        let header = file::header(&text).unwrap_or_else(|p| refuse(&path, p.line, &p.text));
+        if header.name.is_none() {
+            refuse(&path, 1, "the language's name is missing; the first line should look like: #! name = Kiswahili");
+        }
+        let strings = file::strings(&text).map(|(_, k, v)| (k, v)).collect();
+        out.push(Lang { code, header, strings });
+    }
+    out.sort_by(|a, b| (a.header.order.unwrap_or(u32::MAX), &a.code).cmp(&(b.header.order.unwrap_or(u32::MAX), &b.code)));
+    out
+}
+
+/// How soon a person meets the strings of a source file (1 first; see `lang::GROUPS`).
+fn group(path: &Path) -> u8 {
+    let p = path.to_string_lossy().replace('\\', "/");
+    let under = |list: &[&str]| list.iter().any(|d| p.starts_with(d));
+    if under(&["views/course", "views/tutorial", "shell/guide", "shell/film", "glossary"]) {
+        4
+    } else if under(&["shell", "components", "views/app.rs", "app.rs", "lib.rs", "settings.rs"]) {
+        1
+    } else {
+        2
+    }
+}
+
+/// One text for each key, in the order of the keys, compressed.
+fn pack<'a>(keys: &[&'a String], text: impl Fn(&'a String) -> Option<&'a String>) -> Vec<u8> {
+    let mut raw = Vec::with_capacity(keys.len() * 28);
+    for k in keys {
+        raw.extend_from_slice(text(k).map_or(&[][..], |t| t.as_bytes()));
+        raw.push(0);
+    }
+    lz4_compress(&raw)
+}
+
 fn main() {
     let manifest_dir = env::var("CARGO_MANIFEST_DIR").unwrap();
     let out_dir = env::var("OUT_DIR").unwrap();
     film_voice(&manifest_dir, &out_dir);
-    let lang_dir = Path::new(&manifest_dir).join("assets").join("lang");
+    let out = Path::new(&out_dir);
+    let langs = languages(&Path::new(&manifest_dir).join("assets").join("lang"));
 
-    let mut per_lang: Vec<(&str, HashMap<String, String>)> = Vec::with_capacity(CODES.len());
-    let mut key_set: BTreeMap<String, usize> = BTreeMap::new();
+    // The English texts, from the complete languages: a mistyped one in a new file is not one.
+    let keys: Vec<&String> = langs.iter().filter(|l| l.header.complete == Some(true)).flat_map(|l| l.strings.keys()).collect::<BTreeSet<_>>().into_iter().collect();
+    fs::write(out.join("lang_keys.lz4"), pack(&keys, Some)).unwrap();
 
-    for code in CODES {
-        let path = lang_dir.join(format!("{code}.tsv"));
-        println!("cargo:rerun-if-changed={}", path.display());
-        let text = fs::read_to_string(&path).unwrap_or_else(|e| panic!("read {}: {e}", path.display()));
-        let map = parse_tsv(&text);
-        for k in map.keys() {
-            key_set.entry(k.clone()).or_insert(0);
-        }
-        per_lang.push((code, map));
+    // Where each is seen first. A new string always comes with a change in the language files, so
+    // this is up to date without watching the whole source folder.
+    let mut seen: HashMap<String, u8> = HashMap::new();
+    for (path, s) in scan::strings(&Path::new(&manifest_dir).join("src")) {
+        let g = seen.entry(s).or_insert(u8::MAX);
+        *g = (*g).min(group(&path));
     }
+    let groups: Vec<u8> = keys.iter().map(|k| seen.get(*k).copied().unwrap_or(3)).collect();
+    fs::write(out.join("lang_groups.lz4"), lz4_compress(&groups)).unwrap();
 
-    let keys: Vec<String> = key_set.into_keys().collect();
-    let mut raw_keys = Vec::with_capacity(keys.len() * 24);
-    for k in &keys {
-        raw_keys.extend_from_slice(k.as_bytes());
-        raw_keys.push(0);
+    let mut list = String::from("/// The languages of `assets/lang`, in the order of the menus.\nstatic BUILT_IN: &[BuiltIn] = &[\n");
+    for l in &langs {
+        let packed = out.join(format!("lang_{}.lz4", l.code));
+        fs::write(&packed, pack(&keys, |k| l.strings.get(k))).unwrap();
+        let h = &l.header;
+        let _ = writeln!(
+            list,
+            "    BuiltIn {{ code: {:?}, name: {:?}, rtl: {}, speech: {:?}, zero: {}, decimal: {:?}, thousands: {:?}, complete: {}, values: include_bytes!({:?}) }},",
+            l.code,
+            h.name.as_deref().unwrap_or(&l.code),
+            h.rtl.unwrap_or(false),
+            h.speech.as_deref().unwrap_or(&l.code),
+            h.zero.unwrap_or(0),
+            h.decimal.unwrap_or('.'),
+            h.thousands.unwrap_or(','),
+            h.complete.unwrap_or(false),
+            packed.display().to_string(),
+        );
     }
-    let comp_keys = lz4_compress(&raw_keys);
-    fs::write(Path::new(&out_dir).join("lang_keys.lz4"), &comp_keys).unwrap();
-
-    for (code, map) in &per_lang {
-        let mut raw_vals = Vec::with_capacity(keys.len() * 28);
-        for k in &keys {
-            if let Some(v) = map.get(k) {
-                raw_vals.extend_from_slice(v.as_bytes());
-            }
-            raw_vals.push(0);
-        }
-        let comp_vals = lz4_compress(&raw_vals);
-        fs::write(Path::new(&out_dir).join(format!("lang_{code}.lz4")), &comp_vals).unwrap();
-    }
+    list.push_str("];\n");
+    fs::write(out.join("languages.rs"), list).unwrap();
 }

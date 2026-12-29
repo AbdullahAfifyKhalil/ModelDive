@@ -1,3 +1,9 @@
+#! name = Italiano
+#! direction = ltr
+#! speech = it-IT
+#! thousands = .
+#! order = 16
+#! status = complete
 # English	translation — one string per line, tab-separated (\n is a line break)
 % sure	% di certezza
 + Add an endpoint	+ Aggiungi un endpoint

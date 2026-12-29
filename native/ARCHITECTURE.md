@@ -45,4 +45,4 @@ xr/             Local WebXR VR/AR scene builder and headset WebSocket hub
 - **Adding a format reader**: Implement a reader in `native/crates/core/src/readers/`, register it in `FORMATS`, add a malformed-input unit test, and run `python3 -I scripts/gen_readme_tables.py`.
 - **Adding a model family or runner**: Register family detection in `native/crates/engine/src/family/` and implement forward/inspection hooks in `native/crates/engine/src/`.
 - **Adding a studio view or action**: Implement `View` in `native/crates/studio/src/views/`, register actions via `ActionSpec`, support light/dark/RTL layout, and route visible text through `lang::tr`.
-- **Adding or refining a translation**: Edit or add a `key<TAB>translation` table in `native/crates/studio/assets/lang/`.
+- **Adding or refining a translation**: One file, `native/crates/studio/assets/lang/<code>.tsv`; `build.rs` finds it and no code lists the languages. A file in `<settings>/lang/` works without a build. The format is in `studio/src/lang/file.rs`, the guide for translators in [`docs/translating.md`](../docs/translating.md).

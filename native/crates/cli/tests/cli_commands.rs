@@ -109,3 +109,57 @@ fn headless_snapshot_welcome_writes_png() {
     assert!(bytes.len() > 1000 && &bytes[..8] == b"\x89PNG\r\n\x1a\n");
     let _ = std::fs::remove_file(&out_png);
 }
+
+/// Add a language with one file: written, filled in, checked, and then a language of the app.
+#[test]
+fn a_language_is_one_file() {
+    let dir = std::env::temp_dir().join(format!("modeldive-cli-lang-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let lang = |args: &[&str]| {
+        let out = Command::new(bin()).arg("lang").args(args).env("MODELDIVE_SETTINGS_DIR", &dir).env_remove("MODELDIVE_LANG").output().expect("spawn modeldive");
+        (out.status.code(), String::from_utf8_lossy(&out.stdout).into_owned() + &String::from_utf8_lossy(&out.stderr))
+    };
+    let (code, said) = lang(&["list"]);
+    assert_eq!(code, Some(0), "{said}");
+    assert!(said.contains("العربية") && !said.contains("Kiswahili"), "{said}");
+
+    assert_eq!(lang(&["new", "sw"]).0, Some(2), "a name is needed");
+    assert_eq!(lang(&["new", "Swahili", "--name", "Kiswahili"]).0, Some(1));
+    let (code, said) = lang(&["new", "sw", "--name", "Kiswahili"]);
+    assert_eq!(code, Some(0), "{said}");
+    let file = dir.join("lang").join("sw.tsv");
+    let template = std::fs::read_to_string(&file).expect("the template");
+    assert_eq!(lang(&["new", "sw", "--name", "Kiswahili"]).0, Some(1), "never over someone's work");
+    assert_eq!(std::fs::read_to_string(&file).unwrap(), template);
+    assert_eq!(lang(&["check", "sw"]).0, Some(0));
+
+    assert!(template.contains("\nSettings\t\n"));
+    std::fs::write(&file, template.replace("\nSettings\t\n", "\nSettings\tMipangilio\n")).unwrap();
+    let (_, said) = lang(&["list", "--json"]);
+    let j = Json::parse(&said).expect("JSON");
+    let sw = j.get("languages").and_then(Json::as_array).unwrap().iter().find(|l| l.get("code").and_then(Json::as_str) == Some("sw")).expect("sw is listed").clone();
+    assert_eq!(sw.get("translated").and_then(Json::as_i64), Some(1));
+
+    // The app speaks it: the setting takes it, and an unknown one is refused.
+    let set = |code: &str| {
+        Command::new(bin()).args(["call", "settings.set", "--json", &format!("{{\"key\":\"language\",\"value\":\"{code}\"}}")]).env("MODELDIVE_SETTINGS_DIR", &dir).output().expect("spawn modeldive")
+    };
+    let out = set("sw");
+    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(!set("tlh").status.success());
+
+    // A mistake: exit code 1 and the line to repair.
+    std::fs::write(&file, "#! name = Kiswahili\n{} of {}\t{}\n").unwrap();
+    let (code, said) = lang(&["check", file.to_str().unwrap()]);
+    assert_eq!(code, Some(1), "{said}");
+    assert!(said.contains("line 2: {} of {}"), "{said}");
+
+    // A file that cannot be used stops nothing.
+    std::fs::write(&file, "#! name\n").unwrap();
+    let (code, said) = lang(&["list"]);
+    assert_eq!(code, Some(0));
+    assert!(said.contains("Not used: sw.tsv: line 1"), "{said}");
+    assert_eq!(lang(&["check", "ar"]).0, Some(0), "a language of the app");
+    let _ = std::fs::remove_dir_all(&dir);
+}

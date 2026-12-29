@@ -1,3 +1,8 @@
+#! name = 日本語
+#! direction = ltr
+#! speech = ja-JP
+#! order = 12
+#! status = complete
 # English	translation — one string per line, tab-separated (\n is a line break)
 % sure	% の確信
 + Add an endpoint	+ エンドポイントを追加

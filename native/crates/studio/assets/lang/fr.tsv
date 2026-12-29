@@ -1,3 +1,9 @@
+#! name = Français
+#! direction = ltr
+#! speech = fr-FR
+#! thousands = space
+#! order = 5
+#! status = complete
 # English	translation — one string per line, tab-separated (\n is a line break)
 % sure	% de certitude
 + Add an endpoint	+ Ajouter un point d’accès

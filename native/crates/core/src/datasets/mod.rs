@@ -507,11 +507,20 @@ pub fn split_name(path: &Path) -> String {
     "data".into()
 }
 
-/// Data files next to `path` grouped by split, with row counts when cheap.
+/// A file's name without what says which part it is: `flowers_train-00001-of-00002` is `flowers`.
+fn set_name(path: &Path) -> String {
+    let stem = path.file_stem().and_then(|n| n.to_str()).unwrap_or("").to_ascii_lowercase();
+    let part = |w: &&str| !matches!(*w, "" | "validation" | "valid" | "val" | "dev" | "train" | "test" | "eval" | "data" | "dataset" | "of") && !w.bytes().all(|b| b.is_ascii_digit());
+    stem.split(['-', '_', '.', ' ']).filter(part).collect::<Vec<_>>().join("-")
+}
+
+/// Data files next to `path` that are parts of the same set (the same kind of file, named alike but
+/// for the part), grouped by split, with row counts when cheap. Another table that only lies in the
+/// same folder is not one of them.
 fn sibling_splits(dir: &Path, except: &Path) -> Vec<Split> {
     let mut splits: Vec<Split> = Vec::new();
     let Ok(entries) = std::fs::read_dir(dir) else { return splits };
-    let mut files: Vec<PathBuf> = entries.filter_map(|e| e.ok().map(|e| e.path())).filter(|p| p.is_file() && TEXT_DATA.contains(&ext(p).as_str()) && p != except).collect();
+    let mut files: Vec<PathBuf> = entries.filter_map(|e| e.ok().map(|e| e.path())).filter(|p| p.is_file() && TEXT_DATA.contains(&ext(p).as_str()) && p != except && ext(p) == ext(except) && set_name(p) == set_name(except)).collect();
     files.sort();
     for f in files {
         let name = split_name(&f);
@@ -784,6 +793,21 @@ pub fn to_csv(rows: &[Json]) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_parts_of_the_same_set_are_its_sisters() {
+        let d = std::env::temp_dir().join(format!("modeldive-sisters-{}", std::process::id()));
+        std::fs::create_dir_all(&d).unwrap();
+        for (n, t) in [("flowers.csv", "a,b\n1,2\n"), ("eval.jsonl", "{\"q\":1}\n"), ("iris_train.csv", "a,b\n1,2\n"), ("iris_test.csv", "a,b\n3,4\n"), ("train.jsonl", "{\"q\":1}\n"), ("chat.jsonl", "{\"q\":1}\n")] {
+            std::fs::write(d.join(n), t).unwrap();
+        }
+        let splits = |n: &str| open(&d.join(n), 10).unwrap().splits.into_iter().map(|s| s.name).collect::<Vec<_>>();
+        assert_eq!(splits("flowers.csv"), ["data"]);
+        assert_eq!(splits("iris_train.csv"), ["train", "test"]);
+        assert_eq!(splits("train.jsonl"), ["train", "test"]);
+        assert_eq!(splits("chat.jsonl"), ["data"]);
+        std::fs::remove_dir_all(&d).ok();
+    }
 
     fn dir() -> PathBuf {
         let d = std::env::temp_dir().join("modeldive-datasets-test");

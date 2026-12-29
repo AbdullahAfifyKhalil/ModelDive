@@ -501,7 +501,7 @@ pub fn graph(h: &GraphHall) -> Scene {
     let mut nodes = Vec::new();
     let mut edges = Vec::new();
     // A small graph gets large nodes, a large one small ones.
-    let big = (0.09 / (cap.max(1) as f32).sqrt()).clamp(0.006, 0.022);
+    let big = (0.16 / (cap.max(1) as f32).sqrt()).clamp(0.006, 0.034);
     let colour = |i: usize| {
         let cls = h.pred.get(i).copied().unwrap_or(0);
         let t = h.truth.get(i).copied().unwrap_or(-1);

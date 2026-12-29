@@ -1,11 +1,12 @@
-// Checks the headset page's surface finder (native/crates/studio/src/xr/client/xr.js, the block
+// Checks the headset page's surface finder (native/crates/studio/src/xr/client/js, the block
 // between <surface-finder> marks) on a mock WebXR session. No packages: node scripts/test_xr.mjs
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import assert from 'node:assert/strict';
 
-const js = readFileSync(new URL('../native/crates/studio/src/xr/client/xr.js', import.meta.url), 'utf8');
+const dir = new URL('../native/crates/studio/src/xr/client/js/', import.meta.url);
+const js = readdirSync(dir).filter((f) => f.endsWith('.js')).sort().map((f) => readFileSync(new URL(f, dir), 'utf8')).join('');
 const block = js.split('// <surface-finder>')[1]?.split('// </surface-finder>')[0];
-assert.ok(block, 'the surface-finder block is in xr.js');
+assert.ok(block, 'the surface-finder block is in the page script');
 const surfaceFinder = new Function(block.slice(block.indexOf('\n')) + '\nreturn surfaceFinder;')();
 
 const settle = () => new Promise((r) => setTimeout(r, 0));

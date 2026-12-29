@@ -148,7 +148,8 @@ pub fn headset_approved(name: &str) -> bool {
 }
 
 const INDEX: &str = include_str!("client/index.html");
-const SCRIPT: &str = include_str!("client/xr.js");
+/// The page's script: the files of `client/js` joined in the order of their numbers (`build.rs`).
+pub const SCRIPT: &str = include_str!(concat!(env!("OUT_DIR"), "/xr.js"));
 const WORKER: &str = include_str!("client/sw.js");
 const MANIFEST: &str = include_str!("client/manifest.webmanifest");
 const ICON: &str = include_str!("client/icon.svg");
@@ -165,10 +166,19 @@ const MODELS: &[(&str, &[u8])] = &[
 /// The page's files: the built-in ones, or (for working on the page without rebuilding the app)
 /// the ones in the folder `MODELDIVE_XR_CLIENT` names, read on every request.
 fn client_file(name: &str, built_in: &'static str) -> std::borrow::Cow<'static, str> {
-    match std::env::var("MODELDIVE_XR_CLIENT").ok().and_then(|d| std::fs::read_to_string(std::path::Path::new(&d).join(name)).ok()) {
+    let dir = std::env::var_os("MODELDIVE_XR_CLIENT").map(std::path::PathBuf::from);
+    let read = |d: std::path::PathBuf| std::fs::read_to_string(d.join(name)).ok().or_else(|| if name == "xr.js" { joined(&d.join("js")) } else { None });
+    match dir.and_then(read) {
         Some(t) => t.into(),
         None => built_in.into(),
     }
+}
+
+/// The script files of a folder as one text, in the order of their names.
+fn joined(dir: &std::path::Path) -> Option<String> {
+    let mut files: Vec<_> = std::fs::read_dir(dir).ok()?.flatten().map(|e| e.path()).filter(|p| p.extension().is_some_and(|x| x == "js")).collect();
+    files.sort();
+    files.iter().map(|p| std::fs::read_to_string(p).ok()).collect()
 }
 
 /// Which script the page should be running (FNV-1a of its text): a page left open in a headset

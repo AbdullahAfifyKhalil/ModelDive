@@ -40,6 +40,8 @@ crates (`core`, `analysis`, `engine`, `ui`, `studio`, `cli`) and gives step-by-s
   action with `ActionSpec` so it automatically joins the HTTP API, MCP server, CLI, and Assistant
   (`cli/tests/catalog_guard.rs` enforces this).
 - **Adding an interactive algorithm** (`native/crates/studio/src/views/`).
+- **Changing the headset page** (`native/crates/studio/src/xr/client/js/`), no Rust needed: see
+  [`docs/headset.md`](docs/headset.md).
 - **Adding or improving a translation** — one file, no code: [`docs/translating.md`](docs/translating.md).
 
 ## Pull Request Standards

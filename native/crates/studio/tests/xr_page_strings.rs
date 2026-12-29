@@ -4,7 +4,7 @@
 
 use modeldive_studio::xr::server::PAGE_STRINGS;
 
-const JS: &str = include_str!("../src/xr/client/xr.js");
+use modeldive_studio::xr::server::SCRIPT as JS;
 const HTML: &str = include_str!("../src/xr/client/index.html");
 
 /// Text shown as it is in every language: names, units and formats, not words.

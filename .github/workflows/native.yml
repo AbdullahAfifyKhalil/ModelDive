@@ -31,7 +31,7 @@ jobs:
       - name: Verify native/README.md tables match code
         run: python3 -I scripts/gen_readme_tables.py --check
       - name: Headset page script (syntax and AR placement tests)
-        run: node --check native/crates/studio/src/xr/client/xr.js && node scripts/test_xr.mjs
+        run: cat native/crates/studio/src/xr/client/js/*.js | node --check - && node scripts/test_xr.mjs
 
   build-test:
     name: build + test (${{ matrix.os }})

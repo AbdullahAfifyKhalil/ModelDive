@@ -183,11 +183,23 @@ fn pack<'a>(keys: &[&'a String], text: impl Fn(&'a String) -> Option<&'a String>
     lz4_compress(&raw)
 }
 
+/// The headset page's script: every file of `client/js` in the order of their numbers, as one text.
+fn headset_script(manifest_dir: &str, out: &Path) {
+    let dir = Path::new(manifest_dir).join("src/xr/client/js");
+    println!("cargo:rerun-if-changed={}", dir.display());
+    let mut files: Vec<_> = fs::read_dir(&dir).unwrap().flatten().map(|e| e.path()).filter(|p| p.extension().is_some_and(|x| x == "js")).collect();
+    files.sort();
+    assert!(!files.is_empty(), "no script in {}", dir.display());
+    let text: String = files.iter().map(|p| fs::read_to_string(p).unwrap()).collect();
+    fs::write(out.join("xr.js"), text).unwrap();
+}
+
 fn main() {
     let manifest_dir = env::var("CARGO_MANIFEST_DIR").unwrap();
     let out_dir = env::var("OUT_DIR").unwrap();
     film_voice(&manifest_dir, &out_dir);
     let out = Path::new(&out_dir);
+    headset_script(&manifest_dir, out);
     let langs = languages(&Path::new(&manifest_dir).join("assets").join("lang"));
 
     // The English texts, from the complete languages: a mistyped one in a new file is not one.

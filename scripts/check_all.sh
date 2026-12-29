@@ -70,7 +70,7 @@ python3 -I "$ROOT/scripts/gen_readme_tables.py" --check
 
 if command -v node >/dev/null 2>&1; then
   step "headset page script"
-  node --check crates/studio/src/xr/client/xr.js
+  cat crates/studio/src/xr/client/js/*.js | node --check -
   node "$ROOT/scripts/test_xr.mjs"
 else
   echo "skip headset page script (node is not installed)"

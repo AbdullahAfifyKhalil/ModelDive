@@ -137,3 +137,24 @@ They describe the language. Only the name is needed.
 | `status` | `started`, or `complete` when every text is translated. A complete language has to stay complete: ModelDive's tests ask for every new text in it. | `started` |
 
 Lines that begin with `# ` are notes, for you and for others.
+
+## Where a native speaker can help most
+
+Every table was read line by line, but not by native speakers. These are the choices most worth your
+eyes. If you would say it another way, change it everywhere it is used and open a pull request.
+
+| Language | Look first at |
+|---|---|
+| Arabic | missense and nonsense (مغلِّطة، هرائية), splicing (التضفير), restriction site (موقع قطع), Dive (غوص), loss landscape (تضاريس الخسارة) |
+| Bengali | training (ট্রেনিং or প্রশিক্ষণ), sequence (সিকোয়েন্স or অনুক্রম), Undo |
+| Chinese, Japanese, Korean | how many machine-learning words stay in English |
+| Hebrew | features (מאפיינים or תכונות), Dive (צלילה), restriction site (אתר הגבלה), headset (משקפיים) |
+| Hindi | export and import (एक्सपोर्ट or निर्यात), view (व्यू or दृश्य), replication (प्रतिकृतियन) |
+| Indonesian | live or langsung, lapisan or layer, messenger RNA (RNA duta), the names of the bases |
+| Malay | splicing (Penghiris-cantuman RNA), missense and nonsense (salah erti, tanpa erti), attention |
+| Persian | missense (دگرمعنا), codon (کدون or رمزه), splicing (پیرایش), Dive (شیرجه) |
+| Russian, Ukrainian | seeing the room (Сквозной вид, Наскрізний вигляд), steering (стиринг) |
+| Thai | the words of biology, and steer left in English |
+| Turkish | attention head (kafa), prompt (istem), embedding (gömme), missense and nonsense |
+| Urdu | missense and nonsense, cap (کیپ), the double forms سکتا/سکتی |
+| Vietnamese | Model Zoo (Bộ sưu tập mô hình), how many machine-learning words stay in English |

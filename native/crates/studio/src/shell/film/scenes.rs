@@ -30,7 +30,7 @@ const KINDS: [(Form, &str); 6] = [
     (Form::Picture, mark("Pictures")),
     (Form::Sound, mark("Sound")),
     (Form::Graph, mark("Graphs")),
-    (Form::Helix, mark("Biology")),
+    (Form::Helix, mark("Bioinformatics")),
     (Form::Sort, mark("Algorithms")),
 ];
 const CHANGE: [(Form, &str); 6] = [

@@ -13,6 +13,8 @@ adheres to [Semantic Versioning](https://semver.org/).
 - A file for a language that is there changes only the lines it has.
 - `modeldive lang check` finds mistakes and what is missing, `modeldive lang list` shows every language and how much of the app it covers. The guide is `docs/translating.md`.
 - With the Western digits setting on, the lessons in Persian write 151,936 with an ordinary comma too.
+- **Every language was read again, line by line, as someone who speaks it would.** One word for one idea in the whole app, one way to address you, buttons that carry the name the text gives them, the punctuation of the language, and no English left where the language has its own word. The first pass was over what is seen most, the second over the rest. It was not read by native speakers; the words they should look at first are listed in `docs/translating.md`.
+- The making of a protein has a name of its own; it shared the word for translating between languages.
 
 ### The 3-D world in a headset
 
@@ -43,6 +45,14 @@ adheres to [Semantic Versioning](https://semver.org/).
 - **How text becomes numbers**, in four steps you can read: the letters, the letters joining pair by pair in the order the tokenizer learned, the number of each piece, and its row of values.
 - Lines between layers are solid and meet the parts they join, also from behind.
 - The language of the headset can be changed inside it.
+- **Datasets are a place**: every row is a point beside the rows like it, and one can be pressed, read and changed. Files of one folder count as parts of one set only when their names say so (train, test); unrelated files were mixed before.
+- **Bioinformatics shows ten processes at work** on a DNA you type: replication, transcription, splicing, translation, folding, mutation, PCR, cutting with a gel, CRISPR, and two sequences compared. Each step has its picture and its explanation, and the assistant can run them too.
+- Networks of graphs and molecules show what goes in and what they answer, at the same size as other networks.
+
+### For contributors
+
+- The page of the headset is 47 small files, one for each subject, joined when the app is built. Change one and reload the page: nothing is built again. The map is in `docs/headset.md`.
+- Pages that are useful with no model open (Datasets, Algorithms, Bioinformatics) say so themselves, and their actions run without one.
 - Biology is now called Bioinformatics.
 - Pairing: a digit pressed twice is typed twice, and no longer zooms the page. Apple Vision Pro is named as itself, not as a Mac.
 

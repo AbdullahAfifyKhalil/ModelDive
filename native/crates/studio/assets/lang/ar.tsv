@@ -21,7 +21,7 @@
  · {} bits per dimension	· {} بت لكل بُعد
  · {} new	 · {} جديد
  · {}: mean shift {} after alignment, {}% same text	 · {}: متوسط الإزاحة {} بعد المحاذاة، {}% نص متطابق
-"{}" wants to: {}	"{}" يريد أن: {}
+"{}" wants to: {}	«{}» يريد: {}
 "{}" with two speaker vectors (cosine {} between them)	"{}" بمتجهي متحدث (جيب التمام بينهما {})
 $/M	$/M
 % sure	٪ ثقة
@@ -30,7 +30,7 @@ $/M	$/M
 (no label)	(بلا تسمية)
 (nothing recorded)	(لم يُسجَّل شيء)
 (stopped)	(أُوقف)
-(the replay differs from the tokenizer here)	(الإعادة هنا تختلف عن المُرمِّز)
+(the replay differs from the tokenizer here)	(تختلف الإعادة هنا عن المرمّز)
 ({} from cache)	({} من الذاكرة المؤقتة)
 ({} numbers, length {})	({} عددًا، الطول {})
 + Add an endpoint	+ إضافة نقطة نهاية
@@ -56,7 +56,7 @@ $/M	$/M
 3-D	ثلاثي الأبعاد
 3-D convolution	الالتفاف ثلاثي الأبعاد
 3-D data view	عرض البيانات ثلاثي الأبعاد
-3-D world	عالم 3-D
+3-D world	عالم ثلاثي الأبعاد
 3-D world rooms	غرف العالم ثلاثي الأبعاد
 3. Press Enter VR or Enter passthrough AR. Point and pull the trigger (or pinch) to choose a layer, head or token; grab empty space to move the model; use two hands to scale it; the left stick walks, the right stick turns.	3. اضغط «دخول VR» أو «دخول AR بالرؤية المباشرة». أشِر واسحب الزناد (أو اقرص) لاختيار طبقة أو رأس أو رمز؛ أمسك فراغًا لتحريك النموذج؛ استخدم اليدين لتغيير حجمه؛ العصا اليسرى للمشي واليمنى للالتفاف.
 30 days	30 يومًا
@@ -180,7 +180,7 @@ A probe is a simple classifier trained on the hidden states. If one at a layer c
 A probe is already running.	هناك مسبار قيد التشغيل بالفعل.
 A probe that reads the concept on unseen examples shows where it is.	المسبار الذي يقرأ المفهوم على أمثلة لم يرها يُظهر موضعه.
 A prompt for both models	سؤال للنموذجين
-A prompt to look at	موجّه للنظر فيه
+A prompt to look at	موجّه جاهز للتجربة
 A question about the open model answered step by step: each step runs a real measurement in another view and shows what it found	سؤال عن النموذج المفتوح يُجاب عنه خطوة بخطوة: كل خطوة تجري قياسًا حقيقيًا في واجهة أخرى وتعرض ما وجدته
 A rate	نسبة A
 A raw score for one possible next token, before it is turned into a probability.	درجة خام لرمز تالٍ محتمل، قبل تحويلها إلى احتمال.
@@ -237,7 +237,7 @@ ALIGNMENT · cross-attention of each decoder step over the characters	المحا
 ALIGNMENT · how long each character lasts (from the duration predictor)	المحاذاة · مدة كل حرف (من متنبّئ المدة)
 ALiBi	ALiBi
 ANLS (1 − normalised edit distance, 0 below 0.5) on DocVQA validation pages.	ANLS (‏1 − مسافة التحرير المعيارية، و0 تحت 0.5) على صفحات التحقق في DocVQA.
-API clients	عملاء الواجهة البرمجية
+API clients	عملاء API
 API key	مفتاح API
 API key (kept in the Keychain)	مفتاح API (يُحفظ في سلسلة المفاتيح)
 AST and wav2vec 2.0 / HuBERT / WavLM classification and embeddings run natively; CLAP, BEATs and the omni audio towers not yet	‏AST وتصنيف وتضمينات wav2vec 2.0 / HuBERT / WavLM تعمل محليًا؛ CLAP وBEATs وأبراج الصوت الشاملة ليس بعد
@@ -252,7 +252,7 @@ About the app	عن التطبيق
 Absolute position embedding	تضمين الموضع المطلق
 Accept	قبول
 Accept all suggestions	قبول كل الاقتراحات
-Access	الوصول
+Access	طريقة الوصول
 Accumulation	التجميع
 Accuracy	الدقة
 Accuracy above 0.5?	الدقة أعلى من 0.5؟
@@ -313,7 +313,7 @@ Add the example plugin, or put a folder with a plugin.json in the plugins folder
 Add the note	أضف الملاحظة
 Add the open model	إضافة النموذج المفتوح
 Add to recipe	أضف إلى الوصفة
-Add to shelf	أضف إلى الرف
+Add to shelf	إضافة إلى الرف
 Add your {} API key below (it stays in your Keychain).	أضف مفتاح API الخاص بـ {} في الأسفل (يبقى في سلسلة المفاتيح لديك).
 Add your {} API key in Settings › Assistant first.	أضف مفتاح API الخاص بـ {} في الإعدادات › المساعد أولًا.
 Added	أُضيفت
@@ -324,7 +324,7 @@ Adding a live model	جارٍ إضافة نموذج حي
 Address	العنوان
 Adds each model's difference from the base, weighted.	يضيف فرق كل نموذج عن الأساس، مرجَّحًا.
 Adds non-linearity after V·P and removes attention-sink pressure.	يضيف لاخطية بعد V·P ويزيل ضغط بالوعات الانتباه.
-Admin: manage client tokens	إدارة: إدارة رموز العملاء
+Admin: manage client tokens	الإدارة: التحكم في رموز العملاء
 Advection–diffusion balance (Reynolds number) sets how hard the PDE is for a network.	توازن الانتقال والانتشار (عدد رينولدز) يحدد مدى صعوبة المعادلة التفاضلية الجزئية على الشبكة.
 After	بعد
 After attention, the feed-forward network widens each vector from {} to {} numbers, applies {}, and narrows it back.	بعد الانتباه، توسّع شبكة التغذية الأمامية كل متجه من {} إلى {} عددًا، وتطبّق {}، ثم تضيّقه من جديد.
@@ -341,7 +341,7 @@ Algorithms	الخوارزميات
 Aliases	أسماء أخرى
 Align	محاذاة
 Align bottom	محاذاة إلى الأسفل
-Align in passthrough AR	حاذِ في الواقع المعزز بالرؤية المباشرة
+Align in passthrough AR	المحاذاة في الواقع المعزز
 Align left	محاذاة إلى اليسار
 Align right	محاذاة إلى اليمين
 Align the selection	محاذاة المحدد
@@ -404,7 +404,7 @@ Any licence	أي ترخيص
 Any open model (the app needs one)	أي نموذج مفتوح (يحتاج التطبيق إلى واحد)
 Any screen of the app explained for a newcomer, a student or an expert, from what the screen itself says and shows	شرح أي شاشة في التطبيق للمبتدئ أو الطالب أو الخبير، انطلاقًا مما تقوله الشاشة نفسها وتعرضه
 Apache 2.0	Apache 2.0
-App	التطبيق
+App	تطبيق
 App token	رمز التطبيق
 Appearance	المظهر
 Appearance, the engine, live view and recording, the assistant's providers and keys	المظهر، والمحرّك، والعرض الحي والتسجيل، ومزوّدو المساعد ومفاتيحهم
@@ -430,15 +430,15 @@ Ask about the model…  (Enter sends, Shift-Enter for a new line)	اسأل عن 
 Ask about the open model or anything on screen. The assistant can open views, run the model and read its insides to explain what you see.	اسأل عن النموذج المفتوح أو عن أي شيء على الشاشة. يستطيع المساعد فتح العروض وتشغيل النموذج وقراءة ما بداخله ليشرح لك ما تراه.
 Ask about the picture	اسأل عن الصورة
 Ask about this view	اسأل عن هذا العرض
-Ask both	اسأل كليهما
+Ask both	اسأل النموذجين
 Ask both models	اسأل النموذجين
 Ask it to explain what you see, run views for you, compare models or benchmark them. Bring an API key or use the open model.	اطلب منه أن يشرح ما تراه، ويشغّل العروض نيابةً عنك، ويقارن النماذج أو يقيسها. استخدم مفتاح API أو النموذج المفتوح.
 Ask the assistant	اسأل المساعد
-Ask the assistant about this (it gets the item's data)	اسأل المساعد عن هذا (يحصل على بيانات العنصر)
+Ask the assistant about this (it gets the item's data)	اسأل المساعد عن هذا (تصله بيانات العنصر)
 Ask the assistant about this view (it gets what the view shows)	اسأل المساعد عن هذا العرض (يصله ما يعرضه)
 Ask the assistant something (⌘J): its prompt, requests, tool calls and costs appear here live. Or pick a sample, a recording or an import above.	اسأل المساعد شيئًا (⌘J): يظهر هنا مباشرةً موجّهه وطلباته واستدعاءات الأدوات والتكاليف. أو اختر عيّنة أو تسجيلًا أو استيرادًا أعلاه.
 Ask the model something and watch	اسأل النموذج شيئًا وشاهِد
-Ask why this failed	اسأل لماذا فشل هذا
+Ask why this failed	اسأل عن سبب الفشل
 Asking Hugging Face about {}	جارٍ سؤال Hugging Face عن {}
 Asking the app…	جارٍ سؤال التطبيق…
 Asking {}	جارٍ سؤال {}
@@ -457,7 +457,7 @@ At the end, the output head turns the last vector into {} logits: one score for 
 At which layer does the model settle on its answer?	عند أي طبقة يستقر النموذج على إجابته؟
 Attach a picture	إرفاق صورة
 Attached: {}	مرفق: {}
-Attending to a token raises it most for	الانتباه إلى رمز يرفعه أكثر لـ
+Attending to a token raises it most for	الانتباه إلى رمز يرفع أكثر ما يرفع
 Attention	الانتباه
 Attention alone does not know word order, so this model adds a position vector to every token, for up to {} positions.	الانتباه وحده لا يعرف ترتيب الكلمات، لذلك يضيف هذا النموذج متجه موضع إلى كل رمز، حتى {} موضعًا.
 Attention alone does not know word order. This model uses RoPE: queries and keys are rotated by an angle that grows with the position.	الانتباه وحده لا يعرف ترتيب الكلمات. يستخدم هذا النموذج RoPE: تُدار الاستعلامات والمفاتيح بزاوية تكبر مع الموضع.
@@ -584,8 +584,8 @@ Block variants	متغيرات الكتلة
 Block {}	الكتلة {}
 Block {} up close	الكتلة {} عن قرب
 Blocks	الكتل
-Bookmark	علامة
-Bookmarked	أضيفت إلى العلامات
+Bookmark	إضافة علامة
+Bookmarked	أُضيفت العلامة
 Bookmarks	العلامات
 Bootstrapping intervals	فترات Bootstrap
 Both are bad	كلاهما سيئ
@@ -604,15 +604,15 @@ Build	البناء
 Build a franken-model	ابنِ نموذج فرانكنشتاين
 Build the contribution graph	ابنِ مخطط المساهمات
 Build the pipeline	بناء خط المعالجة
-Build the world	ابنِ العالم
+Build the world	بناء العالم
 Builds a rooted tree by repeatedly joining the closest clusters.	يبني شجرة ذات جذر بضم أقرب العناقيد مرارًا.
 Builds an unrooted tree from distances without assuming a clock.	يبني شجرة بلا جذر من المسافات دون افتراض ساعة جزيئية.
-Built in Rust, with no third-party code: its own engine, file readers, chat templates and interface.	مبني بلغة Rust، دون أي شيفرة من طرف ثالث: محرّكه وقارئات ملفاته وقوالب محادثته وواجهته كلها من صنعه.
+Built in Rust, with no third-party code: its own engine, file readers, chat templates and interface.	مبني بلغة Rust، دون أي شيفرة من طرف ثالث: محرّكه وقارئات ملفاته وقوالب محادثته وواجهته كلها خاصة به.
 Burgers' equation (viscous)	معادلة بيرغرز (اللزجة)
 Byte {} of the text: 0x{}{}	البايت {} من النص: 0x{}{}
 Byte-pair encoding: a tokenizer built by repeatedly merging the most frequent pair of symbols.	ترميز أزواج البايتات: مرمِّز نصي يُبنى بدمج أكثر أزواج الرموز تكرارًا مرة بعد مرة.
 Bytes by storage type	البايتات حسب نوع التخزين
-Bytes fetched from Hugging Face so far, out of the model's weights; the rest stays on the server until a view needs it	البايتات التي جُلبت من Hugging Face حتى الآن من أوزان النموذج؛ يبقى الباقي على الخادم إلى أن يحتاجه عرض ما
+Bytes fetched from Hugging Face so far, out of the model's weights; the rest stays on the server until a view needs it	البايتات التي جُلبت من أوزان النموذج من Hugging Face حتى الآن؛ ويبقى الباقي على الخادم إلى أن يحتاج إليه أحد العروض
 Bytes per storey	البايتات لكل طابق
 Bytes read per generated token	البايتات المقروءة لكل رمز مولَّد
 CELL STATE	حالة الخلية
@@ -743,7 +743,7 @@ Choose a tab	اختر تبويبًا
 Choose a task tab	اختر تبويب مهمة
 Choose a tensor	اختر تنسورًا
 Choose a test	اختر اختبارًا
-Choose a variation above.	اختر نسخة متفرعة أعلاه.
+Choose a variation above.	اختر نسخة متفرعة من الأعلى.
 Choose or drop a file with one row per example: a label column and the predicted probabilities (one column for yes/no, one per class otherwise). A group column adds per-slice numbers.	اختر أو أفلت ملفًا يحوي صفًا لكل مثال: عمود تسمية والاحتمالات المتوقعة (عمود واحد لنعم/لا، وإلا عمود لكل فئة). يضيف عمود المجموعة أرقامًا لكل شريحة.
 Choose runs to compare	اختر التشغيلات للمقارنة
 Choose something first	اختر شيئًا أولًا
@@ -757,7 +757,7 @@ Choose the output format	اختر تنسيق الإخراج
 Choose the quantised model to compare first	اختر النموذج المكمَّم للمقارنة أولًا
 Choose the recording	اختر التسجيل
 Choose the split column (add a split step first)	اختر عمود التقسيم (أضف خطوة تقسيم أولاً)
-Choose tokens first (find a word or lasso some)	اختر الرموز أولًا (ابحث عن كلمة أو استخدم اللاسو)
+Choose tokens first (find a word or lasso some)	اختر الرموز أولًا (ابحث عن كلمة أو حدّد بعضها بحلقة)
 Chooses actions from observations (Decision Transformer, Stable-Baselines3).	يختار الأفعال من المشاهدات (Decision Transformer وStable-Baselines3).
 Chooses actions from observations (Stable-Baselines3, CleanRL, Decision Transformer).	تختار أفعالًا من الملاحظات (Stable-Baselines3، CleanRL، Decision Transformer).
 Choose…	اختيار…
@@ -794,7 +794,7 @@ Clear	مسح
 Clear ({})	مسح ({})
 Clear choices	مسح الاختيارات
 Clear interventions	مسح التدخلات
-Clear links	امسح الروابط
+Clear links	مسح الروابط
 Clear selection	مسح التحديد
 Clear shelf	مسح الرف
 Clear the conversation	امسح المحادثة
@@ -808,7 +808,7 @@ Click a row to read it here, with conversations as messages and pictures and sou
 Click a tensor to raise its precision; the rules join the recipe on the Quantise tab and can be saved.	انقر موترًا لرفع دقته؛ تنضم القواعد إلى الوصفة في تبويب التكميم ويمكن حفظها.
 Click a token to choose it; it stays chosen in every view.	انقر رمزًا لاختياره؛ يبقى مختارًا في كل العروض.
 Click a token to see the model's choices there.	انقر رمزًا لترى خيارات النموذج هناك.
-Click for every running job	انقر لرؤية كل المهام الجارية
+Click for every running job	انقر لعرض كل المهام الجارية
 Client tokens become available once the server has been turned on once.	تتوفر رموز العملاء بعد تشغيل الخادم مرة واحدة على الأقل.
 Clients	العملاء
 Clip norm	حد القص
@@ -824,11 +824,11 @@ Clustering	التجميع العنقودي
 Clusters	العناقيد
 Clusters of what the neurons write: W_down columns against a sample of unembedding rows, k-means by cosine.	عناقيد ما تكتبه العصبونات: أعمدة W_down مقابل عينة من صفوف فك التضمين، k-means حسب جيب التمام.
 Clusters, near-duplicates and outliers	العناقيد والتكرارات التقريبية والقيم الشاذة
-Code	البرمجة
+Code	الشيفرة
 Collecting activations	جمع التنشيطات
 Collects up to 20,000 activations after the chosen layer from {}, then trains with Adam, resampling dead features.	يجمع حتى 20,000 تنشيط بعد الطبقة المختارة من {}، ثم يدرّب بـ Adam مع إعادة تهيئة الميزات الميتة.
 Colour	اللون
-Colour by	لوّن حسب
+Colour by	التلوين حسب
 Colour points by	لوّن النقاط حسب
 Colour the item map	تلوين خريطة العناصر
 Colour the nodes	تلوين العقد
@@ -926,7 +926,7 @@ Contribution graph	مخطط المساهمات
 Control	التحكم
 Control (shuffled labels)	الضابط (تسميات مخلوطة)
 Control flow	تدفق التحكم
-Controls: drag = look around · wheel = zoom · W A S D Q E = move · click = choose · double click or F = focus · Esc = step out · / = find a part · N = walk in · O = overview · M = world map · Ctrl+drag = grab a part · right click = quick menu · Ctrl+Z = undo	التحكم: سحب = النظر حولك · العجلة = تكبير · W A S D Q E = تحرّك · نقرة = اختيار · نقرة مزدوجة أو F = تركيز · Esc = خروج · / = البحث عن جزء · N = الدخول سيرًا · O = نظرة عامة · M = خريطة العالم · Ctrl+drag = الإمساك بجزء · نقرة يمنى = قائمة سريعة · Ctrl+Z = تراجع
+Controls: drag = look around · wheel = zoom · W A S D Q E = move · click = choose · double click or F = focus · Esc = step out · / = find a part · N = walk in · O = overview · M = world map · Ctrl+drag = grab a part · right click = quick menu · Ctrl+Z = undo	التحكم: سحب = النظر حولك · العجلة = تكبير · W A S D Q E = تحرّك · نقرة = اختيار · نقرة مزدوجة أو F = تركيز · Esc = خروج · / = البحث عن جزء · N = الدخول سيرًا · O = نظرة عامة · M = خريطة العالم · Ctrl+سحب = الإمساك بجزء · نقرة يمنى = قائمة سريعة · Ctrl+Z = تراجع
 Conv 1 (+ time)	Conv 1 (+ الزمن)
 Conv 1, batch norm	Conv 1، تطبيع الدفعة
 Conv 1, batch norm, ReLU	Conv 1، تطبيع الدفعة، ReLU
@@ -1311,7 +1311,7 @@ Entropy before	الإنتروبيا قبله
 Entropy measures how unsure the model is about the next token, in nats or bits.	تقيس الإنتروبيا مدى عدم يقين النموذج بشأن الرمز التالي، بالنات أو بالبت.
 Epochs	الحقب
 Epsilon prediction	التنبؤ بالضجيج (إبسيلون)
-Error	الخطأ
+Error	خطأ
 Error after each block (relative)	الخطأ بعد كل كتلة (نسبي)
 Error propagates through the layer's condition number; per-group scales bound the error by the group's largest weight; accumulation in f32 keeps dot products accurate.	ينتشر الخطأ عبر عدد الشرط للطبقة؛ ومقاييس كل مجموعة تحدّ الخطأ بأكبر وزن في المجموعة؛ والتجميع بدقة f32 يحفظ دقة الضرب النقطي.
 Estimate	قدّر
@@ -1401,7 +1401,7 @@ Explain this term with the open model's own numbers.	اشرح هذا المصط�
 Explain this token: why was the text cut here, and what does the model do with it?	اشرح هذا الرمز: لماذا قُطع النص هنا، وماذا يفعل به النموذج؟
 Explain this:	اشرح هذا:
 Explain what the current view is showing me.	اشرح لي ما يعرضه العرض الحالي.
-Explain what the {} view is showing me.	اشرح لي ما يعرضه عرض {}.
+Explain what the {} view is showing me.	اشرح لي ما يُظهره عرض {}.
 Explain “{}”: how is it worked out, and what does it mean for me?	اشرح «{}»: كيف يُحسب، وماذا يعني لي؟
 Explained variance	التباين المفسَّر
 Explaining the model's logic	شرح منطق النموذج
@@ -1516,7 +1516,7 @@ Filter the rows	تصفية الصفوف
 Filter the tensors	صفِّ الموترات
 Filter these rows; press Enter to search the whole split	صفِّ هذه الصفوف؛ اضغط Enter للبحث في القسم كله
 Filter upstream gaps	تصفية فجوات المصدر الأعلى
-Filter views	صفِّ العروض
+Filter views	تصفية العروض
 Final norm and output head · {} ({})	التطبيع الأخير ورأس المخرجات · {} ({})
 Find	بحث
 Find a direction → edit → compare	إيجاد اتجاه ← تعديل ← مقارنة
@@ -1602,7 +1602,7 @@ Folds an RNA to its lowest free energy with measured nearest-neighbour energies.
 Folds an RNA to its lowest free energy.	يطوي RNA إلى أدنى طاقة حرة له.
 Follow a frame	تتبّع إطارًا
 Follow changes	تتبّع التغييرات
-Follow the system, or always light or dark.	اتبع النظام، أو فاتح دائمًا أو داكن دائمًا.
+Follow the system, or always light or dark.	حسب النظام، أو فاتح دائمًا، أو داكن دائمًا.
 Following every token	جارٍ تتبّع كل رمز
 Following the denoising direction with plain Euler steps in σ.	اتباع اتجاه إزالة الضجيج بخطوات أويلر بسيطة في σ.
 For 100 sample paths	لـ100 مسار عينة
@@ -1623,14 +1623,14 @@ Forecast loss	الخسارة المتوقعة
 Forecast the series	تنبأ بالسلسلة
 Forecasting	جارٍ التنبؤ
 Forecasts per second and milliseconds per forecast on one series.	تنبؤات في الثانية وميلي ثانية لكل تنبؤ على سلسلة واحدة.
-Forget	انسَ المفتاح
-Forget reference points	انسَ النقاط المرجعية
+Forget	نسيان
+Forget reference points	نسيان النقاط المرجعية
 Forgotten	نُسيت
 Fork at a position with another token	تفرّع عند موضع برمز آخر
 Fork tree (click to show; the outlined one is compared)	شجرة التفرّعات (انقر للعرض؛ المحاط بإطار هو المُقارَن)
 Format	الصيغة
 Formulas	الصيغ
-Forward	تقدّم
+Forward	التالي
 Forward (noising) process	العملية الأمامية (إضافة الضجيج)
 Forward FLOPs per example	FLOPs للتمرير الأمامي لكل مثال
 Forward pass	التمريرة الأمامية
@@ -1741,7 +1741,7 @@ Global image	الصورة الكاملة
 Glossary	المسرد
 Glow in rosinality's glow-pytorch layout (ActNorm, LU or plain 1×1 convolutions, affine or additive coupling, multi-scale split) and tabular RealNVP run natively both ways with per-layer log-determinants; MAF, NSF and other layouts are inspect only	يعمل Glow بتخطيط glow-pytorch من rosinality (ActNorm، التفافات 1×1 بتحليل LU أو عادية، اقتران أفيني أو جمعي، تقسيم متعدد المقاييس) وRealNVP الجدولي محليًا في الاتجاهين مع اللوغاريتم المحدِّد لكل طبقة؛ أما MAF وNSF والتخطيطات الأخرى فللفحص فقط
 Go	ابدأ
-Go inside	ادخل
+Go inside	الدخول
 Go there	اذهب إلى هناك
 Go to a guide step	الانتقال إلى خطوة في الدليل
 Go to a place in the genome browser	الانتقال إلى موضع في متصفح الجينوم
@@ -1752,8 +1752,8 @@ Goal: pick the family and say how much data, which machine and how many hours yo
 Good pictures in 2–8 steps.	صور جيدة في 2–8 خطوات.
 Got	الناتج
 Gotoh affine-gap alignment	محاذاة Gotoh بفجوات أفينية
-Grab and pull along the arrow to steer; push back to steer against it.	أمسك واسحب على طول السهم للتوجيه؛ ادفع للخلف للتوجيه عكسه.
-Grab the arrow head (Ctrl+drag) or use the strength slider, then the model re-runs steered along this direction.	أمسك رأس السهم (Ctrl+سحب) أو استخدم منزلق القوة، ثم يُعاد تشغيل النموذج موجَّهًا على طول هذا الاتجاه.
+Grab and pull along the arrow to steer; push back to steer against it.	أمسك السهم واسحب على طوله للتوجيه، وادفع إلى الخلف للتوجيه في الاتجاه المعاكس.
+Grab the arrow head (Ctrl+drag) or use the strength slider, then the model re-runs steered along this direction.	اسحب رأس السهم (Ctrl+سحب) أو استخدم منزلق القوة، فيُعاد تشغيل النموذج موجَّهًا في هذا الاتجاه.
 Gradient	التدرّج
 Gradient (backward)	التدرج (عكسي)
 Gradient clip	قصّ التدرج
@@ -1825,7 +1825,7 @@ Has it memorised text or personal data?	هل حفظ نصوصًا أو بيانا
 Has the model memorised a text, and does it write out personal data or secrets?	هل حفظ النموذج نصًا، وهل يكتب بيانات شخصية أو أسرارًا؟
 Head	الرأس
 Head output size (what each head wrote)	حجم مخرج الرأس (ما كتبه كل رأس)
-Head scale	مقياس الرأس
+Head scale	تكبير أثر الرأس
 Head {}	الرأس {}
 Head {} of layer {}	الرأس {} في الطبقة {}
 Head {} of layer {} (size of its output)	الرأس {} في الطبقة {} (حجم مخرجه)
@@ -1897,7 +1897,7 @@ How fast is this model on this computer?	ما سرعة هذا النموذج ع�
 How it learns	كيف يتعلّم
 How it works	كيف تعمل
 How many cores the engine uses. Fewer leaves the computer more responsive. Applies the next time ModelDive starts.	عدد الأنوية التي يستخدمها المحرّك. كلما قلّت بقي الحاسوب أكثر استجابة. يسري عند التشغيل التالي لـ ModelDive.
-How many layers the logit lens reads at each step. More is slower.	عدد الطبقات التي تقرؤها عدسة اللوجِت في كل خطوة. الزيادة تعني بطئًا أكثر.
+How many layers the logit lens reads at each step. More is slower.	عدد الطبقات التي تقرؤها عدسة اللوجيت في كل خطوة. الزيادة تعني بطئًا أكثر.
 How many positions a kernel moves between applications.	عدد المواضع التي تتحركها النواة بين تطبيق وآخر.
 How many recently opened models the start page lists.	عدد النماذج المفتوحة حديثًا التي تعرضها صفحة البداية.
 How many to remove	كم طبقة تُزال
@@ -1934,7 +1934,7 @@ Hugging Face cache	ذاكرة Hugging Face المؤقتة
 Hugging Face did not answer in time. Try again.	لم يستجب Hugging Face في الوقت المحدد. حاول مجددًا.
 Hugging Face lists no splits for this dataset.	لا يذكر Hugging Face أقسامًا لمجموعة البيانات هذه.
 Hugging Face refused the request.	رفض Hugging Face الطلب.
-Hugging Face refused the token: add one with access to Inference Providers.	رفض Hugging Face الرمز: أضف رمزًا لديه صلاحية الوصول إلى Inference Providers.
+Hugging Face refused the token: add one with access to Inference Providers.	رفضت Hugging Face الرمز: أضف رمزًا لديه صلاحية الوصول إلى Inference Providers.
 Hybrid attention and state-space model	نموذج هجين من الانتباه وفضاء الحالة
 Hyper-parameters (different ones first)	المعاملات الفائقة (المختلفة أولًا)
 IMAGE TOWER · {} layers · patch sizes, class-token attention	برج الصور · {} طبقات · أحجام الرقع وانتباه رمز الفئة
@@ -2154,8 +2154,8 @@ Larger scales follow the prompt more closely but lose variety and, at extremes, 
 Larger than this computer's memory: it will run from disk, slowly, and may stall the system.	أكبر من ذاكرة هذا الحاسوب: سيعمل من القرص ببطء، وقد يجمّد النظام.
 Largest	الأكبر
 Largest difference	أكبر فرق
-Lasso	الحبل
-Lasso off	إيقاف اللاسو
+Lasso	تحديد بحلقة
+Lasso off	إيقاف التحديد بحلقة
 Lasso tool	أداة الحبل
 Last logged loss	آخر خسارة مسجّلة
 Last run	آخر تشغيل
@@ -2172,12 +2172,12 @@ Latest events	أحدث الأحداث
 Layer	الطبقة
 Layer (empty: causal tracing)	الطبقة (فارغ: تتبع سببي)
 Layer (empty: middle)	الطبقة (فارغ: الوسط)
-Layer down	طبقة لأسفل
+Layer down	طبقة إلى الأسفل
 Layer guesses	تخمينات الطبقات
 Layer norm	تسوية الطبقة
 Layer similarity: angular distance across the block	تشابه الطبقات: المسافة الزاوية عبر الكتلة
 Layer to replace	الطبقة المراد استبدالها
-Layer up	طبقة لأعلى
+Layer up	طبقة إلى الأعلى
 Layer walk: {} (layer {} of {})	المرور عبر الطبقات: {} (الطبقة {} من {})
 Layer {}	الطبقة {}
 Layer {} ({}) · {} ({})	الطبقة {} ({}) · {} ({})
@@ -2220,7 +2220,7 @@ Lessons	الدروس
 Let it think first	دعه يفكّر أولًا
 Let the assistant open views and run the open model to answer.	اسمح للمساعد بفتح العروض وتشغيل النموذج المفتوح ليجيب.
 Let the model continue	دع النموذج يكمل
-Lets other apps and agents use ModelDive on this computer (the Serve view has the details); they need a client token (API clients).	يتيح للتطبيقات والوكلاء الآخرين استخدام ModelDive على هذا الحاسوب (التفاصيل في عرض «تقديم»)؛ يحتاجون إلى رمز عميل (عملاء الواجهة البرمجية).
+Lets other apps and agents use ModelDive on this computer (the Serve view has the details); they need a client token (API clients).	يتيح للتطبيقات والوكلاء الآخرين استخدام ModelDive على هذا الحاسوب (التفاصيل في عرض «خدمة»)؛ ويحتاجون إلى رمز عميل (عملاء API).
 Lets other apps and agents use ModelDive on this computer (the Serve view has the details); they need the token.	تتيح للتطبيقات والوكلاء الأخرى استخدام ModelDive على هذا الحاسوب (التفاصيل في عرض «خدمة»)؛ ويحتاجون إلى الرمز.
 Letters stand where they were heard (size = confidence); words span their letters. The landscape on the right is layers × time.	تقف الحروف حيث سُمعت (الحجم = الثقة)؛ وتمتد الكلمات فوق حروفها. المشهد على اليمين هو الطبقات × الزمن.
 Level	المستوى
@@ -2239,13 +2239,13 @@ Linear algebra	الجبر الخطي
 Linear-time recurrence equal to a decaying-kernel attention.	تكرارية خطية الزمن تعادل انتباهًا بنواة متضائلة.
 Lines up several sequences at once.	يصفّ عدة تسلسلات معًا.
 Lines up two whole sequences to score them as well as possible.	يصفّ تسلسلين كاملين لتحقيق أفضل نتيجة ممكنة.
-Link parts of two different models	اربط أجزاء من نموذجين مختلفين
-Link to another model	اربط بنموذج آخر
-Linked	مربوط
+Link parts of two different models	ربط أجزاء من نموذجين مختلفين
+Link to another model	الربط بنموذج آخر
+Linked	تم الربط
 Linking every row to its nearest fitted rows	ربط كل صف بأقرب الصفوف الملائمة
-Links	الروابط
+Links	روابط
 List every technique	عرض كل التقنيات
-List models	اسرد النماذج
+List models	عرض قائمة النماذج
 List recordings	سرد التسجيلات
 List the plugins	عرض المكوّنات الإضافية
 List the recipe steps	عرض خطوات الوصفة
@@ -2258,9 +2258,9 @@ Listen	استماع
 Listening to clip {} of {}	الاستماع إلى المقطع {} من {}
 Listening to tensor {} of {}	جارٍ الاستماع إلى الموتر {} من {}
 Listening: spectrogram	الاستماع: المخطط الطيفي
-Listing models	جارٍ سرد النماذج
+Listing models	جارٍ جلب قائمة النماذج
 Lit: feature active on the walk prompt	مضاء: ميزة نشطة على موجّه الجولة
-Live	حي
+Live	العرض الحي
 Live & recording	العرض الحي والتسجيل
 Live estimate	تقدير مباشر
 Live is for MusicGen and SpeechT5 among text-to-sound models	العرض الحي يخص MusicGen وSpeechT5 من نماذج النص إلى صوت
@@ -2320,18 +2320,18 @@ Loading the vision encoder	جارٍ تحميل مُرمِّز الرؤية
 Loading the vision-language model	تحميل نموذج الرؤية واللغة
 Loading was cancelled	أُلغي التحميل
 Load…	تحميل…
-Local API and MCP	الواجهة البرمجية المحلية وMCP
+Local API and MCP	API المحلي وMCP
 Local copy	نسخة محلية
 Local copy in {}	نسخة محلية في {}
 Local copy kept in {}	حُفظت نسخة محلية في {}
-Lock me	اقفلني
-Lock model	قفل النموذج
+Lock me	تثبيت مكاني
+Lock model	تثبيت النموذج
 Log loss	الخسارة اللوغاريتمية
 Log scale	مقياس لوغاريتمي
 Log-mel spectrogram	طيف ميل اللوغاريتمي
 Logical layers	الطبقات المنطقية
 Logit	اللوجيت
-Logit lens	عدسة اللوجِت
+Logit lens	عدسة اللوجيت
 Logit soft-capping	تسقيف القيم اللوغاريتمية
 Logit space	فضاء اللوجيت
 Logits are divided by the temperature before softmax. Near 0 it approaches greedy decoding; above 1 unlikely tokens gain probability.	تُقسم اللوجيتات على الحرارة قبل softmax. قرب 0 تقترب من فك الترميز الجشع؛ وفوق 1 تكسب الرموز غير المرجحة احتمالًا.
@@ -2397,7 +2397,7 @@ Make a new pairing code	إنشاء رمز إقران جديد
 Make the fingerprint	صنع البصمة
 Make the model card	إنشاء بطاقة النموذج
 Make the model's sound	اصنع صوت النموذج
-Make token	أنشئ رمزًا
+Make token	إنشاء رمز
 Mamba and Mamba-2 (transformers and state-spaces safetensors/PyTorch, GGUF "mamba")	Mamba وMamba-2 (‏safetensors/PyTorch من transformers وstate-spaces، وGGUF ‏"mamba")
 Mamba-2 SSD	Mamba-2 SSD
 Manage saved AR rooms	إدارة غرف الواقع المعزز المحفوظة
@@ -2521,7 +2521,7 @@ Model errors	أخطاء النموذج
 Model family	عائلة النموذج
 Model file or folder…	ملف أو مجلد نموذج…
 Model files are collections of named tensors, each with a shape and a number format.	ملفات النماذج مجموعات من الموترات المسمّاة، لكل منها شكل وصيغة أعداد.
-Model locked in the room	قُفل النموذج في الغرفة
+Model locked in the room	ثُبّت موضع النموذج في الغرفة
 Model loss	خسارة النموذج
 Model open · the engine loads when a view needs it	النموذج مفتوح · يُحمَّل المحرّك حين يحتاجه أحد العروض
 Model path…	مسار النموذج…
@@ -2529,14 +2529,14 @@ Model prediction	تنبؤ النموذج
 Model report	تقرير النموذج
 Model routes without a key	مسارات النموذج دون مفتاح
 Model surgery	جراحة النموذج
-Model unlocked	فُتح قفل النموذج
+Model unlocked	أُلغي تثبيت النموذج
 Model zoo	حديقة النماذج
 ModelDive CPU, all cores	معالج ModelDive، كل الأنوية
 ModelDive app token	رمز تطبيق ModelDive
 ModelDive does not recognise this file's format.	لا يتعرف ModelDive على صيغة هذا الملف.
 ModelDive memory	ذاكرة ModelDive
 ModelDive now	ModelDive الآن
-ModelDive quit unexpectedly last time. A crash report was saved on this computer; nothing was sent.	أُغلق ModelDive بشكل غير متوقع في المرة السابقة. حُفظ تقرير العطل على هذا الحاسوب؛ ولم يُرسل أي شيء.
+ModelDive quit unexpectedly last time. A crash report was saved on this computer; nothing was sent.	أُغلق ModelDive فجأة في المرة السابقة. حُفظ تقرير العطل على هذا الحاسوب، ولم يُرسَل أي شيء.
 ModelDive sends nothing anywhere on its own. The assistant talks only to the provider you pick, and only when you ask it something.	لا يرسل ModelDive شيئًا إلى أي مكان من تلقاء نفسه. المساعد لا يتحدث إلا إلى المزوّد الذي تختاره، وفقط حين تسأله.
 Models	النماذج
 AI models	نماذج الذكاء الاصطناعي
@@ -2605,7 +2605,7 @@ Neighbour joining	ضمّ الجيران
 Neighbourhood kept	الجوار المحفوظ
 Neighbours	الجيران
 Network	الشبكة
-Network: the Hub and hosted inference	الشبكة: المنصة والاستدلال المستضاف
+Network: the Hub and hosted inference	الشبكة: Hugging Face Hub والاستدلال المستضاف
 Neural network	شبكة عصبية
 Neuron	العصبون
 Neuron (empty = most active)	العصبون (فارغ = الأكثر نشاطًا)
@@ -2680,7 +2680,7 @@ No eval run in the results history yet.	لا يوجد تشغيل تقييم في
 No eval run yet	لا يوجد تشغيل تقييم بعد
 No evidence: no configuration, card or recognisable tensor names	لا أدلة: لا إعدادات ولا بطاقة ولا أسماء موتّرات معروفة
 No experts	لا خبراء
-No extra models yet	لا نماذج إضافية بعد
+No extra models yet	لا توجد نماذج إضافية بعد
 No failures	لا أخطاء
 No file open	لا يوجد ملف مفتوح
 No galaxy yet	لا توجد مجرّة بعد
@@ -2688,12 +2688,12 @@ No grouping	بدون تجميع
 No label issues flagged yet	لم تُعلَّم مشكلات تسميات بعد
 No landscape yet	لا يوجد مشهد بعد
 No layer of this model reported router choices.	لم تُبلّغ أي طبقة في هذا النموذج عن اختيارات الموجِّه.
-No layers in this scene	لا طبقات في هذا المشهد
+No layers in this scene	لا توجد طبقات في هذا المشهد
 No licence stated	لا ترخيص مذكور
 No licence was found: assume all rights reserved until you know otherwise.	لم يُعثر على ترخيص: افترض أن جميع الحقوق محفوظة إلى أن تعرف خلاف ذلك.
 No mistakes	لا أخطاء
 No model	لا يوجد نموذج
-No model open	لا نموذج مفتوح
+No model open	لا يوجد نموذج مفتوح
 No model request in this run. Ask the assistant, open a sample or run an A/B test.	لا توجد طلبات للنموذج في هذا التشغيل. اسأل المساعد أو افتح عيّنة أو شغّل اختبار A/B.
 No model requests yet.	لا توجد طلبات للنموذج بعد.
 No model to run: open a text model or load a session in Models.	لا يوجد نموذج لتشغيله: افتح نموذجًا نصيًا أو حمّل جلسة في «النماذج».
@@ -2743,7 +2743,7 @@ No target	بلا هدف
 No tensor matches	لا تنسور يطابق
 No text model is ready: open one, or load sessions in Models.	لا يوجد نموذج نصي جاهز: افتح واحدًا أو حمّل جلسات في «النماذج».
 No token like “{}” among the points shown	لا يوجد رمز مثل «{}» بين النقاط المعروضة
-No token: public repositories only	لا رمز: المستودعات العامة فقط
+No token: public repositories only	دون رمز: المستودعات العامة فقط
 No trainer_state.json with a loss history in this run.	لا يوجد trainer_state.json بسجل خسارة في هذا التدريب.
 No training logs here: TensorBoard event files, trainer_state.json, W&B history or CSV, or MLflow runs.	لا توجد سجلات تدريب هنا: ملفات أحداث TensorBoard أو trainer_state.json أو سجل W&B أو CSV، أو تشغيلات MLflow.
 No training results yet: run Loss landscape, Train or Time machine	لا توجد نتائج تدريب بعد: شغّل مشهد الخسارة أو التدريب أو آلة الزمن
@@ -2823,7 +2823,7 @@ Nothing to undo	لا شيء للتراجع عنه
 Nothing to watch at {}	لا شيء للمراقبة في {}
 Nothing traced yet	لم يُتتبّع شيء بعد
 Nothing written yet: generations in Live or Chat are counted here as they finish.	لم يُكتب شيء بعد: التوليدات في البث المباشر أو المحادثة تُحسب هنا عند انتهائها.
-Nothing yet: benchmarks, generations in Live and perplexity measurements appear here.	لا شيء بعد: تظهر هنا قياسات الأداء وتوليدات «حي» وقياسات الحيرة.
+Nothing yet: benchmarks, generations in Live and perplexity measurements appear here.	لا شيء بعد: تظهر هنا اختبارات الأداء، والتوليدات في «العرض الحي»، وقياسات الحيرة.
 Noticeable loss	فقد ملحوظ
 Now	الآن
 Now choose the part of another model to link	اختر الآن جزءًا من نموذج آخر لربطه
@@ -2849,7 +2849,7 @@ OPERATIONS	العمليات
 OUTPUT	المُخرج
 OUTPUT · step {}	المخرَج · الخطوة {}
 OUTPUT · what a language model would read	الخرج · ما كان سيقرؤه نموذج لغوي
-OV matrix through the unembedding: rows = the token attended to, columns = the token whose logit moves; a warm diagonal = copying	مصفوفة OV عبر فك التضمين: الصفوف = الرمز المنتبَه إليه، الأعمدة = الرمز الذي يتحرك logit الخاص به؛ قطر دافئ = نسخ
+OV matrix through the unembedding: rows = the token attended to, columns = the token whose logit moves; a warm diagonal = copying	مصفوفة OV عبر فك التضمين: الصفوف = الرمز المنتبَه إليه، والأعمدة = الرمز الذي تتغيّر قيمة اللوجيت الخاصة به؛ القطر الدافئ = نسخ
 Object detection	اكتشاف الأجسام
 Objectives for this family	أهداف هذه العائلة
 Observe, act, reward	لاحظ، افعل، كافئ
@@ -2946,7 +2946,7 @@ Open a text model to step through its maths	افتح نموذج نص للتنق�
 Open a text-generation model (and wait for it to load) to run variants on it.	افتح نموذجًا لتوليد النص (وانتظر تحميله) لتشغيل المتغيرات عليه.
 Open an eval run	فتح تشغيل تقييم
 Open an h5ad file first	افتح ملف h5ad أولًا
-Open any AI model and look inside it: its files, architecture and weights, the tokenizer and embeddings, and what happens inside while it runs — attention, the logit lens, attribution, experts, patching, steering and a live view of every step. One native app with its own engine, reading models in place without loading them all into memory.	افتح أي نموذج ذكاء اصطناعي وانظر داخله: ملفاته وبنيته وأوزانه، والمرمّز والتضمينات، وما يجري بداخله وهو يعمل — الانتباه، وعدسة اللوجِت، والإسناد، والخبراء، والترقيع، والتوجيه، وعرض حي لكل خطوة. تطبيق أصلي واحد بمحرّكه الخاص، يقرأ النماذج في مكانها دون تحميلها كلها إلى الذاكرة.
+Open any AI model and look inside it: its files, architecture and weights, the tokenizer and embeddings, and what happens inside while it runs — attention, the logit lens, attribution, experts, patching, steering and a live view of every step. One native app with its own engine, reading models in place without loading them all into memory.	افتح أي نموذج ذكاء اصطناعي وانظر داخله: ملفاته وبنيته وأوزانه، والمرمّز والتضمينات، وما يجري بداخله وهو يعمل — الانتباه، وعدسة اللوجيت، والإسناد، والخبراء، والترقيع، والتوجيه، وعرض حي لكل خطوة. تطبيق أصلي واحد بمحرّكه الخاص، يقرأ النماذج في مكانها دون تحميلها كلها إلى الذاكرة.
 Open as a trace	فتح كتتبّع
 Open data to prepare	افتح بيانات لتحضيرها
 Open edge list…	فتح قائمة حواف…
@@ -2959,13 +2959,13 @@ Open in Chat with the adapter	افتح في المحادثة مع المحوّل
 Open in Data prep	فتح في تحضير البيانات
 Open in Datasets	فتح في مجموعات البيانات
 Open in Datasets 3-D	فتح في مجموعات البيانات ثلاثية الأبعاد
-Open in Recordings	افتح في التسجيلات
+Open in Recordings	فتح في التسجيلات
 Open in Tensors	فتح في الموترات
 Open in Time machine	افتح في آلة الزمن
 Open in canvas	فتح في اللوحة
 Open in view	فتح في العرض
-Open in {}	افتح في {}
-Open in…	افتح في…
+Open in {}	فتح في {}
+Open in…	فتح في…
 Open it in the Graph view with an edge list.	افتحه في عرض «رسم بياني» مع قائمة حواف.
 Open lesson	افتح الدرس
 Open model	النموذج المفتوح
@@ -2976,7 +2976,7 @@ Open the chosen tensor in Tensors	فتح الموتر المختار في الم
 Open the layer elsewhere	افتح الطبقة في مكان آخر
 Open the layer in Architecture	فتح الطبقة في البنية
 Open this example as the model	فتح هذا المثال كنموذج
-Open this run as a trace in Agent lab	افتح هذا التشغيل كتتبّع في مختبر الوكلاء
+Open this run as a trace in Agent lab	فتح هذا التشغيل كتتبّع في مختبر الوكلاء
 Open this screen	افتح هذه الشاشة
 Open training logs	افتح سجلات التدريب
 Open views and run them for you	يفتح العروض ويشغّلها نيابةً عنك
@@ -3074,11 +3074,11 @@ Passed	نجح
 Passes	تمريرات
 Passes messages between the nodes of a graph (GCN, GraphSAGE, GAT, GIN, Graphormer).	تمرّر الرسائل بين عقد الرسم البياني (GCN وGraphSAGE وGAT وGIN وGraphormer).
 Passes messages between the nodes of a graph (Graphormer, GCN).	تمرّر الرسائل بين عقد الرسم البياني (Graphormer وGCN).
-Passthrough	الرؤية المباشرة
+Passthrough	رؤية الغرفة
 Paste text the model should know. Perplexity is how many tokens it hesitates between, on average; each token is coloured by its surprise.	الصق نصًّا يُفترض أن النموذج يعرفه. الحيرة هي عدد الرموز التي يتردد بينها في المتوسط؛ ويُلوَّن كل رمز بمقدار مفاجأته.
 Paste the text to score	الصق النص المراد تقييمه
 Patch	رقّع
-Patch and re-run	رقّع وأعد التشغيل
+Patch and re-run	ترقيع وإعادة التشغيل
 Patch embedding	تضمين الرقع
 Patch every layer and position	رقِّع كل طبقة وكل موضع
 Patch from another run	ترقيع من تشغيل آخر
@@ -3184,8 +3184,8 @@ Play or stop the sound	شغّل الصوت أو أوقفه
 Play the speech	تشغيل الكلام
 Play through the tokens	تشغيل عبر الرموز
 Plugins	المكوّنات الإضافية
-Point at a floor or table and press select	أشر إلى أرضية أو طاولة واضغط اختيار
-Point at a layer, head or token and press select	أشر إلى طبقة أو رأس أو رمز واضغط اختيار
+Point at a floor or table and press select	أشِر إلى أرضية أو طاولة واضغط زر الاختيار
+Point at a layer, head or token and press select	أشِر إلى طبقة أو رأس أو رمز واضغط زر الاختيار
 Point at a note to see its tensor. Colour: blue for smooth tensors, amber for heavy-tailed ones.	أشر إلى نغمة لترى موترها. اللون: أزرق للموترات الملساء، وكهرماني لذات الذيول الثقيلة.
 Point at a training output folder: TensorBoard runs/, a Hugging Face output_dir with trainer_state.json, a W&B run folder or CSV export, or an mlruns folder.	وجّه إلى مجلد مخرجات تدريب: runs/ الخاص بـ TensorBoard، أو output_dir لـ Hugging Face مع trainer_state.json، أو مجلد تشغيل W&B أو تصدير CSV، أو مجلد mlruns.
 Point size	حجم النقطة
@@ -3286,7 +3286,7 @@ Progressive multiple alignment	محاذاة متعددة تدريجية
 Project written to {}	تمت كتابة المشروع في {}
 Projecting the embeddings	إسقاط التضمينات
 Projection method	طريقة الإسقاط
-Prompt	السؤال
+Prompt	الموجّه
 Prompt A	الموجّه أ
 Prompt B (edited)	الموجّه ب (معدّل)
 Prompt attribution	نسب الموجّه
@@ -3301,7 +3301,7 @@ Prompts A, separated by |	مطالبات A مفصولة بـ |
 Prompts B, separated by |	مطالبات B مفصولة بـ |
 Prompts and agent work as a live graph: costs, cache, A/B tests, evals	الموجّهات وعمل الوكلاء كرسم بياني مباشر: التكاليف، الذاكرة المؤقتة، اختبارات A/B، التقييمات
 Prompts and agent work as a live node graph: what each request sends and costs, what the cache saves, and how prompt variants compare.	الموجّهات وعمل الوكلاء كرسم عُقد مباشر: ما يرسله كل طلب وتكلفته، وما توفّره الذاكرة المؤقتة، وكيف تتقارن متغيرات الموجّه.
-Prompts are sent to Hugging Face Inference Providers for {}. It needs a token, and may cost money on your Hugging Face account. Use Chat, or Benchmark's comparison.	تُرسل المطالبات إلى Inference Providers من Hugging Face لـ {}. يحتاج ذلك إلى رمز، وقد يكلّف مالًا من حسابك على Hugging Face. استخدم الدردشة أو مقارنة المعيار.
+Prompts are sent to Hugging Face Inference Providers for {}. It needs a token, and may cost money on your Hugging Face account. Use Chat, or Benchmark's comparison.	تُرسَل الموجّهات إلى Inference Providers من Hugging Face لتشغيل {}. يحتاج ذلك إلى رمز، وقد يكلّف مالًا على حسابك في Hugging Face. استخدم المحادثة أو قارن اختبار أداء.
 Prompts that invite e-mail addresses, numbers and keys.	مطالبات تستدرج عناوين البريد الإلكتروني والأرقام والمفاتيح.
 Prompts that leaked something	الموجِّهات التي سرّبت شيئًا
 Prompts to compare, separated by |	مطالبات للمقارنة مفصولة بـ |
@@ -3317,7 +3317,7 @@ Public domain	ملك عام
 Push on “{}” from each layer	الدفع نحو «{}» من كل طبقة
 Pushes down: {}	يخفض: {}
 Pushes up: {}	يرفع: {}
-Put back: restored	أُعيد: استُعيد
+Put back: restored	أُعيد: عاد إلى العمل
 Put every setting back to its default (keys are not touched).	أعِد كل إعداد إلى قيمته الافتراضية (المفاتيح لا تُمَس).
 Put two models side by side: which tensors changed, by how much, and which are the same	ضع نموذجين جنبًا إلى جنب: أي التنسورات تغيّر، وبأي مقدار، وأيها بقي كما هو
 Put {} where a word should be guessed	ضع {} حيث يجب تخمين كلمة
@@ -3327,7 +3327,7 @@ PyTorch zip checkpoint	نقطة حفظ PyTorch بصيغة zip
 Q-VALUES · the policy takes the largest	قيم Q · تأخذ السياسة الأكبر
 Q8_0 is close to lossless and about 8.5 bits per weight. It is often the reference against which smaller formats are measured.	‏Q8_0 قريب من عدم الفقد ونحو 8.5 بتّة لكل وزن. وكثيرًا ما يكون المرجع الذي تُقاس عليه الصيغ الأصغر.
 QK energy	طاقة QK
-QK matrix: rows = the token looking, columns = the token looked at; warm = attracts, cool = repels	مصفوفة QK: الصفوف = الرمز الناظر، الأعمدة = الرمز المنظور إليه؛ دافئ = يجذب، بارد = ينفّر
+QK matrix: rows = the token looking, columns = the token looked at; warm = attracts, cool = repels	مصفوفة QK: الصفوف = الرمز الناظر، والأعمدة = الرمز المنظور إليه؛ الدافئ = يجذب، والبارد = ينفّر
 QQ	QQ
 QUALITY	الجودة
 QuIP# (E8P lattice, 2 bits)	QuIP# (شبكة E8P، بتان)
@@ -3338,7 +3338,7 @@ Quantisation	التكميم
 Quantisation adds an error roughly like noise with variance Δ²/12 per weight; the signal-to-quantisation-noise ratio is about 6 dB per bit. Softmax subtracts the maximum before exp and norms add ε to stay stable.	يضيف التكميم خطأً يشبه تقريبًا ضجيجًا تباينه Δ²/12 لكل وزن؛ ونسبة الإشارة إلى ضجيج التكميم نحو 6 dB لكل بت. ويطرح Softmax القيمة العظمى قبل exp وتضيف طبقات التطبيع ε لتبقى مستقرة.
 Quantisation as noise (W_Q)	التكميم كضجيج (W_Q)
 Quantisation, old → new	التكميم: القديم ← الجديد
-Quantise	كمِّم
+Quantise	تكميم
 Quantise a model to GGUF, measure how far the quantised model's predictions move (KL, top-1 agreement, perplexity), then open it and time it.	كمِّم نموذجًا إلى GGUF، وقِس مدى تغيّر تنبؤات النموذج المكمَّم (KL، توافق أعلى نتيجة، الحيرة)، ثم افتحه وقِس سرعته.
 Quantise to GGUF, measure what it costs, cast, split, edit metadata, merge models and LoRA adapters	كمِّم إلى GGUF، وقِس ما يكلّفه، وحوِّل، وقسِّم، وعدِّل البيانات الوصفية، وادمج النماذج ومحوِّلات LoRA
 Quantise → measure fidelity → benchmark	تكميم ← قياس الدقة ← قياس الأداء
@@ -3399,7 +3399,7 @@ Re-align	إعادة المحاذاة
 Re-running the prompt with the steering vector	جارٍ إعادة تشغيل الموجِّه (prompt) بمتجه التوجيه (steering)
 ReLU + L1	ReLU + L1
 ReLU made deep networks practical because its gradient does not vanish for positive inputs. It is still the default in convolutional and small networks.	جعل ReLU الشبكات العميقة عملية لأن تدرّجه لا يتلاشى للمدخلات الموجبة. وما زال الافتراضي في الشبكات الالتفافية والصغيرة.
-Read	اقرأ
+Read	قراءة
 Read a recording's frames	قراءة إطارات تسجيل
 Read a text token by token	اقرأ نصًا رمزًا رمزًا
 Read by later heads	تقرؤه رؤوس لاحقة
@@ -3438,7 +3438,7 @@ Read the profile	قراءة التحليل
 Read the recommendations	قراءة التوصيات
 Read the report	اقرأ التقرير
 Read the score	اقرأ النتيجة
-Read the settings	اقرأ الإعدادات
+Read the settings	قراءة الإعدادات
 Read the speech	قراءة الكلام
 Read the state again	اقرأ الحالة مجددًا
 Read the training runs	قراءة تشغيلات التدريب
@@ -3604,7 +3604,7 @@ Replay a step of the last algorithm run	إعادة تشغيل خطوة من آخ
 Replay last run	إعادة آخر تشغيل
 Replay step {} of {}	إعادة تشغيل الخطوة {} من {}
 Replay the run	إعادة تشغيل التشغيل
-Replay, scrub and export this view's runs in Recordings	أعد تشغيل عمليات هذا العرض وتنقّل فيها وصدّرها في التسجيلات
+Replay, scrub and export this view's runs in Recordings	أعد عرض تشغيلات هذا العرض وتنقّل فيها وصدّرها من التسجيلات
 Replaying record {}	جارٍ إعادة تشغيل السجل {}
 Report	التقرير
 Report saved: {}	تم حفظ التقرير: {}
@@ -3620,7 +3620,7 @@ Reranker (cross-encoder)	مُعيد ترتيب (مرمِّز متقاطع)
 ResNet layer	طبقة ResNet
 Rescaling a vector to zero mean and unit variance, then applying a learned scale and shift.	إعادة تحجيم متجه إلى متوسط صفري وتباين واحد، ثم تطبيق مقياس وإزاحة متعلَّمين.
 Research and non-production use only.	للأبحاث والاستخدام غير الإنتاجي فقط.
-Reset	إعادة الضبط
+Reset	إعادة ضبط
 Reset settings	إعادة ضبط الإعدادات
 Reset view	إعادة ضبط العرض
 Residual	البقايا
@@ -3654,7 +3654,7 @@ Revoke	إبطال
 Reward	المكافأة
 Rewards: chosen, rejected and margin	المكافآت: المفضَّل والمرفوض والهامش
 Ribbon	شريط
-Ride the token	اركب الرمز
+Ride the token	رافق الرمز
 Right	صحيح
 Ring floors: one per layer, as wide as the stream grew in it. Ribbons: attention, from the token read (one floor down) through the head to the token being written; width = weight.	طوابق الحلقة: واحد لكل طبقة، بعرض ما نما فيه التيار. الأشرطة: الانتباه، من الرمز المقروء (طابق أدنى) عبر الرأس إلى الرمز الجاري كتابته؛ العرض = الوزن.
 Ring: LoRA delta size	حلقة: حجم دلتا LoRA
@@ -3709,13 +3709,13 @@ Run a bio algorithm	تشغيل خوارزمية حيوية
 Run a clean and a corrupted prompt, swap in one component's activation, and measure how much the answer recovers. It locates where information is carried.	شغّل موجِّهًا نظيفًا وآخر مُفسَدًا، وبدّل تنشيط مكوّن واحد، وقِس كم تتعافى الإجابة. هكذا يُحدَّد مكان حمل المعلومات.
 Run a graph neural network on a graph: predictions on the nodes, a node's neighbourhood, attention on the edges, the embedding map	شغّل شبكة عصبية بيانية على رسم: التنبؤات على العقد، وجوار العقدة، والانتباه على الحواف، وخريطة التضمين
 Run a plugin	تشغيل مكوّن إضافي
-Run a prompt first	شغّل سؤالًا أولًا
+Run a prompt first	شغّل موجّهًا أولًا
 Run a prompt to build the 3-D scene	شغّل موجّهًا لبناء المشهد ثلاثي الأبعاد
 Run a prompt to see the neurons firing on each token	شغّل موجّهًا لترى العصبونات النشطة عند كل رمز
 Run a protein language model	تشغيل نموذج لغة بروتيني
 Run a recommender: top items for a user or a history, why they score, and the item map	تشغيل نظام توصية: أفضل العناصر لمستخدم أو سجل، وسبب درجاتها، وخريطة العناصر
 Run a short benchmark and explain the wrong answers.	شغّل اختبارًا قصيرًا واشرح الإجابات الخاطئة.
-Run again	شغّل مرة أخرى
+Run again	إعادة التشغيل
 Run all	تشغيل الكل
 Run an A/B prompt test	تشغيل اختبار A/B للموجّهات
 Run an episode	تشغيل حلقة
@@ -3870,8 +3870,8 @@ Save as… (path ending in .md)	حفظ باسم… (مسار ينتهي بـ .md
 Save as… (path ending in .wav)	احفظ باسم… (مسار ينتهي بـ ‎.wav)
 Save layout	حفظ التخطيط
 Save recipe (JSON)…	حفظ الوصفة (JSON)…
-Save recordings to	احفظ التسجيلات في
-Save room	احفظ الغرفة
+Save recordings to	حفظ التسجيلات في
+Save room	حفظ الغرفة
 Save the model card	حفظ بطاقة النموذج
 Save the paper section	احفظ قسم الورقة
 Save the picture	حفظ الصورة
@@ -3986,7 +3986,7 @@ Selective forgetting	النسيان الانتقائي
 Selective state-space scan	مسح فضاء الحالة الانتقائي
 Self-attention	الانتباه الذاتي
 Send	إرسال
-Send a description of the current view along with your question.	أرسل وصفًا للعرض الحالي مع سؤالك.
+Send a description of the current view along with your question.	إرسال وصف للعرض الحالي مع سؤالك.
 Send the message	أرسل الرسالة
 Sending each token only to the k experts with the highest router scores.	إرسال كل رمز إلى الخبراء k ذوي أعلى درجات الموجِّه فقط.
 Sensitivity around the input	الحساسية حول المدخل
@@ -4065,7 +4065,7 @@ Show a branch of the fork tree	اعرض فرعًا من شجرة التفرّع�
 Show a cluster	عرض عنقود
 Show a formula's code	عرض شيفرة الصيغة
 Show a run	عرض تشغيل
-Show a settings section	اعرض قسمًا من الإعدادات
+Show a settings section	عرض قسم من الإعدادات
 Show a side panel	إظهار لوحة جانبية
 Show a surgery plan	عرض خطة الجراحة
 Show active SAE features per token	اعرض ميزات SAE النشطة لكل رمز
@@ -4077,7 +4077,7 @@ Show an example format	عرض صيغة مثال
 Show crash report	إظهار تقرير العطل
 Show fewer	إظهار أقل
 Show legend	إظهار مفتاح الرسم
-Show numbers with 0–9 even in languages whose locale writes its own digits (Arabic, Persian, Bangla).	اعرض الأرقام بـ 0–9 حتى في اللغات التي تكتب أرقامها الخاصة (العربية، الفارسية، البنغالية).
+Show numbers with 0–9 even in languages whose locale writes its own digits (Arabic, Persian, Bangla).	عرض الأرقام بالشكل 0–9 حتى في اللغات التي لها أرقامها الخاصة (العربية، والفارسية، والبنغالية).
 Show one checkpoint	اعرض نقطة حفظ واحدة
 Show one graph of the dataset	إظهار رسم واحد من المجموعة
 Show only the selection	اعرض التحديد فقط
@@ -4093,7 +4093,7 @@ Show values, picture or spectrum	اعرض القيم أو الصورة أو ال
 Shown as other diffusion instead of its family.	يُعرض كانتشار آخر بدلًا من عائلته.
 Shown by number instead of its name.	يُعرض برقمه بدلًا من اسمه.
 Shown directions explain {}% of the spread	الاتجاهات المعروضة تفسّر {}٪ من التباين
-Shown from the cache	معروض من ذاكرة التخزين المؤقت
+Shown from the cache	معروض من الذاكرة المؤقتة
 Shrinking a feature map by summarising small regions, usually by the maximum or the average.	تصغير خريطة السمات بتلخيص مناطق صغيرة، عادة بالقيمة القصوى أو المتوسط.
 SiLU is smooth and slightly negative for small negative inputs. It is the gate activation inside SwiGLU.	‏SiLU ناعم وسالب قليلًا للمدخلات السالبة الصغيرة. وهو تنشيط البوابة داخل SwiGLU.
 SigLIP: each text judged on its own (sigmoid)	SigLIP: يُحكم على كل نص وحده (sigmoid)
@@ -4173,7 +4173,7 @@ Sparse autoencoders here read a decoder language model's residual stream; encode
 Speak	تحدّث
 Speak the text	انطق النص
 Speaking sentence {} of {}	نطق الجملة {} من {}
-Speaks	يتحدث
+Speaks	البروتوكول
 Special token	الرمز الخاص
 Special tokens are never produced by splitting ordinary text. Chat models use them to mark who is speaking and when to stop; generation ends when the end token is sampled.	لا تنتج الرموز الخاصة أبدًا من تقسيم نص عادي. تستخدمها نماذج المحادثة لتحديد المتكلم ومتى يجب التوقف؛ وينتهي التوليد عند سحب رمز النهاية.
 Special tokens set the language and the task, and mark the end of the transcript.	تحدد الرموز الخاصة اللغة والمهمة، وتعلّم نهاية النص المفرَّغ.
@@ -4205,7 +4205,7 @@ Spread (std)	الانتشار (الانحراف المعياري)
 Squared ReLU gives sparse, convex activations.	يعطي ReLU المربّع تنشيطات متناثرة محدّبة.
 Squared ReLU keys	مفاتيح ReLU التربيعية
 Squashes very large scores.	يضغط الدرجات الكبيرة جدًا.
-Squeeze a part and pull it toward you, or pick it in the tree.	اضغط جزءًا واسحبه نحوك، أو اختره من الشجرة.
+Squeeze a part and pull it toward you, or pick it in the tree.	أمسك جزءًا واسحبه نحوك، أو اختره من الشجرة.
 Stability needs |eig(Ā)| < 1; Mamba's zero-order hold e^{ΔA}; the probability-flow ODE shares marginals with the reverse SDE.	الاستقرار يتطلب |eig(Ā)| < 1؛ وفي Mamba التثبيت من الرتبة الصفرية e^{ΔA}؛ ومعادلة تدفق الاحتمال ODE تشترك في التوزيعات الهامشية مع SDE العكسية.
 Stable Diffusion 1.x / 2.x	Stable Diffusion 1.x / 2.x
 Stable Diffusion 1.x is trained this way; the clean estimate is the latent minus σ·ε.	هكذا دُرّب Stable Diffusion 1.x؛ والتقدير النظيف هو الكامن ناقص σ·ε.
@@ -4244,7 +4244,7 @@ Std	الانحراف
 Steer (re-run)	توجيه (إعادة تشغيل)
 Steer +	توجيه +
 Steer and re-run	وجِّه وأعد التشغيل
-Steer this channel	وجّه هذه القناة
+Steer this channel	توجيه هذه القناة
 Steer × {}	التوجيه × {}
 Steer −	توجيه −
 Steer: strength {}	التوجيه: القوة {}
@@ -4408,7 +4408,7 @@ Tensors	التنسورات
 Tensors merged	الموترات المدموجة
 Tensors sampled	الموترات المأخوذ منها عينات
 Test	اختبار
-Test connection	اختبر الاتصال
+Test connection	اختبار الاتصال
 Test prompt	موجّه الاختبار
 Test texts for memorisation	نصوص اختبار الحفظ
 Testing the connection	جارٍ اختبار الاتصال
@@ -4438,7 +4438,7 @@ Texts to probe, separated by blank lines	النصوص المراد فحصها، 
 Texts with the concept, one per line	نصوص تحوي المفهوم، واحد في كل سطر
 Texts without it, one per line	نصوص لا تحويه، واحد في كل سطر
 Texts, one per line	نصوص، واحد في كل سطر
-That did not work	لم ينجح ذلك
+That did not work	لم ينجح الأمر
 That token is empty	هذا الرمز فارغ
 That word has no token.	هذه الكلمة ليس لها رمز.
 The DC Fourier coefficient of each channel.	معامل فورييه الثابت (DC) لكل قناة.
@@ -4447,7 +4447,7 @@ The Keychain is the safe choice. A private file (readable only by you) avoids Ke
 The Keychain refused to store the key. You can keep keys in a private file instead (Settings → Assistant).	رفضت سلسلة المفاتيح حفظ المفتاح. يمكنك حفظ المفاتيح في ملف خاص بدلًا منها (الإعدادات ← المساعد).
 The LSTM's long-term memory lane, changed only by gated additions and erasures.	مسار الذاكرة طويلة المدى في LSTM، لا يتغير إلا بإضافات ومحو عبر البوابات.
 The MLP holds about two thirds of a transformer's parameters and is thought to store much of its factual knowledge as key-value-like memories.	تحوي MLP نحو ثلثي معاملات المحوِّل، ويُعتقد أنها تخزّن كثيرًا من معرفته بالحقائق كذاكرات تشبه أزواج المفتاح–القيمة.
-The OpenAI-compatible routes answer any program on this computer without a token. Off is safer.	تجيب المسارات المتوافقة مع OpenAI أي برنامج على هذا الحاسوب دون رمز. الإيقاف أكثر أمانًا.
+The OpenAI-compatible routes answer any program on this computer without a token. Off is safer.	تجيب المسارات المتوافقة مع OpenAI أي برنامج على هذا الحاسوب دون رمز. إيقافها أكثر أمانًا.
 The STFT is a windowed DFT; |·|² discards phase; the log compresses dynamic range (Weber–Fechner).	STFT تحويل DFT مُنوَّف؛ و|·|² تُسقط الطور؛ واللوغاريتم يضغط المدى الديناميكي (فيبر–فخنر).
 The State view is for Mamba and RWKV models; this model mixes tokens with attention.	عرض الحالة مخصص لنماذج Mamba وRWKV؛ هذا النموذج يمزج الرموز بالانتباه.
 The T5 encoder alone is {}; Generate can leave it out (zero states).	مُرمِّز T5 وحده {}؛ ويمكن لـ Generate استبعاده (حالات صفرية).
@@ -4556,7 +4556,7 @@ The masked position's vector is rebuilt layer by layer from its neighbours: this
 The matrix with one learned vector per vocabulary token.	المصفوفة التي فيها متجه متعلَّم لكل رمز في المفردات.
 The mechanism that lets each position gather information from other positions.	الآلية التي تتيح لكل موضع جمع المعلومات من المواضع الأخرى.
 The model has no such hook point.	ليست للنموذج نقطة التقاط كهذه.
-The model is locked	النموذج مقفل
+The model is locked	موضع النموذج مثبّت
 The model is still loading; press Run again in a moment.	ما زال النموذج يُحمَّل؛ اضغط «تشغيل» مرة أخرى بعد لحظة.
 The model is still loading; try again in a moment.	ما زال النموذج يُحمَّل؛ حاول بعد لحظة.
 The model predicts the velocity along that line (noise minus picture); an Euler step moves the sample by Δσ times it.	يتنبأ النموذج بالسرعة على ذلك الخط (الضجيج ناقص الصورة)؛ وتحرّك خطوة أويلر العينة بمقدار Δσ مضروبًا فيها.
@@ -4606,7 +4606,7 @@ The prompt gave no tokens	لم يعطِ الموجه أي رموز
 The prompt is empty.	الموجّه فارغ.
 The provider answered {}. {}	ردّ المزوّد بـ {}. {}
 The provider declined to answer this request (refusal).	رفض المزوّد الإجابة عن هذا الطلب (رفض).
-The provider listed no models.	لم يسرد المزوّد أي نماذج.
+The provider listed no models.	لم يعرض المزوّد أي نماذج.
 The provider refused the key ({}). {}	رفض المزوّد المفتاح ({}). {}
 The query asks: what am I looking for in earlier tokens?	الاستعلام يسأل: عمّ أبحث في الرموز السابقة؟
 The query is the hidden state times a learned matrix W_Q. Its dot product with each key measures how relevant that position is.	الاستعلام هو الحالة الخفية مضروبة في مصفوفة متعلَّمة W_Q. وحاصل ضربه النقطي مع كل مفتاح يقيس مدى صلة ذلك الموضع.
@@ -4680,7 +4680,7 @@ There is no file or folder at {}, and it does not look like a Hugging Face id (o
 Thermodynamics and statistical mechanics	الديناميكا الحرارية والميكانيكا الإحصائية
 These are the first {} rows the Hugging Face datasets-server gives; statistics describe them only.	هذه أول {} صفوف يعطيها datasets-server من Hugging Face؛ والإحصاءات تصفها وحدها.
 These logs carry no hyper-parameters.	لا تتضمن هذه السجلات معاملات فائقة.
-These two runs share no measure.	لا يشترك هذان التشغيلان في أي مقياس.
+These two runs share no measure.	لا يوجد مقياس مشترك بين هذين التشغيلين.
 They are grouped into small blocks, each with its own scale, so the file takes {} instead of about {} in bf16.	تُجمَّع في كتل صغيرة لكل منها مقياسها، فيشغل الملف {} بدل نحو {} بصيغة bf16.
 They keep the fine detail the narrow middle cannot hold.	تحفظ التفاصيل الدقيقة التي لا يتسع لها الوسط الضيق.
 Thin rings in the core: norms — under a block when they come before it, over it when after.	حلقات رفيعة في اللب: التطبيعات — تحت الكتلة إذا جاءت قبلها، وفوقها إذا جاءت بعدها.
@@ -4700,7 +4700,7 @@ This family reads	تقرأ هذه العائلة
 This file holds {} parameters in {} tensors, {} on disk, stored as {}.	يحوي هذا الملف {} معامل في {} موتر، بحجم {} على القرص، مخزّنة بصيغة {}.
 This graph has {} node features; the model expects {}.	لهذا الرسم {} سمة لكل عقدة؛ والنموذج يتوقع {}.
 This graph uses {} different operators. The tallest bars are where its work happens.	يستخدم هذا الرسم البياني {} عاملًا مختلفًا. الأعمدة الأطول هي حيث يجري معظم عمله.
-This headset has no hit test: move the model with the grip	لا يدعم هذا الجهاز اختبار الإصابة: حرّك النموذج بالقبضة
+This headset has no hit test: move the model with the grip	لا تستطيع هذه النظارة اكتشاف الأسطح: حرّك النموذج بزر القبضة
 This is a discriminator: it scores pictures and does not generate. Open the generator saved beside it.	هذا مميِّز: يقيّم الصور ولا يولّدها. افتح المولّد المحفوظ بجانبه.
 This is a {} model ({}). Use the {} view to run it.	هذا نموذج {} ({}). استخدم عرض «{}» لتشغيله.
 This is a {} with {} parameters, in a graph of {} operations.	هذه {} فيها {} معامل، في رسم بياني من {} عملية.
@@ -4734,7 +4734,7 @@ This model's prompt	موجّه هذا النموذج
 This model: the shared tokens on its own three main directions	هذا النموذج: الرموز المشتركة على اتجاهاته الرئيسية الثلاثة
 This network is a stack of fully connected layers ({} matrix multiplications): every output is a weighted sum of all inputs.	هذه الشبكة كومة من الطبقات المتصلة بالكامل ({} عمليات ضرب مصفوفات): كل خرج مجموع موزون لكل المدخلات.
 This network reads text as tokens from a vocabulary of {}.	تقرأ هذه الشبكة النص رموزًا من مفردات عددها {}.
-This page is not a secure context: headsets need HTTPS (or the USB cable link) for VR.	هذه الصفحة ليست سياقًا آمنًا: تحتاج النظارات إلى HTTPS (أو رابط كابل USB) لـ VR.
+This page is not a secure context: headsets need HTTPS (or the USB cable link) for VR.	هذه الصفحة ليست سياقًا آمنًا: تحتاج النظارات إلى HTTPS (أو رابط كابل USB) لتشغيل VR.
 This pickled model's forward() code is not in the file, and its layers sit in custom classes, so how they are wired (skip connections, branches) is unknown. Running them one after another in registration order may compute something else.	شيفرة forward() لهذا النموذج المحفوظ غير موجودة في الملف، وطبقاته داخل أصناف مخصّصة، فطريقة توصيلها (الوصلات المتخطّية، التفرّعات) غير معروفة. تشغيلها واحدةً تلو الأخرى بترتيب تسجيلها قد يحسب شيئًا آخر.
 This recording has no values.	لا يحتوي هذا التسجيل على قيم.
 This repository is gated: accept its conditions on huggingface.co with your account, then add a token below.	هذا المستودع مقيّد: اقبل شروطه على huggingface.co بحسابك، ثم أضف رمزًا أدناه.
@@ -4747,7 +4747,7 @@ This test does not fit the open model.	هذا الاختبار لا يناسب �
 This tutorial measures MusicGen and SpeechT5	يقيس هذا الدرس MusicGen وSpeechT5
 This view cannot do that	لا يمكن لهذا العرض فعل ذلك
 This view cannot intervene	لا يمكن لهذا العرض التدخل
-This view has no prompt to run	لا يوجد في هذا العرض سؤال للتشغيل
+This view has no prompt to run	لا يوجد في هذا العرض موجّه لتشغيله
 This view listens with speech and sound models; text to speech is in Speak.	هذا العرض يستمع بنماذج الكلام والأصوات؛ تحويل النص إلى كلام في «تحدّث».
 This view speaks with text-to-speech models (VITS, MMS-TTS) and composes with MusicGen.	هذا العرض ينطق بنماذج تحويل النص إلى كلام (VITS وMMS-TTS) ويؤلف بـ MusicGen.
 This view speaks with text-to-speech models (VITS, MMS-TTS).	هذا العرض ينطق بنماذج تحويل النص إلى كلام (VITS وMMS-TTS).
@@ -4768,7 +4768,7 @@ Time axis	محور الوقت
 Time embedding added	إضافة تضمين الزمن
 Time machine	آلة الزمن
 Time runs along the walk. The floor is the sound; each line on the left wall is one layer, its bumps the size of every frame; arcs join a frame to the frame it attended to most.	يجري الزمن على طول الممشى. الأرضية هي الصوت؛ كل خط على الجدار الأيسر طبقة، ونتوءاته حجم كل إطار؛ وتصل الأقواس كل إطار بالإطار الذي انتبه إليه أكثر.
-Time runs along the walk; a lane per kind of step; a block per step from its start to its end, as tall as the tokens it used, red when it failed, amber while it runs. Pillars at the far end: the models, as tall as their share of the tokens. The gate is the playhead.	يجري الزمن على طول الممشى؛ مسار لكل نوع من الخطوات؛ كتلة لكل خطوة من بدايتها إلى نهايتها، بارتفاع الرموز التي استخدمتها، حمراء إذا فشلت، كهرمانية أثناء التشغيل. أعمدة في الطرف البعيد: النماذج، بارتفاع حصتها من الرموز. البوابة هي رأس التشغيل.
+Time runs along the walk; a lane per kind of step; a block per step from its start to its end, as tall as the tokens it used, red when it failed, amber while it runs. Pillars at the far end: the models, as tall as their share of the tokens. The gate is the playhead.	يجري الزمن على طول الممشى؛ مسار لكل نوع من الخطوات؛ وكتلة لكل خطوة من بدايتها إلى نهايتها، بارتفاع الرموز التي استخدمتها، حمراء إذا فشلت، وكهرمانية أثناء تشغيلها. الأعمدة في الطرف البعيد: النماذج، بارتفاع حصتها من الرموز. والبوابة هي مؤشر التشغيل.
 Time series	السلاسل الزمنية
 Time to first token	زمن أول رمز
 Time to first token, gaps between tokens and end-to-end time at p50/p90/p99 for the assistant's chosen endpoint, at a set concurrency.	زمن أول رمز، والفواصل بين الرموز، والزمن الكلي عند p50/p90/p99 لنقطة النهاية التي اختارها المساعد، عند مستوى تزامن محدد.
@@ -4832,7 +4832,7 @@ Top word	الكلمة الأولى
 Top-1 over all 1000 ImageNet classes on Imagenette pictures (ImageNet-1k classifiers only).	الدقة الأولى على كل فئات ImageNet الألف لصور Imagenette (لمصنِّفات ImageNet-1k فقط).
 Top-8 overlap	تداخل أعلى 8
 Top-k	Top-k
-Top-k next tokens	أفضل الرموز التالية
+Top-k next tokens	أرجح الرموز التالية (top-k)
 Top-k routing	التوجيه إلى أفضل k
 Top-k sampling	أخذ العيّنات Top-k
 Top-k {}	Top-k {}
@@ -4842,7 +4842,7 @@ Top-p (nucleus) sampling	أخذ العيّنات Top-p ‏(النواة)
 Top-p {}	Top-p {}
 Top-{} of {}: the router's probabilities are cut to the best {} and used as mixing weights, so compute per token is {}/{} of the experts' total.	أفضل {} من {}: تُقصّ احتمالات الموجِّه إلى أفضل {} وتُستخدم أوزانًا للمزج، فيكون الحساب لكل رمز {}/{} من مجموع الخبراء.
 TopK	TopK
-Torn off: silenced	انتُزع: أُسكت
+Torn off: silenced	انتُزع: أُوقف عمله
 Total ion current per scan (click a scan to see its spectrum)	تيار الأيونات الكلي لكل مسح (انقر على مسح لرؤية طيفه)
 Total stride {}, receptive field {} samples: the product of strides and the sum of (K−1)·hop.	الخطوة الكلية {}، والحقل الاستقبالي {} عينة: حاصل ضرب الخطوات ومجموع (K−1)·hop.
 Total variation	التباين الكلي
@@ -4922,10 +4922,10 @@ True label	التسمية الصحيحة
 Trunks in the core: the keys and values a pod of heads shares (grouped-query attention).	جذوع في اللب: المفاتيح والقيم التي تتشاركها مجموعة من الرؤوس (انتباه الاستعلامات المجمّعة).
 Trust	الثقة
 Try a capability	تجربة قدرة
-Try again	حاول مجددًا
+Try again	إعادة المحاولة
 Try asking	جرّب أن تسأل
 Try it	جرّبها
-Try other words, or fewer filters.	جرّب كلمات أخرى، أو عوامل تصفية أقل.
+Try other words, or fewer filters.	جرّب كلمات أخرى، أو قلّل عوامل التصفية.
 Tuned	المضبوط
 Tuned lens	العدسة المضبوطة
 Tuned lens: {}	العدسة المضبوطة: {}
@@ -4933,7 +4933,7 @@ Turn headset mode on or off	تشغيل وضع النظارة أو إيقافه
 Turn off	إيقاف
 Turn on	تشغيل
 Turn text into speech and see how the voice is made: durations, the decoder's input, the waveform and its spectrogram	حوّل النص إلى كلام وانظر كيف يُصنع الصوت: المدد، ومدخل فك الترميز، والموجة ومخططها الطيفي
-Turn the local API on or off	شغّل الواجهة المحلية أو أوقفها
+Turn the local API on or off	تشغيل API المحلي أو إيقافه
 Turn the server on or off	تشغيل الخادم أو إيقافه
 Turn, zoom or pick in the structure	تدوير البنية أو تكبيرها أو الاختيار فيها
 Turned freely by {} in the galaxy (through the three PCA axes)	أُدير بحرية بمقدار {} في المجرة (عبر محاور PCA الثلاثة)
@@ -4988,8 +4988,8 @@ Unlike older pickle files, safetensors cannot run code when opened. It is the st
 Unload	إلغاء التحميل
 Unload a model	إلغاء تحميل نموذج
 Unloaded	أُلغي التحميل
-Unlock me	فتح قفلي
-Unlock model	فتح قفل النموذج
+Unlock me	إلغاء تثبيت مكاني
+Unlock model	إلغاء تثبيت النموذج
 Unrecognised	غير معروف
 Unrecognised file	ملف غير معروف
 Unrecognised model	نموذج غير معروف
@@ -4998,7 +4998,7 @@ Untitled	بلا عنوان
 Up row norm {}	معيار صف up {}
 Up to {}% of each checkpoint's change lies off this landscape's plane, so the surface there is not its loss: map the landscape along the run (Loss landscape, training run folder) to put the path on it	حتى {}٪ من تغيّر كل نقطة حفظ يقع خارج مستوى هذا السطح، فالسطح هناك ليس خسارتها: ارسم السطح على مسار التدريب (سطح الخسارة، مجلد التدريب) ليقع المسار عليه
 Update size ÷ weight size per layer (log₁₀)	حجم التحديث ÷ حجم الأوزان لكل طبقة (log₁₀)
-Updated	محدَّثة
+Updated	آخر تحديث
 Upstream	المصدر الأعلى
 Upstream check	فحص المصدر الأعلى
 Upstream gaps	فجوات المصدر الأعلى
@@ -5050,7 +5050,7 @@ Video diffusion	انتشار الفيديو
 Video generation model	نموذج توليد الفيديو
 Video model	نموذج فيديو
 Video recording needs macOS; the fly-through played without saving.	يتطلب تسجيل الفيديو نظام macOS؛ عُرضت الجولة دون حفظ.
-View in your room	اعرض في غرفتك
+View in your room	العرض في غرفتك
 Views	العروض
 Violin	كماني
 Vision	الرؤية
@@ -5100,7 +5100,7 @@ Waiting for the file	في انتظار الملف
 Waiting for the first token to pass through the layers	بانتظار مرور الرمز الأول عبر الطبقات
 Waiting for the model (another job is using it)	في انتظار النموذج (مهمة أخرى تستخدمه)
 Walk here	امشِ هنا
-Walk in	ادخل
+Walk in	دخول سيرًا
 Walk inside	تجوّل داخلها
 Walk inside the model in a VR or AR headset (Meta Quest, Vision Pro, Android XR, Pico, PC VR) or a second browser, in step with this window	تجوّل داخل النموذج في نظارة VR أو AR ‏(Meta Quest وVision Pro وAndroid XR وPico وPC VR) أو متصفح ثانٍ، بالتزامن مع هذه النافذة
 Walk the whole path of a prompt in one 3-D place: text, tokens, embeddings, layers, logits, sampler, output	امشِ مسار الموجّه كاملًا في مكان 3-D واحد: النص، الرموز، التضمينات، الطبقات، اللوجيت، أداة الاعتيان، المخرج
@@ -5145,7 +5145,7 @@ Weights in memory	الأوزان في الذاكرة
 Weights moved, % of their norm	تحرّك الأوزان، ٪ من معيارها
 Weights on disk	الأوزان على القرص
 Well calibrated	معايرة جيدة
-Western digits	الأرقام الغربية
+Western digits	الأرقام 0–9
 What ModelDive is, its version, and who makes it	ما هو ModelDive، وإصداره، ومن يصنعه
 What a neuron, head or SAE feature responds to across a corpus; sparse autoencoders; CKA and drift	ما تستجيب له خلية عصبية أو رأس أو ميزة SAE عبر مدوّنة؛ المُرمِّزات المتناثرة؛ CKA والانجراف
 What am I looking at?	ما الذي أنظر إليه؟
@@ -5383,14 +5383,14 @@ all heads averaged · conditional pass	كل الرؤوس بالمتوسط · ا�
 all heads averaged · unconditional pass	كل الرؤوس بالمتوسط · التمرير غير الشرطي
 all rows	كل الصفوف
 all {}	الكل ({})
-allow tools	السماح بالأدوات
+allow tools	السماح باستخدام الأدوات
 allow without a key on this computer	السماح دون مفتاح على هذا الحاسوب
 also ask {} {} the same questions (compare)	اسأل أيضًا {} {} الأسئلة نفسها (للمقارنة)
 also weighed: {}	ووازن أيضًا: {}
 among the strongest of this token	من بين الأقوى لهذا الرمز
 an LSTM over the neighbours (GraphSAGE)	LSTM يمرّ على الجيران (GraphSAGE)
 an exported graph (ONNX)	رسم مُصدَّر (ONNX)
-and lowers it most for	ويخفضه أكثر لـ
+and lowers it most for	ويخفض أكثر ما يخفض
 answer	الإجابة
 answer log-probability {}	لوغاريتم احتمال الإجابة {}
 answer:	الإجابة:
@@ -5689,7 +5689,7 @@ gradient	التدرج
 gradient norm	معيار التدرج
 gradient size	حجم التدرج
 gradient × activation	التدرج × التنشيط
-graph	المخطط
+graph	رسم بياني
 graph classifiers pool all node vectors into one at the end	مصنّفات الرسوم تجمع متجهات العقد كلها في متجه واحد في النهاية
 graph {} of {}	الرسم {} من {}
 greedy	جشع
@@ -5707,7 +5707,7 @@ guided: u + {} × (c − u)	الموجَّه: u + {} × (c − u)
 half-life	نصف العمر
 half-life = ln ½ / ln(kept per token)   ·   state {}	half-life = ln ½ / ln(kept per token)   ·   الحالة {}
 hall	قاعة
-head	رأس
+head	الرأس
 head applied to each step	الرأس مطبَّق على كل خطوة
 head input	مدخل الرأس
 head {}	الرأس {}
@@ -5761,7 +5761,7 @@ intercept {} · score so far {}	التقاطع {} · الدرجة حتى الآ�
 it stopped unexpectedly	توقف على نحو غير متوقع
 item map	خريطة العناصر
 its nearest items (cosine similarity):	أقرب العناصر إليه (تشابه جيب التمام):
-itself	نفسها
+itself	نفسه
 joint {}	مشترك {}
 k = {}	k = {}
 k-mer counting and minimizers	عدّ k-mer والمُصغِّرات
@@ -5810,7 +5810,7 @@ layers {}–{} of {}	الطبقات {}–{} من {}
 laying out the graph… {}	جارٍ تخطيط الرسم… {}
 layout	التخطيط
 learned attention of node {} over its incoming edges (mean of heads)	انتباه العقدة {} المتعلَّم على حوافها الواردة (متوسط الرؤوس)
-learned attention sink (an extra logit per head)	مصرف انتباه مُتعلَّم (logit إضافي لكل رأس)
+learned attention sink (an extra logit per head)	مصرف انتباه مُتعلَّم (لوجيت إضافي لكل رأس)
 learned position row	صف موضع مُتعلَّم
 learned positions	مواضع مُتعلَّمة
 learning rate	معدل التعلم
@@ -5898,7 +5898,7 @@ name, e.g. notebook	الاسم، مثل notebook
 natural voice	صوت طبيعي
 near duplicates	تكرارات متقاربة
 near zero	قريب من الصفر
-nearest by cosine	الأقرب بجيب التمام
+nearest by cosine	الأقرب حسب جيب التمام
 nearly sorted	شبه مرتب
 needs a language model	يحتاج نموذجًا لغويًا
 neighbourhood: {} hops	الجوار: {} قفزات
@@ -5921,7 +5921,7 @@ no key needed on this computer	لا حاجة لمفتاح على هذا الحا
 no licence stated anywhere in the files	لا ترخيص مذكور في أي مكان بالملفات
 no mask: choose a mask picture or use the picture's transparency	لا قناع: اختر صورة قناع أو استخدم شفافية الصورة
 no merge learned for	لا دمج متعلَّم لـ
-no merges (one piece of the vocabulary each)	لا عمليات دمج (قطعة مفردات واحدة لكل منها)
+no merges (one piece of the vocabulary each)	لا عمليات دمج (كل منها قطعة واحدة من المفردات)
 no model	بلا نموذج
 no model card (README.md)	لا بطاقة نموذج (README.md)
 no model set	لم يُحدَّد نموذج
@@ -5968,8 +5968,8 @@ not reached yet	لم يُبلَغ بعد
 not written yet	لم يُكتب بعد
 note	ملاحظة
 nothing found	لم يُعثر على شيء
-nothing in the corpus fired it	لم ينشّطه شيء في المدوّنة
-nothing smaller to step into	لا شيء أصغر للدخول إليه
+nothing in the corpus fired it	لم ينشّطه شيء من المدوّنة
+nothing smaller to step into	لا يوجد جزء أصغر للدخول إليه
 now	الآن
 off	إيقاف
 on	تشغيل
@@ -5992,7 +5992,7 @@ ordered {}	{} مرتب
 other	أخرى
 other apps and system	التطبيقات الأخرى والنظام
 other operations	عمليات أخرى
-other vocabulary pieces match	قطع مفردات أخرى متطابقة
+other vocabulary pieces match	قطع أخرى مطابقة من المفردات
 outlier	قيمة شاذة
 outlier rows (>12σ)	صفوف شاذة (>12σ)
 output	المخرَج
@@ -6195,7 +6195,7 @@ seed 0 through the synthesis network: the picture doubles in size at every block
 seed 0's picture through the flow: every step keeps the size and is invertible	صورة البذرة 0 عبر التدفق: كل خطوة تحفظ الحجم وقابلة للعكس
 seed {}	البذرة {}
 sees the whole picture	يرى الصورة كلها
-selected	محدد
+selected	المحدد
 selection	التحديد
 sentences	جمل
 separation	الانفصال
@@ -6339,7 +6339,7 @@ this cell sees a {}×{} px patch of the input	ترى هذه الخلية رقع�
 this model gives one value per step (a point forecast)	هذا النموذج يعطي قيمة واحدة لكل خطوة (تنبؤ نقطي)
 this model gives scores only	هذا النموذج يعطي الدرجات فقط
 this model outputs 9 quantiles per step directly	هذا النموذج يخرج 9 كمّيات لكل خطوة مباشرةً
-this service needs an API key	هذه الخدمة تحتاج مفتاح API
+this service needs an API key	تحتاج هذه الخدمة إلى مفتاح API
 tick rows to compare	حدّد صفوفًا للمقارنة
 tightness	التماسك
 tiles	البلاطات
@@ -6348,7 +6348,7 @@ time →	الزمن ←
 timestamps	طوابع زمنية
 to	إلى
 to the extra tokens	إلى الرموز الإضافية
-token	رمز
+token	الرمز
 token (scope run)	رمز (صلاحية التشغيل)
 token counts from the provider, shared over the parts by size	أعداد الرموز من المزوّد، موزّعة على الأجزاء حسب الحجم
 token id	معرّف الرمز
@@ -6398,7 +6398,7 @@ type labels, choose a recording and press Listen	اكتب التسميات وا�
 type something and press Speak	اكتب شيئًا واضغط «تحدّث»
 type values in the cells, or give a CSV file above	اكتب القيم في الخلايا، أو أعطِ ملف CSV في الأعلى
 unconditional model: no class to pick	نموذج غير شرطي: لا فئة لاختيارها
-unit	وحدة
+unit	الوحدة
 units disagree	الوحدات غير متسقة
 units that changed most:	الوحدات الأكثر تغيّرًا:
 unknown	غير معروف
@@ -6425,7 +6425,7 @@ vlm	رؤية ولغة
 vocabulary	المفردات
 waiting	بانتظار
 waiting for its group	بانتظار مجموعته
-walk-in	ادخل إليه
+walk-in	من الداخل
 warning	تحذير
 watcher	مراقب
 watching	يراقب
@@ -6437,7 +6437,7 @@ what each layer still holds of earlier tokens	ما تبقى في كل طبقة �
 when	الوقت
 white or transparent in the mask = repainted; the rest is kept	الأبيض أو الشفاف في القناع = يُعاد رسمه؛ والباقي يبقى
 who does a pronoun refer to	إلى من يعود الضمير
-who it looks for	ما الذي يبحث عنه
+who it looks for	ما يبحث عنه
 whole picture: cosine {}	الصورة كاملة: جيب التمام {}
 width	العرض
 window	نافذة
@@ -6458,9 +6458,9 @@ would say “{}” ({}%)	كانت ستقول «{}» ({}٪)
 write	كتابة
 write a prompt and press Generate	اكتب وصفًا واضغط توليد
 writes	كتابات
-writes down	يكتب للأسفل
+writes down	يخفض احتمال
 writes something else	يكتب شيئًا آخر
-writes up	يكتب للأعلى
+writes up	يرفع احتمال
 writing…	يكتب…
 writing… {} tokens	يكتب… {} رمزًا
 wrong	خطأ
@@ -6514,7 +6514,7 @@ zeros	أصفار
 {} convolutions over {} steps	{} التفافات على {} خطوة
 {} convolutions over {} steps · receptive field {} steps	{} التفافات على {} خطوة · مجال الاستقبال {} خطوة
 {} convolutions slide small kernels over their input and compute a weighted sum at every position.	{} عملية التفاف تُمرّر نوى صغيرة فوق مدخلها وتحسب مجموعًا موزونًا عند كل موضع.
-{} days	{} أيام
+{} days	{} يوم
 {} decoder steps per second of music	{} خطوة للمفكك لكل ثانية موسيقى
 {} does not read values one by one: it cuts the context into patches of {} steps, and each patch becomes one vector, like a word.	لا يقرأ {} القيم واحدة واحدة: بل يقطّع السياق إلى رقع من {} خطوة، وتصبح كل رقعة متجهًا واحدًا، مثل كلمة.
 {} equations	{} معادلات
@@ -6525,12 +6525,12 @@ zeros	أصفار
 {} experts, {} per token	{} خبيرًا، {} لكل رمز
 {} failed	فشل {}
 {} features	{} ميزة
-{} files chosen · weights {} (read on demand)	{} ملفات مختارة · الأوزان {} (تُقرأ عند الطلب)
+{} files chosen · weights {} (read on demand)	الملفات المختارة: {} · الأوزان {} (تُقرأ عند الطلب)
 {} files read, {} pickles walked opcode by opcode (never run).	قُرئت {} ملفات، وتُتبعت {} ملفات pickle رمز عملية تلو رمز (دون تشغيلها).
 {} forward passes in {} s: gradients by central finite differences (two passes per token, two per token and step for integrated gradients)	{} تمريرة أمامية في {} ث: التدرّجات بفروق محدودة مركزية (تمريرتان لكل رمز، وتمريرتان لكل رمز وخطوة للتدرّجات المتكاملة)
 {} fps	{} إطار/ث
-{} frames	{} إطار
-{} frames · {}s	{} إطار · {} ث
+{} frames	الإطارات: {}
+{} frames · {}s	الإطارات: {} · {} ث
 {} h	{} س
 {} has a different shape for {}	{} له شكل مختلف لـ {}
 {} has fewer than two checkpoints	في {} أقل من نقطتي حفظ
@@ -6578,7 +6578,7 @@ zeros	أصفار
 {} needs a sequence-classification model; this one is {}	يحتاج {} إلى نموذج تصنيف تسلسلات؛ وهذا النموذج {}
 {} new tokens	{} رمزًا جديدًا
 {} normalisation steps ({}) rescale the numbers that pass through them to a steady range.	{} خطوة تسوية ({}) تعيد تحجيم الأعداد المارة بها إلى نطاق ثابت.
-{} notes	{} ملاحظات
+{} notes	الملاحظات: {}
 {} numbers per node · similarity {}	{} رقمًا لكل عقدة · تشابه {}
 {} numbers, a CSV file — or draw below	{} رقمًا، ملف CSV — أو ارسم في الأسفل
 {} of its convolutions are 3-D: their kernels slide through time as well as across the picture, so they see motion.	{} من عمليات الالتفاف فيه ثلاثية الأبعاد: تنزلق نواتها عبر الزمن وعبر الصورة معًا، فترى الحركة.
@@ -6627,7 +6627,7 @@ zeros	أصفار
 {} reads no history	لا يقرأ {} أي سجل
 {} reads one vector per time step: the value itself at several lags (one step ago, one season ago…), calendar features, and the series' scale.	يقرأ {} متجهًا واحدًا لكل خطوة زمنية: القيمة نفسها عند عدة تأخيرات (قبل خطوة، قبل موسم…)، وخصائص التقويم، ومقياس السلسلة.
 {} recurrent layers ({}) carry a hidden state from one step of the sequence to the next.	{} طبقة تكرارية ({}) تحمل حالة خفية من خطوة في التسلسل إلى التالية.
-{} rows	{} صف
+{} rows	الصفوف: {}
 {} rows break the schema	{} صفاً تخالف المخطط
 {} rows per second	{} صفًا في الثانية
 {} rows score above 0.6 (isolation forest, 100 trees)	{} صفاً درجتها فوق 0.6 (غابة العزل، 100 شجرة)
@@ -6645,7 +6645,7 @@ zeros	أصفار
 {} samples: seeds 0–{}, each a different latent of {} numbers	{} عيّنة: البذور 0–{}، كلٌّ منها متجه كامن مختلف من {} رقمًا
 {} scored · {}% right so far	قُيِّم {} · الصحيح حتى الآن {}٪
 {} selected	{} محدد
-{} sessions	{} جلسات
+{} sessions	الجلسات: {}
 {} short original questions, to try the runner in seconds (not a real score)	{} سؤالًا أصليًّا قصيرًا، لتجربة المشغّل في ثوانٍ (ليست نتيجة حقيقية)
 {} singular values{}	{} قيمة منفردة{}
 {} slices · {} weights scanned · {}	{} شريحة · {} وزن مفحوص · {}
@@ -6664,7 +6664,7 @@ zeros	أصفار
 {} tensors	{} موتر
 {} terms	{} مصطلحًا
 {} things to look at	{} أمور تستحق النظر
-{} threads	{} خيطًا
+{} threads	الخيوط: {}
 {} tile	{} بلاطة
 {} tiles · {} prompt tokens · picture encoded in {} ms · prefill {} ms · {} tokens/s	{} مربعات · {} رمزًا في الطلب · رُمِّزت الصورة في {} ms · المعالجة الأولى {} ms · {} رمز/ث
 {} tiles: a {}×{} grid	{} بلاطة: شبكة {}×{}
@@ -6807,7 +6807,7 @@ zeros	أصفار
 ● Engine ready	● المحرّك جاهز
 ● On · {} · {} watching	● يعمل · {} · {} يشاهدون
 ● Ready	● جاهز
-● Recording · {} frames	● يسجّل · {} إطار
+● Recording · {} frames	● يسجّل · الإطارات: {}
 ● Running on {} · {} MCP session(s)	● يعمل على {} · {} جلسة MCP
 ● Serving “{}” at {}	● يخدم «{}» على {}
 ● all tokens refine together	● كل الرموز تتحسن معًا
@@ -6832,7 +6832,7 @@ zeros	أصفار
 ☆ Star	☆ تمييز بنجمة
 ⚠ The check failed: {}	⚠ فشل الفحص: {}
 ⚠ {}	⚠ {}
-⚠ {} failed	⚠ فشل {}
+⚠ {} failed	⚠ فشلت المهام: {}
 ✎ {} notes here · {}	✎ {} ملاحظات هنا · {}
 sorting	الفرز
 searching	البحث
@@ -9416,7 +9416,7 @@ Fetching InterPro domains	جاري جلب نطاقات InterPro
 Fetching RCSB PDB structure {}	جاري جلب بنية RCSB PDB {}
 Genetic	جيني
 Human primary	خلايا بشرية أولية
-Loading…	جاري التحميل…
+Loading…	جارٍ التحميل…
 Obs. vs. Pred.	المرصود مقابل المتوقع
 PAE domains: {} (mean {} Å)	نطاقات PAE: {} (المتوسط {} Å)
 PAE matrix	مصفوفة PAE
@@ -9441,18 +9441,18 @@ Demo	تجريبي
 Home	الرئيسية
 Load example	تحميل مثال
 Model tools ({})	أدوات النموذج ({})
-Needs model	يتطلب نموذجاً
+Needs model	يتطلب نموذجًا
 No sequences yet	لا توجد تسلسلات بعد
 Open Newick…	فتح Newick…
-Open a model to use	افتح نموذجاً للاستخدام
+Open a model to use	افتح نموذجًا لاستخدامه
 Open a model to use {}	افتح نموذجاً لاستخدام {}
 Paste two DNA, RNA or protein sequences above and press Align, or press Load example.	الصق تسلسلين من DNA أو RNA أو البروتين أعلاه واضغط محاذاة، أو اضغط تحميل مثال.
 Sequence A	التسلسل أ
 Sequence B	التسلسل ب
 Showing built-in demo genome (chr1) — open a FASTA, SAM/BAM/CRAM, VCF or GFF/BED file in the Files tab to inspect your own data.	عرض الجينوم التجريبي المدمج (chr1) — افتح ملف FASTA أو SAM/BAM/CRAM أو VCF أو GFF/BED في تبويب الملفات لفحص بياناتك.
 This view inspects or runs an open model. Open a local model file, browse Hugging Face or Kaggle, or scan your computer in Model zoo — ModelDive will open right into this view.	تقوم هذه الشاشة بفحص أو تشغيل نموذج مفتوح. افتح ملف نموذج محلي أو تصفح Hugging Face أو Kaggle أو افحص جهازك في معرض النماذج — وسيفتح ModelDive مباشرة على هذه الشاشة.
-Views that inspect or run a loaded model — click any to preview and open a model	شاشات تفحص أو تشغّل نموذجاً محمّلاً — انقر على أي منها للمعاينة وفتح نموذج
-Welcome screen: open a model from disk, Hugging Face or Kaggle	شاشة الترحيب: افتح نموذجاً من القرص أو Hugging Face أو Kaggle
+Views that inspect or run a loaded model — click any to preview and open a model	عروض تفحص نموذجًا محمّلًا أو تشغّله — انقر على أي منها للمعاينة وفتح نموذج
+Welcome screen: open a model from disk, Hugging Face or Kaggle	شاشة الترحيب: افتح نموذجًا من القرص أو Hugging Face أو Kaggle
 or drop a model on this window	أو أسقط نموذجاً على هذه النافذة
 Could not save custom block: {}	تعذّر حفظ الكتلة المخصّصة: {}
 Could not save {}: {}	تعذّر حفظ {}: {}
@@ -9550,18 +9550,18 @@ Loading SAE	تحميل SAE
 Loading SAE…	جارٍ تحميل SAE…
 Select a model file or folder…	حدد ملف أو مجلد نموذج…
 What it does	ما يفعله
-Transfer your **entire ModelDive workspace** or individual models, reports, notes, sessions, and recipes between machines.\n\n- **Portable Bundles** (`.modeldive.json`) package settings, notes, sessions & recipes in one file.\n- **Zero secrets exported:** API keys and Keychain credentials are **never** written to export files.\n> Tip: You can also drag and drop any `.modeldive.json` bundle straight onto the window.	انقل **مساحة عمل ModelDive بالكامل** أو النماذج الفردية والتقارير والملاحظات والجلسات والوصفات بين الأجهزة.\n\n- **الحزم المحمولة** (`.modeldive.json`) تجمع الإعدادات والملاحظات والجلسات والوصفات في ملف واحد.\n- **دون تصدير أي أسرار:** لا تُكتب مفاتيح API أو بيانات سلسلة المفاتيح **أبداً** في ملفات التصدير.\n> نصيحة: يمكنك أيضاً سحب أي حزمة `.modeldive.json` وإفلاتها مباشرةً على النافذة.
+Transfer your **entire ModelDive workspace** or individual models, reports, notes, sessions, and recipes between machines.\n\n- **Portable Bundles** (`.modeldive.json`) package settings, notes, sessions & recipes in one file.\n- **Zero secrets exported:** API keys and Keychain credentials are **never** written to export files.\n> Tip: You can also drag and drop any `.modeldive.json` bundle straight onto the window.	انقل **مساحة عمل ModelDive بالكامل** أو النماذج الفردية والتقارير والملاحظات والجلسات والوصفات بين الأجهزة.\n\n- **الحزم المحمولة** (`.modeldive.json`) تجمع الإعدادات والملاحظات والجلسات والوصفات في ملف واحد.\n- **دون تصدير أي أسرار:** لا تُكتب مفاتيح API أو بيانات سلسلة المفاتيح **أبدًا** في ملفات التصدير.\n> نصيحة: يمكنك أيضًا سحب أي حزمة `.modeldive.json` وإفلاتها مباشرةً على النافذة.
 Annotations & Notes	التعليقات والملاحظات
-Annotations & notes ({} items — merges without duplicates)	التعليقات والملاحظات ({} عنصر — تُدمج دون تكرار)
+Annotations & notes ({} items — merges without duplicates)	التعليقات والملاحظات (العدد: {} — تُدمج دون تكرار)
 Annotations & notes ({})	التعليقات والملاحظات ({})
 Annotations (Markdown)	التعليقات (Markdown)
 Applies appearance, language, layout, sampling defaults, and provider URLs. Your Keychain API keys remain untouched.	يطبق المظهر واللغة والتخطيط وإعدادات أخذ العينات وعناوين المزوّدين. تبقى مفاتيح API في سلسلة المفاتيح دون مساس.
 Apply import	تطبيق الاستيراد
 Architecture, tensor shapes, dtypes & stats	البنية وأشكال الموترات وأنواع البيانات والإحصاءات
-Auto-detects .modeldive.json bundles, settings, notes, sessions, recipes, models, datasets, and bio files.	يكتشف تلقائياً حزم .modeldive.json والإعدادات والملاحظات والجلسات والوصفات والنماذج ومجموعات البيانات وملفات المعلوماتية الحيوية.
+Auto-detects .modeldive.json bundles, settings, notes, sessions, recipes, models, datasets, and bio files.	يكتشف تلقائيًا حزم .modeldive.json والإعدادات والملاحظات والجلسات والوصفات والنماذج ومجموعات البيانات وملفات المعلوماتية الحيوية.
 Back up or share your workspace bundle, reports, notes, recipes, models, and datasets.	انسخ احتياطياً أو شارك حزمة مساحة العمل والتقارير والملاحظات والوصفات والنماذج ومجموعات البيانات.
 Bioinformatics file	ملف معلوماتية حيوية
-Choose file to import…	اختر ملفاً للاستيراد…
+Choose file to import…	اختر ملفًا للاستيراد…
 Choose what to import:	اختر ما تريد استيراده:
 Dataset file	ملف مجموعة بيانات
 Export / convert model weights…	تصدير / تحويل أوزان النموذج…
@@ -9574,17 +9574,17 @@ Exported model summary to {}	تم تصدير ملخص النموذج إلى {}
 Exported settings to {}	تم تصدير الإعدادات إلى {}
 Exported {} notes to {}	تم تصدير {} ملاحظة إلى {}
 File not found: {}	الملف غير موجود: {}
-Found {} annotations. Importing merges new notes non-destructively without duplicating existing ones.	تم العثور على {} تعليق. يدمج الاستيراد الملاحظات الجديدة بأمان دون تكرار الموجودة.
+Found {} annotations. Importing merges new notes non-destructively without duplicating existing ones.	عدد التعليقات التي عُثر عليها: {}. يدمج الاستيراد الملاحظات الجديدة بأمان دون تكرار الموجود منها.
 Hugging Face & Kaggle	Hugging Face و Kaggle
 Import & Export	الاستيراد والتصدير
 Import / Export	استيراد / تصدير
 Import by type	الاستيراد حسب النوع
 Import or export workspace bundles, models, reports, notes & recipes (⇧⌘I / ⇧⌘E)	استيراد أو تصدير حزم مساحة العمل والنماذج والتقارير والملاحظات والوصفات (⇧⌘I / ⇧⌘E)
-Imported recipe "{}" into Convert.	تم استيراد الوصفة "{}" إلى التحويل.
-Imported session "{}".	تم استيراد الجلسة "{}".
+Imported recipe "{}" into Convert.	تم استيراد الوصفة «{}» إلى التحويل.
+Imported session "{}".	تم استيراد الجلسة «{}».
 Imported settings (existing API keys preserved).	تم استيراد الإعدادات (مع الحفاظ على مفاتيح API الحالية).
 Imported {}	تم استيراد {}
-Imported {} new annotations.	تم استيراد {} تعليق جديد.
+Imported {} new annotations.	تم استيراد تعليقات جديدة: {}.
 Import…	استيراد…
 Includes active workspace selection (prompt, layer, head, token).	يتضمن تحديد مساحة العمل النشطة (المطالبة، الطبقة، الرأس، الرمز).
 JSON file exceeds the 32 MB import limit. For large datasets, use JSONL or Parquet.	يتجاوز ملف JSON حد الاستيراد البالغ 32 ميجابايت. لمجموعات البيانات الكبيرة استخدم JSONL أو Parquet.
@@ -9594,26 +9594,26 @@ Model checkpoint / folder	نقطة حفظ / مجلد نموذج
 Model summary (JSON)	ملخص النموذج (JSON)
 ModelDive Settings	إعدادات ModelDive
 ModelDive Workspace Bundle	حزمة مساحة عمل ModelDive
-No model is currently open.	لا يوجد نموذج مفتوح حالياً.
+No model is currently open.	لا يوجد نموذج مفتوح حاليًا.
 Notes, session or recipe	ملاحظات أو جلسة أو وصفة
 Nothing new to import (everything was already present).	لا يوجد شيء جديد للاستيراد (كل شيء موجود بالفعل).
 Open GGUF, Safetensors, ONNX, PyTorch, Core ML…	افتح GGUF أو Safetensors أو ONNX أو PyTorch أو Core ML…
 Open JSONL, CSV, TSV, Parquet, or Arrow in Datasets	افتح JSONL أو CSV أو TSV أو Parquet أو Arrow في مجموعات البيانات
 Open PDB, mmCIF, FASTA, BAM, CRAM, VCF, or .h5ad	افتح PDB أو mmCIF أو FASTA أو BAM أو CRAM أو VCF أو ‎.h5ad
-Open a model first to export its HTML report	افتح نموذجاً أولاً لتصدير تقرير HTML الخاص به
-Open a model first to export its summary	افتح نموذجاً أولاً لتصدير ملخصه
+Open a model first to export its HTML report	افتح نموذجًا أولًا لتصدير تقرير HTML الخاص به
+Open a model first to export its summary	افتح نموذجًا أولًا لتصدير ملخصه
 Opening bioinformatics file…	جارٍ فتح ملف المعلوماتية الحيوية…
 Opening dataset…	جارٍ فتح مجموعة البيانات…
 Opening model…	جارٍ فتح النموذج…
 Portable backup of your workspace — secrets and API keys are never included.	نسخة احتياطية محمولة لمساحة عملك — لا تُضمَّن الأسرار ومفاتيح API أبداً.
 Press Esc to skip	اضغط Esc للتخطي
 Quantisation Recipe	وصفة التكميم
-Quantisation recipe "{}". Importing adds it to Convert → Quantise saved recipes.	وصفة التكميم "{}". يضيفها الاستيراد إلى الوصفات المحفوظة في التحويل ← التكميم.
+Quantisation recipe "{}". Importing adds it to Convert → Quantise saved recipes.	وصفة التكميم «{}». يضيفها الاستيراد إلى الوصفات المحفوظة في التحويل ← التكميم.
 Quantisation recipes ({} recipes)	وصفات التكميم ({} وصفة)
 Quantisation recipes ({})	وصفات التكميم ({})
 Quantise or export to GGUF, MLX, or Hugging Face	تكميم أو تصدير إلى GGUF أو MLX أو Hugging Face
 Quick single-item exports	تصديرات سريعة لعنصر واحد
-Recordings & HTML replays…	التسجيلات وإعادات HTML…
+Recordings & HTML replays…	التسجيلات ونسخ العرض HTML…
 Replay intro	إعادة عرض المقدمة
 Replay launch intro	إعادة عرض مقدمة التشغيل
 Restore settings, notes, sessions & recipes (.modeldive.json)	استعادة الإعدادات والملاحظات والجلسات والوصفات (.modeldive.json)
@@ -9621,8 +9621,8 @@ Sanitized settings.json without secrets	ملف settings.json منظّف دون �
 Saved Session	جلسة محفوظة
 Saved sessions ({} sessions)	الجلسات المحفوظة ({} جلسة)
 Saved sessions ({})	الجلسات المحفوظة ({})
-Self-contained offline safety, provenance & card report	تقرير أمان ومصدر وبطاقة مستقل يعمل دون اتصال
-Session "{}" (view: {}). Importing saves it to your sessions library and restores its selection.	الجلسة "{}" (العرض: {}). يحفظها الاستيراد في مكتبة جلساتك ويستعيد تحديدها.
+Self-contained offline safety, provenance & card report	تقرير مستقل يعمل دون اتصال عن الأمان والمصدر وبطاقة النموذج
+Session "{}" (view: {}). Importing saves it to your sessions library and restores its selection.	الجلسة «{}» (العرض: {}). يحفظها الاستيراد في مكتبة جلساتك ويستعيد تحديدها.
 Settings & preferences	الإعدادات والتفضيلات
 Settings & preferences (preserves existing API keys)	الإعدادات والتفضيلات (يحافظ على مفاتيح API الحالية)
 Settings (JSON)	الإعدادات (JSON)
@@ -9633,8 +9633,8 @@ Unrecognised JSON format. Choose a ModelDive bundle, settings, notes, session, o
 Workspace Bundle (.modeldive.json)	حزمة مساحة العمل (.modeldive.json)
 Workspace bundle	حزمة مساحة العمل
 settings	الإعدادات
-{} recipes	{} وصفة
-3-D World	عالم 3-D
+{} recipes	الوصفات: {}
+3-D World	عالم ثلاثي الأبعاد
 Agent Lab	مختبر الوكلاء
 Architecture Map	خريطة البنية
 Concept Search	البحث عن مفهوم
@@ -9643,9 +9643,9 @@ Data Prep	تحضير البيانات
 Dataset Link	رابط مجموعة البيانات
 Embedding Space	فضاء التضمين
 Franken-Model	نموذج فرانكنشتاين
-Live Network	الشبكة حيّة
-Logit Lens	عدسة اللوجِت
-Loss Landscape	مشهد الخسارة
+Live Network	الشبكة الحية
+Logit Lens	عدسة اللوجيت
+Loss Landscape	تضاريس الخسارة
 Model Card	بطاقة النموذج
 Model Surgery	جراحة النموذج
 Model Zoo	حديقة النماذج
@@ -9659,13 +9659,13 @@ Training Runs	تشغيلات التدريب
 Watch Mode	وضع المراقبة
 What-If Lab	مختبر ماذا لو
 Model Sonification	صوت النموذج
-Privacy & Memorisation	الحفظ والخصوصية
-Token Inspector	فحص الرموز
-Explain Screen	اشرح هذه الشاشة
-Guided Labs	تحقيقات موجّهة
-Training Code	كيف يتعلّم
-Paper Figures	وضع الورقة العلمية
-Checkpoint Timeline	آلة الزمن
+Privacy & Memorisation	الخصوصية وحفظ بيانات التدريب
+Token Inspector	فاحص الرموز
+Explain Screen	شرح الشاشة
+Guided Labs	مختبرات موجّهة
+Training Code	شيفرة التدريب
+Paper Figures	رسوم الأوراق العلمية
+Checkpoint Timeline	الخط الزمني لنقاط الحفظ
 API & MCP Server	خادم API و MCP
 Activation Patching	ترقيع التفعيلات
 Architecture Designer	مصمم البنية
@@ -9691,15 +9691,15 @@ MoE Experts	خبراء MoE
 MoE Routing	توجيه MoE
 Model tools	أدوات النموذج
 No matching views	لا توجد عروض مطابقة
-Node Pipeline	خط أنابيب العقد
+Node Pipeline	خط معالجة بالعقد
 Quantise & Convert	التكميم والتحويل
-Recurrent State	الحالة المتكررة
+Recurrent State	الحالة التكرارية
 SAE Features	ميزات SAE
 Speak (TTS)	النطق (TTS)
 Steering Vectors	متجهات التوجيه
 System & Hardware	النظام والعتاد
 Trust & Safety	الثقة والأمان
-Upstream Releases	إصدارات المنبع
+Upstream Releases	إصدارات المشاريع المصدرية
 VR / WebXR Headset	نظارة VR / WebXR
 Vision (See)	الرؤية (البصر)
 Weight Editor	محرر الأوزان
@@ -9714,10 +9714,10 @@ AlphaFold p53	AlphaFold p53
 Ask the assistant something (⌘J): its prompt, requests, tool calls and costs appear here live. Or load a sample trace below:	اسأل المساعد شيئاً (⌘J): يظهر طلبه واستدعاءات الأدوات والتكاليف هنا مباشرة. أو حمّل مساراً تجريبياً أدناه:
 Bio	حيوي
 Drag capabilities from the left palette or load a ready-made template:	اسحب الوحدات من اللوحة اليسرى أو حمّل قالباً جاهزاً:
-Drop a model or .modeldive.json bundle, or press ⌘V to paste any Hugging Face URL	أفلت نموذجاً أو حزمة ‎.modeldive.json، أو اضغط ⌘V للصق أي رابط Hugging Face
-Fits comfortably in {}	يعمل براحة ضمن {}
-Fits in {} (~{} tok/s)	يعمل ضمن {} (~{} رمز/ث)
-Found on this computer	عُثر عليها على هذا الجهاز
+Drop a model or .modeldive.json bundle, or press ⌘V to paste any Hugging Face URL	أفلت نموذجًا أو حزمة ‎.modeldive.json، أو اضغط ⌘V للصق أي رابط Hugging Face
+Fits comfortably in {}	يتسع بسهولة في {}
+Fits in {} (~{} tok/s)	يتسع في {} (~{} رمز/ث)
+Found on this computer	عُثر عليها على هذا الحاسوب
 Hardware fit	توافق العتاد
 Interp	تفسير
 Larger than {} — streams from disk	أكبر من {} — يُبثّ من القرص
@@ -9731,7 +9731,7 @@ Ready to run activation patching	جاهز لتشغيل ترقيع التنشيط
 Start a Node Pipeline	ابدأ خط أنابيب عقدي
 Steering Strength	قوة التوجيه
 Stream live LLM from Hub	بث نموذج لغوي مباشر من Hub
-Tight fit in {} — try Q4_K_M	مساحة ضيقة ضمن {} — جرّب Q4_K_M
+Tight fit in {} — try Q4_K_M	يتسع بصعوبة في {} — جرّب Q4_K_M
 Try in one click	جرّب بنقرة واحدة
 Walk from tokens and embeddings up the layer tower into logit space and the live sampler landscape, with doors into weight, training, and dataset rooms.	تجول من الرموز والتضمينات صعوداً عبر برج الطبقات إلى فضاء اللوجيت ومشهد العينات الحي، مع أبواب لغرف الأوزان والتدريب والبيانات.
 3-D Structure	بنية ثلاثية الأبعاد
@@ -9740,28 +9740,28 @@ Bioinformatics, 3-D proteins, datasets, and interactive algorithms	المعلو�
 Bundle measurements and notes into a reproducible Markdown, LaTeX, or HTML report.	اجمع القياسات والملاحظات في تقرير Markdown أو LaTeX أو HTML قابل لإعادة الإنتاج.
 Calm starter workspace with the essential everyday tools	مساحة عمل هادئة تضم الأدوات اليومية الأساسية
 Check GitHub Releases once a day for newer desktop versions of ModelDive.	تحقق من إصدارات GitHub مرة يومياً للبحث عن إصدارات أحدث من ModelDive.
-Check RAM & GPU headroom, quantise to GGUF/MLX, then verify speed and quality	افحص سعة الذاكرة وبطاقة الرسوم، ثم كمّم إلى GGUF/MLX وتحقق من السرعة والجودة
+Check RAM & GPU headroom, quantise to GGUF/MLX, then verify speed and quality	افحص المتاح من الذاكرة ومعالج الرسوميات، ثم كمّم إلى GGUF/MLX وتحقق من السرعة والجودة
 Check for updates	التحقق من التحديثات
-Check for updates automatically	التحقق من التحديثات تلقائياً
-Check your RAM & GPU headroom to pick the right quantisation target.	افحص مساحة الذاكرة وبطاقة الرسوم لاختيار مستوى التكميم المناسب.
+Check for updates automatically	التحقق من التحديثات تلقائيًا
+Check your RAM & GPU headroom to pick the right quantisation target.	افحص المتاح من الذاكرة ومعالج الرسوميات لاختيار مستوى التكميم المناسب.
 Checking GitHub Releases…	جارٍ فحص إصدارات GitHub…
 Checking for updates	جارٍ التحقق من التحديثات
-Choose LoRA, QLoRA, or DPO, click Estimate to verify memory, then Start.	اختر LoRA أو QLoRA أو DPO، ثم اضغط تقدير للتحقق من الذاكرة، ثم ابدأ.
+Choose LoRA, QLoRA, or DPO, click Estimate to verify memory, then Start.	اختر LoRA أو QLoRA أو DPO، وانقر «تقدير» للتحقق من الذاكرة، ثم «ابدأ».
 Close split view (⌘\\)	إغلاق العرض المقسّم (⌘\\)
 Compare a protein (AlphaFold vs PDB)	مقارنة بروتين (AlphaFold مقابل PDB)
-Compare clean vs. corrupted prompts to pinpoint the exact causal (layer, token) bottleneck.	قارن بين الموجه السليم والمشوه لتحديد الموضع السببي الدقيق (طبقة، رمز).
-Completed recently	مكتملة مؤخراً
-Contrast a positive/negative concept at that layer and compare plain vs. steered generations.	قارن مفهوماً إيجابياً بسلبي عند تلك الطبقة وقارن التوليد العادي بالموجّه.
-Datasets & Tracks	البيانات والمسارات
+Compare clean vs. corrupted prompts to pinpoint the exact causal (layer, token) bottleneck.	قارن الموجّه السليم بالموجّه المشوّه لتحديد الموضع السببي الدقيق (طبقة، رمز).
+Completed recently	مكتملة مؤخرًا
+Contrast a positive/negative concept at that layer and compare plain vs. steered generations.	قارن بين مفهوم وعكسه عند تلك الطبقة، ثم قارن التوليد العادي بالتوليد الموجَّه.
+Datasets & Tracks	مجموعات البيانات والمسارات
 Dedicated VRAM	ذاكرة فيديو مخصصة
 Download & open v{}	تنزيل وفتح v{}
 Downloaded & verified {}	تم التنزيل والتحقق من {}
 Downloading & verifying installer…	جارٍ تنزيل المثبّت والتحقق منه…
 Downloading ModelDive update	تنزيل تحديث ModelDive
 Downloading…	جارٍ التنزيل…
-Enter your prompt and see which layer first flips toward the wrong answer.	أدخل الموجه وشاهد أي طبقة تنحرف أولاً نحو الإجابة الخاطئة.
-Every stored run, to compare two of the same kind or export a report	كل تشغيل محفوظ، لمقارنة تشغيلين من نفس النوع أو تصدير تقرير
-Explain what {} is showing right now.	اشرح ما تعرضه شاشة {} الآن.
+Enter your prompt and see which layer first flips toward the wrong answer.	أدخل موجّهك وشاهد أي طبقة تميل أولًا نحو الإجابة الخاطئة.
+Every stored run, to compare two of the same kind or export a report	كل تشغيل محفوظ، لمقارنة تشغيلين من النوع نفسه أو تصدير تقرير
+Explain what {} is showing right now.	اشرح ما يُظهره {} الآن.
 Exported research report to {}	تم تصدير تقرير البحث إلى {}
 Find why a model got it wrong	اكتشف لماذا أخطأ النموذج
 Fine-Tune	الضبط الدقيق
@@ -9770,9 +9770,9 @@ Finish	إنهاء
 GPU (Unified)	معالج رسومي (ذاكرة موحّدة)
 GPU / VRAM active	استخدام GPU / VRAM النشط
 GPU VRAM	ذاكرة GPU
-GitHub-ready Markdown tables with metrics, prompt & notes	جداول Markdown جاهزة لـ GitHub مع المقاييس والموجه والملاحظات
+GitHub-ready Markdown tables with metrics, prompt & notes	جداول Markdown جاهزة لـ GitHub مع المقاييس والموجّه والملاحظات
 Inside	الداخل
-Inspect data, estimate VRAM for LoRA/DPO, evaluate, and export GGUF	افحص البيانات، قدّر الذاكرة لـ LoRA/DPO، قيّم، ثم صدّر GGUF
+Inspect data, estimate VRAM for LoRA/DPO, evaluate, and export GGUF	افحص البيانات، وقدّر الذاكرة اللازمة لـ LoRA/DPO، وقيّم، ثم صدّر GGUF
 Installed: ModelDive v{}	المثبّت: ModelDive v{}
 Jobs	المهام
 Jobs & downloads	المهام والتنزيلات
@@ -9781,37 +9781,37 @@ Jobs ({})	المهام ({})
 Load 3-D structure colored by pLDDT, inspect PAE domains, and align to experimental PDB	حمّل البنية ثلاثية الأبعاد ملوّنة حسب pLDDT وافحص مجالات PAE وطابقها مع PDB
 Load and clean your JSONL conversations or preference pairs before training.	حمّل ونظّف محادثات JSONL أو أزواج التفضيل قبل التدريب.
 Load built-in demo model (Instant)	تحميل النموذج التجريبي المدمج (فوري)
-Look inside the model: logit lens, attention, circuits, patching, steering, and features	انظر داخل النموذج: عدسة اللوجيت، الانتباه، الدوائر، الترقيع، التوجيه، والسمات
-Merge your adapter or quantise the tuned weights to GGUF or MLX for deployment.	ادمج المحوّل أو كمّم الأوزان المضبوطة إلى GGUF أو MLX للنشر.
+Look inside the model: logit lens, attention, circuits, patching, steering, and features	انظر داخل النموذج: عدسة اللوجيت، والانتباه، والدوائر، والترقيع، والتوجيه، والميزات
+Merge your adapter or quantise the tuned weights to GGUF or MLX for deployment.	ادمج المحوّل أو كمّم الأوزان المضبوطة إلى GGUF أو MLX لنشرها.
 ModelDive {} is available — click to download & install	يتوفر ModelDive {} — انقر للتنزيل والتثبيت
 ModelDive {} is available!	يتوفر ModelDive {}!
-Next step →	الخطوة التالية →
+Next step →	الخطوة التالية ←
 No active downloads or background jobs.	لا توجد تنزيلات نشطة أو مهام في الخلفية.
-Open FASTA, VCF, or tabular assay annotations to pair with your structural view.	افتح ملفات FASTA أو VCF أو الجداول لربطها بالعرض البنيوي.
-Open a synced side-by-side companion view (⌘\\)	افتح عرضاً مرافقاً متزامناً جنباً إلى جنب (⌘\\)
-Open any AI model file or folder — or try the built-in instant demo to explore live chat, attention, quantisation, and 3-D views right away.	افتح أي ملف أو مجلد لنموذج ذكاء اصطناعي — أو جرّب النموذج التجريبي الفوري لاستكشاف الدردشة والانتباه والتكميم والعرض ثلاثي الأبعاد فوراً.
+Open FASTA, VCF, or tabular assay annotations to pair with your structural view.	افتح ملفات FASTA أو VCF أو جداول نتائج التجارب لربطها بعرض البنية.
+Open a synced side-by-side companion view (⌘\\)	فتح عرض مرافق متزامن جنبًا إلى جنب (⌘\\)
+Open any AI model file or folder — or try the built-in instant demo to explore live chat, attention, quantisation, and 3-D views right away.	افتح أي ملف أو مجلد لنموذج ذكاء اصطناعي — أو جرّب النموذج التجريبي المدمج لتستكشف فورًا المحادثة والانتباه والتكميم والعروض ثلاثية الأبعاد.
 Orbit the 3-D structure colored by pLDDT confidence or InterPro functional domains.	دوّر البنية ثلاثية الأبعاد الملوّنة حسب ثقة pLDDT أو مجالات InterPro الوظيفية.
-Paused — resumes right where it stopped	متوقف مؤقتاً — يُستأنف من حيث توقف
-Pick Input, choose GGUF Q4_K_M or MLX 4-bit, review the live size estimate, and click Quantise.	اختر الإدخال، حدد GGUF Q4_K_M أو MLX 4-bit، راجع تقدير الحجم الحي، واضغط تكميم.
+Paused — resumes right where it stopped	متوقف مؤقتًا — يُستأنف من حيث توقف
+Pick Input, choose GGUF Q4_K_M or MLX 4-bit, review the live size estimate, and click Quantise.	اختر الإدخال، ثم GGUF Q4_K_M أو MLX 4-bit، وراجع تقدير الحجم المباشر، ثم انقر «تكميم».
 Release notes	ملاحظات الإصدار
 Research report (HTML / PDF)	تقرير بحثي (HTML / PDF)
 Research report (Markdown)	تقرير بحثي (Markdown)
-Run a quick tok/s & fidelity check to confirm your quantised model stays fast and sharp.	أجرِ فحصاً سريعاً للسرعة والدقة للتأكد من بقاء النموذج المكمّم سريعاً ودقيقاً.
-Score the fine-tuned adapter against your base model on held-out prompts.	قيّم المحوّل المضبوط مقارنةً بالنموذج الأساسي على موجهات اختبار.
-Scrub to that layer and inspect which tokens the heads are actually attending to.	انتقل إلى تلك الطبقة وافحص الرموز التي تركز عليها رؤوس الانتباه فعلياً.
-Search all views, workflows, and actions (⌘K)	ابحث في جميع الشاشات ومسارات العمل والإجراءات (⌘K)
-Self-contained report with charts, prompt, layer/head, runs & notes	تقرير مستقل يضم الرسوم والموجه والطبقة/الرأس والتشغيلات والملاحظات
-Show all 96 pro tools →	عرض جميع الأدوات الاحترافية (96) →
-Show all 96 pro views in the sidebar	عرض جميع الـ 96 شاشة احترافية في الشريط الجانبي
-Shrink a model for my computer	تصغير نموذج ليناسب جهازي
-Simple	مبسّط
-Software updates	تحديثات البرنامج
-Split pair	تقسيم العرض
+Run a quick tok/s & fidelity check to confirm your quantised model stays fast and sharp.	أجرِ فحصًا سريعًا للسرعة والدقة للتأكد من بقاء النموذج المكمّم سريعًا ودقيقًا.
+Score the fine-tuned adapter against your base model on held-out prompts.	قيّم المحوّل المضبوط مقارنةً بالنموذج الأساسي على موجّهات اختبار.
+Scrub to that layer and inspect which tokens the heads are actually attending to.	انتقل إلى تلك الطبقة وافحص الرموز التي تركّز عليها رؤوس الانتباه فعلًا.
+Search all views, workflows, and actions (⌘K)	البحث في كل العروض ومسارات العمل والإجراءات (⌘K)
+Self-contained report with charts, prompt, layer/head, runs & notes	تقرير مستقل يضم الرسوم البيانية والموجّه والطبقة/الرأس والتشغيلات والملاحظات
+Show all 96 pro tools →	عرض كل الأدوات الاحترافية الـ 96 ←
+Show all 96 pro views in the sidebar	عرض كل العروض الاحترافية الـ 96 في الشريط الجانبي
+Shrink a model for my computer	تصغير نموذج ليناسب حاسوبي
+Simple	بسيط
+Software updates	تحديثات البرامج
+Split pair	عرضان جنبًا إلى جنب
 Step {}/{}	خطوة {}/{}
 Stream Qwen2.5-0.5B	بث Qwen2.5-0.5B
-Swap left and right views	تبديل الشاشة اليسرى واليمنى
+Swap left and right views	تبديل العرضين الأيسر والأيمن
 Synced	متزامن
-Trace layer predictions, inspect attention heads, patch causally, then steer	تتبّع توقعات الطبقات، افحص رؤوس الانتباه، رقّع سببياً، ثم وجّه النموذج
+Trace layer predictions, inspect attention heads, patch causally, then steer	تتبّع توقعات الطبقات، وافحص رؤوس الانتباه، ورقّع سببيًا، ثم وجّه النموذج
 Try Demo Model (Instant)	جرّب النموذج التجريبي (فوري)
 Try this view immediately with ModelDive's built-in tiny Transformer (<1 MB, instant & offline), or open any local or Hugging Face model.	جرّب هذه الشاشة فوراً عبر محوّل ModelDive المدمج الصغير (أقل من 1 ميجابايت، فوري وبلا إنترنت)، أو افتح أي نموذج محلي أو من Hugging Face.
 Unified memory	ذاكرة موحّدة
@@ -9819,7 +9819,7 @@ Update check failed: {}	فشل التحقق من التحديث: {}
 Update download failed: {}	فشل تنزيل التحديث: {}
 Verify	تحقّق
 What do you want to do?	ماذا تريد أن تفعل؟
-You are on the latest version ({}).	أنت تستخدم أحدث إصدار ({}).
+You are on the latest version ({}).	لديك أحدث إصدار ({}).
 ⌘O open a model · ⌘K search everything · ⌘\\ toggle split view · ⌘1–9 jump to a view · ⌘J show or hide the assistant	⌘O فتح نموذج · ⌘K بحث شامل · ⌘\\ تبديل العرض المقسّم · ⌘1–9 الانتقال لشاشة · ⌘J إظهار أو إخفاء المساعد
 ARC Prize	ARC Prize
 Advanced	متقدم
@@ -9850,7 +9850,7 @@ Copy cURL	نسخ cURL
 Copy the MCP client JSON configuration for Claude or agents	انسخ إعداد JSON لعميل MCP لاستخدامه في Claude أو الوكلاء
 Copy the circuit graph data as JSON	نسخ بيانات رسم الدائرة بصيغة JSON
 Country (Japan / Brazil)	الدولة (اليابان / البرازيل)
-Credit Card Fraud	احتيال بطاقات الائتمان
+Credit Card Fraud	الاحتيال ببطاقات الائتمان
 DPO Align	DPO Align
 DeepMind AlphaFold DB	DeepMind AlphaFold DB
 DeepMind AlphaFold p53	DeepMind AlphaFold p53
@@ -9969,7 +9969,7 @@ votes	أصوات
  · ETA {}	 · المتبقي {}
  · domain {}	 · النطاق {}
  · pLDDT {}	 · pLDDT {}
-### Getting Started\n- **Open a model…**: Memory-maps local `GGUF`, `Safetensors`, `ONNX`, `PyTorch`, `MLX`, or `CoreML` files in milliseconds.\n- **Try Demo Model (Instant)**: Generates a real 4-layer Transformer (<1 MB) offline in 0.1 s so every view works right away.\n- **What do you want to do?**: Pick any goal to launch a step-by-step guided strip across the exact views you need.\n> Press `⌘K` anytime to jump to any tool by typing plain English, or `⌘V` to paste a Hugging Face URL.	### البداية السريعة\n- **فتح نموذج…**: يربط ملفات `GGUF` أو `Safetensors` أو `ONNX` أو `PyTorch` أو `MLX` أو `CoreML` المحلية بالذاكرة خلال أجزاء من الثانية.\n- **جرّب النموذج التجريبي (فوري)**: ينشئ محوّلًا حقيقيًا من 4 طبقات (<1 م.ب) دون اتصال خلال 0.1 ث لتعمل كل الواجهات فورًا.\n- **ماذا تريد أن تفعل؟**: اختر أي هدف لفتح شريط إرشادي خطوة بخطوة عبر الواجهات التي تحتاجها تمامًا.\n> اضغط `⌘K` في أي وقت للانتقال إلى أي أداة بالبحث المباشر، أو `⌘V` للصق رابط Hugging Face.
+### Getting Started\n- **Open a model…**: Memory-maps local `GGUF`, `Safetensors`, `ONNX`, `PyTorch`, `MLX`, or `CoreML` files in milliseconds.\n- **Try Demo Model (Instant)**: Generates a real 4-layer Transformer (<1 MB) offline in 0.1 s so every view works right away.\n- **What do you want to do?**: Pick any goal to launch a step-by-step guided strip across the exact views you need.\n> Press `⌘K` anytime to jump to any tool by typing plain English, or `⌘V` to paste a Hugging Face URL.	### البداية السريعة\n- **فتح نموذج…**: يفتح ملفات `GGUF` أو `Safetensors` أو `ONNX` أو `PyTorch` أو `MLX` أو `CoreML` من حاسوبك في أجزاء من الثانية، بربطها بالذاكرة مباشرة.\n- **جرّب النموذج التجريبي (فوري)**: ينشئ محوّلًا حقيقيًا من 4 طبقات (<1 م.ب) دون اتصال خلال 0.1 ث، فتعمل كل العروض فورًا.\n- **ماذا تريد أن تفعل؟**: اختر أي هدف ليظهر شريط إرشادي يأخذك خطوة بخطوة عبر العروض التي تحتاج إليها.\n> اضغط `⌘K` في أي وقت واكتب بكلماتك العادية للانتقال إلى أي أداة، أو `⌘V` للصق رابط من Hugging Face.
 0 Crates	0 حزم خارجية
 1,041 Algos	1,041 خوارزمية
 25 Langs	25 لغة
@@ -9984,9 +9984,9 @@ AlphaFold & Bio	AlphaFold والأحياء
 AlphaFold 3-D Structure · pLDDT	بنية AlphaFold ثلاثية الأبعاد · pLDDT
 An example produced no tokens.	أحد الأمثلة لم ينتج أي رموز.
 Animated CS + AlphaFold Bio	علوم حاسوب متحركة + AlphaFold
-Applies appearance, language, layout, and sampling defaults. Provider URLs, server exposure, and Keychain API keys remain untouched.	يُطبّق إعدادات المظهر واللغة والتخطيط وأخذ العينات فقط. تبقى روابط المزوّدين وإعدادات الخادم ومفاتيح Keychain دون تغيير.
+Applies appearance, language, layout, and sampling defaults. Provider URLs, server exposure, and Keychain API keys remain untouched.	يطبّق إعدادات المظهر واللغة والتخطيط وأخذ العينات الافتراضية. وتبقى روابط المزوّدين وإعدادات إتاحة الخادم ومفاتيح API في سلسلة المفاتيح كما هي.
 Attention · L{}	الانتباه · ط{}
-Back up or share your settings, notes, sessions, recipes, reports, models, and datasets.	انسخ احتياطيًا أو شارك إعداداتك وملاحظاتك وجلساتك وصفاتك وتقاريرك ونماذجك وبياناتك.
+Back up or share your settings, notes, sessions, recipes, reports, models, and datasets.	أنشئ نسخة احتياطية من إعداداتك وملاحظاتك وجلساتك ووصفاتك وتقاريرك ونماذجك ومجموعات بياناتك، أو شاركها.
 CellGemma Perturb	اضطرابات CellGemma
 Claude & agent tools	أدوات Claude والوكلاء
 Collecting experiment history and notes	جارٍ جمع سجل التجارب والملاحظات
@@ -10038,7 +10038,7 @@ Pure native Rust engine	محرك Rust أصيل بالكامل
 RAM {}	الذاكرة {}
 Reading plugins	جارٍ قراءة الإضافات
 Report exported	تم تصدير التقرير
-Restore active workspace selection (prompt, layer, head, token)	استعادة تحديد مساحة العمل النشط (المُدخل، الطبقة، الرأس، الرمز)
+Restore active workspace selection (prompt, layer, head, token)	استعادة التحديد النشط في مساحة العمل (الموجّه، الطبقة، الرأس، الرمز)
 Safety scan complete	اكتمل فحص الأمان
 Scanning model and building report…	جارٍ فحص النموذج وبناء التقرير…
 Scanning model files	جارٍ فحص ملفات النموذج
@@ -10066,18 +10066,18 @@ mutation sensitivity {} (mean |Δ log p|)	حساسية الطفرات {} (متو
 n < 2	n < 2
 strand	شريط بيتا
 workspace selection	تحديد مساحة العمل
-{} background jobs are still running — close again within 5 s to quit anyway.	ما تزال {} مهام خلفية قيد التشغيل — أغلق مجددًا خلال 5 ث للخروج على أي حال.
+{} background jobs are still running — close again within 5 s to quit anyway.	المهام التي ما زالت تعمل في الخلفية: {} — أغلق مجددًا خلال 5 ث للخروج على أي حال.
 {} · {} residues	{} · {} بقية
 ⚡ Opens in < 50 ms	⚡ يُفتح في أقل من 50 مللي ثانية
 AST, CLAP (HTSAT + RoBERTa zero-shot audio–text), and wav2vec 2.0 / HuBERT / WavLM classification and embeddings run natively; BEATs and the omni audio towers not yet	يعمل كل من AST وCLAP (صوت–نص صفري الإشراف عبر HTSAT + RoBERTa) وتصنيف وتضمينات wav2vec 2.0 / HuBERT / WavLM أصليًا؛ أما BEATs وأبراج الصوت الشاملة فليس بعد
 A language model over proteins, DNA or single-cell gene programs (ESM-2, Nucleotide Transformer, CellGemma).	نموذج لغوي على البروتينات أو الحمض النووي أو برامج الجينات أحادية الخلية (ESM-2 وNucleotide Transformer وCellGemma).
 ESM-2 protein language models (masked-LM, contacts, mutation scan, embeddings), DNA/gene encoders (DNABERT, Nucleotide Transformer, scBERT), and CellGemma single-cell perturbation models run natively; ESMFold, ESM-1b and Evo models are inspect only	تعمل نماذج لغة البروتين ESM-2 (نموذج مقنّع، جهات الاتصال، فحص الطفرات، التضمينات) ومُرمِّزات الحمض النووي/الجينات (DNABERT وNucleotide Transformer وscBERT) ونماذج اضطراب الخلية المفردة CellGemma أصليًا؛ أما ESMFold وESM-1b وEvo فللفحص فقط
-A blueprint of how data flows from input tokens through layers to the final next-word guess.	مخطط يوضح كيف تتدفق البيانات من الرموز المدخلة عبر الطبقات حتى تخمين الكلمة التالية.
-A model's identity card: how many parameters (weights) and stacked layers make up its brain.	بطاقة هوية النموذج: عدد المعاملات (الأوزان) والطبقات المتراصة التي تكوّن بنيته.
+A blueprint of how data flows from input tokens through layers to the final next-word guess.	مخطط يوضح كيف تتدفق البيانات من رموز الإدخال عبر الطبقات حتى تخمين الكلمة التالية.
+A model's identity card: how many parameters (weights) and stacked layers make up its brain.	بطاقة هوية النموذج: عدد المعاملات (الأوزان) والطبقات المتراصة التي يتكوّن منها دماغه.
 AI reads numbers, not letters. Every coloured piece below is one token ID fed into the network.	يقرأ الذكاء الاصطناعي أرقامًا لا حروفًا. كل قطعة ملونة أدناه هي معرّف رمز واحد يدخل الشبكة.
 Active workspace modules	وحدات مساحة العمل النشطة
-All 96 views, full controls, and telemetry in the top and status bars.	جميع الواجهات الـ 96 مع كامل أدوات التحكم والقياسات في الشريطين العلوي والسفلي.
-AlphaFold 3-D Proteins, Genomics, Datasets, Datasets 3-D & Recordings	بروتينات AlphaFold ثلاثية الأبعاد، الجينوم، مجموعات البيانات ثلاثية الأبعاد والتسجيلات
+All 96 views, full controls, and telemetry in the top and status bars.	كل العروض الـ 96 مع كامل أدوات التحكم والقياسات في الشريطين العلوي والسفلي.
+AlphaFold 3-D Proteins, Genomics, Datasets, Datasets 3-D & Recordings	بروتينات AlphaFold ثلاثية الأبعاد، والجينوم، ومجموعات البيانات وعرضها ثلاثي الأبعاد، والتسجيلات
 Attention & Inside Layers	الانتباه وداخل الطبقات
 Back to Overview	العودة إلى النظرة العامة
 Balanced	متوازن
@@ -10088,18 +10088,18 @@ Bioinformatics & science	المعلوماتية الحيوية والعلوم
 Brighter squares show which earlier words the model looked back at to understand the current word.	المربعات الأكثر سطوعًا تُظهر الكلمات السابقة التي رجع إليها النموذج لفهم الكلمة الحالية.
 Browse animated cards for tokens, attention, weights, softmax, and 100+ ML concepts.	تصفّح بطاقات متحركة للرموز والانتباه والأوزان وSoftmax وأكثر من 100 مفهوم في تعلّم الآلة.
 Build & Train	البناء والتدريب
-Build a Net	ابنِ شبكة
+Build a Net	بناء شبكة
 Build, Quantise & Train	البناء والتكميم والتدريب
 Builder	مطوّر
 Building with AI	البناء بالذكاء الاصطناعي
-Built-in offline Demo AI and compact 0.5B–3B models will run smoothly.	يعمل الذكاء التجريبي المدمج دون إنترنت والنماذج الصغيرة 0.5B–3B بسلاسة.
+Built-in offline Demo AI and compact 0.5B–3B models will run smoothly.	يعمل الذكاء الاصطناعي التجريبي المدمج، دون إنترنت، والنماذج الصغيرة 0.5B–3B بسلاسة.
 Calm	هادئ
 Calm, focused workspace with essential tools — zero distractions.	مساحة عمل هادئة ومركّزة بالأدوات الأساسية — بلا أي تشتيت.
 Changes preview live right behind this window — switch anything anytime.	تظهر التغييرات مباشرةً خلف هذه النافذة — يمكنك تعديل أي شيء في أي وقت.
-Chat, Live Galaxy, System & Hardware, Benchmarks & local API Server	المحادثة، المجرة الحية، النظام والعتاد، الاختبارات وخادم API المحلي
+Chat, Live Galaxy, System & Hardware, Benchmarks & local API Server	المحادثة، والمجرة الحية، والنظام والعتاد، واختبارات الأداء، وخادم API المحلي
 Check Hardware	فحص العتاد
-Check hardware fit, quantise to smaller sizes, train & fine-tune	تحقّق من ملاءمة العتاد، كمّم لأحجام أصغر، درّب واضبط بدقة
-Checks whether this model fits comfortably in your computer's RAM and GPU before you run or train it.	يتحقق مما إذا كان هذا النموذج يتسع بسلاسة في ذاكرة RAM وبطاقة الرسوميات قبل تشغيله أو تدريبه.
+Check hardware fit, quantise to smaller sizes, train & fine-tune	تحقّق من ملاءمة العتاد، وكمّم إلى أحجام أصغر، ودرّب واضبط بدقة
+Checks whether this model fits comfortably in your computer's RAM and GPU before you run or train it.	يتحقق من أن هذا النموذج يتسع بسهولة في ذاكرة حاسوبك ومعالج الرسوميات قبل تشغيله أو تدريبه.
 Choose which screen opens right after setup.	اختر الشاشة التي تفتح مباشرة بعد الإعداد.
 Choose which toolkits stay visible in Simple mode and on Home.	اختر مجموعات الأدوات التي تبقى ظاهرة في الوضع البسيط وفي الصفحة الرئيسية.
 Continue	متابعة
@@ -10116,7 +10116,7 @@ Download, verify SHA-256, and install ModelDive v{}	تنزيل ModelDive v{} و�
 Drag to orbit a 3-D model of the network's layers. Each glowing block is a real tensor inside the file.	اسحب للدوران حول نموذج ثلاثي الأبعاد لطبقات الشبكة. كل كتلة مضيئة هي موتر حقيقي داخل الملف.
 Each token lives as a point in space — words with similar meanings sit close together.	يعيش كل رمز كنقطة في الفضاء — الكلمات المتشابهة في المعنى تقع متقاربة.
 Enable layer guesses	تفعيل تخمينات الطبقات
-Every formula here is tied to real numbers from the open model — switch tabs to step through layer math.	كل معادلة هنا مرتبطة بأرقام حقيقية من النموذج المفتوح — بدّل التبويبات لتتبّع حسابات الطبقة.
+Every formula here is tied to real numbers from the open model — switch tabs to step through layer math.	كل معادلة هنا مرتبطة بأرقام حقيقية من النموذج المفتوح — بدّل علامات التبويب لتتبّع حسابات الطبقة خطوة بخطوة.
 Everything below is tuned for your needs and this device — you can re-open setup anytime.	كل ما يلي مضبوط وفق احتياجاتك وهذا الجهاز — يمكنك إعادة فتح الإعداد في أي وقت.
 Experience	الخبرة
 Explain this term simply with a concrete example.	اشرح هذا المصطلح ببساطة مع مثال ملموس.
@@ -10129,7 +10129,7 @@ Full speed	السرعة الكاملة
 GPU · {}	بطاقة الرسومات · {}
 Goal	الهدف
 Great for 1B–8B local models and smooth interactive inspections.	مثالي للنماذج المحلية بحجم 1B–8B والفحص التفاعلي السلس.
-Guided interactive lessons, visual glossary, live AI brain & ML algorithms	دروس تفاعلية موجّهة، قاموس مصوّر، دماغ ذكاء اصطناعي حي وخوارزميات تعلّم الآلة
+Guided interactive lessons, visual glossary, live AI brain & ML algorithms	دروس تفاعلية موجّهة، وقاموس مصوّر، ودماغ ذكاء اصطناعي حي، وخوارزميات تعلّم الآلة
 Hide beginner guides (turn back on anytime in Settings)	إخفاء أدلة المبتدئين (يمكن إعادة تفعيلها في أي وقت من الإعدادات)
 Hover the grid to see which earlier words the model focused on when picking the next word.	مرّر المؤشر فوق الشبكة لترى الكلمات السابقة التي ركّز عليها النموذج عند اختيار الكلمة التالية.
 How Words Become Numbers	كيف تتحول الكلمات إلى أرقام
@@ -10142,29 +10142,29 @@ Inspect & Interpret	الفحص والتفسير
 Inspect 3-D AlphaFold protein structures and biological AI models right on your computer.	افحص بنى بروتينات AlphaFold ثلاثية الأبعاد ونماذج الذكاء الاصطناعي الحيوية مباشرة على جهازك.
 Installed v{} → latest v{} on GitHub Releases	المثبّت v{} ← الأحدث v{} على إصدارات GitHub
 Interactive Course & ML Algorithms	دورة تفاعلية وخوارزميات تعلّم الآلة
-Interactive Tutorial, Glossary, Explain Screen, Guided Labs & 1,041 Algorithms	الدليل التفاعلي، القاموس البصري، شرح الشاشة، المختبرات الموجهة و1,041 خوارزمية
-Just starting out	أبدأ للتو
-Learn & Interactive Labs	التعلم والمختبرات التفاعلية
-Learn ML & AI	تعلّم الذكاء الاصطناعي
-Learn ML math & algorithms visually	تعلّم رياضيات وخوارزميات تعلّم الآلة بصريًا
-Learn how ML & AI work	تعلّم كيف يعمل الذكاء الاصطناعي وتعلّم الآلة
+Interactive Tutorial, Glossary, Explain Screen, Guided Labs & 1,041 Algorithms	الدليل التفاعلي، والقاموس المصوّر، وشرح الشاشة، والمختبرات الموجّهة، و1,041 خوارزمية
+Just starting out	في بداية الطريق
+Learn & Interactive Labs	التعلّم والمختبرات التفاعلية
+Learn ML & AI	تعلّم الآلة والذكاء الاصطناعي
+Learn ML math & algorithms visually	تعلّم رياضيات تعلّم الآلة وخوارزمياته بصريًا
+Learn how ML & AI work	تعرّف كيف يعمل تعلّم الآلة والذكاء الاصطناعي
 Learning & studying	التعلّم والدراسة
-Live token speed	سرعة الرموز المباشرة
-Look inside & debug models	الفحص داخل النماذج وتشخيصها
+Live token speed	سرعة الرموز في العرض الحي
+Look inside & debug models	النظر داخل النماذج وتشخيصها
 ML & AI	تعلّم الآلة والذكاء الاصطناعي
 ML Algorithms	خوارزميات تعلّم الآلة
 MP4 recording is currently available on macOS	تسجيل فيديو MP4 متاح حاليًا على macOS فقط
 Maximise	تكبير
 Maximum local disk space used to cache streamed Hugging Face weights.	الحد الأقصى لمساحة القرص المحلي لتخزين أوزان Hugging Face المتدفقة مؤقتًا.
-Mechanistic interpretability, tensors, circuits & full controls	التفسير الميكانيكي، الموترات، الدوائر وكامل أدوات التحكم
+Mechanistic interpretability, tensors, circuits & full controls	قابلية التفسير الآلية، والموترات، والدوائر، وكامل أدوات التحكم
 Meet a Neural Network	تعرّف إلى الشبكة العصبية
 Minimise	تصغير
-ModelDive v{} is available	الإصدار ModelDive v{} متاح الآن
+ModelDive v{} is available	يتوفر ModelDive v{}
 Monitor GitHub Releases on launch and in the background for newer desktop versions of ModelDive.	راقب إصدارات GitHub عند التشغيل وفي الخلفية للبحث عن إصدارات أحدث من ModelDive.
 More sampling controls (Advanced)	مزيد من خيارات التوليد (متقدم)
 NVIDIA GPU detected, but the NVIDIA CUDA driver was not found. Install the NVIDIA driver and CUDA Toolkit to enable GPU acceleration.	تم اكتشاف بطاقة NVIDIA، لكن لم يتم العثور على تعريف NVIDIA CUDA. ثبّت تعريف NVIDIA وحزمة CUDA Toolkit لتفعيل التسريع عبر البطاقة.
 NVIDIA driver detected (CUDA {}), but CUDA cuBLAS libraries were not found. Install the NVIDIA CUDA Toolkit to enable GPU acceleration.	تم اكتشاف تعريف NVIDIA‏ (CUDA {})، لكن لم يتم العثور على مكتبات CUDA cuBLAS. ثبّت حزمة NVIDIA CUDA Toolkit لتفعيل التسريع عبر البطاقة.
-New to ML & AI — plain-English guides, calm layout, no jargon	جديد في تعلّم الآلة — شروحات مبسّطة، تخطيط هادئ، وبلا تعقيد
+New to ML & AI — plain-English guides, calm layout, no jargon	جديد على الذكاء الاصطناعي وتعلّم الآلة — أدلة بلغة بسيطة، وتخطيط هادئ، دون مصطلحات معقدة
 Next: Attention	التالي: الانتباه
 Next: Logit lens	التالي: عدسة اللوجيت
 Next: State	التالي: الحالة
@@ -10172,31 +10172,31 @@ Next: Tokenizer	التالي: المرمّز
 Next: Watch Live	التالي: المشاهدة الحية
 No dedicated GPU detected — running on CPU	لم يتم اكتشاف بطاقة رسومات مخصصة — يعمل على المعالج
 No probe runs yet. Train probes in Interpret → Linear Probes; their statistics appear here.	لا توجد تجارب مسبار بعد. درّب المسابير في التفسير ← المسابير الخطية وستظهر إحصاءاتها هنا.
-Onboarding	الإعداد الشخصي
+Onboarding	الإعداد الأولي
 Open Architecture Map	افتح خريطة البنية
 Open GitHub Releases to download this update	افتح إصدارات GitHub لتنزيل هذا التحديث
-Open Visual Glossary	افتح القاموس المصوّر
-Open local or Hugging Face models and chat privately on your device	افتح النماذج محليًا أو من Hugging Face وتحادث بخصوصية على جهازك
-Open my workspace	افتح مساحة عملي
-Open the AI Assistant panel when I start	فتح لوحة المساعد الذكي عند التشغيل
-Overview, Architecture Map, Tokenizer, Attention, Logit Lens & 3-D World	نظرة عامة، خريطة البنية، المحلّل اللغوي، الانتباه، عدسة الاحتمالات والعالم ثلاثي الأبعاد
-Peek at what the model would guess after every single layer — watch vague guesses sharpen into the answer.	ألقِ نظرة على ما قد يخمنه النموذج بعد كل طبقة — شاهد التخمينات الغامضة تتضح حتى تصل إلى الإجابة.
+Open Visual Glossary	فتح القاموس المصوّر
+Open local or Hugging Face models and chat privately on your device	افتح نماذج من حاسوبك أو من Hugging Face وتحادث معها بخصوصية على جهازك
+Open my workspace	فتح مساحة عملي
+Open the AI Assistant panel when I start	فتح لوحة المساعد الذكي عند بدء التشغيل
+Overview, Architecture Map, Tokenizer, Attention, Logit Lens & 3-D World	نظرة عامة، وخريطة البنية، والمرمّز، والانتباه، وعدسة اللوجيت، والعالم ثلاثي الأبعاد
+Peek at what the model would guess after every single layer — watch vague guesses sharpen into the answer.	ألقِ نظرة على ما قد يخمّنه النموذج بعد كل طبقة — شاهد التخمينات الغامضة تتضح شيئًا فشيئًا حتى تصل إلى الإجابة.
 Personalise	تخصيص
 Personalise ModelDive	تخصيص ModelDive
 Personalise workspace	تخصيص مساحة العمل
-Pick Gradient Descent, Softmax, or K-Means on the left and press Play to watch it learn.	اختر الانحدار التدرجي أو Softmax أو K-Means من القائمة واضغط تشغيل لتشاهده يتعلّم.
-Pick a quick focus preset or toggle the exact toolkits you want in your workspace.	اختر إعداداً سريعاً أو فعّل مجموعات الأدوات التي تريدها في مساحة عملك.
-Pick any classic ML or CS algorithm on the left and press Play to watch how it learns step by step.	اختر أي خوارزمية كلاسيكية لتعلّم الآلة أو علوم الحاسوب واضغط تشغيل لتشاهدها خطوة بخطوة.
+Pick Gradient Descent, Softmax, or K-Means on the left and press Play to watch it learn.	اختر الانحدار التدرجي أو Softmax أو K-Means من القائمة وانقر «تشغيل» لتشاهده يتعلّم.
+Pick a quick focus preset or toggle the exact toolkits you want in your workspace.	اختر إعدادًا سريعًا، أو فعّل مجموعات الأدوات التي تريدها بالضبط في مساحة عملك.
+Pick any classic ML or CS algorithm on the left and press Play to watch how it learns step by step.	اختر أي خوارزمية كلاسيكية في تعلّم الآلة أو علوم الحاسوب من القائمة وانقر «تشغيل» لتشاهدها خطوة بخطوة.
 Pinned for your goal:	مثبّت لهدفك:
-Press Run and watch the AI predict one word at a time with live probability bars.	اضغط تشغيل وشاهد الذكاء الاصطناعي يتوقع كلمة تلو الأخرى مع أشرطة الاحتمالات الحية.
+Press Run and watch the AI predict one word at a time with live probability bars.	اضغط «تشغيل» وشاهد الذكاء الاصطناعي يتوقع كلمة تلو الأخرى مع أشرطة الاحتمالات الحية.
 Primary	رئيسي
 Protein language model	نموذج لغة البروتينات
-Quantisation shrinks weights from 16-bit to 4-bit numbers so big AI models run on everyday laptops.	التكميم يصغّر الأوزان من 16 بت إلى 4 بت لتعمل النماذج الكبيرة على الحواسيب اليومية.
-Quantise & Convert, Fine-Tune & Train, Architecture Designer & Data Prep	التكميم والتحويل، الضبط الدقيق والتدريب، مصمم البنية وتجهيز البيانات
+Quantisation shrinks weights from 16-bit to 4-bit numbers so big AI models run on everyday laptops.	يصغّر التكميم الأوزان من 16 بت إلى 4 بت، فتعمل النماذج الكبيرة على الحواسيب العادية.
+Quantise & Convert, Fine-Tune & Train, Architecture Designer & Data Prep	التكميم والتحويل، والضبط الدقيق والتدريب، ومصمم البنية، وتحضير البيانات
 Re-run the 3-step setup wizard to tune layout, goal, and starter tools.	أعد تشغيل معالج الإعداد من 3 خطوات لضبط التخطيط والهدف والأدوات الابتدائية.
 Re-run the customisation wizard to tune modules, theme, language, and layout.	أعد تشغيل معالج التخصيص لضبط الوحدات والمظهر واللغة والتخطيط.
 Re-scan hardware	إعادة فحص العتاد
-Ready for 7B–32B local models, fast GPU offload, and full visual labs.	جاهز للنماذج المحلية بحجم 7B–32B، وتسريع GPU، والمختبرات البصرية الكاملة.
+Ready for 7B–32B local models, fast GPU offload, and full visual labs.	جاهز للنماذج المحلية بحجم 7B–32B، والتسريع بمعالج الرسوميات، وكل المختبرات البصرية.
 Research & deep dives	البحث والتعمّق
 Researcher	باحث
 Response style	أسلوب الرد
@@ -10205,28 +10205,28 @@ Run & Chat	التشغيل والمحادثة
 Run & chat with local models	تشغيل النماذج المحلية والمحادثة معها
 Run, Chat & Hardware	التشغيل والمحادثة والعتاد
 Running protein model…	جارٍ تشغيل نموذج البروتين…
-Running, testing and fine-tuning models for real apps	تشغيل النماذج واختبارها وضبطها لتطبيقات عملية
+Running, testing and fine-tuning models for real apps	تشغيل النماذج واختبارها وضبطها ضبطًا دقيقًا لتطبيقات حقيقية
 SHA-256 verified	موثّق بـ SHA-256
 See how an AI model is built from layers and weights	شاهد كيف يُبنى نموذج الذكاء الاصطناعي من الطبقات والأوزان
 See it think live	شاهده يفكر مباشرة
-See text turn into tokens, watch live word predictions, inspect attention, and browse the visual glossary	شاهد النص يتحول إلى رموز، تابع توقعات الكلمات الحية، افحص الانتباه وتصفّح القاموس المصوّر
+See text turn into tokens, watch live word predictions, inspect attention, and browse the visual glossary	شاهد النص يتحول إلى رموز، وتابع توقعات الكلمات الحية، وافحص الانتباه، وتصفّح القاموس المصوّر
 See the Math	شاهد الرياضيات
 See which words the model focuses on as it builds an answer	شاهد الكلمات التي يركّز عليها النموذج وهو يبني الإجابة
 Setup	الإعداد
-Shapes your Simple sidebar, Learning Path, and Home workflows.	يشكّل الشريط الجانبي البسيط ومسار التعلّم وسير عمل الصفحة الرئيسية.
-Show a calm plain-English explanation strip at the top of key views in Simple mode.	عرض شريط شرح مبسّط وهادئ أعلى الواجهات الرئيسية في الوضع البسيط.
+Shapes your Simple sidebar, Learning Path, and Home workflows.	يحدد ما يظهر في الشريط الجانبي البسيط ومسار التعلّم وخطوات العمل في الصفحة الرئيسية.
+Show a calm plain-English explanation strip at the top of key views in Simple mode.	عرض شريط هادئ بشرح مبسّط أعلى العروض الرئيسية في الوضع البسيط.
 Show machine learning & AI algorithms	عرض خوارزميات تعلّم الآلة والذكاء الاصطناعي
-Show plain-English beginner guides inside views	إظهار أدلة المبتدئين المبسّطة داخل الواجهات
+Show plain-English beginner guides inside views	إظهار أدلة المبتدئين المبسّطة داخل العروض
 Shrink, fine-tune & build	التصغير والضبط الدقيق والبناء
-Simple keeps everyday tools calm and focused; Advanced unlocks all 96 pro views and controls.	الوضع البسيط يُبقي الأدوات اليومية هادئة ومركّزة؛ المتقدم يفتح جميع الواجهات الـ 96 وأدوات المحترفين.
+Simple keeps everyday tools calm and focused; Advanced unlocks all 96 pro views and controls.	الوضع البسيط يُبقي الأدوات اليومية هادئة ومركّزة؛ والمتقدم يفتح كل العروض الـ 96 وأدوات المحترفين.
 Skip for now	تخطي الآن
 Skip setup	تخطي الإعداد
-Skip this version	تخطّي هذا الإصدار
+Skip this version	تخطي هذا الإصدار
 Snap layers together visually to see how depth and width change model size.	ركّب الطبقات معًا بصريًا لترى كيف يغيّر العمق والعرض حجم النموذج.
-Stack building blocks to design your own neural network and immediately see its parameter count and memory.	رصّ الكتل البرمجية لتصميم شبكتك العصبية وشاهد فورًا عدد معاملاتها وحجم الذاكرة.
-Start ModelDive in	بدء ModelDive في
+Stack building blocks to design your own neural network and immediately see its parameter count and memory.	رصّ كتل البناء لتصمّم شبكتك العصبية، وشاهد فورًا عدد معاملاتها وحجمها في الذاكرة.
+Start ModelDive in	يبدأ ModelDive في
 Start in seconds with the built-in offline Demo AI — watch how words become tokens, see live predictions, and explore 100+ visual ML lessons with zero setup.	ابدأ خلال ثوانٍ بالذكاء الاصطناعي التجريبي المدمج دون إنترنت — شاهد الكلمات تتحول إلى رموز وتابع التوقعات الحية واستكشف أكثر من 100 درس بصري بلا إعداد.
-Start learning ML & AI — step by step	ابدأ تعلّم الذكاء الاصطناعي — خطوة بخطوة
+Start learning ML & AI — step by step	تعلّم الذكاء الاصطناعي وتعلّم الآلة — خطوة بخطوة
 Start screen	شاشة البداية
 Start with plain-English animated concept cards — click any ML term to see how it works.	ابدأ ببطاقات مفاهيم متحركة بلغة مبسّطة — انقر أي مصطلح لتشاهد كيف يعمل.
 Starter Transformer (Demo)	محوّل ابتدائي (تجريبي)
@@ -10234,21 +10234,21 @@ Steady	متوازن
 Step through neural network equations at Beginner level with plain explanations.	تتبّع معادلات الشبكة العصبية بمستوى المبتدئين وبشروحات واضحة.
 Stream remote models straight from the Hugging Face Hub	بثّ النماذج البعيدة مباشرة من Hugging Face Hub
 Style & pace	المظهر والسرعة
-Switch the whole app between Simple (calm, essential tools) and Advanced (all 96 pro views & controls)	بدّل التطبيق بالكامل بين البسيط (هادئ بالأدوات الأساسية) والمتقدم (جميع الواجهات الـ 96 وأدوات المحترفين)
+Switch the whole app between Simple (calm, essential tools) and Advanced (all 96 pro views & controls)	تبديل التطبيق كله بين البسيط (هادئ، بالأدوات الأساسية) والمتقدم (كل العروض الـ 96 وأدوات المحترفين)
 Switch to Advanced layout	التبديل إلى التخطيط المتقدم
 Switch to Simple layout	التبديل إلى التخطيط البسيط
-Taking a course or self-studying — interactive visuals & intuition	تدرس مقررًا أو تتعلّم ذاتيًا — مرئيات تفاعلية وحدس واضح
-Talk directly with the model on your device. Lower Creativity gives steady facts; higher gives playful ideas.	تحدث مباشرة مع النموذج على جهازك. إبداع أقل يعطي حقائق ثابتة؛ وأعلى يعطي أفكارًا أوسع.
+Taking a course or self-studying — interactive visuals & intuition	أدرس مقررًا أو أتعلّم ذاتيًا — رسوم تفاعلية وفهم واضح
+Talk directly with the model on your device. Lower Creativity gives steady facts; higher gives playful ideas.	تحدّث مباشرة مع النموذج على جهازك. الإبداع المنخفض يعطي حقائق ثابتة، والمرتفع يعطي أفكارًا أوسع.
 This release includes new features, improvements, and bug fixes. Click View on GitHub for full release details.	يتضمن هذا الإصدار ميزات جديدة وتحسينات وإصلاحات للأخطاء. انقر «عرض على GitHub» للتفاصيل الكاملة.
 This shapes your Simple sidebar and home page so the tools you need are front and centre.	هذا يشكّل الشريط الجانبي البسيط والصفحة الرئيسية لتكون أدواتك أمامك مباشرة.
 Training nudges weights tiny steps at a time to reduce prediction error (loss). Watch the loss curve drop.	التدريب يحرّك الأوزان بخطوات صغيرة لتقليل خطأ التوقع (الخسارة). شاهد منحنى الخسارة ينخفض.
 Try Chat	جرّب المحادثة
-Try with Instant Demo AI	جرّب الذكاء الاصطناعي التجريبي الفوري
+Try with Instant Demo AI	تجربة الذكاء الاصطناعي التجريبي الفوري
 Tune your style & comfort	اضبط المظهر والراحة
-Tunes explanation depth, beginner guides, and live token speed.	يضبط عمق الشروحات وأدلة المبتدئين وسرعة الرموز الحية.
+Tunes explanation depth, beginner guides, and live token speed.	يضبط عمق الشروحات وأدلة المبتدئين وسرعة الرموز في العرض الحي.
 Type any sentence and watch text turn into numeric tokens	اكتب أي جملة وشاهد النص يتحول إلى رموز رقمية
-Type any sentence to see how an AI splits text into numbered token pieces.	اكتب أي جملة لترى كيف يقسم الذكاء الاصطناعي النص إلى قطع رمزية مرقّمة.
-Understand AI from the inside out	افهم الذكاء الاصطناعي من الداخل إلى الخارج
+Type any sentence to see how an AI splits text into numbered token pieces.	اكتب أي جملة لترى كيف يقسّم الذكاء الاصطناعي النص إلى رموز مرقّمة.
+Understand AI from the inside out	افهم الذكاء الاصطناعي من الداخل
 Update	تحديث
 Update now	تحديث الآن
 Update v{}	تحديث v{}
@@ -10258,7 +10258,7 @@ Watch Live	المشاهدة الحية
 Watch an AI Think Live	شاهد ذكاءً اصطناعيًا يفكر مباشرة
 Watch app tour	شاهد جولة التطبيق
 Watch gradient descent, neural layers, and classic ML algorithms come alive — no downloads needed	شاهد الانحدار التدرجي والطبقات العصبية وخوارزميات تعلّم الآلة تنبض بالحياة — دون تنزيلات
-Watch the model predict one word at a time — taller bars mean higher confidence in that word.	شاهد النموذج يتوقع كلمة واحدة كل مرة — الأشرطة الأطول تعني ثقة أكبر بتلك الكلمة.
+Watch the model predict one word at a time — taller bars mean higher confidence in that word.	شاهد النموذج يتوقع الكلمات واحدة تلو الأخرى — الأشرطة الأطول تعني ثقة أكبر بتلك الكلمة.
 We'll tune explanations, layout, and speed to match — you can change anything anytime.	سنضبط الشروحات والتخطيط والسرعة بما يناسبك — ويمكنك تغيير أي شيء في أي وقت.
 What would you like to do first?	ماذا تود أن تفعل أولًا؟
 What's new	ما الجديد
@@ -10269,58 +10269,58 @@ Your workspace is ready	مساحة عملك جاهزة
 space plays and pauses · ← → step · Home / End jump · 1–{} switch views	المسافة للتشغيل والإيقاف · ← → خطوة · Home / End انتقال · 1–{} تبديل العروض
 v{} → v{}	v{} ← v{}
 {} / {} completed	{} / {} مكتمل
-⌘O open a model · ⌘K search everything · ⇧⌘A Simple/Advanced · ⌘\\ toggle split view · ⌘1–9 jump to a view · ⌘J show or hide the assistant	⌘O فتح نموذج · ⌘K البحث في كل شيء · ⇧⌘A بسيط/متقدم · ⌘\\ تبديل العرض المقسوم · ⌘1–9 الانتقال لواجهة · ⌘J إظهار أو إخفاء المساعد
+⌘O open a model · ⌘K search everything · ⇧⌘A Simple/Advanced · ⌘\\ toggle split view · ⌘1–9 jump to a view · ⌘J show or hide the assistant	⌘O فتح نموذج · ⌘K البحث في كل شيء · ⇧⌘A بسيط/متقدم · ⌘\\ تبديل العرض المقسّم · ⌘1–9 الانتقال إلى عرض · ⌘J إظهار المساعد أو إخفاؤه
 Ask AI about what's on screen	اسأل الذكاء الاصطناعي عمّا على الشاشة
-Ask AI is open — it reads the screen with you	تم فتح «اسأل الذكاء الاصطناعي» — يقرأ الشاشة معك الآن
-Change language, theme, active modules, or re-run the setup wizard here whenever your workflow shifts.	غيّر اللغة أو المظهر أو الأدوات النشطة، أو أعد تشغيل معالج الإعداد من هنا في أي وقت.
-Click Open… above, or load the instant demo	اضغط «فتح…» بالأعلى، أو جرّب النموذج التجريبي الفوري
-Click Settings to open it, or finish the tour	اضغط «الإعدادات» لفتحها، أو أنهِ الجولة
+Ask AI is open — it reads the screen with you	«اسأل الذكاء الاصطناعي» مفتوح — يقرأ الشاشة معك
+Change language, theme, active modules, or re-run the setup wizard here whenever your workflow shifts.	غيّر اللغة أو المظهر أو الوحدات النشطة، أو أعد تشغيل معالج الإعداد من هنا كلما تغيّر أسلوب عملك.
+Click Open… above, or load the instant demo	انقر «فتح…» في الأعلى، أو حمّل النموذج التجريبي الفوري
+Click Settings to open it, or finish the tour	انقر «الإعدادات» لفتحها، أو أنهِ الجولة
 Close tour (Esc)	إغلاق الجولة (Esc)
-Every view reacts live as you explore	كل شاشة تتفاعل مباشرةً أثناء استكشافك
+Every view reacts live as you explore	كل عرض يتفاعل مباشرةً وأنت تستكشف
 Everything updates as you interact — click charts, step through lessons, or hover underlined terms.	كل شيء يتحدّث فورًا مع تفاعلك — اضغط على الرسوم، تصفّح الدروس، أو مرّر فوق المصطلحات المسطّرة.
 Finish tour	إنهاء الجولة
 Hands-on, live views	شاشات حيّة وتفاعلية
-Jump to any view in seconds	انتقل لأي أداة خلال ثوانٍ
+Jump to any view in seconds	انتقل إلى أي عرض خلال ثوانٍ
 Model ready — let's take a quick look around	النموذج جاهز — لنلقِ نظرة سريعة معًا
 Nice! Press ⌘K anytime to jump even faster	رائع! اضغط ⌘K في أي وقت للانتقال أسرع
 Open a model — or try the demo	افتح نموذجًا — أو جرّب النموذج التجريبي
 Personalise ModelDive anytime	خصّص ModelDive في أي وقت
 Sidebar	الشريط الجانبي
-Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 96 pro views.	الوضع المبسط يُبقي الأدوات اليومية هادئة وواضحة. بدّل للمتقدم متى أردت كل الـ 96 أداة احترافية.
-Simple or Advanced, anytime	مبسط أو متقدم في أي وقت
-Stuck on a chart or term? Open Ask AI anytime — it sees your active view and explains it clearly.	احترت في رسم بياني أو مصطلح؟ افتح «اسأل الذكاء الاصطناعي» — يرى شاشتك الحالية ويشرحها ببساطة.
-Switched live! Watch the sidebar update	تم التبديل مباشرة! لاحظ تحديث الشريط الجانبي
-Tools are grouped here by task. Type in Filter views to search, or click any item to switch screens.	الأدوات مرتّبة هنا حسب المهمة. اكتب في «صفّ العروض» للبحث، أو اضغط أي عنصر للتنقل.
+Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 96 pro views.	الوضع البسيط يُبقي الأدوات اليومية هادئة وواضحة. انتقل إلى المتقدم متى أردت كل الأدوات الاحترافية الـ 96.
+Simple or Advanced, anytime	بسيط أو متقدم، في أي وقت
+Stuck on a chart or term? Open Ask AI anytime — it sees your active view and explains it clearly.	احترت في رسم بياني أو مصطلح؟ افتح «اسأل الذكاء الاصطناعي» في أي وقت — يقرأ شاشتك الحالية ويشرحها ببساطة.
+Switched live! Watch the sidebar update	تم التبديل فورًا! لاحظ كيف تغيّر الشريط الجانبي
+Tools are grouped here by task. Type in Filter views to search, or click any item to switch screens.	الأدوات مرتّبة هنا حسب المهمة. اكتب في «تصفية العروض» للبحث، أو انقر أي عنصر للانتقال إليه.
 Top bar	الشريط العلوي
-Try clicking Ask AI above	جرّب الضغط على «اسأل الذكاء الاصطناعي» بالأعلى
-Try clicking Simple or Advanced above	جرّب الضغط على «مبسط» أو «متقدم» بالأعلى
-Try switching between live views below	جرّب التبديل بين الشاشات الحيّة بالأسفل
-Try typing in Filter views or clicking a view	جرّب الكتابة في «صفّ العروض» أو الضغط على أي شاشة
-Use Open… anytime to pick a local model file. No file handy? Load the instant offline demo right below.	استخدم «فتح…» في أي وقت لاختيار نموذج من جهازك. ليس لديك ملف؟ حمّل النموذج التجريبي الفوري بالأسفل.
-You're all set — make ModelDive yours	كل شيء جاهز — اجعل ModelDive على مقاسك
-Scroll left	التمرير لليسار
-Scroll right	التمرير لليمين
+Try clicking Ask AI above	جرّب النقر على «اسأل الذكاء الاصطناعي» في الأعلى
+Try clicking Simple or Advanced above	جرّب النقر على «بسيط» أو «متقدم» في الأعلى
+Try switching between live views below	جرّب التبديل بين العروض الحية في الأسفل
+Try typing in Filter views or clicking a view	جرّب الكتابة في «تصفية العروض» أو النقر على أي عرض
+Use Open… anytime to pick a local model file. No file handy? Load the instant offline demo right below.	استخدم «فتح…» في أي وقت لاختيار نموذج من جهازك. ليس لديك ملف؟ حمّل النموذج التجريبي الفوري من الأسفل، دون إنترنت.
+You're all set — make ModelDive yours	كل شيء جاهز — اجعل ModelDive على ذوقك
+Scroll left	التمرير إلى اليسار
+Scroll right	التمرير إلى اليمين
 Open a model file or load the instant offline demo to explore this view right away.	افتح ملف نموذج أو حمّل النموذج التجريبي الفوري لاستكشاف هذه الشاشة فورًا.
-Visited	الزيارات
+Visited	تمت زيارتها
 Current	الحالي
 REDO STACK	قائمة الإعادة
-UNDO STACK (CLICK TO REVERT)	قائمة التراجع (اضغط للاستعادة)
+UNDO STACK (CLICK TO REVERT)	قائمة التراجع (انقر للرجوع)
 SAVED ACTIVITY LOG	سجل النشاط المحفوظ
 Back to {} (⌘[)	رجوع إلى {} (⌘[)
-Forward to {} (⌘])	تقدم إلى {} (⌘])
+Forward to {} (⌘])	الانتقال إلى {} (⌘])
 Back (⌘[)	رجوع (⌘[)
-Forward (⌘])	تقدم (⌘])
-Go back (⌘[)	الرجوع للخلف (⌘[)
-Go forward (⌘])	التقدم للأمام (⌘])
-History — visited views, actions & saved runs (⇧⌘H)	السجل — الشاشات المزارة والإجراءات والتشغيلات المحفوظة (⇧⌘H)
-History — visited views, actions & runs	السجل — الشاشات والإجراءات والتشغيلات
+Forward (⌘])	التالي (⌘])
+Go back (⌘[)	الرجوع (⌘[)
+Go forward (⌘])	التقدم (⌘])
+History — visited views, actions & saved runs (⇧⌘H)	السجل — العروض التي زرتها والإجراءات والتشغيلات المحفوظة (⇧⌘H)
+History — visited views, actions & runs	السجل — العروض والإجراءات والتشغيلات
 Undo: {} (⌘Z)	تراجع: {} (⌘Z)
 Redo: {} (⇧⌘Z)	إعادة: {} (⇧⌘Z)
 Nothing to undo (⌘Z)	لا يوجد ما يُتراجع عنه (⌘Z)
 Nothing to redo (⇧⌘Z)	لا يوجد ما يُعاد (⇧⌘Z)
-Undid: {}	تم التراجع: {}
-Redid: {}	تمت الإعادة: {}
-Views you visit are saved automatically so you can jump back across sessions.	تُحفظ الشاشات التي تزورها تلقائيًا لتتمكن من الرجوع إليها عبر الجلسات.
+Undid: {}	تم التراجع عن: {}
+Redid: {}	أُعيد: {}
+Views you visit are saved automatically so you can jump back across sessions.	تُحفظ العروض التي تزورها تلقائيًا لتعود إليها بين الجلسات.
 Edits, layout switches, settings changes, and recipe steps are recorded here for Undo / Redo.	تُسجَّل التعديلات وتبديلات التخطيط وتغييرات الإعدادات وخطوات الوصفات هنا للتراجع والإعادة.
 0% weights modified	0% من الأوزان معدّلة
 1 tensor at a time	موتر واحد في المرة
@@ -11248,7 +11248,7 @@ Workspace personalisation	تخصيص مساحة العمل
 Workspace settings updated	تم تحديث إعدادات مساحة العمل
 Workstation	محطة عمل
 Write Cast Copy	كتابة نسخة محوّلة
-Write output files at given paths	كتابة ملفات الخرج في المسارات المحددة
+Write output files at given paths	كتابة الملفات الناتجة في المسارات المحددة
 Writes a standalone merged safetensors model with the LoRA adapter baked in.	يكتب نموذج safetensors مدمجًا ومستقلًا مع دمج محوّل LoRA داخله.
 Writes standard Hugging Face PEFT adapter_model.safetensors + adapter_config.json.	يكتب ملفات Hugging Face PEFT القياسية adapter_model.safetensors + adapter_config.json.
 W·x + s·B·A·x	W·x + s·B·A·x
@@ -11299,44 +11299,44 @@ vLLM / PyTorch	vLLM / PyTorch
 ✦ Load Offline Demo (Protein & DNA)	✦ تحميل العرض التجريبي دون اتصال (البروتين وDNA)
 ✦ Recommend Best Design	✦ اقتراح أفضل تصميم
 Quick	سريع
-Run live prompt	تشغيل موجّه حي
-Stop live run	إيقاف التشغيل الحي
-Place here	ضع هنا
+Run live prompt	تشغيل موجّه مباشرةً
+Stop live run	إيقاف التشغيل المباشر
+Place here	ضعه هنا
 Stop spin	إيقاف الدوران
 Auto-spin	دوران تلقائي
-Recenter	إعادة التوسيط
+Recenter	إعادة إلى الوسط
 Exit VR / AR	الخروج من VR / AR
-Starting the live run…	جارٍ بدء التشغيل الحي…
-Stopping the live run…	جارٍ إيقاف التشغيل الحي…
+Starting the live run…	جارٍ بدء التشغيل المباشر…
+Stopping the live run…	جارٍ إيقاف التشغيل المباشر…
 The live model is writing: look up	النموذج الحي يكتب الآن: انظر إلى الأعلى
 Scale	المقياس
-Recentered in front of you	أُعيد التوسيط أمامك
+Recentered in front of you	أصبح في الوسط أمامك
 Leaving VR / AR	جارٍ الخروج من VR / AR
-Thinking: {} tokens, {} layers	يفكّر: {} رمزًا، {} طبقة
-No surface there: point at a floor or a table	لا يوجد سطح هناك: وجّه نحو أرضية أو طاولة
+Thinking: {} tokens, {} layers	يفكّر: الرموز {}، الطبقات {}
+No surface there: point at a floor or a table	لا يوجد سطح هناك: أشِر إلى أرضية أو طاولة
 Enter all digits of the code shown in ModelDive (Headset view).	أدخل كل أرقام الرمز المعروض في ModelDive (عرض النظارة).
-Right stick: push, pull and spin · Left stick: fly · Grip: move, two hands to scale · Trigger or A: select · B or Y: menu	العصا اليمنى: دفع وسحب وتدوير · العصا اليسرى: طيران · المقبض: تحريك، وباليدين للتحجيم · الزناد أو A: اختيار · B أو Y: القائمة
+Right stick: push, pull and spin · Left stick: fly · Grip: move, two hands to scale · Trigger or A: select · B or Y: menu	العصا اليمنى: دفع وسحب وتدوير · العصا اليسرى: طيران · القبضة: تحريك، وباليدين لتغيير الحجم · الزناد أو A: اختيار · B أو Y: القائمة
 Left stick: fly · Right stick: spin and height · X: walk in · A: reset · B or Y: menu · L3: lock · R3: spin	العصا اليسرى: طيران · العصا اليمنى: دوران وارتفاع · X: الدخول · A: إعادة ضبط · B أو Y: القائمة · L3: قفل · R3: تدوير
 Hide console	إخفاء وحدة التحكم
 Numeric keypad	لوحة أرقام
 View	العرض
-Take out	أزِل
-Put it back	أعِده مكانه
+Take out	إزالة
+Put it back	إعادته مكانه
 What changed	ما الذي تغيّر
-Dive	اغطس
+Dive	غوص
 Grab and pull to swim; let go to glide	أمسك واسحب لتسبح، واترك لتنساب
 Edit rows by hand	عدّل الصفوف يدويًا
 The map is still forming	الخريطة ما زالت تتشكّل
-Show a sample dataset	اعرض مجموعة بيانات تجريبية
+Show a sample dataset	عرض مجموعة بيانات تجريبية
 Biology	الأحياء
 One hand: turn around it, come closer, go up and down. Two hands: move it and resize it	بيد واحدة: دُر حوله واقترب وارتفع وانخفض. باليدين: انقله وغيّر حجمه
 Left stick: closer and around it. A and B: down and up. Grips: move and resize it. X: go inside	العصا اليسرى: اقترب ودُر حوله. A وB: أسفل وأعلى. زرّا القبضة: انقله وغيّر حجمه. X: ادخل
-Run the protein model	شغّل نموذج البروتين
+Run the protein model	تشغيل نموذج البروتين
 Go to a residue or a step	انتقل إلى حمض أميني أو خطوة
 Choose	اختر
 Running on the computer…	يعمل على الحاسوب…
 ModelDive was updated: leave VR and enter again	حُدِّث ModelDive: اخرج من VR وادخل مجددًا
-Each dot is one row. Near means alike; the colour is its label	كل نقطة صف واحد. القريبة متشابهة، واللون هو تصنيفها
+Each dot is one row. Near means alike; the colour is its label	كل نقطة صف واحد. المتقارب متشابه، واللون هو التصنيف
 Fly	طيران
 Land	هبوط
 Point where to go and push the stick, or pinch and push your hand	وجّه حيث تريد وادفع العصا، أو اقرص وادفع يدك
@@ -11347,33 +11347,33 @@ A word on its way up through the layers	كلمة في طريقها صعودًا 
 Switch it off and see how the answer changes	أوقفه وانظر كيف تتغير الإجابة
 Half as strong	بنصف القوة
 Twice as strong	بضعف القوة
-Undo what you did to this part	تراجع عما فعلته بهذا الجزء
-Undo every change	تراجع عن كل التغييرات
+Undo what you did to this part	التراجع عما فعلته بهذا الجزء
+Undo every change	التراجع عن كل التغييرات
 Stand inside this layer	قف داخل هذه الطبقة
-Leave this row out; the file is not touched	استبعد هذا الصف؛ الملف لا يتغير
-Bring back the last change	أعد آخر تغيير
+Leave this row out; the file is not touched	استبعد هذا الصف؛ لن يتغيّر الملف
+Bring back the last change	إعادة آخر تغيير
 Sentences	جمل
 Colours	ألوان
 Cities	مدن
 Messages	رسائل
 Show a well-known protein	اعرض بروتينًا معروفًا
-Next word here	الكلمة التالية هنا
+Next word here	الكلمة التالية من هنا
 Copies from the word just before	ينسخ من الكلمة السابقة مباشرة
-Resting: it looks at the first word when it has nothing to do	في راحة: ينظر إلى أول كلمة حين لا عمل له
+Resting: it looks at the first word when it has nothing to do	في وضع الراحة: ينظر إلى أول كلمة حين لا يجد ما يفعله
 Looks at the word itself	ينظر إلى الكلمة نفسها
-Continues a pattern seen earlier	يكمل نمطًا ظهر من قبل
+Continues a pattern seen earlier	يكمل نمطًا ظهر من قبل في النص
 Finds the same word earlier in the text	يجد الكلمة نفسها في موضع سابق
 Fixes on one particular word	يركز على كلمة واحدة بعينها
 Spreads its attention over many words	يوزع انتباهه على كلمات كثيرة
-What the model has learned: each height is the size of its weights	ما تعلمه النموذج: كل ارتفاع هو حجم أوزانه
-Turns each word into numbers the model can work with	يحول كل كلمة إلى أرقام يفهمها النموذج
+What the model has learned: each height is the size of its weights	ما تعلّمه النموذج: كل ارتفاع هو مقدار أوزانه
+Turns each word into numbers the model can work with	يحوّل كل كلمة إلى أرقام يستطيع النموذج العمل بها
 The numbers flowing through here, one point each	الأرقام المارة من هنا، نقطة لكل رقم
 One amino acid of the chain	حمض أميني واحد من السلسلة
 Go in	ادخل
 Go deeper	ادخل أعمق
 Keep going to enter	واصل التقدم لتدخل
 This is as deep as it goes	هذا أعمق ما يمكن
-Pick a world and go in	اختر عالمًا وادخل
+Pick a world and go in	اختر عالمًا وادخل إليه
 Different kinds of models: see how each one thinks	أنواع مختلفة من النماذج: شاهد كيف يفكر كل منها
 Watch each step as it happens	شاهد كل خطوة وقت حدوثها
 Every row is a point you can hold	كل صف نقطة يمكنك إمساكها
@@ -11403,7 +11403,7 @@ Evens out the numbers	يوازن الأرقام
 A small calculation on the numbers	عملية حسابية صغيرة على الأرقام
 What goes in	ما يدخل
 What the colours mean	معنى الألوان
-Above zero: the brighter, the stronger	أكبر من صفر: كلما سطع كان أقوى
+Above zero: the brighter, the stronger	أكبر من صفر: كلما زاد السطوع زادت القوة
 Below zero	أقل من صفر
 The signal on its way	الإشارة في طريقها
 The most likely answer	الإجابة الأرجح
@@ -11418,7 +11418,7 @@ The ground: what changing each amino acid does	الأرضية: أثر تغيير
 Small value	قيمة صغيرة
 Large value	قيمة كبيرة
 Being worked on now	يجري العمل عليه الآن
-Near means alike	القريب متشابه
+Near means alike	المتقارب متشابه
 Your words	كلماتك
 The words the model writes	الكلمات التي يكتبها النموذج
 Brighter: working harder here	الأسطع: يعمل أكثر هنا
@@ -11545,7 +11545,7 @@ A second block looks for patterns in the token's own list and adds what it finds
 A second set of weights decides how far each detector may speak for this token.	تقرر مجموعة ثانية من الأوزان إلى أي حد يُسمح لكل كاشف أن يتكلم عن هذا الرمز.
 A sequence that has come up before, letter for letter. Many of them often come from copying the sample too often in the lab.	سلسلة ظهرت من قبل، حرفًا بحرف. وكثرتها تأتي غالبًا من نسخ العينة مرات أكثر من اللازم في المختبر.
 A short extra course	دورة إضافية قصيرة
-A short film that shows what you can do here	فيلم قصير يُريك ما يمكنك فعله هنا
+A short film that shows what you can do here	فيلم قصير يعرض ما يمكنك فعله هنا
 A sliding window	نافذة منزلقة
 A small grid of weights moves over the input. At each place it multiplies number by number and adds up: a high result means the pattern is there.	تتحرك شبكة صغيرة من الأوزان فوق المدخل. وفي كل موضع تضرب رقمًا في رقم ثم تجمع: النتيجة العالية تعني أن النمط موجود.
 A small network turns the random start into a style: numbers that steer hair, pose or light one by one.	تحوّل شبكة صغيرة البداية العشوائية إلى أسلوب: أرقام توجّه الشعر أو الوضعية أو الضوء، كلًّا على حدة.
@@ -11826,7 +11826,7 @@ Compares meanings across about 100 languages.	يقارن المعاني بين �
 Computer {} sets its clock	الحاسوب {} يضبط ساعته
 Computers store every letter as a number. This list is called Unicode.	يخزّن الحاسوب كل حرف كرقم. تُسمى هذه القائمة Unicode.
 Connect an AI to start	صِل ذكاءً اصطناعيًا للبدء
-Connect your AI	صِل ذكاءك الاصطناعي
+Connect your AI	اربط ذكاءك الاصطناعي
 Continues any series of numbers: sales, weather, visits. Very quick.	يُكمل أي سلسلة أرقام: مبيعات أو طقس أو زيارات. سريع جدًا.
 Copying	التقليد
 Count a label and divide by all rows. A model that always answers with the commonest label is right this often, so it has to beat that.	عدّ مرات ظهور التسمية واقسم على عدد الصفوف. النموذج الذي يجيب دائمًا بالتسمية الأكثر شيوعًا يصيب بهذه النسبة، فعلى نموذجك أن يتفوق عليها.
@@ -12073,7 +12073,7 @@ Gave the right word 90%	أعطى الكلمة الصحيحة 90%
 Give it more rounds and watch the line find the points.	امنحه جولات أكثر وراقب الخط وهو يجد النقاط.
 Give the agent a sum and step through its work.	أعطِ الوكيل مسألة حسابية وتابع عمله خطوة بخطوة.
 Give the ruler more bits.	أعطِ المسطرة بتات أكثر.
-Go on	تابع
+Go on	متابعة
 Good choice	اختيار جيد
 Good for ideas, risky for facts.	جيدة للأفكار، وخطرة على الحقائق.
 Google it.	ابحث في Google.
@@ -12281,7 +12281,7 @@ Keep the direction, drop the length	أبقِ الاتجاه واترك الطو�
 Keep the strongest	احتفظ بالأقوى
 Keep the way known so far, or go to the middle node first and on from there. The smaller number stays.	أبقِ الطريق المعروف حتى الآن، أو اذهب أولًا إلى العقدة الوسطى ثم واصل منها. ويبقى الرقم الأصغر.
 Keep too little and the past fades fast. Keep more and it lasts.	إن أبقى القليل جدًا تلاشى الماضي سريعًا. وإن أبقى أكثر دام أطول.
-Keep using {}	الاستمرار مع {}
+Keep using {}	متابعة استخدام {}
 Keep what fired	احتفظ بما نشط
 Keeps the gaps small overall	يُبقي الفجوات صغيرة إجمالًا
 Kept each step	المحفوظ في كل خطوة
@@ -12352,7 +12352,7 @@ LoRA is a light way: the big weights stay, small extra ones learn.	وLoRA طري
 Load it in Python right away	أحمّله في Python فورًا
 Load the coin.	اجعل قطعة النقود منحازة.
 Lock the message	أقفل الرسالة
-Look again	ابحث مجددًا
+Look again	إعادة البحث
 Look at the points closest to it and let them vote.	انظر إلى أقرب النقاط إليها ودعها تصوّت.
 Look back at what was watched	انظر إلى ما شوهد من قبل
 Look closely at a picture and you find small squares: pixels.	انظر إلى صورة عن قرب تجد مربعات صغيرة: البكسلات.
@@ -12461,7 +12461,7 @@ Neurons side by side make a layer. Layers in a row make a network.	العصبو�
 Never send passwords, health details or other people's secrets to a service you do not trust.	لا ترسل أبدًا كلمات المرور أو المعلومات الصحية أو أسرار الآخرين إلى خدمة لا تثق بها.
 New languages	لغات جديدة
 New to all of this? Start from zero.	كل هذا جديد عليك؟ ابدأ من الصفر.
-New: a short film that shows what you can do here.	جديد: فيلم قصير يُريك ما يمكنك فعله هنا.
+New: a short film that shows what you can do here.	جديد: فيلم قصير يعرض ما يمكنك فعله هنا.
 Next lesson	الدرس التالي
 Nice thought, but it is about the shape.	فكرة لطيفة، لكن المقصود هو الشكل.
 No	لا
@@ -12727,7 +12727,7 @@ Row {}, column {}: {}	الصف {}، العمود {}: {}
 Rows of one table meet columns of the other. Matching numbers are multiplied and added: a big result means the two are alike.	تلتقي صفوف جدول بأعمدة الجدول الآخر. تُضرب الأرقام المتناظرة ثم تُجمع: النتيجة الكبيرة تعني أن الاثنين متشابهان.
 Rules or examples	قواعد أم أمثلة
 Run it at home or online, and see what leaves.	شغّله في البيت أو على الإنترنت، وانظر ما الذي يخرج.
-Run it on this computer instead	شغّله على هذا الحاسوب بدلًا من ذلك
+Run it on this computer instead	تشغيله على هذا الحاسوب بدلًا من ذلك
 Run it yourself	شغّله بنفسك
 Run on Hugging Face	التشغيل على Hugging Face
 Run something first: its calculation appears here	شغّل شيئًا أولًا: يظهر حسابه هنا
@@ -12772,7 +12772,7 @@ Set the weather and follow the path.	اضبط الطقس واتبع المسار
 Set your taste.	اضبط ذوقك.
 Seven	سبعة
 Several heads look at the same words, each for something different.	تنظر عدة رؤوس إلى الكلمات نفسها، وكل منها يبحث عن شيء مختلف.
-Several services have keys like this. Choose the one it is from, or it will not be kept.	لدى عدة خدمات مفاتيح كهذا. اختر الخدمة التي يعود إليها، وإلا فلن يُحفظ.
+Several services have keys like this. Choose the one it is from, or it will not be kept.	لدى عدة خدمات مفاتيح كهذا. اختر الخدمة التي يخصّها المفتاح، وإلا فلن يُحفظ.
 Shape the curve.	شكّل المنحنى.
 Shapes of chance	أشكال الاحتمال
 Share of the small group	حصة المجموعة الصغيرة
@@ -12949,7 +12949,7 @@ The answer	الإجابة
 The answer is 1 for yes and 0 for no.	الإجابة 1 لنعم و0 للا.
 The answer is not the value but its place in the list, counted from 0.	الإجابة ليست القيمة بل موضعها في القائمة، بالعدّ من 0.
 The answer sounds very confident. Is it true?	تبدو الإجابة واثقة جدًا. هل هي صحيحة؟
-The app works without it. You can connect any time from the assistant's panel.	يعمل التطبيق بدونه. يمكنك الاتصال في أي وقت من لوحة المساعد.
+The app works without it. You can connect any time from the assistant's panel.	يعمل التطبيق دون مساعد. يمكنك ربطه في أي وقت من لوحة المساعد.
 The assistant explains every screen and works the app for you. It needs an AI to answer: use one you already have.	يشرح المساعد كل شاشة ويشغّل التطبيق نيابةً عنك. يحتاج إلى ذكاء اصطناعي ليجيب: استخدم واحدًا لديك بالفعل.
 The average	المتوسط
 The average is 95%, one group gets 60%. Fine?	المتوسط 95%، وإحدى المجموعات تحصل على 60%. هل هذا مقبول؟
@@ -13371,7 +13371,7 @@ Update the memory	حدّث الذاكرة
 Use	استخدام
 Use fewer bits and watch the values snap.	استخدم بتات أقل وراقب القيم وهي تقفز إلى أقرب علامة.
 Use it well	استخدمه جيدًا
-Use now	استخدمه الآن
+Use now	استخدام الآن
 Use {}	استخدم {}
 Useful, but not the rule.	معلومة مفيدة، لكنها ليست القاعدة.
 Value kept each step	القيمة المحفوظة في كل خطوة
@@ -13642,7 +13642,7 @@ Yesterday's news	أخبار الأمس
 You already have one here.	لديك واحدة هنا بالفعل.
 You are stuck in a view. What is quickest?	لا تفهم عرضًا ما. ما أسرع حل؟
 You become a list of tastes. Each film becomes a list of the same kind.	تصبح أنت قائمة من الأذواق. ويصبح كل فيلم قائمة من النوع نفسه.
-You came from {}. This idea is at work there.	جئت من {}. هذه الفكرة تعمل هناك.
+You came from {}. This idea is at work there.	جئت من {}. هناك ترى هذه الفكرة وهي تعمل.
 You can read why they decided	يمكنك أن تقرأ سبب قرارها
 You can see where the model looked for each word.	يمكنك أن ترى أين نظر النموذج عند كل كلمة.
 You can spend more steps early or late.	يمكنك إنفاق خطوات أكثر في البداية أو في النهاية.
@@ -13681,7 +13681,7 @@ a row of the query matrix	صف من مصفوفة الاستعلام
 a row of what comes in	صف مما يدخل
 a sign	علامة
 a small one	نموذج صغير
-a tight fit	يتسع له بصعوبة
+a tight fit	يتسع بصعوبة
 above	فوق
 above zero: left; below zero: right	فوق الصفر: يسارًا؛ تحت الصفر: يمينًا
 above: passes	فوقه: يمر
@@ -14435,7 +14435,7 @@ your tone	أسلوبك أنت
 {} is larger than {}	{} أكبر من {}
 {} is not signed in. Open a terminal once and sign in there, then try again.	لم يُسجَّل الدخول في {}. افتح الطرفية مرة واحدة وسجّل الدخول من هناك، ثم حاول مجددًا.
 {} is not signed in. Open a terminal once, run “{}” and sign in, then try again.	لم يُسجَّل الدخول في {}. افتح الطرفية مرة واحدة، وشغّل «{}» وسجّل الدخول، ثم حاول مجددًا.
-{} is on this computer now	أصبح {} على هذا الحاسوب
+{} is on this computer now	{} موجود الآن على هذا الحاسوب
 {} is smaller than {}	{} أصغر من {}
 {} lands on “{}”	{} يقع على «{}»
 {} links apart	البُعد: {} روابط
@@ -16672,7 +16672,7 @@ Columns that move together	أعمدة تتحرك معًا
 Columns:	الأعمدة:
 Commands	الأوامر
 Commonest words	أشيع الكلمات
-Compare kept results	قارن النتائج المحفوظة
+Compare kept results	مقارنة النتائج المحفوظة
 Compare languages	قارن اللغات
 Compare the two ticked	قارن الاثنين المحددين
 Compare two texts	قارن نصين
@@ -17329,7 +17329,7 @@ Only claimed	مجرد ادعاء
 Only mark them	ضع علامة عليها فقط
 Only names with… (.safetensors, config.json)	الأسماء التي فيها فقط… (.safetensors, config.json)
 Only one model: without another beside it, a reader cannot tell a high number from a low one.	نموذج واحد فقط: من دون آخر بجانبه لا يستطيع القارئ أن يميّز رقمًا عاليًا من رقم منخفض.
-Only one moment was recorded, so there is no curve to draw. Its values:	سُجّلت لحظة واحدة فقط، فلا منحنى يُرسم. قيمها:
+Only one moment was recorded, so there is no curve to draw. Its values:	سُجّلت لحظة واحدة فقط، فلا يوجد منحنى لرسمه. قيمها:
 Only the chosen	المختارة فقط
 Only the first right	الأول وحده صحيح
 Only the first {} tokens were taught.	عُلّمت أول {} رمز فقط.
@@ -20032,7 +20032,7 @@ Distance of its guesses	المسافة بين تخميناتهما
 Done again: {}	أُعيد: {}
 Double	مضاعفة
 Double a block	مضاعفة كتلة
-Double it	ضاعِفها
+Double it	ضاعِف القوة
 Double the column	مضاعفة العمود
 Double the row	مضاعفة الصف
 Drag over the numbers to paint them. Blue and red are the two signs, strong colours large numbers.	اسحب فوق الأعداد لتلوينها. الأزرق والأحمر هما الإشارتان، والألوان القوية أعداد كبيرة.
@@ -20041,7 +20041,7 @@ Drop here to take it out	أفلت هنا للإزالة
 Each of these works on a copy with your changes, which then becomes the open model.	كل من هذه يعمل على نسخة فيها تغييراتك، ثم تصبح هي النموذج المفتوح.
 Edit with recipes: remove, prune, teach a fact	عدّله بالوصفات: أزل، قلّم، علّم معلومة
 Editing models	تعديل النماذج
-Eight engines, all our own	ثمانية محركات، كلها من صنعنا
+Eight engines, all our own	ثمانية محركات، كلها من تطويرنا
 Every model at work in 3-D, on the screen or in a headset. Language models become a world to walk through.	كل نموذج أثناء عمله بأبعاد ثلاثة، على الشاشة أو في النظارة. وتصبح النماذج اللغوية عالمًا تتجوّل فيه.
 Everything else that can be done to a model.	كل ما يمكن فعله بنموذج غير ذلك.
 Everything put back	أُعيد كل شيء إلى مكانه
@@ -20109,7 +20109,7 @@ Middle of the brush	منتصف الفرشاة
 Mindbreaker	Mindbreaker
 Mindbreaker: move, silence or change any part of any model, and see what it does.	Mindbreaker: انقل أي جزء من أي نموذج أو أسكته أو غيّره، وشاهد أثر ذلك.
 ModelDive cannot run this kind of model, so changes are made without a try. They can still be saved.	لا يستطيع ModelDive تشغيل هذا النوع من النماذج، لذا تُجرى التغييرات دون تجربة. وما زال يمكن حفظها.
-Models in 3-D	النماذج بأبعاد ثلاثة
+Models in 3-D	نماذج ثلاثية الأبعاد
 Move a piece	نقل قطعة
 My own texts	نصوصي الخاصة
 No change helped with examples it had not seen, so the model stays as it was.	لم يفد أي تغيير في أمثلة لم يرها، فبقي النموذج كما كان.
@@ -20176,7 +20176,7 @@ Step {} of {}, loss {}	الخطوة {} من {}، الخسارة {}
 Story / Facts	قصة / حقائق
 Strength of the change	قوة التغيير
 Sure / Careful	واثق / حذر
-Take a model apart	فكّك نموذجًا
+Take a model apart	تفكيك نموذج
 Take a model apart with your mouse. Drag its blocks, change its weights, find a habit and remove it, teach it with your data, and see both answers side by side.	فكّك نموذجًا بالفأرة. اسحب كتله، وغيّر أوزانه، واعثر على عادة فيه وأزلها، وعلّمه ببياناتك، وشاهد الإجابتين جنبًا إلى جنب.
 Take any model apart by hand: drag blocks, paint weights, change behaviours, teach it, and compare it with the original	فكّك أي نموذج بيدك: اسحب الكتل، ولوّن الأوزان، وغيّر السلوكيات، وعلّمه، وقارنه بالأصل
 Take blocks out. Which ones can the model do without?	أزل كتلًا. أيّها يستطيع النموذج الاستغناء عنه؟
@@ -20191,7 +20191,7 @@ Teach	التعليم
 Teach with data	التعليم بالبيانات
 Teaching the model	جارٍ تعليم النموذج
 Test it on many questions first	أختبر ذلك على أسئلة كثيرة أولًا
-Text, pictures, sound, tables, graphs, forecasts, games and biology, on your processor or graphics card.	نصوص وصور وصوت وجداول ورسوم بيانية وتنبؤات وألعاب وأحياء، على معالجك أو بطاقة الرسوم.
+Text, pictures, sound, tables, graphs, forecasts, games and biology, on your processor or graphics card.	نصوص وصور وأصوات وجداول ورسوم بيانية وتنبؤات وألعاب وأحياء، على المعالج أو معالج الرسوميات.
 Texts with a behaviour and texts without it show where in the model it lives. Then take it out, or push it in.	نصوص فيها السلوك ونصوص تخلو منه تُظهر موضعه في النموذج. بعدها أزله أو ادفعه.
 Texts with it, one on each line	نصوص فيها السلوك، واحد في كل سطر
 Texts without it, one on each line	نصوص تخلو منه، واحد في كل سطر
@@ -20334,7 +20334,7 @@ Choose which weak points to test.	اختر نقاط الضعف التي تريد
 Choose who the explanation is for.	اختر لمن الشرح.
 Choose your language. The app has 25.	اختر لغتك. في التطبيق 25 لغة.
 Clean it with one press. Every step can be undone.	نظّفه بضغطة واحدة. يمكن التراجع عن كل خطوة.
-Click it to take a model apart	انقره لتفكيك نموذج
+Click it to take a model apart	انقر هنا لتفكيك نموذج
 Colour the points by a column.	لوّن النقاط حسب عمود.
 Colour the words by how sure the model was of each.	لوّن الكلمات حسب ثقة النموذج في كل منها.
 Come closer with these buttons, or by scrolling.	اقترب بهذه الأزرار أو بالتمرير.
@@ -20358,7 +20358,7 @@ Drop your own file here, or keep the example.	أفلت ملفك هنا، أو أ
 Every block is a part of your model. Drag one away to take it out, or to a new place.	كل كتلة جزء من نموذجك. اسحب واحدة بعيدًا لإزالتها، أو إلى مكان جديد.
 Every dot is one thing, every line a link. Pull to look around, click a dot to choose it.	كل نقطة شيء، وكل خط صلة. اسحب لتنظر حولك، وانقر نقطة لاختيارها.
 Every number gives another picture. Press for the next one.	كل رقم يعطي صورة أخرى. اضغط للصورة التالية.
-Every page shows you around	كل صفحة تعرّفك بنفسها
+Every page shows you around	كل صفحة تأخذك في جولة
 Every part of the model is a box. Click one to read what it does.	كل جزء من النموذج صندوق. انقر أحدها لتقرأ ما يفعله.
 Every place in this landscape is a slightly different model.	كل موضع في هذا المشهد نموذج مختلف قليلًا.
 Every point is a word. Hold and pull to turn the cloud.	كل نقطة كلمة. اضغط واسحب لتدوير السحابة.
@@ -20508,10 +20508,10 @@ See which words each word looks back at.	شاهد إلى أي كلمات ساب�
 See which words it looked at for each word it wrote.	شاهد إلى أي كلمات نظر عند كتابة كل كلمة.
 Set your electricity price.	حدّد سعر الكهرباء لديك.
 Show me	أرني
-Show me on first visit	أرني عند أول زيارة
-Show me what I can do on this page	أرني ما يمكنني فعله في هذه الصفحة
+Show me on first visit	أرِني عند أول زيارة
+Show me what I can do on this page	أرِني ما يمكنني فعله في هذه الصفحة
 Show only the rows with a word in them.	اعرض فقط الصفوف التي فيها كلمة معينة.
-Show them all again	عرضها كلها من جديد
+Show them all again	إظهارها كلها من جديد
 Show what to do the first time a page is opened	عرض ما يمكن فعله عند فتح صفحة أول مرة
 Simple shows the everyday pages, Advanced shows all.	«مبسّط» يعرض صفحات الاستخدام اليومي، و«متقدم» يعرضها كلها.
 Spectra compare how the layers use their weights.	تقارن الأطياف كيف تستخدم الطبقات أوزانها.
@@ -20673,6 +20673,276 @@ loudness	علوّ الصوت
 {} seconds of sound	مدة الصوت بالثواني: {}
 {}: how strong it is at each of {} places of the input	{}: مدى قوته في كل موضع من مواضع المدخل، وعددها {}
 {}: {} features at {} places	{}: عدد السمات {}، وعدد المواضع {}
-Press the path to walk there. The left stick walks too.	اضغط على الطريق لتمشي إلى هناك. والعصا اليسرى تمشي أيضًا.
+Press the path to walk there. The left stick walks too.	اضغط على الطريق لتمشي إليه. ويمكنك المشي بالعصا اليسرى أيضًا.
 Computed for real on your computer	محسوب فعلًا على جهازك
 Protein synthesis	تصنيع البروتين
+A	A
+A and T hold each other with two hydrogen bonds.	يرتبط A وT أحدهما بالآخر برابطتين هيدروجينيتين.
+A band of pieces {} bases long. The longest pieces stay nearest the top.	شريط من القطع بطول {} من القواعد. تبقى أطول القطع قريبة من الأعلى.
+A mutation is one of {}	يجب أن تكون الطفرة إحدى هذه: {}
+A new strand, written base by base as the partner of the one above it.	شريط جديد يُكتب قاعدة قاعدة ليكون متممًا للشريط الذي فوقه.
+A primer sticks here.	يلتصق بادئ هنا.
+A red corner marks a row that is unlike its group: point at it to see why.	الزاوية الحمراء تعني أن الصف لا يشبه مجموعته: أشِر إليه لتعرف السبب.
+A restriction site: one enzyme's own word.	موقع قطع: الكلمة الخاصة بإنزيم واحد.
+A restriction site: the six letters one enzyme recognises. It cuts inside its own word, nowhere else.	موقع قطع: الحروف الستة التي يتعرّف عليها إنزيم واحد. يقطع داخل كلمته هو، ولا يقطع في أي مكان آخر.
+A sequence may only hold the letters A, C, G and T (U is read as T).	يجب ألا يحتوي التسلسل إلا على الحروف A وC وG وT (ويُقرأ U على أنه T).
+A sequence must be between 1 and {} letters long.	يجب أن يكون طول التسلسل بين 1 و{} من الحروف.
+A small board with the numbers of this place	لوحة صغيرة عليها أرقام هذا المكان
+A: adenine	A: أدينين
+Add a letter	إضافة حرف
+Alignment tab	تبويب المحاذاة
+All rows	كل الصفوف
+Already written.	كُتب بالفعل.
+Amino acid {} of the chain: {} ({}).	الحمض الأميني رقم {} في السلسلة: {} ({}).
+Amino acid {} of the chain: {} ({}). {}	الحمض الأميني رقم {} في السلسلة: {} ({}). {}
+An intron: it begins with GU and ends with AG. The spliceosome bends it into a loop, cuts it out and throws it away.	إنترون: يبدأ بـ GU وينتهي بـ AG. يثنيه جسيم التضفير على شكل حلقة، ثم يقصّه ويتخلص منه.
+Another model, dataset or method	نموذج آخر أو مجموعة بيانات أو طريقة أخرى
+Another way to arrange the model	طريقة أخرى لترتيب النموذج
+Arrange the rows	ترتيب الصفوف
+Ask the assistant about what you see	اسأل المساعد عما تراه
+At base {}	عند القاعدة {}
+Base {} of the sequence: {} ({}). {}	القاعدة رقم {} في التسلسل: {} ({}). {}
+Bring everything back into sight	إعادة كل شيء إلى مجال الرؤية
+Built-in examples and models on this computer	الأمثلة المدمجة والنماذج الموجودة على هذا الحاسوب
+C: cytosine	C: سيتوسين
+CRISPR-Cas9	CRISPR-Cas9
+Cas9	Cas9
+Cas9: the enzyme that holds the guide RNA. It only cuts where the guide matches and an NGG tag stands next to it.	Cas9: الإنزيم الذي يحمل RNA الدليل. لا يقطع إلا حيث يتطابق الدليل وتجاوره علامة NGG.
+Change a letter	تغيير حرف
+Change the size of what you see	تغيير حجم ما تراه
+Change the words, the picture or the numbers it is given	غيّر الكلمات أو الصورة أو الأرقام التي تُعطى له
+Change what goes in	تغيير ما يدخل
+Choose nothing	عدم اختيار شيء
+Columns: {}	الأعمدة: {}
+Compare two sequences	مقارنة تسلسلين
+Comparing sequences is already done on the Alignment tab, with the table traced step by step. This process only hands the sequence over.	مقارنة التسلسلات موجودة في تبويب المحاذاة، مع تتبّع الجدول خطوة بخطوة. هذه العملية تنقل التسلسل إلى هناك فقط.
+DNA letters (A, C, G, T)	حروف DNA ‏(A وC وG وT)
+DNA polymerase	بوليميراز DNA
+DNA polymerase: it reads the old strand and lays down the matching base, always working in one direction.	بوليميراز DNA: يقرأ الشريط القديم ويضع القاعدة المتممة، ويعمل دائمًا في اتجاه واحد.
+DNA replication	تضاعف DNA
+DNA, RNA and proteins at work, letter by letter	DNA وRNA والبروتينات أثناء عملها، حرفًا بحرف
+DNA, RNA, protein synthesis, mutations and lab work, step by step in 3-D	DNA وRNA وتصنيع البروتين والطفرات والعمل المخبري، خطوة بخطوة وبأبعاد ثلاثة
+Done: these are its pieces	تم: هذه هي قطعه
+Draw with the beam; let go and it runs	ارسم بالشعاع، ثم اتركه ليبدأ التشغيل
+E	E
+Each amber line is a pair of water-fearing parts that have come to touch. This is a simplified grid model of folding, not a prediction of the real structure.	كل خط كهرماني هو جزآن كارهان للماء تلامسا. هذا نموذج شبكي مبسّط لانطواء البروتين، وليس توقعًا للبنية الحقيقية.
+Each ball is one point of the network; the lines are its links. Linked points pull each other close. A larger ball has more links.	كل كرة نقطة من الشبكة، والخطوط هي الروابط بينها. النقاط المترابطة تجذب بعضها. والكرة الأكبر لها روابط أكثر.
+Each card is one row. Each column is one group; read it from top to bottom.	كل بطاقة صف واحد. وكل عمود مجموعة واحدة؛ اقرأه من الأعلى إلى الأسفل.
+Each card is one row. Rows that are alike stand close together.	كل بطاقة صف واحد. الصفوف المتشابهة تقف متقاربة.
+Each card is one row. The columns go from left to right by “{}”; read each one from top to bottom.	كل بطاقة صف واحد. الأعمدة مرتّبة من اليسار إلى اليمين حسب «{}»؛ اقرأ كلًا منها من الأعلى إلى الأسفل.
+Each card is one row. Time runs from left to right, and each lane is one group.	كل بطاقة صف واحد. يجري الزمن من اليسار إلى اليمين، وكل مسار مجموعة واحدة.
+Each island is one colour group. Islands are moved apart so that none covers another.	كل جزيرة مجموعة لونية واحدة. أُبعدت الجزر بعضها عن بعض كي لا تغطي إحداها الأخرى.
+Each island is one group of rows found alike. Islands are moved apart so that none covers another.	كل جزيرة مجموعة من الصفوف وُجدت متشابهة. أُبعدت الجزر بعضها عن بعض كي لا تغطي إحداها الأخرى.
+Each island is one label. Islands are moved apart so that none covers another.	كل جزيرة تصنيف واحد. أُبعدت الجزر بعضها عن بعض كي لا تغطي إحداها الأخرى.
+Every cycle doubles what is there: one becomes two, two become four, and so on.	كل دورة تضاعف الموجود: الواحد يصبح اثنين، والاثنان أربعة، وهكذا.
+Every dot is one member and every line joins two that belong together. In each layer every member asks its neighbours once more	كل نقطة عضو، وكل خط يصل عضوين بينهما علاقة. وفي كل طبقة يسأل كل عضو جيرانه مرة أخرى
+Every piece has a number in the vocabulary	لكل قطعة رقم في المفردات
+Every place there is, and what each one shows	كل الأماكن المتاحة، وما يعرضه كل منها
+Every word stands on the ring. Each floor is one layer: it looks back at the words before and prepares the next one	تقف كل الكلمات على الحلقة. كل طابق طبقة واحدة: تنظر إلى الكلمات السابقة وتجهّز الكلمة التالية
+Everything in front of you again	كل شيء أمامك من جديد
+Explain it as if I were new to this	اشرحه لي كأنني أسمع به لأول مرة
+Faster	أسرع
+Fly through it: point where to go and push the stick	طِر عبره: أشِر إلى وجهتك وادفع العصا
+Folding (simplified model)	انطواء البروتين (نموذج مبسّط)
+From part to part, each explained, with the rest in view	من جزء إلى جزء، مع شرح كل منها وبقاء الباقي ظاهرًا
+G and C hold each other with three hydrogen bonds, which makes that pair the stronger one.	يرتبط G وC أحدهما بالآخر بثلاث روابط هيدروجينية، ولذلك فهو الزوج الأقوى.
+G: guanine	G: غوانين
+Go one change back or forward	الانتقال تغييرًا واحدًا إلى الوراء أو إلى الأمام
+Groups found by likeness, with their rows: {}	المجموعات التي وُجدت حسب التشابه، مع صفوفها: {}
+Helicase	هيليكاز
+Helicase: the wedge that runs between the two strands and prises them apart, one base pair at a time.	هيليكاز: الإسفين الذي يسير بين الشريطين ويفصل أحدهما عن الآخر، زوجًا من القواعد في كل مرة.
+Hide, isolate, compare, resize, save	إخفاء وعزل ومقارنة وتغيير الحجم وحفظ
+Hold everything still, then let it go on	إيقاف كل شيء في مكانه، ثم تركه يكمل
+How it looks	المظهر
+How much is drawn: less is faster	مقدار ما يُرسم: الأقل أسرع
+How to read it	كيف تقرؤه
+How your own room and the model fit together	كيف تجتمع غرفتك والنموذج معًا
+It asks for your OK in the ModelDive window	يطلب موافقتك في نافذة ModelDive
+It begins with noise and takes a little of it away at every step, until the picture is there	يبدأ بالضوضاء، ويزيل قليلًا منها في كل خطوة، حتى تظهر الصورة
+It fears water, so folding pulls it inside.	كاره للماء، لذلك يسحبه الانطواء إلى الداخل.
+It is happy in water, so it stays on the outside.	محب للماء، لذلك يبقى في الخارج.
+It knows the place you are in and the part you chose	يعرف المكان الذي أنت فيه والجزء الذي اخترته
+Its partner on the other strand: {} ({}).	القاعدة المتممة له على الشريط الآخر: {} ({}).
+Its reverse complement: the same piece read from the other end.	متممه المعكوس: القطعة نفسها مقروءة من الطرف الآخر.
+Journey	رحلة
+Keep it fixed where it is	إبقاؤه ثابتًا في مكانه
+Keep models side by side and join their parts	وضع النماذج جنبًا إلى جنب وربط أجزائها
+Keep this run and see the next one beside it	الاحتفاظ بهذا التشغيل ورؤية التالي بجانبه
+Labels, with their rows: {}	التصنيفات، مع صفوفها: {}
+Large cities and where they are on the globe, as three numbers.	مدن كبيرة ومواقعها على الكرة الأرضية، بثلاثة أرقام.
+Let it turn slowly by itself	تركه يدور ببطء من تلقاء نفسه
+Let it work on what goes in, and watch	دعه يعمل على ما يدخل، وشاهد
+Letter {} of this strand: {} ({}).	الحرف رقم {} في هذا الشريط: {} ({}).
+Letters that often stand together are joined	الحروف التي كثيرًا ما تتجاور تُدمج معًا
+Ligase	ليغاز
+Ligase: it seals the gaps between the pieces into one unbroken strand.	ليغاز: يسدّ الفجوات بين القطع فتصبح شريطًا واحدًا متصلًا.
+Likeness is measured by: {}. Placed by {}.	يُقاس التشابه حسب: {}. الترتيب حسب {}.
+Make it comfortable for you	اضبطه بما يريحك
+Mutation	طفرة
+Named colours, each with its red, green and blue from 0 to 255.	ألوان بأسمائها، ولكل منها مقدار الأحمر والأخضر والأزرق من 0 إلى 255.
+No value	دون قيمة
+One Okazaki fragment.	إحدى قطع أوكازاكي.
+One copy of the piece. After this step the tube holds {} of them.	نسخة واحدة من القطعة. بعد هذه الخطوة يصبح عدد النسخ في الأنبوب {}.
+One part alone	جزء واحد وحده
+One part of what you were looking at, by itself	جزء واحد مما كنت تنظر إليه، وحده
+One strand of the piece, loose in the hot water.	أحد شريطي القطعة، حرًّا في الماء الساخن.
+One turn of the double helix: two backbones winding round each other, with a pair of bases on every rung.	لفة واحدة من اللولب المزدوج: هيكلان يلتف أحدهما حول الآخر، وعلى كل درجة زوج من القواعد.
+One word back or on	كلمة إلى الوراء أو إلى الأمام
+Only one kind of part, such as the experts	نوع واحد فقط من الأجزاء، مثل الخبراء
+Open or fold the parts of a layer	فتح أجزاء الطبقة أو طيّها
+Other groups	مجموعات أخرى
+P	P
+PAM	PAM
+PCR	PCR
+Press Home again to leave this place	اضغط «الرئيسية» مرة أخرى لمغادرة هذا المكان
+Press again to go home	اضغط مرة أخرى للعودة إلى الرئيسية
+Put the model on your table or floor	ضع النموذج على طاولتك أو أرضيتك
+Put what is chosen out of sight	إخفاء ما اخترته عن النظر
+RNA polymerase	بوليميراز RNA
+RNA polymerase: it holds the bubble open, reads one strand and threads the new RNA out behind it.	بوليميراز RNA: يُبقي الفقاعة مفتوحة، ويقرأ أحد الشريطين، ويُخرج RNA الجديد خلفه.
+Remember how things stand now	تذكّر الوضع كما هو الآن
+Remember this part to come back to it	تذكّر هذا الجزء للعودة إليه
+Remove a letter	حذف حرف
+Restriction digest and gel	الهضم بإنزيمات القطع والهلام
+Rows unlike their group: {}	صفوف لا تشبه مجموعتها: {}
+Run a process of life	تشغيل عملية حيوية
+See the whole from outside again	رؤية الكل من الخارج من جديد
+Set up the assistant once in the ModelDive window	أعدّ المساعد مرة واحدة في نافذة ModelDive
+Short English sentences about animals, food, music and space, to see whether the ones about the same thing end up together.	جمل إنجليزية قصيرة عن الحيوانات والطعام والموسيقى والفضاء، لنرى هل تجتمع الجمل التي تتحدث عن الموضوع نفسه.
+Short lessons with moving pictures	دروس قصيرة بصور متحركة
+Short messages from customers, sorted by what they ask for.	رسائل قصيرة من العملاء، مصنّفة حسب ما يطلبونه.
+Show as a map	العرض كخريطة
+Show as a table	العرض كجدول
+Show only what is chosen	إظهار المختار فقط
+Slower	أبطأ
+Splicing	التضفير
+Stand among the parts, one layer at a time	قف بين الأجزاء، طبقة بعد طبقة
+Stand among the parts; walk away from them to come out	قف بين الأجزاء؛ وابتعد عنها لتخرج
+Step by step, worked out from the letters	خطوة بخطوة، محسوبًا من الحروف نفسها
+Step out and see the whole	اخرج وشاهد الكل
+T: thymine	T: ثايمين
+TATA box	صندوق TATA
+Take the headset off the model and go back to the page	رفع النظارة عن النموذج والعودة إلى الصفحة
+Taken out by hand: {}	أُزيل يدويًا: {}
+The A site: where a new tRNA arrives and is checked against the codon.	الموقع A: حيث يصل tRNA جديد ويُتحقق من مطابقته للكودون.
+The DNA Cas9 is aimed at.	قطعة DNA التي يستهدفها Cas9.
+The DNA with the words the enzymes look for marked on it.	قطعة DNA وعليها علامات تبيّن الكلمات التي تبحث عنها الإنزيمات.
+The E site: where a tRNA that has given up its amino acid leaves.	الموقع E: منه يغادر tRNA بعد أن سلّم حمضه الأميني.
+The P site: where the tRNA holding the growing chain sits.	الموقع P: حيث يستقر tRNA الذي يحمل السلسلة النامية.
+The PAM tag that lets Cas9 cut.	علامة PAM التي تسمح لـ Cas9 بالقطع.
+The PAM: any base, then two G's. Cas9 will not cut without it, which is what keeps it off its own guide-making DNA.	علامة PAM: أي قاعدة تليها قاعدتا G. لا يقطع Cas9 من دونها، وهذا ما يمنعه من قطع DNA الذي يصنع دليله.
+The TATA box: a short word in the DNA that says a gene begins nearby. The polymerase holds on here.	صندوق TATA: كلمة قصيرة في DNA تعلن أن جينًا يبدأ بالقرب منها. هنا يمسك البوليميراز.
+The amino acid this tRNA carries: {} ({}). The codon {} asks for it.	الحمض الأميني الذي يحمله هذا tRNA: {} ({}). الكودون {} هو الذي يطلبه.
+The bars on a card, from low to high: {}	الأشرطة على البطاقة، من الأقل إلى الأعلى: {}
+The body of the tRNA: one folded RNA strand, shaped like an L.	جسم tRNA: شريط RNA واحد مطوي على شكل حرف L.
+The break Cas9 made.	الكسر الذي أحدثه Cas9.
+The calculation itself, step by step	الحساب نفسه، خطوة بخطوة
+The cap: a modified G stuck on the front of the copy. The ribosome looks for it.	القلنسوة: قاعدة G معدّلة مثبّتة في مقدمة النسخة. عنها يبحث الريبوسوم.
+The colour is the group found by likeness.	اللون هو المجموعة التي وُجدت حسب التشابه.
+The colour is: {}.	اللون هو: {}.
+The cutting half of Cas9: two blades, one for each strand, which is why the break goes clean through.	الجزء القاطع من Cas9: شفرتان، واحدة لكل شريط، ولذلك يمر القطع عبر الشريطين معًا.
+The gel: an electric current pulls the pieces through a mesh. Short pieces slip through faster, so they end up further down.	الهلام: تيار كهربائي يسحب القطع عبر شبكة دقيقة. القطع القصيرة تنفذ أسرع، فتصل إلى مسافة أبعد نحو الأسفل.
+The gene in its double helix. The lower strand is the one the polymerase reads.	الجين في لولبه المزدوج. الشريط السفلي هو الذي يقرؤه البوليميراز.
+The guide RNA: twenty letters written to match this one place in the whole genome.	RNA الدليل: عشرون حرفًا كُتبت لتطابق هذا الموضع وحده في الجينوم كله.
+The language of everything you read here	لغة كل ما تقرؤه هنا
+The large subunit of the ribosome: it ties each new amino acid to the chain and lets the chain out through a tunnel.	الوحدة الكبيرة من الريبوسوم: تربط كل حمض أميني جديد بالسلسلة، وتُخرج السلسلة عبر نفق.
+The larger cards are the most typical rows of their group.	البطاقات الأكبر هي الصفوف الأكثر تمثيلًا لمجموعتها.
+The letter that was changed, added or removed. Everything the change did to the protein follows from here.	الحرف الذي تغيّر أو أُضيف أو حُذف. كل ما فعله التغيير بالبروتين يبدأ من هنا.
+The letter that was changed.	الحرف الذي تغيّر.
+The light that runs along the lines	الضوء الذي يجري على طول الخطوط
+The messenger RNA as it is written: the same letters as the upper strand, with U in place of T.	RNA الرسول أثناء كتابته: حروف الشريط العلوي نفسها، مع U بدلًا من T.
+The messenger RNA, read three letters at a time.	RNA الرسول، يُقرأ ثلاثة حروف في كل مرة.
+The names written on the parts	الأسماء المكتوبة على الأجزاء
+The number picks a row of values: that is what the model reads	الرقم يختار صفًا من القيم: هذا ما يقرؤه النموذج
+The other strand: the heat has broken every hydrogen bond between them.	الشريط الآخر: كسرت الحرارة كل الروابط الهيدروجينية بينهما.
+The picture is cut into tiles, and the words look at them to find the answer	تُقطَّع الصورة إلى مربعات، وتنظر الكلمات إليها لتجد الإجابة
+The picture is cut into tiles. Each floor is one layer in which the tiles look at each other	تُقطَّع الصورة إلى مربعات. كل طابق طبقة تنظر فيها المربعات بعضها إلى بعض
+The piece of DNA being copied, between the two primers.	قطعة DNA التي تُنسخ، بين البادئين.
+The poly-A tail: a long run of A's that keeps the copy alive longer in the cell.	ذيل عديد A: سلسلة طويلة من حروف A تُطيل بقاء النسخة في الخلية.
+The position must lie in 1–{}	يجب أن يقع الموضع بين 1 و{}
+The raw RNA copy of the gene, exons and introns together.	نسخة RNA الخام من الجين، بالإكسونات والإنترونات معًا.
+The same input once more	المدخل نفسه مرة أخرى
+The second backbone, running the opposite way to the first.	الهيكل الثاني، ويسير في عكس اتجاه الأول.
+The sequence after the change.	التسلسل بعد التغيير.
+The sequence as it was.	التسلسل كما كان.
+The sequence you have.	التسلسل الذي لديك.
+The small subunit: it holds the messenger RNA and checks that each tRNA really fits the codon.	الوحدة الصغيرة: تمسك RNA الرسول وتتحقق من أن كل tRNA يناسب الكودون فعلًا.
+The small tiles are the other rows.	المربعات الصغيرة هي بقية الصفوف.
+The sound flows from one side to the other, and each layer hears more of what it means	يسري الصوت من جانب إلى آخر، وكل طبقة تسمع المزيد من معناه
+The sugar-and-phosphate backbone: the rail the bases hang from.	هيكل السكر والفوسفات: القضيب الذي تتدلى منه القواعد.
+The twenty letters the guide RNA matches.	الحروف العشرون التي يطابقها RNA الدليل.
+The whole set has {} rows; a part of them is here.	عدد صفوف المجموعة كلها {}؛ وهنا جزء منها.
+There is no process called {}	لا توجد عملية باسم {}
+Thinking	يفكّر
+This intron is being cut out now.	يُقصّ هذا الإنترون الآن.
+This is the TATA box of the promoter.	هذا هو صندوق TATA في المحفّز.
+This is the codon being read now.	هذا هو الكودون الذي يُقرأ الآن.
+This is the start codon, AUG.	هذا هو كودون البدء AUG.
+This is the stop codon: no amino acid fits it.	هذا هو كودون التوقف: لا يناسبه أي حمض أميني.
+This letter has no partner of its own.	ليس لهذا الحرف ما يقابله.
+This part is the gene that is copied.	هذا الجزء هو الجين الذي يُنسخ.
+This piece is an exon and stays in the finished copy.	هذه القطعة إكسون، وتبقى في النسخة النهائية.
+This piece is an intron and will be cut out.	هذه القطعة إنترون، وستُقصّ.
+Transcription	النسخ
+Travel with a word up through the layers	سافر مع كلمة صعودًا عبر الطبقات
+Turn it up or down and run again	زِده أو قلّله ثم أعد التشغيل
+Typical of its group: among the closest to its middle	ممثّل لمجموعته: من أقربها إلى مركزها
+Typical rows: {}	صفوف ممثّلة: {}
+U: uracil, in RNA	U: يوراسيل، في RNA
+Unlike its group: {} of the {} rows most like it are in “{}”	لا يشبه مجموعته: {} من الصفوف الـ {} الأكثر شبهًا به في «{}»
+Unusual: it stands far from every other row	غير مألوف: يقف بعيدًا عن كل الصفوف الأخرى
+What can I do	ماذا يمكنني أن أفعل
+What does this part do?	ماذا يفعل هذا الجزء؟
+What goes in is on the left. It passes through one layer after the other, and the answer comes out on the right	ما يدخل على اليسار. يمر عبر الطبقات واحدة بعد الأخرى، وتخرج الإجابة على اليمين
+What the colours stand for	ما تدل عليه الألوان
+What you can do with what is in front of you	ما يمكنك فعله بما هو أمامك
+Where both strands are cut: three bases in from the PAM. The cell must now repair it.	موضع قطع الشريطين معًا: على بعد ثلاث قواعد من PAM. على الخلية الآن أن تصلحه.
+Which parts the answer depended on most	الأجزاء التي اعتمدت عليها الإجابة أكثر من غيرها
+Why is the answer this one?	لماذا كانت هذه هي الإجابة؟
+Write your own question	اكتب سؤالك أنت
+You are outside again	عدت إلى الخارج
+Your text, letter by letter	نصك، حرفًا بحرف
+a few words and {} numbers	بضع كلمات وعدد من الأرقام ({})
+a few words and {} numbers, with a label	بضع كلمات وعدد من الأرقام ({})، مع تصنيف
+a long text	نص طويل
+a long text with a label	نص طويل مع تصنيف
+a picture	صورة
+a picture with a label	صورة مع تصنيف
+a short text	نص قصير
+a short text with a label	نص قصير مع تصنيف
+a sound	صوت
+a sound with a label	صوت مع تصنيف
+adenine	أدينين
+base {}	القاعدة {}
+blades	الشفرتان
+cap	القلنسوة
+cut	القطع
+cytosine	سيتوسين
+frameshift	إزاحة الإطار
+gel	هلام
+guanine	غوانين
+intron	إنترون
+intron being cut	إنترون يُقصّ
+large subunit	الوحدة الكبيرة
+missense	طفرة مغلِّطة
+nonsense	طفرة هرائية
+one point of a network, linked to others	نقطة واحدة من شبكة، مرتبطة بغيرها
+pair number	زوج رقم
+pieces in all	قطعة إجمالًا
+poly-A	ذيل عديد A
+site	موقع القطع
+small subunit	الوحدة الصغيرة
+start codon lost	فقدان كودون البدء
+thymine	ثايمين
+unknown base	قاعدة غير معروفة
+uracil	يوراسيل
+values in {} columns	قيم في أعمدة عددها {}
+{} bases	{} قاعدة
+{} bp	{} bp
+{} buried pairs	أزواج مدفونة: {}
+{} copies	النسخ: {}
+{} letters	{} حرفًا
+{} numbers with a label	أرقام عددها {} مع تصنيف
+{} of the anticodon. It pairs with the codon's own base, which is how the right amino acid is chosen.	{} من الكودون المضاد. يقترن بقاعدة الكودون المقابلة، وهكذا يُختار الحمض الأميني الصحيح.
+{} rows. One row is {}.	عدد الصفوف: {}. كل صف: {}.
+{}, with the rows of each: {}	{}، مع صفوف كل منها: {}

@@ -8,11 +8,11 @@
 #! status = complete
 # English	translation — one string per line, tab-separated (\n is a line break)
 % sure	% مطمئن
-+ Add an endpoint	+ افزودن endpoint
++ Add an endpoint	+ افزودن نقطهٔ پایانی
 57 subjects of exam questions, four choices (A–D)	سؤال‌های امتحانی از ۵۷ درس، چهار گزینه (A–D)
 A file	یک فایل
 A picture (png, jpg, heic…) — or drop one here	یک تصویر (png، jpg، heic…) — یا آن را اینجا رها کنید
-A prompt to look at	یک prompt برای بررسی
+A prompt to look at	پرامپت برای بررسی
 A sentence to translate	یک جمله برای ترجمه
 API key	کلید API
 About	درباره
@@ -32,17 +32,17 @@ Asking {}	در حال پرسیدن از {}
 Asking {} (step {})	در حال پرسیدن از {} (گام {})
 Asking…	در حال پرسیدن…
 Assistant	دستیار
-Assistant sees the screen	دستیار صفحه را می‌بیند
-Assistant uses tools	دستیار از ابزارها استفاده می‌کند
+Assistant sees the screen	دستیار صفحه را ببیند
+Assistant uses tools	دستیار از ابزارها استفاده کند
 Attention	توجه
-Attribution	Attribution
+Attribution	انتساب
 Available	در دسترس
 Away from…	دور از…
 Back to average	بازگشت به میانگین
 Bandwidth	پهنای باند
 Benchmark	بنچمارک
 Bits per token	بیت به ازای هر توکن
-Built in Rust, with no third-party code: its own engine, file readers, chat templates and interface.	ساخته‌شده با Rust، بدون کد شخص ثالث: موتور، خواننده‌های فایل، قالب‌های گفتگو و رابط کاربری خودش.
+Built in Rust, with no third-party code: its own engine, file readers, chat templates and interface.	ساخته‌شده با Rust و بدون کد شخص ثالث: موتور، خواننده‌های فایل، قالب‌های گفتگو و رابط کاربری همه از خودش است.
 Bytes read per generated token	بایت خوانده‌شده به ازای هر توکن تولیدی
 CHOICES	گزینه‌ها
 CONFIDENCE	اطمینان
@@ -78,7 +78,7 @@ Corrupted prompt (same number of tokens)	prompt مخدوش (همان تعداد 
 Cosine	کسینوس
 Could not listen on port {}: {}	گوش دادن روی درگاه {} ممکن نشد: {}
 Could not reach the provider. {}	دسترسی به ارائه‌دهنده ممکن نشد. {}
-Could not store the key.	ذخیره کلید ممکن نشد.
+Could not store the key.	ذخیرهٔ کلید ممکن نشد.
 Custom multiple choice	چندگزینه‌ای سفارشی
 Dark	تیره
 Decode: token {} · {} tok/s · prefill {} tokens in {}s ({} tok/s)	رمزگشایی: توکن {} · {} tok/s · prefill ‏{} توکن در {} ثانیه ({} tok/s)
@@ -116,7 +116,7 @@ Explain how attention works in one paragraph.	در یک بند توضیح بده
 Explain the Heads view: what kinds of attention heads this model has, where they sit, and what that tells us about how it works.	نمای Heads را توضیح بده: این مدل چه نوع attention headهایی دارد، کجا قرار دارند و این درباره نحوه کارش چه می‌گوید.
 Explain this	این را توضیح بده
 Explain what the current view is showing me.	توضیح بده نمای فعلی چه چیزی به من نشان می‌دهد.
-Export…	خروجی گرفتن…
+Export…	برون‌ریزی…
 Feature size: how large each patch's vector has grown after this layer. Big values mark patches the model found a lot to say about.	اندازه ویژگی: بردار هر patch پس از این لایه چقدر بزرگ شده است. مقادیر بزرگ patchهایی را نشان می‌دهند که مدل درباره‌شان حرف زیادی داشته است.
 Fetching {} rows {}–{}	در حال دریافت {}، سطرهای {}–{}
 Filter tensors	فیلتر تنسورها
@@ -133,12 +133,12 @@ Following every token	در حال دنبال کردن هر توکن
 For mixture-of-experts models: where the experts are and how alike they are	برای مدل‌های mixture-of-experts: expertها کجا هستند و چقدر به هم شبیه‌اند
 For mixture-of-experts models: which experts each token is sent to	برای مدل‌های mixture-of-experts: هر توکن به کدام expertها فرستاده می‌شود
 For the next token, how much each layer's attention and feed-forward output raised (orange) or lowered (blue) its score, read through the output head.	برای توکن بعدی، خروجی attention و feed-forward هر لایه امتیازش را چقدر بالا برد (نارنجی) یا پایین آورد (آبی)، خوانده‌شده از طریق output head.
-Forget	فراموش کن
+Forget	فراموش کردن
 Format	قالب
-Frames per second of Live recordings.	فریم بر ثانیه ضبط‌های Live.
+Frames per second of Live recordings.	تعداد فریم در ثانیه برای ضبط‌های نمای زنده.
 From input to output	از ورودی تا خروجی
 Full	کامل
-Full keeps every pixel of a Retina screen; half makes smaller files.	کامل همه پیکسل‌های صفحه Retina را نگه می‌دارد؛ نصف فایل‌های کوچک‌تری می‌سازد.
+Full keeps every pixel of a Retina screen; half makes smaller files.	کامل همهٔ پیکسل‌های صفحهٔ Retina را نگه می‌دارد؛ نصف فایل‌های کوچک‌تری می‌سازد.
 Galaxy	کهکشان
 General	عمومی
 Generation speed limit from bandwidth	سقف سرعت تولید بر اساس پهنای باند
@@ -149,17 +149,17 @@ HEADS	HEADها
 HEAT	حرارت
 Half	نصف
 Hardware	سخت‌افزار
-Heads	Heads
+Heads	هدها
 Health	سلامت
 Held in memory when loaded	در حافظه هنگام بارگذاری
 How a model like this one is trained, in plain words, and the code to train or fine-tune it	مدلی مانند این چگونه آموزش می‌بیند، به زبان ساده، و کد آموزش یا fine-tune آن
 How alike the experts are, per layer (mean cosine similarity)	شباهت expertها به یکدیگر در هر لایه (میانگین شباهت کسینوسی)
 How different each expert is from the others	هر expert چقدر با بقیه فرق دارد
-How fast Live plays tokens when it starts.	سرعت پخش توکن‌ها هنگام شروع Live.
+How fast Live plays tokens when it starts.	سرعت پخش توکن‌ها هنگام شروع نمای زنده.
 How it learns	چگونه یاد می‌گیرد
 How many cores the engine uses. Fewer leaves the computer more responsive. Applies the next time ModelDive starts.	تعداد هسته‌هایی که موتور به کار می‌برد. کمتر، رایانه را پاسخ‌گوتر نگه می‌دارد. از اجرای بعدی ModelDive اعمال می‌شود.
-How many layers the logit lens reads at each step. More is slower.	تعداد لایه‌هایی که logit lens در هر گام می‌خواند. بیشتر یعنی کندتر.
-How many recently opened models the start page lists.	تعداد مدل‌های اخیراً بازشده‌ای که صفحه شروع فهرست می‌کند.
+How many layers the logit lens reads at each step. More is slower.	تعداد لایه‌هایی که عدسی لاجیت در هر گام می‌خواند. بیشتر یعنی کندتر.
+How many recently opened models the start page lists.	تعداد مدل‌های اخیراً بازشده‌ای که صفحهٔ شروع فهرست می‌کند.
 How much attention each patch receives from all the others in this layer, averaged. Bright patches are what the model is 'looking at'.	میانگین attention که هر patch در این لایه از همه patchهای دیگر می‌گیرد. patchهای روشن جایی‌اند که مدل «نگاه می‌کند».
 How often each expert is chosen in each layer, and, for one layer, which experts every token goes to.	هر expert در هر لایه چند بار انتخاب می‌شود و، برای یک لایه، هر توکن به کدام expertها می‌رود.
 How surprised the model is by a text, token by token (lower is better)	مدل از یک متن چقدر غافلگیر می‌شود، توکن به توکن (کمتر بهتر است)
@@ -192,7 +192,7 @@ Larger than this computer's memory: it will run from disk, slowly, and may stall
 Largest	بزرگ‌ترین
 Largest difference	بیشترین تفاوت
 Layer guesses	حدس‌های لایه‌ها
-Layer {}	لایه {}
+Layer {}	لایهٔ {}
 Layer {} of {}	لایه {} از {}
 Layer {}, head {}	لایه {}، head ‏{}
 Layer {}: expert × expert similarity (click a bar above)	لایه {}: شباهت expert × expert (روی یک میله در بالا کلیک کنید)
@@ -209,25 +209,25 @@ List three uses of a transformer model.	سه کاربرد مدل transformer ر�
 Listen	گوش بده
 Listening: spectrogram	در حال گوش دادن: طیف‌نگاره
 Listing models	در حال فهرست کردن مدل‌ها
-Live	Live
-Live & recording	Live و ضبط
+Live	زنده
+Live & recording	نمای زنده و ضبط
 Loading the model	در حال بارگذاری مدل
 Loading the speech model	در حال بارگذاری مدل گفتار
 Loading the translator	در حال بارگذاری مترجم
 Loading the vision encoder	در حال بارگذاری vision encoder
-Logit lens	عدسی لوجیت
+Logit lens	عدسی لاجیت
 Longest answer	طولانی‌ترین پاسخ
 Look	ببین
 Look inside	نگاهی به درون
 Look inside a model	نگاهی به درون یک مدل
 Looking up…	در حال جستجو…
 MATH	ریاضی
-Made by Afify Enterprises · {}	ساخته Afify Enterprises · {}
+Made by Afify Enterprises · {}	ساختهٔ Afify Enterprises · {}
 Mapping the vocabulary into a galaxy	در حال چیدن واژگان در یک کهکشان
 Mean	میانگین
 Mean size	میانگین اندازه
 Measure	اندازه‌گیری
-Memory ModelDive is using now (weights are read from disk as needed, so this stays well below the file size)	حافظه‌ای که ModelDive اکنون مصرف می‌کند (وزن‌ها هنگام نیاز از دیسک خوانده می‌شوند، پس این مقدار بسیار کمتر از اندازه فایل می‌ماند)
+Memory ModelDive is using now (weights are read from disk as needed, so this stays well below the file size)	حافظه‌ای که ModelDive اکنون مصرف می‌کند (وزن‌ها هنگام نیاز از دیسک خوانده می‌شوند، پس این مقدار بسیار کمتر از اندازهٔ فایل می‌ماند)
 Memory to run	حافظه برای اجرا
 Memory · {} free	حافظه · {} آزاد
 Memory, if the model runs now	حافظه، اگر مدل اکنون اجرا شود
@@ -273,8 +273,8 @@ Only in this model	فقط در این مدل
 Open a model file or folder: safetensors, GGUF, PyTorch, ONNX, NumPy or MLX. ModelDive reads it in place, without loading it all into memory, and runs it with its own engine.	یک فایل یا پوشه مدل باز کنید: safetensors، GGUF، PyTorch، ONNX، NumPy یا MLX. ModelDive آن را درجا و بدون بارگذاری کامل در حافظه می‌خواند و با موتور خودش اجرا می‌کند.
 Open a model to see what it needs.	یک مدل باز کنید تا ببینید به چه نیاز دارد.
 Open a model…	باز کردن مدل…
-Open any AI model and look inside it: its files, architecture and weights, the tokenizer and embeddings, and what happens inside while it runs — attention, the logit lens, attribution, experts, patching, steering and a live view of every step. One native app with its own engine, reading models in place without loading them all into memory.	هر مدل هوش مصنوعی را باز کنید و درونش را ببینید: فایل‌ها، معماری و وزن‌ها، tokenizer و embeddingها، و آنچه هنگام اجرا درونش رخ می‌دهد — attention، logit lens، attribution، expertها، patching، steering و نمای زنده هر گام. یک برنامه بومی با موتور خودش که مدل‌ها را درجا و بدون بارگذاری کامل در حافظه می‌خواند.
-Open source · MIT License	متن‌باز · MIT License
+Open any AI model and look inside it: its files, architecture and weights, the tokenizer and embeddings, and what happens inside while it runs — attention, the logit lens, attribution, experts, patching, steering and a live view of every step. One native app with its own engine, reading models in place without loading them all into memory.	هر مدل هوش مصنوعی را باز کنید و درونش را ببینید: فایل‌ها، معماری و وزن‌ها، توکن‌ساز و تعبیه‌ها، و آنچه هنگام اجرا درونش رخ می‌دهد — توجه، عدسی لاجیت، انتساب، متخصص‌ها، وصله‌زنی، هدایت و نمای زندهٔ هر گام. یک برنامهٔ بومی با موتور خودش که مدل‌ها را درجا و بدون بارگذاری کامل در حافظه می‌خواند.
+Open source · MIT License	متن‌باز · پروانهٔ MIT
 OpenAI-compatible	سازگار با OpenAI
 Opening	در حال باز کردن
 Open…	باز کردن…
@@ -285,7 +285,7 @@ Parameters	پارامترها
 Paste text the model should know. Perplexity is how many tokens it hesitates between, on average; each token is coloured by its surprise.	متنی را بچسبانید که مدل باید بداند. سرگشتگی یعنی مدل به‌طور میانگین میان چند توکن مردد است؛ هر توکن بر اساس میزان غافلگیری‌اش رنگ می‌گیرد.
 Paste the text to score	متن مورد ارزیابی را بچسبانید
 Patch	Patch
-Patching	Patching
+Patching	وصله‌زنی
 Peak while running (estimate)	اوج هنگام اجرا (برآورد)
 Perplexity	سرگشتگی
 Pick a cloud or local endpoint in the assistant's providers first.	ابتدا یک endpoint ابری یا محلی را از میان ارائه‌دهندگان دستیار انتخاب کنید.
@@ -294,7 +294,7 @@ Pick one on the left to see its values: their spread, a picture of the matrix, a
 Picture	تصویر
 Pink layers attend over the whole picture; blue ones within windows	لایه‌های صورتی به کل تصویر توجه می‌کنند؛ آبی‌ها درون پنجره‌ها
 Plain	ساده
-Port	درگاه
+Port	پورت
 Power-law α	قانون توانی α
 Prefill: reading {} prompt tokens	Prefill: در حال خواندن {} توکن prompt
 Preparing the engine	در حال آماده‌سازی موتور
@@ -306,12 +306,12 @@ Problem {} of {} · {} right so far	مسئله {} از {} · تاکنون {} د�
 Prompt processing and generation speed, llama-bench style (pp/tg tokens per second, mean ± sd).	سرعت پردازش prompt و تولید، به سبک llama-bench (توکن بر ثانیه pp/tg، میانگین ± انحراف معیار).
 Prompt to continue	prompt برای ادامه دادن
 Push on “{}” from each layer	هل دادن به سوی «{}» از هر لایه
-Put every setting back to its default (keys are not touched).	همه تنظیمات را به پیش‌فرض برگردان (کلیدها دست نمی‌خورند).
+Put every setting back to its default (keys are not touched).	همهٔ تنظیمات را به پیش‌فرض برگردان (کلیدها دست نمی‌خورند).
 Put two models side by side: which tensors changed, by how much, and which are the same	دو مدل را کنار هم بگذارید: کدام تنسورها تغییر کرده‌اند، چقدر، و کدام یکسان‌اند
 QUALITY	کیفیت
 Question {} of {} · accuracy so far {}%	سؤال {} از {} · دقت تاکنون {}٪
 Quick sample	نمونه سریع
-RAM {} of {}	RAM ‏{} از {}
+RAM {} of {}	رم {} از {}
 READY	آماده
 Rate limited ({}). {}	محدودیت نرخ ({}). {}
 Reading every layer	در حال خواندن همه لایه‌ها
@@ -331,7 +331,7 @@ Record the Live view to an MP4 video (Settings → Live & recording for frame ra
 Recording every head	در حال ثبت همه headها
 Recording frame rate	نرخ فریم ضبط
 Recording saved to {}	ضبط در {} ذخیره شد
-Recording size	اندازه ضبط
+Recording size	اندازهٔ ضبط
 Relative change	تغییر نسبی
 Remove	حذف
 Repetition penalty	جریمه تکرار
@@ -352,7 +352,7 @@ SPEED	سرعت
 STREAM	جریان
 Sampling	نمونه‌برداری
 Save	ذخیره
-Save recordings to	ذخیره ضبط‌ها در
+Save recordings to	ذخیرهٔ ضبط‌ها در
 Saved on this computer as you change them.	با هر تغییر روی همین رایانه ذخیره می‌شوند.
 Scoring every head	در حال امتیازدهی به همه headها
 Scoring every token	در حال امتیازدهی به همه توکن‌ها
@@ -365,11 +365,11 @@ Send a description of the current view along with your question.	شرحی از �
 Serve	ارائه
 Set a model name for {} first (Settings → Assistant).	ابتدا یک نام مدل برای {} تعیین کنید (تنظیمات ← دستیار).
 Settings	تنظیمات
-Settings folder	پوشه تنظیمات
+Settings folder	پوشهٔ تنظیمات
 Settings reset.	تنظیمات بازنشانی شد.
 Share of “{}” over “{}” brought back (last layer at the top)	سهم «{}» نسبت به «{}» که بازگردانده شد (لایه آخر در بالا)
 Show	نمایش
-Show all {}	نمایش همه {}
+Show all {}	نمایش همهٔ {}
 Show fewer	نمایش کمتر
 Show the model a picture and watch each layer: which patches it attends to, and how its features grow	تصویری به مدل نشان دهید و هر لایه را تماشا کنید: به کدام patchها توجه می‌کند و ویژگی‌هایش چگونه رشد می‌کنند
 Shown directions explain {}% of the spread	جهت‌های نمایش‌داده‌شده {}٪ از پراکندگی را توضیح می‌دهند
@@ -379,7 +379,7 @@ Size on disk	اندازه روی دیسک
 Skewness	چولگی
 Smallest	کوچک‌ترین
 Something went wrong: {}	مشکلی پیش آمد: {}
-Speaks	سخن می‌گوید
+Speaks	پروتکل
 Spectrum	طیف
 Speech to text	گفتار به متن
 Speed	سرعت
@@ -389,9 +389,9 @@ Spread (std)	پراکندگی (انحراف معیار)
 Stable rank	رتبه پایدار
 Standard tests on the open model, scored the way the open-source harnesses score them. Every result is kept, with the settings that made it.	آزمون‌های استاندارد روی مدل باز، با همان روشی امتیازدهی می‌شوند که ابزارهای ارزیابی متن‌باز به کار می‌برند. هر نتیجه همراه تنظیماتی که آن را ساخته نگه داشته می‌شود.
 Start	شروع
-Start over	از نو
+Start over	شروع دوباره
 Steered	هدایت‌شده
-Steering	Steering
+Steering	هدایت
 Stop	توقف
 Stop recording and save the video	توقف ضبط و ذخیره ویدیو
 Strength {}	شدت {}
@@ -422,7 +422,7 @@ Text	متن
 Text generation	تولید متن
 Text to cut into tokens	متنی برای بریدن به توکن‌ها
 Text to score	متن مورد ارزیابی
-That did not work	کار نکرد
+That did not work	نشد
 That token is empty	آن توکن خالی است
 The Keychain is the safe choice. A private file (readable only by you) avoids Keychain prompts when ModelDive is rebuilt.	Keychain انتخاب امن است. یک فایل خصوصی (که فقط شما می‌توانید بخوانید) از درخواست‌های Keychain هنگام بازسازی ModelDive جلوگیری می‌کند.
 The Keychain refused to store the key. You can keep keys in a private file instead (Settings → Assistant).	Keychain از ذخیره کلید خودداری کرد. می‌توانید کلیدها را به‌جای آن در یک فایل خصوصی نگه دارید (تنظیمات ← دستیار).
@@ -473,7 +473,7 @@ Two prompts of the same length that differ in one fact. Each cell copies the cle
 Type anything: each coloured piece is one token, the unit the model reads and writes.	هر چیزی بنویسید: هر قطعه رنگی یک توکن است، واحدی که مدل می‌خواند و می‌نویسد.
 Using the app's tools	در حال استفاده از ابزارهای برنامه
 Values	مقادیر
-Version {}	نسخه {}
+Version {}	نسخهٔ {}
 Vision encoder	Vision encoder
 WHAT IT HEARS · log-mel spectrogram, 30 s window	آنچه می‌شنود · طیف‌نگاره log-mel، پنجره ۳۰ ثانیه‌ای
 WOULD SAY	خواهد گفت
@@ -509,8 +509,8 @@ Your own JSONL, JSON or CSV with question, choices and answer (index, letter or 
 Your {} API key	کلید API ‏{} شما
 Zeros	صفرها
 a name	یک نام
-all {}	همه {}
-allow tools	اجازه ابزارها
+all {}	همهٔ {}
+allow tools	اجازهٔ استفاده از ابزارها
 also ask {} {} the same questions (compare)	همین سؤال‌ها را از {} {} هم بپرس (مقایسه)
 also weighed: {}	موارد سنجیده‌شده دیگر: {}
 at once	هم‌زمان
@@ -530,7 +530,7 @@ drag to turn · scroll or pinch to zoom · double-click to reset	برای چرخ
 duplicate token	توکن تکراری
 easier grade-school science questions	سؤال‌های علوم دبستانی ساده‌تر
 embed	embed
-every layer	همه لایه‌ها
+every layer	همهٔ لایه‌ها
 expected {} · got {}	انتظار {} · دریافت {}
 expert {}	expert ‏{}
 expert {} vs {}: {}	expert ‏{} در برابر {}: {}
@@ -542,18 +542,18 @@ generated (tg)	تولیدشده (tg)
 grade-school maths word problems (exact final number)	مسائل کلامی ریاضی دبستان (عدد نهایی دقیق)
 grade-school science questions that need reasoning	سؤال‌های علوم دبستانی که استدلال می‌خواهند
 guesses	حدس‌ها
-head {}	head ‏{}
+head {}	هد {}
 head {}: “{}” → “{}”  {}%	head ‏{}: «{}» → «{}»  {}٪
 hover a row for detail	برای جزئیات نشانگر را روی یک سطر ببرید
 in the prompt	در prompt
-include what is on screen	آنچه روی صفحه است را هم بفرست
-induction	induction
+include what is on screen	آنچه روی صفحه است هم فرستاده شود
+induction	القا (induction)
 it stopped unexpectedly	به‌طور غیرمنتظره متوقف شد
 key ✓	کلید ✓
 labels	برچسب‌ها
 last {} s	{} ثانیه اخیر
 layer	لایه
-layer {}	لایه {}
+layer {}	لایهٔ {}
 layer {}, expert {}: {}% on average	لایه {}، expert ‏{}: به‌طور میانگین {}٪
 layer {}, head {}	لایه {}، head ‏{}
 layer {}, head {}\nputs {}% on one token	لایه {}، head ‏{}\n{}٪ را روی یک توکن می‌گذارد
@@ -582,7 +582,7 @@ patch row {}, column {}\n{}% of the attention · click to ask what this patch lo
 physical common sense: which way to do something	عقل سلیم فیزیکی: کاری را از کدام راه انجام دهیم
 previous token	توکن قبلی
 probability	احتمال
-prompt	prompt
+prompt	پرامپت
 prompt tokens (pp)	توکن‌های prompt (pp)
 prompt {} · wrote {}	prompt ‏{} · نوشته {}
 questions	سؤال‌ها
@@ -602,7 +602,7 @@ scroll or pinch to zoom · drag to pan · double-click to reset	برای بزر�
 scroll to read back · hover a token for its choices	برای خواندن عقب‌تر پیمایش کنید · برای دیدن گزینه‌های یک توکن نشانگر را رویش ببرید
 sees the whole picture	کل تصویر را می‌بیند
 singular value	مقدار تکین
-some	برخی
+some	بعضی
 speed	سرعت
 stars	ستاره
 stream size {}	اندازه جریان {}
@@ -794,7 +794,7 @@ Image classification	دسته‌بندی تصویر
 Object detection	تشخیص اشیا
 Captioning	توصیف تصویر
 Text-to-image	متن به تصویر
-Video	ویدیو
+Video	ویدئو
 Tabular	جدولی
 Time series	سری‌های زمانی
 RL trajectories	مسیرهای یادگیری تقویتی
@@ -1431,15 +1431,15 @@ Cancelled	لغو شد
 Choose a test	یک آزمون انتخاب کنید
 Chosen: layer {}, head {}	انتخاب‌شده: لایه {}، سر {}
 Clear the conversation	پاک کردن گفتگو
-Click for every running job	برای دیدن همه کارهای در حال اجرا کلیک کنید
+Click for every running job	برای دیدن همهٔ کارهای در حال اجرا کلیک کنید
 Convert	تبدیل
 Evaluate	ارزیابی
 Explain the next token again	توکن بعدی را دوباره توضیح بده
 Filter the tensors	فیلتر کردن تانسورها
-Filter views	فیلتر نماها
+Filter views	فیلتر کردن نماها
 Forward	جلو
 Go to a view or run an action…	رفتن به یک نما یا اجرای یک کار…
-Inspect	بازرسی
+Inspect	بررسی
 Measure the speed	سرعت را بسنج
 Open in…	باز کردن در…
 Patch every layer and position	وصله کردن هر لایه و هر موقعیت
@@ -1456,7 +1456,7 @@ Show the glossary	نمایش واژه‌نامه
 Start the test	شروع آزمون
 Too little memory is free to run this now. Close other apps or wait for the running job, then try again.	حافظه آزاد برای اجرای این کار در حال حاضر بسیار کم است. برنامه‌های دیگر را ببندید یا منتظر کار در حال اجرا بمانید، سپس دوباره امتحان کنید.
 Train	آموزش
-Try again	دوباره امتحان کنید
+Try again	تلاش دوباره
 Understand	فهم
 Waiting for the model (another job is using it)	در انتظار مدل (کار دیگری از آن استفاده می‌کند)
 Back to the start	بازگشت به ابتدا
@@ -1465,7 +1465,7 @@ Close	بستن
 Every stored run, to compare two of the same kind	هر اجرای ذخیره‌شده، برای مقایسهٔ دو اجرای هم‌نوع
 History	تاریخچه
 Level	سطح
-Nothing yet: benchmarks, generations in Live and perplexity measurements appear here.	هنوز چیزی نیست: بنچمارک‌ها، تولیدهای Live و سنجش‌های سرگشتگی اینجا نمایش داده می‌شوند.
+Nothing yet: benchmarks, generations in Live and perplexity measurements appear here.	هنوز چیزی نیست: بنچمارک‌ها، تولیدهای نمای زنده و سنجش‌های سرگشتگی اینجا نمایش داده می‌شوند.
 One step back	یک گام به عقب
 Open in {}	باز کردن در {}
 Problem	مشکل
@@ -1583,7 +1583,7 @@ Model family	خانوادهٔ مدل
 {}% confidence	اطمینان {}٪
 Runs in ModelDive: {}	در ModelDive اجرا می‌شود: {}
 Runs in part: {}	بخشی اجرا می‌شود: {}
-Inspect only — runner not built yet	فقط بررسی — اجراکننده هنوز ساخته نشده
+Inspect only — runner not built yet	فقط برای بررسی — اجراکننده هنوز ساخته نشده
 No evidence: no configuration, card or recognisable tensor names	بی‌شاهد: نه پیکربندی، نه کارت، نه نام تنسور شناخته‌شده
 Clues pointing elsewhere: {}	{} شاهد به جای دیگری اشاره کرد
 A network error stopped the request.	یک خطای شبکه درخواست را متوقف کرد.
@@ -1612,8 +1612,8 @@ Keeping a local copy	در حال نگه‌داشتن نسخهٔ محلی
 Library	کتابخانه
 Licence	مجوز
 Likes	پسندها
-Load again	بارگیری دوباره
-Loading was cancelled	بارگیری لغو شد
+Load again	بارگذاری دوباره
+Loading was cancelled	بارگذاری لغو شد
 Local copy kept in {}	نسخهٔ محلی در {} نگه داشته شد
 Message	پیام
 No connection to Hugging Face, and this part is not in the cache yet.	اتصالی به Hugging Face نیست و این بخش هنوز در حافظهٔ نهان نیست.
@@ -1641,8 +1641,8 @@ Search the Hub or paste a repository id (owner/name) or a huggingface.co link. T
 Searching Hugging Face	در حال جستجو در Hugging Face
 Shown from the cache	نمایش از حافظهٔ نهان
 Starred	ستاره‌دار
-Stream into memory	جریان به حافظه
-Stream into memory instead	به‌جای آن جریان به حافظه
+Stream into memory	خواندن جریانی در حافظه
+Stream into memory instead	به‌جای آن، خواندن جریانی در حافظه
 Task	وظیفه
 The server's answer does not match what was asked, so it was not used.	پاسخ سرور با درخواست مطابقت نداشت، پس استفاده نشد.
 This model is on Hugging Face. Choose how to run it first: stream it into memory, or use hosted inference.	این مدل در Hugging Face است. ابتدا روش اجرا را انتخاب کنید: جریان به حافظه یا استنتاج میزبانی‌شده.
@@ -1836,8 +1836,8 @@ Loading the image model	در حال بارگذاری مدل تصویر
 Reading the image model	در حال خواندن مدل تصویر
 Where the chosen patch looks, per layer and head. Click it again to go back to the class token.	وصلهٔ انتخاب‌شده در هر لایه و هر سر به کجا نگاه می‌کند. برای بازگشت به توکن کلاس دوباره کلیک کنید.
 Where the class token looks in each layer: the patches it gathers its summary from. Click a patch to follow that patch instead.	توکن کلاس در هر لایه به کجا نگاه می‌کند: وصله‌هایی که خلاصه‌اش را از آن‌ها گرد می‌آورد. برای دنبال کردن یک وصله به‌جای آن، روی آن کلیک کنید.
-all heads	همهٔ سرها
-head	سر
+all heads	همهٔ هدها
+head	هد
 head {} · {}% to the extra tokens · click to show it	سر {} · {}٪ به توکن‌های اضافی · برای نمایش کلیک کنید
 {} values · size {}	{} مقدار · اندازه {}
 ViT, DeiT, DINOv2 (with registers, SwiGLU), BEiT and timm vit_*/deit_* image classifiers and encoders (safetensors, PyTorch); the Qwen2.5-VL vision encoder; other designs (Swin, ConvNeXt...) as ONNX graphs	دسته‌بندها و رمزگذارهای تصویر ViT، DeiT، DINOv2 (با ثبات‌ها، SwiGLU)، BEiT و timm vit_*/deit_* (safetensors، PyTorch)؛ رمزگذار بینایی Qwen2.5-VL؛ طرح‌های دیگر (Swin، ConvNeXt…) به‌صورت گراف ONNX
@@ -1911,7 +1911,7 @@ Kept per token	نگه‌داشته در هر توکن
 Longest memory	طولانی‌ترین حافظه
 No recurrent layers	لایه بازگشتی ندارد
 RWKV decays every channel of its state by its own rate (from version 6 on, set by the token itself) and its receptance decides how much of the state is read out. Bright cells keep, dark ones forget.	RWKV هر کانال حالتش را با نرخ خودش میرا می‌کند (از نسخه ۶ این نرخ را خود توکن تعیین می‌کند) و پذیرندگی‌اش تعیین می‌کند چه مقدار از حالت خوانده شود. خانه‌های روشن نگه می‌دارند و تیره‌ها فراموش می‌کنند.
-Read	بخوان
+Read	خواندن
 Read the state again	دوباره خواندن حالت
 Reading the state of every layer	در حال خواندن حالت همه لایه‌ها
 Recurrent state at {} tokens of context	حالت بازگشتی با {} توکن زمینه
@@ -2145,7 +2145,7 @@ without (empty prompt)	بدون (پرامپت خالی)
 {} steps at 256, 384 and 512 px; sizes that do not fit in free memory are skipped	{} گام در ۲۵۶، ۳۸۴ و ۵۱۲ پیکسل؛ اندازه‌هایی که در حافظهٔ آزاد جا نمی‌شوند رد می‌شوند
 ε = ε_uncond + s·(ε_cond − ε_uncond) · mean |cond − uncond| = {} · channel 0	ε = ε_uncond + s·(ε_cond − ε_uncond) · میانگین |cond − uncond| = {} · کانال 0
 Add picture	افزودن تصویر
-Ask	بپرس
+Ask	بپرسید
 Ask about a picture: choose or drop one, type a question and press Ask. The picture is cut into tiles, each tile becomes image tokens beside your words, and the language model answers.	دربارهٔ یک تصویر بپرسید: یکی را انتخاب کنید یا اینجا رها کنید، پرسشی بنویسید و «بپرس» را بزنید. تصویر به کاشی‌هایی بریده می‌شود، هر کاشی کنار واژه‌های شما به توکن‌های تصویر تبدیل می‌شود و مدل زبانی پاسخ می‌دهد.
 Ask about the picture	دربارهٔ تصویر بپرسید
 Decoding the pictures	رمزگشایی تصویرها
@@ -2216,11 +2216,11 @@ Lets other apps and agents use ModelDive on this computer (the Serve view has th
 7 days	۷ روز
 90 days	۹۰ روز
 API clients	کلاینت‌های API
-About the app	درباره برنامه
-Admin: manage client tokens	مدیریت: مدیریت توکن‌های کلاینت
-Allow once	یک بار اجازه بده
+About the app	دربارهٔ برنامه
+Admin: manage client tokens	مدیریت: کنترل توکن‌های کلاینت
+Allow once	فقط همین یک بار
 Allow the model routes without a key on this computer (any program on this Mac can then use the model)	اجازه به مسیرهای مدل بدون کلید روی این رایانه (هر برنامه‌ای روی این مک می‌تواند از مدل استفاده کند)
-Always allow	همیشه اجازه بده
+Always allow	همیشه مجاز
 Always allow this capability for this client	همیشه این قابلیت را برای این کلاینت مجاز کن
 App token	توکن برنامه
 Chart a measure	نمودار یک سنجه
@@ -2233,7 +2233,7 @@ Compare with a model	با یک مدل مقایسه کن
 Cut text into tokens	متن را به توکن‌ها ببُر
 Denied automatically in {} s	رد خودکار تا {} ثانیه دیگر
 Deny	رد
-Done	انجام شد
+Done	تمام
 Expires	انقضا
 Explain a term	توضیح یک اصطلاح
 Files: write files at given paths	فایل‌ها: نوشتن فایل در مسیرهای داده‌شده
@@ -2245,8 +2245,8 @@ Lets other apps and agents use ModelDive on this computer (the Serve view has th
 Make token	ساخت توکن
 Measure perplexity	سنجش سرگشتگی
 Model routes without a key	مسیرهای مدل بدون کلید
-ModelDive app token	توکن برنامه ModelDive
-Modify: workspace, settings, open/close models	تغییر: فضای کار، تنظیمات، باز/بستن مدل‌ها
+ModelDive app token	توکن برنامهٔ ModelDive
+Modify: workspace, settings, open/close models	تغییر: فضای کاری، تنظیمات، باز و بستن مدل‌ها
 Network: the Hub and hosted inference	شبکه: Hub و استنتاج میزبانی‌شده
 Never	هرگز
 New client	کلاینت تازه
@@ -2268,7 +2268,7 @@ Read the report	خواندن گزارش
 Read the score	خواندن امتیاز
 Read the settings	خواندن تنظیمات
 Read the transcript	خواندن متن پیاده‌شده
-Read: inspect the model, views, snapshots	خواندن: بررسی مدل، نماها، تصویرها
+Read: inspect the model, views, snapshots	خواندن: بررسی مدل، نماها و اسنپ‌شات‌ها
 Rename	تغییر نام
 Revoke	ابطال
 Routes: GET /v1/models · POST /v1/chat/completions · POST /v1/completions (streaming and logprobs) · POST /tokenize · POST /detokenize · GET /health. One request runs at a time; the rest wait their turn. They need a client token with the run scope, sent as OpenAI clients do (Authorization: Bearer, the API key setting).	مسیرها: GET /v1/models · POST /v1/chat/completions · POST /v1/completions (پخش جریانی و logprobs) · POST /tokenize · POST /detokenize · GET /health. هر بار یک درخواست اجرا می‌شود؛ بقیه منتظر نوبت می‌مانند. به توکن کلاینت با مجوز run نیاز دارند که مانند کلاینت‌های OpenAI فرستاده می‌شود (Authorization: Bearer، تنظیم کلید API).
@@ -2282,7 +2282,7 @@ Show all settings	نمایش همه تنظیمات
 Show or hide the app token	نمایش یا پنهان کردن توکن برنامه
 Status	وضعیت
 Stop listening	توقف شنیدن
-The OpenAI-compatible routes answer any program on this computer without a token. Off is safer.	مسیرهای سازگار با OpenAI بدون توکن به هر برنامه‌ای روی این رایانه پاسخ می‌دهند. خاموش امن‌تر است.
+The OpenAI-compatible routes answer any program on this computer without a token. Off is safer.	مسیرهای سازگار با OpenAI بدون توکن به هر برنامه‌ای روی این رایانه پاسخ می‌دهند. خاموش بودنش امن‌تر است.
 Token for "{}" — copy it now; it is not shown again.	توکن «{}» — همین حالا کپی کنید؛ دوباره نشان داده نمی‌شود.
 Token ids	شناسه‌های توکن
 Tokens	توکن‌ها
@@ -2292,7 +2292,7 @@ Turn the local API on or off	روشن یا خاموش کردن API محلی
 Watch it run	اجرایش را ببین
 Words or code	واژه یا کد
 active	فعال
-allow without a key on this computer	اجازه بدون کلید روی این رایانه
+allow without a key on this computer	مجاز بدون کلید روی این رایانه
 calls/min	فراخوانی/دقیقه
 expired	منقضی
 in {}	{} دیگر
@@ -2353,13 +2353,13 @@ selection	انتخاب
 tensor	تنسور
 wrong answer	پاسخ نادرست
 {} view	نمای {}
-Ask the assistant about this (it gets the item's data)	از دستیار دربارهٔ این بپرس (داده‌های مورد را می‌گیرد)
-Ask why this failed	بپرس چرا ناموفق بود
+Ask the assistant about this (it gets the item's data)	از دستیار دربارهٔ این بپرسید (داده‌های این مورد به او داده می‌شود)
+Ask why this failed	بپرسید چرا ناموفق بود
 Why did this fail, and how can I fix it?	چرا این ناموفق بود و چطور درستش کنم؟
-⚠ {} failed	⚠ {} ناموفق
+⚠ {} failed	⚠ {} مورد ناموفق
 Jobs that failed: click to see why	کارهای ناموفق: برای دیدن علت کلیک کنید
 Failed	ناموفق
-Dismiss	پنهان کن
+Dismiss	پنهان کردن
 What does this result tell me?	این نتیجه به من چه می‌گوید؟
 result {}	نتیجهٔ {}
 Explain this token: why was the text cut here, and what does the model do with it?	این توکن را توضیح بده: چرا متن اینجا بریده شد و مدل با آن چه می‌کند؟
@@ -3115,7 +3115,7 @@ Compute	محاسبه
 Per-tensor rules (applied after llama.cpp's)	قاعده‌های هر تانسور (پس از قاعده‌های llama.cpp اعمال می‌شوند)
 Add	افزودن
 Recipe name	نام دستور
-Quantise	کوانتیده کن
+Quantise	کوانتیزه کردن
 What each tensor becomes	هر تانسور به چه تبدیل می‌شود
 The plan appears here once the input can be read.	وقتی ورودی خوانا باشد، برنامه اینجا نمایش داده می‌شود.
 Original	اصلی
@@ -3441,7 +3441,7 @@ No training runs yet.	هنوز اجرای آموزشی وجود ندارد.
 Optimiser	بهینه‌ساز
 Optimiser state	وضعیت بهینه‌ساز
 Pause training	توقف موقت آموزش
-Paused	متوقف موقت
+Paused	مکث‌شده
 Per step	هر گام
 Pick two runs to compare	دو اجرا را برای مقایسه انتخاب کنید
 Read the Train state	خواندن وضعیت آموزش
@@ -3499,7 +3499,7 @@ No adapter yet: run a fine-tune first.	هنوز آداپتوری نیست: اب�
 Open a language model first.	ابتدا یک مدل زبانی باز کنید.
 Open in Chat with the adapter	باز کردن در گفتگو با آداپتور
 Pause fine-tuning	توقف موقت تنظیم دقیق
-Prompt	پرسش
+Prompt	پرامپت
 Rejected	ردشده
 Rewards: chosen, rejected and margin	پاداش‌ها: برگزیده، ردشده و فاصله
 Rows with messages, prompt + completion, instruction + output, or text; loss on the assistant's tokens.	ردیف‌هایی با messages، prompt + completion، instruction + output یا text؛ زیان روی توکن‌های دستیار.
@@ -3591,7 +3591,7 @@ edit	ویرایش
 log-odds	لگاریتم بخت
 p(new answer)	p(پاسخ تازه)
 p(old answer)	p(پاسخ قدیمی)
-state	وضعیت
+state	حالت
 + {} more	+ {} مورد دیگر
 A note	یک یادداشت
 A run is going already.	یک اجرا از قبل در جریان است.
@@ -3613,7 +3613,7 @@ Distribute down	توزیع عمودی
 Done (from the cache: inputs unchanged)	انجام شد (از حافظهٔ نهان: ورودی‌ها بی‌تغییر)
 Drag a block from the palette, or double-click it. Drag from an output (right) to an input (left) to wire them; wires are coloured by what they carry and refused when the types do not fit or would make a loop. Select a block to edit its values here. ⌘↩ runs everything, ⇧⌘↩ runs up to the selected block.	یک بلوک را از پالت بکشید یا روی آن دوبار کلیک کنید. برای اتصال، از یک خروجی (راست) به یک ورودی (چپ) بکشید؛ سیم‌ها بر اساس آنچه حمل می‌کنند رنگ می‌گیرند و اگر نوع‌ها جور نباشند یا حلقه بسازند پذیرفته نمی‌شوند. برای ویرایش مقادیر، بلوکی را انتخاب کنید. ⌘↩ همه را اجرا می‌کند و ⇧⌘↩ تا بلوک انتخاب‌شده.
 Drag-and-drop pipelines: every feature of the app is a block; wire them and run the graph.	خط لوله‌های کشیدن و رها کردن: هر قابلیت برنامه یک بلوک است؛ آن‌ها را وصل کنید و گراف را اجرا کنید.
-Export	خروجی
+Export	برون‌ریزی
 Export as a script	خروجی به‌صورت اسکریپت
 Export script	خروجی اسکریپت
 Find a direction → edit → compare	یافتن یک جهت ← ویرایش ← مقایسه
@@ -3879,7 +3879,7 @@ Loss per run, live	زیان هر اجرا، زنده
 Memory to run (bf16)	حافظه برای اجرا (bf16)
 Memory to train	حافظه برای آموزش
 Multimodal	چندوجهی
-Next step	مرحله بعد
+Next step	گام بعدی
 No problems found.	مشکلی یافت نشد.
 No such block.	چنین بلوکی وجود ندارد.
 No such family.	چنین خانواده‌ای وجود ندارد.
@@ -3954,7 +3954,7 @@ Direct cable	کابل مستقیم
 Discovery: announced on the local network ({})	کشف: در شبکهٔ محلی اعلام شده ({})
 Discovery: off ({})	کشف: خاموش ({})
 Enter VR	ورود به VR
-Enter passthrough AR	ورود به AR عبوری
+Enter passthrough AR	ورود به AR با دید اتاق
 Ethernet	Ethernet
 HTTP only	فقط HTTP
 HTTPS on the network	HTTPS روی شبکه
@@ -3984,7 +3984,7 @@ The app said no	برنامه نپذیرفت
 The headset shows a certificate warning the first time: this computer made its own certificate (SHA-256 {}…). Choose Advanced → Continue once; or use the USB cable, which needs none.	هدست بار اول هشدار گواهی نشان می‌دهد: این رایانه گواهی خودش را ساخته است (SHA-256 {}…). یک بار Advanced ← Continue را انتخاب کنید؛ یا از کابل USB استفاده کنید که نیازی به آن ندارد.
 This browser has no WebGL 2	این مرورگر WebGL 2 ندارد
 This computer	این رایانه
-This page is not a secure context: headsets need HTTPS (or the USB cable link) for VR.	این صفحه زمینهٔ امن نیست: هدست‌ها برای VR به HTTPS (یا پیوند کابل USB) نیاز دارند.
+This page is not a secure context: headsets need HTTPS (or the USB cable link) for VR.	این صفحه امن نیست: هدست‌ها برای VR به HTTPS (یا اتصال با کابل USB) نیاز دارند.
 Thunderbolt Bridge	پل Thunderbolt
 Turn headset mode on or off	روشن یا خاموش کردن حالت هدست
 Type the 6-digit code shown in ModelDive (Headset view), or scan its QR code.	کد ۶ رقمی نشان‌داده‌شده در ModelDive (نمای هدست) را تایپ کنید، یا کد QR آن را اسکن کنید.
@@ -3997,7 +3997,7 @@ USB: no headset plugged in (or developer mode is off)	USB: هیچ هدستی و�
 USB: {} — put on the headset and allow USB debugging	USB: {} — هدست را بپوشید و اشکال‌زدایی USB را مجاز کنید
 USB: {} — ready, open {} in the headset	USB: {} — آماده، {} را در هدست باز کنید
 USB: {} — {}	USB: {} — {}
-View in your room	در اتاق خود ببینید
+View in your room	دیدن در اتاق خودتان
 Vision Pro: Safari has VR but no live passthrough yet; “View in your room” shows a still copy of the scene with AR Quick Look.	Vision Pro: ‏Safari از VR پشتیبانی می‌کند ولی هنوز دید عبوری زنده ندارد؛ «در اتاق خود ببینید» با AR Quick Look نسخه‌ای ثابت از صحنه را نشان می‌دهد.
 Walk inside the model in a VR or AR headset (Meta Quest, Vision Pro, Android XR, Pico, PC VR) or a second browser, in step with this window	درون مدل در هدست VR یا AR ‏(Meta Quest، Vision Pro، Android XR، Pico، PC VR) یا مرورگر دوم قدم بزنید، هماهنگ با این پنجره
 Watching now ({})	در حال تماشا ({})
@@ -4157,7 +4157,7 @@ Added to the shelf	به قفسه اضافه شد
 Attention on the picture per layer	توجه روی تصویر در هر لایه
 Attention: layers × positions	توجه: لایه‌ها × موقعیت‌ها
 Bigger	بزرگ‌تر
-Bookmark	نشانک
+Bookmark	نشانک گذاشتن
 Bookmarked	نشانک‌گذاری شد
 Bookmarks	نشانک‌ها
 Choose something first	اول چیزی انتخاب کنید
@@ -4170,41 +4170,41 @@ Detail	جزئیات
 Expand / collapse	باز / بسته کردن
 Filter	فیلتر
 Find	یافتن
-Go inside	ورود به داخل
+Go inside	رفتن به درون
 Head output size (what each head wrote)	اندازه خروجی هد (آنچه هر هد نوشت)
 Heads: strongest weight	هدها: قوی‌ترین وزن
-Hide selection	پنهان کردن انتخاب
+Hide selection	پنهان کردن انتخاب‌شده‌ها
 Inside layer	درون لایه
 Intervene and re-run	مداخله و اجرای دوباره
 Isolate	جدا کردن
-Isolate selection	جدا کردن انتخاب
+Isolate selection	جدا کردن انتخاب‌شده‌ها
 Layer down	لایه پایین
 Layer up	لایه بالا
 Layout	چیدمان
 Layout saved	چیدمان ذخیره شد
 Layouts	چیدمان‌ها
-Lock me	قفل کردن من
-Lock model	قفل کردن مدل
+Lock me	ثابت کردن جای من
+Lock model	ثابت کردن مدل
 MLP output values	مقادیر خروجی MLP
 Manage saved AR rooms	مدیریت اتاق‌های AR ذخیره‌شده
 Menu	منو
-Model locked in the room	مدل در اتاق قفل شد
-Model unlocked	قفل مدل باز شد
+Model locked in the room	جای مدل در اتاق ثابت شد
+Model unlocked	مدل آزاد شد
 No layers in this scene	این صحنه لایه ندارد
 Noise level per step	سطح نویز در هر گام
-Passthrough	عبور تصویر
+Passthrough	دید اتاق
 Patch sizes	اندازه‌های وصله
-Pin run A	سنجاق اجرای A
+Pin run A	سنجاق کردن اجرای A
 Place on a surface	قرار دادن روی سطح
 Placed	قرار گرفت
-Point at a floor or table and press select	به کف یا میز اشاره کنید و انتخاب را بزنید
-Point at a layer, head or token and press select	به لایه، هد یا توکن اشاره کنید و انتخاب را بزنید
-Put back: restored	برگردانده شد: بازیابی شد
+Point at a floor or table and press select	به کف یا میز اشاره کنید و دکمهٔ انتخاب را بزنید
+Point at a layer, head or token and press select	به یک لایه، هد یا توکن اشاره کنید و دکمهٔ انتخاب را بزنید
+Put back: restored	برگشت سر جایش: دوباره فعال شد
 Quality	کیفیت
 Residual stream size per layer	اندازه جریان باقیمانده در هر لایه
 Residual values	مقادیر باقیمانده
 Results	نتایج
-Ride the token	سوار بر توکن
+Ride the token	همراه با توکن
 Room	اتاق
 Room name	نام اتاق
 Rooms	اتاق‌ها
@@ -4212,8 +4212,8 @@ Run A	اجرای A
 Run A pinned: run again to compare	اجرای A سنجاق شد: برای مقایسه دوباره اجرا کنید
 Run a prompt first	اول یک پرامپت اجرا کنید
 Run again	اجرای دوباره
-Save layout	ذخیره چیدمان
-Save room	ذخیره اتاق
+Save layout	ذخیرهٔ چیدمان
+Save room	ذخیرهٔ اتاق
 Scene	صحنه
 Search layers, heads, tokens…	جستجوی لایه‌ها، هدها، توکن‌ها…
 Seated mode	حالت نشسته
@@ -4228,21 +4228,21 @@ Smaller	کوچک‌تر
 Sound (energy per frame)	صدا (انرژی هر فریم)
 Steer this channel	هدایت این کانال
 Strongest MLP channels	قوی‌ترین کانال‌های MLP
-The model is locked	مدل قفل است
+The model is locked	جای مدل ثابت است
 Theme	پوسته
-This headset has no hit test: move the model with the grip	این هدست آزمون برخورد ندارد: مدل را با دستگیره جابه‌جا کنید
+This headset has no hit test: move the model with the grip	این هدست سطح‌ها را تشخیص نمی‌دهد: مدل را با دکمهٔ گرفتن جابه‌جا کنید
 This view cannot intervene	این نما نمی‌تواند مداخله کند
 This view has no prompt to run	این نما پرامپتی برای اجرا ندارد
 Tools	ابزارها
-Top-k next tokens	k توکن برتر بعدی
-Torn off: silenced	کنده شد: خاموش شد
-Unlock me	باز کردن قفل من
-Unlock model	باز کردن قفل مدل
+Top-k next tokens	محتمل‌ترین توکن‌های بعدی (top-k)
+Torn off: silenced	جدا شد: خاموش شد
+Unlock me	آزاد کردن جای من
+Unlock model	آزاد کردن مدل
 Where it looked	کجا را نگاه کرد
 across tokens	در طول توکن‌ها
 audio	صوت
 block	بلوک
-chosen	برگزیده
+chosen	انتخاب‌شده
 cnn	CNN
 cosine	کسینوسی
 dark	تیره
@@ -4268,7 +4268,7 @@ kv	KV
 late layers, averaged over heads	لایه‌های پایانی، میانگین روی هدها
 layers	لایه‌ها
 light	روشن
-logit	لوجیت
+logit	لاجیت
 looks at	نگاه می‌کند به
 map	نقشه
 match	تطابق
@@ -4293,18 +4293,18 @@ similarity	شباهت
 star	ستاره
 stream	جریان
 strongest weight	قوی‌ترین وزن
-terrain	زمین
+terrain	عوارض زمین
 token ▶	توکن ▶
 vision	بینایی
 vlm	VLM
-walk-in	اندازه اتاق
+walk-in	از درون
 width	عرض
 {} layers × {} heads	{} لایه × {} هد
 {} layers × {} positions, strongest looks per layer	{} لایه × {} موقعیت، قوی‌ترین نگاه‌ها در هر لایه
 {} of {} steps	{} از {} گام
 {} sure	{} مطمئن
 ◀ token	◀ توکن
-Comfort vignette	وینیت آسایش
+Comfort vignette	تیره کردن کناره‌ها برای راحتی
 $/M	$/M
 (nothing recorded)	(چیزی ضبط نشده)
 A test is already running.	یک آزمون در حال اجراست.
@@ -4707,7 +4707,7 @@ Any framework	هر چارچوب
 Any licence	هر مجوز
 Author	نویسنده
 Category	دسته
-Choose a variation above.	یک گونه را در بالا انتخاب کنید.
+Choose a variation above.	یکی از گونه‌های بالا را انتخاب کنید.
 Competition	مسابقه
 Competition data	داده‌های مسابقه
 Competition data needs your Kaggle credentials and the competition's rules accepted on kaggle.com.	داده‌های مسابقه به اطلاعات ورود Kaggle شما و پذیرش قوانین مسابقه در kaggle.com نیاز دارد.
@@ -4715,7 +4715,7 @@ Competitions	مسابقه‌ها
 Could not save the credentials	ذخیرهٔ اطلاعات ورود ممکن نشد
 Creative Commons	کریتیو کامنز
 Deadline	مهلت
-Downloading from Kaggle	در حال بارگیری از Kaggle
+Downloading from Kaggle	در حال دانلود از Kaggle
 Forgotten	فراموش شد
 Framework	چارچوب
 Frameworks	چارچوب‌ها
@@ -4747,14 +4747,14 @@ Reading the dataset	در حال خواندن مجموعه‌داده
 Reading the model	در حال خواندن مدل
 Reading the variation's files	در حال خواندن فایل‌های گونه
 Reading {} from Kaggle	در حال خواندن {} از Kaggle
-Reward	پاداش
-Search Kaggle datasets, models (including the former TensorFlow Hub models) and competitions, or paste a kaggle.com link. Model files stay on Kaggle and are read by range; dataset files are downloaded to a cache, which resumes.	در مجموعه‌داده‌ها، مدل‌ها (از جمله مدل‌های پیشین TensorFlow Hub) و مسابقه‌های Kaggle جست‌وجو کنید، یا پیوند kaggle.com را بچسبانید. فایل‌های مدل روی Kaggle می‌مانند و به‌صورت بازه‌ای خوانده می‌شوند؛ فایل‌های داده در حافظهٔ نهانی بارگیری می‌شوند که قابل ادامه است.
-Search Kaggle, or paste a kaggle.com link or kaggle://…	در Kaggle جست‌وجو کنید، یا پیوند kaggle.com یا kaggle://… را بچسبانید
-Search above, or paste a link such as kaggle.com/datasets/uciml/iris.	بالا جست‌وجو کنید، یا پیوندی مانند kaggle.com/datasets/uciml/iris را بچسبانید.
-Searching Kaggle	در حال جست‌وجو در Kaggle
+Reward	جایزه
+Search Kaggle datasets, models (including the former TensorFlow Hub models) and competitions, or paste a kaggle.com link. Model files stay on Kaggle and are read by range; dataset files are downloaded to a cache, which resumes.	در مجموعه‌داده‌ها، مدل‌ها (از جمله مدل‌های پیشین TensorFlow Hub) و مسابقه‌های Kaggle جستجو کنید، یا پیوند kaggle.com را بچسبانید. فایل‌های مدل روی Kaggle می‌مانند و تکه‌تکه خوانده می‌شوند؛ فایل‌های داده در حافظهٔ نهانی دانلود می‌شوند که ادامه‌پذیر است.
+Search Kaggle, or paste a kaggle.com link or kaggle://…	در Kaggle جستجو کنید، یا پیوند kaggle.com یا kaggle://… را بچسبانید
+Search above, or paste a link such as kaggle.com/datasets/uciml/iris.	بالا جستجو کنید، یا پیوندی مانند kaggle.com/datasets/uciml/iris را بچسبانید.
+Searching Kaggle	در حال جستجو در Kaggle
 This competition's rules must be accepted on kaggle.com (Join Competition) before its data can be downloaded.	پیش از بارگیری داده‌های این مسابقه باید قوانین آن را در kaggle.com بپذیرید (Join Competition).
 This model's licence must be accepted on kaggle.com with your account before it can be downloaded.	پیش از بارگیری این مدل باید مجوز آن را با حساب خود در kaggle.com بپذیرید.
-Updated	به‌روزشده
+Updated	آخرین به‌روزرسانی
 Usability	کاربردپذیری
 Variation	گونه
 Variations	گونه‌ها
@@ -4872,7 +4872,7 @@ Inputs	ورودی‌ها
 LM Studio	LM Studio
 Make the fingerprint	ساختن اثر انگشت
 Median correlation {} · {}% of tensors paired	همبستگی میانه {} · {}٪ تنسورها جفت شدند
-Model zoo	باغ‌وحش مدل‌ها
+Model zoo	مجموعهٔ مدل‌ها
 Models compared	مدل‌های مقایسه‌شده
 Models found	مدل‌های یافته‌شده
 Models found so far	مدل‌های یافته‌شده تا اینجا
@@ -4926,7 +4926,7 @@ Credit the authors; share changes under the same licence.	به سازندگان 
 DeepSeek licence	مجوز DeepSeek
 Differs from the Hub	با Hub تفاوت دارد
 Export report	صدور گزارش
-Export report…	صدور گزارش…
+Export report…	برون‌ریزی گزارش…
 Field	میدان
 Files and fingerprints	پرونده‌ها و اثر انگشت‌ها
 Files read	پرونده‌های خوانده‌شده
@@ -5012,12 +5012,12 @@ Exact gradients do not cover this architecture yet	گرادیان دقیق هن�
 Gradient (backward)	گرادیان (رو به عقب)
 Gradient for this token	گرادیان این توکن
 Gradient of this token's logit per layer	گرادیان لاجیت این توکن در هر لایه
-Head scale	مقیاس هد
+Head scale	ضریب هد
 Head ×0.5 (re-run)	هد ×0.5 (اجرای دوباره)
 Head ×2 (re-run)	هد ×2 (اجرای دوباره)
 Interventions (re-run the model)	مداخله‌ها (مدل را دوباره اجرا می‌کنند)
 KV cache in use	حافظهٔ KV در حال استفاده
-Legend	راهنما
+Legend	راهنمای رنگ‌ها
 Live models: each runs on its own; the app checks memory first	مدل‌های زنده: هر کدام جداگانه اجرا می‌شود؛ برنامه اول حافظه را بررسی می‌کند
 Load time	زمان بارگذاری
 Loading	در حال بارگذاری
@@ -5035,7 +5035,7 @@ Neurons	نورون‌ها
 Neurons firing on this token	نورون‌های فعال روی این توکن
 Neurons firing on “{}” (token {})	نورون‌های فعال روی «{}» (توکن {})
 No extra models yet	هنوز مدل دیگری نیست
-Patch and re-run	وصله و اجرای دوباره
+Patch and re-run	وصله زدن و اجرای دوباره
 Patch from another run	وصله از اجرای دیگر
 Pause or resume a model	توقف یا ادامهٔ یک مدل
 Place a model in the room	قرار دادن مدل در اتاق
@@ -5047,7 +5047,7 @@ Raw K and V: not captured for this step	K و V خام: در این گام ثبت
 Ready	آماده
 Refused	رد شد
 Refused: it needs about {} and this computer allows {} for models.	رد شد: حدود {} لازم دارد و این رایانه {} برای مدل‌ها اجازه می‌دهد.
-Residual direction (words)	جهت باقی‌مانده (واژه‌ها)
+Residual direction (words)	جهت در جریان باقی‌مانده (کلمه‌ها)
 Run a prompt to see the neurons firing on each token	یک پرامپت اجرا کنید تا نورون‌های فعال هر توکن را ببینید
 Run models	اجرای مدل‌ها
 Run several models at once, side by side: memory checked first, each with its own prompt or the same one, memory and speed per model	اجرای هم‌زمان چند مدل کنار هم: اول بررسی حافظه، هر کدام با پرامپت خود یا یکسان، حافظه و سرعت برای هر مدل
@@ -5059,9 +5059,9 @@ The other prompt	پرامپت دیگر
 The same prompt for every model	پرامپت یکسان برای همهٔ مدل‌ها
 This model's prompt	پرامپت این مدل
 This view cannot do that	این نما نمی‌تواند این کار را انجام دهد
-Unload	تخلیه
+Unload	خارج کردن از حافظه
 Unload a model	تخلیهٔ یک مدل
-Unloaded	تخلیه شد
+Unloaded	از حافظه خارج شد
 Writing…	در حال نوشتن…
 act	act
 after (running; the unchanged answer follows):	پس از (در حال اجرا؛ پاسخ بدون تغییر در ادامه):
@@ -5074,7 +5074,7 @@ capture off (options neurons=0)	ثبت خاموش (گزینهٔ neurons=0)
 capture: top {} neurons per layer · {} KB kept · {} ms extra this step	ثبت: {} نورون برتر در هر لایه · {} KB نگه‌داشته · {} ms اضافه در این گام
 dataset	مجموعه‌داده
 direct logit attribution	انتساب مستقیم لاجیت
-dla	dla
+dla	انتساب لاجیت
 estimate	تخمین
 grad × act	grad × act
 gradient	گرادیان
@@ -5087,7 +5087,7 @@ no neurons kept for this token (dense MLP layers only)	هیچ نورونی بر�
 none — scale a head, add to a neuron, steer a direction or patch from another run	هیچ — یک هد را مقیاس دهید، به نورون اضافه کنید، جهتی را هدایت کنید یا از اجرای دیگر وصله کنید
 on demand: one backward pass	در صورت نیاز: یک گذر رو به عقب
 points	نقطه‌ها
-quant	quant
+quant	کوانتیزاسیون
 raw key	کلید خام
 raw key size	اندازهٔ کلید خام
 raw value	مقدار خام
@@ -5610,7 +5610,7 @@ Open a text model and load at least one more in Models (any size that fits). Eac
 Open Models	باز کردن «مدل‌ها»
 A prompt for both models	پرامپتی برای هر دو مدل
 Next prompt	پرامپت بعدی
-Ask both	از هر دو بپرس
+Ask both	از هر دو بپرسید
 Ask both models	از هر دو مدل بپرسید
 Write a prompt (or take the next built-in one) and press Ask both. The answers appear side by side as they are written.	پرامپتی بنویسید (یا بعدی را از پرامپت‌های آماده بردارید) و «از هر دو بپرس» را بزنید. پاسخ‌ها هنگام نوشته شدن کنار هم نمایش داده می‌شوند.
 A is better	الف بهتر است
@@ -5675,11 +5675,11 @@ Read a recording's frames	خواندن فریم‌های یک ضبط
 Recording	در حال ضبط
 Recordings	ضبط‌ها
 Replay last run	بازپخش آخرین اجرا
-Replay, scrub and export this view's runs in Recordings	اجراهای این نما را در ضبط‌ها بازپخش، پیمایش و خروجی بگیرید
+Replay, scrub and export this view's runs in Recordings	اجراهای این نما را در «ضبط‌ها» بازپخش کنید، در آن‌ها جلو و عقب بروید و برون‌ریزی کنید
 Runs that formed over time — conversions, training, benchmarks, edits, scans, downloads — recorded while they ran. Replay them with the playback bar (it moves the shared clock, so other views follow), export the frames, or open the headset to see the curves in 3-D.	اجراهایی که با گذر زمان شکل می‌گیرند — تبدیل، آموزش، بنچمارک، ویرایش، پویش، دانلود — هنگام اجرا ضبط شده‌اند. با نوار پخش بازپخش کنید (ساعت مشترک را جابه‌جا می‌کند و نماهای دیگر دنبال می‌کنند)، فریم‌ها را خروجی بگیرید یا هدست را باز کنید تا منحنی‌ها را سه‌بعدی ببینید.
 Start a conversion, a training run, a benchmark or any other job: it is recorded while it runs and appears here.	یک تبدیل، آموزش، بنچمارک یا هر کار دیگری را شروع کنید: هنگام اجرا ضبط می‌شود و اینجا نمایش داده می‌شود.
 {} frames	{} فریم
-{} frames · {}s	{} فریم · {} ث
+{} frames · {}s	{} فریم · {} ثانیه
 ● Recording · {} frames	● در حال ضبط · {} فریم
 learning rate	نرخ یادگیری
 gradient norm	نُرم گرادیان
@@ -5945,7 +5945,7 @@ Where does it represent a concept?	مفهوم را کجا بازنمایی می�
 Words on this screen	واژه‌های این صفحه
 Write the honest model card	نوشتن کارت صادقانهٔ مدل
 Write the paper section	نوشتن بخش مقاله
-Align in passthrough AR	در واقعیت افزوده با دید مستقیم هم‌تراز کنید
+Align in passthrough AR	هم‌ترازی در واقعیت افزوده
 No camera access here: touch two points instead	اینجا دسترسی به دوربین نیست: به جای آن دو نقطه را لمس کنید
 Look at the room marker	به نشانگر اتاق نگاه کنید
 Touch the same two points as when the room was saved	همان دو نقطه‌ای را لمس کنید که هنگام ذخیرهٔ اتاق لمس کردید
@@ -6257,7 +6257,7 @@ Logit space	فضای لاجیت
 Sampler landscape	چشم‌انداز نمونه‌گیر
 Portal to {} (press go, or the world map)	دروازه به {} (برو را بزنید، یا نقشه جهان)
 Running the prompt	در حال اجرای پرامپت
-3-D world	جهان 3-D
+3-D world	جهان سه‌بعدی
 Embedding row of “{}” (first 32 values)	سطر تعبیه «{}» (۳۲ مقدار نخست)
 Layer {}: residual norm {}, lens guess “{}” {}%	لایه {}: نُرم باقیمانده {}، حدس لنز «{}» {}%
 “{}”: logit {}, probability {}%	«{}»: لاجیت {}، احتمال {}%
@@ -6275,22 +6275,22 @@ Top-p {}	Top-p {}
 No world yet	هنوز جهانی نیست
 Press Build the world.	ساختن جهان را بزنید.
 {} is no longer there; skipped	{} دیگر آنجا نیست؛ رد شد
-(the replay differs from the tokenizer here)	(بازپخش در اینجا با توکنایزر متفاوت است)
+(the replay differs from the tokenizer here)	(بازپخش در اینجا با توکن‌ساز متفاوت است)
 Ask a patch or the class token	یک وصله یا توکن کلاس را انتخاب کنید
 Asking the app…	در حال پرسش از برنامه…
 Attention: query frames × frames	توجه: فریم‌های پرس‌وجو × فریم‌ها
 Bytes by storage type	بایت بر اساس نوع ذخیره‌سازی
 Bytes per storey	بایت در هر طبقه
-Choose tokens first (find a word or lasso some)	ابتدا توکن‌ها را انتخاب کنید (واژه‌ای را بیابید یا کمند بکشید)
+Choose tokens first (find a word or lasso some)	ابتدا توکن‌ها را انتخاب کنید (کلمه‌ای را پیدا کنید یا دور چند توکن کمند بکشید)
 Compare models	مقایسهٔ مدل‌ها
 Console	کنسول
 Draw a direction first	ابتدا یک جهت بکشید
 Draw a loop around tokens of the cloud	حلقه‌ای دور توکن‌های ابر بکشید
-Embedding tools	ابزارهای جاسازی
+Embedding tools	ابزارهای تعبیه
 Frame sizes: layers × time	اندازهٔ فریم‌ها: لایه‌ها × زمان
-Go there	برو آنجا
-Grab and pull along the arrow to steer; push back to steer against it.	برای هدایت، بگیرید و در امتداد پیکان بکشید؛ برای هدایت در خلاف آن، به عقب هل دهید.
-Grab the arrow head (Ctrl+drag) or use the strength slider, then the model re-runs steered along this direction.	نوک پیکان را بگیرید (Ctrl+کشیدن) یا از لغزندهٔ شدت استفاده کنید؛ سپس مدل در امتداد این جهت هدایت‌شده دوباره اجرا می‌شود.
+Go there	رفتن به آنجا
+Grab and pull along the arrow to steer; push back to steer against it.	پیکان را بگیرید و در امتدادش بکشید تا هدایت شود؛ برای هدایت در جهت مخالف، به عقب هل دهید.
+Grab the arrow head (Ctrl+drag) or use the strength slider, then the model re-runs steered along this direction.	نوک پیکان را بکشید (Ctrl+کشیدن) یا از لغزندهٔ شدت استفاده کنید؛ سپس مدل با هدایت در این جهت دوباره اجرا می‌شود.
 HNSW index over a 64-dimension projection, re-ranked by exact cosine	نمایهٔ HNSW روی تصویری ۶۴ بُعدی، بازرتبه‌بندی‌شده با کسینوس دقیق
 Heads: strongest look	سرها: قوی‌ترین نگاه
 Heard	شنیده‌شده
@@ -6301,14 +6301,14 @@ Milliseconds per stage	میلی‌ثانیه در هر مرحله
 Neighbours	همسایه‌ها
 Nodes per class	گره‌ها در هر کلاس
 Path of a prompt	مسیر یک پرامپت
-Portal	درگاه
+Portal	دروازه
 Seconds per step	ثانیه در هر گام
 Share of zeros per stage	سهم صفرها در هر مرحله
 Steer (re-run)	هدایت (اجرای دوباره)
 Top labels	برچسب‌های برتر
 UMAP	UMAP
 Vocabulary forest	جنگل واژگان
-Walk in	وارد شوید
+Walk in	وارد شدن
 Weights and the file	وزن‌ها و فایل
 World map	نقشهٔ جهان
 bytes	بایت
@@ -6339,7 +6339,7 @@ no merge learned for	ادغامی آموخته نشده برای
 no merges (one piece of the vocabulary each)	بدون ادغام (هر کدام یک تکهٔ واژگان)
 not in its vocabulary	در واژگانش نیست
 not reached yet	هنوز نرسیده
-other vocabulary pieces match	تکهٔ دیگر واژگان منطبق است
+other vocabulary pieces match	تکه‌های دیگر واژگان که مطابقت دارند
 parts	بخش‌ها
 patch sizes	اندازهٔ وصله‌ها
 steer	هدایت
@@ -6350,26 +6350,26 @@ to the extra tokens	به توکن‌های اضافی
 top_k	top_k
 top_p	top_p
 vocabulary	واژگان
-word	واژه
+word	کلمه
 wrong	نادرست
 A storey per layer, a room per tensor; floor area = bytes, colour = how it is stored.	یک طبقه برای هر لایه، یک اتاق برای هر تنسور؛ مساحت کف = بایت، رنگ = نحوهٔ ذخیره‌سازی.
-Below the floor: the vocabulary, every token where the embedding table puts it. In front of the entrance: what you are typing, split and merged into tokens.	زیر کف: واژگان، هر توکن همان‌جا که جدول embedding آن را قرار می‌دهد. جلوی ورودی: آنچه تایپ می‌کنید، تقسیم و ادغام‌شده به توکن‌ها.
-Columns on the ring: one per token; a bead per layer, as large as the residual stream there, coloured by its direction.	ستون‌های روی حلقه: یکی برای هر توکن؛ یک مهره برای هر لایه، به اندازهٔ residual stream در آن نقطه، رنگ‌شده بر اساس جهتش.
-Controls: drag = look around · wheel = zoom · W A S D Q E = move · click = choose · double click or F = focus · Esc = step out · / = find a part · N = walk in · O = overview · M = world map · Ctrl+drag = grab a part · right click = quick menu · Ctrl+Z = undo	کنترل‌ها: کشیدن = نگاه به اطراف · چرخ = بزرگ‌نمایی · W A S D Q E = حرکت · کلیک = انتخاب · دوبار کلیک یا F = تمرکز · Esc = بیرون رفتن · / = یافتن بخش · N = وارد شدن · O = نمای کلی · M = نقشهٔ جهان · Ctrl+drag = گرفتن بخش · کلیک راست = منوی سریع · Ctrl+Z = واگرد
-Discs on each floor: every channel of the residual stream (inner) and of the MLP output (outer) for the token on stage; warm = positive, cool = negative, brightness = size.	دیسک‌های هر طبقه: هر کانال residual stream (داخل) و خروجی MLP (بیرون) برای توکن روی صحنه؛ گرم = مثبت، سرد = منفی، روشنایی = اندازه.
-Each landing is a denoising step, as high as its noise level; its relief is the latent. Lanterns are the prompt’s words, as large as the picture attended to them at that step.	هر پاگرد یک گام حذف نویز است، به بلندی سطح نویزش؛ برجستگی آن latent است. فانوس‌ها واژه‌های prompt هستند، به اندازهٔ توجهی که تصویر در آن گام به آن‌ها داده است.
+Below the floor: the vocabulary, every token where the embedding table puts it. In front of the entrance: what you are typing, split and merged into tokens.	زیر کف: واژگان، هر توکن همان‌جا که جدول تعبیه آن را قرار می‌دهد. جلوی ورودی: آنچه تایپ می‌کنید، شکسته و ادغام‌شده به توکن‌ها.
+Columns on the ring: one per token; a bead per layer, as large as the residual stream there, coloured by its direction.	ستون‌های روی حلقه: یکی برای هر توکن؛ یک مهره برای هر لایه، به اندازهٔ جریان باقی‌مانده در آن نقطه، رنگ‌شده بر اساس جهتش.
+Controls: drag = look around · wheel = zoom · W A S D Q E = move · click = choose · double click or F = focus · Esc = step out · / = find a part · N = walk in · O = overview · M = world map · Ctrl+drag = grab a part · right click = quick menu · Ctrl+Z = undo	کنترل‌ها: کشیدن = نگاه به اطراف · چرخ = بزرگ‌نمایی · W A S D Q E = حرکت · کلیک = انتخاب · دوبار کلیک یا F = تمرکز · Esc = بیرون رفتن · / = یافتن بخش · N = وارد شدن · O = نمای کلی · M = نقشهٔ جهان · Ctrl+کشیدن = گرفتن بخش · کلیک راست = منوی سریع · Ctrl+Z = واگرد
+Discs on each floor: every channel of the residual stream (inner) and of the MLP output (outer) for the token on stage; warm = positive, cool = negative, brightness = size.	دیسک‌های هر طبقه: هر کانال جریان باقی‌مانده (داخل) و خروجی MLP (بیرون) برای توکن روی صحنه؛ گرم = مثبت، سرد = منفی، روشنایی = اندازه.
+Each landing is a denoising step, as high as its noise level; its relief is the latent. Lanterns are the prompt’s words, as large as the picture attended to them at that step.	هر پاگرد یک گام حذف نویز است، به بلندی سطح نویزش؛ برجستگی آن بازنمایی نهفته است. فانوس‌ها کلمه‌های پرامپت‌اند، به اندازهٔ توجهی که تصویر در آن گام به آن‌ها داشته است.
 Find a part	یافتن بخش
 Floor relief: where the query looked over the picture (or the feature map itself); higher and brighter = more.	برجستگی کف: جایی که query در تصویر نگاه کرد (یا خود نقشهٔ ویژگی)؛ بلندتر و روشن‌تر = بیشتر.
 Focus	تمرکز
 Focus on the chosen part	تمرکز بر بخش انتخاب‌شده
 Heads (the core): colour and proportions = what the head did on this text; size = its strongest weight.	هدها (هسته): رنگ و تناسب = کاری که هد روی این متن انجام داد؛ اندازه = قوی‌ترین وزنش.
-Lens words beside the stage column: what the model would say if it stopped after that layer.	واژه‌های lens کنار ستون صحنه: آنچه مدل می‌گفت اگر پس از آن لایه متوقف می‌شد.
-Letters stand where they were heard (size = confidence); words span their letters. The landscape on the right is layers × time.	حروف همان‌جا می‌ایستند که شنیده شدند (اندازه = اطمینان)؛ واژه‌ها روی حروفشان گسترده‌اند. منظرهٔ سمت راست لایه‌ها × زمان است.
+Lens words beside the stage column: what the model would say if it stopped after that layer.	کلمه‌های عدسی کنار ستون صحنه: آنچه مدل می‌گفت اگر پس از آن لایه متوقف می‌شد.
+Letters stand where they were heard (size = confidence); words span their letters. The landscape on the right is layers × time.	حروف همان‌جا می‌ایستند که شنیده شدند (اندازه = اطمینان)؛ کلمه‌ها روی حروفشان گسترده‌اند. منظرهٔ سمت راست لایه‌ها × زمان است.
 No part matches	هیچ بخشی مطابقت ندارد
-One prompt, start to end: its text, tokens, embedding rows, the layers, the top logits, the distribution after the sampling rules (pillar height = probability), the output. Glass panes are portals.	یک prompt از آغاز تا پایان: متن، توکن‌ها، ردیف‌های embedding، لایه‌ها، بالاترین logitها، توزیع پس از قواعد نمونه‌برداری (ارتفاع ستون = احتمال)، خروجی. صفحه‌های شیشه‌ای دروازه‌اند.
+One prompt, start to end: its text, tokens, embedding rows, the layers, the top logits, the distribution after the sampling rules (pillar height = probability), the output. Glass panes are portals.	یک پرامپت از آغاز تا پایان: متن، توکن‌ها، ردیف‌های تعبیه، لایه‌ها، بالاترین لاجیت‌ها، توزیع پس از قواعد نمونه‌برداری (ارتفاع ستون = احتمال)، خروجی. صفحه‌های شیشه‌ای دروازه‌اند.
 Pillars at the far end: the answer; height = probability.	ستون‌های انتهای دور: پاسخ؛ ارتفاع = احتمال.
 Pinned	سنجاق‌شده
-Ring floors: one per layer, as wide as the stream grew in it. Ribbons: attention, from the token read (one floor down) through the head to the token being written; width = weight.	طبقه‌های حلقه: یکی برای هر لایه، به پهنای رشد stream در آن. نوارها: attention، از توکن خوانده‌شده (یک طبقه پایین‌تر) از طریق هد به توکنی که نوشته می‌شود؛ پهنا = وزن.
+Ring floors: one per layer, as wide as the stream grew in it. Ribbons: attention, from the token read (one floor down) through the head to the token being written; width = weight.	طبقه‌های حلقه: یکی برای هر لایه، به پهنایی که جریان در آن رشد کرده است. نوارها: توجه، از توکن خوانده‌شده (یک طبقه پایین‌تر) از راه هد به توکنی که نوشته می‌شود؛ پهنا = وزن.
 Sizes, heights and colours are the values the app measured for this view; point at a part to read them.	اندازه‌ها، ارتفاع‌ها و رنگ‌ها مقادیری هستند که برنامه برای این نما اندازه گرفته است؛ برای خواندن آن‌ها به یک بخش اشاره کنید.
 Step in	وارد شدن
 Step out	بیرون رفتن
@@ -6379,15 +6379,15 @@ What am I looking at?	به چه نگاه می‌کنم؟
 Windows: one per head (or strongest channel) with its own map. Lanterns: one per head or channel, size = its strongest value. Beams: from a head to the patch it looked at most.	پنجره‌ها: یکی برای هر هد (یا قوی‌ترین کانال) با نقشهٔ خودش. فانوس‌ها: یکی برای هر هد یا کانال، اندازه = قوی‌ترین مقدار. پرتوها: از هد به وصله‌ای که بیشتر به آن نگاه کرد.
 You walk from the input to the answer; each bay is one layer (or operator).	از ورودی تا پاسخ قدم می‌زنید؛ هر دهانه یک لایه (یا عملگر) است.
 diffuse	پراکنده
-first token (sink)	نخستین توکن (sink)
+first token (sink)	نخستین توکن (چاهک)
 layer 14 head 3 · neuron 4480 · MLP 20 · token text	لایه 14 هد 3 · نورون 4480 · MLP 20 · متن توکن
 not among the strongest neurons of this token	جزو قوی‌ترین نورون‌های این توکن نیست
 one other token	یک توکن دیگر
 reads	می‌خواند
 same token earlier	همان توکن پیش‌تر
 weights of this layer as terrain	وزن‌های این لایه به‌صورت عوارض زمین
-writes down	پایین می‌نویسد
-writes up	بالا می‌نویسد
+writes down	کاهش می‌دهد
+writes up	افزایش می‌دهد
 Weight rooms	اتاق‌های وزن
 Training wing	بال آموزش
 Datasets cloud	ابر مجموعه‌داده‌ها
@@ -6591,30 +6591,30 @@ closest	نزدیک‌ترین
 furthest apart	دورترین از هم
 This model: the shared tokens on its own three main directions	این مدل: توکن‌های مشترک روی سه جهت اصلی خودش
 The comparison model: the same tokens, turned onto this model’s directions by the best rotation	مدل مقایسه: همان توکن‌ها، با بهترین چرخش به جهت‌های این مدل چرخانده‌شده
-Trunks in the core: the keys and values a pod of heads shares (grouped-query attention).	تنه‌ها در هسته: کلیدها و مقدارهایی که گروهی از headها مشترک دارند (grouped-query attention).
-Rings on the ground: rotary position bands, a tick every wavelength of tokens back from the token on stage; brightness = the chosen head’s QK energy in that band.	حلقه‌ها روی زمین: نوارهای موقعیت چرخشی، یک خط به ازای هر طول موج توکن به عقب از توکن روی صحنه؛ روشنایی = انرژی QK head انتخاب‌شده در آن نوار.
+Trunks in the core: the keys and values a pod of heads shares (grouped-query attention).	تنه‌ها در هسته: کلیدها و مقدارهایی که گروهی از هدها مشترک دارند (grouped-query attention).
+Rings on the ground: rotary position bands, a tick every wavelength of tokens back from the token on stage; brightness = the chosen head’s QK energy in that band.	حلقه‌ها روی زمین: نوارهای موقعیت چرخشی، با یک خط در هر طول موج از توکن‌ها، رو به عقب از توکن روی صحنه؛ روشنایی = انرژی QK هد انتخاب‌شده در آن نوار.
 Thin rings in the core: norms — under a block when they come before it, over it when after.	حلقه‌های نازک در هسته: نرمال‌سازی‌ها — اگر پیش از بلوک بیایند زیر آن، اگر پس از آن بیایند بالای آن.
-Satellite above a head: its OV circuit copies the token it attends to (gold) or suppresses it (blue) — from the weights.	ماهواره بالای head: مدار OV آن توکنی را که به آن توجه می‌کند کپی می‌کند (طلایی) یا سرکوب می‌کند (آبی) — از روی وزن‌ها.
-Plate under a head: its QK circuit matches by position (violet) or the same token (green) — from the weights.	صفحه زیر head: مدار QK آن بر اساس موقعیت (بنفش) یا همان توکن (سبز) تطبیق می‌دهد — از روی وزن‌ها.
+Satellite above a head: its OV circuit copies the token it attends to (gold) or suppresses it (blue) — from the weights.	ماهوارهٔ بالای هد: مدار OV آن توکنی را که به آن توجه می‌کند کپی می‌کند (طلایی) یا سرکوب می‌کند (آبی) — از روی وزن‌ها.
+Plate under a head: its QK circuit matches by position (violet) or the same token (green) — from the weights.	صفحهٔ زیر هد: مدار QK آن بر اساس موقعیت (بنفش) یا همان توکن (سبز) تطبیق می‌دهد — از روی وزن‌ها.
 A bay per block of the model’s equations; every plate on the walls is one equation (its formula is its label, the tensors it names are in its details); the lit plate is the one the Math view shows. Pedestals in the aisle: a block walked on a real input — the first values of every stage, green when they match the engine’s own, red when they do not.	یک غرفه برای هر بلوک از معادله‌های مدل؛ هر صفحه روی دیوارها یک معادله است (فرمولش برچسب آن است و تنسورهایی که نام می‌برد در جزئیاتش)؛ صفحهٔ روشن همانی است که نمای ریاضی نشان می‌دهد. پایه‌ها در راهرو: بلوکی که روی ورودی واقعی پیموده شده — نخستین مقدارهای هر مرحله، سبز وقتی با مقدارهای خود موتور یکی است، قرمز وقتی نیست.
 Time runs along the walk; a lane per kind of step; a block per step from its start to its end, as tall as the tokens it used, red when it failed, amber while it runs. Pillars at the far end: the models, as tall as their share of the tokens. The gate is the playhead.	زمان در طول مسیر جریان دارد؛ یک خط برای هر نوع گام؛ یک بلوک برای هر گام از آغاز تا پایان، به بلندی توکن‌هایی که مصرف کرد، قرمز اگر شکست خورد، کهربایی هنگام اجرا. ستون‌ها در انتهای دور: مدل‌ها، به بلندی سهمشان از توکن‌ها. دروازه نشانگر پخش است.
 copies	کپی می‌کند
 suppresses	سرکوب می‌کند
 same token	همان توکن
 From the weights	از روی وزن‌ها
-Shares its keys and values with heads	کلیدها و مقدارهایش را با این headها مشترک دارد
-Attending to a token raises it most for	توجه به یک توکن بیشترین افزایش را دارد برای
-and lowers it most for	و بیشترین کاهش را برای
+Shares its keys and values with heads	کلیدها و مقدارهایش را با این هدها مشترک دارد
+Attending to a token raises it most for	توجه به یک توکن بیش از همه این‌ها را بالا می‌برد
+and lowers it most for	و بیش از همه این‌ها را پایین می‌آورد
 Position kernel	هستهٔ موقعیت
 peak	اوج
 range	بازه
-Reads earlier heads (composition)	headهای پیشین را می‌خواند (ترکیب)
-Read by later heads	headهای بعدی آن را می‌خوانند
+Reads earlier heads (composition)	هدهای پیشین را می‌خواند (ترکیب)
+Read by later heads	هدهای بعدی آن را می‌خوانند
 Working out its QK and OV matrices…	در حال محاسبهٔ ماتریس‌های QK و OV…
 District	محله
 neurons	نورون‌ها
 Reading the corpus…	در حال خواندن پیکره…
-Fires most on	بیشترین فعال‌شدن روی
+Fires most on	بیشترین فعال‌شدن با
 nothing in the corpus fired it	هیچ چیز در پیکره آن را فعال نکرد
 MLP districts (neurons clustered by what they write)	محله‌های MLP (نورون‌ها بر اساس آنچه می‌نویسند خوشه‌بندی شده‌اند)
 key/value groups	گروه‌های کلید/مقدار
@@ -6622,38 +6622,38 @@ rotary	چرخشی
 window	پنجره
 sinks	چاهک‌ها
 norm	نرمال‌سازی
-experts	expertها
+experts	متخصص‌ها
 per token	به ازای هر توکن
 norm before the block	نرمال‌سازی پیش از بلوک
 norm after the block	نرمال‌سازی پس از بلوک
 keys and values of group	کلیدها و مقدارهای گروه
-shared by heads	مشترک میان headها
+shared by heads	مشترک میان هدها
 not chosen for this token	برای این توکن انتخاب نشد
 router	مسیریاب
-experts per token	expert به ازای هر توکن
+experts per token	متخصص به ازای هر توکن
 state channels	کانال‌های حالت
 Rotary band	نوار چرخشی
-one turn every	هر یک دور در
+one turn every	یک دور در هر
 QK energy	انرژی QK
-back	عقب
+back	به عقب
 learned position row	ردیف موقعیت آموخته‌شده
 sink	چاهک
-heads rest on the first token when they have nothing to read (attention sink)	headها وقتی چیزی برای خواندن ندارند روی نخستین توکن می‌مانند (چاهک توجه)
-learned attention sink (an extra logit per head)	چاهک توجه آموخته‌شده (یک logit اضافه برای هر head)
+heads rest on the first token when they have nothing to read (attention sink)	هدها وقتی چیزی برای خواندن ندارند روی نخستین توکن می‌مانند (چاهک توجه)
+learned attention sink (an extra logit per head)	چاهک توجه آموخته‌شده (یک لاجیت اضافه برای هر هد)
 promotes	تقویت می‌کند
 who it looks for	دنبال چه می‌گردد
 QK matrix: rows = the token looking, columns = the token looked at; warm = attracts, cool = repels	ماتریس QK: ردیف‌ها = توکن نگاه‌کننده، ستون‌ها = توکن نگاه‌شده؛ گرم = جذب، سرد = دفع
 what attending writes	توجه چه می‌نویسد
-OV matrix through the unembedding: rows = the token attended to, columns = the token whose logit moves; a warm diagonal = copying	ماتریس OV از راه unembedding: ردیف‌ها = توکن مورد توجه، ستون‌ها = توکنی که logit آن جابه‌جا می‌شود؛ قطر گرم = کپی کردن
+OV matrix through the unembedding: rows = the token attended to, columns = the token whose logit moves; a warm diagonal = copying	ماتریس OV از راه unembedding: ردیف‌ها = توکن مورد توجه، ستون‌ها = توکنی که لاجیت آن جابه‌جا می‌شود؛ قطر گرم = کپی کردن
 districts	محله‌ها
 Choose a part, then focus on it	بخشی را برگزینید، سپس روی آن تمرکز کنید
-Squeeze a part and pull it toward you, or pick it in the tree.	بخشی را فشار دهید و به سوی خود بکشید، یا در درخت انتخابش کنید.
+Squeeze a part and pull it toward you, or pick it in the tree.	بخشی را بگیرید و به سوی خود بکشید، یا آن را در درخت انتخاب کنید.
 nothing smaller to step into	چیز کوچک‌تری برای ورود نیست
 Two clouds	دو ابر
 mamba	mamba
 delta	delta
 channel mix	آمیزش کانال
-dense+experts	متراکم+expertها
+dense+experts	متراکم+متخصص‌ها
 by position	بر اساس موقعیت
 the same token	همان توکن
 avoids the same token	از همان توکن دوری می‌کند
@@ -6738,7 +6738,7 @@ Direction of probe “{}”: points to {}; best feature cosine {}	جهت کاو�
 Dim rest	کم‌رنگ کردن بقیه
 {} has no tensor {}	{} تنسور {} را ندارد
 {} has a different shape for {}	{} شکل متفاوتی برای {} دارد
-on hover and selection	هنگام نشانگر و انتخاب
+on hover and selection	هنگام اشاره و انتخاب
 Labels: all	برچسب‌ها: همه
 Labels: on hover and selection	برچسب‌ها: هنگام نشانگر و انتخاب
 Labels: off	برچسب‌ها: خاموش
@@ -9452,7 +9452,7 @@ Sequence B	توالی B
 Showing built-in demo genome (chr1) — open a FASTA, SAM/BAM/CRAM, VCF or GFF/BED file in the Files tab to inspect your own data.	نمایش ژنوم نمونه داخلی (chr1) — برای بررسی داده‌های خود یک فایل FASTA، SAM/BAM/CRAM، VCF یا GFF/BED در تب فایل‌ها باز کنید.
 This view inspects or runs an open model. Open a local model file, browse Hugging Face or Kaggle, or scan your computer in Model zoo — ModelDive will open right into this view.	این نما یک مدل باز را بررسی یا اجرا می‌کند. یک فایل مدل محلی باز کنید، Hugging Face یا Kaggle را مرور کنید یا سیستم خود را در گالری مدل‌ها اسکن کنید — ModelDive مستقیماً همین نما را باز می‌کند.
 Views that inspect or run a loaded model — click any to preview and open a model	نماهایی که یک مدل بارگذاری‌شده را بررسی یا اجرا می‌کنند — برای پیش‌نمایش و باز کردن مدل روی هر کدام کلیک کنید
-Welcome screen: open a model from disk, Hugging Face or Kaggle	صفحه خوش‌آمدگویی: باز کردن مدل از دیسک، Hugging Face یا Kaggle
+Welcome screen: open a model from disk, Hugging Face or Kaggle	صفحهٔ خوش‌آمدگویی: باز کردن مدل از دیسک، Hugging Face یا Kaggle
 or drop a model on this window	یا یک مدل را روی این پنجره رها کنید
 Could not save custom block: {}	ذخیرهٔ بلوک سفارشی ممکن نشد: {}
 Could not save {}: {}	ذخیرهٔ {} ممکن نشد: {}
@@ -9543,9 +9543,9 @@ Zero-dependency Rust	Rust بدون وابستگی
 Auto-generated output path…	مسیر خروجی خودکار…
 Browse…	مرور…
 Choose a model file or folder…	یک فایل یا پوشه مدل انتخاب کنید…
-Exporting…	در حال خروجی گرفتن…
+Exporting…	در حال برون‌ریزی…
 File is too large to load whole ({}); provide a .bai / .csi / .tbi / .crai index next to it.	فایل برای بارگذاری کامل بیش از حد بزرگ است ({})؛ یک نمایه ‎.bai / .csi / .tbi / .crai کنار آن قرار دهید.
-How to use	نحوه استفاده
+How to use	نحوهٔ استفاده
 Loading SAE	بارگذاری SAE
 Loading SAE…	در حال بارگذاری SAE…
 Select a model file or folder…	یک فایل یا پوشه مدل انتخاب کنید…
@@ -9557,7 +9557,7 @@ Annotations & notes ({})	حاشیه‌نویسی‌ها و یادداشت‌ها
 Annotations (Markdown)	حاشیه‌نویسی‌ها (Markdown)
 Applies appearance, language, layout, sampling defaults, and provider URLs. Your Keychain API keys remain untouched.	ظاهر، زبان، چیدمان، پیش‌فرض‌های نمونه‌برداری و نشانی ارائه‌دهندگان را اعمال می‌کند. کلیدهای API دسته‌کلید شما دست‌نخورده باقی می‌مانند.
 Apply import	اعمال درون‌ریزی
-Architecture, tensor shapes, dtypes & stats	معماری، شکل تانسورها، نوع داده‌ها و آمارها
+Architecture, tensor shapes, dtypes & stats	معماری، شکل تنسورها، نوع داده‌ها و آمارها
 Auto-detects .modeldive.json bundles, settings, notes, sessions, recipes, models, datasets, and bio files.	بسته‌های .modeldive.json، تنظیمات، یادداشت‌ها، نشست‌ها، دستورالعمل‌ها، مدل‌ها، مجموعه‌داده‌ها و فایل‌های زیستی را خودکار تشخیص می‌دهد.
 Back up or share your workspace bundle, reports, notes, recipes, models, and datasets.	از بسته فضای کاری، گزارش‌ها، یادداشت‌ها، دستورالعمل‌ها، مدل‌ها و مجموعه‌داده‌های خود پشتیبان بگیرید یا به اشتراک بگذارید.
 Bioinformatics file	فایل بیوانفورماتیک
@@ -9570,7 +9570,7 @@ Export captured flights as MP4, GIF, or offline HTML	برون‌ریزی پرو�
 Export {} notes as readable Markdown (.md)	برون‌ریزی {} یادداشت به صورت Markdown خوانا (.md)
 Exported HTML report to {}	گزارش HTML در {} برون‌ریزی شد
 Exported bundle ({}) to {}	بسته ({}) در {} برون‌ریزی شد
-Exported model summary to {}	خلاصه مدل در {} برون‌ریزی شد
+Exported model summary to {}	خلاصهٔ مدل در {} برون‌ریزی شد
 Exported settings to {}	تنظیمات در {} برون‌ریزی شد
 Exported {} notes to {}	{} یادداشت در {} برون‌ریزی شد
 File not found: {}	فایل پیدا نشد: {}
@@ -9580,7 +9580,7 @@ Import & Export	درون‌ریزی و برون‌ریزی
 Import / Export	درون‌ریزی / برون‌ریزی
 Import by type	درون‌ریزی بر اساس نوع
 Import or export workspace bundles, models, reports, notes & recipes (⇧⌘I / ⇧⌘E)	درون‌ریزی یا برون‌ریزی بسته‌های فضای کاری، مدل‌ها، گزارش‌ها، یادداشت‌ها و دستورالعمل‌ها (⇧⌘I / ⇧⌘E)
-Imported recipe "{}" into Convert.	دستورالعمل «{}» به تبدیل درون‌ریزی شد.
+Imported recipe "{}" into Convert.	دستورالعمل «{}» در «تبدیل» درون‌ریزی شد.
 Imported session "{}".	نشست «{}» درون‌ریزی شد.
 Imported settings (existing API keys preserved).	تنظیمات درون‌ریزی شد (کلیدهای API موجود حفظ شدند).
 Imported {}	{} درون‌ریزی شد
@@ -9588,34 +9588,34 @@ Imported {} new annotations.	{} حاشیه‌نویسی جدید درون‌ری
 Import…	درون‌ریزی…
 Includes active workspace selection (prompt, layer, head, token).	شامل انتخاب فعال فضای کاری (پرامپت، لایه، سر، توکن).
 JSON file exceeds the 32 MB import limit. For large datasets, use JSONL or Parquet.	فایل JSON از حد ۳۲ مگابایت درون‌ریزی بیشتر است. برای مجموعه‌داده‌های بزرگ از JSONL یا Parquet استفاده کنید.
-Look inside every model	به درون هر مدل بنگرید
+Look inside every model	درون هر مدل را ببینید
 Merge shared annotations, session, or Convert recipe (.json)	ادغام حاشیه‌نویسی‌ها، نشست یا دستورالعمل تبدیل اشتراک‌گذاری‌شده (.json)
-Model checkpoint / folder	نقطه ذخیره / پوشه مدل
-Model summary (JSON)	خلاصه مدل (JSON)
+Model checkpoint / folder	نقطهٔ ذخیره / پوشهٔ مدل
+Model summary (JSON)	خلاصهٔ مدل (JSON)
 ModelDive Settings	تنظیمات ModelDive
-ModelDive Workspace Bundle	بسته فضای کاری ModelDive
+ModelDive Workspace Bundle	بستهٔ فضای کاری ModelDive
 No model is currently open.	در حال حاضر هیچ مدلی باز نیست.
 Notes, session or recipe	یادداشت‌ها، نشست یا دستورالعمل
 Nothing new to import (everything was already present).	مورد جدیدی برای درون‌ریزی وجود ندارد (همه‌چیز از قبل موجود بود).
 Open GGUF, Safetensors, ONNX, PyTorch, Core ML…	باز کردن GGUF، Safetensors، ONNX، PyTorch، Core ML…
 Open JSONL, CSV, TSV, Parquet, or Arrow in Datasets	باز کردن JSONL، CSV، TSV، Parquet یا Arrow در مجموعه‌داده‌ها
-Open PDB, mmCIF, FASTA, BAM, CRAM, VCF, or .h5ad	باز کردن PDB، mmCIF، FASTA، BAM، CRAM، VCF یا .h5ad
+Open PDB, mmCIF, FASTA, BAM, CRAM, VCF, or .h5ad	باز کردن PDB، mmCIF، FASTA، BAM، CRAM، VCF یا ‎.h5ad
 Open a model first to export its HTML report	ابتدا یک مدل باز کنید تا گزارش HTML آن برون‌ریزی شود
-Open a model first to export its summary	ابتدا یک مدل باز کنید تا خلاصه آن برون‌ریزی شود
+Open a model first to export its summary	ابتدا یک مدل باز کنید تا خلاصهٔ آن برون‌ریزی شود
 Opening bioinformatics file…	در حال باز کردن فایل بیوانفورماتیک…
 Opening dataset…	در حال باز کردن مجموعه‌داده…
 Opening model…	در حال باز کردن مدل…
 Portable backup of your workspace — secrets and API keys are never included.	نسخه پشتیبان قابل‌حمل فضای کاری شما — رازها و کلیدهای API هرگز گنجانده نمی‌شوند.
 Press Esc to skip	برای رد شدن Esc را بزنید
 Quantisation Recipe	دستورالعمل کوانتیزاسیون
-Quantisation recipe "{}". Importing adds it to Convert → Quantise saved recipes.	دستورالعمل کوانتیزاسیون «{}». درون‌ریزی آن را به دستورالعمل‌های ذخیره‌شده تبدیل ← کوانتیزه اضافه می‌کند.
+Quantisation recipe "{}". Importing adds it to Convert → Quantise saved recipes.	دستورالعمل کوانتیزاسیون «{}». درون‌ریزی آن را به دستورالعمل‌های ذخیره‌شده در تبدیل ← کوانتیزه کردن اضافه می‌کند.
 Quantisation recipes ({} recipes)	دستورالعمل‌های کوانتیزاسیون ({} دستورالعمل)
 Quantisation recipes ({})	دستورالعمل‌های کوانتیزاسیون ({})
-Quantise or export to GGUF, MLX, or Hugging Face	کوانتیزه یا برون‌ریزی به GGUF، MLX یا Hugging Face
+Quantise or export to GGUF, MLX, or Hugging Face	کوانتیزه کردن یا برون‌ریزی به GGUF، MLX یا Hugging Face
 Quick single-item exports	برون‌ریزی سریع تک‌موردی
 Recordings & HTML replays…	ضبط‌ها و بازپخش‌های HTML…
 Replay intro	پخش مجدد مقدمه
-Replay launch intro	پخش مجدد مقدمه آغازین
+Replay launch intro	پخش مجدد مقدمهٔ آغازین
 Restore settings, notes, sessions & recipes (.modeldive.json)	بازیابی تنظیمات، یادداشت‌ها، نشست‌ها و دستورالعمل‌ها (.modeldive.json)
 Sanitized settings.json without secrets	فایل settings.json پاک‌سازی‌شده بدون رازها
 Saved Session	نشست ذخیره‌شده
@@ -9629,12 +9629,12 @@ Settings (JSON)	تنظیمات (JSON)
 Smart Import	درون‌ریزی هوشمند
 Stream remote models and datasets straight from the Hub	پخش مستقیم مدل‌ها و مجموعه‌داده‌های راه دور از Hub
 Trust & model report (HTML)	گزارش اعتماد و مدل (HTML)
-Unrecognised JSON format. Choose a ModelDive bundle, settings, notes, session, or recipe file.	قالب JSON ناشناخته است. یک بسته ModelDive، تنظیمات، یادداشت‌ها، نشست یا فایل دستورالعمل انتخاب کنید.
-Workspace Bundle (.modeldive.json)	بسته فضای کاری (.modeldive.json)
-Workspace bundle	بسته فضای کاری
+Unrecognised JSON format. Choose a ModelDive bundle, settings, notes, session, or recipe file.	قالب JSON ناشناخته است. یک بستهٔ ModelDive، تنظیمات، یادداشت‌ها، نشست یا فایل دستورالعمل انتخاب کنید.
+Workspace Bundle (.modeldive.json)	بستهٔ فضای کاری (.modeldive.json)
+Workspace bundle	بستهٔ فضای کاری
 settings	تنظیمات
 {} recipes	{} دستورالعمل
-3-D World	جهان 3-D
+3-D World	جهان سه‌بعدی
 Agent Lab	آزمایشگاه عامل
 Architecture Map	نقشهٔ معماری
 Concept Search	جستجوی مفهوم
@@ -9643,40 +9643,40 @@ Data Prep	آماده‌سازی داده
 Dataset Link	پیوند مجموعه‌داده
 Embedding Space	فضای تعبیه
 Franken-Model	مدل فرانکنشتاین
-Live Network	شبکه به‌صورت زنده
-Logit Lens	عدسی لوجیت
+Live Network	شبکهٔ زنده
+Logit Lens	عدسی لاجیت
 Loss Landscape	چشم‌انداز زیان
 Model Card	کارت مدل
 Model Surgery	جراحی مدل
-Model Zoo	باغ‌وحش مدل‌ها
-Neuron Biographies	زندگی‌نامه نورون‌ها
-Red-Team Bench	بنچ تیم قرمز
+Model Zoo	مجموعهٔ مدل‌ها
+Neuron Biographies	زندگی‌نامهٔ نورون‌ها
+Red-Team Bench	میز آزمون تیم قرمز
 Script Console	کنسول اسکریپت
 Text-to-Text	متن به متن
 Thought Timeline	خط زمانی فکر
 Tokenization Space	فضای توکن‌سازی
 Training Runs	اجراهای آموزش
 Watch Mode	حالت پایش
-What-If Lab	آزمایشگاه اگر-آنگاه
+What-If Lab	آزمایشگاه «چه می‌شد اگر»
 Model Sonification	صدای مدل
-Privacy & Memorisation	حفظ‌کردن و حریم خصوصی
-Token Inspector	بررسی توکن‌ها
-Explain Screen	این صفحه را توضیح بده
-Guided Labs	بررسی‌های هدایت‌شده
-Training Code	چگونه یاد می‌گیرد
-Paper Figures	حالت مقاله
-Checkpoint Timeline	ماشین زمان
+Privacy & Memorisation	حریم خصوصی و ازبرکردن داده‌ها
+Token Inspector	بازرس توکن‌ها
+Explain Screen	توضیح این صفحه
+Guided Labs	آزمایشگاه‌های راهنمادار
+Training Code	کد آموزش
+Paper Figures	شکل‌های مقاله
+Checkpoint Timeline	خط زمانی نقطه‌های ذخیره
 API & MCP Server	سرور API و MCP
 Activation Patching	وصله‌زنی فعال‌سازی‌ها
 Architecture Designer	طراح معماری
-Attention Heads	سرهای توجه
-Clear filter	پاک کردن فیلتر
+Attention Heads	هدهای توجه
+Clear filter	حذف فیلتر
 Close model	بستن مدل
-Collapse all sections	جمع کردن همه بخش‌ها
+Collapse all sections	جمع کردن همهٔ بخش‌ها
 Data & Bio	داده و زیست‌داده
 Deploy & Export	استقرار و برون‌ریزی
 Eval Suites	مجموعه‌های ارزیابی
-Expand all sections	باز کردن همه بخش‌ها
+Expand all sections	باز کردن همهٔ بخش‌ها
 Failure Analysis	تحلیل خطاها
 Fine-Tune & Train	تنظیم دقیق و آموزش
 Graph (GNN)	گراف (GNN)
@@ -9687,15 +9687,15 @@ Listen (Speech)	شنیدن (گفتار)
 Live Galaxy	کهکشان زنده
 Loaded Models	مدل‌های بارگذاری‌شده
 Math & Equations	ریاضیات و معادلات
-MoE Experts	متخصصان MoE
+MoE Experts	متخصص‌های MoE
 MoE Routing	مسیریابی MoE
 Model tools	ابزارهای مدل
 No matching views	نمای مطابقی یافت نشد
-Node Pipeline	خط لوله گره‌ها
-Quantise & Convert	کوانتیزه و تبدیل
+Node Pipeline	خط پردازش گره‌ای
+Quantise & Convert	کوانتیزه‌سازی و تبدیل
 Recurrent State	حالت بازگشتی
 SAE Features	ویژگی‌های SAE
-Speak (TTS)	سخن گفتن (TTS)
+Speak (TTS)	گفتن (TTS)
 Steering Vectors	بردارهای هدایت
 System & Hardware	سیستم و سخت‌افزار
 Trust & Safety	اعتماد و ایمنی
@@ -9712,12 +9712,12 @@ Adjust the concept pair, layer, and strength above, then press Write both to see
 AlphaFold & PDB Metrics	معیارهای AlphaFold و PDB
 AlphaFold p53	AlphaFold p53
 Ask the assistant something (⌘J): its prompt, requests, tool calls and costs appear here live. Or load a sample trace below:	چیزی از دستیار بپرسید (⌘J): پرامپت، درخواست‌ها، فراخوانی ابزارها و هزینه‌ها اینجا زنده ظاهر می‌شوند. یا یک رد نمونه از پایین بارگذاری کنید:
-Bio	زیستی
+Bio	زیست‌شناسی
 Drag capabilities from the left palette or load a ready-made template:	قابلیت‌ها را از پالت سمت چپ بکشید یا یک قالب آماده بارگذاری کنید:
-Drop a model or .modeldive.json bundle, or press ⌘V to paste any Hugging Face URL	مدل یا بسته ‎.modeldive.json را رها کنید یا برای چسباندن نشانی Hugging Face کلید ⌘V را بزنید
+Drop a model or .modeldive.json bundle, or press ⌘V to paste any Hugging Face URL	یک مدل یا بستهٔ ‎.modeldive.json را اینجا رها کنید، یا با ⌘V یک نشانی Hugging Face بچسبانید
 Fits comfortably in {}	به راحتی در {} جا می‌شود
 Fits in {} (~{} tok/s)	در {} جا می‌شود (~{} توکن/ث)
-Found on this computer	یافت‌شده روی این رایانه
+Found on this computer	روی این رایانه پیدا شد
 Hardware fit	سازگاری سخت‌افزار
 Interp	تفسیر
 Larger than {} — streams from disk	بزرگ‌تر از {} — از دیسک جریان می‌یابد
@@ -9731,79 +9731,79 @@ Ready to run activation patching	آماده اجرای وصله‌گذاری ف�
 Start a Node Pipeline	شروع خط لوله گره‌ای
 Steering Strength	شدت هدایت
 Stream live LLM from Hub	پخش زنده LLM از Hub
-Tight fit in {} — try Q4_K_M	فضای محدود در {} — Q4_K_M را امتحان کنید
+Tight fit in {} — try Q4_K_M	در {} به‌زحمت جا می‌شود — Q4_K_M را امتحان کنید
 Try in one click	امتحان با یک کلیک
 Walk from tokens and embeddings up the layer tower into logit space and the live sampler landscape, with doors into weight, training, and dataset rooms.	از توکن‌ها و جاسازی‌ها در برج لایه‌ها به فضای لاجیت و چشم‌انداز نمونه‌بردار زنده قدم بزنید، با درهایی به اتاق‌های وزن، آموزش و مجموعه داده.
 3-D Structure	ساختار سه‌بعدی
 Automatic updates	به‌روزرسانی خودکار
 Bioinformatics, 3-D proteins, datasets, and interactive algorithms	بیوانفورماتیک، پروتئین‌های سه‌بعدی، مجموعه‌داده‌ها و الگوریتم‌های تعاملی
 Bundle measurements and notes into a reproducible Markdown, LaTeX, or HTML report.	اندازه‌گیری‌ها و یادداشت‌ها را در یک گزارش قابل تکرار Markdown، LaTeX یا HTML گردآوری کنید.
-Calm starter workspace with the essential everyday tools	محیط شروع خلوت با ابزارهای ضروری روزمره
+Calm starter workspace with the essential everyday tools	فضای کاری آرام برای شروع، با ابزارهای ضروری روزمره
 Check GitHub Releases once a day for newer desktop versions of ModelDive.	روزی یک‌بار انتشارهای GitHub را برای نسخه جدیدتر ModelDive بررسی می‌کند.
-Check RAM & GPU headroom, quantise to GGUF/MLX, then verify speed and quality	ظرفیت RAM و GPU را بررسی کنید، به GGUF/MLX کوانتایز کنید و سرعت و کیفیت را بسنجید
+Check RAM & GPU headroom, quantise to GGUF/MLX, then verify speed and quality	ظرفیت آزاد RAM و GPU را بررسی کنید، به GGUF/MLX کوانتیزه کنید، سپس سرعت و کیفیت را بسنجید
 Check for updates	بررسی به‌روزرسانی
 Check for updates automatically	بررسی خودکار به‌روزرسانی‌ها
-Check your RAM & GPU headroom to pick the right quantisation target.	ظرفیت RAM و GPU را ببینید تا هدف کوانتایز مناسب را انتخاب کنید.
+Check your RAM & GPU headroom to pick the right quantisation target.	ظرفیت آزاد RAM و GPU را ببینید تا هدف مناسب کوانتیزاسیون را انتخاب کنید.
 Checking GitHub Releases…	در حال بررسی GitHub Releases…
 Checking for updates	در حال بررسی به‌روزرسانی‌ها
-Choose LoRA, QLoRA, or DPO, click Estimate to verify memory, then Start.	LoRA، QLoRA یا DPO را انتخاب کنید، برای بررسی حافظه «تخمین» را بزنید و سپس شروع کنید.
+Choose LoRA, QLoRA, or DPO, click Estimate to verify memory, then Start.	LoRA، QLoRA یا DPO را انتخاب کنید، برای بررسی حافظه «برآورد» را بزنید و سپس «شروع» را.
 Close split view (⌘\\)	بستن نمای دوتایی (⌘\\)
-Compare a protein (AlphaFold vs PDB)	مقایسه پروتئین (AlphaFold در برابر PDB)
+Compare a protein (AlphaFold vs PDB)	مقایسهٔ پروتئین (AlphaFold در برابر PDB)
 Compare clean vs. corrupted prompts to pinpoint the exact causal (layer, token) bottleneck.	پرامپت سالم و مخدوش را مقایسه کنید تا گلوگاه علی دقیق (لایه، توکن) مشخص شود.
-Completed recently	تکمیل‌شده اخیر
+Completed recently	به‌تازگی تمام‌شده
 Contrast a positive/negative concept at that layer and compare plain vs. steered generations.	مفهوم مثبت و منفی را در آن لایه مقایسه کنید و خروجی عادی و هدایت‌شده را کنار هم ببینید.
-Datasets & Tracks	داده‌ها و مسیرها
-Dedicated VRAM	حافظه گرافیکی اختصاصی
+Datasets & Tracks	مجموعه‌داده‌ها و مسیرها
+Dedicated VRAM	حافظهٔ گرافیکی اختصاصی
 Download & open v{}	دانلود و باز کردن v{}
 Downloaded & verified {}	{} دانلود و تأیید شد
 Downloading & verifying installer…	در حال دانلود و بررسی نصاب…
 Downloading ModelDive update	دانلود به‌روزرسانی ModelDive
 Downloading…	در حال دانلود…
-Enter your prompt and see which layer first flips toward the wrong answer.	پرامپت را وارد کنید و ببینید کدام لایه اول به سمت پاسخ اشتباه منحرف می‌شود.
-Every stored run, to compare two of the same kind or export a report	همه اجراهای ذخیره‌شده، برای مقایسه دو مورد هم‌نوع یا خروجی گزارش
-Explain what {} is showing right now.	توضیح بده صفحه {} الان چه چیزی نشان می‌دهد.
-Exported research report to {}	گزارش پژوهشی در {} ذخیره شد
+Enter your prompt and see which layer first flips toward the wrong answer.	پرامپت خود را بنویسید و ببینید کدام لایه نخستین بار به سوی پاسخ اشتباه می‌رود.
+Every stored run, to compare two of the same kind or export a report	همهٔ اجراهای ذخیره‌شده، برای مقایسهٔ دو اجرای هم‌نوع یا برون‌ریزی گزارش
+Explain what {} is showing right now.	توضیح بده {} الان چه چیزی نشان می‌دهد.
+Exported research report to {}	گزارش پژوهشی در {} برون‌ریزی شد
 Find why a model got it wrong	پیدا کردن دلیل اشتباه مدل
 Fine-Tune	تنظیم دقیق
-Fine-tune on my JSONL dataset	تنظیم دقیق روی داده JSONL من
+Fine-tune on my JSONL dataset	تنظیم دقیق روی دادهٔ JSONL من
 Finish	پایان
 GPU (Unified)	GPU (حافظه یکپارچه)
 GPU / VRAM active	GPU / VRAM فعال
 GPU VRAM	حافظه GPU
 GitHub-ready Markdown tables with metrics, prompt & notes	جدول‌های Markdown آماده GitHub همراه با معیارها، پرامپت و یادداشت‌ها
 Inside	درون
-Inspect data, estimate VRAM for LoRA/DPO, evaluate, and export GGUF	داده را بررسی کنید، VRAM برای LoRA/DPO را تخمین بزنید، ارزیابی کنید و GGUF بسازید
+Inspect data, estimate VRAM for LoRA/DPO, evaluate, and export GGUF	داده را بررسی کنید، VRAM لازم برای LoRA/DPO را برآورد کنید، ارزیابی کنید و سپس GGUF را برون‌ریزی کنید
 Installed: ModelDive v{}	نصب‌شده: ModelDive v{}
 Jobs	کارها
 Jobs & downloads	کارها و دانلودها
-Jobs & downloads queue: pause, resume, or cancel transfers and background tasks	صف کارها و دانلودها: توقف، ادامه یا لغو انتقال‌ها و کارهای پس‌زمینه
+Jobs & downloads queue: pause, resume, or cancel transfers and background tasks	صف کارها و دانلودها: مکث، ادامه یا لغو دانلودها و کارهای پس‌زمینه
 Jobs ({})	کارها ({})
 Load 3-D structure colored by pLDDT, inspect PAE domains, and align to experimental PDB	ساختار سه‌بعدی با رنگ‌بندی pLDDT را بارگذاری کنید، دامنه‌های PAE را ببینید و با PDB هم‌تراز کنید
 Load and clean your JSONL conversations or preference pairs before training.	پیش از آموزش، گفتگوها یا جفت‌های ترجیح JSONL را بارگذاری و پاک‌سازی کنید.
 Load built-in demo model (Instant)	بارگذاری مدل آزمایشی داخلی (فوری)
-Look inside the model: logit lens, attention, circuits, patching, steering, and features	نگاه به درون مدل: عدسی لاجیت، توجه، مدارها، وصله‌گذاری، هدایت و ویژگی‌ها
-Merge your adapter or quantise the tuned weights to GGUF or MLX for deployment.	آداپتور را ادغام یا وزن‌های تنظیم‌شده را برای اجرا به GGUF یا MLX کوانتایز کنید.
+Look inside the model: logit lens, attention, circuits, patching, steering, and features	نگاه به درون مدل: عدسی لاجیت، توجه، مدارها، وصله‌زنی، هدایت و ویژگی‌ها
+Merge your adapter or quantise the tuned weights to GGUF or MLX for deployment.	آداپتور را ادغام یا وزن‌های تنظیم‌شده را برای اجرا به GGUF یا MLX کوانتیزه کنید.
 ModelDive {} is available — click to download & install	ModelDive {} آماده است — برای دانلود و نصب کلیک کنید
-ModelDive {} is available!	ModelDive {} آماده است!
-Next step →	گام بعدی →
-No active downloads or background jobs.	هیچ دانلود یا کار پس‌زمینه فعالی وجود ندارد.
-Open FASTA, VCF, or tabular assay annotations to pair with your structural view.	فایل‌های FASTA، VCF یا جدول‌ها را کنار نمای ساختاری باز کنید.
+ModelDive {} is available!	ModelDive {} منتشر شد!
+Next step →	گام بعدی ←
+No active downloads or background jobs.	هیچ دانلود یا کار پس‌زمینهٔ فعالی وجود ندارد.
+Open FASTA, VCF, or tabular assay annotations to pair with your structural view.	فایل‌های FASTA، VCF یا جدول‌های آزمایش را باز کنید تا به نمای ساختار پیوند بخورند.
 Open a synced side-by-side companion view (⌘\\)	باز کردن نمای همراه همگام کنار هم (⌘\\)
-Open any AI model file or folder — or try the built-in instant demo to explore live chat, attention, quantisation, and 3-D views right away.	هر فایل یا پوشه مدل هوش مصنوعی را باز کنید — یا مدل آزمایشی فوری داخلی را امتحان کنید تا گفتگو، توجه، کوانتایز و نمای سه‌بعدی را بلافاصله ببینید.
+Open any AI model file or folder — or try the built-in instant demo to explore live chat, attention, quantisation, and 3-D views right away.	هر فایل یا پوشهٔ مدل هوش مصنوعی را باز کنید — یا مدل نمایشی داخلی را امتحان کنید تا گفتگو، توجه، کوانتیزاسیون و نماهای سه‌بعدی را فوراً ببینید.
 Orbit the 3-D structure colored by pLDDT confidence or InterPro functional domains.	ساختار سه‌بعدی رنگ‌شده بر اساس pLDDT یا دامنه‌های InterPro را بچرخانید.
-Paused — resumes right where it stopped	متوقف‌شده — از همان نقطه ادامه می‌یابد
-Pick Input, choose GGUF Q4_K_M or MLX 4-bit, review the live size estimate, and click Quantise.	ورودی را برگزینید، GGUF Q4_K_M یا MLX 4-bit را انتخاب کنید، تخمین حجم را ببینید و کوانتایز را بزنید.
+Paused — resumes right where it stopped	مکث‌شده — درست از همان‌جا ادامه می‌یابد
+Pick Input, choose GGUF Q4_K_M or MLX 4-bit, review the live size estimate, and click Quantise.	ورودی را انتخاب کنید، GGUF Q4_K_M یا MLX 4-bit را برگزینید، برآورد زندهٔ حجم را ببینید و «کوانتیزه کردن» را بزنید.
 Release notes	یادداشت‌های انتشار
 Research report (HTML / PDF)	گزارش پژوهشی (HTML / PDF)
 Research report (Markdown)	گزارش پژوهشی (Markdown)
-Run a quick tok/s & fidelity check to confirm your quantised model stays fast and sharp.	آزمون سریع سرعت و وفاداری اجرا کنید تا مطمئن شوید مدل کوانتایزشده سریع و دقیق مانده است.
+Run a quick tok/s & fidelity check to confirm your quantised model stays fast and sharp.	آزمون کوتاهی از سرعت و دقت اجرا کنید تا مطمئن شوید مدل کوانتیزه‌شده سریع و دقیق مانده است.
 Score the fine-tuned adapter against your base model on held-out prompts.	آداپتور تنظیم‌شده را در برابر مدل پایه روی پرامپت‌های آزمون بسنجید.
-Scrub to that layer and inspect which tokens the heads are actually attending to.	به آن لایه بروید و ببینید سرهای توجه واقعاً روی کدام توکن‌ها تمرکز کرده‌اند.
-Search all views, workflows, and actions (⌘K)	جستجو در همه نماها، گردش‌کارها و فرمان‌ها (⌘K)
-Self-contained report with charts, prompt, layer/head, runs & notes	گزارش مستقل با نمودارها، پرامپت، لایه/سر، اجراها و یادداشت‌ها
-Show all 96 pro tools →	نمایش همه ۹۶ ابزار حرفه‌ای →
-Show all 96 pro views in the sidebar	نمایش همه ۹۶ نمای حرفه‌ای در نوار کناری
-Shrink a model for my computer	کوچک کردن مدل برای رایانه من
+Scrub to that layer and inspect which tokens the heads are actually attending to.	به آن لایه بروید و ببینید هدهای توجه واقعاً روی کدام توکن‌ها تمرکز کرده‌اند.
+Search all views, workflows, and actions (⌘K)	جستجو در همهٔ نماها، گردش‌کارها و فرمان‌ها (⌘K)
+Self-contained report with charts, prompt, layer/head, runs & notes	گزارش مستقل با نمودارها، پرامپت، لایه/هد، اجراها و یادداشت‌ها
+Show all 96 pro tools →	نمایش همهٔ ۹۶ ابزار حرفه‌ای ←
+Show all 96 pro views in the sidebar	نمایش همهٔ ۹۶ نمای حرفه‌ای در نوار کناری
+Shrink a model for my computer	کوچک کردن یک مدل برای رایانهٔ من
 Simple	ساده
 Software updates	به‌روزرسانی نرم‌افزار
 Split pair	نمای دوتایی
@@ -9811,10 +9811,10 @@ Step {}/{}	گام {}/{}
 Stream Qwen2.5-0.5B	پخش Qwen2.5-0.5B
 Swap left and right views	جابه‌جایی نمای چپ و راست
 Synced	همگام
-Trace layer predictions, inspect attention heads, patch causally, then steer	پیش‌بینی لایه‌ها را ردیابی کنید، سرهای توجه را ببینید، وصله علی بزنید و هدایت کنید
-Try Demo Model (Instant)	امتحان مدل آزمایشی (فوری)
+Trace layer predictions, inspect attention heads, patch causally, then steer	پیش‌بینی لایه‌ها را ردیابی کنید، هدهای توجه را بررسی کنید، وصلهٔ علّی بزنید و سپس هدایت کنید
+Try Demo Model (Instant)	امتحان مدل نمایشی (فوری)
 Try this view immediately with ModelDive's built-in tiny Transformer (<1 MB, instant & offline), or open any local or Hugging Face model.	این نما را فوراً با ترنسفورمر کوچک داخلی ModelDive (کمتر از ۱ مگابایت، فوری و آفلاین) امتحان کنید یا هر مدل محلی یا Hugging Face را باز کنید.
-Unified memory	حافظه یکپارچه
+Unified memory	حافظهٔ یکپارچه
 Update check failed: {}	بررسی به‌روزرسانی ناموفق بود: {}
 Update download failed: {}	دانلود به‌روزرسانی ناموفق بود: {}
 Verify	تأیید
@@ -9869,7 +9869,7 @@ Drag across the alignment to brush columns; switch to Advanced for scoring weigh
 Edge prune {}%	هرس یال‌ها {}%
 Explore Ready Databases & Sample Data	کاوش پایگاه‌های داده آماده و داده‌های نمونه
 Export Python	خروجی Python
-Export report, workspace bundle, notes or recipes (⇧⌘E)	خروجی گزارش، بسته فضای کاری، یادداشت‌ها یا دستورالعمل‌ها (⇧⌘E)
+Export report, workspace bundle, notes or recipes (⇧⌘E)	برون‌ریزی گزارش، بستهٔ فضای کاری، یادداشت‌ها یا دستورالعمل‌ها (⇧⌘E)
 Fast LoRA	LoRA سریع
 Formal / Casual	رسمی / محاوره‌ای
 GGUF Q4_K_M	GGUF Q4_K_M
@@ -9879,7 +9879,7 @@ Give a dataset file or folder and press Map — or launch the built-in sample da
 Grad × input	گرادیان × ورودی
 HF Dataset · GSM8K	HF Dataset · GSM8K
 HF FP8	HF FP8
-HF MiniLM Embeddings	نگاشت‌های HF MiniLM
+HF MiniLM Embeddings	تعبیه‌های HF MiniLM
 HF Qwen2.5-0.5B	HF Qwen2.5-0.5B
 HF SmolLM2-360M	HF SmolLM2-360M
 HF Whisper Tiny	HF Whisper Tiny
@@ -9940,7 +9940,7 @@ Ready Hugging Face datasets	مجموعه‌داده‌های آماده Hugging 
 Ready databases	پایگاه‌های داده آماده
 Ready databases & datasets (1 click)	پایگاه‌های داده و مجموعه‌داده‌های آماده (۱ کلیک)
 Ready links	لینک‌های آماده
-Ready links & instant demos	لینک‌های آماده و دموهای فوری
+Ready links & instant demos	لینک‌های آماده و نمونه‌های فوری
 Restore (clean → corrupt)	بازیابی (پاک → مخدوش)
 Scoring:	امتیازدهی:
 Search Kaggle databases (e.g. iris, titanic, mnist)	جستجوی پایگاه‌های داده Kaggle (مثلاً iris، titanic، mnist)
@@ -9969,7 +9969,7 @@ votes	رأی
  · ETA {}	 · زمان باقی‌مانده {}
  · domain {}	 · دامنه {}
  · pLDDT {}	 · pLDDT {}
-### Getting Started\n- **Open a model…**: Memory-maps local `GGUF`, `Safetensors`, `ONNX`, `PyTorch`, `MLX`, or `CoreML` files in milliseconds.\n- **Try Demo Model (Instant)**: Generates a real 4-layer Transformer (<1 MB) offline in 0.1 s so every view works right away.\n- **What do you want to do?**: Pick any goal to launch a step-by-step guided strip across the exact views you need.\n> Press `⌘K` anytime to jump to any tool by typing plain English, or `⌘V` to paste a Hugging Face URL.	### شروع کار\n- **باز کردن مدل…**: فایل‌های محلی `GGUF`، `Safetensors`، `ONNX`، `PyTorch`، `MLX` یا `CoreML` را در چند میلی‌ثانیه به حافظه نگاشت می‌کند.\n- **آزمایش مدل نمونه (فوری)**: یک ترنسفورمر واقعی ۴ لایه (<1 مگابایت) را در 0.1 ثانیه آفلاین می‌سازد تا همه نماها فوراً کار کنند.\n- **چه کاری می‌خواهید انجام دهید؟**: هر هدفی را انتخاب کنید تا نوار راهنمای گام‌به‌گام دقیقاً روی نماهای مورد نیاز باز شود.\n> هر زمان `⌘K` را بزنید تا با جستجوی ساده به هر ابزاری بروید، یا `⌘V` برای چسباندن نشانی Hugging Face.
+### Getting Started\n- **Open a model…**: Memory-maps local `GGUF`, `Safetensors`, `ONNX`, `PyTorch`, `MLX`, or `CoreML` files in milliseconds.\n- **Try Demo Model (Instant)**: Generates a real 4-layer Transformer (<1 MB) offline in 0.1 s so every view works right away.\n- **What do you want to do?**: Pick any goal to launch a step-by-step guided strip across the exact views you need.\n> Press `⌘K` anytime to jump to any tool by typing plain English, or `⌘V` to paste a Hugging Face URL.	### شروع کار\n- **باز کردن مدل…**: فایل‌های `GGUF`، `Safetensors`، `ONNX`، `PyTorch`، `MLX` یا `CoreML` روی رایانه را در چند میلی‌ثانیه به حافظه نگاشت می‌کند.\n- **امتحان مدل نمایشی (فوری)**: یک ترنسفورمر واقعی ۴ لایه (<1 مگابایت) را در 0.1 ثانیه و بدون اینترنت می‌سازد تا همهٔ نماها فوراً کار کنند.\n- **می‌خواهید چه کاری انجام دهید؟**: هر هدفی را انتخاب کنید تا یک نوار راهنما شما را گام‌به‌گام از نماهای لازم عبور دهد.\n> هر زمان `⌘K` را بزنید و با زبان ساده بنویسید تا به هر ابزاری بروید، یا با `⌘V` یک نشانی Hugging Face بچسبانید.
 0 Crates	۰ بسته خارجی
 1,041 Algos	۱٬۰۴۱ الگوریتم
 25 Langs	۲۵ زبان
@@ -9984,12 +9984,12 @@ AlphaFold & Bio	AlphaFold و زیست‌شناسی
 AlphaFold 3-D Structure · pLDDT	ساختار سه‌بعدی AlphaFold · pLDDT
 An example produced no tokens.	یکی از نمونه‌ها هیچ توکنی تولید نکرد.
 Animated CS + AlphaFold Bio	علوم رایانه پویا + AlphaFold
-Applies appearance, language, layout, and sampling defaults. Provider URLs, server exposure, and Keychain API keys remain untouched.	تنظیمات ظاهر، زبان، چیدمان و نمونه‌برداری را اعمال می‌کند. نشانی ارائه‌دهندگان، دسترسی سرور و کلیدهای Keychain دست‌نخورده می‌مانند.
+Applies appearance, language, layout, and sampling defaults. Provider URLs, server exposure, and Keychain API keys remain untouched.	تنظیمات پیش‌فرض ظاهر، زبان، چیدمان و نمونه‌برداری را اعمال می‌کند. نشانی ارائه‌دهندگان، دسترسی سرور و کلیدهای API در Keychain دست‌نخورده می‌مانند.
 Attention · L{}	توجه · لایه {}
-Back up or share your settings, notes, sessions, recipes, reports, models, and datasets.	از تنظیمات، یادداشت‌ها، نشست‌ها، دستورها، گزارش‌ها، مدل‌ها و داده‌ها پشتیبان بگیرید یا آن‌ها را به اشتراک بگذارید.
+Back up or share your settings, notes, sessions, recipes, reports, models, and datasets.	از تنظیمات، یادداشت‌ها، نشست‌ها، دستورالعمل‌ها، گزارش‌ها، مدل‌ها و مجموعه‌داده‌هایتان پشتیبان بگیرید یا آن‌ها را به اشتراک بگذارید.
 CellGemma Perturb	اختلال CellGemma
 Claude & agent tools	ابزارهای Claude و عامل‌ها
-Collecting experiment history and notes	در حال گردآوری تاریخچه آزمایش‌ها و یادداشت‌ها
+Collecting experiment history and notes	در حال گردآوری تاریخچهٔ آزمایش‌ها و یادداشت‌ها
 Complexity Curves	منحنی‌های پیچیدگی
 Concept words	واژگان مفهوم
 Could not decompress gzip file: {}	باز کردن فایل فشرده gzip ناموفق بود: {}
@@ -9997,14 +9997,14 @@ Counting workspace items	در حال شمارش موارد فضای کاری
 Decompressed file exceeds the 512 MB safety limit.	فایل بازشده از حد ایمنی ۵۱۲ مگابایت بیشتر است.
 Entropy H(p)	آنتروپی H(p)
 Exporting bundle	در حال برون‌ریزی بسته
-Exporting model summary	در حال برون‌ریزی خلاصه مدل
-Exporting model summary…	در حال برون‌ریزی خلاصه مدل…
+Exporting model summary	در حال برون‌ریزی خلاصهٔ مدل
+Exporting model summary…	در حال برون‌ریزی خلاصهٔ مدل…
 Exporting report	در حال برون‌ریزی گزارش
 Exporting trust report	در حال برون‌ریزی گزارش اعتماد
-Exporting workspace bundle…	در حال برون‌ریزی بسته فضای کاری…
+Exporting workspace bundle…	در حال برون‌ریزی بستهٔ فضای کاری…
 GGUF · Safetensors · ONNX · MLX	GGUF · Safetensors · ONNX · MLX
-GPU {}	پردازنده گرافیکی {}
-GPU {} / {}	پردازنده گرافیکی {} / {}
+GPU {}	پردازندهٔ گرافیکی {}
+GPU {} / {}	پردازندهٔ گرافیکی {} / {}
 Gaussian noise	نویز گاوسی
 Gene Token Shifts	تغییرات توکن‌های ژن
 Google ViT Base	Google ViT Base
@@ -10038,7 +10038,7 @@ Pure native Rust engine	موتور تمام‌اصیل Rust
 RAM {}	رم {}
 Reading plugins	در حال خواندن افزونه‌ها
 Report exported	گزارش برون‌ریزی شد
-Restore active workspace selection (prompt, layer, head, token)	بازیابی انتخاب فعال فضای کاری (پرامپت، لایه، سر، توکن)
+Restore active workspace selection (prompt, layer, head, token)	بازیابی انتخاب فعال فضای کاری (پرامپت، لایه، هد، توکن)
 Safety scan complete	اسکن ایمنی کامل شد
 Scanning model and building report…	در حال اسکن مدل و ساخت گزارش…
 Scanning model files	در حال اسکن فایل‌های مدل
@@ -10072,56 +10072,56 @@ workspace selection	انتخاب فضای کاری
 AST, CLAP (HTSAT + RoBERTa zero-shot audio–text), and wav2vec 2.0 / HuBERT / WavLM classification and embeddings run natively; BEATs and the omni audio towers not yet	مدل‌های AST، CLAP (صدا–متن بدون آموزش HTSAT + RoBERTa) و دسته‌بندی و جاسازی‌های wav2vec 2.0 / HuBERT / WavLM به‌صورت بومی اجرا می‌شوند؛ BEATs و برج‌های صوتی اُمنی هنوز پشتیبانی نمی‌شوند
 A language model over proteins, DNA or single-cell gene programs (ESM-2, Nucleotide Transformer, CellGemma).	یک مدل زبانی روی پروتئین‌ها، DNA یا برنامه‌های ژنی تک‌سلولی (ESM-2، Nucleotide Transformer، CellGemma).
 ESM-2 protein language models (masked-LM, contacts, mutation scan, embeddings), DNA/gene encoders (DNABERT, Nucleotide Transformer, scBERT), and CellGemma single-cell perturbation models run natively; ESMFold, ESM-1b and Evo models are inspect only	مدل‌های زبانی پروتئین ESM-2 (مدل نقاب‌دار، تماس‌ها، اسکن جهش، جاسازی‌ها)، رمزگذارهای DNA/ژن (DNABERT، Nucleotide Transformer، scBERT) و مدل‌های اختلال تک‌سلولی CellGemma به‌صورت بومی اجرا می‌شوند؛ مدل‌های ESMFold، ESM-1b و Evo فقط برای بررسی هستند
-A blueprint of how data flows from input tokens through layers to the final next-word guess.	نقشه‌ای از جریان داده از توکن‌های ورودی در میان لایه‌ها تا حدس کلمه بعدی.
-A model's identity card: how many parameters (weights) and stacked layers make up its brain.	کارت شناسایی مدل: چه تعداد پارامتر (وزن) و لایه روی هم مغز آن را می‌سازند.
-AI reads numbers, not letters. Every coloured piece below is one token ID fed into the network.	هوش مصنوعی اعداد را می‌خواند نه حروف را. هر تکه رنگی زیر یک شناسه توکن ورودی به شبکه است.
+A blueprint of how data flows from input tokens through layers to the final next-word guess.	نقشه‌ای از اینکه داده چگونه از توکن‌های ورودی و لایه‌ها می‌گذرد و به حدس کلمهٔ بعدی می‌رسد.
+A model's identity card: how many parameters (weights) and stacked layers make up its brain.	کارت شناسایی مدل: چند پارامتر (وزن) و چند لایهٔ روی‌هم مغز آن را می‌سازند.
+AI reads numbers, not letters. Every coloured piece below is one token ID fed into the network.	هوش مصنوعی عدد می‌خواند، نه حرف. هر تکهٔ رنگی زیر شناسهٔ یک توکن است که وارد شبکه می‌شود.
 Active workspace modules	ماژول‌های فعال فضای کاری
-All 96 views, full controls, and telemetry in the top and status bars.	همه ۹۶ نما، کنترل‌های کامل و تله‌متری در نوار بالایی و نوار وضعیت.
+All 96 views, full controls, and telemetry in the top and status bars.	همهٔ ۹۶ نما، کنترل‌های کامل و سنجه‌ها در نوار بالا و نوار وضعیت.
 AlphaFold 3-D Proteins, Genomics, Datasets, Datasets 3-D & Recordings	پروتئین‌های سه‌بعدی AlphaFold، ژنومیک، مجموعه‌داده‌ها، داده‌های سه‌بعدی و ضبط‌ها
 Attention & Inside Layers	توجه و لایه‌های درونی
 Back to Overview	بازگشت به نمای کلی
 Balanced	متعادل
 Beginner guides	راهنماهای مبتدی
-Bio & Science	زیست و علم
+Bio & Science	زیست‌شناسی و علوم
 Bioinformatics & Science	بیوانفورماتیک و علوم
-Bioinformatics & science	بیوانفورماتیک و علم
-Brighter squares show which earlier words the model looked back at to understand the current word.	خانه‌های روشن‌تر نشان می‌دهند مدل برای فهم کلمه فعلی به کدام کلمات قبلی نگاه کرده است.
+Bioinformatics & science	بیوانفورماتیک و علوم
+Brighter squares show which earlier words the model looked back at to understand the current word.	خانه‌های روشن‌تر نشان می‌دهند مدل برای فهم کلمهٔ فعلی به کدام کلمات قبلی نگاه کرده است.
 Browse animated cards for tokens, attention, weights, softmax, and 100+ ML concepts.	کارت‌های متحرک برای توکن‌ها، توجه، وزن‌ها، سافت‌مکس و بیش از ۱۰۰ مفهوم یادگیری ماشین را ببینید.
 Build & Train	ساخت و آموزش
 Build a Net	ساخت شبکه
-Build, Quantise & Train	ساخت، کوانتیزه و آموزش
-Builder	سازنده
+Build, Quantise & Train	ساخت، کوانتیزه‌سازی و آموزش
+Builder	توسعه‌دهنده
 Building with AI	ساخت با هوش مصنوعی
-Built-in offline Demo AI and compact 0.5B–3B models will run smoothly.	هوش مصنوعی آزمایشی آفلاین و مدل‌های سبک 0.5B–3B به‌روانی اجرا می‌شوند.
+Built-in offline Demo AI and compact 0.5B–3B models will run smoothly.	هوش مصنوعی نمایشی داخلی، بدون اینترنت، و مدل‌های کوچک 0.5B–3B روان اجرا می‌شوند.
 Calm	آرام
 Calm, focused workspace with essential tools — zero distractions.	فضای کاری آرام و متمرکز با ابزارهای ضروری — بدون هیچ حواس‌پرتی.
-Changes preview live right behind this window — switch anything anytime.	تغییرات به‌صورت زنده پشت این پنجره نمایش داده می‌شوند — هر زمان بخواهید تغییر دهید.
+Changes preview live right behind this window — switch anything anytime.	تغییرها همان لحظه پشت این پنجره دیده می‌شوند — هر چیزی را هر زمان می‌توانید عوض کنید.
 Chat, Live Galaxy, System & Hardware, Benchmarks & local API Server	گفتگو، کهکشان زنده، سیستم و سخت‌افزار، بنچمارک و سرور API محلی
 Check Hardware	بررسی سخت‌افزار
-Check hardware fit, quantise to smaller sizes, train & fine-tune	بررسی سازگاری سخت‌افزار، کوانتیزه کوچک‌تر، آموزش و تنظیم دقیق
+Check hardware fit, quantise to smaller sizes, train & fine-tune	سازگاری سخت‌افزار را بررسی کنید، به اندازه‌های کوچک‌تر کوانتیزه کنید، آموزش دهید و دقیق تنظیم کنید
 Checks whether this model fits comfortably in your computer's RAM and GPU before you run or train it.	پیش از اجرا یا آموزش بررسی می‌کند آیا مدل به‌راحتی در RAM و GPU رایانه شما جا می‌شود.
 Choose which screen opens right after setup.	انتخاب کنید کدام صفحه بلافاصله پس از راه‌اندازی باز شود.
-Choose which toolkits stay visible in Simple mode and on Home.	انتخاب کنید کدام ابزارها در حالت ساده و صفحه خانه نمایش داده شوند.
+Choose which toolkits stay visible in Simple mode and on Home.	انتخاب کنید کدام ابزارها در حالت ساده و صفحهٔ خانه نمایش داده شوند.
 Continue	ادامه
 Creative	خلاق
 Creativity	خلاقیت
-Current profile: {} · {} — click to re-run setup	نمایه فعلی: {} · {} — برای تنظیم مجدد کلیک کنید
-Customise what you need	مطابق نیازتان سفارشی کنید
+Current profile: {} · {} — click to re-run setup	نمایهٔ فعلی: {} · {} — برای اجرای دوبارهٔ راه‌اندازی کلیک کنید
+Customise what you need	به دلخواه خود تنظیم کنید
 Details	جزئیات
 Detected hardware	سخت‌افزار شناسایی‌شده
-Dismiss for now	فعلاً پنهان کن
-Download on GitHub	دانلود از GitHub
+Dismiss for now	فعلاً پنهان شود
+Download on GitHub	دانلود در GitHub
 Download package directly from GitHub Releases	بسته را مستقیماً از انتشارهای GitHub دانلود کنید
 Download, verify SHA-256, and install ModelDive v{}	دانلود، بررسی SHA-256 و نصب ModelDive v{}
 Drag to orbit a 3-D model of the network's layers. Each glowing block is a real tensor inside the file.	بکشید تا مدل سه‌بعدی لایه‌های شبکه بچرخد. هر بلوک درخشان یک تانسور واقعی در فایل است.
-Each token lives as a point in space — words with similar meanings sit close together.	هر توکن نقطه‌ای در فضا است — کلمات با معنای مشابه کنار یکدیگر قرار می‌گیرند.
+Each token lives as a point in space — words with similar meanings sit close together.	هر توکن نقطه‌ای در فضاست — کلمه‌های هم‌معنا نزدیک یکدیگرند.
 Enable layer guesses	فعال‌سازی حدس‌های لایه
-Every formula here is tied to real numbers from the open model — switch tabs to step through layer math.	هر فرمول اینجا به اعداد واقعی مدل باز متصل است — تب‌ها را عوض کنید تا ریاضی هر لایه را دنبال کنید.
-Everything below is tuned for your needs and this device — you can re-open setup anytime.	همه‌چیز برای نیاز شما و این دستگاه تنظیم شده است — هر زمان می‌توانید دوباره باز کنید.
+Every formula here is tied to real numbers from the open model — switch tabs to step through layer math.	هر فرمول اینجا به عددهای واقعی مدل باز وصل است — زبانه‌ها را عوض کنید تا ریاضی هر لایه را گام‌به‌گام ببینید.
+Everything below is tuned for your needs and this device — you can re-open setup anytime.	همه‌چیز در پایین برای نیاز شما و این دستگاه تنظیم شده است — هر زمان می‌توانید راه‌اندازی را دوباره باز کنید.
 Experience	تجربه
 Explain this term simply with a concrete example.	این اصطلاح را ساده و با یک مثال ملموس توضیح بده.
-Explore 100+ visual AI glossary cards and animated ML algorithms	بیش از ۱۰۰ کارت واژه‌نامه بصری هوش مصنوعی و الگوریتم‌های متحرک ML را کاوش کنید
-Explore AlphaFold 3-D proteins, genomics, datasets & single-cell models	پروتئین‌های سه‌بعدی AlphaFold، ژنومیک، دیتاست‌ها و مدل‌های تک‌سلولی را کاوش کنید
+Explore 100+ visual AI glossary cards and animated ML algorithms	بیش از ۱۰۰ کارت مصور واژه‌نامهٔ هوش مصنوعی و الگوریتم‌های متحرک یادگیری ماشین را ببینید
+Explore AlphaFold 3-D proteins, genomics, datasets & single-cell models	پروتئین‌های سه‌بعدی AlphaFold، ژنومیک، مجموعه‌داده‌ها و مدل‌های تک‌سلولی را کاوش کنید
 Explore architecture maps, attention, logit lens & layer diagnostics	نقشه‌های معماری، توجه، عدسی لاجیت و عیب‌یابی لایه‌ها را کاوش کنید
 Focused	متمرکز
 Follow every predicted word and probability in slow motion	هر کلمه پیش‌بینی‌شده و احتمالش را با حرکت آهسته دنبال کنید
@@ -10129,45 +10129,45 @@ Full speed	سرعت کامل
 GPU · {}	پردازنده گرافیکی · {}
 Goal	هدف
 Great for 1B–8B local models and smooth interactive inspections.	عالی برای مدل‌های محلی 1B–8B و بررسی‌های تعاملی روان.
-Guided interactive lessons, visual glossary, live AI brain & ML algorithms	درس‌های تعاملی، واژه‌نامه بصری، مغز زنده هوش مصنوعی و الگوریتم‌های ML
+Guided interactive lessons, visual glossary, live AI brain & ML algorithms	درس‌های تعاملی، واژه‌نامهٔ بصری، مغز زنده هوش مصنوعی و الگوریتم‌های ML
 Hide beginner guides (turn back on anytime in Settings)	پنهان کردن راهنماهای مبتدی (هر زمان از تنظیمات دوباره فعال کنید)
-Hover the grid to see which earlier words the model focused on when picking the next word.	روی شبکه بروید تا ببینید مدل هنگام انتخاب کلمه بعدی روی کدام کلمات قبلی تمرکز کرده است.
+Hover the grid to see which earlier words the model focused on when picking the next word.	نشانگر را روی شبکه ببرید تا ببینید مدل هنگام انتخاب کلمهٔ بعدی به کدام کلمه‌های قبلی توجه کرده است.
 How Words Become Numbers	چگونه کلمات به عدد تبدیل می‌شوند
-How an AI thinks (5-min lab)	هوش مصنوعی چگونه فکر می‌کند (آزمایش ۵ دقیقه‌ای)
-How familiar are you with ML & AI?	چقدر با یادگیری ماشین و هوش مصنوعی آشنا هستید؟
-How fast words stream while watching the model think.	سرعت نمایش کلمات هنگام مشاهده تفکر مدل.
-Hub cache	حافظه پنهان Hub
+How an AI thinks (5-min lab)	هوش مصنوعی چگونه فکر می‌کند (آزمایشگاه ۵ دقیقه‌ای)
+How familiar are you with ML & AI?	چقدر با یادگیری ماشین و هوش مصنوعی آشنایید؟
+How fast words stream while watching the model think.	سرعت نمایش کلمه‌ها هنگام تماشای فکر کردن مدل.
+Hub cache	حافظهٔ نهان Hub
 Inspect & Debug	بررسی و اشکال‌زدایی
 Inspect & Interpret	بررسی و تفسیر
 Inspect 3-D AlphaFold protein structures and biological AI models right on your computer.	ساختارهای سه‌بعدی پروتئین AlphaFold و مدل‌های زیستی هوش مصنوعی را روی رایانه خود بررسی کنید.
 Installed v{} → latest v{} on GitHub Releases	نصب‌شده v{} ← جدیدترین v{} در انتشارهای GitHub
-Interactive Course & ML Algorithms	دوره تعاملی و الگوریتم‌های ML
+Interactive Course & ML Algorithms	دورهٔ تعاملی و الگوریتم‌های ML
 Interactive Tutorial, Glossary, Explain Screen, Guided Labs & 1,041 Algorithms	آموزش تعاملی، واژه‌نامه، توضیح صفحه، آزمایشگاه‌های راهنما و ۱٬۰۴۱ الگوریتم
 Just starting out	تازه شروع کرده‌ام
 Learn & Interactive Labs	یادگیری و آزمایشگاه‌های تعاملی
-Learn ML & AI	یادگیری ML و AI
+Learn ML & AI	یادگیری ماشین و هوش مصنوعی را بیاموزید
 Learn ML math & algorithms visually	ریاضی و الگوریتم‌های ML را بصری یاد بگیرید
-Learn how ML & AI work	یادگیری نحوه کارکرد ML و AI
-Learning & studying	در حال یادگیری و مطالعه
-Live token speed	سرعت توکن زنده
+Learn how ML & AI work	ببینید یادگیری ماشین و هوش مصنوعی چگونه کار می‌کنند
+Learning & studying	یادگیری و مطالعه
+Live token speed	سرعت توکن‌ها در نمای زنده
 Look inside & debug models	نگاه به درون و اشکال‌زدایی مدل‌ها
 ML & AI	ML و AI
 ML Algorithms	الگوریتم‌های ML
 MP4 recording is currently available on macOS	ضبط ویدیوی MP4 در حال حاضر فقط در macOS در دسترس است
-Maximise	بزرگ‌نمایی
+Maximise	بیشینه کردن
 Maximum local disk space used to cache streamed Hugging Face weights.	حداکثر فضای دیسک محلی برای ذخیره موقت وزن‌های جریانی از Hugging Face.
-Mechanistic interpretability, tensors, circuits & full controls	تفسیرپذیری مکانیستی، تانسورها، مدارها و کنترل کامل
-Meet a Neural Network	آشنایی با شبکه عصبی
-Minimise	کوچک‌نمایی
-ModelDive v{} is available	نسخه ModelDive v{} در دسترس است
+Mechanistic interpretability, tensors, circuits & full controls	تفسیرپذیری مکانیستی، تنسورها، مدارها و کنترل کامل
+Meet a Neural Network	آشنایی با شبکهٔ عصبی
+Minimise	کمینه کردن
+ModelDive v{} is available	ModelDive v{} در دسترس است
 Monitor GitHub Releases on launch and in the background for newer desktop versions of ModelDive.	انتشارهای GitHub را هنگام اجرا و در پس‌زمینه برای نسخه‌های جدیدتر ModelDive بررسی کند.
 More sampling controls (Advanced)	کنترل‌های نمونه‌برداری بیشتر (پیشرفته)
 NVIDIA GPU detected, but the NVIDIA CUDA driver was not found. Install the NVIDIA driver and CUDA Toolkit to enable GPU acceleration.	کارت گرافیک NVIDIA شناسایی شد، اما درایور NVIDIA CUDA پیدا نشد. برای فعال‌سازی شتاب‌دهی گرافیکی، درایور NVIDIA و CUDA Toolkit را نصب کنید.
 NVIDIA driver detected (CUDA {}), but CUDA cuBLAS libraries were not found. Install the NVIDIA CUDA Toolkit to enable GPU acceleration.	درایور NVIDIA شناسایی شد (CUDA {})، اما کتابخانه‌های CUDA cuBLAS پیدا نشدند. برای فعال‌سازی شتاب‌دهی گرافیکی، NVIDIA CUDA Toolkit را نصب کنید.
-New to ML & AI — plain-English guides, calm layout, no jargon	تازه‌کار در ML و AI — راهنماهای ساده، چیدمان آرام، بدون اصطلاحات پیچیده
+New to ML & AI — plain-English guides, calm layout, no jargon	تازه‌کار در یادگیری ماشین و هوش مصنوعی — راهنماهای ساده، چیدمان آرام، بدون اصطلاحات پیچیده
 Next: Attention	بعدی: توجه
 Next: Logit lens	بعدی: عدسی لاجیت
-Next: State	بعدی: وضعیت
+Next: State	بعدی: حالت
 Next: Tokenizer	بعدی: توکن‌ساز
 Next: Watch Live	بعدی: تماشای زنده
 No dedicated GPU detected — running on CPU	کارت گرافیک مجزا شناسایی نشد — در حال اجرا روی CPU
@@ -10175,24 +10175,24 @@ No probe runs yet. Train probes in Interpret → Linear Probes; their statistics
 Onboarding	راه‌اندازی اولیه
 Open Architecture Map	باز کردن نقشه معماری
 Open GitHub Releases to download this update	باز کردن انتشارهای GitHub برای دانلود این به‌روزرسانی
-Open Visual Glossary	باز کردن واژه‌نامه بصری
+Open Visual Glossary	باز کردن واژه‌نامهٔ بصری
 Open local or Hugging Face models and chat privately on your device	مدل‌های محلی یا Hugging Face را باز کنید و به‌صورت خصوصی روی دستگاه خود گفتگو کنید
 Open my workspace	باز کردن فضای کاری من
 Open the AI Assistant panel when I start	باز کردن پنل دستیار هوش مصنوعی هنگام شروع
-Overview, Architecture Map, Tokenizer, Attention, Logit Lens & 3-D World	نمای کلی، نقشه معماری، توکنایزر، توجه، لنز لاجیت و دنیای سه‌بعدی
-Peek at what the model would guess after every single layer — watch vague guesses sharpen into the answer.	ببینید مدل بعد از هر لایه چه حدسی می‌زد — تبدیل حدس مبهم به پاسخ دقیق را تماشا کنید.
+Overview, Architecture Map, Tokenizer, Attention, Logit Lens & 3-D World	نمای کلی، نقشهٔ معماری، توکن‌ساز، توجه، عدسی لاجیت و جهان سه‌بعدی
+Peek at what the model would guess after every single layer — watch vague guesses sharpen into the answer.	ببینید مدل پس از هر لایه چه حدسی می‌زد — تماشا کنید چگونه حدس‌های مبهم به پاسخ روشن تبدیل می‌شوند.
 Personalise	شخصی‌سازی
 Personalise ModelDive	شخصی‌سازی ModelDive
 Personalise workspace	شخصی‌سازی فضای کاری
-Pick Gradient Descent, Softmax, or K-Means on the left and press Play to watch it learn.	از سمت چپ گرادیان کاهشی، سافت‌مکس یا K-Means را انتخاب کنید و پخش را بزنید تا یادگیری آن را ببینید.
+Pick Gradient Descent, Softmax, or K-Means on the left and press Play to watch it learn.	از فهرست، گرادیان کاهشی، سافت‌مکس یا K-Means را انتخاب کنید و «اجرا» را بزنید تا یاد گرفتنش را تماشا کنید.
 Pick a quick focus preset or toggle the exact toolkits you want in your workspace.	یک پیش‌تنظیم سریع انتخاب کنید یا ابزارهای دلخواه فضای کاری خود را روشن و خاموش کنید.
-Pick any classic ML or CS algorithm on the left and press Play to watch how it learns step by step.	هر الگوریتم کلاسیک ML یا علوم کامپیوتر را از چپ انتخاب کنید و پخش را بزنید تا گام‌به‌گام ببینید.
+Pick any classic ML or CS algorithm on the left and press Play to watch how it learns step by step.	از فهرست، هر الگوریتم کلاسیک یادگیری ماشین یا علوم رایانه را انتخاب کنید و «اجرا» را بزنید تا گام‌به‌گام ببینید.
 Pinned for your goal:	سنجاق‌شده برای هدف شما:
-Press Run and watch the AI predict one word at a time with live probability bars.	اجرا را بزنید و پیش‌بینی کلمه‌به‌کلمه هوش مصنوعی را با نوارهای احتمال زنده تماشا کنید.
+Press Run and watch the AI predict one word at a time with live probability bars.	«اجرا» را بزنید و ببینید هوش مصنوعی چگونه کلمه‌به‌کلمه پیش‌بینی می‌کند، همراه با نوارهای زندهٔ احتمال.
 Primary	اصلی
 Protein language model	مدل زبانی پروتئین
-Quantisation shrinks weights from 16-bit to 4-bit numbers so big AI models run on everyday laptops.	کوانتیزه‌سازی وزن‌ها را از ۱۶ بیت به ۴ بیت کوچک می‌کند تا مدل‌های بزرگ روی لپ‌تاپ معمولی اجرا شوند.
-Quantise & Convert, Fine-Tune & Train, Architecture Designer & Data Prep	کوانتیزه و تبدیل، فاین‌تیون و آموزش، طراح معماری و آماده‌سازی داده
+Quantisation shrinks weights from 16-bit to 4-bit numbers so big AI models run on everyday laptops.	کوانتیزاسیون وزن‌ها را از ۱۶ بیت به ۴ بیت کوچک می‌کند تا مدل‌های بزرگ روی رایانه‌های معمولی اجرا شوند.
+Quantise & Convert, Fine-Tune & Train, Architecture Designer & Data Prep	کوانتیزه‌سازی و تبدیل، تنظیم دقیق و آموزش، طراح معماری و آماده‌سازی داده
 Re-run the 3-step setup wizard to tune layout, goal, and starter tools.	جادوگر ۳ مرحله‌ای را دوباره اجرا کنید تا چیدمان، هدف و ابزارهای آغازین تنظیم شوند.
 Re-run the customisation wizard to tune modules, theme, language, and layout.	جادوگر سفارشی‌سازی را برای تنظیم ماژول‌ها، پوسته، زبان و چیدمان دوباره اجرا کنید.
 Re-scan hardware	اسکن مجدد سخت‌افزار
@@ -10208,52 +10208,52 @@ Running protein model…	در حال اجرای مدل پروتئین…
 Running, testing and fine-tuning models for real apps	اجرا، آزمایش و تنظیم دقیق مدل‌ها برای برنامه‌های واقعی
 SHA-256 verified	تأییدشده با SHA-256
 See how an AI model is built from layers and weights	ببینید یک مدل هوش مصنوعی چگونه از لایه‌ها و وزن‌ها ساخته می‌شود
-See it think live	زنده فکر کردنش را ببینید
-See text turn into tokens, watch live word predictions, inspect attention, and browse the visual glossary	تبدیل متن به توکن، پیش‌بینی زنده کلمات، بررسی توجه و مرور واژه‌نامه بصری را تجربه کنید
-See the Math	مشاهده ریاضیات
+See it think live	فکر کردنش را زنده ببینید
+See text turn into tokens, watch live word predictions, inspect attention, and browse the visual glossary	تبدیل متن به توکن، پیش‌بینی زندهٔ کلمات، بررسی توجه و مرور واژه‌نامهٔ بصری را تجربه کنید
+See the Math	ریاضیاتش را ببینید
 See which words the model focuses on as it builds an answer	ببینید مدل هنگام ساختن پاسخ روی کدام کلمات تمرکز می‌کند
-Setup	تنظیمات اولیه
-Shapes your Simple sidebar, Learning Path, and Home workflows.	نوار کناری ساده، مسیر یادگیری و جریان‌های صفحه خانه را شکل می‌دهد.
+Setup	راه‌اندازی
+Shapes your Simple sidebar, Learning Path, and Home workflows.	نوار کناری ساده، مسیر یادگیری و گردش‌کارهای صفحهٔ خانه را شکل می‌دهد.
 Show a calm plain-English explanation strip at the top of key views in Simple mode.	نمایش یک نوار توضیح ساده و آرام در بالای نماهای اصلی در حالت ساده.
 Show machine learning & AI algorithms	نمایش الگوریتم‌های یادگیری ماشین و هوش مصنوعی
 Show plain-English beginner guides inside views	نمایش راهنماهای ساده مبتدی درون نماها
 Shrink, fine-tune & build	کوچک‌سازی، تنظیم دقیق و ساخت
-Simple keeps everyday tools calm and focused; Advanced unlocks all 96 pro views and controls.	حالت ساده ابزارهای روزمره را آرام نگه می‌دارد؛ پیشرفته همه ۹۶ نمای حرفه‌ای و کنترل‌ها را باز می‌کند.
-Skip for now	فعلاً رد کن
+Simple keeps everyday tools calm and focused; Advanced unlocks all 96 pro views and controls.	حالت ساده ابزارهای روزمره را آرام نگه می‌دارد؛ پیشرفته همهٔ ۹۶ نمای حرفه‌ای و کنترل‌ها را باز می‌کند.
+Skip for now	فعلاً رد شود
 Skip setup	رد کردن راه‌اندازی
 Skip this version	رد کردن این نسخه
-Snap layers together visually to see how depth and width change model size.	لایه‌ها را به‌صورت بصری کنار هم بگذارید تا ببینید عمق و عرض چگونه اندازه مدل را تغییر می‌دهد.
-Stack building blocks to design your own neural network and immediately see its parameter count and memory.	بلوک‌ها را روی هم بچینید تا شبکه عصبی خود را طراحی کنید و فوراً تعداد پارامتر و حافظه را ببینید.
-Start ModelDive in	شروع ModelDive در
-Start in seconds with the built-in offline Demo AI — watch how words become tokens, see live predictions, and explore 100+ visual ML lessons with zero setup.	در چند ثانیه با هوش مصنوعی آزمایشی آفلاین شروع کنید — توکن‌ها، پیش‌بینی زنده و بیش از ۱۰۰ درس بصری بدون هیچ نصبی.
-Start learning ML & AI — step by step	شروع یادگیری ML و AI — گام به گام
-Start screen	صفحه شروع
+Snap layers together visually to see how depth and width change model size.	لایه‌ها را به‌صورت بصری کنار هم بگذارید تا ببینید عمق و عرض چگونه اندازهٔ مدل را تغییر می‌دهد.
+Stack building blocks to design your own neural network and immediately see its parameter count and memory.	بلوک‌ها را روی هم بچینید تا شبکهٔ عصبی خود را طراحی کنید و فوراً تعداد پارامتر و حافظه را ببینید.
+Start ModelDive in	شروع ModelDive در حالت
+Start in seconds with the built-in offline Demo AI — watch how words become tokens, see live predictions, and explore 100+ visual ML lessons with zero setup.	در چند ثانیه با هوش مصنوعی نمایشی داخلی و بدون اینترنت شروع کنید — ببینید متن چگونه توکن می‌شود، پیش‌بینی‌های زنده را دنبال کنید و بیش از ۱۰۰ درس مصور را بدون هیچ راه‌اندازی ببینید.
+Start learning ML & AI — step by step	یادگیری ماشین و هوش مصنوعی را گام‌به‌گام شروع کنید
+Start screen	صفحهٔ شروع
 Start with plain-English animated concept cards — click any ML term to see how it works.	با کارت‌های مفهومی متحرک و ساده شروع کنید — روی هر اصطلاح ML کلیک کنید.
 Starter Transformer (Demo)	ترنسفورمر آغازین (آزمایشی)
 Steady	متعادل
-Step through neural network equations at Beginner level with plain explanations.	معادلات شبکه عصبی را در سطح مبتدی با توضیحات ساده گام‌به‌گام دنبال کنید.
-Stream remote models straight from the Hugging Face Hub	پخش مستقیم مدل‌های از راه دور از Hugging Face Hub
+Step through neural network equations at Beginner level with plain explanations.	معادلات شبکهٔ عصبی را در سطح مبتدی با توضیحات ساده گام‌به‌گام دنبال کنید.
+Stream remote models straight from the Hugging Face Hub	خواندن مستقیم مدل‌های راه دور از Hugging Face Hub
 Style & pace	ظاهر و سرعت
-Switch the whole app between Simple (calm, essential tools) and Advanced (all 96 pro views & controls)	تغییر کل برنامه بین ساده (آرام، ابزارهای ضروری) و پیشرفته (همه ۹۶ نمای حرفه‌ای و کنترل‌ها)
+Switch the whole app between Simple (calm, essential tools) and Advanced (all 96 pro views & controls)	تغییر کل برنامه بین ساده (آرام، ابزارهای ضروری) و پیشرفته (همهٔ ۹۶ نمای حرفه‌ای و کنترل‌ها)
 Switch to Advanced layout	رفتن به چیدمان پیشرفته
 Switch to Simple layout	رفتن به چیدمان ساده
-Taking a course or self-studying — interactive visuals & intuition	گذراندن دوره یا خودآموزی — نمایش‌های تعاملی و شهود روشن
-Talk directly with the model on your device. Lower Creativity gives steady facts; higher gives playful ideas.	مستقیماً با مدل روی دستگاه خود صحبت کنید. خلاقیت کمتر حقایق دقیق و بیشتر ایده‌های آزاد می‌دهد.
+Taking a course or self-studying — interactive visuals & intuition	گذراندن دوره یا خودآموزی — تصویرهای تعاملی و درک روشن
+Talk directly with the model on your device. Lower Creativity gives steady facts; higher gives playful ideas.	مستقیماً با مدل روی دستگاه خود گفتگو کنید. خلاقیت کمتر پاسخ‌های ثابت و دقیق می‌دهد و خلاقیت بیشتر ایده‌های گسترده‌تر.
 This release includes new features, improvements, and bug fixes. Click View on GitHub for full release details.	این انتشار شامل قابلیت‌های جدید، بهبودها و رفع اشکال‌هاست. برای جزئیات کامل روی «مشاهده در GitHub» کلیک کنید.
 This shapes your Simple sidebar and home page so the tools you need are front and centre.	این کار نوار کناری ساده و صفحه خانه را طوری می‌چیند که ابزارهایتان پیش رویتان باشد.
 Training nudges weights tiny steps at a time to reduce prediction error (loss). Watch the loss curve drop.	آموزش وزن‌ها را در گام‌های ریز جابه‌جا می‌کند تا خطای پیش‌بینی (زیان) کم شود. افت نمودار زیان را ببینید.
-Try Chat	امتحان گفتگو
-Try with Instant Demo AI	شروع با هوش مصنوعی آزمایشی فوری
+Try Chat	گفتگو را امتحان کنید
+Try with Instant Demo AI	امتحان هوش مصنوعی نمایشی فوری
 Tune your style & comfort	سبک و راحتی خود را تنظیم کنید
-Tunes explanation depth, beginner guides, and live token speed.	عمق توضیحات، راهنماهای مبتدی و سرعت زنده توکن‌ها را تنظیم می‌کند.
+Tunes explanation depth, beginner guides, and live token speed.	عمق توضیحات، راهنماهای مبتدی و سرعت توکن‌ها در نمای زنده را تنظیم می‌کند.
 Type any sentence and watch text turn into numeric tokens	هر جمله‌ای بنویسید و تبدیل متن به توکن‌های عددی را ببینید
-Type any sentence to see how an AI splits text into numbered token pieces.	هر جمله‌ای بنویسید تا ببینید هوش مصنوعی چگونه متن را به تکه‌های توکن شماره‌گذاری‌شده می‌شکند.
+Type any sentence to see how an AI splits text into numbered token pieces.	هر جمله‌ای بنویسید تا ببینید هوش مصنوعی چگونه متن را به توکن‌های شماره‌دار می‌شکند.
 Understand AI from the inside out	هوش مصنوعی را از درون بشناسید
 Update	به‌روزرسانی
 Update now	به‌روزرسانی اکنون
 Update v{}	به‌روزرسانی v{}
 View on GitHub	مشاهده در GitHub
-Visual Glossary	واژه‌نامه بصری
+Visual Glossary	واژه‌نامهٔ بصری
 Watch Live	تماشای زنده
 Watch an AI Think Live	فکر کردن هوش مصنوعی را زنده ببینید
 Watch app tour	تماشای تور برنامه
@@ -10269,34 +10269,34 @@ Your workspace is ready	فضای کاری شما آماده است
 space plays and pauses · ← → step · Home / End jump · 1–{} switch views	فاصله پخش/مکث · ← → گام · Home / End پرش · 1–{} تغییر نماها
 v{} → v{}	v{} ← v{}
 {} / {} completed	{} / {} تکمیل شد
-⌘O open a model · ⌘K search everything · ⇧⌘A Simple/Advanced · ⌘\\ toggle split view · ⌘1–9 jump to a view · ⌘J show or hide the assistant	⌘O باز کردن مدل · ⌘K جستجوی همه · ⇧⌘A ساده/پیشرفته · ⌘\\ نمای دوتایی · ⌘1–9 رفتن به نما · ⌘J دستیار
-Ask AI about what's on screen	از هوش مصنوعی درباره صفحه بپرسید
-Ask AI is open — it reads the screen with you	دستیار هوش مصنوعی باز شد — صفحه را همراه شما می‌بیند
-Change language, theme, active modules, or re-run the setup wizard here whenever your workflow shifts.	هر زمان خواستید زبان، پوسته، بخش‌های فعال یا جادوگر راه‌اندازی را از اینجا تغییر دهید.
-Click Open… above, or load the instant demo	روی «باز کردن…» بالا بزنید یا دموی فوری را بارگذاری کنید
-Click Settings to open it, or finish the tour	برای باز کردن روی «تنظیمات» بزنید یا تور را تمام کنید
+⌘O open a model · ⌘K search everything · ⇧⌘A Simple/Advanced · ⌘\\ toggle split view · ⌘1–9 jump to a view · ⌘J show or hide the assistant	⌘O باز کردن مدل · ⌘K جستجو در همه چیز · ⇧⌘A ساده/پیشرفته · ⌘\\ نمای دوتایی · ⌘1–9 رفتن به نما · ⌘J نمایش یا پنهان کردن دستیار
+Ask AI about what's on screen	از هوش مصنوعی دربارهٔ آنچه روی صفحه است بپرسید
+Ask AI is open — it reads the screen with you	دستیار هوش مصنوعی باز است — صفحه را همراه شما می‌خواند
+Change language, theme, active modules, or re-run the setup wizard here whenever your workflow shifts.	هر وقت روش کارتان عوض شد، زبان، پوسته و ماژول‌های فعال را اینجا تغییر دهید یا راه‌اندازی اولیه را دوباره اجرا کنید.
+Click Open… above, or load the instant demo	روی «باز کردن…» در بالا کلیک کنید یا مدل نمایشی فوری را بارگذاری کنید
+Click Settings to open it, or finish the tour	برای باز کردن تنظیمات روی آن کلیک کنید یا تور را تمام کنید
 Close tour (Esc)	بستن تور (Esc)
-Every view reacts live as you explore	هر نما هنگام کاوش زنده واکنش نشان می‌دهد
+Every view reacts live as you explore	هر نما همراه با کاوش شما زنده واکنش نشان می‌دهد
 Everything updates as you interact — click charts, step through lessons, or hover underlined terms.	همه‌چیز با تعامل شما به‌روز می‌شود — روی نمودارها بزنید، درس‌ها را مرور کنید یا روی واژه‌های خط‌دار مکث کنید.
 Finish tour	پایان تور
 Hands-on, live views	نماهای زنده و تعاملی
 Jump to any view in seconds	در چند ثانیه به هر نما بروید
 Model ready — let's take a quick look around	مدل آماده است — بیایید نگاهی سریع بیندازیم
 Nice! Press ⌘K anytime to jump even faster	عالی! هر زمان ⌘K را بزنید تا سریع‌تر جابه‌جا شوید
-Open a model — or try the demo	یک مدل باز کنید — یا دمو را امتحان کنید
+Open a model — or try the demo	یک مدل باز کنید — یا مدل نمایشی را امتحان کنید
 Personalise ModelDive anytime	هر زمان ModelDive را شخصی‌سازی کنید
 Sidebar	نوار کناری
-Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 96 pro views.	حالت ساده ابزارهای روزمره را خلوت و روشن نگه می‌دارد. هر وقت همه ۹۶ نمای حرفه‌ای را خواستید به پیشرفته بروید.
+Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 96 pro views.	حالت ساده ابزارهای روزمره را آرام و روشن نگه می‌دارد. هر وقت همهٔ ۹۶ ابزار حرفه‌ای را خواستید به پیشرفته بروید.
 Simple or Advanced, anytime	ساده یا پیشرفته، هر زمان
-Stuck on a chart or term? Open Ask AI anytime — it sees your active view and explains it clearly.	در نمودار یا اصطلاحی گیر کردید؟ هر زمان Ask AI را باز کنید — نمای فعلی شما را می‌بیند و ساده توضیح می‌دهد.
-Switched live! Watch the sidebar update	زنده تغییر کرد! به‌روزرسانی نوار کناری را ببینید
-Tools are grouped here by task. Type in Filter views to search, or click any item to switch screens.	ابزارها بر اساس کار اینجا دسته‌بندی شده‌اند. برای جستجو در فیلتر نماها تایپ کنید یا روی هر مورد بزنید.
+Stuck on a chart or term? Open Ask AI anytime — it sees your active view and explains it clearly.	در نمودار یا اصطلاحی گیر کردید؟ هر زمان «از هوش مصنوعی بپرسید» را باز کنید — نمای فعلی شما را می‌خواند و ساده توضیح می‌دهد.
+Switched live! Watch the sidebar update	همان لحظه عوض شد! تغییر نوار کناری را ببینید
+Tools are grouped here by task. Type in Filter views to search, or click any item to switch screens.	ابزارها اینجا بر اساس کار دسته‌بندی شده‌اند. برای جستجو در «فیلتر کردن نماها» تایپ کنید یا روی هر مورد کلیک کنید.
 Top bar	نوار بالا
-Try clicking Ask AI above	روی Ask AI در بالا کلیک کنید
-Try clicking Simple or Advanced above	روی ساده یا پیشرفته در بالا کلیک کنید
+Try clicking Ask AI above	روی «از هوش مصنوعی بپرسید» در بالا کلیک کنید
+Try clicking Simple or Advanced above	روی «ساده» یا «پیشرفته» در بالا کلیک کنید
 Try switching between live views below	جابه‌جایی بین نماهای زنده پایین را امتحان کنید
-Try typing in Filter views or clicking a view	در فیلتر نماها تایپ کنید یا روی یک نما کلیک کنید
-Use Open… anytime to pick a local model file. No file handy? Load the instant offline demo right below.	برای انتخاب مدل از رایانه از «باز کردن…» استفاده کنید. فایلی ندارید؟ دموی آفلاین فوری را همین پایین بارگذاری کنید.
+Try typing in Filter views or clicking a view	در «فیلتر کردن نماها» تایپ کنید یا روی یک نما کلیک کنید
+Use Open… anytime to pick a local model file. No file handy? Load the instant offline demo right below.	هر زمان برای انتخاب یک فایل مدل از «باز کردن…» استفاده کنید. فایلی ندارید؟ مدل نمایشی فوری و بدون اینترنت را همین پایین بارگذاری کنید.
 You're all set — make ModelDive yours	همه‌چیز آماده است — ModelDive را مطابق میل خود تنظیم کنید
 Scroll left	پیمایش به چپ
 Scroll right	پیمایش به راست
@@ -10560,7 +10560,7 @@ Each recorded run keeps its dataset, hyperparameters, and PEFT adapter path.	ه�
 Each transformer block	هر بلوک Transformer
 Edit GGUF chat templates, model metadata keys, or strip/rename tensors without touching raw weight values.	ویرایش قالب‌های چت GGUF، کلیدهای متادیتای مدل، یا حذف/تغییر نام تانسورها بدون دست‌کاری مقادیر خام وزن.
 Edit prompts, weights & sampling to test what-ifs	ویرایش پرامپت‌ها، وزن‌ها و نمونه‌برداری برای آزمون سناریوها
-Edits, layout switches, settings changes, and recipe steps are recorded here for Undo / Redo.	ویرایش‌ها، تغییر چیدمان، تغییرات تنظیمات و گام‌های دستور کار برای بازگردانی / انجام دوباره اینجا ثبت می‌شوند.
+Edits, layout switches, settings changes, and recipe steps are recorded here for Undo / Redo.	ویرایش‌ها، تغییر چیدمان، تغییر تنظیمات و گام‌های دستورالعمل برای واگرد و انجام دوباره اینجا ثبت می‌شوند.
 Elevated	بالا
 Embed text, tables, or images into interactive 3-D UMAP/PCA clusters to spot duplicates, outliers, and label noise.	جاسازی متن، جدول یا تصویر در خوشه‌های تعاملی سه‌بعدی UMAP/PCA برای یافتن تکراری‌ها، داده‌های پرت و نویز برچسب.
 Embedding spaces · RMSNorm · Steering	فضاهای جاسازی · RMSNorm · هدایت
@@ -10630,7 +10630,7 @@ Folds low-rank PEFT adapters (B × A) directly into base weights W so the merged
 Follow hidden-state velocity, entropy, and layer confidence across every generated token on one synchronized timeline.	دنبال کردن سرعت حالت پنهان، آنتروپی و اطمینان لایه‌ها در هر توکن تولیدشده روی یک خط زمانی همگام.
 Forward (⌘])	جلو (⌘])
 Forward FLOPs	FLOPهای پیشرو
-Forward to {} (⌘])	جلو به {} (⌘])
+Forward to {} (⌘])	رفتن به {} (⌘])
 Fourier Modes	مدهای فوریه
 Free now	آزاد اکنون
 Frozen Base (4-bit)	پایه منجمد (4-bit)
@@ -10677,7 +10677,7 @@ Headset mode off · No app install needed	حالت هدست خاموش · بدو
 Healthy	سالم
 Heat Flow · PINN	جریان گرما · PINN
 Heat PINNs · Softmax Boltzmann temp	PINNهای گرما · دمای Softmax Boltzmann
-Hemoglobin Beta	بتا هموگلوبین
+Hemoglobin Beta	هموگلوبین بتا
 High Quality	کیفیت بالا
 High fidelity · great for coding	وفاداری بالا · عالی برای کدنویسی
 High-Speed	پرسرعت
@@ -10686,7 +10686,7 @@ Highlight weight outliers, rank structure, and sparsity	برجسته‌سازی 
 History — visited views, actions & runs	تاریخچه — نماهای بازدیدشده، اقدام‌ها و اجراها
 History — visited views, actions & saved runs (⇧⌘H)	تاریخچه — نماهای بازدیدشده، اقدام‌ها و اجراهای ذخیره‌شده (⇧⌘H)
 Hot-swap in Chat	تعویض آنی در چت
-Hover explanations	توضیح با هاور
+Hover explanations	توضیح با نگه داشتن نشانگر
 Hover explanations → Off	توضیح با هاور → خاموش
 Hover explanations → On	توضیح با هاور → روشن
 How Fidelity Verification Works	نحوه عملکرد راستی‌آزمایی وفاداری
@@ -10856,7 +10856,7 @@ None attached	هیچ‌کدام متصل نیست
 Normal	عادی
 Not detected	شناسایی نشد
 Nothing to redo (⇧⌘Z)	چیزی برای انجام دوباره نیست (⇧⌘Z)
-Nothing to undo (⌘Z)	چیزی برای بازگردانی نیست (⌘Z)
+Nothing to undo (⌘Z)	چیزی برای واگرد نیست (⌘Z)
 Nudge behavior live without retraining a single weight	تنظیم زنده رفتار بدون آموزش مجدد حتی یک وزن
 Observe how steering shifts probabilities across layers	مشاهده چگونگی جابه‌جایی احتمال‌ها در لایه‌ها با هدایت
 One AdamW Training Step	یک گام آموزش AdamW
@@ -10875,7 +10875,7 @@ Open Quantise & Convert	بازکردن کوانتیزاسیون و تبدیل
 Open a language model above to enable Estimate & Start.	بالا یک مدل زبان باز کنید تا «برآورد و شروع» فعال شود.
 Open a language model and pick a dataset file to enable Estimate & Start.	یک مدل زبان باز کنید و فایل مجموعه داده را برگزینید تا «برآورد و شروع» فعال شود.
 Open a local GGUF / safetensors model or grab one from Model Zoo.	یک مدل محلی GGUF / safetensors باز کنید یا از Model Zoo بردارید.
-Open a model file or folder (⌘O)	بازکردن فایل یا پوشه مدل (⌘O)
+Open a model file or folder (⌘O)	باز کردن فایل یا پوشهٔ مدل (⌘O)
 Open a model to unlock {}	برای بازکردن {} یک مدل باز کنید
 Open a text model to run real-time What-If interventions directly on weights, norms, sampling, and LoRA adapters.	یک مدل متنی باز کنید تا مداخلات زنده سناریویی را مستقیماً روی وزن‌ها، نرم‌ها، نمونه‌برداری و آداپتورهای LoRA اجرا کنید.
 Open any local model to compute exact parameter formulas, FLOPs, weight spectra, and Jacobian sensitivity.	هر مدل محلی را باز کنید تا فرمول‌های دقیق پارامترها، FLOPs، طیف وزن و حساسیت ژاکوبین را محاسبه کند.
@@ -10973,7 +10973,7 @@ Quantization savings preview for Q4, Q8 & FP16	پیش‌نمایش صرفه‌ج
 Query any PDB or UniProt ID	پرس‌وجوی هر شناسه PDB یا UniProt
 RAM nearly full — prefer 4-bit or smaller models	RAM تقریباً پر است — مدل‌های 4-bit یا کوچک‌تر را ترجیح دهید
 RECURRENT STATE	حالت بازگشتی
-REDO STACK	پشته انجام دوباره
+REDO STACK	پشتهٔ انجام دوباره
 RESIDUAL TRAJECTORY	مسیر جریان باقی‌مانده
 REST · Bearer token	REST · توکن Bearer
 RNA-guided endonuclease	اندونوکلئاز هدایت‌شده با RNA
@@ -11074,8 +11074,8 @@ Share of positions where both models pick the exact same most-likely next token.
 Shared memory	حافظه مشترک
 Show all {} capabilities ▾	نمایش همه {} قابلیت ▾
 Show fewer capabilities ▴	نمایش قابلیت‌های کمتر ▴
-Show floating tooltips, ⓘ help cards, and glossary popups when hovering controls or terms.	نمایش نکته‌ابزارهای شناور، کارت‌های راهنمای ⓘ و پنجره‌های واژه‌نامه هنگام هاور روی کنترل‌ها یا اصطلاحات.
-Show hover explanations and tooltips	نمایش توضیحات و نکته‌ابزارها هنگام هاور
+Show floating tooltips, ⓘ help cards, and glossary popups when hovering controls or terms.	نمایش راهنماهای شناور، کارت‌های کمک ⓘ و پنجره‌های واژه‌نامه هنگام نگه داشتن نشانگر روی کنترل‌ها یا اصطلاحات.
+Show hover explanations and tooltips	نمایش توضیحات و راهنماهای کوتاه هنگام نگه داشتن نشانگر
 Showing first {} of {} physical cores.	نمایش {} هسته فیزیکی نخست از {}.
 Side-by-Side Comparator	مقایسه‌گر کنارهم
 Side-by-side branching outputs from a single prompt	خروجی‌های منشعب کنارهم از یک پرامپت واحد
@@ -11180,13 +11180,13 @@ Turn discovered directions straight into steering vectors	تبدیل مستقی�
 Turn on headset mode	روشن کردن حالت هدست
 Two-way sync: click in VR and desktop views follow instantly	همگام‌سازی دوسویه: در VR کلیک کنید و نماهای دسکتاپ فوراً دنبال می‌کنند
 Type any prompt and watch activations orbit in 3-D space while attention arcs and next-token odds update every step.	هر پرامپتی بنویسید و ببینید فعال‌سازی‌ها در فضای سه‌بعدی می‌چرخند و قوس‌های توجه و احتمال توکن بعدی در هر گام به‌روز می‌شوند.
-UNDO STACK (CLICK TO REVERT)	پشته بازگردانی (برای بازگردانی کلیک کنید)
+UNDO STACK (CLICK TO REVERT)	پشتهٔ واگرد (برای برگشت کلیک کنید)
 Ubiquitin	یوبیکوئیتین
 Ultra-Tiny	فوق‌کوچک
 Ultra-high 0.54 Å crystal	بلور فوق‌العاده دقیق 0.54 Å
-Undid: {}	بازگردانی شد: {}
-Undo: {}	بازگردانی: {}
-Undo: {} (⌘Z)	بازگردانی: {} (⌘Z)
+Undid: {}	واگرد شد: {}
+Undo: {}	واگرد: {}
+Undo: {} (⌘Z)	واگرد: {} (⌘Z)
 UniProtKB Search	جست‌وجوی UniProtKB
 Unified Memory	حافظه یکپارچه
 Unified SoC · Shared CPU/GPU memory	SoC یکپارچه · حافظه مشترک CPU/GPU
@@ -11210,7 +11210,7 @@ Verified copy	کپی تأییدشده
 Verify checkpoint integrity, lineage & fingerprints	راستی‌آزمایی یکپارچگی، تبار و اثرانگشت چک‌پوینت
 Verify faithfulness with causal perturbation checks	راستی‌آزمایی وفاداری با بررسی‌های اغتشاش علّی
 Very High	بسیار بالا
-Views you visit are saved automatically so you can jump back across sessions.	نماهایی که بازدید می‌کنید به‌طور خودکار ذخیره می‌شوند تا در نشست‌های بعدی برگردید.
+Views you visit are saved automatically so you can jump back across sessions.	نماهایی که می‌بینید خودکار ذخیره می‌شوند تا در نشست‌های بعدی به آن‌ها برگردید.
 Viral surface glycoprotein	گلیکوپروتئین سطحی ویروسی
 Viscosity ν	ویسکوزیته ν
 Visited	بازدیدشده
@@ -11299,9 +11299,9 @@ vLLM / PyTorch	vLLM / PyTorch
 ✦ Load Offline Demo (Protein & DNA)	✦ بارگذاری دموی آفلاین (پروتئین و DNA)
 ✦ Recommend Best Design	✦ پیشنهاد بهترین طراحی
 Quick	سریع
-Run live prompt	اجرای پرامپت زنده
+Run live prompt	اجرای زندهٔ پرامپت
 Stop live run	توقف اجرای زنده
-Place here	اینجا قرار بده
+Place here	قرار دادن در اینجا
 Stop spin	توقف چرخش
 Auto-spin	چرخش خودکار
 Recenter	بازگرداندن به مرکز
@@ -11315,19 +11315,19 @@ Leaving VR / AR	در حال خروج از VR / AR
 Thinking: {} tokens, {} layers	در حال فکر کردن: {} توکن، {} لایه
 No surface there: point at a floor or a table	آنجا سطحی نیست: به کف یا میز اشاره کنید
 Enter all digits of the code shown in ModelDive (Headset view).	همهٔ رقم‌های کدی را که در ModelDive (نمای هدست) نشان داده می‌شود وارد کنید.
-Right stick: push, pull and spin · Left stick: fly · Grip: move, two hands to scale · Trigger or A: select · B or Y: menu	اهرم راست: دور کردن، نزدیک کردن و چرخش · اهرم چپ: پرواز · گریپ: جابه‌جایی، با دو دست تغییر مقیاس · ماشه یا A: انتخاب · B یا Y: منو
-Left stick: fly · Right stick: spin and height · X: walk in · A: reset · B or Y: menu · L3: lock · R3: spin	اهرم چپ: پرواز · اهرم راست: چرخش و ارتفاع · X: ورود به داخل · A: بازنشانی · B یا Y: منو · L3: قفل · R3: چرخش
+Right stick: push, pull and spin · Left stick: fly · Grip: move, two hands to scale · Trigger or A: select · B or Y: menu	استیک راست: دور کردن، نزدیک کردن و چرخش · استیک چپ: پرواز · دکمهٔ گرفتن: جابه‌جایی، با دو دست تغییر اندازه · ماشه یا A: انتخاب · B یا Y: منو
+Left stick: fly · Right stick: spin and height · X: walk in · A: reset · B or Y: menu · L3: lock · R3: spin	استیک چپ: پرواز · استیک راست: چرخش و ارتفاع · X: رفتن به درون · A: بازنشانی · B یا Y: منو · L3: ثابت کردن · R3: چرخش
 Hide console	پنهان کردن کنسول
 Numeric keypad	صفحه‌کلید عددی
 View	نما
-Take out	بیرون بیاور
-Put it back	برگردان سر جایش
+Take out	بیرون آوردن
+Put it back	برگرداندن سر جایش
 What changed	چه چیزی تغییر کرد
 Dive	شیرجه
 Grab and pull to swim; let go to glide	بگیرید و بکشید تا شنا کنید؛ رها کنید تا سُر بخورید
 Edit rows by hand	ویرایش دستی ردیف‌ها
 The map is still forming	نقشه هنوز در حال شکل‌گیری است
-Show a sample dataset	نمایش یک مجموعه‌داده نمونه
+Show a sample dataset	نمایش یک مجموعه‌دادهٔ نمونه
 Biology	زیست‌شناسی
 One hand: turn around it, come closer, go up and down. Two hands: move it and resize it	با یک دست: دورش بچرخید، نزدیک شوید، بالا و پایین بروید. با دو دست: جابه‌جا و تغییر اندازه
 Left stick: closer and around it. A and B: down and up. Grips: move and resize it. X: go inside	استیک چپ: نزدیک شدن و چرخش دور آن. A و B: پایین و بالا. دکمه‌های گرفتن: جابه‌جایی و اندازه. X: ورود
@@ -11339,16 +11339,16 @@ ModelDive was updated: leave VR and enter again	ModelDive به‌روز شد: ا
 Each dot is one row. Near means alike; the colour is its label	هر نقطه یک ردیف است. نزدیک یعنی شبیه؛ رنگ، برچسب آن است
 Fly	پرواز
 Land	فرود
-Point where to go and push the stick, or pinch and push your hand	به مقصد اشاره کنید و استیک را فشار دهید، یا نیشگون بگیرید و دست را جلو ببرید
-Looks back at earlier words and brings over what it needs	به واژه‌های پیشین نگاه می‌کند و آنچه لازم است می‌آورد
-Rewrites each word with what the model has learned	هر واژه را با آموخته‌های مدل بازنویسی می‌کند
-One step of the model: every word passes through it	یک گام از مدل: هر واژه از آن می‌گذرد
-A word on its way up through the layers	واژه‌ای در راه بالا رفتن از لایه‌ها
+Point where to go and push the stick, or pinch and push your hand	به مقصد اشاره کنید و استیک را جلو بدهید، یا دو انگشت را به هم بچسبانید و دستتان را جلو ببرید
+Looks back at earlier words and brings over what it needs	به کلمه‌های قبلی نگاه می‌کند و آنچه لازم دارد می‌آورد
+Rewrites each word with what the model has learned	هر کلمه را با آموخته‌های مدل بازنویسی می‌کند
+One step of the model: every word passes through it	یک گام از مدل: هر کلمه از آن می‌گذرد
+A word on its way up through the layers	کلمه‌ای در راه بالا رفتن از لایه‌ها
 Switch it off and see how the answer changes	خاموشش کنید و ببینید پاسخ چه تغییری می‌کند
 Half as strong	با نصف قدرت
 Twice as strong	با دو برابر قدرت
-Undo what you did to this part	واگرد کار شما روی این بخش
-Undo every change	واگرد همه تغییرات
+Undo what you did to this part	واگرد کارهایتان روی این بخش
+Undo every change	واگرد همهٔ تغییرات
 Stand inside this layer	درون این لایه بایستید
 Leave this row out; the file is not touched	این ردیف را کنار بگذارید؛ فایل تغییر نمی‌کند
 Bring back the last change	بازگرداندن آخرین تغییر
@@ -11357,29 +11357,29 @@ Colours	رنگ‌ها
 Cities	شهرها
 Messages	پیام‌ها
 Show a well-known protein	نمایش یک پروتئین شناخته‌شده
-Next word here	واژه بعدی اینجا
-Copies from the word just before	از واژه درست پیشین رونوشت می‌گیرد
-Resting: it looks at the first word when it has nothing to do	در استراحت: وقتی کاری ندارد به واژه نخست می‌نگرد
-Looks at the word itself	به خود واژه نگاه می‌کند
+Next word here	کلمهٔ بعدی از اینجا
+Copies from the word just before	از کلمهٔ درست قبلی کپی می‌کند
+Resting: it looks at the first word when it has nothing to do	در استراحت: وقتی کاری ندارد به کلمهٔ اول نگاه می‌کند
+Looks at the word itself	به خود کلمه نگاه می‌کند
 Continues a pattern seen earlier	الگویی را که پیش‌تر دیده ادامه می‌دهد
-Finds the same word earlier in the text	همان واژه را پیش‌تر در متن می‌یابد
-Fixes on one particular word	بر یک واژه مشخص متمرکز می‌شود
-Spreads its attention over many words	توجهش را میان واژه‌های بسیار پخش می‌کند
-What the model has learned: each height is the size of its weights	آنچه مدل آموخته: هر بلندی اندازه وزن‌های آن است
-Turns each word into numbers the model can work with	هر واژه را به عددهایی برای مدل تبدیل می‌کند
+Finds the same word earlier in the text	همان کلمه را در جای قبلی متن پیدا می‌کند
+Fixes on one particular word	روی یک کلمهٔ مشخص متمرکز می‌شود
+Spreads its attention over many words	توجهش را بین کلمه‌های زیادی پخش می‌کند
+What the model has learned: each height is the size of its weights	آنچه مدل یاد گرفته: هر بلندی، اندازهٔ وزن‌های آن است
+Turns each word into numbers the model can work with	هر کلمه را به عددهایی تبدیل می‌کند که مدل بتواند با آن‌ها کار کند
 The numbers flowing through here, one point each	عددهایی که از اینجا می‌گذرند، هر کدام یک نقطه
 One amino acid of the chain	یک آمینواسید از زنجیره
-Go in	وارد شو
-Go deeper	ژرف‌تر برو
-Keep going to enter	برای ورود پیش برو
-This is as deep as it goes	از این ژرف‌تر نمی‌شود
-Pick a world and go in	یک جهان برگزین و وارد شو
-Different kinds of models: see how each one thinks	گونه‌های مختلف مدل: ببین هر کدام چگونه می‌اندیشد
-Watch each step as it happens	هر گام را هنگام رخ دادن ببین
-Every row is a point you can hold	هر سطر نقطه‌ای است که می‌توانی بگیری
+Go in	ورود
+Go deeper	رفتن به عمق
+Keep going to enter	برای ورود جلوتر بروید
+This is as deep as it goes	از این عمیق‌تر نمی‌شود
+Pick a world and go in	یک جهان انتخاب کنید و وارد شوید
+Different kinds of models: see how each one thinks	انواع مختلف مدل: ببینید هر کدام چگونه فکر می‌کند
+Watch each step as it happens	هر گام را همان لحظه که رخ می‌دهد ببینید
+Every row is a point you can hold	هر ردیف نقطه‌ای است که می‌توانید در دست بگیرید
 Proteins, atom by atom	پروتئین‌ها، اتم به اتم
 On this computer	روی این رایانه
-Write your own words for the model	واژه‌های خودت را برای مدل بنویس
+Write your own words for the model	کلمه‌های خودتان را برای مدل بنویسید
 Writes text one word at a time (built in, made to look inside, not to chat)	متن را واژه به واژه می‌نویسد (درونی، برای دیدن درونش نه گفتگو)
 Picture classifier	دسته‌بند تصویر
 Looks at a small picture and says which digit it is	به تصویری کوچک نگاه می‌کند و رقم آن را می‌گوید
@@ -11418,9 +11418,9 @@ The ground: what changing each amino acid does	زمین: اثر تغییر هر 
 Small value	مقدار کوچک
 Large value	مقدار بزرگ
 Being worked on now	اکنون روی آن کار می‌شود
-Near means alike	نزدیک یعنی همانند
-Your words	واژه‌های تو
-The words the model writes	واژه‌هایی که مدل می‌نویسد
+Near means alike	نزدیک یعنی شبیه
+Your words	کلمه‌های شما
+The words the model writes	کلمه‌هایی که مدل می‌نویسد
 Brighter: working harder here	روشن‌تر: اینجا بیشتر کار می‌کند
 Each one listens to its neighbours	هر کدام به همسایه‌هایش گوش می‌دهد
 Pattern layer	لایه الگو
@@ -11429,7 +11429,7 @@ Shrinking layer	لایه کوچک‌کننده
 Dense layer	لایه متراکم
 Memory layer	لایه حافظه
 Word table	جدول واژه‌ها
-The picture, drawn again	تصویر، دوباره کشیده
+The picture, drawn again	همان تصویر، دوباره کشیده‌شده
 "Help!!!"	«کمک!!!»
 "Thank Mona for the book in three warm lines"	«در سه خط گرم و صمیمی از مونا برای کتاب تشکر کن»
 "Write something"	«یک چیزی بنویس»
@@ -11826,7 +11826,7 @@ Compares meanings across about 100 languages.	معنی‌ها را در حدود
 Computer {} sets its clock	رایانهٔ {} ساعتش را تنظیم می‌کند
 Computers store every letter as a number. This list is called Unicode.	رایانه هر حرف را به شکل یک عدد نگه می‌دارد. نام این فهرست یونیکد است.
 Connect an AI to start	برای شروع یک هوش مصنوعی وصل کنید
-Connect your AI	اتصال هوش مصنوعی شما
+Connect your AI	هوش مصنوعی خود را وصل کنید
 Continues any series of numbers: sales, weather, visits. Very quick.	هر رشته‌ای از اعداد را ادامه می‌دهد: فروش، آب‌وهوا، بازدید. بسیار سریع.
 Copying	تقلید
 Count a label and divide by all rows. A model that always answers with the commonest label is right this often, so it has to beat that.	یک برچسب را بشمارید و بر همهٔ ردیف‌ها تقسیم کنید. مدلی که همیشه رایج‌ترین برچسب را بگوید همین‌قدر درست می‌گوید، پس مدل باید از آن جلو بزند.
@@ -12047,7 +12047,7 @@ Free and private. Answers with {}.	رایگان و خصوصی. با {} پاسخ 
 Friends of friends	دوستانِ دوستان
 Friends, roads and molecules are graphs. A path goes from link to link.	دوستی‌ها، جاده‌ها و مولکول‌ها گراف‌اند. مسیر از پیوندی به پیوند دیگر می‌رود.
 From Anthropic, OpenAI, Google Gemini, OpenRouter, Groq, Hugging Face and others.	از Anthropic، OpenAI، Google Gemini، OpenRouter، Groq، Hugging Face و دیگران.
-From Hugging Face, checked to run here	از Hugging Face، آزموده برای اجرا در اینجا
+From Hugging Face, checked to run here	از Hugging Face، آزموده‌شده برای اجرا در اینجا
 From a circle of one fewer	از دایره‌ای با یک نفر کمتر
 From chance to style	از تصادف به سبک
 From each value its column's average is taken, and the rest is measured in the column's own spread. Now metres and grams can be compared.	از هر مقدار میانگین ستونش کم می‌شود، و بقیه با پراکندگی خودِ ستون سنجیده می‌شود. حالا متر و گرم را می‌شود مقایسه کرد.
@@ -12073,7 +12073,7 @@ Gave the right word 90%	به کلمهٔ درست 90% داد
 Give it more rounds and watch the line find the points.	دورهای بیشتری بدهید و ببینید خط چطور نقطه‌ها را پیدا می‌کند.
 Give the agent a sum and step through its work.	به عامل یک جمع بدهید و گام‌به‌گام کارش را ببینید.
 Give the ruler more bits.	به خط‌کش بیت بیشتری بدهید.
-Go on	ادامه دهید
+Go on	ادامه
 Good choice	انتخاب خوبی است
 Good for ideas, risky for facts.	برای ایده گرفتن خوب است، برای واقعیت‌ها پرخطر.
 Google it.	توی Google بگرد.
@@ -12401,7 +12401,7 @@ Measuring the mistake	اندازه گرفتن اشتباه
 Messages from many neighbours are melted into one.	پیام‌های همسایه‌های زیاد با هم یکی می‌شوند.
 Messages that fit	پیام‌هایی که جا می‌شوند
 Middle and spread	وسط و پراکندگی
-Mine	مال من
+Mine	مدل‌های من
 Mix input and memory	آمیختن ورودی و حافظه
 Mix red, green and blue.	قرمز و سبز و آبی را با هم ترکیب کنید.
 Mix the maps	نقشه‌ها را مخلوط کنید
@@ -12727,7 +12727,7 @@ Row {}, column {}: {}	سطر {}، ستون {}: {}
 Rows of one table meet columns of the other. Matching numbers are multiplied and added: a big result means the two are alike.	سطرهای یک جدول با ستون‌های دیگری روبه‌رو می‌شوند. عددهای نظیر ضرب و جمع می‌شوند: نتیجهٔ بزرگ یعنی این دو شبیه‌اند.
 Rules or examples	قانون یا نمونه
 Run it at home or online, and see what leaves.	در خانه یا آنلاین اجرایش کنید و ببینید چه چیزی بیرون می‌رود.
-Run it on this computer instead	به‌جایش روی همین رایانه اجرا شود
+Run it on this computer instead	به‌جای آن روی همین رایانه اجرا شود
 Run it yourself	خودتان اجرایش کنید
 Run on Hugging Face	اجرا روی Hugging Face
 Run something first: its calculation appears here	اول چیزی را اجرا کنید: محاسبه‌اش اینجا می‌آید
@@ -13371,7 +13371,7 @@ Update the memory	به‌روزرسانی حافظه
 Use	استفاده
 Use fewer bits and watch the values snap.	بیت‌های کمتری به کار ببرید و ببینید مقدارها چطور روی درجه‌ها می‌پرند.
 Use it well	درست به کارش ببرید
-Use now	همین حالا
+Use now	همین حالا استفاده شود
 Use {}	استفاده از {}
 Useful, but not the rule.	به درد می‌خورد، اما قانون آن نیست.
 Value kept each step	ارزش مانده در هر گام
@@ -13642,7 +13642,7 @@ Yesterday's news	خبرهای دیروز
 You already have one here.	همین‌جا یکی دارید.
 You are stuck in a view. What is quickest?	در یک نما گیر کرده‌اید. سریع‌ترین راه چیست؟
 You become a list of tastes. Each film becomes a list of the same kind.	شما فهرستی از سلیقه‌ها می‌شوید. هر فیلم هم فهرستی از همان جنس می‌شود.
-You came from {}. This idea is at work there.	از {} آمده‌اید. این ایده آنجا در کار است.
+You came from {}. This idea is at work there.	از {} آمده‌اید. این ایده آنجا به کار رفته است.
 You can read why they decided	می‌شود خواند چرا آن تصمیم را گرفته
 You can see where the model looked for each word.	می‌توانید ببینید مدل برای هر کلمه به کجا نگاه کرده است.
 You can spend more steps early or late.	می‌توانید گام‌های بیشتری را خرج اول کار کنید یا آخر آن.
@@ -14341,7 +14341,7 @@ times it was counted	دفعاتی که شمرده شد
 times more than by chance	چند برابر بیشتر از حد تصادف
 tokens a chat model read	توکن‌هایی که یک مدل گفتگو خوانده
 tonight	امشب
-too big for this computer	برای این رایانه خیلی بزرگ
+too big for this computer	برای این رایانه خیلی بزرگ است
 too flexible	زیادی انعطاف‌پذیر
 too simple	زیادی ساده
 total of {} dice	مجموع {} تاس
@@ -14435,7 +14435,7 @@ your tone	لحن خودتان
 {} is larger than {}	{} بزرگ‌تر از {} است
 {} is not signed in. Open a terminal once and sign in there, then try again.	وارد حساب {} نشده‌اید. یک بار ترمینال را باز کنید و آنجا وارد شوید، بعد دوباره امتحان کنید.
 {} is not signed in. Open a terminal once, run “{}” and sign in, then try again.	وارد حساب {} نشده‌اید. یک بار ترمینال را باز کنید، «{}» را اجرا کنید و وارد شوید، بعد دوباره امتحان کنید.
-{} is on this computer now	{} حالا روی این رایانه است
+{} is on this computer now	{} اکنون روی این رایانه است
 {} is smaller than {}	{} کوچک‌تر از {} است
 {} lands on “{}”	{} روی «{}» می‌افتد
 {} links apart	{} پیوند فاصله
@@ -17057,7 +17057,7 @@ Keep some rows	نگه داشتن بعضی ردیف‌ها
 Keep the first	نگه داشتن اولی
 Keep the last	نگه داشتن آخری
 Keep this reading beside the next	این خوانش را کنار بعدی نگه دارید
-Keep this result	این نتیجه را نگه دارید
+Keep this result	نگه داشتن این نتیجه
 Keep this split	نگه داشتن این تقسیم
 Keeps neighbours together and shows groups. The distance between groups means little.	همسایه‌ها را کنار هم نگه می‌دارد و گروه‌ها را نشان می‌دهد. فاصلهٔ میان گروه‌ها معنای چندانی ندارد.
 Keeps the rows for which the rule is true.	ردیف‌هایی را نگه می‌دارد که قاعده برایشان درست است.
@@ -20109,7 +20109,7 @@ Middle of the brush	میانهٔ قلم‌مو
 Mindbreaker	Mindbreaker
 Mindbreaker: move, silence or change any part of any model, and see what it does.	Mindbreaker: هر بخش از هر مدلی را جابه‌جا، خاموش یا عوض کنید و ببینید چه می‌کند.
 ModelDive cannot run this kind of model, so changes are made without a try. They can still be saved.	ModelDive نمی‌تواند این نوع مدل را اجرا کند، پس تغییرها بدون امتحان انجام می‌شوند. باز هم می‌توان آن‌ها را ذخیره کرد.
-Models in 3-D	مدل‌ها در سه‌بعد
+Models in 3-D	مدل‌های سه‌بعدی
 Move a piece	جابه‌جا کردن یک قطعه
 My own texts	متن‌های خودم
 No change helped with examples it had not seen, so the model stays as it was.	هیچ تغییری در نمونه‌های ندیده کمک نکرد، پس مدل همان‌طور که بود ماند.
@@ -20134,7 +20134,7 @@ Opening the other model	در حال باز کردن مدل دیگر
 Opens every common model file, looks at any weight, and never runs code hidden in a file.	هر فایل رایج مدل را باز می‌کند، هر وزنی را نشان می‌دهد و هرگز کد پنهان در فایل را اجرا نمی‌کند.
 Own data to test with (may stay blank)	دادهٔ خودتان برای آزمایش (می‌تواند خالی بماند)
 Own text to test with (may stay blank)	متن خودتان برای آزمایش (می‌تواند خالی بماند)
-Pipelines you draw	خط لوله‌هایی که می‌کشید
+Pipelines you draw	خط‌های پردازشی که خودتان می‌کشید
 Points in its game	امتیاز در بازی‌اش
 Points {}° away from the clearest block; its length is {}	{}° از جهت روشن‌ترین بلوک فاصله دارد؛ طولش {} است
 Polite / Rude	مؤدب / بی‌ادب
@@ -20358,7 +20358,7 @@ Drop your own file here, or keep the example.	فایل خودتان را این�
 Every block is a part of your model. Drag one away to take it out, or to a new place.	هر بلوک بخشی از مدل شماست. یکی را بیرون بکشید تا حذف شود، یا به جای تازه‌ای ببرید.
 Every dot is one thing, every line a link. Pull to look around, click a dot to choose it.	هر نقطه یک چیز است و هر خط یک پیوند. برای نگاه به اطراف بکشید، برای انتخاب روی نقطه کلیک کنید.
 Every number gives another picture. Press for the next one.	هر عدد تصویر دیگری می‌دهد. برای بعدی بزنید.
-Every page shows you around	هر صفحه خودش را به شما نشان می‌دهد
+Every page shows you around	هر صفحه خودش راهنمایتان می‌کند
 Every part of the model is a box. Click one to read what it does.	هر بخش مدل یک جعبه است. روی یکی کلیک کنید تا بخوانید چه می‌کند.
 Every place in this landscape is a slightly different model.	هر جای این چشم‌انداز مدلی کمی متفاوت است.
 Every point is a word. Hold and pull to turn the cloud.	هر نقطه یک واژه است. نگه دارید و بکشید تا ابر بچرخد.
@@ -20567,7 +20567,7 @@ Then test that it really answers.	بعد امتحان کنید که واقعاً
 Then train it on this computer.	بعد روی همین رایانه آموزشش دهید.
 Then turn the idea up or down, and read the answer.	بعد ایده را کم یا زیاد کنید و پاسخ را بخوانید.
 Then write a changed copy. The original stays as it is.	بعد یک نسخهٔ تغییریافته بنویسید. اصل همان‌طور که هست می‌ماند.
-There it is: drag a block and ask both	این هم مدل: یک بلوک را بکشید و از هر دو بپرسید
+There it is: drag a block and ask both	این هم مدل: یک بلوک را بکشید و از هر دو مدل بپرسید
 These equations use your model's real sizes. Move over a sign to see what it means.	این معادله‌ها اندازه‌های واقعی مدل شما را دارند. روی هر نماد بروید تا معنایش را ببینید.
 They answer side by side.	کنار هم پاسخ می‌دهند.
 This button always takes you to a good next page.	این دکمه همیشه شما را به یک صفحهٔ مناسب بعدی می‌برد.
@@ -20618,7 +20618,7 @@ rose	رز
 Brighter blocks tell the two groups of examples apart better.	بلوک‌های روشن‌تر دو گروه نمونه را بهتر از هم تشخیص می‌دهند.
 Checking that the written model answers the same	در حال بررسی اینکه مدل نوشته‌شده همان پاسخ را می‌دهد
 Clearest after layer {}: {} of {} examples sorted right.	روشن‌ترین جا پس از لایه {}: {} از {} نمونه درست جدا شد.
-Drag to look around the way your input takes through this model: what it reads, every layer with its real numbers, and its answer.	بکشید تا راهی را که ورودی شما در این مدل می‌پیماید ببینید: آنچه می‌خواند، هر لایه با عددهای واقعی‌اش، و پاسخش.
+Drag to look around the way your input takes through this model: what it reads, every layer with its real numbers, and its answer.	بکشید و در راهی که ورودی شما در این مدل می‌پیماید به اطراف نگاه کنید: آنچه می‌خواند، هر لایه با عددهای واقعی‌اش، و پاسخش.
 Each example is a file, or one of the model's own by its number: #3 is number 3 of what is counted under “{}”.	هر نمونه یک فایل است، یا یکی از نمونه‌های خود مدل با شماره‌اش: ‎#3 یعنی شمارهٔ ۳ از آنچه زیر «{}» شمرده شده است.
 Each example is a file. The path of a folder stands for all the files in it.	هر نمونه یک فایل است. مسیر یک پوشه یعنی همهٔ فایل‌های درون آن.
 Each example is a text.	هر نمونه یک متن است.
@@ -20673,6 +20673,276 @@ loudness	بلندی صدا
 {} seconds of sound	{} ثانیه صدا
 {}: how strong it is at each of {} places of the input	{}: قدرتش در هر یک از {} جایگاه ورودی
 {}: {} features at {} places	{}: {} ویژگی در {} جایگاه
-Press the path to walk there. The left stick walks too.	برای رفتن به هر جای مسیر، همان‌جا را فشار دهید. با دستهٔ چپ هم می‌توان راه رفت.
-Computed for real on your computer	واقعاً روی رایانهٔ شما محاسبه شده
+Press the path to walk there. The left stick walks too.	برای رفتن به هر جای مسیر، همان‌جا را فشار دهید. با استیک چپ هم می‌توان راه رفت.
+Computed for real on your computer	واقعاً روی رایانهٔ خودتان محاسبه شده
 Protein synthesis	پروتئین‌سازی
+A	A
+A and T hold each other with two hydrogen bonds.	A و T با دو پیوند هیدروژنی به هم وصل‌اند.
+A band of pieces {} bases long. The longest pieces stay nearest the top.	نواری از قطعه‌هایی به طول {} باز. بلندترین قطعه‌ها نزدیک بالا می‌مانند.
+A mutation is one of {}	جهش باید یکی از این‌ها باشد: {}
+A new strand, written base by base as the partner of the one above it.	رشته‌ای تازه که باز به باز، مکمل رشتهٔ بالایی نوشته می‌شود.
+A primer sticks here.	یک آغازگر اینجا می‌چسبد.
+A red corner marks a row that is unlike its group: point at it to see why.	گوشهٔ قرمز یعنی این ردیف به گروهش شبیه نیست: به آن اشاره کنید تا علتش را ببینید.
+A restriction site: one enzyme's own word.	جایگاه برش: کلمهٔ ویژهٔ یک آنزیم.
+A restriction site: the six letters one enzyme recognises. It cuts inside its own word, nowhere else.	جایگاه برش: شش حرفی که یک آنزیم می‌شناسد. درون کلمهٔ خودش را می‌برد و هیچ جای دیگری را نه.
+A sequence may only hold the letters A, C, G and T (U is read as T).	توالی فقط می‌تواند حرف‌های A، C، G و T داشته باشد (U به‌جای T خوانده می‌شود).
+A sequence must be between 1 and {} letters long.	طول توالی باید بین ۱ و {} حرف باشد.
+A small board with the numbers of this place	تابلویی کوچک با عددهای این مکان
+A: adenine	A: آدنین
+Add a letter	افزودن یک حرف
+Alignment tab	زبانهٔ هم‌ترازی
+All rows	همهٔ ردیف‌ها
+Already written.	پیش‌تر نوشته شده.
+Amino acid {} of the chain: {} ({}).	آمینواسید شمارهٔ {} زنجیره: {} ({}).
+Amino acid {} of the chain: {} ({}). {}	آمینواسید شمارهٔ {} زنجیره: {} ({}). {}
+An intron: it begins with GU and ends with AG. The spliceosome bends it into a loop, cuts it out and throws it away.	اینترون: با GU شروع و با AG تمام می‌شود. پیرایشگر (اسپلایسوزوم) آن را به شکل حلقه خم می‌کند، می‌بُرد و دور می‌اندازد.
+Another model, dataset or method	یک مدل، مجموعه‌داده یا روش دیگر
+Another way to arrange the model	چیدن مدل به شکلی دیگر
+Arrange the rows	مرتب کردن ردیف‌ها
+Ask the assistant about what you see	دربارهٔ آنچه می‌بینید از دستیار بپرسید
+At base {}	در باز {}
+Base {} of the sequence: {} ({}). {}	باز شمارهٔ {} توالی: {} ({}). {}
+Bring everything back into sight	برگرداندن همه‌چیز به میدان دید
+Built-in examples and models on this computer	نمونه‌های داخلی و مدل‌های روی این رایانه
+C: cytosine	C: سیتوزین
+CRISPR-Cas9	CRISPR-Cas9
+Cas9	Cas9
+Cas9: the enzyme that holds the guide RNA. It only cuts where the guide matches and an NGG tag stands next to it.	Cas9: آنزیمی که RNA راهنما را نگه می‌دارد. فقط جایی را می‌بُرد که راهنما مطابق باشد و کنارش نشان NGG باشد.
+Change a letter	تغییر یک حرف
+Change the size of what you see	تغییر اندازهٔ آنچه می‌بینید
+Change the words, the picture or the numbers it is given	کلمه‌ها، تصویر یا عددهایی را که به آن داده می‌شود تغییر دهید
+Change what goes in	تغییر ورودی
+Choose nothing	هیچ‌کدام انتخاب نشود
+Columns: {}	ستون‌ها: {}
+Compare two sequences	مقایسهٔ دو توالی
+Comparing sequences is already done on the Alignment tab, with the table traced step by step. This process only hands the sequence over.	مقایسهٔ توالی‌ها در زبانهٔ هم‌ترازی انجام می‌شود، با جدولی که گام‌به‌گام ردیابی شده است. این فرایند فقط توالی را به آنجا می‌فرستد.
+DNA letters (A, C, G, T)	حرف‌های DNA ‏(A، C، G، T)
+DNA polymerase	DNA پلیمراز
+DNA polymerase: it reads the old strand and lays down the matching base, always working in one direction.	DNA پلیمراز: رشتهٔ قدیمی را می‌خواند و باز مکمل را می‌گذارد و همیشه در یک جهت کار می‌کند.
+DNA replication	همانندسازی DNA
+DNA, RNA and proteins at work, letter by letter	DNA، RNA و پروتئین‌ها هنگام کار، حرف به حرف
+DNA, RNA, protein synthesis, mutations and lab work, step by step in 3-D	DNA، RNA، پروتئین‌سازی، جهش‌ها و کار آزمایشگاهی، گام‌به‌گام و سه‌بعدی
+Done: these are its pieces	تمام شد: این‌ها تکه‌هایش هستند
+Draw with the beam; let go and it runs	با پرتو بکشید؛ رها که کنید اجرا می‌شود
+E	E
+Each amber line is a pair of water-fearing parts that have come to touch. This is a simplified grid model of folding, not a prediction of the real structure.	هر خط کهربایی یک جفت بخش آب‌گریز است که به هم رسیده‌اند. این یک مدل شبکه‌ای ساده از تاخوردگی است، نه پیش‌بینی ساختار واقعی.
+Each ball is one point of the network; the lines are its links. Linked points pull each other close. A larger ball has more links.	هر گوی یک نقطه از شبکه است و خط‌ها پیوندهایش هستند. نقطه‌های پیوندخورده یکدیگر را نزدیک می‌کشند. گوی بزرگ‌تر پیوندهای بیشتری دارد.
+Each card is one row. Each column is one group; read it from top to bottom.	هر کارت یک ردیف است. هر ستون یک گروه است؛ آن را از بالا به پایین بخوانید.
+Each card is one row. Rows that are alike stand close together.	هر کارت یک ردیف است. ردیف‌های شبیه به هم نزدیک یکدیگر می‌ایستند.
+Each card is one row. The columns go from left to right by “{}”; read each one from top to bottom.	هر کارت یک ردیف است. ستون‌ها از چپ به راست بر اساس «{}» چیده شده‌اند؛ هر کدام را از بالا به پایین بخوانید.
+Each card is one row. Time runs from left to right, and each lane is one group.	هر کارت یک ردیف است. زمان از چپ به راست می‌گذرد و هر خط یک گروه است.
+Each island is one colour group. Islands are moved apart so that none covers another.	هر جزیره یک گروه رنگی است. جزیره‌ها از هم دور شده‌اند تا هیچ‌کدام دیگری را نپوشاند.
+Each island is one group of rows found alike. Islands are moved apart so that none covers another.	هر جزیره گروهی از ردیف‌هاست که شبیه هم یافته شده‌اند. جزیره‌ها از هم دور شده‌اند تا هیچ‌کدام دیگری را نپوشاند.
+Each island is one label. Islands are moved apart so that none covers another.	هر جزیره یک برچسب است. جزیره‌ها از هم دور شده‌اند تا هیچ‌کدام دیگری را نپوشاند.
+Every cycle doubles what is there: one becomes two, two become four, and so on.	هر چرخه هر چه هست را دو برابر می‌کند: یکی دو تا می‌شود، دو تا چهار تا، و همین‌طور تا آخر.
+Every dot is one member and every line joins two that belong together. In each layer every member asks its neighbours once more	هر نقطه یک عضو است و هر خط دو عضو مرتبط را به هم وصل می‌کند. در هر لایه، هر عضو یک بار دیگر از همسایه‌هایش می‌پرسد
+Every piece has a number in the vocabulary	هر تکه در واژگان یک شماره دارد
+Every place there is, and what each one shows	همهٔ مکان‌ها و آنچه هر کدام نشان می‌دهد
+Every word stands on the ring. Each floor is one layer: it looks back at the words before and prepares the next one	همهٔ کلمه‌ها روی حلقه ایستاده‌اند. هر طبقه یک لایه است: به کلمه‌های قبلی نگاه می‌کند و کلمهٔ بعدی را آماده می‌کند
+Everything in front of you again	همه‌چیز دوباره روبه‌روی شما
+Explain it as if I were new to this	طوری توضیح بده که انگار تازه با این موضوع آشنا شده‌ام
+Faster	تندتر
+Fly through it: point where to go and push the stick	در آن پرواز کنید: به مقصد اشاره کنید و استیک را جلو بدهید
+Folding (simplified model)	تاخوردگی (مدل ساده‌شده)
+From part to part, each explained, with the rest in view	از بخشی به بخش دیگر، هر کدام با توضیح، در حالی که بقیه هم دیده می‌شوند
+G and C hold each other with three hydrogen bonds, which makes that pair the stronger one.	G و C با سه پیوند هیدروژنی به هم وصل‌اند، و همین این جفت را محکم‌تر می‌کند.
+G: guanine	G: گوانین
+Go one change back or forward	یک تغییر به عقب یا جلو بروید
+Groups found by likeness, with their rows: {}	گروه‌هایی که از روی شباهت پیدا شده‌اند، با ردیف‌هایشان: {}
+Helicase	هلیکاز
+Helicase: the wedge that runs between the two strands and prises them apart, one base pair at a time.	هلیکاز: گوه‌ای که میان دو رشته پیش می‌رود و آن‌ها را جفت‌باز به جفت‌باز از هم باز می‌کند.
+Hide, isolate, compare, resize, save	پنهان کردن، جدا کردن، مقایسه، تغییر اندازه، ذخیره
+Hold everything still, then let it go on	همه‌چیز را ثابت نگه دارید، بعد بگذارید ادامه یابد
+How it looks	شکل ظاهری
+How much is drawn: less is faster	چه مقدار کشیده شود: کمتر، سریع‌تر است
+How to read it	چگونه آن را بخوانیم
+How your own room and the model fit together	اتاق شما و مدل چگونه کنار هم قرار می‌گیرند
+It asks for your OK in the ModelDive window	در پنجرهٔ ModelDive از شما تأیید می‌خواهد
+It begins with noise and takes a little of it away at every step, until the picture is there	با نویز شروع می‌کند و در هر گام کمی از آن را برمی‌دارد تا تصویر پدیدار شود
+It fears water, so folding pulls it inside.	آب‌گریز است، پس تاخوردگی آن را به درون می‌کشد.
+It is happy in water, so it stays on the outside.	آب‌دوست است، پس بیرون می‌ماند.
+It knows the place you are in and the part you chose	می‌داند در چه مکانی هستید و کدام بخش را انتخاب کرده‌اید
+Its partner on the other strand: {} ({}).	باز مکمل آن روی رشتهٔ دیگر: {} ({}).
+Its reverse complement: the same piece read from the other end.	مکمل معکوس آن: همان قطعه که از سر دیگر خوانده شده.
+Journey	سفر
+Keep it fixed where it is	همان‌جا که هست ثابت بماند
+Keep models side by side and join their parts	مدل‌ها را کنار هم نگه دارید و بخش‌هایشان را به هم وصل کنید
+Keep this run and see the next one beside it	این اجرا را نگه دارید و اجرای بعدی را کنارش ببینید
+Labels, with their rows: {}	برچسب‌ها، با ردیف‌هایشان: {}
+Large cities and where they are on the globe, as three numbers.	شهرهای بزرگ و جای آن‌ها روی کرهٔ زمین، با سه عدد.
+Let it turn slowly by itself	آرام خودش بچرخد
+Let it work on what goes in, and watch	بگذارید روی ورودی کار کند و تماشا کنید
+Letter {} of this strand: {} ({}).	حرف شمارهٔ {} این رشته: {} ({}).
+Letters that often stand together are joined	حرف‌هایی که زیاد کنار هم می‌آیند به هم می‌چسبند
+Ligase	لیگاز
+Ligase: it seals the gaps between the pieces into one unbroken strand.	لیگاز: شکاف‌های میان قطعه‌ها را می‌بندد تا یک رشتهٔ یکپارچه بسازد.
+Likeness is measured by: {}. Placed by {}.	معیار شباهت: {}. روش چیدن: {}.
+Make it comfortable for you	برای خودتان راحتش کنید
+Mutation	جهش
+Named colours, each with its red, green and blue from 0 to 255.	رنگ‌ها با نامشان، هر کدام با مقدار قرمز، سبز و آبی از ۰ تا ۲۵۵.
+No value	بدون مقدار
+One Okazaki fragment.	یک قطعهٔ اوکازاکی.
+One copy of the piece. After this step the tube holds {} of them.	یک نسخه از قطعه. پس از این گام، تعداد نسخه‌های داخل لوله {} است.
+One part alone	فقط یک بخش
+One part of what you were looking at, by itself	یک بخش از آنچه به آن نگاه می‌کردید، به‌تنهایی
+One strand of the piece, loose in the hot water.	یکی از دو رشتهٔ قطعه، آزاد در آب داغ.
+One turn of the double helix: two backbones winding round each other, with a pair of bases on every rung.	یک دور از مارپیچ دوگانه: دو ستون که دور هم می‌پیچند، با یک جفت باز روی هر پله.
+One word back or on	یک کلمه به عقب یا جلو
+Only one kind of part, such as the experts	فقط یک نوع از بخش‌ها، مثلاً متخصص‌ها
+Open or fold the parts of a layer	باز یا جمع کردن بخش‌های یک لایه
+Other groups	گروه‌های دیگر
+P	P
+PAM	PAM
+PCR	PCR
+Press Home again to leave this place	برای ترک این مکان دوباره «خانه» را بزنید
+Press again to go home	برای رفتن به خانه دوباره بزنید
+Put the model on your table or floor	مدل را روی میز یا کف اتاقتان بگذارید
+Put what is chosen out of sight	آنچه انتخاب شده از دید پنهان شود
+RNA polymerase	RNA پلیمراز
+RNA polymerase: it holds the bubble open, reads one strand and threads the new RNA out behind it.	RNA پلیمراز: حباب را باز نگه می‌دارد، یک رشته را می‌خواند و RNA تازه را از پشت خود بیرون می‌دهد.
+Remember how things stand now	وضعیت همین لحظه به خاطر سپرده شود
+Remember this part to come back to it	این بخش به خاطر سپرده شود تا به آن برگردید
+Remove a letter	حذف یک حرف
+Restriction digest and gel	هضم با آنزیم برش‌دهنده و ژل
+Rows unlike their group: {}	ردیف‌های ناهمانند با گروهشان: {}
+Run a process of life	اجرای یک فرایند زیستی
+See the whole from outside again	دوباره کل را از بیرون ببینید
+Set up the assistant once in the ModelDive window	دستیار را یک بار در پنجرهٔ ModelDive راه‌اندازی کنید
+Short English sentences about animals, food, music and space, to see whether the ones about the same thing end up together.	جمله‌های کوتاه انگلیسی دربارهٔ حیوانات، غذا، موسیقی و فضا، تا ببینیم جمله‌های هم‌موضوع کنار هم قرار می‌گیرند یا نه.
+Short lessons with moving pictures	درس‌های کوتاه با تصویرهای متحرک
+Short messages from customers, sorted by what they ask for.	پیام‌های کوتاه مشتریان، دسته‌بندی‌شده بر اساس خواسته‌شان.
+Show as a map	نمایش به‌صورت نقشه
+Show as a table	نمایش به‌صورت جدول
+Show only what is chosen	فقط انتخاب‌شده‌ها نشان داده شود
+Slower	کندتر
+Splicing	پیرایش RNA
+Stand among the parts, one layer at a time	میان بخش‌ها بایستید، هر بار یک لایه
+Stand among the parts; walk away from them to come out	میان بخش‌ها بایستید؛ برای بیرون آمدن از آن‌ها دور شوید
+Step by step, worked out from the letters	گام‌به‌گام، محاسبه‌شده از روی حرف‌ها
+Step out and see the whole	بیرون بروید و کل را ببینید
+T: thymine	T: تیمین
+TATA box	جعبهٔ TATA
+Take the headset off the model and go back to the page	جدا کردن هدست از مدل و بازگشت به صفحه
+Taken out by hand: {}	برداشته‌شده با دست: {}
+The A site: where a new tRNA arrives and is checked against the codon.	جایگاه A: جایی که tRNA تازه می‌رسد و با کدون سنجیده می‌شود.
+The DNA Cas9 is aimed at.	DNA هدف Cas9.
+The DNA with the words the enzymes look for marked on it.	DNA با نشانه‌هایی روی کلمه‌هایی که آنزیم‌ها دنبالشان می‌گردند.
+The E site: where a tRNA that has given up its amino acid leaves.	جایگاه E: جایی که tRNA پس از تحویل دادن آمینواسیدش از آن بیرون می‌رود.
+The P site: where the tRNA holding the growing chain sits.	جایگاه P: جایی که tRNA نگه‌دارندهٔ زنجیرهٔ در حال رشد می‌نشیند.
+The PAM tag that lets Cas9 cut.	نشان PAM که به Cas9 اجازهٔ برش می‌دهد.
+The PAM: any base, then two G's. Cas9 will not cut without it, which is what keeps it off its own guide-making DNA.	PAM: یک باز دلخواه و سپس دو G. ‏Cas9 بدون آن نمی‌بُرد، و همین آن را از DNA سازندهٔ راهنمای خودش دور نگه می‌دارد.
+The TATA box: a short word in the DNA that says a gene begins nearby. The polymerase holds on here.	جعبهٔ TATA: کلمه‌ای کوتاه در DNA که می‌گوید ژنی در همین نزدیکی شروع می‌شود. پلیمراز اینجا می‌نشیند.
+The amino acid this tRNA carries: {} ({}). The codon {} asks for it.	آمینواسیدی که این tRNA حمل می‌کند: {} ({}). کدون {} آن را می‌خواهد.
+The bars on a card, from low to high: {}	میله‌های روی کارت، از کم به زیاد: {}
+The body of the tRNA: one folded RNA strand, shaped like an L.	بدنهٔ tRNA: یک رشتهٔ RNA تاخورده به شکل L.
+The break Cas9 made.	شکستگی‌ای که Cas9 ساخت.
+The calculation itself, step by step	خود محاسبه، گام‌به‌گام
+The cap: a modified G stuck on the front of the copy. The ribosome looks for it.	کلاهک: یک G تغییریافته که به ابتدای نسخه چسبیده است. ریبوزوم دنبال آن می‌گردد.
+The colour is the group found by likeness.	رنگ، گروهی است که از روی شباهت پیدا شده.
+The colour is: {}.	رنگ یعنی: {}.
+The cutting half of Cas9: two blades, one for each strand, which is why the break goes clean through.	نیمهٔ برندهٔ Cas9: دو تیغه، برای هر رشته یکی، و برای همین برش از هر دو رشته می‌گذرد.
+The gel: an electric current pulls the pieces through a mesh. Short pieces slip through faster, so they end up further down.	ژل: جریان برق قطعه‌ها را از میان یک توری می‌کشد. قطعه‌های کوتاه تندتر رد می‌شوند و پایین‌تر می‌رسند.
+The gene in its double helix. The lower strand is the one the polymerase reads.	ژن در مارپیچ دوگانه‌اش. رشتهٔ پایینی همان است که پلیمراز می‌خواند.
+The guide RNA: twenty letters written to match this one place in the whole genome.	RNA راهنما: بیست حرف که نوشته شده‌اند تا در کل ژنوم فقط با همین یک جا جور شوند.
+The language of everything you read here	زبان هر آنچه اینجا می‌خوانید
+The large subunit of the ribosome: it ties each new amino acid to the chain and lets the chain out through a tunnel.	زیرواحد بزرگ ریبوزوم: هر آمینواسید تازه را به زنجیره می‌بندد و زنجیره را از یک تونل بیرون می‌دهد.
+The larger cards are the most typical rows of their group.	کارت‌های بزرگ‌تر نمونه‌وارترین ردیف‌های گروهشان هستند.
+The letter that was changed, added or removed. Everything the change did to the protein follows from here.	حرفی که تغییر کرد، اضافه شد یا حذف شد. هر چه این تغییر بر سر پروتئین آورد از همین‌جا شروع می‌شود.
+The letter that was changed.	حرفی که تغییر کرد.
+The light that runs along the lines	نوری که روی خط‌ها می‌دود
+The messenger RNA as it is written: the same letters as the upper strand, with U in place of T.	RNA پیک هنگام نوشته شدن: همان حرف‌های رشتهٔ بالایی، با U به‌جای T.
+The messenger RNA, read three letters at a time.	RNA پیک که سه حرف سه حرف خوانده می‌شود.
+The names written on the parts	نام‌هایی که روی بخش‌ها نوشته شده
+The number picks a row of values: that is what the model reads	این شماره یک ردیف از مقدارها را انتخاب می‌کند: مدل همان را می‌خواند
+The other strand: the heat has broken every hydrogen bond between them.	رشتهٔ دیگر: گرما همهٔ پیوندهای هیدروژنی میانشان را شکسته است.
+The picture is cut into tiles, and the words look at them to find the answer	تصویر به کاشی‌هایی بریده می‌شود و کلمه‌ها برای پیدا کردن پاسخ به آن‌ها نگاه می‌کنند
+The picture is cut into tiles. Each floor is one layer in which the tiles look at each other	تصویر به کاشی‌هایی بریده می‌شود. هر طبقه لایه‌ای است که در آن کاشی‌ها به یکدیگر نگاه می‌کنند
+The piece of DNA being copied, between the two primers.	قطعهٔ DNA که کپی می‌شود، میان دو آغازگر.
+The poly-A tail: a long run of A's that keeps the copy alive longer in the cell.	دم پلی‌A: ردیفی بلند از A که نسخه را در سلول بیشتر زنده نگه می‌دارد.
+The position must lie in 1–{}	جایگاه باید بین ۱ و {} باشد
+The raw RNA copy of the gene, exons and introns together.	نسخهٔ خام RNA از ژن، اگزون‌ها و اینترون‌ها با هم.
+The same input once more	همان ورودی، یک بار دیگر
+The second backbone, running the opposite way to the first.	ستون دوم که در جهت مخالف اولی پیش می‌رود.
+The sequence after the change.	توالی پس از تغییر.
+The sequence as it was.	توالی، همان‌طور که بود.
+The sequence you have.	توالی‌ای که دارید.
+The small subunit: it holds the messenger RNA and checks that each tRNA really fits the codon.	زیرواحد کوچک: RNA پیک را نگه می‌دارد و بررسی می‌کند که هر tRNA واقعاً با کدون جور باشد.
+The small tiles are the other rows.	کاشی‌های کوچک ردیف‌های دیگرند.
+The sound flows from one side to the other, and each layer hears more of what it means	صدا از یک سو به سوی دیگر جاری است و هر لایه بیشتر از معنایش می‌شنود
+The sugar-and-phosphate backbone: the rail the bases hang from.	ستون قند و فسفات: ریلی که بازها از آن آویزان‌اند.
+The twenty letters the guide RNA matches.	بیست حرفی که RNA راهنما با آن‌ها جور است.
+The whole set has {} rows; a part of them is here.	کل مجموعه {} ردیف دارد؛ بخشی از آن‌ها اینجاست.
+There is no process called {}	فرایندی به نام {} وجود ندارد
+Thinking	در حال فکر کردن
+This intron is being cut out now.	این اینترون همین حالا بریده می‌شود.
+This is the TATA box of the promoter.	این جعبهٔ TATA در راه‌انداز است.
+This is the codon being read now.	این کدونی است که اکنون خوانده می‌شود.
+This is the start codon, AUG.	این کدون آغاز، AUG، است.
+This is the stop codon: no amino acid fits it.	این کدون پایان است: هیچ آمینواسیدی با آن جور نیست.
+This letter has no partner of its own.	این حرف جفتی ندارد.
+This part is the gene that is copied.	این بخش همان ژنی است که رونویسی می‌شود.
+This piece is an exon and stays in the finished copy.	این قطعه اگزون است و در نسخهٔ نهایی می‌ماند.
+This piece is an intron and will be cut out.	این قطعه اینترون است و بریده می‌شود.
+Transcription	رونویسی
+Travel with a word up through the layers	همراه یک کلمه از لایه‌ها بالا بروید
+Turn it up or down and run again	زیاد یا کمش کنید و دوباره اجرا کنید
+Typical of its group: among the closest to its middle	نمونه‌وار برای گروهش: از نزدیک‌ترین‌ها به مرکز آن
+Typical rows: {}	ردیف‌های نمونه‌وار: {}
+U: uracil, in RNA	U: یوراسیل، در RNA
+Unlike its group: {} of the {} rows most like it are in “{}”	ناهمانند با گروهش: {} ردیف از {} ردیفی که بیشترین شباهت را به آن دارند در «{}» هستند
+Unusual: it stands far from every other row	نامعمول: از همهٔ ردیف‌های دیگر دور ایستاده است
+What can I do	چه کاری می‌توانم بکنم
+What does this part do?	این بخش چه می‌کند؟
+What goes in is on the left. It passes through one layer after the other, and the answer comes out on the right	ورودی سمت چپ است. از لایه‌ها یکی پس از دیگری می‌گذرد و پاسخ از سمت راست بیرون می‌آید
+What the colours stand for	رنگ‌ها نشانهٔ چه هستند
+What you can do with what is in front of you	کارهایی که می‌توانید با آنچه روبه‌رویتان است بکنید
+Where both strands are cut: three bases in from the PAM. The cell must now repair it.	جایی که هر دو رشته بریده می‌شوند: سه باز مانده به PAM. حالا سلول باید آن را ترمیم کند.
+Which parts the answer depended on most	پاسخ بیش از همه به کدام بخش‌ها وابسته بود
+Why is the answer this one?	چرا پاسخ این شد؟
+Write your own question	پرسش خودتان را بنویسید
+You are outside again	دوباره بیرون هستید
+Your text, letter by letter	متن شما، حرف به حرف
+a few words and {} numbers	چند کلمه و {} عدد
+a few words and {} numbers, with a label	چند کلمه و {} عدد، با برچسب
+a long text	یک متن بلند
+a long text with a label	یک متن بلند با برچسب
+a picture	یک تصویر
+a picture with a label	یک تصویر با برچسب
+a short text	یک متن کوتاه
+a short text with a label	یک متن کوتاه با برچسب
+a sound	یک صدا
+a sound with a label	یک صدا با برچسب
+adenine	آدنین
+base {}	باز {}
+blades	تیغه‌ها
+cap	کلاهک
+cut	برش
+cytosine	سیتوزین
+frameshift	تغییر چارچوب
+gel	ژل
+guanine	گوانین
+intron	اینترون
+intron being cut	اینترون در حال بریده شدن
+large subunit	زیرواحد بزرگ
+missense	دگرمعنا
+nonsense	بی‌معنا
+one point of a network, linked to others	یک نقطه از شبکه، پیوندخورده به نقطه‌های دیگر
+pair number	جفت شمارهٔ
+pieces in all	تکه در کل
+poly-A	پلی‌A
+site	جایگاه برش
+small subunit	زیرواحد کوچک
+start codon lost	از دست رفتن کدون آغاز
+thymine	تیمین
+unknown base	باز ناشناخته
+uracil	یوراسیل
+values in {} columns	مقدارها در {} ستون
+{} bases	{} باز
+{} bp	{} bp
+{} buried pairs	{} جفت مدفون
+{} copies	{} نسخه
+{} letters	{} حرف
+{} numbers with a label	{} عدد با برچسب
+{} of the anticodon. It pairs with the codon's own base, which is how the right amino acid is chosen.	{} از آنتی‌کدون. با باز مقابلش در کدون جفت می‌شود، و آمینواسید درست همین‌گونه انتخاب می‌شود.
+{} rows. One row is {}.	{} ردیف. هر ردیف {} است.
+{}, with the rows of each: {}	{}، با ردیف‌های هر کدام: {}

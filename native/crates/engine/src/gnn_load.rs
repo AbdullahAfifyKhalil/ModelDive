@@ -151,6 +151,12 @@ fn sidecar(path: &Path) -> Json {
     Json::object()
 }
 
+/// Whether a `<stem>.gnn.json` beside the file says that it is a graph network. Weight names alone
+/// (`conv1.nn.0.weight`) do not always tell.
+pub fn said_beside(path: &Path) -> bool {
+    path.is_file() && path.with_extension("gnn.json").is_file() && sidecar(path).get("task").and_then(Json::as_str).is_some()
+}
+
 /// Open a GNN file.
 pub fn open(path: &Path) -> Result<Gnn> {
     let src = modeldive_core::open(path)?;

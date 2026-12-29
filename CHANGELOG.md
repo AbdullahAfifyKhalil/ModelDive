@@ -24,6 +24,19 @@ adheres to [Semantic Versioning](https://semver.org/).
 - A part's card opens only for a short press with a still hand. Inside a model a pull to move opened one, and two quick strokes opened the menu.
 - Large models are much smoother: a 1.5B model took a third of each frame only to find what you point at.
 - Opening a large model reads far less from the disk at first, so its world is there sooner.
+- **The buttons keep their places.** The desk has the same buttons everywhere, in the same order; one that has nothing to do here is dim, and never gives its place to another. It sits lower and further away, and the menu can be dragged.
+- **Every place says what it is**: a title and a line about it stand over the model, inside a layer too.
+- **Walk out of a layer.** The stick goes forward and back inside, and going past the edge brings you outside again.
+- **Change what goes in**: type a sentence, draw a digit or pick one, or change the numbers, and the network answers. A board shows what went in, what came out, and what changed since the last time.
+- **Journey** takes you from part to part and explains each one. The speed can be changed, and one kind of part, such as the experts, can be shown alone.
+- **One board for the chosen part**, beside it: what it is, its values, and a way out. It can be moved, and it is gone when you leave. A part you pulled out can be pressed where it is now.
+- **Every choice has a moving picture and a short description**, and the World map is on the first screen.
+- **Ask the assistant from anywhere in the headset.** It knows the place you are in and the part you chose. Whatever it wants to change is still confirmed on the computer.
+- **Math opens the real equations** of a network's own run. A page without a 3-D scene is shown as a board.
+- **How text becomes numbers**, in four steps you can read: the letters, the letters joining pair by pair in the order the tokenizer learned, the number of each piece, and its row of values.
+- Lines between layers are solid and meet the parts they join, also from behind.
+- The language of the headset can be changed inside it.
+- Biology is now called Bioinformatics.
 - Pairing: a digit pressed twice is typed twice, and no longer zooms the page. Apple Vision Pro is named as itself, not as a Mac.
 
 ### Fixed

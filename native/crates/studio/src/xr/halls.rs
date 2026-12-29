@@ -490,9 +490,12 @@ fn unit(pts: &[[f32; 2]], cap: usize) -> Vec<[f32; 2]> {
 pub fn graph(h: &GraphHall) -> Scene {
     let cap = h.nodes.min(GRAPH_NODES).min(h.pos.len().max(1));
     let ground = unit(&h.pos, cap);
-    let span = 1.6f32;
+    // The graph itself stands upright on the left, and every layer beside it, to the answer on the
+    // right: read like the other networks, and nothing is seen edge-on.
+    let span = 1.0f32;
     let nf = h.floors.len();
-    let dy = (1.4 / (nf + 1) as f32).clamp(0.2, 0.5);
+    let (dx, mid) = (span * 1.3, 0.62f32);
+    let place = |k: usize, p: &[f32; 2]| [(k as f32 - nf as f32 / 2.0) * dx + p[0] * span, mid + p[1] * span, 0.0];
     // Above the ground a node stands on every floor while that stays drawable.
     let lifted = GRAPH_LIFTED.checked_div(nf).map_or(0, |n| n.min(cap));
     let mut nodes = Vec::new();
@@ -512,22 +515,22 @@ pub fn graph(h: &GraphHall) -> Scene {
         let probs: Vec<f32> = (0..h.classes).map(|c| h.probs.get(i * h.classes + c).copied().unwrap_or(0.0)).collect();
         let t = h.truth.get(i).copied().unwrap_or(-1);
         let truth = if t >= 0 { h.class_names.get(t as usize).cloned().unwrap_or_else(|| t.to_string()) } else { "—".into() };
-        nodes.push(Node::sphere(format!("n{i}"), "point", [g[0] * span, 0.1, g[1] * span], big * (0.7 + 0.5 * conf), colour(i)).pick(Pick { unit: Some(i), ..Default::default() }).info(format!("{} {i} · {name} {:.0}% · {} {truth}", tr("node"), conf * 100.0, tr("label"))).bars(&probs));
+        nodes.push(Node::sphere(format!("n{i}"), "point", place(0, g), big * (0.7 + 0.5 * conf), colour(i)).pick(Pick { unit: Some(i), ..Default::default() }).info(format!("{} {i} · {name} {:.0}% · {} {truth}", tr("node"), conf * 100.0, tr("label"))).bars(&probs));
     }
     for (k, (a, b)) in h.src.iter().zip(&h.dst).enumerate().filter(|(_, (a, b))| (**a as usize) < cap && (**b as usize) < cap && a < b).take(6000) {
         edges.push(Edge::new(format!("e{k}"), format!("n{a}"), format!("n{b}"), 0.15, [120, 130, 160]));
     }
     for (l, f) in h.floors.iter().enumerate() {
-        let y = 0.1 + (l + 1) as f32 * dy;
+        let x = place(l + 1, &[0.0, 0.0])[0];
         let lit = l == h.chosen;
         let pick = Pick { layer: Some(l), ..Default::default() };
         // The floor itself: a thin glass slab with the layer's name.
-        nodes.push(Node::cube(format!("L{l}"), "layer", [0.0, y - 0.012, 0.0], [span * 0.56, 0.003, span * 0.56], if lit { [255, 176, 64] } else { tint(l as f32 / nf.max(1) as f32) }).label(format!("{} · {:.2}", f.title, f.similarity)).pick(pick.clone()).alpha(if lit { 0.3 } else { 0.1 }).info(format!("{} {} · {} {:.3}", tr("width"), f.width, tr("similarity"), f.similarity)));
-        nodes.push(Node::panel(format!("P.l{l}"), [span * 0.56 + 0.4, y, 0.0], 0.3, 0.1).label(format!("{}{} · {:.2}", if lit { "▶ " } else { "" }, f.title, f.similarity)).bars(&f.pc.iter().take(512).map(|p| p[0]).collect::<Vec<_>>()).pick(pick).info(format!("{} {} · {} {:.3}", tr("width"), f.width, tr("similarity"), f.similarity)));
+        nodes.push(Node::cube(format!("L{l}"), "layer", [x, mid, -0.03], [span * 0.56, span * 0.56, 0.003], if lit { [255, 176, 64] } else { tint(l as f32 / nf.max(1) as f32) }).label(format!("{} · {:.2}", f.title, f.similarity)).pick(pick.clone()).alpha(if lit { 0.3 } else { 0.1 }).info(format!("{} {} · {} {:.3}", tr("width"), f.width, tr("similarity"), f.similarity)));
+        nodes.push(Node::panel(format!("P.l{l}"), [x, mid - span * 0.56 - 0.12, 0.0], 0.3, 0.1).label(format!("{}{} · {:.2}", if lit { "▶ " } else { "" }, f.title, f.similarity)).bars(&f.pc.iter().take(512).map(|p| p[0]).collect::<Vec<_>>()).pick(pick).info(format!("{} {} · {} {:.3}", tr("width"), f.width, tr("similarity"), f.similarity)));
         let at = unit(&f.pc, cap);
         for (i, p) in at.iter().enumerate().take(lifted) {
             let conf = h.conf.get(i).copied().unwrap_or(0.0);
-            nodes.push(Node::sphere(format!("n{i}.{l}"), "unit", [p[0] * span, y, p[1] * span], big * (0.5 + 0.4 * conf), colour(i)).pick(Pick { layer: Some(l), unit: Some(i), ..Default::default() }).info(format!("{} {i} · {}", tr("node"), f.title)));
+            nodes.push(Node::sphere(format!("n{i}.{l}"), "unit", place(l + 1, p), big * (0.5 + 0.4 * conf), colour(i)).pick(Pick { layer: Some(l), unit: Some(i), ..Default::default() }).info(format!("{} {i} · {}", tr("node"), f.title)));
             let below = if l == 0 { format!("n{i}") } else { format!("n{i}.{}", l - 1) };
             if l == 0 || h.floors[l - 1].pc.len() > i {
                 edges.push(Edge::new(format!("u{i}.{l}"), below, format!("n{i}.{l}"), 0.12, colour(i)));
@@ -542,7 +545,7 @@ pub fn graph(h: &GraphHall) -> Scene {
         }
     }
     if h.classes > 0 {
-        nodes.push(Node::panel("P.classes", [-(span * 0.56 + 0.4), 0.5, 0.0], 0.36, 0.2).label(tr("Nodes per class")).bars(&count).info((0..h.classes).map(|c| format!("{} {}", h.class_names.get(c).cloned().unwrap_or_else(|| c.to_string()), count[c] as usize)).collect::<Vec<_>>().join(" · ")));
+        nodes.push(Node::panel("P.classes", [place(0, &[0.0, 0.0])[0], mid - span * 0.56 - 0.16, 0.0], 0.36, 0.2).label(tr("Nodes per class")).bars(&count).info((0..h.classes).map(|c| format!("{} {}", h.class_names.get(c).cloned().unwrap_or_else(|| c.to_string()), count[c] as usize)).collect::<Vec<_>>().join(" · ")));
     }
     let wrong = (0..cap).filter(|i| h.truth.get(*i).is_some_and(|t| *t >= 0 && Some(*t as usize) != h.pred.get(*i).copied())).count();
     let acc = h.accuracy.map(|(r, t)| format!(" · {} {r}/{t}", tr("accuracy"))).unwrap_or_default();

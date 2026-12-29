@@ -3645,9 +3645,18 @@
     drawTag(proj, view, 'guide', guide.head, guide.text, '#7de3ff', [h.p[0] + guide.fw[0] * 1.6, h.p[1] + 0.46, h.p[2] + guide.fw[2] * 1.6], 0.062, true);
   }
   // The name of the place you are in, and what it shows, in a sentence.
+  const KIND_SAY = () => ({
+    network: T('What goes in is on the left. It passes through one layer after the other, and the answer comes out on the right'),
+    graph: T('Every dot is one member and every line joins two that belong together. In each layer every member asks its neighbours once more'),
+    text: T('Every word stands on the ring. Each floor is one layer: it looks back at the words before and prepares the next one'),
+    vision: T('The picture is cut into tiles. Each floor is one layer in which the tiles look at each other'),
+    vlm: T('The picture is cut into tiles, and the words look at them to find the answer'),
+    audio: T('The sound flows from one side to the other, and each layer hears more of what it means'),
+    diffusion: T('It begins with noise and takes a little of it away at every step, until the picture is there'),
+  });
   function placeSay() {
     const st = S.state, v = st.view || S.source, i = (st.views || []).indexOf(v), hint = (st.view_hints || [])[i] || '', live = worldOf(v) === 'Live';
-    return [live ? [st.kind, st.model_title || st.model].filter(Boolean).join(' · ') : roomLabel(v), live && st.about || hint];
+    return [live ? [st.kind, st.model_title || st.model].filter(Boolean).join(' · ') : roomLabel(v), live && (st.about || KIND_SAY()[S.family]) || hint];
   }
   const placard = { cv: null, tex: null, key: '', h: 1, at: null };
   function drawPlacard(proj, view) {
@@ -3663,7 +3672,7 @@
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, placard.cv); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     }
     // Over the model, no higher than one can read without bending the neck; always the same size to the eye.
-    const b = modelBox(), q = M.point(modelMatrix(), [b.c ? b.c[0] : 0, b.hi, b.c ? b.c[2] : 0]), d = [q[0] - h.p[0], 0, q[2] - h.p[2]], far = len(d), side = netOn() || hall.on, dir = turned(far > 0.3 ? d.map((v) => v / far) : h.fw, side ? 0.36 : 0), r = Math.max(1.3, Math.min(far, 3.2)), W = (side ? 0.21 : 0.27) * r, V = W * 0.25, over = rich.kind === 'algorithm' || netOn() ? 0.13 * r : tok.on ? 9 : 0.03 * r;
+    const b = modelBox(), q = M.point(modelMatrix(), [b.c ? b.c[0] : 0, b.hi, b.c ? b.c[2] : 0]), d = [q[0] - h.p[0], 0, q[2] - h.p[2]], far = len(d), side = netOn() || hall.on, dir = turned(far > 0.3 ? d.map((v) => v / far) : h.fw, side ? 0.36 : 0), r = Math.max(1.3, Math.min(far, 3.2)), W = (side ? 0.21 : 0.27) * r, V = W * 0.25, over = rich.kind === 'algorithm' || netOn() || S.state.view === 'Bioinformatics' ? 0.13 * r : tok.on ? 9 : 0.03 * r;
     const y = (netOn() || hall.on ? h.p[1] + 0.4 * r : Math.max(h.p[1] + 0.12 * r, Math.min(h.p[1] + (tok.on ? 0.53 : 0.46) * r, h.p[1] + (q[1] - h.p[1]) * r / Math.max(r, far) + over))) + V, at = [h.p[0] + dir[0] * r, y, h.p[2] + dir[2] * r]; placard.at = placard.at && len(sub(at, placard.at)) < 1.5 ? placard.at.map((v, i) => v + (at[i] - v) * 0.12) : at; const c = placard.at, f = norm([h.p[0] - c[0], 0, h.p[2] - c[2]]);
     gl.useProgram(quadProg.p); gl.uniformMatrix4fv(quadProg.u.uProj, false, proj); gl.uniformMatrix4fv(quadProg.u.uView, false, view); gl.uniformMatrix4fv(quadProg.u.uModel, false, M.ident()); gl.uniform1f(quadProg.u.uScale, 1); gl.uniform1i(quadProg.u.uBill, 0); gl.uniform1f(quadProg.u.uAlpha, 1); gl.uniform1i(quadProg.u.uTex, 0);
     gl.uniform3fv(quadProg.u.uC, c); gl.uniform3fv(quadProg.u.uU, [f[2] * W, 0, -f[0] * W]); gl.uniform3fv(quadProg.u.uV, [0, V, 0]); gl.bindVertexArray(labels.vao); gl.depthMask(false); gl.drawArrays(gl.TRIANGLES, 0, 6); gl.depthMask(true);
@@ -4335,8 +4344,8 @@
   function graphBuild() {
     const K = netKit(), W = netKit(), G = [...S.nodes.values()].filter((n) => /^n\d+(\.\d+)?$/.test(n.id)), F = [...S.nodes.values()].filter((n) => /^L\d+$/.test(n.id)); net.stages = F.map((n) => ({ say: T('Each one listens to its neighbours'), op: n.l || '', top: null, x: n.p[0], y: n.p[1] })); net.n = F.length; net.best = null; net.words = ''; net.b = modelBox(); const floor = (n) => { const m = /\.(\d+)$/.exec(n.id); return m ? +m[1] : -1; };
     return { K, W, steps: [function* () { for (const n of G) { const r = n.s * 1.35, s = floor(n) - 0.05, c = calm(hex(n.c)); K.turn([n.p[0], n.p[1], n.p[2]], 1, [[0.0001, -r * 0.3, 0], [r, -r * 0.3, 0], [r * 1.05, -r * 0.1, 0], [r, r * 0.12, 1], [r * 0.78, r * 0.3, 1], [r * 0.7, r * 0.18, 1], [0.0001, r * 0.24, 1]], r * 0.9, c, 0.14, s, 14); yield; } },
-      function* () { for (const e of S.edges.values()) { const a = S.nodes.get(e.a), b = S.nodes.get(e.b); if (!a || !b) continue; if (/^e\d/.test(e.id)) { W.tube([a.p, b.p], 0.010, [0.70, 0.76, 0.98], 0.75, -0.9, -0.2, 8); } else if (/^u\d/.test(e.id)) { const s = floor(b); W.tube(netCurve(a.p, b.p, 0, 14).map((p, i) => { const t = i / 14, u = t * t * (3 - 2 * t); return [a.p[0] + (b.p[0] - a.p[0]) * u, a.p[1] + (b.p[1] - a.p[1]) * t, a.p[2] + (b.p[2] - a.p[2]) * u]; }), 0.009, calm(hex(e.c)), 0.6, s - 0.85, s - 0.1, 8); } yield; } },
-      function* () { for (const n of F) if (n.b) { const [x, y, z] = n.p, w = n.b[0], h = n.b[2], P = [[1, 1], [-1, 1], [-1, -1], [1, -1], [1, 1], [-1, 1]].map(([p, q]) => [x + p * w, y, z + q * h]); K.tube(P, 0.006, STEEL, 0.1, floorOf(n) - 0.4, floorOf(n), 6); } }] };
+      function* () { for (const e of S.edges.values()) { const a = S.nodes.get(e.a), b = S.nodes.get(e.b); if (!a || !b) continue; if (/^e\d/.test(e.id)) { W.tube([a.p, b.p], 0.010, [0.70, 0.76, 0.98], 0.75, -0.9, -0.2, 8); } else if (/^u\d/.test(e.id)) { const s = floor(b); W.tube(netCurve(a.p, b.p, 0, 14).map((p, i) => { const t = i / 14, u = t * t * (3 - 2 * t); return [a.p[0] + (b.p[0] - a.p[0]) * t, a.p[1] + (b.p[1] - a.p[1]) * u, a.p[2] + (b.p[2] - a.p[2]) * u - 0.12 * Math.sin(Math.PI * t)]; }), 0.004, calm(hex(e.c)), 0.6, s - 0.85, s - 0.1, 8); } yield; } },
+      function* () { for (const n of F) if (n.b) { const [x, y, z] = n.p, w = n.b[0], h = n.b[1], P = [[1, 1], [-1, 1], [-1, -1], [1, -1], [1, 1], [-1, 1]].map(([p, q]) => [x + p * w, y + q * h, z]); K.tube(P, 0.006, STEEL, 0.1, floorOf(n) - 0.4, floorOf(n), 6); } }] };
   }
   const floorOf = (n) => +n.id.slice(1);
   const netOn = () => (rich.kind === 'network' || rich.kind === 'graph') && !inLobby();

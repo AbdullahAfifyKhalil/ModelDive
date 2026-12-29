@@ -393,7 +393,8 @@ fn rec_file(path: &Path) -> Option<Detected> {
 
 fn gnn_file(path: &Path) -> Option<Detected> {
     let src = modeldive_core::open(path).ok()?;
-    if !crate::gnn_load::looks_like_gnn(src.as_ref()) {
+    let named = crate::gnn_load::looks_like_gnn(src.as_ref());
+    if !named && !(crate::gnn_load::said_beside(path) && crate::gnn_load::open(path).is_ok()) {
         return None;
     }
     let what = match crate::gnn_load::open(path) {

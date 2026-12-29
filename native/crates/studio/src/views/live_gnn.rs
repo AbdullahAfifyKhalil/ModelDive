@@ -8,6 +8,7 @@ use std::sync::Arc;
 use std::time::Instant;
 
 use modeldive_engine::gnn::{Gnn, Task};
+use modeldive_engine::gnn_layout::Layout;
 use modeldive_ui::canvas::{Color, Rect};
 use modeldive_ui::{ButtonKind, Font, Ui};
 
@@ -38,11 +39,15 @@ pub struct LiveGnn {
     pinned: Option<usize>,
     /// The layer the replay is on (for the headset scene).
     pub layer: usize,
+    /// Of many small graphs (molecules), the one on show; every run takes the next.
+    molecule: usize,
+    /// Where the nodes of a small graph stand when no window lays them out: the graph and its places.
+    ground: std::sync::Mutex<(String, Vec<[f32; 2]>)>,
 }
 
 impl Default for LiveGnn {
     fn default() -> Self {
-        LiveGnn { active: false, job: None, layout: None, pos: Vec::new(), generation: u64::MAX, canvas: GraphCanvas::default(), started: None, speed: 0.6, dots: Vec::new(), clock_rev: 0, pinned: None, layer: 0 }
+        LiveGnn { active: false, job: None, layout: None, pos: Vec::new(), generation: u64::MAX, canvas: GraphCanvas::default(), started: None, speed: 0.6, dots: Vec::new(), clock_rev: 0, pinned: None, layer: 0, molecule: 0, ground: Default::default() }
     }
 }
 
@@ -58,6 +63,9 @@ impl LiveGnn {
 
     pub fn run(&mut self) {
         self.started = None;
+        if let Some(Ok(r)) = self.job.as_ref().and_then(|j| j.result.as_ref()).filter(|r| r.as_ref().is_ok_and(|r| r.task() == Task::Graph)) {
+            self.molecule = (self.molecule + 1) % r.data.graph_count().max(1);
+        }
         self.pinned = None;
     }
 
@@ -110,7 +118,7 @@ impl LiveGnn {
             }
             return;
         }
-        let sh = shown(&run, std::env::var("MODELDIVE_GNN_GRAPH").ok().and_then(|v| v.parse().ok()).unwrap_or(0));
+        let sh = shown(&run, std::env::var("MODELDIVE_GNN_GRAPH").ok().and_then(|v| v.parse().ok()).unwrap_or(self.molecule));
         if self.layout.as_ref().is_none_or(|l| l.key != sh.key) {
             self.layout = Some(LayoutWorker::start(&sh.graph, 0, sh.key.clone()));
             self.generation = u64::MAX;
@@ -247,12 +255,64 @@ impl LiveGnn {
     pub fn xr_scene(&self, model: &str) -> Option<crate::xr::scene::Scene> {
         use crate::xr::halls::{graph, GraphFloor, GraphHall};
         let r = self.job.as_ref().and_then(|j| j.result.as_ref()).and_then(|r| r.as_ref().ok())?;
-        let g = &r.data;
+        let sh = shown(r, self.molecule);
+        let (g, key) = (&sh.graph, &sh.key);
+        // The places as they are now: a window in the background, or none at all, draws no frame
+        // that would fetch them. Until there are any, the nodes stand where the first layer puts them.
+        let mut pos = Vec::new();
+        if let Some(l) = self.layout.as_ref().filter(|l| l.key == *key) {
+            l.positions(&mut pos, u64::MAX);
+        }
+        if pos.len() < 2 && g.n <= 1000 {
+            // A window that draws nothing never starts them: a small graph is settled here, once.
+            let mut kept = self.ground.lock().unwrap_or_else(|e| e.into_inner());
+            if kept.0 != *key || kept.1.len() != g.n {
+                let mut l = Layout::new(g.n, &g.src, &g.dst, &g.batch, 0);
+                for _ in 0..200 {
+                    if l.step() < 1e-3 {
+                        break;
+                    }
+                }
+                *kept = (key.clone(), l.pos.clone());
+            }
+            pos.clone_from(&kept.1);
+        }
+        if pos.len() < 2 {
+            pos = r.layers.first().and_then(|l| l.pc.get(sh.offset..sh.offset + g.n)).filter(|p| p.len() > 1).map(<[_]>::to_vec).unwrap_or_else(|| {
+                (0..g.n).map(|i| (i as f32 * 2.4).sin_cos()).zip(0..g.n).map(|((s, c), i)| [c, s].map(|v| v * (i as f32 + 0.5).sqrt())).collect()
+            });
+        }
+        if r.task() == Task::Graph {
+            // One molecule: its atoms are the colours, and the answer is about all of it.
+            let k = self.molecule.min(r.data.graph_count().saturating_sub(1));
+            let atoms = ["C", "N", "O", "F", "I", "Cl", "Br"];
+            let kinds = if g.f == atoms.len() { atoms.iter().map(|a| a.to_string()).collect() } else { (0..g.f.clamp(1, 32)).map(|i| i.to_string()).collect::<Vec<_>>() };
+            let kind = |i: usize| g.row(i).iter().take(kinds.len()).enumerate().max_by(|a, b| a.1.total_cmp(b.1)).map_or(0, |b| b.0);
+            let pred: Vec<usize> = (0..g.n).map(kind).collect();
+            let answer = r.pred.get(k).map(|&c| format!(" · {} {:.0}%", r.class_names.get(c).cloned().unwrap_or_else(|| c.to_string()), r.conf.get(k).copied().unwrap_or(0.0) * 100.0)).unwrap_or_default();
+            return Some(graph(&GraphHall {
+                model: model.into(),
+                dataset: format!("{} {}{answer}", g_title(r), k + 1),
+                nodes: g.n,
+                pos,
+                src: g.src.clone(),
+                dst: g.dst.clone(),
+                classes: kinds.len(),
+                probs: pred.iter().flat_map(|&p| (0..kinds.len()).map(move |c| f32::from(c == p))).collect(),
+                conf: vec![1.0; g.n],
+                truth: Vec::new(),
+                pred,
+                class_names: kinds,
+                floors: r.layers.iter().map(|l| GraphFloor { title: l.title.clone(), width: l.width, pc: l.pc.get(sh.offset..sh.offset + g.n).map(<[_]>::to_vec).unwrap_or_default(), similarity: l.similarity }).collect(),
+                chosen: self.layer,
+                accuracy: r.accuracy,
+            }));
+        }
         Some(graph(&GraphHall {
             model: model.into(),
             dataset: g_title(r),
             nodes: g.n,
-            pos: self.pos.clone(),
+            pos,
             src: g.src.clone(),
             dst: g.dst.clone(),
             classes: r.classes,

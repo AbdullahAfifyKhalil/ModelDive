@@ -32,7 +32,7 @@ Asking…	Đang hỏi…
 Assistant	Trợ lý
 Assistant sees the screen	Trợ lý nhìn thấy màn hình
 Assistant uses tools	Trợ lý dùng công cụ
-Attention	Chú ý
+Attention	Attention
 Attribution	Phân bổ đóng góp
 Available	Có sẵn
 Away from…	Tránh xa…
@@ -131,12 +131,12 @@ Following every token	Đang theo dõi từng token
 For mixture-of-experts models: where the experts are and how alike they are	Cho mô hình mixture-of-experts: các expert nằm ở đâu và chúng giống nhau đến mức nào
 For mixture-of-experts models: which experts each token is sent to	Cho mô hình mixture-of-experts: mỗi token được gửi tới expert nào
 For the next token, how much each layer's attention and feed-forward output raised (orange) or lowered (blue) its score, read through the output head.	Với token tiếp theo, đầu ra attention và feed-forward của mỗi lớp đã nâng (cam) hay hạ (xanh) điểm của nó bao nhiêu, đọc qua output head.
-Forget	Quên
+Forget	Xóa
 Format	Định dạng
 Frames per second of Live recordings.	Số khung hình mỗi giây của bản ghi Live.
 From input to output	Từ đầu vào đến đầu ra
 Full	Đầy đủ
-Full keeps every pixel of a Retina screen; half makes smaller files.	Đầy đủ giữ mọi điểm ảnh của màn hình Retina; một nửa cho tệp nhỏ hơn.
+Full keeps every pixel of a Retina screen; half makes smaller files.	“Đầy đủ” giữ mọi điểm ảnh của màn hình Retina; “Một nửa” cho tệp nhỏ hơn.
 Galaxy	Thiên hà
 General	Chung
 Generation speed limit from bandwidth	Giới hạn tốc độ sinh theo băng thông
@@ -147,7 +147,7 @@ HEADS	HEAD
 HEAT	NHIỆT
 Half	Một nửa
 Hardware	Phần cứng
-Heads	Heads
+Heads	Head
 Health	Sức khỏe
 Held in memory when loaded	Giữ trong bộ nhớ khi tải
 How a model like this one is trained, in plain words, and the code to train or fine-tune it	Mô hình như thế này được huấn luyện ra sao, bằng lời đơn giản, và mã để huấn luyện hoặc fine-tune nó
@@ -213,11 +213,11 @@ Loading the model	Đang tải mô hình
 Loading the speech model	Đang tải mô hình giọng nói
 Loading the translator	Đang tải mô hình dịch
 Loading the vision encoder	Đang tải vision encoder
-Logit lens	Thấu kính logit
-Longest answer	Câu trả lời dài nhất
+Logit lens	Logit lens
+Longest answer	Độ dài câu trả lời tối đa
 Look	Xem
 Look inside	Nhìn vào bên trong
-Look inside a model	Nhìn vào bên trong một mô hình
+Look inside a model	Xem bên trong một mô hình
 Looking up…	Đang tra cứu…
 MATH	TOÁN
 Made by Afify Enterprises · {}	Tạo bởi Afify Enterprises · {}
@@ -271,7 +271,7 @@ Only in this model	Chỉ có ở mô hình này
 Open a model file or folder: safetensors, GGUF, PyTorch, ONNX, NumPy or MLX. ModelDive reads it in place, without loading it all into memory, and runs it with its own engine.	Mở một tệp hoặc thư mục mô hình: safetensors, GGUF, PyTorch, ONNX, NumPy hoặc MLX. ModelDive đọc trực tiếp tại chỗ, không nạp toàn bộ vào bộ nhớ, và chạy bằng engine riêng.
 Open a model to see what it needs.	Mở một mô hình để xem nó cần gì.
 Open a model…	Mở mô hình…
-Open any AI model and look inside it: its files, architecture and weights, the tokenizer and embeddings, and what happens inside while it runs — attention, the logit lens, attribution, experts, patching, steering and a live view of every step. One native app with its own engine, reading models in place without loading them all into memory.	Mở bất kỳ mô hình AI nào và nhìn vào bên trong: các tệp, kiến trúc và trọng số, tokenizer và embedding, và những gì diễn ra bên trong khi nó chạy — attention, logit lens, phân bổ đóng góp, expert, patching, steering và chế độ xem trực tiếp từng bước. Một ứng dụng native với engine riêng, đọc mô hình tại chỗ mà không nạp toàn bộ vào bộ nhớ.
+Open any AI model and look inside it: its files, architecture and weights, the tokenizer and embeddings, and what happens inside while it runs — attention, the logit lens, attribution, experts, patching, steering and a live view of every step. One native app with its own engine, reading models in place without loading them all into memory.	Mở bất kỳ mô hình AI nào và nhìn vào bên trong: các tệp, kiến trúc và trọng số, tokenizer và embedding, và những gì diễn ra khi nó chạy — attention, logit lens, phân bổ đóng góp, expert, patching, steering và chế độ xem trực tiếp từng bước. Một ứng dụng gốc với engine riêng, đọc mô hình tại chỗ mà không nạp toàn bộ vào bộ nhớ.
 Open source · MIT License	Mã nguồn mở · MIT License
 OpenAI-compatible	Tương thích OpenAI
 Opening	Đang mở
@@ -377,7 +377,7 @@ Size on disk	Kích thước trên ổ đĩa
 Skewness	Độ lệch
 Smallest	Nhỏ nhất
 Something went wrong: {}	Đã xảy ra lỗi: {}
-Speaks	Nói
+Speaks	Kiểu API
 Spectrum	Phổ
 Speech to text	Giọng nói thành văn bản
 Speed	Tốc độ
@@ -456,7 +456,7 @@ Threads	Luồng
 Through the layers	Qua các lớp
 Time to first token, gaps between tokens and end-to-end time at p50/p90/p99 for the assistant's chosen endpoint, at a set concurrency.	Thời gian tới token đầu tiên, khoảng cách giữa các token và thời gian toàn trình ở p50/p90/p99 cho endpoint mà trợ lý đã chọn, với mức đồng thời cố định.
 Token to explain (blank = top)	Token cần giải thích (để trống = token đầu)
-Tokenizer	Bộ tách token
+Tokenizer	Tokenizer
 Tokenizing the prompt	Đang tách token cho prompt
 Tokens scored	Số token được chấm
 Top-k	Top-k
@@ -466,7 +466,7 @@ Training code	Mã huấn luyện
 Transcribe a recording and watch the model hear it: the spectrogram, the encoder, and where each word was found	Chép lời một bản ghi âm và xem mô hình nghe nó: phổ đồ, encoder, và nơi mỗi từ được nhận ra
 Translate	Dịch
 Translate a sentence and watch the decoder read the source: cross-attention, layer guesses and confidence	Dịch một câu và xem decoder đọc câu nguồn: cross-attention, dự đoán của các lớp và độ tự tin
-Translation	Bản dịch
+Translation	Dịch
 Two prompts of the same length that differ in one fact. Each cell copies the clean run's state at that layer and position into the corrupted run; bright cells bring the clean answer back.	Hai prompt cùng độ dài, khác nhau ở một sự kiện. Mỗi ô sao chép trạng thái của lượt chạy sạch tại lớp và vị trí đó sang lượt chạy bị hỏng; ô sáng là ô mang câu trả lời sạch trở lại.
 Type anything: each coloured piece is one token, the unit the model reads and writes.	Gõ bất cứ thứ gì: mỗi mảnh màu là một token, đơn vị mà mô hình đọc và viết.
 Using the app's tools	Đang dùng công cụ của ứng dụng
@@ -506,7 +506,7 @@ Writing: {}	Đang viết: {}
 Your own JSONL, JSON or CSV with question, choices and answer (index, letter or text).	Tệp JSONL, JSON hoặc CSV của riêng bạn với question, choices và answer (chỉ số, chữ cái hoặc văn bản).
 Your {} API key	Khóa API {} của bạn
 Zeros	Số không
-a name	một cái tên
+a name	tên
 all {}	tất cả {}
 allow tools	cho phép công cụ
 also ask {} {} the same questions (compare)	hỏi cả {} {} cùng các câu hỏi đó (so sánh)
@@ -703,7 +703,7 @@ Counting	Đang đếm
 Counting tokens	Đang đếm token
 DISTRIBUTION	PHÂN BỐ
 Data	Dữ liệu
-Datasets	Bộ dữ liệu
+Datasets	Tập dữ liệu
 Decoding	Đang giải mã
 Distinct	Khác nhau
 Each question of the Benchmark tab's quick sample is looked for in these rows by runs of eight words, the way contamination checks are usually done.	Mỗi câu hỏi trong mẫu nhanh của thẻ Benchmark được tìm trong các hàng này theo chuỗi tám từ, như cách các kiểm tra nhiễm dữ liệu thường làm.
@@ -1323,7 +1323,7 @@ recording	bản ghi âm
 scene {} of {}	cảnh {} trên {}
 source sentence	câu nguồn
 {} mel bands × 100 frames a second	{} dải mel × 100 khung mỗi giây
-{} of {}	{} trên {}
+{} of {}	{} / {}
 {} operations · {} parameters	{} phép toán · {} tham số
 {} parameters	{} tham số
 {} tensors	{} tensor
@@ -1435,7 +1435,7 @@ Evaluate	Đánh giá
 Explain the next token again	Giải thích lại token tiếp theo
 Filter the tensors	Lọc các tensor
 Filter views	Lọc các chế độ xem
-Forward	Tiến tới
+Forward	Tiến
 Go to a view or run an action…	Đi tới một chế độ xem hoặc chạy một thao tác…
 Inspect	Kiểm tra
 Measure the speed	Đo tốc độ
@@ -1600,8 +1600,8 @@ Fetching {} · {} of {}	Đang tải {} · {} / {}
 Gated: accept the conditions on huggingface.co first	Bị giới hạn: hãy chấp nhận điều kiện trên huggingface.co trước
 Hardware estimate: needs about {} of memory; {} is free now.	Ước tính phần cứng: cần khoảng {} bộ nhớ; hiện còn trống {}.
 Hosted chat	Trò chuyện được lưu trữ
-Hosted inference failed (HTTP {}): {}	Suy luận được lưu trữ thất bại (HTTP {}): {}
-Hosted inference runs on Hugging Face servers, needs a token and may cost money.	Suy luận được lưu trữ chạy trên máy chủ Hugging Face, cần token và có thể tốn phí.
+Hosted inference failed (HTTP {}): {}	Suy luận trên máy chủ thất bại (HTTP {}): {}
+Hosted inference runs on Hugging Face servers, needs a token and may cost money.	Suy luận trên máy chủ chạy trên máy chủ Hugging Face, cần token và có thể tốn phí.
 Hugging Face did not answer in time. Try again.	Hugging Face không phản hồi kịp. Hãy thử lại.
 Hugging Face refused the request.	Hugging Face đã từ chối yêu cầu.
 Hugging Face refused the token: add one with access to Inference Providers.	Hugging Face đã từ chối token: hãy thêm token có quyền truy cập Inference Providers.
@@ -1624,11 +1624,11 @@ Only what the views needed has been fetched so far ({}). To run it, choose how �
 Open from Hugging Face	Mở từ Hugging Face
 Open from Hugging Face…	Mở từ Hugging Face…
 Open — weights stay on Hugging Face	Mở — trọng số vẫn ở Hugging Face
-Prompts are sent to Hugging Face Inference Providers for {}. It needs a token, and may cost money on your Hugging Face account. Use Chat, or Benchmark's comparison.	Lời nhắc được gửi đến Hugging Face Inference Providers cho {}. Cần token và có thể tốn phí trên tài khoản Hugging Face của bạn. Hãy dùng Trò chuyện hoặc phần so sánh của Benchmark.
+Prompts are sent to Hugging Face Inference Providers for {}. It needs a token, and may cost money on your Hugging Face account. Use Chat, or Benchmark's comparison.	Prompt được gửi đến Hugging Face Inference Providers cho {}. Cần token và có thể tốn phí trên tài khoản Hugging Face của bạn. Hãy dùng Chat, hoặc phần so sánh của Benchmark.
 Reading the model card	Đang đọc thẻ mô hình
 Reading the repository	Đang đọc kho
 Reading {} from Hugging Face	Đang đọc {} từ Hugging Face
-Revision	Phiên bản
+Revision	Bản sửa đổi
 Runs on Hugging Face servers	Chạy trên máy chủ Hugging Face
 Save token	Lưu token
 Saved	Đã lưu
@@ -1639,8 +1639,8 @@ Search the Hub or paste a repository id (owner/name) or a huggingface.co link. T
 Searching Hugging Face	Đang tìm trên Hugging Face
 Shown from the cache	Hiển thị từ bộ nhớ đệm
 Starred	Đã gắn sao
-Stream into memory	Truyền vào bộ nhớ
-Stream into memory instead	Truyền vào bộ nhớ thay thế
+Stream into memory	Nạp thẳng vào bộ nhớ
+Stream into memory instead	Chuyển sang nạp thẳng vào bộ nhớ
 Task	Tác vụ
 The server's answer does not match what was asked, so it was not used.	Phản hồi của máy chủ không khớp với yêu cầu nên không được dùng.
 This model is on Hugging Face. Choose how to run it first: stream it into memory, or use hosted inference.	Mô hình này nằm trên Hugging Face. Hãy chọn cách chạy trước: truyền vào bộ nhớ hoặc dùng suy luận được lưu trữ.
@@ -1652,7 +1652,7 @@ Token: from HF_TOKEN (read only)	Token: từ HF_TOKEN (chỉ đọc)
 Token: from the huggingface_hub token file (read only)	Token: từ tệp token huggingface_hub (chỉ đọc)
 Token: stored in ModelDive	Token: lưu trong ModelDive
 Try other words, or fewer filters.	Hãy thử từ khác hoặc bớt bộ lọc.
-Use hosted inference	Dùng suy luận được lưu trữ
+Use hosted inference	Dùng suy luận trên máy chủ
 Variant	Biến thể
 You	Bạn
 hf_… (kept in the Keychain)	hf_… (lưu trong Keychain)
@@ -1834,8 +1834,8 @@ Loading the image model	Đang tải mô hình ảnh
 Reading the image model	Đang đọc mô hình ảnh
 Where the chosen patch looks, per layer and head. Click it again to go back to the class token.	Mảnh được chọn nhìn vào đâu, theo từng lớp và đầu. Bấm lại để quay về token lớp.
 Where the class token looks in each layer: the patches it gathers its summary from. Click a patch to follow that patch instead.	Token lớp nhìn vào đâu ở mỗi lớp: những mảnh mà nó gom tóm tắt từ đó. Bấm vào một mảnh để theo dõi mảnh đó.
-all heads	mọi đầu
-head	đầu
+all heads	mọi head
+head	head
 head {} · {}% to the extra tokens · click to show it	đầu {} · {}% cho các token phụ · bấm để hiển thị
 {} values · size {}	{} giá trị · độ lớn {}
 ViT, DeiT, DINOv2 (with registers, SwiGLU), BEiT and timm vit_*/deit_* image classifiers and encoders (safetensors, PyTorch); the Qwen2.5-VL vision encoder; other designs (Swin, ConvNeXt...) as ONNX graphs	Bộ phân loại và bộ mã hóa ảnh ViT, DeiT, DINOv2 (có thanh ghi, SwiGLU), BEiT và timm vit_*/deit_* (safetensors, PyTorch); bộ mã hóa thị giác Qwen2.5-VL; các thiết kế khác (Swin, ConvNeXt…) dưới dạng đồ thị ONNX
@@ -2208,24 +2208,24 @@ token · Streamable HTTP; stdio: modeldive mcp	token · Streamable HTTP; stdio: 
 ● Running on {} · {} MCP session(s)	● Đang chạy trên {} · {} phiên MCP
 Local API and MCP	API cục bộ và MCP
 Lets other apps and agents use ModelDive on this computer (the Serve view has the details); they need the token.	Cho phép ứng dụng và tác tử khác dùng ModelDive trên máy tính này (chi tiết ở Phục vụ); chúng cần token.
-"{}" wants to: {}	"{}" muốn: {}
+"{}" wants to: {}	“{}” muốn: {}
 30 days	30 ngày
 3D or flat	3D hoặc phẳng
 7 days	7 ngày
 90 days	90 ngày
 API clients	Ứng dụng khách API
 About the app	Giới thiệu ứng dụng
-Admin: manage client tokens	Quản trị: quản lý token khách
+Admin: manage client tokens	Quản trị: quản lý token ứng dụng khách
 Allow once	Cho phép một lần
 Allow the model routes without a key on this computer (any program on this Mac can then use the model)	Cho phép các tuyến mô hình không cần khóa trên máy này (khi đó mọi chương trình trên máy Mac này đều dùng được mô hình)
 Always allow	Luôn cho phép
-Always allow this capability for this client	Luôn cho phép khả năng này với khách này
+Always allow this capability for this client	Luôn cho phép ứng dụng khách này dùng khả năng này
 App token	Token ứng dụng
 Chart a measure	Vẽ một số đo
 Choose a layer	Chọn một lớp
 Choose the embedding table	Chọn bảng nhúng
 Choose the recording	Chọn bản ghi âm
-Client tokens become available once the server has been turned on once.	Token khách có sau khi máy chủ được bật ít nhất một lần.
+Client tokens become available once the server has been turned on once.	Token ứng dụng khách dùng được sau khi máy chủ được bật ít nhất một lần.
 Compare the experts	So sánh các chuyên gia
 Compare with a model	So sánh với một mô hình
 Cut text into tokens	Cắt văn bản thành token
@@ -2239,13 +2239,13 @@ Filter capabilities	Lọc khả năng
 Find a token in the map	Tìm một token trên bản đồ
 Focus a row	Tập trung vào một hàng
 Last used	Dùng lần cuối
-Lets other apps and agents use ModelDive on this computer (the Serve view has the details); they need a client token (API clients).	Cho phép ứng dụng và tác tử khác dùng ModelDive trên máy này (chi tiết ở mục Phục vụ); chúng cần một token khách (Ứng dụng khách API).
+Lets other apps and agents use ModelDive on this computer (the Serve view has the details); they need a client token (API clients).	Cho phép ứng dụng và tác tử khác dùng ModelDive trên máy này (chi tiết ở chế độ xem Phục vụ); chúng cần một token ứng dụng khách (Ứng dụng khách API).
 Make token	Tạo token
 Measure perplexity	Đo độ bối rối
 Model routes without a key	Tuyến mô hình không cần khóa
 ModelDive app token	Token ứng dụng ModelDive
 Modify: workspace, settings, open/close models	Sửa đổi: không gian làm việc, cài đặt, mở/đóng mô hình
-Network: the Hub and hosted inference	Mạng: Hub và suy luận được lưu trữ
+Network: the Hub and hosted inference	Mạng: Hub và suy luận trên máy chủ
 Never	Không bao giờ
 New client	Khách mới
 No token like “{}” among the points shown	Không có token nào như “{}” trong các điểm đang hiện
@@ -2266,7 +2266,7 @@ Read the report	Đọc báo cáo
 Read the score	Đọc điểm số
 Read the settings	Đọc cài đặt
 Read the transcript	Đọc bản chép lời
-Read: inspect the model, views, snapshots	Đọc: xem mô hình, các mục, ảnh chụp
+Read: inspect the model, views, snapshots	Đọc: xem mô hình, chế độ xem, ảnh chụp nhanh
 Rename	Đổi tên
 Revoke	Thu hồi
 Routes: GET /v1/models · POST /v1/chat/completions · POST /v1/completions (streaming and logprobs) · POST /tokenize · POST /detokenize · GET /health. One request runs at a time; the rest wait their turn. They need a client token with the run scope, sent as OpenAI clients do (Authorization: Bearer, the API key setting).	Tuyến: GET /v1/models · POST /v1/chat/completions · POST /v1/completions (truyền luồng và logprobs) · POST /tokenize · POST /detokenize · GET /health. Mỗi lần chạy một yêu cầu; các yêu cầu khác chờ đến lượt. Cần một token khách có quyền run, gửi như các khách OpenAI vẫn làm (Authorization: Bearer, cài đặt khóa API).
@@ -2289,7 +2289,7 @@ Translate into English	Dịch sang tiếng Anh
 Turn the local API on or off	Bật hoặc tắt API cục bộ
 Watch it run	Xem nó chạy
 Words or code	Lời hay mã
-active	đang hoạt động
+active	còn hiệu lực
 allow without a key on this computer	cho phép không cần khóa trên máy này
 calls/min	lượt gọi/phút
 expired	đã hết hạn
@@ -2370,7 +2370,7 @@ What is this model, and can it run well on my computer?	Mô hình này là gì, 
 Is this answer right, and where was the model unsure?	Câu trả lời này có đúng không, và mô hình không chắc ở đâu?
 model answer	câu trả lời của mô hình
 the open model	mô hình đang mở
-Choose a client in the list to rename, revoke or forget it.	Chọn một ứng dụng khách trong danh sách để đổi tên, thu hồi hoặc quên nó.
+Choose a client in the list to rename, revoke or forget it.	Chọn một ứng dụng khách trong danh sách để đổi tên, thu hồi hoặc xóa.
 “{}”:	“{}”:
 Set the sampling	Đặt cách lấy mẫu
 Stop the answer	Dừng câu trả lời
@@ -3113,7 +3113,7 @@ Compute	Tính
 Per-tensor rules (applied after llama.cpp's)	Quy tắc cho từng tensor (áp dụng sau quy tắc của llama.cpp)
 Add	Thêm
 Recipe name	Tên công thức
-Quantise	Lượng tử hoá
+Quantise	Lượng tử hóa
 What each tensor becomes	Mỗi tensor sẽ thành gì
 The plan appears here once the input can be read.	Kế hoạch hiện ở đây khi đầu vào đọc được.
 Original	Gốc
@@ -3178,7 +3178,7 @@ Fidelity	Độ trung thực
 Mixed precision	Độ chính xác hỗn hợp
 LoRA	LoRA
 Cast	Chuyển đổi
-Split	Tách
+Split	Chia
 Metadata	Siêu dữ liệu
 Rename / strip	Đổi tên / bỏ
 Merge into a model	Gộp vào mô hình
@@ -3223,7 +3223,7 @@ Writing	Đang ghi
 From	Từ
 To	Sang
 Why	Lý do
-Error	Sai số
+Error	Lỗi
 A weighted average of the models' weights.	Trung bình có trọng số của trọng số các mô hình.
 Spherical interpolation between two models, tensor by tensor.	Nội suy cầu giữa hai mô hình, từng tensor.
 Adds each model's difference from the base, weighted.	Cộng phần chênh của mỗi mô hình so với gốc, có trọng số.
@@ -3497,7 +3497,7 @@ No adapter yet: run a fine-tune first.	Chưa có bộ điều hợp: hãy chạy
 Open a language model first.	Hãy mở một mô hình ngôn ngữ trước.
 Open in Chat with the adapter	Mở trong Trò chuyện với bộ điều hợp
 Pause fine-tuning	Tạm dừng tinh chỉnh
-Prompt	Câu hỏi
+Prompt	Prompt
 Rejected	Bị loại
 Rewards: chosen, rejected and margin	Phần thưởng: được chọn, bị loại và chênh lệch
 Rows with messages, prompt + completion, instruction + output, or text; loss on the assistant's tokens.	Các hàng có messages, prompt + completion, instruction + output hoặc text; mất mát trên token của trợ lý.
@@ -3959,7 +3959,7 @@ HTTPS on the network	HTTPS trên mạng
 Headset	Kính
 Headset status	Trạng thái kính
 If the headset cannot connect	Nếu kính không kết nối được
-Links	Kết nối
+Links	Liên kết
 Make a new pairing code	Tạo mã ghép nối mới
 Name (mDNS)	Tên (mDNS)
 New code	Mã mới
@@ -4079,7 +4079,7 @@ Bits per weight (target)	Bit mỗi trọng số (mục tiêu)
 EXL2: a measurement pass tries exllamav2's mixed-bit options on every attention and MLP block, then picks one per block to hit the target bits per weight; GPTQ with act-order inside. Writes measurement.json for reuse.	EXL2: một lượt đo thử các tùy chọn bit hỗn hợp của exllamav2 trên mọi khối attention và MLP, rồi chọn một tùy chọn cho mỗi khối để đạt số bit mỗi trọng số mục tiêu; bên trong là GPTQ với act-order. Ghi measurement.json để dùng lại.
 QuIP#: random Hadamard rotations of weights and activations, then LDLQ rounding to the E8 lattice codebook (2 bits per weight). Slow; no fine-tuning stage.	QuIP#: xoay Hadamard ngẫu nhiên trọng số và kích hoạt, rồi làm tròn LDLQ về sổ mã lưới E8 (2 bit mỗi trọng số). Chậm; không có bước tinh chỉnh.
 Attention, head 0, at temperature	Chú ý, đầu 0, ở nhiệt độ
-Beginner	Cơ bản
+Beginner	Người mới
 Calculus and optimisation	Giải tích và tối ưu
 Classical mechanics	Cơ học cổ điển
 Computing every step from the equations	Đang tính từng bước từ phương trình
@@ -4162,7 +4162,7 @@ Choose something first	Hãy chọn trước
 Clear interventions	Xóa can thiệp
 Clear selection	Bỏ chọn
 Clear shelf	Xóa kệ
-Compare off	Tắt so sánh
+Compare off	Đã tắt so sánh
 Delete	Xóa
 Detail	Chi tiết
 Expand / collapse	Mở rộng / thu gọn
@@ -4174,14 +4174,14 @@ Heads: strongest weight	Head: trọng số mạnh nhất
 Hide selection	Ẩn mục chọn
 Inside layer	Bên trong lớp
 Intervene and re-run	Can thiệp và chạy lại
-Isolate	Cô lập
-Isolate selection	Cô lập mục chọn
-Layer down	Lớp xuống
-Layer up	Lớp lên
+Isolate	Chỉ hiện phần này
+Isolate selection	Chỉ hiện mục đã chọn
+Layer down	Xuống một lớp
+Layer up	Lên một lớp
 Layout	Bố cục
 Layout saved	Đã lưu bố cục
 Layouts	Bố cục
-Lock me	Khóa tôi
+Lock me	Khóa vị trí của tôi
 Lock model	Khóa mô hình
 MLP output values	Giá trị đầu ra MLP
 Manage saved AR rooms	Quản lý phòng AR đã lưu
@@ -4195,14 +4195,14 @@ Patch sizes	Kích thước patch
 Pin run A	Ghim lần chạy A
 Place on a surface	Đặt lên bề mặt
 Placed	Đã đặt
-Point at a floor or table and press select	Chỉ vào sàn hoặc bàn rồi nhấn chọn
-Point at a layer, head or token and press select	Chỉ vào lớp, head hoặc token rồi nhấn chọn
+Point at a floor or table and press select	Chỉ vào sàn hoặc bàn rồi nhấn nút chọn
+Point at a layer, head or token and press select	Chỉ vào lớp, head hoặc token rồi nhấn nút chọn
 Put back: restored	Đặt lại: đã khôi phục
 Quality	Chất lượng
 Residual stream size per layer	Kích thước residual stream theo lớp
 Residual values	Giá trị residual
 Results	Kết quả
-Ride the token	Cưỡi token
+Ride the token	Đi theo token
 Room	Phòng
 Room name	Tên phòng
 Rooms	Phòng
@@ -4221,36 +4221,36 @@ Select by rule, e.g. kind:head layer:10-20 value<0.2	Chọn theo quy tắc, vd. 
 Sent	Đã gửi
 Shelf off/on	Kệ tắt/bật
 Show all	Hiện tất cả
-Silence (re-run)	Tắt tiếng (chạy lại)
+Silence (re-run)	Tắt (chạy lại)
 Smaller	Nhỏ hơn
 Sound (energy per frame)	Âm thanh (năng lượng mỗi khung)
-Steer this channel	Điều hướng kênh này
+Steer this channel	Steering kênh này
 Strongest MLP channels	Kênh MLP mạnh nhất
 The model is locked	Mô hình đang bị khóa
 Theme	Giao diện
-This headset has no hit test: move the model with the grip	Kính này không có hit test: di chuyển mô hình bằng nút cầm
+This headset has no hit test: move the model with the grip	Kính này không nhận biết được bề mặt: hãy di chuyển mô hình bằng nút nắm
 This view cannot intervene	Chế độ xem này không thể can thiệp
 This view has no prompt to run	Chế độ xem này không có prompt để chạy
 Tools	Công cụ
 Top-k next tokens	Top-k token tiếp theo
-Torn off: silenced	Đã tách: tắt tiếng
-Unlock me	Mở khóa tôi
+Torn off: silenced	Đã tách ra: đã tắt
+Unlock me	Mở khóa vị trí của tôi
 Unlock model	Mở khóa mô hình
 Where it looked	Nơi nó nhìn
 across tokens	qua các token
 audio	âm thanh
 block	khối
 chosen	đã chọn
-cnn	đã chọn
+cnn	CNN
 cosine	cosin
 dark	tối
-desk	bàn
+desk	trên bàn
 diffusion	khuếch tán
 edges	cạnh
 elements	phần tử
 embedding	embedding
 entropy	entropy
-expert	chuyên gia
+expert	expert
 fast	nhanh
 field	trường
 gate	cổng
@@ -4268,13 +4268,13 @@ layers	lớp
 light	sáng
 logit	logit
 looks at	nhìn vào
-map	bản đồ
+map	feature map
 match	khớp
 mean size	kích thước TB
 near zero	gần 0
 no attention measured yet	chưa đo chú ý
 node	nút
-nodes	các nút
+nodes	nút
 now	bây giờ
 outlier rows (>12σ)	hàng ngoại lai (>12σ)
 panel	bảng
@@ -4289,20 +4289,20 @@ selected	đã chọn
 share on the picture	tỷ lệ trên ảnh
 similarity	độ tương đồng
 star	sao
-stream	luồng
+stream	residual stream
 strongest weight	trọng số mạnh nhất
 terrain	địa hình
 token ▶	token ▶
 vision	thị giác
 vlm	vlm
-walk-in	đi vào
+walk-in	vừa để bước vào
 width	độ rộng
 {} layers × {} heads	{} lớp × {} head
 {} layers × {} positions, strongest looks per layer	{} lớp × {} vị trí, nhìn mạnh nhất mỗi lớp
 {} of {} steps	{} / {} bước
 {} sure	chắc {}
 ◀ token	◀ token
-Comfort vignette	Viền tối dễ chịu
+Comfort vignette	Viền tối chống say
 $/M	$/M
 (nothing recorded)	(chưa ghi gì)
 A test is already running.	Một bài kiểm tra đang chạy.
@@ -4698,7 +4698,7 @@ year	năm
 {} rows × {} columns	{} hàng × {} cột
 loss	mất mát
 low	thấp
-API key (kept in the Keychain)	Khóa API (lưu trong Chuỗi khóa)
+API key (kept in the Keychain)	Khóa API (lưu trong Keychain)
 Active	Đang hoạt động
 Any file type	Mọi loại tệp
 Any framework	Mọi framework
@@ -4731,33 +4731,33 @@ Local copy	Bản sao cục bộ
 Local copy in {}	Bản sao cục bộ tại {}
 Most votes	Nhiều phiếu nhất
 Newest	Mới nhất
-No Kaggle credentials: public datasets and models only	Không có thông tin đăng nhập Kaggle: chỉ bộ dữ liệu và mô hình công khai
+No Kaggle credentials: public datasets and models only	Không có thông tin đăng nhập Kaggle: chỉ tập dữ liệu và mô hình công khai
 Notebooks	Notebook
 Nothing found on Kaggle	Không tìm thấy gì trên Kaggle
 Nothing opened from Kaggle yet	Chưa mở gì từ Kaggle
 Open Database	Open Database
 Open from Kaggle	Mở từ Kaggle
 Open from Kaggle…	Mở từ Kaggle…
-Open in Datasets	Mở trong Bộ dữ liệu
-Open in Datasets 3-D	Mở trong Bộ dữ liệu 3-D
+Open in Datasets	Mở trong Tập dữ liệu
+Open in Datasets 3-D	Mở trong Tập dữ liệu 3D
 Open — large files stay on Kaggle	Mở — tệp lớn vẫn ở trên Kaggle
-Reading the dataset	Đang đọc bộ dữ liệu
+Reading the dataset	Đang đọc tập dữ liệu
 Reading the model	Đang đọc mô hình
 Reading the variation's files	Đang đọc tệp của biến thể
 Reading {} from Kaggle	Đang đọc {} từ Kaggle
 Reward	Phần thưởng
-Search Kaggle datasets, models (including the former TensorFlow Hub models) and competitions, or paste a kaggle.com link. Model files stay on Kaggle and are read by range; dataset files are downloaded to a cache, which resumes.	Tìm bộ dữ liệu, mô hình (kể cả các mô hình TensorFlow Hub trước đây) và cuộc thi trên Kaggle, hoặc dán liên kết kaggle.com. Tệp mô hình vẫn ở trên Kaggle và được đọc theo đoạn; tệp dữ liệu được tải về bộ nhớ đệm có thể tải tiếp.
+Search Kaggle datasets, models (including the former TensorFlow Hub models) and competitions, or paste a kaggle.com link. Model files stay on Kaggle and are read by range; dataset files are downloaded to a cache, which resumes.	Tìm tập dữ liệu, mô hình (kể cả các mô hình TensorFlow Hub trước đây) và cuộc thi trên Kaggle, hoặc dán liên kết kaggle.com. Tệp mô hình vẫn ở trên Kaggle và được đọc theo đoạn; tệp dữ liệu được tải về bộ nhớ đệm có thể tải tiếp.
 Search Kaggle, or paste a kaggle.com link or kaggle://…	Tìm trên Kaggle, hoặc dán liên kết kaggle.com hay kaggle://…
 Search above, or paste a link such as kaggle.com/datasets/uciml/iris.	Tìm ở trên, hoặc dán liên kết như kaggle.com/datasets/uciml/iris.
 Searching Kaggle	Đang tìm trên Kaggle
 This competition's rules must be accepted on kaggle.com (Join Competition) before its data can be downloaded.	Phải chấp nhận luật của cuộc thi này trên kaggle.com (Join Competition) trước khi tải dữ liệu.
 This model's licence must be accepted on kaggle.com with your account before it can be downloaded.	Phải chấp nhận giấy phép của mô hình này trên kaggle.com bằng tài khoản của bạn trước khi tải về.
-Updated	Đã cập nhật
+Updated	Mới cập nhật
 Usability	Tính dễ dùng
 Variation	Biến thể
 Variations	Biến thể
 Version	Phiên bản
-Votes	Phiếu
+Votes	Lượt bình chọn
 Your Kaggle account has no access to this. It may be private.	Tài khoản Kaggle của bạn không có quyền truy cập mục này. Có thể nó là riêng tư.
 BigQuery	BigQuery
 GGUF	GGUF
@@ -4870,7 +4870,7 @@ Inputs	Đầu vào
 LM Studio	LM Studio
 Make the fingerprint	Tạo dấu vân tay
 Median correlation {} · {}% of tensors paired	Tương quan trung vị {} · {}% tensor được ghép
-Model zoo	Vườn mô hình
+Model zoo	Bộ sưu tập mô hình
 Models compared	Mô hình đã so sánh
 Models found	Mô hình tìm thấy
 Models found so far	Mô hình tìm thấy đến giờ
@@ -5033,8 +5033,8 @@ Neurons	Nơ-ron
 Neurons firing on this token	Nơ-ron kích hoạt ở token này
 Neurons firing on “{}” (token {})	Nơ-ron kích hoạt ở “{}” (token {})
 No extra models yet	Chưa có mô hình bổ sung
-Patch and re-run	Vá và chạy lại
-Patch from another run	Vá từ lần chạy khác
+Patch and re-run	Patching và chạy lại
+Patch from another run	Patching từ lần chạy khác
 Pause or resume a model	Tạm dừng hoặc tiếp tục mô hình
 Place a model in the room	Đặt mô hình vào phòng
 Prompt: {}	Prompt: {}
@@ -5085,7 +5085,7 @@ no neurons kept for this token (dense MLP layers only)	không giữ nơ-ron nào
 none — scale a head, add to a neuron, steer a direction or patch from another run	không có — chỉnh tỉ lệ head, cộng vào nơ-ron, điều hướng hoặc vá từ lần chạy khác
 on demand: one backward pass	theo yêu cầu: một lần lan truyền ngược
 points	điểm
-quant	lượng tử
+quant	lượng tử hóa
 raw key	key thô
 raw key size	kích thước key thô
 raw value	value thô
@@ -5094,7 +5094,7 @@ running one backward pass…	đang chạy một lần lan truyền ngược…
 same answer	cùng câu trả lời
 scrub the timeline to change the token · interventions re-run the model	kéo dòng thời gian để đổi token · can thiệp sẽ chạy lại mô hình
 simulated Q4 blocks of 32, every 8th row	mô phỏng Q4 khối 32, mỗi hàng thứ 8
-space	không gian
+space	dấu cách
 strongest neuron	nơ-ron mạnh nhất
 the intervention changed the answer	can thiệp đã thay đổi câu trả lời
 toward	hướng tới
@@ -5943,7 +5943,7 @@ Where does it represent a concept?	Nó biểu diễn một khái niệm ở đâ
 Words on this screen	Từ ngữ trên màn hình này
 Write the honest model card	Viết model card trung thực
 Write the paper section	Viết phần bài báo
-Align in passthrough AR	Căn chỉnh trong AR xuyên thấu
+Align in passthrough AR	Căn chỉnh trong AR passthrough
 No camera access here: touch two points instead	Không có quyền truy cập camera: hãy chạm hai điểm
 Look at the room marker	Nhìn vào điểm đánh dấu của phòng
 Touch the same two points as when the room was saved	Chạm vào hai điểm giống như khi lưu phòng
@@ -5958,7 +5958,7 @@ Room marker	Điểm đánh dấu phòng
 Re-align	Căn chỉnh lại
 touch two points	chạm hai điểm
 room marker	điểm đánh dấu phòng
-Forget reference points	Quên các điểm tham chiếu
+Forget reference points	Xóa các điểm tham chiếu
 Link to another model	Liên kết với mô hình khác
 Clear links	Xóa liên kết
 The prompt is empty.	Prompt trống.
@@ -6114,14 +6114,14 @@ This recording has no values.	Bản ghi này không có giá trị.
 Made with ModelDive. This file works offline; the data is inside it.	Tạo bằng ModelDive. Tệp này chạy ngoại tuyến; dữ liệu nằm bên trong.
 Open as a trace	Mở dạng vết
 See this answer's requests, prompt parts and tool calls as a graph in Agent lab	Xem các yêu cầu, phần lời nhắc và lệnh gọi công cụ của câu trả lời này dưới dạng đồ thị trong Phòng thí nghiệm tác tử
-Trace	Vết
-Open this run as a trace in Agent lab	Mở lần chạy này dạng vết trong Phòng thí nghiệm tác tử
+Trace	Trace
+Open this run as a trace in Agent lab	Mở lần chạy này dưới dạng trace trong Phòng thí nghiệm tác tử
 Share as a web page	Chia sẻ dạng trang web
 One HTML file with the curves and a 3-D player; opens offline in any browser	Một tệp HTML có các đường cong và trình phát 3D; mở ngoại tuyến trong mọi trình duyệt
 character	ký tự
 merge	gộp
 token id	id token
-Embedding space	Không gian nhúng
+Embedding space	Không gian embedding
 Tokenization	Tách token
 not checked	chưa kiểm tra
 Video recording needs macOS; the fly-through played without saving.	Ghi video cần macOS; chuyến bay xuyên đã phát mà không lưu.
@@ -6255,7 +6255,7 @@ Logit space	Không gian logit
 Sampler landscape	Cảnh quan bộ lấy mẫu
 Portal to {} (press go, or the world map)	Cổng tới {} (nhấn đi, hoặc bản đồ thế giới)
 Running the prompt	Đang chạy prompt
-3-D world	Thế giới 3-D
+3-D world	Thế giới 3D
 Embedding row of “{}” (first 32 values)	Hàng embedding của “{}” (32 giá trị đầu)
 Layer {}: residual norm {}, lens guess “{}” {}%	Lớp {}: chuẩn residual {}, dự đoán của lens “{}” {}%
 “{}”: logit {}, probability {}%	“{}”: logit {}, xác suất {}%
@@ -6283,12 +6283,12 @@ Choose tokens first (find a word or lasso some)	Hãy chọn token trước (tìm
 Compare models	So sánh mô hình
 Console	Bảng điều khiển
 Draw a direction first	Hãy vẽ một hướng trước
-Draw a loop around tokens of the cloud	Vẽ một vòng quanh các token của đám mây
+Draw a loop around tokens of the cloud	Vẽ một vòng quanh các token trong đám mây điểm
 Embedding tools	Công cụ embedding
 Frame sizes: layers × time	Kích thước khung: lớp × thời gian
 Go there	Đến đó
-Grab and pull along the arrow to steer; push back to steer against it.	Nắm và kéo dọc mũi tên để lái; đẩy ngược lại để lái theo chiều ngược.
-Grab the arrow head (Ctrl+drag) or use the strength slider, then the model re-runs steered along this direction.	Nắm đầu mũi tên (Ctrl+kéo) hoặc dùng thanh trượt cường độ, sau đó mô hình chạy lại được lái theo hướng này.
+Grab and pull along the arrow to steer; push back to steer against it.	Nắm và kéo dọc theo mũi tên để steering; đẩy ngược lại để steering theo chiều ngược.
+Grab the arrow head (Ctrl+drag) or use the strength slider, then the model re-runs steered along this direction.	Nắm đầu mũi tên (Ctrl+kéo) hoặc dùng thanh trượt cường độ, sau đó mô hình chạy lại với steering theo hướng này.
 HNSW index over a 64-dimension projection, re-ranked by exact cosine	Chỉ mục HNSW trên phép chiếu 64 chiều, xếp hạng lại theo cosine chính xác
 Heads: strongest look	Head: cái nhìn mạnh nhất
 Heard	Đã nghe
@@ -6302,7 +6302,7 @@ Path of a prompt	Hành trình của một prompt
 Portal	Cổng
 Seconds per step	Giây mỗi bước
 Share of zeros per stage	Tỷ lệ số 0 mỗi giai đoạn
-Steer (re-run)	Lái (chạy lại)
+Steer (re-run)	Steering (chạy lại)
 Top labels	Nhãn hàng đầu
 UMAP	UMAP
 Vocabulary forest	Rừng từ vựng
@@ -6312,7 +6312,7 @@ World map	Bản đồ thế giới
 bytes	byte
 centre	tâm
 chat	chat
-class	lớp
+class	class
 class token	token lớp
 col	cột
 confidence per frame	độ tin cậy mỗi khung
@@ -6340,7 +6340,7 @@ not reached yet	chưa tới
 other vocabulary pieces match	mảnh từ vựng khác khớp
 parts	phần
 patch sizes	kích thước patch
-steer	lái
+steer	steering
 strongest patch	patch mạnh nhất
 tensors	tensor
 tightness	độ chặt
@@ -6353,7 +6353,7 @@ wrong	sai
 A storey per layer, a room per tensor; floor area = bytes, colour = how it is stored.	Mỗi lớp một tầng, mỗi tensor một phòng; diện tích sàn = byte, màu = cách lưu trữ.
 Below the floor: the vocabulary, every token where the embedding table puts it. In front of the entrance: what you are typing, split and merged into tokens.	Dưới sàn: bộ từ vựng, mỗi token ở nơi bảng embedding đặt nó. Trước lối vào: nội dung bạn đang gõ, được tách và gộp thành token.
 Columns on the ring: one per token; a bead per layer, as large as the residual stream there, coloured by its direction.	Các cột trên vòng: mỗi token một cột; mỗi lớp một hạt, lớn bằng residual stream tại đó, tô màu theo hướng của nó.
-Controls: drag = look around · wheel = zoom · W A S D Q E = move · click = choose · double click or F = focus · Esc = step out · / = find a part · N = walk in · O = overview · M = world map · Ctrl+drag = grab a part · right click = quick menu · Ctrl+Z = undo	Điều khiển: kéo = nhìn quanh · cuộn chuột = thu phóng · W A S D Q E = di chuyển · nhấp = chọn · nhấp đúp hoặc F = tập trung · Esc = bước ra · / = tìm bộ phận · N = đi vào · O = tổng quan · M = bản đồ thế giới · Ctrl+drag = nắm bộ phận · nhấp phải = menu nhanh · Ctrl+Z = hoàn tác
+Controls: drag = look around · wheel = zoom · W A S D Q E = move · click = choose · double click or F = focus · Esc = step out · / = find a part · N = walk in · O = overview · M = world map · Ctrl+drag = grab a part · right click = quick menu · Ctrl+Z = undo	Điều khiển: kéo = nhìn quanh · cuộn chuột = thu phóng · W A S D Q E = di chuyển · nhấp = chọn · nhấp đúp hoặc F = tập trung · Esc = bước ra · / = tìm bộ phận · N = đi vào · O = tổng quan · M = bản đồ thế giới · Ctrl+kéo = nắm bộ phận · nhấp phải = menu nhanh · Ctrl+Z = hoàn tác
 Discs on each floor: every channel of the residual stream (inner) and of the MLP output (outer) for the token on stage; warm = positive, cool = negative, brightness = size.	Các đĩa trên mỗi tầng: mọi kênh của residual stream (bên trong) và của đầu ra MLP (bên ngoài) cho token trên sân khấu; ấm = dương, lạnh = âm, độ sáng = độ lớn.
 Each landing is a denoising step, as high as its noise level; its relief is the latent. Lanterns are the prompt’s words, as large as the picture attended to them at that step.	Mỗi chiếu nghỉ là một bước khử nhiễu, cao bằng mức nhiễu của nó; địa hình của nó là latent. Đèn lồng là các từ của prompt, lớn bằng mức chú ý mà ảnh dành cho chúng ở bước đó.
 Find a part	Tìm bộ phận
@@ -6361,8 +6361,8 @@ Floor relief: where the query looked over the picture (or the feature map itself
 Focus	Tập trung
 Focus on the chosen part	Tập trung vào bộ phận đã chọn
 Heads (the core): colour and proportions = what the head did on this text; size = its strongest weight.	Các head (lõi): màu và tỷ lệ = những gì head đã làm trên văn bản này; kích thước = trọng số mạnh nhất.
-Lens words beside the stage column: what the model would say if it stopped after that layer.	Từ lens bên cạnh cột sân khấu: điều mô hình sẽ nói nếu dừng sau lớp đó.
-Letters stand where they were heard (size = confidence); words span their letters. The landscape on the right is layers × time.	Các chữ cái đứng ở nơi chúng được nghe (kích thước = độ tin cậy); từ trải dài trên các chữ cái của nó. Phong cảnh bên phải là lớp × thời gian.
+Lens words beside the stage column: what the model would say if it stopped after that layer.	Các từ của logit lens bên cạnh cột sân khấu: điều mô hình sẽ nói nếu dừng sau lớp đó.
+Letters stand where they were heard (size = confidence); words span their letters. The landscape on the right is layers × time.	Các chữ cái đứng ở nơi chúng được nghe thấy (kích thước = độ tin cậy); từ trải dài trên các chữ cái của nó. Địa hình bên phải là lớp × thời gian.
 No part matches	Không có bộ phận phù hợp
 One prompt, start to end: its text, tokens, embedding rows, the layers, the top logits, the distribution after the sampling rules (pillar height = probability), the output. Glass panes are portals.	Một prompt, từ đầu đến cuối: văn bản, token, các hàng embedding, các lớp, các logit cao nhất, phân phối sau quy tắc lấy mẫu (chiều cao cột = xác suất), đầu ra. Các tấm kính là cổng dịch chuyển.
 Pillars at the far end: the answer; height = probability.	Các cột ở cuối: câu trả lời; chiều cao = xác suất.
@@ -6371,21 +6371,21 @@ Ring floors: one per layer, as wide as the stream grew in it. Ribbons: attention
 Sizes, heights and colours are the values the app measured for this view; point at a part to read them.	Kích thước, chiều cao và màu là các giá trị ứng dụng đo cho chế độ xem này; trỏ vào một bộ phận để đọc chúng.
 Step in	Bước vào
 Step out	Bước ra
-The graph on the ground; each floor above is a layer, every node standing where that layer’s features put it. Colour = predicted class, red = wrong, size = confidence.	Đồ thị trên mặt đất; mỗi tầng phía trên là một lớp, mỗi nút đứng ở nơi đặc trưng của lớp đó đặt nó. Màu = lớp dự đoán, đỏ = sai, kích thước = độ tin cậy.
+The graph on the ground; each floor above is a layer, every node standing where that layer’s features put it. Colour = predicted class, red = wrong, size = confidence.	Đồ thị nằm trên mặt đất; mỗi tầng phía trên là một lớp, mỗi nút đứng ở nơi đặc trưng của lớp đó đặt nó. Màu = nhãn dự đoán, đỏ = sai, kích thước = độ tin cậy.
 Time runs along the walk. The floor is the sound; each line on the left wall is one layer, its bumps the size of every frame; arcs join a frame to the frame it attended to most.	Thời gian chạy dọc lối đi. Sàn là âm thanh; mỗi đường trên tường trái là một lớp, các chỗ nhô là kích thước từng frame; các cung nối một frame với frame mà nó chú ý nhiều nhất.
 What am I looking at?	Tôi đang xem gì?
 Windows: one per head (or strongest channel) with its own map. Lanterns: one per head or channel, size = its strongest value. Beams: from a head to the patch it looked at most.	Cửa sổ: mỗi head (hoặc kênh mạnh nhất) một cửa sổ với bản đồ riêng. Đèn lồng: mỗi head hoặc kênh một đèn, kích thước = giá trị mạnh nhất. Tia sáng: từ một head đến patch mà nó nhìn nhiều nhất.
 You walk from the input to the answer; each bay is one layer (or operator).	Bạn đi từ đầu vào đến câu trả lời; mỗi gian là một lớp (hoặc toán tử).
 diffuse	lan tỏa
 first token (sink)	token đầu tiên (sink)
-layer 14 head 3 · neuron 4480 · MLP 20 · token text	lớp 14 head 3 · nơ-ron 4480 · MLP 20 · văn bản token
+layer 14 head 3 · neuron 4480 · MLP 20 · token text	layer 14 head 3 · neuron 4480 · MLP 20 · nội dung token
 not among the strongest neurons of this token	không thuộc các nơ-ron mạnh nhất của token này
 one other token	một token khác
 reads	đọc
 same token earlier	cùng token trước đó
 weights of this layer as terrain	trọng số của lớp này dưới dạng địa hình
-writes down	ghi giảm
-writes up	ghi tăng
+writes down	làm giảm
+writes up	làm tăng
 Weight rooms	Phòng trọng số
 Training wing	Cánh huấn luyện
 Datasets cloud	Đám mây tập dữ liệu
@@ -6601,9 +6601,9 @@ suppresses	triệt tiêu
 same token	cùng token
 From the weights	Từ trọng số
 Shares its keys and values with heads	Dùng chung key và value với các head
-Attending to a token raises it most for	Chú ý tới một token làm tăng nó nhiều nhất cho
-and lowers it most for	và làm giảm nó nhiều nhất cho
-Position kernel	Nhân vị trí
+Attending to a token raises it most for	Khi chú ý tới một token, tăng nhiều nhất ở
+and lowers it most for	và giảm nhiều nhất ở
+Position kernel	Kernel vị trí
 peak	đỉnh
 range	phạm vi
 Reads earlier heads (composition)	Đọc các head trước (kết hợp)
@@ -6624,8 +6624,8 @@ experts	expert
 per token	mỗi token
 norm before the block	norm trước khối
 norm after the block	norm sau khối
-keys and values of group	key và value của nhóm
-shared by heads	dùng chung bởi các head
+keys and values of group	key và value của nhóm số
+shared by heads	các head dùng chung
 not chosen for this token	không được chọn cho token này
 router	bộ định tuyến
 experts per token	expert mỗi token
@@ -6633,7 +6633,7 @@ state channels	kênh trạng thái
 Rotary band	Dải rotary
 one turn every	một vòng mỗi
 QK energy	năng lượng QK
-back	lùi
+back	về trước
 learned position row	hàng vị trí học được
 sink	sink
 heads rest on the first token when they have nothing to read (attention sink)	các head nghỉ trên token đầu tiên khi không có gì để đọc (attention sink)
@@ -6641,17 +6641,17 @@ learned attention sink (an extra logit per head)	attention sink học được (
 promotes	thúc đẩy
 who it looks for	nó tìm gì
 QK matrix: rows = the token looking, columns = the token looked at; warm = attracts, cool = repels	Ma trận QK: hàng = token đang nhìn, cột = token được nhìn; ấm = hút, lạnh = đẩy
-what attending writes	những gì chú ý ghi ra
+what attending writes	những gì được ghi khi chú ý
 OV matrix through the unembedding: rows = the token attended to, columns = the token whose logit moves; a warm diagonal = copying	Ma trận OV qua unembedding: hàng = token được chú ý, cột = token có logit thay đổi; đường chéo ấm = sao chép
 districts	khu
 Choose a part, then focus on it	Chọn một phần, rồi tập trung vào nó
 Squeeze a part and pull it toward you, or pick it in the tree.	Bóp một phần và kéo về phía bạn, hoặc chọn nó trong cây.
 nothing smaller to step into	không còn gì nhỏ hơn để bước vào
-Two clouds	Hai đám mây
+Two clouds	Hai đám mây điểm
 mamba	mamba
 delta	delta
 channel mix	trộn kênh
-dense+experts	dày đặc+expert
+dense+experts	dense+expert
 by position	theo vị trí
 the same token	cùng token
 avoids the same token	tránh cùng token
@@ -9549,19 +9549,19 @@ Loading SAE…	Đang tải SAE…
 Select a model file or folder…	Chọn tệp hoặc thư mục mô hình…
 What it does	Chức năng
 Transfer your **entire ModelDive workspace** or individual models, reports, notes, sessions, and recipes between machines.\n\n- **Portable Bundles** (`.modeldive.json`) package settings, notes, sessions & recipes in one file.\n- **Zero secrets exported:** API keys and Keychain credentials are **never** written to export files.\n> Tip: You can also drag and drop any `.modeldive.json` bundle straight onto the window.	Chuyển **toàn bộ không gian làm việc ModelDive** hoặc từng mô hình, báo cáo, ghi chú, phiên và công thức giữa các máy.\n\n- **Gói di động** (`.modeldive.json`) đóng gói cài đặt, ghi chú, phiên & công thức trong một tệp.\n- **Không xuất bí mật:** khóa API và thông tin Keychain **không bao giờ** được ghi vào tệp xuất.\n> Mẹo: Bạn cũng có thể kéo thả bất kỳ gói `.modeldive.json` nào trực tiếp vào cửa sổ.
-Annotations & Notes	Chú thích & Ghi chú
+Annotations & Notes	Chú thích & ghi chú
 Annotations & notes ({} items — merges without duplicates)	Chú thích & ghi chú ({} mục — hợp nhất không trùng lặp)
 Annotations & notes ({})	Chú thích & ghi chú ({})
 Annotations (Markdown)	Chú thích (Markdown)
 Applies appearance, language, layout, sampling defaults, and provider URLs. Your Keychain API keys remain untouched.	Áp dụng giao diện, ngôn ngữ, bố cục, mặc định lấy mẫu và URL nhà cung cấp. Khóa API Keychain của bạn vẫn được giữ nguyên.
-Apply import	Áp dụng nhập
+Apply import	Áp dụng nội dung nhập
 Architecture, tensor shapes, dtypes & stats	Kiến trúc, hình dạng tensor, kiểu dữ liệu & thống kê
-Auto-detects .modeldive.json bundles, settings, notes, sessions, recipes, models, datasets, and bio files.	Tự động nhận diện gói .modeldive.json, cài đặt, ghi chú, phiên, công thức, mô hình, bộ dữ liệu và tệp sinh tin học.
+Auto-detects .modeldive.json bundles, settings, notes, sessions, recipes, models, datasets, and bio files.	Tự động nhận diện gói .modeldive.json, cài đặt, ghi chú, phiên, công thức, mô hình, tập dữ liệu và tệp tin sinh học.
 Back up or share your workspace bundle, reports, notes, recipes, models, and datasets.	Sao lưu hoặc chia sẻ gói không gian làm việc, báo cáo, ghi chú, công thức, mô hình và bộ dữ liệu của bạn.
-Bioinformatics file	Tệp sinh tin học
+Bioinformatics file	Tệp tin sinh học
 Choose file to import…	Chọn tệp để nhập…
 Choose what to import:	Chọn nội dung muốn nhập:
-Dataset file	Tệp bộ dữ liệu
+Dataset file	Tệp tập dữ liệu
 Export / convert model weights…	Xuất / chuyển đổi trọng số mô hình…
 Export bundle…	Xuất gói…
 Export captured flights as MP4, GIF, or offline HTML	Xuất các lượt khám phá đã ghi dưới dạng MP4, GIF hoặc HTML ngoại tuyến
@@ -9572,20 +9572,20 @@ Exported model summary to {}	Đã xuất tóm tắt mô hình tới {}
 Exported settings to {}	Đã xuất cài đặt tới {}
 Exported {} notes to {}	Đã xuất {} ghi chú tới {}
 File not found: {}	Không tìm thấy tệp: {}
-Found {} annotations. Importing merges new notes non-destructively without duplicating existing ones.	Tìm thấy {} chú thích. Việc nhập sẽ hợp nhất an toàn các ghi chú mới mà không trùng lặp mục đã có.
+Found {} annotations. Importing merges new notes non-destructively without duplicating existing ones.	Tìm thấy {} chú thích. Khi nhập, chỉ chú thích mới được thêm vào, các mục đã có giữ nguyên và không bị trùng.
 Hugging Face & Kaggle	Hugging Face & Kaggle
-Import & Export	Nhập & Xuất
+Import & Export	Nhập & xuất
 Import / Export	Nhập / Xuất
 Import by type	Nhập theo loại
 Import or export workspace bundles, models, reports, notes & recipes (⇧⌘I / ⇧⌘E)	Nhập hoặc xuất gói không gian làm việc, mô hình, báo cáo, ghi chú & công thức (⇧⌘I / ⇧⌘E)
-Imported recipe "{}" into Convert.	Đã nhập công thức "{}" vào Chuyển đổi.
-Imported session "{}".	Đã nhập phiên "{}".
+Imported recipe "{}" into Convert.	Đã nhập công thức “{}” vào Chuyển đổi.
+Imported session "{}".	Đã nhập phiên “{}”.
 Imported settings (existing API keys preserved).	Đã nhập cài đặt (giữ nguyên khóa API hiện có).
 Imported {}	Đã nhập {}
 Imported {} new annotations.	Đã nhập {} chú thích mới.
 Import…	Nhập…
 Includes active workspace selection (prompt, layer, head, token).	Bao gồm lựa chọn không gian làm việc hiện tại (prompt, lớp, đầu chú ý, token).
-JSON file exceeds the 32 MB import limit. For large datasets, use JSONL or Parquet.	Tệp JSON vượt quá giới hạn nhập 32 MB. Với bộ dữ liệu lớn, hãy dùng JSONL hoặc Parquet.
+JSON file exceeds the 32 MB import limit. For large datasets, use JSONL or Parquet.	Tệp JSON vượt quá giới hạn nhập 32 MB. Với tập dữ liệu lớn, hãy dùng JSONL hoặc Parquet.
 Look inside every model	Khám phá bên trong mọi mô hình
 Merge shared annotations, session, or Convert recipe (.json)	Hợp nhất chú thích, phiên hoặc công thức Chuyển đổi được chia sẻ (.json)
 Model checkpoint / folder	Checkpoint / thư mục mô hình
@@ -9596,17 +9596,17 @@ No model is currently open.	Hiện không có mô hình nào đang mở.
 Notes, session or recipe	Ghi chú, phiên hoặc công thức
 Nothing new to import (everything was already present).	Không có gì mới để nhập (mọi thứ đều đã có sẵn).
 Open GGUF, Safetensors, ONNX, PyTorch, Core ML…	Mở GGUF, Safetensors, ONNX, PyTorch, Core ML…
-Open JSONL, CSV, TSV, Parquet, or Arrow in Datasets	Mở JSONL, CSV, TSV, Parquet hoặc Arrow trong Bộ dữ liệu
+Open JSONL, CSV, TSV, Parquet, or Arrow in Datasets	Mở JSONL, CSV, TSV, Parquet hoặc Arrow trong Tập dữ liệu
 Open PDB, mmCIF, FASTA, BAM, CRAM, VCF, or .h5ad	Mở PDB, mmCIF, FASTA, BAM, CRAM, VCF hoặc .h5ad
 Open a model first to export its HTML report	Hãy mở một mô hình trước để xuất báo cáo HTML
 Open a model first to export its summary	Hãy mở một mô hình trước để xuất tóm tắt
-Opening bioinformatics file…	Đang mở tệp sinh tin học…
-Opening dataset…	Đang mở bộ dữ liệu…
+Opening bioinformatics file…	Đang mở tệp tin sinh học…
+Opening dataset…	Đang mở tập dữ liệu…
 Opening model…	Đang mở mô hình…
 Portable backup of your workspace — secrets and API keys are never included.	Bản sao lưu di động cho không gian làm việc — bí mật và khóa API không bao giờ được đưa vào.
 Press Esc to skip	Nhấn Esc để bỏ qua
 Quantisation Recipe	Công thức lượng tử hóa
-Quantisation recipe "{}". Importing adds it to Convert → Quantise saved recipes.	Công thức lượng tử hóa "{}". Việc nhập sẽ thêm vào công thức đã lưu trong Chuyển đổi → Lượng tử hóa.
+Quantisation recipe "{}". Importing adds it to Convert → Quantise saved recipes.	Công thức lượng tử hóa “{}”. Việc nhập sẽ thêm vào công thức đã lưu trong Chuyển đổi → Lượng tử hóa.
 Quantisation recipes ({} recipes)	Công thức lượng tử hóa ({} công thức)
 Quantisation recipes ({})	Công thức lượng tử hóa ({})
 Quantise or export to GGUF, MLX, or Hugging Face	Lượng tử hóa hoặc xuất sang GGUF, MLX hoặc Hugging Face
@@ -9620,39 +9620,39 @@ Saved Session	Phiên đã lưu
 Saved sessions ({} sessions)	Phiên đã lưu ({} phiên)
 Saved sessions ({})	Phiên đã lưu ({})
 Self-contained offline safety, provenance & card report	Báo cáo an toàn, nguồn gốc & thẻ mô hình ngoại tuyến độc lập
-Session "{}" (view: {}). Importing saves it to your sessions library and restores its selection.	Phiên "{}" (chế độ xem: {}). Việc nhập sẽ lưu vào thư viện phiên và khôi phục lựa chọn.
+Session "{}" (view: {}). Importing saves it to your sessions library and restores its selection.	Phiên “{}” (chế độ xem: {}). Việc nhập sẽ lưu vào thư viện phiên và khôi phục lựa chọn.
 Settings & preferences	Cài đặt & tùy chọn
 Settings & preferences (preserves existing API keys)	Cài đặt & tùy chọn (giữ nguyên khóa API hiện có)
 Settings (JSON)	Cài đặt (JSON)
 Smart Import	Nhập thông minh
 Stream remote models and datasets straight from the Hub	Truyền phát mô hình và bộ dữ liệu từ xa trực tiếp từ Hub
 Trust & model report (HTML)	Báo cáo tin cậy & mô hình (HTML)
-Unrecognised JSON format. Choose a ModelDive bundle, settings, notes, session, or recipe file.	Định dạng JSON không hợp lệ. Hãy chọn gói ModelDive, cài đặt, ghi chú, phiên hoặc tệp công thức.
+Unrecognised JSON format. Choose a ModelDive bundle, settings, notes, session, or recipe file.	Không nhận ra định dạng JSON này. Hãy chọn tệp gói ModelDive, cài đặt, ghi chú, phiên hoặc công thức.
 Workspace Bundle (.modeldive.json)	Gói Không gian làm việc (.modeldive.json)
 Workspace bundle	Gói không gian làm việc
 settings	cài đặt
 {} recipes	{} công thức
-3-D World	Thế giới 3-D
+3-D World	Thế giới 3D
 Agent Lab	Phòng thí nghiệm tác tử
 Architecture Map	Bản đồ kiến trúc
 Concept Search	Tìm khái niệm
 Cost & Carbon	Chi phí & carbon
 Data Prep	Chuẩn bị dữ liệu
-Dataset Link	Liên kết bộ dữ liệu
-Embedding Space	Không gian nhúng
-Franken-Model	Mô hình Franken
+Dataset Link	Liên kết tập dữ liệu
+Embedding Space	Không gian embedding
+Franken-Model	Mô hình lắp ghép
 Live Network	Mạng trực tiếp
-Logit Lens	Thấu kính logit
-Loss Landscape	Cảnh quan loss
+Logit Lens	Logit lens
+Loss Landscape	Địa hình loss
 Model Card	Thẻ mô hình
 Model Surgery	Phẫu thuật mô hình
-Model Zoo	Vườn mô hình
+Model Zoo	Bộ sưu tập mô hình
 Neuron Biographies	Tiểu sử nơ-ron
 Red-Team Bench	Bài đo red-team
 Script Console	Console tập lệnh
 Text-to-Text	Văn bản sang văn bản
 Thought Timeline	Dòng thời gian suy nghĩ
-Tokenization Space	Không gian token hóa
+Tokenization Space	Không gian tách token
 Training Runs	Các lượt chạy huấn luyện
 Watch Mode	Chế độ theo dõi
 What-If Lab	Phòng thí nghiệm giả định
@@ -9660,23 +9660,23 @@ Model Sonification	Âm thanh của mô hình
 Privacy & Memorisation	Ghi nhớ & quyền riêng tư
 Token Inspector	Kiểm tra token
 Explain Screen	Giải thích màn hình này
-Guided Labs	Điều tra có hướng dẫn
-Training Code	Cách nó học
-Paper Figures	Chế độ bài báo
-Checkpoint Timeline	Cỗ máy thời gian
+Guided Labs	Bài thực hành có hướng dẫn
+Training Code	Mã huấn luyện
+Paper Figures	Hình cho bài báo
+Checkpoint Timeline	Dòng thời gian checkpoint
 API & MCP Server	Máy chủ API & MCP
-Activation Patching	Vá kích hoạt
+Activation Patching	Activation patching
 Architecture Designer	Thiết kế kiến trúc
-Attention Heads	Đầu chú ý
+Attention Heads	Attention head
 Clear filter	Xóa bộ lọc
 Close model	Đóng mô hình
 Collapse all sections	Thu gọn tất cả mục
 Data & Bio	Dữ liệu & Sinh tin
-Deploy & Export	Triển khai & Xuất
+Deploy & Export	Triển khai & xuất
 Eval Suites	Bộ đánh giá
 Expand all sections	Mở rộng tất cả mục
 Failure Analysis	Phân tích lỗi
-Fine-Tune & Train	Tinh chỉnh & Huấn luyện
+Fine-Tune & Train	Tinh chỉnh & huấn luyện
 Graph (GNN)	Đồ thị (GNN)
 Interactive Tutorial	Hướng dẫn tương tác
 Interpret	Diễn giải
@@ -9684,24 +9684,24 @@ Linear Probes	Đầu dò tuyến tính
 Listen (Speech)	Nghe (Giọng nói)
 Live Galaxy	Thiên hà trực tiếp
 Loaded Models	Mô hình đã tải
-Math & Equations	Toán & Phương trình
-MoE Experts	Chuyên gia MoE
+Math & Equations	Toán & phương trình
+MoE Experts	Expert MoE
 MoE Routing	Định tuyến MoE
 Model tools	Công cụ mô hình
 No matching views	Không có chế độ xem phù hợp
-Node Pipeline	Quy trình nút
-Quantise & Convert	Lượng tử hóa & Chuyển đổi
+Node Pipeline	Pipeline dạng nút
+Quantise & Convert	Lượng tử hóa & chuyển đổi
 Recurrent State	Trạng thái hồi quy
 SAE Features	Đặc trưng SAE
 Speak (TTS)	Nói (TTS)
-Steering Vectors	Vector điều hướng
-System & Hardware	Hệ thống & Phần cứng
-Trust & Safety	Tin cậy & An toàn
+Steering Vectors	Vector steering
+System & Hardware	Hệ thống & phần cứng
+Trust & Safety	Tin cậy & an toàn
 Upstream Releases	Bản phát hành nguồn
 VR / WebXR Headset	Kính VR / WebXR
 Vision (See)	Thị giác (Xem)
 Weight Editor	Trình sửa trọng số
-Weight Health	Sức khỏe trọng số
+Weight Health	Tình trạng trọng số
 Workspace	Không gian làm việc
 1,041 Algorithms	1.041 thuật toán
 3-D protein structure (P04637)	Cấu trúc protein 3D (P04637)
@@ -9718,7 +9718,7 @@ Fits in {} (~{} tok/s)	Vừa trong {} (~{} tok/s)
 Found on this computer	Tìm thấy trên máy tính này
 Hardware fit	Độ phù hợp phần cứng
 Interp	Giải thích
-Larger than {} — streams from disk	Lớn hơn {} — phát trực tiếp từ ổ đĩa
+Larger than {} — streams from disk	Lớn hơn {} — đọc trực tiếp từ ổ đĩa
 Live Agent Trace Graph	Đồ thị dấu vết tác tử trực tiếp
 Offline interactive CS & AI lab	Phòng thí nghiệm CS & AI tương tác ngoại tuyến
 Press Patch above to sweep every (layer, token) position and pinpoint where the clean answer is causally restored.	Nhấn Vá ở trên để quét mọi vị trí (lớp, token) và xác định chính xác nơi câu trả lời đúng được khôi phục nhân quả.
@@ -9736,7 +9736,7 @@ Walk from tokens and embeddings up the layer tower into logit space and the live
 Automatic updates	Cập nhật tự động
 Bioinformatics, 3-D proteins, datasets, and interactive algorithms	Tin sinh học, protein 3D, tập dữ liệu và thuật toán tương tác
 Bundle measurements and notes into a reproducible Markdown, LaTeX, or HTML report.	Gộp các phép đo và ghi chú thành báo cáo Markdown, LaTeX hoặc HTML có thể tái lập.
-Calm starter workspace with the essential everyday tools	Không gian khởi đầu gọn gàng với các công cụ thiết yếu hằng ngày
+Calm starter workspace with the essential everyday tools	Không gian làm việc khởi đầu gọn gàng với các công cụ thiết yếu hằng ngày
 Check GitHub Releases once a day for newer desktop versions of ModelDive.	Kiểm tra GitHub Releases mỗi ngày một lần để tìm phiên bản ModelDive mới hơn.
 Check RAM & GPU headroom, quantise to GGUF/MLX, then verify speed and quality	Kiểm tra RAM & GPU, lượng tử hóa sang GGUF/MLX rồi xác minh tốc độ và chất lượng
 Check for updates	Kiểm tra cập nhật
@@ -9744,12 +9744,12 @@ Check for updates automatically	Tự động kiểm tra cập nhật
 Check your RAM & GPU headroom to pick the right quantisation target.	Kiểm tra dung lượng RAM & GPU để chọn mức lượng tử hóa phù hợp.
 Checking GitHub Releases…	Đang kiểm tra GitHub Releases…
 Checking for updates	Đang kiểm tra cập nhật
-Choose LoRA, QLoRA, or DPO, click Estimate to verify memory, then Start.	Chọn LoRA, QLoRA hoặc DPO, nhấn Ước tính để kiểm tra bộ nhớ rồi nhấn Bắt đầu.
+Choose LoRA, QLoRA, or DPO, click Estimate to verify memory, then Start.	Chọn LoRA, QLoRA hoặc DPO, nhấn “Ước tính” để kiểm tra bộ nhớ rồi nhấn “Bắt đầu”.
 Close split view (⌘\\)	Đóng chế độ chia đôi (⌘\\)
 Compare a protein (AlphaFold vs PDB)	So sánh protein (AlphaFold vs PDB)
 Compare clean vs. corrupted prompts to pinpoint the exact causal (layer, token) bottleneck.	So sánh prompt sạch và bị nhiễu để xác định chính xác nút thắt nhân quả (lớp, token).
 Completed recently	Hoàn thành gần đây
-Contrast a positive/negative concept at that layer and compare plain vs. steered generations.	Đối chiếu khái niệm tích cực/tiêu cực ở lớp đó và so sánh đầu ra thường với định hướng.
+Contrast a positive/negative concept at that layer and compare plain vs. steered generations.	Đối chiếu khái niệm tích cực/tiêu cực ở lớp đó và so sánh đầu ra thường với đầu ra có steering.
 Datasets & Tracks	Dữ liệu & dải gen
 Dedicated VRAM	VRAM chuyên dụng
 Download & open v{}	Tải xuống & mở v{}
@@ -9777,39 +9777,39 @@ Jobs & downloads	Tác vụ & tải xuống
 Jobs & downloads queue: pause, resume, or cancel transfers and background tasks	Hàng đợi tác vụ & tải xuống: tạm dừng, tiếp tục hoặc hủy
 Jobs ({})	Tác vụ ({})
 Load 3-D structure colored by pLDDT, inspect PAE domains, and align to experimental PDB	Tải cấu trúc 3D tô màu theo pLDDT, xem miền PAE và căn chỉnh với PDB thực nghiệm
-Load and clean your JSONL conversations or preference pairs before training.	Tải và làm sạch hội thoại JSONL hoặc cặp ưu tiên trước khi huấn luyện.
+Load and clean your JSONL conversations or preference pairs before training.	Tải và làm sạch hội thoại JSONL hoặc các cặp ưu tiên trước khi huấn luyện.
 Load built-in demo model (Instant)	Tải mô hình demo tích hợp (Tức thì)
-Look inside the model: logit lens, attention, circuits, patching, steering, and features	Nhìn sâu vào mô hình: thấu kính logit, chú ý, mạch, vá, định hướng và đặc trưng
-Merge your adapter or quantise the tuned weights to GGUF or MLX for deployment.	Gộp bộ chuyển đổi hoặc lượng tử hóa trọng số đã tinh chỉnh sang GGUF hoặc MLX.
+Look inside the model: logit lens, attention, circuits, patching, steering, and features	Nhìn sâu vào mô hình: logit lens, attention, mạch, patching, steering và đặc trưng
+Merge your adapter or quantise the tuned weights to GGUF or MLX for deployment.	Gộp adapter hoặc lượng tử hóa trọng số đã tinh chỉnh sang GGUF hoặc MLX để triển khai.
 ModelDive {} is available — click to download & install	Đã có ModelDive {} — nhấp để tải và cài đặt
 ModelDive {} is available!	Đã có ModelDive {}!
 Next step →	Bước tiếp theo →
 No active downloads or background jobs.	Không có lượt tải hay tác vụ nền nào đang chạy.
 Open FASTA, VCF, or tabular assay annotations to pair with your structural view.	Mở tệp FASTA, VCF hoặc bảng chú thích đi kèm với chế độ xem cấu trúc.
 Open a synced side-by-side companion view (⌘\\)	Mở khung xem đồng bộ song song (⌘\\)
-Open any AI model file or folder — or try the built-in instant demo to explore live chat, attention, quantisation, and 3-D views right away.	Mở bất kỳ tệp hoặc thư mục mô hình AI nào — hoặc dùng bản demo tức thì tích hợp để khám phá trò chuyện trực tiếp, chú ý, lượng tử hóa và 3D ngay lập tức.
+Open any AI model file or folder — or try the built-in instant demo to explore live chat, attention, quantisation, and 3-D views right away.	Mở bất kỳ tệp hoặc thư mục mô hình AI nào — hoặc dùng bản demo tức thì có sẵn để khám phá ngay trò chuyện trực tiếp, attention, lượng tử hóa và chế độ xem 3D.
 Orbit the 3-D structure colored by pLDDT confidence or InterPro functional domains.	Xoay cấu trúc 3D tô màu theo độ tin cậy pLDDT hoặc miền chức năng InterPro.
 Paused — resumes right where it stopped	Đã tạm dừng — sẽ tiếp tục đúng chỗ đã dừng
-Pick Input, choose GGUF Q4_K_M or MLX 4-bit, review the live size estimate, and click Quantise.	Chọn Đầu vào, chọn GGUF Q4_K_M hoặc MLX 4-bit, xem ước tính kích thước rồi nhấn Lượng tử hóa.
+Pick Input, choose GGUF Q4_K_M or MLX 4-bit, review the live size estimate, and click Quantise.	Chọn đầu vào, chọn GGUF Q4_K_M hoặc MLX 4-bit, xem ước tính kích thước rồi nhấn “Lượng tử hóa”.
 Release notes	Ghi chú phát hành
 Research report (HTML / PDF)	Báo cáo nghiên cứu (HTML / PDF)
 Research report (Markdown)	Báo cáo nghiên cứu (Markdown)
 Run a quick tok/s & fidelity check to confirm your quantised model stays fast and sharp.	Chạy kiểm tra nhanh tok/s & độ trung thực để xác nhận mô hình vẫn nhanh và chính xác.
-Score the fine-tuned adapter against your base model on held-out prompts.	Chấm điểm bộ tinh chỉnh so với mô hình gốc trên bộ prompt kiểm thử.
-Scrub to that layer and inspect which tokens the heads are actually attending to.	Chuyển đến lớp đó và kiểm tra các đầu chú ý đang tập trung vào token nào.
+Score the fine-tuned adapter against your base model on held-out prompts.	Chấm điểm adapter đã tinh chỉnh so với mô hình gốc trên các prompt kiểm thử.
+Scrub to that layer and inspect which tokens the heads are actually attending to.	Tua đến lớp đó và xem các head thực sự chú ý tới token nào.
 Search all views, workflows, and actions (⌘K)	Tìm tất cả chế độ xem, quy trình và thao tác (⌘K)
-Self-contained report with charts, prompt, layer/head, runs & notes	Báo cáo độc lập gồm biểu đồ, prompt, lớp/đầu, kết quả chạy & ghi chú
+Self-contained report with charts, prompt, layer/head, runs & notes	Báo cáo độc lập gồm biểu đồ, prompt, lớp/head, lần chạy & ghi chú
 Show all 96 pro tools →	Hiển thị cả 96 công cụ chuyên sâu →
 Show all 96 pro views in the sidebar	Hiển thị tất cả 96 chế độ xem chuyên sâu ở thanh bên
 Shrink a model for my computer	Thu gọn mô hình cho máy tính của tôi
 Simple	Đơn giản
 Software updates	Cập nhật phần mềm
-Split pair	Chia đôi
+Split pair	Xem song song
 Step {}/{}	Bước {}/{}
 Stream Qwen2.5-0.5B	Phát trực tiếp Qwen2.5-0.5B
 Swap left and right views	Hoán đổi khung trái và phải
 Synced	Đã đồng bộ
-Trace layer predictions, inspect attention heads, patch causally, then steer	Theo dõi dự đoán từng lớp, xem đầu chú ý, vá nhân quả rồi định hướng
+Trace layer predictions, inspect attention heads, patch causally, then steer	Theo dõi dự đoán từng lớp, xem các attention head, patching nhân quả, rồi steering
 Try Demo Model (Instant)	Thử mô hình Demo (Tức thì)
 Try this view immediately with ModelDive's built-in tiny Transformer (<1 MB, instant & offline), or open any local or Hugging Face model.	Trải nghiệm ngay chế độ xem này với Transformer tí hon tích hợp sẵn của ModelDive (<1 MB, tức thì & ngoại tuyến), hoặc mở mô hình cục bộ hay Hugging Face.
 Unified memory	Bộ nhớ hợp nhất
@@ -9877,7 +9877,7 @@ Give a dataset file or folder and press Map — or launch the built-in sample da
 Grad × input	Gradient × đầu vào
 HF Dataset · GSM8K	HF Dataset · GSM8K
 HF FP8	HF FP8
-HF MiniLM Embeddings	Nhúng HF MiniLM
+HF MiniLM Embeddings	Embedding HF MiniLM
 HF Qwen2.5-0.5B	HF Qwen2.5-0.5B
 HF SmolLM2-360M	HF SmolLM2-360M
 HF Whisper Tiny	HF Whisper Tiny
@@ -9937,8 +9937,8 @@ Ready Hugging Face & DeepMind links	Liên kết Hugging Face & DeepMind sẵn s�
 Ready Hugging Face datasets	Bộ dữ liệu Hugging Face sẵn sàng
 Ready databases	Cơ sở dữ liệu sẵn sàng
 Ready databases & datasets (1 click)	Cơ sở dữ liệu & bộ dữ liệu sẵn sàng (1 cú nhấp)
-Ready links	Liên kết sẵn sàng
-Ready links & instant demos	Liên kết sẵn sàng & bản demo tức thì
+Ready links	Liên kết nhanh
+Ready links & instant demos	Liên kết nhanh & bản demo tức thì
 Restore (clean → corrupt)	Khôi phục (sạch → hỏng)
 Scoring:	Chấm điểm:
 Search Kaggle databases (e.g. iris, titanic, mnist)	Tìm cơ sở dữ liệu Kaggle (vd. iris, titanic, mnist)
@@ -9967,7 +9967,7 @@ votes	lượt bình chọn
  · ETA {}	 · còn lại {}
  · domain {}	 · miền {}
  · pLDDT {}	 · pLDDT {}
-### Getting Started\n- **Open a model…**: Memory-maps local `GGUF`, `Safetensors`, `ONNX`, `PyTorch`, `MLX`, or `CoreML` files in milliseconds.\n- **Try Demo Model (Instant)**: Generates a real 4-layer Transformer (<1 MB) offline in 0.1 s so every view works right away.\n- **What do you want to do?**: Pick any goal to launch a step-by-step guided strip across the exact views you need.\n> Press `⌘K` anytime to jump to any tool by typing plain English, or `⌘V` to paste a Hugging Face URL.	### Bắt đầu\n- **Mở mô hình…**: Ánh xạ bộ nhớ các tệp `GGUF`, `Safetensors`, `ONNX`, `PyTorch`, `MLX` hoặc `CoreML` cục bộ trong vài mili giây.\n- **Thử mô hình mẫu (Tức thì)**: Tạo ngoại tuyến một Transformer 4 lớp thật (<1 MB) trong 0,1 giây để mọi chế độ xem hoạt động ngay.\n- **Bạn muốn làm gì?**: Chọn bất kỳ mục tiêu nào để mở thanh hướng dẫn từng bước qua đúng các chế độ xem cần thiết.\n> Nhấn `⌘K` bất cứ lúc nào để chuyển nhanh tới mọi công cụ, hoặc `⌘V` để dán URL Hugging Face.
+### Getting Started\n- **Open a model…**: Memory-maps local `GGUF`, `Safetensors`, `ONNX`, `PyTorch`, `MLX`, or `CoreML` files in milliseconds.\n- **Try Demo Model (Instant)**: Generates a real 4-layer Transformer (<1 MB) offline in 0.1 s so every view works right away.\n- **What do you want to do?**: Pick any goal to launch a step-by-step guided strip across the exact views you need.\n> Press `⌘K` anytime to jump to any tool by typing plain English, or `⌘V` to paste a Hugging Face URL.	### Bắt đầu\n- **Mở mô hình…**: Ánh xạ bộ nhớ các tệp `GGUF`, `Safetensors`, `ONNX`, `PyTorch`, `MLX` hoặc `CoreML` cục bộ trong vài mili giây.\n- **Thử mô hình demo (tức thì)**: Tạo ngoại tuyến một Transformer 4 lớp thật (<1 MB) trong 0,1 giây để mọi chế độ xem hoạt động ngay.\n- **Bạn muốn làm gì?**: Chọn bất kỳ mục tiêu nào để mở thanh hướng dẫn từng bước qua đúng các chế độ xem cần thiết.\n> Nhấn `⌘K` bất cứ lúc nào rồi gõ điều bạn cần để đến ngay công cụ đó, hoặc `⌘V` để dán URL Hugging Face.
 0 Crates	0 crate
 1,041 Algos	1.041 thuật toán
 25 Langs	25 ngôn ngữ
@@ -10036,7 +10036,7 @@ Pure native Rust engine	Động cơ Rust gốc thuần túy
 RAM {}	RAM {}
 Reading plugins	Đang đọc plugin
 Report exported	Đã xuất báo cáo
-Restore active workspace selection (prompt, layer, head, token)	Khôi phục lựa chọn không gian làm việc đang hoạt động (lời nhắc, lớp, đầu chú ý, token)
+Restore active workspace selection (prompt, layer, head, token)	Khôi phục lựa chọn đang hoạt động của không gian làm việc (prompt, lớp, head, token)
 Safety scan complete	Hoàn tất quét an toàn
 Scanning model and building report…	Đang quét mô hình và tạo báo cáo…
 Scanning model files	Đang quét tệp mô hình
@@ -10052,7 +10052,7 @@ Video recording requires macOS	Quay video yêu cầu macOS
 View-aware assistant	Trợ lý nhận biết chế độ xem
 Waiting for +GENE / −GENE tokens	Đang chờ token +GENE / −GENE
 Walk-inside world · WebXR	Thế giới 3-D khám phá · WebXR
-Writing report	Đang ghi báo cáo
+Writing report	Đang tạo báo cáo
 Zero-Copy Vault	Kho Zero-Copy
 attention received {}	chú ý nhận được {}
 chain {} residue {} {} · {}	chuỗi {} gốc axit amin {} {} · {}
@@ -10064,7 +10064,7 @@ mutation sensitivity {} (mean |Δ log p|)	độ nhạy đột biến {} (trung b
 n < 2	n < 2
 strand	sợi beta
 workspace selection	lựa chọn không gian làm việc
-{} background jobs are still running — close again within 5 s to quit anyway.	Vẫn còn {} tác vụ nền đang chạy — đóng lại trong vòng 5 giây để thoát ngay.
+{} background jobs are still running — close again within 5 s to quit anyway.	Vẫn còn {} tác vụ nền đang chạy — đóng lần nữa trong vòng 5 giây để vẫn thoát.
 {} · {} residues	{} · {} gốc
 ⚡ Opens in < 50 ms	⚡ Mở trong < 50 ms
 AST, CLAP (HTSAT + RoBERTa zero-shot audio–text), and wav2vec 2.0 / HuBERT / WavLM classification and embeddings run natively; BEATs and the omni audio towers not yet	AST, CLAP (âm thanh–văn bản zero-shot HTSAT + RoBERTa) cùng phân loại và nhúng của wav2vec 2.0 / HuBERT / WavLM chạy gốc; BEATs và các tháp âm thanh đa phương thức thì chưa
@@ -10075,19 +10075,19 @@ A model's identity card: how many parameters (weights) and stacked layers make u
 AI reads numbers, not letters. Every coloured piece below is one token ID fed into the network.	AI đọc số, không đọc chữ cái. Mỗi mảnh màu bên dưới là một mã token đưa vào mạng.
 Active workspace modules	Mô-đun không gian làm việc đang bật
 All 96 views, full controls, and telemetry in the top and status bars.	Toàn bộ 96 chế độ xem, đầy đủ điều khiển và số liệu đo ở thanh trên cùng và thanh trạng thái.
-AlphaFold 3-D Proteins, Genomics, Datasets, Datasets 3-D & Recordings	Protein 3D AlphaFold, Hệ gen, Bộ dữ liệu, Dữ liệu 3D & Bản ghi
-Attention & Inside Layers	Attention & Các Lớp Bên Trong
+AlphaFold 3-D Proteins, Genomics, Datasets, Datasets 3-D & Recordings	Protein 3D AlphaFold, Hệ gen, Tập dữ liệu, Dữ liệu 3D & Bản ghi
+Attention & Inside Layers	Attention & các lớp bên trong
 Back to Overview	Quay lại Tổng quan
 Balanced	Cân bằng
 Beginner guides	Hướng dẫn người mới
-Bio & Science	Sinh học & Khoa học
-Bioinformatics & Science	Tin sinh học & Khoa học
+Bio & Science	Sinh học & khoa học
+Bioinformatics & Science	Tin sinh học & khoa học
 Bioinformatics & science	Tin sinh học & khoa học
 Brighter squares show which earlier words the model looked back at to understand the current word.	Các ô sáng hơn cho thấy mô hình đã nhìn lại những từ trước nào để hiểu từ hiện tại.
 Browse animated cards for tokens, attention, weights, softmax, and 100+ ML concepts.	Xem các thẻ hoạt họa về token, attention, trọng số, softmax và hơn 100 khái niệm ML.
-Build & Train	Xây dựng & Huấn luyện
-Build a Net	Tạo Mạng Nơ-ron
-Build, Quantise & Train	Xây dựng, Lượng tử hóa & Huấn luyện
+Build & Train	Xây dựng & huấn luyện
+Build a Net	Tạo mạng nơ-ron
+Build, Quantise & Train	Xây dựng, Lượng tử hóa & huấn luyện
 Builder	Nhà phát triển
 Building with AI	Xây dựng với AI
 Built-in offline Demo AI and compact 0.5B–3B models will run smoothly.	AI Demo ngoại tuyến tích hợp và các mô hình gọn 0.5B–3B sẽ chạy mượt mà.
@@ -10095,11 +10095,11 @@ Calm	Chậm rãi
 Calm, focused workspace with essential tools — zero distractions.	Không gian làm việc yên tĩnh, tập trung với công cụ thiết yếu — không gây xao nhãng.
 Changes preview live right behind this window — switch anything anytime.	Thay đổi được xem trước trực tiếp phía sau cửa sổ này — đổi bất cứ lúc nào.
 Chat, Live Galaxy, System & Hardware, Benchmarks & local API Server	Trò chuyện, Thiên hà trực tiếp, Hệ thống & Phần cứng, Benchmark & Máy chủ API cục bộ
-Check Hardware	Kiểm tra Phần cứng
+Check Hardware	Kiểm tra phần cứng
 Check hardware fit, quantise to smaller sizes, train & fine-tune	Kiểm tra phần cứng, lượng tử hóa nhỏ gọn, huấn luyện & tinh chỉnh
 Checks whether this model fits comfortably in your computer's RAM and GPU before you run or train it.	Kiểm tra xem mô hình này có vừa vặn trong RAM và GPU máy bạn trước khi chạy hay huấn luyện không.
 Choose which screen opens right after setup.	Chọn màn hình mở ra ngay sau khi thiết lập xong.
-Choose which toolkits stay visible in Simple mode and on Home.	Chọn các bộ công cụ hiển thị ở chế độ Đơn giản và Trang chủ.
+Choose which toolkits stay visible in Simple mode and on Home.	Chọn các bộ công cụ luôn hiển thị ở chế độ Đơn giản và trên Trang chủ.
 Continue	Tiếp tục
 Creative	Sáng tạo
 Creativity	Độ sáng tạo
@@ -10114,8 +10114,8 @@ Download, verify SHA-256, and install ModelDive v{}	Tải xuống, xác minh SHA
 Drag to orbit a 3-D model of the network's layers. Each glowing block is a real tensor inside the file.	Kéo để xoay mô hình 3D các lớp mạng. Mỗi khối phát sáng là một tensor thật trong tệp.
 Each token lives as a point in space — words with similar meanings sit close together.	Mỗi token là một điểm trong không gian — các từ gần nghĩa nằm cạnh nhau.
 Enable layer guesses	Bật dự đoán theo tầng
-Every formula here is tied to real numbers from the open model — switch tabs to step through layer math.	Mọi công thức ở đây đều gắn với số liệu thật của mô hình đang mở — chuyển tab để đi từng bước toán học.
-Everything below is tuned for your needs and this device — you can re-open setup anytime.	Mọi thứ bên dưới đã được tinh chỉnh cho nhu cầu và thiết bị này — bạn có thể mở lại bất cứ lúc nào.
+Every formula here is tied to real numbers from the open model — switch tabs to step through layer math.	Mọi công thức ở đây đều gắn với số liệu thật của mô hình đang mở — chuyển thẻ để đi từng bước qua phép tính của các lớp.
+Everything below is tuned for your needs and this device — you can re-open setup anytime.	Mọi thứ bên dưới đã được điều chỉnh theo nhu cầu của bạn và thiết bị này — bạn có thể mở lại phần thiết lập bất cứ lúc nào.
 Experience	Kinh nghiệm
 Explain this term simply with a concrete example.	Giải thích thuật ngữ này đơn giản kèm một ví dụ cụ thể.
 Explore 100+ visual AI glossary cards and animated ML algorithms	Khám phá hơn 100 thẻ từ điển AI trực quan và thuật toán ML hoạt họa
@@ -10130,32 +10130,32 @@ Great for 1B–8B local models and smooth interactive inspections.	Tuyệt vời
 Guided interactive lessons, visual glossary, live AI brain & ML algorithms	Bài học tương tác có hướng dẫn, từ điển trực quan, bộ não AI trực tiếp & thuật toán ML
 Hide beginner guides (turn back on anytime in Settings)	Ẩn hướng dẫn người mới (bật lại bất cứ lúc nào trong Cài đặt)
 Hover the grid to see which earlier words the model focused on when picking the next word.	Di chuột lên lưới để xem mô hình tập trung vào những từ trước nào khi chọn từ tiếp theo.
-How Words Become Numbers	Cách Chữ Biến Thành Số
+How Words Become Numbers	Chữ biến thành số như thế nào
 How an AI thinks (5-min lab)	Cách AI suy nghĩ (thực hành 5 phút)
 How familiar are you with ML & AI?	Bạn quen thuộc với ML & AI ở mức nào?
 How fast words stream while watching the model think.	Tốc độ hiển thị từ khi bạn quan sát mô hình suy nghĩ.
 Hub cache	Bộ nhớ đệm Hub
-Inspect & Debug	Kiểm tra & Gỡ lỗi
-Inspect & Interpret	Kiểm tra & Diễn giải
+Inspect & Debug	Kiểm tra & gỡ lỗi
+Inspect & Interpret	Kiểm tra & diễn giải
 Inspect 3-D AlphaFold protein structures and biological AI models right on your computer.	Xem cấu trúc protein 3D AlphaFold và các mô hình AI sinh học ngay trên máy tính của bạn.
-Installed v{} → latest v{} on GitHub Releases	Đang cài v{} → mới nhất v{} trên GitHub Releases
-Interactive Course & ML Algorithms	Khóa Học Tương Tác & Thuật Toán ML
-Interactive Tutorial, Glossary, Explain Screen, Guided Labs & 1,041 Algorithms	Hướng dẫn tương tác, Thuật ngữ, Giải thích màn hình, Bài thực hành & 1.041 thuật toán
+Installed v{} → latest v{} on GitHub Releases	Đang dùng v{} → mới nhất v{} trên GitHub Releases
+Interactive Course & ML Algorithms	Khóa học tương tác & thuật toán ML
+Interactive Tutorial, Glossary, Explain Screen, Guided Labs & 1,041 Algorithms	Hướng dẫn tương tác, từ điển, giải thích màn hình, bài thực hành có hướng dẫn & 1.041 thuật toán
 Just starting out	Mới bắt đầu
-Learn & Interactive Labs	Học tập & Phòng thí nghiệm tương tác
+Learn & Interactive Labs	Học tập & phòng thí nghiệm tương tác
 Learn ML & AI	Học ML & AI
 Learn ML math & algorithms visually	Học toán & thuật toán ML trực quan
 Learn how ML & AI work	Tìm hiểu cách ML & AI hoạt động
 Learning & studying	Đang học & nghiên cứu
 Live token speed	Tốc độ token trực tiếp
-Look inside & debug models	Nhìn bên trong & gỡ lỗi mô hình
+Look inside & debug models	Xem bên trong & gỡ lỗi mô hình
 ML & AI	ML & AI
 ML Algorithms	Thuật toán ML
 MP4 recording is currently available on macOS	Quay video MP4 hiện chỉ hỗ trợ trên macOS
 Maximise	Phóng to
 Maximum local disk space used to cache streamed Hugging Face weights.	Dung lượng đĩa cục bộ tối đa để lưu đệm trọng số truyền trực tuyến từ Hugging Face.
-Mechanistic interpretability, tensors, circuits & full controls	Khả năng giải thích cơ chế, tensor, mạch nơ-ron & đầy đủ điều khiển
-Meet a Neural Network	Làm Quen Mạng Nơ-ron
+Mechanistic interpretability, tensors, circuits & full controls	Khả năng diễn giải cơ chế, tensor, mạch & đầy đủ điều khiển
+Meet a Neural Network	Làm quen với mạng nơ-ron
 Minimise	Thu nhỏ
 ModelDive v{} is available	ModelDive v{} đã có sẵn
 Monitor GitHub Releases on launch and in the background for newer desktop versions of ModelDive.	Theo dõi GitHub Releases khi khởi động và chạy nền để kiểm tra phiên bản ModelDive mới.
@@ -10166,22 +10166,22 @@ New to ML & AI — plain-English guides, calm layout, no jargon	Mới với ML &
 Next: Attention	Tiếp: Attention
 Next: Logit lens	Tiếp: Logit lens
 Next: State	Tiếp: Trạng thái
-Next: Tokenizer	Tiếp: Bộ tách token
-Next: Watch Live	Tiếp: Xem Trực tiếp
+Next: Tokenizer	Tiếp: Tokenizer
+Next: Watch Live	Tiếp: Xem trực tiếp
 No dedicated GPU detected — running on CPU	Không phát hiện GPU rời — đang chạy trên CPU
 No probe runs yet. Train probes in Interpret → Linear Probes; their statistics appear here.	Chưa có lượt chạy đầu dò nào. Hãy huấn luyện đầu dò trong Diễn giải → Đầu dò tuyến tính; số liệu thống kê sẽ hiện ở đây.
 Onboarding	Thiết lập ban đầu
 Open Architecture Map	Mở Bản đồ kiến trúc
 Open GitHub Releases to download this update	Mở GitHub Releases để tải bản cập nhật này
-Open Visual Glossary	Mở Từ Điển Trực Quan
+Open Visual Glossary	Mở từ điển trực quan
 Open local or Hugging Face models and chat privately on your device	Mở mô hình cục bộ hoặc từ Hugging Face và trò chuyện riêng tư trên thiết bị
-Open my workspace	Mở không gian của tôi
+Open my workspace	Mở không gian làm việc của tôi
 Open the AI Assistant panel when I start	Mở bảng Trợ lý AI khi bắt đầu
-Overview, Architecture Map, Tokenizer, Attention, Logit Lens & 3-D World	Tổng quan, Bản đồ kiến trúc, Tokenizer, Chú ý, Thấu kính Logit & Thế giới 3D
+Overview, Architecture Map, Tokenizer, Attention, Logit Lens & 3-D World	Tổng quan, Bản đồ kiến trúc, Tokenizer, Attention, Logit lens & Thế giới 3D
 Peek at what the model would guess after every single layer — watch vague guesses sharpen into the answer.	Xem mô hình sẽ đoán gì sau mỗi lớp — quan sát dự đoán mơ hồ dần rõ thành đáp án.
 Personalise	Cá nhân hóa
 Personalise ModelDive	Cá nhân hóa ModelDive
-Personalise workspace	Cá nhân hóa không gian
+Personalise workspace	Cá nhân hóa không gian làm việc
 Pick Gradient Descent, Softmax, or K-Means on the left and press Play to watch it learn.	Chọn Gradient Descent, Softmax hoặc K-Means bên trái và nhấn Phát để xem nó học.
 Pick a quick focus preset or toggle the exact toolkits you want in your workspace.	Chọn hồ sơ nhanh hoặc bật/tắt đúng các bộ công cụ bạn muốn trong không gian làm việc.
 Pick any classic ML or CS algorithm on the left and press Play to watch how it learns step by step.	Chọn bất kỳ thuật toán ML hoặc CS kinh điển nào bên trái và nhấn Phát để xem từng bước.
@@ -10199,16 +10199,16 @@ Research & deep dives	Nghiên cứu chuyên sâu
 Researcher	Nhà nghiên cứu
 Response style	Phong cách trả lời
 Review your tuned setup below. Switch between Simple and Advanced anytime from the top bar.	Xem lại thiết lập bên dưới. Chuyển giữa Đơn giản và Nâng cao bất cứ lúc nào trên thanh trên cùng.
-Run & Chat	Chạy & Trò chuyện
+Run & Chat	Chạy & trò chuyện
 Run & chat with local models	Chạy & trò chuyện với mô hình cục bộ
-Run, Chat & Hardware	Chạy, Trò chuyện & Phần cứng
+Run, Chat & Hardware	Chạy, Trò chuyện & phần cứng
 Running protein model…	Đang chạy mô hình protein…
 Running, testing and fine-tuning models for real apps	Chạy, kiểm thử và tinh chỉnh mô hình cho ứng dụng thực tế
 SHA-256 verified	Đã xác minh SHA-256
 See how an AI model is built from layers and weights	Xem một mô hình AI được dựng từ các lớp và trọng số như thế nào
-See it think live	Xem nó suy nghĩ trực tiếp
+See it think live	Xem mô hình suy nghĩ trực tiếp
 See text turn into tokens, watch live word predictions, inspect attention, and browse the visual glossary	Xem văn bản thành token, theo dõi dự đoán trực tiếp, kiểm tra attention và duyệt từ điển trực quan
-See the Math	Xem Toán Học
+See the Math	Xem phần toán
 See which words the model focuses on as it builds an answer	Xem mô hình tập trung vào những từ nào khi tạo câu trả lời
 Setup	Thiết lập
 Shapes your Simple sidebar, Learning Path, and Home workflows.	Định hình thanh bên Đơn giản, Lộ trình học và luồng công việc Trang chủ của bạn.
@@ -10223,23 +10223,23 @@ Skip this version	Bỏ qua phiên bản này
 Snap layers together visually to see how depth and width change model size.	Ghép các lớp trực quan để thấy độ sâu và độ rộng làm thay đổi kích thước mô hình ra sao.
 Stack building blocks to design your own neural network and immediately see its parameter count and memory.	Xếp các khối để tự thiết kế mạng nơ-ron và xem ngay số tham số cùng bộ nhớ cần dùng.
 Start ModelDive in	Mở ModelDive tại
-Start in seconds with the built-in offline Demo AI — watch how words become tokens, see live predictions, and explore 100+ visual ML lessons with zero setup.	Bắt đầu trong vài giây với Demo AI ngoại tuyến tích hợp — xem token, dự đoán trực tiếp và hơn 100 bài học ML trực quan không cần cài đặt.
+Start in seconds with the built-in offline Demo AI — watch how words become tokens, see live predictions, and explore 100+ visual ML lessons with zero setup.	Bắt đầu trong vài giây với Demo AI ngoại tuyến có sẵn — xem từ biến thành token, xem dự đoán trực tiếp và khám phá hơn 100 bài học ML trực quan mà không cần thiết lập gì.
 Start learning ML & AI — step by step	Bắt đầu học ML & AI — từng bước một
 Start screen	Màn hình khởi đầu
 Start with plain-English animated concept cards — click any ML term to see how it works.	Bắt đầu với các thẻ khái niệm hoạt họa dễ hiểu — nhấp thuật ngữ ML bất kỳ để xem cách hoạt động.
 Starter Transformer (Demo)	Transformer Khởi Đầu (Demo)
-Steady	Ổn định
+Steady	Vừa phải
 Step through neural network equations at Beginner level with plain explanations.	Đi từng bước qua phương trình mạng nơ-ron ở mức Người mới với lời giải thích dễ hiểu.
-Stream remote models straight from the Hugging Face Hub	Truyền trực tuyến mô hình từ xa trực tiếp từ Hugging Face Hub
+Stream remote models straight from the Hugging Face Hub	Đọc thẳng mô hình từ xa trên Hugging Face Hub
 Style & pace	Phong cách & nhịp độ
 Switch the whole app between Simple (calm, essential tools) and Advanced (all 96 pro views & controls)	Chuyển toàn ứng dụng giữa Đơn giản (gọn nhẹ, công cụ thiết yếu) và Nâng cao (toàn bộ 96 chế độ xem pro)
 Switch to Advanced layout	Chuyển sang bố cục Nâng cao
 Switch to Simple layout	Chuyển sang bố cục Đơn giản
-Taking a course or self-studying — interactive visuals & intuition	Đang theo học khóa học hoặc tự học — trực quan tương tác & trực giác
-Talk directly with the model on your device. Lower Creativity gives steady facts; higher gives playful ideas.	Trò chuyện trực tiếp với mô hình trên máy bạn. Độ sáng tạo thấp cho sự thật vững chắc; cao cho ý tưởng bay bổng.
+Taking a course or self-studying — interactive visuals & intuition	Đang theo khóa học hoặc tự học — hình ảnh tương tác, dễ hiểu bằng trực giác
+Talk directly with the model on your device. Lower Creativity gives steady facts; higher gives playful ideas.	Trò chuyện trực tiếp với mô hình trên máy bạn. Độ sáng tạo thấp cho câu trả lời chắc chắn; cao cho ý tưởng bay bổng.
 This release includes new features, improvements, and bug fixes. Click View on GitHub for full release details.	Bản phát hành này gồm tính năng mới, cải tiến và sửa lỗi. Nhấn Xem trên GitHub để xem đầy đủ chi tiết.
 This shapes your Simple sidebar and home page so the tools you need are front and centre.	Điều này định hình thanh bên Đơn giản và trang chủ để công cụ bạn cần luôn ở ngay trước mắt.
-Training nudges weights tiny steps at a time to reduce prediction error (loss). Watch the loss curve drop.	Huấn luyện dịch chuyển trọng số từng bước nhỏ để giảm lỗi dự đoán (loss). Xem đường mất mát hạ xuống.
+Training nudges weights tiny steps at a time to reduce prediction error (loss). Watch the loss curve drop.	Huấn luyện dịch chuyển trọng số từng bước nhỏ để giảm sai số dự đoán (loss). Hãy xem đường loss hạ xuống.
 Try Chat	Thử Trò chuyện
 Try with Instant Demo AI	Thử ngay với Demo AI tức thì
 Tune your style & comfort	Điều chỉnh phong cách & sự thoải mái
@@ -10251,9 +10251,9 @@ Update	Cập nhật
 Update now	Cập nhật ngay
 Update v{}	Cập nhật v{}
 View on GitHub	Xem trên GitHub
-Visual Glossary	Từ Điển Trực Quan
-Watch Live	Xem Trực Tiếp
-Watch an AI Think Live	Xem AI Suy Nghĩ Trực Tiếp
+Visual Glossary	Từ điển trực quan
+Watch Live	Xem trực tiếp
+Watch an AI Think Live	Xem AI suy nghĩ trực tiếp
 Watch app tour	Xem hướng dẫn ứng dụng
 Watch gradient descent, neural layers, and classic ML algorithms come alive — no downloads needed	Xem gradient descent, các lớp nơ-ron và thuật toán ML kinh điển chuyển động — không cần tải về
 Watch the model predict one word at a time — taller bars mean higher confidence in that word.	Xem mô hình dự đoán từng từ một — thanh cao hơn nghĩa là mức độ tự tin vào từ đó cao hơn.
@@ -10261,24 +10261,24 @@ We'll tune explanations, layout, and speed to match — you can change anything 
 What would you like to do first?	Bạn muốn làm gì trước tiên?
 What's new	Có gì mới
 Where ModelDive opens when you launch it without a model file.	Màn hình mở ra khi khởi chạy ModelDive mà không có tệp mô hình.
-Workspace layout	Bố cục không gian
+Workspace layout	Bố cục không gian làm việc
 Workspace modules	Mô-đun không gian làm việc
-Your workspace is ready	Không gian của bạn đã sẵn sàng
+Your workspace is ready	Không gian làm việc của bạn đã sẵn sàng
 space plays and pauses · ← → step · Home / End jump · 1–{} switch views	phím cách phát/tạm dừng · ← → từng bước · Home / End nhảy · 1–{} đổi góc nhìn
 v{} → v{}	v{} → v{}
 {} / {} completed	Đã xong {} / {}
-⌘O open a model · ⌘K search everything · ⇧⌘A Simple/Advanced · ⌘\\ toggle split view · ⌘1–9 jump to a view · ⌘J show or hide the assistant	⌘O mở mô hình · ⌘K tìm mọi thứ · ⇧⌘A Đơn giản/Nâng cao · ⌘\\ chia đôi màn hình · ⌘1–9 mở xem · ⌘J trợ lý
+⌘O open a model · ⌘K search everything · ⇧⌘A Simple/Advanced · ⌘\\ toggle split view · ⌘1–9 jump to a view · ⌘J show or hide the assistant	⌘O mở mô hình · ⌘K tìm mọi thứ · ⇧⌘A Đơn giản/Nâng cao · ⌘\\ bật/tắt chia đôi màn hình · ⌘1–9 đến một chế độ xem · ⌘J hiện hoặc ẩn trợ lý
 Ask AI about what's on screen	Hỏi AI về nội dung trên màn hình
-Ask AI is open — it reads the screen with you	Ask AI đã mở — trợ lý đang xem màn hình cùng bạn
+Ask AI is open — it reads the screen with you	“Hỏi AI” đã mở — trợ lý đang xem màn hình cùng bạn
 Change language, theme, active modules, or re-run the setup wizard here whenever your workflow shifts.	Đổi ngôn ngữ, giao diện, mô-đun đang bật hoặc chạy lại trình thiết lập tại đây bất cứ lúc nào.
-Click Open… above, or load the instant demo	Nhấn Mở… ở trên hoặc tải bản demo tức thì
-Click Settings to open it, or finish the tour	Nhấn Cài đặt để mở hoặc kết thúc hướng dẫn
+Click Open… above, or load the instant demo	Nhấn “Mở…” ở trên hoặc tải bản demo tức thì
+Click Settings to open it, or finish the tour	Nhấn “Cài đặt” để mở hoặc kết thúc hướng dẫn
 Close tour (Esc)	Đóng hướng dẫn (Esc)
 Every view reacts live as you explore	Mọi màn hình phản hồi trực tiếp khi bạn khám phá
 Everything updates as you interact — click charts, step through lessons, or hover underlined terms.	Mọi thứ cập nhật ngay khi bạn thao tác — nhấn biểu đồ, xem từng bài học hoặc di chuột lên thuật ngữ gạch chân.
 Finish tour	Hoàn tất hướng dẫn
 Hands-on, live views	Giao diện tương tác trực tiếp
-Jump to any view in seconds	Chuyển đến mọi công cụ trong tích tắc
+Jump to any view in seconds	Đến bất kỳ chế độ xem nào trong vài giây
 Model ready — let's take a quick look around	Mô hình đã sẵn sàng — cùng xem qua nhé
 Nice! Press ⌘K anytime to jump even faster	Tuyệt! Nhấn ⌘K bất cứ lúc nào để chuyển nhanh hơn nữa
 Open a model — or try the demo	Mở mô hình — hoặc thử bản demo
@@ -10286,14 +10286,14 @@ Personalise ModelDive anytime	Cá nhân hóa ModelDive bất cứ lúc nào
 Sidebar	Thanh bên
 Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 96 pro views.	Chế độ Đơn giản giữ công cụ thường dùng gọn gàng. Chuyển sang Nâng cao bất cứ lúc nào để mở đủ 96 màn hình.
 Simple or Advanced, anytime	Đơn giản hoặc Nâng cao, bất cứ lúc nào
-Stuck on a chart or term? Open Ask AI anytime — it sees your active view and explains it clearly.	Chưa rõ biểu đồ hay thuật ngữ nào? Mở Ask AI bất cứ lúc nào — trợ lý thấy màn hình hiện tại và giải thích dễ hiểu.
+Stuck on a chart or term? Open Ask AI anytime — it sees your active view and explains it clearly.	Chưa rõ biểu đồ hay thuật ngữ nào? Mở “Hỏi AI” bất cứ lúc nào — trợ lý thấy màn hình hiện tại và giải thích dễ hiểu.
 Switched live! Watch the sidebar update	Đã đổi trực tiếp! Hãy xem thanh bên cập nhật
-Tools are grouped here by task. Type in Filter views to search, or click any item to switch screens.	Công cụ được nhóm theo tác vụ tại đây. Gõ vào Lọc màn hình để tìm hoặc nhấn bất kỳ mục nào.
+Tools are grouped here by task. Type in Filter views to search, or click any item to switch screens.	Công cụ được nhóm theo tác vụ tại đây. Gõ vào “Lọc các chế độ xem” để tìm, hoặc nhấn bất kỳ mục nào để chuyển màn hình.
 Top bar	Thanh trên
-Try clicking Ask AI above	Thử nhấn Ask AI ở trên
-Try clicking Simple or Advanced above	Thử nhấn Đơn giản hoặc Nâng cao ở trên
+Try clicking Ask AI above	Thử nhấn “Hỏi AI” ở trên
+Try clicking Simple or Advanced above	Thử nhấn “Đơn giản” hoặc “Nâng cao” ở trên
 Try switching between live views below	Thử chuyển giữa các màn hình trực tiếp bên dưới
-Try typing in Filter views or clicking a view	Thử gõ vào Lọc màn hình hoặc nhấn một mục
+Try typing in Filter views or clicking a view	Thử gõ vào “Lọc các chế độ xem” hoặc nhấn một chế độ xem
 Use Open… anytime to pick a local model file. No file handy? Load the instant offline demo right below.	Dùng Mở… để chọn tệp mô hình trên máy. Chưa có tệp sẵn? Tải ngay bản demo ngoại tuyến bên dưới.
 You're all set — make ModelDive yours	Sẵn sàng rồi — tùy chỉnh ModelDive theo cách của bạn
 Scroll left	Cuộn sang trái
@@ -10341,7 +10341,7 @@ ACTIVATION STEERING	ĐIỀU HƯỚNG KÍCH HOẠT
 AI 3-D	AI 3D
 AUDIO & SPECTRUM	ÂM THANH & PHỔ
 Ablate or boost individual neurons to verify function	Loại bỏ hoặc khuếch đại từng nơ-ron để kiểm chứng chức năng
-Access Hub & hosted inference	Truy cập Hub & suy luận lưu trữ
+Access Hub & hosted inference	Truy cập Hub & suy luận trên máy chủ
 Activation Health Monitor	Giám sát sức khỏe kích hoạt
 Activation-aware · vLLM / TGI	Nhận biết kích hoạt · vLLM / TGI
 Active / tok: {}	Hoạt động / tok: {}
@@ -10468,7 +10468,7 @@ Click any high-error tensor here to step its precision upward.	Nhấp vào tenso
 Click any stage below to inspect its exact formula and vector values.	Nhấp vào giai đoạn bất kỳ bên dưới để xem công thức chính xác và giá trị vector.
 Click any token to jump into Attention or Logit Lens	Nhấp vào token bất kỳ để chuyển đến Attention hoặc Logit Lens
 Click any word, press Play, or drag Temperature to watch attention, RoPE rotation, and next-word odds respond live.	Nhấp vào từ bất kỳ, nhấn Phát hoặc kéo Temperature để xem attention, phép quay RoPE và xác suất từ tiếp theo phản hồi trực tiếp.
-Client name, e.g. notebook or agent	Tên máy khách, vd. notebook hoặc agent
+Client name, e.g. notebook or agent	Tên ứng dụng khách, vd. notebook hoặc agent
 Close Ask AI panel	Đóng bảng Hỏi AI
 Close split view	Đóng chế độ chia đôi
 Color-coded subword boundaries with exact token IDs	Đánh dấu màu ranh giới subword kèm ID token chính xác
@@ -10516,9 +10516,9 @@ Core AI (4)	AI cốt lõi (4)
 Core {}	Nhân {}
 Core {} · {} core	Nhân {} · {} nhân
 Crambin	Crambin
-Create & revoke client tokens	Tạo & thu hồi token máy khách
+Create & revoke client tokens	Tạo & thu hồi token ứng dụng khách
 Create a fast 4-bit GGUF or MLX baseline on the Quantise tab.	Tạo bản cơ sở GGUF hoặc MLX 4-bit nhanh trong tab Lượng tử hóa.
-Create client token	Tạo token máy khách
+Create client token	Tạo token ứng dụng khách
 Critical	Nghiêm trọng
 Cross-entropy loss · Perplexity · KL	Cross-entropy loss · Perplexity · KL
 Curated step-by-step recipes for beginners & researchers	Công thức từng bước chọn lọc cho người mới & nhà nghiên cứu
@@ -10626,7 +10626,7 @@ Fly through your dataset as a 3-D point cloud	Bay xuyên qua tập dữ liệu d
 Focus entropy H = {} nats	Entropy tập trung H = {} nats
 Folds low-rank PEFT adapters (B × A) directly into base weights W so the merged model runs anywhere with zero inference overhead.	Gộp trực tiếp các adapter PEFT hạng thấp (B × A) vào trọng số nền W để mô hình hợp nhất chạy ở mọi nơi với chi phí suy luận bằng 0.
 Follow hidden-state velocity, entropy, and layer confidence across every generated token on one synchronized timeline.	Theo dõi vận tốc trạng thái ẩn, entropy và độ tin cậy theo lớp qua từng token được sinh trên một dòng thời gian đồng bộ.
-Forward (⌘])	Tiến tới (⌘])
+Forward (⌘])	Tiến (⌘])
 Forward FLOPs	FLOPs xuôi
 Forward to {} (⌘])	Tiến tới {} (⌘])
 Fourier Modes	Chế độ Fourier
@@ -10656,7 +10656,7 @@ Generate a verified, measurement-backed Model Card	Tạo Thẻ Mô hình đã x�
 Generate verifiable privacy summaries for Model Cards	Tạo tóm tắt quyền riêng tư có thể xác minh cho Thẻ Mô hình
 Generations, Confusion & Checkpoints	Thế hệ, Ma trận nhầm lẫn & Checkpoint
 Go back (⌘[)	Quay lại (⌘[)
-Go forward (⌘])	Tiến tới (⌘])
+Go forward (⌘])	Tiến (⌘])
 Go to Fidelity	Đi tới Độ trung thực
 Goal-Based Architecture Recommender	Trình đề xuất Kiến trúc theo Mục tiêu
 Gold-standard causal proof for mechanistic interpretability	Bằng chứng nhân quả chuẩn vàng cho khả năng giải thích cơ chế
@@ -10675,13 +10675,13 @@ Headset mode off · No app install needed	Chế độ kính tắt · Không cầ
 Healthy	Khỏe mạnh
 Heat Flow · PINN	Dòng nhiệt · PINN
 Heat PINNs · Softmax Boltzmann temp	PINN nhiệt · Nhiệt độ Softmax Boltzmann
-Hemoglobin Beta	Hemoglobin Beta
+Hemoglobin Beta	Hemoglobin chuỗi beta
 High Quality	Chất lượng cao
 High fidelity · great for coding	Độ trung thực cao · tuyệt vời cho lập trình
 High-Speed	Tốc độ cao
 Higher chosen reward	Phần thưởng được chọn cao hơn
 Highlight weight outliers, rank structure, and sparsity	Làm nổi bật ngoại lai trọng số, cấu trúc hạng và độ thưa
-History — visited views, actions & runs	Lịch sử — chế độ xem, thao tác & lần chạy đã mở
+History — visited views, actions & runs	Lịch sử — chế độ xem đã mở, thao tác & lần chạy
 History — visited views, actions & saved runs (⇧⌘H)	Lịch sử — chế độ xem, thao tác & lần chạy đã lưu (⇧⌘H)
 Hot-swap in Chat	Hoán đổi nóng trong Trò chuyện
 Hover explanations	Giải thích khi di chuột
@@ -10971,7 +10971,7 @@ Quantization savings preview for Q4, Q8 & FP16	Xem trước mức tiết kiệm 
 Query any PDB or UniProt ID	Truy vấn bất kỳ ID PDB hoặc UniProt nào
 RAM nearly full — prefer 4-bit or smaller models	RAM gần đầy — nên ưu tiên mô hình 4-bit hoặc nhỏ hơn
 RECURRENT STATE	TRẠNG THÁI HỒI QUY
-REDO STACK	NGĂN XẾP LÀM LẠI
+REDO STACK	LỊCH SỬ LÀM LẠI
 RESIDUAL TRAJECTORY	QUỸ ĐẠO PHẦN DƯ
 REST · Bearer token	REST · Bearer token
 RNA-guided endonuclease	Endonuclease dẫn đường bằng RNA
@@ -11178,7 +11178,7 @@ Turn discovered directions straight into steering vectors	Biến các hướng �
 Turn on headset mode	Bật chế độ kính
 Two-way sync: click in VR and desktop views follow instantly	Đồng bộ hai chiều: nhấp trong VR và giao diện máy tính cập nhật tức thì
 Type any prompt and watch activations orbit in 3-D space while attention arcs and next-token odds update every step.	Nhập bất kỳ prompt nào và xem các kích hoạt quay quanh không gian 3D trong khi cung attention và xác suất token tiếp theo cập nhật từng bước.
-UNDO STACK (CLICK TO REVERT)	NGĂN XẾP HOÀN TÁC (NHẤP ĐỂ KHÔI PHỤC)
+UNDO STACK (CLICK TO REVERT)	LỊCH SỬ HOÀN TÁC (NHẤP ĐỂ QUAY LẠI)
 Ubiquitin	Ubiquitin
 Ultra-Tiny	Siêu nhỏ
 Ultra-high 0.54 Å crystal	Tinh thể siêu phân giải 0.54 Å
@@ -11325,7 +11325,7 @@ Dive	Lặn
 Grab and pull to swim; let go to glide	Nắm và kéo để bơi; thả ra để lướt
 Edit rows by hand	Sửa hàng bằng tay
 The map is still forming	Bản đồ vẫn đang hình thành
-Show a sample dataset	Hiện bộ dữ liệu mẫu
+Show a sample dataset	Hiện tập dữ liệu mẫu
 Biology	Sinh học
 One hand: turn around it, come closer, go up and down. Two hands: move it and resize it	Một tay: đi quanh, lại gần, lên và xuống. Hai tay: di chuyển và đổi kích thước
 Left stick: closer and around it. A and B: down and up. Grips: move and resize it. X: go inside	Cần trái: lại gần và đi quanh. A và B: xuống và lên. Nút nắm: di chuyển và đổi kích thước. X: vào trong
@@ -11343,7 +11343,7 @@ Rewrites each word with what the model has learned	Viết lại mỗi từ bằn
 One step of the model: every word passes through it	Một bước của mô hình: mọi từ đều đi qua
 A word on its way up through the layers	Một từ đang đi lên qua các lớp
 Switch it off and see how the answer changes	Tắt đi và xem câu trả lời thay đổi ra sao
-Half as strong	Mạnh bằng một nửa
+Half as strong	Giảm một nửa
 Twice as strong	Mạnh gấp đôi
 Undo what you did to this part	Hoàn tác việc đã làm với phần này
 Undo every change	Hoàn tác mọi thay đổi
@@ -11399,10 +11399,10 @@ Reads step by step and remembers what came before	Đọc từng bước và nh�
 Turns scores into chances	Biến điểm số thành xác suất
 Evens out the numbers	Làm đều các con số
 A small calculation on the numbers	Một phép tính nhỏ trên các con số
-What goes in	Thứ đi vào
+What goes in	Đầu vào
 What the colours mean	Ý nghĩa các màu
-Above zero: the brighter, the stronger	Trên không: càng sáng càng mạnh
-Below zero	Dưới không
+Above zero: the brighter, the stronger	Lớn hơn 0: càng sáng càng mạnh
+Below zero	Nhỏ hơn 0
 The signal on its way	Tín hiệu đang đi
 The most likely answer	Câu trả lời khả dĩ nhất
 Same colour: same group	Cùng màu: cùng nhóm
@@ -11420,7 +11420,7 @@ Near means alike	Gần nghĩa là giống
 Your words	Lời của bạn
 The words the model writes	Những từ mô hình viết
 Brighter: working harder here	Sáng hơn: làm việc nhiều hơn ở đây
-Each one listens to its neighbours	Mỗi điểm lắng nghe hàng xóm
+Each one listens to its neighbours	Mỗi điểm lắng nghe các điểm xung quanh
 Pattern layer	Lớp hoa văn
 Enlarging layer	Lớp phóng to
 Shrinking layer	Lớp thu nhỏ
@@ -11543,7 +11543,7 @@ A second block looks for patterns in the token's own list and adds what it finds
 A second set of weights decides how far each detector may speak for this token.	Một bộ trọng số thứ hai quyết định mỗi bộ dò được lên tiếng đến đâu với token này.
 A sequence that has come up before, letter for letter. Many of them often come from copying the sample too often in the lab.	Một chuỗi đã xuất hiện trước đó, giống từng chữ một. Có nhiều chuỗi như vậy thường là do mẫu bị nhân bản quá nhiều lần trong phòng thí nghiệm.
 A short extra course	Một khóa học thêm ngắn
-A short film that shows what you can do here	Một phim ngắn cho thấy bạn có thể làm gì ở đây
+A short film that shows what you can do here	Một đoạn phim ngắn cho thấy bạn có thể làm gì ở đây
 A sliding window	Một cửa sổ trượt
 A small grid of weights moves over the input. At each place it multiplies number by number and adds up: a high result means the pattern is there.	Một lưới trọng số nhỏ di chuyển trên đầu vào. Ở mỗi chỗ, nó nhân từng số rồi cộng lại: kết quả cao nghĩa là mẫu hình có ở đó.
 A small network turns the random start into a style: numbers that steer hair, pose or light one by one.	Một mạng nhỏ biến khởi đầu ngẫu nhiên thành phong cách: những con số điều khiển riêng từng thứ như tóc, dáng hay ánh sáng.
@@ -12459,7 +12459,7 @@ Neurons side by side make a layer. Layers in a row make a network.	Các nơ-ron 
 Never send passwords, health details or other people's secrets to a service you do not trust.	Đừng bao giờ gửi mật khẩu, thông tin sức khỏe hay bí mật của người khác cho dịch vụ bạn không tin tưởng.
 New languages	Ngôn ngữ mới
 New to all of this? Start from zero.	Tất cả đều mới mẻ với bạn? Hãy bắt đầu từ số không.
-New: a short film that shows what you can do here.	Mới: một phim ngắn cho thấy bạn có thể làm gì ở đây.
+New: a short film that shows what you can do here.	Mới: một đoạn phim ngắn cho thấy bạn có thể làm gì ở đây.
 Next lesson	Bài tiếp theo
 Nice thought, but it is about the shape.	Nghĩ vậy cũng hay, nhưng đây là nói về hình dạng.
 No	Không
@@ -12725,10 +12725,10 @@ Row {}, column {}: {}	Hàng {}, cột {}: {}
 Rows of one table meet columns of the other. Matching numbers are multiplied and added: a big result means the two are alike.	Hàng của bảng này gặp cột của bảng kia. Các số cùng vị trí được nhân rồi cộng: kết quả lớn nghĩa là hai bên giống nhau.
 Rules or examples	Quy tắc hay ví dụ
 Run it at home or online, and see what leaves.	Chạy ở nhà hoặc trực tuyến, và xem điều gì rời đi.
-Run it on this computer instead	Chạy trên máy này thay vào đó
+Run it on this computer instead	Chuyển sang chạy trên máy này
 Run it yourself	Tự chạy lấy
 Run on Hugging Face	Chạy trên Hugging Face
-Run something first: its calculation appears here	Hãy chạy gì đó trước: phép tính của nó hiện ở đây
+Run something first: its calculation appears here	Hãy chạy gì đó trước: phép tính sẽ hiện ở đây
 Run the model	Chạy mô hình
 Run the model and show where it decides	Chạy mô hình và chỉ ra nơi nó quyết định
 Run the open model on a short sentence and explain what happens inside it.	Chạy mô hình đang mở với một câu ngắn và giải thích điều gì xảy ra bên trong.
@@ -13385,8 +13385,8 @@ Walk through the same model in 3-D.	Dạo bước qua chính mô hình đó tron
 Walking downhill	Đi xuống dốc
 Watch	Xem
 Watch it think	Xem nó suy nghĩ
-Watch the film	Xem phim
-Watch the introduction film	Xem phim giới thiệu
+Watch the film	Xem đoạn phim
+Watch the introduction film	Xem đoạn phim giới thiệu
 Waves	Số sóng
 Waves shown	Số sóng hiển thị
 We cannot say that either.	Điều đó ta cũng không nói được.
@@ -15754,7 +15754,7 @@ Training {} started	Đã bắt đầu huấn luyện {}
 Try a better prompt first. It costs minutes, and it is often enough.	Hãy thử một prompt tốt hơn trước. Chỉ mất vài phút, và thường thế là đủ.
 Try every cut-off and draw the results. This is the ROC curve. A good model bends it to the top left.	Hãy thử mọi ngưỡng và vẽ kết quả ra. Đó là đường cong ROC. Mô hình tốt uốn nó về phía góc trên bên trái.
 Try it on data	Thử nó trên dữ liệu
-Try it there	Thử nó ở đó
+Try it there	Thử ở đó
 Try several values and score each one on the validation pile. Too little is bad, and too much is bad as well.	Thử vài giá trị và chấm điểm từng giá trị trên tập kiểm định. Quá ít thì tệ, mà quá nhiều cũng tệ.
 Try something new?	Thử cái mới?
 Try ten examples. Look for a mistake in the data or the code.	Thử mười ví dụ. Tìm lỗi trong dữ liệu hoặc trong mã.
@@ -19014,7 +19014,7 @@ Not yet.	Chưa đúng.
 Note four things for each run: the data, the settings, the version of the code, and the result.	Hãy ghi bốn điều cho mỗi lần chạy: dữ liệu, thiết lập, phiên bản mã và kết quả.
 Notes for each page	Ghi chú cho mỗi trang
 Nothing can be divided by zero. Check the value under the line first.	Không gì chia được cho 0. Hãy kiểm tra số chia trước.
-Nothing changed	Chưa thay đổi gì
+Nothing changed	Không có gì thay đổi
 Nothing has been read yet	Chưa đọc gì cả
 Nothing in the loop asks about 10.	Trong vòng lặp không có gì hỏi về 10.
 Nothing ran, so there are no steps.	Chưa có gì chạy nên không có bước nào.
@@ -20039,7 +20039,7 @@ Drop here to take it out	Thả vào đây để lấy ra
 Each of these works on a copy with your changes, which then becomes the open model.	Mỗi mục này làm việc trên một bản sao có các thay đổi của bạn, rồi bản sao đó trở thành mô hình đang mở.
 Edit with recipes: remove, prune, teach a fact	Chỉnh sửa bằng công thức: bỏ đi, cắt tỉa, dạy một sự thật
 Editing models	Chỉnh sửa mô hình
-Eight engines, all our own	Tám bộ máy, tất cả do chúng tôi tự làm
+Eight engines, all our own	Tám engine, tất cả do chúng tôi tự làm
 Every model at work in 3-D, on the screen or in a headset. Language models become a world to walk through.	Mọi mô hình đang làm việc trong 3D, trên màn hình hoặc trong kính. Mô hình ngôn ngữ trở thành một thế giới để bạn dạo bước.
 Everything else that can be done to a model.	Mọi việc khác có thể làm với một mô hình.
 Everything put back	Đã đặt mọi thứ về chỗ cũ
@@ -20098,7 +20098,7 @@ Look at two things. Does it do the new job better? And can it still do what it c
 Looking for the behaviour	Đang tìm hành vi
 Make it smaller, change its format, merge it or add a LoRA	Làm nhỏ lại, đổi định dạng, gộp hoặc thêm LoRA
 Make more changes. How big does the list get?	Hãy làm thêm thay đổi. Danh sách lớn đến đâu?
-Makes models smaller, changes their format, merges them and adds adapters.	Làm mô hình nhỏ lại, đổi định dạng, gộp chúng và thêm bộ điều hợp.
+Makes models smaller, changes their format, merges them and adds adapters.	Làm mô hình nhỏ lại, đổi định dạng, gộp chúng và thêm adapter.
 Many at once	Nhiều cùng lúc
 Measure both	Đo cả hai
 Measuring both models	Đang đo cả hai mô hình
@@ -20107,7 +20107,7 @@ Middle of the brush	Tâm cọ
 Mindbreaker	Mindbreaker
 Mindbreaker: move, silence or change any part of any model, and see what it does.	Mindbreaker: di chuyển, tắt hoặc thay đổi bất kỳ phần nào của bất kỳ mô hình nào và xem điều gì xảy ra.
 ModelDive cannot run this kind of model, so changes are made without a try. They can still be saved.	ModelDive không chạy được loại mô hình này, nên các thay đổi được thực hiện mà không chạy thử. Bạn vẫn có thể lưu chúng.
-Models in 3-D	Mô hình trong 3D
+Models in 3-D	Mô hình 3D
 Move a piece	Di chuyển một mảnh
 My own texts	Văn bản của tôi
 No change helped with examples it had not seen, so the model stays as it was.	Không thay đổi nào giúp ích với những ví dụ nó chưa thấy, nên mô hình giữ nguyên như cũ.
@@ -20159,7 +20159,7 @@ Seeing how it does now	Đang xem hiện giờ nó làm tốt đến đâu
 Seeing your examples through the model	Đang xem các ví dụ của bạn qua mô hình
 Separation	Độ tách biệt
 Set to	Đặt thành
-Shows what an answer relies on, how healthy the weights are and how good the model is.	Cho thấy câu trả lời dựa vào đâu, trọng số có khỏe không và mô hình tốt đến mức nào.
+Shows what an answer relies on, how healthy the weights are and how good the model is.	Cho thấy câu trả lời dựa vào đâu, trọng số có ổn không và mô hình tốt đến mức nào.
 Silence it	Tắt đi
 Silence the column	Tắt cột
 Silence the row	Tắt hàng
@@ -20346,7 +20346,7 @@ Connect the assistant here.	Kết nối trợ lý ở đây.
 Copy a line to try it in a terminal.	Sao chép một dòng để thử trong terminal.
 Copy the commands that start it there.	Sao chép các lệnh khởi động nó ở đó.
 Drag blocks onto the canvas and connect them.	Kéo các khối vào bảng vẽ và nối chúng lại.
-Drag the pieces of a model, change its weights, teach it with your data, and compare both answers. The original file never changes.	Kéo các mảnh của mô hình, đổi trọng số, dạy nó bằng dữ liệu của bạn rồi so sánh hai câu trả lời. Tệp gốc không bao giờ thay đổi.
+Drag the pieces of a model, change its weights, teach it with your data, and compare both answers. The original file never changes.	Kéo các phần của mô hình, đổi trọng số, dạy nó bằng dữ liệu của bạn rồi so sánh hai câu trả lời. Tệp gốc không bao giờ thay đổi.
 Drop a file here, or write the name of a dataset.	Thả một tệp vào đây, hoặc viết tên một tập dữ liệu.
 Drop a picture here, or use the example.	Thả một hình ảnh vào đây, hoặc dùng ví dụ.
 Drop a recording here, or use the example.	Thả bản ghi âm vào đây, hoặc dùng ví dụ.
@@ -20356,7 +20356,7 @@ Drop your own file here, or keep the example.	Thả tệp của bạn vào đây
 Every block is a part of your model. Drag one away to take it out, or to a new place.	Mỗi khối là một phần của mô hình bạn. Kéo một khối ra xa để bỏ nó, hoặc sang chỗ mới.
 Every dot is one thing, every line a link. Pull to look around, click a dot to choose it.	Mỗi chấm là một thứ, mỗi đường là một liên kết. Kéo để nhìn quanh, bấm vào một chấm để chọn.
 Every number gives another picture. Press for the next one.	Mỗi con số cho một hình khác. Nhấn để xem hình tiếp theo.
-Every page shows you around	Trang nào cũng dẫn bạn đi một vòng
+Every page shows you around	Trang nào cũng tự hướng dẫn cách dùng
 Every part of the model is a box. Click one to read what it does.	Mỗi phần của mô hình là một ô. Bấm vào một ô để đọc xem nó làm gì.
 Every place in this landscape is a slightly different model.	Mỗi chỗ trong phong cảnh này là một mô hình hơi khác một chút.
 Every point is a word. Hold and pull to turn the cloud.	Mỗi điểm là một từ. Giữ và kéo để xoay đám mây.
@@ -20673,3 +20673,274 @@ loudness	độ to
 {}: {} features at {} places	{}: {} đặc trưng tại {} vị trí
 Press the path to walk there. The left stick walks too.	Nhấn vào lối đi để đi tới đó. Cần trái cũng dùng để đi.
 Computed for real on your computer	Được tính thật trên máy tính của bạn
+A	A
+A and T hold each other with two hydrogen bonds.	A và T giữ nhau bằng hai liên kết hydro.
+A band of pieces {} bases long. The longest pieces stay nearest the top.	Một vạch gồm các đoạn dài {} base. Đoạn càng dài càng nằm gần phía trên.
+A mutation is one of {}	Đột biến phải là một trong các loại: {}
+A new strand, written base by base as the partner of the one above it.	Một mạch mới, được tổng hợp từng base một theo nguyên tắc bổ sung với mạch phía trên.
+A primer sticks here.	Mồi bám vào đây.
+A red corner marks a row that is unlike its group: point at it to see why.	Góc đỏ đánh dấu hàng không giống nhóm của nó: chỉ vào để xem lý do.
+A restriction site: one enzyme's own word.	Vị trí cắt giới hạn: “từ” riêng của một enzyme.
+A restriction site: the six letters one enzyme recognises. It cuts inside its own word, nowhere else.	Vị trí cắt giới hạn: sáu chữ cái mà một enzyme nhận ra. Nó chỉ cắt bên trong “từ” của mình, không cắt ở đâu khác.
+A sequence may only hold the letters A, C, G and T (U is read as T).	Trình tự chỉ được chứa các chữ cái A, C, G và T (U được đọc là T).
+A sequence must be between 1 and {} letters long.	Trình tự phải dài từ 1 đến {} chữ cái.
+A small board with the numbers of this place	Một bảng nhỏ với các con số của nơi này
+A: adenine	A: adenine
+Add a letter	Thêm một chữ cái
+Alignment tab	Thẻ Căn chỉnh
+All rows	Tất cả các hàng
+Already written.	Đã tổng hợp xong.
+Amino acid {} of the chain: {} ({}).	Axit amin thứ {} của chuỗi: {} ({}).
+Amino acid {} of the chain: {} ({}). {}	Axit amin thứ {} của chuỗi: {} ({}). {}
+An intron: it begins with GU and ends with AG. The spliceosome bends it into a loop, cuts it out and throws it away.	Một intron: bắt đầu bằng GU và kết thúc bằng AG. Thể cắt nối uốn nó thành vòng, cắt ra rồi bỏ đi.
+Another model, dataset or method	Mô hình, tập dữ liệu hoặc phương pháp khác
+Another way to arrange the model	Cách sắp xếp mô hình khác
+Arrange the rows	Sắp xếp các hàng
+Ask the assistant about what you see	Hỏi trợ lý về những gì bạn đang thấy
+At base {}	Tại base {}
+Base {} of the sequence: {} ({}). {}	Base {} của trình tự: {} ({}). {}
+Bring everything back into sight	Đưa mọi thứ trở lại tầm nhìn
+Built-in examples and models on this computer	Ví dụ có sẵn và các mô hình trên máy này
+C: cytosine	C: cytosine
+CRISPR-Cas9	CRISPR-Cas9
+Cas9	Cas9
+Cas9: the enzyme that holds the guide RNA. It only cuts where the guide matches and an NGG tag stands next to it.	Cas9: enzyme giữ RNA dẫn đường. Nó chỉ cắt ở nơi RNA dẫn đường khớp và có đoạn NGG nằm ngay cạnh.
+Change a letter	Thay một chữ cái
+Change the size of what you see	Đổi kích thước của thứ bạn đang xem
+Change the words, the picture or the numbers it is given	Đổi từ ngữ, hình ảnh hoặc các con số đưa vào mô hình
+Change what goes in	Đổi đầu vào
+Choose nothing	Bỏ chọn tất cả
+Columns: {}	Cột: {}
+Compare two sequences	So sánh hai trình tự
+Comparing sequences is already done on the Alignment tab, with the table traced step by step. This process only hands the sequence over.	Việc so sánh trình tự đã có ở thẻ Căn chỉnh, kèm bảng tính được trình bày từng bước. Quá trình này chỉ chuyển trình tự sang đó.
+DNA letters (A, C, G, T)	Các chữ cái DNA (A, C, G, T)
+DNA polymerase	DNA polymerase
+DNA polymerase: it reads the old strand and lays down the matching base, always working in one direction.	DNA polymerase: nó đọc mạch cũ và đặt base bổ sung vào, luôn làm việc theo một chiều.
+DNA replication	Nhân đôi DNA
+DNA, RNA and proteins at work, letter by letter	DNA, RNA và protein hoạt động ra sao, từng chữ cái một
+DNA, RNA, protein synthesis, mutations and lab work, step by step in 3-D	DNA, RNA, tổng hợp protein, đột biến và thí nghiệm, từng bước trong 3D
+Done: these are its pieces	Xong: đây là các mảnh của nó
+Draw with the beam; let go and it runs	Viết bằng tia; thả ra là chạy
+E	E
+Each amber line is a pair of water-fearing parts that have come to touch. This is a simplified grid model of folding, not a prediction of the real structure.	Mỗi đường màu hổ phách là một cặp phần kỵ nước đã chạm vào nhau. Đây là mô hình gấp cuộn đơn giản hóa trên lưới, không phải dự đoán về cấu trúc thật.
+Each ball is one point of the network; the lines are its links. Linked points pull each other close. A larger ball has more links.	Mỗi quả cầu là một điểm của mạng; các đường là liên kết của nó. Những điểm có liên kết kéo nhau lại gần. Quả cầu càng lớn thì càng nhiều liên kết.
+Each card is one row. Each column is one group; read it from top to bottom.	Mỗi thẻ là một hàng. Mỗi cột là một nhóm; hãy đọc từ trên xuống dưới.
+Each card is one row. Rows that are alike stand close together.	Mỗi thẻ là một hàng. Các hàng giống nhau đứng gần nhau.
+Each card is one row. The columns go from left to right by “{}”; read each one from top to bottom.	Mỗi thẻ là một hàng. Các cột đi từ trái sang phải theo “{}”; đọc mỗi cột từ trên xuống dưới.
+Each card is one row. Time runs from left to right, and each lane is one group.	Mỗi thẻ là một hàng. Thời gian chạy từ trái sang phải, và mỗi làn là một nhóm.
+Each island is one colour group. Islands are moved apart so that none covers another.	Mỗi hòn đảo là một nhóm màu. Các đảo được tách ra để không che nhau.
+Each island is one group of rows found alike. Islands are moved apart so that none covers another.	Mỗi hòn đảo là một nhóm các hàng giống nhau. Các đảo được tách ra để không che nhau.
+Each island is one label. Islands are moved apart so that none covers another.	Mỗi hòn đảo là một nhãn. Các đảo được tách ra để không che nhau.
+Every cycle doubles what is there: one becomes two, two become four, and so on.	Mỗi chu kỳ nhân đôi số lượng đang có: một thành hai, hai thành bốn, cứ thế tiếp tục.
+Every dot is one member and every line joins two that belong together. In each layer every member asks its neighbours once more	Mỗi chấm là một thành viên và mỗi đường nối hai thành viên có quan hệ. Ở mỗi lớp, mọi thành viên lại hỏi các thành viên bên cạnh thêm một lần nữa
+Every piece has a number in the vocabulary	Mỗi mảnh có một số trong bộ từ vựng
+Every place there is, and what each one shows	Tất cả những nơi bạn có thể đến, và mỗi nơi cho thấy gì
+Every word stands on the ring. Each floor is one layer: it looks back at the words before and prepares the next one	Mỗi từ đứng trên vòng. Mỗi tầng là một lớp: nó nhìn lại các từ phía trước và chuẩn bị từ tiếp theo
+Everything in front of you again	Đưa mọi thứ về trước mặt bạn
+Explain it as if I were new to this	Giải thích như thể tôi mới làm quen với chủ đề này
+Faster	Nhanh hơn
+Fly through it: point where to go and push the stick	Bay qua mô hình: chỉ hướng muốn đến rồi đẩy cần
+Folding (simplified model)	Gấp cuộn (mô hình đơn giản hóa)
+From part to part, each explained, with the rest in view	Đi từ phần này sang phần khác, phần nào cũng được giải thích, vẫn thấy các phần còn lại
+G and C hold each other with three hydrogen bonds, which makes that pair the stronger one.	G và C giữ nhau bằng ba liên kết hydro, nên cặp này bền hơn.
+G: guanine	G: guanine
+Go one change back or forward	Lùi hoặc tiến một thay đổi
+Groups found by likeness, with their rows: {}	Các nhóm tìm được theo độ giống nhau, kèm số hàng: {}
+Helicase	Helicase
+Helicase: the wedge that runs between the two strands and prises them apart, one base pair at a time.	Helicase: chiếc nêm chạy giữa hai mạch và tách chúng ra, từng cặp base một.
+Hide, isolate, compare, resize, save	Ẩn, chỉ hiện một phần, so sánh, đổi kích thước, lưu
+Hold everything still, then let it go on	Dừng mọi thứ lại, rồi cho chạy tiếp
+How it looks	Giao diện hiển thị
+How much is drawn: less is faster	Vẽ nhiều hay ít: càng ít càng nhanh
+How to read it	Cách đọc hình này
+How your own room and the model fit together	Căn phòng thật của bạn và mô hình kết hợp với nhau ra sao
+It asks for your OK in the ModelDive window	Nó xin bạn đồng ý trong cửa sổ ModelDive
+It begins with noise and takes a little of it away at every step, until the picture is there	Bắt đầu từ nhiễu và mỗi bước bớt đi một ít, cho đến khi hiện ra bức ảnh
+It fears water, so folding pulls it inside.	Nó kỵ nước, nên khi gấp cuộn nó bị kéo vào bên trong.
+It is happy in water, so it stays on the outside.	Nó ưa nước, nên nó ở lại bên ngoài.
+It knows the place you are in and the part you chose	Nó biết bạn đang ở đâu và đã chọn phần nào
+Its partner on the other strand: {} ({}).	Base bắt cặp trên mạch kia: {} ({}).
+Its reverse complement: the same piece read from the other end.	Trình tự bổ sung đảo ngược: vẫn đoạn đó nhưng đọc từ đầu kia.
+Journey	Hành trình
+Keep it fixed where it is	Giữ cố định tại chỗ
+Keep models side by side and join their parts	Đặt các mô hình cạnh nhau và nối các phần của chúng
+Keep this run and see the next one beside it	Giữ lần chạy này và xem lần tiếp theo ở bên cạnh
+Labels, with their rows: {}	Các nhãn, kèm số hàng: {}
+Large cities and where they are on the globe, as three numbers.	Các thành phố lớn và vị trí của chúng trên địa cầu, dưới dạng ba con số.
+Let it turn slowly by itself	Để nó tự xoay chậm
+Let it work on what goes in, and watch	Cho nó xử lý đầu vào và quan sát
+Letter {} of this strand: {} ({}).	Chữ cái thứ {} của mạch này: {} ({}).
+Letters that often stand together are joined	Các chữ cái thường đi cùng nhau sẽ được gộp lại
+Ligase	Ligase
+Ligase: it seals the gaps between the pieces into one unbroken strand.	Ligase: nó hàn kín các khe giữa những đoạn, tạo thành một mạch liền.
+Likeness is measured by: {}. Placed by {}.	Độ giống nhau được đo bằng: {}. Vị trí do {} quyết định.
+Make it comfortable for you	Điều chỉnh cho bạn thấy thoải mái
+Mutation	Đột biến
+Named colours, each with its red, green and blue from 0 to 255.	Các màu có tên, mỗi màu kèm giá trị đỏ, lục và lam từ 0 đến 255.
+No value	Không có giá trị
+One Okazaki fragment.	Một đoạn Okazaki.
+One copy of the piece. After this step the tube holds {} of them.	Một bản sao của đoạn DNA. Sau bước này, trong ống có {} bản.
+One part alone	Chỉ một phần
+One part of what you were looking at, by itself	Một phần của thứ bạn đang xem, tách riêng ra
+One strand of the piece, loose in the hot water.	Một mạch của đoạn DNA, trôi tự do trong nước nóng.
+One turn of the double helix: two backbones winding round each other, with a pair of bases on every rung.	Một vòng của chuỗi xoắn kép: hai khung xoắn quanh nhau, mỗi bậc thang là một cặp base.
+One word back or on	Lùi hoặc tiến một từ
+Only one kind of part, such as the experts	Chỉ một loại bộ phận, chẳng hạn các expert
+Open or fold the parts of a layer	Mở ra hoặc gập lại các phần của một lớp
+Other groups	Các nhóm khác
+P	P
+PAM	PAM
+PCR	PCR
+Press Home again to leave this place	Nhấn Trang chủ lần nữa để rời khỏi đây
+Press again to go home	Nhấn lần nữa để về trang chủ
+Put the model on your table or floor	Đặt mô hình lên bàn hoặc sàn nhà của bạn
+Put what is chosen out of sight	Ẩn phần đang chọn
+RNA polymerase	RNA polymerase
+RNA polymerase: it holds the bubble open, reads one strand and threads the new RNA out behind it.	RNA polymerase: nó giữ cho DNA mở ra, đọc một mạch và đẩy sợi RNA mới ra phía sau.
+Remember how things stand now	Ghi nhớ trạng thái hiện tại
+Remember this part to come back to it	Ghi nhớ phần này để sau quay lại
+Remove a letter	Xóa một chữ cái
+Restriction digest and gel	Cắt giới hạn và điện di trên gel
+Rows unlike their group: {}	Các hàng không giống nhóm của chúng: {}
+Run a process of life	Chạy một quá trình của sự sống
+See the whole from outside again	Lại xem toàn thể từ bên ngoài
+Set up the assistant once in the ModelDive window	Thiết lập trợ lý một lần trong cửa sổ ModelDive
+Short English sentences about animals, food, music and space, to see whether the ones about the same thing end up together.	Các câu tiếng Anh ngắn về động vật, đồ ăn, âm nhạc và vũ trụ, để xem những câu cùng chủ đề có tụ lại với nhau không.
+Short lessons with moving pictures	Bài học ngắn có hình chuyển động
+Short messages from customers, sorted by what they ask for.	Tin nhắn ngắn của khách hàng, phân loại theo điều họ yêu cầu.
+Show as a map	Hiện dưới dạng bản đồ
+Show as a table	Hiện dưới dạng bảng
+Show only what is chosen	Chỉ hiện phần đang chọn
+Slower	Chậm hơn
+Splicing	Cắt nối RNA
+Stand among the parts, one layer at a time	Đứng giữa các phần, mỗi lần một lớp
+Stand among the parts; walk away from them to come out	Đứng giữa các phần; đi ra xa để thoát ra
+Step by step, worked out from the letters	Từng bước một, tính ra từ các chữ cái
+Step out and see the whole	Bước ra ngoài và xem toàn thể
+T: thymine	T: thymine
+TATA box	Hộp TATA
+Take the headset off the model and go back to the page	Tháo kính khỏi mô hình và quay lại trang
+Taken out by hand: {}	Số hàng bỏ ra bằng tay: {}
+The A site: where a new tRNA arrives and is checked against the codon.	Vị trí A: nơi tRNA mới đi vào và được đối chiếu với codon.
+The DNA Cas9 is aimed at.	Đoạn DNA mà Cas9 nhắm tới.
+The DNA with the words the enzymes look for marked on it.	Đoạn DNA có đánh dấu những “từ” mà các enzyme tìm kiếm.
+The E site: where a tRNA that has given up its amino acid leaves.	Vị trí E: nơi tRNA rời đi sau khi đã nhường axit amin của mình.
+The P site: where the tRNA holding the growing chain sits.	Vị trí P: nơi có tRNA đang giữ chuỗi đang dài ra.
+The PAM tag that lets Cas9 cut.	Đoạn PAM cho phép Cas9 cắt.
+The PAM: any base, then two G's. Cas9 will not cut without it, which is what keeps it off its own guide-making DNA.	PAM: một base bất kỳ rồi đến hai chữ G. Không có nó thì Cas9 không cắt, nhờ vậy nó không cắt chính đoạn DNA tạo ra RNA dẫn đường của mình.
+The TATA box: a short word in the DNA that says a gene begins nearby. The polymerase holds on here.	Hộp TATA: một “từ” ngắn trong DNA báo rằng gần đó có một gen bắt đầu. Polymerase bám vào đây.
+The amino acid this tRNA carries: {} ({}). The codon {} asks for it.	Axit amin mà tRNA này mang: {} ({}). Codon {} gọi đến nó.
+The bars on a card, from low to high: {}	Các thanh trên thẻ, từ thấp đến cao: {}
+The body of the tRNA: one folded RNA strand, shaped like an L.	Thân của tRNA: một mạch RNA gấp lại thành hình chữ L.
+The break Cas9 made.	Vết cắt do Cas9 tạo ra.
+The calculation itself, step by step	Chính phép tính, từng bước một
+The cap: a modified G stuck on the front of the copy. The ribosome looks for it.	Mũ: một chữ G đã biến đổi gắn ở đầu bản sao. Ribosome tìm đến nó.
+The colour is the group found by likeness.	Màu là nhóm tìm được theo độ giống nhau.
+The colour is: {}.	Màu thể hiện: {}.
+The cutting half of Cas9: two blades, one for each strand, which is why the break goes clean through.	Phần cắt của Cas9: hai lưỡi, mỗi lưỡi cắt một mạch, nhờ vậy cả hai mạch đứt hẳn.
+The gel: an electric current pulls the pieces through a mesh. Short pieces slip through faster, so they end up further down.	Gel: dòng điện kéo các đoạn qua một tấm lưới. Đoạn ngắn lọt qua nhanh hơn nên đi xuống xa hơn.
+The gene in its double helix. The lower strand is the one the polymerase reads.	Gen trong chuỗi xoắn kép. Mạch dưới là mạch mà polymerase đọc.
+The guide RNA: twenty letters written to match this one place in the whole genome.	RNA dẫn đường: hai mươi chữ cái được viết để khớp với đúng một nơi này trong cả hệ gen.
+The language of everything you read here	Ngôn ngữ của mọi thứ bạn đọc ở đây
+The large subunit of the ribosome: it ties each new amino acid to the chain and lets the chain out through a tunnel.	Tiểu đơn vị lớn của ribosome: nó nối từng axit amin mới vào chuỗi và cho chuỗi đi ra qua một đường hầm.
+The larger cards are the most typical rows of their group.	Các thẻ lớn hơn là những hàng tiêu biểu nhất của nhóm.
+The letter that was changed, added or removed. Everything the change did to the protein follows from here.	Chữ cái bị thay, được thêm hoặc bị xóa. Mọi thay đổi ở protein đều bắt nguồn từ đây.
+The letter that was changed.	Chữ cái bị thay.
+The light that runs along the lines	Ánh sáng chạy dọc theo các đường
+The messenger RNA as it is written: the same letters as the upper strand, with U in place of T.	RNA thông tin đang được tổng hợp: các chữ cái giống mạch trên, chỉ khác là U thay cho T.
+The messenger RNA, read three letters at a time.	RNA thông tin, được đọc ba chữ cái một lần.
+The names written on the parts	Tên ghi trên các phần
+The number picks a row of values: that is what the model reads	Con số chọn ra một hàng giá trị: đó là thứ mô hình đọc
+The other strand: the heat has broken every hydrogen bond between them.	Mạch kia: nhiệt đã làm đứt mọi liên kết hydro giữa hai mạch.
+The picture is cut into tiles, and the words look at them to find the answer	Bức ảnh được cắt thành các ô, và các từ nhìn vào các ô để tìm câu trả lời
+The picture is cut into tiles. Each floor is one layer in which the tiles look at each other	Bức ảnh được cắt thành các ô. Mỗi tầng là một lớp, trong đó các ô nhìn lẫn nhau
+The piece of DNA being copied, between the two primers.	Đoạn DNA đang được sao chép, nằm giữa hai mồi.
+The poly-A tail: a long run of A's that keeps the copy alive longer in the cell.	Đuôi poly-A: một dãy dài các chữ A giúp bản sao tồn tại lâu hơn trong tế bào.
+The position must lie in 1–{}	Vị trí phải nằm trong khoảng 1–{}
+The raw RNA copy of the gene, exons and introns together.	Bản sao RNA thô của gen, gồm cả exon và intron.
+The same input once more	Chạy lại với cùng đầu vào
+The second backbone, running the opposite way to the first.	Khung thứ hai, chạy ngược chiều với khung thứ nhất.
+The sequence after the change.	Trình tự sau khi thay đổi.
+The sequence as it was.	Trình tự ban đầu.
+The sequence you have.	Trình tự bạn đang có.
+The small subunit: it holds the messenger RNA and checks that each tRNA really fits the codon.	Tiểu đơn vị nhỏ: nó giữ RNA thông tin và kiểm tra xem mỗi tRNA có thật sự khớp với codon không.
+The small tiles are the other rows.	Các ô nhỏ là những hàng còn lại.
+The sound flows from one side to the other, and each layer hears more of what it means	Âm thanh chảy từ bên này sang bên kia, và mỗi lớp nghe ra thêm ý nghĩa của nó
+The sugar-and-phosphate backbone: the rail the bases hang from.	Khung đường-phosphate: thanh ray mà các base gắn vào.
+The twenty letters the guide RNA matches.	Hai mươi chữ cái khớp với RNA dẫn đường.
+The whole set has {} rows; a part of them is here.	Toàn bộ tập có {} hàng; ở đây là một phần.
+There is no process called {}	Không có quá trình nào tên là {}
+Thinking	Đang suy nghĩ
+This intron is being cut out now.	Intron này đang được cắt bỏ.
+This is the TATA box of the promoter.	Đây là hộp TATA của promoter.
+This is the codon being read now.	Đây là codon đang được đọc.
+This is the start codon, AUG.	Đây là codon mở đầu, AUG.
+This is the stop codon: no amino acid fits it.	Đây là codon kết thúc: không có axit amin nào ứng với nó.
+This letter has no partner of its own.	Chữ cái này không có base bắt cặp.
+This part is the gene that is copied.	Phần này là gen được sao chép.
+This piece is an exon and stays in the finished copy.	Đoạn này là exon và được giữ lại trong bản sao hoàn chỉnh.
+This piece is an intron and will be cut out.	Đoạn này là intron và sẽ bị cắt bỏ.
+Transcription	Phiên mã
+Travel with a word up through the layers	Đi lên qua các lớp cùng một từ
+Turn it up or down and run again	Tăng hoặc giảm rồi chạy lại
+Typical of its group: among the closest to its middle	Tiêu biểu cho nhóm: thuộc các hàng gần tâm nhóm nhất
+Typical rows: {}	Các hàng tiêu biểu: {}
+U: uracil, in RNA	U: uracil, có trong RNA
+Unlike its group: {} of the {} rows most like it are in “{}”	Không giống nhóm của nó: {1} trong số {2} hàng giống nó nhất thuộc “{3}”
+Unusual: it stands far from every other row	Khác thường: nó nằm xa mọi hàng khác
+What can I do	Tôi có thể làm gì
+What does this part do?	Phần này làm gì?
+What goes in is on the left. It passes through one layer after the other, and the answer comes out on the right	Đầu vào ở bên trái. Nó đi qua lần lượt từng lớp, và câu trả lời ra ở bên phải
+What the colours stand for	Các màu thể hiện điều gì
+What you can do with what is in front of you	Những gì bạn có thể làm với thứ trước mặt
+Where both strands are cut: three bases in from the PAM. The cell must now repair it.	Nơi cả hai mạch bị cắt: cách PAM ba base. Giờ tế bào phải sửa chỗ này.
+Which parts the answer depended on most	Câu trả lời phụ thuộc nhiều nhất vào những phần nào
+Why is the answer this one?	Vì sao câu trả lời lại là thế này?
+Write your own question	Viết câu hỏi của riêng bạn
+You are outside again	Bạn lại ở bên ngoài
+Your text, letter by letter	Văn bản của bạn, từng chữ cái
+a few words and {} numbers	vài từ và {} con số
+a few words and {} numbers, with a label	vài từ và {} con số, có nhãn
+a long text	văn bản dài
+a long text with a label	văn bản dài có nhãn
+a picture	hình ảnh
+a picture with a label	hình ảnh có nhãn
+a short text	văn bản ngắn
+a short text with a label	văn bản ngắn có nhãn
+a sound	âm thanh
+a sound with a label	âm thanh có nhãn
+adenine	adenine
+base {}	base {}
+blades	lưỡi cắt
+cap	mũ
+cut	vết cắt
+cytosine	cytosine
+frameshift	dịch khung
+gel	gel
+guanine	guanine
+intron	intron
+intron being cut	intron đang bị cắt
+large subunit	tiểu đơn vị lớn
+missense	sai nghĩa
+nonsense	vô nghĩa
+one point of a network, linked to others	một điểm của mạng, nối với các điểm khác
+pair number	cặp số
+pieces in all	mảnh tất cả
+poly-A	poly-A
+site	vị trí cắt
+small subunit	tiểu đơn vị nhỏ
+start codon lost	mất codon mở đầu
+thymine	thymine
+unknown base	base không xác định
+uracil	uracil
+values in {} columns	giá trị trong {} cột
+{} bases	{} base
+{} bp	{} bp
+{} buried pairs	{} cặp vùi bên trong
+{} copies	{} bản sao
+{} letters	{} chữ cái
+{} numbers with a label	{} con số có nhãn
+{} of the anticodon. It pairs with the codon's own base, which is how the right amino acid is chosen.	{} của anticodon. Nó bắt cặp với base của codon, nhờ vậy axit amin được chọn đúng.
+{} rows. One row is {}.	{} hàng. Mỗi hàng là {}.
+{}, with the rows of each: {}	{}, kèm số hàng của từng nhóm: {}
+Protein synthesis	Tổng hợp protein

@@ -11,7 +11,7 @@ A file	ファイル
 A picture (png, jpg, heic…) — or drop one here	画像（png、jpg、heic…）— またはここにドロップ
 A prompt to look at	調べるプロンプト
 A sentence to translate	翻訳する文
-API key	APIキー
+API key	API キー
 About	このアプリについて
 Activation patching	アクティベーションパッチング
 Add your {} API key below (it stays in your Keychain).	下に {} のAPIキーを入力してください（キーチェーンに保存されます）。
@@ -39,7 +39,7 @@ Back to average	平均に戻す
 Bandwidth	帯域幅
 Benchmark	ベンチマーク
 Bits per token	トークンあたりのビット数
-Built in Rust, with no third-party code: its own engine, file readers, chat templates and interface.	Rust製で、サードパーティのコードは使っていません。エンジン、ファイルリーダー、チャットテンプレート、インターフェースはすべて自前です。
+Built in Rust, with no third-party code: its own engine, file readers, chat templates and interface.	Rust 製で、サードパーティのコードは使っていません。エンジン、ファイルリーダー、チャットテンプレート、インターフェースはすべて自前です。
 Bytes read per generated token	生成トークンあたりの読み取りバイト数
 CHOICES	候補
 CONFIDENCE	確信度
@@ -99,7 +99,7 @@ Encoding the sentence	文をエンコード中
 Endpoint latency	エンドポイントのレイテンシ
 Endpoint: {} · {} (change it in Settings → Assistant)	エンドポイント: {} · {}（設定 → アシスタントで変更できます）
 Engine	エンジン
-Engine failed: {}	エンジンの起動に失敗: {}
+Engine failed: {}	エンジンの起動に失敗：{}
 Estimates from the file; load the engine for exact numbers.	ファイルからの推定値です。正確な数値はエンジンを読み込むと得られます。
 Every head of the chosen layer, small; click one to see it large. Rows are the token looking, columns the tokens it looks at.	選んだ層のすべてのヘッドを小さく表示します。クリックすると拡大します。行は見ている側のトークン、列は見られている側のトークンです。
 Every tensor is read once. Problems are listed first; the chart shows how a measure changes through the layers.	各テンソルを1回ずつ読みます。問題が先に一覧表示され、グラフは指標が層を通じてどう変わるかを示します。
@@ -113,7 +113,7 @@ Explain how attention works in one paragraph.	アテンションの仕組みを1
 Explain the Heads view: what kinds of attention heads this model has, where they sit, and what that tells us about how it works.	ヘッドのビューを説明してください。このモデルにはどんな種類のアテンションヘッドがあり、どこにあって、それがモデルの動作について何を示しているのか。
 Explain this	これを説明
 Explain what the current view is showing me.	現在のビューが何を表示しているか説明してください。
-Export…	書き出し…
+Export…	エクスポート…
 Feature size: how large each patch's vector has grown after this layer. Big values mark patches the model found a lot to say about.	特徴量の大きさ: この層の後で各パッチのベクトルがどれだけ大きくなったか。値が大きいパッチは、モデルが多くの情報を見出した場所です。
 Fetching {} rows {}–{}	{} の行 {}–{} を取得中
 Filter tensors	テンソルを絞り込む
@@ -219,7 +219,7 @@ Look inside	内部を見る
 Look inside a model	モデルの中をのぞく
 Looking up…	検索中…
 MATH	数学
-Made by Afify Enterprises · {}	制作 Afify Enterprises · {}
+Made by Afify Enterprises · {}	制作：Afify Enterprises · {}
 Mapping the vocabulary into a galaxy	語彙を銀河にマッピング中
 Mean	平均
 Mean size	平均の大きさ
@@ -270,9 +270,9 @@ Only in this model	このモデルのみ
 Open a model file or folder: safetensors, GGUF, PyTorch, ONNX, NumPy or MLX. ModelDive reads it in place, without loading it all into memory, and runs it with its own engine.	モデルのファイルまたはフォルダを開きます: safetensors、GGUF、PyTorch、ONNX、NumPy、MLX。ModelDive はすべてをメモリに読み込まずにその場で読み、独自のエンジンで実行します。
 Open a model to see what it needs.	モデルを開くと、必要なものが表示されます。
 Open a model…	モデルを開く…
-Open any AI model and look inside it: its files, architecture and weights, the tokenizer and embeddings, and what happens inside while it runs — attention, the logit lens, attribution, experts, patching, steering and a live view of every step. One native app with its own engine, reading models in place without loading them all into memory.	あらゆるAIモデルを開いて中をのぞけます。ファイル、アーキテクチャ、重み、トークナイザーと埋め込み、そして実行中に内部で起きていること — アテンション、ロジットレンズ、アトリビューション、エキスパート、パッチング、ステアリング、各ステップのライブ表示。独自エンジンを備えた1つのネイティブアプリで、モデル全体をメモリに読み込まずにその場で読みます。
+Open any AI model and look inside it: its files, architecture and weights, the tokenizer and embeddings, and what happens inside while it runs — attention, the logit lens, attribution, experts, patching, steering and a live view of every step. One native app with its own engine, reading models in place without loading them all into memory.	あらゆる AI モデルを開いて中をのぞけます。ファイル、アーキテクチャ、重み、トークナイザーと埋め込み、そして実行中に内部で起きていること — アテンション、ロジットレンズ、アトリビューション、エキスパート、パッチング、ステアリング、各ステップのライブ表示。独自エンジンを備えた 1 つのネイティブアプリで、モデル全体をメモリに読み込まず、元の場所のまま読み取ります。
 Open source · MIT License	オープンソース · MIT License
-OpenAI-compatible	OpenAI互換
+OpenAI-compatible	OpenAI 互換
 Opening	開いています
 Open…	開く…
 Optional instructions for the model	モデルへの指示（任意）
@@ -376,7 +376,7 @@ Size on disk	ディスク上のサイズ
 Skewness	歪度
 Smallest	最小
 Something went wrong: {}	問題が発生しました: {}
-Speaks	API形式
+Speaks	API 形式
 Spectrum	スペクトル
 Speech to text	音声認識
 Speed	速度
@@ -577,7 +577,7 @@ paste the key	キーを貼り付け
 paste your key	キーを貼り付け
 patch row {}, column {}\n{}% of the attention · click to ask what this patch looks at	パッチ 行 {}、列 {}\nアテンションの {}% · クリックするとこのパッチの注目先を調べます
 physical common sense: which way to do something	物理的な常識: 何かをするのに適した方法はどれか
-previous token	直前トークン
+previous token	直前のトークン
 probability	確率
 prompt	プロンプト
 prompt tokens (pp)	プロンプトのトークン数（pp）
@@ -612,7 +612,7 @@ the current token gives it {}% of its attention	現在のトークンはアテ�
 the model's needs	モデルの必要量
 the prompt is read in one pass; press play to follow the answer	プロンプトは1回のパスで読まれます。再生を押すと回答を追えます
 thinking…	考え中…
-this service needs an API key	このサービスにはAPIキーが必要
+this service needs an API key	このサービスには API キーが必要
 tick rows to compare	比較する行にチェック
 token {}	トークン {}
 token {} · {}% sure · {} bits of doubt\n{}	トークン {} · 確信 {}% · 迷い {} ビット\n{}
@@ -862,7 +862,7 @@ normalisation	正規化
 output gate	出力ゲート
 pooling	プーリング
 press Run to send the input through the network	実行を押すと入力がネットワークを流れます
-recurrent	再帰
+recurrent	再帰型
 reset gate	リセットゲート
 saw	のこぎり波
 shape	形状
@@ -1399,7 +1399,7 @@ position {} reads input steps {}–{} ({} steps)	位置 {} は入力ステップ
 working out which steps each layer reads…	各層が読むステップを計算中…
 PER STEP	ステップごと
 rerun on each padded prefix	パディングした各接頭辞で再実行
-Western digits	西洋数字
+Western digits	算用数字
 Show numbers with 0–9 even in languages whose locale writes its own digits (Arabic, Persian, Bangla).	独自の数字を使うロケールの言語（アラビア語、ペルシア語、ベンガル語）でも数字を 0–9 で表示します。
 Use 0–9	0–9 を使う
 Read from this file's quantised weights	このファイルの量子化された重みから読み取り
@@ -1462,7 +1462,7 @@ Close	閉じる
 Every stored run, to compare two of the same kind	保存されたすべての実行。同じ種類の 2 つを比較できます
 History	履歴
 Level	レベル
-Nothing yet: benchmarks, generations in Live and perplexity measurements appear here.	まだありません。ベンチマーク、Live での生成、パープレキシティの測定がここに表示されます。
+Nothing yet: benchmarks, generations in Live and perplexity measurements appear here.	まだありません。ベンチマーク、「ライブ」での生成、パープレキシティの測定がここに表示されます。
 One step back	1 ステップ戻る
 Open in {}	{} で開く
 Problem	問題
@@ -1580,7 +1580,7 @@ Model family	モデルファミリー
 {}% confidence	確信度 {}%
 Runs in ModelDive: {}	ModelDive で実行可能：{}
 Runs in part: {}	一部実行可能：{}
-Inspect only — runner not built yet	調べるのみ — 実行機能はまだありません
+Inspect only — runner not built yet	表示のみ — 実行機能はまだありません
 No evidence: no configuration, card or recognisable tensor names	手がかりなし：設定もカードも、認識できるテンソル名もありません
 Clues pointing elsewhere: {}	{} 件の手がかりは別のものを指していました
 A network error stopped the request.	ネットワークエラーでリクエストが中断されました。
@@ -1605,7 +1605,7 @@ Hugging Face did not answer in time. Try again.	Hugging Face から時間内に�
 Hugging Face refused the request.	Hugging Face がリクエストを拒否しました。
 Hugging Face refused the token: add one with access to Inference Providers.	Hugging Face がトークンを拒否しました：Inference Providers へのアクセス権があるトークンを追加してください。
 Keep a local copy	ローカルコピーを保持
-Keeping a local copy	ローカルコピーを保持中
+Keeping a local copy	ローカルコピーを保存中
 Library	ライブラリ
 Licence	ライセンス
 Likes	いいね
@@ -1623,7 +1623,7 @@ Only what the views needed has been fetched so far ({}). To run it, choose how �
 Open from Hugging Face	Hugging Face から開く
 Open from Hugging Face…	Hugging Face から開く…
 Open — weights stay on Hugging Face	開く — 重みは Hugging Face に置いたまま
-Prompts are sent to Hugging Face Inference Providers for {}. It needs a token, and may cost money on your Hugging Face account. Use Chat, or Benchmark's comparison.	プロンプトは {} のために Hugging Face Inference Providers に送信されます。トークンが必要で、Hugging Face アカウントで料金が発生する場合があります。チャットまたはベンチマークの比較を使用してください。
+Prompts are sent to Hugging Face Inference Providers for {}. It needs a token, and may cost money on your Hugging Face account. Use Chat, or Benchmark's comparison.	プロンプトは {} のために Hugging Face Inference Providers に送信されます。トークンが必要で、Hugging Face アカウントに料金が発生する場合があります。「チャット」または「ベンチマーク」の比較で使えます。
 Reading the model card	モデルカードを読み込み中
 Reading the repository	リポジトリを読み込み中
 Reading {} from Hugging Face	Hugging Face から {} を読み込み中
@@ -1638,8 +1638,8 @@ Search the Hub or paste a repository id (owner/name) or a huggingface.co link. T
 Searching Hugging Face	Hugging Face を検索中
 Shown from the cache	キャッシュから表示
 Starred	スター付き
-Stream into memory	メモリにストリーム
-Stream into memory instead	代わりにメモリにストリーム
+Stream into memory	メモリへストリーミング
+Stream into memory instead	代わりにメモリへストリーミング
 Task	タスク
 The server's answer does not match what was asked, so it was not used.	サーバーの応答が要求と一致しないため、使用しませんでした。
 This model is on Hugging Face. Choose how to run it first: stream it into memory, or use hosted inference.	このモデルは Hugging Face 上にあります。先に実行方法を選んでください：メモリにストリームするか、ホスト型推論を使います。
@@ -1908,7 +1908,7 @@ Kept per token	トークンごとの保持率
 Longest memory	最も長い記憶
 No recurrent layers	再帰層がありません
 RWKV decays every channel of its state by its own rate (from version 6 on, set by the token itself) and its receptance decides how much of the state is read out. Bright cells keep, dark ones forget.	RWKV は状態の各チャネルを固有の速さで減衰させ（バージョン 6 からはトークン自身が決めます）、レセプタンスが状態をどれだけ読み出すかを決めます。明るいセルは保持し、暗いセルは忘れます。
-Read	読む
+Read	読み取り
 Read the state again	状態を読み直す
 Reading the state of every layer	全層の状態を読み取っています
 Recurrent state at {} tokens of context	コンテキスト {} トークンでの再帰状態
@@ -2238,7 +2238,7 @@ Filter capabilities	機能を絞り込む
 Find a token in the map	マップでトークンを探す
 Focus a row	行に注目
 Last used	最終使用
-Lets other apps and agents use ModelDive on this computer (the Serve view has the details); they need a client token (API clients).	ほかのアプリやエージェントがこのコンピュータで ModelDive を使えるようにします（詳しくは「サーブ」ビュー）。クライアントトークンが必要です（API クライアント）。
+Lets other apps and agents use ModelDive on this computer (the Serve view has the details); they need a client token (API clients).	ほかのアプリやエージェントがこのコンピュータで ModelDive を使えるようにします（詳しくは「サーバー」ビュー）。クライアントトークンが必要です（API クライアント）。
 Make token	トークンを作成
 Measure perplexity	パープレキシティを測る
 Model routes without a key	キーなしのモデルルート
@@ -2267,7 +2267,7 @@ Read the settings	設定を読む
 Read the transcript	文字起こしを読む
 Read: inspect the model, views, snapshots	読み取り：モデル、ビュー、スナップショットを見る
 Rename	名前を変更
-Revoke	取り消す
+Revoke	失効させる
 Routes: GET /v1/models · POST /v1/chat/completions · POST /v1/completions (streaming and logprobs) · POST /tokenize · POST /detokenize · GET /health. One request runs at a time; the rest wait their turn. They need a client token with the run scope, sent as OpenAI clients do (Authorization: Bearer, the API key setting).	ルート：GET /v1/models · POST /v1/chat/completions · POST /v1/completions（ストリーミングと logprobs）· POST /tokenize · POST /detokenize · GET /health。一度に一つのリクエストを実行し、ほかは順番を待ちます。run 権限のクライアントトークンが必要で、OpenAI クライアントと同じように送ります（Authorization: Bearer、API キーの設定）。
 Run: model runs and jobs	実行：モデルの実行とジョブ
 Scopes	権限
@@ -2280,7 +2280,7 @@ Show or hide the app token	アプリのトークンを表示・非表示
 Status	状態
 Stop listening	聞くのをやめる
 The OpenAI-compatible routes answer any program on this computer without a token. Off is safer.	OpenAI 互換のルートは、このコンピュータのどのプログラムにもトークンなしで応答します。オフのほうが安全です。
-Token for "{}" — copy it now; it is not shown again.	「{}」のトークン — 今すぐコピーしてください。二度と表示されません。
+Token for "{}" — copy it now; it is not shown again.	「{}」のトークン — 今すぐコピーしてください。再表示はできません。
 Token ids	トークン ID
 Tokens	トークン
 Transcribe a recording	録音を文字起こし
@@ -2296,7 +2296,7 @@ in {}	{}後
 name, e.g. notebook	名前（例：notebook）
 never	なし
 no key needed on this computer	このコンピュータではキー不要
-revoked	取り消し済み
+revoked	失効済み
 token (scope run)	トークン（run 権限）
 {} ago	{}前
 {} days	{} 日
@@ -2317,7 +2317,7 @@ At which layer does the model settle on its answer?	モデルはどの層で答�
 Attached: {}	添付: {}
 Compare models and results	モデルと結果を比較
 Explain the current screen	今の画面を説明
-Explain this:	これを説明して:
+Explain this:	これを説明して：
 Explain what the {} view is showing me.	{} ビューが何を表示しているか説明して。
 Hello! I can work this app for you.	こんにちは！このアプリを代わりに操作できます。
 Hide assistant	アシスタントを隠す
@@ -2365,11 +2365,11 @@ Explain this term with the open model's own numbers.	開いているモデル自
 Explain this scene in more depth.	このシーンをもっと詳しく説明して。
 scene {}	シーン {}
 Explain “{}”: how is it worked out, and what does it mean for me?	「{}」を説明して：どう計算され、私にとって何を意味しますか？
-What is this model, and can it run well on my computer?	このモデルは何で、私のコンピューターでうまく動きますか？
+What is this model, and can it run well on my computer?	このモデルは何で、私のコンピュータでうまく動きますか？
 Is this answer right, and where was the model unsure?	この答えは正しいですか？モデルはどこで迷いましたか？
 model answer	モデルの答え
 the open model	開いているモデル
-Choose a client in the list to rename, revoke or forget it.	名前の変更、取り消し、削除をするにはリストからクライアントを選んでください。
+Choose a client in the list to rename, revoke or forget it.	名前の変更、失効、削除をするには、リストからクライアントを選んでください。
 “{}”:	「{}」：
 Set the sampling	サンプリングを設定
 Stop the answer	回答を止める
@@ -3137,7 +3137,7 @@ Queue	キューに追加
 remove	削除
 Write edited copy	編集したコピーを書き込む
 Models	モデル
-AI models	AIモデル
+AI models	AI モデル
 Headset and computer on the same network: scan the QR code or open the link, then type the code. No cable, nothing to install.	ヘッドセットとコンピューターを同じネットワークに。QR コードを読み取るかリンクを開き、コードを入力します。ケーブルもインストールも不要です。
 Wi-Fi: the easiest way	Wi-Fi：いちばん簡単な方法
 Easiest	いちばん簡単
@@ -3222,7 +3222,7 @@ Writing	書き込み中
 From	変換前
 To	変換後
 Why	理由
-Error	誤差
+Error	エラー
 A weighted average of the models' weights.	各モデルの重みの加重平均。
 Spherical interpolation between two models, tensor by tensor.	2 つのモデルをテンソルごとに球面補間します。
 Adds each model's difference from the base, weighted.	ベースとの差分をモデルごとに重み付けして加えます。
@@ -3445,7 +3445,7 @@ Read the Train state	学習ビューの状態を読む
 Resume	再開
 Resume a checkpoint	チェックポイントから再開
 Resume training	学習を再開
-Runs	実行
+Runs	実行履歴
 Set the training recipe	学習レシピを設定
 Show a Train tab	学習ビューのタブを表示
 Start training	学習を開始
@@ -3610,7 +3610,7 @@ Distribute down	縦に均等配置
 Done (from the cache: inputs unchanged)	完了(キャッシュから: 入力は変わらず)
 Drag a block from the palette, or double-click it. Drag from an output (right) to an input (left) to wire them; wires are coloured by what they carry and refused when the types do not fit or would make a loop. Select a block to edit its values here. ⌘↩ runs everything, ⇧⌘↩ runs up to the selected block.	パレットからブロックをドラッグするか、ダブルクリックします。出力(右)から入力(左)へドラッグして接続します。線は運ぶものの種類で色分けされ、型が合わないときやループになるときは拒否されます。ブロックを選ぶとここで値を編集できます。⌘↩ ですべて実行、⇧⌘↩ で選択したブロックまで実行。
 Drag-and-drop pipelines: every feature of the app is a block; wire them and run the graph.	ドラッグ&ドロップのパイプライン: アプリのすべての機能がブロックです。つないでグラフを実行します。
-Export	書き出し
+Export	エクスポート
 Export as a script	スクリプトとして書き出す
 Export script	スクリプトを書き出す
 Find a direction → edit → compare	方向を見つける → 編集 → 比較
@@ -3655,7 +3655,7 @@ Start from a template	テンプレートから始める
 Templates…	テンプレート…
 The catalog is not running.	カタログが動いていません。
 Title	タイトル
-Undo	取り消す
+Undo	元に戻す
 Untitled	無題
 Value (JSON)	値(JSON)
 cached	キャッシュ
@@ -3947,7 +3947,7 @@ Both must be on the same Wi-Fi; guest networks often keep devices apart — use 
 Connected	接続済み
 Connecting…	接続中…
 Could not start	開始できませんでした
-Direct cable	直接ケーブル
+Direct cable	直結ケーブル
 Discovery: announced on the local network ({})	検出：ローカルネットワークに公開中（{}）
 Discovery: off ({})	検出：オフ（{}）
 Enter VR	VR に入る
@@ -3958,7 +3958,7 @@ HTTPS on the network	ネットワーク上の HTTPS
 Headset	ヘッドセット
 Headset status	ヘッドセットの状態
 If the headset cannot connect	ヘッドセットが接続できない場合
-Links	接続
+Links	リンク
 Make a new pairing code	新しいペアリングコードを作成
 Name (mDNS)	名前（mDNS）
 New code	新しいコード
@@ -4170,11 +4170,11 @@ Find	検索
 Go inside	中に入る
 Head output size (what each head wrote)	ヘッド出力サイズ（各ヘッドの書き込み）
 Heads: strongest weight	ヘッド：最強の重み
-Hide selection	選択を隠す
+Hide selection	選択部分を隠す
 Inside layer	層の内部
 Intervene and re-run	介入して再実行
-Isolate	分離
-Isolate selection	選択を分離
+Isolate	これだけ表示
+Isolate selection	選択部分だけ表示
 Layer down	層を下へ
 Layer up	層を上へ
 Layout	レイアウト
@@ -4185,56 +4185,56 @@ Lock model	モデルを固定
 MLP output values	MLP出力値
 Manage saved AR rooms	保存済みARルームを管理
 Menu	メニュー
-Model locked in the room	モデルをルームに固定
-Model unlocked	モデル固定解除
+Model locked in the room	モデルを部屋に固定しました
+Model unlocked	モデルの固定を解除しました
 No layers in this scene	このシーンに層はありません
 Noise level per step	ステップごとのノイズ
 Passthrough	パススルー
 Patch sizes	パッチサイズ
-Pin run A	実行Aを固定
+Pin run A	実行 A を固定
 Place on a surface	面に配置
 Placed	配置しました
-Point at a floor or table and press select	床か机を指して選択
-Point at a layer, head or token and press select	層・ヘッド・トークンを指して選択
+Point at a floor or table and press select	床か机を指して選択ボタンを押す
+Point at a layer, head or token and press select	層・ヘッド・トークンを指して選択ボタンを押す
 Put back: restored	戻しました：復元
 Quality	品質
 Residual stream size per layer	層ごとの残差ストリームサイズ
 Residual values	残差値
 Results	結果
 Ride the token	トークンに乗る
-Room	ルーム
-Room name	ルーム名
-Rooms	ルーム
-Run A	実行A
-Run A pinned: run again to compare	実行Aを固定：再実行で比較
-Run a prompt first	先にプロンプトを実行
+Room	部屋
+Room name	部屋の名前
+Rooms	部屋
+Run A	実行 A
+Run A pinned: run again to compare	実行 A を固定：再実行で比較
+Run a prompt first	先にプロンプトを実行してください
 Run again	再実行
 Save layout	レイアウトを保存
-Save room	ルームを保存
+Save room	部屋を保存
 Scene	シーン
 Search layers, heads, tokens…	層・ヘッド・トークンを検索…
 Seated mode	着座モード
 Select	選択
 Select by rule	ルールで選択
-Select by rule, e.g. kind:head layer:10-20 value<0.2	ルールで選択（例: kind:head layer:10-20 value<0.2）
+Select by rule, e.g. kind:head layer:10-20 value<0.2	ルールで選択（例：kind:head layer:10-20 value<0.2）
 Sent	送信済み
 Shelf off/on	棚 オフ/オン
 Show all	すべて表示
-Silence (re-run)	無音化（再実行）
+Silence (re-run)	無効化（再実行）
 Smaller	小さく
 Sound (energy per frame)	音（フレームごとのエネルギー）
-Steer this channel	このチャネルを操作
+Steer this channel	このチャネルをステアリング
 Strongest MLP channels	最強のMLPチャネル
 The model is locked	モデルは固定中です
 Theme	テーマ
-This headset has no hit test: move the model with the grip	このヘッドセットはヒットテスト非対応：グリップでモデルを移動
+This headset has no hit test: move the model with the grip	このヘッドセットは面の検出に対応していません：グリップでモデルを動かしてください
 This view cannot intervene	このビューは介入できません
 This view has no prompt to run	このビューに実行するプロンプトはありません
 Tools	ツール
-Top-k next tokens	上位k個の次トークン
-Torn off: silenced	引き抜き：無音化
-Unlock me	自分の固定解除
-Unlock model	モデル固定解除
+Top-k next tokens	次トークンの上位 k 個
+Torn off: silenced	取り外しました：無効化
+Unlock me	自分の固定を解除
+Unlock model	モデルの固定を解除
 Where it looked	注目した場所
 across tokens	トークン全体
 audio	音声
@@ -4243,7 +4243,7 @@ chosen	選択済み
 cnn	CNN
 cosine	コサイン
 dark	ダーク
-desk	机
+desk	机の上
 diffusion	拡散
 edges	エッジ
 elements	要素
@@ -4267,7 +4267,7 @@ layers	層
 light	ライト
 logit	ロジット
 looks at	注目先
-map	マップ
+map	特徴マップ
 match	一致
 mean size	平均サイズ
 near zero	ほぼゼロ
@@ -4283,25 +4283,25 @@ positions	位置
 prompt token {}	プロンプトトークン {}
 residual norm	残差ノルム
 residual stream	残差ストリーム
-room	ルーム
+room	部屋
 selected	選択中
 share on the picture	画像上の割合
 similarity	類似度
 star	星
-stream	ストリーム
+stream	残差ストリーム
 strongest weight	最強の重み
 terrain	地形
 token ▶	トークン ▶
 vision	ビジョン
 vlm	VLM
-walk-in	ウォークイン
+walk-in	中に入れる大きさ
 width	幅
 {} layers × {} heads	{} 層 × {} ヘッド
 {} layers × {} positions, strongest looks per layer	{} 層 × {} 位置、層ごとの最強の注目
 {} of {} steps	{} / {} ステップ
 {} sure	確信度 {}
 ◀ token	◀ トークン
-Comfort vignette	快適ビネット
+Comfort vignette	酔い防止ビネット
 $/M	$/M
 (nothing recorded)	（記録なし）
 A test is already running.	テストはすでに実行中です。
@@ -4738,7 +4738,7 @@ Open Database	オープンデータベース
 Open from Kaggle	Kaggle から開く
 Open from Kaggle…	Kaggle から開く…
 Open in Datasets	データセットで開く
-Open in Datasets 3-D	データセット 3-D で開く
+Open in Datasets 3-D	データセット 3D で開く
 Open — large files stay on Kaggle	開く — 大きなファイルは Kaggle に残ります
 Reading the dataset	データセットを読み込み中
 Reading the model	モデルを読み込み中
@@ -4756,7 +4756,7 @@ Usability	ユーザビリティ
 Variation	バリエーション
 Variations	バリエーション
 Version	バージョン
-Votes	投票
+Votes	投票数
 Your Kaggle account has no access to this. It may be private.	あなたの Kaggle アカウントにはアクセス権がありません。非公開の可能性があります。
 BigQuery	BigQuery
 GGUF	GGUF
@@ -4869,7 +4869,7 @@ Inputs	入力
 LM Studio	LM Studio
 Make the fingerprint	指紋を作る
 Median correlation {} · {}% of tensors paired	相関の中央値 {} · テンソルの{}%を対応付け
-Model zoo	モデル動物園
+Model zoo	モデルズー
 Models compared	比較したモデル
 Models found	見つかったモデル
 Models found so far	これまでに見つかったモデル
@@ -4923,7 +4923,7 @@ Credit the authors; share changes under the same licence.	作者のクレジッ�
 DeepSeek licence	DeepSeek ライセンス
 Differs from the Hub	Hub と異なる
 Export report	レポートを書き出し
-Export report…	レポートを書き出し…
+Export report…	レポートをエクスポート…
 Field	フィールド
 Files and fingerprints	ファイルとフィンガープリント
 Files read	読み取ったファイル
@@ -4999,7 +4999,7 @@ Add the open model	開いているモデルを追加
 Adding a live model	ライブモデルを追加中
 Backward pass	逆伝播
 Channel add	チャネル加算
-Choose a head, neuron or layer first	先にヘッド、ニューロン、レイヤーを選択してください
+Choose a head, neuron or layer first	先にヘッド、ニューロン、層のどれかを選んでください
 Colour	色
 DLA	DLA
 Direct logit attribution per head (to this token)	ヘッドごとの直接ロジット寄与（このトークンへ）
@@ -5058,7 +5058,7 @@ This model's prompt	このモデルのプロンプト
 This view cannot do that	このビューではできません
 Unload	アンロード
 Unload a model	モデルをアンロード
-Unloaded	アンロード済み
+Unloaded	アンロードしました
 Writing…	書き込み中…
 act	活性
 after (running; the unchanged answer follows):	後（実行中。変化のない回答が続きます）：
@@ -5093,7 +5093,7 @@ running one backward pass…	逆伝播を1回実行中…
 same answer	同じ回答
 scrub the timeline to change the token · interventions re-run the model	タイムラインをスクラブしてトークンを変更 · 介入はモデルを再実行します
 simulated Q4 blocks of 32, every 8th row	32 要素の Q4 ブロックを模擬、8行ごと
-space	空間
+space	スペース
 strongest neuron	最も強いニューロン
 the intervention changed the answer	介入により回答が変わりました
 toward	近づける
@@ -5942,19 +5942,19 @@ Where does it represent a concept?	概念はどこで表現されている?
 Words on this screen	この画面の用語
 Write the honest model card	正直なモデルカードを書く
 Write the paper section	論文セクションを書く
-Align in passthrough AR	パススルーARで位置合わせ
+Align in passthrough AR	パススルー AR で位置合わせ
 No camera access here: touch two points instead	カメラにアクセスできません：代わりに2点に触れてください
 Look at the room marker	部屋のマーカーを見てください
 Touch the same two points as when the room was saved	部屋を保存したときと同じ2点に触れてください
 Touch two points on the floor or a table	床か机の上の2点に触れてください
 One more point	あと1点
-Room re-aligned	部屋を再調整しました
+Room re-aligned	部屋の位置を合わせ直しました
 Reference points saved with the room	基準点を部屋と一緒に保存しました
 Now choose the part of another model to link	次にリンクする別のモデルの部分を選んでください
 Link parts of two different models	異なる2つのモデルの部分をリンク
 Linked	リンクしました
 Room marker	部屋のマーカー
-Re-align	再調整
+Re-align	位置を合わせ直す
 touch two points	2点に触れる
 room marker	部屋のマーカー
 Forget reference points	基準点を消去
@@ -6053,7 +6053,7 @@ red	赤
 row	行
 yellow	黄
 {} job	{} のジョブ
-{} notes	メモ {} 件
+{} notes	ノート {} 件
 {} sessions	セッション {} 件
 ✎ {} notes here · {}	✎ ここにメモ {} 件 · {}
 3-D data view	3次元データビュー
@@ -6119,7 +6119,7 @@ Share as a web page	ウェブページとして共有
 One HTML file with the curves and a 3-D player; opens offline in any browser	曲線と 3D プレーヤー入りの HTML ファイル 1 つ。どのブラウザでもオフラインで開けます
 character	文字
 merge	マージ
-token id	トークンID
+token id	トークン ID
 Embedding space	埋め込み空間
 Tokenization	トークン化
 not checked	未確認
@@ -6254,7 +6254,7 @@ Logit space	ロジット空間
 Sampler landscape	サンプラーのランドスケープ
 Portal to {} (press go, or the world map)	{} へのポータル (移動を押すか、ワールドマップ)
 Running the prompt	プロンプトを実行中
-3-D world	3-D ワールド
+3-D world	3D ワールド
 Embedding row of “{}” (first 32 values)	「{}」の埋め込み行 (最初の 32 値)
 Layer {}: residual norm {}, lens guess “{}” {}%	層 {}: 残差ノルム {}、レンズの予想「{}」{}%
 “{}”: logit {}, probability {}%	「{}」: ロジット {}、確率 {}%
@@ -6282,7 +6282,7 @@ Choose tokens first (find a word or lasso some)	先にトークンを選択（�
 Compare models	モデルを比較
 Console	コンソール
 Draw a direction first	先に方向を描いてください
-Draw a loop around tokens of the cloud	クラウドのトークンを囲むように描く
+Draw a loop around tokens of the cloud	点群のトークンを囲むように線を描く
 Embedding tools	埋め込みツール
 Frame sizes: layers × time	フレームサイズ：層 × 時間
 Go there	そこへ移動
@@ -6349,39 +6349,39 @@ top_p	top_p
 vocabulary	語彙
 word	単語
 wrong	誤り
-A storey per layer, a room per tensor; floor area = bytes, colour = how it is stored.	層ごとに1フロア、テンソルごとに1部屋；床面積 = バイト数、色 = 格納形式。
+A storey per layer, a room per tensor; floor area = bytes, colour = how it is stored.	層ごとに1フロア、テンソルごとに1部屋。床面積 = バイト数、色 = 格納形式。
 Below the floor: the vocabulary, every token where the embedding table puts it. In front of the entrance: what you are typing, split and merged into tokens.	床下：語彙。各トークンは埋め込みテーブルが置く位置にあります。入口の前：入力中のテキストを分割・結合したトークン。
-Columns on the ring: one per token; a bead per layer, as large as the residual stream there, coloured by its direction.	リング上の柱：トークンごとに1本；層ごとに1つの玉、その位置の残差ストリームの大きさで、方向に応じて色分け。
-Controls: drag = look around · wheel = zoom · W A S D Q E = move · click = choose · double click or F = focus · Esc = step out · / = find a part · N = walk in · O = overview · M = world map · Ctrl+drag = grab a part · right click = quick menu · Ctrl+Z = undo	操作：ドラッグ = 見回す · ホイール = ズーム · W A S D Q E = 移動 · クリック = 選択 · ダブルクリックまたは F = フォーカス · Esc = 外に出る · / = パーツを検索 · N = 中へ歩く · O = 全体表示 · M = ワールドマップ · Ctrl+drag = パーツをつかむ · 右クリック = クイックメニュー · Ctrl+Z = 元に戻す
-Discs on each floor: every channel of the residual stream (inner) and of the MLP output (outer) for the token on stage; warm = positive, cool = negative, brightness = size.	各フロアの円盤：ステージ上のトークンについて、残差ストリーム（内側）と MLP 出力（外側）の各チャネル；暖色 = 正、寒色 = 負、明るさ = 大きさ。
-Each landing is a denoising step, as high as its noise level; its relief is the latent. Lanterns are the prompt’s words, as large as the picture attended to them at that step.	各踊り場はノイズ除去の1ステップで、高さはノイズレベル；その起伏が潜在表現です。ランタンはプロンプトの単語で、そのステップで画像が向けた注意の大きさです。
+Columns on the ring: one per token; a bead per layer, as large as the residual stream there, coloured by its direction.	リング上の柱：トークンごとに1本。層ごとに1つの玉、その位置の残差ストリームの大きさで、方向に応じて色分け。
+Controls: drag = look around · wheel = zoom · W A S D Q E = move · click = choose · double click or F = focus · Esc = step out · / = find a part · N = walk in · O = overview · M = world map · Ctrl+drag = grab a part · right click = quick menu · Ctrl+Z = undo	操作：ドラッグ = 見回す · ホイール = ズーム · W A S D Q E = 移動 · クリック = 選択 · ダブルクリックまたは F = フォーカス · Esc = 外に出る · / = パーツを検索 · N = 中に入る · O = 概要 · M = ワールドマップ · Ctrl+ドラッグ = パーツをつかむ · 右クリック = クイックメニュー · Ctrl+Z = 元に戻す
+Discs on each floor: every channel of the residual stream (inner) and of the MLP output (outer) for the token on stage; warm = positive, cool = negative, brightness = size.	各フロアの円盤：ステージ上のトークンについて、残差ストリーム（内側）と MLP 出力（外側）の各チャネル。暖色 = 正、寒色 = 負、明るさ = 大きさ。
+Each landing is a denoising step, as high as its noise level; its relief is the latent. Lanterns are the prompt’s words, as large as the picture attended to them at that step.	各踊り場はノイズ除去の1ステップで、高さはノイズレベル。その起伏が潜在表現です。ランタンはプロンプトの単語で、そのステップで画像が向けた注意の大きさです。
 Find a part	パーツを検索
-Floor relief: where the query looked over the picture (or the feature map itself); higher and brighter = more.	床の起伏：クエリが画像のどこを見たか（または特徴マップ自体）；高く明るいほど大きい。
+Floor relief: where the query looked over the picture (or the feature map itself); higher and brighter = more.	床の起伏：クエリが画像のどこを見たか（または特徴マップ自体）。高く明るいほど大きい。
 Focus	フォーカス
 Focus on the chosen part	選択したパーツにフォーカス
-Heads (the core): colour and proportions = what the head did on this text; size = its strongest weight.	ヘッド（コア）：色と比率 = このテキストでヘッドが行ったこと；サイズ = 最も強い重み。
-Lens words beside the stage column: what the model would say if it stopped after that layer.	ステージ列の横のレンズ単語：その層で止めた場合にモデルが出力する語。
-Letters stand where they were heard (size = confidence); words span their letters. The landscape on the right is layers × time.	文字は聞き取られた位置に立ちます（サイズ = 確信度）；単語はその文字にまたがります。右の地形は 層 × 時間 です。
+Heads (the core): colour and proportions = what the head did on this text; size = its strongest weight.	ヘッド（コア）：色と比率 = このテキストでヘッドが行ったこと。サイズ = 最も強い重み。
+Lens words beside the stage column: what the model would say if it stopped after that layer.	ステージの柱の横にあるロジットレンズの単語：その層で止めた場合にモデルが言う語。
+Letters stand where they were heard (size = confidence); words span their letters. The landscape on the right is layers × time.	文字は聞き取られた位置に立ちます（サイズ = 確信度）。単語はその文字にまたがります。右の地形は 層 × 時間 です。
 No part matches	一致するパーツはありません
 One prompt, start to end: its text, tokens, embedding rows, the layers, the top logits, the distribution after the sampling rules (pillar height = probability), the output. Glass panes are portals.	1つのプロンプトの始まりから終わりまで：テキスト、トークン、埋め込み行、各層、上位ロジット、サンプリング規則適用後の分布（柱の高さ = 確率）、出力。ガラス板はポータルです。
-Pillars at the far end: the answer; height = probability.	奥の柱：答え；高さ = 確率。
+Pillars at the far end: the answer; height = probability.	奥の柱：答え。高さ = 確率。
 Pinned	ピン留め
-Ring floors: one per layer, as wide as the stream grew in it. Ribbons: attention, from the token read (one floor down) through the head to the token being written; width = weight.	リングのフロア：層ごとに1つ、その層でストリームが成長した分の幅。リボン：アテンション。読まれたトークン（1つ下のフロア）からヘッドを通って書き込まれるトークンへ；幅 = 重み。
-Sizes, heights and colours are the values the app measured for this view; point at a part to read them.	サイズ、高さ、色はこのビューでアプリが測定した値です；パーツを指すと読み取れます。
+Ring floors: one per layer, as wide as the stream grew in it. Ribbons: attention, from the token read (one floor down) through the head to the token being written; width = weight.	リングのフロア：層ごとに1つ、その層でストリームが成長した分の幅。リボン：アテンション。読まれたトークン（1つ下のフロア）からヘッドを通って書き込まれるトークンへ。幅 = 重み。
+Sizes, heights and colours are the values the app measured for this view; point at a part to read them.	サイズ、高さ、色はこのビューでアプリが測定した値です。パーツを指すと読み取れます。
 Step in	中に入る
 Step out	外に出る
-The graph on the ground; each floor above is a layer, every node standing where that layer’s features put it. Colour = predicted class, red = wrong, size = confidence.	地面のグラフ；その上の各フロアが層で、各ノードはその層の特徴量が置く位置に立ちます。色 = 予測クラス、赤 = 誤り、サイズ = 確信度。
-Time runs along the walk. The floor is the sound; each line on the left wall is one layer, its bumps the size of every frame; arcs join a frame to the frame it attended to most.	時間は通路に沿って流れます。床は音声；左壁の各線は1つの層で、その凹凸が各フレームの大きさ；弧はフレームと最も注意を向けたフレームを結びます。
+The graph on the ground; each floor above is a layer, every node standing where that layer’s features put it. Colour = predicted class, red = wrong, size = confidence.	地面のグラフ。その上の各フロアが層で、各ノードはその層の特徴量が置く位置に立ちます。色 = 予測クラス、赤 = 誤り、サイズ = 確信度。
+Time runs along the walk. The floor is the sound; each line on the left wall is one layer, its bumps the size of every frame; arcs join a frame to the frame it attended to most.	時間は通路に沿って流れます。床は音声。左壁の各線は1つの層で、その凹凸が各フレームの大きさ。弧はフレームと最も注意を向けたフレームを結びます。
 What am I looking at?	これは何？
 Windows: one per head (or strongest channel) with its own map. Lanterns: one per head or channel, size = its strongest value. Beams: from a head to the patch it looked at most.	窓：ヘッド（または最も強いチャネル）ごとに1つ、独自のマップ付き。ランタン：ヘッドまたはチャネルごとに1つ、サイズ = 最も強い値。光線：ヘッドから最もよく見たパッチへ。
-You walk from the input to the answer; each bay is one layer (or operator).	入力から答えへと歩きます；各区画が1つの層（または演算子）です。
-diffuse	拡散
+You walk from the input to the answer; each bay is one layer (or operator).	入力から答えへと歩きます。各区画が1つの層（または演算子）です。
+diffuse	分散
 first token (sink)	先頭トークン（シンク）
-layer 14 head 3 · neuron 4480 · MLP 20 · token text	レイヤー 14 ヘッド 3 · ニューロン 4480 · MLP 20 · トークンテキスト
+layer 14 head 3 · neuron 4480 · MLP 20 · token text	layer 14 head 3 · neuron 4480 · MLP 20 · トークンのテキスト
 not among the strongest neurons of this token	このトークンの最も強いニューロンには含まれません
 one other token	別の1トークン
-reads	読む
-same token earlier	同じトークン（前方）
+reads	読み取り
+same token earlier	前に出た同じトークン
 weights of this layer as terrain	この層の重みを地形として表示
 writes down	下げる
 writes up	上げる
@@ -6580,27 +6580,27 @@ Coverage	カバレッジ
 Reads	リード
 +{} more	ほか {}
 among the strongest of this token	このトークンで最も強いものの一つ
-double click: focus on this neuron	ダブルクリック: このニューロンに注目
+double click: focus on this neuron	ダブルクリック：このニューロンに注目
 distance between the two models	2つのモデル間の距離
 shared tokens	共通トークン
 mean cosine after the turn	回転後の平均コサイン
 closest	最も近い
 furthest apart	最も離れている
-This model: the shared tokens on its own three main directions	このモデル: 共通トークンを自身の3つの主方向に配置
-The comparison model: the same tokens, turned onto this model’s directions by the best rotation	比較モデル: 同じトークンを、最適な回転でこのモデルの方向に合わせたもの
-Trunks in the core: the keys and values a pod of heads shares (grouped-query attention).	コアの幹: ヘッドのポッドが共有するキーとバリュー（グループ化クエリアテンション）。
-Rings on the ground: rotary position bands, a tick every wavelength of tokens back from the token on stage; brightness = the chosen head’s QK energy in that band.	床のリング: 回転位置の帯域。舞台上のトークンから遡ってトークン波長ごとに目盛り。明るさ = 選択したヘッドのその帯域での QK エネルギー。
-Thin rings in the core: norms — under a block when they come before it, over it when after.	コアの細いリング: 正規化 — ブロックの前なら下に、後なら上に。
-Satellite above a head: its OV circuit copies the token it attends to (gold) or suppresses it (blue) — from the weights.	ヘッドの上の衛星: OV 回路が注目先のトークンをコピー（金）または抑制（青）— 重みから。
-Plate under a head: its QK circuit matches by position (violet) or the same token (green) — from the weights.	ヘッドの下のプレート: QK 回路が位置（紫）または同じトークン（緑）で一致 — 重みから。
-A bay per block of the model’s equations; every plate on the walls is one equation (its formula is its label, the tensors it names are in its details); the lit plate is the one the Math view shows. Pedestals in the aisle: a block walked on a real input — the first values of every stage, green when they match the engine’s own, red when they do not.	モデルの方程式のブロックごとに1つのベイ。壁の各プレートが1つの方程式（式がラベル、参照するテンソルは詳細に）。点灯しているプレートが数式ビューに表示中のもの。通路の台座: 実際の入力で辿ったブロック — 各段階の最初の値。エンジン自身の値と一致すれば緑、しなければ赤。
-Time runs along the walk; a lane per kind of step; a block per step from its start to its end, as tall as the tokens it used, red when it failed, amber while it runs. Pillars at the far end: the models, as tall as their share of the tokens. The gate is the playhead.	時間は通路に沿って進みます。ステップの種類ごとに1レーン、ステップごとに開始から終了まで1ブロック。高さは使ったトークン数、失敗は赤、実行中は琥珀色。奥の柱: 各モデル、高さはトークンの割合。ゲートが再生ヘッドです。
+This model: the shared tokens on its own three main directions	このモデル：共通トークンを自身の3つの主方向に配置
+The comparison model: the same tokens, turned onto this model’s directions by the best rotation	比較モデル：同じトークンを、最適な回転でこのモデルの方向に合わせたもの
+Trunks in the core: the keys and values a pod of heads shares (grouped-query attention).	コアの幹：ヘッドのポッドが共有するキーとバリュー（グループ化クエリアテンション）。
+Rings on the ground: rotary position bands, a tick every wavelength of tokens back from the token on stage; brightness = the chosen head’s QK energy in that band.	床のリング：回転位置の帯域。ステージ上のトークンからさかのぼり、1 波長（トークン数）ごとに目盛り。明るさ = 選択したヘッドのその帯域での QK エネルギー。
+Thin rings in the core: norms — under a block when they come before it, over it when after.	コアの細いリング：正規化 — ブロックの前なら下に、後なら上に。
+Satellite above a head: its OV circuit copies the token it attends to (gold) or suppresses it (blue) — from the weights.	ヘッドの上の衛星：OV 回路が注目先のトークンをコピー（金）または抑制（青）— 重みから。
+Plate under a head: its QK circuit matches by position (violet) or the same token (green) — from the weights.	ヘッドの下のプレート：QK 回路が位置（紫）または同じトークン（緑）で一致 — 重みから。
+A bay per block of the model’s equations; every plate on the walls is one equation (its formula is its label, the tensors it names are in its details); the lit plate is the one the Math view shows. Pedestals in the aisle: a block walked on a real input — the first values of every stage, green when they match the engine’s own, red when they do not.	モデルの方程式のブロックごとに 1 区画。壁の各プレートが 1 つの方程式です（式がラベル、使われるテンソルは詳細に表示）。点灯しているプレートは「数学」ビューに表示中の式。通路の台座：実際の入力でたどったブロックと、各段階の最初の値。エンジン自身の値と一致すれば緑、しなければ赤。
+Time runs along the walk; a lane per kind of step; a block per step from its start to its end, as tall as the tokens it used, red when it failed, amber while it runs. Pillars at the far end: the models, as tall as their share of the tokens. The gate is the playhead.	時間は通路に沿って進みます。ステップの種類ごとに1レーン、ステップごとに開始から終了まで1ブロック。高さは使ったトークン数、失敗は赤、実行中は琥珀色。奥の柱：各モデル、高さはトークンの割合。ゲートが再生ヘッドです。
 copies	コピー
 suppresses	抑制
 same token	同じトークン
 From the weights	重みから
 Shares its keys and values with heads	キーとバリューを共有するヘッド
-Attending to a token raises it most for	このトークンに注目すると最も上がるもの
+Attending to a token raises it most for	トークンに注目したとき最も上がるもの
 and lowers it most for	最も下がるもの
 Position kernel	位置カーネル
 peak	ピーク
@@ -6623,7 +6623,7 @@ experts	エキスパート
 per token	トークンあたり
 norm before the block	ブロック前の正規化
 norm after the block	ブロック後の正規化
-keys and values of group	グループのキーとバリュー
+keys and values of group	キーとバリューのグループ
 shared by heads	共有するヘッド
 not chosen for this token	このトークンでは未選択
 router	ルーター
@@ -6639,14 +6639,14 @@ heads rest on the first token when they have nothing to read (attention sink)	�
 learned attention sink (an extra logit per head)	学習済みアテンションシンク（ヘッドごとに追加のロジット1つ）
 promotes	促進
 who it looks for	何を探すか
-QK matrix: rows = the token looking, columns = the token looked at; warm = attracts, cool = repels	QK 行列: 行 = 見る側のトークン、列 = 見られるトークン。暖色 = 引きつける、寒色 = 退ける
+QK matrix: rows = the token looking, columns = the token looked at; warm = attracts, cool = repels	QK 行列：行 = 見る側のトークン、列 = 見られるトークン。暖色 = 引きつける、寒色 = 退ける
 what attending writes	注目して書き込むもの
-OV matrix through the unembedding: rows = the token attended to, columns = the token whose logit moves; a warm diagonal = copying	アンエンベディング経由の OV 行列: 行 = 注目されたトークン、列 = ロジットが動くトークン。暖色の対角線 = コピー
+OV matrix through the unembedding: rows = the token attended to, columns = the token whose logit moves; a warm diagonal = copying	アンエンベディング経由の OV 行列：行 = 注目されたトークン、列 = ロジットが動くトークン。暖色の対角線 = コピー
 districts	地区
 Choose a part, then focus on it	部分を選んで注目する
 Squeeze a part and pull it toward you, or pick it in the tree.	部分をつまんで手前に引くか、ツリーで選択します。
-nothing smaller to step into	これ以上小さな入り口はありません
-Two clouds	2つのクラウド
+nothing smaller to step into	これより内側に入れる部分はありません
+Two clouds	2 つの点群
 mamba	mamba
 delta	delta
 channel mix	チャネル混合
@@ -9449,7 +9449,7 @@ Sequence B	配列 B
 Showing built-in demo genome (chr1) — open a FASTA, SAM/BAM/CRAM, VCF or GFF/BED file in the Files tab to inspect your own data.	内蔵デモゲノム (chr1) を表示中 — 自分のデータを確認するには「ファイル」タブで FASTA、SAM/BAM/CRAM、VCF、または GFF/BED ファイルを開いてください。
 This view inspects or runs an open model. Open a local model file, browse Hugging Face or Kaggle, or scan your computer in Model zoo — ModelDive will open right into this view.	このビューは開いているモデルを検査または実行します。ローカルのモデルファイルを開くか、Hugging Face や Kaggle を参照するか、モデルズーでPC内をスキャンすると、ModelDive がこのビューのまま開きます。
 Views that inspect or run a loaded model — click any to preview and open a model	読み込んだモデルを検査・実行するビュー — クリックしてプレビューし、モデルを開けます
-Welcome screen: open a model from disk, Hugging Face or Kaggle	ようこそ画面: ディスク、Hugging Face、または Kaggle からモデルを開く
+Welcome screen: open a model from disk, Hugging Face or Kaggle	ようこそ画面：ディスク、Hugging Face、または Kaggle からモデルを開く
 or drop a model on this window	またはモデルをこのウィンドウにドロップ
 Could not save custom block: {}	カスタムブロックを保存できませんでした: {}
 Could not save {}: {}	{} を保存できませんでした: {}
@@ -9540,7 +9540,7 @@ Zero-dependency Rust	外部依存ゼロのRust
 Auto-generated output path…	自動生成された出力パス…
 Browse…	参照…
 Choose a model file or folder…	モデルファイルまたはフォルダを選択…
-Exporting…	書き出し中…
+Exporting…	エクスポート中…
 File is too large to load whole ({}); provide a .bai / .csi / .tbi / .crai index next to it.	ファイルが大きすぎて全体を読み込めません ({})。隣に .bai / .csi / .tbi / .crai インデックスを配置してください。
 How to use	使い方
 Loading SAE	SAEを読み込み中
@@ -9563,7 +9563,7 @@ Choose what to import:	インポートする項目を選択：
 Dataset file	データセットファイル
 Export / convert model weights…	モデル重みをエクスポート / 変換…
 Export bundle…	バンドルをエクスポート…
-Export captured flights as MP4, GIF, or offline HTML	録画したフライトを MP4、GIF、またはオフライン HTML としてエクスポート
+Export captured flights as MP4, GIF, or offline HTML	録画を MP4、GIF、オフライン HTML としてエクスポート
 Export {} notes as readable Markdown (.md)	{} 件のノートを可読 Markdown（.md）でエクスポート
 Exported HTML report to {}	HTML レポートを {} にエクスポートしました
 Exported bundle ({}) to {}	バンドル（{}）を {} にエクスポートしました
@@ -9571,13 +9571,13 @@ Exported model summary to {}	モデル概要を {} にエクスポートしま�
 Exported settings to {}	設定を {} にエクスポートしました
 Exported {} notes to {}	{} 件のノートを {} にエクスポートしました
 File not found: {}	ファイルが見つかりません：{}
-Found {} annotations. Importing merges new notes non-destructively without duplicating existing ones.	{} 件の注釈が見つかりました。既存の項目を重複させずに新しいノートを安全にマージします。
+Found {} annotations. Importing merges new notes non-destructively without duplicating existing ones.	{} 件の注釈が見つかりました。インポートすると新しい注釈だけが追加され、既存のものは重複しません。
 Hugging Face & Kaggle	Hugging Face と Kaggle
 Import & Export	インポートとエクスポート
 Import / Export	インポート / エクスポート
 Import by type	種類別にインポート
 Import or export workspace bundles, models, reports, notes & recipes (⇧⌘I / ⇧⌘E)	ワークスペースバンドル、モデル、レポート、ノート、レシピのインポート／エクスポート（⇧⌘I / ⇧⌘E）
-Imported recipe "{}" into Convert.	レシピ「{}」を変換へインポートしました。
+Imported recipe "{}" into Convert.	レシピ「{}」を「変換」にインポートしました。
 Imported session "{}".	セッション「{}」をインポートしました。
 Imported settings (existing API keys preserved).	設定をインポートしました（既存の API キーは保持されます）。
 Imported {}	{} をインポートしました
@@ -9620,8 +9620,8 @@ Saved sessions ({} sessions)	保存済みセッション（{} 件）
 Saved sessions ({})	保存済みセッション（{}）
 Self-contained offline safety, provenance & card report	オフライン完結型の安全性・来歴・モデルカードレポート
 Session "{}" (view: {}). Importing saves it to your sessions library and restores its selection.	セッション「{}」（ビュー：{}）。インポートするとセッションライブラリに保存し選択状態を復元します。
-Settings & preferences	設定と環境設定
-Settings & preferences (preserves existing API keys)	設定と環境設定（既存の API キーを保持）
+Settings & preferences	設定
+Settings & preferences (preserves existing API keys)	設定（既存の API キーは保持）
 Settings (JSON)	設定（JSON）
 Smart Import	スマートインポート
 Stream remote models and datasets straight from the Hub	Hub からリモートモデルとデータセットを直接ストリーミング
@@ -9631,7 +9631,7 @@ Workspace Bundle (.modeldive.json)	ワークスペースバンドル（.modeldiv
 Workspace bundle	ワークスペースバンドル
 settings	設定
 {} recipes	{} 件のレシピ
-3-D World	3-D ワールド
+3-D World	3D ワールド
 Agent Lab	エージェントラボ
 Architecture Map	アーキテクチャマップ
 Concept Search	概念検索
@@ -9640,12 +9640,12 @@ Data Prep	データ準備
 Dataset Link	データセットリンク
 Embedding Space	埋め込み空間
 Franken-Model	フランケンモデル
-Live Network	ネットワークをライブで
+Live Network	ライブネットワーク
 Logit Lens	ロジットレンズ
 Loss Landscape	損失ランドスケープ
 Model Card	モデルカード
 Model Surgery	モデル手術
-Model Zoo	モデル動物園
+Model Zoo	モデルズー
 Neuron Biographies	ニューロンの伝記
 Red-Team Bench	レッドチーム ベンチ
 Script Console	スクリプトコンソール
@@ -9659,13 +9659,13 @@ Model Sonification	モデルの音
 Privacy & Memorisation	記憶とプライバシー
 Token Inspector	トークンを調べる
 Explain Screen	この画面を説明
-Guided Labs	ガイド付き調査
-Training Code	学習の仕組み
-Paper Figures	論文モード
-Checkpoint Timeline	タイムマシン
+Guided Labs	ガイド付きラボ
+Training Code	学習コード
+Paper Figures	論文用の図
+Checkpoint Timeline	チェックポイントのタイムライン
 API & MCP Server	API・MCP サーバー
 Activation Patching	活性化パッチング
-Architecture Designer	アーキテクチャ設計
+Architecture Designer	アーキテクチャデザイナー
 Attention Heads	アテンションヘッド
 Clear filter	フィルタをクリア
 Close model	モデルを閉じる
@@ -9677,12 +9677,12 @@ Expand all sections	全セクションを展開
 Failure Analysis	失敗分析
 Fine-Tune & Train	ファインチューニング・学習
 Graph (GNN)	グラフ (GNN)
-Interactive Tutorial	対話チュートリアル
+Interactive Tutorial	インタラクティブチュートリアル
 Interpret	解釈・分析
 Linear Probes	線形プローブ
-Listen (Speech)	音声認識 (聴く)
+Listen (Speech)	音声認識（聞く）
 Live Galaxy	ライブ銀河
-Loaded Models	読込済みモデル
+Loaded Models	読み込み済みのモデル
 Math & Equations	数式と数学
 MoE Experts	MoE エキスパート
 MoE Routing	MoE ルーティング
@@ -9692,13 +9692,13 @@ Node Pipeline	ノードパイプライン
 Quantise & Convert	量子化・変換
 Recurrent State	再帰状態
 SAE Features	SAE 特徴量
-Speak (TTS)	音声合成 (話す)
+Speak (TTS)	音声合成（話す）
 Steering Vectors	ステアリングベクトル
 System & Hardware	システム・ハードウェア
 Trust & Safety	信頼と安全性
 Upstream Releases	上流リリース
 VR / WebXR Headset	VR / WebXR ヘッドセット
-Vision (See)	ビジョン (見る)
+Vision (See)	ビジョン（見る）
 Weight Editor	重みエディタ
 Weight Health	重みの健全性
 Workspace	ワークスペース
@@ -9714,10 +9714,10 @@ Drag capabilities from the left palette or load a ready-made template:	左パレ
 Drop a model or .modeldive.json bundle, or press ⌘V to paste any Hugging Face URL	モデルや .modeldive.json バンドルをドロップ、または ⌘V で Hugging Face URL を貼り付け
 Fits comfortably in {}	{} に余裕で収まります
 Fits in {} (~{} tok/s)	{} に収まります (約 {} tok/s)
-Found on this computer	このコンピューターで見つかったモデル
+Found on this computer	このコンピュータで見つかったモデル
 Hardware fit	ハードウェア適合
 Interp	解釈
-Larger than {} — streams from disk	{} 超過 — ディスクからストリーミング
+Larger than {} — streams from disk	{} より大きい — ディスクからストリーミング
 Live Agent Trace Graph	ライブ・エージェントトレースグラフ
 Offline interactive CS & AI lab	オフライン対話型 CS・AI ラボ
 Press Patch above to sweep every (layer, token) position and pinpoint where the clean answer is causally restored.	上の「パッチ」を押すと全 (層, トークン) 位置を走査し、正解が因果的に復元される箇所を特定します。
@@ -9734,10 +9734,10 @@ Walk from tokens and embeddings up the layer tower into logit space and the live
 3-D Structure	3D 構造
 Automatic updates	自動アップデート
 Bioinformatics, 3-D proteins, datasets, and interactive algorithms	バイオインフォマティクス、3D タンパク質、データセット、対話型アルゴリズム
-Bundle measurements and notes into a reproducible Markdown, LaTeX, or HTML report.	測定結果とメモを再現可能な Markdown / LaTeX / HTML レポートにまとめます。
+Bundle measurements and notes into a reproducible Markdown, LaTeX, or HTML report.	測定結果とノートを再現可能な Markdown / LaTeX / HTML レポートにまとめます。
 Calm starter workspace with the essential everyday tools	よく使う基本ツールだけに絞ったシンプルなワークスペース
 Check GitHub Releases once a day for newer desktop versions of ModelDive.	1 日 1 回 GitHub Releases で ModelDive の新しいデスクトップ版を確認します。
-Check RAM & GPU headroom, quantise to GGUF/MLX, then verify speed and quality	RAM・GPU 余裕を確認し、GGUF/MLX 量子化後に速度と精度を検証
+Check RAM & GPU headroom, quantise to GGUF/MLX, then verify speed and quality	RAM と GPU の余裕を確認し、GGUF/MLX に量子化して、速度と品質を検証
 Check for updates	アップデートを確認
 Check for updates automatically	自動でアップデートを確認
 Check your RAM & GPU headroom to pick the right quantisation target.	RAM と GPU の余裕を確認し、最適な量子化ターゲットを選びます。
@@ -9749,7 +9749,7 @@ Compare a protein (AlphaFold vs PDB)	タンパク質を比較 (AlphaFold 対 PDB
 Compare clean vs. corrupted prompts to pinpoint the exact causal (layer, token) bottleneck.	正常プロンプトと破損プロンプトを比較し、因果的な (層, トークン) ボトルネックを特定します。
 Completed recently	最近完了
 Contrast a positive/negative concept at that layer and compare plain vs. steered generations.	その層で正負の概念を対比させ、通常出力とステアリング出力を比較します。
-Datasets & Tracks	データセット & トラック
+Datasets & Tracks	データセットとトラック
 Dedicated VRAM	専用 VRAM
 Download & open v{}	v{} をダウンロードして開く
 Downloaded & verified {}	{} をダウンロード・検証しました
@@ -9759,37 +9759,37 @@ Downloading…	ダウンロード中…
 Enter your prompt and see which layer first flips toward the wrong answer.	プロンプトを入力し、どの層で最初に誤答へ傾くか確認します。
 Every stored run, to compare two of the same kind or export a report	保存済みの実行履歴（同種比較・レポート出力）
 Explain what {} is showing right now.	現在 {} に表示されている内容を説明してください。
-Exported research report to {}	研究レポートを {} に書き出しました
+Exported research report to {}	研究レポートを {} にエクスポートしました
 Find why a model got it wrong	モデルが間違えた原因を探る
 Fine-Tune	ファインチューニング
-Fine-tune on my JSONL dataset	自分の JSONL データセットで学習
+Fine-tune on my JSONL dataset	自分の JSONL データセットでファインチューニング
 Finish	完了
 GPU (Unified)	GPU (ユニファイド)
 GPU / VRAM active	GPU / VRAM 使用量
 GPU VRAM	GPU VRAM
-GitHub-ready Markdown tables with metrics, prompt & notes	指標・プロンプト・メモを含む GitHub 対応 Markdown 表
+GitHub-ready Markdown tables with metrics, prompt & notes	指標・プロンプト・ノートを含む GitHub 対応 Markdown 表
 Inside	内部
 Inspect data, estimate VRAM for LoRA/DPO, evaluate, and export GGUF	データ確認、LoRA/DPO の VRAM 見積もり、評価、GGUF 出力まで実行
-Installed: ModelDive v{}	インストール済み: ModelDive v{}
+Installed: ModelDive v{}	インストール済み：ModelDive v{}
 Jobs	ジョブ
 Jobs & downloads	ジョブとダウンロード
-Jobs & downloads queue: pause, resume, or cancel transfers and background tasks	ジョブ・ダウンロード管理: 一時停止・再開・キャンセル
+Jobs & downloads queue: pause, resume, or cancel transfers and background tasks	ジョブ・ダウンロード管理：一時停止・再開・キャンセル
 Jobs ({})	ジョブ ({})
 Load 3-D structure colored by pLDDT, inspect PAE domains, and align to experimental PDB	pLDDT 着色の 3D 構造を読み込み、PAE ドメイン確認と実験 PDB との比較を実行
 Load and clean your JSONL conversations or preference pairs before training.	学習前に JSONL 会話データや選好ペアを読み込んで整形します。
 Load built-in demo model (Instant)	内蔵デモモデルを読み込む (即時)
-Look inside the model: logit lens, attention, circuits, patching, steering, and features	モデル内部を解析: ロジットレンズ、アテンション、回路、パッチング、ステアリング、特徴
-Merge your adapter or quantise the tuned weights to GGUF or MLX for deployment.	アダプターを統合するか、学習済み重みを GGUF / MLX に量子化して書き出します。
+Look inside the model: logit lens, attention, circuits, patching, steering, and features	モデル内部を解析：ロジットレンズ、アテンション、回路、パッチング、ステアリング、特徴
+Merge your adapter or quantise the tuned weights to GGUF or MLX for deployment.	アダプターを統合するか、調整済みの重みを GGUF / MLX に量子化して配布できるようにします。
 ModelDive {} is available — click to download & install	ModelDive {} が利用可能です — クリックしてダウンロード
 ModelDive {} is available!	ModelDive {} が利用可能です！
 Next step →	次のステップ →
 No active downloads or background jobs.	実行中のダウンロードやバックグラウンドジョブはありません。
 Open FASTA, VCF, or tabular assay annotations to pair with your structural view.	構造ビューと合わせて FASTA・VCF・表形式アノテーションを開きます。
 Open a synced side-by-side companion view (⌘\\)	同期した並列コンパニオンビューを開く (⌘\\)
-Open any AI model file or folder — or try the built-in instant demo to explore live chat, attention, quantisation, and 3-D views right away.	AI モデルファイルやフォルダーを開くか、内蔵の即時デモでライブチャット・アテンション・量子化・3D ビューをすぐ体験できます。
+Open any AI model file or folder — or try the built-in instant demo to explore live chat, attention, quantisation, and 3-D views right away.	AI モデルファイルやフォルダを開くか、内蔵の即時デモでライブチャット・アテンション・量子化・3D ビューをすぐ体験できます。
 Orbit the 3-D structure colored by pLDDT confidence or InterPro functional domains.	pLDDT 信頼度や InterPro 機能ドメインで着色された 3D 構造を回転して観察します。
 Paused — resumes right where it stopped	一時停止中 — 停止位置から再開します
-Pick Input, choose GGUF Q4_K_M or MLX 4-bit, review the live size estimate, and click Quantise.	入力を選び、GGUF Q4_K_M または MLX 4-bit を選択してサイズ見積もり確認後に量子化します。
+Pick Input, choose GGUF Q4_K_M or MLX 4-bit, review the live size estimate, and click Quantise.	入力を選び、GGUF Q4_K_M または MLX 4-bit を選択し、サイズの見積もりを確認して「量子化」をクリックします。
 Release notes	リリースノート
 Research report (HTML / PDF)	研究レポート (HTML / PDF)
 Research report (Markdown)	研究レポート (Markdown)
@@ -9797,23 +9797,23 @@ Run a quick tok/s & fidelity check to confirm your quantised model stays fast an
 Score the fine-tuned adapter against your base model on held-out prompts.	テスト用プロンプトでベースモデルと学習済みアダプターを比較評価します。
 Scrub to that layer and inspect which tokens the heads are actually attending to.	その層へ移動し、各ヘッドが実際にどのトークンへ注目しているか確認します。
 Search all views, workflows, and actions (⌘K)	全ビュー・ワークフロー・操作を検索 (⌘K)
-Self-contained report with charts, prompt, layer/head, runs & notes	グラフ・プロンプト・層/ヘッド・履歴・メモを含む単体レポート
+Self-contained report with charts, prompt, layer/head, runs & notes	グラフ・プロンプト・層/ヘッド・履歴・ノートを含む単体レポート
 Show all 96 pro tools →	全 96 個のプロツールを表示 →
 Show all 96 pro views in the sidebar	サイドバーに全 96 個のプロビューを表示
-Shrink a model for my computer	この PC 向けにモデルを軽量化
+Shrink a model for my computer	このコンピュータ向けにモデルを軽量化
 Simple	シンプル
 Software updates	ソフトウェアアップデート
-Split pair	分割ペア
+Split pair	左右を連動
 Step {}/{}	ステップ {}/{}
 Stream Qwen2.5-0.5B	Qwen2.5-0.5B をストリーム
 Swap left and right views	左右のビューを入れ替え
-Synced	同期中
+Synced	同期済み
 Trace layer predictions, inspect attention heads, patch causally, then steer	各層の予測を追跡し、アテンション確認・因果パッチング・ステアリングを実行
 Try Demo Model (Instant)	デモモデルを試す (即時)
 Try this view immediately with ModelDive's built-in tiny Transformer (<1 MB, instant & offline), or open any local or Hugging Face model.	ModelDive 内蔵の超小型 Transformer (<1 MB・即時・オフライン) ですぐ試すか、ローカルまたは Hugging Face モデルを開きます。
 Unified memory	ユニファイドメモリ
-Update check failed: {}	アップデート確認に失敗しました: {}
-Update download failed: {}	アップデートのダウンロードに失敗しました: {}
+Update check failed: {}	アップデート確認に失敗しました：{}
+Update download failed: {}	アップデートのダウンロードに失敗しました：{}
 Verify	検証
 What do you want to do?	何をしたいですか？
 You are on the latest version ({}).	最新バージョン ({}) を使用しています。
@@ -9866,7 +9866,7 @@ Drag across the alignment to brush columns; switch to Advanced for scoring weigh
 Edge prune {}%	エッジ剪定 {}%
 Explore Ready Databases & Sample Data	すぐ使えるデータベースとサンプルデータを探索
 Export Python	Python出力
-Export report, workspace bundle, notes or recipes (⇧⌘E)	レポート・ワークスペース・メモ・レシピをエクスポート (⇧⌘E)
+Export report, workspace bundle, notes or recipes (⇧⌘E)	レポート・ワークスペースバンドル・ノート・レシピをエクスポート (⇧⌘E)
 Fast LoRA	高速 LoRA
 Formal / Casual	フォーマル / カジュアル
 GGUF Q4_K_M	GGUF Q4_K_M
@@ -9886,12 +9886,12 @@ Highlight ≥{}%	強調表示 ≥{}%
 Honest / Sycophantic	率直 / 迎合的
 House Prices	住宅価格
 Hugging Face Datasets	Hugging Face データセット
-IMDB Reviews	IMDBレビュー
+IMDB Reviews	IMDB レビュー
 IOI (Mary / John)	IOI（Mary / John）
 Import workspace bundle, model, notes or recipes (⇧⌘I)	ワークスペース・モデル・メモ・レシピをインポート (⇧⌘I)
 Inspector	インスペクタ
 Install & restart v{}	v{} をインストールして再起動
-Installing ModelDive update	ModelDiveアップデートをインストール中
+Installing ModelDive update	ModelDive アップデートをインストール中
 Integrated	積分勾配
 Iris · UCI	Iris · UCI
 Kaggle Databases	Kaggle データベース
@@ -9958,7 +9958,7 @@ UniProt · BRCA1	UniProt · BRCA1
 UniProt · CRISPR Cas9	UniProt · CRISPR Cas9
 UniProt · TP53	UniProt · TP53
 UniProtKB Ready Searches	UniProtKB すぐ使える検索
-Update installed — restarting ModelDive…	アップデートをインストールしました — ModelDiveを再起動中…
+Update installed — restarting ModelDive…	アップデートをインストールしました — ModelDive を再起動中…
 Whisper Tiny	Whisper Tiny
 Writes a 40-row offline AI models & prompts CSV locally and opens it immediately	40行のオフラインAIモデル＆プロンプトCSVをローカル作成してすぐ開きます
 Zero baseline	ゼロ基準
@@ -9983,22 +9983,22 @@ An example produced no tokens.	トークンが生成されない例がありま�
 Animated CS + AlphaFold Bio	動的 CS + AlphaFold バイオ
 Applies appearance, language, layout, and sampling defaults. Provider URLs, server exposure, and Keychain API keys remain untouched.	外観・言語・レイアウト・サンプリング既定値を適用します。プロバイダ URL、サーバー公開設定、キーチェーンの API キーは変更されません。
 Attention · L{}	注意 · L{}
-Back up or share your settings, notes, sessions, recipes, reports, models, and datasets.	設定、メモ、セッション、レシピ、レポート、モデル、データセットをバックアップまたは共有します。
+Back up or share your settings, notes, sessions, recipes, reports, models, and datasets.	設定、ノート、セッション、レシピ、レポート、モデル、データセットをバックアップまたは共有します。
 CellGemma Perturb	CellGemma 摂動
 Claude & agent tools	Claude・エージェントツール
-Collecting experiment history and notes	実験履歴とメモを収集中
+Collecting experiment history and notes	実験履歴とノートを収集中
 Complexity Curves	計算量カーブ
 Concept words	コンセプト語
 Could not decompress gzip file: {}	gzip ファイルを展開できませんでした: {}
 Counting workspace items	ワークスペース項目を集計中
 Decompressed file exceeds the 512 MB safety limit.	展開後のファイルが 512 MB の安全上限を超えています。
 Entropy H(p)	エントロピー H(p)
-Exporting bundle	バンドルを書き出し中
-Exporting model summary	モデル概要を書き出し中
-Exporting model summary…	モデル概要を書き出し中…
-Exporting report	レポートを書き出し中
-Exporting trust report	信頼レポートを書き出し中
-Exporting workspace bundle…	ワークスペースバンドルを書き出し中…
+Exporting bundle	バンドルをエクスポート中
+Exporting model summary	モデル概要をエクスポート中
+Exporting model summary…	モデル概要をエクスポート中…
+Exporting report	レポートをエクスポート中
+Exporting trust report	信頼レポートをエクスポート中
+Exporting workspace bundle…	ワークスペースバンドルをエクスポート中…
 GGUF · Safetensors · ONNX · MLX	GGUF · Safetensors · ONNX · MLX
 GPU {}	GPU {}
 GPU {} / {}	GPU {} / {}
@@ -10028,13 +10028,13 @@ No layer states were recorded.	層の内部状態が記録されませんでし�
 Opening bioinformatics file	バイオインフォマティクスファイルを開いています
 Opening demo model	デモモデルを開いています
 PDB comparison failed ({}): {}	PDB 比較に失敗しました ({}): {}
-Portable backup of settings, notes, sessions & recipes — secrets and API keys are never included.	設定・メモ・セッション・レシピの可搬バックアップ（シークレットと API キーは含まれません）。
+Portable backup of settings, notes, sessions & recipes — secrets and API keys are never included.	設定・ノート・セッション・レシピの可搬バックアップ（シークレットと API キーは含まれません）。
 Preparing demo model	デモモデルを準備中
-Press Enter again to confirm: {}	確認のためもう一度 Enter を押してください: {}
+Press Enter again to confirm: {}	確認のためもう一度 Enter を押してください：{}
 Pure native Rust engine	純粋ネイティブ Rust エンジン
 RAM {}	RAM {}
 Reading plugins	プラグインを読み込み中
-Report exported	レポートを書き出しました
+Report exported	レポートをエクスポートしました
 Restore active workspace selection (prompt, layer, head, token)	アクティブなワークスペース選択を復元（プロンプト・層・ヘッド・トークン）
 Safety scan complete	安全性スキャン完了
 Scanning model and building report…	モデルをスキャンしてレポートを作成中…
@@ -10051,7 +10051,7 @@ Video recording requires macOS	動画録画には macOS が必要です
 View-aware assistant	ビュー認識アシスタント
 Waiting for +GENE / −GENE tokens	+GENE / −GENE トークンを待機中
 Walk-inside world · WebXR	ウォークイン 3-D 世界 · WebXR
-Writing report	レポートを書き込み中
+Writing report	レポートを作成中
 Zero-Copy Vault	ゼロコピー保管庫
 attention received {}	受信アテンション {}
 chain {} residue {} {} · {}	鎖 {} 残基 {} {} · {}
@@ -10073,7 +10073,7 @@ A blueprint of how data flows from input tokens through layers to the final next
 A model's identity card: how many parameters (weights) and stacked layers make up its brain.	モデルのプロフィール：いくつのパラメータ（重み）と層で脳が構成されているかを示します。
 AI reads numbers, not letters. Every coloured piece below is one token ID fed into the network.	AI は文字ではなく数字を読みます。下の色付きピースがネットワークに入るトークン ID です。
 Active workspace modules	有効なワークスペースモジュール
-All 96 views, full controls, and telemetry in the top and status bars.	全 96 ビュー、全コントロール、上部・ステータスバーの詳細計測を表示します。
+All 96 views, full controls, and telemetry in the top and status bars.	全 96 ビューとすべての操作、トップバーとステータスバーの詳しい計測値。
 AlphaFold 3-D Proteins, Genomics, Datasets, Datasets 3-D & Recordings	AlphaFold 3D タンパク質、ゲノミクス、データセット、3D データセット、録画
 Attention & Inside Layers	アテンションと内部層
 Back to Overview	概要に戻る
@@ -10093,10 +10093,10 @@ Built-in offline Demo AI and compact 0.5B–3B models will run smoothly.	内蔵�
 Calm	ゆったり
 Calm, focused workspace with essential tools — zero distractions.	必要な道具だけに絞った静かで集中できるワークスペース。
 Changes preview live right behind this window — switch anything anytime.	変更はこのウィンドウの背後でリアルタイムに反映されます — いつでも変更可能です。
-Chat, Live Galaxy, System & Hardware, Benchmarks & local API Server	チャット、ライブギャラクシー、システムとハードウェア、ベンチマーク、ローカル API サーバー
+Chat, Live Galaxy, System & Hardware, Benchmarks & local API Server	チャット、ライブ銀河、システムとハードウェア、ベンチマーク、ローカル API サーバー
 Check Hardware	ハードウェア確認
 Check hardware fit, quantise to smaller sizes, train & fine-tune	ハードウェア適合確認、量子化で軽量化、学習とファインチューニング
-Checks whether this model fits comfortably in your computer's RAM and GPU before you run or train it.	実行や学習の前に、このモデルが PC の RAM と GPU に無理なく収まるか確認します。
+Checks whether this model fits comfortably in your computer's RAM and GPU before you run or train it.	実行や学習の前に、このモデルがコンピュータの RAM と GPU に無理なく収まるか確認します。
 Choose which screen opens right after setup.	セットアップ完了後に最初に開く画面を選びます。
 Choose which toolkits stay visible in Simple mode and on Home.	シンプルモードとホームに表示するツールキットを選びます。
 Continue	次へ
@@ -10113,20 +10113,20 @@ Download, verify SHA-256, and install ModelDive v{}	ModelDive v{} をダウン�
 Drag to orbit a 3-D model of the network's layers. Each glowing block is a real tensor inside the file.	ドラッグしてネットワーク層の 3D モデルを回転。光るブロックはファイル内の実際のテンソルです。
 Each token lives as a point in space — words with similar meanings sit close together.	各トークンは空間上の点として存在し、意味の近い単語ほど近くに配置されます。
 Enable layer guesses	各層の予測を有効化
-Every formula here is tied to real numbers from the open model — switch tabs to step through layer math.	ここにある式は開いているモデルの実数と連動しています。タブを切り替えて層の計算を追えます。
+Every formula here is tied to real numbers from the open model — switch tabs to step through layer math.	ここにある式は、開いているモデルの実際の数値と連動しています。タブを切り替えて層の計算を追えます。
 Everything below is tuned for your needs and this device — you can re-open setup anytime.	あなたの目的とこのデバイスに合わせて調整されました — いつでも再設定できます。
 Experience	経験レベル
 Explain this term simply with a concrete example.	この用語を具体的な例を挙げてわかりやすく説明してください。
 Explore 100+ visual AI glossary cards and animated ML algorithms	100 以上のビジュアル AI 用語カードと動く ML アルゴリズムを探索
 Explore AlphaFold 3-D proteins, genomics, datasets & single-cell models	AlphaFold 3D タンパク質、ゲノム、データセット、単一細胞モデルを探索
-Explore architecture maps, attention, logit lens & layer diagnostics	アーキテクチャ図、アテンション、Logit Lens、層診断を探索
+Explore architecture maps, attention, logit lens & layer diagnostics	アーキテクチャ図、アテンション、ロジットレンズ、層診断を探索
 Focused	堅実
 Follow every predicted word and probability in slow motion	予測される単語と確率をスローモーションで一つずつ追跡
 Full speed	最高速度
 GPU · {}	GPU · {}
 Goal	目的
 Great for 1B–8B local models and smooth interactive inspections.	1B–8B のローカルモデルと滑らかなインタラクティブ解析に最適です。
-Guided interactive lessons, visual glossary, live AI brain & ML algorithms	ガイド付きインタラクティブ講座、ビジュアル用語集、ライブ AI 脳、ML アルゴリズム
+Guided interactive lessons, visual glossary, live AI brain & ML algorithms	ガイド付きインタラクティブレッスン、ビジュアル用語集、ライブ AI 脳、ML アルゴリズム
 Hide beginner guides (turn back on anytime in Settings)	初心者ガイドを非表示（設定からいつでも再表示できます）
 Hover the grid to see which earlier words the model focused on when picking the next word.	グリッドにカーソルを合わせると、次の単語を選ぶ際に注目した前の単語が見えます。
 How Words Become Numbers	言葉が数字になる仕組み
@@ -10135,10 +10135,10 @@ How familiar are you with ML & AI?	ML・AI にはどれくらい慣れていま�
 How fast words stream while watching the model think.	モデルの思考を見ながら単語が表示される速度。
 Hub cache	Hub キャッシュ
 Inspect & Debug	検査・デバッグ
-Inspect & Interpret	内部検査と解釈
-Inspect 3-D AlphaFold protein structures and biological AI models right on your computer.	AlphaFold の 3D タンパク質構造やバイオ AI モデルを自分の PC で直接確認します。
+Inspect & Interpret	内部検査・解釈
+Inspect 3-D AlphaFold protein structures and biological AI models right on your computer.	AlphaFold の 3D タンパク質構造やバイオ AI モデルを自分のコンピュータで直接確認できます。
 Installed v{} → latest v{} on GitHub Releases	現在 v{} → GitHub Releases 最新 v{}
-Interactive Course & ML Algorithms	対話コースと ML アルゴリズム
+Interactive Course & ML Algorithms	インタラクティブコースと ML アルゴリズム
 Interactive Tutorial, Glossary, Explain Screen, Guided Labs & 1,041 Algorithms	インタラクティブチュートリアル、用語集、画面解説、ガイド付きラボ、1,041 アルゴリズム
 Just starting out	これから始める
 Learn & Interactive Labs	学習とインタラクティブラボ
@@ -10153,7 +10153,7 @@ ML Algorithms	ML アルゴリズム
 MP4 recording is currently available on macOS	MP4 録画は現在 macOS でのみ利用できます
 Maximise	最大化
 Maximum local disk space used to cache streamed Hugging Face weights.	Hugging Face からストリーミングした重みをキャッシュするローカルディスク容量の上限。
-Mechanistic interpretability, tensors, circuits & full controls	機構的解釈性、テンソル、回路解析、全プロ向けコントロール
+Mechanistic interpretability, tensors, circuits & full controls	機構的解釈可能性、テンソル、回路、すべてのコントロール
 Meet a Neural Network	ニューラルネットを知る
 Minimise	最小化
 ModelDive v{} is available	ModelDive v{} が利用可能です
@@ -10163,7 +10163,7 @@ NVIDIA GPU detected, but the NVIDIA CUDA driver was not found. Install the NVIDI
 NVIDIA driver detected (CUDA {}), but CUDA cuBLAS libraries were not found. Install the NVIDIA CUDA Toolkit to enable GPU acceleration.	NVIDIA ドライバーを検出しました（CUDA {}）が、CUDA cuBLAS ライブラリが見つかりませんでした。GPU アクセラレーションを有効にするには NVIDIA CUDA Toolkit をインストールしてください。
 New to ML & AI — plain-English guides, calm layout, no jargon	ML・AI 初心者向け — やさしいガイド、落ち着いた画面、専門用語なし
 Next: Attention	次へ：アテンション
-Next: Logit lens	次へ：Logit Lens
+Next: Logit lens	次へ：ロジットレンズ
 Next: State	次へ：ステート
 Next: Tokenizer	次へ：トークナイザー
 Next: Watch Live	次へ：ライブ観察
@@ -10177,7 +10177,7 @@ Open local or Hugging Face models and chat privately on your device	ローカル
 Open my workspace	ワークスペースを開く
 Open the AI Assistant panel when I start	起動時に AI アシスタントパネルを開く
 Overview, Architecture Map, Tokenizer, Attention, Logit Lens & 3-D World	概要、アーキテクチャマップ、トークナイザー、アテンション、ロジットレンズ、3D ワールド
-Peek at what the model would guess after every single layer — watch vague guesses sharpen into the answer.	各層を通過するごとのモデルの予想を覗き見 — 曖昧な推測が答えへ絞られる様子を見られます。
+Peek at what the model would guess after every single layer — watch vague guesses sharpen into the answer.	各層を通るたびにモデルが何を予想するかをのぞき見 — あいまいな推測が答えへ絞られていく様子がわかります。
 Personalise	カスタマイズ
 Personalise ModelDive	ModelDive をカスタマイズ
 Personalise workspace	ワークスペースをカスタマイズ
@@ -10211,18 +10211,18 @@ See the Math	数式を見る
 See which words the model focuses on as it builds an answer	モデルが答えを組み立てる際に注目する単語を見る
 Setup	セットアップ
 Shapes your Simple sidebar, Learning Path, and Home workflows.	シンプルサイドバー、学習パス、ホームのワークフローを目的に合わせて整えます。
-Show a calm plain-English explanation strip at the top of key views in Simple mode.	シンプルモードで主要ビューの上部にやさしい解説バーを表示します。
+Show a calm plain-English explanation strip at the top of key views in Simple mode.	シンプルモードで、主要ビューの上部にやさしい解説バーを表示します。
 Show machine learning & AI algorithms	機械学習・AI アルゴリズムを表示
 Show plain-English beginner guides inside views	ビュー内にわかりやすい初心者ガイドを表示する
-Shrink, fine-tune & build	軽量化・微調整・構築
-Simple keeps everyday tools calm and focused; Advanced unlocks all 96 pro views and controls.	シンプルは基本ツールを静かに保ち、詳細は全 96 ビューとプロ設定を開放します。
+Shrink, fine-tune & build	軽量化・ファインチューニング・構築
+Simple keeps everyday tools calm and focused; Advanced unlocks all 96 pro views and controls.	「シンプル」は基本ツールだけですっきり。「詳細」では全 96 のプロ向けビューと操作が使えます。
 Skip for now	今はスキップ
 Skip setup	セットアップをスキップ
 Skip this version	このバージョンをスキップ
 Snap layers together visually to see how depth and width change model size.	層を視覚的につなげて、深さや幅がモデルサイズに与える影響を確認します。
 Stack building blocks to design your own neural network and immediately see its parameter count and memory.	ブロックを積んで独自のニューラルネットを設計し、パラメータ数とメモリを即座に確認できます。
 Start ModelDive in	最初に開く画面
-Start in seconds with the built-in offline Demo AI — watch how words become tokens, see live predictions, and explore 100+ visual ML lessons with zero setup.	内蔵オフラインデモ AI で数秒で開始 — 設定不要でトークン化、ライブ予測、100 以上の視覚 ML レッスンを体験できます。
+Start in seconds with the built-in offline Demo AI — watch how words become tokens, see live predictions, and explore 100+ visual ML lessons with zero setup.	内蔵のオフラインデモ AI ですぐに開始 — 設定不要で、単語がトークンになる様子やライブ予測、100 以上の視覚的な ML レッスンを体験できます。
 Start learning ML & AI — step by step	ML・AI を一歩ずつ学び始める
 Start screen	開始画面
 Start with plain-English animated concept cards — click any ML term to see how it works.	わかりやすいアニメ用語カードから始めましょう — 気になる ML 用語をクリック。
@@ -10231,10 +10231,10 @@ Steady	標準
 Step through neural network equations at Beginner level with plain explanations.	初心者向けのやさしい解説でニューラルネットの数式を順に追います。
 Stream remote models straight from the Hugging Face Hub	Hugging Face Hub からリモートモデルを直接ストリーミング
 Style & pace	スタイルとペース
-Switch the whole app between Simple (calm, essential tools) and Advanced (all 96 pro views & controls)	アプリ全体をシンプル（静か・基本ツール）と詳細（全 96 ビューとプロ機能）で切替
+Switch the whole app between Simple (calm, essential tools) and Advanced (all 96 pro views & controls)	アプリ全体をシンプル（基本ツールだけですっきり）と詳細（全 96 ビューと操作）で切り替え
 Switch to Advanced layout	詳細レイアウトに切り替え
 Switch to Simple layout	シンプルレイアウトに切り替え
-Taking a course or self-studying — interactive visuals & intuition	授業や独学で学習中 — インタラクティブ可視化と直感的理解
+Taking a course or self-studying — interactive visuals & intuition	授業や独学で学習中 — 動かせる図で直感的に理解
 Talk directly with the model on your device. Lower Creativity gives steady facts; higher gives playful ideas.	端末上のモデルと直接対話します。創造性を下げると堅実に、上げると発想が豊かになります。
 This release includes new features, improvements, and bug fixes. Click View on GitHub for full release details.	このリリースには新機能、改善、バグ修正が含まれます。詳細は「GitHub で見る」をクリックしてください。
 This shapes your Simple sidebar and home page so the tools you need are front and centre.	必要なツールがすぐ手元に並ぶよう、シンプルサイドバーとホームを整えます。
@@ -10248,7 +10248,7 @@ Type any sentence to see how an AI splits text into numbered token pieces.	好�
 Understand AI from the inside out	AI を内側から理解する
 Update	アップデート
 Update now	今すぐアップデート
-Update v{}	v{} に更新
+Update v{}	v{} にアップデート
 View on GitHub	GitHub で見る
 Visual Glossary	ビジュアル用語集
 Watch Live	ライブで見る
@@ -10266,11 +10266,11 @@ Your workspace is ready	ワークスペースの準備ができました
 space plays and pauses · ← → step · Home / End jump · 1–{} switch views	スペースで再生/一時停止 · ← → でステップ · Home / End で移動 · 1–{} で表示切替
 v{} → v{}	v{} → v{}
 {} / {} completed	{} / {} 完了
-⌘O open a model · ⌘K search everything · ⇧⌘A Simple/Advanced · ⌘\\ toggle split view · ⌘1–9 jump to a view · ⌘J show or hide the assistant	⌘O モデルを開く · ⌘K すべて検索 · ⇧⌘A シンプル/詳細 · ⌘\\ 分割切替 · ⌘1–9 ビュー移動 · ⌘J アシスタント表示切替
+⌘O open a model · ⌘K search everything · ⇧⌘A Simple/Advanced · ⌘\\ toggle split view · ⌘1–9 jump to a view · ⌘J show or hide the assistant	⌘O モデルを開く · ⌘K すべて検索 · ⇧⌘A シンプル/詳細 · ⌘\\ 分割表示の切り替え · ⌘1–9 ビューへ移動 · ⌘J アシスタントの表示/非表示
 Ask AI about what's on screen	画面の内容を AI に質問する
-Ask AI is open — it reads the screen with you	Ask AI が開きました — 今の画面を一緒に読み取ります
+Ask AI is open — it reads the screen with you	「AI に質問」が開きました — 今の画面を一緒に見ます
 Change language, theme, active modules, or re-run the setup wizard here whenever your workflow shifts.	言語・テーマ・有効なモジュールの変更や初期設定の再実行は、いつでもここから行えます。
-Click Open… above, or load the instant demo	上の「開く…」をクリックするか、即席デモを読み込む
+Click Open… above, or load the instant demo	上の「開く…」をクリックするか、すぐ試せるデモを読み込む
 Click Settings to open it, or finish the tour	「設定」をクリックして開くか、ツアーを終了
 Close tour (Esc)	ツアーを閉じる (Esc)
 Every view reacts live as you explore	操作するたびにすべてのビューがリアルタイムに反応
@@ -10283,17 +10283,17 @@ Nice! Press ⌘K anytime to jump even faster	いいですね！いつでも ⌘K
 Open a model — or try the demo	モデルを開く — またはデモを試す
 Personalise ModelDive anytime	ModelDive をいつでもカスタマイズ
 Sidebar	サイドバー
-Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 96 pro views.	シンプルは日常ツールをすっきり保ちます。96 のプロ向けビューが必要ならいつでもアドバンスへ。
-Simple or Advanced, anytime	シンプルとアドバンスをいつでも切替
-Stuck on a chart or term? Open Ask AI anytime — it sees your active view and explains it clearly.	グラフや用語で迷ったら Ask AI を開きましょう。表示中の画面を見てわかりやすく解説します。
-Switched live! Watch the sidebar update	リアルタイムに切替完了！サイドバーの変化を見てください
-Tools are grouped here by task. Type in Filter views to search, or click any item to switch screens.	ツールは目的別に整理されています。検索欄に入力するか、項目をクリックして切り替えられます。
+Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 96 pro views.	シンプルは普段使うツールをすっきり見せます。96 のプロ向けビューがすべて必要になったら、いつでも「詳細」に切り替えられます。
+Simple or Advanced, anytime	シンプルと詳細をいつでも切り替え
+Stuck on a chart or term? Open Ask AI anytime — it sees your active view and explains it clearly.	グラフや用語で迷ったら、いつでも「AI に質問」を開きましょう。表示中の画面を見てわかりやすく解説します。
+Switched live! Watch the sidebar update	切り替わりました！サイドバーの変化を見てください
+Tools are grouped here by task. Type in Filter views to search, or click any item to switch screens.	ツールは目的別に整理されています。「ビューを絞り込む」に入力して検索するか、項目をクリックして切り替えられます。
 Top bar	トップバー
-Try clicking Ask AI above	上の「Ask AI」をクリックしてみてください
-Try clicking Simple or Advanced above	上の「シンプル」または「アドバンス」をクリックしてみてください
+Try clicking Ask AI above	上の「AI に質問」をクリックしてみてください
+Try clicking Simple or Advanced above	上の「シンプル」または「詳細」をクリックしてみてください
 Try switching between live views below	下のライブビューを切り替えてみてください
-Try typing in Filter views or clicking a view	フィルターに入力するか、ビューをクリックしてみてください
-Use Open… anytime to pick a local model file. No file handy? Load the instant offline demo right below.	ローカルファイルは上の「開く…」から。手元にない場合は下のオフラインデモをすぐ読み込めます。
+Try typing in Filter views or clicking a view	「ビューを絞り込む」に入力するか、ビューをクリックしてみてください
+Use Open… anytime to pick a local model file. No file handy? Load the instant offline demo right below.	ローカルのモデルファイルは、いつでも「開く…」から選べます。手元にない場合は、すぐ下のオフラインデモを読み込めます。
 You're all set — make ModelDive yours	準備完了 — ModelDive を自分好みに整えましょう
 Scroll left	左へスクロール
 Scroll right	右へスクロール
@@ -10340,7 +10340,7 @@ ACTIVATION STEERING	アクティベーション制御
 AI 3-D	AI 3D
 AUDIO & SPECTRUM	オーディオ & スペクトル
 Ablate or boost individual neurons to verify function	個別のニューロンを除去または増幅して機能を検証
-Access Hub & hosted inference	アクセスハブ & ホスト推論
+Access Hub & hosted inference	Hub とホスト型推論へのアクセス
 Activation Health Monitor	アクティベーション健全性モニタ
 Activation-aware · vLLM / TGI	アクティベーション対応 · vLLM / TGI
 Active / tok: {}	アクティブ / tok: {}
@@ -10467,7 +10467,7 @@ Click any high-error tensor here to step its precision upward.	誤差の大き�
 Click any stage below to inspect its exact formula and vector values.	下のステージをクリックして正確な数式とベクトル値を確認します。
 Click any token to jump into Attention or Logit Lens	トークンをクリックして Attention または Logit Lens に移動
 Click any word, press Play, or drag Temperature to watch attention, RoPE rotation, and next-word odds respond live.	単語をクリックするか「再生」を押し、Temperature をドラッグすると、Attention・RoPE 回転・次単語確率がリアルタイムで変化します。
-Client name, e.g. notebook or agent	クライアント名（例: notebook, agent）
+Client name, e.g. notebook or agent	クライアント名（例：notebook, agent）
 Close Ask AI panel	AI に質問パネルを閉じる
 Close split view	分割ビューを閉じる
 Color-coded subword boundaries with exact token IDs	正確なトークン ID 付きの色分けサブワード境界
@@ -10557,7 +10557,7 @@ Each recorded run keeps its dataset, hyperparameters, and PEFT adapter path.	各
 Each transformer block	各 Transformer ブロック
 Edit GGUF chat templates, model metadata keys, or strip/rename tensors without touching raw weight values.	生ウェイト値を変更せず、GGUF チャットテンプレートやモデルメタデータキーの編集、テンソルの削除・リネームを行います。
 Edit prompts, weights & sampling to test what-ifs	プロンプト、重み、サンプリングを編集して仮想検証 (What-if)
-Edits, layout switches, settings changes, and recipe steps are recorded here for Undo / Redo.	編集、レイアウト切替、設定変更、レシピ手順はここに記録され、元に戻す / やり直しが可能です。
+Edits, layout switches, settings changes, and recipe steps are recorded here for Undo / Redo.	編集、レイアウトの切り替え、設定の変更、レシピの手順がここに記録され、元に戻したりやり直したりできます。
 Elevated	高負荷
 Embed text, tables, or images into interactive 3-D UMAP/PCA clusters to spot duplicates, outliers, and label noise.	テキスト、表、画像を対話的な 3D UMAP/PCA クラスタに埋め込み、重複・外れ値・ラベルノイズを特定します。
 Embedding spaces · RMSNorm · Steering	埋め込み空間 · RMSNorm · ステアリング
@@ -10683,7 +10683,7 @@ Highlight weight outliers, rank structure, and sparsity	重みの外れ値、ラ
 History — visited views, actions & runs	履歴 — 閲覧画面・操作・実行履歴
 History — visited views, actions & saved runs (⇧⌘H)	履歴 — 閲覧画面・操作・保存済み実行 (⇧⌘H)
 Hot-swap in Chat	チャットでホットスワップ
-Hover explanations	ホバー解説
+Hover explanations	マウスを重ねたときの解説
 Hover explanations → Off	ホバー解説 → オフ
 Hover explanations → On	ホバー解説 → オン
 How Fidelity Verification Works	忠実度検証の仕組み
@@ -10970,7 +10970,7 @@ Quantization savings preview for Q4, Q8 & FP16	Q4・Q8・FP16 の量子化節約
 Query any PDB or UniProt ID	任意の PDB または UniProt ID を照会
 RAM nearly full — prefer 4-bit or smaller models	RAM がほぼ満杯です — 4-bit 以下のモデルを推奨
 RECURRENT STATE	再帰状態
-REDO STACK	やり直しスタック
+REDO STACK	やり直し履歴
 RESIDUAL TRAJECTORY	残差軌跡
 REST · Bearer token	REST · Bearer トークン
 RNA-guided endonuclease	RNA 誘導型エンドヌクレアーゼ
@@ -10991,9 +10991,9 @@ Record activations across tokens and export animated heatmaps	トークン間の
 Record smooth fly-through videos for talks & papers	講演や論文用の滑らかなフライスルー動画を録画
 Recorded Runs	記録された実行
 Recorded automatically when you run	実行時に自動記録
-Redid: {}	やり直し: {}
-Redo: {}	やり直す: {}
-Redo: {} (⇧⌘Z)	やり直す: {} (⇧⌘Z)
+Redid: {}	やり直し：{}
+Redo: {}	やり直す：{}
+Redo: {} (⇧⌘Z)	やり直す：{} (⇧⌘Z)
 Refusal rate, leakage & consistency scoring breakdown	拒否率・情報漏洩・一貫性スコアの内訳
 Rename / Strip	リネーム / 削除
 Replay & scrub every run as it formed over time	すべての実行が経時的に形成される様子をリプレイ & スクラブ
@@ -11072,7 +11072,7 @@ Shared memory	共有メモリ
 Show all {} capabilities ▾	全 {} 機能を表示 ▾
 Show fewer capabilities ▴	表示を減らす ▴
 Show floating tooltips, ⓘ help cards, and glossary popups when hovering controls or terms.	コントロールや用語にカーソルを合わせた際、フローティングツールチップ、ⓘ ヘルプカード、用語集ポップアップを表示します。
-Show hover explanations and tooltips	ホバー解説とツールチップを表示
+Show hover explanations and tooltips	マウスを重ねたときの解説とツールチップを表示
 Showing first {} of {} physical cores.	{} 個の物理コアのうち最初の {} 個を表示中。
 Side-by-Side Comparator	並列比較ツール
 Side-by-side branching outputs from a single prompt	単一プロンプトからの並列分岐出力
@@ -11177,13 +11177,13 @@ Turn discovered directions straight into steering vectors	発見された方向�
 Turn on headset mode	ヘッドセットモードをオンにする
 Two-way sync: click in VR and desktop views follow instantly	双方向同期: VR でクリックするとデスクトップビューが即座に追従
 Type any prompt and watch activations orbit in 3-D space while attention arcs and next-token odds update every step.	任意のプロンプトを入力すると、3D 空間で活性化が周回し、アテンションアークと次トークン確率が毎ステップ更新されます。
-UNDO STACK (CLICK TO REVERT)	元に戻すスタック（クリックで復元）
+UNDO STACK (CLICK TO REVERT)	取り消し履歴（クリックでその時点に戻る）
 Ubiquitin	ユビキチン
 Ultra-Tiny	超小型
 Ultra-high 0.54 Å crystal	超高分解能 0.54 Å 結晶
-Undid: {}	元に戻しました: {}
-Undo: {}	元に戻す: {}
-Undo: {} (⌘Z)	元に戻す: {} (⌘Z)
+Undid: {}	元に戻しました：{}
+Undo: {}	元に戻す：{}
+Undo: {} (⌘Z)	元に戻す：{} (⌘Z)
 UniProtKB Search	UniProtKB 検索
 Unified Memory	ユニファイドメモリ
 Unified SoC · Shared CPU/GPU memory	ユニファイド SoC · CPU/GPU 共有メモリ
@@ -11245,7 +11245,7 @@ Workspace personalisation	ワークスペースのカスタマイズ
 Workspace settings updated	ワークスペース設定が更新されました
 Workstation	ワークステーション
 Write Cast Copy	変換コピーを書き出す
-Write output files at given paths	指定パスに出力ファイルを書き出す
+Write output files at given paths	指定したパスに出力ファイルを書き込む
 Writes a standalone merged safetensors model with the LoRA adapter baked in.	LoRA アダプタを焼き込んだ単体のマージ済み safetensors モデルを書き出します。
 Writes standard Hugging Face PEFT adapter_model.safetensors + adapter_config.json.	標準の Hugging Face PEFT adapter_model.safetensors + adapter_config.json を書き出します。
 W·x + s·B·A·x	W·x + s·B·A·x
@@ -11301,7 +11301,7 @@ Stop live run	ライブ実行を停止
 Place here	ここに配置
 Stop spin	回転を停止
 Auto-spin	自動回転
-Recenter	中央に戻す
+Recenter	正面に戻す
 Exit VR / AR	VR / AR を終了
 Starting the live run…	ライブ実行を開始しています…
 Stopping the live run…	ライブ実行を停止しています…
@@ -11331,7 +11331,7 @@ Left stick: closer and around it. A and B: down and up. Grips: move and resize i
 Run the protein model	タンパク質モデルを実行
 Go to a residue or a step	残基またはステップへ移動
 Choose	選ぶ
-Running on the computer…	コンピューターで実行中…
+Running on the computer…	コンピュータで実行中…
 ModelDive was updated: leave VR and enter again	ModelDive が更新されました：VR を出て入り直してください
 Each dot is one row. Near means alike; the colour is its label	点ひとつが 1 行。近いほど似ていて、色はラベルです
 Fly	飛ぶ
@@ -11375,7 +11375,7 @@ Different kinds of models: see how each one thinks	いろいろな種類のモ�
 Watch each step as it happens	各ステップを起きるそばから見る
 Every row is a point you can hold	各行は手に取れる点です
 Proteins, atom by atom	タンパク質を原子ひとつずつ
-On this computer	このコンピューター上
+On this computer	このコンピュータ上
 Write your own words for the model	モデルへの言葉を自分で書く
 Writes text one word at a time (built in, made to look inside, not to chat)	文章を 1 語ずつ書く（内蔵。会話用ではなく中を見るため）
 Picture classifier	画像分類器
@@ -11398,14 +11398,14 @@ Reads step by step and remembers what came before	一歩ずつ読み、前の内
 Turns scores into chances	点数を確率に変える
 Evens out the numbers	数をならす
 A small calculation on the numbers	数に対する小さな計算
-What goes in	入ってくるもの
+What goes in	入力するもの
 What the colours mean	色の意味
 Above zero: the brighter, the stronger	ゼロより上：明るいほど強い
 Below zero	ゼロより下
 The signal on its way	進んでいる信号
 The most likely answer	最もありそうな答え
-Same colour: same group	同じ色：同じ組
-Wrong answer	まちがった答え
+Same colour: same group	同じ色：同じグループ
+Wrong answer	間違った答え
 From the start of the chain to its end	鎖の始まりから終わりまで
 Carbon	炭素
 Oxygen	酸素
@@ -19013,7 +19013,7 @@ Not yet.	まだ違います。
 Note four things for each run: the data, the settings, the version of the code, and the result.	実行ごとに4つを記録します。データ、設定、コードのバージョン、結果です。
 Notes for each page	1ページあたりのメモ
 Nothing can be divided by zero. Check the value under the line first.	ゼロで割ることはできません。まず割る数を確かめてください。
-Nothing changed	何も変えていません
+Nothing changed	変化なし
 Nothing has been read yet	まだ何も読んでいません
 Nothing in the loop asks about 10.	ループの中に、10 について尋ねるところはありません。
 Nothing ran, so there are no steps.	何も実行されていないので、ステップはありません。
@@ -20038,7 +20038,7 @@ Drop here to take it out	ここに落とすと取り出します
 Each of these works on a copy with your changes, which then becomes the open model.	どれも変更を含むコピーに対して行われ、そのコピーが開いているモデルになります。
 Edit with recipes: remove, prune, teach a fact	レシピで編集：削除、枝刈り、事実を教える
 Editing models	モデルを編集する
-Eight engines, all our own	8つのエンジン、すべて自社製
+Eight engines, all our own	8 つのエンジン、すべて自前
 Every model at work in 3-D, on the screen or in a headset. Language models become a world to walk through.	どのモデルも、働く様子を画面やヘッドセットで 3D で見られます。言語モデルは歩き回れる世界になります。
 Everything else that can be done to a model.	モデルに対してできる、そのほかのすべて。
 Everything put back	すべて元に戻しました
@@ -20048,7 +20048,7 @@ Find a behaviour first (Behaviour, on the side): then arrows show which way it p
 Find again	もう一度探す
 Find it	探す
 From column	開始列
-From nothing, by fine-tuning with LoRA, or by teaching any kind of model in Mindbreaker, with your own data.	ゼロから、LoRA での微調整で、または Mindbreaker でどんな種類のモデルにも教えて。自分のデータを使えます。
+From nothing, by fine-tuning with LoRA, or by teaching any kind of model in Mindbreaker, with your own data.	ゼロから、LoRA でのファインチューニングで、または Mindbreaker でどんな種類のモデルにも教えて。自分のデータを使えます。
 From row	開始行
 From the feed-forward part	フィードフォワード部分から
 Give a folder of pictures. Small changes that make its own pictures more like them are kept.	画像のフォルダーを渡してください。モデルが作る画像をそれらに近づける小さな変更が残ります。
@@ -20104,7 +20104,7 @@ Measuring both models	両方のモデルを計測中
 Meet Mindbreaker. Take any model apart, move a piece, and see at once how its answers change.	Mindbreaker の登場です。どんなモデルも分解し、部品を動かして、答えがどう変わるかをその場で見られます。
 Middle of the brush	ブラシの中心
 Mindbreaker	Mindbreaker
-Mindbreaker: move, silence or change any part of any model, and see what it does.	Mindbreaker：どんなモデルのどの部分も、動かし、無効にし、変更して、何が起きるかを見られます。
+Mindbreaker: move, silence or change any part of any model, and see what it does.	Mindbreaker：どんなモデルのどの部分も、動かし、無効化し、変更して、何が起きるかを見られます。
 ModelDive cannot run this kind of model, so changes are made without a try. They can still be saved.	ModelDive はこの種類のモデルを動かせないので、変更は試さずに行われます。保存はできます。
 Models in 3-D	3D で見るモデル
 Move a piece	部品を動かす
@@ -20671,4 +20671,275 @@ loudness	音の大きさ
 {}: how strong it is at each of {} places of the input	{}：入力の {} か所それぞれでの強さ
 {}: {} features at {} places	{}：特徴 {} 個、位置 {} か所
 Press the path to walk there. The left stick walks too.	道を押すと、そこまで歩きます。左スティックでも歩けます。
-Computed for real on your computer	お使いのコンピューターで実際に計算
+Computed for real on your computer	お使いのコンピュータで実際に計算
+A	A
+A and T hold each other with two hydrogen bonds.	A と T は 2 本の水素結合で結びついています。
+A band of pieces {} bases long. The longest pieces stay nearest the top.	長さ {} 塩基の断片のバンド。長い断片ほど上のほうに残ります。
+A mutation is one of {}	変異は次のどれかです：{}
+A new strand, written base by base as the partner of the one above it.	新しい鎖。上の鎖を相手に、塩基が 1 つずつ対になって合成されたものです。
+A primer sticks here.	プライマーがここに結合します。
+A red corner marks a row that is unlike its group: point at it to see why.	角が赤い行は、自分のグループに似ていない行です。指すと理由がわかります。
+A restriction site: one enzyme's own word.	制限酵素サイト：ある 1 つの酵素だけが読む「単語」。
+A restriction site: the six letters one enzyme recognises. It cuts inside its own word, nowhere else.	制限酵素サイト：ある 1 つの酵素が認識する 6 文字。酵素は自分の「単語」の中だけを切り、ほかの場所は切りません。
+A sequence may only hold the letters A, C, G and T (U is read as T).	配列に使える文字は A、C、G、T だけです（U は T として読みます）。
+A sequence must be between 1 and {} letters long.	配列の長さは 1 文字から {} 文字までです。
+A small board with the numbers of this place	この場所の数値を示す小さなボード
+A: adenine	A：アデニン
+Add a letter	文字を挿入
+Alignment tab	「アラインメント」タブ
+All rows	すべての行
+Already written.	合成済み。
+Amino acid {} of the chain: {} ({}).	鎖の {} 番目のアミノ酸：{}（{}）。
+Amino acid {} of the chain: {} ({}). {}	鎖の {} 番目のアミノ酸：{}（{}）。{}
+An intron: it begins with GU and ends with AG. The spliceosome bends it into a loop, cuts it out and throws it away.	イントロン：GU で始まり AG で終わります。スプライソソームが輪のように曲げて切り出し、捨てます。
+Another model, dataset or method	別のモデル、データセット、手法
+Another way to arrange the model	モデルの別の並べ方
+Arrange the rows	行を並べる
+Ask the assistant about what you see	見えているものについてアシスタントに質問
+At base {}	{} 番目の塩基
+Base {} of the sequence: {} ({}). {}	配列の {} 番目の塩基：{}（{}）。{}
+Bring everything back into sight	すべてをまた見えるようにする
+Built-in examples and models on this computer	内蔵のサンプルと、このコンピュータにあるモデル
+C: cytosine	C：シトシン
+CRISPR-Cas9	CRISPR-Cas9
+Cas9	Cas9
+Cas9: the enzyme that holds the guide RNA. It only cuts where the guide matches and an NGG tag stands next to it.	Cas9：ガイド RNA を抱えた酵素。ガイドが一致し、すぐ隣に NGG の目印がある場所だけを切ります。
+Change a letter	文字を置き換える
+Change the size of what you see	見えているものの大きさを変える
+Change the words, the picture or the numbers it is given	モデルに渡す言葉、画像、数値を変える
+Change what goes in	入力を変える
+Choose nothing	選択をすべて解除
+Columns: {}	列：{}
+Compare two sequences	2 つの配列を比べる
+Comparing sequences is already done on the Alignment tab, with the table traced step by step. This process only hands the sequence over.	配列の比較は「アラインメント」タブでできます。表の計算も 1 段階ずつ追えます。ここでは配列を渡すだけです。
+DNA letters (A, C, G, T)	DNA の文字（A、C、G、T）
+DNA polymerase	DNA ポリメラーゼ
+DNA polymerase: it reads the old strand and lays down the matching base, always working in one direction.	DNA ポリメラーゼ：古い鎖を読み、対になる塩基を置いていきます。進む向きはいつも同じです。
+DNA replication	DNA 複製
+DNA, RNA and proteins at work, letter by letter	DNA、RNA、タンパク質の働きを 1 文字ずつ
+DNA, RNA, protein synthesis, mutations and lab work, step by step in 3-D	DNA、RNA、タンパク質合成、変異、実験手法を 3D で 1 段階ずつ
+Done: these are its pieces	完了：これが分けられた断片です
+Draw with the beam; let go and it runs	ビームで書き、離すと実行
+E	E
+Each amber line is a pair of water-fearing parts that have come to touch. This is a simplified grid model of folding, not a prediction of the real structure.	黄色い線は、水を嫌う部分どうしが触れ合った組を表します。これは格子を使った簡略なフォールディングのモデルで、実際の構造の予測ではありません。
+Each ball is one point of the network; the lines are its links. Linked points pull each other close. A larger ball has more links.	玉はネットワークの点、線はそのつながりです。つながった点は互いに引き寄せ合います。大きい玉ほどつながりが多くなります。
+Each card is one row. Each column is one group; read it from top to bottom.	カード 1 枚が 1 行です。列が 1 つのグループなので、上から下へ読みます。
+Each card is one row. Rows that are alike stand close together.	カード 1 枚が 1 行です。似ている行ほど近くに並びます。
+Each card is one row. The columns go from left to right by “{}”; read each one from top to bottom.	カード 1 枚が 1 行です。列は「{}」の順に左から右へ並びます。各列は上から下へ読みます。
+Each card is one row. Time runs from left to right, and each lane is one group.	カード 1 枚が 1 行です。時間は左から右へ進み、レーンが 1 つのグループです。
+Each island is one colour group. Islands are moved apart so that none covers another.	島 1 つが 1 つの色グループです。重ならないように島どうしを離してあります。
+Each island is one group of rows found alike. Islands are moved apart so that none covers another.	島 1 つが、似ている行のグループです。重ならないように島どうしを離してあります。
+Each island is one label. Islands are moved apart so that none covers another.	島 1 つが 1 つのラベルです。重ならないように島どうしを離してあります。
+Every cycle doubles what is there: one becomes two, two become four, and so on.	サイクルごとに数が 2 倍になります。1 つが 2 つに、2 つが 4 つに、というように増えます。
+Every dot is one member and every line joins two that belong together. In each layer every member asks its neighbours once more	点はメンバー、線は関係のある 2 つを結びます。層を進むたびに、どのメンバーも隣にもう一度たずねます
+Every piece has a number in the vocabulary	どの断片にも、語彙の中の番号があります
+Every place there is, and what each one shows	行ける場所の一覧と、それぞれで見られるもの
+Every word stands on the ring. Each floor is one layer: it looks back at the words before and prepares the next one	どの単語も輪の上に立っています。フロア 1 つが 1 つの層で、前の単語を振り返り、次の単語を準備します
+Everything in front of you again	すべてをもう一度目の前に
+Explain it as if I were new to this	初めての人にもわかるように説明して
+Faster	速く
+Fly through it: point where to go and push the stick	中を飛ぶ：行き先を指してスティックを倒す
+Folding (simplified model)	フォールディング（簡略モデル）
+From part to part, each explained, with the rest in view	部分から部分へ、解説つきで巡ります。ほかの部分も見えたままです
+G and C hold each other with three hydrogen bonds, which makes that pair the stronger one.	G と C は 3 本の水素結合で結びついているので、こちらの対のほうが強く結合しています。
+G: guanine	G：グアニン
+Go one change back or forward	変更を 1 つ戻す、または進める
+Groups found by likeness, with their rows: {}	似ているもので見つけたグループと行数：{}
+Helicase	ヘリカーゼ
+Helicase: the wedge that runs between the two strands and prises them apart, one base pair at a time.	ヘリカーゼ：2 本の鎖の間をくさびのように進み、塩基対を 1 つずつ引き離します。
+Hide, isolate, compare, resize, save	隠す、これだけ表示、比較、大きさ変更、保存
+Hold everything still, then let it go on	すべてを止める、また動かす
+How it looks	見た目
+How much is drawn: less is faster	どれだけ描くか：少ないほど速い
+How to read it	見かた
+How your own room and the model fit together	自分の部屋とモデルの重ね方
+It asks for your OK in the ModelDive window	ModelDive のウィンドウで許可を求めます
+It begins with noise and takes a little of it away at every step, until the picture is there	ノイズから始まり、1 ステップごとに少しずつ取り除くと、やがて画像が現れます
+It fears water, so folding pulls it inside.	水を嫌うので、折りたたまれると内側に引き込まれます。
+It is happy in water, so it stays on the outside.	水になじむので、外側に残ります。
+It knows the place you are in and the part you chose	今いる場所と、選んだ部分を知っています
+Its partner on the other strand: {} ({}).	もう一方の鎖の相手：{}（{}）。
+Its reverse complement: the same piece read from the other end.	逆相補配列：同じ断片を反対の端から読んだものです。
+Journey	旅
+Keep it fixed where it is	今の場所に固定する
+Keep models side by side and join their parts	複数のモデルを並べて、部分どうしをつなぐ
+Keep this run and see the next one beside it	この実行を残して、次の結果と並べて見る
+Labels, with their rows: {}	ラベルと行数：{}
+Large cities and where they are on the globe, as three numbers.	大都市と、地球上でのその位置を 3 つの数値で表したもの。
+Let it turn slowly by itself	ひとりでにゆっくり回す
+Let it work on what goes in, and watch	入力を処理させて、様子を見る
+Letter {} of this strand: {} ({}).	この鎖の {} 番目の文字：{}（{}）。
+Letters that often stand together are joined	よく並んで出てくる文字どうしが結合されます
+Ligase	リガーゼ
+Ligase: it seals the gaps between the pieces into one unbroken strand.	リガーゼ：断片の間の切れ目をふさぎ、切れ目のない 1 本の鎖にします。
+Likeness is measured by: {}. Placed by {}.	似ている度合いの測り方：{}。配置の決め方：{}。
+Make it comfortable for you	自分が快適なように調整
+Mutation	変異
+Named colours, each with its red, green and blue from 0 to 255.	名前のついた色と、それぞれの赤・緑・青の値（0〜255）。
+No value	値なし
+One Okazaki fragment.	岡崎フラグメント 1 つ。
+One copy of the piece. After this step the tube holds {} of them.	断片のコピー 1 つ。このステップの後、チューブの中には {} 個あります。
+One part alone	一部分だけ
+One part of what you were looking at, by itself	見ていたものの一部分だけを取り出したもの
+One strand of the piece, loose in the hot water.	断片の 1 本鎖。熱い液の中でばらばらになっています。
+One turn of the double helix: two backbones winding round each other, with a pair of bases on every rung.	二重らせんの 1 回転：2 本の骨格が互いに巻きつき、はしごの段ごとに塩基の対があります。
+One word back or on	単語を 1 つ戻る、または進む
+Only one kind of part, such as the experts	エキスパートなど、1 種類の部分だけ
+Open or fold the parts of a layer	層の中の部分を開く、または閉じる
+Other groups	その他のグループ
+P	P
+PAM	PAM
+PCR	PCR
+Press Home again to leave this place	もう一度「ホーム」を押すと、この場所を離れます
+Press again to go home	もう一度押すとホームへ
+Put the model on your table or floor	モデルを机や床の上に置く
+Put what is chosen out of sight	選んだものを見えなくする
+RNA polymerase	RNA ポリメラーゼ
+RNA polymerase: it holds the bubble open, reads one strand and threads the new RNA out behind it.	RNA ポリメラーゼ：DNA の二本鎖を開いたまま保ち、片方の鎖を読んで、新しい RNA を後ろへ送り出します。
+Remember how things stand now	今の状態を覚えておく
+Remember this part to come back to it	後で戻れるように、この部分を覚えておく
+Remove a letter	文字を削除
+Restriction digest and gel	制限酵素処理とゲル電気泳動
+Rows unlike their group: {}	グループに似ていない行：{}
+Run a process of life	生命のプロセスを動かす
+See the whole from outside again	外に出て、もう一度全体を見る
+Set up the assistant once in the ModelDive window	アシスタントの設定を ModelDive のウィンドウで一度だけ行ってください
+Short English sentences about animals, food, music and space, to see whether the ones about the same thing end up together.	動物、食べ物、音楽、宇宙についての短い英語の文。同じ話題の文が集まるかどうかを見ます。
+Short lessons with moving pictures	動く図つきの短いレッスン
+Short messages from customers, sorted by what they ask for.	お客さまからの短いメッセージを、用件ごとに分けたもの。
+Show as a map	地図で表示
+Show as a table	表で表示
+Show only what is chosen	選んだものだけ表示
+Slower	遅く
+Splicing	スプライシング
+Stand among the parts, one layer at a time	部分の中に立ち、1 層ずつ見る
+Stand among the parts; walk away from them to come out	部分の中に立ちます。離れると外に出ます
+Step by step, worked out from the letters	文字から計算して、1 段階ずつ
+Step out and see the whole	外に出て全体を見る
+T: thymine	T：チミン
+TATA box	TATA ボックス
+Take the headset off the model and go back to the page	ヘッドセットをこのモデルから離して、ページに戻る
+Taken out by hand: {}	手で取り除いた行：{}
+The A site: where a new tRNA arrives and is checked against the codon.	A 部位：新しい tRNA が入り、コドンと照合される場所。
+The DNA Cas9 is aimed at.	Cas9 が狙う DNA。
+The DNA with the words the enzymes look for marked on it.	酵素が探す「単語」に印をつけた DNA。
+The E site: where a tRNA that has given up its amino acid leaves.	E 部位：アミノ酸を渡し終えた tRNA が出ていく場所。
+The P site: where the tRNA holding the growing chain sits.	P 部位：伸びていく鎖を持つ tRNA がいる場所。
+The PAM tag that lets Cas9 cut.	Cas9 が切るための目印、PAM。
+The PAM: any base, then two G's. Cas9 will not cut without it, which is what keeps it off its own guide-making DNA.	PAM：任意の塩基 1 つと、それに続く 2 つの G。これがないと Cas9 は切りません。だから、ガイドのもとになる自分自身の DNA を切らずにすみます。
+The TATA box: a short word in the DNA that says a gene begins nearby. The polymerase holds on here.	TATA ボックス：近くで遺伝子が始まることを示す、DNA の短い「単語」。ポリメラーゼはここに結合します。
+The amino acid this tRNA carries: {} ({}). The codon {} asks for it.	この tRNA が運ぶアミノ酸：{}（{}）。コドン {} に対応します。
+The bars on a card, from low to high: {}	カードの棒。低いほうから高いほうへ：{}
+The body of the tRNA: one folded RNA strand, shaped like an L.	tRNA の本体：1 本の RNA 鎖が折りたたまれて、L 字の形になっています。
+The break Cas9 made.	Cas9 が切った場所。
+The calculation itself, step by step	計算そのものを 1 段階ずつ
+The cap: a modified G stuck on the front of the copy. The ribosome looks for it.	キャップ：コピーの先頭に付いた、修飾された G。リボソームはこれを目印にします。
+The colour is the group found by likeness.	色は、似ているもので見つけたグループを表します。
+The colour is: {}.	色が表すもの：{}。
+The cutting half of Cas9: two blades, one for each strand, which is why the break goes clean through.	Cas9 の切断部分：鎖 1 本につき刃が 1 枚、合わせて 2 枚あるので、両方の鎖がきれいに切れます。
+The gel: an electric current pulls the pieces through a mesh. Short pieces slip through faster, so they end up further down.	ゲル：電流が断片を網目の中へ引っぱります。短い断片ほど速く通り抜けるので、より下まで進みます。
+The gene in its double helix. The lower strand is the one the polymerase reads.	二重らせんの中の遺伝子。ポリメラーゼが読むのは下の鎖です。
+The guide RNA: twenty letters written to match this one place in the whole genome.	ガイド RNA：ゲノム全体の中でこの 1 か所に一致するように書かれた 20 文字。
+The language of everything you read here	ここで読むすべての文章の言語
+The large subunit of the ribosome: it ties each new amino acid to the chain and lets the chain out through a tunnel.	リボソームの大サブユニット：新しいアミノ酸を鎖につなぎ、鎖をトンネルから送り出します。
+The larger cards are the most typical rows of their group.	大きいカードは、グループの中で最も典型的な行です。
+The letter that was changed, added or removed. Everything the change did to the protein follows from here.	置き換え、挿入、または欠失した文字。タンパク質に起きた変化は、すべてここから始まります。
+The letter that was changed.	置き換わった文字。
+The light that runs along the lines	線に沿って流れる光
+The messenger RNA as it is written: the same letters as the upper strand, with U in place of T.	合成中のメッセンジャー RNA：上の鎖と同じ文字で、T の代わりに U が使われます。
+The messenger RNA, read three letters at a time.	メッセンジャー RNA。3 文字ずつ読まれます。
+The names written on the parts	各部分に書かれた名前
+The number picks a row of values: that is what the model reads	番号で数値の行が 1 つ選ばれ、モデルはそれを読みます
+The other strand: the heat has broken every hydrogen bond between them.	もう一方の鎖：熱で、2 本の間の水素結合がすべて切れています。
+The picture is cut into tiles, and the words look at them to find the answer	画像をタイルに分け、言葉がそれを見て答えを探します
+The picture is cut into tiles. Each floor is one layer in which the tiles look at each other	画像をタイルに分けます。フロア 1 つが 1 つの層で、その中でタイルどうしが互いを見ます
+The piece of DNA being copied, between the two primers.	コピーされる DNA の断片。2 つのプライマーに挟まれています。
+The poly-A tail: a long run of A's that keeps the copy alive longer in the cell.	ポリ A 尾部：長く続く A。細胞の中でコピーを長持ちさせます。
+The position must lie in 1–{}	位置は 1–{} の範囲で指定してください
+The raw RNA copy of the gene, exons and introns together.	遺伝子をそのまま写した RNA。エキソンとイントロンの両方を含みます。
+The same input once more	同じ入力でもう一度
+The second backbone, running the opposite way to the first.	2 本目の骨格。1 本目とは逆向きに走っています。
+The sequence after the change.	変化した後の配列。
+The sequence as it was.	元の配列。
+The sequence you have.	手元にある配列。
+The small subunit: it holds the messenger RNA and checks that each tRNA really fits the codon.	小サブユニット：メッセンジャー RNA を支え、tRNA が本当にコドンに合うかを確かめます。
+The small tiles are the other rows.	小さいタイルは、それ以外の行です。
+The sound flows from one side to the other, and each layer hears more of what it means	音は端から端へ流れ、層を進むごとに意味が聞き取られていきます
+The sugar-and-phosphate backbone: the rail the bases hang from.	糖とリン酸の骨格：塩基がぶら下がるレールです。
+The twenty letters the guide RNA matches.	ガイド RNA が一致する 20 文字。
+The whole set has {} rows; a part of them is here.	データ全体は {} 行で、ここにあるのはその一部です。
+There is no process called {}	{} という名前のプロセスはありません
+Thinking	考え中
+This intron is being cut out now.	このイントロンは、今まさに切り出されているところです。
+This is the TATA box of the promoter.	これはプロモーターの TATA ボックスです。
+This is the codon being read now.	今読まれているコドンです。
+This is the start codon, AUG.	これは開始コドン、AUG です。
+This is the stop codon: no amino acid fits it.	これは終止コドンです。対応するアミノ酸はありません。
+This letter has no partner of its own.	この文字には相手がいません。
+This part is the gene that is copied.	この部分が、写し取られる遺伝子です。
+This piece is an exon and stays in the finished copy.	この部分はエキソンで、完成したコピーに残ります。
+This piece is an intron and will be cut out.	この部分はイントロンで、切り出されます。
+Transcription	転写
+Travel with a word up through the layers	単語と一緒に層を上っていく
+Turn it up or down and run again	強めたり弱めたりして、もう一度実行
+Typical of its group: among the closest to its middle	グループの典型例：中心に最も近い行の 1 つ
+Typical rows: {}	典型的な行：{}
+U: uracil, in RNA	U：ウラシル（RNA で使われる）
+Unlike its group: {} of the {} rows most like it are in “{}”	グループに似ていません：最もよく似た {2} 行のうち {1} 行が「{3}」に入っています
+Unusual: it stands far from every other row	珍しい行：ほかのどの行からも遠く離れています
+What can I do	できること
+What does this part do?	この部分は何をするの？
+What goes in is on the left. It passes through one layer after the other, and the answer comes out on the right	左が入力です。層を 1 つずつ通り抜けて、右から答えが出てきます
+What the colours stand for	色が表すもの
+What you can do with what is in front of you	目の前のものに対してできること
+Where both strands are cut: three bases in from the PAM. The cell must now repair it.	両方の鎖が切られる場所：PAM から 3 塩基のところ。細胞はこれから修復しなければなりません。
+Which parts the answer depended on most	答えが最も頼っていた部分
+Why is the answer this one?	なぜこの答えなの？
+Write your own question	自分の質問を書く
+You are outside again	また外に出ました
+Your text, letter by letter	あなたのテキストを 1 文字ずつ
+a few words and {} numbers	短い言葉と {} 個の数値
+a few words and {} numbers, with a label	短い言葉と {} 個の数値、ラベルつき
+a long text	長いテキスト
+a long text with a label	ラベルつきの長いテキスト
+a picture	画像
+a picture with a label	ラベルつきの画像
+a short text	短いテキスト
+a short text with a label	ラベルつきの短いテキスト
+a sound	音声
+a sound with a label	ラベルつきの音声
+adenine	アデニン
+base {}	塩基 {}
+blades	刃
+cap	キャップ
+cut	切断
+cytosine	シトシン
+frameshift	フレームシフト
+gel	ゲル
+guanine	グアニン
+intron	イントロン
+intron being cut	切り出し中のイントロン
+large subunit	大サブユニット
+missense	ミスセンス
+nonsense	ナンセンス
+one point of a network, linked to others	ほかの点とつながった、ネットワークの 1 点
+pair number	ペア番号
+pieces in all	個の断片（全体）
+poly-A	ポリ A
+site	サイト
+small subunit	小サブユニット
+start codon lost	開始コドンの消失
+thymine	チミン
+unknown base	不明な塩基
+uracil	ウラシル
+values in {} columns	{} 列の数値
+{} bases	{} 塩基
+{} bp	{} bp
+{} buried pairs	内側に埋もれた組：{}
+{} copies	{} コピー
+{} letters	{} 文字
+{} numbers with a label	{} 個の数値、ラベルつき
+{} of the anticodon. It pairs with the codon's own base, which is how the right amino acid is chosen.	アンチコドンの {}。コドンの塩基と対になることで、正しいアミノ酸が選ばれます。
+{} rows. One row is {}.	{} 行。1 行は{}です。
+{}, with the rows of each: {}	{}と、それぞれの行数：{}
+Protein synthesis	タンパク質合成

@@ -130,7 +130,7 @@ Following every token	正在跟踪每个词元
 For mixture-of-experts models: where the experts are and how alike they are	适用于混合专家模型：专家在哪里，彼此有多相似
 For mixture-of-experts models: which experts each token is sent to	适用于混合专家模型：每个词元被送往哪些专家
 For the next token, how much each layer's attention and feed-forward output raised (orange) or lowered (blue) its score, read through the output head.	对于下一个词元，每一层的注意力输出和前馈输出把它的得分抬高（橙色）或压低（蓝色）了多少，经由输出头读取。
-Forget	移除密钥
+Forget	移除
 Format	格式
 Frames per second of Live recordings.	实时视图录制的每秒帧数。
 From input to output	从输入到输出
@@ -155,7 +155,7 @@ How different each expert is from the others	每个专家与其他专家的差�
 How fast Live plays tokens when it starts.	实时视图开始时播放词元的速度。
 How it learns	学习原理
 How many cores the engine uses. Fewer leaves the computer more responsive. Applies the next time ModelDive starts.	引擎使用的核心数。用得少，电脑响应更流畅。下次启动 ModelDive 时生效。
-How many layers the logit lens reads at each step. More is slower.	logit lens 每一步读取多少层。越多越慢。
+How many layers the logit lens reads at each step. More is slower.	Logit Lens 每一步读取多少层。越多越慢。
 How many recently opened models the start page lists.	起始页列出多少个最近打开的模型。
 How much attention each patch receives from all the others in this layer, averaged. Bright patches are what the model is 'looking at'.	在这一层中，每个图块平均从其他所有图块获得多少注意力。明亮的图块就是模型正在“看”的地方。
 How often each expert is chosen in each layer, and, for one layer, which experts every token goes to.	每一层中各专家被选中的频率，以及在某一层中每个词元被送往哪些专家。
@@ -270,7 +270,7 @@ Only in this model	仅在此模型中
 Open a model file or folder: safetensors, GGUF, PyTorch, ONNX, NumPy or MLX. ModelDive reads it in place, without loading it all into memory, and runs it with its own engine.	打开模型文件或文件夹：safetensors、GGUF、PyTorch、ONNX、NumPy 或 MLX。ModelDive 原地读取，无需全部载入内存，并用自带的引擎运行。
 Open a model to see what it needs.	打开一个模型，查看它的需求。
 Open a model…	打开模型…
-Open any AI model and look inside it: its files, architecture and weights, the tokenizer and embeddings, and what happens inside while it runs — attention, the logit lens, attribution, experts, patching, steering and a live view of every step. One native app with its own engine, reading models in place without loading them all into memory.	打开任意 AI 模型，一探究竟：它的文件、架构和权重，分词器和嵌入，以及运行时内部发生的一切——注意力、logit lens、归因、专家、修补、引导，以及每一步的实时视图。一款自带引擎的原生应用，原地读取模型，无需全部载入内存。
+Open any AI model and look inside it: its files, architecture and weights, the tokenizer and embeddings, and what happens inside while it runs — attention, the logit lens, attribution, experts, patching, steering and a live view of every step. One native app with its own engine, reading models in place without loading them all into memory.	打开任意 AI 模型，一探究竟：它的文件、架构和权重，分词器和嵌入，以及运行时内部发生的一切——注意力、Logit Lens、归因、专家、修补、引导，以及每一步的实时视图。一款自带引擎的原生应用，直接读取原位置的模型文件，无需全部载入内存。
 Open source · MIT License	开源 · MIT License
 OpenAI-compatible	兼容 OpenAI
 Opening	正在打开
@@ -539,7 +539,7 @@ generated (tg)	生成词元数（tg）
 grade-school maths word problems (exact final number)	小学数学应用题（最终数字须完全一致）
 grade-school science questions that need reasoning	需要推理的小学科学题
 guesses	逐层预测
-head {}	头 {}
+head {}	注意力头 {}
 head {}: “{}” → “{}”  {}%	头 {}：“{}” → “{}”  {}%
 hover a row for detail	将指针悬停在行上查看详情
 in the prompt	位于提示词中
@@ -577,7 +577,7 @@ paste the key	粘贴密钥
 paste your key	粘贴你的密钥
 patch row {}, column {}\n{}% of the attention · click to ask what this patch looks at	图块 第 {} 行，第 {} 列\n占注意力的 {}% · 点击可查看该图块关注哪里
 physical common sense: which way to do something	物理常识：做某件事该用哪种方法
-previous token	前一词元
+previous token	前一个词元
 probability	概率
 prompt	提示词
 prompt tokens (pp)	提示词词元数（pp）
@@ -594,7 +594,7 @@ requests	请求数
 result	结果
 row {}	第 {} 行
 rows {}–{}, columns {}–{}\nmean size {}	第 {}–{} 行，第 {}–{} 列\n平均大小 {}
-saved — type to replace	已保存 — 输入即可替换
+saved — type to replace	已保存——输入即可替换
 scroll or pinch to zoom · drag to pan · double-click to reset	滚动或双指缩放 · 拖动平移 · 双击重置
 scroll to read back · hover a token for its choices	滚动回看 · 将指针悬停在词元上查看候选
 sees the whole picture	看到整张图片
@@ -643,7 +643,7 @@ yes/no questions about a passage	针对一段文字的是非题
 {} scored · {}% right so far	已评 {} 题 · 目前正确率 {}%
 {} short original questions, to try the runner in seconds (not a real score)	{} 道简短的原创题，几秒钟即可试跑（不代表真实成绩）
 {} things to look at	有 {} 处需要留意
-{} threads	{} 线程
+{} threads	{} 个线程
 {} tokens	{} 个词元
 {} tokens · prompt {} tokens · {}% average confidence · {} unsure tokens	{} 个词元 · 提示词 {} 个词元 · 平均置信度 {}% · {} 个不确定的词元
 {} tokens · {} characters · {} characters per token	{} 个词元 · {} 个字符 · 平均每词元 {} 个字符
@@ -1102,7 +1102,7 @@ Layer norm	层归一化
 Layers and activations	层与激活函数
 Layers are applied in order, each reading the residual stream and adding its result back. Early layers tend to handle surface form, middle layers meaning, late layers the next-token choice.	各层按顺序执行，每层读取残差流并把结果加回去。前面的层偏重表面形式，中间的层偏重含义，后面的层偏重下一个词元的选择。
 Learn	学习
-Lessons	课程目录
+Lessons	课程
 Load balancing	负载均衡
 Logit	Logit
 Logits are divided by the temperature before softmax. Near 0 it approaches greedy decoding; above 1 unlikely tokens gain probability.	logit 在 softmax 之前除以温度。接近 0 时趋近贪心解码；高于 1 时，不太可能的词元获得更多概率。
@@ -1462,7 +1462,7 @@ Close	关闭
 Every stored run, to compare two of the same kind	每次保存的运行，可比较两次同类运行
 History	历史
 Level	级别
-Nothing yet: benchmarks, generations in Live and perplexity measurements appear here.	暂无内容：基准测试、Live 中的生成和困惑度测量会显示在这里。
+Nothing yet: benchmarks, generations in Live and perplexity measurements appear here.	暂无内容：基准测试、“实时”视图中的生成和困惑度测量会显示在这里。
 One step back	后退一步
 Open in {}	在{}中打开
 Problem	问题
@@ -1580,7 +1580,7 @@ Model family	模型家族
 {}% confidence	置信度 {}%
 Runs in ModelDive: {}	可在 ModelDive 中运行：{}
 Runs in part: {}	部分可运行：{}
-Inspect only — runner not built yet	仅可查看——尚未构建运行器
+Inspect only — runner not built yet	仅可查看——暂不支持运行
 No evidence: no configuration, card or recognisable tensor names	没有证据：没有配置、模型卡或可识别的张量名
 Clues pointing elsewhere: {}	{} 条线索指向别处
 A network error stopped the request.	网络错误导致请求中断。
@@ -1619,11 +1619,11 @@ No token: public repositories only	无令牌：仅限公开仓库
 Not found on Hugging Face. Check the repository name, revision and file.	在 Hugging Face 上未找到。请检查仓库名、修订版本和文件。
 Nothing opened from Hugging Face yet	尚未从 Hugging Face 打开任何内容
 Offline	离线
-Only what the views needed has been fetched so far ({}). To run it, choose how — nothing is downloaded silently.	目前仅获取了视图所需的部分（{}）。要运行它，请选择方式——不会在后台静默下载。
+Only what the views needed has been fetched so far ({}). To run it, choose how — nothing is downloaded silently.	目前仅获取了视图所需的部分（{}）。要运行它，请选择方式——不会悄悄下载任何内容。
 Open from Hugging Face	从 Hugging Face 打开
 Open from Hugging Face…	从 Hugging Face 打开…
 Open — weights stay on Hugging Face	打开——权重留在 Hugging Face
-Prompts are sent to Hugging Face Inference Providers for {}. It needs a token, and may cost money on your Hugging Face account. Use Chat, or Benchmark's comparison.	提示词将发送到 Hugging Face Inference Providers 用于 {}。需要令牌，并可能在您的 Hugging Face 账户上产生费用。请使用聊天或基准测试的对比功能。
+Prompts are sent to Hugging Face Inference Providers for {}. It needs a token, and may cost money on your Hugging Face account. Use Chat, or Benchmark's comparison.	提示词会发送到 Hugging Face Inference Providers 用于 {}。需要令牌，并可能在你的 Hugging Face 账户上产生费用。请使用“对话”，或“基准测试”中的对比功能。
 Reading the model card	正在读取模型卡片
 Reading the repository	正在读取仓库
 Reading {} from Hugging Face	正在从 Hugging Face 读取 {}
@@ -1833,8 +1833,8 @@ Loading the image model	正在加载图像模型
 Reading the image model	正在读取图像模型
 Where the chosen patch looks, per layer and head. Click it again to go back to the class token.	所选图块在每一层、每个头中看向哪里。再次点击可回到类别标记。
 Where the class token looks in each layer: the patches it gathers its summary from. Click a patch to follow that patch instead.	类别标记在每一层看向哪里：它从中汇集摘要的图块。点击某个图块可改为跟随它。
-all heads	所有头
-head	头
+all heads	所有注意力头
+head	注意力头
 head {} · {}% to the extra tokens · click to show it	头 {} · {}% 给额外标记 · 点击显示
 {} values · size {}	{} 个值 · 大小 {}
 ViT, DeiT, DINOv2 (with registers, SwiGLU), BEiT and timm vit_*/deit_* image classifiers and encoders (safetensors, PyTorch); the Qwen2.5-VL vision encoder; other designs (Swin, ConvNeXt...) as ONNX graphs	ViT、DeiT、DINOv2（含寄存器、SwiGLU）、BEiT 及 timm vit_*/deit_* 图像分类器与编码器（safetensors、PyTorch）；Qwen2.5-VL 视觉编码器；其他结构（Swin、ConvNeXt…）以 ONNX 图运行
@@ -2200,7 +2200,7 @@ Zero-shot labels	零样本标签
 long-running	耗时较长
 needs a language model	需要语言模型
 read-only	只读
-token	令牌
+token	词元
 token · Streamable HTTP; stdio: modeldive mcp	令牌 · Streamable HTTP；stdio：modeldive mcp
 {} of {} capabilities · {} apply to this model	{} / {} 项功能 · {} 项适用于此模型
 ○ Off	○ 已关闭
@@ -2290,7 +2290,7 @@ Watch it run	看它运行
 Words or code	文字或代码
 active	有效
 allow without a key on this computer	在这台电脑上允许无需密钥
-calls/min	次调用/分
+calls/min	次/分钟
 expired	已过期
 in {}	{}后
 name, e.g. notebook	名称，例如 notebook
@@ -2301,7 +2301,7 @@ token (scope run)	令牌（run 权限）
 {} ago	{}前
 {} days	{} 天
 {} h	{} 小时
-{} min	{} 分
+{} min	{} 分钟
 {} s	{} 秒
 Add a key	添加密钥
 Add an API key (OpenAI-compatible or Anthropic), or let the open model answer on this computer.	添加一个 API 密钥（兼容 OpenAI 或 Anthropic），或让已打开的模型在这台电脑上回答。
@@ -2369,7 +2369,7 @@ What is this model, and can it run well on my computer?	这是什么模型，它
 Is this answer right, and where was the model unsure?	这个回答对吗？模型在哪里不确定？
 model answer	模型的回答
 the open model	打开的模型
-Choose a client in the list to rename, revoke or forget it.	在列表中选择一个客户端以重命名、吊销或忘记它。
+Choose a client in the list to rename, revoke or forget it.	在列表中选择一个客户端，即可重命名、吊销或移除。
 “{}”:	“{}”：
 Set the sampling	设置采样
 Stop the answer	停止回答
@@ -3222,7 +3222,7 @@ Writing	写入中
 From	从
 To	到
 Why	原因
-Error	误差
+Error	出错
 A weighted average of the models' weights.	各模型权重的加权平均。
 Spherical interpolation between two models, tensor by tensor.	两个模型之间逐张量的球面插值。
 Adds each model's difference from the base, weighted.	加上每个模型相对基座的差值（加权）。
@@ -3445,7 +3445,7 @@ Read the Train state	读取训练视图状态
 Resume	继续
 Resume a checkpoint	从检查点继续
 Resume training	继续训练
-Runs	运行
+Runs	运行记录
 Set the training recipe	设置训练配方
 Show a Train tab	显示一个训练标签页
 Start training	开始训练
@@ -3496,7 +3496,7 @@ No adapter yet: run a fine-tune first.	还没有适配器：请先运行一次�
 Open a language model first.	请先打开一个语言模型。
 Open in Chat with the adapter	在聊天中使用适配器打开
 Pause fine-tuning	暂停微调
-Prompt	提示
+Prompt	提示词
 Rejected	被拒
 Rewards: chosen, rejected and margin	奖励：优选、被拒与差距
 Rows with messages, prompt + completion, instruction + output, or text; loss on the assistant's tokens.	包含 messages、prompt + completion、instruction + output 或 text 的行；损失只计算助手的词元。
@@ -3772,7 +3772,7 @@ padding	填充
 tensor data	张量数据
 index	索引
 config	配置
-graph	计算图
+graph	图网络
 container	容器
 other	其他
 GGUF (llama.cpp), Q8_0 and Q4_K	GGUF（llama.cpp），Q8_0 与 Q4_K
@@ -3982,7 +3982,7 @@ The headset shows a certificate warning the first time: this computer made its o
 This browser has no WebGL 2	此浏览器不支持 WebGL 2
 This computer	这台电脑
 This page is not a secure context: headsets need HTTPS (or the USB cable link) for VR.	此页面不是安全上下文：头显需要 HTTPS（或 USB 线连接）才能使用 VR。
-Thunderbolt Bridge	Thunderbolt 网桥
+Thunderbolt Bridge	雷雳网桥
 Turn headset mode on or off	开启或关闭头显模式
 Type the 6-digit code shown in ModelDive (Headset view), or scan its QR code.	输入 ModelDive（头显视图）中显示的 6 位代码，或扫描其二维码。
 USB cable	USB 线
@@ -4083,22 +4083,22 @@ Layouts	布局
 Menu	菜单
 Noise level per step	每步噪声水平
 Patch sizes	图块大小
-Pin run A	固定运行 A
-Point at a layer, head or token and press select	指向某层、头或词元并按选择
+Pin run A	将本次运行固定为 A
+Point at a layer, head or token and press select	指向某一层、注意力头或词元，然后按选择键
 Residual stream size per layer	每层残差流大小
 Results	结果
-Run A	运行 A
-Run A pinned: run again to compare	已固定运行 A：再次运行以对比
+Run A	A 次运行
+Run A pinned: run again to compare	已固定为 A：再次运行即可对比
 Run again	再次运行
 Save layout	保存布局
 Scene	场景
-Search layers, heads, tokens…	搜索层、头、词元…
+Search layers, heads, tokens…	搜索层、注意力头、词元…
 Sent	已发送
 Show all	全部显示
 Sound (energy per frame)	声音（每帧能量）
-This view has no prompt to run	此视图没有可运行的提示
+This view has no prompt to run	此视图没有可运行的提示词
 Tools	工具
-Top-k next tokens	最可能的下一个词元
+Top-k next tokens	Top-k 候选词元
 Where it looked	它看向哪里
 audio	音频
 block	块
@@ -4123,7 +4123,7 @@ late layers, averaged over heads	后几层，按头平均
 layers	层
 logit	logit
 looks at	看向
-map	图
+map	特征图
 match	匹配
 mean size	平均大小
 no attention measured yet	尚未测量注意力
@@ -4156,7 +4156,7 @@ Working offline: {} was not asked. Turn off offline mode, or use the open model 
 The provider declined to answer this request (refusal).	提供方拒绝回答此请求(拒绝)。
 The answer was cut off by the token limit in the middle of a tool call.	回答在工具调用中途因令牌上限被截断。
 elements	个元素
-stream	流
+stream	残差流
 field	场
 terrain	地形
 residual stream	残差流
@@ -4183,8 +4183,8 @@ Silence (re-run)	静音（重新运行）
 Clear interventions	清除干预
 Intervene and re-run	干预并重新运行
 No layers in this scene	此场景没有层
-Inside layer	在层内
-Run a prompt first	请先运行一个提示
+Inside layer	位于层内
+Run a prompt first	请先运行一个提示词
 Go inside	进入内部
 Layer up	上一层
 Layer down	下一层
@@ -4193,7 +4193,7 @@ Seated mode	坐姿模式
 Quality	画质
 fast	快速
 high	高
-Torn off: silenced	已拔出：已静音
+Torn off: silenced	已拆下：已静音
 Put back: restored	已放回：已恢复
 EXL2 (exllamav2, mixed bits)	EXL2（exllamav2，混合位宽）
 QuIP# (E8P lattice, 2 bits)	QuIP#（E8P 格，2 位）
@@ -4206,17 +4206,17 @@ Added to the shelf	已加入架子
 The model is locked	模型已锁定
 Model locked in the room	模型已锁定在房间中
 Model unlocked	模型已解锁
-Point at a floor or table and press select	指向地面或桌面并按选择
-This headset has no hit test: move the model with the grip	此头显不支持命中测试：用握持移动模型
+Point at a floor or table and press select	指向地面或桌面，然后按选择键
+This headset has no hit test: move the model with the grip	此头显不支持平面检测：请用侧握键移动模型
 Placed	已放置
 Place on a surface	放到平面上
 desk	桌面
 room	房间
-walk-in	进入内部
+walk-in	可走入
 Unlock model	解锁模型
 Lock model	锁定模型
-Unlock me	解锁我
-Lock me	锁定我
+Unlock me	解锁我的位置
+Lock me	锁定我的位置
 Passthrough	透视
 Add to shelf	加入架子
 Shelf off/on	架子开/关
@@ -4301,7 +4301,7 @@ Whole-model maths needs the text engine	整个模型的数学需要文本引擎
 from the first {} values	来自前 {} 个值
 loss {} · ∂L/∂z_y = {} · η = {} · matches the engine's optimiser to {}	损失 {} · ∂L/∂z_y = {} · η = {} · 与引擎优化器一致到 {}
 max |Δ| {} · relative {}	最大 |Δ| {} · 相对 {}
-Comfort vignette	舒适暗角
+Comfort vignette	防晕暗角
 $/M	$/M
 (nothing recorded)	（未记录任何内容）
 A test is already running.	已有测试正在运行。
@@ -4713,7 +4713,7 @@ Could not save the credentials	无法保存凭据
 Creative Commons	知识共享
 Deadline	截止日期
 Downloading from Kaggle	正在从 Kaggle 下载
-Forgotten	已删除
+Forgotten	已移除
 Framework	框架
 Frameworks	框架
 Hotness	热度
@@ -4738,8 +4738,8 @@ Open Database	开放数据库
 Open from Kaggle	从 Kaggle 打开
 Open from Kaggle…	从 Kaggle 打开…
 Open in Datasets	在数据集中打开
-Open in Datasets 3-D	在数据集 3-D 中打开
-Open — large files stay on Kaggle	打开 — 大文件留在 Kaggle 上
+Open in Datasets 3-D	在 3D 数据集中打开
+Open — large files stay on Kaggle	打开——大文件留在 Kaggle 上
 Reading the dataset	正在读取数据集
 Reading the model	正在读取模型
 Reading the variation's files	正在读取变体的文件
@@ -4756,7 +4756,7 @@ Usability	可用性
 Variation	变体
 Variations	变体
 Version	版本
-Votes	投票
+Votes	票数
 Your Kaggle account has no access to this. It may be private.	你的 Kaggle 账号无权访问此内容。它可能是私有的。
 BigQuery	BigQuery
 GGUF	GGUF
@@ -4869,7 +4869,7 @@ Inputs	输入
 LM Studio	LM Studio
 Make the fingerprint	生成指纹
 Median correlation {} · {}% of tensors paired	相关性中位数 {} · {}% 的张量已配对
-Model zoo	模型动物园
+Model zoo	模型库
 Models compared	已比较的模型
 Models found	找到的模型
 Models found so far	目前找到的模型
@@ -4999,7 +4999,7 @@ Add the open model	添加当前打开的模型
 Adding a live model	正在添加实时模型
 Backward pass	反向传播
 Channel add	通道加值
-Choose a head, neuron or layer first	请先选择一个头、神经元或层
+Choose a head, neuron or layer first	请先选择一个注意力头、神经元或层
 Colour	颜色
 DLA	DLA
 Direct logit attribution per head (to this token)	每个头的直接 logit 归因（对此 token）
@@ -5009,9 +5009,9 @@ Exact gradients do not cover this architecture yet	精确梯度尚不支持此�
 Gradient (backward)	梯度（反向）
 Gradient for this token	此 token 的梯度
 Gradient of this token's logit per layer	此 token 的 logit 在每层的梯度
-Head scale	头缩放
-Head ×0.5 (re-run)	头 ×0.5（重新运行）
-Head ×2 (re-run)	头 ×2（重新运行）
+Head scale	注意力头缩放
+Head ×0.5 (re-run)	注意力头 ×0.5（重新运行）
+Head ×2 (re-run)	注意力头 ×2（重新运行）
 Interventions (re-run the model)	干预（重新运行模型）
 KV cache in use	正在使用的 KV 缓存
 Legend	图例
@@ -5093,7 +5093,7 @@ running one backward pass…	正在执行一次反向传播…
 same answer	回答相同
 scrub the timeline to change the token · interventions re-run the model	拖动时间轴以切换 token · 干预会重新运行模型
 simulated Q4 blocks of 32, every 8th row	模拟 Q4，每块 32，每 8 行取一行
-space	空间
+space	空格
 strongest neuron	最强神经元
 the intervention changed the answer	干预改变了回答
 toward	朝向
@@ -5607,7 +5607,7 @@ Open a text model and load at least one more in Models (any size that fits). Eac
 Open Models	打开“模型”
 A prompt for both models	给两个模型的提示
 Next prompt	下一个提示
-Ask both	同时提问
+Ask both	两个都问
 Ask both models	向两个模型提问
 Write a prompt (or take the next built-in one) and press Ask both. The answers appear side by side as they are written.	写一个提示（或使用下一个内置提示），然后按“同时提问”。回答会在生成时并排显示。
 A is better	A 更好
@@ -5947,19 +5947,19 @@ No camera access here: touch two points instead	此处无法访问摄像头：�
 Look at the room marker	请看房间标记
 Touch the same two points as when the room was saved	触碰保存房间时的同样两个点
 Touch two points on the floor or a table	触碰地面或桌面上的两个点
-One more point	再一个点
+One more point	还差一个点
 Room re-aligned	房间已重新对齐
 Reference points saved with the room	参考点已随房间保存
-Now choose the part of another model to link	现在选择另一个模型中要链接的部分
-Link parts of two different models	链接两个不同模型的部分
-Linked	已链接
+Now choose the part of another model to link	现在选择另一个模型中要连接的部分
+Link parts of two different models	请连接两个不同模型的部分
+Linked	已连接
 Room marker	房间标记
 Re-align	重新对齐
 touch two points	触碰两个点
 room marker	房间标记
-Forget reference points	忘记参考点
-Link to another model	链接到另一个模型
-Clear links	清除链接
+Forget reference points	清除参考点
+Link to another model	连接到另一个模型
+Clear links	清除连接
 The prompt is empty.	提示词为空。
 What-if lab	假设实验室
 Change one word of a prompt and see how the model's next word and continuation move	改动提示词中的一个词，看看下一个词和续写如何变化
@@ -6254,7 +6254,7 @@ Logit space	Logit 空间
 Sampler landscape	采样器地形
 Portal to {} (press go, or the world map)	通往 {} 的传送门（按“前往”或世界地图）
 Running the prompt	正在运行提示词
-3-D world	3-D 世界
+3-D world	3D 世界
 Embedding row of “{}” (first 32 values)	“{}”的嵌入行（前 32 个值）
 Layer {}: residual norm {}, lens guess “{}” {}%	第 {} 层：残差范数 {}，lens 猜测“{}”{}%
 “{}”: logit {}, probability {}%	“{}”：logit {}，概率 {}%
@@ -6278,14 +6278,14 @@ Asking the app…	正在询问应用…
 Attention: query frames × frames	注意力：查询帧 × 帧
 Bytes by storage type	按存储类型的字节数
 Bytes per storey	每层楼的字节数
-Choose tokens first (find a word or lasso some)	请先选择 token（查找单词或套索选取）
+Choose tokens first (find a word or lasso some)	请先选择词元（查找单词或套索选取）
 Compare models	比较模型
 Console	控制台
 Draw a direction first	请先绘制方向
-Draw a loop around tokens of the cloud	在云中的 token 周围画一个圈
+Draw a loop around tokens of the cloud	在点云中圈出一些词元
 Embedding tools	嵌入工具
 Frame sizes: layers × time	帧大小：层 × 时间
-Go there	前往
+Go there	前往那里
 Grab and pull along the arrow to steer; push back to steer against it.	抓住并沿箭头拉动以引导；推回则反向引导。
 Grab the arrow head (Ctrl+drag) or use the strength slider, then the model re-runs steered along this direction.	抓住箭头尖端（Ctrl+拖动）或使用强度滑块，模型将沿此方向引导后重新运行。
 HNSW index over a 64-dimension projection, re-ranked by exact cosine	基于 64 维投影的 HNSW 索引，按精确余弦重新排序
@@ -6313,7 +6313,7 @@ centre	中心
 chat	对话
 class	类别
 class token	类别 token
-col	列
+col	列号
 confidence per frame	每帧置信度
 each layer scaled to itself	每层按自身缩放
 exact scan (the index is being built)	精确扫描（索引正在构建）
@@ -6349,42 +6349,42 @@ top_p	top_p
 vocabulary	词表
 word	单词
 wrong	错误
-A storey per layer, a room per tensor; floor area = bytes, colour = how it is stored.	每层一层楼，每个张量一个房间；面积 = 字节数，颜色 = 存储方式。
-Below the floor: the vocabulary, every token where the embedding table puts it. In front of the entrance: what you are typing, split and merged into tokens.	地板下：词表，每个 token 位于嵌入表所放置的位置。入口前：你正在输入的内容，被切分并合并为 token。
-Columns on the ring: one per token; a bead per layer, as large as the residual stream there, coloured by its direction.	环上的柱子：每个 token 一根；每层一颗珠子，大小等于该处残差流的大小，颜色表示其方向。
-Controls: drag = look around · wheel = zoom · W A S D Q E = move · click = choose · double click or F = focus · Esc = step out · / = find a part · N = walk in · O = overview · M = world map · Ctrl+drag = grab a part · right click = quick menu · Ctrl+Z = undo	操作：拖动 = 环顾 · 滚轮 = 缩放 · W A S D Q E = 移动 · 单击 = 选择 · 双击或 F = 聚焦 · Esc = 退出 · / = 查找部件 · N = 走进 · O = 总览 · M = 世界地图 · Ctrl+drag = 抓取部件 · 右键 = 快捷菜单 · Ctrl+Z = 撤销
-Discs on each floor: every channel of the residual stream (inner) and of the MLP output (outer) for the token on stage; warm = positive, cool = negative, brightness = size.	每层楼的圆盘：台上 token 的残差流（内圈）和 MLP 输出（外圈）的每个通道；暖色 = 正，冷色 = 负，亮度 = 大小。
+A storey per layer, a room per tensor; floor area = bytes, colour = how it is stored.	模型的每一层占一层楼，每个张量一个房间；房间面积 = 字节数，颜色 = 存储方式。
+Below the floor: the vocabulary, every token where the embedding table puts it. In front of the entrance: what you are typing, split and merged into tokens.	地板之下：词表，每个词元都在嵌入表给它的位置上。入口前方：你正在输入的内容，先切分，再合并为词元。
+Columns on the ring: one per token; a bead per layer, as large as the residual stream there, coloured by its direction.	环上的柱子：每个词元一根；每层一颗珠子，大小等于该处残差流的大小，颜色表示其方向。
+Controls: drag = look around · wheel = zoom · W A S D Q E = move · click = choose · double click or F = focus · Esc = step out · / = find a part · N = walk in · O = overview · M = world map · Ctrl+drag = grab a part · right click = quick menu · Ctrl+Z = undo	操作：拖动 = 环顾 · 滚轮 = 缩放 · W A S D Q E = 移动 · 单击 = 选择 · 双击或 F = 聚焦 · Esc = 退出 · / = 查找部件 · N = 走进 · O = 概览 · M = 世界地图 · Ctrl+拖动 = 抓取部件 · 右键 = 快捷菜单 · Ctrl+Z = 撤销
+Discs on each floor: every channel of the residual stream (inner) and of the MLP output (outer) for the token on stage; warm = positive, cool = negative, brightness = size.	每层楼的圆盘：当前词元的残差流（内圈）和 MLP 输出（外圈）的每个通道；暖色 = 正，冷色 = 负，亮度 = 大小。
 Each landing is a denoising step, as high as its noise level; its relief is the latent. Lanterns are the prompt’s words, as large as the picture attended to them at that step.	每个平台是一个去噪步骤，高度等于其噪声水平；其起伏即潜变量。灯笼是提示词中的词，大小等于该步骤中图像对它们的注意力。
 Find a part	查找部件
-Floor relief: where the query looked over the picture (or the feature map itself); higher and brighter = more.	地面起伏：query 在图像上关注的位置（或特征图本身）；越高越亮 = 越多。
+Floor relief: where the query looked over the picture (or the feature map itself); higher and brighter = more.	地面起伏：查询在图像上关注的位置（或特征图本身）；越高越亮 = 越多。
 Focus	聚焦
 Focus on the chosen part	聚焦所选部件
 Heads (the core): colour and proportions = what the head did on this text; size = its strongest weight.	注意力头（核心）：颜色和比例 = 该头在此文本上的作用；大小 = 其最强权重。
-Lens words beside the stage column: what the model would say if it stopped after that layer.	台柱旁的透镜词：如果模型在该层后停止，它会输出什么。
+Lens words beside the stage column: what the model would say if it stopped after that layer.	舞台柱旁的 Logit Lens 词：如果模型在该层之后就停下，它会说什么。
 Letters stand where they were heard (size = confidence); words span their letters. The landscape on the right is layers × time.	字母立在被听到的位置（大小 = 置信度）；单词横跨其字母。右侧地形为 层 × 时间。
 No part matches	没有匹配的部件
-One prompt, start to end: its text, tokens, embedding rows, the layers, the top logits, the distribution after the sampling rules (pillar height = probability), the output. Glass panes are portals.	一个提示从头到尾：文本、token、嵌入行、各层、最高 logits、应用采样规则后的分布（柱高 = 概率）、输出。玻璃板是传送门。
+One prompt, start to end: its text, tokens, embedding rows, the layers, the top logits, the distribution after the sampling rules (pillar height = probability), the output. Glass panes are portals.	一个提示词从头到尾：文本、词元、嵌入行、各层、最高的 logit、应用采样规则后的分布（柱高 = 概率）、输出。玻璃板是传送门。
 Pillars at the far end: the answer; height = probability.	远端的柱子：答案；高度 = 概率。
 Pinned	已固定
-Ring floors: one per layer, as wide as the stream grew in it. Ribbons: attention, from the token read (one floor down) through the head to the token being written; width = weight.	环形楼层：每层一个，宽度等于残差流在该层的增长。丝带：注意力，从被读取的 token（下一层楼）经过注意力头到被写入的 token；宽度 = 权重。
+Ring floors: one per layer, as wide as the stream grew in it. Ribbons: attention, from the token read (one floor down) through the head to the token being written; width = weight.	环形楼层：每层一个，宽度等于残差流在该层的增长。丝带：注意力，从被读取的词元（下面一层楼）经过注意力头到正在写入的词元；宽度 = 权重。
 Sizes, heights and colours are the values the app measured for this view; point at a part to read them.	大小、高度和颜色是应用为此视图测得的值；指向部件即可读取。
 Step in	进入
 Step out	退出
 The graph on the ground; each floor above is a layer, every node standing where that layer’s features put it. Colour = predicted class, red = wrong, size = confidence.	地面上是图；上面每层楼是一层，每个节点位于该层特征所放置的位置。颜色 = 预测类别，红色 = 错误，大小 = 置信度。
-Time runs along the walk. The floor is the sound; each line on the left wall is one layer, its bumps the size of every frame; arcs join a frame to the frame it attended to most.	时间沿步道流动。地面是声音；左墙上每条线是一层，其凸起表示每一帧的大小；弧线将一帧连接到它最关注的帧。
-What am I looking at?	我在看什么？
+Time runs along the walk. The floor is the sound; each line on the left wall is one layer, its bumps the size of every frame; arcs join a frame to the frame it attended to most.	时间沿步道推进。地面是声音；左墙上每条线是一层，其凸起表示每一帧的大小；弧线将一帧连接到它最关注的帧。
+What am I looking at?	眼前这是什么？
 Windows: one per head (or strongest channel) with its own map. Lanterns: one per head or channel, size = its strongest value. Beams: from a head to the patch it looked at most.	窗户：每个头（或最强通道）一扇，带有各自的图。灯笼：每个头或通道一盏，大小 = 其最强值。光束：从头指向它最关注的图块。
-You walk from the input to the answer; each bay is one layer (or operator).	你从输入走向答案；每个开间是一层（或一个算子）。
+You walk from the input to the answer; each bay is one layer (or operator).	你从输入走向答案；每个隔间是一层（或一个算子）。
 diffuse	分散
-first token (sink)	首个 token（汇聚）
-layer 14 head 3 · neuron 4480 · MLP 20 · token text	层 14 头 3 · 神经元 4480 · MLP 20 · token 文本
-not among the strongest neurons of this token	不在此 token 最强的神经元之列
-one other token	另一个 token
+first token (sink)	首个词元（汇点）
+layer 14 head 3 · neuron 4480 · MLP 20 · token text	layer 14 head 3 · neuron 4480 · MLP 20 · 词元文本
+not among the strongest neurons of this token	不在此词元最强的神经元之列
+one other token	另一个词元
 reads	读取
-same token earlier	之前的相同 token
+same token earlier	前文中的相同词元
 weights of this layer as terrain	以地形显示此层权重
-writes down	向下写
-writes up	向上写
+writes down	压低
+writes up	推高
 Weight rooms	权重房间
 Training wing	训练翼楼
 Datasets cloud	数据集云
@@ -6579,29 +6579,29 @@ GC content	GC 含量
 Coverage	覆盖度
 Reads	读段
 +{} more	另有 {} 条
-among the strongest of this token	属于此令牌最强的之一
+among the strongest of this token	属于此词元最强的神经元
 double click: focus on this neuron	双击：聚焦此神经元
 distance between the two models	两个模型之间的距离
-shared tokens	共享令牌
+shared tokens	共享词元
 mean cosine after the turn	旋转后的平均余弦
 closest	最近
 furthest apart	最远
-This model: the shared tokens on its own three main directions	本模型：共享令牌投在其自身的三个主方向上
-The comparison model: the same tokens, turned onto this model’s directions by the best rotation	对比模型：相同的令牌，经最佳旋转转到本模型的方向上
+This model: the shared tokens on its own three main directions	本模型：共享词元投在其自身的三个主方向上
+The comparison model: the same tokens, turned onto this model’s directions by the best rotation	对比模型：相同的词元，经最佳旋转转到本模型的方向上
 Trunks in the core: the keys and values a pod of heads shares (grouped-query attention).	核心中的主干：一组注意力头共享的键和值（分组查询注意力）。
-Rings on the ground: rotary position bands, a tick every wavelength of tokens back from the token on stage; brightness = the chosen head’s QK energy in that band.	地面上的环：旋转位置频带，从舞台上的令牌往回每隔一个令牌波长一个刻度；亮度 = 所选注意力头在该频带的 QK 能量。
-Thin rings in the core: norms — under a block when they come before it, over it when after.	核心中的细环：归一化 — 在块之前时位于其下方，在块之后时位于其上方。
-Satellite above a head: its OV circuit copies the token it attends to (gold) or suppresses it (blue) — from the weights.	注意力头上方的卫星：其 OV 电路复制它关注的令牌（金色）或抑制它（蓝色）— 来自权重。
-Plate under a head: its QK circuit matches by position (violet) or the same token (green) — from the weights.	注意力头下方的板：其 QK 电路按位置（紫色）或相同令牌（绿色）匹配 — 来自权重。
-A bay per block of the model’s equations; every plate on the walls is one equation (its formula is its label, the tensors it names are in its details); the lit plate is the one the Math view shows. Pedestals in the aisle: a block walked on a real input — the first values of every stage, green when they match the engine’s own, red when they do not.	模型方程的每个块一个隔间；墙上每块板是一个方程（公式即其标签，所涉张量见详情）；亮起的板就是数学视图所显示的那个。过道中的基座：在真实输入上走过的块 — 每个阶段的前几个值，与引擎自身结果一致时为绿色，不一致时为红色。
-Time runs along the walk; a lane per kind of step; a block per step from its start to its end, as tall as the tokens it used, red when it failed, amber while it runs. Pillars at the far end: the models, as tall as their share of the tokens. The gate is the playhead.	时间沿通道流逝；每种步骤一条车道；每个步骤一个块，从开始到结束，高度等于其用掉的令牌数，失败为红色，运行中为琥珀色。远端的柱子：各模型，高度等于其令牌份额。闸门就是播放头。
+Rings on the ground: rotary position bands, a tick every wavelength of tokens back from the token on stage; brightness = the chosen head’s QK energy in that band.	地面上的环：旋转位置频带，从当前词元往回，每隔一个波长（以词元计）一个刻度；亮度 = 所选注意力头在该频带的 QK 能量。
+Thin rings in the core: norms — under a block when they come before it, over it when after.	核心中的细环：归一化——在块之前时位于其下方，在块之后时位于其上方。
+Satellite above a head: its OV circuit copies the token it attends to (gold) or suppresses it (blue) — from the weights.	注意力头上方的卫星：其 OV 回路复制它关注的词元（金色）或抑制它（蓝色）——由权重得出。
+Plate under a head: its QK circuit matches by position (violet) or the same token (green) — from the weights.	注意力头下方的板：其 QK 回路按位置（紫色）或相同词元（绿色）匹配——由权重得出。
+A bay per block of the model’s equations; every plate on the walls is one equation (its formula is its label, the tensors it names are in its details); the lit plate is the one the Math view shows. Pedestals in the aisle: a block walked on a real input — the first values of every stage, green when they match the engine’s own, red when they do not.	模型方程的每个块一个隔间；墙上每块板是一个方程（公式即其标签，所涉张量见详情）；亮起的板就是数学视图所显示的那个。过道中的基座：在真实输入上走过的块——每个阶段的前几个值，与引擎自身结果一致时为绿色，不一致时为红色。
+Time runs along the walk; a lane per kind of step; a block per step from its start to its end, as tall as the tokens it used, red when it failed, amber while it runs. Pillars at the far end: the models, as tall as their share of the tokens. The gate is the playhead.	时间沿通道推进；每种步骤一条车道；每个步骤一个块，从开始到结束，高度等于其用掉的词元数，失败为红色，运行中为琥珀色。远端的柱子：各模型，高度等于其词元份额。闸门就是播放头。
 copies	复制
 suppresses	抑制
-same token	相同令牌
+same token	相同词元
 From the weights	来自权重
 Shares its keys and values with heads	与这些注意力头共享键和值
-Attending to a token raises it most for	关注某令牌时最能提升
-and lowers it most for	最能降低
+Attending to a token raises it most for	关注某个词元时，最能推高
+and lowers it most for	最能压低
 Position kernel	位置核
 peak	峰值
 range	范围
@@ -6620,32 +6620,32 @@ window	窗口
 sinks	汇点
 norm	归一化
 experts	专家
-per token	每令牌
+per token	个/词元
 norm before the block	块前归一化
 norm after the block	块后归一化
-keys and values of group	该组的键和值
-shared by heads	共享的注意力头
-not chosen for this token	未为此令牌选中
+keys and values of group	键和值来自组
+shared by heads	共用的注意力头
+not chosen for this token	未为此词元选中
 router	路由器
-experts per token	每令牌专家数
+experts per token	个专家（每词元）
 state channels	状态通道
 Rotary band	旋转频带
-one turn every	每隔一圈
+one turn every	每转一圈
 QK energy	QK 能量
-back	往回
-learned position row	学习的位置行
+back	之前
+learned position row	学到的位置行
 sink	汇点
-heads rest on the first token when they have nothing to read (attention sink)	注意力头无可读内容时停靠在第一个令牌上（注意力汇点）
-learned attention sink (an extra logit per head)	学习的注意力汇点（每个头额外一个 logit）
+heads rest on the first token when they have nothing to read (attention sink)	注意力头无可读内容时停靠在第一个词元上（注意力汇点）
+learned attention sink (an extra logit per head)	学到的注意力汇点（每个注意力头额外一个 logit）
 promotes	提升
 who it looks for	它在找什么
-QK matrix: rows = the token looking, columns = the token looked at; warm = attracts, cool = repels	QK 矩阵：行 = 发起查看的令牌，列 = 被查看的令牌；暖色 = 吸引，冷色 = 排斥
+QK matrix: rows = the token looking, columns = the token looked at; warm = attracts, cool = repels	QK 矩阵：行 = 发起查看的词元，列 = 被查看的词元；暖色 = 吸引，冷色 = 排斥
 what attending writes	关注时写入什么
-OV matrix through the unembedding: rows = the token attended to, columns = the token whose logit moves; a warm diagonal = copying	经反嵌入的 OV 矩阵：行 = 被关注的令牌，列 = logit 变化的令牌；暖色对角线 = 复制
+OV matrix through the unembedding: rows = the token attended to, columns = the token whose logit moves; a warm diagonal = copying	经反嵌入的 OV 矩阵：行 = 被关注的词元，列 = logit 变化的词元；暖色对角线 = 复制
 districts	街区
-Choose a part, then focus on it	选择一个部分，然后聚焦
+Choose a part, then focus on it	先选择一个部分，再聚焦
 Squeeze a part and pull it toward you, or pick it in the tree.	捏住一个部分拉向自己，或在树中选取。
-nothing smaller to step into	没有更小的可进入
+nothing smaller to step into	里面没有更小的部分可以进入了
 Two clouds	两团点云
 mamba	mamba
 delta	delta
@@ -9448,7 +9448,7 @@ Sequence A	序列 A
 Sequence B	序列 B
 Showing built-in demo genome (chr1) — open a FASTA, SAM/BAM/CRAM, VCF or GFF/BED file in the Files tab to inspect your own data.	当前显示内置演示基因组 (chr1) — 请在“文件”标签页中打开 FASTA、SAM/BAM/CRAM、VCF 或 GFF/BED 文件以查看您自己的数据。
 This view inspects or runs an open model. Open a local model file, browse Hugging Face or Kaggle, or scan your computer in Model zoo — ModelDive will open right into this view.	此视图用于检查或运行已打开的模型。打开本地模型文件、浏览 Hugging Face 或 Kaggle，或在模型库中扫描您的计算机 — ModelDive 将直接打开此视图。
-Views that inspect or run a loaded model — click any to preview and open a model	用于检查或运行已加载模型的视图 — 点击任意项可预览并打开模型
+Views that inspect or run a loaded model — click any to preview and open a model	用于检查或运行已加载模型的视图——点击任意项可预览并打开模型
 Welcome screen: open a model from disk, Hugging Face or Kaggle	欢迎界面：从磁盘、Hugging Face 或 Kaggle 打开模型
 or drop a model on this window	或将模型拖放到此窗口
 Could not save custom block: {}	无法保存自定义模块：{}
@@ -9547,37 +9547,37 @@ Loading SAE	正在加载 SAE
 Loading SAE…	正在加载 SAE…
 Select a model file or folder…	选择模型文件或文件夹…
 What it does	功能说明
-Transfer your **entire ModelDive workspace** or individual models, reports, notes, sessions, and recipes between machines.\n\n- **Portable Bundles** (`.modeldive.json`) package settings, notes, sessions & recipes in one file.\n- **Zero secrets exported:** API keys and Keychain credentials are **never** written to export files.\n> Tip: You can also drag and drop any `.modeldive.json` bundle straight onto the window.	在设备之间迁移你的**整个 ModelDive 工作区**，或单个模型、报告、批注、会话与配方。\n\n- **便携备份包**（`.modeldive.json`）将设置、批注、会话与配方打包为一个文件。\n- **绝不导出密钥：**API 密钥和钥匙串凭据**永远不会**写入导出文件。\n> 提示：你也可以将任意 `.modeldive.json` 备份包直接拖放到窗口中。
+Transfer your **entire ModelDive workspace** or individual models, reports, notes, sessions, and recipes between machines.\n\n- **Portable Bundles** (`.modeldive.json`) package settings, notes, sessions & recipes in one file.\n- **Zero secrets exported:** API keys and Keychain credentials are **never** written to export files.\n> Tip: You can also drag and drop any `.modeldive.json` bundle straight onto the window.	在设备之间迁移你的**整个 ModelDive 工作区**，或单个模型、报告、批注、会话与配方。\n\n- **便携工作区包**（`.modeldive.json`）将设置、批注、会话与配方打包为一个文件。\n- **绝不导出密钥：**API 密钥和钥匙串凭据**永远不会**写入导出文件。\n> 提示：你也可以将任意 `.modeldive.json` 工作区包直接拖放到窗口中。
 Annotations & Notes	批注与笔记
-Annotations & notes ({} items — merges without duplicates)	批注与笔记（{} 项 — 合并且不重复）
+Annotations & notes ({} items — merges without duplicates)	批注与笔记（{} 项——合并且不重复）
 Annotations & notes ({})	批注与笔记（{}）
 Annotations (Markdown)	批注（Markdown）
 Applies appearance, language, layout, sampling defaults, and provider URLs. Your Keychain API keys remain untouched.	应用外观、语言、布局、采样默认设置和提供商 URL。你的钥匙串 API 密钥将保持不变。
 Apply import	应用导入
 Architecture, tensor shapes, dtypes & stats	架构、张量形状、数据类型与统计信息
-Auto-detects .modeldive.json bundles, settings, notes, sessions, recipes, models, datasets, and bio files.	自动识别 .modeldive.json 备份包、设置、笔记、会话、配方、模型、数据集和生物信息文件。
+Auto-detects .modeldive.json bundles, settings, notes, sessions, recipes, models, datasets, and bio files.	自动识别 .modeldive.json 工作区包、设置、笔记、会话、配方、模型、数据集和生物信息文件。
 Back up or share your workspace bundle, reports, notes, recipes, models, and datasets.	备份或分享你的工作区包、报告、笔记、配方、模型和数据集。
 Bioinformatics file	生物信息学文件
 Choose file to import…	选择要导入的文件…
 Choose what to import:	选择要导入的内容：
 Dataset file	数据集文件
 Export / convert model weights…	导出 / 转换模型权重…
-Export bundle…	导出备份包…
+Export bundle…	导出工作区包…
 Export captured flights as MP4, GIF, or offline HTML	将录制的演示导出为 MP4、GIF 或离线 HTML
 Export {} notes as readable Markdown (.md)	将 {} 条笔记导出为可读 Markdown（.md）
 Exported HTML report to {}	已将 HTML 报告导出到 {}
-Exported bundle ({}) to {}	已将备份包（{}）导出到 {}
+Exported bundle ({}) to {}	已将工作区包（{}）导出到 {}
 Exported model summary to {}	已将模型摘要导出到 {}
 Exported settings to {}	已将设置导出到 {}
 Exported {} notes to {}	已将 {} 条笔记导出到 {}
 File not found: {}	未找到文件：{}
-Found {} annotations. Importing merges new notes non-destructively without duplicating existing ones.	发现 {} 条批注。导入会无损合并新笔记，不会重复添加已有项。
+Found {} annotations. Importing merges new notes non-destructively without duplicating existing ones.	发现 {} 条批注。导入时会合并新批注，已有内容不受影响，也不会重复。
 Hugging Face & Kaggle	Hugging Face 与 Kaggle
 Import & Export	导入与导出
 Import / Export	导入 / 导出
 Import by type	按类型导入
 Import or export workspace bundles, models, reports, notes & recipes (⇧⌘I / ⇧⌘E)	导入或导出工作区包、模型、报告、笔记与配方（⇧⌘I / ⇧⌘E）
-Imported recipe "{}" into Convert.	已将配方“{}”导入到转换。
+Imported recipe "{}" into Convert.	已将配方“{}”导入“转换”视图。
 Imported session "{}".	已导入会话“{}”。
 Imported settings (existing API keys preserved).	已导入设置（保留现有 API 密钥）。
 Imported {}	已导入 {}
@@ -9605,7 +9605,7 @@ Opening model…	正在打开模型…
 Portable backup of your workspace — secrets and API keys are never included.	工作区的便携备份 — 绝不包含密钥和 API 密钥。
 Press Esc to skip	按 Esc 跳过
 Quantisation Recipe	量化配方
-Quantisation recipe "{}". Importing adds it to Convert → Quantise saved recipes.	量化配方“{}”。导入后会添加到「转换 → 量化」已保存配方。
+Quantisation recipe "{}". Importing adds it to Convert → Quantise saved recipes.	量化配方“{}”。导入后会添加到“转换 → 量化”的已保存配方中。
 Quantisation recipes ({} recipes)	量化配方（{} 个配方）
 Quantisation recipes ({})	量化配方（{}）
 Quantise or export to GGUF, MLX, or Hugging Face	量化或导出为 GGUF、MLX 或 Hugging Face
@@ -9626,12 +9626,12 @@ Settings (JSON)	设置（JSON）
 Smart Import	智能导入
 Stream remote models and datasets straight from the Hub	直接从 Hub 流式加载远程模型和数据集
 Trust & model report (HTML)	信任与模型报告（HTML）
-Unrecognised JSON format. Choose a ModelDive bundle, settings, notes, session, or recipe file.	无法识别的 JSON 格式。请选择 ModelDive 备份包、设置、笔记、会话或配方文件。
+Unrecognised JSON format. Choose a ModelDive bundle, settings, notes, session, or recipe file.	无法识别的 JSON 格式。请选择 ModelDive 工作区包、设置、笔记、会话或配方文件。
 Workspace Bundle (.modeldive.json)	工作区包（.modeldive.json）
 Workspace bundle	工作区包
 settings	设置
 {} recipes	{} 个配方
-3-D World	3-D 世界
+3-D World	3D 世界
 Agent Lab	智能体实验室
 Architecture Map	架构图
 Concept Search	概念搜索
@@ -9640,12 +9640,12 @@ Data Prep	数据准备
 Dataset Link	数据集链接
 Embedding Space	嵌入空间
 Franken-Model	拼接模型
-Live Network	网络实时
+Live Network	实时网络
 Logit Lens	Logit Lens
 Loss Landscape	损失地形
 Model Card	模型卡
 Model Surgery	模型手术
-Model Zoo	模型动物园
+Model Zoo	模型库
 Neuron Biographies	神经元传记
 Red-Team Bench	红队基准
 Script Console	脚本控制台
@@ -9657,12 +9657,12 @@ Watch Mode	监视模式
 What-If Lab	假设实验室
 Model Sonification	模型之声
 Privacy & Memorisation	记忆与隐私
-Token Inspector	检查词元
-Explain Screen	解释此屏幕
-Guided Labs	引导式调查
-Training Code	学习原理
-Paper Figures	论文模式
-Checkpoint Timeline	时光机
+Token Inspector	词元检查器
+Explain Screen	界面解读
+Guided Labs	引导实验
+Training Code	训练代码
+Paper Figures	论文图表
+Checkpoint Timeline	检查点时间线
 API & MCP Server	API 与 MCP 服务器
 Activation Patching	激活修补
 Architecture Designer	架构设计器
@@ -9677,10 +9677,10 @@ Expand all sections	展开所有分组
 Failure Analysis	失败分析
 Fine-Tune & Train	微调与训练
 Graph (GNN)	图神经网络 (GNN)
-Interactive Tutorial	交互式教程
+Interactive Tutorial	互动教程
 Interpret	可解释性
 Linear Probes	线性探针
-Listen (Speech)	语音识别 (听)
+Listen (Speech)	语音识别（听）
 Live Galaxy	实时星系
 Loaded Models	已加载模型
 Math & Equations	数学与公式
@@ -9692,7 +9692,7 @@ Node Pipeline	节点流水线
 Quantise & Convert	量化与转换
 Recurrent State	循环状态
 SAE Features	SAE 特征
-Speak (TTS)	语音合成 (说)
+Speak (TTS)	语音合成（说）
 Steering Vectors	引导向量
 System & Hardware	系统与硬件
 Trust & Safety	信任与安全
@@ -9717,7 +9717,7 @@ Fits in {} (~{} tok/s)	可装入 {} (约 {} tok/s)
 Found on this computer	在此电脑上发现
 Hardware fit	硬件适配
 Interp	可解释
-Larger than {} — streams from disk	超过 {} — 从磁盘流式读取
+Larger than {} — streams from disk	超过 {}——从磁盘流式读取
 Live Agent Trace Graph	实时智能体追踪图
 Offline interactive CS & AI lab	离线交互式计算机与 AI 实验室
 Press Patch above to sweep every (layer, token) position and pinpoint where the clean answer is causally restored.	点击上方“修补”扫描所有 (层, token) 位置，精确定位因果恢复正确答案的位置。
@@ -9728,7 +9728,7 @@ Ready to run activation patching	已准备好运行激活修补
 Start a Node Pipeline	开始节点流水线
 Steering Strength	引导强度
 Stream live LLM from Hub	从 Hub 实时流式运行 LLM
-Tight fit in {} — try Q4_K_M	在 {} 中较紧张 — 建议尝试 Q4_K_M
+Tight fit in {} — try Q4_K_M	在 {} 中较紧张——建议尝试 Q4_K_M
 Try in one click	一键体验
 Walk from tokens and embeddings up the layer tower into logit space and the live sampler landscape, with doors into weight, training, and dataset rooms.	从 token 和嵌入出发，沿层塔步入 logit 空间与实时采样地形，并通向权重、训练与数据集房间。
 3-D Structure	3D 结构
@@ -9759,7 +9759,7 @@ Downloading…	下载中…
 Enter your prompt and see which layer first flips toward the wrong answer.	输入提示词，查看哪一层最先转向错误答案。
 Every stored run, to compare two of the same kind or export a report	所有已保存的运行记录，用于同类对比或导出报告
 Explain what {} is showing right now.	请解释 {} 当前正在展示的内容。
-Exported research report to {}	已将研究报告导出至 {}
+Exported research report to {}	已将研究报告导出到 {}
 Find why a model got it wrong	排查模型答错的原因
 Fine-Tune	微调
 Fine-tune on my JSONL dataset	用我的 JSONL 数据集微调
@@ -9770,7 +9770,7 @@ GPU VRAM	GPU 显存
 GitHub-ready Markdown tables with metrics, prompt & notes	可直接用于 GitHub 的 Markdown 表格（含指标、提示词与笔记）
 Inside	内部
 Inspect data, estimate VRAM for LoRA/DPO, evaluate, and export GGUF	检查数据、估算 LoRA/DPO 显存、评估效果并导出 GGUF
-Installed: ModelDive v{}	已安装: ModelDive v{}
+Installed: ModelDive v{}	已安装：ModelDive v{}
 Jobs	任务
 Jobs & downloads	任务与下载
 Jobs & downloads queue: pause, resume, or cancel transfers and background tasks	任务与下载队列：暂停、继续或取消传输与后台任务
@@ -9778,24 +9778,24 @@ Jobs ({})	任务 ({})
 Load 3-D structure colored by pLDDT, inspect PAE domains, and align to experimental PDB	加载按 pLDDT 着色的 3D 结构，检查 PAE 结构域并与实验 PDB 比对
 Load and clean your JSONL conversations or preference pairs before training.	训练前加载并清洗你的 JSONL 对话或偏好对数据。
 Load built-in demo model (Instant)	加载内置演示模型 (即时)
-Look inside the model: logit lens, attention, circuits, patching, steering, and features	深入模型内部：logit 透镜、注意力、电路、修补、引导与特征
+Look inside the model: logit lens, attention, circuits, patching, steering, and features	深入模型内部：Logit Lens、注意力、回路、修补、引导与特征
 Merge your adapter or quantise the tuned weights to GGUF or MLX for deployment.	合并适配器，或将微调权重导出为 GGUF / MLX 用于部署。
-ModelDive {} is available — click to download & install	ModelDive {} 已发布 — 点击下载安装
+ModelDive {} is available — click to download & install	ModelDive {} 已发布——点击下载安装
 ModelDive {} is available!	ModelDive {} 已发布！
 Next step →	下一步 →
 No active downloads or background jobs.	当前没有进行中的下载或后台任务。
 Open FASTA, VCF, or tabular assay annotations to pair with your structural view.	打开 FASTA、VCF 或表格注释文件，与结构视图配合查看。
 Open a synced side-by-side companion view (⌘\\)	打开同步并排辅助视图 (⌘\\)
-Open any AI model file or folder — or try the built-in instant demo to explore live chat, attention, quantisation, and 3-D views right away.	打开任意 AI 模型文件或文件夹 — 或点击内置即时演示，立刻体验实时对话、注意力、量化与 3D 视图。
+Open any AI model file or folder — or try the built-in instant demo to explore live chat, attention, quantisation, and 3-D views right away.	打开任意 AI 模型文件或文件夹——或点击内置即时演示，立刻体验实时对话、注意力、量化与 3D 视图。
 Orbit the 3-D structure colored by pLDDT confidence or InterPro functional domains.	旋转查看按 pLDDT 置信度或 InterPro 功能域着色的 3D 结构。
-Paused — resumes right where it stopped	已暂停 — 将从断点处继续下载
+Paused — resumes right where it stopped	已暂停——将从断点处继续下载
 Pick Input, choose GGUF Q4_K_M or MLX 4-bit, review the live size estimate, and click Quantise.	选择输入模型，选定 GGUF Q4_K_M 或 MLX 4-bit，确认大小估算后点击量化。
 Release notes	发行说明
 Research report (HTML / PDF)	研究报告 (HTML / PDF)
 Research report (Markdown)	研究报告 (Markdown)
 Run a quick tok/s & fidelity check to confirm your quantised model stays fast and sharp.	运行快速 tok/s 与保真度检查，确认量化模型依旧高效精准。
 Score the fine-tuned adapter against your base model on held-out prompts.	在测试提示词上将微调适配器与基座模型进行对比评分。
-Scrub to that layer and inspect which tokens the heads are actually attending to.	拖动到该层，查看各个注意力头实际关注了哪些 token。
+Scrub to that layer and inspect which tokens the heads are actually attending to.	拖动到该层，查看各个注意力头实际关注了哪些词元。
 Search all views, workflows, and actions (⌘K)	搜索所有视图、工作流与操作 (⌘K)
 Self-contained report with charts, prompt, layer/head, runs & notes	包含图表、提示词、层/头、实验记录与笔记的独立报告
 Show all 96 pro tools →	显示全部 96 个专业工具 →
@@ -9812,8 +9812,8 @@ Trace layer predictions, inspect attention heads, patch causally, then steer	追
 Try Demo Model (Instant)	体验演示模型 (即时)
 Try this view immediately with ModelDive's built-in tiny Transformer (<1 MB, instant & offline), or open any local or Hugging Face model.	用 ModelDive 内置微型 Transformer (<1 MB，即时且离线) 立刻体验此视图，或打开任意本地及 Hugging Face 模型。
 Unified memory	统一内存
-Update check failed: {}	检查更新失败: {}
-Update download failed: {}	下载更新失败: {}
+Update check failed: {}	检查更新失败：{}
+Update download failed: {}	下载更新失败：{}
 Verify	验证
 What do you want to do?	你想做什么？
 You are on the latest version ({}).	当前已是最新版本 ({})。
@@ -9936,8 +9936,8 @@ Ready Hugging Face & DeepMind links	就绪 Hugging Face 与 DeepMind 链接
 Ready Hugging Face datasets	就绪 Hugging Face 数据集
 Ready databases	就绪数据库
 Ready databases & datasets (1 click)	就绪数据库与数据集（一键加载）
-Ready links	就绪链接
-Ready links & instant demos	就绪链接与即时示例
+Ready links	快捷链接
+Ready links & instant demos	快捷链接与即时演示
 Restore (clean → corrupt)	恢复（干净 → 损坏）
 Scoring:	打分：
 Search Kaggle databases (e.g. iris, titanic, mnist)	搜索 Kaggle 数据库（如 iris、titanic、mnist）
@@ -9958,7 +9958,7 @@ UniProt · BRCA1	UniProt · BRCA1
 UniProt · CRISPR Cas9	UniProt · CRISPR Cas9
 UniProt · TP53	UniProt · TP53
 UniProtKB Ready Searches	UniProtKB 快捷搜索
-Update installed — restarting ModelDive…	更新已安装 — 正在重启 ModelDive…
+Update installed — restarting ModelDive…	更新已安装——正在重启 ModelDive…
 Whisper Tiny	Whisper Tiny
 Writes a 40-row offline AI models & prompts CSV locally and opens it immediately	在本地生成 40 行离线 AI 模型与提示词 CSV 并立即打开
 Zero baseline	零基线
@@ -9981,7 +9981,7 @@ AlphaFold & Bio	AlphaFold 与生物
 AlphaFold 3-D Structure · pLDDT	AlphaFold 3-D 结构 · pLDDT
 An example produced no tokens.	有一个示例未生成任何词元。
 Animated CS + AlphaFold Bio	动画算法 + AlphaFold 生物
-Applies appearance, language, layout, and sampling defaults. Provider URLs, server exposure, and Keychain API keys remain untouched.	应用外观、语言、布局与采样默认值。提供方 URL、服务器暴露设置和钥匙串 API 密钥保持不变。
+Applies appearance, language, layout, and sampling defaults. Provider URLs, server exposure, and Keychain API keys remain untouched.	应用外观、语言、布局与采样默认值。服务商 URL、服务器开放设置和钥匙串中的 API 密钥保持不变。
 Attention · L{}	注意力 · L{}
 Back up or share your settings, notes, sessions, recipes, reports, models, and datasets.	备份或分享你的设置、笔记、会话、配方、报告、模型和数据集。
 CellGemma Perturb	CellGemma 扰动
@@ -9993,12 +9993,12 @@ Could not decompress gzip file: {}	无法解压 gzip 文件：{}
 Counting workspace items	正在统计工作区项目
 Decompressed file exceeds the 512 MB safety limit.	解压后的文件超过 512 MB 安全上限。
 Entropy H(p)	熵 H(p)
-Exporting bundle	正在导出数据包
+Exporting bundle	正在导出工作区包
 Exporting model summary	正在导出模型摘要
 Exporting model summary…	正在导出模型摘要…
 Exporting report	正在导出报告
-Exporting trust report	正在导出可信报告
-Exporting workspace bundle…	正在导出工作区数据包…
+Exporting trust report	正在导出信任报告
+Exporting workspace bundle…	正在导出工作区包…
 GGUF · Safetensors · ONNX · MLX	GGUF · Safetensors · ONNX · MLX
 GPU {}	GPU {}
 GPU {} / {}	GPU {} / {}
@@ -10028,7 +10028,7 @@ No layer states were recorded.	未记录到任何层状态。
 Opening bioinformatics file	正在打开生物信息文件
 Opening demo model	正在打开演示模型
 PDB comparison failed ({}): {}	PDB 比较失败 ({})：{}
-Portable backup of settings, notes, sessions & recipes — secrets and API keys are never included.	设置、笔记、会话与配方的便携备份 — 绝不包含密钥与 API 凭证。
+Portable backup of settings, notes, sessions & recipes — secrets and API keys are never included.	设置、笔记、会话与配方的便携备份——绝不包含密钥与 API 凭证。
 Preparing demo model	正在准备演示模型
 Press Enter again to confirm: {}	再按一次 Enter 确认：{}
 Pure native Rust engine	纯原生 Rust 引擎
@@ -10063,7 +10063,7 @@ mutation sensitivity {} (mean |Δ log p|)	突变敏感度 {}（均值 |Δ log p|
 n < 2	n < 2
 strand	折叠链
 workspace selection	工作区选择
-{} background jobs are still running — close again within 5 s to quit anyway.	仍有 {} 个后台任务正在运行 — 5 秒内再次关闭可强制退出。
+{} background jobs are still running — close again within 5 s to quit anyway.	仍有 {} 个后台任务正在运行——5 秒内再次关闭可强制退出。
 {} · {} residues	{} · {} 个残基
 ⚡ Opens in < 50 ms	⚡ < 50 ms 打开
 AST, CLAP (HTSAT + RoBERTa zero-shot audio–text), and wav2vec 2.0 / HuBERT / WavLM classification and embeddings run natively; BEATs and the omni audio towers not yet	AST、CLAP（HTSAT + RoBERTa 零样本音频–文本）以及 wav2vec 2.0 / HuBERT / WavLM 的分类与嵌入均原生运行；BEATs 与全模态音频塔暂不支持
@@ -10073,7 +10073,7 @@ A blueprint of how data flows from input tokens through layers to the final next
 A model's identity card: how many parameters (weights) and stacked layers make up its brain.	模型的身份卡片：显示构成其大脑的参数（权重）数量和堆叠层数。
 AI reads numbers, not letters. Every coloured piece below is one token ID fed into the network.	AI 读取的是数字而非字母。下面每个彩色块都是送入网络的一个词元 ID。
 Active workspace modules	已启用的工作区模块
-All 96 views, full controls, and telemetry in the top and status bars.	全部 96 个视图、完整控制项以及顶部栏与状态栏的遥测信息。
+All 96 views, full controls, and telemetry in the top and status bars.	全部 96 个视图、完整控制项，以及顶部栏与状态栏中的实时数据。
 AlphaFold 3-D Proteins, Genomics, Datasets, Datasets 3-D & Recordings	AlphaFold 3D 蛋白质、基因组学、数据集、3D 数据集与录制
 Attention & Inside Layers	注意力与内部层
 Back to Overview	返回概览
@@ -10091,8 +10091,8 @@ Builder	开发者
 Building with AI	用 AI 构建应用
 Built-in offline Demo AI and compact 0.5B–3B models will run smoothly.	内置离线演示 AI 和轻量 0.5B–3B 模型将流畅运行。
 Calm	舒缓
-Calm, focused workspace with essential tools — zero distractions.	安静专注的工作区，仅保留核心工具 — 零干扰。
-Changes preview live right behind this window — switch anything anytime.	更改会实时预览在此窗口背后 — 随时可以调整。
+Calm, focused workspace with essential tools — zero distractions.	安静专注的工作区，仅保留核心工具——零干扰。
+Changes preview live right behind this window — switch anything anytime.	更改会在此窗口后面实时预览——随时可以调整。
 Chat, Live Galaxy, System & Hardware, Benchmarks & local API Server	对话、实时星系、系统与硬件、基准测试与本地 API 服务器
 Check Hardware	检查硬件
 Check hardware fit, quantise to smaller sizes, train & fine-tune	检查硬件适配、量化缩小体积、训练与微调
@@ -10102,7 +10102,7 @@ Choose which toolkits stay visible in Simple mode and on Home.	选择在简洁�
 Continue	继续
 Creative	发散
 Creativity	创造力
-Current profile: {} · {} — click to re-run setup	当前配置：{} · {} — 点击重新设置
+Current profile: {} · {} — click to re-run setup	当前配置：{} · {}——点击重新设置
 Customise what you need	按你的需求定制
 Details	详情
 Detected hardware	检测到的硬件
@@ -10111,10 +10111,10 @@ Download on GitHub	前往 GitHub 下载
 Download package directly from GitHub Releases	直接从 GitHub Releases 下载安装包
 Download, verify SHA-256, and install ModelDive v{}	下载、校验 SHA-256 并安装 ModelDive v{}
 Drag to orbit a 3-D model of the network's layers. Each glowing block is a real tensor inside the file.	拖动以旋转网络各层的 3D 模型。每个发光方块都是文件里的真实张量。
-Each token lives as a point in space — words with similar meanings sit close together.	每个词元都是空间中的一个点 — 意思相近的词彼此靠得很近。
+Each token lives as a point in space — words with similar meanings sit close together.	每个词元都是空间中的一个点——意思相近的词彼此靠得很近。
 Enable layer guesses	启用逐层预测
-Every formula here is tied to real numbers from the open model — switch tabs to step through layer math.	这里的每个公式都绑定自当前打开模型的真实数值 — 切换标签逐步查看层内运算。
-Everything below is tuned for your needs and this device — you can re-open setup anytime.	以下各项已根据你的需求和本机配置调优 — 你随时可以重新打开设置。
+Every formula here is tied to real numbers from the open model — switch tabs to step through layer math.	这里的每个公式都对应当前打开模型的真实数值——切换标签页，逐步查看各层运算。
+Everything below is tuned for your needs and this device — you can re-open setup anytime.	以下各项已根据你的需求和本机配置调优——你随时可以重新打开设置。
 Experience	经验水平
 Explain this term simply with a concrete example.	用具体例子通俗易懂地解释这个术语。
 Explore 100+ visual AI glossary cards and animated ML algorithms	探索 100+ 视觉 AI 术语卡和交互式机器学习动画算法
@@ -10141,7 +10141,7 @@ Installed v{} → latest v{} on GitHub Releases	当前版本 v{} → GitHub Rele
 Interactive Course & ML Algorithms	互动课程与机器学习算法
 Interactive Tutorial, Glossary, Explain Screen, Guided Labs & 1,041 Algorithms	交互式教程、视觉词典、界面解读、引导实验与 1,041 个算法
 Just starting out	刚刚起步
-Learn & Interactive Labs	学习与交互实验
+Learn & Interactive Labs	学习与互动实验
 Learn ML & AI	学习 ML 与 AI
 Learn ML math & algorithms visually	直观学习 ML 数学与算法
 Learn how ML & AI work	了解 ML 和 AI 的工作原理
@@ -10153,7 +10153,7 @@ ML Algorithms	ML 算法
 MP4 recording is currently available on macOS	MP4 录制目前仅在 macOS 上可用
 Maximise	最大化
 Maximum local disk space used to cache streamed Hugging Face weights.	用于缓存流式读取 Hugging Face 权重的最大本地磁盘空间。
-Mechanistic interpretability, tensors, circuits & full controls	机制可解释性、张量、神经电路与完整控制
+Mechanistic interpretability, tensors, circuits & full controls	机制可解释性、张量、回路与完整控制
 Meet a Neural Network	认识神经网络
 Minimise	最小化
 ModelDive v{} is available	ModelDive v{} 已发布
@@ -10161,7 +10161,7 @@ Monitor GitHub Releases on launch and in the background for newer desktop versio
 More sampling controls (Advanced)	更多采样控制（高级）
 NVIDIA GPU detected, but the NVIDIA CUDA driver was not found. Install the NVIDIA driver and CUDA Toolkit to enable GPU acceleration.	检测到 NVIDIA GPU，但未找到 NVIDIA CUDA 驱动程序。请安装 NVIDIA 驱动和 CUDA Toolkit 以启用 GPU 加速。
 NVIDIA driver detected (CUDA {}), but CUDA cuBLAS libraries were not found. Install the NVIDIA CUDA Toolkit to enable GPU acceleration.	检测到 NVIDIA 驱动程序（CUDA {}），但未找到 CUDA cuBLAS 库。请安装 NVIDIA CUDA Toolkit 以启用 GPU 加速。
-New to ML & AI — plain-English guides, calm layout, no jargon	初学 ML 与 AI — 通俗指引、安静界面、无晦涩术语
+New to ML & AI — plain-English guides, calm layout, no jargon	初学 ML 与 AI——通俗指引、安静界面、无晦涩术语
 Next: Attention	下一步：注意力
 Next: Logit lens	下一步：Logit Lens
 Next: State	下一步：状态
@@ -10169,15 +10169,15 @@ Next: Tokenizer	下一步：分词器
 Next: Watch Live	下一步：实时观察
 No dedicated GPU detected — running on CPU	未检测到独立 GPU — 正在使用 CPU 运行
 No probe runs yet. Train probes in Interpret → Linear Probes; their statistics appear here.	尚无探针运行记录。请在「解释 → 线性探针」中训练探针，统计结果会显示在此处。
-Onboarding	引导设置
+Onboarding	初始设置
 Open Architecture Map	打开架构图
 Open GitHub Releases to download this update	打开 GitHub Releases 下载此更新
 Open Visual Glossary	打开视觉词典
 Open local or Hugging Face models and chat privately on your device	打开本地或 Hugging Face 模型，在你的设备上私密对话
 Open my workspace	打开我的工作区
 Open the AI Assistant panel when I start	启动时自动打开 AI 助手面板
-Overview, Architecture Map, Tokenizer, Attention, Logit Lens & 3-D World	概览、架构图、分词器、注意力、Logit 透镜与 3D 世界
-Peek at what the model would guess after every single layer — watch vague guesses sharpen into the answer.	窥探每一层之后模型会给出什么猜测 — 看模糊的想法逐步清晰成答案。
+Overview, Architecture Map, Tokenizer, Attention, Logit Lens & 3-D World	概览、架构图、分词器、注意力、Logit Lens 与 3D 世界
+Peek at what the model would guess after every single layer — watch vague guesses sharpen into the answer.	窥探每一层之后模型会给出什么猜测——看模糊的想法逐步清晰成答案。
 Personalise	个性化
 Personalise ModelDive	个性化 ModelDive
 Personalise workspace	个性化工作区
@@ -10210,7 +10210,7 @@ See text turn into tokens, watch live word predictions, inspect attention, and b
 See the Math	查看数学原理
 See which words the model focuses on as it builds an answer	查看模型组织答案时重点关注哪些词
 Setup	设置
-Shapes your Simple sidebar, Learning Path, and Home workflows.	定制你的简洁侧边栏、学习路径与首页工作流。
+Shapes your Simple sidebar, Learning Path, and Home workflows.	决定你的简洁侧边栏、学习路径和主页工作流的内容。
 Show a calm plain-English explanation strip at the top of key views in Simple mode.	在简洁模式下，于关键视图顶部显示安静通俗的说明条。
 Show machine learning & AI algorithms	显示机器学习与 AI 算法
 Show plain-English beginner guides inside views	在视图内显示通俗的新手指南
@@ -10222,7 +10222,7 @@ Skip this version	跳过此版本
 Snap layers together visually to see how depth and width change model size.	直观拼接网络层，观察深度与宽度如何改变模型体积。
 Stack building blocks to design your own neural network and immediately see its parameter count and memory.	像搭积木一样设计你的神经网络，并即时查看参数量与显存占用。
 Start ModelDive in	启动 ModelDive 时进入
-Start in seconds with the built-in offline Demo AI — watch how words become tokens, see live predictions, and explore 100+ visual ML lessons with zero setup.	内置离线演示 AI 让你几秒上手 — 无需任何配置即可看分词、实时预测与 100+ 视觉 ML 课程。
+Start in seconds with the built-in offline Demo AI — watch how words become tokens, see live predictions, and explore 100+ visual ML lessons with zero setup.	内置离线演示 AI 让你几秒上手——无需任何配置即可看分词、实时预测与 100+ 视觉 ML 课程。
 Start learning ML & AI — step by step	一步步开始学习 ML 与 AI
 Start screen	启动页面
 Start with plain-English animated concept cards — click any ML term to see how it works.	从通俗动画概念卡开始 — 点击任意 ML 术语了解它的原理。
@@ -10234,7 +10234,7 @@ Style & pace	风格与节奏
 Switch the whole app between Simple (calm, essential tools) and Advanced (all 96 pro views & controls)	将整个应用在简洁模式（安静、核心工具）与高级模式（全部 96 个专业视图与控制）之间切换
 Switch to Advanced layout	切换到高级布局
 Switch to Simple layout	切换到简洁布局
-Taking a course or self-studying — interactive visuals & intuition	正在上课或自学 — 互动可视化与直觉理解
+Taking a course or self-studying — interactive visuals & intuition	正在上课或自学——互动图解，建立直觉
 Talk directly with the model on your device. Lower Creativity gives steady facts; higher gives playful ideas.	在你的设备上直接与模型对话。较低创造力更稳健准确，较高创造力更具想象力。
 This release includes new features, improvements, and bug fixes. Click View on GitHub for full release details.	此版本包含新功能、性能改进与问题修复。点击“在 GitHub 查看”了解完整更新日志。
 This shapes your Simple sidebar and home page so the tools you need are front and centre.	这会定制你的简洁侧边栏与主页，让你最需要的工具触手可及。
@@ -10255,8 +10255,8 @@ Watch Live	实时观察
 Watch an AI Think Live	实时观看 AI 思考
 Watch app tour	观看应用导览
 Watch gradient descent, neural layers, and classic ML algorithms come alive — no downloads needed	无需下载，直观观看梯度下降、网络层与经典 ML 算法动起来
-Watch the model predict one word at a time — taller bars mean higher confidence in that word.	观看模型一次预测一个词 — 柱条越高表示模型对该词越有把握。
-We'll tune explanations, layout, and speed to match — you can change anything anytime.	我们会为你匹配解释深度、界面布局与速度 — 随时可以修改。
+Watch the model predict one word at a time — taller bars mean higher confidence in that word.	观看模型一次预测一个词——柱条越高表示模型对该词越有把握。
+We'll tune explanations, layout, and speed to match — you can change anything anytime.	我们会为你匹配解释深度、界面布局与速度——随时可以修改。
 What would you like to do first?	你最想先做什么？
 What's new	更新内容
 Where ModelDive opens when you launch it without a model file.	未指定模型文件启动 ModelDive 时默认打开的页面。
@@ -10268,31 +10268,31 @@ v{} → v{}	v{} → v{}
 {} / {} completed	已完成 {} / {}
 ⌘O open a model · ⌘K search everything · ⇧⌘A Simple/Advanced · ⌘\\ toggle split view · ⌘1–9 jump to a view · ⌘J show or hide the assistant	⌘O 打开模型 · ⌘K 全局搜索 · ⇧⌘A 简洁/高级 · ⌘\\ 切换分屏 · ⌘1–9 跳转视图 · ⌘J 显示或隐藏助手
 Ask AI about what's on screen	向 AI 提问当前屏幕内容
-Ask AI is open — it reads the screen with you	已打开 Ask AI — 它正与你一起查看当前画面
+Ask AI is open — it reads the screen with you	“问 AI”已打开——它会和你一起看当前画面
 Change language, theme, active modules, or re-run the setup wizard here whenever your workflow shifts.	随时在这里切换语言、主题、启用模块，或重新运行个性化设置向导。
 Click Open… above, or load the instant demo	点击上方“打开…”，或加载即时演示模型
 Click Settings to open it, or finish the tour	点击“设置”打开，或结束导览
 Close tour (Esc)	关闭导览 (Esc)
-Every view reacts live as you explore	探索时每个视图都会实时响应
+Every view reacts live as you explore	你一边探索，每个视图一边实时响应
 Everything updates as you interact — click charts, step through lessons, or hover underlined terms.	一切随你的操作实时更新——点击图表、逐步学习课程，或悬停查看带下划线的术语。
 Finish tour	完成导览
 Hands-on, live views	可交互的实时视图
-Jump to any view in seconds	几秒内直达任意工具
+Jump to any view in seconds	几秒内直达任意视图
 Model ready — let's take a quick look around	模型已就绪——快速逛一圈吧
 Nice! Press ⌘K anytime to jump even faster	很棒！随时按 ⌘K 跳转更快
-Open a model — or try the demo	打开模型 — 或试用演示模型
+Open a model — or try the demo	打开模型——或试用演示模型
 Personalise ModelDive anytime	随时自定义 ModelDive
 Sidebar	侧边栏
 Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 96 pro views.	简洁模式让常用工具清晰专注；需要全部 96 个专业视图时，随时切到高级模式。
 Simple or Advanced, anytime	随时切换简洁与高级模式
-Stuck on a chart or term? Open Ask AI anytime — it sees your active view and explains it clearly.	看不懂图表或术语？随时打开 Ask AI，它能看到你当前的视图并通俗讲解。
+Stuck on a chart or term? Open Ask AI anytime — it sees your active view and explains it clearly.	看不懂图表或术语？随时打开“问 AI”，它能看到你当前的视图，并用大白话讲解。
 Switched live! Watch the sidebar update	已实时切换！看看侧边栏的变化
-Tools are grouped here by task. Type in Filter views to search, or click any item to switch screens.	工具按任务分组排列在这里。在筛选框输入搜索，或点击任意一项切换视图。
+Tools are grouped here by task. Type in Filter views to search, or click any item to switch screens.	工具按任务分组排列在这里。在“筛选视图”中输入即可搜索，或点击任意一项切换界面。
 Top bar	顶部栏
-Try clicking Ask AI above	试试点击上方的 Ask AI
+Try clicking Ask AI above	试试点击上方的“问 AI”
 Try clicking Simple or Advanced above	试试点击上方的“简洁”或“高级”
 Try switching between live views below	试试在下方切换实时视图
-Try typing in Filter views or clicking a view	试试在筛选框输入或点击一个视图
+Try typing in Filter views or clicking a view	试试在“筛选视图”中输入，或点击一个视图
 Use Open… anytime to pick a local model file. No file handy? Load the instant offline demo right below.	随时用“打开…”选择本地模型文件。手头没有文件？点击下方立即加载离线演示模型。
 You're all set — make ModelDive yours	全部就绪——把 ModelDive 调成你顺手的样子
 Scroll left	向左滚动
@@ -10680,8 +10680,8 @@ High fidelity · great for coding	高保真 · 适合代码任务
 High-Speed	高速
 Higher chosen reward	更高优选奖励
 Highlight weight outliers, rank structure, and sparsity	高亮权重异常值、秩结构与稀疏度
-History — visited views, actions & runs	历史记录 — 已访问视图、操作与运行
-History — visited views, actions & saved runs (⇧⌘H)	历史记录 — 已访问视图、操作与已保存运行 (⇧⌘H)
+History — visited views, actions & runs	历史记录——已访问视图、操作与运行
+History — visited views, actions & saved runs (⇧⌘H)	历史记录——已访问视图、操作与已保存运行 (⇧⌘H)
 Hot-swap in Chat	在对话中热切换
 Hover explanations	悬停解释
 Hover explanations → Off	悬停解释 → 关闭
@@ -11207,7 +11207,7 @@ Verified copy	已验证副本
 Verify checkpoint integrity, lineage & fingerprints	验证检查点完整性、谱系与指纹
 Verify faithfulness with causal perturbation checks	通过因果扰动检查验证忠实度
 Very High	极高
-Views you visit are saved automatically so you can jump back across sessions.	您访问过的视图会自动保存，方便跨会话随时跳回。
+Views you visit are saved automatically so you can jump back across sessions.	你访问过的视图会自动保存，方便跨会话随时跳回。
 Viral surface glycoprotein	病毒表面糖蛋白
 Viscosity ν	粘滞系数 ν
 Visited	已访问
@@ -11296,7 +11296,7 @@ vLLM / PyTorch	vLLM / PyTorch
 ✦ Load Offline Demo (Protein & DNA)	✦ 加载离线演示（蛋白质与 DNA）
 ✦ Recommend Best Design	✦ 推荐最佳设计
 Quick	快捷
-Run live prompt	运行实时提示词
+Run live prompt	实时运行提示词
 Stop live run	停止实时运行
 Place here	放在这里
 Stop spin	停止旋转
@@ -11312,7 +11312,7 @@ Leaving VR / AR	正在退出 VR / AR
 Thinking: {} tokens, {} layers	思考中：{} 个词元，{} 层
 No surface there: point at a floor or a table	那里没有平面：请指向地面或桌面
 Enter all digits of the code shown in ModelDive (Headset view).	请输入 ModelDive（头显视图）中显示的代码的全部数字。
-Right stick: push, pull and spin · Left stick: fly · Grip: move, two hands to scale · Trigger or A: select · B or Y: menu	右摇杆：推远、拉近和旋转 · 左摇杆：飞行 · 握持键：移动，双手缩放 · 扳机或 A：选择 · B 或 Y：菜单
+Right stick: push, pull and spin · Left stick: fly · Grip: move, two hands to scale · Trigger or A: select · B or Y: menu	右摇杆：推远、拉近和旋转 · 左摇杆：飞行 · 侧握键：移动，双手缩放 · 扳机或 A：选择 · B 或 Y：菜单
 Left stick: fly · Right stick: spin and height · X: walk in · A: reset · B or Y: menu · L3: lock · R3: spin	左摇杆：飞行 · 右摇杆：旋转和高度 · X：走进去 · A：重置 · B 或 Y：菜单 · L3：锁定 · R3：旋转
 Hide console	隐藏控制台
 Numeric keypad	数字键盘
@@ -11327,7 +11327,7 @@ The map is still forming	地图仍在生成
 Show a sample dataset	显示示例数据集
 Biology	生物学
 One hand: turn around it, come closer, go up and down. Two hands: move it and resize it	单手：环绕、靠近、上下移动。双手：移动并缩放
-Left stick: closer and around it. A and B: down and up. Grips: move and resize it. X: go inside	左摇杆：靠近与环绕。A 和 B：向下和向上。握键：移动与缩放。X：进入内部
+Left stick: closer and around it. A and B: down and up. Grips: move and resize it. X: go inside	左摇杆：靠近与环绕。A 和 B：向下和向上。侧握键：移动与缩放。X：进入内部
 Run the protein model	运行蛋白质模型
 Go to a residue or a step	转到某个残基或步骤
 Choose	选择
@@ -11342,8 +11342,8 @@ Rewrites each word with what the model has learned	用模型学到的知识改�
 One step of the model: every word passes through it	模型的一步：每个词都会经过
 A word on its way up through the layers	正在穿过各层向上的词
 Switch it off and see how the answer changes	关掉它，看看答案怎样变化
-Half as strong	一半强度
-Twice as strong	两倍强度
+Half as strong	强度减半
+Twice as strong	强度翻倍
 Undo what you did to this part	撤销对这个部分的操作
 Undo every change	撤销所有更改
 Stand inside this layer	站到这一层里面
@@ -11418,8 +11418,8 @@ Being worked on now	正在处理
 Near means alike	靠近表示相似
 Your words	你的话
 The words the model writes	模型写的话
-Brighter: working harder here	越亮：这里越用力
-Each one listens to its neighbours	每个都倾听邻居
+Brighter: working harder here	越亮：这里越活跃
+Each one listens to its neighbours	每个点都在倾听它的邻居
 Pattern layer	图案层
 Enlarging layer	放大层
 Shrinking layer	缩小层
@@ -11672,7 +11672,7 @@ Ask the network	问问网络
 Ask tree {}	询问树 {}
 Ask {} trees and add up what they say	询问 {} 棵树，再把它们的意见加起来
 Ask, and it helps	一问，它就帮忙
-Asking Hugging Face…	正在询问 Hugging Face…
+Asking Hugging Face…	正在向 Hugging Face 查询…
 Asking well	学会提问
 Asks it for one word, to see that it answers. This counts as one short question on your plan.	只让它回答一个词，看看它能不能应答。这会算作你套餐里的一次简短提问。
 At column {}, row {} the finished grid is steepest. Subtract the neighbours on both sides, across and down, and take the length.	在第 {} 列、第 {} 行，完成的网格最陡。分别把左右两个邻居、上下两个邻居相减，再求长度。
@@ -12727,7 +12727,7 @@ Run it at home or online, and see what leaves.	在家里或在线运行，看看
 Run it on this computer instead	改为在这台电脑上运行
 Run it yourself	自己来运行
 Run on Hugging Face	在 Hugging Face 上运行
-Run something first: its calculation appears here	请先运行点什么：它的计算过程会出现在这里
+Run something first: its calculation appears here	请先运行点什么：计算过程会显示在这里
 Run the model	运行模型
 Run the model and show where it decides	运行模型，并展示它在哪里做出决定
 Run the open model on a short sentence and explain what happens inside it.	用一个短句运行已打开的模型，并解释它内部发生了什么。
@@ -15048,7 +15048,7 @@ Learn first	先学习
 Learn from the leftovers	从剩下的误差里学
 Learning by heart. Stop at the lowest point.	在死记硬背。在最低点停下。
 Left out by the filters	被筛选去掉的
-Left-handed	左利手
+Left-handed	左手操作
 Length does not count here.	长度在这里不算数。
 Less to read makes it faster, not slower.	要读的少了，只会更快，不会更慢。
 Let it look them up	让它自己去查
@@ -19013,7 +19013,7 @@ Not yet.	还不对。
 Note four things for each run: the data, the settings, the version of the code, and the result.	每次运行都记下四样东西：数据、设置、代码的版本和结果。
 Notes for each page	每页的笔记数
 Nothing can be divided by zero. Check the value under the line first.	任何数都不能除以零。先检查一下除数。
-Nothing changed	什么都没改
+Nothing changed	没有变化
 Nothing has been read yet	还什么都没有读
 Nothing in the loop asks about 10.	循环里没有任何地方问到 10。
 Nothing ran, so there are no steps.	什么都没运行，所以没有步骤。
@@ -20029,7 +20029,7 @@ Distance of its guesses	猜测的差距
 Done again: {}	已重做：{}
 Double	加倍
 Double a block	把一个块加倍
-Double it	加倍它
+Double it	加倍
 Double the column	加倍这一列
 Double the row	加倍这一行
 Drag over the numbers to paint them. Blue and red are the two signs, strong colours large numbers.	在数字上拖动即可涂改。蓝色和红色代表正负号，颜色越浓数字越大。
@@ -20355,7 +20355,7 @@ Drop your own file here, or keep the example.	把你自己的文件拖到这里�
 Every block is a part of your model. Drag one away to take it out, or to a new place.	每个块都是你的模型的一部分。把一个拖走就是移除，也可以拖到新位置。
 Every dot is one thing, every line a link. Pull to look around, click a dot to choose it.	每个点是一个事物，每条线是一个联系。拖动来四处看看，点一个点来选中它。
 Every number gives another picture. Press for the next one.	每个数字都会得到另一张图片。按一下看下一张。
-Every page shows you around	每个页面都会带你逛一圈
+Every page shows you around	每个页面都有操作演示
 Every part of the model is a box. Click one to read what it does.	模型的每个部分都是一个方框。点一下，看看它是做什么的。
 Every place in this landscape is a slightly different model.	这片地形里的每个位置，都是一个略有不同的模型。
 Every point is a word. Hold and pull to turn the cloud.	每个点是一个词。按住拖动，转动这片点云。
@@ -20671,4 +20671,275 @@ loudness	响度
 {}: how strong it is at each of {} places of the input	{}：它在输入的 {} 个位置上各有多强
 {}: {} features at {} places	{}：{} 个特征，{} 个位置
 Press the path to walk there. The left stick walks too.	按一下路面上的位置，就会走过去。左摇杆也可以行走。
-Computed for real on your computer	在您的电脑上真实计算
+Computed for real on your computer	在你的电脑上真实计算
+A	A
+A and T hold each other with two hydrogen bonds.	A 和 T 之间以两个氢键相连。
+A band of pieces {} bases long. The longest pieces stay nearest the top.	一条由 {} 个碱基长的片段组成的条带。最长的片段停留在最靠近上端的位置。
+A mutation is one of {}	突变只能是以下之一：{}
+A new strand, written base by base as the partner of the one above it.	一条新链，以上方那条链为模板，逐个碱基互补合成。
+A primer sticks here.	引物结合在这里。
+A red corner marks a row that is unlike its group: point at it to see why.	红色的角表示这一行与它所在的组不像：指向它就能看到原因。
+A restriction site: one enzyme's own word.	限制性酶切位点：某一种酶专门识别的“单词”。
+A restriction site: the six letters one enzyme recognises. It cuts inside its own word, nowhere else.	限制性酶切位点：某一种酶识别的六个字母。它只在自己的“单词”里切，别处都不切。
+A sequence may only hold the letters A, C, G and T (U is read as T).	序列只能包含字母 A、C、G 和 T（U 会当作 T 读取）。
+A sequence must be between 1 and {} letters long.	序列长度必须在 1 到 {} 个字母之间。
+A small board with the numbers of this place	一块小面板，显示这个地方的数字
+A: adenine	A：腺嘌呤
+Add a letter	插入一个字母
+Alignment tab	“比对”标签页
+All rows	所有行
+Already written.	已经合成。
+Amino acid {} of the chain: {} ({}).	肽链上的第 {} 个氨基酸：{}（{}）。
+Amino acid {} of the chain: {} ({}). {}	肽链上的第 {} 个氨基酸：{}（{}）。{}
+An intron: it begins with GU and ends with AG. The spliceosome bends it into a loop, cuts it out and throws it away.	内含子：以 GU 开头，以 AG 结尾。剪接体把它弯成一个环，切下来丢掉。
+Another model, dataset or method	换一个模型、数据集或方法
+Another way to arrange the model	换一种方式摆放模型
+Arrange the rows	排列各行
+Ask the assistant about what you see	就你看到的内容向助手提问
+At base {}	位于第 {} 个碱基
+Base {} of the sequence: {} ({}). {}	序列的第 {} 个碱基：{}（{}）。{}
+Bring everything back into sight	把所有东西重新带回视野
+Built-in examples and models on this computer	内置示例和这台电脑上的模型
+C: cytosine	C：胞嘧啶
+CRISPR-Cas9	CRISPR-Cas9
+Cas9	Cas9
+Cas9: the enzyme that holds the guide RNA. It only cuts where the guide matches and an NGG tag stands next to it.	Cas9：携带向导 RNA 的酶。只有在向导 RNA 能配对、旁边又有 NGG 标记的地方，它才会切割。
+Change a letter	替换一个字母
+Change the size of what you see	改变你所看到的东西的大小
+Change the words, the picture or the numbers it is given	更换给它的文字、图片或数字
+Change what goes in	更换输入
+Choose nothing	取消所有选择
+Columns: {}	列：{}
+Compare two sequences	比较两条序列
+Comparing sequences is already done on the Alignment tab, with the table traced step by step. This process only hands the sequence over.	“比对”标签页已经能比较序列，还会一步步演示表格的计算。这个过程只负责把序列交过去。
+DNA letters (A, C, G, T)	DNA 字母（A、C、G、T）
+DNA polymerase	DNA 聚合酶
+DNA polymerase: it reads the old strand and lays down the matching base, always working in one direction.	DNA 聚合酶：它读取旧链，放上互补的碱基，而且始终朝一个方向工作。
+DNA replication	DNA 复制
+DNA, RNA and proteins at work, letter by letter	看 DNA、RNA 和蛋白质如何工作，逐个字母展示
+DNA, RNA, protein synthesis, mutations and lab work, step by step in 3-D	DNA、RNA、蛋白质合成、突变与实验技术，3D 逐步演示
+Done: these are its pieces	完成：这些就是切分出来的片段
+Draw with the beam; let go and it runs	用光束书写，松手即运行
+E	E
+Each amber line is a pair of water-fearing parts that have come to touch. This is a simplified grid model of folding, not a prediction of the real structure.	每条琥珀色的线表示一对相互接触的疏水部分。这是一个简化的格点折叠模型，并不是对真实结构的预测。
+Each ball is one point of the network; the lines are its links. Linked points pull each other close. A larger ball has more links.	每个球是网络中的一个点，线条是它们之间的连接。相连的点会互相拉近。球越大，连接越多。
+Each card is one row. Each column is one group; read it from top to bottom.	每张卡片是一行。每一列是一个组，从上往下看。
+Each card is one row. Rows that are alike stand close together.	每张卡片是一行。相似的行彼此靠近。
+Each card is one row. The columns go from left to right by “{}”; read each one from top to bottom.	每张卡片是一行。各列按“{}”从左到右排列；每一列从上往下看。
+Each card is one row. Time runs from left to right, and each lane is one group.	每张卡片是一行。时间从左向右推进，每条泳道是一个组。
+Each island is one colour group. Islands are moved apart so that none covers another.	每座岛是一个颜色组。岛与岛之间留有距离，互不遮挡。
+Each island is one group of rows found alike. Islands are moved apart so that none covers another.	每座岛是一组相似的行。岛与岛之间留有距离，互不遮挡。
+Each island is one label. Islands are moved apart so that none covers another.	每座岛是一个标签。岛与岛之间留有距离，互不遮挡。
+Every cycle doubles what is there: one becomes two, two become four, and so on.	每个循环都会让数量翻倍：一变二，二变四，依此类推。
+Every dot is one member and every line joins two that belong together. In each layer every member asks its neighbours once more	每个点是一个成员，每条线连接两个有关系的成员。在每一层，每个成员都会再问一次它的邻居
+Every piece has a number in the vocabulary	每个片段在词表里都有一个编号
+Every place there is, and what each one shows	所有可去的地方，以及每个地方展示什么
+Every word stands on the ring. Each floor is one layer: it looks back at the words before and prepares the next one	每个词都站在环上。每层楼是模型的一层：它回看前面的词，并为下一个词做准备
+Everything in front of you again	让一切重新回到你面前
+Explain it as if I were new to this	就当我是新手，给我讲讲
+Faster	加快
+Fly through it: point where to go and push the stick	在其中飞行：指向要去的地方，然后推动摇杆
+Folding (simplified model)	折叠（简化模型）
+From part to part, each explained, with the rest in view	从一个部分到下一个部分，逐一讲解，其余部分仍然可见
+G and C hold each other with three hydrogen bonds, which makes that pair the stronger one.	G 和 C 之间以三个氢键相连，所以这一对结合得更牢。
+G: guanine	G：鸟嘌呤
+Go one change back or forward	后退或前进一步更改
+Groups found by likeness, with their rows: {}	按相似度找出的组及其行数：{}
+Helicase	解旋酶
+Helicase: the wedge that runs between the two strands and prises them apart, one base pair at a time.	解旋酶：像楔子一样在两条链之间推进，一次撬开一个碱基对。
+Hide, isolate, compare, resize, save	隐藏、单独显示、比较、缩放、保存
+Hold everything still, then let it go on	让一切停住，再让它继续
+How it looks	外观
+How much is drawn: less is faster	绘制多少内容：越少越快
+How to read it	怎么看懂它
+How your own room and the model fit together	你的房间和模型如何融合在一起
+It asks for your OK in the ModelDive window	它会在 ModelDive 窗口中请你确认
+It begins with noise and takes a little of it away at every step, until the picture is there	从噪声开始，每一步去掉一点，直到图片出现
+It fears water, so folding pulls it inside.	它疏水，所以折叠时会被拉到内部。
+It is happy in water, so it stays on the outside.	它亲水，所以留在外侧。
+It knows the place you are in and the part you chose	它知道你在什么地方、选中了哪个部分
+Its partner on the other strand: {} ({}).	它在另一条链上的配对碱基：{}（{}）。
+Its reverse complement: the same piece read from the other end.	它的反向互补序列：同一段从另一端读出来的样子。
+Journey	旅程
+Keep it fixed where it is	让它固定在原处
+Keep models side by side and join their parts	把多个模型并排放好，并连接它们的部分
+Keep this run and see the next one beside it	保留这次运行，和下一次并排查看
+Labels, with their rows: {}	标签及其行数：{}
+Large cities and where they are on the globe, as three numbers.	大城市以及它们在地球上的位置，用三个数字表示。
+Let it turn slowly by itself	让它自己慢慢转动
+Let it work on what goes in, and watch	让它处理输入，你来观看
+Letter {} of this strand: {} ({}).	这条链的第 {} 个字母：{}（{}）。
+Letters that often stand together are joined	经常一起出现的字母会合并起来
+Ligase	连接酶
+Ligase: it seals the gaps between the pieces into one unbroken strand.	连接酶：把片段之间的缺口封好，连成一条完整的链。
+Likeness is measured by: {}. Placed by {}.	相似度的衡量方式：{}。位置由 {} 确定。
+Make it comfortable for you	调到你觉得舒适
+Mutation	突变
+Named colours, each with its red, green and blue from 0 to 255.	有名字的颜色，每种都附有 0 到 255 的红、绿、蓝数值。
+No value	无数值
+One Okazaki fragment.	一个冈崎片段。
+One copy of the piece. After this step the tube holds {} of them.	该片段的一个拷贝。这一步之后，管中共有 {} 个。
+One part alone	单看一个部分
+One part of what you were looking at, by itself	把你刚才看的东西中的一个部分单独拿出来
+One strand of the piece, loose in the hot water.	该片段的一条单链，在热水中散开。
+One turn of the double helix: two backbones winding round each other, with a pair of bases on every rung.	双螺旋的一圈：两条骨架相互缠绕，每一级“阶梯”上都有一对碱基。
+One word back or on	后退或前进一个词
+Only one kind of part, such as the experts	只看一种部分，例如专家
+Open or fold the parts of a layer	展开或收起一层的各个部分
+Other groups	其他组
+P	P
+PAM	PAM
+PCR	PCR
+Press Home again to leave this place	再按一次“主页”即可离开这里
+Press again to go home	再按一次回到主页
+Put the model on your table or floor	把模型放到你的桌上或地上
+Put what is chosen out of sight	把选中的部分隐藏起来
+RNA polymerase	RNA 聚合酶
+RNA polymerase: it holds the bubble open, reads one strand and threads the new RNA out behind it.	RNA 聚合酶：它撑开转录泡，读取其中一条链，并把新的 RNA 从后面送出来。
+Remember how things stand now	记住现在的样子
+Remember this part to come back to it	记住这个部分，方便以后回来
+Remove a letter	删除一个字母
+Restriction digest and gel	限制性酶切与凝胶电泳
+Rows unlike their group: {}	与所在组不像的行：{}
+Run a process of life	运行一个生命过程
+See the whole from outside again	回到外面，重新看到整体
+Set up the assistant once in the ModelDive window	请先在 ModelDive 窗口中设置好助手，只需一次
+Short English sentences about animals, food, music and space, to see whether the ones about the same thing end up together.	关于动物、食物、音乐和太空的英文短句，看看讲同一件事的句子会不会聚到一起。
+Short lessons with moving pictures	配有动画的短课
+Short messages from customers, sorted by what they ask for.	客户发来的短消息，按他们的需求分类。
+Show as a map	以地图显示
+Show as a table	以表格显示
+Show only what is chosen	只显示选中的部分
+Slower	减慢
+Splicing	剪接
+Stand among the parts, one layer at a time	站在各个部分之间，一次看一层
+Stand among the parts; walk away from them to come out	站在各个部分之间；走开就能出来
+Step by step, worked out from the letters	一步一步，由字母推算出来
+Step out and see the whole	走到外面，看看整体
+T: thymine	T：胸腺嘧啶
+TATA box	TATA 框
+Take the headset off the model and go back to the page	让头显离开这个模型，回到页面
+Taken out by hand: {}	手动移除：{}
+The A site: where a new tRNA arrives and is checked against the codon.	A 位点：新的 tRNA 来到这里，与密码子核对。
+The DNA Cas9 is aimed at.	Cas9 瞄准的 DNA。
+The DNA with the words the enzymes look for marked on it.	标出了酶所寻找的“单词”的 DNA。
+The E site: where a tRNA that has given up its amino acid leaves.	E 位点：交出氨基酸后的 tRNA 从这里离开。
+The P site: where the tRNA holding the growing chain sits.	P 位点：携带着正在延长的肽链的 tRNA 停在这里。
+The PAM tag that lets Cas9 cut.	让 Cas9 能够切割的 PAM 标记。
+The PAM: any base, then two G's. Cas9 will not cut without it, which is what keeps it off its own guide-making DNA.	PAM：任意一个碱基，后面跟两个 G。没有它，Cas9 就不会切割，所以它不会去切编码向导 RNA 的那段自身 DNA。
+The TATA box: a short word in the DNA that says a gene begins nearby. The polymerase holds on here.	TATA 框：DNA 中的一段短序列，表示附近有基因开始。聚合酶在这里结合。
+The amino acid this tRNA carries: {} ({}). The codon {} asks for it.	这个 tRNA 携带的氨基酸：{}（{}）。对应的密码子是 {}。
+The bars on a card, from low to high: {}	卡片上的条形，从低到高：{}
+The body of the tRNA: one folded RNA strand, shaped like an L.	tRNA 的主体：一条折叠起来的 RNA 链，形状像字母 L。
+The break Cas9 made.	Cas9 造成的断裂。
+The calculation itself, step by step	计算过程本身，一步一步来
+The cap: a modified G stuck on the front of the copy. The ribosome looks for it.	帽子：加在拷贝前端的一个经过修饰的 G。核糖体靠它找到 mRNA。
+The colour is the group found by likeness.	颜色表示按相似度找出的组。
+The colour is: {}.	颜色表示：{}。
+The cutting half of Cas9: two blades, one for each strand, which is why the break goes clean through.	Cas9 的切割部分：两片“刀刃”，每条链一片，所以能把双链完全切断。
+The gel: an electric current pulls the pieces through a mesh. Short pieces slip through faster, so they end up further down.	凝胶：电流拉着片段穿过网孔。短片段穿得更快，所以跑得更远。
+The gene in its double helix. The lower strand is the one the polymerase reads.	双螺旋中的基因。聚合酶读取的是下面那条链。
+The guide RNA: twenty letters written to match this one place in the whole genome.	向导 RNA：二十个字母，专门为匹配整个基因组中的这一处而写。
+The language of everything you read here	你在这里看到的所有文字的语言
+The large subunit of the ribosome: it ties each new amino acid to the chain and lets the chain out through a tunnel.	核糖体大亚基：它把每个新氨基酸连接到肽链上，并让肽链从一条通道中出来。
+The larger cards are the most typical rows of their group.	较大的卡片是各组中最典型的行。
+The letter that was changed, added or removed. Everything the change did to the protein follows from here.	被替换、插入或删除的字母。这次突变对蛋白质的所有影响都由此而来。
+The letter that was changed.	被替换的字母。
+The light that runs along the lines	沿着线条流动的光
+The messenger RNA as it is written: the same letters as the upper strand, with U in place of T.	正在合成的信使 RNA：字母与上面那条链相同，只是用 U 代替了 T。
+The messenger RNA, read three letters at a time.	信使 RNA，每次读三个字母。
+The names written on the parts	写在各个部分上的名称
+The number picks a row of values: that is what the model reads	编号选出一行数值：模型读取的就是它
+The other strand: the heat has broken every hydrogen bond between them.	另一条链：高温已经打断了两条链之间的所有氢键。
+The picture is cut into tiles, and the words look at them to find the answer	图片被切成小块，文字查看这些小块来找到答案
+The picture is cut into tiles. Each floor is one layer in which the tiles look at each other	图片被切成小块。每层楼是模型的一层，小块在其中互相查看
+The piece of DNA being copied, between the two primers.	正在扩增的 DNA 片段，位于两个引物之间。
+The poly-A tail: a long run of A's that keeps the copy alive longer in the cell.	poly-A 尾：一长串 A，让拷贝在细胞里存留得更久。
+The position must lie in 1–{}	位置必须在 1–{} 之间
+The raw RNA copy of the gene, exons and introns together.	基因的原始 RNA 拷贝，外显子和内含子都在。
+The same input once more	用同样的输入再来一次
+The second backbone, running the opposite way to the first.	第二条骨架，方向与第一条相反。
+The sequence after the change.	突变后的序列。
+The sequence as it was.	原来的序列。
+The sequence you have.	你手里的序列。
+The small subunit: it holds the messenger RNA and checks that each tRNA really fits the codon.	小亚基：它托住信使 RNA，并检查每个 tRNA 是否真的与密码子匹配。
+The small tiles are the other rows.	小方块是其余的行。
+The sound flows from one side to the other, and each layer hears more of what it means	声音从一侧流向另一侧，每一层都听出更多的含义
+The sugar-and-phosphate backbone: the rail the bases hang from.	糖-磷酸骨架：碱基就挂在这条“扶手”上。
+The twenty letters the guide RNA matches.	与向导 RNA 匹配的二十个字母。
+The whole set has {} rows; a part of them is here.	完整的数据有 {} 行，这里是其中一部分。
+There is no process called {}	没有名为 {} 的过程
+Thinking	正在思考
+This intron is being cut out now.	这个内含子正在被切除。
+This is the TATA box of the promoter.	这是启动子的 TATA 框。
+This is the codon being read now.	这是正在读取的密码子。
+This is the start codon, AUG.	这是起始密码子 AUG。
+This is the stop codon: no amino acid fits it.	这是终止密码子：没有氨基酸与它对应。
+This letter has no partner of its own.	这个字母没有配对的碱基。
+This part is the gene that is copied.	这一部分就是要转录的基因。
+This piece is an exon and stays in the finished copy.	这一段是外显子，会留在成熟的 RNA 中。
+This piece is an intron and will be cut out.	这一段是内含子，会被切除。
+Transcription	转录
+Travel with a word up through the layers	跟着一个词逐层向上
+Turn it up or down and run again	调高或调低，再运行一次
+Typical of its group: among the closest to its middle	本组的典型：最接近组中心的行之一
+Typical rows: {}	典型的行：{}
+U: uracil, in RNA	U：尿嘧啶，存在于 RNA 中
+Unlike its group: {} of the {} rows most like it are in “{}”	与所在组不像：和它最相似的 {2} 行中，有 {1} 行属于“{3}”
+Unusual: it stands far from every other row	异常：它离其他所有行都很远
+What can I do	我能做什么
+What does this part do?	这个部分有什么作用？
+What goes in is on the left. It passes through one layer after the other, and the answer comes out on the right	左边是输入。它依次穿过每一层，答案从右边出来
+What the colours stand for	各种颜色代表什么
+What you can do with what is in front of you	你能对眼前的东西做什么
+Where both strands are cut: three bases in from the PAM. The cell must now repair it.	两条链都在这里被切断：距 PAM 三个碱基。接下来细胞必须修复它。
+Which parts the answer depended on most	答案最依赖哪些部分
+Why is the answer this one?	为什么答案是这个？
+Write your own question	写下你自己的问题
+You are outside again	你又回到外面了
+Your text, letter by letter	你的文字，逐个字母
+a few words and {} numbers	几个词和 {} 个数字
+a few words and {} numbers, with a label	几个词和 {} 个数字，带标签
+a long text	一段长文本
+a long text with a label	一段带标签的长文本
+a picture	一张图片
+a picture with a label	一张带标签的图片
+a short text	一段短文本
+a short text with a label	一段带标签的短文本
+a sound	一段声音
+a sound with a label	一段带标签的声音
+adenine	腺嘌呤
+base {}	碱基 {}
+blades	刀刃
+cap	帽子
+cut	切口
+cytosine	胞嘧啶
+frameshift	移码突变
+gel	凝胶
+guanine	鸟嘌呤
+intron	内含子
+intron being cut	正在切除的内含子
+large subunit	大亚基
+missense	错义突变
+nonsense	无义突变
+one point of a network, linked to others	网络中的一个点，与其他点相连
+pair number	合并对编号
+pieces in all	个片段（总数）
+poly-A	poly-A
+site	位点
+small subunit	小亚基
+start codon lost	起始密码子丢失
+thymine	胸腺嘧啶
+unknown base	未知碱基
+uracil	尿嘧啶
+values in {} columns	{} 列数值
+{} bases	{} 个碱基
+{} bp	{} bp
+{} buried pairs	{} 对疏水接触
+{} copies	{} 个拷贝
+{} letters	{} 个字母
+{} numbers with a label	{} 个数字，带标签
+{} of the anticodon. It pairs with the codon's own base, which is how the right amino acid is chosen.	反密码子的 {}。它与密码子上对应的碱基配对，正确的氨基酸就是这样选出来的。
+{} rows. One row is {}.	{} 行。每一行是{}。
+{}, with the rows of each: {}	{}，以及各组的行数：{}
+Protein synthesis	蛋白质合成

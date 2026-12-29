@@ -18,7 +18,7 @@ pub const PROCESS_NAMES: [&str; 10] = [
     "DNA replication",
     "Transcription",
     "Splicing",
-    "Translation",
+    "Protein synthesis",
     "Folding (simplified model)",
     "Mutation",
     "PCR",

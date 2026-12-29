@@ -130,7 +130,7 @@ Following every token	모든 토큰 추적 중
 For mixture-of-experts models: where the experts are and how alike they are	Mixture-of-Experts 모델용: 전문가가 어디에 있고 서로 얼마나 비슷한지
 For mixture-of-experts models: which experts each token is sent to	Mixture-of-Experts 모델용: 각 토큰이 어느 전문가에게 보내지는지
 For the next token, how much each layer's attention and feed-forward output raised (orange) or lowered (blue) its score, read through the output head.	다음 토큰에 대해 각 레이어의 어텐션과 피드포워드 출력이 점수를 얼마나 올렸는지(주황) 또는 내렸는지(파랑)를 출력 헤드를 통해 읽어 냅니다.
-Forget	키 삭제
+Forget	삭제
 Format	형식
 Frames per second of Live recordings.	라이브 녹화의 초당 프레임 수.
 From input to output	입력에서 출력까지
@@ -199,13 +199,13 @@ Leaderboard	리더보드
 Length	길이
 Length (L2 norm)	길이(L2 노름)
 Let it think first	먼저 생각하게 하기
-Let the assistant open views and run the open model to answer.	어시스턴트가 뷰를 열고 열려 있는 모델을 실행해서 답하도록 허용합니다.
+Let the assistant open views and run the open model to answer.	어시스턴트가 보기를 열고 열려 있는 모델을 실행해서 답하도록 허용합니다.
 Light	라이트
 List models	모델 목록
 List three uses of a transformer model.	트랜스포머 모델의 용도 세 가지를 알려 줘.
 Listen	듣기
 Listening: spectrogram	듣는 중: 스펙트로그램
-Listing models	모델 목록 가져오는 중
+Listing models	모델 목록을 가져오는 중
 Live	라이브
 Live & recording	라이브 및 녹화
 Loading the model	모델 로드 중
@@ -219,7 +219,7 @@ Look inside	내부 보기
 Look inside a model	모델 내부 들여다보기
 Looking up…	조회 중…
 MATH	수학
-Made by Afify Enterprises · {}	제작 Afify Enterprises · {}
+Made by Afify Enterprises · {}	제작: Afify Enterprises · {}
 Mapping the vocabulary into a galaxy	어휘를 은하로 매핑하는 중
 Mean	평균
 Mean size	평균 크기
@@ -231,7 +231,7 @@ Memory, if the model runs now	지금 모델을 실행할 경우의 메모리
 Message the model… (Enter sends, Shift-Enter for a new line)	모델에게 메시지 보내기… (Enter로 전송, Shift-Enter로 줄바꿈)
 Min-p	Min-p
 Model	모델
-Model open · the engine loads when a view needs it	모델 열림 · 엔진은 뷰에서 필요할 때 로드됩니다
+Model open · the engine loads when a view needs it	모델 열림 · 엔진은 보기에서 필요할 때 로드됩니다
 ModelDive CPU, all cores	ModelDive CPU, 전체 코어
 ModelDive memory	ModelDive 메모리
 ModelDive now	현재 ModelDive
@@ -358,14 +358,14 @@ See	보기
 Seed	시드
 Seen as: {}	근거: {}
 Send	보내기
-Send a description of the current view along with your question.	질문과 함께 현재 뷰의 설명을 보냅니다.
+Send a description of the current view along with your question.	질문과 함께 현재 보기의 설명을 보냅니다.
 Serve	서버
 Set a model name for {} first (Settings → Assistant).	먼저 {}의 모델 이름을 설정하세요(설정 → 어시스턴트).
 Settings	설정
 Settings folder	설정 폴더
 Settings reset.	설정을 재설정했습니다.
 Share of “{}” over “{}” brought back (last layer at the top)	“{}”이(가) “{}” 대비 회복된 비율(마지막 레이어가 위)
-Show	보기
+Show	표시
 Show all {}	{}개 모두 보기
 Show fewer	간략히 보기
 Show the model a picture and watch each layer: which patches it attends to, and how its features grow	모델에게 이미지를 보여 주고 각 레이어를 관찰: 어떤 패치에 주목하고 특징이 어떻게 커지는지
@@ -1399,7 +1399,7 @@ position {} reads input steps {}–{} ({} steps)	위치 {}는 입력 스텝 {}�
 working out which steps each layer reads…	각 층이 읽는 스텝을 계산하는 중…
 PER STEP	단계별
 rerun on each padded prefix	패딩한 각 접두부로 다시 실행
-Western digits	서양식 숫자
+Western digits	아라비아 숫자
 Show numbers with 0–9 even in languages whose locale writes its own digits (Arabic, Persian, Bangla).	자체 숫자를 쓰는 로케일의 언어(아랍어, 페르시아어, 벵골어)에서도 숫자를 0–9로 표시합니다.
 Use 0–9	0–9 사용
 Read from this file's quantised weights	이 파일의 양자화된 가중치에서 읽음
@@ -1462,7 +1462,7 @@ Close	닫기
 Every stored run, to compare two of the same kind	저장된 모든 실행. 같은 종류 두 개를 비교할 수 있습니다
 History	기록
 Level	수준
-Nothing yet: benchmarks, generations in Live and perplexity measurements appear here.	아직 없습니다: 벤치마크, Live 생성, 퍼플렉시티 측정이 여기에 나타납니다.
+Nothing yet: benchmarks, generations in Live and perplexity measurements appear here.	아직 없습니다. 벤치마크, ‘라이브’에서 생성한 글, 퍼플렉시티 측정 결과가 여기에 표시됩니다.
 One step back	한 단계 뒤로
 Open in {}	{}에서 열기
 Problem	문제
@@ -1587,7 +1587,7 @@ A network error stopped the request.	네트워크 오류로 요청이 중단되�
 Access	액세스
 Add a Hugging Face token first (Open from Hugging Face… → Save token).	먼저 Hugging Face 토큰을 추가하세요(Hugging Face에서 열기… → 토큰 저장).
 Back to search	검색으로 돌아가기
-Bytes fetched from Hugging Face so far, out of the model's weights; the rest stays on the server until a view needs it	지금까지 Hugging Face에서 가져온 바이트(모델 가중치 대비). 나머지는 뷰에서 필요할 때까지 서버에 남아 있습니다
+Bytes fetched from Hugging Face so far, out of the model's weights; the rest stays on the server until a view needs it	지금까지 Hugging Face에서 가져온 바이트(모델 가중치 대비). 나머지는 보기에서 필요할 때까지 서버에 남아 있습니다
 Commit	커밋
 Could not save the token	토큰을 저장할 수 없습니다
 Could not write the cache folder.	캐시 폴더에 쓸 수 없습니다.
@@ -1619,7 +1619,7 @@ No token: public repositories only	토큰 없음: 공개 저장소만
 Not found on Hugging Face. Check the repository name, revision and file.	Hugging Face에서 찾을 수 없습니다. 저장소 이름, 리비전, 파일을 확인하세요.
 Nothing opened from Hugging Face yet	아직 Hugging Face에서 연 항목이 없습니다
 Offline	오프라인
-Only what the views needed has been fetched so far ({}). To run it, choose how — nothing is downloaded silently.	지금까지 뷰에 필요한 부분만 가져왔습니다({}). 실행하려면 방식을 선택하세요. 몰래 다운로드하지 않습니다.
+Only what the views needed has been fetched so far ({}). To run it, choose how — nothing is downloaded silently.	지금까지 보기에 필요한 부분만 가져왔습니다({}). 실행하려면 방식을 선택하세요. 몰래 다운로드하지 않습니다.
 Open from Hugging Face	Hugging Face에서 열기
 Open from Hugging Face…	Hugging Face에서 열기…
 Open — weights stay on Hugging Face	열기 — 가중치는 Hugging Face에 유지
@@ -1962,7 +1962,7 @@ PREDICTED NOISE · CLEAN ESTIMATE · LATENT CHANNELS	예측 노이즈 · 깨끗�
 Replay	다시 재생
 Save the picture	그림 저장
 Schedule	스케줄
-Step {} of {}	{}단계 / {}
+Step {} of {}	{2}단계 중 {1}단계
 THE PICTURE · step by step	그림 · 한 단계씩
 VAE (exact)	VAE (정확)
 VAE decode	VAE 디코딩
@@ -2207,7 +2207,7 @@ token · Streamable HTTP; stdio: modeldive mcp	토큰 · Streamable HTTP, stdio:
 ● Running on {} · {} MCP session(s)	● {}에서 실행 중 · MCP 세션 {}개
 Local API and MCP	로컬 API와 MCP
 Lets other apps and agents use ModelDive on this computer (the Serve view has the details); they need the token.	다른 앱과 에이전트가 이 컴퓨터에서 ModelDive를 쓰게 합니다(자세한 내용은 ‘제공’ 보기). 토큰이 필요합니다.
-"{}" wants to: {}	"{}"이(가) 하려는 일: {}
+"{}" wants to: {}	“{}”이(가) 하려는 일: {}
 30 days	30일
 3D or flat	3D 또는 평면
 7 days	7일
@@ -2238,7 +2238,7 @@ Filter capabilities	기능 필터
 Find a token in the map	지도에서 토큰 찾기
 Focus a row	행에 초점
 Last used	마지막 사용
-Lets other apps and agents use ModelDive on this computer (the Serve view has the details); they need a client token (API clients).	다른 앱과 에이전트가 이 컴퓨터에서 ModelDive를 쓰게 합니다 (자세한 내용은 서비스 보기); 클라이언트 토큰이 필요합니다 (API 클라이언트).
+Lets other apps and agents use ModelDive on this computer (the Serve view has the details); they need a client token (API clients).	다른 앱과 에이전트가 이 컴퓨터에서 ModelDive를 쓸 수 있게 합니다(자세한 내용은 ‘서버’ 보기에 있습니다). 클라이언트 토큰이 필요합니다(API 클라이언트).
 Make token	토큰 만들기
 Measure perplexity	퍼플렉서티 측정
 Model routes without a key	키 없는 모델 경로
@@ -2267,7 +2267,7 @@ Read the settings	설정 읽기
 Read the transcript	전사 읽기
 Read: inspect the model, views, snapshots	읽기: 모델, 보기, 스냅샷 살펴보기
 Rename	이름 바꾸기
-Revoke	취소
+Revoke	폐기
 Routes: GET /v1/models · POST /v1/chat/completions · POST /v1/completions (streaming and logprobs) · POST /tokenize · POST /detokenize · GET /health. One request runs at a time; the rest wait their turn. They need a client token with the run scope, sent as OpenAI clients do (Authorization: Bearer, the API key setting).	경로: GET /v1/models · POST /v1/chat/completions · POST /v1/completions (스트리밍과 logprobs) · POST /tokenize · POST /detokenize · GET /health. 한 번에 한 요청만 실행되고 나머지는 차례를 기다립니다. run 권한이 있는 클라이언트 토큰이 필요하며, OpenAI 클라이언트처럼 보냅니다 (Authorization: Bearer, API 키 설정).
 Run: model runs and jobs	실행: 모델 실행과 작업
 Scopes	권한
@@ -2280,7 +2280,7 @@ Show or hide the app token	앱 토큰 보이기/숨기기
 Status	상태
 Stop listening	듣기 중지
 The OpenAI-compatible routes answer any program on this computer without a token. Off is safer.	OpenAI 호환 경로는 이 컴퓨터의 어떤 프로그램에도 토큰 없이 응답합니다. 끄는 것이 더 안전합니다.
-Token for "{}" — copy it now; it is not shown again.	"{}"의 토큰 — 지금 복사하세요. 다시 표시되지 않습니다.
+Token for "{}" — copy it now; it is not shown again.	“{}”의 토큰 — 지금 복사하세요. 다시 표시되지 않습니다.
 Token ids	토큰 ID
 Tokens	토큰
 Transcribe a recording	녹음 받아쓰기
@@ -2290,13 +2290,13 @@ Watch it run	실행 모습 보기
 Words or code	글 또는 코드
 active	활성
 allow without a key on this computer	이 컴퓨터에서 키 없이 허용
-calls/min	호출/분
+calls/min	회/분
 expired	만료됨
 in {}	{} 후
 name, e.g. notebook	이름, 예: notebook
 never	없음
 no key needed on this computer	이 컴퓨터에서는 키 불필요
-revoked	취소됨
+revoked	폐기됨
 token (scope run)	토큰 (run 권한)
 {} ago	{} 전
 {} days	{}일
@@ -2356,7 +2356,7 @@ Why did this fail, and how can I fix it?	왜 실패했고, 어떻게 고치나�
 ⚠ {} failed	⚠ {}개 실패
 Jobs that failed: click to see why	실패한 작업: 클릭하면 이유를 봅니다
 Failed	실패
-Dismiss	숨기기
+Dismiss	닫기
 What does this result tell me?	이 결과는 무엇을 말해 주나요?
 result {}	결과 {}
 Explain this token: why was the text cut here, and what does the model do with it?	이 토큰을 설명해 줘: 왜 여기서 텍스트가 잘렸고, 모델은 이걸로 무엇을 하나요?
@@ -2369,7 +2369,7 @@ What is this model, and can it run well on my computer?	이 모델은 무엇이�
 Is this answer right, and where was the model unsure?	이 답이 맞나요? 모델은 어디서 확신이 없었나요?
 model answer	모델의 답
 the open model	열린 모델
-Choose a client in the list to rename, revoke or forget it.	이름 바꾸기, 취소, 삭제하려면 목록에서 클라이언트를 고르세요.
+Choose a client in the list to rename, revoke or forget it.	이름을 바꾸거나 폐기 또는 삭제하려면 목록에서 클라이언트를 고르세요.
 “{}”:	“{}”:
 Set the sampling	샘플링 설정
 Stop the answer	답변 중지
@@ -3222,7 +3222,7 @@ Writing	쓰는 중
 From	원래
 To	변경
 Why	이유
-Error	오차
+Error	오류
 A weighted average of the models' weights.	모델 가중치의 가중 평균.
 Spherical interpolation between two models, tensor by tensor.	두 모델 사이를 텐서마다 구면 보간합니다.
 Adds each model's difference from the base, weighted.	기준과의 차이를 모델마다 가중해 더합니다.
@@ -3445,7 +3445,7 @@ Read the Train state	학습 상태 읽기
 Resume	재개
 Resume a checkpoint	체크포인트에서 재개
 Resume training	학습 재개
-Runs	실행
+Runs	실행 기록
 Set the training recipe	학습 레시피 설정
 Show a Train tab	학습 탭 표시
 Start training	학습 시작
@@ -3947,7 +3947,7 @@ Both must be on the same Wi-Fi; guest networks often keep devices apart — use 
 Connected	연결됨
 Connecting…	연결 중…
 Could not start	시작할 수 없음
-Direct cable	직접 케이블
+Direct cable	직접 연결 케이블
 Discovery: announced on the local network ({})	검색: 로컬 네트워크에 알림 중 ({})
 Discovery: off ({})	검색: 꺼짐 ({})
 Enter VR	VR 시작
@@ -4161,7 +4161,7 @@ Choose something first	먼저 항목을 선택하세요
 Clear interventions	개입 지우기
 Clear selection	선택 해제
 Clear shelf	선반 비우기
-Compare off	비교 끄기
+Compare off	비교 꺼짐
 Delete	삭제
 Detail	세부
 Expand / collapse	펼치기 / 접기
@@ -4170,17 +4170,17 @@ Find	찾기
 Go inside	안으로 들어가기
 Head output size (what each head wrote)	헤드 출력 크기 (각 헤드가 쓴 값)
 Heads: strongest weight	헤드: 가장 강한 가중치
-Hide selection	선택 숨기기
+Hide selection	선택 항목 숨기기
 Inside layer	레이어 내부
 Intervene and re-run	개입 후 다시 실행
-Isolate	격리
-Isolate selection	선택 격리
-Layer down	레이어 아래
-Layer up	레이어 위
+Isolate	이것만 보기
+Isolate selection	선택 항목만 보기
+Layer down	아래 레이어
+Layer up	위 레이어
 Layout	레이아웃
 Layout saved	레이아웃 저장됨
 Layouts	레이아웃
-Lock me	나 고정
+Lock me	내 위치 고정
 Lock model	모델 고정
 MLP output values	MLP 출력 값
 Manage saved AR rooms	저장된 AR 방 관리
@@ -4194,8 +4194,8 @@ Patch sizes	패치 크기
 Pin run A	실행 A 고정
 Place on a surface	표면에 배치
 Placed	배치됨
-Point at a floor or table and press select	바닥이나 테이블을 가리키고 선택을 누르세요
-Point at a layer, head or token and press select	레이어, 헤드 또는 토큰을 가리키고 선택을 누르세요
+Point at a floor or table and press select	바닥이나 테이블을 가리키고 선택 버튼을 누르세요
+Point at a layer, head or token and press select	레이어, 헤드 또는 토큰을 가리키고 선택 버튼을 누르세요
 Put back: restored	되돌림: 복원됨
 Quality	품질
 Residual stream size per layer	레이어별 잔차 스트림 크기
@@ -4213,27 +4213,27 @@ Save layout	레이아웃 저장
 Save room	방 저장
 Scene	장면
 Search layers, heads, tokens…	레이어, 헤드, 토큰 검색…
-Seated mode	앉은 모드
+Seated mode	앉아서 사용
 Select	선택
 Select by rule	규칙으로 선택
 Select by rule, e.g. kind:head layer:10-20 value<0.2	규칙으로 선택, 예: kind:head layer:10-20 value<0.2
 Sent	전송됨
 Shelf off/on	선반 끄기/켜기
 Show all	모두 표시
-Silence (re-run)	침묵 (다시 실행)
+Silence (re-run)	끄기 (다시 실행)
 Smaller	작게
 Sound (energy per frame)	소리 (프레임별 에너지)
-Steer this channel	이 채널 조정
+Steer this channel	이 채널 스티어링
 Strongest MLP channels	가장 강한 MLP 채널
 The model is locked	모델이 고정됨
 Theme	테마
-This headset has no hit test: move the model with the grip	이 헤드셋은 히트 테스트가 없음: 그립으로 모델 이동
+This headset has no hit test: move the model with the grip	이 헤드셋은 표면 인식을 지원하지 않습니다: 그립으로 모델을 옮기세요
 This view cannot intervene	이 보기는 개입할 수 없음
 This view has no prompt to run	이 보기에는 실행할 프롬프트가 없음
 Tools	도구
-Top-k next tokens	상위 k 다음 토큰
-Torn off: silenced	떼어냄: 침묵됨
-Unlock me	나 고정 해제
+Top-k next tokens	다음 토큰 상위 k개
+Torn off: silenced	떼어냄: 꺼짐
+Unlock me	내 위치 고정 해제
 Unlock model	모델 고정 해제
 Where it looked	어디를 보았나
 across tokens	토큰 전체
@@ -4242,8 +4242,8 @@ block	블록
 chosen	선택됨
 cnn	CNN
 cosine	코사인
-dark	어둡게
-desk	책상
+dark	다크
+desk	책상 위
 diffusion	확산
 edges	엣지
 elements	요소
@@ -4264,10 +4264,10 @@ kept	유지됨
 kv	KV
 late layers, averaged over heads	후반 레이어, 헤드 평균
 layers	레이어
-light	밝게
+light	라이트
 logit	로짓
 looks at	주목 대상
-map	맵
+map	특징 맵
 match	일치
 mean size	평균 크기
 near zero	0에 가까움
@@ -4288,20 +4288,20 @@ selected	선택됨
 share on the picture	그림에서의 비중
 similarity	유사도
 star	별
-stream	스트림
+stream	잔차 스트림
 strongest weight	가장 강한 가중치
 terrain	지형
 token ▶	토큰 ▶
 vision	비전
 vlm	VLM
-walk-in	워크인
+walk-in	들어갈 수 있는 크기
 width	너비
 {} layers × {} heads	{} 레이어 × {} 헤드
 {} layers × {} positions, strongest looks per layer	{} 레이어 × {} 위치, 레이어별 가장 강한 주목
 {} of {} steps	{}/{} 단계
 {} sure	{} 확신
 ◀ token	◀ 토큰
-Comfort vignette	편안함 비네트
+Comfort vignette	멀미 방지 비네트
 $/M	$/M
 (nothing recorded)	(기록 없음)
 A test is already running.	이미 테스트가 실행 중입니다.
@@ -4712,7 +4712,7 @@ Competitions	대회
 Could not save the credentials	자격 증명을 저장할 수 없습니다
 Creative Commons	크리에이티브 커먼즈
 Deadline	마감일
-Downloading from Kaggle	Kaggle에서 내려받는 중
+Downloading from Kaggle	Kaggle에서 다운로드 중
 Forgotten	삭제됨
 Framework	프레임워크
 Frameworks	프레임워크
@@ -4738,16 +4738,16 @@ Open Database	오픈 데이터베이스
 Open from Kaggle	Kaggle에서 열기
 Open from Kaggle…	Kaggle에서 열기…
 Open in Datasets	데이터셋에서 열기
-Open in Datasets 3-D	데이터셋 3-D에서 열기
+Open in Datasets 3-D	데이터셋 3D에서 열기
 Open — large files stay on Kaggle	열기 — 큰 파일은 Kaggle에 남습니다
 Reading the dataset	데이터셋 읽는 중
 Reading the model	모델 읽는 중
 Reading the variation's files	변형의 파일 읽는 중
 Reading {} from Kaggle	Kaggle에서 {} 읽는 중
 Reward	보상
-Search Kaggle datasets, models (including the former TensorFlow Hub models) and competitions, or paste a kaggle.com link. Model files stay on Kaggle and are read by range; dataset files are downloaded to a cache, which resumes.	Kaggle 데이터셋, 모델(이전 TensorFlow Hub 모델 포함), 대회를 검색하거나 kaggle.com 링크를 붙여 넣으세요. 모델 파일은 Kaggle에 남아 범위 단위로 읽히고, 데이터셋 파일은 이어받기가 되는 캐시로 내려받습니다.
-Search Kaggle, or paste a kaggle.com link or kaggle://…	Kaggle 검색, 또는 kaggle.com 링크나 kaggle://… 붙여 넣기
-Search above, or paste a link such as kaggle.com/datasets/uciml/iris.	위에서 검색하거나 kaggle.com/datasets/uciml/iris 같은 링크를 붙여 넣으세요.
+Search Kaggle datasets, models (including the former TensorFlow Hub models) and competitions, or paste a kaggle.com link. Model files stay on Kaggle and are read by range; dataset files are downloaded to a cache, which resumes.	Kaggle 데이터셋, 모델(이전 TensorFlow Hub 모델 포함), 대회를 검색하거나 kaggle.com 링크를 붙여넣으세요. 모델 파일은 Kaggle에 그대로 두고 필요한 부분만 읽으며, 데이터셋 파일은 이어받기가 되는 캐시로 다운로드합니다.
+Search Kaggle, or paste a kaggle.com link or kaggle://…	Kaggle 검색, 또는 kaggle.com 링크나 kaggle://… 붙여넣기
+Search above, or paste a link such as kaggle.com/datasets/uciml/iris.	위에서 검색하거나 kaggle.com/datasets/uciml/iris 같은 링크를 붙여넣으세요.
 Searching Kaggle	Kaggle 검색 중
 This competition's rules must be accepted on kaggle.com (Join Competition) before its data can be downloaded.	이 대회의 데이터를 내려받으려면 먼저 kaggle.com에서 규칙을 수락해야 합니다(Join Competition).
 This model's licence must be accepted on kaggle.com with your account before it can be downloaded.	이 모델을 내려받으려면 먼저 kaggle.com에서 본인 계정으로 라이선스를 수락해야 합니다.
@@ -4756,7 +4756,7 @@ Usability	사용성
 Variation	변형
 Variations	변형
 Version	버전
-Votes	투표
+Votes	추천 수
 Your Kaggle account has no access to this. It may be private.	Kaggle 계정에 이 항목에 대한 접근 권한이 없습니다. 비공개일 수 있습니다.
 BigQuery	BigQuery
 GGUF	GGUF
@@ -4869,7 +4869,7 @@ Inputs	입력
 LM Studio	LM Studio
 Make the fingerprint	지문 만들기
 Median correlation {} · {}% of tensors paired	상관 중앙값 {} · 텐서 {}% 짝지음
-Model zoo	모델 동물원
+Model zoo	모델 모음
 Models compared	비교한 모델
 Models found	찾은 모델
 Models found so far	지금까지 찾은 모델
@@ -5010,14 +5010,14 @@ Gradient (backward)	그래디언트(역방향)
 Gradient for this token	이 토큰의 그래디언트
 Gradient of this token's logit per layer	레이어별 이 토큰 로짓의 그래디언트
 Head scale	헤드 배율
-Head ×0.5 (re-run)	헤드 ×0.5(재실행)
-Head ×2 (re-run)	헤드 ×2(재실행)
+Head ×0.5 (re-run)	헤드 ×0.5 (다시 실행)
+Head ×2 (re-run)	헤드 ×2 (다시 실행)
 Interventions (re-run the model)	개입(모델 재실행)
 KV cache in use	사용 중인 KV 캐시
 Legend	범례
 Live models: each runs on its own; the app checks memory first	라이브 모델: 각각 독립 실행되며 앱이 먼저 메모리를 확인합니다
 Load time	로드 시간
-Loading	로드 중
+Loading	불러오는 중
 Loading (needs about {}).	로드 중(약 {} 필요).
 MLP neuron	MLP 뉴런
 Measure quantisation error	양자화 오차 측정
@@ -5025,14 +5025,14 @@ Measuring quantisation error	양자화 오차 측정 중
 Memory for models: {} of {} committed · {} free now (unified memory: the GPU shares it)	모델용 메모리: {} / {} 할당됨 · 현재 {} 여유(통합 메모리: GPU와 공유)
 Model file or folder…	모델 파일 또는 폴더…
 Models status	모델 상태
-Neuron +10 (re-run)	뉴런 +10(재실행)
+Neuron +10 (re-run)	뉴런 +10 (다시 실행)
 Neuron add	뉴런 더하기
-Neuron −10 (re-run)	뉴런 −10(재실행)
+Neuron −10 (re-run)	뉴런 −10 (다시 실행)
 Neurons	뉴런
 Neurons firing on this token	이 토큰에서 활성화된 뉴런
 Neurons firing on “{}” (token {})	“{}”에서 활성화된 뉴런(토큰 {})
 No extra models yet	아직 추가 모델이 없습니다
-Patch and re-run	패치 후 재실행
+Patch and re-run	패치 후 다시 실행
 Patch from another run	다른 실행에서 패치
 Pause or resume a model	모델 일시정지 또는 재개
 Place a model in the room	방에 모델 배치
@@ -5093,7 +5093,7 @@ running one backward pass…	역전파 1회 실행 중…
 same answer	같은 답변
 scrub the timeline to change the token · interventions re-run the model	타임라인을 스크럽해 토큰 변경 · 개입은 모델을 재실행합니다
 simulated Q4 blocks of 32, every 8th row	32개 단위 Q4 블록 시뮬레이션, 8번째 행마다
-space	공간
+space	스페이스
 strongest neuron	가장 강한 뉴런
 the intervention changed the answer	개입으로 답변이 바뀌었습니다
 toward	가까이
@@ -5672,7 +5672,7 @@ Read a recording's frames	기록의 프레임 읽기
 Recording	기록 중
 Recordings	기록
 Replay last run	마지막 실행 다시 재생
-Replay, scrub and export this view's runs in Recordings	이 보기의 실행을 기록에서 다시 재생·탐색·내보내기
+Replay, scrub and export this view's runs in Recordings	이 보기의 실행을 ‘기록’에서 다시 재생·탐색·내보내기
 Runs that formed over time — conversions, training, benchmarks, edits, scans, downloads — recorded while they ran. Replay them with the playback bar (it moves the shared clock, so other views follow), export the frames, or open the headset to see the curves in 3-D.	시간에 따라 형성되는 실행 — 변환, 학습, 벤치마크, 편집, 스캔, 다운로드 — 을 실행 중에 기록했습니다. 재생 막대로 다시 재생하거나(공유 시계가 움직여 다른 보기도 따라옴), 프레임을 내보내거나, 헤드셋을 열어 곡선을 3D로 보세요.
 Start a conversion, a training run, a benchmark or any other job: it is recorded while it runs and appears here.	변환, 학습, 벤치마크 또는 다른 작업을 시작하세요: 실행 중에 기록되어 여기에 나타납니다.
 {} frames	{}개 프레임
@@ -5946,7 +5946,7 @@ Align in passthrough AR	패스스루 AR에서 맞추기
 No camera access here: touch two points instead	카메라에 접근할 수 없습니다: 대신 두 점을 터치하세요
 Look at the room marker	방 마커를 보세요
 Touch the same two points as when the room was saved	방을 저장할 때와 같은 두 점을 터치하세요
-Touch two points on the floor or a table	바닥이나 탁자 위의 두 점을 터치하세요
+Touch two points on the floor or a table	바닥이나 테이블 위의 두 점을 터치하세요
 One more point	한 점 더
 Room re-aligned	방을 다시 맞췄습니다
 Reference points saved with the room	기준점을 방과 함께 저장했습니다
@@ -6053,7 +6053,7 @@ red	빨강
 row	행
 yellow	노랑
 {} job	{} 작업
-{} notes	메모 {}개
+{} notes	노트 {}개
 {} sessions	세션 {}개
 ✎ {} notes here · {}	✎ 여기 메모 {}개 · {}
 3-D data view	3차원 데이터 보기
@@ -6254,7 +6254,7 @@ Logit space	로짓 공간
 Sampler landscape	샘플러 지형
 Portal to {} (press go, or the world map)	{}(으)로 가는 포털 (이동을 누르거나 월드 맵)
 Running the prompt	프롬프트 실행 중
-3-D world	3-D 월드
+3-D world	3D 월드
 Embedding row of “{}” (first 32 values)	“{}”의 임베딩 행 (처음 32개 값)
 Layer {}: residual norm {}, lens guess “{}” {}%	층 {}: 잔차 노름 {}, 렌즈 추측 “{}” {}%
 “{}”: logit {}, probability {}%	“{}”: 로짓 {}, 확률 {}%
@@ -6282,12 +6282,12 @@ Choose tokens first (find a word or lasso some)	먼저 토큰을 선택하세요
 Compare models	모델 비교
 Console	콘솔
 Draw a direction first	먼저 방향을 그리세요
-Draw a loop around tokens of the cloud	클라우드의 토큰 주위에 고리를 그리세요
+Draw a loop around tokens of the cloud	점 구름에서 토큰 주위에 고리를 그리세요
 Embedding tools	임베딩 도구
 Frame sizes: layers × time	프레임 크기: 레이어 × 시간
 Go there	그곳으로 이동
-Grab and pull along the arrow to steer; push back to steer against it.	화살표를 잡고 따라 당기면 조향, 되밀면 반대로 조향합니다.
-Grab the arrow head (Ctrl+drag) or use the strength slider, then the model re-runs steered along this direction.	화살표 끝을 잡거나(Ctrl+드래그) 강도 슬라이더를 사용하면 모델이 이 방향으로 조향되어 다시 실행됩니다.
+Grab and pull along the arrow to steer; push back to steer against it.	화살표를 잡고 그 방향으로 당기면 스티어링되고, 되밀면 반대로 스티어링됩니다.
+Grab the arrow head (Ctrl+drag) or use the strength slider, then the model re-runs steered along this direction.	화살표 끝을 잡거나(Ctrl+드래그) 강도 슬라이더를 사용하면, 모델이 이 방향으로 스티어링된 상태로 다시 실행됩니다.
 HNSW index over a 64-dimension projection, re-ranked by exact cosine	64차원 투영에 대한 HNSW 인덱스, 정확한 코사인으로 재순위화
 Heads: strongest look	헤드: 가장 강한 시선
 Heard	들은 내용
@@ -6301,7 +6301,7 @@ Path of a prompt	프롬프트의 경로
 Portal	포털
 Seconds per step	스텝당 초
 Share of zeros per stage	단계별 0의 비율
-Steer (re-run)	조향 (재실행)
+Steer (re-run)	스티어링 (다시 실행)
 Top labels	상위 레이블
 UMAP	UMAP
 Vocabulary forest	어휘 숲
@@ -6339,7 +6339,7 @@ not reached yet	아직 도달하지 않음
 other vocabulary pieces match	개의 다른 어휘 조각 일치
 parts	부분
 patch sizes	패치 크기
-steer	조향
+steer	스티어링
 strongest patch	가장 강한 패치
 tensors	텐서
 tightness	밀집도
@@ -6349,38 +6349,38 @@ top_p	top_p
 vocabulary	어휘
 word	단어
 wrong	오답
-A storey per layer, a room per tensor; floor area = bytes, colour = how it is stored.	레이어마다 한 층, 텐서마다 한 방; 바닥 면적 = 바이트, 색 = 저장 방식.
+A storey per layer, a room per tensor; floor area = bytes, colour = how it is stored.	레이어마다 한 층, 텐서마다 방 하나. 바닥 면적 = 바이트, 색 = 저장 방식.
 Below the floor: the vocabulary, every token where the embedding table puts it. In front of the entrance: what you are typing, split and merged into tokens.	바닥 아래: 어휘, 각 토큰은 임베딩 테이블이 놓은 자리에 있습니다. 입구 앞: 입력 중인 텍스트가 토큰으로 분할·병합된 모습.
-Columns on the ring: one per token; a bead per layer, as large as the residual stream there, coloured by its direction.	링 위의 기둥: 토큰마다 하나; 레이어마다 구슬 하나, 그 위치의 잔차 스트림 크기만큼 크고 방향에 따라 색이 다릅니다.
-Controls: drag = look around · wheel = zoom · W A S D Q E = move · click = choose · double click or F = focus · Esc = step out · / = find a part · N = walk in · O = overview · M = world map · Ctrl+drag = grab a part · right click = quick menu · Ctrl+Z = undo	조작: 드래그 = 둘러보기 · 휠 = 확대/축소 · W A S D Q E = 이동 · 클릭 = 선택 · 더블클릭 또는 F = 포커스 · Esc = 나가기 · / = 부품 찾기 · N = 걸어 들어가기 · O = 개요 · M = 월드 맵 · Ctrl+drag = 부품 잡기 · 오른쪽 클릭 = 빠른 메뉴 · Ctrl+Z = 실행 취소
-Discs on each floor: every channel of the residual stream (inner) and of the MLP output (outer) for the token on stage; warm = positive, cool = negative, brightness = size.	각 층의 원판: 무대 위 토큰에 대한 잔차 스트림(안쪽)과 MLP 출력(바깥쪽)의 모든 채널; 따뜻한 색 = 양수, 차가운 색 = 음수, 밝기 = 크기.
-Each landing is a denoising step, as high as its noise level; its relief is the latent. Lanterns are the prompt’s words, as large as the picture attended to them at that step.	각 층계참은 디노이징 단계이며 높이는 노이즈 수준입니다; 그 지형이 잠재 표현입니다. 등불은 프롬프트의 단어이며, 그 단계에서 이미지가 기울인 어텐션만큼 큽니다.
-Find a part	부품 찾기
-Floor relief: where the query looked over the picture (or the feature map itself); higher and brighter = more.	바닥 지형: 쿼리가 이미지에서 본 위치(또는 특징 맵 자체); 높고 밝을수록 = 많음.
+Columns on the ring: one per token; a bead per layer, as large as the residual stream there, coloured by its direction.	링 위의 기둥: 토큰마다 하나. 레이어마다 구슬이 하나씩 있으며, 크기는 그 위치의 잔차 스트림 크기, 색은 방향을 나타냅니다.
+Controls: drag = look around · wheel = zoom · W A S D Q E = move · click = choose · double click or F = focus · Esc = step out · / = find a part · N = walk in · O = overview · M = world map · Ctrl+drag = grab a part · right click = quick menu · Ctrl+Z = undo	조작: 드래그 = 둘러보기 · 휠 = 확대/축소 · W A S D Q E = 이동 · 클릭 = 선택 · 더블클릭 또는 F = 포커스 · Esc = 나가기 · / = 부분 찾기 · N = 걸어 들어가기 · O = 개요 · M = 월드 맵 · Ctrl+드래그 = 부분 잡기 · 오른쪽 클릭 = 빠른 메뉴 · Ctrl+Z = 실행 취소
+Discs on each floor: every channel of the residual stream (inner) and of the MLP output (outer) for the token on stage; warm = positive, cool = negative, brightness = size.	각 층의 원판: 무대 위 토큰에 대한 잔차 스트림(안쪽)과 MLP 출력(바깥쪽)의 모든 채널. 따뜻한 색 = 양수, 차가운 색 = 음수, 밝기 = 크기.
+Each landing is a denoising step, as high as its noise level; its relief is the latent. Lanterns are the prompt’s words, as large as the picture attended to them at that step.	각 층계참은 디노이징 단계이며 높이는 노이즈 수준입니다. 그 지형이 잠재 표현입니다. 등불은 프롬프트의 단어이며, 그 단계에서 이미지가 기울인 어텐션만큼 큽니다.
+Find a part	부분 찾기
+Floor relief: where the query looked over the picture (or the feature map itself); higher and brighter = more.	바닥 지형: 쿼리가 이미지에서 본 위치(또는 특징 맵 자체). 높고 밝을수록 많이 본 곳입니다.
 Focus	포커스
-Focus on the chosen part	선택한 부품에 포커스
-Heads (the core): colour and proportions = what the head did on this text; size = its strongest weight.	헤드(코어): 색과 비율 = 이 텍스트에서 헤드가 한 일; 크기 = 가장 강한 가중치.
-Lens words beside the stage column: what the model would say if it stopped after that layer.	무대 기둥 옆의 렌즈 단어: 모델이 그 레이어 이후 멈춘다면 말할 내용.
-Letters stand where they were heard (size = confidence); words span their letters. The landscape on the right is layers × time.	글자는 들린 위치에 섭니다(크기 = 신뢰도); 단어는 글자들에 걸칩니다. 오른쪽 지형은 레이어 × 시간입니다.
-No part matches	일치하는 부품 없음
+Focus on the chosen part	선택한 부분에 포커스
+Heads (the core): colour and proportions = what the head did on this text; size = its strongest weight.	헤드(코어): 색과 비율 = 이 텍스트에서 헤드가 한 일. 크기 = 가장 강한 가중치.
+Lens words beside the stage column: what the model would say if it stopped after that layer.	무대 기둥 옆의 로짓 렌즈 단어: 모델이 그 레이어에서 멈춘다면 말할 단어.
+Letters stand where they were heard (size = confidence); words span their letters. The landscape on the right is layers × time.	글자는 들린 위치에 섭니다(크기 = 신뢰도). 단어는 글자들에 걸칩니다. 오른쪽 지형은 레이어 × 시간입니다.
+No part matches	일치하는 부분 없음
 One prompt, start to end: its text, tokens, embedding rows, the layers, the top logits, the distribution after the sampling rules (pillar height = probability), the output. Glass panes are portals.	하나의 프롬프트, 처음부터 끝까지: 텍스트, 토큰, 임베딩 행, 레이어, 상위 로짓, 샘플링 규칙 적용 후 분포(기둥 높이 = 확률), 출력. 유리판은 포털입니다.
-Pillars at the far end: the answer; height = probability.	맨 끝의 기둥: 답; 높이 = 확률.
+Pillars at the far end: the answer; height = probability.	맨 끝의 기둥: 답. 높이 = 확률.
 Pinned	고정됨
-Ring floors: one per layer, as wide as the stream grew in it. Ribbons: attention, from the token read (one floor down) through the head to the token being written; width = weight.	링 층: 레이어마다 하나, 그 안에서 스트림이 커진 만큼의 너비. 리본: 어텐션, 읽힌 토큰(한 층 아래)에서 헤드를 거쳐 쓰이는 토큰까지; 너비 = 가중치.
-Sizes, heights and colours are the values the app measured for this view; point at a part to read them.	크기, 높이, 색은 앱이 이 보기에 대해 측정한 값입니다; 부품을 가리키면 읽을 수 있습니다.
+Ring floors: one per layer, as wide as the stream grew in it. Ribbons: attention, from the token read (one floor down) through the head to the token being written; width = weight.	링 층: 레이어마다 하나, 그 안에서 스트림이 커진 만큼의 너비. 리본: 어텐션, 읽힌 토큰(한 층 아래)에서 헤드를 거쳐 쓰이는 토큰까지. 너비 = 가중치.
+Sizes, heights and colours are the values the app measured for this view; point at a part to read them.	크기, 높이, 색은 앱이 이 보기에 대해 측정한 값입니다. 부분을 가리키면 읽을 수 있습니다.
 Step in	들어가기
 Step out	나가기
-The graph on the ground; each floor above is a layer, every node standing where that layer’s features put it. Colour = predicted class, red = wrong, size = confidence.	바닥의 그래프; 위의 각 층은 레이어이며, 각 노드는 그 레이어의 특징이 놓은 자리에 섭니다. 색 = 예측 클래스, 빨강 = 오답, 크기 = 신뢰도.
-Time runs along the walk. The floor is the sound; each line on the left wall is one layer, its bumps the size of every frame; arcs join a frame to the frame it attended to most.	시간은 통로를 따라 흐릅니다. 바닥은 소리; 왼쪽 벽의 각 선은 한 레이어이며 그 굴곡은 각 프레임의 크기; 호는 프레임을 가장 많이 주목한 프레임과 잇습니다.
-What am I looking at?	무엇을 보고 있나요?
+The graph on the ground; each floor above is a layer, every node standing where that layer’s features put it. Colour = predicted class, red = wrong, size = confidence.	바닥에는 그래프가 있고, 그 위의 각 층은 레이어입니다. 각 노드는 그 레이어의 특징이 정한 자리에 섭니다. 색 = 예측 클래스, 빨강 = 오답, 크기 = 신뢰도.
+Time runs along the walk. The floor is the sound; each line on the left wall is one layer, its bumps the size of every frame; arcs join a frame to the frame it attended to most.	시간은 통로를 따라 흐릅니다. 바닥은 소리입니다. 왼쪽 벽의 선 하나는 레이어 하나이고, 그 굴곡은 각 프레임의 크기입니다. 호는 각 프레임과 그 프레임이 가장 주목한 프레임을 잇습니다.
+What am I looking at?	지금 보이는 것은 무엇인가요?
 Windows: one per head (or strongest channel) with its own map. Lanterns: one per head or channel, size = its strongest value. Beams: from a head to the patch it looked at most.	창: 헤드(또는 가장 강한 채널)마다 하나, 고유한 맵 포함. 등불: 헤드 또는 채널마다 하나, 크기 = 가장 강한 값. 빔: 헤드에서 가장 많이 본 패치로.
-You walk from the input to the answer; each bay is one layer (or operator).	입력에서 답까지 걸어갑니다; 각 칸은 하나의 레이어(또는 연산자)입니다.
+You walk from the input to the answer; each bay is one layer (or operator).	입력에서 답까지 걸어갑니다. 각 칸은 하나의 레이어(또는 연산자)입니다.
 diffuse	분산
 first token (sink)	첫 토큰(싱크)
-layer 14 head 3 · neuron 4480 · MLP 20 · token text	레이어 14 헤드 3 · 뉴런 4480 · MLP 20 · 토큰 텍스트
+layer 14 head 3 · neuron 4480 · MLP 20 · token text	layer 14 head 3 · neuron 4480 · MLP 20 · 토큰 텍스트
 not among the strongest neurons of this token	이 토큰의 가장 강한 뉴런에 속하지 않음
 one other token	다른 한 토큰
-reads	읽기
+reads	읽음
 same token earlier	앞선 같은 토큰
 weights of this layer as terrain	이 레이어의 가중치를 지형으로
 writes down	낮춤
@@ -6580,7 +6580,7 @@ Coverage	커버리지
 Reads	리드
 +{} more	+{}개 더
 among the strongest of this token	이 토큰에서 가장 강한 것 중 하나
-double click: focus on this neuron	더블 클릭: 이 뉴런에 집중
+double click: focus on this neuron	더블클릭: 이 뉴런에 포커스
 distance between the two models	두 모델 사이의 거리
 shared tokens	공유 토큰
 mean cosine after the turn	회전 후 평균 코사인
@@ -6589,18 +6589,18 @@ furthest apart	가장 멀리 떨어짐
 This model: the shared tokens on its own three main directions	이 모델: 공유 토큰을 자체의 세 주요 방향에 놓은 모습
 The comparison model: the same tokens, turned onto this model’s directions by the best rotation	비교 모델: 같은 토큰을 최적 회전으로 이 모델의 방향에 맞춘 모습
 Trunks in the core: the keys and values a pod of heads shares (grouped-query attention).	코어의 줄기: 헤드 묶음이 공유하는 키와 값(그룹 쿼리 어텐션).
-Rings on the ground: rotary position bands, a tick every wavelength of tokens back from the token on stage; brightness = the chosen head’s QK energy in that band.	바닥의 고리: 회전 위치 대역, 무대 위 토큰에서 뒤로 토큰 파장마다 눈금 하나; 밝기 = 선택한 헤드의 해당 대역 QK 에너지.
+Rings on the ground: rotary position bands, a tick every wavelength of tokens back from the token on stage; brightness = the chosen head’s QK energy in that band.	바닥의 고리: 회전 위치 대역, 무대 위 토큰에서 뒤로 토큰 파장마다 눈금 하나. 밝기 = 선택한 헤드의 해당 대역 QK 에너지.
 Thin rings in the core: norms — under a block when they come before it, over it when after.	코어의 얇은 고리: 정규화 — 블록 앞에 오면 아래에, 뒤에 오면 위에.
 Satellite above a head: its OV circuit copies the token it attends to (gold) or suppresses it (blue) — from the weights.	헤드 위의 위성: OV 회로가 주의하는 토큰을 복사(금색)하거나 억제(파란색) — 가중치 기준.
 Plate under a head: its QK circuit matches by position (violet) or the same token (green) — from the weights.	헤드 아래의 판: QK 회로가 위치(보라색) 또는 같은 토큰(초록색)으로 일치 — 가중치 기준.
-A bay per block of the model’s equations; every plate on the walls is one equation (its formula is its label, the tensors it names are in its details); the lit plate is the one the Math view shows. Pedestals in the aisle: a block walked on a real input — the first values of every stage, green when they match the engine’s own, red when they do not.	모델 방정식의 블록마다 하나의 칸; 벽의 각 판은 방정식 하나(수식이 라벨이고, 언급된 텐서는 세부 정보에 있음); 불이 켜진 판이 수학 보기에 표시된 것. 통로의 받침대: 실제 입력으로 거친 블록 — 각 단계의 첫 값, 엔진 자체 값과 일치하면 초록, 아니면 빨강.
-Time runs along the walk; a lane per kind of step; a block per step from its start to its end, as tall as the tokens it used, red when it failed, amber while it runs. Pillars at the far end: the models, as tall as their share of the tokens. The gate is the playhead.	시간은 통로를 따라 흐릅니다; 단계 종류마다 레인 하나; 단계마다 시작부터 끝까지 블록 하나, 높이는 사용한 토큰 수, 실패하면 빨강, 실행 중이면 호박색. 끝의 기둥: 모델들, 높이는 토큰 점유율. 문이 재생 헤드입니다.
+A bay per block of the model’s equations; every plate on the walls is one equation (its formula is its label, the tensors it names are in its details); the lit plate is the one the Math view shows. Pedestals in the aisle: a block walked on a real input — the first values of every stage, green when they match the engine’s own, red when they do not.	모델 방정식의 블록마다 칸이 하나 있습니다. 벽의 판 하나는 방정식 하나입니다(수식이 레이블이고, 언급된 텐서는 세부 정보에 있음). 불이 켜진 판은 ‘수학’ 보기에 표시된 것입니다. 통로의 받침대: 실제 입력으로 거친 블록 — 각 단계의 첫 값이며, 엔진 자체 값과 일치하면 초록, 아니면 빨강.
+Time runs along the walk; a lane per kind of step; a block per step from its start to its end, as tall as the tokens it used, red when it failed, amber while it runs. Pillars at the far end: the models, as tall as their share of the tokens. The gate is the playhead.	시간은 통로를 따라 흐릅니다. 단계 종류마다 레인이 하나, 단계마다 시작부터 끝까지 블록이 하나 있습니다. 높이는 사용한 토큰 수이고, 실패하면 빨강, 실행 중이면 호박색입니다. 끝의 기둥은 모델들이며 높이는 토큰 점유율입니다. 문은 재생 헤드입니다.
 copies	복사
 suppresses	억제
 same token	같은 토큰
 From the weights	가중치 기준
 Shares its keys and values with heads	키와 값을 공유하는 헤드
-Attending to a token raises it most for	이 토큰에 주의하면 가장 크게 올라가는 것
+Attending to a token raises it most for	어떤 토큰에 주목할 때 가장 크게 올라가는 것
 and lowers it most for	가장 크게 내려가는 것
 Position kernel	위치 커널
 peak	최고점
@@ -6623,7 +6623,7 @@ experts	전문가
 per token	토큰당
 norm before the block	블록 앞 정규화
 norm after the block	블록 뒤 정규화
-keys and values of group	그룹의 키와 값
+keys and values of group	키와 값 그룹
 shared by heads	공유하는 헤드
 not chosen for this token	이 토큰에는 선택되지 않음
 router	라우터
@@ -6632,21 +6632,21 @@ state channels	상태 채널
 Rotary band	회전 대역
 one turn every	한 바퀴 간격
 QK energy	QK 에너지
-back	뒤로
+back	앞
 learned position row	학습된 위치 행
 sink	싱크
 heads rest on the first token when they have nothing to read (attention sink)	읽을 것이 없을 때 헤드는 첫 토큰에 머묾(어텐션 싱크)
 learned attention sink (an extra logit per head)	학습된 어텐션 싱크(헤드마다 추가 로짓 하나)
 promotes	촉진
 who it looks for	무엇을 찾는지
-QK matrix: rows = the token looking, columns = the token looked at; warm = attracts, cool = repels	QK 행렬: 행 = 보는 토큰, 열 = 보이는 토큰; 따뜻함 = 끌어당김, 차가움 = 밀어냄
-what attending writes	주의가 쓰는 것
-OV matrix through the unembedding: rows = the token attended to, columns = the token whose logit moves; a warm diagonal = copying	언임베딩을 거친 OV 행렬: 행 = 주의받는 토큰, 열 = 로짓이 움직이는 토큰; 따뜻한 대각선 = 복사
+QK matrix: rows = the token looking, columns = the token looked at; warm = attracts, cool = repels	QK 행렬: 행 = 보는 토큰, 열 = 보이는 토큰. 따뜻함 = 끌어당김, 차가움 = 밀어냄
+what attending writes	주목할 때 쓰는 내용
+OV matrix through the unembedding: rows = the token attended to, columns = the token whose logit moves; a warm diagonal = copying	언임베딩을 거친 OV 행렬: 행 = 주의받는 토큰, 열 = 로짓이 움직이는 토큰. 따뜻한 대각선 = 복사
 districts	구역
-Choose a part, then focus on it	부분을 고른 다음 집중하세요
+Choose a part, then focus on it	부분을 고른 다음 포커스하세요
 Squeeze a part and pull it toward you, or pick it in the tree.	부분을 집어서 당기거나 트리에서 선택하세요.
-nothing smaller to step into	더 작게 들어갈 곳이 없음
-Two clouds	두 구름
+nothing smaller to step into	더 안으로 들어갈 작은 부분이 없습니다
+Two clouds	두 점 구름
 mamba	mamba
 delta	delta
 channel mix	채널 혼합
@@ -9523,7 +9523,7 @@ Start exploring	탐색 시작
 Studio Overview	스튜디오 개요
 Switch lab mode	실험실 모드 전환
 Take the app tour	앱 투어 시작
-Take the interactive app tour	대화형 앱 투어 시작
+Take the interactive app tour	인터랙티브 앱 투어 시작
 Tour	투어
 Trace residual streams, attention heads, logit lens predictions, activation patching, SAE features and MoE expert routing alongside live interactive LaTeX equations.	실시간 대화형 LaTeX 수식과 함께 잔차 스트림, 어텐션 헤드, 로짓 렌즈 예측, 활성화 패칭, SAE 특징 및 MoE 전문가 라우팅을 추적하세요.
 Train, fine-tune, quantise & merge locally	로컬에서 학습·파인튜닝·양자화·병합
@@ -9577,15 +9577,15 @@ Import & Export	가져오기 및 내보내기
 Import / Export	가져오기 / 내보내기
 Import by type	유형별 가져오기
 Import or export workspace bundles, models, reports, notes & recipes (⇧⌘I / ⇧⌘E)	작업 공간 번들, 모델, 보고서, 노트 및 레시피 가져오기 또는 내보내기 (⇧⌘I / ⇧⌘E)
-Imported recipe "{}" into Convert.	레시피 "{}"을(를) 변환으로 가져왔습니다.
-Imported session "{}".	세션 "{}"을(를) 가져왔습니다.
+Imported recipe "{}" into Convert.	레시피 “{}”을(를) 변환으로 가져왔습니다.
+Imported session "{}".	세션 “{}”을(를) 가져왔습니다.
 Imported settings (existing API keys preserved).	설정을 가져왔습니다(기존 API 키 유지).
 Imported {}	{} 가져옴
 Imported {} new annotations.	새 주석 {}개를 가져왔습니다.
 Import…	가져오기…
 Includes active workspace selection (prompt, layer, head, token).	활성 작업 공간 선택(프롬프트, 레이어, 헤드, 토큰)을 포함합니다.
 JSON file exceeds the 32 MB import limit. For large datasets, use JSONL or Parquet.	JSON 파일이 32 MB 가져오기 제한을 초과했습니다. 대용량 데이터셋에는 JSONL 또는 Parquet을 사용하세요.
-Look inside every model	모든 모델의 내부를 들여다보다
+Look inside every model	모든 모델의 내부 들여다보기
 Merge shared annotations, session, or Convert recipe (.json)	공유된 주석, 세션 또는 변환 레시피(.json) 병합
 Model checkpoint / folder	모델 체크포인트 / 폴더
 Model summary (JSON)	모델 요약(JSON)
@@ -9605,7 +9605,7 @@ Opening model…	모델 여는 중…
 Portable backup of your workspace — secrets and API keys are never included.	작업 공간의 휴대용 백업 — 비밀 정보와 API 키는 절대 포함되지 않습니다.
 Press Esc to skip	Esc를 눌러 건너뛰기
 Quantisation Recipe	양자화 레시피
-Quantisation recipe "{}". Importing adds it to Convert → Quantise saved recipes.	양자화 레시피 "{}". 가져오면 변환 → 양자화 저장된 레시피에 추가됩니다.
+Quantisation recipe "{}". Importing adds it to Convert → Quantise saved recipes.	양자화 레시피 “{}”. 가져오면 ‘변환 → 양자화’의 저장된 레시피에 추가됩니다.
 Quantisation recipes ({} recipes)	양자화 레시피({}개 레시피)
 Quantisation recipes ({})	양자화 레시피({})
 Quantise or export to GGUF, MLX, or Hugging Face	GGUF, MLX 또는 Hugging Face로 양자화 또는 내보내기
@@ -9619,9 +9619,9 @@ Saved Session	저장된 세션
 Saved sessions ({} sessions)	저장된 세션({}개 세션)
 Saved sessions ({})	저장된 세션({})
 Self-contained offline safety, provenance & card report	독립형 오프라인 안전성, 출처 및 모델 카드 보고서
-Session "{}" (view: {}). Importing saves it to your sessions library and restores its selection.	세션 "{}"(보기: {}). 가져오면 세션 라이브러리에 저장하고 선택 상태를 복원합니다.
-Settings & preferences	설정 및 환경설정
-Settings & preferences (preserves existing API keys)	설정 및 환경설정(기존 API 키 유지)
+Session "{}" (view: {}). Importing saves it to your sessions library and restores its selection.	세션 “{}”(보기: {}). 가져오면 세션 라이브러리에 저장하고 선택 상태를 복원합니다.
+Settings & preferences	설정
+Settings & preferences (preserves existing API keys)	설정(기존 API 키 유지)
 Settings (JSON)	설정(JSON)
 Smart Import	스마트 가져오기
 Stream remote models and datasets straight from the Hub	Hub에서 원격 모델과 데이터셋을 바로 스트리밍
@@ -9631,7 +9631,7 @@ Workspace Bundle (.modeldive.json)	작업 공간 번들(.modeldive.json)
 Workspace bundle	작업 공간 번들
 settings	설정
 {} recipes	{}개 레시피
-3-D World	3-D 월드
+3-D World	3D 월드
 Agent Lab	에이전트 랩
 Architecture Map	아키텍처 맵
 Concept Search	개념 검색
@@ -9640,12 +9640,12 @@ Data Prep	데이터 준비
 Dataset Link	데이터셋 링크
 Embedding Space	임베딩 공간
 Franken-Model	프랑켄 모델
-Live Network	네트워크 라이브
+Live Network	라이브 네트워크
 Logit Lens	로짓 렌즈
 Loss Landscape	손실 지형
 Model Card	모델 카드
 Model Surgery	모델 수술
-Model Zoo	모델 동물원
+Model Zoo	모델 모음
 Neuron Biographies	뉴런 전기
 Red-Team Bench	레드팀 벤치
 Script Console	스크립트 콘솔
@@ -9654,15 +9654,15 @@ Thought Timeline	생각의 타임라인
 Tokenization Space	토큰화 공간
 Training Runs	학습 실행
 Watch Mode	감시 모드
-What-If Lab	가정 실험실
+What-If Lab	만약에 실험실
 Model Sonification	모델의 소리
 Privacy & Memorisation	암기 및 개인정보 보호
-Token Inspector	토큰 살펴보기
+Token Inspector	토큰 살펴보기 도구
 Explain Screen	이 화면 설명
-Guided Labs	안내형 조사
-Training Code	학습 방식
-Paper Figures	논문 모드
-Checkpoint Timeline	타임머신
+Guided Labs	가이드 랩
+Training Code	학습 코드
+Paper Figures	논문 그림
+Checkpoint Timeline	체크포인트 타임라인
 API & MCP Server	API 및 MCP 서버
 Activation Patching	활성화 패칭
 Architecture Designer	아키텍처 디자이너
@@ -9677,12 +9677,12 @@ Expand all sections	모든 섹션 펼치기
 Failure Analysis	실패 분석
 Fine-Tune & Train	파인튜닝 및 학습
 Graph (GNN)	그래프 (GNN)
-Interactive Tutorial	대화형 튜토리얼
+Interactive Tutorial	인터랙티브 튜토리얼
 Interpret	해석
 Linear Probes	선형 프로브
 Listen (Speech)	듣기 (음성 인식)
 Live Galaxy	라이브 갤럭시
-Loaded Models	로드된 모델
+Loaded Models	불러온 모델
 Math & Equations	수학 및 수식
 MoE Experts	MoE 전문가
 MoE Routing	MoE 라우팅
@@ -9693,7 +9693,7 @@ Quantise & Convert	양자화 및 변환
 Recurrent State	순환 상태
 SAE Features	SAE 특징
 Speak (TTS)	말하기 (TTS)
-Steering Vectors	조향 벡터
+Steering Vectors	스티어링 벡터
 System & Hardware	시스템 및 하드웨어
 Trust & Safety	신뢰 및 안전
 Upstream Releases	업스트림 릴리스
@@ -9733,8 +9733,8 @@ Try in one click	원클릭으로 체험하기
 Walk from tokens and embeddings up the layer tower into logit space and the live sampler landscape, with doors into weight, training, and dataset rooms.	토큰과 임베딩에서 레이어 타워를 올라 로짓 공간과 실시간 샘플러 지형으로 걸어가며, 가중치·학습·데이터셋 방으로 이어집니다.
 3-D Structure	3D 구조
 Automatic updates	자동 업데이트
-Bioinformatics, 3-D proteins, datasets, and interactive algorithms	생물정보학, 3D 단백질, 데이터셋 및 대화형 알고리즘
-Bundle measurements and notes into a reproducible Markdown, LaTeX, or HTML report.	측정값과 메모를 재현 가능한 Markdown, LaTeX 또는 HTML 보고서로 묶습니다.
+Bioinformatics, 3-D proteins, datasets, and interactive algorithms	생물정보학, 3D 단백질, 데이터셋 및 인터랙티브 알고리즘
+Bundle measurements and notes into a reproducible Markdown, LaTeX, or HTML report.	측정값과 노트를 재현 가능한 Markdown, LaTeX 또는 HTML 보고서로 묶습니다.
 Calm starter workspace with the essential everyday tools	핵심 일상 도구만 담은 깔끔한 시작 작업 공간
 Check GitHub Releases once a day for newer desktop versions of ModelDive.	하루에 한 번 GitHub Releases에서 ModelDive 새 데스크톱 버전을 확인합니다.
 Check RAM & GPU headroom, quantise to GGUF/MLX, then verify speed and quality	RAM·GPU 여유 확인 후 GGUF/MLX 양자화 및 속도·품질 검증
@@ -9743,7 +9743,7 @@ Check for updates automatically	자동으로 업데이트 확인
 Check your RAM & GPU headroom to pick the right quantisation target.	RAM과 GPU 여유를 확인해 알맞은 양자화 수준을 선택하세요.
 Checking GitHub Releases…	GitHub Releases 확인 중…
 Checking for updates	업데이트 확인 중
-Choose LoRA, QLoRA, or DPO, click Estimate to verify memory, then Start.	LoRA, QLoRA 또는 DPO를 고르고 예상을 눌러 메모리를 확인한 뒤 시작하세요.
+Choose LoRA, QLoRA, or DPO, click Estimate to verify memory, then Start.	LoRA, QLoRA 또는 DPO를 고르고 ‘예상’을 눌러 메모리를 확인한 뒤 시작하세요.
 Close split view (⌘\\)	분할 보기 닫기 (⌘\\)
 Compare a protein (AlphaFold vs PDB)	단백질 비교 (AlphaFold 대 PDB)
 Compare clean vs. corrupted prompts to pinpoint the exact causal (layer, token) bottleneck.	정상 프롬프트와 변형 프롬프트를 비교해 정확한 인과 (레이어, 토큰) 병목을 찾습니다.
@@ -9767,9 +9767,9 @@ Finish	완료
 GPU (Unified)	GPU (통합 메모리)
 GPU / VRAM active	활성 GPU / VRAM
 GPU VRAM	GPU VRAM
-GitHub-ready Markdown tables with metrics, prompt & notes	지표, 프롬프트, 메모가 담긴 GitHub용 Markdown 표
+GitHub-ready Markdown tables with metrics, prompt & notes	지표, 프롬프트, 노트가 담긴 GitHub용 Markdown 표
 Inside	내부
-Inspect data, estimate VRAM for LoRA/DPO, evaluate, and export GGUF	데이터 검사, LoRA/DPO VRAM 추정, 평가 및 GGUF 내보내기
+Inspect data, estimate VRAM for LoRA/DPO, evaluate, and export GGUF	데이터 검사, LoRA/DPO에 필요한 VRAM 추정, 평가 및 GGUF 내보내기
 Installed: ModelDive v{}	설치됨: ModelDive v{}
 Jobs	작업
 Jobs & downloads	작업 및 다운로드
@@ -9786,29 +9786,29 @@ Next step →	다음 단계 →
 No active downloads or background jobs.	진행 중인 다운로드나 백그라운드 작업이 없습니다.
 Open FASTA, VCF, or tabular assay annotations to pair with your structural view.	구조 보기와 함께 FASTA, VCF 또는 표 형식 주석 파일을 여세요.
 Open a synced side-by-side companion view (⌘\\)	동기화된 나란히 보기 열기 (⌘\\)
-Open any AI model file or folder — or try the built-in instant demo to explore live chat, attention, quantisation, and 3-D views right away.	AI 모델 파일이나 폴더를 열거나 내장 즉시 데모로 실시간 채팅, 어텐션, 양자화, 3D 뷰를 바로 체험해 보세요.
+Open any AI model file or folder — or try the built-in instant demo to explore live chat, attention, quantisation, and 3-D views right away.	AI 모델 파일이나 폴더를 열거나 내장 즉시 데모로 실시간 채팅, 어텐션, 양자화, 3D 보기를 바로 체험해 보세요.
 Orbit the 3-D structure colored by pLDDT confidence or InterPro functional domains.	pLDDT 신뢰도 또는 InterPro 기능 도메인으로 색칠된 3D 구조를 회전해 보세요.
-Paused — resumes right where it stopped	일시정지됨 — 멈춘 위치부터 이어서 재개합니다
-Pick Input, choose GGUF Q4_K_M or MLX 4-bit, review the live size estimate, and click Quantise.	입력을 선택하고 GGUF Q4_K_M 또는 MLX 4-bit를 고른 뒤 예상 크기를 확인하고 양자화를 누르세요.
+Paused — resumes right where it stopped	일시 중지됨 — 멈춘 위치부터 이어서 받습니다
+Pick Input, choose GGUF Q4_K_M or MLX 4-bit, review the live size estimate, and click Quantise.	입력을 선택하고 GGUF Q4_K_M 또는 MLX 4-bit를 고른 뒤 예상 크기를 확인하고 ‘양자화’를 누르세요.
 Release notes	릴리스 노트
 Research report (HTML / PDF)	연구 보고서 (HTML / PDF)
 Research report (Markdown)	연구 보고서 (Markdown)
 Run a quick tok/s & fidelity check to confirm your quantised model stays fast and sharp.	양자화된 모델이 빠르고 정확한지 tok/s 및 충실도 검사를 실행하세요.
 Score the fine-tuned adapter against your base model on held-out prompts.	테스트 프롬프트에서 기본 모델 대비 파인튜닝 어댑터 점수를 평가합니다.
 Scrub to that layer and inspect which tokens the heads are actually attending to.	해당 레이어로 이동해 각 헤드가 실제로 어떤 토큰에 주목하는지 확인하세요.
-Search all views, workflows, and actions (⌘K)	모든 뷰, 워크플로 및 작업 검색 (⌘K)
-Self-contained report with charts, prompt, layer/head, runs & notes	차트, 프롬프트, 레이어/헤드, 실행 기록 및 메모가 포함된 단독 보고서
+Search all views, workflows, and actions (⌘K)	모든 보기, 워크플로 및 작업 검색 (⌘K)
+Self-contained report with charts, prompt, layer/head, runs & notes	차트, 프롬프트, 레이어/헤드, 실행 기록 및 노트가 포함된 단독 보고서
 Show all 96 pro tools →	96개 전문가 도구 모두 보기 →
-Show all 96 pro views in the sidebar	사이드바에 96개 전문가 뷰 모두 표시
+Show all 96 pro views in the sidebar	사이드바에 96개 전문가 보기 모두 표시
 Shrink a model for my computer	내 컴퓨터에 맞게 모델 축소
 Simple	간편
 Software updates	소프트웨어 업데이트
-Split pair	분할 보기
+Split pair	나란히 연동
 Step {}/{}	단계 {}/{}
 Stream Qwen2.5-0.5B	Qwen2.5-0.5B 스트리밍
-Swap left and right views	왼쪽과 오른쪽 뷰 바꾸기
+Swap left and right views	왼쪽과 오른쪽 보기 바꾸기
 Synced	동기화됨
-Trace layer predictions, inspect attention heads, patch causally, then steer	레이어 예측 추적, 어텐션 헤드 검사, 인과 패칭 후 스티어링
+Trace layer predictions, inspect attention heads, patch causally, then steer	레이어 예측 추적, 어텐션 헤드 검사, 인과 패칭, 스티어링까지
 Try Demo Model (Instant)	데모 모델 체험 (즉시)
 Try this view immediately with ModelDive's built-in tiny Transformer (<1 MB, instant & offline), or open any local or Hugging Face model.	ModelDive 내장 초소형 Transformer(<1 MB, 즉시·오프라인)로 지금 바로 체험하거나 로컬 또는 Hugging Face 모델을 여세요.
 Unified memory	통합 메모리
@@ -9866,7 +9866,7 @@ Drag across the alignment to brush columns; switch to Advanced for scoring weigh
 Edge prune {}%	에지 가지치기 {}%
 Explore Ready Databases & Sample Data	준비된 데이터베이스 및 샘플 데이터 탐색
 Export Python	Python 내보내기
-Export report, workspace bundle, notes or recipes (⇧⌘E)	보고서, 워크스페이스 번들, 메모 또는 레시피 내보내기 (⇧⌘E)
+Export report, workspace bundle, notes or recipes (⇧⌘E)	보고서, 작업 공간 번들, 노트 또는 레시피 내보내기 (⇧⌘E)
 Fast LoRA	빠른 LoRA
 Formal / Casual	격식 / 일상
 GGUF Q4_K_M	GGUF Q4_K_M
@@ -9966,7 +9966,7 @@ votes	투표
  · ETA {}	 · 남은 시간 {}
  · domain {}	 · 도메인 {}
  · pLDDT {}	 · pLDDT {}
-### Getting Started\n- **Open a model…**: Memory-maps local `GGUF`, `Safetensors`, `ONNX`, `PyTorch`, `MLX`, or `CoreML` files in milliseconds.\n- **Try Demo Model (Instant)**: Generates a real 4-layer Transformer (<1 MB) offline in 0.1 s so every view works right away.\n- **What do you want to do?**: Pick any goal to launch a step-by-step guided strip across the exact views you need.\n> Press `⌘K` anytime to jump to any tool by typing plain English, or `⌘V` to paste a Hugging Face URL.	### 시작하기\n- **모델 열기…**: 로컬 `GGUF`, `Safetensors`, `ONNX`, `PyTorch`, `MLX`, `CoreML` 파일을 밀리초 단위로 메모리 매핑합니다.\n- **데모 모델 체험(즉시)**: 오프라인에서 0.1초 만에 실제 4층 Transformer(<1 MB)를 생성해 모든 뷰를 바로 실행합니다.\n- **무엇을 하시겠습니까?**: 목표를 선택하면 필요한 뷰만 차례대로 안내하는 단계별 바가 열립니다.\n> 언제든 `⌘K`로 원하는 도구로 이동하거나 `⌘V`로 Hugging Face URL을 붙여넣으세요.
+### Getting Started\n- **Open a model…**: Memory-maps local `GGUF`, `Safetensors`, `ONNX`, `PyTorch`, `MLX`, or `CoreML` files in milliseconds.\n- **Try Demo Model (Instant)**: Generates a real 4-layer Transformer (<1 MB) offline in 0.1 s so every view works right away.\n- **What do you want to do?**: Pick any goal to launch a step-by-step guided strip across the exact views you need.\n> Press `⌘K` anytime to jump to any tool by typing plain English, or `⌘V` to paste a Hugging Face URL.	### 시작하기\n- **모델 열기…**: 로컬 `GGUF`, `Safetensors`, `ONNX`, `PyTorch`, `MLX`, `CoreML` 파일을 밀리초 단위로 메모리 매핑합니다.\n- **데모 모델 체험(즉시)**: 오프라인에서 0.1초 만에 실제 4레이어 Transformer(<1 MB)를 생성해 모든 보기를 바로 쓸 수 있습니다.\n- **무엇을 하고 싶으신가요?**: 목표를 선택하면 필요한 보기만 차례대로 안내하는 단계별 바가 열립니다.\n> 언제든 `⌘K`를 누르고 원하는 것을 말하듯 입력해 도구로 이동하거나, `⌘V`로 Hugging Face URL을 붙여넣으세요.
 0 Crates	0 크레이트
 1,041 Algos	1,041 알고리즘
 25 Langs	25개 언어
@@ -9981,12 +9981,12 @@ AlphaFold & Bio	AlphaFold 및 바이오
 AlphaFold 3-D Structure · pLDDT	AlphaFold 3-D 구조 · pLDDT
 An example produced no tokens.	예제 중 토큰이 생성되지 않은 항목이 있습니다.
 Animated CS + AlphaFold Bio	애니메이션 CS + AlphaFold 바이오
-Applies appearance, language, layout, and sampling defaults. Provider URLs, server exposure, and Keychain API keys remain untouched.	외관, 언어, 레이아웃 및 샘플링 기본값을 적용합니다. 공급자 URL, 서버 노출 및 키체인 API 키는 변경되지 않습니다.
+Applies appearance, language, layout, and sampling defaults. Provider URLs, server exposure, and Keychain API keys remain untouched.	화면 모드, 언어, 레이아웃 및 샘플링 기본값을 적용합니다. 제공자 URL, 서버 공개 설정, 키체인의 API 키는 변경되지 않습니다.
 Attention · L{}	어텐션 · L{}
-Back up or share your settings, notes, sessions, recipes, reports, models, and datasets.	설정, 메모, 세션, 레시피, 보고서, 모델 및 데이터셋을 백업하거나 공유합니다.
+Back up or share your settings, notes, sessions, recipes, reports, models, and datasets.	설정, 노트, 세션, 레시피, 보고서, 모델 및 데이터셋을 백업하거나 공유합니다.
 CellGemma Perturb	CellGemma 섭동
 Claude & agent tools	Claude 및 에이전트 도구
-Collecting experiment history and notes	실험 기록 및 메모 수집 중
+Collecting experiment history and notes	실험 기록 및 노트 수집 중
 Complexity Curves	복잡도 곡선
 Concept words	개념 단어
 Could not decompress gzip file: {}	gzip 파일 압축을 풀 수 없습니다: {}
@@ -10028,14 +10028,14 @@ No layer states were recorded.	기록된 층 상태가 없습니다.
 Opening bioinformatics file	생물정보학 파일 여는 중
 Opening demo model	데모 모델 여는 중
 PDB comparison failed ({}): {}	PDB 비교 실패 ({}): {}
-Portable backup of settings, notes, sessions & recipes — secrets and API keys are never included.	설정, 메모, 세션 및 레시피의 휴대용 백업 — 비밀 값과 API 키는 포함되지 않습니다.
+Portable backup of settings, notes, sessions & recipes — secrets and API keys are never included.	설정, 노트, 세션 및 레시피의 휴대용 백업 — 비밀 값과 API 키는 포함되지 않습니다.
 Preparing demo model	데모 모델 준비 중
 Press Enter again to confirm: {}	확인하려면 Enter를 다시 누르세요: {}
 Pure native Rust engine	순수 네이티브 Rust 엔진
 RAM {}	RAM {}
 Reading plugins	플러그인 읽는 중
 Report exported	보고서 내보내기 완료
-Restore active workspace selection (prompt, layer, head, token)	활성 작업 공간 선택 복원 (프롬프트, 층, 헤드, 토큰)
+Restore active workspace selection (prompt, layer, head, token)	활성 작업 공간 선택 복원 (프롬프트, 레이어, 헤드, 토큰)
 Safety scan complete	안전 스캔 완료
 Scanning model and building report…	모델 스캔 및 보고서 작성 중…
 Scanning model files	모델 파일 스캔 중
@@ -10069,13 +10069,13 @@ workspace selection	작업 공간 선택
 AST, CLAP (HTSAT + RoBERTa zero-shot audio–text), and wav2vec 2.0 / HuBERT / WavLM classification and embeddings run natively; BEATs and the omni audio towers not yet	AST, CLAP(HTSAT + RoBERTa 제로샷 오디오–텍스트) 및 wav2vec 2.0 / HuBERT / WavLM 분류·임베딩은 네이티브 실행됩니다. BEATs와 옴니 오디오 타워는 아직 지원되지 않습니다
 A language model over proteins, DNA or single-cell gene programs (ESM-2, Nucleotide Transformer, CellGemma).	단백질, DNA 또는 단일 세포 유전자 프로그램을 다루는 언어 모델(ESM-2, Nucleotide Transformer, CellGemma).
 ESM-2 protein language models (masked-LM, contacts, mutation scan, embeddings), DNA/gene encoders (DNABERT, Nucleotide Transformer, scBERT), and CellGemma single-cell perturbation models run natively; ESMFold, ESM-1b and Evo models are inspect only	ESM-2 단백질 언어 모델(마스크 LM, 접촉, 돌연변이 스캔, 임베딩), DNA/유전자 인코더(DNABERT, Nucleotide Transformer, scBERT) 및 CellGemma 단일 세포 섭동 모델은 네이티브 실행됩니다. ESMFold, ESM-1b, Evo 모델은 검사 전용입니다
-A blueprint of how data flows from input tokens through layers to the final next-word guess.	입력 토큰이 각 층을 거쳐 다음 단어 예측까지 흐르는 데이터 설계도입니다.
-A model's identity card: how many parameters (weights) and stacked layers make up its brain.	모델의 신분증: 몇 개의 파라미터(가중치)와 쌓인 층이 뇌를 이루는지 보여줍니다.
+A blueprint of how data flows from input tokens through layers to the final next-word guess.	입력 토큰에서 시작해 각 레이어를 거쳐 다음 단어 예측에 이르기까지, 데이터의 흐름을 보여 주는 설계도입니다.
+A model's identity card: how many parameters (weights) and stacked layers make up its brain.	모델의 신분증: 파라미터(가중치)와 레이어가 몇 개씩 모여 뇌를 이루는지 보여 줍니다.
 AI reads numbers, not letters. Every coloured piece below is one token ID fed into the network.	AI는 글자가 아니라 숫자를 읽습니다. 아래 색깔 조각 하나하나가 네트워크에 들어가는 토큰 ID입니다.
 Active workspace modules	활성 작업 공간 모듈
-All 96 views, full controls, and telemetry in the top and status bars.	96개 전체 뷰, 모든 전문가 제어판 및 상단·상태 표시줄 텔레메트리를 표시합니다.
+All 96 views, full controls, and telemetry in the top and status bars.	96개 보기 전체와 모든 제어 기능, 상단 바와 상태 표시줄의 실시간 수치를 표시합니다.
 AlphaFold 3-D Proteins, Genomics, Datasets, Datasets 3-D & Recordings	AlphaFold 3D 단백질, 유전체학, 데이터셋, 3D 데이터셋 및 녹화
-Attention & Inside Layers	어텐션과 내부 층
+Attention & Inside Layers	어텐션과 내부 레이어
 Back to Overview	개요로 돌아가기
 Balanced	균형
 Beginner guides	초보자 가이드
@@ -10113,24 +10113,24 @@ Download, verify SHA-256, and install ModelDive v{}	ModelDive v{} 다운로드, 
 Drag to orbit a 3-D model of the network's layers. Each glowing block is a real tensor inside the file.	드래그하여 신경망 층의 3D 모델을 회전해 보세요. 빛나는 블록은 파일 속 실제 텐서입니다.
 Each token lives as a point in space — words with similar meanings sit close together.	각 토큰은 공간 속 하나의 점입니다 — 비슷한 뜻의 단어들은 서로 가까이 놓입니다.
 Enable layer guesses	레이어 예측 켜기
-Every formula here is tied to real numbers from the open model — switch tabs to step through layer math.	여기 모든 수식은 열린 모델의 실제 숫자와 연결됩니다 — 탭을 바꿔 층별 계산을 따라가 보세요.
+Every formula here is tied to real numbers from the open model — switch tabs to step through layer math.	여기 있는 모든 수식은 열린 모델의 실제 숫자와 연결됩니다 — 탭을 바꿔 레이어별 계산을 따라가 보세요.
 Everything below is tuned for your needs and this device — you can re-open setup anytime.	아래 설정이 목적과 기기에 맞게 조정되었습니다 — 언제든 설정을 다시 열 수 있습니다.
 Experience	경험 수준
 Explain this term simply with a concrete example.	구체적인 예시와 함께 이 용어를 쉽게 설명해 주세요.
-Explore 100+ visual AI glossary cards and animated ML algorithms	100+ 시각적 AI 용어 카드와 애니메이션 ML 알고리즘 탐험
-Explore AlphaFold 3-D proteins, genomics, datasets & single-cell models	AlphaFold 3D 단백질, 유전체, 데이터셋 및 단일세포 모델 탐험
-Explore architecture maps, attention, logit lens & layer diagnostics	아키텍처 맵, 어텐션, 로짓 렌즈 및 층별 진단 탐험
+Explore 100+ visual AI glossary cards and animated ML algorithms	100개 이상의 그림 AI 용어 카드와 움직이는 ML 알고리즘 살펴보기
+Explore AlphaFold 3-D proteins, genomics, datasets & single-cell models	AlphaFold 3D 단백질, 유전체, 데이터셋 및 단일세포 모델 살펴보기
+Explore architecture maps, attention, logit lens & layer diagnostics	아키텍처 맵, 어텐션, 로짓 렌즈 및 레이어별 진단 살펴보기
 Focused	정확함
 Follow every predicted word and probability in slow motion	예측되는 단어와 확률을 슬로모션으로 하나씩 따라가기
 Full speed	최대 속도
 GPU · {}	GPU · {}
 Goal	목표
-Great for 1B–8B local models and smooth interactive inspections.	1B–8B 로컬 모델과 부드러운 대화형 분석에 적합합니다.
+Great for 1B–8B local models and smooth interactive inspections.	1B–8B 로컬 모델과 부드러운 인터랙티브 분석에 적합합니다.
 Guided interactive lessons, visual glossary, live AI brain & ML algorithms	단계별 인터랙티브 수업, 시각 용어집, 실시간 AI 두뇌 및 ML 알고리즘
 Hide beginner guides (turn back on anytime in Settings)	초보자 가이드 숨기기 (설정에서 언제든 다시 켤 수 있음)
 Hover the grid to see which earlier words the model focused on when picking the next word.	격자에 마우스를 올려 모델이 다음 단어를 고를 때 어떤 앞 단어에 집중했는지 보세요.
 How Words Become Numbers	단어가 숫자가 되는 방법
-How an AI thinks (5-min lab)	AI가 생각하는 법 (5분 실습)
+How an AI thinks (5-min lab)	AI가 생각하는 법 (5분 랩)
 How familiar are you with ML & AI?	ML과 AI에 얼마나 익숙하신가요?
 How fast words stream while watching the model think.	모델이 생각하는 과정을 볼 때 단어가 표시되는 속도입니다.
 Hub cache	Hub 캐시
@@ -10139,9 +10139,9 @@ Inspect & Interpret	검사 및 해석
 Inspect 3-D AlphaFold protein structures and biological AI models right on your computer.	내 컴퓨터에서 바로 3D AlphaFold 단백질 구조와 바이오 AI 모델을 살펴보세요.
 Installed v{} → latest v{} on GitHub Releases	설치됨 v{} → GitHub Releases 최신 v{}
 Interactive Course & ML Algorithms	인터랙티브 강좌 및 ML 알고리즘
-Interactive Tutorial, Glossary, Explain Screen, Guided Labs & 1,041 Algorithms	대화형 튜토리얼, 용어집, 화면 설명, 가이드 랩 및 1,041개 알고리즘
+Interactive Tutorial, Glossary, Explain Screen, Guided Labs & 1,041 Algorithms	인터랙티브 튜토리얼, 용어집, 화면 설명, 가이드 랩 및 1,041개 알고리즘
 Just starting out	이제 막 시작함
-Learn & Interactive Labs	학습 및 대화형 랩
+Learn & Interactive Labs	학습 및 인터랙티브 랩
 Learn ML & AI	ML·AI 배우기
 Learn ML math & algorithms visually	ML 수학과 알고리즘을 시각적으로 배우기
 Learn how ML & AI work	ML과 AI의 작동 원리 배우기
@@ -10153,7 +10153,7 @@ ML Algorithms	ML 알고리즘
 MP4 recording is currently available on macOS	MP4 녹화는 현재 macOS에서만 지원됩니다
 Maximise	최대화
 Maximum local disk space used to cache streamed Hugging Face weights.	스트리밍된 Hugging Face 가중치를 캐시하는 최대 로컬 디스크 공간입니다.
-Mechanistic interpretability, tensors, circuits & full controls	메커니즘 해석성, 텐서, 회로 분석 및 전체 전문가 도구
+Mechanistic interpretability, tensors, circuits & full controls	기계론적 해석 가능성, 텐서, 회로 및 전체 제어 기능
 Meet a Neural Network	신경망 만나기
 Minimise	최소화
 ModelDive v{} is available	ModelDive v{}을(를) 사용할 수 있습니다
@@ -10177,7 +10177,7 @@ Open local or Hugging Face models and chat privately on your device	로컬 또�
 Open my workspace	내 작업 공간 열기
 Open the AI Assistant panel when I start	시작할 때 AI 어시스턴트 패널 열기
 Overview, Architecture Map, Tokenizer, Attention, Logit Lens & 3-D World	개요, 아키텍처 맵, 토크나이저, 어텐션, 로짓 렌즈 및 3D 월드
-Peek at what the model would guess after every single layer — watch vague guesses sharpen into the answer.	각 층을 지날 때마다 모델이 무엇을 추측하는지 엿보세요 — 흐릿한 추측이 답으로 선명해집니다.
+Peek at what the model would guess after every single layer — watch vague guesses sharpen into the answer.	각 레이어를 지날 때마다 모델이 무엇을 추측하는지 엿보세요 — 흐릿한 추측이 점점 또렷한 답이 됩니다.
 Personalise	개인화
 Personalise ModelDive	ModelDive 개인화
 Personalise workspace	작업 공간 개인화
@@ -10193,7 +10193,7 @@ Quantise & Convert, Fine-Tune & Train, Architecture Designer & Data Prep	양자�
 Re-run the 3-step setup wizard to tune layout, goal, and starter tools.	3단계 설정 마법사를 다시 열어 레이아웃, 목표, 시작 도구를 조정합니다.
 Re-run the customisation wizard to tune modules, theme, language, and layout.	맞춤 설정 마법사를 다시 실행해 모듈, 테마, 언어 및 레이아웃을 조정합니다.
 Re-scan hardware	하드웨어 다시 스캔
-Ready for 7B–32B local models, fast GPU offload, and full visual labs.	7B–32B 로컬 모델, 빠른 GPU 가속 및 전체 시각적 랩을 실행할 준비가 되었습니다.
+Ready for 7B–32B local models, fast GPU offload, and full visual labs.	7B–32B 로컬 모델, 빠른 GPU 오프로드, 모든 시각적 랩을 실행할 준비가 되었습니다.
 Research & deep dives	연구 및 심층 분석
 Researcher	연구자
 Response style	응답 스타일
@@ -10204,7 +10204,7 @@ Run, Chat & Hardware	실행, 채팅 및 하드웨어
 Running protein model…	단백질 모델 실행 중…
 Running, testing and fine-tuning models for real apps	실제 앱을 위한 모델 실행, 테스트 및 파인튜닝
 SHA-256 verified	SHA-256 검증됨
-See how an AI model is built from layers and weights	AI 모델이 층과 가중치로 어떻게 구성되는지 보기
+See how an AI model is built from layers and weights	AI 모델이 레이어와 가중치로 어떻게 구성되는지 보기
 See it think live	실시간 사고 과정 보기
 See text turn into tokens, watch live word predictions, inspect attention, and browse the visual glossary	텍스트가 토큰이 되는 과정, 실시간 단어 예측, 어텐션 검사, 시각 용어집 한 번에 보기
 See the Math	수학 보기
@@ -10215,11 +10215,11 @@ Show a calm plain-English explanation strip at the top of key views in Simple mo
 Show machine learning & AI algorithms	머신러닝 및 AI 알고리즘 보기
 Show plain-English beginner guides inside views	화면 안에 쉬운 초보자 가이드 표시
 Shrink, fine-tune & build	경량화, 파인튜닝 및 구축
-Simple keeps everyday tools calm and focused; Advanced unlocks all 96 pro views and controls.	간편은 핵심 도구를 깔끔하게 유지하고, 고급은 96개 전체 전문가 뷰와 설정을 엽니다.
+Simple keeps everyday tools calm and focused; Advanced unlocks all 96 pro views and controls.	간편은 핵심 도구를 깔끔하게 유지하고, 고급은 96개 전체 전문가 보기와 설정을 엽니다.
 Skip for now	지금은 건너뛰기
 Skip setup	설정 건너뛰기
 Skip this version	이 버전 건너뛰기
-Snap layers together visually to see how depth and width change model size.	층을 시각적으로 연결해 깊이와 너비가 모델 크기를 어떻게 바꾸는지 확인하세요.
+Snap layers together visually to see how depth and width change model size.	레이어를 눈으로 보며 연결해 깊이와 너비가 모델 크기를 어떻게 바꾸는지 확인하세요.
 Stack building blocks to design your own neural network and immediately see its parameter count and memory.	블록을 쌓아 나만의 신경망을 설계하고 파라미터 수와 메모리를 즉시 확인하세요.
 Start ModelDive in	ModelDive 시작 화면
 Start in seconds with the built-in offline Demo AI — watch how words become tokens, see live predictions, and explore 100+ visual ML lessons with zero setup.	내장 오프라인 데모 AI로 몇 초 만에 시작하세요 — 별도 설치 없이 토큰화, 실시간 예측, 100+ 시각 ML 수업을 체험할 수 있습니다.
@@ -10231,10 +10231,10 @@ Steady	보통
 Step through neural network equations at Beginner level with plain explanations.	쉬운 설명과 함께 초보자 수준으로 신경망 수식을 단계별로 살펴봅니다.
 Stream remote models straight from the Hugging Face Hub	Hugging Face Hub에서 원격 모델을 바로 스트리밍
 Style & pace	스타일 및 속도
-Switch the whole app between Simple (calm, essential tools) and Advanced (all 96 pro views & controls)	앱 전체를 간편(차분한 핵심 도구)과 고급(96개 전체 전문가 뷰 및 제어) 사이에서 전환
+Switch the whole app between Simple (calm, essential tools) and Advanced (all 96 pro views & controls)	앱 전체를 간편(차분한 핵심 도구)과 고급(96개 전체 전문가 보기 및 제어) 사이에서 전환
 Switch to Advanced layout	고급 레이아웃으로 전환
 Switch to Simple layout	간편 레이아웃으로 전환
-Taking a course or self-studying — interactive visuals & intuition	수업 수강 또는 독학 중 — 인터랙티브 시각화와 직관
+Taking a course or self-studying — interactive visuals & intuition	수업 수강 또는 독학 중 — 직접 움직여 보며 직관적으로 이해
 Talk directly with the model on your device. Lower Creativity gives steady facts; higher gives playful ideas.	내 기기에서 모델과 직접 대화하세요. 창의성을 낮추면 사실 중심, 높이면 다양한 아이디어가 나옵니다.
 This release includes new features, improvements, and bug fixes. Click View on GitHub for full release details.	이 릴리스에는 새로운 기능, 개선 사항 및 버그 수정이 포함됩니다. 전체 내용은 GitHub에서 보기를 클릭하세요.
 This shapes your Simple sidebar and home page so the tools you need are front and centre.	필요한 도구가 맨 앞에 오도록 간편 사이드바와 홈 화면을 맞춰 드립니다.
@@ -10254,9 +10254,9 @@ Visual Glossary	시각 용어집
 Watch Live	실시간 보기
 Watch an AI Think Live	AI가 생각하는 모습 실시간 보기
 Watch app tour	앱 투어 보기
-Watch gradient descent, neural layers, and classic ML algorithms come alive — no downloads needed	다운로드 없이 경사 하강법, 신경망 층, 고전 ML 알고리즘이 살아 움직이는 모습을 보세요
+Watch gradient descent, neural layers, and classic ML algorithms come alive — no downloads needed	다운로드 없이 경사 하강법, 신경망 레이어, 고전 ML 알고리즘이 살아 움직이는 모습을 보세요
 Watch the model predict one word at a time — taller bars mean higher confidence in that word.	모델이 한 단어씩 예측하는 모습을 보세요 — 막대가 높을수록 그 단어에 대한 확신이 큽니다.
-We'll tune explanations, layout, and speed to match — you can change anything anytime.	설명, 레이아웃, 속도를 맞춰 드립니다 — 언제든 다시 바꿀 수 있어요.
+We'll tune explanations, layout, and speed to match — you can change anything anytime.	설명, 레이아웃, 속도를 맞춰 드립니다 — 언제든 다시 바꿀 수 있습니다.
 What would you like to do first?	먼저 무엇을 해보고 싶으신가요?
 What's new	새로운 기능
 Where ModelDive opens when you launch it without a model file.	모델 파일 없이 ModelDive를 실행했을 때 열리는 화면입니다.
@@ -10266,34 +10266,34 @@ Your workspace is ready	작업 공간이 준비되었습니다
 space plays and pauses · ← → step · Home / End jump · 1–{} switch views	스페이스 재생/일시정지 · ← → 단계 이동 · Home / End 점프 · 1–{} 보기 전환
 v{} → v{}	v{} → v{}
 {} / {} completed	{} / {} 완료
-⌘O open a model · ⌘K search everything · ⇧⌘A Simple/Advanced · ⌘\\ toggle split view · ⌘1–9 jump to a view · ⌘J show or hide the assistant	⌘O 모델 열기 · ⌘K 전체 검색 · ⇧⌘A 간편/고급 · ⌘\\ 분할 보기 · ⌘1–9 뷰 이동 · ⌘J 어시스턴트 열기/닫기
+⌘O open a model · ⌘K search everything · ⇧⌘A Simple/Advanced · ⌘\\ toggle split view · ⌘1–9 jump to a view · ⌘J show or hide the assistant	⌘O 모델 열기 · ⌘K 전체 검색 · ⇧⌘A 간편/고급 · ⌘\\ 분할 보기 · ⌘1–9 보기 이동 · ⌘J 어시스턴트 열기/닫기
 Ask AI about what's on screen	화면에 보이는 내용을 AI에게 물어보기
-Ask AI is open — it reads the screen with you	Ask AI가 열렸습니다 — 현재 화면을 함께 읽습니다
+Ask AI is open — it reads the screen with you	‘AI에게 묻기’가 열렸습니다 — 현재 화면을 함께 봅니다
 Change language, theme, active modules, or re-run the setup wizard here whenever your workflow shifts.	언어, 테마, 활성 모듈을 바꾸거나 설정 마법사를 언제든 여기서 다시 실행할 수 있습니다.
-Click Open… above, or load the instant demo	위의 열기…를 클릭하거나 즉시 데모를 불러오세요
-Click Settings to open it, or finish the tour	설정을 클릭해 열거나 둘러보기를 마치세요
-Close tour (Esc)	둘러보기 닫기 (Esc)
+Click Open… above, or load the instant demo	위의 ‘열기…’를 클릭하거나 즉시 데모를 불러오세요
+Click Settings to open it, or finish the tour	‘설정’을 클릭해 열거나 투어를 마치세요
+Close tour (Esc)	투어 닫기 (Esc)
 Every view reacts live as you explore	탐색하는 모든 화면이 실시간으로 반응합니다
 Everything updates as you interact — click charts, step through lessons, or hover underlined terms.	차트 클릭, 레슨 탐색, 밑줄 친 용어에 마우스 올리기까지 모든 것이 즉시 반응합니다.
-Finish tour	둘러보기 마침
+Finish tour	투어 마치기
 Hands-on, live views	직접 만져보는 라이브 화면
 Jump to any view in seconds	몇 초 만에 원하는 화면으로 이동
 Model ready — let's take a quick look around	모델 준비 완료 — 빠르게 둘러볼까요
 Nice! Press ⌘K anytime to jump even faster	좋아요! 언제든 ⌘K로 더 빠르게 이동할 수 있습니다
 Open a model — or try the demo	모델 열기 — 또는 데모 체험
-Personalise ModelDive anytime	언제든 ModelDive 맞춤 설정
+Personalise ModelDive anytime	언제든 ModelDive 개인화
 Sidebar	사이드바
 Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 96 pro views.	간편 모드는 핵심 도구를 깔끔하게 유지합니다. 96개 전체 전문 화면이 필요하면 언제든 고급으로 전환하세요.
 Simple or Advanced, anytime	언제든 간편 또는 고급 모드
-Stuck on a chart or term? Open Ask AI anytime — it sees your active view and explains it clearly.	차트나 용어가 헷갈릴 때 Ask AI를 여세요 — 현재 화면을 보고 쉽게 설명해 줍니다.
-Switched live! Watch the sidebar update	실시간 전환 완료! 사이드바가 바뀌는 걸 확인하세요
-Tools are grouped here by task. Type in Filter views to search, or click any item to switch screens.	도구가 작업별로 정리되어 있습니다. 필터에 입력해 검색하거나 항목을 클릭해 이동하세요.
+Stuck on a chart or term? Open Ask AI anytime — it sees your active view and explains it clearly.	차트나 용어가 헷갈리면 언제든 ‘AI에게 묻기’를 여세요 — 현재 화면을 보고 쉽게 설명해 줍니다.
+Switched live! Watch the sidebar update	바로 전환되었습니다! 사이드바가 바뀌는 것을 확인하세요
+Tools are grouped here by task. Type in Filter views to search, or click any item to switch screens.	도구가 작업별로 정리되어 있습니다. ‘보기 필터’에 입력해 검색하거나 항목을 클릭해 화면을 전환하세요.
 Top bar	상단 바
-Try clicking Ask AI above	위의 Ask AI를 클릭해 보세요
-Try clicking Simple or Advanced above	위의 간편 또는 고급을 클릭해 보세요
+Try clicking Ask AI above	위의 ‘AI에게 묻기’를 클릭해 보세요
+Try clicking Simple or Advanced above	위의 ‘간편’ 또는 ‘고급’을 클릭해 보세요
 Try switching between live views below	아래의 라이브 화면들을 전환해 보세요
-Try typing in Filter views or clicking a view	뷰 필터에 입력하거나 항목을 클릭해 보세요
-Use Open… anytime to pick a local model file. No file handy? Load the instant offline demo right below.	로컬 모델 파일은 열기…에서 선택하세요. 파일이 없다면 바로 아래에서 오프라인 데모를 불러오세요.
+Try typing in Filter views or clicking a view	‘보기 필터’에 입력하거나 보기를 클릭해 보세요
+Use Open… anytime to pick a local model file. No file handy? Load the instant offline demo right below.	로컬 모델 파일은 언제든 ‘열기…’에서 선택할 수 있습니다. 파일이 없다면 바로 아래에서 오프라인 데모를 불러오세요.
 You're all set — make ModelDive yours	준비 완료 — ModelDive를 나에게 맞게 꾸며보세요
 Scroll left	왼쪽으로 스크롤
 Scroll right	오른쪽으로 스크롤
@@ -10436,7 +10436,7 @@ Cast → {}	변환 → {}
 Cast, Split & File Utilities	형변환, 분할 및 파일 유틸리티
 Causal Attention	인과적 어텐션
 Chains Logit Lens, Attention, Patching & Probes automatically	Logit Lens, 어텐션, 패칭 및 프로브를 자동으로 연쇄 실행
-Change workspace, settings & models	워크스페이스, 설정 및 모델 변경
+Change workspace, settings & models	작업 공간, 설정 및 모델 변경
 Chart forecasts, loss surfaces & training dynamics	예측, 손실 곡면 및 학습 동역학 차트화
 Chat or run prompts completely offline while seeing live token probabilities, speed (tok/s), and internal states.	실시간 토큰 확률, 속도(tok/s) 및 내부 상태를 확인하면서 완전 오프라인으로 채팅하거나 프롬프트를 실행하세요.
 Check for training-data memorisation & PII leakage	학습 데이터 암기 및 PII 유출 검사
@@ -10683,7 +10683,7 @@ Highlight weight outliers, rank structure, and sparsity	가중치 이상치, 랭
 History — visited views, actions & runs	기록 — 방문한 화면, 작업 및 실행
 History — visited views, actions & saved runs (⇧⌘H)	기록 — 방문한 화면, 작업 및 저장된 실행 (⇧⌘H)
 Hot-swap in Chat	채팅에서 핫스왑
-Hover explanations	호버 설명
+Hover explanations	마우스를 올리면 설명 표시
 Hover explanations → Off	호버 설명 → 끄기
 Hover explanations → On	호버 설명 → 켜기
 How Fidelity Verification Works	충실도 검증 작동 방식
@@ -10970,7 +10970,7 @@ Quantization savings preview for Q4, Q8 & FP16	Q4, Q8 및 FP16 양자화 절감 
 Query any PDB or UniProt ID	PDB 또는 UniProt ID 조회
 RAM nearly full — prefer 4-bit or smaller models	RAM이 거의 가득 참 — 4비트 이하 모델 권장
 RECURRENT STATE	순환 상태
-REDO STACK	다시 실행 스택
+REDO STACK	다시 실행 기록
 RESIDUAL TRAJECTORY	잔차 궤적
 REST · Bearer token	REST · Bearer 토큰
 RNA-guided endonuclease	RNA 유도 엔도뉴클레아제
@@ -11072,7 +11072,7 @@ Shared memory	공유 메모리
 Show all {} capabilities ▾	전체 {}개 기능 표시 ▾
 Show fewer capabilities ▴	기능 접기 ▴
 Show floating tooltips, ⓘ help cards, and glossary popups when hovering controls or terms.	컨트롤이나 용어 위에 마우스를 올리면 플로팅 툴팁, ⓘ 도움말 카드 및 용어집 팝업을 표시합니다.
-Show hover explanations and tooltips	호버 설명 및 툴팁 표시
+Show hover explanations and tooltips	마우스를 올리면 설명과 툴팁 표시
 Showing first {} of {} physical cores.	물리 코어 {}개 중 처음 {}개 표시 중.
 Side-by-Side Comparator	나란히 비교
 Side-by-side branching outputs from a single prompt	단일 프롬프트에서 분기된 출력 나란히 비교
@@ -11177,7 +11177,7 @@ Turn discovered directions straight into steering vectors	발견된 방향을 �
 Turn on headset mode	헤드셋 모드 켜기
 Two-way sync: click in VR and desktop views follow instantly	양방향 동기화: VR에서 클릭하면 데스크톱 보기가 즉시 따라갑니다
 Type any prompt and watch activations orbit in 3-D space while attention arcs and next-token odds update every step.	아무 프롬프트나 입력하고 매 스텝마다 어텐션 호와 다음 토큰 확률이 업데이트되는 동안 활성화가 3D 공간에서 회전하는 모습을 보세요.
-UNDO STACK (CLICK TO REVERT)	실행 취소 스택 (클릭하여 되돌리기)
+UNDO STACK (CLICK TO REVERT)	실행 취소 기록 (클릭하여 되돌리기)
 Ubiquitin	유비퀴틴 (Ubiquitin)
 Ultra-Tiny	초소형
 Ultra-high 0.54 Å crystal	초고해상도 0.54 Å 결정
@@ -11340,13 +11340,13 @@ Point where to go and push the stick, or pinch and push your hand	갈 곳을 가
 Looks back at earlier words and brings over what it needs	앞선 단어를 돌아보고 필요한 것을 가져옵니다
 Rewrites each word with what the model has learned	모델이 배운 것으로 각 단어를 다시 씁니다
 One step of the model: every word passes through it	모델의 한 단계: 모든 단어가 지나갑니다
-A word on its way up through the layers	층을 따라 올라가는 단어
+A word on its way up through the layers	레이어를 따라 올라가는 단어
 Switch it off and see how the answer changes	끄고 답이 어떻게 바뀌는지 보세요
 Half as strong	절반의 세기
 Twice as strong	두 배의 세기
 Undo what you did to this part	이 부분에 한 일을 되돌리기
 Undo every change	모든 변경 되돌리기
-Stand inside this layer	이 층 안에 서기
+Stand inside this layer	이 레이어 안에 서기
 Leave this row out; the file is not touched	이 행을 제외(파일은 그대로)
 Bring back the last change	마지막 변경 되살리기
 Sentences	문장
@@ -11398,7 +11398,7 @@ Reads step by step and remembers what came before	한 단계씩 읽으며 앞의
 Turns scores into chances	점수를 확률로 바꿉니다
 Evens out the numbers	숫자를 고르게 합니다
 A small calculation on the numbers	숫자에 대한 작은 계산
-What goes in	들어가는 것
+What goes in	입력
 What the colours mean	색의 의미
 Above zero: the brighter, the stronger	0보다 큼: 밝을수록 강함
 Below zero	0보다 작음
@@ -11416,7 +11416,7 @@ Small value	작은 값
 Large value	큰 값
 Being worked on now	지금 처리 중
 Near means alike	가까우면 비슷함
-Your words	당신의 말
+Your words	내가 쓴 말
 The words the model writes	모델이 쓰는 말
 Brighter: working harder here	밝을수록 여기서 더 일함
 Each one listens to its neighbours	저마다 이웃의 말을 듣습니다
@@ -11842,7 +11842,7 @@ Data with many columns cannot be drawn. So we look at its shadow.	열이 많은 
 Dear Mona, your book made my week. Thank you!	모나에게. 네 책 덕분에 한 주가 행복했어. 고마워!
 Decoder layer {} · head {}	디코더 층 {} · 헤드 {}
 Delete {}?	{}을(를) 삭제할까요?
-Deleted	삭제함
+Deleted	삭제됨
 Deletes a part	한 부분을 지운다
 Delivery	배송
 Depends on how rare the thing is	찾는 것이 얼마나 드문지에 달렸다
@@ -12070,7 +12070,7 @@ Gave the right word 90%	맞는 단어에 90%를 준 모델
 Give it more rounds and watch the line find the points.	횟수를 늘리면서 선이 점들을 찾아가는 모습을 보세요.
 Give the agent a sum and step through its work.	에이전트에게 계산을 맡기고 한 단계씩 따라가 보세요.
 Give the ruler more bits.	자에 비트를 더 주어 보세요.
-Go on	이어 하기
+Go on	계속
 Good choice	좋은 선택이에요
 Good for ideas, risky for facts.	아이디어에는 좋지만 사실에는 위험합니다.
 Google it.	검색해 보세요.
@@ -12481,7 +12481,7 @@ Nobody gave these points names. Can we find groups?	이 점들에는 아무도 �
 Nobody shows it the moves.	아무도 행동을 보여 주지 않습니다.
 Noise	노이즈
 Noise and picture are joined by a straight road.	노이즈와 그림이 곧은 길로 이어집니다.
-Not enough free disk space: this needs {} and {} is free.	디스크 공간이 부족합니다. {} 필요하지만 {} 남아 있습니다.
+Not enough free disk space: this needs {} and {} is free.	디스크 공간이 부족합니다. 필요한 공간은 {}, 남은 공간은 {}입니다.
 Not for the people in that group.	그 집단 사람들에게는 그렇지 않습니다.
 Not found on this computer. Install it, then look again.	이 컴퓨터에서 찾지 못했습니다. 설치한 뒤 다시 찾아 보세요.
 Not if it misses every rare case.	드문 경우를 모두 놓친다면 아닙니다.
@@ -17282,7 +17282,7 @@ Nothing is expected: its numbers are only written down.	예상한 것이 없어 
 Nothing is missing here: ModelDive reads every entry these projects list.	여기에는 빠진 것이 없습니다. ModelDive는 이 프로젝트들이 나열한 모든 항목을 읽습니다.
 Nothing is training yet	아직 학습 중인 것이 없습니다
 Nothing it wrote was shaped like personal data.	쓴 것 중에 개인 정보처럼 생긴 것이 없습니다.
-Nothing measured on this page yet: run it first.	이 페이지에서 아직 잰 것이 없습니다. 먼저 실행하세요.
+Nothing measured on this page yet: run it first.	아직 이 페이지에서 측정한 결과가 없습니다. 먼저 실행하세요.
 Nothing missing at this level. Choose All to see the rest.	이 수준에서는 빠진 것이 없습니다. 나머지를 보려면 “전체”를 고르세요.
 Nothing moves the number, so there is nothing to test.	숫자를 움직이는 것이 없어 시험할 것이 없습니다.
 Nothing shaped like personal data was written.	개인 정보처럼 생긴 것은 쓰지 않았습니다.
@@ -17326,7 +17326,7 @@ Only claimed	주장뿐
 Only mark them	표시만 하기
 Only names with… (.safetensors, config.json)	이름에 이것이 든 것만…(.safetensors, config.json)
 Only one model: without another beside it, a reader cannot tell a high number from a low one.	모델이 하나뿐입니다. 옆에 다른 모델이 없으면 읽는 사람이 숫자가 높은지 낮은지 알 수 없습니다.
-Only one moment was recorded, so there is no curve to draw. Its values:	한 시점만 기록되어 그릴 곡선이 없습니다. 그 값:
+Only one moment was recorded, so there is no curve to draw. Its values:	한 시점만 기록되어 그릴 곡선이 없습니다. 기록된 값:
 Only the chosen	고른 것만
 Only the first right	첫 번째만 맞음
 Only the first {} tokens were taught.	처음 {}토큰만 가르쳤습니다.
@@ -20038,7 +20038,7 @@ Drop here to take it out	여기에 놓으면 빠집니다
 Each of these works on a copy with your changes, which then becomes the open model.	아래 작업은 모두 변경이 담긴 사본에서 이루어지고, 그 사본이 열린 모델이 됩니다.
 Edit with recipes: remove, prune, teach a fact	레시피로 편집: 제거, 가지치기, 사실 가르치기
 Editing models	모델 편집
-Eight engines, all our own	여덟 개의 엔진, 모두 직접 개발
+Eight engines, all our own	여덟 개의 엔진, 모두 자체 개발
 Every model at work in 3-D, on the screen or in a headset. Language models become a world to walk through.	모든 모델이 일하는 모습을 화면이나 헤드셋에서 3D로 봅니다. 언어 모델은 걸어 다닐 수 있는 세계가 됩니다.
 Everything else that can be done to a model.	모델로 할 수 있는 그 밖의 모든 것.
 Everything put back	모두 원래대로 되돌림
@@ -20048,7 +20048,7 @@ Find a behaviour first (Behaviour, on the side): then arrows show which way it p
 Find again	다시 찾기
 Find it	찾기
 From column	시작 열
-From nothing, by fine-tuning with LoRA, or by teaching any kind of model in Mindbreaker, with your own data.	처음부터, LoRA 미세 조정으로, 또는 Mindbreaker에서 어떤 종류의 모델이든 가르치며, 내 데이터로 학습합니다.
+From nothing, by fine-tuning with LoRA, or by teaching any kind of model in Mindbreaker, with your own data.	처음부터, LoRA 파인튜닝으로, 또는 Mindbreaker에서 어떤 종류의 모델이든 가르치며, 내 데이터로 학습합니다.
 From row	시작 행
 From the feed-forward part	피드포워드 부분에서
 Give a folder of pictures. Small changes that make its own pictures more like them are kept.	그림 폴더를 주세요. 모델이 만드는 그림을 그 그림들과 더 비슷하게 하는 작은 변경이 남습니다.
@@ -20355,7 +20355,7 @@ Drop your own file here, or keep the example.	내 파일을 여기에 놓거나,
 Every block is a part of your model. Drag one away to take it out, or to a new place.	블록 하나하나가 모델의 부분입니다. 밖으로 끌면 빠지고, 새 자리로 옮길 수도 있습니다.
 Every dot is one thing, every line a link. Pull to look around, click a dot to choose it.	점은 하나의 대상, 선은 연결입니다. 끌어서 둘러보고, 점을 클릭해 고르세요.
 Every number gives another picture. Press for the next one.	숫자마다 다른 그림이 나옵니다. 누르면 다음 그림입니다.
-Every page shows you around	모든 페이지가 직접 안내합니다
+Every page shows you around	모든 페이지에서 사용법을 직접 보여 줍니다
 Every part of the model is a box. Click one to read what it does.	모델의 모든 부분이 상자입니다. 클릭하면 무슨 일을 하는지 읽을 수 있습니다.
 Every place in this landscape is a slightly different model.	이 지형의 모든 자리는 조금씩 다른 모델입니다.
 Every point is a word. Hold and pull to turn the cloud.	점 하나가 단어 하나입니다. 누른 채 끌면 구름이 돌아갑니다.
@@ -20564,7 +20564,7 @@ Then test that it really answers.	그런 다음 정말 답하는지 테스트하
 Then train it on this computer.	그런 다음 이 컴퓨터에서 학습시키세요.
 Then turn the idea up or down, and read the answer.	그런 다음 그 개념을 키우거나 줄이고 답을 읽어 보세요.
 Then write a changed copy. The original stays as it is.	그런 다음 바뀐 사본을 만드세요. 원본은 그대로 남습니다.
-There it is: drag a block and ask both	여기 있어요. 블록을 끌어 보고 둘 다에게 물어보세요
+There it is: drag a block and ask both	여기 있습니다. 블록을 끌어 보고 둘 다에게 물어보세요
 These equations use your model's real sizes. Move over a sign to see what it means.	이 수식은 내 모델의 실제 크기를 씁니다. 기호에 마우스를 올리면 뜻이 나옵니다.
 They answer side by side.	나란히 답합니다.
 This button always takes you to a good next page.	이 버튼은 언제나 다음에 보기 좋은 페이지로 데려다줍니다.
@@ -20671,4 +20671,275 @@ loudness	소리 크기
 {}: how strong it is at each of {} places of the input	{}: 입력의 위치 {}곳에서 각각 얼마나 강한지
 {}: {} features at {} places	{}: 특징 {}개, 위치 {}곳
 Press the path to walk there. The left stick walks too.	길을 누르면 그곳까지 걸어갑니다. 왼쪽 스틱으로도 걸을 수 있습니다.
-Computed for real on your computer	사용자의 컴퓨터에서 실제로 계산됨
+Computed for real on your computer	내 컴퓨터에서 실제로 계산한 값
+A	A
+A and T hold each other with two hydrogen bonds.	A와 T는 수소 결합 두 개로 서로 붙어 있습니다.
+A band of pieces {} bases long. The longest pieces stay nearest the top.	길이가 {}염기인 조각들의 띠입니다. 가장 긴 조각일수록 위쪽에 남습니다.
+A mutation is one of {}	돌연변이는 다음 중 하나여야 합니다: {}
+A new strand, written base by base as the partner of the one above it.	새 가닥입니다. 위 가닥에 맞춰 상보적인 염기를 하나씩 이어 만듭니다.
+A primer sticks here.	프라이머가 여기에 붙습니다.
+A red corner marks a row that is unlike its group: point at it to see why.	모서리가 빨간 행은 자기 그룹과 닮지 않은 행입니다. 가리키면 이유가 보입니다.
+A restriction site: one enzyme's own word.	제한 효소 자리: 한 효소만 알아보는 고유한 단어입니다.
+A restriction site: the six letters one enzyme recognises. It cuts inside its own word, nowhere else.	제한 효소 자리: 한 효소가 알아보는 여섯 글자입니다. 효소는 자기 단어 안에서만 자르고 다른 곳은 자르지 않습니다.
+A sequence may only hold the letters A, C, G and T (U is read as T).	서열에는 A, C, G, T만 쓸 수 있습니다(U는 T로 읽습니다).
+A sequence must be between 1 and {} letters long.	서열의 길이는 1~{}글자여야 합니다.
+A small board with the numbers of this place	이곳의 숫자를 보여 주는 작은 판
+A: adenine	A: 아데닌
+Add a letter	글자 삽입
+Alignment tab	‘정렬’ 탭
+All rows	모든 행
+Already written.	이미 합성되었습니다.
+Amino acid {} of the chain: {} ({}).	사슬의 {}번째 아미노산: {} ({}).
+Amino acid {} of the chain: {} ({}). {}	사슬의 {}번째 아미노산: {} ({}). {}
+An intron: it begins with GU and ends with AG. The spliceosome bends it into a loop, cuts it out and throws it away.	인트론: GU로 시작해 AG로 끝납니다. 스플라이소솜이 고리 모양으로 구부려 잘라 내고 버립니다.
+Another model, dataset or method	다른 모델, 데이터셋 또는 방법
+Another way to arrange the model	모델을 배치하는 다른 방식
+Arrange the rows	행 배치
+Ask the assistant about what you see	보이는 것에 대해 어시스턴트에게 묻기
+At base {}	{}번째 염기
+Base {} of the sequence: {} ({}). {}	서열의 {}번째 염기: {} ({}). {}
+Bring everything back into sight	모든 것을 다시 보이게 하기
+Built-in examples and models on this computer	내장 예시와 이 컴퓨터에 있는 모델
+C: cytosine	C: 사이토신
+CRISPR-Cas9	CRISPR-Cas9
+Cas9	Cas9
+Cas9: the enzyme that holds the guide RNA. It only cuts where the guide matches and an NGG tag stands next to it.	Cas9: 가이드 RNA를 붙들고 있는 효소입니다. 가이드가 들어맞고 바로 옆에 NGG 표지가 있는 곳만 자릅니다.
+Change a letter	글자 바꾸기
+Change the size of what you see	보이는 것의 크기 바꾸기
+Change the words, the picture or the numbers it is given	모델에 주는 글, 그림, 숫자 바꾸기
+Change what goes in	입력 바꾸기
+Choose nothing	선택 모두 해제
+Columns: {}	열: {}
+Compare two sequences	두 서열 비교하기
+Comparing sequences is already done on the Alignment tab, with the table traced step by step. This process only hands the sequence over.	서열 비교는 이미 ‘정렬’ 탭에서 할 수 있고, 표가 채워지는 과정도 단계별로 볼 수 있습니다. 여기서는 서열을 넘겨주기만 합니다.
+DNA letters (A, C, G, T)	DNA 글자(A, C, G, T)
+DNA polymerase	DNA 중합 효소
+DNA polymerase: it reads the old strand and lays down the matching base, always working in one direction.	DNA 중합 효소: 원래 가닥을 읽고 짝이 맞는 염기를 놓으며, 항상 한 방향으로만 움직입니다.
+DNA replication	DNA 복제
+DNA, RNA and proteins at work, letter by letter	DNA, RNA, 단백질이 일하는 모습을 한 글자씩
+DNA, RNA, protein synthesis, mutations and lab work, step by step in 3-D	DNA, RNA, 단백질 합성, 돌연변이, 실험 기법을 3D로 한 단계씩
+Done: these are its pieces	완료: 이렇게 조각으로 나뉘었습니다
+Draw with the beam; let go and it runs	빔으로 쓰고, 손을 떼면 실행됩니다
+E	E
+Each amber line is a pair of water-fearing parts that have come to touch. This is a simplified grid model of folding, not a prediction of the real structure.	호박색 선 하나는 서로 맞닿은 소수성 부분 한 쌍입니다. 격자로 단순화한 접힘 모델이며, 실제 구조를 예측한 것은 아닙니다.
+Each ball is one point of the network; the lines are its links. Linked points pull each other close. A larger ball has more links.	공 하나는 네트워크의 점이고 선은 연결입니다. 연결된 점들은 서로 가까이 끌어당깁니다. 공이 클수록 연결이 많습니다.
+Each card is one row. Each column is one group; read it from top to bottom.	카드 하나가 행 하나입니다. 열 하나는 그룹 하나이며, 위에서 아래로 읽습니다.
+Each card is one row. Rows that are alike stand close together.	카드 하나가 행 하나입니다. 비슷한 행끼리 가까이 모여 있습니다.
+Each card is one row. The columns go from left to right by “{}”; read each one from top to bottom.	카드 하나가 행 하나입니다. 열은 “{}”에 따라 왼쪽에서 오른쪽으로 놓이며, 각 열은 위에서 아래로 읽습니다.
+Each card is one row. Time runs from left to right, and each lane is one group.	카드 하나가 행 하나입니다. 시간은 왼쪽에서 오른쪽으로 흐르고, 레인 하나가 그룹 하나입니다.
+Each island is one colour group. Islands are moved apart so that none covers another.	섬 하나가 색 그룹 하나입니다. 서로 가리지 않도록 섬 사이를 띄워 놓았습니다.
+Each island is one group of rows found alike. Islands are moved apart so that none covers another.	섬 하나가 비슷한 행끼리 모인 그룹 하나입니다. 서로 가리지 않도록 섬 사이를 띄워 놓았습니다.
+Each island is one label. Islands are moved apart so that none covers another.	섬 하나가 레이블 하나입니다. 서로 가리지 않도록 섬 사이를 띄워 놓았습니다.
+Every cycle doubles what is there: one becomes two, two become four, and so on.	사이클마다 양이 두 배가 됩니다. 하나가 둘이 되고, 둘이 넷이 되는 식입니다.
+Every dot is one member and every line joins two that belong together. In each layer every member asks its neighbours once more	점 하나는 구성원 하나이고, 선은 서로 관계있는 둘을 잇습니다. 레이어마다 모든 구성원이 이웃에게 한 번 더 묻습니다
+Every piece has a number in the vocabulary	모든 조각에는 어휘에서의 번호가 있습니다
+Every place there is, and what each one shows	갈 수 있는 모든 곳과 그곳에서 볼 수 있는 것
+Every word stands on the ring. Each floor is one layer: it looks back at the words before and prepares the next one	모든 단어가 고리 위에 서 있습니다. 층 하나가 레이어 하나이며, 앞선 단어를 돌아보고 다음 단어를 준비합니다
+Everything in front of you again	모든 것을 다시 눈앞으로
+Explain it as if I were new to this	처음 배우는 사람에게 하듯 설명해 줘
+Faster	더 빠르게
+Fly through it: point where to go and push the stick	날아서 지나가기: 갈 곳을 가리키고 스틱을 미세요
+Folding (simplified model)	접힘 (단순화한 모델)
+From part to part, each explained, with the rest in view	부분에서 부분으로 이동하며 하나씩 설명합니다. 나머지도 계속 보입니다
+G and C hold each other with three hydrogen bonds, which makes that pair the stronger one.	G와 C는 수소 결합 세 개로 붙어 있어서 이 쌍이 더 단단합니다.
+G: guanine	G: 구아닌
+Go one change back or forward	변경을 하나 되돌리거나 다시 실행
+Groups found by likeness, with their rows: {}	비슷한 것끼리 찾은 그룹과 행 수: {}
+Helicase	헬리케이스
+Helicase: the wedge that runs between the two strands and prises them apart, one base pair at a time.	헬리케이스: 두 가닥 사이를 쐐기처럼 지나가며 염기쌍을 하나씩 떼어 놓습니다.
+Hide, isolate, compare, resize, save	숨기기, 이것만 보기, 비교, 크기 조절, 저장
+Hold everything still, then let it go on	모두 멈췄다가 다시 이어 가기
+How it looks	모양새
+How much is drawn: less is faster	얼마나 많이 그릴지: 적을수록 빠릅니다
+How to read it	읽는 방법
+How your own room and the model fit together	내 방과 모델을 함께 보는 방식
+It asks for your OK in the ModelDive window	ModelDive 창에서 허락을 구합니다
+It begins with noise and takes a little of it away at every step, until the picture is there	노이즈에서 시작해 단계마다 조금씩 걷어 내면 마침내 그림이 나타납니다
+It fears water, so folding pulls it inside.	물을 싫어해서, 접힐 때 안쪽으로 끌려 들어갑니다.
+It is happy in water, so it stays on the outside.	물과 잘 어울려서 바깥쪽에 남습니다.
+It knows the place you are in and the part you chose	지금 있는 곳과 선택한 부분을 알고 있습니다
+Its partner on the other strand: {} ({}).	반대쪽 가닥의 짝: {} ({}).
+Its reverse complement: the same piece read from the other end.	역상보 서열: 같은 조각을 반대쪽 끝에서 읽은 것입니다.
+Journey	여정
+Keep it fixed where it is	지금 자리에 고정하기
+Keep models side by side and join their parts	여러 모델을 나란히 두고 부분끼리 연결하기
+Keep this run and see the next one beside it	이번 실행을 남겨 두고 다음 실행과 나란히 보기
+Labels, with their rows: {}	레이블과 행 수: {}
+Large cities and where they are on the globe, as three numbers.	큰 도시들과 지구에서의 위치를 숫자 세 개로 나타낸 것.
+Let it turn slowly by itself	저절로 천천히 돌게 하기
+Let it work on what goes in, and watch	입력을 처리하게 하고 지켜보기
+Letter {} of this strand: {} ({}).	이 가닥의 {}번째 글자: {} ({}).
+Letters that often stand together are joined	자주 함께 나오는 글자들은 하나로 합쳐집니다
+Ligase	연결 효소
+Ligase: it seals the gaps between the pieces into one unbroken strand.	연결 효소: 조각 사이의 틈을 메워 끊김 없는 한 가닥으로 만듭니다.
+Likeness is measured by: {}. Placed by {}.	비슷한 정도를 재는 기준: {}. 배치 방법: {}.
+Make it comfortable for you	나에게 편하게 맞추기
+Mutation	돌연변이
+Named colours, each with its red, green and blue from 0 to 255.	이름이 붙은 색들과 각 색의 빨강, 초록, 파랑 값(0~255).
+No value	값 없음
+One Okazaki fragment.	오카자키 절편 하나입니다.
+One copy of the piece. After this step the tube holds {} of them.	조각의 사본 하나입니다. 이 단계가 끝나면 튜브 안에 {}개가 있습니다.
+One part alone	한 부분만
+One part of what you were looking at, by itself	보고 있던 것의 한 부분만 따로 떼어 낸 것
+One strand of the piece, loose in the hot water.	조각의 한 가닥으로, 뜨거운 용액 속에 떨어져 있습니다.
+One turn of the double helix: two backbones winding round each other, with a pair of bases on every rung.	이중 나선 한 바퀴: 두 뼈대가 서로를 감고 있고, 사다리의 칸마다 염기쌍이 하나씩 있습니다.
+One word back or on	한 단어 앞으로 또는 뒤로
+Only one kind of part, such as the experts	전문가처럼 한 종류의 부분만
+Open or fold the parts of a layer	레이어 안의 부분 펼치기 또는 접기
+Other groups	다른 그룹
+P	P
+PAM	PAM
+PCR	PCR
+Press Home again to leave this place	‘홈’을 한 번 더 누르면 이곳에서 나갑니다
+Press again to go home	한 번 더 누르면 홈으로
+Put the model on your table or floor	모델을 테이블이나 바닥에 놓기
+Put what is chosen out of sight	선택한 것을 보이지 않게 하기
+RNA polymerase	RNA 중합 효소
+RNA polymerase: it holds the bubble open, reads one strand and threads the new RNA out behind it.	RNA 중합 효소: DNA를 벌려 둔 채 한 가닥을 읽고, 새 RNA를 뒤로 뽑아냅니다.
+Remember how things stand now	지금 상태 기억하기
+Remember this part to come back to it	나중에 돌아올 수 있게 이 부분 기억하기
+Remove a letter	글자 결실
+Restriction digest and gel	제한 효소 처리와 전기 영동
+Rows unlike their group: {}	그룹과 닮지 않은 행: {}
+Run a process of life	생명 현상 과정 실행하기
+See the whole from outside again	밖에서 전체를 다시 보기
+Set up the assistant once in the ModelDive window	ModelDive 창에서 어시스턴트를 한 번만 설정하세요
+Short English sentences about animals, food, music and space, to see whether the ones about the same thing end up together.	동물, 음식, 음악, 우주에 관한 짧은 영어 문장들. 같은 주제의 문장끼리 모이는지 봅니다.
+Short lessons with moving pictures	움직이는 그림이 있는 짧은 레슨
+Short messages from customers, sorted by what they ask for.	고객이 보낸 짧은 메시지를 요청 내용별로 분류한 것.
+Show as a map	지도로 보기
+Show as a table	표로 보기
+Show only what is chosen	선택한 것만 보기
+Slower	더 느리게
+Splicing	스플라이싱
+Stand among the parts, one layer at a time	부분들 사이에 서서 한 레이어씩 보기
+Stand among the parts; walk away from them to come out	부분들 사이에 서기. 걸어서 멀어지면 밖으로 나옵니다
+Step by step, worked out from the letters	글자에서 계산해 한 단계씩
+Step out and see the whole	밖으로 나와 전체 보기
+T: thymine	T: 티민
+TATA box	TATA 상자
+Take the headset off the model and go back to the page	헤드셋에서 모델을 거두고 페이지로 돌아가기
+Taken out by hand: {}	직접 제외한 행: {}
+The A site: where a new tRNA arrives and is checked against the codon.	A 자리: 새 tRNA가 들어와 코돈과 맞는지 확인받는 곳입니다.
+The DNA Cas9 is aimed at.	Cas9이 노리는 DNA입니다.
+The DNA with the words the enzymes look for marked on it.	효소가 찾는 단어를 표시한 DNA입니다.
+The E site: where a tRNA that has given up its amino acid leaves.	E 자리: 아미노산을 넘겨준 tRNA가 떠나는 곳입니다.
+The P site: where the tRNA holding the growing chain sits.	P 자리: 자라나는 사슬을 붙든 tRNA가 머무는 곳입니다.
+The PAM tag that lets Cas9 cut.	Cas9이 자를 수 있게 해 주는 PAM 표지입니다.
+The PAM: any base, then two G's. Cas9 will not cut without it, which is what keeps it off its own guide-making DNA.	PAM: 아무 염기 하나와 그 뒤의 G 두 개입니다. PAM이 없으면 Cas9은 자르지 않으므로, 가이드를 만드는 자기 DNA는 자르지 않습니다.
+The TATA box: a short word in the DNA that says a gene begins nearby. The polymerase holds on here.	TATA 상자: 근처에서 유전자가 시작된다는 것을 알리는 짧은 DNA 서열입니다. 중합 효소가 여기에 붙습니다.
+The amino acid this tRNA carries: {} ({}). The codon {} asks for it.	이 tRNA가 운반하는 아미노산: {} ({}). 코돈 {}에 대응합니다.
+The bars on a card, from low to high: {}	카드의 막대, 낮은 값부터 높은 값까지: {}
+The body of the tRNA: one folded RNA strand, shaped like an L.	tRNA의 몸통: RNA 한 가닥이 접혀 L자 모양이 된 것입니다.
+The break Cas9 made.	Cas9이 만든 절단입니다.
+The calculation itself, step by step	계산 과정 자체를 한 단계씩
+The cap: a modified G stuck on the front of the copy. The ribosome looks for it.	캡: 사본의 맨 앞에 붙은 변형된 G입니다. 리보솜이 이것을 찾습니다.
+The colour is the group found by likeness.	색은 비슷한 것끼리 찾은 그룹입니다.
+The colour is: {}.	색이 나타내는 것: {}.
+The cutting half of Cas9: two blades, one for each strand, which is why the break goes clean through.	Cas9의 절단 부위: 가닥마다 하나씩, 날이 두 개라서 두 가닥이 완전히 끊어집니다.
+The gel: an electric current pulls the pieces through a mesh. Short pieces slip through faster, so they end up further down.	젤: 전류가 조각들을 그물망 사이로 끌어당깁니다. 짧은 조각일수록 빨리 빠져나가 더 아래까지 갑니다.
+The gene in its double helix. The lower strand is the one the polymerase reads.	이중 나선 속의 유전자입니다. 중합 효소는 아래쪽 가닥을 읽습니다.
+The guide RNA: twenty letters written to match this one place in the whole genome.	가이드 RNA: 유전체 전체에서 이 한 곳에 맞도록 쓰인 스무 글자입니다.
+The language of everything you read here	여기서 읽는 모든 글의 언어
+The large subunit of the ribosome: it ties each new amino acid to the chain and lets the chain out through a tunnel.	리보솜의 큰 소단위체: 새 아미노산을 사슬에 잇고, 터널을 통해 사슬을 내보냅니다.
+The larger cards are the most typical rows of their group.	큰 카드는 그룹에서 가장 전형적인 행입니다.
+The letter that was changed, added or removed. Everything the change did to the protein follows from here.	치환, 삽입 또는 결실된 글자입니다. 단백질에 생긴 모든 변화가 여기서 비롯됩니다.
+The letter that was changed.	치환된 글자입니다.
+The light that runs along the lines	선을 따라 흐르는 빛
+The messenger RNA as it is written: the same letters as the upper strand, with U in place of T.	만들어지는 중인 전령 RNA: 위 가닥과 글자가 같고, T 대신 U가 들어갑니다.
+The messenger RNA, read three letters at a time.	전령 RNA이며, 세 글자씩 읽습니다.
+The names written on the parts	각 부분에 적힌 이름
+The number picks a row of values: that is what the model reads	번호가 값 한 줄을 고르고, 모델은 그 값을 읽습니다
+The other strand: the heat has broken every hydrogen bond between them.	반대쪽 가닥: 열 때문에 두 가닥 사이의 수소 결합이 모두 끊어졌습니다.
+The picture is cut into tiles, and the words look at them to find the answer	그림을 타일로 자르고, 단어들이 타일을 살펴 답을 찾습니다
+The picture is cut into tiles. Each floor is one layer in which the tiles look at each other	그림을 타일로 자릅니다. 층 하나가 레이어 하나이며, 그 안에서 타일들이 서로를 살펴봅니다
+The piece of DNA being copied, between the two primers.	복제되는 DNA 조각으로, 두 프라이머 사이에 있습니다.
+The poly-A tail: a long run of A's that keeps the copy alive longer in the cell.	폴리 A 꼬리: 길게 이어진 A로, 세포 안에서 사본이 더 오래 남게 합니다.
+The position must lie in 1–{}	위치는 1–{} 범위 안이어야 합니다
+The raw RNA copy of the gene, exons and introns together.	유전자를 그대로 옮긴 RNA로, 엑손과 인트론이 모두 들어 있습니다.
+The same input once more	같은 입력으로 한 번 더
+The second backbone, running the opposite way to the first.	두 번째 뼈대로, 첫 번째와 반대 방향으로 이어집니다.
+The sequence after the change.	바뀐 뒤의 서열입니다.
+The sequence as it was.	원래 서열입니다.
+The sequence you have.	가지고 있는 서열입니다.
+The small subunit: it holds the messenger RNA and checks that each tRNA really fits the codon.	작은 소단위체: 전령 RNA를 붙들고 각 tRNA가 코돈에 정말 맞는지 확인합니다.
+The small tiles are the other rows.	작은 타일은 나머지 행입니다.
+The sound flows from one side to the other, and each layer hears more of what it means	소리는 한쪽에서 다른 쪽으로 흐르고, 레이어를 지날수록 뜻이 더 잘 들립니다
+The sugar-and-phosphate backbone: the rail the bases hang from.	당-인산 뼈대: 염기가 매달려 있는 레일입니다.
+The twenty letters the guide RNA matches.	가이드 RNA와 맞는 스무 글자입니다.
+The whole set has {} rows; a part of them is here.	전체 데이터는 {}행이며, 여기에는 그 일부가 있습니다.
+There is no process called {}	{}(이)라는 과정이 없습니다
+Thinking	생각 중
+This intron is being cut out now.	이 인트론은 지금 잘려 나가는 중입니다.
+This is the TATA box of the promoter.	프로모터의 TATA 상자입니다.
+This is the codon being read now.	지금 읽고 있는 코돈입니다.
+This is the start codon, AUG.	개시 코돈 AUG입니다.
+This is the stop codon: no amino acid fits it.	종결 코돈입니다. 맞는 아미노산이 없습니다.
+This letter has no partner of its own.	이 글자는 짝이 없습니다.
+This part is the gene that is copied.	이 부분이 옮겨 적히는 유전자입니다.
+This piece is an exon and stays in the finished copy.	이 조각은 엑손이며 완성된 사본에 남습니다.
+This piece is an intron and will be cut out.	이 조각은 인트론이며 잘려 나갑니다.
+Transcription	전사
+Travel with a word up through the layers	단어와 함께 레이어를 따라 올라가기
+Turn it up or down and run again	세기를 높이거나 낮춰 다시 실행
+Typical of its group: among the closest to its middle	그룹의 전형: 중심에 가장 가까운 행 중 하나
+Typical rows: {}	전형적인 행: {}
+U: uracil, in RNA	U: 유라실, RNA에 있음
+Unlike its group: {} of the {} rows most like it are in “{}”	그룹과 닮지 않음: 가장 비슷한 행 {2}개 중 {1}개가 “{3}”에 있습니다
+Unusual: it stands far from every other row	특이함: 다른 모든 행과 멀리 떨어져 있습니다
+What can I do	무엇을 할 수 있나요
+What does this part do?	이 부분은 무슨 일을 하나요?
+What goes in is on the left. It passes through one layer after the other, and the answer comes out on the right	왼쪽이 입력입니다. 레이어를 하나씩 지나 오른쪽으로 답이 나옵니다
+What the colours stand for	색이 나타내는 것
+What you can do with what is in front of you	눈앞에 있는 것으로 할 수 있는 일
+Where both strands are cut: three bases in from the PAM. The cell must now repair it.	두 가닥이 모두 잘리는 곳: PAM에서 염기 세 개 안쪽입니다. 이제 세포가 이곳을 수선해야 합니다.
+Which parts the answer depended on most	답이 가장 많이 기댄 부분
+Why is the answer this one?	왜 이런 답이 나왔나요?
+Write your own question	직접 질문 쓰기
+You are outside again	다시 밖으로 나왔습니다
+Your text, letter by letter	내 글을 한 글자씩
+a few words and {} numbers	짧은 글과 숫자 {}개
+a few words and {} numbers, with a label	짧은 글과 숫자 {}개, 레이블 있음
+a long text	긴 글
+a long text with a label	레이블이 있는 긴 글
+a picture	그림
+a picture with a label	레이블이 있는 그림
+a short text	짧은 글
+a short text with a label	레이블이 있는 짧은 글
+a sound	소리
+a sound with a label	레이블이 있는 소리
+adenine	아데닌
+base {}	염기 {}
+blades	날
+cap	캡
+cut	절단
+cytosine	사이토신
+frameshift	틀 이동
+gel	젤
+guanine	구아닌
+intron	인트론
+intron being cut	잘려 나가는 인트론
+large subunit	큰 소단위체
+missense	미스센스
+nonsense	넌센스
+one point of a network, linked to others	다른 점들과 연결된 네트워크의 한 점
+pair number	쌍 번호
+pieces in all	개 조각(전체)
+poly-A	폴리 A
+site	자리
+small subunit	작은 소단위체
+start codon lost	개시 코돈 소실
+thymine	티민
+unknown base	알 수 없는 염기
+uracil	유라실
+values in {} columns	{}개 열의 값
+{} bases	염기 {}개
+{} bp	{} bp
+{} buried pairs	안쪽에 묻힌 쌍 {}개
+{} copies	사본 {}개
+{} letters	글자 {}개
+{} numbers with a label	숫자 {}개, 레이블 있음
+{} of the anticodon. It pairs with the codon's own base, which is how the right amino acid is chosen.	안티코돈의 {}. 코돈의 염기와 짝을 이루어 알맞은 아미노산이 선택됩니다.
+{} rows. One row is {}.	{}행. 행 하나는 {}입니다.
+{}, with the rows of each: {}	{} 및 각 그룹의 행 수: {}
+Protein synthesis	단백질 합성

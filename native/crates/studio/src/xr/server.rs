@@ -412,7 +412,7 @@ pub const PAGE_STRINGS: &[&str] = &[
     mark("Take the headset off the model and go back to the page"), mark("The calculation itself, step by step"), mark("The language of everything you read here"),
     mark("The names written on the parts"), mark("The number picks a row of values: that is what the model reads"), mark("The picture is cut into tiles, and the words look at them to find the answer"),
     mark("The picture is cut into tiles. Each floor is one layer in which the tiles look at each other"), mark("The sound flows from one side to the other, and each layer hears more of what it means"), mark("Thinking"),
-    mark("Transcription"), mark("Translation"), mark("U: uracil, in RNA"),
+    mark("Transcription"), mark("Protein synthesis"), mark("U: uracil, in RNA"),
     mark("What can I do"), mark("What does this part do?"), mark("What goes in is on the left. It passes through one layer after the other, and the answer comes out on the right"),
     mark("What you can do with what is in front of you"), mark("Why is the answer this one?"), mark("Write your own question"),
     mark("You are outside again"), mark("Your text, letter by letter"), mark("pair number"),

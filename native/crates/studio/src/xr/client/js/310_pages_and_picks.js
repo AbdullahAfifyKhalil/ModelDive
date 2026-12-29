@@ -54,7 +54,7 @@
   }
   // Leaf through what a place holds: models, algorithms, datasets, proteins, one after the other.
   // The processes of life, each worked out from a sequence of letters.
-  const LIFE = () => [['replication', T('DNA replication')], ['transcription', T('Transcription')], ['splicing', T('Splicing')], ['translation', T('Translation')], ['folding', T('Folding (simplified model)')], ['mutation', T('Mutation')], ['pcr', T('PCR')], ['digest', T('Restriction digest and gel')], ['crispr', T('CRISPR-Cas9')], ['compare', T('Compare two sequences')]];
+  const LIFE = () => [['replication', T('DNA replication')], ['transcription', T('Transcription')], ['splicing', T('Splicing')], ['translation', T('Protein synthesis')], ['folding', T('Folding (simplified model)')], ['mutation', T('Mutation')], ['pcr', T('PCR')], ['digest', T('Restriction digest and gel')], ['crispr', T('CRISPR-Cas9')], ['compare', T('Compare two sequences')]];
   const lifeNow = () => (/^life-(\w+)/.exec(S.family || '') || [])[1] || 'replication';
   const lifeRun = (process, more) => { S.play = true; onComputer('view.bioinformatics.life', { process, ...more }, 'Bioinformatics'); };
   const leaf = { Live: 0, Algorithms: -1, 'Datasets 3-D': 0, Bioinformatics: 0 };

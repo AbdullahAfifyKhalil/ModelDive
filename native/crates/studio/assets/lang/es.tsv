@@ -10,7 +10,7 @@
 57 subjects of exam questions, four choices (A–D)	preguntas de examen de 57 materias, cuatro opciones (A–D)
 A file	Un archivo
 A picture (png, jpg, heic…) — or drop one here	Una imagen (png, jpg, heic…) — o suéltala aquí
-A prompt to look at	Un prompt para examinar
+A prompt to look at	Un prompt de ejemplo
 A sentence to translate	Una frase para traducir
 API key	Clave de API
 About	Acerca de
@@ -100,7 +100,7 @@ Encoding the sentence	Codificando la frase
 Endpoint latency	Latencia del endpoint
 Endpoint: {} · {} (change it in Settings → Assistant)	Endpoint: {} · {} (cámbialo en Ajustes → Asistente)
 Engine	Motor
-Engine failed: {}	El motor ha fallado: {}
+Engine failed: {}	Error del motor: {}
 Estimates from the file; load the engine for exact numbers.	Estimaciones a partir del archivo; carga el motor para obtener cifras exactas.
 Every head of the chosen layer, small; click one to see it large. Rows are the token looking, columns the tokens it looks at.	Todas las cabezas de la capa elegida, en pequeño; haz clic en una para verla en grande. Las filas son el token que mira; las columnas, los tokens a los que mira.
 Every tensor is read once. Problems are listed first; the chart shows how a measure changes through the layers.	Cada tensor se lee una vez. Los problemas aparecen primero; el gráfico muestra cómo cambia una medida a lo largo de las capas.
@@ -271,7 +271,7 @@ Only in this model	Solo en este modelo
 Open a model file or folder: safetensors, GGUF, PyTorch, ONNX, NumPy or MLX. ModelDive reads it in place, without loading it all into memory, and runs it with its own engine.	Abre un archivo o una carpeta de modelo: safetensors, GGUF, PyTorch, ONNX, NumPy o MLX. ModelDive lo lee donde está, sin cargarlo entero en memoria, y lo ejecuta con su propio motor.
 Open a model to see what it needs.	Abre un modelo para ver qué necesita.
 Open a model…	Abrir un modelo…
-Open any AI model and look inside it: its files, architecture and weights, the tokenizer and embeddings, and what happens inside while it runs — attention, the logit lens, attribution, experts, patching, steering and a live view of every step. One native app with its own engine, reading models in place without loading them all into memory.	Abre cualquier modelo de IA y mira dentro: sus archivos, arquitectura y pesos, el tokenizador y los embeddings, y lo que ocurre en su interior mientras se ejecuta: atención, lente de logits, atribución, expertos, parcheo, direccionamiento y una vista en vivo de cada paso. Una sola aplicación nativa con motor propio, que lee los modelos donde están sin cargarlos enteros en memoria.
+Open any AI model and look inside it: its files, architecture and weights, the tokenizer and embeddings, and what happens inside while it runs — attention, the logit lens, attribution, experts, patching, steering and a live view of every step. One native app with its own engine, reading models in place without loading them all into memory.	Abre cualquier modelo de IA y mira dentro: sus archivos, arquitectura y pesos, el tokenizador y los embeddings, y lo que ocurre en su interior mientras se ejecuta: atención, lente de logits, atribución, expertos, parcheo, steering y una vista en vivo de cada paso. Una sola aplicación nativa con motor propio, que lee los modelos donde están sin cargarlos enteros en memoria.
 Open source · MIT License	Código abierto · Licencia MIT
 OpenAI-compatible	Compatible con OpenAI
 Opening	Abriendo
@@ -389,7 +389,7 @@ Standard tests on the open model, scored the way the open-source harnesses score
 Start	Iniciar
 Start over	Empezar de cero
 Steered	Dirigido
-Steering	Direccionamiento
+Steering	Steering
 Stop	Detener
 Stop recording and save the video	Detener la grabación y guardar el vídeo
 Strength {}	Fuerza {}
@@ -595,7 +595,7 @@ requests	solicitudes
 result	resultado
 row {}	fila {}
 rows {}–{}, columns {}–{}\nmean size {}	filas {}–{}, columnas {}–{}\ntamaño medio {}
-saved — type to replace	guardada — escribe para sustituirla
+saved — type to replace	guardada; escribe para sustituirla
 scroll or pinch to zoom · drag to pan · double-click to reset	desplaza o pellizca para acercar · arrastra para mover · doble clic para restablecer
 scroll to read back · hover a token for its choices	desplaza para releer · pasa el cursor sobre un token para ver sus opciones
 sees the whole picture	ve toda la imagen
@@ -1463,7 +1463,7 @@ Close	Cerrar
 Every stored run, to compare two of the same kind	Cada ejecución guardada, para comparar dos del mismo tipo
 History	Historial
 Level	Nivel
-Nothing yet: benchmarks, generations in Live and perplexity measurements appear here.	Aún nada: aquí aparecen los benchmarks, las generaciones en Live y las medidas de perplejidad.
+Nothing yet: benchmarks, generations in Live and perplexity measurements appear here.	Aún no hay nada: aquí aparecen los benchmarks, las generaciones de «En vivo» y las medidas de perplejidad.
 One step back	Un paso atrás
 Open in {}	Abrir en {}
 Problem	Problema
@@ -1581,7 +1581,7 @@ Model family	Familia del modelo
 {}% confidence	{} % de confianza
 Runs in ModelDive: {}	Se ejecuta en ModelDive: {}
 Runs in part: {}	Se ejecuta en parte: {}
-Inspect only — runner not built yet	Solo inspección — aún no hay ejecutor
+Inspect only — runner not built yet	Solo inspección: aún no se puede ejecutar
 No evidence: no configuration, card or recognisable tensor names	Sin pistas: ni configuración, ni ficha, ni nombres de tensores reconocibles
 Clues pointing elsewhere: {}	{} pistas apuntaban a otra parte
 A network error stopped the request.	Un error de red detuvo la solicitud.
@@ -1623,7 +1623,7 @@ Offline	Sin conexión
 Only what the views needed has been fetched so far ({}). To run it, choose how — nothing is downloaded silently.	Hasta ahora solo se ha obtenido lo que necesitaban las vistas ({}). Para ejecutarlo, elige cómo: no se descarga nada sin avisar.
 Open from Hugging Face	Abrir desde Hugging Face
 Open from Hugging Face…	Abrir desde Hugging Face…
-Open — weights stay on Hugging Face	Abrir — los pesos permanecen en Hugging Face
+Open — weights stay on Hugging Face	Abrir (los pesos se quedan en Hugging Face)
 Prompts are sent to Hugging Face Inference Providers for {}. It needs a token, and may cost money on your Hugging Face account. Use Chat, or Benchmark's comparison.	Los prompts se envían a Hugging Face Inference Providers para {}. Requiere un token y puede generar costes en tu cuenta de Hugging Face. Usa Chat o la comparación de Benchmark.
 Reading the model card	Leyendo la ficha del modelo
 Reading the repository	Leyendo el repositorio
@@ -1639,8 +1639,8 @@ Search the Hub or paste a repository id (owner/name) or a huggingface.co link. T
 Searching Hugging Face	Buscando en Hugging Face
 Shown from the cache	Mostrado desde la caché
 Starred	Destacados
-Stream into memory	Transmitir a memoria
-Stream into memory instead	Transmitir a memoria en su lugar
+Stream into memory	Cargar en memoria por streaming
+Stream into memory instead	Mejor cargar en memoria por streaming
 Task	Tarea
 The server's answer does not match what was asked, so it was not used.	La respuesta del servidor no coincide con lo solicitado, así que no se usó.
 This model is on Hugging Face. Choose how to run it first: stream it into memory, or use hosted inference.	Este modelo está en Hugging Face. Elige primero cómo ejecutarlo: transmitirlo a memoria o usar inferencia alojada.
@@ -1806,10 +1806,10 @@ Unknown text-to-text benchmark {}	Prueba de texto a texto desconocida {}
 Written tokens per second, greedy and with four beams.	Tokens escritos por segundo, voraz y con cuatro haces.
 beams	haces
 finished: {}	terminados: {}
-from	de
+from	desde
 greedy	voraz
 step {} of {} · {} beams kept, each a whole partial sentence	paso {} de {} · {} haces conservados, cada uno una frase parcial completa
-to	a
+to	hasta
 BEAMS · running (log p) and finished (score)	HACES · en curso (log p) y terminados (puntuación)
 Text-to-text model (T5, BART, mBART, Pegasus, M2M100/NLLB)	Modelo de texto a texto (T5, BART, mBART, Pegasus, M2M100/NLLB)
 An encoder reads the input and a decoder writes the output token by token: translation, summaries, answers.	Un codificador lee la entrada y un decodificador escribe la salida token a token: traducciones, resúmenes, respuestas.
@@ -2266,11 +2266,11 @@ Read the report	Leer el informe
 Read the score	Leer la puntuación
 Read the settings	Leer los ajustes
 Read the transcript	Leer la transcripción
-Read: inspect the model, views, snapshots	Lectura: inspeccionar el modelo, las vistas, capturas
+Read: inspect the model, views, snapshots	Leer: inspeccionar el modelo, las vistas y las instantáneas
 Rename	Renombrar
 Revoke	Revocar
 Routes: GET /v1/models · POST /v1/chat/completions · POST /v1/completions (streaming and logprobs) · POST /tokenize · POST /detokenize · GET /health. One request runs at a time; the rest wait their turn. They need a client token with the run scope, sent as OpenAI clients do (Authorization: Bearer, the API key setting).	Rutas: GET /v1/models · POST /v1/chat/completions · POST /v1/completions (streaming y logprobs) · POST /tokenize · POST /detokenize · GET /health. Se atiende una petición a la vez; las demás esperan su turno. Necesitan un token de cliente con el permiso run, enviado como lo hacen los clientes de OpenAI (Authorization: Bearer, el ajuste de clave de API).
-Run: model runs and jobs	Ejecución: ejecuciones del modelo y tareas
+Run: model runs and jobs	Ejecutar: ejecuciones del modelo y tareas
 Scopes	Permisos
 Select a token	Elegir un token
 Set the context length	Fijar la longitud del contexto
@@ -2281,7 +2281,7 @@ Show or hide the app token	Mostrar u ocultar el token de la app
 Status	Estado
 Stop listening	Dejar de escuchar
 The OpenAI-compatible routes answer any program on this computer without a token. Off is safer.	Las rutas compatibles con OpenAI responden a cualquier programa de este ordenador sin token. Desactivado es más seguro.
-Token for "{}" — copy it now; it is not shown again.	Token para «{}»: cópielo ahora; no volverá a mostrarse.
+Token for "{}" — copy it now; it is not shown again.	Token para «{}»: cópialo ahora; no volverá a mostrarse.
 Token ids	Ids de los tokens
 Tokens	Tokens
 Transcribe a recording	Transcribir una grabación
@@ -2309,11 +2309,11 @@ Add an API key (OpenAI-compatible or Anthropic), or let the open model answer on
 An assistant that can drive the app	Un asistente que puede manejar la app
 Are there unusual weights or outliers in this model?	¿Hay pesos inusuales o valores atípicos en este modelo?
 Ask AI	Preguntar a la IA
-Ask AI about the model and this screen (⌘J)	Pregunta a la IA sobre el modelo y esta pantalla (⌘J)
+Ask AI about the model and this screen (⌘J)	Preguntar a la IA sobre el modelo y esta pantalla (⌘J)
 Ask about this view	Preguntar sobre esta vista
 Ask it to explain what you see, run views for you, compare models or benchmark them. Bring an API key or use the open model.	Pídele que explique lo que ves, que ejecute vistas por ti, que compare modelos o los evalúe. Usa una clave de API o el modelo abierto.
 Ask the assistant	Preguntar al asistente
-Ask the assistant about this view (it gets what the view shows)	Pregunta al asistente sobre esta vista (recibe lo que muestra la vista)
+Ask the assistant about this view (it gets what the view shows)	Preguntar al asistente sobre esta vista (recibe lo que muestra)
 At which layer does the model settle on its answer?	¿En qué capa decide el modelo su respuesta?
 Attached: {}	Adjunto: {}
 Compare models and results	Comparar modelos y resultados
@@ -2354,9 +2354,9 @@ wrong answer	respuesta incorrecta
 Ask the assistant about this (it gets the item's data)	Preguntar al asistente sobre esto (recibe los datos del elemento)
 Ask why this failed	Preguntar por qué falló
 Why did this fail, and how can I fix it?	¿Por qué falló esto y cómo lo arreglo?
-⚠ {} failed	⚠ {} fallaron
+⚠ {} failed	⚠ Fallidas: {}
 Jobs that failed: click to see why	Tareas que fallaron: haz clic para ver por qué
-Failed	Fallidas
+Failed	Con errores
 Dismiss	Descartar
 What does this result tell me?	¿Qué me dice este resultado?
 result {}	resultado {}
@@ -3418,7 +3418,7 @@ Choose a dataset (open one in Datasets, or type its path).	Elige un conjunto de 
 Clip norm	Norma de recorte
 Compare two runs	Comparar dos ejecuciones
 Confusion matrix (validation): true class by row, prediction by column	Matriz de confusión (validación): clase real por fila, predicción por columna
-Dataset	Conjunto de datos
+Dataset	Dataset
 Done: {} steps in {}	Hecho: {} pasos en {}
 Epochs	Épocas
 Estimate	Estimar
@@ -3951,8 +3951,8 @@ Could not start	No se pudo iniciar
 Direct cable	Cable directo
 Discovery: announced on the local network ({})	Descubrimiento: anunciado en la red local ({})
 Discovery: off ({})	Descubrimiento: desactivado ({})
-Enter VR	Entrar en VR
-Enter passthrough AR	Entrar en AR con passthrough
+Enter VR	Entrar en RV
+Enter passthrough AR	Entrar en RA con passthrough
 Ethernet	Ethernet
 HTTP only	Solo HTTP
 HTTPS on the network	HTTPS en la red
@@ -3978,11 +3978,11 @@ Remove a paired headset	Quitar un visor emparejado
 Scan with the headset	Escanea con el visor
 See the model in 3-D in a VR or AR headset and walk inside it while you work here: the headset's browser opens a page this app serves (WebXR, no app to install), and every selection, view change and live run stays in step both ways. Works with Meta Quest, Apple Vision Pro, Android XR, Pico, PC VR headsets and any second browser.	Mira el modelo en 3-D en un visor VR o AR y camina dentro de él mientras trabajas aquí: el navegador del visor abre una página que sirve esta app (WebXR, sin app que instalar), y cada selección, cambio de vista y ejecución en vivo se mantiene sincronizada en ambos sentidos. Funciona con Meta Quest, Apple Vision Pro, Android XR, Pico, visores PC VR y cualquier segundo navegador.
 Starting…	Iniciando…
-The app said no	La app lo rechazó
+The app said no	La app no lo ha permitido
 The headset shows a certificate warning the first time: this computer made its own certificate (SHA-256 {}…). Choose Advanced → Continue once; or use the USB cable, which needs none.	El visor muestra un aviso de certificado la primera vez: este ordenador creó su propio certificado (SHA-256 {}…). Elige Avanzado → Continuar una vez; o usa el cable USB, que no lo necesita.
 This browser has no WebGL 2	Este navegador no tiene WebGL 2
 This computer	Este ordenador
-This page is not a secure context: headsets need HTTPS (or the USB cable link) for VR.	Esta página no es un contexto seguro: los visores necesitan HTTPS (o el enlace por cable USB) para VR.
+This page is not a secure context: headsets need HTTPS (or the USB cable link) for VR.	Esta página no es un contexto seguro: para la RV, los visores necesitan HTTPS (o la conexión por cable USB).
 Thunderbolt Bridge	Puente Thunderbolt
 Turn headset mode on or off	Activar o desactivar el modo visor
 Type the 6-digit code shown in ModelDive (Headset view), or scan its QR code.	Escribe el código de 6 dígitos que muestra ModelDive (vista Visor), o escanea su código QR.
@@ -4073,7 +4073,7 @@ Bookmarks	Marcadores
 Choose something first	Elige algo primero
 Compare off	Comparación desactivada
 Detail	Detalle
-Expand / collapse	Expandir / contraer
+Expand / collapse	Desplegar / plegar
 Filter	Filtro
 Find	Buscar
 Heads: strongest weight	Cabezas: peso más fuerte
@@ -4085,7 +4085,7 @@ Menu	Menú
 Noise level per step	Nivel de ruido por paso
 Patch sizes	Tamaños de los parches
 Pin run A	Fijar ejecución A
-Point at a layer, head or token and press select	Apunta a una capa, cabeza o token y pulsa seleccionar
+Point at a layer, head or token and press select	Apunta a una capa, una cabeza o un token y pulsa seleccionar
 Residual stream size per layer	Tamaño del flujo residual por capa
 Results	Resultados
 Run A	Ejecución A
@@ -4097,7 +4097,7 @@ Search layers, heads, tokens…	Buscar capas, cabezas, tokens…
 Sent	Enviado
 Show all	Mostrar todo
 Sound (energy per frame)	Sonido (energía por trama)
-This view has no prompt to run	Esta vista no tiene un prompt que ejecutar
+This view has no prompt to run	Esta vista no tiene ningún prompt que ejecutar
 Tools	Herramientas
 Top-k next tokens	Siguientes tokens más probables
 Where it looked	Dónde miró
@@ -4186,16 +4186,16 @@ Intervene and re-run	Intervenir y volver a ejecutar
 No layers in this scene	No hay capas en esta escena
 Inside layer	Dentro de la capa
 Run a prompt first	Ejecuta un prompt primero
-Go inside	Entrar
+Go inside	Ir adentro
 Layer up	Capa arriba
 Layer down	Capa abajo
 Ride the token	Viajar con el token
 Seated mode	Modo sentado
 Quality	Calidad
-fast	rápida
+fast	rápido
 high	alta
-Torn off: silenced	Arrancado: silenciado
-Put back: restored	Devuelto: restaurado
+Torn off: silenced	Arrancada: silenciada
+Put back: restored	Devuelta: restaurada
 EXL2 (exllamav2, mixed bits)	EXL2 (exllamav2, bits mixtos)
 QuIP# (E8P lattice, 2 bits)	QuIP# (retícula E8P, 2 bits)
 Runs in: exllamav2 / TabbyAPI (NVIDIA GPUs) and ModelDive.	Funciona en: exllamav2 / TabbyAPI (GPU NVIDIA) y ModelDive.
@@ -4205,15 +4205,15 @@ EXL2: a measurement pass tries exllamav2's mixed-bit options on every attention 
 QuIP#: random Hadamard rotations of weights and activations, then LDLQ rounding to the E8 lattice codebook (2 bits per weight). Slow; no fine-tuning stage.	QuIP#: rotaciones de Hadamard aleatorias de pesos y activaciones y luego redondeo LDLQ al libro de códigos de la retícula E8 (2 bits por peso). Lento; sin etapa de ajuste fino.
 Added to the shelf	Añadido al estante
 The model is locked	El modelo está bloqueado
-Model locked in the room	Modelo fijado en la sala
+Model locked in the room	Modelo bloqueado en la sala
 Model unlocked	Modelo desbloqueado
-Point at a floor or table and press select	Apunta a un suelo o mesa y pulsa seleccionar
-This headset has no hit test: move the model with the grip	Este visor no tiene hit test: mueve el modelo con el agarre
+Point at a floor or table and press select	Apunta al suelo o a una mesa y pulsa seleccionar
+This headset has no hit test: move the model with the grip	Este visor no detecta superficies: mueve el modelo con el agarre
 Placed	Colocado
 Place on a surface	Colocar en una superficie
 desk	escritorio
 room	sala
-walk-in	entrar
+walk-in	para entrar
 Unlock model	Desbloquear modelo
 Lock model	Bloquear modelo
 Unlock me	Desbloquearme
@@ -4302,7 +4302,7 @@ Whole-model maths needs the text engine	Las matemáticas del modelo completo nec
 from the first {} values	de los primeros {} valores
 loss {} · ∂L/∂z_y = {} · η = {} · matches the engine's optimiser to {}	pérdida {} · ∂L/∂z_y = {} · η = {} · coincide con el optimizador del motor hasta {}
 max |Δ| {} · relative {}	máx |Δ| {} · relativo {}
-Comfort vignette	Viñeta de confort
+Comfort vignette	Viñeta de comodidad
 $/M	$/M
 (nothing recorded)	(nada registrado)
 A test is already running.	Ya hay una prueba en curso.
@@ -4714,7 +4714,7 @@ Could not save the credentials	No se pudieron guardar las credenciales
 Creative Commons	Creative Commons
 Deadline	Fecha límite
 Downloading from Kaggle	Descargando de Kaggle
-Forgotten	Olvidadas
+Forgotten	Olvidado
 Framework	Framework
 Frameworks	Frameworks
 Hotness	Popularidad
@@ -4731,22 +4731,22 @@ Local copy	Copia local
 Local copy in {}	Copia local en {}
 Most votes	Más votados
 Newest	Más recientes
-No Kaggle credentials: public datasets and models only	Sin credenciales de Kaggle: solo conjuntos de datos y modelos públicos
+No Kaggle credentials: public datasets and models only	Sin credenciales de Kaggle: solo datasets y modelos públicos
 Notebooks	Notebooks
 Nothing found on Kaggle	No se encontró nada en Kaggle
 Nothing opened from Kaggle yet	Aún no se ha abierto nada de Kaggle
 Open Database	Open Database
 Open from Kaggle	Abrir desde Kaggle
 Open from Kaggle…	Abrir desde Kaggle…
-Open in Datasets	Abrir en Conjuntos de datos
-Open in Datasets 3-D	Abrir en Conjuntos de datos 3-D
-Open — large files stay on Kaggle	Abrir — los archivos grandes se quedan en Kaggle
-Reading the dataset	Leyendo el conjunto de datos
+Open in Datasets	Abrir en Datasets
+Open in Datasets 3-D	Abrir en Datasets 3D
+Open — large files stay on Kaggle	Abrir (los archivos grandes se quedan en Kaggle)
+Reading the dataset	Leyendo el dataset
 Reading the model	Leyendo el modelo
 Reading the variation's files	Leyendo los archivos de la variante
 Reading {} from Kaggle	Leyendo {} de Kaggle
 Reward	Recompensa
-Search Kaggle datasets, models (including the former TensorFlow Hub models) and competitions, or paste a kaggle.com link. Model files stay on Kaggle and are read by range; dataset files are downloaded to a cache, which resumes.	Busca conjuntos de datos, modelos (incluidos los antiguos modelos de TensorFlow Hub) y competiciones de Kaggle, o pega un enlace de kaggle.com. Los archivos de modelos se quedan en Kaggle y se leen por rangos; los de datos se descargan a una caché que se puede reanudar.
+Search Kaggle datasets, models (including the former TensorFlow Hub models) and competitions, or paste a kaggle.com link. Model files stay on Kaggle and are read by range; dataset files are downloaded to a cache, which resumes.	Busca datasets, modelos (incluidos los antiguos modelos de TensorFlow Hub) y competiciones de Kaggle, o pega un enlace de kaggle.com. Los archivos de modelos se quedan en Kaggle y se leen por rangos; los de datos se descargan a una caché que se puede reanudar.
 Search Kaggle, or paste a kaggle.com link or kaggle://…	Busca en Kaggle o pega un enlace de kaggle.com o kaggle://…
 Search above, or paste a link such as kaggle.com/datasets/uciml/iris.	Busca arriba o pega un enlace como kaggle.com/datasets/uciml/iris.
 Searching Kaggle	Buscando en Kaggle
@@ -4934,7 +4934,7 @@ Fingerprints	Huellas
 GNU GPL family	Familia GNU GPL
 Gemma terms of use	Términos de uso de Gemma
 Hub hash known	Hash del Hub conocido
-Import	Importación
+Import	Importar
 Imports in pickles	Importaciones en pickles
 Is it safe to load, where it comes from, what the licence allows, file fingerprints, and a report to share	Si es seguro cargarlo, de dónde viene, qué permite la licencia, huellas de archivos y un informe para compartir
 Lineage	Linaje
@@ -4999,7 +4999,7 @@ Add a model file or folder, or the open model, to run it beside the others.	Aña
 Add the open model	Añadir el modelo abierto
 Adding a live model	Añadiendo un modelo en vivo
 Backward pass	Pasada hacia atrás
-Channel add	Sumar canal
+Channel add	Sumar al canal
 Choose a head, neuron or layer first	Elige primero una cabeza, neurona o capa
 Colour	Color
 DLA	DLA
@@ -5016,7 +5016,7 @@ Head ×2 (re-run)	Cabeza ×2 (reejecutar)
 Interventions (re-run the model)	Intervenciones (reejecutan el modelo)
 KV cache in use	Caché KV en uso
 Legend	Leyenda
-Live models: each runs on its own; the app checks memory first	Modelos en vivo: cada uno corre por separado; la app comprueba la memoria primero
+Live models: each runs on its own; the app checks memory first	Modelos en vivo: cada uno funciona por separado; la app comprueba antes la memoria
 Load time	Tiempo de carga
 Loading	Cargando
 Loading (needs about {}).	Cargando (necesita unos {}).
@@ -5057,22 +5057,22 @@ The other prompt	El otro prompt
 The same prompt for every model	El mismo prompt para todos los modelos
 This model's prompt	Prompt de este modelo
 This view cannot do that	Esta vista no puede hacer eso
-Unload	Descargar
+Unload	Liberar de memoria
 Unload a model	Descargar un modelo
-Unloaded	Descargado
+Unloaded	Liberado de memoria
 Writing…	Escribiendo…
 act	act
 after (running; the unchanged answer follows):	después (en curso; sigue la respuesta sin cambios):
 after:	después:
 answer:	respuesta:
-away from	alejar de
-away from, e.g. Paris	alejar de, p. ej. París
+away from	alejándose de
+away from, e.g. Paris	alejándose de, p. ej. París
 before:	antes:
 capture off (options neurons=0)	captura desactivada (opción neurons=0)
 capture: top {} neurons per layer · {} KB kept · {} ms extra this step	captura: top {} neuronas por capa · {} KB guardados · {} ms extra en este paso
-dataset	conjunto de datos
+dataset	dataset
 direct logit attribution	atribución directa de logit
-dla	dla
+dla	DLA
 estimate	estimación
 grad × act	grad × act
 gradient	gradiente
@@ -6084,7 +6084,7 @@ dead	inactivas
 mb	MB
 kl	KL
 top1	coincidencia top-1
-hall	sala
+hall	pasillo
 tower	torre
 Wall panels	Paneles de pared
 Flow	Flujo
@@ -6254,7 +6254,7 @@ Logit space	Espacio de logits
 Sampler landscape	Paisaje del muestreador
 Portal to {} (press go, or the world map)	Portal a {} (pulsa ir, o el mapa del mundo)
 Running the prompt	Ejecutando el prompt
-3-D world	Mundo 3-D
+3-D world	Mundo 3D
 Embedding row of “{}” (first 32 values)	Fila de embedding de “{}” (primeros 32 valores)
 Layer {}: residual norm {}, lens guess “{}” {}%	Capa {}: norma residual {}, apuesta de la lente “{}” {}%
 “{}”: logit {}, probability {}%	“{}”: logit {}, probabilidad {}%
@@ -6287,8 +6287,8 @@ Draw a loop around tokens of the cloud	Dibuja un lazo alrededor de tokens de la 
 Embedding tools	Herramientas de embeddings
 Frame sizes: layers × time	Tamaños de frame: capas × tiempo
 Go there	Ir allí
-Grab and pull along the arrow to steer; push back to steer against it.	Agarra y tira a lo largo de la flecha para dirigir; empuja hacia atrás para dirigir en contra.
-Grab the arrow head (Ctrl+drag) or use the strength slider, then the model re-runs steered along this direction.	Agarra la punta de la flecha (Ctrl+arrastrar) o usa el control de intensidad; luego el modelo se vuelve a ejecutar dirigido en esta dirección.
+Grab and pull along the arrow to steer; push back to steer against it.	Agarra la flecha y tira a lo largo de ella para dirigir; empuja hacia atrás para dirigir en sentido contrario.
+Grab the arrow head (Ctrl+drag) or use the strength slider, then the model re-runs steered along this direction.	Agarra la punta de la flecha (Ctrl+arrastrar) o usa el control de intensidad; el modelo se vuelve a ejecutar dirigido en esa dirección.
 HNSW index over a 64-dimension projection, re-ranked by exact cosine	Índice HNSW sobre una proyección de 64 dimensiones, reordenado por coseno exacto
 Heads: strongest look	Heads: mirada más fuerte
 Heard	Oído
@@ -6307,7 +6307,7 @@ Top labels	Etiquetas principales
 UMAP	UMAP
 Vocabulary forest	Bosque del vocabulario
 Walk in	Entrar
-Weights and the file	Pesos y el archivo
+Weights and the file	Los pesos y el archivo
 World map	Mapa del mundo
 bytes	bytes
 centre	centro
@@ -6328,12 +6328,12 @@ length	longitud
 lobby	vestíbulo
 lobby first	vestíbulo primero
 mean attention	atención media
-merge depth	profundidad de fusión
+merge depth	profundidad de la fusión
 merges	fusiones
 nearest by cosine	más cercanos por coseno
 neighbours both models share (of 10)	vecinos que comparten ambos modelos (de 10)
 neighbours kept	vecinos conservados
-no merge learned for	ninguna fusión aprendida para
+no merge learned for	no se aprendió ninguna fusión para
 no merges (one piece of the vocabulary each)	sin fusiones (una pieza del vocabulario cada una)
 not in its vocabulary	no está en su vocabulario
 not reached yet	aún no alcanzado
@@ -6350,25 +6350,25 @@ top_p	top_p
 vocabulary	vocabulario
 word	palabra
 wrong	errores
-A storey per layer, a room per tensor; floor area = bytes, colour = how it is stored.	Una planta por capa, una sala por tensor; superficie = bytes, color = cómo se almacena.
+A storey per layer, a room per tensor; floor area = bytes, colour = how it is stored.	Una planta por capa, una sala por tensor; superficie = bytes, color = cómo está almacenado.
 Below the floor: the vocabulary, every token where the embedding table puts it. In front of the entrance: what you are typing, split and merged into tokens.	Bajo el suelo: el vocabulario, cada token donde lo sitúa la tabla de embeddings. Frente a la entrada: lo que escribes, dividido y fusionado en tokens.
 Columns on the ring: one per token; a bead per layer, as large as the residual stream there, coloured by its direction.	Columnas en el anillo: una por token; una cuenta por capa, tan grande como el residual stream allí, coloreada según su dirección.
-Controls: drag = look around · wheel = zoom · W A S D Q E = move · click = choose · double click or F = focus · Esc = step out · / = find a part · N = walk in · O = overview · M = world map · Ctrl+drag = grab a part · right click = quick menu · Ctrl+Z = undo	Controles: arrastrar = mirar alrededor · rueda = zoom · W A S D Q E = moverse · clic = elegir · doble clic o F = enfocar · Esc = salir · / = buscar una pieza · N = entrar caminando · O = vista general · M = mapa del mundo · Ctrl+drag = agarrar una pieza · clic derecho = menú rápido · Ctrl+Z = deshacer
+Controls: drag = look around · wheel = zoom · W A S D Q E = move · click = choose · double click or F = focus · Esc = step out · / = find a part · N = walk in · O = overview · M = world map · Ctrl+drag = grab a part · right click = quick menu · Ctrl+Z = undo	Controles: arrastrar = mirar alrededor · rueda = zoom · W A S D Q E = moverse · clic = elegir · doble clic o F = enfocar · Esc = salir · / = buscar una parte · N = entrar caminando · O = vista general · M = mapa del mundo · Ctrl+arrastrar = agarrar una parte · clic derecho = menú rápido · Ctrl+Z = deshacer
 Discs on each floor: every channel of the residual stream (inner) and of the MLP output (outer) for the token on stage; warm = positive, cool = negative, brightness = size.	Discos en cada planta: cada canal del residual stream (interior) y de la salida del MLP (exterior) para el token en escena; cálido = positivo, frío = negativo, brillo = magnitud.
 Each landing is a denoising step, as high as its noise level; its relief is the latent. Lanterns are the prompt’s words, as large as the picture attended to them at that step.	Cada rellano es un paso de eliminación de ruido, tan alto como su nivel de ruido; su relieve es el latente. Los farolillos son las palabras del prompt, tan grandes como la atención que la imagen les prestó en ese paso.
-Find a part	Buscar una pieza
+Find a part	Buscar una parte
 Floor relief: where the query looked over the picture (or the feature map itself); higher and brighter = more.	Relieve del suelo: dónde miró la query sobre la imagen (o el propio mapa de características); más alto y brillante = más.
 Focus	Enfocar
-Focus on the chosen part	Enfocar la pieza elegida
+Focus on the chosen part	Enfocar la parte elegida
 Heads (the core): colour and proportions = what the head did on this text; size = its strongest weight.	Cabezas (el núcleo): color y proporciones = lo que hizo la cabeza con este texto; tamaño = su peso más fuerte.
 Lens words beside the stage column: what the model would say if it stopped after that layer.	Palabras de la lente junto a la columna en escena: lo que diría el modelo si se detuviera tras esa capa.
 Letters stand where they were heard (size = confidence); words span their letters. The landscape on the right is layers × time.	Las letras están donde se oyeron (tamaño = confianza); las palabras abarcan sus letras. El paisaje de la derecha es capas × tiempo.
-No part matches	Ninguna pieza coincide
+No part matches	Ninguna parte coincide
 One prompt, start to end: its text, tokens, embedding rows, the layers, the top logits, the distribution after the sampling rules (pillar height = probability), the output. Glass panes are portals.	Un prompt, de principio a fin: su texto, tokens, filas de embedding, las capas, los logits principales, la distribución tras las reglas de muestreo (altura del pilar = probabilidad), la salida. Los paneles de cristal son portales.
 Pillars at the far end: the answer; height = probability.	Pilares al fondo: la respuesta; altura = probabilidad.
 Pinned	Fijado
 Ring floors: one per layer, as wide as the stream grew in it. Ribbons: attention, from the token read (one floor down) through the head to the token being written; width = weight.	Plantas del anillo: una por capa, tan anchas como creció el stream en ella. Cintas: atención, desde el token leído (una planta más abajo) a través de la cabeza hasta el token que se escribe; anchura = peso.
-Sizes, heights and colours are the values the app measured for this view; point at a part to read them.	Tamaños, alturas y colores son los valores que la app midió para esta vista; señala una pieza para leerlos.
+Sizes, heights and colours are the values the app measured for this view; point at a part to read them.	Los tamaños, las alturas y los colores son los valores que la app midió para esta vista; señala una parte para leerlos.
 Step in	Entrar
 Step out	Salir
 The graph on the ground; each floor above is a layer, every node standing where that layer’s features put it. Colour = predicted class, red = wrong, size = confidence.	El grafo en el suelo; cada planta superior es una capa, con cada nodo donde lo sitúan las características de esa capa. Color = clase predicha, rojo = incorrecto, tamaño = confianza.
@@ -6384,8 +6384,8 @@ one other token	otro token
 reads	lee
 same token earlier	mismo token antes
 weights of this layer as terrain	pesos de esta capa como terreno
-writes down	baja
-writes up	sube
+writes down	resta a
+writes up	suma a
 Weight rooms	Salas de pesos
 Training wing	Ala de entrenamiento
 Datasets cloud	Nube de datasets
@@ -6591,18 +6591,18 @@ This model: the shared tokens on its own three main directions	Este modelo: los 
 The comparison model: the same tokens, turned onto this model’s directions by the best rotation	El modelo de comparación: los mismos tokens, girados hacia las direcciones de este modelo con la mejor rotación
 Trunks in the core: the keys and values a pod of heads shares (grouped-query attention).	Troncos en el núcleo: las claves y valores que comparte un grupo de cabezas (atención de consultas agrupadas).
 Rings on the ground: rotary position bands, a tick every wavelength of tokens back from the token on stage; brightness = the chosen head’s QK energy in that band.	Anillos en el suelo: bandas de posición rotatoria, una marca por cada longitud de onda de tokens hacia atrás desde el token en escena; brillo = energía QK de la cabeza elegida en esa banda.
-Thin rings in the core: norms — under a block when they come before it, over it when after.	Anillos finos en el núcleo: normas — bajo un bloque cuando van antes, sobre él cuando van después.
-Satellite above a head: its OV circuit copies the token it attends to (gold) or suppresses it (blue) — from the weights.	Satélite sobre una cabeza: su circuito OV copia el token al que atiende (dorado) o lo suprime (azul) — según los pesos.
-Plate under a head: its QK circuit matches by position (violet) or the same token (green) — from the weights.	Placa bajo una cabeza: su circuito QK coincide por posición (violeta) o por el mismo token (verde) — según los pesos.
-A bay per block of the model’s equations; every plate on the walls is one equation (its formula is its label, the tensors it names are in its details); the lit plate is the one the Math view shows. Pedestals in the aisle: a block walked on a real input — the first values of every stage, green when they match the engine’s own, red when they do not.	Una nave por bloque de las ecuaciones del modelo; cada placa en las paredes es una ecuación (su fórmula es su etiqueta, los tensores que nombra están en sus detalles); la placa iluminada es la que muestra la vista Matemáticas. Pedestales en el pasillo: un bloque recorrido con una entrada real — los primeros valores de cada etapa, verdes si coinciden con los del motor, rojos si no.
+Thin rings in the core: norms — under a block when they come before it, over it when after.	Anillos finos en el núcleo: normas, bajo un bloque cuando van antes y sobre él cuando van después.
+Satellite above a head: its OV circuit copies the token it attends to (gold) or suppresses it (blue) — from the weights.	Satélite sobre una cabeza: su circuito OV copia el token al que atiende (dorado) o lo suprime (azul), según los pesos.
+Plate under a head: its QK circuit matches by position (violet) or the same token (green) — from the weights.	Placa bajo una cabeza: su circuito QK coincide por posición (violeta) o por el mismo token (verde), según los pesos.
+A bay per block of the model’s equations; every plate on the walls is one equation (its formula is its label, the tensors it names are in its details); the lit plate is the one the Math view shows. Pedestals in the aisle: a block walked on a real input — the first values of every stage, green when they match the engine’s own, red when they do not.	Un tramo por cada bloque de las ecuaciones del modelo; cada placa de las paredes es una ecuación (su fórmula es su etiqueta y los tensores que nombra están en sus detalles); la placa iluminada es la que muestra la vista Matemáticas. Pedestales en el pasillo: un bloque recorrido con una entrada real, con los primeros valores de cada etapa, verdes si coinciden con los del propio motor y rojos si no.
 Time runs along the walk; a lane per kind of step; a block per step from its start to its end, as tall as the tokens it used, red when it failed, amber while it runs. Pillars at the far end: the models, as tall as their share of the tokens. The gate is the playhead.	El tiempo avanza a lo largo del recorrido; un carril por tipo de paso; un bloque por paso de su inicio a su fin, tan alto como los tokens que usó, rojo si falló, ámbar mientras se ejecuta. Pilares al fondo: los modelos, tan altos como su parte de los tokens. La puerta es el cabezal de reproducción.
 copies	copia
 suppresses	suprime
 same token	mismo token
 From the weights	Según los pesos
 Shares its keys and values with heads	Comparte sus claves y valores con las cabezas
-Attending to a token raises it most for	Atender a un token lo eleva más para
-and lowers it most for	y lo reduce más para
+Attending to a token raises it most for	Al atender a un token, lo que más aumenta es
+and lowers it most for	y lo que más reduce es
 Position kernel	Núcleo de posición
 peak	pico
 range	rango
@@ -6612,8 +6612,8 @@ Working out its QK and OV matrices…	Calculando sus matrices QK y OV…
 District	Distrito
 neurons	neuronas
 Reading the corpus…	Leyendo el corpus…
-Fires most on	Se activa más con
-nothing in the corpus fired it	nada en el corpus la activó
+Fires most on	Se activa sobre todo con
+nothing in the corpus fired it	nada en el corpus la ha activado
 MLP districts (neurons clustered by what they write)	Distritos MLP (neuronas agrupadas según lo que escriben)
 key/value groups	grupos clave/valor
 rotary	rotatoria
@@ -6646,7 +6646,7 @@ OV matrix through the unembedding: rows = the token attended to, columns = the t
 districts	distritos
 Choose a part, then focus on it	Elige una parte y enfócala
 Squeeze a part and pull it toward you, or pick it in the tree.	Aprieta una parte y tira de ella hacia ti, o elígela en el árbol.
-nothing smaller to step into	no hay nada más pequeño donde entrar
+nothing smaller to step into	no hay nada más pequeño en lo que entrar
 Two clouds	Dos nubes
 mamba	mamba
 delta	delta
@@ -9449,7 +9449,7 @@ Sequence A	Secuencia A
 Sequence B	Secuencia B
 Showing built-in demo genome (chr1) — open a FASTA, SAM/BAM/CRAM, VCF or GFF/BED file in the Files tab to inspect your own data.	Mostrando el genoma de demostración integrado (chr1) — abre un archivo FASTA, SAM/BAM/CRAM, VCF o GFF/BED en la pestaña Archivos para inspeccionar tus datos.
 This view inspects or runs an open model. Open a local model file, browse Hugging Face or Kaggle, or scan your computer in Model zoo — ModelDive will open right into this view.	Esta vista inspecciona o ejecuta un modelo abierto. Abre un archivo de modelo local, explora Hugging Face o Kaggle, o analiza tu equipo en el Zoo de modelos — ModelDive abrirá directamente esta vista.
-Views that inspect or run a loaded model — click any to preview and open a model	Vistas que inspeccionan o ejecutan un modelo cargado — haz clic en cualquiera para previsualizar y abrir un modelo
+Views that inspect or run a loaded model — click any to preview and open a model	Vistas que examinan o ejecutan un modelo cargado: haz clic en cualquiera para ver cómo es y abrir un modelo
 Welcome screen: open a model from disk, Hugging Face or Kaggle	Pantalla de bienvenida: abre un modelo desde el disco, Hugging Face o Kaggle
 or drop a model on this window	o arrastra un modelo a esta ventana
 Could not save custom block: {}	No se pudo guardar el bloque personalizado: {}
@@ -9548,20 +9548,20 @@ Loading SAE	Cargando SAE
 Loading SAE…	Cargando SAE…
 Select a model file or folder…	Selecciona un archivo o carpeta de modelo…
 What it does	Qué hace
-Transfer your **entire ModelDive workspace** or individual models, reports, notes, sessions, and recipes between machines.\n\n- **Portable Bundles** (`.modeldive.json`) package settings, notes, sessions & recipes in one file.\n- **Zero secrets exported:** API keys and Keychain credentials are **never** written to export files.\n> Tip: You can also drag and drop any `.modeldive.json` bundle straight onto the window.	Transfiere **todo tu espacio de trabajo de ModelDive** o modelos individuales, informes, notas, sesiones y recetas entre equipos.\n\n- **Paquetes portátiles** (`.modeldive.json`) agrupan ajustes, notas, sesiones y recetas en un solo archivo.\n- **Sin exportar secretos:** las claves API y credenciales del llavero **nunca** se escriben en archivos exportados.\n> Consejo: también puedes arrastrar y soltar cualquier paquete `.modeldive.json` directamente en la ventana.
+Transfer your **entire ModelDive workspace** or individual models, reports, notes, sessions, and recipes between machines.\n\n- **Portable Bundles** (`.modeldive.json`) package settings, notes, sessions & recipes in one file.\n- **Zero secrets exported:** API keys and Keychain credentials are **never** written to export files.\n> Tip: You can also drag and drop any `.modeldive.json` bundle straight onto the window.	Transfiere **todo tu espacio de trabajo de ModelDive** o modelos individuales, informes, notas, sesiones y recetas entre equipos.\n\n- **Paquetes portátiles** (`.modeldive.json`) agrupan ajustes, notas, sesiones y recetas en un solo archivo.\n- **Sin exportar secretos:** las claves de API y credenciales del llavero **nunca** se escriben en archivos exportados.\n> Consejo: también puedes arrastrar y soltar cualquier paquete `.modeldive.json` directamente en la ventana.
 Annotations & Notes	Anotaciones y notas
-Annotations & notes ({} items — merges without duplicates)	Anotaciones y notas ({} elementos — se combinan sin duplicados)
+Annotations & notes ({} items — merges without duplicates)	Anotaciones y notas ({} elementos; se combinan sin duplicados)
 Annotations & notes ({})	Anotaciones y notas ({})
 Annotations (Markdown)	Anotaciones (Markdown)
 Applies appearance, language, layout, sampling defaults, and provider URLs. Your Keychain API keys remain untouched.	Aplica apariencia, idioma, diseño, valores predeterminados de muestreo y URLs de proveedores. Tus claves API del llavero permanecen intactas.
 Apply import	Aplicar importación
 Architecture, tensor shapes, dtypes & stats	Arquitectura, formas de tensores, tipos de datos y estadísticas
-Auto-detects .modeldive.json bundles, settings, notes, sessions, recipes, models, datasets, and bio files.	Detecta automáticamente paquetes .modeldive.json, ajustes, notas, sesiones, recetas, modelos, conjuntos de datos y archivos bio.
+Auto-detects .modeldive.json bundles, settings, notes, sessions, recipes, models, datasets, and bio files.	Detecta automáticamente paquetes .modeldive.json, ajustes, notas, sesiones, recetas, modelos, datasets y archivos bio.
 Back up or share your workspace bundle, reports, notes, recipes, models, and datasets.	Haz una copia de seguridad o comparte tu paquete de espacio de trabajo, informes, notas, recetas, modelos y datos.
 Bioinformatics file	Archivo de bioinformática
 Choose file to import…	Elegir archivo para importar…
 Choose what to import:	Elige qué importar:
-Dataset file	Archivo de conjunto de datos
+Dataset file	Archivo de dataset
 Export / convert model weights…	Exportar / convertir pesos del modelo…
 Export bundle…	Exportar paquete…
 Export captured flights as MP4, GIF, or offline HTML	Exportar recorridos grabados como MP4, GIF o HTML sin conexión
@@ -9578,11 +9578,11 @@ Import & Export	Importar y exportar
 Import / Export	Importar / Exportar
 Import by type	Importar por tipo
 Import or export workspace bundles, models, reports, notes & recipes (⇧⌘I / ⇧⌘E)	Importar o exportar paquetes del espacio de trabajo, modelos, informes, notas y recetas (⇧⌘I / ⇧⌘E)
-Imported recipe "{}" into Convert.	Receta "{}" importada en Convertir.
-Imported session "{}".	Sesión "{}" importada.
-Imported settings (existing API keys preserved).	Ajustes importados (se conservan las claves API existentes).
+Imported recipe "{}" into Convert.	Receta «{}» importada en Convertir.
+Imported session "{}".	Sesión «{}» importada.
+Imported settings (existing API keys preserved).	Ajustes importados (se conservan las claves de API existentes).
 Imported {}	Importado {}
-Imported {} new annotations.	Se importaron {} nuevas anotaciones.
+Imported {} new annotations.	Anotaciones nuevas importadas: {}.
 Import…	Importar…
 Includes active workspace selection (prompt, layer, head, token).	Incluye la selección activa del espacio de trabajo (prompt, capa, cabeza, token).
 JSON file exceeds the 32 MB import limit. For large datasets, use JSONL or Parquet.	El archivo JSON supera el límite de importación de 32 MB. Para conjuntos grandes usa JSONL o Parquet.
@@ -9592,37 +9592,37 @@ Model checkpoint / folder	Checkpoint / carpeta de modelo
 Model summary (JSON)	Resumen del modelo (JSON)
 ModelDive Settings	Ajustes de ModelDive
 ModelDive Workspace Bundle	Paquete de espacio de trabajo de ModelDive
-No model is currently open.	No hay ningún modelo abierto actualmente.
+No model is currently open.	No hay ningún modelo abierto.
 Notes, session or recipe	Notas, sesión o receta
 Nothing new to import (everything was already present).	No hay nada nuevo que importar (todo ya estaba presente).
 Open GGUF, Safetensors, ONNX, PyTorch, Core ML…	Abrir GGUF, Safetensors, ONNX, PyTorch, Core ML…
-Open JSONL, CSV, TSV, Parquet, or Arrow in Datasets	Abrir JSONL, CSV, TSV, Parquet o Arrow en Conjuntos de datos
+Open JSONL, CSV, TSV, Parquet, or Arrow in Datasets	Abrir JSONL, CSV, TSV, Parquet o Arrow en Datasets
 Open PDB, mmCIF, FASTA, BAM, CRAM, VCF, or .h5ad	Abrir PDB, mmCIF, FASTA, BAM, CRAM, VCF o .h5ad
 Open a model first to export its HTML report	Abre primero un modelo para exportar su informe HTML
 Open a model first to export its summary	Abre primero un modelo para exportar su resumen
 Opening bioinformatics file…	Abriendo archivo de bioinformática…
-Opening dataset…	Abriendo conjunto de datos…
+Opening dataset…	Abriendo dataset…
 Opening model…	Abriendo modelo…
 Portable backup of your workspace — secrets and API keys are never included.	Copia portátil de tu espacio de trabajo — nunca incluye secretos ni claves API.
 Press Esc to skip	Pulsa Esc para omitir
 Quantisation Recipe	Receta de cuantización
-Quantisation recipe "{}". Importing adds it to Convert → Quantise saved recipes.	Receta de cuantización "{}". Al importar se añade a recetas guardadas en Convertir → Cuantizar.
+Quantisation recipe "{}". Importing adds it to Convert → Quantise saved recipes.	Receta de cuantización «{}». Al importarla se añade a las recetas guardadas de Convertir → Cuantizar.
 Quantisation recipes ({} recipes)	Recetas de cuantización ({} recetas)
 Quantisation recipes ({})	Recetas de cuantización ({})
 Quantise or export to GGUF, MLX, or Hugging Face	Cuantizar o exportar a GGUF, MLX o Hugging Face
 Quick single-item exports	Exportaciones rápidas de un elemento
-Recordings & HTML replays…	Grabaciones y repeticiones HTML…
-Replay intro	Repetir intro
-Replay launch intro	Repetir intro de inicio
+Recordings & HTML replays…	Grabaciones y repeticiones en HTML…
+Replay intro	Repetir la introducción
+Replay launch intro	Repetir la introducción de inicio
 Restore settings, notes, sessions & recipes (.modeldive.json)	Restaurar ajustes, notas, sesiones y recetas (.modeldive.json)
 Sanitized settings.json without secrets	settings.json depurado sin secretos
 Saved Session	Sesión guardada
 Saved sessions ({} sessions)	Sesiones guardadas ({} sesiones)
 Saved sessions ({})	Sesiones guardadas ({})
 Self-contained offline safety, provenance & card report	Informe autónomo sin conexión de seguridad, procedencia y ficha
-Session "{}" (view: {}). Importing saves it to your sessions library and restores its selection.	Sesión "{}" (vista: {}). Al importar se guarda en tu biblioteca de sesiones y restaura su selección.
+Session "{}" (view: {}). Importing saves it to your sessions library and restores its selection.	Sesión «{}» (vista: {}). Al importarla se guarda en tu biblioteca de sesiones y se restaura su selección.
 Settings & preferences	Ajustes y preferencias
-Settings & preferences (preserves existing API keys)	Ajustes y preferencias (conserva las claves API existentes)
+Settings & preferences (preserves existing API keys)	Ajustes y preferencias (conserva las claves de API existentes)
 Settings (JSON)	Ajustes (JSON)
 Smart Import	Importación inteligente
 Stream remote models and datasets straight from the Hub	Transmitir modelos y conjuntos de datos remotos directamente desde el Hub
@@ -9632,56 +9632,56 @@ Workspace Bundle (.modeldive.json)	Paquete de espacio de trabajo (.modeldive.jso
 Workspace bundle	Paquete de espacio de trabajo
 settings	ajustes
 {} recipes	{} recetas
-3-D World	Mundo 3-D
+3-D World	Mundo 3D
 Agent Lab	Laboratorio de agentes
 Architecture Map	Mapa de arquitectura
 Concept Search	Búsqueda de concepto
 Cost & Carbon	Coste y carbono
-Data Prep	Preparación de datos
-Dataset Link	Enlace de dataset
+Data Prep	Preparar datos
+Dataset Link	Enlace del dataset
 Embedding Space	Espacio de embeddings
 Franken-Model	Modelo Frankenstein
 Live Network	Red en vivo
 Logit Lens	Lente de logits
-Loss Landscape	Paisaje de pérdida
+Loss Landscape	Paisaje de la pérdida
 Model Card	Ficha del modelo
 Model Surgery	Cirugía de modelos
 Model Zoo	Zoo de modelos
 Neuron Biographies	Biografías de neuronas
-Red-Team Bench	Banco red-team
-Script Console	Consola del script
+Red-Team Bench	Pruebas de red team
+Script Console	Consola de scripts
 Text-to-Text	Texto a texto
 Thought Timeline	Línea temporal del pensamiento
 Tokenization Space	Espacio de tokenización
 Training Runs	Ejecuciones de entrenamiento
 Watch Mode	Modo vigilancia
-What-If Lab	Laboratorio de hipótesis
+What-If Lab	Laboratorio «¿y si…?»
 Model Sonification	Sonido del modelo
-Privacy & Memorisation	Memorización y privacidad
-Token Inspector	Inspeccionar tokens
-Explain Screen	Explicar esta pantalla
-Guided Labs	Investigaciones guiadas
+Privacy & Memorisation	Privacidad y memorización
+Token Inspector	Inspector de tokens
+Explain Screen	Explicar la pantalla
+Guided Labs	Laboratorios guiados
 Training Code	Cómo aprende
-Paper Figures	Modo artículo
+Paper Figures	Figuras para artículos
 Checkpoint Timeline	Máquina del tiempo
 API & MCP Server	Servidor API y MCP
 Activation Patching	Parcheo de activaciones
 Architecture Designer	Diseñador de arquitectura
 Attention Heads	Cabezas de atención
-Clear filter	Limpiar filtro
+Clear filter	Quitar filtro
 Close model	Cerrar modelo
-Collapse all sections	Contraer todas las secciones
+Collapse all sections	Plegar todas las secciones
 Data & Bio	Datos y Bio
 Deploy & Export	Desplegar y exportar
 Eval Suites	Suites de evaluación
-Expand all sections	Expandir todas las secciones
+Expand all sections	Desplegar todas las secciones
 Failure Analysis	Análisis de fallos
 Fine-Tune & Train	Ajuste fino y entrenamiento
 Graph (GNN)	Grafo (GNN)
 Interactive Tutorial	Tutorial interactivo
 Interpret	Interpretar
 Linear Probes	Sondas lineales
-Listen (Speech)	Escuchar (Voz)
+Listen (Speech)	Escuchar (voz)
 Live Galaxy	Galaxia en vivo
 Loaded Models	Modelos cargados
 Math & Equations	Matemáticas y ecuaciones
@@ -9692,16 +9692,16 @@ No matching views	Sin vistas coincidentes
 Node Pipeline	Flujo de nodos
 Quantise & Convert	Cuantizar y convertir
 Recurrent State	Estado recurrente
-SAE Features	Características SAE
+SAE Features	Características del SAE
 Speak (TTS)	Hablar (TTS)
-Steering Vectors	Vectores de dirección
+Steering Vectors	Vectores de steering
 System & Hardware	Sistema y hardware
 Trust & Safety	Confianza y seguridad
-Upstream Releases	Lanzamientos upstream
-VR / WebXR Headset	Visor VR / WebXR
-Vision (See)	Visión (Ver)
+Upstream Releases	Versiones publicadas
+VR / WebXR Headset	Visor de RV / WebXR
+Vision (See)	Visión (ver)
 Weight Editor	Editor de pesos
-Weight Health	Salud de pesos
+Weight Health	Salud de los pesos
 Workspace	Espacio de trabajo
 1,041 Algorithms	1.041 algoritmos
 3-D protein structure (P04637)	Estructura proteica 3D (P04637)
@@ -9715,10 +9715,10 @@ Drag capabilities from the left palette or load a ready-made template:	Arrastra 
 Drop a model or .modeldive.json bundle, or press ⌘V to paste any Hugging Face URL	Suelta un modelo o paquete .modeldive.json, o pulsa ⌘V para pegar cualquier URL de Hugging Face
 Fits comfortably in {}	Cabe con holgura en {}
 Fits in {} (~{} tok/s)	Cabe en {} (~{} tok/s)
-Found on this computer	Encontrado en este equipo
-Hardware fit	Ajuste de hardware
+Found on this computer	Encontrado en este ordenador
+Hardware fit	Compatibilidad con el hardware
 Interp	Interp.
-Larger than {} — streams from disk	Mayor que {} — transmite desde disco
+Larger than {} — streams from disk	Más grande que {}: se lee desde el disco
 Live Agent Trace Graph	Grafo de traza del agente en vivo
 Offline interactive CS & AI lab	Laboratorio interactivo offline de informática e IA
 Press Patch above to sweep every (layer, token) position and pinpoint where the clean answer is causally restored.	Pulsa Parchear arriba para barrer cada posición (capa, token) y localizar exactamente dónde se restaura causalmente la respuesta limpia.
@@ -9729,12 +9729,12 @@ Ready to run activation patching	Listo para ejecutar parcheo de activaciones
 Start a Node Pipeline	Iniciar un flujo de nodos
 Steering Strength	Fuerza de dirección
 Stream live LLM from Hub	Transmitir LLM en vivo desde Hub
-Tight fit in {} — try Q4_K_M	Ajustado en {} — prueba Q4_K_M
+Tight fit in {} — try Q4_K_M	Cabe justo en {}; prueba Q4_K_M
 Try in one click	Probar en un clic
 Walk from tokens and embeddings up the layer tower into logit space and the live sampler landscape, with doors into weight, training, and dataset rooms.	Camina desde los tokens y embeddings por la torre de capas hasta el espacio de logits y el paisaje del muestreador en vivo, con puertas a las salas de pesos, entrenamiento y datos.
 3-D Structure	Estructura 3D
 Automatic updates	Actualizaciones automáticas
-Bioinformatics, 3-D proteins, datasets, and interactive algorithms	Bioinformática, proteínas 3D, conjuntos de datos y algoritmos interactivos
+Bioinformatics, 3-D proteins, datasets, and interactive algorithms	Bioinformática, proteínas 3D, datasets y algoritmos interactivos
 Bundle measurements and notes into a reproducible Markdown, LaTeX, or HTML report.	Agrupa mediciones y notas en un informe reproducible en Markdown, LaTeX o HTML.
 Calm starter workspace with the essential everyday tools	Espacio de inicio despejado con las herramientas esenciales del día a día
 Check GitHub Releases once a day for newer desktop versions of ModelDive.	Comprueba una vez al día en GitHub Releases si hay una versión más nueva de ModelDive.
@@ -9747,18 +9747,18 @@ Checking for updates	Buscando actualizaciones
 Choose LoRA, QLoRA, or DPO, click Estimate to verify memory, then Start.	Elige LoRA, QLoRA o DPO, pulsa Estimar para comprobar memoria y luego Iniciar.
 Close split view (⌘\\)	Cerrar vista dividida (⌘\\)
 Compare a protein (AlphaFold vs PDB)	Comparar una proteína (AlphaFold vs. PDB)
-Compare clean vs. corrupted prompts to pinpoint the exact causal (layer, token) bottleneck.	Compara prompts limpios y alterados para ubicar el cuello de botella causal exacto (capa, token).
+Compare clean vs. corrupted prompts to pinpoint the exact causal (layer, token) bottleneck.	Compara prompts limpios y alterados para localizar el punto causal exacto (capa, token).
 Completed recently	Completadas recientemente
 Contrast a positive/negative concept at that layer and compare plain vs. steered generations.	Contrasta un concepto positivo/negativo en esa capa y compara la generación normal con la dirigida.
-Datasets & Tracks	Datos y pistas
+Datasets & Tracks	Datasets y pistas
 Dedicated VRAM	VRAM dedicada
 Download & open v{}	Descargar y abrir v{}
 Downloaded & verified {}	Descargado y verificado {}
 Downloading & verifying installer…	Descargando y verificando el instalador…
 Downloading ModelDive update	Descargando actualización de ModelDive
 Downloading…	Descargando…
-Enter your prompt and see which layer first flips toward the wrong answer.	Escribe tu prompt y observa qué capa se desvía primero hacia la respuesta incorrecta.
-Every stored run, to compare two of the same kind or export a report	Todas las ejecuciones guardadas para comparar dos iguales o exportar un informe
+Enter your prompt and see which layer first flips toward the wrong answer.	Escribe tu prompt y observa qué capa se inclina primero hacia la respuesta incorrecta.
+Every stored run, to compare two of the same kind or export a report	Todas las ejecuciones guardadas, para comparar dos del mismo tipo o exportar un informe
 Explain what {} is showing right now.	Explica qué está mostrando {} ahora mismo.
 Exported research report to {}	Informe de investigación exportado a {}
 Find why a model got it wrong	Descubrir por qué falló un modelo
@@ -9774,23 +9774,23 @@ Inspect data, estimate VRAM for LoRA/DPO, evaluate, and export GGUF	Inspecciona 
 Installed: ModelDive v{}	Instalado: ModelDive v{}
 Jobs	Tareas
 Jobs & downloads	Tareas y descargas
-Jobs & downloads queue: pause, resume, or cancel transfers and background tasks	Cola de tareas y descargas: pausar, reanudar o cancelar transferencias y procesos
+Jobs & downloads queue: pause, resume, or cancel transfers and background tasks	Cola de tareas y descargas: pausa, reanuda o cancela transferencias y tareas en segundo plano
 Jobs ({})	Tareas ({})
-Load 3-D structure colored by pLDDT, inspect PAE domains, and align to experimental PDB	Carga la estructura 3D por pLDDT, analiza dominios PAE y alinea con PDB experimental
+Load 3-D structure colored by pLDDT, inspect PAE domains, and align to experimental PDB	Carga la estructura 3D coloreada por pLDDT, examina los dominios PAE y alinéala con la estructura experimental de PDB
 Load and clean your JSONL conversations or preference pairs before training.	Carga y limpia tus conversaciones JSONL o pares de preferencias antes de entrenar.
 Load built-in demo model (Instant)	Cargar modelo demo integrado (instantáneo)
-Look inside the model: logit lens, attention, circuits, patching, steering, and features	Mira dentro del modelo: logit lens, atención, circuitos, patching, dirección y características
+Look inside the model: logit lens, attention, circuits, patching, steering, and features	Mira dentro del modelo: lente de logits, atención, circuitos, parcheo, steering y características
 Merge your adapter or quantise the tuned weights to GGUF or MLX for deployment.	Fusiona tu adaptador o cuantiza los pesos ajustados a GGUF o MLX para desplegarlos.
-ModelDive {} is available — click to download & install	ModelDive {} está disponible — haz clic para descargar e instalar
+ModelDive {} is available — click to download & install	ModelDive {} está disponible: haz clic para descargarlo e instalarlo
 ModelDive {} is available!	¡ModelDive {} está disponible!
 Next step →	Siguiente paso →
 No active downloads or background jobs.	No hay descargas ni tareas en segundo plano activas.
 Open FASTA, VCF, or tabular assay annotations to pair with your structural view.	Abre archivos FASTA, VCF o anotaciones tabulares junto a la vista estructural.
-Open a synced side-by-side companion view (⌘\\)	Abrir vista complementaria sincronizada en paralelo (⌘\\)
+Open a synced side-by-side companion view (⌘\\)	Abrir al lado una segunda vista sincronizada (⌘\\)
 Open any AI model file or folder — or try the built-in instant demo to explore live chat, attention, quantisation, and 3-D views right away.	Abre cualquier archivo o carpeta de modelo de IA, o prueba la demo instantánea integrada para explorar chat en vivo, atención, cuantización y vistas 3D al instante.
-Orbit the 3-D structure colored by pLDDT confidence or InterPro functional domains.	Orbita la estructura 3D coloreada por confianza pLDDT o dominios funcionales InterPro.
-Paused — resumes right where it stopped	En pausa — se reanuda justo donde se detuvo
-Pick Input, choose GGUF Q4_K_M or MLX 4-bit, review the live size estimate, and click Quantise.	Elige Entrada, selecciona GGUF Q4_K_M o MLX 4-bit, revisa el tamaño estimado y pulsa Cuantizar.
+Orbit the 3-D structure colored by pLDDT confidence or InterPro functional domains.	Gira alrededor de la estructura 3D, coloreada por confianza pLDDT o por dominios funcionales de InterPro.
+Paused — resumes right where it stopped	En pausa: se reanuda justo donde se detuvo
+Pick Input, choose GGUF Q4_K_M or MLX 4-bit, review the live size estimate, and click Quantise.	Elige la entrada, selecciona GGUF Q4_K_M o MLX de 4 bits, revisa el tamaño estimado y pulsa «Cuantizar».
 Release notes	Notas de la versión
 Research report (HTML / PDF)	Informe de investigación (HTML / PDF)
 Research report (Markdown)	Informe de investigación (Markdown)
@@ -9801,16 +9801,16 @@ Search all views, workflows, and actions (⌘K)	Buscar todas las vistas, flujos 
 Self-contained report with charts, prompt, layer/head, runs & notes	Informe autónomo con gráficos, prompt, capa/cabeza, ejecuciones y notas
 Show all 96 pro tools →	Mostrar las 96 herramientas pro →
 Show all 96 pro views in the sidebar	Mostrar las 96 vistas profesionales en la barra lateral
-Shrink a model for my computer	Reducir un modelo para mi equipo
+Shrink a model for my computer	Reducir un modelo para mi ordenador
 Simple	Simple
 Software updates	Actualizaciones de software
-Split pair	Dividir vista
+Split pair	Abrir en paralelo
 Step {}/{}	Paso {}/{}
 Stream Qwen2.5-0.5B	Transmitir Qwen2.5-0.5B
 Swap left and right views	Intercambiar vistas izquierda y derecha
 Synced	Sincronizado
-Trace layer predictions, inspect attention heads, patch causally, then steer	Rastrea predicciones por capa, inspecciona atención, aplica patching causal y dirige
-Try Demo Model (Instant)	Probar modelo demo (instantáneo)
+Trace layer predictions, inspect attention heads, patch causally, then steer	Sigue las predicciones capa a capa, examina las cabezas de atención, aplica parches causales y luego dirige el modelo
+Try Demo Model (Instant)	Probar el modelo de demostración (al instante)
 Try this view immediately with ModelDive's built-in tiny Transformer (<1 MB, instant & offline), or open any local or Hugging Face model.	Prueba esta vista al instante con el pequeño Transformer integrado de ModelDive (<1 MB, sin conexión), o abre cualquier modelo local o de Hugging Face.
 Unified memory	Memoria unificada
 Update check failed: {}	Error al buscar actualizaciones: {}
@@ -9967,7 +9967,7 @@ votes	votos
  · ETA {}	 · ETA {}
  · domain {}	 · dominio {}
  · pLDDT {}	 · pLDDT {}
-### Getting Started\n- **Open a model…**: Memory-maps local `GGUF`, `Safetensors`, `ONNX`, `PyTorch`, `MLX`, or `CoreML` files in milliseconds.\n- **Try Demo Model (Instant)**: Generates a real 4-layer Transformer (<1 MB) offline in 0.1 s so every view works right away.\n- **What do you want to do?**: Pick any goal to launch a step-by-step guided strip across the exact views you need.\n> Press `⌘K` anytime to jump to any tool by typing plain English, or `⌘V` to paste a Hugging Face URL.	### Primeros pasos\n- **Abrir un modelo…**: Mapea en memoria archivos locales `GGUF`, `Safetensors`, `ONNX`, `PyTorch`, `MLX` o `CoreML` en milisegundos.\n- **Probar modelo demo (Instantáneo)**: Genera sin conexión un Transformer real de 4 capas (<1 MB) en 0,1 s para que todas las vistas funcionen de inmediato.\n- **¿Qué quieres hacer?**: Elige cualquier objetivo para abrir una guía paso a paso por las vistas exactas que necesitas.\n> Pulsa `⌘K` en cualquier momento para ir a cualquier herramienta escribiendo lenguaje natural, o `⌘V` para pegar una URL de Hugging Face.
+### Getting Started\n- **Open a model…**: Memory-maps local `GGUF`, `Safetensors`, `ONNX`, `PyTorch`, `MLX`, or `CoreML` files in milliseconds.\n- **Try Demo Model (Instant)**: Generates a real 4-layer Transformer (<1 MB) offline in 0.1 s so every view works right away.\n- **What do you want to do?**: Pick any goal to launch a step-by-step guided strip across the exact views you need.\n> Press `⌘K` anytime to jump to any tool by typing plain English, or `⌘V` to paste a Hugging Face URL.	### Primeros pasos\n- **Abrir un modelo…**: Abre archivos locales `GGUF`, `Safetensors`, `ONNX`, `PyTorch`, `MLX` o `CoreML` en milisegundos, sin cargarlos enteros en memoria.\n- **Probar el modelo de demostración (al instante)**: Genera sin conexión un Transformer real de 4 capas (<1 MB) en 0,1 s para que todas las vistas funcionen de inmediato.\n- **¿Qué quieres hacer?**: Elige un objetivo para abrir una guía paso a paso por las vistas exactas que necesitas.\n> Pulsa `⌘K` en cualquier momento para ir a cualquier herramienta con tus propias palabras, o `⌘V` para pegar una URL de Hugging Face.
 0 Crates	0 crates
 1,041 Algos	1.041 algoritmos
 25 Langs	25 idiomas
@@ -9984,7 +9984,7 @@ An example produced no tokens.	Un ejemplo no produjo ningún token.
 Animated CS + AlphaFold Bio	Informática animada + AlphaFold Bio
 Applies appearance, language, layout, and sampling defaults. Provider URLs, server exposure, and Keychain API keys remain untouched.	Aplica apariencia, idioma, diseño y valores de muestreo. Las URL de proveedores, la exposición del servidor y las claves del Llavero no se modifican.
 Attention · L{}	Atención · C{}
-Back up or share your settings, notes, sessions, recipes, reports, models, and datasets.	Haz copias de seguridad o comparte ajustes, notas, sesiones, recetas, informes, modelos y conjuntos de datos.
+Back up or share your settings, notes, sessions, recipes, reports, models, and datasets.	Haz copias de seguridad o comparte ajustes, notas, sesiones, recetas, informes, modelos y datasets.
 CellGemma Perturb	Perturbación CellGemma
 Claude & agent tools	Herramientas de Claude y agentes
 Collecting experiment history and notes	Recopilando historial de experimentos y notas
@@ -10029,16 +10029,16 @@ No layer states were recorded.	No se registraron estados de capas.
 Opening bioinformatics file	Abriendo archivo bioinformático
 Opening demo model	Abriendo modelo demo
 PDB comparison failed ({}): {}	Error al comparar con PDB ({}): {}
-Portable backup of settings, notes, sessions & recipes — secrets and API keys are never included.	Copia portátil de ajustes, notas, sesiones y recetas — nunca se incluyen secretos ni claves API.
+Portable backup of settings, notes, sessions & recipes — secrets and API keys are never included.	Copia portátil de ajustes, notas, sesiones y recetas; nunca incluye secretos ni claves de API.
 Preparing demo model	Preparando modelo demo
-Press Enter again to confirm: {}	Pulsa Enter de nuevo para confirmar: {}
+Press Enter again to confirm: {}	Pulsa Intro otra vez para confirmar: {}
 Pure native Rust engine	Motor Rust nativo puro
 RAM {}	RAM {}
 Reading plugins	Leyendo complementos
 Report exported	Informe exportado
 Restore active workspace selection (prompt, layer, head, token)	Restaurar la selección activa del espacio de trabajo (prompt, capa, cabeza, token)
 Safety scan complete	Escaneo de seguridad completado
-Scanning model and building report…	Escaneando modelo y generando informe…
+Scanning model and building report…	Analizando el modelo y generando el informe…
 Scanning model files	Escaneando archivos del modelo
 Target token id is outside the model vocabulary.	El ID del token objetivo está fuera del vocabulario del modelo.
 Temperature: {}	Temperatura: {}
@@ -10064,46 +10064,46 @@ mutation sensitivity {} (mean |Δ log p|)	sensibilidad a mutaciones {} (media |�
 n < 2	n < 2
 strand	hebra
 workspace selection	selección del espacio de trabajo
-{} background jobs are still running — close again within 5 s to quit anyway.	Aún hay {} tareas en segundo plano — vuelve a cerrar en 5 s para salir de todos modos.
+{} background jobs are still running — close again within 5 s to quit anyway.	Tareas en segundo plano aún en marcha: {}. Vuelve a cerrar antes de 5 s para salir de todos modos.
 {} · {} residues	{} · {} residuos
 ⚡ Opens in < 50 ms	⚡ Se abre en < 50 ms
 AST, CLAP (HTSAT + RoBERTa zero-shot audio–text), and wav2vec 2.0 / HuBERT / WavLM classification and embeddings run natively; BEATs and the omni audio towers not yet	AST, CLAP (audio–texto zero-shot HTSAT + RoBERTa) y clasificación y embeddings de wav2vec 2.0 / HuBERT / WavLM se ejecutan de forma nativa; BEATs y las torres de audio omni aún no
 A language model over proteins, DNA or single-cell gene programs (ESM-2, Nucleotide Transformer, CellGemma).	Un modelo de lenguaje sobre proteínas, ADN o programas génicos unicelulares (ESM-2, Nucleotide Transformer, CellGemma).
 ESM-2 protein language models (masked-LM, contacts, mutation scan, embeddings), DNA/gene encoders (DNABERT, Nucleotide Transformer, scBERT), and CellGemma single-cell perturbation models run natively; ESMFold, ESM-1b and Evo models are inspect only	Los modelos de lenguaje proteico ESM-2 (LM enmascarado, contactos, escaneo de mutaciones, embeddings), codificadores de ADN/genes (DNABERT, Nucleotide Transformer, scBERT) y modelos de perturbación unicelular CellGemma se ejecutan de forma nativa; ESMFold, ESM-1b y Evo son solo de inspección
-A blueprint of how data flows from input tokens through layers to the final next-word guess.	Un plano de cómo fluyen los datos desde los tokens de entrada por las capas hasta la siguiente palabra.
+A blueprint of how data flows from input tokens through layers to the final next-word guess.	Un plano de cómo pasan los datos desde los tokens de entrada, capa a capa, hasta la predicción de la siguiente palabra.
 A model's identity card: how many parameters (weights) and stacked layers make up its brain.	La ficha de identidad del modelo: cuántos parámetros (pesos) y capas apiladas forman su cerebro.
 AI reads numbers, not letters. Every coloured piece below is one token ID fed into the network.	La IA lee números, no letras. Cada pieza de color abajo es un ID de token que entra en la red.
 Active workspace modules	Módulos activos del espacio de trabajo
 All 96 views, full controls, and telemetry in the top and status bars.	Las 96 vistas, todos los controles y telemetría en las barras superior y de estado.
-AlphaFold 3-D Proteins, Genomics, Datasets, Datasets 3-D & Recordings	Proteínas 3D de AlphaFold, genómica, conjuntos de datos, datos 3D y grabaciones
-Attention & Inside Layers	Atención y Capas Internas
+AlphaFold 3-D Proteins, Genomics, Datasets, Datasets 3-D & Recordings	Proteínas 3D de AlphaFold, genómica, datasets, datos 3D y grabaciones
+Attention & Inside Layers	Atención e interior de las capas
 Back to Overview	Volver a Resumen
 Balanced	Equilibrado
 Beginner guides	Guías para principiantes
-Bio & Science	Bio y Ciencia
+Bio & Science	Bio y ciencia
 Bioinformatics & Science	Bioinformática y ciencia
 Bioinformatics & science	Bioinformática y ciencia
-Brighter squares show which earlier words the model looked back at to understand the current word.	Los cuadros más brillantes muestran qué palabras anteriores revisó el modelo para entender la actual.
+Brighter squares show which earlier words the model looked back at to understand the current word.	Los cuadros más brillantes muestran a qué palabras anteriores miró el modelo para entender la actual.
 Browse animated cards for tokens, attention, weights, softmax, and 100+ ML concepts.	Explora tarjetas animadas de tokens, atención, pesos, softmax y más de 100 conceptos de ML.
-Build & Train	Crear y Entrenar
-Build a Net	Construir una Red
+Build & Train	Crear y entrenar
+Build a Net	Construir una red
 Build, Quantise & Train	Crear, cuantizar y entrenar
 Builder	Constructor
 Building with AI	Construir con IA
 Built-in offline Demo AI and compact 0.5B–3B models will run smoothly.	La IA de demostración integrada sin conexión y modelos compactos de 0.5B–3B funcionarán con fluidez.
 Calm	Tranquilo
-Calm, focused workspace with essential tools — zero distractions.	Espacio tranquilo y enfocado con las herramientas esenciales — sin distracciones.
-Changes preview live right behind this window — switch anything anytime.	Los cambios se previsualizan en vivo detrás de esta ventana; cámbialos cuando quieras.
+Calm, focused workspace with essential tools — zero distractions.	Un espacio tranquilo con las herramientas esenciales, sin distracciones.
+Changes preview live right behind this window — switch anything anytime.	Los cambios se ven al momento detrás de esta ventana; modifica lo que quieras cuando quieras.
 Chat, Live Galaxy, System & Hardware, Benchmarks & local API Server	Chat, Galaxia en vivo, Sistema y hardware, Benchmarks y servidor API local
-Check Hardware	Revisar Hardware
+Check Hardware	Revisar el hardware
 Check hardware fit, quantise to smaller sizes, train & fine-tune	Comprueba hardware, cuantiza a menor tamaño, entrena y ajusta
-Checks whether this model fits comfortably in your computer's RAM and GPU before you run or train it.	Comprueba si este modelo cabe cómodamente en la RAM y GPU de tu equipo antes de ejecutarlo o entrenarlo.
+Checks whether this model fits comfortably in your computer's RAM and GPU before you run or train it.	Comprueba si este modelo cabe con holgura en la RAM y la GPU de tu ordenador antes de ejecutarlo o entrenarlo.
 Choose which screen opens right after setup.	Elige qué pantalla se abre justo después de configurar.
 Choose which toolkits stay visible in Simple mode and on Home.	Elige qué conjuntos de herramientas quedan visibles en modo Simple y en Inicio.
 Continue	Continuar
 Creative	Creativo
 Creativity	Creatividad
-Current profile: {} · {} — click to re-run setup	Perfil actual: {} · {} — haz clic para reconfigurar
+Current profile: {} · {} — click to re-run setup	Perfil actual: {} · {} (haz clic para reconfigurar)
 Customise what you need	Personaliza lo que necesitas
 Details	Detalles
 Detected hardware	Hardware detectado
@@ -10112,41 +10112,41 @@ Download on GitHub	Descargar en GitHub
 Download package directly from GitHub Releases	Descarga el paquete directamente desde GitHub Releases
 Download, verify SHA-256, and install ModelDive v{}	Descargar, verificar SHA-256 e instalar ModelDive v{}
 Drag to orbit a 3-D model of the network's layers. Each glowing block is a real tensor inside the file.	Arrastra para orbitar un modelo 3D de las capas. Cada bloque brillante es un tensor real del archivo.
-Each token lives as a point in space — words with similar meanings sit close together.	Cada token vive como un punto en el espacio — palabras con significados parecidos están cerca.
+Each token lives as a point in space — words with similar meanings sit close together.	Cada token es un punto en el espacio: las palabras con significados parecidos quedan cerca.
 Enable layer guesses	Activar predicciones por capa
-Every formula here is tied to real numbers from the open model — switch tabs to step through layer math.	Cada fórmula usa números reales del modelo abierto — cambia de pestaña para recorrer las matemáticas.
+Every formula here is tied to real numbers from the open model — switch tabs to step through layer math.	Cada fórmula usa números reales del modelo abierto; cambia de pestaña para recorrer las cuentas de cada capa.
 Everything below is tuned for your needs and this device — you can re-open setup anytime.	Todo está ajustado a tus necesidades y a este equipo; puedes volver a abrir la configuración cuando quieras.
 Experience	Experiencia
 Explain this term simply with a concrete example.	Explica este término de forma sencilla con un ejemplo concreto.
 Explore 100+ visual AI glossary cards and animated ML algorithms	Explora más de 100 tarjetas visuales del glosario de IA y algoritmos de ML animados
-Explore AlphaFold 3-D proteins, genomics, datasets & single-cell models	Explora proteínas 3D de AlphaFold, genómica, conjuntos de datos y modelos unicelulares
-Explore architecture maps, attention, logit lens & layer diagnostics	Explora mapas de arquitectura, atención, logit lens y diagnósticos de capas
+Explore AlphaFold 3-D proteins, genomics, datasets & single-cell models	Explora proteínas 3D de AlphaFold, genómica, datasets y modelos de célula única
+Explore architecture maps, attention, logit lens & layer diagnostics	Explora mapas de arquitectura, atención, lente de logits y diagnóstico de capas
 Focused	Enfocado
-Follow every predicted word and probability in slow motion	Sigue cada palabra predicha y su probabilidad en cámara lenta
+Follow every predicted word and probability in slow motion	Sigue cada palabra predicha y su probabilidad a cámara lenta
 Full speed	Velocidad máxima
 GPU · {}	GPU · {}
 Goal	Objetivo
 Great for 1B–8B local models and smooth interactive inspections.	Ideal para modelos locales de 1B–8B e inspecciones interactivas fluidas.
 Guided interactive lessons, visual glossary, live AI brain & ML algorithms	Lecciones interactivas guiadas, glosario visual, cerebro de IA en vivo y algoritmos de ML
 Hide beginner guides (turn back on anytime in Settings)	Ocultar guías para principiantes (vuelve a activarlas cuando quieras en Ajustes)
-Hover the grid to see which earlier words the model focused on when picking the next word.	Pasa el cursor sobre la cuadrícula para ver en qué palabras anteriores se centró el modelo.
-How Words Become Numbers	Cómo las Palabras se Vuelven Números
-How an AI thinks (5-min lab)	Cómo piensa una IA (lab de 5 min)
-How familiar are you with ML & AI?	¿Qué tan familiarizado estás con ML e IA?
-How fast words stream while watching the model think.	Qué tan rápido fluyen las palabras mientras ves pensar al modelo.
+Hover the grid to see which earlier words the model focused on when picking the next word.	Pasa el cursor por la cuadrícula para ver en qué palabras anteriores se fijó el modelo al elegir la siguiente.
+How Words Become Numbers	Cómo las palabras se convierten en números
+How an AI thinks (5-min lab)	Cómo piensa una IA (práctica de 5 min)
+How familiar are you with ML & AI?	¿Cuánto sabes de ML e IA?
+How fast words stream while watching the model think.	A qué velocidad aparecen las palabras mientras ves pensar al modelo.
 Hub cache	Caché del Hub
-Inspect & Debug	Inspeccionar y Depurar
+Inspect & Debug	Inspeccionar y depurar
 Inspect & Interpret	Inspeccionar e interpretar
 Inspect 3-D AlphaFold protein structures and biological AI models right on your computer.	Inspecciona estructuras proteicas 3D de AlphaFold y modelos biológicos de IA en tu equipo.
 Installed v{} → latest v{} on GitHub Releases	Instalada v{} → última v{} en GitHub Releases
-Interactive Course & ML Algorithms	Curso Interactivo y Algoritmos de ML
-Interactive Tutorial, Glossary, Explain Screen, Guided Labs & 1,041 Algorithms	Tutorial interactivo, glosario, explicar pantalla, laboratorios guiados y 1.041 algoritmos
-Just starting out	Recién comenzando
+Interactive Course & ML Algorithms	Curso interactivo y algoritmos de ML
+Interactive Tutorial, Glossary, Explain Screen, Guided Labs & 1,041 Algorithms	Tutorial interactivo, glosario, explicación de pantalla, laboratorios guiados y 1.041 algoritmos
+Just starting out	Acabo de empezar
 Learn & Interactive Labs	Aprender y laboratorios interactivos
 Learn ML & AI	Aprender ML e IA
 Learn ML math & algorithms visually	Aprende matemáticas y algoritmos de ML visualmente
 Learn how ML & AI work	Aprender cómo funcionan ML e IA
-Learning & studying	Aprendiendo y estudiando
+Learning & studying	Aprendo y estudio
 Live token speed	Velocidad de tokens en vivo
 Look inside & debug models	Mirar dentro y depurar modelos
 ML & AI	ML e IA
@@ -10155,16 +10155,16 @@ MP4 recording is currently available on macOS	La grabación en MP4 está disponi
 Maximise	Maximizar
 Maximum local disk space used to cache streamed Hugging Face weights.	Espacio máximo en disco local usado para guardar en caché los pesos transmitidos desde Hugging Face.
 Mechanistic interpretability, tensors, circuits & full controls	Interpretabilidad mecanicista, tensores, circuitos y control completo
-Meet a Neural Network	Conoce una Red Neuronal
+Meet a Neural Network	Conoce una red neuronal
 Minimise	Minimizar
 ModelDive v{} is available	ModelDive v{} está disponible
-Monitor GitHub Releases on launch and in the background for newer desktop versions of ModelDive.	Comprueba GitHub Releases al iniciar y en segundo plano para buscar versiones nuevas de ModelDive.
+Monitor GitHub Releases on launch and in the background for newer desktop versions of ModelDive.	Busca versiones nuevas de ModelDive en GitHub Releases al iniciar y en segundo plano.
 More sampling controls (Advanced)	Más controles de muestreo (Avanzado)
 NVIDIA GPU detected, but the NVIDIA CUDA driver was not found. Install the NVIDIA driver and CUDA Toolkit to enable GPU acceleration.	Se detectó una GPU NVIDIA, pero no se encontró el controlador NVIDIA CUDA. Instala el controlador NVIDIA y el CUDA Toolkit para activar la aceleración por GPU.
 NVIDIA driver detected (CUDA {}), but CUDA cuBLAS libraries were not found. Install the NVIDIA CUDA Toolkit to enable GPU acceleration.	Se detectó un controlador NVIDIA (CUDA {}), pero no se encontraron las bibliotecas CUDA cuBLAS. Instala el NVIDIA CUDA Toolkit para activar la aceleración por GPU.
-New to ML & AI — plain-English guides, calm layout, no jargon	Nuevo en ML e IA — guías claras, diseño tranquilo y sin jerga
+New to ML & AI — plain-English guides, calm layout, no jargon	Acabo de llegar al ML y la IA: guías claras, diseño tranquilo y sin jerga
 Next: Attention	Siguiente: Atención
-Next: Logit lens	Siguiente: Logit lens
+Next: Logit lens	Siguiente: Lente de logits
 Next: State	Siguiente: Estado
 Next: Tokenizer	Siguiente: Tokenizador
 Next: Watch Live	Siguiente: Ver en vivo
@@ -10173,24 +10173,24 @@ No probe runs yet. Train probes in Interpret → Linear Probes; their statistics
 Onboarding	Configuración inicial
 Open Architecture Map	Abrir Mapa de arquitectura
 Open GitHub Releases to download this update	Abrir GitHub Releases para descargar esta actualización
-Open Visual Glossary	Abrir Glosario Visual
+Open Visual Glossary	Abrir el glosario visual
 Open local or Hugging Face models and chat privately on your device	Abre modelos locales o de Hugging Face y chatea en privado en tu dispositivo
 Open my workspace	Abrir mi espacio
 Open the AI Assistant panel when I start	Abrir el panel del Asistente de IA al iniciar
-Overview, Architecture Map, Tokenizer, Attention, Logit Lens & 3-D World	Resumen, Mapa de arquitectura, Tokenizador, Atención, Lente logit y Mundo 3D
-Peek at what the model would guess after every single layer — watch vague guesses sharpen into the answer.	Mira lo que adivinaría el modelo tras cada capa — observa cómo una conjetura borrosa se aclara.
+Overview, Architecture Map, Tokenizer, Attention, Logit Lens & 3-D World	Resumen, mapa de arquitectura, tokenizador, atención, lente de logits y mundo 3D
+Peek at what the model would guess after every single layer — watch vague guesses sharpen into the answer.	Mira qué respondería el modelo después de cada capa y cómo una idea vaga se va afinando hasta ser la respuesta.
 Personalise	Personalizar
 Personalise ModelDive	Personalizar ModelDive
 Personalise workspace	Personalizar espacio
-Pick Gradient Descent, Softmax, or K-Means on the left and press Play to watch it learn.	Elige Descenso de Gradiente, Softmax o K-Means a la izquierda y pulsa Play para verlo aprender.
+Pick Gradient Descent, Softmax, or K-Means on the left and press Play to watch it learn.	Elige descenso de gradiente, softmax o K-means a la izquierda y pulsa «Reproducir» para ver cómo aprende.
 Pick a quick focus preset or toggle the exact toolkits you want in your workspace.	Elige un perfil rápido o activa exactamente los conjuntos de herramientas que quieras.
-Pick any classic ML or CS algorithm on the left and press Play to watch how it learns step by step.	Elige cualquier algoritmo clásico de ML o computación y pulsa Play para verlo paso a paso.
+Pick any classic ML or CS algorithm on the left and press Play to watch how it learns step by step.	Elige a la izquierda un algoritmo clásico de ML o informática y pulsa «Reproducir» para ver paso a paso cómo aprende.
 Pinned for your goal:	Fijado para tu objetivo:
-Press Run and watch the AI predict one word at a time with live probability bars.	Pulsa Ejecutar y observa a la IA predecir palabra por palabra con barras de probabilidad en vivo.
+Press Run and watch the AI predict one word at a time with live probability bars.	Pulsa «Ejecutar» y mira cómo la IA predice palabra a palabra, con barras de probabilidad en vivo.
 Primary	Principal
 Protein language model	Modelo de lenguaje de proteínas
-Quantisation shrinks weights from 16-bit to 4-bit numbers so big AI models run on everyday laptops.	La cuantización reduce los pesos de 16 a 4 bits para que modelos grandes corran en portátiles.
-Quantise & Convert, Fine-Tune & Train, Architecture Designer & Data Prep	Cuantizar y convertir, ajuste fino y entrenamiento, diseñador de arquitecturas y datos
+Quantisation shrinks weights from 16-bit to 4-bit numbers so big AI models run on everyday laptops.	La cuantización reduce los pesos de números de 16 bits a números de 4 bits para que los modelos grandes funcionen en portátiles corrientes.
+Quantise & Convert, Fine-Tune & Train, Architecture Designer & Data Prep	Cuantizar y convertir, ajuste fino y entrenamiento, diseñador de arquitectura y preparación de datos
 Re-run the 3-step setup wizard to tune layout, goal, and starter tools.	Vuelve a ejecutar el asistente de 3 pasos para ajustar diseño, objetivo y herramientas.
 Re-run the customisation wizard to tune modules, theme, language, and layout.	Vuelve a ejecutar el asistente de personalización para ajustar módulos, tema, idioma y diseño.
 Re-scan hardware	Volver a detectar hardware
@@ -10199,7 +10199,7 @@ Research & deep dives	Investigación a fondo
 Researcher	Investigador
 Response style	Estilo de respuesta
 Review your tuned setup below. Switch between Simple and Advanced anytime from the top bar.	Revisa tu configuración abajo. Cambia entre Simple y Avanzado en cualquier momento arriba.
-Run & Chat	Ejecutar y Chatear
+Run & Chat	Ejecutar y chatear
 Run & chat with local models	Ejecutar y chatear con modelos locales
 Run, Chat & Hardware	Ejecutar, chat y hardware
 Running protein model…	Ejecutando modelo de proteínas…
@@ -10207,57 +10207,57 @@ Running, testing and fine-tuning models for real apps	Ejecutar, probar y ajustar
 SHA-256 verified	Verificado con SHA-256
 See how an AI model is built from layers and weights	Mira cómo un modelo de IA se construye con capas y pesos
 See it think live	Verlo pensar en vivo
-See text turn into tokens, watch live word predictions, inspect attention, and browse the visual glossary	Convierte texto en tokens, mira predicciones en vivo, inspecciona atención y explora el glosario
-See the Math	Ver las Matemáticas
-See which words the model focuses on as it builds an answer	Observa en qué palabras se enfoca el modelo al construir una respuesta
+See text turn into tokens, watch live word predictions, inspect attention, and browse the visual glossary	Convierte texto en tokens, mira predicciones en vivo, examina la atención y explora el glosario visual
+See the Math	Ver las matemáticas
+See which words the model focuses on as it builds an answer	Mira en qué palabras se fija el modelo mientras construye una respuesta
 Setup	Configuración
-Shapes your Simple sidebar, Learning Path, and Home workflows.	Adapta tu barra lateral Simple, la Ruta de Aprendizaje y los flujos de Inicio.
-Show a calm plain-English explanation strip at the top of key views in Simple mode.	Muestra una barra tranquila de explicación clara sobre las vistas clave en modo Simple.
+Shapes your Simple sidebar, Learning Path, and Home workflows.	Define tu barra lateral simple, tu ruta de aprendizaje y los flujos de Inicio.
+Show a calm plain-English explanation strip at the top of key views in Simple mode.	Mostrar una franja con una explicación sencilla encima de las vistas clave en el modo Simple.
 Show machine learning & AI algorithms	Mostrar algoritmos de machine learning e IA
 Show plain-English beginner guides inside views	Mostrar guías claras para principiantes dentro de las vistas
 Shrink, fine-tune & build	Reducir, ajustar y construir
-Simple keeps everyday tools calm and focused; Advanced unlocks all 96 pro views and controls.	Simple mantiene las herramientas esenciales en calma; Avanzado abre las 96 vistas y controles pro.
+Simple keeps everyday tools calm and focused; Advanced unlocks all 96 pro views and controls.	El modo Simple se centra en las herramientas del día a día; el Avanzado abre las 96 vistas y controles pro.
 Skip for now	Omitir por ahora
 Skip setup	Omitir configuración
 Skip this version	Omitir esta versión
-Snap layers together visually to see how depth and width change model size.	Une capas visualmente para ver cómo profundidad y ancho cambian el tamaño del modelo.
-Stack building blocks to design your own neural network and immediately see its parameter count and memory.	Apila bloques para diseñar tu propia red neuronal y ver al instante parámetros y memoria.
+Snap layers together visually to see how depth and width change model size.	Une capas visualmente para ver cómo la profundidad y la anchura cambian el tamaño del modelo.
+Stack building blocks to design your own neural network and immediately see its parameter count and memory.	Apila bloques para diseñar tu propia red neuronal y ver al instante cuántos parámetros tiene y cuánta memoria ocupa.
 Start ModelDive in	Iniciar ModelDive en
-Start in seconds with the built-in offline Demo AI — watch how words become tokens, see live predictions, and explore 100+ visual ML lessons with zero setup.	Empieza en segundos con la IA Demo sin conexión — mira tokens, predicciones en vivo y más de 100 lecciones visuales de ML sin configurar nada.
-Start learning ML & AI — step by step	Empieza a aprender ML e IA — paso a paso
+Start in seconds with the built-in offline Demo AI — watch how words become tokens, see live predictions, and explore 100+ visual ML lessons with zero setup.	Empieza en segundos con la IA de demostración incluida, sin conexión: mira cómo las palabras se convierten en tokens, sigue predicciones en vivo y explora más de 100 lecciones visuales de ML sin configurar nada.
+Start learning ML & AI — step by step	Aprende ML e IA desde cero, paso a paso
 Start screen	Pantalla inicial
 Start with plain-English animated concept cards — click any ML term to see how it works.	Empieza con tarjetas animadas en lenguaje claro — haz clic en cualquier término de ML.
 Starter Transformer (Demo)	Transformer Inicial (Demo)
 Steady	Equilibrado
-Step through neural network equations at Beginner level with plain explanations.	Recorre las ecuaciones de redes neuronales a nivel Principiante con explicaciones claras.
-Stream remote models straight from the Hugging Face Hub	Transmite modelos remotos directamente desde Hugging Face Hub
+Step through neural network equations at Beginner level with plain explanations.	Recorre las ecuaciones de una red neuronal en el nivel Principiante, con explicaciones sencillas.
+Stream remote models straight from the Hugging Face Hub	Usa modelos remotos directamente desde Hugging Face Hub, sin descargarlos
 Style & pace	Estilo y ritmo
-Switch the whole app between Simple (calm, essential tools) and Advanced (all 96 pro views & controls)	Cambia toda la app entre Simple (tranquilo, herramientas esenciales) y Avanzado (todas las 96 vistas)
-Switch to Advanced layout	Cambiar a diseño Avanzado
-Switch to Simple layout	Cambiar a diseño Simple
-Taking a course or self-studying — interactive visuals & intuition	Tomando un curso o estudiando por tu cuenta — visuales interactivos e intuición
-Talk directly with the model on your device. Lower Creativity gives steady facts; higher gives playful ideas.	Habla directamente con el modelo en tu equipo. Menos Creatividad da datos precisos; más da ideas variadas.
+Switch the whole app between Simple (calm, essential tools) and Advanced (all 96 pro views & controls)	Cambia toda la app entre Simple (tranquilo, herramientas esenciales) y Avanzado (las 96 vistas y controles pro)
+Switch to Advanced layout	Cambiar al diseño avanzado
+Switch to Simple layout	Cambiar al diseño simple
+Taking a course or self-studying — interactive visuals & intuition	Hago un curso o estudio por mi cuenta: gráficos interactivos e intuición
+Talk directly with the model on your device. Lower Creativity gives steady facts; higher gives playful ideas.	Habla directamente con el modelo en tu ordenador. Con menos creatividad da datos precisos; con más, ideas más atrevidas.
 This release includes new features, improvements, and bug fixes. Click View on GitHub for full release details.	Esta versión incluye nuevas funciones, mejoras y correcciones. Haz clic en Ver en GitHub para todos los detalles.
 This shapes your Simple sidebar and home page so the tools you need are front and centre.	Esto adapta tu barra lateral Simple y portada para tener tus herramientas justo al frente.
-Training nudges weights tiny steps at a time to reduce prediction error (loss). Watch the loss curve drop.	El entrenamiento ajusta pesos en pequeños pasos para reducir el error (loss). Mira bajar la curva.
-Try Chat	Probar Chat
-Try with Instant Demo AI	Probar con IA Demo Instantánea
+Training nudges weights tiny steps at a time to reduce prediction error (loss). Watch the loss curve drop.	El entrenamiento ajusta los pesos en pasos diminutos para reducir el error de predicción (la pérdida). Mira cómo baja la curva.
+Try Chat	Probar el chat
+Try with Instant Demo AI	Probar con la IA de demostración instantánea
 Tune your style & comfort	Ajusta tu estilo y comodidad
-Tunes explanation depth, beginner guides, and live token speed.	Ajusta la profundidad de explicaciones, guías para principiantes y velocidad de tokens.
+Tunes explanation depth, beginner guides, and live token speed.	Ajusta el nivel de detalle de las explicaciones, las guías para principiantes y la velocidad de los tokens.
 Type any sentence and watch text turn into numeric tokens	Escribe cualquier frase y mira el texto convertirse en tokens numéricos
 Type any sentence to see how an AI splits text into numbered token pieces.	Escribe cualquier frase para ver cómo una IA divide el texto en tokens numerados.
-Understand AI from the inside out	Entiende la IA desde adentro
+Understand AI from the inside out	Entiende la IA desde dentro
 Update	Actualizar
 Update now	Actualizar ahora
 Update v{}	Actualizar v{}
 View on GitHub	Ver en GitHub
-Visual Glossary	Glosario Visual
-Watch Live	Ver en Vivo
-Watch an AI Think Live	Mira una IA Pensar en Vivo
+Visual Glossary	Glosario visual
+Watch Live	Ver en vivo
+Watch an AI Think Live	Mira cómo piensa una IA en vivo
 Watch app tour	Ver recorrido de la app
-Watch gradient descent, neural layers, and classic ML algorithms come alive — no downloads needed	Observa descenso de gradiente, capas neuronales y algoritmos de ML cobrar vida — sin descargas
-Watch the model predict one word at a time — taller bars mean higher confidence in that word.	Observa al modelo predecir palabra a palabra — barras más altas indican mayor confianza.
-We'll tune explanations, layout, and speed to match — you can change anything anytime.	Ajustaremos explicaciones, diseño y velocidad a tu medida — podrás cambiarlo cuando quieras.
+Watch gradient descent, neural layers, and classic ML algorithms come alive — no downloads needed	Mira cobrar vida al descenso de gradiente, las capas neuronales y los algoritmos clásicos de ML, sin descargar nada
+Watch the model predict one word at a time — taller bars mean higher confidence in that word.	Mira cómo el modelo predice palabra a palabra: cuanto más alta la barra, más seguro está de esa palabra.
+We'll tune explanations, layout, and speed to match — you can change anything anytime.	Ajustaremos las explicaciones, el diseño y la velocidad a tu medida; podrás cambiarlo todo cuando quieras.
 What would you like to do first?	¿Qué te gustaría hacer primero?
 What's new	Novedades
 Where ModelDive opens when you launch it without a model file.	Dónde se abre ModelDive al iniciarlo sin un archivo de modelo.
@@ -10267,35 +10267,35 @@ Your workspace is ready	Tu espacio está listo
 space plays and pauses · ← → step · Home / End jump · 1–{} switch views	espacio reproduce y pausa · ← → paso · Inicio / Fin saltar · 1–{} cambiar vistas
 v{} → v{}	v{} → v{}
 {} / {} completed	{} / {} completados
-⌘O open a model · ⌘K search everything · ⇧⌘A Simple/Advanced · ⌘\\ toggle split view · ⌘1–9 jump to a view · ⌘J show or hide the assistant	⌘O abrir modelo · ⌘K buscar todo · ⇧⌘A Simple/Avanzado · ⌘\\ vista dividida · ⌘1–9 ir a vista · ⌘J mostrar u ocultar asistente
+⌘O open a model · ⌘K search everything · ⇧⌘A Simple/Advanced · ⌘\\ toggle split view · ⌘1–9 jump to a view · ⌘J show or hide the assistant	⌘O abrir modelo · ⌘K buscar todo · ⇧⌘A Simple/Avanzado · ⌘\\ vista dividida · ⌘1–9 ir a una vista · ⌘J mostrar u ocultar el asistente
 Ask AI about what's on screen	Pregunta a la IA sobre lo que ves
-Ask AI is open — it reads the screen with you	Ask AI está abierto — lee la pantalla contigo
+Ask AI is open — it reads the screen with you	El asistente está abierto y lee la pantalla contigo
 Change language, theme, active modules, or re-run the setup wizard here whenever your workflow shifts.	Cambia idioma, tema, módulos activos o vuelve a ejecutar el asistente cuando quieras.
-Click Open… above, or load the instant demo	Haz clic en Abrir… arriba o carga la demo al instante
+Click Open… above, or load the instant demo	Haz clic arriba en «Abrir…» o carga la demo instantánea
 Click Settings to open it, or finish the tour	Haz clic en Ajustes para abrirlos o termina el recorrido
 Close tour (Esc)	Cerrar recorrido (Esc)
-Every view reacts live as you explore	Cada vista reacciona en directo al explorar
+Every view reacts live as you explore	Cada vista reacciona en vivo mientras exploras
 Everything updates as you interact — click charts, step through lessons, or hover underlined terms.	Todo se actualiza al interactuar: haz clic en gráficos, avanza lecciones o pasa el cursor por términos subrayados.
 Finish tour	Finalizar recorrido
 Hands-on, live views	Vistas interactivas en vivo
 Jump to any view in seconds	Salta a cualquier vista en segundos
-Model ready — let's take a quick look around	Modelo listo — echemos un vistazo rápido
+Model ready — let's take a quick look around	Modelo listo: echemos un vistazo rápido
 Nice! Press ⌘K anytime to jump even faster	¡Genial! Pulsa ⌘K en cualquier momento para ir aún más rápido
-Open a model — or try the demo	Abre un modelo — o prueba la demo
+Open a model — or try the demo	Abre un modelo o prueba la demo
 Personalise ModelDive anytime	Personaliza ModelDive cuando quieras
 Sidebar	Barra lateral
-Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 96 pro views.	Simple mantiene claras las herramientas del día a día. Cambia a Avanzado cuando quieras las 96 vistas pro.
+Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 96 pro views.	El modo Simple deja a la vista solo las herramientas del día a día. Cambia a Avanzado cuando quieras las 96 vistas pro.
 Simple or Advanced, anytime	Simple o Avanzado en cualquier momento
-Stuck on a chart or term? Open Ask AI anytime — it sees your active view and explains it clearly.	¿Dudas con un gráfico o término? Abre Ask AI en cualquier momento — ve tu vista actual y te la explica.
-Switched live! Watch the sidebar update	¡Cambiado en vivo! Mira cómo cambia la barra lateral
-Tools are grouped here by task. Type in Filter views to search, or click any item to switch screens.	Las herramientas están agrupadas por tarea. Escribe en Filtrar vistas o haz clic en cualquiera.
+Stuck on a chart or term? Open Ask AI anytime — it sees your active view and explains it clearly.	¿No entiendes un gráfico o un término? Pulsa «Preguntar a la IA» en cualquier momento: ve lo mismo que tú y te lo explica con claridad.
+Switched live! Watch the sidebar update	¡Cambiado al momento! Mira cómo se actualiza la barra lateral
+Tools are grouped here by task. Type in Filter views to search, or click any item to switch screens.	Aquí las herramientas están agrupadas por tarea. Escribe en «Filtrar vistas» para buscar o haz clic en cualquiera para cambiar de pantalla.
 Top bar	Barra superior
-Try clicking Ask AI above	Prueba a hacer clic en Ask AI arriba
-Try clicking Simple or Advanced above	Prueba a hacer clic en Simple o Avanzado arriba
-Try switching between live views below	Prueba a cambiar entre vistas en vivo abajo
-Try typing in Filter views or clicking a view	Prueba a escribir en Filtrar vistas o abrir una vista
+Try clicking Ask AI above	Haz clic arriba en «Preguntar a la IA»
+Try clicking Simple or Advanced above	Haz clic arriba en «Simple» o «Avanzado»
+Try switching between live views below	Prueba a cambiar de vista en vivo aquí abajo
+Try typing in Filter views or clicking a view	Escribe en «Filtrar vistas» o haz clic en una vista
 Use Open… anytime to pick a local model file. No file handy? Load the instant offline demo right below.	Usa Abrir… para elegir un archivo local. ¿No tienes uno a mano? Carga la demo sin conexión justo abajo.
-You're all set — make ModelDive yours	Todo listo — adapta ModelDive a tu forma de trabajar
+You're all set — make ModelDive yours	Todo listo: haz tuyo ModelDive
 Scroll left	Desplazar a la izquierda
 Scroll right	Desplazar a la derecha
 Open a model file or load the instant offline demo to explore this view right away.	Abre un archivo de modelo o carga la demo sin conexión al instante para explorar esta vista ahora mismo.
@@ -10639,7 +10639,7 @@ Full float	Flotante completo
 Full layer × head grid with instant pattern thumbnails	Cuadrícula completa capa × cabeza con miniaturas de patrones al instante
 Full precision	Precisión completa
 Full undo/redo pipeline that exports to standalone pandas code	Pipeline completo de deshacer/rehacer que exporta a código pandas independiente
-GFP Fluorophore	Fluoróforo GFP
+GFP Fluorophore	Fluoróforo de la GFP
 GGUF / Safetensors	GGUF / Safetensors
 GGUF or safetensors file/folder…	Archivo o carpeta GGUF o safetensors…
 GGUF quantised tensors are dequantised; safetensors are re-encoded. Give a sharded folder to merge shards, or set a shard size in Advanced to split.	Los tensores GGUF cuantizados se descuantizan; los safetensors se recodifican. Indica una carpeta en shards para fusionarlos o fija un tamaño de shard en Avanzado para dividir.
@@ -10655,8 +10655,8 @@ GUIDED WORKFLOWS	FLUJOS GUIADOS
 Generate a verified, measurement-backed Model Card	Genera una Tarjeta de Modelo verificada y respaldada por mediciones
 Generate verifiable privacy summaries for Model Cards	Genera resúmenes de privacidad verificables para Tarjetas de Modelo
 Generations, Confusion & Checkpoints	Generaciones, confusión y checkpoints
-Go back (⌘[)	Ir atrás (⌘[)
-Go forward (⌘])	Ir adelante (⌘])
+Go back (⌘[)	Volver (⌘[)
+Go forward (⌘])	Avanzar (⌘])
 Go to Fidelity	Ir a Fidelidad
 Goal-Based Architecture Recommender	Recomendador de arquitectura por objetivos
 Gold-standard causal proof for mechanistic interpretability	Prueba causal de referencia para interpretabilidad mecanicista
@@ -10675,14 +10675,14 @@ Headset mode off · No app install needed	Modo visor desactivado · No requiere 
 Healthy	Saludable
 Heat Flow · PINN	Flujo de calor · PINN
 Heat PINNs · Softmax Boltzmann temp	PINNs de calor · Temp. Boltzmann de Softmax
-Hemoglobin Beta	Hemoglobina Beta
+Hemoglobin Beta	Hemoglobina beta
 High Quality	Alta calidad
 High fidelity · great for coding	Alta fidelidad · ideal para código
 High-Speed	Alta velocidad
 Higher chosen reward	Mayor recompensa elegida
 Highlight weight outliers, rank structure, and sparsity	Resalta valores atípicos de pesos, estructura de rango y dispersión
-History — visited views, actions & runs	Historial — vistas visitadas, acciones y ejecuciones
-History — visited views, actions & saved runs (⇧⌘H)	Historial — vistas visitadas, acciones y ejecuciones guardadas (⇧⌘H)
+History — visited views, actions & runs	Historial: vistas visitadas, acciones y ejecuciones
+History — visited views, actions & saved runs (⇧⌘H)	Historial: vistas visitadas, acciones y ejecuciones guardadas (⇧⌘H)
 Hot-swap in Chat	Intercambiar en caliente en Chat
 Hover explanations	Explicaciones al pasar el cursor
 Hover explanations → Off	Explicaciones al pasar → Desactivadas
@@ -10711,7 +10711,7 @@ Inspect interactive attention heatmaps and token-to-token arcs across every laye
 Inspect internal layers where refusal decisions fire	Inspecciona las capas internas donde se activan las decisiones de rechazo
 Inspect live 3-D curves directly inside VR / WebXR headsets	Inspecciona curvas 3D en vivo directamente dentro de visores VR / WebXR
 Inspect missing values, filter outliers, deduplicate rows, and export every step as a clean reproducible Python recipe.	Inspecciona valores faltantes, filtra valores atípicos, deduplica filas y exporta cada paso como una receta Python limpia y reproducible.
-Inspect model, views & snapshots	Inspecciona modelo, vistas e instantáneas
+Inspect model, views & snapshots	Inspeccionar modelo, vistas e instantáneas
 Inspect node embeddings, neighborhood weights, and scores	Inspecciona embeddings de nodos, pesos de vecindario y puntuaciones
 Inspect raw tensor distributions, numerical health, quantization fidelity, privacy risks, and benchmark scores.	Inspecciona distribuciones de tensores, salud numérica, fidelidad de cuantización, riesgos de privacidad y puntuaciones de benchmark.
 Inspect symbol:	Inspeccionar símbolo:
@@ -10853,8 +10853,8 @@ Non-destructive weight edits with live before/after diff	Edición no destructiva
 None attached	Ninguno adjunto
 Normal	Normal
 Not detected	No detectado
-Nothing to redo (⇧⌘Z)	Nada por rehacer (⇧⌘Z)
-Nothing to undo (⌘Z)	Nada por deshacer (⌘Z)
+Nothing to redo (⇧⌘Z)	Nada que rehacer (⇧⌘Z)
+Nothing to undo (⌘Z)	Nada que deshacer (⌘Z)
 Nudge behavior live without retraining a single weight	Ajusta el comportamiento en vivo sin reentrenar un solo peso
 Observe how steering shifts probabilities across layers	Observa cómo el direccionamiento desplaza probabilidades entre capas
 One AdamW Training Step	Un paso de entrenamiento AdamW
@@ -10924,7 +10924,7 @@ Per-block compression error, speed (tok/s), and perplexity traces.	Trazas por bl
 Per-layer compute & memory-bandwidth bottleneck breakdown	Desglose de cuellos de botella de cómputo y ancho de banda por capa
 Per-layer mean, spread, and dead-neuron (≤ 0) warning bars.	Barras de aviso por capa de media, dispersión y neuronas muertas (≤ 0).
 Per-layer weight norm & dynamic range diagnostics	Diagnósticos de norma de pesos y rango dinámico por capa
-Permissions & scopes	Permisos y alcances
+Permissions & scopes	Permisos y ámbitos
 Permutation & control-baseline p-value verification	Verificación de valores p por permutación y línea base de control
 Phylogenetic Tree (Neighbor-Joining / Newick)	Árbol filogenético (Neighbor-Joining / Newick)
 Physics & Symmetry (4)	Física y simetría (4)
@@ -11072,8 +11072,8 @@ Share of positions where both models pick the exact same most-likely next token.
 Shared memory	Memoria compartida
 Show all {} capabilities ▾	Mostrar todas las {} capacidades ▾
 Show fewer capabilities ▴	Mostrar menos capacidades ▴
-Show floating tooltips, ⓘ help cards, and glossary popups when hovering controls or terms.	Muestra tooltips flotantes, tarjetas de ayuda ⓘ y ventanas de glosario al pasar sobre controles o términos.
-Show hover explanations and tooltips	Mostrar explicaciones y tooltips al pasar el cursor
+Show floating tooltips, ⓘ help cards, and glossary popups when hovering controls or terms.	Mostrar ayudas flotantes, tarjetas ⓘ y definiciones del glosario al pasar el cursor por controles o términos.
+Show hover explanations and tooltips	Mostrar explicaciones al pasar el cursor
 Showing first {} of {} physical cores.	Mostrando los primeros {} de {} núcleos físicos.
 Side-by-Side Comparator	Comparador lado a lado
 Side-by-side branching outputs from a single prompt	Salidas ramificadas lado a lado desde un mismo prompt
@@ -11208,7 +11208,7 @@ Verified copy	Copia verificada
 Verify checkpoint integrity, lineage & fingerprints	Verifica integridad, linaje y huellas del checkpoint
 Verify faithfulness with causal perturbation checks	Verifica fidelidad con comprobaciones de perturbación causal
 Very High	Muy alta
-Views you visit are saved automatically so you can jump back across sessions.	Las vistas que visitas se guardan automáticamente para volver entre sesiones.
+Views you visit are saved automatically so you can jump back across sessions.	Las vistas que visitas se guardan automáticamente para que puedas volver a ellas en otra sesión.
 Viral surface glycoprotein	Glicoproteína viral de superficie
 Viscosity ν	Viscosidad ν
 Visited	Visitado
@@ -11300,54 +11300,54 @@ Quick	Rápido
 Run live prompt	Ejecutar prompt en vivo
 Stop live run	Detener ejecución en vivo
 Place here	Colocar aquí
-Stop spin	Detener giro
+Stop spin	Detener el giro
 Auto-spin	Giro automático
 Recenter	Recentrar
-Exit VR / AR	Salir de VR / AR
+Exit VR / AR	Salir de RV / RA
 Starting the live run…	Iniciando la ejecución en vivo…
 Stopping the live run…	Deteniendo la ejecución en vivo…
 The live model is writing: look up	El modelo en vivo está escribiendo: mira arriba
 Scale	Escala
 Recentered in front of you	Recentrado frente a ti
-Leaving VR / AR	Saliendo de VR / AR
+Leaving VR / AR	Saliendo de RV / RA
 Thinking: {} tokens, {} layers	Pensando: {} tokens, {} capas
 No surface there: point at a floor or a table	Ahí no hay superficie: apunta a un suelo o una mesa
 Enter all digits of the code shown in ModelDive (Headset view).	Introduce todos los dígitos del código que muestra ModelDive (vista Visor).
-Right stick: push, pull and spin · Left stick: fly · Grip: move, two hands to scale · Trigger or A: select · B or Y: menu	Stick derecho: empujar, acercar y girar · Stick izquierdo: volar · Agarre: mover, dos manos para escalar · Gatillo o A: seleccionar · B o Y: menú
+Right stick: push, pull and spin · Left stick: fly · Grip: move, two hands to scale · Trigger or A: select · B or Y: menu	Stick derecho: alejar, acercar y girar · Stick izquierdo: volar · Agarre: mover, con dos manos cambia el tamaño · Gatillo o A: seleccionar · B o Y: menú
 Left stick: fly · Right stick: spin and height · X: walk in · A: reset · B or Y: menu · L3: lock · R3: spin	Stick izquierdo: volar · Stick derecho: giro y altura · X: entrar · A: restablecer · B o Y: menú · L3: bloquear · R3: girar
 Hide console	Ocultar consola
 Numeric keypad	Teclado numérico
 View	Vista
 Take out	Quitar
-Put it back	Volver a ponerlo
+Put it back	Devolver a su sitio
 What changed	Qué cambió
-Dive	Sumergirse
+Dive	Bucear
 Grab and pull to swim; let go to glide	Agarra y tira para nadar; suelta para deslizarte
 Edit rows by hand	Editar filas a mano
 The map is still forming	El mapa aún se está formando
-Show a sample dataset	Mostrar un conjunto de ejemplo
+Show a sample dataset	Mostrar un dataset de ejemplo
 Biology	Biología
 One hand: turn around it, come closer, go up and down. Two hands: move it and resize it	Una mano: rodéalo, acércate, sube y baja. Dos manos: muévelo y cambia su tamaño
 Left stick: closer and around it. A and B: down and up. Grips: move and resize it. X: go inside	Stick izquierdo: acercarse y rodear. A y B: bajar y subir. Agarres: mover y cambiar tamaño. X: entrar
 Run the protein model	Ejecutar el modelo de proteínas
 Go to a residue or a step	Ir a un residuo o paso
-Choose	Elegir
+Choose	Elige
 Running on the computer…	Ejecutándose en el ordenador…
-ModelDive was updated: leave VR and enter again	ModelDive se actualizó: sal de VR y vuelve a entrar
+ModelDive was updated: leave VR and enter again	ModelDive se ha actualizado: sal de la RV y vuelve a entrar
 Each dot is one row. Near means alike; the colour is its label	Cada punto es una fila. Cerca significa parecido; el color es su etiqueta
 Fly	Volar
 Land	Aterrizar
-Point where to go and push the stick, or pinch and push your hand	Apunta adonde ir y empuja el stick, o pellizca y empuja la mano
+Point where to go and push the stick, or pinch and push your hand	Apunta adonde quieras ir y empuja el stick, o pellizca y empuja con la mano
 Looks back at earlier words and brings over what it needs	Mira las palabras anteriores y trae lo que necesita
-Rewrites each word with what the model has learned	Reescribe cada palabra con lo que el modelo aprendió
+Rewrites each word with what the model has learned	Reescribe cada palabra con lo que el modelo ha aprendido
 One step of the model: every word passes through it	Un paso del modelo: cada palabra pasa por él
 A word on its way up through the layers	Una palabra que sube por las capas
 Switch it off and see how the answer changes	Apágalo y mira cómo cambia la respuesta
 Half as strong	La mitad de fuerte
 Twice as strong	El doble de fuerte
-Undo what you did to this part	Deshacer lo que hiciste a esta parte
+Undo what you did to this part	Deshacer lo que le has hecho a esta parte
 Undo every change	Deshacer todos los cambios
-Stand inside this layer	Ponerse dentro de esta capa
+Stand inside this layer	Entrar en esta capa
 Leave this row out; the file is not touched	Dejar fuera esta fila; el archivo no se toca
 Bring back the last change	Recuperar el último cambio
 Sentences	Frases
@@ -11363,18 +11363,18 @@ Continues a pattern seen earlier	Continúa un patrón visto antes
 Finds the same word earlier in the text	Encuentra la misma palabra antes en el texto
 Fixes on one particular word	Se fija en una palabra concreta
 Spreads its attention over many words	Reparte la atención entre muchas palabras
-What the model has learned: each height is the size of its weights	Lo que aprendió el modelo: cada altura es el tamaño de sus pesos
-Turns each word into numbers the model can work with	Convierte cada palabra en números para el modelo
+What the model has learned: each height is the size of its weights	Lo que ha aprendido el modelo: cada altura es el tamaño de sus pesos
+Turns each word into numbers the model can work with	Convierte cada palabra en números con los que el modelo puede trabajar
 The numbers flowing through here, one point each	Los números que pasan por aquí, un punto cada uno
 One amino acid of the chain	Un aminoácido de la cadena
 Go in	Entrar
-Go deeper	Más adentro
+Go deeper	Ir más adentro
 Keep going to enter	Sigue avanzando para entrar
 This is as deep as it goes	No se puede ir más adentro
 Pick a world and go in	Elige un mundo y entra
 Different kinds of models: see how each one thinks	Distintos tipos de modelos: mira cómo piensa cada uno
 Watch each step as it happens	Mira cada paso mientras ocurre
-Every row is a point you can hold	Cada fila es un punto que puedes coger
+Every row is a point you can hold	Cada fila es un punto que puedes coger con la mano
 Proteins, atom by atom	Proteínas, átomo a átomo
 On this computer	En este ordenador
 Write your own words for the model	Escribe tus propias palabras para el modelo
@@ -11401,8 +11401,8 @@ Evens out the numbers	Equilibra los números
 A small calculation on the numbers	Un pequeño cálculo con los números
 What goes in	Lo que entra
 What the colours mean	Qué significan los colores
-Above zero: the brighter, the stronger	Sobre cero: más brillo, más fuerza
-Below zero	Bajo cero
+Above zero: the brighter, the stronger	Por encima de cero: cuanto más brillo, más fuerza
+Below zero	Por debajo de cero
 The signal on its way	La señal en camino
 The most likely answer	La respuesta más probable
 Same colour: same group	Mismo color: mismo grupo
@@ -11415,7 +11415,7 @@ The strongest contacts	Los contactos más fuertes
 The ground: what changing each amino acid does	El suelo: qué causa cambiar cada aminoácido
 Small value	Valor pequeño
 Large value	Valor grande
-Being worked on now	En proceso ahora
+Being worked on now	Se está trabajando en esto ahora
 Near means alike	Cerca significa parecido
 Your words	Tus palabras
 The words the model writes	Las palabras que escribe el modelo
@@ -12399,7 +12399,7 @@ Measuring the mistake	Medir el error
 Messages from many neighbours are melted into one.	Los mensajes de muchos vecinos se funden en uno.
 Messages that fit	Mensajes que caben
 Middle and spread	Centro y dispersión
-Mine	Míos
+Mine	Los míos
 Mix input and memory	Mezcla entrada y memoria
 Mix red, green and blue.	Mezcla rojo, verde y azul.
 Mix the maps	Mezcla los mapas
@@ -12484,7 +12484,7 @@ Noise	Ruido
 Noise and picture are joined by a straight road.	El ruido y la imagen están unidos por un camino recto.
 Not enough free disk space: this needs {} and {} is free.	No hay suficiente espacio libre en disco: necesita {} y quedan {} libres.
 Not for the people in that group.	No para la gente de ese grupo.
-Not found on this computer. Install it, then look again.	No se encontró en este ordenador. Instálala y busca de nuevo.
+Not found on this computer. Install it, then look again.	No se encontró en este ordenador. Instálalo y busca de nuevo.
 Not if it misses every rare case.	No, si se le escapan todos los casos raros.
 Not now	Ahora no
 Not only text	No solo texto
@@ -20030,7 +20030,7 @@ Distance of its guesses	Distancia de sus predicciones
 Done again: {}	Rehecho: {}
 Double	Duplicar
 Double a block	Duplicar un bloque
-Double it	Duplicarlo
+Double it	Multiplicar por dos
 Double the column	Duplicar la columna
 Double the row	Duplicar la fila
 Drag over the numbers to paint them. Blue and red are the two signs, strong colours large numbers.	Arrastra sobre los números para pintarlos. El azul y el rojo son los dos signos; los colores fuertes, los números grandes.
@@ -20132,7 +20132,7 @@ Opening the other model	Abriendo el otro modelo
 Opens every common model file, looks at any weight, and never runs code hidden in a file.	Abre todos los formatos de modelo habituales, muestra cualquier peso y nunca ejecuta código escondido en un archivo.
 Own data to test with (may stay blank)	Datos propios para la prueba (puede quedar vacío)
 Own text to test with (may stay blank)	Texto propio para la prueba (puede quedar vacío)
-Pipelines you draw	Canalizaciones que dibujas
+Pipelines you draw	Flujos que dibujas tú
 Points in its game	Puntos en su juego
 Points {}° away from the clearest block; its length is {}	Apunta a {}° del bloque más claro; su longitud es {}
 Polite / Rude	Educado / Grosero
@@ -20356,7 +20356,7 @@ Drop your own file here, or keep the example.	Suelta aquí tu archivo o quédate
 Every block is a part of your model. Drag one away to take it out, or to a new place.	Cada bloque es una parte de tu modelo. Arrastra uno fuera para quitarlo, o a un lugar nuevo.
 Every dot is one thing, every line a link. Pull to look around, click a dot to choose it.	Cada punto es una cosa, cada línea un enlace. Tira para mirar alrededor, haz clic en un punto para elegirlo.
 Every number gives another picture. Press for the next one.	Cada número da otra imagen. Pulsa para ver la siguiente.
-Every page shows you around	Cada página te enseña lo que tiene
+Every page shows you around	Cada página te enseña lo que puedes hacer
 Every part of the model is a box. Click one to read what it does.	Cada parte del modelo es una caja. Haz clic en una para leer qué hace.
 Every place in this landscape is a slightly different model.	Cada lugar de este paisaje es un modelo un poco distinto.
 Every point is a word. Hold and pull to turn the cloud.	Cada punto es una palabra. Mantén pulsado y tira para girar la nube.
@@ -20673,3 +20673,274 @@ loudness	volumen
 {}: {} features at {} places	{}: {} características en {} posiciones
 Press the path to walk there. The left stick walks too.	Pulsa el camino para ir hasta allí. También puedes andar con el stick izquierdo.
 Computed for real on your computer	Calculado de verdad en tu ordenador
+A	A
+A and T hold each other with two hydrogen bonds.	A y T se mantienen unidas por dos puentes de hidrógeno.
+A band of pieces {} bases long. The longest pieces stay nearest the top.	Una banda de fragmentos de {} bases. Los fragmentos más largos se quedan más cerca de la parte de arriba.
+A mutation is one of {}	Una mutación puede ser: {}
+A new strand, written base by base as the partner of the one above it.	Una hebra nueva, escrita base a base como pareja de la de arriba.
+A primer sticks here.	Aquí se une un cebador.
+A red corner marks a row that is unlike its group: point at it to see why.	Una esquina roja marca una fila que no se parece a su grupo: apúntala para ver por qué.
+A restriction site: one enzyme's own word.	Un sitio de restricción: la palabra propia de una enzima.
+A restriction site: the six letters one enzyme recognises. It cuts inside its own word, nowhere else.	Un sitio de restricción: las seis letras que reconoce una enzima. Corta dentro de su propia palabra y en ningún otro lugar.
+A sequence may only hold the letters A, C, G and T (U is read as T).	Una secuencia solo puede contener las letras A, C, G y T (la U se lee como T).
+A sequence must be between 1 and {} letters long.	Una secuencia debe tener entre 1 y {} letras.
+A small board with the numbers of this place	Un pequeño panel con los números de este lugar
+A: adenine	A: adenina
+Add a letter	Añadir una letra
+Alignment tab	Pestaña Alineamiento
+All rows	Todas las filas
+Already written.	Ya está escrito.
+Amino acid {} of the chain: {} ({}).	Aminoácido {} de la cadena: {} ({}).
+Amino acid {} of the chain: {} ({}). {}	Aminoácido {} de la cadena: {} ({}). {}
+An intron: it begins with GU and ends with AG. The spliceosome bends it into a loop, cuts it out and throws it away.	Un intrón: empieza por GU y termina en AG. El espliceosoma lo dobla en forma de lazo, lo corta y lo desecha.
+Another model, dataset or method	Otro modelo, dataset o método
+Another way to arrange the model	Otra forma de organizar el modelo
+Arrange the rows	Organizar las filas
+Ask the assistant about what you see	Pregunta al asistente por lo que ves
+At base {}	En la base {}
+Base {} of the sequence: {} ({}). {}	Base {} de la secuencia: {} ({}). {}
+Bring everything back into sight	Volver a mostrarlo todo
+Built-in examples and models on this computer	Ejemplos incluidos y modelos de este ordenador
+C: cytosine	C: citosina
+CRISPR-Cas9	CRISPR-Cas9
+Cas9	Cas9
+Cas9: the enzyme that holds the guide RNA. It only cuts where the guide matches and an NGG tag stands next to it.	Cas9: la enzima que sujeta el ARN guía. Solo corta donde la guía coincide y hay al lado una secuencia NGG.
+Change a letter	Cambiar una letra
+Change the size of what you see	Cambiar el tamaño de lo que ves
+Change the words, the picture or the numbers it is given	Cambia las palabras, la imagen o los números que recibe
+Change what goes in	Cambiar la entrada
+Choose nothing	No elegir nada
+Columns: {}	Columnas: {}
+Compare two sequences	Comparar dos secuencias
+Comparing sequences is already done on the Alignment tab, with the table traced step by step. This process only hands the sequence over.	La comparación de secuencias ya se hace en la pestaña Alineamiento, con la tabla recorrida paso a paso. Este proceso solo le pasa la secuencia.
+DNA letters (A, C, G, T)	Letras de ADN (A, C, G, T)
+DNA polymerase	ADN polimerasa
+DNA polymerase: it reads the old strand and lays down the matching base, always working in one direction.	ADN polimerasa: lee la hebra antigua y coloca la base que corresponde, siempre en un mismo sentido.
+DNA replication	Replicación del ADN
+DNA, RNA and proteins at work, letter by letter	ADN, ARN y proteínas en acción, letra a letra
+DNA, RNA, protein synthesis, mutations and lab work, step by step in 3-D	ADN, ARN, síntesis de proteínas, mutaciones y trabajo de laboratorio, paso a paso en 3D
+Done: these are its pieces	Listo: estas son sus piezas
+Draw with the beam; let go and it runs	Dibuja con el rayo; al soltar, se ejecuta
+E	E
+Each amber line is a pair of water-fearing parts that have come to touch. This is a simplified grid model of folding, not a prediction of the real structure.	Cada línea ámbar une dos partes que huyen del agua y han llegado a tocarse. Es un modelo simplificado del plegamiento sobre una cuadrícula, no una predicción de la estructura real.
+Each ball is one point of the network; the lines are its links. Linked points pull each other close. A larger ball has more links.	Cada bola es un punto de la red; las líneas son sus enlaces. Los puntos enlazados se atraen. Una bola más grande tiene más enlaces.
+Each card is one row. Each column is one group; read it from top to bottom.	Cada tarjeta es una fila. Cada columna es un grupo; léela de arriba abajo.
+Each card is one row. Rows that are alike stand close together.	Cada tarjeta es una fila. Las filas parecidas están juntas.
+Each card is one row. The columns go from left to right by “{}”; read each one from top to bottom.	Cada tarjeta es una fila. Las columnas van de izquierda a derecha según «{}»; lee cada una de arriba abajo.
+Each card is one row. Time runs from left to right, and each lane is one group.	Cada tarjeta es una fila. El tiempo avanza de izquierda a derecha y cada carril es un grupo.
+Each island is one colour group. Islands are moved apart so that none covers another.	Cada isla es un grupo de color. Las islas están separadas para que ninguna tape a otra.
+Each island is one group of rows found alike. Islands are moved apart so that none covers another.	Cada isla es un grupo de filas parecidas. Las islas están separadas para que ninguna tape a otra.
+Each island is one label. Islands are moved apart so that none covers another.	Cada isla es una etiqueta. Las islas están separadas para que ninguna tape a otra.
+Every cycle doubles what is there: one becomes two, two become four, and so on.	Cada ciclo duplica lo que hay: de uno salen dos, de dos salen cuatro, y así sucesivamente.
+Every dot is one member and every line joins two that belong together. In each layer every member asks its neighbours once more	Cada punto es un miembro y cada línea une a dos que están relacionados. En cada capa, cada miembro vuelve a preguntar a sus vecinos
+Every piece has a number in the vocabulary	Cada pieza tiene un número en el vocabulario
+Every place there is, and what each one shows	Todos los lugares que hay y lo que muestra cada uno
+Every word stands on the ring. Each floor is one layer: it looks back at the words before and prepares the next one	Cada palabra está en el anillo. Cada planta es una capa: mira las palabras anteriores y prepara la siguiente
+Everything in front of you again	Todo otra vez frente a ti
+Explain it as if I were new to this	Explícamelo como si fuera la primera vez que oigo hablar de esto
+Faster	Más rápido
+Fly through it: point where to go and push the stick	Vuela a través del modelo: apunta adonde quieras ir y empuja el stick
+Folding (simplified model)	Plegamiento (modelo simplificado)
+From part to part, each explained, with the rest in view	De parte en parte, cada una explicada, sin perder de vista el resto
+G and C hold each other with three hydrogen bonds, which makes that pair the stronger one.	G y C se mantienen unidas por tres puentes de hidrógeno, lo que hace que esa pareja sea la más fuerte.
+G: guanine	G: guanina
+Go one change back or forward	Retroceder o avanzar un cambio
+Groups found by likeness, with their rows: {}	Grupos formados por parecido, con sus filas: {}
+Helicase	Helicasa
+Helicase: the wedge that runs between the two strands and prises them apart, one base pair at a time.	Helicasa: la cuña que avanza entre las dos hebras y las separa, un par de bases cada vez.
+Hide, isolate, compare, resize, save	Ocultar, aislar, comparar, cambiar el tamaño, guardar
+Hold everything still, then let it go on	Detenerlo todo y luego dejar que siga
+How it looks	Qué aspecto tiene
+How much is drawn: less is faster	Cuánto se dibuja: con menos, va más rápido
+How to read it	Cómo leerlo
+How your own room and the model fit together	Cómo encajan tu habitación y el modelo
+It asks for your OK in the ModelDive window	Pide tu permiso en la ventana de ModelDive
+It begins with noise and takes a little of it away at every step, until the picture is there	Empieza con ruido y quita un poco en cada paso, hasta que aparece la imagen
+It fears water, so folding pulls it inside.	Huye del agua, así que el plegamiento lo lleva hacia dentro.
+It is happy in water, so it stays on the outside.	Está a gusto en el agua, así que se queda por fuera.
+It knows the place you are in and the part you chose	Sabe en qué lugar estás y qué parte has elegido
+Its partner on the other strand: {} ({}).	Su pareja en la otra hebra: {} ({}).
+Its reverse complement: the same piece read from the other end.	Su complementaria inversa: el mismo fragmento leído desde el otro extremo.
+Journey	Recorrido
+Keep it fixed where it is	Dejarlo fijo donde está
+Keep models side by side and join their parts	Pon varios modelos uno al lado del otro y une sus partes
+Keep this run and see the next one beside it	Conserva esta ejecución y mira la siguiente a su lado
+Labels, with their rows: {}	Etiquetas, con sus filas: {}
+Large cities and where they are on the globe, as three numbers.	Grandes ciudades y su posición en el globo, en tres números.
+Let it turn slowly by itself	Dejar que gire despacio solo
+Let it work on what goes in, and watch	Deja que trabaje con la entrada y observa
+Letter {} of this strand: {} ({}).	Letra {} de esta hebra: {} ({}).
+Letters that often stand together are joined	Las letras que suelen ir juntas se unen
+Ligase	Ligasa
+Ligase: it seals the gaps between the pieces into one unbroken strand.	Ligasa: sella los huecos entre los fragmentos y forma una sola hebra continua.
+Likeness is measured by: {}. Placed by {}.	El parecido se mide con: {}. Posiciones calculadas con {}.
+Make it comfortable for you	Ponlo a tu gusto
+Mutation	Mutación
+Named colours, each with its red, green and blue from 0 to 255.	Colores con nombre, cada uno con su rojo, verde y azul de 0 a 255.
+No value	Sin valor
+One Okazaki fragment.	Un fragmento de Okazaki.
+One copy of the piece. After this step the tube holds {} of them.	Una copia del fragmento. Después de este paso, el tubo contiene {}.
+One part alone	Una sola parte
+One part of what you were looking at, by itself	Una parte de lo que estabas viendo, por separado
+One strand of the piece, loose in the hot water.	Una hebra del fragmento, suelta en el agua caliente.
+One turn of the double helix: two backbones winding round each other, with a pair of bases on every rung.	Una vuelta de la doble hélice: dos esqueletos enrollados uno alrededor del otro, con un par de bases en cada peldaño.
+One word back or on	Una palabra atrás o adelante
+Only one kind of part, such as the experts	Un solo tipo de parte, como los expertos
+Open or fold the parts of a layer	Abrir o plegar las partes de una capa
+Other groups	Otros grupos
+P	P
+PAM	PAM
+PCR	PCR
+Press Home again to leave this place	Pulsa Inicio otra vez para salir de este lugar
+Press again to go home	Pulsa otra vez para ir al inicio
+Put the model on your table or floor	Pon el modelo sobre tu mesa o en el suelo
+Put what is chosen out of sight	Ocultar lo elegido
+RNA polymerase	ARN polimerasa
+RNA polymerase: it holds the bubble open, reads one strand and threads the new RNA out behind it.	ARN polimerasa: mantiene abierta la burbuja, lee una hebra y va soltando detrás el ARN nuevo.
+Remember how things stand now	Recordar cómo está todo ahora
+Remember this part to come back to it	Recordar esta parte para volver a ella
+Remove a letter	Quitar una letra
+Restriction digest and gel	Digestión de restricción y gel
+Rows unlike their group: {}	Filas que no se parecen a su grupo: {}
+Run a process of life	Ver en marcha un proceso de la vida
+See the whole from outside again	Volver a verlo todo desde fuera
+Set up the assistant once in the ModelDive window	Configura el asistente una vez en la ventana de ModelDive
+Short English sentences about animals, food, music and space, to see whether the ones about the same thing end up together.	Frases cortas en inglés sobre animales, comida, música y espacio, para ver si las que hablan de lo mismo acaban juntas.
+Short lessons with moving pictures	Lecciones cortas con imágenes en movimiento
+Short messages from customers, sorted by what they ask for.	Mensajes cortos de clientes, ordenados por lo que piden.
+Show as a map	Mostrar como mapa
+Show as a table	Mostrar como tabla
+Show only what is chosen	Mostrar solo lo elegido
+Slower	Más lento
+Splicing	Splicing
+Stand among the parts, one layer at a time	Ponte entre las partes, una capa cada vez
+Stand among the parts; walk away from them to come out	Ponte entre las partes; aléjate de ellas para salir
+Step by step, worked out from the letters	Paso a paso, calculado a partir de las letras
+Step out and see the whole	Salir y ver el conjunto
+T: thymine	T: timina
+TATA box	Caja TATA
+Take the headset off the model and go back to the page	Desconectar el visor del modelo y volver a la página
+Taken out by hand: {}	Quitadas a mano: {}
+The A site: where a new tRNA arrives and is checked against the codon.	El sitio A: donde llega un nuevo ARNt y se comprueba con el codón.
+The DNA Cas9 is aimed at.	El ADN al que apunta Cas9.
+The DNA with the words the enzymes look for marked on it.	El ADN con las palabras que buscan las enzimas marcadas en él.
+The E site: where a tRNA that has given up its amino acid leaves.	El sitio E: por donde sale el ARNt que ya ha entregado su aminoácido.
+The P site: where the tRNA holding the growing chain sits.	El sitio P: donde está el ARNt que sostiene la cadena en crecimiento.
+The PAM tag that lets Cas9 cut.	La secuencia PAM que permite cortar a Cas9.
+The PAM: any base, then two G's. Cas9 will not cut without it, which is what keeps it off its own guide-making DNA.	La PAM: una base cualquiera y luego dos G. Cas9 no corta sin ella, y eso evita que ataque el ADN con el que se fabrica su propia guía.
+The TATA box: a short word in the DNA that says a gene begins nearby. The polymerase holds on here.	La caja TATA: una palabra corta del ADN que indica que cerca empieza un gen. La polimerasa se sujeta aquí.
+The amino acid this tRNA carries: {} ({}). The codon {} asks for it.	El aminoácido que lleva este ARNt: {} ({}). El codón {} lo pide.
+The bars on a card, from low to high: {}	Las barras de una tarjeta, de menor a mayor: {}
+The body of the tRNA: one folded RNA strand, shaped like an L.	El cuerpo del ARNt: una sola hebra de ARN plegada, con forma de L.
+The break Cas9 made.	El corte que ha hecho Cas9.
+The calculation itself, step by step	El cálculo en sí, paso a paso
+The cap: a modified G stuck on the front of the copy. The ribosome looks for it.	La caperuza: una G modificada unida al principio de la copia. El ribosoma la busca.
+The colour is the group found by likeness.	El color es el grupo formado por parecido.
+The colour is: {}.	El color es: {}.
+The cutting half of Cas9: two blades, one for each strand, which is why the break goes clean through.	La parte de Cas9 que corta: dos cuchillas, una para cada hebra; por eso el corte atraviesa las dos.
+The gel: an electric current pulls the pieces through a mesh. Short pieces slip through faster, so they end up further down.	El gel: una corriente eléctrica arrastra los fragmentos por una malla. Los cortos pasan más deprisa, así que acaban más abajo.
+The gene in its double helix. The lower strand is the one the polymerase reads.	El gen en su doble hélice. La hebra de abajo es la que lee la polimerasa.
+The guide RNA: twenty letters written to match this one place in the whole genome.	El ARN guía: veinte letras escritas para coincidir con este único lugar de todo el genoma.
+The language of everything you read here	El idioma de todo lo que lees aquí
+The large subunit of the ribosome: it ties each new amino acid to the chain and lets the chain out through a tunnel.	La subunidad grande del ribosoma: une cada nuevo aminoácido a la cadena y la deja salir por un túnel.
+The larger cards are the most typical rows of their group.	Las tarjetas más grandes son las filas más típicas de su grupo.
+The letter that was changed, added or removed. Everything the change did to the protein follows from here.	La letra que se ha cambiado, añadido o quitado. Todo lo que el cambio le ha hecho a la proteína parte de aquí.
+The letter that was changed.	La letra que se ha cambiado.
+The light that runs along the lines	La luz que recorre las líneas
+The messenger RNA as it is written: the same letters as the upper strand, with U in place of T.	El ARN mensajero mientras se escribe: las mismas letras que la hebra de arriba, con U en lugar de T.
+The messenger RNA, read three letters at a time.	El ARN mensajero, leído de tres en tres letras.
+The names written on the parts	Los nombres escritos en las partes
+The number picks a row of values: that is what the model reads	El número elige una fila de valores: eso es lo que lee el modelo
+The other strand: the heat has broken every hydrogen bond between them.	La otra hebra: el calor ha roto todos los puentes de hidrógeno que las unían.
+The picture is cut into tiles, and the words look at them to find the answer	La imagen se corta en cuadros y las palabras los miran para encontrar la respuesta
+The picture is cut into tiles. Each floor is one layer in which the tiles look at each other	La imagen se corta en cuadros. Cada planta es una capa en la que los cuadros se miran entre sí
+The piece of DNA being copied, between the two primers.	El fragmento de ADN que se copia, entre los dos cebadores.
+The poly-A tail: a long run of A's that keeps the copy alive longer in the cell.	La cola poli-A: una larga serie de A que hace que la copia dure más en la célula.
+The position must lie in 1–{}	La posición debe estar entre 1 y {}
+The raw RNA copy of the gene, exons and introns together.	La copia de ARN en bruto del gen, con exones e intrones.
+The same input once more	La misma entrada otra vez
+The second backbone, running the opposite way to the first.	El segundo esqueleto, en sentido contrario al primero.
+The sequence after the change.	La secuencia después del cambio.
+The sequence as it was.	La secuencia como era.
+The sequence you have.	La secuencia que tienes.
+The small subunit: it holds the messenger RNA and checks that each tRNA really fits the codon.	La subunidad pequeña: sujeta el ARN mensajero y comprueba que cada ARNt encaje de verdad con el codón.
+The small tiles are the other rows.	Las tarjetas pequeñas son las demás filas.
+The sound flows from one side to the other, and each layer hears more of what it means	El sonido va de un lado a otro, y cada capa entiende un poco más de lo que significa
+The sugar-and-phosphate backbone: the rail the bases hang from.	El esqueleto de azúcar y fosfato: el raíl del que cuelgan las bases.
+The twenty letters the guide RNA matches.	Las veinte letras con las que coincide el ARN guía.
+The whole set has {} rows; a part of them is here.	El conjunto completo tiene {} filas; aquí hay una parte.
+There is no process called {}	No hay ningún proceso llamado {}
+Thinking	Pensando
+This intron is being cut out now.	Este intrón se está cortando ahora.
+This is the TATA box of the promoter.	Esta es la caja TATA del promotor.
+This is the codon being read now.	Este es el codón que se está leyendo ahora.
+This is the start codon, AUG.	Este es el codón de inicio, AUG.
+This is the stop codon: no amino acid fits it.	Este es el codón de parada: ningún aminoácido le corresponde.
+This letter has no partner of its own.	Esta letra no tiene pareja propia.
+This part is the gene that is copied.	Esta parte es el gen que se copia.
+This piece is an exon and stays in the finished copy.	Este fragmento es un exón y se queda en la copia final.
+This piece is an intron and will be cut out.	Este fragmento es un intrón y se cortará.
+Transcription	Transcripción
+Travel with a word up through the layers	Sube con una palabra por las capas
+Turn it up or down and run again	Súbelo o bájalo y vuelve a ejecutar
+Typical of its group: among the closest to its middle	Típica de su grupo: está entre las más cercanas al centro
+Typical rows: {}	Filas típicas: {}
+U: uracil, in RNA	U: uracilo, en el ARN
+Unlike its group: {} of the {} rows most like it are in “{}”	No se parece a su grupo: {} de las {} filas más parecidas están en «{}»
+Unusual: it stands far from every other row	Inusual: está lejos de todas las demás filas
+What can I do	Qué puedo hacer
+What does this part do?	¿Qué hace esta parte?
+What goes in is on the left. It passes through one layer after the other, and the answer comes out on the right	La entrada está a la izquierda. Pasa por una capa tras otra, y la respuesta sale por la derecha
+What the colours stand for	Qué representan los colores
+What you can do with what is in front of you	Lo que puedes hacer con lo que tienes delante
+Where both strands are cut: three bases in from the PAM. The cell must now repair it.	Donde se cortan las dos hebras: a tres bases de la PAM. Ahora la célula tiene que repararlo.
+Which parts the answer depended on most	De qué partes dependió más la respuesta
+Why is the answer this one?	¿Por qué es esta la respuesta?
+Write your own question	Escribe tu propia pregunta
+You are outside again	Has vuelto afuera
+Your text, letter by letter	Tu texto, letra a letra
+a few words and {} numbers	unas palabras y {} números
+a few words and {} numbers, with a label	unas palabras y {} números, con etiqueta
+a long text	un texto largo
+a long text with a label	un texto largo con etiqueta
+a picture	una imagen
+a picture with a label	una imagen con etiqueta
+a short text	un texto corto
+a short text with a label	un texto corto con etiqueta
+a sound	un sonido
+a sound with a label	un sonido con etiqueta
+adenine	adenina
+base {}	base {}
+blades	cuchillas
+cap	caperuza
+cut	corte
+cytosine	citosina
+frameshift	cambio del marco de lectura
+gel	gel
+guanine	guanina
+intron	intrón
+intron being cut	intrón que se corta
+large subunit	subunidad grande
+missense	de sentido erróneo
+nonsense	sin sentido
+one point of a network, linked to others	un punto de una red, enlazado con otros
+pair number	par número
+pieces in all	piezas en total
+poly-A	poli-A
+site	sitio
+small subunit	subunidad pequeña
+start codon lost	codón de inicio perdido
+thymine	timina
+unknown base	base desconocida
+uracil	uracilo
+values in {} columns	valores en {} columnas
+{} bases	{} bases
+{} bp	{} pb
+{} buried pairs	{} pares ocultos
+{} copies	{} copias
+{} letters	{} letras
+{} numbers with a label	{} números con etiqueta
+{} of the anticodon. It pairs with the codon's own base, which is how the right amino acid is chosen.	{} del anticodón. Se empareja con la base correspondiente del codón, y así se elige el aminoácido correcto.
+{} rows. One row is {}.	{} filas. Una fila es {}.
+{}, with the rows of each: {}	{}, con las filas de cada uno: {}
+Protein synthesis	Síntesis de proteínas

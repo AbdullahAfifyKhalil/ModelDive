@@ -5,11 +5,11 @@
 #! status = complete
 # English	translation — one string per line, tab-separated (\n is a line break)
 % sure	% มั่นใจ
-+ Add an endpoint	+ เพิ่ม endpoint
++ Add an endpoint	+ เพิ่มเอนด์พอยต์
 57 subjects of exam questions, four choices (A–D)	ข้อสอบจาก 57 วิชา มีสี่ตัวเลือก (A–D)
 A file	ไฟล์
 A picture (png, jpg, heic…) — or drop one here	รูปภาพ (png, jpg, heic…) — หรือลากมาวางที่นี่
-A prompt to look at	prompt ที่จะดู
+A prompt to look at	พรอมต์ที่จะดู
 A sentence to translate	ประโยคที่จะแปล
 API key	คีย์ API
 About	เกี่ยวกับ
@@ -130,12 +130,12 @@ Following every token	กำลังติดตามทุกโทเค็�
 For mixture-of-experts models: where the experts are and how alike they are	สำหรับโมเดล mixture-of-experts: expert อยู่ที่ใดและคล้ายกันเพียงใด
 For mixture-of-experts models: which experts each token is sent to	สำหรับโมเดล mixture-of-experts: แต่ละโทเค็นถูกส่งไปยัง expert ใด
 For the next token, how much each layer's attention and feed-forward output raised (orange) or lowered (blue) its score, read through the output head.	สำหรับโทเค็นถัดไป เอาต์พุตของ attention และ feed-forward ในแต่ละเลเยอร์ดันคะแนนขึ้น (ส้ม) หรือลง (น้ำเงิน) มากเพียงใด อ่านผ่าน output head
-Forget	ลืม
+Forget	ลบ
 Format	รูปแบบ
 Frames per second of Live recordings.	เฟรมต่อวินาทีของการบันทึก Live
 From input to output	จากอินพุตถึงเอาต์พุต
-Full	เต็ม
-Full keeps every pixel of a Retina screen; half makes smaller files.	เต็มจะเก็บทุกพิกเซลของจอ Retina ส่วนครึ่งจะได้ไฟล์เล็กกว่า
+Full	เต็มขนาด
+Full keeps every pixel of a Retina screen; half makes smaller files.	“เต็มขนาด” เก็บทุกพิกเซลของจอ Retina ส่วน “ครึ่งขนาด” ได้ไฟล์เล็กกว่า
 Galaxy	กาแล็กซี
 General	ทั่วไป
 Generation speed limit from bandwidth	เพดานความเร็วการสร้างจากแบนด์วิดท์
@@ -144,9 +144,9 @@ Go	ไป
 HEAD FOCUS	โฟกัส HEAD
 HEADS	HEAD
 HEAT	ความร้อน
-Half	ครึ่ง
+Half	ครึ่งขนาด
 Hardware	ฮาร์ดแวร์
-Heads	Heads
+Heads	เฮด
 Health	สุขภาพ
 Held in memory when loaded	อยู่ในหน่วยความจำเมื่อโหลด
 How a model like this one is trained, in plain words, and the code to train or fine-tune it	โมเดลแบบนี้ถูกฝึกอย่างไร อธิบายแบบง่ายๆ พร้อมโค้ดสำหรับฝึกหรือ fine-tune
@@ -188,7 +188,7 @@ Language	ภาษา
 Larger than this computer's memory: it will run from disk, slowly, and may stall the system.	ใหญ่กว่าหน่วยความจำของเครื่องนี้: จะรันจากดิสก์อย่างช้าๆ และอาจทำให้ระบบค้าง
 Largest	ใหญ่ที่สุด
 Largest difference	ต่างกันมากที่สุด
-Layer guesses	การทายของแต่ละเลเยอร์
+Layer guesses	คำทายของแต่ละเลเยอร์
 Layer {}	เลเยอร์ {}
 Layer {} of {}	เลเยอร์ {} จาก {}
 Layer {}, head {}	เลเยอร์ {}, head {}
@@ -201,7 +201,7 @@ Length (L2 norm)	ความยาว (L2 norm)
 Let it think first	ให้คิดก่อน
 Let the assistant open views and run the open model to answer.	ให้ผู้ช่วยเปิดมุมมองและรันโมเดลที่เปิดอยู่เพื่อตอบ
 Light	สว่าง
-List models	แสดงรายการโมเดล
+List models	ดูรายการโมเดล
 List three uses of a transformer model.	ยกตัวอย่างการใช้งานโมเดล transformer สามอย่าง
 Listen	ฟัง
 Listening: spectrogram	กำลังฟัง: สเปกโตรแกรม
@@ -212,8 +212,8 @@ Loading the model	กำลังโหลดโมเดล
 Loading the speech model	กำลังโหลดโมเดลเสียงพูด
 Loading the translator	กำลังโหลดตัวแปล
 Loading the vision encoder	กำลังโหลด vision encoder
-Logit lens	เลนส์ลอจิต
-Longest answer	คำตอบที่ยาวที่สุด
+Logit lens	Logit lens
+Longest answer	ความยาวคำตอบสูงสุด
 Look	ดู
 Look inside	ดูข้างใน
 Look inside a model	ดูข้างในโมเดล
@@ -270,7 +270,7 @@ Only in this model	มีเฉพาะในโมเดลนี้
 Open a model file or folder: safetensors, GGUF, PyTorch, ONNX, NumPy or MLX. ModelDive reads it in place, without loading it all into memory, and runs it with its own engine.	เปิดไฟล์หรือโฟลเดอร์โมเดล: safetensors, GGUF, PyTorch, ONNX, NumPy หรือ MLX โดย ModelDive จะอ่านจากที่เดิมโดยไม่ต้องโหลดทั้งหมดเข้าหน่วยความจำ และรันด้วยเอนจินของตัวเอง
 Open a model to see what it needs.	เปิดโมเดลเพื่อดูว่าต้องใช้อะไรบ้าง
 Open a model…	เปิดโมเดล…
-Open any AI model and look inside it: its files, architecture and weights, the tokenizer and embeddings, and what happens inside while it runs — attention, the logit lens, attribution, experts, patching, steering and a live view of every step. One native app with its own engine, reading models in place without loading them all into memory.	เปิดโมเดล AI ใดก็ได้แล้วดูข้างใน: ไฟล์ สถาปัตยกรรมและน้ำหนัก tokenizer และ embeddings และสิ่งที่เกิดขึ้นข้างในขณะรัน — attention, logit lens, attribution, expert, patching, steering และมุมมองสดของทุกขั้น เป็นแอปเนทีฟที่มีเอนจินของตัวเอง อ่านโมเดลจากที่เดิมโดยไม่ต้องโหลดทั้งหมดเข้าหน่วยความจำ
+Open any AI model and look inside it: its files, architecture and weights, the tokenizer and embeddings, and what happens inside while it runs — attention, the logit lens, attribution, experts, patching, steering and a live view of every step. One native app with its own engine, reading models in place without loading them all into memory.	เปิดโมเดล AI ใดก็ได้แล้วดูข้างใน: ไฟล์ สถาปัตยกรรมและน้ำหนัก ตัวตัดโทเค็นและเอ็มเบดดิง และสิ่งที่เกิดขึ้นข้างในขณะรัน — แอตเทนชัน logit lens การระบุที่มา expert แพตช์ steering และมุมมองสดของทุกขั้น เป็นแอปเนทีฟแอปเดียวที่มีเอนจินของตัวเอง อ่านโมเดลจากที่เดิมโดยไม่ต้องโหลดทั้งหมดเข้าหน่วยความจำ
 Open source · MIT License	โอเพนซอร์ส · MIT License
 OpenAI-compatible	เข้ากันได้กับ OpenAI
 Opening	กำลังเปิด
@@ -303,7 +303,7 @@ Problem {} of {} · {} right so far	โจทย์ {} จาก {} · ถูก
 Prompt processing and generation speed, llama-bench style (pp/tg tokens per second, mean ± sd).	ความเร็วการประมวลผล prompt และการสร้าง แบบ llama-bench (โทเค็นต่อวินาที pp/tg, ค่าเฉลี่ย ± sd)
 Prompt to continue	prompt ที่จะเขียนต่อ
 Push on “{}” from each layer	ดันไปทาง “{}” จากแต่ละเลเยอร์
-Put every setting back to its default (keys are not touched).	คืนค่าการตั้งค่าทั้งหมดเป็นค่าเริ่มต้น (ไม่แตะคีย์)
+Put every setting back to its default (keys are not touched).	คืนค่าการตั้งค่าทั้งหมดเป็นค่าเริ่มต้น (คีย์ไม่ถูกแตะต้อง)
 Put two models side by side: which tensors changed, by how much, and which are the same	วางสองโมเดลเทียบกัน: เทนเซอร์ใดเปลี่ยน เปลี่ยนมากเท่าใด และเทนเซอร์ใดเหมือนกัน
 QUALITY	คุณภาพ
 Question {} of {} · accuracy so far {}%	คำถาม {} จาก {} · ความแม่นยำถึงตอนนี้ {}%
@@ -349,7 +349,7 @@ SPEED	ความเร็ว
 STREAM	สตรีม
 Sampling	การสุ่ม
 Save	บันทึก
-Save recordings to	บันทึกการอัดไว้ที่
+Save recordings to	บันทึกไฟล์ที่อัดไว้ที่
 Saved on this computer as you change them.	บันทึกไว้บนเครื่องนี้ทันทีที่คุณเปลี่ยน
 Scoring every head	กำลังให้คะแนนทุก head
 Scoring every token	กำลังให้คะแนนทุกโทเค็น
@@ -366,7 +366,7 @@ Settings folder	โฟลเดอร์การตั้งค่า
 Settings reset.	รีเซ็ตการตั้งค่าแล้ว
 Share of “{}” over “{}” brought back (last layer at the top)	สัดส่วนของ “{}” เทียบกับ “{}” ที่ได้คืนมา (เลเยอร์สุดท้ายอยู่บนสุด)
 Show	แสดง
-Show all {}	แสดงทั้งหมด {}
+Show all {}	แสดงทั้งหมด {} รายการ
 Show fewer	แสดงน้อยลง
 Show the model a picture and watch each layer: which patches it attends to, and how its features grow	ให้โมเดลดูรูปภาพแล้วติดตามแต่ละเลเยอร์: มันให้ attention กับ patch ใด และฟีเจอร์โตขึ้นอย่างไร
 Shown directions explain {}% of the spread	ทิศทางที่แสดงอธิบายการกระจายได้ {}%
@@ -376,7 +376,7 @@ Size on disk	ขนาดบนดิสก์
 Skewness	ความเบ้
 Smallest	เล็กที่สุด
 Something went wrong: {}	เกิดข้อผิดพลาด: {}
-Speaks	พูด
+Speaks	รูปแบบ API
 Spectrum	สเปกตรัม
 Speech to text	เสียงพูดเป็นข้อความ
 Speed	ความเร็ว
@@ -386,7 +386,7 @@ Spread (std)	การกระจาย (std)
 Stable rank	อันดับเสถียร
 Standard tests on the open model, scored the way the open-source harnesses score them. Every result is kept, with the settings that made it.	การทดสอบมาตรฐานกับโมเดลที่เปิดอยู่ ให้คะแนนแบบเดียวกับที่เครื่องมือประเมินโอเพนซอร์สใช้ ทุกผลจะถูกเก็บไว้พร้อมการตั้งค่าที่ใช้
 Start	เริ่ม
-Start over	เริ่มใหม่
+Start over	เริ่มใหม่ตั้งแต่ต้น
 Steered	ถูกบังคับทิศ
 Steering	Steering
 Stop	หยุด
@@ -465,7 +465,7 @@ Training code	โค้ดการฝึก
 Transcribe a recording and watch the model hear it: the spectrogram, the encoder, and where each word was found	ถอดความเสียงที่บันทึกไว้และดูโมเดลฟัง: สเปกโตรแกรม encoder และตำแหน่งที่พบแต่ละคำ
 Translate	แปล
 Translate a sentence and watch the decoder read the source: cross-attention, layer guesses and confidence	แปลประโยคแล้วดู decoder อ่านต้นฉบับ: cross-attention การทายของแต่ละเลเยอร์ และความมั่นใจ
-Translation	คำแปล
+Translation	การแปล
 Two prompts of the same length that differ in one fact. Each cell copies the clean run's state at that layer and position into the corrupted run; bright cells bring the clean answer back.	prompt สองชุดที่ยาวเท่ากันแต่ต่างกันหนึ่งข้อเท็จจริง แต่ละช่องคัดลอกสถานะของรันปกติที่เลเยอร์และตำแหน่งนั้นไปใส่รันที่ถูกรบกวน ช่องที่สว่างคือช่องที่นำคำตอบปกติกลับมา
 Type anything: each coloured piece is one token, the unit the model reads and writes.	พิมพ์อะไรก็ได้: แต่ละชิ้นสีคือหนึ่งโทเค็น หน่วยที่โมเดลอ่านและเขียน
 Using the app's tools	กำลังใช้เครื่องมือของแอป
@@ -837,7 +837,7 @@ The decoder rebuilds the picture from the code alone. Pink marks what the code c
 Transformer	ทรานส์ฟอร์เมอร์ (Transformer)
 WHAT THE LANES MEAN	ความหมายของแต่ละเลน
 WHERE IT LOOKED	มันมองที่ไหน
-activation	ค่ากระตุ้น
+activation	แอกทิเวชัน
 after the last layer	หลังเลเยอร์สุดท้าย
 after the last step	หลังขั้นสุดท้าย
 arithmetic	เลขคณิต
@@ -1400,7 +1400,7 @@ working out which steps each layer reads…	กำลังหาว่าแต
 PER STEP	ต่อขั้น
 rerun on each padded prefix	รันใหม่บนแต่ละส่วนนำที่เติมช่องว่าง
 Western digits	ตัวเลขอารบิก
-Show numbers with 0–9 even in languages whose locale writes its own digits (Arabic, Persian, Bangla).	แสดงตัวเลขเป็น 0–9 แม้ในภาษาที่ภาษาถิ่นใช้ตัวเลขของตนเอง (อาหรับ เปอร์เซีย เบงกาลี)
+Show numbers with 0–9 even in languages whose locale writes its own digits (Arabic, Persian, Bangla).	แสดงตัวเลขเป็น 0–9 แม้ในภาษาที่มีตัวเลขของตัวเอง (อาหรับ เปอร์เซีย เบงกาลี)
 Use 0–9	ใช้ 0–9
 Read from this file's quantised weights	อ่านจากน้ำหนักที่ควอนไทซ์ของไฟล์นี้
 encoder	ตัวเข้ารหัส
@@ -1580,7 +1580,7 @@ Model family	ตระกูลโมเดล
 {}% confidence	มั่นใจ {}%
 Runs in ModelDive: {}	รันใน ModelDive: {}
 Runs in part: {}	รันได้บางส่วน: {}
-Inspect only — runner not built yet	ตรวจสอบได้อย่างเดียว — ยังไม่ได้สร้างตัวรัน
+Inspect only — runner not built yet	ดูได้อย่างเดียว — ยังไม่มีตัวรัน
 No evidence: no configuration, card or recognisable tensor names	ไม่มีหลักฐาน: ไม่มีการกำหนดค่า การ์ด หรือชื่อเทนเซอร์ที่รู้จัก
 Clues pointing elsewhere: {}	หลักฐาน {} รายการชี้ไปทางอื่น
 A network error stopped the request.	ข้อผิดพลาดของเครือข่ายทำให้คำขอหยุดลง
@@ -1589,7 +1589,7 @@ Add a Hugging Face token first (Open from Hugging Face… → Save token).	เ�
 Back to search	กลับไปที่การค้นหา
 Bytes fetched from Hugging Face so far, out of the model's weights; the rest stays on the server until a view needs it	จำนวนไบต์ที่ดึงจาก Hugging Face แล้ว จากน้ำหนักทั้งหมดของโมเดล ส่วนที่เหลืออยู่บนเซิร์ฟเวอร์จนกว่ามุมมองจะต้องใช้
 Commit	คอมมิต
-Could not save the token	ไม่สามารถบันทึกโทเค็น
+Could not save the token	บันทึกโทเค็นไม่ได้
 Could not write the cache folder.	ไม่สามารถเขียนโฟลเดอร์แคช
 Downloading… {}	กำลังดาวน์โหลด… {}
 Downloads	ดาวน์โหลด
@@ -1599,8 +1599,8 @@ Fetching {} · {} of {}	กำลังดึง {} · {} จาก {}
 Gated: accept the conditions on huggingface.co first	จำกัดการเข้าถึง: ยอมรับเงื่อนไขบน huggingface.co ก่อน
 Hardware estimate: needs about {} of memory; {} is free now.	ประมาณการฮาร์ดแวร์: ต้องใช้หน่วยความจำประมาณ {} ขณะนี้ว่าง {}
 Hosted chat	แชตแบบโฮสต์
-Hosted inference failed (HTTP {}): {}	การอนุมานแบบโฮสต์ล้มเหลว (HTTP {}): {}
-Hosted inference runs on Hugging Face servers, needs a token and may cost money.	การอนุมานแบบโฮสต์ทำงานบนเซิร์ฟเวอร์ Hugging Face ต้องใช้โทเค็นและอาจมีค่าใช้จ่าย
+Hosted inference failed (HTTP {}): {}	การอนุมานบนเซิร์ฟเวอร์ล้มเหลว (HTTP {}): {}
+Hosted inference runs on Hugging Face servers, needs a token and may cost money.	การอนุมานบนเซิร์ฟเวอร์ทำงานบนเซิร์ฟเวอร์ Hugging Face ต้องใช้โทเค็นและอาจมีค่าใช้จ่าย
 Hugging Face did not answer in time. Try again.	Hugging Face ไม่ตอบกลับทันเวลา โปรดลองอีกครั้ง
 Hugging Face refused the request.	Hugging Face ปฏิเสธคำขอ
 Hugging Face refused the token: add one with access to Inference Providers.	Hugging Face ปฏิเสธโทเค็น: เพิ่มโทเค็นที่เข้าถึง Inference Providers ได้
@@ -1608,18 +1608,18 @@ Keep a local copy	เก็บสำเนาในเครื่อง
 Keeping a local copy	กำลังเก็บสำเนาในเครื่อง
 Library	ไลบรารี
 Licence	สัญญาอนุญาต
-Likes	ถูกใจ
+Likes	ยอดถูกใจ
 Load again	โหลดอีกครั้ง
 Loading was cancelled	ยกเลิกการโหลดแล้ว
 Local copy kept in {}	เก็บสำเนาในเครื่องไว้ที่ {}
 Message	ข้อความ
 No connection to Hugging Face, and this part is not in the cache yet.	เชื่อมต่อ Hugging Face ไม่ได้ และส่วนนี้ยังไม่มีในแคช
 No models found	ไม่พบโมเดล
-No token: public repositories only	ไม่มีโทเค็น: เฉพาะคลังสาธารณะ
+No token: public repositories only	ไม่มีโทเค็น: ใช้ได้เฉพาะคลังสาธารณะ
 Not found on Hugging Face. Check the repository name, revision and file.	ไม่พบบน Hugging Face ตรวจสอบชื่อคลัง รีวิชัน และไฟล์
 Nothing opened from Hugging Face yet	ยังไม่ได้เปิดอะไรจาก Hugging Face
 Offline	ออฟไลน์
-Only what the views needed has been fetched so far ({}). To run it, choose how — nothing is downloaded silently.	จนถึงตอนนี้ดึงเฉพาะส่วนที่มุมมองต้องใช้ ({}) หากต้องการรัน ให้เลือกวิธี — จะไม่มีการดาวน์โหลดเงียบ ๆ
+Only what the views needed has been fetched so far ({}). To run it, choose how — nothing is downloaded silently.	จนถึงตอนนี้ดึงเฉพาะส่วนที่มุมมองต้องใช้ ({}) หากต้องการรัน ให้เลือกวิธี — จะไม่มีการดาวน์โหลดเงียบๆ
 Open from Hugging Face	เปิดจาก Hugging Face
 Open from Hugging Face…	เปิดจาก Hugging Face…
 Open — weights stay on Hugging Face	เปิด — น้ำหนักยังอยู่บน Hugging Face
@@ -1638,8 +1638,8 @@ Search the Hub or paste a repository id (owner/name) or a huggingface.co link. T
 Searching Hugging Face	กำลังค้นหาใน Hugging Face
 Shown from the cache	แสดงจากแคช
 Starred	ติดดาวแล้ว
-Stream into memory	สตรีมเข้าหน่วยความจำ
-Stream into memory instead	สตรีมเข้าหน่วยความจำแทน
+Stream into memory	โหลดเข้าหน่วยความจำโดยตรง
+Stream into memory instead	โหลดเข้าหน่วยความจำโดยตรงแทน
 Task	งาน
 The server's answer does not match what was asked, so it was not used.	คำตอบของเซิร์ฟเวอร์ไม่ตรงกับที่ขอ จึงไม่ได้ใช้
 This model is on Hugging Face. Choose how to run it first: stream it into memory, or use hosted inference.	โมเดลนี้อยู่บน Hugging Face เลือกวิธีรันก่อน: สตรีมเข้าหน่วยความจำ หรือใช้การอนุมานแบบโฮสต์
@@ -1651,7 +1651,7 @@ Token: from HF_TOKEN (read only)	โทเค็น: จาก HF_TOKEN (อ่�
 Token: from the huggingface_hub token file (read only)	โทเค็น: จากไฟล์โทเค็นของ huggingface_hub (อ่านอย่างเดียว)
 Token: stored in ModelDive	โทเค็น: เก็บใน ModelDive
 Try other words, or fewer filters.	ลองใช้คำอื่น หรือลดตัวกรอง
-Use hosted inference	ใช้การอนุมานแบบโฮสต์
+Use hosted inference	ใช้การอนุมานบนเซิร์ฟเวอร์
 Variant	รุ่นย่อย
 You	คุณ
 hf_… (kept in the Keychain)	hf_… (เก็บใน Keychain)
@@ -1833,8 +1833,8 @@ Loading the image model	กำลังโหลดโมเดลภาพ
 Reading the image model	กำลังอ่านโมเดลภาพ
 Where the chosen patch looks, per layer and head. Click it again to go back to the class token.	แพตช์ที่เลือกมองไปที่ใด ในแต่ละชั้นและแต่ละหัว คลิกอีกครั้งเพื่อกลับไปที่โทเค็นคลาส
 Where the class token looks in each layer: the patches it gathers its summary from. Click a patch to follow that patch instead.	โทเค็นคลาสมองไปที่ใดในแต่ละชั้น: แพตช์ที่มันรวบรวมสรุปมาจาก คลิกแพตช์เพื่อติดตามแพตช์นั้นแทน
-all heads	ทุกหัว
-head	หัว
+all heads	ทุกเฮด
+head	เฮด
 head {} · {}% to the extra tokens · click to show it	หัว {} · {}% ไปยังโทเค็นเพิ่มเติม · คลิกเพื่อแสดง
 {} values · size {}	{} ค่า · ขนาด {}
 ViT, DeiT, DINOv2 (with registers, SwiGLU), BEiT and timm vit_*/deit_* image classifiers and encoders (safetensors, PyTorch); the Qwen2.5-VL vision encoder; other designs (Swin, ConvNeXt...) as ONNX graphs	ตัวจำแนกและตัวเข้ารหัสภาพ ViT, DeiT, DINOv2 (มีรีจิสเตอร์, SwiGLU), BEiT และ timm vit_*/deit_* (safetensors, PyTorch); ตัวเข้ารหัสภาพของ Qwen2.5-VL; แบบอื่น (Swin, ConvNeXt…) เป็นกราฟ ONNX
@@ -2207,14 +2207,14 @@ token · Streamable HTTP; stdio: modeldive mcp	โทเค็น · Streamable 
 ● Running on {} · {} MCP session(s)	● ทำงานที่ {} · {} เซสชัน MCP
 Local API and MCP	API ภายในเครื่องและ MCP
 Lets other apps and agents use ModelDive on this computer (the Serve view has the details); they need the token.	ให้แอปและเอเจนต์อื่นใช้ ModelDive บนคอมพิวเตอร์นี้ (รายละเอียดในมุมมอง “ให้บริการ”) โดยต้องใช้โทเค็น
-"{}" wants to: {}	"{}" ต้องการ: {}
+"{}" wants to: {}	“{}” ต้องการ: {}
 30 days	30 วัน
 3D or flat	3 มิติหรือแบน
 7 days	7 วัน
 90 days	90 วัน
 API clients	ไคลเอนต์ API
 About the app	เกี่ยวกับแอป
-Admin: manage client tokens	ผู้ดูแล: จัดการโทเค็นไคลเอนต์
+Admin: manage client tokens	ดูแลระบบ: จัดการโทเค็นไคลเอนต์
 Allow once	อนุญาตครั้งเดียว
 Allow the model routes without a key on this computer (any program on this Mac can then use the model)	อนุญาตเส้นทางของโมเดลโดยไม่ต้องใช้คีย์บนคอมพิวเตอร์นี้ (โปรแกรมใดก็ได้บน Mac เครื่องนี้จะใช้โมเดลได้)
 Always allow	อนุญาตเสมอ
@@ -2238,14 +2238,14 @@ Filter capabilities	กรองความสามารถ
 Find a token in the map	หาโทเค็นในแผนที่
 Focus a row	โฟกัสแถว
 Last used	ใช้ล่าสุด
-Lets other apps and agents use ModelDive on this computer (the Serve view has the details); they need a client token (API clients).	ให้แอปและเอเจนต์อื่นใช้ ModelDive บนคอมพิวเตอร์นี้ (รายละเอียดอยู่ในมุมมอง Serve) ต้องใช้โทเค็นไคลเอนต์ (ไคลเอนต์ API)
+Lets other apps and agents use ModelDive on this computer (the Serve view has the details); they need a client token (API clients).	ให้แอปและเอเจนต์อื่นใช้ ModelDive บนเครื่องนี้ (รายละเอียดอยู่ในมุมมอง “ให้บริการ”) โดยต้องใช้โทเค็นไคลเอนต์ (ไคลเอนต์ API)
 Make token	สร้างโทเค็น
 Measure perplexity	วัด perplexity
-Model routes without a key	เส้นทางโมเดลแบบไม่ต้องใช้คีย์
+Model routes without a key	เรียกใช้โมเดลโดยไม่ต้องใช้คีย์
 ModelDive app token	โทเค็นแอป ModelDive
 Modify: workspace, settings, open/close models	แก้ไข: พื้นที่ทำงาน การตั้งค่า เปิด/ปิดโมเดล
-Network: the Hub and hosted inference	เครือข่าย: Hub และการอนุมานแบบโฮสต์
-Never	ไม่เลย
+Network: the Hub and hosted inference	เครือข่าย: Hub และการอนุมานบนเซิร์ฟเวอร์
+Never	ไม่มีวัน
 New client	ไคลเอนต์ใหม่
 No token like “{}” among the points shown	ไม่มีโทเค็นแบบ "{}" ในจุดที่แสดง
 Open a layer elsewhere	เปิดเลเยอร์ที่อื่น
@@ -2265,12 +2265,12 @@ Read the report	อ่านรายงาน
 Read the score	อ่านคะแนน
 Read the settings	อ่านการตั้งค่า
 Read the transcript	อ่านข้อความถอดเสียง
-Read: inspect the model, views, snapshots	อ่าน: ตรวจดูโมเดล มุมมอง ภาพสแนปช็อต
+Read: inspect the model, views, snapshots	อ่าน: ดูโมเดล มุมมอง และสแนปช็อต
 Rename	เปลี่ยนชื่อ
 Revoke	เพิกถอน
 Routes: GET /v1/models · POST /v1/chat/completions · POST /v1/completions (streaming and logprobs) · POST /tokenize · POST /detokenize · GET /health. One request runs at a time; the rest wait their turn. They need a client token with the run scope, sent as OpenAI clients do (Authorization: Bearer, the API key setting).	เส้นทาง: GET /v1/models · POST /v1/chat/completions · POST /v1/completions (สตรีมและ logprobs) · POST /tokenize · POST /detokenize · GET /health ทำงานทีละคำขอ คำขออื่นรอคิว ต้องใช้โทเค็นไคลเอนต์ที่มีสิทธิ์ run ส่งแบบเดียวกับไคลเอนต์ OpenAI (Authorization: Bearer, การตั้งค่าคีย์ API)
 Run: model runs and jobs	รัน: การรันโมเดลและงาน
-Scopes	สิทธิ์
+Scopes	ขอบเขตสิทธิ์
 Select a token	เลือกโทเค็น
 Set the context length	ตั้งความยาวบริบท
 Set the text	ตั้งข้อความ
@@ -2279,8 +2279,8 @@ Show all settings	แสดงการตั้งค่าทั้งหม�
 Show or hide the app token	แสดงหรือซ่อนโทเค็นของแอป
 Status	สถานะ
 Stop listening	หยุดฟัง
-The OpenAI-compatible routes answer any program on this computer without a token. Off is safer.	เส้นทางที่เข้ากันได้กับ OpenAI จะตอบทุกโปรแกรมบนคอมพิวเตอร์นี้โดยไม่ต้องใช้โทเค็น ปิดไว้ปลอดภัยกว่า
-Token for "{}" — copy it now; it is not shown again.	โทเค็นสำหรับ "{}" — คัดลอกตอนนี้ จะไม่แสดงอีก
+The OpenAI-compatible routes answer any program on this computer without a token. Off is safer.	เส้นทางที่เข้ากันได้กับ OpenAI จะตอบทุกโปรแกรมบนเครื่องนี้โดยไม่ต้องใช้โทเค็น ปิดไว้ปลอดภัยกว่า
+Token for "{}" — copy it now; it is not shown again.	โทเค็นสำหรับ “{}” — คัดลอกตอนนี้ จะไม่แสดงอีก
 Token ids	รหัสโทเค็น
 Tokens	โทเค็น
 Transcribe a recording	ถอดเสียงไฟล์บันทึก
@@ -2289,10 +2289,10 @@ Turn the local API on or off	เปิดหรือปิด API ภายใ�
 Watch it run	ดูการทำงาน
 Words or code	คำหรือโค้ด
 active	ใช้งานอยู่
-allow without a key on this computer	อนุญาตโดยไม่ใช้คีย์บนคอมพิวเตอร์นี้
+allow without a key on this computer	อนุญาตโดยไม่ใช้คีย์บนเครื่องนี้
 calls/min	ครั้ง/นาที
 expired	หมดอายุแล้ว
-in {}	ในอีก {}
+in {}	อีก {}
 name, e.g. notebook	ชื่อ เช่น notebook
 never	ไม่เคย
 no key needed on this computer	ไม่ต้องใช้คีย์บนคอมพิวเตอร์นี้
@@ -2352,7 +2352,7 @@ wrong answer	คำตอบที่ผิด
 {} view	มุมมอง {}
 Ask the assistant about this (it gets the item's data)	ถามผู้ช่วยเรื่องนี้ (ผู้ช่วยได้รับข้อมูลของรายการ)
 Ask why this failed	ถามว่าทำไมล้มเหลว
-Why did this fail, and how can I fix it?	ทำไมสิ่งนี้ล้มเหลว และจะแก้อย่างไร?
+Why did this fail, and how can I fix it?	ทำไมจึงล้มเหลว และจะแก้ได้อย่างไร?
 ⚠ {} failed	⚠ ล้มเหลว {} งาน
 Jobs that failed: click to see why	งานที่ล้มเหลว: คลิกเพื่อดูสาเหตุ
 Failed	ล้มเหลว
@@ -2369,7 +2369,7 @@ What is this model, and can it run well on my computer?	โมเดลนี้
 Is this answer right, and where was the model unsure?	คำตอบนี้ถูกไหม และโมเดลไม่แน่ใจตรงไหน?
 model answer	คำตอบของโมเดล
 the open model	โมเดลที่เปิดอยู่
-Choose a client in the list to rename, revoke or forget it.	เลือกไคลเอนต์ในรายการเพื่อเปลี่ยนชื่อ เพิกถอน หรือลืม
+Choose a client in the list to rename, revoke or forget it.	เลือกไคลเอนต์ในรายการเพื่อเปลี่ยนชื่อ เพิกถอน หรือลบ
 “{}”:	“{}”:
 Set the sampling	ตั้งค่าการสุ่ม
 Stop the answer	หยุดคำตอบ
@@ -3177,7 +3177,7 @@ Fidelity	ความแม่นยำ
 Mixed precision	ความละเอียดผสม
 LoRA	LoRA
 Cast	แปลง
-Split	แบ่ง
+Split	แบ่งหน้าจอ
 Metadata	ข้อมูลเมตา
 Rename / strip	เปลี่ยนชื่อ / ลบ
 Merge into a model	รวมเข้าโมเดล
@@ -3222,7 +3222,7 @@ Writing	กำลังเขียน
 From	จาก
 To	เป็น
 Why	เหตุผล
-Error	ความคลาดเคลื่อน
+Error	ข้อผิดพลาด
 A weighted average of the models' weights.	ค่าเฉลี่ยถ่วงน้ำหนักของน้ำหนักโมเดล
 Spherical interpolation between two models, tensor by tensor.	การประมาณค่าแบบทรงกลมระหว่างสองโมเดล ทีละเทนเซอร์
 Adds each model's difference from the base, weighted.	บวกส่วนต่างของแต่ละโมเดลจากฐาน แบบถ่วงน้ำหนัก
@@ -3438,7 +3438,7 @@ No training runs yet.	ยังไม่มีการรันการฝึ�
 Optimiser	ออปติไมเซอร์
 Optimiser state	สถานะออปติไมเซอร์
 Pause training	หยุดการฝึกชั่วคราว
-Paused	หยุดชั่วคราว
+Paused	หยุดชั่วคราวอยู่
 Per step	ต่อขั้น
 Pick two runs to compare	เลือกสองการรันเพื่อเปรียบเทียบ
 Read the Train state	อ่านสถานะการฝึก
@@ -3622,7 +3622,7 @@ If	ถ้า
 Items (one per line) when no list is wired	รายการ (บรรทัดละหนึ่ง) เมื่อไม่มีรายการต่อเข้ามา
 Last run: {} done, {} cached, {} failed, {} skipped in {} s	รันล่าสุด: เสร็จ {} แคช {} ล้มเหลว {} ข้าม {} ใน {} วิ
 Name (for --set name=…)	ชื่อ (สำหรับ --set name=…)
-New	ใหม่
+New	สร้างใหม่
 Not run yet	ยังไม่ได้รัน
 Note	บันทึก
 Open a block's view	เปิดมุมมองของบล็อก
@@ -3632,7 +3632,7 @@ Open in view	เปิดในมุมมอง
 Pipeline	ไปป์ไลน์
 Pipelines of blocks: every capability of the app, wired by type and run as a graph, with a status and a preview on each block.	ไปป์ไลน์ของบล็อก: ทุกความสามารถของแอป ต่อตามชนิดและรันเป็นกราฟ พร้อมสถานะและตัวอย่างบนทุกบล็อก
 Quantise → measure fidelity → benchmark	ควอนไทซ์ → วัดความเที่ยงตรง → เบนช์มาร์ก
-Queued	เข้าคิว
+Queued	อยู่ในคิว
 Read the canvas	อ่านแคนวาส
 Redo	ทำซ้ำ
 Run all	รันทั้งหมด
@@ -3951,14 +3951,14 @@ Direct cable	สายตรง
 Discovery: announced on the local network ({})	การค้นหา: ประกาศบนเครือข่ายท้องถิ่น ({})
 Discovery: off ({})	การค้นหา: ปิด ({})
 Enter VR	เข้าสู่ VR
-Enter passthrough AR	เข้าสู่ AR แบบ passthrough
+Enter passthrough AR	เข้าสู่ AR แบบพาสทรู
 Ethernet	Ethernet
 HTTP only	HTTP เท่านั้น
 HTTPS on the network	HTTPS บนเครือข่าย
 Headset	เฮดเซ็ต
 Headset status	สถานะเฮดเซ็ต
 If the headset cannot connect	หากเฮดเซ็ตเชื่อมต่อไม่ได้
-Links	การเชื่อมต่อ
+Links	การเชื่อมโยง
 Make a new pairing code	สร้างรหัสจับคู่ใหม่
 Name (mDNS)	ชื่อ (mDNS)
 New code	รหัสใหม่
@@ -3980,7 +3980,7 @@ Starting…	กำลังเริ่ม…
 The app said no	แอปปฏิเสธ
 The headset shows a certificate warning the first time: this computer made its own certificate (SHA-256 {}…). Choose Advanced → Continue once; or use the USB cable, which needs none.	เฮดเซ็ตจะแสดงคำเตือนใบรับรองในครั้งแรก: คอมพิวเตอร์นี้สร้างใบรับรองของตัวเอง (SHA-256 {}…) เลือก ขั้นสูง → ดำเนินการต่อ หนึ่งครั้ง หรือใช้สาย USB ซึ่งไม่ต้องใช้
 This browser has no WebGL 2	เบราว์เซอร์นี้ไม่มี WebGL 2
-This computer	คอมพิวเตอร์นี้
+This computer	เครื่องนี้
 This page is not a secure context: headsets need HTTPS (or the USB cable link) for VR.	หน้านี้ไม่ใช่บริบทที่ปลอดภัย: เฮดเซ็ตต้องใช้ HTTPS (หรือการเชื่อมต่อผ่านสาย USB) สำหรับ VR
 Thunderbolt Bridge	Thunderbolt Bridge
 Turn headset mode on or off	เปิดหรือปิดโหมดเฮดเซ็ต
@@ -4078,7 +4078,7 @@ Bits per weight (target)	บิตต่อน้ำหนัก (เป้า�
 EXL2: a measurement pass tries exllamav2's mixed-bit options on every attention and MLP block, then picks one per block to hit the target bits per weight; GPTQ with act-order inside. Writes measurement.json for reuse.	EXL2: รอบการวัดจะลองตัวเลือกบิตผสมของ exllamav2 กับทุกบล็อก attention และ MLP แล้วเลือกหนึ่งตัวต่อบล็อกให้ได้บิตต่อน้ำหนักตามเป้า; ภายในใช้ GPTQ แบบ act-order เขียน measurement.json ไว้ใช้ซ้ำ
 QuIP#: random Hadamard rotations of weights and activations, then LDLQ rounding to the E8 lattice codebook (2 bits per weight). Slow; no fine-tuning stage.	QuIP#: หมุนน้ำหนักและแอคทิเวชันด้วยฮาดามาร์ดแบบสุ่ม แล้วปัดเศษแบบ LDLQ ไปยังโค้ดบุ๊กแลตทิซ E8 (2 บิตต่อน้ำหนัก) ช้า; ไม่มีขั้นปรับจูนละเอียด
 Attention, head 0, at temperature	แอตเทนชัน หัว 0 ที่อุณหภูมิ
-Beginner	เริ่มต้น
+Beginner	มือใหม่
 Calculus and optimisation	แคลคูลัสและการหาค่าเหมาะที่สุด
 Classical mechanics	กลศาสตร์ดั้งเดิม
 Computing every step from the equations	กำลังคำนวณทุกขั้นจากสมการ
@@ -4157,11 +4157,11 @@ Bigger	ใหญ่ขึ้น
 Bookmark	บุ๊กมาร์ก
 Bookmarked	บุ๊กมาร์กแล้ว
 Bookmarks	บุ๊กมาร์ก
-Choose something first	เลือกบางอย่างก่อน
+Choose something first	เลือกอะไรสักอย่างก่อน
 Clear interventions	ล้างการแทรกแซง
 Clear selection	ล้างการเลือก
 Clear shelf	ล้างชั้นวาง
-Compare off	ปิดการเปรียบเทียบ
+Compare off	ปิดการเปรียบเทียบแล้ว
 Delete	ลบ
 Detail	รายละเอียด
 Expand / collapse	ขยาย / ยุบ
@@ -4173,14 +4173,14 @@ Heads: strongest weight	เฮด: น้ำหนักสูงสุด
 Hide selection	ซ่อนที่เลือก
 Inside layer	ภายในเลเยอร์
 Intervene and re-run	แทรกแซงและรันใหม่
-Isolate	แยกเดี่ยว
-Isolate selection	แยกเดี่ยวที่เลือก
-Layer down	เลเยอร์ลง
-Layer up	เลเยอร์ขึ้น
+Isolate	แสดงเฉพาะส่วนนี้
+Isolate selection	แสดงเฉพาะที่เลือก
+Layer down	ลงหนึ่งเลเยอร์
+Layer up	ขึ้นหนึ่งเลเยอร์
 Layout	เลย์เอาต์
 Layout saved	บันทึกเลย์เอาต์แล้ว
 Layouts	เลย์เอาต์
-Lock me	ล็อกฉัน
+Lock me	ล็อกตำแหน่งของฉัน
 Lock model	ล็อกโมเดล
 MLP output values	ค่าเอาต์พุต MLP
 Manage saved AR rooms	จัดการห้อง AR ที่บันทึกไว้
@@ -4194,14 +4194,14 @@ Patch sizes	ขนาดแพตช์
 Pin run A	ปักหมุดรัน A
 Place on a surface	วางบนพื้นผิว
 Placed	วางแล้ว
-Point at a floor or table and press select	ชี้ที่พื้นหรือโต๊ะแล้วกดเลือก
-Point at a layer, head or token and press select	ชี้ที่เลเยอร์ เฮด หรือโทเค็นแล้วกดเลือก
-Put back: restored	ใส่กลับ: คืนค่าแล้ว
+Point at a floor or table and press select	ชี้ที่พื้นหรือโต๊ะแล้วกดปุ่มเลือก
+Point at a layer, head or token and press select	ชี้ที่เลเยอร์ เฮด หรือโทเค็นแล้วกดปุ่มเลือก
+Put back: restored	ใส่กลับแล้ว: คืนค่าเดิม
 Quality	คุณภาพ
 Residual stream size per layer	ขนาด residual stream ต่อเลเยอร์
 Residual values	ค่า residual
 Results	ผลลัพธ์
-Ride the token	ขี่ไปกับโทเค็น
+Ride the token	ไปกับโทเค็น
 Room	ห้อง
 Room name	ชื่อห้อง
 Rooms	ห้อง
@@ -4220,36 +4220,36 @@ Select by rule, e.g. kind:head layer:10-20 value<0.2	เลือกตามก
 Sent	ส่งแล้ว
 Shelf off/on	ชั้นวาง ปิด/เปิด
 Show all	แสดงทั้งหมด
-Silence (re-run)	ปิดเสียง (รันใหม่)
+Silence (re-run)	ปิดการทำงาน (รันใหม่)
 Smaller	เล็กลง
 Sound (energy per frame)	เสียง (พลังงานต่อเฟรม)
-Steer this channel	บังคับช่องนี้
+Steer this channel	Steer แชนเนลนี้
 Strongest MLP channels	ช่อง MLP ที่แรงที่สุด
 The model is locked	โมเดลถูกล็อก
 Theme	ธีม
-This headset has no hit test: move the model with the grip	เฮดเซ็ตนี้ไม่มี hit test: ย้ายโมเดลด้วยปุ่มจับ
+This headset has no hit test: move the model with the grip	เฮดเซ็ตนี้ตรวจหาพื้นผิวไม่ได้: ย้ายโมเดลด้วยปุ่มกริป
 This view cannot intervene	มุมมองนี้แทรกแซงไม่ได้
 This view has no prompt to run	มุมมองนี้ไม่มีพรอมต์ให้รัน
 Tools	เครื่องมือ
 Top-k next tokens	โทเค็นถัดไป Top-k
-Torn off: silenced	ฉีกออก: ปิดเสียงแล้ว
-Unlock me	ปลดล็อกฉัน
+Torn off: silenced	ดึงออกแล้ว: ปิดการทำงาน
+Unlock me	ปลดล็อกตำแหน่งของฉัน
 Unlock model	ปลดล็อกโมเดล
 Where it looked	จุดที่มันมอง
 across tokens	ข้ามโทเค็น
 audio	เสียง
 block	บล็อก
 chosen	เลือกแล้ว
-cnn	ที่เลือกแล้ว
+cnn	CNN
 cosine	โคไซน์
 dark	มืด
-desk	โต๊ะ
+desk	วางบนโต๊ะ
 diffusion	ดิฟฟิวชัน
-edges	ขอบ
+edges	เส้นเชื่อม
 elements	องค์ประกอบ
-embedding	เอมเบดดิง
+embedding	เอ็มเบดดิง
 entropy	เอนโทรปี
-expert	ผู้เชี่ยวชาญ
+expert	expert
 fast	เร็ว
 field	สนาม
 gate	เกต
@@ -4267,7 +4267,7 @@ layers	เลเยอร์
 light	สว่าง
 logit	logit
 looks at	มองที่
-map	แผนที่
+map	feature map
 match	ตรงกัน
 mean size	ขนาดเฉลี่ย
 near zero	ใกล้ศูนย์
@@ -4283,25 +4283,25 @@ positions	ตำแหน่ง
 prompt token {}	โทเค็นพรอมต์ {}
 residual norm	นอร์ม residual
 residual stream	residual stream
-room	ห้อง
+room	เท่าห้อง
 selected	ที่เลือก
 share on the picture	สัดส่วนบนภาพ
 similarity	ความคล้าย
 star	ดาว
-stream	สตรีม
+stream	residual stream
 strongest weight	น้ำหนักสูงสุด
 terrain	ภูมิประเทศ
 token ▶	โทเค็น ▶
 vision	การมองเห็น
 vlm	vlm
-walk-in	เดินเข้าได้
+walk-in	เดินเข้าไปได้
 width	ความกว้าง
 {} layers × {} heads	{} เลเยอร์ × {} เฮด
 {} layers × {} positions, strongest looks per layer	{} เลเยอร์ × {} ตำแหน่ง จุดที่มองแรงสุดต่อเลเยอร์
 {} of {} steps	{} จาก {} ขั้น
 {} sure	มั่นใจ {}
 ◀ token	◀ โทเค็น
-Comfort vignette	ขอบมืดเพื่อความสบาย
+Comfort vignette	ขอบมืดกันเวียนหัว
 $/M	$/M
 (nothing recorded)	(ไม่มีการบันทึก)
 A test is already running.	มีการทดสอบกำลังทำงานอยู่แล้ว
@@ -4452,7 +4452,7 @@ model folder; empty = open model or own features	โฟลเดอร์โม�
 Map	สร้างแผนที่
 Colour by	ระบายสีตาม
 Walk inside	เดินเข้าไปข้างใน
-Lasso	บ่วงบาศ
+Lasso	บ่วงเลือก
 Only selection	เฉพาะที่เลือก
 Point size	ขนาดจุด
 Clear ({})	ล้าง ({})
@@ -4486,7 +4486,7 @@ Each value is what a token hands over when it is looked at.	แต่ละค�
 Every head mixes the values of the tokens it attends to.	แต่ละเฮดผสมค่าของโทเค็นที่มันให้ความสนใจ
 Export GIF	ส่งออก GIF
 Live lab	แล็บสด
-Nothing recorded yet	ยังไม่มีการบันทึก
+Nothing recorded yet	ยังไม่มีอะไรบันทึกไว้
 Nudge the residual stream, follow it to the output	ผลักกระแสเศษเหลือแล้วตามไปจนถึงเอาต์พุต
 Old → new next-token probabilities	ความน่าจะเป็นของโทเค็นถัดไป เดิม → ใหม่
 One step of the block, computed from its equation.	หนึ่งขั้นของบล็อก คำนวณจากสมการของมัน
@@ -4713,7 +4713,7 @@ Could not save the credentials	บันทึกข้อมูลรับร�
 Creative Commons	ครีเอทีฟคอมมอนส์
 Deadline	กำหนดส่ง
 Downloading from Kaggle	กำลังดาวน์โหลดจาก Kaggle
-Forgotten	ลืมแล้ว
+Forgotten	ลบแล้ว
 Framework	เฟรมเวิร์ก
 Frameworks	เฟรมเวิร์ก
 Hotness	ความนิยม
@@ -4730,15 +4730,15 @@ Local copy	สำเนาในเครื่อง
 Local copy in {}	สำเนาในเครื่องที่ {}
 Most votes	โหวตมากที่สุด
 Newest	ใหม่ที่สุด
-No Kaggle credentials: public datasets and models only	ไม่มีข้อมูลรับรอง Kaggle: เฉพาะชุดข้อมูลและโมเดลสาธารณะ
+No Kaggle credentials: public datasets and models only	ไม่มีข้อมูลรับรอง Kaggle: ใช้ได้เฉพาะชุดข้อมูลและโมเดลสาธารณะ
 Notebooks	โน้ตบุ๊ก
 Nothing found on Kaggle	ไม่พบสิ่งใดบน Kaggle
 Nothing opened from Kaggle yet	ยังไม่ได้เปิดสิ่งใดจาก Kaggle
 Open Database	Open Database
 Open from Kaggle	เปิดจาก Kaggle
 Open from Kaggle…	เปิดจาก Kaggle…
-Open in Datasets	เปิดในชุดข้อมูล
-Open in Datasets 3-D	เปิดในชุดข้อมูล 3 มิติ
+Open in Datasets	เปิดในหน้าชุดข้อมูล
+Open in Datasets 3-D	เปิดในหน้าชุดข้อมูล 3 มิติ
 Open — large files stay on Kaggle	เปิด — ไฟล์ใหญ่ยังอยู่บน Kaggle
 Reading the dataset	กำลังอ่านชุดข้อมูล
 Reading the model	กำลังอ่านโมเดล
@@ -4752,11 +4752,11 @@ Searching Kaggle	กำลังค้นหาใน Kaggle
 This competition's rules must be accepted on kaggle.com (Join Competition) before its data can be downloaded.	ต้องยอมรับกติกาของการแข่งขันนี้บน kaggle.com (Join Competition) ก่อนดาวน์โหลดข้อมูล
 This model's licence must be accepted on kaggle.com with your account before it can be downloaded.	ต้องยอมรับสัญญาอนุญาตของโมเดลนี้บน kaggle.com ด้วยบัญชีของคุณก่อนดาวน์โหลด
 Updated	อัปเดตล่าสุด
-Usability	ความใช้งานได้
+Usability	ความง่ายในการใช้งาน
 Variation	รูปแบบย่อย
 Variations	รูปแบบย่อย
 Version	เวอร์ชัน
-Votes	โหวต
+Votes	จำนวนโหวต
 Your Kaggle account has no access to this. It may be private.	บัญชี Kaggle ของคุณไม่มีสิทธิ์เข้าถึงสิ่งนี้ อาจเป็นแบบส่วนตัว
 BigQuery	BigQuery
 GGUF	GGUF
@@ -4869,7 +4869,7 @@ Inputs	ข้อมูลป้อนเข้า
 LM Studio	LM Studio
 Make the fingerprint	สร้างลายนิ้วมือ
 Median correlation {} · {}% of tensors paired	สหสัมพันธ์มัธยฐาน {} · จับคู่เทนเซอร์ได้ {}%
-Model zoo	สวนสัตว์โมเดล
+Model zoo	คลังโมเดล
 Models compared	โมเดลที่เปรียบเทียบ
 Models found	โมเดลที่พบ
 Models found so far	โมเดลที่พบจนถึงตอนนี้
@@ -4998,8 +4998,8 @@ Add a model file or folder, or the open model, to run it beside the others.	เ�
 Add the open model	เพิ่มโมเดลที่เปิดอยู่
 Adding a live model	กำลังเพิ่มโมเดลที่ทำงานอยู่
 Backward pass	การส่งย้อนกลับ
-Channel add	บวกช่องสัญญาณ
-Choose a head, neuron or layer first	เลือก head นิวรอน หรือเลเยอร์ก่อน
+Channel add	บวกแชนเนล
+Choose a head, neuron or layer first	เลือกเฮด นิวรอน หรือเลเยอร์ก่อน
 Colour	สี
 DLA	DLA
 Direct logit attribution per head (to this token)	การระบุที่มา logit โดยตรงต่อ head (ต่อโทเค็นนี้)
@@ -5009,9 +5009,9 @@ Exact gradients do not cover this architecture yet	เกรเดียนต�
 Gradient (backward)	เกรเดียนต์ (ย้อนกลับ)
 Gradient for this token	เกรเดียนต์ของโทเค็นนี้
 Gradient of this token's logit per layer	เกรเดียนต์ของ logit โทเค็นนี้ต่อเลเยอร์
-Head scale	สเกล head
-Head ×0.5 (re-run)	Head ×0.5 (รันใหม่)
-Head ×2 (re-run)	Head ×2 (รันใหม่)
+Head scale	สเกลเฮด
+Head ×0.5 (re-run)	เฮด ×0.5 (รันใหม่)
+Head ×2 (re-run)	เฮด ×2 (รันใหม่)
 Interventions (re-run the model)	การแทรกแซง (รันโมเดลใหม่)
 KV cache in use	KV cache ที่ใช้อยู่
 Legend	คำอธิบายสัญลักษณ์
@@ -5044,7 +5044,7 @@ Raw K and V: not captured for this step	K และ V ดิบ: ไม่ได
 Ready	พร้อม
 Refused	ถูกปฏิเสธ
 Refused: it needs about {} and this computer allows {} for models.	ถูกปฏิเสธ: ต้องใช้ประมาณ {} แต่คอมพิวเตอร์นี้อนุญาตให้โมเดลใช้ {}
-Residual direction (words)	ทิศทาง residual (คำ)
+Residual direction (words)	ทิศทางของ residual (คำ)
 Run a prompt to see the neurons firing on each token	รันพรอมต์เพื่อดูนิวรอนที่ทำงานบนแต่ละโทเค็น
 Run models	รันโมเดล
 Run several models at once, side by side: memory checked first, each with its own prompt or the same one, memory and speed per model	รันหลายโมเดลพร้อมกันเคียงข้างกัน: ตรวจหน่วยความจำก่อน แต่ละตัวใช้พรอมต์ของตัวเองหรือพรอมต์เดียวกัน แสดงหน่วยความจำและความเร็วต่อโมเดล
@@ -5052,13 +5052,13 @@ Several models at once, side by side. Each one loads beside the open model with 
 Stop a model's run	หยุดการรันของโมเดล
 Stop all	หยุดทั้งหมด
 Strongest MLP neurons, all layers (act = act(gate)·up)	นิวรอน MLP ที่แรงที่สุด ทุกเลเยอร์ (act = act(gate)·up)
-The other prompt	พรอมต์อื่น
+The other prompt	อีกพรอมต์หนึ่ง
 The same prompt for every model	พรอมต์เดียวกันสำหรับทุกโมเดล
 This model's prompt	พรอมต์ของโมเดลนี้
-This view cannot do that	มุมมองนี้ทำสิ่งนั้นไม่ได้
-Unload	ยกเลิกการโหลด
+This view cannot do that	มุมมองนี้ทำแบบนั้นไม่ได้
+Unload	นำออกจากหน่วยความจำ
 Unload a model	ยกเลิกการโหลดโมเดล
-Unloaded	ยกเลิกการโหลดแล้ว
+Unloaded	นำออกจากหน่วยความจำแล้ว
 Writing…	กำลังเขียน…
 act	act
 after (running; the unchanged answer follows):	หลัง (กำลังรัน คำตอบที่ไม่เปลี่ยนจะตามมา):
@@ -5093,7 +5093,7 @@ running one backward pass…	กำลังส่งย้อนกลับห
 same answer	คำตอบเหมือนเดิม
 scrub the timeline to change the token · interventions re-run the model	เลื่อนไทม์ไลน์เพื่อเปลี่ยนโทเค็น · การแทรกแซงจะรันโมเดลใหม่
 simulated Q4 blocks of 32, every 8th row	จำลอง Q4 บล็อกละ 32 ทุกแถวที่ 8
-space	พื้นที่
+space	สเปซบาร์
 strongest neuron	นิวรอนที่แรงที่สุด
 the intervention changed the answer	การแทรกแซงเปลี่ยนคำตอบ
 toward	เข้าหา
@@ -5150,8 +5150,8 @@ Listening to tensor {} of {}	กำลังฟังเทนเซอร์ {}
 The score, tensor by tensor	โน้ตเพลง ทีละเทนเซอร์
 {} · {} Hz · brightness {} · loudness {}	{} · {} Hz · ความสว่าง {} · ความดัง {}
 Point at a note to see its tensor. Colour: blue for smooth tensors, amber for heavy-tailed ones.	ชี้ที่โน้ตเพื่อดูเทนเซอร์ของมัน สี: น้ำเงินสำหรับเทนเซอร์เรียบ สีอำพันสำหรับเทนเซอร์หางหนัก
-ModelDive quit unexpectedly last time. A crash report was saved on this computer; nothing was sent.	ครั้งที่แล้ว ModelDive ปิดตัวโดยไม่คาดคิด รายงานข้อขัดข้องถูกบันทึกไว้ในคอมพิวเตอร์เครื่องนี้ และไม่มีการส่งข้อมูลใด
-Show crash report	แสดงรายงานข้อขัดข้อง
+ModelDive quit unexpectedly last time. A crash report was saved on this computer; nothing was sent.	ครั้งที่แล้ว ModelDive ปิดตัวโดยไม่คาดคิด รายงานข้อขัดข้องถูกบันทึกไว้ในเครื่องนี้ และไม่มีการส่งข้อมูลใด
+Show crash report	ดูรายงานการขัดข้อง
 Step back	ถอยหนึ่งขั้น
 Views	มุมมอง
 Reliability	ความน่าเชื่อถือ
@@ -5671,7 +5671,7 @@ Play or pause the replay	เล่นหรือหยุดการเล่�
 Read a recording's frames	อ่านเฟรมของการบันทึก
 Recording	กำลังบันทึก
 Recordings	การบันทึก
-Replay last run	เล่นการรันล่าสุดซ้ำ
+Replay last run	ดูการรันล่าสุดอีกครั้ง
 Replay, scrub and export this view's runs in Recordings	เล่นซ้ำ เลื่อนดู และส่งออกการรันของมุมมองนี้ในการบันทึก
 Runs that formed over time — conversions, training, benchmarks, edits, scans, downloads — recorded while they ran. Replay them with the playback bar (it moves the shared clock, so other views follow), export the frames, or open the headset to see the curves in 3-D.	การรันที่ก่อตัวตามเวลา — การแปลง การฝึก เบนช์มาร์ก การแก้ไข การสแกน การดาวน์โหลด — ถูกบันทึกขณะทำงาน เล่นซ้ำด้วยแถบเล่น (มันขยับนาฬิการ่วม มุมมองอื่นจึงตามไปด้วย) ส่งออกเฟรม หรือเปิดเฮดเซ็ตเพื่อดูเส้นโค้งแบบ 3 มิติ
 Start a conversion, a training run, a benchmark or any other job: it is recorded while it runs and appears here.	เริ่มการแปลง การฝึก เบนช์มาร์ก หรืองานอื่น: จะถูกบันทึกขณะทำงานและแสดงที่นี่
@@ -5885,7 +5885,7 @@ partial overlap	ซ้อนทับบางส่วน
 scopes: {}	ขอบเขต: {}
 {} by step	{} ตามขั้น
 {} is running; wait for it.	{} กำลังทำงาน; โปรดรอ
-Open in Recordings	เปิดในการบันทึก
+Open in Recordings	เปิดในหน้าการบันทึก
 A fingerprint survives re-saving, conversion and quantisation.	ลายนิ้วมือคงอยู่หลังบันทึกซ้ำ แปลงรูปแบบ และควอนไทซ์
 A methods and results section written from the runs ModelDive recorded, as Markdown or LaTeX	ส่วนวิธีการและผลลัพธ์ที่เขียนจากการรันที่ ModelDive บันทึกไว้ ในรูปแบบ Markdown หรือ LaTeX
 A methods and results section written from the runs recorded in the results history. It grows as you run benchmarks, probes and tests in other views. The draft is in English, as most papers are.	ส่วนวิธีการและผลลัพธ์ที่เขียนจากการรันที่บันทึกในประวัติผลลัพธ์ ส่วนนี้จะเติบโตเมื่อคุณรันเบนช์มาร์ก โพรบ และการทดสอบในมุมมองอื่น ร่างเป็นภาษาอังกฤษเหมือนบทความส่วนใหญ่
@@ -5929,7 +5929,7 @@ Run a benchmark, a probe or a test in another view; it appears here.	รัน�
 Run an investigation	รันการสืบสวน
 Save as…	บันทึกเป็น…
 Save the paper section	บันทึกส่วนของบทความ
-Student	นักศึกษา
+Student	นักเรียน นักศึกษา
 Tables	ตาราง
 Test texts for memorisation	ข้อความทดสอบการท่องจำ
 Train probes at every layer	ฝึกโพรบทุกเลเยอร์
@@ -5942,7 +5942,7 @@ Where does it represent a concept?	มันแทนแนวคิดไว้
 Words on this screen	คำบนหน้าจอนี้
 Write the honest model card	เขียนการ์ดโมเดลที่ซื่อสัตย์
 Write the paper section	เขียนส่วนของบทความ
-Align in passthrough AR	จัดแนวใน AR แบบมองทะลุ
+Align in passthrough AR	จัดแนวใน AR แบบพาสทรู
 No camera access here: touch two points instead	ไม่มีสิทธิ์เข้าถึงกล้อง: แตะสองจุดแทน
 Look at the room marker	มองที่เครื่องหมายของห้อง
 Touch the same two points as when the room was saved	แตะสองจุดเดิมเหมือนตอนบันทึกห้อง
@@ -5957,9 +5957,9 @@ Room marker	เครื่องหมายห้อง
 Re-align	จัดแนวใหม่
 touch two points	แตะสองจุด
 room marker	เครื่องหมายห้อง
-Forget reference points	ลืมจุดอ้างอิง
+Forget reference points	ลบจุดอ้างอิง
 Link to another model	เชื่อมโยงกับโมเดลอื่น
-Clear links	ล้างลิงก์
+Clear links	ล้างการเชื่อมโยง
 The prompt is empty.	พรอมต์ว่างเปล่า
 What-if lab	ห้องทดลองถ้าหาก
 Change one word of a prompt and see how the model's next word and continuation move	เปลี่ยนคำหนึ่งคำในพรอมต์ แล้วดูว่าคำถัดไปและส่วนที่ต่อเปลี่ยนไปอย่างไร
@@ -6053,7 +6053,7 @@ red	สีแดง
 row	แถว
 yellow	สีเหลือง
 {} job	งาน {}
-{} notes	{} บันทึก
+{} notes	{} โน้ต
 {} sessions	{} เซสชัน
 ✎ {} notes here · {}	✎ มี {} บันทึกที่นี่ · {}
 3-D data view	มุมมองข้อมูล 3 มิติ
@@ -6114,14 +6114,14 @@ Made with ModelDive. This file works offline; the data is inside it.	สร้�
 Open as a trace	เปิดเป็นเทรซ
 See this answer's requests, prompt parts and tool calls as a graph in Agent lab	ดูคำขอ ส่วนของพรอมต์ และการเรียกเครื่องมือของคำตอบนี้เป็นกราฟในห้องทดลองเอเจนต์
 Trace	เทรซ
-Open this run as a trace in Agent lab	เปิดการรันนี้เป็นเทรซในห้องทดลองเอเจนต์
+Open this run as a trace in Agent lab	เปิดการรันนี้เป็นเทรซในแล็บเอเจนต์
 Share as a web page	แชร์เป็นหน้าเว็บ
 One HTML file with the curves and a 3-D player; opens offline in any browser	ไฟล์ HTML เดียวที่มีเส้นโค้งและตัวเล่น 3 มิติ เปิดออฟไลน์ได้ในทุกเบราว์เซอร์
 character	อักขระ
 merge	การรวม
 token id	รหัสโทเค็น
 Embedding space	ปริภูมิเอ็มเบดดิง
-Tokenization	การแบ่งโทเค็น
+Tokenization	การตัดโทเค็น
 not checked	ไม่ได้ตรวจ
 Video recording needs macOS; the fly-through played without saving.	การบันทึกวิดีโอต้องใช้ macOS; การบินผ่านเล่นโดยไม่บันทึก
 Scanning the embedding table	กำลังสแกนตารางเอ็มเบดดิง
@@ -6254,7 +6254,7 @@ Logit space	พื้นที่ logit
 Sampler landscape	ภูมิทัศน์ตัวสุ่มตัวอย่าง
 Portal to {} (press go, or the world map)	ประตูมิติไปยัง {} (กด ไป หรือแผนที่โลก)
 Running the prompt	กำลังรันพรอมต์
-3-D world	โลก 3-D
+3-D world	โลก 3 มิติ
 Embedding row of “{}” (first 32 values)	แถวเอ็มเบดดิงของ “{}” (32 ค่าแรก)
 Layer {}: residual norm {}, lens guess “{}” {}%	ชั้น {}: นอร์ม residual {}, การเดาของ lens “{}” {}%
 “{}”: logit {}, probability {}%	“{}”: logit {}, ความน่าจะเป็น {}%
@@ -6278,30 +6278,30 @@ Asking the app…	กำลังถามแอป…
 Attention: query frames × frames	Attention: เฟรมคิวรี × เฟรม
 Bytes by storage type	ไบต์ตามประเภทการจัดเก็บ
 Bytes per storey	ไบต์ต่อชั้น
-Choose tokens first (find a word or lasso some)	เลือก token ก่อน (ค้นหาคำหรือใช้บ่วงบาศ)
+Choose tokens first (find a word or lasso some)	เลือกโทเค็นก่อน (ค้นหาคำ หรือใช้บ่วงเลือก)
 Compare models	เปรียบเทียบโมเดล
 Console	คอนโซล
 Draw a direction first	วาดทิศทางก่อน
-Draw a loop around tokens of the cloud	วาดวงรอบ token ในกลุ่มเมฆ
+Draw a loop around tokens of the cloud	ลากเส้นล้อมโทเค็นในกลุ่มจุด
 Embedding tools	เครื่องมือ embedding
 Frame sizes: layers × time	ขนาดเฟรม: เลเยอร์ × เวลา
 Go there	ไปที่นั่น
-Grab and pull along the arrow to steer; push back to steer against it.	จับแล้วลากตามลูกศรเพื่อบังคับทิศ; ดันกลับเพื่อบังคับทิศตรงข้าม
-Grab the arrow head (Ctrl+drag) or use the strength slider, then the model re-runs steered along this direction.	จับหัวลูกศร (Ctrl+ลาก) หรือใช้แถบเลื่อนความแรง แล้วโมเดลจะรันใหม่โดยถูกบังคับตามทิศทางนี้
+Grab and pull along the arrow to steer; push back to steer against it.	จับแล้วดึงตามลูกศรเพื่อ steer ดันกลับเพื่อ steer ในทิศตรงข้าม
+Grab the arrow head (Ctrl+drag) or use the strength slider, then the model re-runs steered along this direction.	จับหัวลูกศร (Ctrl+ลาก) หรือใช้แถบเลื่อนความแรง แล้วโมเดลจะรันใหม่โดย steer ไปตามทิศทางนี้
 HNSW index over a 64-dimension projection, re-ranked by exact cosine	ดัชนี HNSW บนการฉาย 64 มิติ จัดอันดับใหม่ด้วยโคไซน์แบบตรงทุกตัว
 Heads: strongest look	Head: การมองที่แรงที่สุด
 Heard	สิ่งที่ได้ยิน
 Input picture	ภาพอินพุต
 Inside the model	ภายในโมเดล
-Lasso off	ปิดบ่วงบาศ
+Lasso off	ปิดบ่วงเลือก
 Milliseconds per stage	มิลลิวินาทีต่อขั้น
-Neighbours	เพื่อนบ้าน
+Neighbours	จุดข้างเคียง
 Nodes per class	โหนดต่อคลาส
-Path of a prompt	เส้นทางของ prompt
-Portal	ประตูมิติ
+Path of a prompt	เส้นทางของพรอมต์
+Portal	ประตูลัด
 Seconds per step	วินาทีต่อสเต็ป
 Share of zeros per stage	สัดส่วนศูนย์ต่อขั้น
-Steer (re-run)	บังคับทิศ (รันใหม่)
+Steer (re-run)	Steer (รันใหม่)
 Top labels	ป้ายกำกับอันดับต้น
 UMAP	UMAP
 Vocabulary forest	ป่าคำศัพท์
@@ -6330,16 +6330,16 @@ mean attention	attention เฉลี่ย
 merge depth	ความลึกการรวม
 merges	การรวม
 nearest by cosine	ใกล้สุดตามโคไซน์
-neighbours both models share (of 10)	เพื่อนบ้านที่ทั้งสองโมเดลมีร่วมกัน (จาก 10)
-neighbours kept	เพื่อนบ้านที่คงไว้
+neighbours both models share (of 10)	จุดข้างเคียงที่ทั้งสองโมเดลมีเหมือนกัน (จาก 10)
+neighbours kept	จุดข้างเคียงที่ยังคงอยู่
 no merge learned for	ไม่มีการรวมที่เรียนรู้สำหรับ
-no merges (one piece of the vocabulary each)	ไม่มีการรวม (ชิ้นคำศัพท์ละหนึ่งชิ้น)
-not in its vocabulary	ไม่อยู่ในคำศัพท์
+no merges (one piece of the vocabulary each)	ไม่มีการรวม (แต่ละชิ้นคือหนึ่งรายการในคลังคำศัพท์)
+not in its vocabulary	ไม่มีในคลังคำศัพท์ของโมเดล
 not reached yet	ยังไปไม่ถึง
 other vocabulary pieces match	ชิ้นคำศัพท์อื่นที่ตรงกัน
 parts	ส่วนประกอบ
 patch sizes	ขนาด patch
-steer	บังคับทิศ
+steer	steer
 strongest patch	patch ที่แรงที่สุด
 tensors	เทนเซอร์
 tightness	ความหนาแน่น
@@ -6349,42 +6349,42 @@ top_p	top_p
 vocabulary	คำศัพท์
 word	คำ
 wrong	ผิด
-A storey per layer, a room per tensor; floor area = bytes, colour = how it is stored.	หนึ่งชั้นต่อเลเยอร์ หนึ่งห้องต่อเทนเซอร์; พื้นที่ = ไบต์, สี = วิธีจัดเก็บ
+A storey per layer, a room per tensor; floor area = bytes, colour = how it is stored.	หนึ่งชั้นต่อหนึ่งเลเยอร์ หนึ่งห้องต่อหนึ่งเทนเซอร์ พื้นที่ห้อง = ไบต์ สี = วิธีจัดเก็บ
 Below the floor: the vocabulary, every token where the embedding table puts it. In front of the entrance: what you are typing, split and merged into tokens.	ใต้พื้น: คำศัพท์ แต่ละโทเค็นอยู่ตรงที่ตาราง embedding วางไว้ หน้าทางเข้า: ข้อความที่คุณพิมพ์ ถูกแบ่งและรวมเป็นโทเค็น
-Columns on the ring: one per token; a bead per layer, as large as the residual stream there, coloured by its direction.	เสาบนวงแหวน: หนึ่งต้นต่อโทเค็น; ลูกปัดหนึ่งเม็ดต่อเลเยอร์ ใหญ่เท่า residual stream ณ จุดนั้น สีตามทิศทาง
-Controls: drag = look around · wheel = zoom · W A S D Q E = move · click = choose · double click or F = focus · Esc = step out · / = find a part · N = walk in · O = overview · M = world map · Ctrl+drag = grab a part · right click = quick menu · Ctrl+Z = undo	การควบคุม: ลาก = มองรอบ · ล้อเมาส์ = ซูม · W A S D Q E = เคลื่อนที่ · คลิก = เลือก · ดับเบิลคลิกหรือ F = โฟกัส · Esc = ออก · / = ค้นหาส่วน · N = เดินเข้า · O = ภาพรวม · M = แผนที่โลก · Ctrl+drag = จับส่วน · คลิกขวา = เมนูด่วน · Ctrl+Z = เลิกทำ
-Discs on each floor: every channel of the residual stream (inner) and of the MLP output (outer) for the token on stage; warm = positive, cool = negative, brightness = size.	จานบนแต่ละชั้น: ทุกแชนเนลของ residual stream (ด้านใน) และของเอาต์พุต MLP (ด้านนอก) สำหรับโทเค็นบนเวที; โทนอุ่น = บวก, โทนเย็น = ลบ, ความสว่าง = ขนาด
-Each landing is a denoising step, as high as its noise level; its relief is the latent. Lanterns are the prompt’s words, as large as the picture attended to them at that step.	แต่ละชานพักคือหนึ่งขั้นของการลดสัญญาณรบกวน สูงเท่าระดับนอยส์; ภูมิประเทศคือ latent โคมไฟคือคำใน prompt ใหญ่เท่าความสนใจที่ภาพให้ในขั้นนั้น
+Columns on the ring: one per token; a bead per layer, as large as the residual stream there, coloured by its direction.	เสาบนวงแหวน: หนึ่งต้นต่อโทเค็น ลูกปัดหนึ่งเม็ดต่อเลเยอร์ ใหญ่เท่า residual stream ณ จุดนั้น สีตามทิศทาง
+Controls: drag = look around · wheel = zoom · W A S D Q E = move · click = choose · double click or F = focus · Esc = step out · / = find a part · N = walk in · O = overview · M = world map · Ctrl+drag = grab a part · right click = quick menu · Ctrl+Z = undo	การควบคุม: ลาก = มองรอบๆ · ล้อเมาส์ = ซูม · W A S D Q E = เคลื่อนที่ · คลิก = เลือก · ดับเบิลคลิกหรือ F = โฟกัส · Esc = ก้าวออก · / = ค้นหาส่วน · N = เดินเข้าไป · O = ภาพรวม · M = แผนที่โลก · Ctrl+ลาก = จับส่วน · คลิกขวา = เมนูด่วน · Ctrl+Z = เลิกทำ
+Discs on each floor: every channel of the residual stream (inner) and of the MLP output (outer) for the token on stage; warm = positive, cool = negative, brightness = size.	จานบนแต่ละชั้น: ทุกแชนเนลของ residual stream (ด้านใน) และของเอาต์พุต MLP (ด้านนอก) สำหรับโทเค็นบนเวที โทนอุ่น = บวก, โทนเย็น = ลบ, ความสว่าง = ขนาด
+Each landing is a denoising step, as high as its noise level; its relief is the latent. Lanterns are the prompt’s words, as large as the picture attended to them at that step.	แต่ละชานพักคือหนึ่งขั้นของการลดนอยส์ สูงเท่าระดับนอยส์ของขั้นนั้น ความนูนต่ำคือ latent โคมไฟคือคำในพรอมต์ ใหญ่เท่ากับความสนใจที่ภาพให้กับคำนั้นในขั้นนั้น
 Find a part	ค้นหาส่วน
-Floor relief: where the query looked over the picture (or the feature map itself); higher and brighter = more.	ภูมิประเทศพื้น: ตำแหน่งที่ query มองบนภาพ (หรือ feature map เอง); สูงและสว่างกว่า = มากกว่า
+Floor relief: where the query looked over the picture (or the feature map itself); higher and brighter = more.	ความนูนของพื้น: จุดที่ query มองบนภาพ (หรือตัว feature map เอง) ยิ่งสูงและสว่าง = ยิ่งมาก
 Focus	โฟกัส
 Focus on the chosen part	โฟกัสส่วนที่เลือก
-Heads (the core): colour and proportions = what the head did on this text; size = its strongest weight.	เฮด (แกนกลาง): สีและสัดส่วน = สิ่งที่เฮดทำกับข้อความนี้; ขนาด = น้ำหนักที่แรงที่สุด
-Lens words beside the stage column: what the model would say if it stopped after that layer.	คำจาก lens ข้างเสาบนเวที: สิ่งที่โมเดลจะตอบหากหยุดหลังเลเยอร์นั้น
-Letters stand where they were heard (size = confidence); words span their letters. The landscape on the right is layers × time.	ตัวอักษรตั้งอยู่ตรงที่ได้ยิน (ขนาด = ความมั่นใจ); คำคร่อมตัวอักษรของมัน ภูมิประเทศทางขวาคือ เลเยอร์ × เวลา
+Heads (the core): colour and proportions = what the head did on this text; size = its strongest weight.	เฮด (แกนกลาง): สีและสัดส่วน = สิ่งที่เฮดทำกับข้อความนี้ ขนาด = น้ำหนักที่แรงที่สุด
+Lens words beside the stage column: what the model would say if it stopped after that layer.	คำจาก logit lens ข้างเสาบนเวที: สิ่งที่โมเดลจะตอบหากหยุดหลังเลเยอร์นั้น
+Letters stand where they were heard (size = confidence); words span their letters. The landscape on the right is layers × time.	ตัวอักษรตั้งอยู่ตรงที่ได้ยิน (ขนาด = ความมั่นใจ) คำคร่อมตัวอักษรของมัน ภูมิประเทศทางขวาคือ เลเยอร์ × เวลา
 No part matches	ไม่พบส่วนที่ตรงกัน
-One prompt, start to end: its text, tokens, embedding rows, the layers, the top logits, the distribution after the sampling rules (pillar height = probability), the output. Glass panes are portals.	หนึ่ง prompt ตั้งแต่ต้นจนจบ: ข้อความ โทเค็น แถว embedding เลเยอร์ logits สูงสุด การแจกแจงหลังกฎการสุ่ม (ความสูงเสา = ความน่าจะเป็น) และเอาต์พุต แผ่นกระจกคือประตูมิติ
-Pillars at the far end: the answer; height = probability.	เสาที่ปลายสุด: คำตอบ; ความสูง = ความน่าจะเป็น
+One prompt, start to end: its text, tokens, embedding rows, the layers, the top logits, the distribution after the sampling rules (pillar height = probability), the output. Glass panes are portals.	หนึ่งพรอมต์ตั้งแต่ต้นจนจบ: ข้อความ โทเค็น แถวเอ็มเบดดิง เลเยอร์ logit สูงสุด การแจกแจงหลังใช้กฎการสุ่ม (ความสูงของเสา = ความน่าจะเป็น) และเอาต์พุต แผ่นกระจกคือประตูลัด
+Pillars at the far end: the answer; height = probability.	เสาที่ปลายสุด: คำตอบ ความสูง = ความน่าจะเป็น
 Pinned	ปักหมุดแล้ว
-Ring floors: one per layer, as wide as the stream grew in it. Ribbons: attention, from the token read (one floor down) through the head to the token being written; width = weight.	ชั้นวงแหวน: หนึ่งชั้นต่อเลเยอร์ กว้างเท่าที่ stream เติบโตในชั้นนั้น ริบบิ้น: attention จากโทเค็นที่ถูกอ่าน (ชั้นล่างหนึ่งชั้น) ผ่านเฮดไปยังโทเค็นที่กำลังเขียน; ความกว้าง = น้ำหนัก
-Sizes, heights and colours are the values the app measured for this view; point at a part to read them.	ขนาด ความสูง และสีคือค่าที่แอปวัดสำหรับมุมมองนี้; ชี้ที่ส่วนเพื่ออ่านค่า
-Step in	ก้าวเข้า
-Step out	ก้าวออก
-The graph on the ground; each floor above is a layer, every node standing where that layer’s features put it. Colour = predicted class, red = wrong, size = confidence.	กราฟบนพื้น; แต่ละชั้นด้านบนคือเลเยอร์ แต่ละโหนดอยู่ตรงที่ฟีเจอร์ของเลเยอร์นั้นวางไว้ สี = คลาสที่ทำนาย, แดง = ผิด, ขนาด = ความมั่นใจ
-Time runs along the walk. The floor is the sound; each line on the left wall is one layer, its bumps the size of every frame; arcs join a frame to the frame it attended to most.	เวลาไหลไปตามทางเดิน พื้นคือเสียง; แต่ละเส้นบนผนังซ้ายคือหนึ่งเลเยอร์ ส่วนนูนคือขนาดของแต่ละเฟรม; เส้นโค้งเชื่อมเฟรมกับเฟรมที่มันให้ความสนใจมากที่สุด
-What am I looking at?	ฉันกำลังดูอะไรอยู่?
+Ring floors: one per layer, as wide as the stream grew in it. Ribbons: attention, from the token read (one floor down) through the head to the token being written; width = weight.	พื้นวงแหวน: หนึ่งชั้นต่อหนึ่งเลเยอร์ กว้างเท่าที่ residual stream โตขึ้นในเลเยอร์นั้น ริบบิ้น: แอตเทนชัน จากโทเค็นที่ถูกอ่าน (ต่ำลงไปหนึ่งชั้น) ผ่านเฮดไปยังโทเค็นที่กำลังเขียน ความกว้าง = น้ำหนัก
+Sizes, heights and colours are the values the app measured for this view; point at a part to read them.	ขนาด ความสูง และสีคือค่าที่แอปวัดสำหรับมุมมองนี้ ชี้ที่ส่วนเพื่ออ่านค่า
+Step in	เข้าไป
+Step out	ออกมา
+The graph on the ground; each floor above is a layer, every node standing where that layer’s features put it. Colour = predicted class, red = wrong, size = confidence.	กราฟบนพื้น แต่ละชั้นด้านบนคือเลเยอร์ แต่ละโหนดอยู่ตรงที่ฟีเจอร์ของเลเยอร์นั้นวางไว้ สี = คลาสที่ทำนาย, แดง = ผิด, ขนาด = ความมั่นใจ
+Time runs along the walk. The floor is the sound; each line on the left wall is one layer, its bumps the size of every frame; arcs join a frame to the frame it attended to most.	เวลาไหลไปตามทางเดิน พื้นคือเสียง แต่ละเส้นบนผนังซ้ายคือหนึ่งเลเยอร์ ส่วนนูนคือขนาดของแต่ละเฟรม เส้นโค้งเชื่อมเฟรมกับเฟรมที่มันให้ความสนใจมากที่สุด
+What am I looking at?	นี่คืออะไร?
 Windows: one per head (or strongest channel) with its own map. Lanterns: one per head or channel, size = its strongest value. Beams: from a head to the patch it looked at most.	หน้าต่าง: หนึ่งบานต่อเฮด (หรือแชนเนลที่แรงที่สุด) พร้อมแผนที่ของตัวเอง โคมไฟ: หนึ่งดวงต่อเฮดหรือแชนเนล ขนาด = ค่าที่แรงที่สุด ลำแสง: จากเฮดไปยัง patch ที่มองมากที่สุด
-You walk from the input to the answer; each bay is one layer (or operator).	คุณเดินจากอินพุตไปสู่คำตอบ; แต่ละช่วงคือหนึ่งเลเยอร์ (หรือโอเปอเรเตอร์)
+You walk from the input to the answer; each bay is one layer (or operator).	คุณเดินจากอินพุตไปสู่คำตอบ แต่ละช่วงคือหนึ่งเลเยอร์ (หรือโอเปอเรเตอร์)
 diffuse	กระจาย
 first token (sink)	โทเค็นแรก (sink)
-layer 14 head 3 · neuron 4480 · MLP 20 · token text	เลเยอร์ 14 เฮด 3 · นิวรอน 4480 · MLP 20 · ข้อความโทเค็น
+layer 14 head 3 · neuron 4480 · MLP 20 · token text	layer 14 head 3 · neuron 4480 · MLP 20 · ข้อความของโทเค็น
 not among the strongest neurons of this token	ไม่อยู่ในกลุ่มนิวรอนที่แรงที่สุดของโทเค็นนี้
 one other token	โทเค็นอื่นหนึ่งตัว
 reads	อ่าน
 same token earlier	โทเค็นเดียวกันก่อนหน้า
 weights of this layer as terrain	น้ำหนักของเลเยอร์นี้เป็นภูมิประเทศ
-writes down	เขียนลง
-writes up	เขียนขึ้น
+writes down	ลด
+writes up	เพิ่ม
 Weight rooms	ห้องน้ำหนัก
 Training wing	ปีกการฝึก
 Datasets cloud	คลาวด์ชุดข้อมูล
@@ -6588,30 +6588,30 @@ closest	ใกล้ที่สุด
 furthest apart	ห่างกันที่สุด
 This model: the shared tokens on its own three main directions	โมเดลนี้: โทเค็นร่วมบนสามทิศทางหลักของตัวเอง
 The comparison model: the same tokens, turned onto this model’s directions by the best rotation	โมเดลเปรียบเทียบ: โทเค็นชุดเดียวกัน หมุนเข้าหาทิศทางของโมเดลนี้ด้วยการหมุนที่ดีที่สุด
-Trunks in the core: the keys and values a pod of heads shares (grouped-query attention).	ลำต้นในแกนกลาง: key และ value ที่กลุ่ม head ใช้ร่วมกัน (grouped-query attention)
-Rings on the ground: rotary position bands, a tick every wavelength of tokens back from the token on stage; brightness = the chosen head’s QK energy in that band.	วงแหวนบนพื้น: แถบตำแหน่ง rotary มีขีดทุกหนึ่งความยาวคลื่นของโทเค็นย้อนหลังจากโทเค็นบนเวที ความสว่าง = พลังงาน QK ของ head ที่เลือกในแถบนั้น
+Trunks in the core: the keys and values a pod of heads shares (grouped-query attention).	ลำต้นในแกนกลาง: key และ value ที่เฮดกลุ่มหนึ่งใช้ร่วมกัน (grouped-query attention)
+Rings on the ground: rotary position bands, a tick every wavelength of tokens back from the token on stage; brightness = the chosen head’s QK energy in that band.	วงแหวนบนพื้น: แถบตำแหน่ง rotary มีขีดทุกหนึ่งความยาวคลื่นของโทเค็นย้อนหลังจากโทเค็นบนเวที ความสว่าง = พลังงาน QK ของ เฮด ที่เลือกในแถบนั้น
 Thin rings in the core: norms — under a block when they come before it, over it when after.	วงแหวนบางในแกนกลาง: norm — อยู่ใต้บล็อกเมื่อมาก่อน อยู่เหนือเมื่อมาหลัง
-Satellite above a head: its OV circuit copies the token it attends to (gold) or suppresses it (blue) — from the weights.	ดาวเทียมเหนือ head: วงจร OV ของมันคัดลอกโทเค็นที่มันสนใจ (ทอง) หรือกดมันไว้ (น้ำเงิน) — จากน้ำหนัก
-Plate under a head: its QK circuit matches by position (violet) or the same token (green) — from the weights.	แผ่นใต้ head: วงจร QK ของมันจับคู่ตามตำแหน่ง (ม่วง) หรือโทเค็นเดียวกัน (เขียว) — จากน้ำหนัก
+Satellite above a head: its OV circuit copies the token it attends to (gold) or suppresses it (blue) — from the weights.	ดาวบริวารเหนือเฮด: วงจร OV ของเฮดคัดลอกโทเค็นที่มันสนใจ (ทอง) หรือกดโทเค็นนั้นไว้ (น้ำเงิน) — คำนวณจากน้ำหนัก
+Plate under a head: its QK circuit matches by position (violet) or the same token (green) — from the weights.	แผ่นใต้เฮด: วงจร QK ของเฮดจับคู่ตามตำแหน่ง (ม่วง) หรือตามโทเค็นเดียวกัน (เขียว) — คำนวณจากน้ำหนัก
 A bay per block of the model’s equations; every plate on the walls is one equation (its formula is its label, the tensors it names are in its details); the lit plate is the one the Math view shows. Pedestals in the aisle: a block walked on a real input — the first values of every stage, green when they match the engine’s own, red when they do not.	หนึ่งช่องต่อหนึ่งบล็อกของสมการโมเดล แผ่นแต่ละแผ่นบนผนังคือหนึ่งสมการ (สูตรคือป้ายชื่อ เทนเซอร์ที่อ้างถึงอยู่ในรายละเอียด) แผ่นที่สว่างคือแผ่นที่มุมมองคณิตศาสตร์แสดงอยู่ แท่นในทางเดิน: บล็อกที่เดินผ่านด้วยอินพุตจริง — ค่าแรกของทุกขั้น เขียวเมื่อตรงกับของเอนจิน แดงเมื่อไม่ตรง
-Time runs along the walk; a lane per kind of step; a block per step from its start to its end, as tall as the tokens it used, red when it failed, amber while it runs. Pillars at the far end: the models, as tall as their share of the tokens. The gate is the playhead.	เวลาเดินไปตามทางเดิน หนึ่งเลนต่อชนิดขั้นตอน หนึ่งบล็อกต่อขั้นตอนจากเริ่มถึงจบ สูงเท่าโทเค็นที่ใช้ แดงเมื่อล้มเหลว อำพันขณะทำงาน เสาที่ปลายสุด: โมเดลต่าง ๆ สูงตามสัดส่วนโทเค็น ประตูคือหัวเล่น
+Time runs along the walk; a lane per kind of step; a block per step from its start to its end, as tall as the tokens it used, red when it failed, amber while it runs. Pillars at the far end: the models, as tall as their share of the tokens. The gate is the playhead.	เวลาเดินไปตามทางเดิน หนึ่งเลนต่อขั้นตอนหนึ่งชนิด หนึ่งบล็อกต่อหนึ่งขั้นตอนตั้งแต่เริ่มจนจบ สูงเท่าจำนวนโทเค็นที่ใช้ แดงเมื่อล้มเหลว สีอำพันขณะทำงาน เสาที่ปลายสุด: โมเดลต่างๆ สูงตามสัดส่วนโทเค็นที่ใช้ ประตูคือตำแหน่งเวลาที่กำลังเล่น
 copies	คัดลอก
 suppresses	กด
 same token	โทเค็นเดียวกัน
 From the weights	จากน้ำหนัก
-Shares its keys and values with heads	ใช้ key และ value ร่วมกับ head
-Attending to a token raises it most for	การสนใจโทเค็นเพิ่มมากที่สุดสำหรับ
-and lowers it most for	และลดมากที่สุดสำหรับ
+Shares its keys and values with heads	ใช้ key และ value ร่วมกับเฮด
+Attending to a token raises it most for	เมื่อสนใจโทเค็นหนึ่ง จะเพิ่มมากที่สุดให้
+and lowers it most for	และลดมากที่สุดให้
 Position kernel	เคอร์เนลตำแหน่ง
 peak	จุดสูงสุด
 range	ช่วง
-Reads earlier heads (composition)	อ่าน head ก่อนหน้า (การประกอบ)
-Read by later heads	ถูกอ่านโดย head ถัดไป
+Reads earlier heads (composition)	อ่านจากเฮดก่อนหน้า (composition)
+Read by later heads	เฮดถัดๆ ไปอ่านจากเฮดนี้
 Working out its QK and OV matrices…	กำลังคำนวณเมทริกซ์ QK และ OV…
 District	ย่าน
 neurons	นิวรอน
 Reading the corpus…	กำลังอ่านคลังข้อความ…
-Fires most on	ทำงานแรงที่สุดกับ
+Fires most on	ทำงานแรงที่สุดเมื่อเจอ
 nothing in the corpus fired it	ไม่มีอะไรในคลังข้อความกระตุ้นมัน
 MLP districts (neurons clustered by what they write)	ย่าน MLP (นิวรอนจัดกลุ่มตามสิ่งที่เขียน)
 key/value groups	กลุ่ม key/value
@@ -6623,22 +6623,22 @@ experts	expert
 per token	ต่อโทเค็น
 norm before the block	norm ก่อนบล็อก
 norm after the block	norm หลังบล็อก
-keys and values of group	key และ value ของกลุ่ม
-shared by heads	ใช้ร่วมโดย head
+keys and values of group	key และ value ของกลุ่มที่
+shared by heads	ใช้ร่วมกันโดยเฮด
 not chosen for this token	ไม่ถูกเลือกสำหรับโทเค็นนี้
 router	เราเตอร์
 experts per token	expert ต่อโทเค็น
-state channels	ช่องสถานะ
+state channels	แชนเนลของสถานะ
 Rotary band	แถบ rotary
-one turn every	หนึ่งรอบทุก
+one turn every	หนึ่งรอบต่อทุก
 QK energy	พลังงาน QK
-back	ย้อนหลัง
+back	ก่อนหน้า
 learned position row	แถวตำแหน่งที่เรียนรู้
 sink	sink
-heads rest on the first token when they have nothing to read (attention sink)	head พักที่โทเค็นแรกเมื่อไม่มีอะไรให้อ่าน (attention sink)
-learned attention sink (an extra logit per head)	attention sink ที่เรียนรู้ (logit เพิ่มหนึ่งตัวต่อ head)
+heads rest on the first token when they have nothing to read (attention sink)	เฮดพักที่โทเค็นแรกเมื่อไม่มีอะไรให้อ่าน (attention sink)
+learned attention sink (an extra logit per head)	attention sink ที่เรียนรู้ (logit เพิ่มหนึ่งตัวต่อเฮด)
 promotes	ส่งเสริม
-who it looks for	มันมองหาอะไร
+who it looks for	มองหาอะไร
 QK matrix: rows = the token looking, columns = the token looked at; warm = attracts, cool = repels	เมทริกซ์ QK: แถว = โทเค็นที่มอง คอลัมน์ = โทเค็นที่ถูกมอง อุ่น = ดึงดูด เย็น = ผลักออก
 what attending writes	สิ่งที่ attention เขียน
 OV matrix through the unembedding: rows = the token attended to, columns = the token whose logit moves; a warm diagonal = copying	เมทริกซ์ OV ผ่าน unembedding: แถว = โทเค็นที่ถูกสนใจ คอลัมน์ = โทเค็นที่ logit เปลี่ยน เส้นทแยงอุ่น = การคัดลอก
@@ -6646,10 +6646,10 @@ districts	ย่าน
 Choose a part, then focus on it	เลือกส่วนหนึ่ง แล้วโฟกัสที่มัน
 Squeeze a part and pull it toward you, or pick it in the tree.	บีบส่วนหนึ่งแล้วดึงเข้าหาตัว หรือเลือกในต้นไม้
 nothing smaller to step into	ไม่มีอะไรเล็กกว่านี้ให้เข้าไป
-Two clouds	สองกลุ่มเมฆ
+Two clouds	กลุ่มจุดสองกลุ่ม
 mamba	mamba
 delta	delta
-channel mix	ผสมช่อง
+channel mix	ผสมแชนเนล
 dense+experts	dense+expert
 by position	ตามตำแหน่ง
 the same token	โทเค็นเดียวกัน
@@ -9524,7 +9524,7 @@ Studio Overview	ภาพรวมสตูดิโอ
 Switch lab mode	สลับโหมดห้องแล็บ
 Take the app tour	เริ่มทัวร์แอป
 Take the interactive app tour	เริ่มทัวร์แอปแบบโต้ตอบ
-Tour	ทัวร์
+Tour	ทัวร์แนะนำ
 Trace residual streams, attention heads, logit lens predictions, activation patching, SAE features and MoE expert routing alongside live interactive LaTeX equations.	ติดตาม Residual Stream, หัว Attention, การทำนาย Logit Lens, Activation Patching, ฟีเจอร์ SAE และการกำหนดเส้นทางผู้เชี่ยวชาญ MoE คู่กับสมการ LaTeX สด
 Train, fine-tune, quantise & merge locally	ฝึก ปรับละเอียด ควอนไทซ์ และรวมโมเดลบนเครื่อง
 Visual model designer	เครื่องมือออกแบบโมเดลด้วยภาพ
@@ -9546,14 +9546,14 @@ How to use	วิธีใช้งาน
 Loading SAE	กำลังโหลด SAE
 Loading SAE…	กำลังโหลด SAE…
 Select a model file or folder…	เลือกไฟล์หรือโฟลเดอร์โมเดล…
-What it does	หน้าที่การทำงาน
+What it does	ทำอะไรได้
 Transfer your **entire ModelDive workspace** or individual models, reports, notes, sessions, and recipes between machines.\n\n- **Portable Bundles** (`.modeldive.json`) package settings, notes, sessions & recipes in one file.\n- **Zero secrets exported:** API keys and Keychain credentials are **never** written to export files.\n> Tip: You can also drag and drop any `.modeldive.json` bundle straight onto the window.	ย้าย **พื้นที่ทำงาน ModelDive ทั้งหมด** ของคุณ หรือโมเดล รายงาน โน้ต เซสชัน และสูตรทีละรายการระหว่างเครื่อง\n\n- **บันเดิลพกพา** (`.modeldive.json`) รวมการตั้งค่า โน้ต เซสชัน และสูตรไว้ในไฟล์เดียว\n- **ไม่ส่งออกข้อมูลลับ:** คีย์ API และข้อมูล Keychain จะ **ไม่ถูกเขียน** ลงในไฟล์ส่งออกเด็ดขาด\n> เคล็ดลับ: คุณยังสามารถลากและวางไฟล์บันเดิล `.modeldive.json` ลงบนหน้าต่างได้โดยตรง
 Annotations & Notes	คำอธิบายประกอบและโน้ต
 Annotations & notes ({} items — merges without duplicates)	คำอธิบายประกอบและโน้ต ({} รายการ — ผสานโดยไม่ซ้ำ)
 Annotations & notes ({})	คำอธิบายประกอบและโน้ต ({})
 Annotations (Markdown)	คำอธิบายประกอบ (Markdown)
 Applies appearance, language, layout, sampling defaults, and provider URLs. Your Keychain API keys remain untouched.	ปรับใช้รูปลักษณ์ ภาษา เค้าโครง ค่าเริ่มต้นการสุ่ม และ URL ผู้ให้บริการ คีย์ API ใน Keychain ของคุณจะไม่ถูกแตะต้อง
-Apply import	ใช้การนำเข้า
+Apply import	นำเข้าเลย
 Architecture, tensor shapes, dtypes & stats	สถาปัตยกรรม รูปร่างเทนเซอร์ ชนิดข้อมูล และสถิติ
 Auto-detects .modeldive.json bundles, settings, notes, sessions, recipes, models, datasets, and bio files.	ตรวจจับบันเดิล .modeldive.json การตั้งค่า โน้ต เซสชัน สูตร โมเดล ชุดข้อมูล และไฟล์ชีวสารสนเทศโดยอัตโนมัติ
 Back up or share your workspace bundle, reports, notes, recipes, models, and datasets.	สำรองข้อมูลหรือแชร์บันเดิลพื้นที่ทำงาน รายงาน โน้ต สูตร โมเดล และชุดข้อมูลของคุณ
@@ -9563,7 +9563,7 @@ Choose what to import:	เลือกสิ่งที่ต้องการ
 Dataset file	ไฟล์ชุดข้อมูล
 Export / convert model weights…	ส่งออก / แปลงน้ำหนักโมเดล…
 Export bundle…	ส่งออกบันเดิล…
-Export captured flights as MP4, GIF, or offline HTML	ส่งออกการบันทึกการสำรวจเป็น MP4, GIF หรือ HTML ออฟไลน์
+Export captured flights as MP4, GIF, or offline HTML	ส่งออกการสำรวจที่บันทึกไว้เป็น MP4, GIF หรือ HTML แบบออฟไลน์
 Export {} notes as readable Markdown (.md)	ส่งออก {} โน้ตเป็น Markdown ที่อ่านง่าย (.md)
 Exported HTML report to {}	ส่งออกรายงาน HTML ไปยัง {} แล้ว
 Exported bundle ({}) to {}	ส่งออกบันเดิล ({}) ไปยัง {} แล้ว
@@ -9571,15 +9571,15 @@ Exported model summary to {}	ส่งออกสรุปโมเดลไป
 Exported settings to {}	ส่งออกการตั้งค่าไปยัง {} แล้ว
 Exported {} notes to {}	ส่งออก {} โน้ตไปยัง {} แล้ว
 File not found: {}	ไม่พบไฟล์: {}
-Found {} annotations. Importing merges new notes non-destructively without duplicating existing ones.	พบคำอธิบายประกอบ {} รายการ การนำเข้าจะผสานโน้ตใหม่อย่างปลอดภัยโดยไม่ทำซ้ำรายการที่มีอยู่
+Found {} annotations. Importing merges new notes non-destructively without duplicating existing ones.	พบคำอธิบายประกอบ {} รายการ การนำเข้าจะเพิ่มเฉพาะรายการใหม่ ของเดิมจะไม่ถูกเปลี่ยนหรือซ้ำ
 Hugging Face & Kaggle	Hugging Face และ Kaggle
 Import & Export	นำเข้าและส่งออก
 Import / Export	นำเข้า / ส่งออก
 Import by type	นำเข้าตามประเภท
 Import or export workspace bundles, models, reports, notes & recipes (⇧⌘I / ⇧⌘E)	นำเข้าหรือส่งออกบันเดิลพื้นที่ทำงาน โมเดล รายงาน โน้ต และสูตร (⇧⌘I / ⇧⌘E)
-Imported recipe "{}" into Convert.	นำเข้าสูตร "{}" ไปยังการแปลงแล้ว
-Imported session "{}".	นำเข้าเซสชัน "{}" แล้ว
-Imported settings (existing API keys preserved).	นำเข้าการตั้งค่าแล้ว (รักษาคีย์ API เดิมไว้)
+Imported recipe "{}" into Convert.	นำเข้าสูตร “{}” ไปที่หน้าแปลงแล้ว
+Imported session "{}".	นำเข้าเซสชัน “{}” แล้ว
+Imported settings (existing API keys preserved).	นำเข้าการตั้งค่าแล้ว (คีย์ API เดิมยังอยู่)
 Imported {}	นำเข้า {} แล้ว
 Imported {} new annotations.	นำเข้าคำอธิบายประกอบใหม่ {} รายการแล้ว
 Import…	นำเข้า…
@@ -9587,7 +9587,7 @@ Includes active workspace selection (prompt, layer, head, token).	รวมก�
 JSON file exceeds the 32 MB import limit. For large datasets, use JSONL or Parquet.	ไฟล์ JSON เกินขีดจำกัดการนำเข้า 32 MB สำหรับชุดข้อมูลขนาดใหญ่โปรดใช้ JSONL หรือ Parquet
 Look inside every model	มองลึกเข้าไปในทุกโมเดล
 Merge shared annotations, session, or Convert recipe (.json)	ผสานคำอธิบายประกอบ เซสชัน หรือสูตรการแปลงที่แชร์ (.json)
-Model checkpoint / folder	จุดตรวจสอบ / โฟลเดอร์โมเดล
+Model checkpoint / folder	เช็กพอยต์ / โฟลเดอร์โมเดล
 Model summary (JSON)	สรุปโมเดล (JSON)
 ModelDive Settings	การตั้งค่า ModelDive
 ModelDive Workspace Bundle	บันเดิลพื้นที่ทำงาน ModelDive
@@ -9605,33 +9605,33 @@ Opening model…	กำลังเปิดโมเดล…
 Portable backup of your workspace — secrets and API keys are never included.	การสำรองพื้นที่ทำงานแบบพกพา — ไม่รวมข้อมูลลับและคีย์ API เด็ดขาด
 Press Esc to skip	กด Esc เพื่อข้าม
 Quantisation Recipe	สูตรควอนไทเซชัน
-Quantisation recipe "{}". Importing adds it to Convert → Quantise saved recipes.	สูตรควอนไทเซชัน "{}" การนำเข้าจะเพิ่มลงในสูตรที่บันทึกไว้ใน แปลง → ควอนไทซ์
+Quantisation recipe "{}". Importing adds it to Convert → Quantise saved recipes.	สูตรควอนไทเซชัน “{}” การนำเข้าจะเพิ่มลงในสูตรที่บันทึกไว้ที่ แปลง → ควอนไทซ์
 Quantisation recipes ({} recipes)	สูตรควอนไทเซชัน ({} สูตร)
 Quantisation recipes ({})	สูตรควอนไทเซชัน ({})
 Quantise or export to GGUF, MLX, or Hugging Face	ควอนไทซ์หรือส่งออกเป็น GGUF, MLX หรือ Hugging Face
-Quick single-item exports	ส่งออกรายการเดียวอย่างรวดเร็ว
+Quick single-item exports	ส่งออกทีละรายการแบบรวดเร็ว
 Recordings & HTML replays…	การบันทึกและรีเพลย์ HTML…
-Replay intro	เล่นอินโทรซ้ำ
-Replay launch intro	เล่นอินโทรเปิดตัวซ้ำ
+Replay intro	ดูอินโทรอีกครั้ง
+Replay launch intro	ดูอินโทรตอนเปิดแอปอีกครั้ง
 Restore settings, notes, sessions & recipes (.modeldive.json)	กู้คืนการตั้งค่า โน้ต เซสชัน และสูตร (.modeldive.json)
 Sanitized settings.json without secrets	settings.json ที่คัดกรองแล้วโดยไม่มีข้อมูลลับ
 Saved Session	เซสชันที่บันทึกไว้
 Saved sessions ({} sessions)	เซสชันที่บันทึกไว้ ({} เซสชัน)
 Saved sessions ({})	เซสชันที่บันทึกไว้ ({})
-Self-contained offline safety, provenance & card report	รายงานความปลอดภัย ที่มา และโมเดลการ์ดแบบออฟไลน์ในตัว
-Session "{}" (view: {}). Importing saves it to your sessions library and restores its selection.	เซสชัน "{}" (มุมมอง: {}) การนำเข้าจะบันทึกไปยังคลังเซสชันและกู้คืนการเลือก
-Settings & preferences	การตั้งค่าและค่ากำหนด
-Settings & preferences (preserves existing API keys)	การตั้งค่าและค่ากำหนด (รักษาคีย์ API เดิมไว้)
+Self-contained offline safety, provenance & card report	รายงานความปลอดภัย ที่มา และการ์ดโมเดล ครบในไฟล์เดียว เปิดออฟไลน์ได้
+Session "{}" (view: {}). Importing saves it to your sessions library and restores its selection.	เซสชัน “{}” (มุมมอง: {}) การนำเข้าจะบันทึกไปยังคลังเซสชันและกู้คืนการเลือก
+Settings & preferences	การตั้งค่าและตัวเลือก
+Settings & preferences (preserves existing API keys)	การตั้งค่าและตัวเลือก (คีย์ API เดิมยังอยู่)
 Settings (JSON)	การตั้งค่า (JSON)
 Smart Import	นำเข้าอัจฉริยะ
 Stream remote models and datasets straight from the Hub	สตรีมโมเดลและชุดข้อมูลระยะไกลโดยตรงจาก Hub
-Trust & model report (HTML)	รายงานความน่าเชื่อถือและโมเดล (HTML)
-Unrecognised JSON format. Choose a ModelDive bundle, settings, notes, session, or recipe file.	ไม่รู้จักรูปแบบ JSON โปรดเลือกบันเดิล ModelDive การตั้งค่า โน้ต เซสชัน หรือไฟล์สูตร
+Trust & model report (HTML)	รายงานความน่าเชื่อถือและข้อมูลโมเดล (HTML)
+Unrecognised JSON format. Choose a ModelDive bundle, settings, notes, session, or recipe file.	ไม่รู้จักรูปแบบ JSON นี้ โปรดเลือกไฟล์บันเดิล ModelDive การตั้งค่า โน้ต เซสชัน หรือสูตร
 Workspace Bundle (.modeldive.json)	บันเดิลพื้นที่ทำงาน (.modeldive.json)
 Workspace bundle	บันเดิลพื้นที่ทำงาน
 settings	การตั้งค่า
 {} recipes	{} สูตร
-3-D World	โลก 3-D
+3-D World	โลก 3 มิติ
 Agent Lab	แล็บเอเจนต์
 Architecture Map	แผนที่สถาปัตยกรรม
 Concept Search	ค้นหาแนวคิด
@@ -9639,34 +9639,34 @@ Cost & Carbon	ต้นทุนและคาร์บอน
 Data Prep	เตรียมข้อมูล
 Dataset Link	ลิงก์ชุดข้อมูล
 Embedding Space	ปริภูมิเอ็มเบดดิง
-Franken-Model	โมเดลแฟรงเกน
+Franken-Model	โมเดลลูกผสม
 Live Network	โครงข่ายแบบสด
-Logit Lens	เลนส์ลอจิต
-Loss Landscape	ภูมิทัศน์ loss
+Logit Lens	Logit lens
+Loss Landscape	ภูมิประเทศของ loss
 Model Card	การ์ดโมเดล
 Model Surgery	ผ่าตัดโมเดล
-Model Zoo	สวนสัตว์โมเดล
-Neuron Biographies	ชีวประวัตินิวรอน
-Red-Team Bench	เบนช์ red-team
+Model Zoo	คลังโมเดล
+Neuron Biographies	ประวัติของนิวรอน
+Red-Team Bench	เบนช์มาร์ก red team
 Script Console	คอนโซลสคริปต์
 Text-to-Text	ข้อความเป็นข้อความ
-Thought Timeline	เส้นเวลาความคิด
-Tokenization Space	พื้นที่การตัดโทเค็น
+Thought Timeline	ไทม์ไลน์ความคิด
+Tokenization Space	ปริภูมิการตัดโทเค็น
 Training Runs	การรันการฝึก
-Watch Mode	โหมดเฝ้าดู
-What-If Lab	ห้องทดลองถ้าหาก
-Model Sonification	เสียงของโมเดล
-Privacy & Memorisation	การจดจำและความเป็นส่วนตัว
+Watch Mode	โหมดเฝ้าติดตาม
+What-If Lab	แล็บ “ถ้าหากว่า…”
+Model Sonification	ฟังเสียงโมเดล
+Privacy & Memorisation	ความเป็นส่วนตัวและการจดจำข้อมูล
 Token Inspector	ตรวจโทเค็น
 Explain Screen	อธิบายหน้าจอนี้
-Guided Labs	การสืบสวนแบบนำทาง
-Training Code	วิธีที่มันเรียนรู้
-Paper Figures	โหมดบทความ
-Checkpoint Timeline	ไทม์แมชชีน
+Guided Labs	แล็บมีผู้นำทาง
+Training Code	โค้ดสำหรับฝึก
+Paper Figures	ภาพสำหรับบทความวิจัย
+Checkpoint Timeline	ไทม์ไลน์เช็กพอยต์
 API & MCP Server	เซิร์ฟเวอร์ API และ MCP
-Activation Patching	แพตช์แอกทิเวชัน
-Architecture Designer	ตัวออกแบบสถาปัตยกรรม
-Attention Heads	หัวความสนใจ
+Activation Patching	Activation patching
+Architecture Designer	ออกแบบสถาปัตยกรรม
+Attention Heads	แอตเทนชันเฮด
 Clear filter	ล้างตัวกรอง
 Close model	ปิดโมเดล
 Collapse all sections	ยุบทุกหมวด
@@ -9675,32 +9675,32 @@ Deploy & Export	ปรับใช้และส่งออก
 Eval Suites	ชุดประเมินผล
 Expand all sections	ขยายทุกหมวด
 Failure Analysis	วิเคราะห์ความล้มเหลว
-Fine-Tune & Train	ปรับแต่งและฝึกสอน
+Fine-Tune & Train	ไฟน์จูนและฝึกสอน
 Graph (GNN)	กราฟ (GNN)
 Interactive Tutorial	บทเรียนโต้ตอบ
 Interpret	ตีความ
 Linear Probes	โพรบเชิงเส้น
 Listen (Speech)	ฟัง (เสียงพูด)
-Live Galaxy	กาแล็กซีสด
-Loaded Models	โมเดลที่โหลดไว้
+Live Galaxy	กาแล็กซีแบบสด
+Loaded Models	โมเดลที่โหลดอยู่
 Math & Equations	คณิตศาสตร์และสมการ
-MoE Experts	ผู้เชี่ยวชาญ MoE
-MoE Routing	การกำหนดเส้นทาง MoE
+MoE Experts	MoE expert
+MoE Routing	การเลือกเส้นทาง MoE
 Model tools	เครื่องมือโมเดล
 No matching views	ไม่พบมุมมองที่ตรงกัน
 Node Pipeline	ไปป์ไลน์โหนด
 Quantise & Convert	ควอนไทซ์และแปลง
-Recurrent State	สถานะแบบวนซ้ำ
+Recurrent State	สถานะของโมเดลวนซ้ำ
 SAE Features	ฟีเจอร์ SAE
 Speak (TTS)	พูด (TTS)
-Steering Vectors	เวกเตอร์นำทาง
+Steering Vectors	Steering vector
 System & Hardware	ระบบและฮาร์ดแวร์
 Trust & Safety	ความน่าเชื่อถือและความปลอดภัย
-Upstream Releases	รุ่นอัปสตรีม
-VR / WebXR Headset	ชุดหูฟัง VR / WebXR
+Upstream Releases	รุ่นที่เผยแพร่จากต้นทาง
+VR / WebXR Headset	เฮดเซ็ต VR / WebXR
 Vision (See)	การมองเห็น
 Weight Editor	ตัวแก้ไขน้ำหนัก
-Weight Health	สุขภาพน้ำหนัก
+Weight Health	สภาพของน้ำหนัก
 Workspace	พื้นที่ทำงาน
 1,041 Algorithms	1,041 อัลกอริทึม
 3-D protein structure (P04637)	โครงสร้างโปรตีน 3 มิติ (P04637)
@@ -9711,13 +9711,13 @@ AlphaFold p53	AlphaFold p53
 Ask the assistant something (⌘J): its prompt, requests, tool calls and costs appear here live. Or load a sample trace below:	ถามผู้ช่วย (⌘J): พรอมป์ต์ คำขอ การเรียกเครื่องมือ และค่าใช้จ่ายจะแสดงสดที่นี่ หรือโหลดตัวอย่างด้านล่าง:
 Bio	ชีวฯ
 Drag capabilities from the left palette or load a ready-made template:	ลากโหนดจากแถบด้านซ้ายหรือโหลดเทมเพลตสำเร็จรูป:
-Drop a model or .modeldive.json bundle, or press ⌘V to paste any Hugging Face URL	วางโมเดลหรือชุดไฟล์ .modeldive.json หรือกด ⌘V เพื่อวางลิงก์ Hugging Face
-Fits comfortably in {}	พอดีอย่างสบายใน {}
-Fits in {} (~{} tok/s)	พอดีใน {} (~{} tok/s)
-Found on this computer	พบบนเครื่องนี้
+Drop a model or .modeldive.json bundle, or press ⌘V to paste any Hugging Face URL	วางโมเดลหรือบันเดิล .modeldive.json หรือกด ⌘V เพื่อวาง URL ของ Hugging Face
+Fits comfortably in {}	ใส่ใน {} ได้สบาย
+Fits in {} (~{} tok/s)	ใส่ใน {} ได้ (~{} tok/s)
+Found on this computer	พบในเครื่องนี้
 Hardware fit	ความเหมาะสมของฮาร์ดแวร์
 Interp	ตีความ
-Larger than {} — streams from disk	ใหญ่กว่า {} — สตรีมจากดิสก์
+Larger than {} — streams from disk	ใหญ่กว่า {} — อ่านจากดิสก์โดยตรง
 Live Agent Trace Graph	กราฟติดตามเอเจนต์แบบสด
 Offline interactive CS & AI lab	แล็บ CS และ AI เชิงโต้ตอบแบบออฟไลน์
 Press Patch above to sweep every (layer, token) position and pinpoint where the clean answer is causally restored.	กด แพตช์ ด้านบนเพื่อสแกนทุกตำแหน่ง (เลเยอร์, โทเค็น) และชี้จุดที่คำตอบที่ถูกต้องถูกกู้คืนเชิงสาเหตุ
@@ -9728,36 +9728,36 @@ Ready to run activation patching	พร้อมรันการแพตช�
 Start a Node Pipeline	เริ่มไปป์ไลน์โหนด
 Steering Strength	ความแรงการชี้นำ
 Stream live LLM from Hub	สตรีม LLM สดจาก Hub
-Tight fit in {} — try Q4_K_M	แน่นใน {} — ลอง Q4_K_M
+Tight fit in {} — try Q4_K_M	เกือบไม่พอใน {} — ลอง Q4_K_M
 Try in one click	ลองในคลิกเดียว
 Walk from tokens and embeddings up the layer tower into logit space and the live sampler landscape, with doors into weight, training, and dataset rooms.	เดินจากโทเค็นและเอ็มเบ็ดดิงขึ้นหอคอยเลเยอร์สู่พื้นที่ลอจิตและภูมิทัศน์ตัวสุ่มสด พร้อมประตูสู่ห้องน้ำหนัก การฝึก และชุดข้อมูล
 3-D Structure	โครงสร้าง 3 มิติ
 Automatic updates	อัปเดตอัตโนมัติ
 Bioinformatics, 3-D proteins, datasets, and interactive algorithms	ชีวสารสนเทศ โปรตีน 3 มิติ ชุดข้อมูล และอัลกอริทึมเชิงโต้ตอบ
-Bundle measurements and notes into a reproducible Markdown, LaTeX, or HTML report.	รวมผลการวัดและบันทึกเป็นรายงาน Markdown, LaTeX หรือ HTML ที่ทำซ้ำได้
-Calm starter workspace with the essential everyday tools	พื้นที่เริ่มต้นเรียบง่ายพร้อมเครื่องมือหลักที่ใช้บ่อย
+Bundle measurements and notes into a reproducible Markdown, LaTeX, or HTML report.	รวมผลการวัดและโน้ตเป็นรายงาน Markdown, LaTeX หรือ HTML ที่ผู้อื่นทำซ้ำได้
+Calm starter workspace with the essential everyday tools	พื้นที่ทำงานเริ่มต้นที่เรียบง่าย พร้อมเครื่องมือจำเป็นสำหรับทุกวัน
 Check GitHub Releases once a day for newer desktop versions of ModelDive.	ตรวจสอบ GitHub Releases วันละครั้งเพื่อค้นหา ModelDive เวอร์ชันเดสก์ท็อปใหม่
-Check RAM & GPU headroom, quantise to GGUF/MLX, then verify speed and quality	ตรวจพื้นที่ RAM & GPU ควอนไทซ์เป็น GGUF/MLX แล้วตรวจความเร็วและคุณภาพ
+Check RAM & GPU headroom, quantise to GGUF/MLX, then verify speed and quality	ตรวจว่า RAM และ GPU เหลือเท่าไร ควอนไทซ์เป็น GGUF/MLX แล้วตรวจความเร็วและคุณภาพ
 Check for updates	ตรวจสอบอัปเดต
 Check for updates automatically	ตรวจสอบอัปเดตอัตโนมัติ
-Check your RAM & GPU headroom to pick the right quantisation target.	ตรวจพื้นที่ RAM และ GPU ของคุณเพื่อเลือกระดับการควอนไทซ์ที่เหมาะสม
+Check your RAM & GPU headroom to pick the right quantisation target.	ตรวจว่า RAM และ GPU ของคุณเหลือเท่าไร เพื่อเลือกระดับการควอนไทซ์ที่เหมาะสม
 Checking GitHub Releases…	กำลังตรวจสอบ GitHub Releases…
 Checking for updates	กำลังตรวจสอบอัปเดต
-Choose LoRA, QLoRA, or DPO, click Estimate to verify memory, then Start.	เลือก LoRA, QLoRA หรือ DPO กด ประมาณการ เพื่อตรวจหน่วยความจำ แล้วกดเริ่ม
+Choose LoRA, QLoRA, or DPO, click Estimate to verify memory, then Start.	เลือก LoRA, QLoRA หรือ DPO คลิก “ประมาณการ” เพื่อตรวจหน่วยความจำ แล้วคลิก “เริ่ม”
 Close split view (⌘\\)	ปิดมุมมองแบ่งหน้าจอ (⌘\\)
 Compare a protein (AlphaFold vs PDB)	เปรียบเทียบโปรตีน (AlphaFold กับ PDB)
-Compare clean vs. corrupted prompts to pinpoint the exact causal (layer, token) bottleneck.	เปรียบเทียบพรอมป์ต์ปกติกับพรอมป์ต์ที่ดัดแปลงเพื่อชี้จุดคอขวดเชิงสาเหตุ (เลเยอร์, โทเค็น)
+Compare clean vs. corrupted prompts to pinpoint the exact causal (layer, token) bottleneck.	เปรียบเทียบพรอมต์ปกติกับพรอมต์ที่ถูกดัดแปลง เพื่อชี้จุดคอขวดเชิงสาเหตุ (เลเยอร์, โทเค็น) ให้ตรงจุด
 Completed recently	เสร็จสิ้นล่าสุด
-Contrast a positive/negative concept at that layer and compare plain vs. steered generations.	เปรียบเทียบแนวคิดบวก/ลบที่เลเยอร์นั้นและเทียบผลลัพธ์ปกติกับแบบชี้นำ
+Contrast a positive/negative concept at that layer and compare plain vs. steered generations.	เทียบแนวคิดบวกกับลบที่เลเยอร์นั้น แล้วเปรียบเทียบข้อความที่สร้างแบบปกติกับแบบที่ใช้ steering
 Datasets & Tracks	ชุดข้อมูลและแทร็ก
 Dedicated VRAM	VRAM เฉพาะ
 Download & open v{}	ดาวน์โหลดและเปิด v{}
-Downloaded & verified {}	ดาวน์โหลดและยืนยัน {} แล้ว
+Downloaded & verified {}	ดาวน์โหลดและตรวจสอบ {} แล้ว
 Downloading & verifying installer…	กำลังดาวน์โหลดและตรวจสอบตัวติดตั้ง…
 Downloading ModelDive update	กำลังดาวน์โหลดอัปเดต ModelDive
 Downloading…	กำลังดาวน์โหลด…
-Enter your prompt and see which layer first flips toward the wrong answer.	ป้อนพรอมป์ต์แล้วดูว่าเลเยอร์ใดเริ่มเปลี่ยนไปสู่คำตอบที่ผิดเป็นอันดับแรก
-Every stored run, to compare two of the same kind or export a report	ประวัติการรันทั้งหมด สำหรับเปรียบเทียบหรือส่งออกรายงาน
+Enter your prompt and see which layer first flips toward the wrong answer.	ป้อนพรอมต์แล้วดูว่าเลเยอร์ใดเริ่มเบนไปสู่คำตอบที่ผิดเป็นเลเยอร์แรก
+Every stored run, to compare two of the same kind or export a report	การรันทั้งหมดที่เก็บไว้ สำหรับเปรียบเทียบสองรายการที่เป็นชนิดเดียวกันหรือส่งออกรายงาน
 Explain what {} is showing right now.	อธิบายสิ่งที่หน้าจอ {} กำลังแสดงอยู่ในตอนนี้
 Exported research report to {}	ส่งออกรายงานวิจัยไปยัง {} แล้ว
 Find why a model got it wrong	ค้นหาว่าทำไมโมเดลจึงตอบผิด
@@ -9767,48 +9767,48 @@ Finish	เสร็จสิ้น
 GPU (Unified)	GPU (หน่วยความจำรวม)
 GPU / VRAM active	การใช้งาน GPU / VRAM
 GPU VRAM	GPU VRAM
-GitHub-ready Markdown tables with metrics, prompt & notes	ตาราง Markdown พร้อมใช้บน GitHub พร้อมตัวชี้วัด พรอมป์ต์ และบันทึก
+GitHub-ready Markdown tables with metrics, prompt & notes	ตาราง Markdown พร้อมใช้บน GitHub มีตัวชี้วัด พรอมต์ และโน้ต
 Inside	ภายใน
 Inspect data, estimate VRAM for LoRA/DPO, evaluate, and export GGUF	ตรวจข้อมูล ประมาณการ VRAM สำหรับ LoRA/DPO ประเมินผล และส่งออก GGUF
 Installed: ModelDive v{}	ติดตั้งแล้ว: ModelDive v{}
 Jobs	งาน
 Jobs & downloads	งานและการดาวน์โหลด
-Jobs & downloads queue: pause, resume, or cancel transfers and background tasks	คิวงานและการดาวน์โหลด: หยุดชั่วคราว ดำเนินการต่อ หรือยกเลิก
+Jobs & downloads queue: pause, resume, or cancel transfers and background tasks	คิวงานและการดาวน์โหลด: หยุดชั่วคราว ทำต่อ หรือยกเลิกการถ่ายโอนและงานเบื้องหลัง
 Jobs ({})	งาน ({})
-Load 3-D structure colored by pLDDT, inspect PAE domains, and align to experimental PDB	โหลดโครงสร้าง 3 มิติสีตาม pLDDT ตรวจโดเมน PAE และเทียบกับ PDB ทดลอง
+Load 3-D structure colored by pLDDT, inspect PAE domains, and align to experimental PDB	โหลดโครงสร้าง 3 มิติที่ลงสีตาม pLDDT ตรวจดูโดเมน PAE และจัดเทียบกับโครงสร้าง PDB จากการทดลอง
 Load and clean your JSONL conversations or preference pairs before training.	โหลดและทำความสะอาดบทสนทนา JSONL หรือคู่ความพึงพอใจก่อนการฝึก
 Load built-in demo model (Instant)	โหลดโมเดลสาธิตในตัว (ทันที)
-Look inside the model: logit lens, attention, circuits, patching, steering, and features	เจาะลึกภายในโมเดล: ลอจิตเลนส์ แอตเทนชัน วงจร แพตช์ การชี้นำ และฟีเจอร์
-Merge your adapter or quantise the tuned weights to GGUF or MLX for deployment.	รวมอะแดปเตอร์หรือควอนไทซ์น้ำหนักที่ปรับแต่งเป็น GGUF หรือ MLX เพื่อนำไปใช้งาน
+Look inside the model: logit lens, attention, circuits, patching, steering, and features	ดูข้างในโมเดล: logit lens แอตเทนชัน วงจร แพตช์ steering และฟีเจอร์
+Merge your adapter or quantise the tuned weights to GGUF or MLX for deployment.	รวมอะแดปเตอร์ หรือควอนไทซ์น้ำหนักที่ไฟน์จูนแล้วเป็น GGUF หรือ MLX เพื่อนำไปใช้งาน
 ModelDive {} is available — click to download & install	มี ModelDive {} พร้อมใช้งาน — คลิกเพื่อดาวน์โหลดและติดตั้ง
 ModelDive {} is available!	มี ModelDive {} พร้อมใช้งาน!
 Next step →	ขั้นตอนถัดไป →
 No active downloads or background jobs.	ไม่มีการดาวน์โหลดหรืองานเบื้องหลังที่กำลังทำงาน
-Open FASTA, VCF, or tabular assay annotations to pair with your structural view.	เปิดไฟล์ FASTA, VCF หรือตารางคำอธิบายควบคู่กับมุมมองโครงสร้าง
-Open a synced side-by-side companion view (⌘\\)	เปิดมุมมองคู่ขนานแบบซิงก์เคียงข้างกัน (⌘\\)
-Open any AI model file or folder — or try the built-in instant demo to explore live chat, attention, quantisation, and 3-D views right away.	เปิดไฟล์หรือโฟลเดอร์โมเดล AI ใดก็ได้ หรือทดลองโมเดลสาธิตทันทีในตัวเพื่อสำรวจแชตสด แอตเทนชัน ควอนไทซ์ และ 3 มิติทันที
-Orbit the 3-D structure colored by pLDDT confidence or InterPro functional domains.	หมุนดูโครงสร้าง 3 มิติที่ลงสีตามความเชื่อมั่น pLDDT หรือโดเมน InterPro
+Open FASTA, VCF, or tabular assay annotations to pair with your structural view.	เปิดไฟล์ FASTA, VCF หรือตารางผลการทดลองเพื่อดูควบคู่กับมุมมองโครงสร้าง
+Open a synced side-by-side companion view (⌘\\)	เปิดมุมมองที่ซิงก์กันแบบเคียงข้าง (⌘\\)
+Open any AI model file or folder — or try the built-in instant demo to explore live chat, attention, quantisation, and 3-D views right away.	เปิดไฟล์หรือโฟลเดอร์โมเดล AI ใดก็ได้ — หรือลองเดโมในตัวเพื่อสำรวจแชตสด แอตเทนชัน การควอนไทซ์ และมุมมอง 3 มิติได้ทันที
+Orbit the 3-D structure colored by pLDDT confidence or InterPro functional domains.	หมุนดูโครงสร้าง 3 มิติที่ลงสีตามความเชื่อมั่น pLDDT หรือโดเมนเชิงหน้าที่จาก InterPro
 Paused — resumes right where it stopped	หยุดชั่วคราว — จะโหลดต่อจากจุดที่ค้างไว้
-Pick Input, choose GGUF Q4_K_M or MLX 4-bit, review the live size estimate, and click Quantise.	เลือกอินพุต เลือก GGUF Q4_K_M หรือ MLX 4-bit ตรวจขนาดประมาณการ แล้วกด ควอนไทซ์
+Pick Input, choose GGUF Q4_K_M or MLX 4-bit, review the live size estimate, and click Quantise.	เลือกอินพุต เลือก GGUF Q4_K_M หรือ MLX 4-bit ดูขนาดโดยประมาณ แล้วคลิก “ควอนไทซ์”
 Release notes	บันทึกการเผยแพร่
 Research report (HTML / PDF)	รายงานวิจัย (HTML / PDF)
 Research report (Markdown)	รายงานวิจัย (Markdown)
-Run a quick tok/s & fidelity check to confirm your quantised model stays fast and sharp.	ทดสอบความเร็ว tok/s และความเที่ยงตรงอย่างรวดเร็วเพื่อให้แน่ใจว่าโมเดลยังเร็วและแม่นยำ
-Score the fine-tuned adapter against your base model on held-out prompts.	ให้คะแนนอะแดปเตอร์ที่ไฟน์จูนเทียบกับโมเดลฐานบนพรอมป์ต์ทดสอบ
+Run a quick tok/s & fidelity check to confirm your quantised model stays fast and sharp.	ทดสอบ tok/s และความเที่ยงตรงแบบรวดเร็ว เพื่อยืนยันว่าโมเดลที่ควอนไทซ์แล้วยังเร็วและแม่นยำ
+Score the fine-tuned adapter against your base model on held-out prompts.	ให้คะแนนอะแดปเตอร์ที่ไฟน์จูนแล้วเทียบกับโมเดลฐานบนพรอมต์ที่กันไว้ทดสอบ
 Scrub to that layer and inspect which tokens the heads are actually attending to.	เลื่อนไปยังเลเยอร์นั้นแล้วตรวจว่าเฮดให้ความสนใจกับโทเค็นใดบ้าง
 Search all views, workflows, and actions (⌘K)	ค้นหาทุกมุมมอง เวิร์กโฟลว์ และคำสั่ง (⌘K)
-Self-contained report with charts, prompt, layer/head, runs & notes	รายงานสมบูรณ์ในไฟล์เดียวพร้อมกราฟ พรอมป์ต์ เลเยอร์/เฮด การรัน และบันทึก
-Show all 96 pro tools →	แสดงเครื่องมือโปรทั้งหมด 96 รายการ →
-Show all 96 pro views in the sidebar	แสดงมุมมองโปรทั้งหมด 96 รายการในแถบด้านข้าง
+Self-contained report with charts, prompt, layer/head, runs & notes	รายงานครบในไฟล์เดียว มีกราฟ พรอมต์ เลเยอร์/เฮด การรัน และโน้ต
+Show all 96 pro tools →	แสดงเครื่องมือระดับโปรทั้งหมด 96 รายการ →
+Show all 96 pro views in the sidebar	แสดงมุมมองระดับโปรทั้ง 96 รายการในแถบด้านข้าง
 Shrink a model for my computer	ย่อขนาดโมเดลให้เหมาะกับเครื่องฉัน
 Simple	เรียบง่าย
 Software updates	อัปเดตซอฟต์แวร์
-Split pair	แบ่งคู่หน้าจอ
+Split pair	แสดงคู่กัน
 Step {}/{}	ขั้นที่ {}/{}
 Stream Qwen2.5-0.5B	สตรีม Qwen2.5-0.5B
 Swap left and right views	สลับมุมมองซ้ายและขวา
 Synced	ซิงก์แล้ว
-Trace layer predictions, inspect attention heads, patch causally, then steer	ติดตามการทำนายแต่ละเลเยอร์ ตรวจเฮดแอตเทนชัน แพตช์เชิงสาเหตุ แล้วชี้นำ
+Trace layer predictions, inspect attention heads, patch causally, then steer	ติดตามการทำนายของแต่ละเลเยอร์ ตรวจดูแอตเทนชันเฮด แพตช์เชิงสาเหตุ แล้วใช้ steering
 Try Demo Model (Instant)	ลองโมเดลสาธิต (ทันที)
 Try this view immediately with ModelDive's built-in tiny Transformer (<1 MB, instant & offline), or open any local or Hugging Face model.	ทดลองมุมมองนี้ทันทีด้วย Transformer ขนาดจิ๋วในตัว ModelDive (<1 MB ทันทีและออฟไลน์) หรือเปิดโมเดลในเครื่องหรือจาก Hugging Face
 Unified memory	หน่วยความจำรวม
@@ -9847,7 +9847,7 @@ Copy cURL	คัดลอก cURL
 Copy the MCP client JSON configuration for Claude or agents	คัดลอกการตั้งค่า JSON ไคลเอนต์ MCP สำหรับ Claude หรือเอเจนต์
 Copy the circuit graph data as JSON	คัดลอกข้อมูลกราฟวงจรเป็น JSON
 Country (Japan / Brazil)	ประเทศ (ญี่ปุ่น / บราซิล)
-Credit Card Fraud	การฉ้อโกงบัตรเครดิต
+Credit Card Fraud	การทุจริตบัตรเครดิต
 DPO Align	DPO Align
 DeepMind AlphaFold DB	DeepMind AlphaFold DB
 DeepMind AlphaFold p53	DeepMind AlphaFold p53
@@ -9866,7 +9866,7 @@ Drag across the alignment to brush columns; switch to Advanced for scoring weigh
 Edge prune {}%	ตัดขอบ {}%
 Explore Ready Databases & Sample Data	สำรวจฐานข้อมูลพร้อมใช้และข้อมูลตัวอย่าง
 Export Python	ส่งออก Python
-Export report, workspace bundle, notes or recipes (⇧⌘E)	ส่งออกรายงาน ชุดพื้นที่ทำงาน บันทึก หรือสูตร (⇧⌘E)
+Export report, workspace bundle, notes or recipes (⇧⌘E)	ส่งออกรายงาน บันเดิลพื้นที่ทำงาน โน้ต หรือสูตร (⇧⌘E)
 Fast LoRA	LoRA เร็ว
 Formal / Casual	ทางการ / เป็นกันเอง
 GGUF Q4_K_M	GGUF Q4_K_M
@@ -9876,7 +9876,7 @@ Give a dataset file or folder and press Map — or launch the built-in sample da
 Grad × input	เกรเดียนต์ × อินพุต
 HF Dataset · GSM8K	HF Dataset · GSM8K
 HF FP8	HF FP8
-HF MiniLM Embeddings	HF MiniLM เอมเบดดิง
+HF MiniLM Embeddings	เอ็มเบดดิง HF MiniLM
 HF Qwen2.5-0.5B	HF Qwen2.5-0.5B
 HF SmolLM2-360M	HF SmolLM2-360M
 HF Whisper Tiny	HF Whisper Tiny
@@ -9936,8 +9936,8 @@ Ready Hugging Face & DeepMind links	ลิงก์ Hugging Face และ DeepM
 Ready Hugging Face datasets	ชุดข้อมูล Hugging Face พร้อมใช้
 Ready databases	ฐานข้อมูลพร้อมใช้
 Ready databases & datasets (1 click)	ฐานข้อมูลและชุดข้อมูลพร้อมใช้ (1 คลิก)
-Ready links	ลิงก์พร้อมใช้
-Ready links & instant demos	ลิงก์พร้อมใช้และเดโมทันที
+Ready links	ลิงก์ด่วน
+Ready links & instant demos	ลิงก์ด่วนและเดโมทันที
 Restore (clean → corrupt)	กู้คืน (ปกติ → เสียหาย)
 Scoring:	การให้คะแนน:
 Search Kaggle databases (e.g. iris, titanic, mnist)	ค้นหาฐานข้อมูล Kaggle (เช่น iris, titanic, mnist)
@@ -9966,7 +9966,7 @@ votes	โหวต
  · ETA {}	 · เหลือ {}
  · domain {}	 · โดเมน {}
  · pLDDT {}	 · pLDDT {}
-### Getting Started\n- **Open a model…**: Memory-maps local `GGUF`, `Safetensors`, `ONNX`, `PyTorch`, `MLX`, or `CoreML` files in milliseconds.\n- **Try Demo Model (Instant)**: Generates a real 4-layer Transformer (<1 MB) offline in 0.1 s so every view works right away.\n- **What do you want to do?**: Pick any goal to launch a step-by-step guided strip across the exact views you need.\n> Press `⌘K` anytime to jump to any tool by typing plain English, or `⌘V` to paste a Hugging Face URL.	### เริ่มต้นใช้งาน\n- **เปิดโมเดล…**: แมปไฟล์ `GGUF`, `Safetensors`, `ONNX`, `PyTorch`, `MLX` หรือ `CoreML` บนเครื่องเข้าสู่หน่วยความจำในไม่กี่มิลลิวินาที\n- **ลองโมเดลตัวอย่าง (ทันที)**: สร้าง Transformer จริง 4 ชั้น (<1 MB) แบบออฟไลน์ใน 0.1 วินาที เพื่อให้ทุกมุมมองใช้งานได้ทันที\n- **คุณต้องการทำอะไร?**: เลือกเป้าหมายเพื่อเปิดแถบแนะนำทีละขั้นไปยังมุมมองที่ต้องการโดยตรง\n> กด `⌘K` ได้ทุกเมื่อเพื่อค้นหาและข้ามไปยังเครื่องมือใดก็ได้ หรือ `⌘V` เพื่อวางลิงก์ Hugging Face
+### Getting Started\n- **Open a model…**: Memory-maps local `GGUF`, `Safetensors`, `ONNX`, `PyTorch`, `MLX`, or `CoreML` files in milliseconds.\n- **Try Demo Model (Instant)**: Generates a real 4-layer Transformer (<1 MB) offline in 0.1 s so every view works right away.\n- **What do you want to do?**: Pick any goal to launch a step-by-step guided strip across the exact views you need.\n> Press `⌘K` anytime to jump to any tool by typing plain English, or `⌘V` to paste a Hugging Face URL.	### เริ่มต้นใช้งาน\n- **เปิดโมเดล…**: แมปไฟล์ `GGUF`, `Safetensors`, `ONNX`, `PyTorch`, `MLX` หรือ `CoreML` ในเครื่องเข้าสู่หน่วยความจำในไม่กี่มิลลิวินาที\n- **ลองโมเดลสาธิต (ทันที)**: สร้าง Transformer จริง 4 เลเยอร์ (<1 MB) แบบออฟไลน์ใน 0.1 วินาที เพื่อให้ทุกมุมมองใช้งานได้ทันที\n- **คุณต้องการทำอะไร?**: เลือกเป้าหมายเพื่อเปิดแถบแนะนำทีละขั้นไปยังมุมมองที่ต้องใช้\n> กด `⌘K` ได้ทุกเมื่อ แล้วพิมพ์สิ่งที่ต้องการเพื่อไปยังเครื่องมือนั้น หรือกด `⌘V` เพื่อวาง URL ของ Hugging Face
 0 Crates	0 คราต
 1,041 Algos	1,041 อัลกอริทึม
 25 Langs	25 ภาษา
@@ -9981,9 +9981,9 @@ AlphaFold & Bio	AlphaFold และชีววิทยา
 AlphaFold 3-D Structure · pLDDT	โครงสร้าง 3-D AlphaFold · pLDDT
 An example produced no tokens.	มีตัวอย่างที่ไม่สร้างโทเค็นใดเลย
 Animated CS + AlphaFold Bio	วิทยาการคอมพิวเตอร์ภาพเคลื่อนไหว + AlphaFold
-Applies appearance, language, layout, and sampling defaults. Provider URLs, server exposure, and Keychain API keys remain untouched.	ปรับใช้ค่าเริ่มต้นของรูปลักษณ์ ภาษา เลย์เอาต์ และการสุ่มตัวอย่าง URL ผู้ให้บริการ การเปิดเซิร์ฟเวอร์ และคีย์ API ใน Keychain จะไม่ถูกเปลี่ยนแปลง
+Applies appearance, language, layout, and sampling defaults. Provider URLs, server exposure, and Keychain API keys remain untouched.	นำค่ารูปลักษณ์ ภาษา เลย์เอาต์ และค่าเริ่มต้นของการสุ่มตัวอย่างมาใช้ ส่วน URL ของผู้ให้บริการ การเปิดให้เข้าถึงเซิร์ฟเวอร์ และคีย์ API ใน Keychain จะไม่เปลี่ยนแปลง
 Attention · L{}	ความสนใจ · ชั้น {}
-Back up or share your settings, notes, sessions, recipes, reports, models, and datasets.	สำรองหรือแชร์การตั้งค่า บันทึก เซสชัน สูตร รายงาน โมเดล และชุดข้อมูลของคุณ
+Back up or share your settings, notes, sessions, recipes, reports, models, and datasets.	สำรองหรือแชร์การตั้งค่า โน้ต เซสชัน สูตร รายงาน โมเดล และชุดข้อมูลของคุณ
 CellGemma Perturb	การรบกวน CellGemma
 Claude & agent tools	เครื่องมือ Claude และเอเจนต์
 Collecting experiment history and notes	กำลังรวบรวมประวัติการทดลองและบันทึก
@@ -9993,12 +9993,12 @@ Could not decompress gzip file: {}	ไม่สามารถแตกไฟล
 Counting workspace items	กำลังนับรายการในพื้นที่ทำงาน
 Decompressed file exceeds the 512 MB safety limit.	ไฟล์หลังแตกเกินขีดจำกัดความปลอดภัย 512 MB
 Entropy H(p)	เอนโทรปี H(p)
-Exporting bundle	กำลังส่งออกชุดข้อมูล
+Exporting bundle	กำลังส่งออกบันเดิล
 Exporting model summary	กำลังส่งออกสรุปโมเดล
 Exporting model summary…	กำลังส่งออกสรุปโมเดล…
 Exporting report	กำลังส่งออกรายงาน
-Exporting trust report	กำลังส่งออกรายงานความเชื่อมั่น
-Exporting workspace bundle…	กำลังส่งออกชุดพื้นที่ทำงาน…
+Exporting trust report	กำลังส่งออกรายงานความน่าเชื่อถือ
+Exporting workspace bundle…	กำลังส่งออกบันเดิลพื้นที่ทำงาน…
 GGUF · Safetensors · ONNX · MLX	GGUF · Safetensors · ONNX · MLX
 GPU {}	GPU {}
 GPU {} / {}	GPU {} / {}
@@ -10028,14 +10028,14 @@ No layer states were recorded.	ไม่มีสถานะของชั้�
 Opening bioinformatics file	กำลังเปิดไฟล์ชีวสารสนเทศ
 Opening demo model	กำลังเปิดโมเดลตัวอย่าง
 PDB comparison failed ({}): {}	การเปรียบเทียบ PDB ล้มเหลว ({}): {}
-Portable backup of settings, notes, sessions & recipes — secrets and API keys are never included.	ชุดสำรองพกพาของการตั้งค่า บันทึก เซสชัน และสูตร — ไม่รวมความลับและคีย์ API โดยเด็ดขาด
+Portable backup of settings, notes, sessions & recipes — secrets and API keys are never included.	ชุดสำรองพกพาของการตั้งค่า โน้ต เซสชัน และสูตร — ไม่มีข้อมูลลับหรือคีย์ API รวมอยู่ด้วยเลย
 Preparing demo model	กำลังเตรียมโมเดลตัวอย่าง
 Press Enter again to confirm: {}	กด Enter อีกครั้งเพื่อยืนยัน: {}
 Pure native Rust engine	เอนจิน Rust เนทีฟล้วน
 RAM {}	RAM {}
 Reading plugins	กำลังอ่านปลั๊กอิน
 Report exported	ส่งออกรายงานแล้ว
-Restore active workspace selection (prompt, layer, head, token)	คืนค่าตัวเลือกพื้นที่ทำงานที่ใช้งานอยู่ (พรอมต์ ชั้น หัว โทเค็น)
+Restore active workspace selection (prompt, layer, head, token)	คืนค่าสิ่งที่เลือกอยู่ในพื้นที่ทำงาน (พรอมต์ เลเยอร์ เฮด โทเค็น)
 Safety scan complete	สแกนความปลอดภัยเสร็จสิ้น
 Scanning model and building report…	กำลังสแกนโมเดลและสร้างรายงาน…
 Scanning model files	กำลังสแกนไฟล์โมเดล
@@ -10051,7 +10051,7 @@ Video recording requires macOS	การบันทึกวิดีโอต�
 View-aware assistant	ผู้ช่วยที่เข้าใจมุมมองปัจจุบัน
 Waiting for +GENE / −GENE tokens	กำลังรอโทเค็น +GENE / −GENE
 Walk-inside world · WebXR	โลก 3-D เดินสำรวจได้ · WebXR
-Writing report	กำลังเขียนรายงาน
+Writing report	กำลังจัดทำรายงาน
 Zero-Copy Vault	ห้องเก็บข้อมูล Zero-Copy
 attention received {}	ความสนใจที่ได้รับ {}
 chain {} residue {} {} · {}	สาย {} เรซิดิว {} {} · {}
@@ -10062,20 +10062,20 @@ mmap · zero-copy	mmap · zero-copy
 mutation sensitivity {} (mean |Δ log p|)	ความไวต่อการกลายพันธุ์ {} (ค่าเฉลี่ย |Δ log p|)
 n < 2	n < 2
 strand	เส้นเบตา
-workspace selection	ตัวเลือกพื้นที่ทำงาน
-{} background jobs are still running — close again within 5 s to quit anyway.	ยังมีงานพื้นหลัง {} รายการกำลังทำงานอยู่ — ปิดอีกครั้งภายใน 5 วินาทีเพื่อออกทันที
+workspace selection	สิ่งที่เลือกในพื้นที่ทำงาน
+{} background jobs are still running — close again within 5 s to quit anyway.	ยังมีงานเบื้องหลัง {} งานกำลังทำงานอยู่ — ปิดอีกครั้งภายใน 5 วินาทีเพื่อออกอยู่ดี
 {} · {} residues	{} · {} เรซิดิว
 ⚡ Opens in < 50 ms	⚡ เปิดใน < 50 ms
 AST, CLAP (HTSAT + RoBERTa zero-shot audio–text), and wav2vec 2.0 / HuBERT / WavLM classification and embeddings run natively; BEATs and the omni audio towers not yet	AST, CLAP (เสียง–ข้อความแบบ zero-shot ด้วย HTSAT + RoBERTa) รวมถึงการจำแนกและเอ็มเบ็ดดิงของ wav2vec 2.0 / HuBERT / WavLM ทำงานแบบเนทีฟ ส่วน BEATs และหอคอยเสียงแบบออมนิยังไม่รองรับ
 A language model over proteins, DNA or single-cell gene programs (ESM-2, Nucleotide Transformer, CellGemma).	โมเดลภาษาสำหรับโปรตีน ดีเอ็นเอ หรือโปรแกรมยีนระดับเซลล์เดี่ยว (ESM-2, Nucleotide Transformer, CellGemma)
 ESM-2 protein language models (masked-LM, contacts, mutation scan, embeddings), DNA/gene encoders (DNABERT, Nucleotide Transformer, scBERT), and CellGemma single-cell perturbation models run natively; ESMFold, ESM-1b and Evo models are inspect only	โมเดลภาษาโปรตีน ESM-2 (masked-LM, คอนแทกต์, สแกนการกลายพันธุ์, เอ็มเบ็ดดิง), ตัวเข้ารหัส DNA/ยีน (DNABERT, Nucleotide Transformer, scBERT) และโมเดลการรบกวนระดับเซลล์เดี่ยว CellGemma ทำงานแบบเนทีฟ ส่วน ESMFold, ESM-1b และ Evo ใช้ตรวจสอบเท่านั้น
-A blueprint of how data flows from input tokens through layers to the final next-word guess.	แผนผังการไหลของข้อมูลจากโทเค็นอินพุตผ่านแต่ละชั้นจนถึงการทายคำถัดไป
-A model's identity card: how many parameters (weights) and stacked layers make up its brain.	บัตรประจำตัวของโมเดล: จำนวนพารามิเตอร์ (ค่าน้ำหนัก) และจำนวนชั้นที่ประกอบเป็นสมองของมัน
-AI reads numbers, not letters. Every coloured piece below is one token ID fed into the network.	AI อ่านตัวเลข ไม่ใช่อักษร แต่ละชิ้นสีด้านล่างคือรหัสโทเค็นหนึ่งตัวที่ป้อนเข้าสู่เครือข่าย
+A blueprint of how data flows from input tokens through layers to the final next-word guess.	แผนผังที่แสดงว่าข้อมูลไหลจากโทเค็นอินพุตผ่านแต่ละเลเยอร์ไปจนถึงการทายคำถัดไปอย่างไร
+A model's identity card: how many parameters (weights) and stacked layers make up its brain.	บัตรประจำตัวของโมเดล: จำนวนพารามิเตอร์ (น้ำหนัก) และจำนวนเลเยอร์ที่ประกอบกันเป็นสมองของมัน
+AI reads numbers, not letters. Every coloured piece below is one token ID fed into the network.	AI อ่านตัวเลข ไม่ใช่ตัวอักษร ชิ้นสีแต่ละชิ้นด้านล่างคือรหัสโทเค็นหนึ่งตัวที่ป้อนเข้าสู่โครงข่าย
 Active workspace modules	โมดูลพื้นที่ทำงานที่เปิดใช้งาน
 All 96 views, full controls, and telemetry in the top and status bars.	ครบทั้ง 96 มุมมอง การควบคุมเต็มรูปแบบ และข้อมูลระบบบนแถบด้านบนและแถบสถานะ
 AlphaFold 3-D Proteins, Genomics, Datasets, Datasets 3-D & Recordings	โปรตีน 3 มิติ AlphaFold, จีโนมิกส์, ชุดข้อมูล, ชุดข้อมูล 3 มิติ และการบันทึก
-Attention & Inside Layers	Attention และชั้นภายใน
+Attention & Inside Layers	แอตเทนชันและภายในเลเยอร์
 Back to Overview	กลับไปที่ภาพรวม
 Balanced	สมดุล
 Beginner guides	คู่มือผู้เริ่มต้น
@@ -10083,22 +10083,22 @@ Bio & Science	ชีวภาพและวิทยาศาสตร์
 Bioinformatics & Science	ชีวสารสนเทศและวิทยาศาสตร์
 Bioinformatics & science	ชีวสารสนเทศและวิทยาศาสตร์
 Brighter squares show which earlier words the model looked back at to understand the current word.	ช่องที่สว่างกว่าแสดงว่าโมเดลย้อนกลับไปดูคำก่อนหน้าคำใดเพื่อทำความเข้าใจคำปัจจุบัน
-Browse animated cards for tokens, attention, weights, softmax, and 100+ ML concepts.	ดูการ์ดแอนิเมชันเรื่องโทเค็น, attention, ค่าน้ำหนัก, softmax และแนวคิด ML กว่า 100 เรื่อง
+Browse animated cards for tokens, attention, weights, softmax, and 100+ ML concepts.	เปิดดูการ์ดแอนิเมชันเรื่องโทเค็น แอตเทนชัน น้ำหนัก softmax และแนวคิด ML กว่า 100 เรื่อง
 Build & Train	สร้างและฝึกสอน
-Build a Net	สร้างเครือข่าย
+Build a Net	สร้างโครงข่ายประสาท
 Build, Quantise & Train	สร้าง ควอนไทซ์ และฝึกสอน
-Builder	ผู้พัฒนา
+Builder	นักพัฒนา
 Building with AI	สร้างแอปด้วย AI
 Built-in offline Demo AI and compact 0.5B–3B models will run smoothly.	AI สาธิตออฟไลน์ในตัวและโมเดลขนาดกะทัดรัด 0.5B–3B จะทำงานได้อย่างราบรื่น
-Calm	ช้าสบาย
-Calm, focused workspace with essential tools — zero distractions.	พื้นที่ทำงานที่สงบและโฟกัสพร้อมเครื่องมือสำคัญ — ไร้สิ่งรบกวน
-Changes preview live right behind this window — switch anything anytime.	แสดงตัวอย่างการเปลี่ยนแปลงสดด้านหลังหน้าต่างนี้ — เปลี่ยนได้ทุกเมื่อ
-Chat, Live Galaxy, System & Hardware, Benchmarks & local API Server	แชท, กาแล็กซีสด, ระบบและฮาร์ดแวร์, เบนช์มาร์ก และเซิร์ฟเวอร์ API ในเครื่อง
+Calm	ช้าๆ สบายๆ
+Calm, focused workspace with essential tools — zero distractions.	พื้นที่ทำงานเรียบง่าย มีเฉพาะเครื่องมือจำเป็น — ไม่มีสิ่งรบกวน
+Changes preview live right behind this window — switch anything anytime.	การเปลี่ยนแปลงจะแสดงให้เห็นทันทีด้านหลังหน้าต่างนี้ — เปลี่ยนอะไรก็ได้ทุกเมื่อ
+Chat, Live Galaxy, System & Hardware, Benchmarks & local API Server	แชต, กาแล็กซีสด, ระบบและฮาร์ดแวร์, เบนช์มาร์ก และเซิร์ฟเวอร์ API ในเครื่อง
 Check Hardware	ตรวจสอบฮาร์ดแวร์
-Check hardware fit, quantise to smaller sizes, train & fine-tune	ตรวจความพร้อมฮาร์ดแวร์ ย่อขนาดด้วยการควอนไทซ์ ฝึกสอนและปรับแต่ง
-Checks whether this model fits comfortably in your computer's RAM and GPU before you run or train it.	ตรวจสอบว่าโมเดลนี้ใส่ใน RAM และ GPU ของเครื่องคุณได้อย่างสบายก่อนรันหรือฝึกสอนหรือไม่
+Check hardware fit, quantise to smaller sizes, train & fine-tune	ตรวจว่าฮาร์ดแวร์รองรับไหม ควอนไทซ์ให้เล็กลง ฝึกสอนและไฟน์จูน
+Checks whether this model fits comfortably in your computer's RAM and GPU before you run or train it.	ตรวจสอบว่าโมเดลนี้ใส่ใน RAM และ GPU ของเครื่องคุณได้สบายหรือไม่ ก่อนรันหรือฝึก
 Choose which screen opens right after setup.	เลือกหน้าจอที่จะเปิดทันทีหลังตั้งค่าเสร็จ
-Choose which toolkits stay visible in Simple mode and on Home.	เลือกชุดเครื่องมือที่จะแสดงในโหมดเรียบง่ายและหน้าหลัก
+Choose which toolkits stay visible in Simple mode and on Home.	เลือกชุดเครื่องมือที่จะแสดงในโหมดเรียบง่ายและในหน้าแรก
 Continue	ดำเนินการต่อ
 Creative	สร้างสรรค์
 Creativity	ความคิดสร้างสรรค์
@@ -10113,40 +10113,40 @@ Download, verify SHA-256, and install ModelDive v{}	ดาวน์โหลด 
 Drag to orbit a 3-D model of the network's layers. Each glowing block is a real tensor inside the file.	ลากเพื่อหมุนโมเดล 3 มิติของชั้นเครือข่าย แต่ละบล็อกเรืองแสงคือเทนเซอร์จริงในไฟล์
 Each token lives as a point in space — words with similar meanings sit close together.	แต่ละโทเค็นคือจุดหนึ่งในปริภูมิ — คำที่มีความหมายใกล้เคียงกันจะอยู่ใกล้กัน
 Enable layer guesses	เปิดการทายผลแต่ละเลเยอร์
-Every formula here is tied to real numbers from the open model — switch tabs to step through layer math.	ทุกสูตรที่นี่เชื่อมโยงกับตัวเลขจริงจากโมเดลที่เปิดอยู่ — สลับแท็บเพื่อไล่ดูคณิตศาสตร์ทีละขั้น
+Every formula here is tied to real numbers from the open model — switch tabs to step through layer math.	ทุกสูตรที่นี่เชื่อมโยงกับตัวเลขจริงจากโมเดลที่เปิดอยู่ — สลับแท็บเพื่อไล่ดูการคำนวณของเลเยอร์ทีละขั้น
 Everything below is tuned for your needs and this device — you can re-open setup anytime.	ทุกอย่างด้านล่างปรับให้เหมาะกับงานและอุปกรณ์นี้แล้ว — เปิดตั้งค่าใหม่ได้ทุกเมื่อ
 Experience	ระดับประสบการณ์
 Explain this term simply with a concrete example.	อธิบายคำนี้แบบเข้าใจง่ายพร้อมตัวอย่างที่ชัดเจน
-Explore 100+ visual AI glossary cards and animated ML algorithms	สำรวจการ์ดคำศัพท์ AI แบบภาพกว่า 100 ใบและอัลกอริทึม ML แบบเคลื่อนไหว
+Explore 100+ visual AI glossary cards and animated ML algorithms	สำรวจการ์ดคำศัพท์ AI แบบภาพกว่า 100 ใบ และอัลกอริทึม ML แบบแอนิเมชัน
 Explore AlphaFold 3-D proteins, genomics, datasets & single-cell models	สำรวจโปรตีน 3 มิติ AlphaFold จีโนมิกส์ ชุดข้อมูล และโมเดลเซลล์เดี่ยว
-Explore architecture maps, attention, logit lens & layer diagnostics	สำรวจแผนที่สถาปัตยกรรม, attention, logit lens และการวินิจฉัยชั้น
+Explore architecture maps, attention, logit lens & layer diagnostics	สำรวจแผนที่สถาปัตยกรรม แอตเทนชัน logit lens และการวินิจฉัยเลเยอร์
 Focused	แม่นยำ
 Follow every predicted word and probability in slow motion	ติดตามทุกคำที่ทำนายและความน่าจะเป็นแบบสโลว์โมชัน
 Full speed	เต็มความเร็ว
 GPU · {}	GPU · {}
 Goal	เป้าหมาย
 Great for 1B–8B local models and smooth interactive inspections.	เหมาะสำหรับโมเดลในเครื่องขนาด 1B–8B และการสำรวจเชิงโต้ตอบที่ลื่นไหล
-Guided interactive lessons, visual glossary, live AI brain & ML algorithms	บทเรียนโต้ตอบแบบมีผู้นำทาง พจนานุกรมภาพ สมอง AI สด และอัลกอริทึม ML
+Guided interactive lessons, visual glossary, live AI brain & ML algorithms	บทเรียนโต้ตอบแบบมีผู้นำทาง พจนานุกรมภาพ สมอง AI แบบสด และอัลกอริทึม ML
 Hide beginner guides (turn back on anytime in Settings)	ซ่อนคู่มือผู้เริ่มต้น (เปิดใหม่ได้ทุกเมื่อในการตั้งค่า)
-Hover the grid to see which earlier words the model focused on when picking the next word.	ชี้เมาส์บนตารางเพื่อดูว่าโมเดลโฟกัสคำก่อนหน้าใดตอนเลือกคำถัดไป
+Hover the grid to see which earlier words the model focused on when picking the next word.	ชี้เมาส์บนตารางเพื่อดูว่าโมเดลให้ความสนใจคำก่อนหน้าคำใดตอนเลือกคำถัดไป
 How Words Become Numbers	คำกลายเป็นตัวเลขได้อย่างไร
 How an AI thinks (5-min lab)	AI คิดอย่างไร (แล็บ 5 นาที)
 How familiar are you with ML & AI?	คุณคุ้นเคยกับ ML และ AI แค่ไหน?
 How fast words stream while watching the model think.	ความเร็วในการแสดงคำขณะดูโมเดลกำลังคิด
-Hub cache	แคช Hub
+Hub cache	แคชของ Hub
 Inspect & Debug	ตรวจสอบและดีบัก
-Inspect & Interpret	ตรวจสอบและตีความ
-Inspect 3-D AlphaFold protein structures and biological AI models right on your computer.	ตรวจดูโครงสร้างโปรตีน 3 มิติ AlphaFold และโมเดล AI ชีวภาพบนเครื่องของคุณโดยตรง
+Inspect & Interpret	ตรวจดูและตีความ
+Inspect 3-D AlphaFold protein structures and biological AI models right on your computer.	ดูโครงสร้างโปรตีน 3 มิติจาก AlphaFold และโมเดล AI ด้านชีววิทยาบนเครื่องของคุณโดยตรง
 Installed v{} → latest v{} on GitHub Releases	ติดตั้งแล้ว v{} → ล่าสุด v{} บน GitHub Releases
 Interactive Course & ML Algorithms	คอร์สโต้ตอบและอัลกอริทึม ML
-Interactive Tutorial, Glossary, Explain Screen, Guided Labs & 1,041 Algorithms	บทเรียนโต้ตอบ, อภิธานศัพท์, อธิบายหน้าจอ, แล็บแนะนำ และ 1,041 อัลกอริทึม
+Interactive Tutorial, Glossary, Explain Screen, Guided Labs & 1,041 Algorithms	บทเรียนโต้ตอบ พจนานุกรมภาพ อธิบายหน้าจอ แล็บมีผู้นำทาง และ 1,041 อัลกอริทึม
 Just starting out	เพิ่งเริ่มต้น
 Learn & Interactive Labs	การเรียนรู้และแล็บโต้ตอบ
-Learn ML & AI	เรียนรู้ ML & AI
+Learn ML & AI	เรียนรู้ ML และ AI
 Learn ML math & algorithms visually	เรียนคณิตศาสตร์และอัลกอริทึม ML แบบเห็นภาพ
 Learn how ML & AI work	เรียนรู้วิธีการทำงานของ ML และ AI
-Learning & studying	กำลังเรียนและศึกษา
-Live token speed	ความเร็วโทเคนแบบสด
+Learning & studying	กำลังเรียนหรือศึกษาด้วยตัวเอง
+Live token speed	ความเร็วโทเค็นแบบสด
 Look inside & debug models	ดูข้างในและดีบักโมเดล
 ML & AI	ML & AI
 ML Algorithms	อัลกอริทึม ML
@@ -10161,11 +10161,11 @@ Monitor GitHub Releases on launch and in the background for newer desktop versio
 More sampling controls (Advanced)	การควบคุมการสุ่มเพิ่มเติม (ขั้นสูง)
 NVIDIA GPU detected, but the NVIDIA CUDA driver was not found. Install the NVIDIA driver and CUDA Toolkit to enable GPU acceleration.	ตรวจพบ GPU ของ NVIDIA แต่ไม่พบไดรเวอร์ NVIDIA CUDA โปรดติดตั้งไดรเวอร์ NVIDIA และ CUDA Toolkit เพื่อเปิดใช้การเร่งความเร็วด้วย GPU
 NVIDIA driver detected (CUDA {}), but CUDA cuBLAS libraries were not found. Install the NVIDIA CUDA Toolkit to enable GPU acceleration.	ตรวจพบไดรเวอร์ NVIDIA (CUDA {}) แต่ไม่พบไลบรารี CUDA cuBLAS โปรดติดตั้ง NVIDIA CUDA Toolkit เพื่อเปิดใช้การเร่งความเร็วด้วย GPU
-New to ML & AI — plain-English guides, calm layout, no jargon	มือใหม่ ML & AI — คำอธิบายเข้าใจง่าย หน้าตาสงบ ไร้ศัพท์ยาก
-Next: Attention	ถัดไป: Attention
+New to ML & AI — plain-English guides, calm layout, no jargon	เพิ่งเริ่ม ML และ AI — คำอธิบายเข้าใจง่าย หน้าจอสะอาดตา ไม่มีศัพท์เทคนิค
+Next: Attention	ถัดไป: แอตเทนชัน
 Next: Logit lens	ถัดไป: Logit lens
 Next: State	ถัดไป: สถานะ
-Next: Tokenizer	ถัดไป: Tokenizer
+Next: Tokenizer	ถัดไป: ตัวตัดโทเค็น
 Next: Watch Live	ถัดไป: ดูแบบสด
 No dedicated GPU detected — running on CPU	ไม่พบ GPU แยก — กำลังทำงานบน CPU
 No probe runs yet. Train probes in Interpret → Linear Probes; their statistics appear here.	ยังไม่มีผลรันโพรบ ฝึกโพรบใน ตีความ → โพรบเชิงเส้น แล้วสถิติจะปรากฏที่นี่
@@ -10176,85 +10176,85 @@ Open Visual Glossary	เปิดพจนานุกรมภาพ
 Open local or Hugging Face models and chat privately on your device	เปิดโมเดลในเครื่องหรือ Hugging Face แล้วแชตแบบส่วนตัวบนอุปกรณ์ของคุณ
 Open my workspace	เปิดพื้นที่ทำงานของฉัน
 Open the AI Assistant panel when I start	เปิดแผงผู้ช่วย AI อัตโนมัติเมื่อเริ่มต้น
-Overview, Architecture Map, Tokenizer, Attention, Logit Lens & 3-D World	ภาพรวม, แผนผังสถาปัตยกรรม, ตัวแบ่งคำ, ความสนใจ, เลนส์โลจิต และโลก 3 มิติ
-Peek at what the model would guess after every single layer — watch vague guesses sharpen into the answer.	แอบดูว่าโมเดลจะเดาอะไรหลังผ่านแต่ละชั้น — ดูคำเดาที่คลุมเครือคมชัดขึ้นเป็นคำตอบ
-Personalise	ปรับแต่งส่วนตัว
+Overview, Architecture Map, Tokenizer, Attention, Logit Lens & 3-D World	ภาพรวม แผนที่สถาปัตยกรรม ตัวตัดโทเค็น แอตเทนชัน logit lens และโลก 3 มิติ
+Peek at what the model would guess after every single layer — watch vague guesses sharpen into the answer.	แอบดูว่าโมเดลจะเดาอะไรหลังผ่านแต่ละเลเยอร์ — ดูคำเดาที่ยังคลุมเครือค่อยๆ ชัดขึ้นจนเป็นคำตอบ
+Personalise	ปรับให้เป็นของคุณ
 Personalise ModelDive	ปรับแต่ง ModelDive
 Personalise workspace	ปรับแต่งพื้นที่ทำงาน
-Pick Gradient Descent, Softmax, or K-Means on the left and press Play to watch it learn.	เลือก Gradient Descent, Softmax หรือ K-Means ทางซ้ายแล้วกดเล่นเพื่อดูมันเรียนรู้
+Pick Gradient Descent, Softmax, or K-Means on the left and press Play to watch it learn.	เลือก Gradient Descent, Softmax หรือ K-Means ทางซ้าย แล้วกด “เล่น” เพื่อดูมันเรียนรู้
 Pick a quick focus preset or toggle the exact toolkits you want in your workspace.	เลือกโปรไฟล์ด่วน หรือเปิด-ปิดชุดเครื่องมือที่ต้องการในพื้นที่ทำงานของคุณ
-Pick any classic ML or CS algorithm on the left and press Play to watch how it learns step by step.	เลือกอัลกอริทึม ML หรือ CS คลาสสิกทางซ้ายแล้วกดเล่นเพื่อดูทีละขั้น
+Pick any classic ML or CS algorithm on the left and press Play to watch how it learns step by step.	เลือกอัลกอริทึม ML หรือ CS คลาสสิกทางซ้าย แล้วกด “เล่น” เพื่อดูว่ามันเรียนรู้ทีละขั้นอย่างไร
 Pinned for your goal:	ปักหมุดตามเป้าหมายของคุณ:
-Press Run and watch the AI predict one word at a time with live probability bars.	กดเริ่มแล้วดู AI ทำนายทีละคำพร้อมแท่งความน่าจะเป็นแบบสด
+Press Run and watch the AI predict one word at a time with live probability bars.	กด “รัน” แล้วดู AI ทำนายทีละคำพร้อมแถบความน่าจะเป็นแบบสด
 Primary	หลัก
 Protein language model	โมเดลภาษาโปรตีน
 Quantisation shrinks weights from 16-bit to 4-bit numbers so big AI models run on everyday laptops.	การควอนไทซ์ย่อค่าน้ำหนักจาก 16 บิตเหลือ 4 บิต เพื่อให้โมเดลใหญ่รันบนโน้ตบุ๊กทั่วไปได้
-Quantise & Convert, Fine-Tune & Train, Architecture Designer & Data Prep	ควอนไทซ์และแปลงไฟล์, ปรับแต่งและฝึกสอน, ออกแบบสถาปัตยกรรม และเตรียมข้อมูล
+Quantise & Convert, Fine-Tune & Train, Architecture Designer & Data Prep	ควอนไทซ์และแปลง ไฟน์จูนและฝึกสอน ออกแบบสถาปัตยกรรม และเตรียมข้อมูล
 Re-run the 3-step setup wizard to tune layout, goal, and starter tools.	รันตัวช่วยตั้งค่า 3 ขั้นตอนอีกครั้งเพื่อปรับเลย์เอาต์ เป้าหมาย และเครื่องมือเริ่มต้น
 Re-run the customisation wizard to tune modules, theme, language, and layout.	เปิดตัวช่วยปรับแต่งอีกครั้งเพื่อตั้งค่าโมดูล ธีม ภาษา และเลย์เอาต์
 Re-scan hardware	สแกนฮาร์ดแวร์อีกครั้ง
 Ready for 7B–32B local models, fast GPU offload, and full visual labs.	พร้อมสำหรับโมเดลในเครื่อง 7B–32B การเร่งความเร็ว GPU และแล็บภาพเต็มรูปแบบ
-Research & deep dives	วิจัยและเจาะลึก
+Research & deep dives	งานวิจัยและการเจาะลึก
 Researcher	นักวิจัย
 Response style	สไตล์การตอบ
 Review your tuned setup below. Switch between Simple and Advanced anytime from the top bar.	ตรวจทานการตั้งค่าด้านล่าง สลับระหว่างแบบง่ายและขั้นสูงได้ทุกเมื่อจากแถบด้านบน
 Run & Chat	รันและแชต
 Run & chat with local models	รันและแชตกับโมเดลในเครื่อง
-Run, Chat & Hardware	รัน แชท และฮาร์ดแวร์
+Run, Chat & Hardware	รัน แชต และฮาร์ดแวร์
 Running protein model…	กำลังรันโมเดลโปรตีน…
-Running, testing and fine-tuning models for real apps	รัน ทดสอบ และปรับแต่งโมเดลสำหรับแอปใช้งานจริง
+Running, testing and fine-tuning models for real apps	รัน ทดสอบ และไฟน์จูนโมเดลสำหรับแอปจริง
 SHA-256 verified	ยืนยัน SHA-256 แล้ว
-See how an AI model is built from layers and weights	ดูว่าโมเดล AI สร้างขึ้นจากชั้นและค่าน้ำหนักอย่างไร
-See it think live	ดูมันคิดแบบสด
-See text turn into tokens, watch live word predictions, inspect attention, and browse the visual glossary	ดูข้อความกลายเป็นโทเค็น ชมการทำนายคำสด ตรวจดู attention และเปิดพจนานุกรมภาพ
-See the Math	ดูคณิตศาสตร์
+See how an AI model is built from layers and weights	ดูว่าโมเดล AI สร้างขึ้นจากเลเยอร์และน้ำหนักอย่างไร
+See it think live	ดูโมเดลคิดสดๆ
+See text turn into tokens, watch live word predictions, inspect attention, and browse the visual glossary	ดูข้อความกลายเป็นโทเค็น ดูการทำนายคำแบบสด สำรวจแอตเทนชัน และเปิดพจนานุกรมภาพ
+See the Math	ดูวิธีคำนวณ
 See which words the model focuses on as it builds an answer	ดูว่าโมเดลโฟกัสคำไหนขณะสร้างคำตอบ
 Setup	ตั้งค่า
-Shapes your Simple sidebar, Learning Path, and Home workflows.	ปรับแต่งแถบข้างแบบง่าย เส้นทางการเรียนรู้ และเวิร์กโฟลว์หน้าแรกของคุณ
-Show a calm plain-English explanation strip at the top of key views in Simple mode.	แสดงแถบคำอธิบายภาษาง่ายๆ แบบสงบด้านบนมุมมองสำคัญในโหมดง่าย
+Shapes your Simple sidebar, Learning Path, and Home workflows.	กำหนดแถบด้านข้างแบบเรียบง่าย เส้นทางการเรียนรู้ และเวิร์กโฟลว์ในหน้าแรกของคุณ
+Show a calm plain-English explanation strip at the top of key views in Simple mode.	แสดงแถบคำอธิบายภาษาง่ายๆ ไว้ด้านบนของมุมมองสำคัญในโหมดเรียบง่าย
 Show machine learning & AI algorithms	แสดงอัลกอริทึมแมชชีนเลิร์นนิงและ AI
-Show plain-English beginner guides inside views	แสดงคู่มือผู้เริ่มต้นภาษาง่ายๆ ภายในมุมมองต่างๆ
-Shrink, fine-tune & build	ย่อขนาด ปรับแต่ง และสร้าง
-Simple keeps everyday tools calm and focused; Advanced unlocks all 96 pro views and controls.	โหมดง่ายเก็บเครื่องมือประจำวันให้สงบเรียบง่าย ส่วนขั้นสูงปลดล็อกทั้ง 96 มุมมองระดับโปร
+Show plain-English beginner guides inside views	แสดงคู่มือผู้เริ่มต้นที่ใช้ภาษาง่ายๆ ในมุมมองต่างๆ
+Shrink, fine-tune & build	ย่อขนาด ไฟน์จูน และสร้าง
+Simple keeps everyday tools calm and focused; Advanced unlocks all 96 pro views and controls.	โหมดเรียบง่ายมีเฉพาะเครื่องมือประจำวัน ส่วนขั้นสูงปลดล็อกมุมมองและการควบคุมระดับโปรทั้ง 96 รายการ
 Skip for now	ข้ามไปก่อน
 Skip setup	ข้ามการตั้งค่า
 Skip this version	ข้ามเวอร์ชันนี้
-Snap layers together visually to see how depth and width change model size.	ต่อชั้นเครือข่ายแบบเห็นภาพเพื่อดูว่าความลึกและความกว้างเปลี่ยนขนาดโมเดลอย่างไร
-Stack building blocks to design your own neural network and immediately see its parameter count and memory.	วางบล็อกออกแบบโครงข่ายประสาทของคุณเองแล้วเห็นจำนวนพารามิเตอร์และหน่วยความจำทันที
+Snap layers together visually to see how depth and width change model size.	ต่อเลเยอร์เข้าด้วยกันแบบเห็นภาพ เพื่อดูว่าความลึกและความกว้างเปลี่ยนขนาดโมเดลอย่างไร
+Stack building blocks to design your own neural network and immediately see its parameter count and memory.	ต่อบล็อกออกแบบโครงข่ายประสาทของคุณเอง แล้วเห็นจำนวนพารามิเตอร์และหน่วยความจำทันที
 Start ModelDive in	เริ่ม ModelDive ที่หน้า
-Start in seconds with the built-in offline Demo AI — watch how words become tokens, see live predictions, and explore 100+ visual ML lessons with zero setup.	เริ่มในไม่กี่วินาทีด้วย Demo AI ออฟไลน์ในตัว — ดูโทเค็น การทำนายสด และบทเรียน ML ภาพกว่า 100 บทโดยไม่ต้องตั้งค่า
+Start in seconds with the built-in offline Demo AI — watch how words become tokens, see live predictions, and explore 100+ visual ML lessons with zero setup.	เริ่มได้ในไม่กี่วินาทีด้วย AI สาธิตแบบออฟไลน์ในตัว — ดูว่าคำกลายเป็นโทเค็นอย่างไร ดูการทำนายสดๆ และสำรวจบทเรียน ML แบบภาพกว่า 100 บทโดยไม่ต้องตั้งค่าอะไร
 Start learning ML & AI — step by step	เริ่มเรียนรู้ ML และ AI — ทีละขั้น
 Start screen	หน้าจอเริ่มต้น
 Start with plain-English animated concept cards — click any ML term to see how it works.	เริ่มจากการ์ดแนวคิดแอนิเมชันภาษาง่ายๆ — คลิกศัพท์ ML คำใดก็ได้เพื่อดูวิธีทำงาน
 Starter Transformer (Demo)	Transformer เริ่มต้น (เดโม)
 Steady	ปานกลาง
 Step through neural network equations at Beginner level with plain explanations.	ไล่ดูสมการโครงข่ายประสาทในระดับผู้เริ่มต้นพร้อมคำอธิบายชัดเจน
-Stream remote models straight from the Hugging Face Hub	สตรีมโมเดลระยะไกลโดยตรงจาก Hugging Face Hub
+Stream remote models straight from the Hugging Face Hub	อ่านโมเดลระยะไกลโดยตรงจาก Hugging Face Hub
 Style & pace	สไตล์และจังหวะ
-Switch the whole app between Simple (calm, essential tools) and Advanced (all 96 pro views & controls)	สลับทั้งแอปมาระหว่างโหมดง่าย (สงบ เครื่องมือหลัก) และขั้นสูง (ครบ 96 มุมมองระดับโปร)
+Switch the whole app between Simple (calm, essential tools) and Advanced (all 96 pro views & controls)	สลับทั้งแอประหว่างแบบเรียบง่าย (เฉพาะเครื่องมือจำเป็น) กับขั้นสูง (มุมมองและการควบคุมระดับโปรทั้ง 96 รายการ)
 Switch to Advanced layout	สลับไปเลย์เอาต์ขั้นสูง
 Switch to Simple layout	สลับไปเลย์เอาต์แบบง่าย
-Taking a course or self-studying — interactive visuals & intuition	กำลังเรียนคอร์สหรือศึกษาด้วยตนเอง — ภาพโต้ตอบและความเข้าใจเชิงสัญชาตญาณ
-Talk directly with the model on your device. Lower Creativity gives steady facts; higher gives playful ideas.	คุยกับโมเดลบนเครื่องของคุณโดยตรง ความสร้างสรรค์ต่ำได้ข้อเท็จจริงแม่นยำ สูงได้ไอเดียหลากหลาย
-This release includes new features, improvements, and bug fixes. Click View on GitHub for full release details.	รุ่นนี้มีฟีเจอร์ใหม่ การปรับปรุง และการแก้ไขข้อผิดพลาด คลิก ดูบน GitHub เพื่อดูรายละเอียดทั้งหมด
+Taking a course or self-studying — interactive visuals & intuition	กำลังเรียนคอร์สหรือศึกษาด้วยตัวเอง — ภาพโต้ตอบที่ช่วยให้เข้าใจได้เอง
+Talk directly with the model on your device. Lower Creativity gives steady facts; higher gives playful ideas.	คุยกับโมเดลบนเครื่องของคุณโดยตรง ความสร้างสรรค์ต่ำให้คำตอบที่แน่นอน สูงให้ไอเดียแปลกใหม่
+This release includes new features, improvements, and bug fixes. Click View on GitHub for full release details.	รุ่นนี้มีฟีเจอร์ใหม่ การปรับปรุง และการแก้ไขข้อผิดพลาด คลิก “ดูบน GitHub” เพื่อดูรายละเอียดทั้งหมด
 This shapes your Simple sidebar and home page so the tools you need are front and centre.	สิ่งนี้จะจัดแถบข้างแบบง่ายและหน้าแรกให้เครื่องมือที่คุณต้องการอยู่ด้านหน้าสุด
-Training nudges weights tiny steps at a time to reduce prediction error (loss). Watch the loss curve drop.	การฝึกสอนขยับค่าน้ำหนักทีละนิดเพื่อลดความคลาดเคลื่อน (loss) ดูเส้นกราฟลดลง
+Training nudges weights tiny steps at a time to reduce prediction error (loss). Watch the loss curve drop.	การฝึกขยับน้ำหนักทีละนิดเพื่อลดความคลาดเคลื่อนของการทำนาย (loss) ดูเส้น loss ค่อยๆ ลดลง
 Try Chat	ลองแชต
-Try with Instant Demo AI	ลองด้วย Demo AI ทันที
+Try with Instant Demo AI	ลองกับ AI สาธิตได้ทันที
 Tune your style & comfort	ปรับสไตล์และความสบายตา
 Tunes explanation depth, beginner guides, and live token speed.	ปรับความลึกของคำอธิบาย คู่มือผู้เริ่มต้น และความเร็วโทเค็นแบบสด
 Type any sentence and watch text turn into numeric tokens	พิมพ์ประโยคใดก็ได้แล้วดูข้อความกลายเป็นโทเค็นตัวเลข
 Type any sentence to see how an AI splits text into numbered token pieces.	พิมพ์ประโยคใดก็ได้เพื่อดูวิธีที่ AI แบ่งข้อความเป็นชิ้นโทเค็นที่มีหมายเลข
-Understand AI from the inside out	เข้าใจ AI จากข้างในสู่ข้างนอก
+Understand AI from the inside out	เข้าใจ AI จากภายในสู่ภายนอก
 Update	อัปเดต
 Update now	อัปเดตทันที
 Update v{}	อัปเดต v{}
 View on GitHub	ดูบน GitHub
 Visual Glossary	พจนานุกรมภาพ
 Watch Live	ดูแบบสด
-Watch an AI Think Live	ดู AI คิดแบบสด
-Watch app tour	ชมทัวร์แนะนำแอป
-Watch gradient descent, neural layers, and classic ML algorithms come alive — no downloads needed	ชม gradient descent ชั้นประสาท และอัลกอริทึม ML คลาสสิกเคลื่อนไหว — ไม่ต้องดาวน์โหลด
+Watch an AI Think Live	ดู AI คิดสดๆ
+Watch app tour	ดูทัวร์แนะนำแอป
+Watch gradient descent, neural layers, and classic ML algorithms come alive — no downloads needed	ดู gradient descent เลเยอร์ของโครงข่ายประสาท และอัลกอริทึม ML คลาสสิกทำงานให้เห็น — ไม่ต้องดาวน์โหลดอะไร
 Watch the model predict one word at a time — taller bars mean higher confidence in that word.	ดูโมเดลทำนายทีละคำ — แท่งที่สูงกว่าหมายถึงความมั่นใจในคำนั้นมากกว่า
 We'll tune explanations, layout, and speed to match — you can change anything anytime.	เราจะปรับคำอธิบาย เลย์เอาต์ และความเร็วให้เหมาะกับคุณ — เปลี่ยนใหม่ได้ทุกเมื่อ
 What would you like to do first?	คุณอยากทำอะไรเป็นอย่างแรก?
@@ -10266,35 +10266,35 @@ Your workspace is ready	พื้นที่ทำงานของคุณ�
 space plays and pauses · ← → step · Home / End jump · 1–{} switch views	สเปซบาร์ เล่น/หยุด · ← → ทีละขั้น · Home / End ข้าม · 1–{} สลับมุมมอง
 v{} → v{}	v{} → v{}
 {} / {} completed	เสร็จแล้ว {} / {}
-⌘O open a model · ⌘K search everything · ⇧⌘A Simple/Advanced · ⌘\\ toggle split view · ⌘1–9 jump to a view · ⌘J show or hide the assistant	⌘O เปิดโมเดล · ⌘K ค้นหาทั้งหมด · ⇧⌘A ง่าย/ขั้นสูง · ⌘\\ แบ่งหน้าจอ · ⌘1–9 ไปมุมมอง · ⌘J ผู้ช่วย
+⌘O open a model · ⌘K search everything · ⇧⌘A Simple/Advanced · ⌘\\ toggle split view · ⌘1–9 jump to a view · ⌘J show or hide the assistant	⌘O เปิดโมเดล · ⌘K ค้นหาทุกอย่าง · ⇧⌘A เรียบง่าย/ขั้นสูง · ⌘\\ แบ่งหรือเลิกแบ่งหน้าจอ · ⌘1–9 ไปยังมุมมอง · ⌘J แสดงหรือซ่อนผู้ช่วย
 Ask AI about what's on screen	ถาม AI เกี่ยวกับสิ่งที่อยู่บนหน้าจอ
-Ask AI is open — it reads the screen with you	เปิด Ask AI แล้ว — กำลังอ่านหน้าจอไปพร้อมกับคุณ
+Ask AI is open — it reads the screen with you	เปิด “ถาม AI” แล้ว — ผู้ช่วยกำลังดูหน้าจอไปพร้อมกับคุณ
 Change language, theme, active modules, or re-run the setup wizard here whenever your workflow shifts.	เปลี่ยนภาษา ธีม โมดูลที่ใช้งาน หรือเปิดตัวช่วยตั้งค่าใหม่ได้ทุกเมื่อจากที่นี่
-Click Open… above, or load the instant demo	คลิก เปิด… ด้านบน หรือโหลดเดโมทันที
-Click Settings to open it, or finish the tour	คลิก การตั้งค่า เพื่อเปิด หรือจบทัวร์
+Click Open… above, or load the instant demo	คลิก “เปิด…” ด้านบน หรือโหลดเดโมทันที
+Click Settings to open it, or finish the tour	คลิก “การตั้งค่า” เพื่อเปิด หรือจบทัวร์
 Close tour (Esc)	ปิดทัวร์ (Esc)
 Every view reacts live as you explore	ทุกมุมมองตอบสนองแบบเรียลไทม์ขณะคุณสำรวจ
 Everything updates as you interact — click charts, step through lessons, or hover underlined terms.	ทุกอย่างอัปเดตทันทีที่คุณโต้ตอบ — คลิกกราฟ ไล่ดูบทเรียน หรือชี้คำที่มีเส้นใต้
 Finish tour	จบทัวร์
 Hands-on, live views	มุมมองสดแบบโต้ตอบได้
 Jump to any view in seconds	สลับไปมุมมองใดก็ได้ในไม่กี่วินาที
-Model ready — let's take a quick look around	โมเดลพร้อมแล้ว — มาดูรอบๆ กันเลย
+Model ready — let's take a quick look around	โมเดลพร้อมแล้ว — มาดูรอบๆ กันสักหน่อย
 Nice! Press ⌘K anytime to jump even faster	เยี่ยมเลย! กด ⌘K ได้ทุกเมื่อเพื่อค้นหาและสลับหน้าเร็วขึ้น
 Open a model — or try the demo	เปิดโมเดล — หรือทดลองเดโม
 Personalise ModelDive anytime	ปรับแต่ง ModelDive ได้ทุกเมื่อ
 Sidebar	แถบด้านข้าง
-Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 96 pro views.	โหมดเรียบง่ายช่วยให้เครื่องมือหลักชัดเจนไม่รกตา สลับเป็นขั้นสูงได้ทุกเมื่อเพื่อดูครบทั้ง 96 มุมมอง
+Simple keeps everyday tools calm and clear. Switch to Advanced whenever you want all 96 pro views.	โหมดเรียบง่ายทำให้เครื่องมือประจำวันสะอาดตา สลับเป็นขั้นสูงได้ทุกเมื่อที่ต้องการมุมมองระดับโปรทั้ง 96 รายการ
 Simple or Advanced, anytime	เรียบง่ายหรือขั้นสูง ได้ทุกเมื่อ
-Stuck on a chart or term? Open Ask AI anytime — it sees your active view and explains it clearly.	สงสัยกราฟหรือคำศัพท์ไหน? เปิด Ask AI ได้ตลอด — ระบบเห็นหน้าจอปัจจุบันของคุณและอธิบายให้เข้าใจง่าย
-Switched live! Watch the sidebar update	สลับแบบเรียลไทม์แล้ว! ดูแถบด้านข้างที่อัปเดต
-Tools are grouped here by task. Type in Filter views to search, or click any item to switch screens.	เครื่องมือจัดกลุ่มตามงานไว้ที่นี่ พิมพ์ในช่องกรองมุมมองเพื่อค้นหา หรือคลิกเพื่อสลับหน้า
+Stuck on a chart or term? Open Ask AI anytime — it sees your active view and explains it clearly.	ติดที่กราฟหรือคำศัพท์ไหน? เปิด “ถาม AI” ได้ทุกเมื่อ — ผู้ช่วยเห็นมุมมองที่คุณเปิดอยู่และอธิบายให้เข้าใจง่าย
+Switched live! Watch the sidebar update	เปลี่ยนให้เห็นทันทีแล้ว ดูแถบด้านข้างสิ
+Tools are grouped here by task. Type in Filter views to search, or click any item to switch screens.	เครื่องมือจัดกลุ่มตามงานไว้ที่นี่ พิมพ์ในช่อง “กรองมุมมอง” เพื่อค้นหา หรือคลิกรายการใดก็ได้เพื่อเปลี่ยนหน้าจอ
 Top bar	แถบด้านบน
-Try clicking Ask AI above	ลองคลิก Ask AI ด้านบน
-Try clicking Simple or Advanced above	ลองคลิก เรียบง่าย หรือ ขั้นสูง ด้านบน
+Try clicking Ask AI above	ลองคลิก “ถาม AI” ด้านบน
+Try clicking Simple or Advanced above	ลองคลิก “เรียบง่าย” หรือ “ขั้นสูง” ด้านบน
 Try switching between live views below	ลองสลับระหว่างมุมมองสดด้านล่าง
-Try typing in Filter views or clicking a view	ลองพิมพ์ในช่องกรองมุมมอง หรือคลิกสักหน้าจอ
-Use Open… anytime to pick a local model file. No file handy? Load the instant offline demo right below.	ใช้ เปิด… เพื่อเลือกไฟล์โมเดลในเครื่อง ไม่มีไฟล์อยู่? โหลดเดโมออฟไลน์ทันทีด้านล่างได้เลย
-You're all set — make ModelDive yours	พร้อมแล้ว — ปรับ ModelDive ให้เข้ากับคุณ
+Try typing in Filter views or clicking a view	ลองพิมพ์ในช่อง “กรองมุมมอง” หรือคลิกมุมมองใดก็ได้
+Use Open… anytime to pick a local model file. No file handy? Load the instant offline demo right below.	ใช้ “เปิด…” ได้ทุกเมื่อเพื่อเลือกไฟล์โมเดลในเครื่อง ไม่มีไฟล์ใช่ไหม? โหลดเดโมออฟไลน์ด้านล่างได้เลย
+You're all set — make ModelDive yours	พร้อมแล้ว — ปรับ ModelDive ให้เป็นของคุณ
 Scroll left	เลื่อนไปทางซ้าย
 Scroll right	เลื่อนไปทางขวา
 Open a model file or load the instant offline demo to explore this view right away.	เปิดไฟล์โมเดลหรือโหลดเดโมออฟไลน์ทันทีเพื่อสำรวจมุมมองนี้ได้เลย
@@ -10340,7 +10340,7 @@ ACTIVATION STEERING	การบังคับทิศทาง Activation
 AI 3-D	AI 3 มิติ
 AUDIO & SPECTRUM	เสียงและสเปกตรัม
 Ablate or boost individual neurons to verify function	ปิดหรือกระตุ้นนิวรอนรายตัวเพื่อตรวจสอบหน้าที่
-Access Hub & hosted inference	เข้าถึง Hub และการอนุมานบนโฮสต์
+Access Hub & hosted inference	เข้าถึง Hub และการอนุมานบนเซิร์ฟเวอร์
 Activation Health Monitor	ตัวตรวจสุขภาพ Activation
 Activation-aware · vLLM / TGI	คำนึงถึง Activation · vLLM / TGI
 Active / tok: {}	ทำงาน / โทเคน: {}
@@ -10351,7 +10351,7 @@ Add Built-in Demo Model	เพิ่มโมเดลสาธิตในต�
 Add case	เพิ่มเคส
 Add open model	เพิ่มโมเดลแบบเปิด
 Adjust temperature, top-p, system prompt, and context	ปรับ temperature, top-p, system prompt และบริบท
-Admin	ผู้ดูแลระบบ
+Admin	ดูแลระบบ
 After fine-tuning completes	หลังจากปรับจูนเสร็จสิ้น
 Align DNA, RNA, or protein sequences with interactive DP tracing	จัดเรียงลำดับ DNA, RNA หรือโปรตีน พร้อมติดตาม DP แบบโต้ตอบ
 Aligned Adapter	Adapter ที่จัดแนวแล้ว
@@ -10515,9 +10515,9 @@ Core AI (4)	AI หลัก (4)
 Core {}	คอร์ {}
 Core {} · {} core	คอร์ {} · {} คอร์
 Crambin	Crambin
-Create & revoke client tokens	สร้างและเพิกถอนโทเคนไคลเอนต์
+Create & revoke client tokens	สร้างและเพิกถอนโทเค็นไคลเอนต์
 Create a fast 4-bit GGUF or MLX baseline on the Quantise tab.	สร้างเบสไลน์ GGUF หรือ MLX 4-bit ความเร็วสูงในแท็บ Quantise
-Create client token	สร้างโทเคนไคลเอนต์
+Create client token	สร้างโทเค็นไคลเอนต์
 Critical	วิกฤต
 Cross-entropy loss · Perplexity · KL	Cross-entropy loss · Perplexity · KL
 Curated step-by-step recipes for beginners & researchers	สูตรแนะนำทีละขั้นที่คัดสรรสำหรับมือใหม่และนักวิจัย
@@ -10557,7 +10557,7 @@ Each recorded run keeps its dataset, hyperparameters, and PEFT adapter path.	ท
 Each transformer block	แต่ละบล็อก Transformer
 Edit GGUF chat templates, model metadata keys, or strip/rename tensors without touching raw weight values.	แก้ไขเทมเพลตแชต GGUF คีย์เมตาดาต้าโมเดล หรือลบ/เปลี่ยนชื่อเทนเซอร์โดยไม่แตะต้องค่าน้ำหนักดิบ
 Edit prompts, weights & sampling to test what-ifs	แก้ไขพรอมป์ น้ำหนัก และค่าสุ่มตัวอย่างเพื่อทดสอบสมมติฐาน
-Edits, layout switches, settings changes, and recipe steps are recorded here for Undo / Redo.	การแก้ไข การสลับเลย์เอาต์ การเปลี่ยนตั้งค่า และขั้นตอนสูตรจะถูกบันทึกไว้ที่นี่สำหรับ เลิกทำ / ทำซ้ำ
+Edits, layout switches, settings changes, and recipe steps are recorded here for Undo / Redo.	การแก้ไข การสลับเลย์เอาต์ การเปลี่ยนการตั้งค่า และขั้นตอนของสูตรจะถูกบันทึกไว้ที่นี่ เพื่อให้เลิกทำหรือทำซ้ำได้
 Elevated	สูงขึ้น
 Embed text, tables, or images into interactive 3-D UMAP/PCA clusters to spot duplicates, outliers, and label noise.	ฝังข้อความ ตาราง หรือรูปภาพเป็นคลัสเตอร์ UMAP/PCA 3 มิติแบบโต้ตอบเพื่อหาข้อมูลซ้ำ ค่าผิดปกติ และป้ายกำกับที่ผิดพลาด
 Embedding spaces · RMSNorm · Steering	ปริภูมิ Embedding · RMSNorm · Steering
@@ -10627,7 +10627,7 @@ Folds low-rank PEFT adapters (B × A) directly into base weights W so the merged
 Follow hidden-state velocity, entropy, and layer confidence across every generated token on one synchronized timeline.	ติดตามความเร็ว hidden-state เอนโทรปี และความมั่นใจรายเลเยอร์ของทุกโทเคนที่สร้างบนไทม์ไลน์เดียวที่ซิงก์กัน
 Forward (⌘])	ไปข้างหน้า (⌘])
 Forward FLOPs	Forward FLOPs
-Forward to {} (⌘])	ไปข้างหน้ายัง {} (⌘])
+Forward to {} (⌘])	ไปข้างหน้าที่ {} (⌘])
 Fourier Modes	โหมดฟูริเยร์
 Free now	ว่างขณะนี้
 Frozen Base (4-bit)	ฐานแช่แข็ง (4-bit)
@@ -10680,8 +10680,8 @@ High fidelity · great for coding	ความแม่นยำสูง · เ
 High-Speed	ความเร็วสูง
 Higher chosen reward	รางวัลของตัวเลือกที่เลือกสูงกว่า
 Highlight weight outliers, rank structure, and sparsity	เน้นค่าผิดปกติของน้ำหนัก โครงสร้างแร็งก์ และความเบาบาง
-History — visited views, actions & runs	ประวัติ — มุมมองที่เข้าชม การกระทำ และรัน
-History — visited views, actions & saved runs (⇧⌘H)	ประวัติ — มุมมองที่เข้าชม การกระทำ และรันที่บันทึกไว้ (⇧⌘H)
+History — visited views, actions & runs	ประวัติ — มุมมองที่เปิดดู คำสั่ง และการรัน
+History — visited views, actions & saved runs (⇧⌘H)	ประวัติ — มุมมองที่เปิดดู คำสั่ง และการรันที่บันทึกไว้ (⇧⌘H)
 Hot-swap in Chat	สลับใช้งานทันทีในแชต
 Hover explanations	คำอธิบายเมื่อวางเมาส์
 Hover explanations → Off	คำอธิบายเมื่อวางเมาส์ → ปิด
@@ -10710,7 +10710,7 @@ Inspect interactive attention heatmaps and token-to-token arcs across every laye
 Inspect internal layers where refusal decisions fire	ตรวจสอบเลเยอร์ภายในที่การตัดสินใจปฏิเสธทำงาน
 Inspect live 3-D curves directly inside VR / WebXR headsets	ดูกราฟ 3 มิติแบบสดโดยตรงภายในเฮดเซต VR / WebXR
 Inspect missing values, filter outliers, deduplicate rows, and export every step as a clean reproducible Python recipe.	ตรวจสอบค่าที่ขาดหาย กรองค่าผิดปกติ ลบแถวซ้ำ และส่งออกทุกขั้นตอนเป็นสูตร Python ที่ทำซ้ำได้
-Inspect model, views & snapshots	ตรวจสอบโมเดล มุมมอง และสแนปช็อต
+Inspect model, views & snapshots	ดูโมเดล มุมมอง และสแนปช็อต
 Inspect node embeddings, neighborhood weights, and scores	ตรวจสอบ embeddings ของโหนด น้ำหนักเพื่อนบ้าน และคะแนน
 Inspect raw tensor distributions, numerical health, quantization fidelity, privacy risks, and benchmark scores.	ตรวจสอบการกระจายเทนเซอร์ดิบ สุขภาพเชิงตัวเลข ความแม่นยำหลังควอนไทซ์ ความเสี่ยงด้านความเป็นส่วนตัว และคะแนนเบนช์มาร์ก
 Inspect symbol:	ตรวจสอบสัญลักษณ์:
@@ -10728,7 +10728,7 @@ Interactive causal attention heatmap with live hover weights	ฮีตแมป 
 Interactive live strength slider with instant output diff	แถบเลื่อนความแรงแบบสดพร้อมเปรียบเทียบผลลัพธ์ทันที
 Interactive node-edge message-passing animation	แอนิเมชันการส่งข้อความระหว่างโหนดและขอบแบบโต้ตอบ
 Interactive walkthroughs, core concepts, and quick steps for every ModelDive screen — tailored to your level.	คำแนะนำแบบโต้ตอบ แนวคิดหลัก และขั้นตอนด่วนสำหรับทุกหน้าจอ ModelDive — ปรับให้เหมาะกับระดับของคุณ
-Issued tokens ({})	โทเคนที่ออกให้ ({})
+Issued tokens ({})	โทเค็นที่ออกให้ ({})
 Jump straight into Datasets 3-D or Data Prep to clean	ข้ามไปยัง ชุดข้อมูล 3 มิติ หรือ เตรียมข้อมูล เพื่อทำความสะอาดทันที
 KL Divergence (< 0.05 = Excellent)	KL Divergence (< 0.05 = ดีเยี่ยม)
 KV-cache growth curve across long context lengths	กราฟการเติบโตของ KV-cache เมื่อบริบทยาวขึ้น
@@ -10923,7 +10923,7 @@ Per-block compression error, speed (tok/s), and perplexity traces.	ความ�
 Per-layer compute & memory-bandwidth bottleneck breakdown	รายละเอียดคอขวดการคำนวณและแบนด์วิดท์หน่วยความจำรายเลเยอร์
 Per-layer mean, spread, and dead-neuron (≤ 0) warning bars.	แถบแสดงค่าเฉลี่ย การกระจาย และคำเตือนนิวรอนตาย (≤ 0) รายเลเยอร์
 Per-layer weight norm & dynamic range diagnostics	การวินิจฉัย weight norm และช่วงไดนามิกรายเลเยอร์
-Permissions & scopes	สิทธิ์และขอบเขต
+Permissions & scopes	สิทธิ์และขอบเขตการเข้าถึง
 Permutation & control-baseline p-value verification	การยืนยันค่า p-value ด้วยการเรียงสับเปลี่ยนและกลุ่มควบคุม
 Phylogenetic Tree (Neighbor-Joining / Newick)	ต้นไม้วิวัฒนาการ (Neighbor-Joining / Newick)
 Physics & Symmetry (4)	ฟิสิกส์และสมมาตร (4)
@@ -10970,7 +10970,7 @@ Quantization savings preview for Q4, Q8 & FP16	ตัวอย่างพื้
 Query any PDB or UniProt ID	ค้นหา PDB หรือ UniProt ID ใดก็ได้
 RAM nearly full — prefer 4-bit or smaller models	RAM เกือบเต็ม — แนะนำให้ใช้โมเดล 4-bit หรือเล็กกว่า
 RECURRENT STATE	สถานะเวียนซ้ำ
-REDO STACK	สแต็กทำซ้ำ
+REDO STACK	ประวัติการทำซ้ำ
 RESIDUAL TRAJECTORY	วิถี Residual
 REST · Bearer token	REST · โทเคน Bearer
 RNA-guided endonuclease	เอนโดนิวคลีเอสที่นำทางด้วย RNA
@@ -11027,7 +11027,7 @@ Running on 127.0.0.1:{} · {} MCP session(s)	กำลังทำงานท�
 Runtime Ready	รันไทม์พร้อมแล้ว
 SAFETY RED-TEAM	ทดสอบเจาะระบบความปลอดภัย
 SARS-CoV-2 Spike	SARS-CoV-2 Spike
-SAVED ACTIVITY LOG	บันทึกกิจกรรมที่จัดเก็บ
+SAVED ACTIVITY LOG	บันทึกกิจกรรมที่เก็บไว้
 SINGLE-NEURON PROFILE	โปรไฟล์นิวรอนเดี่ยว
 SMT / Hyper-Threading	SMT / Hyper-Threading
 SMT layout	เลย์เอาต์ SMT
@@ -11177,7 +11177,7 @@ Turn discovered directions straight into steering vectors	เปลี่ยน�
 Turn on headset mode	เปิดโหมดเฮดเซต
 Two-way sync: click in VR and desktop views follow instantly	ซิงก์สองทาง: คลิกใน VR แล้วมุมมองเดสก์ท็อปจะตามทันที
 Type any prompt and watch activations orbit in 3-D space while attention arcs and next-token odds update every step.	พิมพ์พรอมป์ใดก็ได้แล้วดู activations โคจรในปริภูมิ 3 มิติ ขณะที่เส้นโค้ง attention และโอกาสของคำถัดไปอัปเดตทุกขั้น
-UNDO STACK (CLICK TO REVERT)	สแต็กเลิกทำ (คลิกเพื่อย้อนกลับ)
+UNDO STACK (CLICK TO REVERT)	ประวัติการเลิกทำ (คลิกเพื่อย้อนกลับ)
 Ubiquitin	Ubiquitin
 Ultra-Tiny	จิ๋วพิเศษ
 Ultra-high 0.54 Å crystal	ผลึกความละเอียดสูงพิเศษ 0.54 Å
@@ -11207,7 +11207,7 @@ Verified copy	สำเนาที่ยืนยันแล้ว
 Verify checkpoint integrity, lineage & fingerprints	ตรวจสอบความสมบูรณ์ของจุดเช็กพอยต์ ลำดับสาย และลายนิ้วมือ
 Verify faithfulness with causal perturbation checks	ยืนยันความเที่ยงตรงด้วยการตรวจสอบการรบกวนเชิงสาเหตุ
 Very High	สูงมาก
-Views you visit are saved automatically so you can jump back across sessions.	มุมมองที่คุณเข้าชมจะถูกบันทึกอัตโนมัติ เพื่อให้กลับมายังจุดเดิมข้ามเซสชันได้
+Views you visit are saved automatically so you can jump back across sessions.	มุมมองที่คุณเปิดดูจะถูกบันทึกอัตโนมัติ กลับมาดูต่อในเซสชันอื่นได้
 Viral surface glycoprotein	ไกลโคโปรตีนผิวไวรัส
 Viscosity ν	ความหนืด ν
 Visited	เข้าชมแล้ว
@@ -11245,7 +11245,7 @@ Workspace personalisation	ปรับแต่งพื้นที่ทำง
 Workspace settings updated	อัปเดตการตั้งค่าพื้นที่ทำงานแล้ว
 Workstation	เวิร์กสเตชัน
 Write Cast Copy	เขียนสำเนาที่แปลงชนิด
-Write output files at given paths	เขียนไฟล์เอาต์พุตตามเส้นทางที่กำหนด
+Write output files at given paths	เขียนไฟล์ผลลัพธ์ลงพาธที่กำหนด
 Writes a standalone merged safetensors model with the LoRA adapter baked in.	เขียนโมเดล safetensors แบบเดี่ยวที่ผสาน LoRA adapter เข้าไว้ด้วยกันแล้ว
 Writes standard Hugging Face PEFT adapter_model.safetensors + adapter_config.json.	เขียนไฟล์มาตรฐาน Hugging Face PEFT: adapter_model.safetensors + adapter_config.json
 W·x + s·B·A·x	W·x + s·B·A·x
@@ -11295,8 +11295,8 @@ vLLM / PyTorch	vLLM / PyTorch
 ✦ Auto-Recommend	✦ แนะนำอัตโนมัติ
 ✦ Load Offline Demo (Protein & DNA)	✦ โหลดเดโมออฟไลน์ (โปรตีนและ DNA)
 ✦ Recommend Best Design	✦ แนะนำดีไซน์ที่ดีที่สุด
-Quick	ด่วน
-Run live prompt	รันพรอมป์สด
+Quick	เมนูด่วน
+Run live prompt	รันพรอมต์สด
 Stop live run	หยุดการรันสด
 Place here	วางตรงนี้
 Stop spin	หยุดหมุน
@@ -11306,7 +11306,7 @@ Exit VR / AR	ออกจาก VR / AR
 Starting the live run…	กำลังเริ่มการรันสด…
 Stopping the live run…	กำลังหยุดการรันสด…
 The live model is writing: look up	โมเดลสดกำลังเขียน: มองขึ้นด้านบน
-Scale	มาตราส่วน
+Scale	ขนาด
 Recentered in front of you	จัดกึ่งกลางตรงหน้าคุณแล้ว
 Leaving VR / AR	กำลังออกจาก VR / AR
 Thinking: {} tokens, {} layers	กำลังคิด: {} โทเค็น {} เลเยอร์
@@ -11319,15 +11319,15 @@ Numeric keypad	แป้นตัวเลข
 View	มุมมอง
 Take out	นำออก
 Put it back	ใส่กลับคืน
-What changed	สิ่งที่เปลี่ยนไป
+What changed	อะไรเปลี่ยนไป
 Dive	ดำดิ่ง
-Grab and pull to swim; let go to glide	จับแล้วดึงเพื่อว่าย ปล่อยเพื่อลอยไป
+Grab and pull to swim; let go to glide	จับแล้วดึงเพื่อว่าย ปล่อยมือเพื่อลอยต่อไป
 Edit rows by hand	แก้ไขแถวด้วยมือ
 The map is still forming	แผนที่ยังสร้างไม่เสร็จ
 Show a sample dataset	แสดงชุดข้อมูลตัวอย่าง
 Biology	ชีววิทยา
-One hand: turn around it, come closer, go up and down. Two hands: move it and resize it	มือเดียว: เดินรอบ เข้าใกล้ ขึ้นและลง สองมือ: ย้ายและปรับขนาด
-Left stick: closer and around it. A and B: down and up. Grips: move and resize it. X: go inside	สติกซ้าย: เข้าใกล้และเดินรอบ A และ B: ลงและขึ้น กริป: ย้ายและปรับขนาด X: เข้าไปข้างใน
+One hand: turn around it, come closer, go up and down. Two hands: move it and resize it	มือเดียว: หมุนรอบ เข้าใกล้ ขึ้นและลง สองมือ: ย้ายและปรับขนาด
+Left stick: closer and around it. A and B: down and up. Grips: move and resize it. X: go inside	ก้านซ้าย: เข้าใกล้และหมุนรอบ A และ B: ลงและขึ้น ปุ่มกริป: ย้ายและปรับขนาด X: เข้าไปข้างใน
 Run the protein model	เรียกใช้โมเดลโปรตีน
 Go to a residue or a step	ไปยังเรซิดิวหรือขั้นตอน
 Choose	เลือก
@@ -11336,18 +11336,18 @@ ModelDive was updated: leave VR and enter again	ModelDive อัปเดตแ�
 Each dot is one row. Near means alike; the colour is its label	แต่ละจุดคือหนึ่งแถว ใกล้กันคือคล้ายกัน สีคือป้ายกำกับ
 Fly	บิน
 Land	ลงจอด
-Point where to go and push the stick, or pinch and push your hand	ชี้ไปที่ที่จะไปแล้วดันสติก หรือบีบนิ้วแล้วดันมือ
+Point where to go and push the stick, or pinch and push your hand	ชี้ไปที่ที่จะไปแล้วดันก้าน หรือจีบนิ้วแล้วดันมือ
 Looks back at earlier words and brings over what it needs	มองกลับไปที่คำก่อนหน้าและนำสิ่งที่ต้องใช้มา
 Rewrites each word with what the model has learned	เขียนแต่ละคำใหม่ด้วยสิ่งที่โมเดลเรียนรู้
-One step of the model: every word passes through it	หนึ่งขั้นของโมเดล: ทุกคำผ่านขั้นนี้
-A word on its way up through the layers	คำที่กำลังขึ้นผ่านชั้นต่าง ๆ
+One step of the model: every word passes through it	หนึ่งขั้นของโมเดล: ทุกคำต้องผ่านขั้นนี้
+A word on its way up through the layers	คำที่กำลังขึ้นไปผ่านเลเยอร์ต่างๆ
 Switch it off and see how the answer changes	ปิดแล้วดูว่าคำตอบเปลี่ยนอย่างไร
 Half as strong	แรงครึ่งหนึ่ง
 Twice as strong	แรงสองเท่า
 Undo what you did to this part	เลิกทำสิ่งที่ทำกับส่วนนี้
 Undo every change	เลิกทำการเปลี่ยนแปลงทั้งหมด
-Stand inside this layer	ยืนในชั้นนี้
-Leave this row out; the file is not touched	ตัดแถวนี้ออก ไฟล์ไม่เปลี่ยน
+Stand inside this layer	ยืนข้างในเลเยอร์นี้
+Leave this row out; the file is not touched	ตัดแถวนี้ออก ไฟล์ไม่ถูกแตะต้อง
 Bring back the last change	นำการเปลี่ยนแปลงล่าสุดกลับมา
 Sentences	ประโยค
 Colours	สี
@@ -11367,7 +11367,7 @@ Turns each word into numbers the model can work with	เปลี่ยนแต
 The numbers flowing through here, one point each	ตัวเลขที่ไหลผ่านตรงนี้ จุดละหนึ่งตัว
 One amino acid of the chain	กรดอะมิโนหนึ่งตัวในสาย
 Go in	เข้าไป
-Go deeper	ลึกลงไปอีก
+Go deeper	ลงลึกไปอีก
 Keep going to enter	เดินต่อเพื่อเข้าไป
 This is as deep as it goes	ลึกสุดแล้ว
 Pick a world and go in	เลือกโลกแล้วเข้าไป
@@ -11375,7 +11375,7 @@ Different kinds of models: see how each one thinks	โมเดลหลาย�
 Watch each step as it happens	ดูทุกขั้นขณะที่เกิดขึ้น
 Every row is a point you can hold	ทุกแถวคือจุดที่หยิบได้
 Proteins, atom by atom	โปรตีน ทีละอะตอม
-On this computer	บนคอมพิวเตอร์นี้
+On this computer	บนเครื่องนี้
 Write your own words for the model	เขียนคำของคุณเองให้โมเดล
 Writes text one word at a time (built in, made to look inside, not to chat)	เขียนข้อความทีละคำ (มีในตัว ไว้ดูข้างใน ไม่ใช่ไว้คุย)
 Picture classifier	ตัวจำแนกภาพ
@@ -11398,7 +11398,7 @@ Reads step by step and remembers what came before	อ่านทีละขั
 Turns scores into chances	เปลี่ยนคะแนนเป็นโอกาส
 Evens out the numbers	ปรับตัวเลขให้สม่ำเสมอ
 A small calculation on the numbers	การคำนวณเล็ก ๆ กับตัวเลข
-What goes in	สิ่งที่เข้าไป
+What goes in	อินพุต
 What the colours mean	ความหมายของสี
 Above zero: the brighter, the stronger	มากกว่าศูนย์: ยิ่งสว่างยิ่งแรง
 Below zero	น้อยกว่าศูนย์
@@ -11406,7 +11406,7 @@ The signal on its way	สัญญาณกำลังเดินทาง
 The most likely answer	คำตอบที่น่าจะเป็นที่สุด
 Same colour: same group	สีเดียวกัน: กลุ่มเดียวกัน
 Wrong answer	คำตอบผิด
-From the start of the chain to its end	จากต้นสายถึงปลายสาย
+From the start of the chain to its end	จากต้นสายไปปลายสาย
 Carbon	คาร์บอน
 Oxygen	ออกซิเจน
 Nitrogen	ไนโตรเจน
@@ -11414,12 +11414,12 @@ The strongest contacts	จุดสัมผัสที่แรงที่ส
 The ground: what changing each amino acid does	พื้น: ผลของการเปลี่ยนกรดอะมิโนแต่ละตัว
 Small value	ค่าน้อย
 Large value	ค่ามาก
-Being worked on now	กำลังทำอยู่ตอนนี้
+Being worked on now	กำลังคำนวณอยู่ตอนนี้
 Near means alike	ใกล้กันคือคล้ายกัน
 Your words	คำของคุณ
 The words the model writes	คำที่โมเดลเขียน
 Brighter: working harder here	สว่างกว่า: ทำงานหนักกว่าตรงนี้
-Each one listens to its neighbours	แต่ละตัวฟังเพื่อนบ้าน
+Each one listens to its neighbours	แต่ละตัวฟังตัวที่อยู่ข้างๆ
 Pattern layer	ชั้นลวดลาย
 Enlarging layer	ชั้นขยาย
 Shrinking layer	ชั้นย่อ
@@ -11542,7 +11542,7 @@ A second block looks for patterns in the token's own list and adds what it finds
 A second set of weights decides how far each detector may speak for this token.	น้ำหนักชุดที่สองตัดสินว่าตัวตรวจจับแต่ละตัวพูดได้แค่ไหนสำหรับโทเค็นนี้
 A sequence that has come up before, letter for letter. Many of them often come from copying the sample too often in the lab.	ลำดับที่เคยเจอมาก่อน เหมือนกันทุกตัวอักษร ถ้ามีมาก มักเกิดจากการทำสำเนาตัวอย่างในห้องแล็บมากเกินไป
 A short extra course	คอร์สเสริมสั้นๆ
-A short film that shows what you can do here	ภาพยนตร์สั้นที่แสดงให้เห็นว่าคุณทำอะไรที่นี่ได้บ้าง
+A short film that shows what you can do here	วิดีโอสั้นที่แสดงให้เห็นว่าคุณทำอะไรที่นี่ได้บ้าง
 A sliding window	หน้าต่างเลื่อน
 A small grid of weights moves over the input. At each place it multiplies number by number and adds up: a high result means the pattern is there.	ตารางน้ำหนักเล็กๆ เลื่อนไปบนอินพุต แต่ละที่มันคูณตัวเลขทีละคู่แล้วบวกกัน: ผลลัพธ์สูงแปลว่ามีลวดลายนั้นอยู่ตรงนั้น
 A small network turns the random start into a style: numbers that steer hair, pose or light one by one.	โครงข่ายเล็กๆ เปลี่ยนจุดเริ่มต้นแบบสุ่มเป็นสไตล์: ตัวเลขที่บังคับทรงผม ท่าทาง หรือแสงทีละอย่าง
@@ -11631,7 +11631,7 @@ All single-letter changes	การเปลี่ยนตัวอักษร
 All the possible outcomes together make exactly 1.	ผลที่เป็นไปได้ทั้งหมดรวมกันได้ 1 พอดี
 All tokens stay.	โทเค็นยังอยู่ครบ
 Almost gone	แทบไม่เหลือแล้ว
-Already on this computer	อยู่ในคอมพิวเตอร์เครื่องนี้แล้ว
+Already on this computer	มีอยู่ในเครื่องนี้แล้ว
 Always	ดีเสมอ
 Always better	ดีกว่าเสมอ
 Always taking the most likely word sounds stiff.	ถ้าเลือกคำที่น่าจะเป็นที่สุดเสมอ จะฟังดูแข็งทื่อ
@@ -12253,7 +12253,7 @@ It will be fine	เดี๋ยวก็ดีเอง
 It will be kept for {}. Choose another service at the top if that is wrong.	จะเก็บคีย์นี้ไว้สำหรับ {} ถ้าไม่ถูกต้อง ให้เลือกบริการอื่นที่ด้านบน
 It works the same everywhere.	มันทำงานเหมือนกันทุกที่
 It works without one.	ไม่มีครูก็ทำได้
-It works. It answered: {}	ใช้ได้ มันตอบว่า: {}
+It works. It answered: {}	ใช้งานได้ คำตอบที่ได้: {}
 It would be quick, and useless for curves.	เร็วก็จริง แต่ใช้กับเส้นโค้งไม่ได้เลย
 It would love to, but with what?	มันก็อยากช่วยนะ แต่ช่วยเรื่องอะไรล่ะ?
 It wrote far too much.	มันเขียนยาวเกินไปมาก
@@ -12358,7 +12358,7 @@ Look further ahead.	มองไปข้างหน้าให้ไกลข
 Look in the middle	ดูตรงกลาง
 Look the token up	เปิดหาโทเค็นในตาราง
 Look the words up	เปิดหาคำในตาราง
-Looking for AI tools on this computer…	กำลังค้นหาเครื่องมือ AI ในคอมพิวเตอร์เครื่องนี้…
+Looking for AI tools on this computer…	กำลังค้นหาเครื่องมือ AI ในเครื่องนี้…
 Looking through a small window	มองผ่านหน้าต่างบานเล็ก
 Looks at small windows first, then at the whole photo.	ดูทีละหน้าต่างเล็กๆ ก่อน แล้วจึงดูทั้งรูป
 Loss after 24 steps: {}	ค่าสูญเสียหลัง 24 ก้าว: {}
@@ -12458,7 +12458,7 @@ Neurons side by side make a layer. Layers in a row make a network.	นิวร�
 Never send passwords, health details or other people's secrets to a service you do not trust.	อย่าส่งรหัสผ่าน ข้อมูลสุขภาพ หรือความลับของคนอื่น ไปยังบริการที่คุณไม่ไว้ใจ
 New languages	ภาษาใหม่ๆ
 New to all of this? Start from zero.	เพิ่งเคยเจอเรื่องพวกนี้? เริ่มจากศูนย์ได้เลย
-New: a short film that shows what you can do here.	ใหม่: ภาพยนตร์สั้นที่แสดงให้เห็นว่าคุณทำอะไรที่นี่ได้บ้าง
+New: a short film that shows what you can do here.	ใหม่: วิดีโอสั้นที่แสดงให้เห็นว่าคุณทำอะไรที่นี่ได้บ้าง
 Next lesson	บทเรียนถัดไป
 Nice thought, but it is about the shape.	คิดได้น่ารัก แต่มันเป็นเรื่องของรูปทรง
 No	ไม่
@@ -12483,7 +12483,7 @@ Noise	สัญญาณรบกวน
 Noise and picture are joined by a straight road.	สัญญาณรบกวนกับภาพเชื่อมกันด้วยถนนเส้นตรง
 Not enough free disk space: this needs {} and {} is free.	พื้นที่ดิสก์ว่างไม่พอ: ต้องใช้ {} แต่ว่างอยู่ {}
 Not for the people in that group.	ไม่เยี่ยมสำหรับคนในกลุ่มนั้น
-Not found on this computer. Install it, then look again.	ไม่พบในคอมพิวเตอร์เครื่องนี้ ติดตั้งแล้วค้นหาอีกครั้ง
+Not found on this computer. Install it, then look again.	ไม่พบในเครื่องนี้ ติดตั้งแล้วค้นหาอีกครั้ง
 Not if it misses every rare case.	ไม่ดี ถ้ามันพลาดทุกกรณีที่พบยาก
 Not now	ไว้ก่อน
 Not only text	ไม่ใช่แค่ข้อความ
@@ -12581,7 +12581,7 @@ Open source	โอเพนซอร์ส
 Open your first model	เปิดโมเดลแรกของคุณ
 Opening Compare	กำลังเปิดหน้าเปรียบเทียบ
 Opening hours	เวลาเปิดทำการ
-Opens the copy on this computer and starts an example.	เปิดสำเนาที่อยู่ในคอมพิวเตอร์เครื่องนี้และเริ่มตัวอย่าง
+Opens the copy on this computer and starts an example.	เปิดสำเนาที่อยู่ในเครื่องนี้และเริ่มตัวอย่าง
 Operation {} of {} · {}	การทำงาน {} จาก {} · {}
 Or compare directions: the angle between two arrows. Its cosine is 1 when they point the same way.	หรือเทียบทิศทาง: มุมระหว่างลูกศรสองลูก โคไซน์ของมุมเป็น 1 เมื่อชี้ทางเดียวกัน
 Or paste an API key	หรือวางคีย์ API
@@ -12724,10 +12724,10 @@ Row {}, column {}: {}	แถว {} คอลัมน์ {}: {}
 Rows of one table meet columns of the other. Matching numbers are multiplied and added: a big result means the two are alike.	แถวของตารางหนึ่งพบกับคอลัมน์ของอีกตาราง คูณตัวเลขที่ตรงคู่กันแล้วบวก: ผลลัพธ์มากแปลว่าทั้งสองคล้ายกัน
 Rules or examples	กฎหรือตัวอย่าง
 Run it at home or online, and see what leaves.	รันที่บ้านหรือออนไลน์ แล้วดูว่ามีอะไรออกไปบ้าง
-Run it on this computer instead	รันบนคอมพิวเตอร์เครื่องนี้แทน
+Run it on this computer instead	รันบนเครื่องนี้แทน
 Run it yourself	รันด้วยตัวเอง
 Run on Hugging Face	รันบน Hugging Face
-Run something first: its calculation appears here	รันอะไรสักอย่างก่อน: การคำนวณของมันจะปรากฏที่นี่
+Run something first: its calculation appears here	รันอะไรสักอย่างก่อน แล้วการคำนวณจะแสดงที่นี่
 Run the model	รันโมเดล
 Run the model and show where it decides	รันโมเดลและชี้ให้ดูว่ามันตัดสินใจตรงไหน
 Run the open model on a short sentence and explain what happens inside it.	รันโมเดลที่เปิดอยู่กับประโยคสั้นๆ แล้วอธิบายว่าเกิดอะไรขึ้นข้างใน
@@ -12738,7 +12738,7 @@ SVD splits any table into simple layers, strongest first. A few layers often say
 Sales, weather, heartbeats: numbers over time are a time series.	ยอดขาย อากาศ การเต้นของหัวใจ: ตัวเลขที่เรียงตามเวลาคืออนุกรมเวลา
 Same numbers in, what comes out?	ใส่ตัวเลขเดิมเข้าไป จะได้อะไรออกมา?
 Sampling: a fair draw	การสุ่มตัวอย่าง: จับสลากอย่างยุติธรรม
-Saves {} on this computer, so it opens without the internet.	บันทึก {} ไว้ในคอมพิวเตอร์เครื่องนี้ จึงเปิดได้โดยไม่ต้องใช้อินเทอร์เน็ต
+Saves {} on this computer, so it opens without the internet.	บันทึก {} ไว้ในเครื่องนี้ จึงเปิดได้โดยไม่ต้องใช้อินเทอร์เน็ต
 Say what is remembered	บอกสิ่งที่จำไว้
 Say who it should be, what you want, and in what form. An example helps a lot.	บอกว่าอยากให้มันเป็นใคร คุณต้องการอะไร และในรูปแบบไหน มีตัวอย่างสักอันจะช่วยได้มาก
 Says whether an Arabic sentence sounds positive or negative.	บอกว่าประโยคภาษาอาหรับฟังดูเป็นบวกหรือลบ
@@ -12861,7 +12861,7 @@ Start from pure noise, take the noise away step by step, and a new picture appea
 Start from random numbers	เริ่มจากตัวเลขสุ่ม
 Start from the base value	เริ่มจากค่าฐาน
 Start from zero	เริ่มจากศูนย์
-Start from zero: plain words, small steps, no course needed first	เริ่มจากศูนย์: คำง่ายๆ ก้าวเล็กๆ ไม่ต้องเรียนอะไรมาก่อน
+Start from zero: plain words, small steps, no course needed first	เริ่มจากศูนย์: คำง่ายๆ ทีละก้าวเล็กๆ ไม่ต้องเรียนอะไรมาก่อน
 Start here	เริ่มที่นี่
 Stay silent below	เงียบไว้ถ้าต่ำกว่า
 Stays the same size	ขนาดเท่าเดิม
@@ -12946,8 +12946,8 @@ The answer	คำตอบ
 The answer is 1 for yes and 0 for no.	คำตอบคือ 1 ถ้าใช่ และ 0 ถ้าไม่ใช่
 The answer is not the value but its place in the list, counted from 0.	คำตอบไม่ใช่ตัวค่า แต่เป็นตำแหน่งของมันในรายการ นับจาก 0
 The answer sounds very confident. Is it true?	คำตอบฟังดูมั่นใจมาก แล้วมันจริงไหม?
-The app works without it. You can connect any time from the assistant's panel.	แอปใช้งานได้โดยไม่ต้องมีสิ่งนี้ คุณเชื่อมต่อเมื่อไรก็ได้จากแผงผู้ช่วย
-The assistant explains every screen and works the app for you. It needs an AI to answer: use one you already have.	ผู้ช่วยอธิบายทุกหน้าจอและใช้แอปแทนคุณได้ มันต้องมี AI ไว้ตอบ: ใช้ตัวที่คุณมีอยู่แล้วได้เลย
+The app works without it. You can connect any time from the assistant's panel.	แอปใช้งานได้แม้ไม่เชื่อมต่อ จะเชื่อมต่อเมื่อไรก็ได้จากแผงผู้ช่วย
+The assistant explains every screen and works the app for you. It needs an AI to answer: use one you already have.	ผู้ช่วยอธิบายทุกหน้าจอและใช้แอปแทนคุณได้ แต่ต้องมี AI ไว้ตอบ: ใช้ตัวที่คุณมีอยู่แล้วได้เลย
 The average	ค่าเฉลี่ย
 The average is 95%, one group gets 60%. Fine?	ค่าเฉลี่ยคือ 95% แต่กลุ่มหนึ่งได้ 60% แบบนี้โอเคไหม?
 The average mass over charge, where tall peaks count more.	ค่าเฉลี่ยของมวลต่อประจุ โดยพีคที่สูงนับมากกว่า
@@ -13304,7 +13304,7 @@ Tokens each second	โทเค็นต่อวินาที
 Tokens far less likely than the best (min-p {}) and the tail after {}% (top-p) are dropped. {} stay, and share 100% again.	โทเค็นที่น่าจะเป็นน้อยกว่าตัวที่ดีที่สุดมาก (min-p {}) และหางหลังจาก {}% (top-p) ถูกตัดออก เหลือ {} ตัว แล้วแบ่ง 100% กันใหม่
 Tomorrow's number	ตัวเลขของวันพรุ่งนี้
 Tone is not evidence.	น้ำเสียงไม่ใช่หลักฐาน
-Too big for this computer	ใหญ่เกินไปสำหรับคอมพิวเตอร์เครื่องนี้
+Too big for this computer	ใหญ่เกินไปสำหรับเครื่องนี้
 Too big: it jumps from side to side	ยาวเกินไป: มันกระโดดจากฝั่งหนึ่งไปอีกฝั่ง
 Too big: it never settles	ยาวเกินไป: ไม่มีวันนิ่ง
 Too few questions to say	คำถามน้อยเกินไปที่จะบอกได้
@@ -13382,10 +13382,10 @@ Walk through it	เดินชมข้างใน
 Walk through the letters and read their numbers.	ไล่ดูตัวอักษรและอ่านเลขของมัน
 Walk through the same model in 3-D.	เดินชมโมเดลเดียวกันนี้แบบสามมิติ
 Walking downhill	เดินลงเนิน
-Watch	ชม
+Watch	ดูสด
 Watch it think	ดูมันคิด
-Watch the film	ชมภาพยนตร์
-Watch the introduction film	ชมภาพยนตร์แนะนำ
+Watch the film	ดูวิดีโอ
+Watch the introduction film	ดูวิดีโอแนะนำ
 Waves	คลื่น
 Waves shown	คลื่นที่แสดง
 We cannot say that either.	อันนั้นเราก็บอกไม่ได้เหมือนกัน
@@ -13504,7 +13504,7 @@ Where the pattern is found, the result lights up.	ตรงไหนเจอล
 Where the result changes fastest	จุดที่ผลลัพธ์เปลี่ยนเร็วที่สุด
 Where the weight of the scan lies	น้ำหนักของสแกนอยู่ตรงไหน
 Where to split the first {} matrices	ควรแบ่งเมทริกซ์ {} ตัวแรกตรงไหน
-Where your words go: when you ask, your question and what is on screen are sent to the service you chose. Nothing is sent before you ask or press Test. Ollama, LM Studio and a model you open in ModelDive answer on this computer.	คำของคุณไปที่ไหน: เมื่อคุณถาม คำถามและสิ่งที่อยู่บนหน้าจอจะถูกส่งไปยังบริการที่คุณเลือก ไม่มีอะไรถูกส่งก่อนที่คุณจะถามหรือกดทดสอบ ส่วน Ollama, LM Studio และโมเดลที่คุณเปิดใน ModelDive จะตอบบนคอมพิวเตอร์เครื่องนี้
+Where your words go: when you ask, your question and what is on screen are sent to the service you chose. Nothing is sent before you ask or press Test. Ollama, LM Studio and a model you open in ModelDive answer on this computer.	ข้อความของคุณไปที่ไหน: เมื่อคุณถาม คำถามและสิ่งที่อยู่บนหน้าจอจะถูกส่งไปยังบริการที่คุณเลือก ไม่มีอะไรถูกส่งก่อนที่คุณจะถามหรือกด “ทดสอบ” ส่วน Ollama, LM Studio และโมเดลที่คุณเปิดใน ModelDive จะตอบบนเครื่องนี้
 Which answers people prefer	คนชอบคำตอบแบบไหน
 Which bar of the histogram holds row {}?	แถว {} อยู่ในแท่งไหนของฮิสโตแกรม?
 Which bits turned over	บิตไหนพลิกไปบ้าง
@@ -13522,7 +13522,7 @@ Which pair is pulled together?	คู่ไหนถูกดึงเข้า�
 Which photo to copy	จะลอกรูปไหนดี
 Which prompt will work best?	พรอมต์ไหนจะได้ผลดีที่สุด?
 Which question is classification?	คำถามไหนเป็นการจำแนก?
-Which service?	บริการไหน?
+Which service?	บริการใด?
 Which small model should I open first, and how do I open it here?	ฉันควรเปิดโมเดลเล็กตัวไหนก่อน และเปิดที่นี่อย่างไร?
 Which two sit close together?	คู่ไหนอยู่ใกล้กัน?
 Which views should I try next, and what does each one show?	ฉันควรลองมุมมองไหนต่อ และแต่ละมุมมองแสดงอะไร?
@@ -13678,7 +13678,7 @@ a row of the query matrix	หนึ่งแถวของเมทริกซ
 a row of what comes in	หนึ่งแถวของสิ่งที่เข้ามา
 a sign	เครื่องหมาย
 a small one	ตัวเล็ก
-a tight fit	พอได้แบบเฉียดๆ
+a tight fit	เกือบไม่พอ
 above	บน
 above zero: left; below zero: right	มากกว่าศูนย์: ซ้าย น้อยกว่าศูนย์: ขวา
 above: passes	สูงกว่า: ผ่าน
@@ -14432,7 +14432,7 @@ your tone	น้ำเสียงของคุณ
 {} is larger than {}	{} มากกว่า {}
 {} is not signed in. Open a terminal once and sign in there, then try again.	{} ยังไม่ได้ลงชื่อเข้าใช้ เปิดเทอร์มินัลหนึ่งครั้งแล้วลงชื่อเข้าใช้ที่นั่น จากนั้นลองอีกครั้ง
 {} is not signed in. Open a terminal once, run “{}” and sign in, then try again.	{} ยังไม่ได้ลงชื่อเข้าใช้ เปิดเทอร์มินัลหนึ่งครั้ง รัน “{}” แล้วลงชื่อเข้าใช้ จากนั้นลองอีกครั้ง
-{} is on this computer now	{} อยู่ในคอมพิวเตอร์เครื่องนี้แล้ว
+{} is on this computer now	{} อยู่ในเครื่องนี้แล้ว
 {} is smaller than {}	{} น้อยกว่า {}
 {} lands on “{}”	{} ตกที่ “{}”
 {} links apart	ห่างกัน {} เส้นเชื่อม
@@ -17282,7 +17282,7 @@ Nothing is expected: its numbers are only written down.	ไม่ได้คา
 Nothing is missing here: ModelDive reads every entry these projects list.	ที่นี่ไม่มีอะไรขาด: ModelDive อ่านทุกรายการที่โครงการเหล่านี้ระบุไว้
 Nothing is training yet	ยังไม่มีการฝึก
 Nothing it wrote was shaped like personal data.	ไม่มีสิ่งใดที่มันเขียนมีรูปแบบเหมือนข้อมูลส่วนตัว
-Nothing measured on this page yet: run it first.	หน้านี้ยังไม่ได้วัดอะไร รันก่อน
+Nothing measured on this page yet: run it first.	หน้านี้ยังไม่ได้วัดอะไร ลองรันก่อน
 Nothing missing at this level. Choose All to see the rest.	ไม่มีอะไรขาดในระดับนี้ เลือก “ทั้งหมด” เพื่อดูส่วนที่เหลือ
 Nothing moves the number, so there is nothing to test.	ไม่มีอะไรทำให้ตัวเลขขยับ จึงไม่มีอะไรให้ทดสอบ
 Nothing shaped like personal data was written.	ไม่มีสิ่งที่มีรูปแบบเหมือนข้อมูลส่วนตัวถูกเขียนออกมา
@@ -19013,7 +19013,7 @@ Not yet.	ยังไม่ใช่
 Note four things for each run: the data, the settings, the version of the code, and the result.	จดสี่อย่างสำหรับแต่ละรัน: ข้อมูล การตั้งค่า เวอร์ชันของโค้ด และผลลัพธ์
 Notes for each page	บันทึกต่อหน้า
 Nothing can be divided by zero. Check the value under the line first.	ไม่มีอะไรหารด้วยศูนย์ได้ ตรวจดูตัวหารก่อน
-Nothing changed	ยังไม่มีอะไรเปลี่ยน
+Nothing changed	ไม่มีอะไรเปลี่ยน
 Nothing has been read yet	ยังไม่ได้อ่านอะไรเลย
 Nothing in the loop asks about 10.	ไม่มีอะไรในลูปที่ถามถึง 10
 Nothing ran, so there are no steps.	ยังไม่มีอะไรรัน จึงไม่มีขั้นให้ดู
@@ -20048,7 +20048,7 @@ Find a behaviour first (Behaviour, on the side): then arrows show which way it p
 Find again	หาอีกครั้ง
 Find it	หา
 From column	จากคอลัมน์
-From nothing, by fine-tuning with LoRA, or by teaching any kind of model in Mindbreaker, with your own data.	เริ่มจากศูนย์ ปรับจูนด้วย LoRA หรือสอนโมเดลชนิดใดก็ได้ใน Mindbreaker ด้วยข้อมูลของคุณเอง
+From nothing, by fine-tuning with LoRA, or by teaching any kind of model in Mindbreaker, with your own data.	เริ่มจากศูนย์ ไฟน์จูนด้วย LoRA หรือสอนโมเดลชนิดใดก็ได้ใน Mindbreaker ด้วยข้อมูลของคุณเอง
 From row	จากแถว
 From the feed-forward part	จากส่วนฟีดฟอร์เวิร์ด
 Give a folder of pictures. Small changes that make its own pictures more like them are kept.	ให้โฟลเดอร์รูปภาพ การเปลี่ยนเล็ก ๆ ที่ทำให้รูปที่มันสร้างคล้ายรูปเหล่านั้นมากขึ้นจะถูกเก็บไว้
@@ -20104,7 +20104,7 @@ Measuring both models	กำลังวัดทั้งสองโมเด�
 Meet Mindbreaker. Take any model apart, move a piece, and see at once how its answers change.	รู้จักกับ Mindbreaker แยกชิ้นส่วนโมเดลใดก็ได้ ย้ายชิ้นส่วน แล้วเห็นทันทีว่าคำตอบเปลี่ยนไปอย่างไร
 Middle of the brush	จุดกลางของแปรง
 Mindbreaker	Mindbreaker
-Mindbreaker: move, silence or change any part of any model, and see what it does.	Mindbreaker: ย้าย ปิดเสียง หรือเปลี่ยนส่วนใดก็ได้ของโมเดลใดก็ได้ แล้วดูว่าเกิดอะไรขึ้น
+Mindbreaker: move, silence or change any part of any model, and see what it does.	Mindbreaker: ย้าย ปิดการทำงาน หรือเปลี่ยนส่วนใดก็ได้ของโมเดลใดก็ได้ แล้วดูว่าเกิดอะไรขึ้น
 ModelDive cannot run this kind of model, so changes are made without a try. They can still be saved.	ModelDive รันโมเดลชนิดนี้ไม่ได้ จึงเปลี่ยนโดยไม่ได้ทดลอง แต่ยังบันทึกได้
 Models in 3-D	โมเดลแบบ 3 มิติ
 Move a piece	ย้ายชิ้นส่วน
@@ -20158,7 +20158,7 @@ Seeing how it does now	กำลังดูว่าตอนนี้ทำไ
 Seeing your examples through the model	กำลังให้โมเดลดูตัวอย่างของคุณ
 Separation	ระดับการแยก
 Set to	ตั้งเป็น
-Shows what an answer relies on, how healthy the weights are and how good the model is.	แสดงว่าคำตอบอาศัยอะไร น้ำหนักสมบูรณ์ดีแค่ไหน และโมเดลเก่งแค่ไหน
+Shows what an answer relies on, how healthy the weights are and how good the model is.	แสดงว่าคำตอบอาศัยอะไร น้ำหนักอยู่ในสภาพดีแค่ไหน และโมเดลเก่งแค่ไหน
 Silence it	ปิดเสียง
 Silence the column	ปิดเสียงคอลัมน์
 Silence the row	ปิดเสียงแถว
@@ -20174,7 +20174,7 @@ Story / Facts	เรื่องเล่า / ข้อเท็จจริง
 Strength of the change	ความแรงของการเปลี่ยน
 Sure / Careful	มั่นใจ / ระมัดระวัง
 Take a model apart	แยกชิ้นส่วนโมเดล
-Take a model apart with your mouse. Drag its blocks, change its weights, find a habit and remove it, teach it with your data, and see both answers side by side.	แยกชิ้นส่วนโมเดลด้วยเมาส์ ลากบล็อก เปลี่ยนน้ำหนัก หานิสัยแล้วเอาออก สอนด้วยข้อมูลของคุณ และดูคำตอบทั้งสองเทียบกัน
+Take a model apart with your mouse. Drag its blocks, change its weights, find a habit and remove it, teach it with your data, and see both answers side by side.	แยกชิ้นส่วนโมเดลด้วยเมาส์ ลากบล็อก เปลี่ยนน้ำหนัก หาพฤติกรรมที่ติดเป็นนิสัยแล้วเอาออก สอนด้วยข้อมูลของคุณ และดูคำตอบทั้งสองเทียบกัน
 Take any model apart by hand: drag blocks, paint weights, change behaviours, teach it, and compare it with the original	แยกชิ้นส่วนโมเดลใดก็ได้ด้วยมือ: ลากบล็อก ระบายน้ำหนัก เปลี่ยนพฤติกรรม สอน และเทียบกับต้นฉบับ
 Take blocks out. Which ones can the model do without?	ลองเอาบล็อกออก โมเดลอยู่ได้โดยไม่มีบล็อกไหนบ้าง
 Take it apart	แยกชิ้นส่วนดู
@@ -20355,7 +20355,7 @@ Drop your own file here, or keep the example.	วางไฟล์ของค�
 Every block is a part of your model. Drag one away to take it out, or to a new place.	ทุกบล็อกคือส่วนหนึ่งของโมเดลคุณ ลากออกไปเพื่อถอดออก หรือลากไปที่ใหม่
 Every dot is one thing, every line a link. Pull to look around, click a dot to choose it.	ทุกจุดคือสิ่งหนึ่ง ทุกเส้นคือความเชื่อมโยง ลากเพื่อดูรอบ ๆ คลิกจุดเพื่อเลือก
 Every number gives another picture. Press for the next one.	ทุกตัวเลขให้ภาพที่ต่างกัน กดเพื่อดูภาพถัดไป
-Every page shows you around	ทุกหน้าพาคุณชมเอง
+Every page shows you around	ทุกหน้ามีคำแนะนำพาดู
 Every part of the model is a box. Click one to read what it does.	ทุกส่วนของโมเดลคือกล่อง คลิกกล่องเพื่ออ่านว่ามันทำอะไร
 Every place in this landscape is a slightly different model.	ทุกจุดในภูมิทัศน์นี้คือโมเดลที่ต่างกันเล็กน้อย
 Every point is a word. Hold and pull to turn the cloud.	ทุกจุดคือคำหนึ่งคำ กดค้างแล้วลากเพื่อหมุนกลุ่มจุด
@@ -20564,7 +20564,7 @@ Then test that it really answers.	แล้วทดสอบว่ามัน�
 Then train it on this computer.	แล้วฝึกมันบนคอมพิวเตอร์นี้
 Then turn the idea up or down, and read the answer.	แล้วเพิ่มหรือลดแนวคิดนั้น และอ่านคำตอบ
 Then write a changed copy. The original stays as it is.	แล้วเขียนสำเนาที่เปลี่ยนแล้ว ต้นฉบับยังคงเดิม
-There it is: drag a block and ask both	นี่ไง ลากบล็อกแล้วถามทั้งคู่
+There it is: drag a block and ask both	เสร็จแล้ว ลองลากบล็อกแล้วถามทั้งคู่
 These equations use your model's real sizes. Move over a sign to see what it means.	สมการเหล่านี้ใช้ขนาดจริงของโมเดลคุณ ชี้ที่สัญลักษณ์เพื่อดูความหมาย
 They answer side by side.	พวกมันจะตอบเคียงข้างกัน
 This button always takes you to a good next page.	ปุ่มนี้พาคุณไปหน้าถัดไปที่เหมาะเสมอ
@@ -20615,7 +20615,7 @@ rose	กุหลาบ
 Brighter blocks tell the two groups of examples apart better.	บล็อกที่สว่างกว่าแยกตัวอย่างสองกลุ่มได้ดีกว่า
 Checking that the written model answers the same	กำลังตรวจว่าโมเดลที่เขียนแล้วตอบเหมือนเดิม
 Clearest after layer {}: {} of {} examples sorted right.	ชัดที่สุดหลังเลเยอร์ {}: แยกถูก {} จาก {} ตัวอย่าง
-Drag to look around the way your input takes through this model: what it reads, every layer with its real numbers, and its answer.	ลากเพื่อมองไปรอบ ๆ เส้นทางที่อินพุตของคุณเดินผ่านโมเดลนี้: สิ่งที่มันอ่าน ทุกเลเยอร์พร้อมตัวเลขจริง และคำตอบของมัน
+Drag to look around the way your input takes through this model: what it reads, every layer with its real numbers, and its answer.	ลากเพื่อมองไปรอบๆ เส้นทางที่อินพุตของคุณเดินผ่านโมเดลนี้: สิ่งที่โมเดลอ่าน ทุกเลเยอร์พร้อมตัวเลขจริง และคำตอบ
 Each example is a file, or one of the model's own by its number: #3 is number 3 of what is counted under “{}”.	แต่ละตัวอย่างคือไฟล์ หรือสิ่งที่โมเดลมีอยู่แล้วซึ่งระบุด้วยหมายเลข: #3 คือลำดับที่ 3 ของ “{}”
 Each example is a file. The path of a folder stands for all the files in it.	แต่ละตัวอย่างคือไฟล์หนึ่งไฟล์ ถ้าใส่พาธของโฟลเดอร์ จะหมายถึงทุกไฟล์ในนั้น
 Each example is a text.	แต่ละตัวอย่างคือข้อความหนึ่งข้อความ
@@ -20672,3 +20672,274 @@ loudness	ความดัง
 {}: {} features at {} places	{}: {} ฟีเจอร์ ที่ {} ตำแหน่ง
 Press the path to walk there. The left stick walks too.	กดที่ทางเดินเพื่อเดินไปตรงนั้น ใช้ก้านซ้ายเดินได้เช่นกัน
 Computed for real on your computer	คำนวณจริงบนคอมพิวเตอร์ของคุณ
+A	A
+A and T hold each other with two hydrogen bonds.	A กับ T จับกันด้วยพันธะไฮโดรเจนสองพันธะ
+A band of pieces {} bases long. The longest pieces stay nearest the top.	แถบของชิ้นที่ยาว {} เบส ชิ้นที่ยาวที่สุดจะอยู่ใกล้ด้านบนที่สุด
+A mutation is one of {}	การกลายพันธุ์ต้องเป็นแบบใดแบบหนึ่งต่อไปนี้: {}
+A new strand, written base by base as the partner of the one above it.	สายใหม่ที่สร้างขึ้นทีละเบส ให้เป็นคู่สมกับสายด้านบน
+A primer sticks here.	ไพรเมอร์เกาะตรงนี้
+A red corner marks a row that is unlike its group: point at it to see why.	มุมสีแดงบอกว่าแถวนี้ไม่เหมือนกลุ่มของมัน: ชี้ที่แถวเพื่อดูเหตุผล
+A restriction site: one enzyme's own word.	ตำแหน่งตัดจำเพาะ: คำเฉพาะของเอนไซม์หนึ่งชนิด
+A restriction site: the six letters one enzyme recognises. It cuts inside its own word, nowhere else.	ตำแหน่งตัดจำเพาะ: หกตัวอักษรที่เอนไซม์ชนิดหนึ่งจำได้ มันตัดภายในคำของตัวเองเท่านั้น ไม่ตัดที่อื่น
+A sequence may only hold the letters A, C, G and T (U is read as T).	ลำดับต้องมีเฉพาะตัวอักษร A, C, G และ T เท่านั้น (U จะอ่านเป็น T)
+A sequence must be between 1 and {} letters long.	ลำดับต้องยาวระหว่าง 1 ถึง {} ตัวอักษร
+A small board with the numbers of this place	แผงเล็กๆ ที่แสดงตัวเลขของที่นี่
+A: adenine	A: อะดีนีน
+Add a letter	เพิ่มตัวอักษร
+Alignment tab	แท็บการจัดเรียง
+All rows	ทุกแถว
+Already written.	สร้างเสร็จแล้ว
+Amino acid {} of the chain: {} ({}).	กรดอะมิโนตัวที่ {} ของสาย: {} ({})
+Amino acid {} of the chain: {} ({}). {}	กรดอะมิโนตัวที่ {} ของสาย: {} ({}) {}
+An intron: it begins with GU and ends with AG. The spliceosome bends it into a loop, cuts it out and throws it away.	อินทรอน: เริ่มด้วย GU และจบด้วย AG สไปลโซโซมจะงอมันเป็นห่วง ตัดออก แล้วทิ้งไป
+Another model, dataset or method	โมเดล ชุดข้อมูล หรือวิธีอื่น
+Another way to arrange the model	จัดเรียงโมเดลอีกแบบ
+Arrange the rows	จัดเรียงแถว
+Ask the assistant about what you see	ถามผู้ช่วยเกี่ยวกับสิ่งที่คุณเห็น
+At base {}	ที่เบส {}
+Base {} of the sequence: {} ({}). {}	เบสที่ {} ของลำดับ: {} ({}) {}
+Bring everything back into sight	นำทุกอย่างกลับมาให้เห็น
+Built-in examples and models on this computer	ตัวอย่างในตัวและโมเดลในเครื่องนี้
+C: cytosine	C: ไซโทซีน
+CRISPR-Cas9	CRISPR-Cas9
+Cas9	Cas9
+Cas9: the enzyme that holds the guide RNA. It only cuts where the guide matches and an NGG tag stands next to it.	Cas9: เอนไซม์ที่ถือ RNA นำทาง จะตัดเฉพาะตรงที่ RNA นำทางจับคู่ได้และมี NGG อยู่ติดกัน
+Change a letter	เปลี่ยนตัวอักษร
+Change the size of what you see	ปรับขนาดของสิ่งที่เห็น
+Change the words, the picture or the numbers it is given	เปลี่ยนคำ ภาพ หรือตัวเลขที่ป้อนให้โมเดล
+Change what goes in	เปลี่ยนอินพุต
+Choose nothing	ไม่เลือกอะไรเลย
+Columns: {}	คอลัมน์: {}
+Compare two sequences	เปรียบเทียบสองลำดับ
+Comparing sequences is already done on the Alignment tab, with the table traced step by step. This process only hands the sequence over.	การเปรียบเทียบลำดับมีอยู่แล้วในแท็บการจัดเรียง พร้อมตารางที่ไล่ให้ดูทีละขั้น กระบวนการนี้แค่ส่งลำดับไปให้
+DNA letters (A, C, G, T)	ตัวอักษรของ DNA (A, C, G, T)
+DNA polymerase	DNA พอลิเมอเรส
+DNA polymerase: it reads the old strand and lays down the matching base, always working in one direction.	DNA พอลิเมอเรส: อ่านสายเดิมแล้ววางเบสที่เข้าคู่กันลงไป โดยทำงานไปในทิศทางเดียวเสมอ
+DNA replication	การจำลอง DNA
+DNA, RNA and proteins at work, letter by letter	DNA, RNA และโปรตีนขณะทำงาน ทีละตัวอักษร
+DNA, RNA, protein synthesis, mutations and lab work, step by step in 3-D	DNA, RNA การสังเคราะห์โปรตีน การกลายพันธุ์ และงานในห้องแล็บ ทีละขั้นในแบบ 3 มิติ
+Done: these are its pieces	เสร็จแล้ว: นี่คือชิ้นที่ได้
+Draw with the beam; let go and it runs	วาดด้วยลำแสง ปล่อยแล้วโมเดลจะรัน
+E	E
+Each amber line is a pair of water-fearing parts that have come to touch. This is a simplified grid model of folding, not a prediction of the real structure.	เส้นสีอำพันแต่ละเส้นคือคู่ของส่วนที่ไม่ชอบน้ำซึ่งมาแตะกัน นี่เป็นแบบจำลองการพับบนตารางอย่างง่าย ไม่ใช่การทำนายโครงสร้างจริง
+Each ball is one point of the network; the lines are its links. Linked points pull each other close. A larger ball has more links.	ลูกบอลแต่ละลูกคือหนึ่งจุดของเครือข่าย เส้นคือการเชื่อมต่อของมัน จุดที่เชื่อมกันจะดึงกันเข้ามาใกล้ ลูกที่ใหญ่กว่ามีการเชื่อมต่อมากกว่า
+Each card is one row. Each column is one group; read it from top to bottom.	การ์ดแต่ละใบคือหนึ่งแถว แต่ละคอลัมน์คือหนึ่งกลุ่ม อ่านจากบนลงล่าง
+Each card is one row. Rows that are alike stand close together.	การ์ดแต่ละใบคือหนึ่งแถว แถวที่คล้ายกันจะอยู่ใกล้กัน
+Each card is one row. The columns go from left to right by “{}”; read each one from top to bottom.	การ์ดแต่ละใบคือหนึ่งแถว คอลัมน์เรียงจากซ้ายไปขวาตาม “{}” อ่านแต่ละคอลัมน์จากบนลงล่าง
+Each card is one row. Time runs from left to right, and each lane is one group.	การ์ดแต่ละใบคือหนึ่งแถว เวลาเดินจากซ้ายไปขวา และแต่ละเลนคือหนึ่งกลุ่ม
+Each island is one colour group. Islands are moved apart so that none covers another.	แต่ละเกาะคือหนึ่งกลุ่มสี เกาะถูกแยกให้ห่างกันเพื่อไม่ให้บังกัน
+Each island is one group of rows found alike. Islands are moved apart so that none covers another.	แต่ละเกาะคือหนึ่งกลุ่มของแถวที่พบว่าคล้ายกัน เกาะถูกแยกให้ห่างกันเพื่อไม่ให้บังกัน
+Each island is one label. Islands are moved apart so that none covers another.	แต่ละเกาะคือหนึ่งป้ายกำกับ เกาะถูกแยกให้ห่างกันเพื่อไม่ให้บังกัน
+Every cycle doubles what is there: one becomes two, two become four, and so on.	ทุกรอบจะเพิ่มจำนวนเป็นสองเท่า: หนึ่งเป็นสอง สองเป็นสี่ ไปเรื่อยๆ
+Every dot is one member and every line joins two that belong together. In each layer every member asks its neighbours once more	จุดแต่ละจุดคือหนึ่งสมาชิก และเส้นแต่ละเส้นเชื่อมสองจุดที่เกี่ยวข้องกัน ในแต่ละเลเยอร์ สมาชิกทุกตัวจะถามตัวที่อยู่ข้างๆ อีกครั้ง
+Every piece has a number in the vocabulary	ทุกชิ้นมีหมายเลขในคลังคำศัพท์
+Every place there is, and what each one shows	ทุกที่ที่ไปได้ และแต่ละที่แสดงอะไร
+Every word stands on the ring. Each floor is one layer: it looks back at the words before and prepares the next one	ทุกคำยืนอยู่บนวงแหวน แต่ละชั้นคือหนึ่งเลเยอร์: มองย้อนไปที่คำก่อนหน้าแล้วเตรียมคำถัดไป
+Everything in front of you again	นำทุกอย่างกลับมาอยู่ตรงหน้าคุณ
+Explain it as if I were new to this	อธิบายเหมือนฉันเพิ่งเริ่มเรียนเรื่องนี้
+Faster	เร็วขึ้น
+Fly through it: point where to go and push the stick	บินผ่านโมเดล: ชี้ไปที่ที่จะไปแล้วดันก้าน
+Folding (simplified model)	การพับ (แบบจำลองอย่างง่าย)
+From part to part, each explained, with the rest in view	ไปทีละส่วน มีคำอธิบายทุกส่วน และยังเห็นส่วนที่เหลือ
+G and C hold each other with three hydrogen bonds, which makes that pair the stronger one.	G กับ C จับกันด้วยพันธะไฮโดรเจนสามพันธะ คู่นี้จึงแข็งแรงกว่า
+G: guanine	G: กวานีน
+Go one change back or forward	ย้อนหรือเดินหน้าหนึ่งการเปลี่ยนแปลง
+Groups found by likeness, with their rows: {}	กลุ่มที่พบจากความคล้ายกัน พร้อมจำนวนแถว: {}
+Helicase	เฮลิเคส
+Helicase: the wedge that runs between the two strands and prises them apart, one base pair at a time.	เฮลิเคส: ลิ่มที่วิ่งไประหว่างสองสายและแยกออกจากกันทีละคู่เบส
+Hide, isolate, compare, resize, save	ซ่อน แสดงเฉพาะส่วน เปรียบเทียบ ปรับขนาด บันทึก
+Hold everything still, then let it go on	หยุดทุกอย่างไว้ แล้วให้เดินต่อ
+How it looks	รูปลักษณ์
+How much is drawn: less is faster	วาดมากแค่ไหน: ยิ่งน้อยยิ่งเร็ว
+How to read it	วิธีอ่านภาพนี้
+How your own room and the model fit together	ห้องจริงของคุณกับโมเดลอยู่ร่วมกันอย่างไร
+It asks for your OK in the ModelDive window	จะขอให้คุณอนุญาตในหน้าต่าง ModelDive
+It begins with noise and takes a little of it away at every step, until the picture is there	เริ่มจากนอยส์ แล้วเอาออกทีละน้อยในทุกขั้น จนกลายเป็นภาพ
+It fears water, so folding pulls it inside.	มันไม่ชอบน้ำ การพับจึงดึงมันเข้าไปข้างใน
+It is happy in water, so it stays on the outside.	มันชอบน้ำ จึงอยู่ด้านนอก
+It knows the place you are in and the part you chose	รู้ว่าคุณอยู่ที่ไหนและเลือกส่วนใดไว้
+Its partner on the other strand: {} ({}).	คู่ของมันบนอีกสายหนึ่ง: {} ({})
+Its reverse complement: the same piece read from the other end.	ลำดับคู่สมแบบย้อนกลับ: ชิ้นเดียวกันแต่อ่านจากอีกปลายหนึ่ง
+Journey	การเดินทาง
+Keep it fixed where it is	ตรึงไว้ตรงที่เดิม
+Keep models side by side and join their parts	วางโมเดลไว้ข้างกันแล้วเชื่อมส่วนต่างๆ เข้าด้วยกัน
+Keep this run and see the next one beside it	เก็บการรันนี้ไว้ แล้วดูครั้งถัดไปข้างๆ กัน
+Labels, with their rows: {}	ป้ายกำกับ พร้อมจำนวนแถว: {}
+Large cities and where they are on the globe, as three numbers.	เมืองใหญ่และตำแหน่งบนลูกโลก เป็นตัวเลขสามตัว
+Let it turn slowly by itself	ให้หมุนเองช้าๆ
+Let it work on what goes in, and watch	ให้โมเดลทำงานกับอินพุต แล้วเฝ้าดู
+Letter {} of this strand: {} ({}).	ตัวอักษรที่ {} ของสายนี้: {} ({})
+Letters that often stand together are joined	ตัวอักษรที่มักอยู่ติดกันจะถูกรวมเข้าด้วยกัน
+Ligase	ไลเกส
+Ligase: it seals the gaps between the pieces into one unbroken strand.	ไลเกส: ปิดรอยต่อระหว่างชิ้นต่างๆ ให้เป็นสายเดียวที่ไม่ขาดตอน
+Likeness is measured by: {}. Placed by {}.	วัดความคล้ายด้วย: {} จัดตำแหน่งด้วย {}
+Make it comfortable for you	ปรับให้สบายสำหรับคุณ
+Mutation	การกลายพันธุ์
+Named colours, each with its red, green and blue from 0 to 255.	สีที่มีชื่อ แต่ละสีมีค่าแดง เขียว และน้ำเงินตั้งแต่ 0 ถึง 255
+No value	ไม่มีค่า
+One Okazaki fragment.	ชิ้นส่วนโอคาซากิหนึ่งชิ้น
+One copy of the piece. After this step the tube holds {} of them.	สำเนาหนึ่งชุดของชิ้น DNA หลังขั้นนี้ในหลอดจะมี {} ชุด
+One part alone	ส่วนเดียวเท่านั้น
+One part of what you were looking at, by itself	ส่วนหนึ่งของสิ่งที่คุณดูอยู่ แยกออกมาเดี่ยวๆ
+One strand of the piece, loose in the hot water.	สายหนึ่งของชิ้น DNA ลอยอิสระอยู่ในน้ำร้อน
+One turn of the double helix: two backbones winding round each other, with a pair of bases on every rung.	หนึ่งรอบของเกลียวคู่: แกนสองแกนพันรอบกัน มีคู่เบสอยู่ที่บันไดทุกขั้น
+One word back or on	ย้อนหรือเดินหน้าหนึ่งคำ
+Only one kind of part, such as the experts	เฉพาะส่วนชนิดเดียว เช่น expert
+Open or fold the parts of a layer	กางหรือพับส่วนต่างๆ ของเลเยอร์
+Other groups	กลุ่มอื่น
+P	P
+PAM	PAM
+PCR	PCR
+Press Home again to leave this place	กด “หน้าแรก” อีกครั้งเพื่อออกจากที่นี่
+Press again to go home	กดอีกครั้งเพื่อกลับหน้าแรก
+Put the model on your table or floor	วางโมเดลบนโต๊ะหรือพื้นของคุณ
+Put what is chosen out of sight	ซ่อนส่วนที่เลือก
+RNA polymerase	RNA พอลิเมอเรส
+RNA polymerase: it holds the bubble open, reads one strand and threads the new RNA out behind it.	RNA พอลิเมอเรส: เปิดสาย DNA ให้แยกกันไว้ อ่านสายหนึ่ง แล้วปล่อย RNA สายใหม่ออกมาด้านหลัง
+Remember how things stand now	จำสภาพตอนนี้ไว้
+Remember this part to come back to it	จำส่วนนี้ไว้เพื่อกลับมาดูอีก
+Remove a letter	ลบตัวอักษร
+Restriction digest and gel	การตัดด้วยเอนไซม์ตัดจำเพาะและเจล
+Rows unlike their group: {}	แถวที่ไม่เหมือนกลุ่มของมัน: {}
+Run a process of life	เริ่มกระบวนการของสิ่งมีชีวิต
+See the whole from outside again	ดูทั้งหมดจากภายนอกอีกครั้ง
+Set up the assistant once in the ModelDive window	ตั้งค่าผู้ช่วยหนึ่งครั้งในหน้าต่าง ModelDive
+Short English sentences about animals, food, music and space, to see whether the ones about the same thing end up together.	ประโยคภาษาอังกฤษสั้นๆ เกี่ยวกับสัตว์ อาหาร ดนตรี และอวกาศ เพื่อดูว่าประโยคที่พูดเรื่องเดียวกันจะมาอยู่ด้วยกันไหม
+Short lessons with moving pictures	บทเรียนสั้นๆ พร้อมภาพเคลื่อนไหว
+Short messages from customers, sorted by what they ask for.	ข้อความสั้นจากลูกค้า จัดตามเรื่องที่ขอ
+Show as a map	แสดงเป็นแผนที่
+Show as a table	แสดงเป็นตาราง
+Show only what is chosen	แสดงเฉพาะที่เลือก
+Slower	ช้าลง
+Splicing	การตัดต่อ RNA
+Stand among the parts, one layer at a time	ยืนอยู่ท่ามกลางส่วนต่างๆ ทีละเลเยอร์
+Stand among the parts; walk away from them to come out	ยืนอยู่ท่ามกลางส่วนต่างๆ เดินห่างออกมาเพื่อออก
+Step by step, worked out from the letters	ทีละขั้น คำนวณจากตัวอักษร
+Step out and see the whole	ออกมาข้างนอกแล้วดูทั้งหมด
+T: thymine	T: ไทมีน
+TATA box	กล่องทาทา (TATA box)
+Take the headset off the model and go back to the page	นำเฮดเซ็ตออกจากโมเดลแล้วกลับไปที่หน้าเว็บ
+Taken out by hand: {}	แถวที่ตัดออกด้วยมือ: {}
+The A site: where a new tRNA arrives and is checked against the codon.	ตำแหน่ง A: จุดที่ tRNA ใหม่เข้ามาและถูกตรวจเทียบกับโคดอน
+The DNA Cas9 is aimed at.	DNA ที่เป็นเป้าหมายของ Cas9
+The DNA with the words the enzymes look for marked on it.	DNA ที่ทำเครื่องหมายคำที่เอนไซม์มองหาไว้
+The E site: where a tRNA that has given up its amino acid leaves.	ตำแหน่ง E: จุดที่ tRNA ซึ่งส่งกรดอะมิโนไปแล้วออกไป
+The P site: where the tRNA holding the growing chain sits.	ตำแหน่ง P: จุดที่ tRNA ซึ่งถือสายที่กำลังยาวขึ้นอยู่
+The PAM tag that lets Cas9 cut.	ส่วน PAM ที่ทำให้ Cas9 ตัดได้
+The PAM: any base, then two G's. Cas9 will not cut without it, which is what keeps it off its own guide-making DNA.	PAM: เบสใดก็ได้หนึ่งตัว ตามด้วย G สองตัว ถ้าไม่มี PAM แล้ว Cas9 จะไม่ตัด จึงไม่ไปตัด DNA ที่ใช้สร้าง RNA นำทางของตัวเอง
+The TATA box: a short word in the DNA that says a gene begins nearby. The polymerase holds on here.	กล่องทาทา: คำสั้นๆ ใน DNA ที่บอกว่ามียีนเริ่มต้นอยู่ใกล้ๆ พอลิเมอเรสจะเกาะตรงนี้
+The amino acid this tRNA carries: {} ({}). The codon {} asks for it.	กรดอะมิโนที่ tRNA นี้พามา: {} ({}) โคดอนที่เรียกหามันคือ {}
+The bars on a card, from low to high: {}	แถบบนการ์ด จากต่ำไปสูง: {}
+The body of the tRNA: one folded RNA strand, shaped like an L.	ตัวของ tRNA: RNA สายเดียวที่พับเป็นรูปตัว L
+The break Cas9 made.	รอยขาดที่ Cas9 ทำไว้
+The calculation itself, step by step	ตัวการคำนวณเอง ทีละขั้น
+The cap: a modified G stuck on the front of the copy. The ribosome looks for it.	แคป: G ที่ถูกดัดแปลงแล้วติดไว้ที่ต้นสำเนา ไรโบโซมจะมองหามัน
+The colour is the group found by likeness.	สีคือกลุ่มที่พบจากความคล้ายกัน
+The colour is: {}.	สีแสดง: {}
+The cutting half of Cas9: two blades, one for each strand, which is why the break goes clean through.	ส่วนที่ใช้ตัดของ Cas9: ใบมีดสองใบ ใบละหนึ่งสาย จึงตัดขาดทั้งสองสาย
+The gel: an electric current pulls the pieces through a mesh. Short pieces slip through faster, so they end up further down.	เจล: กระแสไฟฟ้าดึงชิ้น DNA ผ่านตาข่าย ชิ้นสั้นลอดไปได้เร็วกว่า จึงไปอยู่ต่ำกว่า
+The gene in its double helix. The lower strand is the one the polymerase reads.	ยีนในเกลียวคู่ สายล่างคือสายที่พอลิเมอเรสอ่าน
+The guide RNA: twenty letters written to match this one place in the whole genome.	RNA นำทาง: ยี่สิบตัวอักษรที่เขียนให้ตรงกับจุดนี้จุดเดียวในทั้งจีโนม
+The language of everything you read here	ภาษาของทุกอย่างที่คุณอ่านที่นี่
+The large subunit of the ribosome: it ties each new amino acid to the chain and lets the chain out through a tunnel.	หน่วยย่อยใหญ่ของไรโบโซม: ต่อกรดอะมิโนตัวใหม่เข้ากับสาย แล้วปล่อยสายออกทางอุโมงค์
+The larger cards are the most typical rows of their group.	การ์ดใบใหญ่คือแถวที่เป็นตัวแทนของกลุ่มได้ดีที่สุด
+The letter that was changed, added or removed. Everything the change did to the protein follows from here.	ตัวอักษรที่ถูกเปลี่ยน เพิ่ม หรือลบ ทุกอย่างที่เกิดกับโปรตีนเริ่มจากตรงนี้
+The letter that was changed.	ตัวอักษรที่ถูกเปลี่ยน
+The light that runs along the lines	แสงที่วิ่งไปตามเส้น
+The messenger RNA as it is written: the same letters as the upper strand, with U in place of T.	mRNA ขณะถูกสร้าง: ตัวอักษรเหมือนสายบน แต่ใช้ U แทน T
+The messenger RNA, read three letters at a time.	mRNA ที่ถูกอ่านทีละสามตัวอักษร
+The names written on the parts	ชื่อที่เขียนไว้บนส่วนต่างๆ
+The number picks a row of values: that is what the model reads	หมายเลขใช้เลือกค่าหนึ่งแถว: นั่นคือสิ่งที่โมเดลอ่าน
+The other strand: the heat has broken every hydrogen bond between them.	อีกสายหนึ่ง: ความร้อนทำลายพันธะไฮโดรเจนระหว่างสองสายหมดแล้ว
+The picture is cut into tiles, and the words look at them to find the answer	ภาพถูกตัดเป็นช่องเล็กๆ แล้วคำต่างๆ จะมองช่องเหล่านั้นเพื่อหาคำตอบ
+The picture is cut into tiles. Each floor is one layer in which the tiles look at each other	ภาพถูกตัดเป็นช่องเล็กๆ แต่ละชั้นคือหนึ่งเลเยอร์ที่ช่องต่างๆ มองกันและกัน
+The piece of DNA being copied, between the two primers.	ชิ้น DNA ที่กำลังถูกคัดลอก อยู่ระหว่างไพรเมอร์สองตัว
+The poly-A tail: a long run of A's that keeps the copy alive longer in the cell.	หางพอลิเอ: A ที่เรียงต่อกันยาวๆ ช่วยให้สำเนาอยู่ในเซลล์ได้นานขึ้น
+The position must lie in 1–{}	ตำแหน่งต้องอยู่ระหว่าง 1–{}
+The raw RNA copy of the gene, exons and introns together.	สำเนา RNA ดิบของยีน มีทั้งเอกซอนและอินทรอน
+The same input once more	รันอินพุตเดิมอีกครั้ง
+The second backbone, running the opposite way to the first.	แกนที่สอง ซึ่งวิ่งสวนทางกับแกนแรก
+The sequence after the change.	ลำดับหลังการเปลี่ยนแปลง
+The sequence as it was.	ลำดับเดิมก่อนเปลี่ยน
+The sequence you have.	ลำดับที่คุณมีอยู่
+The small subunit: it holds the messenger RNA and checks that each tRNA really fits the codon.	หน่วยย่อยเล็ก: จับ mRNA ไว้และตรวจว่า tRNA แต่ละตัวเข้าคู่กับโคดอนจริงไหม
+The small tiles are the other rows.	แผ่นเล็กๆ คือแถวที่เหลือ
+The sound flows from one side to the other, and each layer hears more of what it means	เสียงไหลจากด้านหนึ่งไปอีกด้าน และแต่ละเลเยอร์จะเข้าใจความหมายมากขึ้น
+The sugar-and-phosphate backbone: the rail the bases hang from.	แกนน้ำตาล-ฟอสเฟต: รางที่เบสเกาะอยู่
+The twenty letters the guide RNA matches.	ยี่สิบตัวอักษรที่ RNA นำทางจับคู่ด้วย
+The whole set has {} rows; a part of them is here.	ชุดเต็มมี {} แถว ที่นี่แสดงเพียงบางส่วน
+There is no process called {}	ไม่มีกระบวนการชื่อ {}
+Thinking	กำลังคิด
+This intron is being cut out now.	อินทรอนนี้กำลังถูกตัดออก
+This is the TATA box of the promoter.	นี่คือกล่องทาทาของโพรโมเตอร์
+This is the codon being read now.	นี่คือโคดอนที่กำลังถูกอ่าน
+This is the start codon, AUG.	นี่คือโคดอนเริ่มต้น AUG
+This is the stop codon: no amino acid fits it.	นี่คือโคดอนหยุด: ไม่มีกรดอะมิโนตัวใดเข้าคู่
+This letter has no partner of its own.	ตัวอักษรนี้ไม่มีคู่
+This part is the gene that is copied.	ส่วนนี้คือยีนที่ถูกคัดลอก
+This piece is an exon and stays in the finished copy.	ส่วนนี้คือเอกซอน และจะอยู่ต่อในสำเนาที่เสร็จแล้ว
+This piece is an intron and will be cut out.	ส่วนนี้คืออินทรอน และจะถูกตัดออก
+Transcription	การถอดรหัส
+Travel with a word up through the layers	เดินทางไปกับคำหนึ่งขึ้นไปผ่านเลเยอร์ต่างๆ
+Turn it up or down and run again	เพิ่มหรือลดแล้วรันใหม่
+Typical of its group: among the closest to its middle	เป็นตัวแทนของกลุ่ม: อยู่ใกล้ใจกลางกลุ่มที่สุดกลุ่มหนึ่ง
+Typical rows: {}	แถวที่เป็นตัวแทน: {}
+U: uracil, in RNA	U: ยูราซิล พบใน RNA
+Unlike its group: {} of the {} rows most like it are in “{}”	ไม่เหมือนกลุ่มของมัน: แถวที่คล้ายมันที่สุด {2} แถว มี {1} แถวอยู่ใน “{3}”
+Unusual: it stands far from every other row	ผิดปกติ: อยู่ห่างจากแถวอื่นทั้งหมด
+What can I do	ฉันทำอะไรได้บ้าง
+What does this part do?	ส่วนนี้ทำหน้าที่อะไร?
+What goes in is on the left. It passes through one layer after the other, and the answer comes out on the right	อินพุตอยู่ทางซ้าย ผ่านเลเยอร์ไปทีละเลเยอร์ แล้วคำตอบออกมาทางขวา
+What the colours stand for	แต่ละสีหมายถึงอะไร
+What you can do with what is in front of you	สิ่งที่คุณทำได้กับสิ่งที่อยู่ตรงหน้า
+Where both strands are cut: three bases in from the PAM. The cell must now repair it.	จุดที่สายทั้งสองถูกตัด: ห่างจาก PAM เข้ามาสามเบส ตอนนี้เซลล์ต้องซ่อมแซม
+Which parts the answer depended on most	คำตอบขึ้นอยู่กับส่วนใดมากที่สุด
+Why is the answer this one?	ทำไมจึงได้คำตอบนี้?
+Write your own question	เขียนคำถามของคุณเอง
+You are outside again	คุณกลับออกมาข้างนอกแล้ว
+Your text, letter by letter	ข้อความของคุณ ทีละตัวอักษร
+a few words and {} numbers	คำสั้นๆ กับตัวเลข {} ตัว
+a few words and {} numbers, with a label	คำสั้นๆ กับตัวเลข {} ตัว พร้อมป้ายกำกับ
+a long text	ข้อความยาว
+a long text with a label	ข้อความยาวพร้อมป้ายกำกับ
+a picture	ภาพ
+a picture with a label	ภาพพร้อมป้ายกำกับ
+a short text	ข้อความสั้น
+a short text with a label	ข้อความสั้นพร้อมป้ายกำกับ
+a sound	เสียง
+a sound with a label	เสียงพร้อมป้ายกำกับ
+adenine	อะดีนีน
+base {}	เบส {}
+blades	ใบมีด
+cap	แคป
+cut	รอยตัด
+cytosine	ไซโทซีน
+frameshift	เฟรมชิฟต์
+gel	เจล
+guanine	กวานีน
+intron	อินทรอน
+intron being cut	อินทรอนที่กำลังถูกตัด
+large subunit	หน่วยย่อยใหญ่
+missense	มิสเซนส์
+nonsense	นอนเซนส์
+one point of a network, linked to others	หนึ่งจุดของเครือข่ายที่เชื่อมกับจุดอื่น
+pair number	คู่ที่
+pieces in all	ชิ้นทั้งหมด
+poly-A	พอลิเอ
+site	ตำแหน่งตัด
+small subunit	หน่วยย่อยเล็ก
+start codon lost	โคดอนเริ่มต้นหายไป
+thymine	ไทมีน
+unknown base	เบสที่ไม่รู้จัก
+uracil	ยูราซิล
+values in {} columns	ค่าใน {} คอลัมน์
+{} bases	{} เบส
+{} bp	{} bp
+{} buried pairs	{} คู่ที่ฝังอยู่ข้างใน
+{} copies	{} สำเนา
+{} letters	{} ตัวอักษร
+{} numbers with a label	ตัวเลข {} ตัวพร้อมป้ายกำกับ
+{} of the anticodon. It pairs with the codon's own base, which is how the right amino acid is chosen.	{} ของแอนติโคดอน จับคู่กับเบสของโคดอน จึงเลือกกรดอะมิโนได้ถูกตัว
+{} rows. One row is {}.	{} แถว หนึ่งแถวคือ{}
+{}, with the rows of each: {}	{} พร้อมจำนวนแถวของแต่ละกลุ่ม: {}
+Protein synthesis	การสังเคราะห์โปรตีน

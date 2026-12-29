@@ -27,7 +27,7 @@ fn specs() -> Vec<ActionSpec> {
 pub fn capabilities() -> Vec<Capability> {
     specs()
         .into_iter()
-        .map(|a| Capability { name: a.name.to_string(), version: VERSION, title: a.label.to_string(), description: a.description.to_string(), output: super::spec::object(&a.result), params: a.params, long: false, read_only: a.read_only, open_world: false, writes: false, needs_model: false, kinds: Vec::new(), view: None })
+        .map(|a| Capability { name: a.name.to_string(), version: VERSION, title: a.label.to_string(), description: a.description.to_string(), output: super::spec::object(&a.result), params: a.params, long: false, read_only: a.read_only, open_world: false, writes: false, needs_model: false, model_optional: false, kinds: Vec::new(), view: None })
         .collect()
 }
 

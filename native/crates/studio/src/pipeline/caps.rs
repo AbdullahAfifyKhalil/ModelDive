@@ -42,7 +42,7 @@ fn specs() -> Vec<(ActionSpec, bool)> {
 pub fn capabilities() -> Vec<Capability> {
     specs()
         .into_iter()
-        .map(|(a, writes)| Capability { name: a.name.to_string(), version: VERSION, title: a.label.to_string(), description: a.description.to_string(), output: crate::catalog::spec::object(&a.result), params: a.params, long: a.long, read_only: a.read_only, open_world: false, writes, needs_model: false, kinds: Vec::new(), view: None })
+        .map(|(a, writes)| Capability { name: a.name.to_string(), version: VERSION, title: a.label.to_string(), description: a.description.to_string(), output: crate::catalog::spec::object(&a.result), params: a.params, long: a.long, read_only: a.read_only, open_world: false, writes, needs_model: false, model_optional: false, kinds: Vec::new(), view: None })
         .collect()
 }
 

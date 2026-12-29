@@ -53,7 +53,7 @@ pub fn capabilities() -> Vec<Capability> {
     specs()
         .into_iter()
         .chain(crate::xr::query::specs().into_iter().map(|a| if a.name == "spaces.tokenize" { a } else { a.kinds(TG) }))
-        .map(|a| Capability { name: a.name.to_string(), version: VERSION, title: a.label.to_string(), description: a.description.to_string(), output: object(&a.result), params: a.params, long: a.long, read_only: a.read_only, open_world: false, writes: false, needs_model: true, kinds: a.kinds.to_vec(), view: None })
+        .map(|a| Capability { name: a.name.to_string(), version: VERSION, title: a.label.to_string(), description: a.description.to_string(), output: object(&a.result), params: a.params, long: a.long, read_only: a.read_only, open_world: false, writes: false, needs_model: true, model_optional: false, kinds: a.kinds.to_vec(), view: None })
         .collect()
 }
 

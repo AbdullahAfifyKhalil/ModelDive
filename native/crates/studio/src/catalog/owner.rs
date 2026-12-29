@@ -338,7 +338,7 @@ impl Owner {
             let cap = meta.find(&name).cloned().ok_or_else(|| CallError::new("not_found", format!("no capability named {name}; GET /v1/capabilities lists them")))?;
             super::spec::validate(&cap.params, &args).map_err(CallError::bad)?;
             let kind = s.ctx.model.as_ref().map(|m| m.kind);
-            if cap.needs_model && kind.is_none() {
+            if cap.needs_model && !cap.model_optional && kind.is_none() {
                 return Err(CallError::new("no_model", "no model is open; call model.open first"));
             }
             if !cap.applies(kind) {

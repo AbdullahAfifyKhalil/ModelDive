@@ -120,7 +120,7 @@ pub fn capabilities(views: &[ViewInfo]) -> Vec<Capability> {
             read_only: a.spec.read_only,
             open_world: a.open_world,
             writes: a.writes,
-            needs_model: a.needs_model,
+            needs_model: a.needs_model, model_optional: false,
             kinds: a.spec.kinds.to_vec(),
             view: None,
         })

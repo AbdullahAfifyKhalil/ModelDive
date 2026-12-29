@@ -55,8 +55,10 @@ pub struct Capability {
     pub open_world: bool,
     /// Writes a file at a path the caller gives (refuses to overwrite unless asked).
     pub writes: bool,
-    /// Needs an open model.
+    /// Works on the open model.
     pub needs_model: bool,
+    /// It takes the open model when there is one, and runs without (its page is useful with none).
+    pub model_optional: bool,
     /// Model kinds it is for (slugs of `spec::KINDS`); empty = every kind.
     pub kinds: Vec<&'static str>,
     /// For view actions: (view name, action name).
@@ -70,7 +72,7 @@ impl Capability {
     /// Does it apply with this model open (None: nothing open)?
     pub fn applies(&self, kind: Option<ModelKind>) -> bool {
         match kind {
-            None => !self.needs_model,
+            None => !self.needs_model || self.model_optional,
             Some(k) => self.kinds.is_empty() || self.kinds.contains(&spec::kind_slug(k)),
         }
     }
@@ -167,8 +169,9 @@ pub fn build(views: &[ViewInfo]) -> Vec<Capability> {
                     || (v.name == "Agent lab" && a.name == "ab_run")
                     || (v.name == "Benchmark" && a.name == "start"),
                 writes,
-                // The Architecture map's examples and live watching need none, the open model's parts do.
-                needs_model: !v.without_model || (v.name == "Architecture map" && matches!(a.name, "model" | "open_tensor" | "open_layer")),
+                // The Architecture map's examples and live watching, headset mode and Upstream need no model.
+                needs_model: !(v.name == "Headset" || v.name == "Models" || v.name == "Upstream" || (v.name == "Architecture map" && !matches!(a.name, "model" | "open_tensor" | "open_layer"))),
+                model_optional: v.without_model && v.name != "Architecture map",
                 kinds,
                 view: Some((v.name, a.name)),
             });

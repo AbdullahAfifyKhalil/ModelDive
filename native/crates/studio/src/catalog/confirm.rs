@@ -248,7 +248,7 @@ mod tests {
     use modeldive_core::obj;
 
     fn cap(name: &str, read_only: bool, writes: bool, open_world: bool) -> Capability {
-        Capability { name: name.into(), version: 1, title: name.into(), description: String::new(), params: Vec::new(), output: Json::Null, long: false, read_only, open_world, writes, needs_model: false, kinds: Vec::new(), view: None }
+        Capability { name: name.into(), version: 1, title: name.into(), description: String::new(), params: Vec::new(), output: Json::Null, long: false, read_only, open_world, writes, needs_model: false, model_optional: false, kinds: Vec::new(), view: None }
     }
 
     #[test]

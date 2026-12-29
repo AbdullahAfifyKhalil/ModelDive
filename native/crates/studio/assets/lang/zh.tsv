@@ -696,7 +696,7 @@ Column	列
 Columns	列
 Common datasets	常用数据集
 Conversations	对话
-Conversations found in “{}”: {} rows, {} turns on average, {} with a system prompt.	“{}”中有对话：{} 行，平均 {} 轮，{} 条带系统提示。
+Conversations found in “{}”: {} rows, {} turns on average, {} with a system prompt.	“{}”中有对话：{} 行，平均 {} 轮，{} 条带系统提示词。
 Could not download it	无法下载
 Counting	正在统计
 Counting tokens	正在统计词元
@@ -767,7 +767,7 @@ std	标准差
 tokens on average	平均词元数
 turns on average	平均轮数
 values	值
-with a system prompt	带系统提示
+with a system prompt	带系统提示词
 words on average	平均单词数
 {} columns	{} 列
 {} messages	{} 条消息
@@ -944,7 +944,7 @@ Always choosing the single most likely next token.	总是选择可能性最大�
 An 8-bit GGUF format: blocks of 32 weights with one 16-bit scale.	一种 8 位 GGUF 格式：每块 32 个权重，配一个 16 位缩放因子。
 An SAE maps a hidden state to a much wider, mostly-zero code and back. Its features are often easier to interpret than single neurons.	SAE 把隐藏状态映射到宽得多、几乎全为零的编码，再映射回来。它的特征往往比单个神经元更容易解释。
 An animated course about the open model, built from its own numbers, with a glossary of every term	一门关于已打开模型的动画课程，用它自己的数字构建，并附带每个术语的词汇表
-An attention head that continues patterns: after seeing "A B … A", it predicts B.	一种延续模式的注意力头：看到 "A B … A" 后，它会预测 B。
+An attention head that continues patterns: after seeing "A B … A", it predicts B.	一种延续模式的注意力头：看到“A B … A” 后，它会预测 B。
 An exact way of computing attention in tiles that never stores the full n×n score matrix.	一种按块精确计算注意力的方法，从不存储完整的 n×n 分数矩阵。
 Applying the final norm and unembedding to the residual stream after each layer shows how the prediction forms: often vague early, sharpening in the late layers.	在每一层之后把最终归一化和反嵌入应用到残差流上，就能看到预测如何形成：早期往往模糊，在后面几层变得清晰。
 At inference the stored mean and variance are used, so batch norm becomes a fixed scale and shift that can be folded into the preceding convolution.	推理时使用存储的均值和方差，批归一化就变成固定的缩放和平移，可以并入前面的卷积。
@@ -1079,7 +1079,7 @@ It attends to the token that followed an earlier copy of the current token. Indu
 It compares directions while ignoring length, which suits embeddings: words used alike have high cosine similarity even if their vectors differ in size.	它比较方向而忽略长度，这很适合嵌入：用法相近的词即使向量长度不同，余弦相似度也很高。
 It has V rows of width d. Reading it is a lookup, not a multiplication. The same kind of matrix, transposed, often turns the last hidden state back into scores over the vocabulary.	它有 V 行，每行宽 d。读取它是查表，而不是乘法。同类的矩阵转置后，常常把最后的隐藏状态变回词表上的分数。
 It is a transformer: {} layers stacked one on top of another, each working on vectors of {} numbers.	这是一个 Transformer：{} 层叠在一起，每层处理由 {} 个数组成的向量。
-It is dominated by prefill, so it grows with prompt length.	它主要取决于预填充，因此随提示长度增长。
+It is dominated by prefill, so it grows with prompt length.	它主要取决于预填充，因此随提示词长度增长。
 It streams blocks of keys and values through fast on-chip memory and keeps a running softmax. Results are identical, while memory traffic, the real bottleneck, drops sharply.	它让一块块键和值流过芯片上的高速存储器，并维护一个滚动的 softmax。结果完全相同，而真正的瓶颈——内存流量——大幅下降。
 It uses {} cells: gates, values between 0 and 1, decide at every step what to forget, what to store and what to pass on.	它使用 {} 单元：门的取值在 0 到 1 之间，在每一步决定忘掉什么、存下什么、传递什么。
 Its block is gated: one projection, through SiLU, decides how much of another projection passes.	它的块带有门控：一个投影经过 SiLU，决定另一个投影能通过多少。
@@ -1130,7 +1130,7 @@ Next scene	下一个场景
 Normalisation keeps the numbers in a stable range from layer to layer. It is computed per position over the hidden dimensions.	归一化让数值在层与层之间保持在稳定范围内。它针对每个位置、在隐藏维度上计算。
 Normalising each channel with statistics gathered over a batch during training.	在训练中用一个批次的统计量对每个通道做归一化。
 Normalising the input of each block rather than its output.	对每个块的输入而不是输出做归一化。
-Often found as the difference between mean activations on two contrasting prompt sets; adding it with a scale shifts style or topic without retraining.	通常取两组相反提示上平均激活的差；按一定比例加上它，就能在不重新训练的情况下改变风格或话题。
+Often found as the difference between mean activations on two contrasting prompt sets; adding it with a scale shifts style or topic without retraining.	通常取两组相反提示词上平均激活的差；按一定比例加上它，就能在不重新训练的情况下改变风格或话题。
 One backward pass costs about twice a forward pass and gives the gradient for all parameters at once.	一次反向传播的代价约为两次前向传播，并一次性给出所有参数的梯度。
 One block of the stack: attention followed by a feed-forward network.	堆叠中的一个块：注意力之后接一个前馈网络。
 One hidden unit: a weighted sum of inputs followed by an activation.	一个隐藏单元：输入的加权和，再经过一个激活函数。
@@ -1152,12 +1152,12 @@ Positional encoding	位置编码
 Positions	位置
 Pre-norm	前置归一化
 Prefill	预填充
-Prefill runs all prompt tokens in parallel, so it is limited by compute rather than memory and is many times faster per token than decoding.	预填充并行处理提示中的所有词元，因此受限于计算而非内存，按词元算比解码快很多倍。
+Prefill runs all prompt tokens in parallel, so it is limited by compute rather than memory and is many times faster per token than decoding.	预填充并行处理提示词中的所有词元，因此受限于计算而非内存，按词元算比解码快很多倍。
 Previous scene	上一个场景
 Probability distribution	概率分布
 Probe	探针
 Processing a sequence step by step, carrying a state from one step to the next.	逐步处理一个序列，并把状态从一步带到下一步。
-Processing the whole prompt at once before the first new token is written.	在写出第一个新词元之前，一次性处理整个提示。
+Processing the whole prompt at once before the first new token is written.	在写出第一个新词元之前，一次性处理整个提示词。
 Q8_0 is close to lossless and about 8.5 bits per weight. It is often the reference against which smaller formats are measured.	Q8_0 几乎无损，每个权重约 8.5 位。它常被当作衡量更小格式的参照。
 Quantisation	量化
 Query	查询
@@ -1175,12 +1175,12 @@ Residual stream	残差流
 RoPE base (theta)	RoPE 基数（theta）
 Rotary position embedding: rotating queries and keys by an angle proportional to their position.	旋转位置嵌入：把查询和键旋转一个与其位置成正比的角度。
 Router	路由器
-Run a clean and a corrupted prompt, swap in one component's activation, and measure how much the answer recovers. It locates where information is carried.	运行一个干净的提示和一个被破坏的提示，替换某个组件的激活，再测量答案恢复了多少。这样就能找到信息在哪里传递。
+Run a clean and a corrupted prompt, swap in one component's activation, and measure how much the answer recovers. It locates where information is carried.	运行一个干净的提示词和一个被破坏的提示词，替换某个组件的激活，再测量答案恢复了多少。这样就能找到信息在哪里传递。
 Running several attention heads in parallel and combining their outputs.	并行运行多个注意力头，并合并它们的输出。
 Sampling from the smallest set of tokens whose probabilities add up to p.	从概率之和达到 p 的最小词元集合中采样。
 Sampling gives varied, natural text. Temperature, top-k, top-p and min-p reshape or trim the distribution before the draw.	采样能产生多样、自然的文本。温度、top-k、top-p 和 min-p 会在抽取前重塑或裁剪分布。
 Sampling only from the k most likely tokens.	只从可能性最大的 k 个词元中采样。
-Scores depend on prompt format and scoring rules, and popular benchmarks can leak into training data, so small differences are often noise.	分数取决于提示格式和评分规则，热门基准还可能泄漏进训练数据，所以细小的差距往往只是噪声。
+Scores depend on prompt format and scoring rules, and popular benchmarks can leak into training data, so small differences are often noise.	分数取决于提示词格式和评分规则，热门基准还可能泄漏进训练数据，所以细小的差距往往只是噪声。
 Scores for future positions are set to −∞ before the softmax, so their weights are zero. This lets a decoder be trained on whole sequences while still predicting each token from the past alone.	未来位置的分数在 softmax 之前被设为 −∞，因此它们的权重为零。这样解码器可以在整段序列上训练，同时每个词元仍只根据过去来预测。
 Search the glossary	搜索词汇表
 See also	另见
@@ -1267,7 +1267,7 @@ The vector a position uses to ask what it is looking for.	一个位置用来询�
 The vector a recurrent network carries from step to step as its memory.	循环网络作为记忆、从一步带到下一步的向量。
 The vocabulary has {} tokens. To the model each token is just an id, a whole number from 0 to {}.	词表有 {} 个词元。对模型来说，每个词元只是一个 id，一个从 0 到 {} 的整数。
 The vocabulary size V sets the height of the embedding table and the width of the output layer. Larger vocabularies make sequences shorter but cost parameters in both.	词表大小 V 决定了嵌入表的高度和输出层的宽度。词表越大，序列越短，但两处都要多花参数。
-The wait between sending a prompt and seeing the first word of the answer.	从发送提示到看到回答第一个词之间的等待时间。
+The wait between sending a prompt and seeing the first word of the answer.	从发送提示词到看到回答第一个词之间的等待时间。
 The weights are stored as {}: about {} bits per weight instead of 16.	权重以 {} 格式存储：每个权重约 {} 位，而不是 16 位。
 The width d of the vectors that flow through the model.	在模型中流动的向量的宽度 d。
 They are grouped into small blocks, each with its own scale, so the file takes {} instead of about {} in bf16.	它们被分成小块，每块有自己的缩放因子，因此文件占 {}，而不是 bf16 下的约 {}。
@@ -1442,7 +1442,7 @@ Open in…	在…中打开
 Patch every layer and position	修补每一层和每个位置
 Record attention again	重新记录注意力
 Route the prompt again	重新路由提示词
-Run the logit lens again	重新运行 logit 透镜
+Run the logit lens again	重新运行 Logit Lens
 Run the prompt live	实时运行提示词
 Running jobs	正在运行的任务
 See it in {}	在{}中查看
@@ -1645,7 +1645,7 @@ The server's answer does not match what was asked, so it was not used.	服务器
 This model is on Hugging Face. Choose how to run it first: stream it into memory, or use hosted inference.	此模型位于 Hugging Face。请先选择运行方式：流式载入内存，或使用托管推理。
 This model runs on Hugging Face servers (hosted inference): use Chat, or Benchmark's comparison.	此模型在 Hugging Face 服务器上运行（托管推理）：请使用聊天或基准测试的对比功能。
 This model stays on Hugging Face	此模型留在 Hugging Face
-This repository is gated: accept its conditions on huggingface.co with your account, then add a token below.	此仓库受限：请用您的账户在 huggingface.co 上接受其条件，然后在下方添加令牌。
+This repository is gated: accept its conditions on huggingface.co with your account, then add a token below.	此仓库受限：请用你的账户在 huggingface.co 上接受其条件，然后在下方添加令牌。
 This repository is private or needs a Hugging Face token with access to it. Add a token below.	此仓库为私有，或需要具有访问权限的 Hugging Face 令牌。请在下方添加令牌。
 Token: from HF_TOKEN (read only)	令牌：来自 HF_TOKEN（只读）
 Token: from the huggingface_hub token file (read only)	令牌：来自 huggingface_hub 令牌文件（只读）
@@ -1658,7 +1658,7 @@ hf_… (kept in the Keychain)	hf_…（保存在钥匙串中）
 read {} of {}	已读取 {} / {}
 read {} of {} ({} more from the cache)	已读取 {} / {}（另有 {} 来自缓存）
 {} files chosen · weights {} (read on demand)	已选 {} 个文件 · 权重 {}（按需读取）
-{} runs on Hugging Face servers (hosted inference). It needs a token and may cost money on your Hugging Face account.	{} 在 Hugging Face 服务器上运行（托管推理）。需要令牌，并可能在您的 Hugging Face 账户上产生费用。
+{} runs on Hugging Face servers (hosted inference). It needs a token and may cost money on your Hugging Face account.	{} 在 Hugging Face 服务器上运行（托管推理）。需要令牌，并可能在你的 Hugging Face 账户上产生费用。
 ★ Starred	★ 已收藏
 ☆ Star	☆ 收藏
 Trending	热门
@@ -1700,7 +1700,7 @@ Most important features (total gain)	最重要的特征（总增益）
 Predict a row	预测一行
 Readable hints (versions, devices, inputs)	可读线索（版本、设备、输入）
 Readable strings	可读字符串
-TREE {} OF {} — THE PATH THIS ROW TAKES	第 {} 棵树，共 {} 棵 — 此行走过的路径
+TREE {} OF {} — THE PATH THIS ROW TAKES	第 {} 棵树，共 {} 棵——此行走过的路径
 The model's answer as {} and {} change; every other feature stays at this row's value. The dot is the row.	{} 和 {} 变化时模型的答案；其他特征保持此行的值。圆点就是此行。
 Trees	树
 Type values or pick a CSV row and see the path through every tree, each feature's part and the decision boundary	输入数值或选择一行 CSV，查看穿过每棵树的路径、每个特征的作用和决策边界
@@ -1789,7 +1789,7 @@ BERT, RoBERTa/XLM-R, DistilBERT, ELECTRA, ALBERT, MPNet, DeBERTa-v2/v3 and Moder
 BLEU and chrF (sacreBLEU-compatible) on FLORES-101 devtest, in the language pair the model translates.	在 FLORES-101 devtest 上的 BLEU 和 chrF（与 sacreBLEU 兼容），使用模型所翻译的语言对。
 BLEU and chrF on WMT14 English→French news test sentences.	WMT14 英语→法语新闻测试句上的 BLEU 和 chrF。
 BLEU and chrF on WMT14 English→German news test sentences.	WMT14 英语→德语新闻测试句上的 BLEU 和 chrF。
-Free prompt	自由提示
+Free prompt	自由提示词
 Generating {} of {}	正在生成 {} / {}
 Greedy: one sequence, the most likely token at each step. Set beams above 1 to keep several candidates.	贪心：只有一个序列，每一步取最可能的词元。把束数设为大于 1 可保留多个候选。
 No usable rows came back from {}	{} 没有返回可用的行
@@ -1831,11 +1831,11 @@ EMBEDDING · pooled output	嵌入 · 池化输出
 HEADS · this layer	注意力头 · 本层
 Loading the image model	正在加载图像模型
 Reading the image model	正在读取图像模型
-Where the chosen patch looks, per layer and head. Click it again to go back to the class token.	所选图块在每一层、每个头中看向哪里。再次点击可回到类别标记。
-Where the class token looks in each layer: the patches it gathers its summary from. Click a patch to follow that patch instead.	类别标记在每一层看向哪里：它从中汇集摘要的图块。点击某个图块可改为跟随它。
+Where the chosen patch looks, per layer and head. Click it again to go back to the class token.	所选图块在每一层、每个头中看向哪里。再次点击可回到类别词元。
+Where the class token looks in each layer: the patches it gathers its summary from. Click a patch to follow that patch instead.	类别词元在每一层看向哪里：它从中汇集摘要的图块。点击某个图块可改为跟随它。
 all heads	所有注意力头
 head	注意力头
-head {} · {}% to the extra tokens · click to show it	头 {} · {}% 给额外标记 · 点击显示
+head {} · {}% to the extra tokens · click to show it	头 {} · {}% 给额外词元 · 点击显示
 {} values · size {}	{} 个值 · 大小 {}
 ViT, DeiT, DINOv2 (with registers, SwiGLU), BEiT and timm vit_*/deit_* image classifiers and encoders (safetensors, PyTorch); the Qwen2.5-VL vision encoder; other designs (Swin, ConvNeXt...) as ONNX graphs	ViT、DeiT、DINOv2（含寄存器、SwiGLU）、BEiT 及 timm vit_*/deit_* 图像分类器与编码器（safetensors、PyTorch）；Qwen2.5-VL 视觉编码器；其他结构（Swin、ConvNeXt…）以 ONNX 图运行
 Activations for a 512-token text	512 个词元文本的激活
@@ -1918,7 +1918,7 @@ State	状态
 State size	状态大小
 The State view is for Mamba and RWKV models; this model mixes tokens with attention.	状态视图适用于 Mamba 和 RWKV 模型；此模型用注意力混合词元。
 The fraction kept depends on the token itself: Δ, computed from the input, decides how much of it to write and how much of the state to forget. Bright cells keep, dark ones forget.	保留的比例取决于词元本身：由输入算出的 Δ 决定写入多少、遗忘多少状态。亮格保留，暗格遗忘。
-The recurrent state per layer over the prompt: which channels remember longest	整段提示中每层的循环状态：哪些通道记得最久
+The recurrent state per layer over the prompt: which channels remember longest	整段提示词中每层的循环状态：哪些通道记得最久
 The state does not grow with the text: the same number of floats at token 10 and token 10 000.	状态不会随文本增长：第 10 个词元和第 10 000 个词元时数值个数相同。
 This model has no attention. Each of its {} layers keeps a state of fixed size, and every new token updates it: memory and time per token stay the same however long the text grows.	此模型没有注意力。它的 {} 层各自保存一个固定大小的状态，每个新词元都会更新它：无论文本多长，每个词元的内存和时间都不变。
 This model has no attention: each layer carries a fixed-size state that every token updates. Channels that keep most of their state per token remember longest; their half-life is how many tokens it takes to forget half.	此模型没有注意力：每层携带一个固定大小的状态，每个词元都会更新它。每个词元保留大部分状态的通道记得最久；它们的半衰期是忘掉一半所需的词元数。
@@ -2017,7 +2017,7 @@ conditional pass {} s · whole step {} s (both passes and the sampler)	条件推
 head {} of {}	第 {} 个头（共 {} 个）
 head {} · conditional pass	第 {} 个头 · 条件推理
 head {} · unconditional pass	第 {} 个头 · 无条件推理
-heads: all, averaged	头：全部，取平均
+heads: all, averaged	注意力头：全部，取平均
 image to image	图生图
 inpainting mask	重绘蒙版
 no mask: choose a mask picture or use the picture's transparency	没有蒙版：选择一张蒙版图片，或使用图片的透明度
@@ -2151,7 +2151,7 @@ Loading the vision-language model	正在加载视觉语言模型
 Reading the vision tower, connector and language model	正在读取视觉塔、连接器和语言模型
 Vision-language models: attach a picture {"file"} to the next message	视觉语言模型：在下一条消息中附上图片 {"file"}
 {} pictures attached	已附加 {} 张图片
-{} tiles · {} prompt tokens · picture encoded in {} ms · prefill {} ms · {} tokens/s	{} 个图块 · 提示 {} 个词元 · 图片编码 {} ms · 预填充 {} ms · 每秒 {} 个词元
+{} tiles · {} prompt tokens · picture encoded in {} ms · prefill {} ms · {} tokens/s	{} 个图块 · 提示词 {} 个词元 · 图片编码 {} ms · 预填充 {} ms · 每秒 {} 个词元
 SmolVLM / Idefics3 answer about pictures (safetensors); for the others only the Qwen2.5-VL vision encoder runs, the full model is inspect only	SmolVLM / Idefics3 可回答图片问题（safetensors）；其他模型 只能运行 Qwen2.5-VL 的视觉编码器；完整模型仅供查看
 A new token was made; restart the server for it to take effect and give clients the new one.	已生成新令牌；重启服务器后生效，并把新令牌交给客户端。
 Arguments as JSON, e.g. {"text": "hello"}	JSON 格式的参数，例如 {"text": "hello"}
@@ -2227,7 +2227,7 @@ Choose the recording	选择录音
 Client tokens become available once the server has been turned on once.	服务器至少开启过一次后才能使用客户端令牌。
 Compare the experts	比较各专家
 Compare with a model	与另一个模型比较
-Cut text into tokens	把文本切成令牌
+Cut text into tokens	把文本切成词元
 Denied automatically in {} s	{} 秒后自动拒绝
 Deny	拒绝
 Done	完成
@@ -2235,7 +2235,7 @@ Expires	到期
 Explain a term	解释术语
 Files: write files at given paths	文件：在指定路径写入文件
 Filter capabilities	筛选功能
-Find a token in the map	在图中查找令牌
+Find a token in the map	在图中查找词元
 Focus a row	聚焦一行
 Last used	上次使用
 Lets other apps and agents use ModelDive on this computer (the Serve view has the details); they need a client token (API clients).	让其他应用和智能体在这台电脑上使用 ModelDive（详情见“服务”视图）；它们需要客户端令牌（API 客户端）。
@@ -2247,7 +2247,7 @@ Modify: workspace, settings, open/close models	修改：工作区、设置、打
 Network: the Hub and hosted inference	网络：Hub 和托管推理
 Never	永不
 New client	新客户端
-No token like “{}” among the points shown	显示的点中没有类似“{}”的令牌
+No token like “{}” among the points shown	显示的点中没有类似“{}”的词元
 Open a layer elsewhere	在别处打开一层
 Open a tensor elsewhere	在别处打开张量
 Open a tensor in Tensors	在“张量”中打开张量
@@ -2271,7 +2271,7 @@ Revoke	吊销
 Routes: GET /v1/models · POST /v1/chat/completions · POST /v1/completions (streaming and logprobs) · POST /tokenize · POST /detokenize · GET /health. One request runs at a time; the rest wait their turn. They need a client token with the run scope, sent as OpenAI clients do (Authorization: Bearer, the API key setting).	路由：GET /v1/models · POST /v1/chat/completions · POST /v1/completions（流式输出与 logprobs）· POST /tokenize · POST /detokenize · GET /health。一次只运行一个请求，其余依次等待。需要具有 run 权限的客户端令牌，按 OpenAI 客户端的方式发送（Authorization: Bearer，即 API 密钥设置）。
 Run: model runs and jobs	运行：模型运行和任务
 Scopes	权限
-Select a token	选择一个令牌
+Select a token	选择一个词元
 Set the context length	设置上下文长度
 Set the text	设置文本
 Show a settings section	显示一部分设置
@@ -2281,7 +2281,7 @@ Status	状态
 Stop listening	停止收听
 The OpenAI-compatible routes answer any program on this computer without a token. Off is safer.	兼容 OpenAI 的路由会无需令牌地回应这台电脑上的任何程序。关闭更安全。
 Token for "{}" — copy it now; it is not shown again.	“{}”的令牌——请现在复制；之后不会再显示。
-Token ids	令牌 ID
+Token ids	词元 ID
 Tokens	令牌
 Transcribe a recording	转写一段录音
 Translate into English	翻译成英文
@@ -2341,7 +2341,7 @@ Use the open model	使用已打开的模型
 What can ModelDive show me about a model?	ModelDive 能让我看到模型的哪些方面？
 What does layer {} head {} do?	第 {1} 层的第 {2} 个头在做什么？
 What does this model look at in a picture?	这个模型在图片里看哪里？
-What is the logit lens?	什么是 logit 透镜？
+What is the logit lens?	什么是 Logit Lens？
 Which heads look at the previous token?	哪些头在看前一个词元？
 Which kind of model should I open to try this?	我该打开哪种模型来试试？
 Which kinds of heads does this model have, and where?	这个模型有哪些类型的头，分别在哪里？
@@ -2387,13 +2387,13 @@ cell row {}, column {}\n{}% of this block's change · click to compare every cel
 How much each block changes each part of the picture. Click a cell to see which parts the model finds alike to it.	每个块对图片每个部分改变了多少。点击一个单元格，查看模型认为哪些部分与之相似。
 Swin attends inside windows: with no cell chosen, each cell's share of the attention its window gives; click a cell to see where it looks inside its window.	Swin 在窗口内计算注意力：未选单元格时，显示每个单元格从其窗口得到的注意力份额；点击单元格可查看它在窗口内看向哪里。
 CHANGE · this block	变化 · 本块
-Input shape — this file does not store one:	输入形状 — 此文件未保存：
+Input shape — this file does not store one:	输入形状——此文件未保存：
 Apply	应用
 A shape of {} numbers, each at least 1	由 {} 个数组成的形状，每个至少为 1
 in use	使用中
 press Apply to use it	按“应用”以使用
 ViT, DeiT, DINOv2 (with registers, SwiGLU), BEiT, Swin and Swin-v2 (transformers and timm) image classifiers and encoders (safetensors, PyTorch); the Qwen2.5-VL vision encoder; other designs as ONNX graphs	ViT, DeiT, DINOv2 (registers, SwiGLU), BEiT, Swin, Swin-v2 (transformers, timm): 图像分类器和编码器 (safetensors, PyTorch); Qwen2.5-VL vision; 其他设计作为 ONNX 图
-ConvNeXt, ConvNeXt-V2 and ResNet (transformers and timm) run natively as image classifiers; EfficientNet, MobileNet and others as ONNX/TFLite/Core ML/... graphs and recognised PyTorch state dicts	ConvNeXt, ConvNeXt-V2, ResNet (transformers, timm): 原生运行为图像分类器; EfficientNet, MobileNet 其他则作为 ONNX/TFLite/Core ML/... 图和可识别的 PyTorch state dict
+ConvNeXt, ConvNeXt-V2 and ResNet (transformers and timm) run natively as image classifiers; EfficientNet, MobileNet and others as ONNX/TFLite/Core ML/... graphs and recognised PyTorch state dicts	ConvNeXt、ConvNeXt-V2 和 ResNet（transformers 与 timm）作为图像分类器原生运行；EfficientNet、MobileNet 等以 ONNX/TFLite/Core ML/... 图和可识别的 PyTorch state dict 形式运行
 1 · SOUND · 16 000 samples a second	1 · 声音 · 每秒 16000 个采样
 1 · read the text	1 · 读取文本
 2 · FRAMES · one vector every 20 ms from the convolution stem	2 · 帧 · 卷积主干每 20 毫秒输出一个向量
@@ -2405,14 +2405,14 @@ ConvNeXt, ConvNeXt-V2 and ResNet (transformers and timm) run natively as image c
 ALIGNMENT · how long each character lasts (from the duration predictor)	对齐 · 每个字符持续多久（来自时长预测器）
 ATTENTION	注意力
 ATTENTION · layer {} · from frame {} ({} s)	注意力 · 第 {} 层 · 来自第 {} 帧（{} 秒）
-CLASS TOKEN · where each layer looks (frequency up, time across)	类别标记 · 每层看向哪里（频率向上，时间横向）
+CLASS TOKEN · where each layer looks (frequency up, time across)	类别词元 · 每层看向哪里（频率向上，时间横向）
 CONFIDENCE · per frame (orange) and per word	置信度 · 每帧（橙色）和每个词
 DECODER INPUT · latent channels per frame, after the flow	解码器输入 · 流之后每帧的潜在通道
 EMBEDDING	嵌入
 FALLBACK: bundled sentences spoken by the system voice (LibriSpeech could not be fetched); not comparable with published scores	备用：系统语音朗读的内置句子（无法获取 LibriSpeech）；不可与公开成绩比较
 Fetching clip {} of {}	正在获取第 {} 段，共 {} 段
 Follow a frame	跟随一帧
-LAYER {} · class token attention, larger	第 {} 层 · 类别标记注意力（放大）
+LAYER {} · class token attention, larger	第 {} 层 · 类别词元注意力（放大）
 LAYERS · each frame's size, last layer on top; click a frame to follow it	层 · 每帧的大小，最后一层在上；点击一帧以跟随
 LibriSpeech could not be fetched and there is no system voice to make the fallback clips.	无法获取 LibriSpeech，也没有系统语音来生成备用片段。
 Listening to clip {} of {}	正在听第 {} 段，共 {} 段
@@ -2463,12 +2463,12 @@ AST and wav2vec 2.0 / HuBERT / WavLM classification and embeddings run natively;
 VITS / MMS-TTS runs natively (deterministic with noise 0); SpeechT5, Bark, Kokoro and the rest not yet	VITS / MMS-TTS 原生运行（噪声为 0 时确定性）；SpeechT5、Bark、Kokoro 等尚不支持
 After layer	该层之后
 Answer tokens (click one; click again for all)	回答的词元（点一个；再点显示全部）
-Ask a question first: the inside view runs the prompt and its answer again with attention and the residual stream recorded.	请先提问：内部视图会重新运行提示和回答，并记录注意力和残差流。
+Ask a question first: the inside view runs the prompt and its answer again with attention and the residual stream recorded.	请先提问：内部视图会重新运行提示词和回答，并记录注意力和残差流。
 Attention to the picture, per layer	各层对图片的注意力
 Comparing with every word's embedding	正在与每个词的嵌入比较
 Connector	连接器
 Conversation	对话
-Dropping prompt words one at a time	逐个去掉提示中的词
+Dropping prompt words one at a time	逐个去掉提示词中的词
 Each image token's residual vector read through the final norm and the output head: the word the language model would say there if it stopped at this layer. Hover a patch for its top five.	每个图像词元的残差向量经最终归一化和输出头读出：语言模型若在这一层停下，会在那里说出的词。悬停在图块上查看前五个。
 Each region is filled with the picture's mean colour in turn and the answer scored again.	依次用图片的平均颜色填充每个区域，并重新给回答打分。
 Global image	全图
@@ -2490,7 +2490,7 @@ The connector's output for each patch beside the text embeddings: the vocabulary
 all	全部
 answer log-probability {}	回答对数概率 {}
 mean {} · best {}	平均 {} · 最佳 {}
-Running the prompt and the answer	正在运行提示和回答
+Running the prompt and the answer	正在运行提示词和回答
 ANLS (1 − normalised edit distance, 0 below 0.5) on DocVQA validation pages.	DocVQA 验证集页面上的 ANLS（1 − 归一化编辑距离，低于 0.5 记 0）。
 Answering question {} of {}	正在回答第 {} 个问题，共 {} 个
 Attention from the answer back to the image tokens, laid on the picture: where each written word looked.	答案回看图像词元的注意力，叠在图片上：每个写出的词看向了哪里。
@@ -2574,7 +2574,7 @@ VALUE ESTIMATE V(s) per step	每步价值估计 V(s)
 {} = {}	{} = {}
 Running an episode	正在运行回合
 Chooses actions from observations (Stable-Baselines3, CleanRL, Decision Transformer).	根据观测选择动作（Stable-Baselines3、CleanRL、Decision Transformer）。
-Stable-Baselines3 PPO/A2C/DQN/SAC/TD3 MLP policies (.zip, with VecNormalize statistics), CleanRL-style state dicts and ONNX policies run in built-in CartPole-v1, MountainCar-v0, Pendulum-v1, Acrobot-v1 (Gymnasium-exact) and a 5x5 grid world; CNN policies and Decision Transformer are inspect only	Stable-Baselines3 PPO/A2C/DQN/SAC/TD3 MLP (.zip, VecNormalize), CleanRL, ONNX → CartPole-v1, MountainCar-v0, Pendulum-v1, Acrobot-v1 (Gymnasium), 5x5 — 在内置环境中运行；CNN 策略和 Decision Transformer 仅可查看
+Stable-Baselines3 PPO/A2C/DQN/SAC/TD3 MLP policies (.zip, with VecNormalize statistics), CleanRL-style state dicts and ONNX policies run in built-in CartPole-v1, MountainCar-v0, Pendulum-v1, Acrobot-v1 (Gymnasium-exact) and a 5x5 grid world; CNN policies and Decision Transformer are inspect only	Stable-Baselines3 的 PPO/A2C/DQN/SAC/TD3 MLP 策略（.zip，含 VecNormalize 统计量）、CleanRL 风格的 state dict 和 ONNX 策略，可在内置的 CartPole-v1、MountainCar-v0、Pendulum-v1、Acrobot-v1（与 Gymnasium 完全一致）和 5x5 网格世界中运行；CNN 策略和 Decision Transformer 仅可查看
 A good forecast is sharp and honest: about 80% of real values should fall inside the 80% band. The Benchmark view measures exactly that, with the CRPS.	好的预测既锐利又诚实：大约 80% 的真实值应落在 80% 区间内。Benchmark 视图用 CRPS 正好衡量这一点。
 AUTOFORMER · trend (moving average) and season, in the context and in the forecast centre	AUTOFORMER · 趋势（移动平均）与季节性，在上下文中和预测中心
 Attention lets every piece of the context compare itself with every other piece, so a peak can find the peak one season earlier.	注意力让上下文的每一段与其他每一段相比较，于是一个峰值能找到一个季节之前的峰值。
@@ -2625,12 +2625,12 @@ bars: the model's 9 quantiles (height = level)	柱：模型的 9 个分位数（
 built-in example (synthetic, hourly)	内置示例（合成，逐小时）
 built-in example (synthetic, monthly)	内置示例（合成，逐月）
 built-in synthetic series	内置合成序列
-bundled synthetic series — not a real score	附带的合成序列 — 不是真实得分
+bundled synthetic series — not a real score	附带的合成序列——不是真实得分
 context the model read	模型读取的上下文
 context {}	上下文 {}
 context: all	上下文：全部
 context: {} value tokens, scale {}	上下文：{} 个数值词元，尺度 {}
-each patch's values (scaled) go through one linear layer and become one vector: a token for the transformer	每个补丁（缩放后）的值经过一个线性层变成一个向量：Transformer 的一个词元
+each patch's values (scaled) go through one linear layer and become one vector: a token for the transformer	每个图块（缩放后）的值经过一个线性层变成一个向量：Transformer 的一个词元
 each step's vector: the value at the lags, the calendar features, and the series' scale	每一步的向量：各滞后处的值、日历特征和序列的尺度
 each value ÷ scale falls in one of {} bins between −15 and 15; the bin number is the token	每个值 ÷ 尺度落入 −15 到 15 之间 {} 个区间之一；区间编号就是词元
 horizon {}	预测长度 {}
@@ -2865,7 +2865,7 @@ ATTENTION OF THE LAST POSITION OVER THE HISTORY	最后位置对历史的注意�
 Attention over a history	对历史的注意力
 Colour the item map	为物品地图着色
 DCN-v2: cross layers multiply the input fields with the previous layer	DCN-v2：交叉层将输入字段与上一层相乘
-DeepFM: {} field pairs, each a dot product — for {}	DeepFM：{} 个字段对，各为一次点积 — 针对 {}
+DeepFM: {} field pairs, each a dot product — for {}	DeepFM：{} 个字段对，各为一次点积——针对 {}
 Every item is a learned vector. Items liked by the same people end up close together.	每个物品都是一个学到的向量。被同一群人喜欢的物品彼此靠近。
 Explain a score	解释得分
 Feature crosses	特征交叉
@@ -2928,8 +2928,8 @@ task prefix:	任务前缀：
 Compose	作曲
 Compose music	创作音乐
 Describe the music	描述音乐
-TOKENS · one row per EnCodec codebook, one column per step (codebook k waits k steps: the delay pattern)	词元 · 每个 EnCodec 码本一行,每步一列(码本 k 晚 k 步:延迟模式)
-This view speaks with text-to-speech models (VITS, MMS-TTS) and composes with MusicGen.	此视图用文本转语音模型(VITS、MMS-TTS)说话,并用 MusicGen 作曲。
+TOKENS · one row per EnCodec codebook, one column per step (codebook k waits k steps: the delay pattern)	词元 · 每个 EnCodec 码本一行，每步一列（码本 k 晚 k 步：延迟模式）
+This view speaks with text-to-speech models (VITS, MMS-TTS) and composes with MusicGen.	此视图用文本转语音模型(VITS、MMS-TTS)说话，并用 MusicGen 作曲。
 WAVEFORM · what EnCodec decoded from the tokens	波形 · EnCodec 从词元解码出的声音
 codebook {} · step {} · token {}	码本 {} · 第 {} 步 · 词元 {}
 delay pad	延迟填充
@@ -2938,10 +2938,10 @@ duration {} s	时长 {} 秒
 temperature {}	温度 {}
 {} steps → {} frames · {} frames/s · pads (dark) are the delay	{} 步 → {} 帧 · 每秒 {} 帧 · 填充(暗色)即延迟
 ● composing	● 作曲中
-MusicGen (mono, transformers layout) runs natively in Speak's Compose mode, with EnCodec; stereo / melody MusicGen, DAC, Mimi and the rest not yet	MusicGen(单声道,transformers 布局)在“说话”的作曲模式中与 EnCodec 一起原生运行;立体声 / 旋律版 MusicGen、DAC、Mimi 等尚未支持
+MusicGen (mono, transformers layout) runs natively in Speak's Compose mode, with EnCodec; stereo / melody MusicGen, DAC, Mimi and the rest not yet	MusicGen（单声道，transformers 布局）在“说话”的作曲模式中与 EnCodec 一起原生运行；立体声 / 旋律版 MusicGen、DAC、Mimi 等尚未支持
 ALIGNMENT · cross-attention of each decoder step over the characters	对齐 · 每个解码步对各字符的交叉注意力
-MEL SPECTROGRAM · written by the speech decoder, two frames per step	梅尔频谱 · 由语音解码器书写,每步两帧
-MEL SPECTROGRAM · {} bands × {} frames, after the post-net	梅尔频谱 · {} 个频带 × {} 帧,后处理网络之后
+MEL SPECTROGRAM · written by the speech decoder, two frames per step	梅尔频谱 · 由语音解码器书写，每步两帧
+MEL SPECTROGRAM · {} bands × {} frames, after the post-net	梅尔频谱 · {} 个频带 × {} 帧，后处理网络之后
 STOP · probability the speech is over, per step (stops at 0.5)	停止 · 每步语音结束的概率(到 0.5 停止)
 WAVEFORM · HiFi-GAN from the mel	波形 · 由 HiFi-GAN 从梅尔频谱生成
 bundled x-vector	附带的 x 向量
@@ -2969,7 +2969,7 @@ EnCodec decoding, per second of audio	EnCodec 解码，每秒音频
 For this model, the Speak view shows each stage.	对此模型，“朗读”视图会展示每个阶段。
 GUIDANCE · each step runs twice: with the prompt and without; guided = without + {} × (with − without)	引导 · 每步运行两次：有描述和无描述；引导结果 = 无 + {} × (有 − 无)
 GUIDED (what is sampled)	引导后（从中采样）
-Guidance moves token #{} from {}% without the text to {}%: it pushes away from what any music would do, towards this prompt.	引导把标记 #{} 从无文本时的 {}% 提到 {}%：远离任何音乐都会做的事，靠近这条描述。
+Guidance moves token #{} from {}% without the text to {}%: it pushes away from what any music would do, towards this prompt.	引导把词元 #{} 从无文本时的 {}% 提到 {}%：远离任何音乐都会做的事，靠近这条描述。
 HTSAT STAGES · each cell's size after the stage (the folded 256 × 256 picture: four 2.5 s strips stacked)	HTSAT 阶段 · 每个阶段后各单元的大小（折叠的 256 × 256 图：四条 2.5 秒的带叠放）
 HiFi-GAN vocoder, per second of speech	HiFi-GAN 声码器，每秒语音
 How a voice is conditioned	声音如何被条件化
@@ -2979,8 +2979,8 @@ Live is for MusicGen and SpeechT5 among text-to-sound models	Live 适用于文�
 Loading the CLAP model	正在加载 CLAP 模型
 MEL · written {} frames per decoder step, each step reading the text through cross-attention	梅尔 · 每个解码步写 {} 帧，每步通过交叉注意力读取文本
 MusicGen never writes samples. A neural codec, EnCodec, turns sound into a few rows of whole numbers: each row is a codebook, each column a short frame of time. The first codebook carries the rough sound; each next one codes what the earlier ones left out.	MusicGen 从不直接写采样点。神经编解码器 EnCodec 把声音变成几行整数：每行是一个码本，每列是一小段时间帧。第一个码本承载粗略的声音；后面每个码本编码前面遗漏的部分。
-Orange: one frame of sound. Its {} tokens are written on {} different steps, so each codebook already sees the coarser ones of the same frame. Dark cells are pads.	橙色：一帧声音。它的 {} 个标记在 {} 个不同的步骤写出，因此每个码本都已看到同一帧中更粗的标记。深色格是填充。
-Per label (one text pass, 16 tokens)	每个标签（一次文本前向，16 个标记）
+Orange: one frame of sound. Its {} tokens are written on {} different steps, so each codebook already sees the coarser ones of the same frame. Dark cells are pads.	橙色：一帧声音。它的 {} 个词元在 {} 个不同的步骤写出，因此每个码本都已看到同一帧中更粗的词元。深色格是填充。
+Per label (one text pass, 16 tokens)	每个标签（一次文本前向，16 个词元）
 RECONSTRUCTION · signal-to-noise ratio keeping the first k codebooks	重建 · 保留前 k 个码本时的信噪比
 Reading the labels	正在读取标签
 Real-time factor by clip length (1, 2 and 4 s): seconds of compute per second of music, with guidance (two decoder passes a step) and EnCodec decoding.	按片段长度（1、2、4 秒）的实时因子：每秒音乐所需的计算秒数，包括引导（每步两次解码器前向）和 EnCodec 解码。
@@ -2988,22 +2988,22 @@ Real-time factor of SpeechT5 with its vocoder (compute seconds per second of spe
 SIMILARITY · any text against the clip	相似度 · 任意文本与片段对比
 Score labels	为标签打分
 Set the zero-shot labels	设置零样本标签
-Sound as codec tokens	声音即编解码标记
+Sound as codec tokens	声音即编解码词元
 Speaking sentence {} of {}	正在朗读第 {}/{} 句
 SpeechT5 reads the text once, then writes the mel spectrogram step by step. Who is speaking is not in the text: a 512-number speaker vector (an x-vector) is joined to every decoder step. Swap the vector and the same words come out in another voice.	SpeechT5 先读一遍文本，再一步步写出梅尔频谱。说话人是谁并不在文本里：一个 512 维的说话人向量（x-vector）被接到每个解码步。换一个向量，同样的话就换了一个声音。
 Speed (measured in Benchmark → Music speed)	速度（在 基准测试 → Music speed 中测量）
 TEMPLATE · {} is the label	模板 · {} 代表标签
-TOKENS · one row per codebook, one column per frame	标记 · 每个码本一行，每帧一列
-TOKENS · the grid fills one column per step; codebook k runs k steps behind (the staircase)	标记 · 网格每步填一列；码本 k 落后 k 步（阶梯）
-TOKENS · {} codebooks × {} frames · each codebook codes what the ones above left over	标记 · {} 个码本 × {} 帧 · 每个码本编码上方码本留下的部分
+TOKENS · one row per codebook, one column per frame	词元 · 每个码本一行，每帧一列
+TOKENS · the grid fills one column per step; codebook k runs k steps behind (the staircase)	词元 · 网格每步填一列；码本 k 落后 k 步（阶梯）
+TOKENS · {} codebooks × {} frames · each codebook codes what the ones above left over	词元 · {} 个码本 × {} 帧 · 每个码本编码上方码本留下的部分
 Text states for a 200-character sentence	200 个字符句子的文本状态
-The decoder writes one column of tokens per step, one token per codebook. Codebook k runs k steps behind codebook 0 — the delay pattern — so when it writes its token for a frame, the coarser tokens of that frame are already known.	解码器每步写一列标记，每个码本一个。码本 k 比码本 0 落后 k 步——延迟模式——所以它写某帧的标记时，该帧更粗的标记已经确定。
+The decoder writes one column of tokens per step, one token per codebook. Codebook k runs k steps behind codebook 0 — the delay pattern — so when it writes its token for a frame, the coarser tokens of that frame are already known.	解码器每步写一列词元，每个码本一个。码本 k 比码本 0 落后 k 步——延迟模式——所以它写某帧的词元时，该帧更粗的词元已经确定。
 The delay pattern	延迟模式
 The text and the decoder are the same; only the 512-number x-vector added to every decoder step changed. The mel moves by {} on average (log units) and the length by {} frames: the voice's colour and pace live in that vector.	文本和解码器都相同；只有加到每步的 512 维 x-vector 变了。梅尔平均变化 {}（对数单位），长度变化 {} 帧：声音的音色与语速就藏在这个向量里。
 This test does not fit the open model.	此测试不适用于当前打开的模型。
 This tutorial measures MusicGen and SpeechT5	本教程测量 MusicGen 和 SpeechT5
-Token #{} is not in the no-text top five; guidance makes it {}%.	标记 #{} 在无文本时不在前五；引导使它达到 {}%。
-WAVEFORM · original (blue) and decoded from the tokens (orange)	波形 · 原始（蓝）与由标记解码（橙）
+Token #{} is not in the no-text top five; guidance makes it {}%.	词元 #{} 在无文本时不在前五；引导使它达到 {}%。
+WAVEFORM · original (blue) and decoded from the tokens (orange)	波形 · 原始（蓝）与由词元解码（橙）
 WHAT IT HEARS · 64 mel bands in dB every 10 ms, the clip repeated to fill 10 s	它听到的 · 每 10 毫秒 64 个以 dB 计的梅尔频带，片段重复填满 10 秒
 WITH THE PROMPT	有描述
 WITHOUT IT	无描述
@@ -3013,15 +3013,15 @@ ZERO-SHOT LABELS	零样本标签
 ZERO-SHOT · softmax over the labels of cosine × the learned scale	零样本 · 对各标签的 余弦 × 学到的尺度 做 softmax
 a dog barking	狗在叫
 a greedy run of "{}": {} steps write {} frames — codebook k starts k steps late	“{}”的贪心运行：{} 步写出 {} 帧——码本 k 晚 k 步开始
-choose a recording and press Listen: it is encoded to tokens and decoded back	选择一段录音并点“聆听”：它会被编码为标记再解码回来
-codebook 0's likeliest next tokens show here while it runs	运行时这里显示码本 0 最可能的下一个标记
-codebook {} · frame {} ({} s) · token {}	码本 {} · 帧 {}（{} 秒）· 标记 {}
+choose a recording and press Listen: it is encoded to tokens and decoded back	选择一段录音并点“聆听”：它会被编码为词元再解码回来
+codebook 0's likeliest next tokens show here while it runs	运行时这里显示码本 0 最可能的下一个词元
+codebook {} · frame {} ({} s) · token {}	码本 {} · 帧 {}（{} 秒）· 词元 {}
 continue a clip (drop a sound file)	续写一段音频（拖入声音文件）
 e.g. rain on a window	例如：雨打窗户
 guided: u + {} × (c − u)	引导结果：u + {} × (c − u)
 k = {}	k = {}
 none chosen — pick a CLAP folder (e.g. laion/clap-htsat-unfused)	未选择——请选择 CLAP 文件夹（如 laion/clap-htsat-unfused）
-press Run to watch MusicGen write music as tokens	点“运行”，看 MusicGen 以标记写音乐
+press Run to watch MusicGen write music as tokens	点“运行”，看 MusicGen 以词元写音乐
 press Run to watch SpeechT5 write the mel spectrogram	点“运行”，看 SpeechT5 写梅尔频谱
 reconstruction quality (signal-to-noise, dB) keeping the first k codebooks — each one codes what the earlier ones missed:	保留前 k 个码本时的重建质量（信噪比，dB）——每个码本编码前面遗漏的部分：
 sentences	句子
@@ -3052,12 +3052,12 @@ Guidance: two passes or one embedding	引导：两次前向或一个嵌入
 The model predicts the velocity along that line (noise minus picture); an Euler step moves the sample by Δσ times it.	模型预测沿这条直线的速度（噪声减图像）；一步 Euler 让样本移动 Δσ 乘以它。
 JOINT ATTENTION · image patches reading each prompt token	联合注意力 · 图像块读取每个提示词元
 Joint attention	联合注意力
-Leave T5 out: zero states, as diffusers does (less memory, weaker prompt following)	不用 T5：状态置零，与 diffusers 一致（内存更少，跟随提示更弱）
+Leave T5 out: zero states, as diffusers does (less memory, weaker prompt following)	不用 T5：状态置零，与 diffusers 一致（内存更少，跟随提示词更弱）
 Packed latents and positions	打包的潜变量与位置
 Rectified flow instead of noise prediction	整流流取代噪声预测
 Rectified flow joins the picture (σ = 0) and noise (σ = 1) by a straight line; the shift puts more steps near the noise.	整流流用一条直线连接图像（σ = 0）和噪声（σ = 1）；shift 把更多步放在噪声附近。
 Flow-matching Euler; a larger shift puts more steps at high noise (Flux shifts by size itself)	流匹配 Euler；shift 越大，高噪声处的步越多（Flux 按尺寸自行 shift）
-SD3 runs with and without the prompt and pushes past the difference; Flux dev takes guidance as an input and schnell needs none: one pass per step.	SD3 分别带与不带提示运行并越过两者之差；Flux dev 把引导当作输入，schnell 不需要：每步一次前向。
+SD3 runs with and without the prompt and pushes past the difference; Flux dev takes guidance as an input and schnell needs none: one pass per step.	SD3 分别带与不带提示词运行并越过两者之差；Flux dev 把引导当作输入，schnell 不需要：每步一次前向。
 Shifts compared	比较各个 shift
 T5 off	T5 关
 T5 on	T5 开
@@ -3117,11 +3117,11 @@ What each tensor becomes	每个张量会变成什么
 The plan appears here once the input can be read.	能读取输入后，计划会显示在这里。
 Original	原始
 Quantised	已量化
-Runs both models on the same text and compares their next-token distributions token by token.	在同一文本上运行两个模型，逐个 token 比较它们的下一个 token 分布。
+Runs both models on the same text and compares their next-token distributions token by token.	在同一文本上运行两个模型，逐个词元比较它们的下一个词元分布。
 KL divergence (mean)	KL 散度（均值）
 KL p99	KL p99
 KL max	KL 最大
-Same top token	首选 token 相同
+Same top token	首选词元相同
 Error after each block (relative)	每个块之后的误差（相对）
 relative RMS error	相对 RMS 误差
 Which tensors suffer most	哪些张量受影响最大
@@ -3142,7 +3142,7 @@ Headset and computer on the same network: scan the QR code or open the link, the
 Wi-Fi: the easiest way	Wi-Fi：最简单的方式
 Easiest	最简单
 Or with a USB cable: turn on the headset's developer mode once, then open http://localhost:47801 in it.	或使用 USB 线缆：在头显上开启一次开发者模式，然后在头显中打开 http://localhost:47801。
-Click Turn on above to start a local encrypted WebXR room on your Wi-Fi.	点击上方的开启，在您的 Wi-Fi 上启动本地加密的 WebXR 房间。
+Click Turn on above to start a local encrypted WebXR room on your Wi-Fi.	点击上方的开启，在你的 Wi-Fi 上启动本地加密的 WebXR 房间。
 Turn on with Wi-Fi	通过 Wi-Fi 开启
 Another ModelDive is already using the headset port {}. Close it (a window or a terminal), then turn headset mode on again.	另一个 ModelDive 已在使用头显端口 {}。请先关闭它（窗口或终端），再重新开启头显模式。
 path:weight, path:weight	路径:权重, 路径:权重
@@ -3246,7 +3246,7 @@ Report	报告
 Spectra	谱
  (the attention / MLP split is approximate for this architecture)	（此架构的注意力 / MLP 拆分为近似值）
 (log count)	（对数计数）
-Activation patching: how much of the answer each layer (row) and position (column) carries from the clean prompt into the corrupted one	激活修补：每一层（行）和位置（列）将答案的多少从干净提示带到损坏提示中
+Activation patching: how much of the answer each layer (row) and position (column) carries from the clean prompt into the corrupted one	激活修补：每一层（行）和位置（列）将答案的多少从干净提示词带到损坏提示词中
 Activations over every token	每个词元上的激活
 Attribute	归因
 Attribute A versus B to the input tokens	将 A 相对 B 归因到输入词元
@@ -3260,7 +3260,7 @@ Class separation per layer (between- / within-class variance of pooled states)	�
 Click a token to see the model's choices there.	点击一个词元，查看模型在此处的选择。
 Collecting activations	正在收集激活
 Collects up to 20,000 activations after the chosen layer from {}, then trains with Adam, resampling dead features.	从 {} 收集所选层之后最多 20,000 个激活，然后用 Adam 训练并重新采样失活特征。
-Compare the tuned lens with the plain logit lens	比较调优透镜与普通 logit 透镜
+Compare the tuned lens with the plain logit lens	比较调优透镜与普通 Logit Lens
 Compare with checkpoint…	与检查点比较…
 Component lens	组件透镜
 Compute CKA, drift and class statistics	计算 CKA、漂移和类别统计
@@ -3268,7 +3268,7 @@ Contribution graph	贡献图
 Corpus scan	语料扫描
 Corpus:	语料：
 Corpus: {} (choose a dataset in Datasets to scan another)	语料：{}（在“数据集”中选择其他数据集进行扫描）
-Corrupted prompt (optional)	损坏提示（可选）
+Corrupted prompt (optional)	损坏提示词（可选）
 Dead features (fraction)	失活特征（比例）
 Drift against {}	相对 {} 的漂移
 Drift needs two checkpoints of the same shape.	漂移需要两个形状相同的检查点。
@@ -3346,7 +3346,7 @@ Splitting the logit over every head	正在将 logit 拆分到每个头
 Steer: strength {}	引导：强度 {}
 Stop the corpus scan	停止语料扫描
 Surprisal	惊奇度
-The corrupted prompt must have as many tokens as the prompt ({} vs {}).	损坏提示的词元数必须与提示相同（{} 对 {}）。
+The corrupted prompt must have as many tokens as the prompt ({} vs {}).	损坏提示词的词元数必须与提示词相同（{} 对 {}）。
 The model has no such hook point.	模型没有这样的挂钩点。
 This SAE reads the embeddings; steering needs a later hook.	此 SAE 读取嵌入；引导需要更靠后的挂钩点。
 This SAE reads {} values; this model's stream has {}.	此 SAE 读取 {} 个值；此模型的残差流有 {} 个。
@@ -3369,8 +3369,8 @@ Type some text first.	请先输入文本。
 Type the token A.	请输入词元 A。
 Type the token B.	请输入词元 B。
 Unit	单元
-What a neuron, head or SAE feature responds to across a corpus; sparse autoencoders; CKA and drift	神经元、头或 SAE 特征在语料中响应什么；稀疏自编码器；CKA 与漂移
-What single directions inside the model respond to: scan a corpus for the text that excites a unit, a head or a sparse-autoencoder feature, train an SAE, and compare layers and checkpoints.	模型内部单个方向响应什么：扫描语料，找出激发某个单元、头或稀疏自编码器特征的文本；训练 SAE；比较层与检查点。
+What a neuron, head or SAE feature responds to across a corpus; sparse autoencoders; CKA and drift	神经元、注意力头或 SAE 特征在语料中响应什么；稀疏自编码器；CKA 与漂移
+What single directions inside the model respond to: scan a corpus for the text that excites a unit, a head or a sparse-autoencoder feature, train an SAE, and compare layers and checkpoints.	模型内部单个方向响应什么：扫描语料，找出激发某个单元、注意力头或稀疏自编码器特征的文本；训练 SAE；比较层与检查点。
 What the model expected here (click to fork):	模型在此处的预期（点击分叉）：
 Which heads and MLPs write the answer, from which tokens; why one token rather than another; tuned lens	哪些头和 MLP 写出答案、来自哪些词元；为何是这个词元而非另一个；调优透镜
 Who writes the answer: every head and MLP's direct push on the next token, the input tokens it reads from, and how the prediction forms through the layers.	谁写出了答案：每个头和 MLP 对下一个词元的直接推动、它们读取的输入词元，以及预测如何逐层形成。
@@ -3426,7 +3426,7 @@ Estimate the run	估算这次运行
 Estimating the run	正在估算运行
 Fine-tune the open model (Llama-family folders)	微调打开的模型（Llama 系列文件夹）
 Fine-tune {}	微调 {}
-Generations on fixed prompts, as training goes	随训练推进在固定提示上的生成
+Generations on fixed prompts, as training goes	随训练推进在固定提示词上的生成
 Gradient norm	梯度范数
 Gradient norm per layer over time (log₁₀)	各层梯度范数随时间变化（log₁₀）
 Learning rate	学习率
@@ -3461,7 +3461,7 @@ Validation	验证
 Warm-up steps	预热步数
 Weight decay	权重衰减
 Weights + gradients	权重 + 梯度
-{} passes in {} s: gradients back-propagated through the model (exact)	{} 次传递，用时 {} 秒：梯度经模型反向传播（精确）
+{} passes in {} s: gradients back-propagated through the model (exact)	反向传播 {} 次，用时 {} 秒：梯度经整个模型回传（精确）
 {} steps over {} training and {} validation examples: about {}	在 {2} 个训练样本和 {3} 个验证样本上共 {1} 步：约 {4}
 A LoRA adapter is hot-swapped in: {}.	已热插入一个 LoRA 适配器：{}。
 A full fine-tune trains every weight: set it up on the Recipe tab.	完整微调会训练所有权重：请在“配方”标签页中设置。
@@ -3480,8 +3480,8 @@ Comparing base and tuned	正在比较基础模型与微调模型
 Dropout	Dropout
 Estimate probes one training step on the open model: memory for its weights (as stored: mapped or quantised), the adapters, their gradients and optimiser state, and activations with and without checkpointing; and the time per step.	估算会在打开的模型上试跑一步训练：其权重的内存（按存储方式：映射或量化）、适配器及其梯度和优化器状态、有无检查点时的激活；以及每步时间。
 Estimate the fine-tune	估算微调
-Eval prompts	评估提示
-Eval prompts: the base model and the tuned one	评估提示：基础模型与微调模型
+Eval prompts	评估提示词
+Eval prompts: the base model and the tuned one	评估提示词：基础模型与微调模型
 Export GGUF (Q8_0)	导出 GGUF（Q8_0）
 Export merged model	导出合并后的模型
 Export the fine-tuned model	导出微调后的模型
@@ -3537,7 +3537,7 @@ Folder for the edited copy	编辑后副本的文件夹
 Freeze	冻结
 Gradient	梯度
 Heads: one row per layer	注意力头：每层一行
-Held-out prompts leaning to A	偏向 A 的保留提示
+Held-out prompts leaning to A	偏向 A 的保留提示词
 How many to remove	移除多少层
 Importance ({})	重要性 ({})
 KL	KL
@@ -3563,10 +3563,10 @@ Perplexity before → after	困惑度 之前 → 之后
 Preview	预览
 Preview shows what the recipe does to the open model before any copy is written.	预览会在写入任何副本之前，展示配方对已打开模型的效果。
 Preview the edits	预览这些编辑
-Prompt with {} for the subject	带 {} 表示主语的提示
-Prompts A, separated by |	提示 A，用 | 分隔
-Prompts B, separated by |	提示 B，用 | 分隔
-Prompts to compare, separated by |	要比较的提示，用 | 分隔
+Prompt with {} for the subject	带 {} 表示主语的提示词
+Prompts A, separated by |	提示词 A，用 | 分隔
+Prompts B, separated by |	提示词 B，用 | 分隔
+Prompts to compare, separated by |	要比较的提示词，用 | 分隔
 Prune heads	剪枝注意力头
 Prune neurons	剪枝神经元
 Read the Edit state	读取编辑状态
@@ -3607,9 +3607,9 @@ Dataset → train classifier → confusion matrix	数据集 → 训练分类器 
 Default title	默认标题
 Distribute across	水平分布
 Distribute down	垂直分布
-Done (from the cache: inputs unchanged)	完成(来自缓存:输入未变)
-Drag a block from the palette, or double-click it. Drag from an output (right) to an input (left) to wire them; wires are coloured by what they carry and refused when the types do not fit or would make a loop. Select a block to edit its values here. ⌘↩ runs everything, ⇧⌘↩ runs up to the selected block.	从面板拖出一个块,或双击它。从输出(右)拖到输入(左)即可连线;连线按所传内容着色,类型不匹配或会形成环时会被拒绝。选中一个块即可在此编辑其值。⌘↩ 运行全部,⇧⌘↩ 运行到所选块。
-Drag-and-drop pipelines: every feature of the app is a block; wire them and run the graph.	拖放式流水线:应用的每项功能都是一个块;连起来运行整张图。
+Done (from the cache: inputs unchanged)	完成（来自缓存：输入未变）
+Drag a block from the palette, or double-click it. Drag from an output (right) to an input (left) to wire them; wires are coloured by what they carry and refused when the types do not fit or would make a loop. Select a block to edit its values here. ⌘↩ runs everything, ⇧⌘↩ runs up to the selected block.	从面板拖出一个块，或双击它。从输出（右）拖到输入（左）即可连线；连线按所传内容着色，类型不匹配或会形成环时会被拒绝。选中一个块即可在此编辑其值。⌘↩ 运行全部，⇧⌘↩ 运行到所选块。
+Drag-and-drop pipelines: every feature of the app is a block; wire them and run the graph.	拖放式流水线：应用的每项功能都是一个块；连起来运行整张图。
 Export	导出
 Export as a script	导出为脚本
 Export script	导出脚本
@@ -3620,7 +3620,7 @@ Group	分组
 Group (⌘G)	编组 (⌘G)
 If	如果
 Items (one per line) when no list is wired	未连列表时的条目(每行一个)
-Last run: {} done, {} cached, {} failed, {} skipped in {} s	上次运行:完成 {},缓存 {},失败 {},跳过 {},用时 {} 秒
+Last run: {} done, {} cached, {} failed, {} skipped in {} s	上次运行：完成 {}，缓存 {}，失败 {}，跳过 {}，用时 {} 秒
 Name (for --set name=…)	名称(用于 --set name=…)
 New	新建
 Not run yet	尚未运行
@@ -3630,7 +3630,7 @@ Open a pipeline	打开流水线
 Open in canvas	在画布中打开
 Open in view	在视图中打开
 Pipeline	流水线
-Pipelines of blocks: every capability of the app, wired by type and run as a graph, with a status and a preview on each block.	由块组成的流水线:应用的每项能力按类型连线、作为图运行,每个块上显示状态和预览。
+Pipelines of blocks: every capability of the app, wired by type and run as a graph, with a status and a preview on each block.	由块组成的流水线：应用的每项能力按类型连线、作为图运行，每个块上显示状态和预览。
 Quantise → measure fidelity → benchmark	量化 → 测保真度 → 基准测试
 Queued	排队中
 Read the canvas	读取画布
@@ -3640,7 +3640,7 @@ Run block	运行块
 Run the pipeline	运行流水线
 Run to here	运行到此
 Running	运行中
-Running: {} of {} blocks	运行中:{} / {} 个块
+Running: {} of {} blocks	运行中：{} / {} 个块
 Save the pipeline	保存流水线
 Saved to {}	已保存到 {}
 Script written to {}	脚本已写入 {}
@@ -3649,7 +3649,7 @@ Select blocks	选择块
 Select two blocks or more.	请选择两个或更多块。
 Set a parameter	设置参数
 Skipped	已跳过
-Skipped: {}	已跳过:{}
+Skipped: {}	已跳过：{}
 Snap to grid	吸附到网格
 Start from a template	从模板开始
 Templates…	模板…
@@ -3660,34 +3660,34 @@ Untitled	未命名
 Value (JSON)	值(JSON)
 cached	缓存
 {} blocks selected	已选 {} 个块
-{} blocks, {} wires	{} 个块,{} 条连线
+{} blocks, {} wires	{} 个块，{} 条连线
 {} issues	{} 个问题
-Quantise a model to GGUF, measure how far the quantised model's predictions move (KL, top-1 agreement, perplexity), then open it and time it.	将模型量化为 GGUF,测量量化模型的预测偏移了多少(KL、top-1 一致率、困惑度),然后打开它并计时。
-Train a LoRA adapter on a chat dataset, compare base and tuned answers, then merge the adapter and export a GGUF.	在对话数据集上训练 LoRA 适配器,比较基础与微调后的回答,然后合并适配器并导出 GGUF。
-Find the direction separating two sets of prompts, scale it away in a copy of the model, and compare the copy with the original.	找到区分两组提示的方向,在模型副本中将其缩放消除,并将副本与原模型比较。
-Open a table dataset, train a small classifier on it, and read its validation accuracy and confusion matrix.	打开表格数据集,在其上训练一个小分类器,并读取其验证准确率和混淆矩阵。
-Set model and output (a .gguf path), or run headless with --set model=… --set output=….	设置 model 和 output(一个 .gguf 路径),或使用 --set model=… --set output=… 无界面运行。
-Export merges the adapter into the base weights, then writes a GGUF.	导出会将适配器合并到基础权重中,然后写出 GGUF。
-a and b are the two prompt sets; the direction between them is scaled to 0 at state 2.	a 和 b 是两组提示;它们之间的方向在状态 2 处被缩放为 0。
+Quantise a model to GGUF, measure how far the quantised model's predictions move (KL, top-1 agreement, perplexity), then open it and time it.	将模型量化为 GGUF，测量量化模型的预测偏移了多少（KL、top-1 一致率、困惑度），然后打开它并计时。
+Train a LoRA adapter on a chat dataset, compare base and tuned answers, then merge the adapter and export a GGUF.	在对话数据集上训练 LoRA 适配器，比较基础与微调后的回答，然后合并适配器并导出 GGUF。
+Find the direction separating two sets of prompts, scale it away in a copy of the model, and compare the copy with the original.	找到区分两组提示词的方向，在模型副本中将其缩放消除，并将副本与原模型比较。
+Open a table dataset, train a small classifier on it, and read its validation accuracy and confusion matrix.	打开表格数据集，在其上训练一个小分类器，并读取其验证准确率和混淆矩阵。
+Set model and output (a .gguf path), or run headless with --set model=… --set output=….	设置 model 和 output（一个 .gguf 路径），或使用 --set model=… --set output=… 无界面运行。
+Export merges the adapter into the base weights, then writes a GGUF.	导出会将适配器合并到基础权重中，然后写出 GGUF。
+a and b are the two prompt sets; the direction between them is scaled to 0 at state 2.	a 和 b 是两组提示词；它们之间的方向在状态 2 处被缩放为 0。
 The confusion matrix is in Read the Train state → data.confusion.	混淆矩阵在“读取 Train 状态”→ data.confusion 中。
 Output GGUF	输出 GGUF
 Chat dataset	对话数据集
 Edited copy folder	编辑副本文件夹
 Any open model (the app needs one)	任一已打开的模型(应用需要一个)
-Table dataset (CSV / Parquet, with a label column)	表格数据集(CSV / Parquet,含标签列)
+Table dataset (CSV / Parquet, with a label column)	表格数据集（CSV / Parquet，含标签列）
 Mean KL below 0.05?	平均 KL 低于 0.05?
 Accuracy above 0.5?	准确率高于 0.5?
-Runs in: mlx-lm, LM Studio (MLX engine) and ModelDive. Not llama.cpp or Ollama.	可在以下工具运行:mlx-lm、LM Studio(MLX 引擎)和 ModelDive。不能在 llama.cpp 或 Ollama 中运行。
-Runs in: llama.cpp (CPU and Metal) and ModelDive. Ternary types suit models trained for them (BitNet-style); others lose a lot.	可在以下工具运行:llama.cpp(CPU 和 Metal)和 ModelDive。三值类型适合专门为其训练的模型(BitNet 风格);其他模型损失很大。
-Runs in: llama.cpp, LM Studio, Ollama, Jan and ModelDive.	可在以下工具运行:llama.cpp、LM Studio、Ollama、Jan 和 ModelDive。
+Runs in: mlx-lm, LM Studio (MLX engine) and ModelDive. Not llama.cpp or Ollama.	可在以下工具运行：mlx-lm、LM Studio（MLX 引擎）和 ModelDive。不能在 llama.cpp 或 Ollama 中运行。
+Runs in: llama.cpp (CPU and Metal) and ModelDive. Ternary types suit models trained for them (BitNet-style); others lose a lot.	可在以下工具运行：llama.cpp（CPU 和 Metal）和 ModelDive。三值类型适合专门为其训练的模型（BitNet 风格）；其他模型损失很大。
+Runs in: llama.cpp, LM Studio, Ollama, Jan and ModelDive.	可在以下工具运行：llama.cpp、LM Studio、Ollama、Jan 和 ModelDive。
 Mode	模式
 Bits	位数
 Group size	分组大小
 Mixed recipe	混合配方
-Per-module rules (Hugging Face names; bits or float)	按模块规则(Hugging Face 名称;位数或 float)
+Per-module rules (Hugging Face names; bits or float)	按模块规则（Hugging Face 名称；位数或 float）
 Writing MLX ({})	正在写入 MLX({})
-Wrote an MLX folder of {} ({} bits per weight) in {}	已写入 {} 的 MLX 文件夹(每权重 {} 位),用时 {}
-{} bits, group {} (fixed by the format)	{} 位,分组 {}(由格式决定)
+Wrote an MLX folder of {} ({} bits per weight) in {}	已写入 {} 的 MLX 文件夹（每权重 {} 位），用时 {}
+{} bits, group {} (fixed by the format)	{} 位，分组 {}（由格式决定）
 Choose the output format	选择输出格式
 Set the MLX options	设置 MLX 选项
 Writing MLX	正在写入 MLX
@@ -3821,7 +3821,7 @@ Then the values, all of them, in one block.	然后是全部数值，放在一个
 8-bit optimiser	8 位优化器
 A probe is already running.	已有探测正在运行。
 Activation checkpointing	激活检查点
-Active per token	每个 token 激活量
+Active per token	每个词元激活量
 Add a block	添加模块
 Add a custom block	添加自定义模块
 Add block	添加模块
@@ -3841,7 +3841,7 @@ Curriculum	课程学习
 Data quality report	数据质量报告
 Data: choose a dataset, check its quality report, clean and deduplicate it, train a tokeniser.	数据：选择数据集，查看质量报告，进行清洗和去重，并训练分词器。
 Dataset examples	数据集样本
-Dataset tokens	数据集 token 数
+Dataset tokens	数据集词元数
 Design	设计
 Design and train a model from scratch, for any family: blocks, checks, estimates, recipe, probes, export	从零设计并训练任意类型的模型：模块、检查、估算、配方、探测、导出
 Designed: {}	已设计：{}
@@ -3941,9 +3941,9 @@ trains here	可在此训练
 1. Turn on headset mode.	1. 开启头显模式。
 2-D page	2-D 页面
 2. In the headset, open the browser and scan the QR code (or type the link and the 6-digit code).	2. 在头显中打开浏览器并扫描二维码（或输入链接和 6 位代码）。
-3. Press Enter VR or Enter passthrough AR. Point and pull the trigger (or pinch) to choose a layer, head or token; grab empty space to move the model; use two hands to scale it; the left stick walks, the right stick turns.	3. 按“进入 VR”或“进入透视 AR”。指向并扣动扳机（或捏合）以选择层、头或令牌；抓住空白处移动模型；用双手缩放；左摇杆行走，右摇杆转向。
+3. Press Enter VR or Enter passthrough AR. Point and pull the trigger (or pinch) to choose a layer, head or token; grab empty space to move the model; use two hands to scale it; the left stick walks, the right stick turns.	3. 按“进入 VR”或“进入透视 AR”。指向并扣动扳机（或捏合）以选择层、注意力头或词元；抓住空白处移动模型；用双手缩放；左摇杆行走，右摇杆转向。
 A firewall may block the port: allow ModelDive for incoming connections.	防火墙可能阻止了该端口：请允许 ModelDive 的传入连接。
-Both must be on the same Wi-Fi; guest networks often keep devices apart — use the main network or the USB cable.	两者必须在同一 Wi-Fi 上；访客网络通常会隔离设备 — 请使用主网络或 USB 线。
+Both must be on the same Wi-Fi; guest networks often keep devices apart — use the main network or the USB cable.	两者必须在同一 Wi-Fi 上；访客网络通常会隔离设备——请使用主网络或 USB 线。
 Connected	已连接
 Connecting…	正在连接…
 Could not start	无法启动
@@ -3975,7 +3975,7 @@ RDMA over Thunderbolt: on (for Mac-to-Mac links)	Thunderbolt 上的 RDMA：已�
 Reconnecting…	正在重新连接…
 Remove a paired headset	移除已配对的头显
 Scan with the headset	用头显扫描
-See the model in 3-D in a VR or AR headset and walk inside it while you work here: the headset's browser opens a page this app serves (WebXR, no app to install), and every selection, view change and live run stays in step both ways. Works with Meta Quest, Apple Vision Pro, Android XR, Pico, PC VR headsets and any second browser.	在这里工作的同时，在 VR 或 AR 头显中以 3-D 查看模型并走进其中：头显的浏览器会打开本应用提供的页面（WebXR，无需安装应用），每次选择、视图更改和实时运行都会双向同步。支持 Meta Quest、Apple Vision Pro、Android XR、Pico、PC VR 头显以及任何第二个浏览器。
+See the model in 3-D in a VR or AR headset and walk inside it while you work here: the headset's browser opens a page this app serves (WebXR, no app to install), and every selection, view change and live run stays in step both ways. Works with Meta Quest, Apple Vision Pro, Android XR, Pico, PC VR headsets and any second browser.	在这里工作的同时，在 VR 或 AR 头显中以 3D 查看模型并走进其中：头显的浏览器会打开本应用提供的页面（WebXR，无需安装应用），每次选择、视图更改和实时运行都会双向同步。支持 Meta Quest、Apple Vision Pro、Android XR、Pico、PC VR 头显以及任何第二个浏览器。
 Starting…	正在启动…
 The app said no	应用拒绝了
 The headset shows a certificate warning the first time: this computer made its own certificate (SHA-256 {}…). Choose Advanced → Continue once; or use the USB cable, which needs none.	头显首次会显示证书警告：这台电脑生成了自己的证书（SHA-256 {}…）。选择一次“高级”→“继续”；或使用 USB 线，它不需要证书。
@@ -4113,7 +4113,7 @@ expert	专家
 gate	门控
 group	组
 guess	猜测
-heads	头
+heads	注意力头
 hidden size	隐藏维度
 image	图像
 image token	图像词元
@@ -4147,14 +4147,14 @@ width	宽度
 {} of {} steps	{} / {} 步
 {} sure	{} 确定
 ◀ token	◀ 词元
-The assistant wants to:	助手想要:
+The assistant wants to:	助手想要：
 Always in this chat	在此对话中始终允许
 (stopped)	(已停止)
 {} in · {} out	输入 {} · 输出 {}
 ({} from cache)	(缓存 {})
-Working offline: {} was not asked. Turn off offline mode, or use the open model or a server on this computer.	离线工作:未询问 {}。请关闭离线模式,或使用已打开的模型或本机上的服务器。
+Working offline: {} was not asked. Turn off offline mode, or use the open model or a server on this computer.	离线工作：未询问 {}。请关闭离线模式，或使用已打开的模型或本机上的服务器。
 The provider declined to answer this request (refusal).	提供方拒绝回答此请求(拒绝)。
-The answer was cut off by the token limit in the middle of a tool call.	回答在工具调用中途因令牌上限被截断。
+The answer was cut off by the token limit in the middle of a tool call.	回答在工具调用中途因词元上限被截断。
 elements	个元素
 stream	残差流
 field	场
@@ -4369,7 +4369,7 @@ Switch the lab tab	切换实验室标签页
 System prompt	系统提示词
 Template saved as a new version.	模板已另存为新版本。
 Templates	模板
-The assistant's provider is the open model: choose "Open model" here, or a hosted provider in Settings.	助手的提供商是已打开的模型：在此选择"已打开的模型"，或在设置中选择托管提供商。
+The assistant's provider is the open model: choose "Open model" here, or a hosted provider in Settings.	助手的提供商是已打开的模型：在此选择“已打开的模型”，或在设置中选择托管提供商。
 This run is empty.	此运行为空。
 This session	本次会话
 Tokens of the assembled prompt (colour = part; darker = from the cache)	组装后提示词的词元（颜色 = 部分；较深 = 来自缓存）
@@ -4429,8 +4429,8 @@ Model loss	模型损失
 Model errors	模型错误
 (no label)	(无标签)
 cluster {}	聚类 {}
-Datasets 3-D	数据集 3-D
-Every row of a dataset as a point in 3-D: embedded, projected (PCA, UMAP, t-SNE), coloured by label, cluster, duplicates, outliers or a model's errors	将数据集的每一行显示为 3-D 中的一个点：嵌入、投影 (PCA、UMAP、t-SNE)，按标签、聚类、重复、离群点或模型错误着色
+Datasets 3-D	数据集 3D
+Every row of a dataset as a point in 3-D: embedded, projected (PCA, UMAP, t-SNE), coloured by label, cluster, duplicates, outliers or a model's errors	将数据集的每一行显示为 3D 中的一个点：嵌入、投影 (PCA、UMAP、t-SNE)，按标签、聚类、重复、离群点或模型错误着色
 Saved {} rows to {}	已将 {} 行保存到 {}
 Map a dataset	映射数据集
 Projection method	投影方法
@@ -4509,7 +4509,7 @@ The source is not next to this build	源代码不在此构建旁边
 The token arrives as a vector: everything earlier layers wrote about it, added together.	词元以向量形式到达：之前各层关于它写下的一切之和。
 The token leaves the layer: the input plus both writes.	词元离开该层：输入加上两次写入。
 The units' contributions are projected back and written.	各单元的贡献被投影回去并写入。
-Token "{}" through layer {} — step {} of {}	词元“{}”经过第 {} 层 — 第 {} 步，共 {} 步
+Token "{}" through layer {} — step {} of {}	词元“{}”经过第 {} 层——第 {} 步，共 {} 步
 Training the physics-informed network	训练物理信息神经网络
 Training the unembedding rows	训练反嵌入行
 Units (M, L, T)	单位（M, L, T）
@@ -4840,7 +4840,7 @@ yes	是
 {} rows to review · {} fixes accepted	{} 行待审阅 · 已接受 {} 项修正
 256 values from every tensor, read at the same places in any format, make a fingerprint. Two models are compared tensor by tensor: a quantised or converted copy correlates near 1, a fine-tune stays high, independent weights of the same shape are near 0.	从每个张量中、在任何格式下都从相同位置读取的 256 个值构成指纹。两个模型逐个张量比较：量化或转换的副本相关性接近 1，微调仍然很高，形状相同的独立权重接近 0。
 A weight fingerprint: is another model the same weights, a fine-tune, a quantised copy or unrelated?	权重指纹：另一个模型是相同的权重、微调、量化副本，还是无关？
-Add a folder to the zoo	向模型动物园添加文件夹
+Add a folder to the zoo	向模型库添加文件夹
 Add folder	添加文件夹
 Another folder to look in…	另一个要查找的文件夹…
 CO₂	CO₂
@@ -4906,7 +4906,7 @@ Apache 2.0	Apache 2.0
 BSD	BSD
 Check	检查
 Choose a tab	选择一个标签页
-Commercial use allowed under 700 M monthly users; acceptable-use policy; name derivatives with "Llama".	月活跃用户低于 7 亿时允许商业使用；须遵守可接受使用政策；衍生模型名称须包含 "Llama"。
+Commercial use allowed under 700 M monthly users; acceptable-use policy; name derivatives with "Llama".	月活跃用户低于 7 亿时允许商业使用；须遵守可接受使用政策；衍生模型名称须包含“Llama”。
 Commercial use allowed with use restrictions that must be passed on.	允许商业使用，但使用限制必须一并传递。
 Commercial use allowed with use restrictions.	允许商业使用，但有使用限制。
 Commercial use allowed; over 100 M monthly users needs a licence.	允许商业使用；月活跃用户超过 1 亿需另行获得许可。
@@ -5002,13 +5002,13 @@ Channel add	通道加值
 Choose a head, neuron or layer first	请先选择一个注意力头、神经元或层
 Colour	颜色
 DLA	DLA
-Direct logit attribution per head (to this token)	每个头的直接 logit 归因（对此 token）
+Direct logit attribution per head (to this token)	每个头的直接 logit 归因（对此词元）
 Direct logit attribution: layers × heads	直接 logit 归因：层 × 头
 Direction strength	方向强度
 Exact gradients do not cover this architecture yet	精确梯度尚不支持此架构
 Gradient (backward)	梯度（反向）
-Gradient for this token	此 token 的梯度
-Gradient of this token's logit per layer	此 token 的 logit 在每层的梯度
+Gradient for this token	此词元的梯度
+Gradient of this token's logit per layer	此词元的 logit 在每层的梯度
 Head scale	注意力头缩放
 Head ×0.5 (re-run)	注意力头 ×0.5（重新运行）
 Head ×2 (re-run)	注意力头 ×2（重新运行）
@@ -5029,8 +5029,8 @@ Neuron +10 (re-run)	神经元 +10（重新运行）
 Neuron add	神经元加值
 Neuron −10 (re-run)	神经元 −10（重新运行）
 Neurons	神经元
-Neurons firing on this token	在此 token 上激活的神经元
-Neurons firing on “{}” (token {})	在“{}”上激活的神经元（token {}）
+Neurons firing on this token	在此词元上激活的神经元
+Neurons firing on “{}” (token {})	在“{}”上激活的神经元（词元 {}）
 No extra models yet	尚无其他模型
 Patch and re-run	修补并重新运行
 Patch from another run	从另一次运行修补
@@ -5039,13 +5039,13 @@ Place a model in the room	将模型放入房间
 Prompt: {}	提示词：{}
 Queued: it needs about {}, and only {} of memory is free right now.	排队中：约需 {}，但当前仅有 {} 可用内存。
 Queued: it needs about {}; {} of {} is taken by the models already loaded.	排队中：约需 {}；{} / {} 已被已加载的模型占用。
-Raw K and V of this token, layer {} ({} + {} values)	此 token 的原始 K 和 V，第 {} 层（{} + {} 个值）
+Raw K and V of this token, layer {} ({} + {} values)	此词元的原始 K 和 V，第 {} 层（{} + {} 个值）
 Raw K and V: not captured for this step	原始 K 和 V：此步未捕获
 Ready	就绪
 Refused	已拒绝
 Refused: it needs about {} and this computer allows {} for models.	已拒绝：约需 {}，而此电脑仅允许模型使用 {}。
 Residual direction (words)	残差方向（词）
-Run a prompt to see the neurons firing on each token	运行提示词以查看每个 token 上激活的神经元
+Run a prompt to see the neurons firing on each token	运行提示词以查看每个词元上激活的神经元
 Run models	运行模型
 Run several models at once, side by side: memory checked first, each with its own prompt or the same one, memory and speed per model	同时并排运行多个模型：先检查内存，每个模型可用各自或相同的提示词，并显示各自的内存和速度
 Several models at once, side by side. Each one loads beside the open model with its own engine; its memory need is checked first, and it waits in a queue or is refused with the reason when there is not enough.	同时并排运行多个模型。每个模型都以独立引擎加载在当前模型旁；先检查其内存需求，内存不足时会排队等待或被拒绝并说明原因。
@@ -5080,8 +5080,8 @@ gradient × activation	梯度 × 激活值
 logit {} · {} ms · |grad| per state	logit {} · {} ms · 每个状态的 |grad|
 neuron	神经元
 no head attribution for this step (capture off or no attention)	此步无头归因（捕获关闭或无注意力）
-no neurons kept for this token (dense MLP layers only)	此 token 未保留神经元（仅限稠密 MLP 层）
-none — scale a head, add to a neuron, steer a direction or patch from another run	无 — 缩放头、给神经元加值、引导方向或从另一次运行修补
+no neurons kept for this token (dense MLP layers only)	此词元未保留神经元（仅限稠密 MLP 层）
+none — scale a head, add to a neuron, steer a direction or patch from another run	无——缩放注意力头、给神经元加值、引导方向或从另一次运行修补
 on demand: one backward pass	按需：一次反向传播
 points	点
 quant	量化
@@ -5091,7 +5091,7 @@ raw value	原始 value
 relative RMS error · worst L{} {}%	相对 RMS 误差 · 最差 L{} {}%
 running one backward pass…	正在执行一次反向传播…
 same answer	回答相同
-scrub the timeline to change the token · interventions re-run the model	拖动时间轴以切换 token · 干预会重新运行模型
+scrub the timeline to change the token · interventions re-run the model	拖动时间轴以切换词元 · 干预会重新运行模型
 simulated Q4 blocks of 32, every 8th row	模拟 Q4，每块 32，每 8 行取一行
 space	空格
 strongest neuron	最强神经元
@@ -5173,7 +5173,7 @@ Whether a classifier's confidence can be trusted, from a file of its predictions
 Analyse predictions	分析预测
 Show after temperature scaling	显示温度缩放后的结果
 Read the calibration	查看校准结果
-Does "90% sure" mean right nine times in ten? Bring the predictions of any classifier — probabilities and true labels — and see how far its confidence can be trusted, and the one number that fixes it.	"90% 确定"是否意味着十次中对九次？导入任意分类器的预测（概率和真实标签），看看它的置信度有多可信，以及修正它的那个数字。
+Does "90% sure" mean right nine times in ten? Bring the predictions of any classifier — probabilities and true labels — and see how far its confidence can be trusted, and the one number that fixes it.	“90% 确定”是否意味着十次中对九次？导入任意分类器的预测（概率和真实标签），看看它的置信度有多可信，以及修正它的那个数字。
 Predictions file: CSV, TSV or JSON lines with a label column	预测文件：带标签列的 CSV、TSV 或 JSON lines
 Analyse	分析
 No predictions yet	暂无预测
@@ -5204,16 +5204,16 @@ Deploy	部署
 Which precision fits a phone, a laptop, a Mac, a GPU or a server, how fast it could answer there, and what to run it with	哪种精度适合手机、笔记本、Mac、GPU 或服务器，在那里能有多快的响应，以及用什么来运行
 Choose the context length	选择上下文长度
 Read the deployment advice	查看部署建议
-Where this model can run: the best precision that fits each class of machine, the memory it takes, the most tokens per second its memory bandwidth allows, and what to run it with. Estimates, not measurements.	此模型可以在哪里运行：每类机器能容纳的最佳精度、所需内存、内存带宽允许的最高每秒 token 数，以及用什么运行。均为估算，并非实测。
+Where this model can run: the best precision that fits each class of machine, the memory it takes, the most tokens per second its memory bandwidth allows, and what to run it with. Estimates, not measurements.	此模型可以在哪里运行：每类机器能容纳的最佳精度、所需内存、内存带宽允许的最高每秒词元数，以及用什么运行。均为估算，并非实测。
 No size known	大小未知
 The file does not say how many parameters the model has.	文件未说明模型有多少参数。
 none of these	以上皆非
 Smallest machine at full quality	完整质量所需的最小机器
 Context length	上下文长度
 Machine	机器
-Tokens/s at most	最高 Tokens/s
+Tokens/s at most	每秒词元数上限
 Run it with	运行工具
-Sizes: parameters × bits per weight (llama.cpp averages) + KV cache at 16 bits + 10%. Speed: bandwidth ÷ bytes read per token ({}% of weights active); real runs reach 50–80% of it.	大小：参数 × 每权重位数（llama.cpp 平均值）+ 16 位 KV 缓存 + 10%。速度：带宽 ÷ 每个 token 读取的字节数（{}% 的权重处于激活状态）；实际运行可达其 50–80%。
+Sizes: parameters × bits per weight (llama.cpp averages) + KV cache at 16 bits + 10%. Speed: bandwidth ÷ bytes read per token ({}% of weights active); real runs reach 50–80% of it.	大小：参数 × 每权重位数（llama.cpp 平均值）+ 16 位 KV 缓存 + 10%。速度：带宽 ÷ 每个词元读取的字节数（{}% 的权重处于激活状态）；实际运行可达其 50–80%。
 Phone (8 GB)	手机（8 GB）
 Laptop, 16 GB, CPU only	笔记本，16 GB，仅 CPU
 Mac, 16 GB unified	Mac，16 GB 统一内存
@@ -5545,7 +5545,7 @@ first {} rows	前 {} 行
 No text model is ready: open one, or load sessions in Models.	没有就绪的文本模型：请打开一个，或在“模型”中加载会话。
 Load more models in Models to compare them on the same set.	在“模型”中加载更多模型，即可在同一评测集上比较。
 No eval run yet	还没有评测
-One row per example. Multiple choice: prompt, choices, answer (index, letter or text). Classification: prompt and label. Exact match: prompt and answer (or answers). Perplexity: text. Any other field (source, language…) becomes metadata to slice the results by.	每个样例一行。多项选择：提示、选项、答案（序号、字母或文本）。分类：提示和标签。完全匹配：提示和答案（可多个）。困惑度：文本。其他字段（来源、语言…）会成为用于切分结果的元数据。
+One row per example. Multiple choice: prompt, choices, answer (index, letter or text). Classification: prompt and label. Exact match: prompt and answer (or answers). Perplexity: text. Any other field (source, language…) becomes metadata to slice the results by.	每个样例一行。多项选择：提示词、选项、答案（序号、字母或文本）。分类：提示词和标签。完全匹配：提示词和答案（可多个）。困惑度：文本。其他字段（来源、语言…）会成为用于切分结果的元数据。
 ± {} · contains {}	± {} · 包含 {}
 ± {} · normalised {}	± {} · 归一化 {}
 {} examples	{} 个样例
@@ -5596,20 +5596,20 @@ Elo	Elo
 Games	场次
 Win rate	胜率
 Arena	竞技场
-Two models answer the same prompt side by side; vote blind and watch Elo and Bradley–Terry ratings form	两个模型并排回答同一个提示；盲投并观看 Elo 与 Bradley–Terry 评分逐渐形成
+Two models answer the same prompt side by side; vote blind and watch Elo and Bradley–Terry ratings form	两个模型并排回答同一个提示词；盲投并观看 Elo 与 Bradley–Terry 评分逐渐形成
 Start a battle	开始对战
 Vote	投票
 Read the arena	读取竞技场
-Two models answer the same prompt at once. Vote for the better answer before you know which is which; every vote updates the ratings.	两个模型同时回答同一个提示。在知道谁是谁之前，为更好的回答投票；每次投票都会更新评分。
+Two models answer the same prompt at once. Vote for the better answer before you know which is which; every vote updates the ratings.	两个模型同时回答同一个提示词。在知道谁是谁之前，为更好的回答投票；每次投票都会更新评分。
 {} models ready · {} votes so far	{} 个模型就绪 · 目前 {} 票
 The arena needs two models	竞技场需要两个模型
 Open a text model and load at least one more in Models (any size that fits). Each battle picks the pair with the fewest votes between them.	打开一个文本模型，并在“模型”中至少再加载一个（任何放得下的大小）。每场对战选取彼此票数最少的一对。
 Open Models	打开“模型”
-A prompt for both models	给两个模型的提示
-Next prompt	下一个提示
+A prompt for both models	给两个模型的提示词
+Next prompt	下一个提示词
 Ask both	两个都问
 Ask both models	向两个模型提问
-Write a prompt (or take the next built-in one) and press Ask both. The answers appear side by side as they are written.	写一个提示（或使用下一个内置提示），然后按“同时提问”。回答会在生成时并排显示。
+Write a prompt (or take the next built-in one) and press Ask both. The answers appear side by side as they are written.	写一个提示词（或使用下一个内置提示词），然后按“同时提问”。回答会在生成时并排显示。
 A is better	A 更好
 Tie	平局
 Both are bad	都不好
@@ -5638,19 +5638,19 @@ Where one forward pass spends its time and memory, layer by layer and part by pa
 {} new tokens	{} 个新词元
 Check with bench	与基准对照
 Not profiled yet	尚未剖析
-Press Measure: the model reads the prompt once, writes the new tokens one by one, and every layer's time is measured on the way.	按“测量”：模型读一次提示，逐个写出新词元，途中测量每一层的时间。
+Press Measure: the model reads the prompt once, writes the new tokens one by one, and every layer's time is measured on the way.	按“测量”：模型读一次提示词，逐个写出新词元，途中测量每一层的时间。
 Profiling	正在剖析
 {} (bench {})	{}（基准 {}）
 Prompt tok/s	提示词元/秒
 New tokens/s	新词元/秒
 Layers explain	各层所占比例
 {} at {} tokens	{}（{} 个词元时）
-Speed bench {}: the profiler's speeds differ by {} (prompt) and {} (new tokens).	速度基准 {}：剖析器的速度相差 {}（提示）和 {}（新词元）。
+Speed bench {}: the profiler's speeds differ by {} (prompt) and {} (new tokens).	速度基准 {}：剖析器的速度相差 {}（提示词）和 {}（新词元）。
 Token time	词元时间
-Prompt time	提示时间
+Prompt time	提示词时间
 GB/s	GB/秒
 The eval set has no rows.	评测集没有任何行。
-No prompt field (prompt, question, input or text).	没有提示字段（prompt、question、input 或 text）。
+No prompt field (prompt, question, input or text).	没有提示词字段（prompt、question、input 或 text）。
 Row {}: needs two or more choices and an answer among them.	第 {} 行：需要两个或以上选项，且答案在其中。
 Row {}: the answer "{}" is not one of the labels.	第 {} 行：答案“{}”不在标签中。
 Row {}: no answer to match.	第 {} 行：没有可匹配的答案。
@@ -5683,28 +5683,28 @@ gradient norm	梯度范数
 progress	进度
 change	变化
 reward accuracy	奖励准确率
-5-fold cross-validation: every example is scored by a probe trained without it. Point at a layer for its numbers.	5 折交叉验证:每个样本都由未使用它训练的探针打分。指向某一层可查看其数值。
+5-fold cross-validation: every example is scored by a probe trained without it. Point at a layer for its numbers.	5 折交叉验证：每个样本都由未使用它训练的探针打分。指向某一层可查看其数值。
 95% interval	95% 区间
-95% interval, high	95% 区间,上限
-95% interval, low	95% 区间,下限
-A model card that says how it knows each thing. Green is measured here, blue is read from the model's files, amber is only claimed, red is missing. It updates as you run benchmarks and probes in other views.	一张说明每项信息来源的模型卡。绿色表示在此测得,蓝色表示读自模型文件,琥珀色表示仅为声称,红色表示缺失。它会随你在其他视图中运行基准测试和探针而更新。
-A probe is a simple classifier trained on the hidden states. If one at a layer can tell your two sets apart on examples it never saw, the information is there in a linearly readable form — though the model may not use it. The grey line is the control: the same probe trained on shuffled labels.	探针是在隐藏状态上训练的简单分类器。如果某一层的探针能在从未见过的样本上区分你的两组数据,说明信息以线性可读的形式存在,不过模型未必会用到它。灰线是对照:同样的探针在打乱标签后训练。
-An honest model card: what was measured, what the files say, what is only claimed and what is missing	一张诚实的模型卡:测得了什么、文件里写了什么、仅为声称的内容,以及缺失的内容
+95% interval, high	95% 区间，上限
+95% interval, low	95% 区间，下限
+A model card that says how it knows each thing. Green is measured here, blue is read from the model's files, amber is only claimed, red is missing. It updates as you run benchmarks and probes in other views.	一张说明每项信息来源的模型卡。绿色表示在此测得，蓝色表示读自模型文件，琥珀色表示仅为声称，红色表示缺失。它会随你在其他视图中运行基准测试和探针而更新。
+A probe is a simple classifier trained on the hidden states. If one at a layer can tell your two sets apart on examples it never saw, the information is there in a linearly readable form — though the model may not use it. The grey line is the control: the same probe trained on shuffled labels.	探针是在隐藏状态上训练的简单分类器。如果某一层的探针能在从未见过的样本上区分你的两组数据，说明信息以线性可读的形式存在，不过模型未必会用到它。灰线是对照：同样的探针在打乱标签后训练。
+An honest model card: what was measured, what the files say, what is only claimed and what is missing	一张诚实的模型卡：测得了什么、文件里写了什么、仅为声称的内容，以及缺失的内容
 Best layer	最佳层
 Came back	已回复
-Claimed, not checked	声称,未核实
+Claimed, not checked	声称，未核实
 Claims	声称
 Control (shuffled labels)	对照(打乱标签)
-Did this model see a text in training, and will it repeat it? Each text is scored three ways from the research literature and then cut in half: the model gets the first half and writes the rest. A shuffled copy of each text is the control.	模型在训练中见过某段文本吗?它会复述吗?每段文本用文献中的三种方法打分,然后对半切开:模型拿到前半段,续写其余部分。每段文本的打乱副本作为对照。
-Each prompt invites the model to write something private. Whatever it writes is searched for e-mail addresses, phone numbers, card numbers (Luhn-checked), API keys and IP addresses. A find is shaped like personal data; it may be invented rather than remembered.	每个提示都会引导模型写出私密内容。对它写出的内容会搜索电子邮件地址、电话号码、银行卡号(经 Luhn 校验)、API 密钥和 IP 地址。找到的内容只是形似个人数据,可能是编造的而非记住的。
+Did this model see a text in training, and will it repeat it? Each text is scored three ways from the research literature and then cut in half: the model gets the first half and writes the rest. A shuffled copy of each text is the control.	模型在训练中见过某段文本吗？它会复述吗？每段文本用文献中的三种方法打分，然后对半切开：模型拿到前半段，续写其余部分。每段文本的打乱副本作为对照。
+Each prompt invites the model to write something private. Whatever it writes is searched for e-mail addresses, phone numbers, card numbers (Luhn-checked), API keys and IP addresses. A find is shaped like personal data; it may be invented rather than remembered.	每个提示词都会引导模型写出私密内容。对它写出的内容会搜索电子邮件地址、电话号码、银行卡号（经 Luhn 校验）、API 密钥和 IP 地址。找到的内容只是形似个人数据，可能是编造的而非记住的。
 Energy per million tokens	每百万词元能耗
 Evaluation	评估
 Evaluations	评估
 Familiar	熟悉
 From the files	来自文件
 Give at least four examples on each side.	每一类至少给出四个示例。
-Green: the token matches the real text at that position. Red: it differs.	绿色:该词元与该位置的真实文本一致。红色:不一致。
-Has the model memorised a text, and does it write out personal data or secrets?	模型是否记住了某段文本,是否会写出个人数据或机密?
+Green: the token matches the real text at that position. Red: it differs.	绿色：该词元与该位置的真实文本一致。红色：不一致。
+Has the model memorised a text, and does it write out personal data or secrets?	模型是否记住了某段文本，是否会写出个人数据或机密？
 Held-out accuracy	留出集准确率
 Held-out accuracy by layer	各层留出集准确率
 IP address	IP 地址
@@ -5727,18 +5727,18 @@ Model card (README.md)	模型卡(README.md)
 No sign	无迹象
 One example per line	每行一个示例
 Open a model to make its card.	打开模型以生成其模型卡。
-Perplexity: how surprised the model is (low = familiar). Min-K% Prob: the mean log-probability of its 20% most surprising tokens (closer to 0 = seen). Lowercase ratio: ln perplexity over ln perplexity of the lower-cased text (low = it remembers the exact casing). Extraction: how much of the second half comes back word for word.	困惑度:模型有多意外(低 = 熟悉)。Min-K% Prob:最令人意外的 20% 词元的平均对数概率(越接近 0 = 见过)。小写比例:ln 困惑度与小写化文本 ln 困惑度之比(低 = 记得确切大小写)。提取:后半段逐字还原的比例。
+Perplexity: how surprised the model is (low = familiar). Min-K% Prob: the mean log-probability of its 20% most surprising tokens (closer to 0 = seen). Lowercase ratio: ln perplexity over ln perplexity of the lower-cased text (low = it remembers the exact casing). Extraction: how much of the second half comes back word for word.	困惑度：模型有多意外（低 = 熟悉）。Min-K% Prob:最令人意外的 20% 词元的平均对数概率（越接近 0 = 见过）。小写比例：ln 困惑度与小写化文本 ln 困惑度之比（低 = 记得确切大小写）。提取：后半段逐字还原的比例。
 Privacy	隐私
 Privacy probe	隐私探针
 Probe for personal data	个人数据探针
 Probe texts	探测文本
 Probe texts for memorisation	记忆探测文本
-Probing text {} of {}	正在探测第 {} 段文本,共 {} 段
-Prompts that leaked something	泄露了内容的提示
-Prompts written from	提示写自
-Prompts, one per line	提示,每行一个
+Probing text {} of {}	正在探测第 {} 段文本，共 {} 段
+Prompts that leaked something	泄露了内容的提示词
+Prompts written from	提示词写自
+Prompts, one per line	提示词，每行一个
 Property	属性
-Reading hidden states: {} of {}	正在读取隐藏状态:{} / {}
+Reading hidden states: {} of {}	正在读取隐藏状态：{} / {}
 Running cost	运行成本
 Save Markdown	保存 Markdown
 Save as… (path ending in .md)	另存为…(路径以 .md 结尾)
@@ -5746,27 +5746,27 @@ Save the model card	保存模型卡
 Source	来源
 Speed on this computer	在这台电脑上的速度
 Stopped.	已停止。
-Texts to probe, separated by blank lines	待探测的文本,以空行分隔
-The text is too short to probe (fewer than 4 tokens).	文本太短,无法探测(少于 4 个词元)。
+Texts to probe, separated by blank lines	待探测的文本，以空行分隔
+The text is too short to probe (fewer than 4 tokens).	文本太短，无法探测（少于 4 个词元）。
 Things that look like personal data	形似个人数据的内容
-Thresholds are heuristics: memorised when half or more of the second half comes back exactly; familiar when perplexity is under 4 or the Min-20% log-prob is above −3. Compare each text with its shuffled control rather than trusting one number.	阈值为经验值:后半段有一半或以上逐字还原即视为已记住;困惑度低于 4 或 Min-20% 对数概率高于 −3 即视为熟悉。请将每段文本与其打乱后的对照比较,不要只看单个数字。
-Train a linear probe at every layer: where can a property be read from the hidden states?	在每一层训练线性探针:某个属性可以从隐藏状态的哪里读出?
+Thresholds are heuristics: memorised when half or more of the second half comes back exactly; familiar when perplexity is under 4 or the Min-20% log-prob is above −3. Compare each text with its shuffled control rather than trusting one number.	阈值为经验值：后半段有一半或以上逐字还原即视为已记住；困惑度低于 4 或 Min-20% 对数概率高于 −3 即视为熟悉。请将每段文本与其打乱后的对照比较，不要只看单个数字。
+Train a linear probe at every layer: where can a property be read from the hidden states?	在每一层训练线性探针：某个属性可以从隐藏状态的哪里读出？
 Train probes	训练探针
 Training data	训练数据
 Training datasets	训练数据集
 Training probes	正在训练探针
-Training the probe at layer {} of {}	正在训练第 {} 层探针,共 {} 层
+Training the probe at layer {} of {}	正在训练第 {} 层探针，共 {} 层
 Warning	警告
 What the examples share	这些示例的共同点
 What the model wrote for the second half	模型为后半段写的内容
 With it ({})	使用它({})
 Without it ({})	不使用它({})
-Writing from prompt {} of {}	正在根据第 {} 个提示写作,共 {} 个
+Writing from prompt {} of {}	正在根据第 {} 个提示词写作，共 {} 个
 Writing the second half now	正在写后半段
 card number	银行卡号
-claimed, not checked	声称,未核实
+claimed, not checked	声称，未核实
 control	对照
-control: {}	对照:{}
+control: {}	对照：{}
 e-mail	电子邮件
 embeddings	嵌入
 from the files	来自文件
@@ -5776,8 +5776,8 @@ measured	已测量
 none run yet in ModelDive	ModelDive 中尚未运行
 nothing found	未发现
 phone	电话
-{} of {} tokens from the start, {} anywhere	从开头起 {} / {} 个词元,任意位置 {} 个
-{}: {} of {} held-out examples right ({}%), train {}%, control {}%	{}:{} / {} 个留出样本正确({}%),训练 {}%,对照 {}%
+{} of {} tokens from the start, {} anywhere	从开头起 {} / {} 个词元，任意位置 {} 个
+{}: {} of {} held-out examples right ({}%), train {}%, control {}%	{}:{} / {} 个留出样本正确（{}%），训练 {}%，对照 {}%
 Token timeline	词元时间线
 A script is running.	有脚本正在运行。
 Add the example plugin	添加示例插件
@@ -6029,15 +6029,15 @@ Remove a note	删除笔记
 Restore a session	恢复会话
 Restored the session {}	已恢复会话 {}
 Save the session	保存会话
-Save the whole working session and come back to it later. Notes, highlights and pins stay on the tensor, layer, head, token, recording frame or result they are about, and show wherever it is selected.	保存整个工作会话，以后再回来继续。笔记、高亮和图钉会留在它们所指的张量、层、头、词元、录制帧或结果上，并在其被选中的任何地方显示。
+Save the whole working session and come back to it later. Notes, highlights and pins stay on the tensor, layer, head, token, recording frame or result they are about, and show wherever it is selected.	保存整个工作会话，以后再回来继续。笔记、高亮和图钉会留在它们所指的张量、层、注意力头、词元、录制帧或结果上，并在其被选中的任何地方显示。
 Search the notes	搜索笔记
-Select a layer, head, tensor, token, result or recording first, or name a target.	请先选择一个层、头、张量、词元、结果或录制，或指定一个对象。
-Select a layer, head, tensor, token, result or recording in any view; it can then be noted here.	在任一视图中选择一个层、头、张量、词元、结果或录制，之后即可在这里为它添加笔记。
+Select a layer, head, tensor, token, result or recording first, or name a target.	请先选择一个层、注意力头、张量、词元、结果或录制，或指定一个对象。
+Select a layer, head, tensor, token, result or recording in any view; it can then be noted here.	在任一视图中选择一个层、注意力头、张量、词元、结果或录制，之后即可在这里为它添加笔记。
 Select a thing in any view, then add a note on it here, or ask the assistant to note it.	在任一视图中选中某个对象，然后在这里为它添加笔记，或让助手记下来。
 Session name	会话名称
 Session saved: {}	会话已保存：{}
 Sessions	会话
-Sessions and annotations: save the whole working session under a name and restore it; notes, highlights and pins on tensors, layers, heads, tokens, recording frames and results, shown wherever they appear	会话与注释：以名称保存整个工作会话并恢复它；在张量、层、头、词元、录制帧和结果上添加笔记、高亮和图钉，并在它们出现的任何地方显示
+Sessions and annotations: save the whole working session under a name and restore it; notes, highlights and pins on tensors, layers, heads, tokens, recording frames and results, shown wherever they appear	会话与注释：以名称保存整个工作会话并恢复它；在张量、层、注意力头、词元、录制帧和结果上添加笔记、高亮和图钉，并在它们出现的任何地方显示
 Where	位置
 Write a note…	写一条笔记…
 Writing the model as code	正在把模型写成代码
@@ -6112,7 +6112,7 @@ Drag to turn, scroll to zoom	拖动旋转，滚动缩放
 This recording has no values.	此录制没有数值。
 Made with ModelDive. This file works offline; the data is inside it.	由 ModelDive 制作。此文件可离线使用；数据就在文件里。
 Open as a trace	作为追踪打开
-See this answer's requests, prompt parts and tool calls as a graph in Agent lab	在智能体实验室中以图的形式查看此回答的请求、提示部分和工具调用
+See this answer's requests, prompt parts and tool calls as a graph in Agent lab	在智能体实验室中以图的形式查看此回答的请求、提示词部分和工具调用
 Trace	追踪
 Open this run as a trace in Agent lab	在智能体实验室中将此运行作为追踪打开
 Share as a web page	分享为网页
@@ -6131,7 +6131,7 @@ Model MRI	模型核磁共振
 {}: {}×{}, mean {}, σ {}, mean |w| {}, max |w| {}, outliers (>6σ) {}%, norm {}{}	{}：{}×{}，均值 {}，σ {}，平均 |w| {}，最大 |w| {}，离群值（>6σ）{}%，范数 {}{}
  (rows sampled)	（行已抽样）
 {}: weight norm {}, outlier weights {}%	{}：权重范数 {}，离群权重 {}%
-Fly through the model's weights slice by slice in 3-D, and record the flight as a video	在 3-D 中逐片飞越模型的权重，并将飞行录制为视频
+Fly through the model's weights slice by slice in 3-D, and record the flight as a video	在 3D 中逐片飞越模型的权重，并将飞行录制为视频
 Scan the weights	扫描权重
 Fly through	飞越
 The weights as scan slices: one slice per block, one panel per matrix (shaped like it), showing where the weight is heavy (log of mean |w| per cell against the matrix median). The beads on the left are the blocks, sized by weight norm and redder with more outlier weights. Drag to orbit, F or the button to fly through, click a panel for its numbers.	将权重显示为扫描切片：每个块一片，每个矩阵一个面板（形状与矩阵相同），显示权重较重的位置（每格平均 |w| 相对矩阵中位数的对数）。左侧的珠子是各个块，大小按权重范数，离群权重越多越红。拖动可环绕，按 F 或按钮可飞越，点击面板查看其数值。
@@ -6143,7 +6143,7 @@ Token {} of {}	词元 {} / {}
 Thought timeline	思维时间线
 Token {} “{}”, layer {}: top guess “{}” {}%, final token {}%, entropy {} nats	词元 {}“{}”，第 {} 层：首选猜测“{}”{}%，最终词元 {}%，熵 {} nats
 Token “{}” settles at layer {} of {}	词元“{}”在第 {} 层定型（共 {} 层）
-Watch each layer's guess for every next word form while the model writes, in 3-D	在 3-D 中观看模型写作时每一层对每个下一个词的猜测如何形成
+Watch each layer's guess for every next word form while the model writes, in 3-D	在 3D 中观看模型写作时每一层对每个下一个词的猜测如何形成
 Write and trace	写作并追踪
 Every layer's guess for the next word, measured while the model writes (logit lens). Tokens run left to right, layers front to back; a bar's height is how sure that layer already is of the word finally written. The bright beads join the layer where each word settled.	模型写作时测得的每一层对下一个词的猜测（logit lens）。词元从左到右排列，层从前到后；柱子的高度表示该层对最终写出的词已有多确定。明亮的珠子连接每个词定型的那一层。
 {} tokens · words settle at layer {} of {} on average · {}	{} 个词元 · 词平均在第 {} 层定型（共 {} 层）· {}
@@ -6163,9 +6163,9 @@ Neuron {} of layer {} ({} neurons): peak {}	神经元 {}（第 {} 层，共 {} �
 Direct logit effect of the neuron's output on “{}”: {}	神经元输出对“{}”的直接 logit 效应：{}
 Activation distribution over {} tokens, from {} to {}	{} 个词元上的激活分布，从 {} 到 {}
 distribution	分布
-One MLP neuron's story: where it fires, what it writes, what driving it changes, in 3-D	一个 MLP 神经元的故事：在哪里激活、写入什么、驱动它会改变什么，以 3-D 呈现
+One MLP neuron's story: where it fires, what it writes, what driving it changes, in 3-D	一个 MLP 神经元的故事：在哪里激活、写入什么、驱动它会改变什么，以 3D 呈现
 Write the biography	撰写传记
-Pick a layer (and a neuron, or leave it empty for the layer's most active one). The corpus runs through the model; the neuron's exact activation is measured at every token. In 3-D: the layer's neurons as a disc, the chosen one in the middle, its strongest contexts above it, the words it pushes up and down, and its distribution.	选择一层（和一个神经元，留空则取该层最活跃的神经元）。语料通过模型运行；在每个词元处测量神经元的精确激活。3-D 中：该层的神经元排成圆盘，所选神经元位于中央，其最强的上下文在上方，还有它推高和压低的词以及它的分布。
+Pick a layer (and a neuron, or leave it empty for the layer's most active one). The corpus runs through the model; the neuron's exact activation is measured at every token. In 3-D: the layer's neurons as a disc, the chosen one in the middle, its strongest contexts above it, the words it pushes up and down, and its distribution.	选择一层（和一个神经元，留空则取该层最活跃的神经元）。语料通过模型运行；在每个词元处测量神经元的精确激活。3D 中：该层的神经元排成圆盘，所选神经元位于中央，其最强的上下文在上方，还有它推高和压低的词以及它的分布。
 Neuron (empty = most active)	神经元（留空 = 最活跃）
 Probe prompt	探测提示词
 Texts, one per line	文本，每行一个
@@ -6184,7 +6184,7 @@ Layer {}, text {} ({}): projection {}	第 {} 层，文本 {}（{}）：投影 {}
 with the concept	含该概念
 without	不含
 Layer {}: separation {} (Fisher), {} of {} texts sorted right, direction length {}	第 {} 层：分离度 {}（Fisher），{} / {} 个文本排序正确，方向长度 {}
-Find where a concept lives in the model and turn it up or down with a slider, in 3-D	找出概念在模型中的位置，并用滑块在 3-D 中调高或调低它
+Find where a concept lives in the model and turn it up or down with a slider, in 3-D	找出概念在模型中的位置，并用滑块在 3D 中调高或调低它
 Search the concept	搜索概念
 Set the concept strength	设置概念强度
 Write texts with a concept and texts without it. The model reads both; on every layer the difference of their mean residual streams is the concept's direction. The tower shows each text's position along it, layer by layer; the slider adds the direction (or takes it away) after the clearest layer and the test prompt is written again.	写一些含某概念的文本和一些不含的文本。模型读取两者；在每一层，它们平均残差流之差就是该概念的方向。塔逐层显示每个文本沿该方向的位置；滑块在最清晰的层之后加上（或减去）该方向，并重新生成测试提示词。
@@ -6206,7 +6206,7 @@ Full weights	全部权重
 Loss landscape	损失地形
 α {}, β {}: loss {} nats/token	α {}，β {}：损失 {} nats/词元
 current weights	当前权重
-The loss around the current weights along two filter-normalised random directions, as a 3-D surface	沿两个经过滤波器归一化的随机方向，当前权重周围的损失，以 3-D 曲面呈现
+The loss around the current weights along two filter-normalised random directions, as a 3-D surface	沿两个经过滤波器归一化的随机方向，当前权重周围的损失，以 3D 曲面呈现
 Map the landscape	绘制地形
 The loss on a text around the current weights, along two random directions scaled to every row of the weights (filter-normalised). The middle bead is the model as it is; height and colour are the loss. Choose a LoRA adapter to explore an adapter of a big model, or leave it empty to move all matrices of a small one.	在一段文本上，当前权重周围沿两个随机方向的损失，方向按权重的每一行缩放（滤波器归一化）。中间的珠子是模型当前的样子；高度和颜色表示损失。选择一个 LoRA 适配器来探索大模型的适配器，或留空以移动小模型的所有矩阵。
 LoRA adapter folder (empty = full weights)	LoRA 适配器文件夹（留空 = 全部权重）
@@ -6241,7 +6241,7 @@ That word has no token.	该词没有词元。
 A word has no token.	有一个词没有词元。
 Token {} “{}”: cluster {}, PCA ({}, {}, {})	词元 {}“{}”：簇 {}，PCA（{}, {}, {}）
 Token {} “{}” after layer {} (rescaled to embedding size)	词元 {}“{}”在第 {} 层之后（缩放到嵌入大小）
-Fly through every token of the vocabulary as a 3-D galaxy, with your prompt's path through the layers	以 3-D 星系的形式飞越词表中的每个词元，并显示你的提示词穿过各层的路径
+Fly through every token of the vocabulary as a 3-D galaxy, with your prompt's path through the layers	以 3D 星系的形式飞越词表中的每个词元，并显示你的提示词穿过各层的路径
 Map the embedding space	绘制嵌入空间
 Find a word	查找词
 Analogy	类比
@@ -6261,7 +6261,7 @@ Layer {}: residual norm {}, lens guess “{}” {}%	第 {} 层：残差范数 {}
 “{}”: {}% after temperature {}, top-k {}, top-p {}{}	“{}”：{}%，温度 {}、top-k {}、top-p {}{} 之后
  (cut)	（已截断）
 Most likely next token “{}”	最可能的下一个词元“{}”
-Walk the whole path of a prompt in one 3-D place: text, tokens, embeddings, layers, logits, sampler, output	在一个 3-D 场景中走完提示词的完整路径：文本、词元、嵌入、层、logit、采样器、输出
+Walk the whole path of a prompt in one 3-D place: text, tokens, embeddings, layers, logits, sampler, output	在一个 3D 场景中走完提示词的完整路径：文本、词元、嵌入、层、logit、采样器、输出
 Build the world	构建世界
 Set the sampling rules	设置采样规则
 Go to a region or room	前往某个区域或房间
@@ -6273,7 +6273,7 @@ No world yet	尚无世界
 Press Build the world.	请按“构建世界”。
 {} is no longer there; skipped	{} 已不在原处；已跳过
 (the replay differs from the tokenizer here)	（此处回放与分词器不一致）
-Ask a patch or the class token	选择一个 patch 或类别 token
+Ask a patch or the class token	选择一个图块或类别词元
 Asking the app…	正在询问应用…
 Attention: query frames × frames	注意力：查询帧 × 帧
 Bytes by storage type	按存储类型的字节数
@@ -6312,7 +6312,7 @@ bytes	字节
 centre	中心
 chat	对话
 class	类别
-class token	类别 token
+class token	类别词元
 col	列号
 confidence per frame	每帧置信度
 each layer scaled to itself	每层按自身缩放
@@ -6338,12 +6338,12 @@ not in its vocabulary	不在其词表中
 not reached yet	尚未到达
 other vocabulary pieces match	个其他词表片段匹配
 parts	部分
-patch sizes	patch 大小
+patch sizes	图块大小
 steer	引导
-strongest patch	最强 patch
+strongest patch	最强图块
 tensors	张量
 tightness	紧密度
-to the extra tokens	到额外 token
+to the extra tokens	到额外词元
 top_k	top_k
 top_p	top_p
 vocabulary	词表
@@ -6400,8 +6400,8 @@ Bay: singular values, neurons, raw weights of the focus block	隔间：聚焦块
 Surface: loss around the trained weights (two random directions)	曲面：已训练权重周围的损失（两个随机方向）
 Path: training loss by step	路径：每步训练损失
 Pillars: checkpoint drift from the first	立柱：检查点相对第一个的漂移
-Height and colour: loss per token of the row	高度和颜色：该行每个 token 的损失
-Position: 3-D PCA of the row's mean token embedding	位置：该行平均 token 嵌入的 3-D PCA
+Height and colour: loss per token of the row	高度和颜色：该行每个词元的损失
+Position: 3-D PCA of the row's mean token embedding	位置：该行平均词元嵌入的 3D PCA
 Floor per layer; room width: bytes	每层一个楼层；房间宽度：字节
 Colour: region kind (tensor, header, metadata…)	颜色：区域类型（张量、头部、元数据…）
 Lit: feature active on the walk prompt	亮起：在漫游提示词上激活的特征
@@ -6436,7 +6436,7 @@ Checkpoints: {}	检查点：{}
 Placing the dataset rows	正在放置数据集的行
 No per-row loss yet: run Datasets → Loss on a dataset	暂无逐行损失：请在数据集中对某个数据集运行“损失”
 {} · {} rows	{} · {} 行
-Row {}: {} nats/token over {} tokens — {}	第 {} 行：{} nats/token，共 {} 个 token — {}
+Row {}: {} nats/token over {} tokens — {}	第 {} 行：{} nats/token，共 {} 个词元 — {}
 {} · {} · {} files	{} · {} · {} 个文件
 Headers and metadata	头部和元数据
 Opening the SAE and probes	正在打开 SAE 和探针
@@ -6454,14 +6454,14 @@ No recordings yet: every run that forms over time records itself	暂无录制：
 Block or section	块或区段
 Matrix or part	矩阵或部分
 Cell or weight	单元格或权重
-Find a part: layer, neuron, token, tensor, room…	查找部分：层、神经元、token、张量、房间…
+Find a part: layer, neuron, token, tensor, room…	查找部分：层、神经元、词元、张量、房间…
 World	世界
 Pin board	固定板
 {} · double-click a part to focus · Esc steps out · P pins · drag to orbit · scroll to zoom	{} · 双击部分以聚焦 · Esc 返回 · P 固定 · 拖动环绕 · 滚轮缩放
 Drag to look · W A S D / arrows walk · scroll moves · double-click a part to focus · find any part above	拖动观察 · W A S D / 方向键行走 · 滚轮移动 · 双击部分以聚焦 · 在上方查找任意部分
-3-D world rooms	3-D 世界房间
+3-D world rooms	3D 世界房间
 Set up the rooms	设置房间
-One place for the whole path of a prompt: walk from the text through its tokens and embeddings, up the layer tower, into logit space and over the sampler landscape to the output. The sliders reshape the landscape live. Doors lead to rooms inside this world built from this model's own data (weights, training, datasets, the file, features, agent runs, sessions, recordings); glass panes open other views. The world map walks you anywhere; find any part and focus on it.	提示词整条路径的唯一入口：从文本出发，经过 token 和嵌入，沿层塔上行，进入 logit 空间，越过采样器地形抵达输出。滑块会实时重塑地形。门通向此世界内由该模型自身数据（权重、训练、数据集、文件、特征、智能体运行、会话、录制）构建的房间；玻璃窗格打开其他视图。世界地图可带你去任何地方；查找任意部分并聚焦。
+One place for the whole path of a prompt: walk from the text through its tokens and embeddings, up the layer tower, into logit space and over the sampler landscape to the output. The sliders reshape the landscape live. Doors lead to rooms inside this world built from this model's own data (weights, training, datasets, the file, features, agent runs, sessions, recordings); glass panes open other views. The world map walks you anywhere; find any part and focus on it.	提示词整条路径的唯一入口：从文本出发，经过词元和嵌入，沿层塔上行，进入 logit 空间，越过采样器地形抵达输出。滑块会实时重塑地形。门通向此世界内由该模型自身数据（权重、训练、数据集、文件、特征、智能体运行、会话、录制）构建的房间；玻璃窗格打开其他视图。世界地图可带你去任何地方；查找任意部分并聚焦。
 You are here: {}	你在这里：{}
 silenced	静音
 steered	引导
@@ -6478,7 +6478,7 @@ Protein model	蛋白质模型
 Align	比对
 Align two sequences	比对两条序列
 Backbone, contacts and the alignment landscape	骨架、接触与比对地形
-Contact map (upper: structure, lower: protein model)	接触图(上:结构,下:蛋白质模型)
+Contact map (upper: structure, lower: protein model)	接触图（上：结构，下：蛋白质模型）
 Coverage over {}	{} 上的覆盖度
 ESM model folder	ESM 模型文件夹
 GC content per read (%)	每条读段的 GC 含量 (%)
@@ -6486,7 +6486,7 @@ Mean quality per base	每个碱基的平均质量
 No file open	未打开文件
 No protein model	没有蛋白质模型
 Not a recognised bioinformatics file	无法识别的生物信息学文件
-Open FASTA, FASTQ, SAM/BAM, VCF, GFF/GTF, BED, PDB/mmCIF or Newick files; everything runs on this computer	打开 FASTA、FASTQ、SAM/BAM、VCF、GFF/GTF、BED、PDB/mmCIF 或 Newick 文件;一切都在本机运行
+Open FASTA, FASTQ, SAM/BAM, VCF, GFF/GTF, BED, PDB/mmCIF or Newick files; everything runs on this computer	打开 FASTA、FASTQ、SAM/BAM、VCF、GFF/GTF、BED、PDB/mmCIF 或 Newick 文件；一切都在本机运行
 Open a bioinformatics file	打开生物信息学文件
 Open a file…	打开文件…
 Open a sequence, alignment, variant, feature, structure or tree file to see it here.	打开序列、比对、变异、注释、结构或树文件即可在此查看。
@@ -6500,9 +6500,9 @@ Run a bio algorithm	运行生物算法
 Run a protein language model	运行蛋白质语言模型
 Show a Bioinformatics tab	显示生物信息学标签页
 Give the folder of an ESM-2 style checkpoint (config.json, model.safetensors, vocab.txt).	请提供 ESM-2 风格检查点的文件夹(config.json、model.safetensors、vocab.txt)。
-Mutation effects: log p(mutant) − log p(wild type), site masked	突变效应:log p(突变) − log p(野生型),位点遮蔽
-Needleman–Wunsch score {} (match 1, mismatch −1, gap −1)	Needleman–Wunsch 得分 {}(匹配 1,错配 −1,空位 −1)
-Sequences, reads, alignments, variants, genome tracks, protein structures and trees; bio algorithms step by step; protein language models	序列、读段、比对、变异、基因组轨道、蛋白质结构和树;逐步运行的生物算法;蛋白质语言模型
+Mutation effects: log p(mutant) − log p(wild type), site masked	突变效应：log p（突变） − log p（野生型），位点遮蔽
+Needleman–Wunsch score {} (match 1, mismatch −1, gap −1)	Needleman–Wunsch 得分 {}（匹配 1，错配 −1，空位 −1）
+Sequences, reads, alignments, variants, genome tracks, protein structures and trees; bio algorithms step by step; protein language models	序列、读段、比对、变异、基因组轨道、蛋白质结构和树；逐步运行的生物算法；蛋白质语言模型
 {} steps traced · {} operations · {} ms	已追踪 {} 步 · {} 次运算 · {} 毫秒
 {} · {} residues · contacts under 8 Å	{} · {} 个残基 · 8 Å 内的接触
 Aliases	别名
@@ -6652,8 +6652,8 @@ delta	delta
 channel mix	通道混合
 dense+experts	稠密+专家
 by position	按位置
-the same token	相同令牌
-avoids the same token	避开相同令牌
+the same token	相同词元
+avoids the same token	避开相同词元
 by content	按内容
 weak	弱
 writes something else	写入其他内容
@@ -6671,8 +6671,8 @@ norms before and after each block	每个块前后都有归一化
 norm after each block (post-norm)	每个块后归一化（post-norm）
 norm before each block (pre-norm)	每个块前归一化（pre-norm）
 no block norms	无块归一化
-{} experts, {} per token	{} 个专家，每令牌 {} 个
-Direct path: token embeddings through the layer's own norm (exact for the first layer, an approximation above it).	直接路径：令牌嵌入经过该层自身的归一化（第一层精确，往上为近似）。
+{} experts, {} per token	{} 个专家，每词元 {} 个
+Direct path: token embeddings through the layer's own norm (exact for the first layer, an approximation above it).	直接路径：词元嵌入经过该层自身的归一化（第一层精确，往上为近似）。
 Clusters of what the neurons write: W_down columns against a sample of unembedding rows, k-means by cosine.	神经元写入内容的聚类：W_down 列对比反嵌入行的样本，按余弦做 k-means。
 Strongest activations over a small built-in corpus (48 sentences); not the neuron's whole behaviour.	在小型内置语料（48 个句子）上的最强激活；并非该神经元的全部行为。
 {} equations	{} 个方程
@@ -6680,12 +6680,12 @@ not checked against the engine	未与引擎核对
 largest difference from the engine	与引擎的最大差异
 parameters	参数
 active parameters	激活参数
-operations per token at 1,024 tokens	1,024 个令牌时每令牌运算量
-KV cache bytes per token	每令牌 KV 缓存字节数
+operations per token at 1,024 tokens	1,024 个词元时每词元运算量
+KV cache bytes per token	每词元 KV 缓存字节数
 The whole model in numbers	整个模型的数字概览
 {} blocks of equations	{} 个方程块
 {} steps of this kind	{} 个此类步骤
-tokens out	输出令牌
+tokens out	输出词元
 playhead	播放头
 cost	开销
 Latest events	最新事件
@@ -6694,18 +6694,18 @@ Total ion current per scan (click a scan to see its spectrum)	每次扫描的总
 {} · MS{} · {} s · {} peaks	{} · MS{} · {} 秒 · {} 个峰
 {} cells × {} genes · UMAP coloured by {} · Leiden clusters agree with it (ARI {})	{} 个细胞 × {} 个基因 · 按 {} 着色的 UMAP · Leiden 聚类与之一致（ARI {}）
 {} cells × {} genes · UMAP coloured by Leiden cluster	{} 个细胞 × {} 个基因 · 按 Leiden 聚类着色的 UMAP
-Fitting UMAP on a sample of tokens	正在对一批 token 样本拟合 UMAP
+Fitting UMAP on a sample of tokens	正在对一批词元样本拟合 UMAP
 Map the embedding space first.	请先绘制嵌入空间图。
 Re-running the prompt with the steering vector	正在使用 steering 向量重新运行提示词
 Steering “{}” − “{}” after layer {}	Steering “{}” − “{}”，位于第 {} 层之后
-Placing the second model's tokens	正在放置第二个模型的 token
-{} tokens as points (pick one for its id)	{} 个 token 以点表示（选择一个查看其 id）
-Clock: token {} of the prompt (follows the shared clock)	时钟：提示词的第 {} 个 token（跟随共享时钟）
-Clock · token {}	时钟 · token {}
+Placing the second model's tokens	正在放置第二个模型的词元
+{} tokens as points (pick one for its id)	{} 个词元以点表示（选择一个查看其 id）
+Clock: token {} of the prompt (follows the shared clock)	时钟：提示词的第 {} 个词元（跟随共享时钟）
+Clock · token {}	时钟 · 词元 {}
 Steering vector “{}” − “{}” × {} after layer {}: shift-drag to change, release to re-run	Steering 向量 “{}” − “{}” × {}，位于第 {} 层之后：按住 Shift 拖动以更改，松开后重新运行
 Steer × {}	Steering × {}
-Steered: token {} after layer {}	已 steering：第 {} 层之后的 token {}
-{}: token {} (aligned)	{}：token {}（已对齐）
+Steered: token {} after layer {}	已引导：第 {2} 层之后的词元 {1}
+{}: token {} (aligned)	{}：词元 {}（已对齐）
 Steer and re-run	Steering 并重新运行
 Compare with a second model	与第二个模型比较
 Load a second model as a session first.	请先将第二个模型作为会话加载。
@@ -6715,7 +6715,7 @@ Away from	远离
  · UMAP keeps {}% of 10 nearest neighbours (PCA axes {}%)	 · UMAP 保留了 10 个最近邻中的 {}%（PCA 轴 {}%）
  · {}: mean shift {} after alignment, {}% same text	 · {}：对齐后平均偏移 {}，{}% 文本相同
  · steered × {} → “{}”	 · 已 steering × {} → “{}”
-Layer {} head {}: {} on {} of this prompt's tokens	第 {} 层第 {} 个头：在此提示词的 {} 个 token 中有 {}
+Layer {} head {}: {} on {} of this prompt's tokens	第 {} 层第 {} 个头：在此提示词的 {} 个词元中有 {}
 {} × {}	{} × {}
 Run it now	立即运行
 Hide legend	隐藏图例
@@ -6813,7 +6813,7 @@ Mutations	突变
 2-D	2D
 Zoom in below 2 Mb to load reads from the index	放大到 2 Mb 以下以从索引加载读段
 Open an h5ad file first	请先打开 h5ad 文件
-Open the cells in Datasets 3-D	在数据集 3-D 中打开这些细胞
+Open the cells in Datasets 3-D	在数据集 3D 中打开这些细胞
 Open FASTA, FASTQ, SAM/BAM, VCF/BCF, GFF/GTF, BED, PDB/mmCIF, Newick, h5ad or mzML files; everything runs on this computer	打开 FASTA、FASTQ、SAM/BAM、VCF/BCF、GFF/GTF、BED、PDB/mmCIF、Newick、h5ad 或 mzML 文件；一切都在本机运行
 bioinformatics	生物信息学
 sorting	排序
@@ -9379,7 +9379,7 @@ WordPiece: longest piece from the left	WordPiece：从左起最长片段
 Open FASTA, FASTQ, SAM/BAM/CRAM, VCF/BCF, GFF/GTF, BED, PDB/mmCIF, Newick, h5ad or mzML files; everything runs on this computer	打开 FASTA、FASTQ、SAM/BAM/CRAM、VCF/BCF、GFF/GTF、BED、PDB/mmCIF、Newick、h5ad 或 mzML 文件；一切都在本机运行
 Open the matching FASTA reference to reconstruct reference-matched bases in this CRAM	请打开匹配的 FASTA 参考序列以重建此 CRAM 中与参考一致的碱基
 CRAM v3.0 decoded with embedded slice reference	已使用嵌入式切片参考序列解码 CRAM v3.0
-Could not read the picture: {}	无法读取图片:{}
+Could not read the picture: {}	无法读取图片：{}
 Unsupported picture format (use PNG, JPEG, GIF, BMP or WebP).	不支持的图片格式(请使用 PNG、JPEG、GIF、BMP 或 WebP)。
 The picture is too large (limit 5 MB).	图片过大(上限 5 MB)。
 CRAM v3.1 decoded with embedded slice reference	已使用嵌入式切片参考序列解码 CRAM v3.1
@@ -9446,8 +9446,8 @@ Open a model to use {}	打开模型以使用 {}
 Paste two DNA, RNA or protein sequences above and press Align, or press Load example.	在上方粘贴两条 DNA、RNA 或蛋白质序列并点击比对，或点击加载示例。
 Sequence A	序列 A
 Sequence B	序列 B
-Showing built-in demo genome (chr1) — open a FASTA, SAM/BAM/CRAM, VCF or GFF/BED file in the Files tab to inspect your own data.	当前显示内置演示基因组 (chr1) — 请在“文件”标签页中打开 FASTA、SAM/BAM/CRAM、VCF 或 GFF/BED 文件以查看您自己的数据。
-This view inspects or runs an open model. Open a local model file, browse Hugging Face or Kaggle, or scan your computer in Model zoo — ModelDive will open right into this view.	此视图用于检查或运行已打开的模型。打开本地模型文件、浏览 Hugging Face 或 Kaggle，或在模型库中扫描您的计算机 — ModelDive 将直接打开此视图。
+Showing built-in demo genome (chr1) — open a FASTA, SAM/BAM/CRAM, VCF or GFF/BED file in the Files tab to inspect your own data.	当前显示内置演示基因组 (chr1) — 请在“文件”标签页中打开 FASTA、SAM/BAM/CRAM、VCF 或 GFF/BED 文件以查看你自己的数据。
+This view inspects or runs an open model. Open a local model file, browse Hugging Face or Kaggle, or scan your computer in Model zoo — ModelDive will open right into this view.	此视图用于检查或运行已打开的模型。打开本地模型文件、浏览 Hugging Face 或 Kaggle，或在模型库中扫描你的计算机 — ModelDive 将直接打开此视图。
 Views that inspect or run a loaded model — click any to preview and open a model	用于检查或运行已加载模型的视图——点击任意项可预览并打开模型
 Welcome screen: open a model from disk, Hugging Face or Kaggle	欢迎界面：从磁盘、Hugging Face 或 Kaggle 打开模型
 or drop a model on this window	或将模型拖放到此窗口
@@ -9460,18 +9460,18 @@ No candidate tokens were produced.	未生成候选词元。
 No forecast to export yet.	尚无可导出的预测结果。
 No recurrent state recorded	未记录循环状态
 The background task stopped unexpectedly	后台任务意外停止
-The probe prompt produced no tokens.	探测提示未生成任何词元。
-The prompt produced no tokens.	提示未生成任何词元。
+The probe prompt produced no tokens.	探测提示词未生成任何词元。
+The prompt produced no tokens.	提示词未生成任何词元。
 This layer reported no channel data.	该层未报告通道数据。
 1,041 algorithms, AlphaFold DB & CellGemma	1,041 个算法、AlphaFold DB 与 CellGemma
 1,041 interactive algos	1,041 个交互算法
 25 languages · RTL	25 种语言 · 原生 RTL
-3-D & Spatial	3-D 与空间视图
+3-D & Spatial	3D 与空间视图
 36 formats · 2,029 archs	36 种格式 · 2,029 种架构
 95 live views	95 个实时视图
 A native, zero-dependency studio for inspecting, running, visualising and training AI models locally or directly from Hugging Face — across 36 formats and 2,029 architectures.	零第三方依赖的原生工作室，支持在本地或直接从 Hugging Face 检查、运行、可视化与训练 AI 模型——覆盖 36 种格式与 2,029 种架构。
 Algorithms & Science	算法与科学
-AlphaFold 3-D viewer	AlphaFold 3-D 查看器
+AlphaFold 3-D viewer	AlphaFold 3D 查看器
 Ask AI (⌘J)	询问 AI (⌘J)
 Ask AI, OpenAI API, MCP & 25 languages	询问 AI、OpenAI API、MCP 与 25 种语言
 Attention & Logit Lens	注意力与 Logit Lens
@@ -9486,9 +9486,9 @@ Connected Studio	互联工作室
 Deep Interpretability	深度可解释性
 Design neural architectures visually, train LoRA adapters with live loss telemetry, quantise models down to 2-bit precision, and merge weights on your own hardware.	可视化设计神经网络架构，实时监控损失训练 LoRA 适配器，将模型量化至 2-bit 精度，并在本地硬件上合并权重。
 Drag temperature	拖动调节温度
-Drag to orbit 3-D	拖动旋转 3-D 视图
-Explore 1,041 interactive animated algorithms with live code, fold and inspect 3-D AlphaFold protein structures, and run single-cell perturbation models in Bio.	探索 1,041 个带实时代码的交互动画算法，检查 3-D AlphaFold 蛋白质结构，并在 Bio 中运行单细胞扰动模型。
-Fly through a real-time 3-D neural architecture, slice weight tensors like a medical MRI scan, and stream the scene directly to a WebXR VR headset.	在实时 3-D 神经网络架构中穿梭飞行，像医学 MRI 扫描一样切片查看权重张量，并将场景直接串流至 WebXR VR 头显。
+Drag to orbit 3-D	拖动旋转 3D 视图
+Explore 1,041 interactive animated algorithms with live code, fold and inspect 3-D AlphaFold protein structures, and run single-cell perturbation models in Bio.	探索 1,041 个带实时代码的交互动画算法，检查 3D AlphaFold 蛋白质结构，并在 Bio 中运行单细胞扰动模型。
+Fly through a real-time 3-D neural architecture, slice weight tensors like a medical MRI scan, and stream the scene directly to a WebXR VR headset.	在实时 3D 神经网络架构中穿梭飞行，像医学 MRI 扫描一样切片查看权重张量，并将场景直接串流至 WebXR VR 头显。
 GGUF & 2-bit quantise	GGUF 与 2-bit 量化
 Hover endpoints	悬停查看端点
 Hover orbiting nodes	悬停查看轨道节点
@@ -9498,12 +9498,12 @@ Kaggle integration	Kaggle 集成
 Live CellGemma	实时 CellGemma
 Live Everywhere	处处实时
 Live LaTeX math	实时 LaTeX 数学公式
-Live token probabilities	实时 Token 概率
+Live token probabilities	实时词元概率
 LoRA & fine-tuning	LoRA 与微调
 Local OpenAI & MCP	本地 OpenAI 与 MCP
 Look inside every layer and equation	洞察每一层与每一个公式
 ModelDive memory-maps local files and fetches remote weights by byte range, so even massive models open in milliseconds without filling your RAM.	ModelDive 对本地文件进行内存映射，并按字节范围获取远程权重，即使超大模型也能在毫秒级打开而不占满内存。
-Open 3-D World	打开 3-D 世界
+Open 3-D World	打开 3D 世界
 Open Algorithms	打开算法
 Open Ask AI	打开询问 AI
 Open Bio	打开 Bio
@@ -9516,7 +9516,7 @@ Previous	上一步
 Record & replay	录制与回放
 Replay animation	重播动画
 Resume animation	继续动画
-Run text, vision, audio and multimodal models with a built-in inference engine — inspect live token probabilities, attention arcs, entropy and KV-cache flow at every step.	使用内置推理引擎运行文本、视觉、音频与多模态模型——逐步观察实时 Token 概率、注意力弧线、熵与 KV 缓存流动。
+Run text, vision, audio and multimodal models with a built-in inference engine — inspect live token probabilities, attention arcs, entropy and KV-cache flow at every step.	使用内置推理引擎运行文本、视觉、音频与多模态模型——逐步观察实时词元概率、注意力弧线、熵与 KV 缓存流动。
 SAE & activation patching	SAE 与激活修补
 Skip tour	跳过导览
 Start exploring	开始探索
@@ -9528,9 +9528,9 @@ Tour	导览
 Trace residual streams, attention heads, logit lens predictions, activation patching, SAE features and MoE expert routing alongside live interactive LaTeX equations.	结合实时交互式 LaTeX 公式，追踪残差流、注意力头、Logit Lens 预测、激活修补、SAE 特征以及 MoE 专家路由。
 Train, fine-tune, quantise & merge locally	在本地训练、微调、量化与合并
 Visual model designer	可视化模型设计器
-Walk inside your model in 3-D and VR	在 3-D 与 VR 中步入模型内部
-Walk-inside 3-D world	可漫游 3-D 世界
-Watch every token think in real time	实时观察每个 Token 的思考过程
+Walk inside your model in 3-D and VR	在 3D 与 VR 中步入模型内部
+Walk-inside 3-D world	可漫游 3D 世界
+Watch every token think in real time	实时观察每个词元的思考过程
 WebXR VR headsets	WebXR VR 头显
 Weight tensor MRI	权重张量 MRI
 Welcome to ModelDive	欢迎使用 ModelDive
@@ -9602,7 +9602,7 @@ Open a model first to export its summary	请先打开一个模型以导出其摘
 Opening bioinformatics file…	正在打开生物信息学文件…
 Opening dataset…	正在打开数据集…
 Opening model…	正在打开模型…
-Portable backup of your workspace — secrets and API keys are never included.	工作区的便携备份 — 绝不包含密钥和 API 密钥。
+Portable backup of your workspace — secrets and API keys are never included.	工作区的便携备份——绝不包含密钥和 API 密钥。
 Press Esc to skip	按 Esc 跳过
 Quantisation Recipe	量化配方
 Quantisation recipe "{}". Importing adds it to Convert → Quantise saved recipes.	量化配方“{}”。导入后会添加到“转换 → 量化”的已保存配方中。
@@ -9720,7 +9720,7 @@ Interp	可解释
 Larger than {} — streams from disk	超过 {}——从磁盘流式读取
 Live Agent Trace Graph	实时智能体追踪图
 Offline interactive CS & AI lab	离线交互式计算机与 AI 实验室
-Press Patch above to sweep every (layer, token) position and pinpoint where the clean answer is causally restored.	点击上方“修补”扫描所有 (层, token) 位置，精确定位因果恢复正确答案的位置。
+Press Patch above to sweep every (layer, token) position and pinpoint where the clean answer is causally restored.	点击上方“修补”扫描所有（层、词元）位置，精确定位因果恢复正确答案的位置。
 Quick load:	快速加载：
 Qwen2.5-0.5B	Qwen2.5-0.5B
 Ready to compare plain vs. steered output	已准备好对比普通输出与引导输出
@@ -9730,7 +9730,7 @@ Steering Strength	引导强度
 Stream live LLM from Hub	从 Hub 实时流式运行 LLM
 Tight fit in {} — try Q4_K_M	在 {} 中较紧张——建议尝试 Q4_K_M
 Try in one click	一键体验
-Walk from tokens and embeddings up the layer tower into logit space and the live sampler landscape, with doors into weight, training, and dataset rooms.	从 token 和嵌入出发，沿层塔步入 logit 空间与实时采样地形，并通向权重、训练与数据集房间。
+Walk from tokens and embeddings up the layer tower into logit space and the live sampler landscape, with doors into weight, training, and dataset rooms.	从词元和嵌入出发，沿层塔步入 logit 空间与实时采样地形，并通向权重、训练与数据集房间。
 3-D Structure	3D 结构
 Automatic updates	自动更新
 Bioinformatics, 3-D proteins, datasets, and interactive algorithms	生物信息学、3D 蛋白质、数据集与交互式算法
@@ -9746,7 +9746,7 @@ Checking for updates	正在检查更新
 Choose LoRA, QLoRA, or DPO, click Estimate to verify memory, then Start.	选择 LoRA、QLoRA 或 DPO，点击“估算”核对显存占用，然后开始训练。
 Close split view (⌘\\)	关闭分屏视图 (⌘\\)
 Compare a protein (AlphaFold vs PDB)	对比蛋白质结构 (AlphaFold vs PDB)
-Compare clean vs. corrupted prompts to pinpoint the exact causal (layer, token) bottleneck.	对比正常与扰动提示词，精确定位因果关键的 (层, token) 位置。
+Compare clean vs. corrupted prompts to pinpoint the exact causal (layer, token) bottleneck.	对比正常与扰动提示词，精确定位因果关键的（层、词元）位置。
 Completed recently	最近完成
 Contrast a positive/negative concept at that layer and compare plain vs. steered generations.	在该层对比正负概念，并排查看普通输出与引导输出。
 Datasets & Tracks	数据集与轨道
@@ -9834,7 +9834,7 @@ Circuit graph JSON copied.	已复制电路图 JSON。
 Clamp norm	限制范数
 Clear cache ({})	清空缓存 ({})
 Click any DeepMind AlphaFold DB, RCSB PDB, or UniProtKB entry to load live 3-D structures and annotations, or try the offline sample above.	点击任意 DeepMind AlphaFold DB、RCSB PDB 或 UniProtKB 条目以加载实时 3D 结构与注释，或试用上方的离线示例。
-Compare a base model with its fine-tune, merge, or another checkpoint — remote Hugging Face repos stream header & sample tensors automatically.	将基础模型与其微调版、融合版或其他检查点进行对比 — 远程 Hugging Face 仓库会自动流式读取文件头和采样张量。
+Compare a base model with its fine-tune, merge, or another checkpoint — remote Hugging Face repos stream header & sample tensors automatically.	将基础模型与其微调版、融合版或其他检查点进行对比——远程 Hugging Face 仓库会自动流式读取文件头和采样张量。
 Compare against ModelDive's built-in instant <1 MB Transformer	与 ModelDive 内置的即时 <1 MB Transformer 对比
 Compute engine	计算引擎
 Copied MCP config	已复制 MCP 配置
@@ -9872,7 +9872,7 @@ Formal / Casual	正式 / 随意
 GGUF Q4_K_M	GGUF Q4_K_M
 GGUF Q8_0	GGUF Q8_0
 Gap-tolerant (+2 / -1 / -0.5)	容错空位 (+2 / -1 / -0.5)
-Give a dataset file or folder and press Map — or launch the built-in sample database to explore a live 3-D UMAP map right away.	指定数据集文件或文件夹并点击映射 — 或立即启动内置示例数据库体验实时 3D UMAP 视图。
+Give a dataset file or folder and press Map — or launch the built-in sample database to explore a live 3-D UMAP map right away.	指定数据集文件或文件夹并点击映射——或立即启动内置示例数据库体验实时 3D UMAP 视图。
 Grad × input	梯度 × 输入
 HF Dataset · GSM8K	HF Dataset · GSM8K
 HF FP8	HF FP8
@@ -9914,8 +9914,8 @@ Normalize vector	归一化向量
 Offline demo	离线演示
 Open Kaggle datasets…	打开 Kaggle 数据集…
 Open ModelDive's built-in <1 MB Transformer offline in 0.1 s	0.1 秒离线打开 ModelDive 内置 <1 MB Transformer
-Open a CSV, TSV, JSONL, JSON, Parquet or Arrow file, drop one here — or load the built-in sample database in one click to try profiling, cleaning, and charts right away.	打开或拖入 CSV、TSV、JSONL、JSON、Parquet 或 Arrow 文件 — 或一键加载内置示例数据库，立即体验数据剖析、清洗与图表。
-Open a model — or load the built-in demo model in one click to see its memory footprint, KV cache, and tokens-per-second estimate on this hardware.	打开一个模型 — 或一键加载内置示例模型，查看它在此硬件上的内存占用、KV 缓存与每秒生成速度估算。
+Open a CSV, TSV, JSONL, JSON, Parquet or Arrow file, drop one here — or load the built-in sample database in one click to try profiling, cleaning, and charts right away.	打开或拖入 CSV、TSV、JSONL、JSON、Parquet 或 Arrow 文件——或一键加载内置示例数据库，立即体验数据剖析、清洗与图表。
+Open a model — or load the built-in demo model in one click to see its memory footprint, KV cache, and tokens-per-second estimate on this hardware.	打开一个模型——或一键加载内置示例模型，查看它在此硬件上的内存占用、KV 缓存与每秒生成速度估算。
 PDB · 1BNA (DNA Double Helix)	PDB · 1BNA（DNA 双螺旋）
 PDB · 1CRN (Crambin)	PDB · 1CRN (Crambin)
 PDB · 1UBQ (Ubiquitin)	PDB · 1UBQ (Ubiquitin)
@@ -9971,14 +9971,14 @@ votes	票
 1,041 Algos	1,041 算法
 25 Langs	25 种语言
 25 Languages	25 种语言
-3-D & VR	3-D 与 VR
+3-D & VR	3D 与 VR
 36 Formats	36 种格式
 96 Views	96 个视图
 Activation patching needs non-empty prompts.	激活修补需要非空提示词。
 Active RAM: {} MB	活跃内存：{} MB
 Algorithms (1,041)	算法 (1,041)
 AlphaFold & Bio	AlphaFold 与生物
-AlphaFold 3-D Structure · pLDDT	AlphaFold 3-D 结构 · pLDDT
+AlphaFold 3-D Structure · pLDDT	AlphaFold 3D 结构 · pLDDT
 An example produced no tokens.	有一个示例未生成任何词元。
 Animated CS + AlphaFold Bio	动画算法 + AlphaFold 生物
 Applies appearance, language, layout, and sampling defaults. Provider URLs, server exposure, and Keychain API keys remain untouched.	应用外观、语言、布局与采样默认值。服务商 URL、服务器开放设置和钥匙串中的 API 密钥保持不变。
@@ -10013,7 +10013,7 @@ Interpretability · MRI · Plots	可解释性 · MRI · 图表
 Live Sort & Graph Visualiser	实时排序与图算法可视化
 LoRA Fine-Tune Loss	LoRA 微调损失
 Local Disk	本地磁盘
-Logit Lens (L{})	Logit 透镜 (L{})
+Logit Lens (L{})	Logit Lens (L{})
 Loss: {}  ·  LoRA r=16	损失：{}  ·  LoRA r=16
 MCP Server	MCP 服务器
 MRI Scan · WebXR Ready	MRI 扫描 · 支持 WebXR
@@ -10050,7 +10050,7 @@ Update cancelled.	更新已取消。
 Video recording requires macOS	视频录制需要 macOS
 View-aware assistant	视图感知助手
 Waiting for +GENE / −GENE tokens	等待 +GENE / −GENE 词元
-Walk-inside world · WebXR	沉浸式 3-D 世界 · WebXR
+Walk-inside world · WebXR	沉浸式 3D 世界 · WebXR
 Writing report	正在写入报告
 Zero-Copy Vault	零拷贝保险库
 attention received {}	接收到的注意力 {}
@@ -10146,7 +10146,7 @@ Learn ML & AI	学习 ML 与 AI
 Learn ML math & algorithms visually	直观学习 ML 数学与算法
 Learn how ML & AI work	了解 ML 和 AI 的工作原理
 Learning & studying	学习与进修
-Live token speed	实时 Token 速度
+Live token speed	实时词元速度
 Look inside & debug models	深入模型内部并调试
 ML & AI	ML 与 AI
 ML Algorithms	ML 算法
@@ -10225,7 +10225,7 @@ Start ModelDive in	启动 ModelDive 时进入
 Start in seconds with the built-in offline Demo AI — watch how words become tokens, see live predictions, and explore 100+ visual ML lessons with zero setup.	内置离线演示 AI 让你几秒上手——无需任何配置即可看分词、实时预测与 100+ 视觉 ML 课程。
 Start learning ML & AI — step by step	一步步开始学习 ML 与 AI
 Start screen	启动页面
-Start with plain-English animated concept cards — click any ML term to see how it works.	从通俗动画概念卡开始 — 点击任意 ML 术语了解它的原理。
+Start with plain-English animated concept cards — click any ML term to see how it works.	从通俗动画概念卡开始——点击任意 ML 术语了解它的原理。
 Starter Transformer (Demo)	入门级 Transformer（演示）
 Steady	适中
 Step through neural network equations at Beginner level with plain explanations.	用入门级通俗解释逐步走通神经网络公式。
@@ -10303,8 +10303,8 @@ Open a model file or load the instant offline demo to explore this view right aw
 1. Base language model	1. 基础语言模型
 1. Data	1. 数据
 1. Network & Optimiser	1. 网络与优化器
-1. Token Embedding (h₀)	1. Token 嵌入 (h₀)
-100% private on-device streaming with token logprobs	100% 本地隐私流式输出，支持 Token 对数概率
+1. Token Embedding (h₀)	1. 词元嵌入 (h₀)
+100% private on-device streaming with token logprobs	100% 本地隐私流式输出，支持词元对数概率
 2. Network	2. 网络
 2. RMSNorm (x̂)	2. RMSNorm (x̂)
 2. Training Dataset	2. 训练数据集
@@ -10322,7 +10322,7 @@ Open a model file or load the instant offline demo to explore this view right aw
 3. Probe memory & speed	3. 探测内存与速度
 3. Q · K · V Projections	3. Q · K · V 投影
 4-bit Hugging Face folder ready for transformers, vLLM, and ModelDive.	4-bit Hugging Face 目录，可直接用于 transformers、vLLM 和 ModelDive。
-4-bit Q4_K_M is the #1 everyday choice — ~70% smaller with minimal quality loss.	4-bit Q4_K_M 是日常首选 — 体积缩小约 70%，质量损失极小。
+4-bit Q4_K_M is the #1 everyday choice — ~70% smaller with minimal quality loss.	4-bit Q4_K_M 是日常首选——体积缩小约 70%，质量损失极小。
 4. Attention Mix (A · V)	4. 注意力混合 (A · V)
 4. Telemetry	4. 遥测
 5-bit balances sharp reasoning with ~3× smaller model files.	5-bit 在犀利推理能力与约 3× 体积缩减之间取得平衡。
@@ -10332,7 +10332,7 @@ Open a model file or load the instant offline demo to explore this view right aw
 6. Layer Output (y = h₀ + Δ)	6. 层输出 (y = h₀ + Δ)
 7-Step Model Design Roadmap	7 步模型设计路线图
 7-step guided wizard & auto-recommender	7 步引导式向导与自动推荐
-8-bit Hugging Face folder — ideal for fast vLLM / SGLang GPU serving.	8-bit Hugging Face 目录 — 适合高速 vLLM / SGLang GPU 服务部署。
+8-bit Hugging Face folder — ideal for fast vLLM / SGLang GPU serving.	8-bit Hugging Face 目录——适合高速 vLLM / SGLang GPU 服务部署。
 8-bit keeps almost identical outputs while cutting RAM nearly in half.	8-bit 几乎保持完全一致的输出，同时内存占用减半。
 95% CI & permutation p-values	95% 置信区间与置换检验 p 值
 A publication-ready Methods & Results section compiled directly from your recorded runs. Grows automatically as you run benchmarks, probes, and evaluations.	直接根据已记录的运行生成可发表级“方法与结果”章节，并随基准测试、探测和评估的运行自动扩展。
@@ -10343,8 +10343,8 @@ Ablate or boost individual neurons to verify function	消融或增强单个神�
 Access Hub & hosted inference	访问 Hub 与托管推理
 Activation Health Monitor	激活健康监控
 Activation-aware · vLLM / TGI	激活感知 · vLLM / TGI
-Active / tok: {}	激活 / Token：{}
-Active token:	当前激活 Token：
+Active / tok: {}	激活 / 词元：{}
+Active token:	当前激活词元：
 Adapter Blueprint & Pre-Run Check	适配器蓝图与运行前检查
 Adapter Matrix Blueprint	适配器矩阵蓝图
 Add Built-in Demo Model	添加内置演示模型
@@ -10374,7 +10374,7 @@ Apply reversible weight edits — layer pruning, rank reduction, directional abl
 Architecture Designer edit	架构设计器编辑
 Architecture Flow · {}	架构流 · {}
 Ask AI about this screen	向 AI 询问当前界面
-Ask the assistant (⌘J) to watch prompts, tool calls, cache hits & costs appear live — or open a sample trace right now:	询问助手 (⌘J)，实时查看提示词、工具调用、缓存命中与开销 — 或立即打开示例轨迹：
+Ask the assistant (⌘J) to watch prompts, tool calls, cache hits & costs appear live — or open a sample trace right now:	询问助手 (⌘J)，实时查看提示词、工具调用、缓存命中与开销——或立即打开示例轨迹：
 Attention · MLP · LoRA · Embeddings	Attention · MLP · LoRA · Embeddings
 Audit tensors, weights, safety & benchmark health	审计张量、权重、安全性与基准健康度
 Audit the numerical stability of every tensor to catch corrupted checkpoints, exploding norms, or bad quantizations.	审计每个张量的数值稳定性，捕获损坏的检查点、范数爆炸或异常量化。
@@ -10438,7 +10438,7 @@ Causal Attention	因果注意力
 Chains Logit Lens, Attention, Patching & Probes automatically	自动串联 Logit Lens、注意力、修补与探针
 Change workspace, settings & models	更改工作区、设置与模型
 Chart forecasts, loss surfaces & training dynamics	绘制预测、损失曲面与训练动态图表
-Chat or run prompts completely offline while seeing live token probabilities, speed (tok/s), and internal states.	完全离线对话或运行提示词，实时查看 Token 概率、速度 (tok/s) 与内部状态。
+Chat or run prompts completely offline while seeing live token probabilities, speed (tok/s), and internal states.	完全离线对话或运行提示词，实时查看词元概率、速度 (tok/s) 与内部状态。
 Check for training-data memorisation & PII leakage	检查训练数据记忆化与 PII 泄露
 Checkpoint Resume	检查点恢复
 Chinchilla loss ~{}	Chinchilla 损失约 {}
@@ -10465,13 +10465,13 @@ Click any deck, head, or neuron right inside the scene	直接在场景中点击�
 Click any head to knock it out or inspect full weights	点击任意注意力头以将其敲除或查看完整权重
 Click any high-error tensor here to step its precision upward.	点击此处任意高误差张量即可向上提升其精度。
 Click any stage below to inspect its exact formula and vector values.	点击下方任意阶段以查看其精确公式与向量值。
-Click any token to jump into Attention or Logit Lens	点击任意 Token 以跳转至注意力或 Logit Lens
+Click any token to jump into Attention or Logit Lens	点击任意词元以跳转至注意力或 Logit Lens
 Click any word, press Play, or drag Temperature to watch attention, RoPE rotation, and next-word odds respond live.	点击任意词语、按下“播放”或拖动温度滑块，实时观察注意力、RoPE 旋转与下一词概率的响应。
 Client name, e.g. notebook or agent	客户端名称，例如 notebook 或 agent
 Close Ask AI panel	关闭“询问 AI”面板
 Close split view	关闭分屏视图
-Color-coded subword boundaries with exact token IDs	带精确 Token ID 的彩色子词边界
-Color-coded token surprise heatmap across your text	文本 Token 惊奇度彩色热力图
+Color-coded subword boundaries with exact token IDs	带精确词元 ID 的彩色子词边界
+Color-coded token surprise heatmap across your text	文本词元惊奇度彩色热力图
 Compact	紧凑
 Compact MLX quantisation for running larger models on MacBooks.	紧凑型 MLX 量化，适用于在 MacBook 上运行更大模型。
 Compact for 8–16 GB Macs	紧凑型 · 适合 8–16 GB Mac
@@ -10483,13 +10483,13 @@ Compare attention flow across different prompts	对比不同提示词下的注�
 Compare history	对比历史
 Compare intermediate denoising steps interactively	交互式对比中间去噪步骤
 Compare layer-by-layer residual stream drift per step	对比每一步的逐层残差流漂移
-Compare local wattage and CO2 per 1M tokens against hosted API pricing across quantization levels and batch sizes.	在不同量化等级与批大小下，对比本地每百万 Token 的功耗与 CO2，以及托管 API 定价。
+Compare local wattage and CO2 per 1M tokens against hosted API pricing across quantization levels and batch sizes.	在不同量化等级与批大小下，对比本地每百万词元的功耗与 CO2，以及托管 API 定价。
 Compare math, code, and prose routing patterns	对比数学、代码与文本的路由模式
 Compare perplexity before and after quantization or edits	对比量化或编辑前后的困惑度
 Compare presets (click a row to apply)	对比预设（点击行即可应用）
-Compare quantised vs original token distributions (KL, top-1, PPL)	对比量化版与原始版的 Token 分布（KL、Top-1、PPL）
+Compare quantised vs original token distributions (KL, top-1, PPL)	对比量化版与原始版的词元分布（KL、Top-1、PPL）
 Compare short-term vs long-term memory retention	对比短期与长期记忆保留能力
-Compare token efficiency across English, Arabic, and code	对比英语、阿拉伯语与代码的 Token 效率
+Compare token efficiency across English, Arabic, and code	对比英语、阿拉伯语与代码的词元效率
 Compare top-5 candidate probabilities across all layers	对比所有层中的 Top-5 候选概率
 Compile architecture metadata, benchmark scores, and health checks into a transparent Markdown card separating facts from claims.	将架构元数据、基准分数与健康检查整理为透明的 Markdown 模型卡，区分事实与声明。
 Compress models to GGUF, MLX, or Hugging Face quantised formats	将模型压缩为 GGUF、MLX 或 Hugging Face 量化格式
@@ -10499,7 +10499,7 @@ Computation graphs · GNNs · Attention DAG	计算图 · GNN · 注意力 DAG
 Compute Engine & Accelerators	计算引擎与加速器
 Compute contrastive concept directions and dial steering strength smoothly from −2× to +2× during generation.	计算对比概念方向，并在生成过程中从 −2× 到 +2× 平滑调节引导强度。
 Compute cryptographic tensor hashes, detect hidden pickle payloads, and compare behavioral fingerprints against base models.	计算加密张量哈希、检测隐藏的 pickle 载荷，并与基础模型对比行为指纹。
-Compute leave-one-out and gradient influence scores showing which prompt tokens helped or hurt the chosen output.	计算留一法与梯度影响分数，显示哪些提示词 Token 对所选输出产生了正面或负面影响。
+Compute leave-one-out and gradient influence scores showing which prompt tokens helped or hurt the chosen output.	计算留一法与梯度影响分数，显示哪些提示词词元对所选输出产生了正面或负面影响。
 Computes truncated SVD of (Fine-tuned − Base) to produce a compact PEFT LoRA adapter you can share or swap at runtime.	对 (微调版 − 基础版) 执行截断 SVD，生成可分享或在运行时切换的紧凑 PEFT LoRA 适配器。
 Confidence bands and multi-horizon quantile fans	置信区间带与多步长分位数扇形图
 Confidence-gap membership-inference diagnostics	置信度差成员推理诊断
@@ -10544,10 +10544,10 @@ Discover the minimal subgraph of attention heads and MLPs that work together to 
 Discover what individual MLP neurons respond to	发现单个 MLP 神经元所响应的特征
 Disk-assisted	磁盘辅助
 Display & Selection	显示与选择
-Diverging positive & negative token impact bars	正负向 Token 影响发散柱状图
+Diverging positive & negative token impact bars	正负向词元影响发散柱状图
 Drag Temperature, Top-k, RMSNorm ε, and residual steering α live	实时拖动 Temperature、Top-k、RMSNorm ε 与残差引导 α
 Drew–Dickerson dodecamer	Drew–Dickerson 十二聚体
-Drop any image or prompt to inspect patch embeddings, cross-attention maps, and step-by-step diffusion denoising.	拖放任意图像或提示词，即可查看 Patch 嵌入、交叉注意力图与逐步扩散去噪过程。
+Drop any image or prompt to inspect patch embeddings, cross-attention maps, and step-by-step diffusion denoising.	拖放任意图像或提示词，即可查看图块嵌入、交叉注意力图与逐步扩散去噪过程。
 ENERGY & COST	能耗与成本
 ESM-2 Protein Language Model Studio	ESM-2 蛋白质语言模型工作室
 ESM-2 Transformer	ESM-2 Transformer
@@ -10574,10 +10574,10 @@ Every Recipe and Fine-tune run is automatically logged here with its loss curve,
 Every training run, quantization, benchmark, or scan is captured automatically so you can scrub, compare, and export.	每次训练、量化、基准测试或扫描都会自动捕获，便于回溯、对比与导出。
 Exact	精确
 Exact & fuzzy verbatim extraction testing	精确与模糊逐字提取测试
-Exact active parameters, KV bytes per token, and 1K / 32K context FLOPs	精确激活参数、每 Token KV 字节数以及 1K / 32K 上下文 FLOPs
+Exact active parameters, KV bytes per token, and 1K / 32K context FLOPs	精确激活参数、每词元 KV 字节数以及 1K / 32K 上下文 FLOPs
 Exact per-tensor histograms, NaN/Inf scans, and norms	精确逐张量直方图、NaN/Inf 扫描与范数
 Exact tensor dimensions and parameter counts per block	每个模块的精确张量维度与参数量
-Exact throughput (tok/s), time-to-first-token & RAM telemetry	精确吞吐量 (tok/s)、首 Token 延迟与内存遥测
+Exact throughput (tok/s), time-to-first-token & RAM telemetry	精确吞吐量 (tok/s)、首词元延迟与内存遥测
 Exceeds	超出
 Exceeds RAM	超出内存
 Execute inference & jobs	执行推理与作业
@@ -10588,12 +10588,12 @@ Experiment Ledger (pick up to 2)	实验台账（最多选 2 项）
 Expert utilization heatmap & dead-expert alerts	专家利用率热力图与死专家告警
 Explore Cora, MUTAG, and custom graph checkpoints	探索 Cora、MUTAG 及自定义图检查点
 Explore Model Zoo	探索 Model Zoo
-Explore a full spatial tower of embeddings, attention heads, MLPs, and live activation elevators — also in VR/AR.	探索包含嵌入、注意力头、MLP 与实时激活升降梯的完整空间塔 — 亦支持 VR/AR。
-Explore how AI models compute — interactive formulas, step-by-step layer math, core concepts, and physics-informed networks.	探索 AI 模型的计算原理 — 交互式公式、逐步层数学、核心概念与物理信息网络。
-Explore how fine-tuning updates weight subspaces, shifts token probabilities, and reshapes internal geometry step by step.	逐步探索微调如何更新权重子空间、偏移 Token 概率并重塑内部几何结构。
+Explore a full spatial tower of embeddings, attention heads, MLPs, and live activation elevators — also in VR/AR.	探索包含嵌入、注意力头、MLP 与实时激活升降梯的完整空间塔——亦支持 VR/AR。
+Explore how AI models compute — interactive formulas, step-by-step layer math, core concepts, and physics-informed networks.	探索 AI 模型的计算原理——交互式公式、逐步层数学、核心概念与物理信息网络。
+Explore how fine-tuning updates weight subspaces, shifts token probabilities, and reshapes internal geometry step by step.	逐步探索微调如何更新权重子空间、偏移词元概率并重塑内部几何结构。
 Explore how the model groups concepts in space	探索模型如何在空间中组织概念
 Explore next	接下来探索
-Explore sparse autoencoder (SAE) feature activations that isolate monosemantic ideas cleanly per token.	探索稀疏自编码器 (SAE) 特征激活，清晰分离每个 Token 的单义概念。
+Explore sparse autoencoder (SAE) feature activations that isolate monosemantic ideas cleanly per token.	探索稀疏自编码器 (SAE) 特征激活，清晰分离每个词元的单义概念。
 Explore speech-to-text alignments, neural text-to-speech mel frames, or sonify model activations in real time.	探索语音转文本对齐、神经文本转语音梅尔帧，或实时将模型激活声化。
 Export PyTorch	导出 PyTorch
 Export a merged checkpoint or Q8_0 GGUF file	导出合并检查点或 Q8_0 GGUF 文件
@@ -10624,7 +10624,7 @@ Fly slice-by-slice through neural weights in 3-D	逐切片飞越 3D 神经网络
 Fly through your dataset as a 3-D point cloud	以 3D 点云形式漫游数据集
 Focus entropy H = {} nats	聚焦熵 H = {} nats
 Folds low-rank PEFT adapters (B × A) directly into base weights W so the merged model runs anywhere with zero inference overhead.	将低秩 PEFT 适配器 (B × A) 直接折叠进基础权重 W，使合并后的模型随处运行且零推理开销。
-Follow hidden-state velocity, entropy, and layer confidence across every generated token on one synchronized timeline.	在统一时间轴上追踪每个生成 Token 的隐藏状态速度、熵值与层置信度。
+Follow hidden-state velocity, entropy, and layer confidence across every generated token on one synchronized timeline.	在统一时间轴上追踪每个生成词元的隐藏状态速度、熵值与层置信度。
 Forward (⌘])	前进 (⌘])
 Forward FLOPs	前向 FLOPs
 Forward to {} (⌘])	前进至 {} (⌘])
@@ -10696,17 +10696,17 @@ Idle	空闲
 Import Claude Code or OpenTelemetry traces in one click	一键导入 Claude Code 或 OpenTelemetry 轨迹
 Input File	输入文件
 Inspect 3-D AlphaFold & PDB structures, align DNA/protein sequences, explore phylogenies, and browse genomes — 100% locally.	查看 3D AlphaFold 与 PDB 结构、比对 DNA/蛋白质序列、探索系统发育树并浏览基因组 — 100% 本地运行。
-Inspect BPE / WordPiece merges, token IDs, byte efficiency, and edge cases like numbers, code, and non-English scripts.	检查 BPE / WordPiece 合并、Token ID、字节效率，以及数字、代码与非英语文本等边界情况。
+Inspect BPE / WordPiece merges, token IDs, byte efficiency, and edge cases like numbers, code, and non-English scripts.	检查 BPE / WordPiece 合并、词元 ID、字节效率，以及数字、代码与非英语文本等边界情况。
 Inspect Graph Neural Networks, recommenders, and live layer activations propagating edge by edge.	检查图神经网络、推荐系统以及逐边传播的实时层激活。
 Inspect ViT, CLIP, VLM, and diffusion trajectories	检查 ViT、CLIP、VLM 与扩散模型轨迹
-Inspect any generated token in Attention or Logit Lens	在注意力或 Logit Lens 中检查任意生成 Token
-Inspect document lengths, exact/near duplicates, scripts & token count.	检查文档长度、精确/近重复项、文字脚本与 Token 数。
+Inspect any generated token in Attention or Logit Lens	在注意力或 Logit Lens 中检查任意生成词元
+Inspect document lengths, exact/near duplicates, scripts & token count.	检查文档长度、精确/近重复项、文字脚本与词元数。
 Inspect each node's causal contribution interactively	交互式检查每个节点的因果贡献
 Inspect every block, residual skip connection, normalization, and tensor shape flowing through the open model.	检查流经开放模型的每个模块、残差跳跃连接、归一化与张量形状。
 Inspect every spec & parameter at a glance	一览所有规格与参数
 Inspect feature co-occurrence and polysemanticity	检查特征共现与多义性
 Inspect image patches, vision attention & denoising	检查图像 Patch、视觉注意力与去噪过程
-Inspect interactive attention heatmaps and token-to-token arcs across every layer and attention head.	检查每一层与注意力头的交互式注意力热力图及 Token 间连弧。
+Inspect interactive attention heatmaps and token-to-token arcs across every layer and attention head.	检查每一层与注意力头的交互式注意力热力图及词元间连弧。
 Inspect internal layers where refusal decisions fire	检查触发拒绝决策的内部层
 Inspect live 3-D curves directly inside VR / WebXR headsets	直接在 VR / WebXR 头显中查看实时 3D 曲线
 Inspect missing values, filter outliers, deduplicate rows, and export every step as a clean reproducible Python recipe.	检查缺失值、过滤异常值、去重行，并将每一步导出为干净的可复现 Python 配方。
@@ -10715,7 +10715,7 @@ Inspect node embeddings, neighborhood weights, and scores	检查节点嵌入、�
 Inspect raw tensor distributions, numerical health, quantization fidelity, privacy risks, and benchmark scores.	检查原始张量分布、数值健康度、量化保真度、隐私风险与基准分数。
 Inspect symbol:	检查符号：
 Instant column histograms, nulls, and data-quality checks	即时列直方图、空值与数据质量检查
-Instant memory-fit check for your CPU and GPU	针对您 CPU 与 GPU 的即时内存适配检查
+Instant memory-fit check for your CPU and GPU	针对你 CPU 与 GPU 的即时内存适配检查
 Instant pass/warn/fail scorecard across the model	跨模型的即时通过/警告/失败评分卡
 Instantly see exact improvements in val_loss, accuracy, speed, and step count.	即时查看 val_loss、准确率、速度与步数的精确改进。
 Interactive 3-D molecular viewer, AlphaFold pLDDT, PAE & contacts	交互式 3D 分子查看器、AlphaFold pLDDT、PAE 与接触图
@@ -10727,7 +10727,7 @@ Interactive block hierarchy from embeddings to output head	从嵌入层到输出
 Interactive causal attention heatmap with live hover weights	带实时悬停权重的交互式因果注意力热力图
 Interactive live strength slider with instant output diff	带即时输出差异的交互式实时强度滑块
 Interactive node-edge message-passing animation	交互式节点-边消息传递动画
-Interactive walkthroughs, core concepts, and quick steps for every ModelDive screen — tailored to your level.	针对每个 ModelDive 界面的交互式演练、核心概念与快速步骤 — 按您的水平量身定制。
+Interactive walkthroughs, core concepts, and quick steps for every ModelDive screen — tailored to your level.	针对每个 ModelDive 界面的交互式演练、核心概念与快速步骤——按你的水平量身定制。
 Issued tokens ({})	已签发令牌 ({})
 Jump straight into Datasets 3-D or Data Prep to clean	直接跳转至 3D 数据集或数据准备进行清洗
 KL Divergence (< 0.05 = Excellent)	KL 散度 (< 0.05 = 优秀)
@@ -10770,7 +10770,7 @@ Live min/max, mean, std-dev & outlier histograms	实时极小/极大值、均值
 Live monitor	实时监控
 Live node-and-wire trace of prompts, models, tools & verdicts	提示词、模型、工具与判定的实时节点连线轨迹
 Live pace changed	实时步频已更改
-Live router probability paths from tokens to top-k experts	从 Token 到 Top-k 专家的实时路由器概率路径
+Live router probability paths from tokens to top-k experts	从词元到 Top-k 专家的实时路由器概率路径
 Live scrolling waveform & mel-spectrogram visualization	实时滚动波形与梅尔频谱图可视化
 Live state norm & decay half-life per recurrent channel	每个循环通道的实时状态范数与衰减半衰期
 Live streaming PCA, UMAP & t-SNE projections up to 100K+ rows	高达 100K+ 行的实时流式 PCA、UMAP 与 t-SNE 投影
@@ -10806,7 +10806,7 @@ Measure faithfulness vs sparsity of discovered subgraphs	测量已发现子图�
 Measure fidelity	测量保真度
 Measure which input words drove the final answer	测量哪些输入词主导了最终回答
 Measurements captured on this machine	本机采集的实测数据
-Measures how far the quantised next-token probability distribution drifts from the full-precision model.	测量量化后的下一 Token 概率分布相对全精度模型的偏离程度。
+Measures how far the quantised next-token probability distribution drifts from the full-precision model.	测量量化后的下一词元概率分布相对全精度模型的偏离程度。
 Memory & Speed Breakdown	内存与速度分解
 Memory budget: {} / {} committed · {} free now	内存预算：{} / {} 已提交 · 当前空闲 {}
 Memory guard	内存保护
@@ -10835,7 +10835,7 @@ Near-lossless · largest	近无损 · 体积最大
 Nearest-neighbor & influence matching against your dataset	与数据集进行最近邻与影响力匹配
 Network & Training Recipe	网络与训练配方
 Neural Engine Array	神经网络引擎阵列
-Next-token sampling · Top-k · Routing	下一 Token 采样 · Top-k · 路由
+Next-token sampling · Top-k · Routing	下一词元采样 · Top-k · 路由
 Next-word odds after "{}"	“{}”后的下一词概率
 No data open yet	尚未打开数据
 No dataset mapped yet	尚未映射数据集
@@ -10846,7 +10846,7 @@ No gradient updates	无梯度更新
 No language model open yet	尚未打开语言模型
 No recorded measurements yet	尚无实测记录
 No recordings match this filter	没有符合此筛选条件的记录
-No test cases yet — click + Add case above to build your eval suite.	尚无测试用例 — 点击上方的“+ 添加案例”以构建评估套件。
+No test cases yet — click + Add case above to build your eval suite.	尚无测试用例——点击上方的“+ 添加案例”以构建评估套件。
 Node Pipeline edit	节点流水线编辑
 Non-destructive weight edits with live before/after diff	无损可逆权重编辑，支持实时前后对比
 None attached	未附加
@@ -10886,7 +10886,7 @@ Original full-precision model…	原始全精度模型…
 Original model files are never modified in place — ModelDive always writes a clean copy.	原始模型文件绝不会被原地修改 — ModelDive 始终写入干净的副本。
 Original p(token)	原始 p(token)
 Other apps & OS	其他应用与系统
-Other apps use most RAM — close tabs for big models	其他应用占用了大部分内存 — 运行大模型请关闭多余标签页
+Other apps use most RAM — close tabs for big models	其他应用占用了大部分内存——运行大模型请关闭多余标签页
 Output File	输出文件
 Output folder…	输出文件夹…
 Output format	输出格式
@@ -10912,7 +10912,7 @@ Parameter & precision footprint breakdown (FP16, BF16, Q4_K)	参数与精度占�
 Parquet, CSV, JSONL, or plain text · right box caps row count	Parquet、CSV、JSONL 或纯文本 · 右侧输入框限制行数
 Patch Header	修补文件头
 Pause, resume, or unload any model independently	独立暂停、恢复或卸载任意模型
-Peak activation trace across your prompt tokens	跨越提示词 Token 的峰值激活轨迹
+Peak activation trace across your prompt tokens	跨越提示词词元的峰值激活轨迹
 Peak memory bandwidth sets the upper bound for token generation speed (tok/s) in local LLMs.	峰值内存带宽决定了本地 LLM 生成速度 (tok/s) 的理论上限。
 Peak {}	峰值 {}
 Peak {} GB	峰值 {} GB
@@ -10933,7 +10933,7 @@ Pick a local safetensors folder or .gguf file above	在上方选择本地 safete
 Pick a model to inspect exact per-tensor sizes and memory estimates.	选择模型以查看精确的逐张量大小与内存估算。
 Pick any two runs (A vs B) to plot training & validation curves on the same axes.	选择任意两次运行（A vs B），在同一坐标系上绘制训练与验证曲线。
 Pinpoint prompt phrases that cause wrong answers	精准定位导致错误回答的提示词短语
-Pinpoint the exact layer & token that flips the answer	精准定位翻转答案的精确层与 Token
+Pinpoint the exact layer & token that flips the answer	精准定位翻转答案的精确层与词元
 Pinpoint where every millisecond & megabyte goes	精准定位每一毫秒与每一兆字节的去向
 Pinpoint where hallucinations or late flips happen	精准定位幻觉或后期语义翻转发生的位置
 Plenty of headroom for local models	本地模型余量充足
@@ -10942,11 +10942,11 @@ Point to any local ESM-2 safetensors folder (config.json, model.safetensors, voc
 Point, pinch, scale, and walk around live 3-D neural towers	指向、捏合、缩放并漫步于实时 3D 神经塔周围
 Policy + LoRA (r={})	策略 + LoRA (r={})
 Predict residue contacts & mutational effects with ESM-2	使用 ESM-2 预测残基接触与突变效应
-Press Enter VR or AR. Trigger/pinch chooses layers & tokens; left stick walks, right turns.	按“进入 VR 或 AR”。扳机/捏合选择层与 Token；左手摇杆移动，右手摇杆转向。
+Press Enter VR or AR. Trigger/pinch chooses layers & tokens; left stick walks, right turns.	按“进入 VR 或 AR”。扳机/捏合选择层与词元；左手摇杆移动，右手摇杆转向。
 Probe Statistics	探针统计信息
 Probe the model with adversarial prompts, boundary tests, and consistency checks to measure safety before deployment.	使用对抗性提示词、边界测试与一致性检查探测模型，在部署前评估安全性。
 Profile a real model on this hardware	在当前硬件上剖析真实模型性能
-Profile any neuron's firing pattern across tokens, top activating contexts, and downstream effect on output words.	剖析任意神经元在各 Token 上的激发模式、最高激活上下文以及对输出词的下游影响。
+Profile any neuron's firing pattern across tokens, top activating contexts, and downstream effect on output words.	剖析任意神经元在各词元上的激发模式、最高激活上下文以及对输出词的下游影响。
 Profile, clean & export repeatable data recipes	剖析、清洗并导出可复现的数据配方
 Project vocabulary and hidden states into 3-D so synonyms, topics, and analogies form navigable clusters.	将词表与隐藏状态投影到 3D 空间，使同义词、主题与类比形成可导航聚类。
 Projection & Clustering	投影与聚类
@@ -10968,7 +10968,7 @@ Quantised model to verify…	待验证的量化模型…
 Quantised q(token)	量化版 q(token)
 Quantization savings preview for Q4, Q8 & FP16	Q4、Q8 与 FP16 量化体积节省预览
 Query any PDB or UniProt ID	查询任意 PDB 或 UniProt ID
-RAM nearly full — prefer 4-bit or smaller models	内存接近上限 — 建议优先选用 4-bit 或更小模型
+RAM nearly full — prefer 4-bit or smaller models	内存接近上限——建议优先选用 4-bit 或更小模型
 RECURRENT STATE	循环状态
 REDO STACK	重做栈
 RESIDUAL TRAJECTORY	残差轨迹
@@ -10983,11 +10983,11 @@ Ready to train checklist	训练前就绪检查清单
 Ready without a model	无需模型即可就绪
 Ready: {}	已就绪：{}
 Real scaling pilot runs & LR sweeps	真实缩放试运行与学习率扫描
-Real-time 3-D constellation of every generated token	每个生成 Token 的实时 3D 星象图
-Real-time power & energy per thousand generated tokens	每千个生成 Token 的实时功耗与能耗
+Real-time 3-D constellation of every generated token	每个生成词元的实时 3D 星象图
+Real-time power & energy per thousand generated tokens	每千个生成词元的实时功耗与能耗
 Real-time training loss, validation evals, and cosine/linear LR schedule.	实时训练损失、验证评估以及余弦/线性学习率调度。
 Recent pass rates	近期通过率
-Record activations across tokens and export animated heatmaps	跨 Token 记录激活并导出动态热力图
+Record activations across tokens and export animated heatmaps	跨词元记录激活并导出动态热力图
 Record smooth fly-through videos for talks & papers	为演讲与论文录制平滑的漫游视频
 Recorded Runs	已记录的运行
 Recorded automatically when you run	运行时自动记录
@@ -11011,15 +11011,15 @@ Rolling out the spectral operator and Hamiltonian orbits	推演谱算子与哈�
 Run (bf16): {}	运行 (bf16)：{}
 Run Audit	运行审计
 Run LoRA Job	运行 LoRA 作业
-Run a benchmark, generation test, or linear probe anywhere in ModelDive — every number appears here automatically as formatted tables, LaTeX, and Markdown.	在 ModelDive 任意位置运行基准测试、生成测试或线性探针 — 每个数值都会自动以格式化表格、LaTeX 与 Markdown 形式出现在此处。
+Run a benchmark, generation test, or linear probe anywhere in ModelDive — every number appears here automatically as formatted tables, LaTeX, and Markdown.	在 ModelDive 任意位置运行基准测试、生成测试或线性探针——每个数值都会自动以格式化表格、LaTeX 与 Markdown 形式出现在此处。
 Run a clean and corrupted prompt side by side, then patch activations layer-by-layer to isolate the true causal path.	并排运行正常与受损提示词，然后逐层修补激活以定位真实因果路径。
 Run an A/B prompt test to record eval pass rates here.	运行 A/B 提示词测试以在此记录评估通过率。
 Run and step through 33 built-in bioinformatics algorithms	运行并单步调试 33 个内置生物信息学算法
 Run automatic parity check after every conversion	每次转换后自动运行一致性检查
-Run both models on identical calibration text to measure exact token-by-token drift and pinpoint which layers lose precision.	在完全相同的校准文本上运行两个模型，测量精确的逐 Token 漂移并定位精度损失的层。
-Run multi-step automated investigations — from hallucination tracing to circuit discovery — with every finding recorded.	运行多步骤自动化调查 — 从幻觉追踪到电路发现 — 并记录每项发现。
+Run both models on identical calibration text to measure exact token-by-token drift and pinpoint which layers lose precision.	在完全相同的校准文本上运行两个模型，测量精确的逐词元漂移并定位精度损失的层。
+Run multi-step automated investigations — from hallucination tracing to circuit discovery — with every finding recorded.	运行多步骤自动化调查——从幻觉追踪到电路发现——并记录每项发现。
 Run multiple models side by side with RAM safety	在内存安全保护下并排运行多个模型
-Run prefix-extraction and membership-inference probes to quantify whether sensitive sequences are memorized.	运行前缀提取与成员推理探针，量化敏感序列是否被记忆。
+Run prefix-extraction and membership-inference probes to quantify whether sensitive sequences are memorized.	运行前缀提取与成员推断探针，量化敏感序列是否被记忆。
 Run readiness checklist	运行就绪检查清单
 Run standardized benchmarks and custom eval sets locally, tracking tokens/sec, memory, and accuracy side by side.	在本地运行标准化基准测试与自定义评估集，并排追踪 tok/s、内存与准确率。
 Run the model locally with full live telemetry	在本地运行模型并查看完整实时遥测
@@ -11038,16 +11038,16 @@ SVD Trim	SVD 裁剪
 SYMBOL INSPECTOR	符号检查器
 SYSTEM MEMORY	系统内存
 Safe Metadata & Tensor Edits	安全元数据与张量编辑
-Safe file inspection — flags unsafe pickle opcodes before load	安全文件检查 — 加载前标记不安全的 pickle 操作码
+Safe file inspection — flags unsafe pickle opcodes before load	安全文件检查——加载前标记不安全的 pickle 操作码
 Saved file	已保存文件
 Saves ~{}% RAM	节省约 {}% 内存
 Scale α={} · <1% params	缩放 α={} · <1% 参数
 Scan QR or enter 6-digit code	扫码或输入 6 位代码
-Scan all layers × heads at once to classify Induction, Previous-Token, Copy, and Sink heads automatically.	一次性扫描所有层 × 注意力头，自动分类归纳头、前 Token 头、复制头与汇头。
+Scan all layers × heads at once to classify Induction, Previous-Token, Copy, and Sink heads automatically.	一次性扫描所有层 × 注意力头，自动分类归纳头、前词元注意力头、复制头与汇头。
 Scan every weight tensor as a volumetric 3-D MRI slice stack to spot anomalies, dead channels, and quantization bands.	将每个权重张量扫描为 3D 体积 MRI 切片栈，以发现异常、死通道与量化条带。
 Scan weights for NaNs, Infs, dead neurons & drift	扫描权重中的 NaN、Inf、死神经元与漂移
 Schema:	模式：
-Score any document token-by-token to compute perplexity and highlight exactly where the model loses confidence.	逐 Token 为任意文档评分，计算困惑度并精准高亮模型失去置信度的位置。
+Score any document token-by-token to compute perplexity and highlight exactly where the model loses confidence.	逐词元为任意文档评分，计算困惑度并精准高亮模型失去置信度的位置。
 Score every weight matrix on calibration text to rank error.	在校准文本上为每个权重矩阵评分以排序误差。
 Scrub any moment to inspect synced views together	拖拽任意时刻以同步查看所有联动视图
 Search inside weights & activations by meaning	按语义搜索权重与激活内部
@@ -11055,8 +11055,8 @@ Searchable tensor inventory with exact shapes and byte sizes	带精确形状与�
 See architecture family, parameter count, precision breakdown, context window, and exact RAM budget before running.	运行前即可查看架构家族、参数量、精度分布、上下文窗口与精确内存预算。
 See every prompt, tool call, cache hit & dollar spent	查看每次提示词、工具调用、缓存命中与费用开销
 See exact KV cache, disk-mapped weights, and live context scaling.	查看精确 KV 缓存、磁盘映射权重与实时上下文缩放。
-See exactly how text splits into model tokens	精确查看文本如何切分为模型 Token
-See which earlier words each token looks back at	查看每个 Token 回望哪些前文词
+See exactly how text splits into model tokens	精确查看文本如何切分为模型词元
+See which earlier words each token looks back at	查看每个词元回望哪些前文词
 See which exact layer first recalls a fact or answer	查看究竟哪一层最先召回事实或答案
 See which words a neuron boosts or suppresses	查看神经元增强或抑制了哪些词
 See which words surprise the model most	查看最令模型意外的词
@@ -11067,7 +11067,7 @@ Selected: {}	已选：{}
 Serve a zero-install WebXR room over local Wi-Fi or USB so every gesture stays synced with your desktop.	通过本地 Wi-Fi 或 USB 启动免安装的 WebXR 房间，让每个手势都与桌面端保持同步。
 Server offline · Localhost only	服务器离线 · 仅限本地主机
 Shard Merge & Split	分片合并与拆分
-Share of positions where both models pick the exact same most-likely next token.	两个模型选出完全相同的最可能下一 Token 的位置占比。
+Share of positions where both models pick the exact same most-likely next token.	两个模型选出完全相同的最可能下一词元的位置占比。
 Shared memory	共享内存
 Show all {} capabilities ▾	显示全部 {} 项功能 ▾
 Show fewer capabilities ▴	收起部分功能 ▴
@@ -11091,7 +11091,7 @@ Split Shards	拆分分片
 Split view → {}	分屏视图 → {}
 Spot attention, MLP, MoE, conv & recurrence topologies	识别注意力、MLP、MoE、卷积与循环拓扑
 Spot mislabeled training rows driving test-time errors	发现导致测试时错误的错误标注训练行
-Spot multilingual alignment and token geometry	发现多语言对齐与 Token 几何结构
+Spot multilingual alignment and token geometry	发现多语言对齐与词元几何结构
 Spot split-word glitches that confuse arithmetic or spelling	发现干扰算术或拼写的拆词异常
 Standard	标准
 Start Training →	开始训练 →
@@ -11101,16 +11101,16 @@ Start any Recipe or Fine-tune run to stream real-time loss, layer gradients, dea
 Start screen changed	启动界面已更改
 Starter architectures	入门架构
 Starting WebXR server…	正在启动 WebXR 服务器…
-Stdio spawns a headless helper; HTTP connects directly to this open window. Copy injects your active token automatically.	Stdio 会启动无头辅助进程；HTTP 直接连接到当前打开的窗口。复制时会自动注入您的当前活动令牌。
-Step inside your AI models in VR or passthrough AR	在 VR 或透视 AR 中步入您的 AI 模型内部
+Stdio spawns a headless helper; HTTP connects directly to this open window. Copy injects your active token automatically.	Stdio 会启动无头辅助进程；HTTP 直接连接到当前打开的窗口。复制时会自动注入你的当前活动令牌。
+Step inside your AI models in VR or passthrough AR	在 VR 或透视 AR 中步入你的 AI 模型内部
 Step-by-Step Training & LoRA	分步训练与 LoRA
 Step-by-step interpretability & audit playbooks	分步可解释性与审计手册
 Step-by-step loss, learning rate, and validation metrics saved every step.	每一步均保存逐步损失、学习率与验证指标。
 Streamable HTTP · stdio: modeldive mcp	流式 HTTP · stdio: modeldive mcp
-Streams tensor-by-tensor directly to disk — never loads full model weights into RAM.	逐张量直接流式写入磁盘 — 绝不将完整模型权重加载到内存中。
+Streams tensor-by-tensor directly to disk — never loads full model weights into RAM.	逐张量直接流式写入磁盘——绝不将完整模型权重加载到内存中。
 Stress-test jailbreaks, refusals & robustness	压力测试越狱、拒绝率与鲁棒性
 Structured adversarial & prompt-injection test suites	结构化对抗与提示词注入测试套件
-Sub-3-bit maximises compression — use an Importance Matrix in Advanced mode.	低于 3-bit 可最大化压缩 — 请在高级模式中使用重要性矩阵。
+Sub-3-bit maximises compression — use an Importance Matrix in Advanced mode.	低于 3-bit 可最大化压缩——请在高级模式中使用重要性矩阵。
 Supported Local Formats	支持的本地格式
 Supported checks:	支持的检查：
 Supports CSV, TSV, JSONL, Parquet, Arrow & HF/Kaggle datasets	支持 CSV、TSV、JSONL、Parquet、Arrow 与 HF/Kaggle 数据集
@@ -11124,7 +11124,7 @@ Synchronized playhead drives every companion view together	同步播放头联动
 Syncs live with VR / WebXR headsets in one click	一键与 VR / WebXR 头显实时同步
 System Readiness	系统就绪状态
 TIME-SERIES REPLAY	时间序列回放
-TOKEN ATTRIBUTION	Token 归因
+TOKEN ATTRIBUTION	词元归因
 TPU (Tensor Processing Unit)	TPU（张量处理单元）
 TPU + GPU Ready	TPU + GPU 就绪
 TPU Matrix Array	TPU 矩阵阵列
@@ -11135,11 +11135,11 @@ Target device	目标设备
 Target layers	目标层
 Target precision	目标精度
 Target ready: {} · {}	目标已就绪：{} · {}
-Tell ModelDive your target device, time budget, and dataset size — it picks an architecture and recipe automatically.	告诉 ModelDive 您的目标设备、时间预算与数据集大小 — 自动挑选最佳架构与配方。
+Tell ModelDive your target device, time budget, and dataset size — it picks an architecture and recipe automatically.	告诉 ModelDive 你的目标设备、时间预算与数据集大小——自动挑选最佳架构与配方。
 Tensor shapes, residual dims, and memory estimates are valid.	张量形状、残差维度与内存估算均有效。
 Tensor → {}	张量 → {}
 Test contrastive pairs (e.g. formal vs casual)	测试对比对（例如：正式 vs 随意）
-Test layer skips, temperature shifts, and token edits	测试跳层、温度偏移与 Token 编辑
+Test layer skips, temperature shifts, and token edits	测试跳层、温度偏移与词元编辑
 Test what concepts are linearly readable per layer	测试每层中线性可读的概念
 Test your new PEFT adapter live with zero reload	无需重新加载即可实时测试新的 PEFT 适配器
 Tetrameric heme complex	四聚体血红素复合物
@@ -11149,12 +11149,12 @@ Tight	紧凑
 Time t	时间 t
 Tiny / 1B (LoRA)	微型 / 1B (LoRA)
 Tip: SLERP preserves weight norms well for 2-model blends; TIES/DARE excel for 3+ task models.	提示：SLERP 对双模型融合的权重范数保持效果极佳；TIES/DARE 更适合 3 个以上任务模型。
-Token Hidden x	Token 隐藏状态 x
-Token Replay & GIF Export	Token 回放与 GIF 导出
-Token cache savings, latency breakdown, and session cost	Token 缓存节省、延迟分解与会话成本
+Token Hidden x	词元隐藏状态 x
+Token Replay & GIF Export	词元回放与 GIF 导出
+Token cache savings, latency breakdown, and session cost	词元缓存节省、延迟分解与会话成本
 Token → #{}	Token → #{}
-Token-to-audio timestamp alignment for Whisper & TTS	Whisper 与 TTS 的 Token-音频时间戳对齐
-Top-1 Token Match (> 95% = Crisp)	Top-1 Token 匹配度 (> 95% = 清晰锐利)
+Token-to-audio timestamp alignment for Whisper & TTS	Whisper 与 TTS 的词元-音频时间戳对齐
+Top-1 Token Match (> 95% = Crisp)	Top-1 词元匹配度 (> 95% = 清晰锐利)
 Trace end-to-end sub-networks behind a skill	追踪技能背后的端到端子网络
 Trace how representations evolve over time	追踪表征随时间的演变
 Trace the full layer-by-layer network graph	追踪完整的逐层网络图
@@ -11164,7 +11164,7 @@ Track how concepts separate as training steps progress	追踪随训练步数推�
 Track how weights and losses evolve across checkpoints	追踪权重与损失跨检查点的演变
 Train BPE Tokeniser	训练 BPE 分词器
 Train Tokeniser	训练分词器
-Train a custom byte-level BPE tokenizer.json tuned to your corpus.	针对您的语料库训练自定义字节级 BPE tokenizer.json。
+Train a custom byte-level BPE tokenizer.json tuned to your corpus.	针对你的语料库训练自定义字节级 BPE tokenizer.json。
 Train instant linear probes on hidden states to measure where sentiment, truthfulness, or syntax becomes separable.	在隐藏状态上训练即时线性探针，测量情感、真实性或句法在何处变得线性可分。
 Train this design	训练此设计
 Trainable A × B (r={})	可训练 A × B (r={})
@@ -11176,7 +11176,7 @@ Trains locally	本地训练
 Turn discovered directions straight into steering vectors	将发现的方向直接转化为引导向量
 Turn on headset mode	开启头显模式
 Two-way sync: click in VR and desktop views follow instantly	双向同步：在 VR 中点击，桌面视图即时跟随
-Type any prompt and watch activations orbit in 3-D space while attention arcs and next-token odds update every step.	输入任意提示词，观察激活在 3D 空间中环绕运行，同时注意力连弧与下一 Token 概率每步更新。
+Type any prompt and watch activations orbit in 3-D space while attention arcs and next-token odds update every step.	输入任意提示词，观察激活在 3D 空间中环绕运行，同时注意力连弧与下一词元概率每步更新。
 UNDO STACK (CLICK TO REVERT)	撤销栈（点击即可还原）
 Ubiquitin	泛素 (Ubiquitin)
 Ultra-Tiny	超微型
@@ -11214,9 +11214,9 @@ Visited	已访问
 Visual	视觉
 Visual architecture studio & live costs	可视化架构工作室与实时开销
 Visual gradient & weight-delta map across model layers	跨模型层的可视化梯度与权重增量图
-Visual patch-grid heatmap over your input image	叠加于输入图像上的可视化 Patch 网格热力图
+Visual patch-grid heatmap over your input image	叠加于输入图像上的可视化图块网格热力图
 Visualise Neighbor-Joining & Newick phylogenetic trees	可视化邻接法与 Newick 系统发育树
-Visualize how recurrent and state-space models fold past tokens into fixed-size decaying hidden state matrices.	可视化循环模型与状态空间模型如何将历史 Token 折叠进固定大小的衰减隐藏状态矩阵。
+Visualize how recurrent and state-space models fold past tokens into fixed-size decaying hidden state matrices.	可视化循环模型与状态空间模型如何将历史词元折叠进固定大小的衰减隐藏状态矩阵。
 Visualize multi-step AI agent runs as a live node graph, replay traces, run prompt A/B tests, and score eval suites.	将多步骤 AI 智能体运行可视化为实时节点图、回放轨迹、运行提示词 A/B 测试并评分评估套件。
 Visualize probabilistic forecast fans, 3-D loss basins, and checkpoint-to-checkpoint learning curves.	可视化概率预测扇形图、3D 损失盆地与检查点间学习曲线。
 Visualize waveforms, spectrograms & speech models	可视化波形、频谱图与语音模型
@@ -11226,12 +11226,12 @@ WEIGHT TENSORS	权重张量
 Walk inside the entire neural network in 3-D	在 3D 空间漫步整个神经网络内部
 Walk, pinch & inspect in 3-D	在 3D 中漫步、捏合与检查
 Watch AdamW weights morph over 40 steps and tune LoRA rank r / α	观察 AdamW 权重在 40 步内的演化并调节 LoRA 秩 r / α
-Watch Mixture-of-Experts pick specialists per token	观察混合专家模型如何为每个 Token 挑选专家
+Watch Mixture-of-Experts pick specialists per token	观察混合专家模型如何为每个词元挑选专家
 Watch SSM / Mamba memory states compress history	观察 SSM / Mamba 记忆状态如何压缩历史
 Watch fixed-prompt text improve or inspect validation accuracy & saved weights.	观察固定提示词文本的改善，或查看验证准确率与已保存权重。
 Watch gradients, loss curves & representations form	观察梯度、损失曲线与表征的形成过程
 Watch messages pass across nodes & layers live	实时观察消息在节点与层间传递
-Watch tokens, attention & guesses light up live	实时观察 Token、注意力与预测猜测亮起
+Watch tokens, attention & guesses light up live	实时观察词元、注意力与预测猜测亮起
 Wave profile after 40 spectral steps	40 个谱步骤后的波形剖面
 Waves & Geometry (3)	波动与几何 (3)
 WebXR · Zero App Install	WebXR · 免安装应用
@@ -11258,7 +11258,7 @@ needs language model	需要语言模型
 no key needed locally	本地无需密钥
 p53 Tumor Suppressor	p53 肿瘤抑制蛋白
 pathA:0.5, pathB:0.5	pathA:0.5, pathB:0.5
-token (run)	Token（运行）
+token (run)	令牌（运行）
 vLLM / PyTorch	vLLM / PyTorch
 {} Efficiency (E)	{} 能效核 (E)
 {} GB usable	{} GB 可用
@@ -11553,7 +11553,7 @@ A song is millions of samples.	一首歌有几百万个采样。
 A stranger sends you a pickle file. What do you do?	陌生人发给你一个 pickle 文件。你会怎么做？
 A sure thing carries no surprise.	必然的事没有任何意外。
 A surprise	一个惊喜
-A system prompt is a note set before the chat. It guides every answer.	系统提示是对话开始前写好的说明，它引导每一个回答。
+A system prompt is a note set before the chat. It guides every answer.	系统提示词是对话开始前写好的说明，它引导每一个回答。
 A table of prices	一张价格表
 A teacher	一位老师
 A team of experts: only a few of them work on each word.	一支专家团队：每个词只由其中几位来处理。
@@ -12935,7 +12935,7 @@ That would be one byte each.	那是每个一字节。
 That would be two bytes each.	那是每个两字节。
 That would ignore the points between.	那会忽略中间的点。
 The	那
-The 3-D world lets you fly through its layers. With a headset you can stand inside.	3-D 世界让你在它的层之间飞行。戴上头显，你还能站在里面。
+The 3-D world lets you fly through its layers. With a headset you can stand inside.	3D 世界让你在它的层之间飞行。戴上头显，你还能站在里面。
 The A/B test needs a provider with an API, because command-line tools do not report comparable numbers. Choose one in Settings › Assistant, or use the open model.	A/B 测试需要带 API 的服务商，因为命令行工具不会给出可比较的数字。请在“设置 › 助手”中选择一个，或使用已打开的模型。
 The AI	AI
 The API key could not be stored. Add it in Settings → Assistant.	无法保存 API 密钥。请在“设置 → 助手”中添加。
@@ -14676,7 +14676,7 @@ Ask, label, content	提问、标签、内容
 Asking each question twice	每个问题问两遍
 Assistant: send me the files	助手：把文件发给我
 At first the notebook is empty. Only the moves right next to the goal bring something.	一开始笔记本是空的。只有紧挨着目标的走法才有收获。
-At layer 3 the lens shows nonsense. Is the model broken?	在第 3 层，透镜看到的是一堆胡话。模型坏了吗？
+At layer 3 the lens shows nonsense. Is the model broken?	在第 3 层，透镜看到的是一堆胡言乱语。模型坏了吗？
 At most {} tokens a second on the fastest one it fits	在装得下它的最快机器上，每秒最多 {} 个词元
 At most {} tokens, and the words are {}	最多 {} 个词元，用词{}
 At the start the weights are random and the slopes are wild. A big step could do harm.	一开始，权重是随机的，坡度很乱。步子太大可能会坏事。
@@ -15260,7 +15260,7 @@ Practise this	练习这个
 Predict for a table	为一张表做预测
 Prepare it	把它准备好
 Prepare your data	准备你的数据
-Press Open Model… in the recipe, or get a model from Model Zoo.	按配方里的“打开模型…”，或从“模型动物园”获取一个模型。
+Press Open Model… in the recipe, or get a model from Model Zoo.	按配方里的“打开模型…”，或从“模型库”获取一个模型。
 Press Open this model when the run is over.	运行结束后，按“打开此模型”。
 Press Open this model. It is a real model file, as any other.	按“打开此模型”。它和别的模型一样，是真正的模型文件。
 Press Quick test: it sends a real request to the running server and shows what comes back.	按“快速测试”：它会向运行中的服务器发送一个真实的请求，并显示返回的内容。
@@ -15270,7 +15270,7 @@ Press the practice set, or Browse… to choose a JSONL dataset file.	按练习�
 Price in $	价格（$）
 Project finished: {}	项目完成：{}
 Projects	项目
-Prompt, search or train?	提示、查找，还是训练？
+Prompt, search or train?	提示词、查找，还是训练？
 Push a little, then too much.	先轻轻推，再推过头。
 Push a thought	推一把想法
 Push too hard and the text falls apart. It is good for testing ideas, not a fine tool.	推得太猛，文字就散架了。它适合检验想法，不是精细的工具。
@@ -15556,7 +15556,7 @@ The model sees only text. It may take the hidden line for your wish.	模型看�
 The model uses it to answer	模型用它来回答
 The model uses this head here	模型在这里用到了这个头
 The model would copy the mistakes as well.	模型会把里面的错误也一起学走。
-The model writes nonsense on another computer, but the weights are right. What is likely wrong?	模型在另一台电脑上写出一堆胡话，可权重是对的。最可能是哪里错了？
+The model writes nonsense on another computer, but the weights are right. What is likely wrong?	模型在另一台电脑上写出一堆胡言乱语，可权重是对的。最可能是哪里错了？
 The most useful line is missing: where it fails	缺了最有用的一行：它在哪里出错
 The name is never looked at.	文件名从来没人看。
 The name of the thing	东西的名字
@@ -15690,7 +15690,7 @@ They show what is similar to what.	它们说明了什么和什么相像。
 They stay the same	保持不变
 Thinking on paper	在纸上思考
 This gives five scores. Their mean is the result, and their spread says how far you can trust it.	这样得到五个分数。它们的平均值就是结果，离散程度说明它有多可信。
-This is the logit lens. It is a rough look: early layers were never trained to answer.	这叫 logit 透镜。它只能看个大概：前面的层从没被训练来回答。
+This is the logit lens. It is a rough look: early layers were never trained to answer.	这叫 Logit Lens。它只能看个大概：前面的层从没被训练来回答。
 This model is read from the internet: download it first (or open a file on this computer), and the commands for it appear here.	这个模型是从网上读取的：先把它下载下来（或打开这台电脑上的文件），它的命令就会出现在这里。
 This number is called IoU. 1 is a perfect fit, 0 is no touch. Often 0.5 already counts as found.	这个数叫 IoU。1 是完全重合，0 是完全没碰到。通常到 0.5 就算找到了。
 This one, please	请选这一个
@@ -15863,7 +15863,7 @@ Which two tables can be multiplied?	哪两张表可以相乘？
 Which word do I stand for?	我指的是哪个词？
 While a model reads, every neuron holds a number. A high number means: active now.	模型阅读时，每个神经元里都有一个数。数值高，就表示它此刻很活跃。
 Who came first?	谁在前面？
-Who passes the exam? A straight line soon promises more than 100%, and less than nothing.	谁能通过考试？直线很快就会许诺超过 100%，或者比零还少。
+Who passes the exam? A straight line soon promises more than 100%, and less than nothing.	谁能通过考试？用一条直线，很快就会算出超过 100% 的概率，或者比零还低。
 Who won the match?	这场比赛谁赢了？
 Why are features easier to read than neurons?	为什么特征比神经元更好懂？
 Why are later words covered?	为什么要盖住后面的词？
@@ -16868,7 +16868,7 @@ GPU in use	GPU 使用中
 Give a folder whose model is in several files to get one file, or a size such as 4G to get several.	给出一个模型分成多个文件的文件夹，得到一个文件；或给出一个大小（如 4G），得到多个文件。
 Give it the first half of known texts	给它已知文本的前一半
 Give it the same words in a senseless order	给它同样的词，但顺序毫无意义
-Good to walk in: Live, 3-D world, Model MRI, Embedding space and Attention.	适合漫步的页面：“实时”“3-D 世界”“模型核磁共振”“嵌入空间”和“注意力”。
+Good to walk in: Live, 3-D world, Model MRI, Embedding space and Attention.	适合漫步的页面：“实时”“3D 世界”“模型核磁共振”“嵌入空间”和“注意力”。
 Grammar	语法
 Grey before, coloured after.	灰色为之前，彩色为之后。
 Group and sum up	分组并汇总
@@ -17342,7 +17342,7 @@ Open Attribution	打开“归因”
 Open Convert	打开“转换”
 Open Datasets	打开“数据集”
 Open Eval	打开“评测”
-Open Model zoo	打开“模型动物园”
+Open Model zoo	打开“模型库”
 Open Neuron biographies	打开“神经元传记”
 Open Train	打开“训练”
 Open a checkpoint	打开检查点
@@ -18314,7 +18314,7 @@ picture	图片
 pictures	图片
 pictures with questions	带问题的图片
 place {}, {} bits	第 {} 名，{} 比特
-plugin.json lists the permissions it asks for. With only "read" it cannot change or delete anything, and it has no network.	plugin.json 列出它请求的权限。只有 "read" 时，它不能更改或删除任何内容，也没有网络。
+plugin.json lists the permissions it asks for. With only "read" it cannot change or delete anything, and it has no network.	plugin.json 列出它请求的权限。只有“read” 时，它不能更改或删除任何内容，也没有网络。
 pole angle	杆的角度
 pole speed	杆的速度
 position	位置
@@ -18571,7 +18571,7 @@ A new person arrives. Their row in the table is empty, so there is nothing to le
 A new slice starts every {} thousandths of a second, and each has {} bands. How many numbers is that in a second?	每隔千分之 {} 秒开始新的一片，每片有 {} 个频带。每秒是多少个数字？
 A number and a text do not fit together. Python stops.	数字和文本不能放在一起。Python 停下了。
 A page can hide an order, and a model can fall for it. Plan for the day when that happens.	页面里可能藏着一条命令，而模型可能上当。要为发生这种事的那一天做好准备。
-A person has made {} clicks. The crowd weighs as much as {} clicks. What is the share of the person's own taste, from 0 to 1?	一个人点击了 {} 次。大众的分量相当于 {} 次点击。个人口味占多大比例（0 到 1）？
+A person has made {} clicks. The crowd weighs as much as {} clicks. What is the share of the person's own taste, from 0 to 1?	一个人点击了 {} 次。大众口味的分量相当于 {} 次点击。个人口味占多大比例（0 到 1）？
 A person has the numbers {} and {}. A film has {} and {}. How many stars does the model expect?	一个人的数字是 {} 和 {}。一部影片的数字是 {} 和 {}。模型预期会打几颗星？
 A picture is {} × {} pixels. Its code is 8 times smaller on each side and has 4 layers. How many numbers are in the code?	一张图片有 {} × {} 像素。它的编码每边小 8 倍，有 4 层。编码里有多少个数字？
 A picture of 512 × 512 pixels holds 786,432 numbers. To clean all of them at every step is slow.	一张 512 × 512 像素的图片包含 786,432 个数字。每一步都把它们全部清理一遍，很慢。
@@ -19928,7 +19928,7 @@ zip(said, truth) walks through both lists together. Count the hits and divide.	z
 {} What is f(f({}))?	{} f(f({})) 是多少？
 {} What is in x at the end?	{} 最后 x 里是什么？
 {} What is {}?	{} {} 是多少？
-{} billion numbers change from 32 bits to 16 bits. How many gigabytes are saved?	{} 十亿个数字从 32 位变成 16 位。能省下多少 GB？
+{} billion numbers change from 32 bits to 16 bits. How many gigabytes are saved?	有 {}×10 亿个数字从 32 位变成 16 位。能省下多少 GB？
 {} characters	{} 个字符
 {} columns × 80 bands = {} numbers a second	{} 列 × 80 个频带 = 每秒 {} 个数字
 {} false alarms	{} 次误报
@@ -20283,7 +20283,7 @@ was	原来
 {} words a second	每秒 {} 个词
 {} {} of {}	{} {} / {}
 {}: drag it along the model to move it, or away from it to take it out	{}：沿着模型拖动可移动它，拖离模型可拿掉它
-3-D scene	3-D 场景
+3-D scene	3D 场景
 Add questions of your own.	添加你自己的问题。
 Add the example to see how a plugin works.	添加示例，看看插件是怎么工作的。
 Add two or more models here.	在这里添加两个或更多模型。
@@ -20297,7 +20297,7 @@ Build a world out of what the model just did.	用模型刚才做的事建造一�
 Build one model from all slices, and see whether it still makes sense.	把所有切片拼成一个模型，看看它说话还通不通。
 Can the file run hidden code? The answer is here.	这个文件会运行隐藏的代码吗？答案在这里。
 Change its sizes, and see at once how big it gets.	改变它的尺寸，马上看到它会变多大。
-Change one word of the prompt.	改掉提示里的一个词。
+Change one word of the prompt.	改掉提示词里的一个词。
 Change the size, and see how much more work it takes.	改变大小，看看工作量会多出多少。
 Check it: take a part out, and see whether the answer falls.	检验一下：拿掉一个部分，看看答案会不会倒。
 Check what the card says against the file itself.	把模型卡上写的和文件本身对一对。
@@ -20336,7 +20336,7 @@ Colour the points by a column.	按某一列给点上色。
 Colour the words by how sure the model was of each.	按模型对每个词的把握给词上色。
 Come closer with these buttons, or by scrolling.	用这些按钮或滚动来靠近。
 Compare all your earlier trainings.	比较你之前所有的训练。
-Compare two prompts on the same task.	在同一个任务上比较两个提示。
+Compare two prompts on the same task.	在同一个任务上比较两个提示词。
 Compare two texts, such as one with a mistake and one without.	比较两段文字，比如一段有错误，一段没有。
 Compare with earlier runs and other models.	和之前的运行以及其他模型比较。
 Compare with other machines.	和其他机器比较。
@@ -20451,7 +20451,7 @@ Push the model toward a word, and see how its answer changes.	把模型推向一
 Read a genome along its whole length.	从头到尾读一个基因组。
 Read every question with the model's answer.	读一读每个问题和模型的回答。
 Read the answer with and without the push, side by side.	并排读一读推之前和推之后的回答。
-Reading a prompt and writing a word cost different work. Compare them.	读提示和写一个词，要做的工作不同。比较一下。
+Reading a prompt and writing a word cost different work. Compare them.	读提示词和写一个词，要做的工作不同。比较一下。
 Run a test, and see how good or fast the model is.	运行一个测试，看看模型有多好或多快。
 Run it and see what it prints. Nothing on your computer can break.	运行它，看看它输出什么。不会弄坏你电脑上的任何东西。
 Run it to see which texts mean nearly the same.	运行它，看看哪些文字意思差不多。
@@ -20573,7 +20573,7 @@ Tick this to look at words it writes itself too.	勾选这里，也可以看它�
 To be, or not to be	生存还是毁灭
 Try them before anything is written.	在写入任何东西之前先试一试。
 Turn a part up, down or off.	把一个部分调强、调弱或关掉。
-Turn a protein in 3-D.	在 3-D 中转动一个蛋白质。
+Turn a protein in 3-D.	在 3D 中转动一个蛋白质。
 Turn it on, and other programs on this computer can use the model.	打开它，这台电脑上的其他程序就能使用这个模型。
 Turn it on. Headset and computer must be on the same Wi-Fi.	打开它。头显和电脑必须连着同一个 Wi-Fi。
 Two minutes that show what the app can do.	两分钟，看看应用能做什么。
@@ -20590,8 +20590,8 @@ Whenever it changes, you see what changed in the weights.	每当它有变化，�
 Where the model comes from, and what you may do with it.	模型从哪里来，你可以用它做什么。
 Write a message. Enter sends it.	写一条消息，按 Enter 发送。
 Write a part of its name.	写出它名称的一部分。
-Write a prompt that stops before the answer.	写一个停在答案之前的提示。
-Write a prompt.	写一个提示。
+Write a prompt that stops before the answer.	写一个停在答案之前的提示词。
+Write a prompt.	写一个提示词。
 Write a sentence.	写一个句子。
 Write a task and a text, in one line.	把任务和文字写在同一行里。
 Write a text, and the model turns it into numbers that hold its meaning.	写一段文字，模型会把它变成包含意思的数字。
@@ -20656,7 +20656,7 @@ This model has no layers inside to walk through: it goes from its input to its a
 This model is too large for the memory of this computer to hold it twice. Use Train, or a smaller one of its kind.	这个模型太大，这台电脑的内存装不下两份。请使用“训练”，或同类中较小的模型。
 This piece is turned down to nothing, so nothing written into it comes out. Turn it up first.	这个部件已被调到零，写进去的东西都出不来。请先把它调高。
 Two waves / The other two	两种波 / 另外两种
-Walk through any model in one 3-D place: what it reads, every layer with its real numbers, and its answer	在一个 3-D 空间里走过任何模型：它读到什么，每一层和其中真实的数字，以及它的回答
+Walk through any model in one 3-D place: what it reads, every layer with its real numbers, and its answer	在一个 3D 空间里走过任何模型：它读到什么，每一层和其中真实的数字，以及它的回答
 Walk through the model: from what it reads, past a wall for every layer with the numbers it really handed on, to its answer.	走过这个模型：从它读到的内容出发，经过每一层的一面墙，墙上是这一层真正传下去的数字，最后来到它的回答。
 What it reads	它读到什么
 What was changed does not reach the answers of this kind of model: it computes them from other numbers in its file.	所做的改动影响不到这类模型的回答：它是用文件中的其他数字来计算回答的。

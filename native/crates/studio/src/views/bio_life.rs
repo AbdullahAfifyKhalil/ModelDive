@@ -6,11 +6,12 @@
 //! Nothing is a row of bars.
 
 use modeldive_analysis::bio5::{self, Run, Step};
+use modeldive_analysis::life::{self, Chart, ParamKind, Shape};
 use modeldive_core::{obj, Json};
 use modeldive_ui::canvas::Rect;
 use modeldive_ui::{id, ButtonKind, Font, Ui};
 
-use crate::lang::{mark, tr, trf};
+use crate::lang::{mark, tr, tr_dyn, trf};
 use crate::xr::scene::{Cell, Edge, Node, Pick, Scene};
 use crate::Ctx;
 
@@ -77,7 +78,7 @@ fn amino_rgb(aa: char) -> [u8; 3] {
 
 /// The Life tab's own state.
 pub struct Life {
-    /// Which process, as an index into `bio5::PROCESSES`.
+    /// Which process, as an index into `life::ALL`.
     pub process: usize,
     /// The DNA the processes are run on.
     pub dna: String,
@@ -90,6 +91,12 @@ pub struct Life {
     mut_base: Option<char>,
     /// The CRISPR repair template (empty = repair by end joining, which loses bases).
     pub template: String,
+    /// The settings of the processes, as far as they were changed.
+    params: life::Params,
+    /// Walking through the steps by itself, since when, and how fast (0 slow, 2 fast).
+    playing: bool,
+    played_at: f64,
+    pace: usize,
     run: Run,
     stage: super::f3d::Stage,
     stage_down: Option<(f32, f32)>,
@@ -105,6 +112,10 @@ impl Default for Life {
             mut_pos: 20,
             mut_base: None,
             template: String::new(),
+            params: life::Params::default(),
+            playing: false,
+            played_at: 0.0,
+            pace: 1,
             run: Run::default(),
             stage: super::f3d::Stage::with_nav(),
             stage_down: None,
@@ -116,36 +127,44 @@ impl Default for Life {
 
 impl Life {
     pub fn key(&self) -> &'static str {
-        bio5::PROCESSES[self.process.min(9)]
+        self.of().key()
+    }
+    fn of(&self) -> &'static dyn life::Process {
+        life::ALL[self.process.min(life::ALL.len() - 1)]
     }
     fn name(&self) -> String {
-        tr(bio5::PROCESS_NAMES[self.process.min(9)])
+        tr_dyn(self.of().name())
     }
     fn about(&self) -> String {
-        tr(bio5::PROCESS_ABOUT[self.process.min(9)])
+        tr_dyn(self.of().about())
     }
 
     /// Run the chosen process on the sequence again (and keep the step inside it).
     pub fn compute(&mut self) {
         let dna: String = bio5::clean_dna(&self.dna).chars().take(MAX_DNA).collect();
         if dna.is_empty() {
-            self.dna = bio5::example(self.key()).to_string();
+            self.dna = self.of().example().to_string();
         } else {
             self.dna = dna;
         }
         let pos = self.mut_pos.clamp(1, self.dna.len().max(1));
         self.mut_pos = pos;
-        let template = (!self.template.trim().is_empty()).then(|| self.template.clone());
-        self.run = bio5::run(self.key(), &self.dna, bio5::MUTATIONS[self.mut_kind.min(2)], pos, self.mut_base, template.as_deref());
+        if self.key() == "mutation" {
+            self.params.set_number("kind_number", self.mut_kind as f64);
+            self.params.set_number("position", pos as f64);
+            self.params.set_letters("base", &self.mut_base.map(String::from).unwrap_or_default());
+        }
+        self.params.set_letters("template", &self.template);
+        self.run = life::run(self.key(), &self.dna, &self.params).unwrap_or_default();
         self.step = self.step.min(self.run.steps.len().saturating_sub(1));
     }
 
     /// Choose a process; its own example sequence is loaded when nothing has been typed for it.
     pub fn choose(&mut self, k: usize, fresh: bool) {
-        self.process = k.min(bio5::PROCESSES.len() - 1);
+        self.process = k.min(life::ALL.len() - 1);
         self.step = 0;
         if fresh {
-            self.dna = bio5::example(self.key()).to_string();
+            self.dna = self.of().example().to_string();
         }
         self.compute();
     }
@@ -185,7 +204,7 @@ impl Life {
     /// The `life` action.
     pub fn act(&mut self, args: &Json) -> Result<String, String> {
         if let Some(p) = args.get("process").and_then(Json::as_str) {
-            let k = bio5::PROCESSES.iter().position(|x| *x == p).ok_or_else(|| trf("There is no process called {}", &[&p]))?;
+            let k = life::keys().iter().position(|x| *x == p).ok_or_else(|| trf("There is no process called {}", &[&p]))?;
             let had = args.get("sequence").and_then(Json::as_str).is_some();
             self.choose(k, !had);
         }
@@ -213,6 +232,31 @@ impl Life {
         if let Some(t) = args.get("template").and_then(Json::as_str) {
             self.template = bio5::clean_dna(t);
         }
+        // The settings of the processes: a number inside its range, or letters of DNA.
+        // (Each process has its own range for a setting of the same name; another's settings are let be.)
+        for prm in self.of().params() {
+            let Some(v) = args.get(prm.name) else { continue };
+            match prm.kind {
+                ParamKind::Number { min, max, .. } => {
+                    // The place along the sequence is checked against the sequence itself, above.
+                    let Some(x) = v.as_f64().filter(|x| x.is_finite() && (prm.name == "position" || (*x >= min && *x <= max))) else {
+                        return Err(trf("{} must be a number from {} to {}", &[&prm.name, &min, &max]));
+                    };
+                    self.params.set_number(prm.name, x);
+                }
+                ParamKind::Letters { max } => {
+                    let text = v.as_str().unwrap_or_default();
+                    let clean = bio5::clean_dna(text);
+                    if clean.chars().count() != text.trim().chars().count() || clean.len() > max {
+                        return Err(trf("{} takes at most {} letters of A, C, G and T", &[&prm.name, &max]));
+                    }
+                    self.params.set_letters(prm.name, &clean);
+                }
+            }
+        }
+        if let Some(k) = args.get("kind_number").and_then(Json::as_f64) {
+            self.mut_kind = (k as usize).min(2);
+        }
         self.compute();
         if let Some(s) = args.get("step").and_then(Json::as_i64) {
             self.go((s.max(1) as usize) - 1);
@@ -223,25 +267,32 @@ impl Life {
     /// The flat page.
     pub fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
         let t = ui.theme.clone();
-        // The processes, as a strip of pills.
-        let mut x = 0.0f32;
+        // The processes, in their three groups, as pills.
         let mut y = r.y;
         let mut chosen: Option<usize> = None;
-        for (k, name) in bio5::PROCESS_NAMES.iter().enumerate() {
-            let l = tr(name);
-            let w = ui.button_width(&l).min(r.w);
-            if x + w > r.w {
-                x = 0.0;
-                y += 30.0;
+        for g in life::Group::ALL {
+            let head = tr_dyn(g.name());
+            let hw = ui.text_width(&head, 11.0, Font::Bold) + 10.0;
+            ui.label(ui.at(r, 0.0, hw, y + 6.0, 16.0), &head, 11.0, Font::Bold, t.muted);
+            let mut x = hw;
+            for (k, p) in life::ALL.iter().enumerate().filter(|(_, p)| p.group() == g) {
+                let l = tr_dyn(p.name());
+                let w = ui.button_width(&l).min(r.w);
+                if x + w > r.w {
+                    x = hw;
+                    y += 28.0;
+                }
+                if ui.button(ui.at(r, x, w, y, 26.0), &l, if k == self.process { ButtonKind::Primary } else { ButtonKind::Ghost }) {
+                    chosen = Some(k);
+                }
+                x += w + 5.0;
             }
-            if ui.button(ui.at(r, x, w, y, 26.0), &l, if k == self.process { ButtonKind::Primary } else { ButtonKind::Ghost }) {
-                chosen = Some(k);
-            }
-            x += w + 6.0;
+            y += 30.0;
         }
         if let Some(k) = chosen {
             self.choose(k, true);
         }
+        y -= 30.0;
         y += 34.0;
         // The sequence itself: it can be edited here.
         let mut seq = self.dna.clone();
@@ -256,7 +307,7 @@ impl Life {
         let ex = tr("Example");
         let ew = ui.button_width(&ex);
         if ui.button(ui.at(r, fw + 8.0, ew, y, 30.0), &ex, ButtonKind::Normal) {
-            self.dna = bio5::example(self.key()).to_string();
+            self.dna = self.of().example().to_string();
             self.step = 0;
             self.compute();
         }
@@ -290,6 +341,58 @@ impl Life {
                 }
             }
         }
+        if self.key() != "mutation" {
+            let mut changed = false;
+            for prm in self.of().params() {
+                match prm.kind {
+                    ParamKind::Number { min, max, whole, .. } => {
+                        let v = self.params.number(self.of(), prm.name);
+                        let shown = if whole { format!("{v:.0}") } else { format!("{v:.2}") };
+                        let l = format!("{} {}", tr_dyn(prm.label), crate::lang::digits(&shown));
+                        let w = ui.text_width(&l, 12.0, Font::Medium) + 10.0;
+                        if bx + w + 60.0 > r.w {
+                            bx = 0.0;
+                            y += 32.0;
+                        }
+                        ui.label(ui.at(r, bx, w, y + 8.0, 20.0), &l, 12.0, Font::Medium, t.ink2);
+                        bx += w;
+                        // Twenty presses from one end to the other; whole numbers go one by one where that is fewer.
+                        let d = if whole { ((max - min) / 20.0).round().max(1.0) } else { (max - min) / 20.0 };
+                        for (lbl, sign) in [("−", -1.0), ("+", 1.0)] {
+                            let b = ui.at(r, bx, 26.0, y + 2.0, 26.0);
+                            if ui.button(b, lbl, ButtonKind::Ghost) {
+                                self.params.set_number(prm.name, (v + sign * d).clamp(min, max));
+                                changed = true;
+                            }
+                            bx += 30.0;
+                        }
+                        bx += 8.0;
+                    }
+                    ParamKind::Letters { max } => {
+                        if bx + 200.0 > r.w {
+                            bx = 0.0;
+                            y += 32.0;
+                        }
+                        let mut text = self.params.letters(self.of(), prm.name);
+                        let before = text.clone();
+                        let w = (r.w - bx).clamp(160.0, 320.0);
+                        ui.text_field(id(prm.name), ui.at(r, bx, w, y, 30.0), &mut text, &tr_dyn(prm.label));
+                        if text != before {
+                            let clean: String = bio5::clean_dna(&text).chars().take(max).collect();
+                            if prm.name == "template" {
+                                self.template = clean.clone();
+                            }
+                            self.params.set_letters(prm.name, &clean);
+                            changed = true;
+                        }
+                        bx += w + 8.0;
+                    }
+                }
+            }
+            if changed {
+                self.compute();
+            }
+        }
         y += 38.0;
         // The steps.
         let n = self.steps();
@@ -302,8 +405,44 @@ impl Life {
         if ui.button(ui.at(r, bw + 6.0, nw, y, 28.0), &fwd, ButtonKind::Normal) {
             self.go(self.step + 1);
         }
+        // Walk through by itself, at one of three speeds.
+        let play = tr(if self.playing { mark("Pause") } else { mark("Play") });
+        let pw = ui.button_width(&play);
+        if ui.button(ui.at(r, bw + nw + 12.0, pw, y, 28.0), &play, if self.playing { ButtonKind::Primary } else { ButtonKind::Normal }) {
+            self.playing = !self.playing;
+            self.played_at = ui.input.time;
+            if self.playing && self.step + 1 >= n {
+                self.step = 0;
+            }
+        }
+        let pace = tr([mark("Slow"), mark("Normal"), mark("Fast")][self.pace.min(2)]);
+        let cw = ui.button_width(&pace);
+        if ui.button(ui.at(r, bw + nw + pw + 18.0, cw, y, 28.0), &pace, ButtonKind::Ghost) {
+            self.pace = (self.pace + 1) % 3;
+        }
+        if self.playing {
+            if ui.input.time - self.played_at > [3.2, 1.6, 0.7][self.pace.min(2)] {
+                self.played_at = ui.input.time;
+                if self.step + 1 < n {
+                    self.step += 1;
+                } else {
+                    self.playing = false;
+                }
+            }
+            ui.state.animating = true;
+        }
         let counter = trf("Step {} of {}", &[&(self.step + 1), &n]);
-        ui.label(ui.at(r, bw + nw + 18.0, 160.0, y + 7.0, 18.0), &counter, 12.0, Font::Bold, t.ink);
+        let cx = bw + nw + pw + cw + 30.0;
+        ui.label(ui.at(r, cx, 130.0, y + 7.0, 18.0), &counter, 12.0, Font::Bold, t.ink);
+        // The steps as a rail: press anywhere on it to go there.
+        if r.w - cx - 140.0 > 80.0 && n > 1 {
+            let mut at = self.step as f32;
+            ui.slider(id("bio-life-step"), ui.at(r, cx + 136.0, (r.w - cx - 140.0).min(360.0), y + 3.0, 22.0), &mut at, 0.0, (n - 1) as f32);
+            if at.round() as usize != self.step {
+                self.step = (at.round() as usize).min(n - 1);
+                self.playing = false;
+            }
+        }
         y += 34.0;
         // What this step is, in plain words: the title first, so nobody is lost.
         let head = Rect::new(r.x, y, r.w, 52.0);
@@ -333,8 +472,15 @@ impl Life {
         }
         y += facts.len().min(5) as f32 * 16.0 + 8.0;
         // The 3-D scene of this step.
-        let area = Rect::new(r.x, y, r.w, (r.bottom() - y).max(140.0));
-        let key = format!("life|{}|{}|{}|{}", self.key(), self.step, self.dna.len(), self.dna);
+        let mut area = Rect::new(r.x, y, r.w, (r.bottom() - y).max(140.0));
+        // A chart of the step stands beside the picture, at the trailing side.
+        if let Some(c) = self.at().chart.clone().filter(|_| area.w > 560.0) {
+            let cw = (area.w * 0.36).min(380.0);
+            let plot = ui.at(area, area.w - cw, cw, area.y, area.h.min(300.0));
+            area = ui.at(area, 0.0, area.w - cw - 10.0, area.y, area.h);
+            chart(ui, plot, &c);
+        }
+        let key = format!("life|{}|{}|{}|{}|{:?}", self.key(), self.step, self.dna.len(), self.dna, self.params);
         if self.stage.needs_key(&key) {
             if let Some(mut sc) = self.scene() {
                 // On the page the title and the step's words already stand above the picture.
@@ -375,6 +521,7 @@ impl Life {
         let mut b = Build::default();
         b.panel(&self.name(), &s.note, self.step + 1, self.steps());
         match self.key() {
+            _ if !s.sketch.is_empty() => b.sketch(&s.sketch),
             "replication" => self.draw_replication(&mut b, s),
             "transcription" => self.draw_transcription(&mut b, s),
             "splicing" => self.draw_splicing(&mut b, s),
@@ -384,7 +531,8 @@ impl Life {
             "pcr" => self.draw_pcr(&mut b, s),
             "digest" => self.draw_digest(&mut b, s),
             "crispr" => self.draw_crispr(&mut b, s),
-            _ => self.draw_compare(&mut b, s),
+            // A process without a picture of its own still shows its letters.
+            _ => b.strand("a", &s.a, window(&s.a, s.at), CY, &s.spans, tr("The letters this step works on.")),
         }
         Some(Scene {
             source: "Bioinformatics".into(),
@@ -668,17 +816,6 @@ impl Life {
             b.marker("cut_mark", at_x(c.0.saturating_sub(w.0), w), CY - 0.12, [250, 110, 100], &tr("cut"), &tr("Where both strands are cut: three bases in from the PAM. The cell must now repair it."));
         }
     }
-
-    fn draw_compare(&self, b: &mut Build, s: &Step) {
-        let w = window(&s.a, 0);
-        b.strand("a", &s.a, w, CY + 0.2, &[], tr("The sequence you have."));
-        b.strand("c", &s.b, (0, s.b.chars().count().min(WINDOW)), CY - 0.2, &[], tr("Its reverse complement: the same piece read from the other end."));
-        b.nodes.push(
-            Node::sphere("handover", "label", [0.0, CY - 0.5, CZ], 0.004, [150, 200, 230])
-                .label(tr("Alignment tab"))
-                .info(tr("Comparing sequences is already done on the Alignment tab, with the table traced step by step. This process only hands the sequence over.")),
-        );
-    }
 }
 
 /// Where in the sequence the window shown begins and ends.
@@ -826,6 +963,58 @@ impl Build {
         self.nodes.push(n);
     }
 
+    /// A step's own sketch (see `analysis::life::Shape`): the board is 2.3 m wide and 1.24 m high.
+    fn sketch(&mut self, shapes: &[Shape]) {
+        let place = |at: &[f32; 3]| [at[0] * SPAN / 2.0, CY + at[1] * 0.62, CZ + at[2]];
+        for sh in shapes {
+            match sh {
+                Shape::Block { id, at, half, color, label, info } => self.nodes.push(Node::cube(id.clone(), "block", place(at), [half[0] * SPAN / 2.0, half[1] * 0.62, 0.012], *color).label(label.clone()).info(info.clone())),
+                Shape::Dot { id, at, r, color, label, info } => self.nodes.push(Node::sphere(id.clone(), "dot", place(at), (r * 0.6).clamp(0.006, 0.09), *color).label(label.clone()).info(info.clone())),
+                Shape::Text { id, at, label, info } => self.nodes.push(Node::sphere(id.clone(), "label", place(at), 0.004, [150, 170, 200]).label(label.clone()).info(info.clone())),
+                Shape::Enzyme { id, at, r, color, label, info } => {
+                    let p = place(at);
+                    self.enzyme(id, p[0], p[1], *color, (r * 0.6).clamp(0.04, 0.2), label, info);
+                }
+                Shape::Helix { id, seq, y, info } => {
+                    let w = (0, seq.chars().count().min(WINDOW * 2));
+                    self.helix(&id.to_string(), seq, w, CY + y * 0.62, &[], info.clone());
+                }
+                Shape::Strand { id, seq, x, y, step, info } => {
+                    let letters: Vec<char> = seq.chars().take(120).collect();
+                    let dx = if *step > 0.0 { *step } else { 2.0 / letters.len().max(1) as f32 };
+                    let mut prev: Option<String> = None;
+                    for (k, &c) in letters.iter().enumerate() {
+                        let bx = x + dx * (k as f32 + 0.5);
+                        if c == ' ' || bx > 1.02 {
+                            prev = None;
+                            continue;
+                        }
+                        let nid = format!("{id}{k}");
+                        self.nodes.push(
+                            Node::sphere(nid.clone(), "base", place(&[bx, *y, 0.06]), (dx * 0.42 * SPAN / 2.0).clamp(0.008, 0.026), life::base_color(c))
+                                .label(if letters.len() <= 40 || k % 4 == 0 { c.to_string() } else { String::new() })
+                                .pick(Pick { token: Some(k), ..Default::default() })
+                                .info(if k == 0 { info.clone() } else { trf("Letter {} of this strand: {} ({}).", &[&(k + 1), &tr(base_name(c)), &c]) }),
+                        );
+                        if let Some(q) = prev {
+                            self.edges.push(Edge::new(format!("{id}l{k}"), q, nid.clone(), 1.8, [170, 180, 200]));
+                        }
+                        prev = Some(nid);
+                    }
+                }
+                Shape::Link { .. } => {}
+            }
+        }
+        let ids: std::collections::HashSet<String> = self.nodes.iter().map(|n| n.id.clone()).collect();
+        for sh in shapes {
+            if let Shape::Link { id, a, b, color } = sh {
+                if ids.contains(a) && ids.contains(b) {
+                    self.edges.push(Edge::new(id.clone(), a.clone(), b.clone(), 1.4, *color));
+                }
+            }
+        }
+    }
+
     /// A small flag that names one place along the sequence.
     fn marker(&mut self, id: &str, x: f32, y: f32, color: [u8; 3], label: &str, info: &str) {
         self.nodes.push(Node::cube(id.to_string(), "marker", [x, y, CZ + 0.1], [0.012, 0.05, 0.012], color).label(label.to_string()).info(info.to_string()));
@@ -870,22 +1059,93 @@ fn span_note(what: &str) -> String {
     }
 }
 
+/// A step's chart on the page: lines and points over two axes, with the step's place marked.
+fn chart(ui: &mut Ui, r: Rect, c: &Chart) {
+    let t = ui.theme.clone();
+    ui.canvas.fill_round_rect(r, 8.0, t.surface);
+    ui.canvas.stroke_round_rect(r, 8.0, 1.0, t.border.with_alpha(0.8));
+    ui.label(Rect::new(r.x + 10.0, r.y + 6.0, r.w - 20.0, 16.0), &tr_dyn(&c.title), 12.0, Font::Bold, t.ink);
+    let plot = r.pad(38.0, 30.0, 12.0, 30.0);
+    let all = || c.lines.iter().flat_map(|l| l.2.iter().copied()).chain(c.points.iter().map(|p| (p.0, p.1))).filter(|p| p.0.is_finite() && p.1.is_finite());
+    let (mut x0, mut x1, mut y0, mut y1) = all().fold((f64::MAX, f64::MIN, f64::MAX, f64::MIN), |m, p| (m.0.min(p.0), m.1.max(p.0), m.2.min(p.1), m.3.max(p.1)));
+    if x0 > x1 {
+        return;
+    }
+    if x1 - x0 < 1e-9 {
+        (x0, x1) = (x0 - 1.0, x1 + 1.0);
+    }
+    if y1 - y0 < 1e-9 {
+        (y0, y1) = (y0 - 1.0, y1 + 1.0);
+    }
+    // Read from the right in a right-to-left language, as the page is.
+    let rtl = ui.state.rtl;
+    let px = |x: f64| { let f = ((x - x0) / (x1 - x0)) as f32; plot.x + plot.w * if rtl { 1.0 - f } else { f } };
+    let py = |y: f64| plot.bottom() - plot.h * ((y - y0) / (y1 - y0)) as f32;
+    ui.canvas.line(plot.x, plot.bottom(), plot.right(), plot.bottom(), 1.0, t.border);
+    let ax = if rtl { plot.right() } else { plot.x };
+    ui.canvas.line(ax, plot.y, ax, plot.bottom(), 1.0, t.border);
+    if (y0..=y1).contains(&0.0) && y0 < 0.0 {
+        ui.canvas.line(plot.x, py(0.0), plot.right(), py(0.0), 1.0, t.border.with_alpha(0.5));
+    }
+    let col = |c: [u8; 3]| modeldive_ui::Color::rgb(c[0], c[1], c[2]);
+    for (_, color, pts) in &c.lines {
+        let line: Vec<(f32, f32)> = pts.iter().filter(|p| p.0.is_finite() && p.1.is_finite()).map(|p| (px(p.0), py(p.1))).collect();
+        ui.canvas.polyline(&line, 1.8, col(*color));
+    }
+    for (x, y, color) in c.points.iter().filter(|p| p.0.is_finite() && p.1.is_finite()) {
+        ui.canvas.fill_circle(px(*x), py(*y), 3.0, col(*color));
+    }
+    if let Some(m) = c.mark.filter(|m| (x0..=x1).contains(m)) {
+        ui.canvas.line(px(m), plot.y, px(m), plot.bottom(), 1.2, t.series_strong.with_alpha(0.7));
+    }
+    let num = |v: f64| crate::lang::digits(&if v.abs() >= 100.0 || v.fract().abs() < 1e-9 { format!("{v:.0}") } else { format!("{v:.2}") });
+    ui.label(Rect::new(r.x + 2.0, plot.y - 6.0, 34.0, 14.0), &num(y1), 10.0, Font::Regular, t.muted);
+    ui.label(Rect::new(r.x + 2.0, plot.bottom() - 8.0, 34.0, 14.0), &num(y0), 10.0, Font::Regular, t.muted);
+    let (lo, hi) = if rtl { (num(x1), num(x0)) } else { (num(x0), num(x1)) };
+    ui.label(Rect::new(plot.x, plot.bottom() + 2.0, 60.0, 14.0), &lo, 10.0, Font::Regular, t.muted);
+    ui.label_right(Rect::new(plot.right() - 60.0, plot.bottom() + 2.0, 60.0, 14.0), &hi, 10.0, Font::Regular, t.muted);
+    ui.label_center(Rect::new(plot.x + 60.0, plot.bottom() + 12.0, (plot.w - 120.0).max(10.0), 14.0), &format!("{} · {}", tr_dyn(&c.x), tr_dyn(&c.y)), 10.5, Font::Regular, t.ink2);
+    // The names of the lines, when there are several.
+    if c.lines.len() > 1 {
+        let mut lx = plot.x + 4.0;
+        for (name, color, _) in &c.lines {
+            let n = tr_dyn(name);
+            let w = ui.text_width(&n, 10.0, Font::Regular);
+            if lx + w + 16.0 > plot.right() {
+                break;
+            }
+            ui.canvas.fill_circle(lx + 4.0, plot.y + 5.0, 3.0, col(*color));
+            ui.label(Rect::new(lx + 10.0, plot.y - 2.0, w + 4.0, 14.0), &n, 10.0, Font::Regular, t.ink2);
+            lx += w + 22.0;
+        }
+    }
+}
+
+/// The settings of every process, for the action (the names live as long as the program).
+fn param_words() -> &'static [(&'static str, &'static str, bool)] {
+    static WORDS: std::sync::OnceLock<Vec<(&'static str, &'static str, bool)>> = std::sync::OnceLock::new();
+    WORDS.get_or_init(|| life::all_params().iter().filter(|p| !matches!(p.name, "position" | "template")).map(|p| (p.name, p.about, matches!(p.kind, ParamKind::Number { .. }))).collect())
+}
+
 /// The `life` action and the words it needs.
 pub fn action(data: Json) -> super::ActionSpec {
-    super::ActionSpec::new(
+    let mut spec = super::ActionSpec::new(
         "life",
         mark("Run a process of life"),
-        "Work one of the processes of life out from a DNA sequence, step by step: replication, transcription, splicing, translation, folding (a simplified lattice model), mutation, PCR, a restriction digest with its gel, CRISPR-Cas9, or hand two sequences over to the alignment. Everything shown is computed from the sequence given.",
+        "Work one of the live processes out from a DNA sequence, step by step: in the cell (replication, transcription, splicing, protein synthesis, folding on a simplified grid, mutation, repair, reverse transcription, evolution in a population, enzyme kinetics), in the lab (PCR, a restriction digest with its gel, CRISPR-Cas9, sequencing) and with the data (assembly, variant calling, alignment, database search, motifs, reading frames, RNA folding, differential expression). Everything shown is computed from the sequence given; what is simulated says so.",
     )
-    .choice("process", "The process.", &bio5::PROCESSES)
+    .choice("process", "The process.", life::keys())
     .req()
     .str("sequence", "DNA (letters A, C, G, T; U is read as T), at most 600 letters. Left out, each process opens with its own example.")
     .choice("kind", "Mutation only: what to do to the letter.", &bio5::MUTATIONS)
-    .int("position", "Mutation only: which letter, counting from 1.")
+    .int("position", "Mutation and repair: which letter, counting from 1.")
     .str("base", "Mutation only: the letter to put there (A, C, G or T).")
     .str("template", "CRISPR only: the letters to put in at the cut; left out, the break is repaired by end joining, which loses bases.")
-    .int("step", "Which step to show, counting from 1.")
-    .returns("data", data)
+    .int("step", "Which step to show, counting from 1.");
+    for (name, about, number) in param_words() {
+        spec = if *number { spec.num(name, about) } else { spec.str(name, about) };
+    }
+    spec.returns("data", data)
 }
 
 #[cfg(test)]
@@ -894,7 +1154,7 @@ mod tests {
 
     #[test]
     fn every_process_draws_a_scene_that_says_what_it_is() {
-        for (k, p) in bio5::PROCESSES.iter().enumerate() {
+        for (k, p) in life::keys().iter().enumerate() {
             let mut l = Life::default();
             l.choose(k, true);
             assert_eq!(l.key(), *p);
@@ -923,7 +1183,8 @@ mod tests {
     #[test]
     fn the_shapes_are_the_real_thing() {
         let mut l = Life::default();
-        l.choose(3, true); // translation
+        let of = |key: &str| life::keys().iter().position(|k| *k == key).unwrap();
+        l.choose(of("translation"), true);
         // Walk to a codon step: the ribosome, its sites, a tRNA with its anticodon and the chain.
         let codon = (0..l.steps()).find(|k| l.run.steps[*k].stage == "codon").unwrap();
         l.go(codon + 1);
@@ -939,14 +1200,14 @@ mod tests {
         let anti: String = (0..3).filter_map(|k| sc.nodes.iter().find(|n| n.id == format!("anti{k}")).map(|n| n.label.clone())).collect();
         assert_eq!(anti, bio5::anticodon(&c));
         // The double helix has two backbones and a hydrogen bond per pair.
-        l.choose(0, true);
+        l.choose(of("replication"), true);
         l.go(1);
         let rep = l.scene().unwrap();
         assert!(rep.nodes.iter().filter(|n| n.kind == "backbone").count() >= 40);
         assert!(rep.edges.iter().any(|e| e.id.starts_with("dhb")));
         assert!(rep.nodes.iter().any(|n| n.kind == "enzyme" && n.id == "helicase"));
         // The gel's bands are ordered by length, the longest nearest the top.
-        l.choose(7, true);
+        l.choose(of("digest"), true);
         l.go(l.steps() - 1);
         let gel = l.scene().unwrap();
         let bands: Vec<(f32, String)> = gel.nodes.iter().filter(|n| n.kind == "band").map(|n| (n.p[1], n.label.clone())).collect();

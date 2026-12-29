@@ -712,6 +712,8 @@ mod tests {
     /// Every string the code hands to `tr`, `trf`, `tr_dyn` or `mark` as a literal.
     fn keys() -> Vec<String> {
         let mut out: Vec<String> = scan::strings(&source("src")).into_iter().map(|(_, s)| s).collect();
+        // The live processes of Bioinformatics name themselves, in the analysis crate.
+        out.extend(scan::strings(&source("../analysis/src/life")).into_iter().map(|(_, s)| s));
         out.sort();
         out.dedup();
         out

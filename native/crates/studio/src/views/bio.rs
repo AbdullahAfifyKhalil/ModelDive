@@ -26,7 +26,7 @@ use crate::{Ctx, ModelKind};
 const SHOWCASE: [(&str, &str); 6] = [("example", ""), ("insulin", "P01308"), ("gfp", "P42212"), ("hemoglobin", "P68871"), ("p53", "P04637"), ("lysozyme", "P61626")];
 const SHOWCASE_KEYS: [&str; 6] = ["example", "insulin", "gfp", "hemoglobin", "p53", "lysozyme"];
 
-const TABS: [&str; 7] = ["Files", "Alignment", "Structure", "Tree", "Algorithms", "Protein model", "Genome browser"];
+const TABS: [&str; 8] = ["Files", "Alignment", "Structure", "Tree", "Algorithms", "Protein model", "Genome browser", "Life"];
 /// The ids of `analysis::bio::entries()` (checked by a test).
 pub const ALGO_IDS: [&str; 33] = [
     "bio.needleman_wunsch", "bio.smith_waterman", "bio.gotoh", "bio.banded", "bio.kmer", "bio.fm_index", "bio.seed_extend", "bio.de_bruijn", "bio.upgma",
@@ -34,7 +34,7 @@ pub const ALGO_IDS: [&str; 33] = [
     "bio.progressive_msa", "bio.blast", "bio.olc", "bio.variant_caller", "bio.ml_phylogeny", "bio.leiden", "bio.zuker_turner",
     "bio.plddt_confidence", "bio.pae_domains", "bio.tm_score", "bio.lddt", "bio.dssp_ss", "bio.contact_order", "bio.foldseek_3di", "bio.protein_physicochem",
 ];
-const TAB_KEYS: [&str; 7] = ["files", "alignment", "structure", "tree", "algorithms", "protein", "genome"];
+const TAB_KEYS: [&str; 8] = ["files", "alignment", "structure", "tree", "algorithms", "protein", "genome", "life"];
 
 struct AfFetch {
     bundle: bio_db::AlphaFoldBundle,
@@ -242,6 +242,8 @@ pub struct Bio {
     esm: Option<(Vec<Vec<f32>>, Vec<Vec<f32>>)>,
     esm_job: Option<Job<Arc<(Vec<Vec<f32>>, Vec<Vec<f32>>, Vec<f32>)>>>,
     genome: super::bio_genome::Genome,
+    /// The Life tab: the processes of life itself, worked out from a DNA sequence.
+    life: super::bio_life::Life,
     /// Per-residue attention received (last layer, mean over heads), from the protein model.
     esm_attn: Vec<f32>,
     /// Structure viewer on `f3d::Stage`: representations shown, and the flat 2-D fallback.
@@ -306,6 +308,7 @@ impl Default for Bio {
             esm: None,
             esm_job: None,
             genome: super::bio_genome::Genome::default(),
+            life: super::bio_life::Life::default(),
             esm_attn: Vec::new(),
             mol: std::env::var("MODELDIVE_BIO_STYLE").ok().and_then(|v| super::bio_mol3d::MolStyle::parse(&v).ok()).unwrap_or_default(),
             color_mode: std::env::var("MODELDIVE_BIO_COLOR").ok().and_then(|v| super::bio_mol3d::ColorMode::parse(&v).ok()).unwrap_or_default(),
@@ -1723,6 +1726,10 @@ impl View for Bio {
             self.draw_equations(ui, ctx, body);
             return;
         }
+        if self.tab == 7 {
+            self.life.draw(ui, ctx, body);
+            return;
+        }
         match self.tab {
             0 => {
                 if self.summary.is_none() && matches!(self.opened, Opened::None) {
@@ -2526,6 +2533,10 @@ impl View for Bio {
         if let Some(a) = &self.aln {
             s.push_str(&format!("Alignment score {}: {} / {}. ", a.score, a.a, a.b));
         }
+        if self.tab == 7 {
+            s.push_str(&self.life.context());
+            s.push(' ');
+        }
         s.push_str(&format!("Algorithms: {}.", balgo::entries().iter().map(|e| e.id.clone()).collect::<Vec<_>>().join(", ")));
         s
     }
@@ -2546,12 +2557,13 @@ impl View for Bio {
             "brush" => self.brush.map(|(a, b)| Json::Array(vec![(a + 1).into(), (b + 1).into()])).unwrap_or(Json::Null),
             "genome" => self.genome.data(),
             "replay_step" => self.replay.map(|r| Json::from(r + 1)).unwrap_or(Json::Null),
+            "life" => self.life.data(),
         }
     }
     fn actions(&self) -> Vec<ActionSpec> {
         use crate::catalog::spec::t;
         use ActionSpec as A;
-        let data = t("object", "tab, path, summary, alignment, tree, algorithm (with steps), protein_model, alphafold, plddt, pae, interpro, comparison, view (yaw, tilt, zoom, pick, color, matrix), brush, replay_step.");
+        let data = t("object", "tab, path, summary, alignment, tree, algorithm (with steps), protein_model, alphafold, plddt, pae, interpro, comparison, view (yaw, tilt, zoom, pick, color, matrix), brush, replay_step, life (process, step, note, results).");
         vec![
             super::eqflow::pane::action(),
             A::new("open", mark("Open a bioinformatics file"), "Open FASTA/FASTQ (also .gz), SAM, BAM, CRAM (v3.0/v3.1), VCF, BCF, GFF3/GTF, BED, PDB, mmCIF, Newick, AnnData (.h5ad: single-cell pipeline) or mzML (spectra) and summarise it (QC for reads); sequence, read, variant and feature files also become genome browser tracks.").path("path", "The file.").req().returns("data", data.clone()),
@@ -2571,6 +2583,7 @@ impl View for Bio {
             A::new("step", mark("Go to a residue or a step"), "Step along what is shown: the residues of the structure (its contacts light up), or the traced steps of the algorithm on the Algorithms tab. Counts from 0.").int("to", "Residue or step, from 0.").req().range(0.0, 1.0e6).returns("data", data.clone()),
             A::new("replay", mark("Replay a step of the last algorithm run"), "Show traced step n (1-based) of the last bio algorithm run.").int("step", "Step number.").req().returns("data", data.clone()),
             A::new("genome", mark("Go to a place in the genome browser"), "Show a gene (by name) or a locus chrom:start-end (1-based) in the genome browser; optional zoom factor (<1 zooms in).").str("locus", "Gene name or chrom:start-end.").num("zoom", "Zoom factor about the centre.").range(0.01, 100.0).returns("data", data.clone()),
+            super::bio_life::action(data.clone()),
             A::new("read", mark("Read the Bioinformatics state"), "The open file's summary, alignment, tree, last algorithm run, AlphaFold DB metadata and protein model output size.").read_only().returns("data", data),
         ]
     }
@@ -2735,7 +2748,9 @@ impl View for Bio {
             }
             "step" => {
                 let k = args.get("to").and_then(Json::as_i64).filter(|k| *k >= 0)? as usize;
-                if self.tab == 4 && self.algo_out.is_some() {
+                if self.tab == 7 {
+                    self.life.go(k);
+                } else if self.tab == 4 && self.algo_out.is_some() {
                     let n = self.algo_out.as_ref().map_or(0, |r| r.steps.len());
                     self.replay = Some(k.min(n.saturating_sub(1)));
                 } else {
@@ -2791,6 +2806,10 @@ impl View for Bio {
                 }
                 Err(e) => Err(e),
             },
+            "life" => {
+                self.tab = 7;
+                self.life.act(args)
+            }
             "read" => Ok(self.data(ctx).to_compact()),
             _ => return None,
         };
@@ -2801,6 +2820,10 @@ impl View for Bio {
     /// backbone as edges, contacts (or the model's predicted contacts) as thin amber edges, and
     /// an alignment landscape (the DP table as a height field of small spheres) beside it.
     fn scene(&self, _ctx: &Ctx) -> Option<Scene> {
+        // The Life tab has a scene of its own: the process of life being worked out.
+        if self.tab == 7 {
+            return self.life.scene();
+        }
         // On the Algorithms tab the run itself, step by step; elsewhere the molecule.
         if self.tab == 4 {
             if let (Some(run), Some(e)) = (&self.algo_out, balgo::entries().get(self.algo_pick)) {
@@ -2966,11 +2989,24 @@ fn draw_bio_tab_icon(c: &mut Canvas, r: Rect, idx: usize, col: Color) {
                 }
             }
         }
-        _ => {
+        6 => {
             // Genome browser: stacked coordinate tracks.
             c.fill_round_rect(Rect::new(cx - 5.2 * k, cy - 4.2 * k, 6.2 * k, 2.2 * k), 0.8, col);
             c.fill_round_rect(Rect::new(cx - 1.2 * k, cy - 1.0 * k, 6.4 * k, 2.2 * k), 0.8, col.with_alpha(0.75));
             c.fill_round_rect(Rect::new(cx - 4.2 * k, cy + 2.2 * k, 8.2 * k, 2.2 * k), 0.8, col.with_alpha(0.55));
+        }
+        _ => {
+            // Life: a helix turning into a chain of amino acids.
+            let mut s1 = [(0.0f32, 0.0f32); 7];
+            for i in 0..7 {
+                let u = i as f32 / 6.0;
+                let x = cx - 5.4 * k + u * 6.0 * k;
+                s1[i] = (x, cy + (u * std::f32::consts::TAU).sin() * 3.4 * k);
+            }
+            c.polyline(&s1, 1.3, col);
+            for (i, dy) in [-2.4f32, 0.6, 3.0].iter().enumerate() {
+                c.fill_circle(cx + (1.6 + i as f32 * 1.8) * k, cy + dy * k, 1.3 * k, col.with_alpha(0.85 - i as f32 * 0.18));
+            }
         }
     }
 }
@@ -2986,6 +3022,7 @@ fn draw_bio_mode_bar(ui: &mut Ui, r: Rect, active: usize) -> Option<usize> {
         tr("Run and step through 33 built-in bioinformatics algorithms"),
         tr("Predict residue contacts & mutational effects with ESM-2"),
         tr("Browse genomic reference tracks, aligned reads & variants"),
+        tr("DNA, RNA, protein synthesis, mutations and lab work, step by step in 3-D"),
     ];
     let items: Vec<(String, String, Color, f32)> = TABS
         .iter()

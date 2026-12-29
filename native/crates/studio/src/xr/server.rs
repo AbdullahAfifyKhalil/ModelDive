@@ -134,7 +134,7 @@ pub fn headset_approved(name: &str) -> bool {
                 // an edited dataset stays in memory until it is exported at the computer.
                 || match view {
                     "datasets_3_d" => matches!(a, "sample" | "edit" | "select" | "clear" | "filter" | "color" | "cluster" | "method" | "time_axis" | "arrange"),
-                    "bioinformatics" => matches!(a, "show" | "step" | "tab" | "align" | "algorithm" | "structure" | "replay" | "brush" | "genome"),
+                    "bioinformatics" => matches!(a, "show" | "step" | "tab" | "align" | "algorithm" | "structure" | "replay" | "brush" | "genome" | "life"),
                     "live" => a == "cell",
                     // The model in pieces: tried in memory, never written. Teaching, saving,
                     // measuring with a file and other models stay with the window.
@@ -1507,6 +1507,7 @@ mod tests {
             assert!(names.iter().any(|n| n == v), "{v} is not a view");
         }
         assert!(headset_approved("view.datasets_3_d.edit") && headset_approved("view.bioinformatics.algorithm"));
+        assert!(headset_approved("view.bioinformatics.life") && headset_approved("view.bioinformatics.step"));
         assert!(headset_args("view.live_network.run", obj! { "path" => "/etc/hosts" }).as_object().is_some_and(|o| o.is_empty()));
         assert!(headset_args("view.live_network.run", obj! { "drawing" => "/etc/hosts", "digit" => 12 }).as_object().is_some_and(|o| o.is_empty()));
         for t in ["/etc/hosts", "..\\secret", "C:notes", "src", "Cargo.toml", " Cargo.toml ", ""] {

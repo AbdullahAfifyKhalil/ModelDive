@@ -3242,8 +3242,8 @@
   function placeFront() { if (S.session && focus.stack.length && wb.pose && wb.pose.view === S.state.view) return;
     const h = S.lastHeadPose; if (!h) { S.needPlace = true; return; }
     S.needPlace = false;
-    const b = modelBox(), sc = Math.min((rich.kind === 'data' ? 2.3 : 1.55) / Math.max(0.05, b.hi - b.lo), (S.nodes.has('ca0') ? 1.0 : /^algorithm/.test(S.family || '') ? 1.05 : (S.family === 'network' || rich.kind === 'graph') ? 1.5 : rich.kind === 'data' ? 2.1 : rich.kind === 'life' ? 1.35 : 0.85) / b.r, 4), dist = ((S.family === 'network' || rich.kind === 'graph') ? 0.95 : rich.kind === 'data' ? 0.55 : rich.kind === 'life' ? 0.5 : 1.35) + b.r * sc;
-    const low = Math.max(0.12, h.p[1] - 0.2 - (b.hi - b.lo) * sc / 2);
+    const b = modelBox(), sc = Math.min((rich.kind === 'data' ? 2.3 : 1.55) / Math.max(0.05, b.hi - b.lo), (S.nodes.has('ca0') ? 1.0 : /^algorithm/.test(S.family || '') ? 1.05 : (S.family === 'network' || rich.kind === 'graph') ? 1.5 : rich.kind === 'data' ? 2.1 : rich.kind === 'life' ? 1.6 : 0.85) / b.r, 4), dist = ((S.family === 'network' || rich.kind === 'graph') ? 0.95 : rich.kind === 'data' ? 0.35 : rich.kind === 'life' ? 0.3 : 1.35) + b.r * sc;
+    const low = rich.kind === 'life' ? h.p[1] - 0.42 : Math.max(0.12, h.p[1] - 0.2 - (b.hi - b.lo) * sc / 2);
     place.scale = Math.max(0.05, sc); place.yaw = Math.atan2(-h.fw[0], -h.fw[2]) + longSide();
     const c = turned((b.c || [0, 0, 0]).map((v) => v * place.scale), place.yaw);
     place.pos = [h.p[0] + h.fw[0] * dist - c[0], low - b.lo * sc, h.p[2] + h.fw[2] * dist - c[2]];
@@ -4271,13 +4271,14 @@
   // the colours of its two letters, and the enzymes as folded bodies standing behind the strand
   // they work on, so that the letters stay readable.
   function lifeSolid(N, E) {
-    const B = solid(), next = new Map(), into = new Set(), pair = [];
+    const gel = N.get('gel'), B = solid(), next = new Map(), into = new Set(), pair = [];
     for (const e of E.values()) { const a = N.get(e.a), b = N.get(e.b); if (!a || !b) continue; if (/hb\d+$/.test(e.id)) { pair.push([a, b]); continue; } if (/^(fh|ac)/.test(e.id)) { B.rod(a.p, b.p, 0.0035, calm(hex(e.c)), 0.5, 6); continue; } next.set(e.a, [e.b, e]); into.add(e.b); }
     const cord = (P, r, col, g) => { const R = [], M = 9, k = P.length > 60 ? 3 : 5; let u = null; for (let i = 0; i + 1 < P.length; i++) for (let j = 0; j < k + (i + 2 === P.length ? 1 : 0); j++) { const t = j / k, a = P[Math.max(0, i - 1)], b = P[i], c = P[i + 1], d = P[Math.min(P.length - 1, i + 2)], at = [0, 1, 2].map((x) => 0.5 * (2 * b[x] + (c[x] - a[x]) * t + (2 * a[x] - 5 * b[x] + 4 * c[x] - d[x]) * t * t + (3 * b[x] - a[x] - 3 * c[x] + d[x]) * t * t * t)); R.push(at); }
       const rings = R.map((p, i) => { const t = norm(sub(R[Math.min(R.length - 1, i + 1)], R[Math.max(0, i - 1)])); u = u ? norm(u.map((x, j) => x - t[j] * dot(u, t))) : norm(cross(t, Math.abs(t[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0])); const w = cross(t, u), q = { p: [], n: [], c: col, g }; for (let m = 0; m < M; m++) { const x = m / M * TAU, n = u.map((z, j) => z * Math.cos(x) + w[j] * Math.sin(x)); q.n.push(n); q.p.push(p.map((z, j) => z + n[j] * r)); } return q; }); B.sweep(rings); };
     for (const id of next.keys()) if (!into.has(id)) { const P = [], first = next.get(id)[1]; let at = id; while (at) { P.push(N.get(at).p); at = (next.get(at) || [])[0]; } const n = N.get(id); cord(P, n.k === 'trna' ? 0.02 : n.k === 'amino' ? 0.009 : n.k === 'backbone' ? 0.015 : 0.011, calm(hex(first.c)), 0.1); }
     // A rung runs from its own strand to the middle; a single strand's letters stand up from it.
     for (const n of N.values()) if (n.k === 'base') { const m = /^(\w)b([12])(\d+)$/.exec(n.id), o = m && N.get(m[1] + m[2] + m[3]), c = calm(hex(n.c)); if (o) { const to = [0, 1, 2].map((i) => o.p[i] + (n.p[i] - o.p[i]) * 1.72); B.rod(o.p, to, n.s * 0.52, c, 0.22, 8); } else B.rod([n.p[0], n.p[1] - 0.006, n.p[2]], [n.p[0], n.p[1] + 0.062, n.p[2]], n.s * 0.52, c, 0.22, 8); }
+    if (gel && gel.b) { B.box([gel.p[0], gel.p[1], gel.p[2] - 0.02], [gel.b[0], gel.b[1], 0.012], S.lightTheme ? [0.72, 0.78, 0.86] : [0.07, 0.12, 0.24], 0.02); for (const q of [-1, 1]) { B.box([gel.p[0], gel.p[1] + q * gel.b[1], gel.p[2] - 0.01], [gel.b[0], 0.006, 0.02], [0.3, 0.55, 0.95], 0.5); B.box([gel.p[0] + q * gel.b[0], gel.p[1], gel.p[2] - 0.01], [0.006, gel.b[1], 0.02], [0.3, 0.55, 0.95], 0.5); } }
     for (const [a, b] of pair) B.rod(a.p, b.p, 0.0045, S.lightTheme ? [0.45, 0.5, 0.6] : [0.8, 0.86, 0.95], 0.5, 5);
     for (const n of N.values()) if (n.k === 'enzyme' || n.k === 'ribosome') {
       const R = n.s * (n.k === 'enzyme' && n.s < 0.12 ? 1.25 : 1), c = calm(hex(n.c)), seed = n.id.length * 1.7 + n.id.charCodeAt(0), o = [n.p[0], n.p[1], n.p[2] - R * 0.92], H = 34, W = 52, at = (i, j) => { const f = i / H * Math.PI, a = j / W * TAU, q = [Math.sin(f) * Math.cos(a), Math.cos(f), Math.sin(f) * Math.sin(a)], z = 1 + 0.075 * Math.sin(5 * q[0] + seed) * Math.sin(6 * q[1] + 2 * seed) + 0.05 * Math.sin(11 * q[0] + 9 * q[2] + seed) + 0.035 * Math.sin(17 * q[1] + 13 * q[2]); return [z, [o[0] + q[0] * R * z * 1.12, o[1] + q[1] * R * z * 0.94, o[2] + q[2] * R * z * 0.7]]; };

@@ -23,6 +23,7 @@ pub mod why;
 pub mod results;
 pub mod readout;
 pub mod showcase;
+pub mod stagecraft;
 pub mod table;
 pub mod playback;
 pub mod practice;

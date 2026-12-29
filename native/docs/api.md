@@ -5473,17 +5473,36 @@ Show a gene (by name) or a locus chrom:start-end (1-based) in the genome browser
 
 #### `view.bioinformatics.life` — Run a process of life
 
-Work one of the processes of life out from a DNA sequence, step by step: replication, transcription, splicing, translation, folding (a simplified lattice model), mutation, PCR, a restriction digest with its gel, CRISPR-Cas9, or hand two sequences over to the alignment. Everything shown is computed from the sequence given. (View "Bioinformatics": Sequences, reads, alignments, variants, genome tracks, protein structures and trees; bio algorithms step by step; protein language models.)
+Work one of the live processes out from a DNA sequence, step by step: in the cell (replication, transcription, splicing, protein synthesis, folding on a simplified grid, mutation, repair, reverse transcription, evolution in a population, enzyme kinetics), in the lab (PCR, a restriction digest with its gel, CRISPR-Cas9, sequencing) and with the data (assembly, variant calling, alignment, database search, motifs, reading frames, RNA folding, differential expression). Everything shown is computed from the sequence given; what is simulated says so. (View "Bioinformatics": Sequences, reads, alignments, variants, genome tracks, protein structures and trees; bio algorithms step by step; protein language models.)
 
 | argument | type | required | description |
 |---|---|---|---|
-| `process` | one of `replication`, `transcription`, `splicing`, `translation`, `folding`, `mutation`, `pcr`, `digest`, `crispr`, `compare` | yes | The process. |
+| `process` | one of `replication`, `transcription`, `splicing`, `translation`, `folding`, `mutation`, `repair`, `retro`, `evolution`, `kinetics`, `pcr`, `digest`, `crispr`, `sequencing`, `assembly`, `variants`, `compare`, `search`, `motif`, `orfs`, `rna_fold`, `expression` | yes | The process. |
 | `sequence` | string |  | DNA (letters A, C, G, T; U is read as T), at most 600 letters. Left out, each process opens with its own example. |
 | `kind` | one of `substitution`, `insertion`, `deletion` |  | Mutation only: what to do to the letter. |
-| `position` | integer |  | Mutation only: which letter, counting from 1. |
+| `position` | integer |  | Mutation and repair: which letter, counting from 1. |
 | `base` | string |  | Mutation only: the letter to put there (A, C, G or T). |
 | `template` | string |  | CRISPR only: the letters to put in at the cut; left out, the break is repaired by end joining, which loses bases. |
 | `step` | integer |  | Which step to show, counting from 1. |
+| `kind_number` | number |  | Mutation only: 0 changes a letter, 1 adds one, 2 removes one (the `kind` word does the same). |
+| `primer` | number |  | Reverse transcription only: how many letters the primer has. |
+| `population` | number |  | Evolution only: how many copies of the DNA the population holds. |
+| `selection` | number |  | Evolution only: the advantage s of the variant; a carrier leaves 1 + s times as many copies (0 = neutral, below 0 = harmful). |
+| `generations` | number |  | Evolution only: how many generations to follow at most. |
+| `substrate` | number |  | Enzyme kinetics only: how much substrate there is at the start, in mM. |
+| `inhibitor` | number |  | Enzyme kinetics only: how much inhibitor is added, in mM (0 = none). |
+| `km` | number |  | Enzyme kinetics only: the Michaelis constant, the substrate level at which the enzyme works at half its top speed. |
+| `cycles` | number |  | PCR only: how many cycles to run. |
+| `reads` | number |  | Sequencing, assembly and variant calling: how many simulated reads to take. |
+| `error` | number |  | Sequencing and variant calling: the average chance, in percent, that a base is read wrongly. |
+| `k` | number |  | Assembly: the length of the words the reads are cut into. |
+| `second` | string |  | Compare only: the sequence to align with the DNA; left out, a copy of the DNA with a few changes and one gap is made. |
+| `word` | number |  | Database search: the length of the words that must match exactly to start a hit. |
+| `threshold` | number |  | Motif only: how good a window must be to count as a hit, as a share of the best possible score. |
+| `min` | number |  | Reading frames only: the fewest codons an open frame must have to be listed. |
+| `loop` | number |  | RNA folding only: the fewest unpaired bases a hairpin loop must have (3 in real RNA). |
+| `genes` | number |  | Differential expression only: how many genes the simulated table has. |
+| `effect` | number |  | Differential expression only: how strongly the truly changed genes change, as a log2 fold (1 = doubled, 0 = nothing changes). |
 
 #### `view.bioinformatics.read` — Read the Bioinformatics state
 

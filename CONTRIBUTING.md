@@ -88,3 +88,7 @@ development via [GitHub Sponsors](https://github.com/sponsors/AbdullahAfifyKhali
 
 By contributing to ModelDive, you agree that your contributions are licensed under the **MIT
 License** (see [`LICENSE`](LICENSE)).
+
+## Add a live Bioinformatics process
+
+One file and one line: write `native/crates/analysis/src/life/<name>.rs` with a unit struct that implements `Process` (its name, one sentence about it, an example sequence, a few settings, and `run`, which returns the steps with their sketch), and add it to `ALL` in `life/mod.rs`. The page, the `life` action, the headset's list and the tests pick it up from there. `cargo test -p modeldive-analysis life` holds every process to the same contract.

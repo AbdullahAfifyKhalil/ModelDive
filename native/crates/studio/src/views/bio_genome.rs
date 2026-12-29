@@ -39,6 +39,8 @@ pub struct Genome {
     /// Raw CRAM bytes retained so opening the matching FASTA afterwards automatically re-decodes.
     cram_raw: Option<Vec<u8>>,
     pub cram_missing_ref: bool,
+    /// The reads that were last seen landing (chromosome and how many), and when they began.
+    land: (String, f64),
 }
 
 /// Widest window whose reads are fetched (wider views show the index's coverage only).
@@ -504,17 +506,22 @@ impl Genome {
         }
         if self.demo {
             let bw = ui.badge(x + 8.0, r.y + 5.0, &tr("Demo"), t.warning);
+            // Where the data comes from is said on hover, not in a line of its own.
+            ui.tooltip(Rect::new(x + 8.0, r.y + 5.0, bw, 20.0), tr("Showing built-in demo genome (chr1) — open a FASTA, SAM/BAM/CRAM, VCF or GFF/BED file in the Files tab to inspect your own data."));
             x += bw + 12.0;
         }
         let info = format!("{}  ·  {} bp", self.locus(), (self.end - self.start).round());
         ui.label(Rect::new(x + 8.0, r.y + 6.0, (r.right() - x - 8.0).max(0.0), 18.0), &info, 12.5, Font::Mono, t.ink2);
-        let mut y = r.y + 38.0;
+        let mut y = r.y + 40.0;
         if let Some(n) = &self.note {
             ui.label(Rect::new(r.x, y, r.w, 16.0), n, 11.5, Font::Regular, if n.starts_with('⚠') { t.critical } else { t.muted });
-        } else if self.demo {
-            ui.label(Rect::new(r.x, y, r.w, 16.0), &tr("Showing built-in demo genome (chr1) — open a FASTA, SAM/BAM/CRAM, VCF or GFF/BED file in the Files tab to inspect your own data."), 11.5, Font::Regular, t.muted);
+            y += 18.0;
         }
-        y += 18.0;
+        // The tracks stand on one ground, like every picture of this view.
+        let ground = Rect::new(r.x, y, r.w, (r.bottom() - y).max(0.0));
+        crate::components::stagecraft::ground(ui, ground);
+        let r = ground.pad(12.0, 0.0, 12.0, 8.0);
+        y += 12.0;
         let gutter = 124.0;
         let tr_ = Rect::new(r.x + gutter, y, r.w - gutter, r.bottom() - y);
         let span = (self.end - self.start).max(1.0);
@@ -599,15 +606,18 @@ impl Genome {
                     }
                 }
             } else {
-                // GC content in 80 windows.
+                // GC content in 80 windows, as one line over its ground.
                 let n = 80;
+                let mut pts = Vec::with_capacity(n);
                 for k in 0..n {
                     let a = (self.start + span * k as f64 / n as f64) as usize;
                     let b = ((self.start + span * (k + 1) as f64 / n as f64) as usize).min(seq.len()).max(a + 1);
                     let w = &seq.as_bytes()[a.min(seq.len())..b.min(seq.len())];
                     let gc = w.iter().filter(|c| matches!(c, b'G' | b'C' | b'g' | b'c')).count() as f32 / w.len().max(1) as f32;
-                    ui.canvas.fill_rect(Rect::new(tr_.x + k as f32 * tr_.w / n as f32, y + 14.0 * (1.0 - gc), tr_.w / n as f32 - 1.0, 14.0 * gc), t.palette[2].with_alpha(0.7));
+                    pts.push((tr_.x + (k as f32 + 0.5) * tr_.w / n as f32, y + 14.0 * (1.0 - gc)));
                 }
+                ui.canvas.fill_under(&pts, y + 14.0, t.palette[2].with_alpha(0.22));
+                ui.canvas.polyline(&pts, 1.6, t.palette[2]);
             }
             ui.canvas.pop_clip();
             side(ui, r.x, y, &if bases { tr("Reference") } else { tr("GC content") }, t.muted);
@@ -703,7 +713,18 @@ impl Genome {
             let mut hidden = 0;
             let mut recs: Vec<&SamRec> = sam.recs.iter().filter(|x| overlaps(x, &self.chrom, self.start, self.end)).collect();
             recs.sort_by_key(|x| x.pos);
-            for rec in recs.iter().take(20_000) {
+            // New reads land on the reference one after another, in the order they lie along it.
+            let now = ui.input.time;
+            let key = format!("{}|{}", self.chrom, sam.recs.len());
+            if key != self.land.0 {
+                self.land = (key, now);
+            }
+            let since = if now > 0.0 { now - self.land.1 } else { f64::MAX };
+            if since < 1.6 {
+                ui.state.animating = true;
+            }
+            let count = recs.len().clamp(1, 20_000) as f64;
+            for (nth, rec) in recs.iter().take(20_000).enumerate() {
                 let s = rec.pos as f64 - 1.0;
                 let e = s + bio::ref_span(&rec.cigar).max(1) as f64;
                 let row = match ends.iter().position(|&x| x <= s) {
@@ -718,10 +739,15 @@ impl Genome {
                     }
                 };
                 ends[row] = e + 1.0;
-                let yy = y + row as f32 * (rh + 2.0);
+                let landed = ((since - nth as f64 / count * 1.0) / 0.45).clamp(0.0, 1.0) as f32;
+                if landed <= 0.0 {
+                    continue;
+                }
+                let ease = 1.0 - (1.0 - landed) * (1.0 - landed);
+                let yy = y + row as f32 * (rh + 2.0) - (1.0 - ease) * 26.0;
                 let rev = rec.flag & 16 != 0;
                 let body = if rev { t.palette[3] } else { t.palette[0] };
-                ui.canvas.fill_rect(Rect::new(gx(s), yy, (gx(e) - gx(s)).max(1.0), rh), body.with_alpha(if rec.mapq < 10 { 0.25 } else { 0.45 }));
+                ui.canvas.fill_round_rect(Rect::new(gx(s), yy, (gx(e) - gx(s)).max(1.0), rh), (rh / 2.0).min(2.5), body.with_alpha(ease * if rec.mapq < 10 { 0.25 } else { 0.45 }));
                 // Mismatches (and bases when zoomed in), deletions as lines, insertions as marks.
                 let mut rp = s as usize;
                 let mut qp = 0usize;

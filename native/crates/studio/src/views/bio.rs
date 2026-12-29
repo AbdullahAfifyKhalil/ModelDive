@@ -15,11 +15,15 @@ use modeldive_ui::canvas::{Canvas, Color, Rect};
 use modeldive_ui::{id, ButtonKind, Cursor, Font, Ui};
 
 use super::{header, ActionSpec, View};
+use crate::components::stagecraft::{self as sc, Player, Sign};
 use crate::components::{pill_width, small_pill};
 use crate::jobs::Job;
 use crate::lang::{mark, tr, trf};
 use crate::xr::scene::{Node, Scene};
 use crate::{Ctx, ModelKind};
+
+#[path = "bio_show.rs"]
+mod show;
 
 /// Proteins shown at one press: key, UniProt accession (AlphaFold DB, then the local cache). The
 /// first is built in and needs no network.
@@ -268,11 +272,27 @@ pub struct Bio {
     /// Cached flattened contact matrix `(path, n_residues, has_esm, values)` so drawing never rebuilds O(L²) per frame.
     contact_cache: Option<(String, usize, bool, Vec<f32>)>,
     show_pae: bool,
-    algo_scroll: f32,
     advanced: bool,
     aln_match: f64,
     aln_mismatch: f64,
     aln_gap: f64,
+    /// Algorithms: the family whose cards are open (None = the one of the algorithm shown).
+    algo_group: Option<usize>,
+    /// How far the row of cards is scrolled when it is one row, and the card last brought into sight.
+    algo_scroll: f32,
+    algo_seen: usize,
+    algo_player: Player,
+    /// Alignment: how far the table is filled and the path read back, and whether a new
+    /// alignment still waits to be played.
+    aln_step: usize,
+    aln_player: Player,
+    aln_fresh: bool,
+    /// Tree: how far it has grown, and the tree that was last seen growing.
+    tree_step: usize,
+    tree_player: Player,
+    tree_seen: String,
+    /// Structure: turning slowly by itself (0 not begun, 1 turning, 2 touched: left alone).
+    turning: u8,
 }
 
 impl Default for Bio {
@@ -329,11 +349,21 @@ impl Default for Bio {
             struct_compare: None,
             contact_cache: None,
             show_pae: false,
-            algo_scroll: 0.0,
             advanced: false,
             aln_match: 1.0,
             aln_mismatch: -1.0,
             aln_gap: -1.0,
+            algo_group: None,
+            algo_scroll: 0.0,
+            algo_seen: usize::MAX,
+            algo_player: Player::default(),
+            aln_step: usize::MAX,
+            aln_player: Player::default(),
+            aln_fresh: true,
+            tree_step: usize::MAX,
+            tree_player: Player::default(),
+            tree_seen: String::new(),
+            turning: 0,
         }
     }
 }
@@ -788,6 +818,7 @@ impl Bio {
         }
         self.dp = dp;
         self.aln = Some(a);
+        self.aln_fresh = true;
     }
 
     /// Load a built-in offline protein structure, DNA alignment pair, and demo genome immediately.
@@ -1276,6 +1307,350 @@ fn draw_matrix(ui: &mut Ui, r: Rect, m: &[Vec<f32>], hi: &[(usize, usize)]) {
     ui.canvas.stroke_round_rect(Rect::new(r.x, r.y, c as f32 * s, n as f32 * s), 0.0, 1.0, t.border);
 }
 
+/// The families the algorithms are shown in, each with the sign of its cards.
+const ALGO_GROUPS: [(&str, Sign); 8] = [
+    (mark("Alignment"), Sign::Table),
+    (mark("Search"), Sign::Letters),
+    (mark("Reads"), Sign::Reads),
+    (mark("Trees"), Sign::Tree),
+    (mark("hidden Markov models"), Sign::States),
+    (mark("RNA secondary structure"), Sign::Chain),
+    (mark("Structure"), Sign::Orbit),
+    (mark("Clusters"), Sign::Dots),
+];
+
+/// The family of an algorithm, by its id.
+fn algo_group(aid: &str) -> usize {
+    let has = |words: &[&str]| words.iter().any(|w| aid.contains(w));
+    if has(&["wunsch", "waterman", "gotoh", "banded", "msa"]) {
+        0
+    } else if has(&["kmer", "fm_index", "blast", "gibbs"]) {
+        1
+    } else if has(&["seed_extend", "de_bruijn", "olc", "variant"]) {
+        2
+    } else if has(&["upgma", "neighbor", "phylogeny"]) {
+        3
+    } else if has(&["viterbi", "hmm", "forward"]) {
+        4
+    } else if has(&["nussinov", "zuker"]) {
+        5
+    } else if has(&["single_cell", "leiden"]) {
+        7
+    } else {
+        6
+    }
+}
+
+/// The colour of a family's cards and of what its picture marks.
+fn algo_tint(group: usize, dark: bool) -> Color {
+    let c = [(0x4f46e5, 0x818cf8), (0x0891b2, 0x22d3ee), (0x2563eb, 0x60a5fa), (0x059669, 0x34d399), (0x7c3aed, 0xa78bfa), (0xdb2777, 0xf472b6), (0xd97706, 0xfbbf24), (0xe11d48, 0xfb7185)][group.min(7)];
+    Color::hex(if dark { c.1 } else { c.0 })
+}
+
+/// A name with its first letter as a capital (a family's name comes from running text).
+fn capital(s: &str) -> String {
+    let mut c = s.chars();
+    match c.next() {
+        Some(f) => f.to_uppercase().collect::<String>() + c.as_str(),
+        None => String::new(),
+    }
+}
+
+/// Seconds a step of an algorithm stays, at the three speeds.
+const ALGO_SECS: [f64; 3] = [2.8, 1.5, 0.6];
+
+impl Bio {
+    /// The Algorithms tab: the families as pills, the algorithms of the open one as cards with a
+    /// moving sign, and the chosen one's picture as the page, replaying by itself.
+    fn draw_algorithms(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
+        use crate::lang::tr_dyn;
+        let t = ui.theme.clone();
+        let now = ui.input.time;
+        let es = balgo::entries();
+        let open = self.algo_group.unwrap_or_else(|| es.get(self.algo_pick).map_or(0, |e| algo_group(&e.id))).min(ALGO_GROUPS.len() - 1);
+        let (mut x, mut y) = (0.0f32, r.y);
+        for (g, (name, _)) in ALGO_GROUPS.iter().enumerate() {
+            let head = capital(&tr_dyn(name));
+            let w = sc::pill_width(ui, &head).min(r.w);
+            if x + w > r.w && x > 0.0 {
+                x = 0.0;
+                y += 32.0;
+            }
+            if sc::pill(ui, ui.at(r, x, w, y + 2.0, 28.0), &head, g == open) {
+                self.algo_group = Some(g);
+                self.algo_scroll = 0.0;
+            }
+            x += w + 4.0;
+        }
+        y += 38.0;
+        x = 0.0;
+        let tint = algo_tint(open, t.dark);
+        let mut chosen: Option<usize> = None;
+        let about_of = |e: &algo::Entry| if crate::lang::code() == "en" { format!("{} {}", e.about[0], e.about[1]) } else { tr_dyn(&e.about[0]) };
+        let cards: Vec<(usize, String, f32)> = es
+            .iter()
+            .enumerate()
+            .filter(|(_, e)| algo_group(&e.id) == open)
+            .map(|(k, e)| {
+                let l = super::f3d::short(&tr_dyn(&e.name), 32);
+                let w = sc::card_width(ui, &l).min(r.w);
+                (k, l, w)
+            })
+            .collect();
+        // The cards wrap like words while the picture keeps its room; when it would not, they
+        // stand in one row that scrolls sideways.
+        let rows = cards.iter().fold((1usize, 0.0f32), |(rows, x), c| if x + c.2 > r.w && x > 0.0 { (rows + 1, c.2 + 6.0) } else { (rows, x + c.2 + 6.0) }).0;
+        let one_row = rows > 1 && r.bottom() - y - rows as f32 * 42.0 - 46.0 < 250.0;
+        let strip = Rect::new(r.x, y - 2.0, r.w, 40.0);
+        let long: f32 = cards.iter().map(|c| c.2 + 6.0).sum::<f32>() - 6.0;
+        if one_row {
+            let most = (long + 30.0 - r.w).max(0.0);
+            if ui.hover(strip) {
+                let (dx, dy) = ui.input.scroll;
+                let d = if dx.abs() > dy.abs() { dx } else { dy };
+                self.algo_scroll -= d;
+            }
+            // The one shown is brought into sight when it changes.
+            if self.algo_seen != self.algo_pick {
+                self.algo_seen = self.algo_pick;
+                let mut at = 0.0;
+                for c in &cards {
+                    if c.0 == self.algo_pick {
+                        self.algo_scroll = self.algo_scroll.clamp((at + c.2 + 30.0 - r.w).max(0.0), at);
+                    }
+                    at += c.2 + 6.0;
+                }
+            }
+            self.algo_scroll = self.algo_scroll.clamp(0.0, most);
+            ui.canvas.push_clip(strip);
+            x = -self.algo_scroll;
+        } else {
+            self.algo_seen = self.algo_pick;
+        }
+        for (k, l, w) in &cards {
+            let (k, w) = (*k, *w);
+            if !one_row && x + w > r.w && x > 0.0 {
+                x = 0.0;
+                y += 42.0;
+            }
+            if one_row && (x + w < 0.0 || x > r.w) {
+                x += w + 6.0;
+                continue;
+            }
+            let e = &es[k];
+            let tip = format!("{} · {}\n{}", tr_dyn(&e.name), tr_dyn(&e.problem), about_of(e));
+            let b = ui.at(r, x, w, y, 36.0);
+            let inside = !one_row || strip.contains(ui.input.mouse.0, ui.input.mouse.1);
+            if sc::card(ui, b, l, ALGO_GROUPS[open].1, tint, k == self.algo_pick, &tip) && inside {
+                chosen = Some(k);
+            }
+            x += w + 6.0;
+        }
+        if one_row {
+            ui.canvas.pop_clip();
+            // More of them lie past the edge: an arrow there says so and brings them.
+            if self.algo_scroll < long + 30.0 - r.w - 1.0 {
+                let more = ui.at(r, r.w - 26.0, 26.0, y + 4.0, 28.0);
+                ui.canvas.fill_round_rect(more, 14.0, t.ink.with_alpha(0.88));
+                ui.label_center(more, if ui.state.rtl { "‹" } else { "›" }, 15.0, Font::Bold, t.page);
+                if ui.hover(more) {
+                    ui.set_cursor(Cursor::Hand);
+                }
+                if ui.clicked(more) {
+                    self.algo_scroll += (r.w * 0.6).max(120.0);
+                    chosen = None;
+                }
+            }
+        }
+        y += 44.0;
+        // A choice plays by itself from its first step; so does the first one shown.
+        if chosen.is_some() || (self.algo_out.is_none() && self.algo_pick < es.len()) {
+            self.run_algo(chosen.unwrap_or(self.algo_pick), &algo::Input::default());
+            if self.algo_player.play(now) {
+                self.replay = Some(0);
+            }
+        }
+        let bar_h = 40.0;
+        let area = Rect::new(r.x, y, r.w, (r.bottom() - y - bar_h - 4.0).max(96.0));
+        sc::ground(ui, area);
+        let (Some(e), Some(run)) = (es.get(self.algo_pick), &self.algo_out) else { return };
+        let tint = algo_tint(algo_group(&e.id), t.dark);
+        let ns = run.steps.len();
+        let mut cur = self.replay.unwrap_or(ns.saturating_sub(1)).min(ns.saturating_sub(1));
+        let shown = cur;
+        let about = about_of(e);
+        // One sentence of what the step does; the rest of the words on hover.
+        let (say, full) = match (&run.out, run.steps.get(cur)) {
+            (Err(why), _) => (format!("⚠ {why}"), String::new()),
+            (_, Some(st)) => (capital(&sc::one_sentence(&st.note)), format!("{}\n{about}", st.note)),
+            _ => (sc::one_sentence(&about), about.clone()),
+        };
+        // In a low window the sentence sits closer to the edge, so the picture keeps some room.
+        let low = area.h < 190.0;
+        let pic = area.pad(18.0, 44.0, 18.0, if low { 50.0 } else { 74.0 });
+        if ctx.settings.equations {
+            use super::eqflow::{algos, Opts};
+            let input = &self.algo_input;
+            let o = Opts { view: "Bioinformatics", knobs: Vec::new(), status: trf("Step {} of {}", &[&(cur + 1), &ns]), live: false, action: "equations" };
+            ctx.eq.show(ui, area.pad(12.0, 44.0, 12.0, 10.0), "biology", format!("algo:{}:{cur}:{}", e.id, run.counters.total()), &o, || {
+                let now = algos::Now::of(e, input, run, cur, super::algorithms::size_of(e, input));
+                Box::new(move || Ok(algos::stages(&now)))
+            });
+        } else {
+            if let Some(st) = run.steps.get(cur) {
+                show::frame(ui, pic, &st.frame, &self.algo_input, self.algo_player.within(now, ALGO_SECS), tint);
+            }
+            sc::caption(ui, area, &say, &full, if low { 6.0 } else { 12.0 });
+        }
+        // Where you are, and at most three figures of the result; everything else on hover.
+        let rows = run.out.as_ref().map(|j| crate::components::readout::rows(j, true)).unwrap_or_default();
+        let mut all: Vec<String> = rows.iter().map(|x| format!("{}{} {}", "  ".repeat(x.depth), x.key, x.text).trim_end().to_string()).collect();
+        all.push(trf("{} steps · {} operations · {} ms", &[&ns, &run.counters.total(), &format!("{:.2}", run.ms)]));
+        let all = all.join("\n");
+        let place = if ns > 0 { format!("{} · {}", tr_dyn(&e.name), trf("Step {} of {}", &[&(cur + 1), &ns])) } else { tr_dyn(&e.name) };
+        let mut chips = vec![(place, Some(tint), format!("{}\n{about}", tr_dyn(&e.problem)))];
+        chips.extend(rows.iter().filter(|x| x.depth == 0 && !x.key.is_empty() && !x.text.is_empty() && x.key.chars().count() + x.text.chars().count() <= 24).take(3).map(|x| (format!("{} {}", x.key, x.text), None, all.clone())));
+        if chips.len() == 1 {
+            chips.push((trf("{} steps", &[&ns]), None, all.clone()));
+        }
+        sc::chips(ui, area, 10.0, &chips);
+        let tip = |i: usize| run.steps.get(i).map(|s| sc::one_sentence(&s.note)).unwrap_or_default();
+        self.algo_player.bar(ui, Rect::new(r.x, area.bottom() + 4.0, r.w, bar_h), id("bio-algo-bar"), &mut cur, ns, ALGO_SECS, tint, &tip);
+        if cur != shown {
+            self.replay = Some(cur);
+        }
+    }
+}
+
+/// Seconds one fortieth of a tree's growth takes.
+const TREE_SECS: [f64; 3] = [0.12, 0.06, 0.025];
+
+/// Seconds one step of the alignment's play stays (a diagonal of the table, a column read back).
+const ALN_SECS: [f64; 3] = [0.14, 0.07, 0.03];
+
+impl Bio {
+    /// The Alignment tab's picture: the aligned letters first, and under them the table they were
+    /// read from. It plays by itself: the table fills from its corner, then the path is read
+    /// back from the last cell and the letters appear with it.
+    fn draw_alignment(&mut self, ui: &mut Ui, r: Rect) {
+        let Some(a) = &self.aln else { return };
+        let t = ui.theme.clone();
+        let now = ui.input.time;
+        let tint = bio_tab_color(1, t.dark);
+        let (la, lb): (Vec<char>, Vec<char>) = (a.a.chars().collect(), a.b.chars().collect());
+        let ncol = la.len().min(lb.len());
+        if ncol == 0 {
+            return;
+        }
+        let (n, m) = (self.dp.len(), self.dp.first().map_or(0, Vec::len));
+        let fill = (n + m).max(2) - 1;
+        let total = fill + ncol;
+        if std::mem::take(&mut self.aln_fresh) {
+            self.aln_step = if self.aln_player.play(now) { 0 } else { usize::MAX };
+        }
+        let mut step = self.aln_step.min(total - 1);
+        let pos = step as f32 + self.aln_player.within(now, ALN_SECS);
+        let read = (pos - fill as f32 + 1.0).clamp(0.0, ncol as f32);
+        let bar_h = 40.0;
+        // The letters: columns run left to right (sequences read that way in every language) and
+        // wrap like text; dragging across them brushes a range, linked to the table below.
+        let cw = ui.text_width("M", 15.0, Font::Mono).max(7.0) + 12.0;
+        let per = (((r.w - 28.0) / cw).floor().max(1.0) as usize).min(ncol);
+        let line_h = 84.0;
+        let fit = (((r.h - bar_h) * 0.5 - 46.0) / line_h).floor().clamp(1.0, 4.0) as usize;
+        let shown = ncol.div_ceil(per).clamp(1, fit);
+        let card = Rect::new(r.x, r.y, r.w, 44.0 + shown as f32 * line_h);
+        sc::ground(ui, card);
+        let strip = Rect::new(card.x + (card.w - cw * per as f32) / 2.0, card.y + 46.0, cw * per as f32, shown as f32 * line_h - 10.0);
+        let (mx, my) = ui.input.mouse;
+        let col_at = |x: f32, y: f32| {
+            let row = (((y - strip.y) / line_h).floor().max(0.0) as usize).min(shown - 1);
+            (row * per + (((x - strip.x) / cw).floor().max(0.0) as usize).min(per - 1)).min(ncol - 1)
+        };
+        if ui.input.pressed && ui.hover(strip) {
+            self.brush_anchor = Some(col_at(mx, my));
+            self.brush = Some((col_at(mx, my), col_at(mx, my)));
+        }
+        if let Some(k0) = self.brush_anchor {
+            let k1 = col_at(mx, my);
+            self.brush = Some((k0.min(k1), k0.max(k1)));
+            if ui.input.released || !ui.input.down {
+                self.brush_anchor = None;
+            }
+        }
+        for c in 0..ncol.min(shown * per) {
+            let (cx, cy) = (strip.x + (c % per) as f32 * cw, strip.y + (c / per) as f32 * line_h);
+            if self.brush.is_some_and(|(c0, c1)| c >= c0 && c <= c1) {
+                ui.canvas.fill_rect(Rect::new(cx - 1.5, cy - 4.0, cw, 74.0), tint.with_alpha(if t.dark { 0.30 } else { 0.16 }));
+            }
+            // A column is there once the path has been read back as far as it.
+            let there = (read - (ncol - 1 - c) as f32).clamp(0.0, 1.0);
+            for (ch, dy) in [(la[c], 0.0), (lb[c], 42.0)] {
+                let cell = Rect::new(cx, cy + dy, cw - 3.0, 24.0);
+                if there <= 0.0 {
+                    ui.canvas.fill_round_rect(cell, 5.5, t.inset.with_alpha(0.7));
+                    continue;
+                }
+                let bc = bio_base_color(ch, t.dark);
+                ui.canvas.fill_round_rect(cell, 5.5, bc.with_alpha(there * if t.dark { 0.26 } else { 0.14 }));
+                ui.label_center(cell, &ch.to_string(), 14.0, Font::Bold, bc.with_alpha(there));
+            }
+            if there > 0.0 {
+                let (x, y) = (cx + (cw - 3.0) / 2.0, cy + 33.0);
+                if la[c] == lb[c] {
+                    // Equal letters are joined by a line, swapped ones by a dot; a gap by nothing.
+                    ui.canvas.line(x, y - 6.0 * there, x, y + 6.0 * there, 2.4, t.good);
+                } else if la[c] != '-' && lb[c] != '-' {
+                    ui.canvas.fill_circle(x, y, 2.2, t.muted.with_alpha(there));
+                }
+            }
+        }
+        // What came of it, as chips; the sentence that says it all on hover.
+        let same = la.iter().zip(&lb).filter(|(x, y)| x == y && **x != '-').count();
+        let gaps = la.iter().zip(&lb).filter(|(x, y)| **x == '-' || **y == '-').count();
+        let legend = tr("A line joins equal letters, a dot joins letters that were swapped, a dash is a letter that was lost or gained. Drag across the letters to follow them in the table.");
+        let all = format!("{}\n{legend}", trf("{} of {} columns hold the same letter ({}%), {} are gaps · score {}", &[&same, &ncol, &(100 * same / ncol), &gaps, &a.score]));
+        let mut chips = Vec::new();
+        if self.a == EXAMPLE_A && self.b == EXAMPLE_B {
+            chips.push((tr("Example"), Some(t.warning), String::new()));
+        }
+        chips.push((format!("{} {}%", tr("Identity"), crate::lang::digits(&(100 * same / ncol).to_string())), Some(tint), all.clone()));
+        chips.push((capital(&trf("score {}", &[&a.score])), None, all.clone()));
+        sc::chips(ui, card, 10.0, &chips);
+        // The table, with the path as far as it has been read (or the brushed part of it).
+        let path = &a.path;
+        let back = (read.floor() as usize).min(path.len().saturating_sub(1));
+        let hi: Vec<(usize, usize)> = match self.brush {
+            Some((c0, c1)) => path.iter().skip(1).enumerate().filter(|(k, _)| *k >= c0 && *k <= c1).map(|(_, p)| *p).collect(),
+            None if read > 0.0 => path[path.len() - 1 - back..].to_vec(),
+            None => Vec::new(),
+        };
+        let note = match self.brush {
+            Some((c0, c1)) => {
+                let idn = la.iter().zip(&lb).skip(c0).take(c1 - c0 + 1).filter(|(x, y)| x == y && **x != '-').count();
+                trf("Columns {}–{} brushed: {} identical", &[&(c0 + 1), &(c1 + 1), &idn])
+            }
+            None => String::new(),
+        };
+        let how = trf("Each cell holds the best score for lining up the start of one sequence with the start of the other. It is filled from the corner: an equal pair adds {}, a swapped pair adds {}, a gap adds {}. The marked path, read back from the last cell, is the alignment above (Needleman–Wunsch).", &[&self.aln_match, &self.aln_mismatch, &self.aln_gap]);
+        let stage = Rect::new(r.x, card.bottom() + 8.0, r.w, r.bottom() - card.bottom() - 8.0 - bar_h - 4.0);
+        if stage.h >= 60.0 {
+            sc::ground(ui, stage);
+            let cap = if note.is_empty() { sc::caption(ui, stage, &sc::one_sentence(&how), &format!("{how}\n{legend}"), 8.0) } else { sc::caption(ui, stage, &note, "", 8.0) };
+            let pic = Rect::new(stage.x + 14.0, stage.y + 12.0, stage.w - 28.0, cap.y - stage.y - 22.0);
+            if pic.h >= 40.0 && n > 0 && m > 0 {
+                let dp = &self.dp;
+                let at = |i: usize, j: usize| dp.get(i).and_then(|row| row.get(j)).copied().unwrap_or(0.0);
+                let k = if self.brush.is_some() { 1.0 } else { read.fract() };
+                show::table(ui, pic, &show::Table { rows: n, cols: m, at: &at, lit: &hi, k, accent: t.critical, front: Some(pos), square: false, cell: 24.0 });
+            }
+        }
+        let tip = |i: usize| trf("Step {} of {}", &[&(i + 1), &total]);
+        self.aln_player.bar(ui, Rect::new(r.x, r.bottom() - bar_h, r.w, bar_h), id("bio-aln-bar"), &mut step, total, ALN_SECS, tint, &tip);
+        self.aln_step = step;
+    }
+}
+
 /// Draw a flattened square contact matrix (`n × n`, downsampled to ≤96×96 for large proteins).
 fn draw_matrix_flat(ui: &mut Ui, r: Rect, n: usize, flat: &[f32], pick: Option<usize>) {
     let t = ui.theme.clone();
@@ -1407,49 +1782,6 @@ fn draw_structure(ui: &mut Ui, r: Rect, s: &Structure, view: (f32, f32, f32), pi
     pts.iter().map(xy).collect()
 }
 
-fn draw_tree(ui: &mut Ui, r: Rect, tr_: &Tree) {
-    let t = ui.theme.clone();
-    let d = tr_.depths();
-    let maxd = d.iter().cloned().fold(1e-9, f64::max);
-    let leaves: Vec<usize> = (0..tr_.nodes.len()).filter(|&i| tr_.children(i).is_empty()).collect();
-    let mut y = vec![0.0f32; tr_.nodes.len()];
-    let step = r.h / leaves.len().max(1) as f32;
-    // Leaves in DFS order, internal nodes at the mean of their children.
-    fn order(t: &Tree, i: usize, out: &mut Vec<usize>) {
-        let ch = t.children(i);
-        if ch.is_empty() {
-            out.push(i);
-        }
-        for c in ch {
-            order(t, c, out);
-        }
-    }
-    let mut lv = Vec::new();
-    order(tr_, 0, &mut lv);
-    for (k, &i) in lv.iter().enumerate() {
-        y[i] = r.y + step * (k as f32 + 0.5);
-    }
-    for i in (0..tr_.nodes.len()).rev() {
-        let ch = tr_.children(i);
-        if !ch.is_empty() {
-            y[i] = ch.iter().map(|&c| y[c]).sum::<f32>() / ch.len() as f32;
-        }
-    }
-    let w = r.w - 120.0;
-    let x = |i: usize| r.x + (d[i] / maxd) as f32 * w;
-    for i in 0..tr_.nodes.len() {
-        if let Some(p) = tr_.nodes[i].2 {
-            ui.canvas.line(x(p), y[p], x(p), y[i], 1.5, t.axis);
-            ui.canvas.line(x(p), y[i], x(i), y[i], 2.0, t.series);
-            ui.label(Rect::new((x(p) + x(i)) / 2.0 - 20.0, y[i] - 16.0, 40.0, 14.0), &format!("{:.2}", tr_.nodes[i].1), 10.0, Font::Regular, t.muted);
-        }
-        if tr_.children(i).is_empty() {
-            let w = ui.text_width(&tr_.nodes[i].0, 12.5, Font::Regular).min(110.0) + 2.0;
-            ui.label(Rect::new(x(i) + 6.0, y[i] - 8.0, w, 16.0), &tr_.nodes[i].0, 12.5, Font::Regular, t.ink);
-        }
-    }
-}
-
 /// UMAP of the cells coloured by the file's label column (or the Leiden clusters), with a legend.
 fn draw_cells(ui: &mut Ui, r: Rect, c: &Cells) {
     let t = ui.theme.clone();
@@ -1541,76 +1873,6 @@ fn draw_spectra(ui: &mut Ui, r: Rect, sp: &[modeldive_core::bio_mzml::Spectrum],
         ui.label(Rect::new((xm(m) - w / 2.0).clamp(pl.x, (pl.right() - w).max(pl.x)), pl.bottom() + 2.0, w, 12.0), &lab, 10.0, Font::Regular, t.muted);
     }
     pick
-}
-
-/// Draw one traced frame of a bio algorithm (matrix, table, tree, points, series, array, text).
-fn draw_frame(ui: &mut Ui, r: Rect, f: &algo::Frame) {
-    let t = ui.theme.clone();
-    match f {
-        algo::Frame::Matrix { m, hi } => {
-            let rows: Vec<Vec<f32>> = m.rows().into_iter().map(|r| r.into_iter().map(|x| x.max(-50.0) as f32).collect()).collect();
-            let side = r.h.min(r.w).max(40.0);
-            draw_matrix(ui, Rect::new(r.x, r.y, side, side), &rows, hi);
-        }
-        algo::Frame::Table { rows, .. } => {
-            for (k, (a, b)) in rows.iter().take(((r.h / 20.0) as usize).max(1)).enumerate() {
-                let y = r.y + k as f32 * 20.0;
-                ui.label(Rect::new(r.x, y, 90.0, 18.0), a, 12.0, Font::Regular, t.muted);
-                ui.label(Rect::new(r.x + 96.0, y, r.w - 96.0, 18.0), b, 13.0, Font::Mono, t.ink);
-            }
-        }
-        algo::Frame::Tree { nodes, .. } => {
-            let tree = Tree { nodes: nodes.iter().map(|(l, p)| (l.clone(), 1.0, *p)).collect() };
-            draw_tree(ui, Rect::new(r.x, r.y, r.w.min(700.0), r.h.min(360.0)), &tree);
-        }
-        algo::Frame::Array { v, hi, sel, .. } => {
-            draw_bars(ui, Rect::new(r.x, r.y, r.w.min(900.0), r.h.min(200.0)), v, "", t.series);
-            let n = v.len().max(1) as f32;
-            let w = r.w.min(900.0);
-            for &i in hi.iter().chain(sel) {
-                let x = r.x + (i as f32 + 0.5) * w / n;
-                ui.canvas.line(x, r.y, x, r.y + r.h.min(200.0), 2.0, t.critical);
-            }
-        }
-        algo::Frame::Series { xy, .. } => {
-            let v: Vec<f64> = xy.iter().map(|p| p[1]).collect();
-            draw_bars(ui, Rect::new(r.x, r.y, r.w.min(900.0), r.h.min(200.0)), &v, "", t.series);
-        }
-        algo::Frame::Text { text, pat, at, .. } => {
-            let s0 = at.saturating_sub(20);
-            let seg: String = text.chars().skip(s0).take(80).collect();
-            ui.label(Rect::new(r.x, r.y, r.w, 18.0), &seg, 13.0, Font::Mono, t.ink);
-            let cw = ui.text_width("M", 13.0, Font::Mono);
-            ui.label(Rect::new(r.x + (at - s0) as f32 * cw, r.y + 20.0, r.w, 18.0), pat, 13.0, Font::Mono, t.series);
-        }
-        algo::Frame::Points { pts, label, .. } => {
-            let (mut x0, mut x1, mut y0, mut y1) = (f64::INFINITY, f64::NEG_INFINITY, f64::INFINITY, f64::NEG_INFINITY);
-            for p in pts {
-                (x0, x1, y0, y1) = (x0.min(p[0]), x1.max(p[0]), y0.min(p[1]), y1.max(p[1]));
-            }
-            let side = r.h.min(r.w).min(360.0);
-            for (k, p) in pts.iter().enumerate() {
-                let x = r.x + ((p[0] - x0) / (x1 - x0).max(1e-9)) as f32 * side;
-                let y = r.y + side - ((p[1] - y0) / (y1 - y0).max(1e-9)) as f32 * side;
-                let c = t.palette[label.get(k).map(|&l| l as usize).unwrap_or(0) % t.palette.len()];
-                ui.canvas.fill_circle(x, y, 3.5, c);
-            }
-        }
-        _ => {}
-    }
-}
-
-fn draw_bars(ui: &mut Ui, r: Rect, v: &[f64], title: &str, color: Color) {
-    let t = ui.theme.clone();
-    ui.label(Rect::new(r.x, r.y, r.w, 18.0), title, 12.0, Font::Bold, t.ink);
-    let r = Rect::new(r.x, r.y + 22.0, r.w, r.h - 22.0);
-    ui.canvas.fill_rect(r, t.inset);
-    let mx = v.iter().cloned().fold(1e-9, f64::max);
-    let bw = r.w / v.len().max(1) as f32;
-    for (i, &x) in v.iter().enumerate() {
-        let h = (x / mx) as f32 * (r.h - 4.0);
-        ui.canvas.fill_rect(Rect::new(r.x + i as f32 * bw, r.bottom() - h, (bw - 1.0).max(1.0), h), color);
-    }
 }
 
 impl View for Bio {
@@ -1756,7 +2018,10 @@ impl View for Bio {
 
                     let text_w = (hero.w - 74.0 - art_w - 22.0).max(160.0);
                     ui.label(ui.at(hero, 72.0, text_w, hero.y + 16.0, 22.0), &tr("Start with a file, or with the example"), 15.5, Font::Bold, t.ink);
-                    ui.paragraph(ui.at(hero, 72.0, text_w, hero.y + 38.0, 34.0), &tr("The example fills every tab without the internet. The lists below download from public databases when you press one."), 12.0, Font::Regular, t.ink2);
+                    let more = tr("The example fills every tab without the internet. The lists below download from public databases when you press one.");
+                    let line = ui.at(hero, 72.0, text_w, hero.y + 40.0, 20.0);
+                    ui.label(line, &sc::one_sentence(&more), 12.0, Font::Regular, t.ink2);
+                    ui.tooltip(line, more);
 
                     // Prominent primary + demo CTA row (preserving exact "Open a file…" accessible label).
                     let ol = tr("Open a file…");
@@ -1830,16 +2095,16 @@ impl View for Bio {
                     match &mut self.opened {
                         Opened::Seqs(q, fq) => {
                             if *fq {
-                                draw_bars(ui, Rect::new(body.x, y, w2, h2), &q.per_base_q, &tr("Mean quality per base"), t.series);
+                                show::area(ui, Rect::new(body.x, y, w2, h2), &q.per_base_q, &tr("Mean quality per base"), t.series);
                             }
-                            draw_bars(ui, Rect::new(body.x + if *fq { w2 + 20.0 } else { 0.0 }, y, w2, h2), &q.gc_hist.iter().map(|&x| x as f64).collect::<Vec<_>>(), &tr("GC content per read (%)"), t.palette[2]);
+                            show::area(ui, Rect::new(body.x + if *fq { w2 + 20.0 } else { 0.0 }, y, w2, h2), &q.gc_hist.iter().map(|&x| x as f64).collect::<Vec<_>>(), &tr("GC content per read (%)"), t.palette[2]);
                             let kms = q.top_kmers.iter().take(6).map(|(k, c)| format!("{k} ×{c}")).collect::<Vec<_>>().join("   ");
                             ui.label(Rect::new(body.x, y + h2 + 12.0, body.w, 18.0), &trf("Over-represented 8-mers near read ends (adapter candidates): {}", &[&kms]), 12.0, Font::Regular, t.ink2);
                         }
                         Opened::Sam(s) => {
                             if let Some((name, len)) = s.refs.first() {
                                 let cov = bio::coverage(s, name, (*len as usize).min(100_000));
-                                draw_bars(ui, Rect::new(body.x, y, body.w, h2), &cov.iter().map(|&x| x as f64).collect::<Vec<_>>(), &trf("Coverage over {}", &[name]), t.series);
+                                show::area(ui, Rect::new(body.x, y, body.w, h2), &cov.iter().map(|&x| x as f64).collect::<Vec<_>>(), &trf("Coverage over {}", &[name]), t.series);
                                 let lane = Rect::new(body.x, y + h2 + 14.0, body.w, body.bottom() - y - h2 - 14.0);
                                 let sx = lane.w / (*len).max(1) as f32;
                                 for (k, rec) in s.recs.iter().filter(|r| r.flag & 4 == 0).take(60).enumerate() {
@@ -1954,84 +2219,8 @@ impl View for Bio {
                 }
                 if ctx.settings.equations && self.aln.is_some() {
                     self.draw_equations(ui, ctx, Rect::new(body.x, y, body.w, (body.bottom() - y).max(40.0)));
-                } else if let Some(a) = &self.aln {
-                    let is_demo = self.a == EXAMPLE_A && self.b == EXAMPLE_B;
-                    let bx = if is_demo { ui.badge(body.x, y - 1.0, &tr("Example"), t.warning) + 8.0 } else { 0.0 };
-                    let ncol = a.a.chars().count();
-                    let same = a.a.chars().zip(a.b.chars()).filter(|(x, y)| x == y && *x != '-').count();
-                    let gaps = a.a.chars().zip(a.b.chars()).filter(|(x, y)| *x == '-' || *y == '-').count();
-                    let score_line = trf("{} of {} columns hold the same letter ({}%), {} are gaps · score {}", &[&same, &ncol, &(100 * same / ncol.max(1)), &gaps, &a.score]);
-                    ui.label(Rect::new(body.x + bx, y, (body.w - bx).max(0.0), 18.0), &score_line, 13.0, Font::Bold, t.ink);
-                    let mid: Vec<char> = a.a.chars().zip(a.b.chars()).map(|(x, y)| if x == y { '|' } else if x == '-' || y == '-' { ' ' } else { '·' }).collect();
-                    let (la, lb): (Vec<char>, Vec<char>) = (a.a.chars().collect(), a.b.chars().collect());
-                    // Columns run left to right (sequences read that way in every language) and wrap
-                    // like text; dragging across them brushes a range, linked to the table below.
-                    let cw = ui.text_width("M", 14.0, Font::Mono).max(6.0) + 10.0;
-                    let per = (((body.w - 28.0) / cw).floor().max(1.0) as usize).min(ncol.max(1));
-                    let lines = ncol.div_ceil(per).max(1);
-                    let line_h = 74.0;
-                    let shown = lines.min(4);
-                    let stage_h = shown as f32 * line_h + 10.0;
-                    let stage_r = Rect::new(body.x, y + 24.0, body.w, stage_h);
-                    ui.card(stage_r);
-                    let strip = Rect::new(stage_r.x + 14.0, stage_r.y + 12.0, cw * per as f32, shown as f32 * line_h - 14.0);
-                    let (mx, my) = ui.input.mouse;
-                    let col_at = |x: f32, y: f32| {
-                        let row = (((y - strip.y) / line_h).floor().max(0.0) as usize).min(shown - 1);
-                        (row * per + (((x - strip.x) / cw).floor().max(0.0) as usize).min(per - 1)).min(ncol.saturating_sub(1))
-                    };
-                    if ui.input.pressed && ui.hover(strip) {
-                        self.brush_anchor = Some(col_at(mx, my));
-                        self.brush = Some((col_at(mx, my), col_at(mx, my)));
-                    }
-                    if let Some(k0) = self.brush_anchor {
-                        let k1 = col_at(mx, my);
-                        self.brush = Some((k0.min(k1), k0.max(k1)));
-                        if ui.input.released || !ui.input.down {
-                            self.brush_anchor = None;
-                        }
-                    }
-                    for c in 0..ncol.min(shown * per) {
-                        let (cx, cy) = (strip.x + (c % per) as f32 * cw, strip.y + (c / per) as f32 * line_h);
-                        if self.brush.is_some_and(|(c0, c1)| c >= c0 && c <= c1) {
-                            ui.canvas.fill_rect(Rect::new(cx - 1.5, cy - 3.0, cw, 64.0), bio_tab_color(1, t.dark).with_alpha(if t.dark { 0.30 } else { 0.16 }));
-                        }
-                        ui.label_center(Rect::new(cx, cy + 21.0, cw - 3.0, 16.0), &mid[c].to_string(), 13.0, Font::Bold, if mid[c] == '|' { t.good } else { t.muted });
-                        for (ch, dy) in [(la[c], 0.0), (lb[c], 38.0)] {
-                            let bc = bio_base_color(ch, t.dark);
-                            let cell = Rect::new(cx, cy + dy, cw - 3.0, 20.0);
-                            ui.canvas.fill_round_rect(cell, 4.5, bc.with_alpha(if t.dark { 0.24 } else { 0.13 }));
-                            ui.label_center(cell, &ch.to_string(), 12.5, Font::Bold, bc);
-                        }
-                    }
-                    // Path cells for the brushed columns (path runs (0,0) → (n,m); column k ends at cell k+1).
-                    let path = &a.path;
-                    let hi: Vec<(usize, usize)> = match self.brush {
-                        Some((c0, c1)) => path.iter().skip(1).enumerate().filter(|(k, _)| *k >= c0 && *k <= c1).map(|(_, p)| *p).collect(),
-                        None => a.path.clone(),
-                    };
-                    let note = match self.brush {
-                        Some((c0, c1)) => {
-                            let idn = a.a.chars().zip(a.b.chars()).skip(c0).take(c1 - c0 + 1).filter(|(x, y)| x == y && *x != '-').count();
-                            trf("Columns {}–{} brushed: {} identical", &[&(c0 + 1), &(c1 + 1), &idn])
-                        }
-                        None => tr("A line joins equal letters, a dot joins letters that were swapped, a dash is a letter that was lost or gained. Drag across the letters to follow them in the table."),
-                    };
-                    let nh = ui.paragraph(Rect::new(body.x, y + stage_h + 32.0, body.w, 40.0), &note, 12.5, Font::Regular, t.ink2);
-                    let dp: Vec<Vec<f32>> = self.dp.iter().map(|r| r.iter().map(|&x| x as f32).collect()).collect();
-                    let top = y + stage_h + 44.0 + nh;
-                    let wide = body.w >= 700.0;
-                    let side = (body.bottom() - top).min(if wide { body.w * 0.6 } else { body.w });
-                    if side >= 100.0 {
-                        draw_matrix(ui, ui.at(body, 0.0, side, top, side), &dp, &hi);
-                        if wide {
-                            let tx = side + 24.0;
-                            let tr_w = body.w - tx;
-                            ui.label(ui.at(body, tx, tr_w, top, 20.0), &tr("How it was found"), 14.0, Font::Bold, t.ink);
-                            let text = trf("Each cell holds the best score for lining up the start of one sequence with the start of the other. It is filled from the corner: an equal pair adds {}, a swapped pair adds {}, a gap adds {}. The marked path, read back from the last cell, is the alignment above (Needleman–Wunsch).", &[&self.aln_match, &self.aln_mismatch, &self.aln_gap]);
-                            ui.paragraph(ui.at(body, tx, tr_w, top + 26.0, 200.0), &text, 12.5, Font::Regular, t.ink2);
-                        }
-                    }
+                } else if self.aln.is_some() {
+                    self.draw_alignment(ui, Rect::new(body.x, y, body.w, (body.bottom() - y).max(40.0)));
                 }
             }
             2 => {
@@ -2203,6 +2392,14 @@ impl View for Bio {
                     if ui.input.pressed && ui.hover(stage_area) && !on_ctl {
                         self.stage_down = Some((mx, my));
                     }
+                    // It turns slowly by itself until it is touched: a molecule is a thing in space.
+                    if self.turning == 0 && ui.input.time > 0.0 && self.stage.s3.scene.is_some() {
+                        let _ = self.stage.op(&obj! { "op" => "spin", "rate" => 0.22 });
+                        self.turning = 1;
+                    } else if self.turning == 1 && ui.input.pressed && ui.hover(left) {
+                        let _ = self.stage.op(&obj! { "op" => "spin", "rate" => 0.0 });
+                        self.turning = 2;
+                    }
                     self.stage.draw(ui, ctx, stage_area, &ctl, false);
                     self.stage.draw_controls(ui, stage_area);
                     if ui.input.released {
@@ -2316,19 +2513,22 @@ impl View for Bio {
                 let cm_l = tr("Contact map");
                 let cm_w = ui.button_width(&cm_l);
                 let show_pae_now = self.advanced && self.show_pae && self.pae.is_some();
-                if ui.button(ui.at(right, 0.0, cm_w, ry, 24.0), &cm_l, if !show_pae_now { ButtonKind::Primary } else { ButtonKind::Ghost }) {
+                let cm_r = ui.at(right, 0.0, cm_w, ry, 24.0);
+                if ui.button(cm_r, &cm_l, if !show_pae_now { ButtonKind::Primary } else { ButtonKind::Ghost }) {
                     self.show_pae = false;
                 }
+                // What the map shows is said on hover, not in a paragraph over it.
+                ui.tooltip(cm_r, tr("Every residue against every other: a bright cell is a pair closer than 8 Å. A line beside the diagonal is a helix."));
                 if self.advanced && self.pae.is_some() {
                     let pae_l = tr("PAE matrix");
                     let pae_w = ui.button_width(&pae_l);
-                    if ui.button(ui.at(right, cm_w + 6.0, pae_w, ry, 24.0), &pae_l, if show_pae_now { ButtonKind::Primary } else { ButtonKind::Ghost }) {
+                    let pae_r = ui.at(right, cm_w + 6.0, pae_w, ry, 24.0);
+                    if ui.button(pae_r, &pae_l, if show_pae_now { ButtonKind::Primary } else { ButtonKind::Ghost }) {
                         self.show_pae = true;
                     }
+                    ui.tooltip(pae_r, tr("How sure the prediction is about the distance between every two residues."));
                 }
-                ry += 28.0;
-                let what = if show_pae_now { tr("How sure the prediction is about the distance between every two residues.") } else { tr("Every residue against every other: a bright cell is a pair closer than 8 Å. A line beside the diagonal is a helix.") };
-                ry += ui.paragraph(ui.at(right, 0.0, right.w, ry, 34.0), &what, 12.0, Font::Regular, t.ink2) + 8.0;
+                ry += 32.0;
                 let side = right.w.min((right.bottom() - ry).max(80.0));
                 if show_pae_now {
                     if let Some(pae) = &self.pae {
@@ -2379,105 +2579,32 @@ impl View for Bio {
                         self.choosing = true;
                         modeldive_ui::request_open(false);
                     }
-                    let mut tx = ow + 10.0;
+                    // The tree is the page: it grows from its root when it is new, and again on Play.
+                    let newick = tr_.to_newick();
+                    let now = ui.input.time;
+                    if newick != self.tree_seen {
+                        self.tree_seen = newick.clone();
+                        self.tree_step = if self.tree_player.play(now) { 0 } else { usize::MAX };
+                    }
+                    let (bar_h, steps) = (40.0, 40usize);
+                    let area = Rect::new(body.x, body.y + 38.0, body.w, (body.h - 38.0 - bar_h - 4.0).max(96.0));
+                    sc::ground(ui, area);
+                    let tint = bio_tab_color(3, t.dark);
+                    let mut step = self.tree_step.min(steps - 1);
+                    let grow = (step as f32 + self.tree_player.within(now, TREE_SECS)) / steps as f32;
+                    show::tree(ui, area.pad(20.0, 46.0, 20.0, 16.0), tr_, grow, &[], tint);
+                    let mut chips = Vec::new();
                     if self.tree_demo {
-                        tx += ui.badge(ui.at(body, tx, 70.0, body.y + 5.0, 20.0).x, body.y + 5.0, &tr("Example"), t.warning) + 8.0;
+                        chips.push((tr("Example"), Some(t.warning), String::new()));
                     }
-                    ui.label(ui.at(body, tx, (body.w - tx).max(0.0), body.y + 6.0, 18.0), &tr_.to_newick(), 11.5, Font::Mono, t.muted);
-                    let tp = ui.panel(Rect::new(body.x, body.y + 40.0, body.w, (body.h - 40.0).max(160.0)), &tr("Phylogenetic Tree (Neighbor-Joining / Newick)"));
-                    draw_tree(ui, tp, tr_);
+                    chips.push((super::f3d::short(&newick, 44), None, format!("{}\n{newick}", tr("Phylogenetic Tree (Neighbor-Joining / Newick)"))));
+                    sc::chips(ui, area, 10.0, &chips);
+                    let tip = |i: usize| format!("{}%", crate::lang::digits(&((i + 1) * 100 / steps).to_string()));
+                    self.tree_player.bar(ui, Rect::new(body.x, area.bottom() + 4.0, body.w, bar_h), id("bio-tree-bar"), &mut step, steps, TREE_SECS, tint, &tip);
+                    self.tree_step = step;
                 }
             }
-            4 => {
-                let es = balgo::entries();
-                let (list, out) = ui.lead(body, 316.0);
-                let out = out.pad(10.0, 0.0, 10.0, 0.0);
-                let row_h = 44.0f32;
-                let max_scroll = (es.len() as f32 * row_h - list.h).max(0.0);
-                if ui.hover(list) && ui.input.scroll.1 != 0.0 {
-                    self.algo_scroll = (self.algo_scroll - ui.input.scroll.1).clamp(0.0, max_scroll);
-                }
-                self.algo_scroll = self.algo_scroll.clamp(0.0, max_scroll);
-                ui.canvas.push_clip(list);
-                for (k, e) in es.iter().enumerate() {
-                    let y = list.y + k as f32 * row_h - self.algo_scroll;
-                    if y + row_h < list.y || y > list.bottom() {
-                        continue;
-                    }
-                    let rr = Rect::new(list.x, y, list.w - 8.0, row_h - 6.0);
-                    let on = k == self.algo_pick;
-                    let hov = ui.hover(rr);
-                    let col = bio_algo_color(&e.id, t.dark);
-                    ui.canvas.fill_round_rect(
-                        rr,
-                        8.0,
-                        if on { t.surface.mix(col, if t.dark { 0.18 } else { 0.09 }) } else if hov { t.surface.mix(col, if t.dark { 0.08 } else { 0.04 }) } else { t.surface },
-                    );
-                    ui.canvas.stroke_round_rect(
-                        rr,
-                        8.0,
-                        if on { 1.3 } else { 1.0 },
-                        if on { col.with_alpha(0.75) } else if hov { col.with_alpha(0.40) } else { t.border.with_alpha(0.60) },
-                    );
-                    if on {
-                        let rail = ui.at(rr, 2.0, 3.0, rr.y + 7.0, rr.h - 14.0);
-                        ui.canvas.fill_round_rect(rail, 1.5, col);
-                    }
-                    let ic = ui.at(rr, 9.0, 24.0, rr.y + 7.0, 24.0);
-                    ui.canvas.fill_round_rect(ic, 6.0, col.with_alpha(if on { if t.dark { 0.28 } else { 0.16 } } else if t.dark { 0.15 } else { 0.09 }));
-                    draw_bio_algo_icon(ui.canvas, ic.inset(4.5), &e.id, col);
-                    ui.label(ui.at(rr, 40.0, (rr.w - 48.0).max(40.0), rr.y + 9.0, 19.0), &crate::lang::tr_dyn(&e.name), 11.5, if on { Font::Bold } else { Font::Medium }, if on { col } else { t.ink });
-                    if hov {
-                        ui.set_cursor(Cursor::Hand);
-                    }
-                    if ui.clicked(rr) {
-                        self.algo_pick = k;
-                        self.algo_out = None;
-                    }
-                }
-                ui.canvas.pop_clip();
-                if self.algo_out.is_none() && self.algo_pick < es.len() {
-                    self.run_algo(self.algo_pick, &algo::Input::default());
-                }
-                if let (Some(e), Some(run)) = (es.get(self.algo_pick), &self.algo_out) {
-                    let op = ui.panel(out, &format!("{} · {}", crate::lang::tr_dyn(&e.name), crate::lang::tr_dyn(&e.problem)));
-                    let mut y = op.y;
-                    let about = if crate::lang::code() == "en" { format!("{} {}", e.about[0], e.about[1]) } else { crate::lang::tr_dyn(&e.about[0]) };
-                    y += ui.paragraph(Rect::new(op.x, y, op.w.min(720.0), 40.0), &about, 12.0, Font::Regular, t.ink2) + 8.0;
-                    ui.label(Rect::new(op.x, y, op.w, 18.0), &trf("{} steps · {} operations · {} ms", &[&run.steps.len(), &run.counters.total(), &format!("{:.2}", run.ms)]), 12.0, Font::Regular, t.muted);
-                    y += 22.0;
-                    y += match &run.out {
-                        Ok(j) => crate::components::readout::draw(ui, Rect::new(op.x, y, op.w.min(720.0), 40.0), &crate::components::readout::rows(j, true)),
-                        Err(e) => ui.paragraph(Rect::new(op.x, y, op.w.min(720.0), 40.0), e, 12.0, Font::Regular, t.critical),
-                    } + 10.0;
-                    let ns = run.steps.len();
-                    let cur = self.replay.unwrap_or(ns.saturating_sub(1)).min(ns.saturating_sub(1));
-                    if ns > 1 {
-                        let mut x = op.x;
-                        for (lab, d) in [("⏮", -(ns as i64)), ("◀", -1i64), ("▶", 1), ("⏭", ns as i64)] {
-                            if ui.button(Rect::new(x, y, 34.0, 26.0), lab, ButtonKind::Normal) {
-                                self.replay = Some((cur as i64 + d).clamp(0, ns as i64 - 1) as usize);
-                            }
-                            x += 38.0;
-                        }
-                        ui.label(Rect::new(x + 6.0, y + 4.0, 260.0, 18.0), &trf("Replay step {} of {}", &[&(cur + 1), &ns]), 12.0, Font::Regular, t.muted);
-                        y += 32.0;
-                    }
-                    if ctx.settings.equations {
-                        use super::eqflow::{algos, Opts};
-                        let input = &self.algo_input;
-                        let o = Opts { view: "Bioinformatics", knobs: Vec::new(), status: trf("Step {} of {}", &[&(cur + 1), &ns]), live: false, action: "equations" };
-                        ctx.eq.show(ui, Rect::new(op.x, y, op.w, (op.bottom() - y).max(80.0)), "biology", format!("algo:{}:{cur}:{}", e.id, run.counters.total()), &o, || {
-                            let now = algos::Now::of(e, input, run, cur, super::algorithms::size_of(e, input));
-                            Box::new(move || Ok(algos::stages(&now)))
-                        });
-                    } else if let Some(st) = run.steps.get(cur) {
-                        ui.label(Rect::new(op.x, y, op.w, 18.0), &st.note, 12.0, Font::Bold, t.ink2);
-                        y += 22.0;
-                        draw_frame(ui, Rect::new(op.x, y, op.w, (op.bottom() - y).max(80.0)), &st.frame);
-                    }
-                }
-            }
+            4 => self.draw_algorithms(ui, ctx, body),
             6 => self.genome.draw(ui, body),
             _ => {
                 let go = tr("Run");
@@ -2753,6 +2880,7 @@ impl View for Bio {
                 } else if self.tab == 4 && self.algo_out.is_some() {
                     let n = self.algo_out.as_ref().map_or(0, |r| r.steps.len());
                     self.replay = Some(k.min(n.saturating_sub(1)));
+                    self.algo_player.stop();
                 } else {
                     let n = self.structure_or_demo().ca().len();
                     self.pick = Some(k.min(n.saturating_sub(1)));
@@ -2770,6 +2898,7 @@ impl View for Bio {
                     return Some(format!("⚠ {}", trf("Step must lie in 1–{}", &[&ns])));
                 }
                 self.replay = Some(k as usize - 1);
+                self.algo_player.stop();
                 self.tab = 4;
                 Ok(self.data(ctx).to_compact())
             }
@@ -3158,37 +3287,6 @@ fn bio_base_color(ch: char, dark: bool) -> Color {
     }
 }
 
-fn bio_algo_color(aid: &str, dark: bool) -> Color {
-    if aid.contains("wunsch") || aid.contains("waterman") || aid.contains("gotoh") || aid.contains("banded") || aid.contains("msa") || aid.contains("blast") {
-        bio_tab_color(1, dark)
-    } else if aid.contains("upgma") || aid.contains("neighbor") || aid.contains("phylogeny") {
-        bio_tab_color(3, dark)
-    } else if aid.contains("plddt") || aid.contains("pae") || aid.contains("tm_") || aid.contains("lddt") || aid.contains("dssp") || aid.contains("contact") || aid.contains("foldseek") || aid.contains("kabsch") || aid.contains("physico") {
-        bio_tab_color(2, dark)
-    } else if aid.contains("viterbi") || aid.contains("hmm") || aid.contains("forward") || aid.contains("gibbs") {
-        bio_tab_color(5, dark)
-    } else if aid.contains("nussinov") || aid.contains("zuker") {
-        bio_tab_color(0, dark)
-    } else {
-        bio_tab_color(4, dark)
-    }
-}
-
-fn draw_bio_algo_icon(c: &mut Canvas, r: Rect, aid: &str, col: Color) {
-    let kind = if aid.contains("upgma") || aid.contains("neighbor") || aid.contains("phylogeny") {
-        3
-    } else if aid.contains("plddt") || aid.contains("pae") || aid.contains("tm_") || aid.contains("lddt") || aid.contains("dssp") || aid.contains("contact") || aid.contains("foldseek") || aid.contains("kabsch") {
-        2
-    } else if aid.contains("wunsch") || aid.contains("waterman") || aid.contains("gotoh") || aid.contains("banded") || aid.contains("msa") || aid.contains("blast") {
-        1
-    } else if aid.contains("viterbi") || aid.contains("hmm") || aid.contains("forward") || aid.contains("gibbs") {
-        5
-    } else {
-        4
-    };
-    draw_bio_tab_icon(c, r, kind, col);
-}
-
 /// Visual ESM-2 Protein Language Model blueprint card shown before a checkpoint is chosen.
 fn draw_esm_blueprint(ui: &mut Ui, r: Rect, accent: Color) -> bool {
     let t = ui.theme.clone();
@@ -3218,11 +3316,18 @@ fn draw_esm_blueprint(ui: &mut Ui, r: Rect, accent: Color) -> bool {
             ui.label_center(Rect::new(box_r.x + 6.0, box_r.y + 34.0, box_r.w - 12.0, 15.0), sub, 10.0, Font::Mono, t.muted);
         }
         let my = diag.y + 51.0;
+        let flowing = ui.hover(diag) && ui.input.time > 0.0;
         for (left_b, right_b) in [(b1, b2), (b2, b3)] {
             let (x0, x1) = if left_b.x < right_b.x { (left_b.right() + 4.0, right_b.x - 4.0) } else { (left_b.x - 4.0, right_b.right() + 4.0) };
             let dir = if x1 > x0 { 1.0 } else { -1.0 };
             ui.canvas.line(x0, my, x1, my, 1.5, accent);
             ui.canvas.polyline(&[(x1 - 5.0 * dir, my - 3.5), (x1, my), (x1 - 5.0 * dir, my + 3.5)], 1.5, accent);
+            // What flows along the arrows shows while the drawing is pointed at.
+            if flowing {
+                let u = (ui.input.time as f32 * 0.9).fract();
+                ui.canvas.fill_circle(x0 + (x1 - x0) * u, my, 3.2, accent.with_alpha(1.0 - u * 0.5));
+                ui.state.animating = true;
+            }
         }
         ui.label(ui.at(diag, pad, aw - 2.0 * pad, diag.y + 94.0, 18.0), &tr("Point to any local ESM-2 safetensors folder (config.json, model.safetensors, vocab.txt) — runs 100% locally."), 10.5, Font::Regular, t.muted);
         y += diag.h + 16.0;

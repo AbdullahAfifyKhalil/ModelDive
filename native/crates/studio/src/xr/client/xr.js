@@ -1040,7 +1040,7 @@
     for (const e of S.edges.values()) {
       if (++count % 60 === 0) yield;
       const a = S.nodes.get(e.a), b = S.nodes.get(e.b);
-      if (!a || !b || !visible(a) || !visible(b) || (rich.kind === 'molecule' && (/^(bd|rb|bb)/.test(e.id) || (rich.pick && /^ct/.test(e.id) && e.a !== rich.pick && e.b !== rich.pick))) || (rich.kind === 'algorithm' && e.id[0] !== '~') || rich.kind === 'network' || rich.kind === 'graph') continue;
+      if (!a || !b || !visible(a) || !visible(b) || (rich.kind === 'molecule' && (/^(bd|rb|bb)/.test(e.id) || (rich.pick && /^ct/.test(e.id) && e.a !== rich.pick && e.b !== rich.pick))) || (rich.kind === 'algorithm' && e.id[0] !== '~') || rich.kind === 'life' || rich.kind === 'network' || rich.kind === 'graph') continue;
       const ed = hallEdge(e, a, b); if (!ed) continue;
       ed.e = e; eds.push(ed); segs += ed.pts.length - 1;
     }
@@ -1682,6 +1682,7 @@
     return a || null;
   }
   function runPrompt(text) {
+    if (rich.kind === 'life') { S.menuOpen = false; S.vtab = 'quick'; lifeRun(lifeNow(), { sequence: String(text || '').toUpperCase().replace(/[^ACGTU]/g, '').slice(0, 600) || undefined }); return; }
     if (S.session && S.source === 'Tokenization space') { S.menuOpen = false; S.vtab = 'quick'; S.play = true; tokSay(text); return; }
     const a = promptAction();
     S.lastPrompt = text; S.play = true;
@@ -1965,7 +1966,7 @@
   }
   // How the open model takes its input, and the page to change it on.
   function inputKind() {
-    if (S.source === 'Tokenization space') return 'keys';
+    if (S.source === 'Tokenization space' || rich.kind === 'life') return 'keys';
     if (S.state.view === 'Live' && promptAction()) return S.family === 'vlm' ? 'draw' : 'keys';
     if (!netView() || !viewAction('run')) return null; const n = S.nodes.get('I0'); if (S.nodes.has('I1') || n && !n.v) return 'keys'; if (!n || !n.g) return 'draw';
     return n.g[0] >= 8 && n.g[1] >= 8 ? 'draw' : n.g[0] === 1 && n.v.length <= 64 ? 'nums' : null;
@@ -2293,7 +2294,7 @@
       const x = 20 + all.slice(0, i).reduce((a, b) => a + b[2] + 6, 0), r = [x, y, w, kh];
       drawKey(r, l, k === 'run', () => typeKey(k));
     });
-    if (S.vtab !== 'ask') (netView() ? ['what a wonderful day', 'the cat sat on the mat', 'good morning', 'I do not like this'] : S.source === 'Tokenization space' ? ['unbelievable tokenization', 'مرحبا بالعالم', 'x = 3.14159', 'The cat sat on the mat'] : PRESETS).slice(0, 4).forEach((p, i) => {
+    if (S.vtab !== 'ask') (rich.kind === 'life' ? ['ATGGCTAGCAAGGGCGAGGAACTGTTCACC', 'ATGGTGCACCTGACTCCTGAGGAGAAGTCT', 'GCGCTATAAAAGGCGCCATGGCTAGCTAA', 'ATGCGTAGCGAATTCTTGCAACGGATCCTT'] : netView() ? ['what a wonderful day', 'the cat sat on the mat', 'good morning', 'I do not like this'] : S.source === 'Tokenization space' ? ['unbelievable tokenization', 'مرحبا بالعالم', 'x = 3.14159', 'The cat sat on the mat'] : PRESETS).slice(0, 4).forEach((p, i) => {
       const r = [20 + (i % 2) * 496, y + kh + 10 + Math.floor(i / 2) * 52, 488, 44];
       drawKey(r, '▶ ' + p.slice(0, 34), false, () => { S.typed = p; runPrompt(p); return T('Starting the live run…'); });
     });
@@ -3241,7 +3242,7 @@
   function placeFront() { if (S.session && focus.stack.length && wb.pose && wb.pose.view === S.state.view) return;
     const h = S.lastHeadPose; if (!h) { S.needPlace = true; return; }
     S.needPlace = false;
-    const b = modelBox(), sc = Math.min((rich.kind === 'data' ? 2.3 : 1.55) / Math.max(0.05, b.hi - b.lo), (S.nodes.has('ca0') ? 1.0 : /^algorithm/.test(S.family || '') ? 1.05 : (S.family === 'network' || rich.kind === 'graph') ? 1.5 : rich.kind === 'data' ? 2.1 : 0.85) / b.r, 4), dist = ((S.family === 'network' || rich.kind === 'graph') ? 0.95 : rich.kind === 'data' ? 0.55 : 1.35) + b.r * sc;
+    const b = modelBox(), sc = Math.min((rich.kind === 'data' ? 2.3 : 1.55) / Math.max(0.05, b.hi - b.lo), (S.nodes.has('ca0') ? 1.0 : /^algorithm/.test(S.family || '') ? 1.05 : (S.family === 'network' || rich.kind === 'graph') ? 1.5 : rich.kind === 'data' ? 2.1 : rich.kind === 'life' ? 1.35 : 0.85) / b.r, 4), dist = ((S.family === 'network' || rich.kind === 'graph') ? 0.95 : rich.kind === 'data' ? 0.55 : rich.kind === 'life' ? 0.5 : 1.35) + b.r * sc;
     const low = Math.max(0.12, h.p[1] - 0.2 - (b.hi - b.lo) * sc / 2);
     place.scale = Math.max(0.05, sc); place.yaw = Math.atan2(-h.fw[0], -h.fw[2]) + longSide();
     const c = turned((b.c || [0, 0, 0]).map((v) => v * place.scale), place.yaw);
@@ -3726,6 +3727,7 @@
     diffusion: T('It begins with noise and takes a little of it away at every step, until the picture is there'),
   });
   function placeSay() {
+    if (rich.kind === 'life') { const n = S.nodes.get('P.life'); if (n) return [n.l, n.d || '']; }
     const st = S.state, v = st.view || S.source, i = (st.views || []).indexOf(v), hint = (st.view_hints || [])[i] || '', live = worldOf(v) === 'Live';
     return [live ? [st.kind, st.model_title || st.model].filter(Boolean).join(' · ') : roomLabel(v), live && (st.about || KIND_SAY()[S.family]) || hint];
   }
@@ -3796,7 +3798,7 @@
   }
   function playStep(now) {
     // Short ones slowly enough to read, long ones in about twenty seconds; faster or slower from the desk.
-    if (S.play && stepper()) { const end = S.timeline.position >= S.timeline.count, per = Math.max(90, Math.min(420, 20000 / S.timeline.count)) / S.speed, d = Math.max(1, Math.round(70 / per)); if (end) { S.play = false; return; } if (now - (S.playAt || 0) > Math.max(70, per)) stepScene(d); return; }
+    if (S.play && stepper()) { const end = S.timeline.position >= S.timeline.count, per = (rich.kind === 'life' ? 4200 : Math.max(90, Math.min(420, 20000 / S.timeline.count))) / S.speed, d = Math.max(1, Math.round(70 / per)); if (end) { S.play = false; return; } if (now - (S.playAt || 0) > Math.max(70, per)) stepScene(d); return; }
     if (!S.play || !hall.on || !hall.ang.size) return;
     const k = [...hall.ang.keys()], i = k.indexOf(hall.stage), busy = S.state && S.state.busy, last = i >= k.length - 1;
     if (now - (S.playAt || 0) < (busy ? 400 : last ? 3000 : 900 / S.speed)) return;
@@ -4151,10 +4153,10 @@
   // A colour sent by the computer, brought to the same strength as the rest: its hue stays, so its meaning does.
   const calm = (c) => { const hi = Math.max(...c), lo = Math.min(...c), l = (hi + lo) / 2, d = hi - lo; if (d < 0.12) return c; const s = d / (1 - Math.abs(2 * l - 1) + 1e-6), l2 = Math.max(0.48, Math.min(0.62, l)), s2 = Math.max(0.75, Math.min(0.95, s)), d2 = s2 * (1 - Math.abs(2 * l2 - 1)); return c.map((v) => l2 + ((v - l) / d) * d2); };
   const aurora = spectrum;
-  function richKind(nodes, family) { return nodes.has('ca0') ? 'molecule' : nodes.has('cellgemma_core') ? 'cell' : /^algorithm/.test(family) ? 'algorithm' : family === 'dataset' && nodes.has('about') ? 'data' : family === 'network' ? 'network' : family === 'graph' && nodes.has('n0') && nodes.size < 1500 ? 'graph' : ''; }
+  function richKind(nodes, family) { return nodes.has('ca0') ? 'molecule' : nodes.has('cellgemma_core') ? 'cell' : /^algorithm/.test(family) ? 'algorithm' : family === 'dataset' && nodes.has('about') ? 'data' : family === 'network' ? 'network' : /^life/.test(family) ? 'life' : family === 'graph' && nodes.has('n0') && nodes.size < 1500 ? 'graph' : ''; }
   // What the solid forms stand for is not drawn a second time as dots.
   function richHides(n) {
-    if (rich.kind === 'cell') return n.id === 'cellgemma_core'; if (rich.kind === 'data') return n.k === 'island';
+    if (rich.kind === 'cell') return n.id === 'cellgemma_core'; if (rich.kind === 'data') return n.k === 'island'; if (rich.kind === 'life') return /^(backbone|base|trna|enzyme|ribosome|label)$/.test(n.k);
     if (rich.kind === 'network') return n.k !== 'label'; if (rich.kind === 'graph') return /^n\d/.test(n.id);
     if (rich.kind === 'molecule') return n.k === 'ribbon' || n.k === 'attention' || n.k === 'mutation' || (n.k === 'residue' && S.nodes.size > 0 && n.id !== rich.pick) || (n.k === 'point' && /^(scan|dp)\d/.test(n.id));
     return false;
@@ -4246,6 +4248,9 @@
       for (const q of [-1, 1]) { B.box([c[0], y - 0.012, c[2] + q * (z - 0.02)], [w, 0.012, 0.012], [0.25, 0.65, 1], 1.3); B.box([c[0] + q * (w - 0.02), y - 0.012, c[2]], [0.012, 0.012, z], [0.25, 0.65, 1], 1.3); }
       for (const e of S.edges.values()) if (e.id[0] !== '~') { const a = N.get(e.a), b = N.get(e.b); if (a && b) { const on = (e.w || 0) > 0.8; B.rod(a.p, b.p, on ? 0.035 : 0.016, on ? hex(e.c) : [0.24, 0.36, 0.55], on ? 1.1 : 0.12, 8); } }
       add(B.done());
+    } else if (rich.kind === 'life') {
+      let h = 0; for (const n of N.values()) if (!n.local && n.p) h = (h * 31 + Math.round((n.p[0] * 7 + n.p[1] * 131 + n.p[2] * 17 + n.s) * 1000) + parseInt((n.c || '#0').slice(1), 16)) | 0;
+      add(cached('life', h + '|' + N.size + '|' + S.edges.size + S.lightTheme, () => lifeSolid(N, S.edges)));
     } else if (rich.kind === 'data') {
       // The floor of each group: a low drum with its colour round the edge, standing on the ground.
       const I = [...N.values()].filter((n) => n.k === 'island' && visible(n)); add(cached('islands', (S.lightTheme ? 'L' : 'D') + I.map((n) => sig3(n) + n.b.join()).join('|'), () => {
@@ -4261,6 +4266,25 @@
       }));
     }
     return out;
+  }
+  // The parts of a living cell at work: strands as smooth cords, every pair of bases as a rung in
+  // the colours of its two letters, and the enzymes as folded bodies standing behind the strand
+  // they work on, so that the letters stay readable.
+  function lifeSolid(N, E) {
+    const B = solid(), next = new Map(), into = new Set(), pair = [];
+    for (const e of E.values()) { const a = N.get(e.a), b = N.get(e.b); if (!a || !b) continue; if (/hb\d+$/.test(e.id)) { pair.push([a, b]); continue; } if (/^(fh|ac)/.test(e.id)) { B.rod(a.p, b.p, 0.0035, calm(hex(e.c)), 0.5, 6); continue; } next.set(e.a, [e.b, e]); into.add(e.b); }
+    const cord = (P, r, col, g) => { const R = [], M = 9, k = P.length > 60 ? 3 : 5; let u = null; for (let i = 0; i + 1 < P.length; i++) for (let j = 0; j < k + (i + 2 === P.length ? 1 : 0); j++) { const t = j / k, a = P[Math.max(0, i - 1)], b = P[i], c = P[i + 1], d = P[Math.min(P.length - 1, i + 2)], at = [0, 1, 2].map((x) => 0.5 * (2 * b[x] + (c[x] - a[x]) * t + (2 * a[x] - 5 * b[x] + 4 * c[x] - d[x]) * t * t + (3 * b[x] - a[x] - 3 * c[x] + d[x]) * t * t * t)); R.push(at); }
+      const rings = R.map((p, i) => { const t = norm(sub(R[Math.min(R.length - 1, i + 1)], R[Math.max(0, i - 1)])); u = u ? norm(u.map((x, j) => x - t[j] * dot(u, t))) : norm(cross(t, Math.abs(t[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0])); const w = cross(t, u), q = { p: [], n: [], c: col, g }; for (let m = 0; m < M; m++) { const x = m / M * TAU, n = u.map((z, j) => z * Math.cos(x) + w[j] * Math.sin(x)); q.n.push(n); q.p.push(p.map((z, j) => z + n[j] * r)); } return q; }); B.sweep(rings); };
+    for (const id of next.keys()) if (!into.has(id)) { const P = [], first = next.get(id)[1]; let at = id; while (at) { P.push(N.get(at).p); at = (next.get(at) || [])[0]; } const n = N.get(id); cord(P, n.k === 'trna' ? 0.02 : n.k === 'amino' ? 0.009 : n.k === 'backbone' ? 0.015 : 0.011, calm(hex(first.c)), 0.1); }
+    // A rung runs from its own strand to the middle; a single strand's letters stand up from it.
+    for (const n of N.values()) if (n.k === 'base') { const m = /^(\w)b([12])(\d+)$/.exec(n.id), o = m && N.get(m[1] + m[2] + m[3]), c = calm(hex(n.c)); if (o) { const to = [0, 1, 2].map((i) => o.p[i] + (n.p[i] - o.p[i]) * 1.72); B.rod(o.p, to, n.s * 0.52, c, 0.22, 8); } else B.rod([n.p[0], n.p[1] - 0.006, n.p[2]], [n.p[0], n.p[1] + 0.062, n.p[2]], n.s * 0.52, c, 0.22, 8); }
+    for (const [a, b] of pair) B.rod(a.p, b.p, 0.0045, S.lightTheme ? [0.45, 0.5, 0.6] : [0.8, 0.86, 0.95], 0.5, 5);
+    for (const n of N.values()) if (n.k === 'enzyme' || n.k === 'ribosome') {
+      const R = n.s * (n.k === 'enzyme' && n.s < 0.12 ? 1.25 : 1), c = calm(hex(n.c)), seed = n.id.length * 1.7 + n.id.charCodeAt(0), o = [n.p[0], n.p[1], n.p[2] - R * 0.92], H = 34, W = 52, at = (i, j) => { const f = i / H * Math.PI, a = j / W * TAU, q = [Math.sin(f) * Math.cos(a), Math.cos(f), Math.sin(f) * Math.sin(a)], z = 1 + 0.075 * Math.sin(5 * q[0] + seed) * Math.sin(6 * q[1] + 2 * seed) + 0.05 * Math.sin(11 * q[0] + 9 * q[2] + seed) + 0.035 * Math.sin(17 * q[1] + 13 * q[2]); return [z, [o[0] + q[0] * R * z * 1.12, o[1] + q[1] * R * z * 0.94, o[2] + q[2] * R * z * 0.7]]; };
+      const P = []; for (let i = 0; i <= H; i++) for (let j = 0; j <= W; j++) P.push(at(i, j)); const K = W + 1, nor = (i, j) => { const l = P[i * K + (j + W - 1) % W][1], r = P[i * K + (j + 1) % W][1], u = P[Math.max(0, i - 1) * K + j][1], d = P[Math.min(H, i + 1) * K + j][1]; const q = cross(sub(d, u), sub(r, l)), w = sub(P[i * K + j][1], o); return len(q) < 1e-9 ? norm(w) : norm(dot(q, w) < 0 ? q.map((x) => -x) : q); };
+      for (let i = 0; i < H; i++) for (let j = 0; j < W; j++) for (const [y, x] of [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]) { const [z, p] = P[(i + y) * K + j + x], v = Math.max(0, Math.min(1, (z - 0.88) * 4.2)); B.point(p, nor(i + y, j + x), c.map((q) => q * (0.42 + 0.5 * v)), 0.04); }
+    }
+    return B.done();
   }
   // Parts of the page's own that explain the scene: which values are compared, how data clusters.
   function richLayout() {
@@ -4474,6 +4498,7 @@
     if (rich.kind === 'graph') return [[[...new Set([...S.nodes.values()].filter((n) => /^n\d+$/.test(n.id) && n.c !== '#ff4646').map((n) => css(calm(hex(n.c)))))].slice(0, 5).join('|'), T('Same colour: same group')], [css(calm(hex('#ff4646'))), T('Wrong answer')], ['#ffffff', T('The signal on its way')]];
     if (rich.kind === 'molecule') return [[TIDE.map(css).join('|'), T('From the start of the chain to its end')], ['#909090', T('Carbon')], [css(calm(hex('#ff3030'))), T('Oxygen')], [css(calm(hex('#3a62ff'))), T('Nitrogen')], ['#ffd479', T('The strongest contacts')], ['#8fc4e8,#e8d9a0', T('The ground: what changing each amino acid does')]];
     if (rich.kind === 'algorithm') return [[css(TIDE[0]), T('Small value')], [css(TIDE[4]), T('Large value')], [css(hotColour()), T('Being worked on now')]];
+    if (rich.kind === 'life') { const c = {}; for (const n of S.nodes.values()) if (n.k === 'base' && /^[ACGTU]$/.test(n.l || '')) c[n.l] = css(calm(hex(n.c))); return Object.keys(c).length ? [...Object.keys(c).sort().map((k) => [c[k], { A: T('A: adenine'), C: T('C: cytosine'), G: T('G: guanine'), T: T('T: thymine'), U: T('U: uracil, in RNA') }[k]])] : null; }
     if (rich.kind === 'data') return null;   // its signs and boards say it
     if (hall.on) return [['#96beff', T('Your words')], ['#ffd479', T('The words the model writes')], ['#59b8ff,#b88fff', T('Brighter: working harder here')]];
     return null;
@@ -4654,7 +4679,7 @@
       const k = S.placeHover === v ? 1.1 : 1, at = M.trs([p[0], 0.485 + 0.665 * k, p[2]], v === 'Live' ? Math.atan2(-p[0], -p[2]) + 0.75 * Math.sin(time * 0.3) : time * 0.12, k); gl.uniformMatrix4fv(meshProg.u.uModel, false, at);
       for (const m of x) { if (m.sheet) { sheet(m, at); continue; } if (m.step) m.step(time); gl.bindVertexArray(m.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, m.count, m.n); }
     }
-    const says = { Live: T('Different kinds of models: see how each one thinks'), Algorithms: T('Watch each step as it happens'), 'Datasets 3-D': T('Every row is a point you can hold'), Bioinformatics: T('Proteins, atom by atom') };
+    const says = { Live: T('Different kinds of models: see how each one thinks'), Algorithms: T('Watch each step as it happens'), 'Datasets 3-D': T('Every row is a point you can hold'), Bioinformatics: T('DNA, RNA and proteins at work, letter by letter') };
     for (const [v, name, , c] of PLACES) { const p = placeAt(v); drawTag(proj, view, 'at:' + v, S.placeHover === v ? '▶  ' + T('Go in') : ' ', T(name), c, [p[0], 2.02, p[2]], 0.15, true); drawTag(proj, view, 'say:' + v, ' ', says[v], c, [p[0], 1.87, p[2]], 0.07, true); }
   }
   // The place a beam points at.
@@ -5009,6 +5034,7 @@
       if (!fam) { const m = new Map(); for (const a of A) m.set(a.family, (m.get(a.family) || 0) + 1); for (const [f, n] of m) go('▸ ' + pretty(T(f)) + ' · ' + n, () => { picks.at = f; picks.page = 0; }); }
       else { head.push([() => { picks.at = ''; picks.page = 0; return T('Back'); }, '⟵ ' + T('Back'), true]); for (const a of A) if (a.family === fam) go(a.name, () => onComputer('view.algorithms.run', { id: a.id, play: false }, 'Algorithms')); }
     } else if (v === 'Bioinformatics') {
+      for (const [k, name] of LIFE()) go('⌬ ' + name, () => lifeRun(k), true, T('Step by step, worked out from the letters')); for (const [k, name] of [['substitution', T('Change a letter')], ['insertion', T('Add a letter')], ['deletion', T('Remove a letter')]]) go('✎ ' + name, () => lifeRun('mutation', { kind: k }), true, T('Mutation'));
       go('⌬ ' + T('Run the protein model'), () => onComputer('view.bioinformatics.run', {}, v)); go('⌬ ' + T('Protein model'), () => onComputer('view.bioinformatics.tab', { tab: 'structure' }, v));
       const a = viewAction('algorithm'), p = a && (a.params || []).find((x) => x.name === 'id'); for (const x of (p && (p.enum || p.choices)) || []) go(pretty(x), () => onComputer('view.bioinformatics.algorithm', { id: x }, v));
     } else if (v === 'Datasets 3-D') {
@@ -5033,26 +5059,30 @@
     if (rich.kind === 'algorithm') return String(S.title || '').split(' — ').slice(1).join(' — '); return /^(stream|token|kv|estar|traj)$/.test(n.k) ? T('A word on its way up through the layers') : '';
   }
   // Leaf through what a place holds: models, algorithms, datasets, proteins, one after the other.
+  // The processes of life, each worked out from a sequence of letters.
+  const LIFE = () => [['replication', T('DNA replication')], ['transcription', T('Transcription')], ['splicing', T('Splicing')], ['translation', T('Translation')], ['folding', T('Folding (simplified model)')], ['mutation', T('Mutation')], ['pcr', T('PCR')], ['digest', T('Restriction digest and gel')], ['crispr', T('CRISPR-Cas9')], ['compare', T('Compare two sequences')]];
+  const lifeNow = () => (/^life-(\w+)/.exec(S.family || '') || [])[1] || 'replication';
+  const lifeRun = (process, more) => { S.play = true; onComputer('view.bioinformatics.life', { process, ...more }, 'Bioinformatics'); };
   const leaf = { Live: 0, Algorithms: -1, 'Datasets 3-D': 0, Bioinformatics: 0 };
   function shelfOf(v) {
     fetchPicks();
     if (v === 'Algorithms') { const A = picks.list.algos || []; if (leaf[v] < 0) leaf[v] = Math.max(0, A.findIndex((a) => (S.title || '').startsWith(a.name))); return A.map((a) => [a.name, () => onComputer('view.algorithms.run', { id: a.id, play: false }, v)]); }
     if (v === 'Datasets 3-D') return [['sentences', T('Sentences')], ['colours', T('Colours')], ['cities', T('Cities')], ['messages', T('Messages')]].map(([k, name]) => [name, () => onComputer('view.datasets_3_d.sample', { name: k }, v)]);
-    if (v === 'Bioinformatics') return [['example', T('Protein model')], ['insulin', T('Human Insulin')], ['gfp', T('GFP Fluorophore')], ['hemoglobin', T('Hemoglobin Beta')], ['p53', T('p53 Tumor Suppressor')], ['lysozyme', 'P61626']].map(([k, name]) => [name, () => onComputer('view.bioinformatics.show', { name: k }, v)]);
+    if (v === 'Bioinformatics') return [...LIFE().map(([k, name]) => [name, () => lifeRun(k)]), ...[['example', T('Protein model')], ['insulin', T('Human Insulin')], ['gfp', T('GFP Fluorophore')], ['hemoglobin', T('Hemoglobin Beta')], ['p53', T('p53 Tumor Suppressor')], ['lysozyme', 'P61626']].map(([k, name]) => [name, () => onComputer('view.bioinformatics.show', { name: k }, v)])];
     return (picks.list.models || []).map((m) => [(m.kind ? m.kind + ' · ' : '') + m.name, () => openModel(m)]);
   }
   function turnPage(d) { const v = worldOf(S.state.view) || 'Live', L = shelfOf(v); if (v === 'Live') leaf[v] = Math.max(0, (picks.list.models || []).findIndex((m) => m.open || m.name === S.state.model)); if (!L.length) { toast(T('Loading…')); return; } leaf[v] = (Math.max(0, leaf[v]) + d + L.length) % L.length; const [name, go] = L[leaf[v]]; go(); toast(name + '   ' + (leaf[v] + 1) + ' / ' + L.length, 3500); }
   // Run what is here, again, on the computer.
   function runHere() {
     const v = S.state.view; S.play = true;
-    if (v === 'Algorithms') onComputer('view.algorithms.run', { play: false }, v); else if (v === 'Bioinformatics') onComputer('view.bioinformatics.run', {}, v); else if (v === '3-D world' && viewAction('build')) onComputer('view.3_d_world.build', {}, v); else if (v === 'Datasets 3-D') onComputer([...S.nodes.values()].some((n) => n.k === 'point') ? 'view.datasets_3_d.cluster' : 'view.datasets_3_d.sample', S.nodes.has('about') ? { method: 'kmeans' } : {}, v); else if (S.state.busy) call('view.live.stop', {}); else if (S.nodes.has('cellgemma_core')) onComputer('view.live.cell', {}, v); else if (v === 'Live network' || !hall.on && S.nodes.size) { liveFirst(0, true); } else runLiveInVR();
+    if (v === 'Algorithms') onComputer('view.algorithms.run', { play: false }, v); else if (rich.kind === 'life') lifeRun(lifeNow()); else if (v === 'Bioinformatics') onComputer('view.bioinformatics.run', {}, v); else if (v === '3-D world' && viewAction('build')) onComputer('view.3_d_world.build', {}, v); else if (v === 'Datasets 3-D') onComputer([...S.nodes.values()].some((n) => n.k === 'point') ? 'view.datasets_3_d.cluster' : 'view.datasets_3_d.sample', S.nodes.has('about') ? { method: 'kmeans' } : {}, v); else if (S.state.busy) call('view.live.stop', {}); else if (S.nodes.has('cellgemma_core')) onComputer('view.live.cell', {}, v); else if (v === 'Live network' || !hall.on && S.nodes.size) { liveFirst(0, true); } else runLiveInVR();
   }
   // What is on now, in one line: the thing, what kind it is, and what it is doing.
   function nowLine() {
     if (homeAt() && !inLobby()) return [T('Press Home again to leave this place'), '', '#ffd479'];
     if (inLobby()) return [T('Pick a world and go in'), '', '#ffd479'];
     const t = String(S.title || '').split(' — '), w = worldOf(S.state.view), tl = S.timeline, at = tl && tl.count > 1 && stepper() ? tl.position + ' / ' + tl.count : '';
-    const what = w === 'Live' ? [S.state.kind, S.state.model_title || S.state.model].filter(Boolean).join(' · ') : [T((PLACES.find((x) => x[0] === w) || [])[1] || S.state.view || ''), w === 'Algorithms' ? t[0] : w === 'Bioinformatics' ? (S.nodes.get('title') || {}).l || '' : String(S.source || '').split(/[\\/]/).pop()].filter((x, i, a) => x && a.indexOf(x) === i).join(' · ');
+    const what = w === 'Live' ? [S.state.kind, S.state.model_title || S.state.model].filter(Boolean).join(' · ') : [T((PLACES.find((x) => x[0] === w) || [])[1] || S.state.view || ''), w === 'Algorithms' ? t[0] : w === 'Bioinformatics' ? (rich.kind === 'life' ? t[0] : (S.nodes.get('title') || {}).l || '') : String(S.source || '').split(/[\\/]/).pop()].filter((x, i, a) => x && a.indexOf(x) === i).join(' · ');
     if (netOn() && net.stages.length && S.connected && !S.pendingCalls) { const i = netAt(), n = net.n; return [what, ...(i < n ? [(S.play ? '▶ ' : '❚❚ ') + Math.max(0, i + 1) + ' / ' + n, S.play ? '#7de3a0' : '#ffd479'] : [T('Ready'), '#9fb4ff'])]; }
     const does = !S.connected ? ['◌ ' + T('Connecting…'), '#ff8f8f'] : S.pendingCalls > 0 && !S.state.busy ? ['◌ ' + T('Loading…'), '#ffd479'] : S.state.busy ? ['● ' + T('Running'), '#7de3a0'] : S.play && stepper() ? ['▶ ' + at, '#7de3a0'] : at ? ['❚❚ ' + at, '#ffd479'] : [T('Ready'), '#9fb4ff'];
     return [what, ...does];

@@ -86,6 +86,8 @@ pub struct Life {
     /// The mutation to make (kind, 1-based position, replacement base).
     pub mut_kind: usize,
     pub mut_pos: usize,
+    /// The letter to put there; without one, the process picks its own.
+    mut_base: Option<char>,
     /// The CRISPR repair template (empty = repair by end joining, which loses bases).
     pub template: String,
     run: Run,
@@ -101,6 +103,7 @@ impl Default for Life {
             step: 0,
             mut_kind: 0,
             mut_pos: 20,
+            mut_base: None,
             template: String::new(),
             run: Run::default(),
             stage: super::f3d::Stage::with_nav(),
@@ -133,7 +136,7 @@ impl Life {
         let pos = self.mut_pos.clamp(1, self.dna.len().max(1));
         self.mut_pos = pos;
         let template = (!self.template.trim().is_empty()).then(|| self.template.clone());
-        self.run = bio5::run(self.key(), &self.dna, bio5::MUTATIONS[self.mut_kind.min(2)], pos, None, template.as_deref());
+        self.run = bio5::run(self.key(), &self.dna, bio5::MUTATIONS[self.mut_kind.min(2)], pos, self.mut_base, template.as_deref());
         self.step = self.step.min(self.run.steps.len().saturating_sub(1));
     }
 
@@ -206,6 +209,7 @@ impl Life {
             }
             self.mut_pos = p as usize;
         }
+        self.mut_base = args.get("base").and_then(Json::as_str).and_then(|b| bio5::clean_dna(b).chars().next());
         if let Some(t) = args.get("template").and_then(Json::as_str) {
             self.template = bio5::clean_dna(t);
         }
@@ -386,7 +390,7 @@ impl Life {
             source: "Bioinformatics".into(),
             style: "world".into(),
             title: format!("{} — {}", self.name(), super::f3d::short(&s.note, 60)),
-            family: "life".into(),
+            family: format!("life-{}", self.key()),
             nodes: b.nodes,
             edges: b.edges,
             timeline: Some((self.steps().max(1), self.step + 1)),

@@ -31,7 +31,17 @@ pub struct Turn {
     pub keep_norm: bool,
 }
 
+/// One output of a layer (or all of them) made weaker, stronger or silent: `h * scale + add`.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Adjust {
+    pub layer: usize,
+    pub unit: Option<usize>,
+    pub scale: f32,
+    pub add: f32,
+}
+
 enum Ear {
+    Adjust(Arc<Vec<Adjust>>),
     /// What was heard, and the one place listened to (a node of a graph) when it is not all of them.
     Listen(Vec<Heard>, Option<usize>),
     Change(Arc<Vec<Option<Turn>>>),
@@ -78,6 +88,14 @@ pub fn changing<R>(turns: &Arc<Vec<Option<Turn>>>, f: impl FnOnce() -> R) -> R {
     with(Ear::Change(turns.clone()), f).0
 }
 
+/// Run `f` with single outputs of its layers adjusted.
+pub fn adjusting<R>(edits: &Arc<Vec<Adjust>>, f: impl FnOnce() -> R) -> R {
+    if edits.is_empty() {
+        return f();
+    }
+    with(Ear::Adjust(edits.clone()), f).0
+}
+
 /// Is anything listening or changing on this thread?
 #[inline]
 pub fn awake() -> bool {
@@ -86,7 +104,7 @@ pub fn awake() -> bool {
 
 /// Is something being changed (and not only listened to) on this thread?
 pub fn turning() -> bool {
-    EAR.with(|e| matches!(*e.borrow(), Some(Ear::Change(_))))
+    EAR.with(|e| matches!(*e.borrow(), Some(Ear::Change(_) | Ear::Adjust(_))))
 }
 
 /// Layer `l` hands on `h`: rows of `width` features.
@@ -131,6 +149,13 @@ fn turn(l: usize, h: &mut [f32], d: usize, gap: usize) {
             }
             x.rows += to - from;
             x.norms = (0..rows).map(|r| (0..d).map(|k| h[at(r, k)].powi(2)).sum::<f32>().sqrt()).collect();
+        }
+        Some(Ear::Adjust(edits)) => {
+            for a in edits.iter().filter(|a| a.layer == l && a.unit.is_none_or(|u| u < d)) {
+                for k in a.unit.map_or(0..d, |u| u..u + 1) {
+                    (0..rows).for_each(|r| h[at(r, k)] = h[at(r, k)] * a.scale + a.add);
+                }
+            }
         }
         Some(Ear::Change(t)) => {
             let Some(Some(t)) = t.get(l) else { return };
@@ -185,6 +210,19 @@ mod tests {
         let mut h = [3.0f32, 4.0];
         layer(0, &mut h, 2);
         assert_eq!(h, [3.0, 4.0]);
+    }
+
+    #[test]
+    fn single_outputs_are_silenced_or_turned_up() {
+        let run = |unit, scale, planar: bool| {
+            let mut h = [1.0f32, 2.0, 3.0, 4.0];
+            adjusting(&Arc::new(vec![Adjust { layer: 1, unit, scale, add: 0.0 }]), || if planar { planes(1, &mut h, 2) } else { layer(1, &mut h, 2) });
+            h
+        };
+        assert_eq!(run(Some(0), 0.0, false), [0.0, 2.0, 0.0, 4.0]);
+        assert_eq!(run(Some(0), 0.0, true), [0.0, 0.0, 3.0, 4.0]);
+        assert_eq!(run(None, 2.0, false), [2.0, 4.0, 6.0, 8.0]);
+        assert_eq!(run(Some(9), 0.0, false), [1.0, 2.0, 3.0, 4.0]);
     }
 
     #[test]

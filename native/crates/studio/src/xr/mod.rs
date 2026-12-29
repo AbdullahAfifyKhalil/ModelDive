@@ -336,6 +336,8 @@ pub fn state_json(ctx: &crate::Ctx, view: &str) -> Json {
     let ws = &ctx.ws;
     obj! {
         "view" => view,
+        // The page changes its words when this changes.
+        "lang" => crate::lang::code(),
         // The app's appearance (0 system, 1 light, 2 dark): the page follows it.
         "appearance" => ctx.settings.appearance,
         // Which of the two palettes the app's own scenes are coloured with now.

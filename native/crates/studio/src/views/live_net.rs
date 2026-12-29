@@ -16,6 +16,7 @@ use crate::lang::{mark, tr, tr_dyn, trf};
 use std::collections::HashMap;
 use std::sync::Arc;
 
+use modeldive_engine::inner::Adjust;
 use modeldive_engine::graph::{self, input::Wants, Cell, Family, Network, RnnTrace, Tensor};
 use modeldive_ui::canvas::{pixel, Color, Rect};
 use modeldive_ui::{id, ButtonKind, Cursor, Font, Ui};
@@ -226,6 +227,8 @@ enum Shown {
 }
 
 enum NEvent {
+    /// What the network answers with nothing changed inside.
+    Baseline(Vec<f32>),
     Input(Shown),
     /// The input tensors by name, for the Equations style.
     Feeds(Vec<(String, Arc<Tensor>)>),
@@ -402,6 +405,10 @@ pub struct LiveNet {
     shape_text: String,
     shaped: Option<(usize, String, Arc<Network>)>,
     shape_error: Option<String>,
+    /// Outputs of layers made weaker, stronger or silent (action `intervene`), and what the same
+    /// input gave before that.
+    edits: Arc<Vec<Adjust>>,
+    baseline: Vec<f32>,
 }
 
 /// "1×3×224×224", "1x3x224x224" or "1, 3, 224, 224" as numbers.
@@ -461,6 +468,8 @@ impl Default for LiveNet {
             shape_text: std::env::var("MODELDIVE_NET_SHAPE").unwrap_or_default(),
             shaped: None,
             shape_error: None,
+            edits: Default::default(),
+            baseline: Vec::new(),
         }
     }
 }
@@ -502,6 +511,8 @@ impl LiveNet {
         let text = self.input.clone();
         let pad = (self.pad_used && !self.pad.is_empty()).then(|| self.pad.clone());
         let signal = self.signal;
+        let edits = self.edits.clone();
+        self.baseline.clear();
         self.stream = Some(
             Stream::spawn_model(move |send, p| {
                 p.set(0.05, tr("Preparing the input"));
@@ -556,6 +567,12 @@ impl LiveNet {
                 let again = (net.family == Family::Recurrent || seq_conv || net.family == Family::Transformer).then(|| feeds.clone());
                 let half = net.nodes.len() / 2;
                 let ae = net.family == Family::Autoencoder;
+                if !edits.is_empty() {
+                    if let Some(t) = net.run(feeds.clone(), &mut |_| if p.cancelled() { graph::Flow::Stop } else { graph::Flow::Continue }).ok().and_then(|o| net.outputs.first().and_then(|x| o.get(&x.name).map(|t| t.data.clone()))) {
+                        send(NEvent::Baseline(t));
+                    }
+                }
+                modeldive_engine::inner::adjusting(&edits, || {
                 let r = net.run(feeds, &mut |step| {
                     p.set(step.index as f32 / total as f32, trf("Node {} of {}", &[&(step.index + 1), &total]));
                     if p.cancelled() || !send(NEvent::Node(Box::new(record(step, ae && step.index > half)))) {
@@ -583,6 +600,7 @@ impl LiveNet {
                         send(NEvent::Failed(e.to_string()));
                     }
                 }
+                });
             }, NEvent::Failed)
             .named(&tr("Live network")),
         );
@@ -617,6 +635,7 @@ impl LiveNet {
                         self.playing = false;
                     }
                 }
+                NEvent::Baseline(v) => self.baseline = v,
                 NEvent::Steps(st) => self.steps = Some(st),
                 NEvent::Reach(r) => self.reach = Some(r),
                 NEvent::Failed(e) => {
@@ -663,6 +682,46 @@ impl LiveNet {
         self.input.clear();
         self.pad = crate::examples::digit(k, side);
         self.pad_used = true;
+    }
+
+    /// A picture drawn by hand becomes the input: the pad where the network has one, else a file.
+    fn show_drawing(&mut self, net: &Network, v: &[f32], side: usize) -> Result<(), String> {
+        let pad = match net.wants() {
+            Wants::Picture { channels: 1, height, width } if height == width => height,
+            Wants::Vector { width } if width >= 16 && ((width as f32).sqrt() as usize).pow(2) == width => (width as f32).sqrt() as usize,
+            Wants::Picture { .. } | Wants::Clip { .. } => 0,
+            _ => return Err("This network does not read pictures".into()),
+        };
+        if pad > 0 {
+            self.input.clear();
+            self.pad = crate::examples::resized(v, side, pad);
+            self.pad_used = true;
+        } else {
+            self.input = crate::examples::drawn(v, side)?.display().to_string();
+            self.pad_used = false;
+        }
+        Ok(())
+    }
+
+    /// The answer in a few words, from the scores of the last layer.
+    fn said(&self, v: &[f32], net: &Network, example: Option<&crate::examples::Example>) -> String {
+        if v.is_empty() || v.len() > 100_000 {
+            return String::new();
+        }
+        if v.len() == 1 {
+            return format!("{:.3}", v[0]);
+        }
+        top_of(v, 2).into_iter().map(|(i, p)| format!("{} {:.0}%", example.and_then(|e| crate::examples::answer(e.id, i)).unwrap_or_else(|| LiveNet::label(net, i)), p * 100.0)).collect::<Vec<_>>().join(", ")
+    }
+
+    /// The same answer before and after what was changed inside, for the headset's cards.
+    fn compared(&self, mut scene: crate::xr::scene::Scene, net: Option<&Arc<Network>>, example: Option<&crate::examples::Example>) -> crate::xr::scene::Scene {
+        if let (Some(net), false) = (net, self.edits.is_empty()) {
+            let now = self.outputs.first().map(|o| o.1.data.as_slice()).unwrap_or_default();
+            let info = if self.baseline.is_empty() || now.is_empty() { String::new() } else { format!("{} {} · {} {}", tr("before:"), self.said(&self.baseline, net, example), tr("after:"), self.said(now, net, example)) };
+            scene.nodes.push(crate::xr::scene::Node::panel("P.compare", [0.0, 1.62, 0.0], 0.6, 0.16).label(tr("Interventions (re-run the model)")).info(info));
+        }
+        scene
     }
 
     /// A small network as one picture, from the input to the answer; None when it is a large one.
@@ -878,19 +937,19 @@ impl View for LiveNet {
         let chosen = ctx.ws.layer.and_then(|l| self.recs.iter().take(shown).position(|r| r.index == l));
         // The answer, once the whole network has run.
         let net = ctx.model.as_ref().and_then(|m| m.network.as_ref()).and_then(|j| j.result.as_ref()).and_then(|r| r.as_ref().ok());
+        let example = ctx.model.as_ref().and_then(|m| m.path.to_str().and_then(crate::examples::of));
         let classes: Vec<(String, f32)> = match net {
             Some(net) => {
-                let example = ctx.model.as_ref().and_then(|m| m.path.to_str().and_then(crate::examples::of));
                 self.top(net, 8).into_iter().map(|(i, p)| (example.and_then(|e| crate::examples::answer(e.id, i)).unwrap_or_else(|| if net.labels.is_empty() && example.is_some() { format!("{} {}", tr("Group"), i + 1) } else { Self::label(net, i) }), p)).collect()
             }
             _ => Vec::new(),
         };
         if let Some(s) = self.small_scene(&name, shown, chosen, &classes, &stages) {
-            return Some(s);
+            return Some(self.compared(s, net, example));
         }
         // Walked through, a large network gives its answer when the replay gets to the end.
         let classes = if shown == self.recs.len() { classes } else { Vec::new() };
-        Some(cnn("Live network", &name, &stages[..shown], self.recs.len(), chosen, &classes))
+        Some(self.compared(cnn("Live network", &name, &stages[..shown], self.recs.len(), chosen, &classes), net, example))
     }
     fn wants_path(&self) -> bool {
         self.choosing
@@ -956,7 +1015,8 @@ impl View for LiveNet {
     fn actions(&self) -> Vec<super::ActionSpec> {
         use super::ActionSpec as A;
         vec![
-            A::new("run", mark("Run the network"), "General networks (CNN, RNN, MLP, tabular models): run the network on an input file (picture, audio, CSV) or the built-in example and show it layer by layer.").str("input", "Input file path or text (default: the built-in example).").str("text", "Same as input.").str("path", "Same as input.").long(),
+            A::new("run", mark("Run the network"), "General networks (CNN, RNN, MLP, tabular models): run the network on an input file (picture, audio, CSV) or the built-in example and show it layer by layer.").str("input", "Input file path or text (default: the built-in example).").str("text", "Same as input.").str("path", "Same as input.").str("drawing", "Networks that read a picture: one drawn by hand, a square of digits from 0 (empty) to 9 (full), row by row.").int("digit", "Networks that read a picture: a handwritten digit, 0 to 9.").range(0.0, 9.0).long(),
+            A::new("intervene", mark("Intervene and re-run"), "General networks: make one output of a layer (a channel, a hidden number) weaker, stronger or silent, or a whole layer, and run the same input again so the answers before and after can be compared. clear=true removes every change. The file is never changed.").int("layer", "The layer's node number, as the scene gives it.").range(0.0, 1.0e6).int("unit", "One output of it (default: all of them).").range(0.0, 1.0e6).num("scale", "What it is multiplied by: 0 silent (default), 0.5 half, 2 twice.").num("add", "What is added to it (default 0).").bool("clear", "Remove every change.").long(),
             super::eqflow::pane::action(),
         ]
     }
@@ -964,9 +1024,38 @@ impl View for LiveNet {
         if action == "equations" {
             return Some(ctx.eq.act(&mut ctx.settings, args));
         }
+        if action == "intervene" {
+            use modeldive_core::Json;
+            let Runner::Ready(net) = ctx.model.as_mut()?.network() else { return Some("The network is still loading".into()) };
+            let mut edits = if args.get("clear").and_then(Json::as_bool) == Some(true) { Vec::new() } else { self.edits.to_vec() };
+            let mut said = "Every change is undone".to_string();
+            if let Some(shown) = args.get("layer").and_then(Json::as_i64) {
+                // What is shown is a layer after its activation; what is changed is the layer.
+                let Some(layer) = net.nodes.iter().take(shown.max(0) as usize + 1).rposition(|n| graph::is_layer(&n.op) && n.inputs.iter().any(|i| net.weights.contains_key(i))) else {
+                    return Some("Nothing with learned weights comes before this step".into());
+                };
+                let unit = args.get("unit").and_then(Json::as_i64).map(|u| u.max(0) as usize);
+                let num = |k: &str, or: f64| args.get(k).and_then(Json::as_f64).filter(|v| v.is_finite()).unwrap_or(or).clamp(-1e4, 1e4) as f32;
+                let (scale, add) = (num("scale", 0.0), num("add", 0.0));
+                edits.retain(|e| (e.layer, e.unit) != (layer, unit));
+                edits.push(Adjust { layer, unit, scale, add });
+                said = format!("{}{} × {scale}", net.nodes[layer].name, unit.map(|u| format!(" #{u}")).unwrap_or_default());
+            }
+            self.edits = Arc::new(edits);
+            self.start(net);
+            return Some(format!("{said}: running again on the same input"));
+        }
         if action != "run" {
             return None;
         }
+        let drawn = match (args.get("drawing").and_then(|v| v.as_str()), args.get("digit").and_then(|v| v.as_i64())) {
+            (Some(d), _) => match crate::examples::drawing(d) {
+                Some(d) => Some(d),
+                None => return Some("The drawing is a square of digits, 8 to 64 on a side".into()),
+            },
+            (None, Some(k)) => Some((crate::examples::digit(k.max(0) as usize, 28), 28)),
+            _ => None,
+        };
         if let Some(i) = args.get("input").or_else(|| args.get("text")).or_else(|| args.get("path")).and_then(|v| v.as_str()) {
             self.input = i.to_string();
             self.pad_used = false;
@@ -975,7 +1064,12 @@ impl View for LiveNet {
         let example = m.path.to_str().and_then(crate::examples::of);
         match m.network() {
             Runner::Ready(net) => {
-                let free = self.input.trim().is_empty() || self.input == self.sample_text;
+                if let Some((v, side)) = &drawn {
+                    if let Err(e) = self.show_drawing(&net, v, *side) {
+                        return Some(e);
+                    }
+                }
+                let free = drawn.is_none() && (self.input.trim().is_empty() || self.input == self.sample_text);
                 if free && example.is_some() {
                     self.next_sample(&net);
                 } else if free && !self.pad_used && matches!(net.wants(), Wants::Picture { .. } | Wants::Clip { .. }) {

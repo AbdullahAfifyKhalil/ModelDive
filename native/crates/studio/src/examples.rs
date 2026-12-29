@@ -114,6 +114,44 @@ pub fn picture(k: usize) -> Result<PathBuf, String> {
     Ok(to)
 }
 
+/// A picture drawn by hand (`side` × `side`, 0 to 1), as a file any picture model can open.
+pub fn drawn(v: &[f32], side: usize) -> Result<PathBuf, String> {
+    const SIDE: usize = 224;
+    let px: Vec<u8> = resized(v, side, SIDE).iter().flat_map(|v| [(v.clamp(0.0, 1.0) * 255.0) as u8; 3]).collect();
+    let d = dir().join("pictures");
+    std::fs::create_dir_all(&d).map_err(|e| e.to_string())?;
+    // A name of its own for each drawing: the same name again would not be noticed as another picture.
+    let id = px.iter().fold(0xcbf2_9ce4_8422_2325u64, |h, b| (h ^ u64::from(*b)).wrapping_mul(0x0100_0000_01b3));
+    for old in std::fs::read_dir(&d).into_iter().flatten().flatten().filter(|e| e.file_name().to_string_lossy().starts_with("drawn-")) {
+        let _ = std::fs::remove_file(old.path());
+    }
+    let to = d.join(format!("drawn-{id:016x}.png"));
+    std::fs::write(&to, modeldive_core::datatk::media::encode_png(&modeldive_core::datatk::media::Img { w: SIDE, h: SIDE, c: 3, px })).map_err(|e| e.to_string())?;
+    Ok(to)
+}
+
+/// A square picture at another size, blended between its points.
+pub fn resized(v: &[f32], from: usize, to: usize) -> Vec<f32> {
+    let near = |i: usize| {
+        let p = ((i as f32 + 0.5) * from as f32 / to.max(1) as f32 - 0.5).clamp(0.0, from.saturating_sub(1) as f32);
+        (p as usize, (p as usize + 1).min(from.saturating_sub(1)), p.fract())
+    };
+    let at = |r: usize, c: usize| v.get(r * from + c).copied().unwrap_or(0.0);
+    (0..to * to)
+        .map(|i| {
+            let ((r0, r1, fr), (c0, c1, fc)) = (near(i / to), near(i % to));
+            (at(r0, c0) * (1.0 - fc) + at(r0, c1) * fc) * (1.0 - fr) + (at(r1, c0) * (1.0 - fc) + at(r1, c1) * fc) * fr
+        })
+        .collect()
+}
+
+/// A drawing as the headset sends it: a square of digits, 0 (empty) to 9 (full), row by row.
+pub fn drawing(text: &str) -> Option<(Vec<f32>, usize)> {
+    let v: Vec<f32> = text.chars().map(|c| c.to_digit(10).map(|d| d as f32 / 9.0)).collect::<Option<_>>()?;
+    let side = (v.len() as f32).sqrt().round() as usize;
+    (side * side == v.len() && (8..=64).contains(&side)).then_some((v, side))
+}
+
 /// Something new to read on each run of the sentence reader and the tiny transformer.
 pub const SENTENCES: [&str; 4] = ["the cat sat on the mat", "a quick brown fox", "hello world", "pizza with extra cheese"];
 
@@ -129,6 +167,15 @@ pub fn answer(id: &str, i: usize) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_drawing_is_read_and_resized() {
+        let (v, side) = drawing(&"0099".repeat(16)).unwrap();
+        assert_eq!((side, v[0], v[2]), (8, 0.0, 1.0));
+        assert_eq!(resized(&v, 8, 28).len(), 28 * 28);
+        assert!(resized(&v, 8, 28).iter().any(|x| *x > 0.9));
+        assert!(drawing("12").is_none() && drawing("x").is_none());
+    }
 
     #[test]
     fn digits_fill_the_picture_asked_for() {

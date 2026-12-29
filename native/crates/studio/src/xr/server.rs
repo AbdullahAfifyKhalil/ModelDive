@@ -56,9 +56,20 @@ const HEADSET_VIEWS: &[&str] = &[
 ];
 
 /// The arguments a headset's call keeps. A network is run from the headset on its built-in
-/// example only: that action also takes a file, and a headset never names files.
+/// example, on a drawing made there or on a digit chosen there: that action also takes a file,
+/// and a headset never names files.
 fn headset_args(name: &str, args: Json) -> Json {
-    if name == "view.live_network.run" { Json::object() } else { args }
+    if name != "view.live_network.run" {
+        return args;
+    }
+    let mut kept = Json::object();
+    if let Some(d) = args.get("drawing").and_then(Json::as_str).filter(|d| d.len() <= 64 * 64 && d.bytes().all(|c| c.is_ascii_digit())) {
+        kept.insert("drawing", d);
+    }
+    if let Some(k) = args.get("digit").and_then(Json::as_i64).filter(|k| (0..=9).contains(k)) {
+        kept.insert("digit", k);
+    }
+    kept
 }
 
 /// Whether a text that starts with two slashes names a share of another computer (`\\name\share`,
@@ -359,6 +370,9 @@ pub const PAGE_STRINGS: &[&str] = &[
     mark("Code"),
     mark("from"),
     mark("strength"),
+    mark("Language"),
+    mark("Nothing changed"),
+    mark("Computed for real on your computer"),
 ];
 
 fn page_strings() -> Json {
@@ -371,7 +385,7 @@ fn page_strings() -> Json {
         s.insert(purpose, crate::lang::tr_dyn(purpose));
         s.insert(e.what, crate::lang::tr_dyn(e.what));
     }
-    obj! { "lang" => crate::lang::code(), "dir" => if crate::lang::rtl() { "rtl" } else { "ltr" }, "strings" => s }
+    obj! { "lang" => crate::lang::code(), "dir" => if crate::lang::rtl() { "rtl" } else { "ltr" }, "strings" => s, "languages" => Json::Array(crate::lang::LANGUAGES.iter().map(|l| Json::Array(vec![l.code.into(), l.native.into()])).collect()) }
 }
 
 /// The one-time pairing secret (in the QR code's link) and the 6-digit code to type instead.
@@ -1484,6 +1498,9 @@ mod tests {
         }
         assert!(headset_approved("view.datasets_3_d.edit") && headset_approved("view.bioinformatics.algorithm"));
         assert!(headset_args("view.live_network.run", obj! { "path" => "/etc/hosts" }).as_object().is_some_and(|o| o.is_empty()));
+        assert!(headset_args("view.live_network.run", obj! { "drawing" => "/etc/hosts", "digit" => 12 }).as_object().is_some_and(|o| o.is_empty()));
+        let kept = headset_args("view.live_network.run", obj! { "drawing" => "0099", "digit" => 7, "path" => "/etc/hosts" });
+        assert_eq!((kept.get("drawing").and_then(Json::as_str), kept.get("digit").and_then(Json::as_i64), kept.get("path").is_none()), (Some("0099"), Some(7), true));
         assert!(headset_approved("model.reopen") && headset_approved("model.example") && !headset_approved("model.open") && !headset_approved("model.close"));
         assert!(headset_approved("view.mindbreaker.drop") && !headset_approved("view.mindbreaker.save") && !headset_approved("view.mindbreaker.teach") && !headset_approved("view.mindbreaker.graft"));
         let here = concat!(env!("CARGO_MANIFEST_DIR"), "/Cargo.toml");

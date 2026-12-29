@@ -1371,7 +1371,7 @@ impl View for LiveView {
     fn actions(&self) -> Vec<super::ActionSpec> {
         use super::ActionSpec as A;
         vec![
-            A::new("run", mark("Run the prompt live"), "Run a prompt in the Live view so the user can watch the model work, token by token (or step by step for diffusion and contrastive models).").str("prompt", "The prompt.").int("seed", "GAN and flow models: the seed whose sample to replay.").range(0.0, 9.0e15).path("file", "Speech models (wav2vec 2.0, HuBERT, Whisper): the recording to hear (default: the shared one).").long(),
+            A::new("run", mark("Run the prompt live"), "Run a prompt in the Live view so the user can watch the model work, token by token (or step by step for diffusion and contrastive models).").str("prompt", "The prompt.").int("seed", "GAN and flow models: the seed whose sample to replay.").range(0.0, 9.0e15).path("file", "Speech models (wav2vec 2.0, HuBERT, Whisper): the recording to hear (default: the shared one).").str("drawing", "Models that look at pictures: one drawn by hand, a square of digits from 0 (empty) to 9 (full), row by row.").int("digit", "Models that look at pictures: a handwritten digit, 0 to 9.").range(0.0, 9.0).long(),
             A::new("options", mark("Set Live's options"), "Language models in Live: the sampling temperature, how many layers' guesses (logit lens) to show — 0 off, 1 some, 2 every layer — how many MLP neurons to keep per token and layer (with raw K/V and direct logit attribution; 0 = off, bounded memory), and what the headset colours by. Applies to the next run.").num("temperature", "0 to 1.5.").int("guesses", "0 off, 1 some, 2 every layer.").range(0.0, 2.0).int("neurons", "Top-k neurons kept per token and layer, 0 to 256 (default 16).").str("colour", "default, activation, dla, gradient, quant or kv.").bool("chat", "Wrap the prompt in the chat template (default on); off = plain completion."),
             A::new("stop", mark("Stop the run"), "Stop the Live run in progress."),
             A::new("forecast", mark("Replay a forecast live"), "Time-series forecasters: forecast the series (a CSV or the built-in example) and replay it step by step — the context window sweeping over the pieces, the fan growing, attention arcs.").int("seed", "Sampling seed.").path("file", "A CSV to forecast (optional)."),
@@ -1401,6 +1401,16 @@ impl View for LiveView {
             return Some("started".into());
         }
         if action == "run" && ctx.model.as_ref().is_some_and(|m| m.vlm_model) {
+            let drawn = match (args.get("drawing").and_then(modeldive_core::Json::as_str), args.get("digit").and_then(modeldive_core::Json::as_i64)) {
+                (Some(d), _) => Some(crate::examples::drawing(d).ok_or_else(|| "The drawing is a square of digits, 8 to 64 on a side".to_string()).and_then(|(v, side)| crate::examples::drawn(&v, side))),
+                (None, Some(k)) => Some(crate::examples::picture(k.max(0) as usize)),
+                _ => None,
+            };
+            match drawn {
+                Some(Ok(f)) => ctx.ws.file = Some(f.display().to_string()),
+                Some(Err(e)) => return Some(e),
+                None => {}
+            }
             self.vlm.run(args.get("prompt").and_then(modeldive_core::Json::as_str));
             return Some("started".into());
         }

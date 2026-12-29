@@ -19,6 +19,9 @@ adheres to [Semantic Versioning](https://semver.org/).
 - The dots of a graph fill the frame at the entrance; some were out of sight.
 - The words at the entrance carry their own embedding values, and every door of the world is a frame.
 - **The last place you choose is the one you stay in.** A slower one chosen before no longer pulls you back out of it, a list no longer opens by itself, and a place left on an earlier visit no longer changes the size of the world.
+- The four doors stand round you, wherever in your room you put the headset on, and a little further away. They stood round the middle of the room, so one could be in your face.
+- **Nothing covers the way while you dive.** The console and the line above you are put away as long as you move, and are back in reach when you stand still.
+- A part's card opens only for a short press with a still hand. Inside a model a pull to move opened one, and two quick strokes opened the menu.
 - Large models are much smoother: a 1.5B model took a third of each frame only to find what you point at.
 - Opening a large model reads far less from the disk at first, so its world is there sooner.
 - Pairing: a digit pressed twice is typed twice, and no longer zooms the page. Apple Vision Pro is named as itself, not as a Mac.

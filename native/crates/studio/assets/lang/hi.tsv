@@ -43,7 +43,7 @@ Built in Rust, with no third-party code: its own engine, file readers, chat temp
 Bytes read per generated token	हर बनाए गए टोकन पर पढ़े गए बाइट
 CHOICES	विकल्प
 CONFIDENCE	विश्वास
-CROSS-ATTENTION · target rows × source columns	CROSS-ATTENTION · लक्ष्य पंक्तियाँ × स्रोत स्तंभ
+CROSS-ATTENTION · target rows × source columns	क्रॉस-अटेंशन · लक्ष्य पंक्तियाँ × स्रोत स्तंभ
 Cache for {} tokens	{} टोकन के लिए कैश
 Changed tensors	बदले हुए टेंसर
 Chat	चैट
@@ -93,7 +93,7 @@ Each cell is the average size of the weights in one block of the matrix. Bright 
 Each row is a layer, each column a position in the prompt. A cell shows the token that layer would predict next, shaded by how sure it is.	हर पंक्ति एक लेयर है, हर स्तंभ प्रॉम्प्ट में एक स्थिति। सेल वह टोकन दिखाता है जिसका वह लेयर अगला अनुमान लगाएगी, जितना पक्का अनुमान उतनी गहरी छाया।
 Effective rank	प्रभावी रैंक
 Eigenvalue spread (log scale) — heavy right tails mean well-trained layers	आइगेन मानों का फैलाव (लॉग स्केल) — दाईं ओर का भारी सिरा अच्छी तरह ट्रेन हुई लेयर का संकेत है
-Embeddings	Embeddings
+Embeddings	एम्बेडिंग
 Encoder layer {} of {}	एनकोडर लेयर {} / {}
 Encoding the sentence	वाक्य एन्कोड हो रहा है
 Endpoint latency	एंडपॉइंट लेटेंसी
@@ -250,7 +250,7 @@ No layer of this model reported router choices.	इस मॉडल की क�
 No model open	कोई मॉडल खुला नहीं
 No problems found	कोई समस्या नहीं मिली
 No request succeeded.	कोई अनुरोध सफल नहीं हुआ।
-No routing recorded	कोई routing दर्ज नहीं
+No routing recorded	कोई राउटिंग दर्ज नहीं
 No shared tensor matches.	कोई साझा टेंसर मेल नहीं खाता।
 No spectrum	कोई स्पेक्ट्रम नहीं
 No tensor matches	कोई टेंसर मेल नहीं खाता
@@ -286,7 +286,7 @@ Patching	पैचिंग
 Peak while running (estimate)	चलते समय शिखर (अनुमान)
 Perplexity	पर्प्लेक्सिटी
 Pick a cloud or local endpoint in the assistant's providers first.	पहले असिस्टेंट के प्रदाताओं में से कोई क्लाउड या लोकल एंडपॉइंट चुनें।
-Pick an endpoint (not "The open model") in the assistant's providers to measure serving.	serving मापने के लिए असिस्टेंट के प्रदाताओं में से कोई एंडपॉइंट (“खुला मॉडल” नहीं) चुनें।
+Pick an endpoint (not "The open model") in the assistant's providers to measure serving.	सर्विंग मापने के लिए असिस्टेंट के प्रदाताओं में से कोई एंडपॉइंट (“खुला मॉडल” नहीं) चुनें।
 Pick one on the left to see its values: their spread, a picture of the matrix, and its singular values (how much each direction matters).	बाईं ओर से एक चुनें और उसके मान देखें: उनका फैलाव, मैट्रिक्स का चित्र, और उसके singular values (हर दिशा कितनी मायने रखती है)।
 Picture	चित्र
 Pink layers attend over the whole picture; blue ones within windows	गुलाबी लेयर पूरे चित्र पर अटेंशन देती हैं; नीली विंडो के भीतर
@@ -342,7 +342,7 @@ Run	चलाएँ
 Run the model on “The capital of France is” and show me where it decides the answer.	मॉडल को “The capital of France is” पर चलाइए और दिखाइए कि वह जवाब कहाँ तय करता है।
 Run the open model behind an OpenAI-compatible API on this computer, for other apps and evaluation tools	खुले मॉडल को इस कंप्यूटर पर OpenAI-संगत API के पीछे चलाएँ, दूसरे ऐप और मूल्यांकन टूल के लिए
 Run {} of {}	रन {} / {}
-Running {} patched passes	{} patched पास चल रहे हैं
+Running {} patched passes	{} पैच किए हुए पास चल रहे हैं
 SERVING	SERVING
 SOURCE · heat shows what the chosen target token reads	स्रोत · ताप दिखाता है कि चुना गया लक्ष्य टोकन क्या पढ़ता है
 SPEED	गति
@@ -355,7 +355,7 @@ Scoring every head	हर हेड को स्कोर किया जा �
 Scoring every token	हर टोकन को स्कोर किया जा रहा है
 Scoring every token of the text	पाठ के हर टोकन को स्कोर किया जा रहा है
 See	देखें
-Seed	Seed
+Seed	सीड
 Seen as: {}	पहचाना गया: {}
 Send	भेजें
 Send a description of the current view along with your question.	अपने सवाल के साथ मौजूदा व्यू का विवरण भी भेजें।
@@ -377,7 +377,7 @@ Skewness	विषमता (skewness)
 Smallest	सबसे छोटा
 Something went wrong: {}	कुछ गड़बड़ हुई: {}
 Speaks	प्रोटोकॉल
-Spectrum	Spectrum
+Spectrum	स्पेक्ट्रम
 Speech to text	वाक् से पाठ
 Speed	गति
 Speed, perplexity, MMLU, ARC, HellaSwag, PIQA, WinoGrande, BoolQ, TruthfulQA, GSM8K and endpoint latency, with saved results	गति, पर्प्लेक्सिटी, MMLU, ARC, HellaSwag, PIQA, WinoGrande, BoolQ, TruthfulQA, GSM8K और एंडपॉइंट लेटेंसी, सहेजे गए नतीजों के साथ
@@ -471,7 +471,7 @@ Type anything: each coloured piece is one token, the unit the model reads and wr
 Using the app's tools	ऐप के टूल इस्तेमाल हो रहे हैं
 Values	मान
 Version {}	वर्शन {}
-Vision encoder	Vision एनकोडर
+Vision encoder	विज़न एनकोडर
 WHAT IT HEARS · log-mel spectrogram, 30 s window	यह क्या सुनता है · log-mel स्पेक्ट्रोग्राम, 30 s विंडो
 WOULD SAY	यह कहेगा
 Warm-up run	वार्म-अप रन
@@ -524,7 +524,7 @@ critical	गंभीर
 done	पूरा
 doubt	संदेह
 drag to turn · scroll or pinch to zoom · double-click to reset	घुमाने के लिए खींचें · ज़ूम के लिए स्क्रॉल या पिंच करें · रीसेट के लिए डबल-क्लिक करें
-duplicate token	duplicate token
+duplicate token	दोहराया गया टोकन
 easier grade-school science questions	स्कूली विज्ञान के आसान प्रश्न
 embed	embed
 every layer	हर लेयर
@@ -6662,7 +6662,7 @@ writes something else	कुछ और लिखता है
 rotary positions	rotary पोज़िशन
 learned positions	सीखी गई पोज़िशन
 distance bias (ALiBi)	दूरी बायस (ALiBi)
-attention sinks	attention sinks
+attention sinks	अटेंशन सिंक
 state-space mixer (Mamba)	स्टेट-स्पेस मिक्सर (Mamba)
 recurrent mixer with a state per channel	प्रति चैनल एक स्टेट वाला रिकरेंट मिक्सर
 short convolution mixer	छोटा कनवोल्यूशन मिक्सर
@@ -10375,7 +10375,7 @@ Architecture Designer edit	आर्किटेक्चर डिज़ाइ�
 Architecture Flow · {}	आर्किटेक्चर फ़्लो · {}
 Ask AI about this screen	इस स्क्रीन के बारे में AI से पूछें
 Ask the assistant (⌘J) to watch prompts, tool calls, cache hits & costs appear live — or open a sample trace right now:	प्रॉम्प्ट, टूल कॉल, कैश हिट और लागत को लाइव देखने के लिए असिस्टेंट (⌘J) से पूछें — या अभी एक सैंपल ट्रेस खोलें:
-Attention · MLP · LoRA · Embeddings	Attention · MLP · LoRA · Embeddings
+Attention · MLP · LoRA · Embeddings	अटेंशन · MLP · LoRA · एम्बेडिंग
 Audit tensors, weights, safety & benchmark health	टेंसर, वेट, सुरक्षा और बेंचमार्क स्थिति का ऑडिट करें
 Audit the numerical stability of every tensor to catch corrupted checkpoints, exploding norms, or bad quantizations.	दूषित चेकपॉइंट, विस्फोटक नॉर्म या ख़राब क्वांटाइज़ेशन पकड़ने के लिए हर टेंसर की संख्यात्मक स्थिरता का ऑडिट करें।
 Auditable provenance report for reproducible research	पुनरुत्पादनीय शोध के लिए ऑडिट-योग्य प्रोवेनेंस रिपोर्ट
@@ -11226,7 +11226,7 @@ WEIGHT TENSORS	वेट टेंसर
 Walk inside the entire neural network in 3-D	3D में पूरे न्यूरल नेटवर्क के भीतर चलें
 Walk, pinch & inspect in 3-D	3D में चलें, पिंच करें और निरीक्षण करें
 Watch AdamW weights morph over 40 steps and tune LoRA rank r / α	40 चरणों में AdamW वेट को बदलते देखें और LoRA रैंक r / α ट्यून करें
-Watch Mixture-of-Experts pick specialists per token	Mixture-of-Experts को प्रति टोकन एक्सपर्ट चुनते देखें
+Watch Mixture-of-Experts pick specialists per token	देखें कि एक्सपर्टों का मिश्रण हर टोकन के लिए एक्सपर्ट कैसे चुनता है
 Watch SSM / Mamba memory states compress history	SSM / Mamba मेमोरी स्टेट्स को इतिहास संपीड़ित करते देखें
 Watch fixed-prompt text improve or inspect validation accuracy & saved weights.	निश्चित-प्रॉम्प्ट टेक्स्ट में सुधार देखें या सत्यापन सटीकता और सहेजे गए वेट को जाँचें।
 Watch gradients, loss curves & representations form	ग्रेडिएंट्स, लॉस कर्व्स और प्रतिनिधित्व बनते हुए देखें

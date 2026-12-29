@@ -59,14 +59,14 @@ Choose a model to compare…	انتخاب مدل برای مقایسه…
 Choose a second model with the same tensors — a fine-tune, a merge, another checkpoint — to see what changed.	مدل دومی با همان تنسورها انتخاب کنید — یک مدل تنظیم دقیق‌شده، یک ادغام، یک نقطهٔ ذخیرهٔ دیگر — تا ببینید چه تغییر کرده است.
 Choose a tensor	یک تنسور انتخاب کنید
 Choose…	انتخاب…
-Classifying heads	در حال دسته‌بندی headها
+Classifying heads	در حال دسته‌بندی هدها
 Clean answer	پاسخ سالم
 Clean prompt	پرامپت سالم
 Colour tokens by confidence	رنگ‌آمیزی توکن‌ها بر اساس اطمینان
 Compare	مقایسه
 Compare with another…	مقایسه با مدلی دیگر…
 Comparing	در حال مقایسه
-Comparing the experts	در حال مقایسه expertها
+Comparing the experts	در حال مقایسه متخصص‌ها
 Condition number	عدد حالت
 Connected ({} models), but “{}” is not among them.	متصل شد ({} مدل)، اما «{}» در میان آن‌ها نیست.
 Connected. {} models available.	متصل شد. {} مدل در دسترس است.
@@ -90,13 +90,13 @@ Does not fit in the memory free right now: parts will be read from disk as they 
 Double-click a point, or search, to see its nearest tokens.	روی یک نقطه دوبار کلیک کنید، یا جستجو کنید، تا نزدیک‌ترین توکن‌هایش را ببینید.
 ENCODER · mean frame size after each layer	رمزگذار · میانگین اندازهٔ فریم پس از هر لایه
 ENCODER · self-attention, last layer	رمزگذار · خودتوجهی، لایهٔ آخر
-EXPERTS	EXPERTها
+EXPERTS	متخصص‌ها
 Each attention head has a job. This probe reads a run of random tokens twice and measures, for every head, how much it looks one token back (previous token), at the token after the earlier copy (induction), at the earlier copy itself (duplicate), or at the very first token (a resting "sink").	هر هد توجه وظیفه‌ای دارد. این آزمون رشته‌ای از توکن‌های تصادفی را دو بار می‌خواند و برای هر هد می‌سنجد که چقدر به یک توکن قبل (توکن قبلی)، به توکن پس از نسخهٔ قبلی (استقرا)، به خود نسخهٔ قبلی (تکراری)، یا به نخستین توکن («حفره»ای برای استراحت) نگاه می‌کند.
 Each cell is the average size of the weights in one block of the matrix. Bright stripes are rows or columns that carry more weight.	هر خانه میانگین اندازه وزن‌ها در یک بلوک از ماتریس است. نوارهای روشن سطرها یا ستون‌هایی هستند که وزن بیشتری دارند.
-Each row is a layer, each column a position in the prompt. A cell shows the token that layer would predict next, shaded by how sure it is.	هر سطر یک لایه است و هر ستون یک موقعیت در prompt. هر خانه توکنی را نشان می‌دهد که آن لایه به‌عنوان بعدی پیش‌بینی می‌کند، با سایه‌ای متناسب با میزان اطمینانش.
+Each row is a layer, each column a position in the prompt. A cell shows the token that layer would predict next, shaded by how sure it is.	هر سطر یک لایه است و هر ستون یک موقعیت در پرامپت. هر خانه توکنی را نشان می‌دهد که آن لایه به‌عنوان بعدی پیش‌بینی می‌کند، با سایه‌ای متناسب با میزان اطمینانش.
 Effective rank	رتبهٔ مؤثر
 Eigenvalue spread (log scale) — heavy right tails mean well-trained layers	پراکندگی مقادیر ویژه (مقیاس لگاریتمی) — دم‌های سنگین سمت راست نشانه لایه‌های خوب آموزش‌دیده است
-Embeddings	Embeddingها
+Embeddings	تعبیه‌ها
 Encoder layer {} of {}	لایهٔ رمزگذار ‏{} از {}
 Encoding the sentence	در حال رمزگذاری جمله
 Endpoint latency	تأخیر endpoint
@@ -104,13 +104,13 @@ Endpoint: {} · {} (change it in Settings → Assistant)	Endpoint: {} · {} (د�
 Engine	موتور
 Engine failed: {}	خطای موتور: {}
 Estimates from the file; load the engine for exact numbers.	برآوردها از روی فایل؛ برای اعداد دقیق موتور را بارگذاری کنید.
-Every head of the chosen layer, small; click one to see it large. Rows are the token looking, columns the tokens it looks at.	همه headهای لایه انتخاب‌شده، در اندازه کوچک؛ برای دیدن بزرگ روی یکی کلیک کنید. سطرها توکنِ نگاه‌کننده‌اند و ستون‌ها توکن‌هایی که به آن‌ها نگاه می‌کند.
+Every head of the chosen layer, small; click one to see it large. Rows are the token looking, columns the tokens it looks at.	همه هدهای لایه انتخاب‌شده، در اندازه کوچک؛ برای دیدن بزرگ روی یکی کلیک کنید. سطرها توکنِ نگاه‌کننده‌اند و ستون‌ها توکن‌هایی که به آن‌ها نگاه می‌کند.
 Every tensor is read once. Problems are listed first; the chart shows how a measure changes through the layers.	هر تنسور یک بار خوانده می‌شود. مشکلات اول فهرست می‌شوند؛ نمودار نشان می‌دهد یک معیار در طول لایه‌ها چگونه تغییر می‌کند.
 Every token as a point: tokens the model treats alike sit close together	هر توکن به‌صورت یک نقطه: توکن‌هایی که مدل مشابه می‌بیند کنار هم قرار می‌گیرند
 Every weight matrix: its shape and type, its values, a picture of it and its spectrum	همهٔ ماتریس‌های وزن: شکل و نوع، مقادیر، تصویر و طیف آن‌ها
 Excess kurtosis (tails)	کشیدگی اضافی (دم‌ها)
-Expert use per layer (rows: layers, columns: experts)	استفاده از expertها در هر لایه (سطرها: لایه‌ها، ستون‌ها: expertها)
-Experts	Expertها
+Expert use per layer (rows: layers, columns: experts)	استفاده از متخصص‌ها در هر لایه (سطرها: لایه‌ها، ستون‌ها: متخصص‌ها)
+Experts	متخصص‌ها
 Explain	توضیح
 Explain how attention works in one paragraph.	در یک بند توضیح بده توجه چگونه کار می‌کند.
 Explain the Heads view: what kinds of attention heads this model has, where they sit, and what that tells us about how it works.	نمای «هدها» را توضیح بده: این مدل چه نوع هدهای توجهی دارد، کجا قرار دارند و این دربارهٔ نحوهٔ کارش چه می‌گوید.
@@ -130,8 +130,8 @@ Fits in memory with room to spare.	با فضای کافی در حافظه جا �
 Flat	تخت
 Follow the system, or always light or dark.	پیروی از سیستم، یا همیشه روشن یا تیره.
 Following every token	در حال دنبال کردن هر توکن
-For mixture-of-experts models: where the experts are and how alike they are	برای مدل‌های mixture-of-experts: expertها کجا هستند و چقدر به هم شبیه‌اند
-For mixture-of-experts models: which experts each token is sent to	برای مدل‌های mixture-of-experts: هر توکن به کدام expertها فرستاده می‌شود
+For mixture-of-experts models: where the experts are and how alike they are	برای مدل‌های آمیزهٔ متخصصان: متخصص‌ها کجا هستند و چقدر به هم شبیه‌اند
+For mixture-of-experts models: which experts each token is sent to	برای مدل‌های آمیزهٔ متخصصان: هر توکن به کدام متخصص‌ها فرستاده می‌شود
 For the next token, how much each layer's attention and feed-forward output raised (orange) or lowered (blue) its score, read through the output head.	برای توکن بعدی، خروجی توجه و پیش‌خور هر لایه امتیازش را چقدر بالا برد (نارنجی) یا پایین آورد (آبی)، خوانده‌شده از سر خروجی.
 Forget	فراموش کردن
 Format	قالب
@@ -145,7 +145,7 @@ Generation speed limit from bandwidth	سقف سرعت تولید بر اساس �
 Give both answers	هر دو پاسخ را بده
 Go	برو
 HEAD FOCUS	تمرکز هد
-HEADS	HEADها
+HEADS	هدها
 HEAT	حرارت
 Half	نصف
 Hardware	سخت‌افزار
@@ -153,15 +153,15 @@ Heads	هدها
 Health	سلامت
 Held in memory when loaded	در حافظه هنگام بارگذاری
 How a model like this one is trained, in plain words, and the code to train or fine-tune it	مدلی مانند این چگونه آموزش می‌بیند، به زبان ساده، و کد آموزش یا تنظیم دقیق آن
-How alike the experts are, per layer (mean cosine similarity)	شباهت expertها به یکدیگر در هر لایه (میانگین شباهت کسینوسی)
-How different each expert is from the others	هر expert چقدر با بقیه فرق دارد
+How alike the experts are, per layer (mean cosine similarity)	شباهت متخصص‌ها به یکدیگر در هر لایه (میانگین شباهت کسینوسی)
+How different each expert is from the others	هر متخصص چقدر با بقیه فرق دارد
 How fast Live plays tokens when it starts.	سرعت پخش توکن‌ها هنگام شروع نمای زنده.
 How it learns	چگونه یاد می‌گیرد
 How many cores the engine uses. Fewer leaves the computer more responsive. Applies the next time ModelDive starts.	تعداد هسته‌هایی که موتور به کار می‌برد. کمتر، رایانه را پاسخ‌گوتر نگه می‌دارد. از اجرای بعدی ModelDive اعمال می‌شود.
 How many layers the logit lens reads at each step. More is slower.	تعداد لایه‌هایی که عدسی لاجیت در هر گام می‌خواند. بیشتر یعنی کندتر.
 How many recently opened models the start page lists.	تعداد مدل‌های اخیراً بازشده‌ای که صفحهٔ شروع فهرست می‌کند.
 How much attention each patch receives from all the others in this layer, averaged. Bright patches are what the model is 'looking at'.	میانگین توجهی که هر وصله در این لایه از همهٔ وصله‌های دیگر می‌گیرد. وصله‌های روشن جایی‌اند که مدل «نگاه می‌کند».
-How often each expert is chosen in each layer, and, for one layer, which experts every token goes to.	هر expert در هر لایه چند بار انتخاب می‌شود و، برای یک لایه، هر توکن به کدام expertها می‌رود.
+How often each expert is chosen in each layer, and, for one layer, which experts every token goes to.	هر متخصص در هر لایه چند بار انتخاب می‌شود و، برای یک لایه، هر توکن به کدام متخصص‌ها می‌رود.
 How surprised the model is by a text, token by token (lower is better)	مدل از یک متن چقدر غافلگیر می‌شود، توکن به توکن (کمتر بهتر است)
 How surprised the model is by a text: lower is better. Also bits per byte, comparable across tokenizers.	مدل از یک متن چقدر غافلگیر می‌شود: کمتر بهتر است. همچنین بیت به ازای هر بایت، که بین tokenizerها قابل مقایسه است.
 How text is cut into the pieces the model reads	متن چگونه به قطعه‌هایی که مدل می‌خواند بریده می‌شود
@@ -195,8 +195,8 @@ Layer guesses	حدس‌های لایه‌ها
 Layer {}	لایهٔ {}
 Layer {} of {}	لایه {} از {}
 Layer {}, head {}	لایهٔ {}، هد {}
-Layer {}: expert × expert similarity (click a bar above)	لایه {}: شباهت expert × expert (روی یک میله در بالا کلیک کنید)
-Layer {}: router weight per token (click a row above)	لایه {}: وزن router برای هر توکن (روی یک سطر در بالا کلیک کنید)
+Layer {}: expert × expert similarity (click a bar above)	لایه {}: شباهت متخصص × متخصص (روی یک میله در بالا کلیک کنید)
+Layer {}: router weight per token (click a row above)	لایه {}: وزن مسیریاب برای هر توکن (روی یک سطر در بالا کلیک کنید)
 Layers	لایه‌ها
 Leaderboard	جدول رده‌بندی
 Length	طول
@@ -248,12 +248,12 @@ No attention	بدون توجه
 No attention in this layer	این لایهٔ توجه ندارد
 No broken values, empty tensors or extreme outliers.	هیچ مقدار خراب، تنسور خالی یا داده پرت شدیدی نیست.
 No embedding table	جدول تعبیه وجود ندارد
-No experts	بدون expert
-No layer of this model reported router choices.	هیچ لایه‌ای از این مدل انتخاب router گزارش نکرد.
+No experts	بدون متخصص
+No layer of this model reported router choices.	هیچ لایه‌ای از این مدل انتخاب‌های مسیریاب را گزارش نکرد.
 No model open	هیچ مدلی باز نیست
 No problems found	مشکلی پیدا نشد
 No request succeeded.	هیچ درخواستی موفق نشد.
-No routing recorded	routing ثبت نشده است
+No routing recorded	مسیریابی‌ای ثبت نشده است
 No shared tensor matches.	هیچ تنسور مشترکی مطابقت ندارد.
 No spectrum	بدون طیف
 No tensor matches	هیچ تنسوری مطابقت ندارد
@@ -284,7 +284,7 @@ Overview	نمای کلی
 Parameters	پارامترها
 Paste text the model should know. Perplexity is how many tokens it hesitates between, on average; each token is coloured by its surprise.	متنی را بچسبانید که مدل باید بداند. سرگشتگی یعنی مدل به‌طور میانگین میان چند توکن مردد است؛ هر توکن بر اساس میزان غافلگیری‌اش رنگ می‌گیرد.
 Paste the text to score	متن مورد ارزیابی را بچسبانید
-Patch	Patch
+Patch	وصله
 Patching	وصله‌زنی
 Peak while running (estimate)	اوج هنگام اجرا (برآورد)
 Perplexity	سرگشتگی
@@ -328,7 +328,7 @@ Reads all the weights once; large models take a while.	همهٔ وزن‌ها ر
 Recent	اخیر
 Recent models	مدل‌های اخیر
 Record the Live view to an MP4 video (Settings → Live & recording for frame rate, size and folder)	ضبط نمای زنده به‌صورت ویدیوی MP4 (برای نرخ فریم، اندازه و پوشه: تنظیمات ← نمای زنده و ضبط)
-Recording every head	در حال ثبت همه headها
+Recording every head	در حال ثبت همه هدها
 Recording frame rate	نرخ فریم ضبط
 Recording saved to {}	ضبط در {} ذخیره شد
 Recording size	اندازهٔ ضبط
@@ -340,7 +340,7 @@ Reset settings	بازنشانی تنظیمات
 Results so far	نتایج تاکنون
 Route	مسیر
 Routes: GET /v1/models · POST /v1/chat/completions · POST /v1/completions (streaming and logprobs) · POST /tokenize · POST /detokenize · GET /health. One request runs at a time; the rest wait their turn.	مسیرها: GET /v1/models · POST /v1/chat/completions · POST /v1/completions (streaming و logprobs) · POST /tokenize · POST /detokenize · GET /health. هر بار یک درخواست اجرا می‌شود؛ بقیه منتظر نوبت می‌مانند.
-Routing	Routing
+Routing	مسیریابی
 Run	اجرا
 Run the model on “The capital of France is” and show me where it decides the answer.	مدل را روی «The capital of France is» اجرا کن و نشانم بده کجا پاسخ را انتخاب می‌کند.
 Run the open model behind an OpenAI-compatible API on this computer, for other apps and evaluation tools	مدل باز را پشت یک API سازگار با OpenAI روی این رایانه اجرا کنید، برای برنامه‌های دیگر و ابزارهای ارزیابی
@@ -354,11 +354,11 @@ Sampling	نمونه‌برداری
 Save	ذخیره
 Save recordings to	ذخیرهٔ ضبط‌ها در
 Saved on this computer as you change them.	با هر تغییر روی همین رایانه ذخیره می‌شوند.
-Scoring every head	در حال امتیازدهی به همه headها
+Scoring every head	در حال امتیازدهی به همه هدها
 Scoring every token	در حال امتیازدهی به همهٔ توکن‌ها
 Scoring every token of the text	در حال امتیازدهی به همهٔ توکن‌های متن
 See	دیدن
-Seed	Seed
+Seed	بذر
 Seen as: {}	شناخته‌شده به‌عنوان: {}
 Send	ارسال
 Send a description of the current view along with your question.	شرحی از نمای فعلی را همراه سؤالتان بفرستید.
@@ -371,7 +371,7 @@ Share of “{}” over “{}” brought back (last layer at the top)	سهم «{}
 Show	نمایش
 Show all {}	نمایش همهٔ {}
 Show fewer	نمایش کمتر
-Show the model a picture and watch each layer: which patches it attends to, and how its features grow	تصویری به مدل نشان دهید و هر لایه را تماشا کنید: به کدام patchها توجه می‌کند و ویژگی‌هایش چگونه رشد می‌کنند
+Show the model a picture and watch each layer: which patches it attends to, and how its features grow	تصویری به مدل نشان دهید و هر لایه را تماشا کنید: به کدام وصله‌ها توجه می‌کند و ویژگی‌هایش چگونه رشد می‌کنند
 Shown directions explain {}% of the spread	جهت‌های نمایش‌داده‌شده {}٪ از پراکندگی را توضیح می‌دهند
 Singular values (largest first)	مقادیر تکین (بزرگ‌ترین اول)
 Size of the residual stream after each layer, for the token on stage	اندازهٔ جریان باقی‌مانده پس از هر لایه، برای توکنی که روی صحنه است
@@ -474,7 +474,7 @@ Type anything: each coloured piece is one token, the unit the model reads and wr
 Using the app's tools	در حال استفاده از ابزارهای برنامه
 Values	مقادیر
 Version {}	نسخهٔ {}
-Vision encoder	Vision encoder
+Vision encoder	رمزگذار بینایی
 WHAT IT HEARS · log-mel spectrogram, 30 s window	آنچه می‌شنود · طیف‌نگاره log-mel، پنجره ۳۰ ثانیه‌ای
 WOULD SAY	خواهد گفت
 Warm-up run	اجرای گرم‌کردن
@@ -532,8 +532,8 @@ easier grade-school science questions	سؤال‌های علوم دبستانی 
 embed	embed
 every layer	همهٔ لایه‌ها
 expected {} · got {}	انتظار {} · دریافت {}
-expert {}	expert ‏{}
-expert {} vs {}: {}	expert ‏{} در برابر {}: {}
+expert {}	متخصص ‏{}
+expert {} vs {}: {}	متخصص ‏{} در برابر {}: {}
 feature size	اندازهٔ ویژگی
 feed-forward	feed-forward
 follow	دنبال کن
@@ -543,7 +543,7 @@ grade-school maths word problems (exact final number)	مسائل کلامی ری
 grade-school science questions that need reasoning	سؤال‌های علوم دبستانی که استدلال می‌خواهند
 guesses	حدس‌ها
 head {}	هد {}
-head {}: “{}” → “{}”  {}%	head ‏{}: «{}» → «{}»  {}٪
+head {}: “{}” → “{}”  {}%	هد {}: «{}» → «{}»  {}٪
 hover a row for detail	برای جزئیات نشانگر را روی یک سطر ببرید
 in the prompt	در پرامپت
 include what is on screen	آنچه روی صفحه است هم فرستاده شود
@@ -554,7 +554,7 @@ labels	برچسب‌ها
 last {} s	{} ثانیه اخیر
 layer	لایه
 layer {}	لایهٔ {}
-layer {}, expert {}: {}% on average	لایه {}، expert ‏{}: به‌طور میانگین {}٪
+layer {}, expert {}: {}% on average	لایه {}، متخصص ‏{}: به‌طور میانگین {}٪
 layer {}, head {}	لایهٔ {}، هد {}
 layer {}, head {}\nputs {}% on one token	لایهٔ {}، هد {}\n{}٪ را روی یک توکن می‌گذارد
 layer {}, “{}”: {}% recovered	لایه {}، «{}»: {}٪ بازیابی شد
@@ -634,7 +634,7 @@ yes/no questions about a passage	سؤال‌های بله/خیر دربارهٔ 
 {} / {} TOKENS	{} / {} توکن
 {} WRITING	{} در حال نوشتن
 {} bits	{} بیت
-{} experts per layer, {} chosen for each token.	{} expert در هر لایه، {} برای هر توکن انتخاب می‌شود.
+{} experts per layer, {} chosen for each token.	{} متخصص در هر لایه، {} برای هر توکن انتخاب می‌شود.
 {} layers	{} لایه
 {} layers · each step touches every one	{} لایه · هر گام از همه می‌گذرد
 {} ms / step	{} ms / گام
@@ -673,7 +673,7 @@ yes/no questions about a passage	سؤال‌های بله/خیر دربارهٔ 
 “{}” reads “{}”: {}%	«{}»، «{}» را می‌خواند: {}٪
 “{}” {}% sure\nalso weighed: {}	«{}» {}٪ مطمئن\nموارد سنجیده‌شده دیگر: {}
 “{}” · {}% sure · heard at {} s	«{}» · {}٪ مطمئن · شنیده‌شده در ثانیه {}
-“{}” → expert {}: {}%	«{}» → expert ‏{}: {}٪
+“{}” → expert {}: {}%	«{}» → متخصص ‏{}: {}٪
 ⌘O open a model · ⌘1–9 jump to a view · ⌘J show or hide the assistant · in Live: space play/pause, ← → step, 1–4 switch views	⁦⌘O⁩ باز کردن مدل · ⁦⌘1–9⁩ رفتن به یک نما · ⁦⌘J⁩ نمایش یا پنهان کردن دستیار · در نمای زنده: فاصله پخش/مکث، ← → گام، 1–4 تغییر نما
 ● Engine ready	● موتور آماده است
 ● Ready	● آماده
@@ -6665,7 +6665,7 @@ writes something else	چیز دیگری می‌نویسد
 rotary positions	موقعیت‌های چرخشی
 learned positions	موقعیت‌های آموخته‌شده
 distance bias (ALiBi)	سوگیری فاصله (ALiBi)
-attention sinks	چاهک‌های توجه
+attention sinks	حفره‌های توجه
 state-space mixer (Mamba)	آمیزندهٔ فضای حالت (Mamba)
 recurrent mixer with a state per channel	آمیزندهٔ بازگشتی با یک حالت برای هر کانال
 short convolution mixer	آمیزندهٔ کانولوشن کوتاه
@@ -6674,7 +6674,7 @@ norms before and after each block	نرمال‌سازی پیش و پس از هر
 norm after each block (post-norm)	نرمال‌سازی پس از هر بلوک (post-norm)
 norm before each block (pre-norm)	نرمال‌سازی پیش از هر بلوک (pre-norm)
 no block norms	بدون نرمال‌سازی بلوک
-{} experts, {} per token	{} expert، {} به ازای هر توکن
+{} experts, {} per token	{} متخصص، {} به ازای هر توکن
 Direct path: token embeddings through the layer's own norm (exact for the first layer, an approximation above it).	مسیر مستقیم: تعبیهٔ توکن‌ها از راه نرمال‌سازی خود لایه (برای لایهٔ نخست دقیق، بالاتر از آن تقریبی).
 Clusters of what the neurons write: W_down columns against a sample of unembedding rows, k-means by cosine.	خوشه‌های آنچه نورون‌ها می‌نویسند: ستون‌های W_down در برابر نمونه‌ای از ردیف‌های unembedding، k-means بر اساس کسینوس.
 Strongest activations over a small built-in corpus (48 sentences); not the neuron's whole behaviour.	قوی‌ترین فعال‌سازی‌ها روی یک پیکرهٔ داخلی کوچک (۴۸ جمله)؛ نه همهٔ رفتار نورون.
@@ -10590,7 +10590,7 @@ Experiment Ledger & Side-by-Side Comparator	دفتر کل آزمایش و مقا
 Experiment Ledger (pick up to 2)	دفتر کل آزمایش (تا 2 مورد انتخاب کنید)
 Expert utilization heatmap & dead-expert alerts	نقشهٔ حرارتی بهره‌وری متخصص‌ها و هشدار متخصص غیرفعال
 Explore Cora, MUTAG, and custom graph checkpoints	کاوش نقطه‌های ذخیرهٔ Cora، MUTAG و گراف‌های سفارشی
-Explore Model Zoo	کاوش Model Zoo
+Explore Model Zoo	کاوش مجموعهٔ مدل‌ها
 Explore a full spatial tower of embeddings, attention heads, MLPs, and live activation elevators — also in VR/AR.	کاوش یک برج فضایی کامل از تعبیه‌ها، هدهای توجه، MLPها و بالابرهای فعال‌سازی زنده — همچنین در VR/AR.
 Explore how AI models compute — interactive formulas, step-by-step layer math, core concepts, and physics-informed networks.	کاوش نحوه محاسبه مدل‌های AI — فرمول‌های تعاملی، ریاضی لایه‌به‌لایه، مفاهیم پایه و شبکه‌های آگاه به فیزیک.
 Explore how fine-tuning updates weight subspaces, shifts token probabilities, and reshapes internal geometry step by step.	کاوش گام‌به‌گام چگونگی به‌روزرسانی زیرفضاهای وزن، جابه‌جایی احتمال توکن‌ها و تغییر هندسه داخلی در تنظیم دقیق.
@@ -10862,14 +10862,14 @@ Observe how steering shifts probabilities across layers	مشاهده چگونگ�
 One AdamW Training Step	یک گام آموزش AdamW
 One-click OpenAI-compatible local endpoint & MCP launch	راه‌اندازی یک‌کلیکی نقطهٔ پایانی محلی سازگار با OpenAI و MCP
 One-click export to clean Markdown for Hugging Face	خروجی یک‌کلیکی به Markdown تمیز برای Hugging Face
-One-click jump into Model MRI or Edit surgery	پرش یک‌کلیکی به Model MRI یا جراحی Edit
+One-click jump into Model MRI or Edit surgery	با یک کلیک به MRI مدل یا جراحی ویرایش بروید
 Open 3-D Structure studio & pLDDT viewer	بازکردن استودیوی ساختار سه‌بعدی و نمایشگر pLDDT
 Open Ask AI panel	بازکردن پنل «از AI بپرسید»
 Open Benchmark	بازکردن بنچمارک
 Open Datasets 3-D	بازکردن مجموعه‌داده‌های سه‌بعدی
 Open Fine-Tune & Train	بازکردن تنظیم دقیق و آموزش
 Open Model (Full)	بازکردن مدل (کامل)
-Open Model Zoo	بازکردن Model Zoo
+Open Model Zoo	مجموعهٔ مدل‌ها
 Open Model…	بازکردن مدل…
 Open Quantise & Convert	بازکردن کوانتیزاسیون و تبدیل
 Open a language model above to enable Estimate & Start.	بالا یک مدل زبان باز کنید تا «برآورد و شروع» فعال شود.
@@ -10887,7 +10887,7 @@ Optimisation & Info (2)	بهینه‌سازی و اطلاعات (2)
 Optimiser · Batch	بهینه‌ساز · بچ
 Original full-precision model…	مدل اصلی تمام‌دقت…
 Original model files are never modified in place — ModelDive always writes a clean copy.	فایل‌های اصلی مدل هرگز درجا تغییر نمی‌کنند — ModelDive همیشه یک کپی تمیز می‌نویسد.
-Original p(token)	اصلی p(token)
+Original p(token)	p(token) اصلی
 Other apps & OS	سایر برنامه‌ها و سیستم‌عامل
 Other apps use most RAM — close tabs for big models	سایر برنامه‌ها بیشتر RAM را مصرف می‌کنند — برای مدل‌های بزرگ تب‌ها را ببندید
 Output File	فایل خروجی
@@ -10968,7 +10968,7 @@ Quantisation preset	پیش‌تنظیم کوانتیزاسیون
 Quantise a model	کوانتیزاسیون یک مدل
 Quantised .gguf / MLX / HF model…	مدل کوانتیزه‌شده ‎.gguf / MLX / HF…
 Quantised model to verify…	مدل کوانتیزه‌شده برای راستی‌آزمایی…
-Quantised q(token)	کوانتیزه‌شده q(token)
+Quantised q(token)	q(token) کوانتیزه‌شده
 Quantization savings preview for Q4, Q8 & FP16	پیش‌نمایش صرفه‌جویی کوانتیزاسیون برای Q4، Q8 و FP16
 Query any PDB or UniProt ID	پرس‌وجوی هر شناسهٔ PDB یا UniProt
 RAM nearly full — prefer 4-bit or smaller models	RAM تقریباً پر است — مدل‌های 4-bit یا کوچک‌تر را ترجیح دهید
@@ -11229,7 +11229,7 @@ WEIGHT TENSORS	تنسورهای وزن
 Walk inside the entire neural network in 3-D	قدم زدن درون کل شبکهٔ عصبی در فضای سه‌بعدی
 Walk, pinch & inspect in 3-D	قدم‌زدن، نیشگون و بررسی در سه‌بعدی
 Watch AdamW weights morph over 40 steps and tune LoRA rank r / α	تغییر شکل وزن‌های AdamW در 40 گام و تنظیم رتبه r / α در LoRA را ببینید
-Watch Mixture-of-Experts pick specialists per token	ببینید Mixture-of-Experts چگونه متخصص‌ها را برای هر توکن انتخاب می‌کند
+Watch Mixture-of-Experts pick specialists per token	ببینید آمیزهٔ متخصصان چگونه برای هر توکن متخصص انتخاب می‌کند
 Watch SSM / Mamba memory states compress history	ببینید حالت‌های حافظهٔ SSM / Mamba چگونه تاریخچه را فشرده می‌کنند
 Watch fixed-prompt text improve or inspect validation accuracy & saved weights.	بهبود متن با پرامپت ثابت را ببینید یا دقت اعتبارسنجی و وزن‌های ذخیره‌شده را بررسی کنید.
 Watch gradients, loss curves & representations form	شکل‌گیری گرادیان‌ها، منحنی‌های زیان و بازنمایی‌ها را ببینید

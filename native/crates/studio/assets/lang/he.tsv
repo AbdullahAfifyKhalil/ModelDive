@@ -6662,7 +6662,7 @@ writes something else	כותב משהו אחר
 rotary positions	מיקומים סיבוביים
 learned positions	מיקומים נלמדים
 distance bias (ALiBi)	הטיית מרחק (ALiBi)
-attention sinks	בולעני קשב
+attention sinks	בורות קשב
 state-space mixer (Mamba)	מערבל מרחב מצבים (Mamba)
 recurrent mixer with a state per channel	מערבל נשנה עם מצב לכל ערוץ
 short convolution mixer	מערבל קונבולוציה קצרה

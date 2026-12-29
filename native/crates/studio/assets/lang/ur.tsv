@@ -43,7 +43,7 @@ Built in Rust, with no third-party code: its own engine, file readers, chat temp
 Bytes read per generated token	ہر بنائے گئے ٹوکن پر پڑھے گئے بائٹس
 CHOICES	انتخاب
 CONFIDENCE	اعتماد
-CROSS-ATTENTION · target rows × source columns	CROSS-ATTENTION · ہدف قطاریں × ماخذ کالم
+CROSS-ATTENTION · target rows × source columns	کراس توجہ · ہدف قطاریں × ماخذ کالم
 Cache for {} tokens	{} ٹوکنز کے لیے کیش
 Changed tensors	تبدیل شدہ ٹینسر
 Chat	چیٹ
@@ -58,12 +58,12 @@ Choose a tensor	ایک ٹینسر منتخب کریں
 Choose…	منتخب کریں…
 Classifying heads	ہیڈز کی درجہ بندی ہو رہی ہے
 Clean answer	صاف جواب
-Clean prompt	صاف prompt
+Clean prompt	صاف پرامپٹ
 Colour tokens by confidence	ٹوکنز کو اعتماد کے مطابق رنگیں
 Compare	موازنہ کریں
 Compare with another…	کسی اور سے موازنہ کریں…
 Comparing	موازنہ ہو رہا ہے
-Comparing the experts	experts کا موازنہ ہو رہا ہے
+Comparing the experts	ماہرین کا موازنہ ہو رہا ہے
 Condition number	کنڈیشن نمبر
 Connected ({} models), but “{}” is not among them.	منسلک ({} ماڈل)، لیکن “{}” ان میں شامل نہیں۔
 Connected. {} models available.	منسلک۔ {} ماڈل دستیاب ہیں۔
@@ -87,13 +87,13 @@ Does not fit in the memory free right now: parts will be read from disk as they 
 Double-click a point, or search, to see its nearest tokens.	کسی نقطے پر ڈبل کلک کریں، یا تلاش کریں، تاکہ اس کے قریب ترین ٹوکن نظر آئیں۔
 ENCODER · mean frame size after each layer	انکوڈر · ہر لیئر کے بعد فریم کا اوسط سائز
 ENCODER · self-attention, last layer	انکوڈر · خود توجہ، آخری لیئر
-EXPERTS	EXPERTS
+EXPERTS	ماہرین
 Each attention head has a job. This probe reads a run of random tokens twice and measures, for every head, how much it looks one token back (previous token), at the token after the earlier copy (induction), at the earlier copy itself (duplicate), or at the very first token (a resting "sink").	توجہ کے ہر ہیڈ کا ایک کام ہوتا ہے۔ یہ جانچ بے ترتیب ٹوکنز کی ایک لڑی کو دو بار پڑھتی ہے اور ہر ہیڈ کے لیے ناپتی ہے کہ وہ کتنا ایک ٹوکن پیچھے دیکھتا ہے (پچھلا ٹوکن)، پچھلی نقل کے بعد والے ٹوکن کو (استقرائی)، خود پچھلی نقل کو (دہرایا ٹوکن)، یا بالکل پہلے ٹوکن کو (جہاں توجہ بے کام ٹھہرتی ہے، یعنی “سنک”)۔
 Each cell is the average size of the weights in one block of the matrix. Bright stripes are rows or columns that carry more weight.	ہر خانہ میٹرکس کے ایک بلاک میں وزنوں کا اوسط سائز ہے۔ روشن دھاریاں وہ قطاریں یا کالم ہیں جن میں زیادہ وزن ہے۔
 Each row is a layer, each column a position in the prompt. A cell shows the token that layer would predict next, shaded by how sure it is.	ہر قطار ایک لیئر ہے، ہر کالم پرامپٹ میں ایک مقام۔ خانہ وہ ٹوکن دکھاتا ہے جس کی وہ لیئر اگلی پیش گوئی کرے گی، جتنا یقین ہو اتنا گہرا سایہ۔
 Effective rank	مؤثر رینک
 Eigenvalue spread (log scale) — heavy right tails mean well-trained layers	Eigenvalue کا پھیلاؤ (لاگ اسکیل) — دائیں طرف کی بھاری دُم اچھی تربیت یافتہ لیئرز کی علامت ہے
-Embeddings	Embeddings
+Embeddings	ایمبیڈنگز
 Encoder layer {} of {}	انکوڈر لیئر {} / {}
 Encoding the sentence	جملہ انکوڈ ہو رہا ہے
 Endpoint latency	Endpoint لیٹنسی
@@ -106,7 +106,7 @@ Every tensor is read once. Problems are listed first; the chart shows how a meas
 Every token as a point: tokens the model treats alike sit close together	ہر ٹوکن ایک نقطے کے طور پر: جن ٹوکنز کو ماڈل ایک جیسا سمجھتا ہے، وہ قریب قریب ہوتے ہیں
 Every weight matrix: its shape and type, its values, a picture of it and its spectrum	ہر وزن میٹرکس: اس کی شکل اور قسم، اس کی قدریں، اس کی تصویر اور اس کا اسپیکٹرم
 Excess kurtosis (tails)	اضافی kurtosis (دُمیں)
-Expert use per layer (rows: layers, columns: experts)	ہر لیئر میں experts کا استعمال (قطاریں: لیئرز، کالم: experts)
+Expert use per layer (rows: layers, columns: experts)	ہر لیئر میں ماہرین کا استعمال (قطاریں: لیئرز، کالم: ماہرین)
 Experts	ماہرین
 Explain	وضاحت کریں
 Explain how attention works in one paragraph.	ایک پیراگراف میں سمجھائیں کہ توجہ (attention) کیسے کام کرتی ہے۔
@@ -127,8 +127,8 @@ Fits in memory with room to spare.	میموری میں آرام سے سما جا
 Flat	سپاٹ
 Follow the system, or always light or dark.	سسٹم کے مطابق، یا ہمیشہ ہلکا، یا ہمیشہ گہرا۔
 Following every token	ہر ٹوکن کا پیچھا ہو رہا ہے
-For mixture-of-experts models: where the experts are and how alike they are	mixture-of-experts ماڈلز کے لیے: experts کہاں ہیں اور وہ آپس میں کتنے ملتے جلتے ہیں
-For mixture-of-experts models: which experts each token is sent to	mixture-of-experts ماڈلز کے لیے: ہر ٹوکن کن experts کو بھیجا جاتا ہے
+For mixture-of-experts models: where the experts are and how alike they are	ماہرین کے امتزاج والے ماڈلز کے لیے: ماہرین کہاں ہیں اور وہ آپس میں کتنے ملتے جلتے ہیں
+For mixture-of-experts models: which experts each token is sent to	ماہرین کے امتزاج والے ماڈلز کے لیے: ہر ٹوکن کن ماہرین کو بھیجا جاتا ہے
 For the next token, how much each layer's attention and feed-forward output raised (orange) or lowered (blue) its score, read through the output head.	اگلے ٹوکن کے لیے، ہر لیئر کے توجہ اور فیڈ فارورڈ آؤٹ پٹ نے اس کا اسکور کتنا بڑھایا (نارنجی) یا گھٹایا (نیلا)، آؤٹ پٹ ہیڈ کے ذریعے پڑھا گیا۔
 Forget	بھول جائیں
 Format	فارمیٹ
@@ -142,7 +142,7 @@ Generation speed limit from bandwidth	بینڈوڈتھ کی بنیاد پر جن
 Give both answers	دونوں جواب دیں
 Go	چلائیں
 HEAD FOCUS	ہیڈ فوکس
-HEADS	HEADS
+HEADS	ہیڈز
 HEAT	حرارت
 Half	نصف
 Hardware	ہارڈویئر
@@ -150,15 +150,15 @@ Heads	ہیڈز
 Health	صحت
 Held in memory when loaded	لوڈ ہونے پر میموری میں
 How a model like this one is trained, in plain words, and the code to train or fine-tune it	ایسا ماڈل کیسے تربیت پاتا ہے، آسان الفاظ میں، اور اسے تربیت دینے یا fine-tune کرنے کا کوڈ
-How alike the experts are, per layer (mean cosine similarity)	ہر لیئر میں experts کتنے ملتے جلتے ہیں (اوسط cosine similarity)
-How different each expert is from the others	ہر expert باقیوں سے کتنا مختلف ہے
+How alike the experts are, per layer (mean cosine similarity)	ہر لیئر میں ماہرین کتنے ملتے جلتے ہیں (اوسط کوسائن مماثلت)
+How different each expert is from the others	ہر ماہر باقیوں سے کتنا مختلف ہے
 How fast Live plays tokens when it starts.	شروع ہونے پر لائیو منظر کتنی تیزی سے ٹوکنز دکھاتا ہے۔
 How it learns	یہ کیسے سیکھتا ہے
 How many cores the engine uses. Fewer leaves the computer more responsive. Applies the next time ModelDive starts.	انجن کتنے کور استعمال کرتا ہے۔ کم کور سے کمپیوٹر زیادہ رواں رہتا ہے۔ اگلی بار ModelDive شروع ہونے پر لاگو ہوتا ہے۔
 How many layers the logit lens reads at each step. More is slower.	لاجٹ لینز ہر قدم پر کتنی لیئرز پڑھتا ہے۔ زیادہ یعنی آہستہ۔
 How many recently opened models the start page lists.	آغاز کے صفحے پر حال ہی میں کھولے گئے کتنے ماڈل دکھائے جائیں۔
 How much attention each patch receives from all the others in this layer, averaged. Bright patches are what the model is 'looking at'.	اس لیئر میں ہر پیچ کو باقی سب سے اوسطاً کتنی توجہ ملتی ہے۔ روشن پیچز وہ ہیں جنہیں ماڈل ‘دیکھ رہا’ ہے۔
-How often each expert is chosen in each layer, and, for one layer, which experts every token goes to.	ہر لیئر میں ہر expert کتنی بار چنا جاتا ہے، اور ایک لیئر کے لیے، ہر ٹوکن کن experts کے پاس جاتا ہے۔
+How often each expert is chosen in each layer, and, for one layer, which experts every token goes to.	ہر لیئر میں ہر ماہر کتنی بار چنا جاتا ہے، اور ایک لیئر کے لیے، ہر ٹوکن کن ماہرین کے پاس جاتا ہے۔
 How surprised the model is by a text, token by token (lower is better)	کسی متن پر ماڈل کتنا حیران ہوتا ہے، ٹوکن بہ ٹوکن (کم بہتر ہے)
 How surprised the model is by a text: lower is better. Also bits per byte, comparable across tokenizers.	کسی متن پر ماڈل کتنا حیران ہوتا ہے: کم بہتر ہے۔ ساتھ میں فی بائٹ بٹس، جو مختلف tokenizers کے درمیان قابلِ موازنہ ہیں۔
 How text is cut into the pieces the model reads	متن کو ان ٹکڑوں میں کیسے کاٹا جاتا ہے جنہیں ماڈل پڑھتا ہے
@@ -192,7 +192,7 @@ Layer guesses	لیئرز کے اندازے
 Layer {}	لیئر {}
 Layer {} of {}	لیئر {} / {}
 Layer {}, head {}	لیئر {}، ہیڈ {}
-Layer {}: expert × expert similarity (click a bar above)	لیئر {}: expert × expert مماثلت (اوپر کسی بار پر کلک کریں)
+Layer {}: expert × expert similarity (click a bar above)	لیئر {}: ماہر × ماہر مماثلت (اوپر کسی بار پر کلک کریں)
 Layer {}: router weight per token (click a row above)	لیئر {}: ہر ٹوکن کا راؤٹر وزن (اوپر کسی قطار پر کلک کریں)
 Layers	لیئرز
 Leaderboard	لیڈر بورڈ
@@ -204,7 +204,7 @@ Light	ہلکا
 List models	ماڈلز کی فہرست
 List three uses of a transformer model.	ٹرانسفارمر ماڈل کے تین استعمال بتائیں۔
 Listen	سنیں
-Listening: spectrogram	سن رہا ہے: spectrogram
+Listening: spectrogram	سن رہا ہے: اسپیکٹروگرام
 Listing models	ماڈلز کی فہرست لی جا رہی ہے
 Live	لائیو
 Live & recording	لائیو منظر اور ریکارڈنگ
@@ -245,12 +245,12 @@ No attention	توجہ نہیں
 No attention in this layer	اس لیئر میں توجہ نہیں
 No broken values, empty tensors or extreme outliers.	کوئی خراب قدر، خالی ٹینسر یا انتہائی غیر معمولی قدر نہیں۔
 No embedding table	ایمبیڈنگ جدول نہیں
-No experts	کوئی experts نہیں
-No layer of this model reported router choices.	اس ماڈل کی کسی لیئر نے router کے انتخاب نہیں بتائے۔
+No experts	کوئی ماہر نہیں
+No layer of this model reported router choices.	اس ماڈل کی کسی لیئر نے راؤٹر کے انتخاب نہیں بتائے۔
 No model open	کوئی ماڈل کھلا نہیں
 No problems found	کوئی مسئلہ نہیں ملا
 No request succeeded.	کوئی درخواست کامیاب نہیں ہوئی۔
-No routing recorded	کوئی routing درج نہیں
+No routing recorded	کوئی روٹنگ درج نہیں
 No shared tensor matches.	کوئی مشترک ٹینسر مطابقت نہیں رکھتا۔
 No spectrum	اسپیکٹرم نہیں
 No tensor matches	کوئی ٹینسر مطابقت نہیں رکھتا
@@ -337,12 +337,12 @@ Reset settings	ترتیبات ری سیٹ کریں
 Results so far	اب تک کے نتائج
 Route	راستہ
 Routes: GET /v1/models · POST /v1/chat/completions · POST /v1/completions (streaming and logprobs) · POST /tokenize · POST /detokenize · GET /health. One request runs at a time; the rest wait their turn.	راستے: GET /v1/models · POST /v1/chat/completions · POST /v1/completions (streaming اور logprobs) · POST /tokenize · POST /detokenize · GET /health۔ ایک وقت میں ایک درخواست چلتی ہے؛ باقی اپنی باری کا انتظار کرتی ہیں۔
-Routing	Routing
+Routing	روٹنگ
 Run	چلائیں
 Run the model on “The capital of France is” and show me where it decides the answer.	ماڈل کو “The capital of France is” پر چلائیے اور دکھائیے کہ یہ جواب کہاں طے کرتا ہے۔
 Run the open model behind an OpenAI-compatible API on this computer, for other apps and evaluation tools	کھلے ماڈل کو اس کمپیوٹر پر OpenAI سے مطابقت رکھنے والی API کے پیچھے چلائیں، دوسری ایپس اور جانچ کے ٹولز کے لیے
 Run {} of {}	رن {} / {}
-Running {} patched passes	{} patched پاس چل رہے ہیں
+Running {} patched passes	پیچ کیے ہوئے {} پاس چل رہے ہیں
 SERVING	SERVING
 SOURCE · heat shows what the chosen target token reads	ماخذ · حرارت دکھاتی ہے کہ منتخب ہدف ٹوکن کیا پڑھتا ہے
 SPEED	رفتار
@@ -355,7 +355,7 @@ Scoring every head	ہر ہیڈ کو اسکور کیا جا رہا ہے
 Scoring every token	ہر ٹوکن کو اسکور کیا جا رہا ہے
 Scoring every token of the text	متن کے ہر ٹوکن کو اسکور کیا جا رہا ہے
 See	دیکھیں
-Seed	Seed
+Seed	سیڈ
 Seen as: {}	پہچانا گیا: {}
 Send	بھیجیں
 Send a description of the current view along with your question.	اپنے سوال کے ساتھ موجودہ منظر کی تفصیل بھی بھیجیں۔
@@ -471,8 +471,8 @@ Type anything: each coloured piece is one token, the unit the model reads and wr
 Using the app's tools	ایپ کے ٹولز استعمال ہو رہے ہیں
 Values	قدریں
 Version {}	ورژن {}
-Vision encoder	Vision encoder
-WHAT IT HEARS · log-mel spectrogram, 30 s window	یہ کیا سنتا ہے · log-mel spectrogram، 30 s ونڈو
+Vision encoder	وژن انکوڈر
+WHAT IT HEARS · log-mel spectrogram, 30 s window	یہ کیا سنتا ہے · log-mel اسپیکٹروگرام، 30 s ونڈو
 WOULD SAY	یہ کہے گا
 Warm-up run	وارم اپ رن
 Watch the model think in real time: where each token lives, what it attends to, what every layer guesses	ماڈل کو حقیقی وقت میں سوچتے دیکھیں: ہر ٹوکن کہاں ہے، وہ کس پر توجہ دیتا ہے، ہر لیئر کیا اندازہ لگاتی ہے
@@ -512,12 +512,12 @@ also ask {} {} the same questions (compare)	{} {} سے بھی یہی سوالا�
 also weighed: {}	ان پر بھی غور کیا: {}
 at once	ایک ساتھ
 attends within windows	ونڈوز کے اندر توجہ دیتی ہے
-attention	attention
+attention	توجہ
 attention sink	توجہ سنک
 choose a picture and press Look	ایک تصویر منتخب کریں اور دیکھیں دبائیں
 choose a recording and press Listen	ایک ریکارڈنگ منتخب کریں اور سنیں دبائیں
 choose the sensible ending of an everyday scene	کسی روزمرہ منظر کا معقول انجام منتخب کریں
-context	context
+context	سیاق
 context already in	پہلے سے موجود سیاق
 could not run curl: {}	curl نہیں چلا سکا: {}
 critical	سنگین
@@ -529,8 +529,8 @@ easier grade-school science questions	اسکول کی سائنس کے آسان �
 embed	embed
 every layer	ہر لیئر
 expected {} · got {}	متوقع {} · ملا {}
-expert {}	expert {}
-expert {} vs {}: {}	expert {} بمقابلہ {}: {}
+expert {}	ماہر {}
+expert {} vs {}: {}	ماہر {} بمقابلہ {}: {}
 feature size	فیچر سائز
 feed-forward	feed-forward
 follow	پیچھا کریں
@@ -540,9 +540,9 @@ grade-school maths word problems (exact final number)	اسکول کی ریاضی
 grade-school science questions that need reasoning	اسکول کی سائنس کے سوالات جن میں استدلال درکار ہے
 guesses	اندازے
 head {}	ہیڈ {}
-head {}: “{}” → “{}”  {}%	head {}: “{}” → “{}”  {}%
+head {}: “{}” → “{}”  {}%	ہیڈ {}: “{}” → “{}”  {}%
 hover a row for detail	تفصیل کے لیے کسی قطار پر پوائنٹر لے جائیں
-in the prompt	prompt میں
+in the prompt	پرامپٹ میں
 include what is on screen	اسکرین پر جو ہے وہ بھی شامل کریں
 induction	انڈکشن
 it stopped unexpectedly	یہ غیر متوقع طور پر رک گیا
@@ -551,7 +551,7 @@ labels	لیبل
 last {} s	پچھلے {} s
 layer	لیئر
 layer {}	لیئر {}
-layer {}, expert {}: {}% on average	لیئر {}، expert {}: اوسطاً {}%
+layer {}, expert {}: {}% on average	لیئر {}، ماہر {}: اوسطاً {}%
 layer {}, head {}	لیئر {}، ہیڈ {}
 layer {}, head {}\nputs {}% on one token	لیئر {}، ہیڈ {}\nایک ٹوکن پر {}% دیتا ہے
 layer {}, “{}”: {}% recovered	لیئر {}، “{}”: {}% واپس آیا
@@ -631,7 +631,7 @@ yes/no questions about a passage	کسی اقتباس کے بارے میں ہاں
 {} / {} TOKENS	{} / {} ٹوکن
 {} WRITING	{} لکھ رہا ہے
 {} bits	{} بٹس
-{} experts per layer, {} chosen for each token.	ہر لیئر میں {} experts، ہر ٹوکن کے لیے {} چنے جاتے ہیں۔
+{} experts per layer, {} chosen for each token.	ہر لیئر میں {} ماہرین، ہر ٹوکن کے لیے {} چنے جاتے ہیں۔
 {} layers	{} لیئرز
 {} layers · each step touches every one	{} لیئرز · ہر مرحلہ سب سے گزرتا ہے
 {} ms / step	{} ms / مرحلہ
@@ -661,7 +661,7 @@ yes/no questions about a passage	کسی اقتباس کے بارے میں ہاں
 {}: problem {} of {}	{}: سوال {} / {}
 {}: question {} of {} · {} right so far	{}: سوال {} / {} · اب تک {} درست
 {}: {} parameters, {}	{}: {} پیرامیٹرز، {}
-{}: {}% of the attention	{}: attention کا {}%
+{}: {}% of the attention	{}: توجہ کا {}%
 {}\n\nexpected: {}\nanswered: {}	{}\n\nمتوقع: {}\nجواب دیا: {}
 {}\nrow {} · length {}	{}\nقطار {} · لمبائی {}
 “{}”  THROUGH {} LAYERS	“{}”  {} لیئرز سے گزرتے ہوئے
@@ -670,7 +670,7 @@ yes/no questions about a passage	کسی اقتباس کے بارے میں ہاں
 “{}” reads “{}”: {}%	“{}”، “{}” کو پڑھتا ہے: {}%
 “{}” {}% sure\nalso weighed: {}	“{}” {}% یقینی\nان پر بھی غور کیا: {}
 “{}” · {}% sure · heard at {} s	“{}” · {}% یقینی · {} s پر سنا گیا
-“{}” → expert {}: {}%	“{}” → expert {}: {}%
+“{}” → expert {}: {}%	“{}” → ماہر {}: {}%
 ⌘O open a model · ⌘1–9 jump to a view · ⌘J show or hide the assistant · in Live: space play/pause, ← → step, 1–4 switch views	⁦⌘O⁩ ماڈل کھولیں · ⁦⌘1–9⁩ کسی منظر پر جائیں · ⁦⌘J⁩ اسسٹنٹ دکھائیں یا چھپائیں · Live میں: اسپیس چلائیں/روکیں، ← → مرحلہ، 1–4 منظر بدلیں
 ● Engine ready	● انجن تیار
 ● Ready	● تیار
@@ -10375,7 +10375,7 @@ Architecture Designer edit	آرکیٹیکچر ڈیزائنر ترمیم
 Architecture Flow · {}	آرکیٹیکچر فلو · {}
 Ask AI about this screen	اس اسکرین کے بارے میں AI سے پوچھیں
 Ask the assistant (⌘J) to watch prompts, tool calls, cache hits & costs appear live — or open a sample trace right now:	اسسٹنٹ (⌘J) سے پوچھیں تاکہ پرامپٹس، ٹول کالز، کیش ہٹس اور لاگت لائیو دیکھیں — یا ابھی نمونہ ٹریس کھولیں:
-Attention · MLP · LoRA · Embeddings	Attention · MLP · LoRA · Embeddings
+Attention · MLP · LoRA · Embeddings	توجہ · MLP · LoRA · ایمبیڈنگز
 Audit tensors, weights, safety & benchmark health	ٹینسرز، وزن، سیفٹی اور بینچ مارک صحت کا آڈٹ کریں
 Audit the numerical stability of every tensor to catch corrupted checkpoints, exploding norms, or bad quantizations.	خراب چیک پوائنٹس، حد سے بڑھتے نارمز یا ناقص کوانٹائزیشن پکڑنے کے لیے ہر ٹینسر کا عددی استحکام جانچیں۔
 Auditable provenance report for reproducible research	قابلِ اعادہ تحقیق کے لیے قابلِ آڈٹ ماخذ رپورٹ
@@ -11006,7 +11006,7 @@ Results save automatically to Paper Figures & Compare	نتائج خودکار ط
 Retrieve the dataset rows whose embeddings and gradients align most strongly with any model output or failure case.	وہ ڈیٹاسیٹ قطاریں نکالیں جن کی ایمبیڈنگز اور گریڈیئنٹس کسی ماڈل آؤٹ پٹ یا ناکامی کے کیس سے سب سے زیادہ میل کھاتے ہیں۔
 RoPE Rotation	RoPE گردش
 RoPE relativity · E(3) molecular GNNs	RoPE اضافیت · E(3) مالیکیولر GNNs
-RoPE · Audio STFT · Neural Operators	RoPE · Audio STFT · نیورل آپریٹرز
+RoPE · Audio STFT · Neural Operators	RoPE · آڈیو STFT · نیورل آپریٹرز
 Rolling out the spectral operator and Hamiltonian orbits	اسپیکٹرل آپریٹر اور Hamiltonian مداروں کا اجرا
 Run (bf16): {}	چلائیں (bf16): {}
 Run Audit	آڈٹ چلائیں
@@ -11226,7 +11226,7 @@ WEIGHT TENSORS	وزن ٹینسرز
 Walk inside the entire neural network in 3-D	3D میں پورے نیورل نیٹ ورک کے اندر چلیں
 Walk, pinch & inspect in 3-D	3D میں چلیں، پنچ کریں اور معائنہ کریں
 Watch AdamW weights morph over 40 steps and tune LoRA rank r / α	40 مراحل میں AdamW وزنوں کو بدلتے دیکھیں اور LoRA رینک r / α ٹیون کریں
-Watch Mixture-of-Experts pick specialists per token	دیکھیں کہ Mixture-of-Experts فی ٹوکن ماہرین کیسے چنتا ہے
+Watch Mixture-of-Experts pick specialists per token	دیکھیں کہ ماہرین کا امتزاج ہر ٹوکن کے لیے ماہر کیسے چنتا ہے
 Watch SSM / Mamba memory states compress history	دیکھیں کہ SSM / Mamba میموری حالتیں تاریخ کیسے سمیٹتی ہیں
 Watch fixed-prompt text improve or inspect validation accuracy & saved weights.	مقررہ پرامپٹ متن کو بہتر ہوتے دیکھیں یا ویلیڈیشن درستگی اور محفوظ وزنوں کا معائنہ کریں۔
 Watch gradients, loss curves & representations form	گریڈیئنٹس، لاس خطوط اور نمائندگیاں بنتے دیکھیں

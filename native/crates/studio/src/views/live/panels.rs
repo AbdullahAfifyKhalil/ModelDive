@@ -13,14 +13,14 @@ impl LiveView {
         let model = &engine.model;
         let doubt = self.head().filter(|&h| h >= self.prompt_len).map(|h| trf("{} bits", &[&format!("{:.2}", self.tokens[h].entropy)])).unwrap_or("—".into());
         let items = [
-            ("MODEL", model.model_type.clone()),
-            ("LAYERS", model.layers().to_string()),
-            if self.recurrent { ("STATE", util::bytes(model.blocks.iter().map(|b| b.state_floats()).sum::<usize>() as f64 * 4.0)) } else { ("HEADS", model.heads().to_string()) },
-            ("PROMPT", self.prompt_len.to_string()),
-            ("WRITTEN", answer.len().to_string()),
-            ("TOK/S", format!("{tps:.1}")),
-            ("DOUBT", doubt),
-            ("DRAW", format!("{:.1} ms", self.draw_ms)),
+            (mark("Model"), model.model_type.clone()),
+            (mark("Layers"), model.layers().to_string()),
+            if self.recurrent { (mark("State"), util::bytes(model.blocks.iter().map(|b| b.state_floats()).sum::<usize>() as f64 * 4.0)) } else { (mark("Heads"), model.heads().to_string()) },
+            (mark("Prompt"), self.prompt_len.to_string()),
+            (mark("Written"), answer.len().to_string()),
+            (mark("Speed"), format!("{tps:.1} tok/s")),
+            (mark("Doubt"), doubt),
+            (mark("Frame time"), format!("{:.1} ms", self.draw_ms)),
         ];
         let status = if self.stream.is_some() { mark("● thinking") } else if self.tokens.is_empty() { mark("ready") } else { mark("done") };
         let status_s = if self.stream.is_none() && model.max_positions > 0 && self.tokens.len() >= model.max_positions { tr("window full") } else { tr(status) };
@@ -33,6 +33,7 @@ impl LiveView {
         let right_limit = r.right() - actions_w.max(status_w);
         let mut x = r.x + 12.0;
         for (k, v) in items {
+            let k = &super::super::media::fact(k);
             let kw = ui.text_width(k, 9.5, Font::Mono);
             let vw = ui.text_width(&v, 10.5, Font::Mono);
             if x + kw + vw + 14.0 > right_limit {

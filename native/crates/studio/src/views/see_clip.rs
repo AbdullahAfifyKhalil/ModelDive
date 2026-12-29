@@ -333,12 +333,12 @@ impl SeeClip {
             self.start(model.clone());
         }
         let items = [
-            ("MODEL", model.kind.name().to_string()),
-            ("IMAGE", trf("{} layers", &[&model.vision.layers()])),
-            ("TEXT", trf("{} layers", &[&model.text.layers()])),
-            ("SPACE", model.embed_dim().to_string()),
-            ("SCALE", format!("{:.1}", model.logit_scale.exp())),
-            ("BIAS", model.logit_bias.map(|b| format!("{b:.2}")).unwrap_or("—".into())),
+            (mark("Model"), model.kind.name().to_string()),
+            (mark("Image"), trf("{} layers", &[&model.vision.layers()])),
+            (mark("Text"), trf("{} layers", &[&model.text.layers()])),
+            (mark("Embedding size"), model.embed_dim().to_string()),
+            (mark("Scale"), format!("{:.1}", model.logit_scale.exp())),
+            (mark("Bias"), model.logit_bias.map(|b| format!("{b:.2}")).unwrap_or("—".into())),
         ];
         let status = if self.job.is_some() { mark("● comparing") } else if self.answer.is_none() { mark("ready") } else { mark("done") };
         let inner = stage(ui, rest.pad(0.0, 8.0, 0.0, 0.0), &items, &tr(status), self.job.is_some());

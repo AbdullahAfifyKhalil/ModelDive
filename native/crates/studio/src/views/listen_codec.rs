@@ -149,12 +149,12 @@ impl ListenCodec {
         let bits = (model.codebook_size.max(2) as f32).log2();
         let co = self.coded.as_deref();
         let items = [
-            ("MODEL", format!("EnCodec · {} kHz", model.sampling_rate / 1000)),
-            ("CODEBOOKS", format!("{} × {}", model.quantizers(), model.codebook_size)),
-            ("FRAMES/S", format!("{fps:.0}")),
-            ("BITRATE", format!("{:.1} kbps", fps * bits * model.quantizers() as f32 / 1000.0)),
+            (mark("Model"), format!("EnCodec · {} kHz", model.sampling_rate / 1000)),
+            (mark("Codebooks"), format!("{} × {}", model.quantizers(), model.codebook_size)),
+            (mark("Frame rate"), format!("{fps:.0}")),
+            (mark("Bitrate"), format!("{:.1} kbps", fps * bits * model.quantizers() as f32 / 1000.0)),
             ("SNR", co.and_then(|c| c.snr.last()).map(|s| format!("{:.1} dB", s.1)).unwrap_or("—".into())),
-            ("RUN", co.map(|c| format!("{:.0} ms", c.seconds * 1000.0)).unwrap_or("—".into())),
+            (mark("Took"), co.map(|c| format!("{:.0} ms", c.seconds * 1000.0)).unwrap_or("—".into())),
         ];
         let status = if self.stream.is_some() { mark("● encoding") } else if co.is_none() { mark("ready") } else { mark("done") };
         let inner = stage(ui, r, &items, &tr(status), self.stream.is_some());

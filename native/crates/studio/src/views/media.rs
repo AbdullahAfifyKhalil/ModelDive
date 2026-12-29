@@ -3,7 +3,7 @@
 //! for text generation.
 
 use modeldive_core::Json;
-use crate::lang::{mark, tr, trf};
+use crate::lang::{mark, tr, tr_dyn, trf};
 use std::sync::Arc;
 
 use modeldive_engine::inspect::Flow;
@@ -37,6 +37,12 @@ pub(crate) fn white(a: f32) -> Color {
     modeldive_ui::scene::glow(a)
 }
 
+/// The name of a fact on a strip: small capitals in English, the language's own word elsewhere
+/// (capitals are not a habit of every script, and of few languages).
+pub(crate) fn fact(name: &str) -> String {
+    if crate::lang::code() == "en" { name.to_uppercase() } else { tr_dyn(name) }
+}
+
 /// The dark stage with a title strip; returns the area inside.
 pub(crate) fn stage(ui: &mut Ui, r: Rect, items: &[(&str, String)], status: &str, live: bool) -> Rect {
     ui.canvas.fill_round_rect(r, 10.0, c(BG));
@@ -45,6 +51,7 @@ pub(crate) fn stage(ui: &mut Ui, r: Rect, items: &[(&str, String)], status: &str
     // The facts stop where the status begins.
     let end = strip.right() - 24.0 - ui.text_width(status, 10.5, Font::Mono);
     for (k, v) in items {
+        let k = &fact(k);
         let kw = ui.text_width(k, 9.5, Font::Mono);
         let vw = ui.text_width(v, 10.5, Font::Mono).min(end - x - kw - 10.0);
         if vw < 24.0 {
@@ -407,13 +414,13 @@ impl View for Translate {
         ui.state.rtl = false;
         let last = self.tokens.last();
         let items = [
-            ("ENCODER", trf("{} layers", &[&model.encoder_layers()])),
-            ("DECODER", trf("{} layers", &[&model.decoder_layers()])),
-            ("SOURCE", trf("{} pieces", &[&self.source.len()])),
-            ("WRITTEN", self.tokens.len().to_string()),
-            ("BEAMS", (self.settings.beams.max(1.0) as usize).to_string()),
-            ("ENCODE", format!("{:.0} ms", self.encoder_seconds * 1000.0)),
-            ("STEP", last.map(|t| format!("{:.0} ms", t.seconds * 1000.0)).unwrap_or("—".into())),
+            (mark("Encoder"), trf("{} layers", &[&model.encoder_layers()])),
+            (mark("Decoder"), trf("{} layers", &[&model.decoder_layers()])),
+            (mark("Source"), trf("{} pieces", &[&self.source.len()])),
+            (mark("Written"), self.tokens.len().to_string()),
+            (mark("Beams"), (self.settings.beams.max(1.0) as usize).to_string()),
+            (mark("Took"), format!("{:.0} ms", self.encoder_seconds * 1000.0)),
+            (mark("Step"), last.map(|t| format!("{:.0} ms", t.seconds * 1000.0)).unwrap_or("—".into())),
         ];
         let inner = stage(ui, r, &items, &if self.stream.is_some() { tr("● writing") } else if self.tokens.is_empty() { tr("ready") } else { tr("done") }, self.stream.is_some());
         if self.stream.is_some() {
@@ -1028,12 +1035,12 @@ impl View for Listen {
         ui.state.rtl = false;
         let secs = self.samples.as_ref().map(|s| s.len() as f32 / 16000.0).unwrap_or(0.0);
         let items = [
-            ("ENCODER", trf("{} layers", &[&model.encoder_layers()])),
-            ("DECODER", trf("{} layers", &[&model.decoder_layers()])),
-            ("AUDIO", if secs > 0.0 { format!("{secs:.1} s") } else { "—".into() }),
-            ("LANGUAGE", self.language.as_ref().map(|(c, p, _)| format!("{c} {:.0}%", p * 100.0)).unwrap_or("—".into())),
-            ("TOKENS", self.tokens.len().to_string()),
-            ("STEP", self.tokens.last().map(|t| format!("{:.0} ms", t.seconds * 1000.0)).unwrap_or("—".into())),
+            (mark("Encoder"), trf("{} layers", &[&model.encoder_layers()])),
+            (mark("Decoder"), trf("{} layers", &[&model.decoder_layers()])),
+            (mark("Audio"), if secs > 0.0 { format!("{secs:.1} s") } else { "—".into() }),
+            (mark("Language"), self.language.as_ref().map(|(c, p, _)| format!("{c} {:.0}%", p * 100.0)).unwrap_or("—".into())),
+            (mark("Tokens"), self.tokens.len().to_string()),
+            (mark("Step"), self.tokens.last().map(|t| format!("{:.0} ms", t.seconds * 1000.0)).unwrap_or("—".into())),
         ];
         let status = if self.stream.is_some() {
             if self.tokens.is_empty() {
@@ -1482,12 +1489,12 @@ impl View for See {
         ui.state.rtl = false;
         let (gh, gw) = self.grid;
         let items = [
-            ("LAYERS", model.layers().to_string()),
-            ("HEADS", model.heads.to_string()),
-            ("PATCH", format!("{} px", model.patch)),
-            ("GRID", if gh > 0 { format!("{gh} × {gw}") } else { "—".into() }),
-            ("TOKENS OUT", self.encoding.as_ref().map(|e| (e.grid_h * e.grid_w / (model.merge * model.merge).max(1)).to_string()).unwrap_or("—".into())),
-            ("STEP", self.layers.last().map(|l| format!("{:.0} ms", l.seconds * 1000.0)).unwrap_or("—".into())),
+            (mark("Layers"), model.layers().to_string()),
+            (mark("Heads"), model.heads.to_string()),
+            (mark("Patch size"), format!("{} px", model.patch)),
+            (mark("Grid"), if gh > 0 { format!("{gh} × {gw}") } else { "—".into() }),
+            (mark("Tokens out"), self.encoding.as_ref().map(|e| (e.grid_h * e.grid_w / (model.merge * model.merge).max(1)).to_string()).unwrap_or("—".into())),
+            (mark("Step"), self.layers.last().map(|l| format!("{:.0} ms", l.seconds * 1000.0)).unwrap_or("—".into())),
         ];
         let status = if self.stream.is_some() { mark("● looking") } else if self.layers.is_empty() { mark("ready") } else { mark("done") };
         let inner = stage(ui, r, &items, &tr(status), self.stream.is_some());

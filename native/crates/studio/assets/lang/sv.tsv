@@ -4983,7 +4983,7 @@ The files carry no model card, licence or format metadata about where they come 
 The files hold data only: nothing in them runs when the model is loaded.	Filerna innehåller bara data: inget i dem körs när modellen läses in.
 Times	Tider
 To review	Att granska
-Trust	Trust
+Trust	Tillit
 Unrecognised	Okänd
 Whether loading this model elsewhere could run code, where it comes from and what its licence allows. Nothing here runs the model's code.	Om det kan köra kod att läsa in den här modellen någon annanstans, varifrån den kommer och vad licensen tillåter. Inget här kör modellens kod.
 no licence stated anywhere in the files	ingen licens angiven någonstans i filerna
@@ -20944,3 +20944,23 @@ values in {} columns	värden i {} kolumner
 {} rows. One row is {}.	{} rader. En rad är {}.
 {}, with the rows of each: {}	{}, med raderna för var och en: {}
 Protein synthesis	Proteinsyntes
+Audio	Ljud
+Beams	Strålar
+Bitrate	Bithastighet
+Codebooks	Kodböcker
+Decoded	Avkodat
+Time left	Tid kvar
+Frames	Ramar
+Frame rate	Bildfrekvens
+Frame time	Tid per bild
+Frequency	Frekvens
+Image	Bild
+Patch size	Patchstorlek
+Sample rate	Samplingsfrekvens
+Embedding size	Inbäddningsstorlek
+Speaker	Talare
+Vocoder	Vocoder
+Life	Livets processer
+{} s per step	{} s per steg
+{} nodes · {} edges	{} noder · {} kanter
+{} bands	{} band

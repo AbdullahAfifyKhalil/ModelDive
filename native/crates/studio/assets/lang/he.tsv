@@ -20943,3 +20943,23 @@ values in {} columns	ערכים ב-{} עמודות
 {} of the anticodon. It pairs with the codon's own base, which is how the right amino acid is chosen.	{} באנטיקודון. הוא מזדווג עם הבסיס שמולו בקודון, וכך נבחרת חומצת האמינו הנכונה.
 {} rows. One row is {}.	{} שורות. כל שורה: {}.
 {}, with the rows of each: {}	{}, עם מספר השורות בכל אחד: {}
+Audio	שמע
+Beams	אלומות
+Bitrate	קצב סיביות
+Codebooks	ספרי קוד
+Decoded	פוענח
+Time left	זמן שנותר
+Frames	פריימים
+Frame rate	קצב פריימים
+Frame time	זמן ציור פריים
+Frequency	תדירות
+Image	תמונה
+Patch size	גודל טלאי
+Sample rate	קצב דגימה
+Embedding size	גודל ההטמעה
+Speaker	דובר
+Vocoder	ווקודר
+Life	תהליכי החיים
+{} s per step	{} שנ׳ לצעד
+{} nodes · {} edges	צמתים: {} · קשתות: {}
+{} bands	פסים: {}

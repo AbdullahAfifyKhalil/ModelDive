@@ -20943,3 +20943,23 @@ values in {} columns	{} 列の数値
 {} rows. One row is {}.	{} 行。1 行は{}です。
 {}, with the rows of each: {}	{}と、それぞれの行数：{}
 Protein synthesis	タンパク質合成
+Audio	音声
+Beams	ビーム数
+Bitrate	ビットレート
+Codebooks	コードブック
+Decoded	復号済み
+Time left	残り時間
+Frames	フレーム
+Frame rate	フレームレート
+Frame time	描画時間
+Frequency	頻度
+Image	画像
+Patch size	パッチサイズ
+Sample rate	サンプルレート
+Embedding size	埋め込みの次元
+Speaker	話者
+Vocoder	ボコーダー
+Life	生命の営み
+{} s per step	1ステップ {} 秒
+{} nodes · {} edges	ノード {} · エッジ {}
+{} bands	{} バンド

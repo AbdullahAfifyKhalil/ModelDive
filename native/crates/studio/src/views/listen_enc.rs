@@ -252,16 +252,16 @@ impl ListenEnc {
         let secs = self.samples.as_ref().map(|s| s.len() as f32 / 16000.0).unwrap_or(0.0);
         let h = self.heard.as_deref();
         let items = [
-            ("MODEL", model.arch()),
-            ("LAYERS", model.layers().to_string()),
-            ("AUDIO", if secs > 0.0 { format!("{secs:.1} s") } else { "—".into() }),
-            ("FRAMES", h.map(|h| h.frames.to_string()).unwrap_or("—".into())),
-            ("TASK", tr(match model.task() {
+            (mark("Model"), model.arch()),
+            (mark("Layers"), model.layers().to_string()),
+            (mark("Audio"), if secs > 0.0 { format!("{secs:.1} s") } else { "—".into() }),
+            (mark("Frames"), h.map(|h| h.frames.to_string()).unwrap_or("—".into())),
+            (mark("Task"), tr(match model.task() {
                 "asr" => mark("speech to text (CTC)"),
                 "classify" => mark("SOUND CLASSES"),
                 _ => mark("EMBEDDING"),
             })),
-            ("RUN", h.map(|h| format!("{:.0} ms", h.seconds * 1000.0)).unwrap_or("—".into())),
+            (mark("Took"), h.map(|h| format!("{:.0} ms", h.seconds * 1000.0)).unwrap_or("—".into())),
         ];
         let status = if self.stream.is_some() { mark("● listening") } else if h.is_none() { mark("ready") } else { mark("done") };
         let inner = stage(ui, r, &items, &tr(status), self.stream.is_some());

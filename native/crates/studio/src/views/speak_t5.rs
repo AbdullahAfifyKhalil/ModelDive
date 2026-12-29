@@ -233,12 +233,12 @@ impl SpeakT5 {
         let res = self.result.as_deref();
         let speaker = if self.speaker_file.is_some() { tr("chosen file") } else if model.default_speaker.is_some() { tr("bundled x-vector") } else { tr("none (zeros)") };
         let items = [
-            ("MODEL", format!("SpeechT5 · {}+{} layers", model.layer_count() / 2, model.layer_count() - model.layer_count() / 2)),
-            ("SPEAKER", speaker),
-            ("VOCODER", if model.vocoder.is_some() { "HiFi-GAN".into() } else { tr("missing") }),
-            ("STEPS", if self.steps > 0 { format!("{} × {}", self.steps, model.reduction) } else { "—".into() }),
-            ("AUDIO", res.map(|r| format!("{:.2} s", r.waveform.len() as f32 / r.sample_rate as f32)).unwrap_or("—".into())),
-            ("MADE IN", res.map(|_| format!("{:.0} ms", self.took * 1000.0)).unwrap_or("—".into())),
+            (mark("Model"), format!("SpeechT5 · {}", trf("{} layers", &[&model.layer_count()]))),
+            (mark("Speaker"), speaker),
+            (mark("Vocoder"), if model.vocoder.is_some() { "HiFi-GAN".into() } else { tr("missing") }),
+            (mark("Steps"), if self.steps > 0 { format!("{} × {}", self.steps, model.reduction) } else { "—".into() }),
+            (mark("Audio"), res.map(|r| format!("{:.2} s", r.waveform.len() as f32 / r.sample_rate as f32)).unwrap_or("—".into())),
+            (mark("Took"), res.map(|_| format!("{:.0} ms", self.took * 1000.0)).unwrap_or("—".into())),
         ];
         let status = if self.stream.is_some() { mark("● speaking") } else if res.is_none() { mark("ready") } else if self.player.is_some() { mark("● playing") } else { mark("done") };
         let inner = stage(ui, rest.pad(0.0, 8.0, 0.0, 0.0), &items, &tr(status), self.stream.is_some());

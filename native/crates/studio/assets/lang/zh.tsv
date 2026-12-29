@@ -20943,3 +20943,23 @@ values in {} columns	{} 列数值
 {} rows. One row is {}.	{} 行。每一行是{}。
 {}, with the rows of each: {}	{}，以及各组的行数：{}
 Protein synthesis	蛋白质合成
+Audio	音频
+Beams	束宽
+Bitrate	比特率
+Codebooks	码本
+Decoded	已解码
+Time left	剩余时间
+Frames	帧数
+Frame rate	帧率
+Frame time	每帧耗时
+Frequency	频率
+Image	图像
+Patch size	图块大小
+Sample rate	采样率
+Embedding size	嵌入维度
+Speaker	说话人
+Vocoder	声码器
+Life	生命过程
+{} s per step	每步 {} 秒
+{} nodes · {} edges	{} 个节点 · {} 条边
+{} bands	{} 个频带

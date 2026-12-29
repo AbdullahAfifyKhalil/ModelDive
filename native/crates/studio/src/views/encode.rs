@@ -449,7 +449,7 @@ impl View for Encode {
         match &self.out {
             None => {
                 let msg = if self.job.is_some() { tr("● reading all tokens at once") } else { tr("ready") };
-                stage(ui, area, &[("LAYERS", enc.layers().to_string()), ("HIDDEN", enc.hidden.to_string())], &msg, self.job.is_some());
+                stage(ui, area, &[(mark("Layers"), enc.layers().to_string()), (mark("Hidden size"), enc.hidden.to_string())], &msg, self.job.is_some());
             }
             Some(o) => {
                 draw_results(ui, left.pad(0.0, 0.0, 8.0, 0.0), o);
@@ -497,9 +497,9 @@ fn draw_live(ui: &mut Ui, r: Rect, o: &Outcome, reveal: f32) {
     let layers = o.change.len();
     let shown = ((reveal * layers as f32).ceil() as usize).clamp(1, layers.max(1));
     let items = [
-        ("LAYERS", format!("{}/{}", shown.saturating_sub(1), layers.saturating_sub(1))),
-        ("TOKENS", o.pieces.len().to_string()),
-        ("ENCODE", format!("{:.0} ms", o.seconds * 1000.0)),
+        (mark("Layers"), format!("{}/{}", shown.saturating_sub(1), layers.saturating_sub(1))),
+        (mark("Tokens"), o.pieces.len().to_string()),
+        (mark("Took"), format!("{:.0} ms", o.seconds * 1000.0)),
     ];
     let status = if reveal < 1.0 { tr("● all tokens refine together") } else { tr("bidirectional · done") };
     let inner = stage(ui, r, &items, &status, reveal < 1.0);

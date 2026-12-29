@@ -20944,3 +20944,23 @@ values in {} columns	giá trị trong {} cột
 {} rows. One row is {}.	{} hàng. Mỗi hàng là {}.
 {}, with the rows of each: {}	{}, kèm số hàng của từng nhóm: {}
 Protein synthesis	Tổng hợp protein
+Audio	Âm thanh
+Beams	Số beam
+Bitrate	Tốc độ bit
+Codebooks	Bảng mã
+Decoded	Đã giải mã
+Time left	Còn lại
+Frames	Khung
+Frame rate	Tốc độ khung
+Frame time	Thời gian vẽ khung
+Frequency	Tần suất
+Image	Hình ảnh
+Patch size	Cỡ mảnh ảnh
+Sample rate	Tần số lấy mẫu
+Embedding size	Số chiều embedding
+Speaker	Người nói
+Vocoder	Bộ tạo giọng
+Life	Quá trình sống
+{} s per step	{} giây mỗi bước
+{} nodes · {} edges	{} nút · {} cạnh
+{} bands	{} dải

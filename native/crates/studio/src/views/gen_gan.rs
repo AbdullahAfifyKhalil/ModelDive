@@ -248,7 +248,7 @@ impl GanMode {
                 status = trf("{} ms per picture", &[&format!("{:.2}", r.ms_per_image)]);
             }
         }
-        let items: Vec<(&str, String)> = vec![("MODEL", g.family().to_string()), ("LATENT", g.latent_dim().to_string()), ("SEED", self.seed.to_string())];
+        let items: Vec<(&str, String)> = vec![(mark("Model"), g.family().to_string()), (mark("Latent"), g.latent_dim().to_string()), (mark("Seed"), self.seed.to_string())];
         let inner = stage(ui, r, &items, &status, self.busy());
         if let Some(e) = &self.error {
             return super::error(ui, inner, e);

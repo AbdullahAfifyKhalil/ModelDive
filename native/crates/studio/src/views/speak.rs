@@ -387,11 +387,11 @@ impl View for Speak {
         let sp = self.speech.as_deref();
         let items = [
             ("MODEL", "VITS".to_string()),
-            ("ENCODER", trf("{} layers", &[&model.layer_count()])),
-            ("RATE", format!("{} Hz", model.sample_rate)),
-            ("AUDIO", sp.map(|s| format!("{:.2} s", s.waveform.len() as f32 / s.sample_rate as f32)).unwrap_or("—".into())),
+            (mark("Encoder"), trf("{} layers", &[&model.layer_count()])),
+            (mark("Sample rate"), format!("{} Hz", model.sample_rate)),
+            (mark("Audio"), sp.map(|s| format!("{:.2} s", s.waveform.len() as f32 / s.sample_rate as f32)).unwrap_or("—".into())),
             ("IDS", sp.map(|s| s.ids.len().to_string()).unwrap_or("—".into())),
-            ("MADE IN", sp.map(|_| format!("{:.0} ms", self.seconds * 1000.0)).unwrap_or("—".into())),
+            (mark("Took"), sp.map(|_| format!("{:.0} ms", self.seconds * 1000.0)).unwrap_or("—".into())),
         ];
         let status = if self.stream.is_some() { mark("● speaking") } else if sp.is_none() { mark("ready") } else if self.player.is_some() { mark("● playing") } else { mark("done") };
         let inner = stage(ui, rest.pad(0.0, 8.0, 0.0, 0.0), &items, &tr(status), self.stream.is_some());

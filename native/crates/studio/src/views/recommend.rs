@@ -450,7 +450,7 @@ impl View for Recommend {
             _ => trf("{} items of history", &[&a.query.history.len()]),
         };
         let data = run.data.as_ref().map(|d| format!("{} · {} items", d.name, run.model.items)).or_else(|| run.data_note.clone()).unwrap_or_else(|| trf("{} items", &[&run.model.items]));
-        let items = [("MODEL", run.model.summary()), ("DATA", data), ("FOR", who), ("RUN", format!("{:.1} ms", a.seconds * 1000.0))];
+        let items = [(mark("Model"), run.model.summary()), (mark("Data"), data), (mark("User"), who), (mark("Took"), format!("{:.1} ms", a.seconds * 1000.0))];
         let inner = stage(ui, rest.pad(0.0, 8.0, 0.0, 0.0), &items, &tr("ready"), false);
         let (lr, sr) = inner.take_left(inner.w * 0.52);
         self.top_list(ui, lr, &run, &a);

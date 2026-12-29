@@ -232,12 +232,12 @@ impl SeeVit {
         // A Swin stage has its own head count: the chosen layer's.
         let heads = self.layers.get(layer_i).map(|l| heads_of(l, l.norms.len())).filter(|&h| h > 0).unwrap_or(model.heads);
         let items = [
-            ("MODEL", model.arch.name().to_string()),
-            ("LAYERS", model.layers().to_string()),
-            ("HEADS", heads.to_string()),
-            ("PATCH", format!("{} px", model.patch)),
-            ("GRID", if gh > 0 { format!("{gh} × {gw}") } else { "—".into() }),
-            ("STEP", self.layers.last().map(|l| format!("{:.0} ms", l.seconds * 1000.0)).unwrap_or("—".into())),
+            (mark("Model"), model.arch.name().to_string()),
+            (mark("Layers"), model.layers().to_string()),
+            (mark("Heads"), heads.to_string()),
+            (mark("Patch size"), format!("{} px", model.patch)),
+            (mark("Grid"), if gh > 0 { format!("{gh} × {gw}") } else { "—".into() }),
+            (mark("Step"), self.layers.last().map(|l| format!("{:.0} ms", l.seconds * 1000.0)).unwrap_or("—".into())),
         ];
         let status = if self.stream.is_some() { mark("● looking") } else if self.layers.is_empty() { mark("ready") } else { mark("done") };
         let inner = stage(ui, rest.pad(0.0, 8.0, 0.0, 0.0), &items, &tr(status), self.stream.is_some());

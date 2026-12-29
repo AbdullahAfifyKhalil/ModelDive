@@ -20944,3 +20944,23 @@ values in {} columns	nilai dalam {} kolom
 {} of the anticodon. It pairs with the codon's own base, which is how the right amino acid is chosen.	{} pada antikodon. Ia berpasangan dengan basa kodon, dan begitulah asam amino yang tepat dipilih.
 {} rows. One row is {}.	{} baris. Satu baris adalah {}.
 {}, with the rows of each: {}	{}, masing-masing dengan barisnya: {}
+Audio	Audio
+Beams	Beam
+Bitrate	Laju bit
+Codebooks	Buku kode
+Decoded	Hasil dekode
+Time left	Sisa waktu
+Frames	Bingkai
+Frame rate	Laju bingkai
+Frame time	Waktu per bingkai
+Frequency	Frekuensi
+Image	Gambar
+Patch size	Ukuran petak
+Sample rate	Laju sampel
+Embedding size	Ukuran embedding
+Speaker	Pembicara
+Vocoder	Vocoder
+Life	Proses kehidupan
+{} s per step	{} dtk per langkah
+{} nodes · {} edges	{} simpul · {} sisi
+{} bands	{} pita

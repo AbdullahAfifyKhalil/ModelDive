@@ -20946,3 +20946,23 @@ values in {} columns	مقدارها در {} ستون
 {} of the anticodon. It pairs with the codon's own base, which is how the right amino acid is chosen.	{} از آنتی‌کدون. با باز مقابلش در کدون جفت می‌شود، و آمینواسید درست همین‌گونه انتخاب می‌شود.
 {} rows. One row is {}.	{} ردیف. هر ردیف {} است.
 {}, with the rows of each: {}	{}، با ردیف‌های هر کدام: {}
+Audio	صدا
+Beams	پرتوها
+Bitrate	نرخ بیت
+Codebooks	کتاب‌های کد
+Decoded	رمزگشایی‌شده
+Time left	زمان باقی‌مانده
+Frames	فریم‌ها
+Frame rate	نرخ فریم
+Frame time	زمان رسم فریم
+Frequency	بسامد
+Image	تصویر
+Patch size	اندازهٔ تکه
+Sample rate	نرخ نمونه‌برداری
+Embedding size	اندازهٔ تعبیه
+Speaker	گوینده
+Vocoder	صداساز
+Life	فرایندهای حیات
+{} s per step	{} ثانیه در هر گام
+{} nodes · {} edges	{} گره · {} یال
+{} bands	{} باند

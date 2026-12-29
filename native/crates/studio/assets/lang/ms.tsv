@@ -20943,3 +20943,23 @@ values in {} columns	nilai dalam {} lajur
 {} rows. One row is {}.	{} baris. Satu baris ialah {}.
 {}, with the rows of each: {}	{}, dengan bilangan baris setiap satu: {}
 Protein synthesis	Sintesis protein
+Audio	Audio
+Beams	Bim
+Bitrate	Kadar bit
+Codebooks	Buku kod
+Decoded	Dinyahkod
+Time left	Masa berbaki
+Frames	Bingkai
+Frame rate	Kadar bingkai
+Frame time	Masa setiap bingkai
+Frequency	Kekerapan
+Image	Imej
+Patch size	Saiz tampalan
+Sample rate	Kadar sampel
+Embedding size	Saiz pembenaman
+Speaker	Penutur
+Vocoder	Vokoder
+Life	Proses kehidupan
+{} s per step	{} saat setiap langkah
+{} nodes · {} edges	{} nod · {} sisi
+{} bands	{} jalur

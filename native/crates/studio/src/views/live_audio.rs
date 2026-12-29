@@ -327,11 +327,11 @@ impl LiveAudio {
             ui.state.animating = true;
         }
         let items = [
-            ("STYLE", tr("sound → frames → layers → text")),
-            ("AUDIO", if secs > 0.0 { format!("{secs:.1} s") } else { "—".into() }),
-            ("FRAMES", if self.frames > 0 { self.frames.to_string() } else { "—".into() }),
-            ("LAYERS", format!("{}/{}", self.layers.len(), self.layer_count)),
-            ("OUT", self.pieces.len().to_string()),
+            (mark("Method"), tr("sound → frames → layers → text")),
+            (mark("Audio"), if secs > 0.0 { format!("{secs:.1} s") } else { "—".into() }),
+            (mark("Frames"), if self.frames > 0 { self.frames.to_string() } else { "—".into() }),
+            (mark("Layers"), format!("{}/{}", self.layers.len(), self.layer_count)),
+            (mark("Output"), self.pieces.len().to_string()),
         ];
         let status = if self.stream.is_some() { mark("● running") } else if self.done_at.is_some() { mark("done") } else { mark("ready") };
         let inner = stage(ui, rest.pad(0.0, 8.0, 0.0, 0.0), &items, &tr(status), self.stream.is_some());

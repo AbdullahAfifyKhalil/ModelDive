@@ -336,12 +336,12 @@ impl Compose {
         ui.state.rtl = false;
         let g = self.result.as_deref();
         let items = [
-            ("MODEL", format!("MusicGen · {} layers", model.layer_count())),
+            (mark("Model"), format!("MusicGen · {}", trf("{} layers", &[&model.layer_count()]))),
             ("CODEC", format!("EnCodec {} Hz · {}×{}", model.codec.sampling_rate, model.codebooks, model.vocab)),
-            ("FRAMES/S", format!("{:.0}", model.frame_rate())),
-            ("STEP", if self.step.1 > 0 { format!("{}/{}", self.step.0, self.step.1) } else { "—".into() }),
-            ("AUDIO", g.map(|g| format!("{:.2} s", g.audio.len() as f32 / g.sampling_rate as f32)).unwrap_or("—".into())),
-            ("RTF", g.filter(|_| !self.stopped).map(|g| format!("{:.2}×", self.took / (g.audio.len() as f64 / g.sampling_rate as f64).max(1e-9))).unwrap_or("—".into())),
+            (mark("Frame rate"), format!("{:.0}", model.frame_rate())),
+            (mark("Step"), if self.step.1 > 0 { format!("{}/{}", self.step.0, self.step.1) } else { "—".into() }),
+            (mark("Audio"), g.map(|g| format!("{:.2} s", g.audio.len() as f32 / g.sampling_rate as f32)).unwrap_or("—".into())),
+            (mark("Speed"), g.filter(|_| !self.stopped).map(|g| format!("{:.2}×", (g.audio.len() as f64 / g.sampling_rate as f64) / self.took.max(1e-9))).unwrap_or("—".into())),
         ];
         let status = if self.stream.is_some() { mark("● composing") } else if self.stopped { mark("stopped") } else if g.is_none() { mark("ready") } else if self.player.is_some() { mark("● playing") } else { mark("done") };
         let inner = stage(ui, rest.pad(0.0, 8.0, 0.0, 0.0), &items, &tr(status), self.stream.is_some());

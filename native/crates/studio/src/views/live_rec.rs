@@ -16,7 +16,7 @@ use super::{error, working};
 use crate::glossary::{c, BG, GOLD, INK, MUTED, PINK, TEAL};
 use crate::jobs::Job;
 use super::eqflow::{families2, Event, Knob, Opts};
-use crate::lang::{tr, trf};
+use crate::lang::{mark, tr, trf};
 use crate::Ctx;
 
 #[derive(Default)]
@@ -76,7 +76,7 @@ impl LiveRec {
         };
         let t = std::env::var("MODELDIVE_T").ok().and_then(|v| v.parse::<f32>().ok()).unwrap_or_else(|| self.started.get_or_insert_with(Instant::now).elapsed().as_secs_f32());
         let who = if run.model.arch.sequential() { trf("{} items of history", &[&a.query.history.len()]) } else { trf("user {}", &[&user]) };
-        let items = [("MODEL", run.model.summary()), ("FOR", who), ("RUN", format!("{:.1} ms", a.seconds * 1000.0))];
+        let items = [(mark("Model"), run.model.summary()), (mark("User"), who), (mark("Took"), format!("{:.1} ms", a.seconds * 1000.0))];
         let inner = stage(ui, r, &items, &tr("ready"), true);
         if ctx.settings.equations {
             let k = ctx.eq.picks[1].min(a.top.len().saturating_sub(1));

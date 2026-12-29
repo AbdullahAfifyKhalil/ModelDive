@@ -257,11 +257,11 @@ impl ListenClap {
         self.pump(ctx);
         let h = self.heard.as_deref();
         let items = [
-            ("MODEL", model.describe()),
-            ("AUDIO", h.map(|h| format!("{:.1} s{}", h.audio_seconds, if h.cut { " → 10 s" } else { "" })).unwrap_or("—".into())),
+            (mark("Model"), model.describe()),
+            (mark("Audio"), h.map(|h| format!("{:.1} s{}", h.audio_seconds, if h.cut { " → 10 s" } else { "" })).unwrap_or("—".into())),
             ("MEL", h.map(|h| format!("{} × {}", h.frames, h.mels)).unwrap_or("—".into())),
-            ("TASK", tr(mark("ZERO-SHOT LABELS"))),
-            ("RUN", h.map(|h| format!("{:.0} ms", h.seconds * 1000.0)).unwrap_or("—".into())),
+            (mark("Task"), tr(mark("ZERO-SHOT LABELS"))),
+            (mark("Took"), h.map(|h| format!("{:.0} ms", h.seconds * 1000.0)).unwrap_or("—".into())),
         ];
         let status = if self.stream.is_some() { mark("● listening") } else if self.scored.is_none() { mark("ready") } else { mark("done") };
         let inner = stage(ui, r, &items, &tr(status), self.stream.is_some());

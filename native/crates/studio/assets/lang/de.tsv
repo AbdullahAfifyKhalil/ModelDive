@@ -4983,7 +4983,7 @@ The files carry no model card, licence or format metadata about where they come 
 The files hold data only: nothing in them runs when the model is loaded.	Die Dateien enthalten nur Daten: Beim Laden des Modells wird nichts davon ausgeführt.
 Times	Zeiten
 To review	Zu prüfen
-Trust	Trust
+Trust	Vertrauen
 Unrecognised	Nicht erkannt
 Whether loading this model elsewhere could run code, where it comes from and what its licence allows. Nothing here runs the model's code.	Ob das Laden dieses Modells anderswo Code ausführen könnte, woher es stammt und was seine Lizenz erlaubt. Nichts hier führt den Code des Modells aus.
 no licence stated anywhere in the files	nirgends in den Dateien ist eine Lizenz angegeben
@@ -11165,7 +11165,7 @@ Track how concepts separate as training steps progress	Verfolgen, wie sich Konze
 Track how weights and losses evolve across checkpoints	Verfolgen, wie sich Gewichte und Loss von Checkpoint zu Checkpoint entwickeln
 Train BPE Tokeniser	BPE-Tokenizer trainieren
 Train Tokeniser	Tokenizer trainieren
-Train a custom byte-level BPE tokenizer.json tuned to your corpus.	Trainiert eine BPE-tokenizer.json auf Byte-Ebene, passend zu deinem Korpus.
+Train a custom byte-level BPE tokenizer.json tuned to your corpus.	Trainiere einen eigenen BPE-Tokenizer auf Byte-Ebene (tokenizer.json), passend zu deinem Korpus.
 Train instant linear probes on hidden states to measure where sentiment, truthfulness, or syntax becomes separable.	Trainiere sofort lineare Sonden auf verborgenen Zuständen und sieh, wo Stimmung, Wahrheit oder Syntax trennbar werden.
 Train this design	Dieses Design trainieren
 Trainable A × B (r={})	Trainierbares A × B (r={})
@@ -20944,3 +20944,23 @@ values in {} columns	Werte in {} Spalten
 {} rows. One row is {}.	{} Zeilen. Eine Zeile ist {}.
 {}, with the rows of each: {}	{}, mit den jeweiligen Zeilen: {}
 Protein synthesis	Proteinsynthese
+Audio	Audio
+Beams	Beams
+Bitrate	Bitrate
+Codebooks	Codebücher
+Decoded	Dekodiert
+Time left	Restzeit
+Frames	Frames
+Frame rate	Framerate
+Frame time	Zeit pro Bild
+Frequency	Frequenz
+Image	Bild
+Patch size	Patchgröße
+Sample rate	Abtastrate
+Embedding size	Embedding-Größe
+Speaker	Sprecher
+Vocoder	Vocoder
+Life	Lebensprozesse
+{} s per step	{} s pro Schritt
+{} nodes · {} edges	{} Knoten · {} Kanten
+{} bands	{} Bänder

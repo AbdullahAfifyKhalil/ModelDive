@@ -531,12 +531,12 @@ impl View for ForecastView {
         ui.state.rtl = false;
         let f = self.result.clone();
         let items = [
-            ("MODEL", model.arch.title().to_string()),
-            ("SERIES", format!("{} · {}", series.label, series.table.names.get(series.target).cloned().unwrap_or_default())),
-            ("ROWS", series.table.rows().to_string()),
-            ("FREQ", series.freq().map(|f| f.name()).unwrap_or_else(|| "—".into())),
-            ("CONTEXT", model.context_length().to_string()),
-            ("MADE IN", f.as_ref().map(|f| format!("{:.0} ms", f.seconds * 1000.0)).unwrap_or("—".into())),
+            (mark("Model"), model.arch.title().to_string()),
+            (mark("Series"), format!("{} · {}", series.label, series.table.names.get(series.target).cloned().unwrap_or_default())),
+            (mark("Rows"), series.table.rows().to_string()),
+            (mark("Frequency"), series.freq().map(|f| f.name()).unwrap_or_else(|| "—".into())),
+            (mark("Context"), model.context_length().to_string()),
+            (mark("Took"), f.as_ref().map(|f| format!("{:.0} ms", f.seconds * 1000.0)).unwrap_or("—".into())),
         ];
         let status = if self.stream.is_some() { mark("● forecasting") } else if f.is_none() { mark("ready") } else { mark("done") };
         let inner = stage(ui, rest.pad(0.0, 8.0, 0.0, 0.0), &items, &tr(status), self.stream.is_some());

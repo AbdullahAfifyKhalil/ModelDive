@@ -20943,3 +20943,23 @@ values in {} columns	{}개 열의 값
 {} rows. One row is {}.	{}행. 행 하나는 {}입니다.
 {}, with the rows of each: {}	{} 및 각 그룹의 행 수: {}
 Protein synthesis	단백질 합성
+Audio	오디오
+Beams	빔 수
+Bitrate	비트레이트
+Codebooks	코드북
+Decoded	디코딩됨
+Time left	남은 시간
+Frames	프레임
+Frame rate	프레임 속도
+Frame time	프레임 시간
+Frequency	주기
+Image	이미지
+Patch size	패치 크기
+Sample rate	샘플레이트
+Embedding size	임베딩 크기
+Speaker	화자
+Vocoder	보코더
+Life	생명 과정
+{} s per step	단계당 {}초
+{} nodes · {} edges	노드 {}개 · 간선 {}개
+{} bands	대역 {}개

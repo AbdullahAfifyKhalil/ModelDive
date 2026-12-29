@@ -20943,3 +20943,23 @@ values in {} columns	{} कॉलम में मान
 {} of the anticodon. It pairs with the codon's own base, which is how the right amino acid is chosen.	एंटीकोडॉन का {}। यह कोडॉन के सामने वाले बेस से जोड़ा बनाता है, और इसी तरह सही अमीनो अम्ल चुना जाता है।
 {} rows. One row is {}.	{} पंक्तियाँ। एक पंक्ति: {}।
 {}, with the rows of each: {}	{}, हर एक अपनी पंक्तियों के साथ: {}
+Audio	ऑडियो
+Beams	बीम
+Bitrate	बिट रेट
+Codebooks	कोडबुक
+Decoded	डीकोड हुआ
+Time left	बाकी समय
+Frames	फ़्रेम
+Frame rate	फ़्रेम रेट
+Frame time	फ़्रेम का समय
+Frequency	आवृत्ति
+Image	तस्वीर
+Patch size	पैच का आकार
+Sample rate	सैंपल रेट
+Embedding size	एम्बेडिंग का आकार
+Speaker	बोलने वाला
+Vocoder	वोकोडर
+Life	जीवन की प्रक्रियाएँ
+{} s per step	{} से. प्रति चरण
+{} nodes · {} edges	{} नोड · {} किनारे
+{} bands	{} बैंड

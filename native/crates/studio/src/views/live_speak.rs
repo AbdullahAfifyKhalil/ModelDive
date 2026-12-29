@@ -329,12 +329,12 @@ impl LiveSpeak {
     fn draw_music(&mut self, ui: &mut Ui, r: Rect, m: &MusicGen) {
         let secs = self.audio.len() as f32 / self.rate.max(1) as f32;
         let items = [
-            ("MODEL", format!("MusicGen · {} layers", m.layer_count())),
-            ("CODEBOOKS", format!("{} × {}", m.codebooks, m.vocab)),
-            ("STEP", if self.step.1 > 0 { format!("{}/{}", self.step.0, self.step.1) } else { "—".into() }),
-            ("GUIDANCE", format!("{:.1}", self.guidance)),
-            ("DECODED", if secs > 0.0 { format!("{secs:.2} s") } else { "—".into() }),
-            ("SPEED", match (self.took, self.stopped) {
+            (mark("Model"), format!("MusicGen · {}", trf("{} layers", &[&m.layer_count()]))),
+            (mark("Codebooks"), format!("{} × {}", m.codebooks, m.vocab)),
+            (mark("Step"), if self.step.1 > 0 { format!("{}/{}", self.step.0, self.step.1) } else { "—".into() }),
+            (mark("Guidance"), format!("{:.1}", self.guidance)),
+            (mark("Decoded"), if secs > 0.0 { format!("{secs:.2} s") } else { "—".into() }),
+            (mark("Speed"), match (self.took, self.stopped) {
                 (Some(t), false) if secs > 0.0 => format!("{:.2}× real time", secs as f64 / t),
                 _ => "—".into(),
             }),
@@ -431,11 +431,11 @@ impl LiveSpeak {
     fn draw_t5(&mut self, ui: &mut Ui, r: Rect, m: &SpeechT5) {
         let secs = self.audio.len() as f32 / self.rate.max(1) as f32;
         let items = [
-            ("MODEL", format!("SpeechT5 · {} layers", m.layer_count())),
-            ("MEL", format!("{} bands", m.mel_bins)),
-            ("STEPS", if self.mel_steps > 0 { format!("{} × {}", self.mel_steps, m.reduction) } else { "—".into() }),
-            ("AUDIO", if secs > 0.0 { format!("{secs:.2} s") } else { "—".into() }),
-            ("MADE IN", match (self.took, self.stopped) {
+            (mark("Model"), format!("SpeechT5 · {}", trf("{} layers", &[&m.layer_count()]))),
+            ("MEL", trf("{} bands", &[&m.mel_bins])),
+            (mark("Steps"), if self.mel_steps > 0 { format!("{} × {}", self.mel_steps, m.reduction) } else { "—".into() }),
+            (mark("Audio"), if secs > 0.0 { format!("{secs:.2} s") } else { "—".into() }),
+            (mark("Took"), match (self.took, self.stopped) {
                 (Some(t), false) => format!("{:.0} ms", t * 1000.0),
                 _ => "—".into(),
             }),

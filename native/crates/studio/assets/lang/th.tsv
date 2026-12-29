@@ -20943,3 +20943,23 @@ values in {} columns	ค่าใน {} คอลัมน์
 {} rows. One row is {}.	{} แถว หนึ่งแถวคือ{}
 {}, with the rows of each: {}	{} พร้อมจำนวนแถวของแต่ละกลุ่ม: {}
 Protein synthesis	การสังเคราะห์โปรตีน
+Audio	เสียง
+Beams	จำนวนบีม
+Bitrate	บิตเรต
+Codebooks	โค้ดบุ๊ก
+Decoded	ถอดรหัสแล้ว
+Time left	เวลาที่เหลือ
+Frames	เฟรม
+Frame rate	อัตราเฟรม
+Frame time	เวลาวาดเฟรม
+Frequency	ความถี่
+Image	ภาพ
+Patch size	ขนาดแพตช์
+Sample rate	อัตราสุ่มตัวอย่าง
+Embedding size	ขนาดเอ็มเบดดิง
+Speaker	ผู้พูด
+Vocoder	โวโคเดอร์
+Life	กระบวนการของชีวิต
+{} s per step	{} วินาทีต่อขั้น
+{} nodes · {} edges	{} โหนด · {} เส้นเชื่อม
+{} bands	{} แถบ

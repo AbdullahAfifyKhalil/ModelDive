@@ -4983,7 +4983,7 @@ The files carry no model card, licence or format metadata about where they come 
 The files hold data only: nothing in them runs when the model is loaded.	Les fichiers ne contiennent que des données : rien ne s’exécute au chargement du modèle.
 Times	Durées
 To review	À examiner
-Trust	Trust
+Trust	Confiance
 Unrecognised	Non reconnu
 Whether loading this model elsewhere could run code, where it comes from and what its licence allows. Nothing here runs the model's code.	Dit si charger ce modèle ailleurs pourrait exécuter du code, d’où il vient et ce que permet sa licence. Rien ici n’exécute le code du modèle.
 no licence stated anywhere in the files	aucune licence indiquée dans les fichiers
@@ -20944,3 +20944,23 @@ values in {} columns	des valeurs dans {} colonnes
 {} rows. One row is {}.	{} lignes. Une ligne est {}.
 {}, with the rows of each: {}	{}, avec les lignes de chacun : {}
 Protein synthesis	Synthèse des protéines
+Audio	Audio
+Beams	Faisceaux
+Bitrate	Débit binaire
+Codebooks	Dictionnaires de codes
+Decoded	Décodé
+Time left	Temps restant
+Frames	Trames
+Frame rate	Trames par seconde
+Frame time	Temps par image
+Frequency	Fréquence
+Image	Image
+Patch size	Taille des patchs
+Sample rate	Fréquence d’échantillonnage
+Embedding size	Taille de l’embedding
+Speaker	Locuteur
+Vocoder	Vocodeur
+Life	Processus du vivant
+{} s per step	{} s par étape
+{} nodes · {} edges	{} nœuds · {} arêtes
+{} bands	{} bandes

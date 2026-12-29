@@ -4983,7 +4983,7 @@ The files carry no model card, licence or format metadata about where they come 
 The files hold data only: nothing in them runs when the model is loaded.	Dosyalar yalnızca veri içeriyor: model yüklenirken hiçbiri çalışmaz.
 Times	Süreler
 To review	İncelenecek
-Trust	Trust
+Trust	Güven
 Unrecognised	Tanınmayan
 Whether loading this model elsewhere could run code, where it comes from and what its licence allows. Nothing here runs the model's code.	Bu modeli başka bir yerde yüklemenin kod çalıştırıp çalıştıramayacağı, nereden geldiği ve lisansının neye izin verdiği. Burada hiçbir şey modelin kodunu çalıştırmaz.
 no licence stated anywhere in the files	dosyalarda hiçbir yerde lisans belirtilmemiş
@@ -20944,3 +20944,23 @@ values in {} columns	{} sütunda değerler
 {} of the anticodon. It pairs with the codon's own base, which is how the right amino acid is chosen.	Antikodonun {} bazı. Kodonun kendi bazıyla eşleşir; doğru amino asit böyle seçilir.
 {} rows. One row is {}.	{} satır. Bir satır: {}.
 {}, with the rows of each: {}	{}, her birinin satırlarıyla: {}
+Audio	Ses
+Beams	Işınlar
+Bitrate	Bit hızı
+Codebooks	Kod kitapları
+Decoded	Çözülen
+Time left	Kalan süre
+Frames	Kareler
+Frame rate	Kare hızı
+Frame time	Kare süresi
+Frequency	Sıklık
+Image	Görüntü
+Patch size	Yama boyutu
+Sample rate	Örnekleme hızı
+Embedding size	Gömme boyutu
+Speaker	Konuşmacı
+Vocoder	Ses kodlayıcı
+Life	Yaşam süreçleri
+{} s per step	adım başına {} sn
+{} nodes · {} edges	{} düğüm · {} kenar
+{} bands	{} bant

@@ -20946,3 +20946,23 @@ values in {} columns	قيم في أعمدة عددها {}
 {} of the anticodon. It pairs with the codon's own base, which is how the right amino acid is chosen.	{} من الكودون المضاد. يقترن بقاعدة الكودون المقابلة، وهكذا يُختار الحمض الأميني الصحيح.
 {} rows. One row is {}.	عدد الصفوف: {}. كل صف: {}.
 {}, with the rows of each: {}	{}، مع صفوف كل منها: {}
+Audio	الصوت
+Beams	الحِزم
+Bitrate	معدل البت
+Codebooks	دفاتر الرموز
+Decoded	المفكوك
+Time left	الوقت المتبقي
+Frames	الإطارات
+Frame rate	معدل الإطارات
+Frame time	زمن رسم الإطار
+Frequency	التردد الزمني
+Image	الصورة
+Patch size	حجم الرقعة
+Sample rate	معدل العينات
+Embedding size	حجم التضمين
+Speaker	المتحدث
+Vocoder	المُركِّب الصوتي
+Life	عمليات الحياة
+{} s per step	{} ث لكل خطوة
+{} nodes · {} edges	العقد: {} · الحواف: {}
+{} bands	عدد النطاقات: {}

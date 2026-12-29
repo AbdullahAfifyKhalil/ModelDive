@@ -663,10 +663,10 @@ impl View for GraphView {
         let lw = self.layout.as_ref().unwrap();
         let moving = !lw.settled();
         let items = [
-            ("MODEL", run.model.summary()),
-            ("DATA", format!("{} · {} nodes · {} edges", run.data.title, run.data.n, run.data.edges())),
-            ("ACCURACY", acc),
-            ("RUN", format!("{:.1} ms", run.seconds * 1000.0)),
+            (mark("Model"), run.model.summary()),
+            (mark("Data"), format!("{} · {}", run.data.title, trf("{} nodes · {} edges", &[&run.data.n, &run.data.edges()]))),
+            (mark("Accuracy"), acc),
+            (mark("Took"), format!("{:.1} ms", run.seconds * 1000.0)),
         ];
         let status = if moving { trf("● layout {}", &[&lw.iteration()]) } else { tr("ready") };
         let inner = stage(ui, rest.pad(0.0, 8.0, 0.0, 0.0), &items, &status, moving);

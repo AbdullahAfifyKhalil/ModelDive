@@ -20944,3 +20944,23 @@ values in {} columns	{}টি কলামে মান
 {} of the anticodon. It pairs with the codon's own base, which is how the right amino acid is chosen.	অ্যান্টিকোডনের {}। এটি কোডনের বিপরীত বেসের সঙ্গে জোড়া বাঁধে, আর এভাবেই সঠিক অ্যামিনো অ্যাসিড বেছে নেওয়া হয়।
 {} rows. One row is {}.	{}টি সারি। একটি সারি হলো {}।
 {}, with the rows of each: {}	{}, প্রতিটির সারিসহ: {}
+Audio	অডিও
+Beams	বিম
+Bitrate	বিট রেট
+Codebooks	কোডবুক
+Decoded	ডিকোড হয়েছে
+Time left	বাকি সময়
+Frames	ফ্রেম
+Frame rate	ফ্রেম রেট
+Frame time	ফ্রেম আঁকার সময়
+Frequency	কত ঘন ঘন
+Image	ছবি
+Patch size	প্যাচের মাপ
+Sample rate	স্যাম্পল রেট
+Embedding size	এমবেডিংয়ের মাপ
+Speaker	বক্তা
+Vocoder	ভোকোডার
+Life	জীবনের প্রক্রিয়া
+{} s per step	প্রতি ধাপে {} সে.
+{} nodes · {} edges	{}টি নোড · {}টি প্রান্ত
+{} bands	{}টি ব্যান্ড

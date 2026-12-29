@@ -20943,3 +20943,23 @@ values in {} columns	{} کالموں میں قدریں
 {} of the anticodon. It pairs with the codon's own base, which is how the right amino acid is chosen.	اینٹی کوڈون کا {}۔ یہ کوڈون کے مقابل بیس سے جوڑا بناتا ہے، اور اسی طرح صحیح امینو ایسڈ چنا جاتا ہے۔
 {} rows. One row is {}.	{} قطاریں۔ ایک قطار: {}۔
 {}, with the rows of each: {}	{}، ہر ایک اپنی قطاروں کے ساتھ: {}
+Audio	آڈیو
+Beams	بیمز
+Bitrate	بٹ ریٹ
+Codebooks	کوڈ بکس
+Decoded	ڈی کوڈ شدہ
+Time left	باقی وقت
+Frames	فریمز
+Frame rate	فریم ریٹ
+Frame time	فریم کا وقت
+Frequency	وقفہ
+Image	تصویر
+Patch size	پیچ کا سائز
+Sample rate	سیمپل ریٹ
+Embedding size	ایمبیڈنگ کا سائز
+Speaker	بولنے والا
+Vocoder	ووکوڈر
+Life	زندگی کے عمل
+{} s per step	{} سیکنڈ فی قدم
+{} nodes · {} edges	نوڈز: {} · کنارے: {}
+{} bands	بینڈز: {}

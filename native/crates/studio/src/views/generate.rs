@@ -562,12 +562,12 @@ impl View for Generate {
         let (u, v, t) = pipe.weight_bytes();
         let size = if self.size == 0 { pipe.native_size().min(512) } else { self.size };
         let items = [
-            ("MODEL", pipe.family.label().to_string()),
-            ("SAMPLER", if pipe.family.is_flow() { shift_label(self.flow_shift) } else { KINDS[self.sampler % KINDS.len()].label().to_string() }),
-            ("STEP", format!("{done} / {}", self.total.max(self.steps.round() as usize))),
-            ("S/STEP", self.frames.last().map_or("—".into(), |f| format!("{:.2}", f.seconds))),
-            ("ETA", eta),
-            ("MEMORY", {
+            (mark("Model"), pipe.family.label().to_string()),
+            (mark("Sampler"), if pipe.family.is_flow() { shift_label(self.flow_shift) } else { KINDS[self.sampler % KINDS.len()].label().to_string() }),
+            (mark("Step"), format!("{done} / {}", self.total.max(self.steps.round() as usize))),
+            (mark("Speed"), self.frames.last().map_or("—".into(), |f| trf("{} s per step", &[&format!("{:.2}", f.seconds)]))),
+            (mark("Time left"), eta),
+            (mark("Memory"), {
                 // The estimate covers the measured peak (calibrated at 256, 384 and 512 px).
                 let est = crate::util::bytes((u + v + t + pipe.work_bytes(size, size, Some(64))) as f64);
                 match self.measured {

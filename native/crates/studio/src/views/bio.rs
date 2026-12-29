@@ -26,7 +26,7 @@ use crate::{Ctx, ModelKind};
 const SHOWCASE: [(&str, &str); 6] = [("example", ""), ("insulin", "P01308"), ("gfp", "P42212"), ("hemoglobin", "P68871"), ("p53", "P04637"), ("lysozyme", "P61626")];
 const SHOWCASE_KEYS: [&str; 6] = ["example", "insulin", "gfp", "hemoglobin", "p53", "lysozyme"];
 
-const TABS: [&str; 8] = ["Files", "Alignment", "Structure", "Tree", "Algorithms", "Protein model", "Genome browser", "Life"];
+const TABS: [&str; 8] = ["Files", "Alignment", "Structure", "Tree", "Algorithms", "Protein model", "Genome browser", mark("Life")];
 /// The ids of `analysis::bio::entries()` (checked by a test).
 pub const ALGO_IDS: [&str; 33] = [
     "bio.needleman_wunsch", "bio.smith_waterman", "bio.gotoh", "bio.banded", "bio.kmer", "bio.fm_index", "bio.seed_extend", "bio.de_bruijn", "bio.upgma",

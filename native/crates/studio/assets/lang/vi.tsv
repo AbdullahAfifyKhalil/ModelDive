@@ -1,3 +1,9 @@
+#! name = Tiếng Việt
+#! direction = ltr
+#! speech = vi-VN
+#! thousands = .
+#! order = 15
+#! status = complete
 # English	translation — one string per line, tab-separated (\n is a line break)
 % sure	% chắc chắn
 + Add an endpoint	+ Thêm endpoint

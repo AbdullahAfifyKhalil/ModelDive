@@ -3,6 +3,10 @@ description: Add a new interface language or improve an existing translation in 
 title: "[Translation]: "
 labels: ["i18n"]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        How to write a language file, see it in the app and check it: [Translate ModelDive](https://github.com/AbdullahAfifyKhalil/ModelDive/blob/main/docs/translating.md).
   - type: input
     id: language
     attributes:
@@ -16,7 +20,8 @@ body:
       label: Contribution type
       options:
         - Fix or improve existing translation
-        - Add a new language
+        - Add a new language (complete)
+        - Add a new language (started, others can go on)
         - Right-to-Left (RTL) layout or typography issue
     validations:
       required: true
@@ -24,6 +29,6 @@ body:
     id: details
     attributes:
       label: Details
-      description: List the key(s) in `native/crates/studio/assets/lang/<code>.tsv`, suggested wording, or screenshot of any layout clipping. Keep placeholders like `{0}` intact.
+      description: Attach your language file (put it in a .zip, or rename it to end in .txt), or list the English text(s) and the wording you suggest. For a text that does not fit, add a screenshot. Keep `{}` as it is.
     validations:
       required: true

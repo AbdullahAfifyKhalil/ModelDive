@@ -1,3 +1,11 @@
+#! name = فارسی
+#! direction = rtl
+#! speech = fa-IR
+#! digits = persian
+#! decimal = ٫
+#! thousands = ٬
+#! order = 17
+#! status = complete
 # English	translation — one string per line, tab-separated (\n is a line break)
 % sure	% مطمئن
 + Add an endpoint	+ افزودن endpoint

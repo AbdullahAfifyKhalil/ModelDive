@@ -1,3 +1,11 @@
+#! name = العربية
+#! direction = rtl
+#! speech = ar-SA
+#! digits = arabic-indic
+#! decimal = ٫
+#! thousands = ٬
+#! order = 4
+#! status = complete
 # English	translation — one string per line, tab-separated (\n is a line break)
  (continues a multi-byte character)	(يكمل حرفًا متعدد البايتات)
  (cut)	(مقطوع)

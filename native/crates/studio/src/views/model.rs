@@ -1235,20 +1235,17 @@ mod family_strings {
     /// so the source scan of the language test misses them; check them here.
     #[test]
     fn every_language_translates_the_families() {
-        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("assets/lang");
-        let mut keys: Vec<&str> = Vec::new();
+        let mut keys: Vec<String> = Vec::new();
         for f in FAMILIES {
-            keys.push(f.name);
-            keys.push(f.description);
+            keys.push(f.name.into());
+            keys.push(f.description.into());
             if let Run::Yes(n) | Run::Partly(n) = f.run {
-                keys.push(n);
+                keys.push(n.into());
             }
         }
-        for entry in std::fs::read_dir(&dir).expect("lang folder").flatten() {
-            let text = std::fs::read_to_string(entry.path()).unwrap_or_default();
-            let have: std::collections::HashSet<&str> = text.lines().filter_map(|l| l.split_once('\t').map(|p| p.0)).collect();
-            let missing: Vec<&&str> = keys.iter().filter(|k| !have.contains(**k)).collect();
-            assert!(missing.is_empty(), "{:?} lacks {:?}", entry.file_name(), missing);
+        for code in crate::lang::complete().map(|l| l.code) {
+            let missing = crate::lang::missing(code, &keys);
+            assert!(missing.is_empty(), "{code} lacks {missing:?}");
         }
     }
 }

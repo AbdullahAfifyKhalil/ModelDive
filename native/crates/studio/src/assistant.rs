@@ -191,7 +191,7 @@ impl Usage {
                 None => crate::lang::digits(&amount),
             };
             let is_rtl = match code {
-                Some(lc) => matches!(lc, "ar" | "fa" | "he" | "ur"),
+                Some(lc) => crate::lang::find(lc).is_some_and(|l| l.rtl),
                 None => crate::lang::rtl(),
             };
             if is_rtl {

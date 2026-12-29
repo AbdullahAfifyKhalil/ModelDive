@@ -28,6 +28,7 @@ mod notes_cmd;
 mod algo_cmd;
 mod bio_cmd;
 mod film_cmd;
+mod lang_cmd;
 use std::path::PathBuf;
 use std::process::ExitCode;
 
@@ -170,6 +171,8 @@ Usage:
                                   Render a Studio view off-screen to a PNG file
   modeldive film --out FILE.mp4 [--size 1920x1080] [--lang en] [--theme dark|light] [--fps 60] [--no-captions] [--no-voice]
                                   Write the introduction film as a video
+  modeldive lang list|new CODE --name NAME|check FILE|CODE …
+                                  The interface's languages: add your own, check a translation
   modeldive bench PATH SUITE [N] [hf|FILE]                 Run a built-in benchmark suite on a model
   modeldive ask BASE_URL MODEL QUESTION [anthropic] [tools]
                                   Send one assistant test prompt (API key from $MODELDIVE_KEY)
@@ -1062,6 +1065,7 @@ fn subcommand_help(cmd: &str) -> String {
         "interp" => return interp_cmd::HELP.into(),
         "edit" => return edit_cmd::HELP.into(),
         "data" => return data_cmd::HELP.into(),
+        "lang" => return lang_cmd::USAGE.into(),
         "quantize" | "mlx" | "hfquant" | "vision-fidelity" | "audio-fidelity" | "imatrix" | "kld" | "merge" | "lora" | "cast" | "meta" | "spectra" | "estimate" => {
             return format!("{}\n", weights_cmd::USAGE);
         }
@@ -1101,6 +1105,7 @@ fn check_subcommand_flags(args: &[String]) -> Result<Option<String>> {
         "upstream" => (&["--write", "--roadmap"], &["--text"]),
         "snapshot" => (&["--theme"], &[]),
         "film" => (&["--out", "--size", "--lang", "--theme", "--fps", "--from", "--to", "--sheet", "--every", "--across", "--voice-in", "--voice-out"], &["--no-captions", "--no-voice", "--script", "--bare"]),
+        "lang" => (&["--name", "--from", "--speech", "--out"], &["--rtl", "--all", "--json"]),
         "classify" => (&["--pixels"], &[]),
         "watch" => (&["--model"], &[]),
         "pipeline" => (&["--template", "--out", "--set", "--target", "--node", "--script"], &["--no-store"]),
@@ -1155,6 +1160,7 @@ fn dispatch(args: &[String]) -> Result<CliOut> {
                 Some("upstream") => upstream_cmd::run(args),
                 Some("watch") => creative6_cmd::watch(args),
                 Some("pipeline") => pipeline_cmd::run(args),
+                Some("lang") => lang_cmd::run(args),
                 _ => run(args).map(CliOut::Json),
             }
         }
@@ -1257,6 +1263,7 @@ fn is_subcommand(s: &str) -> bool {
             | "edit"
             | "data"
             | "film"
+            | "lang"
             | "snapshot"
             | "bench"
             | "serve"

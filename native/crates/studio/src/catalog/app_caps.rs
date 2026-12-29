@@ -730,7 +730,7 @@ fn set_setting(st: &mut Studio, key: &str, v: &Json) -> Result<(), CallError> {
         "recent_limit" => s.recent_limit = num()?.clamp(1.0, 50.0) as usize,
         "language" => {
             let code = v.as_str().ok_or_else(|| CallError::bad("language needs a code"))?;
-            if !crate::lang::LANGUAGES.iter().any(|l| l.code == code) {
+            if crate::lang::find(code).is_none() {
                 return Err(CallError::bad(format!("unknown language {code}")));
             }
             s.language = code.to_string();

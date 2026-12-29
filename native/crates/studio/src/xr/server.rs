@@ -391,7 +391,7 @@ fn page_strings() -> Json {
         s.insert(purpose, crate::lang::tr_dyn(purpose));
         s.insert(e.what, crate::lang::tr_dyn(e.what));
     }
-    obj! { "lang" => crate::lang::code(), "dir" => if crate::lang::rtl() { "rtl" } else { "ltr" }, "strings" => s, "languages" => Json::Array(crate::lang::LANGUAGES.iter().map(|l| Json::Array(vec![l.code.into(), l.native.into()])).collect()) }
+    obj! { "lang" => crate::lang::code(), "dir" => if crate::lang::rtl() { "rtl" } else { "ltr" }, "strings" => s, "languages" => Json::Array(crate::lang::languages().iter().map(|l| Json::Array(vec![l.code.into(), l.native.into()])).collect()) }
 }
 
 /// The one-time pairing secret (in the QR code's link) and the 6-digit code to type instead.

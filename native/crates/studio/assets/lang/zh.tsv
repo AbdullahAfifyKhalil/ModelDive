@@ -1,3 +1,8 @@
+#! name = 中文
+#! direction = ltr
+#! speech = zh-CN
+#! order = 1
+#! status = complete
 # English	translation — one string per line, tab-separated (\n is a line break)
 % sure	% 把握
 + Add an endpoint	+ 添加端点

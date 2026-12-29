@@ -14,6 +14,7 @@
 
 ## Contributing & Architecture
 
+- [Translate ModelDive](translating.md) — add your language with one file, no programming.
 - [Contributing Guide](../CONTRIBUTING.md), [Code of Conduct](../CODE_OF_CONDUCT.md),
   [Security Policy](../SECURITY.md), [Sponsor this developer](../SPONSORS.md), and
   [Changelog](../CHANGELOG.md).

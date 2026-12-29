@@ -460,15 +460,15 @@ impl Studio {
             finish = Some(FinishAction::Skip);
         }
 
-        // Live 24-language switcher right in the header so users can switch languages on Step 1.
+        // Live language switcher right in the header so users can switch languages on Step 1.
         let lang_w = if compact { 108.0 } else { 132.0 };
         let show_lang = hdr.w - badge_w - 38.0 >= lang_w + 80.0;
         if show_lang {
-            let lang_names: Vec<String> = crate::lang::LANGUAGES.iter().map(|l| l.native.to_string()).collect();
-            let cur_lang = crate::lang::LANGUAGES.iter().position(|l| l.code == crate::lang::code()).unwrap_or(0);
+            let lang_names: Vec<String> = crate::lang::languages().iter().map(|l| l.native.to_string()).collect();
+            let cur_lang = crate::lang::languages().iter().position(|l| l.code == crate::lang::code()).unwrap_or(0);
             let lang_r = ui.at(hdr, hdr.w - 34.0 - lang_w, lang_w, hdr.y + 2.0, 26.0);
             if let Some(i) = ui.dropdown(id("ob-lang"), lang_r, &lang_names, cur_lang) {
-                let code = crate::lang::LANGUAGES[i].code.to_string();
+                let code = crate::lang::languages()[i].code.to_string();
                 self.onboarding.language = code.clone();
                 crate::lang::set(&code);
             }

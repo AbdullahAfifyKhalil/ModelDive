@@ -15,7 +15,7 @@ pub fn run(args: &[String]) -> Result<Json> {
         None => Ok(d),
     };
     if let Some(code) = value("--lang") {
-        if !modeldive_studio::lang::LANGUAGES.iter().any(|l| l.code == code) {
+        if modeldive_studio::lang::find(&code).is_none() {
             return Err(Error::new(format!("--lang: no language called {code}")));
         }
         modeldive_studio::lang::set(&code);

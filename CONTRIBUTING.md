@@ -40,7 +40,7 @@ crates (`core`, `analysis`, `engine`, `ui`, `studio`, `cli`) and gives step-by-s
   action with `ActionSpec` so it automatically joins the HTTP API, MCP server, CLI, and Assistant
   (`cli/tests/catalog_guard.rs` enforces this).
 - **Adding an interactive algorithm** (`native/crates/studio/src/views/`).
-- **Adding or improving a translation** (`native/crates/studio/assets/lang/*.tsv`).
+- **Adding or improving a translation** — one file, no code: [`docs/translating.md`](docs/translating.md).
 
 ## Pull Request Standards
 
@@ -57,12 +57,17 @@ crates (`core`, `analysis`, `engine`, `ui`, `studio`, `cli`) and gives step-by-s
 
 ## Translations
 
-Each language lives in a single tab-separated file (`key<TAB>translation`) under
-`native/crates/studio/assets/lang/`. To add a language or improve an existing translation:
+A language is one file, and no code names it. [`docs/translating.md`](docs/translating.md) explains
+it for people who do not program:
 
-1. Copy an existing `.tsv` file (or edit the target language file).
-2. Translate the second column while keeping placeholders such as `{0}` unchanged.
-3. Open a pull request (or use the *Translation* issue form).
+1. `modeldive lang new sw --name "Kiswahili"` writes the file with every English text.
+2. Translate, start ModelDive again to see it, and run `modeldive lang check sw`.
+3. Put the file in `native/crates/studio/assets/lang/` and open a pull request (or use the
+   *Translation* issue form).
+
+If you add a text to the interface, add its line to every language there that says
+`#! status = complete` (the test `every_language_has_every_string` lists what is missing). A
+language that says `started` shows English until someone translates it.
 
 ## Good First Issues
 

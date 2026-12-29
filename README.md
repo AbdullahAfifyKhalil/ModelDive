@@ -633,7 +633,7 @@ Contributions are warmly welcome! Because ModelDive has **zero external Rust cra
 | **New model formats & families** | Add a reader in `native/crates/core/src/readers/` or a family spec in `native/crates/engine/src/family/` |
 | **ONNX / graph operators & kernels** | Extend `native/crates/engine/src/graph/` with numerical parity tests |
 | **Interactive algorithms** | Add step-by-step traced visualisations to the Algorithms lab in `native/crates/studio/src/` |
-| **Translations (25+ languages)** | Add or refine a `.tsv` table in `native/crates/studio/assets/lang/` *(keep `{}` placeholders intact)* |
+| **Translations (25+ languages)** | One file, no code: [`docs/translating.md`](docs/translating.md) |
 | **Linux & Windows hands-on testing** | Report platform quirks, packaging feedback, or Wayland / DirectWrite improvements |
 
 Read [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`native/ARCHITECTURE.md`](native/ARCHITECTURE.md) before opening a pull request.

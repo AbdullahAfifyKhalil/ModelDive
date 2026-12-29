@@ -351,6 +351,17 @@ What the current view is calculating, as formulas with the run's real numbers: t
 | `on` | boolean |  | Switch the view to its Equations first. |
 | `at` | number (0–1) |  | The moment of the card's animation, 0 to 1 (default: where the window is). |
 
+#### `learn.ask` — Ask the assistant about what is shown
+
+Put a question to the window's assistant, with what the current view shows attached, and send it. For the headset, where one asks from inside; read the answer with assistant.state. What the assistant wants to change or write is still asked about in the window.
+
+*uses the network, works with no model open*
+
+| argument | type | required | description |
+|---|---|---|---|
+| `question` | string | yes | The question. |
+| `seen` | string |  | What the person is looking at, in words (a part and its description). |
+
 ### models
 
 #### `models.start` — Start a ready model
@@ -1768,6 +1779,8 @@ Run a prompt in the Live view so the user can watch the model work, token by tok
 | `prompt` | string |  | The prompt. |
 | `seed` | integer (0–9000000000000000) |  | GAN and flow models: the seed whose sample to replay. |
 | `file` | path |  | Speech models (wav2vec 2.0, HuBERT, Whisper): the recording to hear (default: the shared one). |
+| `drawing` | string |  | Models that look at pictures: one drawn by hand, a square of digits from 0 (empty) to 9 (full), row by row. |
+| `digit` | integer (0–9) |  | Models that look at pictures: a handwritten digit, 0 to 9. |
 
 #### `view.live.options` — Set Live's options
 
@@ -2515,6 +2528,22 @@ General networks (CNN, RNN, MLP, tabular models): run the network on an input fi
 | `input` | string |  | Input file path or text (default: the built-in example). |
 | `text` | string |  | Same as input. |
 | `path` | string |  | Same as input. |
+| `drawing` | string |  | Networks that read a picture: one drawn by hand, a square of digits from 0 (empty) to 9 (full), row by row. |
+| `digit` | integer (0–9) |  | Networks that read a picture: a handwritten digit, 0 to 9. |
+
+#### `view.live_network.intervene` — Intervene and re-run
+
+General networks: make one output of a layer (a channel, a hidden number) weaker, stronger or silent, or a whole layer, and run the same input again so the answers before and after can be compared. clear=true removes every change. The file is never changed. (View "Live network": Run any network on your input and watch every layer fire, drawn in the style of its family.)
+
+*long-running (a job with progress)* For: network.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `layer` | integer (0–1000000) |  | The layer's node number, as the scene gives it. |
+| `unit` | integer (0–1000000) |  | One output of it (default: all of them). |
+| `scale` | number |  | What it is multiplied by: 0 silent (default), 0.5 half, 2 twice. |
+| `add` | number |  | What is added to it (default 0). |
+| `clear` | boolean |  | Remove every change. |
 
 #### `view.live_network.equations` — Show the running equations
 
@@ -5081,6 +5110,15 @@ Put time along the first axis (rows with a time, date or step column), the map's
 |---|---|---|---|
 | `on` | boolean | yes | Time along the first axis. |
 
+#### `view.datasets_3_d.arrange` — Arrange the rows
+
+How the rows stand in the headset: as a map (an island per group, rows that are alike close together) or as a table (columns of cards, one per group, or sorted by a column from low to high). (View "Datasets 3-D": Every row of a dataset as a point: see its groups, repeats and odd rows, and whether a model could tell the labels apart.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `how` | one of `map`, `table` | yes | The arrangement. |
+| `column` | string |  | Column to sort the table by (default: the groups shown by colour). |
+
 #### `view.datasets_3_d.lasso` — Lasso tool
 
 Turn the lasso tool on or off (drag round points to select them; ⇧-drag works without it). (View "Datasets 3-D": Every row of a dataset as a point: see its groups, repeats and odd rows, and whether a model could tell the labels apart.)
@@ -5313,7 +5351,7 @@ Switch tab: files, alignment, structure, tree, algorithms, protein or genome. (V
 
 | argument | type | required | description |
 |---|---|---|---|
-| `tab` | one of `files`, `alignment`, `structure`, `tree`, `algorithms`, `protein`, `genome` | yes | The tab. |
+| `tab` | one of `files`, `alignment`, `structure`, `tree`, `algorithms`, `protein`, `genome`, `life` | yes | The tab. |
 
 #### `view.bioinformatics.align` — Align two sequences
 
@@ -5432,6 +5470,20 @@ Show a gene (by name) or a locus chrom:start-end (1-based) in the genome browser
 |---|---|---|---|
 | `locus` | string |  | Gene name or chrom:start-end. |
 | `zoom` | number (0.01–100) |  | Zoom factor about the centre. |
+
+#### `view.bioinformatics.life` — Run a process of life
+
+Work one of the processes of life out from a DNA sequence, step by step: replication, transcription, splicing, translation, folding (a simplified lattice model), mutation, PCR, a restriction digest with its gel, CRISPR-Cas9, or hand two sequences over to the alignment. Everything shown is computed from the sequence given. (View "Bioinformatics": Sequences, reads, alignments, variants, genome tracks, protein structures and trees; bio algorithms step by step; protein language models.)
+
+| argument | type | required | description |
+|---|---|---|---|
+| `process` | one of `replication`, `transcription`, `splicing`, `translation`, `folding`, `mutation`, `pcr`, `digest`, `crispr`, `compare` | yes | The process. |
+| `sequence` | string |  | DNA (letters A, C, G, T; U is read as T), at most 600 letters. Left out, each process opens with its own example. |
+| `kind` | one of `substitution`, `insertion`, `deletion` |  | Mutation only: what to do to the letter. |
+| `position` | integer |  | Mutation only: which letter, counting from 1. |
+| `base` | string |  | Mutation only: the letter to put there (A, C, G or T). |
+| `template` | string |  | CRISPR only: the letters to put in at the cut; left out, the break is repaired by end joining, which loses bases. |
+| `step` | integer |  | Which step to show, counting from 1. |
 
 #### `view.bioinformatics.read` — Read the Bioinformatics state
 

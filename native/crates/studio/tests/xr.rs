@@ -901,6 +901,36 @@ fn headset_sync(local_models: bool) {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+/// A small network is done before anyone looks: what it computed still reaches the page.
+#[test]
+fn a_quick_run_reaches_the_scene() {
+    if std::env::var_os("MODELDIVE_SETTINGS_DIR").is_none() {
+        std::env::set_var("MODELDIVE_SETTINGS_DIR", std::env::temp_dir().join(format!("modeldive-quick-{}", std::process::id())));
+    }
+    let h = headless::spawn(None, false).expect("owner").handle;
+    // A file of one's own, not the ready example: no picture comes with it.
+    call(&h, "model.open", obj! { "path" => concat!(env!("CARGO_MANIFEST_DIR"), "/assets/examples/cnn_digits.onnx") });
+    call(&h, "views.open", obj! { "view" => "Live network" });
+    let until = Instant::now() + Duration::from_secs(40);
+    let mut last = String::new();
+    while Instant::now() < until {
+        let r = call(&h, "view.live_network.run", obj! {}).to_compact();
+        if !r.contains("still loading") {
+            break;
+        }
+        std::thread::sleep(Duration::from_millis(200));
+    }
+    while Instant::now() < until {
+        // Nothing but time passes here: asking for the scene must not be what moves it on.
+        std::thread::sleep(Duration::from_millis(900));
+        last = call(&h, "views.scene", obj! { "view" => "Live network" }).to_compact();
+        if last.contains("\"network\"") {
+            return;
+        }
+    }
+    panic!("the run never showed: {}", &last[..last.len().min(400)]);
+}
+
 /// For screenshots of the page (not run by default): a headless app with headset mode on this
 /// computer only, the Datasets 3-D point cloud of a small CSV (or, with XR_HOLD_MODELS=1, two
 /// live model sessions running), held for XR_HOLD_SECS; prints the port and pairing code.

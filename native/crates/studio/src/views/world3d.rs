@@ -421,7 +421,11 @@ impl World {
         let xs = |k: usize, span: f32| (k as f32 - (n as f32 - 1.0) / 2.0) * span / n.max(1) as f32;
         // Text: the prompt's words on the floor.
         for (k, word) in w.words.iter().enumerate() {
-            nodes.push(Node::cube(format!("x{k}"), "text", [xs(k, 1.4), 0.02, 0.0], [0.6 / n as f32, 0.02, 0.03], rgb(th.ink)).label(word.trim().to_string()).pick(Pick { token: Some(k), ..Default::default() }));
+            let half = [0.6 / n as f32, 0.012, 0.045];
+            let mut nd = Node::cube(format!("x{k}"), "text", [xs(k, 1.4), 0.012, 0.0], half, rgb(th.ink)).label(word.trim().to_string()).pick(Pick { token: Some(k), ..Default::default() });
+            // What the word is to the model: the first numbers of its embedding stand on it.
+            nd.cells = w.emb.get(k).map(|r| crate::xr::facade::tray(half, r)).unwrap_or_default();
+            nodes.push(nd);
         }
         // Tokenization: the real structure, shrunk and placed in its region (no forest).
         let (tok, _) = super::space3d_tok::build_scene(th, e, None, &self.prompt, 0);

@@ -953,7 +953,7 @@ mod tests {
     fn every_room_shows_its_own_weights() {
         let src = modeldive_core::open(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("assets/examples/cnn_digits.onnx")).unwrap();
         let ts: Vec<FileTensor> = src.tensors().iter().map(|t| FileTensor { name: t.name.clone(), shape: t.shape.clone(), dtype: t.dtype.clone(), bytes: t.nbytes }).collect();
-        let weights = src.tensors().iter().filter_map(|t| Some((t.name.clone(), std::sync::Arc::new(crate::views::mindbreaker::inside::sample(src.as_ref(), t)?)))).collect();
+        let weights = src.tensors().iter().filter_map(|t| Some((t.name.clone(), std::sync::Arc::new(crate::views::mindbreaker::inside::sample_of(src.as_ref(), t, 1 << 18)?)))).collect();
         let s = file_building("Overview", "m", &ts, None, &weights);
         let floors = s.nodes.iter().filter(|n| n.kind == "layer").count();
         assert!(floors > 3, "a model without equal layers has a storey per part, not one for all: {floors}");

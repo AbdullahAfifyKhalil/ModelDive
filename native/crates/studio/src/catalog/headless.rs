@@ -37,8 +37,13 @@ pub fn spawn(model: Option<PathBuf>, load_engine: bool) -> Result<Headless, Stri
             // Drawing the unseen window (which moves some views along) takes far longer than a
             // headset update, so with a viewer watching it is done at most every 120 ms.
             let mut drawn = std::time::Instant::now() - Duration::from_secs(1);
+            // A small network runs between two looks at `busy`, and its results are taken in by the
+            // page when it is drawn: after a call, or once work ends, a few more frames are drawn.
+            let (mut settle, mut worked) = (0u8, false);
             loop {
-                studio.api_tick();
+                if studio.api_tick() {
+                    settle = 3;
+                }
                 studio.xr_tick();
                 studio.rec_tick();
                 if load_engine {
@@ -75,6 +80,11 @@ pub fn spawn(model: Option<PathBuf>, load_engine: bool) -> Result<Headless, Stri
                     }
                 }
                 let working = studio.api_active() || modeldive_ui::App::busy(&studio) || studio.ctx.opening.is_some();
+                if worked && !working {
+                    settle = settle.max(2);
+                }
+                worked = working;
+                let working = working || settle > 0;
                 let watched = studio.xr.as_ref().is_some_and(|x| !x.hub().peers().is_empty());
                 if working && watched && drawn.elapsed() < Duration::from_millis(120) {
                     studio.api_wait(Duration::from_millis(8));
@@ -86,6 +96,7 @@ pub fn spawn(model: Option<PathBuf>, load_engine: bool) -> Result<Headless, Stri
                         eprintln!("unseen window: {:.0} ms", t0.elapsed().as_secs_f64() * 1000.0);
                     }
                     drawn = std::time::Instant::now();
+                    settle = settle.saturating_sub(1);
                     if !watched {
                         std::thread::sleep(Duration::from_millis(15));
                     }

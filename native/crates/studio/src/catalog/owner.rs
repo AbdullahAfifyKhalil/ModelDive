@@ -512,11 +512,12 @@ fn view_action(s: &mut Studio, view: &'static str, action: &'static str, args: &
 
 impl Studio {
     /// Carry out the API calls waiting (once per frame, and on the headless owner's loop).
-    pub fn api_tick(&mut self) {
+    /// True when it answered at least one call.
+    pub fn api_tick(&mut self) -> bool {
         if self.in_snapshot {
-            return;
+            return false;
         }
-        let Some(mut owner) = self.api.take() else { return };
+        let Some(mut owner) = self.api.take() else { return false };
         owner.refresh(self);
         while let Ok(m) = owner.rx.try_recv() {
             owner.inbox.push_back(m);
@@ -537,6 +538,7 @@ impl Studio {
             super::events::bump();
         }
         self.api = Some(owner);
+        n > 0
     }
 
     /// The catalog's handle (for the server, the assistant and tests).

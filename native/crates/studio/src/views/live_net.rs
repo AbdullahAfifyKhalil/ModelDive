@@ -975,8 +975,20 @@ impl View for LiveNet {
         let example = m.path.to_str().and_then(crate::examples::of);
         match m.network() {
             Runner::Ready(net) => {
-                if example.is_some() && (self.input.trim().is_empty() || self.input == self.sample_text) {
+                let free = self.input.trim().is_empty() || self.input == self.sample_text;
+                if free && example.is_some() {
                     self.next_sample(&net);
+                } else if free && !self.pad_used && matches!(net.wants(), Wants::Picture { .. } | Wants::Clip { .. }) {
+                    // A picture network of your own, and no picture given: it looks at a drawn digit
+                    // (it used to say that it ran, and wait for a picture).
+                    match crate::examples::picture(self.sample) {
+                        Ok(f) => {
+                            self.sample += 1;
+                            self.sample_text = f.display().to_string();
+                            self.input = self.sample_text.clone();
+                        }
+                        Err(e) => return Some(e),
+                    }
                 }
                 self.start(net);
                 Some(format!("Running the network on {}", if self.input.is_empty() { "the built-in example" } else { &self.input }))

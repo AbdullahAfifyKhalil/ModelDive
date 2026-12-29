@@ -17,10 +17,16 @@ adheres to [Semantic Versioning](https://semver.org/).
 - The plates of the equations carry the weights they multiply by, walls show their numbers on both faces, doors are frames instead of slabs, and an agent page without a run no longer shows an empty gate.
 - Pale boards of a light app no longer glare in the dark headset page.
 - The dots of a graph fill the frame at the entrance; some were out of sight.
+- The words at the entrance carry their own embedding values, and every door of the world is a frame.
+- **The last place you choose is the one you stay in.** A slower one chosen before no longer pulls you back out of it, a list no longer opens by itself, and a place left on an earlier visit no longer changes the size of the world.
+- Large models are much smoother: a 1.5B model took a third of each frame only to find what you point at.
+- Opening a large model reads far less from the disk at first, so its world is there sooner.
 - Pairing: a digit pressed twice is typed twice, and no longer zooms the page. Apple Vision Pro is named as itself, not as a Mac.
 
 ### Fixed
 
+- Small networks run from a headset, the API or an agent show their result: they were done before the app looked, and the page kept waiting.
+- A picture network of your own runs on a drawn digit when no picture is given. It said that it ran, and waited for a picture.
 - A damaged file whose tensors claim an impossible size is refused; in some formats it could stop the reader.
 
 ## [0.6.0] - 2026-12-27

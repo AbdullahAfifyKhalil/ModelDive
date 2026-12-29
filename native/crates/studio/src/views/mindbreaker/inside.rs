@@ -54,13 +54,13 @@ pub(crate) fn some(v: &[f32], n: usize) -> Vec<f32> {
 
 /// The first `take` values of each of `n` rows of `one` values, evenly spread among the tensor's
 /// `rows`. One read when it can be: a disk is slow at many small ones.
-fn rows_of(src: &dyn Source, t: &TensorInfo, rows: usize, one: usize, n: usize, take: usize) -> Option<Vec<f32>> {
+fn rows_of(src: &dyn Source, t: &TensorInfo, rows: usize, one: usize, n: usize, take: usize, most: usize) -> Option<Vec<f32>> {
     let read = |start: usize, count: usize| src.read_range(&t.name, start as u64, count as u64).ok().filter(|v| v.len() == count);
     let pick = |v: &[f32], step: &dyn Fn(usize) -> usize| (0..n).flat_map(|i| v[step(i) * one..step(i) * one + take].to_vec()).collect::<Vec<f32>>();
-    if rows * one <= READ {
+    if rows * one <= most {
         return Some(pick(&read(0, rows * one)?, &|i| i * rows / n));
     }
-    if n * one <= READ {
+    if n * one <= most {
         return Some(pick(&read(0, n * one)?, &|i| i));
     }
     let mut v = Vec::with_capacity(n * take);
@@ -70,12 +70,17 @@ fn rows_of(src: &dyn Source, t: &TensorInfo, rows: usize, one: usize, n: usize, 
     Some(v)
 }
 
-pub(crate) fn sample(src: &dyn Source, t: &TensorInfo) -> Option<Sample> {
+fn sample(src: &dyn Source, t: &TensorInfo) -> Option<Sample> {
+    sample_of(src, t, READ)
+}
+
+/// The same with at most about `most` values read at once.
+pub(crate) fn sample_of(src: &dyn Source, t: &TensorInfo, most: usize) -> Option<Sample> {
     let dims: Vec<usize> = t.shape.iter().map(|d| *d as usize).filter(|d| *d != 1).collect();
     let mut s = match dims.as_slice() {
-        [] => Sample { rows: 1, cols: 1, v: rows_of(src, t, 1, 1, 1, 1)?, filter: None },
+        [] => Sample { rows: 1, cols: 1, v: rows_of(src, t, 1, 1, 1, 1, most)?, filter: None },
         [n] => {
-            let v = some(&rows_of(src, t, 1, *n, 1, (*n).min(READ))?, 2 * SIDE);
+            let v = some(&rows_of(src, t, 1, *n, 1, (*n).min(most), most)?, 2 * SIDE);
             Sample { rows: 1, cols: v.len(), v, filter: None }
         }
         // Filters: the first slice of each, whole when it is small.
@@ -84,7 +89,7 @@ pub(crate) fn sample(src: &dyn Source, t: &TensorInfo) -> Option<Sample> {
             let kh = if t.shape.len() >= 4 && rest.len() >= 2 && rest[rest.len() - 2] <= 16 { rest[rest.len() - 2] } else { 1 };
             let one: usize = rest.iter().product();
             let f = (*n).min(FILTERS);
-            let mut v = rows_of(src, t, *n, one, f, kh * kw)?;
+            let mut v = rows_of(src, t, *n, one, f, kh * kw, most)?;
             let (h, w) = (kh.min(7), kw.min(7));
             if (h, w) != (kh, kw) {
                 v = (0..f * h * w).map(|k| v[(k / (h * w)) * kh * kw + ((k / w) % h) * kh / h * kw + (k % w) * kw / w]).collect();
@@ -94,8 +99,8 @@ pub(crate) fn sample(src: &dyn Source, t: &TensorInfo) -> Option<Sample> {
         [n, rest @ ..] => {
             let one: usize = rest.iter().product();
             let (r, c) = ((*n).min(SIDE), one.min(SIDE));
-            let wide = one.min(READ / SIDE);
-            let v = rows_of(src, t, *n, one, r, wide)?.chunks_exact(wide).flat_map(|x| some(x, c)).collect();
+            let wide = one.min(most / SIDE);
+            let v = rows_of(src, t, *n, one, r, wide, most)?.chunks_exact(wide).flat_map(|x| some(x, c)).collect();
             Sample { rows: r, cols: c, v, filter: None }
         }
     };

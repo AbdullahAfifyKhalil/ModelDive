@@ -1010,7 +1010,7 @@
           if (i % 2100 === 2093) yield;
           const dx = q[i] / 1e4, dy = q[i + 1] / 1e4, dz = q[i + 2] / 1e4, hx = q[i + 3] / 1e4, hy = q[i + 4] / 1e4, hz = q[i + 5] / 1e4, k = q[i + 6];
           const kc = [(k >> 16 & 255) / 255, (k >> 8 & 255) / 255, (k & 255) / 255];
-          bf.push(n.p[0] + dx, n.p[1] + dy, n.p[2] + dz, hx, hy, hz, ...(pale ? shaded(kc) : kc), n.ghost ? 0.3 : a < 0.5 && !n.portal ? a : 1, was[0] + dx, was[1] + dy, was[2] + dz, hx, hy, hz, o);
+          bf.push(n.p[0] + dx, n.p[1] + dy, n.p[2] + dz, hx, hy, hz, ...(pale ? shaded(kc) : kc), n.ghost ? 0.3 : a < 0.5 && n.k !== 'portal' ? a : 1, was[0] + dx, was[1] + dy, was[2] + dz, hx, hy, hz, o);
           list.push(n.id);
         }
       }
@@ -1319,6 +1319,19 @@
   // ------------------------------------------------------------------------------------------
   // Picking: a world ray against nodes (spheres inflated for easy aiming) and the timeline.
 
+  // The parts that can be pointed at, each with a ball round it, and the room they fill: worked
+  // out when the scene is drawn anew, not in every frame for each hand. (In a world of sixteen
+  // thousand parts that took most of the frame.)
+  const near = { key: '', n: [], ball: new Float32Array(0), box: null };
+  function shownParts() {
+    const key = S.rebuilds + '|' + S.nodes.size + '|' + (S.scenes || 0) + '|' + inside.on + '|' + room.kind + '|' + hall.on + '|' + !!hall.wall + '|' + !!S.session;
+    if (key === near.key) return near;
+    near.key = key; near.box = null; near.n = [];
+    for (const n of S.nodes.values()) if (n.p && visible(n)) near.n.push(n);
+    if (near.ball.length < near.n.length * 4) near.ball = new Float32Array(near.n.length * 4 + 1024);
+    let i = 0; for (const n of near.n) { near.ball[i++] = n.p[0]; near.ball[i++] = n.p[1]; near.ball[i++] = n.p[2]; near.ball[i++] = n.ring ? n.ring[1] : n.b ? Math.hypot(n.b[0], n.b[1], n.b[2]) : (n.s || 0) * 1.6; }
+    return near;
+  }
   function pick(origin, dir) {
     if (inLobby()) return null;
     const inv = M.invert(modelMatrix());
@@ -1328,8 +1341,11 @@
     const dn = [d[0] / dl, d[1] / dl, d[2] / dl];
     let best = null, bestT = Infinity;
     const minR = 0.02 / modelScale();
-    for (const n of S.nodes.values()) {
-      if (!visible(n)) continue;
+    const all = shownParts(), ball = all.ball, [ox, oy, oz] = o, [dx, dy, dz] = dn;
+    for (let i = 0, j = 0; i < all.n.length; i++, j += 4) {
+      const ex = ball[j] - ox, ey = ball[j + 1] - oy, ez = ball[j + 2] - oz, r0 = Math.max(ball[j + 3], minR) * 1.001 + 1e-4, on = ex * dx + ey * dy + ez * dz;
+      if (on < -r0 || ex * ex + ey * ey + ez * ez - on * on > r0 * r0) continue;
+      const n = S.nodes.get(all.n[i].id); if (!n) continue;   // as it is now; it may have changed since
       let t;
       if (n.ring) {
         if (Math.abs(dn[1]) < 1e-6) continue;
@@ -2334,7 +2350,7 @@
   setInterval(() => { if (S.connected && document.visibilityState !== 'hidden' && performance.now() - (S.heard || 0) > 12000) again(); }, 3000);
   for (const [t, e] of [[window, 'online'], [document, 'visibilitychange']]) t.addEventListener(e, () => { if (authToken && document.visibilityState !== 'hidden' && !S.connected && S.ws && S.ws.readyState !== 0) again(); });
 
-  function applyNodes(list, map) { for (const j of list || []) map.set(j.id, j); }
+  function applyNodes(list, map) { for (const j of list || []) { if (j.k === 'portal' && j.b && !j.x) { j.x = doorFrame(j.b); if (j.a === undefined || j.a > 0.3) j.a = 0.3; } map.set(j.id, j); } }
 
   function handle(m) {
     if (m.seq != null && m.t !== 'full' && S.seq && m.seq <= S.seq) return;   // had it already
@@ -2371,7 +2387,7 @@
         applyNodes(d.upd, S.nodes); applyNodes(d.add, S.nodes);
         for (const id of d.edel || []) S.edges.delete(id);
         applyNodes(d.eset, S.edges);
-        if (d.source !== undefined) { S.source = d.source; S.title = d.title; S.timeline = d.timeline || null; S.family = d.family || ''; S.style = d.style || ''; legendUi(); }
+        if (d.source !== undefined) { S.source = d.source; S.title = d.title; S.timeline = d.timeline || null; S.family = d.family || ''; S.style = d.style || ''; legendUi(); arrived(); }
         if (S.selected && S.nodes.get(S.selected) && !$('info').hidden) describe(S.nodes.get(S.selected));
         S.dirty = true;
         break;
@@ -2445,6 +2461,12 @@
     applyNodes(sc.nodes, S.nodes); applyNodes(sc.edges, S.edges);
     S.source = sc.source || ''; S.title = sc.title || ''; S.timeline = sc.timeline || null; S.family = sc.family || ''; S.style = sc.style || '';
     S.dirty = true; legendUi();
+    arrived();
+  }
+  // Another scene stands here now, sent whole or as a change of the one before: take the place in
+  // it that belongs to it. (A world that came as a change kept the size of the room before it.)
+  function arrived() {
+    S.scenes = (S.scenes || 0) + 1;
     hallLayout();
     const rk = S.source + '|' + S.family + '|' + S.style;
     if (S.mode === '2d' && !hall.on && rk !== room.fitKey) { room.fitKey = rk; inside.on = false; fit(); if (world.arrive) { room.kind = roomKind(); roomWalk(null); } }
@@ -2452,7 +2474,7 @@
     if (S.session && S.source === '3-D world' && S.style !== 'world' && rk !== world.key) setTimeout(() => { if (S.session && !inLobby() && S.source === '3-D world' && S.style !== 'world' && !S.state.busy) toast(T('Build the world') + ': ↻ ' + T('Run'), 9000); }, 2500);
     // In a headset: through a portal you arrive standing in the next room.
     // The 3-D world is a way to walk: one stands at its entrance (on a table, in passthrough).
-    if (S.session && rk !== world.key && (world.arrive || (S.mode === 'immersive-vr' && S.style === 'world')) && !hall.on) { room.kind = roomKind(); if (room.kind) roomWalk(null); }
+    if (S.session && rk !== world.key && (world.arrive || (S.mode === 'immersive-vr' && roomKind() === 'world')) && !hall.on) { room.kind = roomKind(); if (room.kind) roomWalk(null); }
     if (rk !== world.key) { world.key = rk; world.arrive = false; S.selected = null; S.hover = null; $('info').hidden = true; }
   }
 
@@ -2729,6 +2751,7 @@
   const ar = { placing: false, surfaces: null, pointer: null, reticle: null, anchor: null, lockModel: false, lockMe: false, dim: 0, floorY: 0, probe: null, features: [] };
   function placeKey() { return (S.state.model || 'none') + '::' + (S.state.view || S.source || 'default'); }
   function savePlacement() {
+    if (inside.on && !ar.lockModel) return;   // where one stands inside is no place for the model
     const entry = { pos: [...place.pos], yaw: place.yaw, scale: place.scale, lock: ar.lockModel };
     try {
       const map = JSON.parse(store.get('modeldive.places') || '{}') || {};
@@ -3024,12 +3047,15 @@
   // The model's box in its own space, without the sky, portals and wall panels around it.
   function modelBox() {
     if (hall.on) return { lo: hall.Y(0) - 0.16, hi: hall.top, r: hall.R * 1.12 };
+    const all = shownParts(); return all.box || (all.box = boxOf(all.n));
+  }
+  function boxOf(parts) {
     // The parts' own middle: a room's contents can stand well away from its origin.
     // A molecule is its chain: the maps of numbers beside it do not move its middle.
     const mol = S.nodes.has('ca0');
     const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
-    for (const n of S.nodes.values()) {
-      if (!n.p || n.k === 'star' || (n.k === 'panel' && S.family !== 'network') || n.k === 'portal' || n.k === 'cloud' || (mol && n.k === 'point') || (n.k === 'label' && S.family === 'dataset') || !visible(n)) continue;
+    for (const n of parts) {
+      if (!n.p || n.k === 'star' || (n.k === 'panel' && S.family !== 'network') || n.k === 'portal' || n.k === 'cloud' || (mol && n.k === 'point') || (n.k === 'label' && S.family === 'dataset')) continue;
       for (let i = 0; i < 3; i++) { const e = n.b ? n.b[i] : n.s || 0; lo[i] = Math.min(lo[i], n.p[i] - e); hi[i] = Math.max(hi[i], n.p[i] + e); }
     }
     if (!isFinite(lo[1])) return { lo: 0, hi: 1, r: 0.5 };
@@ -3455,13 +3481,14 @@
     if (!last) stepToken(1); else if (!busy) { const g = k.findIndex((t) => { const n = S.nodes.get('t' + t); return n && n.c !== '#96beff'; }); send({ t: 'select', id: 'step' + now, token: k[Math.max(0, g < 0 ? 0 : g - 1)] }); }
   }
   // The first thing in a headset is the model at work: Live opens by itself and runs.
-  function liveFirst(n = 0, asked = false) {
+  function liveFirst(n = 0, asked = false, trip = S.trip) {
+    if (trip !== S.trip) return;   // you went somewhere else meanwhile
     if (!S.session || n > 40 || !asked && store.get('modeldive.autolive') === '0') return;
     if (lobby.on) return; const v = modelView();
-    if (S.state.view !== v) { if (n % 8 === 0 && (S.state.views || []).includes(v) && S.connected) openRoom(v); setTimeout(() => liveFirst(n + 1, asked), 400); return; }
-    const run = (S.state.actions || []).find((a) => a.name === 'view.live.run' || a.name === 'view.live_network.run'); if (!run) { setTimeout(() => liveFirst(n + 1, asked), 400); return; }
+    if (S.state.view !== v) { if (n % 8 === 0 && (S.state.views || []).includes(v) && S.connected) openRoom(v, true); setTimeout(() => liveFirst(n + 1, asked, trip), 400); return; }
+    const run = (S.state.actions || []).find((a) => a.name === 'view.live.run' || a.name === 'view.live_network.run'); if (!run) { setTimeout(() => liveFirst(n + 1, asked, trip), 400); return; }
     // Not a language model: it runs on its own example (as soon as it has loaded).
-    if (v === 'Live network' || (S.state.kind && S.source === v && !/^(text|recurrent)?$/.test(S.family || '') && !hall.on)) { ask(run.name, {}, (r) => { if (r && /still loading|loading the/i.test(String(r.message || ''))) setTimeout(() => liveFirst(n + 1, asked), 700); }); return; }
+    if (v === 'Live network' || (S.state.kind && S.source === v && !/^(text|recurrent)?$/.test(S.family || '') && !hall.on)) { ask(run.name, {}, (r) => { if (r && /still loading|loading the/i.test(String(r.message || ''))) setTimeout(() => liveFirst(n + 1, asked, trip), 700); }); return; }
     S.play = true;
     const done = [...S.nodes.values()].some((x) => x.k === 'token' && x.c !== '#96beff');
     if (S.nodes.has('cellgemma_core')) { if (!S.state.busy && !S.nodes.has('gene_0')) ask('view.live.cell', {}); return; }
@@ -4128,32 +4155,32 @@
   // The entrance: four doors, each to a world of its own. Inside a world there is only that world;
   // Home brings you back to the doors.
   const PLACES = [['Live', 'AI models', -48, '#7db4ff'], ['Algorithms', 'Algorithms', -16, '#ffb454'], ['Datasets 3-D', 'Datasets', 16, '#5fd6a8'], ['Bioinformatics', 'Biology', 48, '#ff8fb1']], AWAY = 3.1;
-  const exhibits = new Map(), asked3d = new Set(), lobby = { on: false, chose: false };
+  const exhibits = new Map(), asked3d = new Set(), lobby = { on: false };
   // Networks that are not language models have their live view under another name.
   const modelView = () => { const v = S.state.views || []; return v.includes('Live network') && !v.includes('Live') ? 'Live network' : 'Live'; };
-  const worldOf = (v) => (v === 'Live network' ? 'Live' : PLACES.some((x) => x[0] === v) ? v : null), viewOf = (w) => (w === 'Live' ? modelView() : w), isHere = (w) => worldOf(S.state.view) === w;
+  const worldOf = (v) => (v === 'Live network' ? 'Live' : PLACES.some((x) => x[0] === v) ? v : null), viewOf = (w) => (w === 'Live' ? modelView() : w), isHere = (w) => (worldOf(S.state.view) || S.state.view) === w;
   const inLobby = () => !!S.session && lobby.on;
   const placeDir = (v) => { const q = PLACES.find((x) => x[0] === worldOf(v)); if (!q) return null; const a = q[2] * Math.PI / 180; return [Math.sin(a), 0, -Math.cos(a)]; };
   // The 3-D world is a way to walk: in VR one stands at its entrance, also when it was open already.
   function walkIn() { if (S.session && S.mode === 'immersive-vr' && S.style === 'world' && !inside.on && !hall.on) { room.kind = roomKind(); if (room.kind) roomWalk(null); } }
   function goPlace(v) {
+    const trip = S.trip = (S.trip || 0) + 1;
     if (inside.on) popOut();
     lobby.on = false; S.menuOpen = false; S.play = true; dock.c = null; dock.key = ''; blinkNow();
-    if (isHere(v)) recenterXR(); else { openRoom(viewOf(v)); if (S.lastHeadPose) rigTo(0, 0, [0, 0, -1]); }
-    setTimeout(() => arrive(v, 0), 900);
-    // The first time among the models: which one, and what kind each of them is.
-    if (v === 'Live' && !lobby.chose && store.get('modeldive.autolive') !== '0') { lobby.chose = true; setTimeout(() => { if (!lobby.on && isHere('Live')) openPicks(); }, 1500); }
+    if (isHere(v)) recenterXR(); else { openRoom(viewOf(v), true); if (S.lastHeadPose) rigTo(0, 0, [0, 0, -1]); }
+    setTimeout(() => arrive(v, 0, trip), 900);
   }
   function goHome() {
-    if (!S.session) return; if (inside.on) popOut();
+    if (!S.session) return; S.trip = (S.trip || 0) + 1; if (inside.on) popOut();
     showDoor(); lobby.on = true; S.play = false; S.menuOpen = false; S.vtab = 'quick'; air.v = [0, 0, 0]; dock.c = null; dock.key = ''; blinkNow(); if (S.lastHeadPose) rigTo(0, 0, [0, 0, -1]);
   }
   function openPicks() { picks.at = ''; picks.page = 0; picks.list.models = null; S.vtab = 'pick'; S.menuOpen = true; S.menuFixed = false; menuPose = null; S.menuDirty = true; }
   // What the door of the world you are in shows: what is open in it now.
   function showDoor() { const w = worldOf(S.state.view); if (w && S.nodes.size) try { putExhibit(w, exhibitOf([...S.nodes.values()], w)); } catch (e) { console.error('exhibit:', e); } }
   // Nothing there yet: start it (a run, a sample), so a place is never empty.
-  function arrive(v, n) {
-    if (!S.session || lobby.on || n > 12) return; if (!isHere(v)) { if (n % 2 === 0) openRoom(viewOf(v)); setTimeout(() => arrive(v, n + 1), 400); return; }
+  // Only for the last place you chose: a slow one never pulls you back out of the next.
+  function arrive(v, n, trip = S.trip) {
+    if (trip !== S.trip || !S.session || lobby.on || n > 12) return; if (!isHere(v)) { if (n % 2 === 0) openRoom(viewOf(v), true); setTimeout(() => arrive(v, n + 1, trip), 400); return; }
     if (v === 'Live') liveFirst(); else if (v === 'Algorithms' && viewAction('run') && !S.timeline) viewCall('run', { play: false });
     else if (v === 'Bioinformatics' && viewAction('run') && !S.bioRan) { S.bioRan = true; ask(viewAction('run').name, {}, () => {}); }
     else if (v === 'Datasets 3-D' && viewAction('sample') && ![...S.nodes.values()].some((x) => x.k === 'point')) viewCall('sample', {});
@@ -4558,7 +4585,12 @@
   }
   // A new session or a new scene: where you locked it, else at its own place, in front of you.
   function enterPlace() {
-    ar.lockModel = false; if (loadPlacement() && ar.lockModel) { S.needPlace = false; return; } ar.lockModel = false; if (inside.on) return;
+    if (inside.on) { ar.lockModel = false; return; }   // one stands in it already, at its own size
+    // Only a place that was locked comes back. Any other left the size and the spot of a visit long
+    // ago over the new scene: one woke up thirty times too small, or far away.
+    const was = { pos: [...place.pos], yaw: place.yaw, scale: place.scale };
+    ar.lockModel = false; if (loadPlacement() && ar.lockModel) { S.needPlace = false; return; }
+    ar.lockModel = false; Object.assign(place, was);
     if (S.session && S.lastHeadPose && worldOf(S.state.view)) { blinkNow(); rigTo(0, 0, [0, 0, -1]); dock.c = null; }
     placeFront();
   }
@@ -6132,8 +6164,8 @@
   const world = { open: false, key: '', arrive: false };
   const roomsHere = () => { const have = new Set(S.state.views || []); return WINGS.map(([w, list]) => [w, list.filter((v) => have.has(v))]).filter((x) => x[1].length); };
   const roomLabel = (v) => { const st = S.state, i = (st.views || []).indexOf(v); return (i >= 0 && st.view_labels && st.view_labels[i]) || T(v); };
-  function openRoom(view) {
-    if (!view) return;
+  function openRoom(view, still = false) {
+    if (!view) return; if (!still) S.trip = (S.trip || 0) + 1;
     if (inLobby()) { lobby.on = false; dock.c = null; dock.key = ''; }
     if (view === S.state.view) { walkIn(); return; }
     world.arrive = inside.on; S.feedbackFrom = performance.now(); S.going = { view, until: performance.now() + 4000 };

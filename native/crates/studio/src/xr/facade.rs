@@ -9,7 +9,7 @@ use modeldive_core::source::{Source, TensorInfo};
 
 use super::scene::Cell;
 use crate::jobs::Job;
-use crate::views::mindbreaker::inside::{sample, some, Sample};
+use crate::views::mindbreaker::inside::{sample_of, some, Sample};
 
 /// A sample of one tensor.
 pub type Weight = Sample;
@@ -20,6 +20,8 @@ pub type Weights = HashMap<String, Arc<Sample>>;
 pub const ALL: usize = 5600;
 /// Tensors whose weights are read, the largest first; the rest are thin slices anyway.
 const READ: usize = 1500;
+/// Values read of one at most: the model itself may be loading from the same disk.
+const AT_ONCE: usize = 1 << 18;
 /// The dark wall behind the cells.
 pub const FLOOR: [u8; 3] = [18, 25, 39];
 /// Negative and positive weights, as in the app.
@@ -83,6 +85,18 @@ pub fn plate(half: [f32; 3], frame: [u8; 3], budget: usize, all: &[Arc<Sample>])
     out
 }
 
+/// Values standing on a tray, in two rows: taller is stronger, the colour is the sign.
+pub fn tray(half: [f32; 3], v: &[f32]) -> Vec<Cell> {
+    let m = v.iter().fold(1e-9f32, |m, x| m.max(x.abs()));
+    let cols = v.len().div_ceil(2).max(1);
+    let (w, d) = (half[0] * 1.88 / cols as f32, half[2] * 0.92);
+    v.iter().enumerate().map(|(i, x)| {
+        let h = 0.003 + 0.05 * (x / m).abs();
+        let (c, r) = ((i % cols) as f32 - (cols as f32 - 1.0) / 2.0, (i / cols) as f32 - 0.5);
+        Cell { d: [c * w, half[1] + h * 0.5, r * d], h: [w * 0.4, h * 0.5, d * 0.4], c: shade(x / m) }
+    }).collect()
+}
+
 /// A sample laid out on a wall `w` by `h`, in about `budget` cells:
 /// (across, up, wide, high, value), from the middle.
 fn laid(s: &Sample, w: f32, h: f32, budget: usize) -> Vec<[f32; 5]> {
@@ -141,7 +155,7 @@ impl Reading {
             s.job = Some(Job::spawn(move |_| {
                 for t in list {
                     modeldive_core::stop::check().map_err(|e| e.to_string())?;
-                    if let (Some(v), Ok(mut all)) = (sample(src.as_ref(), &t), seen.lock()) {
+                    if let (Some(v), Ok(mut all)) = (sample_of(src.as_ref(), &t, AT_ONCE), seen.lock()) {
                         all.insert(t.name, Arc::new(v));
                     }
                 }

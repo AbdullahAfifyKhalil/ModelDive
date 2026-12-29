@@ -103,6 +103,17 @@ pub fn digit(k: usize, side: usize) -> Vec<f32> {
     out
 }
 
+/// Digit `k` as a picture file, for a picture network that was given none.
+pub fn picture(k: usize) -> Result<PathBuf, String> {
+    const SIDE: usize = 224;
+    let px: Vec<u8> = digit(k, SIDE).iter().flat_map(|v| [(v * 255.0) as u8; 3]).collect();
+    let d = dir().join("pictures");
+    std::fs::create_dir_all(&d).map_err(|e| e.to_string())?;
+    let to = d.join(format!("digit-{}.png", k % 10));
+    std::fs::write(&to, modeldive_core::datatk::media::encode_png(&modeldive_core::datatk::media::Img { w: SIDE, h: SIDE, c: 3, px })).map_err(|e| e.to_string())?;
+    Ok(to)
+}
+
 /// Something new to read on each run of the sentence reader and the tiny transformer.
 pub const SENTENCES: [&str; 4] = ["the cat sat on the mat", "a quick brown fox", "hello world", "pizza with extra cheese"];
 
